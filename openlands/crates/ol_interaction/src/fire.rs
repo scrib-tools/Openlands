@@ -50,7 +50,7 @@
 use std::collections::BTreeMap;
 
 use glam::{Vec2, Vec3};
-use sf_world::PlacementId;
+use ol_world::PlacementId;
 
 use crate::claims::Tick;
 use crate::def::TagId;
@@ -90,7 +90,7 @@ pub struct FireBody {
     pub pos: Vec3,
     /// Its material's burn data.
     pub flammable: Flammable,
-    /// Surface wetness at it (`sf_surface` scale, 0 indoors), ratio.
+    /// Surface wetness at it (`ol_surface` scale, 0 indoors), ratio.
     pub wetness: f32,
     /// Inside a settlement zone (the adapter's): a `structure` there is immune to spread.
     pub in_settlement: bool,
@@ -99,7 +99,7 @@ pub struct FireBody {
 /// The weather input of a fire tick.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct FireEnv {
-    /// Mean horizontal wind `(x, z)`, m/s (`sf_weather`, pure from seed and clock; gusts are presentation).
+    /// Mean horizontal wind `(x, z)`, m/s (`ol_weather`, pure from seed and clock; gusts are presentation).
     pub wind: Vec2,
 }
 

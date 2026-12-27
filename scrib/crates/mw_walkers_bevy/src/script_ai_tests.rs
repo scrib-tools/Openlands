@@ -4,12 +4,12 @@
 
 use bevy_math::Vec3;
 use mw_world::convert::UNIT_METERS_F64;
-use sf_ai::{DirectiveDone, DirectiveEnd, DirectiveId, DirectiveKind, DirectiveSource, DirectiveStatus, GameTime, LogicalState};
-use sf_ai_bevy::{AiActor, AiLogical};
-use sf_controller_bevy::Mover;
-use sf_coords::WorldPos;
-use sf_ids::{ActorKey, GameInstant};
-use sf_world::Location;
+use ol_ai::{DirectiveDone, DirectiveEnd, DirectiveId, DirectiveKind, DirectiveSource, DirectiveStatus, GameTime, LogicalState};
+use ol_ai_bevy::{AiActor, AiLogical};
+use ol_controller_bevy::Mover;
+use ol_coords::WorldPos;
+use ol_ids::{ActorKey, GameInstant};
+use ol_world::Location;
 use tes3::esp::{AiPackage, AiTravelPackage};
 
 use super::directive_drive_tests::{HZ, spawn, spawn_with, stack};
@@ -86,11 +86,11 @@ fn a_push_without_a_walker_or_a_stack_is_dropped() {
     let package = AiPackage::Travel(AiTravelPackage { location: [0.0; 3], reset: 0 });
     app.world_mut().write_message(ScriptAiPush { actor: ActorKey(7), package: package.clone() });
     app.world_mut().write_message(ScriptAiPush { actor: ActorKey(1), package: package.clone() });
-    app.world_mut().resource_mut::<sf_ai_bevy::AiDirectives>().remove(ActorKey(1));
+    app.world_mut().resource_mut::<ol_ai_bevy::AiDirectives>().remove(ActorKey(1));
     let saved = {
-        let mut s = sf_ai::DirectiveStack::new(ActorKey(1), GameTime::default());
+        let mut s = ol_ai::DirectiveStack::new(ActorKey(1), GameTime::default());
         let _ = s.push(
-            sf_ai::DirectiveSpec::new(DirectiveKind::GoTo(Location::new(nav_ws(), home())), DirectiveSource::Record),
+            ol_ai::DirectiveSpec::new(DirectiveKind::GoTo(Location::new(nav_ws(), home())), DirectiveSource::Record),
             GameTime::default(),
             &mw_ai::MorrowindPolicy,
             &mut Vec::new(),
@@ -98,10 +98,10 @@ fn a_push_without_a_walker_or_a_stack_is_dropped() {
         s
     };
     app.update();
-    assert!(app.world().resource::<sf_ai_bevy::AiDirectives>().get(ActorKey(7)).is_none());
-    assert!(app.world().resource::<sf_ai_bevy::AiDirectives>().get(ActorKey(1)).is_none(), "no stack was made");
+    assert!(app.world().resource::<ol_ai_bevy::AiDirectives>().get(ActorKey(7)).is_none());
+    assert!(app.world().resource::<ol_ai_bevy::AiDirectives>().get(ActorKey(1)).is_none(), "no stack was made");
     // Seeded again: a later push lands.
-    app.world_mut().resource_mut::<sf_ai_bevy::AiDirectives>().insert(saved);
+    app.world_mut().resource_mut::<ol_ai_bevy::AiDirectives>().insert(saved);
     app.world_mut().write_message(ScriptAiPush { actor: ActorKey(1), package });
     app.update();
     let s = stack(&app, 1);
@@ -182,7 +182,7 @@ fn a_push_to_a_bodiless_tier0_actor_lands_on_its_stored_stack_and_its_body_serve
     assert!(s.get(ids[0]).is_none());
     let top = s.top().expect("the travel");
     assert_eq!(top.spec.source, DirectiveSource::Script);
-    assert_eq!(top.spec.origin.as_ref().map(sf_records::RecordId::as_str), Some("arrille"), "the record's origin");
+    assert_eq!(top.spec.origin.as_ref().map(ol_records::RecordId::as_str), Some("arrille"), "the record's origin");
     let DirectiveKind::GoTo(goal) = &top.spec.kind else { panic!("a go_to, got {:?}", top.spec.kind) };
     assert!(goal.pos.delta_f32(point).length() < 0.01, "the goal is the pushed point");
     let travel = top.id;

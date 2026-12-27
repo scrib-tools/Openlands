@@ -20,21 +20,21 @@ otherwise. Most findings come from module docs plus targeted reads, not a line-b
 **1. Clouds in the environment cubemap.** A second cube per camera: atmosphere sky with the cloud deck marched over it, used
 as the environment light (`renzora_clouds/src/probe.rs:1`, `probe.wesl:1`). One face per frame under ray tracing, otherwise
 rewritten only while the filter runs. Ours: env map is the clear-sky LUT, no clouds
-(`superfargoth/docs/specs/archive/exposure-tonemap-2026-11-26.md:36`); our reflection snapshot is taken before the clouds
-(`superfargoth/docs/specs/render-order.md:57-59`). Gain: overcast skies show in water fallback, wet ground and metal; ambient
+(`openlands/docs/specs/archive/exposure-tonemap-2026-11-26.md:36`); our reflection snapshot is taken before the clouds
+(`openlands/docs/specs/render-order.md:57-59`). Gain: overcast skies show in water fallback, wet ground and metal; ambient
 light agrees with the sky. Take: port the design, calling our `cloud_density.wesl` march. ~500 lines. Risk: GPU ms,
-refresh hitch (we already spread env refresh, `sf_sky_bevy/src/env_refresh.rs`), and our exposure feed assumes a clear cube.
+refresh hitch (we already spread env refresh, `ol_sky_bevy/src/env_refresh.rs`), and our exposure feed assumes a clear cube.
 Check in game first that it is still missing: the source doc is archived.
 
 **2. Sun glare that spills over silhouettes.** A post pass before tonemapping measures how much of the disc is visible
 (disc texels against a ring of sky, `renzora_atmosphere/src/glare.wesl:10`, `:99`) and adds the haze over the whole frame.
-Ours is depth-tested and only touches sky pixels (`superfargoth/crates/sf_sky_bevy/src/shaders/night.wesl:1-6`, `:235`).
+Ours is depth-tested and only touches sky pixels (`openlands/crates/ol_sky_bevy/src/shaders/night.wesl:1-6`, `:235`).
 Gain: a low sun bleeds around trees, roofs and ridges. Take: port (`glare.rs`, `glare.wesl`, ~700 lines). Risk: low; it must
 not double our sky-pixel glare. Bevy bloom caps a sun disc (their note, `glare.wesl:4`), so bloom does not give this.
 
 **3. Sphere colliders on spring chains.** Tails, hair and ears are pushed out of spheres
 (`renzora_ik/src/solve/spring.rs:92`, `:141`; `SpringCollider` in `renzora_ik/src/components.rs:317`). Ours has length and
-cone limits, no collider (`superfargoth/crates/sf_anim_graph/src/secondary.rs:178`; op fields in `asset.rs:1223`). Gain:
+cone limits, no collider (`openlands/crates/ol_anim_graph/src/secondary.rs:178`; op fields in `asset.rs:1223`). Gain:
 tails and hair stop passing through legs and shoulders. Take: idea only, reusing the posed capsules our cloth already has
 (`secondary.rs:409`). Under 100 lines plus a rig-profile field. Risk: low.
 
@@ -52,19 +52,19 @@ sampling and context switches (**unconfirmed** here); else port `sampler/windows
 Their measured cost: 118 to ~112 fps at 250 Hz (`sampler/mod.rs`, "Cost"). Risk: medium (unsafe Windows code).
 
 **6. Raycast vehicle** (`renzora_physics/src/vehicle.rs:1`, 778 lines, on their own physics). Ours: none built
-(`superfargoth/docs/specs/interaction-vehicles.md`). Gain only when land vehicles are scheduled. Take: read then; port the
+(`openlands/docs/specs/interaction-vehicles.md`). Gain only when land vehicles are scheduled. Take: read then; port the
 suspension and tyre maths onto our `rapier3d` queries (`docs/wiki/engine/physics.md`). Not for ships.
 
 **7. SSIL, screen-space bounce light** (`renzora_ssil/src/lib.rs:1`, `render.rs`, `ssil.wesl`; half-res, last frame's colour).
-Ours: probe GI needs ray tracing; Low/no-RT gets ambient + GTAO (`superfargoth/docs/specs/gi.md:53`). Gain: colour bounce
+Ours: probe GI needs ray tracing; Low/no-RT gets ambient + GTAO (`openlands/docs/specs/gi.md:53`). Gain: colour bounce
 without RT hardware. **Blocker:** theirs is deferred only (`/docs/r1-alpha9/rendering/ssil.md`, "When a camera draws it");
-our raster path is forward (`sf_sky_bevy/src/path.rs:293`). Their Medium tier turns it off for cost (same page), and SSAO
+our raster path is forward (`ol_sky_bevy/src/path.rs:293`). Their Medium tier turns it off for cost (same page), and SSAO
 stands down under it. Take: only if we want a High-tier bounce and accept a forward rework. ~1500 lines. Risk: high.
 
 **8. Face rig and auto skin weights** (maker tools). Jaw, lids, lips and brows from 4-5 clicked points
 (`renzora_rig/src/face.rs:1`), generated blinks (`expressions.rs:5`), weights for an existing skeleton
 (`weights.rs:47-83`), humanoid skeleton from 7 points (`lib.rs:1`). Ours: blink and talk from authored morphs
-(`bevyrrowind/crates/mw_actors_bevy/src/faces.rs:1`). Gain: any modded head can talk. Take: port into an offline tool; fits
+(`scrib/crates/mw_actors_bevy/src/faces.rs:1`). Gain: any modded head can talk. Take: port into an offline tool; fits
 the parked character-creator work. Medium-large.
 
 **9. Lens effects.** `/assets/shaders/rain/rain.wesl:1` (drops and runnels on the camera), heat haze, underwater, and ~45

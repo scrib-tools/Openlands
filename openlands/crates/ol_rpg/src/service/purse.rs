@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use crate::ids::ActorKey;
 use crate::quest::GameTime;
 
-/// Save section key of [`WorldServices`] (owner `sf_rpg`).
+/// Save section key of [`WorldServices`] (owner `ol_rpg`).
 pub const SERVICES_SECTION: &str = "sf/services";
 /// Schema version of [`SERVICES_SECTION`].
 pub const SERVICES_VERSION: u32 = 1;

@@ -3,8 +3,8 @@
 //! report to the law, and the bounty lands when it arrives.
 //!
 //! - **Assess** ([`CrimeHostSystems::Assess`]): the game reads [`OffenceAttempted`], asks its
-//!   [`sf_crime::WitnessQuery`] (the AI lane's event-time query, `sf_ai_bevy::AiWitnesses`) and its
-//!   own rules (`sf_crime::assess`; Morrowind's `mw_assess` borrows its actors' stats per call, so
+//!   [`ol_crime::WitnessQuery`] (the AI lane's event-time query, `ol_ai_bevy::AiWitnesses`) and its
+//!   own rules (`ol_crime::assess`; Morrowind's `mw_assess` borrows its actors' stats per call, so
 //!   assessing is the game's system, not a host rule slot) and writes [`OffenceAssessed`].
 //!   [`CrimeReportSettings::recognition`] is the framework's recognition from the tunables.
 //! - **File** ([`file_assessed`]): a seen batch opens a [`CrimeId`] in the crime's jurisdiction's
@@ -16,7 +16,7 @@
 //!   (a guard witness delivers on its first tick; past `crime.report.timeout_s`, Modern cancels and
 //!   Classic delivers). Every change goes out as [`ReportStateChanged`]; settled reports leave
 //!   [`CrimeLaw`].
-//! - **Deliver**: `sf_crime::deliver` on the ledger of the report's own jurisdiction, with the
+//! - **Deliver**: `ol_crime::deliver` on the ledger of the report's own jurisdiction, with the
 //!   bounty the game reports in [`CrimeView::bounties`]; a charge goes out as
 //!   [`LawEffect`]`(CrimeEffect::SetBounty)` for the game to write into its bounty stat, the
 //!   crime's first delivery as [`OffenceCommitted`]. Several deliveries in one tick add up.
@@ -30,14 +30,14 @@ use std::sync::Arc;
 
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time};
-use sf_crime::{
+use ol_crime::{
     Assessment, BountyCause, CrimeEffect, CrimeId, CrimeLedger, JurisdictionId, OffenceAttempt, OffenceTable, Report,
     ReportChanged, ReportEvent, ReportId, ReportIn, ReportPolicy, ReportRules, ReportTarget, StandardRecognition, StopBy,
     TimeoutPolicy, deliver, file_reports, roll_seed, stop_report,
 };
-use sf_ids::PlayerId;
-use sf_interaction_bevy::InteractionTick;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
+use ol_ids::PlayerId;
+use ol_interaction_bevy::InteractionTick;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
 
 use crate::host::CrimeView;
 
@@ -301,7 +301,7 @@ pub fn advance_reports(
     }
 
     for change in changes {
-        if change.state == sf_crime::ReportState::Delivered
+        if change.state == ol_crime::ReportState::Delivered
             && let Some(report) = law.reports.get(&change.report)
         {
             deliver_one(report, &rules, &mut law.ledgers, &mut bounties, now, &mut out);

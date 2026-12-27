@@ -7,9 +7,9 @@
 //! (j + 0.5) * step_m)`, row by row; `+z` (row direction) is south on a north-up map.
 
 use glam::Vec2;
-use sf_bake::{BakeError, RunCx};
-use sf_map::{MapLayer, MapLayerId, MapPlace, MapRegion, Rect2};
-use sf_records::RecordId;
+use ol_bake::{BakeError, RunCx};
+use ol_map::{MapLayer, MapLayerId, MapPlace, MapRegion, Rect2};
+use ol_records::RecordId;
 
 use crate::style::MapStyle;
 

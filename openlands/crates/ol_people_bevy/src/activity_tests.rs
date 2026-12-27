@@ -4,14 +4,14 @@
 
 use std::time::Duration;
 
-use sf_ai::place::{Area, PlaceKinds};
-use sf_ai::{DirectiveSpec, DoNear};
-use sf_ai_bevy::AiSchedules;
-use sf_calendar::{Calendar, CalendarView};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_world::Location;
+use ol_ai::place::{Area, PlaceKinds};
+use ol_ai::{DirectiveSpec, DoNear};
+use ol_ai_bevy::AiSchedules;
+use ol_calendar::{Calendar, CalendarView};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_world::Location;
 
 use super::*;
 use crate::errand::tests::{a_box, app_with, holds, lies, person, room};
@@ -52,8 +52,8 @@ impl PersonFacts for Query<'static, 'static, &'static Trade> {
 
 struct NoSchedules;
 
-impl sf_ai::ScheduleRules for NoSchedules {
-    fn schedule_of(&self, _: ActorKey) -> Option<&sf_ai::ResolvedSchedule> {
+impl ol_ai::ScheduleRules for NoSchedules {
+    fn schedule_of(&self, _: ActorKey) -> Option<&ol_ai::ResolvedSchedule> {
         None
     }
 }
@@ -74,7 +74,7 @@ fn workshop() -> App {
         .insert_resource(AiSchedules::new(NoSchedules, CalendarView::new(&Calendar::default()).unwrap()))
         .add_systems(Update, |mut over: MessageReader<ActivityOver>, mut seen: ResMut<Over>| seen.0.extend(over.read().cloned()));
     let mut db = RecordDb::new();
-    sf_ai::register_schedule_kinds(&mut db).unwrap();
+    ol_ai::register_schedule_kinds(&mut db).unwrap();
     let source = db.add_source("places", &[]);
     let read = apply_record_file(&mut db, source, PLACE, RecordFormat::Ron).unwrap();
     assert!(read.errors.is_empty(), "{:?}", read.errors);
@@ -169,7 +169,7 @@ fn a_taken_body_ends_the_activity_and_lets_go() {
     let (who, _) = worker(&mut app, 1, "nobody", Vec3::ZERO);
     let id = name(&mut app);
     assert!(until(&mut app, 20, |app| holds(app, who)), "it takes the pot");
-    app.world_mut().entity_mut(who).insert(sf_controller_bevy::Held);
+    app.world_mut().entity_mut(who).insert(ol_controller_bevy::Held);
     assert!(app.world().get::<WalkerActivity>(who).is_none(), "nothing goes on in a held body");
     assert!(until(&mut app, 5, |app| !holds(app, who)), "the hands let go");
     assert_eq!(app.world().resource::<Over>().0[0].result, Ok(Outcome::Preempted));

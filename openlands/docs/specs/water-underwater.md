@@ -1,14 +1,14 @@
 # Underwater: camera medium, waterline, surface from below, lens droplets, caustics, shafts (M6 U-slices)
 
 Status: U1 camera medium and U3 post (fully submerged) built (commit `86f4d9fb`); U4a-d, U2, W-LENS specced
-2026-11-26, built 2026-11-28; U5 caustics specced 2026-11-28 (research `superfargoth/docs/research/underwater-caustics-2026-11-28.md`);
-U6 shafts specced 2026-11-28 (research `superfargoth/docs/research/underwater-shafts-2026-11-28.md`). Parent spec: [water.md](water.md) (optics, water pass, budgets). As-built history:
+2026-11-26, built 2026-11-28; U5 caustics specced 2026-11-28 (research `openlands/docs/research/underwater-caustics-2026-11-28.md`);
+U6 shafts specced 2026-11-28 (research `openlands/docs/research/underwater-shafts-2026-11-28.md`). Parent spec: [water.md](water.md) (optics, water pass, budgets). As-built history:
 [water-underwater-as-built-archive.md](water-underwater-as-built-archive.md).
 Caustics (U5) and shafts (U6) live in [water-caustics.md](water-caustics.md) and [water-shafts.md](water-shafts.md)
 (split 2026-11-28, DOC-U56), each with its tunables, performance rows and owner check.
-Research: `superfargoth/docs/research/water-line-2026-11-26.md` (waterline cause, Crest read, slices; owner answers §8).
+Research: `openlands/docs/research/water-line-2026-11-26.md` (waterline cause, Crest read, slices; owner answers §8).
 Ledger: `docs/ledger/water.md` (U1, WA-10 diag, WATERLINE-RESEARCH lines). Wiki: `docs/wiki/engine/terrain-and-water.md`.
-Crates: `sf_water` (Bevy-free: `medium`, `underwater`, `waterline`, `lens`, new `caustics`, `shafts`), `sf_water_bevy` (`medium.rs`,
+Crates: `ol_water` (Bevy-free: `medium`, `underwater`, `waterline`, `lens`, new `caustics`, `shafts`), `ol_water_bevy` (`medium.rs`,
 `render.rs`, `lens.rs`, new `caustics.rs`, `shafts.rs`; shaders `water_underwater`, `water_common`, `water_material`, `water_lens`, new
 `water_caustics`, `water_shafts`); game: tunable bindings only.
 
@@ -54,16 +54,16 @@ switchable; same effect in first and third person (one near-plane rule).
   bake step, applied in the water material and the underwater post, × CSM × the sun's direct share.
 - **Exposure and cues**: no special exposure; the cue list gets `underwater` (the audio system applies a
   low-pass), `surface_break` on crossings.
-- **Plan (2026-11-17, owner go; research `superfargoth/docs/research/underwater-2026-11-17.md`):** Crest's design in our
+- **Plan (2026-11-17, owner go; research `openlands/docs/research/underwater-2026-11-17.md`):** Crest's design in our
   own passes. *Reuse check:* Bevy 0.20 has no underwater; `FullscreenMaterial` has no depth input, `VolumetricFog`/`FogVolume`
   can't model a displaced infinite ocean, `DistanceFog` is per material; no crate does underwater (Crest 4 and Abyssal Garden,
-  MIT, are references only). Changes to the design above: (a) sky, aerial perspective and the `sf_atmos` composite run after
+  MIT, are references only). Changes to the design above: (a) sky, aerial perspective and the `ol_atmos` composite run after
   the water by depth, so they are **gated off** pixels whose ray starts underwater (a uniform when fully under, the waterline
   mask when split), or the view is fogged twice; (b) the back face samples the sky itself (the sky pass skips water depth);
   (c) **caustics are applied from depth** in the snapshot copy and the underwater post, not by a hook in every material
   (U5 revision: the water material, not the snapshot copy, which knows no water level);
   (d) froxel shafts are an additive in-scatter gain on the atmosphere froxel volume (spectral extinction stays analytic)
-  (U6 revision: an own spectral volume in `sf_water_bevy`; the atmosphere's crate is untouched but for the optional U6d).
+  (U6 revision: an own spectral volume in `ol_water_bevy`; the atmosphere's crate is untouched but for the optional U6d).
   Medium colour = the body's own region optics (`WaterLook`), so the swamp is murky and the open sea clear, no extra preset.
   The meniscus line is wanted (owner: "a midline"). Slices, one deliverable each: U1 camera medium (CPU, cues), U2 surface
   from below (Snell + TIR, `--off waterbelow`), U3 underwater post fully submerged (`--off underwater`), U4 waterline mask +
@@ -122,16 +122,16 @@ under TIR (Crest has none either).
 
 ## Data flow today
 
-1. `mw_environment_bevy/src/water.rs:219` `medium` → `WaterMediums::update` (`sf_water_bevy/src/medium.rs:274`): near-plane
+1. `mw_environment_bevy/src/water.rs:219` `medium` → `WaterMediums::update` (`ol_water_bevy/src/medium.rs:274`): near-plane
    corners from the projection (NDC z = 1, reverse Z; near 0.1 m, all five points within ~0.14 m of the eye).
-2. `sf_water/src/medium.rs:135` `CameraMedium::update`: all below → `Under`, all above → `Above`, else `Split`
-   (`water.medium.hysteresis_m`, `sf_water_bevy/src/medium.rs:51`); cues at `sf_water/src/medium.rs:84`.
-3. CPU height = cascade 0 + shore waves (`sf_water/src/query.rs:323-345`); the GPU displaces every cascade
+2. `ol_water/src/medium.rs:135` `CameraMedium::update`: all below → `Under`, all above → `Above`, else `Split`
+   (`water.medium.hysteresis_m`, `ol_water_bevy/src/medium.rs:51`); cues at `ol_water/src/medium.rs:84`.
+3. CPU height = cascade 0 + shore waves (`ol_water/src/query.rs:323-345`); the GPU displaces every cascade
    (`water_common.wesl:577` `displaced`, from `water_material.wesl:73`).
-4. `post_on` (`sf_water_bevy/src/medium.rs:213-214`) only for `Under`: `Split` draws nothing; `extract` (`medium.rs:320`)
+4. `post_on` (`ol_water_bevy/src/medium.rs:213-214`) only for `Under`: `Split` draws nothing; `extract` (`medium.rs:320`)
    inserts `UnderwaterUniform` + `SkyOccluded`, so sky, aerial perspective (vendored `atmosphere/node.rs:236-254`) and the
-   composite (`sf_atmos_bevy/src/render.rs:1207-1213`) skip the whole view.
-5. The post (`render.rs:382-384`, `PassStage::Medium` `sf_render_order_bevy/src/passes.rs:46`: after the composite,
+   composite (`ol_atmos_bevy/src/render.rs:1207-1213`) skip the whole view.
+5. The post (`render.rs:382-384`, `PassStage::Medium` `ol_render_order_bevy/src/passes.rs:46`: after the composite,
    before transparent) fogs every pixel over the lens-to-depth distance (`water_underwater.wesl` `view_distance`).
 6. From below the water material only flips the normal (`water_material.wesl:318`; cull off, `material.rs:231`).
 
@@ -148,13 +148,13 @@ lens pass before bloom (W-LENS, only while wet) → tonemapping.
   texture `grid_w × grid_h` (`grid_w` = `water.waterline.grid`, `grid_h` = ceil(grid_w / aspect)); texel `(i, j)` ↔ NDC
   `-1 + 2·i/(w-1)` (edges inclusive, so bilinear covers the screen). Per texel: `P0` = `world_from_clip · (ndc, 1)` with
   the frame's jittered view (it matches the depth buffer); invert the horizontal displacement by fixed-point steps
-  `x0 ← P0.xz - D(x0).xz` (`water.waterline.iterations`, as `sf_water/src/twin.rs:386` on the CPU), then `h` = the
+  `x0 ← P0.xz - D(x0).xz` (`water.waterline.iterations`, as `ol_water/src/twin.rs:386` on the CPU), then `h` = the
   displaced height at `x0` plus the shore-wave offset. New WESL `surface_at(params, x0, camera)` in `water_common.wesl`
   returns exactly what `water_material.wesl:66-73` computes (shore scales, bed slope, `shore_wave_offset`, `displaced`);
   the vertex shader calls it too, so the drawn surface and the grid cannot drift. The texel stores `s = P0.y - h`, not
   `h`: `P0.y` is linear across the near plane, so bilinear `s` is exact up to the surface's curvature (< 0.03 mm at 3 mm
   spacing, against ~0.12 mm per pixel on the 0.1 m near plane), and half floats are most precise near the line (s ≈ 0).
-- **Body.** The post binds its own copy of the camera body's `WaterParams` (`params`, `sf_water_bevy/src/lib.rs:988`; the
+- **Body.** The post binds its own copy of the camera body's `WaterParams` (`params`, `ol_water_bevy/src/lib.rs:988`; the
   body `body_look` picks) and the shared cascades, sampler, shore field, bed. Flat bodies skip the dispatch (`h` = level).
 - **Post.** Per pixel: `s` (grid, bilinear), `d_px = s / max(length(vec2(dpdx(s), dpdy(s))), ε)`
   (derivatives before any branch), `under = saturate(0.5 - d_px)` (1 px ramp). The fog of U3 is weighted by `under`
@@ -162,8 +162,8 @@ lens pass before bloom (W-LENS, only while wet) → tonemapping.
 - **Drive.** `post_on` is true for `Split` and `Under`; `SkyOccluded` only for `Under`. U4d refines this with the band.
 - **Switch.** `water.waterline` (FeatureSwitch "Waterline", `Effect::Skips`, `Cost::Gpu("water_underwater")`); off =
   today's per-view rule (`Split` draws nothing).
-- **Scene.** `wa-waterline` in `bevyrrowind/scenes.ron` (Seyda Neen dock end, camera ~0.1 m above the water, noon, WA-11).
-- **Test.** `sf_water::waterline::waterline_s(P0, height_fn)` and `grid_ndc(i, w)`, exact: flat surface (`s` = y − level);
+- **Scene.** `wa-waterline` in `scrib/scenes.ron` (Seyda Neen dock end, camera ~0.1 m above the water, noon, WA-11).
+- **Test.** `ol_water::waterline::waterline_s(P0, height_fn)` and `grid_ndc(i, w)`, exact: flat surface (`s` = y − level);
   a camera pitched 30° and rolled 20° over flat water (rows above/below the analytic line); a sine wave across the lens
   (sign changes where `sin` crosses); all above, all below; grid edges at NDC ±1. Shader test: the post and
   `water_material.wesl` both call `surface_at`, the grid layout matches its Rust side; medium test: `post_on` in `Split`.
@@ -180,9 +180,9 @@ lens pass before bloom (W-LENS, only while wet) → tonemapping.
   water is in front (surface seen from below) it uses the live colour (the composite fogged only the eye-to-surface
   path, metres of air). Output `mix(live, fogged, under)`. Snapshot absent (gate off) → live colour.
 - **MSAA views** (the Low preset) keep the blend path: the residual is the composite's air fog over the water segment.
-- **Deep `Under`** keeps `SkyOccluded` and the blend path (exact there). The `sf_atmos` composite and Bevy's sky are not
+- **Deep `Under`** keeps `SkyOccluded` and the blend path (exact there). The `ol_atmos` composite and Bevy's sky are not
   edited (another lane).
-- **Test.** `sf_water::underwater::fog_distance(scene_d, s, h, P0, dir)` and `below_source(live_depth, snap_depth)`,
+- **Test.** `ol_water::underwater::fog_distance(scene_d, s, h, P0, dir)` and `below_source(live_depth, snap_depth)`,
   exact: upward ray from 1 m below, plane exit at 1/dir.y m; downward ray → scene distance; sky (∞) looking up → exit;
   sky looking down → ∞ (medium colour); equal depths → snapshot, water nearer → live.
 - **As built:** [water-underwater-as-built-archive.md](water-underwater-as-built-archive.md) "U4b: no double fog, plane exit distance"; current truth in the wiki.
@@ -196,16 +196,16 @@ lens pass before bloom (W-LENS, only while wet) → tonemapping.
   `uv - n̂ · refract_px · (1 - d_px / refract_band_px)²` (`n̂` = the screen direction of `∇s`, toward the line): the film
   magnifies the strip just above it. Needs the source read, so replace path only (non-MSAA); `refract_px` 0 on
   Low/Medium (`sg.water`) to stay in budget.
-- **Test.** `sf_water::waterline::meniscus_weight(d_px, w, strength)` and `refract_offset(d_px, band, px)`, exact at
+- **Test.** `ol_water::waterline::meniscus_weight(d_px, w, strength)` and `refract_offset(d_px, band, px)`, exact at
   `d_px` = 0, ±w/2, ±w, beyond; offset 0 below the line and at `band`, `px` at 0+.
 - **As built:** [water-underwater-as-built-archive.md](water-underwater-as-built-archive.md) "U4c: meniscus band"; current truth in the wiki.
 
 ## U4d: CPU/GPU agreement, band from the wave height
 
 - **Band.** `band = crest_hs × Hs + shore_amp + margin_m`: `Hs = 4·√(Σ_c variance_c) × WaveTerms.amplitude` from the
-  generated cascades (`sf_water/src/spectrum.rs:391` `realized_variance`, recomputed when the sea wind regenerates the
+  generated cascades (`ol_water/src/spectrum.rs:391` `realized_variance`, recomputed when the sea wind regenerates the
   spectrum), `shore_amp` the shore waves' offshore amplitude. Flat bodies: Hs = 0, band = margin.
-- **Drive** (pure `sf_water::waterline::drive(gap_lo, gap_hi, band) -> {Off, Waterline, Deep}`; gaps = lowest and
+- **Drive** (pure `ol_water::waterline::drive(gap_lo, gap_hi, band) -> {Off, Waterline, Deep}`; gaps = lowest and
   highest near-plane point minus the CPU height): `gap_lo > band` → Off (no post); `gap_hi < -band` → Deep (U3 blend +
   `SkyOccluded`); else Waterline (grid + per-pixel, no `SkyOccluded`). So the post also runs where the CPU says
   `Above`/`Under` but chop it does not model crosses the lens. `MediumState` and its cues keep their duties (audio
@@ -231,11 +231,11 @@ the line; drawn before the upscaler it is also a render-resolution line. Port of
   faint rim of the sky's own colour on the air side: no white of its own. Mixed in by `1 - |2 wet - 1|`.
 - **U4c.** With U4e on, the post's film and refraction are zeroed on the CPU side; off = today's line (the A/B arm).
 - **Not covered:** the other half of BG-87, the gap between the underwater fog and the line. Diagnose it apart, after.
-- **Test.** `sf_water::waterline` twins of `wet` and the mix weight, exact at the line, at the band's edges (0: the frame is
+- **Test.** `ol_water::waterline` twins of `wet` and the mix weight, exact at the line, at the band's edges (0: the frame is
   untouched) and beyond; naga compile; the pass runs for a dry split view and not for a dry view above the water.
 - **Check.** Scene `wa-waterline`, one live switch, WA-11.
 - **As built.** `lens.rs` `LensUniform::with_line` (runs on `soft_line_on`: switch, post, waterline on, Waterline drive), `water_lens.wesl`
-  `soft_line`, twins `sf_water::waterline` `soft_*`. `wet` is a straight ramp over ±0.707 bands (the span of Sierra's coverage reads). 27 reads
+  `soft_line`, twins `ol_water::waterline` `soft_*`. `wet` is a straight ramp over ±0.707 bands (the span of Sierra's coverage reads). 27 reads
   per pixel inside the band, one comparison outside it; GPU cost not measured (span `water_lens`, now also on a dry split view).
   A camera with a sub-viewport gets neither line (the lens pass skips it).
 
@@ -248,20 +248,20 @@ the line; drawn before the upscaler it is also a render-resolution line. Port of
   where its depth is behind the surface (docks, hulls above water), else the environment map / reflection probe along
   `t` (the sky pass skips water depth: Plan (b)).
 - Reflected `R`: the medium's radiance at infinity (the post's in-scatter with `T = 0`, WESL twin of
-  `sf_water::underwater_colour`, shared in `water_common.wesl`). Foam stays; SSPR and sun glitter are skipped.
+  `ol_water::underwater_colour`, shared in `water_common.wesl`). Foam stays; SSPR and sun glitter are skipped.
 - Output is radiance at the surface; the post fogs it by the eye-to-surface distance (U3/U4b).
 - Switch `water.below` (`--off waterbelow`; off = today's flipped-normal front shading).
-- **Test.** `sf_water::underwater::snell(cos_i)` exact: normal incidence `R` = ((1.333-1)/(2.333))² = 0.0204, transmitted
+- **Test.** `ol_water::underwater::snell(cos_i)` exact: normal incidence `R` = ((1.333-1)/(2.333))² = 0.0204, transmitted
   straight up; 48.5° transmits, 48.7° TIR (`R` = 1); `R` continuous and rising to 1 at the critical angle.
 - **As built:** [water-underwater-as-built-archive.md](water-underwater-as-built-archive.md) "U2: surface seen from below (Snell window, TIR)"; current truth in the wiki.
 
 ## W-LENS: lens droplets after surfacing
 
-- **State** (`sf_water::lens::LensWetness`, Bevy-free; `WaterLens` component on each `WaterCamera`, updated after the
+- **State** (`ol_water::lens::LensWetness`, Bevy-free; `WaterLens` component on each `WaterCamera`, updated after the
   medium from its cues): under water `wet = 0`, `under_s += dt`; on `underwater: Some(false)` `wet = clamp(under_s /
   full_after_s, min_wet, 1)`, `under_s = 0`; above, `wet -= dt / duration_s` to 0 (owner: ~4 s). First and third person
   alike (the camera's cue).
-- **Pass** (own node in `sf_water_bevy`, `water_lens.wesl`): Core3d `PostProcess` before `bloom` (after DLSS: output
+- **Pass** (own node in `ol_water_bevy`, `water_lens.wesl`): Core3d `PostProcess` before `bloom` (after DLSS: output
   resolution, unjittered, so DLSS never sees the drops; HDR, so refracted highlights bloom); `post_process_write`.
   Extracted only while `wet > 0` and the switch is on. Procedural hashed cells (`density` across the screen height,
   aspect-correct): static beads plus running drops that slide down at `trail_speed` with a bead trail above them
@@ -296,19 +296,19 @@ before the atmosphere's transmittance, so at a low sun they are too bright and t
   the planet surface, `mu = dot(L, up)`, `color *= sample_transmittance_lut(r, mu) * calculate_visible_sun_ratio(...)`
   (the LUT holds optical depth, `exp(-...)`, our patch of bevy #26208, `:1130-1137`). Volumetric fog does the same
   (`src/volumetric_fog/volumetric_fog.wesl:531`). Nothing exposes it to the CPU: the LUT is GPU-only.
-- **What our host writes.** `sf_sky_bevy` `write_light` (`src/lib.rs:730-760`): on `RenderPath::Raster` the light gets
+- **What our host writes.** `ol_sky_bevy` `write_light` (`src/lib.rs:730-760`): on `RenderPath::Raster` the light gets
   `sky.illuminance` (above the atmosphere) and colour `sky.tint`, because the shader applies the transmittance and the
   sky needs the unattenuated light; on Solari (`apply_lights`, `:791-793`: "Solari's directional lights ignore the
   atmosphere") it gets `SkyLight::ground_light()` = `(transmittance / max, illuminance x max(transmittance))`
-  (`sf_sky/src/sky.rs:187`), i.e. the transmitted light already. `SkyLight::transmittance` (`sf_sky/src/sky.rs:141`) is
+  (`ol_sky/src/sky.rs:187`), i.e. the transmitted light already. `SkyLight::transmittance` (`ol_sky/src/sky.rs:141`) is
   the CPU twin: `Atmosphere::transmittance(observer_altitude, elevation, weather.medium(), ...)` x the visible disk
   fraction (`sky.rs:232-246`, `atmosphere.rs:237`), the same medium as the GPU LUT; the moon has its own. It lives in
-  `CurrentSky` (`sf_sky_bevy`).
-- **Who reads the raw light.** `UnderwaterUniform::sun` (`sf_water_bevy/src/medium.rs:371-379` `surface_sun`), the
+  `CurrentSky` (`ol_sky_bevy`).
+- **Who reads the raw light.** `UnderwaterUniform::sun` (`ol_water_bevy/src/medium.rs:371-379` `surface_sun`), the
   shafts' `e_key` (`shafts.rs:150-167`, `ShaftsFrame::of` over `caustics.rs:293` `light_pairs`), and the caustics'
   direct share `s_dir = sun_share(sun, ambient)` (`caustics.rs:290`) all take `colour x illuminance` from
   `DirectionalLight`. On raster they are too bright by `1 / T` and too white (at 5 deg in clear air `T`'s
-  luminance is under half the zenith's and red-dominant: `sf_sky` test `transmittance_reddens_toward_the_horizon`); on Solari they are already right. The water surface itself is right: `water_material.wesl`
+  luminance is under half the zenith's and red-dominant: `ol_sky` test `transmittance_reddens_toward_the_horizon`); on Solari they are already right. The water surface itself is right: `water_material.wesl`
   shades through `apply_pbr_lighting` (`:599`), which carries the per-pixel transmittance. The caustics' key-light pick
   (`key_light`, brightest) and the `to_light.y > 0` gates do not need the transmittance.
 - **Industry.** Unreal's SkyAtmosphere by default computes the directional light's transmittance-attenuated illuminance
@@ -323,7 +323,7 @@ before the atmosphere's transmittance, so at a low sun they are too bright and t
   (the surface is at the observer's altitude to a few metres; the LUT's own clamp does the same). The host passes it
   only on the raster path (Solari's light already holds it: passing it there would apply it twice), as a factor the
   water multiplies into `surface_sun`, `light_pairs` (hence `e_key` and `s_dir`); 1 when absent, so a game without a sky
-  is unchanged. `sf_sky_bevy` stays untouched (another session owns its sun write). Sources: Epic forums
+  is unchanged. `ol_sky_bevy` stays untouched (another session owns its sun write). Sources: Epic forums
   ([Sky Atmosphere Transmittance Issue](https://forums.unrealengine.com/t/sky-atmosphere-transmittance-issue/1225951)),
   [UE 4.27 GetAtmosphereTransmitanceOnGroundAtPlanetTop](https://docs.unrealengine.com/4.27/BlueprintAPI/Utilities/GetAtmosphereTransmitanceOnGroun-/index.html),
   [HDRP path tracer vs PBS](https://issuetracker.unity3d.com/issues/hdrp-path-tracer-does-not-support-physically-based-sky),
@@ -333,11 +333,11 @@ before the atmosphere's transmittance, so at a low sun they are too bright and t
 GPU-only, above); no crate does it; the industry answer is Unreal's default (CPU transmittance at the ground per
 directional light, above). So:
 
-- **`WaterLightTransmittance(pub Vec3)`** (`sf_water_bevy`, a `Component` on a `DirectionalLight` entity, `Default` =
+- **`WaterLightTransmittance(pub Vec3)`** (`ol_water_bevy`, a `Component` on a `DirectionalLight` entity, `Default` =
   `Vec3::ONE`, exported from `lib.rs`): the share of the light's `colour × illuminance` that reaches the water through
   the atmosphere, per linear channel, for a light whose illuminance is above it. Absent = 1: a game without a sky, or a
   light the sky does not drive, is unchanged. A component, not a resource keyed by entity: each light carries its
-  own, the render-world extracts read it in the same query. Known gap: `sf_weather_bevy`'s `LightningLight`
+  own, the render-world extracts read it in the same query. Known gap: `ol_weather_bevy`'s `LightningLight`
   (`fx.rs:289-299`) gets the PBR's per-pixel transmittance but no factor, so the water reads a flash up to `1 / T`
   brighter than the scene (a sub-second flash, mostly from high up where `T` is near 1); logged in "Later", not in
   U3-T.
@@ -350,7 +350,7 @@ directional light, above). So:
   medium `extract` keeps one query for the pairs and the cookie (`lights.iter().nth(k)` must index the same order as
   `light_pairs`), so the `Option` goes into that query, not a second one.
 - **The key-light pick is unchanged in practice** (U3-TR holds; U3-TS had it wrong, U3-TV): the pick runs on the
-  pairs, now transmitted, but `key_light` already drops a light under the horizon (`sf_water/src/caustics.rs:393-401`:
+  pairs, now transmitted, but `key_light` already drops a light under the horizon (`ol_water/src/caustics.rs:393-401`:
   `sun_term` clamps `to_light.y` to 0, then `y > 0`), although the sky keeps a set sun's illuminance (`sky.rs` `light`,
   no elevation gate). Above the horizon a sun beats the moon by orders of magnitude even at `T` ≈ 0.01, so the key
   stays the same light. `s_dir`'s ambient keeps the view's own ambient (not scaled: the `AmbientLight` is already the
@@ -363,17 +363,17 @@ directional light, above). So:
   ActiveRenderPath.0 == RenderPath::Raster`. The pure function: not raster → `Vec3::ONE` (Solari's light is the
   ground light already: twice would darken it); raster → `transmittance / tint` per channel, `0` where `tint <= 1e-6`
   (that channel of the light is 0 anyway). The division is needed because the raster light's colour is `tint`
-  (`sf_sky_bevy` `write_light`) and the moon's `transmittance` already holds its tint (`sky.rs` `moonlight`:
-  `brightest.transmittance * tint`); the sun's tint is 1. `sf_sky_bevy` and `sf_sky` stay untouched.
+  (`ol_sky_bevy` `write_light`) and the moon's `transmittance` already holds its tint (`sky.rs` `moonlight`:
+  `brightest.transmittance * tint`); the sun's tint is 1. `ol_sky_bevy` and `ol_sky` stay untouched.
 - **Accuracy.** The CPU value is at `observer_altitude` (default 0, `sky.rs:68`: the atmosphere's ground, which
   `place_atmosphere` puts at `sea_level`), the shader's at the pixel (clamped up to the ground, so every underwater
   pixel reads the ground value): exact for the sea; for inland water some 100 m up the CPU value is a little darker
   (Guess: a few % at a grazing sun, negligible above ~10°; not measured). The CPU quadrature errs < 0.5% at the horizon
   (`sky.rs` `TRANSMITTANCE_SAMPLES`). Same medium as the LUT (`weather.medium()`); the disk fraction
-  (`sf_sky/src/atmosphere.rs:305`, a circular-segment area) matches the shader's `calculate_visible_sun_ratio`
+  (`ol_sky/src/atmosphere.rs:305`, a circular-segment area) matches the shader's `calculate_visible_sun_ratio`
   (`bevy_pbr/src/atmosphere/functions.wesl:315`, called at `pbr_lighting.wesl:940`).
 - **No tunables, no perf row:** a physical factor, two `Vec3` per frame on the CPU, nothing on the GPU. No saved type.
-- **Tests.** `sf_water_bevy` (beside `caustics_tests.rs` / `shafts_tests.rs`, pure): a white 1000 lx sun 60° up with
+- **Tests.** `ol_water_bevy` (beside `caustics_tests.rs` / `shafts_tests.rs`, pure): a white 1000 lx sun 60° up with
   `WaterLightTransmittance((0.3, 0.2, 0.1))` gives the pair `(300, 200, 100)` and `surface_sun` = `sun_term` of it;
   `ShaftsFrame::of` over it has `e_key` = today's × `(0.3, 0.2, 0.1)`; absent or `ONE` = today's exactly; a sun 2° up
   at 100 klx with `T = (0.05, 0.02, 0.01)` beside a moon 40° up at 0.3 lx with `T = 0.8` stays the key (`key_light`
@@ -383,7 +383,7 @@ directional light, above). So:
   one update, its value from the sky (raster) or `ONE` (Solari).
 - **Owner check:** none of its own. WA-20 (shafts) and WA-19 (caustics) at a low sun show it; their entries gain one
   line once built ("at 18:30 the shafts are orange and dim, not white").
-- **As built (U3-T, 2026-11-29).** `WaterLightTransmittance` in `sf_water_bevy/src/lib.rs`; `caustics.rs` `LightItem` +
+- **As built (U3-T, 2026-11-29).** `WaterLightTransmittance` in `ol_water_bevy/src/lib.rs`; `caustics.rs` `LightItem` +
   `light_pairs` apply it, `medium.rs` `surface_sun(&pairs)`; the five readers query `LightItem` (the medium extract one
   query with the cookie). Host: `mw_environment_bevy/src/water.rs` `add_light_transmittance` (`try_register` on
   `SunLight`/`MoonLight`, `light_transmittance` before `WaterSystems::Medium`, no sky = nothing, no path resource =
@@ -393,7 +393,7 @@ directional light, above). So:
 
 ## Tunables
 
-Declared like `sf_water_bevy/src/medium.rs:51` (`def!` with unit, range, source); host-bound live; census must pass.
+Declared like `ol_water_bevy/src/medium.rs:51` (`def!` with unit, range, source); host-bound live; census must pass.
 The three switches are also live feature-switch rows (ROADMAP 1.28 registry) and game `--off` parts
 (`mw_game_core/src/perf.rs:312`, `mw_devtools_bevy/src/part_switches.rs:161` style): `waterline`, `waterbelow`, `lensdrops`.
 
@@ -433,7 +433,7 @@ likewise ("Underwater light shafts"), `water.shafts.slices` an `sg.water` member
 
 ## Performance
 
-Estimates (research §6, RTX 4060 laptop, High, 1440p + DLSS Q, internal ~1706×960); each lands with an `sf_diag` GPU
+Estimates (research §6, RTX 4060 laptop, High, 1440p + DLSS Q, internal ~1706×960); each lands with an `ol_diag` GPU
 counter (`water/underwater/gpu_ms`, `water/lens/gpu_ms`) and a `perf ab` arm on its switch. Against water.md
 "Performance budgets": the "Underwater (when below)" row is 0.1 ms (Low/Medium) and 0.2 (High: analytic 0.1 + the
 unbuilt U6's +0.1).
@@ -475,19 +475,19 @@ One Bevy-free exact test per slice (in its section) plus the naga shader tests p
   after 0.1 s, dry after wet x `duration_s`). Awaiting owner.
 - **WA-19** caustics and **WA-20** shafts: [water-caustics.md](water-caustics.md#verification-owner-visual-checks),
   [water-shafts.md](water-shafts.md#verification-owner-visual-checks).
-- Entries: `bevyrrowind/docs/visual-checks/terrain-water.md`. DLSS may smear a fast-moving line (research §7 note);
+- Entries: `scrib/docs/visual-checks/terrain-water.md`. DLSS may smear a fast-moving line (research §7 note);
   if WA-11 shows it, a follow-up slice moves the meniscus after the upscale.
 
 ## Later
 
 Bubbles and particles (interior pools are in the CPU query since IP-1), fog on translucents underwater (U6d
 gives them the stand-in, no water fog yet; now `water-translucents.md`, WT), swim physics (3.6). Shafts follow-ups: point lights and torches in the
-shaft volume, Medium screen-space rays toward the refracted sun (Mitchell, GPU Gems 3 ch. 13; `sf_atmos_bevy/src/shafts.rs`
+shaft volume, Medium screen-space rays toward the refracted sun (Mitchell, GPU Gems 3 ch. 13; `ol_atmos_bevy/src/shafts.rs`
 does it in air), shafts from a second water body in view; refracted shadow lookup (CSM at the surface entry point
 `p + t0 · z / t0.y` (t0.y < 0: back up the refracted ray), once the floor's own shadow moves too; U6-V); the beam's slant path `exp(−σ_t z / |t0.y|)` instead
 of U3's `Kd` (1 to 1.5 × the path; with U3). The U3 gap (U6-V: the water's terms read a raster light above the
 atmosphere, too bright and white at a low sun) is closed by U3-T (2026-11-29, above). The lightning flash
-(`sf_weather_bevy` `LightningLight`) carries no `WaterLightTransmittance` (U3-TV): the weather plugin could insert it
+(`ol_weather_bevy` `LightningLight`) carries no `WaterLightTransmittance` (U3-TV): the weather plugin could insert it
 from the flash's direction (weather system, not water). Caustics follow-ups: reflected caustics on hulls and piers above the
 water (Crest has none), a slight RGB split (dispersion, Abyssal Garden's three taps) if WA-19 asks for it, caustics on
 translucents and particles.

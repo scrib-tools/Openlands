@@ -24,13 +24,13 @@ Opened 2026-12-25, by commit:
 
 ## Reuse check
 
-- `sf_character::ShapeWeights`: weights by name, order-independent cache key, baked at assembly. It is the shape; no second type.
-- The figure of the creation screen, its `inv.framing` shots, the flow record and `kit` sliders (`sf_ui_screens/src/widgets.rs` `spawn_slider`) exist.
+- `ol_character::ShapeWeights`: weights by name, order-independent cache key, baked at assembly. It is the shape; no second type.
+- The figure of the creation screen, its `inv.framing` shots, the flow record and `kit` sliders (`ol_ui_screens/src/widgets.rs` `spawn_slider`) exist.
 - Missing: a step kind for shapes (waits for the answer), presets as files (`human-measures`).
 
 ## What every option needs (built)
 
-- `Person::shape` (`sf_character/src/source.rs`): whoever makes a person says their shape; the game's adapter hands it to the recipe. A name the parts do not have does nothing.
+- `Person::shape` (`ol_character/src/source.rs`): whoever makes a person says their shape; the game's adapter hands it to the recipe. A name the parts do not have does nothing.
 - `ShapeWeights::set`, `mix` (from one person towards another; a name only one has counts as 0 in the other) and `finite` (a broken number never reaches a mesh).
 - The game keeps it in `PlayerIdentity::shape`, beside head and hair and not instead of them: turning the new body off brings the old face back. Saved by name (`PlayerExt` v6; v5 and older load without a shape).
 - The creation screen over a running game keeps the shape it does not ask about. A new game starts without one.
@@ -52,12 +52,12 @@ Opened 2026-12-25, by commit:
 - A new first person starts afresh: no second one, no slider moved (as on the page the owner tried). The mix never takes away a slider the player moved.
 - Taking somebody "a little like" for the first time sets "how much" to 40 %, so that something is seen.
 - Up and down walk the rows; left and right change the row the focus is on (on a button: the step, as everywhere). The other step keys (tab left, tab right) always change the step. A mouse drags, or presses an arrow.
-- The middle shows the person. A slider that is dragged shows each figure that got finished; none blinks (`sf_human_bevy`).
+- The middle shows the person. A slider that is dragged shows each figure that got finished; none blinks (`ol_human_bevy`).
 
 **Data.** A step kind `shape` in `sf.chargen.flow`, with `shape: (front: [...], pages: [(id, title)], mixes: [...])`: the sliders in front, the parts in their order with their Fluent titles, the parts
 a second person moves. Sliders and people are the records `sf.human.slider` and `.preset`; their names are Fluent ids made from the record's id by the host. One more person, slider or part: a line in a file.
 
-**Who holds what.** `sf_human::measures::Shaping` (no Bevy, no words): first person, second, how much, moved sliders, and the `HumanShape` they come to, every slider within its range. `sf_ui_screens`: a step body of rows
+**Who holds what.** `ol_human::measures::Shaping` (no Bevy, no words): first person, second, how much, moved sliders, and the `HumanShape` they come to, every slider within its range. `ol_ui_screens`: a step body of rows
 (choice, slider, button) that knows nothing of humans. The host (`mw_rpg_bevy`) joins the two and draws the figure as a `Human`. What is saved is the shape alone (`PlayerIdentity::shape`): opened again,
 "Start from" stands on "As you are".
 
@@ -68,16 +68,16 @@ a second person moves. Sliders and people are the records `sf.human.slider` and 
 
 ## Built so far (of point 1)
 
-- `sf_rpg::chargen`: `StepKind::Shape`, `ChargenStep::shape` (`ShapeStep`: `front`, `pages`, `mixes`, `first_mix` in percent, 40 when absent). It never counts as missing.
-- `sf_human::measures::Shaping` and `Start` (`Own`, `Now(shape)`, `Preset(id)`): `choose`, `liken`, `mix`, `slide`, `value`, `shape`. Only the game's own look gives an empty shape.
-- `sf_human::sample`: stand-in mixes `height`, `weight`, `build`, `age`, `jaw_width`, `cheeks_width`, `mouth_width` on the made-up model.
-- `sf_ui_screens`: `ChargenBody::Rows` (`chargen_rows.rs`).
+- `ol_rpg::chargen`: `StepKind::Shape`, `ChargenStep::shape` (`ShapeStep`: `front`, `pages`, `mixes`, `first_mix` in percent, 40 when absent). It never counts as missing.
+- `ol_human::measures::Shaping` and `Start` (`Own`, `Now(shape)`, `Preset(id)`): `choose`, `liken`, `mix`, `slide`, `value`, `shape`. Only the game's own look gives an empty shape.
+- `ol_human::sample`: stand-in mixes `height`, `weight`, `build`, `age`, `jaw_width`, `cheeks_width`, `mouth_width` on the made-up model.
+- `ol_ui_screens`: `ChargenBody::Rows` (`chargen_rows.rs`).
 - The host: `mw_rpg_bevy/src/chargen_shape.rs` (`ShapeHost`: rows, asks, words; one function says which rows stand), used by `chargen_screen.rs`. `open` takes the step out while `HumanSettings::enabled` is not on, and
   for the windows; a character then keeps the shape they have. "How much" stands only while there is a second person: without one it would move nothing. Lists go round their ends. One press moves a slider by
   `ui.chargen.slider_step` (0.05 of its length, Guess).
-- The shipped step `person` after `sex` in `bevyrrowind/base/records/chargen.ron`, its words in `bevyrrowind.ftl`: `chargen-person-<id>`, `chargen-slider-<id>`. A test holds step, people, sliders and words together.
+- The shipped step `person` after `sex` in `scrib/base/records/chargen.ron`, its words in `scrib.ftl`: `chargen-person-<id>`, `chargen-slider-<id>`. A test holds step, people, sliders and words together.
 - The figure (`mw_rpg_bevy/src/chargen_figure.rs`): a `Human` while the picks have a shape and the switch is on, else the character. Each kind is an entity of its own; the old one stays until the stage
-  has turned to the new one. `ShapeStep::model` and `worn` say who stands there and in what. The stage needed nothing: `sf_character_bevy` copies whatever stands under `OnStage`; `HumanPlugin` only runs
+  has turned to the new one. `ShapeStep::model` and `worn` say who stands there and in what. The stage needed nothing: `ol_character_bevy` copies whatever stands under `OnStage`; `HumanPlugin` only runs
   before it. Shots by joint name, `chargen_person_face` while that part is open.
 
 ## Next

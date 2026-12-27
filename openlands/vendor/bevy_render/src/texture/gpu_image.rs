@@ -9,7 +9,7 @@ use bevy_ecs::system::{lifetimeless::SRes, SystemParamItem};
 use bevy_image::{Image, ImageSampler, ImageSamplerDescriptor};
 use std::sync::Mutex;
 
-// superfargoth patch (own: shared image samplers)
+// openlands patch (own: shared image samplers)
 /// Render-world resource: when present, images with equal [`ImageSamplerDescriptor`]s share one
 /// [`Sampler`] instead of each creating its own.
 ///
@@ -78,7 +78,7 @@ impl RenderAsset for GpuImage {
         SRes<RenderDevice>,
         SRes<RenderQueue>,
         SRes<DefaultImageSampler>,
-        // superfargoth patch (own: shared image samplers)
+        // openlands patch (own: shared image samplers)
         Option<SRes<SharedImageSamplers>>,
     );
 
@@ -217,7 +217,7 @@ impl RenderAsset for GpuImage {
         };
         let sampler = match image.sampler {
             ImageSampler::Default => (***default_sampler).clone(),
-            // superfargoth patch (own: shared image samplers)
+            // openlands patch (own: shared image samplers)
             ImageSampler::Descriptor(descriptor) => match shared_samplers {
                 Some(shared) => shared.get_or_create(render_device, &descriptor),
                 None => render_device.create_sampler(&descriptor.as_wgpu()),

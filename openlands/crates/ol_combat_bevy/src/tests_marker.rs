@@ -9,7 +9,7 @@ use bevy_math::{Mat4, UVec2, Vec2, Vec3};
 use bevy_transform::components::{GlobalTransform, Transform};
 use bevy_color::Color;
 use bevy_ui::{BackgroundColor, Node, UiTargetCamera, Val};
-use sf_camera_bevy::PlayerCamera;
+use ol_camera_bevy::PlayerCamera;
 
 use crate::lock::{LockOn, Lockable};
 use crate::marker::{LockMarker, LockMarkerPlugin, LockMarkerShown, LockMarkerStyle, LockMarkerTemplate, MARKER_SIZE, project_marker};

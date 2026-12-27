@@ -327,7 +327,7 @@ pub fn write(dir: &Path, inputs: &str, won: &LayerWinners) -> Result<String> {
     let hash = total.finalize().to_hex().to_string();
     let meta = MetaJson {
         format: FORMAT,
-        producer: "sf_worldgen scatter v2 (WG-E2j)".into(),
+        producer: "ol_worldgen scatter v2 (WG-E2j)".into(),
         inputs_blake3: inputs.to_owned(),
         plants: won.plants.len(),
         rocks: won.rocks.len(),

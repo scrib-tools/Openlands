@@ -72,7 +72,7 @@ fn a_running_bench_flips_the_tunable_at_each_phase_boundary() {
 
     use bevy_app::TaskPoolPlugin;
     use bevy_time::{TimePlugin, TimeUpdateStrategy};
-    use sf_diag_bevy::{DiagSettings, SfDiagPlugin};
+    use ol_diag_bevy::{DiagSettings, OlDiagPlugin};
 
     let texts = ["test.ab.flag=false,true".to_owned(), "test.ab.later=false,true".to_owned()];
     let sched = schedules(&specs(None, &texts, Some(0.25), Some(1), Some(0.0)).unwrap(), &[]).unwrap();
@@ -85,7 +85,7 @@ fn a_running_bench_flips_the_tunable_at_each_phase_boundary() {
     app.add_plugins((TaskPoolPlugin::default(), TimePlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_micros(15_625)))
         .register_tunables(&[&FLAG, &LATER])
-        .add_plugins(SfDiagPlugin::new(DiagSettings::default()).with_scenario(scenario).unwrap())
+        .add_plugins(OlDiagPlugin::new(DiagSettings::default()).with_scenario(scenario).unwrap())
         .add_plugins(FlipAbPlugin(sched.clone()));
     app.finish();
     app.cleanup();

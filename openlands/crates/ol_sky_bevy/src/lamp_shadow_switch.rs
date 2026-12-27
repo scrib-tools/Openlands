@@ -9,8 +9,8 @@ use bevy_app::{App, PostUpdate};
 use bevy_ecs::prelude::*;
 use bevy_light::PointLight;
 use bevy_pbr::{AtlasPointShadowMap, CachedPointShadowMap, PointShadowAtlasFeedback, PointShadowCacheFeedback};
-use sf_tunables::{AnyDef, Cost, Def, Effect, FeatureSwitch, Group, Source, def};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_tunables::{AnyDef, Cost, Def, Effect, FeatureSwitch, Group, Source, def};
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::shadow_budget::{BudgetedShadow, PointShadowBudget, ShadowMapCached, ShadowReach, ShadowSlot, set_range};
 
@@ -24,7 +24,7 @@ pub const ENABLED: Def<bool> = def!(bool "shadow.lamp.enabled" = true)
 pub const SWITCH: FeatureSwitch = FeatureSwitch::new(&ENABLED)
     .label("Lamp shadows")
     .effect(Effect::Skips)
-    .cost(&[Cost::Gpu("point_shadow_atlas"), Cost::Cpu("sf_sky_bevy::budget_shadows")])
+    .cost(&[Cost::Gpu("point_shadow_atlas"), Cost::Cpu("ol_sky_bevy::budget_shadows")])
     .at(file!(), line!());
 
 /// This module's tunables.

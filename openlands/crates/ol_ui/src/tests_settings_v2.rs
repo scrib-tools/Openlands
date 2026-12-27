@@ -1,6 +1,6 @@
 //! Settings v2 record fields and the condition evaluator (menus.md "Settings v2").
 
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
 
 use crate::records::{SettingApply, SettingDef, SettingKind, SettingScope, ValueFormat};
 use crate::*;

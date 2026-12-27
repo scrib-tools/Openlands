@@ -20,10 +20,10 @@ use bevy_ecs::{
     world::{FromWorld, World},
 };
 use bevy_encase_derive::ShaderType;
-// superfargoth patch (own, GS: guards): `warn_once` for views that cannot
+// openlands patch (own, GS: guards): `warn_once` for views that cannot
 // draw GPU instance batches.
 use bevy_log::{error, info_once, warn_once};
-// superfargoth patch (bevyengine/bevy#25978)
+// openlands patch (bevyengine/bevy#25978)
 use bevy_math::{UVec2, UVec4};
 use bevy_platform::collections::{hash_map::Entry, HashMap, HashSet};
 use bevy_tasks::ComputeTaskPool;
@@ -38,7 +38,7 @@ use crate::{
     occlusion_culling::OcclusionCulling,
     render_phase::{
         BinnedPhaseItem, BinnedRenderPhaseBatch, BinnedRenderPhaseBatchSet,
-        // superfargoth patch (bevyengine/bevy#25978)
+        // openlands patch (bevyengine/bevy#25978)
         BinnedRenderPhaseBatchSets, CachedRenderPipelinePhaseItem, InstanceBatchDraw, PhaseItem,
         PhaseItemBatchSetKey as _, PhaseItemExtraIndex, RenderMultidrawableBatchSet,
         SortedPhaseItem, SortedRenderPhase, UnbatchableBinnedEntityIndices, ViewBinnedRenderPhases,
@@ -56,7 +56,7 @@ use crate::{
     GpuResourceAppExt, Render, RenderApp, RenderDebugFlags, RenderSystems,
 };
 
-// superfargoth patch (own, GS: ranges): `InstanceBatchSpan`,
+// openlands patch (own, GS: ranges): `InstanceBatchSpan`,
 // `instance_batch_sub_draws`.
 use super::{
     instance_batch_sub_draws, BatchSetMeta, GetBatchData, GetFullBatchData, InstanceBatchSpan,
@@ -382,7 +382,7 @@ where
         self.free_uniform_indices.push(uniform_index);
     }
 
-    // superfargoth patch (bevyengine/bevy#25978)
+    // openlands patch (bevyengine/bevy#25978)
     /// Reserves GPU capacity beyond the CPU shadow. The tail is uninitialized
     /// until written on GPU.
     pub fn reserve_gpu(&mut self, capacity: u32, device: &RenderDevice) {
@@ -576,7 +576,7 @@ pub enum PreprocessWorkItemBuffers {
         indexed: PartialBufferVec<PreprocessWorkItem>,
         /// The buffer of work items corresponding to non-indexed meshes.
         non_indexed: PartialBufferVec<PreprocessWorkItem>,
-        // superfargoth patch (bevyengine/bevy#25978)
+        // openlands patch (bevyengine/bevy#25978)
         /// Range entries for indexed GPU-authored instance batches.
         ranges_indexed: RangeWorkItemBuffer,
         /// Range entries for non-indexed GPU-authored instance batches.
@@ -676,7 +676,7 @@ where
                         BufferUsages::STORAGE,
                         "non-indexed preprocess work item buffer".to_owned(),
                     ),
-                    // superfargoth patch (bevyengine/bevy#25978)
+                    // openlands patch (bevyengine/bevy#25978)
                     ranges_indexed: RangeWorkItemBuffer::new("indexed instance batch ranges"),
                     ranges_non_indexed: RangeWorkItemBuffer::new(
                         "non-indexed instance batch ranges",
@@ -762,7 +762,7 @@ impl PreprocessWorkItemBuffers {
                 indexed: ref mut indexed_buffer,
                 non_indexed: ref mut non_indexed_buffer,
                 ref mut gpu_occlusion_culling,
-                // superfargoth patch (bevyengine/bevy#25978)
+                // openlands patch (bevyengine/bevy#25978)
                 ..
             } => {
                 if indexed {
@@ -782,7 +782,7 @@ impl PreprocessWorkItemBuffers {
         }
     }
 
-    // superfargoth patch (bevyengine/bevy#25978)
+    // openlands patch (bevyengine/bevy#25978)
     /// Pushes a range entry for a GPU-authored instance batch and reserves
     /// `count` uninitialized work-item slots for `unpack_ranges` to fill.
     /// Returns the base index of the reserved slots, or `None` in direct mode.
@@ -842,7 +842,7 @@ impl PreprocessWorkItemBuffers {
             PreprocessWorkItemBuffers::Indirect {
                 indexed: ref mut indexed_buffer,
                 non_indexed: ref mut non_indexed_buffer,
-                // superfargoth patch (bevyengine/bevy#25978)
+                // openlands patch (bevyengine/bevy#25978)
                 ref mut ranges_indexed,
                 ref mut ranges_non_indexed,
                 ref mut gpu_occlusion_culling,
@@ -882,7 +882,7 @@ pub struct PreprocessWorkItem {
     pub output_or_indirect_parameters_index: u32,
 }
 
-// superfargoth patch (bevyengine/bevy#25978)
+// openlands patch (bevyengine/bevy#25978)
 /// Per-dispatch metadata for the `unpack_ranges` shader.
 #[derive(Clone, Copy, Default, Pod, Zeroable, ShaderType)]
 #[repr(C)]
@@ -2029,7 +2029,7 @@ pub fn batch_and_prepare_sorted_render_phase<I, GFBD>(
 
         // Walk through the list of phase items, building up batches as we go.
         let mut batch_set: Option<SortedRenderBatchSet<GFBD>> = None;
-        // superfargoth patch (bevyengine/bevy#25978)
+        // openlands patch (bevyengine/bevy#25978)
         let mut pending_ranges = Vec::new();
 
         for current_index in 0..phase.items.len() {
@@ -2038,7 +2038,7 @@ pub fn batch_and_prepare_sorted_render_phase<I, GFBD>(
             let item = &phase.items[current_index];
             let entity = item.main_entity();
             let item_is_indexed = item.indexed();
-            // superfargoth patch (bevyengine/bevy#25978)
+            // openlands patch (bevyengine/bevy#25978)
 
             // A GPU-authored instance batch is one sorted item. It's depth-sorted
             // as a whole and never merges with neighboring items.
@@ -2052,7 +2052,7 @@ pub fn batch_and_prepare_sorted_render_phase<I, GFBD>(
                 }
 
                 if no_indirect_drawing || spans.is_empty() {
-                    // superfargoth patch (own, GS: guards)
+                    // openlands patch (own, GS: guards)
                     if no_indirect_drawing {
                         warn_once!(
                             "GPU instance batches need indirect drawing; this sorted phase \
@@ -2062,7 +2062,7 @@ pub fn batch_and_prepare_sorted_render_phase<I, GFBD>(
                     *phase.items[current_index].batch_range_mut() = 0..0;
                     continue;
                 }
-                // superfargoth patch (own, GS: ranges): one indirect draw
+                // openlands patch (own, GS: ranges): one indirect draw
                 // command per geometry range, over the one contiguous
                 // `MeshUniform` allocation the spans tile. Sorted phases never
                 // draw through a batch set - `SortedRenderBatchSet::flush`
@@ -2233,7 +2233,7 @@ pub fn batch_and_prepare_sorted_render_phase<I, GFBD>(
             // Add a new preprocessing work item so that the preprocessing
             // shader will copy the per-instance data over.
             if let Some(batch_set) = batch_set.as_ref() {
-                // superfargoth patch (bevyengine/bevy#25978)
+                // openlands patch (bevyengine/bevy#25978)
                 if batch_set.phase_item_start_index != current_index as u32 {
                     *phase.items[current_index].batch_range_mut() = 0..0;
                 }
@@ -2256,7 +2256,7 @@ pub fn batch_and_prepare_sorted_render_phase<I, GFBD>(
             }
         }
 
-        // superfargoth patch (bevyengine/bevy#25978)
+        // openlands patch (bevyengine/bevy#25978)
         for (indexed, input, indirect, count) in pending_ranges {
             work_item_buffer.push_range(indexed, input, indirect, count);
         }
@@ -2272,8 +2272,8 @@ pub fn batch_and_prepare_sorted_render_phase<I, GFBD>(
     }
 }
 
-// superfargoth patch (bevyengine/bevy#25978)
-// superfargoth patch (own, GS: ranges): one indirect draw command per geometry
+// openlands patch (bevyengine/bevy#25978)
+// openlands patch (own, GS: ranges): one indirect draw command per geometry
 // range instead of one per batch.
 /// Allocates one indirect draw command per span of a GPU-authored instance
 /// batch - that is, one per geometry range - in a single contiguous run, and
@@ -2365,7 +2365,7 @@ pub fn batch_and_prepare_binned_render_phase<BPI, GFBD>(
             Has<NoIndirectDrawing>,
             Has<OcclusionCulling>,
         ),
-        // superfargoth patch (own: skip view preprocessing)
+        // openlands patch (own: skip view preprocessing)
         (With<ExtractedView>, Without<SkipRootViewRendering>),
     >,
     param: StaticSystemParam<GFBD::Param>,
@@ -2636,14 +2636,14 @@ pub fn batch_and_prepare_binned_render_phase<BPI, GFBD>(
                 }
             }
         }
-        // superfargoth patch (bevyengine/bevy#25978)
+        // openlands patch (bevyengine/bevy#25978)
 
         for (key, bin) in &phase.instance_batches {
             let indexed = key.0.indexed();
 
             for &main_entity in bin.iter() {
                 if no_indirect_drawing {
-                    // superfargoth patch (own, GS: guards)
+                    // openlands patch (own, GS: guards)
                     warn_once!(
                         "GPU instance batches need indirect drawing; this binned phase draws \
                          none for views with `NoIndirectDrawing`"
@@ -2656,7 +2656,7 @@ pub fn batch_and_prepare_binned_render_phase<BPI, GFBD>(
                 if spans.is_empty() {
                     continue;
                 }
-                // superfargoth patch (own, GS: ranges): one indirect draw
+                // openlands patch (own, GS: ranges): one indirect draw
                 // command per geometry range, all of them in one batch set, so
                 // the batch is a single `multi_draw_indirect_count` of N
                 // commands over the one contiguous `MeshUniform` allocation
@@ -2719,7 +2719,7 @@ pub fn batch_and_prepare_binned_render_phase<BPI, GFBD>(
                 indexed: ref mut indexed_work_item_buffer,
                 non_indexed: ref mut non_indexed_work_item_buffer,
                 gpu_occlusion_culling: ref mut gpu_occlusion_culling_buffers,
-                // superfargoth patch (bevyengine/bevy#25978)
+                // openlands patch (bevyengine/bevy#25978)
                 ..
             },
         ) = (&mut phase.batch_sets, &mut *work_item_buffer)
@@ -3128,7 +3128,7 @@ pub fn write_batched_instance_buffers<GFBD>(
                         PreprocessWorkItemBuffers::Indirect {
                             ref mut indexed,
                             ref mut non_indexed,
-                            // superfargoth patch (bevyengine/bevy#25978)
+                            // openlands patch (bevyengine/bevy#25978)
                             ref mut ranges_indexed,
                             ref mut ranges_non_indexed,
                             ref mut gpu_occlusion_culling,
@@ -3190,7 +3190,7 @@ pub fn write_batched_instance_buffers<GFBD>(
 /// The bin data consists of the IDs of the mesh instances, as well as the
 /// metadata needed for the `unpack_bins` shader to unpack them.
 pub fn write_binned_instance_buffers<BPI, GFBD>(
-    // superfargoth patch (own: skip view preprocessing)
+    // openlands patch (own: skip view preprocessing)
     mut views: Query<(&ExtractedView, Has<SkipRootViewRendering>)>,
     mut view_binned_render_phases: ResMut<ViewBinnedRenderPhases<BPI>>,
     bin_unpacking_buffers: ResMut<SceneUnpackingBuffers>,
@@ -3415,7 +3415,7 @@ pub fn clear_scene_unpacking_buffers(mut scene_unpacking_buffers: ResMut<SceneUn
     scene_unpacking_buffers.bin_unpacking_metadata.clear();
     scene_unpacking_buffers.uniform_allocation_metadata.clear();
 
-    // superfargoth patch (bevyengine/bevy#26095)
+    // openlands patch (bevyengine/bevy#26095)
     // Clear out the jobs for every view, including views that we won't see this
     // frame, since they refer to the metadata above.
     for view_phase_buffers in scene_unpacking_buffers.view_phase_buffers.values_mut() {

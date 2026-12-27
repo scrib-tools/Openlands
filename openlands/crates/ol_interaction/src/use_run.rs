@@ -1,6 +1,6 @@
 //! Running an object use (interaction-object-use.md "Runtime", OU2), Bevy-free: the clip timeline's marks
 //! read as edges ([`UseRun::advance`]), and the maths that turn a use's grips into the prop's pose in the hand,
-//! the other hand's IK target, `keep` corrections and prop tracks. The shell (`sf_interaction_bevy::object_use`)
+//! the other hand's IK target, `keep` corrections and prop tracks. The shell (`ol_interaction_bevy::object_use`)
 //! feeds the holder's animated bones and the playing clip's playhead each tick.
 //!
 //! Frames compose as rigid transforms: `a * b` is `b` expressed in `a`'s parent ([`compose`]).

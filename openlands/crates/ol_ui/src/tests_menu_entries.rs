@@ -1,6 +1,6 @@
 //! `ui.menu_entry`: the order, and what a later mod does to another's entries.
 
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
 
 use crate::{UiRegistry, register_screen_kind};
 

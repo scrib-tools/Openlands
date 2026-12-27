@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 
 use glam::{DVec3, Vec2, Vec3};
-use sf_action::{CharacterId, ClassSet, LockRequest, Tick, ViewDir};
+use ol_action::{CharacterId, ClassSet, LockRequest, Tick, ViewDir};
 
 use crate::{Progress, Screen, Spot};
 

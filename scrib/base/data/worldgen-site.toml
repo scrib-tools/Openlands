@@ -1,4 +1,4 @@
-# Road and path ground textures for `bevyrrowind worldgen-site` (ST-1, scrib-worldgen `docs/specs/settlements.md`
+# Road and path ground textures for `scrib worldgen-site` (ST-1, scrib-worldgen `docs/specs/settlements.md`
 # "Contract: files only"): `roads.u8` is 1 where a sample's VTEX texel resolves to one of these LTEX records.
 #
 # A texel counts when its LTEX editor id equals one of `ltex_ids` (ASCII case ignored) or its LTEX texture file name

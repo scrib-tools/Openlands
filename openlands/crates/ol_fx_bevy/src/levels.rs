@@ -6,7 +6,7 @@ use bevy_asset::{AssetEvent, Assets};
 use bevy_ecs::prelude::*;
 use bevy_image::Image;
 use bevy_render::render_resource::TextureFormat;
-use sf_fx::Flipbook;
+use ol_fx::Flipbook;
 
 use crate::pool::Pool;
 

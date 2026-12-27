@@ -1,5 +1,5 @@
 [package]
-name = "sf_stage_bevy"
+name = "ol_stage_bevy"
 description = "A live character on a stage: drawn a second time by a camera and lights of its own into an image on a UI node, over the dimmed and blurred place, a colour or a picture"
 version.workspace = true
 edition.workspace = true
@@ -30,21 +30,21 @@ bevy_ui.workspace = true
 # UiMaterial: the node that shows the stage's picture; `ui_pass`: the blur comes before it.
 bevy_ui_render.workspace = true
 # OnStage, StageCopy: the body's parts on the stage's layer.
-sf_character_bevy.workspace = true
+ol_character_bevy.workspace = true
 # DrawProbe (can every part be drawn yet?), LightSet.
-sf_picture_bevy.workspace = true
+ol_picture_bevy.workspace = true
 # TextureStreamer: are the body's textures sharp enough?
-sf_texture_bevy.workspace = true
-sf_tunables.workspace = true
-sf_tunables_bevy.workspace = true
+ol_texture_bevy.workspace = true
+ol_tunables.workspace = true
+ol_tunables_bevy.workspace = true
 # Offscreen, GameView, stage_layers.
-sf_view_bevy.workspace = true
+ol_view_bevy.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]
 bevy = { workspace = true, features = ["3d", "png", "tonemapping_luts", "ui"] }
 # A subject that is no character.
-sf_human_bevy.workspace = true
+ol_human_bevy.workspace = true
 
 [lints]
 workspace = true

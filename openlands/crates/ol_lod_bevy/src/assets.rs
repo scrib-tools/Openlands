@@ -8,17 +8,17 @@ use bevy_asset::{Asset, AssetLoader, Handle, LoadContext, RenderAssetUsages};
 use bevy_mesh::Mesh;
 use bevy_reflect::TypePath;
 use glam::DVec3;
-use sf_coords::WorldPos;
-use sf_lod::{FarDirectory, ImpostorAtlas, ImpostorInstance, LightPoint, NearCombine, NodeBlob, NodeHeader};
-use sf_model_bevy::{SfMeshLoaderSettings, static_model_asset, submesh_to_mesh};
-use sf_world_bevy::{CellPrecombine, PrecombineBucket};
+use ol_coords::WorldPos;
+use ol_lod::{FarDirectory, ImpostorAtlas, ImpostorInstance, LightPoint, NearCombine, NodeBlob, NodeHeader};
+use ol_model_bevy::{SfMeshLoaderSettings, static_model_asset, submesh_to_mesh};
+use ol_world_bevy::{CellPrecombine, PrecombineBucket};
 
 #[derive(Debug, thiserror::Error)]
 pub enum FarLoadError {
     #[error("reading far-field product: {0}")]
     Io(#[from] std::io::Error),
     #[error(transparent)]
-    Format(#[from] sf_lod::FormatError),
+    Format(#[from] ol_lod::FormatError),
     #[error("proxy mesh: {0}")]
     Mesh(String),
 }
@@ -69,10 +69,10 @@ impl AssetLoader for FarNodeLoader {
                     .map_err(|e| FarLoadError::Mesh(e.to_string()))?;
                 let mat = model.materials.get(sub.material as usize);
                 let surface = mat.map_or_else(ProxySurface::default, |m| ProxySurface {
-                    blend: matches!(m.alpha, sf_model::AlphaMode::Blend),
+                    blend: matches!(m.alpha, ol_model::AlphaMode::Blend),
                     emissive: m.emissive,
                     double_sided: m.double_sided,
-                    emitter: sf_lod::cluster::blend_emitter(m)
+                    emitter: ol_lod::cluster::blend_emitter(m)
                         .map(|e| crate::FarEmitter { class: crate::EmitterClassId::intern(&e.class), colour: e.colour }),
                 });
                 meshes.push(cx.add_labeled_asset(format!("mesh{i}"), mesh));

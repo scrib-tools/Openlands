@@ -52,11 +52,11 @@ use mw_script::{
 };
 use serde::{Deserialize, Serialize};
 use mw_walkers_bevy::follow_doors::StaysOutside;
-use sf_diag_bevy::{DiagCounters, sf_diag::unit};
-use sf_records::RecordId;
-use sf_rpg::{ActorKey, ConversationCtx, PlayerId};
-use sf_tunables_bevy::TunablesAppExt as _;
-use sf_world_bevy::WorldPosOf;
+use ol_diag_bevy::{DiagCounters, ol_diag::unit};
+use ol_records::RecordId;
+use ol_rpg::{ActorKey, ConversationCtx, PlayerId};
+use ol_tunables_bevy::TunablesAppExt as _;
+use ol_world_bevy::WorldPosOf;
 use tes3::esp::{DialogueInfo, Script, StartScript};
 
 use super::local_scripts::{
@@ -240,7 +240,7 @@ impl ScriptLocals {
 impl Rpg {
     /// Sets the script variable `name` of a stack the player carries, as the engine does when something happens to it
     /// (`OnPCRepair`); `false`: it has no script, or one without that variable.
-    pub fn set_carried_local(&mut self, stack: sf_rpg::StackId, name: &RecordId, value: f32) -> bool {
+    pub fn set_carried_local(&mut self, stack: ol_rpg::StackId, name: &RecordId, value: f32) -> bool {
         self.script_locals.set_object_local(LocalKey::Stack { holder: PLAYER_HOLDER, stack: u64::from(stack.0) }, name, value)
     }
 }
@@ -509,7 +509,7 @@ impl GlobalScripts {
         answers
     }
 
-    /// Every question is the old game's; the boxes go with the load ([`sf_ui_bevy::MessageBoxes::clear`]).
+    /// Every question is the old game's; the boxes go with the load ([`ol_ui_bevy::MessageBoxes::clear`]).
     fn forget_questions(&mut self, rpg: &mut Rpg) {
         self.questions.clear();
         rpg.events.retain(|e| !matches!(e, ResultEffect::MessageBox { buttons, .. } if !buttons.is_empty()));
@@ -794,7 +794,7 @@ fn only_queued(op: &ResultEffect) -> bool {
 }
 
 /// The player's stacks and what they are.
-fn carried(rpg: &Rpg) -> impl Iterator<Item = (sf_rpg::StackId, &RecordId)> + Clone {
+fn carried(rpg: &Rpg) -> impl Iterator<Item = (ol_rpg::StackId, &RecordId)> + Clone {
     rpg.state.pc.loadout.inventory().stacks().iter().map(|s| (s.id, &s.item))
 }
 
@@ -917,7 +917,7 @@ mod tests {
     use std::time::Duration;
 
     use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
-    use sf_records::RecordDb;
+    use ol_records::RecordDb;
     use tes3::esp::{Dialogue, DialogueInfo, DialogueType2, GlobalValue, GlobalVariable};
 
     use super::*;

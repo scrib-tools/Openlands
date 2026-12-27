@@ -4,7 +4,7 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordId};
+use ol_records::{RecordDb, RecordId};
 
 use crate::{ImpactCues, ImpactMap};
 
@@ -73,7 +73,7 @@ impl ImpactMap {
 
 #[cfg(test)]
 mod tests {
-    use sf_records::RecordFormat;
+    use ol_records::RecordFormat;
 
     use super::*;
     use crate::register_kinds;
@@ -90,7 +90,7 @@ mod tests {
         let mut db = RecordDb::new();
         register_kinds(&mut db).unwrap();
         let src = db.add_source("test", &[]);
-        let outcome = sf_records::apply_record_file(&mut db, src, RECORDS, RecordFormat::Ron).unwrap();
+        let outcome = ol_records::apply_record_file(&mut db, src, RECORDS, RecordFormat::Ron).unwrap();
         assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
         let id = |name: &str| (0..).zip(["default", "gong", "felt", "wax"]).find(|(_, n)| n.eq_ignore_ascii_case(name)).unwrap().0;
         let map = ImpactMap::load(&db, id);

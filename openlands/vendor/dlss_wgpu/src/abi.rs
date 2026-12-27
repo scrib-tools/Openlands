@@ -1,6 +1,6 @@
-//! superfargoth patch: the C ABI between this facade and the `sf_dlss` plugin DLL.
+//! openlands patch: the C ABI between this facade and the `ol_dlss` plugin DLL.
 //!
-//! This file is the single definition of the ABI. The plugin (`superfargoth/plugins/sf_dlss`)
+//! This file is the single definition of the ABI. The plugin (`openlands/plugins/ol_dlss`)
 //! includes it with `#[path = "../../../vendor/dlss_wgpu/src/abi.rs"]`, so both sides always
 //! agree on the layout. Bump [`ABI_VERSION`] on any change to a type or function below.
 //!
@@ -9,8 +9,8 @@
 //! to NGX values explicitly.
 //!
 //! Exported plugin symbols:
-//! - `sf_dlss_abi_version() -> u32`, must return [`ABI_VERSION`];
-//! - `sf_dlss_api_v1() -> *const ApiV1`, a static function table.
+//! - `ol_dlss_abi_version() -> u32`, must return [`ABI_VERSION`];
+//! - `ol_dlss_api_v1() -> *const ApiV1`, a static function table.
 
 #![allow(dead_code)] // Each side uses its half.
 
@@ -21,19 +21,19 @@ use std::ffi::{c_char, c_void};
 pub const ABI_VERSION: u32 = 1;
 
 /// Symbol: `unsafe extern "C" fn() -> u32`.
-pub const SYMBOL_ABI_VERSION: &[u8] = b"sf_dlss_abi_version\0";
+pub const SYMBOL_ABI_VERSION: &[u8] = b"ol_dlss_abi_version\0";
 /// Symbol: `unsafe extern "C" fn() -> *const ApiV1`.
-pub const SYMBOL_API_V1: &[u8] = b"sf_dlss_api_v1\0";
+pub const SYMBOL_API_V1: &[u8] = b"ol_dlss_api_v1\0";
 /// Symbol: `unsafe extern "C" fn(u32)`, OPTIONAL (plugins built before 2026-12-23 lack it): the network ("render
 /// preset") every Super Resolution feature created from now on uses, by NGX's own number; 0 = NVIDIA's choice.
-pub const SYMBOL_SET_MODEL: &[u8] = b"sf_dlss_set_model\0";
+pub const SYMBOL_SET_MODEL: &[u8] = b"ol_dlss_set_model\0";
 
 /// Plugin file name inside the plugin folder.
 #[cfg(target_os = "windows")]
-pub const PLUGIN_FILE: &str = "sf_dlss.dll";
+pub const PLUGIN_FILE: &str = "ol_dlss.dll";
 /// Plugin file name inside the plugin folder.
 #[cfg(not(target_os = "windows"))]
-pub const PLUGIN_FILE: &str = "libsf_dlss.so";
+pub const PLUGIN_FILE: &str = "libol_dlss.so";
 
 /// Result of every call. `code` is one of the `STATUS_*` values; for [`STATUS_UNKNOWN`],
 /// `raw` holds the vendor's original result code (for logging only).
@@ -221,7 +221,7 @@ pub type Sdk = *mut c_void;
 /// Opaque feature instance (one per camera).
 pub type Feature = *mut c_void;
 
-/// Function table returned by `sf_dlss_api_v1`.
+/// Function table returned by `ol_dlss_api_v1`.
 #[repr(C)]
 pub struct ApiV1 {
     /// Instance extensions `feature` needs. Callable before any Vulkan instance exists.

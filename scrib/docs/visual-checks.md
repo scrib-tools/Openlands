@@ -19,13 +19,13 @@ variant (`--off ...`, `--dlss ...`) itself; the owner never types commands or re
 2026-10-21). The old `play\` folder is gone. Running it yourself:
 
 1. **Open a terminal in the newest `%TEMP%\bw-owner<N>` folder.**
-2. **List the scenes:** `.\bevyrrowind scene --list`.
-3. **Open one:** `.\bevyrrowind scene <name>` (a unique prefix works:
-   `.\bevyrrowind scene ghostfence-f`). The console prints the equivalent
+2. **List the scenes:** `.\scrib scene --list`.
+3. **Open one:** `.\scrib scene <name>` (a unique prefix works:
+   `.\scrib scene ghostfence-f`). The console prints the equivalent
    `view` command line and what to look for; the window shows the same in
    its top-left overlay. Add any `view` flag after the name for an A/B run,
-   e.g. `.\bevyrrowind scene balmora --off farfield` or
-   `.\bevyrrowind scene dlss-run --dlss performance`.
+   e.g. `.\scrib scene balmora --off farfield` or
+   `.\scrib scene dlss-run --dlss performance`.
 4. **Look, fly, flip.** A scene opens at its camera and hour with the clock
    paused. Keys:
 
@@ -57,15 +57,15 @@ variant (`--off ...`, `--dlss ...`) itself; the owner never types commands or re
    `confirmed` or `rejected: <what you saw>`, optionally with a camera from
    F9 or a screenshot from F12. A rejected entry becomes a line in `docs/bugs.md`; agents pick bugs up there.
 
-Scenes live in `bevyrrowind/base/scenes.ron` (name, cell, camera, hour, flags,
+Scenes live in `scrib/base/scenes.ron` (name, cell, camera, hour, flags,
 what to look for). The exe reads `scenes.ron` from the current folder first,
 then next to the exe, then its built-in copy, so a scene can be tweaked in
 `play\scenes.ron` without a rebuild. From the repo: `cargo dev scene <name>`
-(Bevy dynamically linked), and `cargo run -p bevyrrowind --features
+(Bevy dynamically linked), and `cargo run -p scrib --features
 dev,solari,dlss -- scene <name>` for the RT/DLSS scenes.
 
 Synthetic scenes (framework examples) isolate one system on generated data;
-they run from `D:\Gamedev\Bevyrrowind\superfargoth` with cargo (no exe in
+they run from `D:\Gamedev\Bevyrrowind\openlands` with cargo (no exe in
 `play`). See "Synthetic scenes" at the end.
 
 ### Entry format
@@ -95,7 +95,7 @@ TR-AT2 | awaiting owner | [terrain-water](visual-checks/terrain-water.md) | Pavi
 TR-BL1 | passed 2026-12-15 | [terrain-water](visual-checks/terrain-water.md) | Object-terrain blending: `scene terrain-blend`, Suran's corner at noon, 5-8 m from a curved wall; panel (Insert) switch on / off, sliders band, noise, minimum height, distance (2026-12-15)
 BW-far | not passed 2026-12-26, BG-554, 556, 632, 633 | [bigworld](visual-checks/bigworld.md) | The far forest drawn by the ground past about 2 km (near trees to about 200 m, bare between the two for now): `scene level-forest`, cameras `ridge`, `clearing`, `skyline`, `overview`, panel Far forest / trees / lift / shade; cost `ab bigworld.canopy.enabled false,true` (2026-12-22)
 UI-START | awaiting owner | [player-ui](visual-checks/player-ui.md) | Start page: six states on the panel; example `start_page` (2026-12-24)
-UI-START-GAME | awaiting owner | [player-ui](visual-checks/player-ui.md) | Start page before the real game; `bevyrrowind --setup page` (2026-12-24)
+UI-START-GAME | awaiting owner | [player-ui](visual-checks/player-ui.md) | Start page before the real game; `scrib --setup page` (2026-12-24)
 WA-55 | awaiting owner | [terrain-water](visual-checks/terrain-water.md) | Specks and bubbles under water, breath that quickens as air runs out: `scene level-source-sea`, dive (2026-12-25)
 WA-50 | awaiting owner | [terrain-water](visual-checks/terrain-water.md) | A river from its spring over rapids and a 9 m fall into the sea, dive in the pool and the sea: `scene level-source-sea`, cameras `rapids`, `fall`, `mouth`, `under` (2026-12-25)
 WA-49 | passed 2026-12-26, BG-656, BG-657 | [terrain-water](visual-checks/terrain-water.md) | Water in any shape: a pool 5 m up, a chute down from it, a dry room under water one walks into: `scene level-raised-water`, cameras `overview`, `chute`, `room` (2026-12-25)
@@ -146,7 +146,7 @@ LF-2b | owner 2026-11-22: reads natural, faces too smooth (wants hard edges); ne
 LF-2 | owner 2026-11-22: blades, not cliffs; rework LF-2b | [worldgen](visual-checks/worldgen.md) | placed fault scarps on `x10s` (`lf2-scarps`): tilted-block scarps with talus fans, relay ramps, repair ramps (2026-11-22)
 ST-5 | awaiting owner | [streaming](visual-checks/streaming.md) | Far shadow map keeps its centre while walking (re-centres every 512 m), `scene ridge-shadows-morning` (2026-11-22)
 WG-LOD | confirmed (owner 2026-11-22) | [worldgen](visual-checks/worldgen.md) | terrain shading decoupled from mesh LOD (normals, crevices, cliff rock from the finest resident level), `terrain.shade.*` A/B (2026-11-22)
-RG-3 | owner 2026-11-22: one family, too smooth (river boulders); sharp families next | [worldgen](visual-checks/worldgen.md) | rock lab `scene level-rock-lab`: sf_rockgen boulders, 4 classes x 0.5-12 m, flat + slope, triplanar pack rock textures, LOD tint (2026-11-22)
+RG-3 | owner 2026-11-22: one family, too smooth (river boulders); sharp families next | [worldgen](visual-checks/worldgen.md) | rock lab `scene level-rock-lab`: ol_rockgen boulders, 4 classes x 0.5-12 m, flat + slope, triplanar pack rock textures, LOD tint (2026-11-22)
 RG-4 | owner 2026-11-22: "amazing", snap off (now default); columnar fixed, owner "fine" | [worldgen](visual-checks/worldgen.md) | rock lab sharp families: talus, jagged, columnar, scoria, slab; crease normals, edge snap (2026-11-22)
 RG-8a | owner 2026-11-23: "good" (first look) | [worldgen](visual-checks/worldgen.md) | rock lab formations row: hoodoo, pinnacle, sea stack, volcanic neck, arch (`--camera forms`); boulder aspect spread (2026-11-23)
 RG-9d | awaiting owner | [worldgen](visual-checks/worldgen.md) | rock lab `--camera bedded`: bedded class, hard beds as ledges over recessed soft ones (batch with RG-9b/RG-9c)
@@ -199,9 +199,9 @@ SH-23 | awaiting owner | [shadows](visual-checks/shadows.md) | Sun shadow early-
 SH-24 | awaiting owner | [shadows](visual-checks/shadows.md) | Balmora at night: statics still cast into cached lamp shadows with GPU-culled statics, A/B `--off cpuculltag` (perf-push P3, 2026-11-12)
 SH-25 | confirmed | [shadows](visual-checks/shadows.md) | Balmora street at night (`scene lamp-turn`): lamp shadows already there after a 180° camera turn and when walking toward lamps, no fade-in; note NPC shadow flicker among lamps (lamp-select, 2026-11-15)
 SH-26 | confirmed 2026-11-16 | [shadows](visual-checks/shadows.md) | Balmora street 16:00 (`scene cascade-hold`): far sun cascades held between redraws; no popping, swimming or edge gaps when walking and turning; far NPC shadows may step (orch-11-15c, 2026-11-15)
-SH-28 | confirmed 2026-11-16 (owner: "seems good", noon; dusk fade not separately checked; opt-in CW-3a, perf not yet measured) | [shadows](visual-checks/shadows.md) | Lamp shadow day gate: noon lamps under awnings, dusk fade-in, night unchanged (`BEVYRROWIND_LAMP_DAY_GATE=1`)
-SH-29 | confirmed 2026-11-16 (owner: "seems all good"; opt-in CW-3b, perf not yet measured) | [shadows](visual-checks/shadows.md) | Point shadow face culling: no pop-in when spinning near a lamp, no seam gaps (`BEVYRROWIND_POINT_FACE_CULL=1`)
-SH-30 | confirmed 2026-11-16 (owner: "everything looks right": rain 16:30 -> dusk fade -> night moon; opt-in CW-8, perf not yet measured) | [shadows](visual-checks/shadows.md) | Sun/moon shadow gate: dusk-rain fade, ashstorm, overcast noon look, dim moon (`BEVYRROWIND_SUN_SHADOW_GATE=1`)
+SH-28 | confirmed 2026-11-16 (owner: "seems good", noon; dusk fade not separately checked; opt-in CW-3a, perf not yet measured) | [shadows](visual-checks/shadows.md) | Lamp shadow day gate: noon lamps under awnings, dusk fade-in, night unchanged (`SCRIB_LAMP_DAY_GATE=1`)
+SH-29 | confirmed 2026-11-16 (owner: "seems all good"; opt-in CW-3b, perf not yet measured) | [shadows](visual-checks/shadows.md) | Point shadow face culling: no pop-in when spinning near a lamp, no seam gaps (`SCRIB_POINT_FACE_CULL=1`)
+SH-30 | confirmed 2026-11-16 (owner: "everything looks right": rain 16:30 -> dusk fade -> night moon; opt-in CW-8, perf not yet measured) | [shadows](visual-checks/shadows.md) | Sun/moon shadow gate: dusk-rain fade, ashstorm, overcast noon look, dim moon (`SCRIB_SUN_SHADOW_GATE=1`)
 SH-31 | confirmed with follow-up (owner 2026-11-17: Census + Balmora, no flicker, same on/off, face views drop; Balmora crash fixed same day); open: lamp shadows fade in too close | [shadows](visual-checks/shadows.md) | Lamp shadow cache: Census Office and Balmora 22:00, `set shadow.lamp.cache.enabled on`: same shadows as off when settled, crisp NPC shadows near lamps, no flicker or seam gaps, lamp face views near 0 when still
 SH-32 | confirmed 2026-11-19 (owner: "seems to be working (fps higher)"; opt-in, handoff `docs/briefs/shadow-atlas-handoff-2026-11-19.md`) | [shadows](visual-checks/shadows.md) | Single-encoder batched point shadow pass (`shadow.lamp.batched_pass` + `shadow.lamp.cache.enabled`, CW-13a Slice A1): Balmora 22:00 and Census Office, shadows identical on/off, no SH-21a character flicker, `encode/pass:shadow_point_light/count` <= 1 (2026-11-19)
 SH-33 | awaiting owner (opt-in CW-13b Slices A2-A3; `shadow_a3_atlas` all 4 arms `faster` U=0.0) | [shadows](visual-checks/shadows.md) | 2D Point Shadow Atlas (`shadow.lamp.atlas.enabled=on`, `max_lamps=48`): Balmora 22:00 and Census Office, 19-24 simultaneous shadowed lamps without SH-27/SH-31 close fade-in, seam-free 6-face projection, smooth mover/torch shadows, clean live toggle (2026-11-20)
@@ -470,7 +470,7 @@ SH-19 | inconclusive | [shadows](visual-checks/shadows.md) | Shadow reset B2
 DL-2 | deferred | [rendering](visual-checks/rendering.md) | Super Resolution at 1440p
 SK-2 | deferred | [weather-sky](visual-checks/weather-sky.md) | Night and moon
 ST-3 | deferred | [streaming](visual-checks/streaming.md) | Paced model loads arrive in time
-ST-4 | confirmed 2026-11-16 (owner: "no popping whatsoever, even when flying fast"; doors fine; opt-in CW-2, perf not yet measured) | [streaming](visual-checks/streaming.md) | Selection gates: no terrain cracks, far-field holes or late cells (`BEVYRROWIND_SELECT_GATE=1`)
+ST-4 | confirmed 2026-11-16 (owner: "no popping whatsoever, even when flying fast"; doors fine; opt-in CW-2, perf not yet measured) | [streaming](visual-checks/streaming.md) | Selection gates: no terrain cracks, far-field holes or late cells (`SCRIB_SELECT_GATE=1`)
 SC-2 | deferred | [streaming](visual-checks/streaming.md) | The cutoff fades, never pops
 SC-foliage | owner: OK in Balmora (2026-11-11) | [rendering](visual-checks/rendering.md) | Cutout candidates (foliage, fences, grates) drawn from the static table, and no candidate that should fade softly gaining hard edges
 SN-2 | deferred | [characters](visual-checks/characters.md) | Guar from its cooked skinned product
@@ -478,7 +478,7 @@ SN-3 | deferred | [characters](visual-checks/characters.md) | Dark elf head morp
 CH-1 | deferred | [characters](visual-checks/characters.md) | The M3 lineup
 CH-3 | deferred | [characters](visual-checks/characters.md) | Balmora street with NPCs standing in place
 CH-4 | deferred | [characters](visual-checks/characters.md) | Census and Excise Office staff
-CH-5 | confirmed 2026-11-16 (owner: "everything seems fine, no smear, no issues"; opt-in CW-7, perf not yet measured) | [characters](visual-checks/characters.md) | Skip unchanged skins: poses correct, no DLSS smear on resume (`BEVYRROWIND_SKIN_SKIP_UNCHANGED=1`)
+CH-5 | confirmed 2026-11-16 (owner: "everything seems fine, no smear, no issues"; opt-in CW-7, perf not yet measured) | [characters](visual-checks/characters.md) | Skip unchanged skins: poses correct, no DLSS smear on resume (`SCRIB_SKIN_SKIP_UNCHANGED=1`)
 SB-1 | deferred | [character-gear](visual-checks/character-gear.md) | Lineup close-up at elbows and knees, walking
 SB-2 | deferred | [character-gear](visual-checks/character-gear.md) | Armored NPC
 SB-3 | deferred | [character-gear](visual-checks/character-gear.md) | Beast tails with greaves

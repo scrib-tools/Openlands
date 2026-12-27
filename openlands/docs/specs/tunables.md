@@ -1,12 +1,12 @@
 # Tunables
 
 Status: spec (2026-11-16); T1 core and T2 Bevy side built ("Migration", T1/T2 as built). Census: `tunables-census.md` (generated, grep only).
-Crates (proposed): `sf_tunables` (Bevy-free core: definitions, layered values, provenance, presets, dump),
-`sf_tunables_bevy` (thin plugin: resource, change messages, bindings, CLI, BRP). `sf_console` moves its variables
+Crates (proposed): `ol_tunables` (Bevy-free core: definitions, layered values, provenance, presets, dump),
+`ol_tunables_bevy` (thin plugin: resource, change messages, bindings, CLI, BRP). `ol_console` moves its variables
 onto the core; nothing else in the console changes.
 
 <!-- agent-summary -->
-> **Agent summary (2026-11-16).** Core built (T1: `sf_tunables`); Bevy side built (T2: `sf_tunables_bevy`, the
+> **Agent summary (2026-11-16).** Core built (T1: `ol_tunables`); Bevy side built (T2: `ol_tunables_bevy`, the
 > console on its shared store); app wiring is T3. One registry
 > of named, typed, ranged values with a unit, a source ("provenance") and a lifetime, set through ordered layers (default < content < mod < preset < user < command line < code <
 > console/BRP), live through Bevy change detection on the settings resources systems already read. Console variables
@@ -17,7 +17,7 @@ onto the core; nothing else in the console changes.
 ## Goal
 
 Tuned values live as ~1,250 hardcoded candidates (census: 1,187 consts, 789 `Default` fields, 192 shader consts),
-30 `BEVYRROWIND_*` env switches, 69 `--off` parts, 9 live console variables and preset values written as Rust
+30 `SCRIB_*` env switches, 69 `--off` parts, 9 live console variables and preset values written as Rust
 `match` arms (`mw_exterior_bevy/src/exterior.rs:1619`). Nobody knows where a value came from, two crates can hold
 two truths for one value (census "Two truths": lamp shadow fade is 15/25 m in the framework, 35/45 m in the game),
 and every change costs a multi-minute rebuild, so values get guessed once and never tuned.
@@ -27,7 +27,7 @@ typed, ranged, documented with its unit and source, changeable at run time from 
 the perf harness and mod/profile data, and grouped into player-facing presets. Plus a hygiene rule so new code
 doesn't hardcode them.
 
-Non-goals: a visual editor (the console and `sf_devui` are the front ends), auto-detecting a preset from hardware
+Non-goals: a visual editor (the console and `ol_devui` are the front ends), auto-detecting a preset from hardware
 (gap, "Industry comparison"), saving gameplay state (tunables are configuration, never state).
 
 ## Reuse check (CONTRIBUTING rule 0/2)
@@ -39,9 +39,9 @@ Non-goals: a visual editor (the console and `sf_devui` are the front ends), auto
   folder, atomic writes, deferred save (`bevy-settings-0.20.0/src/lib.rs:131` `SettingsPlugin`, `:195`
   `SettingsGroup`). It is a *user-preferences file*, not a registry: no per-value range, unit, help, provenance or
   priority layers, no change source, no console. It needs `Reflect` on the resource, and our settings types live
-  in Bevy-free cores (`RingConfig` in `sf_world`, `FarLevels` in `sf_lod`), which can't derive it without taking
+  in Bevy-free cores (`RingConfig` in `ol_world`, `FarLevels` in `ol_lod`), which can't derive it without taking
   `bevy_reflect` (rule: cores build cold without Bevy). We already persist player settings through
-  `sf_ui::SettingsStore` (`load_machine`/`save_machine`, profile tables, `sf_ui/src/settings.rs:330-463`).
+  `ol_ui::SettingsStore` (`load_machine`/`save_machine`, profile tables, `ol_ui/src/settings.rs:330-463`).
   **Not adopted**; revisit if `SettingsStore` ever moves its file layer onto it.
 - **Reflection + BRP**: `world.mutate_resources` (`bevy_remote-0.20.0/src/builtin_methods.rs:87`, handler `:1229`)
   edits any *reflected, registered* resource by field path. Only 7 of our files derive `Reflect`, and BRP knows no
@@ -60,14 +60,14 @@ Non-goals: a visual editor (the console and `sf_devui` are the front ends), auto
 | `bevy-convars` | 0.2.1, tracks Bevy 0.16 (README table); no 0.20 release found | MIT OR Apache-2.0 | closest shape (cvars as resources, TOML loading, [docs.rs](https://docs.rs/crate/bevy-convars/0.2.1)); stuck three Bevy versions back, full `bevy` dependency, no provenance/layers/presets. No |
 | `cvars` + `cvars-macros` | 0.4.2, engine-agnostic | **AGPL-3.0-or-later** ([lib.rs](https://lib.rs/crates/cvars)) | banned by licence (CONTRIBUTING "Licence") |
 | `bevy_console` | 0.19 for Bevy 0.20 (console.md) | MIT | a UI over clap commands; no typed variables. No (console.md) |
-| `bevy-inspector-egui` | no Bevy 0.20 release found ([lib.rs](https://lib.rs/crates/bevy-inspector-egui)) | MIT/Apache | an editor over reflected data, not a registry; a later front end for `sf_devui` |
+| `bevy-inspector-egui` | no Bevy 0.20 release found ([lib.rs](https://lib.rs/crates/bevy-inspector-egui)) | MIT/Apache | an editor over reflected data, not a registry; a later front end for `ol_devui` |
 | `inline_tweak` | 1.2.5 | CC0-1.0 ([lib.rs](https://lib.rs/crates/inline_tweak)) | re-reads literals from source in debug builds: fast iteration, but no names, ranges, presets or release path. Not a registry |
 
-**3. Our own code.** `sf_console` (Bevy-free, `thiserror` only) already has typed variables with ranges, help,
-change tracking and a "set by" priority (`sf_console/src/vars.rs:11-349`, `SetBy` Default < Config < CommandLine <
-Code < Console), and `sf_ui` has data-driven setting records and presets (`sf_ui/src/records.rs:232` `SettingDef`,
-`:357` `SettingPresetDef`; `sf_ui/src/presets.rs` level apply and "Custom" derivation). The registry **extends
-these** instead of adding a third system: the variable store moves from `sf_console` into `sf_tunables` and gains
+**3. Our own code.** `ol_console` (Bevy-free, `thiserror` only) already has typed variables with ranges, help,
+change tracking and a "set by" priority (`ol_console/src/vars.rs:11-349`, `SetBy` Default < Config < CommandLine <
+Code < Console), and `ol_ui` has data-driven setting records and presets (`ol_ui/src/records.rs:232` `SettingDef`,
+`:357` `SettingPresetDef`; `ol_ui/src/presets.rs` level apply and "Custom" derivation). The registry **extends
+these** instead of adding a third system: the variable store moves from `ol_console` into `ol_tunables` and gains
 metadata and layers; the console becomes one front end over it, like UE's console over `IConsoleManager`.
 
 ## Industry comparison
@@ -83,8 +83,8 @@ metadata and layers; the console becomes one front end over it, like UE's consol
 | Auto-detect a level | UE `Scalability::BenchmarkQualityLevels` (synthetic benchmark) | **gap (P3)** |
 | Budgeted per-object detail | UE Significance Manager `FOrderedBudget` ([API](https://dev.epicgames.com/documentation/unreal-engine/API/Plugins/SignificanceManager/FOrderedBudget)); Animation Budget Allocator `a.Budget.*` cvars ([docs](https://docs.unrealengine.com/4.27/AnimatingObjects/SkeletalMeshAnimation/AnimationBudgetAllocator)) | systems keep their own budget logic (`AnimBudget`, `PointShadowBudget`); their knobs become tunables, as UE exposes `a.Budget.*` |
 | Quality as per-object asset config | Unity `QualitySettings` (`shadowDistance`, `lodBias`, `shadowCascades`) + `ScriptableObject` configs ([QualitySettings](https://docs.unity3d.com/ScriptReference/QualitySettings.html)) | presets match; per-asset configs are our records |
-| Designer data, moddable, separate from engine cvars | Cyberpunk 2077 TweakDB: records of typed "flats", patched by mods (TweakXL YAML) ([redmodding wiki](https://wiki.redmodding.org/cyberpunk-2077-modding/for-mod-creators-theory/tweaks/tweaks)); REDengine `.ini` for engine settings | **match**: gameplay/content values are records (`sf_records`), engine tunables are this registry, and a mod overrides either through the same record pipeline |
-| Player settings file | RDR2 `system.xml` per-option `kSettingLevel_*` values, hand-editable ([Rockstar tuning article](https://support.rockstargames.com/articles/4dhIZ7x25mF7gO4NEhlUO9/graphics-performance-tuning-in-red-dead-redemption-2-on-PC)) | **match** (`sf_ui` machine file) |
+| Designer data, moddable, separate from engine cvars | Cyberpunk 2077 TweakDB: records of typed "flats", patched by mods (TweakXL YAML) ([redmodding wiki](https://wiki.redmodding.org/cyberpunk-2077-modding/for-mod-creators-theory/tweaks/tweaks)); REDengine `.ini` for engine settings | **match**: gameplay/content values are records (`ol_records`), engine tunables are this registry, and a mod overrides either through the same record pipeline |
+| Player settings file | RDR2 `system.xml` per-option `kSettingLevel_*` values, hand-editable ([Rockstar tuning article](https://support.rockstargames.com/articles/4dhIZ7x25mF7gO4NEhlUO9/graphics-performance-tuning-in-red-dead-redemption-2-on-PC)) | **match** (`ol_ui` machine file) |
 | Decima | no public documentation of its tunables found; its PC ports expose a preset plus per-option menu like the above | n/a |
 
 What we take: UE's layering and scalability groups (the canonical shape for an engine with presets), id Tech's
@@ -94,7 +94,7 @@ problem is exactly "nobody knows where a value came from".
 
 ## Design
 
-### Definition (core, `sf_tunables`)
+### Definition (core, `ol_tunables`)
 
 A tunable is declared once, next to the code that reads it, as a `const` built with `const fn` builders (no proc
 macro; a `macro_rules!` wrapper adds `file!()`/`line!()` for the dump):
@@ -124,17 +124,17 @@ what it is.
 **Names and the split.** Framework tunables use system prefixes from `docs/SYSTEMS.md` (`shadow.`, `stream.`,
 `lod.`, `far.`, `anim.`, `crowd.`, `sky.`, `weather.`, `surface.`, `terrain.`, `water.`, `texture.`, `render.`,
 `ai.`, `interact.`, `travel.`, `physics.`, `camera.`, `move.`, `combat.`, `audio.`, `ui.`, `diag.`, `app.`). Morrowind-only values are
-declared in `bevyrrowind/` under `mw.` (`mw.doors.reach_m`). A game that wants a different *default* for a
+declared in `scrib/` under `mw.` (`mw.doors.reach_m`). A game that wants a different *default* for a
 framework tunable doesn't redeclare it: its base mod ships a record (mod layer). That resolves the census "Two
-truths": `PointShadowBudget` keeps the generic 15/25 m, Bevyrrowind's base mod sets 35/45 m with its source.
+truths": `PointShadowBudget` keeps the generic 15/25 m, Scrib's base mod sets 35/45 m with its source.
 
 ### Values: layers (core)
 
 Each tunable stores one optional value per layer; the effective value is the highest layer set. Layers, weak to
-strong (extends `sf_console::SetBy`, same order as UE's `SetBy`):
+strong (extends `ol_console::SetBy`, same order as UE's `SetBy`):
 
 1. `Default` (the def), 2. `Content` (what the game's own content says in its own format: a class record, a game
-setting), 3. `Mod` (records, load order; later mod wins, conflicts reported by `sf_mods`),
+setting), 3. `Mod` (records, load order; later mod wins, conflicts reported by `ol_mods`),
 4. `Preset` (the level a preset driver wrote), 5. `User` (the options menu / machine file / profile; was `Config`),
 6. `CommandLine` (`--set`, `--tunables <file>`, env aliases, perf arms), 7. `Code` (a system decides at run time,
 e.g. a run without ray tracing forces `render.gi off`), 8. `Console` (typed lines and BRP).
@@ -146,7 +146,7 @@ from a saved class record) goes to `Content`: a line covers it whichever is writ
   again: a plugin that reads a `Restart` tunable in the line after it registers it gets the mod's value, whatever the
   plugin order. There is no second pass at the start.
 - What is still not in effect after start-up (an unknown name, a refused value) is `Tunables::refused_records`, warned
-  about once in `PostStartup` (`sf_tunables_bevy::presets::warn_refused_records`). A reload replaces the waiting ones.
+  about once in `PostStartup` (`ol_tunables_bevy::presets::warn_refused_records`). A reload replaces the waiting ones.
 - `--set` and `--tunables` still apply in `Plugin::finish`, after such a read; only the names in
   `quality_presets::start_values` are read early.
 
@@ -165,7 +165,7 @@ value, the preset is. So a base game's own `sf.tunable` stays under its presets 
 - An owner is per record: a mod that *patches* another's preset record owns all its values. Define your own record instead.
 
 `reset <name>` clears the strongest layer only (Console), `reset <name> all` clears all but Default. Change tracking
-keeps `sf_console`'s design: per-tunable generation, a global revision, `take_changes()` in first-change order; a set
+keeps `ol_console`'s design: per-tunable generation, a global revision, `take_changes()` in first-change order; a set
 that doesn't change the effective value is not a change. Reads are by typed id (`Id<f32>`, an index): O(1), no
 hashing, fine every frame.
 
@@ -182,12 +182,12 @@ Single player is a host. Presentation tunables never feed gameplay (CONTRIBUTING
 | `Respawn` | to things spawned after the change; existing ones keep theirs until they respawn (cell reload, `respawn <system>` command) | mesh slab sizes, runtime-imported (uncooked) models' LOD ends (cooked LOD chains re-range live, T5c) | "applies to new spawns" |
 | `Recompile` | live, but changes a shader def: pipelines re-specialise (a hitch; pipeline-warmup's catalog holds each preset's variants) | cascade count, PCF/PCSS choice, parallax steps | "recompiles pipelines" |
 | `Restart` | stored, read at the next start (id Tech latch) | thread counts, pipelined rendering, texture cap, compute threads | "applies on restart" |
-| `Bake` | part of the bake key; `bevyrrowind bake` picks it up; never from the generated folder | `FarLevels.handoff`, `CookSettings`, precombine rules | "needs a re-bake" |
+| `Bake` | part of the bake key; `scrib bake` picks it up; never from the generated folder | `FarLevels.handoff`, `CookSettings`, precombine rules | "needs a re-bake" |
 
-`sf_ui::SettingApply` (`Live`, `Confirm`, `Restart`) maps onto these for menu rows; `Confirm` stays a menu
+`ol_ui::SettingApply` (`Live`, `Confirm`, `Restart`) maps onto these for menu rows; `Confirm` stays a menu
 behaviour on top of `Live`/`Recompile`.
 
-### Live in Bevy (`sf_tunables_bevy`)
+### Live in Bevy (`ol_tunables_bevy`)
 
 - `Tunables` resource (the core store); `TunableSystems` set in `PreUpdate` after console input, so a value typed
   this frame applies to this frame's `Update` (as console.md). `TunableChanged { id, name }` messages per change.
@@ -203,7 +203,7 @@ behaviour on top of `Live`/`Recompile`.
   `help <name>` adds source and lifetime; `vars --guess <system>` lists guesses; `tunables diff` lists non-default
   values with their layer (UE `DumpCVars`-style).
 - **BRP**: methods `sf.tunables/list` (filter), `sf.tunables/get`, `sf.tunables/set` (Console layer, validated),
-  `sf.tunables/reset`, registered with `with_method_main`. The `bevyrrowind/set` agent tool's switches fold in.
+  `sf.tunables/reset`, registered with `with_method_main`. The `scrib/set` agent tool's switches fold in.
 - **Command line**: `--set name=value` (repeatable, `CommandLine` layer), `--tunables <file.toml>` (a flat
   `name = value` table), refused names fail the run (a typo must not silently measure the default). Env switches
   become aliases (census "Env switches": 21 of 30 fold in), kept one release with a deprecation line in the log.
@@ -211,12 +211,12 @@ behaviour on top of `Live`/`Recompile`.
   runs only; benchmark runs never read it unless passed with `--tunables`, so a stale local override can't skew a
   measurement (perf verdict audit, 2026-11-16).
 - **Records** (everything is a mod): kind `sf.tunable`, id = the tunable name, value `(value: 35.0, source:
-  "...")`, applied at the `Mod` layer through `sf_records`/`sf_mods` with their patch, conflict and hot-reload
+  "...")`, applied at the `Mod` layer through `ol_records`/`ol_mods` with their patch, conflict and hot-reload
   machinery (mods.md "Native record files", "Hot reload"). A `Dev` tunable is settable from mods too (Skyrim-style
   ini tweaks are the modding norm); `Scope` only hides it from menus.
 - **A mod's text file** (as built 2026-12-23, HOUSE-5 items 1-3): every `tunables/<anything>.toml` of a mod, folders inside
   included, sets values, one per line: `shadow.lamp.fade_m = [35, 45]  # why`. No manifest entry. `NativeRecords` turns
-  each line into the mod's `sf.tunable` record (`sf_tunables::place::parse`), after its other record files, so load
+  each line into the mod's `sf.tunable` record (`ol_tunables::place::parse`), after its other record files, so load
   order, patches and direct readers work as for `records/*.ron`.
   - A line that can't be read is skipped and warned about as `file:line` (`IssueKind::SkippedLine`, not an error: the
     rest applies). `[sections]` are not read, nor anything below one: a name must mean the same on every line. An
@@ -230,8 +230,8 @@ behaviour on top of `Live`/`Recompile`.
     watcher reports winning files). Name files after your mod.
 - **The generated folder** (as built 2026-12-23, HOUSE-5 item 5): `<user data>/mods/my-tunables/tunables/my/<system>.toml`,
   every catalogued tunable, those of `mw_exterior_bevy` (`quality_presets::CATALOG`) and one set per emitter class, with kind, range, unit, default and help on a `##` line and `#name = value` below it. Remove
-  the `#`, change the value, save. An interactive dev run writes it at start, `bevyrrowind tunables --my` without a window.
-  - Generic half: `sf_mods::TunablesFolder` (`create` before the scan, `refresh` after the load) over `place::render`.
+  the `#`, change the value, save. An interactive dev run writes it at start, `scrib tunables --my` without a window.
+  - Generic half: `ol_mods::TunablesFolder` (`create` before the scan, `refresh` after the load) over `place::render`.
     Files follow from the names (`place::system_of`; the game passes its namespaces, `mw`). A person's lines stay word for
     word; an unchanged file isn't written; a changed one goes through a temporary file and a rename; one that can't be
     read is left alone, in one warning. The file of a system that is gone stays as it was.
@@ -245,13 +245,13 @@ behaviour on top of `Live`/`Recompile`.
   - **Baked values** (`Lifetime::Bake`: in the key of a kept product) are never set from the folder, by a bake neither, since no benchmark or
     screenshot reads it: a changed `water.network.*` made the game refuse the baked river, and a new bake could not help. The file
     shows name and value on a `##` line only; a person's own line stays, is not applied, and is a warning with file and line at
-    start and at each reload (`PersonalMod::baked`, from `sf_tunables::baked_names`). In an ordinary mod nothing changes. Read
+    start and at each reload (`PersonalMod::baked`, from `ol_tunables::baked_names`). In an ordinary mod nothing changes. Read
     from mods by a bake today: `water.network.*` (but `world`, `tile_m`, `show`, `draw`), `water.fall.min_drop_m`, `min_grade`,
     `drowned_m`, `water.solids.gap_m`, `terrain.ground_shapes`. The other baked ones (`map.bake.*`, `rockgen.*`, `anim.cook.*`,
     `mw.interact.measure.*`: defaults only; `ai.nav.link.*`, `ai.nav.route.*`: `bake --set`) are not wired to a mod's line yet.
 - **Perf harness**: `--set` is a run setting like `--off` and `--env`, so `perf suite --arm "b:--set
   shadow.lamp.count=4"` and `perf sweep --var set:shadow.lamp.count --values 0,4,8` need only the parser
-  (`bevyrrowind/apps/bevyrrowind/src/perf/sweep.rs` `Step`, `ab.rs` arms). Every perf report gets a "tunables"
+  (`scrib/apps/scrib/src/perf/sweep.rs` `Step`, `ab.rs` arms). Every perf report gets a "tunables"
   section listing non-default values with their layer, so a ledger line can be reproduced.
 
 ### Presets are bundles of tunables
@@ -265,7 +265,7 @@ Groups follow UE's scalability groups, one driver each with levels extremely_low
 size/fade, contact), `sg.lighting` (GI, SSAO), `sg.post` (bloom, upscaler), `sg.textures` (cap, parallax),
 `sg.effects` (weather/precip/particle budgets), `sg.characters` (anim LOD pixels, crowd tiers), `sg.water`,
 `sg.sky` (clouds per-sample map, froxels), `sg.foliage` (later). The overall `sf.graphics_preset` driver's levels set
-the group drivers. Group levels live in Bevyrrowind's base mod as records, replacing the `QualityRender` `match`
+the group drivers. Group levels live in Scrib's base mod as records, replacing the `QualityRender` `match`
 arms (census "Preset tables"); a mod adds keys to a level by defining its own record with that driver (existing
 merge rule, records.rs:350), or replaces one value at every level with an `sf.tunable` record ("Values: layers"). The vanilla option's Classic preset is one more level set.
 
@@ -279,13 +279,13 @@ candidates; they move only when their system's slice touches them, never in a sw
 
 ### Capacities
 
-A buffer or array bound (`MAX_CACHED_LIGHTS = 42`, `MAX_RAYS = 64`, `sf_wind::MAX_SOURCES = 32`) stays a `const`: it
+A buffer or array bound (`MAX_CACHED_LIGHTS = 42`, `MAX_RAYS = 64`, `ol_wind::MAX_SOURCES = 32`) stays a `const`: it
 sizes memory and GPU layouts. The *count used* is the tunable, with `range.max` equal to the capacity; a unit test
 per system asserts `def.max <= CAPACITY`. Raising a capacity is a code change, by design.
 
 ### Self-documentation
 
-- `bevyrrowind tunables --md` dumps every registered def (name, default, effective value under each preset level,
+- `scrib tunables --md` dumps every registered def (name, default, effective value under each preset level,
   unit, range, source, lifetime, net, scope, `file:line`) into `docs/tunables-index.md`, on demand and
   ignored by git; `--json` for tools. It left the repository on 2026-12-23 (HOUSE-5): a committed copy is stale the moment
   a lane adds a tunable, and conflicts in every merge. So it needs no staleness check either: every copy is written from
@@ -298,7 +298,7 @@ per system asserts `def.max <= CAPACITY`. Raising a capacity is a code change, b
   game links that no list in `CATALOG` or `live_switches::LIVE` holds, and names the line to add. It reads the Rust (modules,
   `macro_rules!`, `use` and `pub use`, slices of slices) and compares names; an entry it cannot follow is an error.
   It fails too for a list written twice in one catalog and for a name in both catalogs (what a merge leaves behind). Its
-  result equals `bevyrrowind tunables --json` name for name (2026-12-23: 1953 before, 1993 with what it found). Opt-out at
+  result equals `scrib tunables --json` name for name (2026-12-23: 1953 before, 1993 with what it found). Opt-out at
   the declaration: `// tunables: not in the catalog (reason)`. Opted out today: `mw_exterior_bevy`'s own (that crate depends on
   the catalog's), the `part.*` reports, console variables and per-class emitter values made at run time,
   `water.underwater.post`. It cannot see whether a catalogued tunable is wired: `mw.nav.route.join_m`, `mw.script.*`,
@@ -307,10 +307,10 @@ per system asserts `def.max <= CAPACITY`. Raising a capacity is a code change, b
 
 ### Compile time
 
-`sf_tunables` is Bevy-free, depends on `thiserror` and `serde` (already in every core's closure); no proc macro, no
+`ol_tunables` is Bevy-free, depends on `thiserror` and `serde` (already in every core's closure); no proc macro, no
 `inventory`/`linkme` auto-registration (explicit `App` registration, as console.md chose; a test per crate checks
 its `TUNABLES: &[&dyn AnyDef]` slice is all registered). Defs are `const` data: no startup cost beyond a `Vec` push.
-`sf_tunables_bevy` needs `bevy_app`, `bevy_ecs`, optional `bevy_remote` behind the existing `remote` feature. It
+`ol_tunables_bevy` needs `bevy_app`, `bevy_ecs`, optional `bevy_remote` behind the existing `remote` feature. It
 goes in hakari's `final-excludes` list for the core (CONTRIBUTING "Adding a crate").
 
 ## What stays a `const`
@@ -349,10 +349,10 @@ reaches the consumer resource in a `MinimalPlugins` app.
 | Slice | Deliverable | Test |
 |---|---|---|
 | **T0** | `tools/tunables-census.mjs` committed, census regenerated, `--check` baseline per crate | script runs; `--check` passes on main, fails on a planted const |
-| **T1** | `sf_tunables` core: `Def`, kinds, units, `Source`, layers, change tracking, validation, dump; `sf_console` moves onto it (re-exports, `SetBy` gains `Mod`, `Preset`, `User`) | core unit tests; all existing `sf_console` tests pass unchanged |
-| **T2** | `sf_tunables_bevy`: resource, messages, bindings, run condition, `--set`/file parsing helpers, BRP methods | MinimalPlugins: set per layer reaches a bound resource once; BRP set validated |
+| **T1** | `ol_tunables` core: `Def`, kinds, units, `Source`, layers, change tracking, validation, dump; `ol_console` moves onto it (re-exports, `SetBy` gains `Mod`, `Preset`, `User`) | core unit tests; all existing `ol_console` tests pass unchanged |
+| **T2** | `ol_tunables_bevy`: resource, messages, bindings, run condition, `--set`/file parsing helpers, BRP methods | MinimalPlugins: set per layer reaches a bound resource once; BRP set validated |
 | **T3** | App wiring: `--set`, `--tunables`, user dev file (interactive only), env aliases, `tunables --md` dump, perf report section; perf `--arm`/`sweep set:` (after `bench-lock` lands, its files) | CLI parse tests; a bench run ignores the dev file; sweep step for `set:` |
-| **T4** | Shadows and lights: `PointShadowBudget`, sun cascades, PCSS, filter, contact, lamp fade (two truths), `sf_shadow_cache_bevy` settings (or delete it with the dead cache); env `POINT_SHADOWS`, `SUN_CASCADES`, `SHADOW_FILTER`, `LAMP_CONTACT`, `SSAO` | golden defaults; live fade/count change applies |
+| **T4** | Shadows and lights: `PointShadowBudget`, sun cascades, PCSS, filter, contact, lamp fade (two truths), `ol_shadow_cache_bevy` settings (or delete it with the dead cache); env `POINT_SHADOWS`, `SUN_CASCADES`, `SHADOW_FILTER`, `LAMP_CONTACT`, `SSAO` | golden defaults; live fade/count change applies |
 | **T5** | Presets as data: `sf.tunable` record kind, `sg.*` group drivers and levels in the base mod replacing `QualityRender` and `Quality` arms | golden: each level yields the old `match` values; "custom" after a hand change |
 | **T6** | Streaming and statics: `RingConfig`, `Budgets`, `SchedulerConfig`, `StreamingConfig`, fade/reveal, `LodScreen`, `FarLevels` (`Bake`), precombine rules | golden; ring change re-plans residency |
 | **T7** | Characters: `AnimLodSettings`, `AnimBudget` costs, crowd tiers, walker AI wake/sleep (`Gameplay`), physics budgets; env `AI_RADIUS`, `STRENGTH` | golden; gameplay tunable refuses Console layer on a client stub |
@@ -364,7 +364,7 @@ reaches the consumer resource in a `MinimalPlugins` app.
 Shader consts move inside their system's slice (uniform first). Env switches that stay env (paths, ports, tooling:
 census "Env switches") are listed in `docs/wiki/engine/app-and-dev-tools.md` as process wiring, not tunables.
 
-**T1 as built (2026-11-16).** `superfargoth/crates/sf_tunables` (Bevy-free; `thiserror`, `serde`; hakari
+**T1 as built (2026-11-16).** `openlands/crates/ol_tunables` (Bevy-free; `thiserror`, `serde`; hakari
 final-excludes). `Def<T>` is `const` data with `const fn` builders; `def!(float "name" = v)` adds `file!()`/`line!()`
 (kind words `bool int count float float2 float3 text choice`; `Type` covers `bool`, `i32 i64 u32 usize`, `f32 f64`,
 `[f32; 2|3]`, `&'static str`). A crate lists `TUNABLES: &[&dyn AnyDef]` for `Tunables::register_all`; a number
@@ -373,12 +373,12 @@ tunable holds one `Layer` (value + optional note: who and why) per `SetBy`; a se
 reports `Outranked`; `clear(id, layer)` peels one, `clear_layer(layer)` peels it everywhere, `reset(id)` clears all
 but `Default`; setting `Default` is an error. `ArgKind` gained `Float2`/`Float3` (text `a,b`). `rows()` (serde) and
 `dump_markdown()` sort by name; `guesses()` counts `Source::Guess`. `f32` values go through their shortest decimal
-(`0.1` reads `0.1`). `sf_console` re-exports the store as `Vars`/`Var`/`VarId`/`VarSpec` (and `sf_tunables`);
+(`0.1` reads `0.1`). `ol_console` re-exports the store as `Vars`/`Var`/`VarId`/`VarSpec` (and `ol_tunables`);
 `SetBy::Config` is an alias of `User`, which still prints "config", so console output is unchanged. Left for later:
 the console's `reset <name>` still clears every layer (old behaviour, pinned by its tests; Console-only peel is T2/T3's
 call), the `Net::Gameplay` client refusal (T7), per-preset-level dump columns (T5), JSON output in the app (T3).
 
-**T2 as built (2026-11-16).** `superfargoth/crates/sf_tunables_bevy` (`bevy_app`, `bevy_ecs`, `bevy_log`, `serde_json`,
+**T2 as built (2026-11-16).** `openlands/crates/ol_tunables_bevy` (`bevy_app`, `bevy_ecs`, `bevy_log`, `serde_json`,
 `toml`; optional `bevy_remote` behind `remote`). `Tunables` resource (newtype over the core store, `Deref`);
 `TunablesPlugin` adds it with `SetTunable { name, value: text, layer, note }`, `PeelTunable { name, layer: Option }`
 (`None`: every layer but `Default`), `TunableChanged { id, name }`, `TunableRefused { name, reason }` (also a
@@ -394,7 +394,7 @@ pure JSON handlers `list` (`filter`, `changed`), `get`, `set` (Console layer, ki
 `changed|unchanged|outranked`), `reset` (Console layer; `all`: every layer) over the dump `Row`; `remote` registers
 them as `sf.tunables/*` into `RemoteMethods` in `Plugin::finish` (after the app's `RemotePlugin` built it), and
 `mw_devtools_bevy/remote` turns it on (dev builds). **One store:** console variables live in `Tunables`;
-`sf_console` resolves variable names through its store (no copy in its name map); `DevConsole::with_tunables`
+`ol_console` resolves variable names through its store (no copy in its name map); `DevConsole::with_tunables`
 swaps the shared store in while lines run, completion runs and things register; `ConsoleVarChanged` is forwarded
 from `TunableChanged`; `console_flag` / `console_var_changed` read `Res<Tunables>`; `ConsolePlugin` adds
 `TunablesPlugin` if missing. `reset <name>` peels the Console layer, `reset <name> all` clears every layer, a bare
@@ -403,21 +403,21 @@ for T3: the app parsing `--set` / `--tunables` / the user dev file and failing t
 (layer, unit, range), `help` source and lifetime, `tunables diff`; a headless test of the BRP glue (a `remote` test
 build is its own Bevy: bevy_utils `debug`), today covered by the pure handlers' tests and the `dev` check build.
 
-**T3 as built (2026-11-16).** `Def::env_alias("BEVYRROWIND_X")` (core `Meta.env_alias`, dump column `env`):
+**T3 as built (2026-11-16).** `Def::env_alias("SCRIB_X")` (core `Meta.env_alias`, dump column `env`):
 `register_tunables`/`add_tunable` read it for a freshly registered def (`TunableEnv`: process env, tests swap a map;
 empty = unset), set `CommandLine` noted `env X (deprecated: --set name=value)` with one info line; a bad value goes to
 `OverrideRefusals`. `CommandLineOverrides(Vec<OverrideSet>)` applies sets in order at `CommandLine` in `Plugin::finish`
-(after every `build`), refusals to the same resource. For any game: `sf_tunables_bevy::Catalog` (its lists) and `sf_devpanel_bevy::run_tunables::RunTunables`. Game side `mw_devtools_bevy/src/perf/tunables.rs`: `PerfFlags`
+(after every `build`), refusals to the same resource. For any game: `ol_tunables_bevy::Catalog` (its lists) and `ol_devpanel_bevy::run_tunables::RunTunables`. Game side `mw_devtools_bevy/src/perf/tunables.rs`: `PerfFlags`
 `--set`/`--tunables` (every `view`/`scene`/bench run), order user file < `--tunables` files < `--set`; the user dev file
 `<user data>/tunables.toml` only in interactive runs (`main.rs` `is_interactive`: no `--bench`, no `--screenshot`;
 `run_overrides` drops it for benches too); `FailOnRefusals` logs each refusal and exits 2 before the first frame;
-`CATALOG` lists every crate's `TUNABLES` for `bevyrrowind tunables --md|--json` (no app; defaults), and a run warns about
+`CATALOG` lists every crate's `TUNABLES` for `scrib tunables --md|--json` (no app; defaults), and a run warns about
 a `def!` tunable missing from it. Bench reports carry meta `tunables` (non-default values, layer, note); the suite adds a
 "Tunables" section per run; `RunSettings --set` (suite, `--arm`), sweep `--var set:<name>`. Console: `vars` adds unit,
 kind/range; `help <var>` adds source, lifetime, env alias, layers; `tunables diff`. Left: `VarSpec` console vars are not
 indexed; a sweep can't step pair values.
 
-**T4 as built (2026-11-16).** `sf_sky_bevy::quality::ShadowQualityPlugin` (opt-in) binds every shadow and light
+**T4 as built (2026-11-16).** `ol_sky_bevy::quality::ShadowQualityPlugin` (opt-in) binds every shadow and light
 tunable: `shadow.lamp.{count, map_size_px, fade_m, fade_time_s, hysteresis, contact, day_gate(.receiver_m, .contrast),
 face_cull}` into `PointShadowBudget` / `PointShadowFaceCull`; `shadow.sun.gate(.contrast, .hysteresis, .fade_s)` into
 `SunShadowGating`; `shadow.sun.{cascades, distance_m, split_lambda, overlap, soft, soft_size_texels}` into
@@ -428,15 +428,15 @@ GTAO and the filter `Recompile`, the rest `Live` (a map size or cascade count ch
 `mw_environment_bevy::shadow_tunables` (alias copies registered first, lamp fade 35/45 m at `Mod`, base `Preset`,
 `--point-shadows`/`--sun-cascades` sugar at `CommandLine`); `mw_exterior_bevy::quality_presets` (interim `Preset` table
 replacing the `QualityRender` shadow arms, golden-tested; `--off contactshadows|ssao|softshadows` at `CommandLine`).
-Left: the sun bias consts, `sf_shadow_cache_bevy` (CW-4), devtools' duplicate `render.ssao`/`render.contactshadows` vars.
+Left: the sun bias consts, `ol_shadow_cache_bevy` (CW-4), devtools' duplicate `render.ssao`/`render.contactshadows` vars.
 **CW gates live (T4 part 1):** `shadow.lamp.day_gate`, `shadow.lamp.face_cull`, `shadow.sun.gate`, `select.gate`
 (`--off selectgate` at `CommandLine`), `render.skin.skip_unchanged`, `mw.matctrl.gate`; old env names are aliases.
 
 
 **T5a as built (2026-11-16).** Every value `Quality` decided is a tunable in `quality_presets::quality_preset_values` (golden
-test per level). Live: `render.upscaling` (`sf_sky_bevy::quality`, into `UpscalingSetting`; `--dlss` at `CommandLine`, alias
-`BEVYRROWIND_DLSS`, F4 writes it at `Console`), `render.bloom(.intensity)`, `water.quality`, `sky.clouds.map_per_sample`,
-`surface.puddles|shelter` (game-declared in `mw_environment_bevy::quality_tunables` until their crates take `sf_tunables`),
+test per level). Live: `render.upscaling` (`ol_sky_bevy::quality`, into `UpscalingSetting`; `--dlss` at `CommandLine`, alias
+`SCRIB_DLSS`, F4 writes it at `Console`), `render.bloom(.intensity)`, `water.quality`, `sky.clouds.map_per_sample`,
+`surface.puddles|shelter` (game-declared in `mw_environment_bevy::quality_tunables` until their crates take `ol_tunables`),
 `texture.parallax.layers|relief_steps` (`mw_assets::map_ab`, `Recompile`: retunes loaded materials; 0 stashes depth maps).
 Prepasses and MSAA follow their consumers (`prepasses_follow_consumers`, after `SkySystems::RenderPath`, raster only): depth +
 motion vectors for contact shadows, GTAO or TAA/DLSS, normals for GTAO, MSAA off under GTAO or a temporal resolve, else the
@@ -448,7 +448,7 @@ tunables. Left: a `respawn statics` restream, the texture cap live (reload), T5b
 
 **T5c as built (2026-11-16).** `lod.bias`, `lod.size_cull.min_px|min_distance_m` are `Live`: resident content re-ranges in place,
 no restream (UE `r.ViewDistanceScale` / Unity `lodBias` re-select from data kept with the instance). Every LOD part spawned
-through `sf_world_bevy` (per-placement chains and precombine buckets) carries `LodPart { chain, level }`: template, scaled errors,
+through `ol_world_bevy` (per-placement chains and precombine buckets) carries `LodPart { chain, level }`: template, scaled errors,
 end before size culling (`EndInputs`: ring or handoff, band, size-cull radius or exempt). `lod_live::apply_lod_screen` (`Update`,
 after drive) redoes a stale chain's ranges with the spawn's own functions, writes the changed `VisibilityRange`s (Bevy re-extracts
 them), despawns collapsed levels and spawns opened ones, `lod.live.chains_per_frame` (4096, `Guess`) chains a frame. Nothing else is
@@ -456,7 +456,7 @@ touched; no gated selection reads the screen. Tests: live == fresh spawn at thre
 Not live: uncooked (NIF subtree) ends, `--scene` (no LOD yet), `far.handoff_scale` (`Restart`). Risk: each new screen adds distinct
 ranges to Bevy's never-freed 65535 range slots (`shared_range` snaps them). Not measured.
 
-**T5b as built (2026-11-16).** Presets are data. `sf_tunables::presets`: kinds `sf.tunable` (`TunableRecord {value, source}`, id =
+**T5b as built (2026-11-16).** Presets are data. `ol_tunables::presets`: kinds `sf.tunable` (`TunableRecord {value, source}`, id =
 tunable, `apply_mod_values` at `Mod`) and `sf.tunable_preset` (`PresetRecord {driver, when, source, levels, sources}`); not
 `ui.setting_preset`, whose values target the menu store and are dropped unless each key is a `ui.setting` row, with no per-value
 source (same shape and merge rule: records sharing a driver merge in load order). Drivers are choice tunables (`Player` scope):
@@ -464,10 +464,10 @@ source (same shape and merge rule: records sharing a driver merge in load order)
 high ultra` + `custom`. `PresetBook` checks the merge (driver a choice with `custom`, level an option, value in range, a member in one
 group), `apply` writes a level at `Preset` (a driver member sets that driver; keys the level lacks peeled), `level_of` keeps the
 shown level while its values hold (Low and Extremely low water are equal), else the first match, else `custom`; `when: "!dlss"`
-picks a record by host capability (`render::capabilities`). `sf_tunables_bevy::PresetsPlugin`: `drive_presets` between `Apply` and
+picks a record by host capability (`render::capabilities`). `ol_tunables_bevy::PresetsPlugin`: `drive_presets` between `Apply` and
 `Bind` turns a driver set above `Preset` (console, BRP, `--set`, Shift+F4) into a level, peels that layer, syncs the drivers,
 sends `PresetApplied` (summary: changed, "applies on restart" / "to new spawns" by the def's lifetime, kept above the preset).
-Records: builtin mod `mw` (`bevyrrowind/base/records/`: `graphics_presets.ron`, `tunables.ron`: lamp fade 35,45), applied
+Records: builtin mod `mw` (`scrib/base/records/`: `graphics_presets.ron`, `tunables.ron`: lamp fade 35,45), applied
 by `NativeRecords`; the exterior re-applies the profile's `Mod` values and builds the book (`quality_presets::apply`). Golden: the
 records equal the old table for Low..Ultra. Console `preset [level | group level]`; F3 shows the overall level (custom: the groups
 that differ) and only tunables above the preset. Left: a menu row (owner question 1; done in T5d), device auto-detect (P3).
@@ -484,18 +484,18 @@ Extremely low (below Low; sources in the records, mostly UE `sg.*Quality 0`):
 
 **T5d as built (2026-11-16).** The presets' menu row (owner question 1: groups only; DECISIONS 2026-11-16: no live A/B key,
 Shift+F4 removed). `mw_exterior_bevy::graphics_page`: `ui.setting` records (page `graphics`), keys = the 9 drivers, options
-theirs; `sf_ui_screens` choices step over `custom` (derived, shown). A pick writes the driver at `User`, a level request
+theirs; `ol_ui_screens` choices step over `custom` (derived, shown). A pick writes the driver at `User`, a level request
 `drive_presets` applies next frame (live behind the pause menu); `sync_rows` shows each driver's effective level, the
 "Applies after restart" badge on rows whose levels write a `Restart` tunable. Saved are the picks, kept consistent by a
 `ui.setting_preset` built from the book (overall level = group levels), never command-line or console values; scope
 `Machine` (`<user data>/machine.toml`, UE `GameUserSettings.ini`). Start: saved levels as `User` requests after the run's
-`Preset` level, an explicit `--quality`/`BEVYRROWIND_QUALITY` at `CommandLine` after them, `--set` drivers last, before the
+`Preset` level, an explicit `--quality`/`SCRIB_QUALITY` at `CommandLine` after them, `--set` drivers last, before the
 `Restart` values are read; benchmarks and screenshots skip the saved levels (as `tunables.toml`).
 
 ## Proposed CONTRIBUTING rule (for the orchestrator to apply)
 
 > **No hardcoded tunables (owner 2026-11-16).** A value that trades quality against cost, sets feel, or is a
-> distance, budget, count, timing, threshold or hysteresis is a tunable (`superfargoth/docs/specs/tunables.md`):
+> distance, budget, count, timing, threshold or hysteresis is a tunable (`openlands/docs/specs/tunables.md`):
 > declared with its unit, range and source (`Guess` is allowed and counted), never a bare `const` or literal.
 > Maths, units, formats, layouts, capacities and fixtures stay `const`. `node tools/tunables-census.mjs --check` must
 > pass (a crate's count of candidate consts may only go down).

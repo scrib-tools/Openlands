@@ -9,14 +9,14 @@ use std::sync::Arc;
 use mw_game_core::player::{HOST_KEY, PlayerCharacter};
 use mw_walkers_bevy::physics::{Dead, kills};
 use mw_walkers_bevy::walkers::ActionDriven;
-use sf_action_bevy::ActionTick;
-use sf_character::OutfitKey;
-use sf_character_bevy::{Character, CharacterBody, OutfitCacheKey, SmoothBodies};
-use sf_combat_bevy::{CombatSystems, Combatant, CombatantDied, HitLanded};
-use sf_controller_bevy::Mover;
-use sf_records::RecordId;
-use sf_stats_bevy::Stats;
-use sf_stats_bevy::sf_stats::{ActorKey, StatOwner};
+use ol_action_bevy::ActionTick;
+use ol_character::OutfitKey;
+use ol_character_bevy::{Character, CharacterBody, OutfitCacheKey, SmoothBodies};
+use ol_combat_bevy::{CombatSystems, Combatant, CombatantDied, HitLanded};
+use ol_controller_bevy::Mover;
+use ol_records::RecordId;
+use ol_stats_bevy::Stats;
+use ol_stats_bevy::ol_stats::{ActorKey, StatOwner};
 
 use super::*;
 use crate::combat::PlayerCombat;
@@ -68,8 +68,8 @@ pub(crate) fn armed_on(text: &str, more: impl FnOnce(&mut App)) -> (App, Entity)
 
 /// [`armed_on`], the player with these pools (health, magicka, fatigue).
 pub(crate) fn armed_as(text: &str, pools: [f32; 3], more: impl FnOnce(&mut App)) -> (App, Entity) {
-    let sheet_def = sf_combat::load(&mw_combat::SWORD_1H, &tests_combat::slot_len).expect("sheet compiles");
-    let (mut app, player) = app_on(&sf_level::Level::parse(text).expect("the level parses"), 60, &mw_controls_bevy::keymap(), |app| {
+    let sheet_def = ol_combat::load(&mw_combat::SWORD_1H, &tests_combat::slot_len).expect("sheet compiles");
+    let (mut app, player) = app_on(&ol_level::Level::parse(text).expect("the level parses"), 60, &mw_controls_bevy::keymap(), |app| {
         add_stats(app);
         combat::add(app, Some(sheet_def.clone()), &PlayerClips::default());
         app.init_resource::<Log>()
@@ -123,26 +123,26 @@ pub(crate) fn walker_at(app: &mut App, player: Entity, off: Vec3, pools: [f32; 3
 }
 
 /// A walk under the full-body montage slot and the test chair's seat loop.
-fn seat_asset() -> Arc<sf_anim_bevy::AnimAsset> {
+fn seat_asset() -> Arc<ol_anim_bevy::AnimAsset> {
     struct OneClip(Clip);
-    impl sf_anim_graph::CompileSource for OneClip {
-        fn clip(&mut self, reference: &str) -> Result<(sf_bake::ProductKey, Clip), String> {
-            Ok((sf_bake::ProductKey::new("anim.cook", reference), self.0.clone()))
+    impl ol_anim_graph::CompileSource for OneClip {
+        fn clip(&mut self, reference: &str) -> Result<(ol_bake::ProductKey, Clip), String> {
+            Ok((ol_bake::ProductKey::new("anim.cook", reference), self.0.clone()))
         }
-        fn subgraph(&mut self, _: &str) -> Result<sf_anim_graph::asset::GraphAsset, String> {
+        fn subgraph(&mut self, _: &str) -> Result<ol_anim_graph::asset::GraphAsset, String> {
             Err("none".into())
         }
     }
-    let skeleton = sf_anim::fixtures::biped();
-    let src = sf_anim::fixtures::gait(&skeleton, "walk", 1.0, 1.4, 0.5, 0.6, &[("thigh_l", "foot_l", 0.0), ("thigh_r", "foot_r", 0.5)]);
-    let clip = sf_anim::cook_clip(&skeleton, &src, &sf_anim::ClipRules::default(), &sf_anim::CookSettings::default()).unwrap();
+    let skeleton = ol_anim::fixtures::biped();
+    let src = ol_anim::fixtures::gait(&skeleton, "walk", 1.0, 1.4, 0.5, 0.6, &[("thigh_l", "foot_l", 0.0), ("thigh_r", "foot_r", 0.5)]);
+    let clip = ol_anim::cook_clip(&skeleton, &src, &ol_anim::ClipRules::default(), &ol_anim::CookSettings::default()).unwrap();
     let ron = format!(
         r#"(nodes: {{"walk": Clip(clip: "walk"), "full_slot": Slot(slot: "{}", input: "walk")}}, layers: [(node: "full_slot")], slot_clips: ["seat.chair.b48.loop"])"#,
         mw_graphs::names::slots::FULL
     );
-    let graph = sf_anim_graph::compile_str("npc", &ron, &skeleton, &mut OneClip(clip.clone())).unwrap();
+    let graph = ol_anim_graph::compile_str("npc", &ron, &skeleton, &mut OneClip(clip.clone())).unwrap();
     let clips = graph.clips.iter().map(|_| Arc::new(clip.clone())).collect();
-    Arc::new(sf_anim_bevy::AnimAsset::new(Arc::new(skeleton), Arc::new(graph), clips).unwrap())
+    Arc::new(ol_anim_bevy::AnimAsset::new(Arc::new(skeleton), Arc::new(graph), clips).unwrap())
 }
 
 /// A walker on a chair (its `UseNear` served by the walkers' slot use) when the sword comes out: the fighter stands beside
@@ -151,16 +151,16 @@ fn seat_asset() -> Arc<sf_anim_bevy::AnimAsset> {
 #[allow(clippy::default_trait_access, reason = "empty verb and disabled lists: this crate has no smallvec dependency")]
 fn a_sitter_near_a_drawn_sword_leaves_its_chair() {
     use mw_walkers_bevy::directive_drive::DirectiveDrive;
-    use sf_people_bevy::slot_use::WalkerSlotUse;
-    use sf_ai::slot_use::SlotPhase;
-    use sf_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, SlotWant};
+    use ol_people_bevy::slot_use::WalkerSlotUse;
+    use ol_ai::slot_use::SlotPhase;
+    use ol_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, SlotWant};
     use mw_walkers_bevy::walkers::ActorSpace;
-    use sf_ai_bevy::{AiActor, AiDirectives};
-    use sf_interaction_bevy::sf_interaction::{
+    use ol_ai_bevy::{AiActor, AiDirectives};
+    use ol_interaction_bevy::ol_interaction::{
         ClipFamily, Entrance, Frame, IkTargets, InteractableDef, Occupancy, Side, SlotDef, SlotKind, TagFilter, TagId, UserKey, VerbDef,
     };
-    use sf_interaction_bevy::{IndexChange, InteractionClaims, InteractionPlugin};
-    use sf_world::{Location, PlacementId, WorldspaceId};
+    use ol_interaction_bevy::{IndexChange, InteractionClaims, InteractionPlugin};
+    use ol_world::{Location, PlacementId, WorldspaceId};
 
     let (mut app, player) = armed_with(|app| {
         app.add_plugins(InteractionPlugin).init_resource::<AiDirectives>();
@@ -196,14 +196,14 @@ fn a_sitter_near_a_drawn_sword_leaves_its_chair() {
     stack.push(DirectiveSpec::new(sit, DirectiveSource::Schedule), GameTime::default(), &mw_ai::MorrowindPolicy, &mut Vec::new());
     app.world_mut().resource_mut::<AiDirectives>().insert(stack);
     let body = app.world().get::<CharacterBody>(npc).unwrap().body;
-    app.world_mut().entity_mut(body).insert(sf_anim_bevy::Animator::new(seat_asset()));
+    app.world_mut().entity_mut(body).insert(ol_anim_bevy::Animator::new(seat_asset()));
     app.world_mut().get_mut::<Mover>(npc).unwrap().animator = Some(body);
     app.world_mut().entity_mut(npc).insert((
         AiActor(key),
         ActorSpace(ws.clone()),
         DirectiveDrive::default(),
-        sf_controller_bevy::MoveIntent::default(),
-        sf_nav_bevy::NavCorridor::new(key, sf_nav::AgentClassId(0), ws, 1.4),
+        ol_controller_bevy::MoveIntent::default(),
+        ol_nav_bevy::NavCorridor::new(key, ol_nav::AgentClassId(0), ws, 1.4),
     ));
     let claimed = |app: &App| app.world().resource::<InteractionClaims>().0.hold(UserKey::Actor(key)).is_some();
     let sits = (0..600).any(|_| {
@@ -225,23 +225,23 @@ fn a_sitter_near_a_drawn_sword_leaves_its_chair() {
 }
 
 /// An idle and a turn round to the left (a root yaw of 180 degrees in 1.5 s), played by the `turn_clip` parameter.
-fn turn_asset() -> Arc<sf_anim_bevy::AnimAsset> {
+fn turn_asset() -> Arc<ol_anim_bevy::AnimAsset> {
     struct Clips([Clip; 2]);
-    impl sf_anim_graph::CompileSource for Clips {
-        fn clip(&mut self, reference: &str) -> Result<(sf_bake::ProductKey, Clip), String> {
+    impl ol_anim_graph::CompileSource for Clips {
+        fn clip(&mut self, reference: &str) -> Result<(ol_bake::ProductKey, Clip), String> {
             let clip = self.0.iter().find(|c| c.name == reference).ok_or("no such clip")?;
-            Ok((sf_bake::ProductKey::new("anim.cook", reference), clip.clone()))
+            Ok((ol_bake::ProductKey::new("anim.cook", reference), clip.clone()))
         }
-        fn subgraph(&mut self, _: &str) -> Result<sf_anim_graph::asset::GraphAsset, String> {
+        fn subgraph(&mut self, _: &str) -> Result<ol_anim_graph::asset::GraphAsset, String> {
             Err("none".into())
         }
     }
-    let skeleton = sf_anim::fixtures::biped();
+    let skeleton = ol_anim::fixtures::biped();
     let clips = [("idle", 0.0), ("turn", std::f32::consts::PI)].map(|(name, yaw)| {
-        let turned = sf_anim::fixtures::sampled(1.5, move |t| Quat::from_rotation_y(yaw * t / 1.5));
-        let track = sf_anim::SourceTrack { joint: "root".into(), rotation: Some(turned), ..sf_anim::SourceTrack::default() };
-        let src = sf_anim::SourceClip { name: name.into(), duration: 1.5, tracks: vec![track], ..sf_anim::SourceClip::default() };
-        sf_anim::cook_clip(&skeleton, &src, &sf_anim::ClipRules::default(), &sf_anim::CookSettings::default()).unwrap()
+        let turned = ol_anim::fixtures::sampled(1.5, move |t| Quat::from_rotation_y(yaw * t / 1.5));
+        let track = ol_anim::SourceTrack { joint: "root".into(), rotation: Some(turned), ..ol_anim::SourceTrack::default() };
+        let src = ol_anim::SourceClip { name: name.into(), duration: 1.5, tracks: vec![track], ..ol_anim::SourceClip::default() };
+        ol_anim::cook_clip(&skeleton, &src, &ol_anim::ClipRules::default(), &ol_anim::CookSettings::default()).unwrap()
     });
     let ron = r#"(
         params: [(name: "turn_clip", kind: Float(0.0))],
@@ -258,20 +258,20 @@ fn turn_asset() -> Arc<sf_anim_bevy::AnimAsset> {
         },
         layers: [(node: "sm")],
     )"#;
-    let graph = sf_anim_graph::compile_str("npc", ron, &skeleton, &mut Clips(clips.clone())).unwrap();
+    let graph = ol_anim_graph::compile_str("npc", ron, &skeleton, &mut Clips(clips.clone())).unwrap();
     let bound = graph.clips.iter().map(|c| Arc::new(clips.iter().find(|k| k.name == c.reference).unwrap().clone())).collect();
-    Arc::new(sf_anim_bevy::AnimAsset::new(Arc::new(skeleton), Arc::new(graph), bound).unwrap())
+    Arc::new(ol_anim_bevy::AnimAsset::new(Arc::new(skeleton), Arc::new(graph), bound).unwrap())
 }
 
 /// A sword drawn near a walker in the middle of a turn clip: the fighter's body is drawn on from where it was and settles on its
 /// facing, and the graph is back in its idle (the fighter's feed never writes the turn's parameter).
 #[test]
 fn a_walker_promoted_in_the_middle_of_a_turn_ends_it_without_a_jump() {
-    use sf_controller::wrap_angle;
-    use sf_controller_bevy::{ControllerSettings, LocomotionIntent, MoveIntent, SfControllerPlugin, TurnClipNames};
+    use ol_controller::wrap_angle;
+    use ol_controller_bevy::{ControllerSettings, LocomotionIntent, MoveIntent, OlControllerPlugin, TurnClipNames};
 
     let (mut app, player) = armed_with(|app| {
-        app.add_plugins((sf_anim_bevy::SfAnimPlugin, SfControllerPlugin::<tests::Statics>::default()));
+        app.add_plugins((ol_anim_bevy::OlAnimPlugin, OlControllerPlugin::<tests::Statics>::default()));
     });
     app.world_mut().resource_mut::<ControllerSettings>().params.turn_clips = Some(TurnClipNames {
         param: "turn_clip".into(),
@@ -282,7 +282,7 @@ fn a_walker_promoted_in_the_middle_of_a_turn_ends_it_without_a_jump() {
     });
     let npc = walker(&mut app, player, 1.2);
     let body = app.world().get::<CharacterBody>(npc).unwrap().body;
-    app.world_mut().entity_mut(body).insert((sf_anim_bevy::Animator::new(turn_asset()), sf_anim_bevy::AnimLod::forced(sf_anim_bevy::AnimTier::A0)));
+    app.world_mut().entity_mut(body).insert((ol_anim_bevy::Animator::new(turn_asset()), ol_anim_bevy::AnimLod::forced(ol_anim_bevy::AnimTier::A0)));
     app.world_mut().get_mut::<Mover>(npc).unwrap().animator = Some(body);
     app.world_mut().entity_mut(npc).insert(MoveIntent::default());
     frames(&mut app, 10);
@@ -292,7 +292,7 @@ fn a_walker_promoted_in_the_middle_of_a_turn_ends_it_without_a_jump() {
     let m = app.world().get::<Mover>(npc).unwrap();
     assert!(m.body_turn().clip().is_some() && m.body_turn().offset().abs() > 1.0, "mid-turn: {:?}", m.body_turn());
 
-    let graph = app.world().get::<sf_anim_bevy::Animator>(body).unwrap().asset.graph.clone();
+    let graph = app.world().get::<ol_anim_bevy::Animator>(body).unwrap().asset.graph.clone();
     let (param, machine) = (graph.param("turn_clip").unwrap(), graph.node("sm").unwrap());
     let drawn = |app: &App| Mover::yaw_of(app.world().get::<Transform>(npc).unwrap().rotation);
     let (mut was, mut most, mut promoted) = (drawn(&app), 0.0f32, None);
@@ -313,7 +313,7 @@ fn a_walker_promoted_in_the_middle_of_a_turn_ends_it_without_a_jump() {
     println!("measurement: promoted {:.0} degrees behind, at most {:.1} degrees a frame", behind.to_degrees(), most.to_degrees());
     assert!(behind.abs() > 0.9, "in the middle of the turn: {behind}");
     assert!(most < 0.12, "the drawn body jumped {most} rad in a frame");
-    let a = app.world().get::<sf_anim_bevy::Animator>(body).unwrap();
+    let a = app.world().get::<ol_anim_bevy::Animator>(body).unwrap();
     assert_eq!(a.instance.params.get(param)[0], 0.0, "the turn's parameter is back");
     assert_eq!(graph.state_names(machine)[a.instance.current_state(machine).unwrap()], "idle");
     let end = wrap_angle(was - app.world().get::<ActionBody>(npc).unwrap().loco.motion.yaw);
@@ -417,7 +417,7 @@ fn a_fighter_death_taken_by_the_layer_leaves_no_limp_ragdoll() {
 /// reaches the lock-on.
 #[test]
 fn the_player_locks_on_to_a_fighter() {
-    use sf_console_bevy::sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+    use ol_console_bevy::ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
     let (mut app, player) = armed_with(|app| {
         app.add_plugins(TunablesPlugin);
         combat::register_tunables(app);
@@ -427,7 +427,7 @@ fn the_player_locks_on_to_a_fighter() {
     app.world_mut().write_message(SetTunable::new("combat.soft_aim.cone_deg", "45", SetBy::Console));
     let npc = walker(&mut app, player, 4.0);
     let press = |app: &mut App| {
-        app.world_mut().get_mut::<sf_action_bevy::PlayerInput>(player).unwrap().sampler.request_lock(sf_action::LockRequest::Toggle);
+        app.world_mut().get_mut::<ol_action_bevy::PlayerInput>(player).unwrap().sampler.request_lock(ol_action::LockRequest::Toggle);
         frames(app, 3);
         app.world().get::<ActionCharacter>(player).unwrap().state.lock
     };
@@ -438,12 +438,12 @@ fn the_player_locks_on_to_a_fighter() {
         let w = app.world();
         (w.get::<ActionCharacter>(npc).expect("promoted").id, w.get::<ActionBody>(npc).unwrap().params.height)
     };
-    assert_eq!(press(&mut app), Some(sf_action::TargetId(id.0)));
-    let aim = app.world().get::<sf_camera_bevy::Lockable>(npc).unwrap().aim_height;
+    assert_eq!(press(&mut app), Some(ol_action::TargetId(id.0)));
+    let aim = app.world().get::<ol_camera_bevy::Lockable>(npc).unwrap().aim_height;
     assert!(aim > 0.6 * height && aim < 0.8 * height, "{aim} of {height}");
-    assert!((app.world().resource::<sf_combat_bevy::LockConfig>().params.view_back - 2.5).abs() < 1e-6);
-    assert!((app.world().resource::<sf_combat_bevy::LockConfig>().step_inset - 0.4).abs() < 1e-6);
-    assert!((app.world().resource::<sf_combat_bevy::LockConfig>().soft.cone - 45f32.to_radians()).abs() < 1e-6);
+    assert!((app.world().resource::<ol_combat_bevy::LockConfig>().params.view_back - 2.5).abs() < 1e-6);
+    assert!((app.world().resource::<ol_combat_bevy::LockConfig>().step_inset - 0.4).abs() < 1e-6);
+    assert!((app.world().resource::<ol_combat_bevy::LockConfig>().soft.cone - 45f32.to_radians()).abs() < 1e-6);
 }
 
 #[test]
@@ -481,9 +481,9 @@ fn the_armed_knockdown_blow_knocks_an_npc_fighter_down_and_it_gets_up() {
     app.world_mut().resource_mut::<KnockdownBlow>().armed = true;
     let hits = strike(&mut app, npc, 1, 6);
     let (t, hit) = *hits.first().expect("a hit on the fighter");
-    assert_eq!((hit.defender, hit.tier), (npc, sf_combat::Tier::Knockdown));
+    assert_eq!((hit.defender, hit.tier), (npc, ol_combat::Tier::Knockdown));
     let sheet = app.world().resource::<PlayerCombat>().sheet.clone().unwrap();
-    let down = sheet.reactions.lookup(sf_combat::Tier::Knockdown, hit.side).expect("a knockdown entry");
+    let down = sheet.reactions.lookup(ol_combat::Tier::Knockdown, hit.side).expect("a knockdown entry");
     assert!(app.world().resource::<Log>().starts.contains(&(t + 1, npc, down)), "down on the next tick");
     assert_eq!(*app.world().resource::<KnockdownBlow>(), KnockdownBlow { armed: false, landed: 1 });
     // The down clip (the harness's 0.5 s) has played and the get-up with it: standing, alive, still a fighter.
@@ -499,7 +499,7 @@ fn the_armed_knockdown_blow_knocks_an_npc_fighter_down_and_it_gets_up() {
 /// search, flight or rally steer a fighter, walker systems skip it), and stays not hostile.
 #[test]
 fn a_steer_moves_a_promoted_npc_engaged_with_nobody() {
-    use sf_combat_bevy::npc::{NpcEngage, NpcSteer};
+    use ol_combat_bevy::npc::{NpcEngage, NpcSteer};
     let (mut app, player) = armed();
     let npc = walker(&mut app, player, 1.2);
     tap_f(&mut app);
@@ -520,11 +520,11 @@ fn a_steer_moves_a_promoted_npc_engaged_with_nobody() {
 /// player in its `NpcEngage`, and C6 swings light1 at the player within 4 s of the hit.
 #[test]
 fn a_struck_npc_that_fights_back_engages_and_swings_at_the_player() {
-    use sf_combat_bevy::npc::NpcEngage;
+    use ol_combat_bevy::npc::NpcEngage;
     let (mut app, player) = armed_with(mw_walkers_bevy::sight::add::<tests::Statics>);
     tests_sparring::light1_only(&mut app, 1.0);
     let npc = walker(&mut app, player, 1.2);
-    app.world_mut().entity_mut(npc).insert((sf_ai_bevy::AiActor(ActorKey(7)), mw_walkers_bevy::sight::observer(1.8)));
+    app.world_mut().entity_mut(npc).insert((ol_ai_bevy::AiActor(ActorKey(7)), mw_walkers_bevy::sight::observer(1.8)));
     tap_f(&mut app);
     frames(&mut app, 5);
     assert!(app.world().get::<NpcFighter>(npc).is_some(), "promoted by the drawn sword");
@@ -541,23 +541,23 @@ fn a_struck_npc_that_fights_back_engages_and_swings_at_the_player() {
 }
 
 /// Everyone is timid (a made-up townsfolk).
-struct Timid(sf_ai::TemperamentId);
+struct Timid(ol_ai::TemperamentId);
 
-impl sf_ai::RelationOf for Timid {
-    fn relation(&self, _: ActorKey, _: &sf_ai::Concern) -> sf_ai::ConcernRelation {
-        sf_ai::ConcernRelation::Stranger
+impl ol_ai::RelationOf for Timid {
+    fn relation(&self, _: ActorKey, _: &ol_ai::Concern) -> ol_ai::ConcernRelation {
+        ol_ai::ConcernRelation::Stranger
     }
 
-    fn temperament(&self, _: ActorKey) -> Option<sf_ai::TemperamentId> {
+    fn temperament(&self, _: ActorKey) -> Option<ol_ai::TemperamentId> {
         Some(self.0)
     }
 }
 
 /// A timid townsperson in a yard with a wall behind it, a fighter by the player's drawn sword, just struck by it. Its home.
 fn struck_and_timid() -> (App, Entity, Entity, WorldPos) {
-    use sf_ai_bevy::AiFlightConfig;
-    use sf_nav::{AgentClassId, AreaId, GridBackend, GridCell, GridConfig, PolyFlags};
-    use sf_world::WorldspaceId;
+    use ol_ai_bevy::AiFlightConfig;
+    use ol_nav::{AgentClassId, AreaId, GridBackend, GridCell, GridConfig, PolyFlags};
+    use ol_world::WorldspaceId;
     let ws = WorldspaceId::new("yard");
     let class = AgentClassId(0);
     // Floor from x 0 and z 0, but for a wall 4 m behind the townsperson (the player stands at x 0, z 10 and strikes south).
@@ -568,18 +568,18 @@ fn struck_and_timid() -> (App, Entity, Entity, WorldPos) {
     grid.insert_rows(&ws, class, 0.5, &rows, |c| (c == '.').then_some(GridCell::new(0.0, AreaId(1), PolyFlags::WALK))).unwrap();
     let (mut app, player) = armed_with(|app| {
         mw_walkers_bevy::sight::add::<tests::Statics>(app);
-        app.add_plugins((sf_nav_bevy::NavPlugin, sf_nav_bevy::NavQueryPlugin)).insert_resource(sf_nav_bevy::NavMeshes(Box::new(grid)));
+        app.add_plugins((ol_nav_bevy::NavPlugin, ol_nav_bevy::NavQueryPlugin)).insert_resource(ol_nav_bevy::NavMeshes(Box::new(grid)));
     });
-    let timid = app.world().resource::<sf_ai_bevy::AiConcernRules>().0.temperaments().id("flee").expect("a shipped temperament");
-    app.insert_resource(sf_ai_bevy::AiRelations(Box::new(Timid(timid))));
+    let timid = app.world().resource::<ol_ai_bevy::AiConcernRules>().0.temperaments().id("flee").expect("a shipped temperament");
+    app.insert_resource(ol_ai_bevy::AiRelations(Box::new(Timid(timid))));
     {
         // The test level is small.
         let mut cfg = app.world_mut().resource_mut::<AiFlightConfig>();
         (cfg.enabled, cfg.flee_m, cfg.rally_m) = (true, 14.0, 10.0);
     }
     let npc = walker(&mut app, player, 1.2);
-    let nav = sf_nav_bevy::NavCorridor::new(ActorKey(7), class, ws, 1.4);
-    app.world_mut().entity_mut(npc).insert((sf_ai_bevy::AiActor(ActorKey(7)), mw_walkers_bevy::sight::observer(1.8), nav));
+    let nav = ol_nav_bevy::NavCorridor::new(ActorKey(7), class, ws, 1.4);
+    app.world_mut().entity_mut(npc).insert((ol_ai_bevy::AiActor(ActorKey(7)), mw_walkers_bevy::sight::observer(1.8), nav));
     tap_f(&mut app);
     frames(&mut app, 5);
     assert!(app.world().get::<NpcFighter>(npc).is_some(), "promoted by the drawn sword");
@@ -593,8 +593,8 @@ fn struck_and_timid() -> (App, Entity, Entity, WorldPos) {
 /// still knows its way home (`mw_walkers_bevy` `a_fighter_that_becomes_a_walker_on_the_run_still_goes_home`).
 #[test]
 fn a_timid_person_struck_with_a_drawn_sword_runs_round_a_wall_and_becomes_a_walker_again() {
-    use sf_ai_bevy::{AiCombat, AiFlight};
-    use sf_combat_bevy::npc::{NpcEngage, NpcLook, NpcSteer};
+    use ol_ai_bevy::{AiCombat, AiFlight};
+    use ol_combat_bevy::npc::{NpcEngage, NpcLook, NpcSteer};
     let (mut app, player, npc, home) = struck_and_timid();
     let wall = |x: i32, z: i32| (-8..6).contains(&x) && z == 15;
     let (mut steered, mut looked) = (false, false);
@@ -625,8 +625,8 @@ fn a_timid_person_struck_with_a_drawn_sword_runs_round_a_wall_and_becomes_a_walk
 /// Killed on the run as a fighter: the corpse keeps nothing of its flight.
 #[test]
 fn a_fighter_killed_on_the_run_keeps_nothing_of_its_flight() {
-    use sf_ai_bevy::{AiEngaged, AiFlight, AiPin};
-    use sf_combat_bevy::npc::{NpcEngage, NpcLook, NpcSteer};
+    use ol_ai_bevy::{AiEngaged, AiFlight, AiPin};
+    use ol_combat_bevy::npc::{NpcEngage, NpcLook, NpcSteer};
     let (mut app, _, npc, _) = struck_and_timid();
     assert!(app.world().get::<AiFlight>(npc).is_some() && app.world().get::<NpcSteer>(npc).is_some(), "on the run");
     app.world_mut().get_mut::<Combatant>(npc).unwrap().fighter.vitals.health.cur = 0.0;
@@ -636,19 +636,19 @@ fn a_fighter_killed_on_the_run_keeps_nothing_of_its_flight() {
     assert!(w.get::<Dead>(npc).is_some() && w.get::<ActionBody>(npc).is_none(), "a corpse");
     let left = [w.get::<AiFlight>(npc).is_some(), w.get::<AiPin>(npc).is_some(), w.get::<AiEngaged>(npc).is_some(), w.get::<NpcEngage>(npc).is_some(), w.get::<NpcSteer>(npc).is_some(), w.get::<NpcLook>(npc).is_some()];
     assert_eq!(left, [false; 6], "flight, pin, engaged, engage, steer, look");
-    assert_eq!(w.resource::<sf_nav_bevy::NavQueries>().published().count(), 0, "no path reply left");
+    assert_eq!(w.resource::<ol_nav_bevy::NavQueries>().published().count(), 0, "no path reply left");
 }
 
 /// Killed while it holds an attack token: the token is back before the body is [`Dead`], and the corpse keeps nothing that
 /// would keep the fight's systems awake.
 #[test]
 fn a_fighter_killed_with_a_token_gives_it_back_and_leaves_no_fight_behind() {
-    use sf_ai_bevy::{AiCombat, AiEngaged, AiFoe, AiPin};
-    use sf_combat_bevy::npc::{NpcEngage, NpcSteer, TokenLedger};
+    use ol_ai_bevy::{AiCombat, AiEngaged, AiFoe, AiPin};
+    use ol_combat_bevy::npc::{NpcEngage, NpcSteer, TokenLedger};
     let (mut app, player) = armed_with(mw_walkers_bevy::sight::add::<tests::Statics>);
     tests_sparring::light1_only(&mut app, 1.0);
     let npc = walker(&mut app, player, 1.2);
-    app.world_mut().entity_mut(npc).insert((sf_ai_bevy::AiActor(ActorKey(7)), mw_walkers_bevy::sight::observer(1.8)));
+    app.world_mut().entity_mut(npc).insert((ol_ai_bevy::AiActor(ActorKey(7)), mw_walkers_bevy::sight::observer(1.8)));
     tap_f(&mut app);
     frames(&mut app, 5);
     assert!(!strike(&mut app, npc, 1, 6).is_empty(), "the player's hit");
@@ -679,39 +679,39 @@ fn a_fighter_killed_with_a_token_gives_it_back_and_leaves_no_fight_behind() {
 
 /// A creature rig on the biped fixture: one walk clip (1.4 m/s, 1 s) under the full-body slot, played as each of
 /// `slot_clips` with an `attack.hit` key at 0.4 s (the rig's own `Hit` key; 0.56 m of travel to it, under the lunge).
-pub(crate) fn creature_asset(slot_clips: &[&str]) -> Arc<sf_anim_bevy::AnimAsset> {
+pub(crate) fn creature_asset(slot_clips: &[&str]) -> Arc<ol_anim_bevy::AnimAsset> {
     struct OneClip(Clip);
-    impl sf_anim_graph::CompileSource for OneClip {
-        fn clip(&mut self, reference: &str) -> Result<(sf_bake::ProductKey, Clip), String> {
-            Ok((sf_bake::ProductKey::new("anim.cook", reference), self.0.clone()))
+    impl ol_anim_graph::CompileSource for OneClip {
+        fn clip(&mut self, reference: &str) -> Result<(ol_bake::ProductKey, Clip), String> {
+            Ok((ol_bake::ProductKey::new("anim.cook", reference), self.0.clone()))
         }
-        fn subgraph(&mut self, _: &str) -> Result<sf_anim_graph::asset::GraphAsset, String> {
+        fn subgraph(&mut self, _: &str) -> Result<ol_anim_graph::asset::GraphAsset, String> {
             Err("none".into())
         }
     }
-    let skeleton = sf_anim::fixtures::biped();
-    let src = sf_anim::fixtures::gait(&skeleton, "walk", 1.0, 1.4, 0.5, 0.6, &[("thigh_l", "foot_l", 0.0), ("thigh_r", "foot_r", 0.5)]);
-    let mut clip = sf_anim::cook_clip(&skeleton, &src, &sf_anim::ClipRules::default(), &sf_anim::CookSettings::default()).unwrap();
-    clip.events.push(sf_anim::Event::point(0.4, mw_anim::events::ATTACK_HIT));
+    let skeleton = ol_anim::fixtures::biped();
+    let src = ol_anim::fixtures::gait(&skeleton, "walk", 1.0, 1.4, 0.5, 0.6, &[("thigh_l", "foot_l", 0.0), ("thigh_r", "foot_r", 0.5)]);
+    let mut clip = ol_anim::cook_clip(&skeleton, &src, &ol_anim::ClipRules::default(), &ol_anim::CookSettings::default()).unwrap();
+    clip.events.push(ol_anim::Event::point(0.4, mw_anim::events::ATTACK_HIT));
     let names: Vec<String> = slot_clips.iter().map(|c| format!("{c:?}")).collect();
     let ron = format!(
         r#"(nodes: {{"walk": Clip(clip: "walk"), "full_slot": Slot(slot: "{}", input: "walk")}}, layers: [(node: "full_slot")], slot_clips: [{}])"#,
         mw_graphs::names::slots::FULL,
         names.join(", ")
     );
-    let graph = sf_anim_graph::compile_str("creature", &ron, &skeleton, &mut OneClip(clip.clone())).unwrap();
+    let graph = ol_anim_graph::compile_str("creature", &ron, &skeleton, &mut OneClip(clip.clone())).unwrap();
     let clips = graph.clips.iter().map(|_| Arc::new(clip.clone())).collect();
-    Arc::new(sf_anim_bevy::AnimAsset::new(Arc::new(skeleton), Arc::new(graph), clips).unwrap())
+    Arc::new(ol_anim_bevy::AnimAsset::new(Arc::new(skeleton), Arc::new(graph), clips).unwrap())
 }
 
 /// A wandering creature walker of `skeleton` `dist` m ahead of the player, facing it, its rig `asset` on its body.
-pub(crate) fn creature(app: &mut App, player: Entity, dist: f32, skeleton: &str, asset: Arc<sf_anim_bevy::AnimAsset>) -> Entity {
+pub(crate) fn creature(app: &mut App, player: Entity, dist: f32, skeleton: &str, asset: Arc<ol_anim_bevy::AnimAsset>) -> Entity {
     let root = walker(app, player, dist);
     let body = app.world().get::<CharacterBody>(root).unwrap().body;
     let mut character = app.world().get::<CharacterBody>(root).unwrap().clone();
     character.skeleton = skeleton.into();
     app.world_mut().entity_mut(root).insert((Character::record(mw_actors::CREATURE_KIND, RecordId::new(skeleton)), character));
-    app.world_mut().entity_mut(body).insert(sf_anim_bevy::Animator::new(asset));
+    app.world_mut().entity_mut(body).insert(ol_anim_bevy::Animator::new(asset));
     root
 }
 
@@ -747,12 +747,12 @@ fn a_creature_whose_rig_is_still_building_is_not_promoted() {
 /// (a zero-length segment on its strike joint) lands on the player, and lethal hits kill it like an NPC fighter.
 #[test]
 fn a_struck_creature_fights_back_with_its_own_attacks_and_dies() {
-    use sf_combat_bevy::npc::NpcEngage;
+    use ol_combat_bevy::npc::NpcEngage;
     let (mut app, player) = armed_with(mw_walkers_bevy::sight::add::<tests::Statics>);
     let asset = creature_asset(&["Attack1", "Attack2", "Attack3", "Hit1"]);
     let crab = creature(&mut app, player, 1.2, "kagouti", asset);
     wait_rig(&mut app, "kagouti");
-    app.world_mut().entity_mut(crab).insert((sf_ai_bevy::AiActor(ActorKey(7)), mw_walkers_bevy::sight::observer(1.8)));
+    app.world_mut().entity_mut(crab).insert((ol_ai_bevy::AiActor(ActorKey(7)), mw_walkers_bevy::sight::observer(1.8)));
     tap_f(&mut app);
     frames(&mut app, 5);
     let w = app.world();
@@ -828,7 +828,7 @@ fn a_creature_whose_rig_sheet_fails_stays_a_walker() {
 /// 4-12 takes the flat 10 off, 12 on (its max: no roll), 10 again.
 #[test]
 fn a_weapons_own_numbers_reach_the_contact_only_with_the_switch_on() {
-    use sf_console_bevy::sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+    use ol_console_bevy::ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
     let (mut app, player) = armed_with(|app| {
         app.add_plugins(TunablesPlugin);
         stat_table(app);
@@ -877,7 +877,7 @@ fn two_people_strike_with_their_own_records_weapons() {
         defense::systems(&mut app, defense::DefenseRecords::new(Arc::new(db), rules, 1.0));
         tests_sparring::light1_only(&mut app, 1.0);
         let npc = walker(&mut app, player, 1.2);
-        app.world_mut().entity_mut(npc).insert((sf_ai_bevy::AiActor(ActorKey(7)), mw_walkers_bevy::sight::observer(1.8)));
+        app.world_mut().entity_mut(npc).insert((ol_ai_bevy::AiActor(ActorKey(7)), mw_walkers_bevy::sight::observer(1.8)));
         set_values(&mut app, npc, sheet_of(50.0, 0.0, 0.0, 100.0));
         tests_hit_fx::carries(&mut app, npc, own);
         tap_f(&mut app);
@@ -895,7 +895,7 @@ fn two_people_strike_with_their_own_records_weapons() {
 /// `fDamageStrengthMult` 0.1), the skill of 60 aims it; the long blade's skill does nothing for a dagger.
 #[test]
 fn a_persons_own_strength_and_skill_count_for_its_own_weapon() {
-    use sf_stats_bevy::sf_stats::{ApplyCtx, Cause, CauseKind, Inputs, Settle, Sheet, StatDef, StatKind, StatOp, StatTable, TestModel, apply};
+    use ol_stats_bevy::ol_stats::{ApplyCtx, Cause, CauseKind, Inputs, Settle, Sheet, StatDef, StatKind, StatOp, StatTable, TestModel, apply};
     use tes3::esp::{Weapon, WeaponType};
     let defs = ["strength", "shortblade", "longblade"]
         .map(|key| StatDef { key: key.into(), kind: StatKind::Value { min: 0.0, cap: None }, group: "test".into(), public: false, label: String::new() });
@@ -910,13 +910,13 @@ fn a_persons_own_strength_and_skill_count_for_its_own_weapon() {
     }
     let equip = mw_actors::equip::EquipRules::from_db(&db);
     let mut app = App::new();
-    app.init_resource::<Time>().add_plugins(sf_stats_bevy::SfStatsPlugin)
-        .insert_resource(sf_stats_bevy::StatTableRes(Arc::new(table.clone())))
-        .insert_resource(sf_stats_bevy::StatRules(rules.clone()))
+    app.init_resource::<Time>().add_plugins(ol_stats_bevy::OlStatsPlugin)
+        .insert_resource(ol_stats_bevy::StatTableRes(Arc::new(table.clone())))
+        .insert_resource(ol_stats_bevy::StatRules(rules.clone()))
         .init_resource::<combat::ModernRules>()
         .init_resource::<combat::CombatTuning>();
     defense::systems(&mut app, defense::DefenseRecords::new(Arc::new(db), equip, 1.0));
-    let moves = sf_combat::load(&mw_combat::SWORD_1H, &tests_combat::slot_len).unwrap();
+    let moves = ol_combat::load(&mw_combat::SWORD_1H, &tests_combat::slot_len).unwrap();
     // (Strength, short blade, long blade) of each.
     for (i, own, values) in [(1, "zorp_dagger", [80.0, 60.0, 0.0]), (2, "zorp_long", [30.0, 60.0, 10.0])] {
         let owner = StatOwner::Actor(ActorKey(u128::from(i)));
@@ -961,7 +961,7 @@ fn a_beasts_shot_deals_the_shots_damage_and_its_next_bite_its_own() {
     let from = app.world().resource::<Log>().hits.len();
     land_shot(&mut app, beast, player, 9.0);
     frames(&mut app, 2);
-    let shot = sf_action::TagId::of("shot");
+    let shot = ol_action::TagId::of("shot");
     let log = &app.world().resource::<Log>().hits;
     let at = from + log[from..].iter().position(|(_, h)| h.attacker == beast && h.kind == shot).expect("the shot lands");
     assert_eq!((log[at].1.defender, log[at].1.damage.total()), (player, 9.0));
@@ -1009,7 +1009,7 @@ fn beast_of_2_to_3(on: bool, combat: f32) -> (App, Entity, Entity) {
     let beast = creature(&mut app, player, 1.2, "zorp", creature_asset(&["Attack1", "Hit1"]));
     set_values(&mut app, beast, sheet_of(50.0, 0.0, 0.0, combat));
     wait_rig(&mut app, "zorp");
-    app.world_mut().entity_mut(beast).insert((sf_ai_bevy::AiActor(ActorKey(7)), mw_walkers_bevy::sight::observer(1.8)));
+    app.world_mut().entity_mut(beast).insert((ol_ai_bevy::AiActor(ActorKey(7)), mw_walkers_bevy::sight::observer(1.8)));
     tap_f(&mut app);
     frames(&mut app, 5);
     strike(&mut app, beast, 1, 6);
@@ -1047,14 +1047,14 @@ fn shoot_the_peaceful(mut app: App, player: Entity, npc: Entity) {
 
 /// `by`'s shot of `damage` reaches `defender`'s chest on the next combat step.
 pub(crate) fn land_shot(app: &mut App, by: Entity, defender: Entity, damage: f32) {
-    use sf_combat_bevy::{CombatData, LandShot};
+    use ol_combat_bevy::{CombatData, LandShot};
     let files = PlayerFiles::from_base();
-    let bow = sf_combat::compile(&files.sheet(&files.movesets["bow"]).unwrap(), &|_| Some(1.4)).unwrap();
+    let bow = ol_combat::compile(&files.sheet(&files.movesets["bow"]).unwrap(), &|_| Some(1.4)).unwrap();
     app.world_mut().resource_mut::<CombatData>().movesets.insert(bow.clone());
     let player = app.world().get::<NpcFighter>(by).is_none();
     let mut shooter = app.world().get::<Combatant>(by).unwrap().fighter.clone();
     shooter.moveset = bow.key;
-    let shot = sf_combat::Shot::of(&app.world().resource::<CombatData>().movesets, &shooter, player, (bow.rule_key("loose"), 0), 1.0, sf_combat::ShotPower::new(damage)).unwrap();
+    let shot = ol_combat::Shot::of(&app.world().resource::<CombatData>().movesets, &shooter, player, (bow.rule_key("loose"), 0), 1.0, ol_combat::ShotPower::new(damage)).unwrap();
     let at = app.world().get::<ActionBody>(defender).unwrap().loco.position.offset(Vec3::Y);
     app.world_mut().write_message(LandShot { shot, by, defender, at, direction: Vec3::Z });
 }
@@ -1063,9 +1063,9 @@ pub(crate) fn land_shot(app: &mut App, by: Entity, defender: Entity, damage: f32
 /// player's sword leaves its own away.
 #[test]
 fn a_fighter_has_its_weapon_out_from_its_first_target_to_its_demotion() {
-    use sf_character::Readiness;
-    use sf_character_bevy::CharacterReadiness;
-    use sf_combat_bevy::npc::NpcEngage;
+    use ol_character::Readiness;
+    use ol_character_bevy::CharacterReadiness;
+    use ol_combat_bevy::npc::NpcEngage;
     let (mut app, player) = armed();
     let out = |app: &App, who: Entity| app.world().get::<CharacterReadiness>(who).is_some_and(|r| r.0 == Readiness::Drawn);
     let (foe, bystander) = (walker(&mut app, player, 4.0), walker(&mut app, player, 5.0));

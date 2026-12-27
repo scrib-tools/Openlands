@@ -1,5 +1,5 @@
-//! The Morrowind side of the world map (`superfargoth/docs/specs/map.md` "Adapter contract", `bevyrrowind/docs/specs/ui-adapter.md`
-//! "Map (MAP5)"): what the exterior's records say about the map, as the framework's [`sf_map`] types.
+//! The Morrowind side of the world map (`openlands/docs/specs/map.md` "Adapter contract", `scrib/docs/specs/ui-adapter.md`
+//! "Map (MAP5)"): what the exterior's records say about the map, as the framework's [`ol_map`] types.
 //!
 //! - **Bounds**: the `LAND` grid's bounding box (world z = -Morrowind y).
 //! - **Places**: every named exterior cell, grouped by name (a town is several cells); the kind comes from the
@@ -13,8 +13,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
-use sf_map::{DiscoverRule, LocKey, MapLayerId, MapPlace, MapRegion, Rect2};
-use sf_records::{RecordDb, RecordError, RecordId};
+use ol_map::{DiscoverRule, LocKey, MapLayerId, MapPlace, MapRegion, Rect2};
+use ol_records::{RecordDb, RecordError, RecordId};
 use tes3::esp::{Cell, Landscape, Region};
 
 use crate::convert::{CELL_UNITS, UNIT_METERS_F64, meters};

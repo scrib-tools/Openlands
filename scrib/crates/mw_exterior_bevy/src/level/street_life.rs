@@ -9,9 +9,9 @@
 use bevy::prelude::*;
 use mw_walkers_bevy::ambient::AmbientShelters;
 use mw_weather::WeatherType;
-use sf_scenekit_bevy::KitAppExt;
-use sf_scenekit_bevy::sf_scenekit::KitValue;
-use sf_world::WorldspaceId;
+use ol_scenekit_bevy::KitAppExt;
+use ol_scenekit_bevy::ol_scenekit::KitValue;
+use ol_world::WorldspaceId;
 
 use super::ai_lab::skip_to_hour;
 use super::weather_pick;

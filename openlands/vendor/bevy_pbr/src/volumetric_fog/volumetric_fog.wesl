@@ -434,7 +434,7 @@ fn fragment(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
 
     // We're done! Return the color with alpha so it can be blended onto the
     // render target.
-    // superfargoth patch (bevyengine/bevy#26211): HDR ceiling.
+    // openlands patch (bevyengine/bevy#26211): HDR ceiling.
     return vec4(apply_hdr_ceiling(accumulated_color), 1.0 - background_alpha);
 }
 
@@ -523,7 +523,7 @@ fn fetch_spot_shadow_without_normal(light_id: u32, frag_position: vec4<f32>, fra
 @if(ATMOSPHERE)
 fn sample_transmittance_lut(r: f32, mu: f32) -> vec3<f32> {
     let uv = transmittance_lut_r_mu_to_uv(atmosphere, r, mu);
-    // superfargoth patch (bevy #26208, transmittance part): the LUT stores optical depth.
+    // openlands patch (bevy #26208, transmittance part): the LUT stores optical depth.
     return exp(-textureSampleLevel(
         atmosphere_transmittance_texture,
         atmosphere_transmittance_sampler, uv, 0.0).rgb);

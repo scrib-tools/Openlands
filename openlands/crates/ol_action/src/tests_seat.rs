@@ -5,7 +5,7 @@
 use std::sync::Arc;
 
 use glam::{Vec2, Vec3};
-use sf_anim::{RootPath, RootPose};
+use ol_anim::{RootPath, RootPose};
 
 use super::*;
 

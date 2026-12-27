@@ -5,15 +5,15 @@ use std::time::Duration;
 use bevy_app::Last;
 use bevy_time::{Fixed, TimePlugin, TimeUpdateStrategy};
 use glam::DVec3;
-use sf_anim_bevy::{AnimLod, AnimTier, SfAnimPlugin};
-use sf_controller_bevy::{ControllerSystems, LocomotionIntent, MoveIntent, SfControllerPlugin};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_fx::{FX_ENABLED, FxPlace, FxRequest, PlayFx};
-use sf_physics_bevy::Physics;
-use sf_physics_bevy::sf_physics::{BodyDesc, Layer, ShapeRef};
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_tunables_bevy::{SetBy, TunablesPlugin};
-use sf_water_fx_bevy::Wading;
+use ol_anim_bevy::{AnimLod, AnimTier, OlAnimPlugin};
+use ol_controller_bevy::{ControllerSystems, LocomotionIntent, MoveIntent, OlControllerPlugin};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_fx::{FX_ENABLED, FxPlace, FxRequest, PlayFx};
+use ol_physics_bevy::Physics;
+use ol_physics_bevy::ol_physics::{BodyDesc, Layer, ShapeRef};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_tunables_bevy::{SetBy, TunablesPlugin};
+use ol_water_fx_bevy::Wading;
 
 use super::*;
 use crate::shadow_tunables::set_layer;
@@ -30,7 +30,7 @@ pub(crate) struct Seen(pub(crate) Vec<PlayFx>);
 
 fn records(wade: &str) -> Arc<RecordDb> {
     let mut db = RecordDb::new();
-    sf_fx::register_kinds(&mut db).unwrap();
+    ol_fx::register_kinds(&mut db).unwrap();
     let source = db.add_source("test", &[]);
     let text = format!(r#"[define(kind: "sf.fx.water", id: "default", value: (splash: [], max_size: 1.0{wade}))]"#);
     assert_eq!(apply_record_file(&mut db, source, &text, RecordFormat::Ron).unwrap().errors, []);
@@ -43,10 +43,10 @@ pub(crate) fn pool(depth: f64, wade: &str) -> App {
     let (room, world) = crate::water::flooded_interior("a pool", LEVEL as f32);
     let frame = Duration::from_secs_f64(1.0 / HZ);
     let mut app = App::new();
-    app.add_plugins((TimePlugin, TunablesPlugin, SfAnimPlugin))
+    app.add_plugins((TimePlugin, TunablesPlugin, OlAnimPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(frame))
         .insert_resource(bevy_time::Time::<Fixed>::from_duration(frame))
-        .add_plugins(SfControllerPlugin::<Physics>::default())
+        .add_plugins(OlControllerPlugin::<Physics>::default())
         .init_resource::<Physics>()
         .insert_resource(ActiveWorldspace(Some(room.clone())))
         .insert_resource(Water { world, time: 0.0 })
@@ -63,7 +63,7 @@ pub(crate) fn pool(depth: f64, wade: &str) -> App {
     physics.insert(&room, &BodyDesc::fixed(at, ShapeRef::Box(Vec3::new(50.0, 0.5, 50.0)), Layer::STATIC));
     physics.worlds.set_active(Some(room.clone()));
     physics.world_mut(&room).unwrap().refresh_queries();
-    let (cell, transform) = sf_world_bevy::to_grid(WorldPos::from_f64(DVec3::new(5.0, LEVEL + 2.0, 0.0)));
+    let (cell, transform) = ol_world_bevy::to_grid(WorldPos::from_f64(DVec3::new(5.0, LEVEL + 2.0, 0.0)));
     app.world_mut().spawn((cell, transform, FloatingOrigin));
     app
 }
@@ -140,7 +140,7 @@ fn who_does_not_wade_asks_for_nothing() {
     quiet(&mut app);
     assert!(app.world().resource::<Wading>().is_empty());
     let on_top = walker(&mut app, 0.0, 0.05);
-    let floor = |mut m: Query<&mut Mover>| m.iter_mut().for_each(|mut m| m.loco.water_floor = Some(sf_controller_bevy::WaterFloor { height: LEVEL, normal: Vec3::Y, surface: sf_controller_bevy::SurfaceId::default() }));
+    let floor = |mut m: Query<&mut Mover>| m.iter_mut().for_each(|mut m| m.loco.water_floor = Some(ol_controller_bevy::WaterFloor { height: LEVEL, normal: Vec3::Y, surface: ol_controller_bevy::SurfaceId::default() }));
     app.add_systems(bevy_app::FixedUpdate, floor.after(ControllerSystems::Step));
     quiet(&mut app);
     app.world_mut().despawn(on_top);

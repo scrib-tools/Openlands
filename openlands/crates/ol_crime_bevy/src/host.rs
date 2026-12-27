@@ -38,8 +38,8 @@ use std::sync::Arc;
 
 use bevy_app::{App, FixedUpdate, Plugin, Update};
 use bevy_ecs::prelude::*;
-use sf_coords::WorldPos;
-use sf_crime::{
+use ol_coords::WorldPos;
+use ol_crime::{
     ActorTargetState, ActorView, Confiscated, Cooling, FenceRules, FenceTable, Gate, LockConfig, LockOutcome, LockRules, LockState,
     MerchantView, NoFences, ObjectLaw, ObjectLawSave, OffenceAttempt, OwnerCtx, OwnerKey, OwnerRules, Ownership, OwnershipVerdict,
     PlaceView, REASON_LOCKED, REASON_TRAP_SPRUNG, RecordFences, SaleLine, SkillUse, StandardLockRules, StatView, Tool, StandardOwnership, StandardUse, StolenLedger,
@@ -47,19 +47,19 @@ use sf_crime::{
     JurisdictionId, gate_activation, is_trespass, is_vandalism, lock_spell, open_spell, script_lock, script_unlock, settle_gate,
     sale_price, stolen_veto,
 };
-use sf_ids::{ActorKey, PlayerId, PlayerKey};
-use sf_interaction::{TagId, UserKey};
-use sf_interaction_bevy::{
+use ol_ids::{ActorKey, PlayerId, PlayerKey};
+use ol_interaction::{TagId, UserKey};
+use ol_interaction_bevy::{
     ActivationSystems, BashSystems, Bashed, FocusCandidates, FocusOwnedSystems, FocusState, InteractionStateTags, InteractionTick,
     InteractionUser, PendingUses, PlayerFocus, TakeOffences, UseApproved,
 };
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::Holder;
-use sf_rpg::service::TradeLine;
-use sf_script_bevy::sf_script::Handle;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world::PlacementId;
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::Holder;
+use ol_rpg::service::TradeLine;
+use ol_script_bevy::ol_script::Handle;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world::PlacementId;
 
 use crate::pursuit;
 use crate::rest::{LawStage, ReportStage, apply_awake, jail_awake, law_awake, reports_awake, tags_awake};
@@ -71,7 +71,7 @@ use crate::reports::{
 // --- Tunables ---------------------------------------------------------------------------------
 
 /// Gameplay metadata of the host tunables (net `Gameplay`, scope `Dev`, source `Guess`, live).
-const fn gp<T: sf_tunables::Type>(d: Def<T>) -> Def<T> {
+const fn gp<T: ol_tunables::Type>(d: Def<T>) -> Def<T> {
     d.source(Source::Guess).scope(Scope::Dev).net(Net::Gameplay).lifetime(Lifetime::Live)
 }
 
@@ -207,7 +207,7 @@ impl Default for CrimeHostRules {
 pub struct CrimePlayer {
     pub id: PlayerId,
     pub key: PlayerKey,
-    /// Its script handle (`sf_script_bevy::PLAYER` for the host's player).
+    /// Its script handle (`ol_script_bevy::PLAYER` for the host's player).
     pub handle: Handle,
     /// Where it stands: an offence's place.
     pub place: PlaceView,
@@ -267,7 +267,7 @@ impl CrimeView {
 
     fn owned_for(&self, rules: &dyn OwnerRules, player: &CrimePlayer, ownership: &Ownership) -> OwnershipVerdict {
         let rank = match &ownership.owner {
-            sf_crime::Owner::Faction { id, .. } => self.ranks.get(&(player.id, id.clone())).copied(),
+            ol_crime::Owner::Faction { id, .. } => self.ranks.get(&(player.id, id.clone())).copied(),
             _ => None,
         };
         let lifted = ownership.lifted_by.as_ref().is_some_and(|g| self.lifted.contains(g));
@@ -621,7 +621,7 @@ pub enum CrimeHostSystems {
     Tags,
 }
 
-/// The crime host (module docs). Needs `sf_interaction_bevy::InteractionPlugin` (the activation
+/// The crime host (module docs). Needs `ol_interaction_bevy::InteractionPlugin` (the activation
 /// pipeline, `Bashed`, the tick).
 #[derive(Default)]
 pub struct CrimeHostPlugin;
@@ -740,7 +740,7 @@ fn add_gate(app: &mut App) {
     app.add_systems(Update, (
                 lock_gate
                     .in_set(ActivationSystems::Gates)
-                    .before(sf_interaction_bevy::OutcomeSystems::Gate)
+                    .before(ol_interaction_bevy::OutcomeSystems::Gate)
                     .run_if(|p: Res<PendingUses>| !p.uses().is_empty()),
                 crate::challenge::request_sessions
                     .after(ActivationSystems::Default)
@@ -771,7 +771,7 @@ fn bind_fences(app: &mut App) {
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub struct CrimeFences(pub FenceTable);
 
-/// Reads `db`'s [`sf_crime::FENCE_KIND`] rows into [`CrimeFences`]. Returns a line per refused row, for the host's log.
+/// Reads `db`'s [`ol_crime::FENCE_KIND`] rows into [`CrimeFences`]. Returns a line per refused row, for the host's log.
 pub fn load_fences(world: &mut World, db: &RecordDb) -> Vec<String> {
     let (table, errors) = FenceTable::from_db(db);
     world.insert_resource(CrimeFences(table));

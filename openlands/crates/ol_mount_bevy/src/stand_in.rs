@@ -12,8 +12,8 @@ use bevy_pbr::{MeshMaterial3d, StandardMaterial};
 use bevy_shape::Cuboid;
 use bevy_time::{Fixed, Time};
 use bevy_transform::components::Transform;
-use sf_world_bevy::big_space::prelude::CellCoord;
-use sf_world_bevy::{WorldspaceEntry, to_grid};
+use ol_world_bevy::big_space::prelude::CellCoord;
+use ol_world_bevy::{WorldspaceEntry, to_grid};
 
 use crate::{Mount, MountSettings};
 

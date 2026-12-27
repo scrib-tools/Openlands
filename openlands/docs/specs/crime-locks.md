@@ -1,12 +1,12 @@
-# Locks and traps (`sf_crime`, `sf_crime_bevy`, `sf_rpg_ui`)
+# Locks and traps (`ol_crime`, `ol_crime_bevy`, `ol_rpg_ui`)
 
 Status: spec written 2026-11-26 (LW0c: moved out of [crime.md](crime.md), rewritten for the
 [crime roadmap](../../../docs/roadmaps/crime.md) decisions 8, 9 and 10); LW3, LW6, LW7 built 2026-11-29..12-01; "The pick
 seam" rewritten 2026-12-20 (LW0g) for the owner's lockpicking answers (DECISIONS "Lockpicking"; research
 `docs/research/locks-2026-12-20/`), its slices not built. Part of the crime system: shares
 its crates, `ObjectLaw`, `OffenceAttempt`, co-op rules and the `sf/crime` save section. Meets the activation pipeline
-of [interaction.md](interaction.md) "Activation contract" (as built: `sf_interaction_bevy/src/activate.rs`). Morrowind
-numbers: [crime-adapter.md](../../../bevyrrowind/docs/specs/crime-adapter.md) "Locks and traps (A5)".
+of [interaction.md](interaction.md) "Activation contract" (as built: `ol_interaction_bevy/src/activate.rs`). Morrowind
+numbers: [crime-adapter.md](../../../scrib/docs/specs/crime-adapter.md) "Locks and traps (A5)".
 
 <!-- agent-summary -->
 > **Agent summary.** Crime owns the lock (`LockState { level, locked, key, hp, broken, impossible }`), the trap
@@ -31,9 +31,9 @@ physical noise (IN18), the trap's effect (effects.md `Inflict`), perception (ai.
 - **Bevy 0.20:** no lock, key or trap system. We use messages, components, `FixedUpdate` and system sets.
 - **Crates (crates.io searched 2026-11-26 for "lockpick", "lockpicking", "lock minigame", "bevy rpg"):** no lock or
   trap crate; the Bevy RPG crates found (`bevy-magic`, `bevy_skills`, `bevy_stat_query`, `mmorpg`) cover magic, skills,
-  stats and MMO plumbing, not locks. A lock is a game mechanic of a few hundred lines: we write it in `sf_crime`.
-- **Ours:** `sf_interaction_bevy` gates, `sf_ai_bevy` `NoiseEvent`, `sf_effects` `Inflict`, `sf_stats` `UseSkill`,
-  `sf_ids` seeded rolls, `sf_save_bevy` sections.
+  stats and MMO plumbing, not locks. A lock is a game mechanic of a few hundred lines: we write it in `ol_crime`.
+- **Ours:** `ol_interaction_bevy` gates, `ol_ai_bevy` `NoiseEvent`, `ol_effects` `Inflict`, `ol_stats` `UseSkill`,
+  `ol_ids` seeded rolls, `ol_save_bevy` sections.
 - **Industry** ("Industry comparison"): a sweet-spot minigame scaled by skill (Skyrim, KCD2), an auto option
   (Oblivion), loud failures (KCD2), forced entry as a crime.
 - **Pluggable minigames** (`docs/research/locks-2026-12-20/swappable-seam.md`): no engine or open-source RPG with a
@@ -43,15 +43,15 @@ physical noise (IN18), the trap's effect (effects.md `Inflict`), perception (ai.
 
 | Who | Owns |
 |---|---|
-| Crime (`sf_crime`, `sf_crime_bevy`) | `LockState` (with `hp`), `TrapState`, keys, the gate, `LockRules` pick/probe/force, `LockRequest` / `LockOutcome`, trespass and vandalism offences, outcome noise, the lock and trap overlay in `sf/crime` |
+| Crime (`ol_crime`, `ol_crime_bevy`) | `LockState` (with `hp`), `TrapState`, keys, the gate, `LockRules` pick/probe/force, `LockRequest` / `LockOutcome`, trespass and vandalism offences, outcome noise, the lock and trap overlay in `sf/crime` |
 | IN33 swing doors | the swing slot (Open/Closed, hinge, doorway queue); reads "Locked" from the gate's refusal |
 | IN37 forced entry | the blow: strength, weapon, contents risk, impact noise; writes `Bashed` (crime turns it into `LockRequest::Force`) |
 | IN18 noise | physical noise: impacts, doors, breaks |
 | DQ-7 world functions | `Lock`, `Unlock`, `GetLocked` opcodes, acting on `LockState` through `CrimeCommand` |
 
-Cores never name each other: `sf_crime` knows no verbs or doors, `sf_interaction` knows no locks. Only the host crate
-`sf_crime_bevy` depends on `sf_interaction_bevy` (for `ActivationSystems`, `PendingUses`, `UseApproved`) and
-`sf_ai_bevy` (for `NoiseEvent`).
+Cores never name each other: `ol_crime` knows no verbs or doors, `ol_interaction` knows no locks. Only the host crate
+`ol_crime_bevy` depends on `ol_interaction_bevy` (for `ActivationSystems`, `PendingUses`, `UseApproved`) and
+`ol_ai_bevy` (for `NoiseEvent`).
 
 ## State
 
@@ -68,11 +68,11 @@ unlocked for good; only a script `Lock` repairs it (`broken = false`, `hp` refil
 
 ## The gate (decision 8, IN31 contract)
 
-`sf_crime_bevy::lock_gate` runs `.in_set(ActivationSystems::Gates)` over `PendingUses::uses_mut()`. The set is in
+`ol_crime_bevy::lock_gate` runs `.in_set(ActivationSystems::Gates)` over `PendingUses::uses_mut()`. The set is in
 `Update` after `ScriptSlot::Update` (`activate.rs` step 5), not `FixedUpdate`: the gate is a pure read of lock state,
 and every change it causes (key use, trap clear) goes out as a request applied on the next fixed tick. The target is
 `PlacementId(use.activation.target.0)`; a refusal is `PendingUse::refuse(TagId)` and reaches the prompt as
-`UseRefused.reason`. Reason tags (consts in `sf_crime`): `locked`, `trap_sprung`. For each use whose target has an
+`UseRefused.reason`. Reason tags (consts in `ol_crime`): `locked`, `trap_sprung`. For each use whose target has an
 `ObjectLaw`, it calls the pure, ordered rule:
 
 ```rust
@@ -87,7 +87,7 @@ pub enum Gate { Pass, KeyUsed { key: RecordId, trap_disarmed: bool }, Locked { t
   reason. Then, on an object that would open, a trap fires instead: `TrapSprung`, the host refuses the use with
   reason tag `trap_sprung`, casts the trap and clears it.
 - `Pick` and `Probe` classes pass the gates. Crime registers `pick` and `probe` as verbs (offered while a tool is
-  readied; `sf_crime_bevy` mirrors `locked` and `trapped` as `InteractionStateTags` for their `requires`, with
+  readied; `ol_crime_bevy` mirrors `locked` and `trapped` as `InteractionStateTags` for their `requires`, with
 `insert`/`remove` only, never `set`: lights and doors write other tags of the same placement). The same `locked`
 tag is what IN37c's `bash` verb requires (interaction-destruction.md). Crime is
   their default handler: it reads `UseApproved` `.after(ActivationSystems::Default)` and turns the use into a
@@ -124,7 +124,7 @@ level: Option<i32> }, Unlock { object } }`: no roll, no trespass, no noise; the 
 
 ### Force (IN37)
 
-IN37 computes the blow and writes the message `sf_interaction_bevy::Bashed(sf_interaction::Bashed { placement,
+IN37 computes the blow and writes the message `ol_interaction_bevy::Bashed(ol_interaction::Bashed { placement,
 culprit: UserKey, result: BashResult { lock_damage: u32, .. }, tick, .. })` (interaction-destruction.md "Bashing
 (IN37)"); crime's host turns each one on an `ObjectLaw` target into `LockRequest::Force { damage: result.lock_damage }`
 (zero damage included), the offender being the culprit's `PlayerId` (an actor culprit files no offence until LW10). Crime subtracts it from `hp`: above 0 is
@@ -140,8 +140,8 @@ chance roll is the first kind: "auto" and Classic pick it. Probe goes through th
 
 ### Kinds and slots are records
 
-`sf.challenge.kind` and `sf.challenge.slot` (`sf_crime::register_kinds`), read through `sf_vfs`/`sf_mods` like every
-record; defaults in `superfargoth/base/framework/records/challenges.ron`, patched by a game or mod. Live in a dev build;
+`sf.challenge.kind` and `sf.challenge.slot` (`ol_crime::register_kinds`), read through `ol_vfs`/`ol_mods` like every
+record; defaults in `openlands/base/framework/records/challenges.ron`, patched by a game or mod. Live in a dev build;
 an open session keeps the kind it started with.
 
 ```ron
@@ -165,7 +165,7 @@ define(kind: "sf.challenge.slot", id: "lock.pick", value: (default: "sweet_spot"
 
 ### The contract
 
-`sf_crime::challenge` names no lock; it moves unchanged to `sf_challenge` when pickpocket is its second user (research §6).
+`ol_crime::challenge` names no lock; it moves unchanged to `ol_challenge` when pickpocket is its second user (research §6).
 
 ```rust
 pub struct ChallengeStart {          // the same for every kind
@@ -191,14 +191,14 @@ pub trait ChallengeSolver: Send + Sync {
 
 - **Pure, fixed-step:** fixed-point or integer maths, no clock, rolls from splitmix64 (seed, tick): same start and inputs,
   same events on every machine. Axes and buttons: stick and mouse send the same stream.
-- **Registry:** `ChallengeSolvers` (`sf_crime_bevy`, id to `Arc<dyn ChallengeSolver>`), filled by plugins (`roll`,
-  `sweet_spot`); views in `sf_rpg_ui` by the same id. Trait objects, not `run_system_cached` (keyed by type; research §3).
+- **Registry:** `ChallengeSolvers` (`ol_crime_bevy`, id to `Arc<dyn ChallengeSolver>`), filled by plugins (`roll`,
+  `sweet_spot`); views in `ol_rpg_ui` by the same id. Trait objects, not `run_system_cached` (keyed by type; research §3).
 - **Results, closed** (kinds are open). Events: `Jam` = `Jammed`, one tool use, noise `lock.pick_fail`; `Snap` =
   `ToolBroken`, noise `lock.pick_snap`, progress kept by `keep_on_break`, the next tool of the same item is readied;
   `Step` = a notch set, quiet. Ends: `Success` = `Unlocked` (probe: `Disarmed`) and the skill use; `Abort` = no outcome,
   no wear, no noise; `OutOfTools` = `Failed`. Pickpocket later maps the same set to its own outcomes.
 
-**As built (LW11a part 1, 2026-12-21):** `sf_crime/src/challenge.rs`. The contract gained what the roll needs:
+**As built (LW11a part 1, 2026-12-21):** `ol_crime/src/challenge.rs`. The contract gained what the roll needs:
 `ChallengeEvent::Wear` (a use spent without a jam), `ChallengeEnd::Failed` (the attempt is lost), `ChallengeStart::chance`
 (the roll's percent under its mode) and `attempt` (attempts on the object since load). The per-object seed is
 `session_seed(object, level)`; `roll_seed` stays for reports. `SolverState` is a `Vec<i64>`.
@@ -252,7 +252,7 @@ runs the slot's `auto` kind (`roll`, `RollMode::Auto`). Default Normal; Classic 
   difference the client takes the host's state. Solo runs the same path. A `rules_version` mismatch aborts at no cost.
 - The world does not pause (Thief: the risk is being seen or heard). Sessions are not saved; a load drops them freely.
 
-**As built (LW11a part 2, 2026-12-21):** `sf_crime_bevy/src/challenge.rs`. The sender checks reach; the tool and stats
+**As built (LW11a part 2, 2026-12-21):** `ol_crime_bevy/src/challenge.rs`. The sender checks reach; the tool and stats
 come from `CrimeView::tools` (`LockTools`), a trap's difficulty from `CrimeView::trap_difficulty`. No held tool: nothing
 happens (the verbs need one). Leaving is `ChallengeLeave { player }`; inputs `ChallengeInputSent { player, session, input }`
 (the input whose `tick` equals the session's step). Wear, jams and snaps are `ToolWorn { item, uses_left, broken }`,
@@ -268,7 +268,7 @@ New tunables `lock.term_full`, `lock.auto_min_chance`, `lock.snap_chance.<tier>`
 The key wins: `mirror_key_tags` gives a player the user tag `has.key` (`TAG_HAS_KEY`) while the lock it looks at has a key it carries,
 and `pick` asks for its absence (one fixed tick behind the focus).
 
-**As built (LW11b, 2026-12-22):** `sf_crime/src/sweet_spot.rs` and `sf_ui_screens/src/sweet_spot_screen.rs`, off until tried in the
+**As built (LW11b, 2026-12-22):** `ol_crime/src/sweet_spot.rs` and `ol_ui_screens/src/sweet_spot_screen.rs`, off until tried in the
 game (`lock.by_hand`). Axis 0 is a movement (full scale = `aim_deg_s`), the pick moves only while the cylinder rests; movements sent
 late add up and buttons stay held, so a late input is never lost. More params: `return_s`, `aim_deg_s`, `window_scale`,
 `break_scale`, `hold_to_turn`. An emptied tool ends `OutOfTools` on the next step, unless the game has readied another of the same
@@ -281,7 +281,7 @@ the framework's kinds and slots; no game formula in the framework. Morrowind: cr
 
 ## Outcome noise (decision 10)
 
-`sf_crime_bevy` writes a `NoiseEvent` (ai.md "Noise", `sf_ai_bevy/src/hearing.rs`: `tick, at, space, kind:
+`ol_crime_bevy` writes a `NoiseEvent` (ai.md "Noise", `ol_ai_bevy/src/hearing.rs`: `tick, at, space, kind:
 NoiseKindId, loudness_m, source: Some(PerceptTarget::Player(key)), reveals_source, notify: None`) for: a failed or
 jammed pick, a snapped pick, a sprung trap, a forced lock. A successful pick, a key use and the Open spell are quiet.
 IN18 keeps every physical noise (impacts, doors, breaks). The source is the object; `reveals_source` is true.
@@ -320,7 +320,7 @@ in progress is dropped, no wear); nothing of a minigame is saved ("Leaving and r
 
 ## Tunables
 
-Declared in `sf_crime` (tunables.md); the adapter may override them.
+Declared in `ol_crime` (tunables.md); the adapter may override them.
 
 | Key | Unit | Range | Default | Source |
 |---|---|---|---|---|
@@ -341,7 +341,7 @@ records"); the old `lock.window_*`, `lock.jam_s` rows moved there (2026-12-20, n
 
 ## Tests
 
-Bevy-free, exact, seeded (`sf_crime`), headless for the host (`sf_crime_bevy`):
+Bevy-free, exact, seeded (`ol_crime`), headless for the host (`ol_crime_bevy`):
 
 - **Gate**: key unlocks and disarms, no trespass; trap fires before open and the use is refused `trap_sprung`; locked and
   trapped without a key is `Locked` and the trap stays; `Pick` on a trapped lock does not spring it.
@@ -385,8 +385,8 @@ Bevy-free, exact, seeded (`sf_crime`), headless for the host (`sf_crime_bevy`):
 ## Build plan
 
 Rows and checks: [crime roadmap](../../../docs/roadmaps/crime.md) §4, Stage 1. **Built** (as-built detail: wiki
-rpg-and-scripting, ledger crime): LW3 `sf_crime/src/lock.rs` (gate, `StandardLockRules`, `Roll` `pick`/`probe` under
-`RollMode`, force, spells, `roll_seed`); LW6 `sf_crime_bevy/src/host.rs` (`LockAction::{Force, Open, Lock}`, no
+rpg-and-scripting, ledger crime): LW3 `ol_crime/src/lock.rs` (gate, `StandardLockRules`, `Roll` `pick`/`probe` under
+`RollMode`, force, spells, `roll_seed`); LW6 `ol_crime_bevy/src/host.rs` (`LockAction::{Force, Open, Lock}`, no
 `Pick`/`Probe` yet); LW7 the `sf/crime` overlay.
 
 **Next, picking (owner 2026-12-20), one commit each, in order.** Engine first: checks run on a synthetic level
@@ -395,12 +395,12 @@ probes in the pack. Seyda Neen is Stage 1's later in-context check.
 
 1. **A5** `mw_crime` `MwLockRules` (crime-adapter.md A5): `pickLock`/`probeTrap`, mastery ranks (Security use kinds
    already mapped, 3eed9213). Test: exact vs `security.cpp`. No owner check.
-2. **LW11a** `sf_crime::challenge` + host: the two record kinds and `challenges.ron`, solver registry, `roll`,
+2. **LW11a** `ol_crime::challenge` + host: the two record kinds and `challenges.ron`, solver registry, `roll`,
    `LockAction::{Pick, Probe}` sessions (wear, skill use, trespass, `Busy`), `pick`/`probe` verbs while a pick or probe
    is held, seeds per object. Tests: "Kinds as data", co-op `Busy`, a reachability test over the scene's records.
 3. **LW8** `InteractPrompt`: tier label, trapped, "Requires a key", owned, stolen count, from the host's rules. Test:
    exact vs the rules. Owner check **LW-1** (with LW11a): the prompt matches each chest; pick by roll, probe the trap.
-4. **LW11b** `sweet_spot` solver + its view (`sf_rpg_ui`, over the world, one line of keys, mouse and stick). Tests:
+4. **LW11b** `sweet_spot` solver + its view (`ol_rpg_ui`, over the world, one line of keys, mouse and stick). Tests:
    "Solvers". Owner check **LW-2**: the feel at Novice and Master.
 5. **LW11c** mastery: `LockRules::mastery`, the auto attempt in every kind's view and its rank bonus, `keep_on_break`;
    drop the as-built `ChallengeStart::auto_steps` (always 0). Tests: mastery half.

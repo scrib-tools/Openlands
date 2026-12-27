@@ -12,9 +12,9 @@
 
 use bevy_app::App;
 use bevy_ecs::prelude::*;
-use sf_console::{ArgKind, CommandSpec, NameFilter, Param, SetOutcome, Value, Vars, closest_names};
-use sf_tunables_bevy::sf_tunables::{self, Lifetime};
-use sf_tunables_bevy::{
+use ol_console::{ArgKind, CommandSpec, NameFilter, Param, SetOutcome, Value, Vars, closest_names};
+use ol_tunables_bevy::ol_tunables::{self, Lifetime};
+use ol_tunables_bevy::{
     Availability, Category, Effect, FeatureSwitch, FeatureSwitches, OffValue, SetBy, SetTunable,
     SwitchState,
 };
@@ -140,7 +140,7 @@ pub fn feature_suggestions(world: &World, name: &str) -> Vec<String> {
 /// (`  sky.froxels.enabled: on (default; skips) - Volumetric fog`); a line saying so when none
 /// match.
 pub fn feature_lines(
-    switches: &sf_tunables::FeatureSwitches,
+    switches: &ol_tunables::FeatureSwitches,
     vars: &Vars,
     filter: Option<&str>,
 ) -> Vec<String> {
@@ -180,7 +180,7 @@ fn switch_line(
     switch: &FeatureSwitch,
     state: &SwitchState<'_>,
     vars: &Vars,
-    switches: &sf_tunables::FeatureSwitches,
+    switches: &ol_tunables::FeatureSwitches,
 ) -> String {
     let tunable = switches.tunable(switch.name()).map(|id| vars.var(id));
     let value = tunable.map_or(Value::Bool(state.on), |t| t.value().clone());
@@ -233,7 +233,7 @@ const fn effect_name(effect: Effect) -> &'static str {
 
 /// The value that turns a switch on: the opposite bool; for a choice, the tunable's default
 /// when that isn't the off value, else its first option that isn't.
-fn on_value(off: OffValue, tunable: &sf_tunables::Tunable) -> Value {
+fn on_value(off: OffValue, tunable: &ol_tunables::Tunable) -> Value {
     match off {
         OffValue::Bool(b) => Value::Bool(!b),
         OffValue::Choice(_) if !off.matches(tunable.default()) => tunable.default().clone(),

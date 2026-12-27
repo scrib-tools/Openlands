@@ -1,4 +1,4 @@
-//! What a level's people do (superfargoth human-rig.md): the clips of `human/moves.ron` on the skeleton that file names, read from the
+//! What a level's people do (openlands human-rig.md): the clips of `human/moves.ron` on the skeleton that file names, read from the
 //! animation library off the frame. Until they are there, and when they are missing, a person stands on joints of its own.
 
 use std::path::PathBuf;
@@ -10,16 +10,16 @@ use mw_bake::anim::{HumanoidTarget, MwAnimRules, anim_importers, cook_library_cl
 use mw_bake::sources::AnimSources;
 use mw_boot_bevy::hot_reload::DataChanged;
 use serde::Deserialize;
-use sf_anim::{Clip, ClipRules, Looping, RigHints, Skeleton};
-use sf_anim_bevy::{AnimAsset, AnimLod, Animator, SkeletonBinding, spawn_rig};
-use sf_anim_graph::asset::{GraphAsset, ParamKind};
-use sf_anim_graph::{CompileSource, compile};
-use sf_bake::ProductKey;
-use sf_character::RigMap;
-use sf_human_bevy::HumanMover;
-use sf_scenekit_bevy::KitAppExt;
-use sf_scenekit_bevy::sf_scenekit::KitValue;
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim::{Clip, ClipRules, Looping, RigHints, Skeleton};
+use ol_anim_bevy::{AnimAsset, AnimLod, Animator, SkeletonBinding, spawn_rig};
+use ol_anim_graph::asset::{GraphAsset, ParamKind};
+use ol_anim_graph::{CompileSource, compile};
+use ol_bake::ProductKey;
+use ol_character::RigMap;
+use ol_human_bevy::HumanMover;
+use ol_scenekit_bevy::KitAppExt;
+use ol_scenekit_bevy::ol_scenekit::KitValue;
+use ol_vfs::{Vfs, VfsPath};
 
 const PATH: &str = "human/moves.ron";
 /// The graph's parameter that says what a person does; the option list and the action of the panel's row.
@@ -87,7 +87,7 @@ fn read(vfs: &Vfs) -> Result<Moves, String> {
     let (skeleton, _) = Skeleton::with_rules(joints, &rules).map_err(|e| e.to_string())?;
     let (map, rig) = library_rig(&skeleton, &source).ok_or_else(|| format!("{path}: no humanoid"))?;
     let hints = RigHints { profile: map.profile(&skeleton).ok(), ..RigHints::default() };
-    let profile = sf_anim::detect_profile(&skeleton, &hints).map_err(|e| e.to_string())?;
+    let profile = ol_anim::detect_profile(&skeleton, &hints).map_err(|e| e.to_string())?;
     let target = HumanoidTarget { skeleton, map, rig, profile };
     let names = graph.params.iter().find_map(|p| if let (DOES, ParamKind::Names(n)) = (p.name.as_str(), &p.kind) { Some(n.clone()) } else { None });
     let names = names.ok_or_else(|| format!("{PATH}: the graph has no names {DOES:?}"))?;

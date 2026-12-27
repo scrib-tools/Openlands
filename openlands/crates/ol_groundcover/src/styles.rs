@@ -1,5 +1,5 @@
 //! The look of blade species as plain data: a renderer preset and the fields a file changes on it. The renderer
-//! (`sf_groundcover_bevy::styles`) turns a [`BladeStyleDef`] into its own style.
+//! (`ol_groundcover_bevy::styles`) turns a [`BladeStyleDef`] into its own style.
 
 use serde::Deserialize;
 
@@ -7,7 +7,7 @@ use serde::Deserialize;
 pub type Srgb = [f32; 3];
 
 /// One blade style: a renderer preset and the look fields the data changes on it (slice GC-3e1). Plain data: the
-/// renderer turns it into its own style (`sf_groundcover_bevy::styles::blade_style`). The preset's own
+/// renderer turns it into its own style (`ol_groundcover_bevy::styles::blade_style`). The preset's own
 /// density is never used (the species density sets each field's), so there is no density here.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]

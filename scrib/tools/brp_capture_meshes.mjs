@@ -16,7 +16,7 @@ const rpc = async (method, params) => {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const seen = new Set(); let misses = 0, snaps = 0;
 for (;;) {
-  const st = await rpc("bevyrrowind/status", {});
+  const st = await rpc("scrib/status", {});
   if (st === undefined) { if (++misses > (snaps ? 30 : 600)) break; await sleep(2000); continue; }
   misses = 0;
   if (!st) { await sleep(1000); continue; }
@@ -41,7 +41,7 @@ for (;;) {
       chain.push({ e: p, name: comp["bevy_ecs::name::Name"], local: comp["bevy_transform::components::transform::Transform"]?.translation });
       const par = comp["bevy_ecs::hierarchy::ChildOf"]; if (par == null) break;
       const pl = await rpc("world.list_components", { entity: par });
-      chain.push({ markers: (pl || []).filter(n => /sf_|mw_|big_space/.test(n)).map(n => n.split('::').pop()) });
+      chain.push({ markers: (pl || []).filter(n => /ol_|mw_|big_space/.test(n)).map(n => n.split('::').pop()) });
       p = par;
     }
     log({ t, high: r, comps: l.filter(c => !/^bevy_(transform|camera::visibility|render::sync|ecs::hierarchy|pbr::prepass)/.test(c)), chain });

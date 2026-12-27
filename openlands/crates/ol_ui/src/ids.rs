@@ -1,4 +1,4 @@
-//! String identifiers. Record-backed ids equal the record id (`sf_records::RecordId`).
+//! String identifiers. Record-backed ids equal the record id (`ol_records::RecordId`).
 
 use std::borrow::Borrow;
 use std::fmt;
@@ -51,7 +51,7 @@ id_type! {
     ThemeId;
     /// A `ui.preset` record id (`pc_dense`, `controller` built in).
     PresetId;
-    /// An input context `sf_ui_bevy` maps to the input crate's context type.
+    /// An input context `ol_ui_bevy` maps to the input crate's context type.
     InputContextId;
     /// A keyed list a screen shows (`inventory.items`); `ui.column` records target it.
     ListId;
@@ -59,8 +59,8 @@ id_type! {
     ColumnId;
     /// A `ui.setting` record id.
     SettingKey;
-    /// A Rust screen template registered with `sf_ui_bevy`.
+    /// A Rust screen template registered with `ol_ui_bevy`.
     TemplateId;
-    /// A mod id: the `sf_records` source name the mod pipeline gives each mod.
+    /// A mod id: the `ol_records` source name the mod pipeline gives each mod.
     ModId;
 }

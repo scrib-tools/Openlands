@@ -12,12 +12,12 @@ use bevy::prelude::*;
 use big_space::plugin::BigSpaceMinimalPlugins;
 use big_space::prelude::FloatingOrigin;
 use glam::DVec3;
-use sf_bake::{Manifest, ProductKey, Store};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_model::{CookSettings, Material as ModelMaterial, MeshData, Model, Node, cook};
-use sf_model_bevy::{BAKED_SOURCE, BakedManifest, baked_source};
-use sf_vfs::VfsPath;
-use sf_world::{
+use ol_bake::{Manifest, ProductKey, Store};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_model::{CookSettings, Material as ModelMaterial, MeshData, Model, Node, cook};
+use ol_model_bevy::{BAKED_SOURCE, BakedManifest, baked_source};
+use ol_vfs::VfsPath;
+use ol_world::{
     IndexParams, IndexedPlacement, Level, Location, MemoryIndex, ModelInfo, Partition, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef,
     WorldspaceId,
 };
@@ -208,10 +208,10 @@ pub(crate) fn streaming_app_config(dir: &std::path::Path, far_min_radius: f32, c
         (p.as_str() != "nothing").then_some(ModelInfo { min: Vec3::new(-4.0, -0.3, -4.0), max: Vec3::new(4.0, 0.3, 4.0), bytes: 50_000, lod_distance: 0.0 })
     };
     let params = IndexParams { far_min_radius, ..IndexParams::default() };
-    let (pages, _) = sf_world::build_pages(&params, placements(), &models);
-    let directory = sf_world::build_directory(ws(), &params, &pages);
+    let (pages, _) = ol_world::build_pages(&params, placements(), &models);
+    let directory = ol_world::build_directory(ws(), &params, &pages);
     let mut index = MemoryIndex::new();
-    index.insert(&sf_world::WorldIndex { directory, pages, stats: sf_world::IndexStats::default() });
+    index.insert(&ol_world::WorldIndex { directory, pages, stats: ol_world::IndexStats::default() });
 
     let mut app = App::new();
     app.register_asset_source(
@@ -449,7 +449,7 @@ fn a_broken_crate_stays_broken_across_a_load_and_is_back_after_its_window() {
         let reset = app.world().resource::<OverlayReset>().clone();
         let mut o = app.world().resource::<WorldOverlay>().0.write().unwrap();
         o.remove(crate_);
-        reset.stamp(&mut o, crate_, sf_world::ResetClass::Broken);
+        reset.stamp(&mut o, crate_, ol_world::ResetClass::Broken);
     }
     let broken: Vec<Entity> =
         app.world_mut().query::<(Entity, &Tagged)>().iter(app.world()).filter(|(_, t)| t.0 == crate_).map(|(e, _)| e).collect();
@@ -458,7 +458,7 @@ fn a_broken_crate_stays_broken_across_a_load_and_is_back_after_its_window() {
     }
     let saved = app.world().resource::<WorldOverlay>().0.read().unwrap().to_bytes();
     let load = |app: &mut App, now_ms: u64| {
-        *app.world().resource::<WorldOverlay>().0.write().unwrap() = sf_world::PlacementOverlay::from_bytes(&saved).unwrap();
+        *app.world().resource::<WorldOverlay>().0.write().unwrap() = ol_world::PlacementOverlay::from_bytes(&saved).unwrap();
         app.world_mut().resource_mut::<OverlayReset>().now_ms = now_ms;
         app.world_mut().resource_mut::<Streaming>().reload_resident();
         settle(app);
@@ -470,7 +470,7 @@ fn a_broken_crate_stays_broken_across_a_load_and_is_back_after_its_window() {
     assert!(app.world().resource::<WorldOverlay>().0.read().unwrap().delta(crate_).is_some());
 
     // A pinned place keeps it past the window.
-    app.world_mut().resource_mut::<OverlayReset>().place = Some(Arc::new(|_: &WorldspaceId, _: IVec3| sf_world::PlaceKind::Pinned));
+    app.world_mut().resource_mut::<OverlayReset>().place = Some(Arc::new(|_: &WorldspaceId, _: IVec3| ol_world::PlaceKind::Pinned));
     load(&mut app, t0 + 241 * HOUR);
     assert!(tagged(&mut app, crate_).is_empty(), "a pinned place never resets");
 
@@ -657,7 +657,7 @@ fn the_black_lies_where_the_app_puts_it() {
 #[test]
 fn a_door_changes_the_look_only_once_the_fade_is_black() {
     use bevy::camera::visibility::RenderLayers;
-    use sf_diag_bevy::RevealCover;
+    use ol_diag_bevy::RevealCover;
     let dir = tempfile::tempdir().unwrap();
     let mut app = streaming_app(dir.path());
     app.add_message::<RevealCover>();
@@ -750,7 +750,7 @@ fn static_parts_skip_cpu_culling_other_classes_keep_it() {
         ray_tracing: None,
     };
     let model = LoadedModel::Cooked(Arc::new(template));
-    let lod = sf_model::LodScreen::default();
+    let lod = ol_model::LodScreen::default();
     let layers = bevy::camera::visibility::RenderLayers::default();
     let spawn = |gpu: bool, class: PlacementClass| -> (usize, usize) {
         let mut world = World::new();
@@ -798,7 +798,7 @@ fn static_parts_skip_cpu_culling_other_classes_keep_it() {
 /// proxy-kept placements keep their ring or handoff.
 #[test]
 fn size_culling_shortens_small_placements_only() {
-    let lod = sf_model::LodScreen::default(); // High: 2 px, 24 m floor.
+    let lod = ol_model::LodScreen::default(); // High: 2 px, 24 m floor.
     let at = |class, flags, radius| IndexedPlacement {
         placement: Placement {
             id: PlacementId::from_key("test", b"p"),
@@ -830,7 +830,7 @@ fn size_culling_shortens_small_placements_only() {
     let (end, band) = size_culled_end(&lod, &at(PlacementClass::Static, none, 0.2), 400.0, 40.0, Some(0.34));
     assert!(end + band < 400.0 && band > 0.0);
     // Off.
-    let off = sf_model::LodScreen { min_pixels: 0.0, ..lod };
+    let off = ol_model::LodScreen { min_pixels: 0.0, ..lod };
     assert_eq!(size_culled_end(&off, &at(PlacementClass::Dynamic, none, 0.06), 648.0, 0.0, None), (648.0, 0.0));
 }
 
@@ -839,7 +839,7 @@ fn size_culling_shortens_small_placements_only() {
 #[test]
 fn shared_ranges_collapse_per_instance_values() {
     use std::collections::HashSet;
-    let lod = sf_model::LodScreen::default();
+    let lod = ol_model::LodScreen::default();
     let mut distinct = HashSet::new();
     // 20k placements with distinct scales: errors scale per instance.
     for i in 0..20_000u32 {
@@ -872,7 +872,7 @@ fn shared_ranges_collapse_per_instance_values() {
 /// fade band stay where the members' end is.
 #[test]
 fn bucket_ranges_push_switches_by_reach() {
-    let lod = sf_model::LodScreen::default();
+    let lod = ol_model::LodScreen::default();
     let errors = [0.0, 0.01, 0.04];
     let alone = chain_ranges(&errors, &lod, 400.0, 40.0);
     let merged = bucket_ranges(&errors, &lod, 400.0, 40.0, 30.0);
@@ -1380,10 +1380,10 @@ const AWAY_X: f64 = 5000.0;
 /// anchor (R0) or the visual one (R1, R2) across the border changes one cell's level at a time.
 /// Returns the app, the visual anchor and the gameplay anchor, both on z = 60 m.
 fn two_cells(dir: &std::path::Path, config: StreamingConfig, gameplay_x: f64, visual_x: f64) -> (App, Entity, Entity) {
-    let ring = sf_world::RingRadii::new(20.0, 30.0);
+    let ring = ol_world::RingRadii::new(20.0, 30.0);
     let rings =
-        sf_world::RingConfig { active: ring, near: ring, far: sf_world::RingRadii::new(100.0, 120.0), ..sf_world::RingConfig::default() };
-    let config = StreamingConfig { scheduler: sf_world::SchedulerConfig { rings, ..config.scheduler }, ..config };
+        ol_world::RingConfig { active: ring, near: ring, far: ol_world::RingRadii::new(100.0, 120.0), ..ol_world::RingConfig::default() };
+    let config = StreamingConfig { scheduler: ol_world::SchedulerConfig { rings, ..config.scheduler }, ..config };
     let mut app = streaming_app_config(dir, f32::MAX, config);
     let mut spawners = PlacementSpawners::default();
     spawners.set(PlacementClass::Dynamic, Arc::new(TagSpawner));
@@ -1542,7 +1542,7 @@ fn rehome_waits_while_a_stage_of_either_cell_runs() {
             .resource::<Streaming>()
             .scheduler()
             .requests()
-            .any(|r| r.cell == CELL_A && r.stage == sf_world::Stage::Deactivate && r.running)
+            .any(|r| r.cell == CELL_A && r.stage == ol_world::Stage::Deactivate && r.running)
     };
     let mut frames = 0;
     while !running(&app) {
@@ -1688,7 +1688,7 @@ fn spawn_into_refusals_change_nothing() {
             .resource::<Streaming>()
             .scheduler()
             .requests()
-            .any(|r| r.cell == CELL_A && r.stage == sf_world::Stage::Deactivate && r.running)
+            .any(|r| r.cell == CELL_A && r.stage == ol_world::Stage::Deactivate && r.running)
     };
     let mut frames = 0;
     while !running(&app) {
@@ -1863,7 +1863,7 @@ fn a_cell_is_in_flight_from_its_fetch_to_the_end_of_its_load() {
         let streaming = app.world().resource::<Streaming>();
         let running: Vec<_> = streaming.scheduler().requests().filter(|r| r.cell == CELL_A && r.running).map(|r| r.stage).collect();
         assert!(running.is_empty() || streaming.in_flight(&ws(), CELL_A), "{running:?} at work, unseen");
-        fetching += usize::from(running.contains(&sf_world::Stage::Fetch));
+        fetching += usize::from(running.contains(&ol_world::Stage::Fetch));
         frames += 1;
         assert!(frames < 5000, "A never loaded");
         std::thread::sleep(Duration::from_millis(1));
@@ -1901,7 +1901,7 @@ fn despawn_from_refusals_change_nothing() {
             .resource::<Streaming>()
             .scheduler()
             .requests()
-            .any(|r| r.cell == CELL_A && r.stage == sf_world::Stage::Deactivate && r.running)
+            .any(|r| r.cell == CELL_A && r.stage == ol_world::Stage::Deactivate && r.running)
     };
     let mut frames = 0;
     while !running(&app) {

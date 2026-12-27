@@ -5,8 +5,8 @@
 use std::fmt;
 
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
-use sf_coords::WorldTransform;
-use sf_vfs::VfsPath;
+use ol_coords::WorldTransform;
+use ol_vfs::VfsPath;
 
 use crate::RecordRef;
 

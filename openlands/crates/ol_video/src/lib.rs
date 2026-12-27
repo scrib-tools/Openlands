@@ -1,8 +1,8 @@
 //! Bevy-free video decoding: the [`VideoSource`] trait, the [`VideoDecoders`] registry and the Bink 1
-//! decoder behind it (`superfargoth/docs/specs/video.md`, "Design" and "Build plan" V1).
+//! decoder behind it (`openlands/docs/specs/video.md`, "Design" and "Build plan" V1).
 //!
 //! The crate takes a reader ([`VideoReader`]: `Read + Seek + Send`), never a path: resolving a video
-//! through `sf_vfs` is the caller's job. Formats are found by probing the header bytes, not the file
+//! through `ol_vfs` is the caller's job. Formats are found by probing the header bytes, not the file
 //! extension (mods ship Bink under other names).
 //!
 //! Frames come out as planar YUV 4:2:0 ([`Frame`]), which is what the Bink decoder produces natively;
@@ -21,7 +21,7 @@ pub use bink::{BINK_ID, BinkFormat};
 pub const PROBE_LEN: usize = 16;
 
 /// A seekable byte source a decoder reads from; anything `Read + Seek + Send` (a file, a cursor over
-/// bytes read from `sf_vfs`).
+/// bytes read from `ol_vfs`).
 pub trait VideoReader: Read + Seek + Send {}
 impl<T: Read + Seek + Send> VideoReader for T {}
 

@@ -1,10 +1,10 @@
-# Travel: networks, stops, operators, rides, teleport anchors (`sf_travel`)
+# Travel: networks, stops, operators, rides, teleport anchors (`ol_travel`)
 
-Status: spec (TV0, 2026-11-25); **instant travel built 2026-12-17** (`sf_travel`, `sf_travel_bevy`; game side `travel-adapter.md`), not built: rides, operator replacement, the save section. Lane roadmap: `docs/roadmaps/travel.md` (decisions 1-2, 7-10;
+Status: spec (TV0, 2026-11-25); **instant travel built 2026-12-17** (`ol_travel`, `ol_travel_bevy`; game side `travel-adapter.md`), not built: rides, operator replacement, the save section. Lane roadmap: `docs/roadmaps/travel.md` (decisions 1-2, 7-10;
 stages 1, 4-7). Related: [services.md](services.md) (the dialogue-side offer and its `ServiceEffect`s),
 [clock.md](clock.md) (`GameClock::skip(ms)`), [nav.md](nav.md) (NV12 coarse graph, `WorldGraph`),
 [interaction.md](interaction.md) "(c) Mounts and vehicles" (seats, decks, passenger state; TV0b), a later `map.md`
-(MAP0: reveal, pins), [tunables.md](tunables.md). Game side: `bevyrrowind/docs/specs/travel-adapter.md` (TV0c)
+(MAP0: reveal, pins), [tunables.md](tunables.md). Game side: `scrib/docs/specs/travel-adapter.md` (TV0c)
 maps the adapter contract below to Morrowind data.
 
 > **Agent summary.** Travel is data: a `TravelNetwork` of `Stop`s joined by `TravelRoute`s, each with a mode
@@ -50,16 +50,16 @@ dialogue offer and price screen (services.md), script position teleports (script
   `Time<Fixed>`/`FixedUpdate` drive rides (TV4); fade is a UI overlay (presentation). Verdict: glue only.
 - **Crates (crates.io / GitHub, 2026-11-25).** No crate models travel networks, operators or rides. Found:
   `bevy_northstar` (HPA* grid pathfinding, Bevy 0.16, grid-only: not our navmesh), `vleue_navigator`/`bevy_pathmesh`,
-  `oxidized_navigation`, `bevy_landmass`, `bevy_rerecast` (navigation; our `sf_nav` already covers this),
+  `oxidized_navigation`, `bevy_landmass`, `bevy_rerecast` (navigation; our `ol_nav` already covers this),
   `bevy_follow_path` (Bevy 0.8, abandoned 2022), `prime-splines`, `spanda`, `animato-path` (arc-length curve maths,
   no Bevy, small; TV2 may take one if it beats ~60 lines of our own table), `route16` (road-network routing
   for maps, overkill), `petgraph` 0.8 (already in the workspace; a network of tens of stops needs no graph library,
-  adjacency `Vec`s suffice). Verdict: none fits the domain; our own Bevy-free `sf_travel`.
-- **Our own.** `sf_ids::GameClock` / `GameInstant` (ms, `skip(ms)` works while paused) is the only clock.
-  `sf_nav` `route(Location, Location, class)` and the NV12 coarse graph give road lengths and times; road paths come
-  from Magna Urbis roads via NV12 and `large` nav paths (read, never made here). `sf_world::Location`/`WorldPos`,
-  `sf_ids::ActorKey`, `sf_records::RecordId` are the ids. services.md owns the offer, the list screen, `Pay`,
-  `Teleport`, `PassTime`; sf_travel supplies the rows and the plan. `sf_interaction` owns seats and passenger pose.
+  adjacency `Vec`s suffice). Verdict: none fits the domain; our own Bevy-free `ol_travel`.
+- **Our own.** `ol_ids::GameClock` / `GameInstant` (ms, `skip(ms)` works while paused) is the only clock.
+  `ol_nav` `route(Location, Location, class)` and the NV12 coarse graph give road lengths and times; road paths come
+  from Magna Urbis roads via NV12 and `large` nav paths (read, never made here). `ol_world::Location`/`WorldPos`,
+  `ol_ids::ActorKey`, `ol_records::RecordId` are the ids. services.md owns the offer, the list screen, `Pay`,
+  `Teleport`, `PassTime`; ol_travel supplies the rows and the plan. `ol_interaction` owns seats and passenger pose.
 
 ## Industry comparison
 
@@ -82,8 +82,8 @@ physics boats are "Later" (roadmap).
 
 ## Data model
 
-Crates: `sf_travel` (Bevy-free: `sf_ids`, `sf_coords`, `sf_world`, `sf_records`, serde; listed in hakari
-`final-excludes`) and, from TV4, a thin `sf_travel_bevy`. Stage 1 needs no Bevy crate: the services host executes
+Crates: `ol_travel` (Bevy-free: `ol_ids`, `ol_coords`, `ol_world`, `ol_records`, serde; listed in hakari
+`final-excludes`) and, from TV4, a thin `ol_travel_bevy`. Stage 1 needs no Bevy crate: the services host executes
 the plan.
 
 ```rust
@@ -115,7 +115,7 @@ pub struct TravelRoute {
     pub tags: Vec<RecordId>,               // gate data (e.g. "interior-only"), read by adapter gates
 }
 pub enum PathRef {
-    Estimate { length_m: f32 },            // Stage 1 scaffold: sf_nav::route length, else 2D distance x `travel.route.detour_ratio`
+    Estimate { length_m: f32 },            // Stage 1 scaffold: ol_nav::route length, else 2D distance x `travel.route.detour_ratio`
     Baked(PathId),                         // TV2/TV12: arc-length spline with clearance; replaces Estimate, removal path = TV2
 }
 pub struct OperatorSlot {
@@ -218,7 +218,7 @@ in the rules the adapter registers (classic fare and hours formula vs route time
   data; e.g. a shrine marker). From an exterior: the nearest tagged place in that worldspace by the adapter's metric
   (`Euclid2d` default, or `CellRing` = Chebyshev distance over grid cells, then Euclid); ties by `RecordId` order.
   From an interior: tagged places in that interior win; else walk door links breadth-first, checking each visited
-  interior's tagged places first (OpenMW `worldimp.cpp` 3191-3245), (via `sf_nav::WorldGraph`, passed in as a trait
+  interior's tagged places first (OpenMW `worldimp.cpp` 3191-3245), (via `ol_nav::WorldGraph`, passed in as a trait
   `ExteriorResolver`) to the first exterior, at most `travel.place.max_door_hops`, then as exterior. None = refuse.
 - **`TravelCost` and gates (TV10).** One rule for services, rides, teleport effects and the opt-in map travel:
   `check(ctx) -> Result<TravelCost, Refusal>`, gates evaluated in this order, first failure returned:
@@ -287,29 +287,29 @@ Constants that stay `const`: save version, id formats, the gate order.
 
 ## Slices
 
-The `sf_travel` rows of `docs/roadmaps/travel.md` (IDs unchanged; full table there):
+The `ol_travel` rows of `docs/roadmaps/travel.md` (IDs unchanged; full table there):
 
 | ID | Deliverable | Crate | Stage |
 |---|---|---|---|
-| TV1 | Core: networks, stops, operators, `RideState`, ETA, skip maths (instant = skip at boarding), saves | `sf_travel` | 1 |
-| TV10 | `TravelCost` rule + gates for services and teleport effects | `sf_travel`, `sf_rpg` | 1 |
-| TV26 | Operator replacement: vacancy, out-of-view spawn after the delay, orphan-stop check | `sf_travel`, `mw_rpg` | 1 |
-| TV14 | `RecallAnchor` (saved) + nearest-tagged-place query | `sf_travel` | 1 |
-| TV16 | Opt-in "travel anywhere discovered", off, gated | `sf_travel_bevy` | 2 |
-| TV2 | Route bake: nav polyline to arc-length spline with ground clearance (replaces `PathRef::Estimate`) | `sf_travel` | 4 |
-| TV4 | Ride runtime: kinematic deck on `FixedUpdate`, depart/arrive, hold-to-skip, off-ring progress | `sf_travel_bevy` | 4 |
-| TV8 | Leave any vehicle anywhere: land and water vehicles slow, stop, wait, then go on (owner Q6); re-board at a stop | `sf_travel_bevy` | 4 |
-| TV12 | Water-route bake on the water mask with coast clearance | `sf_travel`, `mw_bake` | 4 |
-| TV7 | Encounter tables + seeded tick roll; skip resolves to "ambush at f" | `sf_travel` | 5 |
-| TV9 | Ambush runtime: halt, spawn ahead out of view, damageable operator/vehicle, wreck, anti-strand | `sf_travel_bevy` | 5 |
-| TV19 | Auto-ride the road graph to a pin or stop | `sf_travel_bevy` | 6 |
-| TV21 | NPC riders and caravans on roads, tier 0 off-screen | `sf_ai`, `sf_travel` | 6 |
-| TV22-TV24 | Boarding window and leader confirm; skip vote; teleport-to-host | `sf_travel_bevy` | 7 |
+| TV1 | Core: networks, stops, operators, `RideState`, ETA, skip maths (instant = skip at boarding), saves | `ol_travel` | 1 |
+| TV10 | `TravelCost` rule + gates for services and teleport effects | `ol_travel`, `ol_rpg` | 1 |
+| TV26 | Operator replacement: vacancy, out-of-view spawn after the delay, orphan-stop check | `ol_travel`, `mw_rpg` | 1 |
+| TV14 | `RecallAnchor` (saved) + nearest-tagged-place query | `ol_travel` | 1 |
+| TV16 | Opt-in "travel anywhere discovered", off, gated | `ol_travel_bevy` | 2 |
+| TV2 | Route bake: nav polyline to arc-length spline with ground clearance (replaces `PathRef::Estimate`) | `ol_travel` | 4 |
+| TV4 | Ride runtime: kinematic deck on `FixedUpdate`, depart/arrive, hold-to-skip, off-ring progress | `ol_travel_bevy` | 4 |
+| TV8 | Leave any vehicle anywhere: land and water vehicles slow, stop, wait, then go on (owner Q6); re-board at a stop | `ol_travel_bevy` | 4 |
+| TV12 | Water-route bake on the water mask with coast clearance | `ol_travel`, `mw_bake` | 4 |
+| TV7 | Encounter tables + seeded tick roll; skip resolves to "ambush at f" | `ol_travel` | 5 |
+| TV9 | Ambush runtime: halt, spawn ahead out of view, damageable operator/vehicle, wreck, anti-strand | `ol_travel_bevy` | 5 |
+| TV19 | Auto-ride the road graph to a pin or stop | `ol_travel_bevy` | 6 |
+| TV21 | NPC riders and caravans on roads, tier 0 off-screen | `ol_ai`, `ol_travel` | 6 |
+| TV22-TV24 | Boarding window and leader confirm; skip vote; teleport-to-host | `ol_travel_bevy` | 7 |
 
 Game-side rows using this spec: TV5 (networks from records), A4 (instant travel presenter), TV15 (effects on TV14 +
 TV10), TV3, TV13, TV11.
 
-## Adapter contract (mapped in bevyrrowind travel-adapter.md, TV0c)
+## Adapter contract (mapped in scrib travel-adapter.md, TV0c)
 
 The adapter supplies, as data and pure rules, never as framework code:
 
@@ -351,4 +351,4 @@ Game log check (TV26): `travel: orphan stop` count = 0 on the game's data; TV5 l
    sharing a pose? Proposed: one stop per board point; the adapter decides, the framework allows several slots later.
 3. **Hostile operator vs replacement.** An operator hostile to every player (crime) never dies, so the stop is closed
    for that player only; is a "closed for everyone for N days" case needed? Proposed: no (`Absent` is per player).
-4. **Name.** `TravelRoute` (not the roadmap's `Route`) to avoid a clash with `sf_nav::Route`.
+4. **Name.** `TravelRoute` (not the roadmap's `Route`) to avoid a clash with `ol_nav::Route`.

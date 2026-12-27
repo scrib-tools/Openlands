@@ -1,5 +1,5 @@
-//! Saves, part 1 (ROADMAP 2.5; superfargoth `docs/specs/save.md`, `net.md` "Saves"): the game's
-//! sections on `sf_save_bevy` and quicksave / quickload.
+//! Saves, part 1 (ROADMAP 2.5; openlands `docs/specs/save.md`, `net.md` "Saves"): the game's
+//! sections on `ol_save_bevy` and quicksave / quickload.
 //!
 //! - **Sections** (one file per save, versioned sections, stable ids only, never entity bits):
 //!   - `sf/overlay`: the placement overlay ([`WorldOverlay`]): taken or removed placements by
@@ -8,9 +8,9 @@
 //!     older save without it loads none.
 //!   - `sf/rpg`: quests, journal, known topics (`RpgState::world`).
 //!   - `sf/clock`: the sky clock (day and hour, time scale) and the sim tick.
-//!   - `sf/weather`: the world weather's seed and overrides (`sf_weather_bevy::WorldWeather`;
+//!   - `sf/weather`: the world weather's seed and overrides (`ol_weather_bevy::WorldWeather`;
 //!     DECISIONS we1: scripted `ChangeWeather` / `ModRegion` changes are timestamped overrides
-//!     in it), and the surface state (`sf_weather_bevy::WorldSurface`: wetness, puddles, snow and
+//!     in it), and the surface state (`ol_weather_bevy::WorldSurface`: wetness, puddles, snow and
 //!     ash cover; v1 saves without it warm up from the weather). The wind's live sources are not
 //!     saved (`wind: None`): they are presentation.
 //!   - `sf/character/<host key>`: the host character: worldspace + feet position, facing, the
@@ -25,8 +25,8 @@
 //!     trade sessions are never saved and close on load.
 //!   - `sf/quests` ([`quests`]): the quest each player follows; a save without it follows none until the next frame picks.
 //!   - `sf/map`: what each player uncovered and found on the map, their pins, where they last stood outside
-//!     (`sf_map_bevy::map_section`); an old save without it loads an empty map.
-//!   - `sf/wildlife`: who was killed in the herds of wild animals (`sf_wildlife_bevy::save`); without it nobody is missing.
+//!     (`ol_map_bevy::map_section`); an old save without it loads an empty map.
+//!   - `sf/wildlife`: who was killed in the herds of wild animals (`ol_wildlife_bevy::save`); without it nobody is missing.
 //!   - `mw/rpg` ([`MwRpgSave`]): the rest of `RpgState`: NPC dialogue state (disposition changes,
 //!     greetings), container inventories, script locals and globals. Actor keys that are not
 //!     placement ids (entity bits of spawned characters: `dialogue.rs` `actor_key`) are left out.
@@ -72,7 +72,7 @@
 //! - **Save/load screen** (part 2): [`menu`], from the pause menu and the main menu.
 //! - **Continue** (the main menu): `LoadSource::Newest` of any reason. It, quickload and the death screen go past saves that
 //!   do not load, and [`notices`] names the newest of those.
-//! - **Notices**: "Quicksaved" / "Saved" / "Loaded" toasts (`sf_ui_bevy::Toasts`, when the UI runs; strings `saves-*`), else log.
+//! - **Notices**: "Quicksaved" / "Saved" / "Loaded" toasts (`ol_ui_bevy::Toasts`, when the UI runs; strings `saves-*`), else log.
 //! - Not yet (leftovers): the load-side identity check and mod diff (S3), an open talk (one a script began opens anew: [`greetings`]), the host's profile `PlayerKey`
 //!   (a constant for now), localized notices.
 
@@ -90,25 +90,25 @@ use mw_rpg::NpcStates;
 use mw_rpg_bevy::chargen::PlayerIdentity;
 use mw_rpg_bevy::created::CreatedRecords;
 use serde::{Deserialize, Serialize};
-use sf_camera::ViewChoice;
-use sf_camera_bevy::PlayerCamera;
-use sf_ai::DirectiveId;
-use sf_coords::WorldPos;
-use sf_records::RecordId;
-use sf_rpg::service::WorldServices;
-use sf_rpg::{ActorKey, CharacterRpg};
+use ol_camera::ViewChoice;
+use ol_camera_bevy::PlayerCamera;
+use ol_ai::DirectiveId;
+use ol_coords::WorldPos;
+use ol_records::RecordId;
+use ol_rpg::service::WorldServices;
+use ol_rpg::{ActorKey, CharacterRpg};
 use mw_boot_bevy::mods::ProfileIdentity;
-use sf_save_bevy::sf_save::{ModRef, SaveReason, SectionKey, list_worlds, parse_file_name};
-use sf_save_bevy::{
+use ol_save_bevy::ol_save::{ModRef, SaveReason, SectionKey, list_worlds, parse_file_name};
+use ol_save_bevy::{
     LoadDone, LoadRequest, LoadSource, LoadTransition, SaveAppExt, SaveConfig, SaveDone, SaveGate, SaveIdentity, SaveRequest, SaveSection, SaveSession,
-    SaveStorage, SfSavePlugin, sections,
+    SaveStorage, OlSavePlugin, sections,
 };
-use sf_sky_bevy::GameClock;
-use sf_weather_bevy::{WeatherRecords, WorldSurface, WorldWeather};
-use sf_world::{Location, WorldspaceId};
-use sf_travel_bevy::{ActiveTrips, TravelSystems};
-use sf_world_bevy::big_space::prelude::CellCoord;
-use sf_world_bevy::{ActiveWorldspace, FadeCutHooks, FadeTransition, StartBlackout, StartTravel, Streaming, StreamingSystems, WorldOverlay, from_grid};
+use ol_sky_bevy::GameClock;
+use ol_weather_bevy::{WeatherRecords, WorldSurface, WorldWeather};
+use ol_world::{Location, WorldspaceId};
+use ol_travel_bevy::{ActiveTrips, TravelSystems};
+use ol_world_bevy::big_space::prelude::CellCoord;
+use ol_world_bevy::{ActiveWorldspace, FadeCutHooks, FadeTransition, StartBlackout, StartTravel, Streaming, StreamingSystems, WorldOverlay, from_grid};
 
 use mw_controls_bevy::{QuickLoadAction, QuickSaveAction};
 use mw_game_core::doors::{ARRIVAL_EYE_M, DoorUser};
@@ -363,11 +363,11 @@ struct UnreadPlayer(Option<(String, sections::VersionedBlob)>);
 /// The saved blob at its own version's shape; `None`: a newer or broken one.
 fn decode_player_ext(blob: &sections::VersionedBlob) -> Option<PlayerExt> {
     let decoded = match blob.version {
-        ..=2 => sf_save_bevy::sf_save::decode::<PlayerExtV2>(&blob.bytes).map(|e| PlayerExt { view: e.view, ..PlayerExt::default() }),
-        3 => sf_save_bevy::sf_save::decode::<PlayerExtV3>(&blob.bytes).map(PlayerExt::from),
-        4 => sf_save_bevy::sf_save::decode::<PlayerExtV4>(&blob.bytes).map(PlayerExt::from),
-        5 => sf_save_bevy::sf_save::decode::<PlayerExtV5>(&blob.bytes).map(PlayerExt::from),
-        PLAYER_EXT_VERSION => sf_save_bevy::sf_save::decode::<PlayerExt>(&blob.bytes).map(|mut e| {
+        ..=2 => ol_save_bevy::ol_save::decode::<PlayerExtV2>(&blob.bytes).map(|e| PlayerExt { view: e.view, ..PlayerExt::default() }),
+        3 => ol_save_bevy::ol_save::decode::<PlayerExtV3>(&blob.bytes).map(PlayerExt::from),
+        4 => ol_save_bevy::ol_save::decode::<PlayerExtV4>(&blob.bytes).map(PlayerExt::from),
+        5 => ol_save_bevy::ol_save::decode::<PlayerExtV5>(&blob.bytes).map(PlayerExt::from),
+        PLAYER_EXT_VERSION => ol_save_bevy::ol_save::decode::<PlayerExt>(&blob.bytes).map(|mut e| {
             if let Some(identity) = &mut e.identity {
                 identity.shape = identity.shape.finite();
             }
@@ -496,18 +496,18 @@ fn forget_new_game_toggles(world: &mut World) {
 
 /// What the effects of the world before a load were about to do.
 fn forget_effect_out(world: &mut World) {
-    if let Some(mut pending) = world.get_resource_mut::<sf_effects_bevy::PendingEffectOut>() {
+    if let Some(mut pending) = world.get_resource_mut::<ol_effects_bevy::PendingEffectOut>() {
         pending.0.clear();
     }
 }
 
-/// Registers the game's sections (after `SfSavePlugin`; the app and the headless test) and the
+/// Registers the game's sections (after `OlSavePlugin`; the app and the headless test) and the
 /// identity sync from [`GameProfile`].
 pub fn register(app: &mut App) {
     app.add_systems(First, sync_identity);
     app.on_load_reset(close_menus);
-    app.on_load_reset(sf_map_bevy::forget_map);
-    app.on_load_reset(sf_wildlife_bevy::save::forget_wildlife);
+    app.on_load_reset(ol_map_bevy::forget_map);
+    app.on_load_reset(ol_wildlife_bevy::save::forget_wildlife);
     app.on_load_reset(forget_rest);
     app.on_load_reset(forget_new_game_toggles);
     // NPC and creature sheets ride the overlay (`mw_rpg_bevy::stats`).
@@ -567,21 +567,21 @@ pub fn register(app: &mut App) {
         },
     ))
     .add_save_section(sections::effects(
-        |w| w.get_resource::<sf_effects_bevy::EffectIds>().map(|ids| sections::EffectsWorldSave { ids: ids.0 }),
+        |w| w.get_resource::<ol_effects_bevy::EffectIds>().map(|ids| sections::EffectsWorldSave { ids: ids.0 }),
         |w, v| {
-            if let Some(mut ids) = w.get_resource_mut::<sf_effects_bevy::EffectIds>() {
+            if let Some(mut ids) = w.get_resource_mut::<ol_effects_bevy::EffectIds>() {
                 ids.0 = v.ids;
             }
         },
     ))
     // What the players uncovered and found on the map.
-    .add_save_section(sf_map_bevy::map_section())
+    .add_save_section(ol_map_bevy::map_section())
     // Who was killed in the herds, until they have grown back.
-    .add_save_section(sf_wildlife_bevy::save::wildlife_section())
+    .add_save_section(ol_wildlife_bevy::save::wildlife_section())
     // Every actor's directive stack (scripted AITravel, followers...), by stable actor key.
-    .add_save_section(sections::ai(sf_ai_bevy::ai_save, sf_ai_bevy::ai_load))
+    .add_save_section(sections::ai(ol_ai_bevy::ai_save, ol_ai_bevy::ai_load))
     // Locks, traps and ownership play changed, each player's stolen goods (crime LW7, LW-WIRE).
-    .add_save_section(sections::crime(sf_crime_bevy::crime_save, sf_crime_bevy::crime_load))
+    .add_save_section(sections::crime(ol_crime_bevy::crime_save, ol_crime_bevy::crime_load))
     // What `GetAIPackageDone` / `GetCurrentAIPackage` read (load replaces the runs wholesale).
     .add_save_section(SaveSection::value(
         SectionKey::new(OWNER, AI_RUNS).expect("valid key"),
@@ -653,10 +653,10 @@ fn load_global_scripts(world: &mut World, saved: Option<ScriptsSave>) {
 /// knocked over and still resident saves where it lies, a corpse where its ragdoll came to rest, a chair in someone's hands
 /// on the floor below. Object states too: a use
 /// is in the items at once and in the overlay a tick later.
-fn snapshot_overlay(world: &World) -> Option<sf_world::PlacementOverlay> {
+fn snapshot_overlay(world: &World) -> Option<ol_world::PlacementOverlay> {
     let mut copy = world.get_resource::<WorldOverlay>()?.0.read().unwrap_or_else(PoisonError::into_inner).clone();
-    sf_physics_bevy::stream::persist_moved_items(world, &mut copy);
-    sf_interaction_bevy::furniture::persist_moved_furniture(world, &mut copy);
+    ol_physics_bevy::stream::persist_moved_items(world, &mut copy);
+    ol_interaction_bevy::furniture::persist_moved_furniture(world, &mut copy);
     mw_interaction_bevy::object_states::persist_object_states(world, &mut copy);
     mw_walkers_bevy::poses::persist_actor_poses(world, &mut copy);
     mw_rpg_bevy::stats::persist_actor_stats(world, &mut copy);
@@ -666,7 +666,7 @@ fn snapshot_overlay(world: &World) -> Option<sf_world::PlacementOverlay> {
 /// The loaded overlay replaces the live one. The resident cells respawn from it at the
 /// travel's cut (`StartTravel::reload`, `Streaming::reload_resident`): taken items come back,
 /// moved ones go back, removed ones stay out.
-fn set_overlay(world: &mut World, overlay: sf_world::PlacementOverlay) {
+fn set_overlay(world: &mut World, overlay: ol_world::PlacementOverlay) {
     let Some(live) = world.get_resource::<WorldOverlay>() else { return };
     *live.0.write().unwrap_or_else(PoisonError::into_inner) = overlay;
 }
@@ -676,18 +676,18 @@ fn set_overlay(world: &mut World, overlay: sf_world::PlacementOverlay) {
 /// the fade ends (`dialogue.rs` pauses them only while a menu is open). The waiting message
 /// boxes go too: their askers are the old game's.
 fn close_menus(world: &mut World) {
-    if let Some(mut stack) = world.get_resource_mut::<sf_ui_bevy::ScreenStackRes>() {
-        stack.0.clear(sf_ui::Layer::Modal);
-        stack.0.clear(sf_ui::Layer::Menu);
+    if let Some(mut stack) = world.get_resource_mut::<ol_ui_bevy::ScreenStackRes>() {
+        stack.0.clear(ol_ui::Layer::Modal);
+        stack.0.clear(ol_ui::Layer::Menu);
     }
-    if let Some(mut boxes) = world.get_resource_mut::<sf_ui_bevy::MessageBoxes>() {
+    if let Some(mut boxes) = world.get_resource_mut::<ol_ui_bevy::MessageBoxes>() {
         boxes.clear();
     }
 }
 
 /// The player's gameplay body: the action state and the mover state.
 fn player_body(world: &World) -> Option<sections::CharacterBody> {
-    let mut q = world.try_query_filtered::<(Entity, &sf_action_bevy::ActionCharacter, &sf_action_bevy::ActionBody), With<PlayerBody>>()?;
+    let mut q = world.try_query_filtered::<(Entity, &ol_action_bevy::ActionCharacter, &ol_action_bevy::ActionBody), With<PlayerBody>>()?;
     let (entity, character, body) = q.iter(world).next()?;
     Some(sections::CharacterBody { action: character.state.clone(), locomotion: body.resting(world.get(entity)) })
 }
@@ -697,7 +697,7 @@ fn player_body(world: &World) -> Option<sections::CharacterBody> {
 fn player_pose(world: &World) -> Option<(Location, f32, ViewChoice)> {
     let worldspace = world.get_resource::<ActiveWorldspace>()?.0.clone()?;
     let view = world.try_query::<&PlayerCamera>().and_then(|mut q| q.iter(world).next().map(PlayerCamera::view)).unwrap_or_default();
-    if let Some(body) = world.try_query_filtered::<(Entity, &sf_action_bevy::ActionBody), With<PlayerBody>>()
+    if let Some(body) = world.try_query_filtered::<(Entity, &ol_action_bevy::ActionBody), With<PlayerBody>>()
         .and_then(|mut q| q.iter(world).next().map(|(e, b)| b.resting(world.get(e))))
         .map(|loco| (loco.render_position(), loco.motion.yaw))
     {
@@ -717,13 +717,13 @@ fn wrap(a: f32) -> f32 {
 }
 
 /// The surface state for `sf/weather` (`None` without the weather plugin).
-fn surface_save(world: &World) -> Option<sf_weather_bevy::sf_surface::SurfaceSave> {
+fn surface_save(world: &World) -> Option<ol_weather_bevy::ol_surface::SurfaceSave> {
     let book = &world.get_resource::<WeatherRecords>()?.0;
     Some(world.get_resource::<WorldSurface>()?.save(book))
 }
 
 /// Restores the surface state of `sf/weather` (`None`: a v1 save; it warms up from the weather).
-fn restore_surface(world: &mut World, save: Option<&sf_weather_bevy::sf_surface::SurfaceSave>) {
+fn restore_surface(world: &mut World, save: Option<&ol_weather_bevy::ol_surface::SurfaceSave>) {
     let Some(book) = world.get_resource::<WeatherRecords>().map(|r| r.0.clone()) else { return };
     if let Some(mut s) = world.get_resource_mut::<WorldSurface>() {
         s.restore(save, &book);
@@ -740,7 +740,7 @@ fn host_character(world: &World) -> Vec<sections::CharacterSave> {
     let (name, blob) = unread.unwrap_or_else(|| {
         let name = identity.as_ref().map_or_else(|| "Player".to_owned(), |i| i.name.clone());
         let books_used = world.get_resource::<BooksUsed>().map(|b| b.0.clone()).unwrap_or_default();
-        let bytes = sf_save_bevy::sf_save::encode(&PlayerExt { view, identity, books_used });
+        let bytes = ol_save_bevy::ol_save::encode(&PlayerExt { view, identity, books_used });
         (name, sections::VersionedBlob { version: PLAYER_EXT_VERSION, bytes })
     });
     let ext = BTreeMap::from([(OWNER.to_owned(), blob)]);
@@ -811,7 +811,7 @@ fn restore_characters(world: &mut World, all: Vec<sections::CharacterSave>) {
 pub fn add(app: &mut App) {
     let root = save_root();
     info!("saves: {}", root.display());
-    app.add_plugins(SfSavePlugin { config: SaveConfig { root, ..Default::default() } });
+    app.add_plugins(OlSavePlugin { config: SaveConfig { root, ..Default::default() } });
     if let Some(profile) = mw_boot_bevy::mods::profile_identity() {
         app.insert_resource(GameProfile(profile));
     } else {
@@ -825,8 +825,8 @@ pub fn add(app: &mut App) {
     travel_autosave(app);
 }
 
-/// D2: a door or travel that is not a load's own move ([`sf_world_bevy::TravelArrived::reload`]
-/// false) ends in an [`sf_save_bevy::AutosaveTrigger::Travel`] (its switch `save.autosave.on_travel`
+/// D2: a door or travel that is not a load's own move ([`ol_world_bevy::TravelArrived::reload`]
+/// false) ends in an [`ol_save_bevy::AutosaveTrigger::Travel`] (its switch `save.autosave.on_travel`
 /// decides; the gate holds it while dead or blocked, and a load drops it). The arrival carries its
 /// travel's flag, so a door travel a blackout dropped leaves nothing behind for the load's arrival.
 fn travel_autosave(app: &mut App) {
@@ -835,17 +835,17 @@ fn travel_autosave(app: &mut App) {
     app.add_systems(Update, (autosave_on_arrival, autosave_on_rest));
 }
 
-/// A rest or wait that passed ([`mw_rpg_bevy::rest::RestEnded`]) asks for an [`sf_save_bevy::AutosaveTrigger::Rest`]
+/// A rest or wait that passed ([`mw_rpg_bevy::rest::RestEnded`]) asks for an [`ol_save_bevy::AutosaveTrigger::Rest`]
 /// (its switch `save.autosave.on_rest` decides). Not for one that somebody broke off: the last autosave would hold the
 /// attack, with the good one gone. Not for a player who died meanwhile; a load drops the rest itself
 /// ([`forget_rest`]).
 fn autosave_on_rest(
     mut ended: MessageReader<mw_rpg_bevy::rest::RestEnded>,
-    death: Option<Res<sf_death_bevy::PlayerDeath>>,
-    mut out: MessageWriter<sf_save_bevy::AutosaveTrigger>,
+    death: Option<Res<ol_death_bevy::PlayerDeath>>,
+    mut out: MessageWriter<ol_save_bevy::AutosaveTrigger>,
 ) {
     if ended.read().filter(|e| e.plan.interrupt_at.is_none()).count() > 0 && !death.is_some_and(|d| d.is_dead()) {
-        out.write(sf_save_bevy::AutosaveTrigger::Rest);
+        out.write(ol_save_bevy::AutosaveTrigger::Rest);
     }
 }
 
@@ -855,17 +855,17 @@ fn autosave_on_rest(
 /// Bevy's `Messages::clear` moves the start of both buffers up to the message count, so no reader finds the old ones,
 /// and one written afterwards still reaches it: the resets run before the sections, whose commands stay.
 fn forget_commands(world: &mut World) {
-    if let Some(mut stats) = world.get_resource_mut::<Messages<sf_stats_bevy::StatCommand>>() {
+    if let Some(mut stats) = world.get_resource_mut::<Messages<ol_stats_bevy::StatCommand>>() {
         stats.clear();
     }
-    if let Some(mut effects) = world.get_resource_mut::<Messages<sf_effects_bevy::EffectCommand>>() {
+    if let Some(mut effects) = world.get_resource_mut::<Messages<ol_effects_bevy::EffectCommand>>() {
         effects.clear();
     }
     // A press or a blow of the last game, for its casting clocks and its triggers.
-    if let Some(mut casts) = world.get_resource_mut::<Messages<sf_effects_bevy::CastCommand>>() {
+    if let Some(mut casts) = world.get_resource_mut::<Messages<ol_effects_bevy::CastCommand>>() {
         casts.clear();
     }
-    if let Some(mut facts) = world.get_resource_mut::<Messages<sf_effects_bevy::TriggerFactMessage>>() {
+    if let Some(mut facts) = world.get_resource_mut::<Messages<ol_effects_bevy::TriggerFactMessage>>() {
         facts.clear();
     }
 }
@@ -880,9 +880,9 @@ pub fn forget_rest(world: &mut World) {
     }
 }
 
-fn autosave_on_arrival(mut arrived: MessageReader<sf_world_bevy::TravelArrived>, mut out: MessageWriter<sf_save_bevy::AutosaveTrigger>) {
+fn autosave_on_arrival(mut arrived: MessageReader<ol_world_bevy::TravelArrived>, mut out: MessageWriter<ol_save_bevy::AutosaveTrigger>) {
     for _ in arrived.read().filter(|a| !a.reload) {
-        out.write(sf_save_bevy::AutosaveTrigger::Travel);
+        out.write(ol_save_bevy::AutosaveTrigger::Travel);
     }
 }
 
@@ -897,7 +897,7 @@ fn load_behind_fade(app: &mut App) {
         })),
     });
     app.world_mut().get_resource_or_init::<FadeCutHooks>().add(|world| {
-        sf_save_bevy::apply_pending_load(world);
+        ol_save_bevy::apply_pending_load(world);
     });
 }
 
@@ -973,10 +973,10 @@ fn keys(
     load_keys: Query<&ActionEvents, With<Action<QuickLoadAction>>>,
     fade: Option<Res<FadeTransition>>,
     session: Res<SaveSession>,
-    localizer: Option<Res<sf_ui_bevy::UiLocalizer>>,
+    localizer: Option<Res<ol_ui_bevy::UiLocalizer>>,
     mut saves: MessageWriter<SaveRequest>,
     mut loads: MessageWriter<LoadRequest>,
-    mut toasts: Option<ResMut<sf_ui_bevy::Toasts>>,
+    mut toasts: Option<ResMut<ol_ui_bevy::Toasts>>,
 ) {
 
     if started(&save_keys) {
@@ -1016,9 +1016,9 @@ fn notices(
     (mut asked, mut loaded): (MessageReader<LoadRequest>, MessageReader<LoadDone>),
     mut quick: Local<bool>,
     unread: Option<Res<UnreadPlayer>>,
-    localizer: Option<Res<sf_ui_bevy::UiLocalizer>>,
-    calendar: Option<Res<sf_calendar::CalendarView>>,
-    mut toasts: Option<ResMut<sf_ui_bevy::Toasts>>,
+    localizer: Option<Res<ol_ui_bevy::UiLocalizer>>,
+    calendar: Option<Res<ol_calendar::CalendarView>>,
+    mut toasts: Option<ResMut<ol_ui_bevy::Toasts>>,
 ) {
     let l = localizer.as_ref().map(|l| &l.0);
     for done in saved.read() {
@@ -1056,7 +1056,7 @@ fn notices(
 /// Told once, at a load whose player cannot be read ([`UnreadPlayer`]).
 const UNREAD_TEXT: &str = "load-player-unread";
 
-fn notice(toasts: Option<&mut sf_ui_bevy::Toasts>, text: &str) {
+fn notice(toasts: Option<&mut ol_ui_bevy::Toasts>, text: &str) {
     info!("saves: {text}");
     if let Some(t) = toasts {
         t.push(text);
@@ -1073,14 +1073,14 @@ mod tests {
     mod spells;
 
     use bevy_ecs::message::Messages;
-    use sf_save_bevy::sf_save::SaveMode;
+    use ol_save_bevy::ol_save::SaveMode;
     use mw_install::MorrowindInstall;
     use mw_rpg_bevy::dialogue::{LocalKey, RegionCell};
     use mw_rpg::NoSheets;
-    use sf_rpg::PlayerId;
-    use sf_rpg_ui::DialogueRequest;
-    use sf_world::PlacementId;
-    use sf_coords::WorldTransform;
+    use ol_rpg::PlayerId;
+    use ol_rpg_ui::DialogueRequest;
+    use ol_world::PlacementId;
+    use ol_coords::WorldTransform;
 
     use super::*;
 
@@ -1090,7 +1090,7 @@ mod tests {
 
     fn app(root: PathBuf, rpg: Rpg) -> App {
         let mut app = App::new();
-        app.add_plugins(SfSavePlugin { config: SaveConfig { root, background: false, ..Default::default() } });
+        app.add_plugins(OlSavePlugin { config: SaveConfig { root, background: false, ..Default::default() } });
         register(&mut app);
         app.insert_resource(rpg).insert_resource(WorldOverlay::default()).insert_resource(GameClock::default());
         app
@@ -1105,7 +1105,7 @@ mod tests {
     /// The registration alone (no install): sections over whatever resources the test inserts.
     fn bare_app(root: PathBuf) -> App {
         let mut app = App::new();
-        app.add_plugins(SfSavePlugin { config: SaveConfig { root, background: false, ..Default::default() } });
+        app.add_plugins(OlSavePlugin { config: SaveConfig { root, background: false, ..Default::default() } });
         register(&mut app);
         app
     }
@@ -1125,22 +1125,22 @@ mod tests {
     }
 
     /// A load over a game that asks something leaves no box: the queue goes with the Modal layer, or the box stays
-    /// drawn without keyboard and pad (`sf_ui_bevy`, `clearing_takes_the_box_off_the_screen`).
+    /// drawn without keyboard and pad (`ol_ui_bevy`, `clearing_takes_the_box_off_the_screen`).
     #[test]
     fn a_load_leaves_no_message_box() {
         let root = temp_root("boxes");
         let mut app = bare_app(root.clone());
         app.insert_resource(WorldOverlay::default()).insert_resource(GameClock::default());
-        app.init_resource::<sf_ui_bevy::MessageBoxes>();
+        app.init_resource::<ol_ui_bevy::MessageBoxes>();
         save(&mut app);
-        let shown = |app: &App| app.world().resource::<sf_ui_bevy::MessageBoxes>().0.version();
-        let mut boxes = app.world_mut().resource_mut::<sf_ui_bevy::MessageBoxes>();
+        let shown = |app: &App| app.world().resource::<ol_ui_bevy::MessageBoxes>().0.version();
+        let mut boxes = app.world_mut().resource_mut::<ol_ui_bevy::MessageBoxes>();
         for text in ["Pull it?", "Take it?"] {
-            boxes.show(text, vec!["Yes".into(), "No".into()], &sf_ui_bevy::MessageBoxConfig::default());
+            boxes.show(text, vec!["Yes".into(), "No".into()], &ol_ui_bevy::MessageBoxConfig::default());
         }
         let up = shown(&app);
         load(&mut app);
-        assert!(app.world().resource::<sf_ui_bevy::MessageBoxes>().0.is_empty());
+        assert!(app.world().resource::<ol_ui_bevy::MessageBoxes>().0.is_empty());
         assert_ne!(shown(&app), up, "so the drawn one goes");
         let _ = std::fs::remove_dir_all(&root);
     }
@@ -1150,11 +1150,11 @@ mod tests {
     fn quickload_goes_past_a_damaged_quicksave_and_says_so() {
         let root = temp_root("quickload-damaged");
         let mut app = bare_app(root.clone());
-        app.init_resource::<GameClock>().init_resource::<sf_ui_bevy::Toasts>().add_systems(Update, (keys, notices).chain());
-        app.world_mut().resource_mut::<GameClock>().now = sf_sky_bevy::GameInstant(1000);
+        app.init_resource::<GameClock>().init_resource::<ol_ui_bevy::Toasts>().add_systems(Update, (keys, notices).chain());
+        app.world_mut().resource_mut::<GameClock>().now = ol_sky_bevy::GameInstant(1000);
         save(&mut app);
         let good = app.world().resource::<SaveSession>().last_path.clone().unwrap();
-        app.world_mut().resource_mut::<GameClock>().now = sf_sky_bevy::GameInstant(2000);
+        app.world_mut().resource_mut::<GameClock>().now = ol_sky_bevy::GameInstant(2000);
         save(&mut app);
         let newest = app.world().resource::<SaveSession>().last_path.clone().unwrap();
         let mut bytes = std::fs::read(&newest).unwrap();
@@ -1169,8 +1169,8 @@ mod tests {
         assert_eq!(done.len(), 1);
         let report = done[0].0.as_ref().expect("the good one loads");
         assert_eq!((&report.path, report.passed_over.len(), report.passed_over[0].path == newest), (&good, 1, true));
-        assert_eq!(app.world().resource::<GameClock>().now, sf_sky_bevy::GameInstant(1000));
-        let told: Vec<_> = app.world().resource::<sf_ui_bevy::Toasts>().queue().visible().iter().map(|t| t.text.clone()).collect();
+        assert_eq!(app.world().resource::<GameClock>().now, ol_sky_bevy::GameInstant(1000));
+        let told: Vec<_> = app.world().resource::<ol_ui_bevy::Toasts>().queue().visible().iter().map(|t| t.text.clone()).collect();
         assert!(told.iter().any(|t| t == "saves-fell-back-damaged"), "{told:?}");
         assert!(newest.is_file());
         let _ = std::fs::remove_dir_all(&root);
@@ -1179,24 +1179,24 @@ mod tests {
     /// Saved, not saved and loaded are said with the game's strings: a made-up language here, and the builtin file has the lines.
     #[test]
     fn a_save_and_a_load_are_told_in_the_games_words() {
-        use sf_ui::{L10nSource, LanguageIdentifier, Localizer};
+        use ol_ui::{L10nSource, LanguageIdentifier, Localizer};
         const LINES: &str = "saves-done-quick = zo quick\nsaves-done = zo done\nsaves-loaded = zo loaded\nsaves-failed = zo failed { $error }\n";
         let builtin = mw_controls_bevy::strings();
         for key in LINES.lines().filter_map(|l| l.split(' ').next()) {
-            assert!(builtin.0.has(key), "bevyrrowind.ftl has no line {key}");
+            assert!(builtin.0.has(key), "scrib.ftl has no line {key}");
         }
         let locale: LanguageIdentifier = "en".parse().unwrap();
         let source = L10nSource { mod_id: "made-up".into(), locale: locale.clone(), path: String::new(), text: LINES.into() };
         let root = temp_root("told");
         let mut app = bare_app(root.clone());
         app.init_resource::<GameClock>()
-            .init_resource::<sf_ui_bevy::Toasts>()
-            .insert_resource(sf_ui_bevy::UiLocalizer(Localizer::build(&[locale], &[source], false).0))
+            .init_resource::<ol_ui_bevy::Toasts>()
+            .insert_resource(ol_ui_bevy::UiLocalizer(Localizer::build(&[locale], &[source], false).0))
             .add_systems(Update, notices);
         let told = |app: &mut App| {
             app.update();
             app.update();
-            let toasts = std::mem::take(&mut *app.world_mut().resource_mut::<sf_ui_bevy::Toasts>());
+            let toasts = std::mem::take(&mut *app.world_mut().resource_mut::<ol_ui_bevy::Toasts>());
             toasts.queue().visible().iter().map(|t| t.text.clone()).collect::<Vec<_>>()
         };
         app.world_mut().write_message(SaveRequest::quick());
@@ -1218,16 +1218,16 @@ mod tests {
     fn a_failed_load_names_what_was_asked_for() {
         let root = temp_root("asked");
         let mut app = bare_app(root.clone());
-        app.init_resource::<GameClock>().init_resource::<sf_ui_bevy::Toasts>().add_systems(Update, notices);
+        app.init_resource::<GameClock>().init_resource::<ol_ui_bevy::Toasts>().add_systems(Update, notices);
         save(&mut app);
         let quick = app.world().resource::<SaveSession>().last_path.clone().unwrap();
         let manual = quick.with_file_name("000001-manual.sfsave");
         let mut told = |source: LoadSource| {
-            app.insert_resource(sf_ui_bevy::Toasts::default());
+            app.insert_resource(ol_ui_bevy::Toasts::default());
             app.world_mut().write_message(LoadRequest(source));
             app.update();
             app.update();
-            let toasts = app.world().resource::<sf_ui_bevy::Toasts>();
+            let toasts = app.world().resource::<ol_ui_bevy::Toasts>();
             toasts.queue().visible().iter().map(|t| t.text.clone()).collect::<Vec<_>>()
         };
         let quicksave = Some(SaveReason::Quick);
@@ -1245,8 +1245,8 @@ mod tests {
     /// after a door travel that a blackout's cut dropped (it never arrived).
     #[test]
     fn a_door_travel_arrival_asks_for_an_autosave_but_a_load_does_not() {
-        use sf_save_bevy::AutosaveTrigger;
-        use sf_world_bevy::TravelArrived;
+        use ol_save_bevy::AutosaveTrigger;
+        use ol_world_bevy::TravelArrived;
         let mut app = App::new();
         app.add_message::<StartTravel>().add_message::<TravelArrived>().add_message::<AutosaveTrigger>();
         travel_autosave(&mut app);
@@ -1282,10 +1282,10 @@ mod tests {
     #[test]
     fn a_rest_that_passed_asks_for_an_autosave() {
         use mw_rpg_bevy::rest::RestEnded;
-        use sf_rpg::rest::{RestKind, RestPlan};
-        use sf_save_bevy::AutosaveTrigger;
+        use ol_rpg::rest::{RestKind, RestPlan};
+        use ol_save_bevy::AutosaveTrigger;
         let mut app = App::new();
-        app.add_message::<RestEnded>().add_message::<AutosaveTrigger>().add_message::<sf_world_bevy::TravelArrived>();
+        app.add_message::<RestEnded>().add_message::<AutosaveTrigger>().add_message::<ol_world_bevy::TravelArrived>();
         travel_autosave(&mut app);
         app.update();
         assert!(app.world_mut().resource_mut::<Messages<AutosaveTrigger>>().drain().next().is_none());
@@ -1299,10 +1299,10 @@ mod tests {
     #[test]
     fn a_rest_that_was_broken_off_asks_for_no_autosave() {
         use mw_rpg_bevy::rest::RestEnded;
-        use sf_rpg::rest::{RestKind, RestPlan};
-        use sf_save_bevy::AutosaveTrigger;
+        use ol_rpg::rest::{RestKind, RestPlan};
+        use ol_save_bevy::AutosaveTrigger;
         let mut app = App::new();
-        app.add_message::<AutosaveTrigger>().add_message::<sf_world_bevy::TravelArrived>();
+        app.add_message::<AutosaveTrigger>().add_message::<ol_world_bevy::TravelArrived>();
         travel_autosave(&mut app);
         let plan = RestPlan { interrupt_at: Some(3), ..RestPlan::new(8, RestKind::Sleep, 24) };
         app.world_mut().write_message(RestEnded { plan });
@@ -1314,17 +1314,17 @@ mod tests {
     #[test]
     fn a_rest_the_player_died_in_asks_for_no_autosave() {
         use mw_rpg_bevy::rest::RestEnded;
-        use sf_combat::{Defense, Fighter, HurtShape, Offense, PoiseSpec, Pool, Tier, Vitals, WeaponShape};
-        use sf_death_bevy::{DeathCycle, PlayerDeath, SfDeathPlugin};
-        use sf_rpg::rest::{RestKind, RestPlan};
-        use sf_save_bevy::AutosaveTrigger;
+        use ol_combat::{Defense, Fighter, HurtShape, Offense, PoiseSpec, Pool, Tier, Vitals, WeaponShape};
+        use ol_death_bevy::{DeathCycle, PlayerDeath, OlDeathPlugin};
+        use ol_rpg::rest::{RestKind, RestPlan};
+        use ol_save_bevy::AutosaveTrigger;
         let mut app = App::new();
-        app.add_plugins(SfDeathPlugin).init_resource::<bevy_time::Time>();
-        app.add_message::<AutosaveTrigger>().add_message::<sf_world_bevy::TravelArrived>();
+        app.add_plugins(OlDeathPlugin).init_resource::<bevy_time::Time>();
+        app.add_message::<AutosaveTrigger>().add_message::<ol_world_bevy::TravelArrived>();
         travel_autosave(&mut app);
         let fighter = Fighter {
-            id: sf_action::CharacterId(1),
-            moveset: sf_action::MovesetKey::of("test"),
+            id: ol_action::CharacterId(1),
+            moveset: ol_action::MovesetKey::of("test"),
             vitals: Vitals { health: Pool { cur: 0.0, max: 100.0 }, stamina: Pool::full(100.0), poise: None },
             weapon: WeaponShape { a: Vec3::ZERO, b: Vec3::Z, radius: 0.05 },
             hurt: HurtShape::from_capsule(0.3, 1.8),
@@ -1334,8 +1334,8 @@ mod tests {
             min_tier: Tier::Small,
             poise: PoiseSpec::default(),
         };
-        let who = app.world_mut().spawn((sf_combat_bevy::Combatant::new(fighter), DeathCycle)).id();
-        app.world_mut().write_message(sf_combat_bevy::CombatantDied { who, killer: None });
+        let who = app.world_mut().spawn((ol_combat_bevy::Combatant::new(fighter), DeathCycle)).id();
+        app.world_mut().write_message(ol_combat_bevy::CombatantDied { who, killer: None });
         app.update();
         assert!(app.world().resource::<PlayerDeath>().is_dead());
         app.world_mut().write_message(RestEnded { plan: RestPlan::new(8, RestKind::Sleep, 24) });
@@ -1347,13 +1347,13 @@ mod tests {
     #[test]
     fn a_rest_autosaves_once_and_a_load_drops_it() {
         use mw_rpg_bevy::rest::{RestEnded, RestPending};
-        use sf_rpg::rest::{RestKind, RestPlan};
-        use sf_save_bevy::sf_save::SaveReason;
-        use sf_save_bevy::{LoadDone, LoadRequest, SaveDone, SaveRequest};
+        use ol_rpg::rest::{RestKind, RestPlan};
+        use ol_save_bevy::ol_save::SaveReason;
+        use ol_save_bevy::{LoadDone, LoadRequest, SaveDone, SaveRequest};
         let root = temp_root("rest-autosave");
         let mut app = bare_app(root.clone());
         app.insert_resource(WorldOverlay::default()).insert_resource(GameClock::default());
-        app.add_message::<sf_world_bevy::TravelArrived>();
+        app.add_message::<ol_world_bevy::TravelArrived>();
         travel_autosave(&mut app);
         let plan = RestPlan::new(8, RestKind::Sleep, 24);
         let reasons = |app: &mut App| {
@@ -1408,11 +1408,11 @@ mod tests {
     /// placement-id merchant's purse round-trips, an entity-bits key is left out.
     #[test]
     fn merchant_purses_round_trip_and_a_save_without_them_loads_empty() {
-        use sf_rpg::GameTime;
-        use sf_rpg::service::Purse;
+        use ol_rpg::GameTime;
+        use ol_rpg::service::Purse;
 
         let root = temp_root("services");
-        let mut db = sf_records::RecordDb::new();
+        let mut db = ol_records::RecordDb::new();
         mw_records::register_kinds(&mut db).unwrap();
         let mut app = app(root.clone(), Rpg::new(Arc::new(db)).unwrap());
         let purse = Purse { gold: 137, last_restock: GameTime { day: 2, minute: 615 } };
@@ -1446,7 +1446,7 @@ mod tests {
 
         let root = temp_root("outfit");
         let id = RecordId::new;
-        let mut db = sf_records::RecordDb::new();
+        let mut db = ol_records::RecordDb::new();
         mw_records::register_kinds(&mut db).unwrap();
         let src = db.add_source("test", &[]);
         for (item, clothing_type) in [("shirt", ClothingType::Shirt), ("pants", ClothingType::Pants), ("shoes", ClothingType::Shoes)] {
@@ -1474,7 +1474,7 @@ mod tests {
         {
             let mut rpg = app.world_mut().resource_mut::<Rpg>();
             let rules = mw_rpg::MwEquipRules::from_records(rpg.records());
-            let boots = rpg.state.pc.loadout.add(id("boots"), 1, sf_rpg::Attrs::default()).unwrap();
+            let boots = rpg.state.pc.loadout.add(id("boots"), 1, ol_rpg::Attrs::default()).unwrap();
             rules.equip(&mut rpg.state.pc.loadout, boots).unwrap();
         }
         let mut old = host_character(app.world());
@@ -1537,7 +1537,7 @@ mod tests {
 
         let root = temp_root("outfit-file");
         let id = RecordId::new;
-        let mut db = sf_records::RecordDb::new();
+        let mut db = ol_records::RecordDb::new();
         mw_records::register_kinds(&mut db).unwrap();
         let src = db.add_source("test", &[]);
         for (item, clothing_type) in [("shirt", ClothingType::Shirt), ("pants", ClothingType::Pants), ("shoes", ClothingType::Shoes)] {
@@ -1550,13 +1550,13 @@ mod tests {
         db.define(src, id("player"), Npc { id: "player".into(), inventory, ..Default::default() }).unwrap();
         let db = Arc::new(db);
         let mut writer = App::new();
-        writer.add_plugins(SfSavePlugin { config: SaveConfig { root: root.clone(), background: false, ..Default::default() } });
+        writer.add_plugins(OlSavePlugin { config: SaveConfig { root: root.clone(), background: false, ..Default::default() } });
         writer.add_save_section(sections::characters(host_character_v1, restore_characters));
         writer.insert_resource(Rpg::new(db.clone()).unwrap()).insert_resource(WorldOverlay::default()).insert_resource(GameClock::default());
         {
             let mut rpg = writer.world_mut().resource_mut::<Rpg>();
             let rules = mw_rpg::MwEquipRules::from_records(rpg.records());
-            let boots = rpg.state.pc.loadout.add(id("boots"), 1, sf_rpg::Attrs::default()).unwrap();
+            let boots = rpg.state.pc.loadout.add(id("boots"), 1, ol_rpg::Attrs::default()).unwrap();
             rules.equip(&mut rpg.state.pc.loadout, boots).unwrap();
         }
         writer.world_mut().write_message(SaveRequest::quick());
@@ -1593,7 +1593,7 @@ mod tests {
     fn host_character_v2(world: &World) -> Vec<sections::CharacterSave> {
         let mut all = host_character(world);
         for c in &mut all {
-            let bytes = sf_save_bevy::sf_save::encode(&PlayerExtV2 { view: ViewChoice::default() });
+            let bytes = ol_save_bevy::ol_save::encode(&PlayerExtV2 { view: ViewChoice::default() });
             c.ext.insert(OWNER.to_owned(), sections::VersionedBlob { version: 2, bytes });
         }
         all
@@ -1606,7 +1606,7 @@ mod tests {
         let root = temp_root("identity");
         let db = mw_rpg_bevy::effects::test_records::spell_db(&[]);
         let look = |id: &str| Some(RecordId::new(id));
-        let who = PlayerIdentity { name: "Made Up".into(), female: true, head: look("long face"), hair: look("red braid"), shape: sf_character::ShapeWeights(vec![("jaw width".into(), -0.5), ("height".into(), 1.25)]), ..PlayerIdentity::default() };
+        let who = PlayerIdentity { name: "Made Up".into(), female: true, head: look("long face"), hair: look("red braid"), shape: ol_character::ShapeWeights(vec![("jaw width".into(), -0.5), ("height".into(), 1.25)]), ..PlayerIdentity::default() };
         let mut new = app(root.clone(), Rpg::new(db.clone()).unwrap());
         new.world_mut().insert_resource(who.clone());
         save(&mut new);
@@ -1616,7 +1616,7 @@ mod tests {
         assert_eq!(host_character(new.world())[0].name, "Made Up");
 
         let mut writer = App::new();
-        writer.add_plugins(SfSavePlugin { config: SaveConfig { root: root.clone(), background: false, ..Default::default() } });
+        writer.add_plugins(OlSavePlugin { config: SaveConfig { root: root.clone(), background: false, ..Default::default() } });
         writer.add_save_section(sections::characters(host_character_v2, restore_characters));
         writer.insert_resource(Rpg::new(db).unwrap()).insert_resource(WorldOverlay::default()).insert_resource(GameClock::default());
         writer.world_mut().write_message(SaveRequest::quick());
@@ -1705,7 +1705,7 @@ mod tests {
         let id = RecordId::new;
         let identity = PlayerIdentityV3 { name: "Made Up".into(), race: id("zorpfolk"), female: true, class: id("zorpist"), birthsign: Some(id("zorpsign")) };
         let v3 = PlayerExtV3 { view: ViewChoice::ThirdPerson, identity: Some(identity) };
-        assert_eq!(sf_save_bevy::sf_save::encode(&v3), V3_BLOB, "what this build takes for version 3");
+        assert_eq!(ol_save_bevy::ol_save::encode(&v3), V3_BLOB, "what this build takes for version 3");
         let root = temp_root("before-books");
         let db = mw_rpg_bevy::effects::test_records::spell_db(&[]);
         let mut app = app(root.clone(), Rpg::new(db).unwrap());
@@ -1727,7 +1727,7 @@ mod tests {
     /// after it still holds those bytes and the name. A new identity or a good load ends that.
     #[test]
     fn who_the_player_is_survives_a_build_that_cannot_read_it() {
-        let whole = sf_save_bevy::sf_save::encode(&PlayerExt { view: ViewChoice::default(), identity: Some(PlayerIdentity { name: "Made Up".into(), ..Default::default() }), ..Default::default() });
+        let whole = ol_save_bevy::ol_save::encode(&PlayerExt { view: ViewChoice::default(), identity: Some(PlayerIdentity { name: "Made Up".into(), ..Default::default() }), ..Default::default() });
         let cut = whole[..whole.len() / 2].to_vec();
         for (n, blob) in [(PLAYER_EXT_VERSION + 1, vec![7, 0, 255, 3]), (PLAYER_EXT_VERSION, cut)].into_iter().enumerate() {
             let blob = sections::VersionedBlob { version: blob.0, bytes: blob.1 };
@@ -1797,9 +1797,9 @@ mod tests {
 
     const DROP_WS: &str = "test";
 
-    fn drop_db() -> Arc<sf_records::RecordDb> {
+    fn drop_db() -> Arc<ol_records::RecordDb> {
         use tes3::esp::{Armor, ArmorType, MiscItem};
-        let mut db = sf_records::RecordDb::new();
+        let mut db = ol_records::RecordDb::new();
         mw_records::register_kinds(&mut db).unwrap();
         let src = db.add_source("test", &[]);
         db.define(src, RecordId::new("misc_bottle"), MiscItem { id: "misc_bottle".into(), mesh: "m\\bottle.nif".into(), ..Default::default() }).unwrap();
@@ -1811,16 +1811,16 @@ mod tests {
     }
 
     /// The game's registration plus the drop and take of the inventory and the crime host's mark.
-    fn drop_app(root: PathBuf, db: &Arc<sf_records::RecordDb>) -> App {
+    fn drop_app(root: PathBuf, db: &Arc<ol_records::RecordDb>) -> App {
         use mw_game_core::player::HOST_KEY;
-        use sf_crime::PlaceView;
-        use sf_crime_bevy::{CrimePlayer, CrimeView, StolenLedgers};
+        use ol_crime::PlaceView;
+        use ol_crime_bevy::{CrimePlayer, CrimeView, StolenLedgers};
         let mut app = app(root, Rpg::new(db.clone()).unwrap());
         mw_rpg_bevy::inventory::add(&mut app, Some(db.clone()));
         let player = CrimePlayer {
             id: PlayerId::HOST,
             key: HOST_KEY,
-            handle: sf_script_bevy::PLAYER,
+            handle: ol_script_bevy::PLAYER,
             place: PlaceView { worldspace: None, pos: WorldPos::default() },
             exterior: WorldPos::default(),
         };
@@ -1836,19 +1836,19 @@ mod tests {
     }
 
     /// The placements the overlay holds in `ws`, their loose item and the stolen lots in their blob.
-    type Lying = (PlacementId, RecordId, mw_interaction::LooseItem, Option<Vec<u8>>, sf_world::IndexedPlacement);
+    type Lying = (PlacementId, RecordId, mw_interaction::LooseItem, Option<Vec<u8>>, ol_world::IndexedPlacement);
 
     fn lying(app: &App) -> Vec<Lying> {
         let overlay = app.world().resource::<WorldOverlay>().0.read().unwrap();
         overlay
-            .apply(&ws(), sf_world::Partition::Single, IVec3::default(), &[])
+            .apply(&ws(), ol_world::Partition::Single, IVec3::default(), &[])
             .into_iter()
             .filter(|p| overlay.is_spawned(p.placement.id))
             .map(|p| {
                 let id = p.placement.id;
                 let loose = mw_interaction::LooseItem::decode(overlay.state(id, mw_interaction::LOOSE_STATE_OWNER).unwrap()).unwrap();
                 let mark = overlay.state(id, mw_crime_bevy::STOLEN_MARK.blob).map(<[u8]>::to_vec);
-                (id, p.placement.base.id.clone(), loose, mark, sf_world::IndexedPlacement { placement: p.placement, radius: 0.0 })
+                (id, p.placement.base.id.clone(), loose, mark, ol_world::IndexedPlacement { placement: p.placement, radius: 0.0 })
             })
             .collect()
     }
@@ -1859,7 +1859,7 @@ mod tests {
         let mut c = Count { bag: BTreeMap::new(), floor: BTreeMap::new(), stolen_bag: 0, stolen_floor: 0, armor_health: None };
         for s in &stacks {
             *c.bag.entry(s.item.as_str().to_owned()).or_default() += s.count;
-            if let Some(sf_rpg::AttrValue::Int(h)) = s.attrs.get(&health) {
+            if let Some(ol_rpg::AttrValue::Int(h)) = s.attrs.get(&health) {
                 c.armor_health = Some(*h);
             }
         }
@@ -1869,13 +1869,13 @@ mod tests {
                 c.armor_health = Some(i64::from(h));
             }
             if let Some(blob) = mark {
-                let lots: Vec<(sf_crime::OwnerKey, sf_crime::Lot)> = postcard::from_bytes(&blob[1..]).unwrap();
+                let lots: Vec<(ol_crime::OwnerKey, ol_crime::Lot)> = postcard::from_bytes(&blob[1..]).unwrap();
                 c.stolen_floor += lots.iter().map(|(_, l)| l.count).sum::<u32>();
             }
         }
         c.stolen_bag = app
             .world()
-            .resource::<sf_crime_bevy::StolenLedgers>()
+            .resource::<ol_crime_bevy::StolenLedgers>()
             .get(PlayerId::HOST)
             .map_or(0, |l| l.stolen_count(&RecordId::new("misc_bottle")));
         c
@@ -1915,10 +1915,10 @@ mod tests {
     /// dagger are put down, saved, loaded into a fresh app, taken back, saved, loaded again. The total of every item, the
     /// stolen pieces and the condition are the same at every step. With `leave_the_area`, the cell is unloaded and loaded
     /// again from the overlay between the load and the take (headless: `ActivePlacements` and the overlay's `apply`, the
-    /// two ends of the streaming's spawn and deactivate; the streaming itself is `sf_world_bevy` `tests.rs`
+    /// two ends of the streaming's spawn and deactivate; the streaming itself is `ol_world_bevy` `tests.rs`
     /// `reload_resident_respawns_cells_from_the_loaded_overlay`).
     fn drop_round_trip(name: &str, leave_the_area: bool) {
-        use sf_crime::{OwnerKey, Taken};
+        use ol_crime::{OwnerKey, Taken};
         let root = temp_root(name);
         let db = drop_db();
         let (bottle, dagger) = (RecordId::new("misc_bottle"), RecordId::new("iron_cuirass"));
@@ -1926,8 +1926,8 @@ mod tests {
         let (bottles, worn) = {
             let mut rpg = app.world_mut().resource_mut::<Rpg>();
             let rules = mw_rpg::MwEquipRules::from_records(rpg.records());
-            let attrs = sf_rpg::Attrs::new().with(mw_rpg::ATTR_HEALTH, sf_rpg::AttrValue::Int(120));
-            let bottles = rpg.state.pc.loadout.add(bottle.clone(), 5, sf_rpg::Attrs::new()).unwrap();
+            let attrs = ol_rpg::Attrs::new().with(mw_rpg::ATTR_HEALTH, ol_rpg::AttrValue::Int(120));
+            let bottles = rpg.state.pc.loadout.add(bottle.clone(), 5, ol_rpg::Attrs::new()).unwrap();
             let worn = rpg.state.pc.loadout.add(dagger.clone(), 1, attrs).unwrap();
             rules.equip(&mut rpg.state.pc.loadout, worn).unwrap();
             (bottles, worn)
@@ -1942,7 +1942,7 @@ mod tests {
             currency: false,
             victim_dead: false,
         };
-        assert!(app.world_mut().resource_mut::<sf_crime_bevy::StolenLedgers>().of_mut(PlayerId::HOST).record_taken(stolen));
+        assert!(app.world_mut().resource_mut::<ol_crime_bevy::StolenLedgers>().of_mut(PlayerId::HOST).record_taken(stolen));
         let start = count(&app);
         let all = |c: &Count| (c.total("misc_bottle"), c.total("iron_cuirass"), c.stolen_bag + c.stolen_floor, c.armor_health);
         assert_eq!(all(&start), (5, 1, 2, Some(120)));
@@ -2004,7 +2004,7 @@ mod tests {
     /// Makes a potion called `name` and puts one in the player's bag.
     fn make(app: &mut App, name: &str) -> RecordId {
         let id = mw_rpg_bevy::created::get_or_create(app.world_mut(), "ALCH", "potion", &brew(name)).unwrap();
-        app.world_mut().resource_mut::<Rpg>().state.pc.loadout.add(id.clone(), 1, sf_rpg::Attrs::new()).unwrap();
+        app.world_mut().resource_mut::<Rpg>().state.pc.loadout.add(id.clone(), 1, ol_rpg::Attrs::new()).unwrap();
         id
     }
 
@@ -2059,8 +2059,8 @@ mod tests {
         use mw_game_core::player::HOST_KEY;
         use mw_rpg_bevy::alchemy::{self, AlchemyEvent, AlchemyOpen, AlchemyRequest, AlchemySession};
         use mw_rpg_bevy::effects::test_records;
-        use sf_stats_bevy::sf_stats::{CauseKind, StatOp, StatOwner};
-        use sf_stats_bevy::{StatCommand, StatTableRes};
+        use ol_stats_bevy::ol_stats::{CauseKind, StatOp, StatOwner};
+        use ol_stats_bevy::{StatCommand, StatTableRes};
         use tes3::esp::{Alchemy, Apparatus, ApparatusData, EffectId, Ingredient, IngredientData, MagicEffect, MagicEffectData};
         let root = temp_root("brewed");
         let mut db = test_records::db(&[]);
@@ -2091,7 +2091,7 @@ mod tests {
         let table = app.world().resource::<StatTableRes>().0.clone();
         let ops = ["alchemy", "intelligence", "luck"].map(|k| StatOp::SetBase { stat: table.find(k).unwrap(), value: 100.0 });
         app.world_mut().write_message(StatCommand::new(StatOwner::Player(HOST_KEY), CauseKind::Debug, ops.to_vec()));
-        let stacks = ["mortar", "leaf", "root"].map(|i| app.world_mut().resource_mut::<Rpg>().state.pc.loadout.add(RecordId::new(i), 2, sf_rpg::Attrs::new()).unwrap());
+        let stacks = ["mortar", "leaf", "root"].map(|i| app.world_mut().resource_mut::<Rpg>().state.pc.loadout.add(RecordId::new(i), 2, ol_rpg::Attrs::new()).unwrap());
         app.update();
         app.update();
         app.world_mut().write_message(AlchemyOpen { player: PlayerId::HOST });
@@ -2124,9 +2124,9 @@ mod tests {
         use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
         use mw_rpg_bevy::created::get_or_create;
         use mw_rpg_bevy::worn::WornSettings;
-        use sf_effects_bevy::Effects;
-        use sf_stats_bevy::sf_stats::StatOwner;
-        use sf_stats_bevy::{StatTableRes, Stats};
+        use ol_effects_bevy::Effects;
+        use ol_stats_bevy::ol_stats::StatOwner;
+        use ol_stats_bevy::{StatTableRes, Stats};
         use tes3::esp::{AttributeId2, Clothing, ClothingType, Effect, EffectId2, EffectRange, EnchantType, Enchanting, SkillId2};
 
         let root = temp_root("worn-created");
@@ -2171,7 +2171,7 @@ mod tests {
         let mut ring = Clothing { enchanting: ench.as_str().into(), ..Default::default() };
         ring.data.clothing_type = ClothingType::Ring;
         let ring = get_or_create(app.world_mut(), "CLOT", "ring", &ring).unwrap();
-        let stack = app.world_mut().resource_mut::<Rpg>().state.pc.loadout.add(ring, 1, sf_rpg::Attrs::new()).unwrap();
+        let stack = app.world_mut().resource_mut::<Rpg>().state.pc.loadout.add(ring, 1, ol_rpg::Attrs::new()).unwrap();
         app.world_mut().write_message(mw_rpg_bevy::item_use::UseItemRequest { player: PlayerId::HOST, stack, slot: None });
         assert_eq!(read(&mut app), (base + 11.0, innate + 1));
         let file = save_file(&mut app);
@@ -2188,7 +2188,7 @@ mod tests {
     fn loading_an_older_save_forgets_created_records() {
         let (root, db) = (temp_root("created-older"), drop_db());
         let mut app = drop_app(root.clone(), &db);
-        sf_save_bevy::capture_baseline(app.world_mut());
+        ol_save_bevy::capture_baseline(app.world_mut());
         let empty = save_file(&mut app);
         let id = make(&mut app, "Tonic");
         let one = save_file(&mut app);
@@ -2197,7 +2197,7 @@ mod tests {
         assert_eq!((make(&mut app, "Other"), called(&app, &id).as_deref()), (id.clone(), Some("Other")), "that game goes on by itself");
         load_file(&mut app, one);
         assert_eq!(called(&app, &id).as_deref(), Some("Tonic"));
-        sf_save_bevy::apply_baseline(app.world_mut()).unwrap();
+        ol_save_bevy::apply_baseline(app.world_mut()).unwrap();
         assert_eq!(called(&app, &id), None);
         assert_eq!(*app.world().resource::<CreatedRecords>().overlay(), sections::RecordOverlay::default());
         let _ = std::fs::remove_dir_all(&root);
@@ -2208,7 +2208,7 @@ mod tests {
     fn a_save_without_the_section_loads() {
         let (root, db) = (temp_root("created-none"), drop_db());
         let mut old = drop_app(root.clone(), &db);
-        old.world_mut().resource_mut::<Rpg>().state.pc.loadout.add(RecordId::new("misc_bottle"), 3, sf_rpg::Attrs::new()).unwrap();
+        old.world_mut().resource_mut::<Rpg>().state.pc.loadout.add(RecordId::new("misc_bottle"), 3, ol_rpg::Attrs::new()).unwrap();
         old.world_mut().remove_resource::<CreatedRecords>();
         let file = save_file(&mut old);
         let has_section = |file: &PathBuf| std::fs::read(file).unwrap().windows(8).any(|w| w == b"\x07records");
@@ -2230,14 +2230,14 @@ mod tests {
         let id = make(&mut app, "Tonic");
         let file = save_file(&mut app);
 
-        let mut bare = sf_records::RecordDb::new();
+        let mut bare = ol_records::RecordDb::new();
         bare.register::<tes3::esp::MiscItem>("MISC").unwrap();
         let mut app = drop_app(root.clone(), &Arc::new(bare));
         load_file(&mut app, file);
         assert_eq!(called(&app, &id), None);
         let file = save_file(&mut app);
 
-        let mut more = sf_records::RecordDb::over(db);
+        let mut more = ol_records::RecordDb::over(db);
         let src = more.add_source("another mod", &[]);
         more.define(src, RecordId::new("p_theirs"), brew("Theirs")).unwrap();
         let mut app = drop_app(root.clone(), &Arc::new(more));
@@ -2254,7 +2254,7 @@ mod tests {
         let mut app = drop_app(root.clone(), &db);
         let id = make(&mut app, "Tonic");
         let file = save_file(&mut app);
-        let mut more = sf_records::RecordDb::over(db);
+        let mut more = ol_records::RecordDb::over(db);
         let src = more.add_source("a mod", &[]);
         more.define(src, id.clone(), brew("Theirs")).unwrap();
         let mut app = drop_app(root.clone(), &Arc::new(more));
@@ -2313,8 +2313,8 @@ mod tests {
     /// a keyed NPC's scripted `AITravel` stack comes back exactly.
     #[test]
     fn a_scripted_travel_stack_round_trips_and_a_save_without_ai_loads_none() {
-        use sf_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, ModernPolicy};
-        use sf_ai_bevy::AiDirectives;
+        use ol_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, ModernPolicy};
+        use ol_ai_bevy::AiDirectives;
 
         let root = temp_root("ai");
         let mut app = bare_app(root.clone());
@@ -2414,18 +2414,18 @@ mod tests {
                 Location::new(WorldspaceId::new("made_up_hall"), WorldPos::from_f64(bevy_math::DVec3::new(12.0, 1.5, -4.0))),
             )]),
         };
-        assert_eq!(sf_save_bevy::sf_save::encode(&save), v1);
-        assert_eq!(sf_save_bevy::sf_save::decode::<FollowEndsSave>(v1).expect("v1 reads"), save);
+        assert_eq!(ol_save_bevy::ol_save::encode(&save), v1);
+        assert_eq!(ol_save_bevy::ol_save::decode::<FollowEndsSave>(v1).expect("v1 reads"), save);
     }
 
     /// A piece of furniture held in the air when the game is saved stands on the floor below after the load.
     #[test]
     fn furniture_in_the_hands_is_on_the_floor_after_a_load() {
         use bevy_app::FixedUpdate;
-        use sf_interaction_bevy::{Furniture, InteractionPlugin, LoosenFurniture};
-        use sf_physics_bevy::sf_physics::{BodyDesc, Layer, ShapeRef};
-        use sf_physics_bevy::{Physics, PhysicsStreaming};
-        use sf_world::{Placement, PlacementClass, PlacementFlags, RecordRef};
+        use ol_interaction_bevy::{Furniture, InteractionPlugin, LoosenFurniture};
+        use ol_physics_bevy::ol_physics::{BodyDesc, Layer, ShapeRef};
+        use ol_physics_bevy::{Physics, PhysicsStreaming};
+        use ol_world::{Placement, PlacementClass, PlacementFlags, RecordRef};
 
         const STOOL: PlacementId = PlacementId(80);
         let root = temp_root("furniture");
@@ -2465,7 +2465,7 @@ mod tests {
     fn scripted_weather_and_the_seed_round_trip() {
         let root = temp_root("weather");
         let mut app = bare_app(root.clone());
-        let mut state = sf_weather_bevy::sf_weather::WeatherState::new(0xBEEF);
+        let mut state = ol_weather_bevy::ol_weather::WeatherState::new(0xBEEF);
         assert!(mw_weather::script::change_weather(&mut state, "Bitter Coast Region", 4, 30.5));
         assert!(!state.overrides.is_empty());
         app.insert_resource(WorldWeather(state.clone()));
@@ -2483,7 +2483,7 @@ mod tests {
             eprintln!("no Morrowind install detected; skipping");
             return;
         };
-        let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).unwrap().vfs;
+        let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).unwrap().vfs;
         let db = Arc::new(mw_records::load(&vfs, &install.game_files()).unwrap().db);
         let barrel = RecordId::new("chargen barrel fatigue");
         let quest = RecordId::new("ms_fargothring");
@@ -2508,7 +2508,7 @@ mod tests {
         let mut app = app(root.clone(), rpg);
         app.world().resource::<WorldOverlay>().0.write().unwrap().remove(TAKEN);
         // Day 3, 18:00 (clock.md: integer game ms).
-        app.world_mut().resource_mut::<GameClock>().now = sf_sky_bevy::GameInstant(3 * 86_400_000 + 64_800_000);
+        app.world_mut().resource_mut::<GameClock>().now = ol_sky_bevy::GameInstant(3 * 86_400_000 + 64_800_000);
 
         app.world_mut().write_message(SaveRequest::quick());
         app.update();
@@ -2529,7 +2529,7 @@ mod tests {
         assert!(rpg.state.world.journal.for_quest(&quest).next().is_some(), "journal entries are back");
         assert!(mw_rpg_bevy::inventory::take_all(&mut rpg.state, &db, PlayerId::HOST, BARREL, &barrel, 1).is_empty(), "the barrel stays empty");
         assert!(app.world().resource::<WorldOverlay>().0.read().unwrap().is_removed(TAKEN));
-        assert_eq!(app.world().resource::<GameClock>().now, sf_sky_bevy::GameInstant(3 * 86_400_000 + 64_800_000));
+        assert_eq!(app.world().resource::<GameClock>().now, ol_sky_bevy::GameInstant(3 * 86_400_000 + 64_800_000));
         let _ = std::fs::remove_dir_all(&root);
     }
 
@@ -2540,15 +2540,15 @@ mod tests {
     #[test]
     fn player_and_npc_sheets_round_trip() {
         use bevy_ecs::system::RunSystemOnce;
-        use sf_character_bevy::{Character, CharacterPlacement};
-        use sf_stats_bevy::sf_stats::{Cause, CauseKind, StatOp, StatOwner};
-        use sf_stats_bevy::{StatRules, StatTableRes, Stats};
+        use ol_character_bevy::{Character, CharacterPlacement};
+        use ol_stats_bevy::ol_stats::{Cause, CauseKind, StatOp, StatOwner};
+        use ol_stats_bevy::{StatRules, StatTableRes, Stats};
 
         let Ok((install, _)) = MorrowindInstall::detect(None) else {
             eprintln!("no Morrowind install detected; skipping");
             return;
         };
-        let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).unwrap().vfs;
+        let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).unwrap().vfs;
         let db = Arc::new(mw_records::load(&vfs, &install.game_files()).unwrap().db);
         let root = temp_root("stats");
         let mut app = app(root.clone(), Rpg::new(db.clone()).unwrap());
@@ -2627,11 +2627,11 @@ mod tests {
 
         use bevy_ecs::system::RunSystemOnce;
         use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
-        use sf_character_bevy::{Character, CharacterPlacement};
-        use sf_effects_bevy::sf_effects::{ArgRef, EffectEntry, EffectOp, InstanceFlags, Range, RollSeed, SourceClass, SourceRef};
-        use sf_effects_bevy::{EffectCommand, EffectIds, Effects};
-        use sf_stats_bevy::sf_stats::StatOwner;
-        use sf_stats_bevy::{StatTableRes, Stats};
+        use ol_character_bevy::{Character, CharacterPlacement};
+        use ol_effects_bevy::ol_effects::{ArgRef, EffectEntry, EffectOp, InstanceFlags, Range, RollSeed, SourceClass, SourceRef};
+        use ol_effects_bevy::{EffectCommand, EffectIds, Effects};
+        use ol_stats_bevy::ol_stats::StatOwner;
+        use ol_stats_bevy::{StatTableRes, Stats};
 
         let root = temp_root("effects");
         let db = mw_rpg_bevy::effects::test_records::db(&[("rat", 20)]);
@@ -2653,9 +2653,9 @@ mod tests {
         let rat = spawn_rat(&mut app);
         let (hero, rat_owner) = (StatOwner::Player(HOST_KEY), StatOwner::Actor(ActorKey(rat_at.0)));
 
-        let fortify = sf_effects_bevy::sf_effects::EffectKey::new("FortifyAttribute");
-        let drain = sf_effects_bevy::sf_effects::EffectKey::new("DrainAttribute");
-        let entry = |effect: &sf_effects_bevy::sf_effects::EffectKey, seconds: f32, magnitude: f32| EffectEntry {
+        let fortify = ol_effects_bevy::ol_effects::EffectKey::new("FortifyAttribute");
+        let drain = ol_effects_bevy::ol_effects::EffectKey::new("DrainAttribute");
+        let entry = |effect: &ol_effects_bevy::ol_effects::EffectKey, seconds: f32, magnitude: f32| EffectEntry {
             effect: effect.clone(),
             arg: Some(ArgRef::Stat("strength".into())),
             range: Range::OnSelf,
@@ -2736,10 +2736,10 @@ mod tests {
         use bevy_ecs::system::RunSystemOnce;
         use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
         use mw_rpg_bevy::effects::test_records::{NPC, SIGN};
-        use sf_character_bevy::{Character, CharacterPlacement};
-        use sf_effects_bevy::{EffectIds, Effects};
-        use sf_stats_bevy::sf_stats::StatOwner;
-        use sf_stats_bevy::{StatTableRes, Stats};
+        use ol_character_bevy::{Character, CharacterPlacement};
+        use ol_effects_bevy::{EffectIds, Effects};
+        use ol_stats_bevy::ol_stats::StatOwner;
+        use ol_stats_bevy::{StatTableRes, Stats};
 
         let root = temp_root("abilities");
         let db = mw_rpg_bevy::effects::test_records::spell_db(&[]);
@@ -2813,10 +2813,10 @@ mod tests {
 
         use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
         use mw_rpg_bevy::effects::test_records::{HEAL_SPELL, POOL_ABILITY};
-        use sf_effects_bevy::sf_effects::{EffectEntry, EffectKey, EffectOp, InstanceFlags, Range, RollSeed, SourceClass, SourceRef};
-        use sf_effects_bevy::{EffectCommand, EffectIds, Effects};
-        use sf_stats_bevy::sf_stats::{CauseKind, StatOp, StatOwner};
-        use sf_stats_bevy::{StatCommand, StatTableRes, Stats};
+        use ol_effects_bevy::ol_effects::{EffectEntry, EffectKey, EffectOp, InstanceFlags, Range, RollSeed, SourceClass, SourceRef};
+        use ol_effects_bevy::{EffectCommand, EffectIds, Effects};
+        use ol_stats_bevy::ol_stats::{CauseKind, StatOp, StatOwner};
+        use ol_stats_bevy::{StatCommand, StatTableRes, Stats};
 
         let root = temp_root("pool-fortify");
         let db = mw_rpg_bevy::effects::test_records::spell_db(&[]);
@@ -2905,11 +2905,11 @@ mod tests {
         use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
         use mw_rpg_bevy::cast::CastRequest;
         use mw_rpg_bevy::effects::test_records::RACE_POWER;
-        use sf_effects_bevy::sf_effects::GameMinutes;
-        use sf_effects_bevy::{EffectClock, EffectIds, Effects};
-        use sf_rpg::PlayerId;
-        use sf_stats_bevy::sf_stats::StatOwner;
-        use sf_stats_bevy::{StatTableRes, Stats};
+        use ol_effects_bevy::ol_effects::GameMinutes;
+        use ol_effects_bevy::{EffectClock, EffectIds, Effects};
+        use ol_rpg::PlayerId;
+        use ol_stats_bevy::ol_stats::StatOwner;
+        use ol_stats_bevy::{StatTableRes, Stats};
 
         let root = temp_root("power-recharge");
         let db = mw_rpg_bevy::effects::test_records::spell_db(&[]);
@@ -2959,14 +2959,14 @@ mod tests {
     /// DQ-4b2a's fixture: `dq_start` (journals `dq_q` 10 once, guarded by its local `done`) on
     /// the start list (`SSCR`), the `dq_q` journal with its stage 10; `with_script: false` drops
     /// the script record (content changed since the save).
-    fn script_records(with_script: bool) -> sf_records::RecordDb {
+    fn script_records(with_script: bool) -> ol_records::RecordDb {
         script_records_in(with_script).0
     }
 
     /// [`script_records`] and its source, for fixtures that add to it.
-    fn script_records_in(with_script: bool) -> (sf_records::RecordDb, sf_records::SourceId) {
+    fn script_records_in(with_script: bool) -> (ol_records::RecordDb, ol_records::SourceId) {
         use tes3::esp::{Dialogue, DialogueInfo, DialogueType2, Script, StartScript};
-        let mut db = sf_records::RecordDb::new();
+        let mut db = ol_records::RecordDb::new();
         mw_records::register_kinds(&mut db).unwrap();
         let src = db.add_source("test", &[]);
         if with_script {
@@ -2998,7 +2998,7 @@ End
     /// [`script_records`] with its global, plus DQ-5b1's local shape: `dq_obj` (counts its runs
     /// in its local `n`) on the container `dq_chest`, chest [`NEAR`] in exterior (0, 0), [`FAR`]
     /// in (5, 5); `with_local: false` drops `dq_obj`'s record (the chests still name it).
-    fn local_records(with_local: bool) -> sf_records::RecordDb {
+    fn local_records(with_local: bool) -> ol_records::RecordDb {
         use tes3::esp::{Cell, Container, Reference, Script};
         let (mut db, src) = script_records_in(true);
         if with_local {
@@ -3035,7 +3035,7 @@ End
     }
 
     /// A fresh new game over `db`: its `Rpg` and its globals (start list started, nothing run).
-    fn new_game(app: &mut App, db: &Arc<sf_records::RecordDb>) {
+    fn new_game(app: &mut App, db: &Arc<ol_records::RecordDb>) {
         let mut rpg = Rpg::new(db.clone()).unwrap();
         app.insert_resource(GlobalScripts::new_game(&mut rpg)).insert_resource(rpg);
     }
@@ -3181,7 +3181,7 @@ End
         let db = Arc::new(local_records(true));
         let start = RegionCell::Exterior(0, 0);
         let mut old = App::new();
-        old.add_plugins(SfSavePlugin { config: SaveConfig { root: root.clone(), background: false, ..Default::default() } });
+        old.add_plugins(OlSavePlugin { config: SaveConfig { root: root.clone(), background: false, ..Default::default() } });
         old.add_save_section(SaveSection::value(
             SectionKey::new(OWNER, SCRIPTS).expect("valid key"),
             1,
@@ -3252,13 +3252,13 @@ End
         use mw_walkers_bevy::physics::{Dead, Kill, kills};
         use mw_walkers_bevy::poses::{ActorPoseHook, ResidentActors};
         use mw_walkers_bevy::walkers::ActorSpace;
-        use sf_character_bevy::death::{CharacterDied, DeathFact, DiedBefore, death_of, mark_died_before};
-        use sf_character::Readiness;
-        use sf_character_bevy::{Character, CharacterBody, CharacterPlacement, CharacterReadiness, OutfitCacheKey, SmoothBodies};
-        use sf_coords::{WorldPos, WorldTransform};
-        use sf_rpg::{Attrs, CharacterRpg};
-        use sf_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, RecordRef, WorldspaceId};
-        use sf_world_bevy::{ActivateCx, PlacementSpawner, SpawnCx, WorldspaceRoot};
+        use ol_character_bevy::death::{CharacterDied, DeathFact, DiedBefore, death_of, mark_died_before};
+        use ol_character::Readiness;
+        use ol_character_bevy::{Character, CharacterBody, CharacterPlacement, CharacterReadiness, OutfitCacheKey, SmoothBodies};
+        use ol_coords::{WorldPos, WorldTransform};
+        use ol_rpg::{Attrs, CharacterRpg};
+        use ol_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, RecordRef, WorldspaceId};
+        use ol_world_bevy::{ActivateCx, PlacementSpawner, SpawnCx, WorldspaceRoot};
 
         /// The pose hook's inner spawner: spawns nothing.
         struct Nothing;
@@ -3276,9 +3276,9 @@ End
         let dressed = |app: &mut App, p: PlacementId, rig: Vec3| {
             let world = app.world_mut();
             let root = world.spawn((WorldspaceRoot { id: ws.clone(), layer: 0 }, Transform::IDENTITY)).id();
-            let (coord, local) = sf_world_bevy::to_grid(fell_at);
+            let (coord, local) = ol_world_bevy::to_grid(fell_at);
             let cell = world.spawn((coord, local, ChildOf(root))).id();
-            let key = OutfitCacheKey { skeleton: "meshes/base_anim.nif".into(), outfit: sf_character::OutfitKey(0), lod: 0, shape: 0, bodies: SmoothBodies::default(), roles: false };
+            let key = OutfitCacheKey { skeleton: "meshes/base_anim.nif".into(), outfit: ol_character::OutfitKey(0), lod: 0, shape: 0, bodies: SmoothBodies::default(), roles: false };
             let rig = world.spawn((Transform::from_translation(rig), ChildOf(cell))).id();
             let body = CharacterBody { body: rig, skeleton: key.skeleton.clone(), key, outfit: Arc::default(), meshes: Vec::new(), cloth_joints: Vec::new() };
             let e = world.spawn((Character::record("NPC_", RecordId::new(NPC)), CharacterPlacement(p), body, ActorSpace(ws.clone()), Transform::IDENTITY, ChildOf(cell))).id();
@@ -3289,7 +3289,7 @@ End
         let root = temp_root("deaths");
         let db = mw_rpg_bevy::effects::test_records::spell_db(&[]);
         let mut app = app(root.clone(), Rpg::new(db.clone()).unwrap());
-        app.insert_resource(sf_world_bevy::OverlayReset { now_ms: 7_000, ..Default::default() })
+        app.insert_resource(ol_world_bevy::OverlayReset { now_ms: 7_000, ..Default::default() })
             .init_resource::<ResidentActors>()
             .add_message::<Kill>()
             .add_message::<CharacterDied>()
@@ -3366,8 +3366,8 @@ End
 
     /// A made-up land with one place at its middle, and what the game's `map_ui` adds of the framework.
     fn map_app(root: PathBuf) -> App {
-        use sf_map::{CompassRule, DiscoverRule, LocKey, MapBook, MapLayer, MapPlace, PlaceKind, Rect2};
-        use sf_records::RecordId;
+        use ol_map::{CompassRule, DiscoverRule, LocKey, MapBook, MapLayer, MapPlace, PlaceKind, Rect2};
+        use ol_records::RecordId;
 
         let id = RecordId::new;
         let layer = MapLayer { id: land(), bounds_m: Rect2::new(Vec2::ZERO, Vec2::splat(1024.0)), reveal_cell_m: None, m_per_px: 4.0, style: id("ink") };
@@ -3391,37 +3391,37 @@ End
             region: None,
             discover: DiscoverRule::Near { radius_m: Some(50.0) },
         };
-        let params = sf_map::MapParams::default();
+        let params = ol_map::MapParams::default();
         let (book, issues) = MapBook::build([(land().0, layer)], [(id("spot"), kind)], [(id("mill"), place)], [], [], &params);
         assert_eq!(issues, []);
         let mut app = bare_app(root);
-        app.add_plugins(sf_map_bevy::MapPlugin).insert_resource(sf_map_bevy::MapBookRes(book));
+        app.add_plugins(ol_map_bevy::MapPlugin).insert_resource(ol_map_bevy::MapBookRes(book));
         app
     }
 
     const MILL: Vec2 = Vec2::splat(500.0);
 
-    fn land() -> sf_map::MapLayerId {
-        sf_map::MapLayerId::new("made.up.land")
+    fn land() -> ol_map::MapLayerId {
+        ol_map::MapLayerId::new("made.up.land")
     }
 
     fn explore(app: &mut App, at: Vec2) {
-        app.world_mut().resource_mut::<sf_map_bevy::MapMarks>().here = Some(sf_map_bevy::MapSpot { layer: land(), at });
-        app.world_mut().resource_mut::<sf_map_bevy::MapExplorers>().set(PlayerId::HOST, land(), at);
+        app.world_mut().resource_mut::<ol_map_bevy::MapMarks>().here = Some(ol_map_bevy::MapSpot { layer: land(), at });
+        app.world_mut().resource_mut::<ol_map_bevy::MapExplorers>().set(PlayerId::HOST, land(), at);
         app.world_mut().run_schedule(FixedUpdate);
     }
 
     /// Whether the mill is known, and whether the land at `at` is uncovered.
     fn known(app: &App, at: Vec2) -> (bool, bool) {
-        let map = app.world().resource::<sf_map_bevy::MapRevealRes>().0.player(PlayerId::HOST);
+        let map = app.world().resource::<ol_map_bevy::MapRevealRes>().0.player(PlayerId::HOST);
         map.map_or((false, false), |m| (!m.places.is_empty(), m.is_revealed(&land(), at)))
     }
 
     fn nothing_known(app: &mut App) {
         app.world_mut().run_schedule(FixedUpdate);
         let world = app.world();
-        assert_eq!(*world.resource::<sf_map_bevy::MapRevealRes>(), sf_map_bevy::MapRevealRes::default(), "nobody stamps the old place either");
-        assert_eq!(*world.resource::<sf_map_bevy::MapMarks>(), sf_map_bevy::MapMarks::default());
+        assert_eq!(*world.resource::<ol_map_bevy::MapRevealRes>(), ol_map_bevy::MapRevealRes::default(), "nobody stamps the old place either");
+        assert_eq!(*world.resource::<ol_map_bevy::MapMarks>(), ol_map_bevy::MapMarks::default());
     }
 
     #[test]
@@ -3429,12 +3429,12 @@ End
         let root = temp_root("map");
         let mut app = map_app(root.clone());
         app.update();
-        sf_save_bevy::capture_baseline(app.world_mut());
+        ol_save_bevy::capture_baseline(app.world_mut());
         explore(&mut app, MILL);
         assert_eq!(known(&app, MILL), (true, true));
         let file = save_file(&mut app);
 
-        sf_save_bevy::apply_baseline(app.world_mut()).unwrap();
+        ol_save_bevy::apply_baseline(app.world_mut()).unwrap();
         nothing_known(&mut app);
 
         // Loaded over a game that walked elsewhere: the saved map, not both.
@@ -3445,20 +3445,20 @@ End
         app.world_mut().run_schedule(FixedUpdate);
         assert_eq!(known(&app, MILL), (true, true));
         assert_eq!(known(&app, far), (true, false));
-        let map = app.world().resource::<sf_map_bevy::MapRevealRes>().0.player(PlayerId::HOST).unwrap();
+        let map = app.world().resource::<ol_map_bevy::MapRevealRes>().0.player(PlayerId::HOST).unwrap();
         assert_eq!(map.last_stamp, Some((land(), MILL)), "where the arrow goes when this is a load indoors");
         let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]
     fn a_pin_survives_save_and_load() {
-        use sf_map::{MapCommand, NewPin, PinOp};
+        use ol_map::{MapCommand, NewPin, PinOp};
         let root = temp_root("map-pin");
         let mut app = map_app(root.clone());
         app.update();
-        let pinned = |app: &App| app.world().resource::<sf_map_bevy::MapRevealRes>().0.player(PlayerId::HOST).map_or_else(Vec::new, |p| p.pins.pins().to_vec());
+        let pinned = |app: &App| app.world().resource::<ol_map_bevy::MapRevealRes>().0.player(PlayerId::HOST).map_or_else(Vec::new, |p| p.pins.pins().to_vec());
         let ask = |app: &mut App, op| {
-            app.world_mut().write_message(sf_map_bevy::MapCommandMsg(MapCommand::Pin(PlayerId::HOST, op)));
+            app.world_mut().write_message(ol_map_bevy::MapCommandMsg(MapCommand::Pin(PlayerId::HOST, op)));
             app.world_mut().run_schedule(FixedUpdate);
         };
         let new = |pos| PinOp::Add(NewPin { layer: land(), pos, icon: RecordId::new("dot"), text: None, tracked: false });

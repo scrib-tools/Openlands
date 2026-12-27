@@ -1,6 +1,6 @@
 [package]
-name = "sf_character"
-description = "Bevy-free character core for superfargoth: humanoid rig, rig maps (auto-map, auto-align), body slots, parts and wearables, outfit resolution"
+name = "ol_character"
+description = "Bevy-free character core for openlands: humanoid rig, rig maps (auto-map, auto-align), body slots, parts and wearables, outfit resolution"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -12,13 +12,13 @@ doctest = false
 blake3.workspace = true
 glam = { workspace = true, features = ["serde"] }
 serde.workspace = true
-sf_anim.workspace = true
+ol_anim.workspace = true
 # Closest-point queries (BVH) for smooth-body weight transfer and metrics.
 parry3d = { workspace = true, optional = true }
 # Cooked parts for outfit assembly.
-sf_model.workspace = true
-sf_records.workspace = true
-sf_vfs.workspace = true
+ol_model.workspace = true
+ol_records.workspace = true
+ol_vfs.workspace = true
 thiserror.workspace = true
 
 [features]
@@ -28,7 +28,7 @@ smooth = ["dep:parry3d"]
 [dev-dependencies]
 # The framework's glTF skeleton importer reads the CC0 rig fixtures in tests/data; the BVH importer feeds
 # tests/bvh_retarget.rs.
-sf_anim = { workspace = true }
+ol_anim = { workspace = true }
 ron.workspace = true
 serde_json.workspace = true
 

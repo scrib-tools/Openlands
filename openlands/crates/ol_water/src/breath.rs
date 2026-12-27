@@ -9,7 +9,7 @@
 //! refill over [`BreathParams::refill_s`] is the modern side; `refill_s = 0` is the classic
 //! instant refill.
 
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 use crate::query::Immersion;
 
@@ -47,7 +47,7 @@ pub const SUBMERGED_FRACTION: Def<f32> = gp(def!("swim.breath.submerged_fraction
     .source(Source::Reference("OpenMW swim height test, apps/openmw/mwworld/worldimp.cpp:2130-2157")));
 
 /// The breath tunables (the game's tunables table registers them, as `swim::TUNABLES`).
-pub const TUNABLES: &[&dyn sf_tunables::AnyDef] =
+pub const TUNABLES: &[&dyn ol_tunables::AnyDef] =
     &[&HOLD_S, &REFILL_S, &DAMAGE_PER_S, &SUBMERGED_FRACTION];
 
 /// The breath rule's settings. Every value is a tunable (`tunables.md`): unit and range in its doc.

@@ -8,15 +8,15 @@ use bevy_app::{App, FixedUpdate};
 use bevy_ecs::message::Messages;
 use bevy_ecs::prelude::*;
 use glam::DVec3;
-use sf_ai::{
+use ol_ai::{
     ActorKey, ExecGait, OperatorKind, Operators, PathFailure, PathState, leg_operators, register_move_operators,
 };
-use sf_controller::MoverParams;
-use sf_controller_bevy::{MoveIntent, Mover};
-use sf_coords::WorldPos;
-use sf_nav::{DoorState, LinkKind, LinkSide, RouteLeg};
-use sf_nav_bevy::NavDoorStates;
-use sf_world::{LinkId, Location, WorldspaceId};
+use ol_controller::MoverParams;
+use ol_controller_bevy::{MoveIntent, Mover};
+use ol_coords::WorldPos;
+use ol_nav::{DoorState, LinkKind, LinkSide, RouteLeg};
+use ol_nav_bevy::NavDoorStates;
+use ol_world::{LinkId, Location, WorldspaceId};
 
 use crate::{AiActor, AiExecPlugin, AiExecutor, AiLinkCrossed, AiSystems, AiTraversing};
 

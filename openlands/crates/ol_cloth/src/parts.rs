@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordId};
+use ol_records::{RecordDb, RecordId};
 
 /// Record kind of a rule that names the cloth in models.
 pub const PARTS_KIND: &str = "sf.cloth.parts";

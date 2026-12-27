@@ -1,16 +1,16 @@
-//! [`build`]: the providers of a record set as `sf_travel` networks (module docs, travel-adapter.md "Networks per provider
+//! [`build`]: the providers of a record set as `ol_travel` networks (module docs, travel-adapter.md "Networks per provider
 //! kind", "Stop identity" and "Operators and replacement").
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use mw_world::convert::{world_pos, world_transform};
 use mw_world::ids::{exterior, interior, placement_id};
-use sf_ids::ActorKey;
-use sf_records::{RecordDb, RecordId, SourceId};
-use sf_travel::{
+use ol_ids::ActorKey;
+use ol_records::{RecordDb, RecordId, SourceId};
+use ol_travel::{
     OperatorSlot, OperatorStatus, PathRef, Pose, Stop, StopKey, TravelNetwork, TravelRoute, distances_m, estimate_length_m,
 };
-use sf_world::{Location, PlacementId, WorldspaceId};
+use ol_world::{Location, PlacementId, WorldspaceId};
 use tes3::esp::{Bodypart, BodypartId, BodypartFlags, BodypartType, Cell, Class, Npc, NpcData, NpcFlags, Reference, Region};
 
 use super::{Fallback, MwTravelParams, OPERATOR_PREFIX, STOP_PREFIX, TAG_PROVIDER_INTERIOR, TravelKind, kinds};
@@ -27,7 +27,7 @@ pub struct TravelOptions {
 
 impl Default for TravelOptions {
     fn default() -> Self {
-        Self { modern: super::ROUTE_TIME.default_value(), params: MwTravelParams::default(), detour_ratio: sf_travel::DETOUR_RATIO.default_value() }
+        Self { modern: super::ROUTE_TIME.default_value(), params: MwTravelParams::default(), detour_ratio: ol_travel::DETOUR_RATIO.default_value() }
     }
 }
 
@@ -109,7 +109,7 @@ pub struct TravelBuild {
 
 impl TravelBuild {
     /// Defines the networks and the templates as records of `source`.
-    pub fn define(&self, db: &mut RecordDb, source: SourceId) -> Result<(), sf_records::RecordError> {
+    pub fn define(&self, db: &mut RecordDb, source: SourceId) -> Result<(), ol_records::RecordError> {
         for (id, net) in &self.networks {
             db.define(source, id.clone(), net.clone())?;
         }
@@ -459,7 +459,7 @@ pub fn build(db: &RecordDb, opts: &TravelOptions) -> TravelBuild {
             templates.push((template.clone(), template_npc(db, &faces, provs[pi].npc, template.as_str(), s.key.0.as_str())));
             OperatorSlot { template, actor: Some(provs[pi].actor), status: OperatorStatus::Live }
         });
-        net.stops.push(Stop { key: s.key.clone(), arrive: s.arrive.clone(), board: s.board.clone(), place: None, discover: sf_travel::Discover::Always, operator });
+        net.stops.push(Stop { key: s.key.clone(), arrive: s.arrive.clone(), board: s.board.clone(), place: None, discover: ol_travel::Discover::Always, operator });
     }
     for (from, _, route) in routes {
         let net = rows[stops[from].kind].1.network.clone();

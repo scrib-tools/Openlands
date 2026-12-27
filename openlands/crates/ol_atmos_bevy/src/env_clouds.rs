@@ -1,8 +1,8 @@
-// spec: superfargoth/docs/specs/clouds-in-sky-light.md
+// spec: openlands/docs/specs/clouds-in-sky-light.md
 //! Clouds in the sky's environment map (`docs/specs/clouds-in-sky-light.md`): an overcast sky lights the
 //! ground and shows in water, wet ground and metal.
 //!
-//! Bevy writes the clear sky into the camera's environment cube every frame and `sf_sky_bevy` filters it every few frames.
+//! Bevy writes the clear sky into the camera's environment cube every frame and `ol_sky_bevy` filters it every few frames.
 //! Here the low clouds are marched into a small layer of their own, one cube face per frame ([`march`], all six on
 //! the first frame), and laid over the cube right before it is filtered ([`apply`]). From then on the deck's flat stand-in light
 //! ([`DeckShare`] of the flat ambient) is taken off the surfaces that camera sees ([`thin_flat_light`]): they have the
@@ -31,52 +31,52 @@ use bevy_render::render_resource::{
 use bevy_render::renderer::{RenderContext, RenderDevice};
 use bevy_render::{Extract, ExtractSchedule, Render, RenderApp, RenderStartup, RenderSystems};
 use bevy_shader::Shader;
-use sf_render_order_bevy::DeckShare;
-use sf_tunables_bevy::TunablesAppExt;
+use ol_render_order_bevy::DeckShare;
+use ol_tunables_bevy::TunablesAppExt;
 
 /// Faces of a cube.
 pub(crate) const FACES: u32 = 6; // tunables: const (a cube)
 
 /// `sky.clouds.env.enabled`: [`EnvClouds::enabled`].
-// spec: superfargoth/docs/specs/clouds-in-sky-light.md
-pub const CLOUDS_ENV: sf_tunables::Def<bool> = sf_tunables::def!(bool "sky.clouds.env.enabled" = false)
+// spec: openlands/docs/specs/clouds-in-sky-light.md
+pub const CLOUDS_ENV: ol_tunables::Def<bool> = ol_tunables::def!(bool "sky.clouds.env.enabled" = false)
     .help("Clouds are part of the light and the reflections that come from the sky; off = both show a clear sky under any weather")
-    .source(sf_tunables::Source::Industry("Unity HDRP: the volumetric clouds are blended over the sky cube before it is filtered (HDRenderPipeline.VolumetricCloudsSky.cs)"))
-    .group(sf_tunables::Group::Sky)
-    .lifetime(sf_tunables::Lifetime::Live);
+    .source(ol_tunables::Source::Industry("Unity HDRP: the volumetric clouds are blended over the sky cube before it is filtered (HDRenderPipeline.VolumetricCloudsSky.cs)"))
+    .group(ol_tunables::Group::Sky)
+    .lifetime(ol_tunables::Lifetime::Live);
 
 /// `sky.clouds.env.size`: [`EnvClouds::size`].
-pub const CLOUDS_ENV_SIZE: sf_tunables::Def<i64> = sf_tunables::def!(int "sky.clouds.env.size" = 64)
+pub const CLOUDS_ENV_SIZE: ol_tunables::Def<i64> = ol_tunables::def!(int "sky.clouds.env.size" = 64)
     .range(16, 512)
     .help("Pixels along a side of the cube the reflected clouds are drawn in: more = sharper clouds in still water, for more GPU time")
-    .source(sf_tunables::Source::Industry("Unity HDRP: a 256 sky cube (GlobalLightLoopSettings.cs:198), its clouds traced at a quarter of that"))
-    .group(sf_tunables::Group::Sky)
-    .lifetime(sf_tunables::Lifetime::Live);
+    .source(ol_tunables::Source::Industry("Unity HDRP: a 256 sky cube (GlobalLightLoopSettings.cs:198), its clouds traced at a quarter of that"))
+    .group(ol_tunables::Group::Sky)
+    .lifetime(ol_tunables::Lifetime::Live);
 
 /// `sky.clouds.env.steps`: [`EnvClouds::steps`].
-pub const CLOUDS_ENV_STEPS: sf_tunables::Def<i64> = sf_tunables::def!(int "sky.clouds.env.steps" = 24)
+pub const CLOUDS_ENV_STEPS: ol_tunables::Def<i64> = ol_tunables::def!(int "sky.clouds.env.steps" = 24)
     .range(8, 128)
     .help("Samples along each ray through the reflected clouds: fewer = cheaper and coarser")
-    .source(sf_tunables::Source::Guess)
-    .group(sf_tunables::Group::Sky)
-    .lifetime(sf_tunables::Lifetime::Live);
+    .source(ol_tunables::Source::Guess)
+    .group(ol_tunables::Group::Sky)
+    .lifetime(ol_tunables::Lifetime::Live);
 
 /// `sky.clouds.env.flat_share`: [`EnvClouds::flat_share`].
-pub const CLOUDS_ENV_FLAT_SHARE: sf_tunables::Def<f32> = sf_tunables::def!(float "sky.clouds.env.flat_share" = 0.0)
+pub const CLOUDS_ENV_FLAT_SHARE: ol_tunables::Def<f32> = ol_tunables::def!(float "sky.clouds.env.flat_share" = 0.0)
     .range(0.0, 1.0)
-    .unit(sf_tunables::Unit::Ratio)
+    .unit(ol_tunables::Unit::Ratio)
     .help("While the clouds are in the sky's light: how much of the flat light that stood in for them stays on surfaces (0: none, days under clouds are darker; 1: both)")
-    .source(sf_tunables::Source::Industry("Unity HDRP: the ambient probe is made from the cube with the clouds in it, no flat light beside it (SkyManager.cs:1218-1223)"))
-    .group(sf_tunables::Group::Sky)
-    .lifetime(sf_tunables::Lifetime::Live);
+    .source(ol_tunables::Source::Industry("Unity HDRP: the ambient probe is made from the cube with the clouds in it, no flat light beside it (SkyManager.cs:1218-1223)"))
+    .group(ol_tunables::Group::Sky)
+    .lifetime(ol_tunables::Lifetime::Live);
 
 /// The feature switch on [`CLOUDS_ENV`].
-// spec: superfargoth/docs/specs/clouds-in-sky-light.md
-pub const CLOUDS_ENV_SWITCH: sf_tunables::FeatureSwitch = sf_tunables::FeatureSwitch::new(&CLOUDS_ENV)
+// spec: openlands/docs/specs/clouds-in-sky-light.md
+pub const CLOUDS_ENV_SWITCH: ol_tunables::FeatureSwitch = ol_tunables::FeatureSwitch::new(&CLOUDS_ENV)
     .label("Clouds in the sky's light and reflections")
-    .category(sf_tunables::Category::Sky)
-    .effect(sf_tunables::Effect::Hides)
-    .cost(&[sf_tunables::Cost::Gpu("clouds_env"), sf_tunables::Cost::Gpu("clouds_env_apply")])
+    .category(ol_tunables::Category::Sky)
+    .effect(ol_tunables::Effect::Hides)
+    .cost(&[ol_tunables::Cost::Gpu("clouds_env"), ol_tunables::Cost::Gpu("clouds_env_apply")])
     .at(file!(), line!());
 
 /// Clouds in the environment map: the switch and its cost (bound from `sky.clouds.env.*`).

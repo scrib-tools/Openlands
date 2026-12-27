@@ -19,7 +19,7 @@
 //! - Not ported: `OpenMW`'s warning and skip for a pick naming no record (the id is added as
 //!   named, like a plain entry), the restocking refill itself (only the first fill).
 
-use sf_records::{RecordDb, RecordId};
+use ol_records::{RecordDb, RecordId};
 use tes3::esp::{LeveledCreature, LeveledCreatureFlags, LeveledItem, LeveledItemFlags};
 
 use crate::persuasion::splitmix64;

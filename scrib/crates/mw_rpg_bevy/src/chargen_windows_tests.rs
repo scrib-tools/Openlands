@@ -4,9 +4,9 @@
 use std::sync::Arc;
 
 use bevy_app::prelude::*;
-use sf_records::{RecordFormat, apply_record_file};
-use sf_rpg::chargen::ChargenShow;
-use sf_ui_screens::{ChargenIntent, ChargenScreen, ChargenScreenEvent, ChargenWindowsPart, ChargenWindowsScreen};
+use ol_records::{RecordFormat, apply_record_file};
+use ol_rpg::chargen::ChargenShow;
+use ol_ui_screens::{ChargenIntent, ChargenScreen, ChargenScreenEvent, ChargenWindowsPart, ChargenWindowsScreen};
 use tes3::esp::{BodypartData, BodypartFlags, BodypartId, BodypartType, Bodypart, ClassData, ClassFlags, GameSetting, GameSettingValue};
 
 use super::*;

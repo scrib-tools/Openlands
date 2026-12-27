@@ -9,8 +9,8 @@
 //! `dtMergeCorridorStartShortcut`.
 
 use glam::{Vec2, Vec3};
-use sf_coords::WorldPos;
-use sf_world::{Location, WorldspaceId};
+use ol_coords::WorldPos;
+use ol_world::{Location, WorldspaceId};
 
 use crate::{
     AgentClassId, DEFAULT_EXTENT, NavBackend, NavError, NavLinkId, NavPoint, PathResult,
@@ -29,7 +29,7 @@ const VISIBILITY_OVERSHOOT_M: f32 = 0.01;
 // tunables: const (Detour optimizePathVisibility `t > 0.99` clear-ray acceptance)
 const VISIBILITY_CLEAR_T: f32 = 0.99;
 
-/// Corridor maintenance parameters (bound from `ai.nav.corridor.*` tunables in `sf_nav_bevy`).
+/// Corridor maintenance parameters (bound from `ai.nav.corridor.*` tunables in `ol_nav_bevy`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CorridorConfig {
     /// Maximum string-pulled steering corners returned per step.
@@ -49,17 +49,17 @@ pub struct CorridorConfig {
 impl Default for CorridorConfig {
     fn default() -> Self {
         Self {
-            // tunables: const (bound from ai.nav.corridor.max_corners in sf_nav_bevy)
+            // tunables: const (bound from ai.nav.corridor.max_corners in ol_nav_bevy)
             max_corners: 4,
-            // tunables: const (bound from ai.nav.corridor.lookahead_polys in sf_nav_bevy)
+            // tunables: const (bound from ai.nav.corridor.lookahead_polys in ol_nav_bevy)
             lookahead_polys: 10,
-            // tunables: const (bound from ai.nav.corridor.optimize_range_m in sf_nav_bevy)
+            // tunables: const (bound from ai.nav.corridor.optimize_range_m in ol_nav_bevy)
             optimize_range_m: 18.0,
-            // tunables: const (bound from ai.nav.corridor.topology_period_s in sf_nav_bevy)
+            // tunables: const (bound from ai.nav.corridor.topology_period_s in ol_nav_bevy)
             topology_period_s: 0.5,
-            // tunables: const (bound from ai.nav.corridor.repair_drift_m in sf_nav_bevy)
+            // tunables: const (bound from ai.nav.corridor.repair_drift_m in ol_nav_bevy)
             repair_drift_m: 0.75,
-            // tunables: const (bound from ai.nav.corridor.repair_nodes in sf_nav_bevy)
+            // tunables: const (bound from ai.nav.corridor.repair_nodes in ol_nav_bevy)
             repair_nodes: 32,
         }
     }

@@ -15,11 +15,11 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 use bevy_app::App;
 use glam::{Vec2, Vec3};
-use sf_ai::{NoiseKindId, Notify};
-use sf_coords::WorldTransform;
-use sf_nav::DoorState;
-use sf_nav_bevy::{NavDoorStates, NavLinkRules, NavWorldGraph};
-use sf_world::{DoorLink, LinkEnd, LinkId, Location, WorldspaceId};
+use ol_ai::{NoiseKindId, Notify};
+use ol_coords::WorldTransform;
+use ol_nav::DoorState;
+use ol_nav_bevy::{NavDoorStates, NavLinkRules, NavWorldGraph};
+use ol_world::{DoorLink, LinkEnd, LinkId, Location, WorldspaceId};
 
 use super::*;
 use crate::sight_tests::{EYE, PLAYER, app, level, observer, step, wpos};
@@ -109,7 +109,7 @@ fn a_cellar_listener_hears_the_hall_through_the_open_door_by_path_metres() {
     assert_eq!(hear(&mut app, e, footstep(14.9)), None);
     let l = hear(&mut app, e, footstep(15.1)).expect("heard through the opening");
     let cfg = app.world().resource::<AiPerceptionSettings>().awareness;
-    let want = cfg.noise_gain(&sf_ai::HeardNoise {
+    let want = cfg.noise_gain(&ol_ai::HeardNoise {
         source: Some(PLAYER),
         reveals_source: true,
         at: footstep(1.0).at,

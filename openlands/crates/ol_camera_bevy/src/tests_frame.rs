@@ -1,7 +1,7 @@
 //! A page before the camera ([`CameraFrame`]): from both views onto it and back.
 
 use bevy_math::{Quat, Vec3};
-use sf_camera::ViewChoice;
+use ol_camera::ViewChoice;
 
 use crate::tests::{app, camera_mut, pose, root, run, spawn_at};
 use crate::*;

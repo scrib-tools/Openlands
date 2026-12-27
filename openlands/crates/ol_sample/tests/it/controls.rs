@@ -1,11 +1,11 @@
 //! What is the sample's in the controls: a key bound anew, and how far the mouse turns the view.
 
 use bevy::input::mouse::MouseMotion;
-use sf_camera_bevy::PlayerCamera;
-use sf_tunables::SetBy;
-use sf_tunables_bevy::SetTunable;
-use sf_ui::{ActionRef, Device};
-use sf_ui_bevy::UiKeymap;
+use ol_camera_bevy::PlayerCamera;
+use ol_tunables::SetBy;
+use ol_tunables_bevy::SetTunable;
+use ol_ui::{ActionRef, Device};
+use ol_ui_bevy::UiKeymap;
 
 use super::*;
 
@@ -21,7 +21,7 @@ impl Run {
         let before = yaw(self);
         self.app.world_mut().write_message(MouseMotion { delta: Vec2::new(counts, 0.0) });
         self.frames(1);
-        sf_camera::wrap_angle(before - yaw(self))
+        ol_camera::wrap_angle(before - yaw(self))
     }
 }
 

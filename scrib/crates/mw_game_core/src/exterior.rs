@@ -1,9 +1,9 @@
-//! The exterior's shared pieces (`apps/bevyrrowind/src/exterior.rs` holds the systems and the
+//! The exterior's shared pieces (`apps/scrib/src/exterior.rs` holds the systems and the
 //! quality presets' values, `quality_presets`).
 
 use bevy_ecs::component::Component;
 use bevy_ecs::resource::Resource;
-use sf_atmos::{CloudPreset, CloudWeather};
+use ol_atmos::{CloudPreset, CloudWeather};
 
 /// Consecutive frames the capture gate must see CPU settled and no pipeline compiling.
 pub const CAPTURE_STABLE_FRAMES: u32 = 10;
@@ -11,7 +11,7 @@ pub const CAPTURE_STABLE_FRAMES: u32 = 10;
 pub const CAPTURE_TIMEOUT_SECS: f32 = 120.0;
 
 /// Inserted once the start has fully streamed in (`--use-door` and
-/// `BEVYRROWIND_AUTO` wait for it; `--use-door` removes it for each trip).
+/// `SCRIB_AUTO` wait for it; `--use-door` removes it for each trip).
 #[derive(Resource)]
 pub struct Settled;
 
@@ -32,7 +32,7 @@ pub fn pinned_clouds(genus: CloudPreset) -> CloudWeather {
 /// Quality presets (industry-audit.md J1, ROADMAP Next up 4): the level the run starts at, a level of
 /// the overall graphics preset `sf.graphics_preset` (tunables slice T5b). Every value a level decides
 /// (view distance, shadows, lights, post, sky, water, surface, textures, GI) is a tunable its `sg.*`
-/// group writes at the `Preset` layer from the builtin mod's records (`bevyrrowind/base/records/`); the
+/// group writes at the `Preset` layer from the builtin mod's records (`scrib/base/records/`); the
 /// level switches live (the options menu's Graphics page, console `set sf.graphics_preset <level>`, `preset`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Quality {
@@ -46,7 +46,7 @@ pub enum Quality {
 }
 
 impl Quality {
-    pub const ENV: &'static str = "BEVYRROWIND_QUALITY";
+    pub const ENV: &'static str = "SCRIB_QUALITY";
     /// Every level, weakest first.
     pub const ALL: [Self; 5] = [Self::ExtremelyLow, Self::Low, Self::Medium, Self::High, Self::Ultra];
 
@@ -73,7 +73,7 @@ impl Quality {
         }
     }
 
-    /// `--quality`, else `BEVYRROWIND_QUALITY`, else High.
+    /// `--quality`, else `SCRIB_QUALITY`, else High.
     pub fn resolve(flag: Option<Self>) -> Self {
         flag.or_else(|| std::env::var(Self::ENV).ok().and_then(|v| Self::parse(&v))).unwrap_or_default()
     }
@@ -83,7 +83,7 @@ impl Quality {
 mod quality_tests {
     use super::Quality;
 
-    /// `--quality` / `BEVYRROWIND_QUALITY` take the five levels, `extremely-low` spelled either way.
+    /// `--quality` / `SCRIB_QUALITY` take the five levels, `extremely-low` spelled either way.
     #[test]
     fn quality_parses_every_level() {
         for spelling in ["extremely-low", "extremely_low", "Extremely-Low", " extremelylow "] {

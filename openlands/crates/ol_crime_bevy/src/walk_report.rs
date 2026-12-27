@@ -28,18 +28,18 @@ use std::collections::{BTreeMap, BTreeSet};
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time};
-use sf_ai::{DirectiveId, DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, ModernPolicy};
-use sf_ai_bevy::body::AiHurry;
-use sf_ai_bevy::{AiActor, AiCannotReport, AiDirectives, AiFlight, AiHostilities, AiLogicalBody};
-use sf_controller_bevy::{Dormant, Held, Mover};
-use sf_coords::WorldPos;
-use sf_crime::{CrimeId, JurisdictionId, Recognition, Report, ReportEvent, ReportState, ReportTarget};
-use sf_ids::{ActorKey, PlayerId};
-use sf_interaction_bevy::InteractionTick;
-use sf_records::RecordId;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world::{Location, WorldspaceId};
+use ol_ai::{DirectiveId, DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, ModernPolicy};
+use ol_ai_bevy::body::AiHurry;
+use ol_ai_bevy::{AiActor, AiCannotReport, AiDirectives, AiFlight, AiHostilities, AiLogicalBody};
+use ol_controller_bevy::{Dormant, Held, Mover};
+use ol_coords::WorldPos;
+use ol_crime::{CrimeId, JurisdictionId, Recognition, Report, ReportEvent, ReportState, ReportTarget};
+use ol_ids::{ActorKey, PlayerId};
+use ol_interaction_bevy::InteractionTick;
+use ol_records::RecordId;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world::{Location, WorldspaceId};
 
 use crate::arrest::ticks_of;
 use crate::host::CrimeHostSystems;
@@ -49,7 +49,7 @@ use crate::reports::{CrimeLaw, ReportUpdate};
 /// The origin of a walk's directive.
 pub const ORIGIN: &str = "crime.report";
 
-const fn gp<T: sf_tunables::Type>(d: Def<T>) -> Def<T> {
+const fn gp<T: ol_tunables::Type>(d: Def<T>) -> Def<T> {
     d.source(Source::Guess).scope(Scope::Dev).net(Net::Gameplay).lifetime(Lifetime::Live)
 }
 

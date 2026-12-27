@@ -1,14 +1,14 @@
 # Physics tint: short physics-shaped motion over animation
 
 Status (2026-11-26): spec (AN39), nothing built. Rows AN38-AN42 in `docs/roadmaps/anim.md` Stage 6 (decision 10). Research:
-`docs/research/anim-2026-11-26/physics-tint.md` (R§n). Game side: `../../../bevyrrowind/docs/specs/physics-adapter.md`
+`docs/research/anim-2026-11-26/physics-tint.md` (R§n). Game side: `../../../scrib/docs/specs/physics-adapter.md`
 "Physics tint on Delirium (AN39)". Related: [animation.md](animation.md) "LOD and budget", [combat.md](combat.md)
 "Reactions, ragdoll and Delirium", [physics.md](physics.md) "Ragdolls and the animation blend".
 
 **2026-12-03 (owner, Delirium v2): partly superseded.** The framework seam below (types, Bevy layer and provider contract,
 states, gate and cap) stands. The combat use is replaced: every landed blow pushes through Delirium's own hit pipeline on its
 partial ragdoll, with the rules' push (data formula, not tiers), breaking into the takeover at Delirium's hard hit
-(`../../../bevyrrowind/docs/specs/delirium-reactions.md` D2-D3). The old "Hits: bands and combat tiers" table moved to
+(`../../../scrib/docs/specs/delirium-reactions.md` D2-D3). The old "Hits: bands and combat tiers" table moved to
 `archive/physics-tint-history.md`.
 
 **Agent summary.**
@@ -16,7 +16,7 @@ partial ragdoll, with the rules' push (data formula, not tiers), breaking into t
   toward its bodies per region; root, graph, ops and gameplay stay the animation's. Kinds `Stagger`, `Stumble`, `Sway`,
   `Sag`; a baseline limp or drunk gait is never a tint (decision 10). Medium and Large combat hits ask for a `Stagger`
   over their reaction clip (owner 2026-11-26); creatures and beast races play the fallback (no second provider).
-- Framework (`sf_anim::tint`, `sf_anim_bevy::tint`): requests, gate, cap, states, envelopes, fallback. Provider (game):
+- Framework (`ol_anim::tint`, `ol_anim_bevy::tint`): requests, gate, cap, states, envelopes, fallback. Provider (game):
   bodies and `PhysicsPose`.
 - Gate: preset, capable, not held, tier <= A1, distance, cooldown, cap. The cap counts tints plus live takeovers;
   takeovers are never refused and preempt the lowest tint. Refused: the kind's fallback on the same tick; Classic: always.
@@ -28,7 +28,7 @@ partial ragdoll, with the rules' push (data formula, not tiers), breaking into t
   "Performance").
 
 Update 2026-12-01 (owner: "I saw a featurette of a character walking with upper-body damage"): Delirium ships that already.
-Its partial ragdoll (`bevyrrowind/vendor/delirium/src/partial.rs`, `Partial::new(Mode::Legs | Mode::Upper)`: chosen parts
+Its partial ragdoll (`scrib/vendor/delirium/src/partial.rs`, `Partial::new(Mode::Legs | Mode::Upper)`: chosen parts
 keyframed from the clip with root motion, the rest held at a strength and pushed by hits; `Knocked` / `Stumbled` / `Fell` /
 `Recovered` events) runs on our open numbers and is in our vendored copy, unused. AN40b builds the provider on it rather than on
 our own pinned-pelvis follow; AN38's numbers stay the budget (`docs/research/delirium-upstream-2026-12-01.md`).
@@ -45,8 +45,8 @@ creatures and beast races (owner answers 2-3, "Open questions"); wall contacts; 
 ## Today (verified 2026-11-26)
 
 - **Full takeovers only,** through the game resource `RagdollTakeover` (`mw_walkers_bevy/src/physics.rs:341`, kinds
-  `:295-309`), filled with Delirium for human walkers. combat.md:341's `sf_action` `PhysicsTakeover` has no type in
-  `superfargoth/crates` (grep): no framework seam exists yet.
+  `:295-309`), filled with Delirium for human walkers. combat.md:341's `ol_action` `PhysicsTakeover` has no type in
+  `openlands/crates` (grep): no framework seam exists yet.
 - **A takeover is not a tint** (R§3): the root goes `Held`/`Dormant` (`mw_delirium_bevy/src/lib.rs:3-7`), the balancer
   stands the body its own way, floors `min_secs` 0.5 s and `blend_out` 0.5 s (`mw_delirium/src/takeover.rs:123-137`) make
   the shortest hand-back ~1.15 s. Delirium's partial drive (per-joint strength, region masks, pose follow) is unused (R§1).
@@ -55,25 +55,25 @@ creatures and beast races (owner answers 2-3, "Open questions"); wall contacts; 
 - **Step:** `FixedUpdate` 60 Hz, one sequential loop, no cap (lib.rs:626-649); each takeover steps its own agent
   in its own collision world (`mw_delirium/src/takeover.rs:625`), Delirium's `step_group` is never called; gauge
   `DeliriumStats.step_us`.
-- **Physics into animation:** `PhysicsPose { pose, weight, weights }` (`sf_anim_bevy/src/lib.rs:713-735`) goes to
-  `GraphInstance::set_physics` (`sf_anim_graph/src/instance.rs:592-602`), blended per joint in local space as the graph's last
+- **Physics into animation:** `PhysicsPose { pose, weight, weights }` (`ol_anim_bevy/src/lib.rs:713-735`) goes to
+  `GraphInstance::set_physics` (`ol_anim_graph/src/instance.rs:592-602`), blended per joint in local space as the graph's last
   stage, after the ops (`:1032-1049`); history keeps the animated pose (`:996-1006`). `GraphOutput::pose` (`:239-241`) is
   the blended result, so a follow target must be taken before the blend (AN40a adds it).
-- **Tiers:** `AnimLod { tier, forced, significance, pixels }` (`sf_anim_bevy/src/lod.rs:111-133`); A1 runs feet but not
+- **Tiers:** `AnimLod { tier, forced, significance, pixels }` (`ol_anim_bevy/src/lod.rs:111-133`); A1 runs feet but not
   `LookAt` (A0 only).
 - **Cost:** 0.50 ms/step (balance) and 0.78 ms/step (takeover) per body (ledger physics.md, 2026-11-19). Tint paths:
   "Performance".
 
 ## Reuse check
 
-1. **Bevy 0.20:** no physics, no physical animation (our graph is `sf_anim_graph`). We use its `FixedUpdate`, messages,
+1. **Bevy 0.20:** no physics, no physical animation (our graph is `ol_anim_graph`). We use its `FixedUpdate`, messages,
    components and observers.
 2. **Crates (searched 2026-11-26):** no maintained Bevy active-ragdoll crate (`bevy_animation_graph` lists joint-motor pose
    matching as planned, `bevy_dynanim` is not production ready); `bevy_rapier3d` has joint motors only, which our
-   `sf_ragdoll::powered` already turns into stable-PD pose follow (`sf_ragdoll/src/powered.rs:1-13`). Delirium (adopted
+   `ol_ragdoll::powered` already turns into stable-PD pose follow (`ol_ragdoll/src/powered.rs:1-13`). Delirium (adopted
    2026-11-19, Euphoria lineage) has per-joint drives, masks, pose follow and disturbances: the provider for humans.
-3. **Our own:** the seam (scheduling policy no crate offers) and per-kind profiles, shaped like `sf_ragdoll::react::Timeline`
-   (`react.rs:160-198`) without depending on it (`sf_anim` stays physics-free). `sf_ragdoll::powered` is not a planned
+3. **Our own:** the seam (scheduling policy no crate offers) and per-kind profiles, shaped like `ol_ragdoll::react::Timeline`
+   (`react.rs:160-198`) without depending on it (`ol_anim` stays physics-free). `ol_ragdoll::powered` is not a planned
    second provider (owner 2026-11-26, answer 3).
 
 ## Industry comparison
@@ -111,7 +111,7 @@ balancer does not overwrite the followed pose (2.3 degrees mean at 0.5 s) but th
 balancer sinks to the floor (pelvis at 14 % of standing height after 2 s): pose follow drives joint angles only, nothing
 carries the weight. Every tint body is either pinned at the pelvis or stands on a balancer, never neither.
 
-### Types (Bevy-free, `sf_anim::tint`)
+### Types (Bevy-free, `ol_anim::tint`)
 
 ```rust
 pub enum TintKind { Stagger, Stumble, Sway, Sag }
@@ -148,7 +148,7 @@ over `release_s`. Strength is back at 1 before the release starts, so the bodies
 provider's tracking error, "Performance") while the weight leaves, and the weight reaches 0 continuously: no pop. Legs
 use `weight·legs_weight`; the pelvis joint is always weight 0.
 
-### Bevy layer (`sf_anim_bevy::tint`) and the provider contract
+### Bevy layer (`ol_anim_bevy::tint`) and the provider contract
 
 ```rust
 #[derive(Message)] pub struct TintRequested { pub root: Entity, pub request: TintRequest }
@@ -206,7 +206,7 @@ Until `Ready` the envelope clock waits (weight 0) and no fallback plays, so a St
 
 ### Hits: bands and combat tiers
 
-Superseded 2026-12-03: `../../../bevyrrowind/docs/specs/delirium-reactions.md` "D3 Every hit on Delirium's partial ragdoll" (every
+Superseded 2026-12-03: `../../../scrib/docs/specs/delirium-reactions.md` "D3 Every hit on Delirium's partial ragdoll" (every
 reaction tier with the rules' push asks for a `Stagger`; Delirium's `HARD_HIT` promotes). The physics-impulse bands for non-combat
 pushes still apply. Old table: `archive/physics-tint-history.md`.
 
@@ -321,7 +321,7 @@ judges. AN40b prints it per kind on a walking clip. Still to time: the catch-ste
 
 ## Tests
 
-- **Exact (AN40a, `sf_anim` without Bevy, plugin with a fake provider):** `sample` at key times; every state-table row;
+- **Exact (AN40a, `ol_anim` without Bevy, plugin with a fake provider):** `sample` at key times; every state-table row;
   gate order; 6 requests at cap 4 give 4 Active, 2 `Refused(Cap)` and 2 `TintFallbackPlay` on the same tick; a takeover
   over the cap preempts the lowest score; cooldown; refresh clamp; promotion; unload; Classic refuses all; same inputs on
   the same ticks give the same states.
@@ -347,7 +347,7 @@ Large intensity at 0 is the clip alone, the A/B arm.)
 | ID | Deliverable + test | Crates | Depends | Verify |
 |---|---|---|---|---|
 | AN38 | measurement test (list in "Performance"); a (A, B, F) 39628390, b (C, D, E, G, N = 2) 37041235 and c (pose error) 8663e3a7 done; d (group step, start cost) and e (N = 3-7 grouped, p99 at 4 again, provider fan-out at 1-5; 5537595b) measured, one run each | `mw_delirium` tests | - | `cargo test -p mw_delirium --release -- --ignored`; ledger |
-| AN40a | seam: types, `sample`, `TintBook`, plugin sets, `TintTarget`, fallback messages; exact tests with a fake provider | `sf_anim`, `sf_anim_bevy` | AN39 | `cargo test -p sf_anim -p sf_anim_bevy` (exact cap) |
+| AN40a | seam: types, `sample`, `TintBook`, plugin sets, `TintTarget`, fallback messages; exact tests with a fake provider | `ol_anim`, `ol_anim_bevy` | AN39 | `cargo test -p ol_anim -p ol_anim_bevy` (exact cap) |
 | AN40b | Delirium provider: pinned pelvis for every kind, one task per agent on the task pool (one agent inline; no `step_group`), pre-built agent pool; sanity tests; the cap's count test | `mw_delirium`, `mw_delirium_bevy` | AN38, AN40a | `cargo test -p mw_delirium -p mw_delirium_bevy` (no NaN, floor, rest, also with four tints as tasks); `#[ignore = "measurement"]` step ms at N = 1-8 on the real pool: every count to 5 inside 2.0 / 2.7 ms moves `cap` to 5 |
 | AN41a | hit triggers: Medium and Large tiers and the impulse band -> `Stagger` | `mw_combat`, `mw_walkers_bevy` | AN40b, AN22 | `cargo test -p mw_combat -p mw_walkers_bevy` (exact) |
 | AN41b | state triggers: injury, alcohol, fatigue -> `Stumble`, `Sway`, `Sag`; scene `anim-tint` | `mw_walkers_bevy` | AN41a | exact tests; owner ANIM-14 |
@@ -369,13 +369,13 @@ explains C's drift: `Sway` on balanced legs (provider data).
 
 ## As built
 
-**AN40a (2026-12-01).** `sf_anim::tint` (types, `sample`, `gate`, `TintBook`, 44 tunables `anim.tint.*` in `TUNABLES`,
-game catalog `sf_anim::tint`), `sf_anim_bevy::tint` (`TintPlugin`: messages, `TintSystems`, `TintConfig` bound from the
-store, `Tints` book resource; `TintTarget` copied after Evaluate), `sf_anim_graph` `GraphOutput::animated` (the pose before
+**AN40a (2026-12-01).** `ol_anim::tint` (types, `sample`, `gate`, `TintBook`, 44 tunables `anim.tint.*` in `TUNABLES`,
+game catalog `ol_anim::tint`), `ol_anim_bevy::tint` (`TintPlugin`: messages, `TintSystems`, `TintConfig` bound from the
+store, `Tints` book resource; `TintTarget` copied after Evaluate), `ol_anim_graph` `GraphOutput::animated` (the pose before
 the physics stage, kept only while a physics input blends). Differences from "Design", and why:
 - **Root = the entity with the `Animator`** (the body; on a fighter or a dummy it is not the action root): `ActiveTint`,
   `TintTarget`, the provider's `PhysicsPose` and the gate's `AnimLod` sit together; hosts map their character to it.
-- `TintImpulse.point` is **relative to that entity** (world axes): `sf_anim` carries no `WorldPos`.
+- `TintImpulse.point` is **relative to that entity** (world axes): `ol_anim` carries no `WorldPos`.
 - **Held** = a `PhysicsPose` with weight > 0 on a root with no `ActiveTint` (a takeover or ragdoll shows it), so the
   framework needs no controller type. Root motion keeps running while `ActiveTint` is present (`apply_root_and_events`).
 - Added: `Refusal::Busy` (another kind at an equal or higher priority is running; the state table left it open),
@@ -386,9 +386,9 @@ the physics stage, kept only while a physics input blends). Differences from "De
   the current sample; an early end releases from it. Profiles come from the tunables (`TintConfig.set`), not a RON
   asset; the fallback is `Additive { slot: "tint.fallback.<kind>" }` for every kind (an unmapped slot plays the kick).
 - Tier A3 or the preset off ends a tint at once (`OffScreen`); past `max_tier` or `max_distance_m + hysteresis` it
-  releases (`Time`). Tests: `sf_anim` `tint_tests` (exact, 11), `sf_anim_bevy` `tint_tests` (fake provider, 6).
-- Hurt volumes do not follow the tinted pose: `sf_combat::HurtShape` is a capsule in the root frame built from the
-  mover's (`sf_combat/src/shape.rs:58-66`), never a pose (checked by reading, no bug to log).
+  releases (`Time`). Tests: `ol_anim` `tint_tests` (exact, 11), `ol_anim_bevy` `tint_tests` (fake provider, 6).
+- Hurt volumes do not follow the tinted pose: `ol_combat::HurtShape` is a capsule in the root frame built from the
+  mover's (`ol_combat/src/shape.rs:58-66`), never a pose (checked by reading, no bug to log).
 
 **AN40b (2026-12-01): the provider is Delirium's partial ragdoll, not the pinned-pelvis follow ("Design", "Performance"
 still describe G; this replaces it as the contract).** Why: upstream's `partial.rs` (`Mode::Legs`) keyframes the legs and
@@ -431,14 +431,14 @@ for it. Differences from "Design", and why:
 - **The player gets no request** (owner answer 2: no tint on the player's own body before AN42), so no fallback kick
   either: the player's reactions are unchanged. Beast races and creatures are asked; the provider has no body for them,
   `Unsupported`, and they play the fallback (owner rule).
-- **The fallback kick is the framework's** (`sf_anim_bevy::tint::play_fallback`, in Admit after `admit`): a refused
+- **The fallback kick is the framework's** (`ol_anim_bevy::tint::play_fallback`, in Admit after `admit`): a refused
   request with a blow kicks the root's graph `HitReact` springs at the blow (model frame), strength = intensity (x the
   gain of a `HitReact` fallback). `Additive` fallback slots are not mapped to layers yet (AN41c), so every refused blow is
   the kick; any host's request gets it, no host code.
 - Walkers' physics-impact band (`band.min_ns`..`band.max_ns`) is not wired yet (optional in this row; today's push
   takeover stays).
 - Tests: `mw_combat` `tint` (tiers, intensity 0), `mw_player_bevy` `hit_tint` (request shape, the store's override
-  reaches the trigger), `sf_anim_bevy` `a_refused_blow_kicks_the_hit_react_springs`, and the reachability test
+  reaches the trigger), `ol_anim_bevy` `a_refused_blow_kicks_the_hit_react_springs`, and the reachability test
   `mw_delirium_bevy/tests/tint_hit.rs` over the real path except the hit's source and the clip: the real `base_anim.nif`
   skeleton (rest-pose idle), a fighter (`ActionBody` + `CharacterBody`) marked capable, pool built off the frame, a written
   Large `HitLanded` -> the trigger -> Admit -> `provide` (one pooled agent taken, `Ready`, never `Failed`) -> `show`

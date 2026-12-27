@@ -13,15 +13,15 @@
 use bevy_app::App;
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
-use sf_rpg::DialogueSession;
-use sf_rpg::barks::{self as b, BarkParams};
-use sf_rpg::exchange::{self as x, ExchangeParams};
-use sf_rpg::options::{self, OptionEnv};
-use sf_rpg::rules::{MAX_ENTRIES, MemoryParams, PER_SPEAKER, RECENCY_WINDOW_S, secs_to_ticks};
-use sf_rpg::talk::{TalkCause, TalkClosed};
-use sf_rpg_ui::{DialogueRequest, DialogueView, LIKELY_FROM, OddsEdges, UNLIKELY_BELOW};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_ui_bevy::{ScreenStackRes, UiScreenRoot};
+use ol_rpg::DialogueSession;
+use ol_rpg::barks::{self as b, BarkParams};
+use ol_rpg::exchange::{self as x, ExchangeParams};
+use ol_rpg::options::{self, OptionEnv};
+use ol_rpg::rules::{MAX_ENTRIES, MemoryParams, PER_SPEAKER, RECENCY_WINDOW_S, secs_to_ticks};
+use ol_rpg::talk::{TalkCause, TalkClosed};
+use ol_rpg_ui::{DialogueRequest, DialogueView, LIKELY_FROM, OddsEdges, UNLIKELY_BELOW};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_ui_bevy::{ScreenStackRes, UiScreenRoot};
 
 use crate::{DialogueRequestEvent, DialogueScreen};
 
@@ -337,9 +337,9 @@ pub fn bind_barks(app: &mut App) {
 #[cfg(test)]
 mod tests {
     use bevy_app::Update;
-    use sf_rpg::rules::Facts;
-    use sf_rpg::{ActorKey, ConversationCtx, DialogueDb, DialogueRules, PlayerId, RecordId};
-    use sf_ui::Layer;
+    use ol_rpg::rules::Facts;
+    use ol_rpg::{ActorKey, ConversationCtx, DialogueDb, DialogueRules, PlayerId, RecordId};
+    use ol_ui::Layer;
 
     use super::*;
 
@@ -370,7 +370,7 @@ mod tests {
                 told.asked.push(request.clone());
                 let db = DialogueDb::new();
                 request.apply(&mut open.talk, &db, &Silent).expect("a goodbye is always allowed");
-                window.view.refresh(&db, open.talk.state(), &[], &sf_rpg::Topics::default());
+                window.view.refresh(&db, open.talk.state(), &[], &ol_rpg::Topics::default());
             }
         });
     }
@@ -436,22 +436,22 @@ mod tests {
     fn a_set_tunable_reaches_the_settings() {
         struct Nothing;
         impl Facts for Nothing {
-            fn get(&self, _: &sf_rpg::rules::QueryCtx, _: sf_rpg::rules::FactKey, _: &sf_rpg::rules::FactSpec) -> sf_rpg::rules::FactValue {
-                sf_rpg::rules::FactValue::Missing
+            fn get(&self, _: &ol_rpg::rules::QueryCtx, _: ol_rpg::rules::FactKey, _: &ol_rpg::rules::FactSpec) -> ol_rpg::rules::FactValue {
+                ol_rpg::rules::FactValue::Missing
             }
         }
         let mut app = App::new();
-        app.add_plugins(sf_tunables_bevy::TunablesPlugin);
+        app.add_plugins(ol_tunables_bevy::TunablesPlugin);
         bind_options(&mut app);
         bind_memory(&mut app);
         bind_exchanges(&mut app);
         for (name, value) in [("exchanges.max_lines", "3"), ("dialogue.options.max", "2"), ("dialogue.passive.max", "0"), ("dialogue.memory.per_speaker", "3")] {
-            app.world_mut().write_message(sf_tunables_bevy::SetTunable::new(name, value, sf_tunables_bevy::SetBy::Console));
+            app.world_mut().write_message(ol_tunables_bevy::SetTunable::new(name, value, ol_tunables_bevy::SetBy::Console));
         }
         app.update();
         app.update();
-        let (rules, memory) = (sf_rpg::rules::RuleDbBuilder::new().build(), sf_rpg::rules::DialogueMemory::new(MemoryParams::defaults(1.0)));
-        let env = app.world().resource::<OptionSettings>().limit(OptionEnv::new(&rules, &Nothing, &memory, sf_rpg::rules::DialogueTick(0)));
+        let (rules, memory) = (ol_rpg::rules::RuleDbBuilder::new().build(), ol_rpg::rules::DialogueMemory::new(MemoryParams::defaults(1.0)));
+        let env = app.world().resource::<OptionSettings>().limit(OptionEnv::new(&rules, &Nothing, &memory, ol_rpg::rules::DialogueTick(0)));
         assert_eq!((env.max, env.passive_max), (2, 0));
         assert_eq!(app.world().resource::<MemorySettings>().params(1.0).per_speaker, 3);
         assert_eq!(app.world().resource::<ExchangeSettings>().params(1.0).max_lines, 3);

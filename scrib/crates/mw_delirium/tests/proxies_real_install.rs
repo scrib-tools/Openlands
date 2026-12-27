@@ -1,5 +1,5 @@
-//! Held-body proxies (superfargoth character-shapes.md S3, PH-15) on Morrowind's humanoid skeleton, headless: the
-//! parts as kinematic `BODY_PROXY` capsules in an `sf_physics` world, synced to the takeover every tick; balls
+//! Held-body proxies (openlands character-shapes.md S3, PH-15) on Morrowind's humanoid skeleton, headless: the
+//! parts as kinematic `BODY_PROXY` capsules in an `ol_physics` world, synced to the takeover every tick; balls
 //! thrown at the held body hit them and each contact start pushes the struck part again. Skips (passes) without a
 //! Morrowind install. Sanity asserts; numbers printed with `-- --nocapture`.
 //!
@@ -16,10 +16,10 @@ use mw_delirium::proxies::{PartShapes, part_shapes, posed_frames, shape_frames};
 use mw_delirium::sim::DT;
 use mw_delirium::{Body, Options, Rules, Takeover, authoring_from_model, bones_to_parts, character_from_skeleton, pose_to_bones};
 use mw_install::MorrowindInstall;
-use sf_anim::Skeleton;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_physics::{BodyDesc, BodyId, BodyKind, Layer, PhysicsEvent, PhysicsParams, PhysicsWorld, ShapeRef};
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim::Skeleton;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_physics::{BodyDesc, BodyId, BodyKind, Layer, PhysicsEvent, PhysicsParams, PhysicsWorld, ShapeRef};
+use ol_vfs::{Vfs, VfsPath};
 
 struct Fixture {
     skeleton: Skeleton,

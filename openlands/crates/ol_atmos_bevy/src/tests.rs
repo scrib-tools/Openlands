@@ -9,9 +9,9 @@ use bevy_light::{AmbientLight, GlobalAmbientLight};
 use bevy_math::Vec3;
 use bevy_time::Time;
 use bevy_transform::components::GlobalTransform;
-use sf_atmos::{CloudSettings, CloudTemporal, FogSettings, FroxelSettings, VIEW_AMBIENT_IN_FOG};
-use sf_sky_bevy::sf_sky::SkyState;
-use sf_sky_bevy::SkyRenderOptions;
+use ol_atmos::{CloudSettings, CloudTemporal, FogSettings, FroxelSettings, VIEW_AMBIENT_IN_FOG};
+use ol_sky_bevy::ol_sky::SkyState;
+use ol_sky_bevy::SkyRenderOptions;
 
 use super::*;
 
@@ -67,14 +67,14 @@ fn fog_ambient(app: &mut App) -> Vec3 {
 }
 
 /// Logic: at night the fog's ambient input is exactly the surfaces' ambient, the camera's
-/// `AmbientLight` as `sf_sky_bevy` writes it (the night floor × the weather's tint), and not the
+/// `AmbientLight` as `ol_sky_bevy` writes it (the night floor × the weather's tint), and not the
 /// leftover global ambient; the A/B's 0 takes it out.
 #[test]
 fn fog_ambient_is_the_surfaces_ambient() {
     // The sky at night: a 4-nit floor tinted grey-blue by the weather (`SkyState::ambient`,
-    // `ambient_tint`), the colour as `sf_sky_bevy`'s `apply_cameras` sets it on the camera.
+    // `ambient_tint`), the colour as `ol_sky_bevy`'s `apply_cameras` sets it on the camera.
     let night = SkyState { ambient: 4.0, ambient_tint: Some(Vec3::new(0.8, 0.95, 1.2)), ..SkyState::default() };
-    let surfaces = AmbientLight { color: sf_sky_bevy::ambient_color(&night, &SkyRenderOptions::default()), brightness: night.ambient, affects_lightmapped_meshes: true };
+    let surfaces = AmbientLight { color: ol_sky_bevy::ambient_color(&night, &SkyRenderOptions::default()), brightness: night.ambient, affects_lightmapped_meshes: true };
     let c = surfaces.color.to_linear();
     let expected = Vec3::new(c.red, c.green, c.blue) * surfaces.brightness;
 
@@ -144,7 +144,7 @@ fn storm_shape_reaches_the_frame() {
     app.world_mut().spawn((CloudCamera, Camera::default(), GlobalTransform::default()));
     app.world_mut().run_system_once(drive).unwrap();
     assert!(app.world().resource::<CloudFrame>().storm_shape.enabled);
-    let game = sf_atmos::StormShape { enabled: false, edge_m: 40.0, ..sf_atmos::StormShape::default() };
+    let game = ol_atmos::StormShape { enabled: false, edge_m: 40.0, ..ol_atmos::StormShape::default() };
     app.insert_resource(FarStormShape(game));
     app.world_mut().run_system_once(drive).unwrap();
     assert_eq!(app.world().resource::<CloudFrame>().storm_shape, game);
@@ -168,11 +168,11 @@ fn cb_shape_reaches_the_frame() {
 /// camera, the noise in place and what [`transparent::update_volume`] needs (no renderer).
 fn switch_app() -> App {
     let mut app = app(VIEW_AMBIENT_IN_FOG);
-    app.add_plugins((bevy::MinimalPlugins, sf_tunables_bevy::TunablesPlugin));
+    app.add_plugins((bevy::MinimalPlugins, ol_tunables_bevy::TunablesPlugin));
     add_froxel_switch(&mut app);
     app.init_resource::<Assets<Image>>()
         .init_resource::<Assets<FroxelFogMaterial>>()
-        .insert_resource(sf_render_order_bevy::TranslucentFog { volume: Handle::default(), params: sf_render_order_bevy::NO_FOG });
+        .insert_resource(ol_render_order_bevy::TranslucentFog { volume: Handle::default(), params: ol_render_order_bevy::NO_FOG });
     app.world_mut().resource_mut::<CloudImages>().noise =
         Some(NoiseImages { shape: Handle::default(), detail: Handle::default(), weather: Handle::default(), blue_noise: Handle::default() });
     app.world_mut().spawn((CloudCamera, Camera::default(), GlobalTransform::default()));
@@ -181,7 +181,7 @@ fn switch_app() -> App {
 
 /// Sets `sky.froxels.enabled` at the console layer, then runs the frame's main-world side.
 fn set_froxels(app: &mut App, on: bool) {
-    app.world_mut().write_message(sf_tunables_bevy::SetTunable::new("sky.froxels.enabled", if on { "true" } else { "false" }, sf_tunables_bevy::SetBy::Console));
+    app.world_mut().write_message(ol_tunables_bevy::SetTunable::new("sky.froxels.enabled", if on { "true" } else { "false" }, ol_tunables_bevy::SetBy::Console));
     app.update();
     app.world_mut().run_system_once(transparent::update_volume).unwrap();
     app.world_mut().run_system_once(drive).unwrap();
@@ -201,7 +201,7 @@ fn froxels_switch_off_keeps_the_fog() {
     app.world_mut().resource_mut::<Fog>().settings.height.density = 0.01;
     assert!(app.world().resource::<Fog>().settings.any(), "the test fog draws");
     set_froxels(&mut app, true);
-    let store = app.world().resource::<sf_tunables_bevy::Tunables>();
+    let store = app.world().resource::<ol_tunables_bevy::Tunables>();
     assert!(store.0.id("sky.froxels.enabled").is_some(), "registered");
     assert!(TUNABLES.iter().any(|d| d.name() == "sky.froxels.enabled"), "in the catalogue");
     assert_eq!(FROXELS.name(), "sky.froxels.enabled");
@@ -210,7 +210,7 @@ fn froxels_switch_off_keeps_the_fog() {
     assert_eq!(frame.fog_lights.len(), 1, "the lamp lit into the volume");
     assert!(frame.fog.is_some());
     // The shared volume is the translucent media grid: the froxels' tiles, their slices continued to the reach.
-    let grid = sf_atmos::translucent::TranslucentGrid::new(&high, TRANSLUCENT_FOG_REACH.default_value());
+    let grid = ol_atmos::translucent::TranslucentGrid::new(&high, TRANSLUCENT_FOG_REACH.default_value());
     assert!(grid.size[2] > high.size[2] && grid.size[..2] == high.size[..2], "{:?}", grid.size);
     assert_eq!(app.world().resource::<FroxelVolume>().size, grid.size);
     assert_eq!(app.world().resource::<FroxelVolume>().params, Vec4::from_array(grid.params(true)), "written");
@@ -248,7 +248,7 @@ fn local_light_scale_reaches_the_fog_lights() {
     let physical = light(&app);
     let cd = 4_000.0 / (4.0 * std::f32::consts::PI);
     assert!((physical[1].x - cd).abs() < 1e-2, "default = the lamp's candela: {physical:?}");
-    app.world_mut().write_message(sf_tunables_bevy::SetTunable::new(name, "50", sf_tunables_bevy::SetBy::Console));
+    app.world_mut().write_message(ol_tunables_bevy::SetTunable::new(name, "50", ol_tunables_bevy::SetBy::Console));
     set_froxels(&mut app, true);
     let scaled = light(&app);
     assert_eq!(scaled[0], physical[0], "place and range stay");
@@ -265,13 +265,13 @@ fn translucent_fog_tunables_reach_the_volume_and_the_frame() {
     let mut app = switch_app();
     for name in ["sky.translucent_fog.reach_m", "sky.translucent_fog.far_media", "sky.translucent_fog.depth_cut", "sky.far_weather.volume", "sky.clouds.near_edges"] {
         assert!(TUNABLES.iter().any(|d| d.name() == name), "{name} in the catalogue");
-        assert!(app.world().resource::<sf_tunables_bevy::Tunables>().0.id(name).is_some(), "{name} registered");
+        assert!(app.world().resource::<ol_tunables_bevy::Tunables>().0.id(name).is_some(), "{name} registered");
     }
     assert_eq!(TRANSLUCENT_MEDIA.name(), "sky.translucent_fog.far_media");
     app.world_mut().resource_mut::<Fog>().settings.height.density = 0.01;
     set_froxels(&mut app, true);
     let high = FroxelSettings::high();
-    let default_grid = sf_atmos::translucent::TranslucentGrid::new(&high, 32_000.0);
+    let default_grid = ol_atmos::translucent::TranslucentGrid::new(&high, 32_000.0);
     let frame = app.world().resource::<CloudFrame>();
     assert!(frame.far_media && frame.media_depth_cut, "on by default");
     let (_, size, params) = frame.volume.clone().expect("the frame carries the volume");
@@ -279,17 +279,17 @@ fn translucent_fog_tunables_reach_the_volume_and_the_frame() {
     assert!(params.y >= 32_000.0 && params.x == high.near, "near {} reach {}", params.x, params.y);
 
     let set = |app: &mut App, name: &'static str, value: &'static str| {
-        app.world_mut().write_message(sf_tunables_bevy::SetTunable::new(name, value, sf_tunables_bevy::SetBy::Console));
+        app.world_mut().write_message(ol_tunables_bevy::SetTunable::new(name, value, ol_tunables_bevy::SetBy::Console));
         app.update();
         app.world_mut().run_system_once(transparent::update_volume).unwrap();
         app.world_mut().run_system_once(drive).unwrap();
     };
     set(&mut app, "sky.translucent_fog.reach_m", "4000");
-    let short = sf_atmos::translucent::TranslucentGrid::new(&high, 4_000.0);
+    let short = ol_atmos::translucent::TranslucentGrid::new(&high, 4_000.0);
     assert!(short.size[2] < default_grid.size[2], "fewer slices to 4 km");
     let volume = app.world().resource::<FroxelVolume>().clone();
     assert_eq!((volume.size, volume.params), (short.size, Vec4::from_array(short.params(true))));
-    let fog = app.world().resource::<sf_render_order_bevy::TranslucentFog>();
+    let fog = app.world().resource::<ol_render_order_bevy::TranslucentFog>();
     assert_eq!((fog.volume.id(), fog.params), (volume.image.id(), volume.params), "the materials' binding follows");
     assert_eq!(app.world().resource::<CloudFrame>().volume.as_ref().map(|v| (v.1, v.2)), Some((short.size, volume.params)));
 
@@ -316,7 +316,7 @@ fn cloud_checkerboard_tunable_reaches_the_frame() {
     app.world_mut().run_system_once(drive).unwrap();
     assert!(app.world().resource::<CloudFrame>().settings.quality.checkerboard, "default: the checkerboard");
     for on in [false, true] {
-        app.world_mut().write_message(sf_tunables_bevy::SetTunable::new("sky.clouds.checkerboard", if on { "true" } else { "false" }, sf_tunables_bevy::SetBy::Console));
+        app.world_mut().write_message(ol_tunables_bevy::SetTunable::new("sky.clouds.checkerboard", if on { "true" } else { "false" }, ol_tunables_bevy::SetBy::Console));
         app.update();
         app.world_mut().run_system_once(drive).unwrap();
         assert_eq!(app.world().resource::<Clouds>().settings.quality.checkerboard, on);
@@ -334,7 +334,7 @@ fn cloud_history_cubic_tunable_reaches_the_frame() {
     app.world_mut().run_system_once(drive).unwrap();
     assert!(app.world().resource::<CloudFrame>().temporal.cubic_history, "default: Catmull-Rom");
     for on in [false, true] {
-        app.world_mut().write_message(sf_tunables_bevy::SetTunable::new("sky.clouds.history.cubic", if on { "true" } else { "false" }, sf_tunables_bevy::SetBy::Console));
+        app.world_mut().write_message(ol_tunables_bevy::SetTunable::new("sky.clouds.history.cubic", if on { "true" } else { "false" }, ol_tunables_bevy::SetBy::Console));
         app.update();
         app.world_mut().run_system_once(drive).unwrap();
         assert_eq!(app.world().resource::<Clouds>().temporal.cubic_history, on);
@@ -361,7 +361,7 @@ fn froxels_history_restarts_after_the_switch() {
 #[test]
 fn feature_switches_registered() {
     let mut app = App::new();
-    app.add_plugins((bevy::MinimalPlugins, sf_tunables_bevy::TunablesPlugin)).init_resource::<FogShadowHeights>();
+    app.add_plugins((bevy::MinimalPlugins, ol_tunables_bevy::TunablesPlugin)).init_resource::<FogShadowHeights>();
     add_froxel_switch(&mut app);
     aerial_shadow::build(&mut app);
     shafts::build(&mut app);
@@ -371,13 +371,13 @@ fn feature_switches_registered() {
     app.update();
     let names = ["sky.froxels.enabled", "sky.sun_vis.enabled", "sky.shafts.enabled", "sky.aerial.shadow"];
     let running = |app: &App, name: &str| {
-        let switches = app.world().resource::<sf_tunables_bevy::FeatureSwitches>();
+        let switches = app.world().resource::<ol_tunables_bevy::FeatureSwitches>();
         assert!(switches.get(name).is_some(), "{name} registered");
-        switches.running(&app.world().resource::<sf_tunables_bevy::Tunables>().0, name)
+        switches.running(&app.world().resource::<ol_tunables_bevy::Tunables>().0, name)
     };
     let defaults: Vec<bool> = names.iter().map(|n| running(&app, n)).collect();
     assert_eq!(defaults, [true, true, false, false], "on as their tunables' defaults");
-    app.world_mut().write_message(sf_tunables_bevy::SetTunable::new("sky.sun_vis.enabled", "false", sf_tunables_bevy::SetBy::Console));
+    app.world_mut().write_message(ol_tunables_bevy::SetTunable::new("sky.sun_vis.enabled", "false", ol_tunables_bevy::SetBy::Console));
     app.update();
     assert!(!running(&app, "sky.sun_vis.enabled"), "off at the console layer");
     assert!(running(&app, "sky.froxels.enabled"), "the others untouched");

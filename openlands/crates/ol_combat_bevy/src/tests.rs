@@ -8,14 +8,14 @@ use bevy_app::{App, FixedUpdate};
 use bevy_math::Vec3;
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
 use bevy_transform::components::Transform;
-use sf_action::{
+use ol_action::{
     ActionClass, ActionState, BASE_RULES, CharacterId, CharacterParams, Command, Origin, RuleKey, RuleSetBuilder, SlotInfo, SlotKey, SlotTable,
 };
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionRules, ActionSystems, ActionTick, SfActionPlugin};
-use sf_anim::{SocketTrack, Trs};
-use sf_combat::{CompiledSheet, Defense, Fighter, HurtShape, Offense, Pool, Tier, Vitals};
-use sf_controller::{GroundHit, GroundProbe, HeightSurface, Locomotion, MoverParams, ProbeQuery, TerrainProbe};
-use sf_coords::WorldPos;
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionRules, ActionSystems, ActionTick, OlActionPlugin};
+use ol_anim::{SocketTrack, Trs};
+use ol_combat::{CompiledSheet, Defense, Fighter, HurtShape, Offense, Pool, Tier, Vitals};
+use ol_controller::{GroundHit, GroundProbe, HeightSurface, Locomotion, MoverParams, ProbeQuery, TerrainProbe};
+use ol_coords::WorldPos;
 
 use crate::*;
 
@@ -78,13 +78,13 @@ const CLIPS: &[(&str, f32)] = &[
 /// The roll's root track: 3 m straight ahead over its clip, easing in and out (a roll ends at rest).
 struct Line;
 
-impl sf_action::RootPath for Line {
+impl ol_action::RootPath for Line {
     fn duration(&self) -> f32 {
         1.0
     }
 
-    fn root_at(&self, t: f32) -> sf_anim::RootPose {
-        sf_anim::RootPose::new(Vec3::new(0.0, 0.0, 3.0 * smoothstep(t)), 0.0)
+    fn root_at(&self, t: f32) -> ol_anim::RootPose {
+        ol_anim::RootPose::new(Vec3::new(0.0, 0.0, 3.0 * smoothstep(t)), 0.0)
     }
 }
 
@@ -175,7 +175,7 @@ pub(crate) fn app() -> App {
 
 /// The harness with this sheet.
 pub(crate) fn app_with(sheet: &str) -> App {
-    let sheet = sf_combat::load(sheet, &clip_len).expect("sheet loads");
+    let sheet = ol_combat::load(sheet, &clip_len).expect("sheet loads");
     let mut rules = RuleSetBuilder::new();
     rules.add_ron(&Origin::Framework, &BASE_RULES);
     sheet.add_rules(&mut rules, &Origin::Mod("test".into()));
@@ -189,7 +189,7 @@ pub(crate) fn app_with(sheet: &str) -> App {
     let mut data = CombatData { sockets: sockets(), ..CombatData::default() };
     data.movesets.insert(sheet.clone());
     let mut app = App::new();
-    app.add_plugins((TimePlugin, SfActionPlugin::<Flat>::default(), SfCombatPlugin::<StandardCombat>::default()))
+    app.add_plugins((TimePlugin, OlActionPlugin::<Flat>::default(), OlCombatPlugin::<StandardCombat>::default()))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .insert_resource(Flat(TerrainProbe(Plane)))
         .insert_resource(ActionRules { rules: rules.build().expect("rules build"), slots: Box::new(slots) })
@@ -221,7 +221,7 @@ pub(crate) fn spawn(app: &mut App, id: CharacterId, at: Vec3, yaw: f32) -> Entit
         defense: Defense { absorb: 0.0, guard_absorb: 0.0, guard_stability: 0.0 },
         hostile: true,
         min_tier: Tier::Small,
-        poise: sf_combat::PoiseSpec::default(),
+        poise: ol_combat::PoiseSpec::default(),
     };
     app.world_mut().spawn((character, body, Transform::default(), Combatant::new(fighter))).id()
 }
@@ -370,7 +370,7 @@ fn hit_feel_on_or_off_never_changes_the_fight() {
         let mut app = feel_app(enabled);
         let attacker = spawn(&mut app, ATTACKER, Vec3::ZERO, 0.0);
         let dummy = spawn(&mut app, DUMMY, Vec3::new(0.0, 0.0, 1.0), std::f32::consts::PI);
-        app.world_mut().spawn(sf_camera_bevy::PlayerCamera::new(attacker));
+        app.world_mut().spawn(ol_camera_bevy::PlayerCamera::new(attacker));
         app.world_mut().spawn(bevy_input::gamepad::Gamepad::default());
         let mut trace = Vec::new();
         for _ in 0..240 {
@@ -398,8 +398,8 @@ fn hit_feel_on_or_off_never_changes_the_fight() {
 /// on a guarded hit).
 #[test]
 fn hit_feel_cues_route_to_the_player_camera_and_gamepad() {
-    use sf_camera_bevy::PlayerCamera;
-    use sf_combat::feel::{FLESH, MEDIUM};
+    use ol_camera_bevy::PlayerCamera;
+    use ol_combat::feel::{FLESH, MEDIUM};
     let mut app = feel_app(true);
     let w = app.world_mut();
     let (player, enemy, npc1, npc2) = (w.spawn_empty().id(), w.spawn_empty().id(), w.spawn_empty().id(), w.spawn_empty().id());
@@ -408,7 +408,7 @@ fn hit_feel_cues_route_to_the_player_camera_and_gamepad() {
     w.entity_mut(enemy).insert(HitMaterial { body: vec![plate], guard: Some(shield) });
     let third = w.spawn(PlayerCamera::new(player)).id();
     let mut fp = PlayerCamera::new(player);
-    fp.set_view(sf_camera::ViewChoice::FirstPerson);
+    fp.set_view(ol_camera::ViewChoice::FirstPerson);
     let first = w.spawn(fp).id();
     let hit = |attacker, defender, guard| HitLanded {
         attacker,
@@ -435,7 +435,7 @@ fn hit_feel_cues_route_to_the_player_camera_and_gamepad() {
             app.update();
         }
     };
-    let feel = sf_combat::HitFeelTable::default().feel(MEDIUM, Tier::Medium, plate);
+    let feel = ol_combat::HitFeelTable::default().feel(MEDIUM, Tier::Medium, plate);
     let cam = |app: &App, e: Entity| {
         let c = app.world().get::<PlayerCamera>(e).unwrap();
         (c.trauma(), c.kick_deg())
@@ -458,7 +458,7 @@ fn hit_feel_cues_route_to_the_player_camera_and_gamepad() {
     app.world_mut().spawn(bevy_input::gamepad::Gamepad::default());
     let player_cam = app.world_mut().spawn(PlayerCamera::new(enemy)).id();
     send(&mut app, hit(player, enemy, GuardResult::Held));
-    let struck = sf_combat::HitFeelTable::default().feel(MEDIUM, Tier::Medium, shield);
+    let struck = ol_combat::HitFeelTable::default().feel(MEDIUM, Tier::Medium, shield);
     assert_eq!(cam(&app, player_cam), (struck.trauma_defender, 0.0));
     let log = app.world().resource::<FeelLog>();
     assert_eq!((log.cues[2].material, log.rumbles), (shield, 1));
@@ -487,7 +487,7 @@ fn the_struck_place_matches_the_material() {
         tier: Tier::Medium,
         side: Side::Front,
         guard: GuardResult::Unguarded,
-        feel: sf_combat::feel::MEDIUM,
+        feel: ol_combat::feel::MEDIUM,
         credit: Some(attacker),
         damage: Dealt::default(),
         buildup: Dealt::default(),
@@ -505,7 +505,7 @@ fn the_struck_place_matches_the_material() {
         app.update();
     }
     let mut met = std::mem::take(&mut app.world_mut().resource_mut::<Met>().0);
-    assert_eq!(met.pop(), Some((None, sf_combat::feel::FLESH)));
+    assert_eq!(met.pop(), Some((None, ol_combat::feel::FLESH)));
     assert_eq!(met.len(), 40);
     assert!(met.iter().all(|(place, material)| place.is_some_and(|p| parts[p] == *material)), "{met:?}");
     let places: std::collections::BTreeSet<_> = met.iter().map(|m| m.0).collect();
@@ -516,7 +516,7 @@ fn the_struck_place_matches_the_material() {
 /// hit meets the guard's material when set; the pick spreads over a body's parts.
 #[test]
 fn hit_material_picks_a_part_per_hit() {
-    use sf_combat::feel::FLESH;
+    use ol_combat::feel::FLESH;
     let (plate, cloth, shield) = (TagId::of("plate"), TagId::of("cloth"), TagId::of("shield"));
     let m = HitMaterial { body: vec![plate, cloth, FLESH], guard: None };
     assert_eq!([0, 1, 2, 3, 7].map(|r| m.of(GuardResult::Unguarded, r)), [plate, cloth, FLESH, plate, cloth]);
@@ -524,14 +524,14 @@ fn hit_material_picks_a_part_per_hit() {
     let g = HitMaterial { guard: Some(shield), ..m.clone() };
     assert_eq!((g.of(GuardResult::Held, 0), g.of(GuardResult::Broken, 0), g.of(GuardResult::Unguarded, 0)), (shield, shield, plate));
     assert_eq!(HitMaterial::default().of(GuardResult::Unguarded, 5), FLESH);
-    let hits = (0..300).map(|t| m.of(GuardResult::Unguarded, sf_combat::roll(1, CharacterId(2), sf_action::Tick(t)))).filter(|&x| x == plate).count();
+    let hits = (0..300).map(|t| m.of(GuardResult::Unguarded, ol_combat::roll(1, CharacterId(2), ol_action::Tick(t)))).filter(|&x| x == plate).count();
     assert!((60..140).contains(&hits), "{hits}");
 }
 
 #[test]
 fn the_gate_classifies_the_equip_load_into_the_action_load() {
-    use sf_action::LoadClass;
-    use sf_action_bevy::ActionLoad;
+    use ol_action::LoadClass;
+    use ol_action_bevy::ActionLoad;
     // Two frames: at least one fixed tick runs the gate.
     fn ticks(app: &mut App) {
         app.update();
@@ -573,7 +573,7 @@ fn traced_sweeps_keep_the_attackers_last_swing() {
         assert!(held.len() <= 1, "one swing kept: {held:?}");
         swings.extend(held);
         for r in &data.trails {
-            assert!(r.trail.segments.len() >= sf_combat::SWEEP_STEPS && r.trail.segments.iter().all(|(p, q)| p.is_finite() && q.is_finite()));
+            assert!(r.trail.segments.len() >= ol_combat::SWEEP_STEPS && r.trail.segments.iter().all(|(p, q)| p.is_finite() && q.is_finite()));
         }
     }
     assert!(swings.len() >= 3, "the chain's swings each traced: {swings:?}");
@@ -585,7 +585,7 @@ fn traced_sweeps_keep_the_attackers_last_swing() {
 
 #[test]
 fn a_whiff_reads_as_one_line() {
-    use sf_combat::WhiffReason;
+    use ol_combat::WhiffReason;
     assert_eq!(
         whiff_line("player", "sword_1h.light1", 0, "partner", WhiffReason::Gap { gap: 0.034, shape: None }, Vec3::new(-0.2, 1.5, -0.1)),
         "combat whiff: player sword_1h.light1 hit 0 missed partner: 34 mm beside the body; the blade 1.50 m over its feet, 0.10 m short, 0.20 m to the right"

@@ -2,8 +2,8 @@
 //! body already moving sprints from the press), live on every local player's sampler, in both views.
 
 use bevy_app::prelude::*;
-use sf_action::INPUT_TUNABLES;
-use sf_console_bevy::sf_tunables_bevy::TunablesAppExt;
+use ol_action::INPUT_TUNABLES;
+use ol_console_bevy::ol_tunables_bevy::TunablesAppExt;
 
 pub(crate) fn add(app: &mut App) {
     crate::camera_tune::add(app, crate::camera_tune::Part::TapHold);
@@ -16,9 +16,9 @@ use crate::camera_tune::tune_bodies as tune;
 #[cfg(test)]
 mod tests {
     use bevy_math::Vec2;
-    use sf_action::{ActionClass, PlayerId, Tick};
-    use sf_action_bevy::PlayerInput;
-    use sf_console_bevy::sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+    use ol_action::{ActionClass, PlayerId, Tick};
+    use ol_action_bevy::PlayerInput;
+    use ol_console_bevy::ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
     use super::*;
 

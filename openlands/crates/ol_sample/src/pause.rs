@@ -1,14 +1,14 @@
 //! The game under a screen: while a screen that waits is open the game stands still and hears no keys, and a menu gets the
-//! mouse; an open developer panel has both, the game goes on. The engine's switches (`sf_player_bevy`); here is only when.
+//! mouse; an open developer panel has both, the game goes on. The engine's switches (`ol_player_bevy`); here is only when.
 
 use bevy::prelude::*;
-use sf_app_bevy::AppPhase;
-use sf_app_bevy::bevy_state::prelude::State;
-use sf_death_bevy::Dead;
-use sf_player_bevy::{CursorHold, Hearing, MenuCursor, Standstill};
-use sf_ui::{Device, Layer};
-use sf_ui_bevy::{InputMode, ScreenStackRes};
-use sf_ui_screens::ScreenSystems;
+use ol_app_bevy::AppPhase;
+use ol_app_bevy::bevy_state::prelude::State;
+use ol_death_bevy::Dead;
+use ol_player_bevy::{CursorHold, Hearing, MenuCursor, Standstill};
+use ol_ui::{Device, Layer};
+use ol_ui_bevy::{InputMode, ScreenStackRes};
+use ol_ui_screens::ScreenSystems;
 
 use crate::Player;
 use crate::dev::OpenTools;
@@ -19,7 +19,7 @@ pub(crate) fn add(app: &mut App) {
 
 /// The screens' records say whether the game waits for them (`pause`); without a game, all of it does.
 /// With others in the game (feature `net`) it goes on under every screen; the keys are the screen's all the same.
-fn wait(stack: Res<ScreenStackRes>, phase: Res<State<AppPhase>>, tools: OpenTools, mut game: Standstill, mut player: Hearing<(With<Player>, Without<Dead>)>, #[cfg(feature = "net")] session: Option<Res<sf_net_bevy::Session>>) {
+fn wait(stack: Res<ScreenStackRes>, phase: Res<State<AppPhase>>, tools: OpenTools, mut game: Standstill, mut player: Hearing<(With<Player>, Without<Dead>)>, #[cfg(feature = "net")] session: Option<Res<ol_net_bevy::Session>>) {
     let waits = stack.0.pauses_game() || *phase.get() != AppPhase::InGame;
     #[cfg(feature = "net")]
     let shared = session.is_some_and(|s| s.shared());
@@ -43,7 +43,7 @@ fn menu_cursor(stack: Res<ScreenStackRes>, device: Res<InputMode>, tools: OpenTo
 mod tests {
     use super::*;
     use bevy::window::{CursorOptions, PrimaryWindow};
-    use sf_console_bevy::ConsoleOpen;
+    use ol_console_bevy::ConsoleOpen;
 
     /// With the console open the mouse is free, and the camera has it again afterwards.
     #[test]

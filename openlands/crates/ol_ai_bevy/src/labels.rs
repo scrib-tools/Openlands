@@ -20,19 +20,19 @@ use std::fmt::Write as _;
 use bevy_app::App;
 use bevy_ecs::prelude::*;
 use glam::Vec2;
-use sf_ai::free_time::{is_round, is_shelter};
-use sf_ai::{Directive, DirectiveKind, DirectiveSource, DirectiveStack, Limit, Tier};
-use sf_console_bevy::ConsoleAppExt;
-use sf_console_bevy::sf_console::{VarId, VarSpec};
-use sf_ids::ActorKey;
-use sf_records::RecordId;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world::{Location, PlacementId};
+use ol_ai::free_time::{is_round, is_shelter};
+use ol_ai::{Directive, DirectiveKind, DirectiveSource, DirectiveStack, Limit, Tier};
+use ol_console_bevy::ConsoleAppExt;
+use ol_console_bevy::ol_console::{VarId, VarSpec};
+use ol_ids::ActorKey;
+use ol_records::RecordId;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world::{Location, PlacementId};
 
 use crate::{AiDirectives, snake_name};
 
-/// Minutes in a day of `sf_rpg::GameTime` (its `minute` is the minute of the day).
+/// Minutes in a day of `ol_rpg::GameTime` (its `minute` is the minute of the day).
 // tunables: const (format: GameTime's fixed day of 1,440 minutes)
 const MINUTES_PER_DAY: u16 = 1440;
 /// The vertical size the `*_px` tunables are given at (the UI's 1080p reference).
@@ -177,7 +177,7 @@ fn clock_text(out: &mut String, minute: u16) {
 /// Line 1 for a kind ("doing what -> where").
 fn kind_line(kind: &DirectiveKind, names: &dyn LabelNames, world: &World) -> String {
     let place = |at: &Location| names.place(world, at);
-    // Exhaustive: a kind `sf_ai` appends fails to compile until it has a line.
+    // Exhaustive: a kind `ol_ai` appends fails to compile until it has a line.
     match kind {
         DirectiveKind::GoTo(to) => format!("go to {}", place(to)),
         DirectiveKind::StayNear { home, .. } => format!("stay near {}", place(home)),

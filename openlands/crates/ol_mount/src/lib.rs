@@ -1,4 +1,4 @@
-//! Riding, pure (spec: `superfargoth/docs/specs/mounts.md`). Nothing here knows who rides or how a body moves:
+//! Riding, pure (spec: `openlands/docs/specs/mounts.md`). Nothing here knows who rides or how a body moves:
 //!
 //! - [`kinds`]: a mount as a text file, its gaits, turning, jump, courage and saddle.
 //! - [`places`]: which mount stands where in a place built by hand.

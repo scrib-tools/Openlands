@@ -1,4 +1,4 @@
-// The controls of the first-person look (scene `level-first-person`; superfargoth first-person-steady-eye.md, check FP-7). No keys:
+// The controls of the first-person look (scene `level-first-person`; openlands first-person-steady-eye.md, check FP-7). No keys:
 // Insert (pad L3+R3) opens the panel. The first row is the one that matters: the player's own slider, live.
 Kit(
   title: "First person",

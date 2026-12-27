@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 
 use mw_install::MorrowindInstall;
 use mw_nif::anim::Curve;
-use sf_vfs::Vfs;
+use ol_vfs::Vfs;
 use tes3::nif::glam::Vec3;
 use tes3::nif::{NiFloatKey, NiKeyframeData, NiPosKey, NiRotKey, NiStream};
 

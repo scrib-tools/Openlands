@@ -1,7 +1,7 @@
 //! `IN41a1` exact tests: the material table from the tunables' defaults, a changed tunable reaching
 //! its def, and [`classify`]'s id rows.
 
-use sf_interaction::{Flammable, MaterialDef, TagId};
+use ol_interaction::{Flammable, MaterialDef, TagId};
 
 
 use crate::material::{Material, MaterialField, MaterialParams, classify, material_defs};

@@ -1,7 +1,7 @@
 //! The record of one kind of cloth: what a file says ([`ClothKind`]) and what is refused ([`ClothKind::check`]).
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError};
+use ol_records::{RecordDb, RecordError};
 
 /// Record kind of a kind of cloth.
 pub const KIND: &str = "sf.cloth.kind";

@@ -2,13 +2,13 @@
 
 use bevy_ecs::prelude::*;
 use mw_rpg::{SoulGems, soul_of};
-use sf_effects_bevy::Effects;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{ActorKey, Attrs, Loadout};
-use sf_stats_bevy::sf_stats::{StatOp, StatOwner};
-use sf_tunables_bevy::Tunables;
-use sf_ui_bevy::Toasts;
-use sf_ui_inventory::ItemCatalog;
+use ol_effects_bevy::Effects;
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{ActorKey, Attrs, Loadout};
+use ol_stats_bevy::ol_stats::{StatOp, StatOwner};
+use ol_tunables_bevy::Tunables;
+use ol_ui_bevy::Toasts;
+use ol_ui_inventory::ItemCatalog;
 use tes3::esp::{
     AttributeId2, Creature, Effect, EffectId, EffectId2, EffectRange, EnchantType, Enchanting, EnchantingData, MagicEffect, MiscItem, MiscItemData, Npc, SkillId2,
     Weapon, WeaponData, WeaponType,
@@ -74,7 +74,7 @@ fn switch(r: &mut Rig, on: bool) {
 }
 
 fn strike(r: &mut Rig, who: Entity) {
-    r.hit(r.body, who, sf_combat::GuardResult::Unguarded);
+    r.hit(r.body, who, ol_combat::GuardResult::Unguarded);
 }
 
 fn health(r: &mut Rig, value: f32) {
@@ -117,11 +117,11 @@ fn a_trapped_death_fills_one_piece_of_the_smallest_gem_that_is_large_enough() {
         // Struck again, and streamed in again as the corpse it is, the trap still on it: it has no second soul.
         strike(&mut r, spirit);
         r.run();
-        let overlay = r.app.world().resource::<sf_world_bevy::WorldOverlay>().0.clone();
+        let overlay = r.app.world().resource::<ol_world_bevy::WorldOverlay>().0.clone();
         crate::stats::persist_actor_stats(r.app.world_mut(), &mut overlay.write().unwrap());
         r.app.world_mut().despawn(spirit);
         let corpse = r.spawn("CREA", SPIRIT, 2);
-        let trap = |e: &sf_effects_bevy::sf_effects::ActiveEffect| e.effect.as_str() == mw_effects::SOUL_TRAP && e.phase.is_live();
+        let trap = |e: &ol_effects_bevy::ol_effects::ActiveEffect| e.effect.as_str() == mw_effects::SOUL_TRAP && e.phase.is_live();
         assert!(r.app.world().get::<Effects>(corpse).unwrap().active.sources().iter().any(|s| s.effects.iter().any(trap)), "came back trapped");
         assert!(stat(&r.app, corpse, "health").1 <= 0.0, "came back dead");
         assert_eq!((filled(&r).len(), told(&r)), (1, 1));
@@ -166,7 +166,7 @@ fn the_shipped_file_names_the_gems_and_people_have_no_soul() {
     mw_records::register_kinds(&mut d).unwrap();
     mw_rpg::register_soul_kinds(&mut d).unwrap();
     let src = d.add_source("shipped", &[]);
-    let out = sf_records::apply_record_file(&mut d, src, &mw_base::GAME.text("records/soul_gems.ron"), sf_records::RecordFormat::Ron).unwrap();
+    let out = ol_records::apply_record_file(&mut d, src, &mw_base::GAME.text("records/soul_gems.ron"), ol_records::RecordFormat::Ron).unwrap();
     assert!(out.errors.is_empty(), "{:?}", out.errors);
     let family = mw_rpg::gem_family(&d, &RecordId::new("Misc_SoulGem_Azura")).unwrap();
     assert!(family.keeps.contains(&RecordId::new("Misc_SoulGem_Azura")) && family.restored.is_some() && family.failed.is_some());

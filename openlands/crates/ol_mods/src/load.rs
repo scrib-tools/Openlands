@@ -7,8 +7,8 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use semver::{Version, VersionReq};
-use sf_records::{RecordDb, SourceId};
-use sf_vfs::{FileStat, SourceIndex, Vfs, VfsBuilder, VfsPath, VfsSource};
+use ol_records::{RecordDb, SourceId};
+use ol_vfs::{FileStat, SourceIndex, Vfs, VfsBuilder, VfsPath, VfsSource};
 
 use crate::adapter::{RecordFile, record_folder};
 use crate::repo::{FileKind, declared_files, is_folder_mod, origin};
@@ -57,7 +57,7 @@ pub struct LoadedProfile {
 }
 
 /// What a script context needs from the pipeline; maps one to one onto
-/// `sf_script::ContextConfig` (which this crate doesn't depend on).
+/// `ol_script::ContextConfig` (which this crate doesn't depend on).
 #[derive(Clone, Debug, PartialEq)]
 pub struct ScriptPlan {
     /// Context id (the mod id); also the namespace of its events.
@@ -182,7 +182,7 @@ impl LoadedProfile {
 /// VFS in load order, and applies every mod's record files.
 ///
 /// `api` is the framework API version mods' `api` requirements are checked
-/// against (`sf_script::API_VERSION`).
+/// against (`ol_script::API_VERSION`).
 pub fn load_profile(
     repo: &ModRepository,
     profile: &Profile,
@@ -332,7 +332,7 @@ fn record_issues(records: &RecordDb, sources: &HashMap<ModId, SourceId>, issues:
                 let touches: Vec<(String, String)> = c
                     .history
                     .iter()
-                    .map(|t| (records.source(t.source).name.clone(), sf_records::describe(t)))
+                    .map(|t| (records.source(t.source).name.clone(), ol_records::describe(t)))
                     .collect();
                 let (kind_name, id) = (kind.kind.clone(), c.id.to_string());
                 let issue = if conflict {

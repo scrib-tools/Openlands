@@ -1,7 +1,7 @@
 //! What the host binds: the tunables of the far shape with their read-out [`BendSettings`], and those of the drawing
 //! ([`DRAWING_TUNABLES`]).
 
-use sf_tunables::{AnyDef, Def, Group, Source, Tunables, Unit, def};
+use ol_tunables::{AnyDef, Def, Group, Source, Tunables, Unit, def};
 
 /// `cloth.bend.light_wind_mps`.
 pub const LIGHT_WIND_MPS: Def<f32> = def!(float "cloth.bend.light_wind_mps" = 3.0)
@@ -150,7 +150,7 @@ pub const THICKNESS_M: Def<f32> = def!(float "cloth.thickness_m" = 0.03)
     .group(Group::Effects);
 
 /// `cloth.sheen.enabled`.
-// spec: superfargoth/docs/specs/cloth.md
+// spec: openlands/docs/specs/cloth.md
 pub const SHEEN: Def<bool> = def!(bool "cloth.sheen.enabled" = false)
     .help("Cloth has the soft bright edge of woven stuff when it is seen from the side, each kind its own; off = it is plain and matt")
     .source(Source::Industry("https://tizianzeltner.com/projects/Zeltner2022Practical/sheen.pdf"))
@@ -165,7 +165,7 @@ pub const SHEEN_STRENGTH: Def<f32> = def!(float "cloth.sheen.strength" = 1.0)
     .group(Group::Effects);
 
 /// `cloth.through.enabled`.
-// spec: superfargoth/docs/specs/cloth.md
+// spec: openlands/docs/specs/cloth.md
 pub const THROUGH: Def<bool> = def!(bool "cloth.through.enabled" = false)
     .help("A light behind cloth shows in it: a glow where it stands, and in thin cloth the sun's disc, each kind its own; off = the cloth is lit evenly")
     .source(Source::Industry("https://sites.cs.ucsb.edu/~lingqi/publications/paper_sig23cloth.pdf"))
@@ -195,7 +195,7 @@ pub const THROUGH_SUN: Def<f32> = def!(float "cloth.through.sun" = 1.0)
     .source(Source::Guess)
     .group(Group::Effects);
 
-/// The tunables of the drawing, bound by `sf_cloth_bevy`.
+/// The tunables of the drawing, bound by `ol_cloth_bevy`.
 pub const DRAWING_TUNABLES: &[&dyn AnyDef] = &[
     &ENABLED,
     &STRENGTH,
@@ -265,7 +265,7 @@ pub const PUSH_FASTEST_MPS: Def<f32> = def!(float "cloth.push_fastest_mps" = 200
     .source(Source::Guess)
     .group(Group::Effects);
 
-/// Which cloths are simulated and how that begins and ends, bound by `sf_cloth_bevy`. The simulation's own are
+/// Which cloths are simulated and how that begins and ends, bound by `ol_cloth_bevy`. The simulation's own are
 /// [`crate::SIM_TUNABLES`].
 pub const NEAR_TUNABLES: &[&dyn AnyDef] =
     &[&TOUCH, &TOUCH_DISTANCE_M, &TOUCH_KEEP_M, &BLEND_M, &BLEND_S, &MAX_NEAR, &PUSH_FASTEST_MPS];
@@ -302,7 +302,7 @@ pub const PUSH_LOOSE: Def<f32> = def!(float "cloth.push.loose" = 1.0)
     .source(Source::Guess)
     .group(Group::Effects);
 
-/// What of a fight and of the physics pushes, bound by `sf_cloth_push_bevy`.
+/// What of a fight and of the physics pushes, bound by `ol_cloth_push_bevy`.
 pub const PUSH_TUNABLES: &[&dyn AnyDef] = &[&PUSH_BODIES, &PUSH_FLYING, &PUSH_BLADES, &PUSH_LOOSE];
 
 /// `cloth.parts.smallest_m`.
@@ -313,7 +313,7 @@ pub const PARTS_SMALLEST_M: Def<f32> = def!(float "cloth.parts.smallest_m" = 0.1
     .source(Source::Guess)
     .group(Group::Effects);
 
-/// Which parts of the world's models become cloth (`sf_cloth_world_bevy`).
+/// Which parts of the world's models become cloth (`ol_cloth_world_bevy`).
 pub const PARTS_TUNABLES: &[&dyn AnyDef] = &[&PARTS_SMALLEST_M];
 
 /// The tunables of the shape and the made mesh.

@@ -4,10 +4,10 @@
 use std::sync::Arc;
 
 use glam::{DVec2, DVec3, Vec2};
-use sf_coords::WorldPos;
-use sf_water::{Cascades, LocalSwell, SpectrumParams, WaterBody, WaterQuery, WaterWorld, WaveTwin, WindInput, WorldspaceWater};
+use ol_coords::WorldPos;
+use ol_water::{Cascades, LocalSwell, SpectrumParams, WaterBody, WaterQuery, WaterWorld, WaveTwin, WindInput, WorldspaceWater};
 
-use sf_world::WorldspaceId;
+use ol_world::WorldspaceId;
 
 use crate::swell::{LongWaves, SeaDrive};
 
@@ -38,7 +38,7 @@ fn swell(waves: &LongWaves, t: f64, even: bool) -> LocalSwell {
 /// swell sharing the ramp by power, by height, and the open sea alone.
 fn heights(speed: f32) -> [Vec<f64>; 3] {
     let id = WorldspaceId::from("ws");
-    let mut space = sf_world::Worldspace::new("ws");
+    let mut space = ol_world::Worldspace::new("ws");
     space.has_terrain = true;
     space.sea_level = Some(0.0);
     let mut water = WorldspaceWater::new(WaterBody::from_worldspace(&id, &space).into_iter().collect());

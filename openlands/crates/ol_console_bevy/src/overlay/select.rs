@@ -30,7 +30,7 @@ use bevy_transform::TransformSystems;
 use bevy_transform::components::{GlobalTransform, Transform};
 use bevy_ui::{ComputedNode, Node, UiGlobalTransform};
 use bevy_window::{PrimaryWindow, Window};
-use sf_console::{ArgKind, CommandSpec, Param};
+use ol_console::{ArgKind, CommandSpec, Param};
 
 use super::{BlocksPick, ConsoleInputSystems, over_panel};
 use crate::{ConsoleAppExt, ConsoleOpen, ConsolePickers, ConsoleSystems, DevConsole, PickHit};
@@ -122,7 +122,7 @@ pub(super) fn click_to_pick(
     open: Res<ConsoleOpen>,
     buttons: Option<Res<ButtonInput<MouseButton>>>,
     windows: Query<&Window, With<PrimaryWindow>>,
-    cameras: Query<CameraItem, Without<sf_view_bevy::Offscreen>>,
+    cameras: Query<CameraItem, Without<ol_view_bevy::Offscreen>>,
     panels: Query<(&ComputedNode, &UiGlobalTransform, &Node), With<BlocksPick>>,
     mut picks: MessageWriter<ConsolePick>,
 ) {
@@ -454,7 +454,7 @@ fn register_commands(app: &mut App) {
         |inv| {
             let e = selected(inv.ctx)?;
             let world = &mut *inv.ctx;
-            let mut cameras = world.query_filtered::<CameraItem, Without<sf_view_bevy::Offscreen>>();
+            let mut cameras = world.query_filtered::<CameraItem, Without<ol_view_bevy::Offscreen>>();
             let camera = pick_camera(cameras.iter(world)).map(|(c, ..)| c);
             let camera = camera.ok_or("no active 3D camera")?;
             let (center, radius) = world_bounds(world, e);
@@ -503,7 +503,7 @@ fn register_commands(app: &mut App) {
 
 fn set_visibility(
     world: &mut World,
-    log: &mut sf_console::Log,
+    log: &mut ol_console::Log,
     visibility: Visibility,
 ) -> Result<(), String> {
     let e = selected(world)?;

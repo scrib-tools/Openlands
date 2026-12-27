@@ -3,7 +3,7 @@
 use mw_rpg_bevy::cast::readied::{PickSpell, Readied};
 use mw_rpg_bevy::created::{SPELL, get_or_create};
 use mw_rpg_bevy::effects::test_records::HEAL_SPELL;
-use sf_effects_bevy::SourceTableRes;
+use ol_effects_bevy::SourceTableRes;
 use tes3::esp::{AttributeId2, Effect, EffectId2, EffectRange, SkillId2, Spell, SpellData};
 
 use super::commands::{ask, book, game, game_in, learn, ticks};
@@ -99,10 +99,10 @@ fn a_load_from_before_a_spell_was_made_forgets_it() {
 fn a_load_with_the_spellmaking_screen_open_closes_it() {
     use mw_rpg_bevy::dialogue::spellmaking_screen::SPELLMAKING;
     use mw_rpg_bevy::dialogue::{ServiceEventMessage, spellmaking};
-    use sf_ui_bevy::{ScreenStackRes, UiRegistryRes};
+    use ol_ui_bevy::{ScreenStackRes, UiRegistryRes};
     let (mut app, root) = game("making");
     app.init_resource::<ScreenStackRes>().add_message::<ServiceEventMessage>();
-    app.insert_resource(UiRegistryRes(sf_ui::UiRegistry::build(&sf_records::RecordDb::new()).0));
+    app.insert_resource(UiRegistryRes(ol_ui::UiRegistry::build(&ol_records::RecordDb::new()).0));
     spellmaking::add(&mut app);
     ticks(&mut app);
     let file = save_file(&mut app);

@@ -10,9 +10,9 @@
 use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
 use bevy_log::{info, warn};
-use sf_rpg::ActorKey;
-use sf_rpg::barks::{BarkCue, BarkHost, BarkUrgency};
-use sf_rpg::rules::DialogueTick;
+use ol_rpg::ActorKey;
+use ol_rpg::barks::{BarkCue, BarkHost, BarkUrgency};
+use ol_rpg::rules::DialogueTick;
 
 use super::barks::BarkWorld;
 use super::checks::LabCommand;

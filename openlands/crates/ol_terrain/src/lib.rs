@@ -4,7 +4,7 @@
 //! Adapters expose their heightfields through [`TerrainSource`] at whatever
 //! spacing and origin they have. The bake turns them into **canonical
 //! tiles**: level-k tiles of 513² samples at `0.5·2^k` m, aligned to the
-//! `sf_coords` partition grid (level k = partition shift k). Every function
+//! `ol_coords` partition grid (level k = partition shift k). Every function
 //! here is a pure, deterministic function of its inputs, so bake steps can
 //! wrap them one tile at a time on any number of threads:
 //!
@@ -18,8 +18,8 @@
 //! - [`TerrainHeights`] answers CPU queries over resident tiles plus
 //!   [`HeightEdits`];
 //! - [`cdlod`] selects render patches and [`clipmap`] fills the GPU
-//!   clipmaps (the Bevy-free half of `sf_terrain_bevy`);
-//! - `bake` (feature `bake`) wraps all of it into `sf_bake` steps, and
+//!   clipmaps (the Bevy-free half of `ol_terrain_bevy`);
+//! - `bake` (feature `bake`) wraps all of it into `ol_bake` steps, and
 //!   [`TileProduct`] and friends are the stored formats.
 //!
 //! Global sample indices: level-0 sample `g` on an axis sits at absolute

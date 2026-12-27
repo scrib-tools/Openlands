@@ -2,7 +2,7 @@
 //! whose charge is short; choosing one spends the gem on it. Off with [`crate::cast::souls::ENABLED`], as filling gems is.
 //!
 //! - **The door** ([`RechargeDoor`], asked by `item_use`): not while someone fights the player, not with an empty gem.
-//! - **The list** is `sf_ui_screens::list_screen` rows, read from the bag each frame; the world waits.
+//! - **The list** is `ol_ui_screens::list_screen` rows, read from the bag each frame; the world waits.
 //! - **Request in, event out:** [`RechargeRequest`] names two stacks, the host looks at both again, rolls, and answers
 //!   with [`Recharged`]. Won or lost the gem is spent and Enchant is trained ([`mw_effects::recharged`]).
 //! - **The next gem:** the window goes on with another that holds the same soul, and closes when there is none.
@@ -19,17 +19,17 @@ use mw_effects::RechargeIn;
 use mw_game_core::player::{HOST_KEY, PlayerCharacter};
 use mw_stats::attr;
 use mw_walkers_bevy::physics::Dead;
-use sf_ai::PerceptTarget;
-use sf_ai_bevy::{AiActor, AiHostilities};
-use sf_audio_bevy::{PlaySound, SoundAt};
-use sf_effects_bevy::sf_effects::{RollSeed, roll};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{ItemStack, PlayerId, StackId};
-use sf_stats_bevy::sf_stats::{CauseKind, StatOp, StatOwner};
-use sf_stats_bevy::{StatCommand, StatTick, Stats};
-use sf_ui_bevy::{ScreenStackRes, Toasts, UiLocalizer, UiRegistryRes, UiScreenRoot};
-use sf_ui_inventory::InventoryData;
-use sf_ui_screens::{DetailBlock, DetailLine, InventoryOutcome, ListDetail, ListGroup, ListPicture, ListRow, ListRowChosen, ListScreen, ListScreenModel, ScreenSystems};
+use ol_ai::PerceptTarget;
+use ol_ai_bevy::{AiActor, AiHostilities};
+use ol_audio_bevy::{PlaySound, SoundAt};
+use ol_effects_bevy::ol_effects::{RollSeed, roll};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{ItemStack, PlayerId, StackId};
+use ol_stats_bevy::ol_stats::{CauseKind, StatOp, StatOwner};
+use ol_stats_bevy::{StatCommand, StatTick, Stats};
+use ol_ui_bevy::{ScreenStackRes, Toasts, UiLocalizer, UiRegistryRes, UiScreenRoot};
+use ol_ui_inventory::InventoryData;
+use ol_ui_screens::{DetailBlock, DetailLine, InventoryOutcome, ListDetail, ListGroup, ListPicture, ListRow, ListRowChosen, ListScreen, ListScreenModel, ScreenSystems};
 use tes3::esp::Creature;
 
 use crate::cast::items::{charge_of, item_name, magic_of, spend_charge};

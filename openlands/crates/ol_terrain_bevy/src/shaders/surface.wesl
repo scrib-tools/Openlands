@@ -1,6 +1,6 @@
 // The terrain's surface shading (albedo, roughness, AO, shading normal) at a
 // point, for the terrain's fragment (terrain.wesl). Spec:
-// superfargoth/docs/specs/terrain.md.
+// openlands/docs/specs/terrain.md.
 //
 // Only textureLoad, textureSampleLevel and textureSampleGrad (explicit
 // derivatives): safe in non-uniform control flow.
@@ -104,7 +104,7 @@ fn floor_div_i(n: i32, d: i32) -> i32 {
 }
 
 /// Wrap a hex-lattice vertex `(q, r)` onto the 1024 m floating-origin torus (`pq` along q, even
-/// `pr` along r). Because `sf_terrain::bake::quantize_tiling` makes `R = 1024 / tiling_m` an
+/// `pr` along r). Because `ol_terrain::bake::quantize_tiling` makes `R = 1024 / tiling_m` an
 /// integer, shifting UV by `(±R, 0)` or `(0, ±R)` maps to exact lattice shifts `(±pq, 0)` and
 /// `(∓pr/2, ±pr)`, leaving the wrapped vertex id and local UV offset invariant across origin moves.
 fn hex_wrap_vertex(v: vec2<i32>, pq: i32, pr: i32) -> vec2<i32> {

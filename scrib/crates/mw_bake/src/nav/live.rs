@@ -1,4 +1,4 @@
-//! Walking tiles made while the game runs (`superfargoth/docs/specs/nav.md` "Runtime rebuild", NV10c): [`tile_builder`] opens
+//! Walking tiles made while the game runs (`openlands/docs/specs/nav.md` "Runtime rebuild", NV10c): [`tile_builder`] opens
 //! a finished bake and builds any of its tiles with the bake's own `nav.tiles` step.
 //!
 //! What a tile needs besides the cooked collision, the terrain and the nav cells is in two products [`super::bake_nav`]
@@ -14,12 +14,12 @@ use std::sync::Arc;
 use glam::Vec2;
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
-use sf_bake::{BakeError, Baker, Manifest, NoInputs, PlanCx, ProductKey, RunCx, Step, Store};
-use sf_controller::steps::COLLISION_COOK;
-use sf_nav::{AgentClassId, BuildConfig, NavError};
-use sf_nav_bake::{NavBake, NavBakeConfig, NavRegion, TileBuilder};
-use sf_terrain::bake::TILE_STEP;
-use sf_world::WorldspaceId;
+use ol_bake::{BakeError, Baker, Manifest, NoInputs, PlanCx, ProductKey, RunCx, Step, Store};
+use ol_controller::steps::COLLISION_COOK;
+use ol_nav::{AgentClassId, BuildConfig, NavError};
+use ol_nav_bake::{NavBake, NavBakeConfig, NavRegion, TileBuilder};
+use ol_terrain::bake::TILE_STEP;
+use ol_world::WorldspaceId;
 
 use super::{CELL_STEP, MwNavSource, NavSpace, NavWorld, REGION, REGION_ORIGIN, areas};
 
@@ -227,7 +227,7 @@ fn agents(products: &Manifest, bake: &Store) -> Result<BakedAgents, CannotBuild>
 /// The agents the bake made tiles for, as it made them.
 fn baked_agents(products: &Manifest, bake: &Store) -> Result<Vec<BuildConfig>, CannotBuild> {
     let BakedAgents { backend_tag, classes } = agents(products, bake)?;
-    if backend_tag != sf_nav_recast::BAKE_TAG {
+    if backend_tag != ol_nav_recast::BAKE_TAG {
         return Err(CannotBuild::OtherVersion { bake: backend_tag });
     }
     Ok(classes)
@@ -264,9 +264,9 @@ pub fn space_of(products: &Manifest, bake: &Store, ws: &WorldspaceId) -> Result<
 pub fn tile_builder(products: Arc<Manifest>, bake: Store, live: Store) -> Result<TileBuilder, CannotBuild> {
     let source = MwNavSource::baked(spaces(&products, &bake)?);
     let classes = baked_agents(&products, &bake)?;
-    let recast = sf_nav_recast::RecastConfig::new(classes.clone());
-    let backend = sf_nav_recast::RecastBackend::new(recast).map_err(CannotBuild::Config)?;
-    let cfg = NavBakeConfig { classes, areas: areas(), backend_tag: sf_nav_recast::BAKE_TAG.into() };
+    let recast = ol_nav_recast::RecastConfig::new(classes.clone());
+    let backend = ol_nav_recast::RecastBackend::new(recast).map_err(CannotBuild::Config)?;
+    let cfg = NavBakeConfig { classes, areas: areas(), backend_tag: ol_nav_recast::BAKE_TAG.into() };
     let nav = NavBake::new(Arc::new(source), Arc::new(backend), cfg).map_err(CannotBuild::Config)?;
     let mut baker = Baker::new(live, Arc::new(NoInputs));
     baker.pin([SPACE_STEP, CELL_STEP, COLLISION_COOK, TILE_STEP], products.clone(), bake.clone());

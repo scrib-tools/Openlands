@@ -2,16 +2,16 @@
 //! on `replies.bark.greet`, the options of each `reply.<set>`, the outcome lines) and the text of
 //! every pack line by its response id (reply labels and outcome lines). A reply's effect is its
 //! rule's `effects` (`DialogueEffect`, as an option's answer, DQ-42b), applied by the host on
-//! `sf_rpg::replies::ReplyResolved`. Morrowind has no quick replies:
-//! these are the modern preset's own lines. Shipped as `bevyrrowind/base/dialogue/replies.ron`
+//! `ol_rpg::replies::ReplyResolved`. Morrowind has no quick replies:
+//! these are the modern preset's own lines. Shipped as `scrib/base/dialogue/replies.ron`
 //! (pattern: `mw_ai::lamp_rounds`). The text map is the named scaffold `PackLineText`; removal
 //! path: string tables (DQ-37a), then labels are `LineId`s.
 
 use std::collections::BTreeMap;
 
 use serde::Deserialize;
-use sf_records::RecordId;
-use sf_rpg::rules::RuleDef;
+use ol_records::RecordId;
+use ol_rpg::rules::RuleDef;
 
 use crate::checks::DialoguePack;
 

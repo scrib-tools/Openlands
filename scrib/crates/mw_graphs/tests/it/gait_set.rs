@@ -13,12 +13,12 @@ use mw_graphs::sim::Sim;
 use mw_graphs::sources::SourcesManifest;
 use mw_graphs::{AnimSet, HUMANOID_SETS, Template};
 use mw_install::MorrowindInstall;
-use sf_vfs::{Vfs, VfsPath};
+use ol_vfs::{Vfs, VfsPath};
 
 const DT: f32 = 1.0 / 60.0;
 
 /// The gait clips by reference, cooked once per test binary (`None`: not in the library).
-type Cooked = Option<Vec<(String, Arc<sf_anim::Clip>)>>;
+type Cooked = Option<Vec<(String, Arc<ol_anim::Clip>)>>;
 static COOKED: std::sync::OnceLock<Cooked> = std::sync::OnceLock::new();
 
 /// The shipped humanoid graph on `base_anim` with the gait slots cooked the bake's way;
@@ -50,7 +50,7 @@ fn gait_sim() -> Option<Sim> {
 
 /// The gait slots' first candidates cooked onto `skeleton` (the bake's path), by reference;
 /// `None` when one is missing from the library.
-fn cook_gait_set(skeleton: &sf_anim::Skeleton) -> Cooked {
+fn cook_gait_set(skeleton: &ol_anim::Skeleton) -> Cooked {
     let manifest = SourcesManifest::builtin();
     let library = AnimSources::local();
     let target = mw_bake::anim::HumanoidTarget::new(skeleton.clone()).unwrap();
@@ -128,7 +128,7 @@ fn phase(sim: &Sim, clip: u16, time: f32) -> f32 {
 
 /// The heaviest lane of a gait set: (clip slot, time).
 fn top(sim: &Sim, set: u32) -> (u16, f32) {
-    let sf_anim_graph::NodeKind::Player(pl) = &sim.graph.nodes[set as usize].kind else { panic!("not a player") };
+    let ol_anim_graph::NodeKind::Player(pl) = &sim.graph.nodes[set as usize].kind else { panic!("not a player") };
     let (lanes, _) = sim.instance.player(set).expect("playing");
     let i = (0..lanes.len()).max_by(|&x, &y| lanes[x].1.total_cmp(&lanes[y].1)).unwrap();
     (pl.lanes[i], lanes[i].0)

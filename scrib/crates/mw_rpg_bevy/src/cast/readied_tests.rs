@@ -1,6 +1,6 @@
 use bevy_math::Vec3;
-use sf_effects_bevy::sf_effects::{EffectEntry, EffectKey, Range, SourceClass, SourceDef};
-use sf_records::RecordId;
+use ol_effects_bevy::ol_effects::{EffectEntry, EffectKey, Range, SourceClass, SourceDef};
+use ol_records::RecordId;
 
 use super::{CastSettings, leaves_as, next_source, touch_target};
 
@@ -38,7 +38,7 @@ fn the_next_spell_goes_round_the_offered_ones() {
 #[test]
 fn a_touch_lands_on_the_nearest_fighter_in_front() {
     let s = CastSettings { reach_m: 2.0, half_angle_deg: 45.0, name_shown_s: 0.0 };
-    let ahead = sf_controller::forward(0.0);
+    let ahead = ol_controller::forward(0.0);
     let side = Vec3::new(-ahead.z, 0.0, ahead.x);
     let touch = |bodies: &[(&'static str, Vec3)]| touch_target(Vec3::ZERO, 0.0, &s, bodies.iter().copied());
     assert_eq!(touch(&[("far", ahead * 1.9), ("near", ahead * 1.0)]), Some("near"));

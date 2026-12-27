@@ -1,6 +1,6 @@
 [package]
 name = "mw_mods"
-description = "Morrowind content as superfargoth mods: the ContentAdapter, the builtin mod, user mods and profiles"
+description = "Morrowind content as openlands mods: the ContentAdapter, the builtin mod, user mods and profiles"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -12,67 +12,66 @@ doctest = false
 [dependencies]
 # The base content folders the builtin mod mounts.
 mw_base.workspace = true
-sf_base.workspace = true
-dirs.workspace = true
+ol_base.workspace = true
 # The `mw.ai.schedule_rule` record kind (vanilla NPCs' day patterns, MA8).
 mw_ai.workspace = true
 # `travel` kinds (`mw.travel.kind`) and the framework's networks, registered with the other record kinds.
 mw_rpg.workspace = true
-sf_travel.workspace = true
+ol_travel.workspace = true
 mw_install.workspace = true
 mw_records.workspace = true
 mw_vfs.workspace = true
 mw_weather.workspace = true
 semver.workspace = true
 # The `sf.ai.perception_profile` / `sf.ai.perception_state` record kinds (NPC sight, MA14).
-sf_ai.workspace = true
+ol_ai.workspace = true
 # The `sf.calendar` record kind (the builtin mod's Tamrielic calendar).
-sf_calendar.workspace = true
+ol_calendar.workspace = true
 # The `sf.challenge.kind` / `.slot` record kinds (minigames as data, crime-locks.md "The pick seam"; Bevy-free).
-sf_crime.workspace = true
+ol_crime.workspace = true
 # The `sf.surface.texture` record kind (what a texture is made of; Bevy-free, already in the graph through `mw_ai`).
-sf_controller.workspace = true
+ol_controller.workspace = true
 # The dev console's names from files (`sf.console.alias`).
-sf_console.workspace = true
+ol_console.workspace = true
 # The `sf.combat.projectile` record kind (how a bolt flies; Bevy-free).
-sf_combat.workspace = true
+ol_combat.workspace = true
 # The `sf.effects.book_section` record kind (the magic window's groups; Bevy-free).
-sf_effects.workspace = true
-sf_emitters.workspace = true
+ol_effects.workspace = true
+ol_emitters.workspace = true
 # The `sf.fx.effect` record kind (particle effects; Bevy-free).
-sf_audio.workspace = true
-sf_cloth.workspace = true
-sf_fx.workspace = true
+ol_audio.workspace = true
+ol_cloth.workspace = true
+ol_fx.workspace = true
 # The `sf.heat.source` record kind (heat haze; Bevy-free).
-sf_heat.workspace = true
+ol_heat.workspace = true
 # The sliders and ready people of the human (`sf.human.*`).
-sf_human.workspace = true
-# `ui.backdrop`; already in the graph through `sf_ui_inventory`.
-sf_ui.workspace = true
-sf_ui_inventory.workspace = true
+ol_human.workspace = true
+# `ui.backdrop`; already in the graph through `ol_ui_inventory`.
+ol_ui.workspace = true
+ol_ui_inventory.workspace = true
 # The `sf.interact.def` / `.bind` / `.verb` record kinds (interactions as data, IN48; Bevy-free).
-sf_interaction.workspace = true
-sf_mods.workspace = true
+ol_interaction.workspace = true
+ol_mods.workspace = true
 # The world map record kinds (`sf.map.layer` ... `sf.map.style`, `mw.map.place_rule`).
-sf_map.workspace = true
-sf_map_bake.workspace = true
+ol_map.workspace = true
+ol_map_bake.workspace = true
 mw_interaction.workspace = true
 mw_world.workspace = true
-# `sf.nav.agent`; already in the graph through `sf_ai`.
-sf_nav.workspace = true
-sf_records.workspace = true
+# `sf.nav.agent`; already in the graph through `ol_ai`.
+ol_nav.workspace = true
+ol_records.workspace = true
 # The `mw.brewing` kind (Bevy-free).
 mw_crafting.workspace = true
-sf_rpg.workspace = true
-sf_stats.workspace = true
+ol_rpg.workspace = true
+ol_stats.workspace = true
 # The `sf.terrain.layer_shading` record kind (anti-tiling per terrain layer).
-sf_terrain.workspace = true
+ol_terrain.workspace = true
 # The `sf.tunable` / `sf.tunable_preset` record kinds (the builtin mod's graphics presets).
-sf_tunables.workspace = true
-sf_water.workspace = true
-sf_vfs.workspace = true
+ol_tunables.workspace = true
+ol_water.workspace = true
+ol_vfs.workspace = true
 # The `sf.terrain.blend_rule` record kind (which statics blend into the ground); dummy places in tests.
-sf_world.workspace = true
+ol_world.workspace = true
 tes3 = { workspace = true, features = ["esp", "bsa"] }
 
 [dev-dependencies]

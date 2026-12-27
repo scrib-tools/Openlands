@@ -53,7 +53,7 @@ macro_rules! register_all {
         /// registered first (`mw_records::register_kinds` does both): the
         /// crate that calls `RecordDb::register` instantiates the record
         /// stores, and that must stay the optimized, hot one.
-        pub fn add_serde_codecs(db: &mut sf_records::RecordDb) -> Result<(), sf_records::RecordError> {
+        pub fn add_serde_codecs(db: &mut ol_records::RecordDb) -> Result<(), ol_records::RecordError> {
             $(db.add_serde_codec::<tes3::esp::$variant>($tag)?;)*
             $(db.add_serde_codec::<tes3::esp::$svariant>($stag)?;)*
             Ok(())

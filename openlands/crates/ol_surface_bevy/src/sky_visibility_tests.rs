@@ -11,11 +11,11 @@ use bevy::render::pipelined_rendering::PipelinedRenderingPlugin;
 use bevy::render::render_resource::{TextureFormat, TextureUsages};
 use bevy::window::ExitCondition;
 use bevy::winit::WinitPlugin;
-use sf_sky_bevy::sun_view::{Capture, SunViewReport};
-use sf_render_order_bevy::{REFRACTIVE_DEF, RefractivePlane, RefractivePlanes};
-use sf_surface::view::NEAR_LEVEL;
-use sf_tunables::{AnyDef, SetBy, Value};
-use sf_tunables_bevy::{Tunables, TunablesPlugin};
+use ol_sky_bevy::sun_view::{Capture, SunViewReport};
+use ol_render_order_bevy::{REFRACTIVE_DEF, RefractivePlane, RefractivePlanes};
+use ol_surface::view::NEAR_LEVEL;
+use ol_tunables::{AnyDef, SetBy, Value};
+use ol_tunables_bevy::{Tunables, TunablesPlugin};
 
 use crate::exposure::ExposureFrame;
 use crate::shelter::{CanopyFrame, ShelterFrame, UndersideFrame};
@@ -94,7 +94,7 @@ fn the_undersides_are_drawn_and_taken_in_with_the_shelter_map() {
     // The switch starts off (on by default since e1d6921c): the debug view alone, then the switch turning on.
     set(&mut app, &SKY_ENABLED, Value::Bool(false));
     // A debug view alone asks for the maps, without undersides.
-    app.world_mut().resource_mut::<SurfaceDebug>().0 = sf_surface::view::DebugView::Exposure;
+    app.world_mut().resource_mut::<SurfaceDebug>().0 = ol_surface::view::DebugView::Exposure;
     app.update();
     let serial = app.world().resource::<ShelterFrame>().0.as_ref().expect("the debug view draws the map").serial;
     assert!(app.world().resource::<UndersideFrame>().0.is_none());
@@ -346,7 +346,7 @@ fn puddle_level_cap_override_reaches_the_uniform() {
     app.finish();
     app.update();
     let cap = |app: &App| f32::from_bits(app.world().resource::<SurfaceUniform>().slots()[crate::uniform::U_MISC][2]);
-    assert!((cap(&app) - sf_surface::layer::PUDDLE_LEVEL_CAP).abs() < 1e-6, "default");
+    assert!((cap(&app) - ol_surface::layer::PUDDLE_LEVEL_CAP).abs() < 1e-6, "default");
     set(&mut app, &crate::puddle::PUDDLE_LEVEL_CAP, Value::Float(1.5));
     app.update();
     assert!((cap(&app) - 1.5).abs() < 1e-6, "the override reaches the shader");

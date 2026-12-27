@@ -8,8 +8,8 @@ use std::fmt;
 
 use glam::{IVec3, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_coords::{WorldPos, partition_extent, partition_origin};
-use sf_world::Partition;
+use ol_coords::{WorldPos, partition_extent, partition_origin};
+use ol_world::Partition;
 
 /// The finest proxy level (L0 is the objects themselves).
 pub const FIRST_LEVEL: u8 = 1;

@@ -1,4 +1,4 @@
-//! The pause menu's host (ui.md "Stock screens"): when `sf_ui_screens`' pause menu opens, what it lists, and what every game's
+//! The pause menu's host (ui.md "Stock screens"): when `ol_ui_screens`' pause menu opens, what it lists, and what every game's
 //! entries do.
 //!
 //! - **Open**: the rebindable UI "open menu" action (`UiAction::OpenMenu`: Esc, gamepad Start). UI actions reach only the
@@ -16,11 +16,11 @@
 use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
 use bevy_log::{error, info, warn};
-use sf_save_bevy::{LeaveRequest, LeaveTo};
-use sf_ui::{ActionRef, Device, Layer, UiRegistry};
-use sf_ui_bevy::{InputMode, UiKeymap, ScreenStackRes, UiAction, UiActionEvent, UiCommands, UiRegistryRes, UiScreenRoot, UiSystems};
-use sf_ui_screens::open_options::open_options;
-use sf_ui_screens::{
+use ol_save_bevy::{LeaveRequest, LeaveTo};
+use ol_ui::{ActionRef, Device, Layer, UiRegistry};
+use ol_ui_bevy::{InputMode, UiKeymap, ScreenStackRes, UiAction, UiActionEvent, UiCommands, UiRegistryRes, UiScreenRoot, UiSystems};
+use ol_ui_screens::open_options::open_options;
+use ol_ui_screens::{
     DeathChoice, DeathScreenEvent, HudEditScreen, LoadingScreen, PauseChoice, PauseEntry, PauseMenuEvent, PauseMenuModel, PauseMenuScreen, ScreenSystems,
 };
 
@@ -53,7 +53,7 @@ pub enum PauseMenuSystems {
     Answer,
 }
 
-/// Hosts the pause menu; needs the engine's screens (`SfScreensPlugin`). `may_open`: the game's condition, asked with whether the
+/// Hosts the pause menu; needs the engine's screens (`OlScreensPlugin`). `may_open`: the game's condition, asked with whether the
 /// key was pressed; its answer decides. `wakes`: when to ask it without a key too (one that watches for changes must see them in
 /// their own frame).
 pub fn add<A, B>(app: &mut App, menu: PauseMenu, may_open: impl IntoSystem<In<bool>, bool, A> + 'static, wakes: impl SystemCondition<B>) {
@@ -167,7 +167,7 @@ fn host_pause_menu(mut commands: Commands, mut choices: MessageReader<PauseMenuE
                     front.go();
                 }
             }
-            PauseChoice::Options => commands.run_system_cached_with(open_options, sf_ui::PHASE_IN_GAME),
+            PauseChoice::Options => commands.run_system_cached_with(open_options, ol_ui::PHASE_IN_GAME),
             _ => {}
         }
     }

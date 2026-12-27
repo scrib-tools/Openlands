@@ -1,4 +1,4 @@
-# Site preparation: river-valley terraces (`sf_worldgen::valley_terrace`, SP)
+# Site preparation: river-valley terraces (`ol_worldgen::valley_terrace`, SP)
 
 Status: spec 2026-11-24 (st-m2), not built. Research: `docs/research/settlements-site-prep-2026-11-24.md` (measurements,
 industry, cut/fill model). Consumer: the settlement tool's Milestone 2 (scrib-worldgen `docs/specs/settlements.md`
@@ -30,7 +30,7 @@ north 13 %).
 
 Canonical technique: a **blended height stamp with falloff**, capped cut and fill, blend margin >= cut / tan(talus)
 (UE5 landscape splines and Landscape Patch, CityEngine align-terrain, Procedural Tamriel's cityforge `flatten_pad`,
-Minecraft's structure "beard"). Ours already exists: guide stamps (`sf_worldgen::stamps`, format v1:
+Minecraft's structure "beard"). Ours already exists: guide stamps (`ol_worldgen::stamps`, format v1:
 `mix(h_gen, h_stamp, w)`, detail x (1 - w), `w >= 1` returns the stamp exactly, `tiles.rs:411-431`; CPU and GPU
 twin), so SP adds a producer only, no runtime code. Form: unpaired river (fluvial) terraces cut into the plain, with
 dry-stone risers of 3-7 m as on terraced coasts (Amalfi). No crate builds terraces.
@@ -89,7 +89,7 @@ plain start) · `bank_cap_m` 40 m (20-80) · `vary_wavelength_m` 250 m, `vary_am
    <= max(talus, guide slope).
 4. Cut cap holds where `w = 1`; `valley.json` cut/fill equal sums recomputed from the stamp.
 5. No step between neighbours steeper than the riser slope inside the weighted area (no seam at the extent edge).
-6. The written stamp read back through `sf_worldgen::stamps` returns every grid value bit for bit; same input, same
+6. The written stamp read back through `ol_worldgen::stamps` returns every grid value bit for bit; same input, same
    blake3.
 7. Merge: `mix(mix(h, h_s, w_s), h_t, w_t) == mix(h, h_m, w_m)` within 1e-4 m.
 8. Riser kinds: wall inside `core_radius_m`, bank outside, quay at the quay edge.
@@ -98,7 +98,7 @@ and after (today 34 %).
 
 ## As built (SP-1a, 2026-11-24)
 
-`sf_worldgen/src/valley_terrace.rs` (+ `tests_valley_terrace.rs`, 11 tests): the operator, `merge_over`,
+`ol_worldgen/src/valley_terrace.rs` (+ `tests_valley_terrace.rs`, 11 tests): the operator, `merge_over`,
 `ValleyReport`, `ValleyTerrace::write` (`stamps.json` + `stamps.f32` + `valley.json`). Departures from the design:
 1. Tread count uses `ceil`, not `round` (a rounded count let a rise reach 1.5x `riser_h_m`); the rise is capped at
    `riser_h_m (1 + vary_amp)`.
@@ -142,9 +142,9 @@ them (with the walls, PL-5). Ramps stay, sparser, for the main streets that Magn
 
 ## Build plan
 
-- **SP-1a** operator + tests 1-8 in `sf_worldgen` (core, Bevy-free), writing the stamp + `valley.json` to a folder.
+- **SP-1a** operator + tests 1-8 in `ol_worldgen` (core, Bevy-free), writing the stamp + `valley.json` to a folder.
 - **SP-1b** the derive command (settlements S2) calls it for a named site and appends the stamp; then the site is
   re-exported (ST-2) from the derived guide and planned at `relief_scale` 1.0.
 - Owner look: the reach in `view "world:<derived guide>"`, camera over the quay looking up the river at noon and from
   the east tread across: terraces read as a valley (not stairs), riser steepness, no seam at the old ground, the
-  water edge unchanged (`bevyrrowind/docs/visual-checks/worldgen.md`).
+  water edge unchanged (`scrib/docs/visual-checks/worldgen.md`).

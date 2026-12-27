@@ -1,4 +1,4 @@
-//! Morrowind combat content for the framework's `sf_combat` (`docs/specs/combat-adapter.md`):
+//! Morrowind combat content for the framework's `ol_combat` (`docs/specs/combat-adapter.md`):
 //! the builtin moveset sheets, the slots they name (the host loads their clips from the baked
 //! humanoid graph) and record stats to [`Fighter`] numbers. Bevy-free; the game's Bevy glue lives
 //! in `mw_player_bevy` (player, training and sparring dummies; [`SWORD_1H_TACTICS`] is how an NPC fights with
@@ -25,11 +25,11 @@ pub mod weapon_classes;
 pub mod windows;
 
 /// The tunables crate, for readers of [`windows::TUNABLES`] and [`accent::TUNABLES`] (their `Def` type).
-pub use sf_tunables;
+pub use ol_tunables;
 
 /// Every tunable this crate declares: the game catalog lists it, the combat host registers it
-/// (BG-126). The framework's poise numbers are `sf_combat`'s, set by the builtin mod.
-pub const ALL_TUNABLES: &[&dyn sf_tunables::AnyDef] = &[
+/// (BG-126). The framework's poise numbers are `ol_combat`'s, set by the builtin mod.
+pub const ALL_TUNABLES: &[&dyn ol_tunables::AnyDef] = &[
     &accent::ACCENT_ANTIC, &accent::ACCENT_OVER, &accent::ACCENT_OVER_S,
     &load::EQUIP_SHARE, &load::HEAVY_RATIO, &load::OVER_SPEED_FLOOR, &load::HEAVY_STAMINA_SCALE,
     &modern::ABSORB_MAX, &modern::AR_HALF, &modern::DIR_MIN_FRAC, &modern::REF_WEIGHT, &modern::WEIGHT_EXP, &modern::CHOP_POISE, &modern::SLASH_POISE, &modern::THRUST_POISE, &modern::BLUNT_MULT, &modern::WEAPON_DAMAGE, &modern::CREATURE_DAMAGE, &modern::CREATURE_LIMBS, &modern::RULES, &classic::HIT_ROLL, &classic::DIFFICULTY,
@@ -43,10 +43,10 @@ pub const ALL_TUNABLES: &[&dyn sf_tunables::AnyDef] = &[
     &windows::HIT_TAIL, &windows::HIT_MIN, &windows::CANCEL_CHAIN, &windows::CANCEL_DODGE, &windows::CANCEL_MOVE, &windows::CREATURE_HIT_FRAC, &windows::RATE_ANTIC, &windows::RATE_CHARGE, &windows::RATE_STRIKE, &windows::RATE_RECOVER, &windows::STEP_MAX, &windows::STEP_STOP_SLASH, &windows::STEP_STOP_THRUST, &windows::STEP_STOP_CHOP, &windows::STEP_CONE,
 ];
 
-use sf_action::CharacterId;
-use sf_combat::{CompiledSheet, Defense, Fighter, HurtShape, Offense, Pool, SheetDef, SheetError, Tier, Vitals};
+use ol_action::CharacterId;
+use ol_combat::{CompiledSheet, Defense, Fighter, HurtShape, Offense, Pool, SheetDef, SheetError, Tier, Vitals};
 
-/// The VFS path of the one-handed sword sheet (`bevyrrowind/base/combat/movesets/sword_1h.ron`; combat.md "C1b" first
+/// The VFS path of the one-handed sword sheet (`scrib/base/combat/movesets/sword_1h.ron`; combat.md "C1b" first
 /// sheet values). The game reads it through the VFS, so a mod's layer wins.
 pub const SWORD_1H_PATH: &str = "combat/movesets/sword_1h.ron";
 
@@ -69,10 +69,10 @@ pub static SWORD_1H: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| m
 pub static SWORD_1H_TACTICS: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| mw_base::GAME.text(SWORD_1H_TACTICS_PATH));
 
 /// The centre-to-centre reach a tactics table (`text`) gives move `mov` against a hurt capsule of `radius_m`: its row's
-/// geometry, else the table's (`sf_combat::npc::MoveReach::reach_max`). `None`: the table doesn't parse.
+/// geometry, else the table's (`ol_combat::npc::MoveReach::reach_max`). `None`: the table doesn't parse.
 #[must_use]
 pub fn tactics_reach(text: &str, mov: &str, radius_m: f32) -> Option<f32> {
-    let t = sf_combat::npc::Tactics::from_ron(text).ok()?;
+    let t = ol_combat::npc::Tactics::from_ron(text).ok()?;
     let g = t.row(mov).and_then(|r| r.reach).unwrap_or(t.geometry);
     Some(g.travel_m + g.sweep_m + radius_m)
 }
@@ -100,7 +100,7 @@ pub fn stamina_from_fatigue(fatigue: f32) -> f32 {
     fatigue.max(0.0) * STAMINA_PER_FATIGUE
 }
 
-/// A sheet's RON parsed as `sf_combat::load` reads it (optional fields bare), before compiling: the host cooks
+/// A sheet's RON parsed as `ol_combat::load` reads it (optional fields bare), before compiling: the host cooks
 /// its Morrowind swings first ([`windows::cook_sheet`]).
 ///
 /// # Errors
@@ -213,7 +213,7 @@ mod tests {
 
     #[test]
     fn the_sword_sheet_compiles_with_every_move_and_reaction() {
-        let sheet = sf_combat::load(&SWORD_1H, &first_candidates).expect("sword_1h compiles");
+        let sheet = ol_combat::load(&SWORD_1H, &first_candidates).expect("sword_1h compiles");
         for mov in ["light1", "light2", "light3", "heavy1", "heavy2", "roll", "roll_mid", "roll_heavy", "roll_fat", "backstep_fat", "guard"] {
             assert!(sheet.moves.moves.contains_key(&sheet.rule_key(mov)), "move {mov}");
         }
@@ -222,12 +222,12 @@ mod tests {
         // Every attack limits the first-person look while committed (C4b), the guard its pitch
         // (C2b: free yaw); the roll looks free.
         for r in &sheet.rules {
-            let limited = matches!(r.category, sf_action::Category::Attack | sf_action::Category::Guard);
+            let limited = matches!(r.category, ol_action::Category::Attack | ol_action::Category::Guard);
             assert_eq!(r.look.is_some(), limited, "{}: look {:?}", r.id, r.look);
         }
         let guard = &sheet.moves.moves[&sheet.rule_key("guard")];
         let g = guard.guard.expect("the guard move guards");
-        assert_eq!(g.raise, sf_action::ClockTime::from_ticks(4));
+        assert_eq!(g.raise, ol_action::ClockTime::from_ticks(4));
         assert!((g.arc_cos - 80f32.to_radians().cos()).abs() < 1e-6);
         assert_eq!(sheet.reactions.guard_break, Some(sheet.rule_key("guard.break")));
         assert_eq!(sheet.reactions.guard_hit, None, "no guard-hit clip: the guard holds");
@@ -237,8 +237,8 @@ mod tests {
         assert!(["dodge.backstep", "react.knockdown", "react.knockdown.get_up", "use.drink"].iter().all(|s| slots.iter().any(|x| x == s)), "{slots:?}");
         // C32: the drink walks at half speed on the upper body, sips at 0.8 s, and no warning names it.
         let drink = sheet.rules.iter().find(|r| r.id == "sword_1h.use").expect("the use move");
-        assert_eq!((drink.owner, drink.steer, drink.move_scale, drink.layer), (sf_action::Owner::Sim, true, 0.5, sf_action::Layer::Upper));
-        assert_eq!(sheet.moves.moves[&sheet.rule_key("use")].sip, Some(sf_action::ClockTime::from_secs(0.8)));
+        assert_eq!((drink.owner, drink.steer, drink.move_scale, drink.layer), (ol_action::Owner::Sim, true, 0.5, ol_action::Layer::Upper));
+        assert_eq!(sheet.moves.moves[&sheet.rule_key("use")].sip, Some(ol_action::ClockTime::from_secs(0.8)));
         assert!(!sheet.warnings.iter().any(|w| w.contains("'use'")), "{:?}", sheet.warnings);
         assert!(slots.iter().all(|s| first_candidates(s).is_some()), "{slots:?}");
     }
@@ -248,8 +248,8 @@ mod tests {
     /// stagger tier and hit-stop at least as big).
     #[test]
     fn heavies_chain_and_outweigh_lights() {
-        use sf_action::ActionClass;
-        use sf_combat::WindowDef;
+        use ol_action::ActionClass;
+        use ol_combat::WindowDef;
         let ron = ron::Options::default().with_default_extension(ron::extensions::Extensions::IMPLICIT_SOME);
         let def: SheetDef = ron.from_str(&SWORD_1H).unwrap();
         let hit = |n: &str| def.moves[n].hits[0].clone();
@@ -269,7 +269,7 @@ mod tests {
 
     #[test]
     fn a_sheet_without_roll_clips_still_loads_its_attacks() {
-        let sheet = sf_combat::load(&SWORD_1H, &|s| if s.starts_with("dodge.") { None } else { first_candidates(s) }).expect("loads");
+        let sheet = ol_combat::load(&SWORD_1H, &|s| if s.starts_with("dodge.") { None } else { first_candidates(s) }).expect("loads");
         assert!(sheet.moves.moves.contains_key(&sheet.rule_key("light1")));
         assert!(!sheet.moves.moves.contains_key(&sheet.rule_key("roll")));
     }
@@ -279,8 +279,8 @@ mod tests {
     /// none (a missing tier falls back to the next lower: the knockdown, C2c2); Additive is no move.
     #[test]
     fn reactions_by_tier_and_side_fall_back_to_front_then_the_next_lower_tier() {
-        use sf_combat::Side;
-        let sheet = sf_combat::load(&SWORD_1H, &first_candidates).unwrap();
+        use ol_combat::Side;
+        let sheet = ol_combat::load(&SWORD_1H, &first_candidates).unwrap();
         let key = |slot: &str| sheet.rule_key(slot);
         for side in [Side::Front, Side::Back, Side::Left, Side::Right] {
             let small = format!("react.small.{side:?}").to_lowercase();
@@ -301,14 +301,14 @@ mod tests {
     /// The sword tactics parse, name the sheet, and every row is a move of it (the lint finds none missing).
     #[test]
     fn the_sword_tactics_parse_against_the_sheet() {
-        let t = sf_combat::npc::Tactics::from_ron(&SWORD_1H_TACTICS).expect("tactics/sword_1h.ron");
-        let sheet = sf_combat::load(&SWORD_1H, &|_: &str| Some(1.0)).expect("the sheet compiles");
+        let t = ol_combat::npc::Tactics::from_ron(&SWORD_1H_TACTICS).expect("tactics/sword_1h.ron");
+        let sheet = ol_combat::load(&SWORD_1H, &|_: &str| Some(1.0)).expect("the sheet compiles");
         assert_eq!(t.sheet, sheet.id);
         assert!(t.rows.iter().any(|r| !r.chain_only), "an opener");
-        let floors = sf_combat::lint::TelegraphFloors::default();
-        let missing: Vec<_> = sf_combat::lint::telegraph(SWORD_1H_TACTICS_PATH, &t, &sheet, &floors)
+        let floors = ol_combat::lint::TelegraphFloors::default();
+        let missing: Vec<_> = ol_combat::lint::telegraph(SWORD_1H_TACTICS_PATH, &t, &sheet, &floors)
             .into_iter()
-            .filter(|w| matches!(w, sf_combat::lint::SheetWarning::MoveMissing { .. }))
+            .filter(|w| matches!(w, ol_combat::lint::SheetWarning::MoveMissing { .. }))
             .collect();
         assert!(missing.is_empty(), "{missing:?}");
     }
@@ -319,9 +319,9 @@ mod tests {
     #[test]
     #[allow(clippy::default_trait_access)] // the contact's glam vectors, without a glam dependency
     fn the_sword_guard_breaks_after_eight_lights_or_five_heavies() {
-        use sf_action::ActionClass;
-        use sf_combat::{CombatRules, Contact, DefenderState, StandardRules, WindowDef};
-        let sheet = sf_combat::load(&SWORD_1H, &first_candidates).unwrap();
+        use ol_action::ActionClass;
+        use ol_combat::{CombatRules, Contact, DefenderState, StandardRules, WindowDef};
+        let sheet = ol_combat::load(&SWORD_1H, &first_candidates).unwrap();
         let rules = StandardRules::default();
         let blocks = |mov: &str| {
             let row = sheet.moves.moves[&sheet.rule_key(mov)].hits[0];
@@ -343,7 +343,7 @@ mod tests {
                 point: Default::default(),
                 region: None,
                 direction: Default::default(),
-                side: sf_combat::Side::Front,
+                side: ol_combat::Side::Front,
                 defender_state: DefenderState { guarded: true, ..DefenderState::default() },
                 luck: 0.5,
                 drawn: None,
@@ -374,7 +374,7 @@ mod tests {
 
     #[test]
     fn stamina_is_half_the_record_fatigue() {
-        let sheet = sf_combat::load(&SWORD_1H, &first_candidates).unwrap();
+        let sheet = ol_combat::load(&SWORD_1H, &first_candidates).unwrap();
         let f = fighter(CharacterId(1), &sheet, 50.0, 200.0, (0.3, 1.8), true);
         assert!((f.vitals.stamina.max - 100.0).abs() < 1e-6 && (f.vitals.health.cur - 50.0).abs() < 1e-6);
     }

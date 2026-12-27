@@ -4,7 +4,7 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError};
+use ol_records::{RecordDb, RecordError};
 
 /// Record kind of [`TalkLayoutDef`].
 pub const TALK_LAYOUT_KIND: &str = "ui.talk_layout";

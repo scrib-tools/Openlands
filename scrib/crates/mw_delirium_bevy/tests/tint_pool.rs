@@ -14,7 +14,7 @@ use mw_delirium::sim::{DT, SpawnPose, Spawned, spawn};
 use mw_delirium::tint::{TintAgent, TintStep};
 use mw_delirium::{Body, Options, character_from_skeleton};
 use mw_install::MorrowindInstall;
-use sf_vfs::{Vfs, VfsPath};
+use ol_vfs::{Vfs, VfsPath};
 
 const HEAD: usize = 12;
 const CHEST: usize = 10;

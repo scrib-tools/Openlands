@@ -17,14 +17,14 @@
 //!   Only the tiles under a square that came or went are written again, from the copy, so nothing is scattered anew.
 //! - **Reconcile.** Every frame each (tile, species) is placed in the batch it should be in; a move frees the old
 //!   block (zero-fill of its live slots) and writes the new one in one run. An origin shift rewrites every placed
-//!   block in place, in the shift frame (as `sf_scene_bevy::shift`).
+//!   block in place, in the shift frame (as `ol_scene_bevy::shift`).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
 use std::sync::Arc;
 
 use bevy_math::{DVec3, Mat3};
-use sf_groundcover::{
+use ol_groundcover::{
     GroundSampler, Groundcover, Instance, Overrides, RenderKind, ScatterSettings, Scatterer, ShadowClass, SpeciesIndex,
     TileKey, TileStats,
 };
@@ -154,7 +154,7 @@ impl Plan {
             let g = &mut plan.groups[group];
             if g.species.len() >= MAX_SPECIES_PER_BATCH {
                 log::warn!(
-                    "sf_groundcover_bevy: model {model:?} has more than {MAX_SPECIES_PER_BATCH} species; {:?} is not drawn",
+                    "ol_groundcover_bevy: model {model:?} has more than {MAX_SPECIES_PER_BATCH} species; {:?} is not drawn",
                     sp.id
                 );
                 continue;

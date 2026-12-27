@@ -1,4 +1,4 @@
-// Bevyrrowind's everyday gestures (builtin mod `mw`; superfargoth interaction-activities.md "Mannerisms"): what an NPC that
+// Scrib's everyday gestures (builtin mod `mw`; openlands interaction-activities.md "Mannerisms"): what an NPC that
 // stands about does with itself, by weather, hour, fire, work done and who it notices. A row needs a clip of the body's
 // graph (an NPC without it does something else), the channels the clip moves (without `gaze` the head may follow somebody
 // meanwhile), a weight next to the others that fit, and `when`: all of it must hold. Several rows may share a clip. Dev

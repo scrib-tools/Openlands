@@ -1,17 +1,17 @@
-//! A level's wind (superfargoth test-levels.md "Cloth and wind"): what its file pins, its sheltered boxes, and the panel's rows for it.
+//! A level's wind (openlands test-levels.md "Cloth and wind"): what its file pins, its sheltered boxes, and the panel's rows for it.
 //!
 //! - **Pinned**, not set: [`WeatherOverrides::wind`] holds against the weather, term by term, so what is not pinned stays the weather's.
 //! - **Rows** of any scene's kit, a place of the real world too: the actions below, registered when the kit names one ([`rows`]).
 
 use bevy::prelude::*;
-use sf_coords::WorldPos;
-use sf_level::{Level, LevelShelter, LevelWind};
-use sf_scenekit_bevy::KitAppExt;
-use sf_scenekit_bevy::sf_scenekit::{Bind, Kit, KitValue};
-use sf_weather_bevy::{WeatherOverrides, WindPin};
-use sf_wind_bevy::{WindField, WindShelterVolume};
-use sf_world::WorldspaceId;
-use sf_world_bevy::{WorldspaceRegistry, to_grid};
+use ol_coords::WorldPos;
+use ol_level::{Level, LevelShelter, LevelWind};
+use ol_scenekit_bevy::KitAppExt;
+use ol_scenekit_bevy::ol_scenekit::{Bind, Kit, KitValue};
+use ol_weather_bevy::{WeatherOverrides, WindPin};
+use ol_wind_bevy::{WindField, WindShelterVolume};
+use ol_world::WorldspaceId;
+use ol_world_bevy::{WorldspaceRegistry, to_grid};
 
 /// Slider: the mean speed 10 m over the ground, m/s.
 const SPEED: &str = "wind.speed";
@@ -87,7 +87,7 @@ pub(super) fn rows(app: &mut App, kit: &Kit) {
 
 const NO_WEATHER: &str = "no weather in this run";
 
-fn now(world: &World) -> Option<sf_wind_bevy::sf_wind::Wind> {
+fn now(world: &World) -> Option<ol_wind_bevy::ol_wind::Wind> {
     Some(world.get_resource::<WindField>()?.state.wind)
 }
 

@@ -1,6 +1,6 @@
-//! Broken DDS and KTX2 files (`sf_damage`): the cap, the rewrap and the decode of what is read.
+//! Broken DDS and KTX2 files (`ol_damage`): the cap, the rewrap and the decode of what is read.
 
-use sf_damage::Broken;
+use ol_damage::Broken;
 
 use super::*;
 use crate::cook::{AlphaUse, Role};
@@ -46,11 +46,11 @@ fn blocks(bytes: &[u8]) -> Result<(), String> {
 fn run(cases: u64, seed: u64) {
     let broken = |reader| Broken::new(reader).seed(seed).cases(cases);
     let dxt1 = levels(BlockFormat::Bc1, 3).concat();
-    broken("sf_texture.level_cap").bytes(&ktx2(BlockFormat::Bc1), cap);
-    broken("sf_texture.ktx2").bytes(&ktx2(BlockFormat::Bc1), blocks);
-    broken("sf_texture.ktx2 bc7").bytes(&ktx2(BlockFormat::Bc7), blocks);
-    broken("sf_texture.dds").bytes(&dds(Pf::FourCc(b"DXT1"), SIDE, SIDE, 3, true, 0, &dxt1), blocks);
-    broken("sf_texture.dds dx10").bytes(&dds(Pf::Dxgi(71), SIDE, SIDE, 3, true, 0, &dxt1), blocks);
+    broken("ol_texture.level_cap").bytes(&ktx2(BlockFormat::Bc1), cap);
+    broken("ol_texture.ktx2").bytes(&ktx2(BlockFormat::Bc1), blocks);
+    broken("ol_texture.ktx2 bc7").bytes(&ktx2(BlockFormat::Bc7), blocks);
+    broken("ol_texture.dds").bytes(&dds(Pf::FourCc(b"DXT1"), SIDE, SIDE, 3, true, 0, &dxt1), blocks);
+    broken("ol_texture.dds dx10").bytes(&dds(Pf::Dxgi(71), SIDE, SIDE, 3, true, 0, &dxt1), blocks);
 }
 
 #[test]

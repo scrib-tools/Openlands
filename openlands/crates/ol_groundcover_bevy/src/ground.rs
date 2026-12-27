@@ -13,7 +13,7 @@
 //! interpolation error (presentation only).
 
 use bevy_math::Vec3;
-use sf_groundcover::{GroundSample, GroundSampler, Rect, TileKey};
+use ol_groundcover::{GroundSample, GroundSampler, Rect, TileKey};
 
 /// The game's ground, as the scatter task reads it.
 pub trait GroundSource: GroundSampler + Send + Sync + 'static {

@@ -1,7 +1,7 @@
 //! `WorldPos` ↔ `big_space` grid coordinates (world-coordinates.md).
 //!
 //! Every worldspace root is a `BigSpace` with one [`Grid`] of
-//! [`GRID_CELL`] meters, and `big_space`'s convention matches `sf_coords`
+//! [`GRID_CELL`] meters, and `big_space`'s convention matches `ol_coords`
 //! exactly: a [`CellCoord`] plus a `Transform` translation measured from
 //! the cell's center. So a canonical [`WorldPos`] maps 1:1, with no
 //! arithmetic. `big_space` lets a moving entity's translation grow to the
@@ -13,8 +13,8 @@ use bevy_ecs::system::SystemParam;
 use bevy_math::{IVec3, Vec3};
 use bevy_transform::components::Transform;
 use big_space::prelude::{CellCoord, Grid};
-use sf_coords::{GRID_CELL, WorldPos, WorldTransform};
-use sf_world::{Location, WorldspaceId};
+use ol_coords::{GRID_CELL, WorldPos, WorldTransform};
+use ol_world::{Location, WorldspaceId};
 
 use crate::WorldspaceRoot;
 

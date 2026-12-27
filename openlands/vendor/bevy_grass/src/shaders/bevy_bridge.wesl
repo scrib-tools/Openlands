@@ -58,7 +58,7 @@ fn view_viewport_width() -> f32 {
     return view.viewport.z;
 }
 
-// superfargoth patch (own: origin rebase): our vendored `bevy_render` view carries the
+// openlands patch (own: origin rebase): our vendored `bevy_render` view carries the
 // floating origin's shift since last frame (`View::origin_rebase`). Adding it to a
 // "previous = current" render-space position gives last frame's render-space position; it
 // is zero on every other frame. Not for upstream (the field is our own Bevy patch).

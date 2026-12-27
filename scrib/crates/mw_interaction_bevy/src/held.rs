@@ -1,4 +1,4 @@
-//! The player's holder link (IN35; superfargoth `interaction-carry.md` "One link, two presentations",
+//! The player's holder link (IN35; openlands `interaction-carry.md` "One link, two presentations",
 //! `interaction-object-use.md`): what the player holds.
 //!
 //! - **Grab.** When the player body's carrier picks something up, [`link`] finds its item (the pivot whose body
@@ -7,16 +7,16 @@
 //!   (`mw_walkers_bevy` `carry_commands` applies them). One thing held: the carrier refuses a second grab.
 //! - **Presentation (owner 2026-12-03, grip lab).** The player carries in front of the character on the physics
 //!   spring, in first and third person, and throws from there: no use runs and nothing rides the player's hand.
-//!   NPCs hold in their hands (`sf_people_bevy::npc_hold`, the carry use on the shared host).
+//!   NPCs hold in their hands (`ol_people_bevy::npc_hold`, the carry use on the shared host).
 //! - **Ends.** The carrier lets go (put down, thrown, broke, lost, handed over): the link goes.
 
 use bevy_ecs::prelude::*;
 use bevy_log::prelude::*;
 use mw_game_core::player::PlayerBody;
 use mw_player_bevy::held::{HeldPresent, held_prop};
-use sf_interaction_bevy::{Furniture, FurniturePivot, HeldProp, InteractionData, ObjectUseData};
-use sf_physics_bevy::{Holder, ItemBase, ItemPivot, Physics, PhysicsStreaming};
-use sf_records::RecordId;
+use ol_interaction_bevy::{Furniture, FurniturePivot, HeldProp, InteractionData, ObjectUseData};
+use ol_physics_bevy::{Holder, ItemBase, ItemPivot, Physics, PhysicsStreaming};
+use ol_records::RecordId;
 
 type LinkBody<'a> = (Entity, &'a Holder, Option<&'a HeldProp>, Option<&'a HeldPresent>);
 

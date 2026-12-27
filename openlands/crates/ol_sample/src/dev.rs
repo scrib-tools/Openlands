@@ -9,92 +9,92 @@ use std::path::PathBuf;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use bevy_enhanced_input::prelude::EnhancedInputSystems;
-use sf_camera_bevy::PlayerCamera;
-use sf_console_bevy::overlay::{ConsoleInputSystems, ConsoleOverlayPlugin};
-use sf_console_bevy::{ConsoleOpen, ConsolePlugin};
-use sf_devpanel_bevy::console_ab::ConsoleAbPlugin;
-use sf_devpanel_bevy::features_panel::FeaturesPanelPlugin;
-use sf_devpanel_bevy::flip_ab::{self, FlipAbPlugin};
-use sf_devpanel_bevy::keys::PanelKeysPlugin;
-use sf_devpanel_bevy::perf_panel::PerfPanelPlugin;
-use sf_devpanel_bevy::run_tunables::RunTunables;
-use sf_devpanel_bevy::switch_probe::SwitchProbePlugin;
-use sf_devpanel_bevy::{MeasuredCamera, RunPlace};
-use sf_diag_bevy::{DiagScenario, DiagSettings};
-use sf_level::Level;
-use sf_level_edit_bevy::{LevelEditHost, LevelEditPlugin};
-use sf_scenekit_bevy::ControlsPause;
-use sf_tunables_bevy::catalog::{Catalog, TunableList, run_overrides};
-use sf_tunables_bevy::overrides::OverrideSet;
-use sf_world::WorldspaceId;
-use sf_world_bevy::ActiveWorldspace;
+use ol_camera_bevy::PlayerCamera;
+use ol_console_bevy::overlay::{ConsoleInputSystems, ConsoleOverlayPlugin};
+use ol_console_bevy::{ConsoleOpen, ConsolePlugin};
+use ol_devpanel_bevy::console_ab::ConsoleAbPlugin;
+use ol_devpanel_bevy::features_panel::FeaturesPanelPlugin;
+use ol_devpanel_bevy::flip_ab::{self, FlipAbPlugin};
+use ol_devpanel_bevy::keys::PanelKeysPlugin;
+use ol_devpanel_bevy::perf_panel::PerfPanelPlugin;
+use ol_devpanel_bevy::run_tunables::RunTunables;
+use ol_devpanel_bevy::switch_probe::SwitchProbePlugin;
+use ol_devpanel_bevy::{MeasuredCamera, RunPlace};
+use ol_diag_bevy::{DiagScenario, DiagSettings};
+use ol_level::Level;
+use ol_level_edit_bevy::{LevelEditHost, LevelEditPlugin};
+use ol_scenekit_bevy::ControlsPause;
+use ol_tunables_bevy::catalog::{Catalog, TunableList, run_overrides};
+use ol_tunables_bevy::overrides::OverrideSet;
+use ol_world::WorldspaceId;
+use ol_world_bevy::ActiveWorldspace;
 
 use crate::ActiveLevel;
 
 /// Every list of tunables a run of the sample registers; the sky's only with a window, where the start warns of a missing one.
 const TUNABLES: &[TunableList] = &[
-    ("sf_sample", crate::TUNABLES),
-    ("sf_ai_bevy::perception", sf_ai_bevy::perception::PERCEPTION_TUNABLES),
-    ("sf_ai_bevy::concerns", sf_ai_bevy::concerns::CONCERN_TUNABLES),
-    ("sf_ai_bevy::combat", sf_ai_bevy::combat::COMBAT_TUNABLES),
-    ("sf_ai_bevy::fighter", sf_ai_bevy::fighter::FIGHTER_TUNABLES),
-    ("sf_ai_bevy::memory", sf_ai_bevy::memory::MEMORY_TUNABLES),
-    ("sf_controller::balance", sf_controller::balance::TUNABLES),
-    ("sf_ai_bevy::cover", sf_ai_bevy::cover::COVER_TUNABLES),
-    ("sf_controller::brush", sf_controller::brush::TUNABLES),
-    ("sf_ai_bevy::flight", sf_ai_bevy::flight::FLIGHT_TUNABLES),
-    ("sf_ai_bevy::callouts", sf_ai_bevy::callouts::CALLOUT_TUNABLES),
-    ("sf_ai_bevy::discovery", sf_ai_bevy::discovery::DISCOVER_TUNABLES),
-    ("sf_combat", sf_combat::ALL_TUNABLES),
-    ("sf_death_bevy", sf_death_bevy::TUNABLES),
-    ("sf_devpanel_bevy::console_ab", sf_devpanel_bevy::console_ab::TUNABLES),
-    ("sf_devpanel_bevy::flip_ab", flip_ab::TUNABLES),
-    ("sf_devpanel_bevy::perf_panel", sf_devpanel_bevy::perf_panel::TUNABLES),
-    ("sf_devpanel_bevy::switch_probe", sf_devpanel_bevy::switch_probe::TUNABLES),
-    ("sf_fx", sf_fx_bevy::sf_fx::TUNABLES),
-    ("sf_interaction_bevy", sf_interaction_bevy::TUNABLES),
+    ("ol_sample", crate::TUNABLES),
+    ("ol_ai_bevy::perception", ol_ai_bevy::perception::PERCEPTION_TUNABLES),
+    ("ol_ai_bevy::concerns", ol_ai_bevy::concerns::CONCERN_TUNABLES),
+    ("ol_ai_bevy::combat", ol_ai_bevy::combat::COMBAT_TUNABLES),
+    ("ol_ai_bevy::fighter", ol_ai_bevy::fighter::FIGHTER_TUNABLES),
+    ("ol_ai_bevy::memory", ol_ai_bevy::memory::MEMORY_TUNABLES),
+    ("ol_controller::balance", ol_controller::balance::TUNABLES),
+    ("ol_ai_bevy::cover", ol_ai_bevy::cover::COVER_TUNABLES),
+    ("ol_controller::brush", ol_controller::brush::TUNABLES),
+    ("ol_ai_bevy::flight", ol_ai_bevy::flight::FLIGHT_TUNABLES),
+    ("ol_ai_bevy::callouts", ol_ai_bevy::callouts::CALLOUT_TUNABLES),
+    ("ol_ai_bevy::discovery", ol_ai_bevy::discovery::DISCOVER_TUNABLES),
+    ("ol_combat", ol_combat::ALL_TUNABLES),
+    ("ol_death_bevy", ol_death_bevy::TUNABLES),
+    ("ol_devpanel_bevy::console_ab", ol_devpanel_bevy::console_ab::TUNABLES),
+    ("ol_devpanel_bevy::flip_ab", flip_ab::TUNABLES),
+    ("ol_devpanel_bevy::perf_panel", ol_devpanel_bevy::perf_panel::TUNABLES),
+    ("ol_devpanel_bevy::switch_probe", ol_devpanel_bevy::switch_probe::TUNABLES),
+    ("ol_fx", ol_fx_bevy::ol_fx::TUNABLES),
+    ("ol_interaction_bevy", ol_interaction_bevy::TUNABLES),
     #[cfg(feature = "net")]
-    ("sf_net", sf_net::TUNABLES),
+    ("ol_net", ol_net::TUNABLES),
     #[cfg(feature = "net")]
-    ("sf_ui_screens::name_tags", sf_ui_screens::name_tags::TUNABLES),
-    ("sf_physics_bevy::body_block", sf_physics_bevy::body_block::TUNABLES),
-    ("sf_physics_bevy::knockdown", sf_physics_bevy::KNOCKDOWN_TUNABLES),
-    ("sf_physics_bevy::stream", sf_physics_bevy::stream::TUNABLES),
-    ("sf_rpg", sf_rpg::TUNABLES),
-    ("sf_rpg_ui", sf_rpg_ui::TUNABLES),
-    ("sf_save_bevy", sf_save_bevy::TUNABLES),
-    ("sf_sky::cascade_hold", sf_sky_bevy::sf_sky::cascade_hold::TUNABLES),
-    ("sf_sky::exposure", sf_sky_bevy::sf_sky::exposure::TUNABLES),
-    ("sf_sky::fill", sf_sky_bevy::sf_sky::fill::TUNABLES),
-    ("sf_sky::lamp_cache", sf_sky_bevy::sf_sky::lamp_cache::TUNABLES),
-    ("sf_sky::local_shadows", sf_sky_bevy::sf_sky::local_shadows::TUNABLES),
-    ("sf_sky::shadow_atlas", sf_sky_bevy::sf_sky::shadow_atlas::TUNABLES),
-    ("sf_sky::sun_gate", sf_sky_bevy::sf_sky::sun_gate::TUNABLES),
-    ("sf_sky::sun_step", sf_sky_bevy::sf_sky::sun_step::TUNABLES),
-    ("sf_sky_bevy::moon", sf_sky_bevy::MOON_TUNABLES),
-    ("sf_sky_bevy::quality", sf_sky_bevy::quality::TUNABLES),
-    ("sf_sky_bevy::shadow_budget", sf_sky_bevy::SHADOW_BUDGET_TUNABLES),
-    ("sf_shore", sf_shore::TUNABLES),
-    ("sf_ship_bevy", sf_ship_bevy::TUNABLES),
-    ("sf_swim_bevy::speed", sf_swim_bevy::swim::SPEED_TUNABLES),
-    ("sf_swim_bevy::stroke", sf_swim_bevy::swim::STROKE_TUNABLES),
-    ("sf_ui::hud_layout", sf_ui::HUD_TUNABLES),
-    ("sf_ui::page", sf_ui::page::PAGE_TUNABLES),
-    ("sf_ui::sizes", sf_ui::SIZE_TUNABLES),
-    ("sf_ui::typing", sf_ui::typing::TYPING_TUNABLES),
-    ("sf_water", sf_water::TUNABLES),
-    ("sf_water::breath", sf_water::breath::TUNABLES),
-    ("sf_water::buoyancy", sf_water::buoyancy::TUNABLES),
-    ("sf_water::caustics", sf_water::caustics::TUNABLES),
-    ("sf_water::joins", sf_water::joins::TUNABLES),
-    ("sf_water::lens", sf_water::lens::TUNABLES),
-    ("sf_water::level_map", sf_water::level_map::TUNABLES),
-    ("sf_water::shafts", sf_water::shafts::TUNABLES),
-    ("sf_water::swim", sf_water::swim::TUNABLES),
-    ("sf_water::waterline", sf_water::waterline::TUNABLES),
-    ("sf_water_bevy", sf_water_bevy::TUNABLES),
-    ("sf_water_bevy::caustics", sf_water_bevy::CAUSTICS_TUNABLES),
-    ("sf_water_bevy::shafts", sf_water_bevy::SHAFTS_TUNABLES),
+    ("ol_ui_screens::name_tags", ol_ui_screens::name_tags::TUNABLES),
+    ("ol_physics_bevy::body_block", ol_physics_bevy::body_block::TUNABLES),
+    ("ol_physics_bevy::knockdown", ol_physics_bevy::KNOCKDOWN_TUNABLES),
+    ("ol_physics_bevy::stream", ol_physics_bevy::stream::TUNABLES),
+    ("ol_rpg", ol_rpg::TUNABLES),
+    ("ol_rpg_ui", ol_rpg_ui::TUNABLES),
+    ("ol_save_bevy", ol_save_bevy::TUNABLES),
+    ("ol_sky::cascade_hold", ol_sky_bevy::ol_sky::cascade_hold::TUNABLES),
+    ("ol_sky::exposure", ol_sky_bevy::ol_sky::exposure::TUNABLES),
+    ("ol_sky::fill", ol_sky_bevy::ol_sky::fill::TUNABLES),
+    ("ol_sky::lamp_cache", ol_sky_bevy::ol_sky::lamp_cache::TUNABLES),
+    ("ol_sky::local_shadows", ol_sky_bevy::ol_sky::local_shadows::TUNABLES),
+    ("ol_sky::shadow_atlas", ol_sky_bevy::ol_sky::shadow_atlas::TUNABLES),
+    ("ol_sky::sun_gate", ol_sky_bevy::ol_sky::sun_gate::TUNABLES),
+    ("ol_sky::sun_step", ol_sky_bevy::ol_sky::sun_step::TUNABLES),
+    ("ol_sky_bevy::moon", ol_sky_bevy::MOON_TUNABLES),
+    ("ol_sky_bevy::quality", ol_sky_bevy::quality::TUNABLES),
+    ("ol_sky_bevy::shadow_budget", ol_sky_bevy::SHADOW_BUDGET_TUNABLES),
+    ("ol_shore", ol_shore::TUNABLES),
+    ("ol_ship_bevy", ol_ship_bevy::TUNABLES),
+    ("ol_swim_bevy::speed", ol_swim_bevy::swim::SPEED_TUNABLES),
+    ("ol_swim_bevy::stroke", ol_swim_bevy::swim::STROKE_TUNABLES),
+    ("ol_ui::hud_layout", ol_ui::HUD_TUNABLES),
+    ("ol_ui::page", ol_ui::page::PAGE_TUNABLES),
+    ("ol_ui::sizes", ol_ui::SIZE_TUNABLES),
+    ("ol_ui::typing", ol_ui::typing::TYPING_TUNABLES),
+    ("ol_water", ol_water::TUNABLES),
+    ("ol_water::breath", ol_water::breath::TUNABLES),
+    ("ol_water::buoyancy", ol_water::buoyancy::TUNABLES),
+    ("ol_water::caustics", ol_water::caustics::TUNABLES),
+    ("ol_water::joins", ol_water::joins::TUNABLES),
+    ("ol_water::lens", ol_water::lens::TUNABLES),
+    ("ol_water::level_map", ol_water::level_map::TUNABLES),
+    ("ol_water::shafts", ol_water::shafts::TUNABLES),
+    ("ol_water::swim", ol_water::swim::TUNABLES),
+    ("ol_water::waterline", ol_water::waterline::TUNABLES),
+    ("ol_water_bevy", ol_water_bevy::TUNABLES),
+    ("ol_water_bevy::caustics", ol_water_bevy::CAUSTICS_TUNABLES),
+    ("ol_water_bevy::shafts", ol_water_bevy::SHAFTS_TUNABLES),
 ];
 
 /// Adds the tools. After [`crate::SamplePlugin`]; a game that ships without them leaves this out.
@@ -132,7 +132,7 @@ impl Plugin for DevTools {
             sets: self.sets.clone(),
             bench: measured,
             catalog: Self::catalog(),
-            listed_in: "sf_sample/src/dev.rs `TUNABLES`",
+            listed_in: "ol_sample/src/dev.rs `TUNABLES`",
             names_from: "`tunables` in the console",
         });
         if measured {

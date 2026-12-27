@@ -3,7 +3,7 @@
 // Hits: sun (one shadow ray) + the light list (point/spot lights, one visibility ray each,
 // Bevy's falloff) + emissive + last frame's probes (second bounce, DDGI-weighted from the
 // history); misses: the sky environment map. Results blend into DDGI's octahedral tiles
-// (Majercik et al. 2019, sf_gi::ddgi): irradiance 6x6 (cosine-weighted mean radiance) and
+// (Majercik et al. 2019, ol_gi::ddgi): irradiance 6x6 (cosine-weighted mean radiance) and
 // visibility 14x14 (mean and mean squared hit distance, clamped), history in storage buffers,
 // written with their one-texel borders into the two atlases the PBR shader samples
 // (vendored bevy_pbr render/gi_probes.wesl).
@@ -31,11 +31,11 @@ struct GiUniforms {
     rotation_z: vec4<f32>,
     // x: lights in `lights`.
     light_count: vec4<u32>,
-    // x: max ray distance (sf_gi::max_ray_distance), y: self-shadow bias (sf_gi::self_shadow_bias).
+    // x: max ray distance (ol_gi::max_ray_distance), y: self-shadow bias (ol_gi::self_shadow_bias).
     ddgi: vec4<f32>,
 }
 
-// sf_gi::GiLight::to_gpu: Bevy's GPU light units (colour x lumens / 4pi = candela).
+// ol_gi::GiLight::to_gpu: Bevy's GPU light units (colour x lumens / 4pi = candela).
 struct GiLight {
     position: vec3<f32>,
     inverse_range_sq: f32,
@@ -66,7 +66,7 @@ const LIGHT_CHANGED: u32 = 2u;
 const MAX_RAYS: u32 = 64u;
 // Hit points are pushed off the surface by this much before secondary rays (metres).
 const SURFACE_BIAS: f32 = 0.01;
-// sf_gi::IRRADIANCE_TEXELS, VISIBILITY_TEXELS (interior, per side), DEPTH_SHARPNESS.
+// ol_gi::IRRADIANCE_TEXELS, VISIBILITY_TEXELS (interior, per side), DEPTH_SHARPNESS.
 const IRR_TEXELS: u32 = 6u;
 const VIS_TEXELS: u32 = 14u;
 const IRR_COUNT: u32 = 36u;
@@ -94,7 +94,7 @@ fn sign_not_zero(v: vec2<f32>) -> vec2<f32> {
     return select(vec2(-1.0), vec2(1.0), v >= vec2(0.0));
 }
 
-// sf_gi::oct_encode / oct_decode.
+// ol_gi::oct_encode / oct_decode.
 fn oct_encode(n: vec3<f32>) -> vec2<f32> {
     let p = n.xy / (abs(n.x) + abs(n.y) + abs(n.z));
     if n.z < 0.0 {
@@ -111,7 +111,7 @@ fn oct_decode(p: vec2<f32>) -> vec3<f32> {
     return normalize(n);
 }
 
-// sf_gi::oct_texel_dir: the direction at interior texel t's centre.
+// ol_gi::oct_texel_dir: the direction at interior texel t's centre.
 fn texel_dir(t: vec2<u32>, inner: u32) -> vec3<f32> {
     return oct_decode((vec2<f32>(t) + 0.5) / f32(inner) * 2.0 - 1.0);
 }
@@ -122,7 +122,7 @@ fn dir_texel(d: vec3<f32>, inner: u32) -> u32 {
     return t.x + t.y * inner;
 }
 
-// sf_gi::border_source: for bordered-tile texel t (0..inner+2), the bordered-tile texel it
+// ol_gi::border_source: for bordered-tile texel t (0..inner+2), the bordered-tile texel it
 // repeats (itself for an interior texel).
 fn border_source(t: vec2<u32>, inner: u32) -> vec2<u32> {
     let last = inner + 1u;
@@ -140,12 +140,12 @@ fn border_source(t: vec2<u32>, inner: u32) -> vec2<u32> {
     return t;
 }
 
-// sf_gi::AtlasLayout::tile x tile size: the tile's first texel.
+// ol_gi::AtlasLayout::tile x tile size: the tile's first texel.
 fn tile_origin(c: vec3<u32>, tile_size: u32) -> vec2<u32> {
     return vec2(c.x + gi.dims_rays.x * c.y, c.z) * tile_size;
 }
 
-// sf_gi::chebyshev.
+// ol_gi::chebyshev.
 fn chebyshev(mean: f32, mean_sq: f32, distance: f32) -> f32 {
     if distance <= mean {
         return 1.0;
@@ -201,7 +201,7 @@ fn previous_irradiance(p: vec3<f32>, n: vec3<f32>) -> vec3<f32> {
 }
 
 // Bevy's punctual attenuation, copied from bevy_pbr 0.20 render/pbr_lighting.wesl
-// getDistanceAttenuation / getRangeFalloff (sf_gi::distance_attenuation, tested there).
+// getDistanceAttenuation / getRangeFalloff (ol_gi::distance_attenuation, tested there).
 fn distance_attenuation(distance_sq: f32, inverse_range_sq: f32) -> f32 {
     let factor = distance_sq * inverse_range_sq;
     let smooth_factor = saturate(1.0 - factor * factor);
@@ -210,7 +210,7 @@ fn distance_attenuation(distance_sq: f32, inverse_range_sq: f32) -> f32 {
 
 // Irradiance at hit point p (normal n) from the light list: NdotL x attenuation x spot cone
 // (pbr_lighting.wesl spot_light: saturate(cd * scale + offset)^2) x a visibility ray that stops
-// `near` short of the light (sf_gi::GiLight::irradiance plus visibility).
+// `near` short of the light (ol_gi::GiLight::irradiance plus visibility).
 fn list_irradiance(p: vec3<f32>, n: vec3<f32>) -> vec3<f32> {
     var sum = vec3(0.0);
     for (var i = 0u; i < gi.light_count.x; i++) {
@@ -246,7 +246,7 @@ fn list_irradiance(p: vec3<f32>, n: vec3<f32>) -> vec3<f32> {
     return sum;
 }
 
-// Whether a changed light's range covers probe position p (sf_gi::probe_hysteresis).
+// Whether a changed light's range covers probe position p (ol_gi::probe_hysteresis).
 fn near_changed_light(p: vec3<f32>) -> bool {
     for (var i = 0u; i < gi.light_count.x; i++) {
         let light = lights[i];
@@ -324,8 +324,8 @@ fn update(@builtin(workgroup_id) group: vec3<u32>, @builtin(local_invocation_ind
     // Both read only after the barrier inside workgroupUniformLoad.
     let hysteresis = workgroupUniformLoad(&probe_hysteresis);
     let has_history = workgroupUniformLoad(&probe_has_history) != 0u;
-    // Irradiance texels: cosine-weighted mean radiance (sf_gi::irradiance_texel), blended
-    // (sf_gi::hysteresis_blend).
+    // Irradiance texels: cosine-weighted mean radiance (ol_gi::irradiance_texel), blended
+    // (ol_gi::hysteresis_blend).
     if lane < IRR_COUNT {
         let texel = texel_dir(vec2(lane % IRR_TEXELS, lane / IRR_TEXELS), IRR_TEXELS);
         var sum = vec3(0.0);
@@ -370,7 +370,7 @@ fn update(@builtin(workgroup_id) group: vec3<u32>, @builtin(local_invocation_ind
         tile_visibility[v] = value;
     }
     workgroupBarrier();
-    // Both bordered tiles into the atlases (sf_gi::AtlasLayout::texel, border_source).
+    // Both bordered tiles into the atlases (ol_gi::AtlasLayout::texel, border_source).
     let irr_size = IRR_TEXELS + 2u;
     let irr_origin = tile_origin(c, irr_size);
     for (var i = lane; i < irr_size * irr_size; i += 64u) {

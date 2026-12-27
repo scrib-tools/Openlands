@@ -10,22 +10,22 @@ use bevy_math::Vec3;
 use mw_game_core::player::PlayerBody;
 use mw_walkers_bevy::script_fights::ScriptFight;
 use mw_world::place::CellHere;
-use sf_action_bevy::ActionBody;
-use sf_ai_bevy::{AiActor, AiAwareness, PerceivablePose};
-use sf_controller::{Locomotion, MoverParams};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_physics_bevy::Physics;
-use sf_physics_bevy::sf_physics::{BodyDesc, Layer, ShapeRef};
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_rpg::ActorKey;
-use sf_rpg::rest::{RestKind, RestPlan};
-use sf_sky_bevy::GameClock;
-use sf_sky_bevy::sf_ids::clock::{GameInstant, MS_PER_HOUR};
-use sf_tunables_bevy::Tunables;
-use sf_ui::UiRegistry;
-use sf_ui_bevy::{ScreenStackRes, Toasts, UiRegistryRes};
-use sf_world::{Partition, PlacementId, WorldspaceId};
-use sf_world_bevy::{ActiveWorldspace, WorldOverlay};
+use ol_action_bevy::ActionBody;
+use ol_ai_bevy::{AiActor, AiAwareness, PerceivablePose};
+use ol_controller::{Locomotion, MoverParams};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_physics_bevy::Physics;
+use ol_physics_bevy::ol_physics::{BodyDesc, Layer, ShapeRef};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_rpg::ActorKey;
+use ol_rpg::rest::{RestKind, RestPlan};
+use ol_sky_bevy::GameClock;
+use ol_sky_bevy::ol_ids::clock::{GameInstant, MS_PER_HOUR};
+use ol_tunables_bevy::Tunables;
+use ol_ui::UiRegistry;
+use ol_ui_bevy::{ScreenStackRes, Toasts, UiRegistryRes};
+use ol_world::{Partition, PlacementId, WorldspaceId};
+use ol_world_bevy::{ActiveWorldspace, WorldOverlay};
 use tes3::esp::{Creature, LeveledCreature, Region};
 
 use crate::inventory::ItemRecords;
@@ -46,8 +46,8 @@ fn app(files: &[&str], on: bool, ground: bool, interior: bool) -> App {
     db.register::<Region>("REGN").unwrap();
     db.register::<Creature>("CREA").unwrap();
     db.register::<LeveledCreature>("LEVC").unwrap();
-    sf_rpg::loot::register_kinds(&mut db).unwrap();
-    sf_rpg::visitors::register_kinds(&mut db).unwrap();
+    ol_rpg::loot::register_kinds(&mut db).unwrap();
+    ol_rpg::visitors::register_kinds(&mut db).unwrap();
     let src = db.add_source("camp", &[]);
     db.define(src, RecordId::new("moor"), Region { id: "moor".into(), sleep_creature: "moor sleep".into(), ..Region::default() }).unwrap();
     db.define(src, RecordId::new("moor sleep"), LeveledCreature { id: "moor sleep".into(), creatures: vec![("zorp".into(), 1), ("great zorp".into(), 40)], ..LeveledCreature::default() }).unwrap();
@@ -73,7 +73,7 @@ fn app(files: &[&str], on: bool, ground: bool, interior: bool) -> App {
         .init_resource::<Toasts>()
         .init_resource::<WorldOverlay>()
         .init_resource::<GameClock>()
-        .add_message::<sf_ui_screens::RestScreenEvent>()
+        .add_message::<ol_ui_screens::RestScreenEvent>()
         .insert_resource(ActiveWorldspace(Some(ws)))
         .insert_resource(physics)
         .insert_resource(ItemRecords(Arc::new(db)))
@@ -176,7 +176,7 @@ fn a_visitor_left_alone_is_gone_a_day_later() {
     let (_, there) = rest(&mut app, RestKind::Sleep);
     let [(id, ..)] = there.as_slice() else { panic!("{there:?}") };
     let came = app.world().resource::<GameClock>().now.0;
-    let rules = sf_world_bevy::OverlayReset::default();
+    let rules = ol_world_bevy::OverlayReset::default();
     let mut overlay = app.world().resource::<WorldOverlay>().0.write().unwrap();
     for (hours, still) in [(5, true), (25, false)] {
         let _ = overlay.reconcile(&WorldspaceId::new("moor"), Partition::Single, bevy_math::IVec3::ZERO, &[], came + hours * MS_PER_HOUR, |_, d| rules.for_cell(&WorldspaceId::new("moor"), bevy_math::IVec3::ZERO).window(d));
@@ -189,15 +189,15 @@ fn a_visitor_left_alone_is_gone_a_day_later() {
 fn the_shipped_visitors_are_read() {
     let db = {
         let mut db = RecordDb::new();
-        sf_rpg::loot::register_kinds(&mut db).unwrap();
-        sf_rpg::visitors::register_kinds(&mut db).unwrap();
+        ol_rpg::loot::register_kinds(&mut db).unwrap();
+        ol_rpg::visitors::register_kinds(&mut db).unwrap();
         let src = db.add_source("base", &[]);
         let read = apply_record_file(&mut db, src, &mw_base::GAME.text("records/visitors.ron"), RecordFormat::Ron).unwrap();
         assert!(read.errors.is_empty(), "{:?}", read.errors);
         db
     };
-    let (lists, wrong) = sf_rpg::loot::LootTables::build(&db, |_| true, &sf_rpg::rules::NoResolver);
-    let (_, odd) = sf_rpg::visitors::VisitorTables::build(&db, |id| lists.contains(id), &sf_rpg::rules::NoResolver);
+    let (lists, wrong) = ol_rpg::loot::LootTables::build(&db, |_| true, &ol_rpg::rules::NoResolver);
+    let (_, odd) = ol_rpg::visitors::VisitorTables::build(&db, |id| lists.contains(id), &ol_rpg::rules::NoResolver);
     assert!(wrong.is_empty() && odd.is_empty(), "{wrong:?} {odd:?}");
     assert!(mw_base::GAME.text("scenes.ron").contains("name: \"level-night-camp\""));
 }
@@ -206,7 +206,7 @@ fn the_shipped_visitors_are_read() {
 fn note(app: &mut App) -> String {
     app.world_mut().write_message(RestOpen { bed: false });
     app.update();
-    let mut screens = app.world_mut().query::<&sf_ui_screens::RestScreen>();
+    let mut screens = app.world_mut().query::<&ol_ui_screens::RestScreen>();
     screens.iter(app.world()).next().expect("the screen is open").model.note.clone()
 }
 
@@ -217,7 +217,7 @@ fn the_rest_screen_says_where_a_night_is_unsafe() {
     let on_ground = |files: &[&str], on, interior| {
         let mut app = app(files, on, true, interior);
         for mut body in app.world_mut().query::<&mut ActionBody>().iter_mut(app.world_mut()) {
-            body.loco.grounded = Some(sf_controller::GroundHit::new(WorldPos::ORIGIN, Vec3::Y, 0.0, sf_controller::SurfaceId(0)));
+            body.loco.grounded = Some(ol_controller::GroundHit::new(WorldPos::ORIGIN, Vec3::Y, 0.0, ol_controller::SurfaceId(0)));
         }
         app
     };

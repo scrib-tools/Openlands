@@ -22,9 +22,9 @@ needs a script extender is said beside the mod, before the game starts.
 
 ## Reuse check
 
-- **Bevy:** drops of files on the window (`FileDragAndDrop`), already read by the folder page (`sf_ui_screens/src/setup_screen.rs`). Nothing for archives.
-- **Ours:** the list, its switches and order, `needs`, `loses_to` (`sf_mods/src/list.rs`); order by masters (`mw_mods/src/lib.rs` `declare_order`,
-  `sf_mods/src/order.rs`); a folder without a `mod.toml` (`mw_mods/src/folder.rs`). The parts go into these, no second list.
+- **Bevy:** drops of files on the window (`FileDragAndDrop`), already read by the folder page (`ol_ui_screens/src/setup_screen.rs`). Nothing for archives.
+- **Ours:** the list, its switches and order, `needs`, `loses_to` (`ol_mods/src/list.rs`); order by masters (`mw_mods/src/lib.rs` `declare_order`,
+  `ol_mods/src/order.rs`); a folder without a `mod.toml` (`mw_mods/src/folder.rs`). The parts go into these, no second list.
 - **`zip`** (MIT) and **`sevenz-rust2`** (Apache-2.0, pure Rust): maintained, their licences fit `deny.toml`. Versions some weeks old, only the features that
   read. A 7z packed with bzip2 is refused: that code's licence is not in `deny.toml`.
 - **RAR:** the `unrar` crate brings UnRAR's own code, whose [licence](https://github.com/muja/unrar.rs/blob/master/unrar_sys/vendor/unrar/license.txt) forbids a use, which the
@@ -44,7 +44,7 @@ Decided by the agents, owner to confirm:
 
 ## Design
 
-**Engine (`sf_mods`), for any game**
+**Engine (`ol_mods`), for any game**
 - `archive.rs`: `unpack(file, into)` reads zip, 7z and rar. An entry that would land outside the folder, a link, an encrypted archive or one that unpacks to more than
   the limit is an error; nothing of it stays. `is_archive(name)`.
 - `add_mods` takes a folder or an archive; an archive becomes a folder of its own name, whole or not at all.
@@ -55,7 +55,7 @@ Decided by the agents, owner to confirm:
 - `ModRepository::download`: the folder of a download that gave more than one mod. `ModList::downloads` gives the list in blocks of those that stand together,
   `set_download` and `shift_download` work on a block. A part moves only inside its block; a mod beside it goes past all of it.
 
-**Start page (`sf_ui_screens`):** `StartMod::parts` makes a row that opens; its id has a `/` in it and is no mod's. Closed, it tells what is wrong with its parts.
+**Start page (`ol_ui_screens`):** `StartMod::parts` makes a row that opens; its id has a `/` in it and is no mod's. Closed, it tells what is wrong with its parts.
 
 **Morrowind (`mw_mods/src/folder.rs`)**
 - Way down: the folder, its `Data Files`, or the one folder in it, as deep as that goes.

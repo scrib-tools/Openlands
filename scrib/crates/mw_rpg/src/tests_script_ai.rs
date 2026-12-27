@@ -5,8 +5,8 @@
 
 use std::collections::HashMap;
 
-use sf_records::RecordId;
-use sf_rpg::{ActorKey, CharacterRpg, ConversationCtx, PlayerId, WorldRpg};
+use ol_records::RecordId;
+use ol_rpg::{ActorKey, CharacterRpg, ConversationCtx, PlayerId, WorldRpg};
 use tes3::esp::{
     AiEscortPackage, AiFollowPackage, AiPackage, AiTravelPackage, AiWanderPackage, FixedString,
 };

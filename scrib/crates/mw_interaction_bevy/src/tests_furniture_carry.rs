@@ -10,19 +10,19 @@ use bevy_time::{TimePlugin, TimeUpdateStrategy};
 use bevy_transform::components::Transform;
 use glam::{DVec3, Quat};
 use mw_game_core::player::{HOST_KEY, PlayerBody, PlayerMode};
-use sf_player_bevy::{ButtonEdges, InteractButtons};
+use ol_player_bevy::{ButtonEdges, InteractButtons};
 use mw_interaction::tunables::MOVE_FURNITURE;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction::{SlotRef, SlotTerms, TagId, Tick, UserKey};
-use sf_interaction_bevy::{Furniture, FurniturePivot, HeldProp, InteractionClaims, InteractionIndex, LoosenFurniture, PieceState, UseRefused};
-use sf_ids::ActorKey;
-use sf_physics_bevy::sf_physics::{BodyDesc, BodyId, GrabMode, HolderLimits, Layer, ShapeRef};
-use sf_physics_bevy::{Holder, Physics, PhysicsPlugin, PhysicsStreaming};
-use sf_records::{RecordDb, RecordId};
-use sf_tunables_bevy::{SetBy, Tunables, TunablesAppExt};
-use sf_world::{PlacementId, WorldspaceId};
-use sf_world_bevy::big_space::prelude::CellCoord;
-use sf_world_bevy::{ActiveWorldspace, WorldOverlay};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction::{SlotRef, SlotTerms, TagId, Tick, UserKey};
+use ol_interaction_bevy::{Furniture, FurniturePivot, HeldProp, InteractionClaims, InteractionIndex, LoosenFurniture, PieceState, UseRefused};
+use ol_ids::ActorKey;
+use ol_physics_bevy::ol_physics::{BodyDesc, BodyId, GrabMode, HolderLimits, Layer, ShapeRef};
+use ol_physics_bevy::{Holder, Physics, PhysicsPlugin, PhysicsStreaming};
+use ol_records::{RecordDb, RecordId};
+use ol_tunables_bevy::{SetBy, Tunables, TunablesAppExt};
+use ol_world::{PlacementId, WorldspaceId};
+use ol_world_bevy::big_space::prelude::CellCoord;
+use ol_world_bevy::{ActiveWorldspace, WorldOverlay};
 
 use crate::FurnitureDefs;
 use crate::furniture_carry::{IN_USE, SEATED, TOO_HEAVY};
@@ -176,13 +176,13 @@ fn a_chair_in_the_players_hands_is_on_the_floor_in_a_save_and_after_an_unload() 
     frames(&mut app, 60);
     let held = stood(&app, id);
     assert!(held.to_f64().y > 1.0, "in the air: {held:?}");
-    let on_floor = |overlay: &sf_world::PlacementOverlay| {
+    let on_floor = |overlay: &ol_world::PlacementOverlay| {
         let to = overlay.placed(PIECE).expect("written").1.transform.pos;
         let by = held.delta_f32(to);
         assert!((to.to_f64().y - 0.45).abs() < 0.02 && by.x.hypot(by.z) < 0.02, "{held:?} to {to:?}");
     };
     let mut copy = app.world().resource::<WorldOverlay>().0.read().unwrap().clone();
-    sf_interaction_bevy::furniture::persist_moved_furniture(app.world(), &mut copy);
+    ol_interaction_bevy::furniture::persist_moved_furniture(app.world(), &mut copy);
     on_floor(&copy);
     assert!(app.world().resource::<WorldOverlay>().0.read().unwrap().placed(PIECE).is_none());
     assert_eq!((holder(&app, body).0, stood(&app, id)), (Some(id), held));
@@ -192,7 +192,7 @@ fn a_chair_in_the_players_hands_is_on_the_floor_in_a_save_and_after_an_unload() 
 }
 
 fn terms() -> SlotTerms {
-    SlotTerms { group: None, queue: None, reach: 0.0, users: sf_interaction::TagFilter::default(), enabled: true }
+    SlotTerms { group: None, queue: None, reach: 0.0, users: ol_interaction::TagFilter::default(), enabled: true }
 }
 
 #[test]
@@ -227,9 +227,9 @@ fn a_piece_in_use_is_refused_and_the_switch_hides_the_action() {
         frames(&mut app, 3);
         // Claimed in the frame of the press: the focus still offers what it offered before.
         app.world_mut().resource_mut::<InteractionClaims>().0.claim(slot, &terms(), user, &[], 200, Tick(1)).expect("free");
-        app.world_mut().write_message(sf_interaction_bevy::ScriptActivate {
-            target: sf_script_bevy::sf_script::Handle(PIECE.0),
-            actor: sf_script_bevy::PLAYER,
+        app.world_mut().write_message(ol_interaction_bevy::ScriptActivate {
+            target: ol_script_bevy::ol_script::Handle(PIECE.0),
+            actor: ol_script_bevy::PLAYER,
             verb: Some(TagId::of("move")),
         });
         app.update();

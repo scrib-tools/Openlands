@@ -1,6 +1,6 @@
 //! The wind field (weather.md "Wind"), synthetic test scene: arrows from
 //! the CPU twin (`WindField::sample`, 2 m above ground) over a ground shaded
-//! by the GPU field (`sf_wind_bevy::wind::wind_sample`, speed: calm dark blue,
+//! by the GPU field (`ol_wind_bevy::wind::wind_sample`, speed: calm dark blue,
 //! mean green, twice the mean yellow). Gust cells should drift downwind,
 //! form and fade; arrows never point upwind; arrows and colors agree.
 //!
@@ -8,7 +8,7 @@
 //! Up/Down mean speed ×1.5 / ÷1.5, G gustiness 0 / 0.3 / 0.6.
 //!
 //! ```sh
-//! cargo run -p sf_wind_bevy --example wind [-- --screenshot out.png --frames 120 --burst 100]
+//! cargo run -p ol_wind_bevy --example wind [-- --screenshot out.png --frames 120 --burst 100]
 //! ```
 
 use std::path::PathBuf;
@@ -21,8 +21,8 @@ use bevy::render::render_resource::{AsBindGroup, RenderPipelineDescriptor, Speci
 use bevy::render::storage::ShaderBuffer;
 use bevy::render::view::screenshot::{save_to_disk, Screenshot};
 use bevy::shader::ShaderRef;
-use sf_wind_bevy::sf_wind::{Wind, WindSource};
-use sf_wind_bevy::{wind_shader_defs, WindBuffer, WindField, WindPlugin, WindStats};
+use ol_wind_bevy::ol_wind::{Wind, WindSource};
+use ol_wind_bevy::{wind_shader_defs, WindBuffer, WindField, WindPlugin, WindStats};
 
 const GROUND_SHADER: Handle<Shader> = uuid_handle!("31472e0c-a56f-41db-8125-36630889dee9");
 /// Arrow grid spacing and half extent, meters.
@@ -83,7 +83,7 @@ fn main() {
     let args = parse_args();
     let mut app = App::new();
     app.add_plugins(DefaultPlugins.set(WindowPlugin {
-        primary_window: Some(Window { title: "sf_wind: wind field".into(), resolution: (1280, 720).into(), ..default() }),
+        primary_window: Some(Window { title: "ol_wind: wind field".into(), resolution: (1280, 720).into(), ..default() }),
         ..default()
     }))
     .add_plugins(WindPlugin {
@@ -113,7 +113,7 @@ fn setup(mut commands: Commands, mut meshes: ResMut<Assets<Mesh>>, mut materials
 
 /// A source at the center (the scene has no floating origin: world = relative).
 fn fire(field: &mut WindField, vortex: bool) {
-    let pos = sf_coords::WorldPos::default();
+    let pos = ol_coords::WorldPos::default();
     let source = if vortex {
         WindSource::vortex(pos, Vec3::Y, 20.0, 70.0).with_inner_radius(10.0).with_lifetime(0.3, 3.0, 1.5)
     } else {

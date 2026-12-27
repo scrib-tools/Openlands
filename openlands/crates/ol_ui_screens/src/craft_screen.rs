@@ -1,4 +1,4 @@
-//! A making screen (`superfargoth/docs/specs/crafting.md` "UI"), full screen and quiet (`ui-style.md`): what the player carries at the
+//! A making screen (`openlands/docs/specs/crafting.md` "UI"), full screen and quiet (`ui-style.md`): what the player carries at the
 //! left, those that go with what is chosen first, a notebook's pages last; in the middle everything about the one in question; at the right the places it goes
 //! into, what would come of it, a name, an amount and Make. The screen knows no rules and no words: the app fills
 //! [`CraftScreenModel`] and answers each [`CraftScreenEvent`] with a new one.
@@ -11,7 +11,7 @@
 //! - **A taste** is asked for on a button under what the middle says about the item, a step between the two sides; up and
 //!   down go on through the list from there. Once the item offers none, the focus goes back to the item.
 //! - **Without** pages their title is gone, without a [`CraftScreenModel::name_label`] the name too.
-//! - **The name** is Bevy's own `TextInput`; the framework's router leaves the typing keys to it (`sf_ui_bevy`
+//! - **The name** is Bevy's own `TextInput`; the framework's router leaves the typing keys to it (`ol_ui_bevy`
 //!   "Typing"). Enter or pad confirm there moves on to Make. The app suggests a name, so a pad alone gets through.
 //! - **Make** is live while [`CraftScreenModel::ready`]; the note beside it says what is missing. Back closes the screen
 //!   like any stack screen.
@@ -25,7 +25,7 @@ use bevy_picking::pointer::{PointerId, PointerLocation};
 use bevy_text::EditableText;
 use bevy_ui::prelude::*;
 use bevy_ui_widgets::Activate;
-use sf_ui_bevy::{RichImages, ScreenStackRes, UiAction, UiNavEvent, UiOwnsFocus, UiScreenRoot};
+use ol_ui_bevy::{RichImages, ScreenStackRes, UiAction, UiNavEvent, UiOwnsFocus, UiScreenRoot};
 
 use crate::kit::{self, FullScreen, GAP, Row};
 use crate::labels::ScreenLabels;

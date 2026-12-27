@@ -2,8 +2,8 @@
 
 use std::collections::HashMap;
 
-use sf_nav::DoorState;
-use sf_world::LinkId;
+use ol_nav::DoorState;
+use ol_world::LinkId;
 use tes3::esp::Npc;
 
 use super::*;

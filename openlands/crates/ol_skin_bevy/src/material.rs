@@ -14,7 +14,7 @@ use bevy_shader::ShaderRef;
 use crate::look::{Along, BodyLook};
 use crate::profile;
 
-const SHADER: &str = "embedded://sf_skin_bevy/shaders/body.wesl";
+const SHADER: &str = "embedded://ol_skin_bevy/shaders/body.wesl";
 
 /// Index of refraction of the fluid behind the cornea, as O3DE's `Eye.materialtype` has it. // tunables: const (physics)
 const EYE_WATER: f32 = 1.336;

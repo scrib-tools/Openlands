@@ -10,7 +10,7 @@ fn sound(name: &str, path: &str, volume: u8, range: (u8, u8)) -> Sound {
     Sound { id: name.into(), sound_path: path.into(), data: SoundData { volume, range }, ..Sound::default() }
 }
 
-fn define<T: Send + Sync + 'static>(db: &mut RecordDb, esm: sf_records::SourceId, key: &str, record: T) {
+fn define<T: Send + Sync + 'static>(db: &mut RecordDb, esm: ol_records::SourceId, key: &str, record: T) {
     db.define(esm, id(key), record).unwrap();
 }
 
@@ -128,8 +128,8 @@ fn a_run_has_the_longer_stride() {
 #[test]
 fn a_folders_tracks_are_its_audio_files() {
     let files = ["b.mp3", "a.MP3", "mod_track.wav", "readme.txt", "sub/c.mp3"];
-    let src = files.iter().fold(sf_vfs::MemSource::new("test"), |src, f| src.with(&format!("music/town/{f}"), ""));
-    let vfs = sf_vfs::Vfs::builder().mount(src).build();
+    let src = files.iter().fold(ol_vfs::MemSource::new("test"), |src, f| src.with(&format!("music/town/{f}"), ""));
+    let vfs = ol_vfs::Vfs::builder().mount(src).build();
     assert_eq!(vfs_tracks(&vfs, "Music/Town"), ["music/town/a.mp3", "music/town/b.mp3", "music/town/mod_track.wav"]);
     assert!(vfs_tracks(&vfs, "music/nowhere").is_empty());
 }

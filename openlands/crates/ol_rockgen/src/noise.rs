@@ -1,6 +1,6 @@
 //! Counter-based randomness and value noise: every number is a hash of (seed, counter) or (seed, lattice point),
 //! so results never depend on call order across threads (splitmix64, Steele et al. 2014, the finaliser
-//! `sf_worldgen::scatter` uses too).
+//! `ol_worldgen::scatter` uses too).
 
 use glam::Vec3;
 

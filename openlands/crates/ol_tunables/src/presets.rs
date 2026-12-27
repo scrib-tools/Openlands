@@ -17,7 +17,7 @@
 //!   earlier mod's preset record writes, at every level; of one mod's own two, the preset wins
 //!   ([`Tunables::set_ordered`]). It stands in for the preset's value, so the driver doesn't read custom.
 //!
-//! Why not `ui.setting_preset` (`sf_ui`): its values target the menu's settings store and are
+//! Why not `ui.setting_preset` (`ol_ui`): its values target the menu's settings store and are
 //! checked against `ui.setting` rows (a key that isn't a setting is dropped), while most members
 //! here are `Dev` tunables with no menu row; and it carries no per-value provenance. The shape
 //! (driver, levels, merge by driver) is the same, so a Graphics page can map onto it later.

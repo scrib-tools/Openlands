@@ -1,12 +1,12 @@
-# Actors adapter (Morrowind → sf_anim / sf_character)
+# Actors adapter (Morrowind → ol_anim / ol_character)
 
 Status: draft (2026-10-11), notes from the M3 research session; verify each against the data
 before implementing. KF import and text-key events built 2026-10-12 ("KF import as built"); rig maps,
 masks, creature hints and movers built 2026-10-12 ("Rig maps as built"); static collision rules built
 2026-10-12 ("Static collision as built"); `CharacterSource` for NPC_/CREA built 2026-10-12
 ("`CharacterSource` as built"); graph assets built 2026-10-12 ("Graph assets as built"); held items (Bevy-free) built 2026-10-12 ("Held items as built").
-Crates: mw_nif, `mw_anim` (KF/NIF animation → `sf_anim` source clips), `mw_actors` (records →
-character recipes), on top of superfargoth `animation.md`, `character.md`, `locomotion.md`.
+Crates: mw_nif, `mw_anim` (KF/NIF animation → `ol_anim` source clips), `mw_actors` (records →
+character recipes), on top of openlands `animation.md`, `character.md`, `locomotion.md`.
 
 ## Goal
 
@@ -66,7 +66,7 @@ Moved to [history](archive/actors-adapter-history.md#kf-import-as-built-2026-10-
   pauldrons, shield, weapon, tail, ...). Female parts fall back to male. Equipment over clothing
   over skin; robes and skirts hide leg slots.
 - Some parts are rigid shapes attached by bone name: they become single-joint skins at cook. Some
-  part NIFs may hold both sides or rely on mirroring; inspect with `bevyrrowind nif` first.
+  part NIFs may hold both sides or rely on mirroring; inspect with `scrib nif` first.
 - Beast races: no helmets or boots in vanilla; tail slot.
 - Scale: race height/weight per gender → root scale (height on the up axis, weight horizontal).
 - Heads: 273 files carry `NiGeomMorpherController` → morph targets; talk driven by voice loudness,
@@ -91,11 +91,11 @@ See the ROADMAP M3 adapter tasks (each has its own Verify step).
 
 ## Industry comparison
 
-J9 (superfargoth `industry-audit.md`), 2026-10-12, docs only (`.sessions/j9rest.md`).
+J9 (openlands `industry-audit.md`), 2026-10-12, docs only (`.sessions/j9rest.md`).
 Compared inline: "Graph assets as built" → "Industry check" (UE5 Lyra
 layering, OpenMW's controller states and fallbacks: **match**, hits as
 machine states **differ** on purpose). The animation, character and rig
-techniques are compared in superfargoth `animation.md`, `character.md` and
+techniques are compared in openlands `animation.md`, `character.md` and
 `rig-profile.md`. No gap at the adapter level.
 
 ## Open questions
@@ -109,7 +109,7 @@ techniques are compared in superfargoth `animation.md`, `character.md` and
   so turned skeletons keep the vanilla world orientation (actor spawning doesn't exist yet).
 - Static collision: should pickable items (weapons, armor `_gnd` models) block actors? They do
   now (render LOD1); OpenMW's behavior to check. Footstep surfaces per triangle (texture → surface
-  table) are still all default. `bevyrrowind bake` doesn't request `collision.cook` yet (one line:
+  table) are still all default. `scrib bake` doesn't request `collision.cook` yet (one line:
   add `collision::collision_keys(&paths)` to its keys; the app was busy, 2026-10-12).
 - Should `rig::creature_hints` move to data (`data/animation/rigs/<model>.rigprofile.ron`, as
   rig-profile.md plans for overrides) once more creatures need hints? Three need them so far.

@@ -3,13 +3,13 @@
 
 use bevy_app::{App, Last};
 use bevy_ecs::prelude::*;
-use sf_audio_bevy::sf_audio::CueDef;
-use sf_audio_bevy::{PlaySound, SoundAt};
-use sf_character_bevy::Character;
-use sf_combat::GuardResult;
-use sf_combat_bevy::{Combatant, HitLanded, HitMaterial, SwingCue};
-use sf_console_bevy::sf_tunables_bevy::Value;
-use sf_records::RecordId;
+use ol_audio_bevy::ol_audio::CueDef;
+use ol_audio_bevy::{PlaySound, SoundAt};
+use ol_character_bevy::Character;
+use ol_combat::GuardResult;
+use ol_combat_bevy::{Combatant, HitLanded, HitMaterial, SwingCue};
+use ol_console_bevy::ol_tunables_bevy::Value;
+use ol_records::RecordId;
 
 use crate::tests_hit_fx::{fight, records, set};
 use crate::tests_npc::{frames, strike};
@@ -45,9 +45,9 @@ fn blow(app: &mut App, hit: HitLanded, guard: GuardResult) -> Vec<(String, Sound
 /// A real swing in either view: the swing on the attacker, then the wound and the weapon on the struck one. Out of reach: the swing alone.
 #[test]
 fn a_hit_is_told_from_a_miss_in_both_views() {
-    for view in [sf_camera::ViewChoice::ThirdPerson, sf_camera::ViewChoice::FirstPerson] {
+    for view in [ol_camera::ViewChoice::ThirdPerson, ol_camera::ViewChoice::FirstPerson] {
         let (mut app, player, npc) = stage();
-        for mut cam in app.world_mut().query::<&mut sf_camera_bevy::PlayerCamera>().iter_mut(app.world_mut()) {
+        for mut cam in app.world_mut().query::<&mut ol_camera_bevy::PlayerCamera>().iter_mut(app.world_mut()) {
             cam.settings.view = view;
         }
         strike(&mut app, npc, 1, 6);
@@ -97,7 +97,7 @@ fn one_more_weapon_or_material_needs_only_a_file() {
         patch(kind: "sf.combat.weapon_sound", id: "none", set: {"hit": ["bonk"]}),
     ]"#;
     app.insert_resource(mw_boot_bevy::hot_reload::LiveRecords(records(text)));
-    app.world_mut().entity_mut(npc).insert(HitMaterial { body: vec![sf_action::TagId::of("zorpstuff")], guard: None });
+    app.world_mut().entity_mut(npc).insert(HitMaterial { body: vec![ol_action::TagId::of("zorpstuff")], guard: None });
     frames(&mut app, 2);
     assert_eq!(blow(&mut app, hit, GuardResult::Unguarded), on(npc, &["squelch", "gone", "bonk"]));
 }
@@ -125,8 +125,8 @@ fn each_switch_off_is_silent_and_changes_no_fight() {
 #[test]
 fn shipped_rows_name_shipped_cues() {
     let db = records("[]");
-    let rows = db.iter::<sf_combat::HitFeelRowDef>().flat_map(|(_, r)| r.feel.sound.clone().unwrap_or_default());
-    let weapons = db.iter::<sf_combat::sounds::WeaponSoundDef>().flat_map(|(_, r)| [r.swing.clone(), r.hit.clone()]).flatten().flatten();
+    let rows = db.iter::<ol_combat::HitFeelRowDef>().flat_map(|(_, r)| r.feel.sound.clone().unwrap_or_default());
+    let weapons = db.iter::<ol_combat::sounds::WeaponSoundDef>().flat_map(|(_, r)| [r.swing.clone(), r.hit.clone()]).flatten().flatten();
     let named: Vec<_> = rows.chain(weapons).collect();
     assert!(named.len() > 20);
     for cue in named {

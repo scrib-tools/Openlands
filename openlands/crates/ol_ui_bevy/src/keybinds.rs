@@ -1,5 +1,5 @@
 //! The keybinds screen's engine side (ui.md "Keybinds", U6): feeds the
-//! Bevy-free `sf_ui::Rebinder` the inputs of each frame as input names, and
+//! Bevy-free `ol_ui::Rebinder` the inputs of each frame as input names, and
 //! keeps UI actions quiet while a capture runs.
 //!
 //! A screen starts a capture with `UiRebinder::start` (a slot of a
@@ -14,7 +14,7 @@ use bevy_input::gamepad::Gamepad;
 use bevy_input::keyboard::KeyCode;
 use bevy_input::mouse::MouseButton;
 use bevy_time::{Real, Time};
-use sf_ui::{CaptureFrame, KeymapError, RebindEvent, Rebinder, Resolution, SlotRef};
+use ol_ui::{CaptureFrame, KeymapError, RebindEvent, Rebinder, Resolution, SlotRef};
 
 use crate::actions::UiKeymap;
 use crate::profile::binding_name;

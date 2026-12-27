@@ -18,13 +18,13 @@ use bevy_time::{Real, Time};
 use bevy_ui::prelude::*;
 use bevy_ui::widget::ImageNode;
 use bevy_ui::{GlobalZIndex, PositionType};
-use sf_records::RecordId;
-use sf_sky_bevy::sf_ids::clock::hours_ms;
-use sf_sky_bevy::{GameClock, SkyConfig};
-use sf_tunables::{AnyDef, Category, Cost, Def, Effect, FeatureSwitch, Lifetime, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_weather::picture::WeatherPicture;
-use sf_weather_bevy::{WeatherRecords, WeatherSystems, WorldWeather, WorldWeatherMap};
+use ol_records::RecordId;
+use ol_sky_bevy::ol_ids::clock::hours_ms;
+use ol_sky_bevy::{GameClock, SkyConfig};
+use ol_tunables::{AnyDef, Category, Cost, Def, Effect, FeatureSwitch, Lifetime, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_weather::picture::WeatherPicture;
+use ol_weather_bevy::{WeatherRecords, WeatherSystems, WorldWeather, WorldWeatherMap};
 
 mod words;
 #[cfg(test)]
@@ -43,7 +43,7 @@ pub const SWITCH: FeatureSwitch = FeatureSwitch::new(&ENABLED)
     .label("Weather map")
     .category(Category::Debug)
     .effect(Effect::Skips)
-    .cost(&[Cost::Cpu("sf_weathermap_bevy::paint")])
+    .cost(&[Cost::Cpu("ol_weathermap_bevy::paint")])
     .at(file!(), line!());
 
 /// `weather.map.ahead_h`: how far after now the map shows the weather, game hours.
@@ -117,11 +117,11 @@ pub struct WeatherMapHost {
 
 impl Default for WeatherMapHost {
     fn default() -> Self {
-        Self { places: Vec::new(), name: sf_weather::chart::plain_name }
+        Self { places: Vec::new(), name: ol_weather::chart::plain_name }
     }
 }
 
-/// The panel. Beside [`sf_weather_bevy::WeatherPlugin`]; a host with towns or names of its own inserts [`WeatherMapHost`].
+/// The panel. Beside [`ol_weather_bevy::WeatherPlugin`]; a host with towns or names of its own inserts [`WeatherMapHost`].
 pub struct WeatherMapPlugin;
 
 impl Plugin for WeatherMapPlugin {

@@ -1,4 +1,4 @@
-//! What people know of deeds, in the running game (`AI13`, `AI43`; `docs/specs/ai-memory.md`): the host of [`sf_ai::memory`].
+//! What people know of deeds, in the running game (`AI13`, `AI43`; `docs/specs/ai-memory.md`): the host of [`ol_ai::memory`].
 //!
 //! - [`AiDeedDone`]: the host says that something was done, and where. Whoever saw it ([`crate::AiWitnesses`], asked at that
 //!   moment) knows it from then on; seen by nobody, it is no news.
@@ -18,19 +18,19 @@ use std::marker::PhantomData;
 use bevy_app::{App, FixedUpdate, Plugin};
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time};
-use sf_action_bevy::ActionBody;
-use sf_ai::memory::{Deed, FactId, FactKinds, MemoryConfig, MemoryRules, MemoryStore, Recall};
-use sf_ai::{GameTime, PerceptTarget};
-use sf_controller::GroundProbe;
-use sf_controller_bevy::{Dormant, Mover};
-use sf_coords::WorldPos;
-use sf_ids::{ActorKey, GameClock};
-use sf_records::RecordDb;
-use sf_rpg::exchange::ChatCue;
-use sf_rpg::recall::FactRef;
-use sf_rpg::rules::{DialogueTick, FactValue, event};
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_action_bevy::ActionBody;
+use ol_ai::memory::{Deed, FactId, FactKinds, MemoryConfig, MemoryRules, MemoryStore, Recall};
+use ol_ai::{GameTime, PerceptTarget};
+use ol_controller::GroundProbe;
+use ol_controller_bevy::{Dormant, Mover};
+use ol_coords::WorldPos;
+use ol_ids::{ActorKey, GameClock};
+use ol_records::RecordDb;
+use ol_rpg::exchange::ChatCue;
+use ol_rpg::recall::FactRef;
+use ol_rpg::rules::{DialogueTick, FactValue, event};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::AiActor;
 use crate::sight::AiPerceptionSystems;
@@ -42,7 +42,7 @@ macro_rules! gameplay {
     };
 }
 
-// spec: superfargoth/docs/specs/ai-memory.md
+// spec: openlands/docs/specs/ai-memory.md
 pub const ENABLED: Def<bool> = gameplay!(def!(bool "ai.memory.enabled" = false).help("People remember deeds they saw and tell each other"));
 pub const PER_NPC: Def<u32> = gameplay!(def!(count "ai.memory.per_npc" = 32).range(4, 256).unit(Unit::Count).help("Deeds one person keeps in mind"));
 pub const FACTS_MAX: Def<u32> = gameplay!(def!(count "ai.memory.facts_max" = 16384).range(1024, 262_144).unit(Unit::Count).help("Deeds the world keeps in all"));
@@ -112,7 +112,7 @@ impl AiMemory {
     pub fn from_db(db: &RecordDb) -> Self {
         let (kinds, refused) = FactKinds::from_db(db);
         for line in refused {
-            log::error!(target: "sf_ai", "{line}");
+            log::error!(target: "ol_ai", "{line}");
         }
         Self { store: MemoryStore::default(), kinds }
     }
@@ -224,7 +224,7 @@ fn note<G: GroundProbe + Resource>(
         let AiMemory { store, kinds } = &mut *memory;
         let rules = MemoryRules { kinds, config: &settings.rules, now: today(clock.as_deref()) };
         let Some(fact) = store.record(deed.clone(), &rules) else {
-            log::error!(target: "sf_ai", "no kind of deed `{}`", deed.kind);
+            log::error!(target: "ol_ai", "no kind of deed `{}`", deed.kind);
             continue;
         };
         for w in saw {

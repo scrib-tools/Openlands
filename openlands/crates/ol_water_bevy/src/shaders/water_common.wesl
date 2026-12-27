@@ -1,4 +1,4 @@
-// sf_water_bevy: what the water draw and the velocity redraw share (water.md "Mesh",
+// ol_water_bevy: what the water draw and the velocity redraw share (water.md "Mesh",
 // "Floating origin"): the clipmap's vertex placement and the cascade lookups.
 
 import super::water_local_swell::{LocalSwell, ocean_attenuation, sea_at, sea_breaking, square_distance};
@@ -31,20 +31,20 @@ struct WaterParams {
     // A sloping water's mirror (RF-6): (how far its image may slip, radians; 0 = this surface is level;
     // the same for a level surface that does not lie in the mirrored plane, 0 = it does and mirrors whole; 0, 0).
     mirror: vec4<f32>,
-    // Shore waves (W-GERSTNER, `sf_water::ShoreWaves`): (ω per train rad/s ×3, previous frame's time s);
+    // Shore waves (W-GERSTNER, `ol_water::ShoreWaves`): (ω per train rad/s ×3, previous frame's time s);
     // (offshore amplitude m, swash m, beach slope, band m); (land margin m, variation, noise origin
-    // x, z m: the floating origin modulo `sf_water::shore_waves::NOISE_PERIOD`).
+    // x, z m: the floating origin modulo `ol_water::shore_waves::NOISE_PERIOD`).
     swash: vec4<f32>,
     swash2: vec4<f32>,
     swash3: vec4<f32>,
-    // A sea-state transition (W-WIND, `sf_water::ShoreWaves::blend`): (ω of the trains crossfaded
+    // A sea-state transition (W-WIND, `ol_water::ShoreWaves::blend`): (ω of the trains crossfaded
     // from ×3, weight of `swash.xyz` against them; 1 = none).
     swash4: vec4<f32>,
-    // Shore foam (WA-6): (breaking ratio of a full band, `sf_water::ShoreSettings::foam_full_breaking`;
+    // Shore foam (WA-6): (breaking ratio of a full band, `ol_water::ShoreSettings::foam_full_breaking`;
     // breaker foam on 0/1 (SF-1, `--off surffoam` = 0); its lace's noise origin x, z m: the floating
-    // origin modulo `sf_water::shore_waves::NOISE_PERIOD`, set on every surface).
+    // origin modulo `ol_water::shore_waves::NOISE_PERIOD`, set on every surface).
     shore3: vec4<f32>,
-    // Breaker foam (SF-1, `sf_water::SurfFoam`): (birth start, birth full, bore decay rad, front rad);
+    // Breaker foam (SF-1, `ol_water::SurfFoam`): (birth start, birth full, bore decay rad, front rad);
     // (lace cells per noise period, lace width fresh, aged, feather in cells); (lace variation,
     // albedo fresh, aged, aged tint); (aged opacity, glow, relief m, swash residue rad); (contact
     // on calm water, contact line share, swash spread, 0).
@@ -53,11 +53,11 @@ struct WaterParams {
     surf3: vec4<f32>,
     surf4: vec4<f32>,
     surf5: vec4<f32>,
-    // Rain rings (R1, `sf_water_bevy::WaterRain`): (intensity 0..1, 0 = no rings or switched off;
+    // Rain rings (R1, `ol_water_bevy::WaterRain`): (intensity 0..1, 0 = no rings or switched off;
     // ring clock s; strength; 0); (fade near m, fade far m of pixel footprint; 0, 0).
     rain: vec4<f32>,
     rain2: vec4<f32>,
-    // River flow (`sf_water_bevy::WaterFlowSettings`, read only with `WATER_FLOW`): (cycle clock s,
+    // River flow (`ol_water_bevy::WaterFlowSettings`, read only with `WATER_FLOW`): (cycle clock s,
     // cycle s, advection scale, phase noise share); (phase noise cells per noise period, normal
     // gain, foam start m/s, foam full m/s); (foam cover at full speed; join fade 0..1, read with
     // `WATER_RIVERNESS`: 0 = the ribbon ends hard; the river's own ripples on 0/1, read with `WATER_RIBBON`; their
@@ -75,7 +75,7 @@ struct WaterParams {
     // a strand's width m).
     fall: vec4<f32>,
     fall2: vec4<f32>,
-    // Surf shape (SF-2, `sf_water::SurfShape`; its height gain is already in `swash2.x`): (break
+    // Surf shape (SF-2, `ol_water::SurfShape`; its height gain is already in `swash2.x`): (break
     // sharpness p when on, 0 = off (`--off surfskew`); breaker γ; steepen start; bore start); (bore full; skew at the end of the
     // steepening; skew of the full bore; bore loop cap); (minimum crest height at the break line m;
     // gap cells per noise period; gap share; gap feather).
@@ -134,7 +134,7 @@ struct WaterParams {
     // The local swell around a shore square (S3b; `water_local_swell.wesl`): Swash's `sea_at` components, the square's
     // frame and depths, on 0/1 (`frame.w`). All zero and off: the FFT swell and shore trains alone.
     local_swell: LocalSwell,
-    // The water level map's uniform (M2-M4, `sf_water_bevy::level_map::LevelMapUniform`): per level, render-space XZ
+    // The water level map's uniform (M2-M4, `ol_water_bevy::level_map::LevelMapUniform`): per level, render-space XZ
     // of the low corner of local texel (0, 0), its texel size m and the texture address of that
     // texel (`map_address`); then (levels, texels, finest m, sea level render-space Y). `map_shape.x == 0`: no map, the sea's analytic function alone.
     map_origins: array<vec4<f32>, 14>,
@@ -158,7 +158,7 @@ struct WaterParams {
 }
 
 // Shore field sample at render-space `xz`: (signed distance to the shoreline m, openness,
-// shoreward direction xz; `sf_water::ShoreField::encode_rgba16f`); open deep water outside the
+// shoreward direction xz; `ol_water::ShoreField::encode_rgba16f`); open deep water outside the
 // field or without one.
 fn shore_at(p: WaterParams, tex: texture_2d<f32>, s: sampler, xz: vec2<f32>) -> vec4<f32> {
     if p.waves.w < 0.5 {
@@ -171,7 +171,7 @@ fn shore_at(p: WaterParams, tex: texture_2d<f32>, s: sampler, xz: vec2<f32>) -> 
     return textureSampleLevel(tex, s, uv, 0.0);
 }
 
-// Local bed slope β at render-space `xz` (W-GERSTNER-DEPTH; `sf_water::ShoreField::sample_slope`
+// Local bed slope β at render-space `xz` (W-GERSTNER-DEPTH; `ol_water::ShoreField::sample_slope`
 // is the CPU twin): the baked `R16Float` over the shore field's extent, or one texel of the beach
 // slope without bathymetry; the beach slope (`swash2.z`) outside the field.
 fn shore_slope(p: WaterParams, tex: texture_2d<f32>, s: sampler, xz: vec2<f32>) -> f32 {
@@ -182,7 +182,7 @@ fn shore_slope(p: WaterParams, tex: texture_2d<f32>, s: sampler, xz: vec2<f32>) 
     return textureSampleLevel(tex, s, uv, 0.0).x;
 }
 
-// ---- Shore waves (W-GERSTNER): `sf_water::shore_waves` is the CPU twin and the reference for
+// ---- Shore waves (W-GERSTNER): `ol_water::shore_waves` is the CPU twin and the reference for
 // every constant and law (Eckart dispersion over the beach slope, Green's-law shoaling capped by
 // the McCowan breaker, finite-depth Gerstner orbits under a no-loop limit, Stockdon swash). ----
 
@@ -197,7 +197,7 @@ const SW_PHASE_NOISE = 0.8;
 const SW_SET_FLOOR = 0.6;
 const SW_SKEW = 0.5;
 const SW_ZONE = 0.3;
-// tunables: const (the twin of sf_water SKEW_RATE_LIMIT, a no-fold bound)
+// tunables: const (the twin of ol_water SKEW_RATE_LIMIT, a no-fold bound)
 const SW_SKEW_RATE_LIMIT = 0.1;
 const SW_ECKART_LINEAR = 4.0;
 const SW_GRAVITY = 9.81;
@@ -257,27 +257,27 @@ struct ShoreWave {
     slope: vec4<f32>,
     // sin of the main train's phase (1 on its crests).
     crest: f32,
-    // How close the trains come to breaking, 0-1 (`sf_water::ShoreWave::breaking`).
+    // How close the trains come to breaking, 0-1 (`ol_water::ShoreWave::breaking`).
     breaking: f32,
     // cos of the main train's phase (SF-1: with `crest`, the phase the breaker foam trails).
     crest_cos: f32,
     // The main train's phase θ rad (the dominant set's through a transition; counts the waves).
     phase: f32,
-    // Swash (SF-1): (weight 0-1, swash phase g rad; `sf_water::ShoreWave::swash`).
+    // Swash (SF-1): (weight 0-1, swash phase g rad; `ol_water::ShoreWave::swash`).
     swash: vec2<f32>,
     // Surf lifecycle (SF-2): (phase skew s, bore weight 0-1 with the break gaps;
-    // `sf_water::ShoreWave::lifecycle`).
+    // `ol_water::ShoreWave::lifecycle`).
     lifecycle: vec2<f32>,
 }
 
 // Share of the shore foam band at breaking ratio `breaking`, full from `full`: the local wave
-// energy, ∝ ratio² (WA-6; `sf_water::shore_foam_weight` is the CPU twin).
+// energy, ∝ ratio² (WA-6; `ol_water::shore_foam_weight` is the CPU twin).
 fn shore_foam_weight(breaking: f32, full: f32) -> f32 {
     let r = saturate(breaking / max(full, 1e-3));
     return r * r;
 }
 
-// ---- Breaker foam (SF-1): `sf_water::surf_foam` is the CPU twin (same terms, same order). ----
+// ---- Breaker foam (SF-1): `ol_water::surf_foam` is the CPU twin (same terms, same order). ----
 
 const SW_PI = 3.14159265;
 
@@ -344,7 +344,7 @@ fn swash_edge(p: WaterParams, swash: vec2<f32>) -> f32 {
     return saturate(swash.x) * shape;
 }
 
-// One fragment's inputs (`sf_water::SurfFoamInput`; `vertical` ≥ 1e5 where unknown).
+// One fragment's inputs (`ol_water::SurfFoamInput`; `vertical` ≥ 1e5 where unknown).
 struct SurfInput {
     breaking: f32,
     phase: f32,
@@ -357,7 +357,7 @@ struct SurfInput {
     detail: f32,
 }
 
-// (`sf_water::SurfFoamTerms`.)
+// (`ol_water::SurfFoamTerms`.)
 struct SurfTerms {
     bore: f32,
     waterline: f32,
@@ -395,7 +395,7 @@ fn surf_foam(p: WaterParams, i: SurfInput) -> SurfTerms {
     return SurfTerms(bore, waterline, coverage, fresh, p.surf4.y * birth * profile, (1.0 - waterline) * birth * profile * detail * lb.y + (1.0 - bore) * dl_w);
 }
 
-// The surf lifecycle (SF-2, `sf_water::surf_life` is the CPU twin) at breaking ratio `b` (before
+// The surf lifecycle (SF-2, `ol_water::surf_life` is the CPU twin) at breaking ratio `b` (before
 // the smooth min), its shore-distance rate `db_dd` (1/m), gap mask `open` (1 = breaks) and the orbit
 // the skew warps `orbit` (m, Q₀·Σ A·coth): (phase skew s, bore weight with the gaps, |∂s/∂d| of the
 // steepening 1/m). The steepening's skew is capped so its peak growth stretches the map by at most
@@ -415,7 +415,7 @@ fn surf_life(p: WaterParams, b: f32, db_dd: f32, open: f32, orbit: f32) -> vec3<
     return vec3(skew, bore, rate);
 }
 
-// The envelope at the break line (SF-2's minimum visible crest; `sf_water::surf_envelope`): the
+// The envelope at the break line (SF-2's minimum visible crest; `ol_water::surf_envelope`): the
 // smooth min `soft` raised to the sharper min of exponent `shape.x` up to half `shape3.x`.
 fn surf_envelope(p: WaterParams, shoal: f32, breaker: f32, soft: f32) -> f32 {
     let lo = min(shoal, breaker);
@@ -431,7 +431,7 @@ fn surf_envelope(p: WaterParams, shoal: f32, breaker: f32, soft: f32) -> f32 {
 // (`seaSample.ts:26`), beyond which the FFT swell and the trains stay ours. ----
 
 // Metres from the square's rim over which the local swell hands back to our own swell (`sea_depth_far`'s ramp).
-// tunables: const (Swash's shelf geometry, `seaSample.ts:26`, as sf_water::local_swell::FAR_RAMP_M)
+// tunables: const (Swash's shelf geometry, `seaSample.ts:26`, as ol_water::local_swell::FAR_RAMP_M)
 const LOCAL_SWELL_RAMP_M: f32 = 150.0;
 // The clipmap's vertex spacing at `d` metres from the eye is about `d / 48` (`displacement_weight`'s spacing).
 // tunables: const (our clipmap's geometry estimate, not a look)
@@ -632,7 +632,7 @@ fn shore_wave_offset(p: WaterParams, sh: vec4<f32>, bed: f32, x0: vec2<f32>, cam
     return shore_waves(p, sh, bed, x0, t, lod_k).offset * fade;
 }
 
-// (swell, chop) amplitude scales at a shore sample (`sf_water::ShoreField::swell_scale` and
+// (swell, chop) amplitude scales at a shore sample (`ol_water::ShoreField::swell_scale` and
 // `chop_scale` are the CPU twins), times the body's own scales. The swell keeps `local_swell_shares(xz).y` of
 // itself (S3b: `sea_at` takes its place around a shore square; the chop stays ours).
 fn shore_scales(p: WaterParams, sh: vec2<f32>, xz: vec2<f32>) -> vec2<f32> {
@@ -641,7 +641,7 @@ fn shore_scales(p: WaterParams, sh: vec2<f32>, xz: vec2<f32>) -> vec2<f32> {
     return vec2(swell, chop) * p.waves.xy;
 }
 
-// The same for the shading normal (W-SHORE; `sf_water::ShoreField::normal_chop_scale` is the CPU
+// The same for the shading normal (W-SHORE; `ol_water::ShoreField::normal_chop_scale` is the CPU
 // twin): the swell fades as above, the chop's shore ramp holds at the normal floor (`misc2.z`) so
 // wind wavelets stay where the vertices have settled. Floor 0 = `shore_scales`.
 fn shore_normal_scales(p: WaterParams, sh: vec2<f32>, xz: vec2<f32>) -> vec2<f32> {
@@ -721,7 +721,7 @@ fn cascade_phase(p: WaterParams, c: u32) -> vec2<f32> {
 }
 
 // Texture coordinates of render-space `xz` in cascade `c`: exact under the floating origin
-// (`sf_water::origin_phase` holds the integer part of the origin).
+// (`ol_water::origin_phase` holds the integer part of the origin).
 fn cascade_uv(p: WaterParams, c: u32, xz: vec2<f32>) -> vec2<f32> {
     return fract((cascade_phase(p, c) + xz) / p.sizes[c]);
 }
@@ -780,7 +780,7 @@ fn clipmap_spacing(p: WaterParams, xz: vec2<f32>, camera: vec2<f32>) -> f32 {
 }
 
 // One sample of the water level map (water-seams.md "2. The draw", M4): the CPU twin is
-// `sf_water::MapSample` / `MapGrid`.
+// `ol_water::MapSample` / `MapGrid`.
 struct MapSample {
     // Render-space Y of the water surface and of the ground, the weight (0 = the sea's function, 1 = the map's water),
     // the flow XZ (m/s), the foam amount and the sea share S (1 = sea water, 0 = held water).
@@ -923,7 +923,7 @@ fn map_owner(map_a: texture_2d_array<f32>, p: WaterParams, xz: vec2<f32>) -> f32
 }
 
 // Uniform cubic B-spline weights of the four taps around fraction `f` (Swash `render/common.wgsl:26-29`
-// `sample_smooth`). CPU twin: `sf_water::bspline_weights`.
+// `sample_smooth`). CPU twin: `ol_water::bspline_weights`.
 fn bspline_weights(f: f32) -> vec4<f32> {
     let f2 = f * f;
     let f3 = f2 * f;
@@ -936,7 +936,7 @@ fn bspline_weights(f: f32) -> vec4<f32> {
 // The mapped water's depth over its ground at render-space `xz`: a cubic B-spline (16 `textureLoad` taps; the map is
 // not filterable) over the finest level whose window holds the point with two texels to spare, else `fallback`. The
 // thin film's cover reads it: Swash reads its depth per pixel through `sample_smooth` (`render/materials/water.wgsl:9,
-// 167`), and the map's bilinear read (`map_sample`) turns the wet edge into a polyline with a kink per texel (sf_water
+// 167`), and the map's bilinear read (`map_sample`) turns the wet edge into a polyline with a kink per texel (ol_water
 // `film_edge_tests`: 2.2-3.8 mm steps between 1 cm rows against Swash's 0.6-2.7). CPU twin: `MapGrid::depth_smooth`.
 fn map_depth_smooth(map_a: texture_2d_array<f32>, p: WaterParams, xz: vec2<f32>, fallback: f32) -> f32 {
     let levels = u32(p.map_shape.x);
@@ -1021,7 +1021,7 @@ struct Shafts {
     // Tiles across, down, slices (as floats).
     size: vec3<f32>,
     history_valid: u32,
-    // This frame's sample offset inside each froxel, 0..1 (`sf_atmos::froxel::frame_jitter`).
+    // This frame's sample offset inside each froxel, 0..1 (`ol_atmos::froxel::frame_jitter`).
     jitter: vec3<f32>,
     // Bit 0: per-froxel rotation of the offset, history read at the froxel centre; bit 1: clip.
     flags: u32,
@@ -1055,7 +1055,7 @@ struct Underwater {
     absorption: vec4<f32>,
     scattering: vec4<f32>,
     // Radiance-like light at the surface (before exposure): the directional lights'
-    // `sf_water::sun_term`, and the ambient plus the sky fill.
+    // `ol_water::sun_term`, and the ambient plus the sky fill.
     sun: vec4<f32>,
     ambient: vec4<f32>,
     // (camera depth below the surface m, >= 0; Kd scale; the body's phase asymmetry g (U6c); 0).
@@ -1072,7 +1072,7 @@ struct Underwater {
 }
 
 // How much of the mirror image a place `off` metres above or below the mirrored plane keeps, `far` metres from the camera (twin
-// `sf_water::mirror_share`); all of it on a level surface (`tolerance` 0).
+// `ol_water::mirror_share`); all of it on a level surface (`tolerance` 0).
 fn mirror_share(off: f32, far: f32, tolerance: f32) -> f32 {
     if tolerance <= 0.0 {
         return 1.0;
@@ -1081,7 +1081,7 @@ fn mirror_share(off: f32, far: f32, tolerance: f32) -> f32 {
 }
 
 // Signed height of the near-plane point `p0` over the drawn surface (> 0 above): the twin of
-// `sf_water::waterline::waterline_s`. Fixed-point inversion of the horizontal displacement
+// `ol_water::waterline::waterline_s`. Fixed-point inversion of the horizontal displacement
 // (`x0 <- p0.xz - D(x0).xz`, `steps` times; 0 = none), then the surface height at `x0`.
 fn waterline_s(p: WaterParams, disp: texture_2d_array<f32>, wave_s: sampler, shore: texture_2d<f32>, shore_s: sampler, bed: texture_2d<f32>, map_a: texture_2d_array<f32>, map_b: texture_2d_array<f32>, p0: vec3<f32>, steps: u32, camera: vec2<f32>) -> f32 {
     var x0 = p0.xz;
@@ -1093,16 +1093,16 @@ fn waterline_s(p: WaterParams, disp: texture_2d_array<f32>, wave_s: sampler, sho
 }
 
 // The surface seen from below (U2): water's refractive index against air,
-// `sf_water::underwater::WATER_IOR`.
-// tunables: const (physics: a material constant, mirrors sf_water underwater WATER_IOR)
+// `ol_water::underwater::WATER_IOR`.
+// tunables: const (physics: a material constant, mirrors ol_water underwater WATER_IOR)
 const WATER_IOR: f32 = 1.333;
-// `sf_water::underwater::MIN_EXTINCTION` (a division guard; the water draw floors sigma_t the same).
-// tunables: const (maths: division guard, mirrors sf_water underwater MIN_EXTINCTION)
+// `ol_water::underwater::MIN_EXTINCTION` (a division guard; the water draw floors sigma_t the same).
+// tunables: const (maths: division guard, mirrors ol_water underwater MIN_EXTINCTION)
 const MEDIUM_MIN_EXTINCTION: f32 = 1e-4;
 
 // A view ray from below at `cos_i` to the (into-water) normal: (unpolarised Fresnel R from the
 // water side, 1 under total internal reflection; cos of the transmitted angle, 0 under TIR). The
-// twin of `sf_water::underwater::snell`.
+// twin of `ol_water::underwater::snell`.
 fn snell(cos_i_in: f32) -> vec2<f32> {
     let cos_i = clamp(cos_i_in, 0.0, 1.0);
     let n = WATER_IOR;
@@ -1118,18 +1118,18 @@ fn snell(cos_i_in: f32) -> vec2<f32> {
 
 // The medium's radiance at infinity at the surface (U2 "Reflected"): the underwater post's
 // in-scatter with T = 0 at depth 0, `albedo * light`; the twin of
-// `sf_water::underwater::underwater_colour(_, inf, 0, ..)`. `light` before exposure.
+// `ol_water::underwater::underwater_colour(_, inf, 0, ..)`. `light` before exposure.
 fn medium_at_infinity(absorption: vec3<f32>, scattering: vec3<f32>, light: vec3<f32>) -> vec3<f32> {
     let sigma_t = max(absorption + scattering, vec3(MEDIUM_MIN_EXTINCTION));
     return max(scattering, vec3(0.0)) / sigma_t * light;
 }
 
 // Caustics (U5, `water-caustics.md` "Lookup" / "Apply"); the water draw applies them from above
-// (U5c), the underwater post from below (U5d). `sf_water::caustics::MIN_DESCENT`.
-// tunables: const (maths: a division guard on t.y, mirrors sf_water caustics MIN_DESCENT)
+// (U5c), the underwater post from below (U5d). `ol_water::caustics::MIN_DESCENT`.
+// tunables: const (maths: a division guard on t.y, mirrors ol_water caustics MIN_DESCENT)
 const CAUSTICS_MIN_DESCENT: f32 = 1e-4;
 
-// `smoothstep` with a hard step where the edges meet (twin `sf_water::caustics` `smoothstep`).
+// `smoothstep` with a hard step where the edges meet (twin `ol_water::caustics` `smoothstep`).
 fn caustics_step(e0: f32, e1: f32, x: f32) -> f32 {
     if e1 <= e0 {
         return step(e0, x);
@@ -1137,17 +1137,17 @@ fn caustics_step(e0: f32, e1: f32, x: f32) -> f32 {
     return smoothstep(e0, e1, x);
 }
 
-// The depth fade (twin `sf_water::caustics::fade`): `f` = (fade in, fade start, depth max).
+// The depth fade (twin `ol_water::caustics::fade`): `f` = (fade in, fade start, depth max).
 fn caustics_fade(d: f32, f: vec3<f32>) -> f32 {
     return caustics_step(0.0, f.x, d) * (1.0 - caustics_step(f.y, f.z, d));
 }
 
-// The view-distance fade (twin `sf_water::caustics::view_fade`): `f` = (start, end).
+// The view-distance fade (twin `ol_water::caustics::view_fade`): `f` = (start, end).
 fn caustics_view_fade(distance: f32, f: vec2<f32>) -> f32 {
     return 1.0 - caustics_step(f.x, f.y, distance);
 }
 
-// The receiver's uv in the caustics array (twin `sf_water::caustics::lookup_uv`): render-space
+// The receiver's uv in the caustics array (twin `ol_water::caustics::lookup_uv`): render-space
 // `xz` at depth `d`, the finest cascade's origin `phase` and tile `size`, the flat refracted `t0`,
 // the other cascades' slopes `grad_long` (∂η/∂x, ∂η/∂z).
 fn caustics_uv(xz: vec2<f32>, d: f32, phase: vec2<f32>, size: f32, t0: vec3<f32>, grad_long: vec2<f32>) -> vec2<f32> {
@@ -1156,7 +1156,7 @@ fn caustics_uv(xz: vec2<f32>, d: f32, phase: vec2<f32>, size: f32, t0: vec3<f32>
     return fract((xz + phase - sun_offset - swell) / size);
 }
 
-// Which planes a receiver `d` deep reads (twin `sf_water::caustics::PlaneMix::at`): (lo, hi, t),
+// Which planes a receiver `d` deep reads (twin `ol_water::caustics::PlaneMix::at`): (lo, hi, t),
 // lo −1 = the surface (ratio 1); linear in d above the first plane, in log d between two, the
 // last plane alone past it. `depths` ascending, `planes` ≥ 1.
 fn caustics_mix(d: f32, d0: vec4<f32>, d1: vec4<f32>, planes: u32) -> vec3<f32> {
@@ -1185,7 +1185,7 @@ fn caustics_mix(d: f32, d0: vec4<f32>, d1: vec4<f32>, planes: u32) -> vec3<f32> 
 // The caustic ratio minus 1 at render-space `xz`, `d` below the surface (spec "Lookup"): the two
 // planes of `caustics_mix` blended (`PlaneMix::apply`), each read at `caustics_uv`. `mip` = (blend
 // depth m, coarsest mip) of the one-plane mode (spec "Depth modes", HDRP's form; twin
-// `sf_water::caustics::MipBlend`), x 0 with planes: the one plane read at mip `(1 − w)·max_lod`,
+// `ol_water::caustics::MipBlend`), x 0 with planes: the one plane read at mip `(1 − w)·max_lod`,
 // `w = saturate(d / blend)`, its pattern scaled by `w`.
 fn caustics_at(tex: texture_2d_array<f32>, s: sampler, xz: vec2<f32>, d: f32, phase: vec2<f32>, size: f32, t0: vec3<f32>, grad_long: vec2<f32>, d0: vec4<f32>, d1: vec4<f32>, planes: u32, mip: vec2<f32>) -> f32 {
     let uv = caustics_uv(xz, d, phase, size, t0, grad_long);

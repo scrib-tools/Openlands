@@ -4,9 +4,9 @@ use bevy_camera_controller::free_camera::{FreeCamera, FreeCameraState};
 use bevy_ecs::prelude::*;
 use bevy_math::prelude::*;
 use bevy_transform::prelude::*;
-use sf_coords::WorldPos;
-use sf_world_bevy::big_space::prelude::CellCoord;
-use sf_world_bevy::to_grid;
+use ol_coords::WorldPos;
+use ol_world_bevy::big_space::prelude::CellCoord;
+use ol_world_bevy::to_grid;
 
 pub type CameraQuery<'w, 's> =
     Query<'w, 's, (&'static mut Transform, &'static GlobalTransform, Option<&'static mut CellCoord>, &'static mut FreeCameraState), With<FreeCamera>>;

@@ -1,6 +1,6 @@
 [package]
-name = "sf_coords"
-description = "Grid-cell world coordinates for superfargoth: exact positions in huge worlds"
+name = "ol_coords"
+description = "Grid-cell world coordinates for openlands: exact positions in huge worlds"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

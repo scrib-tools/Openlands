@@ -1,10 +1,10 @@
-# Interaction: smart objects, carrying, destruction, mounts and vehicles (`sf_interaction`)
+# Interaction: smart objects, carrying, destruction, mounts and vehicles (`ol_interaction`)
 
 Status: design 2026-11-11 (ROADMAP 3.11), updated 2026-11-25 (IN27: lane roadmap decisions 1-5, 9, 11); nothing built
 except IN20 ((c)). Lane roadmap: [interaction](../../../docs/roadmaps/interaction.md) (decisions, stages, owner answers).
 Research: [world-interactivity-2026-11-11](../research/world-interactivity-2026-11-11.md),
 [gameplay-2026-11-25/interaction](../../../docs/research/gameplay-2026-11-25/interaction.md). Adapter (first content
-pack): [interaction-adapter](../../../bevyrrowind/docs/specs/interaction-adapter.md). Touches [ai.md](ai.md) "Smart
+pack): [interaction-adapter](../../../scrib/docs/specs/interaction-adapter.md). Touches [ai.md](ai.md) "Smart
 objects", [action.md](action.md) (Interaction category, `Claim(point)`), [physics.md](physics.md) "Carry and throw",
 [locomotion.md](locomotion.md) (`Docked` mover), [nav.md](nav.md) "Runtime patches" and NV9 links, [crime.md](crime.md)
 (`LockState`, decision 8), [combat.md](combat.md) "The rules seam", [static-scene.md](static-scene.md) §1 "Promotion"
@@ -17,7 +17,7 @@ objects", [action.md](action.md) (Interaction category, `Claim(point)`), [physic
 > seat, bed, lean, counter; door, lever, ladder, workstation, light; (c) saddle, vehicle seat) with entrances by side,
 > a **verb** + priority, clips, IK targets and adverts. A **host-only claim table** on `FixedUpdate` (Free → Reserved →
 > Occupied; claim **priority**: a higher user takes a Reserved claim, never an Occupied one; **queue tickets** for
-> doors and workstations; leases, groups, invalidation) serves `sf_ai` and `sf_action`. Every use is an
+> doors and workstations; leases, groups, invalidation) serves `ol_ai` and `ol_action`. Every use is an
 > `Activate(tag)` command the host turns into `Activated` (a script may suppress the default; DQ-6 consumes it).
 > On it: (a) carrying, one `HeldProp` link with two presentations (third person attach + clip for player and NPC,
 > first person the built spring), carry classes gate speed, sprint, roll; (b) destruction (stage swap first, Chaos-style
@@ -42,8 +42,8 @@ The adapter says which records become interactable; the framework names none.
 
 - **Bevy 0.20 (native).** Observers, entity events and relationships (a seat or held-prop link can be a custom
   relationship in the shell), `MeshPickingPlugin`, `FixedUpdate`. No smart objects, reservations, physics,
-  destruction, mounts or vehicles. Verdict: Bevy is glue only (thin `sf_interaction_bevy`).
-- **Physics is rapier, not Avian.** `rapier3d` 0.36.1 under our own `sf_physics` (physics.md; Avian stays the
+  destruction, mounts or vehicles. Verdict: Bevy is glue only (thin `ol_interaction_bevy`).
+- **Physics is rapier, not Avian.** `rapier3d` 0.36.1 under our own `ol_physics` (physics.md; Avian stays the
   documented fallback): joints, kinematic bodies, `ContactForceEvent` thresholds, a ray-cast vehicle controller, but
   **no breakable joint** and no moving-platform rule (both ours). Anything Avian-only is a design reference.
 - **Crates** (research 2026-11-25 §7; 2026-11-11 note §2). `avian_pickup` 0.7.0 (MIT OR Apache-2.0, Avian 0.8, Bevy
@@ -60,11 +60,11 @@ The adapter says which records become interactable; the framework names none.
   create/persist/delete validation and a per-vehicle seat map; our seat link follows it (design reference; a port
   cites the file and commit). OpenMW has no furniture use, mounts or destruction; Morrowind mount mods are script
   hacks. Nothing else to adopt.
-- **So: our own** `sf_interaction` (Bevy-free core) + `sf_interaction_bevy` (thin), because nothing above models a
+- **So: our own** `ol_interaction` (Bevy-free core) + `ol_interaction_bevy` (thin), because nothing above models a
   host-owned slot table shared by player, AI, saves and the net layer.
 - **Procedural enter (2026-12-07).** Bevy 0.20's animation graph has no motion warping and no crate supplies one for our
-  graph; our `sf_anim::WarpPlan` already warps enter clips, so the stand-in for a missing clip is a synthetic root path
-  (`sf_action::PoseBlendPath`) the same plan warps: no new mechanism.
+  graph; our `ol_anim::WarpPlan` already warps enter clips, so the stand-in for a missing clip is a synthetic root path
+  (`ol_action::PoseBlendPath`) the same plan warps: no new mechanism.
 
 ## Industry comparison
 
@@ -73,7 +73,7 @@ Tags as in the research note: [M] = from memory, unverified.
 | Concern | Industry | Ours |
 |---|---|---|
 | Point data | On the object: UE Smart Object slots, Bethesda furniture markers, GTA/RDR2 scenario points on prop models, Cyberpunk workspots | `InteractableDef` records: slots by kind, entrances, verbs, clips, IK targets, adverts |
-| Choosing | Sims adverts (need × value − distance); UE Gameplay Tag queries and user-required tags | `find_slots` by tags; `users` filter; adverts feed `sf_ai` considerations |
+| Choosing | Sims adverts (need × value − distance); UE Gameplay Tag queries and user-required tags | `find_slots` by tags; `users` filter; adverts feed `ol_ai` considerations |
 | Reservation | UE Claim → Use → Release, invalidated when the object changes; **claim priority**: a higher claim takes a lower one unless it is in use | host `Claims`: Reserved → Occupied → Free, priority (player/quest > schedule > ambient) preempts Reserved only, leases, groups, invalidation |
 | Crowding | UE leaves it to the user [M]; Sims and RDR2 scenario queues [M] | a **queue ticket** per door and workstation slot |
 | Verbs | RDR2 prompt with hold for alternatives, Cyberpunk context list [M]; Bethesda one activate | slot `verb` + priority: focus shows the best, hold lists the rest |
@@ -97,25 +97,25 @@ Gaps go in [industry-audit.md](industry-audit.md) when built (none known beyond 
 ```
 content (adapter): which base records/models are interactable → InteractableDef records (mod-patchable)
   interact.cook (bake, per model): slot transforms from collision (seat/bed/table tops), bands, grips
-sf_interaction (Bevy-free): defs, PointIndex (per cell, by PlacementId), Claims, entrance pick,
+ol_interaction (Bevy-free): defs, PointIndex (per cell, by PlacementId), Claims, entrance pick,
                             Destructible stages, SeatLink, HeldProp rules            ← pure, serde, host state
   ↑ find_slots / claim / release        ↑ Claim(point) validator, focus targets       ↑ hits, impacts
-sf_ai (UseSlot, Relocate fragments)    sf_action (Interaction, Seated, Mounted)      sf_combat / sf_physics events
-sf_interaction_bevy (thin): builds the index on cell load, follows moved bodies, runs claims and destruction on
+ol_ai (UseSlot, Relocate fragments)    ol_action (Interaction, Seated, Mounted)      ol_combat / ol_physics events
+ol_interaction_bevy (thin): builds the index on cell load, follows moved bodies, runs claims and destruction on
                             FixedUpdate, emits InteractionEvent, attaches held props and riders, save section,
                             turns Activate commands into Activated → gates → default, swings doors
 ```
 
-Dependencies: `sf_interaction` → `sf_ids`, `sf_coords`, `sf_world` (`PlacementId`, `WorldPos`), `sf_records`, serde.
-Never Bevy, Rapier, `sf_ai` or `sf_crime`, and never a game's formats, ids or names (framework rule). `sf_ai` may
-depend on it (Bevy-free); `sf_action` does not: the shell evaluates the claim and passes the
+Dependencies: `ol_interaction` → `ol_ids`, `ol_coords`, `ol_world` (`PlacementId`, `WorldPos`), `ol_records`, serde.
+Never Bevy, Rapier, `ol_ai` or `ol_crime`, and never a game's formats, ids or names (framework rule). `ol_ai` may
+depend on it (Bevy-free); `ol_action` does not: the shell evaluates the claim and passes the
 result in `Sense` (as it does for probes), so the action core stays independent.
 
 ## The shared core
 
 Tick, net, data (decision 11): claims, uses and breaks advance on `FixedUpdate` (net rule 1), host-authoritative
 (rule 5); presentation (swing pose, debris, effects) is seeded per client (rule 4); all content comes through
-`sf_records` / `sf_mods` records; the core is Bevy-free and never names a game, `sf_ai` or `sf_crime`.
+`ol_records` / `ol_mods` records; the core is Bevy-free and never names a game, `ol_ai` or `ol_crime`.
 
 ### Definitions (`sf.interact.def` records, data, mod-patchable)
 
@@ -193,7 +193,7 @@ pub enum SlotKind {
   `DoorMoved { placement, leaf }`) moves the leaf's body with a kinematic target and the host turns its visual pivot.
   Containers send `DoorChanged` on open and close without a leaf. Every state change becomes a `WorldChange` (IN14)
   and feeds nav's door state (NV10). **Travel (load) doors are not door slots**: their default stays the adapter's
-  (Bevyrrowind: the fade in `mw_doors_bevy`, AI12).
+  (Scrib: the fade in `mw_doors_bevy`, AI12).
 - **Lever** (IN34): no slot kind of its own: an object whose outcome sets its state, and an `sf.interact.link` that runs a
   verb on the targets (a door, a gate, a light); interaction-outcomes.md. Scripted activators stay scripts (the adapter's).
 - **Ladder** (IN43; the player's part as built: `interaction-ladders.md`): the def's bottom-to-top points form an **edge chain** consumed by locomotion.md's
@@ -202,7 +202,7 @@ pub enum SlotKind {
   `ladder` link between its entrances (nav.md NV9) whose traversal is `UseSlot(ladder)`, so NPCs cross it (AI33).
 - **Workstation** (IN42; design of 2026-12-25, which wins: [stations.md](stations.md)): a pose slot plus a job set. An NPC runs a **job loop**; the player's use opens the pack's
   own menu (`player_verb`, e.g. alchemy or repair; no new crafting in this lane). **Jobs are mod data** (owner
-  2026-11-25): a job is a TOML record file loaded through `sf_records` / `sf_mods` (like Magna Urbis cultures)
+  2026-11-25): a job is a TOML record file loaded through `ol_records` / `ol_mods` (like Magna Urbis cultures)
   naming its slot kinds, steps (clip slot, duration range, props attached or spawned, IK), loop rule and outputs
   (records or a `WorldChange`); dev builds hot-reload job files (a running loop finishes its step, then reads the
   new def); adding a job never recompiles. The queue keeps five NPCs off one stool.
@@ -215,8 +215,8 @@ pub enum SlotKind {
   entity. A moving owner (a mount, a vehicle, a carried chair) updates its slots each tick from its body; a resting
   object updates once when it falls asleep.
 - `find_slots(near: WorldPos, radius, filter: TagFilter, user) -> impl Iterator<(SlotRef, score)>` (grid buckets;
-  score = advert value for the user's need × distance falloff, adapter curve). `sf_ai` calls it; the player's focus
-  query (shell ray/cone, `sf_action::Focus`) gets slots and slotless verbs as targets.
+  score = advert value for the user's need × distance falloff, adapter curve). `ol_ai` calls it; the player's focus
+  query (shell ray/cone, `ol_action::Focus`) gets slots and slotless verbs as targets.
 - **Verbs** (decision 3, RDR2 and Cyberpunk prompts): `rank_verbs(def, state_tags, user) -> SmallVec<VerbChoice>`
   collects the slot verbs whose claim would not be refused and the slotless verbs whose `requires` matches, sorted by
   `priority` (descending), then def order. Focus shows the first; holding interact for `interact.focus.hold_s` lists
@@ -291,9 +291,9 @@ pub enum Hold { Claim(SlotRef), Ticket(SlotRef) }   // one per user
    the nearest navmesh point; then release.
 5. **Procedural enter and exit (2026-12-07, owner: every seat works now, better clips arrive as data).** A pose slot
    whose loop clip exists is never refused for a missing enter or exit clip. The binder
-   (`sf_interaction_bevy/src/seat_clips.rs` `resolve_chain`) takes the slot family's nearest whole chain, else its
+   (`ol_interaction_bevy/src/seat_clips.rs` `resolve_chain`) takes the slot family's nearest whole chain, else its
    nearest loop with whatever enter and exit that band has (the slot's own pose beats another family's whole chain),
-   else the fallback family's whole chain; a part it lacks stays unbound. The action step (`sf_action/src/pose.rs`)
+   else the fallback family's whole chain; a part it lacks stays unbound. The action step (`ol_action/src/pose.rs`)
    then stands a `PoseBlendPath` in for the missing root track: the root eases (smoothstep) from the slot's stand pose
    (the shell's exit pose, `SeatSense::exit`, seen from the slot frame: `stand_in_slot`) onto the frame over
    `SeatSense::blend_s` (`interact.pose.blend_s`, 0.8 s, Guess) and back out the same way. The approach walks to the
@@ -304,7 +304,7 @@ pub enum Hold { Claim(SlotRef), Ticket(SlotRef) }   // one per user
    the feet planted while a procedural part runs (`mw_player_bevy/src/avatar.rs`). A baked clip, when the host has
    one, wins: only a slot with no root track is stood in for. `blend_s` 0 restores the old refusal (`NoRootPath`).
    The same seat rules serve every pose verb (sit, lean, lie): the verb only picks the slot, the binder its clips.
-   Tests: `sf_action` `tests_pose.rs` (chair, bed, baked clip wins, blend 0), `seat_clips.rs`
+   Tests: `ol_action` `tests_pose.rs` (chair, bed, baked clip wins, blend 0), `seat_clips.rs`
    `a_seat_rules_user_takes_the_nearest_whole_chain`, `mw_player_bevy` `tests_avatar.rs`
    `a_procedural_enter_shows_the_loop_and_the_exit_blends_it_out`.
 6. **Clip names (2026-12-07).** The slot's `clips` family is the contract: the defs name it, the bake names its
@@ -315,11 +315,11 @@ pub enum Hold { Claim(SlotRef), Ticket(SlotRef) }   // one per user
    `seat.chair` stands in for `seat.throne` or `seat.bed_edge`, `counter.bar` for `counter.table`), never another
    kind: a counter is never leaned on with a chair's sit. **Families and fallbacks are data:** a data slot may name any
    family whose kind is a known pose or surface family (a mod's `seat.throne` needs no code); a pose slot naming none
-   plays its pose family (`seat`), so its kind's fallback plays (`sf_interaction::data::slot_clip_family`). Each kind's
+   plays its pose family (`seat`), so its kind's fallback plays (`ol_interaction::data::slot_clip_family`). Each kind's
    fallback is an `sf.interact.clip_fallback` record (id = the kind, `family` of that kind, else skipped with one
-   issue; Bevyrrowind's builtin mod: `seat` -> `seat.chair`, `counter` -> `counter.bar`, none for beds or wall leans).
+   issue; Scrib's builtin mod: `seat` -> `seat.chair`, `counter` -> `counter.bar`, none for beds or wall leans).
    A host loads the baked slots of every family the loaded defs name (code defs, `sf.interact.def` records) and each
-   fallback (`ClipFamilies::from_db`; Bevyrrowind: `mw_player_bevy::pose_clip_families`, `is_pose_clip`), and warns once
+   fallback (`ClipFamilies::from_db`; Scrib: `mw_player_bevy::pose_clip_families`, `is_pose_clip`), and warns once
    per load about baked pose slots of a family no def names (`sort_pose_clips`: an old name, or a style with no band,
    `lean.wall.auto.loop`, read as family `lean.wall.auto`). **How a family's clips join is data too**
    (`sf.interact.clip_family`, id = the family or its kind, the family's own first): `settle: (enter, hold, exit, leave)`,
@@ -332,10 +332,10 @@ pub enum Hold { Claim(SlotRef), Ticket(SlotRef) }   // one per user
    slotless `sleep` lies down first: the seat default takes it through the def's offered `lie` slot (`VERB_LIE`,
    never an unoffered one), marks the use `rest`, and writes the one `RestRequested` (its slot named) when the body
    lies (`SeatEntered`); the rest default writes nothing for it. No offered `lie` slot (none, taken, no clips): the
-   request is written at once, as before. Tests: `sf_interaction_bevy` `tests_seat.rs`
+   request is written at once, as before. Tests: `ol_interaction_bevy` `tests_seat.rs`
    `a_pose_verb_the_host_cannot_play_is_not_offered`, `sleep_lies_down_first_then_asks_for_rest`.
 
-The NPC path is `sf_ai`'s `UseSlot(slot)` operator (claim, approach, enter, loop, exit), emitting the same `Command`
+The NPC path is `ol_ai`'s `UseSlot(slot)` operator (claim, approach, enter, loop, exit), emitting the same `Command`
 (`Activate(tag)` + target) the player's input does (net rule 2). Smart objects add method fragments per slot kind
 (ai.md "Behaviours"), so new furniture adds no AI code.
 
@@ -348,7 +348,7 @@ Every use, from player input, an NPC's `UseSlot` or a script, is one path (decis
 2. **Validate** (host, `FixedUpdate`): target resident and in reach, verb offered by `rank_verbs` for this user.
    Refused commands emit nothing.
 3. **Event**: the host writes the existing `Activated { target, actor }`
-   (`superfargoth/crates/sf_script_bevy/src/lib.rs:66`); IN31 adds the verb as an optional field (`None` = the
+   (`openlands/crates/ol_script_bevy/src/lib.rs:66`); IN31 adds the verb as an optional field (`None` = the
    target's primary use, as today's callers), the script payload keeps `{ target, actor }` and gains `verb`.
 4. **Scripts** run in the `Update` slot; a handler returning `"handled"` suppresses the default (`ActivationOutcome`).
    This is where DQ-6's `OnActivate` lives; whether NPC activations reach scripts is the adapter's call (the event
@@ -373,9 +373,9 @@ breaks: see [(d) World rules](interaction-world-rules.md) (IN28).
 
 ### Tunables (tunables.md; framework values, a pack's base mod may override)
 
-**As built (IN-TUN, 2026-12-01, BG-135).** `sf_interaction_bevy::TUNABLES` (bound by `InteractionPlugin`) and the game's
+**As built (IN-TUN, 2026-12-01, BG-135).** `ol_interaction_bevy::TUNABLES` (bound by `InteractionPlugin`) and the game's
 `mw_interaction::TUNABLES` (registered by `mw_interaction_bevy`) are in the game `CATALOG`, so the console, live tuner and
-`bevyrrowind tunables --md` list them; test `mw_devtools_bevy` `the_catalog_lists_every_interaction_tunable`.
+`scrib tunables --md` list them; test `mw_devtools_bevy` `the_catalog_lists_every_interaction_tunable`.
 
 | Name | Unit | Default | Range | Source | Net |
 |---|---|---|---|---|---|
@@ -431,7 +431,7 @@ tunable.
 
 Moved to [interaction-carry.md](interaction-carry.md) (2026-11-25, size). In short (decision 4): one thing held;
 one `HeldProp` link with two presentations (third person: kinematic attach to the hand socket + grip IK + carry
-clips, player and NPC alike; first person: the built `sf_physics` spring); `CarryClass` data (speed multiplier,
+clips, player and NPC alike; first person: the built `ol_physics` spring); `CarryClass` data (speed multiplier,
 `can_sprint`, `can_roll`); `HolderLimits` gate carry, drag or refuse; furniture is promoted from the static scene
 to be carried and persists as moved placements; chair pull-out folded into IN9; NPC `Relocate` is an HTN fragment.
 
@@ -466,40 +466,40 @@ IN27-IN30 and TV0b are stage 0). IN5 is folded into IN9 (owner 2026-11-11). The 
 
 | Slice | Deliverable | Crate | Depends on | Verify |
 |---|---|---|---|---|
-| IN0 (IN0a, IN0b done) | Core, Bevy-free (`sf_ids`, `sf_coords`, `sf_world`, `sf_records`, serde; in hakari `final-excludes`): types `InteractableDef`, `SlotDef`, `SlotKind` (Pose, Door, Lever, Ladder, Workstation, Light; (c) kinds as data only), `VerbDef`, `Entrance`, `CarryDef`, `CarryClass`, `DestructibleDef`/`Stage` (types only), `InteractionEvent`; `PointIndex` + `find_slots`; `rank_verbs`; `Claims`: priority with preemption of Reserved only, queue tickets (order, capacity, promotion, ticket lease), lease + `renew`, exclusion groups, one body hold per user plus hand claims within `reach`, typed refusals, invalidation reasons, sorted same-tick batch; `pick_entrance` / `pick_exit`; the "Tunables" table declared; `interact.cook` stub (defs in = defs out) | `sf_interaction` | IN27 | headless exact: Free→Reserved→Occupied→Free and Reserved→Free (release, lease expiry; `renew` extends); only the holder occupies; higher priority preempts Reserved (old user re-queued at the head, or `Invalidated(Preempted)` without a queue), equal/lower refused, Occupied never preempted; group conflicts (and preempting across a group only when all are Reserved and lower); queue order (priority, since, `UserKey`), `QueueFull`, head promoted in the same tick on release and on each invalidation, ticket expiry; `UserBusy`; a hand claim only while Occupied and within `reach`, at most `hand_max`, all released with the body claim; a permuted same-tick batch gives the same result; each invalidation reason releases once, emits one event (move within tolerance keeps the claim); entrance nearest-valid, fallback, `None`, side-order ties; exit prefers the entry side; `rank_verbs` order and `requires` filter; defs serde round trip; tunables registered with ranges |
-| IN31 | Shell: index on cell load, claims on `FixedUpdate`, focus best verb + hold list with stable focus (switch margin + dwell, frozen while held), `Activate` → `Activated` (+ verb) → gates → default | `sf_interaction_bevy` | IN0 | headless: handled suppresses the default; gate refusal; script `Activate` runs gates + default once |
+| IN0 (IN0a, IN0b done) | Core, Bevy-free (`ol_ids`, `ol_coords`, `ol_world`, `ol_records`, serde; in hakari `final-excludes`): types `InteractableDef`, `SlotDef`, `SlotKind` (Pose, Door, Lever, Ladder, Workstation, Light; (c) kinds as data only), `VerbDef`, `Entrance`, `CarryDef`, `CarryClass`, `DestructibleDef`/`Stage` (types only), `InteractionEvent`; `PointIndex` + `find_slots`; `rank_verbs`; `Claims`: priority with preemption of Reserved only, queue tickets (order, capacity, promotion, ticket lease), lease + `renew`, exclusion groups, one body hold per user plus hand claims within `reach`, typed refusals, invalidation reasons, sorted same-tick batch; `pick_entrance` / `pick_exit`; the "Tunables" table declared; `interact.cook` stub (defs in = defs out) | `ol_interaction` | IN27 | headless exact: Free→Reserved→Occupied→Free and Reserved→Free (release, lease expiry; `renew` extends); only the holder occupies; higher priority preempts Reserved (old user re-queued at the head, or `Invalidated(Preempted)` without a queue), equal/lower refused, Occupied never preempted; group conflicts (and preempting across a group only when all are Reserved and lower); queue order (priority, since, `UserKey`), `QueueFull`, head promoted in the same tick on release and on each invalidation, ticket expiry; `UserBusy`; a hand claim only while Occupied and within `reach`, at most `hand_max`, all released with the body claim; a permuted same-tick batch gives the same result; each invalidation reason releases once, emits one event (move within tolerance keeps the claim); entrance nearest-valid, fallback, `None`, side-order ties; exit prefers the entry side; `rank_verbs` order and `requires` filter; defs serde round trip; tunables registered with ranges |
+| IN31 | Shell: index on cell load, claims on `FixedUpdate`, focus best verb + hold list with stable focus (switch margin + dwell, frozen while held), `Activate` → `Activated` (+ verb) → gates → default | `ol_interaction_bevy` | IN0 | headless: handled suppresses the default; gate refusal; script `Activate` runs gates + default once |
 | IN32 | Adapter defs (MG4 census) + each existing class's activation as a default verb, Classic switches | `mw_interaction` | IN31, IN29 | exact per class, behaviour unchanged; def counts |
-| IN2 | Player sits and stands: Interaction move, `Seated` owner, side entrances, Kimodo sit clips | `sf_interaction`, `sf_action` | IN31 | exact: claim/occupy/release via `step`; sanity: pelvis on the seat, no capsule through it; owner IN-2 |
-| IN3 (IN3a-d) | Beds and lean spots (lie down, the host's rest hook), hand IK on armrests/tables: "Beds, lean spots and rest (IN3)" | `sf_interaction(_bevy)`, `mw_interaction(_bevy)` | IN2 | exact: rest hook fires once; owner IN-3 |
-| IN33 | Swing doors (doors, containers): Open/Closed, kinematic hinge, doorway claim + queue, close behind, "Locked" from crime's `LockState`, `WorldChange` | `sf_interaction(_bevy)`, `mw_interaction` | IN31 | exact transitions; blocked swing pauses; owner IN-33 |
-| IN35 | Player third-person `HeldProp`: attach, grip IK, carry class gates (speed, sprint, roll), one thing held; first-person spring kept | `sf_interaction_bevy`, `sf_physics` | IN0, OU2 ([object use](interaction-object-use.md)) | exact gates; link survives a camera switch; owner IN-35 |
-| IN6 | Player moves furniture: promotion + carry/drag, slots follow, persistence | `sf_interaction_bevy` | IN2, IN35, static-scene B5a-2 | exact: overlay round trip moves slots; sanity: comes to rest; owner IN-6 |
-| IN1 | Crates and barrels break, tier 1: prop targets, health, stages, spill with damage, loot/salvage, debris + LOD, `Destroyed`, overlay blob | `sf_interaction(_bevy)` | IN0, combat C2c/C3 | exact: stage math, LOD gate, save round trip, event; sanity: debris rests, no NaN; owner IN-1 |
+| IN2 | Player sits and stands: Interaction move, `Seated` owner, side entrances, Kimodo sit clips | `ol_interaction`, `ol_action` | IN31 | exact: claim/occupy/release via `step`; sanity: pelvis on the seat, no capsule through it; owner IN-2 |
+| IN3 (IN3a-d) | Beds and lean spots (lie down, the host's rest hook), hand IK on armrests/tables: "Beds, lean spots and rest (IN3)" | `ol_interaction(_bevy)`, `mw_interaction(_bevy)` | IN2 | exact: rest hook fires once; owner IN-3 |
+| IN33 | Swing doors (doors, containers): Open/Closed, kinematic hinge, doorway claim + queue, close behind, "Locked" from crime's `LockState`, `WorldChange` | `ol_interaction(_bevy)`, `mw_interaction` | IN31 | exact transitions; blocked swing pauses; owner IN-33 |
+| IN35 | Player third-person `HeldProp`: attach, grip IK, carry class gates (speed, sprint, roll), one thing held; first-person spring kept | `ol_interaction_bevy`, `ol_physics` | IN0, OU2 ([object use](interaction-object-use.md)) | exact gates; link survives a camera switch; owner IN-35 |
+| IN6 | Player moves furniture: promotion + carry/drag, slots follow, persistence | `ol_interaction_bevy` | IN2, IN35, static-scene B5a-2 | exact: overlay round trip moves slots; sanity: comes to rest; owner IN-6 |
+| IN1 | Crates and barrels break, tier 1: prop targets, health, stages, spill with damage, loot/salvage, debris + LOD, `Destroyed`, overlay blob | `ol_interaction(_bevy)` | IN0, combat C2c/C3 | exact: stage math, LOD gate, save round trip, event; sanity: debris rests, no NaN; owner IN-1 |
 | IN38 | Adapter breakables (crates, barrels, urns, sacks, pottery), materials, `NoiseKind` | `mw_interaction` | IN1, IN29 | exact rows on game data |
-| IN4 | Impact damage (thrown items, falls) from `PhysicsEvent::Contact` impulse thresholds (destruction spec "Impacts (IN4)") | `sf_interaction_bevy` | IN1 | exact: threshold maps to damage; sanity; owner IN-4 |
-| IN18 | `NoiseEvent` emitters: impacts, breaks, doors, throws, drops, bashes, lock picks (crime LW13); see [(d)](interaction-world-rules.md) | `sf_interaction_bevy` | IN4, IN33, AI8a | exact loudness per case |
-| IN37 | Bash locks/doors: strength-scaled lock damage, contents risk, `Bashed`, `LockRequest::Force` + offence hook | `sf_interaction`, `mw_interaction` | IN1, IN33 | exact thresholds |
-| IN14 | `WorldChange` vocabulary + placement diff ([world-reactions.md](world-reactions.md)) | `sf_interaction` | IN1, IN6, IN33 | one event per transition |
-| IN15 | `ResetRules`, classes (+ `burnt`), ttl, cap, lazy reconcile, at-rest snap, holder link wins | `sf_interaction`, `sf/overlay` | IN1, IN30 | expiry, eviction, old saves load, mid-air save snaps |
-| IN36 | Thrown props hit people: damage/stagger by mass × speed (capped), assault when seen, Classic off | `sf_interaction_bevy`, `sf_combat` | IN4, Q2 | exact curve; owner IN-THROW. As built: damage and blame (`CharacterStruck`, `body_damage`), switch `interact.impact.hurts_people` off; no stagger of its own, not through `sf_combat` (C10) |
-| IN47 (IN47a-e) | Contextual actions: primary + secondary on the prompt, hold list, hold-to-commit, per-action modes, pad (BG-41): [interaction-actions.md](interaction-actions.md) | `sf_interaction(_bevy)`, `mw_controls_bevy`, `mw_interaction_bevy`, HUD prompt | IN31 | exact per row there; owner IN-47 |
-| IN19 | `Lit`, snuff/relight verb, light follows, `LightChanged`; see [(d)](interaction-world-rules.md) | `sf_interaction(_bevy)`, `mw_interaction` | IN31 | exact events; owner IN-19 |
-| IN17 | Rules core: `InteractionRules`, states + TTL, `Wet`, budgeted wind spread; see [(d)](interaction-world-rules.md) | `sf_interaction` | IN28, IN1 | exact on a synthetic grid; rain stops it |
-| IN39 | Fire in game: effects (capped lights), charred stage, damage, extinguish (world-rules "Rules and fire shell (IN39)", rows IN39a-f) | `sf_interaction_bevy`, `mw_interaction_bevy` | IN17 | sanity; owner IN-39 |
-| IN40 | Ground burn grid: groundcover/terrain tint, fast regrow | `sf_interaction_bevy` | IN17 | exact regrow; owner IN-40 |
+| IN4 | Impact damage (thrown items, falls) from `PhysicsEvent::Contact` impulse thresholds (destruction spec "Impacts (IN4)") | `ol_interaction_bevy` | IN1 | exact: threshold maps to damage; sanity; owner IN-4 |
+| IN18 | `NoiseEvent` emitters: impacts, breaks, doors, throws, drops, bashes, lock picks (crime LW13); see [(d)](interaction-world-rules.md) | `ol_interaction_bevy` | IN4, IN33, AI8a | exact loudness per case |
+| IN37 | Bash locks/doors: strength-scaled lock damage, contents risk, `Bashed`, `LockRequest::Force` + offence hook | `ol_interaction`, `mw_interaction` | IN1, IN33 | exact thresholds |
+| IN14 | `WorldChange` vocabulary + placement diff ([world-reactions.md](world-reactions.md)) | `ol_interaction` | IN1, IN6, IN33 | one event per transition |
+| IN15 | `ResetRules`, classes (+ `burnt`), ttl, cap, lazy reconcile, at-rest snap, holder link wins | `ol_interaction`, `sf/overlay` | IN1, IN30 | expiry, eviction, old saves load, mid-air save snaps |
+| IN36 | Thrown props hit people: damage/stagger by mass × speed (capped), assault when seen, Classic off | `ol_interaction_bevy`, `ol_combat` | IN4, Q2 | exact curve; owner IN-THROW. As built: damage and blame (`CharacterStruck`, `body_damage`), switch `interact.impact.hurts_people` off; no stagger of its own, not through `ol_combat` (C10) |
+| IN47 (IN47a-e) | Contextual actions: primary + secondary on the prompt, hold list, hold-to-commit, per-action modes, pad (BG-41): [interaction-actions.md](interaction-actions.md) | `ol_interaction(_bevy)`, `mw_controls_bevy`, `mw_interaction_bevy`, HUD prompt | IN31 | exact per row there; owner IN-47 |
+| IN19 | `Lit`, snuff/relight verb, light follows, `LightChanged`; see [(d)](interaction-world-rules.md) | `ol_interaction(_bevy)`, `mw_interaction` | IN31 | exact events; owner IN-19 |
+| IN17 | Rules core: `InteractionRules`, states + TTL, `Wet`, budgeted wind spread; see [(d)](interaction-world-rules.md) | `ol_interaction` | IN28, IN1 | exact on a synthetic grid; rain stops it |
+| IN39 | Fire in game: effects (capped lights), charred stage, damage, extinguish (world-rules "Rules and fire shell (IN39)", rows IN39a-f) | `ol_interaction_bevy`, `mw_interaction_bevy` | IN17 | sanity; owner IN-39 |
+| IN40 | Ground burn grid: groundcover/terrain tint, fast regrow | `ol_interaction_bevy` | IN17 | exact regrow; owner IN-40 |
 | IN41 | Adapter: ignition sources, flammables, town rule (Q1), Classic off | `mw_interaction` | IN39, IN40 | exact rows; Classic ignites nothing |
 | IN44 | Measurement: claims, spread, debris, burn grid ms, High, 4060 laptop | tests | IN39, IN40 | `#[ignore = "measurement: ..."]`; perf ledger |
-| IN8 | = AI14 (AI lane builds): `UseSlot`, `find_slots`, adverts in considerations, claim priority | `sf_ai`, `sf_interaction` | IN0, IN2, IN3 | headless deterministic: AI picks, queues and releases; tier invariance; owner IN-8 |
-| IN9 | NPC held props + `Relocate` (chair pull-out folded in, was IN5) | `sf_interaction`, `sf_ai` | IN8, IN35, OU2 | headless plan; sanity: prop stays in hands; owner IN-9 |
-| IN16 | Loose-item `take` slots, ownership on take, `LootRules` ([world-reactions.md](world-reactions.md)) | `sf_interaction` | IN8, LW10 | ownership and ledger |
-| IN42 | Workstations: NPC job loop, player menu (Q4), queue; jobs as an `sf.interact.job` record kind loaded through IN48 (record files, `register_kinds`, `Vocabulary`, dev reload; no recompile) with the first jobs | `sf_interaction`, `mw_interaction` | IN8, IN48 | exact queue; a new job file loads without a rebuild; owner IN-42 |
-| IN48 (IN48a-f) | Interactions as data: `sf.interact.*` record kinds, overlay on code defs, bindings, validation, dev reload, the pack's vocabulary, example mod, reachability: [interaction-data.md](interaction-data.md) "Build slices" | `sf_interaction`, `sf_interaction_bevy`, `mw_interaction(_bevy)`, `mw_mods` | IN47 | that spec's rows |
-| IN34 | Levers, buttons, switches: toggle, linked target, saved (scripted activators stay scripts) | `sf_interaction(_bevy)` | IN31, IN14 | exact; round trip |
-| IN43 | Ladders: edge-chain slot, both entrances, `Docked` enter/exit, NV9 link | `sf_interaction`, `sf_controller` | IN0, `Docked`, NV9 | exact; an NPC crosses (AI33); owner IN-43 |
+| IN8 | = AI14 (AI lane builds): `UseSlot`, `find_slots`, adverts in considerations, claim priority | `ol_ai`, `ol_interaction` | IN0, IN2, IN3 | headless deterministic: AI picks, queues and releases; tier invariance; owner IN-8 |
+| IN9 | NPC held props + `Relocate` (chair pull-out folded in, was IN5) | `ol_interaction`, `ol_ai` | IN8, IN35, OU2 | headless plan; sanity: prop stays in hands; owner IN-9 |
+| IN16 | Loose-item `take` slots, ownership on take, `LootRules` ([world-reactions.md](world-reactions.md)) | `ol_interaction` | IN8, LW10 | ownership and ledger |
+| IN42 | Workstations: NPC job loop, player menu (Q4), queue; jobs as an `sf.interact.job` record kind loaded through IN48 (record files, `register_kinds`, `Vocabulary`, dev reload; no recompile) with the first jobs | `ol_interaction`, `mw_interaction` | IN8, IN48 | exact queue; a new job file loads without a rebuild; owner IN-42 |
+| IN48 (IN48a-f) | Interactions as data: `sf.interact.*` record kinds, overlay on code defs, bindings, validation, dev reload, the pack's vocabulary, example mod, reachability: [interaction-data.md](interaction-data.md) "Build slices" | `ol_interaction`, `ol_interaction_bevy`, `mw_interaction(_bevy)`, `mw_mods` | IN47 | that spec's rows |
+| IN34 | Levers, buttons, switches: toggle, linked target, saved (scripted activators stay scripts) | `ol_interaction(_bevy)` | IN31, IN14 | exact; round trip |
+| IN43 | Ladders: edge-chain slot, both entrances, `Docked` enter/exit, NV9 link | `ol_interaction`, `ol_controller` | IN0, `Docked`, NV9 | exact; an NPC crosses (AI33); owner IN-43 |
 | (c) | IN20 (done 2026-11-25), IN11, IN21, IN7, IN23, IN24, IN22, IN25, IN26, IN10: "(c) Mounts and vehicles" and [travel](../../../docs/roadmaps/travel.md) (owner IN-7, IN-10, IN-11) | | | |
 | later | IN12 pre-fractured chunks with cluster thresholds (owner IN-12); IN13 buildings (parked, owner); placement mode | | | |
 
-Visual checks go in `bevyrrowind/docs/visual-checks/interaction.md` (prefix IN-) with camera, time, flags and what to
+Visual checks go in `scrib/docs/visual-checks/interaction.md` (prefix IN-) with camera, time, flags and what to
 look for; agents never judge them from screenshots.
 
 The slices' as-built notes (IN0a to IN33b2c) moved to [archive/interaction-history.md](archive/interaction-history.md)
@@ -517,9 +517,9 @@ intuitively. Maybe that can be tied neatly with the quick loot too." This sectio
 ### Diagnosis (code read 2026-12-14, no build run)
 
 - **D1. The same action moves between E and Q.** A verb's key comes from its rank and its commit rule, never from its
-  kind: `prompt_slots` (`sf_interaction/src/prompt.rs:84-97`) puts the first verb needing no commit on E and the first
+  kind: `prompt_slots` (`ol_interaction/src/prompt.rs:84-97`) puts the first verb needing no commit on E and the first
   commit verb (else the next other verb) on Q; a def-less target takes `class_slots`
-  (`sf_interaction_bevy/src/focus.rs:296`), which swaps the two when the first must commit. Real content: in Arrille's
+  (`ol_interaction_bevy/src/focus.rs:296`), which swaps the two when the first must commit. Real content: in Arrille's
   Tradehouse an unowned candle shows `E Take  Q Snuff`, an owned one `E Snuff  Q hold Take`
   (`mw_interaction_bevy/src/tests_reach.rs:149-151`, over the install); a loose item `E Take  Q Carry`, owned
   `E Carry  Q hold Take` (`tests_carry.rs:100,115`). So Q means Snuff, Carry, Bash (locked chest or door,
@@ -531,7 +531,7 @@ intuitively. Maybe that can be tied neatly with the quick loot too." This sectio
   (`class_slots` sets `list: false`); the player's furniture carry and drag are not built
   ([interaction-carry.md](interaction-carry.md) IN6a, IN6b "Not built"); a crate or a body has no grab.
 - **D3. Hold E opens a list, where other games grab.** Holding E past `interact.focus.hold_s` (0.35 s) opens the verb
-  list on a target with two or more verbs (`sf_interaction/src/gesture.rs:171`); on a one-verb target the same hold,
+  list on a target with two or more verbs (`ol_interaction/src/gesture.rs:171`); on a one-verb target the same hold,
   released, runs the primary (`gesture.rs:188`): holding E on a loose item *takes it into the inventory*. Skyrim,
   Fallout 4, Starfield and Dragon's Dogma 2 all grab on that hold (sources below).
 - **D4. Q's tap and hold mean unrelated things.** A tap of Q runs Carry, Snuff or Bash; on an owned target a 1 s hold
@@ -624,7 +624,7 @@ knocked-out stays unavailable until crime's helpless-victim rule). Search opens 
 seeded once from its record with the same levelled rolls and auto-equip its look uses (`mw_actors::body`, OpenMW npc.cpp
 798-845, creature.cpp 441-458, 4e718b50); an existing store (a merchant's) is kept. A take is free (crime host told the body
 is dead), counts toward the carried load, and taking worn gear removes it from the body's `Character`. A fighter corpse keeps a
-focus shape where it died (`sf_physics_bevy::CorpseShape`). The quick-loot rows above are still not built; bodies use the full window.
+focus shape where it died (`ol_physics_bevy::CorpseShape`). The quick-loot rows above are still not built; bodies use the full window.
 
 **Owner 2026-12-14: the rules above approved.** Stealing (and other crimes) = pick it with Q, then press E (no hold
 ring; hold E is grab). Take all is refused in an owned container.
@@ -641,12 +641,12 @@ replicated inventory. Grab stays `CarryInput::Grab`.
 
 - **Offers:** a new record kind `sf.interact.offer` (framework schema: a match on the adapter's record class name and
   condition name, then the verbs in row order) replaces `ROWS`; the pack's rows move to
-  `bevyrrowind/base/interaction/offers.ron`, read through `sf_mods`, hot reloaded. Conditions (`locked`, `lit`,
+  `scrib/base/interaction/offers.ron`, read through `ol_mods`, hot reloaded. Conditions (`locked`, `lit`,
   `owned`...) and default actions stay Rust: they are kinds of condition and verbs.
 - **Verbs:** `sf.interact.verb` gains `binding` (`row` default, `grab` = hold E, `key: "<control>"` for a verb with a
   dedicated control, like Take all) and `crime: bool`. Grab is offered where the target's offer or def lists the
   `grab` verb (an item class, a carryable light, a furniture class with a carry def, a crate class): no Rust filter.
-- **Keys:** rows of the player keymap (`sf_ui` profile), rebindable; the loot rows' context outranks gameplay only
+- **Keys:** rows of the player keymap (`ol_ui` profile), rebindable; the loot rows' context outranks gameplay only
   while they show (IN47c's pattern).
 - One more needs: a file. A slice's test adds a made-up verb to a made-up class by file and sees its row.
 
@@ -683,8 +683,8 @@ an entrance: nothing brought the user to the pose the enter clip starts from.
 
 **Reuse check.** Bevy 0.20: no character move-to, no smart-object or interaction-entry facility (nothing to reuse).
 Crates: path-finding crates (`vleue_navigator`, `oxidized_navigation`) solve a different problem (routes); the approach
-is at most the focus reach, in line of sight, and NPCs arrive by `sf_nav`; no crate aligns a body to a clip's start pose.
-Ours: `sf_action` already owns the body during a move and already chains rules by exits.
+is at most the focus reach, in line of sight, and NPCs arrive by `ol_nav`; no crate aligns a body to a clip's start pose.
+Ours: `ol_action` already owns the body during a move and already chains rules by exits.
 
 **Industry comparison.** UE5 Smart Objects: slot entrance annotation, move to the entrance, then Motion Warping onto
 the slot. Bethesda furniture markers: the actor walks to the marker's entry point, input off, then the enter idle.
@@ -692,11 +692,11 @@ RDR2 / KCD2 chairs: a short automatic walk and turn, cancelled by the stick. A l
 slide the body through a half turn while it sits: not what any of them ships.
 **Entry point = where the feet stay (BG-193, 2026-12-03).** The enter clip's start pose (the target above) is authored
 so the user's feet are already where the seated or leaning pose keeps them (motiongen `stance` + `at = "feet:<pose>"`,
-`bevyrrowind/docs/specs/motion-quality.md` As built BG-193): arriving on that mark, the enter moves the body over
-planted feet, and the cook refuses an enter whose planted foot still slides (`sf_anim` foot lock). Bethesda ships one
+`scrib/docs/specs/motion-quality.md` As built BG-193): arriving on that mark, the enter moves the body over
+planted feet, and the cook refuses an enter whose planted foot still slides (`ol_anim` foot lock). Bethesda ships one
 enter animation per entry point and remaking the animation when a marker moves (community, Nexus forums); UE5's slot
 entrance annotations carry a transform per entrance (dev.epicgames.com, FSmartObjectSlotEntranceAnnotation): same
-shape, an entry point matched to its clip. Sources: `superfargoth/docs/research/animation/furniture-footlock-2026-12-03.md`.
+shape, an entry point matched to its clip. Sources: `openlands/docs/research/animation/furniture-footlock-2026-12-03.md`.
 
 **Design.** A rule `interact.sit.approach` (kind Interaction, `owner: Approach(..)`, entry `offered`) ranked just
 under `interact.sit.enter`: the enter is tried first (already in place: no approach), else the approach starts.
@@ -711,12 +711,12 @@ under `interact.sit.enter`: the enter is tried first (already in place: no appro
   so the shell releases the claim and reports it. Never silence.
 - **Numbers are rule data** (`seat_rules.ron`, like `refuse_ratio`): `arrive_m` 0.05, `arrive_rad` 0.09, `timeout_s`
   3.0, `max_m` 2.5 (starting points; the first two keep the enter's ratio under about 0.2 of 0.5).
-- NPCs: nav brings them near (`sf_ai` `UseSlot`), the same rule does the last alignment.
+- NPCs: nav brings them near (`ol_ai` `UseSlot`), the same rule does the last alignment.
 
-Slices: IN2c4 the rule in `sf_action`; IN2c5 shell (`SeatStep` for the approach, the `Release` of open point (w));
+Slices: IN2c4 the rule in `ol_action`; IN2c5 shell (`SeatStep` for the approach, the `Release` of open point (w));
 IN2c6 the repro's stances A-E assert `Entered`.
 
-**As built (IN2c4, 2026-11-26).** `sf_action/src/approach.rs` (pure functions; `step.rs` only calls them):
+**As built (IN2c4, 2026-11-26).** `ol_action/src/approach.rs` (pure functions; `step.rs` only calls them):
 `Owner::Approach { arrive_m, arrive_rad, timeout_s, max_m }`, `ExitOn::Arrived`, rule `interact.sit.approach` at rank
 95 showing the `loco.move` slot; the enter's `from` gains the approach. The held slot is `ActionState::approach`
 (`#[serde(skip)]`: a load mid-approach ends it as lost and the shell re-offers). Start gate: `Slot` (no seat sensed),
@@ -736,10 +736,10 @@ intent of IN2c4 is therefore not final: IN2c4b gives it the path followers' cons
 
 **As built (IN2c4b + IN2c6, 2026-11-26).** The approach walk now brakes onto the enter's start pose: `walk()` commands
 `ArrivalParams::speed` (the path followers' profile, `min(cruise, sqrt(2 a (dist - coast)))`, one formula shared with
-`PathFollower` in `sf_controller/src/path.rs`), with the coast predicted from the body's sensed planar speed
+`PathFollower` in `ol_controller/src/path.rs`), with the coast predicted from the body's sensed planar speed
 (`ArrivalParams::coast_distance`). When the plan reads zero, `ApproachState::stopping` latches: from then on the body
 faces the target yaw and the position command stays alive to take up drift, so it never walks off again (no
-circling). The braking numbers are the body's own: `sf_action_bevy` `step_params` fills `CharacterParams::arrival`
+circling). The braking numbers are the body's own: `ol_action_bevy` `step_params` fills `CharacterParams::arrival`
 and `halflife_velocity` each tick from `ActionBody::params` (the half-life the mover slows down with), so hosts copy
 nothing. Real mover, default numbers (`tests_seat.rs`): front, left (90 deg off) and behind (180 deg off) all sit,
 the enter starting 69 / 114 / 116 ticks after the press, feet error 0; rule numbers unchanged. Real data (IN2c6,
@@ -757,11 +757,11 @@ Cyberpunk workspots, UE Smart Objects). A bed is a set of pose slots (`lie`, edg
 a lean spot is a pose slot. Neither needs a new slot kind or a second use path.
 
 **The rest hook (IN3a).** `sleep` is an ordinary verb through the activation contract (scripts, gates, default):
-- The verb tag is the framework's `VERB_SLEEP = TagId::of("sleep")` in `sf_interaction` (beside `VERB_OPEN` /
+- The verb tag is the framework's `VERB_SLEEP = TagId::of("sleep")` in `ol_interaction` (beside `VERB_OPEN` /
   `VERB_CLOSE`, `door.rs:24-27`, so the Bevy-free adapter shares it). A def offers it as a slotless `VerbDef`
   (`requires` empty) at the def's top priority, so the press is Sleep and `lie` / `sit` are on the hold list (Skyrim,
   KCD2, RDR2: activating a bed opens the sleep menu; the adapter uses `CLASS_VERB_PRIORITY`).
-- Its default handler (`sf_interaction_bevy` `rest.rs`, `Update`, `.after(ActivationSystems::Default)`) writes one
+- Its default handler (`ol_interaction_bevy` `rest.rs`, `Update`, `.after(ActivationSystems::Default)`) writes one
   `RestRequested { tick, user, actor, placement, slot }` per `UseApproved` whose verb is `VERB_SLEEP` (`tick` =
   `InteractionTick` at the write, `user` from the `InteractionUser` whose `actor` is the approval's, as the seat
   handler finds it (`seat.rs:400`; none found: nothing written), `slot` = the approval's, `None` for the slotless
@@ -796,15 +796,15 @@ markers carry per-direction entry points and a lean flag (https://ck.uesp.net/wi
 (https://dev.epicgames.com/documentation/unreal-engine/smart-objects-in-unreal-engine---overview, §1.1), Cyberpunk workspots are
 placed resources an entity plays (https://wiki.redmodding.org/cyberpunk-2077-modding/modding-guides/animations/abusing-workspots, §2). So the framework has no wall search: a spot is a def with one `Pose` slot of family `lean` and
 clip family `lean.wall`, its frame the leaner's root on the floor with the wall behind (-Z), entered from the front,
-bound to a placement by data (`sf.interact.def` + `sf.interact.bind`, interaction-data.md). Bevyrrowind's base data
-defines it unbound (`mw/lean_wall`, `bevyrrowind/base/records/interaction.ron`): Morrowind has no lean markers, so a level
+bound to a placement by data (`sf.interact.def` + `sf.interact.bind`, interaction-data.md). Scrib's base data
+defines it unbound (`mw/lean_wall`, `scrib/base/records/interaction.ron`): Morrowind has no lean markers, so a level
 or a mod binds it. A cook rule that places spots along walls (the vertical faces beside the navmesh, above) is a pack
 row that waits for the owner's go: it changes where every NPC idles.
 
 **Hand IK (IN3d).** Contact points are cooked into the slot's `IkTargets.hands` (object frame, `[left, right]`, empty
 = none): armrest tops (seat collision above the seat band within the seat's width, per side) and, for stations, the
 top edge in front of the user at shoulder width. At run time no new IK: the humanoid graph already has two-bone
-hand ops (`HandIk` -> `LimbIk`, `sf_anim_graph/src/asset.rs:943-1013`; `mw_humanoid.animgraph.ron:455-456`, targets
+hand ops (`HandIk` -> `LimbIk`, `ol_anim_graph/src/asset.rs:943-1013`; `mw_humanoid.animgraph.ron:455-456`, targets
 `hand_l` / `hand_r`, weights `hand_ik_l` / `hand_ik_r`; not `FullBodyIk`: the body pose is the clip's, two arms cost
 less). Their feed (`mw_player_bevy/src/grip.rs`, today ledge grip and wall brace) gets a third source: the held
 slot's cooked points, winning while the user is in a seat use (the brace runs only in plain locomotion anyway), the
@@ -814,28 +814,28 @@ row). Armrests need no grip table; held props do (MG7b, IN35), so IN3d does not 
 
 | Slice | Deliverable | Crates | Depends on | Verify |
 |---|---|---|---|---|
-| IN3a | `VERB_SLEEP`, `RestRequested` + its default handler; adapter: bed defs carry slotless `sleep` (static beds, added in the bake), the row Offered; game logs it | `sf_interaction(_bevy)`, `mw_interaction(_bevy)`, `mw_bake` | IN31, IN32 | exact: one press -> one request; handled or refused -> none; Classic row `RestMenu` |
+| IN3a | `VERB_SLEEP`, `RestRequested` + its default handler; adapter: bed defs carry slotless `sleep` (static beds, added in the bake), the row Offered; game logs it | `ol_interaction(_bevy)`, `mw_interaction(_bevy)`, `mw_bake` | IN31, IN32 | exact: one press -> one request; handled or refused -> none; Classic row `RestMenu` |
 | IN3b | Lie use + lie-then-menu sequencing in the host | `mw_interaction_bevy` | IN3a, AN30c | exact sequencing; owner IN-3 |
 | IN3c | Lean use at stations | `mw_interaction` | AN30d/e | owner IN-3 |
 | IN3d | Hand contact points in the cook + the `grip.rs` seat source | `mw_interaction`, `mw_bake`, `mw_player_bevy` | IN2 | exact cooked points; sanity: hands on the armrest; owner IN-3 |
 
 Reuse check: Bevy 0.20 has nothing for slots, beds, rest or lean; crates.io (2026-11-27, "bevy smart object", "bevy
-interaction", "bevy furniture") has no maintained crate; IK is ours (`sf_anim`). Industry comparison: bed = slot +
+interaction", "bevy furniture") has no maintained crate; IK is ours (`ol_anim`). Industry comparison: bed = slot +
 verb with the menu outside it (all engines read); owned bed = the game's crime rule (OpenMW kept, below); lean = an
 authored marker / scenario / workspot per spot (Bethesda, GTA, Cyberpunk), ours cooked from collision; hand contact
 = UE Control Rig / Motion Warping style IK onto object points [M], ours the graph's `HandIk` onto cooked points.
 
-Review (IN3-REV, 2026-11-27): every type, set and line above checked against `sf_interaction_bevy` (`activate.rs`,
-`seat.rs`, `lib.rs:395-422`), `sf_interaction` (`door.rs`, `def.rs`), `mw_interaction` (`activation.rs`, `defs.rs`),
+Review (IN3-REV, 2026-11-27): every type, set and line above checked against `ol_interaction_bevy` (`activate.rs`,
+`seat.rs`, `lib.rs:395-422`), `ol_interaction` (`door.rs`, `def.rs`), `mw_interaction` (`activation.rs`, `defs.rs`),
 `mw_bake/src/interact.rs` and the anim graph. Fixed: the handler's verb match and user lookup, sleep's priority, where
 static beds get `sleep` (the bake, which alone knows the record class), hand IK through the existing `HandIk` ops and
-`grip.rs` (no `LimbIk` in `sf_anim`), IN3a/IN3d crates. OpenMW line cites are the research doc's, not re-read.
+`grip.rs` (no `LimbIk` in `ol_anim`), IN3a/IN3d crates. OpenMW line cites are the research doc's, not re-read.
 
 ## Errand spots: `pick_spot` (IN46, designed 2026-11-27)
 
 ai.md "Errands, operators and links" (AI0f, AI32) needs one pure answer to "where does this carried prop go", called
 by tier 2 and tier 0 alike so an errand run off-screen leaves the prop where an on-screen one would. It lives in
-`sf_interaction` (`spot.rs`), over the same `PointIndex` the AI already queries; the AI lane calls it.
+`ol_interaction` (`spot.rs`), over the same `PointIndex` the AI already queries; the AI lane calls it.
 
 ```rust
 // Illustrative, not compiled.
@@ -857,7 +857,7 @@ pub fn pick_spot<O: Clone>(index: &PointIndex<O>, q: &SpotQuery, occ: &SpotBlock
   e.g. `place`, plus its family such as `place.shelf`, pushed like a pose family; `IndexedSlot::tags`,
   `index.rs:68-69`). Not a `Pose` (review 2026-11-27): `rank_verbs` offers every slot's verb that `would_claim`
   grants (`verbs.rs:38-44`), so a Pose spot would show players a prompt on every shelf, and an approved use of a Pose
-  slot runs the seat path (`sf_interaction_bevy/src/seat.rs:330,345`). `rank_verbs` skips Surface slots: a surface
+  slot runs the seat path (`ol_interaction_bevy/src/seat.rs:330,345`). `rank_verbs` skips Surface slots: a surface
   is a claim target, never a use (no prompt, no activation; putting down is the carry's `Place`,
   interaction-carry.md). Which bake step cooks them is a later slice (the adapter's, like the IN3 lean spots).
 - **Candidates** (`spot_candidates`): the slots within `radius_m` (3D) of `anchor.at` whose tags pass `filter` and whose
@@ -892,7 +892,7 @@ pub fn pick_spot<O: Clone>(index: &PointIndex<O>, q: &SpotQuery, occ: &SpotBlock
   search). `PointIndex::placement_slots` (`index.rs:224`) becomes `pub(crate)` for the placement-only candidates.
 - **Build split (review 2026-11-27):** IN46a adds `SlotKind::Surface` + `KindTag::Surface` and the `rank_verbs` skip
   (test: a Surface slot is indexed with its family tag and never offered); IN46b adds `spot.rs` and the three
-  `interact.place.*` fields on `InteractParams` with their `sf_interaction_bevy` bindings.
+  `interact.place.*` fields on `InteractParams` with their `ol_interaction_bevy` bindings.
 
 Reuse check (rule 0): Bevy has no spatial or smart-object query (the index is ours, IN0b). Crates: none for
 smart-object slot search (searched for IN0, see "Reuse check" above). Industry: UE Smart Objects

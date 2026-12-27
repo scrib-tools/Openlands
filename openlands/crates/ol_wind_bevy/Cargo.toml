@@ -1,12 +1,12 @@
 [package]
-name = "sf_wind_bevy"
-description = "Bevy plugin for sf_wind: advances the wind field each frame, uploads it (current + previous frame) and registers its WESL modules (weather.md \"Wind\")"
+name = "ol_wind_bevy"
+description = "Bevy plugin for ol_wind: advances the wind field each frame, uploads it (current + previous frame) and registers its WESL modules (weather.md \"Wind\")"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
-# Minimal Bevy (ARCHITECTURE §8b rule 6). No sf_world_bevy: the app writes the
-# floating origin into `WindOrigin` (like sf_atmos_bevy's `CloudsOrigin`).
+# Minimal Bevy (ARCHITECTURE §8b rule 6). No ol_world_bevy: the app writes the
+# floating origin into `WindOrigin` (like ol_atmos_bevy's `CloudsOrigin`).
 [lib]
 doctest = false
 
@@ -24,8 +24,8 @@ bevy_shader.workspace = true
 bevy_time = { workspace = true, features = ["std"] }
 # GlobalTransform: a shelter's box follows its entity.
 bevy_transform = { workspace = true, features = ["std", "bevy-support"] }
-sf_coords = { path = "../sf_coords", version = "0.1.0" }
-sf_wind = { path = "../sf_wind", version = "0.1.0" }
+ol_coords = { path = "../ol_coords", version = "0.1.0" }
+ol_wind = { path = "../ol_wind", version = "0.1.0" }
 workspace-hack.workspace = true
 
 [dev-dependencies]

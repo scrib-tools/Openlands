@@ -1,11 +1,11 @@
 //! `<mod id>/script`: each script context's `ContextSnapshot` (storage, entity-script states,
-//! named timers, RNG, clocks), over `sf_script_bevy::Scripts` (scripting.md "State, timers and
+//! named timers, RNG, clocks), over `ol_script_bevy::Scripts` (scripting.md "State, timers and
 //! saves"). The runtime's snapshot bytes are stored as they are. Restoring queues the mod's
 //! `core.on_load { reason = "restore", old_version }`, where the mod migrates its own storage.
 
 use bevy_ecs::prelude::*;
-use sf_save::{Family, SectionKey};
-use sf_script_bevy::Scripts;
+use ol_save::{Family, SectionKey};
+use ol_script_bevy::Scripts;
 
 use super::{SCRIPT, SCRIPT_VERSION, order};
 use crate::DormantSections;
@@ -37,7 +37,7 @@ pub fn scripts() -> SaveSection {
                     _ => false,
                 };
                 if !restored {
-                    log::warn!("sf_save_bevy: no script context {id:?}; its saved state is kept dormant");
+                    log::warn!("ol_save_bevy: no script context {id:?}; its saved state is kept dormant");
                     w.get_resource_or_insert_with(DormantSections::default).keep_raw(key, SCRIPT_VERSION, bytes);
                 }
             }

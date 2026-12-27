@@ -5,10 +5,10 @@
 
 use mw_combat::classic::{Held, Kind, PersonStats};
 use mw_combat::modern::CombatStats;
-use sf_character_bevy::Character;
-use sf_combat_bevy::{Combatant, HitLanded};
-use sf_stats_bevy::sf_stats::{ActorKey, ApplyCtx, Cause, CauseKind, Inputs, Rebase, Role, Settle, Sheet, StatDef, StatKind, StatOp, StatOwner, StatTable, TestModel, apply};
-use sf_stats_bevy::{StatRules, StatTableRes, Stats};
+use ol_character_bevy::Character;
+use ol_combat_bevy::{Combatant, HitLanded};
+use ol_stats_bevy::ol_stats::{ActorKey, ApplyCtx, Cause, CauseKind, Inputs, Rebase, Role, Settle, Sheet, StatDef, StatKind, StatOp, StatOwner, StatTable, TestModel, apply};
+use ol_stats_bevy::{StatRules, StatTableRes, Stats};
 use tes3::esp::{Armor, ArmorData, ArmorType, Creature, CreatureData, CreatureFlags, Weapon, WeaponData, WeaponType};
 
 use super::*;
@@ -48,7 +48,7 @@ impl Rig {
         let equip = mw_actors::equip::EquipRules::from_db(&db);
         let mut app = App::new();
         app.init_resource::<Time>()
-            .add_plugins(sf_stats_bevy::SfStatsPlugin)
+            .add_plugins(ol_stats_bevy::OlStatsPlugin)
             .insert_resource(StatTableRes(Arc::new(table.clone())))
             .insert_resource(StatRules(Arc::new(TestModel::default().rules())))
             .init_resource::<combat::ModernRules>()
@@ -66,7 +66,7 @@ impl Rig {
         let ctx = ApplyCtx { owner, cause: Cause { kind: CauseKind::Rules, source: None, tick: 0 }, inputs: &inputs };
         assert_eq!(apply(&self.table, &rules, &mut s, &ops, &ctx, &mut Vec::new()), 0);
         s.settle(&self.table, &rules, &inputs, Settle::NewCharacter);
-        let moves = sf_combat::load(&mw_combat::SWORD_1H, &tests_combat::slot_len).unwrap();
+        let moves = ol_combat::load(&mw_combat::SWORD_1H, &tests_combat::slot_len).unwrap();
         let fighter = mw_combat::fighter(id, &moves, 1.0, 1.0, (0.3, 1.8), false);
         let who = self.app.world_mut().spawn((character, Combatant::new(fighter), CombatSheet::of(owner), Stats::new(owner, s, inputs))).id();
         carries(&mut self.app, who, items);
@@ -234,7 +234,7 @@ impl Duel {
             }
         };
         set_values(&mut app, who, foes);
-        app.world_mut().entity_mut(who).insert((sf_ai_bevy::AiActor(ActorKey(7)), mw_walkers_bevy::sight::observer(1.8)));
+        app.world_mut().entity_mut(who).insert((ol_ai_bevy::AiActor(ActorKey(7)), mw_walkers_bevy::sight::observer(1.8)));
         tap_f(&mut app);
         frames(&mut app, 5);
         assert_eq!(app.world().resource::<combat::ModernRules>().0.set, mw_combat::modern::RuleSet::Morrowind, "what the game fights by");
@@ -338,7 +338,7 @@ fn bare_hands_take_fatigue_not_health() {
 fn a_shield_blocks_some_blows_and_the_guard_shows() {
     let mut d = Duel::new(Some("zorp_ten"), sheet_of(60.0, 40.0, 40.0, 50.0), &Foe::Person(&["zorp_ten", "zorp_shield"]), sheet_of(40.0, 40.0, 40.0, 100.0), POOLS);
     let hits = strike(&mut d.app, d.foe, 30, 60);
-    let (held, open): (Vec<HitLanded>, Vec<HitLanded>) = hits.iter().map(|(_, h)| *h).partition(|h| h.guard == sf_combat::GuardResult::Held);
+    let (held, open): (Vec<HitLanded>, Vec<HitLanded>) = hits.iter().map(|(_, h)| *h).partition(|h| h.guard == ol_combat::GuardResult::Held);
     assert!(!held.is_empty() && !open.is_empty(), "{} held of {}", held.len(), hits.len());
     assert!(held.iter().all(|h| h.damage.total() == 0.0) && open.iter().all(|h| h.damage.total() >= 1.0));
 }

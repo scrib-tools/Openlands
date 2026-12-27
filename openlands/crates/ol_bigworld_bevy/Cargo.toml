@@ -1,12 +1,12 @@
 [package]
-name = "sf_bigworld_bevy"
-description = "Bevy renderer for sf_bigworld: the far forest drawn by the terrain's own surface (CanopyPlugin), the trees around the camera as GPU instance batches (NearTreesPlugin), and a bench of such batches"
+name = "ol_bigworld_bevy"
+description = "Bevy renderer for ol_bigworld: the far forest drawn by the terrain's own surface (CanopyPlugin), the trees around the camera as GPU instance batches (NearTreesPlugin), and a bench of such batches"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
-# Thin renderer over the Bevy-free core `sf_bigworld` (spec `docs/specs/big-world-rendering.md`). `CanopyPlugin` fills the
+# Thin renderer over the Bevy-free core `ol_bigworld` (spec `docs/specs/big-world-rendering.md`). `CanopyPlugin` fills the
 # terrain's canopy layer (BW-8); the GPU producer of the near tiers arrives with BW-3.
 [lib]
 doctest = false
@@ -33,26 +33,26 @@ bevy_shader.workspace = true
 bevy_tasks = { workspace = true, features = ["futures-lite"] }
 bevy_transform = { workspace = true, features = ["std", "bevy-support"] }
 log.workspace = true
-sf_bigworld.workspace = true
+ol_bigworld.workspace = true
 # The impostor atlas: its capture and view mapping (Bevy-free), its texture arrays, shader library and the depth-equal
 # main pass.
-sf_lod.workspace = true
-sf_lod_bevy.workspace = true
+ol_lod.workspace = true
+ol_lod_bevy.workspace = true
 # A tree's model: its cooked levels, the LOD distance rule, its meshes.
-sf_model.workspace = true
-sf_model_bevy.workspace = true
+ol_model.workspace = true
+ol_model_bevy.workspace = true
 # WorldPos: the origin the near trees' slots are placed from.
-sf_coords.workspace = true
+ol_coords.workspace = true
 # SheddingCrowns: which near trees shed their leaves (`src/crowns.rs`), asked for by a `sf.fx.shed` record's id; no renderer behind it.
-sf_fx = { workspace = true, features = ["bevy"] }
-sf_records.workspace = true
+ol_fx = { workspace = true, features = ["bevy"] }
+ol_records.workspace = true
 # DiagCounters: `bigworld/*`.
-sf_diag_bevy.workspace = true
+ol_diag_bevy.workspace = true
 # CanopyLayer, ClipmapWrites, TerrainCamera, TerrainOrigin: what the plugin fills and follows.
-sf_terrain_bevy.workspace = true
-sf_tunables_bevy.workspace = true
+ol_terrain_bevy.workspace = true
+ol_tunables_bevy.workspace = true
 # WindBuffer and the wind's shader modules: the one field the trees sway in.
-sf_wind_bevy.workspace = true
+ol_wind_bevy.workspace = true
 workspace-hack.workspace = true
 
 # Minimal Bevy (ARCHITECTURE §8b rule 6): the same umbrella features as every framework example, so the crate stays
@@ -61,17 +61,17 @@ workspace-hack.workspace = true
 bevy = { workspace = true, features = ["3d", "png", "tonemapping_luts"] }
 # Headless compute run of `src/shaders/canopy_math.wesl` against the CPU twin (tests/canopy_twin.rs).
 futures-lite.workspace = true
-# Shader compile checks without a GPU, as sf_lod_bevy's.
+# Shader compile checks without a GPU, as ol_lod_bevy's.
 naga = { workspace = true, features = ["wgsl-in"] }
 wesl = { workspace = true, features = ["naga-ext"] }
 wgpu = { workspace = true, features = ["std", "wgsl", "dx12", "vulkan", "metal"] }
 # WorldspaceId: the made-up ground of the canopy's GPU test.
-sf_world.workspace = true
+ol_world.workspace = true
 # The wet layer over near trees and their pictures: the GPU test of both, and WorldSurface that wets them.
-sf_surface_bevy.workspace = true
-sf_weather_bevy.workspace = true
-sf_surface.workspace = true
-sf_weather.workspace = true
+ol_surface_bevy.workspace = true
+ol_weather_bevy.workspace = true
+ol_surface.workspace = true
+ol_weather.workspace = true
 
 [lints]
 workspace = true

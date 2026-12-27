@@ -4,7 +4,7 @@
 // 180 south, 90 west; a `placed` model by its origin (Morrowind's furniture: its middle). From the camera (looking north): the
 // inn on the left (a bar, two tables with chairs and tankards), the fire and its benches in the middle, the yard on the
 // right (a small table, the lean wall, open ground), the beds along the back.
-// Controls: village.kit.ron. Reachability: `level/village_tests.rs`. Open with `bevyrrowind scene level-village`.
+// Controls: village.kit.ron. Reachability: `level/village_tests.rs`. Open with `scrib scene level-village`.
 (
     name: "village",
     description: "The village: 18 people who live their day by themselves: sit, drink, lean, warm their hands, watch, take the air, sleep",

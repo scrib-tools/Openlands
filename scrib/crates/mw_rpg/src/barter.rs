@@ -1,4 +1,4 @@
-//! Morrowind barter on `sf_rpg::service` (services-adapter.md "Records and flags", "Offers",
+//! Morrowind barter on `ol_rpg::service` (services-adapter.md "Records and flags", "Offers",
 //! "Stock and what a merchant buys", "Merchant gold"; slice A2a): [`MwServiceRules`] implements
 //! [`ServiceRules`]'s trade path over the record db and a host view ([`MwTradeHost`]). The
 //! service bits of the provider (the class's for autocalc NPCs) give the dialogue buttons and
@@ -42,12 +42,12 @@
 use std::collections::HashSet;
 
 use mw_stats::{MwGmst, SKILLS};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::service::{
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::service::{
     DealTotals, DealVeto, EntryId, EntryRefusal, HaggleOutcome, Holdings, LabelRef, PurseRule, QuoteLine, ServiceCtx,
     ServiceEffect, ServiceEntry, ServiceKind, ServiceOffer, ServiceRules, ServiceShape, Side, TradeLine, TradeSession,
 };
-use sf_rpg::{ActorKey, AttrValue, Attrs, ConversationCtx, Holder, ItemStack, PlayerId};
+use ol_rpg::{ActorKey, AttrValue, Attrs, ConversationCtx, Holder, ItemStack, PlayerId};
 use smallvec::SmallVec;
 use tes3::esp::{
     Alchemy, Apparatus, Armor, Book, Class, Clothing, Creature, GameSetting, GameSettingValue, Ingredient, Light,
@@ -387,7 +387,7 @@ impl BoundItems {
 }
 
 /// An inventory-list entry's count as a stack: a negative count is a restocking stack of
-/// `|count|` pieces, marked with [`ATTR_RESTOCK`] (`sf_rpg` counts are unsigned).
+/// `|count|` pieces, marked with [`ATTR_RESTOCK`] (`ol_rpg` counts are unsigned).
 pub fn record_entry_stack(count: i32) -> (u32, Attrs) {
     let attrs = if count < 0 { Attrs::new().with(ATTR_RESTOCK, AttrValue::Int(1)) } else { Attrs::new() };
     (count.unsigned_abs(), attrs)
@@ -437,7 +437,7 @@ pub trait MwTradeHost: Holdings {
     }
 }
 
-/// The stolen-goods check of a deal (superfargoth crime.md "Fences and stolen goods in services"),
+/// The stolen-goods check of a deal (openlands crime.md "Fences and stolen goods in services"),
 /// supplied by the crime host (`mw_crime_bevy`).
 pub trait StolenVet: Send + Sync {
     /// # Errors

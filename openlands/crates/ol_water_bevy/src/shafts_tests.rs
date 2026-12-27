@@ -4,8 +4,8 @@
 #![allow(clippy::float_cmp)] // the uniform carries the twin's values exactly
 
 use bevy_math::{IVec3, Mat4, Vec3, Vec4};
-use sf_water::caustics::flat_refracted;
-use sf_water::underwater::sun_term;
+use ol_water::caustics::flat_refracted;
+use ol_water::underwater::sun_term;
 
 use crate::{CausticsBody, ShaftsFrame, ShaftsHistory, ShaftsUniform, UnderwaterCaustics, UnderwaterUniform, WaterQuality, WaterShaftsSettings, ULTRA_SLICES};
 
@@ -63,7 +63,7 @@ fn history_invalid_after_an_above_frame() {
     let s2 = h.step(11, grid, b, Vec3::Y, IVec3::new(1, 0, 0), 0.125);
     assert!(s2.valid && !s2.write_a);
     assert_eq!((s2.prev_clip_from_world, s2.prev_camera), (a, Vec3::X));
-    assert_eq!(s2.origin_shift, Vec3::new(sf_coords::GRID_CELL, 0.0, 0.0));
+    assert_eq!(s2.origin_shift, Vec3::new(ol_coords::GRID_CELL, 0.0, 0.0));
     assert_eq!((s1.history_exposure, s2.history_exposure), (1.0, 0.25), "exposure now / exposure when stored");
     // Frame 12 is above the water: nothing runs, so frame 13's history is two frames old.
     let s3 = h.step(13, grid, a, Vec3::Z, IVec3::new(1, 0, 0), 0.5);

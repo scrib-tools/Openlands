@@ -10,7 +10,7 @@
 //!   one `crime: assessed ...` line. Seeing the act itself alerts, so a seer's recognition reads the band `Alerted`.
 //!   A witness tells the nearest guard who is awake in the same worldspace (each has its own origin: distances across them
 //!   mean nothing), else the word gets out from the place (`ReportTarget::Post`).
-//! - **The walk to the guard** is the framework's (`sf_crime_bevy::walk_report`). It gets everybody's worldspace
+//! - **The walk to the guard** is the framework's (`ol_crime_bevy::walk_report`). It gets everybody's worldspace
 //!   ([`mirror_space`]) and an interior's doors ([`mirror_exits`]: with no guard inside, a witness who reaches one gets the
 //!   word out); one knocked to the ground tells nobody ([`silence_downed`]). Off until its look has passed
 //!   (`crime.report.walk`): then the report arrives by the clock, also from one who was knocked down. One `crime: report ...` line per step.
@@ -27,27 +27,27 @@ use mw_game_core::player::{HOST_KEY, PlayerBody, PlayerCharacter};
 use mw_walkers_bevy::fight_sight::FightSetting;
 use mw_walkers_bevy::physics::{Dead, KnockedDown};
 use mw_walkers_bevy::walkers::ActorSpace;
-use sf_action_bevy::ActionBody;
-use sf_ai::{AwarenessBand, HostileReason, PerceptTarget};
-use sf_ai_bevy::{AiActor, AiCannotReport, AiDamaged, AiHostilities, AiPerceptionSettings, AiWitnesses, Perceivable};
-use sf_character_bevy::Character;
-use sf_controller::GroundProbe;
-use sf_controller_bevy::{Dormant, Mover};
-use sf_crime::{
+use ol_action_bevy::ActionBody;
+use ol_ai::{AwarenessBand, HostileReason, PerceptTarget};
+use ol_ai_bevy::{AiActor, AiCannotReport, AiDamaged, AiHostilities, AiPerceptionSettings, AiWitnesses, Perceivable};
+use ol_character_bevy::Character;
+use ol_controller::GroundProbe;
+use ol_controller_bevy::{Dormant, Mover};
+use ol_crime::{
     JurisdictionId, JurisdictionRules, LawActorView, OffenceAttempt, OffenceCtx, PlaceView, Reaction, ReportEvent, ReportTarget,
     WitnessQuery, WitnessRequest, WitnessView,
 };
-use sf_crime_bevy::{
+use ol_crime_bevy::{
     CrimeLaw, CrimeLawRules, CrimePlayer, CrimePursuits, CrimeReportSettings, CrimeSpace, CrimeView, LawEnforcer, OffenceAssessed,
     OffenceAttempted, OffenceCommitted, ReportExits, ReportStateChanged, ReportUpdate,
 };
-use sf_ids::{ActorKey, PlayerId};
-use sf_interaction_bevy::InteractionTick;
-use sf_nav_bevy::NavWorldGraph;
-use sf_records::RecordId;
-use sf_ui::{FluentArgs, FluentValue};
-use sf_ui_bevy::{Toasts, UiLocalizer};
-use sf_world_bevy::ActiveWorldspace;
+use ol_ids::{ActorKey, PlayerId};
+use ol_interaction_bevy::InteractionTick;
+use ol_nav_bevy::NavWorldGraph;
+use ol_records::RecordId;
+use ol_ui::{FluentArgs, FluentValue};
+use ol_ui_bevy::{Toasts, UiLocalizer};
+use ol_world_bevy::ActiveWorldspace;
 use tes3::esp::Npc;
 
 use crate::MwCrimeRecords;
@@ -165,7 +165,7 @@ pub fn file_violence(
     pursuits: Res<CrimePursuits>,
     view: Res<CrimeView>,
     tick: Res<InteractionTick>,
-    cfg: Res<sf_ai_bevy::AiCombatConfig>,
+    cfg: Res<ol_ai_bevy::AiCombatConfig>,
     fixed: Option<Res<bevy_time::Time<bevy_time::Fixed>>>,
     mut fights: ResMut<Fights>,
     mut out: MessageWriter<OffenceAttempted>,
@@ -343,7 +343,7 @@ pub fn assess_offences<G: GroundProbe + Resource>(
             },
             victim.as_ref(),
         );
-        // An assault's victim fights or flees by its temperament (`sf_ai_bevy::answer_hits`), which read the same blow.
+        // An assault's victim fights or flees by its temperament (`ol_ai_bevy::answer_hits`), which read the same blow.
         let a = answer.assessment;
         let count = |r: Reaction| a.per_witness.iter().filter(|w| w.response.reaction == r).count();
         let saw: Vec<ActorKey> = views.iter().filter(|w| w.witness.saw).map(|w| w.witness.actor).collect();

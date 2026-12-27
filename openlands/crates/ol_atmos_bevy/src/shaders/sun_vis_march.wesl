@@ -14,7 +14,7 @@
 // Past the reach the ray counts as lit: one closed-form segment to the scene (sky: `sky_end`), the
 // medium at its midpoint; a sky ray with sky shafts has no atmosphere remainder (`render_sky` masks
 // exactly its `sky_reach` meters), its fog keeps one. The cloud term knows the layer (`cloud_term`). No weight = 1. B: the scene distance the resolve reprojects from (0: sky).
-// CPU twin: `sf_atmos::sun_visibility::march`.
+// CPU twin: `ol_atmos::sun_visibility::march`.
 
 import bevy_core_pipeline::fullscreen_vertex_shader::FullscreenVertexOutput;
 import bevy_pbr::atmosphere::bindings::{atmosphere, view, lights};
@@ -63,7 +63,7 @@ fn medium_at(cam_a: vec3<f32>, rd_a: vec3<f32>, t: f32) -> vec2<f32> {
 }
 
 // One segment of length `len` through medium `m` seen through `transmittance`: (weight, its own
-// transmittance) (`sf_atmos::sun_visibility::atmo_segment`).
+// transmittance) (`ol_atmos::sun_visibility::atmo_segment`).
 fn atmo_segment(transmittance: f32, m: vec2<f32>, len: f32) -> vec2<f32> {
     let s = max(m.x, 0.0);
     let e = s + max(m.y, 0.0);

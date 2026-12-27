@@ -1,7 +1,7 @@
 //! `AI8d1` light exposure core: exact tests (ai.md "Light exposure").
 
 use glam::Vec3;
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 use crate::*;
 

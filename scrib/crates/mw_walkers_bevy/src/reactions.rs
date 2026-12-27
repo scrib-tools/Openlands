@@ -1,7 +1,7 @@
 //! Whether NPCs react to world changes and to what the player shows at all (`MWR1a`; ai-adapter.md "Reactions"):
 //! the Modern/Classic switch over the concern tables.
 //!
-//! - **On** (Modern, default): the record db's concern kinds, feeds and rules (`sf_ai_bevy::load_concern_feeds`):
+//! - **On** (Modern, default): the record db's concern kinds, feeds and rules (`ol_ai_bevy::load_concern_feeds`):
 //!   the framework's rows with Morrowind's answers over them (`mw_mods` `records/reactions.ron`).
 //! - **Off** (Classic): empty tables, so no change and no actor state raises a concern and nothing already on the
 //!   board is answered (every rung `Ignore`): vanilla NPCs answer crimes only (the crime rules), never an opened door,
@@ -13,11 +13,11 @@ use std::sync::Arc;
 
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
-use sf_ai::{ConcernFeeds, ConcernRules};
-use sf_ai_bevy::{AiConcernFeeds, AiConcernRules, AiConcernSystems};
-use sf_records::RecordDb;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
+use ol_ai::{ConcernFeeds, ConcernRules};
+use ol_ai_bevy::{AiConcernFeeds, AiConcernRules, AiConcernSystems};
+use ol_records::RecordDb;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
 
 pub const REACTIONS: Def<bool> = def!(bool "mw.rules.ai.reactions" = true)
     .help("NPCs notice and answer world changes and what the player shows (an opened door, a snuffed lamp, a drawn weapon, crowding); off = vanilla, where NPCs answer crimes only")
@@ -47,7 +47,7 @@ pub struct ReactionRecords(pub Arc<RecordDb>);
 pub fn load(world: &mut World, db: Arc<RecordDb>) -> usize {
     let on = world.get_resource::<ReactionRule>().map_or(REACTIONS.default_value(), |r| r.0);
     let refused = if on {
-        sf_ai_bevy::load_concern_feeds(world, &db)
+        ol_ai_bevy::load_concern_feeds(world, &db)
     } else {
         world.insert_resource(AiConcernFeeds::new(ConcernFeeds::default()));
         world.insert_resource(AiConcernRules(ConcernRules::default()));

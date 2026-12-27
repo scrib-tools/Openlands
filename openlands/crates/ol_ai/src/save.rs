@@ -1,7 +1,7 @@
 //! The `sf/ai` save section (ai.md "Saves", save.md "What is saved", slice AI5): the shape, its
 //! key and schema version, and the checks a loaded section must pass. Bevy-free and
-//! save-agnostic like every owner crate: `sf_save_bevy::sections::ai` registers it and the shell
-//! (`sf_ai_bevy`) supplies the accessors.
+//! save-agnostic like every owner crate: `ol_save_bevy::sections::ai` registers it and the shell
+//! (`ol_ai_bevy`) supplies the accessors.
 //!
 //! **One world section, not per-placement overlay blobs.** The host keeps every actor's AI state
 //! in one store keyed by [`ActorKey`], whether or not the actor's body is streamed in: tier 0
@@ -36,9 +36,9 @@ use std::collections::BTreeMap;
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
-use sf_ids::ActorKey;
+use ol_ids::ActorKey;
 
-use sf_ids::GameInstant;
+use ol_ids::GameInstant;
 
 use crate::combat::Hostilities;
 use crate::directive::{DirectiveStack, SavedStack, StackError};
@@ -181,14 +181,14 @@ impl AiSave {
 }
 
 /// Frozen older `sf/ai` shapes, one module per version, each with its step to the next
-/// (`sf_save_bevy::sections::ai` registers the steps).
+/// (`ol_save_bevy::sections::ai` registers the steps).
 pub mod legacy {
     /// `sf.ai.v1` (AI5 until `MA22b`): stacks only, no tier-0 states.
     pub mod v1 {
         use std::collections::BTreeMap;
 
         use serde::{Deserialize, Serialize};
-        use sf_ids::ActorKey;
+        use ol_ids::ActorKey;
 
         use super::v2::SavedStack;
 
@@ -223,10 +223,10 @@ pub mod legacy {
         use std::collections::BTreeMap;
 
         use serde::{Deserialize, Serialize};
-        use sf_ids::ActorKey;
-        use sf_records::RecordId;
-        use sf_rpg::GameTime;
-        use sf_world::{Location, PlacementId};
+        use ol_ids::ActorKey;
+        use ol_records::RecordId;
+        use ol_rpg::GameTime;
+        use ol_world::{Location, PlacementId};
 
         use super::v3::{self, DirectiveSource};
         use super::v4;
@@ -336,9 +336,9 @@ pub mod legacy {
         use std::collections::BTreeMap;
 
         use serde::{Deserialize, Serialize};
-        use sf_ids::ActorKey;
-        use sf_records::RecordId;
-        use sf_rpg::GameTime;
+        use ol_ids::ActorKey;
+        use ol_records::RecordId;
+        use ol_rpg::GameTime;
 
         use super::v4::{self, DirectiveKind};
         use crate::directive::{Limit, Serving};
@@ -445,10 +445,10 @@ pub mod legacy {
         use std::collections::BTreeMap;
 
         use serde::{Deserialize, Serialize};
-        use sf_ids::ActorKey;
-        use sf_records::RecordId;
-        use sf_rpg::GameTime;
-        use sf_world::{Location, PlacementId};
+        use ol_ids::ActorKey;
+        use ol_records::RecordId;
+        use ol_rpg::GameTime;
+        use ol_world::{Location, PlacementId};
 
         use super::v6;
         use crate::directive::{self, Limit, Serving, SlotWant};
@@ -582,7 +582,7 @@ pub mod legacy {
         use std::collections::BTreeMap;
 
         use serde::{Deserialize, Serialize};
-        use sf_ids::ActorKey;
+        use ol_ids::ActorKey;
 
         use super::v6::{self, SavedStack};
         use crate::save::SavedLogical;
@@ -617,10 +617,10 @@ pub mod legacy {
         use std::collections::BTreeMap;
 
         use serde::{Deserialize, Serialize};
-        use sf_ids::ActorKey;
-        use sf_records::RecordId;
-        use sf_rpg::GameTime;
-        use sf_world::{Location, PlacementId};
+        use ol_ids::ActorKey;
+        use ol_records::RecordId;
+        use ol_rpg::GameTime;
+        use ol_world::{Location, PlacementId};
 
         use crate::combat::Hostilities;
         use crate::directive::{self, DirectiveSource, Limit, Serving, SlotWant};

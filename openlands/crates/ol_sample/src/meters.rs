@@ -1,18 +1,18 @@
-//! What items do by themselves (`records/meters.ron`; `sf_effects::item`): a blade that dulls with its blows, a lamp that burns
+//! What items do by themselves (`records/meters.ron`; `ol_effects::item`): a blade that dulls with its blows, a lamp that burns
 //! its fuel. Only the piece in the hand; where it stands is on its stack, so it is saved, and [`crate::Laid`] keeps it while the
 //! piece lies in the world. The numbers a meter can give here: `damage` (times the player's attack) and `light` (times the
 //! lamps' brightness).
 
 use bevy::prelude::*;
-use sf_action_bevy::ActionSystems;
-use sf_combat_bevy::{CombatSystems, Combatant, HitLanded};
-use sf_effects::When;
-use sf_effects::item::{ItemTables, Moved};
-use sf_interaction_bevy::InteractionTick;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::ItemStack;
-use sf_ui_bevy::{Toasts, UiLocalizer};
-use sf_ui_screens::SheetRow;
+use ol_action_bevy::ActionSystems;
+use ol_combat_bevy::{CombatSystems, Combatant, HitLanded};
+use ol_effects::When;
+use ol_effects::item::{ItemTables, Moved};
+use ol_interaction_bevy::InteractionTick;
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::ItemStack;
+use ol_ui_bevy::{Toasts, UiLocalizer};
+use ol_ui_screens::SheetRow;
 
 use crate::Player;
 use crate::fight::Cast;
@@ -37,7 +37,7 @@ impl Doings {
         let (tables, issues) = ItemTables::build(records, |id| items.0.contains_key(id), |when| matches!(when, When::Strikes | When::Struck | When::Every(_)));
         let numbers = |id: &RecordId| tables.get(id).into_iter().flat_map(|d| &d.meters).flat_map(|(_, m)| m.gives.keys());
         if let Some((id, name)) = items.0.keys().flat_map(|id| numbers(id).map(move |n| (id, n))).find(|(_, n)| ![DAMAGE, LIGHT].contains(&n.as_str())) {
-            return Err(format!("{} `{id}`: nothing here asks for the number `{name}`, only `{DAMAGE}` and `{LIGHT}`", sf_effects::item::ITEM_RECORD));
+            return Err(format!("{} `{id}`: nothing here asks for the number `{name}`, only `{DAMAGE}` and `{LIGHT}`", ol_effects::item::ITEM_RECORD));
         }
         if issues.is_empty() { Ok(Self(tables)) } else { Err(issues.iter().map(|i| format!("{i} (written by {})", i.by)).collect::<Vec<_>>().join("\n")) }
     }

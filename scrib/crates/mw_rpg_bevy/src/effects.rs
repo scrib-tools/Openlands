@@ -1,5 +1,5 @@
 //! Magic effects on the player, NPCs and creatures (effects.md E4, effects-adapter.md "Crates"):
-//! `sf_effects_bevy` with Morrowind's MGEF table (`mw_effects`).
+//! `ol_effects_bevy` with Morrowind's MGEF table (`mw_effects`).
 //!
 //! - **Setup** ([`add`], called by [`crate::stats::add`]: effects need the sheets): the MGEF
 //!   records as `EffectTableRes` (`MwEffects`; A1 defs only, the other indices land as
@@ -36,20 +36,20 @@ use bevy_log::prelude::*;
 use mw_boot_bevy::hot_reload::LiveRecords;
 use mw_effects::{MwEffectGmst, MwEffects, MwModernEffectRules};
 use mw_game_core::player::PlayerCharacter;
-use sf_character_bevy::CharacterPlacement;
-use sf_effects_bevy::sf_effects::{
+use ol_character_bevy::CharacterPlacement;
+use ol_effects_bevy::ol_effects::{
     EffectCtx, EffectDef, EffectEnv, EffectEvent, EffectOp, EffectOut, EffectRules, EffectTable, EffectsSave,
     GameMinutes, Limits, MagicTables, SourceClass, SourceDef, SourceTable, SpellData, Words, WorldRules, compile, refuse_rings,
 };
-use sf_effects_bevy::{
+use ol_effects_bevy::{
     EffectClock, EffectIds, EffectRulesRes, EffectSystems, EffectTableRes, Effects, LoadTables,
-    SfEffectsPlugin, SourceTableRes, WordLimits, stat_commands,
+    OlEffectsPlugin, SourceTableRes, WordLimits, stat_commands,
 };
-use sf_reactions_bevy::WorldRulesRes;
-use sf_records::{RecordDb, RecordId};
-use sf_stats_bevy::sf_stats::{Cause, StatOp, StatOwner};
-use sf_stats_bevy::{StatCommand, StatTableRes, StatTick};
-use sf_world::PlacementOverlay;
+use ol_reactions_bevy::WorldRulesRes;
+use ol_records::{RecordDb, RecordId};
+use ol_stats_bevy::ol_stats::{Cause, StatOp, StatOwner};
+use ol_stats_bevy::{StatCommand, StatTableRes, StatTick};
+use ol_world::PlacementOverlay;
 use tes3::esp::Spell;
 
 use crate::dialogue::Rpg;
@@ -58,7 +58,7 @@ use crate::stats::MwStats;
 /// Owner name of the per-placement effects blob (`PlacementOverlay::set_state`): a postcard
 /// [`EffectsSave`].
 pub const EFFECTS_BLOB: &str = "effects";
-/// Its schema version (`sf_save_bevy::sections::BlobVersions`).
+/// Its schema version (`ol_save_bevy::sections::BlobVersions`).
 pub const EFFECTS_BLOB_VERSION: u32 = 1;
 
 /// Morrowind's MGEF table (with each effect's `MwEffectInfo`), for mapping item and spell
@@ -135,8 +135,8 @@ pub fn add(app: &mut App, db: &RecordDb) {
             notes.len()
         );
     }
-    if !app.is_plugin_added::<SfEffectsPlugin>() {
-        app.add_plugins(SfEffectsPlugin);
+    if !app.is_plugin_added::<OlEffectsPlugin>() {
+        app.add_plugins(OlEffectsPlugin);
     }
     crate::worn::add(app, db, &fx, gmst);
     let sources = Arc::new(sources);
@@ -148,7 +148,7 @@ pub fn add(app: &mut App, db: &RecordDb) {
         .insert_resource(EffectRulesRes(Arc::new(EffectRules::from_model(
             &MwModernEffectRules::default(),
         ))))
-        .add_systems(FixedUpdate, feed_clock.after(sf_sky_bevy::SkySystems::Clock).before(EffectSystems::Commands));
+        .add_systems(FixedUpdate, feed_clock.after(ol_sky_bevy::SkySystems::Clock).before(EffectSystems::Commands));
     app.add_systems(PreUpdate, read_words.run_if(words_changed));
     read_words(app.world_mut());
     crate::cast::add(app);
@@ -228,7 +228,7 @@ fn show_sources(world: &mut World) {
 /// The spells made in play are `made` from now on, and no others: each a source under its record's id (the record's own `id`
 /// is empty, `created.rs`), ahead of a content spell of the same id. Built whole each time, so that a load leaves none of
 /// the last game's behind. Called by [`crate::created`] as it hands out the records: on a load that is before the
-/// characters, whose book drops a spell the table lacks (`sf_effects::save`).
+/// characters, whose book drops a spell the table lacks (`ol_effects::save`).
 pub(crate) fn show_made_spells(world: &mut World, made: &[(RecordId, Spell)], of_words: Vec<(RecordId, SpellData)>) {
     let (Some(fx), Some(gmst)) = (world.get_resource::<MwEffectsRes>(), world.get_resource::<MwEffectGmstRes>()) else { return };
     let mut defs = Vec::new();
@@ -247,7 +247,7 @@ pub(crate) fn show_made_spells(world: &mut World, made: &[(RecordId, Spell)], of
 
 /// `EffectClock` = the game clock in whole minutes (see the module docs).
 #[allow(clippy::needless_pass_by_value)] // system parameters
-pub fn feed_clock(game: Option<Res<sf_sky_bevy::GameClock>>, rpg: Option<Res<Rpg>>, mut clock: ResMut<EffectClock>) {
+pub fn feed_clock(game: Option<Res<ol_sky_bevy::GameClock>>, rpg: Option<Res<Rpg>>, mut clock: ResMut<EffectClock>) {
     let now = match (game, rpg) {
         (Some(game), _) => GameMinutes::from(game.now),
         (None, Some(rpg)) => GameMinutes(rpg.game_time().total_minutes()),
@@ -322,7 +322,7 @@ impl EffectLoad<'_> {
             .map(|s| EffectOp::Learn { source: s.clone() })
             .collect();
         let mut out = EffectOut::default();
-        sf_effects_bevy::sf_effects::apply_book(
+        ol_effects_bevy::ol_effects::apply_book(
             &env,
             &mut effects.active,
             &mut effects.book,
@@ -422,7 +422,7 @@ pub fn write_effects(
 /// The player's effects for its `CharacterSave` (`None`: no effects). Saved even when empty:
 /// `None` on load means "from before abilities" and learns the start spells
 /// (`stats::restore_player_sheet`), so a book emptied in play must not read as `None`.
-pub fn player_effects_save(world: &World, key: sf_rpg::PlayerKey) -> Option<EffectsSave> {
+pub fn player_effects_save(world: &World, key: ol_rpg::PlayerKey) -> Option<EffectsSave> {
     let tick = world.get_resource::<StatTick>().map_or(0, |t| t.0);
     let mut q = world.try_query::<(&PlayerCharacter, &Effects)>()?;
     q.iter(world)
@@ -442,8 +442,8 @@ mod tests;
 pub mod test_records {
     use std::sync::Arc;
 
-    use sf_combat::projectile::{Impacts, PROJECTILE_KIND, ProjectileSpec};
-    use sf_records::{RecordDb, RecordId, SourceId};
+    use ol_combat::projectile::{Impacts, PROJECTILE_KIND, ProjectileSpec};
+    use ol_records::{RecordDb, RecordId, SourceId};
     use tes3::esp::{
         Alchemy, AttributeId2, Birthsign, Class, ClassData, Creature, Effect, EffectId, EffectId2, EffectRange, EffectSchool,
         Clothing, ClothingData, ClothingType, Ingredient, IngredientData, MagicEffect, MagicEffectData, MiscItem, Npc, NpcData, NpcFlags, NpcStats, Race, RaceData, Skill,
@@ -618,12 +618,12 @@ pub mod test_records {
     pub fn words_db(more: &[&str]) -> Arc<RecordDb> {
         let mut shared = build(&[("rat", 200)], true);
         let db = Arc::get_mut(&mut shared).expect("not shared yet");
-        sf_effects_bevy::sf_effects::register_kinds(db).expect("the magic kinds register");
-        sf_effects_bevy::sf_effects::page::register_kinds(db).expect("the group kind registers");
+        ol_effects_bevy::ol_effects::register_kinds(db).expect("the magic kinds register");
+        ol_effects_bevy::ol_effects::page::register_kinds(db).expect("the group kind registers");
         let shipped = mw_base::GAME.text("records/magic_words.ron");
         for (n, file) in std::iter::once(&*shipped).chain(more.iter().copied()).enumerate() {
             let src = db.add_source(format!("words-{n}"), &[]);
-            let outcome = sf_records::apply_record_file(db, src, file, sf_records::RecordFormat::Ron).expect("the file reads");
+            let outcome = ol_records::apply_record_file(db, src, file, ol_records::RecordFormat::Ron).expect("the file reads");
             assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
         }
         shared
@@ -645,10 +645,10 @@ pub mod test_records {
     pub fn magic_db(more: impl IntoIterator<Item = Spell>) -> Arc<RecordDb> {
         let mut shared = build(&[], true);
         let db = Arc::get_mut(&mut shared).expect("not shared yet");
-        sf_effects_bevy::sf_effects::page::register_kinds(db).expect("the group kind registers");
+        ol_effects_bevy::ol_effects::page::register_kinds(db).expect("the group kind registers");
         let src = db.add_source("groups", &[]);
         let file = mw_base::GAME.text("records/magic_window.ron");
-        let outcome = sf_records::apply_record_file(db, src, &file, sf_records::RecordFormat::Ron).expect("the shipped groups");
+        let outcome = ol_records::apply_record_file(db, src, &file, ol_records::RecordFormat::Ron).expect("the shipped groups");
         assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
         // A magic effect of Mysticism, and one nothing in the game does yet.
         for (id, effect_id, school) in [("dispel", EffectId::Dispel, EffectSchool::Mysticism), ("mark", EffectId::Mark, EffectSchool::Mysticism)] {

@@ -4,9 +4,9 @@
 //! - The host puts [`Stations`] on a ship's entity. Each fixed tick, before the interaction's own step, a station the index does not
 //!   have is put into it (at the start, after the data or the world changed), and one that has moved with the hull is moved. The
 //!   interaction steps before the physics (doors move bodies), so a station is where the last step left the hull.
-//! - Taking a station is a held use (`sf_interaction_bevy::held`): the outcome of its record's verb is `held` and its `until` has no
+//! - Taking a station is a held use (`ol_interaction_bevy::held`): the outcome of its record's verb is `held` and its `until` has no
 //!   `Move`, so that the stick is free for the station. Another verb of the record takes the state away again.
-//! - While it lasts, the user's stick goes to [`sf_ship::Station::work`] and no longer to their feet. Someone who was carried out of
+//! - While it lasts, the user's stick goes to [`ol_ship::Station::work`] and no longer to their feet. Someone who was carried out of
 //!   reach lets go.
 //!
 //! [`Helm::controls`] stay where they were left. With [`Hands::wheel_only`] whoever holds the wheel also says go and stop
@@ -19,17 +19,17 @@ use bevy_app::{App, FixedUpdate, Plugin};
 use bevy_ecs::prelude::*;
 use glam::{Vec2, Vec3};
 use log::warn;
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionSystems};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction_bevy::held::HeldUses;
-use sf_interaction_bevy::rules::InteractionObjectStates;
-use sf_interaction_bevy::sf_interaction::data::ObjectFacts;
-use sf_interaction_bevy::sf_interaction::{Frame, InvalidReason, TagId};
-use sf_interaction_bevy::{IndexChange, InteractionData, InteractionDefs, InteractionFrames, InteractionSystems, InteractionUser, Resolved};
-use sf_physics_bevy::{Physics, PhysicsBody};
-use sf_records::RecordId;
-use sf_ship::{Control, ShipDef};
-use sf_world::PlacementId;
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionSystems};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction_bevy::held::HeldUses;
+use ol_interaction_bevy::rules::InteractionObjectStates;
+use ol_interaction_bevy::ol_interaction::data::ObjectFacts;
+use ol_interaction_bevy::ol_interaction::{Frame, InvalidReason, TagId};
+use ol_interaction_bevy::{IndexChange, InteractionData, InteractionDefs, InteractionFrames, InteractionSystems, InteractionUser, Resolved};
+use ol_physics_bevy::{Physics, PhysicsBody};
+use ol_records::RecordId;
+use ol_ship::{Control, ShipDef};
+use ol_world::PlacementId;
 
 use crate::{Hands, Helm, Ship};
 
@@ -114,7 +114,7 @@ fn berth(
     }
 }
 
-fn resolve(data: &mut InteractionData, record: &str) -> Option<Arc<sf_interaction_bevy::sf_interaction::InteractableDef>> {
+fn resolve(data: &mut InteractionData, record: &str) -> Option<Arc<ol_interaction_bevy::ol_interaction::InteractableDef>> {
     let facts = ObjectFacts { record: RecordId::new(record), model: None, class: TagId::of("ship") }; // content: code (the engine's class of a ship's stations)
     match data.resolve(&facts, None) {
         Resolved::Data(def) => Some(Arc::new(def.def.clone())),

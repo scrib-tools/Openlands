@@ -6,11 +6,11 @@ use std::collections::BTreeMap;
 
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
-use sf_ai::PerceptTarget;
-use sf_ai_bevy::AiSeeks;
-use sf_ai_bevy::body::AiHurry;
-use sf_crime::{JurisdictionId, LawCtx, LawStance};
-use sf_interaction_bevy::{Bashed, PlayerFocus};
+use ol_ai::PerceptTarget;
+use ol_ai_bevy::AiSeeks;
+use ol_ai_bevy::body::AiHurry;
+use ol_crime::{JurisdictionId, LawCtx, LawStance};
+use ol_interaction_bevy::{Bashed, PlayerFocus};
 
 use crate::arrest::{ArrestRequest, CrimeArrestSettings, CrimeArrests, CrimeJurisdictions};
 use crate::challenge::{ChallengeInputSent, ChallengeLeave, ChallengeSessions};
@@ -112,7 +112,7 @@ pub(crate) fn law_awake(
 fn stops_the_innocent(jurisdictions: &CrimeJurisdictions, settings: &CrimeArrestSettings) -> bool {
     let rules = jurisdictions.law(settings);
     // tunables: const (no record's id: the default jurisdiction)
-    let default = jurisdictions.get(&JurisdictionId(sf_records::RecordId::new("none")), settings);
+    let default = jurisdictions.get(&JurisdictionId(ol_records::RecordId::new("none")), settings);
     jurisdictions.by_id.values().chain([&*default]).any(|jurisdiction| {
         [false, true].iter().any(|&murder_on_record| {
             rules.stance(&LawCtx { bounty: 0, murder_on_record, wanted_known: true, jurisdiction }) != LawStance::Ignore
@@ -133,4 +133,4 @@ pub(crate) fn tags_awake(laws: Res<ObjectLaws>, focus: Res<PlayerFocus>, mut loo
 }
 
 /// The jurisdiction each player was last in, for `JurisdictionEntered`.
-pub(crate) type LastIn = BTreeMap<sf_ids::PlayerId, JurisdictionId>;
+pub(crate) type LastIn = BTreeMap<ol_ids::PlayerId, JurisdictionId>;

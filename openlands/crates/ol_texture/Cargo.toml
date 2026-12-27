@@ -1,6 +1,6 @@
 [package]
-name = "sf_texture"
-description = "Bevy-free texture processing for superfargoth bake steps: albedo de-lighting, mips, role cook to BC7/BC5/BC4 KTX2, BCn rewrap (bake.md \"De-lighting\", textures.md)"
+name = "ol_texture"
+description = "Bevy-free texture processing for openlands bake steps: albedo de-lighting, mips, role cook to BC7/BC5/BC4 KTX2, BCn rewrap (bake.md \"De-lighting\", textures.md)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -15,10 +15,10 @@ intel_tex_2.workspace = true
 ktx2.workspace = true
 serde.workspace = true
 texpresso.workspace = true
-sf_tunables.workspace = true
+ol_tunables.workspace = true
 
 [dev-dependencies]
-sf_damage.workspace = true
+ol_damage.workspace = true
 # `profile` round trip in the data format profiles ship in.
 ron.workspace = true
 

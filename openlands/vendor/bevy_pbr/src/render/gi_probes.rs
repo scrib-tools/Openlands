@@ -1,4 +1,4 @@
-//! superfargoth patch (own, GI): DDGI probe-volume bindings in the mesh view bind group.
+//! openlands patch (own, GI): DDGI probe-volume bindings in the mesh view bind group.
 //!
 //! A view with a [`GiProbeVolumeView`] component gets [`MeshPipelineViewLayoutKey::GI_PROBES`]
 //! (and the `GI_PROBES` shader def): bindings 39-42 of the mesh view bind group hold the
@@ -6,7 +6,7 @@
 //! [`GiProbeVolumeUniform`]. `gi_probes.wesl` samples them in `apply_pbr_lighting` (eight probes,
 //! trilinear x back-face x Chebyshev visibility, Majercik et al. 2019) in place of the
 //! environment map's diffuse inside the volume, and scale the flat ambient light there by the
-//! uniform's ambient scale. The probe system (superfargoth `sf_gi_bevy`)
+//! uniform's ambient scale. The probe system (openlands `ol_gi_bevy`)
 //! owns the textures and inserts the component on its cameras' render-world view entities; it
 //! is the only coupling. The bindings travel with the component, so a view's layout key and its
 //! bind group can never disagree.

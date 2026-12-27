@@ -1,7 +1,7 @@
-use sf_mods::{NormalY, TextureSection};
-use sf_records::RecordDb;
-use sf_terrain::bake::{LayerFile, LayerSource, TerrainLayer, normal_to_array_frame};
-use sf_vfs::{MemSource, Vfs};
+use ol_mods::{NormalY, TextureSection};
+use ol_records::RecordDb;
+use ol_terrain::bake::{LayerFile, LayerSource, TerrainLayer, normal_to_array_frame};
+use ol_vfs::{MemSource, Vfs};
 use tes3::esp::{FileType, Header, LandscapeTexture, Plugin, TES3Object};
 
 use crate::texture_profiles::TextureSources;
@@ -42,14 +42,14 @@ fn layer(layers: &MwLayers, name: &str) -> TerrainLayer {
 
 /// The first texel of `file` decoded as `role` of a layer in `layers`.
 fn texel(layers: &MwLayers, vfs: &Vfs, file: &str, role: LayerFile) -> [u8; 4] {
-    let bytes = vfs.read(&sf_vfs::VfsPath::new(file).unwrap()).unwrap();
+    let bytes = vfs.read(&ol_vfs::VfsPath::new(file).unwrap()).unwrap();
     let img = layers.decode(file, &bytes, role).unwrap();
     img.rgba[..4].try_into().unwrap()
 }
 
 /// A default-profile (`openmw`, DirectX Y) `_n` becomes the layer's normal: canonical +Y up
 /// complements its green, and the arrays' +V frame complements it back, so the array slice holds
-/// the DirectX green as shipped (`sf_terrain` `layer_normals_shade_the_relief_the_albedo_shows`
+/// the DirectX green as shipped (`ol_terrain` `layer_normals_shade_the_relief_the_albedo_shows`
 /// pins that frame against the shader). A layer without companions keeps the defaults.
 #[test]
 fn a_directx_normal_companion_becomes_the_layer_normal() {
@@ -112,7 +112,7 @@ fn orm_specular_and_diffusespec_companions_become_ao_roughness() {
     };
     assert_eq!(arm("a")[..2], [90, 200]);
     let mut specular = [200, 200, 200, 40];
-    sf_texture::specular_to_orm(&mut specular);
+    ol_texture::specular_to_orm(&mut specular);
     assert_eq!(arm("b"), specular);
     assert_eq!(arm("b")[0], 255);
     assert_eq!(arm("c"), [255, 77, 0, 255]);

@@ -1,6 +1,6 @@
 //! Record identity rules for TES3 kinds whose editor ID is not stable.
 
-use sf_records::RecordId;
+use ol_records::RecordId;
 use tes3::esp::{Cell, Dialogue, DialogueInfo, Landscape, PathGrid};
 
 /// Exterior cells are identified by grid alone: their display name is just

@@ -2,7 +2,7 @@
 
 Open visual checks: lighting, night exposure, lamp light (LT-*, LM-*). Index and how-to: [`../visual-checks.md`](../visual-checks.md).
 
-## Lighting: night exposure floor, point-light shadows (superfargoth `sky-lighting.md` "Exposure range", "Local-light shadows"; `.sessions/lighting.md`)
+## Lighting: night exposure floor, point-light shadows (openlands `sky-lighting.md` "Exposure range", "Local-light shadows"; `.sessions/lighting.md`)
 
 Shots in `shots/lighting/` (`before_night.png` / `night_old.png`: the old night; `night2.png`: floor 3.5 + night ambient 1;
 `cave_in1*.png`; `torch_stage.png`).
@@ -19,14 +19,14 @@ Shots in `shots/lighting/` (`before_night.png` / `night_old.png`: the old night;
 - Look for: railings, crates and pillars near lamps throw shadows on the street and walls; a torch-bearer within
   ~15 m throws a shadow on the ground (and on a wall beside them) that moves with the torch; walkers passing ~20 m
   lose their shadow by fading, not popping; lantern cages do not stripe the walls (0.25 m shadow near plane). On the
-  stage (`.\bevyrrowind character "imperial guard" --night`): a long shadow of the guard on the floor away from the torch.
+  stage (`.\scrib character "imperial guard" --night`): a long shadow of the guard on the floor away from the torch.
 - A/B: `--point-shadows 0` / `2` / `4`; default by `--quality` (Low 0, Medium 0, High 1, Ultra 4). Cost (1440p, RTX 4060 laptop,
   median frame, N = 0/1/2/4/8): 9.4 / 10.2 / 13.3 / 13.8 / 13.6 ms; render-thread CPU for the casters in each
   light's range is most of it (GPU +0.35 to +1.6 ms). With the High default only the nearest light (a torch
   within 2x the nearest lamp's distance) shadows; `--point-shadows 4` shows the lamps' railings and crates too.
 - Status: rejected by owner 2026-10-19 (round 5, Balmora lamps at 22:00): see SH-13.
 
-## Haze and dust (superfargoth `weather/distant-shadows.md` "Aerial perspective and haze" N1/N2; ROADMAP M6 F1; `.sessions/m6-f1.md`)
+## Haze and dust (openlands `weather/distant-shadows.md` "Aerial perspective and haze" N1/N2; ROADMAP M6 F1; `.sessions/m6-f1.md`)
 
 The `--clouds` weather now also sets the atmosphere's aerosol haze and an absorbing dust/ash term (table in
 `weather-adapter.md` "Haze and dust"); `--haze <x>` and `--dust <x>` fix them for A/B. The C key's genera use the
@@ -34,7 +34,7 @@ fair-weather look. Near fog, ground fog banks and god rays are F2/F3, not this c
 
 
 ### LT-reach: Lamp reach follows shadow state (L-A, 2026-11-05; spec lights.md "Reach follows shadow state")
-- Kind: game location, High preset (8 lamp shadows). Run (dev exe): `powershell -File bevyrrowind/tools/run_dev.ps1 view "Seyda Neen, Census and Excise Office"`,
+- Kind: game location, High preset (8 lamp shadows). Run (dev exe): `powershell -File scrib/tools/run_dev.ps1 view "Seyda Neen, Census and Excise Office"`,
   camera in the upstairs room, 14:00; A/B `flip gi` in the console. Old reach: add `--range-unshadowed 4`.
 - Look for: no lamp light on the far side of walls; pool edges on floors fade without a ring and don't pop when a
   lamp gains or loses its shadow (walk around); the GI bounce now visible next to lamps with `flip gi`. Pools within

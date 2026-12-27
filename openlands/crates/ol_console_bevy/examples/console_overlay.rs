@@ -1,6 +1,6 @@
 //! The console overlay over a small scene: three named cubes on a floor.
 //!
-//! `cargo run -p sf_console_bevy --example console_overlay --features overlay`
+//! `cargo run -p ol_console_bevy --example console_overlay --features overlay`
 //!
 //! Backtick or F1 opens the console. Click a cube to select it (yellow box, inspector on the
 //! right), then `getpos`, `setpos 0 2 0`, `moveto`, `disable`, `enable`, `delete`. `prid
@@ -14,12 +14,12 @@
 
 use bevy::prelude::*;
 use bevy::render::view::screenshot::{Screenshot, save_to_disk};
-use sf_console_bevy::overlay::{
+use ol_console_bevy::overlay::{
     ConsoleCamera, ConsoleOverlay, ConsoleOverlayAppExt, ConsoleOverlayPlugin, ConsolePick,
     ConsoleSelection, PickRoot,
 };
-use sf_console_bevy::sf_console::{VarId, VarSpec};
-use sf_console_bevy::{
+use ol_console_bevy::ol_console::{VarId, VarSpec};
+use ol_console_bevy::{
     ConsoleAppExt, ConsoleOpen, ConsolePlugin, ConsoleSubmit, DevConsole, SetBy, Tunables, console_closed,
 };
 

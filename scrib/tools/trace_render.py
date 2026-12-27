@@ -1,12 +1,12 @@
 """Render-app view of a slice of a Chrome trace (one JSON event per line), companion of trace_critpath.py.
 
-usage: python bevyrrowind/tools/trace_render.py trace.json offset_bytes length_bytes [per_set]
+usage: python scrib/tools/trace_render.py trace.json offset_bytes length_bytes [per_set]
 
 1. Hand-off per frame: main frame, ExtractSchedule, the main thread's wait for the render app (sub app
    RenderExtractApp before ExtractSchedule), the render app's wall and the render thread's idle gap.
    Traced, the main thread is inflated more than the render thread: for who bounds an untraced frame use the
    bench CSV (frame_ms against main/busy/ms and render/thread/ms).
-2. Render schedule split into its sets by the sf_diag stage markers (`sf_diag_bevy::stages::render::add::{{closure}}`:
+2. Render schedule split into its sets by the ol_diag stage markers (`ol_diag_bevy::stages::render::add::{{closure}}`:
    one start mark + one per set end, `--bench` runs only), with the systems overlapping each set (ms per frame,
    all threads). Main-app systems running at the same time on the worker threads are listed too: read the names.
 3. ExtractSchedule systems, ms per frame.
@@ -19,7 +19,7 @@ from collections import defaultdict
 SETS = ['extract_commands', 'prepare_assets', 'prepare_meshes', 'create_views', 'specialize', 'prepare_views', 'queue',
         'phase_sort', 'prepare_resources', 'prepare_batch_phases', 'prepare_write_phase_buffers',
         'prepare_collect_phase_buffers', 'prepare_flush', 'prepare_bind_groups', 'prepare', 'render', 'cleanup']
-MARK = 'system: name=\\"sf_diag_bevy::stages::render::add::{{closure}}\\"'
+MARK = 'system: name=\\"ol_diag_bevy::stages::render::add::{{closure}}\\"'
 name_re = re.compile(r'"name":"((?:[^"\\]|\\.)*)"')
 ph_re = re.compile(r'"ph":"(.)"')
 tid_re = re.compile(r'"tid":(\d+)')

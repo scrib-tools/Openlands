@@ -85,7 +85,7 @@ fn resolve_takes_hash_modulo_count_scale_and_lift_exactly() {
 mod read {
     use std::sync::Arc;
 
-    use sf_bake::{BakeError, Baker, Digest, Input, Inputs, ProductKey, Store};
+    use ol_bake::{BakeError, Baker, Digest, Input, Inputs, ProductKey, Store};
 
     use super::super::{ReadError, read_libraries};
     use crate::bake::{LIBRARY_SEED, LIBRARY_STEP, LibrarySpec, LibraryStep, class_seed};

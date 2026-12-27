@@ -1,5 +1,5 @@
 //! `StartCombat` and `StopCombat` from a script to the fight (`mw_walkers_bevy::script_fights`): the talk, the message and
-//! `sf_ai_bevy`'s real sight and combat decision over made-up records on open ground. And what makes someone attack on
+//! `ol_ai_bevy`'s real sight and combat decision over made-up records on open ground. And what makes someone attack on
 //! sight (`fight_disposition`, `mw_walkers_bevy::fight_sight`): `SetFight`, `ModFight` and a taunt, over real sheets.
 
 use std::sync::Arc;
@@ -14,18 +14,18 @@ use mw_rpg::{MwSheets, NoSheets, PersuasionKind};
 use mw_stats::{MwGmst, MwTable, SkillInfo, openmw_rules};
 use mw_walkers_bevy::fight_sight::{Aggressive, FightSetting};
 use mw_walkers_bevy::script_fights::ScriptFight;
-use sf_ai::{HostileReason, PerceptTarget};
-use sf_ai_bevy::{AiActor, AiCombat, AiConcernPlugin, AiHostilities, AiObserver, AiSightPlugin, Perceivable, PerceivablePose};
-use sf_character_bevy::CharacterPlacement;
-use sf_controller::{GroundHit, GroundProbe, ProbeQuery};
-use sf_controller_bevy::{Mover, MoverParams};
-use sf_coords::WorldPos;
-use sf_records::RecordDb;
-use sf_rpg::ActorKey;
-use sf_stats_bevy::sf_stats::{Inputs, StatOp, StatOwner};
-use sf_stats_bevy::{SfStatsPlugin, StatRules, StatTableRes, Stats};
-use sf_ui_bevy::{ScreenStackRes, UiRegistryRes, UiScreenRoot};
-use sf_ui_screens::DialogueScreen;
+use ol_ai::{HostileReason, PerceptTarget};
+use ol_ai_bevy::{AiActor, AiCombat, AiConcernPlugin, AiHostilities, AiObserver, AiSightPlugin, Perceivable, PerceivablePose};
+use ol_character_bevy::CharacterPlacement;
+use ol_controller::{GroundHit, GroundProbe, ProbeQuery};
+use ol_controller_bevy::{Mover, MoverParams};
+use ol_coords::WorldPos;
+use ol_records::RecordDb;
+use ol_rpg::ActorKey;
+use ol_stats_bevy::ol_stats::{Inputs, StatOp, StatOwner};
+use ol_stats_bevy::{OlStatsPlugin, StatRules, StatTableRes, Stats};
+use ol_ui_bevy::{ScreenStackRes, UiRegistryRes, UiScreenRoot};
+use ol_ui_screens::DialogueScreen;
 use tes3::esp::{Cell, Creature, Dialogue, DialogueInfo, DialogueType2, Npc, Reference, Script, StartScript};
 
 use super::{
@@ -74,8 +74,8 @@ fn records(greeting: &str, script: Option<&str>) -> RecordDb {
     db.define(src, mw_records::keys::info(&dial, &info), info).unwrap();
     db.define(src, id("Greeting 0"), dial).unwrap();
     if let Some(text) = script {
-        db.define(src, id("sf_go"), Script { id: "sf_go".into(), text: text.into(), ..Default::default() }).unwrap();
-        db.define(src, id("0"), StartScript { id: "0".into(), script: "sf_go".into(), ..Default::default() }).unwrap();
+        db.define(src, id("ol_go"), Script { id: "ol_go".into(), text: text.into(), ..Default::default() }).unwrap();
+        db.define(src, id("0"), StartScript { id: "0".into(), script: "ol_go".into(), ..Default::default() }).unwrap();
     }
     db
 }
@@ -149,7 +149,7 @@ fn a_talk_that_starts_combat_ends_with_the_person_attacking() {
         .init_resource::<ScreenStackRes>()
         .add_systems(Update, (host_dialogue, end_closed_talk).chain().before(send_ai_pushes));
     let screen = app.world_mut().spawn((UiScreenRoot("dialogue".into()), DialogueScreen::new(view))).id();
-    app.insert_resource(ActiveTalk { talk, screen, cause: sf_rpg::talk::TalkCause::Activate });
+    app.insert_resource(ActiveTalk { talk, screen, cause: ol_rpg::talk::TalkCause::Activate });
     app.world_mut().resource_mut::<ScreenStackRes>().0.push(&mw_boot_bevy::ui_screens::screens(), "dialogue").unwrap();
     app.finish();
     app.update();
@@ -166,7 +166,7 @@ fn a_talk_that_starts_combat_ends_with_the_person_attacking() {
 /// A global script that says it every tick keeps one fight; an order names another actor, a creature too; `StopCombat` ends it.
 #[test]
 fn a_global_script_starts_one_fight_and_stops_it() {
-    let text = "Begin sf_go\nshort n\nset n to n + 1\nif ( n < 60 )\n\t\"beast\"->StartCombat player\nelseif ( n == 60 )\n\t\"beast\"->StopCombat\nendif\nEnd\n";
+    let text = "Begin ol_go\nshort n\nset n to n + 1\nif ( n < 60 )\n\t\"beast\"->StartCombat player\nelseif ( n == 60 )\n\t\"beast\"->StopCombat\nendif\nEnd\n";
     let (mut app, npc, creature) = scripted(text);
     for _ in 0..40 {
         app.update();
@@ -187,7 +187,7 @@ fn a_global_script_starts_one_fight_and_stops_it() {
 /// An actor may be told to fight another one.
 #[test]
 fn an_order_may_name_another_actor() {
-    let text = "Begin sf_go\n\"rowdy\"->StartCombat \"beast\"\nStopScript sf_go\nEnd\n";
+    let text = "Begin ol_go\n\"rowdy\"->StartCombat \"beast\"\nStopScript ol_go\nEnd\n";
     let (mut app, ..) = scripted(text);
     for _ in 0..5 {
         app.update();
@@ -207,7 +207,7 @@ fn world_with_sheets(rpg: Rpg, fight: i32) -> (App, Entity, Entity) {
         let sheet = mw_stats::new_sheet(&table, &rules, owner, &inputs, ops).0;
         Stats::new(owner, sheet, inputs)
     };
-    app.add_plugins(SfStatsPlugin);
+    app.add_plugins(OlStatsPlugin);
     app.world_mut().spawn(sheet(StatOwner::Player(HOST_KEY), Inputs { is_player: true, ..Inputs::default() }, &[]));
     #[allow(clippy::cast_precision_loss)]
     let rating = [StatOp::SetBase { stat: table.idx.ai_settings[1], value: fight as f32 }];
@@ -218,7 +218,7 @@ fn world_with_sheets(rpg: Rpg, fight: i32) -> (App, Entity, Entity) {
         app.world_mut().entity_mut(e).insert((
             Mover::new(at, yaw, MoverParams::default(), WorldPos::ORIGIN),
             setting,
-            CharacterPlacement(sf_world::PlacementId(key.0)),
+            CharacterPlacement(ol_world::PlacementId(key.0)),
             sheet(StatOwner::Actor(key), Inputs::default(), &rating),
         ));
     }
@@ -256,7 +256,7 @@ fn why(app: &App, actor: ActorKey) -> Option<HostileReason> {
 fn whom_a_script_angers_attacks_on_sight() {
     for (order, reads) in [("SetFight 100", 100), ("ModFight 90", 90)] {
         for name in ["rowdy", "beast"] {
-            let (mut app, npc, creature) = scripted_with_sheets(&format!("Begin sf_go\n\"{name}\"->{order}\nStopScript sf_go\nEnd\n"));
+            let (mut app, npc, creature) = scripted_with_sheets(&format!("Begin ol_go\n\"{name}\"->{order}\nStopScript ol_go\nEnd\n"));
             let (angry, calm) = if name == "beast" { ((creature, beast()), (npc, ROWDY)) } else { ((npc, ROWDY), (creature, beast())) };
             updates(&mut app, 5);
             assert_eq!((fight(&app, angry.0), fight(&app, calm.0)), (reads, 0), "{name} {order}");
@@ -274,7 +274,7 @@ fn whom_a_script_angers_attacks_on_sight() {
 #[test]
 fn a_scripts_flee_counts() {
     for (order, reads) in [("SetFlee 100", 100), ("ModFlee 30", 30)] {
-        let text = format!("Begin sf_go\n\"rowdy\"->{order}\n\"beast\"->{order}\nStopScript sf_go\nEnd\n");
+        let text = format!("Begin ol_go\n\"rowdy\"->{order}\n\"beast\"->{order}\nStopScript ol_go\nEnd\n");
         let (mut app, npc, creature) = scripted_with_sheets(&text);
         updates(&mut app, 5);
         let flee = [npc, creature].map(|e| app.world().get::<FightSetting>(e).unwrap().flee);
@@ -287,7 +287,7 @@ fn a_scripts_flee_counts() {
 fn a_fight_ended_with_its_rating_does_not_start_again() {
     for (calm, again) in [("\"beast\"->SetFight 0\n", false), ("", true)] {
         let text = format!(
-            "Begin sf_go\nshort n\nset n to n + 1\nif ( n == 1 )\n\"beast\"->SetFight 100\nelseif ( n == 480 )\n{calm}\"beast\"->StopCombat\nStopScript sf_go\nendif\nEnd\n"
+            "Begin ol_go\nshort n\nset n to n + 1\nif ( n == 1 )\n\"beast\"->SetFight 100\nelseif ( n == 480 )\n{calm}\"beast\"->StopCombat\nStopScript ol_go\nendif\nEnd\n"
         );
         let (mut app, _, creature) = scripted_with_sheets(&text);
         updates(&mut app, 470);

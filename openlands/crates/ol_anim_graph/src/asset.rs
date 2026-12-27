@@ -25,8 +25,8 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_anim::{LimbSolver, RootMotionMode};
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
+use ol_anim::{LimbSolver, RootMotionMode};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
 
 /// A whole graph asset.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -76,7 +76,7 @@ pub struct ParamSpec {
     pub name: String,
     pub kind: ParamKind,
     /// The live switch (a yes-or-no tunable, by name) this `Bool` follows, instead of the host: a graph plays another set of
-    /// clips, or drops a layer, for every character while the switch is on (`sf_anim_bevy` `param_switch.rs`).
+    /// clips, or drops a layer, for every character while the switch is on (`ol_anim_bevy` `param_switch.rs`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub switch: Option<String>,
 }
@@ -347,7 +347,7 @@ pub enum NodeSpec {
         #[serde(default)]
         root_motion: Option<RootMotionMode>,
         /// Distance matching (UE5's): the playhead follows the clip's
-        /// `sf_anim::DISTANCE_CURVE` to a distance parameter instead of the
+        /// `ol_anim::DISTANCE_CURVE` to a distance parameter instead of the
         /// clock. `None`: plays by time.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         distance: Option<DistanceMatchSpec>,
@@ -1179,7 +1179,7 @@ pub enum OpSpec {
         #[serde(default = "lod0")]
         max_lod: u8,
     },
-    /// Full-body IK (XPBD over the rig profile, `sf_anim::ik::FullBody`):
+    /// Full-body IK (XPBD over the rig profile, `ol_anim::ik::FullBody`):
     /// effectors from IK target slots; support limbs (and `pin`) stay
     /// where they are when the op runs (after `FootPlacement`: the placed
     /// feet) while the pelvis and spine give way.
@@ -1360,8 +1360,8 @@ fn look_rejoin() -> f32 {
     105f32.to_radians()
 }
 
-/// The mirror plane's normal axis (moved to `sf_anim::mirror`, shared with the cook's mirror rule).
-pub use sf_anim::mirror::Axis;
+/// The mirror plane's normal axis (moved to `ol_anim::mirror`, shared with the cook's mirror rule).
+pub use ol_anim::mirror::Axis;
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]

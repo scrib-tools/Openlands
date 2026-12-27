@@ -8,7 +8,7 @@
 
 use delirium::prelude::Transform;
 use glam::{Affine3A, Quat, Vec3};
-use sf_anim::{Skeleton, Trs};
+use ol_anim::{Skeleton, Trs};
 
 /// One part's bone.
 #[derive(Clone, Copy, Debug)]

@@ -1,5 +1,5 @@
 //! `AI-13`: the walker greeting ([`crate::greeting`]) with the game's real sight wiring
-//! ([`crate::sight::add`] on `sf_physics_bevy::Physics`, as `super::sight_tests` builds it) on the
+//! ([`crate::sight::add`] on `ol_physics_bevy::Physics`, as `super::sight_tests` builds it) on the
 //! wander drive's harness ([`super::drive_tests`], which adds the greeting and the perception
 //! reactions). No faked awareness: the NPC's meter fills from its own sight checks. Light: the
 //! headless default (no `CurrentSky`: the sky reads 1, day; the floor is the only collider, so the
@@ -9,17 +9,17 @@ use bevy_app::App;
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
 use mw_game_core::player::{HOST_KEY, PlayerBody};
-use sf_action_bevy::ActionBody;
-use sf_ai::{AwarenessBand, PerceptTarget};
-use sf_ai_bevy::{AiActor, AiAwareness};
-use sf_controller::Locomotion;
-use sf_controller_bevy::{MoveIntent, Mover, MoverParams};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_ids::ActorKey;
-use sf_nav::QueryFilter;
-use sf_nav_bevy::NavCorridor;
-use sf_physics::{BodyDesc, Layer, PhysicsParams, PhysicsWorlds, ShapeRef};
-use sf_physics_bevy::Physics;
+use ol_action_bevy::ActionBody;
+use ol_ai::{AwarenessBand, PerceptTarget};
+use ol_ai_bevy::{AiActor, AiAwareness};
+use ol_controller::Locomotion;
+use ol_controller_bevy::{MoveIntent, Mover, MoverParams};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_ids::ActorKey;
+use ol_nav::QueryFilter;
+use ol_nav_bevy::NavCorridor;
+use ol_physics::{BodyDesc, Layer, PhysicsParams, PhysicsWorlds, ShapeRef};
+use ol_physics_bevy::Physics;
 
 use super::ActorSpace;
 use super::drive_tests::{SPEED, app_with, home, nav_ws};
@@ -151,13 +151,13 @@ fn an_npc_that_sees_the_player_in_plain_view_greets_once_facing_it() {
     assert!(samples.iter().all(|s| s.band == AwarenessBand::Unaware && s.phase == Phase::Routine), "{samples:?}");
 }
 
-/// `MA4g`: the same NPC on watch (a sentry: [`sf_ai_bevy::AiWatchful`]) still climbs the stealth
+/// `MA4g`: the same NPC on watch (a sentry: [`ol_ai_bevy::AiWatchful`]) still climbs the stealth
 /// ladder against the same player, as the perception lab's guards do.
 #[test]
 fn a_watchful_npc_still_climbs_the_ladder_against_the_same_player() {
     let mut app = app();
     let e = npc(&mut app, 0.0);
-    app.world_mut().entity_mut(e).insert(sf_ai_bevy::AiWatchful);
+    app.world_mut().entity_mut(e).insert(ol_ai_bevy::AiWatchful);
     player(&mut app, Vec3::new(0.0, 0.0, NEAR_M));
     let samples = run(&mut app, e, 2 * HZ);
     assert_eq!(samples.last().unwrap().band, AwarenessBand::Alerted);

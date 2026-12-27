@@ -15,12 +15,12 @@ use bevy::pbr::StandardMaterial;
 use bevy::time::TimeUpdateStrategy;
 use bevy::transform::components::Transform;
 use glam::Quat;
-use sf_console_bevy::ConsolePlugin;
-use sf_coords::WorldPos;
-use sf_nav::TileState;
-use sf_nav_recast::{RecastBackend, RecastConfig};
-use sf_world::{IndexParams, MemoryIndex, WorldIndex};
-use sf_world_bevy::{
+use ol_console_bevy::ConsolePlugin;
+use ol_coords::WorldPos;
+use ol_nav::TileState;
+use ol_nav_recast::{RecastBackend, RecastConfig};
+use ol_world::{IndexParams, MemoryIndex, WorldIndex};
+use ol_world_bevy::{
     ActiveWorldspace, FadeTransition, PlayerPlace, RevealAsk, RevealCheck, RevealGate, RevealHolds, StartTravel, Streaming, StreamingAnchor,
     WorldIndexSource, WorldStreamingPlugin, WorldspaceRegistry, to_grid,
 };
@@ -252,8 +252,8 @@ fn a_fade_waits_for_the_tiles_where_it_goes() {
     shop.hold(0..TILES_X);
     let params = IndexParams::default();
     let mut index = MemoryIndex::new();
-    let (pages, stats) = sf_world::build_pages(&params, Vec::new(), &|_| None);
-    index.insert(&WorldIndex { directory: sf_world::build_directory(ws(), &params, &pages), pages, stats });
+    let (pages, stats) = ol_world::build_pages(&params, Vec::new(), &|_| None);
+    index.insert(&WorldIndex { directory: ol_world::build_directory(ws(), &params, &pages), pages, stats });
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, AssetPlugin::default(), MeshPlugin, ConsolePlugin))
         .init_asset::<StandardMaterial>()
@@ -279,7 +279,7 @@ fn a_fade_waits_for_the_tiles_where_it_goes() {
     }
     let root = WorldspaceRegistry::ensure_in(app.world_mut(), &ws()).root;
     let (cell, at): (_, Transform) = to_grid(WorldPos::from_f64(glam::DVec3::new(4.0, 0.0, 4.0)));
-    let origin = sf_world_bevy::big_space::prelude::FloatingOrigin;
+    let origin = ol_world_bevy::big_space::prelude::FloatingOrigin;
     let player = app.world_mut().spawn((cell, at, StreamingAnchor::gameplay(), origin, ChildOf(root))).id();
     let step = |app: &mut App| {
         app.update();
@@ -312,9 +312,9 @@ fn a_fade_waits_for_the_tiles_where_it_goes() {
 struct Settings(App);
 
 impl Settings {
-    fn set(&mut self, def: &sf_tunables::Def<f32>, value: f32) {
-        let mut t = self.0.world_mut().resource_mut::<sf_tunables_bevy::Tunables>();
+    fn set(&mut self, def: &ol_tunables::Def<f32>, value: f32) {
+        let mut t = self.0.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
         let id = t.id_of(def).unwrap();
-        t.write(id, value, sf_tunables_bevy::SetBy::CommandLine).unwrap();
+        t.write(id, value, ol_tunables_bevy::SetBy::CommandLine).unwrap();
     }
 }

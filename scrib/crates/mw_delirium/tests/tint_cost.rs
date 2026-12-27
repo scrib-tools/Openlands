@@ -24,7 +24,7 @@ use mw_delirium::delirium::ragdoll::{Build, Capsule, Group, Obstacle, Ragdoll};
 use mw_delirium::sim::{DT, Sim, SpawnPose, Spawned, floor_world, spawn};
 use mw_delirium::{Options, character_from_skeleton};
 use mw_install::MorrowindInstall;
-use sf_vfs::{Vfs, VfsPath};
+use ol_vfs::{Vfs, VfsPath};
 
 /// The `setStiffness` message's own damping default (`Stiffness::default`, delirium `msg.rs:516`), sent explicitly so
 /// the printed value is the one used.

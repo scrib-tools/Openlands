@@ -2,8 +2,8 @@
 
 use std::time::Instant;
 
-use sf_controller::SurfaceId;
-use sf_terrain::HeightTile;
+use ol_controller::SurfaceId;
+use ol_terrain::HeightTile;
 
 use super::*;
 

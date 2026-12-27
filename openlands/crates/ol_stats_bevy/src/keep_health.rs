@@ -1,14 +1,14 @@
 //! `god [on|off]`: a [`StatOwner`]'s health does not fall (console.md "God mode"). The command only asks ([`KeepHealth`]);
 //! the next fixed tick turns it, before that tick's commands. Host state by owner, never saved: a loaded character is
-//! set by its save, then kept. The rule itself is [`sf_stats::Sheet::set_keeps_health`].
+//! set by its save, then kept. The rule itself is [`ol_stats::Sheet::set_keeps_health`].
 
 use std::collections::HashSet;
 
 use bevy_app::App;
 use bevy_ecs::prelude::*;
-use sf_console_bevy::ConsoleAppExt;
-use sf_console_bevy::sf_console::{ArgKind, CommandSpec, Param};
-use sf_stats::StatOwner;
+use ol_console_bevy::ConsoleAppExt;
+use ol_console_bevy::ol_console::{ArgKind, CommandSpec, Param};
+use ol_stats::StatOwner;
 
 use crate::{StatIndex, Stats};
 

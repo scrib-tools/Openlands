@@ -2,7 +2,7 @@
 //! as data"; as built: "Weather core as built").
 //!
 //! - **Records** ([`WeatherPreset`], [`Climate`], [`PrecipKind`]) are
-//!   `sf_records` kinds ([`register_kinds`]): adapters generate them, mods
+//!   `ol_records` kinds ([`register_kinds`]): adapters generate them, mods
 //!   patch them field by field. [`WeatherBook`] resolves them by index.
 //! - **State machine** ([`WeatherState`]): per climate, slots with hashed
 //!   start jitter and a hashed weighted preset draw. The weather at any time
@@ -46,7 +46,7 @@ pub mod strike;
 
 /// The term types' crates, for adapters that build presets from cloud
 /// genera, hour curves and wind sources without depending on them directly.
-pub use {sf_atmos, sf_sky, sf_wind};
+pub use {ol_atmos, ol_sky, ol_wind};
 
 pub use book::{ClimateIx, PrecipIx, PresetIx, WeatherBook};
 pub use frame::{
@@ -70,7 +70,7 @@ pub use records::{
 };
 pub use state::{Blend, CHANNELS, CLOUDS, CUES, FOG, ForecastEntry, Override, ParkedPatch, PRECIP, SKY, WIND, WeatherState};
 
-use sf_records::{RecordDb, RecordError};
+use ol_records::{RecordDb, RecordError};
 
 /// Registers the weather record kinds (serde, so record files and patches
 /// can write them by name).

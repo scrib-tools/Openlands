@@ -11,9 +11,9 @@
 //!   its [`SliceBudget`] of expansions, [`PathResult`], [`NavRay`].
 //! - [`backend`]: the [`NavBackend`] trait (bake a tile, tile residency, `nearest`, sliced
 //!   `find_path`, `raycast`, polygon state patches) and [`NavError`]; NV3 adds the read-only
-//!   [`TileSummary`] and [`TileGeometry`] accessors for stats and debug draw (`sf_nav_bevy`).
+//!   [`TileSummary`] and [`TileGeometry`] accessors for stats and debug draw (`ol_nav_bevy`).
 //! - [`baked`] (NV4a): the bake's products as the runtime reads them ([`BakedTile`] with its
-//!   [`DoorPolys`], [`NavLinks`]); the steps are `sf_nav_bake`. The trait's
+//!   [`DoorPolys`], [`NavLinks`]); the steps are `ol_nav_bake`. The trait's
 //!   bake-side [`NavBackend::read_tile_blob`] decodes a blob into [`BlobTile`].
 //! - [`ring`] (`NV4c`, `NV5`): [`NavRing`], the resident tiles' outcomes and the layout mapping
 //!   them to the streaming scheduler's grid products, which plan residency around every gameplay
@@ -21,7 +21,7 @@
 //! - [`service`] (NV6): [`QueryService`], the path query service: a priority queue of
 //!   [`RequestId`]-stamped requests, sliced jobs under a node budget ([`QueryBudget`]), replies at
 //!   the next tick boundary in id order, `Partial` at the ring edge ([`NavCoverage`]), and an
-//!   inline mode. `sf_nav_bevy` runs it on the fixed tick.
+//!   inline mode. `ol_nav_bevy` runs it on the fixed tick.
 //! - [`grid`]: [`GridBackend`], an exact-A* 2.5D grid implementing [`NavBackend`] for tests.
 //! - [`world_graph`] (NV11b): [`WorldGraph`], worldspaces joined by door links (approach point per
 //!   end, [`LinkFlags`] from the host), and [`WorldGraph::route`], A* over link exits in walking
@@ -37,7 +37,7 @@
 //!
 //! Later slices add to the trait: corridor and local boundary (NV7-NV8), `TileCache` obstacles
 //! (NV10). The navmesh-rs
-//! backend is `sf_nav_recast` (NV2).
+//! backend is `ol_nav_recast` (NV2).
 
 pub mod agents;
 pub mod backend;

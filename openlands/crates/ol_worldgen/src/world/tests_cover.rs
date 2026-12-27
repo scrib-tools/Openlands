@@ -1,7 +1,7 @@
 //! The grass file on a small made-up world.
 
 use glam::Vec3;
-use sf_groundcover::{Overrides, ScatterSettings, Scatterer, SpeciesIndex};
+use ol_groundcover::{Overrides, ScatterSettings, Scatterer, SpeciesIndex};
 
 use super::*;
 use crate::world::{WorldRequest, run_world};
@@ -92,7 +92,7 @@ fn grass_follows_the_rock_and_leaves_water_roads_and_cliffs_bare() {
 #[test]
 fn density_reads_the_row_the_slope_and_the_shore() {
     struct Flat(Arc<CoverFields>, Vec3, f32);
-    impl sf_groundcover::GroundSampler for Flat {
+    impl ol_groundcover::GroundSampler for Flat {
         fn sample(&self, x: f64, z: f64, out: &mut GroundSample) {
             *out = GroundSample { height: 30.0, normal: self.1, water_distance: self.2, ..GroundSample::blank() };
             self.0.fill(x, z, out);

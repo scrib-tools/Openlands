@@ -1,11 +1,11 @@
 //! Rig profiles (rig-profile.md): a skeleton described as girdles, a
 //! spine, N limbs with a solver each, a neck and head, tails and extra
 //! chains, so every procedural feature works on any morphology. The
-//! humanoid map (`sf_character`) is an optional layer that produces one;
+//! humanoid map (`ol_character`) is an optional layer that produces one;
 //! [`detect_profile`] finds one from the rest pose for any skeleton (the
 //! `rig.profile` bake step).
 //!
-//! Character space: Y up, facing +Z, +X left (the `sf_anim` convention).
+//! Character space: Y up, facing +Z, +X left (the `ol_anim` convention).
 
 use glam::{Quat, Vec3};
 use serde::{Deserialize, Serialize};

@@ -1,4 +1,4 @@
-//! The far field as `sf_bake` steps (feature `bake`).
+//! The far field as `ol_bake` steps (feature `bake`).
 //!
 //! | Step | Subject | Reads | Output |
 //! |---|---|---|---|
@@ -24,12 +24,12 @@ use std::time::Instant;
 
 use glam::{IVec3, Vec2, Vec3, Vec4};
 use rayon::prelude::*;
-use sf_bake::{BakeError, BakeReport, Baker, Digest, PlanCx, ProductKey, ProductSource, RunCx, Step};
-use sf_model::steps::{MeshCookStep, MeshRestStep, SharedCook, read_cooked};
-use sf_model::{AlphaMode, CookedModel, Material};
-use sf_vfs::VfsPath;
-use sf_world::bake::{DIR_STEP, PAGE_STEP, page_subject, worldspace_subject};
-use sf_world::{CellDirectory, IndexPage, Partition, WorldspaceId};
+use ol_bake::{BakeError, BakeReport, Baker, Digest, PlanCx, ProductKey, ProductSource, RunCx, Step};
+use ol_model::steps::{MeshCookStep, MeshRestStep, SharedCook, read_cooked};
+use ol_model::{AlphaMode, CookedModel, Material};
+use ol_vfs::VfsPath;
+use ol_world::bake::{DIR_STEP, PAGE_STEP, page_subject, worldspace_subject};
+use ol_world::{CellDirectory, IndexPage, Partition, WorldspaceId};
 
 use crate::blob::{FarDirectory, ImpostorModel, NodeBlob, NodeSummary};
 use crate::build::{FarBakeSettings, FarModel, build_l1, build_parent, children_of, impostor_sphere, nodes_of};
@@ -447,7 +447,7 @@ impl Step for NearStep {
         let placements = page.cell(cell).map(|c| c.placements.clone()).unwrap_or_default();
         // Only `mesh.cook` statics (no rest poses: their near copies animate).
         let mut models: BTreeMap<VfsPath, Option<Arc<CookedModel>>> = BTreeMap::new();
-        for p in placements.iter().filter(|p| p.placement.class == sf_world::PlacementClass::Static) {
+        for p in placements.iter().filter(|p| p.placement.class == ol_world::PlacementClass::Static) {
             let Some(path) = &p.placement.model else { continue };
             if models.contains_key(path) {
                 continue;

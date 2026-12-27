@@ -1,4 +1,4 @@
-//! TR-BL1 is reachable (superfargoth terrain.md "Object-terrain blending"): the last bake's statics at the corner of Suran
+//! TR-BL1 is reachable (openlands terrain.md "Object-terrain blending"): the last bake's statics at the corner of Suran
 //! the scene `terrain-blend` looks at, streamed headless as the game streams them, carry the ground blend where they must
 //! (wall, trees, rocks), not where they must not (the thin signpost), and a rule line or a changed minimum height re-flags
 //! them live; the scene's camera stands above the ground and has them in view.
@@ -16,16 +16,16 @@ use bevy::pbr::gpu_instance_batch::GpuBatchedMesh3d;
 use bevy::prelude::*;
 use glam::DVec3;
 use mw_boot_bevy::hot_reload::{LiveRecords, RecordsChanged};
-use sf_coords::WorldPos;
-use sf_model_bevy::{BAKED_SOURCE, BakedManifest, baked_source};
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_scene_bevy::{SceneConfig, ScenePlugin, SceneSpaces};
-use sf_tunables_bevy::sf_tunables::SetBy;
-use sf_tunables_bevy::{SetTunable, TunablesPlugin};
-use sf_world::bake::BakedIndex;
-use sf_world::{Partition, RingRadii};
-use sf_world_bevy::big_space::prelude::FloatingOrigin;
-use sf_world_bevy::{ActiveWorldspace, Streaming, StreamingAnchor, StreamingConfig, WorldIndexSource, WorldStreamingPlugin, WorldspaceRegistry, to_grid};
+use ol_coords::WorldPos;
+use ol_model_bevy::{BAKED_SOURCE, BakedManifest, baked_source};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_scene_bevy::{SceneConfig, ScenePlugin, SceneSpaces};
+use ol_tunables_bevy::ol_tunables::SetBy;
+use ol_tunables_bevy::{SetTunable, TunablesPlugin};
+use ol_world::bake::BakedIndex;
+use ol_world::{Partition, RingRadii};
+use ol_world_bevy::big_space::prelude::FloatingOrigin;
+use ol_world_bevy::{ActiveWorldspace, Streaming, StreamingAnchor, StreamingConfig, WorldIndexSource, WorldStreamingPlugin, WorldspaceRegistry, to_grid};
 
 /// The corner, render x and z (m).
 const PLACE: (f64, f64) = (798.0, 795.0);
@@ -61,7 +61,7 @@ fn flags(app: &mut App) -> BTreeMap<String, bool> {
 /// An empty record set that knows the rule kind.
 fn rule_db() -> RecordDb {
     let mut db = RecordDb::new();
-    sf_world::terrain_blend::register_kinds(&mut db).unwrap();
+    ol_world::terrain_blend::register_kinds(&mut db).unwrap();
     db
 }
 
@@ -72,7 +72,7 @@ fn the_corner_s_statics_carry_the_blend_and_a_live_rule_or_height_changes_it() {
     let ext = mw_bake::world::exterior();
     let manifest = Arc::new(bake.manifest.clone());
     let mut extensions = BTreeMap::from([("mesh.cook".to_owned(), mw_bake::SFMESH_EXT.to_owned())]);
-    extensions.extend(sf_scene_bevy::baked_extensions());
+    extensions.extend(ol_scene_bevy::baked_extensions());
     let mut config = StreamingConfig::default();
     config.scheduler.rings.near = RingRadii::new(40.0, 60.0);
     config.scheduler.rings.active = RingRadii::new(20.0, 30.0);
@@ -157,10 +157,10 @@ fn the_corner_s_statics_carry_the_blend_and_a_live_rule_or_height_changes_it() {
 
 // ---- the scene's camera ----
 
-use sf_scene::StaticCellTableView;
-use sf_scene::bake::{CELLS_STEP, parse_cell_subject};
-use sf_terrain_bevy::sf_terrain::bake::BakedTerrain;
-use sf_terrain_bevy::sf_terrain::{ResidentTile, TerrainHeights};
+use ol_scene::StaticCellTableView;
+use ol_scene::bake::{CELLS_STEP, parse_cell_subject};
+use ol_terrain_bevy::ol_terrain::bake::BakedTerrain;
+use ol_terrain_bevy::ol_terrain::{ResidentTile, TerrainHeights};
 
 /// One placed part of the bake near the camera: its model, where it sits (render metres), its bounding sphere radius and
 /// its model's own height (m).
@@ -189,10 +189,10 @@ impl Corner {
         }
         // Each model's height over its parts, as the game's flag decision reads it.
         let mut model_h: BTreeMap<String, (f32, f32)> = BTreeMap::new();
-        for (key, digest) in bake.manifest.products.iter().filter(|(k, _)| k.step == sf_scene::CHAINS_STEP) {
-            let Some((model, _)) = sf_scene::bake::parse_chain_subject(&key.subject) else { continue };
+        for (key, digest) in bake.manifest.products.iter().filter(|(k, _)| k.step == ol_scene::CHAINS_STEP) {
+            let Some((model, _)) = ol_scene::bake::parse_chain_subject(&key.subject) else { continue };
             let Ok(bytes) = bake.store.get(digest) else { continue };
-            let Ok(sf_model::Cooked::Static(m)) = sf_model::Cooked::from_bytes(&bytes) else { continue };
+            let Ok(ol_model::Cooked::Static(m)) = ol_model::Cooked::from_bytes(&bytes) else { continue };
             let e = model_h.entry(model.to_owned()).or_insert((f32::INFINITY, f32::NEG_INFINITY));
             *e = (e.0.min(m.bounds.min[1]), e.1.max(m.bounds.max[1]));
         }
@@ -261,7 +261,7 @@ fn the_scene_s_camera_stands_on_the_ground_and_sees_the_wall_a_tree_and_rocks_th
     println!("camera eye {eye:.1} target {target:.1}, {h:.2} m above the ground");
     assert!((1.2..=2.2).contains(&h), "eye height: {h}");
     let look = (target - eye).normalize();
-    let rules = sf_world::terrain_blend::TerrainBlendRules::default();
+    let rules = ol_world::terrain_blend::TerrainBlendRules::default();
 
     // The cell the scene opens exists (the camera stands in its streamed neighbourhood).
     if let Some(vanilla) = mw_testkit::vanilla() {

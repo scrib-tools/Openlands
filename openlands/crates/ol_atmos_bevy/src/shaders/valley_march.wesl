@@ -1,7 +1,7 @@
 // The valley fog's optical depth along every fog tile's ray (weather/fog.md "Valley fog"), from the
 // camera to each slice's end: no scene depth, no jitter and no light, so solid and blended surfaces,
 // the sun visibility and the clouds read one column at their own distance (`valley_read`). CPU twin:
-// `sf_atmos::valley_fog::column`.
+// `ol_atmos::valley_fog::column`.
 
 import super::valley_fog::{valley_texel, valley_segment, valley_slice_end};
 

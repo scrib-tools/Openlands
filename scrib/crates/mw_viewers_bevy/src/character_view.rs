@@ -1,4 +1,4 @@
-//! `bevyrrowind character [ids...]`: a lineup of dressed, idling actors on
+//! `scrib character [ids...]`: a lineup of dressed, idling actors on
 //! a lit stage (character.md "Verification": the viewer's `character`
 //! mode). Ids are NPC_ or CREA record ids; `id:naked` drops the NPC's
 //! equipment; `id+item+item` dresses it in exactly those items (any spec);
@@ -25,11 +25,11 @@ use bevy_camera_controller::free_camera::{FreeCamera, FreeCameraPlugin};
 use bevy::prelude::*;
 use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use mw_assets::MwAssetsPlugin;
-use sf_anim_bevy::{AnimGizmos, AnimRootMotion, Animator};
-use sf_character::{CharacterSource, CharacterState, Readiness};
-use sf_character_bevy::{Character, CharacterBody, CharacterReadiness, CharacterContent, CharacterStats, OutfitCache};
-use sf_records::{RecordDb, RecordId};
-use sf_vfs::Vfs;
+use ol_anim_bevy::{AnimGizmos, AnimRootMotion, Animator};
+use ol_character::{CharacterSource, CharacterState, Readiness};
+use ol_character_bevy::{Character, CharacterBody, CharacterReadiness, CharacterContent, CharacterStats, OutfitCache};
+use ol_records::{RecordDb, RecordId};
+use ol_vfs::Vfs;
 
 /// The ROADMAP M3 lineup: Imperial guard, Khajiit, Argonian, female dark
 /// elf, naked Fargoth, guar, cliff racer.
@@ -40,7 +40,7 @@ pub struct CharacterViewOptions {
     pub screenshot: Option<PathBuf>,
     pub settle: f32,
     pub camera: Option<(Vec3, Vec3)>,
-    pub bodies: sf_character_bevy::SmoothBodies,
+    pub bodies: ol_character_bevy::SmoothBodies,
     /// `--cloth`: robes and skirts authored (default) or simulated (opt-in).
     pub cloth: mw_physics::ClothMode,
     /// Start walking in place (1 toggles).
@@ -120,7 +120,7 @@ struct LineupEntry {
     reported: bool,
 }
 
-pub fn run(vfs: Arc<Vfs>, db: Arc<RecordDb>, store: sf_bake::Store, manifest: sf_bake::Manifest, options: CharacterViewOptions) {
+pub fn run(vfs: Arc<Vfs>, db: Arc<RecordDb>, store: ol_bake::Store, manifest: ol_bake::Manifest, options: CharacterViewOptions) {
     let content = Arc::new(mw_actors_bevy::actors::MwCharacters::new(Arc::clone(&db), Arc::clone(&vfs), store, manifest, options.cloth));
     let specs: Vec<String> =
         if options.ids.is_empty() { DEFAULT_LINEUP.iter().map(|s| (*s).to_owned()).collect() } else { options.ids.clone() };
@@ -136,17 +136,17 @@ pub fn run(vfs: Arc<Vfs>, db: Arc<RecordDb>, store: sf_bake::Store, manifest: sf
     }
 
     let mut app = App::new();
-    app.register_asset_source(AssetSourceId::Default, sf_vfs::bevy::asset_source(vfs.clone()));
+    app.register_asset_source(AssetSourceId::Default, ol_vfs::bevy::asset_source(vfs.clone()));
     // DLSS builds: the project id must exist before `DefaultPlugins`.
     mw_environment_bevy::render::RenderSettings::init(&mut app);
     mw_game_core::shipped_errors(&mut app);
     app.add_plugins(DefaultPlugins.set(WindowPlugin {
-        primary_window: Some(Window { title: "Bevyrrowind - characters".into(), ..default() }),
+        primary_window: Some(Window { title: "Scrib - characters".into(), ..default() }),
         ..default()
     }))
-    .add_plugins((MwAssetsPlugin { vfs }, FreeCameraPlugin, sf_anim_bevy::SfAnimPlugin))
+    .add_plugins((MwAssetsPlugin { vfs }, FreeCameraPlugin, ol_anim_bevy::OlAnimPlugin))
     // Torch shadows on the stage (the exterior's High budget).
-    .add_plugins(sf_sky_bevy::PointShadowPlugin)
+    .add_plugins(ol_sky_bevy::PointShadowPlugin)
     .insert_resource(mw_environment_bevy::render::RenderSettings::default().point_shadow_budget(mw_environment_bevy::render::POINT_SHADOWS_DEFAULT))
     .insert_resource(AnimGizmos { enabled: false })
     .insert_resource(mw_assets::LightCalibration::default().ambient([150, 150, 160]))
@@ -156,7 +156,7 @@ pub fn run(vfs: Arc<Vfs>, db: Arc<RecordDb>, store: sf_bake::Store, manifest: sf
     mw_actors_bevy::actors::add_content(&mut app, content);
     app.insert_resource(mw_actors_bevy::held::HeldDarkness::forced(Some(options.night)));
     let drawn = if options.drawn { Readiness::Drawn } else { Readiness::Sheathed };
-    app.insert_resource(sf_character_bevy::CharacterSettings { bodies: options.bodies });
+    app.insert_resource(ol_character_bevy::CharacterSettings { bodies: options.bodies });
     let camera = options.camera;
     app.add_systems(Startup, move |mut commands: Commands, mut meshes: ResMut<Assets<Mesh>>, mut materials: ResMut<Assets<StandardMaterial>>| {
         stage(&mut commands, &mut meshes, &mut materials, &entries, camera, drawn);

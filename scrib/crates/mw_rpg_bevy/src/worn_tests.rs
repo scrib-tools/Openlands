@@ -9,13 +9,13 @@ use bevy_app::App;
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use mw_game_core::player::{HOST_KEY, PlayerCharacter};
-use sf_effects_bevy::sf_effects::{EffectOp, EffectsSave, InstanceFlags, RollSeed, SourceClass, SourceRef};
-use sf_effects_bevy::{EffectCommand, Effects};
-use sf_records::RecordId;
-use sf_rpg::{Attrs, PlayerId, StackId};
-use sf_stats_bevy::sf_stats::{CauseKind, StatEvent, StatOp, StatOwner};
-use sf_stats_bevy::{StatCommand, StatMessage, StatTableRes, Stats};
-use sf_tunables_bevy::Tunables;
+use ol_effects_bevy::ol_effects::{EffectOp, EffectsSave, InstanceFlags, RollSeed, SourceClass, SourceRef};
+use ol_effects_bevy::{EffectCommand, Effects};
+use ol_records::RecordId;
+use ol_rpg::{Attrs, PlayerId, StackId};
+use ol_stats_bevy::ol_stats::{CauseKind, StatEvent, StatOp, StatOwner};
+use ol_stats_bevy::{StatCommand, StatMessage, StatTableRes, Stats};
+use ol_tunables_bevy::Tunables;
 use tes3::esp::{
     AttributeId2, Clothing, ClothingData, ClothingType, Effect, EffectId, EffectId2, EffectRange, EnchantType, Enchanting, EnchantingData, MagicEffect,
     SkillId2,
@@ -84,7 +84,7 @@ fn app(on: bool) -> App {
     app.insert_resource(Rpg::new(db.clone()).expect("rpg host")).insert_resource(ItemRecords(db.clone()));
     crate::created::add(&mut app, db);
     crate::item_use::add(&mut app);
-    app.insert_resource(sf_world_bevy::WorldOverlay::default());
+    app.insert_resource(ol_world_bevy::WorldOverlay::default());
     app.update();
     if on {
         switch(&mut app, "true");
@@ -139,8 +139,8 @@ fn a_worn_ring_acts_until_it_is_taken_off_dropped_or_sold() {
     assert_eq!((strength(&mut app), running(&mut app)), (base, 0), "taken off");
 
     use_item(&mut app, ring);
-    let ws = sf_world::WorldspaceId::new("test");
-    assert!(crate::item_drop::drop_stack(app.world_mut(), ring, 1, &ws, sf_coords::WorldTransform::IDENTITY).is_some());
+    let ws = ol_world::WorldspaceId::new("test");
+    assert!(crate::item_drop::drop_stack(app.world_mut(), ring, 1, &ws, ol_coords::WorldTransform::IDENTITY).is_some());
     run(&mut app);
     assert_eq!((strength(&mut app), running(&mut app)), (base, 0), "dropped");
 
@@ -333,7 +333,7 @@ fn a_ring_enchanted_in_play_acts_while_worn() {
     let worn = give(&mut app, made.as_str());
     use_item(&mut app, worn);
     assert_eq!((strength(&mut app), running(&mut app)), (base + 11.0, 1));
-    replace(app.world_mut(), sf_save_bevy::sections::RecordOverlay::default());
+    replace(app.world_mut(), ol_save_bevy::sections::RecordOverlay::default());
     run(&mut app);
     assert!(!app.world().resource::<super::Enchantments>().0.contains_key(&ench));
     assert_eq!((strength(&mut app), running(&mut app)), (base, 0), "another game's records");
@@ -346,7 +346,7 @@ fn a_reloaded_enchantment_is_read_again() {
     let base = strength(&mut app);
     let might = |id: &str, m| enchanting(id, EnchantType::ConstantEffect, on_self(EffectId2::FortifyAttribute, AttributeId2::Strength, m, m));
     let made = get_or_create(app.world_mut(), "ENCH", "enchantment", &might("", 11)).unwrap();
-    let mut edited = sf_records::RecordDb::over(app.world().resource::<ItemRecords>().0.clone());
+    let mut edited = ol_records::RecordDb::over(app.world().resource::<ItemRecords>().0.clone());
     let src = edited.add_source("edited", &[]);
     let ench = format!("{STEADY}_e");
     edited.define(src, RecordId::new(&ench), might(&ench, 8)).unwrap();

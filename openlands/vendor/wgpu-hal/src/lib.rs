@@ -422,7 +422,7 @@ impl From<gpu_allocator::AllocationError> for DeviceError {
     }
 }
 
-// superfargoth patch (gfx-rs/wgpu#11416, the switch is ours): off (default) = stock wgpu-hal.
+// openlands patch (gfx-rs/wgpu#11416, the switch is ours): off (default) = stock wgpu-hal.
 static STAGING_IN_HOST_MEMORY: core::sync::atomic::AtomicBool =
     core::sync::atomic::AtomicBool::new(false);
 

@@ -1,17 +1,17 @@
-//! Morrowind water adapter (`docs/specs/water-adapter.md`): Morrowind's water facts in `sf_water`
+//! Morrowind water adapter (`docs/specs/water-adapter.md`): Morrowind's water facts in `ol_water`
 //! terms. Skeleton from ROADMAP M6 W1: bodies from the worldspaces' water levels (exterior sea at 0,
 //! interiors at `WHGT`), optics records by region, the `Morrowind.ini [Water]` keys with vanilla
 //! fallbacks. Hidden interiors, moored boats and authored water meshes come with W3, W6 and W9.
 
 use std::collections::HashMap;
 
-use sf_coords::WorldPos;
-use sf_tunables::{def, AnyDef, Def, Group, Source, Unit};
-use sf_water::{
+use ol_coords::WorldPos;
+use ol_tunables::{def, AnyDef, Def, Group, Source, Unit};
+use ol_water::{
     OpticsMap, ShoreField, ShoreSettings, WetMask,
     FoamTerms, RiverPolicy, SpectrumParams, WaterBody, WaterOptics, WaterOpticsSource, WaterSource,
 };
-use sf_world::{RecordRef, Worldspace, WorldspaceId};
+use ol_world::{RecordRef, Worldspace, WorldspaceId};
 
 pub mod sea_state;
 #[cfg(test)]
@@ -38,7 +38,7 @@ fn optics_ref(id: &str) -> RecordRef {
 }
 
 /// `water.swamp_enclosed_below` (WA-10 item 4): a swamp region's cell whose water has a mean shore
-/// openness (`sf_water::ShoreField::openness`, 0 sheltered … 1 open sea) below this is enclosed swamp
+/// openness (`ol_water::ShoreField::openness`, 0 sheltered … 1 open sea) below this is enclosed swamp
 /// water (`mw_water/swamp`); at or above it, open coast (`mw_water/coastal`). Enclosed lakes are
 /// ≤ 0.35 (`ShoreSettings::enclosed_max`), so 0.5 makes every lake and pool swamp, and a channel of
 /// the open sea swamp from ~550 m (geodesic) past the open region (openness 1/e over 800 m).

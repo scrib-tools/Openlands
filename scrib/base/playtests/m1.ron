@@ -1,6 +1,6 @@
 // Milestone 1.
-// Format and verbs: superfargoth/docs/specs/playtest.md; `talk`, `buy`, `rest`, `go_in`: mw_playtest_bevy. Words are keys of l10n/ where there is
-// one, people their records, keys `<context>.<action>`. Never played yet: written after bevyrrowind/tools/play/m1.py, without an install.
+// Format and verbs: openlands/docs/specs/playtest.md; `talk`, `buy`, `rest`, `go_in`: mw_playtest_bevy. Words are keys of l10n/ where there is
+// one, people their records, keys `<context>.<action>`. Never played yet: written after scrib/tools/play/m1.py, without an install.
 (
     description: "New game, the way into a house, a save, quit, start again, Continue",
     start: MainMenu,

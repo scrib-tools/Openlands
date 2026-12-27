@@ -1,4 +1,4 @@
-//! A list and what is chosen in it, full screen and quiet (superfargoth/docs/specs/ui-style.md): groups of rows at the left, at the
+//! A list and what is chosen in it, full screen and quiet (openlands/docs/specs/ui-style.md): groups of rows at the left, at the
 //! right everything about the focused row, its picture, its name, what stops it, its numbers and parts. The app fills
 //! [`ListScreenModel`] and rewrites it when what it shows changes; the screen knows no spell, no item and no rule.
 //!
@@ -16,9 +16,9 @@ use bevy_text::TextColor;
 use bevy_ui::prelude::*;
 use bevy_ui::widget::ImageNode;
 use bevy_ui_widgets::Activate;
-use sf_ui::ScreenId;
-use sf_ui_bevy::{RichImages, ScreenStackRes, UiNavEvent, UiOwnsFocus, UiScreenRoot};
-use sf_ui_inventory::{ItemInfo, PictureSubject, Verdict};
+use ol_ui::ScreenId;
+use ol_ui_bevy::{RichImages, ScreenStackRes, UiNavEvent, UiOwnsFocus, UiScreenRoot};
+use ol_ui_inventory::{ItemInfo, PictureSubject, Verdict};
 
 use crate::carry::change_words;
 use crate::inventory::{ItemPicture, PictureRank};
@@ -41,7 +41,7 @@ pub(crate) const SHARES: [f32; 2] = [2.0, 3.0]; // tunables: const (layout grid)
 pub struct ListPicture {
     /// The image's path in the VFS. Never drawn larger than a row.
     pub icon: Option<String>,
-    /// The item, for the picture drawn from its model (`sf_item_pictures_bevy`): the only one that is shown large.
+    /// The item, for the picture drawn from its model (`ol_item_pictures_bevy`): the only one that is shown large.
     pub item: Option<PictureSubject>,
 }
 

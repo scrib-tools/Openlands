@@ -1,15 +1,15 @@
-//! The game's tier 0 (`AI10c2`; `ai.md` "Tiers and budget"): the two envs `sf_ai_bevy`'s tier-0
-//! shell runs `sf_ai`'s cores against (part a), and the fixed-tick systems that run the shell in
+//! The game's tier 0 (`AI10c2`; `ai.md` "Tiers and budget"): the two envs `ol_ai_bevy`'s tier-0
+//! shell runs `ol_ai`'s cores against (part a), and the fixed-tick systems that run the shell in
 //! the game (part b, [`add`]).
 //!
 //! **Envs.** Plain types over borrowed data and closures (no `Query`, no `Res`), so the systems
 //! build them from their params each tick and the tests by hand. Neither keeps state across ticks.
 //!
-//! - [`WorldGraphEnv`] (`sf_ai::LogicalEnv`): routes over the worldspace graph
-//!   (`sf_nav::WorldGraph::route`, the door links `NavWorldGraph` holds) at the actor's walk speed;
+//! - [`WorldGraphEnv`] (`ol_ai::LogicalEnv`): routes over the worldspace graph
+//!   (`ol_nav::WorldGraph::route`, the door links `NavWorldGraph` holds) at the actor's walk speed;
 //!   placements and bodies through lookups. The shell layers its store over it, so
 //!   [`LogicalEnv::actor_position`] here answers for bodies only.
-//! - [`ViewsEnv`] (`sf_ai::PlayerViews` + `sf_ai::PromoteEnv`): the `in_view` frustum test on a
+//! - [`ViewsEnv`] (`ol_ai::PlayerViews` + `ol_ai::PromoteEnv`): the `in_view` frustum test on a
 //!   snapshot of the tick's player views ([`view_snapshot`]), each in its viewer's worldspace, and
 //!   the navmesh's nearest point for placing a promoted body, and the door fronts near a seen spot
 //!   as its approaches (`AI12f`: walk in through a door out of view).
@@ -67,36 +67,36 @@ use bevy_ecs::system::SystemParam;
 use bevy_log::{debug, info};
 use bevy_math::Vec3;
 use bevy_time::Time;
-use sf_ai::{DirectiveDone, DirectiveId, DirectiveSource, DirectiveStack, FaceTarget, FastForwardRules, LampEnv, LogicalCtx, LogicalEnv, LogicalState, LogicalTransitions, PlayerViews, PromoteEnv, RouteRef, Tier};
-use sf_ai_bevy::{
+use ol_ai::{DirectiveDone, DirectiveId, DirectiveSource, DirectiveStack, FaceTarget, FastForwardRules, LampEnv, LogicalCtx, LogicalEnv, LogicalState, LogicalTransitions, PlayerViews, PromoteEnv, RouteRef, Tier};
+use ol_ai_bevy::{
     AiActor, AiAllocSystems, AiDirectives, AiLogical, AiLogicalBody, AiLogicalSystems, AiTier, AiTierZero, AiTimeSkips, demote_body,
 };
-use sf_character_bevy::Character;
-use sf_controller_bevy::{Avoider, Dormant, Held, Mover, MoverMode, MoverParams};
-use sf_coords::WorldPos;
-use sf_ids::{ActorKey, GameInstant};
-use sf_nav::{DEFAULT_EXTENT, DoorState, NavBackend, QueryFilter, RouteRules, TraverseTimes, WorldGraph};
-use sf_nav_bevy::{NavCorridor, NavDoorStates, NavMeshes, NavQueries, NavWorldGraph};
-use sf_sky_bevy::GameClock;
-use sf_stats_bevy::{StatTableRes, Stats};
-use sf_world::{LinkId, Location, PlacementId, WorldspaceId};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_world_bevy::ActiveWorldspace;
+use ol_character_bevy::Character;
+use ol_controller_bevy::{Avoider, Dormant, Held, Mover, MoverMode, MoverParams};
+use ol_coords::WorldPos;
+use ol_ids::{ActorKey, GameInstant};
+use ol_nav::{DEFAULT_EXTENT, DoorState, NavBackend, QueryFilter, RouteRules, TraverseTimes, WorldGraph};
+use ol_nav_bevy::{NavCorridor, NavDoorStates, NavMeshes, NavQueries, NavWorldGraph};
+use ol_sky_bevy::GameClock;
+use ol_stats_bevy::{StatTableRes, Stats};
+use ol_world::{LinkId, Location, PlacementId, WorldspaceId};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_world_bevy::ActiveWorldspace;
 
 use crate::actor_index::ActorIndex;
 use crate::directive_drive::DirectiveDrive;
 use crate::directives::{AiPackageExtras, Renewing};
 use crate::door_openers::{DoorOpeners, Opener};
 use crate::greeting::PARALYZE;
-use sf_people_bevy::in_view::{AiViewer, InViewSettings, ViewRules, WorldView, body_radius_m, seen_at, views_in};
+use ol_people_bevy::in_view::{AiViewer, InViewSettings, ViewRules, WorldView, body_radius_m, seen_at, views_in};
 use crate::reaction::Reaction;
 use crate::script_ai::{AiRuns, Served, record_runs};
 use crate::physics::Dead;
 use crate::walkers::{ActorSpace, Pathgrids, Walker, WalkerContent, clear_corridor_goal};
 use mw_ai::{MorrowindFastForward, PathGrids};
 use mw_game_core::player::PlayerBody;
-use sf_action_bevy::ActionBody;
+use ol_action_bevy::ActionBody;
 
 // --- Routes -----------------------------------------------------------------------------------
 
@@ -114,7 +114,7 @@ struct Segment {
 /// `None` = no route.
 type Cached = (ActorKey, Location, Location, f32, Option<Vec<Segment>>);
 
-/// `sf_ai::LogicalEnv` over the worldspace graph.
+/// `ol_ai::LogicalEnv` over the worldspace graph.
 ///
 /// - [`route`](LogicalEnv::route): `WorldGraph::route` at the actor's walk speed with the host's
 ///   door states (a `Locked` link refuses, unless [`with_actor_doors`](Self::with_actor_doors)
@@ -312,7 +312,7 @@ pub fn view_snapshot<'v>(viewers: impl IntoIterator<Item = &'v AiViewer>, active
     views_in(viewers, &worldspace)
 }
 
-/// `sf_ai::PlayerViews` + `sf_ai::PromoteEnv` for promotion.
+/// `ol_ai::PlayerViews` + `ol_ai::PromoteEnv` for promotion.
 ///
 /// - `seen_by_any(at, radius)`: [`sees`] with `rules` against every view in `at`'s worldspace (a
 ///   viewer in another worldspace never sees it), on the sphere centred `radius` above the feet
@@ -482,12 +482,12 @@ impl FastForwardRules for SkipRules {
 pub(crate) const LOG_EVERY_S: f64 = 1.0;
 
 /// The tier-0 systems on the fixed tick (module docs), only while a [`GameClock`] exists. Needs
-/// `sf_ai_bevy::AiPlugin` (the store, the queue, the sets); `walkers::add_drive` calls it.
+/// `ol_ai_bevy::AiPlugin` (the store, the queue, the sets); `walkers::add_drive` calls it.
 pub fn add(app: &mut App) {
     app.init_resource::<Tier0Transitions>()
         .init_resource::<Tier0Tick>()
         .init_resource::<crate::bodiless::BodilessSpawns>()
-        .init_resource::<sf_ai_bevy::AiBodilessStats>()
+        .init_resource::<ol_ai_bevy::AiBodilessStats>()
         .init_resource::<PromoteDoorSettings>();
     crate::actor_index::add(app);
     crate::ambient::add(app);
@@ -496,7 +496,7 @@ pub fn add(app: &mut App) {
     app.add_systems(
             FixedUpdate,
             (
-                enter_tier0.in_set(sf_ai_bevy::AiThinkSystems).after(AiAllocSystems::Allocate).before(AiLogicalSystems::Hold),
+                enter_tier0.in_set(ol_ai_bevy::AiThinkSystems).after(AiAllocSystems::Allocate).before(AiLogicalSystems::Hold),
                 (
                     note_served,
                     step_tier0,
@@ -510,9 +510,9 @@ pub fn add(app: &mut App) {
                 promote_tier0.in_set(AiLogicalSystems::Promote),
                 // AI11e: window edges of tiers 1-2, served by the drive in the same tick.
                 crate::schedule_edges::apply_edges
-                    .in_set(sf_ai_bevy::AiScheduleSystems::Edges)
+                    .in_set(ol_ai_bevy::AiScheduleSystems::Edges)
                     .before(crate::script_ai::apply_script_pushes)
-                    .before(sf_people_bevy::directive_drive::DirectiveSystems),
+                    .before(ol_people_bevy::directive_drive::DirectiveSystems),
             )
                 .run_if(resource_exists::<GameClock>),
         );
@@ -528,7 +528,7 @@ pub(crate) struct Tier0World<'w> {
     openers: Option<Res<'w, DoorOpeners>>,
     /// The record db an actor's [`Opener`] is read from.
     content: Option<Res<'w, WalkerContent>>,
-    tunables: Option<Res<'w, sf_tunables_bevy::Tunables>>,
+    tunables: Option<Res<'w, ol_tunables_bevy::Tunables>>,
     transitions: Res<'w, Tier0Transitions>,
 }
 
@@ -659,11 +659,11 @@ fn step_tier0(
     characters: Query<&Character>,
     shelters: (Option<Res<crate::ambient::AmbientShelters>>, Option<Res<crate::ambient::ShelterSettings>>),
     lamps: (
-        Option<Res<sf_interaction_bevy::Lights>>,
-        Option<Res<sf_interaction_bevy::InteractionSettings>>,
-        Option<ResMut<Messages<sf_interaction_bevy::ActivateCommand>>>,
+        Option<Res<ol_interaction_bevy::Lights>>,
+        Option<Res<ol_interaction_bevy::InteractionSettings>>,
+        Option<ResMut<Messages<ol_interaction_bevy::ActivateCommand>>>,
         Option<ResMut<crate::lamp_round::LampRoundStats>>,
-        Option<Res<sf_ai_bevy::AiAmbient>>,
+        Option<Res<ol_ai_bevy::AiAmbient>>,
     ),
 ) {
     let skip = skips.as_deref_mut().and_then(AiTimeSkips::take);
@@ -701,7 +701,7 @@ fn step_tier0(
         settings: shelters.1.as_deref().copied().unwrap_or_default(),
         cover: None,
     };
-    let seams = sf_ai_bevy::AmbientSeams { shelter: &shelter, lamps: &game_lamps };
+    let seams = ol_ai_bevy::AmbientSeams { shelter: &shelter, lamps: &game_lamps };
     let mut events = std::mem::take(&mut tick.events);
     crate::lamp_round::finish_unwalkable(&mut t0, world.clock.now, &policy, lamp_stats, &mut events);
     if let Some((from, _)) = skip {

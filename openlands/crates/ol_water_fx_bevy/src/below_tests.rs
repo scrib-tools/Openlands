@@ -5,8 +5,8 @@ use std::time::Duration;
 use bevy_app::Last;
 use bevy_math::DVec2;
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
-use sf_fx::{BreathFx, DriftStep, Plume, Plunge, SpeedStep, Trail};
-use sf_water::network::spray::Spray;
+use ol_fx::{BreathFx, DriftStep, Plume, Plunge, SpeedStep, Trail};
+use ol_water::network::spray::Spray;
 
 use super::*;
 

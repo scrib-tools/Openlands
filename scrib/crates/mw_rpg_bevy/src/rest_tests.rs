@@ -13,23 +13,23 @@ use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use bevy_transform::components::GlobalTransform;
 use mw_game_core::player::{HOST_KEY, PlayerBody, PlayerCharacter};
 use mw_walkers_bevy::physics::Dead;
-use sf_action_bevy::ActionBody;
-use sf_ai::{HostileReason, PerceptTarget};
-use sf_ai_bevy::{AiActor, AiHostilities};
-use sf_controller::{GroundHit, Locomotion, MoverMode, MoverParams, SurfaceId};
-use sf_coords::WorldPos;
-use sf_interaction_bevy::sf_interaction::Tick;
-use sf_rpg::ActorKey;
-use sf_interaction_bevy::RestRequested;
-use sf_world::PlacementId;
-use sf_rpg::rest::{RestKind, RestPlan};
-use sf_script_bevy::sf_script::Handle;
-use sf_sky_bevy::GameClock;
-use sf_stats_bevy::{StatTableRes, Stats};
-use sf_tunables_bevy::Tunables;
-use sf_ui::UiRegistry;
-use sf_ui_bevy::{ScreenStackRes, UiRegistryRes};
-use sf_ui_screens::{RestChoice, RestScreen, RestScreenEvent};
+use ol_action_bevy::ActionBody;
+use ol_ai::{HostileReason, PerceptTarget};
+use ol_ai_bevy::{AiActor, AiHostilities};
+use ol_controller::{GroundHit, Locomotion, MoverMode, MoverParams, SurfaceId};
+use ol_coords::WorldPos;
+use ol_interaction_bevy::ol_interaction::Tick;
+use ol_rpg::ActorKey;
+use ol_interaction_bevy::RestRequested;
+use ol_world::PlacementId;
+use ol_rpg::rest::{RestKind, RestPlan};
+use ol_script_bevy::ol_script::Handle;
+use ol_sky_bevy::GameClock;
+use ol_stats_bevy::{StatTableRes, Stats};
+use ol_tunables_bevy::Tunables;
+use ol_ui::UiRegistry;
+use ol_ui_bevy::{ScreenStackRes, UiRegistryRes};
+use ol_ui_screens::{RestChoice, RestScreen, RestScreenEvent};
 
 use crate::rest::{ENEMY_RADIUS_M, MAX_HOURS, REST, RestEnded, RestOpen, RestPending, RestPlace};
 
@@ -62,8 +62,8 @@ fn body(app: &mut App, mode: Option<MoverMode>, grounded: bool) -> Entity {
 
 /// An actor hostile to the player, `at` away from the origin.
 fn foe(app: &mut App, key: ActorKey, at: Vec3, dead: bool) -> Entity {
-    let now = sf_ai::PerceptClock { tick: 0, tick_s: 1.0 / 60.0 };
-    let cfg = sf_ai_bevy::AiCombatConfig::default().0;
+    let now = ol_ai::PerceptClock { tick: 0, tick_s: 1.0 / 60.0 };
+    let cfg = ol_ai_bevy::AiCombatConfig::default().0;
     let _ = app.world_mut().resource_mut::<AiHostilities>().entry(key).add(PerceptTarget::Player(HOST_KEY), HostileReason::Script, now, &cfg);
     let mut e = app.world_mut().spawn((AiActor(key), GlobalTransform::from_translation(at)));
     if dead {
@@ -218,7 +218,7 @@ fn hours_advance_the_clock_and_the_hours_clamp_to_the_tunable() {
 fn the_screen_says_the_time_now_and_the_time_after_the_rest() {
     let text = |a: &mut App, minutes: u64, hours: u32| {
         let day = 24 * 60;
-        a.world_mut().resource_mut::<GameClock>().now = sf_sky_bevy::sf_ids::clock::GameInstant((3 * day + minutes) * HOUR_MS / 60);
+        a.world_mut().resource_mut::<GameClock>().now = ol_sky_bevy::ol_ids::clock::GameInstant((3 * day + minutes) * HOUR_MS / 60);
         for e in a.world_mut().query_filtered::<Entity, With<RestScreen>>().iter(a.world()).collect::<Vec<_>>() {
             a.world_mut().despawn(e);
         }
@@ -234,9 +234,9 @@ fn the_screen_says_the_time_now_and_the_time_after_the_rest() {
         (screen.model.heading.clone(), screen.model.hours_line.clone())
     };
     let mut a = app();
-    let en: sf_ui::LanguageIdentifier = "en".parse().unwrap();
-    let words = sf_ui::L10nSource { mod_id: "base".into(), locale: en.clone(), path: String::new(), text: mw_base::GAME.text("l10n/en/bevyrrowind.ftl") };
-    a.insert_resource(sf_ui_bevy::UiLocalizer(sf_ui::Localizer::build(&[en], &[words], false).0));
+    let en: ol_ui::LanguageIdentifier = "en".parse().unwrap();
+    let words = ol_ui::L10nSource { mod_id: "base".into(), locale: en.clone(), path: String::new(), text: mw_base::GAME.text("l10n/en/scrib.ftl") };
+    a.insert_resource(ol_ui_bevy::UiLocalizer(ol_ui::Localizer::build(&[en], &[words], false).0));
     body(&mut a, None, true);
     assert_eq!(text(&mut a, 14 * 60 + 50, 8), ("It is 14:50".into(), "8 hours, until 22:50".into()));
     assert_eq!(text(&mut a, 23 * 60 + 5, 1), ("It is 23:05".into(), "1 hour, until 00:05".into()));
@@ -257,7 +257,7 @@ fn ok_on_a_refusal_passes_no_time() {
 /// Stats restored per hour: a sleep restores health and magicka by `mw_stats`'s per-hour rule, a wait only fatigue.
 #[test]
 fn a_rest_restores_the_stats_by_the_stats_rule() {
-    use sf_stats_bevy::sf_stats::{StatOp, StatOwner};
+    use ol_stats_bevy::ol_stats::{StatOp, StatOwner};
     let mut a = App::new();
     a.add_plugins(TimePlugin)
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
@@ -282,9 +282,9 @@ fn a_rest_restores_the_stats_by_the_stats_rule() {
     let pool = |a: &App, key: &str| a.world().resource::<StatTableRes>().0.find(key).unwrap();
     let (health, magicka, fatigue) = (pool(&a, "health"), pool(&a, "magicka"), pool(&a, "fatigue"));
     let drain = |p, d: f32| StatOp::PoolAdjust { pool: p, delta: d, below_zero: false, above_max: false };
-    a.world_mut().write_message(sf_stats_bevy::StatCommand::new(
+    a.world_mut().write_message(ol_stats_bevy::StatCommand::new(
         StatOwner::Player(HOST_KEY),
-        sf_stats_bevy::sf_stats::CauseKind::Debug,
+        ol_stats_bevy::ol_stats::CauseKind::Debug,
         vec![drain(health, -30.0), drain(magicka, -50.0), drain(fatigue, -50.0)],
     ));
     for _ in 0..3 {
@@ -319,13 +319,13 @@ fn a_rest_restores_the_stats_by_the_stats_rule() {
 /// Every Fluent key the host asks for is in the game's file.
 #[test]
 fn every_rest_key_is_in_the_game_text() {
-    let ftl = mw_base::GAME.text("l10n/en/bevyrrowind.ftl");
+    let ftl = mw_base::GAME.text("l10n/en/scrib.ftl");
     let source = include_str!("rest.rs");
     let mut keys: Vec<&str> = source.split('"').filter(|k| k.starts_with("rest-") && !k.contains(' ') && k.len() < 24).collect();
     keys.sort_unstable();
     keys.dedup();
     assert!(keys.len() >= 10, "the host's keys were found: {keys:?}");
     for k in keys {
-        assert!(ftl.lines().any(|l| l.trim_end().starts_with(&format!("{k} ="))), "{k} is missing from bevyrrowind.ftl");
+        assert!(ftl.lines().any(|l| l.trim_end().starts_with(&format!("{k} ="))), "{k} is missing from scrib.ftl");
     }
 }

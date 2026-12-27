@@ -12,7 +12,7 @@
 //!   character's stat sheet ([`crate::vitals`]), health set to [`DUMMY_HEALTH`]; down, it
 //!   refills (the hit already played the largest reaction). `Lockable`: the lock-on's target.
 //! - **Sparring** (combat-npc.md "Duelist (C6e)"): an armed sparring dummy is an NPC fighter
-//!   (`sf_combat_bevy::npc::NpcEngage` with the `DuelistSteer` scaffold); [`engage`] points it at the nearest
+//!   (`ol_combat_bevy::npc::NpcEngage` with the `DuelistSteer` scaffold); [`engage`] points it at the nearest
 //!   living player body each fixed tick, and the framework's fight glue writes its `Command` from the sword
 //!   sheet's tactics (`mw_combat::SWORD_1H_TACTICS`): it closes, rings, asks for a token, attacks, chains, and
 //!   guards or dodges the player's swings by skill, so its moves run through the chooser, sweeps, contact order
@@ -38,21 +38,21 @@ use bevy_ecs::prelude::*;
 use bevy_log::prelude::*;
 use bevy_math::prelude::*;
 use bevy_transform::prelude::*;
-use sf_action::{ActionState, CharacterId, CharacterParams, RuleKey};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionSystems, AwaitingGround};
-use sf_character::Readiness;
-use sf_character_bevy::CharacterReadiness;
-use sf_combat::{Pool, Tier};
-use sf_combat_bevy::npc::{DuelistSteer, NpcEngage};
-use sf_combat_bevy::{BossBar, CombatSystems, Combatant, CombatantDied, HitLanded};
-use sf_controller::{GroundProbe, Locomotion};
-use sf_coords::WorldPos;
-use sf_physics_bevy::Physics;
-use sf_records::RecordId;
-use sf_stats_bevy::sf_stats::{CauseKind, Role, StatOp};
-use sf_console_bevy::sf_tunables_bevy::TunablesAppExt;
-use sf_console_bevy::sf_tunables_bevy::sf_tunables::{AnyDef, Def, Net, Source, def};
-use sf_world_bevy::{ActiveWorldspace, from_grid, to_grid};
+use ol_action::{ActionState, CharacterId, CharacterParams, RuleKey};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionSystems, AwaitingGround};
+use ol_character::Readiness;
+use ol_character_bevy::CharacterReadiness;
+use ol_combat::{Pool, Tier};
+use ol_combat_bevy::npc::{DuelistSteer, NpcEngage};
+use ol_combat_bevy::{BossBar, CombatSystems, Combatant, CombatantDied, HitLanded};
+use ol_controller::{GroundProbe, Locomotion};
+use ol_coords::WorldPos;
+use ol_physics_bevy::Physics;
+use ol_records::RecordId;
+use ol_stats_bevy::ol_stats::{CauseKind, Role, StatOp};
+use ol_console_bevy::ol_tunables_bevy::TunablesAppExt;
+use ol_console_bevy::ol_tunables_bevy::ol_tunables::{AnyDef, Def, Net, Source, def};
+use ol_world_bevy::{ActiveWorldspace, from_grid, to_grid};
 
 use crate::avatar::PlayerFeed;
 use crate::combat::PlayerCombat;
@@ -128,7 +128,7 @@ pub struct LethalNextHit {
 }
 
 /// The sparring level's boss mark (owner check CB-18): `marked`, every sparring dummy is an engaged boss
-/// (`sf_combat_bevy::BossBar` named [`BOSS_NAME`]), so it gets the boss bar instead of the target bar; unmarked, none.
+/// (`ol_combat_bevy::BossBar` named [`BOSS_NAME`]), so it gets the boss bar instead of the target bar; unmarked, none.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct DummyBoss {
     pub marked: bool,
@@ -294,7 +294,7 @@ pub fn spawn_kind(commands: &mut Commands, index: u32, kind: DummyKind, (feet, y
             Name::new(format!("training dummy {index}")),
             TrainingDummy,
             // The lock-on's target (`combat.rs`), aimed at the chest.
-            sf_combat_bevy::lock::Lockable::default(),
+            ol_combat_bevy::lock::Lockable::default(),
             character,
             body,
             AwaitingGround,
@@ -308,7 +308,7 @@ pub fn spawn_kind(commands: &mut Commands, index: u32, kind: DummyKind, (feet, y
     let avatar = commands
         .spawn((
             Name::new("training dummy avatar"),
-            sf_character_bevy::Character::record(NPC_KIND, RecordId::new(DUMMY_RECORD)),
+            ol_character_bevy::Character::record(NPC_KIND, RecordId::new(DUMMY_RECORD)),
             DummyAvatar,
             mw_walkers_bevy::walkers::ActionDriven,
             Transform::IDENTITY,
@@ -373,7 +373,7 @@ pub(crate) fn arm(
 #[allow(clippy::needless_pass_by_value, clippy::type_complexity)] // system parameters
 pub(crate) fn release<P: GroundProbe + Resource>(
     mut commands: Commands,
-    collision: sf_physics_bevy::CollisionReady,
+    collision: ol_physics_bevy::CollisionReady,
     active: Res<ActiveWorldspace>,
     probe: Res<P>,
     mut dummies: Query<(Entity, &mut ActionBody), (With<TrainingDummy>, With<AwaitingGround>)>,

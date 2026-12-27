@@ -15,11 +15,11 @@ use mw_bake::VfsInputs;
 use mw_bake::anim::{self, ANIM_GROUPS, ActorSets, AnimBakeReport, AnimGroupsStep, AnimLibrary};
 use mw_graphs::{AnimSet, HUMANOID_SETS, Template};
 use mw_install::MorrowindInstall;
-use sf_anim::steps::{ANIM_COOK, SKELETON_COOK};
-use sf_anim_graph::steps::ANIMGRAPH_COMPILE;
-use sf_bake::{Baker, Manifest, ProductKey, Store};
-use sf_records::RecordDb;
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim::steps::{ANIM_COOK, SKELETON_COOK};
+use ol_anim_graph::steps::ANIMGRAPH_COMPILE;
+use ol_bake::{Baker, Manifest, ProductKey, Store};
+use ol_records::RecordDb;
+use ol_vfs::{Vfs, VfsPath};
 
 struct Content {
     install: MorrowindInstall,
@@ -106,11 +106,11 @@ fn every_actor_graph_compiles_from_the_store() {
     // Cooked rates and errors (the cook tries 30, 60, 120 Hz until the error bound holds).
     let mut rates: BTreeMap<u32, (usize, usize, f32)> = BTreeMap::new();
     for (key, digest) in manifest.products.iter().filter(|(k, _)| k.step == ANIM_COOK) {
-        let clip = sf_anim::Clip::from_bytes(&baker.store().get(digest).unwrap()).unwrap_or_else(|e| panic!("{key:?}: {e}"));
+        let clip = ol_anim::Clip::from_bytes(&baker.store().get(digest).unwrap()).unwrap_or_else(|e| panic!("{key:?}: {e}"));
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let e = rates.entry(clip.rate.round() as u32).or_default();
         e.0 += 1;
-        e.1 += usize::from(clip.meta.max_error > sf_anim::CookSettings::default().error_bound);
+        e.1 += usize::from(clip.meta.max_error > ol_anim::CookSettings::default().error_bound);
         e.2 = e.2.max(clip.meta.max_error);
     }
     eprintln!("clips by rate (Hz: count, over the bound, worst error m): {rates:?}");
@@ -195,7 +195,7 @@ fn one_thread_and_many_bake_the_same_bytes() {
     let keep = ["meshes/base_anim.nif", "meshes/base_anim_female.nif", "meshes/base_anim.1st.nif", "meshes/r/guar.nif", "meshes/r/skeleton.nif"];
     let sets = anim::actor_sets(&c.db, &c.vfs).filtered(|s| keep.contains(&s));
     assert!(sets.sets.len() >= 4, "{:?}", sets.sets.keys());
-    let run = |threads: usize| -> BTreeMap<ProductKey, sf_bake::Digest> {
+    let run = |threads: usize| -> BTreeMap<ProductKey, ol_bake::Digest> {
         let dir = tempfile::tempdir().unwrap();
         let pool = rayon::ThreadPoolBuilder::new().num_threads(threads).build().unwrap();
         let (report, manifest, _) = pool.install(|| bake(&c, dir.path(), &sets));

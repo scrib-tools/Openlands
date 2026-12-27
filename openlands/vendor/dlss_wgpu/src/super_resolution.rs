@@ -1,4 +1,4 @@
-//! superfargoth patch: NGX calls replaced by plugin ABI calls (`abi.rs`); public API unchanged.
+//! openlands patch: NGX calls replaced by plugin ABI calls (`abi.rs`); public API unchanged.
 
 use crate::{
     DlssSdk,

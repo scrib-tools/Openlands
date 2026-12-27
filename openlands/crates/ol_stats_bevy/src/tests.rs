@@ -8,7 +8,7 @@ use std::time::Duration;
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::message::Messages;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
-use sf_stats::{
+use ol_stats::{
     ActorKey, CauseKind, Inputs, PlayerKey, Rebase, Role, Settle, Sheet, StatDef, StatEvent, StatIdx, StatKind, StatOp, StatOwner,
     StatTable, TestModel,
 };
@@ -48,7 +48,7 @@ fn rules() -> Rules {
 
 fn app(table: StatTable) -> App {
     let mut app = App::new();
-    app.add_plugins((TimePlugin, SfStatsPlugin))
+    app.add_plugins((TimePlugin, OlStatsPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .insert_resource(Time::<Fixed>::from_hz(60.0))
         .insert_resource(StatTableRes(Arc::new(table)))
@@ -65,7 +65,7 @@ fn sheet(app: &App, str: f32) -> Sheet {
     let mut sheet = Sheet::new(table);
     let ctx = ApplyCtx { owner: HERO, cause: Cause { kind: CauseKind::Rules, source: None, tick: 0 }, inputs: &Inputs::default() };
     let ops = [StatOp::SetBase { stat: STR, value: str }, StatOp::CounterSet { stat: LEVEL, value: 1.0 }];
-    assert_eq!(sf_stats::apply(table, rules, &mut sheet, &ops, &ctx, &mut Vec::new()), 0);
+    assert_eq!(ol_stats::apply(table, rules, &mut sheet, &ops, &ctx, &mut Vec::new()), 0);
     sheet.settle(table, rules, &Inputs::default(), Settle::NewCharacter);
     sheet
 }
@@ -270,7 +270,7 @@ fn measure_tick_cost_500_sheets() {
 /// came with and keeps it; off again they die. Two on one line are two flips.
 #[test]
 fn god_keeps_the_players_health_over_a_new_sheet_until_it_is_off() {
-    use sf_console_bevy::{ConsolePlugin, ConsoleSubmit, DevConsole};
+    use ol_console_bevy::{ConsolePlugin, ConsoleSubmit, DevConsole};
     let mut app = app(table_with(0));
     app.add_plugins(ConsolePlugin);
     add_god_command(&mut app, HERO);

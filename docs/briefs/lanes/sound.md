@@ -4,7 +4,7 @@
 
 # Lane `sound`: the game sounds good
 Goal: every action has a sound that fits its material and place, places have beds of ambience, voices and music sit well together.
-Read: ROADMAP 2.6 (left: sounds of the interface, voice line of sight and barks, modern beds), `superfargoth/docs/specs/audio.md`, `docs/ledger` for audio, `docs/wiki/engine/`. First a table, read from the code: which actions, surfaces, creatures, screens and places are silent today.
+Read: ROADMAP 2.6 (left: sounds of the interface, voice line of sight and barks, modern beds), `openlands/docs/specs/audio.md`, `docs/ledger` for audio, `docs/wiki/engine/`. First a table, read from the code: which actions, surfaces, creatures, screens and places are silent today.
 Rows, by what a player misses most: hits, blocks and steps by surface and armour - interface sounds as data - echo and damping by room and walls between - ambience beds by region, hour and weather, with single sounds around - music that follows danger without jumps - levels and ducking as one mix file. Sounds: Morrowind's own by its records, and only CC0 or CC-BY files with source and licence written down. You cannot hear: hand over one test scene per row with a switch; the laptop listens.
 
 **Found on the laptop, 25th 14:00 (from reading Morrowind's real records and the code; check it in the code before you build):**
@@ -13,7 +13,7 @@ Rows, by what a player misses most: hits, blocks and steps by surface and armour
 - No code was found that plays a landing, a person's swimming or a falling body (`swimleft` / `swimright` are only creature sound names, `lib.rs:156`).
 - A laptop session listens to the real files and sends its choices later; build with the names, do not wait.
 
-**Chosen sounds from the laptop, 25th 14:27.** Beside this file on `claude/orders`: `sounds_ready.ron` (69 cues, only records that Morrowind has), `sounds_new.ron` (57 cues and 53 new sound records for files the game never used), `sounds-chosen.md` (table: action, first and second choice, why). Bring them into `bevyrrowind/base/records/` in your form, not as they are:
+**Chosen sounds from the laptop, 25th 14:27.** Beside this file on `claude/orders`: `sounds_ready.ron` (69 cues, only records that Morrowind has), `sounds_new.ron` (57 cues and 53 new sound records for files the game never used), `sounds-chosen.md` (table: action, first and second choice, why). Bring them into `scrib/base/records/` in your form, not as they are:
 1. No reader of ours has read them yet: only brackets and the names of sounds were checked. First the test whether a `SOUN` record can be defined from a file (fields `flags`, `id`, `sound_path`, `data`; whether `flags: ""` reads as empty is unknown).
 2. A row with the id of a row in `base/records` replaces that row there: never both.
 3. Steps are named `step_<hard|soft>_<walk|run>_<bare|light|medium|heavy>_<left|right>`. The step table must become a record first (your first row). What the ground's own sound or the armour's share is waits for the owner's answer to your page (A, B or C); the records hold for all three.

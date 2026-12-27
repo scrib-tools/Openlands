@@ -555,7 +555,7 @@ impl SpecializedRenderPipeline for ScreenshotToScreenPipeline {
 pub(crate) type SubmitScreenshotCommandsState<'w, 's> =
     Query<'w, 's, (MainEntity, &'s ExtractedWindow)>;
 
-// superfargoth patch (own, O12: one submit)
+// openlands patch (own, O12: one submit)
 /// Whether a screenshot asks for commands this frame.
 pub(crate) fn screenshot_wanted(world: &World) -> bool {
     !world.resource::<RenderScreenshotTargets>().is_empty()

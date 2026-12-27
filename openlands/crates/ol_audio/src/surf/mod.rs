@@ -1,6 +1,6 @@
 //! Surf audio: the complete sound of the simulated beach, synthesised live (a port of [Swash](https://github.com/Zicore/swash)
 //! `src/audio/dsp/*`, `src/audio/protocol.ts`, `src/audio/bridge.ts` and `src/sim/SurfSense.ts` at commit `3ff9796`, MIT,
-//! Copyright (c) 2026 Zicore; `superfargoth/THIRD_PARTY_NOTICES.md` "Swash"). Everything is synthesised from the simulation's
+//! Copyright (c) 2026 Zicore; `openlands/THIRD_PARTY_NOTICES.md` "Swash"). Everything is synthesised from the simulation's
 //! sectors and events, there are no samples:
 //!
 //! - [`SurfSynth`] (`dsp/synth.ts`): one block of 128 stereo samples from surf, events, bubbles, wind, underwater and master;
@@ -435,7 +435,7 @@ pub struct AudioEvent {
     pub wetness: Option<f64>,
 }
 
-/// The surf's tunable values (`shore.audio.*` in `sf_shore::tunables`), handed to the synth between
+/// The surf's tunable values (`shore.audio.*` in `ol_shore::tunables`), handed to the synth between
 /// blocks by `SurfSynth::set_tuning`: plain numbers, so the audio thread neither locks nor allocates for them.
 /// [`SurfTuning::SWASH`] is Swash's calibration (`src/audio/dsp/*` at `3ff9796`).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -470,7 +470,7 @@ pub struct SurfTuning {
 
 impl SurfTuning {
     /// Swash's values, the fallback before the host hands over the store's. The `shore.audio.*` defs carry the same
-    /// numbers (a test in `sf_shore_bevy::audio` pins them equal).
+    /// numbers (a test in `ol_shore_bevy::audio` pins them equal).
     // tunables: const (Bevy-free fallback copy of the declared shore.audio.* defaults, pinned equal by a test)
     pub const SWASH: Self = Self {
         soft_limit: 44,

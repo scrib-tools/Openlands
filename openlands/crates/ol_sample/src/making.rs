@@ -1,6 +1,6 @@
-//! Making: a table (`records/making.ron`) placed by the level is used, the engine's making screen (`sf_ui_screens::craft_screen`)
+//! Making: a table (`records/making.ron`) placed by the level is used, the engine's making screen (`ol_ui_screens::craft_screen`)
 //! opens, and what the player throws together comes out as an item with its powers on it. The rules are the engine's
-//! (`sf_crafting`); here are the table, the maker and the words. What is staged lives on the screen: closed, it is forgotten.
+//! (`ol_crafting`); here are the table, the maker and the words. What is staged lives on the screen: closed, it is forgotten.
 //! For a save: [`Book`], the notebook. Without the window: `pot.rs`.
 
 use std::collections::BTreeMap;
@@ -8,20 +8,20 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
-use sf_coords::WorldPos;
-use sf_crafting::{Done, Maker, Making, Notebook, Outcome, Refusal, Staged, Traits, What};
-use sf_death_bevy::DeathSystems;
-use sf_interaction_bevy::sf_interaction::{Frame, TagId};
-use sf_interaction_bevy::{ActivationSystems, IndexChange, InteractionData, UseApproved};
-use sf_level::{Material, Shape};
-use sf_physics_bevy::Physics;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{AttrValue, Attrs, StackId};
-use sf_ui::{FluentArgs, Localizer};
-use sf_ui_bevy::{UiCommands, UiLocalizer, UiScreenRoot};
-use sf_ui_screens::{CraftIntent, CraftItemView, CraftPageView, CraftScreen, CraftScreenEvent, CraftScreenModel, CraftSlotView, ListDetail, ScreenSystems};
-use sf_world::PlacementId;
-use sf_world_bevy::ActiveWorldspace;
+use ol_coords::WorldPos;
+use ol_crafting::{Done, Maker, Making, Notebook, Outcome, Refusal, Staged, Traits, What};
+use ol_death_bevy::DeathSystems;
+use ol_interaction_bevy::ol_interaction::{Frame, TagId};
+use ol_interaction_bevy::{ActivationSystems, IndexChange, InteractionData, UseApproved};
+use ol_level::{Material, Shape};
+use ol_physics_bevy::Physics;
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{AttrValue, Attrs, StackId};
+use ol_ui::{FluentArgs, Localizer};
+use ol_ui_bevy::{UiCommands, UiLocalizer, UiScreenRoot};
+use ol_ui_screens::{CraftIntent, CraftItemView, CraftPageView, CraftScreen, CraftScreenEvent, CraftScreenModel, CraftSlotView, ListDetail, ScreenSystems};
+use ol_world::PlacementId;
+use ol_world_bevy::ActiveWorldspace;
 
 use crate::death::alive;
 use crate::items::{self, Belongings, Items, Look};

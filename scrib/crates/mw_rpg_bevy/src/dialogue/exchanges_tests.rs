@@ -14,13 +14,13 @@ use bevy_transform::components::{GlobalTransform, Transform};
 use mw_game_core::player::PlayerBody;
 use mw_install::MorrowindInstall;
 use mw_rpg::DialoguePack;
-use sf_character::CharacterState;
-use sf_character_bevy::Character;
-use sf_records::RecordDb;
-use sf_rpg::exchange::{ExchangeLine, ExchangeRunner};
-use sf_rpg::rules::DialogueEffect;
-use sf_rpg::{ActorKey, PlayerId};
-use sf_ui_bevy::Subtitles;
+use ol_character::CharacterState;
+use ol_character_bevy::Character;
+use ol_records::RecordDb;
+use ol_rpg::exchange::{ExchangeLine, ExchangeRunner};
+use ol_rpg::rules::DialogueEffect;
+use ol_rpg::{ActorKey, PlayerId};
+use ol_ui_bevy::Subtitles;
 use tes3::esp::{Dialogue, Npc};
 
 use super::{LAB_CHAT_PAIR, LAB_CHATS};
@@ -70,10 +70,10 @@ fn the_talk_lab_stands_the_pair_side_by_side() {
     }
     let (a, b) = (spawn_at("chat-a"), spawn_at("chat-b"));
     let apart = ((a[0] - b[0]).powi(2) + (a[2] - b[2]).powi(2)).sqrt();
-    assert!(apart <= sf_rpg::exchange::APART_M.default_value(), "{apart} m apart");
+    assert!(apart <= ol_rpg::exchange::APART_M.default_value(), "{apart} m apart");
     // From the lane (z = 6) in front of them the pair is out of earshot: the player walks up.
     let lane = (6.0 - a[2]).abs();
-    assert!(lane > sf_rpg::exchange::HEAR_M.default_value(), "{lane} m from the lane");
+    assert!(lane > ol_rpg::exchange::HEAR_M.default_value(), "{lane} m from the lane");
 }
 
 fn real_db() -> Option<Arc<RecordDb>> {
@@ -81,7 +81,7 @@ fn real_db() -> Option<Arc<RecordDb>> {
         eprintln!("no Morrowind install detected; skipping");
         return None;
     };
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).unwrap().vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).unwrap().vfs;
     Some(Arc::new(mw_records::load(&vfs, &install.game_files()).unwrap().db))
 }
 

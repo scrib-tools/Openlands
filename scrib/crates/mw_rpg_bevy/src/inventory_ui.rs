@@ -1,5 +1,5 @@
-//! The player's inventory screen (ROADMAP 2.2 U5; superfargoth `ui.md` U5): the stock
-//! `sf_ui_screens` inventory (icon grid, tabs, tooltips) over the player's `sf_rpg` loadout,
+//! The player's inventory screen (ROADMAP 2.2 U5; openlands `ui.md` U5): the stock
+//! `ol_ui_screens` inventory (icon grid, tabs, tooltips) over the player's `ol_rpg` loadout,
 //! the one `inventory.rs` fills from taken items and containers.
 //!
 //! - **Open / close**: the rebindable `inventory` action (`controls.rs`: I, gamepad North / Y)
@@ -36,16 +36,16 @@ use bevy_log::prelude::*;
 use bevy_math::Vec3;
 use bevy_ui::prelude::*;
 use bevy_enhanced_input::prelude::{Action, ActionEvents};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{ActorKey, Attrs, CharacterRpg, Holder, ItemStack, PlayerId, RpgCommand, SlotTable};
-use sf_ui::Layer;
-use sf_ui_bevy::{ScreenStackRes, UiRegistryRes, UiScreenRoot};
-use sf_ui_inventory::{InventoryData, InventoryTab, InventoryView, ItemCatalog, ItemInfo, StatDef};
-use sf_ui_screens::{
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{ActorKey, Attrs, CharacterRpg, Holder, ItemStack, PlayerId, RpgCommand, SlotTable};
+use ol_ui::Layer;
+use ol_ui_bevy::{ScreenStackRes, UiRegistryRes, UiScreenRoot};
+use ol_ui_inventory::{InventoryData, InventoryTab, InventoryView, ItemCatalog, ItemInfo, StatDef};
+use ol_ui_screens::{
     ContainerEvent, ContainerIntent, ContainerScreen, ContainerSide, InventoryEvent, InventoryGridStyle, InventoryIntent, InventoryLayout,
     InventoryScreen, ScreenSystems,
 };
-use sf_stage_bevy::StageShot;
+use ol_stage_bevy::StageShot;
 use mw_actors::equip::{self, WeightClass};
 use mw_actors::held;
 use mw_boot_bevy::hot_reload::LiveRecords;
@@ -60,7 +60,7 @@ use crate::stage_idle::StageIdleSettings;
 use crate::inventory::{ContainerOpened, ItemRecords, ItemsTaken, TakenSource, can_store, is_organic, move_stack, player_level, store_limit, take_all};
 
 /// The inventory's tunables (`ui.inventory.*`), for the game catalog (`mw_devtools_bevy` `CATALOG`).
-pub use sf_ui_inventory::TUNABLES as INVENTORY_TUNABLES;
+pub use ol_ui_inventory::TUNABLES as INVENTORY_TUNABLES;
 
 /// The Wear view's stage settings, bound live to `ui.inventory.camera_blend_s`.
 #[derive(Resource, Clone, Copy, Debug, PartialEq)]
@@ -75,7 +75,7 @@ pub struct InventoryCameraSettings {
 
 impl Default for InventoryCameraSettings {
     fn default() -> Self {
-        Self { blend_s: sf_ui_inventory::CAMERA_BLEND_S.default_value(), shot_slack_m: sf_ui_inventory::STAGE_SHOT_SLACK_M.default_value(), takes_glow: sf_ui_inventory::BODY_TAKES_GLOW.default_value() }
+        Self { blend_s: ol_ui_inventory::CAMERA_BLEND_S.default_value(), shot_slack_m: ol_ui_inventory::STAGE_SHOT_SLACK_M.default_value(), takes_glow: ol_ui_inventory::BODY_TAKES_GLOW.default_value() }
     }
 }
 
@@ -167,26 +167,26 @@ pub fn add(app: &mut App, open_at_start: bool) {
 /// Registers the inventory tunables and binds them: the camera's to [`InventoryCameraSettings`], the Carry view's cell
 /// size to the grids' style.
 pub(crate) fn bind_camera_settings(app: &mut App) {
-    use sf_tunables_bevy::TunablesAppExt;
+    use ol_tunables_bevy::TunablesAppExt;
     app.init_resource::<InventoryCameraSettings>()
         .init_resource::<StageIdleSettings>()
         .init_resource::<InventoryGridStyle>()
         .register_tunables(INVENTORY_TUNABLES);
-    let _ = app.add_tunable(&sf_ui_inventory::CELL_PX).bind_resource(|s: &mut InventoryGridStyle, v| s.quiet_cell = v);
-    let _ = app.add_tunable(&sf_ui_inventory::SCROLL_EASE_S).bind_resource(|s: &mut InventoryGridStyle, v| s.scroll_ease = v);
-    let _ = app.add_tunable(&sf_ui_inventory::REPEAT_DELAY_S).bind_resource(|s: &mut InventoryGridStyle, v| s.repeat[0] = v);
-    let _ = app.add_tunable(&sf_ui_inventory::REPEAT_INTERVAL_S).bind_resource(|s: &mut InventoryGridStyle, v| s.repeat[1] = v);
-    let _ = app.add_tunable(&sf_ui_inventory::DRAG_START_PX).bind_resource(|s: &mut InventoryGridStyle, v| s.drag_start = v);
-    let _ = app.add_tunable(&sf_ui_inventory::BODY_SLACK_PX).bind_resource(|s: &mut InventoryGridStyle, v| s.body_slack = v);
-    let _ = app.add_tunable(&sf_ui_inventory::BODY_TAKES_GLOW).bind_resource(|s: &mut InventoryCameraSettings, v| s.takes_glow = v);
-    let _ = app.add_tunable(&sf_ui_inventory::SLOT_HOVER_S).bind_resource(|s: &mut InventoryGridStyle, v| s.slot_hover = v);
-    let _ = app.add_tunable(&sf_ui_inventory::SCROLL_GLIDE_S).bind_resource(|s: &mut InventoryGridStyle, v| s.scroll_glide = v);
+    let _ = app.add_tunable(&ol_ui_inventory::CELL_PX).bind_resource(|s: &mut InventoryGridStyle, v| s.quiet_cell = v);
+    let _ = app.add_tunable(&ol_ui_inventory::SCROLL_EASE_S).bind_resource(|s: &mut InventoryGridStyle, v| s.scroll_ease = v);
+    let _ = app.add_tunable(&ol_ui_inventory::REPEAT_DELAY_S).bind_resource(|s: &mut InventoryGridStyle, v| s.repeat[0] = v);
+    let _ = app.add_tunable(&ol_ui_inventory::REPEAT_INTERVAL_S).bind_resource(|s: &mut InventoryGridStyle, v| s.repeat[1] = v);
+    let _ = app.add_tunable(&ol_ui_inventory::DRAG_START_PX).bind_resource(|s: &mut InventoryGridStyle, v| s.drag_start = v);
+    let _ = app.add_tunable(&ol_ui_inventory::BODY_SLACK_PX).bind_resource(|s: &mut InventoryGridStyle, v| s.body_slack = v);
+    let _ = app.add_tunable(&ol_ui_inventory::BODY_TAKES_GLOW).bind_resource(|s: &mut InventoryCameraSettings, v| s.takes_glow = v);
+    let _ = app.add_tunable(&ol_ui_inventory::SLOT_HOVER_S).bind_resource(|s: &mut InventoryGridStyle, v| s.slot_hover = v);
+    let _ = app.add_tunable(&ol_ui_inventory::SCROLL_GLIDE_S).bind_resource(|s: &mut InventoryGridStyle, v| s.scroll_glide = v);
     let _ = app
-        .add_tunable(&sf_ui_inventory::CAMERA_BLEND_S)
+        .add_tunable(&ol_ui_inventory::CAMERA_BLEND_S)
         .bind_resource(|s: &mut InventoryCameraSettings, v| s.blend_s = v);
-    let _ = app.add_tunable(&sf_ui_inventory::STAGE_SHOT_SLACK_M).bind_resource(|s: &mut InventoryCameraSettings, v| s.shot_slack_m = v);
-    let _ = app.add_tunable(&sf_ui_inventory::STAGE_IDLE).bind_resource(|s: &mut StageIdleSettings, v| s.on = v);
-    let _ = app.add_tunable(&sf_ui_inventory::STAGE_IDLE_PACE).bind_resource(|s: &mut StageIdleSettings, v| s.pace = v);
+    let _ = app.add_tunable(&ol_ui_inventory::STAGE_SHOT_SLACK_M).bind_resource(|s: &mut InventoryCameraSettings, v| s.shot_slack_m = v);
+    let _ = app.add_tunable(&ol_ui_inventory::STAGE_IDLE).bind_resource(|s: &mut StageIdleSettings, v| s.on = v);
+    let _ = app.add_tunable(&ol_ui_inventory::STAGE_IDLE_PACE).bind_resource(|s: &mut StageIdleSettings, v| s.pace = v);
 }
 
 /// The stage's shot for the Wear view's focused `slot`: the first `inv.framing` row (its own, then the whole body's) whose
@@ -194,11 +194,11 @@ pub(crate) fn bind_camera_settings(app: &mut App) {
 /// `wear_camera::BodyBones`). `None` when no row is left (the caller keeps its last shot).
 #[must_use]
 pub fn framing_shot(db: &RecordDb, slot: Option<&RecordId>, bone: impl Fn(&str) -> Option<Vec3>) -> Option<StageShot> {
-    sf_ui_inventory::framings(db, slot).iter().find_map(|f| shot_of(f, &bone))
+    ol_ui_inventory::framings(db, slot).iter().find_map(|f| shot_of(f, &bone))
 }
 
 /// The shot of one row; `None` without its bone.
-pub(crate) fn shot_of(f: &sf_ui_inventory::FramingDef, bone: impl Fn(&str) -> Option<Vec3>) -> Option<StageShot> {
+pub(crate) fn shot_of(f: &ol_ui_inventory::FramingDef, bone: impl Fn(&str) -> Option<Vec3>) -> Option<StageShot> {
     let (offset, aim) = (Vec3::from(f.offset), Vec3::from(f.aim));
     // The body itself, not the point beside it that puts it on the left.
     let (from, shown) = match &f.bone {
@@ -288,7 +288,7 @@ pub fn icon_path(icon: &str) -> Option<String> {
     }
     let path = icon.replace('\\', "/").to_ascii_lowercase();
     let stem = path.rsplit_once('.').map_or(path.as_str(), |(stem, _)| stem);
-    Some(format!("sf_ui_content://icons/{stem}.dds"))
+    Some(format!("ol_ui_content://icons/{stem}.dds"))
 }
 
 /// The inventory records of `db` (`inv.*`: tabs, categories, sorts, stats), the tabs' GMST ids replaced by the install's
@@ -471,7 +471,7 @@ pub struct CarryRecords<'w> {
     records: Res<'w, ItemRecords>,
     live: Option<Res<'w, LiveRecords>>,
     equip: Option<Res<'w, crate::item_use::PcEquip>>,
-    tunables: Option<Res<'w, sf_tunables_bevy::Tunables>>,
+    tunables: Option<Res<'w, ol_tunables_bevy::Tunables>>,
 }
 
 impl CarryRecords<'_> {
@@ -492,9 +492,9 @@ impl CarryRecords<'_> {
     }
 }
 
-/// Takes out the verbs whose switch is off ([`sf_ui_inventory::VerbRow::needs`]); an unknown switch is off.
-fn offer_switched(data: &mut InventoryData, tunables: Option<&sf_tunables_bevy::Tunables>) {
-    data.offer(|name| tunables.is_some_and(|t| t.id(name).is_some_and(|id| matches!(t.get(id), sf_tunables_bevy::Value::Bool(true)))));
+/// Takes out the verbs whose switch is off ([`ol_ui_inventory::VerbRow::needs`]); an unknown switch is off.
+fn offer_switched(data: &mut InventoryData, tunables: Option<&ol_tunables_bevy::Tunables>) {
+    data.offer(|name| tunables.is_some_and(|t| t.id(name).is_some_and(|id| matches!(t.get(id), ol_tunables_bevy::Value::Bool(true)))));
 }
 
 fn open(commands: &mut Commands, stack: &mut ScreenStackRes, registry: &UiRegistryRes, screen: InventoryScreen) {
@@ -590,7 +590,7 @@ fn reload_data(
     rpg: Res<Rpg>,
     slots: Res<PcSlots>,
     equip: Option<Res<crate::item_use::PcEquip>>,
-    tunables: Option<Res<sf_tunables_bevy::Tunables>>,
+    tunables: Option<Res<ol_tunables_bevy::Tunables>>,
     magic: ItemMagic,
     mut screens: Query<&mut InventoryScreen>,
     mut containers: Query<(&mut ContainerScreen, &OpenContainer)>,
@@ -701,15 +701,15 @@ pub fn sync_open(
 /// screen and on a container's player pane; no sheet or no role leaves the bar hidden (the number alone).
 #[allow(clippy::needless_pass_by_value)] // system parameters
 pub fn feed_capacity(
-    table: Option<Res<sf_stats_bevy::StatTableRes>>,
-    players: Query<(&mw_game_core::player::PlayerCharacter, &sf_stats_bevy::Stats)>,
+    table: Option<Res<ol_stats_bevy::StatTableRes>>,
+    players: Query<(&mw_game_core::player::PlayerCharacter, &ol_stats_bevy::Stats)>,
     mut screens: Query<&mut InventoryScreen>,
     mut containers: Query<&mut ContainerScreen>,
 ) {
     let capacity = table.and_then(|t| {
         let (_, stats) = players.iter().find(|(p, _)| p.key == mw_game_core::player::HOST_KEY)?;
         let view = stats.view(&t.0);
-        Some(f64::from(view.modified(view.role(sf_stats_bevy::sf_stats::Role::CarryCapacity)?)))
+        Some(f64::from(view.modified(view.role(ol_stats_bevy::ol_stats::Role::CarryCapacity)?)))
     });
     for mut screen in &mut screens {
         if screen.view.encumbrance().capacity != capacity {
@@ -798,7 +798,7 @@ pub fn host_containers(
     mut screens: ResMut<ScreenStackRes>,
     sheets: DialogueSheets,
     mut taken: MessageWriter<ItemsTaken>,
-    mut toasts: Option<ResMut<sf_ui_bevy::Toasts>>,
+    mut toasts: Option<ResMut<ol_ui_bevy::Toasts>>,
 ) {
     for event in events.read() {
         let Ok(open) = windows.get(event.screen) else { continue };
@@ -851,7 +851,7 @@ pub(crate) mod tests {
     use std::sync::Arc;
 
     use mw_install::MorrowindInstall;
-    use sf_rpg::ActorKey;
+    use ol_rpg::ActorKey;
 
     use super::*;
 
@@ -859,20 +859,20 @@ pub(crate) mod tests {
     #[test]
     fn every_slot_has_a_layout_row() {
         let mut db = RecordDb::new();
-        sf_ui_inventory::register_kinds(&mut db).unwrap();
+        ol_ui_inventory::register_kinds(&mut db).unwrap();
         let base = db.add_source("t", &[]);
         for file in [
-            include_str!("../../../../superfargoth/base/framework/records/inventory.ron"),
+            include_str!("../../../../openlands/base/framework/records/inventory.ron"),
             include_str!("../../../base/records/inventory.ron"),
         ] {
-            let out = sf_records::apply_record_file(&mut db, base, file, sf_records::RecordFormat::Ron).unwrap();
+            let out = ol_records::apply_record_file(&mut db, base, file, ol_records::RecordFormat::Ron).unwrap();
             assert!(out.errors.is_empty(), "{:?}", out.errors);
         }
         // The "All" entry is not a slot of the table.
         let rows: Vec<_> = InventoryData::from_db(&db).slots.into_iter().filter(|(_, l)| !l.all).collect();
         let table = mw_rpg::slot_table();
         assert!(rows.iter().all(|(id, _)| table.id(id.as_str()).is_some()), "{rows:?}");
-        assert_eq!(rows.len(), (0..=u8::MAX).filter(|i| table.name(sf_rpg::SlotId(*i)).is_some()).count());
+        assert_eq!(rows.len(), (0..=u8::MAX).filter(|i| table.name(ol_rpg::SlotId(*i)).is_some()).count());
     }
 
     use crate::inventory::take_all;
@@ -884,9 +884,9 @@ pub(crate) mod tests {
     /// changes what the camera is asked for, and the rows come out in `order`.
     #[test]
     fn the_camera_tunables_change_the_framing_request() {
-        use sf_tunables_bevy::{SetBy, Tunables, TunablesPlugin};
+        use ol_tunables_bevy::{SetBy, Tunables, TunablesPlugin};
         let mut db = RecordDb::new();
-        sf_ui_inventory::register_kinds(&mut db).unwrap();
+        ol_ui_inventory::register_kinds(&mut db).unwrap();
         let base = db.add_source("t", &[]);
         let rows = r#"
 [[define]]
@@ -902,7 +902,7 @@ kind = "inv.framing"
 id = "a"
 value = { offset = [0.0, 1.5, 3.0], aim = [-0.9, 1.0, 0.0], fov_deg = 40.0, order = 1 }
 "#;
-        let out = sf_records::apply_record_file(&mut db, base, rows, sf_records::RecordFormat::Toml).unwrap();
+        let out = ol_records::apply_record_file(&mut db, base, rows, ol_records::RecordFormat::Toml).unwrap();
         assert!(out.errors.is_empty(), "{:?}", out.errors);
 
         let mut app = App::new();
@@ -922,10 +922,10 @@ value = { offset = [0.0, 1.5, 3.0], aim = [-0.9, 1.0, 0.0], fov_deg = 40.0, orde
         assert!((top.eye - Vec3::new(0.1, 1.8, 1.0)).length() < 1e-6, "{top:?}");
         assert_eq!(framing_shot(&db, Some(&hat), no_bones), Some(first), "a missing bone falls to the next row");
 
-        let blend = app.world().resource::<Tunables>().id_of(&sf_ui_inventory::CAMERA_BLEND_S).unwrap();
+        let blend = app.world().resource::<Tunables>().id_of(&ol_ui_inventory::CAMERA_BLEND_S).unwrap();
         let mut t = app.world_mut().resource_mut::<Tunables>();
         t.write(blend, 0.8_f32, SetBy::Console).unwrap();
-        let size = t.id_of(&sf_ui_inventory::CELL_PX).unwrap();
+        let size = t.id_of(&ol_ui_inventory::CELL_PX).unwrap();
         t.write(size, 120.0_f32, SetBy::Console).unwrap();
         app.update();
         assert!((cell(&app) - 120.0).abs() < 1e-6, "the Carry view's cells follow their tunable");
@@ -934,13 +934,13 @@ value = { offset = [0.0, 1.5, 3.0], aim = [-0.9, 1.0, 0.0], fov_deg = 40.0, orde
 
     /// The game's own inventory rows on top of `db`.
     pub(crate) fn shipped_rows(db: &mut RecordDb) {
-        sf_ui_inventory::register_kinds(db).unwrap();
+        ol_ui_inventory::register_kinds(db).unwrap();
         let base = db.add_source("framework", &[]);
-        let text = include_str!("../../../../superfargoth/base/framework/records/inventory.ron");
-        sf_records::apply_record_file(db, base, text, sf_records::RecordFormat::Ron).unwrap();
-        let base = db.add_source("bevyrrowind", &[base]);
+        let text = include_str!("../../../../openlands/base/framework/records/inventory.ron");
+        ol_records::apply_record_file(db, base, text, ol_records::RecordFormat::Ron).unwrap();
+        let base = db.add_source("scrib", &[base]);
         let text = mw_base::GAME.text("records/inventory.ron");
-        let out = sf_records::apply_record_file(db, base, &text, sf_records::RecordFormat::Ron).unwrap();
+        let out = ol_records::apply_record_file(db, base, &text, ol_records::RecordFormat::Ron).unwrap();
         assert!(out.errors.is_empty(), "{:?}", out.errors);
     }
 
@@ -968,8 +968,8 @@ value = { offset = [0.0, 1.5, 3.0], aim = [-0.9, 1.0, 0.0], fov_deg = 40.0, orde
     #[test]
     fn adding_an_item_to_the_bag_changes_the_players_load() {
         use mw_game_core::player::{HOST_KEY, PlayerCharacter};
-        use sf_stats_bevy::sf_stats::{ApplyCtx, Cause, CauseKind, Inputs, Role, Settle, Sheet, StatDef, StatIdx, StatKind, StatOp, StatOwner, StatTable, TestModel};
-        use sf_stats_bevy::{StatTableRes, Stats};
+        use ol_stats_bevy::ol_stats::{ApplyCtx, Cause, CauseKind, Inputs, Role, Settle, Sheet, StatDef, StatIdx, StatKind, StatOp, StatOwner, StatTable, TestModel};
+        use ol_stats_bevy::{StatTableRes, Stats};
         let mut db = RecordDb::new();
         mw_records::register_kinds(&mut db).unwrap();
         let source = db.add_source("t", &[]);
@@ -985,7 +985,7 @@ value = { offset = [0.0, 1.5, 3.0], aim = [-0.9, 1.0, 0.0], fov_deg = 40.0, orde
         let (rules, inputs, owner) = (TestModel::default().rules(), Inputs::default(), StatOwner::Player(HOST_KEY));
         let mut sheet = Sheet::new(&table);
         let ctx = ApplyCtx { owner, cause: Cause { kind: CauseKind::Rules, source: None, tick: 0 }, inputs: &inputs };
-        assert_eq!(sf_stats_bevy::sf_stats::apply(&table, &rules, &mut sheet, &[StatOp::SetBase { stat: StatIdx(0), value: 50.0 }], &ctx, &mut Vec::new()), 0);
+        assert_eq!(ol_stats_bevy::ol_stats::apply(&table, &rules, &mut sheet, &[StatOp::SetBase { stat: StatIdx(0), value: 50.0 }], &ctx, &mut Vec::new()), 0);
         sheet.settle(&table, &rules, &inputs, Settle::NewCharacter);
 
         let mut app = App::new();
@@ -1008,7 +1008,7 @@ value = { offset = [0.0, 1.5, 3.0], aim = [-0.9, 1.0, 0.0], fov_deg = 40.0, orde
     #[test]
     fn the_carry_view_marks_compares_and_remembers() {
         use bevy_ecs::system::RunSystemOnce;
-        use sf_rpg::StackId;
+        use ol_rpg::StackId;
         let mut db = RecordDb::new();
         mw_records::register_kinds(&mut db).unwrap();
         shipped_rows(&mut db);
@@ -1104,7 +1104,7 @@ value = { offset = [0.0, 1.5, 3.0], aim = [-0.9, 1.0, 0.0], fov_deg = 40.0, orde
         app.insert_resource(mw_game_core::dev_keys::DevKeys { on: true });
         app.update();
         assert_eq!(app.world().resource::<Ran>().0, 1, "no UI at all: the keys work");
-        let mut stack = sf_ui::ScreenStack::default();
+        let mut stack = ol_ui::ScreenStack::default();
         stack.push(&registry, SCREEN).unwrap();
         app.insert_resource(ScreenStackRes(stack));
         app.update();
@@ -1118,7 +1118,7 @@ value = { offset = [0.0, 1.5, 3.0], aim = [-0.9, 1.0, 0.0], fov_deg = 40.0, orde
     fn inventory_class_menus_pause_the_world_and_dialogue_does_not() {
         let registry = mw_boot_bevy::ui_screens::screens();
         for (screen, pauses) in [("inventory", true), ("container", true), ("journal", true), ("journal_page", false), ("dialogue", false), ("trade", false), ("sf.message_box", false)] {
-            let mut stack = sf_ui::ScreenStack::default();
+            let mut stack = ol_ui::ScreenStack::default();
             stack.push(&registry, screen).unwrap();
             assert_eq!(stack.pauses_game(), pauses, "{screen}");
         }
@@ -1130,7 +1130,7 @@ value = { offset = [0.0, 1.5, 3.0], aim = [-0.9, 1.0, 0.0], fov_deg = 40.0, orde
             eprintln!("no Morrowind install detected; skipping");
             return;
         };
-        let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).unwrap().vfs;
+        let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).unwrap().vfs;
         let mut db = mw_records::load(&vfs, &install.game_files()).unwrap().db;
         shipped_rows(&mut db);
         let db = Arc::new(db);
@@ -1150,8 +1150,8 @@ value = { offset = [0.0, 1.5, 3.0], aim = [-0.9, 1.0, 0.0], fov_deg = 40.0, orde
         assert_eq!(ring.info.category.as_str(), "clothing");
         let icon = ring.info.icon.as_deref().unwrap_or_default();
         let dds = std::path::Path::new(icon).extension().is_some_and(|e| e == "dds");
-        assert!(icon.starts_with("sf_ui_content://icons/") && dds, "{icon}");
+        assert!(icon.starts_with("ol_ui_content://icons/") && dds, "{icon}");
         assert_eq!(view.tabs().len(), 5);
-        assert_eq!(icon_path(r"m\Misc_Com_Bottle_01.tga").as_deref(), Some("sf_ui_content://icons/m/misc_com_bottle_01.dds"));
+        assert_eq!(icon_path(r"m\Misc_Com_Bottle_01.tga").as_deref(), Some("ol_ui_content://icons/m/misc_com_bottle_01.dds"));
     }
 }

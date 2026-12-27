@@ -1,6 +1,6 @@
 //! The cached lamp shadows' view of the scene (perf audit 2026-11-11, fix 5; shadow fix F3, BG-72).
 //!
-//! The lamp shadow cache (`sf_sky_bevy::lamp_cache`) bakes static casters into each shadowed lamp
+//! The lamp shadow cache (`ol_sky_bevy::lamp_cache`) bakes static casters into each shadowed lamp
 //! and recaptures a face when a static in it changes. It sees a batch only
 //! as one `GpuBatchedMesh3d` entity (a static caster), not the instances behind
 //! its slots, so this module tells it where they changed: a cell committed
@@ -12,11 +12,11 @@
 //! The diff runs over the resident tables (`SpaceState::tables`) rather than
 //! inside `SceneHook::upload`/`release`, so the residency code stays as it is
 //! and every path that commits or drops a cell is covered by one comparison.
-//! The same diff keeps `sf_world_bevy::BatchedStaticCasters` (each resident cell's shadow-casting
+//! The same diff keeps `ol_world_bevy::BatchedStaticCasters` (each resident cell's shadow-casting
 //! instance spheres) current, so the cache counts a batch only on the lamp faces its instances
 //! meet (shadow fix F4, BG-75); the batch entities carry `IndexedCasterBatch`.
 //! Origin shifts send nothing: the cache removes them from its lamps' positions and the
-//! shift rewrite places the same statics again. Without `sf_world_bevy::StaticCastersPlugin`
+//! shift rewrite places the same statics again. Without `ol_world_bevy::StaticCastersPlugin`
 //! (no `Messages<StaticCastersChanged>`) this is a no-op.
 
 use std::collections::{HashMap, HashSet};
@@ -26,12 +26,12 @@ use bevy_asset::Assets;
 use bevy_ecs::message::Messages;
 use bevy_ecs::prelude::*;
 use bevy_math::{IVec3, Vec3};
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 use bevy_math::Vec4;
-use sf_scene::{Aabb, InstanceFlags, StaticCellTableView};
-use sf_world_bevy::{BatchedStaticCasters, CasterCell, StaticCastersChanged};
-use sf_world::WorldspaceId;
-use sf_world_bevy::WorldOrigin;
+use ol_scene::{Aabb, InstanceFlags, StaticCellTableView};
+use ol_world_bevy::{BatchedStaticCasters, CasterCell, StaticCastersChanged};
+use ol_world::WorldspaceId;
+use ol_world_bevy::WorldOrigin;
 
 use crate::SceneTableAsset;
 use crate::residency::{PromotePlacement, SceneSpaces};
@@ -78,7 +78,7 @@ fn diff_cells<K: Clone + Eq + Hash>(
     changed
 }
 
-/// A cell's shadow-casting instances as `sf_world_bevy::BatchedStaticCasters` lists them.
+/// A cell's shadow-casting instances as `ol_world_bevy::BatchedStaticCasters` lists them.
 pub fn caster_cell(view: &StaticCellTableView<'_>) -> CasterCell {
     let spheres = view
         .instances()
@@ -90,12 +90,12 @@ pub fn caster_cell(view: &StaticCellTableView<'_>) -> CasterCell {
 
 /// The message around `bounds`, placed in the frame of `frame` (the origin's cell).
 pub fn casters_changed(bounds: CellBounds, frame: IVec3) -> StaticCastersChanged {
-    let offset = sf_scene::cell_offset(bounds.origin_cell, WorldPos::new(frame, Vec3::ZERO));
+    let offset = ol_scene::cell_offset(bounds.origin_cell, WorldPos::new(frame, Vec3::ZERO));
     let b = bounds.aabb.translated(offset);
     StaticCastersChanged { min: b.min, max: b.max }
 }
 
-/// `PostUpdate`, after `WorldOriginSystems`, in `sf_world_bevy::StaticCastersReport`:
+/// `PostUpdate`, after `WorldOriginSystems`, in `ol_world_bevy::StaticCastersReport`:
 /// sends a [`StaticCastersChanged`] for each cell of the rendered worldspace
 /// (the origin's; every space while there is no origin) that committed or
 /// streamed out since the last run, and for each cell a placement was promoted out of.

@@ -1,6 +1,6 @@
 //! Storm shape (CW-1, `weather/distant-weather.md` "CW-1 Storm shape"): the
 //! distant precipitation medium shaped by the clouds and integrated analytically.
-//! CPU twin of `far_weather_shaped` in `sf_atmos_bevy`'s `cloud_trace.wesl`.
+//! CPU twin of `far_weather_shaped` in `ol_atmos_bevy`'s `cloud_trace.wesl`.
 //!
 //! - Rain falls under the clouds' thick cores ([`rain_core`]), reaches up into the cloud's
 //!   visible base and thins toward sea level ([`curtain_profile`]).
@@ -65,7 +65,7 @@ pub fn inverse_smoothstep(y: f32) -> f32 {
 }
 
 /// Signed distance (m, positive on the wetter side) to the border of a point whose value sits
-/// at fraction `s` between the local min and max of a map blended by `sf_weather`'s
+/// at fraction `s` between the local min and max of a map blended by `ol_weather`'s
 /// `border_weight` (smoothstep over ±half the band).
 #[must_use]
 pub fn border_distance(s: f32, band_m: f32) -> f32 {
@@ -194,7 +194,7 @@ pub fn integrate(sigma: impl Fn(f32) -> f32, t0: f32, t1: f32, n: u32) -> f32 {
 mod tests {
     use super::*;
 
-    /// `sf_weather::border_weight`'s blend of the wet side (`d` m inside it, negative outside).
+    /// `ol_weather::border_weight`'s blend of the wet side (`d` m inside it, negative outside).
     fn wet_fraction(d: f32, band: f32) -> f32 {
         let t = (d.abs() / (0.5 * band)).clamp(0.0, 1.0);
         0.5 + 0.5 * d.signum() * t * t * (3.0 - 2.0 * t)

@@ -1,16 +1,16 @@
-//! A level's `heat` (superfargoth test-levels.md "Part 2"; heat-haze.md): a [`HeatSource`] at each place it names, under the
+//! A level's `heat` (openlands test-levels.md "Part 2"; heat-haze.md): a [`HeatSource`] at each place it names, under the
 //! level's worldspace. What a source looks like is its record's (`records/heat.ron`), so a saved record shows at once; the level
 //! file itself is read when the level opens. Drawn while `heat.enabled` is on.
 
 use bevy::camera::visibility::RenderLayers;
 use bevy::prelude::*;
-use sf_app_bevy::WorldAlive;
-use sf_coords::WorldPos;
-use sf_heat_bevy::HeatSource;
-use sf_level::{HeatPlace, Level};
-use sf_records::RecordId;
-use sf_world::WorldspaceId;
-use sf_world_bevy::{WorldspaceRegistry, to_grid};
+use ol_app_bevy::WorldAlive;
+use ol_coords::WorldPos;
+use ol_heat_bevy::HeatSource;
+use ol_level::{HeatPlace, Level};
+use ol_records::RecordId;
+use ol_world::WorldspaceId;
+use ol_world_bevy::{WorldspaceRegistry, to_grid};
 
 /// The level's hot places, and where they are.
 #[derive(Resource)]

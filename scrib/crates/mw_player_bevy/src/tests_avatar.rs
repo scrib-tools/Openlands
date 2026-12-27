@@ -4,14 +4,14 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use bevy_time::TimeUpdateStrategy;
-use sf_action::{SlotKey, Tick, WarpOutput};
-use sf_anim::fixtures::{biped, gait, sampled};
-use sf_anim::{ClipRules, CookSettings, Looping, RootPose, cook_clip};
-use sf_anim_bevy::{AnimAsset, AnimTier, Animator};
-use sf_anim_graph::{CompileSource, compile_str};
-use sf_bake::ProductKey;
-use sf_controller::CharacterFrame;
-use sf_controller_bevy::ControllerSettings;
+use ol_action::{SlotKey, Tick, WarpOutput};
+use ol_anim::fixtures::{biped, gait, sampled};
+use ol_anim::{ClipRules, CookSettings, Looping, RootPose, cook_clip};
+use ol_anim_bevy::{AnimAsset, AnimTier, Animator};
+use ol_anim_graph::{CompileSource, compile_str};
+use ol_bake::ProductKey;
+use ol_controller::CharacterFrame;
+use ol_controller_bevy::ControllerSettings;
 
 use super::*;
 use crate::avatar::{AirDebounce, AvatarSlots, PlayerFeed};
@@ -24,7 +24,7 @@ impl CompileSource for Clips {
     fn clip(&mut self, reference: &str) -> Result<(ProductKey, Clip), String> {
         Ok((ProductKey::new("anim.cook", reference), self.0.clone()))
     }
-    fn subgraph(&mut self, _: &str) -> Result<sf_anim_graph::asset::GraphAsset, String> {
+    fn subgraph(&mut self, _: &str) -> Result<ol_anim_graph::asset::GraphAsset, String> {
         Err("none".into())
     }
 }
@@ -68,10 +68,10 @@ fn dressed_spawn_puts_the_player_record_under_the_body_and_no_capsule_mesh() {
         spawn_body(&mut commands, &visual, &keymap, (WorldPos::ORIGIN, 0.0), root, true)
     };
     world.flush();
-    let mut q = world.query_filtered::<(&ChildOf, &sf_character_bevy::Character), With<mw_game_core::player::PlayerAvatar>>();
+    let mut q = world.query_filtered::<(&ChildOf, &ol_character_bevy::Character), With<mw_game_core::player::PlayerAvatar>>();
     let avatars: Vec<_> = q.iter(&world).filter(|(p, _)| p.parent() == body).collect();
     assert_eq!(avatars.len(), 1, "one avatar under the body");
-    let sf_character_bevy::Character::Record { id, .. } = avatars[0].1 else { panic!("a record character") };
+    let ol_character_bevy::Character::Record { id, .. } = avatars[0].1 else { panic!("a record character") };
     assert_eq!(id.as_str(), "player");
     let mut meshes = world.query::<(&ChildOf, &Mesh3d)>();
     assert_eq!(meshes.iter(&world).filter(|(p, _)| p.parent() == body).count(), 0, "no capsule mesh");
@@ -146,14 +146,14 @@ fn mantle_progress_plays_the_slot_then_hands_back() {
         character.output.tick = Tick(tick);
         character.output.warp = Some(WarpOutput { root: RootPose::IDENTITY, progress, settle: false, blend: None });
         let ticks = Some(((progress - 1.0 / 60.0).max(0.0), progress));
-        avatar::traversal(&mut feed, &mut animator, &character, None, &AvatarSlots::default(), ticks, 1.0, sf_action::Layer::Full);
+        avatar::traversal(&mut feed, &mut animator, &character, None, &AvatarSlots::default(), ticks, 1.0, ol_action::Layer::Full);
         animator.update(1.0 / 60.0, AnimTier::A0);
         let time = animator.instance.montage(slot).expect("the mantle plays").time;
         assert!((time - progress).abs() < 1e-3, "playhead {time} follows progress {progress}");
     }
     assert!(feed.traversal().is_some());
     character.output.warp = None;
-    avatar::traversal(&mut feed, &mut animator, &character, None, &AvatarSlots::default(), None, 1.0, sf_action::Layer::Full);
+    avatar::traversal(&mut feed, &mut animator, &character, None, &AvatarSlots::default(), None, 1.0, ol_action::Layer::Full);
     animator.update(1.0 / 60.0, AnimTier::A0);
     assert!(feed.traversal().is_none());
     assert!(animator.instance.montage(slot).is_none(), "back to locomotion");
@@ -174,7 +174,7 @@ fn an_upper_body_move_plays_in_the_upper_slot_on_its_playhead() {
         let playhead = tick as f32 / 60.0;
         character.output.tick = Tick(tick);
         character.output.playhead = playhead;
-        avatar::traversal(&mut feed, &mut animator, &character, None, &AvatarSlots::default(), Some((0.0, 0.0)), 1.0, sf_action::Layer::Upper);
+        avatar::traversal(&mut feed, &mut animator, &character, None, &AvatarSlots::default(), Some((0.0, 0.0)), 1.0, ol_action::Layer::Upper);
         animator.update(1.0 / 60.0, AnimTier::A0);
         let time = animator.instance.montage(upper).expect("the drink plays in the upper slot").time;
         assert!((time - playhead).abs() < 1e-3, "playhead {time} follows the slot's {playhead}");
@@ -184,7 +184,7 @@ fn an_upper_body_move_plays_in_the_upper_slot_on_its_playhead() {
     character.state.started = Tick(20);
     character.output.slot = Some(SlotKey::of("traverse.mantle.waist"));
     character.output.warp = Some(WarpOutput { root: RootPose::IDENTITY, progress: 0.0, settle: false, blend: None });
-    avatar::traversal(&mut feed, &mut animator, &character, None, &AvatarSlots::default(), Some((0.0, 0.0)), 1.0, sf_action::Layer::Full);
+    avatar::traversal(&mut feed, &mut animator, &character, None, &AvatarSlots::default(), Some((0.0, 0.0)), 1.0, ol_action::Layer::Full);
     animator.update(1.0 / 60.0, AnimTier::A0);
     assert!(animator.instance.montage(full).is_some(), "the mantle plays in the full slot");
     assert!(animator.instance.montage(upper).is_none(), "the drink stopped");
@@ -212,7 +212,7 @@ fn a_held_draw_stays_on_its_last_frame_until_the_loose() {
     let mut character = ActionCharacter::new(PLAYER_CHARACTER, ActionState::new(RuleKey::of("draw")), CharacterParams::default());
     let mut show = |character: &mut ActionCharacter, slot: &str, chain: u8, playhead: f32| {
         (character.output.slot, character.output.chain, character.output.playhead) = (Some(SlotKey::of(slot)), chain, playhead);
-        avatar::traversal(&mut feed, &mut animator, character, None, &slots, None, 1.0, sf_action::Layer::Upper);
+        avatar::traversal(&mut feed, &mut animator, character, None, &slots, None, 1.0, ol_action::Layer::Upper);
         animator.update(1.0 / 60.0, AnimTier::A0);
         animator.instance.montage(upper).map(|m| (m.id, m.time))
     };
@@ -238,7 +238,7 @@ fn a_procedural_enter_shows_the_loop_and_the_exit_blends_it_out() {
     let slot = animator.asset.graph.slot("full").expect("full slot");
     let slots = AvatarSlots::new(player_slots().into_iter().chain([POSE.to_owned()]), []);
     let (enter, held, exit) = (SlotKey::of("interact.sit.enter"), SlotKey::of("interact.sit.loop"), SlotKey::of("interact.sit.exit"));
-    let mut aliases = sf_action::SlotAliases::new();
+    let mut aliases = ol_action::SlotAliases::new();
     aliases.bind(held, SlotKey::of(POSE));
     let mut feed = PlayerFeed::default();
     let mut character = ActionCharacter::new(PLAYER_CHARACTER, ActionState::new(RuleKey::of("interact.sit.enter")), CharacterParams::default());
@@ -249,10 +249,10 @@ fn a_procedural_enter_shows_the_loop_and_the_exit_blends_it_out() {
         character.output.slot = Some(key);
         character.output.tick = Tick(tick);
         character.output.warp = Some(WarpOutput { root: RootPose::IDENTITY, progress, settle: false, blend });
-        avatar::traversal(feed, animator, character, Some(&aliases), &slots, Some((progress, progress)), 1.0, sf_action::Layer::Full);
+        avatar::traversal(feed, animator, character, Some(&aliases), &slots, Some((progress, progress)), 1.0, ol_action::Layer::Full);
         animator.update(1.0 / 60.0, AnimTier::A0);
     };
-    let shown = Some(sf_action::PoseBlend { show: Some(held), secs: 0.8 });
+    let shown = Some(ol_action::PoseBlend { show: Some(held), secs: 0.8 });
     for tick in 0..6 {
         play(&mut feed, &mut animator, &mut character, "interact.sit.enter", enter, shown, tick);
         let time = animator.instance.montage(slot).map(|m| m.time);
@@ -264,7 +264,7 @@ fn a_procedural_enter_shows_the_loop_and_the_exit_blends_it_out() {
     play(&mut feed, &mut animator, &mut character, "interact.sit.loop", held, None, 6);
     assert_eq!(animator.instance.montage(slot).map(|m| m.id), id, "the hold carries the shown loop on: no new play");
     character.state.started = Tick(7);
-    play(&mut feed, &mut animator, &mut character, "interact.sit.exit", exit, Some(sf_action::PoseBlend { show: None, secs: 0.8 }), 7);
+    play(&mut feed, &mut animator, &mut character, "interact.sit.exit", exit, Some(ol_action::PoseBlend { show: None, secs: 0.8 }), 7);
     assert!(feed.traversal().is_none(), "the procedural exit hands back to locomotion");
 }
 
@@ -276,17 +276,17 @@ fn an_aliased_seat_slot_plays_its_bound_clip() {
     let slot = animator.asset.graph.slot("full").expect("full slot");
     let slots = AvatarSlots::new(player_slots().into_iter().chain([FRONT.to_owned(), OTHER.to_owned()]), []);
     let enter = SlotKey::of("interact.sit.enter");
-    let mut aliases = sf_action::SlotAliases::new();
+    let mut aliases = ol_action::SlotAliases::new();
     aliases.bind(enter, SlotKey::of(FRONT));
     let mut feed = PlayerFeed::default();
     let mut character = ActionCharacter::new(PLAYER_CHARACTER, ActionState::new(RuleKey::of("loco")), CharacterParams::default());
     character.output.slot = Some(enter);
-    let mut step = |feed: &mut PlayerFeed, animator: &mut Animator, aliases: Option<&sf_action::SlotAliases>, tick: u32| {
+    let mut step = |feed: &mut PlayerFeed, animator: &mut Animator, aliases: Option<&ol_action::SlotAliases>, tick: u32| {
         #[allow(clippy::cast_precision_loss, reason = "small")]
         let progress = tick as f32 / 60.0;
         character.output.tick = Tick(tick);
         character.output.warp = Some(WarpOutput { root: RootPose::IDENTITY, progress, settle: false, blend: None });
-        avatar::traversal(feed, animator, &character, aliases, &slots, Some((progress, progress)), 1.0, sf_action::Layer::Full);
+        avatar::traversal(feed, animator, &character, aliases, &slots, Some((progress, progress)), 1.0, ol_action::Layer::Full);
         animator.update(1.0 / 60.0, AnimTier::A0);
         progress
     };
@@ -311,10 +311,10 @@ fn an_aliased_seat_slot_plays_its_bound_clip() {
 }
 
 /// `AN26c2`: a baked seat clip is timed and rooted under its own name, so the seat rule's slot
-/// reaches both through the character's aliases (`sf_action::Aliased`); a `loop` clip loops.
+/// reaches both through the character's aliases (`ol_action::Aliased`); a `loop` clip loops.
 #[test]
 fn seat_clips_answer_the_aliased_seat_slot() {
-    use sf_action::{Aliased, SlotAliases, SlotSource};
+    use ol_action::{Aliased, SlotAliases, SlotSource};
     const ENTER: &str = "seat.chair.b48.enter.left";
     const LOOP: &str = "seat.chair.b48.loop";
     let families = tests_pose_families::base_families();
@@ -329,7 +329,7 @@ fn seat_clips_answer_the_aliased_seat_slot() {
     }
     // A table station leans with the bar's clips; a counter never sits with a chair's.
     let sets = pose_clip_sets(["seat.chair.b48.loop", "counter.bar.loop"], &families);
-    assert_eq!(sets.resolve_chain("counter.table", 84).and_then(sf_interaction_bevy::SeatSet::seated), Some(SlotKey::of("counter.bar.loop")));
+    assert_eq!(sets.resolve_chain("counter.table", 84).and_then(ol_interaction_bevy::SeatSet::seated), Some(SlotKey::of("counter.bar.loop")));
     assert!(sets.resolve_chain("lean.wall", 0).is_none(), "no wall clips: no lean, never a chair's sit");
     let clip = Arc::new(walk_clip(&biped()));
     let clips = [SlotClip { slot: ENTER.into(), clip: clip.clone() }, SlotClip { slot: LOOP.into(), clip: clip.clone() }];
@@ -340,7 +340,7 @@ fn seat_clips_answer_the_aliased_seat_slot() {
     let with = rules(&clips, None);
     let seen = Aliased { base: &*with.slots, aliases: &aliases };
     let info = seen.slot(enter).expect("the aliased seat slot has a SlotInfo");
-    assert_eq!(info.length, Some(sf_action::ClockTime::from_secs(clip.duration)));
+    assert_eq!(info.length, Some(ol_action::ClockTime::from_secs(clip.duration)));
     let root = seen.root(enter).expect("the aliased seat slot has a root path");
     assert!((root.duration() - clip.duration).abs() < 1e-6, "root {} vs clip {}", root.duration(), clip.duration);
     assert_eq!(with.slots.slot(SlotKey::of(LOOP)).expect("the loop clip is timed").length, None, "a loop clip loops");
@@ -477,7 +477,7 @@ fn a_jump_flags_jumping_with_the_launch_and_clears_on_touchdown() {
 /// false again back on `Ground`.
 #[test]
 fn the_graph_swims_with_the_body() {
-    use sf_controller::MoverMode;
+    use ol_controller::MoverMode;
     let (mut app, player) = app(60);
     app.add_systems(PostUpdate, avatar::feed::<Statics>);
     let animator = app.world_mut().spawn((Animator::new(asset()), Transform::default())).id();
@@ -505,7 +505,7 @@ fn the_graph_swims_with_the_body() {
 /// the clips before it, and the montage hands back when the move ends.
 #[test]
 fn a_clip_chain_plays_each_slot_from_its_own_start() {
-    use sf_action::ClipOutput;
+    use ol_action::ClipOutput;
     let mut animator = Animator::new(asset());
     let slot = animator.asset.graph.slot("full").expect("full slot");
     let slots = AvatarSlots::new(
@@ -524,14 +524,14 @@ fn a_clip_chain_plays_each_slot_from_its_own_start() {
         character.output.slot = Some(SlotKey::of(key));
         character.output.chain = chain;
         character.output.clip = Some(ClipOutput { delta: Vec3::ZERO, yaw: 0.0, progress });
-        avatar::traversal(&mut feed, &mut animator, &character, None, &slots, Some((progress, progress)), 1.0, sf_action::Layer::Full);
+        avatar::traversal(&mut feed, &mut animator, &character, None, &slots, Some((progress, progress)), 1.0, ol_action::Layer::Full);
         animator.update(1.0 / 60.0, AnimTier::A0);
         let time = animator.instance.montage(slot).expect("the attack plays").time;
         assert!((time - local).abs() < 1e-3, "{key}: playhead {time} vs {local}");
         assert_eq!(feed.traversal(), Some(SlotKey::of(key)));
     }
     character.output.clip = None;
-    avatar::traversal(&mut feed, &mut animator, &character, None, &slots, None, 1.0, sf_action::Layer::Full);
+    avatar::traversal(&mut feed, &mut animator, &character, None, &slots, None, 1.0, ol_action::Layer::Full);
     animator.update(1.0 / 60.0, AnimTier::A0);
     assert!(feed.traversal().is_none());
 }
@@ -542,7 +542,7 @@ fn a_clip_chain_plays_each_slot_from_its_own_start() {
 /// warp turns it off.
 #[test]
 fn the_wall_brace_runs_in_plain_locomotion_and_not_under_a_clip_move() {
-    use sf_action::ClipOutput;
+    use ol_action::ClipOutput;
     let (mut app, player) = app(60);
     let stick = action(&mut app, PlayerAction::Stick);
     mock(&mut app, stick, Vec2::Y);
@@ -561,7 +561,7 @@ fn the_wall_brace_runs_in_plain_locomotion_and_not_under_a_clip_move() {
     assert!(!grip::brace_active(&body, &character), "a warp (mantle) owns the arms");
 }
 
-/// FP-1 (superfargoth first-person.md): the camera's view lays the avatar out by role through the
+/// FP-1 (openlands first-person.md): the camera's view lays the avatar out by role through the
 /// real systems (camera rig, `first_person`, the character layer sync), headless: third person
 /// draws every part on the avatar's layers, first person moves the head to the shadow-only layer and keeps body,
 /// arms and held items, and switching back restores them; with the view model on (FP-2) arms and
@@ -569,12 +569,12 @@ fn the_wall_brace_runs_in_plain_locomotion_and_not_under_a_clip_move() {
 #[test]
 fn switching_first_and_third_person_relayers_the_avatar_by_role() {
     use bevy_camera::visibility::RenderLayers;
-    use sf_camera::ViewChoice;
-    use sf_camera_bevy::{PlayerCamera, SfCameraPlugin};
-    use sf_character_bevy::{PartRole, RoleLayers, SfCharacterPlugin, ShadowLayers, ViewCopy, ViewRole};
+    use ol_camera::ViewChoice;
+    use ol_camera_bevy::{PlayerCamera, OlCameraPlugin};
+    use ol_character_bevy::{PartRole, RoleLayers, OlCharacterPlugin, ShadowLayers, ViewCopy, ViewRole};
     let keymap = mw_controls_bevy::keymap();
     let (mut app, player) = tests::app_setup(60, &keymap, |app| {
-        app.add_plugins((AssetPlugin::default(), SfCameraPlugin::<Statics>::default(), SfCharacterPlugin))
+        app.add_plugins((AssetPlugin::default(), OlCameraPlugin::<Statics>::default(), OlCharacterPlugin))
             .init_asset::<Mesh>()
             .init_asset::<StandardMaterial>()
             .init_asset::<bevy_mesh::skinning::SkinnedMeshInverseBindposes>();
@@ -626,13 +626,13 @@ fn switching_first_and_third_person_relayers_the_avatar_by_role() {
 /// depth slice), and a settings change on the camera reaches it. Headless; no rendering judged.
 #[test]
 fn view_copy_material_follows_the_camera_settings() {
-    use sf_camera::{ViewChoice, ViewModelProjection};
-    use sf_camera_bevy::frame::FrameRect;
-    use sf_camera_bevy::{CameraFrame, PlayerCamera, SfCameraPlugin};
-    use sf_character_bevy::{PartRole, SfCharacterPlugin, ViewCopy, ViewModel, ViewModelMaterial, ViewModelPlugin, ViewModelSettings, ViewRole};
+    use ol_camera::{ViewChoice, ViewModelProjection};
+    use ol_camera_bevy::frame::FrameRect;
+    use ol_camera_bevy::{CameraFrame, PlayerCamera, OlCameraPlugin};
+    use ol_character_bevy::{PartRole, OlCharacterPlugin, ViewCopy, ViewModel, ViewModelMaterial, ViewModelPlugin, ViewModelSettings, ViewRole};
     let keymap = mw_controls_bevy::keymap();
     let (mut app, player) = tests::app_setup(60, &keymap, |app| {
-        app.add_plugins((AssetPlugin::default(), SfCameraPlugin::<Statics>::default(), SfCharacterPlugin))
+        app.add_plugins((AssetPlugin::default(), OlCameraPlugin::<Statics>::default(), OlCharacterPlugin))
             .init_asset::<Mesh>()
             .init_asset::<StandardMaterial>()
             .init_asset::<bevy_mesh::skinning::SkinnedMeshInverseBindposes>()
@@ -658,7 +658,7 @@ fn view_copy_material_follows_the_camera_settings() {
         let m = app.world().resource::<Assets<ViewModelMaterial>>().get(&material.0).expect("derived material");
         m.extension
     };
-    let want = |settings: &sf_camera::ComfortSettings| {
+    let want = |settings: &ol_camera::ComfortSettings| {
         let p: ViewModelProjection = settings.view_model_projection();
         ViewModel { fov_scale: p.k, depth: p.depth }
     };
@@ -698,8 +698,8 @@ fn view_copy_material_follows_the_camera_settings() {
 #[test]
 fn avatar_view_per_camera_view_and_fade() {
     use avatar::avatar_view;
-    use sf_camera::ViewChoice;
-    use sf_character_bevy::RoleLayers;
+    use ol_camera::ViewChoice;
+    use ol_character_bevy::RoleLayers;
     for vm in [false, true] {
         assert_eq!(avatar_view(None, vm), (Visibility::Inherited, RoleLayers::world()));
         assert_eq!(avatar_view(Some((ViewChoice::FirstPerson, 1.0)), vm), (Visibility::Inherited, RoleLayers::first_person(vm)));
@@ -713,11 +713,11 @@ fn avatar_view_per_camera_view_and_fade() {
 #[test]
 fn an_avatar_on_a_stage_is_not_drawn_in_the_world_view() {
     use bevy_camera::visibility::RenderLayers;
-    use sf_camera_bevy::{PlayerCamera, SfCameraPlugin};
-    use sf_character_bevy::{OnStage, PartRole, RoleLayers, SfCharacterPlugin, ShadowLayers, ViewRole};
+    use ol_camera_bevy::{PlayerCamera, OlCameraPlugin};
+    use ol_character_bevy::{OnStage, PartRole, RoleLayers, OlCharacterPlugin, ShadowLayers, ViewRole};
     let keymap = mw_controls_bevy::keymap();
     let (mut app, player) = tests::app_setup(60, &keymap, |app| {
-        app.add_plugins((AssetPlugin::default(), SfCameraPlugin::<Statics>::default(), SfCharacterPlugin))
+        app.add_plugins((AssetPlugin::default(), OlCameraPlugin::<Statics>::default(), OlCharacterPlugin))
             .init_asset::<Mesh>()
             .init_asset::<StandardMaterial>()
             .init_asset::<bevy_mesh::skinning::SkinnedMeshInverseBindposes>();
@@ -757,7 +757,7 @@ pub(crate) fn ik_asset_with(op: &str, knee: f32) -> Arc<AnimAsset> {
     let mut src = gait(&skeleton, "walk", 1.0, 1.4, 0.5, 0.6, &[("thigh_l", "foot_l", 0.0), ("thigh_r", "foot_r", 0.5)]);
     for shin in ["shin_l", "shin_r"].into_iter().filter(|_| knee > 0.0) {
         let bent = skeleton.rest()[skeleton.find(shin).unwrap()].rotation * Quat::from_rotation_x(knee);
-        src.tracks.push(sf_anim::SourceTrack { joint: shin.into(), rotation: Some(sampled(1.0, move |_| bent)), ..Default::default() });
+        src.tracks.push(ol_anim::SourceTrack { joint: shin.into(), rotation: Some(sampled(1.0, move |_| bent)), ..Default::default() });
     }
     let rules = ClipRules { looping: Looping::Whole, ..ClipRules::default() };
     let clip = cook_clip(&skeleton, &src, &rules, &CookSettings::default()).unwrap();
@@ -823,7 +823,7 @@ fn probe_walk(at: Vec3, settings: ControllerSettings, secs: f32) -> Vec<ProbeFra
         let drawn = CharacterFrame::new(body.frame_origin.offset(t.translation), Mover::yaw_of(t.rotation));
         let mut a = app.world_mut().get_mut::<Animator>(animator).unwrap();
         a.update(1.0 / 60.0, AnimTier::A0);
-        a.drive.moved = sf_anim::RootDelta::ZERO;
+        a.drive.moved = ol_anim::RootDelta::ZERO;
         let world = |p: Vec3| WorldPos::ORIGIN.delta_f32(drawn.to_world(p));
         let samples = a.drive.ground.iter().map(|s| s.map(|s| (world(s.point), drawn.rotation() * s.normal))).collect();
         let foot_above = foot_joints.map(|j| {
@@ -895,7 +895,7 @@ fn a_load_arriving_on_the_body_respawns_a_fresh_one() {
     let mut app = App::new();
     app.add_message::<TravelArrived>()
         .insert_resource(PlayerVisual { capsule: Handle::default(), nose: Handle::default(), material: Handle::default() })
-        .insert_resource(sf_ui_bevy::UiKeymap(mw_controls_bevy::keymap()))
+        .insert_resource(ol_ui_bevy::UiKeymap(mw_controls_bevy::keymap()))
         .insert_resource(PlayerMode { on: true, paused: false, body: None, last_ground: None })
         .add_systems(Update, respawn_on_load);
     let root = app.world_mut().spawn_empty().id();
@@ -906,7 +906,7 @@ fn a_load_arriving_on_the_body_respawns_a_fresh_one() {
         spawn_body(&mut commands, &visual, &keymap, (WorldPos::ORIGIN, 0.5), root, false)
     };
     app.world_mut().flush();
-    app.world_mut().entity_mut(dead).insert(sf_death_bevy::Dead);
+    app.world_mut().entity_mut(dead).insert(ol_death_bevy::Dead);
     app.world_mut().resource_mut::<PlayerMode>().body = Some(dead);
     let camera = app.world_mut().spawn(PlayerCamera::new(dead)).id();
     let location = Location::new(mw_world::ids::exterior(), WorldPos::ORIGIN);
@@ -914,26 +914,26 @@ fn a_load_arriving_on_the_body_respawns_a_fresh_one() {
     app.world_mut().write_message(TravelArrived { traveler: camera, to: location.clone(), rotation: Quat::IDENTITY, reload: false });
     app.update();
     assert_eq!(app.world().get::<PlayerCamera>(camera).unwrap().follow, dead, "a door arrival keeps the corpse");
-    assert!(app.world().get::<sf_death_bevy::Dead>(dead).is_some());
+    assert!(app.world().get::<ol_death_bevy::Dead>(dead).is_some());
     app.world_mut().write_message(TravelArrived { traveler: camera, to: location.clone(), rotation: Quat::IDENTITY, reload: true });
     app.update();
     let fresh = app.world().get::<PlayerCamera>(camera).unwrap().follow;
     assert_ne!(fresh, dead, "a new body");
     assert!(app.world().get_entity(dead).is_err(), "the dead body is gone");
-    assert!(app.world().get::<PlayerBody>(fresh).is_some() && app.world().get::<sf_death_bevy::Dead>(fresh).is_none());
-    assert!(app.world().get::<sf_death_bevy::DeathCycle>(fresh).is_some(), "armed for the next death");
+    assert!(app.world().get::<PlayerBody>(fresh).is_some() && app.world().get::<ol_death_bevy::Dead>(fresh).is_none());
+    assert!(app.world().get::<ol_death_bevy::DeathCycle>(fresh).is_some(), "armed for the next death");
     assert_eq!(app.world().get::<ChildOf>(fresh).unwrap().parent(), root);
     assert_eq!(app.world().resource::<PlayerMode>().body, Some(fresh));
     // A living body knocked down under a physics layer (held, waiting for a hand-back the load drops) goes too.
     let downed = takeover::Downed { taken: Some(fresh), terminal: false, until: 0 };
-    app.world_mut().entity_mut(fresh).insert((downed, sf_action_bevy::PhysicsHeld));
+    app.world_mut().entity_mut(fresh).insert((downed, ol_action_bevy::PhysicsHeld));
     app.world_mut().write_message(TravelArrived { traveler: camera, to: location, rotation: Quat::IDENTITY, reload: true });
     app.update();
     let again = app.world().get::<PlayerCamera>(camera).unwrap().follow;
     assert_ne!(again, fresh, "a new body for the living one too");
     assert!(app.world().get_entity(fresh).is_err(), "the held body is gone");
     let e = app.world().entity(again);
-    assert!(!e.contains::<takeover::Downed>() && !e.contains::<sf_action_bevy::PhysicsHeld>(), "no hold carried over");
+    assert!(!e.contains::<takeover::Downed>() && !e.contains::<ol_action_bevy::PhysicsHeld>(), "no hold carried over");
     assert_eq!(app.world().resource::<PlayerMode>().body, Some(again));
 }
 
@@ -944,13 +944,13 @@ fn a_move_with_its_own_speed_shows_its_clip() {
     let rule = |id: &str, slots: &str, drive: &str| {
         let ron = format!(r#"[(id: "{id}", kind: Air, category: Landing, slots: [{slots}], drive: Some({drive}), exits: [(on: Spent, to: Loco)])]"#);
         let mut b = RuleSetBuilder::new();
-        b.add_ron(&Origin::Framework, &sf_action::BASE_RULES).add_ron(&Origin::Framework, &ron);
+        b.add_ron(&Origin::Framework, &ol_action::BASE_RULES).add_ron(&Origin::Framework, &ron);
         b.build().expect("the rules build").get(RuleKey::of(id)).expect("the rule").clone()
     };
     let animator = Animator::new(asset());
     let slots = AvatarSlots::default();
     let mut character = ActionCharacter::new(PLAYER_CHARACTER, ActionState::new(RuleKey::of("loco")), CharacterParams::default());
-    let mut shown = |slot: &str, playhead: f32, rule: &sf_action::CompiledRule| {
+    let mut shown = |slot: &str, playhead: f32, rule: &ol_action::CompiledRule| {
         character.output.slot = Some(SlotKey::of(slot));
         character.output.playhead = playhead;
         avatar::driven_clip(rule, &character, &slots, &animator.asset, 0.0)
@@ -963,7 +963,7 @@ fn a_move_with_its_own_speed_shows_its_clip() {
     assert!((d.playhead - expect).abs() < 1e-4 && d.clip == SlotKey::of("traverse.mantle.waist"), "{d:?}, clip {len} s, loops {loops}");
     assert_eq!(shown("air.jump", 0.1, &own), None, "no clip in the graph");
     let plain = rule("zorp", r#""traverse.mantle.waist""#, "Glide(time: Some(0.5))");
-    let plain = sf_action::CompiledRule { rule: sf_action::MoveRule { drive: None, ..plain.rule.clone() }, ..plain };
+    let plain = ol_action::CompiledRule { rule: ol_action::MoveRule { drive: None, ..plain.rule.clone() }, ..plain };
     assert_eq!(shown("traverse.mantle.waist", 0.1, &plain), None, "no drive");
     let names = player_slots();
     for s in ["move.slide.start", "move.slide.loop", "air.land.roll", "wall.run.left", "wall.run.right"] {
@@ -977,12 +977,12 @@ fn a_move_with_its_own_speed_shows_its_clip() {
     feed.driven = Some(avatar::DrivenClip { clip: SlotKey::of("traverse.mantle.waist"), playhead: 0.2 });
     character.output.slot = Some(SlotKey::of("traverse.mantle.waist"));
     for _ in 0..2 {
-        avatar::traversal(&mut feed, &mut animator, &character, None, &slots, Some((0.0, 0.0)), 1.0, sf_action::Layer::Full);
+        avatar::traversal(&mut feed, &mut animator, &character, None, &slots, Some((0.0, 0.0)), 1.0, ol_action::Layer::Full);
         animator.update(1.0 / 60.0, AnimTier::A0);
     }
     assert!((animator.instance.montage(slot).expect("it plays").time - 0.2).abs() < 1e-3);
     feed.driven = None;
-    avatar::traversal(&mut feed, &mut animator, &character, None, &slots, None, 1.0, sf_action::Layer::Full);
+    avatar::traversal(&mut feed, &mut animator, &character, None, &slots, None, 1.0, ol_action::Layer::Full);
     animator.update(1.0 / 60.0, AnimTier::A0);
     assert!(animator.instance.montage(slot).is_none(), "back to locomotion");
 }

@@ -14,12 +14,12 @@ use bevy_transform::components::Transform;
 use bevy_world_serialization::WorldAssetRoot;
 use big_space::prelude::CellCoord;
 use mw_boot_bevy::hot_reload::LiveRecords;
-use sf_combat::projectile::{PROJECTILE_KIND, ProjectileSpec};
-use sf_combat_bevy::projectile::{ClearProjectiles, Projectiles};
-use sf_records::{RecordDb, RecordId};
-use sf_shots_bevy::look::{FlightBody, FlightLook, Warned};
-use sf_world::WorldspaceId;
-use sf_world_bevy::{ActiveWorldspace, WorldspaceRegistry, from_grid};
+use ol_combat::projectile::{PROJECTILE_KIND, ProjectileSpec};
+use ol_combat_bevy::projectile::{ClearProjectiles, Projectiles};
+use ol_records::{RecordDb, RecordId};
+use ol_shots_bevy::look::{FlightBody, FlightLook, Warned};
+use ol_world::WorldspaceId;
+use ol_world_bevy::{ActiveWorldspace, WorldspaceRegistry, from_grid};
 use tes3::esp::{Weapon, WeaponData, WeaponType};
 
 use crate::cast::bolt_look_tests::drawable;

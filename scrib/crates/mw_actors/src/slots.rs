@@ -6,7 +6,7 @@
 //! framework's humanoid defaults where the region matches; Morrowind adds
 //! skirt, wrists, ankles, shield, weapon, and `body` (a creature's whole model).
 
-use sf_character::{BoneSet, HumanoidBone as B, SlotId, SlotRegistry, ViewRole, slot as hs};
+use ol_character::{BoneSet, HumanoidBone as B, SlotId, SlotRegistry, ViewRole, slot as hs};
 use tes3::esp::BodypartId;
 
 /// Slots Morrowind adds to the humanoid defaults.
@@ -118,7 +118,7 @@ pub const FIRST_PERSON: [usize; 11] = [
     prt::SHIELD,
 ];
 
-/// The first-person role of a part slot (superfargoth `docs/specs/first-person.md` "Roles"):
+/// The first-person role of a part slot (openlands `docs/specs/first-person.md` "Roles"):
 /// head, hair and neck are the head (`OpenMW` adds neither head nor hair in first person,
 /// `apps/openmw/mwrender/npcanimation.cpp` `updateParts`, ca5e2576); the [`FIRST_PERSON`]
 /// slots (hands, wrists, forearms, upper arms, pauldrons, shield) are the arms, the parts

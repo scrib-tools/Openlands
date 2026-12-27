@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use glam::DVec2;
 use serde::Deserialize;
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 use crate::book::{ClimateIx, WeatherBook};
 use crate::frame::BORDER_BAND_M;

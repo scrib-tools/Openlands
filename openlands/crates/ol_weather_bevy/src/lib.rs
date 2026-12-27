@@ -1,4 +1,4 @@
-//! Bevy plugin for [`sf_weather`] (weather.md "Canonical technique"; as
+//! Bevy plugin for [`ol_weather`] (weather.md "Canonical technique"; as
 //! built: "WE3 as built").
 //!
 //! Each frame, in `Update` after `SkySystems::Clock` (the fixed tick advanced the clock) and
@@ -6,16 +6,16 @@
 //!
 //! 1. [`WeatherSystems::Evaluate`]: the game clock ([`GameClock`]) and the
 //!    camera's climates ([`WeatherSite`], written by the app: it knows its
-//!    world's regions) go through [`sf_weather::evaluate_into`] into
+//!    world's regions) go through [`ol_weather::evaluate_into`] into
 //!    [`CurrentWeather`]. The weather is a pure function of the records, the
 //!    seed and overrides ([`WorldWeather`]), the clock and the site, so a
 //!    host that replicates those three replicates the weather.
 //! 2. [`WeatherSystems::Apply`]: the frame drives the sky medium (haze,
-//!    dust, dust tint on `sf_sky_bevy::WeatherState`; [`WeatherOverrides`]
+//!    dust, dust tint on `ol_sky_bevy::WeatherState`; [`WeatherOverrides`]
 //!    pins either; plus the cloud cover and its dimming), the clouds
-//!    (`sf_atmos_bevy::Clouds`: the blended layer and its wind), the fog
-//!    (`sf_atmos_bevy::Fog`: height fog, banks, albedo; the renderer's look
-//!    fields stay) and the wind field (`sf_wind_bevy::WindField`: the ground
+//!    (`ol_atmos_bevy::Clouds`: the blended layer and its wind), the fog
+//!    (`ol_atmos_bevy::Fog`: height fog, banks, albedo; the renderer's look
+//!    fields stay) and the wind field (`ol_wind_bevy::WindField`: the ground
 //!    wind target and one radial source per storming climate). Every term is
 //!    a blend of the presets' (each channel on its own transition window), so
 //!    a weather change glides: no pops.
@@ -23,16 +23,16 @@
 //! Distant weather (`WE4c`): with a [`WorldWeatherMap`] (the app's region raster), the same
 //! system set also refreshes the world weather map each frame (every
 //! climate's row and the window around the camera) and mirrors it into
-//! `sf_atmos_bevy::CloudWeatherMap`, so distant regions show their own
+//! `ol_atmos_bevy::CloudWeatherMap`, so distant regions show their own
 //! clouds; the app takes the camera's [`WeatherSite`] from
 //! [`WorldWeatherMap::site_at`], so near and far agree.
 //!
-//! Part 2b (`fx`): precipitation into `sf_precip_bevy::Precip` (when the
+//! Part 2b (`fx`): precipitation into `ol_precip_bevy::Precip` (when the
 //! host draws it), the lightning flash (a directional light, cloud glow)
 //! and [`WeatherSound`] messages (loops; thunder delayed by distance / 343).
 //!
 //! Where it lands (`landing`, particles.md "Rain on the ground"): the effects a precipitation kind names, asked for with
-//! `sf_fx::FxRequest` around the eye (`weather.precip.landing`, off).
+//! `ol_fx::FxRequest` around the eye (`weather.precip.landing`, off).
 //!
 //! Leaves (`leaves`, fall-leaves.md): what the wind shakes loose from the crowns a host lists (`fx.leaves.enabled`, off).
 //!
@@ -46,18 +46,18 @@ use bevy_app::{App, Plugin, Update};
 use bevy_ecs::prelude::*;
 use bevy_math::{DVec2, Vec2};
 use bevy_platform::time::Instant;
-use sf_atmos_bevy::sf_atmos::{CloudWeather, FogBanks, FogLayer, FogSettings};
-use sf_diag_bevy::DiagCounters;
-use sf_sky_bevy::{GameClock, SkyConfig, SkySystems};
-use sf_weather::{ClimateIx, ClimateRaster, MAP_SIZE, PatchScale, Site, WeatherBook, WeatherFrame, WeatherInput, WeatherMap, WeatherState, evaluate_into};
-use sf_wind_bevy::WindField;
-use sf_wind_bevy::sf_wind::{Wind, WindSourceId};
-use sf_tunables::{AnyDef, Def, Group, Lifetime, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_atmos_bevy::ol_atmos::{CloudWeather, FogBanks, FogLayer, FogSettings};
+use ol_diag_bevy::DiagCounters;
+use ol_sky_bevy::{GameClock, SkyConfig, SkySystems};
+use ol_weather::{ClimateIx, ClimateRaster, MAP_SIZE, PatchScale, Site, WeatherBook, WeatherFrame, WeatherInput, WeatherMap, WeatherState, evaluate_into};
+use ol_wind_bevy::WindField;
+use ol_wind_bevy::ol_wind::{Wind, WindSourceId};
+use ol_tunables::{AnyDef, Def, Group, Lifetime, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
 use smallvec::SmallVec;
 
-pub use sf_surface;
-pub use sf_weather;
+pub use ol_surface;
+pub use ol_weather;
 
 mod fx;
 mod landing;
@@ -163,7 +163,7 @@ pub const PATCH_SPEED: Def<f32> = def!(float "weather.patches.speed" = 1.0)
     .group(Group::Sky)
     .lifetime(Lifetime::Live);
 
-/// `weather.patches.land` ([`MOVING`]): x what the land does to the drifting patches (`sf_weather::GroundEffect`).
+/// `weather.patches.land` ([`MOVING`]): x what the land does to the drifting patches (`ol_weather::GroundEffect`).
 pub const PATCH_LAND: Def<f32> = def!(float "weather.patches.land" = 1.0)
     .range(0.0, 2.0)
     .unit(Unit::Ratio)
@@ -225,7 +225,7 @@ pub use lightning::{
     FLASH_MAX, LIGHTNING_GLOW, LIGHTNING_GLOW_HEIGHT, LIGHTNING_LUX, LIGHTNING_NEAR_M, LightningFlash, LightningLight, LightningLook, LiveStrike, MAX_FLASHES,
     REDUCED, REDUCED_FLASHES, REDUCED_LEVEL, RibbonView, StrikeGroundLand, lightning_direction, near_factor, ribbons, white_lux,
 };
-pub use sf_precip_bevy;
+pub use ol_precip_bevy;
 
 /// Longest stretch of game time one frame evaluates lightning over, game
 /// hours: a clock jump (sleep, wait, time-lapse) skips strikes instead of
@@ -310,7 +310,7 @@ impl WindPin {
 }
 
 /// Texel size of the world weather map, meters: a quarter of the default
-/// border band (`sf_weather::BORDER_BAND_M`, 256 m), so the band spans 4
+/// border band (`ol_weather::BORDER_BAND_M`, 256 m), so the band spans 4
 /// texels; the 256² window covers 16.4 km around the camera.
 pub const MAP_TEXEL_M: f64 = 64.0;
 
@@ -318,7 +318,7 @@ pub const MAP_TEXEL_M: f64 = 64.0;
 /// region raster and every climate's row. The app inserts it per worldspace
 /// and writes `camera` (absolute world X, Z, meters) each frame; the plugin
 /// refreshes it after `evaluate` (in [`WeatherSystems::Evaluate`]) and
-/// mirrors it into `sf_atmos_bevy::CloudWeatherMap` (CPU texels off: the
+/// mirrors it into `ol_atmos_bevy::CloudWeatherMap` (CPU texels off: the
 /// GPU resolves the window).
 #[derive(Resource)]
 pub struct WorldWeatherMap {
@@ -327,7 +327,7 @@ pub struct WorldWeatherMap {
     pub camera: Option<DVec2>,
     /// The worldspace the raster covers (its record id): with it, surface weather keeps snow
     /// and ash cover per 32 m cell there ([`WorldSurface`]).
-    pub worldspace: Option<sf_records::RecordId>,
+    pub worldspace: Option<ol_records::RecordId>,
 }
 
 impl WorldWeatherMap {
@@ -339,7 +339,7 @@ impl WorldWeatherMap {
 
     /// Names the worldspace the raster covers (surface cover cells).
     #[must_use]
-    pub fn with_worldspace(mut self, worldspace: sf_records::RecordId) -> Self {
+    pub fn with_worldspace(mut self, worldspace: ol_records::RecordId) -> Self {
         self.worldspace = Some(worldspace);
         self
     }
@@ -426,11 +426,11 @@ impl Plugin for WeatherPlugin {
                     fx::emit_cues,
                 )
                     .in_set(WeatherSystems::Apply)
-                    .before(sf_precip_bevy::PrecipSystems),
+                    .before(ol_precip_bevy::PrecipSystems),
             );
         // After who draws the drops: only then is it settled whether any fall here (`Precip::enabled`, the host's word).
-        app.add_message::<sf_fx::FxRequest>()
-            .add_systems(Update, landing::play.after(WeatherSystems::Apply).after(sf_precip_bevy::PrecipSystems));
+        app.add_message::<ol_fx::FxRequest>()
+            .add_systems(Update, landing::play.after(WeatherSystems::Apply).after(ol_precip_bevy::PrecipSystems));
         let _read_where_used = app.add_tunable(&PRECIP_LANDING);
         leaves_resources(app);
         app.add_systems(Update, leaves::shed.after(WeatherSystems::Apply));
@@ -453,13 +453,13 @@ impl Plugin for WeatherPlugin {
 
 /// What `leaves` reads: the crowns, the season of a panel, its tunables.
 fn leaves_resources(app: &mut App) {
-    app.init_resource::<sf_fx::SheddingCrowns>().init_resource::<SeasonPin>();
-    let _read_where_used = app.add_tunable(&sf_fx::FX_LEAVES);
-    let _read_where_used = app.add_tunable(&sf_fx::FX_LEAVES_SEASONS);
-    let _read_where_used = app.add_tunable(&sf_fx::FX_LEAVES_AMOUNT);
-    let _read_where_used = app.add_tunable(&sf_fx::FX_LEAVES_REACH_M);
-    let _read_where_used = app.add_tunable(&sf_fx::FX_LEAVES_MAX_CROWNS);
-    let _read_where_used = app.add_tunable(&sf_fx::FX_LEAVES_MAX);
+    app.init_resource::<ol_fx::SheddingCrowns>().init_resource::<SeasonPin>();
+    let _read_where_used = app.add_tunable(&ol_fx::FX_LEAVES);
+    let _read_where_used = app.add_tunable(&ol_fx::FX_LEAVES_SEASONS);
+    let _read_where_used = app.add_tunable(&ol_fx::FX_LEAVES_AMOUNT);
+    let _read_where_used = app.add_tunable(&ol_fx::FX_LEAVES_REACH_M);
+    let _read_where_used = app.add_tunable(&ol_fx::FX_LEAVES_MAX_CROWNS);
+    let _read_where_used = app.add_tunable(&ol_fx::FX_LEAVES_MAX);
 }
 
 /// Sets the book's [`FOG_VALLEY`] switch; a hot reload brings a new book, so it is compared every frame.
@@ -519,12 +519,12 @@ fn evaluate(
     let current = &mut *current;
     evaluate_into(&records.0, &world.0, &input, &mut current.frame);
     // World-anchored strikes (WE4e) replace the camera-relative ones.
-    let ground = sf_weather::StrikeGround { land: strike_land.as_deref().map(|l| &*l.0), cloud_base_lift_m: overrides.cloud_base_lift_m };
+    let ground = ol_weather::StrikeGround { land: strike_land.as_deref().map(|l| &*l.0), cloud_base_lift_m: overrides.cloud_base_lift_m };
     if let Some(m) = world_map.as_deref()
         && let Some(cam) = m.camera
     {
         let mut out = Vec::new();
-        sf_weather::world_strikes(&records.0, &world.0, m.map.raster(), &ground, cam, prev, hours, &mut out);
+        ol_weather::world_strikes(&records.0, &world.0, m.map.raster(), &ground, cam, prev, hours, &mut out);
         out.sort_by(|a, b| a.time.total_cmp(&b.time));
         current.frame.lightning = out;
     }
@@ -532,7 +532,7 @@ fn evaluate(
     if let Some((climate, _)) = site.climates.iter().max_by(|a, b| a.1.total_cmp(&b.1)) {
         let cam = world_map.as_deref().and_then(|m| m.camera).unwrap_or_default();
         for c in calls.read() {
-            let strike = sf_weather::called_strike(&records.0, &world.0, &ground, *climate, cam, hours, (c.at, c.altitude), c.seed);
+            let strike = ol_weather::called_strike(&records.0, &world.0, &ground, *climate, cam, hours, (c.at, c.altitude), c.seed);
             current.frame.lightning.push(strike);
         }
     }
@@ -543,7 +543,7 @@ fn evaluate(
     stats.last_ms = ms;
     stats.mean_ms += 0.05 * (ms - stats.mean_ms);
     if let Some(c) = counters {
-        let unit = sf_diag_bevy::sf_diag::unit::MS;
+        let unit = ol_diag_bevy::ol_diag::unit::MS;
         c.add_named("weather/eval/ms", unit, f64::from(ms));
         #[expect(clippy::cast_precision_loss, reason = "a handful of strikes")]
         c.add_named(
@@ -563,7 +563,7 @@ fn update_map(
     records: Res<WeatherRecords>,
     world: Res<WorldWeather>,
     map: Option<ResMut<WorldWeatherMap>>,
-    clouds: Option<ResMut<sf_atmos_bevy::CloudWeatherMap>>,
+    clouds: Option<ResMut<ol_atmos_bevy::CloudWeatherMap>>,
     (overrides, scale): (Res<WeatherOverrides>, Res<WeatherLookScale>),
     counters: Option<Res<DiagCounters>>,
 ) {
@@ -578,7 +578,7 @@ fn update_map(
     clouds.set_fog_scale(overrides.fog_scale.unwrap_or(1.0) * scale.fog);
     clouds.sync(&map.map, update);
     if let Some(c) = counters {
-        c.add_named("weather/map/ms", sf_diag_bevy::sf_diag::unit::MS, t0.elapsed().as_secs_f64() * 1000.0);
+        c.add_named("weather/map/ms", ol_diag_bevy::ol_diag::unit::MS, t0.elapsed().as_secs_f64() * 1000.0);
     }
 }
 
@@ -591,7 +591,7 @@ fn apply_sky(
     current: Res<CurrentWeather>,
     overrides: Res<WeatherOverrides>,
     scale: Res<WeatherLookScale>,
-    sky: Option<ResMut<sf_sky_bevy::WeatherState>>,
+    sky: Option<ResMut<ol_sky_bevy::WeatherState>>,
 ) {
     let Some(mut sky) = sky else { return };
     if !current.valid {
@@ -634,11 +634,11 @@ fn apply_sky(
 fn apply_clouds(
     current: Res<CurrentWeather>,
     overrides: Res<WeatherOverrides>,
-    clouds: Option<ResMut<sf_atmos_bevy::Clouds>>,
+    clouds: Option<ResMut<ol_atmos_bevy::Clouds>>,
     records: Res<WeatherRecords>,
-    shape: Option<ResMut<sf_atmos_bevy::CloudShape2>>,
-    (forms, map): (Option<ResMut<sf_atmos_bevy::CloudForms>>, Option<Res<WorldWeatherMap>>),
-    sky: Option<Res<sf_sky_bevy::CurrentSky>>,
+    shape: Option<ResMut<ol_atmos_bevy::CloudShape2>>,
+    (forms, map): (Option<ResMut<ol_atmos_bevy::CloudForms>>, Option<Res<WorldWeatherMap>>),
+    sky: Option<Res<ol_sky_bevy::CurrentSky>>,
 ) {
     // The genus table (CL-7) follows the book, which a records reload swaps.
     if let Some(mut shape) = shape {
@@ -674,7 +674,7 @@ fn apply_clouds(
     // How the deck meets the light, the sun's height and `sky.breaks.enabled` counted in.
     if let Some(sky) = sky {
         let (deck, s) = (sky.0.deck, &clouds.settings);
-        let light = sf_atmos_bevy::sf_atmos::deck::DeckLight { sun: deck.sun, breaks: deck.breaks };
+        let light = ol_atmos_bevy::ol_atmos::deck::DeckLight { sun: deck.sun, breaks: deck.breaks };
         if (s.deck, s.look.shadow_strength) != (light, deck.shadow) {
             (clouds.settings.deck, clouds.settings.look.shadow_strength) = (light, deck.shadow);
         }
@@ -701,8 +701,8 @@ fn apply_fog(
     current: Res<CurrentWeather>,
     overrides: Res<WeatherOverrides>,
     scale: Res<WeatherLookScale>,
-    sky: Option<Res<sf_sky_bevy::CurrentSky>>,
-    fog: Option<ResMut<sf_atmos_bevy::Fog>>,
+    sky: Option<Res<ol_sky_bevy::CurrentSky>>,
+    fog: Option<ResMut<ol_atmos_bevy::Fog>>,
 ) {
     let Some(mut fog) = fog else { return };
     if !current.valid {
@@ -745,7 +745,7 @@ pub fn fog_settings(frame: &FogSettings, scale: f32, look: &FogSettings) -> FogS
         ambient: frame.ambient,
         wind: frame.wind,
         local: frame.local,
-        valley: sf_atmos_bevy::sf_atmos::ValleyFog { density: frame.valley.density * scale, ..frame.valley },
+        valley: ol_atmos_bevy::ol_atmos::ValleyFog { density: frame.valley.density * scale, ..frame.valley },
         ..*look
     }
 }
@@ -787,7 +787,7 @@ fn apply_wind(
                 source.strength = strength;
             }
         } else {
-            let source = sf_wind_bevy::sf_wind::WindSource {
+            let source = ol_wind_bevy::ol_wind::WindSource {
                 strength,
                 duration: None,
                 ..s.source
@@ -800,7 +800,7 @@ fn apply_wind(
     if let Some(c) = counters {
         c.add_named(
             "weather/apply/ms",
-            sf_diag_bevy::sf_diag::unit::MS,
+            ol_diag_bevy::ol_diag::unit::MS,
             t0.elapsed().as_secs_f64() * 1000.0,
         );
     }

@@ -19,8 +19,8 @@ use bevy_ecs::prelude::*;
 use bevy_transform::TransformSystems;
 use bevy_ui::UiSystems;
 use bevy_ui_render::UiMaterialPlugin;
-use sf_character_bevy::StageCopySystems;
-use sf_tunables_bevy::TunablesAppExt;
+use ol_character_bevy::StageCopySystems;
+use ol_tunables_bevy::TunablesAppExt;
 
 #[cfg(test)]
 mod gpu_tests;
@@ -42,7 +42,7 @@ pub use tunables::TUNABLES;
 #[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct StageSystems;
 
-/// Draws every [`StageView`]. Needs `sf_character_bevy`'s plugin for the copies, and `sf_picture_bevy`'s to know when
+/// Draws every [`StageView`]. Needs `ol_character_bevy`'s plugin for the copies, and `ol_picture_bevy`'s to know when
 /// they can be drawn (without it: after `stage.settle_frames`).
 pub struct StagePlugin;
 
@@ -71,13 +71,13 @@ mod tests {
     use bevy::prelude::*;
     use bevy_math::Vec2;
     use bevy_ui::ComputedNode;
-    use sf_character_bevy::{OnStage, StageCopy};
-    use sf_picture_bevy::{DrawProbe, LightSet};
+    use ol_character_bevy::{OnStage, StageCopy};
+    use ol_picture_bevy::{DrawProbe, LightSet};
 
     use super::*;
 
     /// The first picture, an equip and a resize each wait for the probe, the old picture staying on the node; the node gone,
-    /// nothing is left. The copies are made by hand here (`sf_character_bevy` tests its own).
+    /// nothing is left. The copies are made by hand here (`ol_character_bevy` tests its own).
     #[test]
     fn a_change_keeps_the_old_picture_until_the_new_one_is_whole_and_closing_leaves_nothing() {
         let mut app = App::new();
@@ -92,7 +92,7 @@ mod tests {
         let part = |world: &mut World| world.spawn((StageCopy, Visibility::Visible, ChildOf(body))).id();
         let shirt = part(world);
         let shot = StageShot { eye: Vec3::new(0.0, 1.0, 3.0), shown: Vec3::Y, aim: Vec3::Y, fov_deg: 40.0 };
-        let lights = LightSet::from_tunables(&sf_tunables::Tunables::default());
+        let lights = LightSet::from_tunables(&ol_tunables::Tunables::default());
         let view = StageView { subject: body, shot, blend_s: 0.4, lights, glow: LinearRgba::WHITE, glow_scale: Vec2::ONE, frame: Vec2::new(2.0, 1.0) };
         let sized = |x: f32| ComputedNode { size: Vec2::new(x, 720.0), ..ComputedNode::DEFAULT };
         let node = world.spawn((view, sized(640.0))).id();
@@ -133,9 +133,9 @@ mod tests {
     /// A shaped person instead of a character: the view gets its picture, and another shape is a change like an equip.
     #[test]
     fn a_human_on_stage_gets_its_picture_and_keeps_it_until_the_next_shape_is_whole() {
-        use sf_character_bevy::SfCharacterPlugin;
-        use sf_human_bevy::sf_human::HumanShape;
-        use sf_human_bevy::{Human, HumanBody, HumanPlugin, HumanSettings};
+        use ol_character_bevy::OlCharacterPlugin;
+        use ol_human_bevy::ol_human::HumanShape;
+        use ol_human_bevy::{Human, HumanBody, HumanPlugin, HumanSettings};
 
         let mut app = App::new();
         app.add_plugins((MinimalPlugins, AssetPlugin::default(), TransformPlugin))
@@ -145,7 +145,7 @@ mod tests {
             .init_asset::<bevy::mesh::skinning::SkinnedMeshInverseBindposes>()
             .init_asset::<StageMaterial>()
             .init_resource::<DrawProbe>()
-            .add_plugins((SfCharacterPlugin, HumanPlugin));
+            .add_plugins((OlCharacterPlugin, HumanPlugin));
         add_systems(&mut app);
         // The switch's own default comes with the first frame.
         app.update();
@@ -162,7 +162,7 @@ mod tests {
         };
         let who = app.world_mut().spawn(Human::default()).id();
         let shot = StageShot { eye: Vec3::new(0.0, 1.0, 3.0), shown: Vec3::Y, aim: Vec3::Y, fov_deg: 40.0 };
-        let lights = LightSet::from_tunables(&sf_tunables::Tunables::default());
+        let lights = LightSet::from_tunables(&ol_tunables::Tunables::default());
         let view = StageView { subject: who, shot, blend_s: 0.4, lights, glow: LinearRgba::WHITE, glow_scale: Vec2::ONE, frame: Vec2::ONE };
         let node = app.world_mut().spawn((view, ComputedNode { size: Vec2::new(640.0, 720.0), ..ComputedNode::DEFAULT })).id();
         let picture = |app: &App| app.world().get::<StagePicture>(node).unwrap().image().cloned();

@@ -1,10 +1,10 @@
 // Synthetic test level (docs/specs/test-levels.md, "Grip lab"; OU5a, owner check IN-OU-grip): one prop of each
-// object-use class (`bevyrrowind/base/records/object_use.ron`) on a greybox table, the chair and the stool beside it, and
+// object-use class (`scrib/base/records/object_use.ron`) on a greybox table, the chair and the stool beside it, and
 // one NPC from the real records that fetches the bucket and hands it to the player (kit button, `grip-lab.kit.ron`).
 // No clips: the holding code and the guessed grips only; the owner edits object_use.ron while the lab runs and the
 // kit's toast confirms each reload. Meters, y up, x east, z south; yaw in degrees, 0 faces -z; `at` = footprint
 // center at the bottom. The player starts at `start` facing the table (third person). Open with
-// `bevyrrowind scene level-grip-lab`.
+// `scrib scene level-grip-lab`.
 (
     name: "grip-lab",
     description: "Grip lab: a cup, a bottle, a book, a repair hammer, a bucket and a broom on a table, a chair and a stool beside it, and Fargoth to fetch the bucket for the player",

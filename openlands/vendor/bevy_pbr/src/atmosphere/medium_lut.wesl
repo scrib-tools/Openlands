@@ -1,4 +1,4 @@
-// superfargoth patch (own, P1b: combined medium LUTs on the GPU). Writes the stock combined
+// openlands patch (own, P1b: combined medium LUTs on the GPU). Writes the stock combined
 // medium LUTs from the per-term unit LUTs (`medium.rs` `MediumLutData`) and the live
 // coefficients (`Atmosphere::medium_scattering` / `medium_absorption`, term x scale), so the
 // raymarching shaders sample one texel per lookup like stock Bevy (`functions.wesl`

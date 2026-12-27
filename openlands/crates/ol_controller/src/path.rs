@@ -1,12 +1,12 @@
-//! Path following for NPCs until `sf_ai` owns the intent (M7). The
+//! Path following for NPCs until `ol_ai` owns the intent (M7). The
 //! framework follows a polyline; adapters supply the paths (their named
 //! scaffold, e.g. `PathWalkScaffold`, turns authored path data into
 //! [`PathNode`]s).
 
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
-use sf_anim::spring::halflife_to_damping;
-use sf_coords::WorldPos;
+use ol_anim::spring::halflife_to_damping;
+use ol_coords::WorldPos;
 
 use crate::intent::{Gait, LocomotionIntent, StopAhead};
 use crate::motion::{SpringParams, spring_character};

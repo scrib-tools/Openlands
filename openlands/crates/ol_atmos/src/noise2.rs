@@ -3,7 +3,7 @@
 //!
 //! Ported from cloudscape, <https://github.com/Fishypants/cloudscape>, `index.html` at commit
 //! `3bd765e12016e016c66c17efe46278ca639da3a3` (MIT, Copyright (c) 2026 Michael Cook; entry in
-//! `superfargoth/THIRD_PARTY_NOTICES.md`): `pcg3d` / `hash33` (lines 254-261), `NOISE_LIB`
+//! `openlands/THIRD_PARTY_NOTICES.md`): `pcg3d` / `hash33` (lines 254-261), `NOISE_LIB`
 //! (`perlinP`, `worleyP`, `alligatorP`, `cellNoise`, 547-596), `FS_SHAPE` (597-610), `FS_DETAIL`
 //! (612-621) and `FS_CURL` (637-653). Changes: Rust on the CPU instead of one fragment-shader pass
 //! per slice (same formulas in `f32`, same texel centres, so seed-free and identical by

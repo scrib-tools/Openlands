@@ -1,4 +1,4 @@
-//! Pose-match survey (BG-265, `sf_anim` `pose_match.rs`): measurement only, no limits.
+//! Pose-match survey (BG-265, `ol_anim` `pose_match.rs`): measurement only, no limits.
 //!
 //! Every candidate of every slot that names the clips it joins (`starts_from`, `ends_on` in the sources manifest), cooked
 //! the bake's way onto every skeleton that plays the humanoid graph, without the match and with it (refusals off, so a
@@ -22,7 +22,7 @@ use mw_bake::anim::{HumanoidTarget, cook_library_clip_report};
 use mw_bake::sources::AnimSources;
 use mw_graphs::sources::{Candidate, SourcesManifest};
 use rayon::prelude::*;
-use sf_anim::{Clip, ClipRules, LocalPose, ModelPose, PoseMatch, local_to_model};
+use ol_anim::{Clip, ClipRules, LocalPose, ModelPose, PoseMatch, local_to_model};
 
 use super::foot_lock_survey::{batch_slots, feet, skate, targets};
 

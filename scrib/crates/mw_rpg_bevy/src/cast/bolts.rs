@@ -1,5 +1,5 @@
-//! Target spells in flight (superfargoth combat-delivery.md "C8a, first slice"): the target entries of a cast leave as one
-//! bolt, fly on [`sf_combat_bevy::projectile`] and land on the character it hits.
+//! Target spells in flight (openlands combat-delivery.md "C8a, first slice"): the target entries of a cast leave as one
+//! bolt, fly on [`ol_combat_bevy::projectile`] and land on the character it hits.
 //!
 //! - **Switch**: `magic.bolt.enabled`, off in the game until the owner has passed it. Off, a spell of target entries alone is
 //!   not offered ([`super::readied::leaves_as`]) and what is launched all the same is logged and dropped. What is in the air
@@ -20,7 +20,7 @@
 //!   Morrowind, spares them. A bolt that runs out in the air or is cleared bursts nowhere (`OpenMW` `mwworld/projectilemanager.cpp`
 //!   `cleanupMagicBolt`: only a hit or water sets one off).
 //! - **Fields** ([`field_of`], [`land_fields`]): a source whose way is round the caster, a cone, a beam or a point aimed at
-//!   (superfargoth magic.md "Travel shapes") strikes on the tick it leaves; everyone in it gets each entry whose own area
+//!   (openlands magic.md "Travel shapes") strikes on the tick it leaves; everyone in it gets each entry whose own area
 //!   reaches them. The same switch, start and aim as a bolt; round the caster from the middle of the body.
 //! - **The world** ([`super::world`]): what a bolt strikes, body or not, is told what arrives there.
 //! - **Clear** ([`clear_on_travel`]): a door, a trip or a load (all arrive as `TravelArrived`, also in the same worldspace) and
@@ -41,27 +41,27 @@ use mw_game_core::player::{HOST_KEY, PlayerBody};
 use mw_player_bevy::vitals::CombatSheet;
 use mw_walkers_bevy::physics::Dead;
 use mw_walkers_bevy::walkers::ActorSpace;
-use sf_action::CharacterId;
-use sf_action_bevy::{ActionBody, ActionCharacter};
-use sf_combat::HurtShape;
-use sf_combat::field::{Field, Strike, balls};
-use sf_combat::projectile::{End, Launch, ProjectileSpec};
-use sf_combat_bevy::CombatSystems;
-use sf_combat_bevy::projectile::{BodyTarget, ClearProjectiles, FieldStruck, LaunchProjectile, ProjectileEnded, ProjectileTargets, ProjectileTokens, Projectiles, StrikeField, prev_feet};
-use sf_controller::forward;
-use sf_controller_bevy::Mover;
-use sf_coords::WorldPos;
-use sf_effects_bevy::sf_effects::{Delivery, EffectList, Shape};
-use sf_effects_bevy::{EffectCommand, EffectTableRes, SourceTableRes};
-use sf_reactions_bevy::Stimulus;
-use sf_records::{RecordDb, RecordId};
-use sf_stats_bevy::Stats;
-use sf_stats_bevy::sf_stats::StatOwner;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::rest::when;
-use sf_world::WorldspaceId;
-use sf_world_bevy::{ActiveWorldspace, TravelArrived};
+use ol_action::CharacterId;
+use ol_action_bevy::{ActionBody, ActionCharacter};
+use ol_combat::HurtShape;
+use ol_combat::field::{Field, Strike, balls};
+use ol_combat::projectile::{End, Launch, ProjectileSpec};
+use ol_combat_bevy::CombatSystems;
+use ol_combat_bevy::projectile::{BodyTarget, ClearProjectiles, FieldStruck, LaunchProjectile, ProjectileEnded, ProjectileTargets, ProjectileTokens, Projectiles, StrikeField, prev_feet};
+use ol_controller::forward;
+use ol_controller_bevy::Mover;
+use ol_coords::WorldPos;
+use ol_effects_bevy::ol_effects::{Delivery, EffectList, Shape};
+use ol_effects_bevy::{EffectCommand, EffectTableRes, SourceTableRes};
+use ol_reactions_bevy::Stimulus;
+use ol_records::{RecordDb, RecordId};
+use ol_stats_bevy::Stats;
+use ol_stats_bevy::ol_stats::StatOwner;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::rest::when;
+use ol_world::WorldspaceId;
+use ol_world_bevy::{ActiveWorldspace, TravelArrived};
 
 use crate::effects::{MwEffectGmstRes, MwEffectsRes};
 use crate::stats::MwStats;
@@ -157,7 +157,7 @@ impl BoltsInFlight {
     }
 }
 
-/// Registers the bolts (on the effects layer: [`super::add`] calls it). They fly where `SfProjectilePlugin` runs.
+/// Registers the bolts (on the effects layer: [`super::add`] calls it). They fly where `OlProjectilePlugin` runs.
 pub(super) fn add(app: &mut App) {
     app.init_resource::<BoltSettings>()
         .init_resource::<BoltsInFlight>()
@@ -201,7 +201,7 @@ type Caster = (&'static ActionCharacter, &'static ActionBody, Option<&'static St
 #[derive(SystemParam)]
 pub struct Launcher<'w, 's> {
     settings: Res<'w, BoltSettings>,
-    /// There where `SfProjectilePlugin` runs: without it nothing would ever end a flight.
+    /// There where `OlProjectilePlugin` runs: without it nothing would ever end a flight.
     projectiles: Option<Res<'w, Projectiles>>,
     live: Option<Res<'w, LiveRecords>>,
     stats: Option<Res<'w, MwStats>>,

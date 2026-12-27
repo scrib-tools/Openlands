@@ -11,7 +11,7 @@
 //! so a section that loads correctly also resets correctly (save.md "Loading" step 4).
 
 use bevy_ecs::prelude::*;
-use sf_save::{SectionFlags, SectionKey};
+use ol_save::{SectionFlags, SectionKey};
 
 use crate::{Autosave, LOAD_FAILED, LoadError, SaveGate, SaveSection, SaveSections, SaveSession, apply_with};
 
@@ -63,12 +63,12 @@ pub fn capture_baseline(world: &mut World) {
                 bytes: encode(),
             })),
             Err(message) => {
-                log::warn!("sf_save_bevy: new-game baseline: section {} failed its snapshot: {message}", s.spec.family());
+                log::warn!("ol_save_bevy: new-game baseline: section {} failed its snapshot: {message}", s.spec.family());
                 baseline.failed.push((s.spec.family().to_string(), message));
             }
         }
     }
-    log::info!("sf_save_bevy: new-game baseline captured ({} sections)", baseline.entries.len());
+    log::info!("ol_save_bevy: new-game baseline captured ({} sections)", baseline.entries.len());
     world.insert_resource(baseline);
 }
 
@@ -111,7 +111,7 @@ fn decode(providers: &SaveSections, baseline: NewGameBaseline) -> Result<Vec<(us
     let mut values = Vec::with_capacity(baseline.entries.len());
     for e in baseline.entries {
         let Some(spec) = providers.registry.spec(&e.key) else {
-            log::warn!("sf_save_bevy: new-game baseline: no provider for {} any more; skipped", e.key);
+            log::warn!("ol_save_bevy: new-game baseline: no provider for {} any more; skipped", e.key);
             continue;
         };
         let (raw, _) = providers.registry.migrate(&e.key, e.version, e.bytes)?;
@@ -130,7 +130,7 @@ mod tests {
     use bevy_app::App;
 
     use super::*;
-    use crate::{SaveAppExt, SaveConfig, SfSavePlugin, read, write};
+    use crate::{SaveAppExt, SaveConfig, OlSavePlugin, read, write};
 
     #[derive(Resource, Default, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
     struct Quests(Vec<String>);
@@ -143,7 +143,7 @@ mod tests {
     fn new_game_restores_the_baseline_and_starts_a_new_session() {
         let mut app = App::new();
         let config = SaveConfig { root: PathBuf::from("unused"), background: false, ..SaveConfig::default() };
-        app.add_plugins(SfSavePlugin { config })
+        app.add_plugins(OlSavePlugin { config })
             .insert_resource(Quests(vec!["pristine".into()]))
             .add_save_section(SaveSection::value(key(), 1, read(|q: &Quests| q.clone()), write(|q: &mut Quests, v| *q = v)));
         let world = app.world_mut();

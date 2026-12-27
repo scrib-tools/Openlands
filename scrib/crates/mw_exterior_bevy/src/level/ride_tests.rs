@@ -8,20 +8,20 @@ use bevy::ecs::system::RunSystemOnce;
 use bevy::time::{TimePlugin, TimeUpdateStrategy};
 use mw_interaction_bevy::FurnitureDefs;
 use mw_player_bevy::Focus;
-use sf_action::{ActionClass, ActionState, BASE_RULES, CharacterId, CharacterParams, Command, Origin, RuleKey, RuleSetBuilder, SlotInfo, SlotTable};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionRules, ActionSystems, SfActionPlugin};
-use sf_controller::{Locomotion, MoverParams};
-use sf_level_bevy::place::LevelHost;
-use sf_mount_bevy::MountPlugin;
-use sf_mount_bevy::sf_mount::settings::MOUNTS_ENABLED;
-use sf_physics_bevy::{Physics, PhysicsPlugin};
-use sf_player_bevy::{ButtonEdges, InteractButtons};
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_scenekit_bevy::{KitActions, ScenekitPlugin};
-use sf_script_bevy::ScriptsPlugin;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_ui_bevy::UiLocalizer;
-use sf_world_bevy::{ActiveWorldspace, WorldOverlay};
+use ol_action::{ActionClass, ActionState, BASE_RULES, CharacterId, CharacterParams, Command, Origin, RuleKey, RuleSetBuilder, SlotInfo, SlotTable};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionRules, ActionSystems, OlActionPlugin};
+use ol_controller::{Locomotion, MoverParams};
+use ol_level_bevy::place::LevelHost;
+use ol_mount_bevy::MountPlugin;
+use ol_mount_bevy::ol_mount::settings::MOUNTS_ENABLED;
+use ol_physics_bevy::{Physics, PhysicsPlugin};
+use ol_player_bevy::{ButtonEdges, InteractButtons};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_scenekit_bevy::{KitActions, ScenekitPlugin};
+use ol_script_bevy::ScriptsPlugin;
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_ui_bevy::UiLocalizer;
+use ol_world_bevy::{ActiveWorldspace, WorldOverlay};
 
 use super::super::ActiveLevel;
 use super::super::aim_tests::{look, stand};
@@ -55,12 +55,12 @@ fn show() -> (App, Entity) {
         .init_resource::<WorldOverlay>()
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .insert_resource(Time::<Fixed>::from_hz(60.0));
-    let en: sf_ui::LanguageIdentifier = "en".parse().expect("a locale");
-    let words = sf_ui::L10nSource { mod_id: "bevyrrowind".into(), locale: en.clone(), path: "en.ftl".into(), text: mw_base::GAME.text("l10n/en/bevyrrowind.ftl") };
-    app.insert_resource(UiLocalizer(sf_ui::Localizer::build(&[en], &[words], false).0));
+    let en: ol_ui::LanguageIdentifier = "en".parse().expect("a locale");
+    let words = ol_ui::L10nSource { mod_id: "scrib".into(), locale: en.clone(), path: "en.ftl".into(), text: mw_base::GAME.text("l10n/en/scrib.ftl") };
+    app.insert_resource(UiLocalizer(ol_ui::Localizer::build(&[en], &[words], false).0));
     mw_interaction_bevy::add_with_defs(&mut app, FurnitureDefs::default());
     let mut db = RecordDb::new();
-    sf_interaction_bevy::sf_interaction::data::register_kinds(&mut db).expect("interaction kinds");
+    ol_interaction_bevy::ol_interaction::data::register_kinds(&mut db).expect("interaction kinds");
     let source = db.add_source("base", &[]);
     for file in ["records/interaction.ron", "records/mounts.ron"] {
         assert!(apply_record_file(&mut db, source, &mw_base::GAME.text(file), RecordFormat::Ron).expect(file).errors.is_empty());
@@ -71,7 +71,7 @@ fn show() -> (App, Entity) {
     let slots = ["air.jump", "air.land.normal", "air.land.hard"].into_iter().fold(slots, |t, s| t.with(s, SlotInfo::once(0.3)));
     let mut rules = RuleSetBuilder::new();
     rules.add_ron(&Origin::Framework, &BASE_RULES);
-    app.add_plugins((SfActionPlugin::<Physics>::default(), MountPlugin::<Physics>::default()))
+    app.add_plugins((OlActionPlugin::<Physics>::default(), MountPlugin::<Physics>::default()))
         .insert_resource(ActionRules { rules: rules.build().expect("base rules"), slots: Box::new(slots) })
         .init_resource::<Keys>()
         .add_systems(FixedUpdate, keys.in_set(ActionSystems::Sample));
@@ -222,7 +222,7 @@ fn a_whistle_brings_it_over_the_meadow() {
     frames(&mut app, 1200);
     let (at, speed, _) = beast(&mut app);
     assert!(at.distance(feet(&app, me)) < 2.8 && speed < 0.05, "it waits beside them: {at} {}", feet(&app, me));
-    let words = mw_base::GAME.text("l10n/en/bevyrrowind.ftl");
+    let words = mw_base::GAME.text("l10n/en/scrib.ftl");
     for (stands, ..) in &app.world().resource::<Mounts>().0 {
         assert!(words.contains(&format!("object-mount-{} = ", stands.kind)), "{}", stands.kind);
     }

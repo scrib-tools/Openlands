@@ -1,7 +1,7 @@
-//! The level's simulated shore (`superfargoth/docs/specs/shore-sim.md`; the Swash port): a level with a `shore:` line
+//! The level's simulated shore (`openlands/docs/specs/shore-sim.md`; the Swash port): a level with a `shore:` line
 //! builds its [`ShoreSetup`] from its land, objects and sea; the shore plugin runs the solver in the level's world.
-//! [`add`] needs `sf_water_host_bevy` (the sea it stands in) and a renderer. What the game hands in: the level and its worldspace,
-//! [`RiversRest`] if it solves the level's rivers beside the running game, and the surf's sound (`sf_audio_bevy::surf`).
+//! [`add`] needs `ol_water_host_bevy` (the sea it stands in) and a renderer. What the game hands in: the level and its worldspace,
+//! [`RiversRest`] if it solves the level's rivers beside the running game, and the surf's sound (`ol_audio_bevy::surf`).
 //! The panel's `shore.enabled` toggle adds or removes the square live (off = the old sea only). S3c: the surface read
 //! back from the GPU becomes the CPU water query's water inside the square. S3b: the swell around the square reaches the
 //! query too (`WaterLocalSwell`, published by the shore plugin each frame).
@@ -12,11 +12,11 @@ use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
 use bevy_log::{info, warn};
 use bevy_math::{DVec2, Vec2};
-use sf_shore::{LevelCoast, Outside, RimTargets, ShoreSettings, ShoreSetup};
-use sf_shore_bevy::{ShoreCoast, ShoreLevel, ShorePlugin, ShoreRim, ShoreSquare};
-use sf_tunables_bevy::Tunables;
-use sf_water_host_bevy::{SeaPlace, Water};
-use sf_world::WorldspaceId;
+use ol_shore::{LevelCoast, Outside, RimTargets, ShoreSettings, ShoreSetup};
+use ol_shore_bevy::{ShoreCoast, ShoreLevel, ShorePlugin, ShoreRim, ShoreSquare};
+use ol_tunables_bevy::Tunables;
+use ol_water_host_bevy::{SeaPlace, Water};
+use ol_world::WorldspaceId;
 
 #[cfg(test)]
 mod tests;
@@ -32,7 +32,7 @@ pub struct RiversRest(pub bool);
 
 /// A level's shore at `cells` cells per side (`ShoreSetup::from_level`), `None` when the level has no `shore` or sea.
 #[must_use]
-pub fn setup_of(level: &sf_level::Level, cells: u32) -> Option<ShoreSetup> {
+pub fn setup_of(level: &ol_level::Level, cells: u32) -> Option<ShoreSetup> {
     ShoreSetup::from_level(level, cells)
 }
 
@@ -57,7 +57,7 @@ pub struct ShoreRimTargets {
 /// The level a pinned shore belongs to, for rebuilding its rim targets when the river network arrives.
 #[derive(Resource)]
 pub struct ShoreGround {
-    pub level: Arc<sf_level::Level>,
+    pub level: Arc<ol_level::Level>,
     pub ws: WorldspaceId,
 }
 
@@ -68,9 +68,9 @@ pub struct ShoreGround {
 #[must_use]
 #[allow(clippy::cast_possible_truncation)] // world metres to the rim targets' f32
 pub fn rim_targets_of(
-    level: &sf_level::Level,
+    level: &ol_level::Level,
     setup: &ShoreSetup,
-    water: Option<&sf_water::WaterWorld>,
+    water: Option<&ol_water::WaterWorld>,
     ws: &WorldspaceId,
     settings: &ShoreSettings,
 ) -> RimTargets {
@@ -121,7 +121,7 @@ pub fn build_rim_targets(
     if let (Some(ws_water), Some(cell)) = (water.and_then(|w| w.get(&ground.ws)), ground.level.land.as_ref().and_then(|l| l.water.as_ref()).and_then(|w| w.cell)) {
         let ws_water = ws_water.cover();
         let (sea_level, min_depth) = (ground.level.sea.map_or(0.0, |s| s.level), f64::from(settings.join.min_depth));
-        commands.insert_resource(sf_shore_bevy::ShoreHeldWater {
+        commands.insert_resource(ol_shore_bevy::ShoreHeldWater {
             cell_m: cell as f32,
             at: Arc::new(move |p| {
                 let s = ws_water.network_sample(DVec2::new(f64::from(p.x), f64::from(p.y))).filter(|s| s.depth > min_depth)?;
@@ -137,7 +137,7 @@ pub fn build_rim_targets(
 /// Adds the shore plugin and the `shore.enabled` toggle for a level with a `shore:` line (a pinned square, or the
 /// moving window while `shore.window.follow` is on), or the moving window for a level with a sea and land. `false`: `level`, which
 /// stands in `ws`, has no such shore, and nothing was added.
-pub fn add(app: &mut App, level: &Arc<sf_level::Level>, ws: &WorldspaceId) -> bool {
+pub fn add(app: &mut App, level: &Arc<ol_level::Level>, ws: &WorldspaceId) -> bool {
     let settings = {
         let Some(mut tunables) = app.world_mut().get_resource_mut::<Tunables>() else {
             warn!("shore: no Tunables resource; the shore stays off");
@@ -210,9 +210,9 @@ fn rebuild_on_cells(
     mut commands: Commands,
 ) {
     let (Some(ground), Some(mut tunables), Some(mut cache), Some(mut rim)) = (ground, tunables, cache, rim) else { return };
-    let Ok(cells_id) = tunables.id_of(&sf_shore::tunables::CELLS) else { return };
+    let Ok(cells_id) = tunables.id_of(&ol_shore::tunables::CELLS) else { return };
     let cells: u32 = tunables.read(cells_id);
-    if sf_shore::solver_cells(cells) == cache.0.cells {
+    if ol_shore::solver_cells(cells) == cache.0.cells {
         return;
     }
     let Ok(settings) = ShoreSettings::read(&mut tunables.0) else { return };
@@ -234,16 +234,16 @@ fn rebuild_on_cells(
 /// S3c/S3b: hands the simulated surface read back from the GPU and the local swell around the square to the CPU water
 /// query: inside the square the query answers with the sim's level, depth and normal; around it, within the 150 m ramp,
 /// `sea_at` takes the FFT swell's place; outside, or with the square off, the sea as before (water-seams.md §5).
-fn sync_query_level(place: Option<Res<SeaPlace>>, level: Option<Res<ShoreLevel>>, swell: Option<Res<sf_water_bevy::WaterLocalSwell>>, water: Option<ResMut<Water>>) {
+fn sync_query_level(place: Option<Res<SeaPlace>>, level: Option<Res<ShoreLevel>>, swell: Option<Res<ol_water_bevy::WaterLocalSwell>>, water: Option<ResMut<Water>>) {
     let (Some(place), Some(level), Some(mut water)) = (place, level, water) else { return };
     let Some(ws) = water.world.get_mut(&place.worldspace) else { return };
-    ws.set_sim_surface(level.surface.clone().map(|s| s as Arc<dyn sf_water::SimSurface>));
+    ws.set_sim_surface(level.surface.clone().map(|s| s as Arc<dyn ol_water::SimSurface>));
     ws.set_local_swell(swell.as_ref().map(|s| Arc::new(s.swell.clone())));
 }
 
 /// Whether `shore.window.follow` is on (a level's `shore` square follows the eye as the moving window).
 fn follow_on(tunables: Option<&Tunables>) -> bool {
-    tunables.is_some_and(|t| t.id_of(&sf_shore::tunables::WINDOW_FOLLOW).is_ok_and(|id| t.read(id)))
+    tunables.is_some_and(|t| t.id_of(&ol_shore::tunables::WINDOW_FOLLOW).is_ok_and(|id| t.read(id)))
 }
 
 /// Live `shore.enabled` (default on) and `shore.window.follow` (the panel's "pinned / follows you"): off removes the
@@ -261,7 +261,7 @@ fn sync_enabled(
     mut commands: Commands,
 ) {
     let Some(tunables) = tunables else { return };
-    let enabled = tunables.id_of(&sf_shore::tunables::ENABLED).is_ok_and(|id| tunables.read(id));
+    let enabled = tunables.id_of(&ol_shore::tunables::ENABLED).is_ok_and(|id| tunables.read(id));
     let follow = coast_cache.is_some() && (cache.is_none() || follow_on(Some(&tunables)));
     let want_square = enabled && !follow && cache.is_some();
     let want_coast = enabled && follow;

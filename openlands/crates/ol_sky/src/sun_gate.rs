@@ -1,6 +1,6 @@
 //! Sun and moon shadow gate (ROADMAP 1.25 CW-8), Bevy-free: a directional light's cascades
 //! follow its visible contribution, not only its elevation. The same rule as the lamp gate
-//! (`sf_sky_bevy::ShadowContrastGate`, ROADMAP 1.23b): a shadow darkens a receiver by the
+//! (`ol_sky_bevy::ShadowContrastGate`, ROADMAP 1.23b): a shadow darkens a receiver by the
 //! light's share of the light it gets, its contrast `E_direct / (E_direct + E_fill)`. Under a
 //! dimmed sun (haze, dust, a cloud shadow texture that blocks most of it) the sky's fill
 //! drowns the shadow, yet its cascades cost a caster scan and two to four depth views.
@@ -19,7 +19,7 @@
 //! shipped engine dropping sun cascades by weather is not documented that we know of: the
 //! thresholds are `Guess`es anchored on the lamp gate's.
 
-use sf_tunables::{AnyDef, Def, Group, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Group, Source, Unit, def};
 
 use crate::sky::{SkyLight, SkyState};
 

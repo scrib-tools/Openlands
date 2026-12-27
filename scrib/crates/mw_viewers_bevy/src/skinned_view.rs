@@ -5,18 +5,18 @@
 //! K flips between the cooked skinned meshes and the NIF meshes (A/B: they
 //! should match), M cycles one morph target at weight 1.
 //!
-//! Removal: actor spawning (`sf_character_bevy` with a rig from
-//! `sf_anim_bevy`) replaces the NIF skeleton and this module; the framework
-//! side (`sf_model_bevy::spawn_skinned`) stays.
+//! Removal: actor spawning (`ol_character_bevy` with a rig from
+//! `ol_anim_bevy`) replaces the NIF skeleton and this module; the framework
+//! side (`ol_model_bevy::spawn_skinned`) stays.
 
 use std::collections::{HashMap, HashSet};
 
 use bevy::prelude::*;
 use bevy::world_serialization::{WorldAsset, WorldAssetRoot};
 use mw_assets::SharedVfs;
-use sf_bake::{Manifest, Store};
-use sf_model::steps::{MeshCookStep, ModelInfoStep};
-use sf_model_bevy::{CookedModelAsset, ModelMorphWeights, resolve_joints, spawn_skinned};
+use ol_bake::{Manifest, Store};
+use ol_model::steps::{MeshCookStep, ModelInfoStep};
+use ol_model_bevy::{CookedModelAsset, ModelMorphWeights, resolve_joints, spawn_skinned};
 
 pub struct SkinnedViewPlugin;
 

@@ -1,12 +1,12 @@
 //! Presentation from files in the game: a framework plugin each, its library filled from the loaded records, again after a records
 //! reload, so saving a file shows on what is there.
 //!
-//! - [`GameFxPlugin`]: particle effects (superfargoth `docs/specs/particles.md`; `sf.fx.effect`, by custom one file each in
+//! - [`GameFxPlugin`]: particle effects (openlands `docs/specs/particles.md`; `sf.fx.effect`, by custom one file each in
 //!   `records/fx/`). `fx.enabled` is the switch of them all; who asks has one of its own
-//!   (`fx.hits.enabled` ...). With them what trees shed (`sf.fx.shed`, `fall-leaves.md`; `fx.leaves.enabled`, off). The eye is the game's camera (`sf_view_bevy::GameView`).
+//!   (`fx.hits.enabled` ...). With them what trees shed (`sf.fx.shed`, `fall-leaves.md`; `fx.leaves.enabled`, off). The eye is the game's camera (`ol_view_bevy::GameView`).
 //! - [`GameClothPlugin`]: cloth in the wind (`docs/specs/cloth.md`; `sf.cloth.kind`, `records/cloth/`). Off until `cloth.enabled` is on.
-//!   What hangs where is said by whoever spawns a `sf_cloth_bevy::Cloth`, and in the world by the rules `sf.cloth.parts` in the same
-//!   folder: which parts of which models are cloth (`sf_cloth_world_bevy`).
+//!   What hangs where is said by whoever spawns a `ol_cloth_bevy::Cloth`, and in the world by the rules `sf.cloth.parts` in the same
+//!   folder: which parts of which models are cloth (`ol_cloth_world_bevy`).
 //! - [`GameHeatPlugin`]: heat haze (`docs/specs/heat-haze.md`; `sf.heat.source`, `heat.ron`), and over the fires of the world: [`FireLight`].
 //!   Off until `heat.enabled` is on.
 //! - [`GameHumanPlugin`]: the adjustable human (`docs/specs/parametric-human.md`), its look from the file `framework/human/human.ron` instead
@@ -23,13 +23,13 @@ use bevy_ecs::component::Mutable;
 use bevy_ecs::prelude::*;
 use bevy_log::error;
 use mw_boot_bevy::hot_reload::{LiveRecords, RecordsChanged};
-use sf_cloth_bevy::{Cloth, ClothLibrary, ClothPlugin};
-use sf_cloth_world_bevy::{ClothRules, ClothWorldPlugin};
-use sf_fx_bevy::sf_fx::Sheds;
-use sf_fx_bevy::{FxLibrary, FxPlugin};
-use sf_records::RecordDb;
-use sf_sky_bevy::MovesInPlace;
-use sf_sky_bevy::lamp_cache::LampShadowMobility;
+use ol_cloth_bevy::{Cloth, ClothLibrary, ClothPlugin};
+use ol_cloth_world_bevy::{ClothRules, ClothWorldPlugin};
+use ol_fx_bevy::ol_fx::Sheds;
+use ol_fx_bevy::{FxLibrary, FxPlugin};
+use ol_records::RecordDb;
+use ol_sky_bevy::MovesInPlace;
+use ol_sky_bevy::lamp_cache::LampShadowMobility;
 
 mod heat;
 mod human;

@@ -1,5 +1,5 @@
 //! Which of the listed saves are damaged. The list reads each file's head only, so what is broken behind it shows a moment
-//! after the list opens: every file is read whole and checked on the IO pool (`sf_save::is_damaged`, which changes
+//! after the list opens: every file is read whole and checked on the IO pool (`ol_save::is_damaged`, which changes
 //! nothing), the top row's first, one file at a time, so a long list of large saves is never in memory together. A
 //! verdict holds while the screen is open and the file stays as it is; closing the screen drops the rest, but the check
 //! under way can't be stopped inside its read, so the list opened again waits for it before the next. A save that
@@ -12,9 +12,9 @@ use bevy_ecs::prelude::*;
 use bevy_log::prelude::*;
 use bevy_tasks::futures_lite::future;
 use bevy_tasks::{IoTaskPool, Task, TaskPool};
-use sf_save_bevy::sf_save::{SaveFs, is_damaged};
-use sf_save_bevy::{SaveConfig, SaveStorage};
-use sf_ui_screens::{SaveLoadModel, SaveLoadRow, SaveLoadScreen};
+use ol_save_bevy::ol_save::{SaveFs, is_damaged};
+use ol_save_bevy::{SaveConfig, SaveStorage};
+use ol_ui_screens::{SaveLoadModel, SaveLoadRow, SaveLoadScreen};
 
 use crate::pictures::SavePicture;
 
@@ -117,10 +117,10 @@ mod tests {
     use std::time::{Duration, Instant};
 
     use bevy_app::prelude::*;
-    use sf_save_bevy::sf_save::{FileKind, ReadSeek, SaveFile, SaveMeta, SaveMode, SaveReason, SaveWriter, SectionFlags, SectionKey, SlotDir, StdFs};
-    use sf_save_bevy::{SaveRequest, SaveSession, SfSavePlugin};
-    use sf_ui_bevy::{ScreenStackRes, UiRegistryRes};
-    use sf_ui_screens::{SaveLoadEvent, SaveLoadMode};
+    use ol_save_bevy::ol_save::{FileKind, ReadSeek, SaveFile, SaveMeta, SaveMode, SaveReason, SaveWriter, SectionFlags, SectionKey, SlotDir, StdFs};
+    use ol_save_bevy::{SaveRequest, SaveSession, OlSavePlugin};
+    use ol_ui_bevy::{ScreenStackRes, UiRegistryRes};
+    use ol_ui_screens::{SaveLoadEvent, SaveLoadMode};
 
     use super::*;
     use crate::menu::{DeferLoads, OpenSaveLoad};
@@ -220,7 +220,7 @@ mod tests {
         let mut app = App::new();
         let spy = Spy { main: thread::current().id(), log: Arc::default(), gate: Arc::default() };
         app.insert_resource(SaveStorage(Arc::new(spy.clone())));
-        app.add_plugins(SfSavePlugin { config: SaveConfig { root: root.to_owned(), background: false, ..SaveConfig::default() } });
+        app.add_plugins(OlSavePlugin { config: SaveConfig { root: root.to_owned(), background: false, ..SaveConfig::default() } });
         app.init_resource::<UiRegistryRes>().init_resource::<ScreenStackRes>().add_message::<SaveLoadEvent>();
         crate::menu::add(&mut app);
         // Systems on the test's thread: what runs elsewhere is a task.

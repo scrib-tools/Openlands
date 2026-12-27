@@ -17,11 +17,11 @@ serde = { version = "1", features = ["derive"] }
 ron.workspace = true
 thiserror.workspace = true
 tes3 = { workspace = true, features = ["esp"] }
-sf_records.workspace = true
+ol_records.workspace = true
 # The Tamrielic calendar view and the game clock (`calendar`, clock.md C3).
-sf_calendar.workspace = true
-sf_ids.workspace = true
-sf_rpg.workspace = true
+ol_calendar.workspace = true
+ol_ids.workspace = true
+ol_rpg.workspace = true
 # `ServiceRules` returns `SmallVec` (barter).
 smallvec.workspace = true
 mw_records.workspace = true
@@ -30,19 +30,19 @@ mw_script.workspace = true
 mw_ui.workspace = true
 # Character sheets for the PC filter functions (`stats`).
 mw_stats.workspace = true
-sf_stats.workspace = true
-# `travel`: the travel providers as `sf_travel` networks (TV5), their tunables and the yaw of a reference.
+ol_stats.workspace = true
+# `travel`: the travel providers as `ol_travel` networks (TV5), their tunables and the yaw of a reference.
 glam.workspace = true
 mw_world.workspace = true
-sf_travel.workspace = true
-sf_tunables.workspace = true
-sf_world.workspace = true
+ol_travel.workspace = true
+ol_tunables.workspace = true
+ol_world.workspace = true
 
 [dev-dependencies]
 mw_install.workspace = true
 mw_vfs.workspace = true
 postcard.workspace = true
-sf_vfs.workspace = true
+ol_vfs.workspace = true
 
 [lints]
 workspace = true

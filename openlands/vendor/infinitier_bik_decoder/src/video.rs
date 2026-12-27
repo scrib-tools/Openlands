@@ -779,7 +779,7 @@ fn decode_scaled_block(
     stride: usize,
     bundles: &mut Bundles,
 ) -> BikResult<()> {
-    // superfargoth patch: a damaged stream may ask for a big block in the last row of small ones, where 16 lines do
+    // openlands patch: a damaged stream may ask for a big block in the last row of small ones, where 16 lines do
     // not fit; the slices below ended the thread.
     if dst_off + 15 * stride + 16 > plane.data.len() {
         return Err(BikError::Malformed("a 16x16 block outside the plane"));

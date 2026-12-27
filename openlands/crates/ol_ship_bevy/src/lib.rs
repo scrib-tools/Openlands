@@ -1,7 +1,7 @@
 //! Ships on the host's water (`docs/specs/ships.md`): [`launch`] gives a hull its body and what carries it
-//! (`sf_buoyancy_bevy`); after each physics step its dry rooms are put where the hull is now. Without a ship nothing runs.
+//! (`ol_buoyancy_bevy`); after each physics step its dry rooms are put where the hull is now. Without a ship nothing runs.
 //!
-//! What stands on [`Helm`] sails it: before each step the pushes of its sails, rudder and anchor (`sf_ship::sail`) in the wind
+//! What stands on [`Helm`] sails it: before each step the pushes of its sails, rudder and anchor (`ol_ship::sail`) in the wind
 //! [`ShipWind`], which the host writes.
 //!
 //! [`crew`]: its stations worked by hand, or with [`Hands::wheel_only`] the wheel alone.
@@ -14,19 +14,19 @@ use std::sync::Arc;
 use bevy_app::{App, FixedUpdate, Plugin};
 use bevy_ecs::prelude::*;
 use glam::Vec3;
-use sf_buoyancy_bevy::{BuoyancySystems, FloatBody, Floater};
-use sf_controller::ProbeQuery;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_physics::cook::{FitSettings, fit_authored};
-use sf_physics::{BodyDesc, BodyId, BodyKind, Layer, Pontoon, ShapeRef};
-use sf_physics_bevy::{Physics, PhysicsBody, PhysicsSettings, PhysicsStats, PhysicsSystems};
-pub use sf_ship;
-use sf_ship::{Controls, Motion, ShipDef};
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_water::{WaterQuery, DryVolumes, Placement, RecordId, Volume, VolumeShape};
-use sf_water_host_bevy::Water;
-use sf_world::WorldspaceId;
+use ol_buoyancy_bevy::{BuoyancySystems, FloatBody, Floater};
+use ol_controller::ProbeQuery;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_physics::cook::{FitSettings, fit_authored};
+use ol_physics::{BodyDesc, BodyId, BodyKind, Layer, Pontoon, ShapeRef};
+use ol_physics_bevy::{Physics, PhysicsBody, PhysicsSettings, PhysicsStats, PhysicsSystems};
+pub use ol_ship;
+use ol_ship::{Controls, Motion, ShipDef};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_water::{WaterQuery, DryVolumes, Placement, RecordId, Volume, VolumeShape};
+use ol_water_host_bevy::Water;
+use ol_world::WorldspaceId;
 
 pub mod crew;
 #[cfg(test)]
@@ -116,7 +116,7 @@ pub fn launch(physics: &mut Physics, ws: &WorldspaceId, def: &ShipDef, pose: Wor
     if let Some(problem) = def.problem() {
         return Err(problem.to_owned());
     }
-    let hulls: Vec<_> = def.parts.iter().chain(def.stations.iter().map(|s| &s.place)).map(sf_ship::Part::corners).collect();
+    let hulls: Vec<_> = def.parts.iter().chain(def.stations.iter().map(|s| &s.place)).map(ol_ship::Part::corners).collect();
     let shape = fit_authored(&hulls, &FitSettings::default()).map_err(|e| e.to_string())?;
     let desc = BodyDesc::new(BodyKind::Dynamic { asleep: false }, pose, ShapeRef::Body(Arc::new(shape)), Layer::VESSEL);
     let id: BodyId = physics.insert(ws, &BodyDesc { mass: Some(def.mass_kg), ..desc });
@@ -138,7 +138,7 @@ fn sail(
     settings: Res<PhysicsSettings>,
     stats: Res<PhysicsStats>,
 ) {
-    // The step drops this tick: an impulse now would land twice in the next one (as in `sf_buoyancy_bevy`).
+    // The step drops this tick: an impulse now would land twice in the next one (as in `ol_buoyancy_bevy`).
     if stats.steps >= settings.max_steps_per_frame {
         return;
     }

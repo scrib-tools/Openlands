@@ -7,11 +7,11 @@
 //! - [`noise`]: the tiling noise volumes (Perlin-Worley shape, Worley detail)
 //!   and the weather-noise map, generated on the CPU, deterministic per seed.
 //! - [`density`]: the Nubis density model and the weather-map lookup, the
-//!   CPU twin of the WGSL in `sf_atmos_bevy` (tests, gameplay queries).
+//!   CPU twin of the WGSL in `ol_atmos_bevy` (tests, gameplay queries).
 //! - [`scroll`]: wind scroll and floating-origin phase, wrapped per texture.
 //! - [`shadow`]: time slicing of the toroidal cloud shadow map.
 //! - [`sun_visibility`]: the sun-visibility march's weights, sample distribution and history
-//!   clip (FG-12 A2), the CPU twin of `sf_atmos_bevy`'s pass.
+//!   clip (FG-12 A2), the CPU twin of `ol_atmos_bevy`'s pass.
 //! - [`fog`]: height fog and ground-fog banks (F2), the CPU twin of the
 //!   fog that the same render node draws.
 //!

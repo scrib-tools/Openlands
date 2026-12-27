@@ -11,13 +11,13 @@ use bevy_mesh::MeshPlugin;
 use bevy_pbr::StandardMaterial;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use mw_rpg::NoSheets;
-use sf_character_bevy::CharacterPlacement;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_records::RecordDb;
-use sf_rpg::ActorKey;
-use sf_world::{IndexParams, IndexedPlacement, MemoryIndex, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef};
-use sf_world_bevy::big_space::prelude::FloatingOrigin;
-use sf_world_bevy::{
+use ol_character_bevy::CharacterPlacement;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_records::RecordDb;
+use ol_rpg::ActorKey;
+use ol_world::{IndexParams, IndexedPlacement, MemoryIndex, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef};
+use ol_world_bevy::big_space::prelude::FloatingOrigin;
+use ol_world_bevy::{
     ActiveWorldspace, PlacementSpawner, PlacementSpawners, SpawnCx, Streaming, StreamingAnchor, StreamingConfig, WorldIndexSource, WorldOverlay,
     WorldStreamingPlugin, WorldspaceRegistry, to_grid,
 };
@@ -256,10 +256,10 @@ fn in_a_loaded_place(app: &mut App) {
         flags: PlacementFlags::empty(),
     };
     let params = IndexParams { far_min_radius: f32::MAX, ..IndexParams::default() };
-    let (pages, _) = sf_world::build_pages(&params, vec![person(placed(WANDERER)), person(PlacementId(SELA.0))], &|_| None);
-    let directory = sf_world::build_directory(ws.clone(), &params, &pages);
+    let (pages, _) = ol_world::build_pages(&params, vec![person(placed(WANDERER)), person(PlacementId(SELA.0))], &|_| None);
+    let directory = ol_world::build_directory(ws.clone(), &params, &pages);
     let mut index = MemoryIndex::new();
-    index.insert(&sf_world::WorldIndex { directory, pages, stats: sf_world::IndexStats::default() });
+    index.insert(&ol_world::WorldIndex { directory, pages, stats: ol_world::IndexStats::default() });
     app.add_plugins((TaskPoolPlugin::default(), AssetPlugin::default(), MeshPlugin))
         .init_asset::<StandardMaterial>()
         .add_plugins(WorldStreamingPlugin { config: StreamingConfig::default() })

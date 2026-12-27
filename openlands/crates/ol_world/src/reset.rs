@@ -8,7 +8,7 @@
 //! tidies at the next schedule edge" needs the tidy behaviour (AI24); until then a settled change
 //! resets after one day, the longest a schedule edge is away.
 
-use sf_tunables::{AnyDef, Def, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Source, Unit, def};
 
 use crate::ResetClass;
 
@@ -152,7 +152,7 @@ pub const WINDOWS: &[(ResetClass, &Def<f32>, &Def<f32>)] = &[
     (ResetClass::Stock, &STOCK_SETTLED_H, &STOCK_WILD_H),
 ];
 
-/// The reset tunables, for `sf_world`'s list.
+/// The reset tunables, for `ol_world`'s list.
 pub const RESET_TUNABLES: &[&dyn AnyDef] = &[
     &CELL_CAP,
     &EPHEMERAL_SETTLED_H,

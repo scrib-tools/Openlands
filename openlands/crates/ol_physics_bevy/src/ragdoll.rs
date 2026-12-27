@@ -12,7 +12,7 @@
 //! ragdoll's implied frame (heading and position), so culling and cell
 //! moves follow the body, and its own scale is made uniform (bodies scale
 //! uniformly) until the get-up restores it. Root motion is off while a
-//! physics pose shows (`sf_anim_bevy`).
+//! physics pose shows (`ol_anim_bevy`).
 //!
 //! Modes ([`RagdollMode`]), driven every fixed step toward the handoff pose:
 //! - `Death { crumple }`: with `crumple` the joints hold the handoff pose at
@@ -47,19 +47,19 @@ use bevy_ecs::prelude::*;
 use bevy_math::{Affine3A, Quat, Vec3};
 use bevy_time::{Fixed, Time};
 use bevy_transform::components::Transform;
-use sf_anim::Trs;
-use sf_anim_bevy::{Animator, PhysicsPose, PoseAtRest};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_ragdoll::{
+use ol_anim::Trs;
+use ol_anim_bevy::{Animator, PhysicsPose, PoseAtRest};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_ragdoll::{
     Drive, DriveParams, DriveTarget, HitImpulse, RagdollDef, RagdollInstance, RagdollSettings, ReactionClass, ReactionController, ReactionRequest, ReactionSet, ReactionState, Region, Sensed, SpawnPose,
     StrengthProfile, get_up_root,
     rise::{nearest_way, rolls_over},
     yaw_of,
 };
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world::WorldspaceId;
-use sf_world_bevy::big_space::prelude::CellCoord;
-use sf_world_bevy::{WorldspaceRoot, from_grid};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world::WorldspaceId;
+use ol_world_bevy::big_space::prelude::CellCoord;
+use ol_world_bevy::{WorldspaceRoot, from_grid};
 
 use crate::knockdown::{self, DownRules};
 use crate::{Physics, PhysicsSystems};
@@ -84,7 +84,7 @@ pub struct RagdollConfig {
     pub fade: f32,
     /// The reaction curves and thresholds: the death crumple, the knockdown
     /// brace and its fade, the rest speed and time before the get-up
-    /// (`sf_ragdoll::react`, RON `ReactionSet`).
+    /// (`ol_ragdoll::react`, RON `ReactionSet`).
     pub reactions: Arc<ReactionSet>,
     /// Get-up hand-back inertialization, s.
     pub get_up_blend: f32,
@@ -134,7 +134,7 @@ pub struct WayUp {
 }
 
 /// The ways up a graph has: the clips it leaves by once `flag` clears, by the value of `choice` (knockdown.md "Ways up").
-pub fn ways_up(def: &RagdollDef, asset: &sf_anim_bevy::AnimAsset, flag: &str, choice: &str) -> Vec<WayUp> {
+pub fn ways_up(def: &RagdollDef, asset: &ol_anim_bevy::AnimAsset, flag: &str, choice: &str) -> Vec<WayUp> {
     let ways = asset.graph.ways_out(flag, choice).into_iter();
     ways.filter_map(|w| Some(WayUp { value: w.value, body: clip_root_body(def, &asset.skeleton, asset.clips.get(usize::from(w.clip))?, 0.0)? })).collect()
 }
@@ -581,8 +581,8 @@ fn get_up(
         // On the ground under it (physics.md "get-up"): the frame is where the
         // capsule goes and where the clip stands up, so the mover doesn't
         // re-ground it after the hand-back.
-        let probe = sf_controller::ProbeQuery::ray(to.pos.offset(Vec3::Y * GET_UP_PROBE.0), Vec3::NEG_Y, GET_UP_PROBE.0 + GET_UP_PROBE.1);
-        if let Some((_, hit)) = w.probe(sf_physics::Layer::WORLD).cast(&probe) {
+        let probe = ol_controller::ProbeQuery::ray(to.pos.offset(Vec3::Y * GET_UP_PROBE.0), Vec3::NEG_Y, GET_UP_PROBE.0 + GET_UP_PROBE.1);
+        if let Some((_, hit)) = w.probe(ol_physics::Layer::WORLD).cast(&probe) {
             to.pos = to.pos.offset(Vec3::Y * to.pos.delta_f32(hit.point).y);
         }
         if let Ok(mut t) = frames.p1().get_mut(entity) {
@@ -611,7 +611,7 @@ fn get_up(
 
 /// Shifts a local pose (model space at the uniform scale) so `pelvis` keeps
 /// its world position when shown under the per-axis scale ratio `build`.
-fn anchor_pelvis(skeleton: &sf_anim::Skeleton, pelvis: usize, build: Vec3, pose: &mut [Trs]) {
+fn anchor_pelvis(skeleton: &ol_anim::Skeleton, pelvis: usize, build: Vec3, pose: &mut [Trs]) {
     let mut chain = vec![pelvis];
     while let Some(p) = skeleton.parent(*chain.last().expect("non-empty")) {
         chain.push(p);
@@ -629,16 +629,16 @@ fn anchor_pelvis(skeleton: &sf_anim::Skeleton, pelvis: usize, build: Vec3, pose:
 /// model space at scale 1: what [`RagdollMode::Knockdown::get_up`] takes.
 /// The clip is sampled over the rest pose, so joints it doesn't animate
 /// keep their rest transforms.
-pub fn clip_root_body(def: &RagdollDef, skeleton: &sf_anim::Skeleton, clip: &sf_anim::Clip, time: f32) -> Option<(Quat, Vec3)> {
+pub fn clip_root_body(def: &RagdollDef, skeleton: &ol_anim::Skeleton, clip: &ol_anim::Clip, time: f32) -> Option<(Quat, Vec3)> {
     let b0 = def.bodies.first()?;
     let joint = usize::from(b0.joint);
     if joint >= skeleton.len() {
         return None;
     }
-    let mut local = sf_anim::LocalPose::rest(skeleton);
+    let mut local = ol_anim::LocalPose::rest(skeleton);
     clip.sample(time, &mut local, None);
-    let mut model = sf_anim::ModelPose::new(skeleton.len());
-    sf_anim::local_to_model(skeleton, &local, &mut model, &Affine3A::IDENTITY);
+    let mut model = ol_anim::ModelPose::new(skeleton.len());
+    ol_anim::local_to_model(skeleton, &local, &mut model, &Affine3A::IDENTITY);
     let (_, r, t) = model.mats[joint].to_scale_rotation_translation();
     Some(((r * b0.local.1).normalize(), t + r * b0.local.0))
 }

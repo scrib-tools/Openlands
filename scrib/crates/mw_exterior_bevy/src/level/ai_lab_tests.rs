@@ -6,10 +6,10 @@ use bevy::prelude::*;
 use mw_ai::schedules::register_schedule_kinds;
 use mw_walkers_bevy::ambient::AmbientShelters;
 use mw_walkers_bevy::door_pass::NpcRefusedDoors;
-use sf_ai::ActorKey;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_vfs::Vfs;
-use sf_world_bevy::DoorLinks;
+use ol_ai::ActorKey;
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_vfs::Vfs;
+use ol_world_bevy::DoorLinks;
 
 use super::{LEVEL, LabParts, wire};
 use crate::ai_ambient::AmbientBuild;
@@ -33,11 +33,11 @@ pub(super) fn real_db() -> Option<RecordDb> {
 /// bodies) say so; the panel opens on its NPC tab.
 #[test]
 fn the_ai_lab_kit_runs_each_action_and_confirms_it() {
-    use sf_ai_bevy::{AiSelected, AiTimeSkips};
-    use sf_scenekit_bevy::{ActiveKit, ScenekitPlugin, press};
-    use sf_sky_bevy::sf_ids::GameInstant;
-    use sf_sky_bevy::sf_ids::clock::MS_PER_HOUR;
-    use sf_sky_bevy::{GameClock, SkyConfig};
+    use ol_ai_bevy::{AiSelected, AiTimeSkips};
+    use ol_scenekit_bevy::{ActiveKit, ScenekitPlugin, press};
+    use ol_sky_bevy::ol_ids::GameInstant;
+    use ol_sky_bevy::ol_ids::clock::MS_PER_HOUR;
+    use ol_sky_bevy::{GameClock, SkyConfig};
 
     let mut app = App::new();
     app.add_plugins(MinimalPlugins).init_resource::<ButtonInput<KeyCode>>();
@@ -50,7 +50,7 @@ fn the_ai_lab_kit_runs_each_action_and_confirms_it() {
     app.update();
 
     let kit = app.world().resource::<ActiveKit>().kit.clone();
-    let actions = app.world().resource::<sf_scenekit_bevy::KitActions>();
+    let actions = app.world().resource::<ol_scenekit_bevy::KitActions>();
     kit.check_bindings(|_| false, |a| actions.has(a)).expect("every row is an action");
     for id in super::ACTIONS.into_iter().chain(super::HOURS.map(|(id, _)| id)) {
         assert!(actions.has(id), "{id}");
@@ -71,7 +71,7 @@ fn the_ai_lab_kit_runs_each_action_and_confirms_it() {
     ok("next", "selected: eldafire");
     ok("prev", "selected: fargoth");
     ok("door", "the lab has no load door");
-    ok("sit", &format!("fargoth: actor {}: no body in a loaded cell", sf_ai_bevy::actor_hex(ActorKey(2))));
+    ok("sit", &format!("fargoth: actor {}: no body in a loaded cell", ol_ai_bevy::actor_hex(ActorKey(2))));
     ok("edge", "schedules are off in this run");
     ok("storm", "no weather in this run");
     let world = app.world();
@@ -80,9 +80,9 @@ fn the_ai_lab_kit_runs_each_action_and_confirms_it() {
     assert_eq!(world.resource::<GameClock>().now, noon.plus(42 * MS_PER_HOUR), "24 + 7 + 4 + 7 h");
     assert_eq!(world.resource::<AiTimeSkips>().pending(), Some((noon, noon.plus(42 * MS_PER_HOUR))), "the AI fast-forwards the span");
 
-    sf_scenekit_bevy::set_open(app.world_mut(), true);
+    ol_scenekit_bevy::set_open(app.world_mut(), true);
     app.update();
-    assert_eq!(app.world_mut().query::<&sf_scenekit_bevy::KitRowNode>().iter(app.world()).count(), 5, "the panel opens on its first tab, the NPC section's five buttons");
+    assert_eq!(app.world_mut().query::<&ol_scenekit_bevy::KitRowNode>().iter(app.world()).count(), 5, "the panel opens on its first tab, the NPC section's five buttons");
 }
 
 /// `prev` / `next` wrap over the cast; an empty cast has nothing to step to.
@@ -142,16 +142,16 @@ fn the_ai_lab_wires_its_schedules_round_shelterers_doors_and_outdoors() {
     super::add(&mut app, lab.cast());
     let shop = key("clagius clanler");
     app.insert_resource(schedules)
-        .insert_resource(sf_sky_bevy::GameClock::default())
-        .init_resource::<sf_sky_bevy::SkyConfig>()
-        .init_resource::<sf_ai_bevy::AiTimeSkips>()
-        .insert_resource(sf_ai_bevy::AiSelected(Some(shop)));
+        .insert_resource(ol_sky_bevy::GameClock::default())
+        .init_resource::<ol_sky_bevy::SkyConfig>()
+        .init_resource::<ol_ai_bevy::AiTimeSkips>()
+        .insert_resource(ol_ai_bevy::AiSelected(Some(shop)));
     let text = super::skip_to_edge(app.world_mut());
     assert!(text.starts_with("skipped to ") && text.contains("clagius clanler's edge at "), "{text}");
     let world = app.world();
-    let now = world.resource::<sf_sky_bevy::GameClock>().now;
-    let schedules = world.resource::<sf_ai_bevy::AiSchedules>();
+    let now = world.resource::<ol_sky_bevy::GameClock>().now;
+    let schedules = world.resource::<ol_ai_bevy::AiSchedules>();
     let next = schedules.rules().schedule_of(shop).expect("scheduled").next_edge(schedules.calendar(), now);
-    assert_eq!(next, Some(now.plus(2 * sf_sky_bevy::sf_ids::clock::MS_PER_MINUTE)), "{text}");
-    assert!(world.resource::<sf_ai_bevy::AiTimeSkips>().pending().is_some(), "the skip is fast-forwarded");
+    assert_eq!(next, Some(now.plus(2 * ol_sky_bevy::ol_ids::clock::MS_PER_MINUTE)), "{text}");
+    assert!(world.resource::<ol_ai_bevy::AiTimeSkips>().pending().is_some(), "the skip is fast-forwarded");
 }

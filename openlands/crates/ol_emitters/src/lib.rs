@@ -11,8 +11,8 @@
 //! a lit window stays visible by day and reads hot at night. No game's class names live here.
 
 use serde::{Deserialize, Serialize};
-pub use sf_records::glob;
-use sf_records::{RecordDb, RecordError};
+pub use ol_records::glob;
+use ol_records::{RecordDb, RecordError};
 
 /// Record kind of an emitter class; the record id is the class name.
 pub const KIND: &str = "sf.render.emitter_class";
@@ -187,7 +187,7 @@ impl Classes {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sf_records::{RecordFormat, apply_record_file};
+    use ol_records::{RecordFormat, apply_record_file};
 
     fn class(nits: f32, floor: f32) -> EmitterClass {
         EmitterClass { nits, min_on_screen: floor, max_nits: DEFAULT_MAX_NITS, sources: Vec::new(), matches: Vec::new(), self_lit: false, tint: [1.0; 3] }

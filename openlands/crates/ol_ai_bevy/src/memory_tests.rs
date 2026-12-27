@@ -4,12 +4,12 @@ use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time};
 use glam::Vec3;
-use sf_ai::GameTime;
-use sf_ai::memory::{Deed, FactKinds};
-use sf_ids::{ActorKey, PlayerKey};
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_rpg::exchange::ChatCue;
-use sf_rpg::rules::{DialogueTick, FactValue, event};
+use ol_ai::GameTime;
+use ol_ai::memory::{Deed, FactKinds};
+use ol_ids::{ActorKey, PlayerKey};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_rpg::exchange::ChatCue;
+use ol_rpg::rules::{DialogueTick, FactValue, event};
 use std::time::Duration;
 
 use crate::memory::*;
@@ -47,7 +47,7 @@ fn break_pot(app: &mut App) {
 }
 
 fn player() -> PlayerKey {
-    let sf_ai::PerceptTarget::Player(key) = PLAYER else { panic!("the target is a player") };
+    let ol_ai::PerceptTarget::Player(key) = PLAYER else { panic!("the target is a player") };
     key
 }
 
@@ -132,16 +132,16 @@ fn a_save_brings_back_who_knows_what() {
     let mut app = yard();
     break_pot(&mut app);
     let saved = memory_save(app.world()).expect("somebody knows something");
-    app.world_mut().resource_mut::<AiMemory>().store = sf_ai::memory::MemoryStore::default();
+    app.world_mut().resource_mut::<AiMemory>().store = ol_ai::memory::MemoryStore::default();
     memory_load(app.world_mut(), saved);
     assert_eq!(hops(&app), [Some(0), None, None]);
 }
 
 #[test]
 fn the_switch_and_the_numbers_come_from_the_tunables() {
-    use sf_tunables_bevy::{SetBy, SetTunable};
+    use ol_tunables_bevy::{SetBy, SetTunable};
     let mut app = App::new();
-    app.add_plugins((bevy::MinimalPlugins, sf_console_bevy::ConsolePlugin)).init_resource::<Walls>();
+    app.add_plugins((bevy::MinimalPlugins, ol_console_bevy::ConsolePlugin)).init_resource::<Walls>();
     app.add_plugins((crate::AiSightPlugin::<Walls>::default(), AiMemoryPlugin::<Walls>::default()));
     app.update();
     assert!(!app.world().resource::<AiMemorySettings>().enabled, "off until the owner has seen it");

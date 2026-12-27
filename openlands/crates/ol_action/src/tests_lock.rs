@@ -6,8 +6,8 @@
 use std::f32::consts::{FRAC_PI_2, PI};
 
 use glam::{Vec2, Vec3};
-use sf_controller::{KinematicMover, Locomotion, LocomotionIntent, MoveInput, MoverParams, RootMotion, TerrainProbe, TurnRates, wrap_angle};
-use sf_coords::WorldPos;
+use ol_controller::{KinematicMover, Locomotion, LocomotionIntent, MoveInput, MoverParams, RootMotion, TerrainProbe, TurnRates, wrap_angle};
+use ol_coords::WorldPos;
 
 use super::*;
 
@@ -17,7 +17,7 @@ const TURN: f32 = PI;
 
 struct FlatGround;
 
-impl sf_controller::HeightSurface for FlatGround {
+impl ol_controller::HeightSurface for FlatGround {
     fn height(&self, _p: WorldPos) -> Option<f32> {
         Some(0.0)
     }

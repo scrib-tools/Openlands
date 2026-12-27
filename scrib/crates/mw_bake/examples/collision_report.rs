@@ -5,10 +5,10 @@
 //!
 //! `cargo run --release -p mw_bake --example collision_report [-- <Morrowind folder>]`
 //!
-//! `SF_COLLISION_CACHE=<dir>` bakes into a scratch store instead (a cold
+//! `OL_COLLISION_CACHE=<dir>` bakes into a scratch store instead (a cold
 //! first bake of models plus collision).
 //!
-//! `SF_COLLISION_CELL="<cell>"`: a collision census of one cell instead
+//! `OL_COLLISION_CELL="<cell>"`: a collision census of one cell instead
 //! (bakes only that cell's models). One row per placement that could
 //! support the player (statics, activators, doors, containers, lights;
 //! no items, actors or editor markers), in world meters: the collision
@@ -32,13 +32,13 @@ use mw_bake::{VfsInputs, collision::MwCollisionRules};
 use mw_install::MorrowindInstall;
 use mw_nif::NodeKind;
 use mw_world::{BaseKind, Placement};
-use sf_bake::{Inputs, Manifest, Store};
-use sf_controller::CollisionMesh;
-use sf_controller::steps::{COLLISION_COOK, CollisionSettings, DefaultCollisionRules, from_cooked};
-use sf_model::Cooked;
-use sf_model::steps::MeshCookStep;
-use sf_records::RecordDb;
-use sf_vfs::Vfs;
+use ol_bake::{Inputs, Manifest, Store};
+use ol_controller::CollisionMesh;
+use ol_controller::steps::{COLLISION_COOK, CollisionSettings, DefaultCollisionRules, from_cooked};
+use ol_model::Cooked;
+use ol_model::steps::MeshCookStep;
+use ol_records::RecordDb;
+use ol_vfs::Vfs;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let started = Instant::now();
@@ -46,7 +46,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (install, _) = MorrowindInstall::detect(explicit.as_deref())?;
     let vfs = mw_vfs::mount_install(&install, Vfs::builder())?.vfs;
     let content = mw_records::load(&vfs, &install.game_files())?;
-    let scratch = std::env::var_os("SF_COLLISION_CACHE").map(std::path::PathBuf::from);
+    let scratch = std::env::var_os("OL_COLLISION_CACHE").map(std::path::PathBuf::from);
     let root = match &scratch {
         Some(dir) => dir.clone(),
         None => mw_bake::default_cache_root().ok_or("no cache root")?,
@@ -54,7 +54,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut models = mw_bake::referenced_models(&content.db);
     let importers = mw_bake::importers();
     models.retain(|p, _| importers.for_path(p).is_some());
-    let census = match std::env::var("SF_COLLISION_CELL") {
+    let census = match std::env::var("OL_COLLISION_CELL") {
         Ok(name) => Some((cell_supports(&content.db, &name)?, name)),
         Err(_) => None,
     };

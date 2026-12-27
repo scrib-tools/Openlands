@@ -3,9 +3,9 @@
 use bevy_app::{App, PostUpdate};
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
-use sf_sky_bevy::sf_sky::{RenderPath, SkyLight};
-use sf_sky_bevy::{ActiveRenderPath, CurrentSky, MoonLight, SunLight};
-use sf_water_bevy::{WaterLightTransmittance, WaterSystems};
+use ol_sky_bevy::ol_sky::{RenderPath, SkyLight};
+use ol_sky_bevy::{ActiveRenderPath, CurrentSky, MoonLight, SunLight};
+use ol_water_bevy::{WaterLightTransmittance, WaterSystems};
 
 /// U3-T (`water-underwater.md`): the sky's sun and moon carry the atmosphere's share
 /// ([`WaterLightTransmittance`], required, 1 until the first write), and one system copies it from
@@ -18,7 +18,7 @@ pub fn add_light_transmittance(app: &mut App) {
 }
 
 /// The share of a sky light's `colour × illuminance` that reaches the water: on the raster path the
-/// light is above the atmosphere (`sf_sky_bevy` `write_light`: colour `tint`, illuminance above it;
+/// light is above the atmosphere (`ol_sky_bevy` `write_light`: colour `tint`, illuminance above it;
 /// Bevy's PBR applies the transmittance per pixel), so the share is the transmittance without the
 /// light's own tint (the moon's `transmittance` holds it, the sun's tint is 1); a channel with no
 /// tint has no light, 0. Under a storm's deck the water keeps what the deck leaves (`SkyLight::deck_share`): its own

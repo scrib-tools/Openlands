@@ -5,10 +5,10 @@ use std::sync::Arc;
 use bevy::prelude::{KeyCode, With};
 use bevy_math::CompassOctant;
 use mw_game_core::player::PlayerCharacter;
-use sf_stats_bevy::{StatRules, Stats};
-use sf_stats_bevy::sf_stats::page::{SheetSection, register_kinds};
-use sf_ui_bevy::{ScreenStackRes, UiKeymap};
-use sf_ui_screens::{LoadingModel, LoadingScreen, SheetPart, SheetRow, SheetScreen, SheetScreenModel};
+use ol_stats_bevy::{StatRules, Stats};
+use ol_stats_bevy::ol_stats::page::{SheetSection, register_kinds};
+use ol_ui_bevy::{ScreenStackRes, UiKeymap};
+use ol_ui_screens::{LoadingModel, LoadingScreen, SheetPart, SheetRow, SheetScreen, SheetScreenModel};
 use tes3::esp::{Skill, SkillData, SkillId};
 
 use crate::level_up::{LEVEL_UP, LevelUpAsk, LevelUpState, OfferTrigger};
@@ -16,12 +16,12 @@ use crate::level_up_tests::{app, fill_tally};
 use crate::stats::MwStats;
 
 /// The shipped sections file, and nothing else.
-fn sections() -> sf_records::RecordDb {
-    let mut db = sf_records::RecordDb::new();
+fn sections() -> ol_records::RecordDb {
+    let mut db = ol_records::RecordDb::new();
     register_kinds(&mut db).unwrap();
     let source = db.add_source("made up", &[]);
     let file = mw_base::GAME.text("records/character_sheet.ron");
-    let outcome = sf_records::apply_record_file(&mut db, source, &file, sf_records::RecordFormat::Ron).unwrap();
+    let outcome = ol_records::apply_record_file(&mut db, source, &file, ol_records::RecordFormat::Ron).unwrap();
     assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
     db
 }
@@ -32,7 +32,7 @@ fn shown(app: &mut bevy_app::App) -> SheetScreenModel {
     shown_of(app, &db, None)
 }
 
-fn shown_of(app: &mut bevy_app::App, db: &sf_records::RecordDb, l: Option<&sf_ui::Localizer>) -> SheetScreenModel {
+fn shown_of(app: &mut bevy_app::App, db: &ol_records::RecordDb, l: Option<&ol_ui::Localizer>) -> SheetScreenModel {
     let stats = app.world().resource::<MwStats>().clone();
     let sheet = app.world_mut().query::<(&PlayerCharacter, &Stats)>().single(app.world()).unwrap().1.clone();
     let rules = app.world().get_resource::<StatRules>().cloned();
@@ -76,8 +76,8 @@ fn playing() -> bevy_app::App {
     let mut app = crate::level_up_tests::unstarted();
     app.add_plugins((TransformPlugin, AssetPlugin::default(), ImagePlugin::default(), bevy::image::TextureAtlasPlugin, bevy::text::TextPlugin, bevy::ui::UiPlugin))
         .add_plugins((bevy::input::InputPlugin, PickingPlugin, InteractionPlugin, bevy_enhanced_input::prelude::EnhancedInputPlugin))
-        .add_plugins((sf_ui_bevy::SfUiPlugin, sf_ui_bevy::UiTextPlugin, sf_ui_screens::SfScreensPlugin))
-        .insert_resource(sf_ui_bevy::UiRegistryRes(sf_ui::UiRegistry::build(&sf_records::RecordDb::new()).0));
+        .add_plugins((ol_ui_bevy::OlUiPlugin, ol_ui_bevy::UiTextPlugin, ol_ui_screens::OlScreensPlugin))
+        .insert_resource(ol_ui_bevy::UiRegistryRes(ol_ui::UiRegistry::build(&ol_records::RecordDb::new()).0));
     app.world_mut().resource_mut::<MwStats>().db = Arc::new(sections());
     super::add(&mut app);
     mw_controls_bevy::add(&mut app);
@@ -103,7 +103,7 @@ const BOUND: KeyCode = KeyCode::KeyP;
 /// Binds [`BOUND`] as the key bindings screen does.
 fn bind(app: &mut bevy_app::App) {
     let id = mw_controls_bevy::Control::Character.id();
-    app.world_mut().resource_mut::<UiKeymap>().0.set(&id, sf_ui::Device::Kbm, &["key:KeyP"]).unwrap();
+    app.world_mut().resource_mut::<UiKeymap>().0.set(&id, ol_ui::Device::Kbm, &["key:KeyP"]).unwrap();
     (0..2).for_each(|_| app.update());
 }
 
@@ -131,7 +131,7 @@ fn a_key_the_player_binds_opens_and_closes_the_window_and_an_open_one_follows_th
 fn nothing_opens_over_a_menu_a_loading_screen_or_without_a_character() {
     let mut app = playing();
     bind(&mut app);
-    let registry = app.world().resource::<sf_ui_bevy::UiRegistryRes>().0.clone();
+    let registry = app.world().resource::<ol_ui_bevy::UiRegistryRes>().0.clone();
     app.world_mut().resource_mut::<ScreenStackRes>().0.push(&registry, mw_controls_bevy::KEYBINDS_SCREEN).unwrap();
     press(&mut app, &[BOUND]);
     assert!(!open(&app), "a menu is open, as the main menu and the creation screen are");
@@ -159,10 +159,10 @@ fn the_key_is_rebindable_and_named() {
 }
 
 /// The game's own words.
-fn words() -> sf_ui::Localizer {
-    let en: sf_ui::LanguageIdentifier = "en".parse().unwrap();
-    let source = sf_ui::L10nSource { mod_id: "base".into(), locale: en.clone(), path: String::new(), text: mw_base::GAME.text("l10n/en/bevyrrowind.ftl") };
-    sf_ui::Localizer::build(&[en], &[source], false).0
+fn words() -> ol_ui::Localizer {
+    let en: ol_ui::LanguageIdentifier = "en".parse().unwrap();
+    let source = ol_ui::L10nSource { mod_id: "base".into(), locale: en.clone(), path: String::new(), text: mw_base::GAME.text("l10n/en/scrib.ftl") };
+    ol_ui::Localizer::build(&[en], &[source], false).0
 }
 
 /// The row of a stat's name, in the test's words (a key without words shows itself).
@@ -178,7 +178,7 @@ fn a_skill_shows_its_contents_words_and_its_attribute_an_attribute_ours() {
     let source = db.add_source("a mod", &[]);
     let data = SkillData { governing_attribute: 3, ..SkillData::default() };
     let skill = Skill { skill_id: SkillId::Sneak, description: "Walk like dust.".into(), data, ..Skill::default() };
-    db.define(source, sf_records::RecordId::new("sneak"), skill).unwrap();
+    db.define(source, ol_records::RecordId::new("sneak"), skill).unwrap();
     let l = words();
     let model = shown_of(&mut app, &db, Some(&l));
     let table = app.world().resource::<MwStats>().table.clone();
@@ -222,7 +222,7 @@ fn choosing_the_levels_row_asks_for_the_level_up_once_one_is_ready_and_not_befor
     (0..3).for_each(|_| app.update());
     assert!(open(&app));
     let choose = |app: &mut bevy_app::App| {
-        let mut screens = app.world_mut().query::<(&SheetScreen, &sf_ui_screens::SheetScreenParts)>();
+        let mut screens = app.world_mut().query::<(&SheetScreen, &ol_ui_screens::SheetScreenParts)>();
         let row = screens.single(app.world()).unwrap().1.row(SheetPart::default()).unwrap();
         app.world_mut().trigger(bevy::ui_widgets::Activate { entity: row });
         app.update();

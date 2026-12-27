@@ -1,18 +1,18 @@
-//! A level's ships (`sf_ship_bevy`): launched when the level is built, drawn as the boxes they are made of; their stations are used
+//! A level's ships (`ol_ship_bevy`): launched when the level is built, drawn as the boxes they are made of; their stations are used
 //! like any other object, and the wheel and the winch turn as their controls stand.
 
 use bevy::prelude::*;
-use sf_buoyancy_bevy::{BuoyancyPlugin, BuoyancySystems};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_level::{Level, Shape};
-use sf_physics_bevy::Physics;
-use sf_interaction_bevy::sf_interaction::Frame;
-use sf_ship_bevy::crew::{CrewPlugin, Stations};
-use sf_ship_bevy::sf_ship::{Control, Controls};
-use sf_ship_bevy::{Helm, Ship, ShipPlugin, ShipWind, launch};
-use sf_water_bevy::WaterWind;
-use sf_water_host_bevy::{Water, WaterHostSystems};
-use sf_world_bevy::{ActiveWorldspace, WorldspaceRegistry, to_grid};
+use ol_buoyancy_bevy::{BuoyancyPlugin, BuoyancySystems};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_level::{Level, Shape};
+use ol_physics_bevy::Physics;
+use ol_interaction_bevy::ol_interaction::Frame;
+use ol_ship_bevy::crew::{CrewPlugin, Stations};
+use ol_ship_bevy::ol_ship::{Control, Controls};
+use ol_ship_bevy::{Helm, Ship, ShipPlugin, ShipWind, launch};
+use ol_water_bevy::WaterWind;
+use ol_water_host_bevy::{Water, WaterHostSystems};
+use ol_world_bevy::{ActiveWorldspace, WorldspaceRegistry, to_grid};
 
 use crate::ActiveLevel;
 use crate::usable::{Usable, Usables};
@@ -53,7 +53,7 @@ pub(crate) fn add(app: &mut App, level: &Level) {
 
 /// The ships have the wind that makes the waves.
 fn blow(sea: Option<Res<WaterWind>>, mut wind: ResMut<ShipWind>) {
-    let blows = sea.and_then(|s| s.sea.as_ref().map(sf_water::SeaWind::wind));
+    let blows = sea.and_then(|s| s.sea.as_ref().map(ol_water::SeaWind::wind));
     let blows = blows.map_or(Vec3::ZERO, |w| Vec3::new(w.toward.x, 0.0, w.toward.y).normalize_or_zero() * w.speed);
     wind.set_if_neq(ShipWind(blows));
 }

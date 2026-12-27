@@ -4,11 +4,11 @@ use std::sync::Arc;
 
 use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{ActorKey, Attrs, CharacterRpg, Holder, PlayerId};
-use sf_ui_bevy::{ScreenStackRes, Toasts};
-use sf_ui_screens::{ContainerEvent, ContainerIntent};
-use sf_world::PlacementId;
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{ActorKey, Attrs, CharacterRpg, Holder, PlayerId};
+use ol_ui_bevy::{ScreenStackRes, Toasts};
+use ol_ui_screens::{ContainerEvent, ContainerIntent};
+use ol_world::PlacementId;
 use tes3::esp::{Container, ContainerFlags, GameSetting, GameSettingValue, MiscItem, Npc};
 
 use crate::dialogue::Rpg;
@@ -48,7 +48,7 @@ fn app(record: &str, inside: u32) -> (App, Entity) {
     let mut app = App::new();
     app.insert_resource(rpg)
         .insert_resource(ItemRecords(db.clone()))
-        .insert_resource(Toasts::new(sf_ui::ToastConfig::default()))
+        .insert_resource(Toasts::new(ol_ui::ToastConfig::default()))
         .init_resource::<ScreenStackRes>()
         .add_message::<ContainerEvent>()
         .add_message::<ItemsTaken>()

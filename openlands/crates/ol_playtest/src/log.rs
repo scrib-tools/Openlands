@@ -2,7 +2,7 @@
 
 use std::fmt;
 
-use sf_action::{CharacterId, Tick};
+use ol_action::{CharacterId, Tick};
 
 /// Somebody, by the name the game gives them and their id.
 #[derive(Clone, Debug, PartialEq, Eq)]

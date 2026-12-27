@@ -6,12 +6,12 @@
 use bevy_ecs::prelude::*;
 use bevy_log::warn;
 use serde::{Deserialize, Serialize};
-use sf_effects_bevy::EffectCommand;
-use sf_effects_bevy::sf_effects::EffectOp;
-use sf_save_bevy::SaveSection;
-use sf_save_bevy::sf_save::SectionKey;
-use sf_stats_bevy::sf_stats::{CauseKind, SourceId, StatKey, StatOp, StatOwner};
-use sf_stats_bevy::{StatCommand, StatTableRes};
+use ol_effects_bevy::EffectCommand;
+use ol_effects_bevy::ol_effects::EffectOp;
+use ol_save_bevy::SaveSection;
+use ol_save_bevy::ol_save::SectionKey;
+use ol_stats_bevy::ol_stats::{CauseKind, SourceId, StatKey, StatOp, StatOwner};
+use ol_stats_bevy::{StatCommand, StatTableRes};
 
 use crate::OWNER;
 

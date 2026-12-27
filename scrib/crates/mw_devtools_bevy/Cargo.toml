@@ -13,11 +13,11 @@ doctest = false
 # Bevy Remote Protocol agent tools (`remote.rs`, `ready::Readiness`); the app's `remote` turns it on.
 # `live_ab` notes when F4 asks for DLSS in an exe built without it; the app's `dlss` turns it on.
 dlss = []
-# `sf_tunables_bevy/remote`: the `sf.tunables/list|get|set|reset` methods.
-remote = ["dep:bevy_remote", "dep:bevy_brp_extras", "dep:schemars", "dep:serde", "dep:serde_json", "mw_environment_bevy/remote", "sf_tunables_bevy/remote", "sf_scenekit_bevy/remote"]
+# `ol_tunables_bevy/remote`: the `sf.tunables/list|get|set|reset` methods.
+remote = ["dep:bevy_remote", "dep:bevy_brp_extras", "dep:schemars", "dep:serde", "dep:serde_json", "mw_environment_bevy/remote", "ol_tunables_bevy/remote", "ol_scenekit_bevy/remote"]
 
 [dependencies]
-# Sub-crates, as the framework's plugin crates take them (superfargoth ARCHITECTURE §8b rule 6).
+# Sub-crates, as the framework's plugin crates take them (openlands ARCHITECTURE §8b rule 6).
 bevy_app = { workspace = true, features = ["std"] }
 bevy_asset.workspace = true
 bevy_camera.workspace = true
@@ -57,8 +57,8 @@ mw_combat.workspace = true
 mw_doors_bevy.workspace = true
 # perf/tunables.rs CATALOG: the interaction tunables lists (BG-135).
 mw_interaction.workspace = true
-sf_interaction_bevy.workspace = true
-sf_shore.workspace = true
+ol_interaction_bevy.workspace = true
+ol_shore.workspace = true
 # console.rs `coc`: exterior cell lookup (CELL, REGN, LAND, GMST).
 mw_records.workspace = true
 mw_environment_bevy.workspace = true
@@ -71,88 +71,88 @@ mw_world.workspace = true
 schemars = { version = "1.2", optional = true }
 serde = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
-sf_action_bevy.workspace = true
+ol_action_bevy.workspace = true
 # The physics tint's tunables list (catalog).
-sf_anim.workspace = true
-sf_combat.workspace = true
+ol_anim.workspace = true
+ol_combat.workspace = true
 # The schedule executor switches' tunables list (catalog).
-sf_app_bevy.workspace = true
-sf_atmos_bevy.workspace = true
-# console.rs `day` and `bevyrrowind/status` `date`: the content's calendar (`CalendarView`).
-sf_calendar = { workspace = true, features = ["bevy"] }
+ol_app_bevy.workspace = true
+ol_atmos_bevy.workspace = true
+# console.rs `day` and `scrib/status` `date`: the content's calendar (`CalendarView`).
+ol_calendar = { workspace = true, features = ["bevy"] }
 # `flip viewmodel`: the player camera's first-person view model setting.
-sf_camera_bevy.workspace = true
-sf_character_bevy = { workspace = true, features = ["world"] }
-sf_console_bevy = { workspace = true, features = ["overlay"] }
+ol_camera_bevy.workspace = true
+ol_character_bevy = { workspace = true, features = ["world"] }
+ol_console_bevy = { workspace = true, features = ["overlay"] }
 # The shared tunables store (console variables live in it); `remote` adds its BRP methods.
 # The test scene kit panel (scene runs) and its Features tab (test-scene-kit.md).
-sf_scenekit_bevy.workspace = true
-sf_travel.workspace = true
-sf_map.workspace = true
-sf_tunables_bevy.workspace = true
-sf_ui_bevy.workspace = true
-sf_controller.workspace = true
+ol_scenekit_bevy.workspace = true
+ol_travel.workspace = true
+ol_map.workspace = true
+ol_tunables_bevy.workspace = true
+ol_ui_bevy.workspace = true
+ol_controller.workspace = true
 # console.rs `off foot_placement`: the foot probes switch (`ControllerSettings::foot_probes`, key K).
-sf_controller_bevy.workspace = true
-sf_coords.workspace = true
+ol_controller_bevy.workspace = true
+ol_coords.workspace = true
 # The perf and Features panels, `ab` / `sweep`.
-sf_devpanel_bevy.workspace = true
-sf_diag_bevy = { workspace = true, features = ["assets", "pipelines", "views"] }
+ol_devpanel_bevy.workspace = true
+ol_diag_bevy = { workspace = true, features = ["assets", "pipelines", "views"] }
 # perf/tunables.rs CATALOG: the texture streaming tunables (BG-118).
-sf_texture.workspace = true
+ol_texture.workspace = true
 # perf/tunables.rs CATALOG: how many chains of the bake run at once.
-sf_bake.workspace = true
+ol_bake.workspace = true
 # console.rs: the `tex` texture viewer (registered render targets in a screen corner).
-sf_texview_bevy.workspace = true
+ol_texview_bevy.workspace = true
 # console.rs `render.gi_intensity` / `render.gi_ambient`: they write `GiVolume`.
-sf_audio.workspace = true
-sf_effects.workspace = true
-sf_cloth.workspace = true
-sf_fx.workspace = true
-sf_gi_bevy.workspace = true
-sf_heat.workspace = true
-sf_mount.workspace = true
-sf_human.workspace = true
-sf_skin_bevy.workspace = true
-sf_wildlife.workspace = true
-sf_lamp_place_bevy.workspace = true
-sf_lod_bevy.workspace = true
-sf_physics_bevy = { workspace = true }
+ol_audio.workspace = true
+ol_effects.workspace = true
+ol_cloth.workspace = true
+ol_fx.workspace = true
+ol_gi_bevy.workspace = true
+ol_heat.workspace = true
+ol_mount.workspace = true
+ol_human.workspace = true
+ol_skin_bevy.workspace = true
+ol_wildlife.workspace = true
+ol_lamp_place_bevy.workspace = true
+ol_lod_bevy.workspace = true
+ol_physics_bevy = { workspace = true }
 # perf/tunables.rs CATALOG: `magic.world.*`.
-sf_reactions_bevy.workspace = true
-sf_records.workspace = true
+ol_reactions_bevy.workspace = true
+ol_records.workspace = true
 # perf/tunables.rs CATALOG: the rockgen boulder, material and LOD lists.
-sf_rockgen.workspace = true
+ol_rockgen.workspace = true
 # perf/tunables.rs CATALOG: the forest's tiers and the far forest on the ground.
-sf_bigworld.workspace = true
-# perf/tunables.rs CATALOG: the groundcover tunables (`bevyrrowind tunables --md`).
-sf_groundcover.workspace = true
-sf_groundcover_bevy.workspace = true
+ol_bigworld.workspace = true
+# perf/tunables.rs CATALOG: the groundcover tunables (`scrib tunables --md`).
+ol_groundcover.workspace = true
+ol_groundcover_bevy.workspace = true
 # perf/tunables.rs CATALOG: the AI perception, executor, light, noise and wander tunables; crime stealth.
-sf_people_bevy.workspace = true
+ol_people_bevy.workspace = true
 mw_walkers_bevy.workspace = true
-sf_ai_bevy.workspace = true
-sf_crime_bevy.workspace = true
+ol_ai_bevy.workspace = true
+ol_crime_bevy.workspace = true
 # perf/tunables.rs CATALOG: the player's skill use tunables (Sneak).
 mw_player_bevy.workspace = true
 # CATALOG: the autosave trigger switches and the player death cycle's beat and fade.
-sf_death_bevy.workspace = true
-sf_save_bevy.workspace = true
-sf_rockgen_bevy.workspace = true
-sf_scatter_bevy.workspace = true
-sf_sky_bevy.workspace = true
+ol_death_bevy.workspace = true
+ol_save_bevy.workspace = true
+ol_rockgen_bevy.workspace = true
+ol_scatter_bevy.workspace = true
+ol_sky_bevy.workspace = true
 # live_ab.rs `surface` switch: it writes `SurfaceSettings`.
-sf_picture_bevy.workspace = true
-sf_stage_bevy.workspace = true
+ol_picture_bevy.workspace = true
+ol_stage_bevy.workspace = true
 # console.rs: `god` for the host's player.
-sf_stats_bevy.workspace = true
-sf_surface_bevy.workspace = true
-sf_terrain_bevy.workspace = true
-sf_weather_bevy.workspace = true
+ol_stats_bevy.workspace = true
+ol_surface_bevy.workspace = true
+ol_terrain_bevy.workspace = true
+ol_weather_bevy.workspace = true
 # Its tunables, for the catalog.
-sf_weathermap_bevy.workspace = true
-sf_world.workspace = true
-sf_world_bevy.workspace = true
+ol_weathermap_bevy.workspace = true
+ol_world.workspace = true
+ol_world_bevy.workspace = true
 tes3 = { workspace = true, features = ["esp"] }
 workspace-hack.workspace = true
 

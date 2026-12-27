@@ -1,4 +1,4 @@
-//! The guards' crime hooks, host side (DQ-15b; `bevyrrowind/docs/specs/dialogue-crime-hooks.md` "Host side"):
+//! The guards' crime hooks, host side (DQ-15b; `scrib/docs/specs/dialogue-crime-hooks.md` "Host side"):
 //! what result and global scripts' `PayFine` / `PayFineThief` / `GoToJail` / `ShowMap` asked for leaves the RPG host
 //! as Bevy messages crime and the map consume; `GetPCInJail` reads what crime reports back; the five arrest globals
 //! the guards' greetings filter on are written before a conversation opens and after every step of it.
@@ -22,9 +22,9 @@ use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
 use mw_crime::{MwCrimeGmst, MwDialogueGlobals};
 use mw_rpg::{CrimeCall, MwSheets};
-use sf_records::RecordId;
-use sf_rpg::rules::DialogueTick;
-use sf_rpg::{ActorKey, ConversationCtx, PlayerId};
+use ol_records::RecordId;
+use ol_rpg::rules::DialogueTick;
+use ol_rpg::{ActorKey, ConversationCtx, PlayerId};
 
 pub use mw_crime::MwCrimeScript;
 
@@ -142,7 +142,7 @@ impl Rpg {
 }
 
 /// Reads the crime GMSTs once at load.
-pub(crate) fn gmst(db: &sf_records::RecordDb) -> MwCrimeGmst {
+pub(crate) fn gmst(db: &ol_records::RecordDb) -> MwCrimeGmst {
     MwCrimeGmst::from_db(db)
 }
 
@@ -195,11 +195,11 @@ mod tests {
     use mw_game_core::player::HOST_KEY;
     use mw_rpg::NoSheets;
     use mw_stats::{MwGmst, MwTable, SkillInfo, openmw_rules};
-    use sf_records::RecordDb;
-    use sf_rpg_ui::EntryKind;
-    use sf_stats_bevy::sf_stats::{Inputs, Sheet, StatOp, StatOwner};
-    use sf_ui_bevy::{ScreenStackRes, UiRegistryRes, UiScreenRoot};
-    use sf_ui_screens::DialogueScreen;
+    use ol_records::RecordDb;
+    use ol_rpg_ui::EntryKind;
+    use ol_stats_bevy::ol_stats::{Inputs, Sheet, StatOp, StatOwner};
+    use ol_ui_bevy::{ScreenStackRes, UiRegistryRes, UiScreenRoot};
+    use ol_ui_screens::DialogueScreen;
     use tes3::esp::{
         Dialogue, DialogueInfo, DialogueType2, Filter, FilterComparison, FilterType, FilterValue, GlobalValue,
         GlobalVariable, MiscItem, Npc,
@@ -312,7 +312,7 @@ mod tests {
         add(&mut app);
         app.add_systems(Update, collect.after(send_crime_hooks));
         let screen = app.world_mut().spawn((UiScreenRoot("dialogue".into()), DialogueScreen::new(view))).id();
-        app.insert_resource(ActiveTalk { talk, screen, cause: sf_rpg::talk::TalkCause::Activate });
+        app.insert_resource(ActiveTalk { talk, screen, cause: ol_rpg::talk::TalkCause::Activate });
         app.world_mut().resource_mut::<ScreenStackRes>().0.push(&mw_boot_bevy::ui_screens::screens(), "dialogue").unwrap();
         app.finish();
         (app, screen)
@@ -419,7 +419,7 @@ mod tests {
     #[test]
     fn arrest_globals_follow_the_bounty_and_the_gold() {
         let mut rpg = rpg();
-        rpg.state.pc.loadout.add(id(GOLD), 50, sf_rpg::Attrs::new()).unwrap();
+        rpg.state.pc.loadout.add(id(GOLD), 50, ol_rpg::Attrs::new()).unwrap();
         let sheets = bounty(100.0);
         let (_, view) = rpg.open(CLERK, &sheets).unwrap();
         let line = view.entries().rev().find_map(|e| match &e.kind {

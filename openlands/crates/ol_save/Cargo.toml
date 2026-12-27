@@ -1,14 +1,14 @@
 [package]
-name = "sf_save"
+name = "ol_save"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Bevy-free save files for superfargoth: versioned sections, migration, atomic writes, slots, CLI"
+description = "Bevy-free save files for openlands: versioned sections, migration, atomic writes, slots, CLI"
 
 # Bevy-free core (ARCHITECTURE §8b rule 1; save.md "Reuse"): the container, the section version
 # registry and migration runner, atomic files and slots. Owners of saved state keep their own
-# types; `sf_save_bevy` wires them to the app.
+# types; `ol_save_bevy` wires them to the app.
 [lib]
 doctest = false
 
@@ -20,12 +20,12 @@ serde.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
-sf_damage.workspace = true
+ol_damage.workspace = true
 tempfile.workspace = true
 
 [[bin]]
-name = "sf_save"
-path = "src/bin/sf_save.rs"
+name = "ol_save"
+path = "src/bin/ol_save.rs"
 
 [lints]
 workspace = true

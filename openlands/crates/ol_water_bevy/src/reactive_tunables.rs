@@ -2,7 +2,7 @@
 
 use bevy_ecs::prelude::Resource;
 use bevy_math::{Vec2, Vec3};
-use sf_tunables::{def, Def, Group, Source, Unit};
+use ol_tunables::{def, Def, Group, Source, Unit};
 
 /// `water.reactive`.
 pub const WATER_REACTIVE: Def<bool> = def!(bool "water.reactive" = true)

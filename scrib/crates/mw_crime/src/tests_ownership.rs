@@ -1,13 +1,13 @@
 //! `A1` tests (crime-adapter.md "Tests": Ownership, Stolen; exact vs `OpenMW` MM 78-106, 886-925,
 //! 982-1135 at `ca5e2576`).
 
-use sf_coords::WorldPos;
-use sf_crime::{
+use ol_coords::WorldPos;
+use ol_crime::{
     ActorTargetState, Confiscated, Cooling, LockConfig, LockState, OwnerKey, Ownership, OwnershipVerdict, StandardLockRules,
     StolenLedger, UseVerdict, VetoPolicy,
 };
-use sf_ids::ActorKey;
-use sf_records::RecordId;
+use ol_ids::ActorKey;
+use ol_records::RecordId;
 
 use crate::{
     CONFISCATED_LOCK_LEVEL, MwStolenRules, MwTake, MwTaken, MwTarget, MwTheft, MwUse, confiscate_to_chest, give_back,
@@ -26,7 +26,7 @@ fn id(s: &str) -> RecordId {
 
 /// Content ownership as A0 reads it (`fargoth` placed at 9).
 fn own(owner: Option<&str>, global: Option<&str>, faction: Option<&str>, rank: Option<i32>) -> Ownership {
-    ownership(owner, global, faction, rank, |npc| (npc == "fargoth").then_some(sf_world::PlacementId(9)))
+    ownership(owner, global, faction, rank, |npc| (npc == "fargoth").then_some(ol_world::PlacementId(9)))
 }
 
 fn owned_by_fargoth() -> OwnershipVerdict {

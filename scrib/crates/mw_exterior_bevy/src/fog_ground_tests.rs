@@ -4,7 +4,7 @@
 #![allow(clippy::cast_precision_loss, reason = "a grid's size")]
 
 use bevy::transform::TransformPlugin;
-use sf_terrain_bevy::sf_terrain::{HeightTile, TILE_SAMPLES};
+use ol_terrain_bevy::ol_terrain::{HeightTile, TILE_SAMPLES};
 
 use super::*;
 
@@ -83,11 +83,11 @@ fn a_recenter_changes_no_place() {
 /// The system in an app with the clouds' own bindings of its tunables.
 fn app() -> App {
     let mut app = App::new();
-    app.add_plugins((MinimalPlugins, TransformPlugin, AssetPlugin::default(), ImagePlugin::default(), sf_tunables_bevy::TunablesPlugin));
+    app.add_plugins((MinimalPlugins, TransformPlugin, AssetPlugin::default(), ImagePlugin::default(), ol_tunables_bevy::TunablesPlugin));
     app.init_asset::<Shader>().init_asset::<Mesh>().init_asset::<StandardMaterial>();
-    app.add_plugins((sf_atmos_bevy::CloudsPlugin::default(), FogGroundPlugin));
-    app.insert_resource(TerrainOrigin(sf_coords::WorldPos::ORIGIN)).init_resource::<TerrainHeightsMap>();
-    app.insert_resource(sf_weather_bevy::WeatherLookScale { valley: true, ..default() });
+    app.add_plugins((ol_atmos_bevy::CloudsPlugin::default(), FogGroundPlugin));
+    app.insert_resource(TerrainOrigin(ol_coords::WorldPos::ORIGIN)).init_resource::<TerrainHeightsMap>();
+    app.insert_resource(ol_weather_bevy::WeatherLookScale { valley: true, ..default() });
     app.world_mut().spawn((TerrainCamera, Transform::default(), GlobalTransform::default()));
     app
 }
@@ -122,7 +122,7 @@ fn the_ground_follows_the_terrain_and_its_radius_tunable() {
     }
     assert_eq!(app.world().resource::<FogGround>().generation, 1);
 
-    app.world_mut().write_message(sf_tunables_bevy::SetTunable::new("sky.fog.valley_ground_radius_m", "64", sf_tunables_bevy::SetBy::Console));
+    app.world_mut().write_message(ol_tunables_bevy::SetTunable::new("sky.fog.valley_ground_radius_m", "64", ol_tunables_bevy::SetBy::Console));
     let narrow = settle(&mut app, 1);
     assert_eq!(narrow.generation, 2, "the override reaches the ground");
     let mean = |g: &FogGround| g.low.iter().map(|h| f64::from(*h)).sum::<f64>() / g.low.len() as f64;

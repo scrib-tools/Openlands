@@ -2,9 +2,9 @@
 //! leaves do. The first option is the calendar's own, each other one a season's name in any case; one more is a word in the kit's file.
 
 use bevy::prelude::*;
-use sf_scenekit_bevy::KitAppExt;
-use sf_scenekit_bevy::sf_scenekit::{Kit, KitValue, Row};
-use sf_weather_bevy::SeasonPin;
+use ol_scenekit_bevy::KitAppExt;
+use ol_scenekit_bevy::ol_scenekit::{Kit, KitValue, Row};
+use ol_weather_bevy::SeasonPin;
 
 const ACTION: &str = "season";
 

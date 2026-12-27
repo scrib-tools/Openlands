@@ -10,9 +10,9 @@
 //! - `None`: too far, too fast, or not settled. A shooter then comes closer; it never shoots a guess.
 
 use glam::Vec3;
-use sf_action::{TICK_HZ, Tick};
-use sf_coords::WorldPos;
-use sf_tunables::{Def, Net, Unit, def};
+use ol_action::{TICK_HZ, Tick};
+use ol_coords::WorldPos;
+use ol_tunables::{Def, Net, Unit, def};
 
 use crate::npc_react::Seen;
 use crate::projectile::{GRAVITY, ProjectileSpec, pull};

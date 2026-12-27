@@ -1,6 +1,6 @@
 //! Feature switches in Bevy (slice FS-1b; spec `docs/specs/feature-switches.md`).
 //!
-//! - [`FeatureSwitches`]: the core registry ([`sf_tunables::FeatureSwitches`]) as a resource, with
+//! - [`FeatureSwitches`]: the core registry ([`ol_tunables::FeatureSwitches`]) as a resource, with
 //!   each switch's running state cached as of the last refresh.
 //! - Plugins register with [`TunablesAppExt::add_feature_switch`](crate::TunablesAppExt) after
 //!   the switch's tunable; the app marks a feature it didn't build with
@@ -28,20 +28,20 @@ use crate::{TunableChanged, Tunables};
 /// `PreUpdate`.
 #[derive(Resource, Default, Debug)]
 pub struct FeatureSwitches {
-    inner: sf_tunables::FeatureSwitches,
+    inner: ol_tunables::FeatureSwitches,
     /// Running state per switch, in registration order, as of the last refresh.
     running: Vec<bool>,
 }
 
 impl Deref for FeatureSwitches {
-    type Target = sf_tunables::FeatureSwitches;
-    fn deref(&self) -> &sf_tunables::FeatureSwitches {
+    type Target = ol_tunables::FeatureSwitches;
+    fn deref(&self) -> &ol_tunables::FeatureSwitches {
         &self.inner
     }
 }
 
 impl DerefMut for FeatureSwitches {
-    fn deref_mut(&mut self) -> &mut sf_tunables::FeatureSwitches {
+    fn deref_mut(&mut self) -> &mut ol_tunables::FeatureSwitches {
         &mut self.inner
     }
 }

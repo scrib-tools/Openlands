@@ -1,7 +1,7 @@
 # question.py: a real quest script asks with buttons and acts on the answer: the cauldron in Balyn Omarel's house (the poison of
 # Mephala's quest). The console gives the quest's stage and the five herbs, and jumps to the house; the question is asked and answered
 # with E and the mouse. "No" changes nothing, "Yes" takes the herbs and moves the quest on. PASS or FAIL per step, about two minutes.
-#   python bevyrrowind/tools/play/question.py
+#   python scrib/tools/play/question.py
 import math, time
 from drive import *
 import m1, places

@@ -12,7 +12,7 @@ use wgpu::{Device, hal::api::Vulkan};
 
 /// Application-wide DLSS object.
 ///
-/// superfargoth patch: holds the plugin's opaque SDK context instead of `NVSDK_NGX_Parameter`.
+/// openlands patch: holds the plugin's opaque SDK context instead of `NVSDK_NGX_Parameter`.
 pub struct DlssSdk {
     pub(crate) sdk: abi::Sdk,
     pub(crate) plugin: &'static Plugin,

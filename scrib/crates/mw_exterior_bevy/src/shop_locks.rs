@@ -1,5 +1,5 @@
 //! Scheduled shops lock at night in the game (slice `MA8f`, Modern, owner 2026-12-01 Q2;
-//! `bevyrrowind/docs/specs/ai-adapter.md` "Night locks").
+//! `scrib/docs/specs/ai-adapter.md` "Night locks").
 //!
 //! - **At load** ([`add`], after `nav_links::add`, only with the schedules of [`crate::ai_schedules`]):
 //!   `mw_ai::night_locks::ShopDoors` lists each interior's free entrances; each entrance whose link nothing
@@ -20,13 +20,13 @@ use bevy::prelude::*;
 use mw_ai::night_locks::{NightLock, ShopDoors};
 use mw_ai::schedules::SHOPS_LOCK_AT_NIGHT;
 use mw_walkers_bevy::door_openers::{DoorOpeners, LockOpeners};
-use sf_ai_bevy::{AiLogicalSystems, AiSchedules};
-use sf_nav::DoorState;
-use sf_nav_bevy::NavDoorStates;
-use sf_records::RecordDb;
-use sf_sky_bevy::GameClock;
-use sf_tunables_bevy::{Id, Tunables, TunablesAppExt};
-use sf_world::{DoorLink, LinkId, PlacementId};
+use ol_ai_bevy::{AiLogicalSystems, AiSchedules};
+use ol_nav::DoorState;
+use ol_nav_bevy::NavDoorStates;
+use ol_records::RecordDb;
+use ol_sky_bevy::GameClock;
+use ol_tunables_bevy::{Id, Tunables, TunablesAppExt};
+use ol_world::{DoorLink, LinkId, PlacementId};
 
 use crate::ai_schedules::{ScheduleSwitch, sync_schedules};
 

@@ -1,4 +1,4 @@
-// Which clip of models/person.glb plays when (format: superfargoth/docs/specs/animation.md; read at the start).
+// Which clip of models/person.glb plays when (format: openlands/docs/specs/animation.md; read at the start).
 // The game sets `speed` (m/s over the ground), `air` (it falls or jumps), `swim` and `talk` (it is saying something). One more clip: a line in `clips`, a node, a state.
 (
     params: [

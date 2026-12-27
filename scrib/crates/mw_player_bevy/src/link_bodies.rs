@@ -1,9 +1,9 @@
 //! A walker whose path leads over a navmesh link borrows an action body, crosses with the player's own moves
-//! (`sf_ai_bevy::link_cross`) and gives it back (nav.md "Links").
+//! (`ol_ai_bevy::link_cross`) and gives it back (nav.md "Links").
 //!
 //! - **Who may** ([`opt_in`], `ai.nav.link.walkers`): only a walker with a move of its own (`sf.ai.moves_of`) and what an
 //!   action body needs ([`Moveset`]: a creature's rig sheet is built, a weapon rig never is) routes over links. A fighter
-//!   has its own switch, `ai.nav.link.fighters`, and crosses in its own body while it chases a target (`sf_ai_bevy::chase`).
+//!   has its own switch, `ai.nav.link.fighters`, and crosses in its own body while it chases a target (`ol_ai_bevy::chase`).
 //!   Nobody who runs away ([`AiFlight`]) does: the flight's way was found over no link, and a shorter one over a ledge
 //!   was never checked to keep clear of the threat.
 //! - **The loan** (`npc_fighters::promote`): standing at a link it gets the fighter's components under a [`LentBody`],
@@ -20,21 +20,21 @@ use bevy_log::info;
 use bevy_time::prelude::*;
 use mw_actors::{CREATURE_KIND, LEVELED_CREATURE_KIND, NPC_KIND};
 use mw_walkers_bevy::physics::Dead;
-use sf_action::MoveKind;
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionRules};
-use sf_ai_bevy::AiFlight;
-use sf_ai_bevy::chase::AiChase;
-use sf_ai_bevy::link_cross::{Crossing, LentBody, LinkCrossSettings, rests};
-use sf_anim_bevy::AnimLod;
-use sf_character::Readiness;
-use sf_character_bevy::{Character, CharacterBody, CharacterReadiness};
-use sf_combat::{CompiledSheet, Vitals};
-use sf_combat_bevy::npc::NpcEngage;
-use sf_combat_bevy::Combatant;
-use sf_controller_bevy::{Dormant, Mover};
-use sf_nav::{LinkLimits, PolyFlags};
-use sf_nav_bevy::{LinkAnswer, LinkFailure, NavCorridor};
-use sf_stats_bevy::{StatTableRes, Stats};
+use ol_action::MoveKind;
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionRules};
+use ol_ai_bevy::AiFlight;
+use ol_ai_bevy::chase::AiChase;
+use ol_ai_bevy::link_cross::{Crossing, LentBody, LinkCrossSettings, rests};
+use ol_anim_bevy::AnimLod;
+use ol_character::Readiness;
+use ol_character_bevy::{Character, CharacterBody, CharacterReadiness};
+use ol_combat::{CompiledSheet, Vitals};
+use ol_combat_bevy::npc::NpcEngage;
+use ol_combat_bevy::Combatant;
+use ol_controller_bevy::{Dormant, Mover};
+use ol_nav::{LinkLimits, PolyFlags};
+use ol_nav_bevy::{LinkAnswer, LinkFailure, NavCorridor};
+use ol_stats_bevy::{StatTableRes, Stats};
 
 use crate::combat::{CombatTuning, PlayerCombat, Stance};
 use crate::creature_fighters::CreatureRigs;

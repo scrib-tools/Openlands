@@ -14,9 +14,9 @@ use std::sync::Arc;
 
 use bevy::math::{Vec2, Vec3};
 use mw_bake::anim::AnimLibrary;
-use sf_anim::{Clip, LocalPose, Skeleton};
-use sf_level::{Level, Step};
-use sf_records::RecordId;
+use ol_anim::{Clip, LocalPose, Skeleton};
+use ol_level::{Level, Step};
+use ol_records::RecordId;
 use tes3::esp::{Npc, NpcFlags, Race};
 
 use super::steps::Anchor;
@@ -52,10 +52,10 @@ fn life_actions_stance_and_skate() {
         eprintln!("no Morrowind install detected; skipping");
         return;
     };
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).unwrap().vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).unwrap().vfs;
     let content = mw_records::load(&vfs, &install.game_files()).unwrap();
     let Some(root) = mw_bake::default_cache_root() else { return };
-    let Ok(store) = sf_bake::Store::open(root) else { return };
+    let Ok(store) = ol_bake::Store::open(root) else { return };
     let Ok(manifest) = store.load_manifest(&mw_bake::profile_name(&install)) else {
         eprintln!("no bake manifest; skipping");
         return;
@@ -115,7 +115,7 @@ fn life_actions_stance_and_skate() {
             let gap = |a: [Vec3; 2]| [xz(a[0] - idle_feet[0]).length(), xz(a[1] - idle_feet[1]).length()];
             let (gin, gout) = (gap(first), gap(last));
             // Skate, placed on a spawn at the origin facing south as the level's.
-            let anchor = Anchor { pos: sf_coords::WorldPos::ORIGIN, yaw: 0.0 };
+            let anchor = Anchor { pos: ol_coords::WorldPos::ORIGIN, yaw: 0.0 };
             let n = (piece.duration / DT).ceil() as usize;
             let frames: Vec<Vec<Vec3>> =
                 (0..=n).map(|i| world_joints(&skeleton, &piece, anchor, scale, (i as f32 * DT).min(piece.duration))).collect();

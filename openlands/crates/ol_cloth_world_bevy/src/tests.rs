@@ -9,20 +9,20 @@ use bevy::camera::visibility::{NoCpuCulling, VisibilityPlugin, VisibilityRange};
 use bevy::mesh::MeshPlugin;
 use bevy::math::DVec3;
 use bevy::prelude::*;
-use sf_bake::{Manifest, ProductKey, Store};
-use sf_cloth_bevy::sf_cloth::register_kinds;
-use sf_cloth_bevy::{Cloth, ClothPlugin};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_model::{CookSettings, Material as ModelMaterial, MeshData, Model, Node, cook};
-use sf_model_bevy::{BAKED_SOURCE, BakedManifest, CookedModelAsset, baked_path, baked_source};
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_vfs::VfsPath;
-use sf_world::{
+use ol_bake::{Manifest, ProductKey, Store};
+use ol_cloth_bevy::ol_cloth::register_kinds;
+use ol_cloth_bevy::{Cloth, ClothPlugin};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_model::{CookSettings, Material as ModelMaterial, MeshData, Model, Node, cook};
+use ol_model_bevy::{BAKED_SOURCE, BakedManifest, CookedModelAsset, baked_path, baked_source};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_vfs::VfsPath;
+use ol_world::{
     IndexParams, IndexStats, MemoryIndex, ModelInfo, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldIndex, WorldspaceId,
 };
-use sf_world_bevy::big_space::prelude::FloatingOrigin;
-use sf_world_bevy::{
+use ol_world_bevy::big_space::prelude::FloatingOrigin;
+use ol_world_bevy::{
     ActiveWorldspace, CellScene, SceneCellCx, SceneCells, Streaming, StreamingAnchor, StreamingConfig, WorldIndexSource, WorldStreamingPlugin,
     WorldspaceRegistry, to_grid,
 };
@@ -122,8 +122,8 @@ fn app(dir: &std::path::Path, scene: &[&str]) -> App {
     ];
     let info = |_: &VfsPath| Some(ModelInfo { min: Vec3::new(0.0, 0.0, -1.0), max: Vec3::new(1.2, 4.0, 0.0), bytes: 5_000, lod_distance: 0.0 });
     let params = IndexParams { far_min_radius: f32::MAX, ..IndexParams::default() };
-    let (pages, _) = sf_world::build_pages(&params, placements, &info);
-    let directory = sf_world::build_directory(ws(), &params, &pages);
+    let (pages, _) = ol_world::build_pages(&params, placements, &info);
+    let directory = ol_world::build_directory(ws(), &params, &pages);
     let mut index = MemoryIndex::new();
     index.insert(&WorldIndex { directory, pages, stats: IndexStats::default() });
     let mut app = App::new();
@@ -282,7 +282,7 @@ fn what_the_scene_draws_becomes_an_entity_only_with_its_cloth_made() {
     app.world_mut().write_message(SetTunable::new("cloth.enabled", "true", SetBy::Console));
     while own(&mut app, "one").is_empty() {
         app.update();
-        let made = app.world().resource::<Assets<Mesh>>().iter().any(|(_, m)| m.contains_attribute(sf_cloth_bevy::ATTRIBUTE_CLOTH));
+        let made = app.world().resource::<Assets<Mesh>>().iter().any(|(_, m)| m.contains_attribute(ol_cloth_bevy::ATTRIBUTE_CLOTH));
         assert!(made || own(&mut app, "one").is_empty());
         std::thread::sleep(Duration::from_millis(1));
     }
@@ -311,7 +311,7 @@ fn an_unload_and_a_removal_leave_nothing() {
     run(&mut app);
     run(&mut app);
     assert_eq!((all_cloths(&mut app), app.world().resource::<WorldCloth>().held()), (0, [0, 0, 0]));
-    let left = app.world().resource::<Assets<Mesh>>().iter().filter(|(_, m)| m.contains_attribute(sf_cloth_bevy::ATTRIBUTE_CLOTH)).count();
+    let left = app.world().resource::<Assets<Mesh>>().iter().filter(|(_, m)| m.contains_attribute(ol_cloth_bevy::ATTRIBUTE_CLOTH)).count();
     assert_eq!(left, 0, "the meshes went too");
 }
 
@@ -328,7 +328,7 @@ fn it_reaches_as_far_as_its_model_after_a_live_change() {
     };
     let before = ends(&mut app);
     let screen = app.world().resource::<Streaming>().config().lod;
-    app.world_mut().resource_mut::<Streaming>().set_lod_screen(sf_model::LodScreen { bias: screen.bias * 0.25, ..screen });
+    app.world_mut().resource_mut::<Streaming>().set_lod_screen(ol_model::LodScreen { bias: screen.bias * 0.25, ..screen });
     run(&mut app);
     let after = ends(&mut app);
     assert!(before.len() == 2 && after.len() == 2 && after[0] < before[0], "{before:?} {after:?}");

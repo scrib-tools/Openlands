@@ -36,17 +36,17 @@
 ## Key numbers
 - UE budget default 1.0 ms game thread, scaled up to 2.5 by quality, tick rate cap 10, `MaxInterpolatedComponents` 16,
   `MaxTickedOffscreen` 4 (UE docs above).
-- Foot IK of FromSoftware: pelvis gains 0.2 up, 1.0 down (sekiro-rs, `superfargoth/docs/research/locomotion-rethink-2026-11-11.md`).
+- Foot IK of FromSoftware: pelvis gains 0.2 up, 1.0 down (sekiro-rs, `openlands/docs/research/locomotion-rethink-2026-11-11.md`).
 - Clip supply that matters for us: no walk or jog start, stop or pivot clips exist in the free packs we bundle.
 
 ## Where Scrib stands
 Match: layered graph, inertialization, ozz-style evaluation, ACL-style compression, motion warping, stride and
 orientation warp ops, foot IK, slots, animation budget tiers. Gaps against current UE5: no distance matching or
 start/stop/pivot set (planned L3-L5), no leader-pose sharing or animation-texture crowd tier, no skin cache. Motion
-matching is deferred (right call with our clip supply). See `superfargoth/docs/specs/animation.md`, `locomotion.md`,
-`superfargoth/docs/research/animation/15-audit-and-plan-2026-11-12.md`, and [ledger/perf](../../ledger/perf.md) for skinning cost.
+matching is deferred (right call with our clip supply). See `openlands/docs/specs/animation.md`, `locomotion.md`,
+`openlands/docs/research/animation/15-audit-and-plan-2026-11-12.md`, and [ledger/perf](../../ledger/perf.md) for skinning cost.
 
 ## Sources
-- `superfargoth/docs/specs/archive/animation-history.md` "Industry comparison" (UE and Unity links, checked 2026-10-12),
-  `superfargoth/docs/specs/locomotion.md`, `superfargoth/docs/research/locomotion-rethink-2026-11-11.md`.
+- `openlands/docs/specs/archive/animation-history.md` "Industry comparison" (UE and Unity links, checked 2026-10-12),
+  `openlands/docs/specs/locomotion.md`, `openlands/docs/research/locomotion-rethink-2026-11-11.md`.
 - Web research done 2026-11-12. UE City Sample: AnimToTexture shipped with it and is used for mid and far crowd characters ([UE forum tutorial](https://forums.unrealengine.com/t/community-tutorial-animtotexture-plugin-how-to-use-it-to-make-vertex-animation-textures-for-crowds/746648), community, secondary). Not verified: GASP 5.8 Chooser details, Decima animation technique.

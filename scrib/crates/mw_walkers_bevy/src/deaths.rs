@@ -1,4 +1,4 @@
-//! Deaths that last (the host of `sf_character_bevy::death`; save.md "Dead actors"): a killed NPC or creature stays
+//! Deaths that last (the host of `ol_character_bevy::death`; save.md "Dead actors"): a killed NPC or creature stays
 //! dead when its cell loads again and after a save is loaded.
 //!
 //! - **Remembered** ([`remember_deaths`]): a placement character that becomes [`Dead`] (the console's `kill`, a
@@ -37,12 +37,12 @@ use bevy_ecs::prelude::*;
 use bevy_log::prelude::*;
 use bevy_math::Vec3;
 use bevy_transform::components::Transform;
-use sf_anim_bevy::{Animator, PhysicsPose, PoseAtRest};
-use sf_character_bevy::death::{CharacterDied, DeathFact, DeathPose, DiedBefore, RestPoseBefore, clear_death_pose, record_death, record_death_pose, record_death_readiness};
-use sf_character_bevy::{Character, CharacterBody, CharacterPlacement, CharacterReadiness};
-use sf_controller_bevy::{Held, Mover};
-use sf_physics_bevy::{Ragdoll, RagdollAtRest, RagdollMode};
-use sf_world_bevy::{OverlayReset, WorldOverlay, WorldPosOf};
+use ol_anim_bevy::{Animator, PhysicsPose, PoseAtRest};
+use ol_character_bevy::death::{CharacterDied, DeathFact, DeathPose, DiedBefore, RestPoseBefore, clear_death_pose, record_death, record_death_pose, record_death_readiness};
+use ol_character_bevy::{Character, CharacterBody, CharacterPlacement, CharacterReadiness};
+use ol_controller_bevy::{Held, Mover};
+use ol_physics_bevy::{Ragdoll, RagdollAtRest, RagdollMode};
+use ol_world_bevy::{OverlayReset, WorldOverlay, WorldPosOf};
 
 use crate::physics::{Dead, Kill, PhysicsTakeover, RagdollTakeover, TakeoverKind};
 use crate::walkers::GroundReady;
@@ -160,7 +160,7 @@ pub fn lay_out_dead(
 }
 
 /// A kept pose shows only on the skeleton it was taken on (same joints, order and hierarchy), else the body crumples.
-fn fits(pose: &DeathPose, skeleton: &sf_anim::Skeleton) -> bool {
+fn fits(pose: &DeathPose, skeleton: &ol_anim::Skeleton) -> bool {
     pose.skeleton == skeleton.id().0 && pose.joints.len() == skeleton.len()
 }
 

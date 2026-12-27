@@ -6,13 +6,13 @@
 //! loads unchanged. The shape goldens are `tests/shapes/sf.ai.v3.json` and the frozen
 //! `sf.ai.v1.json` and `sf.ai.v2.json` (`tests_formats.rs`).
 
-use sf_ai::{
+use ol_ai::{
     ActorKey, AiSave, DirectiveId, DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, Limit,
     ModernPolicy, Serving,
 };
-use sf_records::RecordId;
-use sf_save::{SaveFile, SectionFlags};
-use sf_world::{Location, PlacementId, WorldspaceId};
+use ol_records::RecordId;
+use ol_save::{SaveFile, SectionFlags};
+use ol_world::{Location, PlacementId, WorldspaceId};
 
 use crate::sections;
 use crate::tests::{Ai, app, load, new_game, play, save, state, wire, with_extra};
@@ -28,7 +28,7 @@ fn t(minutes: u32) -> GameTime {
 }
 
 fn at(ws: &str) -> Location {
-    Location::new(WorldspaceId::new(ws), sf_coords::WorldPos::new(glam::IVec3::new(2, 0, -1), glam::Vec3::new(1.5, 0.25, -30.0)))
+    Location::new(WorldspaceId::new(ws), ol_coords::WorldPos::new(glam::IVec3::new(2, 0, -1), glam::Vec3::new(1.5, 0.25, -30.0)))
 }
 
 /// Three actors: every kind, both limits, a named served directive and id gaps; a suspended
@@ -70,7 +70,7 @@ fn stacks() -> Vec<DirectiveStack> {
 }
 
 /// Pushes, serves and advances every stack the same way; returns the events.
-fn future(stacks: &mut [DirectiveStack]) -> Vec<sf_ai::DirectiveDone> {
+fn future(stacks: &mut [DirectiveStack]) -> Vec<ol_ai::DirectiveDone> {
     let mut ev = Vec::new();
     for s in stacks {
         let next = s.next_id();
@@ -92,7 +92,7 @@ fn ai_stacks_round_trip_through_the_section_codec_and_carry_on_identically() {
     let first = save(&mut a, SaveRequest::quick());
     let f = SaveFile::open(std::fs::read(&first.path).unwrap()).unwrap();
     assert_eq!(f.entry(&sections::key(sections::AI)).unwrap().version, sections::AI_VERSION);
-    assert_eq!(sections::key(sections::AI).to_string(), sf_ai::AI_SECTION);
+    assert_eq!(sections::key(sections::AI).to_string(), ol_ai::AI_SECTION);
 
     // A fresh game loads the same state, and re-saves the same section bytes.
     let (mut b, _) = new_game(dir.path());
@@ -151,7 +151,7 @@ fn a_newer_or_broken_sf_ai_is_refused_before_anything_applies() {
     // A stack whose entries the id sequence never issued (corrupt or forged).
     let mut bad = AiSave::from_stacks(&stacks());
     bad.actors.get_mut(&GUARD).unwrap().directives.as_mut().unwrap().next_id = 1;
-    let broken = with_extra(&base.path, &[(key.clone(), sections::AI_VERSION, SectionFlags::NONE, sf_save::encode(&bad))]);
+    let broken = with_extra(&base.path, &[(key.clone(), sections::AI_VERSION, SectionFlags::NONE, ol_save::encode(&bad))]);
     let err = load(&mut b, LoadRequest::path(&broken)).unwrap_err();
     assert!(
         matches!(&err, LoadError::Check { key: k, message } if *k == key && message.contains(&format!("actor {:032x}", GUARD.0))),
@@ -164,7 +164,7 @@ fn a_newer_or_broken_sf_ai_is_refused_before_anything_applies() {
 /// every stack exactly, with no tier-0 state; the re-save writes v2.
 #[test]
 fn a_v1_sf_ai_loads_its_stacks_through_the_step_with_no_tier_zero_states() {
-    use sf_ai::save::legacy::v1;
+    use ol_ai::save::legacy::v1;
     let dir = tempfile::tempdir().unwrap();
     let (mut a, _) = new_game(dir.path());
     let base = save(&mut a, SaveRequest::quick());
@@ -172,7 +172,7 @@ fn a_v1_sf_ai_loads_its_stacks_through_the_step_with_no_tier_zero_states() {
     assert!(SaveFile::open(std::fs::read(&base.path).unwrap()).unwrap().entry(&key).is_none());
     let live = stacks();
     let old = v1::AiSave { actors: live.iter().map(|s| (s.actor(), v1::ActorSave { directives: frozen(s.to_saved()) })).collect() };
-    let path = with_extra(&base.path, &[(key.clone(), 1, SectionFlags::NONE, sf_save::encode(&old))]);
+    let path = with_extra(&base.path, &[(key.clone(), 1, SectionFlags::NONE, ol_save::encode(&old))]);
 
     let (mut b, _) = new_game(dir.path());
     let report = load(&mut b, LoadRequest::path(&path)).unwrap();
@@ -187,8 +187,8 @@ fn a_v1_sf_ai_loads_its_stacks_through_the_step_with_no_tier_zero_states() {
 }
 
 /// A live stack in v2's frozen form (the test stacks hold no `UseNear`).
-fn frozen(s: sf_ai::SavedStack) -> sf_ai::save::legacy::v2::SavedStack {
-    use sf_ai::save::legacy::v2;
+fn frozen(s: ol_ai::SavedStack) -> ol_ai::save::legacy::v2::SavedStack {
+    use ol_ai::save::legacy::v2;
     let kind = |k: DirectiveKind| match k {
         DirectiveKind::StayNear { home, radius } => v2::DirectiveKind::StayNear { home, radius },
         DirectiveKind::GoTo(to) => v2::DirectiveKind::GoTo(to),
@@ -224,7 +224,7 @@ fn frozen(s: sf_ai::SavedStack) -> sf_ai::save::legacy::v2::SavedStack {
 /// re-save writes v3.
 #[test]
 fn a_v2_sf_ai_loads_unchanged_through_the_step() {
-    use sf_ai::save::legacy::v2;
+    use ol_ai::save::legacy::v2;
     let dir = tempfile::tempdir().unwrap();
     let (mut a, _) = new_game(dir.path());
     let base = save(&mut a, SaveRequest::quick());
@@ -233,7 +233,7 @@ fn a_v2_sf_ai_loads_unchanged_through_the_step() {
     let old = v2::AiSave {
         actors: live.iter().map(|s| (s.actor(), v2::ActorSave { directives: Some(frozen(s.to_saved())), logical: None })).collect(),
     };
-    let path = with_extra(&base.path, &[(key.clone(), 2, SectionFlags::NONE, sf_save::encode(&old))]);
+    let path = with_extra(&base.path, &[(key.clone(), 2, SectionFlags::NONE, ol_save::encode(&old))]);
     let (mut b, _) = new_game(dir.path());
     let report = load(&mut b, LoadRequest::path(&path)).unwrap();
     assert_eq!(report.migrated, [(key.clone(), 2, sections::AI_VERSION)]);
@@ -245,8 +245,8 @@ fn a_v2_sf_ai_loads_unchanged_through_the_step() {
 }
 
 /// A live source in v3's frozen form (the test stacks hold no `Ambient`).
-fn frozen_source(s: DirectiveSource) -> sf_ai::save::legacy::v3::DirectiveSource {
-    use sf_ai::save::legacy::v3::DirectiveSource as V3;
+fn frozen_source(s: DirectiveSource) -> ol_ai::save::legacy::v3::DirectiveSource {
+    use ol_ai::save::legacy::v3::DirectiveSource as V3;
     match s {
         DirectiveSource::Record => V3::Record,
         DirectiveSource::Schedule => V3::Schedule,
@@ -259,8 +259,8 @@ fn frozen_source(s: DirectiveSource) -> sf_ai::save::legacy::v3::DirectiveSource
 }
 
 /// A live stack in v3's frozen form.
-fn frozen_v3(s: sf_ai::SavedStack) -> sf_ai::save::legacy::v3::SavedStack {
-    use sf_ai::save::legacy::v3;
+fn frozen_v3(s: ol_ai::SavedStack) -> ol_ai::save::legacy::v3::SavedStack {
+    use ol_ai::save::legacy::v3;
     let entries = s
         .entries
         .into_iter()
@@ -284,7 +284,7 @@ fn frozen_v3(s: sf_ai::SavedStack) -> sf_ai::save::legacy::v3::SavedStack {
 /// writes v4, and an `Ambient` directive pushed after the load survives a save and load.
 #[test]
 fn a_v3_sf_ai_loads_unchanged_through_the_step_and_v4_keeps_ambient() {
-    use sf_ai::save::legacy::v3;
+    use ol_ai::save::legacy::v3;
     let dir = tempfile::tempdir().unwrap();
     let (mut a, _) = new_game(dir.path());
     let base = save(&mut a, SaveRequest::quick());
@@ -293,7 +293,7 @@ fn a_v3_sf_ai_loads_unchanged_through_the_step_and_v4_keeps_ambient() {
     let old = v3::AiSave {
         actors: live.iter().map(|s| (s.actor(), v3::ActorSave { directives: Some(frozen_v3(s.to_saved())), logical: None })).collect(),
     };
-    let path = with_extra(&base.path, &[(key.clone(), 3, SectionFlags::NONE, sf_save::encode(&old))]);
+    let path = with_extra(&base.path, &[(key.clone(), 3, SectionFlags::NONE, ol_save::encode(&old))]);
     let (mut b, _) = new_game(dir.path());
     let report = load(&mut b, LoadRequest::path(&path)).unwrap();
     assert_eq!(report.migrated, [(key.clone(), 3, sections::AI_VERSION)]);
@@ -316,8 +316,8 @@ fn a_v3_sf_ai_loads_unchanged_through_the_step_and_v4_keeps_ambient() {
 }
 
 /// A live kind in v4's frozen form (the test stacks hold no `Investigate`).
-fn frozen_kind_v4(k: DirectiveKind) -> sf_ai::save::legacy::v4::DirectiveKind {
-    use sf_ai::save::legacy::v4::DirectiveKind as V4;
+fn frozen_kind_v4(k: DirectiveKind) -> ol_ai::save::legacy::v4::DirectiveKind {
+    use ol_ai::save::legacy::v4::DirectiveKind as V4;
     match k {
         DirectiveKind::StayNear { home, radius } => V4::StayNear { home, radius },
         DirectiveKind::GoTo(to) => V4::GoTo(to),
@@ -333,8 +333,8 @@ fn frozen_kind_v4(k: DirectiveKind) -> sf_ai::save::legacy::v4::DirectiveKind {
 }
 
 /// A live stack in v4's frozen form (no `Reaction`, no `Investigate`).
-fn frozen_v4(s: sf_ai::SavedStack) -> sf_ai::save::legacy::v4::SavedStack {
-    use sf_ai::save::legacy::v4;
+fn frozen_v4(s: ol_ai::SavedStack) -> ol_ai::save::legacy::v4::SavedStack {
+    use ol_ai::save::legacy::v4;
     let source = |s: DirectiveSource| match s {
         DirectiveSource::Record => v4::DirectiveSource::Record,
         DirectiveSource::Schedule => v4::DirectiveSource::Schedule,
@@ -367,7 +367,7 @@ fn frozen_v4(s: sf_ai::SavedStack) -> sf_ai::save::legacy::v4::SavedStack {
 /// re-save writes v5, and a reaction investigation pushed after the load survives a save and load.
 #[test]
 fn a_v4_sf_ai_loads_unchanged_through_the_step_and_v5_keeps_an_investigation() {
-    use sf_ai::save::legacy::v4;
+    use ol_ai::save::legacy::v4;
     let dir = tempfile::tempdir().unwrap();
     let (mut a, _) = new_game(dir.path());
     let base = save(&mut a, SaveRequest::quick());
@@ -376,7 +376,7 @@ fn a_v4_sf_ai_loads_unchanged_through_the_step_and_v5_keeps_an_investigation() {
     let old = v4::AiSave {
         actors: live.iter().map(|s| (s.actor(), v4::ActorSave { directives: Some(frozen_v4(s.to_saved())), logical: None })).collect(),
     };
-    let path = with_extra(&base.path, &[(key.clone(), 4, SectionFlags::NONE, sf_save::encode(&old))]);
+    let path = with_extra(&base.path, &[(key.clone(), 4, SectionFlags::NONE, ol_save::encode(&old))]);
     let (mut b, _) = new_game(dir.path());
     let report = load(&mut b, LoadRequest::path(&path)).unwrap();
     assert_eq!(report.migrated, [(key.clone(), 4, sections::AI_VERSION)]);
@@ -401,8 +401,8 @@ fn a_v4_sf_ai_loads_unchanged_through_the_step_and_v5_keeps_an_investigation() {
 /// v6, and hostilities set after the load (a hit player, an ally's call) survive a save and load exactly.
 #[test]
 fn a_v5_sf_ai_loads_unchanged_through_the_step_and_v6_keeps_hostilities() {
-    use sf_ai::save::legacy::v5;
-    use sf_ai::{CombatConfig, HostileReason, Hostilities, PerceptClock, PerceptTarget};
+    use ol_ai::save::legacy::v5;
+    use ol_ai::{CombatConfig, HostileReason, Hostilities, PerceptClock, PerceptTarget};
     let dir = tempfile::tempdir().unwrap();
     let (mut a, _) = new_game(dir.path());
     let base = save(&mut a, SaveRequest::quick());
@@ -411,7 +411,7 @@ fn a_v5_sf_ai_loads_unchanged_through_the_step_and_v6_keeps_hostilities() {
     let old = v5::AiSave {
         actors: live.iter().map(|s| (s.actor(), v5::ActorSave { directives: Some(frozen_v4(s.to_saved()).into()), logical: None })).collect(),
     };
-    let path = with_extra(&base.path, &[(key.clone(), 5, SectionFlags::NONE, sf_save::encode(&old))]);
+    let path = with_extra(&base.path, &[(key.clone(), 5, SectionFlags::NONE, ol_save::encode(&old))]);
     let (mut b, _) = new_game(dir.path());
     let report = load(&mut b, LoadRequest::path(&path)).unwrap();
     assert_eq!(report.migrated, [(key.clone(), 5, sections::AI_VERSION)]);
@@ -423,7 +423,7 @@ fn a_v5_sf_ai_loads_unchanged_through_the_step_and_v6_keeps_hostilities() {
 
     let cfg = CombatConfig::default();
     let mut h = Hostilities::default();
-    h.hit(PerceptTarget::Player(sf_ids::PlayerKey(1)), 0.4, PerceptClock::new(30, 0.1), &cfg);
+    h.hit(PerceptTarget::Player(ol_ids::PlayerKey(1)), 0.4, PerceptClock::new(30, 0.1), &cfg);
     h.add(PerceptTarget::Actor(TRADER), HostileReason::AllyCalled { by: SPAWNED }, PerceptClock::new(31, 0.1), &cfg);
     b.world_mut().resource_mut::<Ai>().0 = got.with_combat([(GUARD, h.clone())]);
     let again = save(&mut b, SaveRequest::quick());
@@ -439,9 +439,9 @@ fn a_v5_sf_ai_loads_unchanged_through_the_step_and_v6_keeps_hostilities() {
 /// at survives a save and load.
 #[test]
 fn a_v6_sf_ai_loads_unchanged_through_the_step_and_v7_keeps_what_an_actor_is_at() {
-    use sf_ai::save::legacy::v6;
-    use sf_ai::{DoNear, Doing};
-    use sf_ids::GameInstant;
+    use ol_ai::save::legacy::v6;
+    use ol_ai::{DoNear, Doing};
+    use ol_ids::GameInstant;
     let dir = tempfile::tempdir().unwrap();
     let (mut a, _) = new_game(dir.path());
     let base = save(&mut a, SaveRequest::quick());
@@ -453,7 +453,7 @@ fn a_v6_sf_ai_loads_unchanged_through_the_step_and_v7_keeps_what_an_actor_is_at(
             .map(|s| (s.actor(), v6::ActorSave { directives: Some(frozen_v4(s.to_saved()).into()), logical: None, combat: None }))
             .collect(),
     };
-    let path = with_extra(&base.path, &[(key.clone(), 6, SectionFlags::NONE, sf_save::encode(&old))]);
+    let path = with_extra(&base.path, &[(key.clone(), 6, SectionFlags::NONE, ol_save::encode(&old))]);
     let (mut b, _) = new_game(dir.path());
     let report = load(&mut b, LoadRequest::path(&path)).unwrap();
     assert_eq!(report.migrated, [(key.clone(), 6, sections::AI_VERSION)]);

@@ -2,10 +2,10 @@
 
 Open visual checks: smooth bodies, held items, particles on actors (SB, HI, AP). Index and how-to: [`../visual-checks.md`](../visual-checks.md).
 
-## Smooth bodies (superfargoth `smooth-bodies.md`; `.sessions/smoothlive.md`)
+## Smooth bodies (openlands `smooth-bodies.md`; `.sessions/smoothlive.md`)
 
 Segmented bodies (rigid limb pieces), armor and clothing are smoothed per
-outfit at assembly, off the main thread (`sf_character::smooth_outfit`):
+outfit at assembly, off the main thread (`ol_character::smooth_outfit`):
 seams welded, weights blended across joints, then a per-seam guard over
 probe poses (elbows/knees 90°, shoulders raised, walk/run frames) puts back
 the authored weights wherever a seam would open wider than vanilla. Heads
@@ -24,7 +24,7 @@ cascades**: reverting one seam reopens a neighbor up to its vanilla width
 None of these is wider than vanilla.
 
 ### SB-1: Lineup close-up at elbows and knees, walking
-- Kind: game models. Run: `.\bevyrrowind character "@imperial,guard" ajira huleeya "@dark elf,,f" fargoth "@nord,+iron_cuirass+iron_greaves+iron_pauldron_left+iron_pauldron_right+iron boots+iron_gauntlet_left+iron_gauntlet_right" "@high elf,+common_robe_01+common_shoes_01" --walk`
+- Kind: game models. Run: `.\scrib character "@imperial,guard" ajira huleeya "@dark elf,,f" fargoth "@nord,+iron_cuirass+iron_greaves+iron_pauldron_left+iron_pauldron_right+iron boots+iron_gauntlet_left+iron_gauntlet_right" "@high elf,+common_robe_01+common_shoes_01" --walk`
   (Imperial guard, Khajiit, Argonian, female dark elf, Fargoth in his pants,
   a Nord in iron, a High elf in a robe). Fly close (free camera).
 - Look for: elbows, knees, wrists, ankles and the neck bend without cracks,
@@ -40,7 +40,7 @@ None of these is wider than vanilla.
 - Source: smoothlive, animfix.
 
 ### SB-2: Armored NPC
-- Kind: game models. Run: `.\bevyrrowind character "@nord,+iron_cuirass+iron_greaves+iron_pauldron_left+iron_pauldron_right+iron boots+iron_gauntlet_left+iron_gauntlet_right" "@imperial,guard" --walk --camera "0.8,1.5,1.6,0,1.1,0"`.
+- Kind: game models. Run: `.\scrib character "@nord,+iron_cuirass+iron_greaves+iron_pauldron_left+iron_pauldron_right+iron boots+iron_gauntlet_left+iron_gauntlet_right" "@imperial,guard" --walk --camera "0.8,1.5,1.6,0,1.1,0"`.
 - Look for: cuirass ↔ greaves, greaves ↔ knee guard ↔ boots and gauntlet ↔
   bare forearm stay closed as the legs and arms swing; plates stay rigid
   in their middle. Pauldrons are the known weak spot (13-22 mm opening at
@@ -50,7 +50,7 @@ None of these is wider than vanilla.
 - Source: smoothlive.
 
 ### SB-3: Beast tails with greaves
-- Kind: game models. Run: `.\bevyrrowind character huleeya "huleeya+iron_cuirass+iron_greaves" "ajira+netch_leather_greaves+netch_leather_cuirass" "huleeya:naked" --walk --camera "0.5,1.0,-2.2,0,0.8,0"`
+- Kind: game models. Run: `.\scrib character huleeya "huleeya+iron_cuirass+iron_greaves" "ajira+netch_leather_greaves+netch_leather_cuirass" "huleeya:naked" --walk --camera "0.5,1.0,-2.2,0,0.8,0"`
   (camera behind them; 2 runs).
 - Look for: the tail root against the greaves' pelvis piece and against the
   naked groin. **Known failure**: this seam still opens 44-66 mm in run
@@ -59,7 +59,7 @@ None of these is wider than vanilla.
 - Source: smoothlive.
 
 ### SB-5: Walkers in Balmora
-- Kind: game location. Run: `.\bevyrrowind scene sb-balmora` (`--bodies vanilla` to start segmented).
+- Kind: game location. Run: `.\scrib scene sb-balmora` (`--bodies vanilla` to start segmented).
 - Look for: walking NPCs' elbows and knees without cracks; press B for
   vanilla and back: no NPC disappears for a frame, no hitch beyond the first
   build of each look. Since animfix: feet planted while walking (no sliding),
@@ -67,16 +67,16 @@ None of these is wider than vanilla.
 - Status: deferred 2026-10-19 (phase0): characters/animation/physics rework in Phase 3; recheck there.
 - Source: smoothlive, animfix.
 
-## Held items (superfargoth `character.md`, "Held items at runtime"; `.sessions/heldrender.md`)
+## Held items (openlands `character.md`, "Held items at runtime"; `.sessions/heldrender.md`)
 
 Weapons, shields and torches as rigid props on `Weapon Bone` / `Shield Bone`
-(`sf_character_bevy::held`), mounted by readiness (vanilla: no sheathed
+(`ol_character_bevy::held`), mounted by readiness (vanilla: no sheathed
 weapons), torches lit when dark (placed-light calibration + flicker, the 12
 nearest lit), the graph's weapon stance fed from readiness + weapon type.
 Compare with OpenMW (same NPCs, same hour).
 
 ### HI-3: Torch-bearer at night
-- Kind: game models. Run: `.\bevyrrowind character "imperial guard" "volene llervu" "@imperial,guard" --night` (N toggles day/night).
+- Kind: game models. Run: `.\scrib character "imperial guard" "volene llervu" "@imperial,guard" --night` (N toggles day/night).
 - Look for: the Imperial guard holds a torch in the left hand (its shield
   replaced, as out of combat in vanilla); warm flickering light on the floor
   and on the neighbours; by day (N) the torch goes and the shield comes back
@@ -95,8 +95,8 @@ skinned props on their own small skeleton (rest pose); the carried torch
 light keeps 0.7 m off the carrier, dimmed to read "fully lit" at a third of its radius (torchfix). Compare with OpenMW.
 
 ### AP-2: Flame atronach and ancestor ghost particles
-- Kind: game models. Run: `.\bevyrrowind character atronach_flame ancestor_ghost --night`;
-  `RUST_LOG=bevyrrowind::actor_particles=debug` logs each emitter's joint and live emitter joint.
+- Kind: game models. Run: `.\scrib character atronach_flame ancestor_ghost --night`;
+  `RUST_LOG=scrib::actor_particles=debug` logs each emitter's joint and live emitter joint.
 - Look for: the atronach's fire (4 emitters: one from `Bip01 Pelvis`, three
   from the `Weapon` hand joint) burning on the body and following it while it
   idles; the ghost's mist sprays (4 emitters at its root) under it. Particles
@@ -112,10 +112,10 @@ light keeps 0.7 m off the carrier, dimmed to read "fully lit" at a third of its 
 - Source: actorparticles.
 
 ### AP-3: Archers hold bows
-- Kind: game models. Run: `.\bevyrrowind character "imperial archer" "@wood elf,archer" "@dark elf,archer" --drawn`.
+- Kind: game models. Run: `.\scrib character "imperial archer" "@wood elf,archer" "@dark elf,archer" --drawn`.
 - Look for: a curved bow in hand (long bow, chitin short bow, steel longbow:
   skinned props, 1 joint each), not missing; held still at rest (no string
-  pull yet). Log with `RUST_LOG=sf_character_bevy=debug`: `... is a skinned prop`.
+  pull yet). Log with `RUST_LOG=ol_character_bevy=debug`: `... is a skinned prop`.
 - Status: deferred 2026-10-19 (phase0): characters/animation/physics rework in Phase 3; recheck there.
   the Imperial archer's curved bow).
 - Source: actorparticles.

@@ -1,8 +1,8 @@
 //! Having a spell made over the dialogue, headless, with the real effects layer and the seller of `spells.rs`.
 
 use bevy::input::gamepad::{Gamepad, GamepadButton};
-use sf_tunables_bevy::{SetBy, SetTunable};
-use sf_ui_screens::{ComposeIntent, ComposePart, ComposeScreen, ComposeScreenModel, ComposeValue};
+use ol_tunables_bevy::{SetBy, SetTunable};
+use ol_ui_screens::{ComposeIntent, ComposePart, ComposeScreen, ComposeScreenModel, ComposeValue};
 use tes3::esp::{EffectId, EffectSchool, MagicEffect, MagicEffectData, MagicEffectFlags};
 
 use super::spells::{casts, knows, learn, seller_of};

@@ -2,7 +2,7 @@
 
 use bevy::input::keyboard::Key;
 use bevy::text::EditableText;
-use sf_ui_bevy::UiPadTyping;
+use ol_ui_bevy::UiPadTyping;
 
 use super::tests_chargen::{key, model, typing_ui_with};
 use super::*;
@@ -20,21 +20,21 @@ const SCREEN: &str = r#"[define(kind: "ui.screen", id: "sf.typing", value: (laye
 
 /// The name field, focused, in a game with the switch `on` and, if `placed`, the keyboard's screen. The field too.
 fn on_the_name(on: bool, placed: bool) -> (Ui, Entity, Entity) {
-    let mut db = sf_records::RecordDb::new();
-    sf_ui::register_kinds(&mut db).unwrap();
+    let mut db = ol_records::RecordDb::new();
+    ol_ui::register_kinds(&mut db).unwrap();
     let base = db.add_source("demo", &[]);
-    let mut texts = vec![(demo::SCREENS, sf_records::RecordFormat::Toml), (demo::SETTINGS, sf_records::RecordFormat::Toml), (RECORDS, sf_records::RecordFormat::Ron)];
+    let mut texts = vec![(demo::SCREENS, ol_records::RecordFormat::Toml), (demo::SETTINGS, ol_records::RecordFormat::Toml), (RECORDS, ol_records::RecordFormat::Ron)];
     if placed {
-        texts.push((SCREEN, sf_records::RecordFormat::Ron));
+        texts.push((SCREEN, ol_records::RecordFormat::Ron));
     }
     for (text, format) in texts {
-        let outcome = sf_records::apply_record_file(&mut db, base, text, format).unwrap();
+        let outcome = ol_records::apply_record_file(&mut db, base, text, format).unwrap();
         assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
     }
     let mut ui = typing_ui_with(|app| {
         let mut keys = TypeKeys::default();
         keys.set_records(&db);
-        app.insert_resource(UiRegistryRes(sf_ui::UiRegistry::build(&db).0)).insert_resource(keys).init_resource::<Heard>().add_systems(
+        app.insert_resource(UiRegistryRes(ol_ui::UiRegistry::build(&db).0)).insert_resource(keys).init_resource::<Heard>().add_systems(
             Last,
             |mut events: MessageReader<ChargenScreenEvent>, mut heard: ResMut<Heard>| {
                 for event in events.read() {
@@ -134,15 +134,15 @@ fn without_it_confirm_goes_on() {
 /// `ui.typing.enabled` and `ui.typing.keys` reach the router and the letters; it is on from the start.
 #[test]
 fn the_tunables_switch_it_and_choose_the_letters() {
-    use sf_tunables_bevy::{SetBy, Tunables, Value};
-    assert!(sf_ui::typing::ENABLED.default_value());
+    use ol_tunables_bevy::{SetBy, Tunables, Value};
+    assert!(ol_ui::typing::ENABLED.default_value());
     let (mut ui, ..) = on_the_name(true, true);
-    let mut db = sf_records::RecordDb::new();
-    sf_ui::register_kinds(&mut db).unwrap();
+    let mut db = ol_records::RecordDb::new();
+    ol_ui::register_kinds(&mut db).unwrap();
     let base = db.add_source("demo", &[]);
     let more = r#"[define(kind: "ui.type_keys", id: "other", value: (order: 9, small: ["z"], capitals: ["Z"], symbols: ["9"]))]"#;
     for text in [RECORDS, more] {
-        sf_records::apply_record_file(&mut db, base, text, sf_records::RecordFormat::Ron).unwrap();
+        ol_records::apply_record_file(&mut db, base, text, ol_records::RecordFormat::Ron).unwrap();
     }
     ui.world_mut().resource_mut::<TypeKeys>().set_records(&db);
     assert_eq!(ui.world().resource::<TypeKeys>().current().unwrap().small[0], "abcd", "an unknown id: the first");
@@ -159,17 +159,17 @@ fn the_tunables_switch_it_and_choose_the_letters() {
 /// The options row's choices are the records, by `order`; a mod's own stands there by its label, and a stored one that is gone stays, last.
 #[test]
 fn the_options_offer_every_order_of_letters() {
-    use sf_ui::{SettingValue, SettingsStore, UiRegistry};
-    use sf_ui_bevy::UiSettingsStore;
-    let mut db = sf_records::RecordDb::new();
-    sf_ui::register_kinds(&mut db).unwrap();
+    use ol_ui::{SettingValue, SettingsStore, UiRegistry};
+    use ol_ui_bevy::UiSettingsStore;
+    let mut db = ol_records::RecordDb::new();
+    ol_ui::register_kinds(&mut db).unwrap();
     let base = db.add_source("demo", &[]);
     let row = r#"[
       define(kind: "ui.setting", id: "ui.typing.keys", value: (label: "Letters", page: "controls", group: "pad", kind: Choice(default: "few", options_from: "typing.keys"))),
       define(kind: "ui.type_keys", id: "runes", value: (label: "Old runes", order: 9, small: ["z"], capitals: ["Z"], symbols: ["9"])),
     ]"#;
     for text in [RECORDS, row] {
-        let outcome = sf_records::apply_record_file(&mut db, base, text, sf_records::RecordFormat::Ron).unwrap();
+        let outcome = ol_records::apply_record_file(&mut db, base, text, ol_records::RecordFormat::Ron).unwrap();
         assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
     }
     let mut store = SettingsStore::new(&UiRegistry::build(&db).0);

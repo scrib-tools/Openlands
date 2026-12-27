@@ -7,10 +7,10 @@
 #![allow(clippy::float_cmp)]
 
 use glam::Vec3;
-use sf_ai::{ConcernObject, PerceptClock};
-use sf_controller_bevy::Mover;
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
+use ol_ai::{ConcernObject, PerceptClock};
+use ol_controller_bevy::Mover;
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
 
 use super::*;
 use crate::personal_space::{SpaceClock, states, step_crowd};
@@ -136,7 +136,7 @@ fn the_steps_keep_the_same_npc_and_stage_by_time() {
 
 #[test]
 fn the_personal_space_tunables_bind_from_the_store() {
-    use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+    use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
     let mut app = App::new();
     app.add_plugins((bevy::MinimalPlugins, TunablesPlugin));
     app.init_resource::<Walls>();
@@ -161,7 +161,7 @@ fn the_personal_space_tunables_bind_from_the_store() {
 /// Who follows or escorts the marked actor walks with it: no tailing, no crowding; anyone else still minds.
 #[test]
 fn a_follower_does_not_mind_its_leader() {
-    use sf_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, ModernPolicy};
+    use ol_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, ModernPolicy};
     let near = |kind: Option<DirectiveKind>| {
         let mut app = App::new();
         let mut store = AiDirectives::default();
@@ -172,9 +172,9 @@ fn a_follower_does_not_mind_its_leader() {
         store.insert(stack);
         app.insert_resource(store).init_resource::<AiPerceptClock>().insert_resource(CFG);
         app.add_systems(bevy::prelude::Update, personal_space::track_personal_space);
-        let mover = |x: f64| Mover::new(WorldPos::from_f64(glam::DVec3::new(x, 0.0, 0.0)), 0.0, sf_controller_bevy::MoverParams::default(), WorldPos::ORIGIN);
+        let mover = |x: f64| Mover::new(WorldPos::from_f64(glam::DVec3::new(x, 0.0, 0.0)), 0.0, ol_controller_bevy::MoverParams::default(), WorldPos::ORIGIN);
         app.world_mut().spawn((AiActor(ActorKey(1)), mover(0.5)));
-        let me = app.world_mut().spawn((Perceivable { target: sf_ai::PerceptTarget::Actor(ActorKey(9)), chest_m: 1.2, head_m: 1.6 }, AiPersonalSpace, mover(0.0))).id();
+        let me = app.world_mut().spawn((Perceivable { target: ol_ai::PerceptTarget::Actor(ActorKey(9)), chest_m: 1.2, head_m: 1.6 }, AiPersonalSpace, mover(0.0))).id();
         app.update();
         let space = app.world().get::<AiSpace>(me).unwrap();
         (space.crowd.is_some(), space.tail.is_some())

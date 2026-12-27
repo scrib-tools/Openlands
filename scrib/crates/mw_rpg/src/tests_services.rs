@@ -14,7 +14,7 @@
 //!   `buyTerm = 0.01 x (100 - 0.5 x 64) = 0.68` (`f32` 0.680000007),
 //!   `sellTerm = 0.01 x (50 + 32) = 0.82` (`f32` 0.819999993).
 
-use sf_rpg::service::Side;
+use ol_rpg::service::Side;
 
 use mw_stats::MwGmst;
 

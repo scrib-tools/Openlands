@@ -47,11 +47,11 @@ use bevy::prelude::*;
 use bevy::text::TextPlugin;
 use bevy::time::TimeUpdateStrategy;
 use bevy::ui::UiPlugin;
-use sf_action_bevy::{ActionBody, TICK_HZ};
-use sf_coords::WorldPos;
-use sf_level::Level;
-use sf_sample::{BASE, Content, HudPlugin, Player, SamplePlugin};
-use sf_ui_screens::hud::HudParts;
+use ol_action_bevy::{ActionBody, TICK_HZ};
+use ol_coords::WorldPos;
+use ol_level::Level;
+use ol_sample::{BASE, Content, HudPlugin, Player, SamplePlugin};
+use ol_ui_screens::hud::HudParts;
 
 struct Run {
     app: App,

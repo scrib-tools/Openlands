@@ -1,6 +1,6 @@
 //! How a page in the hands is read (`ui.held_page.*`; `docs/specs/map-in-hand.md`).
 
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
 
 /// `ui.held_page.lean_s`: the camera's way onto the page.
 pub const LEAN_S: Def<f32> = def!(float "ui.held_page.lean_s" = 0.4)

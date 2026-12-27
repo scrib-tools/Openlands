@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 use mw_nif::glam::Vec3;
 use mw_bake::lamps::{self, EmitterSource};
 use mw_install::MorrowindInstall;
-use sf_vfs::{Vfs, VfsPath};
+use ol_vfs::{Vfs, VfsPath};
 
 #[test]
 #[ignore = "needs a Morrowind install; BG-119 census of lamp emitters"]

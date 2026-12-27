@@ -1,11 +1,11 @@
 use glam::{IVec3, Quat, Vec3};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_model::{Aabb, CookedLod, CookedModel, CookedSubmesh};
-use sf_records::RecordId;
-use sf_scene::bake::{CellModel, ModelFacts, build_cell_table, material_key, mesh_key};
-use sf_scene::{Eligibility, EntityReason, MaterialClass, Sphere, classify};
-use sf_vfs::VfsPath;
-use sf_world::{Placement, PlacementId, RecordRef};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_model::{Aabb, CookedLod, CookedModel, CookedSubmesh};
+use ol_records::RecordId;
+use ol_scene::bake::{CellModel, ModelFacts, build_cell_table, material_key, mesh_key};
+use ol_scene::{Eligibility, EntityReason, MaterialClass, Sphere, classify};
+use ol_vfs::VfsPath;
+use ol_world::{Placement, PlacementId, RecordRef};
 use tes3::esp::Static;
 
 use super::*;
@@ -140,7 +140,7 @@ fn what_a_use_moves_stays_an_entity() {
         let mut db = db();
         mw_interaction::data::register_kinds(&mut db).unwrap();
         let mods = db.add_source("mod", &[]);
-        assert!(sf_records::apply_record_file(&mut db, mods, records, sf_records::RecordFormat::Ron).unwrap().errors.is_empty());
+        assert!(ol_records::apply_record_file(&mut db, mods, records, ol_records::RecordFormat::Ron).unwrap().errors.is_empty());
         MwSceneSource::build(&db, leaf_and_glass())
     };
     let define = |id: &str| format!(r#"define(kind: "sf.interact.def", id: "{id}", value: ({MOTIONS})),"#);
@@ -229,12 +229,12 @@ fn mixed_opaque_and_blended_model_splits() {
 /// No files and no records: enough for a [`Baker`] with an empty manifest.
 struct NoInputs;
 
-impl sf_bake::Inputs for NoInputs {
+impl ol_bake::Inputs for NoInputs {
     fn file_fingerprint(&self, _: &str) -> Result<Option<Digest>, BakeError> {
         Ok(None)
     }
     fn read_file(&self, path: &str) -> Result<Vec<u8>, BakeError> {
-        Err(BakeError::MissingInput(sf_bake::Input::File(path.to_owned())))
+        Err(BakeError::MissingInput(ol_bake::Input::File(path.to_owned())))
     }
     fn record_fingerprint(&self, _: &str, _: &str) -> Result<Option<Digest>, BakeError> {
         Ok(None)
@@ -243,7 +243,7 @@ impl sf_bake::Inputs for NoInputs {
 
 /// A baker with no inputs, and the texture bake's empty alpha-class index registered (so the
 /// scene bake gets past [`alpha_classes`]).
-fn textureless_baker(store: sf_bake::Store) -> Baker {
+fn textureless_baker(store: ol_bake::Store) -> Baker {
     let mut baker = Baker::new(store, Arc::new(NoInputs));
     baker.register(crate::delight::AlphaClassStep);
     baker.register(crate::delight::AlphaIndexStep { textures: Arc::new(BTreeMap::new()) });
@@ -255,7 +255,7 @@ fn bake_scene_refuses_to_run_before_the_terrain() {
     // Without level-0 terrain tiles every cell would bake with `land_min = -inf` and keep
     // horizon culling off for as long as the cache lives (module docs, "Order matters").
     let dir = tempfile::tempdir().unwrap();
-    let mut baker = textureless_baker(sf_bake::Store::open(dir.path()).unwrap());
+    let mut baker = textureless_baker(ol_bake::Store::open(dir.path()).unwrap());
     let ws = WorldspaceId::new("ws");
     assert!(land_tiles(&baker, &ws).is_empty(), "a fresh baker has no tile products");
     let err = bake_scene(&mut baker, &db(), std::slice::from_ref(&ws)).unwrap_err().to_string();
@@ -268,7 +268,7 @@ fn bake_scene_refuses_to_run_before_the_terrain() {
 #[test]
 fn bake_chains_before_bake_scene_is_a_failure() {
     let dir = tempfile::tempdir().unwrap();
-    let baker = textureless_baker(sf_bake::Store::open(dir.path()).unwrap());
+    let baker = textureless_baker(ol_bake::Store::open(dir.path()).unwrap());
     let ws = WorldspaceId::new("ws");
     let report = bake_chains(&baker, std::slice::from_ref(&ws));
     assert_eq!(report.products.len(), 1, "{:?}", report.products);
@@ -281,7 +281,7 @@ fn bake_chains_before_bake_scene_is_a_failure() {
 #[test]
 fn bake_scene_refuses_to_run_before_the_textures() {
     let dir = tempfile::tempdir().unwrap();
-    let store = sf_bake::Store::open(dir.path()).unwrap();
+    let store = ol_bake::Store::open(dir.path()).unwrap();
     let mut bare = Baker::new(store.clone(), Arc::new(NoInputs));
     let ws = WorldspaceId::new("ws");
     let err = bake_scene(&mut bare, &db(), std::slice::from_ref(&ws)).unwrap_err().to_string();

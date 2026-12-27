@@ -1,5 +1,5 @@
-// spec: superfargoth/docs/specs/step-sounds.md
-// Synthetic test level (docs/specs/test-levels.md): feet on soft ground, wood, stone and metal and off a height (superfargoth step-sounds.md; visual check
+// spec: openlands/docs/specs/step-sounds.md
+// Synthetic test level (docs/specs/test-levels.md): feet on soft ground, wood, stone and metal and off a height (openlands step-sounds.md; visual check
 // AU-10). Meters, y up, x east, z south; spawn yaw in degrees, 0 faces -z. Strips 3 m wide run north, blocks to jump from stand at their end.
 (
     name: "step-sounds",

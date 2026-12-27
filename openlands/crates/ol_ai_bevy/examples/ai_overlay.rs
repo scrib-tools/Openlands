@@ -2,7 +2,7 @@
 //! decides in game before AI4/AI6, so the entries are pushed at startup, the way the headless tests
 //! push them; the overlay draws only what the store holds.
 //!
-//! `cargo run -p sf_ai_bevy --example ai_overlay --features debug`
+//! `cargo run -p ol_ai_bevy --example ai_overlay --features debug`
 //!
 //! Backtick opens the console; WASD moves the camera while it is closed. Click a capsule, then
 //! `ai.select` (or `ai.select a1`): a ring at its feet and its last decision above its head.
@@ -11,14 +11,14 @@
 //! `ai.tiers`, `ai.stats`, `ai.gizmos off`, `ai.select off`.
 
 use bevy::prelude::*;
-use sf_ai::{
+use ol_ai::{
     ActorKey, MethodChoice, OperatorState, OperatorStatus, Operators, Plan, PlanOutcome, PlanStep, RejectReason,
     Rejection, StateKeys, TraceEntry, register_kinds,
 };
-use sf_ai_bevy::{AiActor, AiLibrary, AiPlugin, AiTraces, load_library};
-use sf_console_bevy::overlay::{ConsoleCamera, ConsoleOverlayPlugin, PickRoot};
-use sf_console_bevy::{ConsolePlugin, console_closed};
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_ai_bevy::{AiActor, AiLibrary, AiPlugin, AiTraces, load_library};
+use ol_console_bevy::overlay::{ConsoleCamera, ConsoleOverlayPlugin, PickRoot};
+use ol_console_bevy::{ConsolePlugin, console_closed};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
 
 const LIBRARY: &str = r#"[
   define(kind: "sf.ai.task", id: "be_guard", value: Compound),

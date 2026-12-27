@@ -1,5 +1,5 @@
 //! The far shadow map (weather.md "Distant shadows", tier 2; terrain.md
-//! "Far shadows"): [`sf_terrain::shadow::far_shadow_map`] around the camera,
+//! "Far shadows"): [`ol_terrain::shadow::far_shadow_map`] around the camera,
 //! toward the shadowed directional light, computed on the async pool and
 //! uploaded as a filterable texture. Materials that can't march the height
 //! clipmap (far-field impostors and proxies) read it with one fetch; the
@@ -15,10 +15,10 @@ use bevy_math::{Vec3, Vec4};
 use bevy_render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use bevy_tasks::{AsyncComputeTaskPool, Task, block_on, poll_once};
 use bevy_transform::components::GlobalTransform;
-use sf_coords::WorldPos;
-use sf_terrain::shadow::{ShadowHeights, ShadowMarch, far_shadow_map};
-use sf_tunables::{Cost, Def, Effect, FeatureSwitch, Group, Lifetime, Scope, Source, Unit, def};
-use sf_tunables_bevy::{FeatureSwitches, Tunables};
+use ol_coords::WorldPos;
+use ol_terrain::shadow::{ShadowHeights, ShadowMarch, far_shadow_map};
+use ol_tunables::{Cost, Def, Effect, FeatureSwitch, Group, Lifetime, Scope, Source, Unit, def};
+use ol_tunables_bevy::{FeatureSwitches, Tunables};
 
 use crate::{TerrainCamera, TerrainHeightsMap, TerrainOrigin, TerrainState};
 
@@ -69,7 +69,7 @@ pub const FAR_SHADOWS_ENABLED: Def<bool> = def!(bool "shadow.terrain_far.enabled
 pub const FAR_SHADOWS: FeatureSwitch = FeatureSwitch::new(&FAR_SHADOWS_ENABLED)
     .label("Terrain far shadows past the cascades")
     .effect(Effect::Skips)
-    .cost(&[Cost::Cpu("sf_terrain_bevy::far_map::update_far_map")])
+    .cost(&[Cost::Cpu("ol_terrain_bevy::far_map::update_far_map")])
     .at(file!(), line!());
 
 /// The far shadow map, for other plugins' materials.
@@ -142,7 +142,7 @@ pub(crate) fn update_far_map(
     heights_map: Res<TerrainHeightsMap>,
     origin: Res<TerrainOrigin>,
     camera: Query<&GlobalTransform, With<TerrainCamera>>,
-    lights: Query<(&DirectionalLight, &GlobalTransform), Without<sf_view_bevy::Offscreen>>,
+    lights: Query<(&DirectionalLight, &GlobalTransform), Without<ol_view_bevy::Offscreen>>,
     switches: Option<Res<FeatureSwitches>>,
     tunables: Option<Res<Tunables>>,
 ) {
@@ -401,8 +401,8 @@ mod tests {
     #[test]
     fn switched_off_the_far_map_skips_its_work_and_rebakes_at_the_camera_when_back_on() {
         use bevy_transform::components::Transform;
-        use sf_terrain::TerrainHeights;
-        use sf_tunables_bevy::TunablesAppExt;
+        use ol_terrain::TerrainHeights;
+        use ol_tunables_bevy::TunablesAppExt;
 
         use crate::TerrainCamera;
 

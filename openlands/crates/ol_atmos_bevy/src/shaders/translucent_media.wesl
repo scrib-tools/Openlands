@@ -1,9 +1,9 @@
 // The translucent media volume (render-order.md rule 1, BG-16): what an opaque pixel at each
 // slice's far boundary gets from Bevy's `render_sky` (the aerial perspective) and the fog
 // composite (froxels, then the analytic layers), so a blended surface drawn after both fogs itself
-// with one fetch (`sf_render_order_bevy::translucent_fog` `froxel_fog_lookup`). Hillaire 2020
+// with one fetch (`ol_render_order_bevy::translucent_fog` `froxel_fog_lookup`). Hillaire 2020
 // (EGSR, section 5.4): the aerial perspective volume applied to translucents, in-scatter in RGB,
-// the mean transmittance in A. CPU twin: `sf_atmos::translucent::media_texel` (change both
+// the mean transmittance in A. CPU twin: `ol_atmos::translucent::media_texel` (change both
 // together).
 //
 // The slices continue the froxels' exponential slicing past their far end to `reach`: texel `s`
@@ -98,7 +98,7 @@ struct CloudFront {
 
 // The clouds nearer than `d`: the composite's occlusion test per tap. A tap whose ray geometry cut
 // short of `d` knows nothing of the clouds past the cut, so it counts only when every tap was
-// cut. CPU twin: `sf_atmos::translucent::clouds_before`.
+// cut. CPU twin: `ol_atmos::translucent::clouds_before`.
 fn clouds_before(d: f32) -> CloudFront {
     var acc = vec4(0.0);
     var total = 0.0;
@@ -121,7 +121,7 @@ fn clouds_before(d: f32) -> CloudFront {
 }
 
 // What every slice of a column shares of `clouds_before`: the nearest and farthest cloud, the shortest
-// cut, and the sums with every tap in. CPU twin: `sf_atmos::translucent::CloudColumn`.
+// cut, and the sums with every tap in. CPU twin: `ol_atmos::translucent::CloudColumn`.
 struct CloudColumn {
     nearest: f32,
     farthest: f32,
@@ -167,7 +167,7 @@ fn clouds_at(column: CloudColumn, d: f32) -> CloudFront {
 }
 
 // The bank march, one slice further ([a, b] along the ray): (plain, noisy, optical depth so far),
-// the trace's `bank_modulation` sums. CPU twin: `sf_atmos::translucent::bank_step`.
+// the trace's `bank_modulation` sums. CPU twin: `ol_atmos::translucent::bank_step`.
 fn bank_step(bank: vec3<f32>, rd: vec3<f32>, h_cam: f32, mu: f32, a: f32, b: f32) -> vec3<f32> {
     let f = fx.fog;
     let tau = layer_depth(f.bank_density, f.bank_falloff, f.bank_base, h_cam + mu * a, mu, b - a);
@@ -201,7 +201,7 @@ fn furthest_depth(tile: vec2<i32>, size: vec2<u32>) -> f32 {
 // How far along this tile's rays a blended surface can still show: the furthest solid pixel a bilinear
 // lookup in this texel can lie on (the tile and the ones around it), as a distance along the most slanted
 // ray there. Sky: no end. Texels past it are never read (blended surfaces are depth tested) and keep what
-// an earlier frame wrote. CPU twin of the slice rule: `sf_atmos::translucent::TranslucentGrid::slices_to`.
+// an earlier frame wrote. CPU twin of the slice rule: `ol_atmos::translucent::TranslucentGrid::slices_to`.
 fn column_end(local: vec2<u32>, uv: vec2<f32>, size: vec2<u32>) -> f32 {
     if slicing.depth_width == 0.0 {
         return 1e30;

@@ -3,13 +3,13 @@
 
 use std::collections::HashMap;
 
-use sf_rpg::{
+use ol_rpg::{
     ActorKey, ConversationCtx, DialogueDb, DialogueOutput, DialogueRules, DialogueSession,
     EntryDraft, GameTime, HeardLine, LinkRules, PlayerId, RecordId, RpgCommand, StageFlags,
     TopicEntry, TopicKind, WorldRpg,
 };
-use sf_rpg::service::{LabelRef, ServiceKind, ServiceOffer, ServiceRequest, ServiceShape};
-use sf_ui::{UiValue, ViewModel};
+use ol_rpg::service::{LabelRef, ServiceKind, ServiceOffer, ServiceRequest, ServiceShape};
+use ol_ui::{UiValue, ViewModel};
 
 use super::*;
 // Not re-exported from the crate root yet (lib.rs is another slice's file this round).
@@ -224,7 +224,7 @@ impl Host {
                     for op in self.script.get(&response).into_iter().flatten() {
                         match op {
                             Op::Offer(choices) => {
-                                let choices = choices.iter().map(|(l, v)| sf_rpg::Choice {
+                                let choices = choices.iter().map(|(l, v)| ol_rpg::Choice {
                                     label: (*l).into(),
                                     value: *v,
                                 });

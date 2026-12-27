@@ -1,6 +1,6 @@
-use sf_effects::Tag;
-use sf_records::RecordId;
-use sf_rpg::{AttrValue, Attrs, EquipPlacement, EquipRules, ItemStack, Loadout, SlotId, StackId};
+use ol_effects::Tag;
+use ol_records::RecordId;
+use ol_rpg::{AttrValue, Attrs, EquipPlacement, EquipRules, ItemStack, Loadout, SlotId, StackId};
 
 use crate::tests::{MASTER, THINGS, ids, read, things};
 use crate::{Maker, Making, Notebook, Pot, Refusal, Staged};

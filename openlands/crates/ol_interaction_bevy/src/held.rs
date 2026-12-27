@@ -17,12 +17,12 @@ use std::collections::BTreeMap;
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use glam::Vec2;
-use sf_action::ActionClass;
-use sf_action_bevy::{ActionCharacter, ActionRules, ActionSystems};
-use sf_interaction::{HoldEnd, TagId, UserKey};
-use sf_records::RecordId;
-use sf_script_bevy::sf_script::Handle;
-use sf_world::PlacementId;
+use ol_action::ActionClass;
+use ol_action_bevy::{ActionCharacter, ActionRules, ActionSystems};
+use ol_interaction::{HoldEnd, TagId, UserKey};
+use ol_records::RecordId;
+use ol_script_bevy::ol_script::Handle;
+use ol_world::PlacementId;
 use smallvec::SmallVec;
 
 use crate::ladder::forced;

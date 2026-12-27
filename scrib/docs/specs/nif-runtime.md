@@ -14,7 +14,7 @@ and flickering. Non-goals (later milestones): skinned/actor animation and
 geometry morphs"), spell effects driven by
 gameplay (M6), path controllers (5 vanilla files, all spell effects).
 
-`bevyrrowind nif-sweep` measures coverage: all 7,319 vanilla NIFs
+`scrib nif-sweep` measures coverage: all 7,319 vanilla NIFs
 convert; remaining unsupported types are listed with example files.
 
 ## Canonical technique
@@ -82,7 +82,7 @@ simulation is unit-tested without a GPU. Revisit for dense exterior weather
 tracks our Bevy version: the `ParticleSystem` description maps onto its
 modifiers.
 2026-11-30 (UP-6): hanabi now tracks it: `bevy_hanabi` 0.20.0 is declared in the root manifest (since
-2026-12-17 used by `sf_water_fx_bevy`, waterfall spray) and compiles against our Bevy 0.20.1 with feature `3d`; its Bevy features (`bevy_render`,
+2026-12-17 used by `ol_water_fx_bevy`, waterfall spray) and compiles against our Bevy 0.20.1 with feature `3d`; its Bevy features (`bevy_render`,
 `bevy_core_pipeline`, `bevy_asset`, `bevy_log`, `x11`) are a subset of the app's, so no second Bevy build.
 
 ## Data model
@@ -125,7 +125,7 @@ modifiers.
 Built 2026-10-12 (`mw_nif::skin`, `mw_bake` NIF importer v2). The runtime NIF
 path still draws skinned shapes baked into their rest pose (`Mesh::positions`,
 via `tes3`'s `apply_skin_deforms`); the skin and morph data ride along for the
-bake, which cooks such models to `Cooked::Skinned` (`../superfargoth/docs/specs/bake.md`,
+bake, which cooks such models to `Cooked::Skinned` (`../openlands/docs/specs/bake.md`,
 "Skinned and morphed models").
 
 **How Morrowind skins work.** A `NiTriShape` links a `NiSkinInstance` (skeleton
@@ -138,10 +138,10 @@ SkinToSkel × mData->mTransform`, row vectors), skins on the CPU with any number
 of influences per vertex and doesn't renormalize weights. `NiSkinPartition`
 (a GPU-friendly split of the same weights) is ignored by both.
 
-**Mapping to `sf_model`** (glTF form `Σ wᵢ · Jᵢ · IBᵢ · p`, `Jᵢ` the joint's
+**Mapping to `ol_model`** (glTF form `Σ wᵢ · Jᵢ · IBᵢ · p`, `Jᵢ` the joint's
 model-space rest transform):
 
-| NIF | `mw_nif::skin` / `sf_model` |
+| NIF | `mw_nif::skin` / `ol_model` |
 |---|---|
 | shape vertex data (before deforming), morph target 0 if it morphs | `Skin::positions`/`normals` → `MeshData::positions`/`normals` (bind space; node transform ignored) |
 | `NiSkinInstance::bones` | `SkinBone::node` → `SkinJoint::node` (bones that aren't in the tree are dropped with their weights) |
@@ -181,7 +181,7 @@ Verify: `cargo test -p mw_nif`, `cargo test -p mw_bake --test it skins_real_inst
 
 `mw_nif::anim` serves both the runtime controllers (M1) and the KF/NIF
 animation import (`mw_anim`, which divides each tangent by its segment's
-duration for `sf_anim`). Verified 2026-10-12 (kftangents) against OpenMW
+duration for `ol_anim`). Verified 2026-10-12 (kftangents) against OpenMW
 (`components/nif/nifkey.hpp`, GPL, fine here) and the base-game data; audit:
 `cargo test -p mw_anim --release --test it kf_curve_conventions:: -- --ignored --nocapture`.
 
@@ -244,7 +244,7 @@ slerp by p50 0.7°, p90 4.1°, p99 8.7°; per channel the worst segment is
 p50 4.4°, p90 10.8°, p99 20°. Slerp's angular velocity jumps at keys by
 p50 73°/s, p90 420°/s (keys p50 0.27 s apart). Through rotation snaps and
 half turns (1,900 segments left out of those numbers) squad swings up to
-90° off, so it would need rotation curve breaks first, and `sf_anim`
+90° off, so it would need rotation curve breaks first, and `ol_anim`
 source rotations are linear, so squad would be sampled into keys (cook
 size and time). Decision: keep slerp (OpenMW-compatible). The difference
 is a few degrees with kinks at keys, not a clear visual defect; revisit
@@ -261,7 +261,7 @@ Moved to [history](archive/nif-runtime-history.md#actor-parts-as-built-2026-10-1
 
 ## Industry comparison
 
-J9 (superfargoth `industry-audit.md`), 2026-10-12, docs only (`.sessions/j9rest.md`).
+J9 (openlands `industry-audit.md`), 2026-10-12, docs only (`.sessions/j9rest.md`).
 "Unverified" marks claims from memory not re-read this session.
 
 | Technique | Industry | Ours | Verdict |
@@ -269,7 +269,7 @@ J9 (superfargoth `industry-audit.md`), 2026-10-12, docs only (`.sessions/j9rest.
 | Keyframed controllers as sampled curves | universal (Gamebryo/NetImmerse controllers, OpenMW's controller port, UE/Unity curves) | Hermite/TCB/slerp normalized at load | **match** (OpenMW semantics) |
 | Small emitters on the CPU | UE Niagara CPU sim recommended for low counts; Unity Shuriken (CPU) next to VFX Graph (GPU); OpenMW CPU (OSG port of NiParticleSystem) | CPU, Bevy-free, per-instance mesh | **match**; GPU sim only for dense weather (weather/precipitation-surface.md precipitation is closed-form anyway) |
 | **Soft particles** (fade by scene depth near intersections) | UE "Depth Fade", Unity soft particles, OpenMW soft particles (shader setting, 0.47+, unverified version) | none: flames and smoke cut hard lines into floors and walls | **GAP (P2)**: needs the scene depth (depth prepass, blocked by the dither pitfall until audit job J5). Open question below |
-| Transparents under DLSS/TAA | reactive/transparency masks (superfargoth weather.md open question 9) | none | shared gap, tracked there |
+| Transparents under DLSS/TAA | reactive/transparency masks (openlands weather.md open question 9) | none | shared gap, tracked there |
 | Fixed-function → PBR mapping | remasters (Oblivion Remastered on UE5 re-authors materials; RTX Remix replaces them, unverified detail); OpenMW keeps fixed-function lighting | emissive scaled to exposure, PBR lit | **differ**: physically lit by design (sky-lighting.md); PBR texture generation is M7 |
 | Light flicker/pulse | UE light functions / curves; OpenMW flicker and pulse from light flags | noise flicker, cosine pulse | **match** |
 
@@ -297,6 +297,6 @@ shader settings docs: not re-read this session (unverified detail).
   slerp kinks; needs rotation snap breaks first.
 - Soft particles (J9, P2): fade particle alpha by `saturate((scene_depth −
   particle_depth) / fade_m)` (UE Depth Fade, Unity soft particles, OpenMW's
-  soft-particles setting). Needs the scene depth: after superfargoth
+  soft-particles setting). Needs the scene depth: after openlands
   industry-audit job J5 (depth prepass dither fix), bind the prepass depth in
   the particle material; until then flames and smoke keep hard intersections.

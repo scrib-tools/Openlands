@@ -1,12 +1,12 @@
-# Weather adapter (Morrowind → sf_weather, sf_wind, sf_atmos, sf_surface)
+# Weather adapter (Morrowind → ol_weather, ol_wind, ol_atmos, ol_surface)
 
 Surface weather (wetness, puddles, ash/snow cover, trails): section "Surface weather" below.
 
 Status: draft (2026-10-11), spec only
 Crates: `mw_weather` (new, Bevy-free adapter: records → presets/climates, hooks), app wiring in
-`apps/bevyrrowind`; near-term fixes touch `mw_assets`, `mw_bake` and the app (weather/distant-shadows.md
+`apps/scrib`; near-term fixes touch `mw_assets`, `mw_bake` and the app (weather/distant-shadows.md
 "Near-term visual fixes")
-Framework spec: `../../../superfargoth/docs/specs/weather.md`
+Framework spec: `../../../openlands/docs/specs/weather.md`
 
 ## Goal
 
@@ -16,7 +16,7 @@ system and mods (plugins, ini edits, our record mods) keep working:
 - regions (`REGN`) → `Climate` records (weather chances, change interval, region sounds);
 - the ten weather types and the `[Weather*]` settings in `Morrowind.ini` → `WeatherPreset` records;
 - ash storms, blight storms and blizzards, including their storm direction and gameplay side effects;
-- MWScript weather functions → `sf_weather` overrides;
+- MWScript weather functions → `ol_weather` overrides;
 - sound ids → cues; sky textures → optional reference only.
 
 Not a 1:1 port (rule 6). Morrowind fades a 2D cloud texture and flat fog colors. We take its *intent*
@@ -48,7 +48,7 @@ Mapping from a `[Weather <Type>]` section (keys as `openmw-iniimporter` lists th
 
 | Ini keys | Preset fields | How |
 |---|---|---|
-| `Clouds Maximum Percent`, `Cloud Texture` | `clouds` genus preset (coverage, type, layer heights, cirrus) | Weather → genus (`sf_atmos::CloudPreset`, S1 2026-10-13): Clear → clear (a few humilis + cirrus trace), Cloudy → fair cumulus, Foggy → altostratus, Overcast/Rain/Snow/Blizzard → overcast, Thunderstorm → storm (cumulonimbus cells), Ashstorm/Blight → stratocumulus. The texture name picks the genus; as built in `exterior.rs` `CLOUD_CHOICES` until the weather adapter reads the ini. |
+| `Clouds Maximum Percent`, `Cloud Texture` | `clouds` genus preset (coverage, type, layer heights, cirrus) | Weather → genus (`ol_atmos::CloudPreset`, S1 2026-10-13): Clear → clear (a few humilis + cirrus trace), Cloudy → fair cumulus, Foggy → altostratus, Overcast/Rain/Snow/Blizzard → overcast, Thunderstorm → storm (cumulonimbus cells), Ashstorm/Blight → stratocumulus. The texture name picks the genus; as built in `exterior.rs` `CLOUD_CHOICES` until the weather adapter reads the ini. |
 | `Land Fog Day Depth`, `Land Fog Night Depth` | `fog.height_fog.density` KeyCurve (day/night) | Morrowind's fog depth is a fraction of view distance. Converted through Koschmieder to an extinction at ground level (visibility ≈ 3.9/σ), calibrated on the Foggy and Ash screenshots. |
 | `Fog * Color`, `Sky * Color`, `Ambient * Color`, `Sun * Color` (sunrise/day/sunset/night) | none directly; `sky.tint` curves only if a mod opts in | Calibration reference: with the physical atmosphere they come out of the medium. The adapter keeps them in a `MwWeatherLook` record so a "classic look" mod can blend them in as tints. |
 | `Sun Disc Sunset Color`, `Glare View` | `SkyTerms::sun_glare` -> `Weather::sun_glare` scales `SunDiskLook::glare` (built, sunglare 2026-10-19) | `Glare View` (vanilla 1 clear, 0.25 cloudy, 0 everything else; ini overrides, clamped 0..1) becomes the preset's `sun_glare`; it blends on the SKY channel like haze, so the halo fades with the transition (`glare_view_maps_to_the_sky_sun_glare`, `sun_glare_follows_the_sky_channel_without_pops`). The drawn disk is 2.5° (`--sun-size`; physical 0.53°). `Sun Disc Sunset Color` is calibration only (the atmosphere reddens the disk). |
@@ -85,7 +85,7 @@ code). The ini is hashed into the climate/preset fingerprint, so editing it re-r
 Presets beyond Morrowind's ten (owner 2026-11-24: a dry windy weather to show wind on grass, more for tests and
 looks later). `mw_weather::EXTRA_PRESETS` lists `(name, base)`: `MwWeather::build` appends each as a copy of its
 base's preset (so it keeps the base's ini-derived sky, ambient and fog curves), id `mw_weather/<name>`, and the
-weather mod's second file `weather/extra-presets.ron` (`bevyrrowind/base/weather/`, applied right after the generated
+weather mod's second file `weather/extra-presets.ron` (`scrib/base/weather/`, applied right after the generated
 records, same source) patches what sets it apart. The values are data: a user mod patches them like any preset.
 No `REGN` weights name them (only forced, or weighted by a climate mod); `GetCurrentWeather` reports the base type.
 `--weather`, level files, the C key (after the ten) and BRP `set weather` take any preset name or record id
@@ -133,7 +133,7 @@ without a region use the worldspace default (Clear only). Interiors return none.
 - **Storm direction.** In the original game (and OpenMW's `weather.cpp`), ash and blight storms blow
   *away from Red Mountain*. The adapter sets each Red-Mountain-adjacent ash/blight climate's
   `storm_source = WindSource::Radial { center: Red Mountain summit, strength, falloff }`. When an ash
-  or blight preset is active, `sf_weather` adds that source, so the global wind turns radial around
+  or blight preset is active, `ol_weather` adds that source, so the global wind turns radial around
   the mountain, and ash streaks, fog banks, clouds and grass all agree. Blizzards (Solstheim) use the
   preset's wind direction (no radial source).
 - **Red Mountain region**: its `REGN` weights decide the mix (ash and blight dominate in vanilla data).
@@ -151,7 +151,7 @@ without a region use the worldspace default (Clear only). Interiors return none.
 
 ### Scripting (MWScript → overrides)
 
-| MWScript | `mw_weather::script` | `sf_weather` call |
+| MWScript | `mw_weather::script` | `ol_weather` call |
 |---|---|---|
 | `ChangeWeather "<region>" <type>` | `change_weather(state, region, type, now)` | `WeatherState::force(mw_region/<id>, mw_weather/<type>, now, None, None)`: the climate's transition, held until the first slot start one minimum interval later; a type outside 0-9 does nothing |
 | `ModRegion "<region>" c0 … c9` | `mod_region(state, region, chances, now)` | `WeatherState::set_weights(mw_region/<id>, now, …)`: slots starting from `now` draw from the new chances (the weather in progress stays, the past doesn't change); 8 values (pre-Bloodmoon) leave Snow/Blizzard at 0; all zero = Clear |
@@ -171,7 +171,7 @@ Cues carry `SOUN` record refs: weather ambient loops (rain, heavy rain, ash stor
 thunder sets (delayed by distance); region ambient sounds are one-shot sets (`OneShotSet`, above).
 The audio system (later) owns playback and schedules the one-shot draws.
 Interiors attenuate exterior loops via the occlusion/environment volumes (M8). Footsteps pick a wet
-variant when the surface wetness under the foot exceeds a threshold (`sf_surface` query).
+variant when the surface wetness under the foot exceeds a threshold (`ol_surface` query).
 
 ### Sky textures (optional reference only)
 
@@ -254,7 +254,7 @@ LAND heights), scaled by the owner in the live panel during WE-18..WE-20. Tunabl
 multiplying the low-deck rows (Foggy to Blizzard, ash) in a vertically scaled world. `--off clouddecks` = today's
 heights. Test: `mw_weather` table exact, and decks listed as below 271 m are.
 
-### Surface weather (`sf_surface`, framework spec `surface-weather.md`)
+### Surface weather (`ol_surface`, framework spec `surface-weather.md`)
 
 - **Climates = regions.** Wetness and puddles are kept per climate (`mw_region/<id>`); snow and ash per 32 m
   cell, rates blended across region borders by the existing `ClimateRaster` (one raster square per exterior
@@ -273,8 +273,8 @@ heights. Test: `mw_weather` table exact, and decks listed as below 271 m are.
   `ash` on Ashlands ash, `mud` on Bitter Coast mud, else none). Table in `mw_weather`, by texture class.
 - **Ripples:** the ini's `Rain Ripples`, `Rain Ripple Radius/Scale/Speed` and `Snow Ripples` feed the
   procedural ripple params (not an atlas).
-- **Footsteps:** wet variant when `sf_surface::sample` wet > 0.5 or puddle > 0.2; snow/ash variants by cover.
-- **Scenes** (visual checks `SW-n`, `bevyrrowind/docs/visual-checks/weather-sky.md`): Seyda Neen after rain
+- **Footsteps:** wet variant when `ol_surface::sample` wet > 0.5 or puddle > 0.2; snow/ash variants by cover.
+- **Scenes** (visual checks `SW-n`, `scrib/docs/visual-checks/weather-sky.md`): Seyda Neen after rain
   (W3/W4), Balmora streets in rain (W4), Ghostgate after an ash storm (W5), Skaal village snow (W5, W6),
   Ashlands walk (W6).
 
@@ -291,7 +291,7 @@ impl ClimateSource for MwClimates { fn climate_at(&self, ws: &WorldspaceId, pos:
 impl WindProfileSource for MwFlora { fn wind_profile(&self, model: &str, s: &ModelSummary) -> Option<WindProfile>; }
 ```
 
-App: `WeatherPlugin` from `sf_weather_bevy` with `MwWeather`'s records loaded into `sf_records` (as a
+App: `WeatherPlugin` from `ol_weather_bevy` with `MwWeather`'s records loaded into `ol_records` (as a
 mod layer), `MwClimates` as the climate source, `--weather <type>` and `--time` flags for screenshots.
 
 ## Verification
@@ -303,13 +303,13 @@ mod layer), `MwClimates` as the climate source, `--weather <type>` and `--time` 
 - Screenshots (weather.md "Verification"): Bitter Coast rainstorm (Seyda Neen), ash storm near
   Ghostgate, sunrise god rays in Balmora, foggy Bitter Coast morning. Plus a region crossing
   (Ascadian Isles → Ashlands) as a time-lapse to show the border blend.
-- A forecast dump (`bevyrrowind weather forecast <region> --days 3`): sequence frequencies match
+- A forecast dump (`scrib weather forecast <region> --days 3`): sequence frequencies match
   `REGN` weights within sampling error over 1,000 changes.
 
 ## Industry comparison
 
-J9 (superfargoth `industry-audit.md`), 2026-10-12, docs only (`.sessions/j9rest.md`).
-The rendering techniques are compared in superfargoth `weather.md`. Data
+J9 (openlands `industry-audit.md`), 2026-10-12, docs only (`.sessions/j9rest.md`).
+The rendering techniques are compared in openlands `weather.md`. Data
 semantics: Bethesda's engines (Morrowind's `[Weather*]` INI keys and REGN
 chances; later Creation weather records with per-weather fog, colors,
 sounds, precipitation, and region weather lists) and OpenMW (reimplements

@@ -1,5 +1,5 @@
 //! Character stats on the player, NPCs and creatures (stats.md S4, stats-adapter.md "Crates"):
-//! `sf_stats_bevy` with Morrowind's table and `OpenMW`'s rules (`mw_stats`).
+//! `ol_stats_bevy` with Morrowind's table and `OpenMW`'s rules (`mw_stats`).
 //!
 //! - **Setup** ([`add`]): [`game_table`], `MwGmst::from_db` (missing names logged) and
 //!   `openmw_rules` into `StatTableRes` / `StatRules`, plus [`MwStats`] for the glue.
@@ -35,16 +35,16 @@ use bevy_log::prelude::*;
 use mw_game_core::player::{HOST_KEY, PlayerAvatar, PlayerCharacter};
 use mw_effects::{AutoSpellActor, AutoSpellGmst, MwEffectGmst, MwEffects};
 use mw_stats::{Chargen, MwGmst, MwTable, chargen_ops, creature_ops, is_autocalc, npc_ops, ops_for_missing, player_start_ops};
-use sf_character_bevy::{Character, CharacterPlacement, CharacterSpawner};
-use sf_records::{RecordDb, RecordId};
-use sf_stats_bevy::sf_stats::{
+use ol_character_bevy::{Character, CharacterPlacement, CharacterSpawner};
+use ol_records::{RecordDb, RecordId};
+use ol_stats_bevy::ol_stats::{
     ActorKey, ApplyCtx, Cause, CauseKind, Inputs, Rules, Settle, Sheet, SheetSave, StatOp, StatOwner,
 };
-use sf_effects_bevy::sf_effects::EffectsSave;
-use sf_effects_bevy::{EffectSystems, Effects};
-use sf_stats_bevy::{SfStatsPlugin, StatCommand, StatRules, StatSystems, StatTableRes, StatTick, Stats};
-use sf_world::{IndexedPlacement, PlacementOverlay};
-use sf_world_bevy::{ActivateCx, PlacementSpawner, SpawnCx, WorldOverlay};
+use ol_effects_bevy::ol_effects::EffectsSave;
+use ol_effects_bevy::{EffectSystems, Effects};
+use ol_stats_bevy::{OlStatsPlugin, StatCommand, StatRules, StatSystems, StatTableRes, StatTick, Stats};
+use ol_world::{IndexedPlacement, PlacementOverlay};
+use ol_world_bevy::{ActivateCx, PlacementSpawner, SpawnCx, WorldOverlay};
 use tes3::esp::{Birthsign, Class, Creature, Npc, Race, Spell};
 
 use crate::chargen::PlayerIdentity;
@@ -53,7 +53,7 @@ use crate::effects::{MwEffectGmstRes, MwEffectsRes};
 /// Owner name of the per-placement stats blob (`PlacementOverlay::set_state`): a postcard
 /// [`SheetSave`].
 pub const STATS_BLOB: &str = "stats";
-/// Its schema version (`sf_save_bevy::sections::BlobVersions`).
+/// Its schema version (`ol_save_bevy::sections::BlobVersions`).
 pub const STATS_BLOB_VERSION: u32 = 1;
 /// The player record: level and the rest a chargen keeps, and the whole start without a [`PlayerIdentity`].
 const PLAYER_RECORD: &str = "player";
@@ -193,8 +193,8 @@ impl mw_rpg::MwSheets for NewGameSheets {
         Some(&self.table)
     }
 
-    fn player(&self, player: sf_rpg::PlayerId) -> Option<&Sheet> {
-        (player == sf_rpg::PlayerId::HOST).then_some(&self.player)
+    fn player(&self, player: ol_rpg::PlayerId) -> Option<&Sheet> {
+        (player == ol_rpg::PlayerId::HOST).then_some(&self.player)
     }
 
     fn actor(&self, _actor: ActorKey) -> Option<&Sheet> {
@@ -211,7 +211,7 @@ pub fn game_table(db: &RecordDb) -> Result<MwTable, mw_stats::MwTableError> {
 /// The player's inputs (`carried`: see the module docs).
 /// The weight `loadout` carries: every piece, worn included (Bethesda's rule, the catalog's default
 /// `carried_weight`; inventory.md "Weight").
-pub fn carried_weight(db: &RecordDb, loadout: &sf_rpg::Loadout) -> f32 {
+pub fn carried_weight(db: &RecordDb, loadout: &ol_rpg::Loadout) -> f32 {
     #[allow(clippy::cast_precision_loss)] // counts far below 2^24
     loadout.inventory().stacks().iter().map(|s| crate::inventory_ui::item_info(db, &s.item).weight * s.count as f32).sum()
 }
@@ -262,8 +262,8 @@ pub fn add(app: &mut App, db: Option<Arc<RecordDb>>) {
     let rules = Arc::new(mw_stats::openmw_rules(&table, &gmst));
     let stats = MwStats { table: table.clone(), gmst, db };
     let fx_db = stats.db.clone();
-    if !app.is_plugin_added::<SfStatsPlugin>() {
-        app.add_plugins(SfStatsPlugin);
+    if !app.is_plugin_added::<OlStatsPlugin>() {
+        app.add_plugins(OlStatsPlugin);
     }
     app.insert_resource(StatTableRes(Arc::new(table.table.clone())))
         .insert_resource(StatRules(rules.clone()))
@@ -316,7 +316,7 @@ fn fresh_sheet(stats: &MwStats, rules: &Rules, owner: StatOwner, inputs: &Inputs
     let t = &stats.table;
     let mut sheet = Sheet::new(&t.table);
     let ctx = ApplyCtx { owner, cause: Cause { kind: CauseKind::Rules, source: None, tick: 0 }, inputs };
-    let rejected = sf_stats_bevy::sf_stats::apply(&t.table, rules, &mut sheet, ops, &ctx, &mut Vec::new());
+    let rejected = ol_stats_bevy::ol_stats::apply(&t.table, rules, &mut sheet, ops, &ctx, &mut Vec::new());
     if rejected > 0 {
         warn!("stats: {rejected} init ops rejected for {owner:?}");
     }
@@ -329,7 +329,7 @@ fn fresh_sheet(stats: &MwStats, rules: &Rules, owner: StatOwner, inputs: &Inputs
 fn apply_modifiers(t: &MwTable, rules: &Rules, sheet: &mut Sheet, owner: StatOwner, inputs: &Inputs, modifiers: &[(StatOwner, StatOp, Cause)]) {
     for (_, op, cause) in modifiers.iter().filter(|(o, _, _)| *o == owner) {
         let ctx = ApplyCtx { owner, cause: *cause, inputs };
-        if sf_stats_bevy::sf_stats::apply(&t.table, rules, sheet, std::slice::from_ref(op), &ctx, &mut Vec::new()) > 0 {
+        if ol_stats_bevy::ol_stats::apply(&t.table, rules, sheet, std::slice::from_ref(op), &ctx, &mut Vec::new()) > 0 {
             warn!("stats: {owner:?}: an effect modifier was rejected: {op:?}");
         }
     }
@@ -355,7 +355,7 @@ pub fn load_sheet(
     let missing = ops_for_missing(t, init, &report.missing);
     if !missing.is_empty() {
         let ctx = ApplyCtx { owner, cause: Cause { kind: CauseKind::Load, source: None, tick: 0 }, inputs };
-        sf_stats_bevy::sf_stats::apply(&t.table, rules, &mut sheet, &missing, &ctx, &mut Vec::new());
+        ol_stats_bevy::ol_stats::apply(&t.table, rules, &mut sheet, &missing, &ctx, &mut Vec::new());
     }
     apply_modifiers(t, rules, &mut sheet, owner, inputs, modifiers);
     sheet.settle(&t.table, rules, inputs, Settle::Loaded);
@@ -453,7 +453,7 @@ pub fn persist_actor_stats(world: &World, overlay: &mut PlacementOverlay) {
 }
 
 /// The player's sheet for its `CharacterSave` (`None` without stats).
-pub fn player_sheet_save(world: &World, key: sf_rpg::PlayerKey) -> Option<SheetSave> {
+pub fn player_sheet_save(world: &World, key: ol_rpg::PlayerKey) -> Option<SheetSave> {
     let table = world.get_resource::<StatTableRes>()?;
     let mut q = world.try_query::<(&PlayerCharacter, &Stats)>()?;
     q.iter(world).find(|(p, _)| p.key == key).map(|(_, s)| s.sheet.to_save(&table.0))
@@ -465,7 +465,7 @@ pub fn player_sheet_save(world: &World, key: sf_rpg::PlayerKey) -> Option<SheetS
 /// (a v3 save, a save from before abilities, or nothing was active and the book was empty)
 /// learns the new player's start spells (effects-adapter.md "Saves": the init hook), never on
 /// top of saved effects (their abilities are in the save).
-pub fn restore_player_sheet(world: &mut World, key: sf_rpg::PlayerKey, save: Option<&SheetSave>, effects: Option<&EffectsSave>) {
+pub fn restore_player_sheet(world: &mut World, key: ol_rpg::PlayerKey, save: Option<&SheetSave>, effects: Option<&EffectsSave>) {
     let (Some(stats), Some(rules)) = (world.get_resource::<MwStats>().cloned(), world.get_resource::<StatRules>().cloned()) else { return };
     let owner = StatOwner::Player(key);
     let identity = world.get_resource::<PlayerIdentity>().cloned();
@@ -488,7 +488,7 @@ pub fn restore_player_sheet(world: &mut World, key: sf_rpg::PlayerKey, save: Opt
 
 /// Makes the living player `key` the character `identity` describes: a new sheet and book, as a
 /// new game builds them, and no book has taught them yet. The body's inputs stay.
-pub fn apply_identity(world: &mut World, key: sf_rpg::PlayerKey, identity: PlayerIdentity) -> Result<(), String> {
+pub fn apply_identity(world: &mut World, key: ol_rpg::PlayerKey, identity: PlayerIdentity) -> Result<(), String> {
     let stats = world.get_resource::<MwStats>().cloned().ok_or("no stats in this run")?;
     let rules = world.get_resource::<StatRules>().cloned().ok_or("no stats in this run")?;
     crate::chargen::validate(&stats.db, &identity)?;
@@ -511,7 +511,7 @@ pub fn apply_identity(world: &mut World, key: sf_rpg::PlayerKey, identity: Playe
 }
 
 /// `character` on the player `key`'s entity (spawned if there is none).
-fn set_player_character(world: &mut World, key: sf_rpg::PlayerKey, character: (Stats, Effects)) {
+fn set_player_character(world: &mut World, key: ol_rpg::PlayerKey, character: (Stats, Effects)) {
     let found = world.try_query::<(Entity, &PlayerCharacter)>().and_then(|mut q| q.iter(world).find(|(_, p)| p.key == key).map(|(e, _)| e));
     match found {
         Some(e) => {
@@ -541,7 +541,7 @@ impl PlacementSpawner for ActorStatsSpawner {
             return;
         }
         let owner = StatOwner::Actor(ActorKey(placement.placement.id.0));
-        let Some(e) = world.get_resource::<sf_stats_bevy::StatIndex>().and_then(|i| i.get(owner)) else { return };
+        let Some(e) = world.get_resource::<ol_stats_bevy::StatIndex>().and_then(|i| i.get(owner)) else { return };
         let (Some(table), Some(overlay), Some(stats)) = (world.get_resource::<StatTableRes>(), world.get_resource::<WorldOverlay>(), world.get::<Stats>(e))
         else {
             return;

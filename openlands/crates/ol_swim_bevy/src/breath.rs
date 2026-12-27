@@ -1,6 +1,6 @@
 //! Breath and drowning (SW-8, `swimming.md` "Breath and drowning"): each fixed tick, every awake,
 //! non-flying [`Mover`] and every [`ActionBody`] that [`Drowns`] and is in the water asks the CPU water
-//! query whether its capsule is submerged and runs the pure breath rule (`sf_water::breath`, SW-7).
+//! query whether its capsule is submerged and runs the pure breath rule (`ol_water::breath`, SW-7).
 //! Who is in the water is [`InWater`], this tick's: nobody else can be submerged, whatever `swim.breath.submerged_fraction`
 //! says (`breath::submerged` asks for a depth over 0). With nobody there and nobody holding a [`Breath`] nothing runs
 //! ([`anybody_in_water`]).
@@ -23,15 +23,15 @@ use std::marker::PhantomData;
 use bevy_app::{App, FixedUpdate, Plugin};
 use bevy_ecs::prelude::*;
 use bevy_time::Time;
-use sf_action_bevy::ActionBody;
-use sf_controller_bevy::{ControllerSystems, Dormant, Mover, MoverMode};
-use sf_effects_bevy::Effects;
-use sf_stats_bevy::sf_stats::{CauseKind, Role, StatIdx, StatOp, StatOwner};
-use sf_stats_bevy::{StatCommand, StatSystems, StatTableRes, Stats};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_water::breath::{self, BreathInput, BreathParams, DAMAGE_PER_S, HOLD_S, REFILL_S, SUBMERGED_FRACTION};
+use ol_action_bevy::ActionBody;
+use ol_controller_bevy::{ControllerSystems, Dormant, Mover, MoverMode};
+use ol_effects_bevy::Effects;
+use ol_stats_bevy::ol_stats::{CauseKind, Role, StatIdx, StatOp, StatOwner};
+use ol_stats_bevy::{StatCommand, StatSystems, StatTableRes, Stats};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_water::breath::{self, BreathInput, BreathParams, DAMAGE_PER_S, HOLD_S, REFILL_S, SUBMERGED_FRACTION};
 /// The breath rule's tunables (`swim.breath.*`), for the app's tunables catalog.
-pub use sf_water::breath::TUNABLES;
+pub use ol_water::breath::TUNABLES;
 
 use crate::swim::{InWater, capsule};
 use crate::{Bodies, SwimEffects, SwimSystems, SwimWater, Place, immersion};
@@ -85,8 +85,8 @@ pub struct Drowning {
 
 /// Breath in the host's water `W`: registers and binds the `swim.breath.*` tunables,
 /// and adds the rule after the swim systems, before `StatSystems::Apply`, and before the movers go on from where
-/// [`InWater`] found them. Works without [`SwimPlugin`](crate::SwimPlugin) (then everybody is asked), and without `SfStatsPlugin`
-/// (then only [`Drowning`] tells of the harm). Needs `sf_tunables_bevy::TunablesPlugin`.
+/// [`InWater`] found them. Works without [`SwimPlugin`](crate::SwimPlugin) (then everybody is asked), and without `OlStatsPlugin`
+/// (then only [`Drowning`] tells of the harm). Needs `ol_tunables_bevy::TunablesPlugin`.
 pub struct BreathPlugin<W: SwimWater>(PhantomData<W>);
 
 impl<W: SwimWater> Default for BreathPlugin<W> {

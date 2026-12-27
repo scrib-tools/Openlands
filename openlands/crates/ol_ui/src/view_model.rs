@@ -3,7 +3,7 @@
 //! The spec sketched `ViewModel: Reflect`; this crate stays Bevy-free (§8b), so
 //! a view-model exposes named fields as [`UiValue`]s instead. That is all
 //! bindings (`Bind::text("item.name")`), columns (`ValueSource::Field`) and
-//! sorting need; `sf_ui_bevy` may still derive `Reflect` on the same types.
+//! sorting need; `ol_ui_bevy` may still derive `Reflect` on the same types.
 
 use std::cmp::Ordering;
 use std::fmt;

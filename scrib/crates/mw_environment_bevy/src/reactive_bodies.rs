@@ -1,21 +1,21 @@
 //! The host half of the reacting water (water-river-flow.md RF-5): every frame, who touches water near the player. People
 //! (`ActionBody`, `Mover`: the player's body is the first) and things (every [`Floater`]: items, loose bodies, corpse bones) become
-//! [`WaterBody`]s in [`WaterBodies`]; `sf_water_bevy::reactive::follow` drops the ones at rest. Presentation only: nothing here
+//! [`WaterBody`]s in [`WaterBodies`]; `ol_water_bevy::reactive::follow` drops the ones at rest. Presentation only: nothing here
 //! feeds gameplay, and what stands clear of the water or deep under it is left out.
 
 use bevy_app::App;
 use bevy_ecs::prelude::*;
 use glam::{DVec3, Vec2, Vec3};
 use mw_game_core::player::PlayerBody;
-use sf_action_bevy::ActionBody;
-use sf_buoyancy_bevy::Floater;
-use sf_controller_bevy::{Dormant, Locomotion, Mover, MoverMode, MoverParams};
-use sf_physics_bevy::Physics;
-use sf_water::WaterQuery;
-use sf_water_bevy::reactive::{WaterBodies, WaterBody, WaterReactiveSettings};
-use sf_water_bevy::{WaterQuality, WaterSystems};
-use sf_world::WorldspaceId;
-use sf_world_bevy::ActiveWorldspace;
+use ol_action_bevy::ActionBody;
+use ol_buoyancy_bevy::Floater;
+use ol_controller_bevy::{Dormant, Locomotion, Mover, MoverMode, MoverParams};
+use ol_physics_bevy::Physics;
+use ol_water::WaterQuery;
+use ol_water_bevy::reactive::{WaterBodies, WaterBody, WaterReactiveSettings};
+use ol_water_bevy::{WaterQuality, WaterSystems};
+use ol_world::WorldspaceId;
+use ol_world_bevy::ActiveWorldspace;
 
 use crate::water::Water;
 
@@ -64,7 +64,7 @@ fn thing(key: u64, spheres: &[(DVec3, f32)], (lin, spin): (Vec3, Vec3), com: DVe
     #[allow(clippy::cast_precision_loss)] // a handful of spheres
     let n = spheres.len() as f64;
     let mid = spheres.iter().fold(DVec3::ZERO, |a, (c, _)| a + *c) / n;
-    let s = water.sample(ws, sf_coords::WorldPos::from_f64(mid))?;
+    let s = water.sample(ws, ol_coords::WorldPos::from_f64(mid))?;
     let low = spheres.iter().map(|(c, r)| c.y - f64::from(*r)).fold(f64::MAX, f64::min);
     let high = spheres.iter().map(|(c, r)| c.y + f64::from(*r)).fold(f64::MIN, f64::max);
     let draft = (s.height - low) as f32;
@@ -147,7 +147,7 @@ pub(crate) fn feed_bodies(
 
 /// Adds [`feed_bodies`] before the water's drive, beside `feed_cover`.
 pub(crate) fn add(app: &mut App) {
-    app.add_systems(bevy_app::PostUpdate, feed_bodies.after(sf_terrain_bevy::TerrainSystems::Update).before(WaterSystems::Drive));
+    app.add_systems(bevy_app::PostUpdate, feed_bodies.after(ol_terrain_bevy::TerrainSystems::Update).before(WaterSystems::Drive));
 }
 
 #[cfg(test)]

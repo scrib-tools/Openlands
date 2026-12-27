@@ -3,12 +3,12 @@
 Status: **piece 1 (the walk and the plain windows) built 2026-12-23**, headless only, off: `show: tabs` in `base/records/chargen.ron` is the default; nobody has
 seen it. Its review's repairs are in (2026-12-24, "Repairs" under piece 1). **Piece 2 (make a class) is built (2026-12-24)**, headless only
 and off like the rest. **Piece 3 (ten questions) is built (2026-12-24)**, headless only and off too: the class window is a menu of three ways. Order: `origin/claude/orders:docs/briefs/lanes/menu.md`, "New row (2026-12-23, 22:35)". Framework spec:
-`superfargoth/docs/specs/character-creation.md`. READY and green by 2026-12-24 13:00 UTC, else version 1 ships today's tabs.
+`openlands/docs/specs/character-creation.md`. READY and green by 2026-12-24 13:00 UTC, else version 1 ships today's tabs.
 
 Source: OpenMW @ `00c983a732bc910914db6693f82f9d4a0664ba89` (master, 2026-12-23), GPL-3.0. `cc` = `apps/openmw/mwgui/charactercreation.cpp`;
 `race`, `class`, `birth`, `review`, `textinput` = the `.cpp` beside it; layouts in `files/data/mygui/`; `mech` =
 `apps/openmw/mwmechanics/mechanicsmanagerimp.cpp`. Ported code cites file and commit in its module docs and gets a line in
-`superfargoth/THIRD_PARTY_NOTICES.md`. The pad branches of OpenMW were skipped; ours come from our router.
+`openlands/THIRD_PARTY_NOTICES.md`. The pad branches of OpenMW were skipped; ours come from our router.
 
 **Correction to the order:** the ten questions are not game settings. OpenMW reads `Question_<n>_*` from its fallback map (cc:68-79), filled
 from the player's `Morrowind.ini`, sections `[Question 1]`.. with `Question`, `AnswerOne`, `AnswerTwo`, `AnswerThree` (`apps/mwiniimporter/importer.cpp:92-101`).
@@ -122,7 +122,7 @@ Changing the order is moving one line; going back to the tabs is `show: tabs`. T
 `windows`. The ways hang on the window, not on the step, so the `class` step stays `pick_one` for the tabs. Switching the shipped
 default is the owner's, after the sitting on the 25th; until then a dev run opens it by console: `chargen screen windows`.
 
-### Framework (`sf_rpg/src/chargen.rs`, new `chargen/{walk,questions,build}.rs`; no game, no words)
+### Framework (`ol_rpg/src/chargen.rs`, new `chargen/{walk,questions,build}.rs`; no game, no words)
 
 | Word | What |
 |---|---|
@@ -132,7 +132,7 @@ default is the owner's, after the sitting on the 25th; until then a dev run open
 
 Picks stay one `ChargenChoices`; Back keeps them. A made thing's pick is a reserved id and its form values lie beside it in the draft.
 
-### Screen (`sf_ui_screens`, new `chargen_windows.rs`)
+### Screen (`ol_ui_screens`, new `chargen_windows.rs`)
 
 Centred windows in the theme, sizes from the layouts times the text scale, bodies by kind: text, list with side panels, portrait, buttons,
 form with its sub-window, review with buttons. Model in, events out, as `chargen_screen.rs`; same widgets, figure column and `KeyedChildren`.
@@ -159,11 +159,11 @@ slice 2 over the ship, the game paused. "Full screen or in the world" is the own
 
 Each is one commit, green, with the tabs untouched and default. Sizes are the plan's guess.
 
-1. **The walk and the plain windows (built).** As built: `sf_rpg/src/chargen/walk.rs`, `sf_ui_screens/src/chargen_windows.rs`, `mw_rpg_bevy/src/chargen_windows.rs`
+1. **The walk and the plain windows (built).** As built: `ol_rpg/src/chargen/walk.rs`, `ol_ui_screens/src/chargen_windows.rs`, `mw_rpg_bevy/src/chargen_windows.rs`
    over the same `ChargenHost` as the tabs. Differs from the plan above: a window's step is `(id, title, blank)`, so the labels over a list are the file's too; a
    window has `size` and `missing`; the root is an opaque full screen; the review's numbers are the tabs' preview text (piece 5 has its columns); the race's
    lists stand side by side without the picture (piece 4). Seams: `ways` goes on `ChargenWindow`, a new body on `ChargenWindowPart`, Back out of a way
-   before `walk.back()` in `chargen_windows.rs` `host`. The plan was: `sf_rpg` `ChargenWalk`, `show`, `windows` (`chargen.rs:16-28` + new file); `chargen_windows.rs` with text, list
+   before `walk.back()` in `chargen_windows.rs` `host`. The plan was: `ol_rpg` `ChargenWalk`, `show`, `windows` (`chargen.rs:16-28` + new file); `chargen_windows.rs` with text, list
    and review bodies; host: `chargen_screen.rs` `open` (:194), `host` (:221), `model` (:281) split into draft and view; `chargen.ron`.
    *Tests:* made-up flow of four windows: every row of the table in section 1, both starts; order changed by the file; `tabs` when `show` is
    missing; `chargen.ron` parses. Host: name, race, class, sign, going back, reopening from the review give the same `PlayerIdentity` as the tabs.
@@ -177,7 +177,7 @@ Each is one commit, green, with the tabs untouched and default. Sizes are the pl
 2. **Make a class.** `chargen/build.rs`, form body, gaps 1-3. *Tests:* made-up form: swap inside a set, across major and minor, first values,
    empty name refused; adapter: a made class gives the numbers of section 1 by hand calculation for one race and sign, and **survives save and
    load** (`mw_saves_bevy` tests); a second New Game has none left. Save data: tested and reviewed before the look. *Player:* two of three ways.
-   *As built so far (2026-12-24):* `sf_rpg/src/chargen/build.rs` (form, values, swap); `ChargenWindow.ways` with `Way::{Pick, Build}` and `Way::problem`;
+   *As built so far (2026-12-24):* `ol_rpg/src/chargen/build.rs` (form, values, swap); `ChargenWindow.ways` with `Way::{Pick, Build}` and `Way::problem`;
    `mw_rpg_bevy/src/chargen_made.rs`: the class is the pick `draft:class` until the character is taken, `with_class` is the stats with it for the preview (gap 3),
    `become_new` makes the record and then the character, for New Game (after the baseline) and the running game alike (gap 2; `ChargenConfirmed.made`, today always
    none); `created::show` hands the records to `MwStats` (gap 1). Save, load, New Game and an old save are tested. 
@@ -200,7 +200,7 @@ Each is one commit, green, with the tabs untouched and default. Sizes are the pl
    voice yet (piece 5; the voice's name is already in `Question::voice`). *Not checked:* real questions and the texts of `sClassChoiceMenu1`,
    `sMessageQuestionAnswer1`-`3` in real data, and any look.
 4. **Race window as it was (built).** *As built (2026-12-24):* a window's `layout: portrait(title, turned, under)` and a step's `stepper: true` (any window, any
-   list) in `chargen.ron`; screen `sf_ui_screens/src/chargen_figure.rs` (picture, slider, stepper line), `ChargenWindowPart::{Stepper, Lines}`; numbers `sf_ui/src/turn.rs`,
+   list) in `chargen.ron`; screen `ol_ui_screens/src/chargen_figure.rs` (picture, slider, stepper line), `ChargenWindowPart::{Stepper, Lines}`; numbers `ol_ui/src/turn.rs`,
    `ui.turn.page` and `ui.turn.stick`. The screen keeps the slider's place (`ChargenWindowsScreen::turned`), `mw_rpg_bevy/src/chargen_figure.rs` turns the body, not the
    root (camera and lights go with the root), and has a figure only while the open window shows one. Shot: `inv.framing` slot `chargen_window_race`. A pick of another race
    or sex: `ChargenHost::pick_anew`; the tabs keep a part that fits. *Focus:* it begins in the races; left leads to the slider, down through the lines, up from the slider back.
@@ -246,7 +246,7 @@ menu locks, saved. (c) The five menus, one window each. (d) Button answers, fade
    cause to close first, with the save test.
 2. **Two screens for one flow.** The host's draft must be shared; a copy would drift. Piece 1 splits it before adding anything.
 3. **Slice 2's true size is unknown** until (a). Every missing verb on the ship can stop the player for good, so the way without scripts stays.
-4. Another agent builds in this checkout: `main_menu.rs` and `sf_ui_screens/src/lib.rs` are the likely collisions.
+4. Another agent builds in this checkout: `main_menu.rs` and `ol_ui_screens/src/lib.rs` are the likely collisions.
 5. Texts and pictures exist only with the player's data: CI sees made-up ones, the laptop the real ones.
 6. Open for the owner: do the windows replace the tabs as default, once seen? Do New Game's start weapon and suggested names stay with them (the original has
    neither)? Until answered: weapon stays, and the windows offer a name too (`suggest`, one word in the file).

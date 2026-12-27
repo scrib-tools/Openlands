@@ -1,4 +1,4 @@
-// The towns' dusk lamp rounds (AI27f, superfargoth/docs/specs/ai-freetime.md section 5), read by
+// The towns' dusk lamp rounds (AI27f, openlands/docs/specs/ai-freetime.md section 5), read by
 // `mw_ai::lamp_rounds`. Morrowind has no lamplighter: each town names one placed NPC of its exterior
 // cells and the light records whose placements there are its street lamps.
 //

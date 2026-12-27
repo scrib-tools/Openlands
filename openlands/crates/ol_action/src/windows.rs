@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
-use sf_anim::RootPath;
+use ol_anim::RootPath;
 
 use crate::command::ClassSet;
 use crate::ids::{ClockTime, SlotKey};

@@ -6,9 +6,9 @@
 //! GPU decides which blades exist (`shaders/generate.wesl`).
 
 use std::collections::{HashMap, HashSet};
-use std::ops::Range; // superfargoth patch (own: stable tables)
+use std::ops::Range; // openlands patch (own: stable tables)
 use std::sync::Arc;
-use std::time::Duration; // superfargoth patch (own: rebuild phases)
+use std::time::Duration; // openlands patch (own: rebuild phases)
 
 use bevy::app::{App, PostUpdate};
 use bevy::asset::{Asset, AssetEvent, AssetEventSystems, AssetId, Assets};
@@ -18,7 +18,7 @@ use bevy::ecs::message::MessageReader;
 use bevy::ecs::prelude::*;
 use bevy::image::Image;
 use bevy::log::warn;
-use bevy::math::{DVec2, EulerRot, Quat, UVec2, UVec4, Vec2, Vec3, Vec4}; // superfargoth patch (own: world offset): DVec2
+use bevy::math::{DVec2, EulerRot, Quat, UVec2, UVec4, Vec2, Vec3, Vec4}; // openlands patch (own: world offset): DVec2
 use bevy::platform::time::Instant;
 use bevy::transform::TransformSystems;
 use bevy::transform::components::GlobalTransform;
@@ -31,7 +31,7 @@ use crate::gpu_layout::{ChunkGpu, FieldGpu, NO_MAP};
 use crate::ground::{HOLE, MeshGrounds, bake_mesh_grounds};
 use crate::packed::{self, PackedImages};
 use crate::shader_model::{self, ChunkLayout};
-use crate::stats::{RebuildPhases, TableStats}; // superfargoth patch (own: rebuild phases): `RebuildPhases`
+use crate::stats::{RebuildPhases, TableStats}; // openlands patch (own: rebuild phases): `RebuildPhases`
 use crate::style::MAX_SPECIES;
 use crate::{GrassStats, GrassSystems};
 
@@ -102,7 +102,7 @@ pub(crate) struct FieldTables {
     pub heights: Arc<Vec<f32>>,
     /// The optional shading terms some field uses (`LookFeatures`).
     pub features: LookFeatures,
-    // superfargoth patch (own: stable tables): where each table has room, so
+    // openlands patch (own: stable tables): where each table has room, so
     // a field keeps its place in every table while it is unchanged, and what
     // the latest rebuild wrote.
     /// The free ranges of each table. A field's ranges are in its slot.
@@ -111,7 +111,7 @@ pub(crate) struct FieldTables {
     pub writes: TableWrites,
 }
 
-// superfargoth patch (own: stable tables)
+// openlands patch (own: stable tables)
 /// The free ranges of one table, so a field keeps its place while it is
 /// unchanged and a removed field's place goes to the next field that fits.
 ///
@@ -183,7 +183,7 @@ impl FreeList {
     }
 }
 
-// superfargoth patch (own: stable tables)
+// openlands patch (own: stable tables)
 /// The free ranges of the four tables, in their own units: entries, chunks,
 /// mask words and height texels.
 #[derive(Debug, Default, Clone, PartialEq)]
@@ -194,7 +194,7 @@ pub(crate) struct TableLayout {
     pub heights: FreeList,
 }
 
-// superfargoth patch (own: stable tables)
+// openlands patch (own: stable tables)
 /// What one table's latest change wrote, in its units.
 #[derive(Debug, Default, Clone, PartialEq)]
 pub(crate) struct Written {
@@ -230,7 +230,7 @@ impl Written {
     }
 }
 
-// superfargoth patch (own: stable tables)
+// openlands patch (own: stable tables)
 /// What changed in each table from version `since` to this one, for an upload
 /// of only those ranges. A gap of versions means: upload everything.
 #[derive(Debug, Default, Clone, PartialEq)]
@@ -242,14 +242,14 @@ pub(crate) struct TableWrites {
     pub heights: Written,
 }
 
-// superfargoth patch (own: stable tables)
+// openlands patch (own: stable tables)
 /// A chunk no field owns: a hole in the chunk table, skipped by `cull`.
 const UNUSED_CHUNK: ChunkGpu = ChunkGpu {
     bounds: Vec4::ZERO,
     ids: UVec4::new(NO_MAP, 0, 0, 0),
 };
 
-// superfargoth patch (own: stable tables)
+// openlands patch (own: stable tables)
 /// One table being rebuilt: the old one, copied on its first write.
 struct Table<T> {
     data: Arc<Vec<T>>,
@@ -303,7 +303,7 @@ impl FieldTables {
             let local = field.local_of(point);
             if local.cmpge(Vec2::ZERO).all() && local.cmplt(size).all() {
                 let cell = (local / CHUNK_SIZE).as_uvec2().min(counts - UVec2::ONE);
-                // superfargoth patch (own: stable tables): the field's chunks
+                // openlands patch (own: stable tables): the field's chunks
                 // start where its slot says, not after the previous field's.
                 let index = slot.chunks.start + cell.y * counts.x + cell.x;
                 return slot
@@ -324,7 +324,7 @@ impl FieldTables {
     ///
     /// [`highest_ground_at`]: FieldTables::highest_ground_at
     pub(crate) fn ground_below(&self, point: Vec2) -> f32 {
-        // superfargoth patch (own: stable tables): the first field's entry,
+        // openlands patch (own: stable tables): the first field's entry,
         // which a hole may have pushed off index 0.
         self.highest_ground_at(point)
             .or_else(|| {
@@ -353,7 +353,7 @@ pub(crate) struct FieldSlot {
     pub entity: Entity,
     pub first: usize,
     pub entries: usize,
-    // superfargoth patch (own: stable tables): the field's ranges in the
+    // openlands patch (own: stable tables): the field's ranges in the
     // chunk, mask (words) and height (texels) tables.
     pub chunks: Range<u32>,
     pub mask: Option<Range<u32>>,
@@ -377,7 +377,7 @@ struct EntryKey {
     height: Option<(AssetId<Image>, u32, f32)>,
     species: usize,
     overrides: GrassFieldOverrides,
-    // superfargoth patch (own: world offset): the seed hangs on the world
+    // openlands patch (own: world offset): the seed hangs on the world
     // offset too, so a change of the offset alone rewrites the entries.
     seed: u32,
 }
@@ -389,7 +389,7 @@ struct ChunkKey {
     size: Vec2,
     base: f32,
     height: Option<(AssetId<Image>, f32)>,
-    // superfargoth patch (own: stable tables): no `first` (the index of the
+    // openlands patch (own: stable tables): no `first` (the index of the
     // field's first entry): a moved entry only repoints the chunks, which
     // `rebuild` does without scanning the heightmap again.
 }
@@ -477,7 +477,7 @@ pub(crate) fn plugin(app: &mut App) {
         .init_resource::<MeshGrounds>()
         .init_resource::<GrassStats>()
         .init_resource::<PackedImages>()
-        // superfargoth patch (own: world offset)
+        // openlands patch (own: world offset)
         .init_resource::<GrassWorldOffset>()
         .configure_sets(
             PostUpdate,
@@ -508,7 +508,7 @@ pub(crate) fn plugin(app: &mut App) {
     edit::plugin(app);
 }
 
-// superfargoth patch (own: world offset): `GrassWorldOffset` and `field_seed`.
+// openlands patch (own: world offset): `GrassWorldOffset` and `field_seed`.
 /// The world XZ position of the render-space origin, in metres.
 ///
 /// An app with a floating origin writes it whenever its origin moves, so a
@@ -741,7 +741,7 @@ pub(crate) fn warn_missing_style(
     }
 }
 
-/// superfargoth patch (own: no echo rebuild): the asset whose content changed,
+/// openlands patch (own: no echo rebuild): the asset whose content changed,
 /// `None` for an asset that only appeared or went unused. `gather` already
 /// waits until every image and style a field uses has loaded (the tables stay
 /// dirty until then), so `Added` and `LoadedWithDependencies` carry nothing new;
@@ -770,7 +770,7 @@ pub(crate) fn detect_changes(
     fields: Query<&GrassField>,
 ) {
     // Only styles and images some field uses matter.
-    // superfargoth patch (own: no echo rebuild): `changed_id`, was `event_id`.
+    // openlands patch (own: no echo rebuild): `changed_id`, was `event_id`.
     for event in styles.read() {
         let Some(id) = changed_id(event) else { continue };
         if fields.iter().any(|field| field.style.id() == id) {
@@ -818,7 +818,7 @@ struct Placement {
     /// The field's X axis in world XZ.
     axis: Vec2,
     access: u32,
-    // superfargoth patch (own: world offset): the layout seed, from the
+    // openlands patch (own: world offset): the layout seed, from the
     // corner's world position (`field_seed`).
     seed: u32,
 }
@@ -829,7 +829,7 @@ impl Placement {
         transform: &GlobalTransform,
         visibility: InheritedVisibility,
         layers: Option<&RenderLayers>,
-        world_offset: DVec2, // superfargoth patch (own: world offset)
+        world_offset: DVec2, // openlands patch (own: world offset)
     ) -> Self {
         let frame = FieldFrame::of(field, transform);
         Self {
@@ -837,7 +837,7 @@ impl Placement {
             corner: Vec3::new(frame.corner.x, transform.translation().y, frame.corner.y),
             axis: frame.axis,
             access: access(visibility.get(), layers),
-            seed: field_seed(frame.corner, world_offset), // superfargoth patch (own: world offset)
+            seed: field_seed(frame.corner, world_offset), // openlands patch (own: world offset)
         }
     }
 }
@@ -847,14 +847,14 @@ impl Placement {
 fn patch_access(tables: &mut FieldTables, fields: &Query<FieldInputs>) {
     let mut entries = tables.fields.as_ref().clone();
     let mut slots = tables.slots.as_ref().clone();
-    let mut written = Written::default(); // superfargoth patch (own: stable tables)
+    let mut written = Written::default(); // openlands patch (own: stable tables)
     for slot in &mut slots {
         let Ok((_, _, _, visibility, layers, _)) = fields.get(slot.entity) else {
             continue;
         };
         let bits = access(visibility.get(), layers);
         slot.entry.access = bits;
-        // superfargoth patch (own: stable tables): the entries that changed.
+        // openlands patch (own: stable tables): the entries that changed.
         let range = slot.first..slot.first + slot.entries;
         if entries[range.clone()].iter().any(|entry| entry.access.x != bits) {
             written.add(range.start as u32..range.end as u32);
@@ -865,7 +865,7 @@ fn patch_access(tables: &mut FieldTables, fields: &Query<FieldInputs>) {
     }
     tables.fields = Arc::new(entries);
     tables.slots = Arc::new(slots);
-    // superfargoth patch (own: stable tables)
+    // openlands patch (own: stable tables)
     tables.writes = TableWrites {
         since: tables.version,
         fields: written.merged(),
@@ -924,7 +924,7 @@ struct Plan<'a> {
     /// Offsets of its mask and heightmap, in texels.
     mask_offset: u32,
     height_offset: u32,
-    // superfargoth patch (own: stable tables)
+    // openlands patch (own: stable tables)
     /// Its slot in the old tables, if it was in them (and they are kept).
     old: Option<usize>,
     /// Its ranges in the chunk, mask (words) and height (texels) tables.
@@ -935,7 +935,7 @@ struct Plan<'a> {
     placed: [bool; 4],
 }
 
-// superfargoth patch (own: stable tables): indices into `Plan::placed`.
+// openlands patch (own: stable tables): indices into `Plan::placed`.
 const ENTRIES: usize = 0;
 const CHUNKS: usize = 1;
 const MASK: usize = 2;
@@ -956,7 +956,7 @@ impl Plan<'_> {
                 .map(|(id, _, scale)| (id, self.height_offset, scale)),
             species: self.species.len(),
             overrides: input.overrides,
-            seed: input.placement.seed, // superfargoth patch (own: world offset)
+            seed: input.placement.seed, // openlands patch (own: world offset)
         }
     }
 
@@ -968,7 +968,7 @@ impl Plan<'_> {
         }
     }
 
-    // superfargoth patch (own: stable tables): what each table needs.
+    // openlands patch (own: stable tables): what each table needs.
     /// Its entries, chunks, mask words and height texels.
     fn needs(&self) -> [u32; 4] {
         let counts = (self.input.placement.size / CHUNK_SIZE).ceil().as_uvec2();
@@ -1012,7 +1012,7 @@ fn gather<'a>(
     images: &'a Assets<Image>,
     grounds: &MeshGrounds,
     edits: &'a EditLayers,
-    world_offset: DVec2, // superfargoth patch (own: world offset)
+    world_offset: DVec2, // openlands patch (own: world offset)
 ) -> Option<Vec<Input<'a>>> {
     let mut inputs = Vec::with_capacity(sorted.len());
     for (entity, field, transform, visibility, layers, overrides) in sorted {
@@ -1051,7 +1051,7 @@ fn gather<'a>(
         };
         inputs.push(Input {
             entity: *entity,
-            // superfargoth patch (own: world offset)
+            // openlands patch (own: world offset)
             placement: Placement::of(field, transform, **visibility, *layers, world_offset),
             overrides: overrides.copied().unwrap_or_default(),
             style_id: field.style.id(),
@@ -1075,7 +1075,7 @@ struct Dropped {
 fn plan<'a>(inputs: &'a [Input<'a>]) -> (Vec<Plan<'a>>, Dropped) {
     let mut plans = Vec::with_capacity(inputs.len());
     let mut dropped = Dropped::default();
-    let mut entry_cursor = 0usize; // superfargoth patch (own: stable tables): no image offsets
+    let mut entry_cursor = 0usize; // openlands patch (own: stable tables): no image offsets
     for (index, input) in inputs.iter().enumerate() {
         let species = &input.style.species[..input.style.species.len().min(MAX_SPECIES - 1)];
         dropped.species += input.style.species.len() - species.len();
@@ -1095,7 +1095,7 @@ fn plan<'a>(inputs: &'a [Input<'a>]) -> (Vec<Plan<'a>>, Dropped) {
             dropped.fields = inputs.len() - index;
             break;
         }
-        // superfargoth patch (own: stable tables): `place` sets the offsets;
+        // openlands patch (own: stable tables): `place` sets the offsets;
         // this only counts the entries against the limit.
         plans.push(Plan {
             input,
@@ -1114,7 +1114,7 @@ fn plan<'a>(inputs: &'a [Input<'a>]) -> (Vec<Plan<'a>>, Dropped) {
     (plans, dropped)
 }
 
-// superfargoth patch (own: stable tables)
+// openlands patch (own: stable tables)
 /// Where `place` put the fields.
 struct Placed {
     layout: TableLayout,
@@ -1127,7 +1127,7 @@ struct Placed {
     freed_chunks: Vec<Range<u32>>,
 }
 
-// superfargoth patch (own: stable tables)
+// openlands patch (own: stable tables)
 /// Gives each field its ranges in the four tables: the ones it had while their
 /// sizes are the same, otherwise the best free range, the tables growing (by
 /// half at least) when none fits. Removed and resized fields give theirs back
@@ -1264,7 +1264,7 @@ fn place_in(plans: &mut [Plan], old: &FieldTables, fresh: bool) -> Option<Placed
     Some(placed)
 }
 
-// superfargoth patch (own: stable tables): the tables are written in place,
+// openlands patch (own: stable tables): the tables are written in place,
 // field by field, instead of joined afresh: a field that did not change keeps
 // its bytes at the same offsets, and only what changed is written (and
 // recorded in `Written`).
@@ -1452,7 +1452,7 @@ fn write_entries(
 ///   alone, a colour changing every frame for a season or the time of day,
 ///   rewrites the entries of the fields using it and nothing else.
 /// - A pass that finds the tables unchanged changes nothing.
-/// - superfargoth patch (own: stable tables): every field keeps its ranges in
+/// - openlands patch (own: stable tables): every field keeps its ranges in
 ///   the four tables while their sizes hold (`place`), so adding or removing
 ///   a field writes that field's ranges only (`FieldTables::writes`).
 pub(crate) fn rebuild(
@@ -1466,9 +1466,9 @@ pub(crate) fn rebuild(
     ),
     (mut cache, mut edits): (ResMut<PackedImages>, ResMut<EditLayers>),
     mut stats: ResMut<GrassStats>,
-    world_offset: Res<GrassWorldOffset>, // superfargoth patch (own: world offset)
+    world_offset: Res<GrassWorldOffset>, // openlands patch (own: world offset)
 ) {
-    // superfargoth patch (own: world offset): a new offset alone re-derives
+    // openlands patch (own: world offset): a new offset alone re-derives
     // every field's seed (`EntryKey::seed` rewrites the entries it changed).
     if world_offset.is_changed() {
         dirty.fields = true;
@@ -1480,15 +1480,15 @@ pub(crate) fn rebuild(
         }
         return;
     }
-    let gathering = Instant::now(); // superfargoth patch (own: rebuild phases)
+    let gathering = Instant::now(); // openlands patch (own: rebuild phases)
     let mut sorted: Vec<_> = fields.iter().collect();
     sorted.sort_by_key(|(entity, ..)| *entity);
     let edits_ahead = edits.ahead;
-    // superfargoth patch (own: world offset): `world_offset.0`
+    // openlands patch (own: world offset): `world_offset.0`
     let Some(inputs) = gather(&sorted, &styles, &images, &grounds, &edits, world_offset.0) else {
         return;
     };
-    // superfargoth patch (own: rebuild phases): each phase's time.
+    // openlands patch (own: rebuild phases): each phase's time.
     let mut phases = RebuildPhases {
         gather: gathering.elapsed(),
         ..RebuildPhases::default()
@@ -1508,18 +1508,18 @@ pub(crate) fn rebuild(
 
     let started = Instant::now();
     cache.forget(&changed_images);
-    // superfargoth patch (own: stable tables): taken, not cloned, so the
+    // openlands patch (own: stable tables): taken, not cloned, so the
     // tables are written in place when nothing else (the render world) still
     // holds them; put back unchanged when nothing changed.
     let mut old = std::mem::take(tables.bypass_change_detection());
-    split(&mut phases.clone); // superfargoth patch (own: rebuild phases)
-    // superfargoth patch (own: stable tables): each field placed (`place`),
+    split(&mut phases.clone); // openlands patch (own: rebuild phases)
+    // openlands patch (own: stable tables): each field placed (`place`),
     // then only what changed written in place.
     let (mut plans, dropped) = plan(&inputs);
     let placed = place(&mut plans, &old);
-    split(&mut phases.plan); // superfargoth patch (own: rebuild phases)
+    split(&mut phases.plan); // openlands patch (own: rebuild phases)
     let chunks = write_chunks(&plans, &mut old, &placed, &changed_images, &mut cache);
-    split(&mut phases.chunks); // superfargoth patch (own: rebuild phases)
+    split(&mut phases.chunks); // openlands patch (own: rebuild phases)
     let heights = write_heights(&plans, &mut old, &placed, &changed_images, &mut cache);
     // The masks go to the GPU with the chunks and heightmaps, so the edits
     // that reached it as patches are written here first.
@@ -1547,9 +1547,9 @@ pub(crate) fn rebuild(
         .filter_map(|plan| plan.input.mask.as_ref().and_then(MaskInput::image_id))
         .collect();
     cache.retain(&mask_images, &height_ids);
-    split(&mut phases.images); // superfargoth patch (own: rebuild phases)
+    split(&mut phases.images); // openlands patch (own: rebuild phases)
     let built = write_entries(&plans, &mut old, &placed, &changed_styles, &changed_images);
-    split(&mut phases.entries); // superfargoth patch (own: rebuild phases)
+    split(&mut phases.entries); // openlands patch (own: rebuild phases)
     drop(plans);
     drop(inputs);
     if refresh {
@@ -1572,7 +1572,7 @@ pub(crate) fn rebuild(
         if counted != stats.tables {
             stats.tables = counted;
         }
-        // superfargoth patch (own: stable tables): the same tables back.
+        // openlands patch (own: stable tables): the same tables back.
         *tables.bypass_change_detection() = FieldTables {
             fields: built.entries.data,
             chunks: chunks.data,
@@ -1616,7 +1616,7 @@ pub(crate) fn rebuild(
             heights: heights.written.merged(),
         },
     };
-    split(&mut phases.finish); // superfargoth patch (own: rebuild phases)
+    split(&mut phases.finish); // openlands patch (own: rebuild phases)
     stats.tables = TableStats {
         fields: fields_len,
         chunks: chunks_len,
@@ -1625,7 +1625,7 @@ pub(crate) fn rebuild(
         rebuilds: counted.rebuilds + 1,
         layout_rebuilds: counted.layout_rebuilds + u64::from(layout_changed),
         last_rebuild: started.elapsed(),
-        last_rebuild_phases: phases, // superfargoth patch (own: rebuild phases)
+        last_rebuild_phases: phases, // openlands patch (own: rebuild phases)
         ..counted
     };
 }
@@ -1702,7 +1702,7 @@ fn field_entries(plan: &Plan) -> Vec<FieldGpu> {
         corner,
         axis,
         access,
-        seed, // superfargoth patch (own: world offset)
+        seed, // openlands patch (own: world offset)
     } = *placement;
     let overrides = &plan.input.overrides;
     let layout =
@@ -1722,7 +1722,7 @@ fn field_entries(plan: &Plan) -> Vec<FieldGpu> {
         extent: Vec4::new(size.x, size.y, height_scale, layout.tile_size),
         // The seed comes from where the field is, not from its entity, so
         // the same field looks the same however the scene was spawned.
-        // superfargoth patch (own: world offset): from the corner's world
+        // openlands patch (own: world offset): from the corner's world
         // position (`field_seed`), not its render-space f32 bits.
         placement: UVec4::new(
             seed,
@@ -1861,8 +1861,8 @@ fn height_range(heights: &[f32], size: UVec2, uv_min: Vec2, uv_size: Vec2) -> (f
     if range.0 > range.1 { (0.0, 0.0) } else { range }
 }
 
-// superfargoth patch (own: stable tables): what the tests of the crate that
-// vendors this one read of the tables (`superfargoth_test`); cargo cannot run
+// openlands patch (own: stable tables): what the tests of the crate that
+// vendors this one read of the tables (`openlands_test`); cargo cannot run
 // this crate's own tests there.
 /// One field in the tables: its ranges, in each table's units (entries,
 /// chunks, mask words, height texels), and the words the GPU reads for it.

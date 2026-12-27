@@ -1,4 +1,4 @@
-//! Morrowind's directive stack rules: `OpenMW`'s `AiSequence` as an `sf_ai` [`StackPolicy`]
+//! Morrowind's directive stack rules: `OpenMW`'s `AiSequence` as an `ol_ai` [`StackPolicy`]
 //! (`docs/specs/ai-adapter.md` "Stack policy", slice `MA2b`).
 //!
 //! Ported from `OpenMW` (GPL-3.0) at commit `5f3aafb010a26b789b6a5e590b4e218d1ddf0cd9`:
@@ -41,10 +41,10 @@
 //! in `execute` (`:277-341`, the Combat drive's choice) and the combat/pursuit counters (derived
 //! from the stack: count the [`DirectiveKind::Fight`] entries).
 
-use sf_ai::{Directive, DirectiveEnd, DirectiveKind, DirectiveSource, Limit, StackEdit, StackPolicy};
+use ol_ai::{Directive, DirectiveEnd, DirectiveKind, DirectiveSource, Limit, StackEdit, StackPolicy};
 
 /// `OpenMW`'s per-package options (`AiPackage::Options`, `aipackage.hpp:37-46`) for one kind.
-/// `repeat` is per package instance, so it stays on [`sf_ai::DirectiveSpec::repeat`].
+/// `repeat` is per package instance, so it stays on [`ol_ai::DirectiveSpec::repeat`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[allow(clippy::struct_excessive_bools, reason = "mirrors OpenMW's AiPackage::Options flags")]
 pub struct Options {

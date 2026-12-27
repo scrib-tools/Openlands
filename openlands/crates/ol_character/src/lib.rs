@@ -3,10 +3,10 @@
 //! `sf.body_part` / `sf.wearable` record kinds, slot resolution with the
 //! outfit key, character recipes and the `CharacterSource` adapter trait.
 //!
-//! Retargeting math lives in `sf_anim::retarget`; a [`RigMap`] becomes its
+//! Retargeting math lives in `ol_anim::retarget`; a [`RigMap`] becomes its
 //! `RetargetRig` through [`RigMap::retarget_rig`]. Outfit assembly (part
 //! merging, morph-bearing parts, shape baking) is [`assemble`]; spawning
-//! and views are `sf_character_bevy`'s.
+//! and views are `ol_character_bevy`'s.
 //!
 //! Spec: `docs/specs/character.md`.
 

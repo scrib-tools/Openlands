@@ -1,5 +1,5 @@
-//! The game's side of the pause (escape) menu, whose host is the engine's (`sf_menu_bevy::pause`: when it opens, Quit, Main
-//! menu, Options; `sf_menu_bevy::leave`: a release run saves first), and the host of the options screen on top.
+//! The game's side of the pause (escape) menu, whose host is the engine's (`ol_menu_bevy::pause`: when it opens, Quit, Main
+//! menu, Options; `ol_menu_bevy::leave`: a release run saves first), and the host of the options screen on top.
 //!
 //! - **Open**: in player mode, on the HUD screen the host keeps open; `mw_player_bevy::hud` spawns the `HudScreen` root on
 //!   the same record and draws the HUD. The console blocks the keys while open ([`may_open`]).
@@ -18,9 +18,9 @@
 //!   inserted here at startup; strings come from the builtin mod's Fluent file (`controls.rs`),
 //!   as do the pause menu's Main menu strings (`pause-main-menu`, `pause-confirm-main-menu`).
 //!   A change is written to the store at once and applies live where a consumer reads the store
-//!   (the framework's audio page: `sf_audio_bevy` `SettingsAudioPlugin` in `mw_audio_bevy`);
+//!   (the framework's audio page: `ol_audio_bevy` `SettingsAudioPlugin` in `mw_audio_bevy`);
 //!   other settings are stored only (logged). The profile file is written when the player
-//!   leaves the menus, or on exit (`sf_ui_bevy` `sync_profile`, console/PC convention: not
+//!   leaves the menus, or on exit (`ol_ui_bevy` `sync_profile`, console/PC convention: not
 //!   once per slider step). "Key bindings" opens the keybinds screen on top (`controls.rs`);
 //!   its Back returns to the options.
 //! - **Order of the pages**: the loaded mods' `ui.option_page` records (the framework's:
@@ -29,7 +29,7 @@
 //! - **Graphics page** (`graphics_page.rs`, tunables T5d): the preset rows are `ui.setting`
 //!   records added to the registry here; a pick applies live through the preset drivers, the rows
 //!   follow the drivers (`graphics_page::sync_rows`), and the picks are `Machine` settings, saved
-//!   to `<user data>/machine.toml` (`sf_ui_bevy::load_machine_settings` here, written when the
+//!   to `<user data>/machine.toml` (`ol_ui_bevy::load_machine_settings` here, written when the
 //!   menus close).
 //! - **Advanced page** (`advanced_page.rs`, MF-6): one row per player feature switch, generated at
 //!   `Plugin::cleanup`; a pick sets the switch at `User` (`advanced_page::pick`), the rows follow
@@ -37,18 +37,18 @@
 
 use bevy::prelude::*;
 use mw_boot_bevy::hot_reload::LiveRecords;
-use sf_console_bevy::ConsoleOpen;
-use sf_menu_bevy::pause::{Listed, PauseMenu, PauseMenuSystems, open_hud_edit};
-use sf_player_bevy::Standstill;
-use sf_records::RecordDb;
-use sf_tunables_bevy::{FeatureSwitches, Presets, Tunables};
-use sf_ui::{SettingValue, SettingsStore, UiRegistry};
-use sf_ui_bevy::{ScreenStackRes, UiLocalizer, UiRegistryRes, UiSettingsStore};
-use sf_ui_screens::{OptionsChange, OptionsEvent, OptionsScreen, PauseChoice, PauseMenuEvent, PauseMenuScreen, SaveLoadMode, ScreenSystems};
+use ol_console_bevy::ConsoleOpen;
+use ol_menu_bevy::pause::{Listed, PauseMenu, PauseMenuSystems, open_hud_edit};
+use ol_player_bevy::Standstill;
+use ol_records::RecordDb;
+use ol_tunables_bevy::{FeatureSwitches, Presets, Tunables};
+use ol_ui::{SettingValue, SettingsStore, UiRegistry};
+use ol_ui_bevy::{ScreenStackRes, UiLocalizer, UiRegistryRes, UiSettingsStore};
+use ol_ui_screens::{OptionsChange, OptionsEvent, OptionsScreen, PauseChoice, PauseMenuEvent, PauseMenuScreen, SaveLoadMode, ScreenSystems};
 
-pub use sf_menu_bevy::pause::PAUSE;
-pub use sf_ui_screens::open_options::OPTIONS_SCREEN as OPTIONS;
-use sf_ui_screens::open_options::open_keybinds;
+pub use ol_menu_bevy::pause::PAUSE;
+pub use ol_ui_screens::open_options::OPTIONS_SCREEN as OPTIONS;
+use ol_ui_screens::open_options::open_keybinds;
 
 use mw_player_bevy::PlayerMode;
 use mw_saves_bevy::OpenSaveLoad;
@@ -76,14 +76,14 @@ pub fn add(app: &mut App, db: Option<&RecordDb>) {
         let store = settings_store(&world.resource::<UiRegistryRes>().0, profile.as_ref().map(|(_, p)| p));
         world.insert_resource(store);
         if let Some(path) = crate::graphics_page::machine_file() {
-            match sf_ui_bevy::load_machine_settings(world, path) {
+            match ol_ui_bevy::load_machine_settings(world, path) {
                 Ok(issues) => issues.iter().for_each(|i| warn!("machine settings: {i:?}")),
                 Err(e) => warn!("machine settings: {e}"),
             }
         }
     }
     let menu = PauseMenu { hud: HUD, keep_hud: true };
-    sf_menu_bevy::pause::add(app, menu, may_open, resource_exists_and_changed::<ConsoleOpen>);
+    ol_menu_bevy::pause::add(app, menu, may_open, resource_exists_and_changed::<ConsoleOpen>);
     app.configure_sets(Update, PauseMenuSystems::Answer.before(pause_time)).add_systems(
         Update,
         (
@@ -205,15 +205,15 @@ fn host_actions(
     mut events: MessageReader<OptionsEvent>,
     mut stack: ResMut<ScreenStackRes>,
     fights: mw_rpg_bevy::fight_gate::FightGate,
-    bodies: Query<(Has<mw_player_bevy::unstuck::Dead>, Option<&sf_action_bevy::ActionCharacter>), With<mw_player_bevy::PlayerBody>>,
+    bodies: Query<(Has<mw_player_bevy::unstuck::Dead>, Option<&ol_action_bevy::ActionCharacter>), With<mw_player_bevy::PlayerBody>>,
     mut free: MessageWriter<mw_player_bevy::unstuck::FreePlayer>,
-    (mut toasts, localizer): (Option<ResMut<sf_ui_bevy::Toasts>>, Option<Res<UiLocalizer>>),
+    (mut toasts, localizer): (Option<ResMut<ol_ui_bevy::Toasts>>, Option<Res<UiLocalizer>>),
 ) {
     for event in events.read() {
         match &event.change {
             OptionsChange::Activate(key) if key == HUD_LAYOUT => commands.run_system_cached_with(open_hud_edit, mw_player_bevy::hud::HUD_EDIT_SCREEN),
             OptionsChange::Activate(key) if key == STUCK => {
-                let held = |(dead, character): (bool, Option<&sf_action_bevy::ActionCharacter>)| dead || character.is_some_and(mw_player_bevy::unstuck::held);
+                let held = |(dead, character): (bool, Option<&ol_action_bevy::ActionCharacter>)| dead || character.is_some_and(mw_player_bevy::unstuck::held);
                 if fights.fighting() || bodies.iter().any(held) {
                     if let (Some(toasts), Some(l)) = (toasts.as_mut(), localizer.as_ref()) {
                         toasts.push(l.0.format("stuck-not-now", None).into_owned());
@@ -230,7 +230,7 @@ fn host_actions(
 }
 
 /// The settings store of every `ui.setting` in `registry`, with the values `profile` saved.
-pub(crate) fn settings_store(registry: &UiRegistry, profile: Option<&sf_mods::Profile>) -> UiSettingsStore {
+pub(crate) fn settings_store(registry: &UiRegistry, profile: Option<&ol_mods::Profile>) -> UiSettingsStore {
     let mut store = SettingsStore::new(registry);
     for issue in profile.map(|p| store.load_from(p)).unwrap_or_default() {
         warn!("settings: {issue:?}");
@@ -241,9 +241,9 @@ pub(crate) fn settings_store(registry: &UiRegistry, profile: Option<&sf_mods::Pr
 }
 
 /// Settings with a live consumer of the store (the audio mixer reads the volume page, `mw_rpg_bevy` `player_options.rs` the
-/// game's own interface rows, `sf_ui_bevy` `display.rs` the Display page).
+/// game's own interface rows, `ol_ui_bevy` `display.rs` the Display page).
 fn applies_live(key: &str) -> bool {
-    key.starts_with("sf.audio_") || key.starts_with("ui.") || key.starts_with("camera.") || sf_ui::display::is_display_key(key)
+    key.starts_with("sf.audio_") || key.starts_with("ui.") || key.starts_with("camera.") || ol_ui::display::is_display_key(key)
 }
 
 /// Option changes go to the store (saved into the profile when the menus close, consumers
@@ -318,7 +318,7 @@ fn host_options(
                     // An Advanced row's default is `custom`: the preset decides again.
                     if advanced(key, tunables.as_deref()) {
                         let live = switches.as_deref().map(|s| &**s).zip(tunables.as_deref_mut());
-                        if let Err(e) = crate::advanced_page::pick(&mut store.0, live, key, sf_ui::CUSTOM_LEVEL) {
+                        if let Err(e) = crate::advanced_page::pick(&mut store.0, live, key, ol_ui::CUSTOM_LEVEL) {
                             warn!("options: {key}: {e}");
                         }
                     }
@@ -336,7 +336,7 @@ fn host_options(
 #[allow(clippy::needless_pass_by_value)] // system parameters
 pub(crate) fn pause_time(
     stack: Res<ScreenStackRes>,
-    loading: Query<(), With<sf_ui_screens::LoadingScreen>>,
+    loading: Query<(), With<ol_ui_screens::LoadingScreen>>,
     mut game: Standstill,
 ) {
     game.set(stack.0.pauses_game() || !loading.is_empty());
@@ -345,19 +345,19 @@ pub(crate) fn pause_time(
 #[cfg(test)]
 pub(crate) mod tests {
     //! Headless: UI layout and text without a window (a camera with a fixed target), Esc and
-    //! the arrows through `ButtonInput`, as `sf_ui_screens`'s screen tests drive them.
+    //! the arrows through `ButtonInput`, as `ol_ui_screens`'s screen tests drive them.
     use bevy::camera::{ComputedCameraValues, RenderTargetInfo, Viewport};
     use bevy::input::InputPlugin;
     use bevy::picking::{InteractionPlugin, PickingPlugin};
     use bevy::text::TextPlugin;
     use bevy::ui::UiPlugin;
     use bevy_enhanced_input::prelude::EnhancedInputPlugin;
-    use sf_app_bevy::AppPhase;
-    use sf_app_bevy::bevy_state::prelude::NextState;
-    use sf_menu_bevy::pause::menu_may_open;
+    use ol_app_bevy::AppPhase;
+    use ol_app_bevy::bevy_state::prelude::NextState;
+    use ol_menu_bevy::pause::menu_may_open;
     use mw_controls_bevy::Control;
-    use sf_ui_bevy::{Device, SfUiPlugin, UiKeymap, UiScreenRoot, UiTextPlugin};
-    use sf_ui_screens::{SaveLoadChoice, SaveLoadEvent, SaveLoadModel, SaveLoadScreen, SfScreensPlugin};
+    use ol_ui_bevy::{Device, OlUiPlugin, UiKeymap, UiScreenRoot, UiTextPlugin};
+    use ol_ui_screens::{SaveLoadChoice, SaveLoadEvent, SaveLoadModel, SaveLoadScreen, OlScreensPlugin};
 
     use super::*;
 
@@ -389,9 +389,9 @@ pub(crate) mod tests {
             PickingPlugin,
             InteractionPlugin,
             EnhancedInputPlugin,
-            SfUiPlugin,
+            OlUiPlugin,
             UiTextPlugin,
-            SfScreensPlugin,
+            OlScreensPlugin,
         ))
         .insert_resource(PlayerMode { on: true, paused: false, body: None, last_ground: None })
         // A built registry, as `dialogue.rs` inserts (the framework's built-in settings).
@@ -459,7 +459,7 @@ pub(crate) mod tests {
         assert!(!paused(&app));
         let screen = app
             .world_mut()
-            .spawn(sf_ui_screens::LoadingScreen::new(sf_ui_screens::LoadingModel { image: None, progress: None, hint: String::new() }))
+            .spawn(ol_ui_screens::LoadingScreen::new(ol_ui_screens::LoadingModel { image: None, progress: None, hint: String::new() }))
             .id();
         frames(&mut app, 2);
         assert!(paused(&app), "the clock waits with the player");
@@ -513,7 +513,7 @@ pub(crate) mod tests {
     #[allow(clippy::float_cmp, reason = "exact OpenMW numbers on whole stats")]
     fn the_pause_menu_level_up_entry_opens_the_screen_and_three_picks_apply() {
         use mw_rpg_bevy::level_up::{LEVEL_UP, LevelUpState};
-        use sf_stats_bevy::sf_stats::{CauseKind, StatOp, StatOwner};
+        use ol_stats_bevy::ol_stats::{CauseKind, StatOp, StatOwner};
         let Some(content) = mw_testkit::game() else { return };
         let db = content.db.clone();
         let mut app = app_with(move |app| {
@@ -526,7 +526,7 @@ pub(crate) mod tests {
         let stats = app.world().resource::<mw_rpg_bevy::stats::MwStats>().clone();
         let i = stats.table.idx.clone();
         let base = |app: &mut App, stat| {
-            let mut q = app.world_mut().query_filtered::<&sf_stats_bevy::Stats, With<mw_game_core::player::PlayerCharacter>>();
+            let mut q = app.world_mut().query_filtered::<&ol_stats_bevy::Stats, With<mw_game_core::player::PlayerCharacter>>();
             q.single(app.world()).unwrap().sheet.view(&stats.table.table).base(stat)
         };
         let listed = |app: &mut App| {
@@ -544,10 +544,10 @@ pub(crate) mod tests {
             StatOp::CounterSet { stat: i.levelup_attr[mw_stats::attr::STRENGTH], value: 5.0 },
             StatOp::CounterSet { stat: i.levelup_attr[mw_stats::attr::ENDURANCE], value: 10.0 },
         ];
-        app.world_mut().write_message(sf_stats_bevy::StatCommand::new(StatOwner::Player(mw_game_core::player::HOST_KEY), CauseKind::Debug, fill));
+        app.world_mut().write_message(ol_stats_bevy::StatCommand::new(StatOwner::Player(mw_game_core::player::HOST_KEY), CauseKind::Debug, fill));
         frames(&mut app, 3);
         assert!(app.world().resource::<LevelUpState>().menu_entry);
-        assert!(app.world().resource::<sf_ui_screens::HudMarks>().0.contains_key(LEVEL_UP), "the quiet mark");
+        assert!(app.world().resource::<ol_ui_screens::HudMarks>().0.contains_key(LEVEL_UP), "the quiet mark");
         let before = [str_, end, luck, i.health, i.level].map(|s| base(&mut app, s));
 
         tap(&mut app, KeyCode::Escape);
@@ -577,7 +577,7 @@ pub(crate) mod tests {
         assert_eq!(base(&mut app, i.level), before[4] + 1.0);
         assert_eq!(base(&mut app, i.level_progress), 0.0);
         assert!(!app.world().resource::<LevelUpState>().ready);
-        assert!(!app.world().resource::<sf_ui_screens::HudMarks>().0.contains_key(LEVEL_UP), "the mark goes");
+        assert!(!app.world().resource::<ol_ui_screens::HudMarks>().0.contains_key(LEVEL_UP), "the mark goes");
     }
 
     /// Hundred frames of play with every menu closed start none of the menus' seven systems but the clock's.
@@ -644,7 +644,7 @@ pub(crate) mod tests {
         assert!(!open(&app, PAUSE) && open(&app, MAGIC));
         assert_eq!(roots(&mut app, MAGIC), 1);
         assert!(paused(&app));
-        let model = app.world_mut().query::<&sf_ui_screens::ListScreen>().single(app.world()).unwrap().model.clone();
+        let model = app.world_mut().query::<&ol_ui_screens::ListScreen>().single(app.world()).unwrap().model.clone();
         let rows: Vec<_> = model.rows().collect();
         assert_eq!(rows.iter().map(|r| (r.key.as_str(), r.chosen)).collect::<Vec<_>>(), [(mw_rpg_bevy::effects::test_records::RACE_POWER, true)]);
         tap(&mut app, KeyCode::Escape);
@@ -660,7 +660,7 @@ pub(crate) mod tests {
         let mut app = app_with(|app| {
             app.insert_resource(UiRegistryRes(mw_boot_bevy::ui_screens::screens()));
             app.insert_resource(Rpg::new(std::sync::Arc::new(RecordDb::new())).expect("made-up content"));
-            app.add_plugins(sf_ui_screens::JournalUiPlugin::<Rpg>::default());
+            app.add_plugins(ol_ui_screens::JournalUiPlugin::<Rpg>::default());
             journal_open::add(app);
         });
         let pad = app.world_mut().spawn(Gamepad::default()).id();
@@ -742,11 +742,11 @@ pub(crate) mod tests {
             app.init_asset::<StandardMaterial>();
         }
         // The world resources `WorldStreamingPlugin` adds and the player's (as `teardown.rs`'s test).
-        app.insert_resource(sf_world_bevy::Streaming::new(sf_world_bevy::StreamingConfig::default()))
-            .init_resource::<sf_world_bevy::WorldspaceRegistry>()
-            .init_resource::<sf_world_bevy::WorldOverlay>()
-            .init_resource::<sf_world_bevy::FadeTransition>()
-            .insert_resource(sf_world_bevy::ActiveWorldspace(None))
+        app.insert_resource(ol_world_bevy::Streaming::new(ol_world_bevy::StreamingConfig::default()))
+            .init_resource::<ol_world_bevy::WorldspaceRegistry>()
+            .init_resource::<ol_world_bevy::WorldOverlay>()
+            .init_resource::<ol_world_bevy::FadeTransition>()
+            .insert_resource(ol_world_bevy::ActiveWorldspace(None))
             .init_resource::<mw_player_bevy::PlayerStart>()
             .init_resource::<mw_player_bevy::RestoreBody>()
             .init_resource::<mw_player_bevy::ArrivalSpot>()
@@ -762,7 +762,7 @@ pub(crate) mod tests {
     #[test]
     fn main_menu_from_the_pause_menu_returns_to_the_front_end() {
         use mw_game_core::exterior::ExteriorCamera;
-        use sf_app_bevy::bevy_state::prelude::State;
+        use ol_app_bevy::bevy_state::prelude::State;
 
         let mut app = app_with(|app| {
             phases(app);
@@ -794,7 +794,7 @@ pub(crate) mod tests {
         assert_eq!(screen(&mut app).asking(), Some(PauseChoice::MainMenu));
         tap(&mut app, KeyCode::Enter);
         assert_eq!(screen(&mut app).asking(), None);
-        assert_eq!(screen(&mut app).focus(), sf_ui_screens::PauseMenuFocus::Entry(PauseChoice::MainMenu));
+        assert_eq!(screen(&mut app).focus(), ol_ui_screens::PauseMenuFocus::Entry(PauseChoice::MainMenu));
         assert_eq!(phase(&app), AppPhase::InGame);
         assert!(open(&app, PAUSE));
 
@@ -814,7 +814,7 @@ pub(crate) mod tests {
     /// The game's own option rows are there, as in the game.
     fn app_with_rows() -> App {
         let mut app = app_with(|app| {
-            app.add_plugins((sf_tunables_bevy::TunablesPlugin, mw_rpg_bevy::player_options::PlayerOptionsPlugin));
+            app.add_plugins((ol_tunables_bevy::TunablesPlugin, mw_rpg_bevy::player_options::PlayerOptionsPlugin));
         });
         app.cleanup();
         app.update();
@@ -834,7 +834,7 @@ pub(crate) mod tests {
 
     /// [`activate_row`] with `press` for "next page", "down" and "confirm".
     pub(crate) fn activate_row_by(app: &mut App, key: &str, press: &dyn Fn(&mut App, &str)) {
-        use sf_ui_screens::OptionsFocus;
+        use ol_ui_screens::OptionsFocus;
         let place = |app: &mut App| {
             let screen = app.world_mut().query::<&OptionsScreen>().single(app.world()).expect("the open options");
             let page = screen.model.pages.iter().position(|p| p.rows.iter().any(|r| r.key == key));
@@ -858,7 +858,7 @@ pub(crate) mod tests {
     #[test]
     fn a_stuck_player_reaches_the_way_out_and_a_dead_one_does_not() {
         use mw_player_bevy::unstuck::FreePlayer;
-        use sf_action::{ActionState, CharacterId, CharacterParams, RuleKey, SeatState, TargetId};
+        use ol_action::{ActionState, CharacterId, CharacterParams, RuleKey, SeatState, TargetId};
         // Counted as they come, as the game reads them.
         #[derive(Resource, Default)]
         struct Asked(usize);
@@ -876,17 +876,17 @@ pub(crate) mod tests {
         assert!(!open(&app, OPTIONS) && !open(&app, PAUSE) && !paused(&app));
         assert_eq!(asked(&mut app), 1);
 
-        let body = app.world_mut().spawn((mw_player_bevy::PlayerBody, sf_death_bevy::Dead)).id();
+        let body = app.world_mut().spawn((mw_player_bevy::PlayerBody, ol_death_bevy::Dead)).id();
         ask(&mut app);
         assert!(open(&app, OPTIONS) && asked(&mut app) == 0, "dead");
         tap(&mut app, KeyCode::Escape);
         tap(&mut app, KeyCode::Escape);
 
         // Seated: one stands up first.
-        let mut who = sf_action_bevy::ActionCharacter::new(CharacterId(1), ActionState::new(RuleKey::of("loco")), CharacterParams::default());
+        let mut who = ol_action_bevy::ActionCharacter::new(CharacterId(1), ActionState::new(RuleKey::of("loco")), CharacterParams::default());
         let (target, pose) = (TargetId(1), default());
         who.state.seat = Some(SeatState { target, slot: 0, back: pose, yaw: 0.0, entered: true, stand: pose, blend_s: 0.0 });
-        app.world_mut().entity_mut(body).remove::<sf_death_bevy::Dead>().insert(who.clone());
+        app.world_mut().entity_mut(body).remove::<ol_death_bevy::Dead>().insert(who.clone());
         ask(&mut app);
         assert!(open(&app, OPTIONS) && asked(&mut app) == 0, "seated");
         tap(&mut app, KeyCode::Escape);
@@ -903,7 +903,7 @@ pub(crate) mod tests {
     fn a_window_with_a_key_or_a_button_leaves_the_menu() {
         let mut app = app();
         let records = app.world().resource::<UiRegistryRes>().0.clone();
-        let aside = |keymap: &UiKeymap, device| sf_menu_bevy::pause::model(&records, Some((keymap, device))).aside.iter().map(|e| e.choice).filter(|c| *c != PauseChoice::LevelUp).collect::<Vec<_>>();
+        let aside = |keymap: &UiKeymap, device| ol_menu_bevy::pause::model(&records, Some((keymap, device))).aside.iter().map(|e| e.choice).filter(|c| *c != PauseChoice::LevelUp).collect::<Vec<_>>();
         let mut keymap = app.world_mut().resource_mut::<UiKeymap>();
         let all = [PauseChoice::Character, PauseChoice::Magic, PauseChoice::Journal, PauseChoice::Rest];
         assert_eq!(aside(&keymap, Device::Gamepad), all);
@@ -920,28 +920,28 @@ pub(crate) mod tests {
     /// writes one exit save, then exits; so does the window's close button. A dev run writes none.
     #[test]
     fn leaving_a_release_game_saves_first() {
-        use sf_app_bevy::bevy_state::prelude::State;
-        use sf_save_bevy::sf_save::SaveReason;
-        use sf_save_bevy::{SaveConfig, SaveGate, SaveRequest, SaveSession, SaveStorage, SfSavePlugin};
+        use ol_app_bevy::bevy_state::prelude::State;
+        use ol_save_bevy::ol_save::SaveReason;
+        use ol_save_bevy::{SaveConfig, SaveGate, SaveRequest, SaveSession, SaveStorage, OlSavePlugin};
         for (n, release) in [true, true, true, false].into_iter().enumerate() {
             let root = std::env::temp_dir().join(format!("bw-leave-{n}-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&root);
             let config = SaveConfig { root: root.clone(), background: false, ..default() };
             let mut app = app_with(|app| {
-                app.add_plugins((SfSavePlugin { config }, sf_app_bevy::AppPhasePlugin { after_boot: AppPhase::InGame }))
-                    .insert_resource(sf_world_bevy::WorldOverlay::default())
-                    .insert_resource(sf_sky_bevy::GameClock::default());
+                app.add_plugins((OlSavePlugin { config }, ol_app_bevy::AppPhasePlugin { after_boot: AppPhase::InGame }))
+                    .insert_resource(ol_world_bevy::WorldOverlay::default())
+                    .insert_resource(ol_sky_bevy::GameClock::default());
                 mw_saves_bevy::register(app);
-                sf_menu_bevy::leave::add(app, release);
+                ol_menu_bevy::leave::add(app, release);
             });
             let phase = |app: &App| *app.world().resource::<State<AppPhase>>().get();
             app.world_mut().write_message(SaveRequest::slot(SaveReason::Manual));
             tap(&mut app, KeyCode::Escape);
-            assert_eq!(app.world().resource::<sf_ui_screens::ScreenLabels>().confirm_quit.contains("saved first"), release);
+            assert_eq!(app.world().resource::<ol_ui_screens::ScreenLabels>().confirm_quit.contains("saved first"), release);
             let manual = app.world().resource::<SaveSession>().last_path.clone().expect("saved");
             if !release {
                 // A test level never saves by itself, so it never becomes Continue's save.
-                app.world_mut().write_message(sf_save_bevy::AutosaveTrigger::Travel);
+                app.world_mut().write_message(ol_save_bevy::AutosaveTrigger::Travel);
                 app.world_mut().write_message(SaveRequest::slot(SaveReason::Auto));
                 frames(&mut app, 3);
                 assert_eq!(app.world().resource::<SaveSession>().last_path.as_ref(), Some(&manual));
@@ -973,20 +973,20 @@ pub(crate) mod tests {
     /// emptied world, so Continue keeps the player's own save. Switch on: the promised save runs out of time, and it says so.
     #[test]
     fn the_main_menu_during_a_door_fade_writes_no_empty_world() {
-        use sf_app_bevy::bevy_state::prelude::State;
-        use sf_save_bevy::sf_save::SaveReason;
-        use sf_save_bevy::{AutosaveTrigger, LeaveRequest, LeaveTo, SaveConfig, SaveGate, SaveOnExit, SaveRequest, SaveSession, SaveStorage, SfSavePlugin};
-        use sf_ui_bevy::Toasts;
+        use ol_app_bevy::bevy_state::prelude::State;
+        use ol_save_bevy::ol_save::SaveReason;
+        use ol_save_bevy::{AutosaveTrigger, LeaveRequest, LeaveTo, SaveConfig, SaveGate, SaveOnExit, SaveRequest, SaveSession, SaveStorage, OlSavePlugin};
+        use ol_ui_bevy::Toasts;
 
         for on in [false, true] {
             let root = std::env::temp_dir().join(format!("bw-leave-fade-{on}-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&root);
             let config = SaveConfig { root: root.clone(), background: false, ..default() };
             let mut app = app_with(|app| {
-                app.add_plugins(SfSavePlugin { config }).insert_resource(sf_sky_bevy::GameClock::default()).init_resource::<Toasts>();
+                app.add_plugins(OlSavePlugin { config }).insert_resource(ol_sky_bevy::GameClock::default()).init_resource::<Toasts>();
                 phases(app);
                 mw_saves_bevy::register(app);
-                sf_menu_bevy::leave::add(app, true);
+                ol_menu_bevy::leave::add(app, true);
                 // The fade goes with the world, as `mw_saves_bevy`'s gate sees it.
                 app.add_systems(Update, |phase: Res<State<AppPhase>>, mut gate: ResMut<SaveGate>| {
                     if *phase.get() == AppPhase::Frontend {
@@ -1025,7 +1025,7 @@ pub(crate) mod tests {
         let mut db = mw_mods::base_record_db();
         let user = db.add_source("someones_mod", &[]);
         let patch = r#"[patch(kind: "ui.option_page", id: "audio", set: { "order": 1 })]"#;
-        let outcome = sf_records::apply_record_file(&mut db, user, patch, sf_records::RecordFormat::Ron).expect("parses");
+        let outcome = ol_records::apply_record_file(&mut db, user, patch, ol_records::RecordFormat::Ron).expect("parses");
         assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
         app.insert_resource(LiveRecords(std::sync::Arc::new(db)));
         frames(&mut app, 1);
@@ -1043,7 +1043,7 @@ pub(crate) mod tests {
         let mut db = mw_mods::base_record_db();
         let user = db.add_source("someones_mod", &[]);
         let patch = r#"[patch(kind: "ui.screen", id: "pause", set: { "pause": Never })]"#;
-        let outcome = sf_records::apply_record_file(&mut db, user, patch, sf_records::RecordFormat::Ron).expect("parses");
+        let outcome = ol_records::apply_record_file(&mut db, user, patch, ol_records::RecordFormat::Ron).expect("parses");
         assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
         tap(&mut app, KeyCode::Escape);
         assert!(open(&app, PAUSE) && paused(&app), "as shipped");
@@ -1055,7 +1055,7 @@ pub(crate) mod tests {
     }
 
     fn master_volume(app: &App) -> Option<f64> {
-        app.world().resource::<UiSettingsStore>().0.get_f64(&sf_ui::audio_volume_key("master"))
+        app.world().resource::<UiSettingsStore>().0.get_f64(&ol_ui::audio_volume_key("master"))
     }
 
     /// Options -> step the master volume: the store changes at once, the profile file gets it
@@ -1067,8 +1067,8 @@ pub(crate) mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("temp profiles dir");
         let mut app = app();
-        app.insert_resource(sf_ui_bevy::UiProfile {
-            profile: sf_mods::Profile::new("test", []),
+        app.insert_resource(ol_ui_bevy::UiProfile {
+            profile: ol_mods::Profile::new("test", []),
             dir: Some(dir.clone()),
             dirty: false,
             last_error: None,
@@ -1082,15 +1082,15 @@ pub(crate) mod tests {
         let (screen, options) = q.single(app.world()).expect("options screen");
         let labels: Vec<&str> = options.model.pages.iter().map(|p| p.label.as_str()).collect();
         assert_eq!(labels, ["Graphics", "Sound", "Controls", "Interface"], "in the records' order, labels from the builtin strings");
-        let master = sf_ui::audio_volume_key("master");
+        let master = ol_ui::audio_volume_key("master");
         assert_eq!(options.model.row(&master).expect("master row").label, "Master volume");
 
         // The next page's first row is the master volume: left steps it down.
         tap(&mut app, KeyCode::KeyE);
         tap(&mut app, KeyCode::ArrowLeft);
         let stepped = master_volume(&app).expect("master volume");
-        assert!((stepped - (1.0 - sf_ui::AUDIO_VOLUME_STEP)).abs() < 1e-9, "store follows the slider: {stepped}");
-        let file = sf_mods::Profile::path_in(&dir, "test");
+        assert!((stepped - (1.0 - ol_ui::AUDIO_VOLUME_STEP)).abs() < 1e-9, "store follows the slider: {stepped}");
+        let file = ol_mods::Profile::path_in(&dir, "test");
         assert!(!file.exists(), "not written while the menus are open");
 
         // Key bindings on top of the options; its Back returns to them.
@@ -1123,40 +1123,40 @@ pub(crate) mod tests {
     #[test]
     fn a_dead_player_reaches_the_death_screen_and_loads_the_most_recent_save() {
         use bevy::ecs::message::Messages;
-        use sf_combat::{Defense, Fighter, HurtShape, Offense, PoiseSpec, Pool, Tier, Vitals, WeaponShape};
-        use sf_death_bevy::{DeathCycle, DeathPhase, DeathTiming, PlayerDeath, SfDeathPlugin};
-        use sf_save_bevy::{LoadDone, SaveConfig, SaveRequest, SfSavePlugin};
-        use sf_ui_screens::{DeathChoice, DeathScreen, DeathScreenEvent};
+        use ol_combat::{Defense, Fighter, HurtShape, Offense, PoiseSpec, Pool, Tier, Vitals, WeaponShape};
+        use ol_death_bevy::{DeathCycle, DeathPhase, DeathTiming, PlayerDeath, OlDeathPlugin};
+        use ol_save_bevy::{LoadDone, SaveConfig, SaveRequest, OlSavePlugin};
+        use ol_ui_screens::{DeathChoice, DeathScreen, DeathScreenEvent};
 
         let root = std::env::temp_dir().join(format!("bw-death-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let config = SaveConfig { root: root.clone(), background: false, ..default() };
         let mut app = app_with(|app| {
-            app.add_plugins((SfSavePlugin { config }, SfDeathPlugin))
-                .insert_resource(sf_world_bevy::WorldOverlay::default())
-                .insert_resource(sf_sky_bevy::GameClock::default())
-                .insert_resource(sf_world_bevy::ActiveWorldspace(Some(sf_world::WorldspaceId::new("Seyda Neen, Census and Excise Office"))));
+            app.add_plugins((OlSavePlugin { config }, OlDeathPlugin))
+                .insert_resource(ol_world_bevy::WorldOverlay::default())
+                .insert_resource(ol_sky_bevy::GameClock::default())
+                .insert_resource(ol_world_bevy::ActiveWorldspace(Some(ol_world::WorldspaceId::new("Seyda Neen, Census and Excise Office"))));
             mw_saves_bevy::register(app);
             mw_saves_bevy::menu::add(app);
-            app.add_plugins(sf_tunables_bevy::TunablesPlugin);
+            app.add_plugins(ol_tunables_bevy::TunablesPlugin);
         });
-        app.world_mut().write_message(sf_tunables_bevy::SetTunable::new("death.beat_s", "0", sf_tunables_bevy::SetBy::Console));
-        app.world_mut().write_message(sf_tunables_bevy::SetTunable::new("death.fade_s", "0", sf_tunables_bevy::SetBy::Console));
+        app.world_mut().write_message(ol_tunables_bevy::SetTunable::new("death.beat_s", "0", ol_tunables_bevy::SetBy::Console));
+        app.world_mut().write_message(ol_tunables_bevy::SetTunable::new("death.fade_s", "0", ol_tunables_bevy::SetBy::Console));
         frames(&mut app, 2);
         assert_eq!(*app.world().resource::<DeathTiming>(), DeathTiming { beat_s: 0.0, fade_s: 0.0 }, "the tunables are the knob");
-        app.world_mut().write_message(SaveRequest::slot(sf_save_bevy::sf_save::SaveReason::Manual));
+        app.world_mut().write_message(SaveRequest::slot(ol_save_bevy::ol_save::SaveReason::Manual));
         frames(&mut app, 3);
-        let good = app.world().resource::<sf_save_bevy::SaveSession>().last_path.clone().expect("saved");
+        let good = app.world().resource::<ol_save_bevy::SaveSession>().last_path.clone().expect("saved");
         // A newer one, damaged behind a header that still reads.
         app.world_mut().write_message(SaveRequest::quick());
         frames(&mut app, 3);
-        let damaged = app.world().resource::<sf_save_bevy::SaveSession>().last_path.clone().expect("saved");
+        let damaged = app.world().resource::<ol_save_bevy::SaveSession>().last_path.clone().expect("saved");
         let mut bytes = std::fs::read(&damaged).unwrap();
         *bytes.last_mut().unwrap() ^= 1;
         std::fs::write(&damaged, bytes).unwrap();
         let fighter = Fighter {
-            id: sf_action::CharacterId(1),
-            moveset: sf_action::MovesetKey::of("test"),
+            id: ol_action::CharacterId(1),
+            moveset: ol_action::MovesetKey::of("test"),
             vitals: Vitals { health: Pool { cur: 0.0, max: 100.0 }, stamina: Pool::full(100.0), poise: None },
             weapon: WeaponShape { a: Vec3::ZERO, b: Vec3::Z, radius: 0.05 },
             hurt: HurtShape::from_capsule(0.3, 1.8),
@@ -1166,9 +1166,9 @@ pub(crate) mod tests {
             min_tier: Tier::Small,
             poise: PoiseSpec::default(),
         };
-        let body = app.world_mut().spawn((sf_combat_bevy::Combatant::new(fighter), DeathCycle)).id();
+        let body = app.world_mut().spawn((ol_combat_bevy::Combatant::new(fighter), DeathCycle)).id();
         assert!(!open(&app, "death"));
-        app.world_mut().write_message(sf_combat_bevy::CombatantDied { who: body, killer: None });
+        app.world_mut().write_message(ol_combat_bevy::CombatantDied { who: body, killer: None });
         frames(&mut app, 4);
         assert_eq!(app.world().resource::<PlayerDeath>().phase(), DeathPhase::Screen);
         assert!(open(&app, "death"), "the screen is up");
@@ -1187,8 +1187,8 @@ pub(crate) mod tests {
     }
 
     /// The newest save of any world: Continue's first pick.
-    fn newest_file(storage: &sf_save_bevy::SaveStorage, config: &sf_save_bevy::SaveConfig) -> Option<std::path::PathBuf> {
-        use sf_save_bevy::sf_save::{list_worlds, newest_first};
+    fn newest_file(storage: &ol_save_bevy::SaveStorage, config: &ol_save_bevy::SaveConfig) -> Option<std::path::PathBuf> {
+        use ol_save_bevy::ol_save::{list_worlds, newest_first};
         let fs = &*storage.0;
         newest_first(fs, list_worlds(fs, &config.root, config.mode).into_iter().map(|(_, d)| d)).into_iter().next().map(|e| e.path)
     }
@@ -1211,28 +1211,28 @@ pub(crate) mod tests {
     fn save_new_load_and_delete_from_the_pause_menu() {
         use bevy::ecs::message::Messages;
         use mw_saves_bevy::SAVELOAD;
-        use sf_save_bevy::{LoadDone, SaveConfig, SfSavePlugin};
+        use ol_save_bevy::{LoadDone, SaveConfig, OlSavePlugin};
 
         let root = std::env::temp_dir().join(format!("bw-saveload-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let config = SaveConfig { root: root.clone(), background: false, ..default() };
         // The game's calendar, as `exterior.rs` inserts it (the save menu's in-game date).
         let mut db = RecordDb::new();
-        sf_calendar::register_kinds(&mut db).unwrap();
+        ol_calendar::register_kinds(&mut db).unwrap();
         let src = db.add_source("mw", &[]);
         let ron = &mw_base::GAME.text("records/calendar.ron");
-        sf_records::apply_record_file(&mut db, src, ron, sf_records::RecordFormat::Ron).unwrap();
-        let calendar = sf_calendar::CalendarView::new(&sf_calendar::main_calendar(&db)).unwrap();
+        ol_records::apply_record_file(&mut db, src, ron, ol_records::RecordFormat::Ron).unwrap();
+        let calendar = ol_calendar::CalendarView::new(&ol_calendar::main_calendar(&db)).unwrap();
         let mut app = app_with(|app| {
-            app.add_plugins(SfSavePlugin { config })
+            app.add_plugins(OlSavePlugin { config })
                 .insert_resource(calendar)
-                .insert_resource(sf_world_bevy::WorldOverlay::default())
-                .insert_resource(sf_sky_bevy::GameClock::default())
-                .insert_resource(sf_world_bevy::ActiveWorldspace(Some(sf_world::WorldspaceId::new("Seyda Neen, Census and Excise Office"))));
+                .insert_resource(ol_world_bevy::WorldOverlay::default())
+                .insert_resource(ol_sky_bevy::GameClock::default())
+                .insert_resource(ol_world_bevy::ActiveWorldspace(Some(ol_world::WorldspaceId::new("Seyda Neen, Census and Excise Office"))));
             mw_saves_bevy::register(app);
             mw_saves_bevy::menu::add(app);
         });
-        app.world_mut().resource_mut::<sf_sky_bevy::GameClock>().now = sf_sky_bevy::GameInstant(2 * 86_400_000 + 64_800_000); // day 2.75
+        app.world_mut().resource_mut::<ol_sky_bevy::GameClock>().now = ol_sky_bevy::GameInstant(2 * 86_400_000 + 64_800_000); // day 2.75
 
         // Esc -> Save: the screen on top of the menu, nothing saved yet.
         tap(&mut app, KeyCode::Escape);
@@ -1253,8 +1253,8 @@ pub(crate) mod tests {
         assert_eq!(entry.title, "seyda neen, census and excise office", "the place (the worldspace id without records)");
         assert_eq!(entry.subtitle, "Day 3 - 18 Last Seed 6 p.m.");
         assert!(entry.reason_label.is_empty() && !entry.damaged);
-        let world_id = app.world().resource::<sf_save_bevy::SaveSession>().world_id;
-        let file = sf_save_bevy::sf_save::SlotDir::world(&root, sf_save_bevy::sf_save::SaveMode::Single, world_id).dir().join("000001-manual.sfsave");
+        let world_id = app.world().resource::<ol_save_bevy::SaveSession>().world_id;
+        let file = ol_save_bevy::ol_save::SlotDir::world(&root, ol_save_bevy::ol_save::SaveMode::Single, world_id).dir().join("000001-manual.sfsave");
         assert!(file.is_file(), "{}", file.display());
 
         // Back to the menu; Load lists the save.

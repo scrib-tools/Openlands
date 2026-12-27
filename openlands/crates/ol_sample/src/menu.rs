@@ -1,26 +1,26 @@
-//! The main menu, what is the sample's of the pause menu (its host is `sf_menu_bevy::pause`, its entries `records/ui.ron`) and the
-//! list of saves: the engine's screens (`sf_ui_screens`) and phases (`sf_app_bevy`). In
+//! The main menu, what is the sample's of the pause menu (its host is `ol_menu_bevy::pause`, its entries `records/ui.ron`) and the
+//! list of saves: the engine's screens (`ol_ui_screens`) and phases (`ol_app_bevy`). In
 //! `Frontend` the level stands still behind the menu and nothing can be saved; a new game or a finished load is `InGame`. A new
-//! game is the engine's baseline (`sf_save_bevy::baseline`): what the sections held at the start, applied as a load.
+//! game is the engine's baseline (`ol_save_bevy::baseline`): what the sections held at the start, applied as a load.
 
 use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
-use sf_app_bevy::AppPhase;
-use sf_app_bevy::bevy_state::prelude::{NextState, OnEnter, in_state};
-use sf_death_bevy::PlayerDeath;
-use sf_menu_bevy::pause::{PauseMenu, PauseMenuSystems};
-use sf_save_bevy::sf_save::{SaveReason, SlotEntry, list_worlds, newest_first};
-use sf_save_bevy::{
+use ol_app_bevy::AppPhase;
+use ol_app_bevy::bevy_state::prelude::{NextState, OnEnter, in_state};
+use ol_death_bevy::PlayerDeath;
+use ol_menu_bevy::pause::{PauseMenu, PauseMenuSystems};
+use ol_save_bevy::ol_save::{SaveReason, SlotEntry, list_worlds, newest_first};
+use ol_save_bevy::{
     LoadDone, LoadRequest, LoadSource, SaveConfig, SaveGate, SaveIdentity, SaveRequest, SaveSession, SaveStorage, VerifyDone, VerifyRequest,
     abandon_session, apply_baseline,
 };
-use sf_ui::{FluentArgs, Layer, PHASE_FRONTEND};
-use sf_ui_bevy::{ScreenStackRes, UiLocalizer, UiRegistryRes, UiScreenRoot};
-use sf_ui_screens::open_options::open_options;
-use sf_ui_screens::{
+use ol_ui::{FluentArgs, Layer, PHASE_FRONTEND};
+use ol_ui_bevy::{ScreenStackRes, UiLocalizer, UiRegistryRes, UiScreenRoot};
+use ol_ui_screens::open_options::open_options;
+use ol_ui_screens::{
     MainMenuEntry, MainMenuEvent, MainMenuModel, MainMenuScreen, PauseChoice, PauseMenuEvent, PauseMenuScreen, SaveEntryView, SaveLoadChoice,
     SaveLoadEvent, SaveLoadMode, SaveLoadModel, SaveLoadScreen, ScreenLabels, ScreenSystems,
 };
@@ -59,7 +59,7 @@ pub(crate) fn add(app: &mut App) {
     // Without saves there is no main menu, but a pause.
     app.add_message::<LoadRequest>().add_message::<SaveRequest>().add_message::<VerifyRequest>();
     let menu = PauseMenu { hud: HUD, keep_hud: false };
-    sf_menu_bevy::pause::add(app, menu, may_pause, || false);
+    ol_menu_bevy::pause::add(app, menu, may_pause, || false);
     app.add_systems(Startup, words).add_systems(Update, (offered.in_set(PauseMenuSystems::Offer), paused.in_set(PauseMenuSystems::Answer)));
     if !app.world().contains_resource::<SaveSession>() {
         return;
@@ -239,7 +239,7 @@ fn may_pause(In(pressed): In<bool>, death: Res<PlayerDeath>) -> bool {
 }
 
 /// Without saves only what needs none, and nobody else without [`WithOthers`].
-fn offered(saves: Option<Res<SaveSession>>, others: Option<Res<WithOthers>>, mut opened: Query<&mut PauseMenuScreen, Changed<sf_menu_bevy::pause::Listed>>) {
+fn offered(saves: Option<Res<SaveSession>>, others: Option<Res<WithOthers>>, mut opened: Query<&mut PauseMenuScreen, Changed<ol_menu_bevy::pause::Listed>>) {
     for mut menu in &mut opened {
         menu.model.entries.retain(|e| match e.choice {
             PauseChoice::Save | PauseChoice::Load | PauseChoice::MainMenu => saves.is_some(),

@@ -2,7 +2,7 @@
 // wiki-check.mjs: keeps the wiki true to the code (owner 2026-12-20, "the wiki should be enforced better").
 // Node >= 18, no dependencies.
 //
-//   node tools/wiki-check.mjs refs    every code path a wiki page cites (`sf_x/src/a.rs:12`, `bevyrrowind/...:3`) exists
+//   node tools/wiki-check.mjs refs    every code path a wiki page cites (`ol_x/src/a.rs:12`, `scrib/...:3`) exists
 //                                     and the line is inside the file; exit 1 on a broken one (CI, blocking)
 //   node tools/wiki-check.mjs drift   wiki pages whose crates changed since the page last did, most commits first
 //                                     (`docs/SYSTEMS.md` rows map crates to pages); never fails
@@ -20,10 +20,10 @@ const wiki = join(root, 'docs', 'wiki');
 const pages = (d = wiki) => readdirSync(d, { withFileTypes: true }).flatMap((e) =>
   e.isDirectory() ? pages(join(d, e.name)) : e.name.endsWith('.md') ? [join(d, e.name)] : []);
 
-/** Crate folder by name: `sf_water_bevy` -> `superfargoth/crates/sf_water_bevy`. */
+/** Crate folder by name: `ol_water_bevy` -> `openlands/crates/ol_water_bevy`. */
 function crates() {
   const map = new Map();
-  for (const parent of ['superfargoth/crates', 'superfargoth/plugins', 'bevyrrowind/crates']) {
+  for (const parent of ['openlands/crates', 'openlands/plugins', 'scrib/crates']) {
     const d = join(root, parent);
     if (existsSync(d)) for (const e of readdirSync(d, { withFileTypes: true })) if (e.isDirectory()) map.set(e.name, `${parent}/${e.name}`);
   }
@@ -36,8 +36,8 @@ function refs() {
   const dirs = crates();
   const bad = [];
   let n = 0;
-  const FULL = /(?<![\w/.-])((?:superfargoth|bevyrrowind|tools|docs)\/[\w./-]+\.(?:rs|wesl|wgsl|ron|toml|mjs|sh|md))(?::(\d+))?/g;
-  const CRATE = /\b((?:sf|mw)_\w+)\/((?:src|shaders|tests|benches|assets)\/[\w./-]+\.\w+)(?::(\d+))?/g;
+  const FULL = /(?<![\w/.-])((?:openlands|scrib|tools|docs)\/[\w./-]+\.(?:rs|wesl|wgsl|ron|toml|mjs|sh|md))(?::(\d+))?/g;
+  const CRATE = /\b((?:ol|mw)_\w+)\/((?:src|shaders|tests|benches|assets)\/[\w./-]+\.\w+)(?::(\d+))?/g;
   for (const page of pages()) {
     const text = readFileSync(page, 'utf8');
     const name = relative(root, page).replace(/\\/g, '/');
@@ -67,18 +67,18 @@ function drift(brief) {
   const stem = (c) => c.toLowerCase().replace(/(_(bevy|gpu|fx))+$/, '');
   const byStem = new Map();
   for (const name of dirs.keys()) byStem.set(stem(name), [...(byStem.get(stem(name)) ?? []), name]);
-  // Page -> crate folders, from SYSTEMS.md rows (crates column, `sf_x(_bevy)` included through the stem).
+  // Page -> crate folders, from SYSTEMS.md rows (crates column, `ol_x(_bevy)` included through the stem).
   const pageCrates = new Map();
   for (const row of readFileSync(join(root, 'docs', 'SYSTEMS.md'), 'utf8').split('\n')) {
     if (!row.startsWith('| ')) continue;
     const cells = row.split('|');
     const ps = [...(cells[2] ?? '').matchAll(/\((wiki\/[\w/-]+\.md)\)/g)].map((m) => `docs/${m[1]}`);
-    const cs = [...(cells[5] ?? '').matchAll(/\b((?:sf|mw)_\w+)/g)].flatMap((m) => byStem.get(stem(m[1])) ?? []);
+    const cs = [...(cells[5] ?? '').matchAll(/\b((?:ol|mw)_\w+)/g)].flatMap((m) => byStem.get(stem(m[1])) ?? []);
     for (const p of ps) pageCrates.set(p, new Set([...(pageCrates.get(p) ?? []), ...cs.map((c) => dirs.get(c))]));
   }
   // One pass over the history: commit time and the files each touched.
   const since = '60 days ago';
-  const log = execFileSync('git', ['log', `--since=${since}`, '--name-only', '--format=%x00%ct', '--', 'docs/wiki', 'superfargoth', 'bevyrrowind'],
+  const log = execFileSync('git', ['log', `--since=${since}`, '--name-only', '--format=%x00%ct', '--', 'docs/wiki', 'openlands', 'scrib'],
     { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 });
   const commits = log.split('\0').filter(Boolean).map((c) => {
     const [t, ...files] = c.trim().split('\n');

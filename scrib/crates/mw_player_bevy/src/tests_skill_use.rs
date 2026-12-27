@@ -4,16 +4,16 @@ use bevy_app::{App, FixedUpdate};
 use mw_actors::equip::EquipRules;
 use mw_combat::feel::{HEAVY_ARMOR, LIGHT_ARMOR};
 use mw_game_core::player::HOST_KEY;
-use sf_action::TagId;
-use sf_action_bevy::ActionTick;
-use sf_character::{Hand, HeldItem};
-use sf_character_bevy::Character;
-use sf_coords::WorldPos;
-use sf_combat::{Dealt, GuardResult, Side, Tier};
-use sf_combat_bevy::{HitLanded, HitMaterial};
-use sf_records::{RecordDb, RecordId};
-use sf_stats_bevy::sf_stats::{Rebase, Role, StatDef, StatEvent, StatIdx, StatKind, StatOwner, StatTable, TestModel};
-use sf_stats_bevy::{SfStatsPlugin, StatMessage, StatRules, StatTableRes, Stats};
+use ol_action::TagId;
+use ol_action_bevy::ActionTick;
+use ol_character::{Hand, HeldItem};
+use ol_character_bevy::Character;
+use ol_coords::WorldPos;
+use ol_combat::{Dealt, GuardResult, Side, Tier};
+use ol_combat_bevy::{HitLanded, HitMaterial};
+use ol_records::{RecordDb, RecordId};
+use ol_stats_bevy::ol_stats::{Rebase, Role, StatDef, StatEvent, StatIdx, StatKind, StatOwner, StatTable, TestModel};
+use ol_stats_bevy::{OlStatsPlugin, StatMessage, StatRules, StatTableRes, Stats};
 use tes3::esp::{Weapon, WeaponData, WeaponType};
 
 use super::*;
@@ -43,24 +43,24 @@ fn setup() -> (App, Entity, Entity, StatTable) {
     let sword = Weapon { id: "sword".into(), data: WeaponData { weapon_type: WeaponType::LongBladeOneHand, ..Default::default() }, ..Default::default() };
     db.define(src, RecordId::new("sword"), sword).unwrap();
     let mut app = App::new();
-    app.add_plugins((bevy_time::TimePlugin, SfStatsPlugin))
+    app.add_plugins((bevy_time::TimePlugin, OlStatsPlugin))
         .insert_resource(StatTableRes(Arc::new(table.clone())))
         .insert_resource(StatRules(Arc::new(TestModel::default().rules())))
         .insert_resource(DefenseRecords::new(Arc::new(db), EquipRules::from_db(&RecordDb::new()), 1.0))
         .add_message::<HitLanded>()
         .init_resource::<ActionTick>()
         .init_resource::<Used>();
-    app.add_systems(FixedUpdate, collect.after(sf_stats_bevy::StatSystems::Events));
+    app.add_systems(FixedUpdate, collect.after(ol_stats_bevy::StatSystems::Events));
     add(&mut app);
     let owner = StatOwner::Player(HOST_KEY);
     let sheet = {
         let (t, r) = (&app.world().resource::<StatTableRes>().0, &app.world().resource::<StatRules>().0);
-        let mut s = sf_stats_bevy::sf_stats::Sheet::new(t);
-        s.settle(t, r, &sf_stats_bevy::sf_stats::Inputs::default(), sf_stats_bevy::sf_stats::Settle::NewCharacter);
-        Stats::new(owner, s, sf_stats_bevy::sf_stats::Inputs::default())
+        let mut s = ol_stats_bevy::ol_stats::Sheet::new(t);
+        s.settle(t, r, &ol_stats_bevy::ol_stats::Inputs::default(), ol_stats_bevy::ol_stats::Settle::NewCharacter);
+        Stats::new(owner, s, ol_stats_bevy::ol_stats::Inputs::default())
     };
     app.world_mut().spawn(sheet);
-    let held = HeldItem { item: RecordId::new("sword"), model: sf_vfs::VfsPath::new("a.nif").unwrap(), hand: Hand::Main, drawn: None, sheathed: None, light: None };
+    let held = HeldItem { item: RecordId::new("sword"), model: ol_vfs::VfsPath::new("a.nif").unwrap(), hand: Hand::Main, drawn: None, sheathed: None, light: None };
     let mut character = Character::record("NPC_", RecordId::new("player"));
     if let Character::Record { state, .. } = &mut character {
         state.held = Some(vec![held]);
@@ -94,7 +94,7 @@ fn hit(attacker: Entity, defender: Entity, guard: GuardResult) -> HitLanded {
 
 /// `hit` with 5 points of damage dealt.
 fn wounding(mut hit: HitLanded) -> HitLanded {
-    hit.damage = Dealt::from_packet(&[(sf_combat::DamageType::default(), 5.0)]);
+    hit.damage = Dealt::from_packet(&[(ol_combat::DamageType::default(), 5.0)]);
     hit
 }
 
@@ -105,7 +105,7 @@ fn the_mappings_follow_the_records() {
     assert_eq!(weapon_skill(WeaponType::MarksmanThrown), "marksman");
     assert_eq!(armour_skill(LIGHT_ARMOR), "lightarmor");
     assert_eq!(armour_skill(HEAVY_ARMOR), "heavyarmor");
-    assert_eq!(armour_skill(sf_combat::feel::FLESH), "unarmored");
+    assert_eq!(armour_skill(ol_combat::feel::FLESH), "unarmored");
 }
 
 /// A scripted exchange: three hits by the player's sword, two held blows (blocks), one wounding blow on heavy armour
@@ -128,7 +128,7 @@ fn a_scripted_fight_counts_its_skill_uses() {
     w.write_message(hit(foe, player, GuardResult::Unguarded));
     w.write_message(hit(foe, foe, GuardResult::Unguarded));
     w.run_schedule(FixedUpdate);
-    w.entity_mut(player).insert(dressed_in(sf_combat::feel::FLESH));
+    w.entity_mut(player).insert(dressed_in(ol_combat::feel::FLESH));
     w.write_message(wounding(hit(foe, player, GuardResult::Unguarded)));
     w.run_schedule(FixedUpdate);
     let idx = |k: &str| table.find(k).unwrap();

@@ -1,4 +1,4 @@
-//! Bevy-free world generation for superfargoth (spec `superfargoth/docs/specs/worldgen.md`).
+//! Bevy-free world generation for openlands (spec `openlands/docs/specs/worldgen.md`).
 //!
 //! This crate is the CPU macro stage and its preview tools, built for the WG-S2 look test:
 //!
@@ -32,7 +32,7 @@
 //! Cordonnier et al. 2019, fixed anchor cells) and [`lithology`] (rock-type Worley map for erodibility, uplift
 //! noise); arms with equal landscape switches share one landscape run.
 //!
-//! G1, runtime terrain ([`tiles`]): canonical `sf_terrain` tiles generated on demand from a guide plus the
+//! G1, runtime terrain ([`tiles`]): canonical `ol_terrain` tiles generated on demand from a guide plus the
 //! band-limited [`filter`], a `TerrainTiles` provider for the game renderer.
 //!
 //! Rules (worldgen.md "Constraints", "Stage rules"): deterministic (single-threaded where order matters,

@@ -1,21 +1,21 @@
-//! A scene's kit (`levels/<name>.kit.ron` of the base folder; `superfargoth/docs/specs/test-scene-kit.md`): the controls its
+//! A scene's kit (`levels/<name>.kit.ron` of the base folder; `openlands/docs/specs/test-scene-kit.md`): the controls its
 //! panel offers, a level's own (beside the level) or any kit a scene names (`kit:` in `scenes.ron`, a cell scene's too). Found
 //! as levels are ([`super::file_text`]): a new kit is a new file. Its rows' actions are registered by the lab's module and its
-//! bindings checked once the plugins are in (`sf_scenekit_bevy`).
+//! bindings checked once the plugins are in (`ol_scenekit_bevy`).
 
 use bevy::prelude::*;
-use sf_scenekit_bevy::sf_scenekit::{Kit, KitValue, Row};
-use sf_scenekit_bevy::{ActiveKit, KitAppExt, VerdictFile};
+use ol_scenekit_bevy::ol_scenekit::{Kit, KitValue, Row};
+use ol_scenekit_bevy::{ActiveKit, KitAppExt, VerdictFile};
 
 /// The option list of the foam panel's texture row (`options_from`): the pictures of `framework/water/foam`, by file name.
 pub const FOAM_TEXTURES: &str = "foam.textures";
 
 /// The option list of a camera row (`options_from`): the level's own cameras (`cameras:` of its file), in file order. The row's
-/// action moves the view to the chosen one, as `bevyrrowind/set camera` does.
+/// action moves the view to the chosen one, as `scrib/set camera` does.
 pub const CAMERAS: &str = "cameras";
 
 /// Registers [`CAMERAS`] with `level`'s cameras and the action that moves the free camera to the one picked.
-fn camera_row(app: &mut App, level: &sf_level::Level) {
+fn camera_row(app: &mut App, level: &ol_level::Level) {
     let cameras = level.cameras.clone();
     let names: Vec<String> = cameras.iter().map(|c| c.name.clone()).collect();
     app.kit_options(CAMERAS, move |_| names.clone()).kit_action("camera-go", move |world, value| {
@@ -34,7 +34,7 @@ pub(crate) fn console_rows(app: &mut App, kit: &Kit) {
     for row in kit.rows() {
         let Row::Button { action, .. } = row else { continue };
         let Some(line) = action.strip_prefix(CONSOLE).map(str::to_owned) else { continue };
-        app.kit_action(action, move |world, _| match world.write_message(sf_console_bevy::ConsoleSubmit::exec(line.clone())) {
+        app.kit_action(action, move |world, _| match world.write_message(ol_console_bevy::ConsoleSubmit::exec(line.clone())) {
             Some(_) => line.clone(),
             None => "no console in this run".to_owned(),
         });
@@ -47,13 +47,13 @@ const UPSCALER: &str = "upscaler";
 /// Registers [`UPSCALER`] for a kit that shows it.
 pub(crate) fn upscaler_row(app: &mut App, kit: &Kit) {
     if kit.rows().any(|r| matches!(r, Row::Readout { action: Some(action), .. } if action == UPSCALER)) {
-        app.kit_value(UPSCALER, |w| w.get_resource::<sf_sky_bevy::ActiveUpscaling>().map(|u| KitValue::Text(u.0.to_string())));
+        app.kit_value(UPSCALER, |w| w.get_resource::<ol_sky_bevy::ActiveUpscaling>().map(|u| KitValue::Text(u.0.to_string())));
     }
 }
 
 /// The foam pictures the water found, named without the extension (what `water.foam.texture` takes).
 pub(crate) fn foam_options(world: &World) -> Vec<String> {
-    let Some(files) = world.get_resource::<sf_water_bevy::foam::WaterFoamFiles>() else { return Vec::new() };
+    let Some(files) = world.get_resource::<ol_water_bevy::foam::WaterFoamFiles>() else { return Vec::new() };
     files.0.iter().filter_map(|p| p.rsplit('/').next()).map(|f| f.rsplit_once('.').map_or(f, |(stem, _)| stem).to_owned()).collect()
 }
 
@@ -99,7 +99,7 @@ pub fn add(app: &mut App, level: Option<&str>) {
 
 #[cfg(test)]
 mod tests {
-    use sf_scenekit_bevy::sf_scenekit::{Chord, Kit, Row};
+    use ol_scenekit_bevy::ol_scenekit::{Chord, Kit, Row};
 
     /// The dev keys every interactive run reads (`mw_devtools_bevy::live_ab::keys`, the console's backquote, F-row).
     const DEV_KEYS: &[&str] = &[
@@ -142,8 +142,8 @@ mod tests {
         let mut keymap = mw_controls_bevy::keymap();
         mw_rpg_bevy::dialogue::replies::register(&mut keymap);
         let play: Vec<String> = keymap.actions().filter(|a| a.id.context != "ui").flat_map(|a| a.defaults.iter().cloned()).collect();
-        let chord = Chord::parse(sf_scenekit_bevy::sf_scenekit::OPEN_KEY.default_value()).unwrap();
-        let code = sf_scenekit_bevy::key_code(&chord.key).expect("the chord's key maps");
+        let chord = Chord::parse(ol_scenekit_bevy::ol_scenekit::OPEN_KEY.default_value()).unwrap();
+        let code = ol_scenekit_bevy::key_code(&chord.key).expect("the chord's key maps");
         let key = format!("key:{code:?}");
         assert!(!play.contains(&key) && !DEV_KEYS.contains(&key.as_str()), "the open chord's key {code:?} is bound in play");
         let kits = kits();
@@ -161,7 +161,7 @@ mod tests {
     /// binds tunables the game's catalog has (the old/new switch first, at most 14 rows), and the scene names the level and the check.
     #[test]
     fn the_first_person_panel_binds_the_game() {
-        let level = sf_level::Level::parse(&mw_base::GAME.text("levels/first-person.ron")).expect("the level parses");
+        let level = ol_level::Level::parse(&mw_base::GAME.text("levels/first-person.ron")).expect("the level parses");
         assert!(level.spawns.iter().any(|s| s.name == "start") && level.cameras.first().is_some_and(|c| c.name == "start"));
         let kit = Kit::parse(&mw_base::GAME.text("levels/first-person.kit.ron")).expect("the kit parses");
         let catalog = mw_devtools_bevy::perf::tunables::catalog_store().expect("the catalog");
@@ -178,6 +178,6 @@ mod tests {
         // BG-569: it opens as the player on the ground, in first person, not as a flying view.
         let scene = scenes.split("name: \"level-first-person\"").nth(1).and_then(|s| s.split("checks:").next()).expect("the scene");
         assert!(!scene.contains("camera: \""), "a scene with a camera of its own starts as a flying view");
-        assert_eq!(level.player_view, Some(sf_level::PlayerView::FirstPerson));
+        assert_eq!(level.player_view, Some(ol_level::PlayerView::FirstPerson));
     }
 }

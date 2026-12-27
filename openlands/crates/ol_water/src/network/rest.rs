@@ -1,6 +1,6 @@
 //! Rest bodies flattened for the GPU water level map raster (`water-seams.md` J4): a solved [`Network`]'s
 //! quadtree sample ([`Network::sample`]) and a guide body's shape ([`crate::records::WaterShape`]) as flat
-//! arrays the `sf_water_bevy` map input `compose_rest` reads, with CPU twins of both samplers for tests.
+//! arrays the `ol_water_bevy` map input `compose_rest` reads, with CPU twins of both samplers for tests.
 //!
 //! The network flattening keeps the solver's cells, an open-addressed `(level, node) -> cell` table (the
 //! shader's `rest_lookup` is [`rest_hash`] the same way) and the cut edges of its falls, so the shader runs
@@ -263,8 +263,8 @@ mod tests {
     use super::*;
     use crate::network::{Area, Inflow, NetworkInput, Outlet};
     use crate::records::{RiverPoint, WaterBody, WaterKind, WaterShape, WaveTerms};
-    use sf_coords::WorldPos;
-    use sf_records::RecordId;
+    use ol_coords::WorldPos;
+    use ol_records::RecordId;
 
     fn channel() -> Network {
         let ground = |p: DVec2| (p.x > 0.0 && p.x < 30.0).then(|| -0.005 * p.x + (p.y.abs() - 3.0).max(0.0) * 4.0);
@@ -310,7 +310,7 @@ mod tests {
     /// The flattened polygon and ribbon sample like the CPU water query: height and flow.
     #[test]
     fn the_flattened_shapes_sample_like_the_query() {
-        let ws = sf_world::WorldspaceId::new("test");
+        let ws = ol_world::WorldspaceId::new("test");
         let lake = WaterBody {
             id: RecordId::new("test:lake"),
             worldspace: ws.clone(),

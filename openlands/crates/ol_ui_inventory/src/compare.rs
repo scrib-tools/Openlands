@@ -1,14 +1,14 @@
 //! Compare-with-equipped (Diablo/Elden Ring style before/after deltas, ui.md R5).
 //!
 //! The candidate is compared with what equipping it would take off: the stacks in the
-//! slots its [`EquipPlacement`](sf_rpg::EquipPlacement) names, which is exactly what
+//! slots its [`EquipPlacement`](ol_rpg::EquipPlacement) names, which is exactly what
 //! [`Loadout::equip`] displaces. A two-handed weapon is compared with the weapon and the
 //! shield together, so each stat's "current" value is the sum over the displaced stacks
 //! (the change to the character's totals). Values are per piece.
 
 use std::collections::BTreeSet;
 
-use sf_rpg::{EquipRules, Loadout, RecordId, StackId};
+use ol_rpg::{EquipRules, Loadout, RecordId, StackId};
 
 use crate::catalog::{Better, ItemCatalog};
 use crate::view::InventoryView;

@@ -1,5 +1,5 @@
-// A benchmark: `cargo run --release -p sf_sample -- --bench town`. One more is one more file here, for any level of levels/.
-// Numbers and way: a guess (superfargoth/docs/specs/sample.md, "Benchmark"). Other numbers measure something else: reports
+// A benchmark: `cargo run --release -p ol_sample -- --bench town`. One more is one more file here, for any level of levels/.
+// Numbers and way: a guess (openlands/docs/specs/sample.md, "Benchmark"). Other numbers measure something else: reports
 // from before no longer compare.
 (
     level: "town",

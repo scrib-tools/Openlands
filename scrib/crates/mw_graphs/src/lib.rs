@@ -1,7 +1,7 @@
-//! Morrowind animation graphs for `sf_anim_graph` (Bevy-free).
+//! Morrowind animation graphs for `ol_anim_graph` (Bevy-free).
 //!
 //! - The graphs ([`Template`]: humanoid, first person, creature) are files of the base folder
-//!   (`bevyrrowind/base/animation/graphs/`, VFS paths as `mw_actors::ActorConfig` names them), written by hand; a mod
+//!   (`scrib/base/animation/graphs/`, VFS paths as `mw_actors::ActorConfig` names them), written by hand; a mod
 //!   replaces one like any graph asset. [`names`]: the parameters, slots and states the code uses of them.
 //! - [`AnimSet`]: one skeleton with its KF/NIF animation groups, the
 //!   `CompileSource` that resolves the templates' clip references
@@ -27,14 +27,14 @@ mod source;
 use std::fmt::Write as _;
 
 pub use names::{Stance, Template, asset};
-use sf_anim_graph::CompiledGraph;
+use ol_anim_graph::CompiledGraph;
 pub use source::{ATTACK_SUBPARTS, AnimSet, ClipPart, HUMANOID_SETS, HumanoidSet, attack_part, creature_animations, offset_part};
 
 /// The game's base content folder as a VFS layer (graphs, key-pose moves, the clip slot manifest): the lowest layer, a
 /// mod file at the same path replaces any. For tests and tools; the game mounts it through `mw_mods`.
-pub fn builtin_source() -> sf_vfs::DirSource {
+pub fn builtin_source() -> ol_vfs::DirSource {
     let dir = mw_base::GAME.dir().unwrap_or_else(|e| panic!("{e}"));
-    sf_vfs::DirSource::scan("base:game", dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display()))
+    ol_vfs::DirSource::scan("base:game", dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display()))
 }
 
 /// The shipped RON of a template.
@@ -52,11 +52,11 @@ pub fn creature_template(flags: u32) -> Template {
 }
 
 /// Each hand's palm axes `[left, right]`, in the hand joint's frame (fingers, palm normal),
-/// from a humanoid skeleton's rest pose (`sf_character::RigMap::palm_axes` over
+/// from a humanoid skeleton's rest pose (`ol_character::RigMap::palm_axes` over
 /// [`mw_anim::rig::humanoid`]'s map: `Bip01 L Hand` with `Finger0..4`). The wall brace turns
 /// a palm flat on the face with them. `None` per hand on a skeleton that doesn't map.
-pub fn palm_axes(skeleton: &sf_anim::Skeleton) -> [Option<(glam::Vec3, glam::Vec3)>; 2] {
-    use sf_character::Side;
+pub fn palm_axes(skeleton: &ol_anim::Skeleton) -> [Option<(glam::Vec3, glam::Vec3)>; 2] {
+    use ol_character::Side;
     let Ok(rig) = mw_anim::rig::humanoid(skeleton) else { return [None, None] };
     [Side::Left, Side::Right].map(|side| rig.map.palm_axes(skeleton, side))
 }

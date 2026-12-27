@@ -1,9 +1,9 @@
 //! `IN14c1` exact tests: [`change_owner`]'s rows and [`OwnerTable::build`] (first placement wins,
 //! last plugin wins, counts).
 
-use sf_ids::ActorKey;
-use sf_interaction::{ChangeOwner, TagId};
-use sf_world::PlacementId;
+use ol_ids::ActorKey;
+use ol_interaction::{ChangeOwner, TagId};
+use ol_world::PlacementId;
 
 use crate::owner::{OwnerCounts, OwnerRef, OwnerTable, change_owner};
 

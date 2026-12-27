@@ -1,10 +1,10 @@
-//! The journal (journal-ui.md) over `sf_rpg_ui::JournalScreen`: an open book; the quest list and the topic index (letter
+//! The journal (journal-ui.md) over `ol_rpg_ui::JournalScreen`: an open book; the quest list and the topic index (letter
 //! tabs) lie on its left page while they are open, and what is read on the right one.
 //!
-//! The book is the same kind of view as `sf_ui_bevy`'s book reader (ui-text.md): pages are
+//! The book is the same kind of view as `ol_ui_bevy`'s book reader (ui-text.md): pages are
 //! measured on the laid-out page body node, and lines come from Bevy's own text layout
 //! (`RichTextMeasure`, fonts from `RichTextTheme`), so text never clips. The journal keeps its
-//! own paginator (`sf_rpg_ui::LinePaginator`: orphans, widows, headings kept with their
+//! own paginator (`ol_rpg_ui::LinePaginator`: orphans, widows, headings kept with their
 //! entry), fed by a line measure over that same layout. A resize, a text-scale change, a
 //! theme change or new game data re-paginates and keeps the reader's place.
 //!
@@ -31,14 +31,14 @@ use bevy_ui::prelude::*;
 use bevy_ui::{ComputedNode, LayoutConfig};
 use bevy_input_focus::InputFocus;
 use bevy_ui_widgets::Activate;
-use sf_rpg::tracked::TrackCommand;
-use sf_rpg::{RecordId, WorldRpg};
-use sf_rpg_ui::{
+use ol_rpg::tracked::TrackCommand;
+use ol_rpg::{RecordId, WorldRpg};
+use ol_rpg_ui::{
     Block, BlockStyle, BookContent, JournalCtx, JournalLabels, JournalScreen, JournalSeen,
     LinePaginator, PageMetrics, QuestFilter, TextMeasure as BookMeasure,
 };
-use sf_ui::{Inline, Paragraph, RunStyle, TextMeasure};
-use sf_ui_bevy::{
+use ol_ui::{Inline, Paragraph, RunStyle, TextMeasure};
+use ol_ui_bevy::{
     DOC_LINE_BREAK, MeasureScale, ParleyMeasure, RichTextMeasure, RichTextTheme, SheetFont, SheetFonts, UiAction,
     UiActionEvent, UiScreenRoot, UiSettings,
 };
@@ -69,7 +69,7 @@ pub trait JournalSource: Resource {
         None
     }
 
-    /// Whether `quest` is the one followed, or one with it to the player ([`sf_rpg::tracked::QuestNames`]).
+    /// Whether `quest` is the one followed, or one with it to the player ([`ol_rpg::tracked::QuestNames`]).
     fn is_tracked(&self, quest: &RecordId) -> bool {
         self.tracked() == Some(quest)
     }
@@ -84,7 +84,7 @@ pub trait JournalSource: Resource {
 #[derive(Message, Clone, Debug, PartialEq, Eq)]
 pub struct TrackAsked(pub TrackCommand);
 
-/// The journal screen for a [`JournalSource`] `R` (after [`crate::SfScreensPlugin`]).
+/// The journal screen for a [`JournalSource`] `R` (after [`crate::OlScreensPlugin`]).
 pub struct JournalUiPlugin<R>(PhantomData<fn() -> R>);
 
 impl<R> Default for JournalUiPlugin<R> {
@@ -376,7 +376,7 @@ fn spawn_filters(commands: &mut Commands, parent: Entity, labels: &ScreenLabels,
     })
 }
 
-/// `sf_rpg_ui`'s line measure on Bevy's text layout: a block's text in its style is one
+/// `ol_rpg_ui`'s line measure on Bevy's text layout: a block's text in its style is one
 /// paragraph, laid out at the page width by the same call that draws it.
 pub struct JournalMeasure<'a> {
     inner: RefCell<ParleyMeasure<'a>>,
@@ -700,7 +700,7 @@ fn spawn_slice(
             ChildOf(container),
         ));
     }
-    // At its own size: the player's text size comes on top for every text (`sf_ui_bevy::text_size`).
+    // At its own size: the player's text size comes on top for every text (`ol_ui_bevy::text_size`).
     let run = block_run_style(block.style);
     let text = commands
         .spawn((

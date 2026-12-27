@@ -1,5 +1,5 @@
 //! Surface weather W1 (surface-weather.md "Data model", "A/B switches and console"): the
-//! deterministic [`sf_surface`] state stepped on the game clock with the weather
+//! deterministic [`ol_surface`] state stepped on the game clock with the weather
 //! ([`WorldSurface`], saved in `sf/weather`), and the console command
 //! `surface set <wet|puddle|snow|ash> <0..1> [here|<climate>] | dump | clear`.
 
@@ -9,15 +9,15 @@ use bevy_app::App;
 use bevy_ecs::prelude::*;
 use bevy_math::DVec2;
 use bevy_platform::time::Instant;
-use sf_console_bevy::sf_console::{ArgKind, CommandSpec, Param};
-use sf_console_bevy::{ConsoleAppExt, DevConsole};
-use sf_diag_bevy::DiagCounters;
-use sf_records::RecordId;
-use sf_sky_bevy::GameClock;
-use sf_surface::probe::{PROBE_DEFAULT_HALF_M, PROBE_MAX_HALF_M};
-use sf_surface::view::DebugView;
-use sf_surface::{CELL_M, CellGrid, Channel, RateSource, SurfaceSave, SurfaceState, SurfaceTuning, WeatherRates, cell_of};
-use sf_weather::{ClimateIx, WeatherBook};
+use ol_console_bevy::ol_console::{ArgKind, CommandSpec, Param};
+use ol_console_bevy::{ConsoleAppExt, DevConsole};
+use ol_diag_bevy::DiagCounters;
+use ol_records::RecordId;
+use ol_sky_bevy::GameClock;
+use ol_surface::probe::{PROBE_DEFAULT_HALF_M, PROBE_MAX_HALF_M};
+use ol_surface::view::DebugView;
+use ol_surface::{CELL_M, CellGrid, Channel, RateSource, SurfaceSave, SurfaceState, SurfaceTuning, WeatherRates, cell_of};
+use ol_weather::{ClimateIx, WeatherBook};
 
 use crate::{WeatherRecords, WeatherSite, WorldWeather, WorldWeatherMap};
 
@@ -37,7 +37,7 @@ impl WorldSurface {
     }
 
     /// Bumps on every change the GPU copy must follow (a step, a new grid, the console, a
-    /// restore): `sf_surface_bevy` rewrites its cell window when it moves. Code that writes
+    /// restore): `ol_surface_bevy` rewrites its cell window when it moves. Code that writes
     /// `state` directly calls [`Self::touch`].
     pub fn generation(&self) -> u64 {
         self.generation
@@ -60,7 +60,7 @@ impl WorldSurface {
     }
 }
 
-/// `surface debug <off|exposure|cells|porosity|trails>`: the debug view `sf_surface_bevy` shows.
+/// `surface debug <off|exposure|cells|porosity|trails>`: the debug view `ol_surface_bevy` shows.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct SurfaceDebug(pub DebugView);
 
@@ -87,8 +87,8 @@ pub enum ProbeStatus {
 }
 
 /// `surface probe [x z] [half_m]`: a GPU readback of the shelter depth maps as world-anchored
-/// text grids (`sf_surface::probe`). The request lives here, next to the command, like
-/// [`SurfaceDebug`]; `sf_surface_bevy` (which owns the maps) takes it, reads the maps back and
+/// text grids (`ol_surface::probe`). The request lives here, next to the command, like
+/// [`SurfaceDebug`]; `ol_surface_bevy` (which owns the maps) takes it, reads the maps back and
 /// hands the lines over, and [`probe_to_console`] shows them in the console. Code may ask too:
 /// [`Self::request`], then poll [`Self::status`].
 #[derive(Resource, Debug, Default)]
@@ -193,14 +193,14 @@ pub(crate) fn advance(
     let t0 = Instant::now();
     let rates = WeatherRates { book: &records.0, state: &world.0 };
     let grid = grid.as_ref();
-    let steps = sf_surface::advance(state, game_hours(&time), &rates, grid.as_slice(), tuning);
+    let steps = ol_surface::advance(state, game_hours(&time), &rates, grid.as_slice(), tuning);
     if steps > 0 {
         *generation = generation.wrapping_add(1);
     }
     if steps > 0
         && let Some(c) = counters
     {
-        c.add_named("surface/advance_cpu_ms", sf_diag_bevy::sf_diag::unit::MS, t0.elapsed().as_secs_f64() * 1000.0);
+        c.add_named("surface/advance_cpu_ms", ol_diag_bevy::ol_diag::unit::MS, t0.elapsed().as_secs_f64() * 1000.0);
         #[expect(clippy::cast_precision_loss, reason = "cell counts fit f64")]
         c.add_named("surface/active_cells", "count", state.active_cells() as f64);
         #[expect(clippy::cast_precision_loss, reason = "cell counts fit f64")]
@@ -353,7 +353,7 @@ pub fn dump(world: &World) -> Vec<String> {
     if let (Some(map), Some(grid)) = (world.get_resource::<WorldWeatherMap>(), surface.grid.as_ref())
         && let Some(cam) = map.camera
     {
-        let p = sf_surface::sample(s, map.map.raster(), grid.worldspace(), cam);
+        let p = ol_surface::sample(s, map.map.raster(), grid.worldspace(), cam);
         let cell = cell_of(cam);
         out.push(format!(
             "here: cell ({}, {}) wet {:.3} puddle {:.3} snow {:.3} ash {:.3}",

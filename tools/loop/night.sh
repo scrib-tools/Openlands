@@ -25,7 +25,7 @@ MCP='{"mcpServers":{"bevy_brp":{"type":"stdio","command":"C:/Users/leogloglo/App
 deny=(AskUserQuestion EnterPlanMode EnterWorktree ScheduleWakeup)
 if [ -n "${NIGHT_READ_ONLY:-}" ]; then
   MCP='{"mcpServers":{}}'
-  deny+=(Edit NotebookEdit "Bash(cargo:*)" "Bash(bash bevyrrowind/tools/cargo_turn.sh:*)" "Bash(git add:*)" "Bash(git commit:*)" \
+  deny+=(Edit NotebookEdit "Bash(cargo:*)" "Bash(bash scrib/tools/cargo_turn.sh:*)" "Bash(git add:*)" "Bash(git commit:*)" \
     "Bash(git push:*)" "Bash(git checkout:*)" "Bash(git stash:*)" "Bash(git reset:*)" "Bash(git restore:*)")
 fi
 # On battery and under MIN_BATTERY percent: no new session, the laptop would run flat (2026-12-21).

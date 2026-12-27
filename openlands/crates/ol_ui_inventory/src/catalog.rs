@@ -1,7 +1,7 @@
 //! What the content pack tells the inventory screen about items (adapter hooks).
 
 use serde::{Deserialize, Serialize};
-use sf_rpg::{ItemStack, RecordId};
+use ol_rpg::{ItemStack, RecordId};
 
 /// Display data of one stack, computed by the adapter from its records and the stack's
 /// instance data (condition, charge, enchantment...).

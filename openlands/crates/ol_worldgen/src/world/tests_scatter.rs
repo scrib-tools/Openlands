@@ -46,7 +46,7 @@ field = [{ kind = "class", class = "cobble", weight = 1 }]
 "#;
 
 fn bake_world(name: &str, species: &str, threads: usize) -> (PathBuf, WorldReport) {
-    let dir = std::env::temp_dir().join(format!("sf_world_scatter_{}_{name}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ol_world_scatter_{}_{name}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let recipe = RECIPE.replace("geology = \"rocks.toml\"", "geology = \"rocks.toml\"\nspecies = \"plants.toml\"");
@@ -174,7 +174,7 @@ fn one_more_table_of_text_is_one_more_plant() {
 
 #[test]
 fn shipped_species_files_hold() {
-    let base = sf_base::FRAMEWORK.dir().unwrap().join("framework");
+    let base = ol_base::FRAMEWORK.dir().unwrap().join("framework");
     let classes = std::fs::read_to_string(base.join("rockgen/classes.toml")).unwrap();
     let known = |n: &str| classes.contains(&format!("name = \"{n}\""));
     for e in std::fs::read_dir(base.join("worldgen/worlds")).unwrap() {
@@ -264,13 +264,13 @@ fn a_games_models_take_plants_and_rocks_at_load() {
     }
 }
 
-/// Counts of baked folders, `SF_WORLDGEN_FOLDERS` (paths joined by `:`): what the load budget keeps rock by rock, by
+/// Counts of baked folders, `OL_WORLDGEN_FOLDERS` (paths joined by `:`): what the load budget keeps rock by rock, by
 /// groups and with the kept tiers; the leading rocks far from the start; the rock classes by distance to water; the
 /// rocks per unit; the slopes under the leading outcrops.
 #[test]
-#[ignore = "measurement: rocks kept, far leading rocks, classes by distance to water, rocks per unit, of SF_WORLDGEN_FOLDERS"]
+#[ignore = "measurement: rocks kept, far leading rocks, classes by distance to water, rocks per unit, of OL_WORLDGEN_FOLDERS"]
 fn rocks_of_baked_folders() {
-    for dir in std::env::var("SF_WORLDGEN_FOLDERS").unwrap().split(':').map(Path::new) {
+    for dir in std::env::var("OL_WORLDGEN_FOLDERS").unwrap().split(':').map(Path::new) {
         let mut ws = WorldScatter::load(dir).unwrap();
         let start = start_m(dir).unwrap().map(|s| [s[0], s[1]]).unwrap();
         let prm = Params { focus: Some(start), ..Params::default() };

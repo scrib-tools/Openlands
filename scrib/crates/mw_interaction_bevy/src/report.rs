@@ -1,5 +1,5 @@
 //! The game's log of the shell's seat reports, refused uses and rest requests
-//! (`sf_interaction_bevy::SeatReport`, `UseRefused`, `RestRequested`): the framework writes the trail,
+//! (`ol_interaction_bevy::SeatReport`, `UseRefused`, `RestRequested`): the framework writes the trail,
 //! the game logs it, one line per message.
 //!
 //! - Normal path (`info!`): `seat: <user> asks | holds | offered | entered | exited <placement> slot <n>`.
@@ -15,12 +15,12 @@
 
 use bevy_ecs::prelude::*;
 use bevy_log::{info, warn};
-use sf_interaction::{TagId, UserKey, VERB_CLOSE, VERB_OPEN, fnv1a32};
-use sf_interaction_bevy::{RestRequested, SIT_APPROACH, SIT_ENTER, SIT_EXIT, SIT_LOOP, SeatReport, SeatStep, UseRefused};
+use ol_interaction::{TagId, UserKey, VERB_CLOSE, VERB_OPEN, fnv1a32};
+use ol_interaction_bevy::{RestRequested, SIT_APPROACH, SIT_ENTER, SIT_EXIT, SIT_LOOP, SeatReport, SeatStep, UseRefused};
 
 use crate::input::PLAYER_USER;
 
-/// The seat rules' keys: `sf_action::RuleKey::of(id)` is this same 32-bit FNV-1a of the id.
+/// The seat rules' keys: `ol_action::RuleKey::of(id)` is this same 32-bit FNV-1a of the id.
 const SIT_RULES: [(u32, &str); 4] = [
     (fnv1a32(SIT_APPROACH.as_bytes()), SIT_APPROACH),
     (fnv1a32(SIT_ENTER.as_bytes()), SIT_ENTER),
@@ -112,11 +112,11 @@ pub(crate) fn log_reports(
 mod tests {
     use bevy_app::{App, Update};
     use bevy_ecs::prelude::*;
-    use sf_interaction::{Refusal, Side, SlotRef, TagId, Tick, VERB_OPEN};
-    use sf_interaction_bevy::{RestRequested, SeatLoss, SeatPhase, SeatReport, SeatStep, UseRefused};
-    use sf_script_bevy::sf_script::Handle;
-    use sf_script_bevy::{Activated, PLAYER};
-    use sf_world::PlacementId;
+    use ol_interaction::{Refusal, Side, SlotRef, TagId, Tick, VERB_OPEN};
+    use ol_interaction_bevy::{RestRequested, SeatLoss, SeatPhase, SeatReport, SeatStep, UseRefused};
+    use ol_script_bevy::ol_script::Handle;
+    use ol_script_bevy::{Activated, PLAYER};
+    use ol_world::PlacementId;
     use smallvec::smallvec;
 
     use super::{SIT_APPROACH, SIT_ENTER, fnv1a32, log_reports, refused_line, rest_line, seat_line};
@@ -129,7 +129,7 @@ mod tests {
     }
 
     /// The action layer's enter refusal of `interact.sit.enter` for `MaxCorrection`. This crate has
-    /// no `sf_action` dependency, so the value is decoded from its postcard form: the rule key
+    /// no `ol_action` dependency, so the value is decoded from its postcard form: the rule key
     /// (a `u32` newtype) and the `Refused` variant index (9 = `MaxCorrection`).
     fn max_correction_step() -> SeatStep {
         let bytes = postcard::to_stdvec(&(fnv1a32(SIT_ENTER.as_bytes()), 9_u32)).expect("encode");

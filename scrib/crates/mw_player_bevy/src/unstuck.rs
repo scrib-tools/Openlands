@@ -1,4 +1,4 @@
-//! "I am stuck" of the options (BG-421): the player's body goes to the nearest free ground (`sf_nav_bevy::free_place`: the
+//! "I am stuck" of the options (BG-421): the player's body goes to the nearest free ground (`ol_nav_bevy::free_place`: the
 //! navmesh's, on an open way from where it is, with room for it). None there: where it last stood, if that is not here, else
 //! where the player came in, as after a fall ([`crate::return_fallen`]). Asked again soon and near where it was put (a pit, whose
 //! floor is the nearest ground every time): where the player came in comes first. Came in right here and no way out (a save made
@@ -9,18 +9,18 @@ use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
 use bevy_log::{info, warn};
 use bevy_time::{Real, Time};
-use sf_action_bevy::{ActionBody, ActionCharacter};
-use sf_coords::WorldPos;
-use sf_nav::QueryFilter;
-use sf_nav_bevy::{FreePlaceSettings, NavMeshes, StuckBody, WalkMesh, Way, nearest_free_place};
-use sf_physics::Layer;
-use sf_physics_bevy::{CollisionReady, Physics};
-use sf_ui_bevy::{Toasts, UiLocalizer};
-use sf_world::Location;
-use sf_world_bevy::ActiveWorldspace;
+use ol_action_bevy::{ActionBody, ActionCharacter};
+use ol_coords::WorldPos;
+use ol_nav::QueryFilter;
+use ol_nav_bevy::{FreePlaceSettings, NavMeshes, StuckBody, WalkMesh, Way, nearest_free_place};
+use ol_physics::Layer;
+use ol_physics_bevy::{CollisionReady, Physics};
+use ol_ui_bevy::{Toasts, UiLocalizer};
+use ol_world::Location;
+use ol_world_bevy::ActiveWorldspace;
 
 /// Marks a dead player, for the menu that offers the way out.
-pub use sf_death_bevy::Dead;
+pub use ol_death_bevy::Dead;
 
 use crate::{ARRIVAL_GROUND_MARGIN_M, ArrivalSpot, PlayerBody, PlayerMode, await_ground, put_back, return_fallen};
 
@@ -45,7 +45,7 @@ const SOLID: Layer = Layer::STATIC.union(Layer::PROP).union(Layer::CHARACTER);
 
 pub(crate) fn add(app: &mut App) {
     app.add_message::<FreePlayer>();
-    sf_nav_bevy::free_place::add(app);
+    ol_nav_bevy::free_place::add(app);
     app.add_systems(Update, free_player.after(return_fallen).before(await_ground::<Physics>).run_if(on_message::<FreePlayer>));
 }
 

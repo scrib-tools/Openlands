@@ -1,6 +1,6 @@
 //! Two patches of the vendored view as numbers: night vision (`ColorGradingGlobal::night_vision`) and steady highlights
 //! (`SpecularAntialiasing`), each drawn by the real renderer against its CPU twin (ignored on the server, as the other drawn tests:
-//! `test -p sf_sky_bevy --lib -- --ignored view_patch`). How they look is the owner's.
+//! `test -p ol_sky_bevy --lib -- --ignored view_patch`). How they look is the owner's.
 
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};

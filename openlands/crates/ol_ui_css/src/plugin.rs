@@ -18,7 +18,7 @@ use bevy_flair::style::{FlairStylePlugin, StyleSheet, StyleSystems};
 use bevy_log::warn;
 use bevy_picking::hover::Hovered;
 use bevy_ui_widgets::Button;
-use sf_ui_bevy::{
+use ol_ui_bevy::{
     Device, FallbackFontPlugin, FallbackFonts, HudPlaceSystems, InputMode, ReaderTailSystems, UiRegistryRes, UiScreenRoot, UiSettings,
     UiStyleRoot, UiTextSizeSystems,
 };
@@ -27,12 +27,12 @@ use crate::compose::{ComposedSheet, Composition, LayerKind, asset_url};
 use crate::rest;
 
 /// Asset source of the generated root sheet (in memory).
-pub const ROOT_SOURCE: &str = "sf_ui";
+pub const ROOT_SOURCE: &str = "ol_ui";
 /// Path of the generated root sheet in [`ROOT_SOURCE`].
 pub const ROOT_SHEET: &str = "root.css";
 /// Named asset source the root sheet imports content from: the app registers its content
 /// (normally the VFS) under this name too, because a path can't name Bevy's default source.
-pub const CONTENT_SOURCE: &str = "sf_ui_content";
+pub const CONTENT_SOURCE: &str = "ol_ui_content";
 /// Theme variant imported after the theme sheet while [`UiSettings::high_contrast`] is on.
 pub const HIGH_CONTRAST_VARIANT: &str = "high_contrast";
 
@@ -42,7 +42,7 @@ pub const HIGH_CONTRAST_VARIANT: &str = "high_contrast";
 pub const FALLBACK_FONT_DIR: &str = "framework/ui/fonts/fallback";
 
 /// Registers the two asset sources. Add it **before** `AssetPlugin` (`DefaultPlugins`), with
-/// the same kind of source the app uses for content (`sf_vfs::bevy::shared_asset_source` in a
+/// the same kind of source the app uses for content (`ol_vfs::bevy::shared_asset_source` in a
 /// game, `AssetSourceBuilder::platform_default("assets", None)` in an example).
 pub struct UiCssSourcePlugin {
     content: Mutex<Option<AssetSourceBuilder>>,
@@ -89,7 +89,7 @@ impl Plugin for UiCssSourcePlugin {
     }
 }
 
-/// Styling for `sf_ui_bevy` screens (after `DefaultPlugins` and `SfUiPlugin`; needs
+/// Styling for `ol_ui_bevy` screens (after `DefaultPlugins` and `OlUiPlugin`; needs
 /// [`UiCssSourcePlugin`] first). Adds `bevy_flair`'s `FlairPlugin` unless present.
 pub struct UiCssPlugin;
 
@@ -142,14 +142,14 @@ pub struct UiCssSystems;
 pub struct UiCssSheets {
     /// Framework base sheets (layer `sf`).
     pub framework: Vec<String>,
-    /// `(mod id, path)` in load order: `sf_mods::LoadedProfile::stylesheets()` (see [`mods_from_profile`]).
+    /// `(mod id, path)` in load order: `ol_mods::LoadedProfile::stylesheets()` (see [`mods_from_profile`]).
     pub mods: Vec<(String, String)>,
     /// The player's overrides (layer `user`).
     pub user: Vec<String>,
 }
 
 /// `LoadedProfile::stylesheets()` as [`UiCssSheets::mods`].
-pub fn mods_from_profile(profile: &sf_mods::LoadedProfile) -> Vec<(String, String)> {
+pub fn mods_from_profile(profile: &ol_mods::LoadedProfile) -> Vec<(String, String)> {
     profile
         .stylesheets()
         .into_iter()
@@ -169,7 +169,7 @@ pub struct CssIssue {
 }
 
 /// Current CSS issues, one entry per failing sheet; a sheet's entry goes when it loads clean.
-/// For the mod manager and `sf_diag`.
+/// For the mod manager and `ol_diag`.
 #[derive(Resource, Clone, Debug, Default)]
 pub struct UiCssReport {
     pub issues: Vec<CssIssue>,
@@ -190,7 +190,7 @@ impl UiCssReport {
 /// part class only for what differs.
 pub const BUTTON_CLASS: &str = "sf-button";
 
-/// Classes for a styled node (`.class` selectors), space separated. `sf_ui_css` owns flair's
+/// Classes for a styled node (`.class` selectors), space separated. `ol_ui_css` owns flair's
 /// class list; screen roots also get the managed root classes.
 #[derive(Component, Clone, Debug, Default, PartialEq, Eq)]
 pub struct UiClass(pub String);

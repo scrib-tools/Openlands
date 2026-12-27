@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::chargen_questions::tests::{leave, made_up, reply};
-use sf_ui_screens::ChargenPart;
+use ol_ui_screens::ChargenPart;
 
 /// The full screen of a new game with the questions of the player's game, `edit` over the files, open at the class.
 fn at_class(edit: impl Fn(String) -> String) -> (App, Entity) {
@@ -193,8 +193,8 @@ fn chargen_a_look_at_another_way_keeps_the_class() {
 /// `ui.chargen.stay_s` reaches the screen.
 #[test]
 fn the_chargen_tunables_reach_the_screen() {
-    use sf_tunables_bevy::{SetBy, Tunables, TunablesPlugin, Value};
-    use sf_ui_screens::chargen_screen::ChargenStay;
+    use ol_tunables_bevy::{SetBy, Tunables, TunablesPlugin, Value};
+    use ol_ui_screens::chargen_screen::ChargenStay;
     let mut app = App::new();
     app.add_plugins(TunablesPlugin);
     crate::chargen_screen::tune(&mut app);

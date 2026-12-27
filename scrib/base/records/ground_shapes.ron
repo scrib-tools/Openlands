@@ -1,5 +1,5 @@
-// Shapes cut into the ground or built on it (record kind `sf.terrain.ground_shape`; superfargoth terrain.md "Ground
-// shapes"). The original data is never edited: the bake lays these over it, so a change here needs `bevyrrowind bake`
+// Shapes cut into the ground or built on it (record kind `sf.terrain.ground_shape`; openlands terrain.md "Ground
+// shapes"). The original data is never edited: the bake lays these over it, so a change here needs `scrib bake`
 // (only the tiles it reaches are made again). Off: `sf.tunable` `terrain.ground_shapes` = false, then a bake.
 //
 // One more riverbed, pit or dyke = one more `define`, here or in a mod's own file; a mod patches or deletes these by id.

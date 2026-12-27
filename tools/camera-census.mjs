@@ -1,12 +1,12 @@
 // Which cameras code asks for. Beside the game's camera there can be others that draw into an image (the picture studio):
 // a query of "the" camera must say which it means, or it takes the wrong one. Every non-test query with `With<Camera3d>`,
-// or over `&Camera` with no filter, needs `GameView` or `Without<Offscreen>` (sf_view_bevy), or a comment on its line or
+// or over `&Camera` with no filter, needs `GameView` or `Without<Offscreen>` (ol_view_bevy), or a comment on its line or
 // one of the three above: `// cameras: all (<reason>)`.
 // `node tools/camera-census.mjs` lists them, `--check` also fails on one.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-const ROOTS = ['superfargoth/crates', 'bevyrrowind/crates', 'bevyrrowind/apps'];
+const ROOTS = ['openlands/crates', 'scrib/crates', 'scrib/apps'];
 const files = [];
 const walk = (dir) => {
   for (const e of readdirSync(dir, { withFileTypes: true })) {

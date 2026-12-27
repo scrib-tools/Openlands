@@ -18,8 +18,8 @@ use bevy_render::render_resource::{
     BindGroupLayoutDescriptor, BindGroupLayoutEntries, SamplerBindingType, ShaderStages, StorageTextureAccess, TextureFormat,
     TextureSampleType,
 };
-use sf_shore::params::{IMPULSES_SIZE, MAX_SUBSTEPS, SOURCES_SIZE, SWELL_PARAMS_SIZE, WATER_PARAMS_SIZE};
-use sf_shore::{FramePlan, RimTargets, ShoreSetup};
+use ol_shore::params::{IMPULSES_SIZE, MAX_SUBSTEPS, SOURCES_SIZE, SWELL_PARAMS_SIZE, WATER_PARAMS_SIZE};
+use ol_shore::{FramePlan, RimTargets, ShoreSetup};
 
 /// The three compute pipelines of the water pass (`water.wgsl`: `prepare`, `momentum`, `continuity`).
 pub struct SolverPipelines<'a> {
@@ -306,7 +306,7 @@ pub struct SolverGpu {
     pub rim_targets: wgpu::Texture,
     pub rim_view: wgpu::TextureView,
     /// J5-look: the held water's share `1 - S` over the square (`RimTargets::river_share`, `R8Unorm`, at most
-    /// `sf_shore::SHARE_TEXELS` per side), read by the water level map's shore input. Zero (the sea's) until a host
+    /// `ol_shore::SHARE_TEXELS` per side), read by the water level map's shore input. Zero (the sea's) until a host
     /// uploads held water.
     pub river_share: wgpu::Texture,
     pub river_share_view: wgpu::TextureView,
@@ -445,7 +445,7 @@ impl SolverGpu {
         // a host uploads built targets: the same rim the solver ran before them (the kernel's sea-level gate holds).
         let (rim_targets, rim_view) = make_texture(device, "shore.rimTargets", cells, cells, TextureFormat::Rgba32Float, wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST);
         upload_half_under_sea(queue, &rim_targets, cells, &setup.bed);
-        let share_side = sf_shore::SHARE_TEXELS.min(cells);
+        let share_side = ol_shore::SHARE_TEXELS.min(cells);
         let (river_share, river_share_view) = make_texture(device, "shore.riverShare", share_side, share_side, TextureFormat::R8Unorm, wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST);
         upload_f32_texture(queue, &sand_height, cells, &setup.bed);
         queue.write_texture(

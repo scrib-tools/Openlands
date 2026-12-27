@@ -7,12 +7,12 @@ use bevy::prelude::*;
 use bevy::text::{ComputedTextBlock, FontSource, RemSize, TextSpan};
 use bevy::time::TimeUpdateStrategy;
 use bevy_enhanced_input::prelude::EnhancedInputPlugin;
-use sf_tunables::SetBy;
-use sf_tunables_bevy::{Tunables, TunablesPlugin, Value};
-use sf_ui::{Align, Block, Paragraph, RichDoc, RunStyle};
-use sf_ui_bevy::{ReaderBody, ReaderFragment, ReaderState, RichReader, SfUiPlugin, UiScreenRoot, UiTextPlugin};
-use sf_ui_css::UiClass;
-use sf_ui_screens::SfScreensPlugin;
+use ol_tunables::SetBy;
+use ol_tunables_bevy::{Tunables, TunablesPlugin, Value};
+use ol_ui::{Align, Block, Paragraph, RichDoc, RunStyle};
+use ol_ui_bevy::{ReaderBody, ReaderFragment, ReaderState, RichReader, OlUiPlugin, UiScreenRoot, UiTextPlugin};
+use ol_ui_css::UiClass;
+use ol_ui_screens::OlScreensPlugin;
 
 use super::mod_tests::set;
 use super::*;
@@ -27,7 +27,7 @@ fn app() -> App {
         .add_plugins((WindowPlugin { primary_window: None, exit_condition: bevy::window::ExitCondition::DontExit, ..default() }, bevy::text::TextPlugin))
         .add_plugins((bevy::input::InputPlugin, PickingPlugin, InteractionPlugin, bevy::ui::UiPlugin))
         .init_resource::<ManualTextureViews>()
-        .add_plugins((EnhancedInputPlugin, TunablesPlugin, SfUiPlugin, UiTextPlugin, SfScreensPlugin))
+        .add_plugins((EnhancedInputPlugin, TunablesPlugin, OlUiPlugin, UiTextPlugin, OlScreensPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(16)));
     add(&mut app, &mw_mods::base_record_db());
     set(&mut app, "morrowind", SetBy::Mod);

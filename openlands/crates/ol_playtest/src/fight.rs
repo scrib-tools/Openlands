@@ -7,7 +7,7 @@ use std::collections::{BTreeSet, VecDeque};
 
 use glam::Vec2;
 use serde::Deserialize;
-use sf_action::{ActionClass, CharacterId, LockRequest, Tick};
+use ol_action::{ActionClass, CharacterId, LockRequest, Tick};
 
 use crate::skill::around;
 use crate::{Dice, Doing, Hands, How, Progress, Seen, Sight, Skill};

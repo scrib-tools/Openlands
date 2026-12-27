@@ -1,4 +1,4 @@
-//! How the player's body sits on a mount (superfargoth `mounts.md`, "The rider sits"): the clip its kind names (`sits`), looped
+//! How the player's body sits on a mount (openlands `mounts.md`, "The rider sits"): the clip its kind names (`sits`), looped
 //! in the graph's `full` slot, the hips on the saddle, the hands on the reins, the feet in the stirrups.
 //!
 //! - The body that moves stays where the ride put it, its feet a standing leg under the saddle, so the camera does not change.
@@ -16,13 +16,13 @@ use bevy_time::prelude::*;
 use bevy_transform::prelude::*;
 use mw_game_core::player::PlayerBody;
 use mw_graphs::names::{ik, params, slots};
-use sf_action_bevy::ActionBody;
-use sf_anim::RootMotionMode;
-use sf_anim_bevy::Animator;
-use sf_anim_graph::slot::LOOP_FOREVER;
-use sf_anim_graph::{IkTarget, MontageClip, MontageId, Op, SlotId, SlotRequest};
-use sf_mount_bevy::sf_mount::saddle::{Holds, holds};
-use sf_mount_bevy::{Mount, MountSettings, RidePhase, Riding};
+use ol_action_bevy::ActionBody;
+use ol_anim::RootMotionMode;
+use ol_anim_bevy::Animator;
+use ol_anim_graph::slot::LOOP_FOREVER;
+use ol_anim_graph::{IkTarget, MontageClip, MontageId, Op, SlotId, SlotRequest};
+use ol_mount_bevy::ol_mount::saddle::{Holds, holds};
+use ol_mount_bevy::{Mount, MountSettings, RidePhase, Riding};
 
 use crate::avatar::PlayerFeed;
 
@@ -133,7 +133,7 @@ pub(crate) fn run(
 pub(crate) fn add(app: &mut App) {
     app.init_resource::<NoSeat>().register_required_components::<PlayerBody, RidePose>().add_systems(
         PostUpdate,
-        run.after(crate::avatar::feed::<sf_physics_bevy::Physics>).before(crate::grip::feed).in_set(sf_anim_bevy::AnimSystems::Probe),
+        run.after(crate::avatar::feed::<ol_physics_bevy::Physics>).before(crate::grip::feed).in_set(ol_anim_bevy::AnimSystems::Probe),
     );
 }
 

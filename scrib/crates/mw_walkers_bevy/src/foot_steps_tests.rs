@@ -8,25 +8,25 @@ use bevy_app::App;
 use bevy_math::{Quat, Vec3};
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
 use bevy_transform::prelude::*;
-use sf_anim::fixtures::{biped, sampled};
-use sf_anim::{ClipRules, CookSettings, SourceClip, SourceCurve, SourceTrack, cook_clip};
-use sf_anim_bevy::{AnimAsset, AnimLod, AnimSteps, AnimTier, Animator, SfAnimPlugin, StepTuning, spawn_rig};
-use sf_anim_graph::foot_steps::{STEPS_HEIGHT, STEPS_HEIGHT_MAX, STEPS_MIN, STEPS_ON, STEPS_START_PHASE, STEPS_START_SWING, STEPS_TIME};
-use sf_anim_graph::{CompileSource, GroundSample, compile_str};
-use sf_bake::ProductKey;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Value};
-use sf_tunables_bevy::{Tunables, TunablesPlugin};
+use ol_anim::fixtures::{biped, sampled};
+use ol_anim::{ClipRules, CookSettings, SourceClip, SourceCurve, SourceTrack, cook_clip};
+use ol_anim_bevy::{AnimAsset, AnimLod, AnimSteps, AnimTier, Animator, OlAnimPlugin, StepTuning, spawn_rig};
+use ol_anim_graph::foot_steps::{STEPS_HEIGHT, STEPS_HEIGHT_MAX, STEPS_MIN, STEPS_ON, STEPS_START_PHASE, STEPS_START_SWING, STEPS_TIME};
+use ol_anim_graph::{CompileSource, GroundSample, compile_str};
+use ol_bake::ProductKey;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Value};
+use ol_tunables_bevy::{Tunables, TunablesPlugin};
 
 use crate::walkers::{STEP_TUNABLES, add_step_tunables};
 
-struct Poses(Vec<sf_anim::Clip>);
+struct Poses(Vec<ol_anim::Clip>);
 
 impl CompileSource for Poses {
-    fn clip(&mut self, reference: &str) -> Result<(ProductKey, sf_anim::Clip), String> {
+    fn clip(&mut self, reference: &str) -> Result<(ProductKey, ol_anim::Clip), String> {
         let c = self.0.iter().find(|c| c.name == reference).ok_or("no such clip")?;
         Ok((ProductKey::new("anim.cook", reference), c.clone()))
     }
-    fn subgraph(&mut self, _: &str) -> Result<sf_anim_graph::asset::GraphAsset, String> {
+    fn subgraph(&mut self, _: &str) -> Result<ol_anim_graph::asset::GraphAsset, String> {
         Err("none".into())
     }
 }
@@ -71,7 +71,7 @@ fn asset() -> Arc<AnimAsset> {
 /// The settle steps a body begins after a stop, with `set` over the defaults.
 fn steps_begun(set: &[(&'static dyn AnyDef, Value)]) -> (StepTuning, u32) {
     let mut app = App::new();
-    app.add_plugins((TimePlugin, TransformPlugin, SfAnimPlugin, TunablesPlugin))
+    app.add_plugins((TimePlugin, TransformPlugin, OlAnimPlugin, TunablesPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f32(1.0 / 60.0)));
     add_step_tunables(&mut app);
     for (def, to) in set {
@@ -134,7 +134,7 @@ fn the_clip_parts_switch_reaches_the_graphs() {
     let graph = compile_str("switched", ron, &skeleton, &mut poses).unwrap();
     let asset = Arc::new(AnimAsset::new(Arc::new(skeleton), Arc::new(graph), poses.0.into_iter().map(Arc::new).collect()).unwrap());
     let mut app = App::new();
-    app.add_plugins((TimePlugin, TransformPlugin, SfAnimPlugin, TunablesPlugin));
+    app.add_plugins((TimePlugin, TransformPlugin, OlAnimPlugin, TunablesPlugin));
     app.update();
     let body = app.world_mut().spawn((Transform::IDENTITY, Animator::new(asset))).id();
     let on = |app: &App| {

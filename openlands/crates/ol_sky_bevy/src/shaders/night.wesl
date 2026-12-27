@@ -1,4 +1,4 @@
-// Sky bodies drawn into the sky (sf_sky_bevy `night.rs`): a procedural star
+// Sky bodies drawn into the sky (ol_sky_bevy `night.rs`): a procedural star
 // field, the moons (textured per phase, or a shaded sphere) with their glow,
 // and the sun's glare. One fullscreen triangle at the far plane, depth-tested against the
 // scene so it only touches sky pixels; additive onto Bevy's sky, before the
@@ -24,7 +24,7 @@ struct GpuMoon {
     radiance: vec3<f32>,
     // Lit surface (1) versus a plain disk that only hides the stars (0).
     texture_blend: f32,
-    // Glow (sf_sky::Moon::glow): radiance at the disk edge before the
+    // Glow (ol_sky::Moon::glow): radiance at the disk edge before the
     // texture's hue, the edge's angular radius and the 1/e distance beyond it
     // (radians; 0: no glow).
     glow_radiance: vec3<f32>,

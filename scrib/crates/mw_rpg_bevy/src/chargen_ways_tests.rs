@@ -6,10 +6,10 @@ use bevy_app::App;
 use bevy_ecs::prelude::*;
 use bevy_math::CompassOctant::{East, North, South};
 use mw_game_core::player::HOST_KEY;
-use sf_rpg::chargen::ChargenShow;
-use sf_ui_bevy::Toasts;
-use sf_ui_screens::ChargenWindowsPart::{Done as DoneButton, Field, Item};
-use sf_ui_screens::{ChargenBody, ChargenIntent, ChargenScreen, ChargenScreenEvent, ChargenWindowsPart, ChargenWindowsScreen};
+use ol_rpg::chargen::ChargenShow;
+use ol_ui_bevy::Toasts;
+use ol_ui_screens::ChargenWindowsPart::{Done as DoneButton, Field, Item};
+use ol_ui_screens::{ChargenBody, ChargenIntent, ChargenScreen, ChargenScreenEvent, ChargenWindowsPart, ChargenWindowsScreen};
 use tes3::esp::{Birthsign, Race, RaceData, RaceFlags, Skill, SkillData, SkillId};
 
 use super::*;

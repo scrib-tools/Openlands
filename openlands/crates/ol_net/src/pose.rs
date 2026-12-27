@@ -5,8 +5,8 @@ use std::collections::VecDeque;
 
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
-use sf_action::{RuleKey, TICK_HZ, Tick};
-use sf_coords::WorldPos;
+use ol_action::{RuleKey, TICK_HZ, Tick};
+use ol_coords::WorldPos;
 
 use crate::feed::after;
 use crate::tunables::Settings;

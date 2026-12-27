@@ -1,6 +1,6 @@
 //! What the host binds: the tunables of the music, the scripts' sounds, the impacts and the flights.
 
-use sf_tunables::{AnyDef, Def, Net, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Net, Source, Unit, def};
 
 /// `audio.music.battle`: the switch of the moods of a fight and of the player's death.
 pub const MUSIC_BATTLE: Def<bool> = def!(bool "audio.music.battle" = false)
@@ -53,13 +53,13 @@ pub const IMPACT_ENABLED: Def<bool> = def!(bool "audio.impact.enabled" = false)
     .source(Source::Guess);
 
 /// `audio.event.enabled`: the switch of the sounds of locks, traps, chests and raised skills.
-// spec: superfargoth/docs/specs/event-sounds.md
+// spec: openlands/docs/specs/event-sounds.md
 pub const EVENT_ENABLED: Def<bool> = def!(bool "audio.event.enabled" = false)
     .help("A locked door, a lock picked or not, a trap, an opened chest and a raised skill are heard (off until the owner passed it)")
     .source(Source::Guess);
 
 /// `audio.mouth.enabled`: the switch of the mouth that follows its voice.
-// spec: superfargoth/docs/specs/voice-mouths.md
+// spec: openlands/docs/specs/voice-mouths.md
 pub const MOUTH_ENABLED: Def<bool> = def!(bool "audio.mouth.enabled" = false)
     .help("A speaker's mouth opens with the loudness of the voice line (off until the owner passed it: the mouth stays shut)")
     .source(Source::Guess);
@@ -72,7 +72,7 @@ pub const MOUTH_GAIN: Def<f32> = def!(float "audio.mouth.gain" = 1.0)
     .source(Source::Guess);
 
 /// `audio.step.enabled`: the switch of the ground, the landings, the strokes and the loudness of steps.
-// spec: superfargoth/docs/specs/step-sounds.md
+// spec: openlands/docs/specs/step-sounds.md
 pub const STEP_ENABLED: Def<bool> = def!(bool "audio.step.enabled" = false)
     .help("Steps sound by the ground and the speed; landings and swimming are heard (off until the owner passed it: by the footwear alone)")
     .source(Source::Guess);

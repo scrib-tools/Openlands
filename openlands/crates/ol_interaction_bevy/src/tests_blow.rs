@@ -3,8 +3,8 @@
 use super::*;
 use crate::Destroyed;
 use crate::tests_impact::{app, at, body, dynamic, frame, live, place, register_of};
-use sf_ids::PlayerKey;
-use sf_physics_bevy::sf_physics::{BodyDesc, ShapeRef};
+use ol_ids::PlayerKey;
+use ol_physics_bevy::ol_physics::{BodyDesc, ShapeRef};
 
 const CRATE: PlacementId = PlacementId(7);
 const POT: PlacementId = PlacementId(8);

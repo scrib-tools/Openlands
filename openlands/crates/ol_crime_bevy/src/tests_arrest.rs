@@ -5,16 +5,16 @@
 
 use bevy_app::{App, FixedUpdate};
 use bevy_time::{Fixed, Time};
-use sf_coords::WorldPos;
-use sf_crime::{
+use ol_coords::WorldPos;
+use ol_crime::{
     ArrestKind, ArrestRefusal, BountyCause, CrimeEffect, HeatCause, JurisdictionId, LawStance, PlaceView, Recognition,
 };
-use sf_ids::{ActorKey, PlayerId, PlayerKey};
-use sf_interaction_bevy::InteractionPlugin;
-use sf_records::RecordId;
-use sf_script_bevy::sf_script::ScriptRuntime;
-use sf_script_bevy::{PLAYER, Scripts, ScriptsPlugin};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_ids::{ActorKey, PlayerId, PlayerKey};
+use ol_interaction_bevy::InteractionPlugin;
+use ol_records::RecordId;
+use ol_script_bevy::ol_script::ScriptRuntime;
+use ol_script_bevy::{PLAYER, Scripts, ScriptsPlugin};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use super::*;
 use crate::arrest::{
@@ -112,7 +112,7 @@ fn a_warning_turns_into_an_arrest_once_its_window_passes() {
     assert_eq!(stance(&app), Some(LawStance::Warn));
     send(&mut app, confront("a"));
     assert_eq!(events(&mut app), vec![refused(ArrestRefusal::Stance(LawStance::Warn))], "no arrest before a warning");
-    let start = app.world().resource::<sf_interaction_bevy::InteractionTick>().0.0 + 1;
+    let start = app.world().resource::<ol_interaction_bevy::InteractionTick>().0.0 + 1;
     send(&mut app, ArrestRequest::Warn { player: P, guard: GUARD, jurisdiction: jur("a") });
     assert_eq!(
         events(&mut app),
@@ -184,7 +184,7 @@ fn a_load_ends_an_open_arrest_and_a_late_resist_starts_no_fight() {
     send(&mut app, confront("a"));
     events(&mut app);
     assert!(app.world().resource::<CrimeArrests>().session(P).is_some());
-    crime_load(app.world_mut(), sf_crime::CrimeSave::default());
+    crime_load(app.world_mut(), ol_crime::CrimeSave::default());
     assert!(app.world().resource::<CrimeArrests>().session(P).is_none());
     send(&mut app, choose(OPTION_RESIST));
     assert_eq!(events(&mut app), vec![ArrestEvent::Refused { player: P, guard: None, reason: ArrestRefusal::Closed }]);

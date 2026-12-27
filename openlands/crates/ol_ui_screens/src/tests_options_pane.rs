@@ -4,8 +4,8 @@
 use super::*;
 
 /// Strings for the demo settings' pane (the demo registry ships no Fluent file).
-fn localizer() -> sf_ui::Localizer {
-    let source = sf_ui::L10nSource {
+fn localizer() -> ol_ui::Localizer {
+    let source = ol_ui::L10nSource {
         mod_id: "demo".into(),
         locale: "en".parse().unwrap(),
         path: "l10n/en/demo.ftl".into(),
@@ -15,7 +15,7 @@ fn localizer() -> sf_ui::Localizer {
                set-demo-subtitles-off = Needs a voiced language.\n"
             .into(),
     };
-    sf_ui::Localizer::build(&["en".parse().unwrap()], &[source], false).0
+    ol_ui::Localizer::build(&["en".parse().unwrap()], &[source], false).0
 }
 
 fn open() -> (Ui, Entity) {
@@ -54,7 +54,7 @@ fn lines(lines: [&str; 5]) -> [String; 5] {
 fn options_pane_shows_the_focused_row_and_follows_the_focus() {
     let (mut ui, root) = open();
     let parts = options_parts(&ui, root);
-    let master = sf_ui::audio_volume_key("master");
+    let master = ol_ui::audio_volume_key("master");
     assert_eq!(ui.focus(), parts.row(&master));
     assert!(ui.class_of(parts.pane().root).contains("sf-options-pane"));
     let label = ui
@@ -171,7 +171,7 @@ fn options_model_reads_descriptions_reasons_restart_and_defaults() {
         difficulty.description.as_deref(),
         Some("How hard the fights are.")
     );
-    assert_eq!(difficulty.default, sf_ui::SettingValue::Int(50));
+    assert_eq!(difficulty.default, ol_ui::SettingValue::Int(50));
     assert!(!difficulty.restart);
     let subtitles = model.row("demo.subtitles").unwrap();
     assert_eq!(
@@ -209,14 +209,14 @@ fn options_window_keeps_its_frame_on_hover_value_and_page_change_and_its_rows_sc
         key: String::new(),
         label: "Filler".into(),
         kind: OptionKind::Toggle,
-        value: sf_ui::SettingValue::Bool(true),
+        value: ol_ui::SettingValue::Bool(true),
         in_force: None,
         enabled: true,
         description: None,
         disabled_reason: None,
         restart: false,
-        default: sf_ui::SettingValue::Bool(true),
-        format: sf_ui::records::ValueFormat::Raw,
+        default: ol_ui::SettingValue::Bool(true),
+        format: ol_ui::records::ValueFormat::Raw,
         reset: true,
     };
     for i in 0..60 {
@@ -254,7 +254,7 @@ fn options_window_keeps_its_frame_on_hover_value_and_page_change_and_its_rows_sc
         let mut screen = ui.world_mut().get_mut::<OptionsScreen>(root).unwrap();
         let rows = &mut screen.model.pages[display].rows;
         rows.iter_mut().find(|r| r.key == "demo.quality").unwrap().value =
-            sf_ui::SettingValue::Text("ultra".into());
+            ol_ui::SettingValue::Text("ultra".into());
     }
     same(&mut ui, "a value change to the longest label");
     assert_eq!(ui.text_of(value), LONG);
@@ -299,7 +299,7 @@ fn keybinds_fill_the_screen_and_its_rows_scroll() {
         for i in 0..60 {
             let _ = keymap
                 .0
-                .register(sf_ui::ActionDef::button("filler", &format!("a{i}"), []));
+                .register(ol_ui::ActionDef::button("filler", &format!("a{i}"), []));
         }
     }
     let root = ui.open("keybinds", KeybindsScreen::new(None));
@@ -377,7 +377,7 @@ fn a_long_list_of_keys_shows_that_there_is_more() {
     {
         let mut keymap = ui.world_mut().resource_mut::<UiKeymap>();
         for i in 0..60 {
-            let _ = keymap.0.register(sf_ui::ActionDef::button("filler", &format!("a{i}"), []));
+            let _ = keymap.0.register(ol_ui::ActionDef::button("filler", &format!("a{i}"), []));
         }
     }
     let root = ui.open("keybinds", KeybindsScreen::new(None));

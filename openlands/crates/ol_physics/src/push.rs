@@ -8,7 +8,7 @@
 //! water moving a resting body is a real disturbance).
 
 use glam::Vec3;
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 use crate::body::{BodyId, BodyKind};
 use crate::world::PhysicsWorld;

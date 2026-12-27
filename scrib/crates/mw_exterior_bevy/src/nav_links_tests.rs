@@ -8,12 +8,12 @@ use std::sync::atomic::Ordering;
 use mw_ai::{CellKey, PathGraph, PathGrids};
 use mw_world::convert::UNIT_METERS_F64;
 use mw_world::ids;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_nav::DoorState;
-use sf_nav_bevy::{NavDoorStates, NavWorldGraph, NavWorldGraphStats};
-use sf_vfs::{MemSource, Vfs};
-use sf_world::WorldspaceId;
-use sf_world_bevy::DoorLinks;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_nav::DoorState;
+use ol_nav_bevy::{NavDoorStates, NavWorldGraph, NavWorldGraphStats};
+use ol_vfs::{MemSource, Vfs};
+use ol_world::WorldspaceId;
+use ol_world_bevy::DoorLinks;
 use tes3::esp::{
     Cell, CellFlags, Door, FileType, Header, PathGrid, PathGridPoint, Plugin, Reference, TES3Object, TravelDestination,
 };
@@ -315,7 +315,7 @@ fn the_door_graph_shares_the_walkers_pathgrids() {
 #[ignore = "needs a Morrowind install"]
 #[allow(clippy::cast_precision_loss)]
 fn real_install_door_approaches_and_seyda_neen_route() {
-    use sf_nav::RouteRules;
+    use ol_nav::RouteRules;
     let Some(content) = mw_testkit::vanilla() else { return };
     let db = &content.db;
     let links = mw_doors_bevy::WorldLinks::build(db).links;
@@ -375,7 +375,7 @@ fn real_install_door_approaches_and_seyda_neen_route() {
 #[test]
 fn real_install_send_to_routes_a_balmora_npc_through_a_balmora_door() {
     use mw_walkers_bevy::send_to::plan;
-    use sf_nav::TraverseTimes;
+    use ol_nav::TraverseTimes;
     use tes3::esp::Npc;
     const TAVERN: &str = "Balmora, Eight Plates";
     let Some(content) = mw_testkit::vanilla() else { return };
@@ -415,7 +415,7 @@ fn real_install_send_to_routes_a_balmora_npc_through_a_balmora_door() {
 struct NoTargets;
 
 impl mw_ai::packages::PackageResolver for NoTargets {
-    fn actor(&self, _: &str) -> Option<sf_ai::ActorKey> {
+    fn actor(&self, _: &str) -> Option<ol_ai::ActorKey> {
         None
     }
     fn placement(&self, _: &str) -> Option<PlacementId> {
@@ -424,18 +424,18 @@ impl mw_ai::packages::PackageResolver for NoTargets {
 }
 
 /// `AI11e`: one actor's schedule.
-struct OneSchedule(sf_ai::ActorKey, sf_ai::ResolvedSchedule);
+struct OneSchedule(ol_ai::ActorKey, ol_ai::ResolvedSchedule);
 
-impl sf_ai::ScheduleRules for OneSchedule {
-    fn schedule_of(&self, actor: sf_ai::ActorKey) -> Option<&sf_ai::ResolvedSchedule> {
+impl ol_ai::ScheduleRules for OneSchedule {
+    fn schedule_of(&self, actor: ol_ai::ActorKey) -> Option<&ol_ai::ResolvedSchedule> {
         (actor == self.0).then_some(&self.1)
     }
 }
 
 /// `AI11e`: `actor` works 08:00-20:00 within 4 m of `work`, every day of `db`'s calendar.
-fn work_window(db: &RecordDb, actor: sf_ai::ActorKey, work: &Location) -> sf_ai_bevy::AiSchedules {
-    use sf_ai::{DayMinute, PlaceRef, ScheduleDef, WindowAct, WindowDef};
-    let cal = sf_calendar::CalendarView::new(&sf_calendar::main_calendar(db)).unwrap();
+fn work_window(db: &RecordDb, actor: ol_ai::ActorKey, work: &Location) -> ol_ai_bevy::AiSchedules {
+    use ol_ai::{DayMinute, PlaceRef, ScheduleDef, WindowAct, WindowDef};
+    let cal = ol_calendar::CalendarView::new(&ol_calendar::main_calendar(db)).unwrap();
     let window = WindowDef {
         days: None,
         from: DayMinute::hm(8, 0),
@@ -449,8 +449,8 @@ fn work_window(db: &RecordDb, actor: sf_ai::ActorKey, work: &Location) -> sf_ai_
         PlaceRef::Anchor(_) => None,
     };
     let def = ScheduleDef { windows: vec![window] };
-    let sched = sf_ai::schedule::resolve(RecordId::new("test.work"), &def, &cal, place).unwrap().unwrap();
-    sf_ai_bevy::AiSchedules::new(OneSchedule(actor, sched), cal)
+    let sched = ol_ai::schedule::resolve(RecordId::new("test.work"), &def, &cal, place).unwrap().unwrap();
+    ol_ai_bevy::AiSchedules::new(OneSchedule(actor, sched), cal)
 }
 
 /// `AI11e` reachability: a real Balmora street NPC with a wander package, seeded from its record
@@ -463,10 +463,10 @@ fn real_install_a_balmora_npc_gets_its_work_window_at_eight_and_on_seed() {
     use mw_walkers_bevy::directives::{Renewing, seed_stack};
     use mw_walkers_bevy::schedule_edges::seed_schedule;
     use mw_walkers_bevy::send_to::plan;
-    use sf_ai::{ActorKey, DirectiveKind, DirectiveSource, DirectiveStack, GameTime};
-    use sf_ai_bevy::{AiDirectives, AiLogical, AiScheduleEdges, apply_schedule_edges};
-    use sf_nav::{RouteRules, TraverseTimes};
-    use sf_sky_bevy::GameInstant;
+    use ol_ai::{ActorKey, DirectiveKind, DirectiveSource, DirectiveStack, GameTime};
+    use ol_ai_bevy::{AiDirectives, AiLogical, AiScheduleEdges, apply_schedule_edges};
+    use ol_nav::{RouteRules, TraverseTimes};
+    use ol_sky_bevy::GameInstant;
     use tes3::esp::{AiPackage, Npc};
     const TAVERN: &str = "Balmora, Eight Plates";
     const KEY: ActorKey = ActorKey(0xB41);
@@ -520,7 +520,7 @@ fn real_install_a_balmora_npc_gets_its_work_window_at_eight_and_on_seed() {
     assert!(got[2..].contains(&("stay_near", DirectiveSource::Record)), "the record wander stays below: {got:?}");
     let DirectiveKind::GoTo(goal) = &s.top().unwrap().spec.kind else { panic!("the top is the GoTo") };
     assert_eq!(goal, &work);
-    let unlock = |_: sf_world::LinkId| false;
+    let unlock = |_: ol_world::LinkId| false;
     let rules = RouteRules { speed_mps: 1.5, traverse: TraverseTimes::default(), unlock: &unlock };
     let route = graph.route(&from, goal, &|id| states.state(id), &rules).expect("a route to work");
     let first = route.legs.first().expect("a door leg");

@@ -6,7 +6,7 @@ use bevy_render::{
     diagnostic::RecordDiagnostics,
     extract_component::DynamicUniformIndex,
     render_resource::{ComputePass, ComputePassDescriptor, PipelineCache, RenderPassDescriptor},
-    // superfargoth patch (own, LSO: light shaft occlusion, A3 key split)
+    // openlands patch (own, LSO: light shaft occlusion, A3 key split)
     render_resource::{BindGroup, ComputePipeline},
     renderer::{RenderContext, ViewQuery},
     view::{ViewTarget, ViewUniformOffset},
@@ -18,13 +18,13 @@ use super::{
     resources::{
         AtmosphereBindGroups, AtmosphereLutPipelines, AtmosphereStaticLutCache,
         AtmosphereTransformsOffset, RenderSkyPipelineId,
-        // superfargoth patch (own, LSO: light shaft occlusion)
+        // openlands patch (own, LSO: light shaft occlusion)
         RenderSkyLightShaftsPipelineId,
     },
     GpuAtmosphereHeightShadow, GpuAtmosphereSettings,
 };
 
-/// superfargoth patch (own, LSO: light shaft occlusion, A3 key split): the aerial view LUT pass
+/// openlands patch (own, LSO: light shaft occlusion, A3 key split): the aerial view LUT pass
 /// that also writes the key LUT (`ATMOSPHERE_KEY_SINGLE`), when the view has its group and the
 /// pipeline is compiled: with the height shadow (and its dynamic offset) whenever the view's AS
 /// pass would run with one, so the key LUT carries the same shadow as the total. `render_sky` reads
@@ -59,7 +59,7 @@ pub fn atmosphere_luts(
         &AtmosphereTransformsOffset,
         &ViewUniformOffset,
         &ViewLightsUniformOffset,
-        // superfargoth patch (own, AS: aerial shadow)
+        // openlands patch (own, AS: aerial shadow)
         Option<&DynamicUniformIndex<GpuAtmosphereHeightShadow>>,
     )>,
     pipelines: Res<AtmosphereLutPipelines>,
@@ -117,7 +117,7 @@ pub fn atmosphere_luts(
     }
 
     if need_static_luts {
-        // superfargoth patch (own, P1b): the combined medium LUTs first (unit LUTs x the live
+        // openlands patch (own, P1b): the combined medium LUTs first (unit LUTs x the live
         // coefficients), so every LUT below samples one texel per lookup like stock Bevy. The
         // key already covers the medium and its scales.
         luts_pass.set_pipeline(medium_lut_pipeline);
@@ -175,9 +175,9 @@ pub fn atmosphere_luts(
 
     // Aerial View LUT
 
-    // superfargoth patch (own, AS: aerial shadow): the shadowed variant when the view has a height
+    // openlands patch (own, AS: aerial shadow): the shadowed variant when the view has a height
     // shadow on the GPU and its pipeline is ready; otherwise the stock pass.
-    // superfargoth patch (own, LSO: light shaft occlusion, A3 key split): first the variant that
+    // openlands patch (own, LSO: light shaft occlusion, A3 key split): first the variant that
     // also writes the key LUT, when the view has light shafts.
     let height_shadow = bind_groups
         .aerial_view_lut_height_shadow
@@ -232,7 +232,7 @@ pub fn atmosphere_luts(
 }
 
 pub fn render_sky(
-    // superfargoth patch (own, U3: sky occluded): a view under water draws neither sky nor aerial
+    // openlands patch (own, U3: sky occluded): a view under water draws neither sky nor aerial
     // perspective (`super::SkyOccluded`).
     view: ViewQuery<
         (
@@ -246,15 +246,15 @@ pub fn render_sky(
             &ViewLightsUniformOffset,
             &RenderSkyPipelineId,
             Option<&MainPassResolutionOverride>,
-            // superfargoth patch (own, LSO: light shaft occlusion)
+            // openlands patch (own, LSO: light shaft occlusion)
             Option<&RenderSkyLightShaftsPipelineId>,
-            // superfargoth patch (own, LSO: light shaft occlusion, A3 key split)
+            // openlands patch (own, LSO: light shaft occlusion, A3 key split)
             Option<&DynamicUniformIndex<GpuAtmosphereHeightShadow>>,
         ),
         bevy_ecs::query::Without<super::SkyOccluded>,
     >,
     pipeline_cache: Res<PipelineCache>,
-    // superfargoth patch (own, LSO: light shaft occlusion, A3 key split)
+    // openlands patch (own, LSO: light shaft occlusion, A3 key split)
     lut_pipelines: Res<AtmosphereLutPipelines>,
     mut ctx: RenderContext,
 ) {
@@ -278,7 +278,7 @@ pub fn render_sky(
         return;
     }; //TODO: warning
 
-    // superfargoth patch (own, LSO: light shaft occlusion): the occluded variant when the view
+    // openlands patch (own, LSO: light shaft occlusion): the occluded variant when the view
     // has its bind group and the pipeline is compiled (A3 key split: and this frame's aerial pass
     // writes the key LUT); otherwise the stock pass.
     let key_lut_written = aerial_view_lut_key_single(

@@ -8,10 +8,10 @@ use bevy::prelude::*;
 use bevy::render::storage::ShaderBuffer;
 use bevy::time::TimeUpdateStrategy;
 use bevy_mesh::MeshTag;
-use sf_coords::WorldPos;
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_wind_bevy::{WindBuffer, WindPlugin};
+use ol_coords::WorldPos;
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_wind_bevy::{WindBuffer, WindPlugin};
 
 use crate::hang::{seed, uniform_scale};
 use crate::*;
@@ -29,7 +29,7 @@ pub(crate) fn kinds(drop: f32, weight: f32) -> String {
 
 pub(crate) fn fill(app: &mut App, text: &str) {
     let mut db = RecordDb::new();
-    sf_cloth::register_kinds(&mut db).unwrap();
+    ol_cloth::register_kinds(&mut db).unwrap();
     let source = db.add_source("test", &[]);
     assert!(apply_record_file(&mut db, source, text, RecordFormat::Ron).unwrap().errors.is_empty());
     assert_eq!(app.world_mut().resource_mut::<ClothLibrary>().0.refill(&db), Vec::<String>::new());

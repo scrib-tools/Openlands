@@ -20,8 +20,8 @@ use mw_script::{
     emit_script, oracle_flags, parse, parse_and_resolve,
 };
 use serde::{Deserialize, Serialize};
-use sf_bake::{BakeError, Baker, Digest, PlanCx, ProductKey, RunCx, Step, Store};
-use sf_records::RecordDb;
+use ol_bake::{BakeError, Baker, Digest, PlanCx, ProductKey, RunCx, Step, Store};
+use ol_records::RecordDb;
 use tes3::esp::{
     Activator, Alchemy, Apparatus, Armor, Birthsign, Bodypart, Book, Class, Clothing, Container, Creature, Dialogue,
     DialogueInfo, Door, Enchanting, Faction, GlobalValue, GlobalVariable, Ingredient, LeveledCreature, LeveledItem,
@@ -276,7 +276,7 @@ impl Step for TranslateStep {
 
 /// Luau bytecode, as the runtime compiles it (optimization level 2, scripting-adapter.md "Compile").
 pub fn compile(source: &str) -> Result<Vec<u8>, String> {
-    sf_script::mlua::chunk::Compiler::new().set_optimization_level(2).compile(source).map_err(|e| e.to_string())
+    ol_script::mlua::chunk::Compiler::new().set_optimization_level(2).compile(source).map_err(|e| e.to_string())
 }
 
 fn table_digest() -> String {
@@ -387,7 +387,7 @@ pub fn register(baker: &mut Baker, corpus: &Arc<ScriptCorpus>) {
     baker.register(TranslateStep { corpus: corpus.clone() }).register(CoverageStep { corpus: corpus.clone() });
 }
 
-/// What `bevyrrowind bake` prints for legacy scripts.
+/// What `scrib bake` prints for legacy scripts.
 pub struct ScriptBakeReport {
     pub report: CorpusReport,
     /// Products that failed to bake (not translation problems: those are in `report`).

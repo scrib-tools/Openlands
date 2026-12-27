@@ -1,5 +1,5 @@
 //! Lock-on shell (combat.md "Lock-on and camera", C1c part 1): the lock press, the candidates
-//! and their line of sight, `sf_combat::update_lock` per tick, and the mirrors.
+//! and their line of sight, `ol_combat::update_lock` per tick, and the mirrors.
 //!
 //! - **Input.** [`LockOnAction`] on a local player's `PlayerControls` context (the host binds it;
 //!   [`spawn_lock_action`]): a press requests `LockRequest::Toggle` from the player's sampler, at
@@ -12,16 +12,16 @@
 //!   target to `Sense::lock_target` (Clip `Turn` windows aim at it), `LockOn` on the owner mirrors
 //!   it for the camera's framing (third person only), and a press with nothing to lock recentres
 //!   the camera that follows the owner.
-//! - Locked locomotion faces the target and strafes (C1c-2, `sf_action`'s step through
+//! - Locked locomotion faces the target and strafes (C1c-2, `ol_action`'s step through
 //!   `LockAim`); the dot on the target is [`crate::marker`].
 //! - **Soft aim** (C4 part, camera.md "First person"): in the same pass, an owner whose attack
-//!   swing is inside its acquire window (`sf_combat::soft_aim_wanted`) picks the nearest
+//!   swing is inside its acquire window (`ol_combat::soft_aim_wanted`) picks the nearest
 //!   candidate in `LockConfig::soft`'s reach and cone around its aim axis (the view in first
 //!   person, else the stick or facing) with line of sight, cast only for candidates in reach;
 //!   [`SoftAim`] carries it to `Sense::soft_target` (the attack's `Turn` windows aim at it).
 //! - **First person** (`Command::face_view`): no hard lock; a held one breaks, presses do nothing.
 //! - Not yet: switching by a stick flick (C4; `LockRequest::Next` already switches). It must ignore the stick while the
-//!   camera's zoom button is held (`sf_camera_bevy::CameraZoomHold`): the stick zooms then.
+//!   camera's zoom button is held (`ol_camera_bevy::CameraZoomHold`): the stick zooms then.
 
 use std::marker::PhantomData;
 
@@ -29,15 +29,15 @@ use bevy_app::{App, FixedUpdate, Plugin, RunFixedMainLoop};
 use bevy_ecs::prelude::*;
 use bevy_enhanced_input::prelude::*;
 use bevy_math::Vec3;
-use sf_action::{LockRequest, MovesetKey, RuleKey, TICK_HZ, TargetId};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionSystems, HeldStop, LockAim, PlayerControls, PlayerInput, SoftAim};
-pub use sf_camera::{BreakReason, LockParams, LockTimers, SoftAimParams};
-use sf_camera::{Candidate, acquire};
-pub use sf_camera_bevy::{LockOn, Lockable};
-use sf_camera_bevy::PlayerCamera;
-use sf_combat::{HurtShape, LockEvent, LockInput, SoftAimInput, soft_aim_axis, soft_aim_wanted, update_lock, update_soft_aim};
-use sf_controller::{GroundProbe, ProbeQuery};
-use sf_coords::WorldPos;
+use ol_action::{LockRequest, MovesetKey, RuleKey, TICK_HZ, TargetId};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionSystems, HeldStop, LockAim, PlayerControls, PlayerInput, SoftAim};
+pub use ol_camera::{BreakReason, LockParams, LockTimers, SoftAimParams};
+use ol_camera::{Candidate, acquire};
+pub use ol_camera_bevy::{LockOn, Lockable};
+use ol_camera_bevy::PlayerCamera;
+use ol_combat::{HurtShape, LockEvent, LockInput, SoftAimInput, soft_aim_axis, soft_aim_wanted, update_lock, update_soft_aim};
+use ol_controller::{GroundProbe, ProbeQuery};
+use ol_coords::WorldPos;
 
 use crate::npc::BladeSweeps;
 use crate::{CombatData, CombatSystems, Combatant};
@@ -86,7 +86,7 @@ pub struct LockConfig {
 
 impl Default for LockConfig {
     fn default() -> Self {
-        Self { params: LockParams::default(), eye_height: 1.5, los_radius: 0.1, soft: SoftAimParams::default(), step_inset: sf_combat::lock::STEP_INSET_M.default_value() }
+        Self { params: LockParams::default(), eye_height: 1.5, los_radius: 0.1, soft: SoftAimParams::default(), step_inset: ol_combat::lock::STEP_INSET_M.default_value() }
     }
 }
 
@@ -96,25 +96,25 @@ impl Default for LockConfig {
 pub struct LockOnAction;
 
 /// Spawns the unbound [`LockOnAction`] on `context` (an entity with `PlayerControls`); the host
-/// binds it, as `sf_action_bevy::spawn_player_actions`' actions.
+/// binds it, as `ol_action_bevy::spawn_player_actions`' actions.
 pub fn spawn_lock_action(commands: &mut Commands, context: Entity) -> Entity {
     commands.spawn((ActionOf::<PlayerControls>::new(context), Action::<LockOnAction>::new())).id()
 }
 
-/// The lock-on with the ground probe `G` for line of sight (the one `sf_action_bevy` uses). Needs
-/// `SfActionPlugin`, `ActionInputPlugin` and a combat plugin (it orders against
+/// The lock-on with the ground probe `G` for line of sight (the one `ol_action_bevy` uses). Needs
+/// `OlActionPlugin`, `ActionInputPlugin` and a combat plugin (it orders against
 /// [`CombatSystems`]).
-pub struct SfLockOnPlugin<G> {
+pub struct OlLockOnPlugin<G> {
     _ground: PhantomData<fn() -> G>,
 }
 
-impl<G> Default for SfLockOnPlugin<G> {
+impl<G> Default for OlLockOnPlugin<G> {
     fn default() -> Self {
         Self { _ground: PhantomData }
     }
 }
 
-impl<G: GroundProbe + Resource> Plugin for SfLockOnPlugin<G> {
+impl<G: GroundProbe + Resource> Plugin for OlLockOnPlugin<G> {
     fn build(&self, app: &mut App) {
         crate::tuning::add(app);
         app.init_resource::<LockConfig>()

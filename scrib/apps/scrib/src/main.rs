@@ -1,4 +1,4 @@
-//! Bevyrrowind command line.
+//! Scrib command line.
 //!
 //! Running with no subcommand launches the game: the world at the new-game start (Seyda Neen,
 //! outside the Census and Excise Office) under the main menu ([`play`]). The subcommands are
@@ -32,16 +32,16 @@ use mw_exterior_bevy::exterior::{ExteriorOptions, Quality};
 use mw_install::{MorrowindInstall, Origin};
 use mw_records::{KindVisitor, LoadedContent};
 use mw_viewers_bevy::view::{Baked, SkinnedView, ViewOptions};
-use sf_diag_bevy::sf_diag::crash;
-use sf_records::{RecordDb, RecordId};
-use sf_ui::setup::{SetupRun, SetupState, SetupWhy};
-use sf_vfs::{DirEntry, Vfs, VfsPath};
+use ol_diag_bevy::ol_diag::crash;
+use ol_records::{RecordDb, RecordId};
+use ol_ui::setup::{SetupRun, SetupState, SetupWhy};
+use ol_vfs::{DirEntry, Vfs, VfsPath};
 
 #[derive(Parser)]
 #[command(version, about)]
 struct Cli {
     /// Morrowind install folder (or its Data Files). Overrides detection,
-    /// including the `BEVYRROWIND_MORROWIND` environment variable.
+    /// including the `SCRIB_MORROWIND` environment variable.
     #[arg(long, global = true)]
     morrowind: Option<PathBuf>,
     /// Mod profile to load (`<user data>/profiles/<name>.toml`; `default`
@@ -49,7 +49,7 @@ struct Cli {
     #[arg(long, global = true, default_value = mw_mods::DEFAULT_PROFILE)]
     profile: String,
     /// User data folder holding `mods/` and `profiles/` (default: the
-    /// `BEVYRROWIND_USER_DATA` environment variable, else `<local data dir>/bevyrrowind`).
+    /// `SCRIB_USER_DATA` environment variable, else `<local data dir>/scrib`).
     #[arg(long, global = true)]
     user_data: Option<PathBuf>,
     /// What a start without a command does first; one start of the program hands it to the next.
@@ -118,7 +118,7 @@ enum Command {
         /// A guide of the same grid (dims, spacing, origin) whose heights replace the plain scale.
         #[arg(long)]
         heights: Option<PathBuf>,
-        /// A height transfer curve params file (e.g. `bevyrrowind/worldgen/x10-heights.toml`) applied after the
+        /// A height transfer curve params file (e.g. `scrib/worldgen/x10-heights.toml`) applied after the
         /// scale: low land by the water, high ground and the deep sea unchanged. Not with `--heights`.
         #[arg(long, conflicts_with = "heights")]
         height_curve: Option<PathBuf>,
@@ -191,7 +191,7 @@ enum Command {
         #[arg(long)]
         streets: Option<PathBuf>,
         /// Temporary scaffold (owner 2026-11-24): trees and shrubs on the placements' garden features, species and
-        /// spacing from this table (e.g. `bevyrrowind/worldgen/town-gardens.toml`; `mw_worldgen::garden`). Needs
+        /// spacing from this table (e.g. `scrib/worldgen/town-gardens.toml`; `mw_worldgen::garden`). Needs
         /// `--guide`.
         #[arg(long)]
         gardens: Option<PathBuf>,
@@ -312,7 +312,7 @@ enum Command {
     },
     /// Cook every model the records reference (meshes + LODs) into the bake cache.
     Bake {
-        /// Cache root (default: `<local data dir>/bevyrrowind/bake`).
+        /// Cache root (default: `<local data dir>/scrib/bake`).
         #[arg(long)]
         cache: Option<PathBuf>,
         /// Look at every product even when nothing changed since the last bake.
@@ -400,7 +400,7 @@ enum Command {
         /// Each file of a folder in a start of the game of its own: slower, and none can lean on what another left behind.
         #[arg(long, conflicts_with = "window")]
         alone: bool,
-        /// Cache root (default: `<local data dir>/bevyrrowind/bake`).
+        /// Cache root (default: `<local data dir>/scrib/bake`).
         #[arg(long)]
         cache: Option<PathBuf>,
     },
@@ -435,7 +435,7 @@ enum Command {
         cache: Option<PathBuf>,
         /// `vanilla` (default) or `smooth` bodies; B toggles live. Smooth is opt-in (owner 2026-10-22).
         #[arg(long, default_value = "vanilla", value_parser = parse_bodies)]
-        bodies: sf_character_bevy::SmoothBodies,
+        bodies: ol_character_bevy::SmoothBodies,
         /// Robes and skirts: `authored` (default) or `robes` (simulated, opt-in).
         #[arg(long, default_value = "authored")]
         cloth: mw_physics::ClothMode,
@@ -539,13 +539,13 @@ struct ViewFlags {
     /// altostratus, cirrus, overcast, storm) over the weather's clouds (their wind stays the
     /// weather's). Default: the weather's. `--off clouds` drops them.
     #[arg(long, value_parser = parse_clouds)]
-    clouds: Option<sf_atmos_bevy::sf_atmos::CloudPreset>,
+    clouds: Option<ol_atmos_bevy::ol_atmos::CloudPreset>,
     /// Exteriors: force a weather everywhere (clear, cloudy, foggy, overcast, rain, thunderstorm,
     /// ashstorm, blight, snow, blizzard, windy, or a mod's preset record id) instead of the
-    /// regions' forecast (M6 WE3, `sf_weather_bevy`).
+    /// regions' forecast (M6 WE3, `ol_weather_bevy`).
     #[arg(long, value_parser = parse_weather)]
     weather: Option<RecordId>,
-    /// Exteriors: fixed aerosol haze (`sf_sky::Weather::haze`; 1 is a pristine Earth sky)
+    /// Exteriors: fixed aerosol haze (`ol_sky::Weather::haze`; 1 is a pristine Earth sky)
     /// instead of the weather's, without the morning curve (weather.md N1).
     #[arg(long)]
     haze: Option<f32>,
@@ -560,7 +560,7 @@ struct ViewFlags {
     /// Exteriors: the sea (M6 W2): `on` (FFT ocean), `scaffold` (old flat sea, A/B), `off`.
     #[arg(long, value_enum)]
     water: Option<WaterMode>,
-    /// Exteriors: 10 m wind speed for the ocean, m/s (scaffold until `sf_wind`; default 7).
+    /// Exteriors: 10 m wind speed for the ocean, m/s (scaffold until `ol_wind`; default 7).
     #[arg(long)]
     water_wind: Option<f32>,
     /// Exteriors: time of day in hours (default 10; a level may set its own).
@@ -575,7 +575,7 @@ struct ViewFlags {
     /// Exteriors: the start level of the graphics preset `sf.graphics_preset`: extremely-low, low, medium,
     /// high (default), ultra (records `sg.*` in the builtin mod; switch live in the options menu's
     /// Graphics page or with `preset <level>`); view distance, shadows, lighting, post, textures,
-    /// effects, water, sky (env `BEVYRROWIND_QUALITY`). Given, it wins over the menu's saved levels.
+    /// effects, water, sky (env `SCRIB_QUALITY`). Given, it wins over the menu's saved levels.
     #[arg(long, value_parser = parse_quality)]
     quality: Option<Quality>,
     /// Texture size cap in texels (largest side of level 0; `0`: none) instead of the quality
@@ -637,7 +637,7 @@ struct ViewFlags {
     /// Characters: `vanilla` (default, owner 2026-10-22; segmented parts as authored) or `smooth`
     /// (opt-in: seams welded, weights blended across joints). B toggles live.
     #[arg(long, default_value = "vanilla", value_parser = parse_bodies)]
-    bodies: sf_character_bevy::SmoothBodies,
+    bodies: ol_character_bevy::SmoothBodies,
     /// Robes and skirts: `authored` (default: their authored skin, as vanilla)
     /// or `robes` (simulated cloth, the opt-in; physics-adapter.md "Cloth").
     #[arg(long, default_value = "authored")]
@@ -654,7 +654,7 @@ struct ViewFlags {
     /// Load every model from its NIF, ignoring cooked meshes.
     #[arg(long)]
     no_baked: bool,
-    /// Bake cache root (default: `<local data dir>/bevyrrowind/bake`).
+    /// Bake cache root (default: `<local data dir>/scrib/bake`).
     #[arg(long)]
     cache: Option<PathBuf>,
     /// Tint cooked models by LOD level (green LOD0, yellow, orange, red, magenta).
@@ -673,7 +673,7 @@ struct ViewFlags {
     /// model itself; body parts use `meshes/base_anim.nif`).
     #[arg(long)]
     skeleton: Option<String>,
-    /// With `--skinned`: play the baked animation graph on an `sf_anim_bevy`
+    /// With `--skinned`: play the baked animation graph on an `ol_anim_bevy`
     /// rig instead of binding to the NIF skeleton (keys: see `anim_view`).
     #[arg(long, requires = "skinned")]
     animate: bool,
@@ -686,10 +686,10 @@ struct ViewFlags {
     /// quality, balanced, performance, ultra-performance; or `off` (MSAA). With
     /// `--rt` it sets the denoiser's (Ray Reconstruction) quality. Default on
     /// Medium and up: auto in builds with DLSS, taa otherwise; Low: off.
-    /// Env: `BEVYRROWIND_DLSS`.
-    #[arg(long, value_parser = sf_sky_bevy::sf_sky::Upscaling::parse)]
-    dlss: Option<sf_sky_bevy::sf_sky::Upscaling>,
-    /// Run an `sf_diag` benchmark scenario (JSON), then exit with its verdict.
+    /// Env: `SCRIB_DLSS`.
+    #[arg(long, value_parser = ol_sky_bevy::ol_sky::Upscaling::parse)]
+    dlss: Option<ol_sky_bevy::ol_sky::Upscaling>,
+    /// Run an `ol_diag` benchmark scenario (JSON), then exit with its verdict.
     /// Reports go to `target/diag/`; the baseline is `baselines/<file>` next
     /// to the scenario.
     #[arg(long)]
@@ -726,10 +726,10 @@ impl ViewFlags {
         let baked = if self.no_baked {
             None
         } else {
-            let store = sf_bake::Store::open(cache_root(self.cache)?)?;
+            let store = ol_bake::Store::open(cache_root(self.cache)?)?;
             let manifest = store.load_manifest(&mw_bake::profile_name(install))?;
             if manifest.products.is_empty() {
-                println!("no baked products for this install (run `bevyrrowind bake`); loading NIFs");
+                println!("no baked products for this install (run `scrib bake`); loading NIFs");
             }
             Some(Baked { store, manifest })
         };
@@ -776,7 +776,7 @@ impl ViewFlags {
             return Err("the exterior streams from bake products; --no-baked is not available".into());
         }
         let render = self.render()?;
-        let store = sf_bake::Store::open(cache_root(self.cache)?)?;
+        let store = ol_bake::Store::open(cache_root(self.cache)?)?;
         let manifest = store.load_manifest(&mw_bake::profile_name(install))?;
         let mut heights = mw_world::terrain::HeightSampler::new(db);
         let placed = matches!(start, StreamStart::Placed { .. });
@@ -806,7 +806,7 @@ impl ViewFlags {
         ]);
         let bench_ground = self.bench_ground;
         let mut perf = Perf::new(&self.perf, self.bench.as_deref(), self.bench_update_baseline, meta, |scenario| {
-            if bench_ground && let sf_diag_bevy::sf_diag::Measure::Path { keyframes, .. } = &mut scenario.measure {
+            if bench_ground && let ol_diag_bevy::ol_diag::Measure::Path { keyframes, .. } = &mut scenario.measure {
                 for k in keyframes {
                     k.position.y += ground(k.position.x, k.position.z);
                 }
@@ -885,17 +885,17 @@ impl ViewFlags {
         let quality = Quality::resolve(self.quality);
         Ok(RenderSettings::new(self.rt, self.dlss, !off.has(Part::Denoiser), quality)?.with_point_shadows(self.lighting.point_shadows).with_sun_cascades(self.lighting.sun_cascades)
             .with_mover_shadows(!off.has(Part::MoverShadows))
-            // F1 is opt-in (`--env BEVYRROWIND_CASCADE_ENCODERS=1`): no win measured with the far-cascade hold on
+            // F1 is opt-in (`--env SCRIB_CASCADE_ENCODERS=1`): no win measured with the far-cascade hold on
             // (ledger perf 2026-11-16, walk 11.42 on vs 11.26 off); `--off cascadeencoders` still forces it off.
             .with_cascade_encoders(
-                std::env::var_os("BEVYRROWIND_CASCADE_ENCODERS").is_some_and(|v| v == "1") && !off.has(Part::CascadeEncoders),
+                std::env::var_os("SCRIB_CASCADE_ENCODERS").is_some_and(|v| v == "1") && !off.has(Part::CascadeEncoders),
             )
             .with_cascade_hold(!off.has(Part::CascadeHold)))
     }
 }
 
 /// MQ21: dev builds re-bake animation in play into this store and profile.
-fn anim_hot_setup(store: &sf_bake::Store, install: &MorrowindInstall) -> Option<mw_bake::anim_hot::HotBakeSetup> {
+fn anim_hot_setup(store: &ol_bake::Store, install: &MorrowindInstall) -> Option<mw_bake::anim_hot::HotBakeSetup> {
     mw_boot_bevy::hot_reload::ENABLED
         .then(|| mw_bake::anim_hot::HotBakeSetup { store: store.clone(), profile: mw_bake::profile_name(install), install: install.clone() })
 }
@@ -905,7 +905,7 @@ enum StreamStart {
     /// An exterior place: its center (x, z) in world meters.
     Exterior(glam::DVec2),
     /// A worldspace with the default eye and target; its ground is not read.
-    Placed { worldspace: sf_world::WorldspaceId, eye: glam::DVec3, target: glam::DVec3 },
+    Placed { worldspace: ol_world::WorldspaceId, eye: glam::DVec3, target: glam::DVec3 },
 }
 
 /// The single-cell viewer's default framing of an interior (eye, target):
@@ -1009,7 +1009,7 @@ fn main() -> ExitCode {
     }
 }
 
-/// Before anything else can die (superfargoth diag.md "Crash report"): `<user data>/crashes`. Only the game itself, as a
+/// Before anything else can die (openlands diag.md "Crash report"): `<user data>/crashes`. Only the game itself, as a
 /// player starts it, is a run whose end the next start is told about; a tool or a test view leaves a report of a panic.
 fn install_crash_report(cli: &Cli) {
     let root = if matches!(cli.command, Some(Command::Playtest { .. })) {
@@ -1025,10 +1025,10 @@ fn install_crash_report(cli: &Cli) {
     scrub.folder(&root.join("saves"), "<saves>", crash::Tail::Nothing);
     crash::install(crash::CrashConfig {
         dir: root.join("crashes"),
-        app: format!("Bevyrrowind {} (commit {})", env!("CARGO_PKG_VERSION"), option_env!("SCRIB_COMMIT").unwrap_or("unknown")),
+        app: format!("Scrib {} (commit {})", env!("CARGO_PKG_VERSION"), option_env!("SCRIB_COMMIT").unwrap_or("unknown")),
         scrub,
         marked: cli.command.is_none(),
-        settings: sf_diag_bevy::crash::defaults(),
+        settings: ol_diag_bevy::crash::defaults(),
     });
 }
 
@@ -1374,7 +1374,7 @@ fn run(cli: Cli) -> Result {
                 editor_only: false,
             };
             let options =
-                flags.options(&install, format!("Bevyrrowind - {path}"), vec![placement], Some([160, 160, 160, 255]))?;
+                flags.options(&install, format!("Scrib - {path}"), vec![placement], Some([160, 160, 160, 255]))?;
             mw_viewers_bevy::view::run(std::sync::Arc::new(vfs), options)
         }
         Command::View { cell, model: false, flags } => {
@@ -1383,7 +1383,7 @@ fn run(cli: Cli) -> Result {
         Command::Character { ids, screenshot, settle, camera, cache, bodies, cloth, walk, drawn, night } => {
             let (vfs, content) = load(&install, false)?;
             let vfs = delight_from_env(&install, vfs, &content.db, cache.clone())?;
-            let store = sf_bake::Store::open(cache_root(cache)?)?;
+            let store = ol_bake::Store::open(cache_root(cache)?)?;
             let manifest = store.load_manifest(&mw_bake::profile_name(&install))?;
             let camera = camera.as_deref().map(parse_camera).transpose()?;
             let options = mw_viewers_bevy::character_view::CharacterViewOptions { ids, screenshot, settle, camera, bodies, cloth, walk, drawn, night };
@@ -1485,7 +1485,7 @@ fn clip_preview(install: &MorrowindInstall, args: ClipPreviewArgs) -> Result {
     }
     let (vfs, content) = load(install, false)?;
     let vfs = delight_from_env(install, vfs, &content.db, cache.clone())?;
-    let store = sf_bake::Store::open(cache_root(cache)?)?;
+    let store = ol_bake::Store::open(cache_root(cache)?)?;
     let manifest = store.load_manifest(&mw_bake::profile_name(install))?;
     let options = ClipPreviewOptions { jobs, npc, camera, out, fps, size, ffmpeg, keep_frames, furniture, at, prop, prop_offset, browse };
     if mw_viewers_bevy::clip_preview::run(std::sync::Arc::new(vfs), std::sync::Arc::new(content.db), store, manifest, options) {
@@ -1513,7 +1513,7 @@ struct DefaultFlags {
 }
 
 /// `vfs` with the packed menu frames (`mw_boot_bevy::ui_frames`) and the de-lit texture layer
-/// unless `BEVYRROWIND_OFF` names `delight` (commands without `--off`).
+/// unless `SCRIB_OFF` names `delight` (commands without `--off`).
 fn delight_from_env(install: &MorrowindInstall, vfs: Vfs, db: &RecordDb, cache: Option<PathBuf>) -> Result<Vfs> {
     let enabled = !Off::from_flags(&[])?.has(Part::Delight);
     let vfs = mw_boot_bevy::ui_frames::mount(vfs, &mw_boot_bevy::ui_frames::sets(db));
@@ -1521,7 +1521,7 @@ fn delight_from_env(install: &MorrowindInstall, vfs: Vfs, db: &RecordDb, cache: 
 }
 
 /// The `bake` command, and the setup screen's work (then without flags, as [`Command::Bake`]'s defaults): `full` looks at every product.
-fn bake(install: &MorrowindInstall, cache: Option<PathBuf>, full: bool, quality: Option<Quality>, set: &[String], tunables: &[PathBuf], progress: &sf_ui::progress::Progress) -> Result {
+fn bake(install: &MorrowindInstall, cache: Option<PathBuf>, full: bool, quality: Option<Quality>, set: &[String], tunables: &[PathBuf], progress: &ol_ui::progress::Progress) -> Result {
     use mw_devtools_bevy::perf::tunables::{USER_FILE_NAME, store_with};
     let store = store_with(&run_overrides(set, tunables, true, None)?)?;
     // The next start reads the user's own file too.
@@ -1589,7 +1589,7 @@ fn play(install: &MorrowindInstall, content: Option<(Vfs, LoadedContent)>) -> Re
 
 /// The flags of a start without any.
 fn default_flags(cache: Option<PathBuf>) -> ViewFlags {
-    ViewFlags { cache, ..DefaultFlags::parse_from(["bevyrrowind"]).flags }
+    ViewFlags { cache, ..DefaultFlags::parse_from(["scrib"]).flags }
 }
 
 /// The game as a player starts it, on its main menu; over `content` when it was read before.
@@ -1606,7 +1606,7 @@ fn play_options(install: &MorrowindInstall, content: Option<(Vfs, LoadedContent)
     let eye = start.pose.pos.to_f64() + glam::DVec3::Y * 0.1;
     let from = StreamStart::Placed { worldspace: start.worldspace.clone(), eye, target: eye + facing * 10.0 };
     println!("new game: {} in {}, at {eye:.1} facing {facing:.2}", start.id, start.worldspace.as_str());
-    let mut options = default_flags(cache).exterior_options(install, &content.db, "Bevyrrowind".to_owned(), from)?;
+    let mut options = default_flags(cache).exterior_options(install, &content.db, "Scrib".to_owned(), from)?;
     options.start_in_main_menu = true;
     if let Some(w) = &mut options.weather {
         w.load_sounds(&content.db, &vfs);
@@ -1645,7 +1645,7 @@ fn view_cell(install: &MorrowindInstall, cell: &str, flags: ViewFlags) -> Result
         let (eye, target) = interior_view(&placements);
         let start = StreamStart::Placed { worldspace: mw_world::ids::worldspace_of(found), eye, target };
         println!("interior {}: streamed view (--single-cell for the single-cell viewer)", found.name);
-        let mut options = flags.exterior_options(install, &content.db, format!("Bevyrrowind - {}", found.name), start)?;
+        let mut options = flags.exterior_options(install, &content.db, format!("Scrib - {}", found.name), start)?;
         if let Some(w) = &mut options.weather {
             w.load_sounds(&content.db, &vfs);
         }
@@ -1658,7 +1658,7 @@ fn view_cell(install: &MorrowindInstall, cell: &str, flags: ViewFlags) -> Result
     }
     println!("{}: {} placements", found.name, placements.len());
     let ambient = found.atmosphere_data.as_ref().map(|a| a.ambient_color);
-    let options = flags.options(install, format!("Bevyrrowind - {}", found.name), placements, ambient)?;
+    let options = flags.options(install, format!("Scrib - {}", found.name), placements, ambient)?;
     mw_viewers_bevy::view::run(std::sync::Arc::new(vfs), options)
 }
 
@@ -1800,7 +1800,7 @@ fn record(db: &RecordDb, kind: &str, id: &str) -> Result {
         fn visit<T: std::fmt::Debug + Send + Sync + 'static>(self) -> Option<String> {
             let entry = self.0.entry::<T>(&self.1)?;
             let history: Vec<String> =
-                entry.history.iter().map(|t| format!("{} ({})", self.0.source(t.source).name, sf_records::describe(t))).collect();
+                entry.history.iter().map(|t| format!("{} ({})", self.0.source(t.source).name, ol_records::describe(t))).collect();
             let value = entry.value.as_ref().map_or_else(|| "<deleted>".to_owned(), |v| format!("{v:#?}"));
             Some(format!("{value}\n\nhistory: {}", history.join(" -> ")))
         }
@@ -1869,11 +1869,11 @@ struct Lighting {
     /// Exterior ambient floor at night, nits (alias of `--set sky.night.ambient_nits=<v>`, live tunable).
     #[arg(long)]
     night_ambient: Option<f32>,
-    /// Point lights casting shadows (the most important, `sf_sky_bevy::shadow_importance`; default by `--quality`;
-    /// env `BEVYRROWIND_POINT_SHADOWS`).
+    /// Point lights casting shadows (the most important, `ol_sky_bevy::shadow_importance`; default by `--quality`;
+    /// env `SCRIB_POINT_SHADOWS`).
     #[arg(long)]
     point_shadows: Option<usize>,
-    /// Sun cascades `COUNT:METERS` instead of the preset's (A/B; env `BEVYRROWIND_SUN_CASCADES`).
+    /// Sun cascades `COUNT:METERS` instead of the preset's (A/B; env `SCRIB_SUN_CASCADES`).
     #[arg(long, value_parser = parse_sun_cascades)]
     sun_cascades: Option<(usize, f32)>,
 }
@@ -1925,18 +1925,18 @@ fn parse_quality(s: &str) -> std::result::Result<Quality, String> {
     Quality::parse(s).ok_or_else(|| format!("unknown quality {s:?}: extremely-low, low, medium, high, ultra"))
 }
 
-/// `--clouds` values (the `sf_atmos` cloud genera).
-fn parse_clouds(s: &str) -> std::result::Result<sf_atmos_bevy::sf_atmos::CloudPreset, String> {
-    sf_atmos_bevy::sf_atmos::CloudPreset::parse(s).ok_or_else(|| {
-        let names: Vec<_> = sf_atmos_bevy::sf_atmos::CloudPreset::ALL.iter().map(|c| c.0).collect();
+/// `--clouds` values (the `ol_atmos` cloud genera).
+fn parse_clouds(s: &str) -> std::result::Result<ol_atmos_bevy::ol_atmos::CloudPreset, String> {
+    ol_atmos_bevy::ol_atmos::CloudPreset::parse(s).ok_or_else(|| {
+        let names: Vec<_> = ol_atmos_bevy::ol_atmos::CloudPreset::ALL.iter().map(|c| c.0).collect();
         format!("unknown clouds {s:?}: {}", names.join(", "))
     })
 }
 
-fn parse_bodies(s: &str) -> std::result::Result<sf_character_bevy::SmoothBodies, String> {
+fn parse_bodies(s: &str) -> std::result::Result<ol_character_bevy::SmoothBodies, String> {
     match s.to_ascii_lowercase().as_str() {
-        "smooth" => Ok(sf_character_bevy::SmoothBodies::Smooth),
-        "vanilla" => Ok(sf_character_bevy::SmoothBodies::Vanilla),
+        "smooth" => Ok(ol_character_bevy::SmoothBodies::Smooth),
+        "vanilla" => Ok(ol_character_bevy::SmoothBodies::Vanilla),
         other => Err(format!("bodies {other:?}: smooth or vanilla")),
     }
 }
@@ -1950,7 +1950,7 @@ fn exterior_start(
     flags: ViewFlags,
 ) -> Result<ExteriorOptions> {
     println!("exterior at {label}: ({:.0}, {:.0}) m", center.x, center.y);
-    let mut options = flags.exterior_options(install, &db, format!("Bevyrrowind - {label}"), StreamStart::Exterior(center))?;
+    let mut options = flags.exterior_options(install, &db, format!("Scrib - {label}"), StreamStart::Exterior(center))?;
     if let Some(w) = &mut options.weather {
         w.load_sounds(&db, vfs);
     }
@@ -1972,7 +1972,7 @@ mod tests {
     use super::*;
 
     fn parse(args: &[&str]) -> Cli {
-        Cli::try_parse_from(std::iter::once("bevyrrowind").chain(args.iter().copied())).expect("parses")
+        Cli::try_parse_from(std::iter::once("scrib").chain(args.iter().copied())).expect("parses")
     }
 
     #[test]
@@ -1992,7 +1992,7 @@ mod tests {
             let Some(Command::View { flags, .. }) = &cli.command else { panic!("view") };
             assert_eq!(flags.quality, Some(Quality::ExtremelyLow), "{spelling}");
         }
-        assert!(Cli::try_parse_from(["bevyrrowind", "view", "-2,-9", "--quality", "epic"]).is_err());
+        assert!(Cli::try_parse_from(["scrib", "view", "-2,-9", "--quality", "epic"]).is_err());
     }
 
     /// BG-546: an update of the game's own files is no reason to stop the player; what the game cannot run with is, and so is "Prepare again".
@@ -2044,12 +2044,12 @@ mod tests {
             let cli = parse(&["--morrowind", "x", "--setup", word]);
             assert_eq!((cli.setup, cli.command.is_none()), (setup, true));
         }
-        assert!(Cli::try_parse_from(["bevyrrowind", "--setup", "maybe"]).is_err());
+        assert!(Cli::try_parse_from(["scrib", "--setup", "maybe"]).is_err());
         assert_eq!(parse(&["info"]).setup, Setup::Look);
         assert!(!Cli::command().render_long_help().to_string().contains("--setup"));
         // What a start hands to the next one parses.
         let args = first_start::restart_args(["--profile".into(), "p".into()], Setup::Skip, Some("a b".as_ref()));
-        let next = Cli::try_parse_from(std::iter::once("bevyrrowind".into()).chain(args)).unwrap_or_else(|e| panic!("{e}"));
+        let next = Cli::try_parse_from(std::iter::once("scrib".into()).chain(args)).unwrap_or_else(|e| panic!("{e}"));
         assert_eq!((next.setup, next.profile.as_str(), next.morrowind), (Setup::Skip, "p", Some("a b".into())));
     }
 
@@ -2075,7 +2075,7 @@ mod tests {
         };
         assert_eq!(md(parse(&["tunables", "--md"])), (true, None, false));
         assert_eq!(md(parse(&["tunables", "--md", "--out", "x.md"])), (true, Some(PathBuf::from("x.md")), false));
-        assert!(Cli::try_parse_from(["bevyrrowind", "tunables", "--out", "x.md"]).is_err());
+        assert!(Cli::try_parse_from(["scrib", "tunables", "--out", "x.md"]).is_err());
         assert_eq!(md(parse(&["tunables", "--json"])), (false, None, true));
         assert!(matches!(parse(&["tunables", "--my"]).command, Some(Command::Tunables { my: true, md: false, json: false, .. })));
     }

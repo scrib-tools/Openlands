@@ -1,7 +1,7 @@
 //! Shader checks without a GPU or a picture (CONTRIBUTING "Tests and visual checks"): the fog
 //! and cloud passes are linked by `wesl` as Bevy's shader cache links them (`bevy_shader`
 //! `shader_cache.rs`; the vendored `bevy_pbr` / `bevy_render` / `bevy_core_pipeline` modules)
-//! and validated by naga. The resolver follows `sf_surface_bevy`'s `shader_tests.rs`.
+//! and validated by naga. The resolver follows `ol_surface_bevy`'s `shader_tests.rs`.
 
 use std::borrow::Cow;
 use std::path::PathBuf;
@@ -34,7 +34,7 @@ impl Files {
         let crates = PathBuf::from(CRATE).join("..");
         match package {
             "bevy_pbr" | "bevy_render" | "bevy_core_pipeline" => Some(crates.join("../vendor").join(package).join("src")),
-            "sf_atmos_bevy" => Some(PathBuf::from(CRATE).join("src")),
+            "ol_atmos_bevy" => Some(PathBuf::from(CRATE).join("src")),
             _ => None,
         }
     }
@@ -102,7 +102,7 @@ fn compile(module: &str, defs: &[&str]) -> Result<String, String> {
 /// patch (webgpu-tools/wesl-rs#320) and whatever release replaces it.
 #[test]
 fn a_shader_links_to_the_same_wgsl_every_time() {
-    for module in ["sf_atmos_bevy::shaders::cloud_trace", "sf_atmos_bevy::shaders::froxel_inject", "sf_atmos_bevy::shaders::fog_light"] {
+    for module in ["ol_atmos_bevy::shaders::cloud_trace", "ol_atmos_bevy::shaders::froxel_inject", "ol_atmos_bevy::shaders::fog_light"] {
         let first = compile(module, &[]).unwrap_or_else(|e| panic!("{e}"));
         for run in 1..16 {
             let again = compile(module, &[]).unwrap_or_else(|e| panic!("{e}"));
@@ -117,12 +117,12 @@ fn a_shader_links_to_the_same_wgsl_every_time() {
 fn fog_passes_compile_and_read_the_view_ambient() {
     let mut failures = Vec::new();
     let jobs: [(&str, &[&str], bool); 6] = [
-        ("sf_atmos_bevy::shaders::fog_light", &[], true),
-        ("sf_atmos_bevy::shaders::cloud_composite", &[], false),
-        ("sf_atmos_bevy::shaders::cloud_composite", &["MULTISAMPLED"], false),
-        ("sf_atmos_bevy::shaders::cloud_trace", &[], true),
-        ("sf_atmos_bevy::shaders::cloud_trace", &["MULTISAMPLED"], true),
-        ("sf_atmos_bevy::shaders::froxel_inject", &[], false),
+        ("ol_atmos_bevy::shaders::fog_light", &[], true),
+        ("ol_atmos_bevy::shaders::cloud_composite", &[], false),
+        ("ol_atmos_bevy::shaders::cloud_composite", &["MULTISAMPLED"], false),
+        ("ol_atmos_bevy::shaders::cloud_trace", &[], true),
+        ("ol_atmos_bevy::shaders::cloud_trace", &["MULTISAMPLED"], true),
+        ("ol_atmos_bevy::shaders::froxel_inject", &[], false),
     ];
     for (module, defs, reads_ambient) in jobs {
         match compile(module, defs) {
@@ -140,9 +140,9 @@ fn fog_passes_compile_and_read_the_view_ambient() {
 fn cloud_history_passes_compile() {
     let mut failures = Vec::new();
     let jobs: [(&str, &[&str], &[&str]); 3] = [
-        ("sf_atmos_bevy::shaders::cloud_resolve", &[], &[".history_weight", ".clip_gamma"]),
-        ("sf_atmos_bevy::shaders::cloud_trace", &[], &["blue_noise"]),
-        ("sf_atmos_bevy::shaders::cloud_trace", &["MULTISAMPLED"], &["blue_noise"]),
+        ("ol_atmos_bevy::shaders::cloud_resolve", &[], &[".history_weight", ".clip_gamma"]),
+        ("ol_atmos_bevy::shaders::cloud_trace", &[], &["blue_noise"]),
+        ("ol_atmos_bevy::shaders::cloud_trace", &["MULTISAMPLED"], &["blue_noise"]),
     ];
     for (module, defs, reads) in jobs {
         match compile(module, defs) {
@@ -158,7 +158,7 @@ fn cloud_history_passes_compile() {
 #[test]
 fn cloud_fog_split_compiles() {
     let mut failures = Vec::new();
-    for module in ["sf_atmos_bevy::shaders::cloud_composite", "sf_atmos_bevy::shaders::cloud_trace"] {
+    for module in ["ol_atmos_bevy::shaders::cloud_composite", "ol_atmos_bevy::shaders::cloud_trace"] {
         for defs in [&[][..], &["MULTISAMPLED"][..]] {
             match compile(module, defs) {
                 Ok(wgsl) if !wgsl.contains(".cloud_fog") => failures.push(format!("{module} {defs:?}: never reads cloud_fog")),
@@ -178,11 +178,11 @@ fn fog_bank_edges_compile_and_keep_the_layout() {
     use bevy_render::render_resource::ShaderType;
     let mut failures = Vec::new();
     let jobs: [(&str, &[&str]); 5] = [
-        ("sf_atmos_bevy::shaders::cloud_trace", &[]),
-        ("sf_atmos_bevy::shaders::cloud_trace", &["MULTISAMPLED"]),
-        ("sf_atmos_bevy::shaders::cloud_resolve", &[]),
-        ("sf_atmos_bevy::shaders::cloud_composite", &[]),
-        ("sf_atmos_bevy::shaders::cloud_composite", &["MULTISAMPLED"]),
+        ("ol_atmos_bevy::shaders::cloud_trace", &[]),
+        ("ol_atmos_bevy::shaders::cloud_trace", &["MULTISAMPLED"]),
+        ("ol_atmos_bevy::shaders::cloud_resolve", &[]),
+        ("ol_atmos_bevy::shaders::cloud_composite", &[]),
+        ("ol_atmos_bevy::shaders::cloud_composite", &["MULTISAMPLED"]),
     ];
     for (module, defs) in jobs {
         match compile(module, defs) {
@@ -193,7 +193,7 @@ fn fog_bank_edges_compile_and_keep_the_layout() {
     }
     assert!(failures.is_empty(), "{}", failures.join("\n\n"));
 
-    let wgsl = compile("sf_atmos_bevy::shaders::cloud_composite", &[]).expect("compiles");
+    let wgsl = compile("ol_atmos_bevy::shaders::cloud_composite", &[]).expect("compiles");
     let module = naga::front::wgsl::parse_str(&wgsl).expect("parses");
     let span_with = |member: &str| {
         module.types.iter().find_map(|(_, ty)| match &ty.inner {
@@ -217,32 +217,32 @@ fn clouds_up_to_the_nearest_surface_compile() {
         ("cloud_composite", &["MULTISAMPLED"], "cloud_near"),
     ];
     for (module, defs, reads) in jobs {
-        let wgsl = compile(&format!("sf_atmos_bevy::shaders::{module}"), defs).unwrap_or_else(|e| panic!("{e}"));
+        let wgsl = compile(&format!("ol_atmos_bevy::shaders::{module}"), defs).unwrap_or_else(|e| panic!("{e}"));
         assert!(wgsl.contains(".near_edges") && wgsl.contains(reads), "{module} {defs:?}: not behind the switch or never reads {reads}");
     }
 }
 
 /// Pre-exposure (exposure-tonemap.md slice 1): the cloud and froxel histories store exposed light, so
-/// each reader multiplies what it reads by `history_exposure` (`sf_atmos::StoredExposure`).
+/// each reader multiplies what it reads by `history_exposure` (`ol_atmos::StoredExposure`).
 #[test]
 fn histories_rescale_to_this_frames_exposure() {
     for (module, read) in [("cloud_resolve", "clouds.history_exposure"), ("froxel_inject", "fx.history_exposure")] {
-        let wgsl = compile(&format!("sf_atmos_bevy::shaders::{module}"), &[]).expect("compiles");
+        let wgsl = compile(&format!("ol_atmos_bevy::shaders::{module}"), &[]).expect("compiles");
         assert!(wgsl.contains(read), "{module} never reads {read}");
     }
 }
 
 /// The froxel history clip (FOG-CLAMP): the inject compiles and reads `flags`, its workgroup is
-/// `sf_atmos::froxel::INJECT_GROUP` square (the dispatch's tile math), and the WGSL `Froxels`
+/// `ol_atmos::froxel::INJECT_GROUP` square (the dispatch's tile math), and the WGSL `Froxels`
 /// keeps the size of its Rust mirror (`FroxelUniform`).
 #[test]
 fn froxel_clamp_compiles_and_keeps_the_layout() {
     use bevy_render::render_resource::ShaderType;
-    let wgsl = compile("sf_atmos_bevy::shaders::froxel_inject", &[]).expect("compiles");
+    let wgsl = compile("ol_atmos_bevy::shaders::froxel_inject", &[]).expect("compiles");
     assert!(wgsl.contains(".flags"), "the inject never reads flags");
     let module = naga::front::wgsl::parse_str(&wgsl).expect("parses");
     let inject = module.entry_points.iter().find(|e| e.name == "inject").expect("inject entry point");
-    let g = sf_atmos::froxel::INJECT_GROUP;
+    let g = ol_atmos::froxel::INJECT_GROUP;
     assert_eq!(inject.workgroup_size, [g, g, 1], "workgroup vs INJECT_GROUP");
     let span = module.types.iter().find_map(|(_, ty)| match &ty.inner {
         naga::TypeInner::Struct { members, span } if members.iter().any(|m| m.name.as_deref() == Some("shadow_light")) => Some(u64::from(*span)),
@@ -258,7 +258,7 @@ fn froxel_clamp_compiles_and_keeps_the_layout() {
 fn storm_shape_compiles() {
     let mut failures = Vec::new();
     for defs in [&[][..], &["MULTISAMPLED"][..]] {
-        match compile("sf_atmos_bevy::shaders::cloud_trace", defs) {
+        match compile("ol_atmos_bevy::shaders::cloud_trace", defs) {
             Ok(wgsl) => failures.extend(
                 [".storm_shape", ".storm_edge_m", ".storm_edge_noise_m", ".storm_ground", ".storm_band_m", "far_weather_shaped", "far_weather("]
                     .iter()
@@ -278,9 +278,9 @@ fn storm_shape_compiles() {
 fn storm_cloud_shape_compiles() {
     let mut failures = Vec::new();
     let jobs: [(&str, &[&str]); 3] = [
-        ("sf_atmos_bevy::shaders::cloud_trace", &[]),
-        ("sf_atmos_bevy::shaders::cloud_trace", &["MULTISAMPLED"]),
-        ("sf_atmos_bevy::shaders::cloud_shadow", &[]),
+        ("ol_atmos_bevy::shaders::cloud_trace", &[]),
+        ("ol_atmos_bevy::shaders::cloud_trace", &["MULTISAMPLED"]),
+        ("ol_atmos_bevy::shaders::cloud_shadow", &[]),
     ];
     for (module, defs) in jobs {
         match compile(module, defs) {
@@ -301,7 +301,7 @@ fn storm_cloud_shape_compiles() {
 /// validates (the layout is `froxel_clamp_compiles_and_keeps_the_layout`'s).
 #[test]
 fn froxel_far_shadow_reads_its_tunables() {
-    let wgsl = compile("sf_atmos_bevy::shaders::froxel_inject", &[]).unwrap_or_else(|e| panic!("{e}"));
+    let wgsl = compile("ol_atmos_bevy::shaders::froxel_inject", &[]).unwrap_or_else(|e| panic!("{e}"));
     assert!(wgsl.contains(".far_vis") && wgsl.contains(".far_fade"), "far_visibility reads the uniform");
     assert!(!wgsl.contains("FAR_PENUMBRA") && !wgsl.contains("FAR_BIAS"), "no bare far-shadow consts");
 }
@@ -328,11 +328,11 @@ fn light_shaft_passes_compile_and_keep_the_layout() {
     use bevy_render::render_resource::ShaderType;
     let mut failures = Vec::new();
     for (module, defs, entry) in [
-        ("sf_atmos_bevy::shaders::shafts_mask", &[][..], "fn mask"),
-        ("sf_atmos_bevy::shaders::shafts_mask", &["MULTISAMPLED"][..], "fn mask"),
-        ("sf_atmos_bevy::shaders::shafts_blur", &[][..], "fn blur"),
-        ("sf_atmos_bevy::shaders::shafts_bloom", &[][..], "fn source"),
-        ("sf_atmos_bevy::shaders::shafts_bloom", &["MULTISAMPLED"][..], "fn source"),
+        ("ol_atmos_bevy::shaders::shafts_mask", &[][..], "fn mask"),
+        ("ol_atmos_bevy::shaders::shafts_mask", &["MULTISAMPLED"][..], "fn mask"),
+        ("ol_atmos_bevy::shaders::shafts_blur", &[][..], "fn blur"),
+        ("ol_atmos_bevy::shaders::shafts_bloom", &[][..], "fn source"),
+        ("ol_atmos_bevy::shaders::shafts_bloom", &["MULTISAMPLED"][..], "fn source"),
     ] {
         match compile(module, defs) {
             Ok(wgsl) if !wgsl.contains(entry) => failures.push(format!("{module} {defs:?}: no {entry}")),
@@ -358,9 +358,9 @@ fn light_shaft_bloom_compiles_and_keeps_the_layout() {
     use bevy_render::render_resource::ShaderType;
     let mut failures = Vec::new();
     for (module, defs, entry) in [
-        ("sf_atmos_bevy::shaders::shafts_bloom", &[][..], "fn source"),
-        ("sf_atmos_bevy::shaders::shafts_bloom", &["MULTISAMPLED"][..], "fn source"),
-        ("sf_atmos_bevy::shaders::shafts_apply", &[][..], "fn apply"),
+        ("ol_atmos_bevy::shaders::shafts_bloom", &[][..], "fn source"),
+        ("ol_atmos_bevy::shaders::shafts_bloom", &["MULTISAMPLED"][..], "fn source"),
+        ("ol_atmos_bevy::shaders::shafts_apply", &[][..], "fn apply"),
     ] {
         match compile(module, defs) {
             Ok(wgsl) if !wgsl.contains(entry) => failures.push(format!("{module} {defs:?}: no {entry}")),
@@ -385,7 +385,7 @@ fn light_shaft_bloom_compiles_and_keeps_the_layout() {
 fn composite_reads_the_light_shaft_occlusion() {
     use bevy_render::render_resource::ShaderType;
     for defs in [&[][..], &["MULTISAMPLED"][..]] {
-        let wgsl = compile("sf_atmos_bevy::shaders::cloud_composite", defs).unwrap_or_else(|e| panic!("{e}"));
+        let wgsl = compile("ol_atmos_bevy::shaders::cloud_composite", defs).unwrap_or_else(|e| panic!("{e}"));
         assert!(wgsl.contains("shaft_occlusion") && wgsl.contains("light_shafts_occlusion"), "{defs:?}: the sun term is masked");
         let (names, size) = struct_layout(&wgsl, "LightShafts");
         assert_eq!(names, ["light_dir", "darkness", "lobe_g", "sky_distance"], "field order = GpuAtmosphereLightShafts");
@@ -433,7 +433,7 @@ fn render_sky_compiles_with_and_without_the_light_shaft_occlusion() {
 /// `Froxels` layout is `froxel_clamp_compiles_and_keeps_the_layout`'s).
 #[test]
 fn froxel_inject_imports_the_shared_sun_visibility() {
-    let wgsl = compile("sf_atmos_bevy::shaders::froxel_inject", &[]).unwrap_or_else(|e| panic!("{e}"));
+    let wgsl = compile("ol_atmos_bevy::shaders::froxel_inject", &[]).unwrap_or_else(|e| panic!("{e}"));
     for name in ["SunShadowMaps", "csm_visibility", "far_visibility", "cloud_visibility", "sun_visibility"] {
         assert!(wgsl.contains(name), "the inject uses {name}");
     }
@@ -459,10 +459,10 @@ fn sun_visibility_passes_compile_and_keep_the_layout() {
     let rust_size = crate::sun_visibility::SunVisUniform::min_size().get();
     let mut failures = Vec::new();
     for (module, defs, needs) in [
-        ("sf_atmos_bevy::shaders::sun_vis_march", &[][..], &["fn march", "sun_visibility(", "sample_density_lut", "fog_depths", "sample_count(", "sv.adaptive", "ray_span(", "cloud_term(", "sv.sky_reach", "sv.cloud_mean"][..]),
-        ("sf_atmos_bevy::shaders::sun_vis_march", &["MULTISAMPLED"][..], &["fn march", "texture_depth_multisampled_2d"][..]),
+        ("ol_atmos_bevy::shaders::sun_vis_march", &[][..], &["fn march", "sun_visibility(", "sample_density_lut", "fog_depths", "sample_count(", "sv.adaptive", "ray_span(", "cloud_term(", "sv.sky_reach", "sv.cloud_mean"][..]),
+        ("ol_atmos_bevy::shaders::sun_vis_march", &["MULTISAMPLED"][..], &["fn march", "texture_depth_multisampled_2d"][..]),
         // BG-291: the resolve keeps the texel's scene distance and tests the history texel's kind.
-        ("sf_atmos_bevy::shaders::sun_vis_resolve", &[][..], &["fn resolve", "clip_history2", "textureLoad(history", "vec4(value, c.z, 1.0)"][..]),
+        ("ol_atmos_bevy::shaders::sun_vis_resolve", &[][..], &["fn resolve", "clip_history2", "textureLoad(history", "vec4(value, c.z, 1.0)"][..]),
     ] {
         match compile(module, defs) {
             Ok(wgsl) => {
@@ -489,7 +489,7 @@ fn sun_visibility_passes_compile_and_keep_the_layout() {
 fn composite_reads_the_sun_visibility() {
     use bevy_render::render_resource::ShaderType;
     for defs in [&[][..], &["MULTISAMPLED"][..]] {
-        let wgsl = compile("sf_atmos_bevy::shaders::cloud_composite", defs).unwrap_or_else(|e| panic!("{e}"));
+        let wgsl = compile("ol_atmos_bevy::shaders::cloud_composite", defs).unwrap_or_else(|e| panic!("{e}"));
         assert!(wgsl.contains("sun_vis_texture"), "{defs:?}: the fog's sun term reads the pass");
         assert!(wgsl.contains("shaft_occlusion"), "{defs:?}: the LSO arm stays");
         // BG-291: both reads go through the kind-aware taps.
@@ -506,15 +506,15 @@ fn composite_reads_the_sun_visibility() {
 
 /// CL-2 (clouds.md Design 2): the cloudscape density links into the trace and the shadow map (both
 /// MSAA variants), reads its uniform switch, curl and functions; the WESL genus knots are
-/// `sf_atmos::density2`'s (the twin), and the skip threshold its `FINE_SKIP`.
+/// `ol_atmos::density2`'s (the twin), and the skip threshold its `FINE_SKIP`.
 #[test]
 fn cloud_density_v2_compiles_and_keeps_the_twin() {
-    use sf_atmos::forms::{ALIGNED_SPREAD, FORM_COLUMNS, FORM_LAYERS, FORM_SIZE, GROWTH, MIN_SCALE};
+    use ol_atmos::forms::{ALIGNED_SPREAD, FORM_COLUMNS, FORM_LAYERS, FORM_SIZE, GROWTH, MIN_SCALE};
     let mut failures = Vec::new();
     let jobs: [(&str, &[&str], &[&str]); 3] = [
-        ("sf_atmos_bevy::shaders::cloud_trace", &[], &[".noise_v2", "cloud_base", "anvil_exponent", ".genus_extra", "erode_octave", "sharpen", "curl_texture", ".octave_weights", ".lod_base", ".lod_offsets", "form_texture", ".form_slots", ".form_cells", ".form_own", ".form_own_look"]),
-        ("sf_atmos_bevy::shaders::cloud_trace", &["MULTISAMPLED"], &[".noise_v2", "sharpen"]),
-        ("sf_atmos_bevy::shaders::cloud_shadow", &[], &[".noise_v2", ".shadow_softness", ".shadow2_steps", "cloud_base", "form_texture"]),
+        ("ol_atmos_bevy::shaders::cloud_trace", &[], &[".noise_v2", "cloud_base", "anvil_exponent", ".genus_extra", "erode_octave", "sharpen", "curl_texture", ".octave_weights", ".lod_base", ".lod_offsets", "form_texture", ".form_slots", ".form_cells", ".form_own", ".form_own_look"]),
+        ("ol_atmos_bevy::shaders::cloud_trace", &["MULTISAMPLED"], &[".noise_v2", "sharpen"]),
+        ("ol_atmos_bevy::shaders::cloud_shadow", &[], &[".noise_v2", ".shadow_softness", ".shadow2_steps", "cloud_base", "form_texture"]),
     ];
     for (module, defs, reads) in jobs {
         match compile(module, defs) {
@@ -527,15 +527,15 @@ fn cloud_density_v2_compiles_and_keeps_the_twin() {
     let common = include_str!("shaders/cloud_common.wesl");
     let vec4 = |k: [f32; 4]| format!("vec4({:?}, {:?}, {:?}, {:?})", k[0], k[1], k[2], k[3]);
     for (name, knots) in [
-        ("PROFILE_STRATUS", sf_atmos::density2::PROFILE_STRATUS),
-        ("PROFILE_STRATOCUMULUS", sf_atmos::density2::PROFILE_STRATOCUMULUS),
-        ("PROFILE_CUMULUS", sf_atmos::density2::PROFILE_CUMULUS),
+        ("PROFILE_STRATUS", ol_atmos::density2::PROFILE_STRATUS),
+        ("PROFILE_STRATOCUMULUS", ol_atmos::density2::PROFILE_STRATOCUMULUS),
+        ("PROFILE_CUMULUS", ol_atmos::density2::PROFILE_CUMULUS),
     ] {
         assert!(common.contains(&vec4(knots)), "cloud_profile carries {name} {}", vec4(knots));
     }
     let density = include_str!("shaders/cloud_density.wesl");
-    assert!(density.contains(&format!("bm <= {:?}", sf_atmos::density2::FINE_SKIP)), "FINE_SKIP twin");
-    let [lo, _] = sf_atmos::density2::ANVIL_BAND;
+    assert!(density.contains(&format!("bm <= {:?}", ol_atmos::density2::FINE_SKIP)), "FINE_SKIP twin");
+    let [lo, _] = ol_atmos::density2::ANVIL_BAND;
     assert!(common.contains(&format!("(h - {lo:?}) / 0.1")), "ANVIL_BAND twin (CL-7 anvil)");
     for twin in [
         format!("layer < {FORM_LAYERS}u"),
@@ -552,19 +552,19 @@ fn cloud_density_v2_compiles_and_keeps_the_twin() {
 }
 
 /// CL-4/5: the v2 lighting links into the trace (both MSAA variants) and reads its knobs, the
-/// irradiance pass links and validates, and its altitudes and quadrature are `sf_atmos::light2`'s.
+/// irradiance pass links and validates, and its altitudes and quadrature are `ol_atmos::light2`'s.
 #[test]
 fn cloud_lighting_v2_compiles_and_keeps_the_twin() {
     let mut failures = Vec::new();
     let jobs: [(&str, &[&str], &[&str]); 4] = [
         (
-            "sf_atmos_bevy::shaders::cloud_trace",
+            "ol_atmos_bevy::shaders::cloud_trace",
             &[],
             &["cloud_irradiance", ".light_step0", ".crease", ".ambient_scale", ".powder_depth", ".silver_strong", "beer3", "in_scatter"],
         ),
-        ("sf_atmos_bevy::shaders::cloud_trace", &["MULTISAMPLED"], &["cloud_irradiance", "beer3"]),
-        ("sf_atmos_bevy::shaders::cloud_irradiance", &[], &["fn irradiance", "raymarch_atmosphere", "airglow"]),
-        ("sf_atmos_bevy::shaders::cloud_irradiance_sum", &[], &["fn irradiance_sum", "textureLoad"]),
+        ("ol_atmos_bevy::shaders::cloud_trace", &["MULTISAMPLED"], &["cloud_irradiance", "beer3"]),
+        ("ol_atmos_bevy::shaders::cloud_irradiance", &[], &["fn irradiance", "raymarch_atmosphere", "airglow"]),
+        ("ol_atmos_bevy::shaders::cloud_irradiance_sum", &[], &["fn irradiance_sum", "textureLoad"]),
     ];
     for (module, defs, reads) in jobs {
         match compile(module, defs) {
@@ -574,9 +574,9 @@ fn cloud_lighting_v2_compiles_and_keeps_the_twin() {
     }
     assert!(failures.is_empty(), "{}", failures.join("\n\n"));
     let irr = include_str!("shaders/cloud_irradiance.wesl");
-    let [bottom, top] = sf_atmos::light2::IRRADIANCE_HEIGHTS_M;
+    let [bottom, top] = ol_atmos::light2::IRRADIANCE_HEIGHTS_M;
     assert!(irr.contains(&format!("select({top:?}, {bottom:?},")), "the pass's altitudes are IRRADIANCE_HEIGHTS_M");
-    assert!(irr.contains(&format!("DIRECTIONS: u32 = {}u", sf_atmos::light2::IRRADIANCE_DIRECTIONS)), "IRRADIANCE_DIRECTIONS twin");
+    assert!(irr.contains(&format!("DIRECTIONS: u32 = {}u", ol_atmos::light2::IRRADIANCE_DIRECTIONS)), "IRRADIANCE_DIRECTIONS twin");
 }
 
 /// BG-16: the translucent media pass links and validates, reads the composite's fog column, the
@@ -584,7 +584,7 @@ fn cloud_lighting_v2_compiles_and_keeps_the_twin() {
 /// block and slice (`render.rs` `MEDIA_GROUP`); the composite fogs through the same shared column.
 #[test]
 fn translucent_media_compiles_and_shares_the_fog_column() {
-    let wgsl = compile("sf_atmos_bevy::shaders::translucent_media", &[]).unwrap_or_else(|e| panic!("{e}"));
+    let wgsl = compile("ol_atmos_bevy::shaders::translucent_media", &[]).unwrap_or_else(|e| panic!("{e}"));
     for read in ["fog_column(", "froxel_fog(", "sample_aerial_view_lut", "sample_transmittance_lut_segment", "apply_hdr_ceiling", ".far_media", "textureLoad(scene_depth", "workgroupBarrier", "clouds_at(", "sun_vis_at(", "textureStore"] {
         assert!(wgsl.contains(read), "translucent_media never reads {read}");
     }
@@ -592,7 +592,7 @@ fn translucent_media_compiles_and_shares_the_fog_column() {
     let entry = module.entry_points.iter().find(|e| e.name == "media").expect("media entry point");
     assert_eq!(entry.workgroup_size, [crate::render::MEDIA_GROUP, crate::render::MEDIA_GROUP, 1], "workgroup vs MEDIA_GROUP");
     for defs in [&[][..], &["MULTISAMPLED"][..]] {
-        let composite = compile("sf_atmos_bevy::shaders::cloud_composite", defs).unwrap_or_else(|e| panic!("{e}"));
+        let composite = compile("ol_atmos_bevy::shaders::cloud_composite", defs).unwrap_or_else(|e| panic!("{e}"));
         assert!(composite.contains("fog_column("), "the composite fogs through the shared column {defs:?}");
     }
 }
@@ -601,20 +601,20 @@ fn translucent_media_compiles_and_shares_the_fog_column() {
 /// links, and the trace adds it to the cloud colour on the old path only.
 #[test]
 fn far_weather_has_one_reader_and_leaves_the_cloud_colour() {
-    let march = compile("sf_atmos_bevy::shaders::far_weather_march", &[]).unwrap_or_else(|e| panic!("{e}"));
+    let march = compile("ol_atmos_bevy::shaders::far_weather_march", &[]).unwrap_or_else(|e| panic!("{e}"));
     let (shape, depth) = (march.contains("storm_point"), march.contains("texture_depth"));
     assert!(shape && !depth, "the march takes the storm shape ({shape}) and no scene depth (reads one: {depth})");
     let module = naga::front::wgsl::parse_str(&march).expect("parses");
     assert_eq!(module.entry_points.iter().find(|e| e.name == "march").expect("march").workgroup_size, [crate::render::MEDIA_GROUP, crate::render::MEDIA_GROUP, 1]);
     for shader in ["translucent_media", "cloud_composite"] {
-        let wgsl = compile(&format!("sf_atmos_bevy::shaders::{shader}"), &[]).unwrap_or_else(|e| panic!("{e}"));
+        let wgsl = compile(&format!("ol_atmos_bevy::shaders::{shader}"), &[]).unwrap_or_else(|e| panic!("{e}"));
         assert!(wgsl.matches("medium_to(").count() >= 3, "{shader}: the column to the surface and to the cloud");
         let source = if shader == "cloud_composite" { include_str!("shaders/cloud_composite.wesl") } else { include_str!("shaders/translucent_media.wesl") };
         assert!(!source.contains("far_weather_at(") && !source.contains(" fog_column("), "{shader} reads past the shared function");
     }
     let trace = include_str!("shaders/cloud_trace.wesl");
     assert!(trace.contains("let far_on = clouds.far_weather == 1u && clouds_on;") && trace.matches("clouds.far_weather").count() == 1, "the trace keeps the old path only");
-    let t0 = format!("FAR_T0: f32 = {:?};", sf_atmos::storm::STORM_T0);
+    let t0 = format!("FAR_T0: f32 = {:?};", ol_atmos::storm::STORM_T0);
     assert!(include_str!("shaders/far_weather.wesl").contains(&t0), "{t0}");
 }
 
@@ -623,21 +623,21 @@ fn far_weather_has_one_reader_and_leaves_the_cloud_colour() {
 #[test]
 fn every_fog_reader_takes_the_valley_fog() {
     use bevy_render::render_resource::ShaderType;
-    let map = compile("sf_atmos_bevy::shaders::fog_map", &[]).unwrap_or_else(|e| panic!("{e}"));
-    let march = compile("sf_atmos_bevy::shaders::valley_march", &[]).unwrap_or_else(|e| panic!("{e}"));
+    let map = compile("ol_atmos_bevy::shaders::fog_map", &[]).unwrap_or_else(|e| panic!("{e}"));
+    let march = compile("ol_atmos_bevy::shaders::valley_march", &[]).unwrap_or_else(|e| panic!("{e}"));
     assert!(march.contains("valley_segment(") && !march.contains("texture_depth"), "closed segments, no scene depth");
     assert_eq!(struct_layout(&map, "FogMap").1, crate::fog_map::FogMapUniform::min_size().get(), "FogMap layout");
     assert_eq!(struct_layout(&march, "ValleyMarch").1, crate::fog_map::ValleyMarchUniform::min_size().get(), "ValleyMarch layout");
-    assert_eq!(2 * 3 + 1, sf_atmos::valley_fog::SPREAD_TAPS);
+    assert_eq!(2 * 3 + 1, ol_atmos::valley_fog::SPREAD_TAPS);
     assert!(include_str!("shaders/fog_map.wesl").contains("HALF_TAPS: i32 = 3;"), "SPREAD_TAPS twin");
-    assert!(include_str!("shaders/fog_map.wesl").contains(&format!("FOG_LAYER: i32 = {};", sf_weather::MAP_LAYERS - 1)), "layer E");
+    assert!(include_str!("shaders/fog_map.wesl").contains(&format!("FOG_LAYER: i32 = {};", ol_weather::MAP_LAYERS - 1)), "layer E");
     for (shader, reader) in [("cloud_composite", "valley_read("), ("translucent_media", "valley_read("), ("sun_vis_march", "valley_read("), ("froxel_inject", "valley_density(")] {
-        let wgsl = compile(&format!("sf_atmos_bevy::shaders::{shader}"), &[]).unwrap_or_else(|e| panic!("{shader}: {e}"));
+        let wgsl = compile(&format!("ol_atmos_bevy::shaders::{shader}"), &[]).unwrap_or_else(|e| panic!("{shader}: {e}"));
         assert!(wgsl.matches(reader).count() >= 2, "{shader} never takes the valley fog");
     }
 }
 
-/// The GPU side of the guard `sf_atmos::translucent` `blended_and_solid_get_the_same_medium`: both
+/// The GPU side of the guard `ol_atmos::translucent` `blended_and_solid_get_the_same_medium`: both
 /// passes call the shared fog column with a computed bank ratio (never a literal) and put the clouds
 /// in it with the shared function; the media pass marches the banks and reads clouds and sun.
 #[test]
@@ -651,7 +651,7 @@ fn blended_and_solid_surfaces_share_the_medium() {
         }
         assert!(source.contains("= cloud_in_fog(full, front, "), "{file}: the clouds sit in the shared column");
     }
-    let wgsl = compile("sf_atmos_bevy::shaders::translucent_media", &[]).unwrap_or_else(|e| panic!("{e}"));
+    let wgsl = compile("ol_atmos_bevy::shaders::translucent_media", &[]).unwrap_or_else(|e| panic!("{e}"));
     for read in ["fog_bank_mask(", "bank_step(", "clouds_before(", "sun_vis_at(", "sample_aerial_key("] {
         assert!(wgsl.contains(read), "translucent_media never reads {read}");
     }
@@ -662,9 +662,9 @@ fn blended_and_solid_surfaces_share_the_medium() {
 /// The environment map's clouds: both passes link and validate, and the march is the trace's own.
 #[test]
 fn clouds_in_the_environment_map_compile() {
-    let march = compile("sf_atmos_bevy::shaders::cloud_env", &[]).expect("cloud_env");
+    let march = compile("ol_atmos_bevy::shaders::cloud_env", &[]).expect("cloud_env");
     for read in ["env_face", "march_low", "cloud_irradiance", "form_texture"] {
         assert!(march.contains(read), "cloud_env never reads {read}");
     }
-    compile("sf_atmos_bevy::shaders::cloud_env_apply", &[]).expect("cloud_env_apply");
+    compile("ol_atmos_bevy::shaders::cloud_env_apply", &[]).expect("cloud_env_apply");
 }

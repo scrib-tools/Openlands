@@ -1,4 +1,4 @@
-// The sample's job, from the main menu to the reward (format and verbs: superfargoth/docs/specs/playtest.md). Rows, prompts and
+// The sample's job, from the main menu to the reward (format and verbs: openlands/docs/specs/playtest.md). Rows, prompts and
 // `Says` are named by their keys in l10n/, people and creatures by their records, keys by `<context>.<action>` of controls.toml.
 (
     description: "A new game: the job is taken from Ben, the brute beaten, the medal paid; a load brings back what was then, Continue what was last, in the same start and in the next",

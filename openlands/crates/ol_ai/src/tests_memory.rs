@@ -1,9 +1,9 @@
 //! `memory`: who knows what, how word travels and fades, on made-up deeds.
 
-use sf_ids::{ActorKey, PlayerKey};
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_rpg::GameTime;
-use sf_rpg::recall::RecallSource;
+use ol_ids::{ActorKey, PlayerKey};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_rpg::GameTime;
+use ol_rpg::recall::RecallSource;
 use smallvec::SmallVec;
 
 use crate::memory::*;

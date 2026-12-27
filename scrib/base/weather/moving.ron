@@ -1,5 +1,5 @@
-// Weather that travels (superfargoth/docs/specs/weather/patches.md), applied after the presets and climates are generated. Off in the
-// game until it is switched on; `bevyrrowind weather map` draws it. All values are guesses, to be judged on that map.
+// Weather that travels (openlands/docs/specs/weather/patches.md), applied after the presets and climates are generated. Off in the
+// game until it is switched on; `scrib weather map` draws it. All values are guesses, to be judged on that map.
 //
 // The main weather is one clock for the whole island. Each regime multiplies the regions' own chances while it lasts. For every weather
 // the factors times the regimes' weights (0.5, 0.3, 0.2) add up to one, so over a long time the regions keep Morrowind's chances:

@@ -1,16 +1,16 @@
 # Characters: assembly, equipment, standard rig, retargeting, views
 Segmented legacy bodies and rigid armor bending apart at joints: see   smooth-bodies.md (seam weld + weight blending per outfit, on by default; smoothbody 2026-10-12).
 
-Status: draft (2026-10-11); `sf_character` core built (2026-10-11, see "As implemented"); runtime assembly `sf_character_bevy` built (2026-10-12, archive/character-history.md "As built")
-Crates: `sf_character` (new, Bevy-free: humanoid rig schema, rig maps,
-slot resolution, recipes, retarget poses), `sf_character_bevy` (new:
+Status: draft (2026-10-11); `ol_character` core built (2026-10-11, see "As implemented"); runtime assembly `ol_character_bevy` built (2026-10-12, archive/character-history.md "As built")
+Crates: `ol_character` (new, Bevy-free: humanoid rig schema, rig maps,
+slot resolution, recipes, retarget poses), `ol_character_bevy` (new:
 spawning, part merging, attachments, faces, first and third person),
-`sf_model` (extended: skin data in `Model` and `.sfmesh`), `sf_anim`
+`ol_model` (extended: skin data in `Model` and `.sfmesh`), `ol_anim`
 (retarget math, animation.md)
 
 <!-- agent-summary -->
-> **Agent summary (2026-10-26).** Status: `sf_character` core and `sf_anim::retarget` built 2026-10-11 ("As implemented"); ROADMAP 3.4 [~] holds deferred checks (CH-1/3 and SB-5 awaiting owner; SN-2/3, CH-4, SB-1/2/3, AP-2/3 deferred). Designed, not built: character creation UI, body sliders, runtime cloth (M4).
-> Crates / key types: `sf_character` (Bevy-free; `HumanoidBone`, `BoneSet`, `auto_map`, `RigMap`), `sf_character_bevy`, `sf_model`, `sf_anim`. Decisions: one skinned mesh per material merged at spawn; slot equipment with coverage; VRM 1.0 humanoid as retarget hub, one rig map per skeleton; auto-map lets hierarchy decide the bone ("Canonical technique").
+> **Agent summary (2026-10-26).** Status: `ol_character` core and `ol_anim::retarget` built 2026-10-11 ("As implemented"); ROADMAP 3.4 [~] holds deferred checks (CH-1/3 and SB-5 awaiting owner; SN-2/3, CH-4, SB-1/2/3, AP-2/3 deferred). Designed, not built: character creation UI, body sliders, runtime cloth (M4).
+> Crates / key types: `ol_character` (Bevy-free; `HumanoidBone`, `BoneSet`, `auto_map`, `RigMap`), `ol_character_bevy`, `ol_model`, `ol_anim`. Decisions: one skinned mesh per material merged at spawn; slot equipment with coverage; VRM 1.0 humanoid as retarget hub, one rig map per skeleton; auto-map lets hierarchy decide the bone ("Canonical technique").
 > Read next: "Data model" for types; "Assembly at runtime" for spawn/merge; "Retargeting" for clips; "Open questions" 4 (twist joints) and 6 (morph parts).
 <!-- /agent-summary -->
 
@@ -75,7 +75,7 @@ retarget test set.
 VRM crates (`serde_vrm`, `vrm-spec`, `vrm-runtime`) model the VRM file
 extension (string-keyed humanoid maps of files that already carry one) and
 `bevy_vrm`/`bevy_vrm1` are Bevy-bound loaders: none auto-maps an arbitrary
-skeleton, so `sf_character` has its own dense 55-variant enum with parent,
+skeleton, so `ol_character` has its own dense 55-variant enum with parent,
 side and mirror tables.
 
 ## Data model
@@ -102,7 +102,7 @@ pub struct RigMap {
   (`"torso"`, `"left_forearm"`…), like record kinds. A default humanoid slot
   set ships for native content. Each slot names the humanoid region it
   covers, used for hiding and for cloth later.
-- **Parts and items** (records, native kinds registered by `sf_character`;
+- **Parts and items** (records, native kinds registered by `ol_character`;
   adapters convert their own records into them at load, mods patch them):
 
 ```rust
@@ -124,7 +124,7 @@ pub struct CharacterRecipe {
 }
 ```
 
-**Slot resolution** (pure, `sf_character`): start from the base parts
+**Slot resolution** (pure, `ol_character`): start from the base parts
 (skin, then head, then hair). For each worn item by ascending layer (ties:
 the later equip wins), first clear the slots it `hides`, then place its
 parts, replacing what is in their slots. An item thus hides what lies
@@ -138,7 +138,7 @@ unequip the other) is a gameplay rule (`Wearable::overlaps` helps), not
 part of resolution. The first-person view resolves the same way from the
 `FirstPersonRecipe` parts and the items' `first_person` parts.
 
-**As implemented (`sf_character`, 2026-10-11).**
+**As implemented (`ol_character`, 2026-10-11).**
 - **Humanoid**: `HumanoidBone` (VRM 1.0 names, dense index, parent,
   required, side, mirror, finger/limb helpers), `BoneSet` (u64 mask, used
   for slot regions).
@@ -192,7 +192,7 @@ part of resolution. The first-person view resolves the same way from the
   per-source retarget pose taken from a clip frame. Sources whose rest hips
   sit off the origin (no root bone) take root motion from the target pelvis
   (built 2026-10-26: animation.md "Bake steps").
-- **`RigMap::retarget_rig`** builds `sf_anim`'s `RetargetRig`: chains
+- **`RigMap::retarget_rig`** builds `ol_anim`'s `RetargetRig`: chains
   `hips`, `spine` (every joint from spine to the highest torso bone, unmapped
   ones included, so 5 and 3 spine joints pair by arc length), `neck` (neck
   to the head's parent), `head`, `jaw`, `<side>_eye|shoulder|toes`,
@@ -200,7 +200,7 @@ part of resolution. The first-person view resolves the same way from the
   with `RetargetOptions::ik_legs`), `<side>_<finger>`, plus extra chains.
 - **Rig profiles and digitigrade legs (2026-10-12, rig-profile.md's
   proposed changes, applied).** `RigMap::profile(&Skeleton)` builds an
-  `sf_anim::RigProfile`: template `Biped`; support limbs
+  `ol_anim::RigProfile`: template `Biped`; support limbs
   `leftLeg`/`rightLeg` = the joint path from upper leg to foot (four
   joints with a beast-race metatarsal: `TwoBoneAnkle`, kind
   `Digitigrade`), toes as the foot's toe; `leftArm`/`rightArm` from the
@@ -249,15 +249,15 @@ part of resolution. The first-person view resolves the same way from the
   its local transform), move or hide it on readiness changes, spawn the `HeldLight` under the
   `attach_node` entity of the item's model, attach to the first-person skeleton's same-named joints in
   that view. `CharacterState` lost `Eq` (held items carry transforms).
-- Tests: `cargo test -p sf_character` (18 unit + 2 integration). Test rigs:
-  `crates/sf_character/tests/data/` holds the node hierarchies (no meshes,
+- Tests: `cargo test -p ol_character` (18 unit + 2 integration). Test rigs:
+  `crates/ol_character/tests/data/` holds the node hierarchies (no meshes,
   a few KB each) of two CC0 Quaternius rigs, the Universal rig (UE-style
   names, 65 joints) and the UAL1 rig (Rigify `DEF-` names), plus UAL1's
   `A_TPose` rotations (sources in its LICENSE.md). Synthetic rigs with
   scrambled joint axes cover 3ds Max Biped (Bip01), Mixamo, UE5 (five spine
   joints, twist joints, metacarpals, IK helpers) and VRM naming.
 
-**Skin data in `sf_model`** (as built 2026-10-12; details in bake.md,
+**Skin data in `ol_model`** (as built 2026-10-12; details in bake.md,
 "Skinned and morphed models"): `MeshData::skin` (palette of node +
 inverse bind, per-vertex influence lists) and `MeshData::morph_targets`.
 `mesh.cook` cooks skinned and morphed models to `Cooked::Skinned`: one
@@ -275,7 +275,7 @@ winding for a mirroring offset (the renderer never sees a negative scale).
 Still to do here: `node_filter` matching on `CookedPart::node_path` in the
 assembly (a `BodyPart::keeps_node(path)` call per part).
 
-## Assembly at runtime (`sf_character_bevy`)
+## Assembly at runtime (`ol_character_bevy`)
 
 1. Resolve the recipe, then the outfit key. A hit in the **merged-mesh
    cache** (in memory, LRU, keyed by (skeleton, outfit key, LOD)) skips to 4.
@@ -285,7 +285,7 @@ assembly (a `BodyPart::keeps_node(path)` call per part).
 3. Concatenate per material into one mesh per material per LOD, except
    morph-bearing submeshes (below). Bounds come from the rest pose plus a
    margin, and Bevy 0.19+'s skinned bounds take over at runtime. Steps 2–3
-   are Bevy-free: `sf_character::assemble` (as built, M3-a).
+   are Bevy-free: `ol_character::assemble` (as built, M3-a).
 4. Spawn: the skeleton's bone entities (`SkeletonBinding`, animation.md),
    one `SkinnedMesh` entity per material sharing the joint list, held
    items as child entities of socket joints (they change often and later
@@ -319,9 +319,9 @@ For a source clip on skeleton S and a target skeleton T, both with rig maps:
    a shared socket for two-handed props.
 5. Events, curves, markers and meta are carried over. Speed is rescaled.
 
-**As implemented (`sf_anim::retarget`, 2026-10-11).** The math lives in
-`sf_anim`, so it doesn't wait for `sf_character`. It takes a
-`RetargetRig` per skeleton, which `sf_character` will build from the
+**As implemented (`ol_anim::retarget`, 2026-10-11).** The math lives in
+`ol_anim`, so it doesn't wait for `ol_character`. It takes a
+`RetargetRig` per skeleton, which `ol_character` will build from the
 `RigMap`:
 - `chains`: named joint chains, root first. Chains pair across rigs by
   name. A humanoid bone is a one-joint chain named after it, and a spine
@@ -338,7 +338,7 @@ For a source clip on skeleton S and a target skeleton T, both with rig maps:
 - IK fix-up (step 4): a target chain marked `ik` (three joints) pins its
   end to `PT_end + s·(pS_end − PS_end)` with two-bone IK, the FK knee as
   pole. The weight is the source's `contact.<end>` curve when the clip has
-  one, else 1. Hands on shared sockets wait for `sf_character`.
+  one, else 1. Hands on shared sockets wait for `ol_character`.
 - `contact.<joint>` curves and `down.<joint>` markers are renamed to the
   paired target joint. Additive clips are refused: retarget the base clip,
   then make the result additive on the target.
@@ -380,14 +380,14 @@ pub trait CharacterSource: Send + Sync {
 ```
 
 As built, `recipe` takes the base record's kind and id: `RecordRef` lives in
-`sf_world`, and depending on it for one type would tie this crate to a
-fast-changing one. Follow-up: move `RecordRef` to `sf_records`, then take
+`ol_world`, and depending on it for one type would tie this crate to a
+fast-changing one. Follow-up: move `RecordRef` to `ol_records`, then take
 `&RecordRef`. `CharacterState { worn, held, person }` holds `Option`s: `None` keeps
 the base record's own equipment, race, sex, head and hair (`Person`: a created player).
 
-`sf_character_bevy::spawn_character(commands, recipe, transform)` returns
+`ol_character_bevy::spawn_character(commands, recipe, transform)` returns
 the root entity. Equipment changes go through `CharacterState` (owned by
-`sf_rpg` later; a component in M3).
+`ol_rpg` later; a component in M3).
 
 ## Verification
 
@@ -453,7 +453,7 @@ measured.
 4. Twist joints (`upperarm_twist_01`, `ForeTwist`) are unmapped, so a
    retargeted clip leaves them at the retarget pose. UE drives them with
    twist-distribution post-processing; decide whether that is a graph op
-   (`sf_anim_graph`) or part of `anim.retarget` when a rig with skinned
+   (`ol_anim_graph`) or part of `anim.retarget` when a rig with skinned
    twist joints shows candy-wrapping.
 5. Auto-align straightens the spine (7° off Quaternius's authored T-pose
    on UAL1). Consistent for any pair aligned the same way; revisit only if

@@ -2,7 +2,7 @@
 //! idle while the game is paused).
 //!
 //! With [`StageDouble`] beside [`OnStage`] on the root, the stage's copies follow a second rig: the same skeleton and
-//! graph with an `Animator`, a cloth and a pose of its own (`sf_anim_bevy` `AnimPreview`: no events, no root motion). The
+//! graph with an `Animator`, a cloth and a pose of its own (`ol_anim_bevy` `AnimPreview`: no events, no root motion). The
 //! body in the world, its shadow and what hangs on its bones never move for it, so there is nothing to put back when the
 //! stage goes. What the character wears and holds is not built twice: each copy shares its part's mesh and material, and
 //! every entity between a joint and a part (a held thing, its own joints) has a twin that repeats its place. With a
@@ -17,7 +17,7 @@ use bevy_camera::visibility::Visibility;
 use bevy_ecs::prelude::*;
 use bevy_mesh::skinning::SkinnedMesh;
 use bevy_transform::components::Transform;
-use sf_anim_bevy::{AnimAsset, AnimLod, AnimPreview, AnimTier, Animator, SkeletonBinding, spawn_rig};
+use ol_anim_bevy::{AnimAsset, AnimLod, AnimPreview, AnimTier, Animator, SkeletonBinding, spawn_rig};
 
 use crate::cloth::{ClothJoint, ClothPending, rest_transform};
 use crate::{CharacterBody, HeldProps, OnStage, OutfitAssets, StageReadiness};

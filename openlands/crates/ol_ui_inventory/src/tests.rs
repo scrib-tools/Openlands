@@ -2,12 +2,12 @@
 
 use std::time::Instant;
 
-use sf_rpg::{
+use ol_rpg::{
     ActorKey, AttrValue, Attrs, CharacterRpg, EquipPlacement, EquipRules, Holder, InventoryError, ItemStack,
     Loadout, PlayerId, RecordId, RpgCommand, SlotTable, StackId,
 };
-use sf_ui::records::{ColumnDef, SortKind, ValueSource};
-use sf_ui::{UiValue, ViewModel};
+use ol_ui::records::{ColumnDef, SortKind, ValueSource};
+use ol_ui::{UiValue, ViewModel};
 
 use crate::{
     Better, Comparison, InventoryData, InventorySort, InventoryTab, InventoryView, ItemCatalog, ItemInfo, ItemRow,
@@ -613,7 +613,7 @@ fn split_and_merge_commands_round_trip_through_the_host() {
 
     // Events for another holder are ignored.
     let other = Holder::Player(PlayerId::new(1).unwrap());
-    assert!(!f.view.on_event(&sf_rpg::RpgEvent::ItemsChanged {
+    assert!(!f.view.on_event(&ol_rpg::RpgEvent::ItemsChanged {
         holder: other,
         item: id("x"),
         delta: 1
@@ -715,7 +715,7 @@ fn thousands_of_stacks_stay_virtual() {
     assert_eq!((r.described, r.removed), (0, 1));
 }
 
-/// Timing on a large inventory: `cargo test -p sf_ui_inventory --release -- --ignored --nocapture`.
+/// Timing on a large inventory: `cargo test -p ol_ui_inventory --release -- --ignored --nocapture`.
 #[test]
 #[ignore = "timing report, run on demand"]
 fn timing_large_inventory() {
@@ -820,11 +820,11 @@ fn grid_chunks_windows_and_moves_focus_in_two_dimensions() {
 /// The framework's shipped `inv.framing` rows parse, in order, ending on the close shot (inventory.md "Data").
 #[test]
 fn the_shipped_framings_load_in_order() {
-    let mut db = sf_records::RecordDb::new();
+    let mut db = ol_records::RecordDb::new();
     crate::register_kinds(&mut db).unwrap();
     let source = db.add_source("framework", &[]);
     let text = include_str!("../../../base/framework/records/inventory.ron");
-    let outcome = sf_records::apply_record_file(&mut db, source, text, sf_records::RecordFormat::Ron).unwrap();
+    let outcome = ol_records::apply_record_file(&mut db, source, text, ol_records::RecordFormat::Ron).unwrap();
     assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
     let all = crate::framings(&db, None);
     assert_eq!(all.len(), 3);
@@ -837,7 +837,7 @@ fn the_shipped_framings_load_in_order() {
     // A slot's own shot goes first and shows for that slot only.
     let row = r#"[define(kind: "inv.framing", id: "toes", value: (slots: ["toe_ring"], bone: Some("toe"), offset: (0.0, 0.2, 1.0), aim: (0.0, 0.0, 0.0), fov_deg: 30.0, order: 9))]"#;
     let more = db.add_source("mod", &[source]);
-    assert!(sf_records::apply_record_file(&mut db, more, row, sf_records::RecordFormat::Ron).unwrap().errors.is_empty());
+    assert!(ol_records::apply_record_file(&mut db, more, row, ol_records::RecordFormat::Ron).unwrap().errors.is_empty());
     let toes = crate::framings(&db, Some(&"toe_ring".into()));
     assert_eq!((toes.len(), toes[0].bone.as_deref()), (4, Some("toe")));
     assert_eq!(crate::framings(&db, Some(&"hat".into())).len(), 3);
@@ -856,11 +856,11 @@ fn the_shipped_framings_load_in_order() {
 /// One more tab, category, sort or stat is one more row of a file, under any name.
 #[test]
 fn a_mods_rows_add_a_tab_a_category_and_a_sort() {
-    let mut db = sf_records::RecordDb::new();
+    let mut db = ol_records::RecordDb::new();
     crate::register_kinds(&mut db).unwrap();
     let mut load = |name: &str, text: &str| {
         let source = db.add_source(name, &[]);
-        let outcome = sf_records::apply_record_file(&mut db, source, text, sf_records::RecordFormat::Ron).unwrap();
+        let outcome = ol_records::apply_record_file(&mut db, source, text, ol_records::RecordFormat::Ron).unwrap();
         assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
     };
     load("framework", include_str!("../../../base/framework/records/inventory.ron"));
@@ -934,11 +934,11 @@ fn a_sort_chain_compares_its_keys_in_turn() {
 /// value, a white glow at the sliders' own strength and reach), and one more is one more row.
 #[test]
 fn backdrops_are_rows_the_default_is_the_old_look_and_a_made_up_one_is_chosen_by_id() {
-    let mut db = sf_records::RecordDb::new();
+    let mut db = ol_records::RecordDb::new();
     crate::register_kinds(&mut db).unwrap();
     let source = db.add_source("framework", &[]);
     let text = include_str!("../../../base/framework/records/inventory.ron");
-    assert!(sf_records::apply_record_file(&mut db, source, text, sf_records::RecordFormat::Ron).unwrap().errors.is_empty());
+    assert!(ol_records::apply_record_file(&mut db, source, text, ol_records::RecordFormat::Ron).unwrap().errors.is_empty());
     let rows = crate::backdrops(&db);
     let (first, row) = &rows[0];
     assert_eq!(first.as_str(), "place");
@@ -947,11 +947,11 @@ fn backdrops_are_rows_the_default_is_the_old_look_and_a_made_up_one_is_chosen_by
     assert!(rows.len() >= 3 && rows.iter().any(|(_, r)| r.image.is_some()), "a plain dark one and a picture one ship too");
 
     let more = db.add_source("mod", &[source]);
-    let one = r#"[define(kind: "inv.backdrop", id: "made_up", value: (label: "Made up", colour: (0.1, 0.2, 0.3), image: Some("sf_ui_content://x/y.png"), dim: 0.5, glow_colour: (0.9, 0.1, 0.2), glow_strength: 2.0, glow_reach: 0.5, order: -5))]"#;
-    assert!(sf_records::apply_record_file(&mut db, more, one, sf_records::RecordFormat::Ron).unwrap().errors.is_empty());
+    let one = r#"[define(kind: "inv.backdrop", id: "made_up", value: (label: "Made up", colour: (0.1, 0.2, 0.3), image: Some("ol_ui_content://x/y.png"), dim: 0.5, glow_colour: (0.9, 0.1, 0.2), glow_strength: 2.0, glow_reach: 0.5, order: -5))]"#;
+    assert!(ol_records::apply_record_file(&mut db, more, one, ol_records::RecordFormat::Ron).unwrap().errors.is_empty());
     let rows = crate::backdrops(&db);
     assert_eq!(rows[0].0.as_str(), "made_up", "order puts it first");
     let row = &rows[0].1;
     assert_eq!((row.colour, row.dim, row.glow_colour, row.glow_strength, row.glow_reach), ([0.1, 0.2, 0.3], 0.5, [0.9, 0.1, 0.2], 2.0, 0.5));
-    assert_eq!(row.image.as_deref(), Some("sf_ui_content://x/y.png"));
+    assert_eq!(row.image.as_deref(), Some("ol_ui_content://x/y.png"));
 }

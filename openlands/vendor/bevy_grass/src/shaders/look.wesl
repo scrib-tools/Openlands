@@ -22,7 +22,7 @@
 import package::shaders::bevy_bridge::GrassSurface;
 import package::shaders::common::{Field, Instance, instance_random, straw_of};
 import package::shaders::blade::{noise_texture, noise_sampler, wind};
-// superfargoth patch (own: world offset)
+// openlands patch (own: world offset)
 import package::shaders::wind::wind_world_xz;
 
 /// Base colour and translucency of a blade at height `t` (0 root, 1 tip).
@@ -39,7 +39,7 @@ fn blade_color(instance: Instance, field: Field, t: f32) -> vec4<f32> {
     // Patches several metres across, where the blades' colour drifts toward
     // the patch colour: the noise, turned so its repeat is not along the
     // world's axes.
-    // superfargoth patch (own: world offset): at the root's world XZ, so
+    // openlands patch (own: world offset): at the root's world XZ, so
     // the patches stay put when a floating origin moves.
     let at = wind_world_xz(wind, instance.root.xz) / (field.variation.x * 8.0);
     let uv = vec2<f32>(at.x * 0.83 - at.y * 0.56, at.x * 0.56 + at.y * 0.83);

@@ -8,11 +8,11 @@ use std::path::PathBuf;
 use bevy_ecs::prelude::*;
 use bevy_grass::{GrassGenerateSystems, GrassTramplePlacement};
 use bevy_math::{IVec4, UVec2, Vec2, Vec4};
-use sf_surface_bevy::{TrailPassSystems, TrailPlacement};
+use ol_surface_bevy::{TrailPassSystems, TrailPlacement};
 
 use crate::blade_press::{order_generate_after_trail, press_source, ring_lookup, ring_placement};
 
-/// A ring as `sf_surface_bevy::trail::update_trails` places it: 1/16 m texels, 1024 per side.
+/// A ring as `ol_surface_bevy::trail::update_trails` places it: 1/16 m texels, 1024 per side.
 const PLACE: Vec4 = Vec4::new(-31.75, 12.5, 16.0, 0.0);
 const CELLS: IVec4 = IVec4::new(1000, 3, 1024, 0);
 

@@ -1,22 +1,22 @@
-//! Where the dynamic probe GI volume goes (`superfargoth/docs/specs/gi.md` "Probe volumes"):
+//! Where the dynamic probe GI volume goes (`openlands/docs/specs/gi.md` "Probe volumes"):
 //! one grid per interior worldspace (one that loads whole, `Partition::Single`), fitted to the
 //! worldspace's content bounds from the world index (the cell directory's content AABB, known
-//! before any placement streams in) with `sf_gi::fit_volume`, padded by a probe and within the
+//! before any placement streams in) with `ol_gi::fit_volume`, padded by a probe and within the
 //! probe budget. When the active worldspace changes (a door teleport, at the fade's cut) the
 //! old volume goes at once and the new worldspace gets its own fit; streamed worldspaces
 //! (exteriors) get none until the camera-following cascades. A reveal (the door fade, or
 //! `Loading` → `InGame`) waits until the new volume's first full trace shows
-//! (`sf_gi_bevy::GiReadiness` fed to the reveal gate's `RevealHolds` as [`GI_HOLD`],
+//! (`ol_gi_bevy::GiReadiness` fed to the reveal gate's `RevealHolds` as [`GI_HOLD`],
 //! pipeline-warmup.md W4b1-fix; capped by the gate's 10 s), so the room appears with its GI
 //! converged and the view key no longer flips after the reveal.
 
 use bevy::prelude::*;
 use glam::DVec3;
-use sf_coords::WorldPos;
-use sf_gi_bevy::sf_gi::{fit_volume, GiSettings, VolumeBudget};
-use sf_gi_bevy::{GiReadiness, GiVolume};
-use sf_world::{Partition, WorldspaceId};
-use sf_world_bevy::{ActiveWorldspace, RevealHolds, Streaming, StreamingSystems, WorldspaceRegistry, to_grid};
+use ol_coords::WorldPos;
+use ol_gi_bevy::ol_gi::{fit_volume, GiSettings, VolumeBudget};
+use ol_gi_bevy::{GiReadiness, GiVolume};
+use ol_world::{Partition, WorldspaceId};
+use ol_world_bevy::{ActiveWorldspace, RevealHolds, Streaming, StreamingSystems, WorldspaceRegistry, to_grid};
 
 /// The reveal hold's name (the cap warning's `holds: gi`).
 pub(crate) const GI_HOLD: &str = "gi";
@@ -32,7 +32,7 @@ pub(crate) fn build(app: &mut App) {
     );
 }
 
-/// Bridges the GI's readiness into the reveal gate (`sf_gi_bevy` does not depend on the
+/// Bridges the GI's readiness into the reveal gate (`ol_gi_bevy` does not depend on the
 /// streaming crate).
 fn hold_reveal_for_gi(readiness: Res<GiReadiness>, holds: Option<ResMut<RevealHolds>>) {
     let Some(mut holds) = holds else { return };

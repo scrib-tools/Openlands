@@ -1,9 +1,9 @@
 // Test scenes for visual checks (CONTRIBUTING.md "Tests and visual checks"; docs/visual-checks.md).
-// `bevyrrowind scene <name> [more view flags]` opens the interactive viewer here;
-// `bevyrrowind scene --list` lists them. Fields:
+// `scrib scene <name> [more view flags]` opens the interactive viewer here;
+// `scrib scene --list` lists them. Fields:
 //   name, cell (view's cell: interior name, exterior name or grid "x,y"),
 //   or level instead of cell (a synthetic test level, levels/<name>.ron; camera may name one of its cameras),
-//   spec (a level's: the spec of what it shows, "superfargoth/docs/specs/<feature>.md", or "none (<reason>)"; a new
+//   spec (a level's: the spec of what it shows, "openlands/docs/specs/<feature>.md", or "none (<reason>)"; a new
 //   level without one fails tools/design-census.mjs),
 //   camera ("ex,ey,ez,tx,ty,tz" meters; "+h" = h above ground, exteriors),
 //   hour (exteriors; the clock starts paused), flags (more view flags),
@@ -266,7 +266,7 @@
             look_for: "lights, materials and particles as before; compare with census-rt",
             checks: ["DL-3"],
         ),
-        // ---- clouds (superfargoth weather.md "Clouds"; .sessions/clouds.md) ----
+        // ---- clouds (openlands weather.md "Clouds"; .sessions/clouds.md) ----
         (
             name: "clouds-redmtn-sunset",
             cell: "Balmora",
@@ -464,7 +464,7 @@
             look_for: "starts inside with the cell's light, no sky or sea; out: Seyda Neen streets with sky and terrain; mouse look right after each arrival turns smoothly from where you face",
             checks: ["DR-2", "DR-3"],
         ),
-        // ---- skinned models (superfargoth bake.md "Bevy mapping"; .sessions/skinloader.md) ----
+        // ---- skinned models (openlands bake.md "Bevy mapping"; .sessions/skinloader.md) ----
         (
             name: "skin-guar",
             cell: "r/guar.nif",
@@ -488,7 +488,7 @@
             cell: "r/guar.nif",
             camera: "3.5,1.6,3.5,0,0.8,0",
             flags: ["--model", "--skinned", "--animate"],
-            description: "The guar on an sf_anim_bevy rig playing its baked mw_creature graph (skeleton gizmos on)",
+            description: "The guar on an ol_anim_bevy rig playing its baked mw_creature graph (skeleton gizmos on)",
             look_for: "idle breathing; arrows walk in place, R run, Q/E turn, H hit, J knockdown, X death, F fidget; G gizmos, L LOD tier; events logged",
             checks: ["AN-2"],
         ),
@@ -501,13 +501,13 @@
             look_for: "idle; arrows walk by direction, R run, C sneak, Z swim, N stance, H hit, J knockdown, X death; the skin never tears",
             checks: ["AN-3"],
         ),
-        // ---- characters (superfargoth character.md "Assembly at runtime"; .sessions/charbevy.md) ----
+        // ---- characters (openlands character.md "Assembly at runtime"; .sessions/charbevy.md) ----
         (
             name: "char-balmora",
             cell: "Balmora",
             camera: "-280,+12,200,-295,+1,180",
             hour: 10.0,
-            description: "Balmora street from 12 m up: actor placements spawned as dressed, idling characters (sf_character_bevy)",
+            description: "Balmora street from 12 m up: actor placements spawned as dressed, idling characters (ol_character_bevy)",
             look_for: "NPCs stand on the street dressed (no T-pose, no floating, no missing limbs), facing their placed direction, idling; fly down to them",
             flags: ["--off", "walkers"],
             checks: ["CH-3"],
@@ -524,7 +524,7 @@
             cell: "Balmora",
             camera: "-283,+5,198,-293,+0.5,185",
             hour: 10.0,
-            description: "Balmora street walkers: AI_W wanderers walk their pathgrids (mw_ai PathWalkScaffold) on the kinematic mover, ORCA between them and around the camera (sf_controller_bevy)",
+            description: "Balmora street walkers: AI_W wanderers walk their pathgrids (mw_ai PathWalkScaffold) on the kinematic mover, ORCA between them and around the camera (ol_controller_bevy)",
             look_for: "NPCs walk street/bridge pathgrid edges at a walking pace with the walk cycle matching speed (no skating), stop, idle and sometimes fidget; they pass each other without overlapping; stand in their path: they step around you. J: mover gizmos (ring, velocity, trajectory); --off walkers: everyone stands",
             checks: ["WK-1", "WK-2"],
         ),
@@ -608,14 +608,14 @@
             look_for: "railings, crates and pillars near the lamps throw shadows on the street and walls; torch-bearing walkers within ~15 m throw a moving shadow away from their torch; shadows fade (no pop) as walkers pass ~20 m; no light leaks through the lantern cages as stripes",
             checks: ["LT-3"],
         ),
-        // ---- smooth bodies (superfargoth smooth-bodies.md; .sessions/smoothlive.md) ----
+        // ---- smooth bodies (openlands smooth-bodies.md; .sessions/smoothlive.md) ----
         (
             name: "sb-balmora",
             cell: "Balmora",
             camera: "-284,+2,197,-293,+1,185",
             hour: 10.0,
             flags: ["--bodies", "smooth"],
-            description: "Balmora walkers with smooth bodies (seams welded, weights blended at assembly; sf_character::smooth_outfit); B toggles smooth/vanilla",
+            description: "Balmora walkers with smooth bodies (seams welded, weights blended at assembly; ol_character::smooth_outfit); B toggles smooth/vanilla",
             look_for: "Walking NPCs: elbows, knees, wrists and ankles bend without cracks or shearing pieces; armor plates bend with the limb; press B: every NPC swaps to vanilla segmented parts in one frame (no frame without bodies, the walk cycle keeps going), press again to come back",
             checks: ["SB-2", "SB-5"],
         ),
@@ -691,7 +691,7 @@
             look_for: "an orange shape hugging every item on the counter and shelves: round bottles, flat books, no offsets; G toggles",
             checks: ["PH-7"],
         ),
-        // ---- night sky, sun disk (superfargoth sky-lighting.md "Night sky"; .sessions/nightsky.md) ----
+        // ---- night sky, sun disk (openlands sky-lighting.md "Night sky"; .sessions/nightsky.md) ----
         (
             name: "ns-noon-sun",
             cell: "Balmora",
@@ -920,7 +920,7 @@
             look_for: "soft warm halos around lanterns and torch carriers, fading with distance; the fog between lights stays moonlit blue-grey, not black; halos don't pop when a light leaves the 32 nearest",
             checks: ["FG-4"],
         ),
-        // ---- distant weather (superfargoth weather.md "Distant weather", M6 WE4c; .sessions/we4c.md) ----
+        // ---- distant weather (openlands weather.md "Distant weather", M6 WE4c; .sessions/we4c.md) ----
         (
             name: "we3-ridge",
             cell: "Balmora",
@@ -1179,7 +1179,7 @@
         (
             name: "level-spell-shapes",
             level: "spell-shapes",
-            spec: "superfargoth/docs/specs/magic.md",
+            spec: "openlands/docs/specs/magic.md",
             hour: 14.0,
             description: "Greybox for spells that strike a whole shape at once: the player in the middle knows four of them, three people ahead, one to the right, one behind, one behind a wall on the left (cameras: middle, side; X cast, hold it for Ember Breath, Tab view, Insert kit panel)",
             look_for: "Ember Ring burns everybody near but the one behind the wall; Ember Breath the two in front while X is held; Ember Ray both in line; Ember Fall whoever stands where it is aimed",
@@ -1189,7 +1189,7 @@
         (
             name: "level-world-reacts",
             level: "world-reacts",
-            spec: "superfargoth/docs/specs/reacting-world.md",
+            spec: "openlands/docs/specs/reacting-world.md",
             hour: 14.0,
             description: "Greybox for magic that changes the world: six wooden crates in a row, a stone block, a lawn behind them, a puddle, a dummy on the left and one on the right who comes at the player when the panel says so; the player knows a fire, a water and a frost bolt (cameras: row, side; X cast, Tab view, Insert kit panel: switch, weather, start over)",
             look_for: "Ember Dart lights a crate and about 3 s later the next one catches; Water Dart puts a crate out and it stays wet, so the fire stops there; Ember Dart on the lawn starts a grass fire that goes over all of it; Frost Dart on the floor makes a slippery patch and on somebody makes them slow; who burns stops burning in the puddle; rain puts all out",
@@ -1199,7 +1199,7 @@
         (
             name: "level-fire-things",
             level: "fire-things",
-            spec: "superfargoth/docs/specs/fire-and-things.md",
+            spec: "openlands/docs/specs/fire-and-things.md",
             hour: 20.0,
             description: "Greybox at dusk for fire on things that can be used: a row of wooden crates, a fire pit, two lamps on posts and one on the ground; the player has a club and knows a fire and a water bolt (cameras: row, side; the use key on a thing, X cast, Tab view, Insert kit panel)",
             look_for: "Set alight on a crate: it burns, falls apart after about 8 s and the next one catches; a burning one offers no Set alight; Water Dart puts out a crate or a lamp; Snuff and Light on a lamp change its flame; the lit lamp on the ground, broken with the club, lights the crate beside it, an unlit one does not",
@@ -1272,7 +1272,7 @@
         (
             name: "level-rain-lands",
             level: "fire-lab",
-            spec: "superfargoth/docs/specs/particles.md",
+            spec: "openlands/docs/specs/particles.md",
             hour: 21.0,
             description: "Rain that strikes the ground after dark, among torches: every drop's splash and the falling drops take their light; a roof on posts and a pool (cameras: torches, front, roof; Insert kit panel: weather, splashes, their size, lamp light on the drops)",
             look_for: "a crown of water where a drop lands, along the ground, warm by a torch and dark away from it; none under the roof",
@@ -1291,7 +1291,7 @@
         (
             name: "level-wade-river",
             level: "wade-river",
-            spec: "superfargoth/docs/specs/wading.md",
+            spec: "openlands/docs/specs/wading.md",
             hour: 12.0,
             description: "Wading in a river, slow where it is wide and fast where it is narrow, one person standing in each. You start as the player on the bank (Insert kit panel: foam round who stands, from which current, legs splash, ripples, cameras start, fast, slow, overview)",
             look_for: "the fast stretch foams round standing legs and trails downstream, the slow one stays clear",
@@ -1311,7 +1311,7 @@
         (
             name: "level-night-colour",
             level: "night-colour",
-            spec: "superfargoth/docs/specs/exposure-tonemap.md",
+            spec: "openlands/docs/specs/exposure-tonemap.md",
             hour: 1.0,
             description: "Seven coloured blocks before a grey wall under two full moons, three of them again beside a lamp (cameras: colours, both, lamp, moons; Insert kit panel: night vision on / off, how much, from which light on)",
             look_for: "with night vision on the night is bluer and somewhat brighter, red and orange stand dark beside the rest; beside the lamp the colours stay warm; off: a dim day",
@@ -1321,7 +1321,7 @@
         (
             name: "level-glitter-lab",
             level: "glitter-lab",
-            spec: "superfargoth/docs/specs/textures.md",
+            spec: "openlands/docs/specs/textures.md",
             hour: 19.0,
             description: "Thin rods and small balls of polished metal at 4, 10 and 25 m and one large ball under a low sun (cameras: all, near, far, large ball; Insert kit panel: steady highlights on / off, width, most)",
             look_for: "moving slowly past, the rods and small balls sparkle and break into dots with it off and are calm with it on; the large ball stays as shiny",
@@ -1354,7 +1354,7 @@
             look_for: "crouch at a sprint slides under the beam, a sprinting jump clears the gaps, crouch just before landing rolls, a jump along the wall runs on it over the pit",
             flags: ["--weather", "clear", "--set", "move.freerun.enabled=true"],
             checks: ["MOVE-PK"],
-            spec: "superfargoth/docs/specs/parkour.md",
+            spec: "openlands/docs/specs/parkour.md",
         ),
         (
             name: "level-human",
@@ -1364,7 +1364,7 @@
             look_for: "the left figure follows each slider while it is dragged, its feet stay on the ground, nothing blinks",
             flags: ["--weather", "clear", "--set", "character.human.enabled=true", "--set", "character.looks.enabled=true", "--set", "character.looks.full=true"],
             checks: ["HUM-1", "HUM-2"],
-            spec: "superfargoth/docs/specs/parametric-human.md",
+            spec: "openlands/docs/specs/parametric-human.md",
         ),
         (
             name: "level-human-races",
@@ -1374,7 +1374,7 @@
             look_for: "two peoples told apart at once, persons of one people alike but not the same, hands and feet of their own tone, nothing blinks",
             flags: ["--weather", "clear", "--set", "character.human.enabled=true", "--set", "character.looks.enabled=true", "--set", "character.looks.full=true"],
             checks: ["HUM-3"],
-            spec: "superfargoth/docs/specs/human-races.md",
+            spec: "openlands/docs/specs/human-races.md",
         ),
         (
             name: "level-looks",
@@ -1383,7 +1383,7 @@
             look_for: "skin is red where light turns to shadow, the ear glows with the lamp behind it, the iris lies under a wet surface, two bands of light run across the hair; nothing flickers",
             flags: ["--set", "character.looks.enabled=true", "--set", "character.looks.full=true"],
             checks: ["LOOKS-1"],
-            spec: "superfargoth/docs/specs/skin-eyes-hair.md",
+            spec: "openlands/docs/specs/skin-eyes-hair.md",
         ),
         (
             name: "level-env-clouds",
@@ -1407,7 +1407,7 @@
             name: "level-fall-leaves",
             level: "fall-leaves",
             camera: "glade",
-            spec: "superfargoth/docs/specs/fall-leaves.md",
+            spec: "openlands/docs/specs/fall-leaves.md",
             hour: 10.0,
             description: "Leaves and needles come loose from the trees round a small glade on a slope, drift with the wind, lie about 8 seconds and fade (cameras: glade, under, ground; Insert panel: on / off, how many, wind and gusts, season)",
             look_for: "always a few leaves in the air, a clear flurry when the wind rises; they rock and turn on their way, lie flat on the slope and fade",
@@ -1417,7 +1417,7 @@
         (
             name: "level-ride",
             level: "ride",
-            spec: "superfargoth/docs/specs/mounts.md",
+            spec: "openlands/docs/specs/mounts.md",
             hour: 10.0,
             description: "Riding, on plain block animals: walk to one, Use gets on and off, tap Sprint for a faster gait, Sneak for a slower one, Jump over the ditch, H or a held D-pad left whistles for it (cameras: start, ditch, overview; Insert panel: on / off, gait and speed, whistle, time to get on, how deep the rider sits, how far a whistle carries)",
             look_for: "it starts slowly and turns wide when fast; jumps the ditch when asked and stops before it when not; stops at the edge of the grey block; on and off without a jerk; the big one kneels and turns wide; a whistled one comes and waits. The rider stands in the saddle: no sitting pose yet",
@@ -1436,7 +1436,7 @@
         (
             name: "level-inventory",
             level: "inventory",
-            spec: "superfargoth/docs/specs/inventory.md",
+            spec: "openlands/docs/specs/inventory.md",
             hour: 12.0,
             description: "Greybox room for the inventory: the player in the middle with a stocked pack, items on the floor (camera: room; I / pad Y opens the inventory, Insert kit panel: Add 1,000 items, Move to a tight corner, Fill past capacity)",
             look_for: "I opens the Carry view over the dimmed room: category icons and the sort order on top, a grid of icons with counts, the focused item on the right (picture, name, one number and its difference, one line), verbs, load and gold at the bottom; 1,000 items only make it scroll",
@@ -1730,7 +1730,7 @@
             name: "level-rock-lab",
             level: "rock-lab",
             hour: 9.0,
-            description: "Rock lab (rockgen RG-3, RG-4, RG-9b, RG-9c, RG-9d, RG-9e, RG-9f): sf_rockgen boulders of 21 classes (eroded block, platy, cobble, chipped; sharp talus, jagged, columnar, scoria, slab; typology frost_block, bomb, column_segment, beach_column, soft_block, ventifact, river_cobble, crust_plate; parameter classes tafoni, bedded, entablature, spatter; one column each; N crease normals, Q edge snap; cameras eroded, sharp, sharp_near, typology, typology_near, tafoni, bedded, entablature, spatter) at power-law sizes 0.5-12 m on flat ground, 2 on and 2 at the toe of a 30 deg slope per class, triplanar PBR rock material from the mounted packs (cameras wide, small, big, slope, far, top; --rock-textures a,b)",
+            description: "Rock lab (rockgen RG-3, RG-4, RG-9b, RG-9c, RG-9d, RG-9e, RG-9f): ol_rockgen boulders of 21 classes (eroded block, platy, cobble, chipped; sharp talus, jagged, columnar, scoria, slab; typology frost_block, bomb, column_segment, beach_column, soft_block, ventifact, river_cobble, crust_plate; parameter classes tafoni, bedded, entablature, spatter; one column each; N crease normals, Q edge snap; cameras eroded, sharp, sharp_near, typology, typology_near, tafoni, bedded, entablature, spatter) at power-law sizes 0.5-12 m on flat ground, 2 on and 2 at the toe of a 30 deg slope per class, triplanar PBR rock material from the mounted packs (cameras wide, small, big, slope, far, top; --rock-textures a,b)",
             look_for: "rock shapes read as natural boulders per class, no holes or spikes, sitting on the ground; X texture, Z class, R new seed, L LOD tint (LOD0 green, 1 yellow, 2 orange, 3 red: dithered switches), M wireframe, I info; console `set rockgen.boulder.<name> <v>` then R regenerates",
         ),
         (
@@ -1908,7 +1908,7 @@
             flags: ["--weather", "clear"],
             checks: ["IN-OU-grip"],
         ),
-        // ---- Map hold (levels/map-hold.ron, superfargoth map-in-hand.md H2b; controls levels/map-hold.kit.ron) ----
+        // ---- Map hold (levels/map-hold.ron, openlands map-in-hand.md H2b; controls levels/map-hold.kit.ron) ----
         (
             name: "level-map-hold",
             level: "map-hold",
@@ -2083,7 +2083,7 @@
         (
             name: "level-sneak-eye",
             level: "sneak-eye",
-            spec: "superfargoth/docs/specs/stealth-eye.md",
+            spec: "openlands/docs/specs/stealth-eye.md",
             camera: "start",
             hour: 12.0,
             description: "Sneak eye: a guard on watch (right) and a passer-by (left), both seen from behind, a wall between them and an orange one ahead of the guard; noon, clear. The scene opens on the free camera at the start: press F11 to drop the player under it. Insert opens the panel: the eye on / off, how soon it closes, how fast its lid moves, the dark edges",
@@ -2159,40 +2159,40 @@
             look_for: "each weather button shows its own cloud shape and genus (bottom line), Windy moves faster than Clear; a slider edits only the picked weather (line says edited), Reset restores it; domed, crisp-edged billows with dark creases; every shadow lies on the plate along the sun line from its cloud; no shimmer on edges",
             checks: ["WE-20", "FG-13", "WE-22", "WE-26"],
         ),
-        // ---- foot shapes (levels/foot-shapes.ron; superfargoth foot-shapes.md) ----
+        // ---- foot shapes (levels/foot-shapes.ron; openlands foot-shapes.md) ----
         (
             name: "level-foot-shapes",
             level: "foot-shapes",
             camera: "rows",
             hour: 10.0,
             kit: "foot-shapes",
-            spec: "superfargoth/docs/specs/foot-shapes.md",
+            spec: "openlands/docs/specs/foot-shapes.md",
             description: "Prints in snow: five rows of prints, from the left boot, bare foot, paw, claw, hoof; people walk beside them. Panel (Insert): prints show the foot on / off, camera per row, how clear, how large, how much snow (F11: your own body)",
             look_for: "each row reads as its own kind of foot, left and right; the people walking leave their own",
             flags: ["--weather", "clear", "--set", "surface.prints.enabled=true", "--set", "surface.prints.memory=8192"],
             checks: ["SW-9"],
         ),
-        // ---- moss (levels/moss.ron; superfargoth moss.md) ----
+        // ---- moss (levels/moss.ron; openlands moss.md) ----
         (
             name: "level-moss",
             level: "moss",
             camera: "both sides",
             hour: 11.0,
             kit: "moss",
-            spec: "superfargoth/docs/specs/moss.md",
+            spec: "openlands/docs/specs/moss.md",
             description: "Moss: the same stones, wall and posts on damp ground (left) and dry ground (right). Panel (Insert): moss on / off, cameras, how much, how much on the shady side, bare gaps, size of the patches, roll a stone past",
             look_for: "moss on the tops and the shady side of what stands on the left, none on the right, none on the crate and the rolling stone",
             flags: ["--weather", "clear", "--set", "surface.moss.enabled=true"],
             checks: ["SW-10"],
         ),
-        // ---- rain on the screen (levels/screen-rain.ron; superfargoth screen-rain.md) ----
+        // ---- rain on the screen (levels/screen-rain.ron; openlands screen-rain.md) ----
         (
             name: "level-screen-rain",
             level: "screen-rain",
             camera: "yard",
             hour: 13.0,
             kit: "screen-rain",
-            spec: "superfargoth/docs/specs/screen-rain.md",
+            spec: "openlands/docs/specs/screen-rain.md",
             description: "Rain on the screen: a yard in a thunderstorm, a porch on the right to step under, a tower on the left to look down from; the player has a bow. Panel (Insert): drops on / off, weather from storm to clear, cameras, how many drops, how much of the middle stays clear, speed, trails, times",
             look_for: "drops land near the edges of the picture, hold and run down, the middle stays clear; under the porch they dry one by one; drizzle leaves the screen dry; aiming the bow clears it",
             flags: ["--weather", "thunderstorm", "--set", "water.lens.rain.enabled=true", "--set", "combat.ranged.enabled=true"],
@@ -2294,7 +2294,7 @@
         (
             name: "level-knockdown-lab",
             level: "knockdown-lab",
-            spec: "superfargoth/docs/specs/knockdown.md",
+            spec: "openlands/docs/specs/knockdown.md",
             hour: 12.0,
             flags: ["--weather", "clear", "--set", "body.down.enabled=true"],
             description: "Knockdown lab: people knocked down from four sides, people knocked down harder from left to right, two animals (cameras sides, harder, animals)",

@@ -1,6 +1,6 @@
-// Rain rings (`sf_render_order_bevy::rain_rings`): procedural raindrop rings on standing water, as
+// Rain rings (`ol_render_order_bevy::rain_rings`): procedural raindrop rings on standing water, as
 // the slope of the water along X and Z. Shared by every surface rain falls on: the puddles of the
-// surface weather layer (`sf_surface_bevy::layer`, W4) and the water bodies (`sf_water_bevy`
+// surface weather layer (`ol_surface_bevy::layer`, W4) and the water bodies (`ol_water_bevy`
 // `water_material.wesl`, R1). Here because both crates already import this crate's shader modules
 // (`translucent_fog`); neither depends on the other. Also the world-anchored hash grids the layer's
 // glints use.
@@ -9,7 +9,7 @@
 // as Clockwork uses it on puddles: gitlab.com/OursCodeur/openmw branch clockwork-alpha, commit
 // c5e5a9a6362c35512823884753d2d5284af204fa (GPL-3.0; THIRD_PARTY_NOTICES.md). Ripple layers by
 // rain intensity: S. Lagarde, "Water drop 2b - Dynamic rain and its effects" (2013).
-// CPU twin: `sf_surface::layer::{ring, drops, ripples, hash}` (`sf_surface_bevy` tests compare
+// CPU twin: `ol_surface::layer::{ring, drops, ripples, hash}` (`ol_surface_bevy` tests compare
 // the constants).
 
 /// Rain rings (W4): drop cell (m; each grid's cell divides 256), the ring's reach and band (cell
@@ -60,7 +60,7 @@ fn rain_blip_derivative(x: f32) -> f32 {
 }
 
 /// One drop's ring slope (`rain_ripples.glsl` `circle`): `to` the point minus the drop (cell
-/// units), `phase` the drop's cycle; zero outside the ring's band. Twin: `sf_surface::layer::ring`.
+/// units), `phase` the drop's cycle; zero outside the ring's band. Twin: `ol_surface::layer::ring`.
 fn rain_ring(to: vec2<f32>, phase: f32) -> vec2<f32> {
     let d = length(to);
     let follower = (phase - d / RIPPLE_RADIUS) / RIPPLE_RING - 1.0;
@@ -74,7 +74,7 @@ fn rain_ring(to: vec2<f32>, phase: f32) -> vec2<f32> {
 }
 
 /// One drop grid at `q` (cell units): each cell drops once a cycle at a random spot (its own
-/// start phase), with two trailing rings (`rain`: a - b/2 + c/4). Twin: `sf_surface::layer::drops`.
+/// start phase), with two trailing rings (`rain`: a - b/2 + c/4). Twin: `ol_surface::layer::drops`.
 fn rain_drops(q: vec2<f32>, seed: u32, time: f32, period: i32) -> vec2<f32> {
     let cell = grid_wrap_cell(vec2<i32>(floor(q)), period);
     let f = q - floor(q);
@@ -95,7 +95,7 @@ fn rain_drops(q: vec2<f32>, seed: u32, time: f32, period: i32) -> vec2<f32> {
 /// Rain rings at render XZ `xz` (m): up to four drop grids, grid k on over rain k/4..(k+1)/4
 /// (Lagarde's ripple layers: drizzle rings sparsely, a storm densely). `time`: seconds on a clock
 /// wrapped on whole ring cycles. Returns the slope the rings tilt the normal by along X and Z (the
-/// normal is `up + (slope.x, 0, slope.y)`, normalised). Twin: `sf_surface::layer::ripples`.
+/// normal is `up + (slope.x, 0, slope.y)`, normalised). Twin: `ol_surface::layer::ripples`.
 fn rain_ripples(xz: vec2<f32>, time: f32, rain: f32) -> vec2<f32> {
     var scales = array<f32, 4>(RIPPLE_SCALE_0, RIPPLE_SCALE_1, RIPPLE_SCALE_2, RIPPLE_SCALE_3);
     var slope = vec2(0.0);

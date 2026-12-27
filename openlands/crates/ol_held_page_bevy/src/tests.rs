@@ -18,17 +18,17 @@ use bevy::render::texture::ManualTextureViews;
 use bevy::time::TimeUpdateStrategy;
 use bevy_ui_widgets::{Activate, Button as PageButton, ButtonPlugin};
 use bevy::window::WindowEvent;
-use sf_action::{ActionState, BASE_RULES, CharacterId, CharacterParams, RuleKey, RuleSet, SlotInfo, SlotTable};
-use sf_action_bevy::{ActionBody, SfActionPlugin};
-use sf_camera_bevy::SfCameraPlugin;
-use sf_controller::{CollisionMesh, Locomotion, MoverParams, StaticShape, StaticWorld, SurfaceId};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction_bevy::sf_interaction::data::{Vocabulary, register_kinds};
-use sf_interaction_bevy::{HolderBody, HolderBones, InteractionPlugin, ObjectUser, UseClock, rebuild_object_use_data};
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_tunables_bevy::TunablesPlugin;
-use sf_ui_bevy::UiRegistryRes;
-use sf_ui_bevy::page::UiPagePlugin;
+use ol_action::{ActionState, BASE_RULES, CharacterId, CharacterParams, RuleKey, RuleSet, SlotInfo, SlotTable};
+use ol_action_bevy::{ActionBody, OlActionPlugin};
+use ol_camera_bevy::OlCameraPlugin;
+use ol_controller::{CollisionMesh, Locomotion, MoverParams, StaticShape, StaticWorld, SurfaceId};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction_bevy::ol_interaction::data::{Vocabulary, register_kinds};
+use ol_interaction_bevy::{HolderBody, HolderBones, InteractionPlugin, ObjectUser, UseClock, rebuild_object_use_data};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_tunables_bevy::TunablesPlugin;
+use ol_ui_bevy::UiRegistryRes;
+use ol_ui_bevy::page::UiPagePlugin;
 
 use super::*;
 
@@ -62,8 +62,8 @@ value = { layer = "Modal", implementation = { Template = "question" } }
 #[derive(Resource)]
 struct Ground(StaticWorld);
 
-impl sf_controller::GroundProbe for Ground {
-    fn probe(&self, queries: &[sf_controller::ProbeQuery], out: &mut [Option<sf_controller::GroundHit>]) {
+impl ol_controller::GroundProbe for Ground {
+    fn probe(&self, queries: &[ol_controller::ProbeQuery], out: &mut [Option<ol_controller::GroundHit>]) {
         self.0.probe(queries, out);
     }
 }
@@ -89,7 +89,7 @@ fn app() -> Run {
         .init_asset::<Mesh>()
         .init_asset::<StandardMaterial>()
         .init_asset::<bevy::mesh::skinning::SkinnedMeshInverseBindposes>()
-        .add_plugins((VisibilityPlugin, SfActionPlugin::<Ground>::default(), SfCameraPlugin::<Ground>::default(), InteractionPlugin, HeldPagePlugin))
+        .add_plugins((VisibilityPlugin, OlActionPlugin::<Ground>::default(), OlCameraPlugin::<Ground>::default(), InteractionPlugin, HeldPagePlugin))
         .init_resource::<ManualTextureViews>()
         .init_resource::<Pressed>()
         .init_resource::<Happens>()
@@ -144,10 +144,10 @@ fn rules() -> ActionRules {
 
 fn registry() -> UiRegistryRes {
     let mut db = RecordDb::new();
-    sf_ui::register_kinds(&mut db).unwrap();
+    ol_ui::register_kinds(&mut db).unwrap();
     let src = db.add_source("made-up", &[]);
     apply_record_file(&mut db, src, SCREENS, RecordFormat::Toml).unwrap();
-    UiRegistryRes(sf_ui::UiRegistry::build(&db).0)
+    UiRegistryRes(ol_ui::UiRegistry::build(&db).0)
 }
 
 /// The game's side: what a use needs, its bones (a head at 1.6 m that looks along +Z), and where it has the thing.
@@ -404,9 +404,9 @@ fn a_use_that_never_begins_is_put_away() {
 #[test]
 fn the_settings_follow_their_tunables() {
     let mut run = app();
-    let mut tunables = run.app.world_mut().resource_mut::<sf_tunables_bevy::Tunables>();
+    let mut tunables = run.app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
     let id = tunables.id("ui.held_page.min_page_luminance").unwrap();
-    tunables.set_noted(id, sf_tunables_bevy::Value::Float(0.5), sf_tunables_bevy::SetBy::Console, None).unwrap();
+    tunables.set_noted(id, ol_tunables_bevy::Value::Float(0.5), ol_tunables_bevy::SetBy::Console, None).unwrap();
     run.frames(2);
     assert!((run.app.world().resource::<HeldPageSettings>().min_page_luminance - 0.5).abs() < 1e-6);
 }

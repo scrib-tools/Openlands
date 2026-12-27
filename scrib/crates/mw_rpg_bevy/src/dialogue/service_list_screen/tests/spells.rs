@@ -2,10 +2,10 @@
 //! book and the player's, the host's own prices.
 
 use mw_rpg::spell_effects_label;
-use sf_effects_bevy::sf_effects::{EffectEvent, EffectKey, EffectOp};
-use sf_effects_bevy::{EffectCommand, EffectMessage, Effects};
-use sf_stats_bevy::StatCommand;
-use sf_stats_bevy::sf_stats::CauseKind;
+use ol_effects_bevy::ol_effects::{EffectEvent, EffectKey, EffectOp};
+use ol_effects_bevy::{EffectCommand, EffectMessage, Effects};
+use ol_stats_bevy::StatCommand;
+use ol_stats_bevy::ol_stats::CauseKind;
 use tes3::esp::{Class, NpcFlags};
 
 use super::*;

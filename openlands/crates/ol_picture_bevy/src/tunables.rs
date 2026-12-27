@@ -1,7 +1,7 @@
 //! The studio's values (`picture.*`). All `Guess` until the owner has looked at the pictures. The ones that change
 //! how a picture looks are part of its cache key: changing one draws every picture again ([`Look`](crate::view::Look)).
 
-use sf_tunables::{AnyDef, Def, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Source, Unit, def};
 
 pub const YAW: Def<f32> = def!(float "picture.view.yaw_deg" = 30.0)
     .range(-180.0, 180.0)

@@ -2,8 +2,8 @@
 //! `reset` settings back to their defaults. Keyboard and pad reach it, and the
 //! screen keeps its rect throughout.
 
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_ui::{SettingValue, SettingsStore, UiRegistry, register_kinds};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_ui::{SettingValue, SettingsStore, UiRegistry, register_kinds};
 
 use super::options_pane::window_rect;
 use super::*;

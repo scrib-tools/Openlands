@@ -15,9 +15,9 @@ use bevy::time::TimeUpdateStrategy;
 use bevy::ui::UiPlugin;
 use bevy::window::PrimaryWindow;
 use bevy_enhanced_input::prelude::EnhancedInputPlugin;
-use sf_tunables_bevy::{SetBy, Tunables, Value};
-use sf_ui_bevy::{SfUiPlugin, UiPart, UiRegistryRes, UiScreenRoot, UiTextPlugin};
-use sf_ui_css::{UiCssPlugin, UiCssSheets, UiCssSourcePlugin};
+use ol_tunables_bevy::{SetBy, Tunables, Value};
+use ol_ui_bevy::{OlUiPlugin, UiPart, UiRegistryRes, UiScreenRoot, UiTextPlugin};
+use ol_ui_css::{UiCssPlugin, UiCssSheets, UiCssSourcePlugin};
 
 use crate::demo::DemoWorld;
 use crate::demo::clip::{ClipKind, clip_faults, places};
@@ -65,7 +65,7 @@ fn app(screen: UVec2) -> App {
         .add_plugins((WindowPlugin { primary_window: None, exit_condition: bevy::window::ExitCondition::DontExit, ..default() }, TextPlugin))
         .add_plugins((InputPlugin, PickingPlugin, InteractionPlugin, UiPlugin, EnhancedInputPlugin))
         .init_resource::<ManualTextureViews>()
-        .add_plugins((SfUiPlugin, UiTextPlugin, SfScreensPlugin, JournalUiPlugin::<DemoWorld>::default(), QuestLinePlugin, UiCssPlugin))
+        .add_plugins((OlUiPlugin, UiTextPlugin, OlScreensPlugin, JournalUiPlugin::<DemoWorld>::default(), QuestLinePlugin, UiCssPlugin))
         .insert_resource(UiCssSheets { mods: vec![("plain".into(), "ui/plain/style.css".into())], ..default() })
         .insert_resource(UiRegistryRes(sizes::registry()))
         .insert_resource(LegendShown(true))

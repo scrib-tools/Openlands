@@ -1,25 +1,25 @@
-//! A level's boxes that a character holds (`held:` on an object, `sf_level::Held`; `docs/specs/test-levels.md` "Map hold"): the kit
+//! A level's boxes that a character holds (`held:` on an object, `ol_level::Held`; `docs/specs/test-levels.md` "Map hold"): the kit
 //! action `hold` starts each box's use on its holder (the player's body, or the level actor at the named spawn) and stops it.
 //!
 //! The box has no physics body, so nothing of the game's carry runs: the shared held host
-//! (`sf_people_bevy::held_host`) samples the holder and writes where the use has the thing ([`HeldAttach`]); [`draw`] puts
+//! (`ol_people_bevy::held_host`) samples the holder and writes where the use has the thing ([`HeldAttach`]); [`draw`] puts
 //! the box there, and back where the level has it once the use is over.
 
 use bevy::prelude::*;
 use mw_game_core::player::PlayerBody;
-use sf_people_bevy::held_host::{self, HUMANOID_FAMILY, HeldHost, UseSpace};
-use sf_anim_bevy::AnimSystems;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction_bevy::sf_interaction::Frame;
-use sf_interaction_bevy::sf_interaction::object_use::Bounds;
-use sf_interaction_bevy::{ActiveUse, HolderBones, ObjectUser, StartUse, StopUse, UseClock};
-use sf_level::{Level, Object, Shape};
-use sf_physics_bevy::HeldAttach;
-use sf_records::RecordId;
-use sf_scenekit_bevy::KitAppExt;
-use sf_scenekit_bevy::sf_scenekit::KitValue;
-use sf_world_bevy::big_space::prelude::CellCoord;
-use sf_world_bevy::to_grid;
+use ol_people_bevy::held_host::{self, HUMANOID_FAMILY, HeldHost, UseSpace};
+use ol_anim_bevy::AnimSystems;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction_bevy::ol_interaction::Frame;
+use ol_interaction_bevy::ol_interaction::object_use::Bounds;
+use ol_interaction_bevy::{ActiveUse, HolderBones, ObjectUser, StartUse, StopUse, UseClock};
+use ol_level::{Level, Object, Shape};
+use ol_physics_bevy::HeldAttach;
+use ol_records::RecordId;
+use ol_scenekit_bevy::KitAppExt;
+use ol_scenekit_bevy::ol_scenekit::KitValue;
+use ol_world_bevy::big_space::prelude::CellCoord;
+use ol_world_bevy::to_grid;
 
 use super::ActiveLevel;
 use super::actors::LevelActor;

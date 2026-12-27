@@ -6,14 +6,14 @@
 //! look through the reaction. With the shipped table, a 60 s seeded duel stays sane. Headless, no clips: synthetic
 //! slot lengths and a straight blade track (no animation, so feel is sanity only).
 
-use sf_action::SlotKey;
-use sf_action_bevy::ActionTick;
-use sf_anim::{SocketTrack, Trs};
-use sf_camera::ViewChoice;
-use sf_combat::{GuardResult, Side, Tier};
-use sf_combat::npc::Tactics;
-use sf_combat_bevy::npc::{NpcTuning, TacticsBook};
-use sf_combat_bevy::{CombatData, CombatSystems, Combatant, CombatantDied, HitLanded};
+use ol_action::SlotKey;
+use ol_action_bevy::ActionTick;
+use ol_anim::{SocketTrack, Trs};
+use ol_camera::ViewChoice;
+use ol_combat::{GuardResult, Side, Tier};
+use ol_combat::npc::Tactics;
+use ol_combat_bevy::npc::{NpcTuning, TacticsBook};
+use ol_combat_bevy::{CombatData, CombatSystems, Combatant, CombatantDied, HitLanded};
 
 use super::*;
 use crate::combat::PlayerCombat;
@@ -115,7 +115,7 @@ impl Spar {
     fn new(dist: f32, deg: f32, view: ViewChoice, camera: bool) -> Self {
         let (mut app, player) = armed_with(|app| {
             if camera {
-                app.add_plugins(SfCameraPlugin::<Statics>::default());
+                app.add_plugins(OlCameraPlugin::<Statics>::default());
             }
         });
         let sheet = app.world().resource::<PlayerCombat>().sheet.clone();
@@ -392,7 +392,7 @@ fn first_person_keeps_a_free_look_through_a_reaction() {
             .motion
             .yaw;
         let view = s.app.world().get::<PlayerCamera>(s.cam).unwrap().look().yaw;
-        samples.push((body, sf_camera::wrap_angle(view - body).to_degrees()));
+        samples.push((body, ol_camera::wrap_angle(view - body).to_degrees()));
     }
     assert!(samples.len() > 10, "{samples:?}");
     let off = samples.iter().map(|&(_, o)| o.abs()).fold(0.0, f32::max);
@@ -474,7 +474,7 @@ fn a_standing_dummy_never_strikes() {
             .get::<ActionCharacter>(standing)
             .unwrap()
             .command,
-        sf_action::Command::default()
+        ol_action::Command::default()
     );
 }
 
@@ -491,7 +491,7 @@ fn guard_cost(s: &Spar) -> f32 {
         .unwrap();
     let row = sheet.moves.moves[&sheet.rule_key("light1")].hits[0];
     let player = &s.app.world().get::<Combatant>(s.player).unwrap().fighter;
-    sf_combat::StandardRules::default().guard_stamina_damage(row.guard_damage, player)
+    ol_combat::StandardRules::default().guard_stamina_damage(row.guard_damage, player)
 }
 
 /// Draws the weapon (F: instant without a draw clip) and holds the guard key from now on.
@@ -520,7 +520,7 @@ impl Spar {
             .mov
     }
 
-    fn stamina(&self) -> sf_combat::Pool {
+    fn stamina(&self) -> ol_combat::Pool {
         self.app
             .world()
             .get::<Combatant>(self.player)
@@ -625,7 +625,7 @@ fn the_guard_breaks_when_a_strike_empties_the_stamina() {
     let mut s = Spar::new(1.2, 0.0, ViewChoice::ThirdPerson, false);
     s.app
         .insert_resource(combat::ModernRules(mw_combat::modern::ModernRules {
-            standard: sf_combat::StandardRules { regen_per_s: 0.0, ..sf_combat::StandardRules::default() },
+            standard: ol_combat::StandardRules { regen_per_s: 0.0, ..ol_combat::StandardRules::default() },
             ..mw_combat::modern::ModernRules::default()
         }));
     s.cooldown(1.25);
@@ -689,7 +689,7 @@ fn first_person_the_guard_follows_the_view_at_its_turn_rate() {
     // The partner far off (it closes at a run; nothing reaches the player in the test's 2 s).
     let mut s = Spar::new(30.0, 0.0, ViewChoice::FirstPerson, true);
     draw_and_guard(&mut s);
-    let want = sf_camera::LookLimits::from_degrees(180.0, (-45.0, 20.0), 0.10);
+    let want = ol_camera::LookLimits::from_degrees(180.0, (-45.0, 20.0), 0.10);
     let yaws = |s: &Spar| {
         let body = s
             .app
@@ -709,12 +709,12 @@ fn first_person_the_guard_follows_the_view_at_its_turn_rate() {
         s.app.update();
         let (body, view, limits) = yaws(&s);
         assert_eq!(limits, Some(want), "the guard's look rule holds");
-        let step = sf_camera::wrap_angle(body - last).to_degrees().abs();
+        let step = ol_camera::wrap_angle(body - last).to_degrees().abs();
         assert!(
             step <= 6.0 + 1e-3,
             "the body turned {step:.3} deg in a tick"
         );
-        ahead = ahead.max(sf_camera::wrap_angle(view - body).to_degrees().abs());
+        ahead = ahead.max(ol_camera::wrap_angle(view - body).to_degrees().abs());
         last = body;
     }
     assert!(
@@ -725,7 +725,7 @@ fn first_person_the_guard_follows_the_view_at_its_turn_rate() {
     s.frames(90);
     let (body, view, _) = yaws(&s);
     assert!(
-        sf_camera::wrap_angle(view - body).abs() < 1e-3,
+        ol_camera::wrap_angle(view - body).abs() < 1e-3,
         "squared on the view: body {body}, view {view}"
     );
     assert_eq!(s.mov(), s.key("guard"));
@@ -855,7 +855,7 @@ fn a_load_saved_while_knocked_down_gets_up_and_walks() {
     let feet = saved.1.position;
     // No more blows; the load's fresh body carries none of the old one's holds (`respawn_on_load`, tests_avatar).
     s.app.world_mut().entity_mut(s.dummy).despawn();
-    s.app.world_mut().entity_mut(s.player).remove::<(takeover::Downed, sf_action_bevy::PhysicsHeld)>();
+    s.app.world_mut().entity_mut(s.player).remove::<(takeover::Downed, ol_action_bevy::PhysicsHeld)>();
     s.app
         .insert_resource(PlayerMode { on: true, paused: false, body: Some(s.player), last_ground: None })
         .init_resource::<ArrivalSpot>()
@@ -930,7 +930,7 @@ fn the_armed_knockdown_blow_lands_once_then_disarms() {
     s.frames(30);
     let before = s.app.world().get::<Combatant>(s.player).unwrap().fighter.min_tier;
     assert!(before < Tier::Knockdown, "{before:?}");
-    s.app.world_mut().get_mut::<Combatant>(s.player).unwrap().fighter.vitals.poise = Some(sf_combat::Pool::full(1000.0));
+    s.app.world_mut().get_mut::<Combatant>(s.player).unwrap().fighter.vitals.poise = Some(ol_combat::Pool::full(1000.0));
     s.app.world_mut().resource_mut::<KnockdownBlow>().armed = true;
     let t = s.until_hit(ticks(6.0));
     let hit = s.log().hits[0].1;
@@ -960,7 +960,7 @@ fn the_armed_lethal_blow_kills_the_player_and_is_not_refilled() {
     use crate::dummy::LethalNextHit;
     let mut s = Spar::new(1.2, 0.0, ViewChoice::ThirdPerson, false);
     // The game's player body carries the death cycle (`spawn_body`); the harness's gets it here.
-    s.app.world_mut().entity_mut(s.player).insert(sf_death_bevy::DeathCycle);
+    s.app.world_mut().entity_mut(s.player).insert(ol_death_bevy::DeathCycle);
     s.frames(30);
     s.app.world_mut().resource_mut::<LethalNextHit>().armed = true;
     s.frames(3);
@@ -971,9 +971,9 @@ fn the_armed_lethal_blow_kills_the_player_and_is_not_refilled() {
     assert!(c.fighter.dead(), "dead, not refilled: {:?}", c.fighter.vitals.health);
     assert!(!s.app.world().resource::<LethalNextHit>().armed, "the death disarms it");
     // The duelist's real blow reaches the death cycle: the player's death is the cycle's.
-    let death = s.app.world().resource::<sf_death_bevy::PlayerDeath>();
+    let death = s.app.world().resource::<ol_death_bevy::PlayerDeath>();
     assert!(death.is_dead() && death.body() == Some(s.player), "the death cycle runs: {:?}", death.phase());
-    assert!(s.app.world().get::<sf_death_bevy::Dead>(s.player).is_some());
+    assert!(s.app.world().get::<ol_death_bevy::Dead>(s.player).is_some());
     // The duelist stops: the dead player is nobody's target.
     let before = s.log().hits.len();
     s.frames(ticks(COOLDOWN_S + 2.0) as usize);
@@ -1026,8 +1026,8 @@ struct Duel {
 /// pool above its cap.
 #[allow(clippy::cast_possible_truncation)] // a minute of ticks
 fn duel() -> Duel {
-    use sf_combat::npc::NpcIntent;
-    use sf_combat_bevy::npc::{FighterIntent, TokenLedger};
+    use ol_combat::npc::NpcIntent;
+    use ol_combat_bevy::npc::{FighterIntent, TokenLedger};
     let mut s = Spar::new(2.5, 0.0, ViewChoice::ThirdPerson, false);
     let sheet = s.app.world().resource::<PlayerCombat>().sheet.clone().unwrap();
     let shipped = Tactics::from_ron(&mw_combat::SWORD_1H_TACTICS).expect("the shipped table");

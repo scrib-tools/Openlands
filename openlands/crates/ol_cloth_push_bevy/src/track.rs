@@ -8,8 +8,8 @@
 use std::collections::{HashMap, VecDeque};
 use std::hash::Hash;
 
-use sf_cloth_bevy::ClothPush;
-use sf_coords::WorldPos;
+use ol_cloth_bevy::ClothPush;
+use ol_coords::WorldPos;
 
 /// The two ends of a thing's middle line; alike for a ball.
 type Ends = [WorldPos; 2];

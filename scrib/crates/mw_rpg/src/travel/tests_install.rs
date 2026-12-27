@@ -1,6 +1,6 @@
 //! TV5 over the real install: the shipped kind file on Morrowind, Tribunal and Bloodmoon (counts from TV-R1 section 2).
 
-use sf_records::{RecordFormat, apply_record_file};
+use ol_records::{RecordFormat, apply_record_file};
 
 use super::{TravelOptions, build};
 
@@ -11,10 +11,10 @@ fn the_three_esms_give_the_measured_providers_and_entries() {
         eprintln!("no Morrowind install detected; skipping");
         return;
     };
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).expect("mount").vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).expect("mount").vfs;
     let mut db = mw_records::load(&vfs, &install.game_files()).expect("records").db;
-    sf_travel::register_kinds(&mut db).unwrap();
-    sf_travel::register_gate_kinds(&mut db).unwrap();
+    ol_travel::register_kinds(&mut db).unwrap();
+    ol_travel::register_gate_kinds(&mut db).unwrap();
     super::register_kinds(&mut db).unwrap();
     let builtin = db.add_source("mw", &[]);
     let outcome = apply_record_file(&mut db, builtin, &mw_base::GAME.text("records/travel.ron"), RecordFormat::Ron).unwrap();
@@ -25,7 +25,7 @@ fn the_three_esms_give_the_measured_providers_and_entries() {
         eprintln!("{line}");
     }
     // Measurement: where the routes land, and exterior providers sending to an interior (priced from interior coordinates).
-    let book = sf_travel::TravelBook::build(b.networks.clone()).0;
+    let book = ol_travel::TravelBook::build(b.networks.clone()).0;
     for (id, n) in book.networks() {
         let provider_stops = n.stops.iter().filter(|s| s.board.is_some()).count();
         let to_provider = n.routes.iter().filter(|r| book.stop(&r.to).is_some_and(|s| s.board.is_some())).count();
@@ -76,12 +76,12 @@ fn the_three_esms_give_the_measured_providers_and_entries() {
 
     // Reachable: every placed provider's record offers Travel, its stop is bound to the placed NPC, and each network has one
     // whose list holds a trip a rich player can buy.
-    let (desk, _) = super::desk::TravelDesk::new(&db, &TravelOptions::default(), sf_travel::TravelParams::default());
+    let (desk, _) = super::desk::TravelDesk::new(&db, &TravelOptions::default(), ol_travel::TravelParams::default());
     let party = crate::services::PartyTerms { mercantile: 30.0, luck: 40.0, personality: 40.0, fatigue_term: 1.25 };
     let gmst = mw_stats::MwGmst::from_db(&db).0;
     let call = super::desk::DeskCall {
-        player: sf_rpg::PlayerId::HOST,
-        now: sf_ids::GameInstant(0),
+        player: ol_rpg::PlayerId::HOST,
+        now: ol_ids::GameInstant(0),
         tick: 0,
         time_scale: 30.0,
         followers: super::desk::Followers::default(),
@@ -95,8 +95,8 @@ fn the_three_esms_give_the_measured_providers_and_entries() {
             let actor = s.operator.as_ref()?.actor?;
             assert_eq!(desk.stop_of(actor), Some(&s.key));
             let rows = desk.entries(actor, &call);
-            let row = rows.into_iter().find(|r| r.state == sf_rpg::service::EntryState::Available)?;
-            let to = sf_travel::StopKey(row.id.0.clone());
+            let row = rows.into_iter().find(|r| r.state == ol_rpg::service::EntryState::Available)?;
+            let to = ol_travel::StopKey(row.id.0.clone());
             Some(format!("{} to {} for {} ({:?})", s.key.0, desk.place_name(&s.key, &to), row.price, row.detail))
         });
         eprintln!("travel: buyable {id}: {}", sale.unwrap_or_else(|| panic!("{id}: nothing to buy")));

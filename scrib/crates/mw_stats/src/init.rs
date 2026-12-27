@@ -13,8 +13,8 @@
 //! belong to the effect runtime, which adds their modifiers as sources; base disposition and AI
 //! settings are not stats.
 
-use sf_records::{RecordDb, RecordId};
-use sf_stats::{
+use ol_records::{RecordDb, RecordId};
+use ol_stats::{
     ApplyCtx, Cause, CauseKind, Inputs, Rules, Settle, Sheet, StatKey, StatOp, StatOwner,
 };
 use tes3::esp::{AiData, AttributeId, Class, Creature, Npc, NpcFlags, Race, SkillId, Specialization};
@@ -173,11 +173,11 @@ pub fn autocalc_skills(skills: &[SkillInfo; 27], race: &Race, class: &ClassInfo,
     v
 }
 
-fn set(stat: sf_stats::StatIdx, value: f32) -> StatOp {
+fn set(stat: ol_stats::StatIdx, value: f32) -> StatOp {
     StatOp::SetBase { stat, value }
 }
 
-fn counter(stat: sf_stats::StatIdx, value: f32) -> StatOp {
+fn counter(stat: ol_stats::StatIdx, value: f32) -> StatOp {
     StatOp::CounterSet { stat, value }
 }
 
@@ -383,7 +383,7 @@ pub fn player_start_ops(t: &MwTable, g: &MwGmst, db: &RecordDb, player: &Npc) ->
 pub fn new_sheet(t: &MwTable, rules: &Rules, owner: StatOwner, inputs: &Inputs, ops: &[StatOp]) -> (Sheet, usize) {
     let mut sheet = Sheet::new(&t.table);
     let ctx = ApplyCtx { owner, cause: Cause { kind: CauseKind::Rules, source: None, tick: 0 }, inputs };
-    let rejected = sf_stats::apply(&t.table, rules, &mut sheet, ops, &ctx, &mut Vec::new());
+    let rejected = ol_stats::apply(&t.table, rules, &mut sheet, ops, &ctx, &mut Vec::new());
     sheet.settle(&t.table, rules, inputs, Settle::NewCharacter);
     (sheet, rejected)
 }

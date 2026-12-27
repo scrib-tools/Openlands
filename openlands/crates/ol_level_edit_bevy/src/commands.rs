@@ -5,10 +5,10 @@ use bevy_ecs::prelude::*;
 use bevy_shape::Ray3d;
 use bevy_transform::components::GlobalTransform;
 use glam::Vec3;
-use sf_console_bevy::overlay::ConsoleSelection;
-use sf_console_bevy::sf_console::{ArgKind, CommandSpec, Invocation, Param};
-use sf_console_bevy::{ConsoleAppExt, PickHit};
-use sf_level_bevy::place::{LevelPart, LevelProp};
+use ol_console_bevy::overlay::ConsoleSelection;
+use ol_console_bevy::ol_console::{ArgKind, CommandSpec, Invocation, Param};
+use ol_console_bevy::{ConsoleAppExt, PickHit};
+use ol_level_bevy::place::{LevelPart, LevelProp};
 
 use crate::{Change, LevelEdit, begin, change, met, save, undo};
 

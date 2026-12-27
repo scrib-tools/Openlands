@@ -8,21 +8,21 @@
 //! The shape is the industry one (UE physical-animation profiles and hit
 //! reactions, `PuppetMaster`'s Puppet/Unpinned/GetUp states, Euphoria's
 //! game-driven messages): the clip stays the target, gameplay decides the
-//! outcome class (`sf_action`'s Forced moves), and the controller only moves
+//! outcome class (`ol_action`'s Forced moves), and the controller only moves
 //! strength and weight along authored curves. It never picks clips.
 //!
 //! Outputs are pure functions of the elapsed time in the current state, so
 //! they do not depend on the step size; only the instants of the sensed
 //! transitions (settling) are quantized to the step. `seed` adds a small,
 //! deterministic variation (time scale and dip depth) like
-//! `sf_anim_graph::variety`.
+//! `ol_anim_graph::variety`.
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 #[cfg(test)]
 mod tests;
@@ -72,7 +72,7 @@ pub enum ReactionClass {
     Death,
 }
 
-/// A hit's reaction (from `sf_action`'s Forced moves; replicated to clients
+/// A hit's reaction (from `ol_action`'s Forced moves; replicated to clients
 /// with its tick, which runs the same controller for presentation).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ReactionRequest {
@@ -220,10 +220,10 @@ pub struct ReactionSet {
     pub settle_timeout: f32,
 }
 
-/// The default [`ReactionSet`]'s path in the framework's base folder (`superfargoth/base/framework/ragdoll/reactions.ron`).
+/// The default [`ReactionSet`]'s path in the framework's base folder (`openlands/base/framework/ragdoll/reactions.ron`).
 pub const DEFAULT_PATH: &str = "framework/ragdoll/reactions.ron";
 /// The default [`ReactionSet`]'s text, read at run time.
-pub static DEFAULT_RON: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| sf_base::FRAMEWORK.text(DEFAULT_PATH));
+pub static DEFAULT_RON: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| ol_base::FRAMEWORK.text(DEFAULT_PATH));
 
 fn default_settle_timeout() -> f32 {
     6.0
@@ -337,7 +337,7 @@ pub struct ReactionController {
     pending: Vec<ReactionEvent>,
 }
 
-/// The splitmix64 finalizer (as `sf_anim_graph::variety::mix64`).
+/// The splitmix64 finalizer (as `ol_anim_graph::variety::mix64`).
 fn mix64(x: u64) -> u64 {
     let mut z = x.wrapping_add(0x9E37_79B9_7F4A_7C15);
     z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);

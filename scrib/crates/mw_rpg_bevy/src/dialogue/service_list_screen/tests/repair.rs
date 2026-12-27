@@ -1,7 +1,7 @@
 //! Repair at a smith over the dialogue, headless: made-up damaged gear, the host's own prices.
 
 use mw_rpg::{ATTR_HEALTH, MwEquipRules, repair_entry};
-use sf_rpg::{AttrValue, StackId};
+use ol_rpg::{AttrValue, StackId};
 use tes3::esp::{Armor, Weapon, WeaponType};
 
 use super::*;
@@ -58,10 +58,10 @@ fn repair_mends_the_item_and_moves_the_gold() {
     let heard: Vec<_> = app.world_mut().resource_mut::<Messages<UiFeelEvent>>().drain().map(|e| (e.action, e.variant)).collect();
     let [(action, Some(service))] = &heard[..] else { panic!("one sound: {heard:?}") };
     let mut db = RecordDb::new();
-    sf_ui::motion::register_feel_kind(&mut db).unwrap();
+    ol_ui::motion::register_feel_kind(&mut db).unwrap();
     let src = db.add_source("base", &[]);
-    let _ = sf_records::apply_record_file(&mut db, src, &mw_base::GAME.text("records/self_repair.ron"), sf_records::RecordFormat::Ron).unwrap();
-    let feel = sf_ui::motion::FeelTable::from_db(&db);
+    let _ = ol_records::apply_record_file(&mut db, src, &mw_base::GAME.text("records/self_repair.ron"), ol_records::RecordFormat::Ron).unwrap();
+    let feel = ol_ui::motion::FeelTable::from_db(&db);
     let sound = |service: &str| feel.resolve(action, Some(service)).sound.map(|s| s.as_str().to_ascii_lowercase());
     assert_eq!((sound(service), sound("mw.training")), (Some("repair".to_owned()), None));
     // The same press again finds nothing to mend and takes nothing.

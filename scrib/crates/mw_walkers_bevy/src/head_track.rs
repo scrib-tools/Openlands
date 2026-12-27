@@ -1,5 +1,5 @@
 //! NPC head tracking (`AN8b`): actors turn their heads to the player, Morrowind's way. The
-//! humanoid graph's `LookAt` op (`AN8`) aims at [`sf_anim_bevy::AnimDrive::look_target`]; this
+//! humanoid graph's `LookAt` op (`AN8`) aims at [`ol_anim_bevy::AnimDrive::look_target`]; this
 //! module is its only writer for NPCs.
 //!
 //! **Port.** `OpenMW` `apps/openmw/mwmechanics/actors.cpp` at commit
@@ -25,11 +25,11 @@
 //! `aiActive && inProcessingRange`) with an animator. The one candidate target is the host player
 //! (no actor-to-actor tracking yet: other targets come with the AI lane), so `OpenMW`'s
 //! nearest-wins fold over candidates (`sqrHeadTrackDistance`) is moot. **Glance (`AI20g`):** an NPC
-//! that glanced at a concern (`sf_ai_bevy::AiGlances`, a dark lamp, an open door) looks at its place
+//! that glanced at a concern (`ol_ai_bevy::AiGlances`, a dark lamp, an open door) looks at its place
 //! while the glance lasts, ahead of the player ([`look_at`]); a concern about the player stores no
 //! glance, so the player keeps the head. "Seen" (LOS + awareness) is
 //! the NPC's sight contact with the player within the last two sight periods
-//! (`sf_ai_bevy::seen_recently`: our sight check casts the LOS ray and applies the crime stealth
+//! (`ol_ai_bevy::seen_recently`: our sight check casts the LOS ray and applies the crime stealth
 //! rules, i.e. sneak, light and facing). "In combat or pursuit" is the Alerted band toward the
 //! player (the latched band whose drives pick combat, report or flee) until NPCs carry combat
 //! packages. Knocked down: [`crate::physics::KnockedDown`]; the target dead:
@@ -57,25 +57,25 @@ use bevy_time::Time;
 use bevy_transform::components::Transform;
 use mw_ai::wander::gmst_float;
 use mw_game_core::player::{HOST_KEY, PlayerBody, PlayerCharacter};
-use sf_action_bevy::ActionBody;
-use sf_ai::{AwarenessBand, PerceptTarget};
-use sf_ai_bevy::{AiActor, AiAwareness, AiGlances, AiPerceptClock, AiPerceptionSettings, Perceivable, seen_recently};
-use sf_anim_bevy::{AnimSystems, Animator};
-use sf_controller::CharacterFrame;
-use sf_controller_bevy::{ControllerSystems, Dormant, Mover};
-use sf_coords::WorldPos;
-use sf_interaction_bevy::sf_interaction::object_use::PropMotion;
-use sf_interaction_bevy::sf_interaction::performer::Channel;
-use sf_interaction_bevy::{ActiveUse, CARRY_USE, ObjectUseData, UseProp};
-use sf_combat_bevy::Combatant;
-use sf_records::RecordDb;
-use sf_stats_bevy::{StatTableRes, Stats};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_action_bevy::ActionBody;
+use ol_ai::{AwarenessBand, PerceptTarget};
+use ol_ai_bevy::{AiActor, AiAwareness, AiGlances, AiPerceptClock, AiPerceptionSettings, Perceivable, seen_recently};
+use ol_anim_bevy::{AnimSystems, Animator};
+use ol_controller::CharacterFrame;
+use ol_controller_bevy::{ControllerSystems, Dormant, Mover};
+use ol_coords::WorldPos;
+use ol_interaction_bevy::ol_interaction::object_use::PropMotion;
+use ol_interaction_bevy::ol_interaction::performer::Channel;
+use ol_interaction_bevy::{ActiveUse, CARRY_USE, ObjectUseData, UseProp};
+use ol_combat_bevy::Combatant;
+use ol_records::RecordDb;
+use ol_stats_bevy::{StatTableRes, Stats};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
 
-use sf_people_bevy::held_host::UseSpace;
+use ol_people_bevy::held_host::UseSpace;
 use crate::light_inputs::LightRecords;
-use sf_people_bevy::performer::{Part, WalkerBody};
+use ol_people_bevy::performer::{Part, WalkerBody};
 use crate::physics::KnockedDown;
 use crate::walkers::ActorSpace;
 
@@ -219,7 +219,7 @@ pub fn tracks(npc: &Tracker, target: &HeadCandidate, rules: &HeadTrackRules) -> 
 }
 
 /// A world point in the character space of the root drawn at `frame` with body scale `scale`: the
-/// space of [`sf_anim_bevy::AnimDrive`] (Y up, facing +Z, unscaled skeleton).
+/// space of [`ol_anim_bevy::AnimDrive`] (Y up, facing +Z, unscaled skeleton).
 pub fn to_character_space(frame: &CharacterFrame, scale: Vec3, p: WorldPos) -> Vec3 {
     frame.to_local(p) * scale.recip()
 }
@@ -336,7 +336,7 @@ struct PlayerHead {
     chameleon: f32,
 }
 
-/// Whether the player's body lies dead, by its health as the fights read it ([`sf_ai_bevy::combat::Fallen`]). The marker
+/// Whether the player's body lies dead, by its health as the fights read it ([`ol_ai_bevy::combat::Fallen`]). The marker
 /// [`crate::physics::Dead`] is for those who die for good and never on the player (BG-587).
 pub(crate) fn fallen(fighter: Option<&Combatant>) -> bool {
     fighter.is_some_and(|c| c.fighter.dead())

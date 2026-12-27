@@ -42,12 +42,12 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use bevy_ecs::prelude::*;
-use sf_coords::WorldPos;
-use sf_interaction::{DAMAGE_IMPACT, body_damage, impact_damage};
-use sf_physics_bevy::sf_physics::{BodyId, Layer, PhysicsEvent, PhysicsWorld};
-use sf_interaction::{Tick, UserKey};
-use sf_physics_bevy::{ShapeSystems, CarryFeedback, CarryOutcome, ImpactOnCharacter, Physics, PhysicsBody, PhysicsEvents, PhysicsStreaming, PhysicsSystems};
-use sf_world::{PlacementId, WorldspaceId};
+use ol_coords::WorldPos;
+use ol_interaction::{DAMAGE_IMPACT, body_damage, impact_damage};
+use ol_physics_bevy::ol_physics::{BodyId, Layer, PhysicsEvent, PhysicsWorld};
+use ol_interaction::{Tick, UserKey};
+use ol_physics_bevy::{ShapeSystems, CarryFeedback, CarryOutcome, ImpactOnCharacter, Physics, PhysicsBody, PhysicsEvents, PhysicsStreaming, PhysicsSystems};
+use ol_world::{PlacementId, WorldspaceId};
 
 use crate::{
     DebrisPiece, DestroySystems, Destructibles, InteractionSettings, InteractionTick, InteractionUser, PropDamage,

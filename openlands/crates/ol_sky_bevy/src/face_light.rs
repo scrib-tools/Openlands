@@ -1,4 +1,4 @@
-//! The soft light on somebody the picture is about ([`sf_sky::face_light`]; `docs/specs/talk-layout.md` "The light on the person").
+//! The soft light on somebody the picture is about ([`ol_sky::face_light`]; `docs/specs/talk-layout.md` "The light on the person").
 //!
 //! A host puts a [`FaceLight`] on the camera and keeps it current; a spot light comes, hangs on the camera (which has the picture's own
 //! place in any grid) and goes again. It takes the exposure of the moment it came, so that its own light cannot drive the eye that
@@ -13,8 +13,8 @@ use bevy_math::Vec3;
 use bevy_time::{Real, Time};
 use bevy_transform::TransformSystems;
 use bevy_transform::components::Transform;
-use sf_sky::face_light::{BRIGHT, CONE, DARK, DISTANCE, ENABLED, FADE, FaceLightSettings, LEVEL, SIDE, SWITCH, UP};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_sky::face_light::{BRIGHT, CONE, DARK, DISTANCE, ENABLED, FADE, FaceLightSettings, LEVEL, SIDE, SWITCH, UP};
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::ExposureReadout;
 

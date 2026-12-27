@@ -18,8 +18,8 @@ use mw_bake::anim::{HumanoidTarget, cook_library_clip_report};
 use mw_bake::sources::AnimSources;
 use mw_graphs::HUMANOID_SETS;
 use mw_install::MorrowindInstall;
-use sf_anim::{ClipRules, LoopCutRules, Looping, RootMotionMode, RootMotionRules};
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim::{ClipRules, LoopCutRules, Looping, RootMotionMode, RootMotionRules};
+use ol_vfs::{Vfs, VfsPath};
 
 /// The prompt's root-path speed: the path constraint's length over its time.
 fn target_speed(prov: &Path) -> Option<f32> {

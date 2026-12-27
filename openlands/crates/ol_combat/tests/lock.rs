@@ -2,10 +2,10 @@
 //! and on a mantle, re-offer on touchdown; release, line of sight and death. Logic: exact.
 
 use glam::Vec3;
-use sf_action::{LockRequest, LockSide, TargetId};
-use sf_camera::{BreakReason, Candidate, LockParams, LockTimers};
-use sf_combat::{LockEvent, LockInput, update_lock};
-use sf_coords::WorldPos;
+use ol_action::{LockRequest, LockSide, TargetId};
+use ol_camera::{BreakReason, Candidate, LockParams, LockTimers};
+use ol_combat::{LockEvent, LockInput, update_lock};
+use ol_coords::WorldPos;
 
 const DT: f32 = 1.0 / 60.0;
 const DUMMY: TargetId = TargetId(7);

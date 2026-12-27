@@ -2,8 +2,8 @@
 
 use std::path::Path;
 
-use sf_worldgen::anchors::{AnchorPlace, AnchorTransform, Footprint};
-use sf_worldgen::stamps::{Stamp, StampSet};
+use ol_worldgen::anchors::{AnchorPlace, AnchorTransform, Footprint};
+use ol_worldgen::stamps::{Stamp, StampSet};
 
 use crate::derive::{self, Appended, DeriveArgs, DeriveFile, Dropped, ValleyArgs};
 
@@ -215,7 +215,7 @@ fn valley_stamp_is_clipped_off_existing_stamps_and_water() {
     // The bank stamp lies on touched ground: its 21 x 21 samples and the ring one sample around lose their weight.
     assert!(rec.clipped >= 441 && rec.clipped <= 23 * 23, "{rec:?}");
     assert!(rec.tapered > 0, "{rec:?}");
-    let report: sf_worldgen::valley_terrace::ValleyReport =
+    let report: ol_worldgen::valley_terrace::ValleyReport =
         serde_json::from_slice(&std::fs::read(out.join("valley.json")).unwrap()).unwrap();
     assert_eq!((report.name.as_str(), report.centre_m, report.reach_m), ("Town valley", [500.0, 500.0], 80.5));
 
@@ -267,7 +267,7 @@ fn site_from_a_derived_guide_uses_the_dropped_anchor_and_the_valley_centre() {
         a.valley = valley.then(|| ValleyArgs { site: site_dir.clone(), reach_m: Some(80.5), core_m: None });
         derive::run(&a).unwrap();
     };
-    let db = sf_records::RecordDb::new();
+    let db = ol_records::RecordDb::new();
     let params = SiteParams { guide_radius_m: 100.0, cell_m: 5.0, river_search_m: 150.0, river_min_area_m2: 1000.0, ..SiteParams::default() };
     let site_args = |anchor: &str, out: &Path| SiteArgs {
         anchor: anchor.into(),

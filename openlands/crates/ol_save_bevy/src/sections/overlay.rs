@@ -5,7 +5,7 @@
 //! The overlay keeps its own binary form (`PlacementOverlay::to_bytes`, with its magic and
 //! format version), embedded as bytes. Systems declare their blob versions in [`BlobVersions`];
 //! a save whose blobs are newer or older than the build's is refused before anything is applied.
-//! Migrating older blobs needs `sf_world` to expose blob iteration (overlay v2, see save.md "As
+//! Migrating older blobs needs `ol_world` to expose blob iteration (overlay v2, see save.md "As
 //! built").
 
 use std::collections::BTreeMap;
@@ -14,7 +14,7 @@ use std::fmt;
 use bevy_ecs::prelude::*;
 use serde::de::{self, SeqAccess, Visitor};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
-use sf_world::PlacementOverlay;
+use ol_world::PlacementOverlay;
 
 /// Schema version of each system's overlay state blobs, by the owner name it passes to
 /// `PlacementOverlay::set_state`. A system that stores blobs registers here; unknown owners
@@ -50,7 +50,7 @@ impl OverlaySave {
     /// blobs the running systems rewrite at the current version. Neither version describes both,
     /// so the next save would mislabel one half for good (stamping the build's version re-labels
     /// the old blobs; writing the loaded table back re-labels the new ones). Until per-blob
-    /// versions or a migrate-after-decode pass exist (overlay v2, needs `sf_world` blob
+    /// versions or a migrate-after-decode pass exist (overlay v2, needs `ol_world` blob
     /// iteration), a `declare()` bump must come with that migration, and older saves refuse here
     /// before anything changes. An owner missing from the save's table counts as version 1,
     /// as in [`BlobVersions::get`].

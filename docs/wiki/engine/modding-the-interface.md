@@ -2,14 +2,14 @@
 
 For people who write mods. Everything here is done with text files, a font and pictures; no programming. The examples
 are one made-up mod, "Lantern", and a test loads them from this very page
-(`bevyrrowind/crates/mw_boot_bevy/src/modding_page_tests.rs`), so what stands here works as it stands.
+(`scrib/crates/mw_boot_bevy/src/modding_page_tests.rs`), so what stands here works as it stands.
 
 ## Where a mod goes, and how to switch it on
 
 A mod is one folder inside `mods`, in the game's user data folder:
 
-- Windows: `%LOCALAPPDATA%\bevyrrowind\mods\`
-- Linux: `~/.local/share/bevyrrowind/mods/`
+- Windows: `%LOCALAPPDATA%\scrib\mods\`
+- Linux: `~/.local/share/scrib/mods/`
 
 In it stands `mod.toml`, which says what the mod is and where its files are.
 
@@ -32,15 +32,15 @@ styles = ["ui/lantern/colours.css", "ui/lantern/font.css", "ui/lantern/pause.css
 on Windows too. `records/` means every record file in that folder. `styles` are sheets that lie over the player's theme,
 whichever it is; leave out what you do not have.
 
-Switch the mod on with `bevyrrowind mods enable lantern`, off with `bevyrrowind mods disable lantern`. `bevyrrowind mods list`
-shows what is there, `bevyrrowind mods report --mod lantern` what is wrong with it. Mods load in the order they were switched
+Switch the mod on with `scrib mods enable lantern`, off with `scrib mods disable lantern`. `scrib mods list`
+shows what is there, `scrib mods report --mod lantern` what is wrong with it. Mods load in the order they were switched
 on, and the later one wins. Start the game again after a change.
 
 ## Change a colour
 
 The game's colours have names. Give one another value. The names stand in the table `VANILLA_COLORS` of
-`bevyrrowind/crates/mw_boot_bevy/src/ui_theme.rs` (`color_normal_over` is `--mw-normal-over`), more in the `:root` blocks of
-`bevyrrowind/base/ui/morrowind/theme.css`.
+`scrib/crates/mw_boot_bevy/src/ui_theme.rs` (`color_normal_over` is `--mw-normal-over`), more in the `:root` blocks of
+`scrib/base/ui/morrowind/theme.css`.
 
 `mods/lantern/assets/ui/lantern/colours.css`:
 ```css
@@ -51,13 +51,13 @@ The game's colours have names. Give one another value. The names stand in the ta
 
 ## Change the font
 
-Put the font file (`.ttf` or `.otf`) beside the sheet. An address in a sheet starts with `sf_ui_content://`.
+Put the font file (`.ttf` or `.otf`) beside the sheet. An address in a sheet starts with `ol_ui_content://`.
 
 `mods/lantern/assets/ui/lantern/font.css`:
 ```css
 @font-face {
     font-family: "Lantern Hand";
-    src: url("sf_ui_content://ui/lantern/LanternHand.ttf");
+    src: url("ol_ui_content://ui/lantern/LanternHand.ttf");
 }
 
 :root {
@@ -130,7 +130,7 @@ the anchor, on a screen 1080 high.
 ## Ship a HUD layout
 
 The player picks it in Options, Interface, "HUD layout". It names only the parts it changes; what the player moved by hand
-stays on top. The game's parts are listed in `superfargoth/base/framework/records/hud_parts.ron`.
+stays on top. The game's parts are listed in `openlands/base/framework/records/hud_parts.ron`.
 
 `mods/lantern/assets/records/layout.ron`:
 ```ron
@@ -163,7 +163,7 @@ passes it over. `first_found` lets the classic menu show it too. `kind: Video` t
 ## Options
 
 A mod cannot add a row to Options yet. What it can do: add choices to those two rows, as above, and
-set what a value is until the player chooses. `bevyrrowind tunables --md` lists the names. A name the game has set itself is changed with
+set what a value is until the player chooses. `scrib tunables --md` lists the names. A name the game has set itself is changed with
 `patch` (the report lists that as a conflict, which is fine), any other with `define`. Here the new theme is on from the start, and the moved HUD parts stand further from the edges.
 
 `mods/lantern/assets/records/values.ron`:
@@ -186,4 +186,4 @@ set what a value is until the player chooses. `bevyrrowind tunables --md` lists 
 
 ## Specs
 
-`superfargoth/docs/specs/ui.md`, `mods.md`; how it works inside: [UI and menus](ui-and-menus.md), [Content as data](content-as-data.md).
+`openlands/docs/specs/ui.md`, `mods.md`; how it works inside: [UI and menus](ui-and-menus.md), [Content as data](content-as-data.md).

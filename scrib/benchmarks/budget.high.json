@@ -1,5 +1,5 @@
 {
-  "source": "superfargoth/docs/specs/frame-budget.md sections 1 and 2, High: the owner's floors (2026-12-21) and the budget column; the untimed line has no gate",
+  "source": "openlands/docs/specs/frame-budget.md sections 1 and 2, High: the owner's floors (2026-12-21) and the budget column; the untimed line has no gate",
   "gates": [
     {"gate": "max_frame_stat", "stat": "median", "ms": 16.7},
     {"gate": "max_frame_stat", "stat": "p99", "ms": 20.0},

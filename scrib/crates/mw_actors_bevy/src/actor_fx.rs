@@ -36,9 +36,9 @@ use bevy_pbr::prelude::*;
 use bevy_transform::prelude::*;
 use bevy_transform::TransformSystems;
 use mw_anim::effects::{Channel, Effect};
-use sf_anim_bevy::{AnimSystems, Animator, SkeletonBinding};
-use sf_character_bevy::{CharacterBody, CharacterSystems};
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim_bevy::{AnimSystems, Animator, SkeletonBinding};
+use ol_character_bevy::{CharacterBody, CharacterSystems};
+use ol_vfs::{Vfs, VfsPath};
 
 /// Billboard joints by skeleton model (parsed once per model).
 #[derive(Resource)]
@@ -200,7 +200,7 @@ fn apply_fx(
     mut transforms: Query<&mut Transform, Without<Camera3d>>,
     parents: Query<&ChildOf>,
     globals: Query<&GlobalTransform>,
-    camera: Query<&Transform, sf_view_bevy::GameView>,
+    camera: Query<&Transform, ol_view_bevy::GameView>,
 ) {
     let camera = camera.single().ok().map(|c| mw_assets::billboard::billboard_rotation(c.rotation));
     for mut fx in &mut roots {
@@ -370,7 +370,7 @@ mod tests {
         let camera_rotation = Quat::from_rotation_y(0.6) * Quat::from_rotation_x(-0.2);
         app.world_mut().spawn((Camera3d::default(), Transform::from_rotation(camera_rotation)));
         // An off-screen camera never turns the game's billboards, drawing or not.
-        let studio = app.world_mut().spawn((Camera3d::default(), sf_view_bevy::Offscreen, Transform::from_rotation(Quat::from_rotation_y(-2.0)))).id();
+        let studio = app.world_mut().spawn((Camera3d::default(), ol_view_bevy::Offscreen, Transform::from_rotation(Quat::from_rotation_y(-2.0)))).id();
         let world = app.world_mut();
         let material = world.resource_mut::<Assets<StandardMaterial>>().add(StandardMaterial::default());
         let body = world.spawn(Transform::from_rotation(Quat::from_rotation_y(1.0))).id();

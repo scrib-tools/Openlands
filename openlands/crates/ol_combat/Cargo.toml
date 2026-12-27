@@ -1,12 +1,12 @@
 [package]
-name = "sf_combat"
+name = "ol_combat"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 description = "Bevy-free melee combat core: moveset sheets, fighters and vitals, weapon sweeps, contact order, the rules seam, hit-stop"
 
-# A leaf off `sf_action` (combat.md "Crates"): combat edits rebuild only this crate, its shell and
+# A leaf off `ol_action` (combat.md "Crates"): combat edits rebuild only this crate, its shell and
 # the game crates that fight. Bevy-free, in hakari's `final-excludes`.
 [lib]
 doctest = false
@@ -15,19 +15,19 @@ doctest = false
 glam = { workspace = true, features = ["serde"] }
 ron.workspace = true
 serde.workspace = true
-# Lock-on math (`sf_camera::lockon`: acquire, switch, break timers); Bevy-free like this crate.
-sf_camera.workspace = true
-sf_coords.workspace = true
-sf_action.workspace = true
-sf_anim.workspace = true
-# Damage packet ids (`DamageType`, `StatusId`; combat.md "Damage packet"), shared with `sf_effects`.
-sf_ids.workspace = true
-# Hit feel tunables (`feel.rs`, C29); already in the graph through `sf_action`.
-sf_tunables.workspace = true
+# Lock-on math (`ol_camera::lockon`: acquire, switch, break timers); Bevy-free like this crate.
+ol_camera.workspace = true
+ol_coords.workspace = true
+ol_action.workspace = true
+ol_anim.workspace = true
+# Damage packet ids (`DamageType`, `StatusId`; combat.md "Damage packet"), shared with `ol_effects`.
+ol_ids.workspace = true
+# Hit feel tunables (`feel.rs`, C29); already in the graph through `ol_action`.
+ol_tunables.workspace = true
 smallvec = { workspace = true, features = ["serde"] }
 thiserror.workspace = true
-# The shipped difficulty table (`superfargoth/base/framework/combat/`), read at run time.
-sf_base.workspace = true
+# The shipped difficulty table (`openlands/base/framework/combat/`), read at run time.
+ol_base.workspace = true
 
 [dev-dependencies]
 postcard.workspace = true

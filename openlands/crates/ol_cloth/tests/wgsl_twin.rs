@@ -1,12 +1,12 @@
-//! Runs `sf_cloth.wesl` on the GPU (headless wgpu compute) and checks the CPU twin against it (cloth.md "The bend").
+//! Runs `ol_cloth.wesl` on the GPU (headless wgpu compute) and checks the CPU twin against it (cloth.md "The bend").
 //!
 //! Uses the default adapter, or the software fallback if there is none; skips with a message when neither exists. Like
-//! `sf_wind/tests/wgsl_twin.rs`.
+//! `ol_wind/tests/wgsl_twin.rs`.
 
 use std::borrow::Cow;
 
 use glam::{Vec3, Vec4};
-use sf_cloth::{BendSettings, ClothAir, ClothFrame, ClothKind, ClothParams, Edge, Held, WESL, surface};
+use ol_cloth::{BendSettings, ClothAir, ClothFrame, ClothKind, ClothParams, Edge, Held, WESL, surface};
 use wgpu::util::DeviceExt;
 
 /// A question: cloth coordinates (3) and seed, wind and strength, time and the frame's yaw and lean.
@@ -56,11 +56,11 @@ fn frame(ask: &Ask) -> ClothFrame {
 /// The GPU's (position, normal) for each question.
 fn run_gpu(device: &wgpu::Device, queue: &wgpu::Queue, params: &ClothParams, asks: &[Ask]) -> Vec<(Vec3, Vec3)> {
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-        label: Some("sf_cloth twin"),
+        label: Some("ol_cloth twin"),
         source: wgpu::ShaderSource::Wgsl(Cow::Owned(format!("{WESL}\n{HARNESS}"))),
     });
     let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
-        label: Some("sf_cloth twin"),
+        label: Some("ol_cloth twin"),
         layout: None,
         module: &module,
         entry_point: Some("main"),

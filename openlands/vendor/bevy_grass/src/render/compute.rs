@@ -11,10 +11,10 @@ use bevy::render::render_resource::{
     CachedComputePipelineId, ComputePassDescriptor, ComputePipelineDescriptor, PipelineCache,
 };
 use bevy::render::renderer::RenderContext;
-use bevy::shader::ShaderDefVal; // superfargoth patch (own: trample source)
+use bevy::shader::ShaderDefVal; // openlands patch (own: trample source)
 
 use super::resources::{GrassLayouts, GrassShaders, GrassShared, GrassSharedBindGroups};
-use super::trample_source::GrassTrampleSourceGroup; // superfargoth patch (own: trample source)
+use super::trample_source::GrassTrampleSourceGroup; // openlands patch (own: trample source)
 use super::view::{GrassViewBindGroups, GrassViewBuffers};
 use crate::trample;
 
@@ -30,7 +30,7 @@ pub(crate) enum ComputePass {
     SizeDispatch,
     Generate,
     WriteDrawArgs,
-    // superfargoth patch (own: trample source)
+    // openlands patch (own: trample source)
     /// `generate` reading an external trample texture (`TRAMPLE_TEXTURE`).
     GenerateTrampleTexture,
 }
@@ -44,7 +44,7 @@ impl ComputePass {
         Self::SizeDispatch,
         Self::Generate,
         Self::WriteDrawArgs,
-        Self::GenerateTrampleTexture, // superfargoth patch (own: trample source)
+        Self::GenerateTrampleTexture, // openlands patch (own: trample source)
     ];
 
     /// The entry point's name in the shader.
@@ -58,7 +58,7 @@ impl ComputePass {
             Self::SizeDispatch => "size_dispatch",
             Self::Generate => "generate",
             Self::WriteDrawArgs => "write_draw_args",
-            Self::GenerateTrampleTexture => "generate", // superfargoth patch (own: trample source)
+            Self::GenerateTrampleTexture => "generate", // openlands patch (own: trample source)
         }
     }
 
@@ -75,7 +75,7 @@ impl ComputePass {
         }
     }
 
-    // superfargoth patch (own: trample source)
+    // openlands patch (own: trample source)
     /// The shader defs the pass is built with.
     fn shader_defs(self) -> Vec<ShaderDefVal> {
         if self == Self::GenerateTrampleTexture {
@@ -110,7 +110,7 @@ pub(crate) fn init_generate_pipelines(
                 shaders.generate.clone()
             },
             entry_point: Some(entry.into()),
-            shader_defs: pass.shader_defs(), // superfargoth patch (own: trample source)
+            shader_defs: pass.shader_defs(), // openlands patch (own: trample source)
             ..Default::default()
         })
     };
@@ -125,7 +125,7 @@ pub(crate) fn run_generate(
     shared: Res<GrassShared>,
     shared_groups: Res<GrassSharedBindGroups>,
     mut views: Query<(&mut GrassViewBuffers, &GrassViewBindGroups)>,
-    trample_source: Res<GrassTrampleSourceGroup>, // superfargoth patch (own: trample source)
+    trample_source: Res<GrassTrampleSourceGroup>, // openlands patch (own: trample source)
 ) {
     let get = |pass: ComputePass| pipeline_cache.get_compute_pipeline(pipelines.0[pass as usize]);
     let (
@@ -148,7 +148,7 @@ pub(crate) fn run_generate(
     else {
         return;
     };
-    // superfargoth patch (own: trample source): with an external trample
+    // openlands patch (own: trample source): with an external trample
     // texture, `generate` reads it (group 3) and the built-in trample passes
     // are skipped. Until its pipeline is ready the built-in path runs.
     let external = trample_source
@@ -171,7 +171,7 @@ pub(crate) fn run_generate(
         let encoder = ctx.command_encoder();
         encoder.clear_buffer(&buffers.counters, 0, None);
 
-        // superfargoth patch (own: trample source): `built_in_trample_passes`.
+        // openlands patch (own: trample source): `built_in_trample_passes`.
         let (decay, stamp) = crate::trample_source::built_in_trample_passes(
             external.is_some(),
             buffers.interactor_count,
@@ -224,7 +224,7 @@ pub(crate) fn run_generate(
             });
             pass.set_bind_group(0, shared_group, &[]);
             pass.set_bind_group(1, generate_group, &[]);
-            // superfargoth patch (own: trample source)
+            // openlands patch (own: trample source)
             if let Some(((source_group, generate_texture), empty)) = external {
                 pass.set_bind_group(2, empty, &[]);
                 pass.set_bind_group(3, source_group, &[]);

@@ -6,11 +6,11 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
 use bevy::prelude::*;
-use sf_level::Level;
-use sf_shore::window::{CoastProbe, ShoreHost};
-use sf_shore::{LevelCoast, Shift, ShoreFrame, ShoreSetup, StripFill};
-use sf_tunables::SetBy;
-use sf_tunables_bevy::Tunables;
+use ol_level::Level;
+use ol_shore::window::{CoastProbe, ShoreHost};
+use ol_shore::{LevelCoast, Shift, ShoreFrame, ShoreSetup, StripFill};
+use ol_tunables::SetBy;
+use ol_tunables_bevy::Tunables;
 
 use crate::render::{ShoreFrameOut, ShoreRuntime};
 use crate::render_tests::{COAST_LEVEL, moving_window_app, tick};
@@ -55,7 +55,7 @@ impl Walk {
         app.insert_resource(ShoreCoast::new(Slow { level, gate: Arc::clone(gate), asked: Arc::clone(&asked) }))
             .insert_resource(ShoreMeasured { measured: 2.0, fastest: 0.0, reads: 1 });
         let mut store = app.world_mut().resource_mut::<Tunables>();
-        let id = store.id_of(&sf_shore::tunables::WINDOW_BACKGROUND).unwrap();
+        let id = store.id_of(&ol_shore::tunables::WINDOW_BACKGROUND).unwrap();
         store.write(id, background, SetBy::User).unwrap();
         Self { app, cam, asked }
     }

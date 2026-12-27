@@ -24,7 +24,7 @@
 //!   original equips it anyway (the left slot is free) and hides it
 //!   while the two-handed weapon is drawn, as it hides a shield.
 //! - **Visibility**: the original shows no sheathed weapons: a weapon shows
-//!   only while drawn ([`sf_character::Readiness::Drawn`]); there are no
+//!   only while drawn ([`ol_character::Readiness::Drawn`]); there are no
 //!   quivers or scabbards (the arrow appears at the bow's `ArrowBone` during
 //!   the attack, an animation event, not a held item). The carried-left item
 //!   always shows, except while a two-handed weapon is drawn. `OpenMW`'s
@@ -39,10 +39,10 @@
 //! skills all count as their combat skill, so the skill order decides.
 
 use glam::{Affine3A, Quat, Vec3};
-use sf_character::{Hand, HeldItem, HeldLight, Mount};
+use ol_character::{Hand, HeldItem, HeldLight, Mount};
 use mw_rpg::{LevelledRoll, initial_items};
-use sf_ids::ActorKey;
-use sf_records::{RecordDb, RecordId};
+use ol_ids::ActorKey;
+use ol_records::{RecordDb, RecordId};
 use tes3::esp::{Armor, ArmorType, BipedObjectType, Bodypart, Cell, CellFlags, Light, LightFlags, Npc, SkillId, Weapon, WeaponType};
 
 /// Attach bones of the humanoid skeletons (and of weapon-carrying creatures).
@@ -289,7 +289,7 @@ pub fn shield_mesh<'a>(db: &'a RecordDb, shield: &'a Armor, female: bool) -> &'a
 
 /// A held model's visible vertices in its node space (each mesh node's rest transform below the
 /// model root, m): with the item's mount offset ([`mount_offset`]) they are in the socket's frame,
-/// where combat fits the item's blade (`sf_combat::WeaponShape::fit`, BG-136).
+/// where combat fits the item's blade (`ol_combat::WeaponShape::fit`, BG-136).
 pub fn model_points(model: &mw_nif::Model) -> Vec<Vec3> {
     let world = mw_nif::world_transforms(model);
     let mut shown: Vec<bool> = Vec::with_capacity(model.nodes.len());
@@ -322,7 +322,7 @@ pub fn mount_offset(root: Affine3A, bone_offset: Option<Vec3>) -> Affine3A {
 /// offset (`None`: no model, the item is skipped).
 pub fn held_items(
     loadout: &Loadout<'_>,
-    mut model: impl FnMut(&str) -> Option<(sf_vfs::VfsPath, Affine3A)>,
+    mut model: impl FnMut(&str) -> Option<(ol_vfs::VfsPath, Affine3A)>,
     shield_model: Option<&str>,
 ) -> Vec<HeldItem> {
     let mut out = Vec::new();

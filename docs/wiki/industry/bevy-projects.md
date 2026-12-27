@@ -32,7 +32,7 @@ switches; `many_foxes` has 1000 skinned foxes). Tiny Glade is built on Bevy ([80
   on High (1440p, DLSS Quality, 4060 laptop).
 - Nobody in public Bevy code handles hundreds of skinned NPCs.
 - pcwalton's retained-rendering PR series (#16385 to #25058) is the upstream programme to ride
-  (`superfargoth/docs/research/perf/README.md` Q5).
+  (`openlands/docs/research/perf/README.md` Q5).
 
 ## Where Scrib stands
 Ahead of public Bevy work on measured frame time for a dense static scene, but far below the target engines'
@@ -42,5 +42,5 @@ gauge from Mudcrab); copy no code from the GPL projects without the licence chec
 [engine/statics-and-lod](../engine/statics-and-lod.md) and [ledger/statics](../../ledger/statics.md).
 
 ## Sources
-- `docs/research/bevy-open-world-projects-2026-11-12.md`; `superfargoth/docs/research/perf/README.md` "Q5. Big Bevy projects".
+- `docs/research/bevy-open-world-projects-2026-11-12.md`; `openlands/docs/research/perf/README.md` "Q5. Big Bevy projects".
 - Not searched: r/bevy, Discord showcase, This Week in Bevy.

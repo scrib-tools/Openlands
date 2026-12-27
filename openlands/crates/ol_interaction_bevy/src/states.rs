@@ -26,8 +26,8 @@ use std::collections::BTreeMap;
 
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
-use sf_interaction::{FIRE_REST_LEN, Fire, InvalidReason, ObjectStates, TagId, Tick};
-use sf_world::PlacementId;
+use ol_interaction::{FIRE_REST_LEN, Fire, InvalidReason, ObjectStates, TagId, Tick};
+use ol_world::PlacementId;
 use smallvec::SmallVec;
 
 use crate::{FireSystems, IndexChange, InteractionFire, InteractionObjectStates, InteractionStateTags, InteractionTick};

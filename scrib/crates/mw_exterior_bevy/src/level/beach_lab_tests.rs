@@ -5,10 +5,10 @@
 use std::sync::Arc;
 
 use bevy::math::{DVec2, IVec3, Vec3};
-use sf_coords::WorldPos;
-use sf_scenekit_bevy::sf_scenekit::Kit;
+use ol_coords::WorldPos;
+use ol_scenekit_bevy::ol_scenekit::Kit;
 use mw_environment_bevy::water::{SeaPlace, sea_parts, shore_settings};
-use sf_water::{Cascades, ShoreField, ShoreWaves, WaterKind, WaterQuery, WaterWorld, WaveTwin, WorldspaceWater, TWIN_RESOLUTION};
+use ol_water::{Cascades, ShoreField, ShoreWaves, WaterKind, WaterQuery, WaterWorld, WaveTwin, WorldspaceWater, TWIN_RESOLUTION};
 
 const LEVEL: &str = "beach-lab";
 
@@ -30,7 +30,7 @@ fn the_beach_labs_sea_has_a_swell_an_open_shore_and_dry_sand() {
     water.set_waves(Some(WaveTwin::new(&params, &cascades, mw_environment_bevy::water::SEED, 1, TWIN_RESOLUTION)));
     water.set_shore_waves(Some(ShoreWaves::new(&params, &cascades, &settings)));
     water.set_shore(Some(Arc::new(field)));
-    water.set_bed(Some(Arc::new(sf_water_host_bevy::level::LandBed(level.clone()))));
+    water.set_bed(Some(Arc::new(ol_water_host_bevy::level::LandBed(level.clone()))));
     let mut world = WaterWorld::new();
     world.insert(id.clone(), water);
     let at = |x: f32, z: f32| WorldPos::new(IVec3::ZERO, Vec3::new(x, 0.0, z));
@@ -85,9 +85,9 @@ fn the_beach_labs_panel_binds_the_game() {
     assert!(mw_base::GAME.text("scenes.ron").contains("level: \"beach-lab\""));
     // The shore's tunables are in the game catalog (and the level builds its square from them).
     let mut store = mw_devtools_bevy::perf::tunables::catalog_store().expect("the catalog");
-    let settings = sf_shore::ShoreSettings::read(&mut store).expect("shore tunables read");
+    let settings = ol_shore::ShoreSettings::read(&mut store).expect("shore tunables read");
     assert!(settings.enabled && settings.cells == 1536, "{settings:?}");
-    for d in sf_shore::TUNABLES {
+    for d in ol_shore::TUNABLES {
         assert!(store.id(d.name()).is_some(), "{} is not in the game's catalog", d.name());
     }
 }
@@ -98,8 +98,8 @@ fn the_beach_labs_panel_binds_the_game() {
 fn the_beach_labs_shore_is_reachable_from_its_level() {
     let level = crate::level::find(LEVEL).expect("the lab parses and validates").1;
     assert!(level.shore.is_some(), "beach-lab declares its shore");
-    let mut store = sf_tunables_bevy::sf_tunables::Tunables::default();
-    let base = sf_shore::ShoreSettings::read(&mut store).expect("registers");
+    let mut store = ol_tunables_bevy::ol_tunables::Tunables::default();
+    let base = ol_shore::ShoreSettings::read(&mut store).expect("registers");
     let setup = crate::level::shore::setup_of(&level, base.cells).expect("the lab builds its shore");
     assert_eq!(setup.cells, 1536, "High preset cells");
     assert!((setup.frame.at - bevy::math::Vec2::new(-12.0, 46.0)).length() < 1e-4);
@@ -112,11 +112,11 @@ fn the_beach_labs_shore_is_reachable_from_its_level() {
     assert_eq!(setup.sand_scene.len(), 2 * 2048 * 2048);
     assert_eq!(setup.sand_under.len(), 2048 * 2048);
     assert!(setup.sand_scene.iter().all(|v| v.is_finite()));
-    assert!(setup.sand_under.iter().any(|&v| v != sf_shore::solids::f16_bits(sf_shore::sand::EMPTY_BODY)), "the pier posts are in the body map");
+    assert!(setup.sand_under.iter().any(|&v| v != ol_shore::solids::f16_bits(ol_shore::sand::EMPTY_BODY)), "the pier posts are in the body map");
     // The resolution override reaches the setup: Low (768 cells) halves it, and the sand grid drops to 1024.
-    let id = store.id_of(&sf_shore::tunables::CELLS).expect("registered");
-    store.write(id, 768, sf_tunables_bevy::sf_tunables::SetBy::User).expect("in range");
-    let low = sf_shore::ShoreSettings::read(&mut store).expect("reads");
+    let id = store.id_of(&ol_shore::tunables::CELLS).expect("registered");
+    store.write(id, 768, ol_tunables_bevy::ol_tunables::SetBy::User).expect("in range");
+    let low = ol_shore::ShoreSettings::read(&mut store).expect("reads");
     let low_setup = crate::level::shore::setup_of(&level, low.cells).expect("builds");
     assert_eq!(low_setup.cells, 768);
     assert_eq!(low_setup.sand_cells, 1024);

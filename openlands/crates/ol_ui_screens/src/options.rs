@@ -26,7 +26,7 @@
 //!
 //! Input: up and down move between the page's enabled rows, then Reset page
 //! (while enabled), Apply and Revert (while a row is staged), no wrap; left and right change the focused row (a toggle flips, a choice cycles, a slider
-//! steps, clamped to its range; a preset driver's `custom` option, [`sf_ui::CUSTOM_LEVEL`], is
+//! steps, clamped to its range; a preset driver's `custom` option, [`ol_ui::CUSTOM_LEVEL`], is
 //! derived, so it is shown but stepped over); confirm or a click flips a toggle and cycles a
 //! choice forward, and activates an action; the arrow buttons step; tab prev / next (Q / E, the triggers) switch pages, wrapping. A
 //! disabled row (its record's `enabled_if` fails, or the app sets `enabled = false`) is shown
@@ -39,7 +39,7 @@
 //! when the model was built, the platform traits the app told the store
 //! ([`SettingsStore::set_trait`]) and the phase of [`OptionsModel::set_condition_context`]; a
 //! `phase` or `trait` nobody reported holds. Rows sort within their page by group (in order of
-//! the page record's list ([`sf_ui::records::OptionPageDef::groups`], which may also take a row from another page; then first
+//! the page record's list ([`ol_ui::records::OptionPageDef::groups`], which may also take a row from another page; then first
 //! appearance), then `order` (none counts as 0), then load order. `format`: `percent`
 //! (0..1 as 0..100 %), `ms` (" ms"), `x` ("1.5x"); `raw` (the default) keeps the plain number,
 //! a 0..1 float slider still reading as a percentage.
@@ -74,9 +74,9 @@ use bevy_ui::{Checked, ScrollPosition};
 use bevy_ui_widgets::{
     Activate, Checkbox, SliderRange, SliderStep, SliderValue, ValueChange,
 };
-use sf_ui::records::{SettingApply, SettingDef, SettingKind, ValueFormat};
-use sf_ui::{Condition, Localizer, SettingValue, SettingsStore, UiRegistry};
-use sf_ui_bevy::{
+use ol_ui::records::{SettingApply, SettingDef, SettingKind, ValueFormat};
+use ol_ui::{Condition, Localizer, SettingValue, SettingsStore, UiRegistry};
+use ol_ui_bevy::{
     GamepadFamily, InputMode, ScreenStackRes, UiAction, UiActionEvent, UiHandlesBack, UiKeymap, UiNavEvent, UiOwnsFocus,
     UiScreenRoot, UiSettingsStore,
 };
@@ -175,9 +175,9 @@ impl OptionRow {
                     SettingValue::Text(id) => options.iter().position(|(o, _)| o == id),
                     _ => None,
                 };
-                // A preset driver's `custom` (sf_ui::CUSTOM_LEVEL) is derived, never picked:
+                // A preset driver's `custom` (ol_ui::CUSTOM_LEVEL) is derived, never picked:
                 // shown, stepped over.
-                let pickable = |i: usize| options[i].0 != sf_ui::CUSTOM_LEVEL;
+                let pickable = |i: usize| options[i].0 != ol_ui::CUSTOM_LEVEL;
                 if !(0..options.len()).any(pickable) {
                     return None;
                 }
@@ -574,7 +574,7 @@ impl OptionsModel {
         model
     }
 
-    /// Sets the menu phase ([`sf_ui::PHASE_FRONTEND`], [`sf_ui::PHASE_IN_GAME`]) and the
+    /// Sets the menu phase ([`ol_ui::PHASE_FRONTEND`], [`ol_ui::PHASE_IN_GAME`]) and the
     /// platform traits (`dlss`, `rt`, ...) the conditions read, and re-applies them. `None`
     /// leaves the phase unknown (its conditions hold) and the traits to the store.
     pub fn set_condition_context(&mut self, phase: Option<&str>, traits: Option<&[&str]>) {
@@ -1855,7 +1855,7 @@ pub(crate) fn on_options_part(
             // Confirm flips a toggle and cycles a choice; a slider steps with the arrows.
             let row = screen.rows().iter().find(|r| r.key == *key && r.enabled);
             match row.map(|r| &r.kind) {
-                Some(OptionKind::Action) if key == sf_ui::KEYBINDS_KEY => Some(OptionsChange::OpenKeybinds),
+                Some(OptionKind::Action) if key == ol_ui::KEYBINDS_KEY => Some(OptionsChange::OpenKeybinds),
                 Some(OptionKind::Action) => Some(OptionsChange::Activate(key.clone())),
                 Some(OptionKind::Toggle | OptionKind::Choice(_)) => screen.change(key, 1),
                 _ => None,

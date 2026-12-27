@@ -1,8 +1,8 @@
-//! Flames with depth ([`sf_fx::Volume`]): what of them can be seen, counted on the real renderer; how they look is the owner's.
+//! Flames with depth ([`ol_fx::Volume`]): what of them can be seen, counted on the real renderer; how they look is the owner's.
 
 use bevy::camera::visibility::RenderLayers;
 use bevy_hanabi::EffectMaterial;
-use sf_fx::Volume;
+use ol_fx::Volume;
 
 use super::standing_tests::{effect, torch};
 use super::*;
@@ -64,7 +64,7 @@ fn the_switch_changes_what_is_drawn() {
     stage.settle();
     let is = stage.pictures();
     assert!(is.len() == 3 && is[1] == noise, "with depth: {is:?}");
-    assert!(stage.app.world().resource::<sf_render_order_bevy::SceneDepth>().seen_by.is_some(), "it ends at what is solid");
+    assert!(stage.app.world().resource::<ol_render_order_bevy::SceneDepth>().seen_by.is_some(), "it ends at what is solid");
     stage.tune("fx.flame.volume", "false");
     stage.settle();
     assert_eq!(stage.pictures(), was);

@@ -1,7 +1,7 @@
 //! Cloth parts on characters (physics.md "Cloth", M4 P10): a robe or skirt
 //! the adapter's [`CharacterContent::cloth_spec`] names is cooked
-//! (`sf_character::cook_cloth`), rebound onto its lattice
-//! (`sf_character::cloth_decoded`) and assembled like any part; its lattice
+//! (`ol_character::cook_cloth`), rebound onto its lattice
+//! (`ol_character::cloth_decoded`) and assembled like any part; its lattice
 //! joints are appended to the outfit palette as entities under the body
 //! (bind: the particle's rest position, unrotated). The animator's graph
 //! runs the `ClothLattice` op (`GraphInstance::set_cloth`) after the
@@ -19,10 +19,10 @@ use std::sync::Arc;
 use bevy_ecs::prelude::*;
 use bevy_math::{Quat, Vec3};
 use bevy_transform::components::Transform;
-use sf_anim_bevy::{AnimAsset, Animator, ClothBinding};
-use sf_character::{BodyPart, CharacterRecipe, ClothSpec, DecodedPart, SkinSurface, cloth_decoded, cook_cloth};
-use sf_model::CookedSkinned;
-use sf_records::RecordId;
+use ol_anim_bevy::{AnimAsset, Animator, ClothBinding};
+use ol_character::{BodyPart, CharacterRecipe, ClothSpec, DecodedPart, SkinSurface, cloth_decoded, cook_cloth};
+use ol_model::CookedSkinned;
+use ol_records::RecordId;
 
 use crate::CharacterContent;
 

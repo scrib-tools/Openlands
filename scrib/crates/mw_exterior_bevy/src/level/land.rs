@@ -1,16 +1,16 @@
-//! A level's land (`land:` in the level file, `sf_level::Land`): the drawn ground and its rocks, their colliders
-//! (`sf_level_bevy::place`), and the water that runs over them until it rests (`mw_environment_bevy::water_network`, RF-6). Any level with a `land` gets it.
+//! A level's land (`land:` in the level file, `ol_level::Land`): the drawn ground and its rocks, their colliders
+//! (`ol_level_bevy::place`), and the water that runs over them until it rests (`mw_environment_bevy::water_network`, RF-6). Any level with a `land` gets it.
 
 use std::sync::Arc;
 
 use bevy::prelude::*;
 use mw_environment_bevy::water_network::{self, NetworkLine, Waters};
-use sf_app_bevy::WorldAlive;
-use sf_bake::Store;
-use sf_level::Level;
-use sf_level_bevy::place::LevelHost;
-use sf_water::network::{Area, Inflow, Outlet};
-use sf_world::WorldspaceId;
+use ol_app_bevy::WorldAlive;
+use ol_bake::Store;
+use ol_level::Level;
+use ol_level_bevy::place::LevelHost;
+use ol_water::network::{Area, Inflow, Outlet};
+use ol_world::WorldspaceId;
 
 #[derive(Resource)]
 struct Ground(Arc<Level>, WorldspaceId);
@@ -39,7 +39,7 @@ pub fn waters(level: &Arc<Level>, worldspace: &WorldspaceId, store: &Store) -> O
     let water = level.land.as_ref()?.water.as_ref()?;
     let ground = level.clone();
     Some(Waters {
-        id: sf_records::RecordId::new(&level.name),
+        id: ol_records::RecordId::new(&level.name),
         pools: Vec::new(),
         worldspace: worldspace.clone(),
         ground: Arc::new(move |p| ground.land.as_ref()?.ground(p)),
@@ -52,13 +52,13 @@ pub fn waters(level: &Arc<Level>, worldspace: &WorldspaceId, store: &Store) -> O
     })
 }
 
-/// The greybox ground and rocks (`sf_level_bevy::place`), marked as what they are to this game's lamps and rain.
+/// The greybox ground and rocks (`ol_level_bevy::place`), marked as what they are to this game's lamps and rain.
 fn spawn(mut host: LevelHost, ground: Res<Ground>) {
     let Ground(level, ws) = &*ground;
     let Some(land) = &level.land else { return };
     // Terrain levels draw no greybox ground or rock meshes and add no trimesh colliders: the terrain plugin streams
-    // the land's tiles (camera `TerrainCamera`) and the physics terrain chunks cover them (`sf_physics_bevy`).
-    if level.land_draw == sf_level::LandDraw::Terrain {
+    // the land's tiles (camera `TerrainCamera`) and the physics terrain chunks cover them (`ol_physics_bevy`).
+    if level.land_draw == ol_level::LandDraw::Terrain {
         info!(
             "level {}: land {} x {} m on terrain (layers {:?}/{:?})",
             level.name, land.size.x, land.size.y, land.ground_layer, land.rock_layer
@@ -66,7 +66,7 @@ fn spawn(mut host: LevelHost, ground: Res<Ground>) {
         return;
     }
     for piece in host.place_land(level, ws) {
-        host.commands.entity(piece).insert((sf_sky_bevy::lamp_cache::LampShadowMobility::Static, sf_surface_bevy::NoSurfaceShelter));
+        host.commands.entity(piece).insert((ol_sky_bevy::lamp_cache::LampShadowMobility::Static, ol_surface_bevy::NoSurfaceShelter));
     }
     info!("level {}: land {} x {} m, {} shapes, {} rocks", level.name, land.size.x, land.size.y, land.shapes.len(), land.rocks.len());
 }

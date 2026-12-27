@@ -1,4 +1,4 @@
-//! Door travel's shared pieces (`apps/bevyrrowind/src/doors.rs` holds the systems).
+//! Door travel's shared pieces (`apps/scrib/src/doors.rs` holds the systems).
 
 use bevy_ecs::component::Component;
 

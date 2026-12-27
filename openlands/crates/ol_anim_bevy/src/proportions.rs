@@ -1,11 +1,11 @@
 //! A person of other proportions on a shared skeleton (`docs/specs/human-rig.md`): the graph poses the skeleton the clips are made
-//! for, and before the bones are written its pose becomes this person's ([`sf_anim::Proportions`]). Costs nothing without one.
+//! for, and before the bones are written its pose becomes this person's ([`ol_anim::Proportions`]). Costs nothing without one.
 
 use std::sync::Arc;
 
 use bevy_ecs::prelude::*;
 use bevy_transform::components::Transform;
-use sf_anim::{Proportions, TwistShare};
+use ol_anim::{Proportions, TwistShare};
 
 use crate::{Animator, SkeletonBinding};
 

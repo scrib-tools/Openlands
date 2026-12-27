@@ -7,7 +7,7 @@
 #![allow(clippy::cast_possible_truncation, clippy::cast_precision_loss, clippy::cast_sign_loss, clippy::cast_possible_wrap, clippy::float_cmp)]
 
 use glam::{DVec2, Vec2};
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 use crate::level_map::{LevelMapLayout, MapGrid, surface_height};
 use crate::spectrum::{Cascades, SpectrumParams, WindInput};

@@ -1,9 +1,9 @@
-//! `MA8g1`: owners pass their own locked doors (`bevyrrowind/docs/specs/ai-adapter.md` "Schedules for
+//! `MA8g1`: owners pass their own locked doors (`scrib/docs/specs/ai-adapter.md` "Schedules for
 //! vanilla NPCs", `MA8e`: vanilla locks the commoners' house doors, owned by them, with no key).
 //!
 //! The Creation Kit rule (ck.uesp.net "Locking and Unlocking Doors", read as a search summary): an actor
 //! passes a locked door it owns, whose owning faction it belongs to, or whose key it carries, without
-//! unlocking it. Here: a refused link ([`sf_nav::DoorState::Locked`]) reads `Closed` for an actor when
+//! unlocking it. Here: a refused link ([`ol_nav::DoorState::Locked`]) reads `Closed` for an actor when
 //! every refused end of it is a door that is **only locked** (no trap, no `OnActivate` script: those
 //! stay shut for everyone) and the actor opens each such lock ([`LockOpeners::opens`]): its NPC id is
 //! the reference's `owner`, or it is in the reference's `owner_faction` at or above its rank, or it
@@ -17,11 +17,11 @@
 use std::collections::HashMap;
 
 use bevy_ecs::prelude::*;
-use sf_character_bevy::Character;
-use sf_nav::DoorState;
-use sf_records::RecordDb;
-use sf_tunables_bevy::sf_tunables::AnyDef;
-use sf_world::LinkId;
+use ol_character_bevy::Character;
+use ol_nav::DoorState;
+use ol_records::RecordDb;
+use ol_tunables_bevy::ol_tunables::AnyDef;
+use ol_world::LinkId;
 use tes3::esp::Npc;
 
 /// The game's schedule rules (`mw_ai::schedules`, registered by `mw_exterior_bevy::ai_schedules` and its

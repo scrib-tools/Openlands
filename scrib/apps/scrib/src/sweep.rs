@@ -1,4 +1,4 @@
-//! `bevyrrowind nif-sweep`: converts every NIF in the VFS and reports
+//! `scrib nif-sweep`: converts every NIF in the VFS and reports
 //! failures and the object types the converter doesn't understand, ranked
 //! by how many files use them.
 
@@ -7,7 +7,7 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use mw_nif::census::{self, Support};
-use sf_vfs::{Vfs, VfsPath};
+use ol_vfs::{Vfs, VfsPath};
 
 #[derive(Default)]
 struct Tally {

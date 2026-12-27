@@ -4,5 +4,5 @@
 
 # Lane `speed`: frames without hitches
 Goal: Walking through a loaded world never stalls: the work is spread, kept or done beforehand, each part behind a live switch, proven by counts in headless tests.
-Read: `superfargoth/docs/specs/frame-budget.md`, `streaming.md`, `pipeline-warmup.md`, `textures.md`, `docs/ledger/perf.md`, `docs/briefs/lanes/PERF.md`, ROADMAP 1.9, 1.20, 1.22, 1.25, 1.5b. No design page for the owner is needed for work that changes no look; a source for the technique is.
+Read: `openlands/docs/specs/frame-budget.md`, `streaming.md`, `pipeline-warmup.md`, `textures.md`, `docs/ledger/perf.md`, `docs/briefs/lanes/PERF.md`, ROADMAP 1.9, 1.20, 1.22, 1.25, 1.5b. No design page for the owner is needed for work that changes no look; a source for the technique is.
 Rows: `speed-reveal` (image uploads and cell reveal over several frames, a budget in bytes) - `speed-idle` (run conditions per state, BG-565) - `speed-memory` (the growth in play, BG-574: find it with a headless walk over cells) - `speed-warm` (W4b3, W5) - `speed-buffers` (F4b, F5). No frame time claimed: the laptop measures.

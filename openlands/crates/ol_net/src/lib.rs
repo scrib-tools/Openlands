@@ -1,5 +1,5 @@
-//! Playing together, without Bevy and without sockets (spec: `superfargoth/docs/specs/net.md` "First build"). One machine
-//! hosts and is the truth; the others send their [`sf_action::Command`]s and hear where everybody is.
+//! Playing together, without Bevy and without sockets (spec: `openlands/docs/specs/net.md` "First build"). One machine
+//! hosts and is the truth; the others send their [`ol_action::Command`]s and hear where everybody is.
 //!
 //! - [`wire`]: what is said, and who may join ([`Stage::admit`]).
 //! - [`near`]: which games are open on the same network.
@@ -19,6 +19,6 @@ pub use feed::HostFeed;
 pub use near::{NearGame, NearList, Notice};
 pub use own::OwnPath;
 pub use pose::{Pose, PoseTrack, Seen, ViewClock};
-pub use sf_ids::{MAX_PLAYERS, PlayerId, PlayerKey};
+pub use ol_ids::{MAX_PLAYERS, PlayerId, PlayerKey};
 pub use tunables::{Settings, TUNABLES};
 pub use wire::{Difference, Hello, Module, News, Place, Refusal, Stage, StageName, Taken, Welcome};

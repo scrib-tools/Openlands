@@ -32,8 +32,8 @@ use std::sync::OnceLock;
 
 use glam::Vec3;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
-use sf_coords::WorldPos;
-use sf_world::{LinkId, WorldspaceId};
+use ol_coords::WorldPos;
+use ol_world::{LinkId, WorldspaceId};
 
 use crate::types::{AgentClassId, ClassMask};
 use crate::world_graph::LinkSide;
@@ -53,7 +53,7 @@ pub const MAX_EDGE_M: f32 = 4096.0;
 pub const ROUTE_ID_POS_STEP: f64 = 0.01;
 
 /// Default bucket edge of the nearest-point index, metres.
-// tunables: const (bound from ai.nav.route.grid_cell_m in sf_nav_bevy, NV12f; Guess)
+// tunables: const (bound from ai.nav.route.grid_cell_m in ol_nav_bevy, NV12f; Guess)
 pub const DEFAULT_GRID_CELL_M: f64 = 64.0;
 
 const NODE_ID_DOMAIN: &[u8] = b"sf.route.node/1";
@@ -319,11 +319,11 @@ impl TravelRules {
             speed_mps,
             class,
             kinds: EdgeKinds::all(),
-            // tunables: const (bound from ai.nav.route.join_max_m in sf_nav_bevy, NV12f; Guess)
+            // tunables: const (bound from ai.nav.route.join_max_m in ol_nav_bevy, NV12f; Guess)
             join_max_m: 250.0,
-            // tunables: const (bound from ai.nav.route.offroad_cost_mul in sf_nav_bevy, NV12f; Guess)
+            // tunables: const (bound from ai.nav.route.offroad_cost_mul in ol_nav_bevy, NV12f; Guess)
             offroad_cost_mul: 1.5,
-            // tunables: const (bound from ai.nav.route.max_expansions in sf_nav_bevy, NV12f; Guess)
+            // tunables: const (bound from ai.nav.route.max_expansions in ol_nav_bevy, NV12f; Guess)
             max_expansions: 200_000,
         }
     }
@@ -375,7 +375,7 @@ impl RouteLeg {
 /// Where a traveller is on a path.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RoutePose {
-    pub loc: sf_world::Location,
+    pub loc: ol_world::Location,
     /// Unit XZ direction of travel (`x`, `z`).
     pub heading: glam::Vec2,
     /// Index of the current leg.

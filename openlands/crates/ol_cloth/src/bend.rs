@@ -1,4 +1,4 @@
-//! CPU twin of `shaders/sf_cloth.wesl`: the same operations in the same order (`tests/wgsl_twin.rs`). How the shape comes about, and
+//! CPU twin of `shaders/ol_cloth.wesl`: the same operations in the same order (`tests/wgsl_twin.rs`). How the shape comes about, and
 //! where its laws are from, stands in the shader's header.
 
 use std::f32::consts::TAU;

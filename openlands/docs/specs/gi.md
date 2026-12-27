@@ -67,7 +67,7 @@ exist, the shader hunk is compiled out (`GI_PROBES` define).
   (e.g. 32x16x32 = 16k; huge interiors get camera-following cascades like exteriors). Rebuilt when the worldspace
   changes (door teleport): the new volume starts from a flat estimate (cell ambient) and converges over a few frames
   behind the door fade (`portals.md`).
-  *As built (2026-11-01, placement slices):* `sf_gi::fit_volume(min, max, VolumeBudget)` pads the box by one spacing
+  *As built (2026-11-01, placement slices):* `ol_gi::fit_volume(min, max, VolumeBudget)` pads the box by one spacing
   per side; spacing = `ceil(max(extent / (max_dims - 2)) / min_spacing) * min_spacing` (default budget 32x16x32 at
   >= 1 m), dims = `ceil(extent / spacing) + 2`. The bounds are the world index's cell content AABBs
   (`CellDirectory`, known before placements stream). The game's `mw_exterior_bevy` `gi_volume.rs` follows
@@ -75,9 +75,9 @@ exist, the shader hunk is compiled out (`GI_PROBES` define).
   fitted volume (`gi: volume AxBxC probes at S m (worldspace <id>; bounds ...)`), a streamed one none (`gi: no volume
   (exterior)`); volumes are immutable (a re-fit respawns). While the fade holds, it keeps the screen black until the new
   volume's first full trace shows (`FadeTransition::hold`, capped by the fade's 1.5 s gate). Live switch:
-  `sf_sky_bevy::GiEnabled` (console `render.gi`, `on|off|flip gi`): off drops the volumes' GPU state (not traced or
-  shown), keeps the entities and the ray-traced scene; on re-traces from scratch. The glue could move into `sf_gi_bevy`
-  (generic: directory + active worldspace) once it depends on `sf_world_bevy`. Not yet: no flat cell-ambient start
+  `ol_sky_bevy::GiEnabled` (console `render.gi`, `on|off|flip gi`): off drops the volumes' GPU state (not traced or
+  shown), keeps the entities and the ray-traced scene; on re-traces from scratch. The glue could move into `ol_gi_bevy`
+  (generic: directory + active worldspace) once it depends on `ol_world_bevy`. Not yet: no flat cell-ambient start
   (probes start black until traced; hidden behind the fade), exterior starts have no GI plugin (so no interior GI after
   entering from outside).
 - **Exteriors:** 3-5 camera-following cascades (e.g. 16x8x16 probes each at 2, 4, 8, 16, 32 m; AC Shadows uses 5
@@ -108,16 +108,16 @@ irradiance-volume and env-map diffuse term when a GI volume covers the point (it
 the env-map specular (cheap cone occlusion). The hunk lives beside `irradiance_volume.wesl` under a `GI_PROBES` define,
 one new bind group entry (the atlases + probe buffer + per-cascade uniforms); no render-world injection (CONTRIBUTING 4).
 
-**As built (slice 3, 2026-11-01, gi-sampling).** Atlases (`sf_gi::ddgi`, from the paper, Majercik et al. 2019;
+**As built (slice 3, 2026-11-01, gi-sampling).** Atlases (`ol_gi::ddgi`, from the paper, Majercik et al. 2019;
 not RTXGI's SDK): per probe an octahedral irradiance tile 6x6 and a visibility tile 14x14 (mean and mean squared
 hit distance, clamped to `1.5 x sqrt(3) x spacing`), each with DDGI's one-texel border (edges mirrored, corners from
 the opposite corner); tiles at column `x + dims.x * y`, row `z` (16x8x16: 1024x128 and 2048x256 texels). Both
-`Rgba16Float` render-world textures owned by `sf_gi_bevy` (`Rg16Float` and `Rgb9e5Ufloat` are not core
+`Rgba16Float` render-world textures owned by `ol_gi_bevy` (`Rg16Float` and `Rgb9e5Ufloat` are not core
 storage formats); history in storage buffers (interior texels, f32). Update: irradiance texel = cosine-weighted mean
 radiance (irradiance / pi, Bevy's env-map units), visibility texel = moments under a `cos^50` lobe, both blended
 with the probe's hysteresis; the second bounce reads the history with the same 8-probe DDGI weights (nearest
-texel, normal bias only). Sampling (vendored `bevy_pbr`, `superfargoth patch (own, GI)`, `render/gi_probes.{rs,wesl}`):
-a view with a `GiProbeVolumeView` render-world component (inserted by `sf_gi_bevy` on the render-path cameras'
+texel, normal bias only). Sampling (vendored `bevy_pbr`, `openlands patch (own, GI)`, `render/gi_probes.{rs,wesl}`):
+a view with a `GiProbeVolumeView` render-world component (inserted by `ol_gi_bevy` on the render-path cameras'
 views once every probe was traced) gets `MeshPipelineKey::GI_PROBES` / `MeshPipelineViewLayoutKey::GI_PROBES`
 and mesh-view bindings 39-42 (irradiance atlas, visibility atlas, linear clamp sampler, `GiProbeVolumeUniform`);
 the bindings travel in the component, so a view's layout and bind group always agree. In `apply_pbr_lighting`,
@@ -141,11 +141,11 @@ the dev console's `render.gi_intensity` / `render.gi_ambient` write every `GiVol
   path or GI on"). Skinned characters stay out (Solari gap; AC Shadows excludes them too). Terrain: the RT proxies the
   terrain spec plans for Ultra (coarse clipmap meshes). BLAS build is per mesh asset, retained; TLAS per frame.
 - **Ray-tracing mesh variants (slice 1b):** Solari takes only uncompressed position/normal/uv0/tangent meshes with
-  u32 indices, so streamed models need a second copy. `sf_world_bevy::RayTracingVariants` (resource: which
-  worldspaces, `sf_world::RayTracedWorldspaces::{None, Single, All}`, and the LOD level) makes streaming load a
+  u32 indices, so streamed models need a second copy. `ol_world_bevy::RayTracingVariants` (resource: which
+  worldspaces, `ol_world::RayTracedWorldspaces::{None, Single, All}`, and the LOD level) makes streaming load a
   worldspace's cooked models with `SfMeshLoaderSettings::ray_tracing_lod`; `lod_live::spawn_levels` puts
   `RayTracingMesh` on the traced level's parts and `NoRayTracing` on the others (both components now live in
-  `sf_model_bevy`, re-exported by `sf_sky_bevy`). The game sets `Single` (interiors: `Partition::Single`) at Startup
+  `ol_model_bevy`, re-exported by `ol_sky_bevy`). The game sets `Single` (interiors: `Partition::Single`) at Startup
   when `GiSupport` is true or the ray-traced path is active, level `mw_assets::cooked::RAY_TRACING_LOD` (0).
   Exteriors stay without (BLAS memory); adding them is `All` plus a reduced level. Caveat: Bevy keeps one asset per
   path and ignores settings on a path already loading, so a model first loaded for an untraced worldspace has no
@@ -157,19 +157,19 @@ the dev console's `render.gi_intensity` / `render.gi_ambient` write every `GiVol
 - **Active worldspace only:** `mirror_meshes` traces a mesh only if its `RenderLayers` (none: layer 0) intersect the
   render-path cameras' layers. Each worldspace draws in its own layer, so an exterior kept loaded behind an interior
   stays out of the BLAS/TLAS, and meshes leave when the camera changes worldspace.
-- **Light list (slice 2, as built):** `sf_gi_bevy` `render.rs` `extract` reads the main world each frame: `PointLight`
+- **Light list (slice 2, as built):** `ol_gi_bevy` `render.rs` `extract` reads the main world each frame: `PointLight`
   and `SpotLight` with `InheritedVisibility` true whose `RenderLayers` (none: layer 0) intersect the
   `RenderPathCamera`s' (the `mirror_meshes` filter), plus the brightest such `DirectionalLight` as the sun (linear
   colour x illuminance; no atmosphere transmittance tint yet). Not `ViewVisibility`: Bevy culls lights whose range
-  misses the frustum, so a world-space volume would lose lights behind the camera. `sf_gi::select_nearest` keeps
+  misses the frustum, so a world-space volume would lose lights behind the camera. `ol_gi::select_nearest` keeps
   lights whose range reaches the volume box, nearest its centre first, `GiSettings::max_lights` (64). Units are
   Bevy's GPU light (`bevy_pbr` `render/light.rs`): colour x lumens / 4pi (candela), `1/range^2`, spot
   `scale/offset` from the cone angles; shading at a hit (`probe_update.wesl` `list_irradiance`, mirrored by
-  `sf_gi::GiLight::irradiance`) is albedo/pi x NdotL x `getDistanceAttenuation` x Filament spot cone, times one
+  `ol_gi::GiLight::irradiance`) is albedo/pi x NdotL x `getDistanceAttenuation` x Filament spot cone, times one
   visibility ray (`RAY_FLAG_TERMINATE_ON_FIRST_HIT`) that stops the light's `shadow_map_near_z` short of it (a
   lantern's cage doesn't shadow its own flame). The sun gets a shadow ray to `RAY_T_MAX`; Solari's
   `directional_lights` are not read (dropped). Storage buffer at group 1 binding 4 (`GiLight`, 64 bytes; a dummy
-  record when empty), count in the uniforms. **Hysteresis:** `sf_gi::LightTracker` (render world, by main-world
+  record when empty), count in the uniforms. **Hysteresis:** `ol_gi::LightTracker` (render world, by main-world
   entity) flags a light new, moved > 5 cm or power changed > 10% since last frame, and lights gone since last frame
   stay one frame as dark changed records; probes within a changed light's range blend with
   `GiSettings::changed_hysteresis` (0.8) instead of 0.95 (`near_changed_light`, GPU). Cost is O(lights in range x
@@ -179,8 +179,8 @@ the dev console's `render.gi_intensity` / `render.gi_ambient` write every `GiVol
   emissive, normal, metallic-roughness textures. Our NIF meshes use `StandardMaterial` (`mw_assets`); terrain and
   other custom materials need a proxy albedo (spike check 2). Alpha-tested foliage: opaque at hits in the spike;
   later, `RAY_FLAG` any-hit alpha test or AC's per-mesh baked opacity.
-- **Lamp bodies (L-B, as built 2026-11-05):** a mesh with `GiSkipEmissive` (`sf_model_bevy`, re-exported by
-  `sf_sky_bevy`/`sf_gi_bevy`) gives probe hits its albedo but no emission, since its glow is already a light in the
+- **Lamp bodies (L-B, as built 2026-11-05):** a mesh with `GiSkipEmissive` (`ol_model_bevy`, re-exported by
+  `ol_sky_bevy`/`ol_gi_bevy`) gives probe hits its albedo but no emission, since its glow is already a light in the
   list (openmw-rtx `LampBody`). On the raster path `mirror_meshes` puts its `RaytracingMesh3d` on a child proxy (no
   `Mesh3d`, never rasterized) whose material is an emission-free copy (one per source material): no shader or Solari
   patch, raster look unchanged. On the Solari path the mesh keeps its own material (emissive may be its only light);
@@ -197,27 +197,27 @@ VRAM for BLAS/TLAS is the larger cost (AC: ~320 MB in a city); the 4060 laptop h
 
 ## Interfaces
 
-- New crates: `sf_gi` (Bevy-free: cascade placement, toroidal addressing, octahedral mapping, Fibonacci directions,
-  probe budgeting, hysteresis; exact tests) and `sf_gi_bevy` (thin plugin: extract lights, prepare atlases and
+- New crates: `ol_gi` (Bevy-free: cascade placement, toroidal addressing, octahedral mapping, Fibonacci directions,
+  probe budgeting, hysteresis; exact tests) and `ol_gi_bevy` (thin plugin: extract lights, prepare atlases and
   buffers, the compute node, the `IrradianceVolume` spike bridge, GPU timing span `gi/probe_update`). Both in
-  `superfargoth/crates`, `sf_gi` in hakari's final-excludes.
+  `openlands/crates`, `ol_gi` in hakari's final-excludes.
 - `GiPlugin { settings: GiSettings }`; `GiSettings` per preset (probe budgets, rays, cascades, hysteresis) chosen by
   the game (`exterior.rs` quality table), `--off gi` A/B part, console vars `gi.rays`, `gi.budget`, `gi.hysteresis`
   (dev builds). `GiSupport(bool)` resource from the device features (as `RayTracingSupport`). `GiVolume` component on
   the volume entity (interior grid or exterior cascade set), `GiLightList` written in `Render` extract.
-- Game side (`bevyrrowind`): nothing Morrowind-specific; the cell bounds for interior grids come from the streamed
-  worldspace's bounds (`sf_world`), lights from the existing light entities.
+- Game side (`scrib`): nothing Morrowind-specific; the cell bounds for interior grids come from the streamed
+  worldspace's bounds (`ol_world`), lights from the existing light entities.
 - Net-ready: presentation only, no gameplay reads GI.
 
 ## Verification
 
-- `sf_gi` unit tests: cascade scroll keeps probe identity (toroidal), octahedral encode/decode round trip, Fibonacci
+- `ol_gi` unit tests: cascade scroll keeps probe identity (toroidal), octahedral encode/decode round trip, Fibonacci
   directions unit length and well distributed (exact assertions).
 - Sanity (look and feel rule): atlases finite and bounded (no NaN, irradiance <= sky + lights), probe relocation
   converges, a worldspace change leaves no stale probes; printed by `#[ignore = "measurement: ..."]` tests and the
   `gi/probe_update` GPU span (ms per pass per preset, probe count, rays).
 - Owner visual check (never automated, CONTRIBUTING "Tests and visual checks"): register scenes in
-  `bevyrrowind/docs/visual-checks/gi.md`: Census office with a carried torch (bounce follows the torch, no leaks
+  `scrib/docs/visual-checks/gi.md`: Census office with a carried torch (bounce follows the torch, no leaks
   through the floor), a lamp toggled by console, Balmora street at 10:00 / 18:30 / overcast (under-eave darkening,
   sky-lit shadows), Vivec canton interior (large interior cascades), door teleport (no stale lighting). A/B `--off gi`
   and `--rt` (Solari) in the same room.
@@ -282,8 +282,8 @@ the static scene's batches are `GpuBatchedMesh3d` without `Mesh3d`. Both now als
 scene's; grass batches are not), unbounded, the GPU culls their instances. A cell that commits, streams out or loses a placement reports
 `StaticCastersChanged`; a map redraws if the box meets it. Leaves batch apart (`BatchKey::transmits`, from `diffuse_transmission`), because
 one batch could hold leaves and fences and an entity goes to the canopy or the shelter map as a whole. Proof: the caster lists by headless
-tests that failed before, the drawing by a GPU readback (`sf_sky_bevy/src/sun_view_gpu_tests.rs`, ignored). Not read in a game run.
-*Cost to measure:* the scene has no LOD yet (`sf_scene::M1_LEVEL` = 0), so batches draw their finest level in the 512 m far map too, not the
+tests that failed before, the drawing by a GPU readback (`ol_sky_bevy/src/sun_view_gpu_tests.rs`, ignored). Not read in a game run.
+*Cost to measure:* the scene has no LOD yet (`ol_scene::M1_LEVEL` = 0), so batches draw their finest level in the 512 m far map too, not the
 150 m level the entities use.
 
 **O1. Sky visibility.** How much sky a point sees, multiplying the sky's diffuse and specular and the flat ambient; never the sun or lamps.
@@ -293,7 +293,7 @@ tests that failed before, the drawing by a GPU readback (`sf_sky_bevy/src/sun_vi
   resolution). Sources read by the 2026-12-08 second-opinion agent.
 - *Reuse:* Bevy has no sky occlusion (GTAO is screen space only). The shelter captures (+-64 m at 0.125 m, +-512 m at 1 m) give the heights.
   They run only while a weather layer or a debug view is on (`shelter.rs` `active`): O1 must keep them on in clear weather.
-  Each level's exposure pack (`Rgba16Float`, 1024^2, `sf_surface/src/view.rs` "Exposure pack") already holds the solid (R) and leaf (G) heights
+  Each level's exposure pack (`Rgba16Float`, 1024^2, `ol_surface/src/view.rs` "Exposure pack") already holds the solid (R) and leaf (G) heights
   over the map centre, world-anchored: the march can read that instead of two depth maps. Those heights are the last redraw's, not eased.
 - *Not the snow test:* `surface_exposure` looks straight up, so an open alley reads as full sky. O1 marches the height
   field in several directions from the point and keeps the highest horizon per direction, weighted by the surface normal.
@@ -305,7 +305,7 @@ tests that failed before, the drawing by a GPU readback (`sf_sky_bevy/src/sun_vi
   Views without a prepass go without it at first. Leaves block partially, as for rain.
 - *Tunables:* strength, floor (the owner wants a lit look), directions, steps, reach, resolution.
 - *Budget:* <= 0.3 ms on High plus the redraw cost; over it, fewer directions or a lower resolution.
-- *As built (2026-12-09, `sf_surface_bevy/src/sky_visibility.{rs,wesl}`):* half-resolution march (4 directions, 10 steps, turned in a 4x4
+- *As built (2026-12-09, `ol_surface_bevy/src/sky_visibility.{rs,wesl}`):* half-resolution march (4 directions, 10 steps, turned in a 4x4
   pattern) + depth-aware blur; normals come from the depth prepass. The result is mesh-view binding 57 of the surface weather views, so
   there is no new view key, and the vendored `apply_pbr_lighting` upsamples it: every material lit through it reads it, not only statics and
   terrain. Smooth surfaces under screen-space reflections keep their sky specular. Live `gi.sky.*`; `gi.sky.enabled` is off until the look.
@@ -323,7 +323,7 @@ tests that failed before, the drawing by a GPU readback (`sf_sky_bevy/src/sun_vi
     dock that is a mesh, not terrain). The reverse: a house without a floor but with a ceiling facing down reads open under that ceiling.
   - *Water (BG-279, 2026-12-13):* refractive draws are in no depth prepass, so the map held the bed's visibility at a water
     pixel. The march keeps a second layer (result `Rgba32Float`, z/w) at the ray's first crossing of a shown water body's rest
-    plane (`sf_render_order_bevy::RefractivePlanes`, at most 8, rectangles; normal up; waves don't move it), blurred alike; pipelines
+    plane (`ol_render_order_bevy::RefractivePlanes`, at most 8, rectangles; normal up; waves don't move it), blurred alike; pipelines
     with `REFRACTIVE_DEF` read it (`view.wesl`). The water's SSPR composite removes env x specular occlusion x that term (Bevy
     `ssr.wesl`: the fallback is occluded, a hit is not). Sloped rivers use their box's mid level. Cost of the second march: not measured.
   - *Near map only:* at the far map's 1 m texels an eave is about a texel, and it would be one more draw of the whole 1 km square with the
@@ -331,7 +331,7 @@ tests that failed before, the drawing by a GPU readback (`sf_sky_bevy/src/sun_vi
     a far bridge can change as the camera nears it. Heights are not eased. Draw it for the far map too if the owner sees that.
 - *First capture (fixed 2026-12-09):* a still camera kept an empty map. Cause: Bevy builds a mesh's shadow pipeline in the background
   when a view first needs it and its pass skips the mesh meanwhile; our view lives one frame and the host took the request for a capture.
-  Now the render world reports each request (`sf_sky_bevy` `sun_view.rs` `SunViewReport`): the pack and the uniform take a redraw in once it
+  Now the render world reports each request (`ol_sky_bevy` `sun_view.rs` `SunViewReport`): the pack and the uniform take a redraw in once it
   was drawn, and one that drew nothing is asked for again when its pipelines, GPU preprocessing, light and camera are there (no timer). Casters
   still loading don't hold a map back; their arrival is a streaming redraw. The rain map had the same fault and is redrawn the same way.
 - *Owner look:* a lab level with an alley, an eave, a bridge, an open-sided stall and open ground, clear noon, fixed
@@ -345,7 +345,7 @@ tests that failed before, the drawing by a GPU readback (`sf_sky_bevy/src/sun_vi
 - *Known risks:* the volume has no wall test (leaks); the grid knows only surfaces the sun reaches, so shaded walls do
   not block. If leaks show, the DDGI probes of this spec display the same grid.
 - *Keep:* absolute radiance (pre-exposure changes every frame), and no double count with the dusk hold, cloud ambient
-  and night floor (`sf_sky/src/fill.rs`).
+  and night floor (`ol_sky/src/fill.rs`).
 
 ## Open questions
 

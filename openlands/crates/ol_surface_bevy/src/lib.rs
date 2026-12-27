@@ -1,12 +1,12 @@
 //! Surface weather on the GPU (surface-weather.md "GPU resources", "Shader integration"; slices
-//! W2-W3). Thin: the window, shelter and noise logic is Bevy-free (`sf_surface::view`), the wet
-//! math has a CPU twin (`sf_surface::layer`).
+//! W2-W3). Thin: the window, shelter and noise logic is Bevy-free (`ol_surface::view`), the wet
+//! math has a CPU twin (`ol_surface::layer`).
 //!
 //! - **Cell window** ([`cells`]): `Rgba8Unorm` 128², one texel per 32 m cell around the camera
 //!   (R wet, G puddle, B snow, A ash), toroidal; strips on recenter, all of it when
 //!   [`WorldSurface::generation`] moves.
 //! - **Shelter and canopy maps** ([`shelter`]): `Depth32Float` 1024² over 128 m, vertical, two
-//!   extra views of Bevy's shadow pass (`sf_sky_bevy::sun_view`) owned by an anchor of their
+//!   extra views of Bevy's shadow pass (`ol_sky_bevy::sun_view`) owned by an anchor of their
 //!   own (drawn at night too); solid casters in one, [`ShelterFoliage`] leaves (partial
 //!   shelter) in the other.
 //! - **Exposure pack** ([`exposure`], SW-5): `Rgba16Float` 1024² (ping-pong), the maps'
@@ -17,7 +17,7 @@
 //!   is known, for the terrain's raise fade.
 //! - **Noise atlas**: `Rgba8Unorm` 256², repeat, generated at startup.
 //! - **Cover layer array** ([`cover`], W5a): the snow and ash looks the host decoded
-//!   ([`CoverLayers`], from `sf_surface::cover::SurfaceLayer` records), `Rgba8Unorm` 512² × 4
+//!   ([`CoverLayers`], from `ol_surface::cover::SurfaceLayer` records), `Rgba8Unorm` 512² × 4
 //!   slices with mips; a 1×1 neutral placeholder while none is set.
 //! - **[`SurfaceUniform`]**: its `vec4` slots, written to a render-world uniform buffer when they
 //!   change ([`render`]).
@@ -26,8 +26,8 @@
 //!   patch "SW" binds these resources at mesh-view bindings 43-51 and sets the
 //!   `SURFACE_WEATHER` shader def, so every `StandardMaterial` (statics, characters, held items,
 //!   fades), the terrain and the far proxies run the layer in the forward main pass.
-//! - **WESL**: `sf_surface_bevy::layer` (`apply_surface_layer`, binding-agnostic) and
-//!   `sf_surface_bevy::view` (the bindings and the entry points materials call).
+//! - **WESL**: `ol_surface_bevy::layer` (`apply_surface_layer`, binding-agnostic) and
+//!   `ol_surface_bevy::view` (the bindings and the entry points materials call).
 //! - **[`SurfaceOrigin`]**, **[`SurfaceSettings`]**, [`NoSurfaceShelter`]: the game's glue (the
 //!   floating origin, the A/B switches and preset, terrain patches out of the shelter map).
 //!
@@ -80,14 +80,14 @@ use bevy_render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use bevy_render::{ExtractSchedule, RenderApp};
 use bevy_shader::load_shader_library;
 use bevy_transform::TransformSystems;
-use sf_coords::WorldPos;
-use sf_surface::view::{NOISE_SIZE, WINDOW_CELLS, noise_atlas_mips};
+use ol_coords::WorldPos;
+use ol_surface::view::{NOISE_SIZE, WINDOW_CELLS, noise_atlas_mips};
 use bevy_time::Time;
-use sf_surface::layer::RIPPLE_TIME_WRAP_S;
-use sf_tunables::{AnyDef, Def, Source, Unit, def};
-use sf_weather_bevy::{CurrentWeather, SurfaceDebug, WorldSurface};
+use ol_surface::layer::RIPPLE_TIME_WRAP_S;
+use ol_tunables::{AnyDef, Def, Source, Unit, def};
+use ol_weather_bevy::{CurrentWeather, SurfaceDebug, WorldSurface};
 /// `surface probe`: the request and its text (`probe` reads the shelter maps back for it).
-pub use sf_weather_bevy::{ProbeRequest, ProbeStatus, SurfaceProbe};
+pub use ol_weather_bevy::{ProbeRequest, ProbeStatus, SurfaceProbe};
 
 pub use cells::{CellWrite, CellWrites};
 pub use cover::{CoverLayers, CoverSource};
@@ -98,7 +98,7 @@ pub use prints::{FootShape, PrintFrame, PrintMark, PrintSettings, PrintShapes};
 pub use sky_visibility::{SkyTerrain, SkyVisibilitySettings, SkyVisibilityWanted};
 pub use shelter_slices::{SHELTER_CASTERS_PER_FRAME, ShelterSlicing};
 pub use shelter::{CANOPY_SUBVIEW, FAR_CANOPY_SUBVIEW, FAR_SHELTER_SUBVIEW, NoSurfaceShelter, SHELTER_SUBVIEW, ShelterFoliage, UNDERSIDE_SUBVIEW};
-pub use sf_surface;
+pub use ol_surface;
 pub use trail::{TrailDemand, TrailFrame, TrailPassSystems, TrailPlacement, TrailPressSettings, TrailStamp, TrailViews};
 pub use uniform::{FLAG_ASH, FLAG_MOSS, FLAG_PUDDLE, FLAG_RAISE, FLAG_SNOW, FLAG_WET, SurfaceUniform, U_SLOTS};
 
@@ -109,11 +109,11 @@ pub struct SurfaceWeatherCamera;
 
 /// The view-key bits a [`SurfaceWeatherCamera`]'s view gets (main pass and prepass): what a look
 /// with surface weather adds to one without it, for the pipeline precache's view looks (BG-224,
-/// `sf_world_bevy::ViewLooks`).
+/// `ol_world_bevy::ViewLooks`).
 pub const SURFACE_WEATHER_VIEW_BITS: bevy_pbr::MeshPipelineKey = bevy_pbr::MeshPipelineKey::SURFACE_WEATHER;
 
 /// The floating origin render space is relative to (the game copies its world origin here,
-/// as for `sf_wind_bevy::WindOrigin`). The window and the shelter map work in render space.
+/// as for `ol_wind_bevy::WindOrigin`). The window and the shelter map work in render space.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
 pub struct SurfaceOrigin(pub WorldPos);
 
@@ -197,7 +197,7 @@ pub const TUNABLES: &[&dyn AnyDef] = &[
     &sky_visibility::SKY_WALL_SAMPLES,
 ];
 
-/// The far shelter level (SW-5e; `sf_surface::view::ShelterLevel::far`): a second capture of
+/// The far shelter level (SW-5e; `ol_surface::view::ShelterLevel::far`): a second capture of
 /// the shelter and canopy maps around the camera, wider and coarser, so shelter is known
 /// (deterministically: fixed caster LOD, world-snapped texels) wherever the raised cover stands.
 /// Off: the near level alone, open sky past it, and the raise ends where it ends.
@@ -225,15 +225,15 @@ impl Default for ShelterFarSettings {
 
 impl ShelterFarSettings {
     /// The far level's geometry.
-    pub fn level(&self) -> sf_surface::view::ShelterLevel {
-        sf_surface::view::ShelterLevel::far(self.half_m, self.recenter_m)
+    pub fn level(&self) -> ol_surface::view::ShelterLevel {
+        ol_surface::view::ShelterLevel::far(self.half_m, self.recenter_m)
     }
 }
 
 /// How far from the camera shelter is known whatever the camera's place (SW-5e, written every
 /// frame from the settings): the far level's unfaded reach, the near level's with the far level
 /// off, `None` with the shelter off (exposure 1 everywhere: nothing changes with distance). The
-/// host passes it with its casters' reach to `sf_surface::view::raise_reach_m` and gives the
+/// host passes it with its casters' reach to `ol_surface::view::raise_reach_m` and gives the
 /// result to the terrain (`TerrainSettings::raise_reach_m`).
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
 pub struct ShelterReach(pub Option<f32>);
@@ -241,7 +241,7 @@ pub struct ShelterReach(pub Option<f32>);
 impl ShelterReach {
     /// The reach for these settings.
     pub fn of(surface: &SurfaceSettings, far: &ShelterFarSettings) -> Self {
-        Self(surface.shelter.then(|| if far.on { far.level().known_m() } else { sf_surface::view::NEAR_LEVEL.known_m() }))
+        Self(surface.shelter.then(|| if far.on { far.level().known_m() } else { ol_surface::view::NEAR_LEVEL.known_m() }))
     }
 }
 
@@ -378,7 +378,7 @@ impl Plugin for SurfaceWeatherPlugin {
             .init_resource::<DeformSettings>()
             .init_resource::<DeformGaps>()
             .add_message::<TrailStamp>()
-            .add_message::<sf_sky_bevy::sun_view::StaticCastersChanged>()
+            .add_message::<ol_sky_bevy::sun_view::StaticCastersChanged>()
             .configure_sets(
                 PostUpdate,
                 // The shelter redraw reads this frame's `InheritedVisibility` and `Aabb` (a caster
@@ -387,7 +387,7 @@ impl Plugin for SurfaceWeatherPlugin {
                     .after(TransformSystems::Propagate)
                     .after(VisibilitySystems::VisibilityPropagate)
                     .after(VisibilitySystems::CalculateBounds)
-                    .after(sf_sky_bevy::sun_view::StaticCastersReport),
+                    .after(ol_sky_bevy::sun_view::StaticCastersReport),
             )
             .add_systems(Startup, (setup, deform::setup))
             .add_systems(PostUpdate, moss::update.in_set(SurfaceSystems).before(cells::update_cells))
@@ -422,12 +422,12 @@ impl Plugin for SurfaceWeatherPlugin {
         prints::build(app);
         moss::build(app);
         shelter_slices::build(app);
-        sf_sky_bevy::sun_view::add_sun_view::<shelter::ShelterFrame>(app);
-        sf_sky_bevy::sun_view::add_sun_view::<shelter::CanopyFrame>(app);
-        sf_sky_bevy::sun_view::add_sun_view::<shelter::UndersideFrame>(app);
-        sf_sky_bevy::sun_view::add_sun_view::<shelter::FarShelterFrame>(app);
-        sf_sky_bevy::sun_view::add_sun_view::<shelter::FarCanopyFrame>(app);
-        sf_sky_bevy::sun_view::add_sun_view::<deform::DeformerFrame>(app);
+        ol_sky_bevy::sun_view::add_sun_view::<shelter::ShelterFrame>(app);
+        ol_sky_bevy::sun_view::add_sun_view::<shelter::CanopyFrame>(app);
+        ol_sky_bevy::sun_view::add_sun_view::<shelter::UndersideFrame>(app);
+        ol_sky_bevy::sun_view::add_sun_view::<shelter::FarShelterFrame>(app);
+        ol_sky_bevy::sun_view::add_sun_view::<shelter::FarCanopyFrame>(app);
+        ol_sky_bevy::sun_view::add_sun_view::<deform::DeformerFrame>(app);
         if app.get_sub_app(RenderApp).is_none() {
             return;
         }
@@ -531,7 +531,7 @@ fn ripple_clock(
 }
 
 /// Rain intensity (0..1) from a wetting rate and the storm's (the puddles' rings; hosts feed the
-/// same to `sf_water_bevy::WaterRain`, R1).
+/// same to `ol_water_bevy::WaterRain`, R1).
 pub fn rain_of(wet_rate: f32, storm_wet_rate: f32) -> f32 {
     if storm_wet_rate > 0.0 {
         (wet_rate / storm_wet_rate).clamp(0.0, 1.0)

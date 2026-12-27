@@ -6,8 +6,8 @@ use bevy_diagnostic::{
     RegisterDiagnostic,
 };
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
-use sf_diag::glam::{DVec3, Vec3};
-use sf_diag::{Keyframe, Measure, Tolerance, Warmup};
+use ol_diag::glam::{DVec3, Vec3};
+use ol_diag::{Keyframe, Measure, Tolerance, Warmup};
 
 use super::*;
 
@@ -30,11 +30,11 @@ fn app(settings: DiagSettings, scenario: Option<Scenario>) -> App {
     .add_systems(
         bevy_app::Update,
         |counters: Res<DiagCounters>, mut diagnostics: Diagnostics| {
-            counters.add_named("test/work/ms", sf_diag::unit::MS, 0.5);
+            counters.add_named("test/work/ms", ol_diag::unit::MS, 0.5);
             diagnostics.add_measurement(&ENTITIES, || 42.0);
         },
     );
-    let mut plugin = SfDiagPlugin::new(settings);
+    let mut plugin = OlDiagPlugin::new(settings);
     if let Some(scenario) = scenario {
         plugin = plugin.with_scenario(scenario).unwrap();
     }
@@ -53,7 +53,7 @@ fn run(app: &mut App, max: usize) -> Option<AppExit> {
     None
 }
 
-fn path_scenario(gates: Vec<sf_diag::Gate>) -> Scenario {
+fn path_scenario(gates: Vec<ol_diag::Gate>) -> Scenario {
     Scenario {
         name: "fly test".into(),
         warmup: Warmup {
@@ -84,8 +84,8 @@ fn headless_fly_through_writes_reports_and_exits() {
         exit_on_finish: true,
         ..DiagSettings::default()
     };
-    let mut gates = sf_diag::Gate::wishlist_streaming();
-    gates.push(sf_diag::Gate::target_fps(60.0));
+    let mut gates = ol_diag::Gate::wishlist_streaming();
+    gates.push(ol_diag::Gate::target_fps(60.0));
     let mut app = app(settings, Some(path_scenario(gates)));
     let camera = app
         .world_mut()
@@ -170,7 +170,7 @@ fn failed_gate_exits_with_error_and_baseline_round_trips() {
         update_baseline: false,
         ..settings
     };
-    let gates = vec![sf_diag::Gate::MaxFrameMs { ms: 10.0 }];
+    let gates = vec![ol_diag::Gate::MaxFrameMs { ms: 10.0 }];
     let mut second = app(settings, Some(path_scenario(gates)));
     assert_eq!(run(&mut second, 200), Some(AppExit::error()));
     let finished = second.world().resource::<DiagReport>();
@@ -267,7 +267,7 @@ fn entity_churn_is_counted_per_frame() {
     let row = hitches
         .rows
         .iter()
-        .find(|h| h.phase == sf_diag::RunPhase::Measure)
+        .find(|h| h.phase == ol_diag::RunPhase::Measure)
         .unwrap();
     assert!(row.churn.iter().any(|c| c.counter == ENTITIES_DELTA));
 }
@@ -287,7 +287,7 @@ fn short_type_names() {
 /// synthetic phase data (no GPU headless); sanity only.
 #[test]
 fn render_view_counts_reach_the_report() {
-    use sf_diag::views::{BindGroups, PhaseCounts, ViewCounts, ViewFrame, ViewKind};
+    use ol_diag::views::{BindGroups, PhaseCounts, ViewCounts, ViewFrame, ViewKind};
 
     let dir = tempfile::tempdir().unwrap();
     let settings = DiagSettings {
@@ -356,10 +356,10 @@ fn render_view_counts_reach_the_report() {
 #[test]
 fn ab_schedule_writes_ab_files() {
     let dir = tempfile::tempdir().unwrap();
-    let spec = sf_diag::flip_ab::AbSpec { tunable: "t.x".into(), a: "off".into(), b: "on".into(), phase_s: Some(0.25), phases: Some(2), settle_s: Some(0.05) };
-    let defaults = sf_diag::flip_ab::AbDefaults { phase_s: 5.0, phases: 4, settle_s: 0.5, noise_ms: 0.5 };
-    let ab = sf_diag::flip_ab::AbSchedule::new(&spec, defaults).unwrap();
-    let ab = sf_diag::flip_ab::in_a_row(vec![ab.clone(), sf_diag::flip_ab::AbSchedule { tunable: "t.y".into(), ..ab }]).unwrap();
+    let spec = ol_diag::flip_ab::AbSpec { tunable: "t.x".into(), a: "off".into(), b: "on".into(), phase_s: Some(0.25), phases: Some(2), settle_s: Some(0.05) };
+    let defaults = ol_diag::flip_ab::AbDefaults { phase_s: 5.0, phases: 4, settle_s: 0.5, noise_ms: 0.5 };
+    let ab = ol_diag::flip_ab::AbSchedule::new(&spec, defaults).unwrap();
+    let ab = ol_diag::flip_ab::in_a_row(vec![ab.clone(), ol_diag::flip_ab::AbSchedule { tunable: "t.y".into(), ..ab }]).unwrap();
     let mut scenario = path_scenario(Vec::new());
     scenario.measure = Measure::Duration { seconds: ab[1].end_s() };
     let settings = DiagSettings { output_dir: dir.path().to_path_buf(), exit_on_finish: true, ab, ..DiagSettings::default() };

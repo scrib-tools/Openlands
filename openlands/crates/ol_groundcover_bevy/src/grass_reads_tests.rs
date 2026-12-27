@@ -5,7 +5,7 @@
 use bevy::asset::RenderAssetUsages;
 use bevy::image::Image;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
-use bevy_grass::superfargoth_test::{mask_words, pack_mask, pack_mask_per_texel, read_heights, read_heights_per_texel};
+use bevy_grass::openlands_test::{mask_words, pack_mask, pack_mask_per_texel, read_heights, read_heights_per_texel};
 
 fn raw_image(width: u32, height: u32, format: TextureFormat, data: Vec<u8>) -> Image {
     Image::new(

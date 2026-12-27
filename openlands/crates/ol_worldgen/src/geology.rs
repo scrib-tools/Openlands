@@ -627,7 +627,7 @@ impl GeologyMap {
             out.join("meta.json"),
             serde_json::to_string_pretty(&serde_json::json!({
                 "format": FORMAT,
-                "producer": "sf_worldgen geology (LF-1)",
+                "producer": "ol_worldgen geology (LF-1)",
                 "dims": [self.w, self.h],
                 "sample_spacing_m": self.spacing_m,
                 "origin_m": self.origin_m,

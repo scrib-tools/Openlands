@@ -1,10 +1,10 @@
-# NPC AI: directives, drives, HTN behaviours, tiers (`sf_ai`)
+# NPC AI: directives, drives, HTN behaviours, tiers (`ol_ai`)
 
 Status: slice status lives in [docs/roadmaps/ai.md](../../../docs/roadmaps/ai.md) §4; as-built notes in
 [ai-as-built.md](ai-as-built.md). M7. Delegated decisions 2026-11-08: `../research/ai-nav-decisions-2026-11-08.md`.
-Crates: `sf_ai` (Bevy-free: directives, drives, HTN, perception model, facts, tiers, trace), `sf_ai_bevy` (thin:
-fixed-tick systems, executor glue to `sf_action`/`sf_controller`, debugger, console). Uses [nav.md](nav.md) and
-`sf_interaction`. Game side: [ai-adapter](../../../bevyrrowind/docs/specs/ai-adapter.md). Sources:
+Crates: `ol_ai` (Bevy-free: directives, drives, HTN, perception model, facts, tiers, trace), `ol_ai_bevy` (thin:
+fixed-tick systems, executor glue to `ol_action`/`ol_controller`, debugger, console). Uses [nav.md](nav.md) and
+`ol_interaction`. Game side: [ai-adapter](../../../scrib/docs/specs/ai-adapter.md). Sources:
 `../research/npc-ai-2026-11-08.md`, `../research/gameplay-2026-11-25/ai.md`, vision §4/§5/§7, ARCHITECTURE §1b, [action.md](action.md),
 [net.md](net.md), [combat.md](combat.md) C6.
 
@@ -24,7 +24,7 @@ in scope, bounded: [ai-memory.md](ai-memory.md).
 
 ## Owner decisions this spec implements (2026-11-08)
 
-1. `sf_nav` + `sf_ai` (+ `sf_interaction`) split. 2-3. Nav patches (nav.md). 4. Vanilla NPCs get schedules, behind a
+1. `ol_nav` + `ol_ai` (+ `ol_interaction`) split. 2-3. Nav patches (nav.md). 4. Vanilla NPCs get schedules, behind a
 "no schedules" seam. 5. Caps are a **host CPU-tier setting**, never graphics; tier 0 simulates logically. 6. LLM later,
 out of process. 7. Nemesis-style memory: yes. 8. Combat modern first. 9. One label, M7. Also: GPL-3.0; no MP ceiling (tier by
 the nearest player, one global budget); Steam Deck floor. Delegated: fixed provisional caps, bounded cross-worldspace
@@ -56,15 +56,15 @@ perception (sight, hearing, stimuli; per player) and facts (memory, relationship
 tiers (2 full, 1 reduced, 0 logical) decide how often and how precisely each actor runs the above
 ```
 
-`sf_ai` depends on `sf_ids`, `sf_world` (`Location`), `sf_nav` (core), `sf_records`, serde; not on Bevy, Rapier or
-`sf_action` (executors emit plain intents the shell turns into `Command`).
+`ol_ai` depends on `ol_ids`, `ol_world` (`Location`), `ol_nav` (core), `ol_records`, serde; not on Bevy, Rapier or
+`ol_action` (executors emit plain intents the shell turns into `Command`).
 
 ## Data model
 
 All saved/replicated types are serde; ids are stable (`ActorKey`, `PlayerKey`, `PlacementId`, `LinkId`, record ids).
 
 ```rust
-// sf_ai (Bevy-free). Illustrative, not compiled.
+// ol_ai (Bevy-free). Illustrative, not compiled.
 pub enum DirectiveKind { StayNear { home: Location, radius: f32 }, GoTo(Location), Follow(ActorRef),
     Escort { who: ActorRef, to: Location }, Use(PlacementId), Fight(ActorRef),
     Errand(Errand), Operate(Operate) /* AI0f */, Custom(RecordId) }
@@ -100,7 +100,7 @@ pub fn decide(ws: &WorldState, stack: &[Directive], lib: &Library, rng: u64, tra
   playing it out (no teleport). Gaps serve the record directives; an unresolved anchor = unscheduled.
 - **Timing** (decision (e)): `NoSchedules` until AI10-AI12 (tier 0, doors: built); AI11 rows next, then MA8.
 - Directives are fully saved; the stack is the truth across tiers.
-- **As built (AI4):** `sf_ai::directive` — limits, `Serving`, instance ids: [ai-as-built.md](ai-as-built.md) "AI4".
+- **As built (AI4):** `ol_ai::directive` — limits, `Serving`, instance ids: [ai-as-built.md](ai-as-built.md) "AI4".
 
 ## Drives (utility arbitration)
 
@@ -112,7 +112,7 @@ Flee and Alarm rules are adapter considerations.
   kill). An offence option (take owned, loot, vandalise, attack) is scored only for actors whose role or temperament
   allows it, on its own considerations. A lawful option failing or missing never raises an offence's score, and
   comfort considerations (hunger, fatigue, weather) never feed offence or combat options: no option, nothing happens.
-- **As built (AI7):** `sf_ai::drive` — records, curves, `arbitrate`, `serving_for`, `ArbiterState`: [ai-as-built.md](ai-as-built.md) "AI7".
+- **As built (AI7):** `ol_ai::drive` — records, curves, `arbitrate`, `serving_for`, `ArbiterState`: [ai-as-built.md](ai-as-built.md) "AI7".
 
 ### Interrupt contract (AI lane decision 6)
 
@@ -155,11 +155,11 @@ Highest first: rows 1-4 are drives, row 5 the stack, rows 6-7 run inside the ser
   re-arbitrate at the tier's rate; a replan wins only with a higher-priority method traversal record (MTR).
 - **Smart objects** add method fragments through their slots, so ambient life doesn't grow the library.
 
-**As built (AI2, AI2b).** `sf_ai::{state, htn}`: records, `WorldState`, `Library`, `decompose`/`resume`/`replan`, full backtracking, MTR-prefix replans: [ai-as-built.md](ai-as-built.md) "AI2".
+**As built (AI2, AI2b).** `ol_ai::{state, htn}`: records, `WorldState`, `Library`, `decompose`/`resume`/`replan`, full backtracking, MTR-prefix replans: [ai-as-built.md](ai-as-built.md) "AI2".
 
 ## Executors (operators)
 
-Small hand-written state machines in `sf_ai`, glued in `sf_ai_bevy`; one per primitive task. They write the actor's
+Small hand-written state machines in `ol_ai`, glued in `ol_ai_bevy`; one per primitive task. They write the actor's
 `LocomotionIntent` and an `NpcIntent` the shell turns into the action layer's `Command` (action.md: one per tick, "an
 NPC's from AI or scripts").
 
@@ -174,7 +174,7 @@ nav's flight and swim queries (nav.md "Volumes", NV13), as `MoveTo` does its pat
 **Levitation** is a class swap to the adapter's flier class, back to ground at a landing candidate. Amphibious ground
 classes swim on navmesh `water` polys. **Classic executor slot**: operators under the same task ids (an `AiWander`
 port in `mw_rules`), never built early.
-- **As built (AI6):** `sf_ai::exec` (`MoveTo`, `Wait`, `Face`, `PlanRunner`, `OperatorBindings`) + `sf_ai_bevy::exec` (`AiExecutor`, `AiExecPlugin`, tunables `ai.exec.*`): [ai-as-built.md](ai-as-built.md) "AI6".
+- **As built (AI6):** `ol_ai::exec` (`MoveTo`, `Wait`, `Face`, `PlanRunner`, `OperatorBindings`) + `ol_ai_bevy::exec` (`AiExecutor`, `AiExecPlugin`, tunables `ai.exec.*`): [ai-as-built.md](ai-as-built.md) "AI6".
 
 ### Traverse (AI12)
 
@@ -185,12 +185,12 @@ links: they are the interaction lane's door slots (`UseSlot(door)`, `pass` doorw
 
 - **One leg per body** (AI12-R): a crossing demotes the body at the arrival (Host below), so operators after the first
   `Traverse` would never run on it; the next leg is planned again when the arrival promotes it (its `GoTo` restarts).
-  Plan (`sf_ai`): `leg_operators(leg: &RouteLeg, gait, speed) -> [OperatorKind; 2]` = `MoveTo(leg.depart)`,
+  Plan (`ol_ai`): `leg_operators(leg: &RouteLeg, gait, speed) -> [OperatorKind; 2]` = `MoveTo(leg.depart)`,
   `Traverse(leg)` (the game's two-slot `OpRunner`, `mw_walkers_bevy/src/reaction.rs:221`, takes it as is). Needs
-  `sf_nav` (core, Bevy-free) in `sf_ai`'s `[dependencies]`: "Architecture" lists it, the manifest lacks it (AI12a adds
+  `ol_nav` (core, Bevy-free) in `ol_ai`'s `[dependencies]`: "Architecture" lists it, the manifest lacks it (AI12a adds
   it: `cargo deny check`, `cargo hakari generate --diff`; both crates are in hakari's final-excludes).
 - **Operator** `OperatorKind::Traverse { link: LinkId, side: LinkSide, kind: LinkKind, depart, arrive }` (the
-  `RouteLeg`'s fields), a state machine in `sf_ai::exec` beside `MoveTo`, registered as `OP_TRAVERSE`
+  `RouteLeg`'s fields), a state machine in `ol_ai::exec` beside `MoveTo`, registered as `OP_TRAVERSE`
   (`MoveOperatorIds::traverse`): **Admit** (the link's `DoorState` fed this tick: `Locked` fails with
   `PathFailure::LinkRefused`, the unlock rule being the router's, never at the door; `Open`/`Closed` pass: a load
   door needs no opening) → **Watch** (`NavCommand::Stop`, `facing: None`: the approach walk ends facing the door;
@@ -203,10 +203,10 @@ links: they are the interaction lane's door slots (`UseSlot(door)`, `pass` doorw
   (Bethesda's out-of-view rule; a player standing at the door holds the NPC, as there). Every link is fade-crossed
   while seamless doors are off (`world.doors` classic, M9a parked); a `Seamless` leg is crossed the same way until
   seamless portal walking exists (a later slice after M9a, not planned here).
-- **Unseen** = `PlayerViews::unseen` (AI10b, `sf_ai/src/promote.rs:39-48`; a viewer in another worldspace never
+- **Unseen** = `PlayerViews::unseen` (AI10b, `ol_ai/src/promote.rs:39-48`; a viewer in another worldspace never
   sees) of each end with the actor's body radius (`PromoteEnv::body_radius_m`, the promotion rule's own sphere), so a
   body never vanishes or appears in a player's view. No new tunable.
-- **Shell** (`sf_ai_bevy`): `AiLinkCrossed { entity, key, link, side, arrive }` message, written by whoever steps the
+- **Shell** (`ol_ai_bevy`): `AiLinkCrossed { entity, key, link, side, arrive }` message, written by whoever steps the
   operator. `AiExecPlugin` (framework users; the game steps its own runners, `mw_walkers_bevy/src/walkers.rs:1227`)
   feeds a running Traverse from `NavDoorStates::state` and the host-written `AiTraversing { link, side, seen }`
   component (inserted while it runs, removed after), and writes the message.
@@ -217,12 +217,12 @@ links: they are the interaction lane's door slots (`UseSlot(door)`, `pass` doorw
   `spawn_into` is the reverse), so AI12e1 adds it.
 - **Saves, net:** Traverse is executor state, not saved (the GoTo directive replans after a load); crossing is a host
   event at a tick boundary, clients see the body leave and arrive (presentation only).
-- **As built (AI12a, 2026-11-27):** `sf_ai::exec` `leg_operators`, `OperatorKind::Traverse`, `OP_TRAVERSE`
+- **As built (AI12a, 2026-11-27):** `ol_ai::exec` `leg_operators`, `OperatorKind::Traverse`, `OP_TRAVERSE`
   (`MoveOperatorIds::traverse` + `MoveOperatorIds::of(kind)`, which the game's two runners now call instead of their own
   `match`), `LinkInput`, `LinkCross`, `ExecOutput::cross`, `PathFailure::LinkRefused` (`failed(link_refused)` in the
   trace). Admission is checked on every fed step, so a door locked while the NPC watches refuses too. A feed lasts one
-  step. `sf_nav` is now an `sf_ai` dependency (hakari no diff, deny ok). Tests: `tests_traverse.rs` (6).
-- **As built (AI12b, 2026-11-27):** `sf_ai_bevy::exec` `AiTraversing { link, side, seen }` (inserted with `seen: true`
+  step. `ol_nav` is now an `ol_ai` dependency (hakari no diff, deny ok). Tests: `tests_traverse.rs` (6).
+- **As built (AI12b, 2026-11-27):** `ol_ai_bevy::exec` `AiTraversing { link, side, seen }` (inserted with `seen: true`
   the tick the Traverse starts, removed the tick it succeeds or fails) and `AiLinkCrossed { entity, key: Option<ActorKey>,
   link, side, arrive }`; `drive_executors` feeds `PlanRunner::feed_link` (new, + `active_link`) from it and
   `NavDoorStates` (absent: `Closed`). The Traverse's first step is unfed, so it always holds one tick before the host's
@@ -230,7 +230,7 @@ links: they are the interaction lane's door slots (`UseSlot(door)`, `pass` doorw
 
 **Reuse check:** Bevy 0.20 has no navigation or off-mesh links. Crates: navmesh-rs (our Detour port) has off-mesh
 connections inside one mesh, not links between worldspaces; vleue_navigator and oxidized_navigation have no link
-traversal (U: crate docs from memory). The graph is ours (NV11); the operator is a small state machine in `sf_ai`.
+traversal (U: crate docs from memory). The graph is ours (NV11); the operator is a small state machine in `ol_ai`.
 
 **Industry comparison:**
 
@@ -245,14 +245,14 @@ traversal (U: crate docs from memory). The graph is ours (NV11); the operator is
 
 | Slice | Deliverable | Crates | Test |
 |---|---|---|---|
-| AI12a | `leg_operators` + `OperatorKind::Traverse` (`OP_TRAVERSE`, `feed_link`, `LinkCross`, `PathFailure::LinkRefused`); `sf_nav` dep; the two `match kind` arms in `mw_walkers_bevy` (`reaction.rs:250-254`, `search.rs:297-301`) map it to `ops.traverse` | `sf_ai` (+ manifest), `mw_walkers_bevy` 2 arms | fakes: leg → exactly `[MoveTo(depart), Traverse]`; locked → `LinkRefused`, no cross; seen holds N ticks (Stop), cross on the first unseen tick, once; no feed holds; Open/Closed pass |
-| AI12b | shell: `AiLinkCrossed` message; `AiExecPlugin` feeds Traverse (`AiTraversing` host-written `seen`, `NavDoorStates`) | `sf_ai_bevy` | headless `AiExecutor`: a fake host flips `seen`; exactly one message on the unseen tick; locked → failed, no message; no `AiTraversing` after the operator ends |
+| AI12a | `leg_operators` + `OperatorKind::Traverse` (`OP_TRAVERSE`, `feed_link`, `LinkCross`, `PathFailure::LinkRefused`); `ol_nav` dep; the two `match kind` arms in `mw_walkers_bevy` (`reaction.rs:250-254`, `search.rs:297-301`) map it to `ops.traverse` | `ol_ai` (+ manifest), `mw_walkers_bevy` 2 arms | fakes: leg → exactly `[MoveTo(depart), Traverse]`; locked → `LinkRefused`, no cross; seen holds N ticks (Stop), cross on the first unseen tick, once; no feed holds; Open/Closed pass |
+| AI12b | shell: `AiLinkCrossed` message; `AiExecPlugin` feeds Traverse (`AiTraversing` host-written `seen`, `NavDoorStates`) | `ol_ai_bevy` | headless `AiExecutor`: a fake host flips `seen`; exactly one message on the unseen tick; locked → failed, no message; no `AiTraversing` after the operator ends |
 | AI12c | admission at load: trapped or OnActivate-scripted load doors are `Locked` to NPCs | `mw_exterior_bevy` (`nav_links.rs`) | ai-adapter.md |
 | AI12d | cross-worldspace `GoTo` walks the first leg and holds at the door; creatures take no links | `mw_walkers_bevy` | ai-adapter.md |
-| AI12e1 | `Streaming::despawn_from`: one live placement out of a loaded cell (the reverse of `spawn_into`) | `sf_world_bevy` | ai-adapter.md |
+| AI12e1 | `Streaming::despawn_from`: one live placement out of a loaded cell (the reverse of `spawn_into`) | `ol_world_bevy` | ai-adapter.md |
 | AI12e2 | host: `seen` from the gameplay views; a crossing body becomes a kept bodiless placement at `arrive`, demoted | `mw_walkers_bevy` | ai-adapter.md |
 | AI12f | `PromoteEnv::approaches` = unseen door fronts near a seen spot (promotion candidate 3) | `mw_walkers_bevy` | ai-adapter.md |
-| AI12g | proof line + link counters (`AiLinkStats` on `ai.stats`) | `sf_ai_bevy`, `mw_walkers_bevy` | ai-adapter.md |
+| AI12g | proof line + link counters (`AiLinkStats` on `ai.stats`) | `ol_ai_bevy`, `mw_walkers_bevy` | ai-adapter.md |
 | AI12h | owner verb to send an NPC through a door + owner scene | `mw_walkers_bevy`, visual-checks | ai-adapter.md |
 
 AI12a-b and AI12e1 are framework, the rest the game's (ID kept under AI12 so the roadmap row splits in place; MA12 is
@@ -274,10 +274,10 @@ placement and result (`Delivered | Missing | Refused`) equal tier 2's (exact tes
 keep it (AI31 corrected the earlier "two-hand or drag" rule: an NPC holds only for a use, and the use carries the
 policy). The stage returns to `Fetch` on a dropped prop (owner kept). Never stowed.
 
-- **As built (AI31, 2026-12-03):** pure stages `sf_ai::errand` (`Errand<A>`, `ErrandInput`, `ErrandGoal`,
+- **As built (AI31, 2026-12-03):** pure stages `ol_ai::errand` (`Errand<A>`, `ErrandInput`, `ErrandGoal`,
   `ErrandResult::{Delivered, Missing, Refused, Blocked}`; `Blocked` added: no path, or a prop that can't be held for a
-  use; no path to the spot places it at the feet). Tunables `sf_ai_bevy::errand` (`AiErrandSettings`; `ai.errand.reach_m`
-  m 0.3-3 (0.9), Guess, added: pick, place and hand-over reach). Host `sf_people_bevy::errand`: `StartErrand {
+  use; no path to the spot places it at the feet). Tunables `ol_ai_bevy::errand` (`AiErrandSettings`; `ai.errand.reach_m`
+  m 0.3-3 (0.9), Guess, added: pick, place and hand-over reach). Host `ol_people_bevy::errand`: `StartErrand {
   holder, prop, to: Place { at, placement, spot } | Give(Entity) }` -> `ErrandDone`; walks through the corridor to the
   navmesh point nearest the target (`Part::Errand` has the pose: the wander pauses), carry speed = walk x `speed_mul`, spot
   by `pick_spot` once the carry starts, `LetGo { at }` sets the prop upright on it (bottom from its body bounds).
@@ -294,7 +294,7 @@ traveller `Schedule` (timetable windows).
 
 **`TraverseLink` (AI33, lane decision 10)**, the NPC side of nav.md "Links": `LinkReached` suspends `MoveTo` (no
 replan); face `to` within `ai.link.align_deg`; send the player's `Command` for the kind (`Vault`, `Mantle`, `Climb`:
-AL-10; `Jump`: AL-12; `Drop`: step off; `Ladder`: `UseSlot`); `sf_action` runs the player's probes and states, no
+AL-10; `Jump`: AL-12; `Drop`: step off; `Ladder`: `UseSlot`); `ol_action` runs the player's probes and states, no
 NPC-only climb code. Grounded at `to`: `LinkDone`; else `LinkFailed` (refused `Envelope`, no progress `Blocked`, nav's
 timeout `Timeout`, pre-empted `Interrupted`, `LinkDisabled` before the move `Disabled`); nav raises the cost (first
 three) and repaths. Tier 1 lacks foot probes, so a link pins tier 2 until the answer; tier 0 meets none (NV12 edges).
@@ -306,8 +306,8 @@ All host only, at tick boundaries.
 
 ## Perception and stimuli
 
-As designed (AI0b, roadmap decisions 2, 3, 14); built by AI8a-AI8f. Host-only, fixed tick; pure maths in `sf_ai`,
-queries (grid, rays, path distance) in `sf_ai_bevy`.
+As designed (AI0b, roadmap decisions 2, 3, 14); built by AI8a-AI8f. Host-only, fixed tick; pure maths in `ol_ai`,
+queries (grid, rays, path distance) in `ol_ai_bevy`.
 
 ### Stimuli
 
@@ -342,7 +342,7 @@ rate. Bands and `LastSeen` feed world-state keys and drives.
 - **Prior knowledge (`AiSeeks`, BG-378, 2026-12-22):** an observer may carry the list of targets it looks for: a guard
   whom its law wants, a hunter its quarry. Such a target concerns this observer only, and its sight gain counts
   `sought_alertness` times (on top of the band's alertness). Anyone else, and any target not on the list, is seen
-  exactly as before. The rule that gives the reason writes and drops it (`sf_crime_bevy::pursuit::seek_wanted`).
+  exactly as before. The rule that gives the reason writes and drops it (`ol_crime_bevy::pursuit::seek_wanted`).
 - **Partial cover (BG-378, 2026-12-22):** chest and head both blocked used to be "sees nothing", so a thin post hid a
   whole body. A target may carry `AiSightPoints` (up to 4 points: height, offset across the line of sight; a humanoid's
   two shoulders, hip, knee). A concerned observer within `partial_m` tries them in order after the head; one clear =
@@ -370,7 +370,7 @@ rate. Bands and `LastSeen` feed world-state keys and drives.
   ([TDM issue 2752](https://bugs.thedarkmod.com/view.php?id=2752)); Hitman's security reacts to trespassing and
   suspicious acts ([Hitman wiki, NPC](https://hitman.fandom.com/wiki/NPC)). Measured before: a villager ran Curious,
   a 3 m step, a search and Alerted on a lawful player at 1.5 m within ~1 s (AI-13). Test levels mark sentries
-  `watchful: true` (`sf_level::Actor`; the perception lab's six guards). The HUD eye reads the same meter, so it
+  `watchful: true` (`ol_level::Actor`; the perception lab's six guards). The HUD eye reads the same meter, so it
   stays shut near peaceful NPCs; crime witnesses use the event-time check, not the meter.
 - **Asleep** (bed activity; night workers keep their schedule, owner 2026-11-25): no sight; only noise received at ≥
   `asleep_wake_m` wakes, as do Touch and Damage, then `groggy_s` of low alertness. Rain and storms scale sight range
@@ -391,7 +391,7 @@ darkness). Rendered light never enters (net rule 3); equal at 30 and 144 fps (AI
 Owner 2026-11-25 (DECISIONS): every actor perceives with its own multipliers on the global tunables; the game fills
 them (AI0g). The framework knows only fields and record ids, never a stat or a race.
 
-- **`PerceptionProfile`** (`sf_ai`, serde): a record type in `sf_records` (presets mods author: a race, creature
+- **`PerceptionProfile`** (`ol_ai`, serde): a record type in `ol_records` (presets mods author: a race, creature
   type, role) and the actor's component (the adapter's product of presets and its own stat curves). Fields are ratios,
   default **1.0** each, so an actor without one behaves exactly as today; range checked at load:
   `sight_range` (× `sight_range_m`, `lose_sight_range_m`; `near_m` unscaled) 0-4; `sight_cone` (× both half-angles,
@@ -410,14 +410,14 @@ them (AI0g). The framework knows only fields and record ids, never a stat or a r
   first. Effective field = profile × Π states, clamped to the field's range.
 - **Groggy option and the cached `EffectivePerception` hook (AI8b, AI8g):** [ai-as-built.md](ai-as-built.md#perception-profile-groggy-option-and-effectiveperception-hook-ai8b-ai8g)
 - **Ownership:** the adapter writes `PerceptionProfile` (on spawn, load, and when its inputs change past its own
-  steps) and pushes or clears states; `sf_ai_bevy` resolves. Floor share unchanged (rebuilds are events, not ticks).
+  steps) and pushes or clears states; `ol_ai_bevy` resolves. Floor share unchanged (rebuilds are events, not ticks).
 
 ### Temperament (per individual; AI49)
 
 Owner 2026-11-25 (DECISIONS; gta6.md GX2): ordinary NPCs answer by temperament and role (guards and fighters always
 stand up, merchants rarely, scholars never), Modern; Classic keeps Morrowind's Fight/Flee. The framework names no role.
 
-- **Records** (`sf_ai::temperament`, in `DEFAULT_CONCERNS`): `sf.ai.temperament` = a name and a **remap**, rung to rung,
+- **Records** (`ol_ai::temperament`, in `DEFAULT_CONCERNS`): `sf.ai.temperament` = a name and a **remap**, rung to rung,
   applied after the concern table ([world-reactions.md](world-reactions.md) "Pipeline" 5): the shipped five are
   `confront` (keeps the table), `fight` (Bark -> Confront: walks up instead of calling out), `test` (Glance -> Bark),
   `freeze` (Bark, Investigate, Confront -> Glance: stays put and watches), `flee` (Confront -> Flee). Guess remaps.
@@ -427,7 +427,7 @@ stand up, merchants rarely, scholars never), Modern; Classic keeps Morrowind's F
 - **Later readers**: morale (AI37) and the combat drive (AI15: a `fight` NPC's Confront on a threat becomes a fight)
   read the same pick; MA10 maps Morrowind Fight/Flee for Classic.
 - *As built AI49 (2026-12-01):* `ConcernRules::rung_for` applies the remap; the game ties each spawned NPC's pick in
-  `mw_ai::relations` (`mw.rules.ai.temperament`, Modern on); class rows `bevyrrowind/base/records/temperaments.ron`.
+  `mw_ai::relations` (`mw.rules.ai.temperament`, Modern on); class rows `scrib/base/records/temperaments.ron`.
 
 ### Cost and budget
 
@@ -439,7 +439,7 @@ in `ActorKey` order; cached `sight_cache_s` unless a side moves > `cache_move_m`
 reach, then `path_distance`.
 **Tier 1**: sight every `tier1_period_s` and hearing by distance + same space, no rays or paths. **Tier 0**: none.
 **Event-time queries** (witnesses, alarms, greetings) stay tier-independent: a full check over every simulated actor
-within `witness_radius_m`, outside the cap, nearest first up to `witness_max` (AI19b: `sf_ai_bevy::witness`). Floor share 0.15 ms per tick (sight,
+within `witness_radius_m`, outside the cap, nearest first up to `witness_max` (AI19b: `ol_ai_bevy::witness`). Floor share 0.15 ms per tick (sight,
 hearing, light); `ai.stats` reports perception ms per tier and rays issued/deferred. 48 tier-2 actors at 10 Hz ≈ 5
 checks per tick (≤ 10 rays) plus ≤ 3 light rays per player: fits Floor's cap.
 
@@ -494,7 +494,7 @@ unless noted; `hearing_mul` and the other `PerceptionProfile` / `PerceptionState
 - **World reactions** (concerns, suspicion from `Awareness` entries): [world-reactions.md](world-reactions.md),
   AI19-AI25, AIM2.
 - **Adapter seam**: the game implements `DetectionRules` and picks `DetectionModel`; the framework knows no sneak skill
-  or magic effect (`VisibilityFactors.modifiers` carries stat ids the adapter reads). Bevyrrowind's is the OpenMW
+  or magic effect (`VisibilityFactors.modifiers` carries stat ids the adapter reads). Scrib's is the OpenMW
   `awarenessCheck` port in `mw_ai` (MA5, `mechanicsmanagerimp.cpp` 1603 at `b8285cc9`, ai-adapter.md: sneak, attributes,
   fatigue, chameleon, invisibility, facing), light term optional.
 
@@ -516,7 +516,7 @@ unless noted; `hearing_mul` and the other `PerceptionProfile` / `PerceptionState
 Fact store, Nemesis-style relations and vendettas, bounded gossip, reputation per settlement and faction, and
 `ConsequenceRules`: [ai-memory.md](ai-memory.md) (AI13, AI43, AI44, AI25). Saved in `sf/aimemory` (see "Saves").
 
-## Smart objects (`sf_interaction`)
+## Smart objects (`ol_interaction`)
 
 `find_slots`, `claim`/`release` (host) and per-activity method fragments: [interaction.md](interaction.md); carry and
 `Relocate`: [interaction-carry.md](interaction-carry.md). Until IN9 the adapter's pathgrid wander stands in.
@@ -557,13 +557,13 @@ The NPC side (AI14 = IN8: `UseNear`, `pick_slot`, the use steps, the walker's po
   combat or dialogue. Scripts see one actor in every tier (KCD).
 - **Fast-forward** (rest, wait, long travel): `fast_forward(actor, hours)` advances tier-0 state; the adapter keeps
   OpenMW's `fastForward` rules.
-- **As built (AI10a, 2026-11-26):** `sf_ai::logical`. Differs from the shape above: `until` is an
+- **As built (AI10a, 2026-11-26):** `ol_ai::logical`. Differs from the shape above: `until` is an
   `Option<GameInstant>` (game ms: arrivals fall between minutes; ends still read the minute rounded down, like every
   tier), and the state also holds `pos`, `at`, `follow`, the arrival action and instant, and the served directive id.
   Routes come through the `LogicalEnv` seam (`RouteRef { from, to, length_m, speed_mps }`, `point_on`), not
-  `sf_nav` types: the shell composes `WorldGraph` + NV12 (AI10c). Speed is per simulated second (game ms /
+  `ol_nav` types: the shell composes `WorldGraph` + NV12 (AI10c). Speed is per simulated second (game ms /
   `time_scale`), so tier 0 matches a tier-2 walker. Fight holds (pinned). `fast_forward(state, stack, hours, ..)`.
-- **As built (AI10b, 2026-11-26):** `sf_ai::promote`. A try is one resolve (snap + view tests); a waiting entry is not
+- **As built (AI10b, 2026-11-26):** `ol_ai::promote`. A try is one resolve (snap + view tests); a waiting entry is not
   tried again for `ai.tier.promote_retry_s` (0.1-5 s, Guess 0.5; skips are free), so seen waiters near the player
   never starve unseen ones. Candidates in order: the state's spot at `t`, then points back along its own route every
   `ai.tier.promote_backtrack_step_m` (1-20 m, Guess 4) up to `ai.tier.promote_backtrack_m` (0-200 m, Guess 40) or the
@@ -571,7 +571,7 @@ The NPC side (AI14 = IN8: `UseNear`, `pick_slot`, the use steps, the walker's po
   claim places it standing. Seams: `PlayerViews::seen_by_any(at, radius)` (gameplay viewers, also for doors and
   follower catch-up) and `PromoteEnv` (snap, claim, approaches, body radius), both the shell's (AI10c).
   `demote(body, now)` is a fresh `LogicalState`; the allocator alone grants it.
-- **As built (AI10c1, 2026-11-26):** `sf_ai_bevy::logical`. An actor is tier 0 in fact iff its key is in the
+- **As built (AI10c1, 2026-11-26):** `ol_ai_bevy::logical`. An actor is tier 0 in fact iff its key is in the
   `AiLogical` store (with or without a body); the allocator's `AiTier` is overridden to `Logical` on a stored body until
   it is placed, so a queued actor perceives and plans as tier 0. A stored body already standing on its state's spot
   (same worldspace, within its body radius) is placed there with no view test: nothing moves, so nothing pops in.
@@ -583,12 +583,12 @@ The NPC side (AI14 = IN8: `UseNear`, `pick_slot`, the use steps, the walker's po
   with neither body nor state are pruned. Gaps: actors never loaded since start, followers; loaded cells wait for
   `AI10c3c2b`.
 - **As built (AI10c3c2b1, 2026-11-27):** same module. Right after the follow, a kept bodiless stored actor (not a
-  follower) whose cell is Active is resolved by `sf_ai::resolve_promotion` (the promotion's `ViewsEnv`: spot, then back
+  follower) whose cell is Active is resolved by `ol_ai::resolve_promotion` (the promotion's `ViewsEnv`: spot, then back
   along its route, navmesh snap, unseen), at most `ai.tier.promote_per_tick` tries a tick in id order; a wait retries
   after `ai.tier.promote_retry_s` (game ms over the clock's scale). The pick goes to `Streaming::spawn_into` at that spot
   (exclusive system, last of the Step chain), the overlay takes it there, activation drops the kept entry, and
   `enter_tier0` re-marks the body: the store keeps its state until it is placed.
-- **As built (AI10c3c2b2, 2026-11-27):** the follow's writes and the spawns count into `sf_ai_bevy::AiBodilessStats`
+- **As built (AI10c3c2b2, 2026-11-27):** the follow's writes and the spawns count into `ol_ai_bevy::AiBodilessStats`
   (since start; the game inserts it, `ai.stats` prints `bodiless: N bodies spawned into loaded cells, M kept placements
   moved` only when it exists); `report_bodiless`, last of the Step chain, logs `ai.tier0: N bodies spawned into loaded
   cells, M kept placements moved` when they changed, at most once a second. Owner scene AI-17.
@@ -639,7 +639,7 @@ facts, tiers, paths, claims. 6: per-player awareness and memory. 7: stable ids. 
   current activity (slot + phase), look-at target, barks and dialogue events, a hostility flag for UI. Never plans or
   memory; a host-admin debug channel may stream traces.
 - **Interest ≠ tier**: a client receives actors in its interest set whatever their tier, at a lower rate for tier 1.
-- Headless/dedicated servers run the same `sf_ai` with no renderer; caps from `sim.cpu_tier = Dedicated`.
+- Headless/dedicated servers run the same `ol_ai` with no renderer; caps from `sim.cpu_tier = Dedicated`.
 
 ## Saves
 
@@ -664,7 +664,7 @@ Built when Lua is unparked; MWScript AI functions go through the adapter.
   index plus optional display-only text. No answer in time: the built-in choice stands. Picking only among valid
   options means no rewards the rules didn't allow (Where Winds Meet's failure).
 - **Out of process**: versioned JSON protocol over a local socket or stdio; plugin shipped separately
-  (`superfargoth/plugins/`), off by default, disclosed in the UI, host-run in MP. Choices and shown text are saved.
+  (`openlands/plugins/`), off by default, disclosed in the UI, host-run in MP. Choices and shown text are saved.
 
 ## Debugging (slice AI1; industry: build the trace first)
 
@@ -685,7 +685,7 @@ Per-actor **trace ring buffer** (64 decisions: tick, tier, drive and considerati
 | Behaviours | HTN: Horizon, Killzone 2, Transformers: Fall of Cybertron; GOAP: F.E.A.R., Transformers: War for Cybertron; BT: KCD 1 and 2 (CryEngine Modular Behavior Tree); StateTree: UE5 | shared HTN library, MTR | **match** (HTN: designer control, cost) |
 | Interrupts | Bethesda package priority, OpenMW combat on top of `AiSequence`, IAUS weight levels, HTN replan on resume (Fluid HTN) | drive bands + stack ranks, replan from root | **match** |
 | Schedules | Ultima VII, Gothic, Bethesda packages, KCD routines | records → directives | **match** |
-| Smart objects | Sims, UE Smart Objects, Skyrim furniture, A-Life smart terrains | `sf_interaction` | **match** (planned) |
+| Smart objects | Sims, UE Smart Objects, Skyrim furniture, A-Life smart terrains | `ol_interaction` | **match** (planned) |
 | Perception | UE AI Perception; OpenMW `awarenessCheck` | per player, through doors | **match** |
 | Errands, operators | Skyrim packages (Acquire, UseItemAt, Travel), RDR2 ambient chores (press only), Mount & Blade caravans on the map | `Errand`, `Operate`, tier 0 on NV12 | **match** |
 | NPC traversal | UE Smart Links (handoff event), Unity `NavMeshLink` manual traversal | `TraverseLink` drives the player's moves | **match** |

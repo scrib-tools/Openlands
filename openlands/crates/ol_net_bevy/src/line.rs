@@ -8,9 +8,9 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use renet::{ChannelConfig, ConnectionConfig, SendType};
 use renet_netcode::{ClientAuthentication, ConnectToken, NETCODE_KEY_BYTES, NetcodeClientTransport, NetcodeServerTransport, ServerAuthentication, ServerConfig};
-use sf_net::MAX_PLAYERS;
+use ol_net::MAX_PLAYERS;
 
-/// Never changes: a guest of another version has to get as far as our own answer (`sf_net::wire`), which names what differs.
+/// Never changes: a guest of another version has to get as far as our own answer (`ol_net::wire`), which names what differs.
 const GAME: u64 = 0x5343_5249_424E_4554; // tunables: const (a format's name)
 /// More than can play, so that one too many hears that it is full instead of nothing.
 const CONNECTIONS: usize = MAX_PLAYERS as usize * 4; // tunables: const (a capacity)

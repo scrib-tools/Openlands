@@ -1,8 +1,8 @@
-// spec: superfargoth/docs/specs/brush.md
+// spec: openlands/docs/specs/brush.md
 // Synthetic test level: people who run into each other. Front, from left to right: somebody walks, runs and sprints past one who stands
 // a little in the way; on the right two pass shoulder to shoulder. Behind: ten people stand close, one walks through them again and
 // again. All go back to their places. Walk and sprint into them yourself.
-// Meters, y up, x east, z south; yaw 0 faces -z. Open with `bevyrrowind scene level-brush-lab`.
+// Meters, y up, x east, z south; yaw 0 faces -z. Open with `scrib scene level-brush-lab`.
 (
     name: "brush-lab",
     description: "People brush past and run into each other, from a walk on the left to a sprint, and one through a crowd",

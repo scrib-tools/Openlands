@@ -1,6 +1,6 @@
 //! The creation screen's host over the real records and the shipped flow: what the screen shows is what the game starts.
 
-use sf_ui_screens::ChargenPart;
+use ol_ui_screens::ChargenPart;
 
 use super::*;
 use crate::chargen::tests::{db, game, known, stat};

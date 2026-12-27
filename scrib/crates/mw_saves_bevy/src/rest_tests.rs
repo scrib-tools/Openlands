@@ -10,14 +10,14 @@ use bevy_ecs::prelude::*;
 use bevy_image::Image;
 use bevy_math::Vec3;
 use bevy_time::Time;
-use sf_combat::{Defense, Fighter, HurtShape, Offense, PoiseSpec, Pool, Tier, Vitals, WeaponShape};
-use sf_combat_bevy::{Combatant, CombatantDied};
-use sf_death_bevy::{DeathCycle, DeathPhase, PlayerDeath, SfDeathPlugin};
-use sf_save_bevy::sf_save::{SaveReason, SlotDir};
-use sf_save_bevy::{LoadError, LoadSource, SaveConfig, SaveDone, SavePictures, SaveRequest, SaveSession, SfSavePlugin, VerifyDone};
-use sf_ui::Layer;
-use sf_ui_bevy::{ScreenStackRes, UiRegistryRes};
-use sf_ui_screens::{DeathChoice, DeathScreen, DeathScreenEvent, SaveLoadChoice, SaveLoadEvent, SaveLoadMode, SaveLoadScreen};
+use ol_combat::{Defense, Fighter, HurtShape, Offense, PoiseSpec, Pool, Tier, Vitals, WeaponShape};
+use ol_combat_bevy::{Combatant, CombatantDied};
+use ol_death_bevy::{DeathCycle, DeathPhase, PlayerDeath, OlDeathPlugin};
+use ol_save_bevy::ol_save::{SaveReason, SlotDir};
+use ol_save_bevy::{LoadError, LoadSource, SaveConfig, SaveDone, SavePictures, SaveRequest, SaveSession, OlSavePlugin, VerifyDone};
+use ol_ui::Layer;
+use ol_ui_bevy::{ScreenStackRes, UiRegistryRes};
+use ol_ui_screens::{DeathChoice, DeathScreen, DeathScreenEvent, SaveLoadChoice, SaveLoadEvent, SaveLoadMode, SaveLoadScreen};
 
 use crate::counts::runs;
 use crate::death::DEATH;
@@ -26,14 +26,14 @@ use crate::menu::{OpenSaveLoad, SAVELOAD};
 /// The two hosts over a folder in `root`, and a player who can die.
 fn app(root: &Path) -> (App, Entity) {
     let mut app = App::new();
-    app.add_plugins(SfSavePlugin { config: SaveConfig { root: root.to_owned(), background: false, ..SaveConfig::default() } });
-    app.add_plugins(SfDeathPlugin).init_resource::<Time>();
+    app.add_plugins(OlSavePlugin { config: SaveConfig { root: root.to_owned(), background: false, ..SaveConfig::default() } });
+    app.add_plugins(OlDeathPlugin).init_resource::<Time>();
     app.init_resource::<UiRegistryRes>().init_resource::<ScreenStackRes>().init_resource::<Assets<Image>>();
     crate::menu::add(&mut app);
     app.world_mut().resource_mut::<SaveSession>().world_id = 7;
     let fighter = Fighter {
-        id: sf_action::CharacterId(1),
-        moveset: sf_action::MovesetKey::of("test"),
+        id: ol_action::CharacterId(1),
+        moveset: ol_action::MovesetKey::of("test"),
         vitals: Vitals { health: Pool::full(100.0), stamina: Pool::full(100.0), poise: None },
         weapon: WeaponShape { a: Vec3::ZERO, b: Vec3::Z, radius: 0.05 },
         hurt: HurtShape::from_capsule(0.3, 1.8),
@@ -98,7 +98,7 @@ fn an_open_list_runs_until_it_is_closed_and_its_reads_are_gone() {
     let (mut app, _) = app(dir.path());
     app.world_mut().write_message(SaveRequest::slot(SaveReason::Manual));
     app.update();
-    assert!(SlotDir::world(dir.path(), app.world().resource::<SaveConfig>().mode, 7).latest(&sf_save_bevy::sf_save::StdFs, None).is_some());
+    assert!(SlotDir::world(dir.path(), app.world().resource::<SaveConfig>().mode, 7).latest(&ol_save_bevy::ol_save::StdFs, None).is_some());
     app.update();
     let systems = crate::menu::resting();
     let all = systems.len();
@@ -161,7 +161,7 @@ fn the_death_screen_runs_from_the_death_to_the_frame_after_it() {
     assert_eq!(app.world().resource::<PlayerDeath>().phase(), DeathPhase::Screen);
     assert!(app.world().resource::<ScreenStackRes>().0.is_open(DEATH));
 
-    // Alive again: that frame closes the screen. Its entity goes with the stack's closing (`sf_ui_bevy`, not in this app).
+    // Alive again: that frame closes the screen. Its entity goes with the stack's closing (`ol_ui_bevy`, not in this app).
     let back = runs(&mut app, &systems, 1, |app, _| {
         app.world_mut().get_mut::<Combatant>(player).unwrap().fighter.vitals.health.cur = 50.0;
     });

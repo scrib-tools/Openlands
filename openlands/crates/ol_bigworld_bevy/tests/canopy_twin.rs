@@ -1,18 +1,18 @@
 //! Runs the pure shader files on the GPU (headless wgpu compute) and checks their CPU twins against them, function by
-//! function: `canopy_math.wesl` (`sf_bigworld::canopy_math`), `packed_instance.wesl` (`sf_bigworld::PackedTile`) and
-//! `sf_lod_bevy`'s `octa.wesl` (`sf_lod::octa`). Uses the default adapter, or the software fallback if there is none; skips with a
+//! function: `canopy_math.wesl` (`ol_bigworld::canopy_math`), `packed_instance.wesl` (`ol_bigworld::PackedTile`) and
+//! `ol_lod_bevy`'s `octa.wesl` (`ol_lod::octa`). Uses the default adapter, or the software fallback if there is none; skips with a
 //! loud message when neither exists.
 
 use std::borrow::Cow;
 
 use bevy::math::{Mat3, Quat, Vec3};
-use sf_bigworld::{Instance, PackedInstance, PackedTile, TileKey, canopy_math as cpu};
-use sf_lod::octa::{self, OctaMode};
+use ol_bigworld::{Instance, PackedInstance, PackedTile, TileKey, canopy_math as cpu};
+use ol_lod::octa::{self, OctaMode};
 use wgpu::util::DeviceExt;
 
 const MATH: &str = include_str!("../src/shaders/canopy_math.wesl");
 const PACKED: &str = include_str!("../src/shaders/packed_instance.wesl");
-const OCTA: &str = include_str!("../../sf_lod_bevy/src/shaders/octa.wesl");
+const OCTA: &str = include_str!("../../ol_lod_bevy/src/shaders/octa.wesl");
 
 /// Numbers a point feeds in (three `vec4`) and gets out (three `vec4`: ten functions, the rest 0).
 const LANES: usize = 12;

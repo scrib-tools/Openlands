@@ -1,11 +1,11 @@
-# Map: world map, reveal, places, pins, compass, guidance (`sf_map`)
+# Map: world map, reveal, places, pins, compass, guidance (`ol_map`)
 
-Status: spec (MAP0, 2026-11-26); **MAP1, MAP1b and MAP2a built 2026-12-17** (`sf_map`, `sf_map_bevy`, `sf_map_bake`), no screen yet. Lane roadmap: `docs/roadmaps/travel.md` (decision 10, Stage 2
+Status: spec (MAP0, 2026-11-26); **MAP1, MAP1b and MAP2a built 2026-12-17** (`ol_map`, `ol_map_bevy`, `ol_map_bake`), no screen yet. Lane roadmap: `docs/roadmaps/travel.md` (decision 10, Stage 2
 MAP1-MAP5 and TV16, Stage 6 TV19/TV20 pointers, owner Q3). Related: [travel.md](travel.md) (gates, `Undiscovered`,
 TV16), [nav.md](nav.md) "Route graph" (NV12, roads and journeys), [terrain.md](terrain.md) "Data model" (height
 pyramid, macro albedo), [bake.md](bake.md) (steps, store, budget), [ui.md](ui.md) "Screens" (the stock map screen),
 [save.md](save.md), [tunables.md](tunables.md). Game side: "Adapter contract" below, mapped in
-`bevyrrowind/docs/specs/ui-adapter.md` "Map (MAP5)".
+`scrib/docs/specs/ui-adapter.md` "Map (MAP5)".
 
 > **Agent summary.** A map layer per worldspace. The look is **baked once** from data the world already has (terrain
 > heights -> hillshade, layer or region colour, water mask and coast, route-graph roads, place footprints) into a
@@ -14,7 +14,7 @@ pyramid, macro albedo), [bake.md](bake.md) (steps, store, budget), [ui.md](ui.md
 > an exploration radius, by `RevealRecord`s such as bought maps or guides, by scripts), the set of discovered
 > `MapPlace`s (the one discovery truth travel reads) and the player's pins. The map screen streams tiles like a
 > slippy map and draws fog as a cover over them ("The cover as built"). The compass strip shows places (quest markers are an
-> option a game may turn off). Guidance line (TV20) and auto-ride (TV19) share one `sf_nav` journey query.
+> option a game may turn off). Guidance line (TV20) and auto-ride (TV19) share one `ol_nav` journey query.
 
 ## Goal
 
@@ -52,13 +52,13 @@ and labels; an image render target + `ViewportNode` for the later local map. It 
 | Slippy viewer, minimap | `bevy_slippy_tiles` 0.10, `bevy_geo_tiles` 0.1 (Bevy 0.17, Web-Mercator tiles from a server); `bevy_ecs_tilemap`, `bevy_fast_tilemap` (sprite grids); no 0.20 minimap crate | **Own** (~300 lines): wrong domain, old Bevy, grids are not raster pyramids |
 | Hillshade, downsample | `terrand-rs` 0.1, `image-pyramid` 0.2 (licences not stated) | **Own**: Horn (1981) gradient + Lambert is ~40 lines; 2x2 box filter in linear space, fixed order (determinism) |
 | AA strokes and fills | `tiny-skia` 0.11.4 (BSD-3, pure Rust, in `Cargo.lock`) | **Reuse** |
-| BC7, KTX2 write, decode | `intel_tex_2` 0.5, `ktx2` 0.5, `sf_texture::ktx2_out`, `image` 0.25 (all in tree) | **Reuse** (terrain and de-light path) |
+| BC7, KTX2 write, decode | `intel_tex_2` 0.5, `ktx2` 0.5, `ol_texture::ktx2_out`, `image` 0.25 (all in tree) | **Reuse** (terrain and de-light path) |
 | Reveal bitset | `fixedbitset` 0.5.7 (MIT/Apache, in `Cargo.lock`), `bitvec`, `roaring` | **`fixedbitset`**; the save writes own run lengths |
-| Route | `sf_nav::journey` (NV12e) | **Reuse** |
+| Route | `ol_nav::journey` (NV12e) | **Reuse** |
 
-All are MIT, Apache-2.0 or BSD-3: GPL-3.0-or-later compatible. New crates: `sf_map` (Bevy-free core),
-`sf_map_bake` (Bevy-free bake steps; holds `tiny-skia`), `sf_map_bevy` (thin plugin); the screen and compass live
-in `sf_ui_screens`. `sf_map` and `sf_map_bake` go in hakari `final-excludes` (CONTRIBUTING "Building").
+All are MIT, Apache-2.0 or BSD-3: GPL-3.0-or-later compatible. New crates: `ol_map` (Bevy-free core),
+`ol_map_bake` (Bevy-free bake steps; holds `tiny-skia`), `ol_map_bevy` (thin plugin); the screen and compass live
+in `ol_ui_screens`. `ol_map` and `ol_map_bake` go in hakari `final-excludes` (CONTRIBUTING "Building").
 
 ## Industry comparison
 
@@ -84,7 +84,7 @@ pins with optional text (Elden Ring, BotW); optional markers (KCD2, Elden Ring);
 a wind-style hint and auto-ride (RDR2, Witcher 3, GoT). **Not taken:** Skyrim's 3D map (a second far-field render
 while paused); a later style could add it through `ViewportNode` on the same data.
 
-## Data model (`sf_map`, Bevy-free)
+## Data model (`ol_map`, Bevy-free)
 
 ```rust
 pub struct MapLayerId(pub RecordId);  // a worldspace (later an interior); stable across mods
@@ -111,7 +111,7 @@ pub trait DiscoverySource { fn is_discovered(&self, player: PlayerId, place: Rec
 
 **As built (MAP1, MAP1b).** `MapLayer.reveal_cell_m` is optional (`None`: `map.reveal.cell_m`). Tracking a pin past
 `map.pins.tracked_max` is refused (`PinError::TrackedFull`), on add and on `SetTracked`. `MapReveal::apply` returns a
-`MapOutcome { discovered, pin }`: `pin` is the id of a pin added by `Pin(Add)`, so a screen never guesses it. `sf_map_bevy`
+`MapOutcome { discovered, pin }`: `pin` is the id of a pin added by `Pin(Add)`, so a screen never guesses it. `ol_map_bevy`
 holds the state as `MapRevealRes(MapReveal)` (the orphan rule forbids `Resource` on the core type; it implements
 `DiscoverySource` for travel), the data as `MapBookRes`, the baked raster as `MapRaster` (none: `Region` reveals nothing),
 the players' places as `MapExplorers` (one `MapExplorer { player, layer, at }` each, in player order). Messages:
@@ -147,7 +147,7 @@ zoom range, compass rule (`Never | Discovered | NearHint`), whether discovering 
 - **Travel reads** `DiscoverySource` for its `Undiscovered` gate (travel.md "Teleport anchors and gates"); discovery
   is stored only here.
 
-## Map bake (MAP2, `sf_map_bake`)
+## Map bake (MAP2, `ol_map_bake`)
 
 | Step (bake.md) | Subject | Input -> output | Class |
 |---|---|---|---|
@@ -177,12 +177,12 @@ zoom range, compass rule (`Never | Discovered | NearHint`), whether discovering 
 > **2026-12-16:** where this screen is drawn (a paper map held in the hands, or a plain screen as an option) is designed in
 > [map-in-hand.md](map-in-hand.md), which splits MAP3b. The view-model, pins and input actions below are unchanged.
 
-- **View-model** (`sf_map::view`, Bevy-free, the test surface): `MapView { layer, centre: Vec2, zoom: f32 }` ->
+- **View-model** (`ol_map::view`, Bevy-free, the test surface): `MapView { layer, centre: Vec2, zoom: f32 }` ->
   visible tiles with screen rects (a missing tile shows its loaded parent, slippy-map standard), fog mask rect,
   labels after declutter (greedy by priority then id, screen-space bucket grid, `map.screen.label_gap_px`; only
   discovered places, region names by zoom; the screen gives each label the size its text was laid out with), pins, player and party markers, route polyline (guidance), cursor world
   position, hovered item. Zoom clamps to the pyramid plus `map.screen.max_magnify`.
-- **Screen** (`sf_ui_screens::MapScreen`, menu layer): clipped root, `MaterialNode<MapTileMaterial>` per visible
+- **Screen** (`ol_ui_screens::MapScreen`, menu layer): clipped root, `MaterialNode<MapTileMaterial>` per visible
   tile (tile texture, fog mask `R8` texture uploaded when the grid's `revision` changes, fog look from the style:
   colour or VFS texture, edge softness), `Text` labels with CSS classes, pin and place icons as `ImageNode`s with
   picking. Tile residency: an LRU of `map.screen.resident_tiles`; closing the screen drops tiles (keeps the top two
@@ -199,7 +199,7 @@ zoom range, compass rule (`Never | Discovered | NearHint`), whether discovering 
 - **Input:** mouse drag pans, wheel zooms about the cursor; gamepad left stick pans, triggers zoom, the cursor snaps
   to icons within `map.screen.snap_px` (Witcher 3, Elden Ring); actions: place pin, edit pin, remove pin, track,
   centre on player, toggle overlays, "Travel here" (TV16, only when enabled), route to (guidance, when TV20 lands).
-- **Pins** (`PinBook` per player, in `sf_map`): `MapPin { id: PinId(u32, never reused within a save), layer, pos,
+- **Pins** (`PinBook` per player, in `ol_map`): `MapPin { id: PinId(u32, never reused within a save), layer, pos,
   icon: RecordId, text: Option<String> (<= 64 chars, a capacity const), tracked: bool }`. At most `map.pins.max`;
   over it the op is refused (`PinsFull`). At most `map.pins.tracked_max` tracked. System pins (travel stops, quest
   objectives when markers are on, a party member's beacon) are views computed from their owners, never stored here.
@@ -229,7 +229,7 @@ zoom range, compass rule (`Never | Discovered | NearHint`), whether discovering 
 
 ## Guidance, auto-ride, map travel (pointers)
 
-- **One route.** A target (pin, place, stop) -> `sf_nav::journey` from the player (host for gameplay, client-local
+- **One route.** A target (pin, place, stop) -> `ol_nav::journey` from the player (host for gameplay, client-local
   for UI) -> a polyline cached until the player leaves it by `map.guide.reroute_m`. Presenters: the route line on the
   map screen and the next-turn bearing on the compass (TV20; RDR2, Witcher 3), an optional wind-direction hint
   through the weather adapter (GoT), and auto-ride (TV19) that follows the same polyline. Guidance is shown only when
@@ -238,7 +238,7 @@ zoom range, compass rule (`Never | Discovered | NearHint`), whether discovering 
   discovered place that has an arrival pose (its travel `Stop`, else the adapter's arrival rule), calls travel's
   `TravelCost::check` with caller `MapTravel` (gates: `TeleportBlocked`, `HostilesAlerted`, `NoTravel`,
   `Undiscovered`, `Adapter`; travel.md TV10), spends the journey's route time, and runs the instant presenter
-  (fade, `GameClock::skip`). Nothing in `sf_map` teleports.
+  (fade, `GameClock::skip`). Nothing in `ol_map` teleports.
 
 ## Co-op and saves
 
@@ -311,7 +311,7 @@ Exact (synthetic layers, places and styles; no game data):
 - TV16: off -> no action and the command is refused; on -> each `MapTravel` gate refuses alone.
 
 Log checks: the `map: bake` line (MAP2b), `map: <n> places, <m> regions` at load. Owner checks (entries written by
-the building slices in `bevyrrowind/docs/visual-checks/map.md`): **MAP-1** baked map look at every zoom (MAP2b),
+the building slices in `scrib/docs/visual-checks/map.md`): **MAP-1** baked map look at every zoom (MAP2b),
 **MAP-2** map screen: pan, zoom, fog edge, labels, pins, gamepad (MAP3b), **MAP-3** compass (MAP4), **MAP-4**
 Morrowind profile and reveal rule in play (MAP5), **MAP-5** guidance line (TV20).
 
@@ -321,17 +321,17 @@ Roadmap IDs unchanged; sub-IDs MAP1b, MAP2a/b and MAP3a/b/c are new (one deliver
 
 | ID | Deliverable | Crate | Depends | Verify |
 |---|---|---|---|---|
-| MAP1 | `sf_map` core: layers, places, `MapReveal`, `RevealRecord`, `MapCommand`, discovery, `sf/map` codec | `sf_map` | MAP0 | exact; round trip |
-| MAP1b | Plugin: fixed-tick stamping, `PlaceDiscovered` message, save provider, `DiscoverySource` for travel | `sf_map_bevy` | MAP1 | headless app test |
-| MAP2a | Bake steps `map.index/tile/regions`, `MapStyle` record, synthetic world | `sf_map_bake` | MAP0 | exact determinism; log |
+| MAP1 | `ol_map` core: layers, places, `MapReveal`, `RevealRecord`, `MapCommand`, discovery, `sf/map` codec | `ol_map` | MAP0 | exact; round trip |
+| MAP1b | Plugin: fixed-tick stamping, `PlaceDiscovered` message, save provider, `DiscoverySource` for travel | `ol_map_bevy` | MAP1 | headless app test |
+| MAP2a | Bake steps `map.index/tile/regions`, `MapStyle` record, synthetic world | `ol_map_bake` | MAP0 | exact determinism; log |
 | MAP2b | Game wiring: terrain pyramid, water, route graph, places into the bake; bake.md budget row | `mw_bake` | MAP2a | log ms, MiB; owner MAP-1 |
-| MAP3a | `MapView` view-model, label declutter, `PinBook` | `sf_map` | MAP1 | exact |
-| MAP3b | `MapScreen`: tile material, fog, labels, pins, input | `sf_ui_screens` | MAP3a, MAP2a | headless spawn; owner MAP-2 |
+| MAP3a | `MapView` view-model, label declutter, `PinBook` | `ol_map` | MAP1 | exact |
+| MAP3b | `MapScreen`: tile material, fog, labels, pins, input | `ol_ui_screens` | MAP3a, MAP2a | headless spawn; owner MAP-2 |
 | MAP3c | Game wiring: open-map action, availability flag, `ShowMap`/`FillMap` | `mw_rpg_bevy`, `mw_scripts_bevy` | MAP3b, MAP1b | exact per opcode |
-| MAP4 | Compass strip | `sf_ui_screens` (+ `sf_map` filter) | MAP1b | exact bearings; owner MAP-3 |
+| MAP4 | Compass strip | `ol_ui_screens` (+ `ol_map` filter) | MAP1b | exact bearings; owner MAP-3 |
 | MAP5 | Morrowind profile, places and regions tables, reveal rule | `mw_*` data | MAP2b, MAP3c | owner MAP-4 |
-| TV16 | Opt-in "travel here", off, gated | `sf_travel_bevy` | MAP3b, TV10 | exact: off; gated |
-| TV20 | Guidance line (pointer) | `sf_ui_screens` | TV19, MAP4 | owner MAP-5 |
+| TV16 | Opt-in "travel here", off, gated | `ol_travel_bevy` | MAP3b, TV10 | exact: off; gated |
+| TV20 | Guidance line (pointer) | `ol_ui_screens` | TV19, MAP4 | owner MAP-5 |
 
 **Later:** local map (interiors and towns as `MapLayerId`s; a top-down render at bake from cooked meshes, or Bevy's
 image render target; OpenMW renders and saves per-cell fog), Hero's-Path trail, stamps, 3D map style.

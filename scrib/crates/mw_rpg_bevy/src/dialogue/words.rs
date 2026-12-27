@@ -1,15 +1,15 @@
 //! The dialogue host's player-facing words (BG-127): the option rows' words and templates
 //! ([`OptionLabels`]), the Persuasion odds tag and the exchange subtitle, English fallbacks here,
-//! localised from the builtin mod's Fluent file (`mw_controls_bevy/l10n/en/bevyrrowind.ftl`,
+//! localised from the builtin mod's Fluent file (`mw_controls_bevy/l10n/en/scrib.ftl`,
 //! "Dialogue") whenever the UI strings change. Templates use the screens' `{hole}` convention
-//! ([`sf_rpg_ui::fill`]).
+//! ([`ol_rpg_ui::fill`]).
 
 use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
-use sf_calendar::CalendarView;
-use sf_rpg::GameTime;
-use sf_rpg_ui::{OptionLabels, fill};
-use sf_ui_bevy::UiLocalizer;
+use ol_calendar::CalendarView;
+use ol_rpg::GameTime;
+use ol_rpg_ui::{OptionLabels, fill};
+use ol_ui_bevy::UiLocalizer;
 
 use super::Rpg;
 
@@ -51,7 +51,7 @@ impl Default for ItemWords {
 }
 
 impl ItemWords {
-    fn localized(l10n: &sf_ui::Localizer) -> Self {
+    fn localized(l10n: &ol_ui::Localizer) -> Self {
         let fallback = Self::default();
         let many = ["count", "item"];
         Self {
@@ -78,7 +78,7 @@ impl Default for DialogueWords {
 
 impl DialogueWords {
     /// From the UI strings; a missing message keeps its fallback.
-    pub fn localized(l10n: &sf_ui::Localizer) -> Self {
+    pub fn localized(l10n: &ol_ui::Localizer) -> Self {
         let fallback = Self::default();
         Self {
             options: OptionLabels::localized(l10n),
@@ -133,11 +133,11 @@ mod tests {
         let words = DialogueWords::localized(&strings.0);
         assert_eq!(words.months.len(), 12);
         assert_eq!(DialogueWords { months: Vec::new(), ..words }, DialogueWords::default());
-        let screens = sf_ui_screens::ScreenLabels::default();
+        let screens = ol_ui_screens::ScreenLabels::default();
         assert_eq!(strings.0.template("dialogue-interjection", &["skill", "text"]), Some(screens.interjection));
         // Morrowind's own word for it.
         assert_eq!(strings.0.template("dialogue-standing", &["value", "highest"]), Some(format!("Disposition {}", screens.standing)));
-        for action in sf_rpg_ui::REPLY_ACTIONS {
+        for action in ol_rpg_ui::REPLY_ACTIONS {
             let label = format!("keybind-{}-{action}", super::super::replies::CONTEXT);
             assert!(strings.0.has(&label), "no string for {label}");
         }
@@ -147,10 +147,10 @@ mod tests {
     /// reaches [`Rpg::show_persuasion_odds`] through the store (on by default).
     #[test]
     fn dialogue_tunables_register_and_show_odds_binds() {
-        use sf_tunables_bevy::{SetBy, Tunables, Value};
+        use ol_tunables_bevy::{SetBy, Tunables, Value};
 
         use super::super::{Rpg, TUNABLES, register_tunables};
-        let mut db = sf_records::RecordDb::new();
+        let mut db = ol_records::RecordDb::new();
         mw_records::register_kinds(&mut db).unwrap();
         let mut app = bevy_app::App::new();
         app.insert_resource(Rpg::new(std::sync::Arc::new(db)).unwrap());
@@ -160,12 +160,12 @@ mod tests {
         assert!(app.world().resource::<Rpg>().show_standing, "on, as the owner wants it");
         {
             let mut t = app.world_mut().resource_mut::<Tunables>();
-            for def in sf_rpg::TUNABLES.iter().chain(sf_rpg_ui::TUNABLES).chain(TUNABLES) {
+            for def in ol_rpg::TUNABLES.iter().chain(ol_rpg_ui::TUNABLES).chain(TUNABLES) {
                 assert!(t.id(def.name()).is_some(), "{} registered", def.name());
             }
             let show = t.id("mw.persuasion.show_odds").unwrap();
             t.set_by(show, Value::Bool(false), SetBy::Console).unwrap();
-            let standing = t.id(sf_rpg_ui::SHOW_STANDING.name()).unwrap();
+            let standing = t.id(ol_rpg_ui::SHOW_STANDING.name()).unwrap();
             t.set_by(standing, Value::Bool(false), SetBy::Console).unwrap();
         }
         app.update();

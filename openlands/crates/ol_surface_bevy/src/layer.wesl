@@ -1,4 +1,4 @@
-// Surface weather layer (`sf_surface_bevy::layer`; surface-weather.md "Shader integration").
+// Surface weather layer (`ol_surface_bevy::layer`; surface-weather.md "Shader integration").
 // Every lit material calls `apply_surface_layer` after building its PbrInput and before
 // lighting. Binding-agnostic: the caller passes the uniform and textures (`view.wesl` passes the
 // mesh-view bindings of the vendored bevy_pbr patch "SW").
@@ -24,15 +24,15 @@
 // c5e5a9a6362c35512823884753d2d5284af204fa (GPL-3.0; THIRD_PARTY_NOTICES.md).
 // Rain rings: the ring profile (`blip`, `circle`, trailing rings) of
 // files/shaders/lib/water/rain_ripples.glsl as Clockwork uses it on puddles (same commit), in the
-// shared `sf_render_order_bevy::rain_rings` module (the water bodies ring with it too, R1).
+// shared `ol_render_order_bevy::rain_rings` module (the water bodies ring with it too, R1).
 // Wet model: S. Lagarde, "Water drop 3b - Physically based wet surfaces" (2013); puddles and
 // ripple layers by rain intensity: "Water drop 2b - Dynamic rain and its effects" (2013).
 // Normals: M. Mikkelsen, "Surface Gradient-Based Bump Mapping Framework" (JCGT 2020).
-// The CPU twin of the wet math is `sf_surface::layer` (tests compare the constants).
+// The CPU twin of the wet math is `ol_surface::layer` (tests compare the constants).
 
 import bevy_pbr::render::pbr_types::PbrInput;
 // The rain rings and the world-anchored hash grids, shared with the water (R1).
-import sf_render_order_bevy::rain_rings::{grid_cells_per_origin, grid_hash, grid_wrap_cell, rain_ripples};
+import ol_render_order_bevy::rain_rings::{grid_cells_per_origin, grid_hash, grid_wrap_cell, rain_ripples};
 
 /// Keep in sync with `uniform.rs` (slots of vec4).
 struct SurfaceUniform {
@@ -62,7 +62,7 @@ struct SurfaceUniform {
     /// The cover's world-aligned UV at the render origin (W5b; `fract(origin.xz / tiling)`,
     /// computed in f64): xy snow, zw ash. UV = render XZ / tiling + this.
     cover_uv: vec4<f32>,
-    /// The trail ring (W6a; `trail.rs`, twin `sf_surface::trail`): xy render X, Z of its first
+    /// The trail ring (W6a; `trail.rs`, twin `ol_surface::trail`): xy render X, Z of its first
     /// texel's min corner, z 1 / texel (1/m), w its depth (m; 0 = trails off).
     trail: vec4<f32>,
     /// xy: the first texel's address in the ring (torus); z: the ring edge (texels).
@@ -126,7 +126,7 @@ const SHELTER_NORMAL_OFFSET_M: f32 = 0.35;
 const SHELTER_NEAR_M: f32 = 0.12;
 const SHELTER_FULL_M: f32 = 0.35;
 /// The outer part of a level's map (fraction of its half extent) hands over to the next level
-/// out, or fades to open sky past the far one (SW-5e; twin `sf_surface::view::SHELTER_FADE_START`).
+/// out, or fades to open sky past the far one (SW-5e; twin `ol_surface::view::SHELTER_FADE_START`).
 const SHELTER_FADE_START: f32 = 0.875;
 /// SW-5: the exposure pack's lag eases receivers this far (m) or more from their texel's
 /// highest caster (the ground under it); the top surface itself keeps the exact test.
@@ -153,7 +153,7 @@ const PATCH_TILE_M: f32 = 32.0;
 const STREAK_TILE_U_M: f32 = 21.333334;
 const STREAK_TILE_V_M: f32 = 18.285715;
 
-/// Puddles (W4; `sf_surface::layer` documents each): water level reach, pool span of the
+/// Puddles (W4; `ol_surface::layer` documents each): water level reach, pool span of the
 /// height map, shoreline, level-face ramp (none from cos 6 deg, full from cos 3 deg), terrain
 /// concavity, water roughness, pool noise tile, object height from albedo.
 const PUDDLE_REACH: f32 = 0.3;
@@ -170,12 +170,12 @@ const POOL_TILE_M: f32 = 64.0;
 const HEIGHT_FROM_LUMA: f32 = 2.0;
 /// Rain rings: tilt, footprint fade (m per pixel) and clock wrap. The rings themselves (drop
 /// cell, ring radius and breadth, cycles a second, the four grids' cell scales) are the shared
-/// `sf_render_order_bevy::rain_rings` module's.
+/// `ol_render_order_bevy::rain_rings` module's.
 const RIPPLE_TILT: f32 = 0.5;
 const RIPPLE_FADE_NEAR_M: f32 = 0.02;
 const RIPPLE_FADE_FAR_M: f32 = 0.06;
 const RIPPLE_TIME_WRAP_S: f32 = 1000.0;
-/// Cover (W5; `sf_surface::layer` documents each): slope ramp and the shading detail's share in it, the
+/// Cover (W5; `ol_surface::layer` documents each): slope ramp and the shading detail's share in it, the
 /// height blend's soft edge, the cover texture's share of the compared height, drift swing and
 /// tile (m), cover normal strength, ash F0 (snow takes ice's, WATER_REFLECTANCE).
 const COVER_UP_LOW: f32 = 0.45;
@@ -203,30 +203,30 @@ const SPARKLE_FADE_FAR_M: f32 = 0.02;
 const COVER_SNOW: u32 = 0u;
 const COVER_ASH: u32 = 1u;
 const COVER_MOSS: u32 = 2u;
-/// The moss mask (`sf_surface::moss` documents each).
-// tunables: const (shape of the mask, twin sf_surface/src/moss.rs)
+/// The moss mask (`ol_surface::moss` documents each).
+// tunables: const (shape of the mask, twin ol_surface/src/moss.rs)
 const MOSS_UP_LOW: f32 = 0.35;
-// tunables: const (shape of the mask, twin sf_surface/src/moss.rs)
+// tunables: const (shape of the mask, twin ol_surface/src/moss.rs)
 const MOSS_UP_HIGH: f32 = 0.85;
-// tunables: const (shape of the mask, twin sf_surface/src/moss.rs)
+// tunables: const (shape of the mask, twin ol_surface/src/moss.rs)
 const MOSS_DOWN: f32 = -0.3;
-// tunables: const (shape of the mask, twin sf_surface/src/moss.rs)
+// tunables: const (shape of the mask, twin ol_surface/src/moss.rs)
 const MOSS_YOUNG: f32 = 0.6;
-// tunables: const (shape of the mask, twin sf_surface/src/moss.rs)
+// tunables: const (shape of the mask, twin ol_surface/src/moss.rs)
 const MOSS_RAGGED: f32 = 0.5;
-// tunables: const (shape of the mask, twin sf_surface/src/moss.rs)
+// tunables: const (shape of the mask, twin ol_surface/src/moss.rs)
 const MOSS_PATCH_CELLS: f32 = 16.0;
-// tunables: const (shape of the mask, twin sf_surface/src/moss.rs)
+// tunables: const (shape of the mask, twin ol_surface/src/moss.rs)
 const MOSS_AGE_SCALE: f32 = 4.0;
-// tunables: const (shape of the mask, twin sf_surface/src/moss.rs)
+// tunables: const (shape of the mask, twin ol_surface/src/moss.rs)
 const MOSS_AXIS_MIN: f32 = 0.02;
 /// Trails (W6a): the ring fades out over this many meters before its edge (texels there clear
 /// when the camera moves on); the prints' gradient fades as a pixel grows from 1 to 4 texels.
 const TRAIL_EDGE_FADE_M: f32 = 2.0;
 const TRAIL_LIP_HEIGHT: f32 = 0.25;
-/// The press channel's resolution (A, GC-T1; `sf_surface::trail::PRESS_FLOOR`, checked by a test): the
+/// The press channel's resolution (A, GC-T1; `ol_surface::trail::PRESS_FLOOR`, checked by a test): the
 /// pass snaps a press under it to 0, so a press difference under it carries no direction.
-// tunables: const (the ring's press resolution, sf_surface::trail::PRESS_FLOOR; a format fact)
+// tunables: const (the ring's press resolution, ol_surface::trail::PRESS_FLOOR; a format fact)
 const TRAIL_PRESS_FLOOR: f32 = 0.00390625;
 
 const LUMA: vec3<f32> = vec3(0.2126, 0.7152, 0.0722);
@@ -384,11 +384,11 @@ fn surface_level_exposure(pack: texture_2d<f32>, shelter_sampler: sampler, clip_
 }
 
 /// Exposure to the open sky at `p` with geometric normal `n_geo`: 1 open, 0 under cover. SW-5e
-/// (CPU twin `sf_surface::view::blended_exposure`): the near level (`shelter`, +-64 m) inside its
+/// (CPU twin `ol_surface::view::blended_exposure`): the near level (`shelter`, +-64 m) inside its
 /// range, handed over across its outer band (`SHELTER_FADE_START`..1 of its half extent) to what
 /// the far level (`far`, +-512 m) shows there, the far level beyond, handed over to open sky across
 /// its own band; open beyond it and with no map. Each level's lag is added past its hand-over (the
-/// pack's shown value, `sf_surface::view::shown_exposure`), so a redraw's change eases in over
+/// pack's shown value, `ol_surface::view::shown_exposure`), so a redraw's change eases in over
 /// ~2.4 s instead of popping, the band's too. The far level is read only where the near one hands
 /// over (the near interior reads one level). Both terrain passes' raise (`surface_raise_amounts`)
 /// and the fragment's cover and wetness call this one function.
@@ -511,7 +511,7 @@ fn surface_ripple_fade(footprint: f32) -> f32 {
     return 1.0 - smoothstep(RIPPLE_FADE_NEAR_M, RIPPLE_FADE_FAR_M, footprint);
 }
 
-/// Cover (W5) twins: `sf_surface::layer::{cover_slope, cover_amount, cover_height, cover_blend,
+/// Cover (W5) twins: `ol_surface::layer::{cover_slope, cover_amount, cover_height, cover_blend,
 /// sparkle_fade}`.
 fn surface_cover_slope(up: f32) -> f32 {
     return smoothstep(COVER_UP_LOW, COVER_UP_HIGH, up);
@@ -540,14 +540,14 @@ fn surface_cover_blend(amount: f32, h: f32, contrast: f32) -> f32 {
     return smoothstep(-e, e, level - h);
 }
 
-/// The cover's coverage (twin `sf_surface::layer::cover_coverage`): the height blend of `amount`
+/// The cover's coverage (twin `ol_surface::layer::cover_coverage`): the height blend of `amount`
 /// over the surface's height `base`, the look's `look` and the drift noise `drift`: the shading
 /// only (the raised geometry follows the bury depth, `surface_cover_bury`).
 fn surface_cover_coverage(amount: f32, base: f32, look: f32, drift: f32, contrast: f32) -> f32 {
     return surface_cover_blend(amount, surface_cover_height(base, look, drift), contrast);
 }
 
-/// The bury depth (W6b, SW-6; twin `sf_surface::layer::cover_bury`), 0..1: how far `amount` has
+/// The bury depth (W6b, SW-6; twin `ol_surface::layer::cover_bury`), 0..1: how far `amount` has
 /// risen past the footprint's high point `top` (`surface_cover_height` of the relief's p90, the
 /// look's mean and the drift, prefiltered: `surface_raise_tops`) over what is left to the full
 /// depth, the ramp never narrower than `1 - COVER_TOP_MAX`, through a smoothstep (C1 at toe and
@@ -558,13 +558,13 @@ fn surface_cover_bury(amount: f32, top: f32) -> f32 {
     return smoothstep(0.0, 1.0, (amount - t) / (1.0 - min(t, COVER_TOP_MAX)));
 }
 
-/// The bury's steepest slope per unit of amount or top (twin `sf_surface::layer::bury_gain`).
+/// The bury's steepest slope per unit of amount or top (twin `ol_surface::layer::bury_gain`).
 fn surface_bury_gain() -> f32 {
     return 1.5 / (1.0 - COVER_TOP_MAX);
 }
 
 /// The world width (m) the raise's tops are low-passed to (SW-6; twin
-/// `sf_surface::layer::raise_filter_m`, which derives it): the narrowest that keeps a cover of
+/// `ol_surface::layer::raise_filter_m`, which derives it): the narrowest that keeps a cover of
 /// `depth` m (both channels) no steeper than `tan_repose` along any direction for any tops, with
 /// the layers' p90 bilinear on texels of `base_texel_m`; at least `min_m`, at most the drift tile.
 fn surface_raise_filter_m(depth: f32, tan_repose: f32, min_m: f32, base_texel_m: f32) -> f32 {
@@ -577,7 +577,7 @@ fn surface_raise_filter_m(depth: f32, tan_repose: f32, min_m: f32, base_texel_m:
 }
 
 /// The fractional mip level at which a texture of `texel0_m` m texels reads no steeper than its
-/// range over `w_m` m per axis (SW-6; twin `sf_surface::layer::prefilter_level`; needs a linear
+/// range over `w_m` m per axis (SW-6; twin `ol_surface::layer::prefilter_level`; needs a linear
 /// mip filter): mip m (texel T <= w) blended toward m + 1 by 2 (1 - T / w).
 fn surface_prefilter_level(w_m: f32, texel0_m: f32) -> f32 {
     if w_m <= texel0_m {
@@ -593,7 +593,7 @@ fn surface_cover_drift(noise: texture_2d<f32>, samp: sampler, xz: vec2<f32>) -> 
 }
 
 /// The drift noise at mip `level` (SW-6: the raise's, prefiltered to its filter width; the atlas
-/// carries its full mip chain, `sf_surface::view::noise_atlas_mips`).
+/// carries its full mip chain, `ol_surface::view::noise_atlas_mips`).
 fn surface_cover_drift_at(noise: texture_2d<f32>, samp: sampler, xz: vec2<f32>, level: f32) -> f32 {
     return textureSampleLevel(noise, samp, xz / COVER_DRIFT_TILE_M + vec2(0.17, 0.83), level).g;
 }
@@ -699,10 +699,10 @@ struct SurfacePrint {
     weight: f32,
 }
 
-/// `sf_surface::print::ZONE_GAIN`.
+/// `ol_surface::print::ZONE_GAIN`.
 // tunables: const (a format; twin print.rs)
 const PRINT_ZONE_GAIN: f32 = 4.0;
-/// `sf_surface::print::PRINT_OPAQUE_M`, `PRINT_MAX_SLOPE`.
+/// `ol_surface::print::PRINT_OPAQUE_M`, `PRINT_MAX_SLOPE`.
 // tunables: const (optics; twin print.rs)
 const PRINT_OPAQUE_M: f32 = 0.02;
 // tunables: const (a limit of normal shading; twin print.rs)
@@ -739,7 +739,7 @@ fn surface_print_of(prints: texture_2d<f32>, samp: sampler, u: SurfaceUniform, p
 }
 
 /// The height the shading cuts a cover by under a shaped print `v` (R, G, B) and the coarse ring's
-/// deformer code `b` (`sf_surface::print::print_cut`): as `surface_trail_cut`, but the pattern's
+/// deformer code `b` (`ol_surface::print::print_cut`): as `surface_trail_cut`, but the pattern's
 /// cover stays at the bottom, under the foot too.
 fn surface_print_cut(v: vec3<f32>, b: f32, d: f32, ring: f32, amount: f32) -> f32 {
     let left = clamp(v.z, 0.0, d);
@@ -747,7 +747,7 @@ fn surface_print_cut(v: vec3<f32>, b: f32, d: f32, ring: f32, amount: f32) -> f3
     return max(min(surface_trail_height(v, d, ring), under), left - d);
 }
 
-/// How much of the cover shows where a shaped print cut it by `cut` (`sf_surface::print::print_amount`).
+/// How much of the cover shows where a shaped print cut it by `cut` (`ol_surface::print::print_amount`).
 fn surface_print_amount(cut: f32, d: f32, amount: f32) -> f32 {
     return max(saturate(amount + cut / d), amount * saturate((d + cut) / PRINT_OPAQUE_M));
 }
@@ -822,7 +822,7 @@ fn surface_press_slope_at(trail: texture_2d<f32>, samp: sampler, place: vec4<f32
     return vec3(p, px - p, pz - p);
 }
 
-/// Raised cover (W6b; twin `sf_surface::trail::cover_raise`): how high a cover of depth `d`
+/// Raised cover (W6b; twin `ol_surface::trail::cover_raise`): how high a cover of depth `d`
 /// stands over the ground at `amount` (cell × slope × exposure) over a relief whose high point
 /// is `top` (`surface_raise_tops`) with the ring value `v` (R depression, G lip, m; `ring` the
 /// ring depth, 0 = no trail): the bury depth's share of the depth (`surface_cover_bury`; 0 until
@@ -905,7 +905,7 @@ fn surface_raise_tops(
 
 /// The raise (m) of both covers at `amounts` over the bury tops `tops` (`surface_raise_tops`)
 /// and a ring value `v` (ring depth `ring`), under the deformers' ceiling (S1a; twin
-/// `sf_surface::deform::capped_raise` of the channels' `trail::cover_raise`): taken after the
+/// `ol_surface::deform::capped_raise` of the channels' `trail::cover_raise`): taken after the
 /// bury, so a leg above a partly buried cover carves nothing and the surface never stands above it.
 fn surface_raise_of(u: SurfaceUniform, amounts: vec2<f32>, tops: vec2<f32>, v: vec3<f32>, ring: f32) -> f32 {
     let raise = surface_cover_raise(amounts.x, tops.x, u.snow_layer.y, v, ring) + surface_cover_raise(amounts.y, tops.y, u.ash_layer.y, v, ring);
@@ -915,7 +915,7 @@ fn surface_raise_of(u: SurfaceUniform, amounts: vec2<f32>, tops: vec2<f32>, v: v
     return min(raise, surface_trail_ceiling(v, ring));
 }
 
-/// The deformers' ceiling (m over the ground; S1a, twin `sf_surface::deform::ceiling`) a ring
+/// The deformers' ceiling (m over the ground; S1a, twin `ol_surface::deform::ceiling`) a ring
 /// value's B stands for: the ring depth plus its lip (above every raise: none) lowered by B.
 fn surface_trail_ceiling(v: vec3<f32>, ring: f32) -> f32 {
     let h = ring * (1.0 + TRAIL_LIP_HEIGHT);
@@ -946,7 +946,7 @@ fn surface_trail_height(v: vec3<f32>, d: f32, ring: f32) -> f32 {
 }
 
 /// The trail height the shading cuts a cover of depth `d` at `amount` by (S1a; twin
-/// `sf_surface::deform::shade_height`): the print's, or lower the deformers' ceiling under the
+/// `ol_surface::deform::shade_height`): the print's, or lower the deformers' ceiling under the
 /// cover's surface (taken as `d × amount`: the shading has no bury), never below `-d`.
 fn surface_trail_cut(v: vec3<f32>, d: f32, ring: f32, amount: f32) -> f32 {
     return max(min(surface_trail_height(v, d, ring), surface_trail_ceiling(v, ring) - d * saturate(amount)), -d);
@@ -1020,13 +1020,13 @@ fn surface_apply_cover(
     return b;
 }
 
-/// How far a face looks to where moss grows (twin `sf_surface::moss::facing`).
+/// How far a face looks to where moss grows (twin `ol_surface::moss::facing`).
 fn surface_moss_facing(n: vec3<f32>, shade: vec2<f32>, side_share: f32) -> f32 {
     let side = side_share * smoothstep(0.0, 1.0, dot(n.xz, shade)) * (1.0 - abs(n.y));
     return max(smoothstep(MOSS_UP_LOW, MOSS_UP_HIGH, n.y), side * smoothstep(MOSS_DOWN, 0.0, n.y));
 }
 
-/// How much moss grows (twin `sf_surface::moss::amount`). `over`: x open to the sky past solid things, y leaves;
+/// How much moss grows (twin `ol_surface::moss::amount`). `over`: x open to the sky past solid things, y leaves;
 /// `noise`: x patch, y age.
 fn surface_moss_amount(place: f32, n: vec3<f32>, over: vec2<f32>, noise: vec2<f32>, share: f32, shade: vec2<f32>, m: vec4<f32>) -> f32 {
     let damp = saturate(place * m.x * (1.0 + m.w * over.y)) * over.x;

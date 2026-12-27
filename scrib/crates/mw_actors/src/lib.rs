@@ -1,7 +1,7 @@
 //! Morrowind actors as framework characters, Bevy-free: the
 //! `CharacterSource` for `NPC_` and `CREA` records ([`MwActors`]).
 //!
-//! - **Parts** (`sf.body_part`, built on first use through [`sf_character::PartLookup`]):
+//! - **Parts** (`sf.body_part`, built on first use through [`ol_character::PartLookup`]):
 //!   one per (`BODY`, part slot), id `"<body id>#<slot>"`. Skinned models carry
 //!   the slot's node filter (a skin file holds both sides); rigid ones are
 //!   bolted to the slot's bone, mirrored on left-side bones.

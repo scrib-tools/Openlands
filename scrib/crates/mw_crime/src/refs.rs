@@ -21,10 +21,10 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use sf_crime::{AttemptKind, LockRules, LockState, ObjectLaw, Owner, Ownership, TrapState};
-use sf_ids::ActorKey;
-use sf_records::{RecordDb, RecordId, SourceId};
-use sf_world::PlacementId;
+use ol_crime::{AttemptKind, LockRules, LockState, ObjectLaw, Owner, Ownership, TrapState};
+use ol_ids::ActorKey;
+use ol_records::{RecordDb, RecordId, SourceId};
+use ol_world::PlacementId;
 use tes3::esp::{Cell, Npc};
 
 /// The owner id that means the player's own (Morrowind's `player` ref id).

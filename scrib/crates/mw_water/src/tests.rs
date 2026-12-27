@@ -1,4 +1,4 @@
-use sf_water::{WaterKind, WaterShape};
+use ol_water::{WaterKind, WaterShape};
 
 use crate::*;
 
@@ -132,7 +132,7 @@ fn optics_map_by_region() {
 
 /// WA-10 item 4: in the Bitter Coast the open sea is coastal and only enclosed water swamp, from the
 /// baked shore openness; other regions keep their record. Same lookup as the underwater post's
-/// (`sf_water::optics_index_at`).
+/// (`ol_water::optics_index_at`).
 #[test]
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss, clippy::cast_precision_loss)]
 fn swamp_optics_only_on_enclosed_water() {
@@ -169,7 +169,7 @@ fn swamp_optics_only_on_enclosed_water() {
         |x, y| open.get(&(x, y)).copied(),
         SWAMP_ENCLOSED_BELOW.default_value(),
     );
-    let at = |cx: i32, cy: i32| sf_water::optics_index_at(&map, glam::DVec2::new((f64::from(cx) + 0.5) * cell, -(f64::from(cy) + 0.5) * cell));
+    let at = |cx: i32, cy: i32| ol_water::optics_index_at(&map, glam::DVec2::new((f64::from(cx) + 0.5) * cell, -(f64::from(cy) + 0.5) * cell));
     assert_eq!(at(0, 0), optics_index(optics::SWAMP));
     assert_eq!(at(3, 0), optics_index(optics::COASTAL));
     assert_eq!(at(1, 1), optics_index(optics::COASTAL));

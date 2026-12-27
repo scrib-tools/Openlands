@@ -7,7 +7,7 @@
 //! ray tracer (`RaytracingMesh3d`, no `Mesh3d`): it lights the scene and
 //! shows in reflections, but is never rasterized, so it adds nothing to the
 //! raster path and no visible blob. Its luminance is set so that, from
-//! afar, it has the light's intensity ([`sf_sky::sphere_light_luminance`]).
+//! afar, it has the light's intensity ([`ol_sky::sphere_light_luminance`]).
 //! The raster light stays (forward-rendered transparent surfaces still use
 //! it) with its shadow maps off, since ray tracing provides the shadows.
 //!
@@ -86,7 +86,7 @@ mod solari {
 
     use super::{LightProxy, PointLightProxy};
     use crate::{ActiveRenderPath, SkyRenderOptions, SkySystems};
-    use sf_sky::RenderPath;
+    use ol_sky::RenderPath;
 
     /// On a proxied light: its proxy, and what the proxy changed.
     #[derive(Component, Clone, Debug)]
@@ -171,7 +171,7 @@ mod solari {
         if !visible {
             return LinearRgba::BLACK;
         }
-        let luminance = sf_sky::sphere_light_luminance(light.intensity, radius);
+        let luminance = ol_sky::sphere_light_luminance(light.intensity, radius);
         let c = light.color.to_linear();
         LinearRgba::rgb(c.red * luminance, c.green * luminance, c.blue * luminance)
     }

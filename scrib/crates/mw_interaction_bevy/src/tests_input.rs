@@ -9,14 +9,14 @@ use std::sync::Arc;
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use mw_game_core::player::PlayerMode;
-use sf_player_bevy::{ButtonEdges, InteractButtons, InteractListOpen};
+use ol_player_bevy::{ButtonEdges, InteractButtons, InteractListOpen};
 use mw_interaction::activation::verb;
 use mw_player_bevy::{Focus, FocusHit, FocusTarget, PromptExtras};
-use sf_interaction::{ChangeOwner, InteractParams, TagId, VERB_SNUFF, VerbDef};
-use sf_interaction_bevy::{ActivateCommand, ChangeOwners, ChangeOwnership, InteractionClaims, InteractionSystems, PlayerFocus, TakeOffences};
-use sf_records::RecordId;
-use sf_script_bevy::sf_script::Handle;
-use sf_world::PlacementId;
+use ol_interaction::{ChangeOwner, InteractParams, TagId, VERB_SNUFF, VerbDef};
+use ol_interaction_bevy::{ActivateCommand, ChangeOwners, ChangeOwnership, InteractionClaims, InteractionSystems, PlayerFocus, TakeOffences};
+use ol_records::RecordId;
+use ol_script_bevy::ol_script::Handle;
+use ol_world::PlacementId;
 
 use crate::input::PLAYER_USER;
 use crate::light::{LightFactsTable, LightHook};
@@ -128,7 +128,7 @@ fn holding_e_opens_the_list_and_release_runs_the_highlighted_row() {
     let hold = usize::try_from(params(&app).focus_hold_ticks()).expect("ticks fit");
     frame(&mut app, use_key(PRESS), 1);
     frame(&mut app, use_key(HELD), hold);
-    assert!(app.world().resource::<PlayerFocus>().get(PLAYER_USER).is_some_and(sf_interaction_bevy::FocusState::list_open));
+    assert!(app.world().resource::<PlayerFocus>().get(PLAYER_USER).is_some_and(ol_interaction_bevy::FocusState::list_open));
     app.update();
     assert!(app.world().resource::<InteractListOpen>().0, "the controls' list keys stay dead");
     // Two nexts: none, take, snuff.
@@ -138,7 +138,7 @@ fn holding_e_opens_the_list_and_release_runs_the_highlighted_row() {
     assert!(drain(&mut app).is_empty(), "nothing runs before the release");
     frame(&mut app, use_key(RELEASE), 1);
     assert_eq!(drain(&mut app), [(CANDLE, Some(VERB_SNUFF))]);
-    assert!(!app.world().resource::<PlayerFocus>().get(PLAYER_USER).is_some_and(sf_interaction_bevy::FocusState::list_open));
+    assert!(!app.world().resource::<PlayerFocus>().get(PLAYER_USER).is_some_and(ol_interaction_bevy::FocusState::list_open));
 }
 
 /// `IN47d`: a lit carryable candle prompts Take on E and Snuff on Q, tagged `lit`; holding E lists
@@ -202,7 +202,7 @@ fn a_pause_closes_the_list_without_a_choice() {
     frame(&mut app, InteractButtons { use_btn: HELD, scroll: 1, ..InteractButtons::default() }, 1);
     app.insert_resource(PlayerMode { on: true, paused: true, body: None, last_ground: None });
     frame(&mut app, use_key(HELD), 1);
-    assert!(!app.world().resource::<PlayerFocus>().get(PLAYER_USER).is_some_and(sf_interaction_bevy::FocusState::list_open));
+    assert!(!app.world().resource::<PlayerFocus>().get(PLAYER_USER).is_some_and(ol_interaction_bevy::FocusState::list_open));
     app.world_mut().resource_mut::<PlayerMode>().paused = false;
     frame(&mut app, use_key(RELEASE), 1);
     assert!(drain(&mut app).is_empty(), "the paused list ran {:?}", app.world().resource::<Commands>().0);
@@ -285,7 +285,7 @@ fn take_is_held_on_owned_targets_and_long_lists_are_found() {
         .expect("a candle def");
     let mut long = light.clone();
     long.id = RecordId::new("long_list");
-    let extra = usize::from(params.focus_list_warn_rows) + 1 - sf_interaction::list_rows(&long);
+    let extra = usize::from(params.focus_list_warn_rows) + 1 - ol_interaction::list_rows(&long);
     for i in 0..extra {
         long.verbs.push(VerbDef { verb: TagId::of(&format!("verb_{i}")), ..long.verbs[0].clone() });
     }
@@ -303,7 +303,7 @@ fn mouse_travel_over_the_open_list_picks_the_row_it_points_at() {
     frame(&mut app, use_key(HELD), hold);
     let px = 1.5 * params(&app).focus_point_px_per_row;
     frame(&mut app, InteractButtons { use_btn: HELD, point_mouse_px: px, ..InteractButtons::default() }, 1);
-    let highlight = app.world().resource::<PlayerFocus>().get(PLAYER_USER).and_then(sf_interaction_bevy::FocusState::highlight);
+    let highlight = app.world().resource::<PlayerFocus>().get(PLAYER_USER).and_then(ol_interaction_bevy::FocusState::highlight);
     assert_eq!(highlight, Some(1), "rows: Take, Snuff");
     frame(&mut app, use_key(RELEASE), 1);
     assert_eq!(drain(&mut app), [(CANDLE, Some(VERB_SNUFF))]);

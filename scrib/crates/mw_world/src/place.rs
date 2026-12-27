@@ -1,5 +1,5 @@
 //! The Morrowind cell at a place: which `CELL` record a worldspace and position fall in, and the facts the game's
-//! rules read from it ([`CellHere`]). The running game's place comes from the framework (`sf_world_bevy`
+//! rules read from it ([`CellHere`]). The running game's place comes from the framework (`ol_world_bevy`
 //! `PlayerPlace`); this maps it to the cell, Bevy-free.
 //!
 //! Ported from `OpenMW` (commit `4e718b5`):
@@ -10,9 +10,9 @@
 //! - [`CellHere::sleep_illegal`]: `components/esm3/loadcell.hpp` `Cell::NoSleep` (0x04), read by
 //!   `World::canRest` (`worldimp.cpp:2305`) for any cell, interior or exterior.
 
-use sf_coords::WorldPos;
-use sf_records::{RecordDb, RecordId};
-use sf_world::WorldspaceId;
+use ol_coords::WorldPos;
+use ol_records::{RecordDb, RecordId};
+use ol_world::WorldspaceId;
 use tes3::esp::{Cell, CellFlags, GameSetting, GameSettingValue, Region};
 
 use crate::{convert, find_cell, ids};

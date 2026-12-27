@@ -2,8 +2,8 @@
 
 use std::collections::BTreeSet;
 
-use sf_ai::{ActorKey, AmbientRules, NightEdges};
-use sf_world::PlacementId;
+use ol_ai::{ActorKey, AmbientRules, NightEdges};
+use ol_world::PlacementId;
 use tes3::esp::{AiPackage, AiTravelPackage, AiWanderPackage, Npc, NpcFlags, ServiceFlags, TravelDestination};
 
 use crate::ambient::{MorrowindAmbientRules, NoShelter, is_public_occupant, shelter_veto};

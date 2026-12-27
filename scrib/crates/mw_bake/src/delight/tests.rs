@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use sf_bake::{BakeError, Baker, Digest, Input, Inputs, ProductKey, Store};
-use sf_vfs::{MemSource, Vfs, VfsPath};
+use ol_bake::{BakeError, Baker, Digest, Input, Inputs, ProductKey, Store};
+use ol_vfs::{MemSource, Vfs, VfsPath};
 
 use super::*;
 use crate::cook::{CookedTextureLayer, LayerStats};
@@ -215,7 +215,7 @@ fn layer_precedence() {
     assert_eq!(stats, LayerStats { delit: 2, ..LayerStats::default() });
     assert_eq!(resolve(&vfs, "textures/a.tga").as_str(), "textures/a.ktx2");
     assert_eq!(&vfs.read(&VfsPath::new("textures/a.ktx2").unwrap()).unwrap()[..6], b"\xABKTX 2");
-    assert_eq!(layer_index(&vfs), Some(sf_vfs::SourceIndex(1)));
+    assert_eq!(layer_index(&vfs), Some(ol_vfs::SourceIndex(1)));
     assert_eq!(layer_index(&base), None);
 
     // A higher mod's own newer file of the same name: the entry is stale, the mod's file wins.
@@ -370,9 +370,9 @@ fn only_cutout_candidates_are_classified() {
 #[test]
 fn a_profile_companion_skips_de_light_in_its_own_source() {
     use crate::texture_profiles::TextureSources;
-    let section = sf_mods::TextureSection {
+    let section = ol_mods::TextureSection {
         suffixes: BTreeMap::from([("_normal".into(), "_n".into())]),
-        ..sf_mods::TextureSection::default()
+        ..ol_mods::TextureSection::default()
     };
     let sources = TextureSources::from_sections([(1..2, "pack", &section)]);
     let data = MemSource::new("data").with("textures/a.dds", "a").with("textures/a_normal.dds", "n");
@@ -381,7 +381,7 @@ fn a_profile_companion_skips_de_light_in_its_own_source() {
     let resolve =
         |r: &str| vfs.resolve_preferring(&VfsPath::new(r).ok()?, TEXTURE_ALTERNATES).map(|(p, _)| p.as_str().to_owned());
     let source_of = |p: &str| VfsPath::new(p).ok().and_then(|p| vfs.resolve(&p));
-    let companions = |s: &sf_vfs::SourceIndex| sources.companion_suffixes(*s).map(str::to_owned).collect();
+    let companions = |s: &ol_vfs::SourceIndex| sources.companion_suffixes(*s).map(str::to_owned).collect();
     let (jobs, skipped) = plan_jobs_with([albedo("textures/a.tga"), albedo("textures/b.tga")], resolve, source_of, companions);
     assert_eq!(jobs.keys().collect::<Vec<_>>(), ["textures/a.dds"]);
     assert_eq!(skipped, BTreeMap::from([(Skip::Companion, 1)]));

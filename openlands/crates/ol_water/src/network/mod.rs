@@ -48,7 +48,7 @@ mod tests;
 
 use glam::DVec2;
 use serde::{Deserialize, Serialize};
-use sf_tunables::{Def, Group, Lifetime, Scope, Source, Unit, def};
+use ol_tunables::{Def, Group, Lifetime, Scope, Source, Unit, def};
 
 use carried::{Carried, laid};
 use flow::{Change, Flow};
@@ -291,7 +291,7 @@ impl Default for NetworkSettings {
 impl NetworkSettings {
     /// The settings registered in a fresh `store`, after `set` gave it the files' values, on one thread: for a solve outside the game.
     #[must_use]
-    pub fn of(store: &mut sf_tunables::Tunables, set: impl FnOnce(&mut sf_tunables::Tunables)) -> Self {
+    pub fn of(store: &mut ol_tunables::Tunables, set: impl FnOnce(&mut ol_tunables::Tunables)) -> Self {
         let f = [&NETWORK_CELL_M, &NETWORK_MANNING_N, &NETWORK_FILM_M, &NETWORK_COURANT, &NETWORK_REST_M_PER_MIN, &NETWORK_REST_SHARE, &NETWORK_REST_OUTFLOW, &FALL_MIN_DROP_M, &FALL_MIN_GRADE, &FALL_DROWNED_M].map(|d| store.register_def(d).expect("a setting registers once"));
         let u = [&NETWORK_COARSER, &NETWORK_TO_SHORE, &NETWORK_STEPS, &NETWORK_SEARCH_CELLS, &NETWORK_COARSE_STARTS].map(|d| store.register_def(d).expect("a setting registers once"));
         set(store);

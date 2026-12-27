@@ -1,6 +1,6 @@
 [package]
-name = "sf_anim"
-description = "Bevy-free skeletal animation core for superfargoth: skeletons, cooked clips, pose ops, IK, retargeting, bake steps"
+name = "ol_anim"
+description = "Bevy-free skeletal animation core for openlands: skeletons, cooked clips, pose ops, IK, retargeting, bake steps"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -10,11 +10,11 @@ doctest = false
 
 [features]
 # Empty: the workspace dependency keeps default features on, and `--workspace` always enables a member's
-# `default`, so a non-empty list here would make `test --workspace` build sf_anim (and all above it) differently
-# from `build -p bevyrrowind` (build-perf.md "Feature unification"). Crates ask for `gltf` by name.
+# `default`, so a non-empty list here would make `test --workspace` build ol_anim (and all above it) differently
+# from `build -p scrib` (build-perf.md "Feature unification"). Crates ask for `gltf` by name.
 default = []
 # The framework's glTF / GLB skeleton and clip importer.
-gltf = ["dep:gltf", "dep:sf_gltf"]
+gltf = ["dep:gltf", "dep:ol_gltf"]
 # The framework's BVH skeleton and clip importer (own parser, no dependencies). Bake only.
 bvh = []
 # The framework's FBX skeleton and clip importer, on ufbx (needs a C compiler). Bake only.
@@ -25,16 +25,16 @@ glam = { workspace = true, features = ["serde"] }
 gltf = { workspace = true, optional = true }
 postcard.workspace = true
 serde.workspace = true
-sf_bake.workspace = true
-sf_gltf = { workspace = true, optional = true }
-sf_tunables.workspace = true
+ol_bake.workspace = true
+ol_gltf = { workspace = true, optional = true }
+ol_tunables.workspace = true
 thiserror.workspace = true
 ufbx = { workspace = true, optional = true }
 
 [dev-dependencies]
-sf_damage.workspace = true
+ol_damage.workspace = true
 # This crate's own tests keep the glTF importer (`default` used to carry it).
-sf_anim = { path = ".", features = ["gltf"] }
+ol_anim = { path = ".", features = ["gltf"] }
 rayon.workspace = true
 ron.workspace = true
 tempfile.workspace = true

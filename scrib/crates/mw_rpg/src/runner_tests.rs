@@ -1,9 +1,9 @@
-//! Result runner over `sf_rpg` state with a world test double (synthetic scripts).
+//! Result runner over `ol_rpg` state with a world test double (synthetic scripts).
 
 use std::collections::HashMap;
 
-use sf_records::RecordId;
-use sf_rpg::{
+use ol_records::RecordId;
+use ol_rpg::{
     ActorKey, Attrs, CharacterRpg, Choice, ConversationCtx, PlayerId, RpgCommand, StageFlags,
     WorldRpg,
 };

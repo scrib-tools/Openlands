@@ -1,8 +1,8 @@
 //! The scatter layers' live switches (`scatter.show.*`, `scatter.density`, `scatter.draw.*`): what of a world's
 //! scattered rocks and plants is shown, and how far the small ones draw. The bake's own `scatter.*` values are
-//! `sf_worldgen`'s.
+//! `ol_worldgen`'s.
 
-use sf_tunables::{AnyDef, Def, Lifetime, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Lifetime, Source, Unit, def};
 
 pub const SHOW_ROCKS: Def<bool> = def!(bool "scatter.show.rocks" = true)
     .help("Scattered rocks: drawn and solid (off: neither)")

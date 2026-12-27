@@ -86,7 +86,7 @@ fn rejects_unknown_fields_and_bad_ids() {
 
 #[test]
 fn load_dir_reads_mod_toml() {
-    let dir = std::env::temp_dir().join(format!("sf_mods_test_{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ol_mods_test_{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join(MANIFEST_FILE), "id = \"x\"\nname = \"X\"\nversion = \"0.1.0\"").unwrap();
     let m = ModManifest::load_dir(&dir).unwrap();

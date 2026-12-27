@@ -5,12 +5,12 @@ use std::time::Duration;
 
 use bevy::time::TimeUpdateStrategy;
 use mw_devtools_bevy::perf::tunables::catalog_store;
-use sf_action::{ActionState, CharacterId, CharacterParams, Command, RuleKey};
-use sf_action_bevy::{ActionBody, ActionTick, SfActionPlugin};
-use sf_controller::{GroundHit, GroundProbe, HeightSurface, Locomotion, ProbeQuery, TerrainProbe};
-use sf_coords::WorldPos;
-use sf_scenekit_bevy::{ActiveKit, KitActions, ScenekitPlugin, press};
-use sf_tunables_bevy::Tunables;
+use ol_action::{ActionState, CharacterId, CharacterParams, Command, RuleKey};
+use ol_action_bevy::{ActionBody, ActionTick, OlActionPlugin};
+use ol_controller::{GroundHit, GroundProbe, HeightSurface, Locomotion, ProbeQuery, TerrainProbe};
+use ol_coords::WorldPos;
+use ol_scenekit_bevy::{ActiveKit, KitActions, ScenekitPlugin, press};
+use ol_tunables_bevy::Tunables;
 
 use super::*;
 
@@ -85,7 +85,7 @@ fn the_gait_lab_panel_switches_the_moves_and_the_pace_without_keys() {
 #[test]
 fn each_pace_gives_its_command_and_its_speed_on_flat_ground() {
     let mut app = lab();
-    app.add_plugins((TransformPlugin, SfActionPlugin::<Flat>::default()))
+    app.add_plugins((TransformPlugin, OlActionPlugin::<Flat>::default()))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .insert_resource(Flat(TerrainProbe(Plane)))
         .insert_resource(mw_player_bevy::rules(&[], None))

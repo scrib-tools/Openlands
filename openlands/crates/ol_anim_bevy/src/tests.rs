@@ -5,25 +5,25 @@ use std::time::Duration;
 
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
-use sf_anim::fixtures::{biped, gait};
-use sf_anim::{
+use ol_anim::fixtures::{biped, gait};
+use ol_anim::{
     ClipRules, CookSettings, Event, Looping, RootMotionMode, RootMotionRules, cook_clip,
 };
-use sf_anim_graph::{CompileSource, compile_str};
-use sf_bake::ProductKey;
+use ol_anim_graph::{CompileSource, compile_str};
+use ol_bake::ProductKey;
 
 use crate::{
     AnimAsset, AnimEvent, AnimJoint, AnimLod, AnimNotify, AnimRootMotion, AnimStats, AnimTier,
-    AnimateWhilePaused, Animator, PhysicsPose, SfAnimPlugin, spawn_rig,
+    AnimateWhilePaused, Animator, PhysicsPose, OlAnimPlugin, spawn_rig,
 };
 
-struct Walk(sf_anim::Clip);
+struct Walk(ol_anim::Clip);
 
 impl CompileSource for Walk {
-    fn clip(&mut self, reference: &str) -> Result<(ProductKey, sf_anim::Clip), String> {
+    fn clip(&mut self, reference: &str) -> Result<(ProductKey, ol_anim::Clip), String> {
         Ok((ProductKey::new("anim.cook", reference), self.0.clone()))
     }
-    fn subgraph(&mut self, _: &str) -> Result<sf_anim_graph::asset::GraphAsset, String> {
+    fn subgraph(&mut self, _: &str) -> Result<ol_anim_graph::asset::GraphAsset, String> {
         Err("none".into())
     }
 }
@@ -77,7 +77,7 @@ struct Seen {
 
 fn app() -> App {
     let mut app = App::new();
-    app.add_plugins((MinimalPlugins, TransformPlugin, SfAnimPlugin))
+    app.add_plugins((MinimalPlugins, TransformPlugin, OlAnimPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f32(
             1.0 / 60.0,
         )))
@@ -451,7 +451,7 @@ fn a_person_of_other_proportions_has_longer_bones_on_the_same_clip_once_a_frame(
     let longer = Vec3::Y * 0.1;
     let mut offsets: Vec<Vec3> = asset.skeleton.rest().iter().map(|t| t.translation).collect();
     offsets[joint] += longer;
-    let body = sf_anim::Proportions::new(&asset.skeleton, &offsets, 0, Vec::new(), None);
+    let body = ol_anim::Proportions::new(&asset.skeleton, &offsets, 0, Vec::new(), None);
     app.world_mut().entity_mut(tall).insert(crate::BodyProportions(Arc::new(body)));
     for _ in 0..4 {
         app.update();
@@ -473,15 +473,15 @@ fn a_twist_joint_turns_by_its_share_of_the_drawn_bone_and_not_before() {
     let joint = asset.skeleton.len() - 1;
     let parent = asset.skeleton.parent(joint).expect("a parent");
     let rest = asset.skeleton.rest_model();
-    let bind = |j: usize| sf_anim::Bound { joint: j, bind: rest[j].to_scale_rotation_translation().1.inverse() };
+    let bind = |j: usize| ol_anim::Bound { joint: j, bind: rest[j].to_scale_rotation_translation().1.inverse() };
     let own_axis = Vec3::Y;
     let axis = bind(parent).bind.inverse() * own_axis;
-    let share = sf_anim::TwistShare { parent, driver: bind(joint), against: Some(bind(parent)), axis, own_axis, share: 0.5 };
+    let share = ol_anim::TwistShare { parent, driver: bind(joint), against: Some(bind(parent)), axis, own_axis, share: 0.5 };
     let rig = app.world().get::<crate::SkeletonBinding>(who).unwrap().clone();
     let mut commands = app.world_mut().commands();
     let added = crate::spawn_twists(&mut commands, who, &rig, &[("half".to_owned(), share)]);
     app.world_mut().flush();
-    let body = sf_anim::Proportions::new(&asset.skeleton, &asset.skeleton.rest().iter().map(|t| t.translation).collect::<Vec<_>>(), 0, Vec::new(), None);
+    let body = ol_anim::Proportions::new(&asset.skeleton, &asset.skeleton.rest().iter().map(|t| t.translation).collect::<Vec<_>>(), 0, Vec::new(), None);
     app.world_mut().entity_mut(who).insert(crate::BodyProportions(Arc::new(body)));
     let turned = |app: &App| app.world().get::<Transform>(added[0]).unwrap().rotation;
     for (angle, want) in [(0.0_f32, 0.0_f32), (1.0, 0.5), (-0.8, -0.4)] {

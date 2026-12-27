@@ -1,8 +1,8 @@
 // The `wind` example's ground: wind speed at 2 m from the GPU field
-// (`sf_wind_bevy::wind`), so the CPU-twin arrows above it should agree.
+// (`ol_wind_bevy::wind`), so the CPU-twin arrows above it should agree.
 
 import bevy_pbr::render::forward_io::VertexOutput;
-import sf_wind_bevy::wind::{wind, wind_sample};
+import ol_wind_bevy::wind::{wind, wind_sample};
 
 @fragment
 fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {

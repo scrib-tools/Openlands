@@ -1,17 +1,17 @@
 //! A sea with room for a storm (`water.sea_long_swell`; storm sea slice 4).
 //!
-//! On, the longest wave tile is 512 m instead of 256 m (`sf_water::LONG_CASCADES`), so a long fetch's waves fit it, and the sea
+//! On, the longest wave tile is 512 m instead of 256 m (`ol_water::LONG_CASCADES`), so a long fetch's waves fit it, and the sea
 //! stops growing at the height its wind can hold (`SpectrumParams::developed`), so a long fetch does not swell a light breeze.
 //! How far the wind has blown over open water stays the host's (`SpectrumParams::fetch`).
 
 use bevy_ecs::prelude::*;
-use sf_tunables::{def, Def, Group, Source};
-use sf_water::Cascades;
+use ol_tunables::{def, Def, Group, Source};
+use ol_water::Cascades;
 
 use crate::OceanSpectrum;
 
 /// `water.sea_long_swell`.
-// spec: superfargoth/docs/specs/storm-sea.md
+// spec: openlands/docs/specs/storm-sea.md
 pub const WATER_SEA_LONG_SWELL: Def<bool> = def!(bool "water.sea_long_swell" = true)
     .help("Room for a storm's long waves, and no sea higher than its wind can hold; off: long waves are cut short and a breeze's sea grows too high")
     .source(Source::Reference("docs/reviews/storm-sea-diagnosis-2026-12-21.md, section 5, slice 4"))

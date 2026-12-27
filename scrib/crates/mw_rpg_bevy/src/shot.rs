@@ -1,7 +1,7 @@
-//! Shots, the player's and the NPC fighters' (superfargoth combat-delivery.md "Ranged sheet", "Ranged fighters (C8e)"): from the
-//! ammunition over the flight to the hit. The launcher's sheet draws and lets go (`sf_combat_bevy::ShotReleased`); this module does the rest.
+//! Shots, the player's and the NPC fighters' (openlands combat-delivery.md "Ranged sheet", "Ranged fighters (C8e)"): from the
+//! ammunition over the flight to the hit. The launcher's sheet draws and lets go (`ol_combat_bevy::ShotReleased`); this module does the rest.
 //!
-//! - **Switch**: `combat.ranged.enabled` ([`sf_combat::ranged::ENABLED`]), read where the weapon's class is chosen
+//! - **Switch**: `combat.ranged.enabled` ([`ol_combat::ranged::ENABLED`]), read where the weapon's class is chosen
 //!   (`mw_player_bevy::combat`). A draw or a flight under way when it goes off is finished here.
 //! - **Ammunition** ([`ready`]): the piece in the ammunition slot, when its type is one the held weapon's class shoots
 //!   (`combat/weapon_classes.ron` `ammo`), is the player's [`ReadiedShot`]; without one the draw is withheld and the press says
@@ -14,7 +14,7 @@
 //!   piece from there, as `OpenMW` does (apps/openmw/mwrender/weaponanimation.cpp 127-181, openmw-0.48.0), and [`sync_quivers`] reads
 //!   the count again whatever else changed it. Without a place (a level's partner) the quiver is all there is. [`write_launchers`] keeps its
 //!   `Launcher` (how its full shot flies), which its brain draws and aims by, while both switches, launcher and ammunition are there.
-//! - **Launch, land**: the engine's ([`sf_shots_bevy::flight`]); it asks [`shoot`] what leaves. How that flies: the
+//! - **Launch, land**: the engine's ([`ol_shots_bevy::flight`]); it asks [`shoot`] what leaves. How that flies: the
 //!   `sf.combat.projectile` record named after the ammunition, else after its type. What it is worth is fixed as it leaves
 //!   ([`mw_combat::ranged`]). A peaceful walker it struck becomes a fighter a tick later, a creature as soon as its rig's sheet is built
 //!   (`mw_player_bevy::npc_fighters`).
@@ -37,22 +37,22 @@ use mw_player_bevy::fighter_arms::{self, Quiver};
 use mw_player_bevy::skill_use::shot_note;
 use mw_player_bevy::vitals::CombatSheet;
 use mw_rpg::MwSlot;
-use sf_action::ActionClass;
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionSystems};
-use sf_audio_bevy::sf_audio::FlightSounds;
-use sf_character_bevy::{Character, CharacterPlacement};
-use sf_combat::lead::Ballistics;
-use sf_combat::projectile::ProjectileSpec;
-use sf_combat::Shot;
-use sf_combat_bevy::npc_shot::Launcher;
-use sf_combat_bevy::{CombatData, CombatSystems, Combatant, ShotReleased};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{ActorKey, Attrs, InventoryError, Loadout, StackId};
-use sf_shots_bevy::flight::Loosed;
-pub use sf_shots_bevy::flight::{Flying, ShotsInFlight, land};
-use sf_shots_bevy::{ShotSettings, ShotSystems};
-use sf_stats_bevy::{StatIndex, StatTableRes, Stats};
-use sf_ui_bevy::Toasts;
+use ol_action::ActionClass;
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionSystems};
+use ol_audio_bevy::ol_audio::FlightSounds;
+use ol_character_bevy::{Character, CharacterPlacement};
+use ol_combat::lead::Ballistics;
+use ol_combat::projectile::ProjectileSpec;
+use ol_combat::Shot;
+use ol_combat_bevy::npc_shot::Launcher;
+use ol_combat_bevy::{CombatData, CombatSystems, Combatant, ShotReleased};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{ActorKey, Attrs, InventoryError, Loadout, StackId};
+use ol_shots_bevy::flight::Loosed;
+pub use ol_shots_bevy::flight::{Flying, ShotsInFlight, land};
+use ol_shots_bevy::{ShotSettings, ShotSystems};
+use ol_stats_bevy::{StatIndex, StatTableRes, Stats};
+use ol_ui_bevy::Toasts;
 use tes3::esp::Weapon;
 
 use crate::body_loot::body_store;
@@ -60,7 +60,7 @@ use crate::breakable::{loose_attrs, loose_of};
 use crate::dialogue::Rpg;
 use crate::inventory::ItemRecords;
 
-/// Registers the arrows ([`crate::item_use::add`] calls it). They fly where `SfProjectilePlugin` runs.
+/// Registers the arrows ([`crate::item_use::add`] calls it). They fly where `OlProjectilePlugin` runs.
 pub(crate) fn add(app: &mut App) {
     crate::shot_items::add(app);
     app.add_systems(FixedUpdate, (sync_quivers, ready, write_launchers).chain().before(withhold_shot).before(ActionSystems::Command))
@@ -192,7 +192,7 @@ impl Flights<'_> {
 #[allow(clippy::needless_pass_by_value)] // system parameters
 fn refuse(
     (combat, rpg, records): (Option<Res<PlayerCombat>>, Option<Res<Rpg>>, Res<ItemRecords>),
-    localizer: Option<Res<sf_ui_bevy::UiLocalizer>>,
+    localizer: Option<Res<ol_ui_bevy::UiLocalizer>>,
     toasts: Option<ResMut<Toasts>>,
     bodies: Query<(&ActionCharacter, &Stance, &Wielded, &ReadiedShot), With<PlayerBody>>,
 ) {

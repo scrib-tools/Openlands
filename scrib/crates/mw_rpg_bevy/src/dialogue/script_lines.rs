@@ -11,7 +11,7 @@ use std::collections::BTreeSet;
 
 use bevy_ecs::prelude::*;
 use mw_rpg::{ResultEffect, Target};
-use sf_rpg::ActorKey;
+use ol_rpg::ActorKey;
 
 use super::{Rpg, id};
 
@@ -61,7 +61,7 @@ pub(super) fn sync(audible: Res<ScriptLines>, mut rpg: ResMut<Rpg>) {
 #[doc(hidden)]
 pub fn add_script_alone(app: &mut bevy_app::App, (name, text): (&str, &str), global: &str, (key, npc): (ActorKey, &str)) {
     use tes3::esp::{GlobalValue, GlobalVariable, Npc, Script, StartScript};
-    let mut db = sf_records::RecordDb::new();
+    let mut db = ol_records::RecordDb::new();
     mw_records::register_kinds(&mut db).expect("the kinds");
     let src = db.add_source("test", &[]);
     let value = GlobalVariable { id: global.into(), value: GlobalValue::Short(0), ..Default::default() };
@@ -74,8 +74,8 @@ pub fn add_script_alone(app: &mut bevy_app::App, (name, text): (&str, &str), glo
     assert!(rpg.add_actor(key, &id(npc), ""));
     super::global_scripts::add(app, &mut rpg);
     super::script_audio::add(app);
-    app.init_resource::<sf_ui_bevy::Toasts>()
-        .init_resource::<sf_ui_bevy::MessageBoxes>()
+    app.init_resource::<ol_ui_bevy::Toasts>()
+        .init_resource::<ol_ui_bevy::MessageBoxes>()
         .insert_resource(rpg)
         .add_systems(bevy_app::Update, super::show_events.in_set(ScriptSaysSent));
 }

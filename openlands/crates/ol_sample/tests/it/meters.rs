@@ -1,10 +1,10 @@
 //! What items do by themselves: a blade dulls, a lamp burns, both stay as they are when put down or saved; one more is a file.
 
-use sf_combat_bevy::Combatant;
-use sf_records::{RecordFormat, RecordId, apply_record_file};
-use sf_rpg::{AttrValue, Attrs};
-use sf_sample::{Belongings, Laid, Shines};
-use sf_ui_screens::SheetScreen;
+use ol_combat_bevy::Combatant;
+use ol_records::{RecordFormat, RecordId, apply_record_file};
+use ol_rpg::{AttrValue, Attrs};
+use ol_sample::{Belongings, Laid, Shines};
+use ol_ui_screens::SheetScreen;
 
 use super::*;
 
@@ -20,7 +20,7 @@ fn holding(item: &str, records: &str, folder: Option<&std::path::Path>) -> Run {
     assert!(read.errors.is_empty(), "{:?}", read.errors);
     let mut run = Run::saving(content, folder);
     if folder.is_some() {
-        run.app.world_mut().resource_mut::<sf_save_bevy::SaveConfig>().background = false;
+        run.app.world_mut().resource_mut::<ol_save_bevy::SaveConfig>().background = false;
     }
     run.frames(60);
     let mut has = run.app.world_mut().resource_mut::<Belongings>();
@@ -117,7 +117,7 @@ fn a_dark_twin_of_the_lamp_gives_no_light() {
     ))]"#;
     let read = apply_record_file(&mut content.records, source, twin, RecordFormat::Ron).expect("the records parse");
     assert!(read.errors.is_empty(), "{:?}", read.errors);
-    content.items = sf_sample::items(&content.records);
+    content.items = ol_sample::items(&content.records);
     let mut run = Run::new(content);
     run.frames(60);
     let mut has = run.app.world_mut().resource_mut::<Belongings>();
@@ -175,7 +175,7 @@ fn one_more_that_burns_away_is_a_file() {
         let source = content.records.add_source("test", &[]);
         let read = apply_record_file(&mut content.records, source, torch, RecordFormat::Ron).expect("the records parse");
         assert!(read.errors.is_empty(), "{:?}", read.errors);
-        content.items = sf_sample::items(&content.records);
+        content.items = ol_sample::items(&content.records);
         Run::new(content)
     };
     run.frames(60);
@@ -185,7 +185,7 @@ fn one_more_that_burns_away_is_a_file() {
     let mut told = Vec::new();
     for _ in 0..180 {
         run.frames(1);
-        told.extend(run.app.world().resource::<sf_ui_bevy::Toasts>().queue().visible().iter().map(|t| t.text.clone()).filter(|t| !told.contains(t)).collect::<Vec<_>>());
+        told.extend(run.app.world().resource::<ol_ui_bevy::Toasts>().queue().visible().iter().map(|t| t.text.clone()).filter(|t| !told.contains(t)).collect::<Vec<_>>());
     }
     assert_eq!(told, ["Torch: Pitch is running low", "Torch: Pitch is used up"]);
     assert_eq!((run.has(), run.shines()), (vec![("test/torch".to_owned(), 1)], None));

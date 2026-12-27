@@ -1,6 +1,6 @@
 use glam::Vec3;
-use sf_action::CharacterId;
-use sf_coords::WorldPos;
+use ol_action::CharacterId;
+use ol_coords::WorldPos;
 
 use super::{Reach, clear, lifted, reach};
 use crate::projectile::Target;

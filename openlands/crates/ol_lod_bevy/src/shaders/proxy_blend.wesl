@@ -1,9 +1,9 @@
 // Blended far-field proxies (B5a): Bevy's StandardMaterial fragment (forward,
 // AlphaMode::Blend) plus the terrain's far shadow (`far_shadow_map.wesl`) and
-// froxel fog, or the water's under water (`sf_render_order_bevy::translucent_fog` `view_fog`, render-order.md rule 1).
+// froxel fog, or the water's under water (`ol_render_order_bevy::translucent_fog` `view_fog`, render-order.md rule 1).
 
 import super::far_shadow_map::far_map_shadow;
-import sf_render_order_bevy::translucent_fog::{view_fog, view_fog_apply, FOG_BLEND};
+import ol_render_order_bevy::translucent_fog::{view_fog, view_fog_apply, FOG_BLEND};
 import bevy_pbr::render::{
     forward_io::{VertexOutput, FragmentOutput},
     mesh_view_bindings::view,

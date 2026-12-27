@@ -21,9 +21,9 @@ use bevy_app::{App, First, FixedUpdate, Plugin, PostUpdate, PreUpdate, Update};
 use bevy_ecs::intern::Interned;
 use bevy_ecs::prelude::*;
 use bevy_ecs::schedule::{MultiThreadedExecutor, ScheduleLabel, SingleThreadedExecutor};
-use sf_tunables::{AnyDef, Def, Source, def};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::rest::{self, IdleRest};
+use ol_tunables::{AnyDef, Def, Source, def};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::rest::{self, IdleRest};
 
 const SOURCE: Source = Source::BevyDefault(
     "bevy_ecs SingleThreadedExecutor: 'trying minimize overhead'; bevy_app runs Main/FixedMain single-threaded",

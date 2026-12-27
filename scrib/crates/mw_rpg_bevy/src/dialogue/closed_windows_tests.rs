@@ -11,13 +11,13 @@ use bevy_ecs::schedule::{ScheduleLabel, Schedules, SystemKey};
 use bevy_ecs::change_detection::Tick;
 use bevy_time::{Fixed, Time, TimeUpdateStrategy};
 use mw_rpg::{ATTR_SOUL, MwService, NoSheets};
-use sf_rpg::service::{ServiceEvent, ServiceEventKind, ServiceShape};
-use sf_rpg::{AttrValue, Attrs, PlayerId, StackId};
-use sf_tunables_bevy::Tunables;
-use sf_stats_bevy::StatCommand;
-use sf_ui_bevy::{ReaderAction, ReaderEvent, ScreenStackRes, UiRegistryRes, UiScreenRoot};
-use sf_ui_screens::{ComposeScreen, CraftScreen, DialogueRequestEvent, DialogueScreen, LevelUpScreen, LevelUpScreenEvent, ListRowChosen, ListScreen, RestChoice, RestScreen, RestScreenEvent, ServiceListScreen, ScreenSystems, TradeScreen};
-use sf_world::PlacementId;
+use ol_rpg::service::{ServiceEvent, ServiceEventKind, ServiceShape};
+use ol_rpg::{AttrValue, Attrs, PlayerId, StackId};
+use ol_tunables_bevy::Tunables;
+use ol_stats_bevy::StatCommand;
+use ol_ui_bevy::{ReaderAction, ReaderEvent, ScreenStackRes, UiRegistryRes, UiScreenRoot};
+use ol_ui_screens::{ComposeScreen, CraftScreen, DialogueRequestEvent, DialogueScreen, LevelUpScreen, LevelUpScreenEvent, ListRowChosen, ListScreen, RestChoice, RestScreen, RestScreenEvent, ServiceListScreen, ScreenSystems, TradeScreen};
+use ol_world::PlacementId;
 use tes3::esp::{Book, Creature, MiscItem, Npc, ServiceFlags};
 
 use super::services::tests::{MERCHANT, barter};
@@ -53,8 +53,8 @@ fn bare() -> App {
 fn without_the_crate() -> App {
     let mut app = bare();
     app.add_plugins(bevy_enhanced_input::EnhancedInputPlugin)
-        .add_plugins((sf_ui_bevy::SfUiPlugin, sf_ui_bevy::UiTextPlugin, sf_ui_screens::SfScreensPlugin, sf_tunables_bevy::TunablesPlugin))
-        .add_plugins(sf_stats_bevy::SfStatsPlugin)
+        .add_plugins((ol_ui_bevy::OlUiPlugin, ol_ui_bevy::UiTextPlugin, ol_ui_screens::OlScreensPlugin, ol_tunables_bevy::TunablesPlugin))
+        .add_plugins(ol_stats_bevy::OlStatsPlugin)
         .insert_resource(UiRegistryRes(mw_boot_bevy::ui_screens::screens()));
     app.finish();
     app.cleanup();
@@ -263,7 +263,7 @@ fn recharge_opens_filled_and_closes_with_its_gem() {
 fn talk(app: &mut App) {
     let (talk, view) = app.world_mut().resource_mut::<Rpg>().open(MERCHANT, &NoSheets).unwrap();
     let screen = app.world_mut().spawn((UiScreenRoot("dialogue".into()), DialogueScreen::new(view))).id();
-    app.insert_resource(ActiveTalk { talk, screen, cause: sf_rpg::talk::TalkCause::Activate });
+    app.insert_resource(ActiveTalk { talk, screen, cause: ol_rpg::talk::TalkCause::Activate });
     app.world_mut().resource_scope(|world, registry: Mut<UiRegistryRes>| {
         world.resource_mut::<ScreenStackRes>().0.push(&registry.0, "dialogue").unwrap();
     });
@@ -425,12 +425,12 @@ fn a_quiet_world_and_an_open_talk_leave_the_rpg_state_unchanged() {
 }
 
 /// What listens to blows, spells and flights, and what draws a talk's events, starts only when there is something
-/// (`sf_tunables_bevy::rest`), and all of it again with the switch off.
+/// (`ol_tunables_bevy::rest`), and all of it again with the switch off.
 #[test]
 fn the_listeners_of_a_quiet_game_rest() {
     let mut app = game();
     let resting = [ran_in(&mut app, FixedUpdate, 1).len(), ran_in(&mut app, Update, 1).len()];
-    app.insert_resource(sf_tunables_bevy::rest::IdleRest(false));
+    app.insert_resource(ol_tunables_bevy::rest::IdleRest(false));
     let awake = [ran_in(&mut app, FixedUpdate, 1).len(), ran_in(&mut app, Update, 1).len()];
     println!("systems that ran in an idle frame, FixedUpdate and Update: {resting:?} resting, {awake:?} with the switch off");
     let fewer = [awake[0] - resting[0], awake[1] - resting[1]];

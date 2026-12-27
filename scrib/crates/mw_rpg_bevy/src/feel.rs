@@ -1,4 +1,4 @@
-//! The interface's feel in the game (superfargoth `inventory.md` "Feel"): the `ui.feel` rows and their tunables go into
+//! The interface's feel in the game (openlands `inventory.md` "Feel"): the `ui.feel` rows and their tunables go into
 //! [`UiFeel`], and its cues ([`UiCue`], sound record ids) to the audio. A cue without a sound is silent, with one log line.
 
 use std::collections::HashSet;
@@ -7,38 +7,38 @@ use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use bevy_log::warn;
 use mw_boot_bevy::hot_reload::LiveRecords;
-use sf_audio_bevy::{AudioCues, AudioSystems, PlaySound, PlaySoundScaled, SoundAt};
-use sf_records::RecordId;
-use sf_tunables_bevy::{Tunables, TunablesAppExt, Value};
-use sf_ui::motion::{self, FeelTable};
-use sf_ui_screens::ChargenTurnPace;
-use sf_ui_bevy::{UiScrollSpeed, UiSettings};
-use sf_ui_bevy::motion::{UiCue, UiFeel, UiMotionSystems};
+use ol_audio_bevy::{AudioCues, AudioSystems, PlaySound, PlaySoundScaled, SoundAt};
+use ol_records::RecordId;
+use ol_tunables_bevy::{Tunables, TunablesAppExt, Value};
+use ol_ui::motion::{self, FeelTable};
+use ol_ui_screens::ChargenTurnPace;
+use ol_ui_bevy::{UiScrollSpeed, UiSettings};
+use ol_ui_bevy::motion::{UiCue, UiFeel, UiMotionSystems};
 
 use crate::inventory::ItemRecords;
 
 /// The motion verbs' tunables, for the game catalog.
-pub use sf_ui::motion::MOTION_TUNABLES;
-/// How pages in the world are drawn and pointed at, for the game catalog (`sf_ui_bevy::UiPagePlugin` registers them).
-pub use sf_ui::page::PAGE_TUNABLES;
+pub use ol_ui::motion::MOTION_TUNABLES;
+/// How pages in the world are drawn and pointed at, for the game catalog (`ol_ui_bevy::UiPagePlugin` registers them).
+pub use ol_ui::page::PAGE_TUNABLES;
 /// How menus scroll by stick, for the game catalog.
-pub use sf_ui::scroll::SCROLL_TUNABLES;
+pub use ol_ui::scroll::SCROLL_TUNABLES;
 /// How the picture of a creation window turns, for the game catalog.
-pub use sf_ui::turn::TURN_TUNABLES;
+pub use ol_ui::turn::TURN_TUNABLES;
 /// The button legend of the menus, for the game catalog.
-pub use sf_ui::legend::LEGEND_TUNABLES;
-/// The keyboard on the screen, for the game catalog (`sf_ui_screens::SfScreensPlugin` registers and wires them).
-pub use sf_ui::typing::TYPING_TUNABLES;
+pub use ol_ui::legend::LEGEND_TUNABLES;
+/// The keyboard on the screen, for the game catalog (`ol_ui_screens::OlScreensPlugin` registers and wires them).
+pub use ol_ui::typing::TYPING_TUNABLES;
 
 pub(crate) fn add(app: &mut App) {
     app.register_tunables(MOTION_TUNABLES);
     app.register_tunables(SCROLL_TUNABLES).init_resource::<UiScrollSpeed>();
-    let _ = app.add_tunable(&sf_ui::scroll::STICK_SPEED).bind_resource(|s: &mut UiScrollSpeed, v| s.0 = v);
+    let _ = app.add_tunable(&ol_ui::scroll::STICK_SPEED).bind_resource(|s: &mut UiScrollSpeed, v| s.0 = v);
     app.register_tunables(TURN_TUNABLES).init_resource::<ChargenTurnPace>();
-    let _ = app.add_tunable(&sf_ui::turn::PAGE).bind_resource(|s: &mut ChargenTurnPace, v| s.page = v);
-    let _ = app.add_tunable(&sf_ui::turn::STICK).bind_resource(|s: &mut ChargenTurnPace, v| s.stick = v);
-    app.register_tunables(LEGEND_TUNABLES).init_resource::<sf_ui_screens::LegendShown>();
-    let _ = app.add_tunable(&sf_ui::legend::ENABLED).bind_resource(|s: &mut sf_ui_screens::LegendShown, v| s.0 = v);
+    let _ = app.add_tunable(&ol_ui::turn::PAGE).bind_resource(|s: &mut ChargenTurnPace, v| s.page = v);
+    let _ = app.add_tunable(&ol_ui::turn::STICK).bind_resource(|s: &mut ChargenTurnPace, v| s.stick = v);
+    app.register_tunables(LEGEND_TUNABLES).init_resource::<ol_ui_screens::LegendShown>();
+    let _ = app.add_tunable(&ol_ui::legend::ENABLED).bind_resource(|s: &mut ol_ui_screens::LegendShown, v| s.0 = v);
     app.init_resource::<UiFeel>().init_resource::<UiSettings>().add_message::<UiCue>().add_message::<PlaySoundScaled>();
     let _ = app.add_tunable(&motion::OVERSHOOT).bind_resource(|f: &mut UiFeel, v| f.style.overshoot = v);
     let _ = app.add_tunable(&motion::POP).bind_resource(|f: &mut UiFeel, v| f.style.pop = v);
@@ -91,19 +91,19 @@ fn play_cues(
 mod tests {
     use std::sync::Arc;
 
-    use sf_tunables_bevy::{SetBy, TunablesPlugin};
-    use sf_ui_screens::InventoryGridStyle;
+    use ol_tunables_bevy::{SetBy, TunablesPlugin};
+    use ol_ui_screens::InventoryGridStyle;
 
     use super::*;
 
     /// An override of a time, a strength, the repeat or reduced motion reaches what plays, over the framework's own rows.
     #[test]
     fn the_feel_tunables_reach_the_motions() {
-        let mut db = sf_records::RecordDb::new();
-        sf_ui_inventory::register_kinds(&mut db).unwrap();
+        let mut db = ol_records::RecordDb::new();
+        ol_ui_inventory::register_kinds(&mut db).unwrap();
         let base = db.add_source("framework", &[]);
-        let text = include_str!("../../../../superfargoth/base/framework/records/inventory.ron");
-        let out = sf_records::apply_record_file(&mut db, base, text, sf_records::RecordFormat::Ron).unwrap();
+        let text = include_str!("../../../../openlands/base/framework/records/inventory.ron");
+        let out = ol_records::apply_record_file(&mut db, base, text, ol_records::RecordFormat::Ron).unwrap();
         assert!(out.errors.is_empty(), "{:?}", out.errors);
         let mut app = App::new();
         app.add_plugins(TunablesPlugin).insert_resource(ItemRecords(Arc::new(db)));
@@ -175,11 +175,11 @@ mod tests {
         app.add_plugins(TunablesPlugin);
         add(&mut app);
         app.update();
-        assert!(app.world().resource::<sf_ui_screens::LegendShown>().0);
+        assert!(app.world().resource::<ol_ui_screens::LegendShown>().0);
         let mut tunables = app.world_mut().resource_mut::<Tunables>();
         let id = tunables.id("ui.legend.enabled").unwrap();
         tunables.set_noted(id, Value::Bool(false), SetBy::Console, None).unwrap();
         app.update();
-        assert!(!app.world().resource::<sf_ui_screens::LegendShown>().0);
+        assert!(!app.world().resource::<ol_ui_screens::LegendShown>().0);
     }
 }

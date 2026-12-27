@@ -6,11 +6,11 @@ use std::time::Duration;
 use bevy_camera::{PerspectiveProjection, Projection};
 use bevy_time::TimeUpdateStrategy;
 use mw_graphs::first_person::builtin_first_person;
-use sf_anim_bevy::{AnimLod, AnimTier, Animator, SfAnimPlugin};
-use sf_camera::ViewChoice;
-use sf_camera_bevy::{EyeAnchor, EyeBody, PlayerCamera, SfCameraPlugin};
-use sf_console_bevy::sf_tunables_bevy::{Tunables, TunablesPlugin, Value};
-use sf_level::Level;
+use ol_anim_bevy::{AnimLod, AnimTier, Animator, OlAnimPlugin};
+use ol_camera::ViewChoice;
+use ol_camera_bevy::{EyeAnchor, EyeBody, PlayerCamera, OlCameraPlugin};
+use ol_console_bevy::ol_tunables_bevy::{Tunables, TunablesPlugin, Value};
+use ol_level::Level;
 
 use super::*;
 use crate::avatar::PlayerFeed;
@@ -62,11 +62,11 @@ impl Ride {
     pub fn new(level: &Level, set: &[(&str, f64)]) -> Option<Self> {
         let asset = mw_testkit::last_humanoid()?;
         let (mut app, player) = app_on(level, 130, &mw_controls_bevy::keymap(), |app| {
-            app.add_plugins((TunablesPlugin, SfAnimPlugin, AssetPlugin::default(), SfCameraPlugin::<Statics>::default()));
+            app.add_plugins((TunablesPlugin, OlAnimPlugin, AssetPlugin::default(), OlCameraPlugin::<Statics>::default()));
             mw_walkers_bevy::walkers::add_body_tunables(app);
             app.init_resource::<combat::PlayerView>();
             app.add_systems(RunFixedMainLoop, combat::face_view.in_set(ActionSystems::Gather));
-            app.add_systems(PostUpdate, avatar::feed::<Statics>.in_set(sf_anim_bevy::AnimSystems::Probe));
+            app.add_systems(PostUpdate, avatar::feed::<Statics>.in_set(ol_anim_bevy::AnimSystems::Probe));
             fp_eye::add(app, &builtin_first_person());
             fp_feel::add(app);
         });
@@ -141,7 +141,7 @@ impl Ride {
     }
 
     /// The drawn chest, from the root.
-    pub fn chest(&self) -> Vec<sf_camera::BodyPart> {
+    pub fn chest(&self) -> Vec<ol_camera::BodyPart> {
         self.app.world().get::<EyeBody>(self.player).expect("a drawn body").parts.iter().take(2).copied().collect()
     }
 
@@ -369,7 +369,7 @@ impl Ask {
 
 /// 0 to 1, begun after half a second and over in `secs`, soft at both ends.
 fn begun(t: f32, secs: f32) -> f32 {
-    sf_camera::smoothstep((t - 0.5) / secs)
+    ol_camera::smoothstep((t - 0.5) / secs)
 }
 
 /// `stick` until `end`.
@@ -395,7 +395,7 @@ const ASKS: [Case; 13] = [
     ("back stop", 4.0, |t| until(t, 1.5, Vec2::NEG_Y)),
 ];
 
-/// The game's own values (`bevyrrowind/base/records/tunables.ron`); the harness has the framework's.
+/// The game's own values (`scrib/base/records/tunables.ron`); the harness has the framework's.
 const GAME: [(&str, f64); 2] = [("camera.fp.ahead_least_m", 0.25), ("camera.fp.feel.travel", 0.35)];
 
 /// One source of motion off at a time: numbers, then switches turned off.
@@ -506,7 +506,7 @@ fn measure_what_the_view_adds() {
                     }
                 }
                 // The arms of their own, whose trail is theirs alone.
-                let trail = ride.app.world_mut().spawn(sf_character_bevy::ArmsTrail::default()).id();
+                let trail = ride.app.world_mut().spawn(ol_character_bevy::ArmsTrail::default()).id();
                 let animator = ride.animator;
                 ride.app.world_mut().get_mut::<Animator>(animator).expect("the body").set_float(gp::STANCE, hold.value());
                 ride.on_the_players_springs();
@@ -533,7 +533,7 @@ fn measure_what_the_view_adds() {
                         let pose = *w.get::<PlayerCamera>(ride.cam).and_then(PlayerCamera::pose).expect("a pose");
                         let (yaw, pitch, roll) = (Look::new(look.to_radians(), look_down.to_radians()).rotation().inverse() * pose.rotation).to_euler(EulerRot::YXZ);
                         let Some(Projection::Perspective(p)) = w.get::<Projection>(ride.cam) else { panic!("a projection") };
-                        let arms = w.get::<sf_character_bevy::ArmsTrail>(trail).expect("the arms").turn.to_scaled_axis().length();
+                        let arms = w.get::<ol_character_bevy::ArmsTrail>(trail).expect("the arms").turn.to_scaled_axis().length();
                         let a = w.get::<Animator>(ride.animator).expect("the body");
                         let state = a.asset.graph.node(LOCOMOTION).and_then(|n| Some(a.asset.graph.state_names(n)[a.instance.current_state(n)?].to_owned())).unwrap_or_default();
                         let from = *first.get_or_insert(s.eye_at);

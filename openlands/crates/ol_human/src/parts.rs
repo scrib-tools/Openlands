@@ -33,7 +33,7 @@ pub enum PartsError {
 }
 
 impl Parts {
-    /// In the VFS and in [`sf_base::FRAMEWORK`].
+    /// In the VFS and in [`ol_base::FRAMEWORK`].
     pub const PATH: &str = "framework/human/parts.ron";
 
     pub fn parse(text: &str) -> Result<Self, PartsError> {
@@ -42,7 +42,7 @@ impl Parts {
 
     /// The framework's own file from disk. A game reads [`Self::PATH`] through its VFS.
     pub fn framework() -> Result<Self, PartsError> {
-        Self::parse(&sf_base::FRAMEWORK.read(Self::PATH)?)
+        Self::parse(&ol_base::FRAMEWORK.read(Self::PATH)?)
     }
 
     /// For each vertex of the model whether it is skin seen from outside.

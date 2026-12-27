@@ -4,13 +4,13 @@ Status: spec 2026-12-02; revised the same day after owner review (combat is not 
 bed chain MQ20, combat MQ12 waits; decisions 7-8). Building MQ10a/MQ10b core. Replaces the same-day draft (never committed), which treated quality as a
 filtering problem; kept slice IDs keep their meaning (MQ1-MQ8), new ones start at MQ9. Parent:
 [motion-generation.md](motion-generation.md) (MG, the clip factory). Related:
-[combat-clips.md](combat-clips.md), [first-person.md](../../../superfargoth/docs/specs/first-person.md),
-[animation.md](../../../superfargoth/docs/specs/animation.md) "Key-pose sequences",
-[animation-style.md](../../../superfargoth/docs/specs/animation-style.md), lane roadmap
+[combat-clips.md](combat-clips.md), [first-person.md](../../../openlands/docs/specs/first-person.md),
+[animation.md](../../../openlands/docs/specs/animation.md) "Key-pose sequences",
+[animation-style.md](../../../openlands/docs/specs/animation-style.md), lane roadmap
 [anim.md](../../../docs/roadmaps/anim.md). Research: [motionbricks](../../../docs/research/anim-2026-11-26/motionbricks.md),
 [combat-anim-generation](../research/combat-anim-generation-2026-11-05.md),
-[17-autograde](../../../superfargoth/docs/research/animation/17-autograde-2026-11-12.md),
-[20-ai-anim-eval](../../../superfargoth/docs/research/animation/20-ai-anim-eval-2026-11-12.md).
+[17-autograde](../../../openlands/docs/research/animation/17-autograde-2026-11-12.md),
+[20-ai-anim-eval](../../../openlands/docs/research/animation/20-ai-anim-eval-2026-11-12.md).
 Tools: scrib-motiongen (Python, offline), `clip-preview`, scene `level-sparring`.
 Tags: [V] checked today in the code, a repo doc or the linked page; [I] inference, not measured.
 
@@ -48,7 +48,7 @@ All generation is **offline, before the game runs**: no model runs in the game, 
 | 6. Model-based checks | MotionCritic (MQ3), physics tracker (MQ2), VLM (MQ4) | offline | **none built** (MQ3 parked, MQ2 later, MQ4 Open question 4) | owner decides |
 | 7. Look review | the owner: stills sheet, clip browser, live scene | per batch | clip browser; the agent picked the bed/chair takes by step 5 numbers | MQ13 stills, MQ6 live-scene review + trust by recipe; **no agent judges** |
 | 8. Kept take -> clip list | `sources.ron` row | on keep | **typed by an agent** | MG9: the keep writes the row |
-| 9. Bake | `bevyrrowind bake`: retarget to the game skeleton, cook to the game format | one-time step before play (dev: hot re-bake on save, MQ21) | same | own small binary (BG-183) |
+| 9. Bake | `scrib bake`: retarget to the game skeleton, cook to the game format | one-time step before play (dev: hot re-bake on save, MQ21) | same | own small binary (BG-183) |
 | 10. Play | animation graph plays baked clips, joins pieces on hub poses; runtime IK only for feet, pelvis fit, hand contacts | in game | same | same |
 
 An agent's place in the target pipeline is steps 1 and tool fixes, like a technical animator; never steps 3, 7 or 8.
@@ -301,7 +301,7 @@ recoil pose and back; large hits keep the physics tint (anim roadmap decision 10
   the windup (frames under a speed threshold), strike length after retime against `seconds`, weapon tip arc length
   and plane error (tip path against its best-fit plane), feet planted through the strike, hub error at both ends.
 - **Slots:** a sheet move names its clip (combat decision 7); the generated piece goes first in `sources.ron`, the
-  Morrowind clip stays as fallback. Nothing in `sf_combat` changes.
+  Morrowind clip stays as fallback. Nothing in `ol_combat` changes.
 
 ## First person
 
@@ -449,7 +449,7 @@ times land on `seconds`), eye projection (a point on the view axis lands at the 
 | MQ10b | `[[pose_piece]]` in the link worker: chained segments, through-keys, holds, key names in `.prov.json`; cook retime onto `seconds` (combat only; needs AN33b, not built) | MQ10a | **core built 2026-12-02** (left: through-keys, cook retime, game-side key names) |
 | MQ20 | **Spike first:** bed chain `sit.bed_edge` -> `lie.bed` -> `sit.bed_edge` (+ `stand.idle` ends) from key poses, MotionBricks chain vs the AN30a Kimodo takes; posture table (lowest joint vs the bed top, elbows); owner verdict in the capability scene | MQ10a, MQ10b | **generated 2026-12-02** (numbers in As built); owner look waits for MQ19 |
 | MQ19 | Capability scene: a lab level with furniture and props where NPCs run step lists (go to slot, enter, loop, exit, traverse); pieces joined on hubs; a missing piece shows a marker, never a silent fallback; hub error printed per junction | test-levels, AN26c | **built 2026-12-02** (`level-life`, step lists, join log, missing marker; bed slots in the humanoid graph); owner ANIM-15 |
-| MQ21 | **Content as data (owner go 2026-12-02: "we'll need that fix if we want to add new content easily"):** the clip slot manifest (`sources.ron`, today `include_str!` only) loads through `sf_vfs` / `sf_mods` like the graphs (embedded = bottom layer); new slots declared from that data alone, no graph-RON edit; dev hot re-bake: a changed manifest or generated clip re-bakes only its slots and swaps them into the running game | CONTRIBUTING "Design constraints" (content is data) | **built 2026-12-02** (wt/content-data): manifest through the VFS, manifest slots merged into the graphs at compile (`GraphRules::data_clips`), dev hot re-bake + swap (`anim_hot`); ANIM-16 awaiting owner |
+| MQ21 | **Content as data (owner go 2026-12-02: "we'll need that fix if we want to add new content easily"):** the clip slot manifest (`sources.ron`, today `include_str!` only) loads through `ol_vfs` / `ol_mods` like the graphs (embedded = bottom layer); new slots declared from that data alone, no graph-RON edit; dev hot re-bake: a changed manifest or generated clip re-bakes only its slots and swaps them into the running game | CONTRIBUTING "Design constraints" (content is data) | **built 2026-12-02** (wt/content-data): manifest through the VFS, manifest slots merged into the graphs at compile (`GraphRules::data_clips`), dev hot re-bake + swap (`anim_hot`); ANIM-16 awaiting owner |
 | MQ11 | `grade --profile <family>`: gate sets per family; combat phase measures | MQ10b | todo |
 | MQ13 | `clip-preview --poses`: stills contact sheet, both views, verdicts per pose | MQ10a | todo |
 | MQ14 | a: eye judge (numpy); b: eye view in `clip-preview` and `level-sparring` | first-person.md FP-2 | todo |
@@ -557,9 +557,9 @@ ICCV 2019, arXiv 1908.06963, penetration + contact terms in scene-constrained po
   The cliff racer is out (BG-185). Generation: 63 takes in ~70 min on the shared laptop GPU.
 
 **2026-12-03, BG-193 slice 2: cook foot lock and rejection** (Goal 1; no new research pass: the sourced note
-`superfargoth/docs/research/animation/furniture-footlock-2026-12-03.md` is it).
+`openlands/docs/research/animation/furniture-footlock-2026-12-03.md` is it).
 
-- `sf_anim/src/foot_lock.rs`, `ClipRules::foot_lock` (keyed only when set), run in `Retargeter::clip_post` after the
+- `ol_anim/src/foot_lock.rs`, `ClipRules::foot_lock` (keyed only when set), run in `Retargeter::clip_post` after the
   pelvis fit, before the mirror, on the target rig. Steps: Gaussian rotation smoothing (sigma 0.05 s, tapered to zero
   at a one-shot's ends so hub poses stay exact, wrapped on loops); contacts per leg from the foot joint's clip-space
   height over its floor (2nd percentile), Schmitt plant < 3 cm / release > 5 cm, runs >= 0.1 s, a loop's run through
@@ -569,8 +569,8 @@ ICCV 2019, arXiv 1908.06963, penetration + contact terms in scene-constrained po
   fade over 0.17 s outside each run (GenMM ~5 frames, Kovar blend); two-bone leg IK keeping the animated foot
   rotation. Tunables `anim.cook.foot_lock.*` (all Guess; game catalog).
 - **Verdict and rejection.** End gap > 2 cm, correction > 12 cm or IK miss > 1 cm rejects: the `anim.retarget`
-  product fails with `sf_anim::steps::REJECTED`. The graph compile now counts an optional reference whose product
-  fails as missing (`sf_anim_graph` `available` -> `sf_bake` `RunCx::product_builds`: a failed product is a traced
+  product fails with `ol_anim::steps::REJECTED`. The graph compile now counts an optional reference whose product
+  fails as missing (`ol_anim_graph` `available` -> `ol_bake` `RunCx::product_builds`: a failed product is a traced
   input with fingerprint `Digest::FAILED`, so the graph recompiles when it starts or stops building), so the slot plays
   its next candidate or its fallback; the bake lists them as `rejected:` lines, never as failures (a bake never fails
   on a verdict). Before this, a target-rig rule that failed (pelvis fit, mirror) failed the whole graph compile.

@@ -3,9 +3,9 @@
 //! restocks on its next open); a newer `sf/services` is refused, naming the section, before
 //! anything applies. The shape golden is `tests/shapes/sf.services.v1.json` (`tests_formats.rs`).
 
-use sf_rpg::service::{Purse, SERVICES_SECTION, WorldServices};
-use sf_rpg::{ActorKey, GameTime};
-use sf_save::{SaveFile, SectionFlags};
+use ol_rpg::service::{Purse, SERVICES_SECTION, WorldServices};
+use ol_rpg::{ActorKey, GameTime};
+use ol_save::{SaveFile, SectionFlags};
 
 use crate::sections;
 use crate::tests::{Services, app, load, new_game, play, save, state, wire, with_extra};
@@ -65,7 +65,7 @@ fn merchant_purses_round_trip_through_the_section_codec() {
 
     // The loaded purse restocks on the same clock: due 72 h after day 2 10:15.
     let mut loaded = b.world().resource::<Services>().0.clone();
-    let rule = sf_rpg::service::PurseRule::Pool {
+    let rule = ol_rpg::service::PurseRule::Pool {
         base: 500,
         reset_hours: 72,
     };

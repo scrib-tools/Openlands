@@ -4,7 +4,7 @@
 //! resampled into [`GENUS_STEPS`] + 1 entries that the v2 density reads at each sample's type
 //! (`kind`, map layer A.y plus the field jitter).
 //!
-//! CPU twin of `genus_at` in `sf_atmos_bevy/src/shaders/cloud_common.wesl`: change both together.
+//! CPU twin of `genus_at` in `ol_atmos_bevy/src/shaders/cloud_common.wesl`: change both together.
 //! The default table is cloudscape's three anchors (stratus, stratocumulus, cumulus) with every
 //! multiplier 1, so an empty genus book renders exactly as before CL-7.
 

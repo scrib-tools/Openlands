@@ -68,9 +68,9 @@ use mw_game_core::player::PlayerMode;
 use mw_script::ast::VarType;
 use mw_script::{LoadReport, LocalInstances, LocalKey, LocalsSnapshot, SavedLocalInstance, ScriptSet};
 use mw_world::convert::{CELL_UNITS, UNIT_METERS_F64};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::StackId;
-use sf_world_bevy::WorldPosOf;
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::StackId;
+use ol_world_bevy::WorldPosOf;
 use tes3::esp::{
     Activator, Alchemy, Apparatus, Armor, Book, Cell, Clothing, Container, Creature, Door, Ingredient, Light, Lockpick,
     MiscItem, Npc, Probe, RepairItem, Weapon,
@@ -91,7 +91,7 @@ impl RegionCell {
     }
 
     /// The cell of a place in the world.
-    pub fn of(at: &sf_world::Location) -> Self {
+    pub fn of(at: &ol_world::Location) -> Self {
         let p = at.pos.to_f64();
         if at.worldspace.as_str() == mw_world::ids::EXTERIOR { Self::exterior_at(p.x, p.z) } else { Self::interior(at.worldspace.as_str()) }
     }
@@ -837,7 +837,7 @@ mod tests {
     use std::sync::Arc;
 
     use mw_rpg::{NoSheets, Target};
-    use sf_rpg::ActorKey;
+    use ol_rpg::ActorKey;
     use tes3::esp::{CellFlags, GlobalValue, GlobalVariable, Reference, Script};
 
     use super::super::{GlobalScripts, Rpg, id};
@@ -857,7 +857,7 @@ mod tests {
         Reference { mast_index: 0, refr_index, id: base.into(), ..Reference::default() }
     }
 
-    fn exterior(db: &mut RecordDb, src: sf_records::SourceId, grid: (i32, i32), refs: Vec<Reference>) {
+    fn exterior(db: &mut RecordDb, src: ol_records::SourceId, grid: (i32, i32), refs: Vec<Reference>) {
         let mut cell = Cell::default();
         cell.data.grid = grid;
         for r in refs {
@@ -1096,8 +1096,8 @@ mod tests {
     }
 
     /// A dialogue context with `speaker`.
-    fn ctx(speaker: u128) -> sf_rpg::ConversationCtx {
-        sf_rpg::ConversationCtx { player: sf_rpg::PlayerId::HOST, speaker: ActorKey(speaker), speaker_base: id(""), choice: None }
+    fn ctx(speaker: u128) -> ol_rpg::ConversationCtx {
+        ol_rpg::ConversationCtx { player: ol_rpg::PlayerId::HOST, speaker: ActorKey(speaker), speaker_base: id(""), choice: None }
     }
 
     fn view(rpg: &Rpg) -> super::super::View<'_> {
@@ -1500,8 +1500,8 @@ mod tests {
         db
     }
 
-    fn the_box() -> sf_rpg::Holder {
-        sf_rpg::Holder::Actor(ActorKey(placement(BOX)))
+    fn the_box() -> ol_rpg::Holder {
+        ol_rpg::Holder::Actor(ActorKey(placement(BOX)))
     }
 
     /// The container window's take of the ring from [`BOX`]: the ring's stack in the player's
@@ -1510,7 +1510,7 @@ mod tests {
         let key = ActorKey(placement(BOX));
         let store = crate::inventory::container_store(&mut rpg.state, &rpg.content.records, key, &id("dq_box"), 1);
         let stack = store.loadout.inventory().stacks()[0].id;
-        let player = sf_rpg::Holder::Player(sf_rpg::PlayerId::HOST);
+        let player = ol_rpg::Holder::Player(ol_rpg::PlayerId::HOST);
         crate::inventory::move_stack(&mut rpg.state, the_box(), player, stack, 1).expect("the ring moves");
         let ring = rpg.state.pc.loadout.inventory().stacks().iter().find(|s| s.item == id("dq_ring")).expect("carried");
         LocalKey::Stack { holder: PLAYER_HOLDER, stack: u64::from(ring.id.0) }
@@ -1556,7 +1556,7 @@ mod tests {
         let ring = pick_up(&mut rpg);
         assert_eq!(looks(&mut rpg, &mut scripts, 100), 1, "the ring came");
         assert_eq!(c(&scripts, ring), Some(100.0), "and its script ran in every tick");
-        rpg.state.pc.loadout.add(id("dq_ring"), 1, sf_rpg::Attrs::new()).unwrap();
+        rpg.state.pc.loadout.add(id("dq_ring"), 1, ol_rpg::Attrs::new()).unwrap();
         assert!(looks(&mut rpg, &mut scripts, 100) <= 1);
     }
 
@@ -1601,7 +1601,7 @@ mod tests {
         tick_at(&mut rpg, &mut scripts, RegionCell::Exterior(0, 0));
         assert_eq!(c(&scripts, ring), Some(1.0));
         let LocalKey::Stack { stack, .. } = ring else { unreachable!() };
-        let player = sf_rpg::Holder::Player(sf_rpg::PlayerId::HOST);
+        let player = ol_rpg::Holder::Player(ol_rpg::PlayerId::HOST);
         let stack = StackId(u32::try_from(stack).unwrap());
         crate::inventory::move_stack(&mut rpg.state, player, the_box(), stack, 1).expect("put back");
         let seen = global(&rpg, "dq_seen");

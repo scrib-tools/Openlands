@@ -13,9 +13,9 @@ use bevy_app::App;
 use bevy_ecs::message::Messages;
 use bevy_ecs::prelude::*;
 use glam::Vec3;
-use sf_ai::{AwarenessBand, Concern, ConcernRelation, HostileReason, RelationOf, TemperamentId};
-use sf_ids::ActorKey;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_ai::{AwarenessBand, Concern, ConcernRelation, HostileReason, RelationOf, TemperamentId};
+use ol_ids::ActorKey;
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use crate::sight_tests::{PLAYER, Walls, app as sight_app, mover, step, target, wpos};
 use crate::{
@@ -127,7 +127,7 @@ fn an_unseen_hostile_is_forgotten_after_forget_s_and_a_seen_one_is_kept() {
     step(&mut app);
     assert!(book(&app).hostile(ActorKey(1), PLAYER) && book(&app).hostile(ActorKey(2), PLAYER));
     // It slips away behind NPC 1's back, past `ai.perception.keep_m` of where that one last knew it, in NPC 2's sight.
-    app.world_mut().get_mut::<sf_controller_bevy::Mover>(player).unwrap().loco.position = wpos(Vec3::new(0.0, 0.0, -8.0));
+    app.world_mut().get_mut::<ol_controller_bevy::Mover>(player).unwrap().loco.position = wpos(Vec3::new(0.0, 0.0, -8.0));
     // 1 s at 60 Hz, plus slack for the first sight period.
     for _ in 0..70 {
         step(&mut app);
@@ -160,7 +160,7 @@ fn the_combat_tunables_bind_from_the_store() {
     app.init_resource::<Walls>();
     app.add_plugins((AiSightPlugin::<Walls>::default(), AiConcernPlugin::<Walls>::default()));
     app.update();
-    assert_eq!(app.world().resource::<AiCombatConfig>().0, sf_ai::CombatConfig::default());
+    assert_eq!(app.world().resource::<AiCombatConfig>().0, ol_ai::CombatConfig::default());
     for (name, value) in [("ai.combat.forget_s", "7.5"), ("ai.combat.max_hostile", "3"), ("ai.combat.switch_margin", "0.4")] {
         app.world_mut().write_message(SetTunable::new(name, value, SetBy::Console));
     }
@@ -195,7 +195,7 @@ fn hostilities_round_trip_through_the_save_and_rebase_to_the_loading_clock() {
 /// fight ends with the hostility.
 #[test]
 fn a_hit_fighter_engages_pinned_with_one_attack_bark_and_stops_when_the_hostility_ends() {
-    use sf_ai::{CombatMethod, Pin};
+    use ol_ai::{CombatMethod, Pin};
     use crate::AiCombat;
     use crate::alloc::AiPin;
     use crate::barks::{ATTACK, BarkCue};

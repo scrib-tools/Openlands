@@ -3,7 +3,7 @@
 // distance (camera motion, wind, floating-origin shifts), clip it to the
 // current traced neighborhood (variance clip in YCoCg, Salvi 2016) and fold in
 // this frame's fresh samples with a small weight (an exponential history of
-// ~16 samples, WE-10 fix 1; `sf_atmos::temporal` is the CPU twin).
+// ~16 samples, WE-10 fix 1; `ol_atmos::temporal` is the CPU twin).
 //
 // Taps match by population, never by cloud distance (research/
 // clouds-upsampling.md): an open texel (it saw sky, B = far) only takes open
@@ -49,7 +49,7 @@ fn same_population(b: f32, cut: f32) -> bool {
     return (open_tap && open_here) || (!open_tap && !open_here && abs(b - cut) <= 0.1 * cut + 5.0);
 }
 
-// The clip's colour space (`sf_atmos::temporal`): YCoCg with alpha as is under
+// The clip's colour space (`ol_atmos::temporal`): YCoCg with alpha as is under
 // the variance clip, plain RGB for the legacy min/max clamp.
 fn to_clip_space(c: vec4<f32>) -> vec4<f32> {
     if clouds.clip_gamma <= 0.0 {
@@ -65,7 +65,7 @@ fn from_clip_space(y: vec4<f32>) -> vec4<f32> {
     return vec4(y.x + y.y - y.z, y.x + y.z, y.x - y.y - y.z, y.w);
 }
 
-// `sf_atmos::temporal::clip_toward_center`: moves `h` toward the box centre
+// `ol_atmos::temporal::clip_toward_center`: moves `h` toward the box centre
 // until it lies inside (Pedersen 2016), keeping its hue better than a clamp.
 fn clip_toward_center(h: vec4<f32>, lo: vec4<f32>, hi: vec4<f32>) -> vec4<f32> {
     let c = 0.5 * (lo + hi);
@@ -75,7 +75,7 @@ fn clip_toward_center(h: vec4<f32>, lo: vec4<f32>, hi: vec4<f32>) -> vec4<f32> {
     return select(h, c + v / reach, reach > 1.0);
 }
 
-// Catmull-Rom weights of the taps at -1, 0, 1, 2 for the fraction `f` (`sf_atmos::temporal::catmull_rom_weights`).
+// Catmull-Rom weights of the taps at -1, 0, 1, 2 for the fraction `f` (`ol_atmos::temporal::catmull_rom_weights`).
 fn catmull_rom(f: f32) -> vec4<f32> {
     return vec4(
         f * (-0.5 + f * (1.0 - 0.5 * f)),
@@ -294,7 +294,7 @@ fn resolve(in: FullscreenVertexOutput) -> ResolveOutput {
     // The colour history: Catmull-Rom over the 4x4 texels around `prev_uv` when all of them held this
     // texel's population (the history filter of TAA, Jimenez 2016 / Karis 2014: a bilinear refetch
     // every frame, a jitter difference away, blurs a sharp edge to 2.68 half-res texels; Catmull-Rom
-    // 2.11, `sf_atmos` `print_cloud_edge_width`), else the renormalized bilinear above. Its ringing is
+    // 2.11, `ol_atmos` `print_cloud_edge_width`), else the renormalized bilinear above. Its ringing is
     // clipped to the neighbourhood below; the distance and bank stay bilinear.
     var history_rgba = history_sum / max(history_w, 1e-6);
     if clouds.history_cubic != 0u && history_w > 0.999 {
@@ -341,7 +341,7 @@ fn resolve(in: FullscreenVertexOutput) -> ResolveOutput {
         history_bank = clamp(history_bank, bank_lo, bank_hi);
         let rgb_history = from_clip_space(history);
         // The cloud distance: with S1 accumulated like the colour, its history
-        // clamped to the neighbourhood (`sf_atmos::temporal::accumulate_distance`),
+        // clamped to the neighbourhood (`ol_atmos::temporal::accumulate_distance`),
         // so the composite's occlusion test reads a settled distance, not the last
         // jittered march; 0: the last fresh sample's.
         var history_d = history_dist_sum / history_w;
@@ -352,7 +352,7 @@ fn resolve(in: FullscreenVertexOutput) -> ResolveOutput {
         }
         if fresh {
             // Exponential history: the fresh sample weighs `history_weight`
-            // (`sf_atmos::temporal::accumulate`).
+            // (`ol_atmos::temporal::accumulate`).
             out.color = mix(rgb_history, current, clouds.history_weight);
             out.dist = vec4(fresh_d, store_bank(current_far.x, mix(history_bank, current_far.y, clouds.history_weight), edges), cut, near_out);
         } else {
@@ -362,7 +362,7 @@ fn resolve(in: FullscreenVertexOutput) -> ResolveOutput {
     } else if stable && reprojected {
         // S1: the history held only the other population (the block just
         // changed class): the mean of this frame's same-population 3x3
-        // neighbours (`sf_atmos::temporal::mismatch_fallback`; the centre always
+        // neighbours (`ol_atmos::temporal::mismatch_fallback`; the centre always
         // counts), not one raw jittered sample, so a silhouette strip doesn't
         // flash a single noisy march (Nubis', UE's neighbourhood fallback).
         out.color = from_clip_space(m1 / n);

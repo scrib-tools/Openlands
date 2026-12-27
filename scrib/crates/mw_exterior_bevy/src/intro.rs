@@ -7,16 +7,16 @@
 //!   `bethesda logo.bik` and `mw_logo.bik` when the ini names none ([`intro_videos`]). A file not
 //!   in the VFS is skipped silently (an install without them, a total conversion); one that fails
 //!   to read or decode ends with a `warn!` and the next plays.
-//! - **When**: the framework setting `sf.intro_videos` (`sf_ui::IntroVideos`): `first_launch`
+//! - **When**: the framework setting `sf.intro_videos` (`ol_ui::IntroVideos`): `first_launch`
 //!   (default) plays them until they have played once, `always` every start, `off` never. Dev runs
 //!   (`view`, `scene`) never play them.
 //! - **First launch** ([`IntroSeen`]): a marker file `<user dir>/intro_seen`, written when the
 //!   sequence ends after playing at least one video (finished or skipped). A file of its own, not
 //!   a hidden setting: deleting it shows the logos again, and no options page lists it.
-//! - **Playback**: while it plays, the boot hold [`INTRO_HOLD`] (`sf_app_bevy::BootHolds`) keeps
+//! - **Playback**: while it plays, the boot hold [`INTRO_HOLD`] (`ol_app_bevy::BootHolds`) keeps
 //!   `Boot`; a black full-window node over its own UI camera (Boot has none) shows each video
-//!   letterboxed (`sf_ui::contain_size`), one [`VideoPlayer`] at a time, skippable (Confirm, Back,
-//!   Escape, a click: `sf_video_bevy`'s skip input, which consumes the press). Sound plays on
+//!   letterboxed (`ol_ui::contain_size`), one [`VideoPlayer`] at a time, skippable (Confirm, Back,
+//!   Escape, a click: `ol_video_bevy`'s skip input, which consumes the press). Sound plays on
 //!   the movie bus. After the last one the node and camera despawn and the hold is released; the
 //!   front end opens on the next update.
 
@@ -24,10 +24,10 @@ use std::collections::VecDeque;
 use std::path::PathBuf;
 
 use bevy::prelude::*;
-use sf_app_bevy::BootHolds;
-use sf_ui_bevy::UiSettingsStore;
-use sf_vfs::{Vfs, VfsPath};
-use sf_video_bevy::{VideoFinished, VideoPlayer, VideoSystems};
+use ol_app_bevy::BootHolds;
+use ol_ui_bevy::UiSettingsStore;
+use ol_vfs::{Vfs, VfsPath};
+use ol_video_bevy::{VideoFinished, VideoPlayer, VideoSystems};
 
 use crate::main_menu::MenuMovies;
 
@@ -132,10 +132,10 @@ fn start_intro(
     vfs: Option<Res<mw_assets::SharedVfs>>,
     holds: Option<ResMut<BootHolds>>,
 ) {
-    let mode = store.map(|s| sf_ui::IntroVideos::from_store(&s.0)).unwrap_or_default();
+    let mode = store.map(|s| ol_ui::IntroVideos::from_store(&s.0)).unwrap_or_default();
     match mode {
-        sf_ui::IntroVideos::Off => return,
-        sf_ui::IntroVideos::FirstLaunch if seen.is_seen() => {
+        ol_ui::IntroVideos::Off => return,
+        ol_ui::IntroVideos::FirstLaunch if seen.is_seen() => {
             info!("intro: already seen (sf.intro_videos = first_launch)");
             return;
         }
@@ -240,7 +240,7 @@ fn fit_intro(images: Res<Assets<Image>>, roots: Query<&ComputedNode, With<IntroR
         let container = roots.get(parent.parent()).map(ComputedNode::size).unwrap_or_default();
         let shown = match size {
             Some(size) if container.x > 0.0 && container.y > 0.0 && size.x > 0.0 && size.y > 0.0 => {
-                let (w, h) = sf_ui::contain_size((container.x, container.y), (size.x, size.y));
+                let (w, h) = ol_ui::contain_size((container.x, container.y), (size.x, size.y));
                 let fit = (Val::Percent(w / container.x * 100.0), Val::Percent(h / container.y * 100.0));
                 if (node.width, node.height) != fit {
                     (node.width, node.height) = fit;
@@ -257,9 +257,9 @@ fn fit_intro(images: Res<Assets<Image>>, roots: Query<&ComputedNode, With<IntroR
 mod tests {
     //! Headless, on the pause menu's test app (`pause_menu.rs` tests). No video players: a
     //! video's end is a written `VideoFinished` (no decode in a headless test).
-    use sf_app_bevy::bevy_state::prelude::State;
-    use sf_app_bevy::{AppPhase, AppPhasePlugin};
-    use sf_ui::{INTRO_VIDEOS_KEY, SettingValue};
+    use ol_app_bevy::bevy_state::prelude::State;
+    use ol_app_bevy::{AppPhase, AppPhasePlugin};
+    use ol_ui::{INTRO_VIDEOS_KEY, SettingValue};
 
     use super::*;
     use crate::pause_menu::tests::{app_with, frames};
@@ -276,7 +276,7 @@ mod tests {
 
     /// A release boot over a VFS of `files`; `mode`: `sf.intro_videos` (`None`: the default).
     fn intro_app(files: &[&str], mode: Option<&str>, seen: &std::path::Path) -> App {
-        let source = files.iter().fold(sf_vfs::MemSource::new("test"), |s, path| s.with(path, b"BIKi".to_vec()));
+        let source = files.iter().fold(ol_vfs::MemSource::new("test"), |s, path| s.with(path, b"BIKi".to_vec()));
         let vfs = std::sync::Arc::new(Vfs::builder().mount(source).build());
         app_with(|app| {
             app.insert_resource(mw_assets::SharedVfs(vfs));

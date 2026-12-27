@@ -22,7 +22,7 @@ use crate::{deferred::DEFAULT_PBR_DEFERRED_LIGHTING_PASS_ID, *};
 #[derive(Asset, AsBindGroup, Reflect, Debug, Clone)]
 #[bind_group_data(StandardMaterialKey)]
 #[data(0, StandardMaterialUniform, binding_array(10))]
-// superfargoth patch (own: StandardMaterial slab limit): 8192 resources per bindless slab instead of
+// openlands patch (own: StandardMaterial slab limit): 8192 resources per bindless slab instead of
 // `AUTO_BINDLESS_SLAB_RESOURCE_LIMIT` (2048), so an open world's base colour + normal + ORM + depth
 // companions stay in ONE slab: each extra slab duplicates every batch set and re-binds a whole slab
 // per batch set (docs/research/texture-cost-2026-11-15.md). 8192 x 6 samplers is far under Vulkan's
@@ -251,7 +251,7 @@ pub struct StandardMaterial {
     #[dependency]
     pub diffuse_transmission_texture: Option<Handle<Image>>,
 
-    // superfargoth patch (own, BG-634: light seen through)
+    // openlands patch (own, BG-634: light seen through)
     /// Share of the light that goes straight on through gaps in the surface, as between the threads of thin cloth: in it the disc of a
     /// [`SunDisk`](bevy_light::SunDisk) that shines is seen, and of no other light. It is a part of [`StandardMaterial::diffuse_transmission`],
     /// so more than that has no effect. 0: none, and no shader for it.
@@ -669,7 +669,7 @@ pub struct StandardMaterial {
     #[dependency]
     pub anisotropy_texture: Option<Handle<Image>>,
 
-    // superfargoth patch (own, PA-13: sheen)
+    // openlands patch (own, PA-13: sheen)
     /// The colour of the light that a fuzz of fine fibres over the surface sends on: the soft bright
     /// edge of cloth. Black: none, and no shader for it.
     ///
@@ -969,10 +969,10 @@ impl Default for StandardMaterial {
             anisotropy_channel: UvChannel::Uv0,
             #[cfg(feature = "pbr_anisotropy_texture")]
             anisotropy_texture: None,
-            // superfargoth patch (own, PA-13: sheen)
+            // openlands patch (own, PA-13: sheen)
             sheen_color: Color::BLACK,
             sheen_roughness: 0.5,
-            // superfargoth patch (own, BG-634: light seen through)
+            // openlands patch (own, BG-634: light seen through)
             through_gaps: 0.0,
             through_glow: 0.0,
             through_glow_angle: 0.5,
@@ -1124,11 +1124,11 @@ pub struct StandardMaterialUniform {
     pub max_relief_mapping_search_steps: u32,
     /// ID for specifying which deferred lighting pass should be used for rendering this material, if any.
     pub deferred_lighting_pass_id: u32,
-    // superfargoth patch (own, PA-13: sheen)
+    // openlands patch (own, PA-13: sheen)
     /// Linear [`StandardMaterial::sheen_color`].
     pub sheen_color: Vec3,
     pub sheen_roughness: f32,
-    // superfargoth patch (own, BG-634: light seen through)
+    // openlands patch (own, BG-634: light seen through)
     pub through_gaps: f32,
     pub through_glow: f32,
     /// From [`StandardMaterial::through_glow_angle`]: the lobe's concentration, `ln 2 / (1 - cos(angle))`.
@@ -1300,10 +1300,10 @@ impl AsBindGroupShaderType<StandardMaterialUniform> for StandardMaterial {
             max_relief_mapping_search_steps: self.parallax_mapping_method.max_steps(),
             deferred_lighting_pass_id: self.deferred_lighting_pass_id as u32,
             uv_transform: self.uv_transform.into(),
-            // superfargoth patch (own, PA-13: sheen)
+            // openlands patch (own, PA-13: sheen)
             sheen_color: LinearRgba::from(self.sheen_color).to_vec3(),
             sheen_roughness: self.sheen_roughness,
-            // superfargoth patch (own, BG-634: light seen through)
+            // openlands patch (own, BG-634: light seen through)
             through_gaps: self.through_gaps,
             through_glow: self.through_glow,
             through_sharpness: core::f32::consts::LN_2
@@ -1340,9 +1340,9 @@ bitflags! {
         const CLEARCOAT_NORMAL_UV      = 0x100000;
         const SPECULAR_UV              = 0x200000;
         const SPECULAR_TINT_UV         = 0x400000;
-        // superfargoth patch (own, PA-13: sheen)
+        // openlands patch (own, PA-13: sheen)
         const SHEEN                    = 0x800000;
-        // superfargoth patch (own, BG-634: light seen through)
+        // openlands patch (own, BG-634: light seen through)
         const LIGHT_THROUGH            = 0x1000000;
         const DEPTH_BIAS               = 0xffffffff_00000000;
     }
@@ -1396,13 +1396,13 @@ impl From<&StandardMaterial> for StandardMaterialKey {
             material.anisotropy_strength > 0.0,
         );
 
-        // superfargoth patch (own, PA-13: sheen)
+        // openlands patch (own, PA-13: sheen)
         key.set(
             StandardMaterialKey::SHEEN,
             LinearRgba::from(material.sheen_color).to_vec3().max_element() > 0.0,
         );
 
-        // superfargoth patch (own, BG-634: light seen through)
+        // openlands patch (own, BG-634: light seen through)
         key.set(
             StandardMaterialKey::LIGHT_THROUGH,
             material.diffuse_transmission > 0.0
@@ -1534,7 +1534,7 @@ impl Material for StandardMaterial {
         shader_ref(bevy_asset::embedded_path!("render/pbr_prepass.wesl"))
     }
 
-    // superfargoth patch (own: depth-only no material)
+    // openlands patch (own: depth-only no material)
     // The vertex stage is the default `prepass/prepass.wesl` (no `prepass_vertex_shader` here),
     // which reads no material binding, and a depth-only opaque pipeline has no fragment stage:
     // `pbr_prepass.wesl` is attached only for a normal, motion vector or deferred target, for
@@ -1603,9 +1603,9 @@ impl Material for StandardMaterial {
                     StandardMaterialKey::ANISOTROPY,
                     "STANDARD_MATERIAL_ANISOTROPY",
                 ),
-                // superfargoth patch (own, PA-13: sheen)
+                // openlands patch (own, PA-13: sheen)
                 (StandardMaterialKey::SHEEN, "STANDARD_MATERIAL_SHEEN"),
-                // superfargoth patch (own, BG-634: light seen through)
+                // openlands patch (own, BG-634: light seen through)
                 (StandardMaterialKey::LIGHT_THROUGH, "STANDARD_MATERIAL_LIGHT_THROUGH"),
                 (
                     StandardMaterialKey::BASE_COLOR_UV,
@@ -1718,7 +1718,7 @@ impl Material for StandardMaterial {
         Ok(())
     }
 
-    // superfargoth patch (own: depth-only material key)
+    // openlands patch (own: depth-only material key)
     // Forward prepass and shadow pipelines run `pbr_prepass.wesl`, which reads the normal map only
     // under `NORMAL_PREPASS` and never reads parallax (`RELIEF_MAPPING` is used by `pbr.wesl`
     // alone, i.e. the main pass and the deferred prepass). Cull and depth-bias bits are kept.
@@ -1731,7 +1731,7 @@ impl Material for StandardMaterial {
     }
 }
 
-// superfargoth patch (own: depth-only material key)
+// openlands patch (own: depth-only material key)
 /// The [`StandardMaterialKey`] bits a prepass or shadow pipeline with `mesh_key` never reads.
 fn standard_material_prepass_unread_bits(mesh_key: MeshPipelineKey) -> StandardMaterialKey {
     if mesh_key.contains(MeshPipelineKey::DEFERRED_PREPASS) {

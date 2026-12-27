@@ -1,13 +1,13 @@
 //! Streaming churn stress (physcrash, 2026-10-19): terrain chunks, placed
 //! sleeping items and walker capsules inserted, moved and removed the way
-//! `sf_physics_bevy` streaming and the walkers do, with query refreshes
+//! `ol_physics_bevy` streaming and the walkers do, with query refreshes
 //! between inserts and up to 20 steps a frame (time-lapse). Debug builds run
 //! rapier's persistent-island validation every step, so a broken island
 //! invariant panics here.
 #![allow(clippy::cast_precision_loss, clippy::cast_possible_truncation, clippy::cast_possible_wrap)]
 
 use glam::{IVec3, Vec3};
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 use crate::character::{CharacterShape, PushParams};
 use crate::tests::at;
@@ -183,7 +183,7 @@ fn churn_without_refresh_keeps_rapier_consistent() {
 /// `refresh_queries` alone (no collision-only pass, no step).
 #[test]
 fn refresh_without_step_sees_inserts_and_rebase() {
-    use sf_controller::{GroundProbe, ProbeQuery};
+    use ol_controller::{GroundProbe, ProbeQuery};
     let mut w = PhysicsWorld::new(WorldPos::ORIGIN, PhysicsParams::default());
     let top = WorldPos::ORIGIN.offset(Vec3::new(4.0, 3.0, 4.0));
     let floor = |w: &PhysicsWorld| {

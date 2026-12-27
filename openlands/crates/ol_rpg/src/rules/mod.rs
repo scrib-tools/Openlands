@@ -17,7 +17,7 @@ pub(crate) use rule::fnv1a64;
 use std::collections::{HashMap, HashSet};
 
 use smallvec::SmallVec;
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 pub use condition::Condition;
 pub use facts::{

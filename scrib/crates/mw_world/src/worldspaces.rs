@@ -5,9 +5,9 @@
 use std::collections::{BTreeMap, HashMap};
 
 use glam::{Quat, Vec2};
-use sf_records::{RecordDb, RecordError, RecordId, SourceId};
-use sf_world::{DoorLink, LinkEnd, Partition, PlacementId, RecordRef, Worldspace, WorldspaceId};
-use sf_coords::WorldTransform;
+use ol_records::{RecordDb, RecordError, RecordId, SourceId};
+use ol_world::{DoorLink, LinkEnd, Partition, PlacementId, RecordRef, Worldspace, WorldspaceId};
+use ol_coords::WorldTransform;
 use tes3::esp::{Cell, CellFlags, Door};
 
 use crate::convert::{meters, world_transform};
@@ -123,7 +123,7 @@ impl WorldRecords {
     /// Registers the kinds and defines every record under `source` (the
     /// adapter's synthesized source, applied after the content files).
     pub fn define_into(&self, db: &mut RecordDb, source: SourceId) -> Result<(), RecordError> {
-        sf_world::register_kinds(db)?;
+        ol_world::register_kinds(db)?;
         db.register::<CellEnvironment>(CellEnvironment::KIND)?;
         for (id, ws) in &self.worldspaces {
             db.define(source, id.0.clone(), ws.clone())?;

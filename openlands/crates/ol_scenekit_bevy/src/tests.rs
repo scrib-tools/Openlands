@@ -1,9 +1,9 @@
 use bevy::prelude::*;
 use bevy::window::{CursorGrabMode, CursorOptions, PrimaryWindow};
 use bevy_ui_widgets::{Activate, SliderValue, ValueChange};
-use sf_scenekit::{Answer, Kit, KitValue};
-use sf_tunables_bevy::sf_tunables::{Def, def};
-use sf_tunables_bevy::{SetBy, Tunables, TunablesAppExt};
+use ol_scenekit::{Answer, Kit, KitValue};
+use ol_tunables_bevy::ol_tunables::{Def, def};
+use ol_tunables_bevy::{SetBy, Tunables, TunablesAppExt};
 
 use crate::*;
 
@@ -195,7 +195,7 @@ fn the_toast_shows_then_clears_and_the_line_is_one_line() {
     let mut app = app();
     {
         let mut t = app.world_mut().resource_mut::<Tunables>();
-        let id = t.id(sf_scenekit::TOAST_S.name()).unwrap();
+        let id = t.id(ol_scenekit::TOAST_S.name()).unwrap();
         t.set_text_by(id, "0.5", SetBy::Console).unwrap();
     }
     app.update();
@@ -253,7 +253,7 @@ fn actions_quick_keys_and_ab_rows_go_through_one_press() {
 #[test]
 fn answering_a_check_writes_one_verdict_row() {
     let mut app = app();
-    let dir = std::env::temp_dir().join(format!("sf_scenekit_bevy_test_{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ol_scenekit_bevy_test_{}", std::process::id()));
     let path = dir.join("scene-verdicts.toml");
     let _ = std::fs::remove_file(&path);
     app.world_mut().resource_mut::<VerdictFile>().path = Some(path.clone());

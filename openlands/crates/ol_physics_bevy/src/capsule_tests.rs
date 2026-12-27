@@ -9,10 +9,10 @@ use bevy_app::{App, FixedUpdate, Update};
 use bevy_ecs::prelude::*;
 use bevy_math::{Quat, Vec3};
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_physics::{BodyDesc, BodyId, BodyKind, CharacterShape, HolderLimits, Layer, ShapeRef};
-use sf_world::WorldspaceId;
-use sf_world_bevy::ActiveWorldspace;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_physics::{BodyDesc, BodyId, BodyKind, CharacterShape, HolderLimits, Layer, ShapeRef};
+use ol_world::WorldspaceId;
+use ol_world_bevy::ActiveWorldspace;
 
 use crate::character::Capsules;
 use crate::{CarryInput, CharacterCapsule, CharacterPhysics, CharacterStats, Holder, ImpactOnCharacter, Physics, PhysicsPlugin, PhysicsSystems, TickView};

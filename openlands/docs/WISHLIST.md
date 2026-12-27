@@ -55,7 +55,7 @@ for our own content pack follows the same split.
 
 How: GPU-driven rendering and bindless (Bevy-native), aggressive LOD/HLOD/
 impostors (§1), texture streaming (§10), frame-budgeted streaming (§2), and
-the benchmark harness (`sf_diag`) gating every milestone: a regression is a
+the benchmark harness (`ol_diag`) gating every milestone: a regression is a
 bug.
 
 ## 1. LODs, HLOD, impostors
@@ -72,7 +72,7 @@ bug.
   cities.
 - Distance tiers come from the streaming system (§2), not per-system guesses.
 
-*Early decision:* the bake pipeline (`sf_bake`) is a first-class tool with
+*Early decision:* the bake pipeline (`ol_bake`) is a first-class tool with
 content-hash caching, per mod set. Every expensive derived asset (LODs,
 HLODs, impostors, navmesh, terrain tiles, PBR maps) goes through it.
 
@@ -264,7 +264,7 @@ door links as first-class records, not per-cell teleports.
 
 - Rocks, roots and foundations take on the terrain's albedo/normal where they meet the ground, the way the
   Skyrim SE "terrain blending" mods do (nexusmods.com/skyrimspecialedition/mods/147616), not a darkened band.
-- The first attempt (`sf_terrain_bevy::ground_blend`) only darkened the base and cost 10-13 ms of render thread
+- The first attempt (`ol_terrain_bevy::ground_blend`) only darkened the base and cost 10-13 ms of render thread
   on the Balmora walk (non-batched per-part materials); removed 2026-10-20. Look for a Bevy crate first.
 - **Stones and scree as ground scatter** (owner 2026-12-18): 3D stones, pebbles and scree placed by terrain layer,
   the way "Rugged Ground - Stones and Scree" (Skyrim SE, nexusmods.com/skyrimspecialedition/mods/199971) does: ~30
@@ -320,4 +320,4 @@ These change data models, so they're settled before or during M2:
    gets wetness/snow/ash from day one instead of retrofits.
 6. **Bake pipeline** (§1) with content-hash caching as the home of all
    derived data.
-7. **Performance targets** (§0) wired into `sf_diag` and checked per milestone.
+7. **Performance targets** (§0) wired into `ol_diag` and checked per milestone.

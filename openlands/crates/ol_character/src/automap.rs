@@ -31,7 +31,7 @@
 use std::collections::HashSet;
 
 use glam::Vec3;
-use sf_anim::Skeleton;
+use ol_anim::Skeleton;
 
 use crate::humanoid::{Finger, HumanoidBone, Limb, Side};
 use crate::names::{Class, NameInfo, classify, is_metacarpal};

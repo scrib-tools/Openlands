@@ -1,4 +1,4 @@
-//! Stand-in trees are solid by their trunks (`superfargoth/docs/specs/worldgen-scatter.md` "As built", world part): the
+//! Stand-in trees are solid by their trunks (`openlands/docs/specs/worldgen-scatter.md` "As built", world part): the
 //! shape loader answers a `standin/<species>` id with the trunk of its look, every other id as before. A copy per
 //! scale is built off the frame and dropped with its body, as the library rocks' are; a trunk is some 18 triangles.
 
@@ -7,12 +7,12 @@ use std::sync::Arc;
 
 use bevy_app::{App, PostStartup};
 use bevy_ecs::prelude::*;
-use sf_controller::{CollisionMesh, StaticShape, SurfaceId};
-use sf_physics_bevy::{PhysicsShapeSource, ShapeLoader, hook_physics};
-use sf_vfs::VfsPath;
-use sf_world::PlacementClass;
-use sf_world_bevy::PlacementSpawners;
-use sf_worldgen::standin::{StandinLook, trunk};
+use ol_controller::{CollisionMesh, StaticShape, SurfaceId};
+use ol_physics_bevy::{PhysicsShapeSource, ShapeLoader, hook_physics};
+use ol_vfs::VfsPath;
+use ol_world::PlacementClass;
+use ol_world_bevy::PlacementSpawners;
+use ol_worldgen::standin::{StandinLook, trunk};
 
 /// A shape loader that answers the model ids of `looks` with their trunks (`None` for one without) and passes every
 /// other id to `inner`.
@@ -42,7 +42,7 @@ pub fn add_plant_shapes(app: &mut App, classes: &'static [PlacementClass], looks
 
 #[cfg(test)]
 mod tests {
-    use sf_worldgen::scatter_species::Layer;
+    use ol_worldgen::scatter_species::Layer;
 
     use super::*;
 

@@ -12,7 +12,7 @@ searches by the root `.ignore`, open by path when a page sends you there).
   change (put dated results in the ledger). A page that is wrong is a bug: fix it in the same slice that changed
   the behaviour.
 - **Evidence, not prose.** Every claim about code carries `path:line` (our code) or `bevy_<crate>/src/...:line`
-  (Bevy 0.20 source in `~/.cargo/registry/src/*/bevy_*-0.20.0/`, or our vendored copy in `superfargoth/vendor/`).
+  (Bevy 0.20 source in `~/.cargo/registry/src/*/bevy_*-0.20.0/`, or our vendored copy in `openlands/vendor/`).
   Industry claims cite the source (talk, paper, engine doc URL).
 - **Fixed shape** for engine pages: *What it does* (3-5 lines) / *How it works* (data flow, the main types and
   systems, path:line) / *Bevy features used* (link to `bevy/`) / *Switches and counters* (`--off` parts, perf gauges)

@@ -164,7 +164,7 @@ fn main_pass_layout(
 pub(crate) struct GrassPrepassPipeline {
     view_layout_motion_vectors: BindGroupLayoutDescriptor,
     view_layout_no_motion_vectors: BindGroupLayoutDescriptor,
-    // superfargoth patch (own: surface-weather prepass layout): our vendored
+    // openlands patch (own: surface-weather prepass layout): our vendored
     // `bevy_pbr` binds a wider prepass view group (bindings 43-53) on views
     // with surface weather; the grass pipeline must name the same layout.
     view_layout_motion_vectors_sw: BindGroupLayoutDescriptor,
@@ -211,7 +211,7 @@ impl SpecializedRenderPipeline for GrassPrepassPipeline {
                 .into(),
             ),
             layout: vec![
-                // superfargoth patch (own: surface-weather prepass layout):
+                // openlands patch (own: surface-weather prepass layout):
                 // the same choice as `PrepassPipeline::specialize`.
                 match (motion, key.contains(MeshPipelineKey::SURFACE_WEATHER)) {
                     (true, false) => self.view_layout_motion_vectors.clone(),
@@ -377,7 +377,7 @@ pub(crate) fn init_pipelines(
     commands.insert_resource(GrassPrepassPipeline {
         view_layout_motion_vectors: prepass_pipeline.view_layout_motion_vectors.clone(),
         view_layout_no_motion_vectors: prepass_pipeline.view_layout_no_motion_vectors.clone(),
-        // superfargoth patch (own: surface-weather prepass layout)
+        // openlands patch (own: surface-weather prepass layout)
         view_layout_motion_vectors_sw: prepass_pipeline.view_layout_motion_vectors_sw.clone(),
         view_layout_no_motion_vectors_sw: prepass_pipeline.view_layout_no_motion_vectors_sw.clone(),
         empty_layout: prepass_pipeline.empty_layout.clone(),

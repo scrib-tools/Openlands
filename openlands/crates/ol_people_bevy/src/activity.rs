@@ -1,4 +1,4 @@
-//! An NPC runs an activity (activity model 2, `docs/roadmaps/life.md` section 3; superfargoth
+//! An NPC runs an activity (activity model 2, `docs/roadmaps/life.md` section 3; openlands
 //! `interaction-activities.md`): the walker host of the life [`Runner`] under a serving `DirectiveKind::Custom(id)` whose
 //! `id` is an `sf.interact.activity` record, or a `DirectiveKind::Do` whose brain chose one ([`crate::doing`]). It wants the activity's base (the slot of its slot role, as the base record of that slot's pose family or its kind) and
 //! the activity as one `must` rider over it, every role bound. The runner gives jobs; this host carries each out through
@@ -76,36 +76,36 @@ use bevy_ecs::system::{StaticSystemParam, SystemParam};
 use bevy_log::info;
 use bevy_math::Vec3;
 use bevy_time::prelude::*;
-use sf_ai::errand::PropState;
-use sf_ai::slot_use::{SlotPhase, SlotStop};
-use sf_ai::{DirectiveId, DirectiveKind, DirectiveSource, DirectiveStack, Doing, ExecConfig, GameTime, ModernPolicy};
-use sf_ai_bevy::{AiActor, AiDirectives, AiErrandSettings, AiExecSettings, AiLogicalBody, clear_corridor_goal};
-use sf_controller::LocomotionIntent;
-use sf_controller_bevy::{Dormant, Mover};
-use sf_coords::WorldTransform;
-use sf_ids::GameInstant;
-use sf_interaction_bevy::sf_interaction::life::{
+use ol_ai::errand::PropState;
+use ol_ai::slot_use::{SlotPhase, SlotStop};
+use ol_ai::{DirectiveId, DirectiveKind, DirectiveSource, DirectiveStack, Doing, ExecConfig, GameTime, ModernPolicy};
+use ol_ai_bevy::{AiActor, AiDirectives, AiErrandSettings, AiExecSettings, AiLogicalBody, clear_corridor_goal};
+use ol_controller::LocomotionIntent;
+use ol_controller_bevy::{Dormant, Mover};
+use ol_coords::WorldTransform;
+use ol_ids::GameInstant;
+use ol_interaction_bevy::ol_interaction::life::{
     Activity, BaseAt, Bound, FactValue, Find, Job, JobEvent, JobId, Leave, LifeTable, Need, Props, Report, RoleKind, Runner, Seen, StandSpot, Thing,
     Part as BasePart, WantBase, WantRider, Wanted,
 };
-use sf_interaction_bevy::sf_interaction::npc::{PickQuery, pick_slot};
-use sf_interaction_bevy::sf_interaction::performer::{Ask as BodyAsk, Channel, Channels, Strength};
-use sf_interaction_bevy::sf_interaction::{
+use ol_interaction_bevy::ol_interaction::npc::{PickQuery, pick_slot};
+use ol_interaction_bevy::ol_interaction::performer::{Ask as BodyAsk, Channel, Channels, Strength};
+use ol_interaction_bevy::ol_interaction::{
     InteractParams, Op, Request, SlotRef, SlotUser, TagFilter, TagId, UserKey, data::clip_kind,
 };
-use sf_interaction_bevy::object_use::RIGHT;
-use sf_interaction_bevy::sf_interaction::object_use::UseLayer;
-use sf_interaction_bevy::{
+use ol_interaction_bevy::object_use::RIGHT;
+use ol_interaction_bevy::ol_interaction::object_use::UseLayer;
+use ol_interaction_bevy::{
     ActiveUse, ClaimRequest, InterruptUse, InteractionClaims, HeldProp, Homes, InteractionDefs, InteractionFrames, InteractionSettings, PICK_UP_USE, PUT_DOWN_USE,
 };
-use sf_nav_bevy::{NavCorridor, NavQueries};
-use sf_physics_bevy::Holder;
-use sf_physics_bevy::body_block::BodySpace;
-use sf_physics_bevy::sf_physics::BodyId;
-use sf_records::RecordId;
-use sf_ids::GameClock;
-use sf_world::PlacementId;
-use sf_world_bevy::WorldOverlay;
+use ol_nav_bevy::{NavCorridor, NavQueries};
+use ol_physics_bevy::Holder;
+use ol_physics_bevy::body_block::BodySpace;
+use ol_physics_bevy::ol_physics::BodyId;
+use ol_records::RecordId;
+use ol_ids::GameClock;
+use ol_world::PlacementId;
+use ol_world_bevy::WorldOverlay;
 
 use crate::body_lost::EmptyHands;
 use crate::doing::{LifePlaces, middle, used_up, wants_the_body};
@@ -165,7 +165,7 @@ pub trait DirectiveEnds: SystemParam + 'static {
 }
 
 /// Takes directive `id` off `stack` under `policy`, into `events`.
-pub fn end_directive<P: sf_ai::StackPolicy>(stack: &mut DirectiveStack, (id, how): (DirectiveId, End), now: GameTime, policy: &P, events: &mut Vec<sf_ai::DirectiveDone>) {
+pub fn end_directive<P: ol_ai::StackPolicy>(stack: &mut DirectiveStack, (id, how): (DirectiveId, End), now: GameTime, policy: &P, events: &mut Vec<ol_ai::DirectiveDone>) {
     match how {
         End::Cancelled => {
             stack.cancel_where(now, policy, events, |d| d.id == id);
@@ -205,7 +205,7 @@ pub fn add<W: Routine, D: DirectiveEnds>(app: &mut App) {
                 .chain()
                 .run_if(resource_exists::<InteractionClaims>)
                 .run_if(resource_exists::<AiDirectives>)
-                .in_set(sf_ai_bevy::AiThinkSystems)
+                .in_set(ol_ai_bevy::AiThinkSystems)
                 .in_set(HostSystems::Activity),
         );
 }
@@ -1372,7 +1372,7 @@ impl Host<'_, '_, '_, '_> {
                 let ahead = seat.world.rotation * Vec3::Z;
                 let yaw = ahead.x.atan2(ahead.z);
                 let skeleton = &anim.asset.skeleton;
-                let hips = skeleton.joints_with_tag(sf_anim::tag::HIPS).next().and_then(|j| skeleton.rest_model().get(j).map(|m| Vec3::from(m.translation)));
+                let hips = skeleton.joints_with_tag(ol_anim::tag::HIPS).next().and_then(|j| skeleton.rest_model().get(j).map(|m| Vec3::from(m.translation)));
                 match hips {
                     Some(hips) => {
                         let at = seat.world.translation.with_y(seat.world.translation.y + seat.band);
@@ -1694,7 +1694,7 @@ pub fn drive_activities<W: Routine, D: DirectiveEnds>(
             || body.reacts
             || stack.is_some_and(|s| s.serving().is_none_or(|d| d.id != w.directive) && s.get(w.directive).is_some());
         // Its directive is gone, or a `Do`'s brain chose something else.
-        let goes_on = |d: &sf_ai::Directive| match &d.spec.kind {
+        let goes_on = |d: &ol_ai::Directive| match &d.spec.kind {
             DirectiveKind::Do(x) => same_choice(x.doing.as_ref(), w.choice.as_ref()),
             _ => true,
         };
@@ -1765,7 +1765,7 @@ pub fn drive_activities<W: Routine, D: DirectiveEnds>(
         }
         for f in &out.fired {
             life.save(overlay, f.thing.thing);
-            if let sf_interaction_bevy::sf_interaction::life::Effect::Host { name: effect, .. } = &f.effect {
+            if let ol_interaction_bevy::ol_interaction::life::Effect::Host { name: effect, .. } = &f.effect {
                 info!("activity: {entity} {name}: host effect {effect:?} is not hosted yet");
             }
         }

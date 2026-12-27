@@ -60,7 +60,7 @@ fn gap(d: i32, f: f32) -> f32 {
     return 0.0;
 }
 
-// `sf_weather::border_weight`: the own climate's weight `distance_m` inside it.
+// `ol_weather::border_weight`: the own climate's weight `distance_m` inside it.
 fn border_weight(distance_m: f32, band_m: f32) -> f32 {
     let half = max(0.5 * band_m, 1e-3);
     let t = clamp(distance_m / half, 0.0, 1.0);

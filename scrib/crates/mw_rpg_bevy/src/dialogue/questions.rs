@@ -10,11 +10,11 @@
 //! is dropped, not shown over the menu (BG-563).
 
 use bevy_ecs::prelude::*;
-use sf_app_bevy::AppPhase;
-use sf_app_bevy::bevy_state::prelude::State;
-use sf_ui::MessageBoxId;
-use sf_ui_bevy::{MessageBoxAnswer, MessageBoxConfig, MessageBoxes};
-use sf_world_bevy::FadeTransition;
+use ol_app_bevy::AppPhase;
+use ol_app_bevy::bevy_state::prelude::State;
+use ol_ui::MessageBoxId;
+use ol_ui_bevy::{MessageBoxAnswer, MessageBoxConfig, MessageBoxes};
+use ol_world_bevy::FadeTransition;
 
 use super::GlobalScripts;
 use super::key_words::KeyWords;

@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use sf_records::{RecordDb, RecordId};
+use ol_records::{RecordDb, RecordId};
 
 use crate::{EffectDef, KIND};
 

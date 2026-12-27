@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use mw_bake::anim::HumanoidTarget;
 use mw_bake::sources::AnimSources;
 use mw_graphs::sources::SourcesManifest;
-use sf_anim::{Clip, ClipRules, LoopCut, LoopCutError, LoopCutRules, Looping, MirrorRules, RootMotionMode, RootMotionRules};
+use ol_anim::{Clip, ClipRules, LoopCut, LoopCutError, LoopCutRules, Looping, MirrorRules, RootMotionMode, RootMotionRules};
 
 /// One clip to preview, as the command line or a `--batch` line names it.
 #[derive(Clone, Debug, PartialEq, Eq)]

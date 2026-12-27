@@ -17,7 +17,7 @@
 //! detail scaled by `1 − w`.
 //!
 //! **Index.** [`StampIndex`] bins the stamps on a uniform grid aligned to the level-0 terrain lattice (0.5 m,
-//! `sf_terrain::sample_meters`), so a lookup tests only the stamps of one bin, and the GPU twin (`tiles.wgsl`
+//! `ol_terrain::sample_meters`), so a lookup tests only the stamps of one bin, and the GPU twin (`tiles.wgsl`
 //! `wg_stamp`) finds the same bin from the integer sample index. [`StampIndex::gpu_words`] packs the stamps for
 //! the GPU field.
 
@@ -274,7 +274,7 @@ const MM_CELL: usize = 8;
 // tunables: const (capacity: caps the bin grid at 256² for far-apart small stamps)
 const MAX_BINS_AXIS: f64 = 256.0;
 
-/// Level-0 lattice coordinates (half metres, `sf_terrain::sample_meters` inverse) of a guide-frame point:
+/// Level-0 lattice coordinates (half metres, `ol_terrain::sample_meters` inverse) of a guide-frame point:
 /// engine X = x, Z = −y, sample g = 2·m + 256.
 fn lattice(x_east: f64, y_north: f64) -> (f64, f64) {
     (2.0 * x_east + 256.0, 256.0 - 2.0 * y_north)
@@ -492,7 +492,7 @@ mod tests {
         let set = StampSet {
             stamps: vec![stamp("a", [10.25, 300.0], [5, 4], 1.8288, 1), stamp("b", [-500.0, -20.5], [3, 7], 2.0, 2)],
         };
-        let dir = std::env::temp_dir().join(format!("sf_worldgen_stamps_rt_{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ol_worldgen_stamps_rt_{}", std::process::id()));
         set.write(&dir).unwrap();
         let back = StampSet::read(&dir).unwrap().unwrap();
         assert_eq!(back, set);
@@ -604,7 +604,7 @@ mod tests {
     #[test]
     fn append_keeps_offsets_and_reads_back_exact() {
         let set = StampSet { stamps: vec![stamp("a", [0.0, 0.0], [5, 4], 2.0, 1), stamp("b", [100.0, 0.0], [3, 7], 1.5, 2)] };
-        let base = std::env::temp_dir().join(format!("sf_worldgen_stamps_app_{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("ol_worldgen_stamps_app_{}", std::process::id()));
         let (d0, d1) = (base.join("before"), base.join("after"));
         set.write(&d0).unwrap();
         let add = stamp("new", [-300.25, 40.0], [6, 3], 0.75, 9);

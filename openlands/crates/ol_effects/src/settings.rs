@@ -1,6 +1,6 @@
 //! The tunables of magic made of words (magic.md "Tunables").
 
-use sf_tunables::{AnyDef, Def, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Source, Unit, def};
 
 /// `magic.words.enabled`: read by whoever offers a spell and casts it.
 pub const WORDS_ENABLED: Def<bool> = def!(bool "magic.words.enabled" = false)

@@ -10,16 +10,16 @@ use bevy_ecs::prelude::*;
 use bevy_math::{Affine3A, Vec2, Vec3};
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use bevy_transform::components::Transform;
-use sf_action::{
+use ol_action::{
     ActionClass, ActionState, BASE_RULES, CharacterId, CharacterParams, Command, Origin, RuleKey, RuleSetBuilder, SlotInfo, SlotTable,
     TRAVERSAL_RULES,
 };
-use sf_anim::{Contact, ContactKind, RootPath, RootPose, Side};
-use sf_controller::{
+use ol_anim::{Contact, ContactKind, RootPath, RootPose, Side};
+use ol_controller::{
     CollisionBuilder, CollisionMesh, GroundHit, GroundProbe, Locomotion, MoverMode, MoverParams, Nearest, ProbeQuery, StaticShape, StaticWorld, SurfaceId,
     TerrainProbe,
 };
-use sf_coords::{WorldPos, WorldTransform};
+use ol_coords::{WorldPos, WorldTransform};
 
 use crate::tests::Plane;
 use crate::*;
@@ -192,7 +192,7 @@ fn run_with(height: f32, ticks: usize, sneak_from: Option<u32>) -> (Vec3, Vec<Ru
 /// [`run_with`] on any course: also the lowest the feet went (finite every tick).
 fn run_on(course: Course, ticks: usize, sneak_from: Option<u32>) -> (Vec3, Vec<RuleKey>, f32) {
     let mut app = App::new();
-    app.add_plugins((TimePlugin, SfActionPlugin::<Course>::default()))
+    app.add_plugins((TimePlugin, OlActionPlugin::<Course>::default()))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .insert_resource(course)
         .insert_resource(rules())
@@ -290,7 +290,7 @@ fn mantle_progress_interpolates_from_the_same_ticks_as_the_drawn_body() {
     // 60 Hz ticks under a slow frame clock: 2 ticks per frame at 30 Hz, 2 or 3 at 25 Hz.
     for (frame_hz, frame_count) in [(30.0, 60), (25.0, 50)] {
         let mut app = App::new();
-        app.add_plugins((TimePlugin, SfActionPlugin::<Course>::default()))
+        app.add_plugins((TimePlugin, OlActionPlugin::<Course>::default()))
             .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / frame_hz)))
             .insert_resource(course(1.0))
             .insert_resource(rules())
@@ -361,7 +361,7 @@ struct Outcome {
     mantle: Option<(RuleKey, f32)>,
     /// The vault ran.
     vault: bool,
-    refusals: Vec<sf_action::Refusal>,
+    refusals: Vec<ol_action::Refusal>,
     pressed: bool,
     /// The press tick's raw context hit along the stick (kind, height, depth) and the obstacle the
     /// chooser senses.
@@ -435,7 +435,7 @@ fn watch(tick: Res<ActionTick>, mut d: ResMut<Drive>, q: Query<(&ActionCharacter
         }
         d.out.vault |= c.state.mov == RuleKey::of(VAULT);
         if mantles.contains(&c.state.mov) {
-            d.out.mantle = Some((c.state.mov, sf_controller::wrap_angle(body.loco.motion.yaw).to_degrees()));
+            d.out.mantle = Some((c.state.mov, ol_controller::wrap_angle(body.loco.motion.yaw).to_degrees()));
         }
     }
 }
@@ -465,7 +465,7 @@ fn approach_at(a: Approach, course: Course, turned: bool) -> Outcome {
     let touch = Vec3::new(0.0, 0.0, FACE_Z - radius);
     let start = turn(touch, turned) - flat * 6.0;
     let mut app = App::new();
-    app.add_plugins((TimePlugin, SfActionPlugin::<Course>::default()))
+    app.add_plugins((TimePlugin, OlActionPlugin::<Course>::default()))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .insert_resource(course)
         .insert_resource(rules())
@@ -614,7 +614,7 @@ impl EndTrace {
 fn run_end(height: f32, after: After, ticks: usize) -> EndTrace {
     let press = 10;
     let mut app = App::new();
-    app.add_plugins((TimePlugin, SfActionPlugin::<Course>::default()))
+    app.add_plugins((TimePlugin, OlActionPlugin::<Course>::default()))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .insert_resource(course(height))
         .insert_resource(rules())
@@ -863,7 +863,7 @@ fn climb_out_run(above: f32) -> ClimbTrace {
     let (water, press) = (3.0, 40);
     let top = water + above;
     let mut app = App::new();
-    app.add_plugins((TimePlugin, SfActionPlugin::<Course>::default()))
+    app.add_plugins((TimePlugin, OlActionPlugin::<Course>::default()))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .insert_resource(course_box(Vec3::new(-3.0, 0.0, 2.0), Vec3::new(3.0, top, 6.0)))
         .insert_resource(rules())

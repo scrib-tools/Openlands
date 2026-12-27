@@ -35,7 +35,7 @@ pub struct CloudWeather {
 }
 
 /// Named presets, one per cloud genus (WMO cloud atlas), at real-world
-/// altitudes and sizes. The weather state machine (`sf_weather`, later)
+/// altitudes and sizes. The weather state machine (`ol_weather`, later)
 /// blends between records instead; these are its seeds and the app's
 /// `--clouds`. The volumetric layer holds one low or mid genus at a time; the
 /// high layer (cirrus) is a separate 2-D layer that any preset can add.

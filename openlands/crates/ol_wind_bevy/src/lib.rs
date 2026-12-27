@@ -1,5 +1,5 @@
 //! The wind field for Bevy (weather.md "Wind"): the thin plugin over
-//! [`sf_wind`].
+//! [`ol_wind`].
 //!
 //! - [`WindField`] holds the live [`WindState`] (weather writes
 //!   `state.wind`, gameplay adds sources) and, after [`WindSystems::Advance`]
@@ -14,8 +14,8 @@
 //!   materials bind it with `#[storage(n, read_only)]`) holding
 //!   `WindData { params, prev_params, sources[32], prev_sources[32],
 //!   shelters[16], prev_shelters[16] }` (4 832 bytes, rewritten in place each frame).
-//! - WESL: `sf_wind::field` (the pure field, [`sf_wind::WESL`]) and
-//!   `sf_wind_bevy::wind` (the binding + `wind_sample`, `wind_sample_prev`).
+//! - WESL: `ol_wind::field` (the pure field, [`ol_wind::WESL`]) and
+//!   `ol_wind_bevy::wind` (the binding + `wind_sample`, `wind_sample_prev`).
 //!   The consumer sets the slot with [`wind_shader_defs`].
 //!
 //! Motion vectors: the buffer carries last frame's field **re-expressed
@@ -34,12 +34,12 @@ use bevy_shader::{load_shader_library, Shader, ShaderDefVal};
 use bevy_time::Time;
 use bevy_transform::components::{GlobalTransform, Transform};
 use bevy_transform::TransformSystems;
-use sf_coords::WorldPos;
-use sf_wind::{nearest_shelters, Wind, WindFrame, WindSettings, WindShelter, WindState, MAX_SHELTERS, MAX_SOURCES};
+use ol_coords::WorldPos;
+use ol_wind::{nearest_shelters, Wind, WindFrame, WindSettings, WindShelter, WindState, MAX_SHELTERS, MAX_SOURCES};
 
-pub use sf_wind;
+pub use ol_wind;
 
-/// The pure field module, imported as `sf_wind::field`.
+/// The pure field module, imported as `ol_wind::field`.
 pub const FIELD_SHADER: Handle<Shader> = uuid_handle!("19a298c1-f3e3-47fc-a309-bf3a061065f1");
 
 /// `vec4`s per frame block: params (7) + sources (3 each) + shelters (3 each).
@@ -59,9 +59,9 @@ pub struct WindShadersPlugin;
 impl Plugin for WindShadersPlugin {
     fn build(&self, app: &mut App) {
         if let Some(mut shaders) = app.world_mut().get_resource_mut::<Assets<Shader>>() {
-            // `embedded://<package>/<module>.wesl` → module path `sf_wind::field`.
+            // `embedded://<package>/<module>.wesl` → module path `ol_wind::field`.
             shaders
-                .insert(&FIELD_SHADER, Shader::from_wesl(sf_wind::WESL, "embedded://sf_wind/field.wesl"))
+                .insert(&FIELD_SHADER, Shader::from_wesl(ol_wind::WESL, "embedded://ol_wind/field.wesl"))
                 .expect("uuid handles always insert");
             load_shader_library!(app, "wind.wesl");
         }
@@ -219,7 +219,7 @@ impl WindShelterVolume {
 pub struct WindOrigin(pub WorldPos);
 
 /// The GPU copy of the field: bind as `var<storage, read>` (`#[storage(n,
-/// read_only)]` in a material) and import `sf_wind_bevy::wind`.
+/// read_only)]` in a material) and import `ol_wind_bevy::wind`.
 #[derive(Resource, Clone, Debug)]
 pub struct WindBuffer(pub Handle<ShaderBuffer>);
 
@@ -240,12 +240,12 @@ pub enum WindSystems {
     Advance,
 }
 
-/// `SF_WIND_GROUP` / `SF_WIND_BINDING` for a shader importing
-/// `sf_wind_bevy::wind`: where the consumer binds [`WindBuffer`].
+/// `OL_WIND_GROUP` / `OL_WIND_BINDING` for a shader importing
+/// `ol_wind_bevy::wind`: where the consumer binds [`WindBuffer`].
 pub fn wind_shader_defs(group: u32, binding: u32) -> [ShaderDefVal; 2] {
     [
-        ShaderDefVal::UInt("SF_WIND_GROUP".into(), group),
-        ShaderDefVal::UInt("SF_WIND_BINDING".into(), binding),
+        ShaderDefVal::UInt("OL_WIND_GROUP".into(), group),
+        ShaderDefVal::UInt("OL_WIND_BINDING".into(), binding),
     ]
 }
 
@@ -260,7 +260,7 @@ impl Plugin for WindPlugin {
         }
         if let Some(mut buffers) = app.world_mut().get_resource_mut::<Assets<ShaderBuffer>>() {
             let mut buffer = ShaderBuffer::new(vec![[0.0_f32; 4]; DATA_VEC4S], RenderAssetUsages::default());
-            buffer.label = "sf_wind".into();
+            buffer.label = "ol_wind".into();
             let handle = buffers.add(buffer);
             app.insert_resource(WindBuffer(handle));
         }

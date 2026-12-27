@@ -1,7 +1,7 @@
 //! The host reports interaction noises to perception (`docs/specs/interaction-world-rules.md`
 //! "Noise", decision "the host reports it", slice `IN18c`; UE `ReportNoiseEvent`): each
-//! `sf_interaction_bevy` [`InteractionNoise`] (a door, a break, an impact or a thrown landing)
-//! becomes one `sf_ai_bevy` [`NoiseEvent`], the vocabulary the player's footsteps already use
+//! `ol_interaction_bevy` [`InteractionNoise`] (a door, a break, an impact or a thrown landing)
+//! becomes one `ol_ai_bevy` [`NoiseEvent`], the vocabulary the player's footsteps already use
 //! (`mw_walkers_bevy` `noise_emitters`, `AI8c2`). The shell never depends on the AI; this crate
 //! is the one place that knows both.
 //!
@@ -29,11 +29,11 @@ use std::collections::BTreeMap;
 
 use bevy_ecs::message::Messages;
 use bevy_ecs::prelude::*;
-use sf_ai::{NoiseKindId, PerceptTarget};
-use sf_ai_bevy::{AiPerceptClock, AiPerceptionSystems, NoiseEvent};
-use sf_coords::WorldPos;
-use sf_interaction::{TagId, UserKey};
-use sf_interaction_bevy::{InteractionNoise, NOISE_BREAK, NOISE_DOOR, NoiseSystems};
+use ol_ai::{NoiseKindId, PerceptTarget};
+use ol_ai_bevy::{AiPerceptClock, AiPerceptionSystems, NoiseEvent};
+use ol_coords::WorldPos;
+use ol_interaction::{TagId, UserKey};
+use ol_interaction_bevy::{InteractionNoise, NOISE_BREAK, NOISE_DOOR, NoiseSystems};
 
 /// The first [`NoiseKindId`] of the interaction kinds: after the player's table
 /// (`mw_walkers_bevy` `KIND_NAMES`, from 0), until `NoiseKind` records exist.

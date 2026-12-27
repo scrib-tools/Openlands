@@ -2,8 +2,8 @@
 
 use std::collections::HashMap;
 
-use sf_anim_graph::asset::{ConditionSpec, NodeSpec, ParamKind, parse_graph};
-use sf_anim_graph::{SlotStart, slot::LOOP_FOREVER};
+use ol_anim_graph::asset::{ConditionSpec, NodeSpec, ParamKind, parse_graph};
+use ol_anim_graph::{SlotStart, slot::LOOP_FOREVER};
 
 use crate::names::{self, Template, params as p};
 use crate::script::{GroupRequest, GroupStart, SCRIPT_PRIORITY};
@@ -51,7 +51,7 @@ fn movement_conditions_are_exclusive_and_complete() {
 #[test]
 fn a_shot_splits_at_its_full_draw() {
     use mw_anim::events::{ATTACK_CHARGE, ATTACK_RELEASE};
-    let event = |mut e: sf_anim::Event, payload: &str| {
+    let event = |mut e: ol_anim::Event, payload: &str| {
         e.payload = payload.into();
         e
     };
@@ -63,9 +63,9 @@ fn a_shot_splits_at_its_full_draw() {
         loop_range: None,
         sections: vec![section("shoot", 1.0, 3.0), section("chop", 4.0, 6.0)],
         events: vec![
-            event(sf_anim::Event::window(1.5, 2.0, ATTACK_CHARGE), "shoot"),
-            event(sf_anim::Event::point(2.25, ATTACK_RELEASE), "shoot"),
-            event(sf_anim::Event::window(4.5, 5.0, ATTACK_CHARGE), "chop"),
+            event(ol_anim::Event::window(1.5, 2.0, ATTACK_CHARGE), "shoot"),
+            event(ol_anim::Event::point(2.25, ATTACK_RELEASE), "shoot"),
+            event(ol_anim::Event::window(4.5, 5.0, ATTACK_CHARGE), "chop"),
         ],
     };
     let part = |p: &str| crate::attack_part(&g, p).map(|c| (c.range, c.base));
@@ -83,8 +83,8 @@ fn a_draw_of_one_length_keeps_its_window_in_the_cut_clip() {
     for at in [0.0_f32, 7.3, 236.067, 1234.567] {
         let keys = [("Equip Start", 0.0), ("Equip Stop", 0.4), ("Shoot Start", 1.0), ("Shoot Min Attack", 1.2), ("Shoot Max Attack", 1.2), ("Shoot Release", 1.333), ("Shoot Follow Start", 1.4), ("Shoot Follow Stop", 2.0)];
         let animation = mw_anim::Animation { text_keys: keys.iter().map(|(k, t)| (at + t, format!("Twanger: {k}"))).collect(), ..Default::default() };
-        let root = sf_anim::SourceJoint { name: "Root".into(), parent: None, rest: sf_anim::Trs::IDENTITY };
-        let mut set = crate::AnimSet::new("made_up", sf_anim::Skeleton::new(&[root]).unwrap().0, vec![("twanger".into(), animation)]);
+        let root = ol_anim::SourceJoint { name: "Root".into(), parent: None, rest: ol_anim::Trs::IDENTITY };
+        let mut set = crate::AnimSet::new("made_up", ol_anim::Skeleton::new(&[root]).unwrap().0, vec![("twanger".into(), animation)]);
         let draw = set.cooked("Twanger@shoot.draw").unwrap();
         let charge = draw.events.iter().find(|e| e.name == ATTACK_CHARGE).unwrap_or_else(|| panic!("at {at}: {:?}", draw.events));
         let near = |a: f32, b: f32| (a - b).abs() < 1e-3;
@@ -107,8 +107,8 @@ fn the_parts_of_a_shot_keep_their_sounds() {
             ("Sound: zorp_twang", 1.5), ("Twanger: Shoot Follow Start", 1.6), ("Twanger: Shoot Follow Stop", 2.0),
         ];
         let animation = mw_anim::Animation { text_keys: keys.iter().map(|(k, t)| (at + t, (*k).to_owned())).collect(), ..Default::default() };
-        let root = sf_anim::SourceJoint { name: "Root".into(), parent: None, rest: sf_anim::Trs::IDENTITY };
-        let mut set = crate::AnimSet::new("made_up", sf_anim::Skeleton::new(&[root]).unwrap().0, vec![("twanger".into(), animation)]);
+        let root = ol_anim::SourceJoint { name: "Root".into(), parent: None, rest: ol_anim::Trs::IDENTITY };
+        let mut set = crate::AnimSet::new("made_up", ol_anim::Skeleton::new(&[root]).unwrap().0, vec![("twanger".into(), animation)]);
         let mut sounds = |part: &str| {
             let clip = set.cooked(&format!("Twanger@shoot.{part}")).unwrap();
             clip.events.iter().filter(|e| e.name == mw_anim::events::SOUND).map(|e| (e.payload.clone(), (e.time * 100.0).round() / 100.0)).collect::<Vec<_>>()
@@ -147,7 +147,7 @@ fn a_graph_may_list_its_stances_in_any_order() {
     file.reverse();
     file.insert(2, "made_up".into());
     crate::sources::SourcesManifest::builtin().data_clips(Template::Humanoid.sources_name()).apply(&mut a);
-    let a = sf_anim_graph::expand::expand(&a).unwrap();
+    let a = ol_anim_graph::expand::expand(&a).unwrap();
     let NodeSpec::StateMachine { transitions, .. } = &a.nodes["idle"] else { panic!("a switch") };
     for s in crate::Stance::ALL {
         let t = transitions.iter().find(|t| t.to == s.name()).unwrap();
@@ -155,14 +155,14 @@ fn a_graph_may_list_its_stances_in_any_order() {
     }
 }
 
-/// The player's gait speeds (`sf_action::GaitTable`; the game sets no other table) lie where a gait clip of the graph can follow
+/// The player's gait speeds (`ol_action::GaitTable`; the game sets no other table) lie where a gait clip of the graph can follow
 /// them: no further from a lane than its `rate_clamp` plays it faster or slower, else the feet slide at that gait's steady speed.
 #[test]
 fn a_gait_clip_can_follow_each_of_the_players_speeds() {
     let a = names::asset(Template::Humanoid);
     let Some(NodeSpec::BlendSpace1D { rate_clamp: Some((slow, fast)), .. }) = a.nodes.get("walk.none.gait") else { panic!("a gait blend with a rate clamp") };
     let lanes = names::gait_lanes();
-    let g = sf_action::GaitTable::default();
+    let g = ol_action::GaitTable::default();
     for (gait, speed) in [("walk", g.walk.forward), ("run", g.run.forward), ("sprint", g.sprint.forward)] {
         assert!(lanes.iter().any(|(_, at)| (at * slow..=at * fast).contains(&speed)), "{gait} at {speed} m/s: {lanes:?}");
     }
@@ -178,7 +178,7 @@ fn the_new_gait_loops_play_only_behind_their_switch() {
     let NodeSpec::BlendSpace1D { samples: new, .. } = &a.nodes["gait.new"] else { panic!("a gait blend") };
     assert_eq!(new.iter().map(|s| s.at).collect::<Vec<_>>(), names::gait_lanes().iter().map(|l| l.1).collect::<Vec<_>>());
     for s in new {
-        assert!(matches!(a.clips[&s.clip].fallback, Some(sf_anim_graph::asset::ClipFallback::Drop)) && a.clips[&s.clip].optional, "{}", s.clip);
+        assert!(matches!(a.clips[&s.clip].fallback, Some(ol_anim_graph::asset::ClipFallback::Drop)) && a.clips[&s.clip].optional, "{}", s.clip);
     }
     // Blends: either side may be missing (BG-588: two creatures have no walk clips, and a first state without clips fails the graph).
     for name in ["walk.none", "walk.spell.lower", "run.none", "run.spell.lower"] {
@@ -186,7 +186,7 @@ fn the_new_gait_loops_play_only_behind_their_switch() {
         for (node, first, second, by) in [(format!("{name}.set"), own.as_str(), new.as_str(), "new_loops"), (new.clone(), "gait.new", own.as_str(), p::STRAFING)] {
             let NodeSpec::Blend { a: from, b: to, alpha, mask: None, .. } = &a.nodes[&node] else { panic!("{node}: a blend of whole poses") };
             assert_eq!((from.as_str(), to.as_str()), (first, second), "{node}");
-            assert!(matches!(alpha, sf_anim_graph::asset::ValueSpec::Param(n) if n == by), "{node}: {alpha:?}");
+            assert!(matches!(alpha, ol_anim_graph::asset::ValueSpec::Param(n) if n == by), "{node}: {alpha:?}");
         }
     }
 }
@@ -195,7 +195,7 @@ fn the_new_gait_loops_play_only_behind_their_switch() {
 #[test]
 fn the_shipped_graphs_write_out() {
     for t in Template::ALL {
-        let a = sf_anim_graph::expand::expand(&names::asset(t)).unwrap_or_else(|e| panic!("{t:?}: {e}"));
+        let a = ol_anim_graph::expand::expand(&names::asset(t)).unwrap_or_else(|e| panic!("{t:?}: {e}"));
         for (name, node) in &a.nodes {
             if let NodeSpec::StateMachine { states, .. } = node {
                 for s in states {
@@ -209,15 +209,15 @@ fn the_shipped_graphs_write_out() {
 #[test]
 fn play_and_loop_group_map_onto_slot_requests() {
     let clip = Some((0.5, 2.0));
-    let r = GroupRequest::play("Idle3", 0).slot_request(sf_anim_graph::MontageClip::Bound(0), clip);
+    let r = GroupRequest::play("Idle3", 0).slot_request(ol_anim_graph::MontageClip::Bound(0), clip);
     assert_eq!((r.start, r.loops, r.from, r.priority), (SlotStart::Queue, 0, 0.0, SCRIPT_PRIORITY));
-    let r = GroupRequest::play("Idle3", 1).slot_request(sf_anim_graph::MontageClip::Bound(0), clip);
+    let r = GroupRequest::play("Idle3", 1).slot_request(ol_anim_graph::MontageClip::Bound(0), clip);
     assert_eq!((r.start, r.from), (SlotStart::Interrupt, 0.0));
-    let r = GroupRequest::looped("Idle3", 3, 2).slot_request(sf_anim_graph::MontageClip::Bound(0), clip);
+    let r = GroupRequest::looped("Idle3", 3, 2).slot_request(ol_anim_graph::MontageClip::Bound(0), clip);
     assert_eq!((r.start, r.loops), (SlotStart::Interrupt, 2));
     assert!((r.from - 0.5).abs() < 1e-6);
     assert_eq!(GroupStart::from_flag(7), GroupStart::Queued);
-    assert_ne!(GroupRequest::looped("x", 0, 0).slot_request(sf_anim_graph::MontageClip::Bound(0), clip).loops, LOOP_FOREVER);
+    assert_ne!(GroupRequest::looped("x", 0, 0).slot_request(ol_anim_graph::MontageClip::Bound(0), clip).loops, LOOP_FOREVER);
 }
 
 /// `mw_actors` recipes name the shipped paths.
@@ -233,7 +233,7 @@ fn actor_config_names_the_shipped_graphs() {
 /// mod layer mounted above it wins (everything is a mod).
 #[test]
 fn builtin_layer_resolves_and_mods_override() {
-    use sf_vfs::{MemSource, Vfs, VfsPath};
+    use ol_vfs::{MemSource, Vfs, VfsPath};
     let path = VfsPath::new(Template::Humanoid.path()).unwrap();
     let vfs = Vfs::builder().mount(crate::builtin_source()).build();
     for t in Template::ALL {
@@ -246,7 +246,7 @@ fn builtin_layer_resolves_and_mods_override() {
 /// Gameplay glue: the wielded weapon type and readiness pick the `stance` parameter.
 #[test]
 fn stance_of_weapon() {
-    use sf_character::Readiness::{Drawn, Sheathed};
+    use ol_character::Readiness::{Drawn, Sheathed};
     use tes3::esp::WeaponType as W;
 
     use crate::Stance as S;
@@ -277,7 +277,7 @@ fn stance_of_weapon() {
 fn shipped_pose_moves_parse_and_are_used() {
     use crate::poses::{builtin_pose, builtin_poses, parse_pose, pose_name, pose_path};
     use crate::sources::SourcesManifest;
-    use sf_anim_graph::asset::ClipFallback;
+    use ol_anim_graph::asset::ClipFallback;
     let layer = crate::builtin_source();
     let shipped = builtin_poses();
     assert!(!shipped.is_empty());
@@ -287,7 +287,7 @@ fn shipped_pose_moves_parse_and_are_used() {
         assert!(seq.keys[0].at.abs() <= 0.0, "{name}: the first key is at 0");
         assert!(seq.keys.windows(2).all(|w| w[0].at < w[1].at), "{name}: keys out of order");
         assert!(seq.duration() > 0.0, "{name}");
-        assert!(sf_vfs::VfsSource::read(&layer, &sf_vfs::VfsPath::new(&pose_path(name)).unwrap()).is_ok(), "{name}: not in the builtin layer");
+        assert!(ol_vfs::VfsSource::read(&layer, &ol_vfs::VfsPath::new(&pose_path(name)).unwrap()).is_ok(), "{name}: not in the builtin layer");
     }
     let manifest = SourcesManifest::builtin();
     let mut used = Vec::new();
@@ -317,7 +317,7 @@ fn shipped_pose_moves_parse_and_are_used() {
 #[test]
 fn the_sources_manifest_comes_through_the_vfs_and_a_mod_replaces_it() {
     use crate::sources::{SOURCES_PATH, SourcesManifest};
-    use sf_vfs::{MemSource, Vfs};
+    use ol_vfs::{MemSource, Vfs};
     let base = Vfs::builder().mount(crate::builtin_source()).build();
     assert_eq!(&SourcesManifest::from_vfs(&base).unwrap(), SourcesManifest::builtin());
     assert_eq!(&SourcesManifest::from_vfs(&Vfs::builder().build()).unwrap(), SourcesManifest::builtin(), "no file: the shipped one");

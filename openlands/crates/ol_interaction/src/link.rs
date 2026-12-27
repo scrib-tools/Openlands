@@ -1,6 +1,6 @@
 //! A use of one object that runs a verb on another, as data (interaction-outcomes.md, IN34): the `sf.interact.link`
 //! record kind, its validation, and what waits for a target that is not loaded. Bevy-free; the shell
-//! (`sf_interaction_bevy::link`) resolves the names and runs it.
+//! (`ol_interaction_bevy::link`) resolves the names and runs it.
 //!
 //! - A lever, a button and a switch are ordinary objects: where they stand is a state their own outcome sets, and the
 //!   link only says which verb of the target follows which verb of theirs.
@@ -11,7 +11,7 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordId};
+use ol_records::{RecordDb, RecordId};
 
 use crate::data::{Checker, DataIssue, Problem, Vocabulary, last_source};
 use crate::def::TagId;

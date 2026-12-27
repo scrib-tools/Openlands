@@ -1,6 +1,6 @@
-//! CPU twin of `sf_bigworld_bevy/src/shaders/canopy_math.wesl` (spec
-//! `superfargoth/docs/specs/big-world-rendering.md` "T2 in the terrain", rules 1-5): the numbers the far forest is
-//! drawn with, function for function. `sf_bigworld_bevy/tests/canopy_twin.rs` holds the two together on a device.
+//! CPU twin of `ol_bigworld_bevy/src/shaders/canopy_math.wesl` (spec
+//! `openlands/docs/specs/big-world-rendering.md` "T2 in the terrain", rules 1-5): the numbers the far forest is
+//! drawn with, function for function. `ol_bigworld_bevy/tests/canopy_twin.rs` holds the two together on a device.
 
 /// Share of the trees that the instanced tiers still draw at `d` metres: 1 up to `start`, 0 from `end` on (rule 5).
 #[must_use]

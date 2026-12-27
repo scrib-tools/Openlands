@@ -1,4 +1,4 @@
-// sf_water_bevy: the underwater post (water.md "Underwater", slice U3; research
+// ol_water_bevy: the underwater post (water.md "Underwater", slice U3; research
 // `underwater-2026-11-17.md` "Underwater medium"). Drawn on a view whose camera is under the water
 // (`WaterMediumUniform.state` 2, `medium.rs` `post_on`), after the cloud/fog composite (which skips
 // such a view, as Bevy's `render_sky` does: `bevy_pbr::SkyOccluded`) and before the transparent pass
@@ -10,15 +10,15 @@
 // local surface plane (`d = min(d_scene, t_exit)`), and on a single-sample split view the post is a
 // replace pass (`REPLACE`, `underwater_replace`): a below-line pixel with no water in front is fogged
 // from the opaque snapshot (taken before the atmosphere composite: no air fog on a water path). The
-// CPU reference and its exact tests are `sf_water::underwater` (`underwater_colour`, `fog_distance`,
-// `below_source`) and `sf_water::waterline` (the line). Along the line (U4c) a thin bright film is
+// CPU reference and its exact tests are `ol_water::underwater` (`underwater_colour`, `fog_distance`,
+// `below_source`) and `ol_water::waterline` (the line). Along the line (U4c) a thin bright film is
 // mixed over the result on both paths, and on the replace path the film refracts the strip just
 // above the line (`meniscus_weight`, `refract_offset`). Under `CAUSTICS` (U5d, `water-caustics.md`
 // "From below") the scene part of a bed pixel below the line is multiplied by the caustics factor
 // `max(0, 1 + k (c − 1))` (group 1), on both paths. Under `SHAFTS` (U6c, `water-shafts.md` "Apply")
 // the key light's in-scatter comes from the shafts volume (`water_shafts.wesl`, group 1, or 2 beside
 // the caustics) up to its far end and an analytic remainder past it; the other lights and the
-// ambient stay analytic (`sun − e_key`), on both paths (CPU twin `sf_water::shafts::post_inscatter`).
+// ambient stay analytic (`sun − e_key`), on both paths (CPU twin `ol_water::shafts::post_inscatter`).
 
 import super::water_common::Underwater;
 @if(SHAFTS) import super::water_common::Shafts;
@@ -87,8 +87,8 @@ struct UnderwaterCaustics {
 @if(SHAFTS && CAUSTICS) @group(2) @binding(1) var shafts_volume: texture_3d<f32>;
 @if(SHAFTS && CAUSTICS) @group(2) @binding(2) var shafts_sampler: sampler;
 
-// sf_water::underwater::MIN_EXTINCTION (a division guard; the water draw floors sigma_t the same).
-// tunables: const (maths: division guard, mirrors sf_water underwater MIN_EXTINCTION)
+// ol_water::underwater::MIN_EXTINCTION (a division guard; the water draw floors sigma_t the same).
+// tunables: const (maths: division guard, mirrors ol_water underwater MIN_EXTINCTION)
 const MIN_EXTINCTION: f32 = 1e-4;
 // `medium.rs` LINE_WHOLE / LINE_GRID / LINE_FLAT (`line.x`; 0 = the whole view under the water).
 // tunables: const (format: shader mode codes, mirror medium.rs)
@@ -98,8 +98,8 @@ const LINE_FLAT: f32 = 2.0; // tunables: const (format: shader mode code)
 // Metres of signed height per pixel floor (a division guard: a constant `s` has no gradient).
 // tunables: const (maths: division guard)
 const MIN_GRADIENT: f32 = 1e-9;
-// sf_water::underwater::EXIT_MIN_RISE: a ray climbing slower never reaches the plane in view.
-// tunables: const (maths: division guard, mirrors sf_water underwater EXIT_MIN_RISE)
+// ol_water::underwater::EXIT_MIN_RISE: a ray climbing slower never reaches the plane in view.
+// tunables: const (maths: division guard, mirrors ol_water underwater EXIT_MIN_RISE)
 const EXIT_MIN_RISE: f32 = 1e-6;
 // Stands for an infinite distance (WGSL has no infinity literal): exp(-sigma_t * FAR) = 0.
 // tunables: const (maths: infinity stand-in)
@@ -156,7 +156,7 @@ fn signed_height(uv: vec2<f32>) -> f32 {
 }
 
 // How far the ray runs through the water from the near plane (U4b "Exit"): the twin of
-// `sf_water::underwater::fog_distance` with `h - p0.y = -s` (the grid's signed height): the plane
+// `ol_water::underwater::fog_distance` with `h - p0.y = -s` (the grid's signed height): the plane
 // exit `-s / dir_y` for a lens under the local surface on a climbing ray, else FAR (infinity).
 fn fog_distance(scene_d: f32, s: f32, dir_y: f32) -> f32 {
     var exit = FAR;
@@ -166,14 +166,14 @@ fn fog_distance(scene_d: f32, s: f32, dir_y: f32) -> f32 {
     return min(scene_d, exit);
 }
 
-// The twin of `sf_water::underwater::below_source` (reverse-Z device depths): true = fog the
+// The twin of `ol_water::underwater::below_source` (reverse-Z device depths): true = fog the
 // snapshot (nothing nearer was drawn after it), false = the live colour (the water is in front).
 fn from_snapshot(live_depth: f32, snap_depth: f32) -> bool {
     return live_depth <= snap_depth;
 }
 
 // The film's weight `d_px` pixels from the line, either side: the twin of
-// `sf_water::waterline::meniscus_weight` (WGSL's smoothstep is the same cubic).
+// `ol_water::waterline::meniscus_weight` (WGSL's smoothstep is the same cubic).
 fn meniscus_weight(d_px: f32, w: f32, strength: f32) -> f32 {
     if w <= 0.0 {
         return 0.0;
@@ -182,7 +182,7 @@ fn meniscus_weight(d_px: f32, w: f32, strength: f32) -> f32 {
 }
 
 // Pixels the source read moves away from the line `d_px` above it: the twin of
-// `sf_water::waterline::refract_offset` (0 below the line and from the band's top on).
+// `ol_water::waterline::refract_offset` (0 below the line and from the band's top on).
 fn refract_offset(d_px: f32, band: f32, px: f32) -> f32 {
     if !(d_px > 0.0 && d_px < band) {
         return 0.0;
@@ -192,7 +192,7 @@ fn refract_offset(d_px: f32, band: f32, px: f32) -> f32 {
 }
 
 // The volume's slice maps (`water_shafts.wesl` `slice_distance` / `slice_coord`, the layout of
-// `sf_atmos::froxel`) and its phase (`phase_n`, 4π × Henyey-Greenstein): keep in step.
+// `ol_atmos::froxel`) and its phase (`phase_n`, 4π × Henyey-Greenstein): keep in step.
 @if(SHAFTS)
 fn shafts_slice_distance(z: f32) -> f32 {
     return shafts.near * pow(shafts.far / shafts.near, z);
@@ -214,7 +214,7 @@ fn shafts_phase_n(g: f32, cos_theta: f32) -> f32 {
 }
 
 // The volume's light up to `d` metres at viewport `uv` (`L_vol`, the twin of
-// `sf_water::shafts::volume_at`): slice 0 ramps linearly from 0 to its texel over `0..d_1`, then a
+// `ol_water::shafts::volume_at`): slice 0 ramps linearly from 0 to its texel over `0..d_1`, then a
 // linear read at slice coordinate `slice_coord(min(d, far))` (texel `s` sits at `(s + 1) / n`). Exposed.
 @if(SHAFTS)
 fn shafts_volume_at(uv: vec2<f32>, d: f32) -> vec3<f32> {
@@ -227,7 +227,7 @@ fn shafts_volume_at(uv: vec2<f32>, d: f32) -> vec3<f32> {
     return textureSampleLevel(shafts_volume, shafts_sampler, vec3(uv, (u - 0.5) / n), 0.0).rgb;
 }
 
-// The analytic remainder past the volume (`L_rest`, the twin of `sf_water::shafts::rest`): 0 up to
+// The analytic remainder past the volume (`L_rest`, the twin of `ol_water::shafts::rest`): 0 up to
 // `far` and once the ray's point at `far` is above the level (it left the water), else
 // `albedo · e_key · φ(cos θ) · e^{−σ_t Kd z_far} · (T(far) − T(d))`, × exposure (`d` = FAR: T = 0).
 @if(SHAFTS)
@@ -242,7 +242,7 @@ fn shafts_rest(dir: vec3<f32>, d: f32, albedo: vec3<f32>, sigma_t: vec3<f32>) ->
     return albedo * shafts.e_key * phase * exp(-shafts.kd * z_far) * (exp(-sigma_t * far) - exp(-sigma_t * d)) * view.exposure;
 }
 
-// The post's in-scatter with the volume (U6c "Apply", the twin of `sf_water::shafts::post_inscatter`):
+// The post's in-scatter with the volume (U6c "Apply", the twin of `ol_water::shafts::post_inscatter`):
 // `albedo · (ambient + sun − e_key) · falloff · (1 − T(d)) · exposure + L_vol(d) + L_rest(d)`, the
 // key light alone through the volume, every other light and the ambient analytic.
 @if(SHAFTS)
@@ -301,7 +301,7 @@ fn fog(in: FullscreenVertexOutput) -> Fog {
 }
 
 // The key light's directional light: the one toward `to_light` (`water.caustics2`, the CPU's
-// `sf_water::caustics::key_light`), as the water draw finds it (`water_material.wesl`
+// `ol_water::caustics::key_light`), as the water draw finds it (`water_material.wesl`
 // `key_light_index`); none (0xffffffff) when it is not among the view's lights.
 @if(CAUSTICS)
 fn key_light_index(to_light: vec3<f32>) -> u32 {

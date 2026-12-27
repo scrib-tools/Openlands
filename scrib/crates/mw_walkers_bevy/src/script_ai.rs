@@ -18,7 +18,7 @@
 //!   ([`crate::directives::Renewing`], `MA2d4`); a wander's home is where the actor stands when
 //!   it first serves ([`crate::directive_drive`]).
 //! - **The reads** port `OpenMW`'s `AiSequence::execute` (`aisequence.cpp` @ 5f3aafb, lines
-//!   258-372): each AI tick an actor runs (not [`sf_controller_bevy::Dormant`]), an empty stack
+//!   258-372): each AI tick an actor runs (not [`ol_controller_bevy::Dormant`]), an empty stack
 //!   sets the last package to none (:264-268) and leaves done as it was; otherwise the serving
 //!   directive, if an actual package (`isActualAiPackage`, :243-246), becomes the last package
 //!   (:274-277), and done becomes true when it finished or expired on this tick as an actual
@@ -41,14 +41,14 @@ use std::collections::BTreeMap;
 use bevy_ecs::prelude::*;
 use bevy_log::{debug, info};
 use mw_ai::packages::{PackageCtx, PackageExtra, directive};
-use sf_ai::{DirectiveDone, DirectiveEnd, DirectiveId, DirectiveKind, DirectiveSource, DirectiveStack, GameTime};
-use sf_ai_bevy::{AiActor, AiDirectives, AiLogical};
-use sf_character_bevy::{Character, CharacterPlacement};
-use sf_controller_bevy::Mover;
-use sf_ids::ActorKey;
-use sf_records::RecordId;
-use sf_sky_bevy::GameClock;
-use sf_world::Location;
+use ol_ai::{DirectiveDone, DirectiveEnd, DirectiveId, DirectiveKind, DirectiveSource, DirectiveStack, GameTime};
+use ol_ai_bevy::{AiActor, AiDirectives, AiLogical};
+use ol_character_bevy::{Character, CharacterPlacement};
+use ol_controller_bevy::Mover;
+use ol_ids::ActorKey;
+use ol_records::RecordId;
+use ol_sky_bevy::GameClock;
+use ol_world::Location;
 use tes3::esp::AiPackage;
 
 use crate::directive_drive::{DirectiveDrive, follow_renewals};
@@ -266,7 +266,7 @@ pub(crate) fn apply_script_pushes(
 /// `FixedUpdate`, after the directive drive: a character that just died runs no package any more
 /// (`GetCurrentAIPackage` reads -1; `OpenMW` `OpGetCurrentAIPackage`, `aiextensions.cpp` @ 5f3aafb
 /// 403-422). Its done flag stays as it was (`OpGetAiPackageDone`, :181-195, reads it whatever the
-/// death). A dead body is [`sf_controller_bevy::Held`], so [`sf_controller_bevy::Dormant`]: the
+/// death). A dead body is [`ol_controller_bevy::Held`], so [`ol_controller_bevy::Dormant`]: the
 /// drive never sets its last package again.
 #[allow(clippy::needless_pass_by_value)]
 pub(crate) fn clear_dead_runs(died: Query<&AiActor, Added<Dead>>, runs: Option<ResMut<AiRuns>>) {

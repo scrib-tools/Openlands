@@ -18,7 +18,7 @@
 //! is left unchanged.
 
 use glam::{Affine3A, Mat3, Mat4};
-use sf_model::{FormatError, MAX_INFLUENCES, SkinVertex};
+use ol_model::{FormatError, MAX_INFLUENCES, SkinVertex};
 
 use crate::assemble::{AssemblyPart, DecodedPart};
 use crate::smooth::{GuardReport, SkinSurface, SmoothSettings, bind_palette, blend_seam_normals, guard_seams, skinning_matrices, smooth_body};

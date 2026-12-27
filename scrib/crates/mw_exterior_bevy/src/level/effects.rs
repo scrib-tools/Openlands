@@ -1,4 +1,4 @@
-//! A level's `effects` (superfargoth test-levels.md "Effects"): a stand with its name for every particle effect that is loaded,
+//! A level's `effects` (openlands test-levels.md "Effects"): a stand with its name for every particle effect that is loaded,
 //! each played again and again. The effects are the library's ([`FxLibrary`]), so a new file is a new stand, in a dev build at once.
 //!
 //! - **Stands** ([`arrange`]): laid out by id once the level's root is there, and anew whenever the library changes.
@@ -11,16 +11,16 @@
 //! - **Kit value** `fx-load`: what runs now ([`FxStats`]).
 
 use bevy::prelude::*;
-use sf_coords::WorldPos;
-use sf_fx_bevy::sf_fx::{EffectDef, Facing, Spawn};
-use sf_fx_bevy::{FxLibrary, FxPlace, FxRequest, FxStats, PlayFx};
-use sf_level::{EffectStands, Level, Material, Shape};
-use sf_records::RecordId;
-use sf_scenekit_bevy::KitAppExt;
-use sf_scenekit_bevy::sf_scenekit::KitValue;
-use sf_world::WorldspaceId;
-use sf_world_bevy::big_space::prelude::CellCoord;
-use sf_world_bevy::{WorldspaceRegistry, to_grid};
+use ol_coords::WorldPos;
+use ol_fx_bevy::ol_fx::{EffectDef, Facing, Spawn};
+use ol_fx_bevy::{FxLibrary, FxPlace, FxRequest, FxStats, PlayFx};
+use ol_level::{EffectStands, Level, Material, Shape};
+use ol_records::RecordId;
+use ol_scenekit_bevy::KitAppExt;
+use ol_scenekit_bevy::ol_scenekit::KitValue;
+use ol_world::WorldspaceId;
+use ol_world_bevy::big_space::prelude::CellCoord;
+use ol_world_bevy::{WorldspaceRegistry, to_grid};
 
 /// How high the letters of a name are, how far under the stand's top and how far before its face: clear of the particles.
 const NAME_M: f32 = 0.16; // tunables: const (layout: label in a test level)
@@ -165,7 +165,7 @@ fn carry(time: Res<Time>, rounds: Res<Rounds>, mut carriers: Query<(&mut Carrier
 }
 
 /// Each effect's name on its stand, facing the camera.
-fn draw_names(mut gizmos: Gizmos, cameras: Query<(&Camera, &GlobalTransform), Without<sf_view_bevy::Offscreen>>, stands: Query<(&EffectStand, &GlobalTransform)>) {
+fn draw_names(mut gizmos: Gizmos, cameras: Query<(&Camera, &GlobalTransform), Without<ol_view_bevy::Offscreen>>, stands: Query<(&EffectStand, &GlobalTransform)>) {
     let Some((_, camera)) = cameras.iter().find(|(c, _)| c.is_active) else { return };
     for (stand, foot) in &stands {
         let at = foot.translation() + Vec3::new(0.0, stand.size.y - NAME_UNDER_TOP_M, 0.5 * stand.size.z + NAME_BEFORE_FACE_M);

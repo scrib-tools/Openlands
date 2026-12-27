@@ -1,4 +1,4 @@
-//! Ring planner (spec `superfargoth/docs/specs/big-world-rendering.md` "Data flow", step 1): keeps the tiles around
+//! Ring planner (spec `openlands/docs/specs/big-world-rendering.md` "Data flow", step 1): keeps the tiles around
 //! the viewer resident, with hysteresis so a viewer pacing over a tile edge does not reload it.
 //!
 //! A tile enters when the ground distance from the viewer to its square ([`TileKey::distance_to`]) is at most

@@ -1,14 +1,14 @@
 //! effects.md "Tests" for E1: lifecycle, stacking, absorb, resist, determinism. Exact assertions
 //! on a small stat table, synthetic defs and [`TestRules`]; the host is a loop over
-//! `sf_stats::apply` per emitted op.
+//! `ol_stats::apply` per emitted op.
 
 // Exact float assertions are the point (CONTRIBUTING "Tests": logic and data are exact).
 #![allow(clippy::float_cmp)]
 
 use std::collections::BTreeMap;
 
-use sf_records::RecordId;
-use sf_stats::{
+use ol_records::RecordId;
+use ol_stats::{
     ActorKey, ApplyCtx, Inputs, Layer, Rebase, Role, Rules, Settle, Sheet, StatDef, StatIdx, StatKind, StatOp, StatOwner,
     StatTable, TestModel,
 };
@@ -116,9 +116,9 @@ impl World {
                 StatOp::SetBase { stat: MANA, value: 100.0 },
             ];
             let inputs = Inputs::default();
-            let cause = sf_stats::Cause { kind: sf_stats::CauseKind::Debug, source: None, tick: 0 };
+            let cause = ol_stats::Cause { kind: ol_stats::CauseKind::Debug, source: None, tick: 0 };
             let ctx = ApplyCtx { owner, cause, inputs: &inputs };
-            assert_eq!(sf_stats::apply(&stats, &rules, &mut s, &init, &ctx, &mut Vec::new()), 0);
+            assert_eq!(ol_stats::apply(&stats, &rules, &mut s, &init, &ctx, &mut Vec::new()), 0);
             s.settle(&stats, &rules, &inputs, Settle::NewCharacter);
             sheets.insert(owner, s);
         }
@@ -142,7 +142,7 @@ impl World {
         for (owner, op, cause) in &out.stat_ops {
             let sheet = self.sheets.get_mut(owner).unwrap();
             let ctx = ApplyCtx { owner: *owner, cause: *cause, inputs: &inputs };
-            assert_eq!(sf_stats::apply(&self.stats, &self.rules, sheet, std::slice::from_ref(op), &ctx, &mut Vec::new()), 0);
+            assert_eq!(ol_stats::apply(&self.stats, &self.rules, sheet, std::slice::from_ref(op), &ctx, &mut Vec::new()), 0);
         }
         self.events.extend(out.events.iter().cloned());
         self.out = out;
@@ -173,11 +173,11 @@ impl World {
     /// Sets a pool's current directly (spending it), outside any effect.
     fn set_current(&mut self, owner: StatOwner, pool: StatIdx, value: f32) {
         let inputs = Inputs::default();
-        let cause = sf_stats::Cause { kind: sf_stats::CauseKind::Debug, source: None, tick: self.tick };
+        let cause = ol_stats::Cause { kind: ol_stats::CauseKind::Debug, source: None, tick: self.tick };
         let ctx = ApplyCtx { owner, cause, inputs: &inputs };
         let op = StatOp::PoolSetCurrent { pool, value };
         let sheet = self.sheets.get_mut(&owner).unwrap();
-        assert_eq!(sf_stats::apply(&self.stats, &self.rules, sheet, &[op], &ctx, &mut Vec::new()), 0);
+        assert_eq!(ol_stats::apply(&self.stats, &self.rules, sheet, &[op], &ctx, &mut Vec::new()), 0);
     }
 
     fn pool(&self, owner: StatOwner, idx: StatIdx) -> (f32, f32) {
@@ -398,10 +398,10 @@ fn non_recastable_refuses_while_active() {
 fn absorb_gives_two_owners_one_cause() {
     let mut w = World::new();
     let inputs = Inputs::default();
-    let cause = sf_stats::Cause { kind: sf_stats::CauseKind::Debug, source: None, tick: 0 };
+    let cause = ol_stats::Cause { kind: ol_stats::CauseKind::Debug, source: None, tick: 0 };
     let ctx = ApplyCtx { owner: CASTER, cause, inputs: &inputs };
     let hurt = [StatOp::PoolSetCurrent { pool: HEALTH, value: 50.0 }];
-    sf_stats::apply(&w.stats, &w.rules, w.sheets.get_mut(&CASTER).unwrap(), &hurt, &ctx, &mut Vec::new());
+    ol_stats::apply(&w.stats, &w.rules, w.sheets.get_mut(&CASTER).unwrap(), &hurt, &ctx, &mut Vec::new());
     w.run(&[cast("leech", smallvec![entry("absorb_health", 8.0, 1.0)])]);
     w.step();
     assert_eq!((w.current(TARGET, HEALTH), w.current(CASTER, HEALTH)), (98.0, 52.0));

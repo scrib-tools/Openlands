@@ -1,7 +1,7 @@
-// superfargoth patch (own, GI): DDGI probe-volume sampling (Majercik et al. 2019, "Dynamic
+// openlands patch (own, GI): DDGI probe-volume sampling (Majercik et al. 2019, "Dynamic
 // Diffuse Global Illumination with Ray-Traced Irradiance Fields", JCGT 8(2)), written from the
-// paper. The atlases come from superfargoth sf_gi_bevy (probe_update.wesl); the octahedral
-// mapping, tile layout and Chebyshev weight mirror superfargoth sf_gi::ddgi (tested there).
+// paper. The atlases come from openlands ol_gi_bevy (probe_update.wesl); the octahedral
+// mapping, tile layout and Chebyshev weight mirror openlands ol_gi::ddgi (tested there).
 
 import package::render::mesh_view_bindings::{
     gi_probe_irradiance_atlas,
@@ -14,7 +14,7 @@ fn gi_sign_not_zero(v: vec2<f32>) -> vec2<f32> {
     return select(vec2(-1.0), vec2(1.0), v >= vec2(0.0));
 }
 
-// Octahedral encoding of a unit direction to [-1, 1]^2 (sf_gi::oct_encode).
+// Octahedral encoding of a unit direction to [-1, 1]^2 (ol_gi::oct_encode).
 fn gi_oct_encode(n: vec3<f32>) -> vec2<f32> {
     let p = n.xy / (abs(n.x) + abs(n.y) + abs(n.z));
     if (n.z < 0.0) {
@@ -23,7 +23,7 @@ fn gi_oct_encode(n: vec3<f32>) -> vec2<f32> {
     return p;
 }
 
-// Atlas UV of octahedral point `oct` in probe `c`'s tile (sf_gi::AtlasLayout::uv).
+// Atlas UV of octahedral point `oct` in probe `c`'s tile (ol_gi::AtlasLayout::uv).
 fn gi_atlas_uv(c: vec3<u32>, oct: vec2<f32>, inner: f32, atlas_size: vec2<f32>) -> vec2<f32> {
     let tile = vec2<f32>(vec2(c.x + gi_probe_volume.dims.x * c.y, c.z));
     let texel = tile * (inner + 2.0) + 1.0 + (oct * 0.5 + 0.5) * inner;

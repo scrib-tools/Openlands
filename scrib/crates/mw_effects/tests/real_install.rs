@@ -7,8 +7,8 @@
 use std::collections::BTreeMap;
 
 use mw_effects::{MapNote, MwEffectGmst, MwEffects, effect_index, effect_key, effect_name, map_potion, map_spell};
-use sf_effects::{Archetype, StatTarget};
-use sf_stats::StatKey;
+use ol_effects::{Archetype, StatTarget};
+use ol_stats::StatKey;
 use mw_install::MorrowindInstall;
 use tes3::esp::{Alchemy, MagicEffect, ObjectFlags, Plugin, Spell, TES3Object};
 

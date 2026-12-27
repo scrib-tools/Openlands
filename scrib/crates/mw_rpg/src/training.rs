@@ -1,4 +1,4 @@
-//! Morrowind training on `sf_rpg::service`'s list path (services-adapter.md "Training", slice
+//! Morrowind training on `ol_rpg::service`'s list path (services-adapter.md "Training", slice
 //! A3): the trainer's three best skills as priced rows ([`training_entries`]), the purchase
 //! re-checked now ([`training_purchase`]) and its effects, and the game clock advance the 2
 //! hours of training make ([`advance_calendar`]). [`crate::MwServiceRules`] calls these for
@@ -31,11 +31,11 @@
 //! first and says nothing).
 
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
-use sf_rpg::service::{
+use ol_records::RecordId;
+use ol_rpg::service::{
     EntryDetail, EntryId, EntryRefusal, EntryState, LabelRef, ServiceEffect, ServiceEntry,
 };
-use sf_stats::Sheet;
+use ol_stats::Sheet;
 use smallvec::SmallVec;
 
 use mw_stats::{MwGmst, MwTable, SKILLS};

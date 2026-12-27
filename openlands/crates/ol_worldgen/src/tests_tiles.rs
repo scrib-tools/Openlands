@@ -297,9 +297,9 @@ fn measure_tile_time_per_level_on_v3() {
         println!("no guide at {}: skipped", dir.display());
         return;
     }
-    // `SF_TWIN=1`: on the CPU twin's own pool (`twin_threads`), as a GPU-filled world generates its query tiles.
+    // `OL_TWIN=1`: on the CPU twin's own pool (`twin_threads`), as a GPU-filled world generates its query tiles.
     let t = GuideTiles::open(&dir, WorldspaceId::new("worldgen")).unwrap();
-    let t = if std::env::var_os("SF_TWIN").is_some() { t.with_twin_pool().unwrap() } else { t };
+    let t = if std::env::var_os("OL_TWIN").is_some() { t.with_twin_pool().unwrap() } else { t };
     let [sx, _, sz] = t.summit();
     println!("summit ({sx:.0}, {sz:.0}), threads {}", rayon::current_num_threads());
     for level in 0u8..10 {
@@ -366,7 +366,7 @@ fn pctl(v: &mut [f64], q: f64) -> f64 {
     v[((v.len() - 1) as f64 * q).round() as usize]
 }
 
-/// The decoupled shading's parameters as `sf_terrain_bevy` sets them by default (`shade_params`: cover = the
+/// The decoupled shading's parameters as `ol_terrain_bevy` sets them by default (`shade_params`: cover = the
 /// 256-texel half window less the 16-sample snap, the curvature taps' reach at level 0 and 2 texels of margin;
 /// `terrain.shade.blend_texels`; `terrain.cliff.curvature_scale_m`), mirrored here (that crate is Bevy's).
 const SHADE_COVER_TEXELS: f64 = 234.0;
@@ -374,7 +374,7 @@ const SHADE_BLEND_TEXELS: f64 = 48.0;
 const SHADE_CURVATURE_SCALE_M: f64 = 2.0;
 
 /// The GPU's level-`l` normal at (x, z), mirrored: central differences one lattice step apart at the level's
-/// lattice nodes (`sf_terrain::clipmap::fill_normals`; unquantized here, the GPU keeps 8 bits), bilinear between
+/// lattice nodes (`ol_terrain::clipmap::fill_normals`; unquantized here, the GPU keeps 8 bits), bilinear between
 /// the nodes as the filtered sampler (`common.wesl` `normal_at_level`), Y rebuilt.
 fn lattice_normal(t: &GuideTiles, x: f64, z: f64, l: u8) -> [f64; 3] {
     let s = 0.5 * f64::from(1u32 << l);
@@ -426,8 +426,8 @@ fn shade_level_at(d: f64) -> (u8, f64) {
 /// LOD-pop diagnosis (wg-lodpop, 2026-11-22): at each CDLOD switch (LOD `l` hands over to `l + 1` at
 /// `CdlodSettings::range(l)`), how much the rendered surface changes (metres, and pixels at that distance for
 /// 1440 rows at a 70° vertical FOV), and how the per-level shading inputs change (normal, cliff rock weight,
-/// crevice darkening). Three areas of the guide `SF_GUIDE` (default `x10s`; area A and C positions, or
-/// `SF_AREAS=x,z;x,z;...`), gully-only (sharp scale 0) and with the sharp operators (1). Points inside stamps
+/// crevice darkening). Three areas of the guide `OL_GUIDE` (default `x10s`; area A and C positions, or
+/// `OL_AREAS=x,z;x,z;...`), gully-only (sharp scale 0) and with the sharp operators (1). Points inside stamps
 /// are left out (stamps carry no runtime detail).
 #[test]
 #[ignore = "measurement: height/normal/crevice change at each CDLOD level switch (wg-lodpop)"]
@@ -439,19 +439,19 @@ fn shade_level_at(d: f64) -> (u8, f64) {
     clippy::type_complexity
 )]
 fn measure_lod_switch_error() {
-    let guide = std::env::var("SF_GUIDE").unwrap_or_else(|_| "x10s".into());
+    let guide = std::env::var("OL_GUIDE").unwrap_or_else(|_| "x10s".into());
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../target/worldgen").join(&guide);
     if !dir.join("meta.json").exists() {
         println!("no guide at {}: skipped", dir.display());
         return;
     }
     let base = GuideTiles::open(&dir, WorldspaceId::new("worldgen")).unwrap();
-    let cdlod = sf_terrain::cdlod::CdlodSettings::default();
+    let cdlod = ol_terrain::cdlod::CdlodSettings::default();
     let focal_px = 720.0 / 35f64.to_radians().tan();
     let [sx, _, sz] = base.summit();
     // Engine (x, z): x east, z south. Area B: 4 km south of the guide's summit.
     let mut areas = vec![(-2926.0, 2048.0), (sx, sz + 4000.0), (4000.0, 7000.0)];
-    if let Ok(s) = std::env::var("SF_AREAS") {
+    if let Ok(s) = std::env::var("OL_AREAS") {
         areas = s
             .split(';')
             .filter_map(|p| p.split_once(',').map(|(a, b)| (a.trim().parse().unwrap(), b.trim().parse().unwrap())))
@@ -466,8 +466,8 @@ fn measure_lod_switch_error() {
         // From the runtime parameters explicitly (not the open default), so both arms exist whatever it is.
         let prm = FilterParams { octaves: base.settings().runtime_octaves, ..FilterParams::default().with_sharp_defaults() };
         let mut prm = prm.with_sharp_scale(sharp);
-        // `SF_ONLY=strata|rock|ridge`: that sharp operator alone (the others at 0), to attribute the change.
-        match std::env::var("SF_ONLY").as_deref() {
+        // `OL_ONLY=strata|rock|ridge`: that sharp operator alone (the others at 0), to attribute the change.
+        match std::env::var("OL_ONLY").as_deref() {
             Ok("strata") => (prm.rock_amp_m, prm.ridge_amp_m) = (0.0, 0.0),
             Ok("rock") => (prm.strata_amp_m, prm.ridge_amp_m) = (0.0, 0.0),
             Ok("ridge") => (prm.strata_amp_m, prm.rock_amp_m) = (0.0, 0.0),
@@ -696,7 +696,7 @@ fn measure_lod_switch_error() {
 /// past its high slope carry no gully offset at all, and a name that isn't per-world is refused.
 #[test]
 fn steep_fade_is_per_world_and_off_when_absent() {
-    let dir = std::env::temp_dir().join(format!("sf_worldgen_steep_fade_{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ol_worldgen_steep_fade_{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let absent = world_filter(&dir).unwrap();

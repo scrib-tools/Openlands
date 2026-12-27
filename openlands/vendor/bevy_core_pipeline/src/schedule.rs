@@ -72,7 +72,7 @@ impl Core3d {
     }
 }
 
-// superfargoth patch (#26149)
+// openlands patch (#26149)
 /// Schedule label for rendering the shadow maps of point and spot lights.
 ///
 /// Point and spot light shadow views aren't associated with a camera, so each of
@@ -150,7 +150,7 @@ struct CameraWindows(EntityHashSet);
 #[reflect(from_reflect = false)]
 pub struct RootNonCameraView(#[reflect(ignore)] pub InternedScheduleLabel);
 
-// superfargoth patch (#26161)
+// openlands patch (#26161)
 pub use bevy_render::view::SkipRootViewRendering;
 
 /// The default entry point for camera driven rendering added to the root [`bevy_render::renderer::RenderGraph`]
@@ -250,7 +250,7 @@ pub fn camera_driver(
                 let Some(root_view) = world.get::<RootNonCameraView>(auxiliary_view_entity) else {
                     continue;
                 };
-                // superfargoth patch (#26161)
+                // openlands patch (#26161)
                 if world
                     .get::<SkipRootViewRendering>(auxiliary_view_entity)
                     .is_some()
@@ -304,7 +304,7 @@ impl Display for RootView {
 
 pub(crate) fn submit_pending_command_buffers(
     world: &mut World,
-    // superfargoth patch (own, CW-5b submit counters): + `RenderDevice` for the opt-in poll
+    // openlands patch (own, CW-5b submit counters): + `RenderDevice` for the opt-in poll
     state: &mut SystemState<(
         ResMut<PendingCommandBuffers>,
         Res<RenderQueue>,
@@ -319,9 +319,9 @@ pub(crate) fn submit_pending_command_buffers(
     if buffers.peek().is_some() {
         #[cfg(feature = "trace")]
         let _span = info_span!("queue_submit", count = buffer_count).entered();
-        // superfargoth patch (own, CW-5b submit counters): wgpu's deferred housekeeping out of the timed submit
+        // openlands patch (own, CW-5b submit counters): wgpu's deferred housekeeping out of the timed submit
         bevy_render::renderer::encode_timing::poll_if_enabled(&device);
-        // superfargoth patch (own, M3 encode timers)
+        // openlands patch (own, M3 encode timers)
         let timer = bevy_render::renderer::encode_timing::start();
         queue.submit(buffers);
         if let Some((hook, start)) = timer {

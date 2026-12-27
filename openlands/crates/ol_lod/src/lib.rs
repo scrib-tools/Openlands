@@ -2,8 +2,8 @@
 //! proxies (merge + simplify), octahedral impostors, light batches, and
 //! (feature `bake`) the `lod.*` bake steps.
 //!
-//! Bevy-free. `sf_lod_bevy` loads node blobs and draws them; the
-//! streaming scheduler (`sf_world`) decides residency. Visibility between
+//! Bevy-free. `ol_lod_bevy` loads node blobs and draws them; the
+//! streaming scheduler (`ol_world`) decides residency. Visibility between
 //! levels uses lead bands ([`levels`]): a coarser node is fully drawn
 //! before any finer one fades out, so there are never holes.
 //! Spec: `docs/specs/far-field.md`.

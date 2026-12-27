@@ -1,8 +1,8 @@
-// sf_groundcover_bevy: the groundcover main pass (groundcover.md "Renderers", GC-2; `GroundcoverMaterial`,
+// ol_groundcover_bevy: the groundcover main pass (groundcover.md "Renderers", GC-2; `GroundcoverMaterial`,
 // `MaterialExtension::{vertex_shader, fragment_shader}`).
 //
 // Vertex: Bevy's `bevy_pbr` `render/mesh.wesl` `vertex` (Bevy 0.20.0 as vendored in
-// `superfargoth/vendor/bevy_pbr/src/render/mesh.wesl` l.33-98) without skinning and morph targets
+// `openlands/vendor/bevy_pbr/src/render/mesh.wesl` l.33-98) without skinning and morph targets
 // (groundcover models are static cards), plus the dithered fade (a scale about the instance root) and the
 // wind bend on the world position. RE-SYNC on every Bevy update.
 //

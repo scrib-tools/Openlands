@@ -2,17 +2,17 @@
 //! counts, rebuild counts, the `nav.links` line, which links a route takes.
 //!
 //! Spaces: exterior `e`, interiors `a` and `b`. Links: `ea` (e-a), `ab` (a-b), `eb` (one-way
-//! b -> e). The host resource is a local stand-in shaped like `sf_world_bevy::DoorLinks`.
+//! b -> e). The host resource is a local stand-in shaped like `ol_world_bevy::DoorLinks`.
 
 use bevy::MinimalPlugins;
 use bevy_app::App;
 use bevy_ecs::prelude::*;
 use glam::{IVec3, Vec2, Vec3};
-use sf_console_bevy::sf_console::Level;
-use sf_console_bevy::{ConsolePlugin, ConsoleSubmit, DevConsole};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_nav::{DoorState, RouteRules, WorldRoute};
-use sf_world::{DoorLink, LinkEnd, LinkId, Location, WorldspaceId};
+use ol_console_bevy::ol_console::Level;
+use ol_console_bevy::{ConsolePlugin, ConsoleSubmit, DevConsole};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_nav::{DoorState, RouteRules, WorldRoute};
+use ol_world::{DoorLink, LinkEnd, LinkId, Location, WorldspaceId};
 
 use crate::{
     NavDoorStates, NavLinkRules, NavPlugin, NavWorldGraph, NavWorldGraphPlugin, NavWorldGraphStats,

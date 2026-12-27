@@ -7,11 +7,11 @@ use bevy::input::ButtonState;
 use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
-use sf_ui_css::{UiCssReport, UiCssState};
-use sf_ui_screens::demo::clip::shown_texts;
-use sf_mods::Profile;
-use sf_ui::setup_parts::PartState;
-use sf_ui_screens::{SetupPage, StartAct, StartIntent, StartPageEvent, StartPageModel};
+use ol_ui_css::{UiCssReport, UiCssState};
+use ol_ui_screens::demo::clip::shown_texts;
+use ol_mods::Profile;
+use ol_ui::setup_parts::PartState;
+use ol_ui_screens::{SetupPage, StartAct, StartIntent, StartPageEvent, StartPageModel};
 
 use super::*;
 use crate::first_start::tests::{Machine, words};
@@ -155,7 +155,7 @@ impl Player {
 
     fn page_of(&self, plan: SetupPlan, profile: &str, own: &str) -> (App, SetupEnded) {
         let selection = Selection { user_data: Some(self.0.path().to_path_buf()), profile: profile.into() };
-        let own = vec![OverrideSet { origin: "own".into(), overrides: sf_tunables_bevy::overrides::parse_file(own).unwrap() }];
+        let own = vec![OverrideSet { origin: "own".into(), overrides: ol_tunables_bevy::overrides::parse_file(own).unwrap() }];
         let (mut app, ended) = app_of(|app| page_over(app, plan, selection, UiLocalizer(words()), "0.4.2", &own));
         app.update();
         (app, ended)
@@ -198,7 +198,7 @@ fn the_start_page_is_there_before_the_content_is_read_and_goes_through_prepare_t
         (0..5).for_each(|_| app.update());
         assert!(model(&mut app).busy);
         let text = said(&mut app);
-        for word in ["Bevyrrowind", "0.4.2", "Checking what is there", "Quit"] {
+        for word in ["Scrib", "0.4.2", "Checking what is there", "Quit"] {
             assert!(text.contains(word), "no `{word}` in:\n{text}");
         }
     }
@@ -245,7 +245,7 @@ fn a_start_page_without_the_game_asks_for_its_folder_over_the_page() {
     page_until(&mut app, |m| m.trouble.is_some());
     assert!(model(&mut app).trouble.unwrap().contains("choose the Morrowind folder first"));
     let screen = app.world_mut().query_filtered::<Entity, With<SetupScreen>>().single(app.world()).unwrap();
-    app.world_mut().write_message(sf_ui_screens::SetupScreenEvent { screen, intent: sf_ui_screens::SetupIntent::Take(machine.at("game")) });
+    app.world_mut().write_message(ol_ui_screens::SetupScreenEvent { screen, intent: ol_ui_screens::SetupIntent::Take(machine.at("game")) });
     page_until(&mut app, |m| !m.busy && !m.mods.locked && m.trouble.is_none());
     assert_eq!(rows(&model(&mut app)), [("lamp", true), ("rope", true)]);
     assert_eq!(ended.get(), None);
@@ -273,7 +273,7 @@ fn the_start_page_saves_the_mods_into_this_starts_profile_alone() {
     intend(&mut app, StartIntent::SaveMods);
     page_until(&mut app, |m| !m.busy && !m.mods.changed);
     let saved = Profile::load(player.profile("night")).unwrap();
-    let ids: Vec<_> = saved.enabled.iter().map(sf_mods::ModId::as_str).collect();
+    let ids: Vec<_> = saved.enabled.iter().map(ol_mods::ModId::as_str).collect();
     assert_eq!(ids, ["mw", "morrowind.esm", "morrowind-data", "morrowind-weather", "lamp"]);
     for name in ["default", "day"] {
         assert_eq!(std::fs::read_to_string(player.profile(name)).unwrap(), own, "{name}");

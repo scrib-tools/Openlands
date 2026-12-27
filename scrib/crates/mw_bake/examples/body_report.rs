@@ -4,11 +4,11 @@
 //! REPA, carryable LIGH), and reports shape kinds, hull vertex counts,
 //! decomposition pieces, the mass range and the step's time. Merges the
 //! products into the profile manifest. `items.check` needs the world index:
-//! `bevyrrowind bake` runs it and prints its report.
+//! `scrib bake` runs it and prints its report.
 //!
 //! `cargo run --release -p mw_bake --example body_report [-- <Morrowind folder>]`
 //!
-//! `SF_BODY_CACHE=<dir>` bakes into a scratch store instead (a cold first
+//! `OL_BODY_CACHE=<dir>` bakes into a scratch store instead (a cold first
 //! bake of models plus bodies).
 
 use std::sync::Arc;
@@ -16,8 +16,8 @@ use std::time::Instant;
 
 use mw_bake::VfsInputs;
 use mw_install::MorrowindInstall;
-use sf_bake::Store;
-use sf_vfs::Vfs;
+use ol_bake::Store;
+use ol_vfs::Vfs;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let started = Instant::now();
@@ -25,7 +25,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (install, _) = MorrowindInstall::detect(explicit.as_deref())?;
     let vfs = mw_vfs::mount_install(&install, Vfs::builder())?.vfs;
     let content = mw_records::load(&vfs, &install.game_files())?;
-    let root = match std::env::var_os("SF_BODY_CACHE") {
+    let root = match std::env::var_os("OL_BODY_CACHE") {
         Some(dir) => std::path::PathBuf::from(dir),
         None => mw_bake::default_cache_root().ok_or("no cache root")?,
     };
@@ -54,9 +54,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mesh = models_report.steps.get("mesh.cook").copied().unwrap_or_default();
     println!("load {loaded:.2?}; item models {models_time:.2?} (mesh.cook built {} hit {})", mesh.built, mesh.hits);
     print!("{report}");
-    // `SF_ITEMS_CELL="<interior cell>"`: that cell's items with their
+    // `OL_ITEMS_CELL="<interior cell>"`: that cell's items with their
     // `items.check` result and the items' bounds (spot checks, scene cameras).
-    if let Ok(cell) = std::env::var("SF_ITEMS_CELL") {
+    if let Ok(cell) = std::env::var("OL_ITEMS_CELL") {
         let ws = mw_world::ids::interior(&cell);
         let items = mw_bake::body::worldspace_items(&store, &saved, &ws);
         let (mut lo, mut hi) = ([f64::MAX; 3], [f64::MIN; 3]);
@@ -72,10 +72,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         println!("{cell}: {} items, bounds {lo:.2?} .. {hi:.2?}", items.len());
-        // `SF_ITEMS_NEAR="x,y,z"`: the cell's other placements whose origin is
+        // `OL_ITEMS_NEAR="x,y,z"`: the cell's other placements whose origin is
         // within 3 m of that point, with their collision mesh (triangles and
         // bounds): what an unsupported item should have rested on.
-        if let Some(near) = std::env::var("SF_ITEMS_NEAR").ok().and_then(|s| parse_point(&s)) {
+        if let Some(near) = std::env::var("OL_ITEMS_NEAR").ok().and_then(|s| parse_point(&s)) {
             statics_near(&store, &saved, &ws, near);
         }
     }
@@ -87,20 +87,20 @@ fn parse_point(s: &str) -> Option<[f64; 3]> {
     (v.len() == 3).then(|| [v[0], v[1], v[2]])
 }
 
-fn statics_near(store: &Store, manifest: &sf_bake::Manifest, ws: &sf_world::WorldspaceId, near: [f64; 3]) {
+fn statics_near(store: &Store, manifest: &ol_bake::Manifest, ws: &ol_world::WorldspaceId, near: [f64; 3]) {
     let prefix = format!("{}/", ws.as_str());
     let read = |step: &str, subject: &str| manifest.get(step, subject).and_then(|d| store.get(&d).ok());
-    for key in manifest.products.keys().filter(|k| k.step == sf_world::bake::PAGE_STEP && k.subject.starts_with(&prefix)) {
-        let Some(Ok(page)) = read(&key.step, &key.subject).map(|b| sf_world::IndexPage::from_bytes(&b)) else { continue };
+    for key in manifest.products.keys().filter(|k| k.step == ol_world::bake::PAGE_STEP && k.subject.starts_with(&prefix)) {
+        let Some(Ok(page)) = read(&key.step, &key.subject).map(|b| ol_world::IndexPage::from_bytes(&b)) else { continue };
         for p in page.cells.iter().flat_map(|c| c.placements.iter().map(|p| &p.placement)) {
             let pos = p.transform.pos.to_f64().to_array();
             let d = (0..3).map(|i| (pos[i] - near[i]).powi(2)).sum::<f64>().sqrt();
-            let Some(model) = p.model.as_ref().map(sf_vfs::VfsPath::as_str) else { continue };
+            let Some(model) = p.model.as_ref().map(ol_vfs::VfsPath::as_str) else { continue };
             if d > 3.0 {
                 continue;
             }
-            let mesh = read(sf_controller::steps::COLLISION_COOK, model)
-                .and_then(|b| sf_controller::CollisionMesh::from_bytes(&b).ok());
+            let mesh = read(ol_controller::steps::COLLISION_COOK, model)
+                .and_then(|b| ol_controller::CollisionMesh::from_bytes(&b).ok());
             let info = mesh.map_or_else(
                 || "no collision.cook".to_owned(),
                 |m| {

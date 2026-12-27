@@ -1,4 +1,4 @@
-// What the player can do in a fight (fields: superfargoth/crates/sf_combat/src/sheet.rs `SheetDef`, `MoveDef`, `HitDef`). One
+// What the player can do in a fight (fields: openlands/crates/ol_combat/src/sheet.rs `SheetDef`, `MoveDef`, `HitDef`). One
 // more way to fight is one more file here, named by its `id` in records/creatures.ron. Times in seconds from a move's start.
 (
     id: "stick",

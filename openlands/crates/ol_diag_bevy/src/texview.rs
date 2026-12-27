@@ -8,7 +8,7 @@
 //!   pair): a closure over the render world that returns this frame's view. The viewer calls it
 //!   only while that name is shown, so a registration costs nothing per frame.
 //!
-//! The viewer (`sf_texview_bevy`, console `tex`) is a separate dev plugin: without it the
+//! The viewer (`ol_texview_bevy`, console `tex`) is a separate dev plugin: without it the
 //! registry is a list of names and nothing runs.
 //!
 //! ```ignore

@@ -1,7 +1,7 @@
-// The ready-made human in words a person understands (`superfargoth/docs/specs/human-measures.md`, code `sf_human::measures`).
+// The ready-made human in words a person understands (`openlands/docs/specs/human-measures.md`, code `ol_human::measures`).
 //
 // One more slider needs a row here or in a mod: what it changes, what it holds. One more thing to measure: a `sf.human.measure`. One more ready
-// person: a `sf.human.preset`. Then the sliders are fitted again (`cargo run -p sf_human --release --example human_sliders -- <model>`); a person needs no fitting.
+// person: a `sf.human.preset`. Then the sliders are fitted again (`cargo run -p ol_human --release --example human_sliders -- <model>`); a person needs no fitting.
 // What the player reads belongs to the game's text files, by id.
 //
 // "Spread" = one standard deviation among people, both sexes counted alike. ANSUR II = the US Army's survey of 2012 (4,082 men, 1,986 women, 17 to 58 years).

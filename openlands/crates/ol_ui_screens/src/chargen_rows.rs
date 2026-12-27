@@ -13,7 +13,7 @@ use bevy_ecs::prelude::*;
 use bevy_text::Justify;
 use bevy_ui::prelude::*;
 use bevy_ui_widgets::{Activate, SliderRange, SliderStep, SliderValue, ValueChange};
-use sf_ui_bevy::{ScreenStackRes, UiScreenRoot};
+use ol_ui_bevy::{ScreenStackRes, UiScreenRoot};
 
 use crate::chargen_screen::{ChargenBody, ChargenIntent, ChargenPart, ChargenScreen, ChargenScreenEvent, entry_row, half};
 use crate::kit::GAP;

@@ -1,4 +1,4 @@
-//! Lockpicks and probes in the player's hand (`LW11a` part 3; superfargoth `crime-locks.md` "The pick seam",
+//! Lockpicks and probes in the player's hand (`LW11a` part 3; openlands `crime-locks.md` "The pick seam",
 //! `crime-adapter.md` "Locks and traps (A5)").
 //!
 //! - **Rules** ([`sync_lock_rules`]): [`MwLockRules`] over the game's stat table and the host's bound tunables, rebuilt
@@ -22,16 +22,16 @@ use mw_interaction::data::{HOLDING_LOCKPICK, HOLDING_PROBE};
 use mw_rpg::{ATTR_HEALTH, MwSlot, item_health};
 use mw_rpg_bevy::dialogue::Rpg;
 use mw_rpg_bevy::item_use::PcEquip;
-use sf_crime::challenge::{ChallengeCatalog, ChallengeKindDef, ChallengeSlotDef};
-use sf_crime::{StatId, StatView, Tool};
-use sf_crime_bevy::{ChallengeKinds, CrimeHostRules, CrimeHostSettings, CrimeView, LockTools, ToolWorn};
-use sf_ids::PlayerId;
-use sf_interaction::TagId;
-use sf_interaction_bevy::InteractionUser;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{AttrValue, Holder, RpgCommand};
-use sf_stats_bevy::sf_stats::StatTable;
-use sf_stats_bevy::{StatTableRes, Stats};
+use ol_crime::challenge::{ChallengeCatalog, ChallengeKindDef, ChallengeSlotDef};
+use ol_crime::{StatId, StatView, Tool};
+use ol_crime_bevy::{ChallengeKinds, CrimeHostRules, CrimeHostSettings, CrimeView, LockTools, ToolWorn};
+use ol_ids::PlayerId;
+use ol_interaction::TagId;
+use ol_interaction_bevy::InteractionUser;
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{AttrValue, Holder, RpgCommand};
+use ol_stats_bevy::ol_stats::StatTable;
+use ol_stats_bevy::{StatTableRes, Stats};
 use tes3::esp::{Lockpick, Probe, Spell};
 
 use crate::MwCrimeRecords;
@@ -135,7 +135,7 @@ pub fn sync_lock_tools(
     {
         let read = sheet.view(&table.0);
         for id in [ids.agility, ids.luck, ids.security] {
-            stats.set(id, read.modified(sf_stats_bevy::sf_stats::StatIdx(id.0)));
+            stats.set(id, read.modified(ol_stats_bevy::ol_stats::StatIdx(id.0)));
         }
         stats.set(ids.fatigue, read.current(fatigue));
         stats.set(ids.fatigue_max, read.max(fatigue));

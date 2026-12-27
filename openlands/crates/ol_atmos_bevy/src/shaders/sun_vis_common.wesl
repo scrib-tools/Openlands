@@ -1,6 +1,6 @@
 // The sun-visibility pass (aerial-shadow.md "Architecture review", FG-12 A2; `sun_visibility.rs`):
 // its uniform, the uniform its consumers read, the sample distribution, the jitter and the
-// history clip. CPU twin: `sf_atmos::sun_visibility` (change both together).
+// history clip. CPU twin: `ol_atmos::sun_visibility` (change both together).
 
 import super::fog::Fog;
 
@@ -50,7 +50,7 @@ struct SunVisPass {
     // remainder; `render_sky` masks the same meters); 0: off, sky rays as before.
     sky_reach: f32,
     // The cloud layer's base and top (altitude, m: the envelope shell) and the cloud shadow map's
-    // mean past its edge (`sf_atmos::sun_visibility::cloud_term`).
+    // mean past its edge (`ol_atmos::sun_visibility::cloud_term`).
     cloud_base: f32,
     cloud_top: f32,
     cloud_mean: f32,
@@ -67,7 +67,7 @@ struct SunVisUse {
     sky: u32,
 };
 
-// Below this total weight a mean counts as no weight (lit): `sf_atmos::sun_visibility::MIN_WEIGHT`.
+// Below this total weight a mean counts as no weight (lit): `ol_atmos::sun_visibility::MIN_WEIGHT`.
 // tunables: const (maths: division guard)
 const MIN_WEIGHT: f32 = 1e-12;
 // Below this extinction a segment's weight is its linear limit (`atmo_segment`).
@@ -83,7 +83,7 @@ fn sample_distance(x: f32, reach: f32) -> f32 {
 }
 
 // Samples for a ray that stops at `reach` when a full `max_distance` ray takes `samples`: the full
-// ray's spacing, no tighter (`sf_atmos::sun_visibility::sample_count`).
+// ray's spacing, no tighter (`ol_atmos::sun_visibility::sample_count`).
 fn sample_count(samples: u32, reach: f32, max_distance: f32) -> u32 {
     let n = max(samples, 1u);
     if max_distance <= 0.0 || reach >= max_distance {
@@ -94,7 +94,7 @@ fn sample_count(samples: u32, reach: f32, max_distance: f32) -> u32 {
 
 // Where one pixel's march stops: (reach, end, 1 = `V_atmo` counts the lit remainder `reach..end`).
 // `geometry` false: a sky pixel; with `sky_reach` > 0 it reaches `sky_reach` and has no lit
-// atmosphere remainder (`sf_atmos::sun_visibility::ray_span`).
+// atmosphere remainder (`ol_atmos::sun_visibility::ray_span`).
 fn ray_span(geometry: bool, scene: f32, max_distance: f32, sky_reach: f32, sky_end: f32) -> vec3<f32> {
     if geometry {
         return vec3(min(scene, max_distance), scene, 1.0);
@@ -108,7 +108,7 @@ fn ray_span(geometry: bool, scene: f32, max_distance: f32, sky_reach: f32, sky_e
 // The cloud shadow's share of the sun at a sample: `map` the shadow map there, `edge` the sample's
 // light-plane offset from the camera in the map's half extents (at 1 and past it the repeating map
 // holds other columns: its mean), `height` the sample's altitude; above the layer's top the sun is
-// unshadowed, through the layer the shadow fades linearly (`sf_atmos::sun_visibility::cloud_term`).
+// unshadowed, through the layer the shadow fades linearly (`ol_atmos::sun_visibility::cloud_term`).
 fn cloud_term(map: f32, edge: f32, height: f32, base: f32, top: f32, mean: f32) -> f32 {
     let v = clamp(select(map, mean, edge >= 1.0), 0.0, 1.0);
     var above = select(0.0, 1.0, height >= base);
@@ -119,14 +119,14 @@ fn cloud_term(map: f32, edge: f32, height: f32, base: f32, top: f32, mean: f32) 
 }
 
 // This frame's jitter of half-resolution pixel `px` in [0, 1): R2 over the pixel, R1 over the
-// frame (Roberts 2018; `sf_atmos::sun_visibility::jitter`).
+// frame (Roberts 2018; `ol_atmos::sun_visibility::jitter`).
 fn sun_vis_jitter(px: vec2<u32>, frame: u32) -> f32 {
     let v = 0.5 + f32(px.x) * 0.7548777 + f32(px.y) * 0.5698403 + f32(frame % 4096u) * 0.618034;
     return fract(v);
 }
 
 // Clips `prev` to the box `lo..hi` along the line to its centre (Karis 2014; the froxels' rule,
-// `sf_atmos::sun_visibility::clip_history`).
+// `ol_atmos::sun_visibility::clip_history`).
 fn clip_history2(prev: vec2<f32>, lo: vec2<f32>, hi: vec2<f32>) -> vec2<f32> {
     let c = 0.5 * (hi + lo);
     let a = abs(prev - c) / (0.5 * (hi - lo) + 1e-7);
@@ -134,7 +134,7 @@ fn clip_history2(prev: vec2<f32>, lo: vec2<f32>, hi: vec2<f32>) -> vec2<f32> {
     return c + (prev - c) / m;
 }
 
-// The readers' tap rule (BG-291; `sf_atmos::sun_visibility::tap_weight`): `pixel` and `tap` are
+// The readers' tap rule (BG-291; `ol_atmos::sun_visibility::tap_weight`): `pixel` and `tap` are
 // scene distances in meters, 0 = sky. A half-resolution texel holds one ray's visibility (the
 // nearest geometry of its 2×2 block), so a sky pixel takes sky texels only and a geometry pixel
 // geometry texels, by a Gaussian in octaves of the distance ratio (`bank_edges.wesl` `DEPTH_SIGMA`
@@ -152,7 +152,7 @@ fn sun_vis_tap_weight(pixel: f32, tap: f32) -> f32 {
 // (V_atmo, V_fog) of the resolved result (R, G; B = the texel's scene distance, 0 sky) for the
 // full-resolution pixel at `uv` and scene distance `pixel` (0 = sky): its four bilinear taps
 // weighted by `sun_vis_tap_weight`, plain bilinear when none is of its kind
-// (`sf_atmos::sun_visibility::read`, `READ_MIN_WEIGHT`).
+// (`ol_atmos::sun_visibility::read`, `READ_MIN_WEIGHT`).
 fn sun_vis_read(result: texture_2d<f32>, uv: vec2<f32>, pixel: f32) -> vec2<f32> {
     let size = vec2<f32>(textureDimensions(result));
     let hp = uv * size - 0.5;

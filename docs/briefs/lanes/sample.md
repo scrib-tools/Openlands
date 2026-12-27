@@ -4,5 +4,5 @@
 
 # Lane `sample`: the engine without Morrowind
 Goal: Somebody who has no Morrowind starts the sample and has ten good minutes: walk, talk, fight, climb, swim, a small quest, all from text files.
-Read: `superfargoth/docs/specs/sample.md`, `docs/briefs/after/` for sample, branches `after-sample`, `after-sample-world`, rows `sample-model`, `engine-look`, `fence` of `NEXT.md`.
+Read: `openlands/docs/specs/sample.md`, `docs/briefs/after/` for sample, branches `after-sample`, `after-sample-world`, rows `sample-model`, `engine-look`, `fence` of `NEXT.md`.
 Rows: `sample-model` - `engine-look` - `sample-quest` (a quest, two people, one foe, one door, only files) - `sample-guide` (a page: change this file, see that; one more person needs a file).

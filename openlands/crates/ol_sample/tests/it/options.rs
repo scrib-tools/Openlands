@@ -2,12 +2,12 @@
 
 use std::path::Path;
 
-use sf_app_bevy::AppPhase;
-use sf_records::{RecordFormat, apply_record_file};
-use sf_sample::Feel;
-use sf_tunables_bevy::Tunables;
-use sf_ui_bevy::{UiKeymap, UiRegistryRes};
-use sf_ui_screens::{KeybindsFocus, KeybindsScreen, OptionsFocus, OptionsModel, OptionsScreen, ScreenLabels};
+use ol_app_bevy::AppPhase;
+use ol_records::{RecordFormat, apply_record_file};
+use ol_sample::Feel;
+use ol_tunables_bevy::Tunables;
+use ol_ui_bevy::{UiKeymap, UiRegistryRes};
+use ol_ui_screens::{KeybindsFocus, KeybindsScreen, OptionsFocus, OptionsModel, OptionsScreen, ScreenLabels};
 
 use super::save::{files, yard};
 use super::*;
@@ -61,9 +61,9 @@ impl Run {
 
     /// The focus on the row that opens the keys, on whichever page it is.
     fn go_to_keys_row(&mut self) {
-        let keys = OptionsFocus::Row(sf_ui::KEYBINDS_KEY.to_owned());
+        let keys = OptionsFocus::Row(ol_ui::KEYBINDS_KEY.to_owned());
         let options = self.options();
-        let page = options.model.pages.iter().position(|p| p.rows.iter().any(|r| r.key == sf_ui::KEYBINDS_KEY)).expect("a page has it");
+        let page = options.model.pages.iter().position(|p| p.rows.iter().any(|r| r.key == ol_ui::KEYBINDS_KEY)).expect("a page has it");
         for _ in options.page()..page {
             self.tap(KeyCode::KeyE);
         }
@@ -101,11 +101,11 @@ impl Run {
     }
 
     fn toasts(&self) -> usize {
-        self.app.world().resource::<sf_ui_bevy::Toasts>().queue().visible().iter().count()
+        self.app.world().resource::<ol_ui_bevy::Toasts>().queue().visible().iter().count()
     }
 
     fn quiet(&mut self) {
-        self.app.insert_resource(sf_ui_bevy::Toasts::default());
+        self.app.insert_resource(ol_ui_bevy::Toasts::default());
     }
 
     fn feel(&self) -> Feel {
@@ -135,7 +135,7 @@ fn a_row_moves_its_tunable_and_is_there_in_the_next_run() {
     let mut run = at_home(folder.path());
     run.open_options(3);
     let shown: Vec<_> = run.options().model.pages.iter().flat_map(|p| &p.rows).map(|r| (r.key.clone(), r.value_text(&ScreenLabels::default()))).collect();
-    let want = [(MOUSE, "0.0025"), ("sample.camera.stick_radps", "2.6"), ("sample.camera.distance_m", "3.5"), (ON_EXIT, "On"), (sf_ui::KEYBINDS_KEY, "")];
+    let want = [(MOUSE, "0.0025"), ("sample.camera.stick_radps", "2.6"), ("sample.camera.distance_m", "3.5"), (ON_EXIT, "On"), (ol_ui::KEYBINDS_KEY, "")];
     assert_eq!(shown, want.map(|(k, v)| (k.to_owned(), v.to_owned())), "no row for sound or start videos");
     run.step_row(MOUSE, KeyCode::ArrowRight);
     assert!((run.feel().mouse - 0.003).abs() < 1e-6, "{}", run.feel().mouse);
@@ -191,7 +191,7 @@ fn one_more_option_is_a_row() {
     let mods = content.records.add_source("mine", &[]);
     let row = r#"[define(kind: "ui.setting", id: "sample.move.run_mps", value: (label: "set-run", kind: Float(default: 1.0, min: 1.0, max: 9.0, step: Some(0.5))))]"#;
     assert_eq!(apply_record_file(&mut content.records, mods, row, RecordFormat::Ron).expect("it parses").errors, []);
-    content.screens = sf_ui::UiRegistry::build(&content.records).0;
+    content.screens = ol_ui::UiRegistry::build(&content.records).0;
     let run = Run::new(content);
     let registry = &run.app.world().resource::<UiRegistryRes>().0;
     let model = OptionsModel::from_settings(registry, None, None);
@@ -285,5 +285,5 @@ fn without_a_folder_the_options_hold_for_the_run() {
     run.step_row(MOUSE, KeyCode::ArrowRight);
     run.close_all();
     assert!((run.feel().mouse - 0.003).abs() < 1e-6);
-    assert!(run.app.world().get_resource::<sf_ui_bevy::UiProfile>().is_none(), "nowhere to write to");
+    assert!(run.app.world().get_resource::<ol_ui_bevy::UiProfile>().is_none(), "nowhere to write to");
 }

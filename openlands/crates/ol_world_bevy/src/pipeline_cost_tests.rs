@@ -1,6 +1,6 @@
 //! What one mesh pipeline costs to compile on a cold driver cache, and which shader features make
 //! it cost that (pipeline-warmup.md §6, BG-230). A measurement, not a pass/fail check: run with
-//! `cargo_turn.sh test -p sf_world_bevy --lib pipeline_cost_tests -- --ignored --nocapture`.
+//! `cargo_turn.sh test -p ol_world_bevy --lib pipeline_cost_tests -- --ignored --nocapture`.
 //!
 //! **Cold on purpose.** The NVIDIA driver keeps one shader cache per executable name, so the test
 //! copies its own binary to a fresh name under the temp folder and runs the measurement there: every
@@ -41,14 +41,14 @@ use bevy::winit::WinitPlugin;
 /// The test's name under the crate (the child run's filter).
 const NAME: &str = "pipeline_cost_tests::pbr_main_pass_cost_per_shader_feature";
 /// Marks the child run (the copy under a fresh exe name).
-const CHILD: &str = "SF_PIPECOST_CHILD";
+const CHILD: &str = "OL_PIPECOST_CHILD";
 
 /// The camera view key at the start of the owner's run 2026-12-06 (`view key changed: 0x1eb0013000d2c`,
 /// Medium preset, inside): prepasses, SSAO, TAA jitter, transmission texture, contact shadows, point
 /// shadow atlas with hardware 2x2, temporal shadow filter, perspective, packed fields.
 const INTERIOR_VIEW_KEY: u64 = 0x0001_eb00_1300_0d2c;
 
-/// The exterior look without `SURFACE_WEATHER`: its WESL module comes from `sf_surface_bevy`'s plugin,
+/// The exterior look without `SURFACE_WEATHER`: its WESL module comes from `ol_surface_bevy`'s plugin,
 /// which this app does not build (the game adds it).
 fn exterior_view_key() -> MeshPipelineKey {
     MeshPipelineKey::from_bits_retain(INTERIOR_VIEW_KEY) | MeshPipelineKey::ENVIRONMENT_MAP | MeshPipelineKey::ATMOSPHERE

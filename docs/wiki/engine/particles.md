@@ -8,52 +8,52 @@ used objects ask too, each **off** by a switch of its own.
 
 ## How it works
 
-- **File.** Record kind `sf.fx.effect`, checked by `EffectDef::check` (`superfargoth/crates/sf_fx/src/def.rs:274`). Commented examples:
-  `bevyrrowind/base/records/fx/`. A mod's record folder works the same.
-- **Library.** `GameFxPlugin` (`bevyrrowind/crates/mw_fx_bevy/src/lib.rs:18`) fills `FxLibrary` from the loaded records and again on
+- **File.** Record kind `sf.fx.effect`, checked by `EffectDef::check` (`openlands/crates/ol_fx/src/def.rs:274`). Commented examples:
+  `scrib/base/records/fx/`. A mod's record folder works the same.
+- **Library.** `GameFxPlugin` (`scrib/crates/mw_fx_bevy/src/lib.rs:18`) fills `FxLibrary` from the loaded records and again on
   `RecordsChanged` (dev builds). A refused effect keeps its last good version; a reload with record errors changes nothing. What runs
   takes the new numbers.
-- **Asking.** Write `FxRequest::Play(PlayFx)` or `FxRequest::Stop(FxKey)` (`superfargoth/crates/sf_fx/src/request.rs:12`). One queue: a frame's
-  requests are answered in the order sent. A crate that asks depends on `sf_fx` with the feature `bevy`, not on `sf_fx_bevy`, and
+- **Asking.** Write `FxRequest::Play(PlayFx)` or `FxRequest::Stop(FxKey)` (`openlands/crates/ol_fx/src/request.rs:12`). One queue: a frame's
+  requests are answered in the order sent. A crate that asks depends on `ol_fx` with the feature `bevy`, not on `ol_fx_bevy`, and
   calls `add_message::<FxRequest>()` itself (harmless twice). Written before `FxSystems::Run` (`PostUpdate`) it plays in the same frame.
-- **Pool.** `take` (`superfargoth/crates/sf_fx_bevy/src/pool.rs:365`) starts one instance per emitter, `show` moves, lights and feeds it. Over
+- **Pool.** `take` (`openlands/crates/ol_fx_bevy/src/pool.rs:365`) starts one instance per emitter, `show` moves, lights and feeds it. Over
   `fx.max_instances` or `fx.max_particles` the smallest and farthest go. Both rest while nothing is asked for and nothing runs (`with_nothing_alive_nothing_runs`).
-- **Standing** (`superfargoth/crates/sf_fx_bevy/src/standing.rs`): the component `StandingFx` burns at its entity for as long as that is
+- **Standing** (`openlands/crates/ol_fx_bevy/src/standing.rs`): the component `StandingFx` burns at its entity for as long as that is
   there and shown; its streams (`Rate`) only. The source is a record (`FxSource::Record`, while `fx.enabled` is on) or an effect the caller
   made (`Made`, the caller's own switch). The same emitters within `fx.share_m` sit on up to 16 seats of one instance (0: each its own).
   Out of view an instance stands still, past `max_distance_m` or the budget it is given back; whoever comes into view is born
   burning, moved on in closed form (`shaders/init.wgsl`). Entities are read only when they change. Counter: `StandingStats`.
-- **Models' own emitters** (torch flames, smoke, steam) run on the CPU (`bevyrrowind/crates/mw_assets/src/particles.rs`), or with
+- **Models' own emitters** (torch flames, smoke, steam) run on the CPU (`scrib/crates/mw_assets/src/particles.rs`), or with
   `mw.particles.gpu` (off; live, both ways) as `StandingFx` under their particle node: `convert`
-  (`bevyrrowind/crates/mw_assets/src/gpu_particles.rs`) says one as an effect, shared by all copies of the model. What it cannot say
+  (`scrib/crates/mw_assets/src/gpu_particles.rs`) says one as an effect, shared by all copies of the model. What it cannot say
   (`Refusal`: emission windows, births along nodes, a moving emitter, a pull to a point, an animated material, over 8 colour keys) and what
   an actor's animation steers stays on the CPU either way; the reason is a `debug!` line. Seen up to `mw.particles.gpu_distance_m` (200), an actor's up to its `ParticleRange`.
 - **New effects in their place** (`mw.particles.stand_ins`, off; needs `mw.particles.gpu`, not `fx.enabled`): a record `sf.fx.stand_in`
-  (`superfargoth/crates/sf_fx/src/stand_in.rs`; `bevyrrowind/base/records/fx_stand_ins.ron`) knows an emitter by its picture and by how high it reaches
+  (`openlands/crates/ol_fx/src/stand_in.rs`; `scrib/base/records/fx_stand_ins.ron`) knows an emitter by its picture and by how high it reaches
   (`height_m` in `gpu_particles.rs`) and names a record's effect, played as high as the emitter was (`StandingFx::size`), or `none`. It also takes emitters the format
   has no word for, but none born along nodes or moving in the model. Shipped: only the made-up models of `level-fire`. Which pictures the real models have:
   `cargo test -p mw_assets --test emitters_install every_emitter_of_the_models -- --ignored --nocapture` with an install.
-- **Flames with depth** (`volume`, off: `fx.flame.volume`; `Volume` and `EffectDef::with_depth` in `superfargoth/crates/sf_fx/src/def.rs`, `superfargoth/crates/sf_fx_bevy/src/shaders/fragment_volume.wgsl`): what stands is drawn as one flame that stays, looked through step by step. An effect asked for once draws its sheet. Spec: particles.md "Flames with depth".
-- **A drop's splash** (`coronet`; `Coronet` in `superfargoth/crates/sf_fx/src/def.rs`, `superfargoth/crates/sf_fx_bevy/src/shaders/fragment_coronet.wgsl`): a crown of water on a round foot, along the way the particle leaves,
+- **Flames with depth** (`volume`, off: `fx.flame.volume`; `Volume` and `EffectDef::with_depth` in `openlands/crates/ol_fx/src/def.rs`, `openlands/crates/ol_fx_bevy/src/shaders/fragment_volume.wgsl`): what stands is drawn as one flame that stays, looked through step by step. An effect asked for once draws its sheet. Spec: particles.md "Flames with depth".
+- **A drop's splash** (`coronet`; `Coronet` in `openlands/crates/ol_fx/src/def.rs`, `openlands/crates/ol_fx_bevy/src/shaders/fragment_coronet.wgsl`): a crown of water on a round foot, along the way the particle leaves,
   worked out for each pixel on one card. Size and clearness live: `fx.coronet.size`, `fx.coronet.opacity`. Used by `rain_splash.ron`. Spec: particles.md "A drop's splash".
-- **Lamps on what lands** (`Lamps` in `superfargoth/crates/sf_fx_bevy/src/effects.rs`, `Lights::round` in `pool.rs`): each particle of a `Lit` `Landing` emitter takes the light of the eight lamps
-  strongest at the eye by its own distance; every other emitter is lit as one. No shadows. The falling drops likewise (`PrecipLamps` in `superfargoth/crates/sf_precip_bevy/src/lib.rs`,
-  `weather.precip.lamps`, off); both use `superfargoth/crates/sf_render_order_bevy/src/lamp_light.wesl`.
-- **A sheet of frames** (`flipbook`; `Flipbook` in `superfargoth/crates/sf_fx/src/def.rs`, `superfargoth/crates/sf_fx_bevy/src/shaders/fragment_book.wgsl`): light, cover and the way to the next frame as
+- **Lamps on what lands** (`Lamps` in `openlands/crates/ol_fx_bevy/src/effects.rs`, `Lights::round` in `pool.rs`): each particle of a `Lit` `Landing` emitter takes the light of the eight lamps
+  strongest at the eye by its own distance; every other emitter is lit as one. No shadows. The falling drops likewise (`PrecipLamps` in `openlands/crates/ol_precip_bevy/src/lib.rs`,
+  `weather.precip.lamps`, off); both use `openlands/crates/ol_render_order_bevy/src/lamp_light.wesl`.
+- **A sheet of frames** (`flipbook`; `Flipbook` in `openlands/crates/ol_fx/src/def.rs`, `openlands/crates/ol_fx_bevy/src/shaders/fragment_book.wgsl`): light, cover and the way to the next frame as
   numbers, so 30 frames a second look like more; with `lit` a second page says how much light gets through from each side, and `Lights::key` (`pool.rs`) from where it comes.
-  Its smaller copies for far flames are made as it arrives (`superfargoth/crates/sf_fx_bevy/src/levels.rs`).
-  Torch, campfire, candle and smoke have one, made by `superfargoth/tools/fluid_sheet/fluid_sheet.py`. One more needs: a JSON file there, its picture, a line in an effect file.
+  Its smaller copies for far flames are made as it arrives (`openlands/crates/ol_fx_bevy/src/levels.rs`).
+  Torch, campfire, candle and smoke have one, made by `openlands/tools/fluid_sheet/fluid_sheet.py`. One more needs: a JSON file there, its picture, a line in an effect file.
 - **Where rain lands** (`shape: Landing(..)`): births read the rain's shelter map, its picture and matrix in `Landing`
-  (`superfargoth/crates/sf_render_order_bevy/src/landing.rs`, written by `superfargoth/crates/sf_precip_bevy/src/occlusion.rs`): the ground, water, edges, below edges
-  (`superfargoth/crates/sf_fx_bevy/src/shaders/landing_init.wgsl`). None until the map held still for two frames. What moves is not in the map: skinned meshes, a
-  body's rigid parts, loose items, debris (`bevyrrowind/crates/mw_exterior_bevy/src/shelter_casters.rs`). Not for `StandingFx`.
-  Who plays them: `superfargoth/crates/sf_weather_bevy/src/landing.rs`, what the falling kinds name in `PrecipKind.effects` (effect, from, full), around the eye,
+  (`openlands/crates/ol_render_order_bevy/src/landing.rs`, written by `openlands/crates/ol_precip_bevy/src/occlusion.rs`): the ground, water, edges, below edges
+  (`openlands/crates/ol_fx_bevy/src/shaders/landing_init.wgsl`). None until the map held still for two frames. What moves is not in the map: skinned meshes, a
+  body's rigid parts, loose items, debris (`scrib/crates/mw_exterior_bevy/src/shelter_casters.rs`). Not for `StandingFx`.
+  Who plays them: `openlands/crates/ol_weather_bevy/src/landing.rs`, what the falling kinds name in `PrecipKind.effects` (effect, from, full), around the eye,
   once per effect with the kinds' intensities added up. Asked after `PrecipSystems` (silent under water and where nothing falls), again when the eye, its topmost
   parent, the weather records or `fx.enabled` change; a steady rain asks for nothing. Switches: `weather.precip.landing` (off) and `fx.enabled` (on). Scene `level-rain-lands`. Rain's five
-  files are `bevyrrowind/base/records/fx/rain_*.ron`, named in `bevyrrowind/base/weather/extra-presets.ron`. Limits: what the budget cuts stays away until asked
+  files are `scrib/base/records/fx/rain_*.ron`, named in `scrib/base/weather/extra-presets.ron`. Limits: what the budget cuts stays away until asked
   again; no flat rings on water; drip splashes do not wait for their drop.
 - **Soft edges** (`soft_m` in a file, metres; 0 = cut hard): the card fades before what is solid or water. hanabi binds no depth, so
-  `SceneDepth` (`superfargoth/crates/sf_render_order_bevy/src/scene_depth.rs`) copies the view's into a 960×540 picture that comes in as a texture slot; only
+  `SceneDepth` (`openlands/crates/ol_render_order_bevy/src/scene_depth.rs`) copies the view's into a 960×540 picture that comes in as a texture slot; only
   in frames in which something soft runs (`pool::soft` writes `seen_by`). Any translucent may bind it.
 - **Richer cards** (`erode`, `core`, `cover`; any of them: `Variant::rich`, one premultiplied shader for all three, `shaders/fragment_rich.wgsl`).
   `erode: (cell_m, rise_m_s, bend, feather)`: noise that runs to the card's top pushes its picture aside (by the square of the height, nothing at
@@ -68,21 +68,21 @@ used objects ask too, each **off** by a switch of its own.
   none told: it falls through) and lies there so long; size and colour stay as they were, `fade_s` ends it. `PlayFx::spread`: the half size of a `Sphere` or
   `Box` told by who asks, the cards keep theirs. A `StandingFx` knows no ground and no spread.
 - **Under water** (`in_water: true`, lit and plain cards only): it dims with its own depth and the water between it and the eye hides it (`shaders/water_update.wgsl`, in place of the air's
-  fog); over the surface it is not drawn. Plays only while the eye is under (`EyeMedium`, `superfargoth/crates/sf_render_order_bevy/src/medium.rs`). Nothing asks for one yet (`water-below-life.md`).
-- **Falling leaves** (`fx.leaves.enabled`, off; `fall-leaves.md`): a record `sf.fx.shed` says what one kind of tree sheds, by wind, season and rain (`superfargoth/crates/sf_fx/src/shed.rs`).
-  Who knows trees lists their crowns in `SheddingCrowns` when `wanted` changes (`superfargoth/crates/sf_fx/src/crowns.rs`): planted woods do (`superfargoth/crates/sf_bigworld_bevy/src/crowns.rs`, from the near trees' own tiles, while
+  fog); over the surface it is not drawn. Plays only while the eye is under (`EyeMedium`, `openlands/crates/ol_render_order_bevy/src/medium.rs`). Nothing asks for one yet (`water-below-life.md`).
+- **Falling leaves** (`fx.leaves.enabled`, off; `fall-leaves.md`): a record `sf.fx.shed` says what one kind of tree sheds, by wind, season and rain (`openlands/crates/ol_fx/src/shed.rs`).
+  Who knows trees lists their crowns in `SheddingCrowns` when `wanted` changes (`openlands/crates/ol_fx/src/crowns.rs`): planted woods do (`openlands/crates/ol_bigworld_bevy/src/crowns.rs`, from the near trees' own tiles, while
   `bigworld.mesh.enabled`), by a `ForestSheds` that says what each kind of tree sheds and how high the ground is. A level's `scatter` species names its record in `sheds`.
-  `superfargoth/crates/sf_weather_bevy/src/leaves.rs` asks for the nearest. Leaf and needle pictures: `superfargoth/tools/leaf_cards`.
+  `openlands/crates/ol_weather_bevy/src/leaves.rs` asks for the nearest. Leaf and needle pictures: `openlands/tools/leaf_cards`.
 - **Light on `Lit` ones**, one sum per instance on the CPU: sun, moon, sky (`light_of`) and the point lights in reach (`lamp_light`, both
-  `superfargoth/crates/sf_render_order_bevy/src/light.rs`). The sky's part is `SkyIrradiance` (same file), which
-  `sf_sky_bevy` writes each frame from `SkyState::sky_irradiance`; the water's and the shore's spray read it too. Only without a told sky is it a
+  `openlands/crates/ol_render_order_bevy/src/light.rs`). The sky's part is `SkyIrradiance` (same file), which
+  `ol_sky_bevy` writes each frame from `SkyState::sky_irradiance`; the water's and the shore's spray read it too. Only without a told sky is it a
   share of the sun (`fx.sky_fill`, `water.underwater.sky_fill`). Nothing is gathered while nothing `Lit` runs.
-- **Eye, wind.** The camera is `sf_view_bevy::GameView` under a `WorldspaceRoot`; the wind is `WindField`, which the exterior keeps.
+- **Eye, wind.** The camera is `ol_view_bevy::GameView` under a `WorldspaceRoot`; the wind is `WindField`, which the exterior keeps.
 
 ### Spells
 
-`bevyrrowind/crates/mw_rpg_bevy/src/cast/fx.rs` asks, from `sf.fx.spell` records (`base/records/spell_fx.ron`), one per magic effect by its
-key; a field left out takes the `default` record's, `"none"` plays nothing (`SpellFx::effect`, `superfargoth/crates/sf_fx/src/spell.rs:57`).
+`scrib/crates/mw_rpg_bevy/src/cast/fx.rs` asks, from `sf.fx.spell` records (`base/records/spell_fx.ron`), one per magic effect by its
+key; a field left out takes the `default` record's, `"none"` plays nothing (`SpellFx::effect`, `openlands/crates/ol_fx/src/spell.rs:57`).
 Tint: the magic effect's colour. The first entry of the spell speaks for cast, trail and burst.
 
 | Field | When | Where |
@@ -96,58 +96,58 @@ Tint: the magic effect's colour. The first entry of the spell speaks for cast, t
 
 ### Weapon hits
 
-`show_hits` (`bevyrrowind/crates/mw_player_bevy/src/hit_feel.rs:161`) asks once per `HitLanded`, at the contact, along attacker to
+`show_hits` (`scrib/crates/mw_player_bevy/src/hit_feel.rs:161`) asks once per `HitLanded`, at the contact, along attacker to
 defender, hit feel on or off, while `fx.hits.enabled` is on. The effect is the `vfx` of the matching `sf.combat.hit_feel` row (`base/records/hit_feel.ron`; by weapon
 weight, tier, material); an id that is no effect is warned of at load and asks for nothing.
 
 - **People**: `flesh` (also clothing), `light_armor`, `medium_armor`, `heavy_armor`: one worn slot picked per hit, the
-  one the sound uses (`StruckMaterial`, `superfargoth/crates/sf_combat_bevy/src/feel.rs`).
+  one the sound uses (`StruckMaterial`, `openlands/crates/ol_combat_bevy/src/feel.rs`).
 - **Creatures**: the record's blood type, 0 = `flesh`, n = `blood_<n>` (`blood_material`): 1 bone, 2 metal, 3-7 bleed. It changes only
   the effect. A levelled list counts as the creature drawn for it.
 - **Guarded**: the type of the weapon the defender's body carries, given or its record's own (`defense::weapon_in_hand`; `long_blade_1h`, `bow`); bare hands: the body's.
 
 ### Swings at the world
 
-`look` (`superfargoth/crates/sf_combat_bevy/src/swing_world.rs`) casts one ray a tick from the body's axis to the blade's tip while a hit row
+`look` (`openlands/crates/ol_combat_bevy/src/swing_world.rs`) casts one ray a tick from the body's axis to the blade's tip while a hit row
 is open: the first static or terrain it meets is one `SwingMetWorld` per swing, unless the swing landed on a body. It only reads the fight.
-`bevyrrowind/crates/mw_player_bevy/src/surface_fx.rs` plays the surface's `sf.fx.surface` `hit` there, along the normal (`base/records/surface_fx.ron`;
+`scrib/crates/mw_player_bevy/src/surface_fx.rs` plays the surface's `sf.fx.surface` `hit` there, along the normal (`base/records/surface_fx.ron`;
 none: `default`'s, a puff of dust) and the cues of its `sf.combat.surface_sound` (`blow_sounds.ron`), on whoever swung. The ray runs while
-either is on: `fx.enabled` and `fx.hits.enabled`, or `combat.sound.enabled`. Names and ids: `SurfaceNames` (`superfargoth/crates/sf_controller/src/probe.rs`), in the
+either is on: `fx.enabled` and `fx.hits.enabled`, or `combat.sound.enabled`. Names and ids: `SurfaceNames` (`openlands/crates/ol_controller/src/probe.rs`), in the
 resource `Surfaces`; a level's object says `surface: "stone"`. A blow on a breakable (`BlowLanded`) plays the record of its material's name instead
 ([interaction.md](interaction.md) "What a blow looks and sounds like").
 
 ### Splashes
 
-`WaterFxPlugin` (`bevyrrowind/crates/mw_environment_bevy/src/water_fx.rs`) asks once per fall into water, at the surface, upward, only while `fx.enabled` and `fx.water.enabled` are on.
+`WaterFxPlugin` (`scrib/crates/mw_environment_bevy/src/water_fx.rs`) asks once per fall into water, at the surface, upward, only while `fx.enabled` and `fx.water.enabled` are on.
 Which effect and how large: the record `sf.fx.water` `default` (`base/records/water_fx.ron`), by the energy ½mv² of the fall: the
-highest step reached, its size the fourth root of energy over `from_j` (`WaterFx::splash`, `superfargoth/crates/sf_fx/src/water.rs`).
+highest step reached, its size the fourth root of energy over `from_j` (`WaterFx::splash`, `openlands/crates/ol_fx/src/water.rs`).
 
 - **Things, corpses**: from `EnteredWater`, the first bone or body fast enough, with the mass of the whole `Floater`; again only
   after `mw.water_fx.again_after_s` (1 s) wholly out of the water. A wave over a thing at rest: nothing (`EnteredWater::fall`).
 - **People** (`ActionBody`, awake `Mover`): the tick the feet go under after one in the air, at that tick's falling speed. Mass: 75 kg by
   the capsule's volume against a person's. Wading, swimming, flying, a teleport, walking on water: nothing.
-- **Under water** (`fx.below.enabled`, off): the record's `below` (`superfargoth/crates/sf_fx/src/below.rs`), played by `superfargoth/crates/sf_water_fx_bevy/src/below.rs` while the
-  eye is under: specks round it by murk, breath by the air left, plunge, limbs, falls. Fed by `bevyrrowind/crates/mw_environment_bevy/src/below.rs`.
-- **Legs that wade** (`fx.wading.enabled`, off): the record's `wade` (`Wade`, `superfargoth/crates/sf_fx/src/wade.rs`). By each foot's own speed: it
+- **Under water** (`fx.below.enabled`, off): the record's `below` (`openlands/crates/ol_fx/src/below.rs`), played by `openlands/crates/ol_water_fx_bevy/src/below.rs` while the
+  eye is under: specks round it by murk, breath by the air left, plunge, limbs, falls. Fed by `scrib/crates/mw_environment_bevy/src/below.rs`.
+- **Legs that wade** (`fx.wading.enabled`, off): the record's `wade` (`Wade`, `openlands/crates/ol_fx/src/wade.rs`). By each foot's own speed: it
   goes in, throws water ahead while pushed through (from 5 m/s on spray, `wade_spray`), comes out, drips ever slower. A standing foot under a wave: nothing. `WadingPlugin`
-  (`superfargoth/crates/sf_water_fx_bevy/src/wading.rs`, no renderer) follows the feet a host lists each frame in `WadingFeet`; `drawn_feet`
-  (`superfargoth/crates/sf_controller_bevy/src/lib.rs`) says where an animated body's are; the game lists whoever is within `reach_m` of the eye
-  (`bevyrrowind/crates/mw_environment_bevy/src/wading.rs`). Size: speed over `from_mps`, times the body's girth. `scene level-wade` (WA-48).
+  (`openlands/crates/ol_water_fx_bevy/src/wading.rs`, no renderer) follows the feet a host lists each frame in `WadingFeet`; `drawn_feet`
+  (`openlands/crates/ol_controller_bevy/src/lib.rs`) says where an animated body's are; the game lists whoever is within `reach_m` of the eye
+  (`scrib/crates/mw_environment_bevy/src/wading.rs`). Size: speed over `from_mps`, times the body's girth. `scene level-wade` (WA-48).
 
 ## Bevy features used
 
-`bevy_hanabi` 0.20 (compute and render; vendored with one patch, `superfargoth/vendor/README.md`), shared with the falls' spray ([water bodies](water-bodies.md)).
+`bevy_hanabi` 0.20 (compute and render; vendored with one patch, `openlands/vendor/README.md`), shared with the falls' spray ([water bodies](water-bodies.md)).
 
 ## Switches and counters
 
 `fx.enabled` (true, all of them), who may ask: `fx.hits.enabled` (true), `fx.spells.enabled`, `fx.water.enabled`, `fx.wading.enabled`, `fx.below.enabled`, `fx.uses.enabled` (a used
 object's `effect`) (false), `fx.amount`, `fx.distance_scale`, `fx.max_instances`, `fx.max_particles`, `fx.anchor_reach_m`, `fx.sky_fill`, `fx.share_m`
-(`superfargoth/crates/sf_fx/src/settings.rs:6`). Counter: `FxStats`, on the panel of
-`scene level-particles` (FX-1): a stand for every loaded effect, a new file's too, but for what lands with the rain and `Upright` flames (`bevyrrowind/crates/mw_exterior_bevy/src/level/effects.rs`).
+(`openlands/crates/ol_fx/src/settings.rs:6`). Counter: `FxStats`, on the panel of
+`scene level-particles` (FX-1): a stand for every loaded effect, a new file's too, but for what lands with the rain and `Upright` flames (`scrib/crates/mw_exterior_bevy/src/level/effects.rs`).
 
 `scene level-fire` (FX-2, level `fire-lab`): the new `torch_flame` and `campfire` (`base/records/fx/`) beside made-up model emitters (`base/levels/fire-lab.emitters.ron`) played as a model's own, the switch
 `mw.particles.gpu` on the panel. Any level can say `standing: [(effect, at, size, copies, lamp_m, as_model)]`
-(`superfargoth/crates/sf_level/src/effects.rs` `StandingEffect`, `bevyrrowind/crates/mw_exterior_bevy/src/level/burning.rs`).
+(`openlands/crates/ol_level/src/effects.rs` `StandingEffect`, `scrib/crates/mw_exterior_bevy/src/level/burning.rs`).
 
 ## Known limits
 
@@ -168,4 +168,4 @@ object's `effect`) (false), `fx.amount`, `fx.distance_scale`, `fx.max_instances`
 
 ## Specs
 
-[particles](../../../superfargoth/docs/specs/particles.md)
+[particles](../../../openlands/docs/specs/particles.md)

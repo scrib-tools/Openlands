@@ -1,12 +1,12 @@
 //! Approach tests (`IN2c4`): an offered seat the enter can't start from walks the body onto the
 //! enter clip's start pose, turns it, and sits; every other end answers the offer once. Reuses the
 //! seat harness ([`crate::tests_seat`]) with a stand-in mover: the body moves by the intent's
-//! velocity x tick and turns toward `desired_facing` at [`TURN_RATE`] (for `sf_controller`).
+//! velocity x tick and turns toward `desired_facing` at [`TURN_RATE`] (for `ol_controller`).
 
 use std::f32::consts::{FRAC_PI_2, PI};
 
 use glam::Vec3;
-use sf_anim::RootPose;
+use ol_anim::RootPose;
 
 use super::*;
 use crate::tests_seat::{ENTER, LOOP, Run, SLOT, WorldSeat, press, starts, stick, yaw_diff};

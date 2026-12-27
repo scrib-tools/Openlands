@@ -6,10 +6,10 @@ use std::collections::{BTreeMap, HashMap};
 
 use mw_world::convert::UNIT_METERS_F64;
 use mw_world::terrain::HeightSampler;
-use sf_records::{RecordDb, RecordId};
-use sf_vfs::VfsPath;
-use sf_world::{ModelInfo, PlacementClass, RecordRef};
-use sf_worldgen::world::models::{ModelFacts, ModelTable};
+use ol_records::{RecordDb, RecordId};
+use ol_vfs::VfsPath;
+use ol_world::{ModelInfo, PlacementClass, RecordRef};
+use ol_worldgen::world::models::{ModelFacts, ModelTable};
 
 /// The file, in the VFS and in the game's base folder.
 pub const PATH: &str = "worldgen/scatter_models.toml";
@@ -93,14 +93,14 @@ fn uses<'a>(db: &RecordDb, names: impl Iterator<Item = &'a str>) -> HashMap<Reco
 
 #[cfg(test)]
 mod tests {
-    use sf_worldgen::scatter_species::SpeciesFile;
+    use ol_worldgen::scatter_species::SpeciesFile;
 
     use super::*;
 
     /// The shipped list names only species and rock classes its worlds have.
     #[test]
     fn the_shipped_models_fit_the_shipped_worlds() {
-        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../superfargoth/base/framework/worldgen/worlds");
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../openlands/base/framework/worldgen/worlds");
         let worlds = parse(&mw_base::GAME.text(PATH)).unwrap();
         assert!(!worlds.is_empty());
         for (name, table) in worlds {

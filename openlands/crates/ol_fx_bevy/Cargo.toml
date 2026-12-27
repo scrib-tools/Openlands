@@ -1,5 +1,5 @@
 [package]
-name = "sf_fx_bevy"
+name = "ol_fx_bevy"
 description = "Particle effects from text files, drawn on the GPU with bevy_hanabi: the pool of emitters, their budget, their shaders (particles.md)"
 version.workspace = true
 edition.workspace = true
@@ -23,21 +23,21 @@ bevy_reflect = { workspace = true, features = ["std"] }
 bevy_render.workspace = true
 bevy_time = { workspace = true, features = ["std"] }
 bevy_transform = { workspace = true, features = ["std", "bevy-support"] }
-sf_coords.workspace = true
-sf_fx = { workspace = true, features = ["bevy"] }
-sf_records.workspace = true
-sf_render_order_bevy.workspace = true
-sf_tunables_bevy.workspace = true
-sf_view_bevy.workspace = true
-sf_wind_bevy.workspace = true
-sf_world_bevy.workspace = true
+ol_coords.workspace = true
+ol_fx = { workspace = true, features = ["bevy"] }
+ol_records.workspace = true
+ol_render_order_bevy.workspace = true
+ol_tunables_bevy.workspace = true
+ol_view_bevy.workspace = true
+ol_wind_bevy.workspace = true
+ol_world_bevy.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]
 # The real map of where rain lands (`landing_tests.rs`).
-sf_precip_bevy.workspace = true
+ol_precip_bevy.workspace = true
 bevy = { workspace = true, features = ["3d", "png", "tonemapping_luts"] }
-sf_wind.workspace = true
+ol_wind.workspace = true
 wgpu = { workspace = true, features = ["std", "wgsl", "dx12", "vulkan", "metal"] }
 
 [lints]

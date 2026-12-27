@@ -129,9 +129,9 @@ fn road_table_matches_ids_and_patterns() {
 /// (x 200..240); their anchors "Keep Town" and "Drop Town"; layers: grass everywhere but one global road texel
 /// (x 85..125, y 445..485), Keep's own grid grass, Drop's own grid road.
 fn guide_fixture(dir: &std::path::Path) {
-    use sf_worldgen::anchors::{AnchorPlace, AnchorTransform, Footprint};
-    use sf_worldgen::layers::{GuideLayerGrid, GuideLayers};
-    use sf_worldgen::stamps::{Stamp, StampSet};
+    use ol_worldgen::anchors::{AnchorPlace, AnchorTransform, Footprint};
+    use ol_worldgen::layers::{GuideLayerGrid, GuideLayers};
+    use ol_worldgen::stamps::{Stamp, StampSet};
     let n = 64;
     let heights: Vec<f32> = (0..n * n).map(|k| if (26..=30).contains(&(k % n)) { -5.0 } else { 10.0 }).collect();
     std::fs::write(dir.join("heights.f32"), heights.iter().flat_map(|v| v.to_le_bytes()).collect::<Vec<u8>>()).unwrap();
@@ -179,11 +179,11 @@ fn guide_fixture(dir: &std::path::Path) {
 
 #[test]
 fn guide_site_drops_the_named_stamp_and_keeps_the_others() {
-    use sf_worldgen::filter::FilterParams;
+    use ol_worldgen::filter::FilterParams;
     let dir = tempfile::tempdir().unwrap();
     guide_fixture(dir.path());
     // No detail: the flat guide's heights stay exact.
-    let plain = |t: sf_worldgen::tiles::GuideTiles| t.with_params(FilterParams { octaves: 0, ..*t.params() }.with_sharp_scale(0.0));
+    let plain = |t: ol_worldgen::tiles::GuideTiles| t.with_params(FilterParams { octaves: 0, ..*t.params() }.with_sharp_scale(0.0));
     let (tiles, dropped) = site::guide_tiles(dir.path(), Some(1), 0.0).unwrap();
     assert_eq!(dropped.map(|s| s.name), Some("Drop".to_owned()));
     let tiles = plain(tiles);

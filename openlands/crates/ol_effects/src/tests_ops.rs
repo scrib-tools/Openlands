@@ -13,8 +13,8 @@ fn old_ops() -> Vec<EffectOp> {
         magnitude: (3.0, 4.0),
     };
     let entries: EffectList = [entry].into_iter().collect();
-    let who = ActorRef::Player(sf_stats::PlayerKey(1));
-    let foe = ActorRef::Actor(sf_stats::ActorKey(2));
+    let who = ActorRef::Player(ol_stats::PlayerKey(1));
+    let foe = ActorRef::Actor(ol_stats::ActorKey(2));
     vec![
         EffectOp::Inflict {
             source: SourceRef { record: "fire".into(), item: Some(ItemKey(9)) },

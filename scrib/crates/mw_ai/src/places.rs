@@ -1,6 +1,6 @@
-//! Which of Morrowind's places are of which kind (LF-3; superfargoth ai-schedules.md "Doing something at a place"): the areas
+//! Which of Morrowind's places are of which kind (LF-3; openlands ai-schedules.md "Doing something at a place"): the areas
 //! a `Do` window looks for something to do in, from rules that are records ([`PLACE_RULE_KIND`], the builtin mod's in
-//! `bevyrrowind/base/records/places.ron`). What a kind of place offers is the framework's `sf.ai.place`.
+//! `scrib/base/records/places.ron`). What a kind of place offers is the framework's `sf.ai.place`.
 //!
 //! - **Interiors** ([`PlaceAt::Interior`]): the first rule by [`PlaceRule::order`] (ties by id) that fits the cell gives the whole
 //!   cell its kind. It fits by who is placed in it, by the furniture it holds and by whether it belongs to a town (its name up
@@ -16,14 +16,14 @@ use mw_interaction::Kind;
 use mw_world::convert::world_pos;
 use mw_world::ids::{placement_id, worldspace_of};
 use serde::{Deserialize, Serialize};
-use sf_ai::place::Area;
-use sf_records::{RecordDb, RecordError, RecordId, SourceId};
-use sf_world::{Location, PlacementId};
+use ol_ai::place::Area;
+use ol_records::{RecordDb, RecordError, RecordId, SourceId};
+use ol_world::{Location, PlacementId};
 use tes3::esp::{Cell, Npc, Reference};
 
 use crate::schedules::{Who, furniture_kinds, town_of};
 
-/// `sf_records` kind of [`PlaceRule`].
+/// `ol_records` kind of [`PlaceRule`].
 pub const PLACE_RULE_KIND: &str = "mw.ai.place_rule";
 
 /// A rule giving places a kind (`mw.ai.place_rule`).
@@ -89,7 +89,7 @@ pub fn areas(db: &RecordDb) -> (Vec<Area>, Vec<(RecordId, String)>) {
             }
             PlaceAt::Around { reach_m, .. } => (!(*reach_m > 0.0 && reach_m.is_finite())).then(|| format!("it reaches {reach_m} m")),
         };
-        let why = why.or_else(|| db.get::<sf_ai::place::PlaceKindData>(&rule.place).is_none().then(|| format!("no place {}", rule.place)));
+        let why = why.or_else(|| db.get::<ol_ai::place::PlaceKindData>(&rule.place).is_none().then(|| format!("no place {}", rule.place)));
         bad.extend(why.clone().map(|w| ((*id).clone(), w)));
         why.is_none()
     });

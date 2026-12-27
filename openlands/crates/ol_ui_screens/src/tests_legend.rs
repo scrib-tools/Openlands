@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
-use sf_ui::Device;
-use sf_ui_bevy::{GamepadFamily, InputMode, MessageBoxConfig, MessageBoxView, MessageBoxes, RichReader, UiAction};
+use ol_ui::Device;
+use ol_ui_bevy::{GamepadFamily, InputMode, MessageBoxConfig, MessageBoxView, MessageBoxes, RichReader, UiAction};
 
 use super::*;
 use super::{tests_chargen, tests_chargen_windows, tests_compose, tests_craft, tests_list, tests_map};
@@ -52,7 +52,7 @@ fn a_rebind_changes_the_legend() {
     // The newest save is selected from the start.
     let before = line(&mut ui);
     assert!(before.contains(&"XDelete".to_owned()), "{before:?}");
-    let slot = sf_ui::SlotRef { action: UiAction::Context1.id(), device: Device::Gamepad, slot: 0 };
+    let slot = ol_ui::SlotRef { action: UiAction::Context1.id(), device: Device::Gamepad, slot: 0 };
     ui.world_mut().resource_mut::<UiKeymap>().0.set(&slot.action, Device::Gamepad, &["pad:Select"]).unwrap();
     let rebound: Vec<String> = line(&mut ui).into_iter().filter(|h| h.ends_with("Delete")).collect();
     assert!(rebound.len() == 1 && rebound[0] != "XDelete", "{rebound:?}");
@@ -71,7 +71,7 @@ fn nothing_to_delete_offers_no_delete() {
 #[test]
 fn the_classic_main_menu_has_no_bar_over_its_last_button() {
     let mut ui = legend_ui(Device::Gamepad);
-    ui.open("main_menu", MainMenuScreen::new(demo::main_menu()).with_look(sf_ui::MainMenuLook::Classic));
+    ui.open("main_menu", MainMenuScreen::new(demo::main_menu()).with_look(ol_ui::MainMenuLook::Classic));
     assert_eq!(line(&mut ui), Vec::<String>::new());
 }
 
@@ -80,7 +80,7 @@ fn another_pad_family_changes_the_buttons() {
     let mut ui = legend_ui(Device::Gamepad);
     ui.open("lockpick", sheet("ember"));
     let xbox = line(&mut ui);
-    ui.world_mut().insert_resource(GamepadFamily(sf_ui::PadFamily::PlayStation));
+    ui.world_mut().insert_resource(GamepadFamily(ol_ui::PadFamily::PlayStation));
     let other = line(&mut ui);
     assert!(other.len() == xbox.len() && other != xbox, "{xbox:?} {other:?}");
 }
@@ -172,11 +172,11 @@ fn says(line: &[String], word: &str) -> bool {
 
 fn open_scroll(ui: &mut Ui, lines: usize, takeable: bool) {
     let root = ui.open("lockpick", Node { width: Val::Px(500.0), height: Val::Px(300.0), ..default() });
-    let mut doc = sf_ui::RichDoc::default();
+    let mut doc = ol_ui::RichDoc::default();
     for i in 0..lines {
-        let mut line = sf_ui::Paragraph::new(sf_ui::Align::Start);
-        line.push_text(&format!("Line {i} of a long letter."), &sf_ui::RunStyle::default());
-        doc.push(sf_ui::Block::Paragraph(line));
+        let mut line = ol_ui::Paragraph::new(ol_ui::Align::Start);
+        line.push_text(&format!("Line {i} of a long letter."), &ol_ui::RunStyle::default());
+        doc.push(ol_ui::Block::Paragraph(line));
     }
     ui.world_mut().spawn((RichReader::scroll(Arc::new(doc)).takeable(takeable), ChildOf(root)));
     ui.frames(6);
@@ -202,7 +202,7 @@ fn a_slider_row_has_no_select_and_one_page_no_page_buttons() {
 
     // A staged row: Apply has a button of its own.
     let subtitles = model.pages.iter_mut().flat_map(|p| &mut p.rows).find(|r| r.key == "demo.subtitles").unwrap();
-    subtitles.in_force = Some(sf_ui::SettingValue::Bool(false));
+    subtitles.in_force = Some(ol_ui::SettingValue::Bool(false));
     let (mut ui, root) = on_pad(OptionsScreen::new(model.clone()));
     assert!(says(&line(&mut ui), "Apply"));
     ui.world_mut().get_mut::<OptionsScreen>(root).unwrap().model.set_enabled("demo.subtitles", false);
@@ -240,7 +240,7 @@ fn a_count_dialog_offers_only_yes_and_no() {
 #[test]
 fn an_empty_container_has_no_take_all() {
     let inventory = DemoInventory::new(12);
-    let screen = demo::DemoContainer { loadout: sf_rpg::Loadout::new() }.screen(&inventory);
+    let screen = demo::DemoContainer { loadout: ol_rpg::Loadout::new() }.screen(&inventory);
     let (mut ui, root) = on_pad(screen);
     ui.frames(3);
     let list = loot::footer(&ui, root);
@@ -252,11 +252,11 @@ fn goodbye_is_named_only_when_it_is_allowed() {
     let mut ui = legend_ui(Device::Gamepad);
     let root = open_dialogue(&mut ui);
     assert!(says(&line(&mut ui), "BGoodbye"));
-    ui.world_mut().get_mut::<DialogueScreen>(root).unwrap().view.activate(DialogueFocus::Topic(sf_rpg::RecordId::new("ferries"))).unwrap();
+    ui.world_mut().get_mut::<DialogueScreen>(root).unwrap().view.activate(DialogueFocus::Topic(ol_rpg::RecordId::new("ferries"))).unwrap();
     ui.world_mut().resource_scope(|world, mut demo_world: Mut<DemoWorld>| {
         world.resource_scope(|world, mut talk: Mut<demo::DemoTalk>| {
             let mut screen = world.get_mut::<DialogueScreen>(root).unwrap();
-            let ask = sf_rpg_ui::DialogueRequest::Ask(sf_rpg::RecordId::new("ferries"));
+            let ask = ol_rpg_ui::DialogueRequest::Ask(ol_rpg::RecordId::new("ferries"));
             talk.apply(&mut demo_world.world, &mut screen.view, &ask);
         });
     });
@@ -381,7 +381,7 @@ pub(super) type Stock = (&'static str, bool, fn(&mut Ui));
 pub(super) const STOCK: &[Stock] = &[
     ("pause", true, |ui| _ = ui.open("pause", PauseMenuScreen::new(PauseMenuModel::default()))),
     // Its Back is the app's to give; the demo gives none.
-    ("main menu", false, |ui| _ = ui.open("main_menu", MainMenuScreen::new(demo::main_menu()).with_look(sf_ui::MainMenuLook::Modern))),
+    ("main menu", false, |ui| _ = ui.open("main_menu", MainMenuScreen::new(demo::main_menu()).with_look(ol_ui::MainMenuLook::Modern))),
     ("death", false, |ui| _ = ui.open("death", DeathScreen::new(DeathScreenModel { fade: 1.0, ..DeathScreenModel::default() }))),
     ("rest", true, |ui| _ = ui.open("lockpick", RestScreen::new(RestScreenModel { can_sleep: true, max_hours: 24, ..RestScreenModel::default() }, 1))),
     ("level up", true, |ui| _ = ui.open("lockpick", LevelUpScreen::new(LevelUpScreenModel::default()))),

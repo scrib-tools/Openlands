@@ -1,7 +1,7 @@
 //! Size and time budgets (save.md "Size and time budgets") on a synthetic 100-hour world:
 //! ~30k overlay changes, 2k journal entries, ~2 MiB of script-like state, a full inventory, a
 //! runtime record overlay. Sizes are asserted in every build; times only in release builds
-//! (`cargo test -p sf_save_bevy --release budgets -- --nocapture` prints them).
+//! (`cargo test -p ol_save_bevy --release budgets -- --nocapture` prints them).
 #![allow(clippy::cast_precision_loss)] // sizes printed in KiB and MiB
 
 use std::collections::BTreeMap;
@@ -10,11 +10,11 @@ use std::time::{Duration, Instant};
 use bevy_app::App;
 use glam::{IVec3, Quat, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_records::{PatchOp, RecordId, Value};
-use sf_rpg::{AttrValue, Attrs, EntryDraft, GameTime, HeardLine, RpgCommand, StageFlags};
-use sf_save::encode;
-use sf_world::{Location, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_records::{PatchOp, RecordId, Value};
+use ol_rpg::{AttrValue, Attrs, EntryDraft, GameTime, HeardLine, RpgCommand, StageFlags};
+use ol_save::encode;
+use ol_world::{Location, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
 
 use crate::sections::order;
 use crate::tests::{Globals, Overlay, Party, Records, Rpg, WS, load, new_game, save, state};
@@ -173,7 +173,7 @@ fn budgets() {
     assert!(fresh.bytes <= 256 * KIB, "new game save {} B over 256 KiB", fresh.bytes);
 
     a.init_resource::<Scripted>()
-        .add_save_section(SaveSection::value(sf_save::SectionKey::new("budget", "script").unwrap(), 1, read(|s: &Scripted| s.0.clone()), write(|s: &mut Scripted, v| s.0 = v)).order(order::SCRIPTS));
+        .add_save_section(SaveSection::value(ol_save::SectionKey::new("budget", "script").unwrap(), 1, read(|s: &Scripted| s.0.clone()), write(|s: &mut Scripted, v| s.0 = v)).order(order::SCRIPTS));
     hundred_hours(&mut a);
     {
         let o = &a.world().resource::<Overlay>().0;
@@ -196,7 +196,7 @@ fn budgets() {
 
     let (mut b, _) = new_game(dir.path());
     b.init_resource::<Scripted>()
-        .add_save_section(SaveSection::value(sf_save::SectionKey::new("budget", "script").unwrap(), 1, read(|s: &Scripted| s.0.clone()), write(|s: &mut Scripted, v| s.0 = v)).order(order::SCRIPTS));
+        .add_save_section(SaveSection::value(ol_save::SectionKey::new("budget", "script").unwrap(), 1, read(|s: &Scripted| s.0.clone()), write(|s: &mut Scripted, v| s.0 = v)).order(order::SCRIPTS));
     let t = Instant::now();
     let loaded = load(&mut b, LoadRequest::path(&big.path)).unwrap();
     let load_frame = t.elapsed();

@@ -10,7 +10,7 @@ use std::time::Duration;
 use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use bevy_time::Time;
-use sf_script::{ContextConfig, Handle, ScriptRuntime, ScriptSource, StateValue, storage_value};
+use ol_script::{ContextConfig, Handle, ScriptRuntime, ScriptSource, StateValue, storage_value};
 
 use crate::{
     Activated, ActivationOutcome, PLAYER, Placed, ScriptDiagnostics, ScriptPlacements, ScriptSlot, Scripts, ScriptsPlugin,
@@ -168,7 +168,7 @@ fn example_mod_api_tour_runs_headless() {
     assert!(seen.diagnostics.is_empty(), "{:?}", seen.diagnostics);
     // The entity state is plain data in the mod's snapshot (saves, hot reload).
     let bytes = app.world().resource::<Scripts>().runtime.snapshot("api_tour").unwrap();
-    let snap = sf_script::ContextSnapshot::from_bytes(&bytes).unwrap();
+    let snap = ol_script::ContextSnapshot::from_bytes(&bytes).unwrap();
     let [lamp] = snap.entities.as_slice() else { panic!("{:?}", snap.entities) };
     assert_eq!((lamp.handle, lamp.script.as_str(), lamp.state.get("uses")), (TAPESTRY, "lamp", Some(&StateValue::Number(2.0))));
     assert!(matches!(lamp.state.get("age"), Some(StateValue::Number(a)) if *a > 2.9));
@@ -219,15 +219,15 @@ s.despawn_player = pcall(world.despawn, world.player())
 }
 
 /// The golden definitions file for every API module `Scripts` registers. Regenerate with
-/// `SF_BLESS=1 cargo test -p sf_script_bevy golden`.
+/// `OL_BLESS=1 cargo test -p ol_script_bevy golden`.
 #[test]
 fn golden_type_definitions() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/api/sf.d.luau");
     let generated = Scripts::default().runtime.type_definitions();
-    if std::env::var_os("SF_BLESS").is_some() {
+    if std::env::var_os("OL_BLESS").is_some() {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(&path, &generated).unwrap();
     }
     let golden = std::fs::read_to_string(&path).unwrap_or_default().replace("\r\n", "\n");
-    assert!(golden == generated, "{} is stale: run `SF_BLESS=1 cargo test -p sf_script_bevy golden`", path.display());
+    assert!(golden == generated, "{} is stale: run `OL_BLESS=1 cargo test -p ol_script_bevy golden`", path.display());
 }

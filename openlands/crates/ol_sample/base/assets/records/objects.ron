@@ -1,5 +1,5 @@
 // The kinds of object a level can place (`interact: Some("<id>")` in levels/*.ron) and the verbs they offer.
-// One more kind is one more `sf.interact.def`. Fields: superfargoth/docs/specs/interaction-data.md.
+// One more kind is one more `sf.interact.def`. Fields: openlands/docs/specs/interaction-data.md.
 [
   define(kind: "sf.interact.verb", id: "relight", value: (label: "Turn on")),
   define(kind: "sf.interact.verb", id: "snuff", value: (label: "Turn off")),

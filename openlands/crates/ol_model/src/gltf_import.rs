@@ -68,7 +68,7 @@ impl ModelImporter for GltfImporter {
             .animations()
             .flat_map(|a| a.channels().map(|c| c.target().node().index()).collect::<Vec<_>>())
             .collect();
-        let Some(scene) = sf_gltf::first_scene(&gltf) else { return Ok(model) };
+        let Some(scene) = ol_gltf::first_scene(&gltf) else { return Ok(model) };
         let mut stack: Vec<(gltf::Node<'_>, Option<u32>)> = scene.nodes().map(|n| (n, None)).collect::<Vec<_>>().into_iter().rev().collect();
         // glTF node index → model node index, and skinned meshes whose
         // palettes wait for every joint node to exist.
@@ -153,9 +153,9 @@ const QUANTIZED: &str = "KHR_mesh_quantization";
 /// itself (`EXT_meshopt_compression`, `KHR_mesh_quantization`) first.
 fn parse_gltf(bytes: &[u8]) -> Result<gltf::Gltf, String> {
     if !mentions(bytes, MESHOPT.as_bytes()) && !mentions(bytes, QUANTIZED.as_bytes()) {
-        return sf_gltf::open(bytes, sf_gltf::Part::Scene);
+        return ol_gltf::open(bytes, ol_gltf::Part::Scene);
     }
-    sf_gltf::check_header(bytes)?;
+    ol_gltf::check_header(bytes)?;
     let (json, bin) = if bytes.starts_with(b"glTF") {
         let glb = gltf::binary::Glb::from_slice(bytes).map_err(|e| e.to_string())?;
         (glb.json.into_owned(), glb.bin.map(std::borrow::Cow::into_owned))
@@ -166,10 +166,10 @@ fn parse_gltf(bytes: &[u8]) -> Result<gltf::Gltf, String> {
     let uses_meshopt = named_extension(&root, "extensionsUsed", MESHOPT) || named_extension(&root, "extensionsRequired", MESHOPT);
     let uses_quantised = named_extension(&root, "extensionsUsed", QUANTIZED) || named_extension(&root, "extensionsRequired", QUANTIZED);
     if !uses_meshopt && !uses_quantised {
-        return sf_gltf::open(bytes, sf_gltf::Part::Scene);
+        return ol_gltf::open(bytes, ol_gltf::Part::Scene);
     }
     let glb = rewrite_compressed(root, bin.as_deref())?;
-    sf_gltf::open(&glb, sf_gltf::Part::Scene)
+    ol_gltf::open(&glb, ol_gltf::Part::Scene)
 }
 
 /// Naive byte substring search (the extension names only appear in JSON text).

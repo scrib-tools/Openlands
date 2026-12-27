@@ -15,19 +15,19 @@ use bevy_time::TimeUpdateStrategy;
 use bevy_transform::components::{GlobalTransform, Transform};
 use mw_game_core::player::HOST_KEY;
 use mw_rpg_bevy::dialogue::{ScriptMusic, ScriptSay};
-use sf_ai::PerceptTarget;
-use sf_ai::combat::{CombatMethod, CombatTarget};
-use sf_ai_bevy::combat::AiCombat;
-use sf_audio::{Bus, SoundBank};
-use sf_audio_bevy::{AudioBank, AudioDucking, AudioEvent, Music, SfAudioPlugin, Sound, SpatialVoice, Voice};
-use sf_character::CharacterState;
-use sf_character_bevy::{Character, CharacterPlacement};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_vfs::{MemSource, Vfs};
-use sf_world::PlacementId;
+use ol_ai::PerceptTarget;
+use ol_ai::combat::{CombatMethod, CombatTarget};
+use ol_ai_bevy::combat::AiCombat;
+use ol_audio::{Bus, SoundBank};
+use ol_audio_bevy::{AudioBank, AudioDucking, AudioEvent, Music, OlAudioPlugin, Sound, SpatialVoice, Voice};
+use ol_character::CharacterState;
+use ol_character_bevy::{Character, CharacterPlacement};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_vfs::{MemSource, Vfs};
+use ol_world::PlacementId;
 
 const ANNA: ActorKey = ActorKey(7);
 const BERT: ActorKey = ActorKey(8);
@@ -42,12 +42,12 @@ fn app_with(on: bool, more: impl FnOnce(&mut App)) -> App {
     let src = files.iter().fold(MemSource::new("test"), |src, f| src.with(f, "no sound"));
     let mut db = RecordDb::new();
     mw_records::register_kinds(&mut db).unwrap();
-    sf_audio::register_kinds(&mut db).unwrap();
+    ol_audio::register_kinds(&mut db).unwrap();
     let base = db.add_source("test", &[]);
     apply_record_file(&mut db, base, &mw_base::GAME.text("records/music.ron"), RecordFormat::Ron).unwrap();
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, TunablesPlugin)).insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(100)));
-    app.add_message::<sf_anim_bevy::AnimEvent>();
+    app.add_message::<ol_anim_bevy::AnimEvent>();
     crate::add(&mut app, Some(Arc::new(db)), &Arc::new(Vfs::builder().mount(src).build()));
     more(&mut app);
     app.finish();
@@ -87,10 +87,10 @@ fn started(app: &mut App) -> Vec<String> {
     events.into_iter().filter_map(|e| if let AudioEvent::MusicStart { path } = e { Some(path) } else { None }).collect()
 }
 
-fn loaded() -> sf_save_bevy::LoadReport {
-    sf_save_bevy::LoadReport {
+fn loaded() -> ol_save_bevy::LoadReport {
+    ol_save_bevy::LoadReport {
         path: "a.save".into(),
-        meta: sf_save_bevy::sf_save::SaveMeta::default(),
+        meta: ol_save_bevy::ol_save::SaveMeta::default(),
         migrated: Vec::new(),
         dormant: Vec::new(),
         passed_over: Vec::new(),
@@ -174,7 +174,7 @@ fn stream_music_beats_a_fight() {
     assert_eq!(started(&mut app), ["music/special/fanfare.mp3"]);
     let target = CombatTarget { target: PerceptTarget::Player(HOST_KEY), since_tick: 0 };
     app.world_mut().spawn(AiCombat { target, method: CombatMethod::Engage, goal: WorldPos::default(), ring_m: 1.0, barked: false });
-    app.world_mut().spawn(sf_death_bevy::Dead);
+    app.world_mut().spawn(ol_death_bevy::Dead);
     stream(&mut app, "music/special/none.mp3");
     for _ in 0..50 {
         app.update();
@@ -222,10 +222,10 @@ fn the_games_end_ends_them() {
         if leave {
             crate::end_script_sounds(app.world_mut());
         } else {
-            app.world_mut().write_message(sf_save_bevy::LoadDone(Err(sf_save_bevy::LoadError::NotFound)));
+            app.world_mut().write_message(ol_save_bevy::LoadDone(Err(ol_save_bevy::LoadError::NotFound)));
             app.update();
             assert!(music(&app).1.is_some(), "a load that failed ends nothing");
-            app.world_mut().write_message(sf_save_bevy::LoadDone(Ok(loaded())));
+            app.world_mut().write_message(ol_save_bevy::LoadDone(Ok(loaded())));
         }
         app.update();
         assert!(spoken(&mut app).is_empty(), "left: {leave}");
@@ -307,9 +307,9 @@ fn a_voice_that_never_ends_lets_the_script_go_on() {
 fn load(name: &str, bytes: Vec<u8>) -> Sound {
     let vfs = Arc::new(Vfs::builder().mount(MemSource::new("test").with(name, bytes)).build());
     let mut app = App::new();
-    app.register_asset_source(bevy_asset::io::AssetSourceId::Default, sf_vfs::bevy::asset_source(vfs));
+    app.register_asset_source(bevy_asset::io::AssetSourceId::Default, ol_vfs::bevy::asset_source(vfs));
     app.add_plugins((MinimalPlugins, AssetPlugin::default()));
-    app.add_plugins(SfAudioPlugin { bank: SoundBank::default(), playback: true, vfs: None });
+    app.add_plugins(OlAudioPlugin { bank: SoundBank::default(), playback: true, vfs: None });
     app.finish();
     app.cleanup();
     let sound: Handle<Sound> = app.world().resource::<AssetServer>().load(name.to_owned());
@@ -393,7 +393,7 @@ fn at_rest_nothing_runs_and_each_cause_wakes_it_at_once() {
     once(&mut app, &|app| stream(app, "music/special/fanfare.mp3"));
     assert_eq!(music(&app).1, Some("music/special/fanfare.mp3"));
     once(&mut app, &|app| {
-        app.world_mut().write_message(sf_save_bevy::LoadDone(Ok(loaded())));
+        app.world_mut().write_message(ol_save_bevy::LoadDone(Ok(loaded())));
     });
     assert_eq!(music(&app).1, None);
     once(&mut app, &|app| say(app, Some(ANNA), "sound/vo/none.mp3"));

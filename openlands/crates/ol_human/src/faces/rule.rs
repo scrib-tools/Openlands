@@ -3,9 +3,9 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_records::{FileError, FileOutcome, RecordDb, RecordError, RecordFormat, SourceId, apply_record_file};
+use ol_records::{FileError, FileOutcome, RecordDb, RecordError, RecordFormat, SourceId, apply_record_file};
 
-/// The framework's record, by its path in the VFS and in [`sf_base::FRAMEWORK`].
+/// The framework's record, by its path in the VFS and in [`ol_base::FRAMEWORK`].
 pub const FACE_RECORDS: &str = "framework/records/human_faces.ron";
 
 /// `sf.human.face_fit`. Lengths in metres on the new head.
@@ -143,7 +143,7 @@ pub fn register_face_kinds(db: &mut RecordDb) -> Result<(), RecordError> {
 /// # Errors
 /// The file is missing or does not parse.
 pub fn apply_face_records(db: &mut RecordDb, source: SourceId) -> Result<FileOutcome, FileError> {
-    let text = sf_base::FRAMEWORK.read(FACE_RECORDS).map_err(|e| FileError { message: e.to_string(), line: 0, column: 0 })?;
+    let text = ol_base::FRAMEWORK.read(FACE_RECORDS).map_err(|e| FileError { message: e.to_string(), line: 0, column: 0 })?;
     apply_record_file(db, source, &text, RecordFormat::Ron)
 }
 

@@ -1,4 +1,4 @@
-// Morrowind's names for what the dev console does (`sf.console.alias`; superfargoth console.md "Names from files").
+// Morrowind's names for what the dev console does (`sf.console.alias`; openlands console.md "Names from files").
 //
 //   id    the name, one word, any case.
 //   runs  the command or variable that runs instead, with its arguments. What is typed after the name follows it:

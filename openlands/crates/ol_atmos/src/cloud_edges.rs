@@ -1,4 +1,4 @@
-//! Low clouds in front of far terrain (BG-291): the CPU twin of the cloud tap rule of `sf_atmos_bevy`'s
+//! Low clouds in front of far terrain (BG-291): the CPU twin of the cloud tap rule of `ol_atmos_bevy`'s
 //! `cloud_composite.wesl` and of `cut_encode` in `bank_edges.wesl` (change both together).
 //!
 //! A cloud trace texel marches to the FURTHEST surface of its window. Over a ridge and the sky behind it that is the

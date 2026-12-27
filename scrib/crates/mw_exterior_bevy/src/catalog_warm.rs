@@ -1,20 +1,20 @@
-//! Pipeline warm-up W4b1, W4b3 (`superfargoth/docs/specs/pipeline-warmup.md` §5.3 rows 2-3, §9): the game's
-//! side of `sf_world_bevy::CatalogWarmup`.
+//! Pipeline warm-up W4b1, W4b3 (`openlands/docs/specs/pipeline-warmup.md` §5.3 rows 2-3, §9): the game's
+//! side of `ol_world_bevy::CatalogWarmup`.
 //!
-//! - **Ahead** (MS-1, `superfargoth/docs/specs/menu-scene.md` section 7; owner 2026-12-26: when the game starts, not when a
+//! - **Ahead** (MS-1, `openlands/docs/specs/menu-scene.md` section 7; owner 2026-12-26: when the game starts, not when a
 //!   save loads): a start with a main menu loads the profile's `pipeline.catalog` from the bake store (once per session)
 //!   and starts the warm-up with the first frame, behind the intro and the menu, on a share of the compile threads. A
 //!   small camera stands for the game's meanwhile (`exterior::AheadView`), since a pipeline is planned for a view.
 //! - Entering `Loading` takes over what is left, with all threads, and starts it when nothing did (a start without a
 //!   menu); `warmup: catalog ...` line when it resolves.
-//! - The reveal's shown set (W4b3, `sf_world_bevy::ResidentWarmup`) also scans the terrain, water
+//! - The reveal's shown set (W4b3, `ol_world_bevy::ResidentWarmup`) also scans the terrain, water
 //!   and precipitation entities near the focus (`StandardMaterial` is the framework's default).
 //! - Skinned representatives (`mesh.rig` creature bodies, body parts) map their materials like the
 //!   character path does (`MwCharacters::material`: `cooked_material`, no companions, no fold).
 //! - View looks (BG-224): a door switches the camera between the interior look (no sky) and the
 //!   exterior look (the sky camera's atmosphere and environment map, the terrain camera's surface
 //!   weather; `mw_doors_bevy` `worldspace_look`). Both are registered at startup
-//!   (`sf_world_bevy::Precache::set_view_looks`), so every specimen is planned in both and a door
+//!   (`ol_world_bevy::Precache::set_view_looks`), so every specimen is planned in both and a door
 //!   finds the other look's pipelines built. Built from the same `--off` parts the door honours, at
 //!   startup, and again when the live blend switch (`terrain.blend.enabled`) changes the exterior look (a part
 //!   switched live from the console is not re-registered).
@@ -35,33 +35,33 @@ use bevy::light::NotShadowCaster;
 use bevy::pbr::{Lightmap, Material, MeshMaterial3d};
 use bevy::prelude::*;
 use crate::exterior::{AheadView, spawn_ahead_view};
-use sf_app_bevy::AppPhase;
-use sf_bake::{Manifest, Store};
+use ol_app_bevy::AppPhase;
+use ol_bake::{Manifest, Store};
 use mw_devtools_bevy::perf::{Off, Part};
-use sf_world_bevy::{BuiltinOutcome, BuiltinSpecimens, CatalogWarmup, ModelMaterials, Precache, ViewLooks, WarmSpecimen, specimen_flags};
+use ol_world_bevy::{BuiltinOutcome, BuiltinSpecimens, CatalogWarmup, ModelMaterials, Precache, ViewLooks, WarmSpecimen, specimen_flags};
 
 /// Registers the skinned material mapping and the builtins, and the catalog load on `Loading`.
-pub fn add(app: &mut App, store: Store, manifest: Arc<Manifest>, vfs: Arc<sf_vfs::Vfs>) {
+pub fn add(app: &mut App, store: Store, manifest: Arc<Manifest>, vfs: Arc<ol_vfs::Vfs>) {
     // The reveal's shown set: the builtins' mesh materials too (W4b3).
-    sf_world_bevy::add_resident_material::<sf_terrain_bevy::TerrainMaterial>(app);
-    sf_world_bevy::add_resident_material::<mw_environment_bevy::water::WaterMaterial>(app);
-    sf_world_bevy::add_resident_material::<sf_weather_bevy::sf_precip_bevy::PrecipMaterial>(app);
+    ol_world_bevy::add_resident_material::<ol_terrain_bevy::TerrainMaterial>(app);
+    ol_world_bevy::add_resident_material::<mw_environment_bevy::water::WaterMaterial>(app);
+    ol_world_bevy::add_resident_material::<ol_weather_bevy::ol_precip_bevy::PrecipMaterial>(app);
     let world = app.world_mut();
     if let Some(mut warmup) = world.get_resource_mut::<CatalogWarmup>() {
         warmup.skinned_materials = Some(ModelMaterials(Arc::new(move |m, s| mw_assets::cooked::cooked_material(m, &vfs, s))));
     }
     if let Some(mut builtins) = world.get_resource_mut::<BuiltinSpecimens>() {
         builtins
-            .register("terrain", live::<sf_terrain_bevy::TerrainMaterial>)
+            .register("terrain", live::<ol_terrain_bevy::TerrainMaterial>)
             .register("water", live::<mw_environment_bevy::water::WaterMaterial>)
-            .register("precipitation", live::<sf_weather_bevy::sf_precip_bevy::PrecipMaterial>)
+            .register("precipitation", live::<ol_weather_bevy::ol_precip_bevy::PrecipMaterial>)
             .register("sky", |_| BuiltinOutcome::Covered("view pipelines (atmosphere, night sky, clouds, fog): planned by the precache's view pipeline plan".to_owned()));
     }
     add_view_looks(app);
-    add_start(app, Arc::new(move || sf_model::catalog::load_catalog(&store, &manifest)));
+    add_start(app, Arc::new(move || ol_model::catalog::load_catalog(&store, &manifest)));
 }
 
-type LoadCatalog = Arc<dyn Fn() -> Option<sf_model::catalog::Catalog> + Send + Sync>;
+type LoadCatalog = Arc<dyn Fn() -> Option<ol_model::catalog::Catalog> + Send + Sync>;
 
 /// When the warm-up starts, and the ahead view's life.
 fn add_start(app: &mut App, load: LoadCatalog) {
@@ -73,7 +73,7 @@ fn add_start(app: &mut App, load: LoadCatalog) {
             info!("warmup: catalog loaded: {} specimens ({} skinned), {} builtins", catalog.entries.len(), catalog.skinned(), catalog.builtins.len());
             return warmup.set_catalog(catalog);
         }
-        info!("warmup: no pipeline.catalog in the bake (run `bevyrrowind bake`): no catalog warm-up");
+        info!("warmup: no pipeline.catalog in the bake (run `scrib bake`): no catalog warm-up");
         false
     };
     let for_menu = has_catalog.clone();
@@ -116,13 +116,13 @@ fn remove_ahead_view(mut commands: Commands, views: Query<Entity, With<AheadView
 fn exterior_look(off: &Off, surface: bool, blend: bool) -> bevy::pbr::MeshPipelineKey {
     let mut bits = bevy::pbr::MeshPipelineKey::empty();
     if !off.has(Part::Sky) {
-        bits |= sf_sky_bevy::SkyCamera { environment_light: !off.has(Part::Envmap), ..default() }.view_key_bits();
+        bits |= ol_sky_bevy::SkyCamera { environment_light: !off.has(Part::Envmap), ..default() }.view_key_bits();
     }
     if surface && !off.has(Part::Terrain) {
-        bits |= sf_surface_bevy::SURFACE_WEATHER_VIEW_BITS;
+        bits |= ol_surface_bevy::SURFACE_WEATHER_VIEW_BITS;
     }
     if blend && !off.has(Part::Terrain) {
-        bits |= sf_terrain_bevy::TERRAIN_BLEND_VIEW_BITS;
+        bits |= ol_terrain_bevy::TERRAIN_BLEND_VIEW_BITS;
     }
     bits
 }
@@ -145,8 +145,8 @@ pub(crate) fn add_view_looks(app: &mut App) {
 fn register_view_looks(
     off: Option<Res<Off>>,
     precache: Option<Res<Precache>>,
-    surface: Option<Res<sf_surface_bevy::SurfaceSettings>>,
-    terrain: Option<Res<sf_terrain_bevy::TerrainSettings>>,
+    surface: Option<Res<ol_surface_bevy::SurfaceSettings>>,
+    terrain: Option<Res<ol_terrain_bevy::TerrainSettings>>,
     registered: Option<Res<RegisteredLooks>>,
     mut commands: Commands,
     mut parts: Local<Option<(bool, bool)>>,
@@ -197,12 +197,12 @@ fn live<M: Material>(world: &mut World) -> BuiltinOutcome {
 mod tests {
     use super::*;
     use bevy::core_pipeline::prepass::{DepthPrepass, MotionVectorPrepass, NormalPrepass};
-    use sf_app_bevy::bevy_state::prelude::NextState;
+    use ol_app_bevy::bevy_state::prelude::NextState;
 
     /// What of a camera decides which pipelines it draws with.
     type Parts = (
         Has<bevy::camera::Hdr>,
-        Has<sf_sky_bevy::ViewQualityCamera>,
+        Has<ol_sky_bevy::ViewQualityCamera>,
         (Has<DepthPrepass>, Has<NormalPrepass>, Has<MotionVectorPrepass>),
         Has<bevy::pbr::ContactShadows>,
         Has<bevy::pbr::ScreenSpaceAmbientOcclusion>,
@@ -223,19 +223,19 @@ mod tests {
             .init_asset::<Mesh>()
             .init_asset::<StandardMaterial>()
             .init_asset::<Image>()
-            .insert_resource(sf_world_bevy::Streaming::new(sf_world_bevy::StreamingConfig::default()))
-            .init_resource::<sf_world_bevy::WorldspaceRegistry>()
-            .init_resource::<sf_world_bevy::FadeTransition>()
-            .init_resource::<sf_world_bevy::ActiveWorldspace>()
+            .insert_resource(ol_world_bevy::Streaming::new(ol_world_bevy::StreamingConfig::default()))
+            .init_resource::<ol_world_bevy::WorldspaceRegistry>()
+            .init_resource::<ol_world_bevy::FadeTransition>()
+            .init_resource::<ol_world_bevy::ActiveWorldspace>()
             .init_resource::<CatalogWarmup>()
             .insert_resource(crate::main_menu::FrontEnd)
-            .add_plugins(sf_sky_bevy::ShadowQualityPlugin);
+            .add_plugins(ol_sky_bevy::ShadowQualityPlugin);
         crate::phase::add(&mut app, true);
         test_world_setup(&mut app);
         let counted = loads.clone();
         add_start(&mut app, Arc::new(move || {
             counted.fetch_add(1, Ordering::Relaxed);
-            Some(sf_model::catalog::Catalog::default())
+            Some(ol_model::catalog::Catalog::default())
         }));
         let views = |app: &mut App| app.world_mut().query_filtered::<Entity, With<AheadView>>().iter(app.world()).count();
 
@@ -258,7 +258,7 @@ mod tests {
         assert_eq!(parts(&mut app, world), ahead, "the shaders prepared ahead are the ones the world draws with");
     }
 
-    use sf_terrain_bevy::{TERRAIN_BLEND_VIEW_BITS, TerrainSettings};
+    use ol_terrain_bevy::{TERRAIN_BLEND_VIEW_BITS, TerrainSettings};
 
     fn app(off: Off, blend: bool) -> (App, Precache) {
         let precache = Precache::default();

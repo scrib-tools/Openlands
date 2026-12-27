@@ -1,14 +1,14 @@
-//! The first and the last step of the walk's own clip (`superfargoth/docs/specs/foot-steps.md` "Design of 3") in the shipped humanoid
+//! The first and the last step of the walk's own clip (`openlands/docs/specs/foot-steps.md` "Design of 3") in the shipped humanoid
 //! graph, on a made-up body whose walk has a way in and a way out around its loop. The files' own clips: `real_install.rs`.
 
 use std::sync::Arc;
 
 use glam::Vec3;
-use sf_anim::fixtures::{biped, sampled};
-use sf_anim::{Clip, ClipRules, CookSettings, DistanceCurve, DistanceRules, Looping, Skeleton, SourceClip, SourceTrack, cook_clip};
-use sf_anim_graph::asset::{GraphAsset, JointRef, NodeSpec, ProfileLimbs};
-use sf_anim_graph::{CompileSource, compile};
-use sf_bake::ProductKey;
+use ol_anim::fixtures::{biped, sampled};
+use ol_anim::{Clip, ClipRules, CookSettings, DistanceCurve, DistanceRules, Looping, Skeleton, SourceClip, SourceTrack, cook_clip};
+use ol_anim_graph::asset::{GraphAsset, JointRef, NodeSpec, ProfileLimbs};
+use ol_anim_graph::{CompileSource, compile};
+use ol_bake::ProductKey;
 
 use crate::names::{self, LOCOMOTION, Stance, Template, params as p};
 use crate::sim::Sim;
@@ -76,7 +76,7 @@ fn body(parts: bool, out: f32) -> Sim {
         }
     }
     // The movement alone: the arms' layers and the feet need a whole person.
-    let mut asset = sf_anim_graph::expand::expand(&names::asset(Template::Humanoid)).unwrap();
+    let mut asset = ol_anim_graph::expand::expand(&names::asset(Template::Humanoid)).unwrap();
     asset.layers.truncate(1);
     LOCOMOTION.clone_into(&mut asset.layers[0].node);
     asset.procedural.clear();
@@ -206,11 +206,11 @@ fn a_step_gives_way() {
 fn every_step_is_an_optional_clip_played_by_the_way() {
     let a = names::asset(Template::Humanoid);
     let NodeSpec::StateMachine { groups, .. } = &a.nodes[LOCOMOTION] else { panic!("a state machine") };
-    let written = sf_anim_graph::expand::expand(&a).unwrap();
+    let written = ol_anim_graph::expand::expand(&a).unwrap();
     for (group, way) in [("first_steps", p::WAY_GONE), ("last_steps", p::WAY_LEFT)] {
         for state in &groups[group] {
             let NodeSpec::Clip { clip, distance: Some(d), .. } = &a.nodes[state] else { panic!("{state}: a clip played by its distance") };
-            assert_eq!(d.value, sf_anim_graph::asset::ValueSpec::Param(way.into()), "{state}");
+            assert_eq!(d.value, ol_anim_graph::asset::ValueSpec::Param(way.into()), "{state}");
             assert!(written.clips[clip].optional, "{state}: {clip}");
         }
     }

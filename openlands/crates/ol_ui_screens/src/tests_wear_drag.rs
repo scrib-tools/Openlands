@@ -6,7 +6,7 @@ use crate::wear_drag::BodyAsk;
 use bevy::picking::events::{PointerDrag, PointerDragEnd, PointerPress, PointerRelease};
 use bevy::picking::pointer::{PointerAction, PointerButton, PointerInput};
 use bevy_ecs::message::Messages;
-use sf_rpg::{RecordId, StackId};
+use ol_rpg::{RecordId, StackId};
 
 const PRIMARY: PointerButton = PointerButton::Primary;
 
@@ -79,7 +79,7 @@ fn places(ui: &Ui, root: Entity) -> Places {
 /// A piece of the "All" list that is (not) worn and fits `slot`.
 fn piece(ui: &Ui, root: Entity, slot: &str, worn: bool) -> (StackId, Entity) {
     let s = screen(ui, root);
-    let fits = |r: &sf_ui_inventory::ItemRow| r.is_equipped() == worn && r.info.fits.contains(&RecordId::new(slot));
+    let fits = |r: &ol_ui_inventory::ItemRow| r.is_equipped() == worn && r.info.fits.contains(&RecordId::new(slot));
     let stack = s.fitting().iter().copied().find(|x| fits(s.view.row(*x).unwrap())).expect("the demo has one");
     (stack, ui.world().get::<WearParts>(root).unwrap().cell_of(stack).unwrap())
 }

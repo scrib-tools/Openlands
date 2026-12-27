@@ -10,13 +10,13 @@ use bevy_app::App;
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use mw_game_core::player::{HOST_KEY, PlayerCharacter};
-use sf_character_bevy::Character;
-use sf_effects_bevy::sf_effects::EffectOp;
-use sf_effects_bevy::{EffectCommand, Effects};
-use sf_records::RecordId;
-use sf_rpg::PlayerId;
-use sf_stats_bevy::sf_stats::{CauseKind, StatOp, StatOwner};
-use sf_stats_bevy::{StatCommand, StatTableRes, Stats};
+use ol_character_bevy::Character;
+use ol_effects_bevy::ol_effects::EffectOp;
+use ol_effects_bevy::{EffectCommand, Effects};
+use ol_records::RecordId;
+use ol_rpg::PlayerId;
+use ol_stats_bevy::ol_stats::{CauseKind, StatOp, StatOwner};
+use ol_stats_bevy::{StatCommand, StatTableRes, Stats};
 
 use super::CastRequest;
 use crate::effects::test_records::{HARM_SPELL, HEAL_SPELL, TARGET_SPELL, TOUCH_SPELL};
@@ -27,7 +27,7 @@ pub(super) fn app() -> App {
     app_over(crate::effects::test_records::spell_db(&[("rat", 20)]))
 }
 
-pub(super) fn app_over(db: std::sync::Arc<sf_records::RecordDb>) -> App {
+pub(super) fn app_over(db: std::sync::Arc<ol_records::RecordDb>) -> App {
     let mut app = App::new();
     app.add_plugins(TimePlugin)
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(
@@ -183,8 +183,8 @@ fn the_console_cast_learns_then_casts() {
 /// its school once, use kind 0; a power trains nothing (`spellIncreasesSkill`).
 #[test]
 fn a_successful_spell_cast_trains_its_school_once() {
-    use sf_stats_bevy::StatMessage;
-    use sf_stats_bevy::sf_stats::StatEvent;
+    use ol_stats_bevy::StatMessage;
+    use ol_stats_bevy::ol_stats::StatEvent;
 
     #[derive(Resource, Default)]
     struct Used(Vec<(String, u8)>);
@@ -198,7 +198,7 @@ fn a_successful_spell_cast_trains_its_school_once() {
 
     let mut app = app();
     app.init_resource::<Used>()
-        .add_systems(bevy_app::FixedUpdate, collect.after(sf_stats_bevy::StatSystems::Events));
+        .add_systems(bevy_app::FixedUpdate, collect.after(ol_stats_bevy::StatSystems::Events));
     learn(&mut app, HEAL_SPELL);
     learn(&mut app, crate::effects::test_records::RACE_POWER);
     cast(&mut app, PlayerId::HOST, HEAL_SPELL, None);
@@ -221,13 +221,13 @@ fn a_successful_spell_cast_trains_its_school_once() {
 fn the_readied_spell_is_cast_at_the_moves_release() {
     use mw_game_core::player::PlayerBody;
     use mw_player_bevy::combat::{NextSpell, ReadiedCast};
-    use sf_action::TagId;
-    use sf_combat_bevy::{CastCue, CastMoment};
+    use ol_action::TagId;
+    use ol_combat_bevy::{CastCue, CastMoment};
     use super::readied::Readied;
 
     let mut app = app();
     let hero = player(&mut app);
-    let body = app.world_mut().spawn((PlayerBody, sf_action_bevy::ActionBody::new(sf_controller::Locomotion::new(sf_coords::WorldPos::ORIGIN, 0.0), sf_controller::MoverParams::default(), sf_coords::WorldPos::ORIGIN))).id();
+    let body = app.world_mut().spawn((PlayerBody, ol_action_bevy::ActionBody::new(ol_controller::Locomotion::new(ol_coords::WorldPos::ORIGIN, 0.0), ol_controller::MoverParams::default(), ol_coords::WorldPos::ORIGIN))).id();
     app.update();
     assert!(app.world().get::<ReadiedCast>(body).unwrap().variant.is_some(), "the start power readies itself");
     let start: Vec<EffectOp> = app.world().get::<Effects>(hero).unwrap().book.known().iter().map(|id| EffectOp::Forget { source: id.clone() }).collect();
@@ -280,14 +280,14 @@ fn the_readied_spell_is_cast_at_the_moves_release() {
 #[test]
 fn the_readied_touch_spell_lands_on_a_bystander_in_front() {
     use mw_game_core::player::PlayerBody;
-    use sf_combat_bevy::{CastCue, CastMoment};
-    use sf_controller::{Locomotion, MoverParams, forward};
-    use sf_coords::WorldPos;
+    use ol_combat_bevy::{CastCue, CastMoment};
+    use ol_controller::{Locomotion, MoverParams, forward};
+    use ol_coords::WorldPos;
 
     let mut app = app();
     let hero = player(&mut app);
     let start = Locomotion::new(WorldPos::ORIGIN, 0.0);
-    let body = app.world_mut().spawn((PlayerBody, sf_action_bevy::ActionBody::new(start, MoverParams::default(), WorldPos::ORIGIN))).id();
+    let body = app.world_mut().spawn((PlayerBody, ol_action_bevy::ActionBody::new(start, MoverParams::default(), WorldPos::ORIGIN))).id();
     let ahead = WorldPos::ORIGIN.offset(forward(0.0) * 1.2);
     let rat = app.world_mut().spawn(Character::record("CREA", RecordId::new("rat"))).id();
     app.update();
@@ -299,7 +299,7 @@ fn the_readied_touch_spell_lands_on_a_bystander_in_front() {
     learn(&mut app, HARM_SPELL);
     let behind = WorldPos::ORIGIN.offset(forward(0.0) * -1.2);
     for (at, lands) in [(behind, false), (ahead, true)] {
-        app.world_mut().entity_mut(rat).insert(sf_controller_bevy::Mover::new(at, 0.0, MoverParams::default(), WorldPos::ORIGIN));
+        app.world_mut().entity_mut(rat).insert(ol_controller_bevy::Mover::new(at, 0.0, MoverParams::default(), WorldPos::ORIGIN));
         for moment in [CastMoment::Start, CastMoment::Release] {
             app.world_mut().write_message(CastCue { who: body, at: moment });
             for _ in 0..3 {
@@ -314,10 +314,10 @@ fn the_readied_touch_spell_lands_on_a_bystander_in_front() {
 #[test]
 fn a_harmful_touch_spell_is_an_attack_and_a_helpful_one_is_not() {
     #[derive(Resource, Default)]
-    struct Hurt(Vec<sf_ai_bevy::AiDamaged>);
+    struct Hurt(Vec<ol_ai_bevy::AiDamaged>);
     let mut app = app();
     app.init_resource::<Hurt>()
-        .add_systems(bevy_app::Update, |mut m: MessageReader<sf_ai_bevy::AiDamaged>, mut h: ResMut<Hurt>| h.0.extend(m.read().copied()));
+        .add_systems(bevy_app::Update, |mut m: MessageReader<ol_ai_bevy::AiDamaged>, mut h: ResMut<Hurt>| h.0.extend(m.read().copied()));
     let hero = player(&mut app);
     let rat = app.world_mut().spawn(Character::record("CREA", RecordId::new("rat"))).id();
     app.update();
@@ -344,8 +344,8 @@ fn a_harmful_touch_spell_is_an_attack_and_a_helpful_one_is_not() {
     assert_eq!(app.world().resource::<Hurt>().0.last().unwrap().by, Some(body));
 
     // Two players: the caster's own body, whichever of the two the world lists first.
-    let seen = |key| sf_ai_bevy::Perceivable { target: sf_ai::PerceptTarget::Player(key), chest_m: 1.2, head_m: 1.6 };
-    app.world_mut().entity_mut(body).insert(seen(sf_stats_bevy::sf_stats::PlayerKey(77)));
+    let seen = |key| ol_ai_bevy::Perceivable { target: ol_ai::PerceptTarget::Player(key), chest_m: 1.2, head_m: 1.6 };
+    app.world_mut().entity_mut(body).insert(seen(ol_stats_bevy::ol_stats::PlayerKey(77)));
     let mine = app.world_mut().spawn((mw_game_core::player::PlayerBody, seen(HOST_KEY))).id();
     cast(&mut app, PlayerId::HOST, HARM_SPELL, Some(owner));
     for _ in 0..4 {
@@ -358,7 +358,7 @@ fn a_harmful_touch_spell_is_an_attack_and_a_helpful_one_is_not() {
 #[test]
 fn the_spell_that_kills_is_still_an_attack() {
     #[derive(Resource, Default)]
-    struct Hurt(Vec<sf_ai_bevy::AiDamaged>);
+    struct Hurt(Vec<ol_ai_bevy::AiDamaged>);
     use tes3::esp::{AttributeId2, Effect, EffectId, EffectId2, EffectRange, MagicEffect, SkillId2, Spell, SpellData, SpellType};
     const KILLER: &str = "made_up_killer";
     let mut db = crate::effects::test_records::spell_db(&[("rat", 20)]);
@@ -380,7 +380,7 @@ fn the_spell_that_kills_is_still_an_attack() {
     records.define(src, RecordId::new(KILLER), Spell { id: KILLER.into(), effects: vec![effect], data, ..Spell::default() }).unwrap();
     let mut app = app_over(db);
     app.init_resource::<Hurt>()
-        .add_systems(bevy_app::Update, |mut m: MessageReader<sf_ai_bevy::AiDamaged>, mut h: ResMut<Hurt>| h.0.extend(m.read().copied()));
+        .add_systems(bevy_app::Update, |mut m: MessageReader<ol_ai_bevy::AiDamaged>, mut h: ResMut<Hurt>| h.0.extend(m.read().copied()));
     let hero = player(&mut app);
     let rat = app.world_mut().spawn(Character::record("CREA", RecordId::new("rat"))).id();
     app.update();

@@ -11,8 +11,8 @@
 
 use std::collections::BTreeMap;
 
-use sf_effects::{Range, SourceClass};
-use sf_records::{RecordDb, RecordId};
+use ol_effects::{Range, SourceClass};
+use ol_records::{RecordDb, RecordId};
 use tes3::esp::{Armor, Book, Clothing, EffectRange, EnchantType, Enchanting, EnchantingFlags, GameSetting, GameSettingValue, Weapon};
 
 use crate::mgef::MwEffects;

@@ -1,7 +1,7 @@
 //! The game's result runner (rpg-adapter.md "As built (W3)"): INFO result scripts run in
 //! `mw_script`'s native interpreter as the speaker. The results host ([`RunHost`]) only binds
 //! the interpreter's calls onto the game API ([`crate::api`]): reads through a [`GameView`] of
-//! `sf_rpg` state and the host's [`MwWorld`], the run's own writes seen by its later reads, and
+//! `ol_rpg` state and the host's [`MwWorld`], the run's own writes seen by its later reads, and
 //! [`ResultEffect`]s ([`GameOp`](crate::api::GameOp)s) in call order that the host applies on
 //! its tick (net rules 2, 5).
 
@@ -16,13 +16,13 @@ use mw_script::{
     AiCall, Env, FunctionTable, MemberLookup, MoveCall, PlaceCall, PlaceRead, Parsed, SourceKind, StatCall, WorldRead, parse_and_resolve,
 };
 use mw_ui::message::MessageArg as UiArg;
-use sf_records::RecordId;
-use sf_rpg::{CharacterRpg, Choice, WorldRpg};
+use ol_records::RecordId;
+use ol_rpg::{CharacterRpg, Choice, WorldRpg};
 
 use crate::api::{self, GameRun, GameView, MwWorld, Target};
 use crate::result::{ResultCall, ResultEffect, ResultError, ResultRunner};
 
-/// What the runner reads: `sf_rpg` world state, the context player's character, the world.
+/// What the runner reads: `ol_rpg` world state, the context player's character, the world.
 #[derive(Clone, Copy)]
 pub struct ResultState<'a> {
     pub world: &'a WorldRpg,

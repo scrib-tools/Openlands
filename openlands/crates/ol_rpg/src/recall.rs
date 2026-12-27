@@ -1,6 +1,6 @@
 //! Recall: NPCs talk about what they know of the player (dialogue-recall.md, DQ-49b).
 //!
-//! What a speaker knows comes through one seam, [`RecallSource`] (`sf_ai`'s memory implements it,
+//! What a speaker knows comes through one seam, [`RecallSource`] (`ol_ai`'s memory implements it,
 //! DQ-49a), as [`KnownView`]s. Rules read one fact through `speaker.knows.<kind>[.<detail>]`
 //! ([`knows_fact`], routed by [`crate::rules::Facts::knows`] with the query's `event.fact`), on
 //! the concepts `talk.recall.<kind>` and `bark.recall.<kind>`. Every rule on them declares a
@@ -10,11 +10,11 @@
 
 use serde::{Deserialize, Serialize};
 use smallvec::SmallVec;
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 use std::collections::BTreeSet;
 
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 use crate::ids::{ActorKey, PlayerKey};
 use crate::rules::{
@@ -206,7 +206,7 @@ pub fn validate(kinds: &[(RecordId, bool)], db: &RuleDb, silent: &BTreeSet<Recor
     issues
 }
 
-/// The memory owner's fact id (`sf_ai` `FactId`). `event.fact` carries it as `FactValue::Int`,
+/// The memory owner's fact id (`ol_ai` `FactId`). `event.fact` carries it as `FactValue::Int`,
 /// bit for bit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct FactRef(pub u64);
@@ -259,7 +259,7 @@ pub struct KnownView {
     pub place: Option<RecordId>,
 }
 
-/// The memory seam (`sf_ai` implements it, DQ-49a).
+/// The memory seam (`ol_ai` implements it, DQ-49a).
 pub trait RecallSource {
     /// `holder`'s live (not retracted, not forgotten) facts whose subject is `player`, best
     /// first (salience x confidence, then fact id), at most `out`'s inline capacity.

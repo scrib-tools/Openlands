@@ -1,8 +1,8 @@
-//! Map bake (map.md "Map bake (MAP2, `sf_map_bake`)"), slice `MAP2a`: the `MapStyle` record, the adapter's
+//! Map bake (map.md "Map bake (MAP2, `ol_map_bake`)"), slice `MAP2a`: the `MapStyle` record, the adapter's
 //! [`MapSource`], the `map.bake.*` tunables, the raster maths (hillshade, colour rules, linear box
 //! filter), the vector pass (`tiny-skia`) and the four steps `map.index`, `map.px`, `map.tile` and
 //! `map.regions`. [`register_steps`] puts them on a `Baker`; [`bake_layer`] bakes one layer and logs
-//! the `map: bake ...` line; [`BakedRegions`] is the `sf_map::RegionRaster` over the baked rasters.
+//! the `map: bake ...` line; [`BakedRegions`] is the `ol_map::RegionRaster` over the baked rasters.
 //! Bevy-free; nothing here names a game.
 
 // Pixel and metre maths converts between small counts, bytes and floats.

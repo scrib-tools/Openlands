@@ -3,7 +3,7 @@
 What the ported solver is and where it differs from Swash, for the builder who touches its kernels. The design (the window,
 the one water surface, the sand in the terrain, the slices) is `shore-sim.md`. Split from it 2026-12-19; text of the
 retired parts (Swash's patch mesh, S3a; the S1b design notes) is in `archive/shore-sim-2026-12-19.md`.
-Swash `339d120` (MIT, clone `D:/Gamedev/swash`), maps `superfargoth/docs/research/swash-port-{sim,look,sand}-2026-12-18.md`.
+Swash `339d120` (MIT, clone `D:/Gamedev/swash`), maps `openlands/docs/research/swash-port-{sim,look,sand}-2026-12-18.md`.
 
 ## Architecture
 
@@ -50,7 +50,7 @@ storage views), not `Image`s.
 
 Swash's square is centred on the origin with the open sea towards -Z (`contracts.ts:1-6`); swell direction PI/2 runs onto the
 beach. The solver keeps that frame. A level's `shore` gives the square's world centre (`at`), its `size` and the way to the
-open sea (`seaward`, world x/z; default: against the sea's `toward`). `sf_shore::ShoreFrame` maps world to local with one
+open sea (`seaward`, world x/z; default: against the sea's `toward`). `ol_shore::ShoreFrame` maps world to local with one
 rotation and a translation; all WGSL runs in local metres, relative to the level sea's `level`. Swash's `DOMAIN_SIZE`,
 `SHELF_DEPTH`, `FAR_DEPTH` (`WORLD_WGSL`, `contracts.ts:22-29`) become uniform fields fed from the level.
 
@@ -104,8 +104,8 @@ on the deep part of a side rim assumes `shelf` depth (the same as Swash's lagoon
   drawn frame, then uploads the drawn frame's plan (the warm-up frames reuse the dynamic uniform slots).
 - `shore.enabled` (default on, `Source::Guess`): the scene panel's A/B switch; off removes the `ShoreSquare` (the old sea
   only), on puts it back without rebuilding the setup.
-- Spray (S5) lives in `sf_shore_bevy` (`spray.rs`), not `sf_water_fx_bevy`: Swash's spray (`render/spray/*`) is its own
-  WGSL simulation, indirect draw and landing map sharing the solver's raw textures; `sf_water_fx_bevy` is the waterfall
+- Spray (S5) lives in `ol_shore_bevy` (`spray.rs`), not `ol_water_fx_bevy`: Swash's spray (`render/spray/*`) is its own
+  WGSL simulation, indirect draw and landing map sharing the solver's raw textures; `ol_water_fx_bevy` is the waterfall
   spray on `bevy_hanabi`'s particle engine with a different model. It runs in the render world: the five sim compute
   passes and the veil bake in `RenderGraph` after `solve`, the landing marks in a render pass to its own texture, the
   drops, sheets, shade map and shadow in `Core3d` after `main_transparent_pass_3d` and before `EarlyPostProcess` (TAA,
@@ -116,10 +116,10 @@ on the deep part of a side rim assumes `shelf` depth (the same as Swash's lagoon
   or shadow cascades yet, `ShoreSpray::burst` queues CPU bursts, counts read back through Bevy `Readback` (1-3 frames,
   not Swash's 5).
 - Sand (S4a): the solvers (`sim/sand/common.wgsl`, `ground.wgsl`, `grid.wgsl`, `shapes.wgsl`) are verbatim WESL in
-  `sf_shore_bevy` (`shore_sand_common.wesl`, `shore_sand_ground.wesl`, `shore_sand_grid.wesl`), driven by `sf_shore_bevy::sand`
+  `ol_shore_bevy` (`shore_sand_common.wesl`, `shore_sand_ground.wesl`, `shore_sand_grid.wesl`), driven by `ol_shore_bevy::sand`
   (`SandGpu`: bake, fill, soak, seep, init, scan, list, evolve; reset `SandNext.ts:146-169` before the first step, the
   step after the water and surf passes as `World.ts:37-41`, and within warm-up frames as `World.advance`). The CPU half is
-  `sf_shore::sand` (`SandParams` 88 B, `sand_cells_for` from Swash's quality table: 1024 at water 768 and below, else
+  `ol_shore::sand` (`SandParams` 88 B, `sand_cells_for` from Swash's quality table: 1024 at water 768 and below, else
   2048; `transit_side`; `signed_shore_distance`; `ShorePlanner` emits one `SandParams` per frame with `wake_all`/`settle`
   on the first). In place of Swash's analytic scene functions `scene_height`/`scene_shore` sample `sceneTex`
   (`rg32float` at the sand grid: the level's undisturbed bed and the signed distance to the waterline, positive inland,
@@ -131,20 +131,20 @@ on the deep part of a side rim assumes `shelf` depth (the same as Swash's lagoon
   reads the sand's live height and seepage; surf and spray read the live height and state too. `shore.sand` (panel
   switch, default on) off leaves the water on the static bed with no seepage and skips the sand step; on runs a fresh
   reset. `SandParams.seaLevel` is 0 (all heights are relative to the level's sea).
-- Patches (S3a): **retired 2026-12-19** (owner: one water mesh). `Patches.ts` was ported to `sf_shore::patches` and
+- Patches (S3a): **retired 2026-12-19** (owner: one water mesh). `Patches.ts` was ported to `ol_shore::patches` and
   drawn through our material on a `SHORE` vertex path; slice R1 removes it. Swash's vertex maths it carried (`water_level_at`,
   `sample_smooth`, `ocean_attenuation`, `sandsim_splineQuick`, `bed_shape`) move to the water level map and the clipmap
   vertex (`shore-sim.md` A3, A4). The old text is in the archive.
-- Surface readback (S3c): `sf_shore::surface` (`ShoreSurface`, `sf_water::SimSurface` impl) samples the read-back
-  coarse `surface` mip bilinearly in world XZ inside the square; `ShoreLevel` (`sf_shore_bevy`) holds the latest decode,
-  refreshed every frame from a `ShaderBuffer` + `Readback` (1-3 frames latency, as the ledger); `sf_water`'s
+- Surface readback (S3c): `ol_shore::surface` (`ShoreSurface`, `ol_water::SimSurface` impl) samples the read-back
+  coarse `surface` mip bilinearly in world XZ inside the square; `ShoreLevel` (`ol_shore_bevy`) holds the latest decode,
+  refreshed every frame from a `ShaderBuffer` + `Readback` (1-3 frames latency, as the ledger); `ol_water`'s
   `SimSurface` hook is generic (no shore names). Outside the square, and for the sea when the square is off, nothing
   changes. The level's `sea_level` is added to the local heights (`ShoreSetup.sea_level`). Inside the square velocity is
   zero until a flow readback (the world-seams join work, J5, needs it at the river rim); the lens/medium `LATENCY`/
   `SURGE` margin and `foam`/`share` of Swash's `under_State` belong to the underwater hook (U1'), not the query.
-- Local swell (S3b): `sea_at` is generic in `sf_water_bevy` (`water_local_swell.wesl`: `LocalSwell` carries components,
-  square frame and depths; `ocean_attenuation` moved here beside it) and in `sf_water::local_swell` (the CPU twin, shared
-  with `sf_shore::sea::sea_at`). Inside the `150 m` ramp (`sea_depth_far`'s ramp) the local swell weight is
+- Local swell (S3b): `sea_at` is generic in `ol_water_bevy` (`water_local_swell.wesl`: `LocalSwell` carries components,
+  square frame and depths; `ocean_attenuation` moved here beside it) and in `ol_water::local_swell` (the CPU twin, shared
+  with `ol_shore::sea::sea_at`). Inside the `150 m` ramp (`sea_depth_far`'s ramp) the local swell weight is
   `1 - smoothstep(0, 150, square_distance)`; our FFT swell and shore trains keep `1 - w` (faded), the chop stays ours
   with `ocean_attenuation` at the shore field's depth (`bed_slope × shore_distance`, the trains' `h`, since the clipmap has
   no bed texture) mixed in by `w`. On the `SHORE` path `sea_at(xz, spacing).height` is verbatim (`water.wgsl:134`). The
@@ -153,12 +153,12 @@ on the deep part of a side rim assumes `shelf` depth (the same as Swash's lagoon
   `phase0 - omega * t`); the amplitudes are last frame's still, exact to the 6 s ramp. `WaterLocalSwell` is published by
   `drive_shore` (world frame, last substep's `SwellParams`, capped frame dt) and removed with the square; no new tunable
   (the ramp is Swash's constant, the switch is `shore.enabled`).
-- Surf audio (S9): the synth (`audio/dsp/*`, `audio/protocol.ts`) is a verbatim port in `sf_audio::surf` (Bevy-free, f64
-  blocks of 128 stereo samples at 48 kHz, no samples); `sf_audio_bevy::surf` plays it as one live `Decodable` stream on the
+- Surf audio (S9): the synth (`audio/dsp/*`, `audio/protocol.ts`) is a verbatim port in `ol_audio::surf` (Bevy-free, f64
+  blocks of 128 stereo samples at 48 kHz, no samples); `ol_audio_bevy::surf` plays it as one live `Decodable` stream on the
   Ambience bus (`SurfAudioPlugin`, `SurfAudio` resource with the frame, mix, event queue and `enabled`, sink gain from
   `AudioMixer`'s Ambience bus), pulled block by block on the audio thread as Swash's worklet is. `SurfSense` is a compute
-  pass in `sf_shore_bevy` (`shore_sense.wesl`) after the surf passes in `solve`, its 128 B sum a `ShaderBuffer` read back
-  through Bevy `Readback` into `ShoreSectors`. The bridge (`sf_shore_bevy::audio`) packs `AudioFrame` in the shore's local
+  pass in `ol_shore_bevy` (`shore_sense.wesl`) after the surf passes in `solve`, its 128 B sum a `ShaderBuffer` read back
+  through Bevy `Readback` into `ShoreSectors`. The bridge (`ol_shore_bevy::audio`) packs `AudioFrame` in the shore's local
   frame (the frame the sectors are in): pose, forward, submersion from eye height under the sea (`smooth((0 - y)/0.25)`),
   `sea_state` = `shore.swell.height`, `wind` = `shore.wind`, the eight sectors and the waterline distance from a
   256 x 256 `ShoreMap` built once per square from the level's bed (two-pass chamfer distance to the bed's `h = 0`; Swash
@@ -235,7 +235,7 @@ on the deep part of a side rim assumes `shelf` depth (the same as Swash's lagoon
   `middle` hook is where the render world runs `fill_bed` on the strips before the reset reads the bed and the sand
   init reads the scene map.
   `sand.wgsl`'s ripple-phasor NaN fix is the sand material (S4b) and `law.ts`'s `bare` CPU twin is not ported (no CPU law
-  in `sf_shore::sand`); `scatter.wgsl` root depth belongs to flora (S8).
+  in `ol_shore::sand`); `scatter.wgsl` root depth belongs to flora (S8).
 - S3a (2026-12-19, patch part retired by R1): `water.wgsl:146`'s input is Swash's wind-wave FFT; ours is our cascades
   through the same `ocean_attenuation` (water-look doc 2.4), with `chop_k` from our cascade bands. That rule stays (A4).
 - S3c (2026-12-19): Swash's `measure` (`Medium.ts:57-64`, `medium.wgsl:76-101`) is a 48 B eye state (level, depth,
@@ -253,7 +253,7 @@ on the deep part of a side rim assumes `shelf` depth (the same as Swash's lagoon
   reserved) written by `queue.write_buffer` in the same solve as the two texture copies (`copy_level_readback`);
   `ShoreSurface::from_readback` takes no frame argument and decodes the trailer instead (the readback carries its own
   frame, exact across a move; a frame with non-finite words, size ≤ 0 or a degenerate axis is refused). Flow xy is in
-  the grid's local axes (`ex`, `ez`); `ShoreSurface::at` turns it to world XZ and fills `sf_water::SimSample.velocity`,
+  the grid's local axes (`ex`, `ez`); `ShoreSurface::at` turns it to world XZ and fills `ol_water::SimSample.velocity`,
   which the query returns inside the square. Readback traffic doubles (flow map beside surface map, same mip/side).
 - M3 (2026-12-19): `water-seams.md`'s M3 wording ("the `surface` mip whose cell matches the level's texel, Swash's
   `sample_smooth` footprint rule, `common.wgsl:5-29`") is loose; the code follows Swash's `water_level_at`
@@ -271,8 +271,8 @@ on the deep part of a side rim assumes `shelf` depth (the same as Swash's lagoon
   sea returns; the `SHORE` vertex reads `sea_at(xz, spacing).height` verbatim for `far` outside the square (`k < 1`).
   Chop at the rim uses `ocean_attenuation` at the shore field's `bed_slope × shore_distance` (the clipmap has no
   `bed_farAt` texture). The previous frame's swell for motion vectors shifts the phases by `omega * dt` (the 6 s
-  amplitude ramp is not reversed). `lost` is not added to roughness. `sf_water::local_swell` is the one CPU port;
-  `sf_shore::sea::sea_at` delegates to it (its `swell_shape`/`sea_wavenumber` stay for the GPU-shape tests).
+  amplitude ramp is not reversed). `lost` is not added to roughness. `ol_water::local_swell` is the one CPU port;
+  `ol_shore::sea::sea_at` delegates to it (its `swell_shape`/`sea_wavenumber` stay for the GPU-shape tests).
 
 - C4 (2026-12-19): `src/shaders/sand.wgsl` (339d120) uses `smoothstep(edge0, edge1, x)` with `edge0 > edge1` (undefined in
   WGSL, e.g. `bed_farState` `smoothstep(0.42, 0.20, edge)`, `smoothstep(0.02, -0.02, ...)`, the near-detail fades
@@ -318,7 +318,7 @@ on the deep part of a side rim assumes `shelf` depth (the same as Swash's lagoon
   the simulation through `foam_input_load`: our `drift` texture is the solver's `rgba32float` ping-pong, which is not
   filterable on every device, so `foam_spline_load`/`foam_linear_load` do the same four bilinear taps with
   `textureLoad` (clamp-to-edge) instead of the filtering sampler; the foam texture (`rgba16float`) still uses
-  `foam_spline`. The simulation textures are copied into Bevy images each frame (`sf_shore_bevy` `solve`, full grid;
+  `foam_spline`. The simulation textures are copied into Bevy images each frame (`ol_shore_bevy` `solve`, full grid;
   the foam and drift read sides, `slope`, and the `rollers` block map) because the water material binds Bevy images,
   and the window frame, fade and `FramePlan::drift.mix` reach the material in `WaterParams` (`shore_frame`,
   `shore_axes`, `foam_look7`). Not in the look: Swash's `waves.whitecap` added to the density inside the window, the
@@ -328,7 +328,7 @@ on the deep part of a side rim assumes `shelf` depth (the same as Swash's lagoon
   patterns). `foam_look5.y` is now a style code (0 cut, 1 RayEngine, 2 Swash) so the falls' RayEngine branch checks
   `> 0.5 && < 1.5`.
 
-## Tunables (`sf_shore`, prefix `shore.`)
+## Tunables (`ol_shore`, prefix `shore.`)
 
 | Key | Unit | Default | Range | Source |
 |---|---|---|---|---|

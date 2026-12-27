@@ -1,5 +1,5 @@
 //! Headless combat tests (combat.md "Tests"): scripted `Command` streams through
-//! `sf_action::step` + `sf_combat::step` on `data/test_sword.ron`, with synthetic slots,
+//! `ol_action::step` + `ol_combat::step` on `data/test_sword.ron`, with synthetic slots,
 //! straight-line socket tracks for the blade and a straight-line root track for the roll.
 //!
 //! Logic keeps exact assertions (timing in ticks, contact order, costs, refusals); feel numbers are
@@ -19,15 +19,15 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use glam::{Quat, Vec2, Vec3};
-use sf_action::{
+use ol_action::{
     ActionClass, ActionEvent, ActionOutput, ActionState, BASE_RULES, CharacterId, CharacterParams, Command, EventKind, InputSampler, LoadClass, Origin,
     RATE_ONE, Refused, RootPath, RuleKey, RuleSet, RuleSetBuilder, Sense, SlotInfo, SlotKey, SlotTable, StepCtx, SwimSense, TagId, TapHold, TargetId,
     Tick, ViewDir,
 };
-use sf_anim::{RootPose, SocketTrack, Trs};
-use sf_camera::{Candidate, SoftAimParams};
-use sf_coords::WorldPos;
-use sf_combat::{
+use ol_anim::{RootPose, SocketTrack, Trs};
+use ol_camera::{Candidate, SoftAimParams};
+use ol_coords::WorldPos;
+use ol_combat::{
     At, Body, CombatCtx, CombatEvent, CombatOutput, CombatRules, CompiledSheet, Contact, DamageSplit, DamageType, DefenderState, Defense, HitMask, FightState, Fighter, HitStop, HurtShape,
     GuardResult, Movesets, Offense, Outcome, Pool, PoolDelta, RegenState, Side, SocketSource, SocketTracks, SoftAimInput, StandardRules, Swing, SwingPlan, Tier, Unit, Vitals, WhiffReason, gate,
     load, packet_sum, soft_aim_axis, update_soft_aim,
@@ -113,7 +113,7 @@ fn sockets() -> HashMap<SlotKey, SocketTrack> {
     m
 }
 
-/// Loco slots as in `sf_action`'s tests, the sheet's slots, the roll's root track (unless the
+/// Loco slots as in `ol_action`'s tests, the sheet's slots, the roll's root track (unless the
 /// character rolls in place).
 fn slot_table(sheet: &CompiledSheet, roll_root: bool) -> SlotTable {
     let base = SlotTable::new()
@@ -149,7 +149,7 @@ struct Actor {
     slots: SlotTable,
     /// Lock-on target (actor index): its position goes out as `Sense::lock_target`.
     lock: Option<usize>,
-    /// Picks its attacks' soft-aim target (`sf_combat::update_soft_aim`) among the other actors.
+    /// Picks its attacks' soft-aim target (`ol_combat::update_soft_aim`) among the other actors.
     soft_aim: bool,
     /// Swimming (`Sense::swim`; not grounded while set): the mover's swim mode, as the shell senses it.
     swim: Option<SwimSense>,
@@ -162,7 +162,7 @@ struct Actor {
     variant: Option<TagId>,
     /// A player character (C28 damage scales).
     player: bool,
-    assists: sf_combat::difficulty::Assists,
+    assists: ol_combat::difficulty::Assists,
     /// Whom it fights, when no player.
     foe: Option<CharacterId>,
     /// `Unit::lying`.
@@ -179,15 +179,15 @@ struct World {
     actors: Vec<Actor>,
     tick: Tick,
     /// The active difficulty row (C28).
-    difficulty: Option<sf_combat::difficulty::DifficultyRow>,
+    difficulty: Option<ol_combat::difficulty::DifficultyRow>,
     /// Whether and how fast fighters lean into their swings (default: never).
-    lean: sf_combat::LeanRules,
+    lean: ol_combat::LeanRules,
     /// Every combat event with its tick, but whiffs.
     log: Vec<(Tick, CombatEvent)>,
     /// Every whiff (diagnostics) with its tick.
     whiffs: Vec<(Tick, CombatEvent)>,
     /// Shots that land on the next step.
-    shots: Vec<sf_combat::ShotContact>,
+    shots: Vec<ol_combat::ShotContact>,
 }
 
 fn loco() -> RuleKey {
@@ -204,7 +204,7 @@ impl World {
         let rules = rule_set(&sheet);
         let mut movesets = Movesets::default();
         movesets.insert(sheet.clone());
-        Self { sheet, rules, movesets, sockets: Box::new(sockets()), params: CharacterParams::default(), combat, actors: Vec::new(), tick: Tick(0), difficulty: None, lean: sf_combat::LeanRules::default(), log: Vec::new(), whiffs: Vec::new(), shots: Vec::new() }
+        Self { sheet, rules, movesets, sockets: Box::new(sockets()), params: CharacterParams::default(), combat, actors: Vec::new(), tick: Tick(0), difficulty: None, lean: ol_combat::LeanRules::default(), log: Vec::new(), whiffs: Vec::new(), shots: Vec::new() }
     }
 
     fn standard() -> Self {
@@ -226,7 +226,7 @@ impl World {
             defense: Defense { absorb: 0.0, guard_absorb: 0.0, guard_stability: 0.0 },
             hostile: true,
             min_tier: Tier::Small,
-            poise: sf_combat::PoiseSpec::default(),
+            poise: ol_combat::PoiseSpec::default(),
         };
         self.actors.push(Actor {
             fighter,
@@ -243,7 +243,7 @@ impl World {
             load: LoadClass::Light,
             variant: None,
             player: false,
-            assists: sf_combat::difficulty::Assists::default(),
+            assists: ol_combat::difficulty::Assists::default(),
             foe: None,
             lying: None,
         });
@@ -272,7 +272,7 @@ impl World {
         self.sheet.rule_key(mov)
     }
 
-    /// One fixed tick: gate -> `sf_action::step` -> flat-ground mover -> `sf_combat::step`.
+    /// One fixed tick: gate -> `ol_action::step` -> flat-ground mover -> `ol_combat::step`.
     /// `cmds[i]` drives actor `i` (missing: idle).
     fn run(&mut self, cmds: &[Command]) -> CombatOutput {
         self.tick = self.tick.next();
@@ -304,7 +304,7 @@ impl World {
                 ..Sense::default()
             };
             let ctx = StepCtx { rules: &self.rules, slots: &a.slots, params: &self.params, source: a.fighter.id };
-            sf_action::step(&ctx, &mut a.state, &cmd, &sense, &mut a.out);
+            ol_action::step(&ctx, &mut a.state, &cmd, &sense, &mut a.out);
             a.events.extend(a.out.events.iter().copied());
             a.body.prev_pos = a.body.pos;
             a.body.prev_yaw = a.body.yaw;
@@ -314,7 +314,7 @@ impl World {
                 a.body.yaw = c.yaw;
             }
         }
-        let ctx = CombatCtx { tick, movesets: &self.movesets, sockets: &*self.sockets, difficulty: self.difficulty.as_ref(), assist: sf_combat::difficulty::AssistTuning::default(), lean: self.lean, shots: &std::mem::take(&mut self.shots), trace: false };
+        let ctx = CombatCtx { tick, movesets: &self.movesets, sockets: &*self.sockets, difficulty: self.difficulty.as_ref(), assist: ol_combat::difficulty::AssistTuning::default(), lean: self.lean, shots: &std::mem::take(&mut self.shots), trace: false };
         let mut units: Vec<Unit<'_>> = self
             .actors
             .iter_mut()
@@ -322,7 +322,7 @@ impl World {
             .map(|(i, a)| Unit { fighter: &mut a.fighter, fight: &mut a.fight, action: &mut a.state, output: &a.out, body: a.body, lying: a.lying.as_deref(), swing_pitch: cmds.get(i).and_then(|c| c.swing_pitch), player: a.player, assists: a.assists, foe: a.foe })
             .collect();
         let mut out = CombatOutput::default();
-        sf_combat::step(&ctx, &mut units, &*self.combat, &mut out);
+        ol_combat::step(&ctx, &mut units, &*self.combat, &mut out);
         for &e in &out.events {
             if matches!(e, CombatEvent::Whiff { .. }) { self.whiffs.push((tick, e)) } else { self.log.push((tick, e)) }
         }
@@ -410,7 +410,7 @@ fn sheet_compiles_rules_slots_and_table() {
     assert_eq!(s.moves.moves[&s.rule_key("thrust")].hits[0].stop, None);
     // Windows split per slot: light1's hit window lives in its first slot only.
     let slot = |n: &str| &s.slots.iter().find(|(k, _)| k == n).unwrap().1;
-    let hit = |i: &SlotInfo| i.windows.iter().filter(|w| matches!(w.kind, sf_action::WindowKind::Hit(0))).count();
+    let hit = |i: &SlotInfo| i.windows.iter().filter(|w| matches!(w.kind, ol_action::WindowKind::Hit(0))).count();
     assert_eq!(hit(slot("attack.test.light1")), 1);
     assert_eq!(hit(slot("attack.test.light1_rec")), 0);
     assert!(s.reactions.lookup(Tier::Small, Side::Back).is_some());
@@ -461,10 +461,10 @@ fn a_step_window_compiles_into_its_slot_and_bad_ones_are_refused() {
     let with = |step: &str| SHEET.replacen(at, &format!("{at} {step}"), 1);
     let s = load(&with("Step(0.75, 1.1, 45.0, 0.10, 0.32),"), &clip_len).expect("sheet with a step compiles");
     let slot = |n: &str| &s.slots.iter().find(|(k, _)| k == n).unwrap().1;
-    let steps = |i: &SlotInfo| i.windows.iter().filter_map(|w| matches!(w.kind, sf_action::WindowKind::Step { .. }).then_some((w.kind, w.start.secs(), w.end.secs()))).collect::<Vec<_>>();
+    let steps = |i: &SlotInfo| i.windows.iter().filter_map(|w| matches!(w.kind, ol_action::WindowKind::Step { .. }).then_some((w.kind, w.start.secs(), w.end.secs()))).collect::<Vec<_>>();
     let got = steps(slot("attack.test.light1"));
     assert_eq!(got.len(), 1, "{got:?}");
-    assert_eq!(got[0].0, sf_action::WindowKind::Step { max_cm: 75, stop_cm: 110, cone_deg: 45 });
+    assert_eq!(got[0].0, ol_action::WindowKind::Step { max_cm: 75, stop_cm: 110, cone_deg: 45 });
     assert!((got[0].1 - 0.10).abs() < 1e-3 && (got[0].2 - 0.32).abs() < 1e-3, "{got:?}");
     assert!(steps(slot("attack.test.light1_rec")).is_empty());
     for bad in [
@@ -487,10 +487,10 @@ fn a_moves_look_limits_reach_its_rule() {
     let with = SHEET.replace(r#"next: { Light: "light2" }"#, r#"next: { Light: "light2" }, look: (yaw: 45.0, pitch: (-45.0, 20.0), ease: 0.1)"#);
     let s = load(&with, &clip_len).expect("sheet with look compiles");
     let look = |m: &str| s.rules.iter().find(|r| r.id == format!("test_sword.{m}")).unwrap().look;
-    assert_eq!(look("light1"), Some(sf_action::LookRule { yaw: 45.0, pitch: (-45.0, 20.0), ease: 0.1 }));
+    assert_eq!(look("light1"), Some(ol_action::LookRule { yaw: 45.0, pitch: (-45.0, 20.0), ease: 0.1 }));
     assert_eq!(look("light2"), None);
     assert_eq!(look("roll"), None);
-    assert!(s.rules.iter().filter(|r| r.kind == sf_action::MoveKind::Forced).all(|r| r.look.is_none()), "reactions never limit");
+    assert!(s.rules.iter().filter(|r| r.kind == ol_action::MoveKind::Forced).all(|r| r.look.is_none()), "reactions never limit");
     let bad = SHEET.replace(r#"next: { Light: "light2" }"#, r#"next: { Light: "light2" }, look: (yaw: 0.0, pitch: (-45.0, 20.0))"#);
     let errs = load(&bad, &clip_len).unwrap_err();
     assert_eq!(errs.len(), 1, "{errs:?}");
@@ -502,7 +502,7 @@ fn a_moves_look_limits_reach_its_rule() {
 /// regeneration; a free point past the end plays out (a warning), bad numbers are errors.
 #[test]
 fn a_reaction_entry_plays_at_its_rate_and_frees_at_its_point() {
-    use sf_action::{ClassSet, ClockTime, WindowKind};
+    use ol_action::{ClassSet, ClockTime, WindowKind};
     let with = SHEET.replace(
         r#"(Small, Front): (slot: "react.test.small.front")"#,
         r#"(Small, Front): (slot: "react.test.small.front", rate: 2.0, free: 0.1)"#,
@@ -517,7 +517,7 @@ fn a_reaction_entry_plays_at_its_rate_and_frees_at_its_point() {
     let info = &s.slots.iter().find(|(n, _)| n == "react.test.small.front").unwrap().1;
     assert_eq!(info.length, Some(ClockTime::from_ticks(12)));
     let w = info.windows.as_slice();
-    let free = ClassSet::of(&sf_combat::REACTION_FREE);
+    let free = ClassSet::of(&ol_combat::REACTION_FREE);
     let got: Vec<_> = w.iter().map(|w| (w.kind, w.start, w.end)).collect();
     let (f, end) = (ClockTime::from_ticks(6), ClockTime::from_ticks(12));
     // Accepted and cancelling from the free point: a press there fires (C2c fix).
@@ -586,7 +586,7 @@ fn a_press_before_accept_is_lost() {
     }
     // Tick 5: clock 5/60 s < Accept 0.10 s.
     w.press(ActionClass::Light);
-    assert_eq!(w.actors[0].state.buffer.latched, sf_action::ClassSet::EMPTY);
+    assert_eq!(w.actors[0].state.buffer.latched, ol_action::ClassSet::EMPTY);
     w.until_loco(0, 120);
     let starts = w.actors[0].events[seen..].iter().filter(|e| matches!(e.kind, EventKind::MoveStart(_))).count();
     // light1, then Loco.
@@ -648,7 +648,7 @@ fn locked_variants_rank_above_their_base_and_need_the_lock() {
     let s = sheet();
     let rule = |m: &str| s.rules.iter().find(|r| r.id == format!("test_sword.{m}")).unwrap();
     assert!(rule("roll_left").rank > rule("roll").rank);
-    assert_eq!(rule("roll_left").entry.lock, Some(sf_action::StickSide::Left));
+    assert_eq!(rule("roll_left").entry.lock, Some(ol_action::StickSide::Left));
     assert_eq!(rule("roll_left").entry.from, rule("roll").entry.from);
     assert_eq!(rule("roll").entry.lock, None);
     let bad = SHEET.replace(r#"locked: { Left: "roll_left" }"#, r#"locked: { Left: "roll_up" }"#);
@@ -706,7 +706,7 @@ fn refusals_name_the_moveset_and_prev() {
 #[test]
 fn difficulty_scales_damage_between_players_and_npcs_only() {
     // C28b: the story row's 0.5 to / 1.5 by the player, after the rules; a light1 deals 10.
-    let story = sf_combat::difficulty::DifficultyTable::builtin().row("story").clone();
+    let story = ol_combat::difficulty::DifficultyTable::builtin().row("story").clone();
     for (row, attacker_player, defender_player, health) in [
         (None, false, true, 90.0),
         (Some(story.clone()), false, true, 95.0),
@@ -727,7 +727,7 @@ fn difficulty_scales_damage_between_players_and_npcs_only() {
 
 #[test]
 fn a_foes_windup_runs_slower_by_the_difficulty_and_by_its_targets_assist() {
-    use sf_combat::difficulty::{Assists, DifficultyTable};
+    use ol_combat::difficulty::{Assists, DifficultyTable};
     // The tick a light1 lands in, and the tick it is over in.
     let ticks = |row: &str, player: bool, slow: bool, aimed: bool| {
         let mut w = World::duel(1.0);
@@ -875,7 +875,7 @@ fn limbed_sockets(forward: bool) -> SocketTracks {
     // Capsules lie along their frame's Y: the arm turned to +Z (forward) or left along -Y (down), centred 0.3 m out.
     let arm = if forward { (Vec3::new(0.0, 0.0, 0.3), Quat::from_rotation_x(std::f32::consts::FRAC_PI_2)) } else { (Vec3::new(0.0, -0.3, 0.0), Quat::IDENTITY) };
     let shapes = [(0, (Vec3::ZERO, Quat::IDENTITY), 0.15, 0.4, 0), (1, arm, 0.06, 0.25, 1)];
-    let set = sf_combat::HurtSet::from_capsules(shapes, vec!["core".into(), "arm_r".into()], &rest);
+    let set = ol_combat::HurtSet::from_capsules(shapes, vec!["core".into(), "arm_r".into()], &rest);
     t.set_limbs(sheet().key, set);
     t
 }
@@ -931,14 +931,14 @@ fn a_body_larger_than_its_rig_is_hit_at_its_own_size() {
 #[test]
 fn a_swing_leans_down_to_a_low_target() {
     let low = HurtShape::from_capsule(0.25, 0.5);
-    let swing = |lean: Option<sf_combat::LeanDef>, rate: f32, hurt: Option<HurtShape>, soft_aim: bool| {
+    let swing = |lean: Option<ol_combat::LeanDef>, rate: f32, hurt: Option<HurtShape>, soft_aim: bool| {
         let mut sheet = sheet();
         sheet.lean = lean;
         let mut w = World::with_sheet(Box::new(StandardRules::default()), &sheet);
         w.spawn(Vec3::ZERO, 0.0);
         w.spawn(Vec3::new(0.0, 0.0, 1.1), std::f32::consts::PI);
         w.settle();
-        w.lean = sf_combat::LeanRules { rate, to_target: true, by_view: false };
+        w.lean = ol_combat::LeanRules { rate, to_target: true, by_view: false };
         w.actors[0].soft_aim = soft_aim;
         if let Some(h) = hurt {
             w.actors[1].fighter.hurt = h;
@@ -951,8 +951,8 @@ fn a_swing_leans_down_to_a_low_target() {
         }
         (w.landings().len(), most, w.actors[0].fight.lean.now)
     };
-    let def = Some(sf_combat::LeanDef { pivot: 0.68, down: 45.0, up: 25.0, sink: 0.0, seek: 0.0, cone: 0.0 });
-    let seeking = def.map(|d| sf_combat::LeanDef { seek: 1.5, cone: 45.0, ..d });
+    let def = Some(ol_combat::LeanDef { pivot: 0.68, down: 45.0, up: 25.0, sink: 0.0, seek: 0.0, cone: 0.0 });
+    let seeking = def.map(|d| ol_combat::LeanDef { seek: 1.5, cone: 45.0, ..d });
     let (hits, most, end) = swing(def, 8.0, Some(low), true);
     assert!(hits == 1 && most > 0.3 && end.abs() < 1e-6, "{hits} {most} {end}");
     // Nobody chosen: only a moveset that seeks finds the one ahead.
@@ -975,18 +975,18 @@ fn hurt_poses_follow_the_slots_tracks() {
     let raised = Trs { translation: Vec3::new(0.2, 1.6, 0.0), ..Trs::IDENTITY };
     let torso = Trs { translation: Vec3::new(0.0, 1.0, 0.0), ..Trs::IDENTITY };
     // light1's strike slot: the shoulder rises from 1.2 to 1.6 m over its 0.5 s.
-    t.insert_hurt(SlotKey::of("attack.test.light1"), sf_anim::JointTracks { duration: 0.5, joints: 2, frames: vec![torso, Trs { translation: Vec3::new(0.2, 1.2, 0.0), ..Trs::IDENTITY }, torso, raised] });
-    let mut pose = sf_combat::HurtPose::new();
-    let set = sf_combat::hurt_pose(&w.movesets, &t, w.sheet.key, loco(), sf_action::ClockTime(0), &mut pose).expect("limbs");
+    t.insert_hurt(SlotKey::of("attack.test.light1"), ol_anim::JointTracks { duration: 0.5, joints: 2, frames: vec![torso, Trs { translation: Vec3::new(0.2, 1.2, 0.0), ..Trs::IDENTITY }, torso, raised] });
+    let mut pose = ol_combat::HurtPose::new();
+    let set = ol_combat::hurt_pose(&w.movesets, &t, w.sheet.key, loco(), ol_action::ClockTime(0), &mut pose).expect("limbs");
     assert_eq!(pose[1].translation, Vec3::new(0.2, 1.2, 0.0), "loco: the rest pose");
     let spec = &w.sheet.moves.moves[&w.key("light1")];
     let (slot, clip_t) = spec.slot_at(spec.slots[0].start).unwrap();
     assert_eq!(slot, SlotKey::of("attack.test.light1"));
-    let end = sf_action::ClockTime(spec.slots[0].start.0 + spec.slots[0].len.0 - 1);
-    sf_combat::hurt_pose(&w.movesets, &t, w.sheet.key, w.key("light1"), end, &mut pose);
+    let end = ol_action::ClockTime(spec.slots[0].start.0 + spec.slots[0].len.0 - 1);
+    ol_combat::hurt_pose(&w.movesets, &t, w.sheet.key, w.key("light1"), end, &mut pose);
     assert!((pose[1].translation.y - 1.6).abs() < 1e-4, "end of the strike: raised ({clip_t}) {:?}", pose[1]);
     assert_eq!(set.joints, [0, 1]);
-    assert!(sf_combat::hurt_pose(&w.movesets, &*w.sockets, w.sheet.key, loco(), sf_action::ClockTime(0), &mut pose).is_none(), "no limbs: the capsule");
+    assert!(ol_combat::hurt_pose(&w.movesets, &*w.sockets, w.sheet.key, loco(), ol_action::ClockTime(0), &mut pose).is_none(), "no limbs: the capsule");
 }
 
 /// Counts `resolve_contact` calls; otherwise standard.
@@ -1006,7 +1006,7 @@ impl CombatRules for Counting {
     fn can_start(&self, who: &Fighter, class: ActionClass) -> bool {
         StandardRules::default().can_start(who, class)
     }
-    fn cost(&self, who: &Fighter, paid: sf_combat::Paid, base: f32, strength: f32) -> PoolDelta {
+    fn cost(&self, who: &Fighter, paid: ol_combat::Paid, base: f32, strength: f32) -> PoolDelta {
         StandardRules::default().cost(who, paid, base, strength)
     }
     fn regen(&self, who: &Fighter, state: RegenState) -> PoolDelta {
@@ -1053,7 +1053,7 @@ fn a_dead_defender_is_skipped_and_refuses_everything() {
     assert_eq!(w.landings().len(), 1, "no contact after death: {:?}", w.log);
     assert_eq!(w.log.len(), 2);
     assert_eq!(w.actors[1].fighter.vitals.health.cur, 0.0);
-    assert_eq!(gate(&StandardRules::default(), &w.actors[1].fighter, &w.actors[1].fight), sf_action::ClassSet::LATCHABLE);
+    assert_eq!(gate(&StandardRules::default(), &w.actors[1].fighter, &w.actors[1].fight), ol_action::ClassSet::LATCHABLE);
 }
 
 #[test]
@@ -1272,9 +1272,9 @@ fn sprint_and_jump_cost_only_near_a_hostile() {
     for (dist, near) in [(5.0, true), (25.0, false)] {
         let mut w = World::duel(dist);
         w.actors[0].fighter.vitals.stamina.cur = 50.0;
-        let mut held = sf_action::ClassSet::EMPTY;
+        let mut held = ol_action::ClassSet::EMPTY;
         held.insert(ActionClass::Sprint);
-        let sprint = Command { stick: Vec2::new(0.0, -1.0), buttons: sf_action::ButtonEdges { held, ..Default::default() }, ..Command::default() };
+        let sprint = Command { stick: Vec2::new(0.0, -1.0), buttons: ol_action::ButtonEdges { held, ..Default::default() }, ..Command::default() };
         w.run(&[sprint]);
         // Draining ticks don't regenerate; calm-world sprinting is free.
         let want = if near { 50.0 - 11.0 / 60.0 } else { 50.0 + regen };
@@ -1291,9 +1291,9 @@ fn sprint_and_jump_cost_only_near_a_hostile() {
 fn sprint_stops_when_winded_and_resumes_after_refilling() {
     let mut w = World::duel(5.0);
     w.actors[0].fighter.vitals.stamina.cur = 0.3;
-    let mut held = sf_action::ClassSet::EMPTY;
+    let mut held = ol_action::ClassSet::EMPTY;
     held.insert(ActionClass::Sprint);
-    let sprint = Command { stick: Vec2::new(0.0, -1.0), buttons: sf_action::ButtonEdges { held, ..Default::default() }, ..Command::default() };
+    let sprint = Command { stick: Vec2::new(0.0, -1.0), buttons: ol_action::ButtonEdges { held, ..Default::default() }, ..Command::default() };
     let mut modes = Vec::new();
     for _ in 0..120 {
         w.run(&[sprint]);
@@ -1304,10 +1304,10 @@ fn sprint_stops_when_winded_and_resumes_after_refilling() {
     // then sprint again.
     let back = modes[first_winded..].iter().position(|m| !m.1).expect("refills") + first_winded;
     for &(mode, _, cur) in &modes[first_winded + 1..back] {
-        assert_ne!(mode, sf_action::Mode::FreeRun, "sprinting while winded at {cur}");
+        assert_ne!(mode, ol_action::Mode::FreeRun, "sprinting while winded at {cur}");
     }
     assert!(modes[back].2 >= 100.0 * FightState::SPRINT_RESUME);
-    assert!(modes[back + 1..].iter().any(|m| m.0 == sf_action::Mode::FreeRun));
+    assert!(modes[back + 1..].iter().any(|m| m.0 == ol_action::Mode::FreeRun));
 }
 
 /// SW-13 (swimming.md; owner Q2 2026-11-29: "it's like walking, sprinting does cost stamina"): in
@@ -1317,26 +1317,26 @@ fn sprint_stops_when_winded_and_resumes_after_refilling() {
 fn swim_sprint_costs_by_the_land_rule_and_exhaustion_only_ends_it() {
     let regen = 45.0 / 60.0;
     let stick = Vec2::new(0.0, -1.0);
-    let mut held = sf_action::ClassSet::EMPTY;
+    let mut held = ol_action::ClassSet::EMPTY;
     held.insert(ActionClass::Sprint);
     let stroke = Command { stick, ..Command::default() };
-    let sprint = Command { stick, buttons: sf_action::ButtonEdges { held, ..Default::default() }, ..Command::default() };
+    let sprint = Command { stick, buttons: ol_action::ButtonEdges { held, ..Default::default() }, ..Command::default() };
     for (dist, near) in [(5.0, true), (25.0, false)] {
         let mut w = World::duel(dist);
         w.actors[0].swim = Some(SwimSense { below_top: 0.0 });
         w.actors[0].fighter.vitals.stamina.cur = 50.0;
         w.run(&[stroke]);
-        assert_eq!(w.actors[0].state.mode.mode, sf_action::Mode::Normal);
+        assert_eq!(w.actors[0].state.mode.mode, ol_action::Mode::Normal);
         assert_ne!(w.actors[0].out.intent.desired_velocity, Vec3::ZERO, "plain stroke moves");
         assert_eq!(w.actors[0].fighter.vitals.stamina.cur, 50.0 + regen, "plain stroke at {dist} m");
         w.actors[0].fighter.vitals.stamina.cur = 50.0;
         w.run(&[sprint]);
-        assert_eq!(w.actors[0].state.mode.mode, sf_action::Mode::FreeRun);
+        assert_eq!(w.actors[0].state.mode.mode, ol_action::Mode::FreeRun);
         let want = if near { 50.0 - 11.0 / 60.0 } else { 50.0 + regen };
         assert_eq!(w.actors[0].fighter.vitals.stamina.cur, want, "sprint stroke at {dist} m");
     }
     // Exhaustion near a hostile: winded ends the sprint stroke, the plain stroke goes on (stamina
-    // never touches breath: drowning is breath only, `sf_water::breath`).
+    // never touches breath: drowning is breath only, `ol_water::breath`).
     let mut w = World::duel(5.0);
     w.actors[0].swim = Some(SwimSense { below_top: 0.0 });
     w.actors[0].fighter.vitals.stamina.cur = 0.3;
@@ -1351,7 +1351,7 @@ fn swim_sprint_costs_by_the_land_rule_and_exhaustion_only_ends_it() {
     let back = ticks[first_winded..].iter().position(|t| !t.1).expect("refills") + first_winded;
     assert!(back > first_winded + 1);
     for &(mode, _, cur) in &ticks[first_winded + 1..back] {
-        assert_eq!(mode, sf_action::Mode::Normal, "plain stroke while winded at {cur}");
+        assert_eq!(mode, ol_action::Mode::Normal, "plain stroke while winded at {cur}");
     }
 }
 
@@ -1486,7 +1486,7 @@ impl CombatRules for AlwaysMiss {
     fn can_start(&self, _: &Fighter, _: ActionClass) -> bool {
         true
     }
-    fn cost(&self, _: &Fighter, _: sf_combat::Paid, _: f32, _: f32) -> PoolDelta {
+    fn cost(&self, _: &Fighter, _: ol_combat::Paid, _: f32, _: f32) -> PoolDelta {
         PoolDelta::ZERO
     }
     fn regen(&self, _: &Fighter, _: RegenState) -> PoolDelta {
@@ -1654,7 +1654,7 @@ impl CombatRules for Classed {
     fn can_start(&self, w: &Fighter, c: ActionClass) -> bool {
         StandardRules::default().can_start(w, c)
     }
-    fn cost(&self, w: &Fighter, paid: sf_combat::Paid, b: f32, s: f32) -> PoolDelta {
+    fn cost(&self, w: &Fighter, paid: ol_combat::Paid, b: f32, s: f32) -> PoolDelta {
         StandardRules::default().cost(w, paid, b, s)
     }
     fn regen(&self, w: &Fighter, s: RegenState) -> PoolDelta {
@@ -1667,7 +1667,7 @@ impl CombatRules for Classed {
 /// hold the same ticks, and `HitLanded` carries the class.
 #[test]
 fn unauthored_stop_comes_from_the_hit_feel_table_by_weight_class() {
-    use sf_combat::feel::{HEAVY, MEDIUM};
+    use ol_combat::feel::{HEAVY, MEDIUM};
     let land = |class: Option<TagId>| {
         let mut w = World::new(Box::new(Classed(class)));
         w.spawn(Vec3::ZERO, 0.0);
@@ -2070,7 +2070,7 @@ fn a_held_guard_follows_the_view_at_its_turn_rate() {
     }
     let r = w.rules.get(w.key("guard")).unwrap();
     for t in [0.0, 0.5, 10.0, 600.0] {
-        let look = r.look_at(&w.actors[0].slots, sf_action::ClockTime::from_secs(t)).expect("look holds");
+        let look = r.look_at(&w.actors[0].slots, ol_action::ClockTime::from_secs(t)).expect("look holds");
         assert_eq!((look.yaw, look.pitch), (180.0, (-45.0, 20.0)));
     }
     // Third person: the view is ignored; no stick, the body holds; the stick turns it.
@@ -2107,7 +2107,7 @@ fn guard_load_errors_name_the_move() {
     // The guard compiles to whole ticks, its idle slot loops.
     let s = sheet();
     let g = s.moves.moves[&s.rule_key("guard")].guard.expect("guard");
-    assert_eq!(g.raise, sf_action::ClockTime::from_ticks(4));
+    assert_eq!(g.raise, ol_action::ClockTime::from_ticks(4));
     let idle = &s.slots.iter().find(|(k, _)| k == "guard.test.idle").unwrap().1;
     assert_eq!(idle.length, None, "the held pose loops");
 }
@@ -2162,7 +2162,7 @@ fn packet_fighter(id: u64, defense: Defense, stamina: f32) -> Fighter {
         defense,
         hostile: true,
         min_tier: Tier::Small,
-        poise: sf_combat::PoiseSpec::default(),
+        poise: ol_combat::PoiseSpec::default(),
     }
 }
 
@@ -2262,7 +2262,7 @@ impl CombatRules for Recording {
     fn can_start(&self, who: &Fighter, class: ActionClass) -> bool {
         self.0.can_start(who, class)
     }
-    fn cost(&self, who: &Fighter, paid: sf_combat::Paid, base: f32, strength: f32) -> PoolDelta {
+    fn cost(&self, who: &Fighter, paid: ol_combat::Paid, base: f32, strength: f32) -> PoolDelta {
         self.0.cost(who, paid, base, strength)
     }
     fn regen(&self, who: &Fighter, state: RegenState) -> PoolDelta {
@@ -2382,7 +2382,7 @@ fn poise_rows_and_armor_windows_compile() {
     let armored = |w: &str| SHEET.replacen(hits, &format!("armor: [{w}], {hits}"), 1);
     let s = load(&armored("(0.10, 0.30, 0.5), (0.20, End, 0.25)"), &clip_len).expect("armor windows compile");
     let l1 = &s.moves.moves[&s.rule_key("light1")];
-    let t = sf_action::ClockTime::from_ticks;
+    let t = ol_action::ClockTime::from_ticks;
     assert_eq!(l1.armor_at(t(3)), 1.0);
     assert_eq!(l1.armor_at(t(7)), 0.5);
     assert_eq!(l1.armor_at(t(15)), 0.25);
@@ -2423,7 +2423,7 @@ fn knockdown_sheet() -> CompiledSheet {
 
 #[test]
 fn a_knockdown_compiles_to_a_physics_down_and_a_get_up_with_exact_windows() {
-    use sf_action::{ClassSet, ClockTime, ExitOn, ExitTo, Owner, WindowKind};
+    use ol_action::{ClassSet, ClockTime, ExitOn, ExitTo, Owner, WindowKind};
     let s = knockdown_sheet();
     assert!(s.warnings.is_empty(), "{:?}", s.warnings);
     let down = s.rule_key("react.knockdown.front");
@@ -2445,7 +2445,7 @@ fn a_knockdown_compiles_to_a_physics_down_and_a_get_up_with_exact_windows() {
     let (roll, free, end) = (ClockTime::from_ticks(30), ClockTime::from_ticks(48), ClockTime::from_ticks(72));
     assert_eq!((spec.length, spec.regen_from), (end, free));
     assert_eq!(spec.iframes, vec![(ClockTime::ZERO, roll, HitMask::ALL)]);
-    let (dodge, all) = (ClassSet::of(&[ActionClass::Dodge]), ClassSet::of(&sf_combat::REACTION_FREE));
+    let (dodge, all) = (ClassSet::of(&[ActionClass::Dodge]), ClassSet::of(&ol_combat::REACTION_FREE));
     let got: Vec<_> = info("react.test.get_up").windows.iter().map(|w| (w.kind, w.start, w.end)).collect();
     assert_eq!(
         got,
@@ -2569,8 +2569,8 @@ fn a_blade_meets_the_body_where_it_lies() {
     let lie = |x: f32| move |w: &mut World| w.actors[1].lying = Some(vec![(Vec3::new(x, 1.0, 0.0), Vec3::new(x, 1.0, 1.0), 0.2)]);
     assert_eq!(thrust_at_the_downed(90.0, lie(0.0)).0.len(), 1);
     assert!(thrust_at_the_downed(90.0, lie(2.0)).0.is_empty(), "it slid 2 m aside");
-    let hurt = sf_combat::laid(&HurtShape::from_capsule(0.4, 1.8), &[(Vec3::new(0.0, 0.2, -0.8), Vec3::new(0.0, 0.2, 0.8), 0.15)]);
-    let fly = |y: f32| sf_combat::projectile::entry(&hurt, 0.0, Vec3::new(-2.0, y, 0.0), Vec3::new(2.0, y, 0.0), 0.03);
+    let hurt = ol_combat::laid(&HurtShape::from_capsule(0.4, 1.8), &[(Vec3::new(0.0, 0.2, -0.8), Vec3::new(0.0, 0.2, 0.8), 0.15)]);
+    let fly = |y: f32| ol_combat::projectile::entry(&hurt, 0.0, Vec3::new(-2.0, y, 0.0), Vec3::new(2.0, y, 0.0), 0.03);
     assert!(fly(0.25).is_some() && fly(1.0).is_none(), "an arrow over it goes on");
 }
 
@@ -2603,7 +2603,7 @@ const USE_MOVE: &str = r#"moves: {
             windows: [Cancel([Move, Dodge, Guard], 1.1, End)],
         ),"#;
 
-fn use_sheet_with(moves: &str) -> Result<CompiledSheet, Vec<sf_combat::SheetError>> {
+fn use_sheet_with(moves: &str) -> Result<CompiledSheet, Vec<ol_combat::SheetError>> {
     let text = SHEET.replacen("moves: {", moves, 1);
     assert_ne!(text, SHEET, "the test sheet has a moves map");
     load(&text, &clip_len)
@@ -2713,12 +2713,12 @@ fn an_item_use_move_compiles_to_a_walking_upper_body_move_and_others_stay_clip()
     let s = use_sheet_with(USE_MOVE).unwrap();
     let rule = |m: &str| s.rules.iter().find(|r| r.id == format!("test_sword.{m}")).unwrap().clone();
     let drink = rule("use");
-    assert_eq!((drink.owner, drink.steer, drink.move_scale, drink.layer), (sf_action::Owner::Sim, true, 0.5, sf_action::Layer::Upper));
+    assert_eq!((drink.owner, drink.steer, drink.move_scale, drink.layer), (ol_action::Owner::Sim, true, 0.5, ol_action::Layer::Upper));
     let light = rule("light1");
-    assert!(matches!(light.owner, sf_action::Owner::Clip { .. }));
-    assert_eq!((light.steer, light.move_scale, light.layer), (false, 1.0, sf_action::Layer::Full));
+    assert!(matches!(light.owner, ol_action::Owner::Clip { .. }));
+    assert_eq!((light.steer, light.move_scale, light.layer), (false, 1.0, ol_action::Layer::Full));
     let spec = &s.moves.moves[&s.rule_key("use")];
-    assert_eq!(spec.sip, Some(sf_action::ClockTime::from_secs(0.8)));
+    assert_eq!(spec.sip, Some(ol_action::ClockTime::from_secs(0.8)));
     assert_eq!(s.moves.moves[&s.rule_key("light1")].sip, None);
     assert!(s.warnings.is_empty(), "{:?}", s.warnings);
 }
@@ -2848,7 +2848,7 @@ fn load_text() -> String {
 
 /// A fresh world with the load sheet, actor 0 at `load`, settled.
 fn load_world(text: &str, load: LoadClass) -> World {
-    let sheet = sf_combat::load(text, &clip_len).expect("load sheet loads");
+    let sheet = ol_combat::load(text, &clip_len).expect("load sheet loads");
     let mut w = World::with_sheet(Box::new(StandardRules::default()), &sheet);
     w.spawn(Vec3::ZERO, 0.0);
     w.actors[0].load = load;

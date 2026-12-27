@@ -1,5 +1,5 @@
 //! What stands in a level's water (water-river-flow.md RF-4, foam against things): every fixed solid object of the level file,
-//! handed to the level's water as the solids it foams against (`sf_water::solids`). A post is one more line under `objects`.
+//! handed to the level's water as the solids it foams against (`ol_water::solids`). A post is one more line under `objects`.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -7,10 +7,10 @@ use std::sync::Arc;
 use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
 use bevy_math::{DVec2, DVec3};
-use sf_level::Level;
-use sf_tunables_bevy::Tunables;
-use sf_water::solids::{SOLID_GAP_M, Solid, SolidTile, SolidTiles};
-use sf_world::WorldspaceId;
+use ol_level::Level;
+use ol_tunables_bevy::Tunables;
+use ol_water::solids::{SOLID_GAP_M, Solid, SolidTile, SolidTiles};
+use ol_world::WorldspaceId;
 
 use crate::Water;
 use crate::level::LandBed;
@@ -63,7 +63,7 @@ pub fn solids(level: &Level, gap: f64) -> SolidTiles {
     }))
 }
 
-fn solid(o: &sf_level::Object) -> Solid {
+fn solid(o: &ol_level::Object) -> Solid {
     let mesh = o.mesh();
     let turn = o.rotation().as_dquat();
     Solid { vertices: mesh.positions.iter().map(|p| o.at.as_dvec3() + turn * DVec3::from(p.map(f64::from))).collect(), triangles: mesh.triangles() }
@@ -71,7 +71,7 @@ fn solid(o: &sf_level::Object) -> Solid {
 
 #[cfg(test)]
 mod tests {
-    use sf_water::window::Window;
+    use ol_water::window::Window;
 
     use super::*;
 

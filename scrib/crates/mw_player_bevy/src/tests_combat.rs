@@ -2,8 +2,8 @@
 //! sheathes the weapon (a sheathed attack press does nothing), and without stats it keeps its
 //! own vitals; C1c: the lock key locks the dummy.
 
-use sf_action_bevy::PlayerAction;
-use sf_combat_bevy::Combatant;
+use ol_action_bevy::PlayerAction;
+use ol_combat_bevy::Combatant;
 
 use super::*;
 use crate::combat::{ReadyWeaponAction, Stance};
@@ -15,7 +15,7 @@ fn armed() -> (App, Entity) {
 
 /// The harness's slot clip lengths, s: the sword's Morrowind swings as baked (male `WeaponOneHand`, `AN32a` digest:
 /// strike `Start`..`Hit`, follow-throughs 0.333 s), every other slot 0.5.
-#[allow(clippy::unnecessary_wraps, reason = "a clip-length lookup for `sf_combat::load`")]
+#[allow(clippy::unnecessary_wraps, reason = "a clip-length lookup for `ol_combat::load`")]
 pub(crate) fn slot_len(slot: &str) -> Option<f32> {
     Some(match slot {
         "attack.sword_1h.slash" | "attack.sword_1h.chop" => 0.8,
@@ -30,7 +30,7 @@ pub(crate) fn slot_len(slot: &str) -> Option<f32> {
 
 /// [`armed`], `extra` adding plugins before the app finishes.
 pub(crate) fn armed_with(extra: impl FnOnce(&mut App)) -> (App, Entity) {
-    let sheet = sf_combat::load(&mw_combat::SWORD_1H, &slot_len).expect("sheet compiles");
+    let sheet = ol_combat::load(&mw_combat::SWORD_1H, &slot_len).expect("sheet compiles");
     let (mut app, player) = app_setup(60, &mw_controls_bevy::keymap(), |app| {
         combat::add(app, Some(sheet), &PlayerClips::default());
         extra(app);
@@ -66,8 +66,8 @@ fn the_player_is_armed_sheathed_with_unsheeted_vitals_without_stats() {
 /// follows (its held weapon mounts on the weapon bone), and F again sheathes.
 #[test]
 fn sheathed_attack_presses_do_nothing_and_the_f_key_draws_and_sheathes() {
-    use sf_character::Readiness;
-    use sf_character_bevy::CharacterReadiness;
+    use ol_character::Readiness;
+    use ol_character_bevy::CharacterReadiness;
     let (mut app, player) = armed();
     // The game's rules with the sheet's moves (the harness runs the base rules only).
     let sheet = app.world().resource::<combat::PlayerCombat>().sheet.clone();
@@ -180,7 +180,7 @@ fn a_training_dummy_lands_on_the_floor_armed_and_refills_when_down() {
     let mut c = app.world_mut().get_mut::<Combatant>(d).expect("armed");
     assert!(c.fighter.hostile && (c.fighter.vitals.health.max - dummy::DUMMY_HEALTH).abs() < 1e-3);
     c.fighter.vitals.health.cur = 0.0;
-    app.world_mut().write_message(sf_combat_bevy::CombatantDied { who: d, killer: None });
+    app.world_mut().write_message(ol_combat_bevy::CombatantDied { who: d, killer: None });
     for _ in 0..3 {
         app.update();
     }
@@ -231,7 +231,7 @@ fn the_lock_key_locks_the_training_dummy_and_a_second_press_releases_it() {
     for _ in 0..30 {
         app.update();
     }
-    let mut q = app.world_mut().query_filtered::<Entity, With<Action<sf_combat_bevy::LockOnAction>>>();
+    let mut q = app.world_mut().query_filtered::<Entity, With<Action<ol_combat_bevy::LockOnAction>>>();
     let lock = q.single(app.world()).expect("one lock action");
     let press = |app: &mut App| {
         mock(app, lock, true);
@@ -243,15 +243,15 @@ fn the_lock_key_locks_the_training_dummy_and_a_second_press_releases_it() {
             app.update();
         }
     };
-    let target = sf_action::TargetId(app.world().get::<ActionCharacter>(d).unwrap().id.0);
+    let target = ol_action::TargetId(app.world().get::<ActionCharacter>(d).unwrap().id.0);
     let locked = |app: &App| app.world().get::<ActionCharacter>(player).unwrap().state.lock;
     assert_eq!(locked(&app), None);
     press(&mut app);
     assert_eq!(locked(&app), Some(target));
-    assert_eq!(app.world().get::<sf_camera_bevy::LockOn>(player), Some(&sf_camera_bevy::LockOn(d)));
+    assert_eq!(app.world().get::<ol_camera_bevy::LockOn>(player), Some(&ol_camera_bevy::LockOn(d)));
     press(&mut app);
     assert_eq!(locked(&app), None);
-    assert!(app.world().get::<sf_camera_bevy::LockOn>(player).is_none());
+    assert!(app.world().get::<ol_camera_bevy::LockOn>(player).is_none());
 }
 
 /// CB-18 is reachable (C30b): in the game's combat setup the sparring partner is a fighter the lock key locks, so the
@@ -259,7 +259,7 @@ fn the_lock_key_locks_the_training_dummy_and_a_second_press_releases_it() {
 /// boss bar (named) and takes it off the target bar; unmarked, the boss bar goes.
 #[test]
 fn the_sparring_partner_can_be_locked_hit_and_marked_a_boss() {
-    use sf_combat_bevy::{EnemyBars, HitLanded};
+    use ol_combat_bevy::{EnemyBars, HitLanded};
     let (mut app, player) = armed();
     dummy::systems::<Statics>(&mut app);
     let root = app.world_mut().spawn_empty().id();
@@ -270,7 +270,7 @@ fn the_sparring_partner_can_be_locked_hit_and_marked_a_boss() {
         app.update();
     }
     assert!(app.world().get::<Combatant>(d).is_some(), "the partner is a fighter");
-    let mut q = app.world_mut().query_filtered::<Entity, With<Action<sf_combat_bevy::LockOnAction>>>();
+    let mut q = app.world_mut().query_filtered::<Entity, With<Action<ol_combat_bevy::LockOnAction>>>();
     let lock = q.single(app.world()).expect("one lock action");
     let press = |app: &mut App| {
         mock(app, lock, true);
@@ -297,14 +297,14 @@ fn the_sparring_partner_can_be_locked_hit_and_marked_a_boss() {
         defender: d,
         hit: 0,
         point: WorldPos::ORIGIN,
-        kind: sf_action::TagId::of("slash"),
-        tier: sf_combat::Tier::Small,
-        side: sf_combat::Side::default(),
-        guard: sf_combat::GuardResult::default(),
-        feel: sf_action::TagId::of("medium"),
+        kind: ol_action::TagId::of("slash"),
+        tier: ol_combat::Tier::Small,
+        side: ol_combat::Side::default(),
+        guard: ol_combat::GuardResult::default(),
+        feel: ol_action::TagId::of("medium"),
         credit: Some(player),
-        damage: sf_combat::Dealt::default(),
-        buildup: sf_combat::Dealt::default(),
+        damage: ol_combat::Dealt::default(),
+        buildup: ol_combat::Dealt::default(),
         push: 0.0,
         note: None,
         token: None,
@@ -340,7 +340,7 @@ fn locked_on_a_sideways_stick_strafes_round_the_dummy_facing_it() {
     for _ in 0..30 {
         app.update();
     }
-    let mut q = app.world_mut().query_filtered::<Entity, With<Action<sf_combat_bevy::LockOnAction>>>();
+    let mut q = app.world_mut().query_filtered::<Entity, With<Action<ol_combat_bevy::LockOnAction>>>();
     let lock = q.single(app.world()).expect("one lock action");
     mock(&mut app, lock, true);
     for _ in 0..3 {
@@ -360,7 +360,7 @@ fn locked_on_a_sideways_stick_strafes_round_the_dummy_facing_it() {
     let to = feet(&app, player).delta_f32(feet(&app, d));
     let bearing = to.x.atan2(to.z);
     let yaw = app.world().get::<ActionBody>(player).unwrap().loco.motion.yaw;
-    assert!(sf_controller::wrap_angle(yaw - bearing).abs() < 0.15, "faces the dummy: yaw {yaw:.3}, bearing {bearing:.3}");
+    assert!(ol_controller::wrap_angle(yaw - bearing).abs() < 0.15, "faces the dummy: yaw {yaw:.3}, bearing {bearing:.3}");
     let moved = start.delta_f32(feet(&app, player));
     let r = Vec2::new(to.x, to.z).length();
     assert!(moved.x.abs() > 1.0 && (2.0..4.5).contains(&r), "strafed round it: moved {moved}, {r:.2} m away");
@@ -368,7 +368,7 @@ fn locked_on_a_sideways_stick_strafes_round_the_dummy_facing_it() {
 
 /// A cooked draw or sheathe clip of `length` seconds with the point event `event` at `key`.
 pub(crate) fn stance_clip(slot: &str, length: f32, event: &str, key: f32) -> SlotClip {
-    use sf_anim::{ClipRules, CookSettings, Event, cook_clip, fixtures};
+    use ol_anim::{ClipRules, CookSettings, Event, cook_clip, fixtures};
     let skeleton = fixtures::biped();
     let mut src = fixtures::gait(&skeleton, slot, length, 0.0, 0.1, 0.6, &[("thigh_l", "foot_l", 0.0)]);
     src.events = vec![Event::point(key, event)];
@@ -382,8 +382,8 @@ pub(crate) fn stance_clip(slot: &str, length: f32, event: &str, key: f32) -> Slo
 /// from its first tick and the prop leaves the hand at the detach key. Times from the baked keys.
 #[test]
 fn the_draw_and_sheathe_clips_move_the_weapon_at_their_keys_and_gate_the_attacks() {
-    use sf_character::Readiness;
-    use sf_character_bevy::CharacterReadiness;
+    use ol_character::Readiness;
+    use ol_character_bevy::CharacterReadiness;
     let (draw_key, sheathe_key, length) = (0.25, 0.375, 0.5);
     let row = mw_combat::weapon_classes::WeaponClasses::shipped().default.unwrap();
     let clips = PlayerClips {
@@ -394,7 +394,7 @@ fn the_draw_and_sheathe_clips_move_the_weapon_at_their_keys_and_gate_the_attacks
         skeleton: None,
         ..PlayerClips::default()
     };
-    let sheet = sf_combat::load(&mw_combat::SWORD_1H, &slot_len).expect("sheet compiles");
+    let sheet = ol_combat::load(&mw_combat::SWORD_1H, &slot_len).expect("sheet compiles");
     let (mut app, player) = app_setup(60, &mw_controls_bevy::keymap(), |app| {
         combat::add(app, Some(sheet.clone()), &clips);
     });
@@ -486,16 +486,16 @@ fn the_draw_and_sheathe_clips_move_the_weapon_at_their_keys_and_gate_the_attacks
 /// drawn with the game's rules, the training dummy stands `dist` m off at `deg` degrees from the
 /// view (yaw 0, +Z), and the camera following the player is in `view`. Settled. The camera is
 /// data only (no camera plugin): tests set the sampler's view themselves.
-fn first_person_arena(dist: f32, deg: f32, view: sf_camera::ViewChoice) -> (App, Entity, Entity, Entity) {
+fn first_person_arena(dist: f32, deg: f32, view: ol_camera::ViewChoice) -> (App, Entity, Entity, Entity) {
     arena(dist, deg, view, false)
 }
 
 /// [`first_person_arena`]; `camera`: with the camera plugin, so the look runs through the player
 /// camera (look input, first-person limits) into the commands.
-fn arena(dist: f32, deg: f32, view: sf_camera::ViewChoice, camera: bool) -> (App, Entity, Entity, Entity) {
+fn arena(dist: f32, deg: f32, view: ol_camera::ViewChoice, camera: bool) -> (App, Entity, Entity, Entity) {
     let (mut app, player) = armed_with(|app| {
         if camera {
-            app.add_plugins(SfCameraPlugin::<Statics>::default());
+            app.add_plugins(OlCameraPlugin::<Statics>::default());
         }
     });
     let sheet = app.world().resource::<combat::PlayerCombat>().sheet.clone();
@@ -523,7 +523,7 @@ fn arena(dist: f32, deg: f32, view: sf_camera::ViewChoice, camera: bool) -> (App
 }
 
 fn press_lock(app: &mut App) {
-    let mut q = app.world_mut().query_filtered::<Entity, With<Action<sf_combat_bevy::LockOnAction>>>();
+    let mut q = app.world_mut().query_filtered::<Entity, With<Action<ol_combat_bevy::LockOnAction>>>();
     let lock = q.single(app.world()).expect("one lock action");
     mock(app, lock, true);
     for _ in 0..3 {
@@ -541,10 +541,10 @@ fn press_lock(app: &mut App) {
 /// 40 deg moves the body (no dragging). The lock key locks nothing in first person.
 #[test]
 fn first_person_light_attack_soft_aims_at_the_dummy_in_its_turn_window_only() {
-    let (mut app, player, d, _) = first_person_arena(2.5, 20.0, sf_camera::ViewChoice::FirstPerson);
+    let (mut app, player, d, _) = first_person_arena(2.5, 20.0, ol_camera::ViewChoice::FirstPerson);
     press_lock(&mut app);
     assert_eq!(app.world().get::<ActionCharacter>(player).unwrap().state.lock, None, "no hard lock in first person");
-    assert!(app.world().get::<sf_camera_bevy::LockOn>(player).is_none());
+    assert!(app.world().get::<ol_camera_bevy::LockOn>(player).is_none());
     let feet = |app: &App, e: Entity| app.world().get::<ActionBody>(e).unwrap().loco.position;
     let to = feet(&app, player).delta_f32(feet(&app, d));
     let bearing = to.x.atan2(to.z);
@@ -576,7 +576,7 @@ fn first_person_light_attack_soft_aims_at_the_dummy_in_its_turn_window_only() {
         } else {
             if after.is_empty() {
                 // The window has closed: the player looks 60 deg away and the dummy steps to 40 deg.
-                app.world_mut().get_mut::<sf_action_bevy::PlayerInput>(player).unwrap().sampler.set_view(sf_action::ViewDir { yaw: 60f32.to_radians(), pitch: 0.0 });
+                app.world_mut().get_mut::<ol_action_bevy::PlayerInput>(player).unwrap().sampler.set_view(ol_action::ViewDir { yaw: 60f32.to_radians(), pitch: 0.0 });
                 let (s, c) = 40f32.to_radians().sin_cos();
                 let at = feet(&app, player).offset(Vec3::new(2.5 * s, 0.0, 2.5 * c));
                 app.world_mut().get_mut::<ActionBody>(d).unwrap().loco.position = at;
@@ -585,7 +585,7 @@ fn first_person_light_attack_soft_aims_at_the_dummy_in_its_turn_window_only() {
         }
     }
     assert!(!in_window.is_empty() && after.len() > 5, "light1 played: {in_window:?} then {after:?}");
-    assert_eq!(target, Some(sf_action::TargetId(app.world().get::<ActionCharacter>(d).unwrap().id.0)), "the dummy is the swing's soft target");
+    assert_eq!(target, Some(ol_action::TargetId(app.world().get::<ActionCharacter>(d).unwrap().id.0)), "the dummy is the swing's soft target");
     let turned = in_window.last().unwrap().1;
     assert!((turned - bearing).abs() < 0.02, "on the dummy by the window's end: {turned:.3} vs {bearing:.3} ({in_window:?})");
     for &(t, y) in &after {
@@ -596,16 +596,16 @@ fn first_person_light_attack_soft_aims_at_the_dummy_in_its_turn_window_only() {
 /// A lock taken in third person breaks when the camera goes to first person (no hard lock there).
 #[test]
 fn switching_to_first_person_breaks_a_held_lock() {
-    let (mut app, player, _, cam) = first_person_arena(3.0, 0.0, sf_camera::ViewChoice::ThirdPerson);
+    let (mut app, player, _, cam) = first_person_arena(3.0, 0.0, ol_camera::ViewChoice::ThirdPerson);
     press_lock(&mut app);
     assert!(app.world().get::<ActionCharacter>(player).unwrap().state.lock.is_some(), "locked in third person");
-    app.world_mut().get_mut::<PlayerCamera>(cam).unwrap().set_view(sf_camera::ViewChoice::FirstPerson);
+    app.world_mut().get_mut::<PlayerCamera>(cam).unwrap().set_view(ol_camera::ViewChoice::FirstPerson);
     for _ in 0..3 {
         app.update();
     }
     assert_eq!(app.world().get::<ActionCharacter>(player).unwrap().state.lock, None);
-    assert_eq!(app.world().get::<sf_combat_bevy::LockOwner>(player).unwrap().last, Some(sf_combat::LockEvent::Broke(sf_camera::BreakReason::View)));
-    assert!(app.world().get::<sf_camera_bevy::LockOn>(player).is_none());
+    assert_eq!(app.world().get::<ol_combat_bevy::LockOwner>(player).unwrap().last, Some(ol_combat::LockEvent::Broke(ol_camera::BreakReason::View)));
+    assert!(app.world().get::<ol_camera_bevy::LockOn>(player).is_none());
 }
 
 /// Mouse look right by `rad_per_frame` on every frame from now (the camera's look action).
@@ -627,18 +627,18 @@ struct LookSample {
 impl LookSample {
     /// The view's yaw off the body's, degrees.
     fn off(&self) -> f32 {
-        sf_camera::wrap_angle(self.view - self.body).to_degrees()
+        ol_camera::wrap_angle(self.view - self.body).to_degrees()
     }
 }
 
 /// Starts `rule` with `start` and, with the mouse turning right ~2.9 deg a frame, samples every
 /// frame of it (the dummy 6 m ahead: out of soft-aim reach).
-fn turn_through(view: sf_camera::ViewChoice, start: impl FnOnce(&mut App, Entity), rule: &str) -> Vec<LookSample> {
+fn turn_through(view: ol_camera::ViewChoice, start: impl FnOnce(&mut App, Entity), rule: &str) -> Vec<LookSample> {
     turn_through_tail(view, start, rule, 0).0
 }
 
 /// [`turn_through`], then `tail` more frames once the move is over (their `t` counts on from its last).
-fn turn_through_tail(view: sf_camera::ViewChoice, start: impl FnOnce(&mut App, Entity), rule: &str, tail: usize) -> (Vec<LookSample>, Vec<LookSample>) {
+fn turn_through_tail(view: ol_camera::ViewChoice, start: impl FnOnce(&mut App, Entity), rule: &str, tail: usize) -> (Vec<LookSample>, Vec<LookSample>) {
     let (mut app, player, _, cam) = arena(6.0, 0.0, view, true);
     let key = app.world().resource::<combat::PlayerCombat>().sheet.as_ref().unwrap().rule_key(rule);
     start(&mut app, player);
@@ -668,10 +668,10 @@ fn turn_through_tail(view: sf_camera::ViewChoice, start: impl FnOnce(&mut App, E
 /// The move time (s) `rule`'s first window of `class` opens at, or the move's end: its sheet time through
 /// its per-phase warp (cooked Morrowind swings author clip seconds).
 fn window_secs(rule: &str, turn: bool) -> f32 {
-    use sf_combat::{At, WindowDef};
+    use ol_combat::{At, WindowDef};
     let def = mw_combat::parse_sheet(&mw_combat::SWORD_1H).unwrap();
     let m = &def.moves[rule];
-    let warp = sf_action::TimeWarp::from_phases(&m.phases, m.rate).unwrap();
+    let warp = ol_action::TimeWarp::from_phases(&m.phases, m.rate).unwrap();
     let t = m
         .windows
         .iter()
@@ -696,7 +696,7 @@ fn press_light(app: &mut App, _: Entity) {
 /// `Cancel(Move)` opens (light1: at its end, 0.92 s) the limits ease out and the view turns on freely.
 #[test]
 fn first_person_light_attack_holds_the_view_near_the_body_until_cancel_move() {
-    let (mut samples, after) = turn_through_tail(sf_camera::ViewChoice::FirstPerson, press_light, "light1", 30);
+    let (mut samples, after) = turn_through_tail(ol_camera::ViewChoice::FirstPerson, press_light, "light1", 30);
     let cancel_move = window_secs("light1", false);
     let limit = 45.0;
     let committed: Vec<_> = samples.iter().filter(|s| s.t < cancel_move).collect();
@@ -718,7 +718,7 @@ fn first_person_light_attack_holds_the_view_near_the_body_until_cancel_move() {
 /// Third person never limits the look: the same attack and mouse turn leave the body behind.
 #[test]
 fn third_person_attacks_never_limit_the_look() {
-    let samples = turn_through(sf_camera::ViewChoice::ThirdPerson, press_light, "light1");
+    let samples = turn_through(ol_camera::ViewChoice::ThirdPerson, press_light, "light1");
     let off = samples.iter().filter(|s| s.t < window_secs("light1", false)).map(|s| s.off().abs()).fold(0.0, f32::max);
     assert!(off > 60.0, "third person turned freely while committed: {off:.1} deg ({samples:?})");
 }
@@ -740,7 +740,7 @@ fn a_move_without_look_limits_leaves_the_first_person_view_free() {
     let roll = |app: &mut App, _: Entity| {
         app.add_systems(FixedUpdate, press_dodge.in_set(ActionSystems::Command));
     };
-    let samples = turn_through(sf_camera::ViewChoice::FirstPerson, roll, "roll");
+    let samples = turn_through(ol_camera::ViewChoice::FirstPerson, roll, "roll");
     let off = samples.iter().map(|s| s.off().abs()).fold(0.0, f32::max);
     // Past an attack's 45 deg limit (the roll is short: 19 frames of mouse at 0.05 rad).
     assert!(off > 50.0, "free look through the roll: {off:.1} deg ({samples:?})");
@@ -755,7 +755,7 @@ fn attack_accents_come_from_a_morrowind_melee_section_clip_only() {
     use crate::avatar::accent_of;
     use mw_combat::accent::AccentKeys;
     use mw_graphs::names::accent_param;
-    use sf_anim::{ClipRules, CookSettings, Event, cook_clip, fixtures};
+    use ol_anim::{ClipRules, CookSettings, Event, cook_clip, fixtures};
     let skeleton = fixtures::biped();
     let cooked = |name: &str, payload: &str, keys: bool| {
         let mut src = fixtures::gait(&skeleton, name, 1.0, 0.0, 0.1, 0.6, &[("thigh_l", "foot_l", 0.0)]);
@@ -795,13 +795,13 @@ fn the_sheet_cooks_its_swings_from_the_clips_keys() {
     let p = mw_combat::windows::WindowParams::default();
     let cooked = mw_combat::windows::cook_sheet(&mut def, &|s| combat::strike_keys(&clips, s), &p);
     assert_eq!(cooked, ["heavy2", "light1"], "the slash moves cook; chop and thrust keep their authored times");
-    let hit = |d: &sf_combat::SheetDef, m: &str| mw_combat::windows::hit_window(&d.moves[m].hits[0]);
+    let hit = |d: &ol_combat::SheetDef, m: &str| mw_combat::windows::hit_window(&d.moves[m].hits[0]);
     assert_eq!(hit(&def, "light1"), (0.7, Some(1.0 + p.hit_tail_s)));
     assert_eq!(def.moves["light3"], authored.moves["light3"]);
-    let sheet = sf_combat::compile(&def, &len).expect("compiles");
+    let sheet = ol_combat::compile(&def, &len).expect("compiles");
     let spec = &sheet.moves.moves[&sheet.rule_key("light1")];
-    let warp = sf_action::TimeWarp::from_phases(&def.moves["light1"].phases, 1.0).unwrap();
-    assert_eq!(spec.length, sf_action::ClockTime::from_secs(warp.move_at(1.5)), "strike 1.0 + follow 0.5 clip s");
+    let warp = ol_action::TimeWarp::from_phases(&def.moves["light1"].phases, 1.0).unwrap();
+    assert_eq!(spec.length, ol_action::ClockTime::from_secs(warp.move_at(1.5)), "strike 1.0 + follow 0.5 clip s");
     // `load_sheet` does the same on the real clips.
     let loaded = combat::load_sheet(&clips).expect("loads");
     let light1 = &loaded.moves.moves[&loaded.rule_key("light1")];
@@ -822,12 +822,12 @@ fn the_combat_tuning_re_cooks_the_sheet_in_play() {
     app.insert_resource(rules(&clips.slots, Some(&sheet)));
     app.update();
     let light1 = |app: &App| {
-        let data = app.world().resource::<sf_combat_bevy::CombatData>();
+        let data = app.world().resource::<ol_combat_bevy::CombatData>();
         let sheet = app.world().resource::<combat::PlayerCombat>().sheet.clone().expect("a sheet");
         let key = sheet.rule_key("light1");
         let rules = &app.world().resource::<ActionRules>().rules;
         let warp = match rules.get(key).expect("light1 is a player rule").rule.owner {
-            sf_action::Owner::Clip { warp, .. } => warp,
+            ol_action::Owner::Clip { warp, .. } => warp,
             o => panic!("{o:?}"),
         };
         let live = data.movesets.spec(sheet.key, key).expect("the sheet's moveset").length;
@@ -840,7 +840,7 @@ fn the_combat_tuning_re_cooks_the_sheet_in_play() {
     app.world_mut().resource_mut::<combat::CombatTuning>().source = combat::ClipSource::Raw;
     app.update();
     let raw = light1(&app);
-    assert_eq!(raw.0, sf_action::ClockTime::from_secs(1.5), "the clips' own speed");
+    assert_eq!(raw.0, ol_action::ClockTime::from_secs(1.5), "the clips' own speed");
     assert_eq!(raw.1, raw.0, "CombatData plays the re-cooked sheet");
     assert!(raw.2, "clip time is move time");
 
@@ -856,11 +856,11 @@ fn the_combat_tuning_re_cooks_the_sheet_in_play() {
     app.update();
     let sheet = app.world().resource::<combat::PlayerCombat>().sheet.clone().unwrap();
     let step = sheet.slots.iter().find(|(s, _)| s == "attack.sword_1h.slash").unwrap().1.windows.iter().find_map(|w| match w.kind {
-        sf_action::WindowKind::Step { max_cm, .. } => Some(max_cm),
+        ol_action::WindowKind::Step { max_cm, .. } => Some(max_cm),
         _ => None,
     });
     assert_eq!(step, Some(50), "the step-in max, cm");
-    assert!(!app.world().resource::<sf_combat_bevy::HitFeelSettings>().enabled);
+    assert!(!app.world().resource::<ol_combat_bevy::HitFeelSettings>().enabled);
     assert!(app.world().resource::<avatar::AvatarSlots>().accent_params.antic.abs() < 1e-6);
 }
 
@@ -868,7 +868,7 @@ fn the_combat_tuning_re_cooks_the_sheet_in_play() {
 /// 0.7, Hit 1.0; small follow 0.5 s), a chop without keys (a library swing).
 fn keyed_clips() -> PlayerClips {
     use mw_anim::events::{ATTACK_CHARGE, ATTACK_HIT, ATTACK_MIN_HIT};
-    use sf_anim::{ClipRules, CookSettings, Event, cook_clip, fixtures};
+    use ol_anim::{ClipRules, CookSettings, Event, cook_clip, fixtures};
     use std::sync::Arc;
     let skeleton = fixtures::biped();
     let clip = |name: &str, len: f32, keys: Option<(f32, f32, f32, f32)>| {
@@ -898,11 +898,11 @@ fn keyed_clips() -> PlayerClips {
     }
 }
 
-/// Collected [`sf_combat_bevy::ItemUse`]s (C32).
+/// Collected [`ol_combat_bevy::ItemUse`]s (C32).
 #[derive(Resource, Default)]
-struct Uses(Vec<sf_combat_bevy::ItemUse>, Vec<combat::PlayerItemUse>);
+struct Uses(Vec<ol_combat_bevy::ItemUse>, Vec<combat::PlayerItemUse>);
 
-fn collect_uses(mut uses: MessageReader<sf_combat_bevy::ItemUse>, mut player: MessageReader<combat::PlayerItemUse>, mut out: ResMut<Uses>) {
+fn collect_uses(mut uses: MessageReader<ol_combat_bevy::ItemUse>, mut player: MessageReader<combat::PlayerItemUse>, mut out: ResMut<Uses>) {
     out.0.extend(uses.read().copied());
     out.1.extend(player.read().copied());
 }
@@ -957,14 +957,14 @@ fn a_ready_quick_item_drinks_and_sends_one_item_use() {
     }
     assert_ne!(mov(&app), drink, "the drink ended");
     let uses = app.world().resource::<Uses>();
-    assert_eq!(uses.0, vec![sf_combat_bevy::ItemUse { who: player, spend: true, apply: true }]);
+    assert_eq!(uses.0, vec![ol_combat_bevy::ItemUse { who: player, spend: true, apply: true }]);
     assert_eq!(uses.1, vec![combat::PlayerItemUse::Used { spend: true, apply: true }]);
 }
 
 #[derive(Resource, Default)]
-struct Cues(Vec<sf_combat_bevy::CastMoment>, usize);
+struct Cues(Vec<ol_combat_bevy::CastMoment>, usize);
 
-fn collect_cues(mut cues: MessageReader<sf_combat_bevy::CastCue>, mut next: MessageReader<combat::NextSpell>, mut out: ResMut<Cues>) {
+fn collect_cues(mut cues: MessageReader<ol_combat_bevy::CastCue>, mut next: MessageReader<combat::NextSpell>, mut out: ResMut<Cues>) {
     out.1 += next.read().count();
     out.0.extend(cues.read().map(|c| c.at));
 }
@@ -974,7 +974,7 @@ fn collect_cues(mut cues: MessageReader<sf_combat_bevy::CastCue>, mut next: Mess
 #[test]
 fn the_cast_key_plays_the_readied_spells_move() {
     use crate::combat::ReadiedCast;
-    use sf_combat_bevy::CastMoment::{Release, Start};
+    use ol_combat_bevy::CastMoment::{Release, Start};
     let (mut app, player) = armed_with(|app| {
         app.init_resource::<Cues>().add_systems(Update, collect_cues);
     });
@@ -992,7 +992,7 @@ fn the_cast_key_plays_the_readied_spells_move() {
     tap(&mut app, KeyCode::KeyX);
     assert!(app.world().resource::<Cues>().0.is_empty(), "nothing readied: no cast");
     for (variant, mov) in [("self", "cast_self"), ("touch", "cast_touch"), ("target", "cast_target")] {
-        app.world_mut().entity_mut(player).insert(ReadiedCast { variant: Some(sf_action::TagId::of(variant)) });
+        app.world_mut().entity_mut(player).insert(ReadiedCast { variant: Some(ol_action::TagId::of(variant)) });
         app.update();
         tap(&mut app, KeyCode::KeyX);
         let playing = app.world().get::<ActionCharacter>(player).unwrap().state.mov;
@@ -1012,11 +1012,11 @@ fn the_cast_key_plays_the_readied_spells_move() {
 /// (`mw.combat.clips.step.max_m`) the cook params, with no test level in the app.
 #[test]
 fn combat_tunables_are_registered_and_read_by_the_plugin() {
-    use sf_console_bevy::sf_tunables_bevy::{SetBy, Tunables, Value};
+    use ol_console_bevy::ol_tunables_bevy::{SetBy, Tunables, Value};
     let (mut app, _) = armed();
     {
         let t = app.world().resource::<Tunables>();
-        for def in combat::SF_COMBAT_TUNABLES.iter().chain(combat::MW_COMBAT_TUNABLES) {
+        for def in combat::OL_COMBAT_TUNABLES.iter().chain(combat::MW_COMBAT_TUNABLES) {
             assert!(t.id(def.name()).is_some(), "{} registered by the plugin", def.name());
         }
     }
@@ -1031,6 +1031,6 @@ fn combat_tunables_are_registered_and_read_by_the_plugin() {
     let tuning = *app.world().resource::<combat::CombatTuning>();
     assert!((tuning.poise.per_mv - 33.0).abs() < 1e-6);
     assert!((tuning.windows.step.0 - 0.5).abs() < 1e-6);
-    let data = app.world().resource::<sf_combat_bevy::CombatData>();
+    let data = app.world().resource::<ol_combat_bevy::CombatData>();
     assert!((data.movesets.poise.per_mv - 33.0).abs() < 1e-6, "the movesets follow the store");
 }

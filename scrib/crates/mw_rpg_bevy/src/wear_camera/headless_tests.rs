@@ -6,12 +6,12 @@ use bevy::prelude::*;
 use bevy::render::RenderPlugin;
 use bevy::render::settings::{RenderCreation, WgpuSettings};
 use bevy::window::ExitCondition;
-use sf_character::CharacterState;
-use sf_character_bevy::{Character, RoleLayers, StageCopy, ViewCopy};
-use sf_records::RecordId;
-use sf_stage_bevy::{StageBackdrop, StagePlugin, StageView};
-use sf_tunables_bevy::{SetBy, Tunables};
-use sf_ui_screens::{InventoryLayout, InventoryScreen, ViewSlide, WearStage};
+use ol_character::CharacterState;
+use ol_character_bevy::{Character, RoleLayers, StageCopy, ViewCopy};
+use ol_records::RecordId;
+use ol_stage_bevy::{StageBackdrop, StagePlugin, StageView};
+use ol_tunables_bevy::{SetBy, Tunables};
+use ol_ui_screens::{InventoryLayout, InventoryScreen, ViewSlide, WearStage};
 
 use super::*;
 use crate::inventory::ItemRecords;
@@ -36,11 +36,11 @@ pub(crate) fn open_as(id: &str) -> Option<Rig> {
 pub(crate) fn app_with(cloth: mw_physics::ClothMode) -> Option<App> {
     let (baked, game) = (mw_testkit::bake()?, mw_testkit::game()?);
     let mut app = App::new();
-    app.register_asset_source(bevy::asset::io::AssetSourceId::Default, sf_vfs::bevy::asset_source(game.vfs.clone()));
+    app.register_asset_source(bevy::asset::io::AssetSourceId::Default, ol_vfs::bevy::asset_source(game.vfs.clone()));
     let render = RenderPlugin { render_creation: RenderCreation::Automatic(Box::new(WgpuSettings { backends: None, ..WgpuSettings::default() })), ..RenderPlugin::default() };
     let window = WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() };
     app.add_plugins(DefaultPlugins.set(render).set(window).disable::<bevy::winit::WinitPlugin>().disable::<bevy::audio::AudioPlugin>().disable::<bevy::log::LogPlugin>())
-        .add_plugins((mw_assets::MwAssetsPlugin { vfs: game.vfs.clone() }, sf_picture_bevy::PicturePlugin { folder: None }, StagePlugin));
+        .add_plugins((mw_assets::MwAssetsPlugin { vfs: game.vfs.clone() }, ol_picture_bevy::PicturePlugin { folder: None }, StagePlugin));
     mw_actors_bevy::actors::add(&mut app, game.db.clone(), game.vfs.clone(), baked.store.clone(), baked.manifest.clone(), cloth);
     app.insert_resource(ItemRecords(game.db.clone())).init_resource::<InventoryCameraSettings>();
     Some(app)
@@ -63,7 +63,7 @@ pub(crate) fn open_with(id: &str, cloth: mw_physics::ClothMode) -> Option<Rig> {
     app.world_mut().spawn((Camera2d, bevy::camera::RenderTarget::Image(target.into())));
     let (stage, dim) = (app.world_mut().spawn(Node::default()).id(), app.world_mut().spawn(Node::default()).id());
     let data = crate::inventory_ui::inventory_data(&game.db);
-    let view = sf_ui_inventory::InventoryView::new(sf_rpg::Holder::Player(sf_rpg::PlayerId::HOST), data.tabs.clone(), 1.0, 1.0);
+    let view = ol_ui_inventory::InventoryView::new(ol_rpg::Holder::Player(ol_rpg::PlayerId::HOST), data.tabs.clone(), 1.0, 1.0);
     let nodes = WearStage { stage, dim };
     let screen = app.world_mut().spawn((InventoryScreen::new(view).with_layout(InventoryLayout::Carry).with_data(data, 0), nodes)).id();
     let mut rig = Rig { app, body, screen, nodes };
@@ -158,11 +158,11 @@ fn the_wear_view_stages_the_whole_body_and_clears_it_away() {
     // The dim follows its tunable.
     let alpha = |rig: &Rig| rig.app.world().get::<BackgroundColor>(rig.nodes.dim).unwrap().0.alpha();
     rig.frames(120);
-    let id = rig.app.world().resource::<Tunables>().id_of(&sf_stage_bevy::tunables::DIM).unwrap();
+    let id = rig.app.world().resource::<Tunables>().id_of(&ol_stage_bevy::tunables::DIM).unwrap();
     let before = alpha(&rig);
     assert!(before > 0.5, "the place is dark: {before}");
     rig.app.world_mut().resource_mut::<Tunables>().write(id, 0.2_f32, SetBy::Console).unwrap();
-    // Not the page slide: the dim eases by `stage.fade_s` (0.25 s) of real wall-clock time (`sf_stage_bevy` `backdrop::dim`, `Time<Real>`),
+    // Not the page slide: the dim eases by `stage.fade_s` (0.25 s) of real wall-clock time (`ol_stage_bevy` `backdrop::dim`, `Time<Real>`),
     // and a headless frame takes a few ms, so a handful of frames has not covered it; 30 do with margin.
     rig.frames(30);
     assert!((alpha(&rig) - 0.2).abs() < 1e-3 && alpha(&rig) < before, "the dim follows stage.backdrop.dim: {}", alpha(&rig));
@@ -185,7 +185,7 @@ fn the_wear_view_stages_the_whole_body_and_clears_it_away() {
 #[test]
 fn the_stage_lives_until_its_page_is_gone_and_the_dim_never_lets_the_place_through() {
     let Some(mut rig) = open() else { return };
-    let (scrim, stage_dim) = (0.8_f32, sf_stage_bevy::tunables::DIM.default_value());
+    let (scrim, stage_dim) = (0.8_f32, ol_stage_bevy::tunables::DIM.default_value());
     let weaker = scrim.min(stage_dim) - 1e-3;
     let dim = rig.nodes.dim;
     rig.app.world_mut().entity_mut(dim).insert(BackgroundColor(Color::srgba(0.0, 0.0, 0.0, scrim)));
@@ -231,17 +231,17 @@ fn the_stage_lives_until_its_page_is_gone_and_the_dim_never_lets_the_place_throu
 #[test]
 fn a_made_up_backdrop_row_is_chosen_while_the_view_is_open() {
     let Some(mut rig) = open() else { return };
-    let mut db = sf_records::RecordDb::new();
-    sf_ui_inventory::register_kinds(&mut db).unwrap();
+    let mut db = ol_records::RecordDb::new();
+    ol_ui_inventory::register_kinds(&mut db).unwrap();
     let source = db.add_source("framework", &[]);
-    let text = include_str!("../../../../../superfargoth/base/framework/records/inventory.ron");
-    assert!(sf_records::apply_record_file(&mut db, source, text, sf_records::RecordFormat::Ron).unwrap().errors.is_empty());
+    let text = include_str!("../../../../../openlands/base/framework/records/inventory.ron");
+    assert!(ol_records::apply_record_file(&mut db, source, text, ol_records::RecordFormat::Ron).unwrap().errors.is_empty());
     let rows = r#"[
-        define(kind: "inv.backdrop", id: "made_up", value: (colour: (0.1, 0.2, 0.3), image: Some("sf_ui_content://x/y.png"), dim: 0.5, glow_colour: (0.9, 0.1, 0.2), glow_strength: 2.0, glow_reach: 0.5, order: 50)),
+        define(kind: "inv.backdrop", id: "made_up", value: (colour: (0.1, 0.2, 0.3), image: Some("ol_ui_content://x/y.png"), dim: 0.5, glow_colour: (0.9, 0.1, 0.2), glow_strength: 2.0, glow_reach: 0.5, order: 50)),
         define(kind: "inv.backdrop", id: "other", value: (colour: (0.5, 0.5, 0.5), order: 60)),
     ]"#;
     let more = db.add_source("mod", &[source]);
-    assert!(sf_records::apply_record_file(&mut db, more, rows, sf_records::RecordFormat::Ron).unwrap().errors.is_empty());
+    assert!(ol_records::apply_record_file(&mut db, more, rows, ol_records::RecordFormat::Ron).unwrap().errors.is_empty());
     rig.app.insert_resource(ItemRecords(std::sync::Arc::new(db)));
     rig.layout(InventoryLayout::Wear);
     rig.frames(20);
@@ -257,7 +257,7 @@ fn a_made_up_backdrop_row_is_chosen_while_the_view_is_open() {
     rig.frames(3);
     let (color, strength, image, glow, scale) = seen(&rig);
     assert_eq!(color, Color::srgb(0.1, 0.2, 0.3));
-    assert_eq!((strength, image.as_deref(), scale), (0.5, Some("sf_ui_content://x/y.png"), Vec2::new(2.0, 0.5)));
+    assert_eq!((strength, image.as_deref(), scale), (0.5, Some("ol_ui_content://x/y.png"), Vec2::new(2.0, 0.5)));
     assert_eq!(glow, LinearRgba::from(Color::srgb(0.9, 0.1, 0.2)));
     rig.frames(3);
     assert!(rig.app.world().get::<ImageNode>(rig.nodes.dim).is_some(), "its picture is on the dim node");

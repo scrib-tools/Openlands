@@ -5,7 +5,7 @@
 //! screen when the world is ready; the screen sends nothing and takes no input.
 //!
 //! A full-window opaque root (the world builds behind it), the image fitted `cover`
-//! ([`sf_ui::cover_size`]: aspect kept, centred, the overflow clipped by a layer), hidden until
+//! ([`ol_ui::cover_size`]: aspect kept, centred, the overflow clipped by a layer), hidden until
 //! its size is known; the hint and the bar near the bottom.
 //!
 //! **Layer** `Modal`, outside the screen stack: the root is not a `UiScreenRoot` and is never
@@ -24,8 +24,8 @@ use bevy_text::TextColor;
 use bevy_time::Time;
 use bevy_ui::ComputedNode;
 use bevy_ui::prelude::*;
-use sf_ui::Layer;
-use sf_ui_bevy::screen_z;
+use ol_ui::Layer;
+use ol_ui_bevy::screen_z;
 
 use crate::widgets::{ScreenColors, classes, label, part, part_as, role, show};
 
@@ -291,7 +291,7 @@ pub(crate) fn sync_loading(
             Some(size)
                 if container.x > 0.0 && container.y > 0.0 && size.x > 0.0 && size.y > 0.0 =>
             {
-                let (w, h) = sf_ui::cover_size((container.x, container.y), (size.x, size.y));
+                let (w, h) = ol_ui::cover_size((container.x, container.y), (size.x, size.y));
                 let (w, h) = (w / container.x * 100.0, h / container.y * 100.0);
                 if let Ok(mut node) = nodes.get_mut(parts.image) {
                     let fit = (
@@ -325,10 +325,10 @@ mod tests {
     use bevy::time::TimeUpdateStrategy;
     use bevy::ui::UiPlugin;
     use bevy_enhanced_input::prelude::EnhancedInputPlugin;
-    use sf_ui_bevy::{ScreenStackRes, SfUiPlugin, UiPart, UiRegistryRes, UiTextPlugin};
+    use ol_ui_bevy::{ScreenStackRes, OlUiPlugin, UiPart, UiRegistryRes, UiTextPlugin};
 
     use super::*;
-    use crate::{SfScreensPlugin, demo};
+    use crate::{OlScreensPlugin, demo};
 
     fn app() -> App {
         let mut app = App::new();
@@ -344,10 +344,10 @@ mod tests {
             PickingPlugin,
             InteractionPlugin,
             EnhancedInputPlugin,
-            SfUiPlugin,
+            OlUiPlugin,
             UiTextPlugin,
         ))
-        .add_plugins(SfScreensPlugin)
+        .add_plugins(OlScreensPlugin)
         .insert_resource(UiRegistryRes(demo::registry()))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(100)));
         app.finish();

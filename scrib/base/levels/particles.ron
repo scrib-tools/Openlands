@@ -1,6 +1,6 @@
-// Synthetic test level (docs/specs/test-levels.md): every loaded particle effect on a stand of its own (superfargoth
+// Synthetic test level (docs/specs/test-levels.md): every loaded particle effect on a stand of its own (openlands
 // particles.md; visual check FX-1). Meters, y up, x east, z south. There is no list here: one more file in `records/fx/`
-// is one more stand. Open with `bevyrrowind scene level-particles`.
+// is one more stand. Open with `scrib scene level-particles`.
 (
     name: "particles",
     description: "26 m floor; every loaded particle effect on a stand with its name, played again every 2.5 s, trails on a circle",

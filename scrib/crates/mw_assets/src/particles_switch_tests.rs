@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use mw_nif::anim::Timing;
 use mw_nif::particles::ParticleSystem;
-use sf_tunables_bevy::{SetBy, Tunables};
+use ol_tunables_bevy::{SetBy, Tunables};
 
 use super::*;
 

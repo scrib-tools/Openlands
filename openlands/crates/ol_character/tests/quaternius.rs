@@ -5,8 +5,8 @@
 use std::collections::HashMap;
 
 use glam::{Quat, Vec3};
-use sf_anim::{AnimImporter, GltfAnimImporter, Skeleton};
-use sf_character::{Finger, HumanoidBone, HumanoidBone as B, Limb as L, RetargetOptions, RigMap, Side, auto_map};
+use ol_anim::{AnimImporter, GltfAnimImporter, Skeleton};
+use ol_character::{Finger, HumanoidBone, HumanoidBone as B, Limb as L, RetargetOptions, RigMap, Side, auto_map};
 
 fn load(name: &str) -> Skeleton {
     let path = format!("{}/tests/data/{name}", env!("CARGO_MANIFEST_DIR"));
@@ -120,7 +120,7 @@ fn quaternius_ual1_rig_auto_maps_without_fixes() {
     }
 }
 
-fn model(skeleton: &Skeleton, local: &[sf_anim::Trs]) -> Vec<Vec3> {
+fn model(skeleton: &Skeleton, local: &[ol_anim::Trs]) -> Vec<Vec3> {
     let mut mats: Vec<glam::Affine3A> = Vec::with_capacity(local.len());
     for (j, t) in local.iter().enumerate() {
         let m = t.to_affine();

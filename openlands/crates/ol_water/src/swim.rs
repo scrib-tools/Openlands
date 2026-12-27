@@ -9,7 +9,7 @@
 //! wave or a sloped bed.
 
 use glam::Vec3;
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 use crate::query::Immersion;
 
@@ -70,7 +70,7 @@ pub const WADE_MIN_FACTOR: Def<f32> = gp(def!("swim.wade.min_factor" = 0.5_f32)
     .source(Source::Guess));
 
 /// The swim tunables (not yet in the crate's [`crate::TUNABLES`]: the wiring slice adds them).
-pub const TUNABLES: &[&dyn sf_tunables::AnyDef] = &[
+pub const TUNABLES: &[&dyn ol_tunables::AnyDef] = &[
     &ENTER_FRACTION,
     &EXIT_FRACTION,
     &CURRENT_GAIN,

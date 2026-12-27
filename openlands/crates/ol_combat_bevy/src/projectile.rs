@@ -1,4 +1,4 @@
-//! Projectiles in flight (combat-delivery.md "C8a, first slice"): the shell of [`sf_combat::projectile`].
+//! Projectiles in flight (combat-delivery.md "C8a, first slice"): the shell of [`ol_combat::projectile`].
 //!
 //! - **In**: [`LaunchProjectile`]; [`ClearProjectiles`] ends every flight, launches of the same tick included (the host
 //!   sends it for another place or a load).
@@ -9,10 +9,10 @@
 //!   (characters outside the action layer). An entity that is both is one target, its action body.
 //! - **Out**: [`ProjectileSpawned`], then exactly one [`ProjectileEnded`] with the same token. Between them the flight is in
 //!   [`Projectiles`].
-//! - **Bursts** (C8c, [`sf_combat::area`]): a launch with `burst_m` that ends on a character or the world names everyone else
+//! - **Bursts** (C8c, [`ol_combat::area`]): a launch with `burst_m` that ends on a character or the world names everyone else
 //!   its end reaches in [`ProjectileEnded::reached`], from the very targets of that tick (so the dead, the skipped and the
 //!   dodging are spared), whoever launched it included. What reaches whom is the launcher's: it has the distances.
-//! - **Fields** ([`sf_combat::field`]): a [`StrikeField`] strikes a whole shape on the tick it is read, against the same bodies and
+//! - **Fields** ([`ol_combat::field`]): a [`StrikeField`] strikes a whole shape on the tick it is read, against the same bodies and
 //!   the same world; [`FieldStruck`] answers each once, also one that was cleared.
 //! - **Tokens**: whoever launches takes its token from [`ProjectileTokens`], one count for all of them, so each finds its own
 //!   flights in its own store by the token alone.
@@ -26,16 +26,16 @@ use bevy_app::{App, FixedUpdate, Plugin};
 use bevy_ecs::prelude::*;
 use bevy_ecs::message::MessageCursor;
 use bevy_ecs::schedule::common_conditions::on_message;
-use sf_action::{CharacterId, HitMask, TICK_HZ};
-use sf_action_bevy::{ActionBody, ActionCharacter, PlayerControls};
-use sf_combat::area::{self, Reach};
-use sf_combat::field::{self, Looks, Strike, Struck as InField};
-use sf_combat::lead::{ALLY_CLEAR_M, LOS_EVERY_TICKS};
-use sf_combat::projectile::{End, Ended, Launch, MAX_LIVE, ProjectileId, ProjectileSet, Target, WorldHit};
-use sf_combat::{Defence, HurtShape};
-use sf_controller::{GroundHit, GroundProbe, ProbeQuery, TickPose};
-use sf_coords::WorldPos;
-use sf_tunables_bevy::TunablesAppExt;
+use ol_action::{CharacterId, HitMask, TICK_HZ};
+use ol_action_bevy::{ActionBody, ActionCharacter, PlayerControls};
+use ol_combat::area::{self, Reach};
+use ol_combat::field::{self, Looks, Strike, Struck as InField};
+use ol_combat::lead::{ALLY_CLEAR_M, LOS_EVERY_TICKS};
+use ol_combat::projectile::{End, Ended, Launch, MAX_LIVE, ProjectileId, ProjectileSet, Target, WorldHit};
+use ol_combat::{Defence, HurtShape};
+use ol_controller::{GroundHit, GroundProbe, ProbeQuery, TickPose};
+use ol_coords::WorldPos;
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::lodge::Struck;
 use crate::rest::{launches_awake, lines_awake};
@@ -163,18 +163,18 @@ pub struct ProjectileTargets {
     pub skip: Vec<Entity>,
 }
 
-/// Projectiles against the ground probe `G` (the one `SfActionPlugin` uses). Needs `SfCombatPlugin`.
-pub struct SfProjectilePlugin<G> {
+/// Projectiles against the ground probe `G` (the one `OlActionPlugin` uses). Needs `OlCombatPlugin`.
+pub struct OlProjectilePlugin<G> {
     _ground: PhantomData<fn() -> G>,
 }
 
-impl<G> Default for SfProjectilePlugin<G> {
+impl<G> Default for OlProjectilePlugin<G> {
     fn default() -> Self {
         Self { _ground: PhantomData }
     }
 }
 
-impl<G: GroundProbe + Resource> Plugin for SfProjectilePlugin<G> {
+impl<G: GroundProbe + Resource> Plugin for OlProjectilePlugin<G> {
     fn build(&self, app: &mut App) {
         app.init_resource::<Projectiles>()
             .init_resource::<ProjectileTokens>()
@@ -294,7 +294,7 @@ pub(crate) fn step<G: GroundProbe + Resource>(
         let lies = combatant.is_some_and(|k| k.lying.is_some());
         // Down without physics: the clip has it on the ground.
         let clip = data.as_ref().zip(combatant).filter(|_| defence == Defence::Lying && !lies);
-        let clip = clip.and_then(|(d, k)| Some(sf_combat::laid(&k.fighter.hurt, &sf_combat::posed_limbs(&d.movesets, &d.sockets, &k.fighter, c.state.mov, t)?)));
+        let clip = clip.and_then(|(d, k)| Some(ol_combat::laid(&k.fighter.hurt, &ol_combat::posed_limbs(&d.movesets, &d.sockets, &k.fighter, c.state.mov, t)?)));
         who.push(e);
         targets.push(Target {
             id: c.id,

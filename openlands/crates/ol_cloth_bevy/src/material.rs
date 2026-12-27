@@ -1,5 +1,5 @@
 //! [`ClothMaterial`]: a `StandardMaterial` drawn from both sides with light through it, whose vertex stages put the vertices where
-//! `sf_cloth`'s bend has them (`shaders/`). One material is one kind of cloth in one size and look ([`ClothUniform`]); a cloth's own is its
+//! `ol_cloth`'s bend has them (`shaders/`). One material is one kind of cloth in one size and look ([`ClothUniform`]); a cloth's own is its
 //! transform and its tag ([`tag`]).
 
 use bevy_asset::{Asset, Handle};
@@ -13,13 +13,13 @@ use bevy_reflect::TypePath;
 use bevy_render::render_resource::{AsBindGroup, RenderPipelineDescriptor, ShaderType, SpecializedMeshPipelineError};
 use bevy_render::storage::ShaderBuffer;
 use bevy_shader::ShaderRef;
-use sf_cloth::{ClothFit, ClothKind, ClothParams};
+use ol_cloth::{ClothFit, ClothKind, ClothParams};
 
 use crate::ClothSettings;
 
-const MAIN_SHADER: &str = "embedded://sf_cloth_bevy/shaders/cloth.wesl";
-const PREPASS_SHADER: &str = "embedded://sf_cloth_bevy/shaders/cloth_prepass.wesl";
-/// Material binding of [`ClothWind::wind`] (`SF_WIND_BINDING`).
+const MAIN_SHADER: &str = "embedded://ol_cloth_bevy/shaders/cloth.wesl";
+const PREPASS_SHADER: &str = "embedded://ol_cloth_bevy/shaders/cloth_prepass.wesl";
+/// Material binding of [`ClothWind::wind`] (`OL_WIND_BINDING`).
 pub(crate) const WIND_BINDING: u32 = 101;
 /// Where the vertex stages take [`ATTRIBUTE_CLOTH`]: past Bevy's own, main pass and prepass alike.
 pub(crate) const CLOTH_LOCATION: u32 = 10;
@@ -62,7 +62,7 @@ impl ClothUniform {
 pub struct ClothWind {
     #[uniform(100)]
     pub hung: ClothUniform,
-    /// `sf_wind_bevy::WindBuffer`, or still air without a wind plugin.
+    /// `ol_wind_bevy::WindBuffer`, or still air without a wind plugin.
     #[storage(101, read_only)]
     pub wind: Handle<ShaderBuffer>,
     /// The points of the near cloths, one buffer for all.
@@ -128,7 +128,7 @@ impl MaterialExtension for ClothWind {
     ) -> Result<(), SpecializedMeshPipelineError> {
         // The material group index is 3.
         #[allow(clippy::cast_possible_truncation)]
-        let defs = sf_wind_bevy::wind_shader_defs(MATERIAL_BIND_GROUP_INDEX as u32, WIND_BINDING);
+        let defs = ol_wind_bevy::wind_shader_defs(MATERIAL_BIND_GROUP_INDEX as u32, WIND_BINDING);
         descriptor.vertex.shader_defs.extend(defs);
         // Bevy's own attributes, and ours from the same buffer.
         let ours = layout.0.get_layout(&[ATTRIBUTE_CLOTH.at_shader_location(CLOTH_LOCATION)])?;

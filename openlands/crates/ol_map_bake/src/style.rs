@@ -3,7 +3,7 @@
 //! constant of a particular game.
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError};
+use ol_records::{RecordDb, RecordError};
 
 /// Record kind of a [`MapStyle`].
 pub const STYLE_KIND: &str = "sf.map.style";

@@ -35,12 +35,12 @@ impl Plugin for ScatteringMediumPlugin {
     }
 }
 
-/// superfargoth patch (own, P1: live medium scales): the most terms a medium carries on the
+/// openlands patch (own, P1: live medium scales): the most terms a medium carries on the
 /// GPU. Each term's coefficients are uniform data (`GpuAtmosphere::medium_scattering` and
 /// `medium_absorption`, WGSL `array<vec4<f32>, 8>`); terms past this are ignored with a warning.
 pub const MAX_MEDIUM_TERMS: usize = 8;
 
-/// superfargoth patch (own, P1: live medium scales): multipliers on one
+/// openlands patch (own, P1: live medium scales): multipliers on one
 /// [`ScatteringTerm`]'s coefficients, per RGB channel.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MediumTermScale {
@@ -59,7 +59,7 @@ impl Default for MediumTermScale {
     }
 }
 
-/// superfargoth patch (own, P1: live medium scales): live per-term multipliers on the
+/// openlands patch (own, P1: live medium scales): live per-term multipliers on the
 /// [`ScatteringMedium`] of the `Atmosphere` on the same entity, in term order (absent: all
 /// one, the stock look). As UE `SkyAtmosphere`'s scattering and absorption scales, changing
 /// them re-bakes nothing on the CPU: the medium LUTs hold each term's unit falloff and phase,
@@ -78,7 +78,7 @@ pub struct GpuScatteringMedium {
     /// The resolution at which to sample the phase function of each
     /// scattering term.
     pub phase_resolution: u32,
-    /// superfargoth patch (own, P1: live medium scales): the `density_lut`, a 2D
+    /// openlands patch (own, P1: live medium scales): the `density_lut`, a 2D
     /// `falloff_resolution x ceil(terms / 4)` LUT of each term's unit falloff (channel `k` of
     /// row `j` is term `4j + k`) against the atmosphere's "falloff parameter", a linear value
     /// which is 1.0 at the planet's surface and 0.0 at the edge of space. `medium_lut.wesl` (P1b) multiplies
@@ -87,7 +87,7 @@ pub struct GpuScatteringMedium {
     pub density_lut: Texture,
     /// The default [`TextureView`] of the `density_lut`
     pub density_lut_view: TextureView,
-    /// superfargoth patch (own, P1: live medium scales): the `scattering_lut`, a 2D
+    /// openlands patch (own, P1: live medium scales): the `scattering_lut`, a 2D
     /// `phase_resolution x terms` LUT of each term's phase function (row `t` is term `t`, zero
     /// for a term without one), the U axis a nonlinear mapping of `neg_LdotV`, the dot product
     /// of the light direction and the incoming view vector. Stock Bevy baked scattering x
@@ -108,7 +108,7 @@ impl RenderAsset for GpuScatteringMedium {
         (render_device, render_queue): &mut SystemParamItem<Self::Param>,
         _previous_asset: Option<&Self>,
     ) -> Result<Self, PrepareAssetError<Self::SourceAsset>> {
-        // superfargoth patch (own, P1: live medium scales): per-term unit LUTs.
+        // openlands patch (own, P1: live medium scales): per-term unit LUTs.
         let data = MediumLutData::bake(&source_asset);
         let (falloff_resolution, phase_resolution) =
             (data.falloff_resolution, data.phase_resolution);
@@ -197,7 +197,7 @@ impl RenderAsset for GpuScatteringMedium {
     }
 }
 
-/// superfargoth patch (own, P1: live medium scales): the CPU data of a medium's two LUTs
+/// openlands patch (own, P1: live medium scales): the CPU data of a medium's two LUTs
 /// (layouts on [`GpuScatteringMedium::density_lut`] and [`GpuScatteringMedium::scattering_lut`]),
 /// `terms x (falloff + phase)` samples; stock Bevy sampled `falloff x phase x terms`.
 pub struct MediumLutData {

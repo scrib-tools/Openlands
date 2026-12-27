@@ -5,9 +5,9 @@ use std::sync::Arc;
 
 use bevy_asset::{AssetServer, UntypedHandle};
 use bevy_ecs::prelude::*;
-use sf_vfs::VfsPath;
-use sf_world::{IndexedPlacement, PlacementClass};
-use sf_world_bevy::{ActivateCx, LoadedModel, PlacementSpawner, PlacementSpawners, SpawnCx};
+use ol_vfs::VfsPath;
+use ol_world::{IndexedPlacement, PlacementClass};
+use ol_world_bevy::{ActivateCx, LoadedModel, PlacementSpawner, PlacementSpawners, SpawnCx};
 
 use crate::{ScatterLayer, ScatterView};
 

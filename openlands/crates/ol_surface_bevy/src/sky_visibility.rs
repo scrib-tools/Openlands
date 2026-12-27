@@ -16,7 +16,7 @@
 //! - **Refractive surfaces** (water, BG-279) are in no depth prepass: their pixels hold the scene behind
 //!   them (a river's bed). The march keeps a second layer for them: where the pixel's ray crosses one of
 //!   the [`RefractivePlanes`] in front of the prepass point, the visibility of that crossing (normal up,
-//!   the rest level, so waves don't move it). Pipelines with `sf_render_order_bevy::REFRACTIVE_DEF` read
+//!   the rest level, so waves don't move it). Pipelines with `ol_render_order_bevy::REFRACTIVE_DEF` read
 //!   that layer; elsewhere it holds the first one.
 //! - A camera without a single-sampled depth prepass goes without it.
 
@@ -49,9 +49,9 @@ use bevy_render::storage::{GpuShaderBuffer, ShaderBuffer};
 use bevy_render::texture::GpuImage;
 use bevy_render::view::{Msaa, ViewUniform, ViewUniformOffset, ViewUniforms};
 use bevy_render::{Extract, Render, RenderApp, RenderStartup, RenderSystems};
-use sf_render_order_bevy::{RefractivePlane, RefractivePlanes};
-use sf_tunables::{Cost, Def, Effect, FeatureSwitch, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_render_order_bevy::{RefractivePlane, RefractivePlanes};
+use ol_tunables::{Cost, Def, Effect, FeatureSwitch, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::exposure::ExposureGpu;
 use crate::{SurfaceSystems, SurfaceUniform, SurfaceWeatherCamera};
@@ -208,7 +208,7 @@ impl Default for SkyVisibilitySettings {
 }
 
 /// The terrain's height clipmap (`R32Float` array) and its parameter buffer, as
-/// `sf_terrain_bevy::TerrainHeightsGpu` holds them; the host copies the handles. Without it only
+/// `ol_terrain_bevy::TerrainHeightsGpu` holds them; the host copies the handles. Without it only
 /// casters block the sky.
 #[derive(Resource, Clone, Debug, PartialEq)]
 pub struct SkyTerrain {

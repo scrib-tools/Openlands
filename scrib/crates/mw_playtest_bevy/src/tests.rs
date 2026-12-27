@@ -1,10 +1,10 @@
 //! The milestones' files against what the game has: verbs, arguments, keys and words. Nothing of the real game runs here.
 
 use bevy_app::App;
-use sf_playtest::{Playthrough, Skill, Start, State};
-use sf_playtest_bevy::{Playtest, begin};
-use sf_ui_bevy::UiKeymap;
-use sf_vfs::{DirSource, Vfs, VfsPath};
+use ol_playtest::{Playthrough, Skill, Start, State};
+use ol_playtest_bevy::{Playtest, begin};
+use ol_ui_bevy::UiKeymap;
+use ol_vfs::{DirSource, Vfs, VfsPath};
 
 use crate::PlaytestGamePlugin;
 
@@ -33,7 +33,7 @@ fn app() -> App {
 fn every_step_of_the_milestones_has_its_verb_arguments_and_keys() {
     let vfs = base();
     for name in files(&vfs) {
-        sf_playtest::plain_name(&name).expect("a folder can be made of it");
+        ol_playtest::plain_name(&name).expect("a folder can be made of it");
         let play = Playthrough::read(&vfs, &name).unwrap_or_else(|e| panic!("{e}"));
         let skill = Skill::read(&vfs, &play.skill).unwrap_or_else(|e| panic!("{e}"));
         if let Start::Level(level) = &play.start {
@@ -44,9 +44,9 @@ fn every_step_of_the_milestones_has_its_verb_arguments_and_keys() {
         assert_eq!(*app.world().resource::<Playtest>().state(), State::Running);
         // The key the hands press for Use is one of the keymap.
         let mut wrong = play.clone();
-        wrong.steps[0] = sf_playtest::Step::new("press", "Key(\"gameplay.uze\")").expect("RON");
+        wrong.steps[0] = ol_playtest::Step::new("press", "Key(\"gameplay.uze\")").expect("RON");
         assert!(begin(app.world_mut(), &wrong, &skill).unwrap_err().contains("gameplay.uze"));
-        wrong.steps[0] = sf_playtest::Step::new("press", "Key(\"gameplay.use\")").expect("RON");
+        wrong.steps[0] = ol_playtest::Step::new("press", "Key(\"gameplay.use\")").expect("RON");
         begin(app.world_mut(), &wrong, &skill).expect("the key for Use");
     }
 }
@@ -54,7 +54,7 @@ fn every_step_of_the_milestones_has_its_verb_arguments_and_keys() {
 /// A word written like a key (`main-menu-new`) is one: a typo would only be looked for on the screen in vain.
 #[test]
 fn every_key_of_a_text_is_in_the_games_language_file() {
-    let l10n = std::fs::read_to_string(format!("{BASE}/l10n/en/bevyrrowind.ftl")).expect("the language file");
+    let l10n = std::fs::read_to_string(format!("{BASE}/l10n/en/scrib.ftl")).expect("the language file");
     // The benches name no text.
     for name in files(&base()).iter().filter(|n| !n.starts_with("bench-")) {
         let text = std::fs::read_to_string(format!("{BASE}/playtests/{name}.ron")).expect("the file");
@@ -89,11 +89,11 @@ fn a_jump_finds_who_is_not_loaded_and_asks_for_the_travel_of_a_door() {
 
     use bevy_ecs::message::Messages;
     use glam::{DVec3, Vec3};
-    use sf_action_bevy::{ActionBody, PlayerControls};
-    use sf_coords::{WorldPos, WorldTransform};
-    use sf_playtest_bevy::Jumps;
-    use sf_world::{DoorLink, IndexParams, LinkEnd, Location, MemoryIndex, Placement, PlacementClass, PlacementFlags, RecordRef, Worldspace, WorldspaceId};
-    use sf_world_bevy::{ActiveWorldspace, DoorLinks, FadeTransition, StartTravel, WorldIndexSource, WorldOverlay, WorldspaceRecords};
+    use ol_action_bevy::{ActionBody, PlayerControls};
+    use ol_coords::{WorldPos, WorldTransform};
+    use ol_playtest_bevy::Jumps;
+    use ol_world::{DoorLink, IndexParams, LinkEnd, Location, MemoryIndex, Placement, PlacementClass, PlacementFlags, RecordRef, Worldspace, WorldspaceId};
+    use ol_world_bevy::{ActiveWorldspace, DoorLinks, FadeTransition, StartTravel, WorldIndexSource, WorldOverlay, WorldspaceRecords};
 
     let (yard, barn) = (WorldspaceId::new("zz yard"), WorldspaceId::new("zz barn"));
     let pose = |x: f64| WorldTransform::from_pos(WorldPos::from_f64(DVec3::new(x, 0.0, 0.0)));
@@ -107,9 +107,9 @@ fn a_jump_finds_who_is_not_loaded_and_asks_for_the_travel_of_a_door() {
     };
     let mut index = MemoryIndex::new();
     for (ws, people) in [(&yard, vec![person(1, "zz miller", 5.0)]), (&barn, vec![person(2, "zz smith", 7.0), person(3, "zz smith", 9.0)])] {
-        let (pages, _) = sf_world::build_pages(&IndexParams::default(), people, &|_: &VfsPath| None);
-        let directory = sf_world::build_directory(ws.clone(), &IndexParams::default(), &pages);
-        index.insert(&sf_world::WorldIndex { directory, pages, stats: sf_world::IndexStats::default() });
+        let (pages, _) = ol_world::build_pages(&IndexParams::default(), people, &|_: &VfsPath| None);
+        let directory = ol_world::build_directory(ws.clone(), &IndexParams::default(), &pages);
+        index.insert(&ol_world::WorldIndex { directory, pages, stats: ol_world::IndexStats::default() });
     }
     let end = |ws: &WorldspaceId, x: f64| LinkEnd { worldspace: ws.clone(), frame: pose(x), arrival: pose(x + 1.0), door: None, extent: glam::Vec2::ZERO };
     let mut app = app();
@@ -120,7 +120,7 @@ fn a_jump_finds_who_is_not_loaded_and_asks_for_the_travel_of_a_door() {
         .insert_resource(ActiveWorldspace(Some(yard.clone())))
         .init_resource::<WorldOverlay>();
     let camera = app.world_mut().spawn(mw_game_core::doors::DoorUser).id();
-    let body = ActionBody::new(sf_controller::Locomotion::new(WorldPos::ORIGIN, 0.0), sf_controller::MoverParams::default(), WorldPos::ORIGIN);
+    let body = ActionBody::new(ol_controller::Locomotion::new(WorldPos::ORIGIN, 0.0), ol_controller::MoverParams::default(), WorldPos::ORIGIN);
     app.world_mut().spawn((PlayerControls, body));
     let jumps = *app.world().resource::<Jumps>();
     let at = |app: &App, name: &str| (jumps.find)(app.world(), name).map(|s| (s.space, s.at.x));
@@ -156,18 +156,18 @@ fn a_jump_finds_who_is_not_loaded_and_asks_for_the_travel_of_a_door() {
     let shut = mw_world::ids::placement_id("zz.esp", 9);
     let back = LinkEnd { door: Some(shut), ..end(&yard, 3.0) };
     app.world_mut().resource_mut::<DoorLinks>().0.push(DoorLink { a: back, b: end(&barn, 40.0), two_way: true });
-    let law = |on: bool| sf_crime::ObjectLaw { lock: Some(sf_crime::LockState { level: 50, locked: on, ..Default::default() }), ..Default::default() };
-    app.init_resource::<sf_crime_bevy::ObjectLaws>();
+    let law = |on: bool| ol_crime::ObjectLaw { lock: Some(ol_crime::LockState { level: 50, locked: on, ..Default::default() }), ..Default::default() };
+    app.init_resource::<ol_crime_bevy::ObjectLaws>();
     let walks = |app: &App| crate::door_to(app.world(), "door:zz barn").map(|at| at.x);
     for (on, front, walk) in [(true, 21.0, 20.0), (false, 4.0, 3.0)] {
-        app.world_mut().resource_mut::<sf_crime_bevy::ObjectLaws>().insert_base(shut, law(on));
+        app.world_mut().resource_mut::<ol_crime_bevy::ObjectLaws>().insert_base(shut, law(on));
         assert_eq!((at(&app, "front:zz barn"), walks(&app)), (Some(("zz yard".to_owned(), front)), Some(walk)), "locked: {on}");
     }
-    app.world_mut().resource_mut::<sf_crime_bevy::ObjectLaws>().insert_base(shut, law(true));
+    app.world_mut().resource_mut::<ol_crime_bevy::ObjectLaws>().insert_base(shut, law(true));
     app.world_mut().resource_mut::<DoorLinks>().0.swap_remove(0);
     assert_eq!(walks(&app), Some(3.0), "no other door");
     app.world_mut().resource_mut::<DoorLinks>().0 = vec![DoorLink { a: end(&yard, 20.0), b: end(&barn, 30.0), two_way: true }];
-    let metres = |what: &str| (app.world().resource::<sf_playtest_bevy::Tally>().count)(app.world(), what).expect("it is measured");
+    let metres = |what: &str| (app.world().resource::<ol_playtest_bevy::Tally>().count)(app.world(), what).expect("it is measured");
     assert_eq!((metres("metres:door:zz barn"), metres("metres:door:zz yard"), metres("metres:zz smith")), (20, i64::MAX, i64::MAX));
     (jumps.go)(app.world_mut(), &door);
     let sent: Vec<_> = app.world_mut().resource_mut::<Messages<StartTravel>>().drain().collect();
@@ -188,12 +188,12 @@ fn a_death_by_rule_takes_the_nearest_who_lives() {
     use bevy_ecs::prelude::*;
     use bevy_transform::components::{GlobalTransform, Transform};
     use mw_walkers_bevy::physics::{Dead, Kill};
-    use sf_action_bevy::{ActionBody, PlayerControls};
-    use sf_combat_bevy::CombatantDied;
-    use sf_coords::WorldPos;
-    use sf_playtest_bevy::{Rule, Tally};
-    use sf_world::WorldspaceId;
-    use sf_world_bevy::{ActiveWorldspace, WorldspaceRegistry};
+    use ol_action_bevy::{ActionBody, PlayerControls};
+    use ol_combat_bevy::CombatantDied;
+    use ol_coords::WorldPos;
+    use ol_playtest_bevy::{Rule, Tally};
+    use ol_world::WorldspaceId;
+    use ol_world_bevy::{ActiveWorldspace, WorldspaceRegistry};
 
     let yard = WorldspaceId::new("zz yard");
     let mut app = app();
@@ -201,7 +201,7 @@ fn a_death_by_rule_takes_the_nearest_who_lives() {
     app.init_resource::<WorldspaceRegistry>();
     let root = WorldspaceRegistry::ensure_in(app.world_mut(), &yard).root;
     let at = |x: f32| GlobalTransform::from(Transform::from_xyz(x, 0.0, 0.0));
-    let body = || ActionBody::new(sf_controller::Locomotion::new(WorldPos::ORIGIN, 0.0), sf_controller::MoverParams::default(), WorldPos::ORIGIN);
+    let body = || ActionBody::new(ol_controller::Locomotion::new(WorldPos::ORIGIN, 0.0), ol_controller::MoverParams::default(), WorldPos::ORIGIN);
     let player = app.world_mut().spawn((PlayerControls, body(), at(0.0))).id();
     let rat = |app: &mut App, x: f32| app.world_mut().spawn((Name::new("zz rat"), at(x), ChildOf(root))).id();
     let (dead, near, far) = (rat(&mut app, 1.0), rat(&mut app, 2.0), rat(&mut app, 3.0));
@@ -232,8 +232,8 @@ fn only_a_written_save_by_hand_is_counted_as_one() {
     use std::collections::BTreeMap;
     use std::time::Duration;
 
-    use sf_save_bevy::sf_save::SaveReason;
-    use sf_save_bevy::{SaveDone, SaveError, SaveReport};
+    use ol_save_bevy::ol_save::SaveReason;
+    use ol_save_bevy::{SaveDone, SaveError, SaveReport};
 
     let written = |reason| {
         SaveDone(Ok(SaveReport {

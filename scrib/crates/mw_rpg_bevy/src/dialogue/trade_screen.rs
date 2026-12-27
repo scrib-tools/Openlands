@@ -1,5 +1,5 @@
 //! The trade screen over the dialogue (slice TR2, services.md "Screens"): the stock
-//! `sf_ui_screens` [`TradeScreen`] on the barter session [`Rpg`] opened, as the container
+//! `ol_ui_screens` [`TradeScreen`] on the barter session [`Rpg`] opened, as the container
 //! window is opened over a container (`inventory_ui.rs`).
 //!
 //! - **Open**: a `ServiceOpened` event with a session ([`ServiceEventMessage`], the Barter
@@ -33,16 +33,16 @@ use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use bevy_log::prelude::*;
 use mw_rpg::BarterTerms;
-use sf_rpg::service::{ServiceEventKind, ServiceShape, SessionId, TradeRefusal};
-use sf_rpg::{ActorKey, PlayerId, StackId};
-use sf_rpg_ui::{TradePane, TradeView};
-use sf_stats_bevy::StatTick;
-use sf_ui::Layer;
-use sf_ui_bevy::{ScreenStackRes, Toasts, UiLocalizer, UiRegistryRes, UiScreenRoot};
-use sf_ui_inventory::ItemCatalog;
+use ol_rpg::service::{ServiceEventKind, ServiceShape, SessionId, TradeRefusal};
+use ol_rpg::{ActorKey, PlayerId, StackId};
+use ol_rpg_ui::{TradePane, TradeView};
+use ol_stats_bevy::StatTick;
+use ol_ui::Layer;
+use ol_ui_bevy::{ScreenStackRes, Toasts, UiLocalizer, UiRegistryRes, UiScreenRoot};
+use ol_ui_inventory::ItemCatalog;
 use mw_boot_bevy::hot_reload::LiveRecords;
-use sf_records::RecordDb;
-use sf_ui_screens::{
+use ol_records::RecordDb;
+use ol_ui_screens::{
     DialogueScreen, ScreenSystems, ServiceIntent, ServiceLabels, ServiceScreenEvent, TradeScreen,
 };
 
@@ -374,12 +374,12 @@ mod tests {
     use std::sync::Arc;
 
     use mw_rpg::NoSheets;
-    use sf_records::RecordId;
-    use sf_rpg::service::{ServiceRequest, Side};
-    use sf_rpg::{Holder, StackId};
-    use sf_rpg_ui::DialogueRequest;
-    use sf_stats_bevy::Stats;
-    use sf_ui_screens::{DialogueRequestEvent, DialogueScreen};
+    use ol_records::RecordId;
+    use ol_rpg::service::{ServiceRequest, Side};
+    use ol_rpg::{Holder, StackId};
+    use ol_rpg_ui::DialogueRequest;
+    use ol_stats_bevy::Stats;
+    use ol_ui_screens::{DialogueRequestEvent, DialogueScreen};
 
     use super::super::services::tests::{
         MERCHANT, PLAYER, SELLER, barter, count, records, stack_of, test_sheets_with,
@@ -408,7 +408,7 @@ mod tests {
             rpg.state
                 .pc
                 .loadout
-                .add(RecordId::new(item), n, sf_rpg::Attrs::new())
+                .add(RecordId::new(item), n, ol_rpg::Attrs::new())
                 .unwrap();
         }
         let (talk, view) = rpg.open(MERCHANT, &NoSheets).unwrap();
@@ -434,7 +434,7 @@ mod tests {
             .world_mut()
             .spawn((UiScreenRoot("dialogue".into()), DialogueScreen::new(view)))
             .id();
-        app.insert_resource(ActiveTalk { talk, screen, cause: sf_rpg::talk::TalkCause::Activate });
+        app.insert_resource(ActiveTalk { talk, screen, cause: ol_rpg::talk::TalkCause::Activate });
         app.world_mut()
             .resource_mut::<ScreenStackRes>()
             .0
@@ -575,12 +575,12 @@ mod tests {
 
     /// [`app`] with live sheets, a poor trader's for the player, and [`Written`]; also the player's entity and a skilled
     /// trader's sheet.
-    fn app_with_sheets() -> (App, Entity, Entity, sf_stats_bevy::sf_stats::Sheet) {
+    fn app_with_sheets() -> (App, Entity, Entity, ol_stats_bevy::ol_stats::Sheet) {
         use mw_game_core::player::HOST_KEY;
-        use sf_stats_bevy::sf_stats::{Inputs, StatOwner};
-        use sf_stats_bevy::{SfStatsPlugin, StatRules, StatTableRes};
+        use ol_stats_bevy::ol_stats::{Inputs, StatOwner};
+        use ol_stats_bevy::{OlStatsPlugin, StatRules, StatTableRes};
         let (mut app, dialogue) = app_with(|app| {
-            app.add_plugins(SfStatsPlugin);
+            app.add_plugins(OlStatsPlugin);
         });
         let [poor, skilled] = [0.0, 80.0].map(test_sheets_with);
         let gmst = mw_stats::MwGmst::vanilla();
@@ -670,13 +670,13 @@ mod tests {
     struct SpoonIsStolen(bool);
 
     impl mw_rpg::StolenVet for SpoonIsStolen {
-        fn vet(&self, _: &mw_rpg::StolenSale<'_>, lines: &[sf_rpg::service::TradeLine]) -> Result<(), sf_rpg::service::DealVeto> {
+        fn vet(&self, _: &mw_rpg::StolenSale<'_>, lines: &[ol_rpg::service::TradeLine]) -> Result<(), ol_rpg::service::DealVeto> {
             if !lines.iter().any(|l| l.item.as_str() == "misc_spoon") {
                 return Ok(());
             }
             let reason = if self.0 { "crime.stolen.confiscate" } else { "crime.stolen.refuse" };
-            let reason = sf_rpg::service::LabelRef(RecordId::new(reason));
-            Err(sf_rpg::service::DealVeto { reason, closes: self.0, effects: Vec::new() })
+            let reason = ol_rpg::service::LabelRef(RecordId::new(reason));
+            Err(ol_rpg::service::DealVeto { reason, closes: self.0, effects: Vec::new() })
         }
     }
 
@@ -686,10 +686,10 @@ mod tests {
     fn a_stolen_piece_is_refused_with_its_reason_and_the_deal_goes_on_without_it() {
         for confiscate in [false, true] {
             let (mut app, dialogue) = app();
-            let en: sf_ui::LanguageIdentifier = "en".parse().unwrap();
-            let path = "l10n/en/bevyrrowind.ftl";
-            let source = sf_ui::L10nSource { mod_id: "game".into(), locale: en.clone(), path: path.into(), text: mw_base::GAME.text(path) };
-            let (l, _) = sf_ui::Localizer::build(&[en], &[source], false);
+            let en: ol_ui::LanguageIdentifier = "en".parse().unwrap();
+            let path = "l10n/en/scrib.ftl";
+            let source = ol_ui::L10nSource { mod_id: "game".into(), locale: en.clone(), path: path.into(), text: mw_base::GAME.text(path) };
+            let (l, _) = ol_ui::Localizer::build(&[en], &[source], false);
             app.insert_resource(UiLocalizer(l)).init_resource::<ServiceLabels>().init_resource::<Toasts>();
             app.world_mut().resource_mut::<Rpg>().stolen_vet = Some(Arc::new(SpoonIsStolen(confiscate)));
             let (screen, OpenTrade { session, .. }) = open_trade(&mut app, dialogue);
@@ -869,7 +869,7 @@ mod tests {
     fn told(app: &mut App, screen: Entity, pane: TradePane, stack: StackId) -> Vec<String> {
         use bevy::text::TextColor;
         use bevy_ui::prelude::Text;
-        use sf_ui_bevy::UiPart;
+        use ol_ui_bevy::UiPart;
         fn below(world: &World, e: Entity) -> Vec<Entity> {
             let children = world.get::<Children>(e).into_iter().flatten();
             children.flat_map(|c| std::iter::once(*c).chain(below(world, *c))).collect()
@@ -880,11 +880,11 @@ mod tests {
         }
         (0..3).for_each(|_| app.update());
         let world = app.world();
-        let about = world.get::<sf_ui_screens::TradeParts>(screen).expect("the drawn window").about();
+        let about = world.get::<ol_ui_screens::TradeParts>(screen).expect("the drawn window").about();
         let is = |e: Entity, name: &str| world.get::<UiPart>(e).is_some_and(|p| p.0 == name);
         let words = |e: &Entity| {
             let text = crate::magic_window::unmarked(world.get::<Text>(*e)?.0.clone());
-            let colors = world.resource::<sf_ui_screens::ScreenColors>();
+            let colors = world.resource::<ol_ui_screens::ScreenColors>();
             Some(match world.get::<TextColor>(*e)?.0 {
                 color if color == colors.better => format!("{text} (better)"),
                 color if color == colors.worse => format!("{text} (worse)"),
@@ -900,7 +900,7 @@ mod tests {
     #[test]
     fn a_weapon_says_its_damage_and_the_difference_to_the_worn_one() {
         use bevy::prelude::{AssetPlugin, ImagePlugin, PickingPlugin, TransformPlugin};
-        use sf_rpg::AttrValue;
+        use ol_rpg::AttrValue;
         use tes3::esp::{Npc, ServiceFlags, Weapon, WeaponData};
         let mut db = records(None);
         crate::inventory_ui::tests::shipped_rows(&mut db);
@@ -917,15 +917,15 @@ mod tests {
 
         let (mut app, dialogue) = app_over(db, |app| {
             app.add_plugins((TransformPlugin, AssetPlugin::default(), ImagePlugin::default(), bevy::image::TextureAtlasPlugin, bevy::text::TextPlugin, bevy::ui::UiPlugin))
-                .add_plugins((PickingPlugin, bevy::picking::InteractionPlugin, sf_ui_bevy::UiTextPlugin, sf_ui_screens::SfScreensPlugin));
-            let en: sf_ui::LanguageIdentifier = "en".parse().unwrap();
-            let path = "l10n/en/bevyrrowind.ftl";
-            let source = sf_ui::L10nSource { mod_id: "game".into(), locale: en.clone(), path: path.into(), text: mw_base::GAME.text(path) };
-            app.insert_resource(UiLocalizer(sf_ui::Localizer::build(&[en], &[source], false).0));
+                .add_plugins((PickingPlugin, bevy::picking::InteractionPlugin, ol_ui_bevy::UiTextPlugin, ol_ui_screens::OlScreensPlugin));
+            let en: ol_ui::LanguageIdentifier = "en".parse().unwrap();
+            let path = "l10n/en/scrib.ftl";
+            let source = ol_ui::L10nSource { mod_id: "game".into(), locale: en.clone(), path: path.into(), text: mw_base::GAME.text(path) };
+            app.insert_resource(UiLocalizer(ol_ui::Localizer::build(&[en], &[source], false).0));
         });
         let mut rpg = app.world_mut().resource_mut::<Rpg>();
         let mine = &mut rpg.state.pc.loadout;
-        let [knife, club] = ["zorp_knife", "zorp_club"].map(|item| mine.add(RecordId::new(item), 1, sf_rpg::Attrs::new()).unwrap());
+        let [knife, club] = ["zorp_knife", "zorp_club"].map(|item| mine.add(RecordId::new(item), 1, ol_rpg::Attrs::new()).unwrap());
         rules.equip(mine, knife).unwrap();
         app.insert_resource(crate::item_use::PcEquip(rules.clone()));
 

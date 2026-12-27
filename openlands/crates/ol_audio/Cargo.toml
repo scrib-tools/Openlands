@@ -1,6 +1,6 @@
 [package]
-name = "sf_audio"
-description = "Bevy-free audio core for superfargoth: buses and mixer gains, fade easing, one-shot scheduler, id -> file sound bank (audio.md)"
+name = "ol_audio"
+description = "Bevy-free audio core for openlands: buses and mixer gains, fade easing, one-shot scheduler, id -> file sound bank (audio.md)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -10,8 +10,8 @@ doctest = false
 
 [dependencies]
 serde.workspace = true
-sf_records.workspace = true
-sf_tunables.workspace = true
+ol_records.workspace = true
+ol_tunables.workspace = true
 
 [lints]
 workspace = true

@@ -2,7 +2,7 @@
 //! meanwhile.
 
 use bevy_app::Update;
-use sf_controller_bevy::Dormant;
+use ol_controller_bevy::Dormant;
 
 use super::*;
 
@@ -97,11 +97,11 @@ fn a_reader_sees_what_the_same_tick_spawned_and_despawned() {
 fn nobody_new_writes_no_index() {
     use crate::walkers::test_harness::{app_with, spawn_wanderer};
     let mut app = app_with(|app| {
-        app.insert_resource(sf_sky_bevy::GameClock::default());
+        app.insert_resource(ol_sky_bevy::GameClock::default());
     });
-    let ws = sf_world::WorldspaceId::new("nav_room");
+    let ws = ol_world::WorldspaceId::new("nav_room");
     for key in 1..=3 {
-        let e = spawn_wanderer(&mut app, &ws, sf_coords::WorldPos::ORIGIN, key, 11);
+        let e = spawn_wanderer(&mut app, &ws, ol_coords::WorldPos::ORIGIN, key, 11);
         app.world_mut().entity_mut(e).insert(actor(key));
     }
     app.update();
@@ -121,7 +121,7 @@ fn nobody_new_writes_no_index() {
     assert_eq!((kept.0.len(), kept.find(ActorKey(1), |e| bodies.contains(&e))), (3, None));
 }
 
-/// A parked place (`sf_world_bevy`'s park) disables its people: they come, change and go there as anywhere else.
+/// A parked place (`ol_world_bevy`'s park) disables its people: they come, change and go there as anywhere else.
 #[test]
 fn it_follows_the_people_of_a_parked_place() {
     let mut app = App::new();

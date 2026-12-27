@@ -6,8 +6,8 @@
 #![allow(clippy::float_cmp)]
 
 use glam::{IVec3, Vec3};
-use sf_coords::WorldPos;
-use sf_ids::{ActorKey, PlayerKey};
+use ol_coords::WorldPos;
+use ol_ids::{ActorKey, PlayerKey};
 
 use crate::*;
 

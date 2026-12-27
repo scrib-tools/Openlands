@@ -1,4 +1,4 @@
-//! The crash report ([`sf_diag::crash`]) in a Bevy app: its log lines, its GPU line and its tunables
+//! The crash report ([`ol_diag::crash`]) in a Bevy app: its log lines, its GPU line and its tunables
 //! (diag.md "Crash report"). The host installs the core first thing in `main`; without that all of this does nothing.
 //!
 //! - [`log_layer`] goes in `LogPlugin::custom_layer`: every line the log filter lets through is kept for the report.
@@ -10,9 +10,9 @@ use bevy_app::{App, Plugin, PreUpdate};
 use bevy_ecs::prelude::*;
 use bevy_log::BoxedLayer;
 use bevy_log::tracing_subscriber::fmt;
-use sf_diag::crash::{self, CrashSettings};
-use sf_tunables::{AnyDef, Def, Lifetime, Source, Unit, def};
-use sf_tunables_bevy::{TunableSystems, TunablesAppExt};
+use ol_diag::crash::{self, CrashSettings};
+use ol_tunables::{AnyDef, Def, Lifetime, Source, Unit, def};
+use ol_tunables_bevy::{TunableSystems, TunablesAppExt};
 
 /// `diag.crash.enabled`.
 pub const ENABLED: Def<bool> = def!(bool "diag.crash.enabled" = true)
@@ -114,8 +114,8 @@ impl io::Write for Line {
 
 #[cfg(test)]
 mod tests {
-    use sf_diag::crash::{CrashConfig, Scrub};
-    use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+    use ol_diag::crash::{CrashConfig, Scrub};
+    use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
     use super::*;
 

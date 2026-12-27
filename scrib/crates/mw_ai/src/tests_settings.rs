@@ -2,7 +2,7 @@
 //! (`iFightDistanceBase` 20, `fFightDistanceMultiplier` 0.005, `fFightDispMult` 0.2, `iWerewolfFightMod` 100).
 
 use glam::Vec3;
-use sf_records::{RecordDb, RecordId};
+use ol_records::{RecordDb, RecordId};
 use tes3::esp::{GameSetting, GameSettingValue};
 
 use crate::settings::{
@@ -151,7 +151,7 @@ fn aggro_distance_ignores_height_for_swimmers_and_flyers() {
     assert!((aggro_distance_units(a, b, true) - 300.0).abs() < 1e-2);
 }
 
-fn gmst(db: &mut RecordDb, src: sf_records::SourceId, id: &str, value: GameSettingValue) {
+fn gmst(db: &mut RecordDb, src: ol_records::SourceId, id: &str, value: GameSettingValue) {
     db.define(src, RecordId::new(id), GameSetting { id: id.into(), value, ..Default::default() })
         .unwrap();
 }

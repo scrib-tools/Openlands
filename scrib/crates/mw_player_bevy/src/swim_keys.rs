@@ -1,5 +1,5 @@
-//! SW-5b (`superfargoth/docs/specs/swimming.md` "Phase and keys"): in water the sneak key is the
-//! dive key, held. A player who set sneak to toggle (`sf_ui::PressMode::Toggle`, which is
+//! SW-5b (`openlands/docs/specs/swimming.md` "Phase and keys"): in water the sneak key is the
+//! dive key, held. A player who set sneak to toggle (`ol_ui::PressMode::Toggle`, which is
 //! `bevy_enhanced_input`'s [`Toggle`] condition on the action) would otherwise dive forever on a
 //! toggled sneak, so while the body swims ([`MoverMode::Swim`]) the condition is taken off the
 //! sneak action (the toggle clears, the key then fires only while held) and parked
@@ -9,9 +9,9 @@
 
 use bevy_ecs::prelude::*;
 use bevy_enhanced_input::prelude::*;
-use sf_action::ActionClass;
-use sf_action_bevy::{ActionBody, PlayerAction, PlayerControls};
-use sf_controller::MoverMode;
+use ol_action::ActionClass;
+use ol_action_bevy::{ActionBody, PlayerAction, PlayerControls};
+use ol_controller::MoverMode;
 
 /// The sneak action's toggle, taken off while its body swims.
 #[derive(Component, Debug, Default)]

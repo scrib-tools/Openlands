@@ -3,10 +3,10 @@
 //! training dummy's combat pools are their sheets', and what combat applies goes back exactly.
 
 use mw_game_core::player::{HOST_KEY, PlayerCharacter};
-use sf_action_bevy::ActionSystems;
-use sf_combat_bevy::{CombatSystems, Combatant};
-use sf_stats_bevy::sf_stats::{ActorKey, CauseKind, StatEvent, StatOp, StatOwner};
-use sf_stats_bevy::{StatCommand, StatMessage, StatSystems, StatTableRes, StatTick, Stats};
+use ol_action_bevy::ActionSystems;
+use ol_combat_bevy::{CombatSystems, Combatant};
+use ol_stats_bevy::ol_stats::{ActorKey, CauseKind, StatEvent, StatOp, StatOwner};
+use ol_stats_bevy::{StatCommand, StatMessage, StatSystems, StatTableRes, StatTick, Stats};
 
 use super::*;
 use crate::tests::{Statics, app_setup};
@@ -28,7 +28,7 @@ fn log(mut events: MessageReader<StatMessage>, mut out: ResMut<Log>) {
 /// The armed player with the stats plugin, its character's sheet and the game's action rules
 /// (the sheet's moves, so a roll starts). Returns the body and the character entity.
 fn armed_with_stats() -> (App, Entity, Entity) {
-    let sheet_def = sf_combat::load(&mw_combat::SWORD_1H, &tests_combat::slot_len).expect("sheet compiles");
+    let sheet_def = ol_combat::load(&mw_combat::SWORD_1H, &tests_combat::slot_len).expect("sheet compiles");
     let (mut app, player) = app_setup(60, &mw_controls_bevy::keymap(), |app| {
         add_stats(app);
         combat::add(app, Some(sheet_def.clone()), &PlayerClips::default());
@@ -53,7 +53,7 @@ fn tick(app: &App) -> u32 {
 }
 
 /// `(old, new)` of every `Changed` of `stat` on `owner` with cause `Combat`.
-fn combat_changes(app: &App, owner: StatOwner, stat: sf_stats_bevy::sf_stats::StatIdx) -> Vec<(f32, f32)> {
+fn combat_changes(app: &App, owner: StatOwner, stat: ol_stats_bevy::ol_stats::StatIdx) -> Vec<(f32, f32)> {
     let changes = app.world().resource::<Log>().0.iter().filter_map(|e| match *e {
         StatEvent::Changed { owner: o, stat: s, old, new, cause } if o == owner && s == stat && cause.kind == CauseKind::Combat => Some((old, new)),
         _ => None,
@@ -108,9 +108,9 @@ fn combat_regen_replaces_the_stats_regen_for_a_combatant_and_hands_it_back_witho
     let (mut app, player, character) = armed_with_stats();
     {
         let table = app.world().resource::<StatTableRes>().0.clone();
-        let rules = app.world().resource::<sf_stats_bevy::StatRules>().0.clone();
+        let rules = app.world().resource::<ol_stats_bevy::StatRules>().0.clone();
         let mut stats = app.world_mut().get_mut::<Stats>(character).unwrap();
-        let cause = sf_stats_bevy::sf_stats::Cause { kind: CauseKind::Debug, source: None, tick: 0 };
+        let cause = ol_stats_bevy::ol_stats::Cause { kind: CauseKind::Debug, source: None, tick: 0 };
         assert_eq!(stats.apply(&table, &rules, &[StatOp::PoolSetCurrent { pool: FATIGUE, value: 140.0 }], cause, &mut Vec::new()), 0);
     }
     let t0 = tick(&app);
@@ -138,7 +138,7 @@ struct Hit(Option<(Entity, f32)>);
 fn land_hit(mut hit: ResMut<Hit>, mut fighters: Query<&mut Combatant>) {
     let Some((who, amount)) = hit.0.take() else { return };
     if let Ok(mut c) = fighters.get_mut(who) {
-        c.fighter.vitals.apply(sf_combat::PoolDelta { health: -amount, ..sf_combat::PoolDelta::default() });
+        c.fighter.vitals.apply(ol_combat::PoolDelta { health: -amount, ..ol_combat::PoolDelta::default() });
     }
 }
 
@@ -185,11 +185,11 @@ fn a_hit_on_the_dummy_lowers_its_sheets_health_and_a_sheet_death_refills_it() {
 fn a_blow_that_leaves_less_than_one_health_kills_the_player() {
     let (mut app, player, _character) = armed_with_stats();
     app.init_resource::<Hit>().add_systems(FixedUpdate, land_hit.after(CombatSystems::Step).before(StatSystems::Combat));
-    app.world_mut().entity_mut(player).insert(sf_death_bevy::DeathCycle);
+    app.world_mut().entity_mut(player).insert(ol_death_bevy::DeathCycle);
     app.world_mut().resource_mut::<Hit>().0 = Some((player, PLAYER_POOLS[0] - 0.8));
     frames(&mut app, 3);
     assert!(app.world().get::<Combatant>(player).unwrap().fighter.dead());
-    assert!(app.world().resource::<sf_death_bevy::PlayerDeath>().is_dead(), "the death screen's cycle runs");
+    assert!(app.world().resource::<ol_death_bevy::PlayerDeath>().is_dead(), "the death screen's cycle runs");
 }
 
 /// A sheet death is the health after all of a tick's commands: a dip undone in the same tick kills nobody, a killing blow
@@ -197,7 +197,7 @@ fn a_blow_that_leaves_less_than_one_health_kills_the_player() {
 #[test]
 fn effects_of_one_tick_kill_once_or_not_at_all() {
     let (mut app, player, character) = armed_with_stats();
-    app.init_resource::<Fallen>().add_systems(Update, |mut died: MessageReader<sf_combat_bevy::CombatantDied>, mut n: ResMut<Fallen>| n.0 += died.read().count());
+    app.init_resource::<Fallen>().add_systems(Update, |mut died: MessageReader<ol_combat_bevy::CombatantDied>, mut n: ResMut<Fallen>| n.0 += died.read().count());
     let by = |delta, below_zero, above_max| {
         StatCommand::new(PLAYER, CauseKind::Effect, vec![StatOp::PoolAdjust { pool: HEALTH, delta, below_zero, above_max }])
     };
@@ -244,8 +244,8 @@ fn a_sparring_hit_lowers_the_players_sheet_health_by_the_rules_amount() {
 fn a_kept_health_outlives_a_hit_a_fall_and_a_script() {
     for keeps in [true, false] {
         let (mut app, player, character) = armed_with_stats();
-        app.init_resource::<Fallen>().add_systems(Update, |mut died: MessageReader<sf_combat_bevy::CombatantDied>, mut n: ResMut<Fallen>| n.0 += died.read().count());
-        app.world_mut().write_message(sf_stats_bevy::KeepHealth { owner: PLAYER, on: keeps });
+        app.init_resource::<Fallen>().add_systems(Update, |mut died: MessageReader<ol_combat_bevy::CombatantDied>, mut n: ResMut<Fallen>| n.0 += died.read().count());
+        app.world_mut().write_message(ol_stats_bevy::KeepHealth { owner: PLAYER, on: keeps });
         let set = |app: &mut App, value| {
             app.world_mut().write_message(StatCommand::new(PLAYER, CauseKind::Debug, vec![StatOp::PoolSetCurrent { pool: HEALTH, value }]));
             frames(app, 3);
@@ -270,7 +270,7 @@ fn a_kept_health_outlives_a_hit_a_fall_and_a_script() {
         let feet = app.world().get::<ActionBody>(player).unwrap().loco.position;
         dummy::spawn_kind(&mut app.world_mut().commands(), 0, dummy::DummyKind::Sparring, (feet.offset(Vec3::new(0.0, 0.0, 1.2)), std::f32::consts::PI), root);
         app.world_mut().flush();
-        app.init_resource::<Landed>().add_systems(Update, |mut hits: MessageReader<sf_combat_bevy::HitLanded>, mut n: ResMut<Landed>| n.0 += hits.read().count());
+        app.init_resource::<Landed>().add_systems(Update, |mut hits: MessageReader<ol_combat_bevy::HitLanded>, mut n: ResMut<Landed>| n.0 += hits.read().count());
         frames(&mut app, 150);
         assert_eq!(app.world().resource::<Landed>().0, 1, "one hit, kept: {keeps}");
         // The arena refills a player that died.
@@ -290,12 +290,12 @@ struct Landed(usize);
 fn an_outfitted_combatant_gets_its_morrowind_poise_pool() {
     use mw_combat::feel::HEAVY_ARMOR;
     use mw_combat::poise::{ArmourPart, PoiseParams};
-    use sf_combat::Pool;
+    use ol_combat::Pool;
     let (mut app, player, _) = armed_with_stats();
     let fighter = |app: &App| app.world().get::<Combatant>(player).unwrap().fighter.clone();
     assert_eq!(fighter(&app).vitals.poise, None, "no outfit, no pool");
     let params = PoiseParams::default();
-    assert_eq!(app.world().resource::<sf_combat_bevy::CombatData>().movesets.poise, params.tuning());
+    assert_eq!(app.world().resource::<ol_combat_bevy::CombatData>().movesets.poise, params.tuning());
     app.world_mut().entity_mut(player).insert(poise::PoiseOutfit(vec![(ArmourPart::Cuirass, HEAVY_ARMOR)]));
     frames(&mut app, 3);
     let f = fighter(&app);
@@ -311,9 +311,9 @@ fn an_outfitted_combatant_gets_its_morrowind_poise_pool() {
 /// The test table has no carry capacity (no Strength): bare is 0 (Light), anything worn is past every tier.
 #[test]
 fn a_dressed_combatant_gets_its_equip_load() {
-    use sf_action::LoadClass;
-    use sf_action_bevy::ActionLoad;
-    use sf_combat_bevy::EquipLoad;
+    use ol_action::LoadClass;
+    use ol_action_bevy::ActionLoad;
+    use ol_combat_bevy::EquipLoad;
     let (mut app, player, _) = armed_with_stats();
     app.world_mut().entity_mut(player).insert((poise::WornWeight(0.0), EquipLoad(0.5)));
     frames(&mut app, 3);
@@ -329,7 +329,7 @@ fn a_dressed_combatant_gets_its_equip_load() {
 #[test]
 fn poise_pool_keeps_current_up_to_the_new_max() {
     use crate::vitals::poise_pool;
-    use sf_combat::Pool;
+    use ol_combat::Pool;
     assert_eq!(poise_pool(None, 58.0), Pool { cur: 58.0, max: 58.0 });
     assert_eq!(poise_pool(Some(Pool { cur: 30.0, max: 58.0 }), 70.0), Pool { cur: 30.0, max: 70.0 });
     assert_eq!(poise_pool(Some(Pool { cur: 50.0, max: 58.0 }), 40.0), Pool { cur: 40.0, max: 40.0 });
@@ -341,11 +341,11 @@ fn poise_pool_keeps_current_up_to_the_new_max() {
 #[test]
 fn the_poise_override_dresses_sparring_dummies_and_switches_pools_off() {
     use crate::poise::{DummyOutfit, PoiseOverride};
-    use sf_combat::Pool;
+    use ol_combat::Pool;
     let (mut app, body, _) = armed_with_stats();
     poise::add(&mut app, None);
     app.world_mut().entity_mut(body).insert(dummy::Sparring);
-    app.world_mut().spawn((sf_character_bevy::Character::record("NPC_", RecordId::new("fargoth")), ChildOf(body)));
+    app.world_mut().spawn((ol_character_bevy::Character::record("NPC_", RecordId::new("fargoth")), ChildOf(body)));
     let pool = |app: &App| app.world().get::<Combatant>(body).unwrap().fighter.vitals.poise;
     let set = |app: &mut App, over: PoiseOverride| {
         *app.world_mut().resource_mut::<PoiseOverride>() = over;
@@ -373,8 +373,8 @@ fn the_poise_override_dresses_sparring_dummies_and_switches_pools_off() {
 #[test]
 fn the_player_armour_override_dresses_the_player_and_sets_its_load() {
     use crate::poise::{DummyOutfit, PlayerArmour, PoiseOutfit, PoiseOverride, WornWeight};
-    use sf_action::LoadClass;
-    use sf_action_bevy::ActionLoad;
+    use ol_action::LoadClass;
+    use ol_action_bevy::ActionLoad;
     use tes3::esp::{Armor, ArmorData, ArmorType};
     let (mut app, player, _) = armed_with_stats();
     let mut db = RecordDb::new();
@@ -389,7 +389,7 @@ fn the_player_armour_override_dresses_the_player_and_sets_its_load() {
     assert_eq!(glass.0.len(), 2, "only the two records found");
     assert!((glass.1 - 21.0).abs() < 1e-6, "{}", glass.1);
     poise::add(&mut app, Some(Arc::new(db)));
-    app.world_mut().spawn((sf_character_bevy::Character::record("NPC_", RecordId::new("player")), ChildOf(player)));
+    app.world_mut().spawn((ol_character_bevy::Character::record("NPC_", RecordId::new("player")), ChildOf(player)));
     let set = |app: &mut App, player: PlayerArmour, dummy: DummyOutfit| {
         app.world_mut().resource_mut::<PoiseOverride>().player = player;
         app.world_mut().resource_mut::<PoiseOverride>().dummy = dummy;
@@ -404,7 +404,7 @@ fn the_player_armour_override_dresses_the_player_and_sets_its_load() {
     assert_eq!(app.world().get::<PoiseOutfit>(player), Some(&PoiseOutfit(glass.0.clone())));
     let full = pool(&app).expect("a pool");
     assert!((full.cur - full.max).abs() < 1e-6);
-    app.world_mut().get_mut::<Combatant>(player).unwrap().fighter.vitals.poise = Some(sf_combat::Pool { cur: 1.0, max: full.max });
+    app.world_mut().get_mut::<Combatant>(player).unwrap().fighter.vitals.poise = Some(ol_combat::Pool { cur: 1.0, max: full.max });
     set(&mut app, PlayerArmour::Glass, DummyOutfit::Heavy);
     // Not refilled (its regeneration may have added a little).
     assert!(pool(&app).is_some_and(|p| p.cur < 0.5 * full.max), "the dummies' switch leaves the player as it is: {:?}", pool(&app));
@@ -447,9 +447,9 @@ fn a_combatant_with_a_sheet_gets_its_defence_in_the_rules_table() {
 fn changing_armour_changes_the_load_the_poise_and_the_rating_at_once() {
     use crate::defense::{DefenseRecords, WornArmour};
     use crate::poise::WornWeight;
-    use sf_action::LoadClass;
-    use sf_action_bevy::ActionLoad;
-    use sf_character_bevy::Character;
+    use ol_action::LoadClass;
+    use ol_action_bevy::ActionLoad;
+    use ol_character_bevy::Character;
     use tes3::esp::{Armor, ArmorData, ArmorType};
     let (mut app, player, _) = armed_with_stats();
     let mut db = RecordDb::new();
@@ -480,12 +480,12 @@ fn changing_armour_changes_the_load_the_poise_and_the_rating_at_once() {
     assert!(dressed.3 > bare.3, "{dressed:?} {bare:?}");
     assert_eq!(wear(&[]), bare);
     // What a hit on the body sounds like: one of eight places.
-    let plates = |app: &App| app.world().get::<sf_combat_bevy::HitMaterial>(player).unwrap().body.iter().filter(|m| **m != sf_combat::feel::FLESH).count();
+    let plates = |app: &App| app.world().get::<ol_combat_bevy::HitMaterial>(player).unwrap().body.iter().filter(|m| **m != ol_combat::feel::FLESH).count();
     assert_eq!(wear(&["cuirass"]), dressed);
     assert_eq!(plates(&app), 1, "the cuirass");
     // A shield in hand, and gone again.
     let mut hold = |items: &[&str]| {
-        let held = |id: &&str| sf_character::HeldItem { item: RecordId::new(id), model: sf_vfs::VfsPath::new("a.nif").unwrap(), hand: sf_character::Hand::Off, drawn: None, sheathed: None, light: None };
+        let held = |id: &&str| ol_character::HeldItem { item: RecordId::new(id), model: ol_vfs::VfsPath::new("a.nif").unwrap(), hand: ol_character::Hand::Off, drawn: None, sheathed: None, light: None };
         if let Character::Record { state, .. } = &mut *app.world_mut().get_mut::<Character>(avatar).unwrap() {
             (state.worn, state.held) = (Some(Vec::new()), Some(items.iter().map(held).collect()));
         }
@@ -507,7 +507,7 @@ fn changing_armour_changes_the_load_the_poise_and_the_rating_at_once() {
 #[test]
 fn made_items_fight_and_replaced_ones_leave_nothing() {
     use crate::defense::{DefenseRecords, WornArmour};
-    use sf_character_bevy::Character;
+    use ol_character_bevy::Character;
     use tes3::esp::{Armor, ArmorData, ArmorType, Weapon, WeaponData, WeaponType};
     let (mut app, player, _) = armed_with_stats();
     let mut db = RecordDb::new();
@@ -529,14 +529,14 @@ fn made_items_fight_and_replaced_ones_leave_nothing() {
     let mut character = Character::record("NPC_", RecordId::new("player"));
     let Character::Record { state, .. } = &mut character else { unreachable!() };
     state.worn = Some(vec![RecordId::new("save:armor.0")]);
-    let model = sf_vfs::VfsPath::new("a.nif").unwrap();
-    state.held = Some(vec![sf_character::HeldItem { item: RecordId::new("save:sword.0"), model, hand: sf_character::Hand::Main, drawn: None, sheathed: None, light: None }]);
+    let model = ol_vfs::VfsPath::new("a.nif").unwrap();
+    state.held = Some(vec![ol_character::HeldItem { item: RecordId::new("save:sword.0"), model, hand: ol_character::Hand::Main, drawn: None, sheathed: None, light: None }]);
     app.world_mut().spawn((character, ChildOf(player)));
     let mut with = |records: Arc<RecordDb>| {
         set_item_records(app.world_mut(), records);
         frames(&mut app, 3);
         let w = app.world();
-        let plates = w.get::<sf_combat_bevy::HitMaterial>(player).unwrap().body.iter().filter(|m| **m != sf_combat::feel::FLESH).count();
+        let plates = w.get::<ol_combat_bevy::HitMaterial>(player).unwrap().body.iter().filter(|m| **m != ol_combat::feel::FLESH).count();
         let blade = w.get::<combat::Wielded>(player).unwrap().weapon.clone();
         let chop = blade.as_ref().map(|id| w.resource::<DefenseRecords>().db().get::<Weapon>(id).unwrap().data.chop_max);
         (w.get::<poise::WornWeight>(player).unwrap().0, w.get::<WornArmour>(player).unwrap().0.len(), plates, blade.map(|b| b.as_str().to_owned()), chop)
@@ -596,7 +596,7 @@ fn a_crowd() -> (App, Vec<Entity>, Vec<Entity>) {
         app.world_mut().spawn(stats).id()
     };
     let bystanders = (0..500).map(|i| person(&mut app, 1000 + i)).collect();
-    let moves = sf_combat::load(&mw_combat::SWORD_1H, &tests_combat::slot_len).expect("sheet compiles");
+    let moves = ol_combat::load(&mw_combat::SWORD_1H, &tests_combat::slot_len).expect("sheet compiles");
     let fighters = (0..10).map(|i| {
         let e = person(&mut app, i.into());
         let fighter = mw_combat::fighter(CharacterId(i), &moves, 1.0, 1.0, (0.3, 1.8), false);

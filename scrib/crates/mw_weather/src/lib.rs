@@ -1,13 +1,13 @@
 //! Morrowind weather adapter (Bevy-free, weather-adapter.md).
 //!
-//! Turns the original data into `sf_weather` records:
+//! Turns the original data into `ol_weather` records:
 //! - the ten weather types and `Morrowind.ini [Weather*]` → [`WeatherPreset`]s
 //!   `mw_weather/<type>`;
 //! - `REGN` regions → [`Climate`]s `mw_region/<region id>` (weights = the
 //!   region's weather chances, in `REGN` index order);
 //! - precipitation → [`PrecipKind`]s `mw_precip/{rain,snow,ash,blight}`;
 //! - land textures → the snow and ash cover looks `mw_surface/{snow,ash}`
-//!   (`sf_surface::cover::SurfaceLayer`, [`cover`]).
+//!   (`ol_surface::cover::SurfaceLayer`, [`cover`]).
 //!
 //! [`MwWeather::define_into`] puts them in a synthetic record source
 //! ([`SOURCE_NAME`]), so record mods patch them field by field like any
@@ -28,8 +28,8 @@ pub mod script;
 pub mod visual;
 
 use mw_install::MorrowindIni;
-use sf_records::{RecordDb, RecordError, RecordId, SourceId};
-use sf_weather::{
+use ol_records::{RecordDb, RecordError, RecordId, SourceId};
+use ol_weather::{
     Climate, Cue, Lightning, OneShotSet, PrecipKind, PrecipLook, PrecipTerm, SurfaceChannel,
     SurfaceRates, WeatherPreset, Window,
 };
@@ -38,9 +38,9 @@ use tes3::esp::{GlobalValue, GlobalVariable, Region, WeatherChances};
 use crate::ini::WeatherIni;
 
 /// The surface weather core, for hosts that read the cover layer records ([`cover`]).
-pub use sf_surface;
+pub use ol_surface;
 /// The weather records core, for hosts that read the presets (e.g. `mw_mods`' tests).
-pub use sf_weather;
+pub use ol_weather;
 
 /// Name of the synthetic record source the generated records live in.
 pub const SOURCE_NAME: &str = "Morrowind.ini weather";
@@ -165,7 +165,7 @@ pub const SURFACE_LOOKS: &str = "weather/surface-looks.ron";
 /// VFS path of the climates of generated worlds; no region of the game has one.
 pub const WORLD_CLIMATES: &str = "weather/world-climates.ron";
 
-/// VFS path of the list that gives each climate class of a generated world its climate (`sf_weather::ClassClimates`).
+/// VFS path of the list that gives each climate class of a generated world its climate (`ol_weather::ClassClimates`).
 pub const WORLD_CLASSES: &str = "weather/world-classes.ron";
 
 /// The preset record id of a preset name, `mw_weather/<name>` (lowercase), Morrowind's or an extra.
@@ -225,7 +225,7 @@ pub fn climate_id(region_id: &str) -> RecordId {
 }
 
 /// Morrowind's `Thunder Frequency` (strikes per real minute) as strikes per
-/// game hour (`sf_weather::Lightning::per_hour`): one game hour is
+/// game hour (`ol_weather::Lightning::per_hour`): one game hour is
 /// `60 / timescale` real minutes.
 pub fn lightning_per_game_hour(per_real_minute: f32, timescale: f32) -> f32 {
     per_real_minute * 60.0 / timescale
@@ -247,7 +247,7 @@ pub struct MwWeather {
     /// One per [`Precip`].
     pub precip_kinds: Vec<(RecordId, PrecipKind)>,
     /// The snow and ash cover looks ([`cover::cover_layers`]; `surface.layer` records).
-    pub cover: Vec<(RecordId, sf_surface::cover::SurfaceLayer)>,
+    pub cover: Vec<(RecordId, ol_surface::cover::SurfaceLayer)>,
     /// The `timescale` global used for the real-time conversions.
     pub timescale: f32,
     /// Hash of every ini value read (vanilla where absent) and the time
@@ -341,11 +341,11 @@ impl MwWeather {
     }
 }
 
-/// Registers the `weather.*` record kinds (`sf_weather::register_kinds`) and `surface.layer`
-/// (`sf_surface::cover::register_kinds`).
+/// Registers the `weather.*` record kinds (`ol_weather::register_kinds`) and `surface.layer`
+/// (`ol_surface::cover::register_kinds`).
 pub fn register_kinds(db: &mut RecordDb) -> Result<(), RecordError> {
-    sf_weather::register_kinds(db)?;
-    sf_surface::cover::register_kinds(db)
+    ol_weather::register_kinds(db)?;
+    ol_surface::cover::register_kinds(db)
 }
 
 /// The weather type a preset record id names (`mw_weather/<type>`).
@@ -566,7 +566,7 @@ fn climate(
         weights,
         // ± 25 % so regions don't all change together.
         change_interval_hours: (hours * 0.75, hours * 1.25),
-        // sf_weather has one transition length per climate: the chance-weighted
+        // ol_weather has one transition length per climate: the chance-weighted
         // mean of the presets' (Morrowind's is per target weather).
         // Ash and blight blow off Red Mountain (the source fades with distance).
         storm_source: (f32::from(region.weather_chances.ash)
@@ -595,11 +595,11 @@ pub fn sound_file_path(sound_path: &str) -> String {
 /// Every `SOUN` record as a sound bank entry (weather cue ids, region sounds, thunder): the
 /// file `resolve` finds for its path (the VFS, with mods' replacements and wav/mp3 alternates)
 /// and its volume (`DATA` 0..255 as 0..1). Sounds with no file are left out.
-pub fn sound_bank(db: &RecordDb, resolve: impl Fn(&str) -> Option<String>) -> sf_audio::SoundBank {
-    let mut bank = sf_audio::SoundBank::default();
+pub fn sound_bank(db: &RecordDb, resolve: impl Fn(&str) -> Option<String>) -> ol_audio::SoundBank {
+    let mut bank = ol_audio::SoundBank::default();
     for (id, s) in db.iter::<tes3::esp::Sound>() {
         if let Some(path) = resolve(&sound_file_path(&s.sound_path)) {
-            bank.0.insert(id.clone(), sf_audio::SoundFile { path, volume: f32::from(s.data.volume) / 255.0 });
+            bank.0.insert(id.clone(), ol_audio::SoundFile { path, volume: f32::from(s.data.volume) / 255.0 });
         }
     }
     bank

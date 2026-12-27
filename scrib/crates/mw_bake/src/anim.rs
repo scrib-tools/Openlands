@@ -1,9 +1,9 @@
-//! Morrowind actor animation through the bake (superfargoth
+//! Morrowind actor animation through the bake (openlands
 //! `animation.md` "Bake steps"; `docs/specs/bake-adapter.md` "Animation").
 //!
 //! The framework steps do the work: `skeleton.cook`, `rig.profile`,
-//! `anim.cook` (`sf_anim::steps`) and `animgraph.compile`
-//! (`sf_anim_graph::steps`). This module supplies what they need:
+//! `anim.cook` (`ol_anim::steps`) and `animgraph.compile`
+//! (`ol_anim_graph::steps`). This module supplies what they need:
 //!
 //! - [`actor_sets`]: every (skeleton, animation files, graphs) the actors
 //!   use, from `mw_actors` recipes over `NPC_` and `CREA` (first person
@@ -44,17 +44,17 @@ use mw_anim::{Animation, KfAnimImporter, NifAnimImporter};
 use mw_graphs::sources::Candidate;
 use mw_graphs::{HUMANOID_SETS, HumanoidSet};
 use serde::{Deserialize, Serialize};
-use sf_anim::steps::{
+use ol_anim::steps::{
     ANIM_COOK, ANIM_RETARGET, AnimBake, AnimImporters, AnimRules, ClipSpec, RIG_PROFILE, SKELETON_COOK, anim_subject, parse_anim_subject,
     retarget_subject,
 };
-use sf_anim::{Clip, ClipEnd, ClipRules, CookSettings, Looping, MatchPoses, RetargetRig, RigHints, RigProfile, RootMotionRules, Skeleton, SkeletonRules};
-use sf_anim_graph::{CompiledGraph, Provenance};
-use sf_anim_graph::steps::{ANIMGRAPH_COMPILE, AnimGraphCompileStep, DataClips, GraphRig, GraphRules, graph_subject};
-use sf_bake::{BakeError, Baker, Digest, Manifest, PlanCx, ProductKey, RunCx, Step, Store};
-use sf_character::{CharacterRecipe, CharacterSource, CharacterState, HumanoidBone, RetargetOptions, RigMap};
-use sf_records::{RecordDb, RecordId};
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim::{Clip, ClipEnd, ClipRules, CookSettings, Looping, MatchPoses, RetargetRig, RigHints, RigProfile, RootMotionRules, Skeleton, SkeletonRules};
+use ol_anim_graph::{CompiledGraph, Provenance};
+use ol_anim_graph::steps::{ANIMGRAPH_COMPILE, AnimGraphCompileStep, DataClips, GraphRig, GraphRules, graph_subject};
+use ol_bake::{BakeError, Baker, Digest, Manifest, PlanCx, ProductKey, RunCx, Step, Store};
+use ol_character::{CharacterRecipe, CharacterSource, CharacterState, HumanoidBone, RetargetOptions, RigMap};
+use ol_records::{RecordDb, RecordId};
+use ol_vfs::{Vfs, VfsPath};
 use tes3::esp::{Creature, Npc, NpcFlags, Race, RaceFlags};
 
 use crate::sources::AnimSources;
@@ -75,13 +75,13 @@ pub fn anim_importers() -> AnimImporters {
 
 /// [`anim_importers`] with the BVH settings of `manifest` (the one the content serves, MQ21).
 pub fn anim_importers_for(manifest: &mw_graphs::sources::SourcesManifest) -> AnimImporters {
-    let mut bvh = sf_anim::BvhAnimImporter::default();
+    let mut bvh = ol_anim::BvhAnimImporter::default();
     for (name, source) in &manifest.sources {
         let (up, forward) = match source.up {
-            mw_graphs::sources::Axis::Y => (sf_anim::Axis::PosY, sf_anim::Axis::PosZ),
-            mw_graphs::sources::Axis::Z => (sf_anim::Axis::PosZ, sf_anim::Axis::NegY),
+            mw_graphs::sources::Axis::Y => (ol_anim::Axis::PosY, ol_anim::Axis::PosZ),
+            mw_graphs::sources::Axis::Z => (ol_anim::Axis::PosZ, ol_anim::Axis::NegY),
         };
-        let space = sf_anim::SourceSpace { unit_scale: source.unit_scale, up, forward, right_handed: true };
+        let space = ol_anim::SourceSpace { unit_scale: source.unit_scale, up, forward, right_handed: true };
         bvh = bvh.with_override(AnimSources::virtual_path(name, ""), space);
         if let Some(frame) = source.rest_frame {
             bvh = bvh.with_rest_frame(AnimSources::virtual_path(name, ""), frame as usize);
@@ -93,16 +93,16 @@ pub fn anim_importers_for(manifest: &mw_graphs::sources::SourcesManifest) -> Ani
     AnimImporters::new()
         .with(Arc::new(KfAnimImporter))
         .with(Arc::new(NifAnimImporter))
-        .with(Arc::new(sf_anim::GltfAnimImporter))
+        .with(Arc::new(ol_anim::GltfAnimImporter))
         .with(Arc::new(bvh))
 }
 
 /// The reference pose of a source's `rest_from`, read from the local clip library (`file` under its folder). Cached per
 /// file, frame and space, so a browse of many takes reads it once; a failure is returned to every import, never cached.
-fn rest_reference(from: &mw_graphs::sources::RestFrom, space: sf_anim::SourceSpace) -> sf_anim::RestReference {
+fn rest_reference(from: &mw_graphs::sources::RestFrom, space: ol_anim::SourceSpace) -> ol_anim::RestReference {
     use std::collections::HashMap;
     use std::sync::{Mutex, OnceLock};
-    static CACHE: OnceLock<Mutex<HashMap<String, sf_anim::RestReference>>> = OnceLock::new();
+    static CACHE: OnceLock<Mutex<HashMap<String, ol_anim::RestReference>>> = OnceLock::new();
     let path = AnimSources::local().dir.join(&from.file);
     let key = format!("{}|{}|{space:?}", path.display(), from.frame);
     let cache = CACHE.get_or_init(Mutex::default);
@@ -111,7 +111,7 @@ fn rest_reference(from: &mw_graphs::sources::RestFrom, space: sf_anim::SourceSpa
     }
     let reference = std::fs::read_to_string(&path)
         .map_err(|e| format!("{}: {e}", path.display()))
-        .and_then(|text| sf_anim::BvhAnimImporter::reference_pose(&text, space, from.frame as usize).map_err(|e| format!("{}: {e}", path.display())));
+        .and_then(|text| ol_anim::BvhAnimImporter::reference_pose(&text, space, from.frame as usize).map_err(|e| format!("{}: {e}", path.display())));
     if reference.is_ok()
         && let Ok(mut c) = cache.lock()
     {
@@ -131,8 +131,8 @@ pub fn library_rig(skeleton: &Skeleton, source: &str) -> Option<(RigMap, Retarge
 }
 
 /// [`library_rig`] with explicit retarget-pose offsets (a source of the manifest the content serves).
-pub fn library_rig_with(skeleton: &Skeleton, offsets: &[sf_character::PoseOffset]) -> Option<(RigMap, RetargetRig)> {
-    let (mut map, _) = sf_character::auto_map(skeleton);
+pub fn library_rig_with(skeleton: &Skeleton, offsets: &[ol_character::PoseOffset]) -> Option<(RigMap, RetargetRig)> {
+    let (mut map, _) = ol_character::auto_map(skeleton);
     map.auto_align(skeleton);
     map.offset_retarget_pose(skeleton, offsets);
     let retarget = map.retarget_rig(skeleton, RetargetOptions { ik_legs: false }).ok()?;
@@ -146,7 +146,7 @@ fn humanoid_target_map(skeleton: &Skeleton) -> Result<RigMap, String> {
     humanoid_target_map_with(skeleton, &mw_graphs::sources::SourcesManifest::builtin().target_pose_offsets)
 }
 
-fn humanoid_target_map_with(skeleton: &Skeleton, offsets: &[sf_character::PoseOffset]) -> Result<RigMap, String> {
+fn humanoid_target_map_with(skeleton: &Skeleton, offsets: &[ol_character::PoseOffset]) -> Result<RigMap, String> {
     let mut map = mw_anim::rig::humanoid(skeleton).map_err(|e| e.to_string())?.map;
     map.offset_retarget_pose(skeleton, offsets);
     Ok(map)
@@ -171,7 +171,7 @@ impl HumanoidTarget {
         let map = humanoid_target_map(&skeleton)?;
         let rig = map.retarget_rig(&skeleton, RetargetOptions::default()).map_err(|e| e.to_string())?;
         let hints = RigHints { profile: map.profile(&skeleton).ok(), ..RigHints::default() };
-        let profile = sf_anim::detect_profile(&skeleton, &hints).map_err(|e| e.to_string())?;
+        let profile = ol_anim::detect_profile(&skeleton, &hints).map_err(|e| e.to_string())?;
         Ok(Self { skeleton, map, rig, profile })
     }
 }
@@ -180,7 +180,7 @@ impl HumanoidTarget {
 /// manifest or not) cooked on the file's skeleton and retargeted onto
 /// `target`, in process: the same calls, rules and settings as the bake's
 /// `skeleton.cook`, `rig.profile`, `anim.cook` and `anim.retarget` steps
-/// (`sf_anim` steps.rs) with [`MwAnimRules`], so the result equals the baked
+/// (`ol_anim` steps.rs) with [`MwAnimRules`], so the result equals the baked
 /// `anim.retarget` product (`generated_real_install.rs` checks it). The
 /// source gives the space (`unit_scale`, `up`), `rest_frame` and
 /// `root_from_pelvis` ([`anim_importers`]). `clip`: `None` is the file's
@@ -203,7 +203,7 @@ pub fn cook_library_clip_report(
     clip: Option<&str>,
     rules: &ClipRules,
     target: &HumanoidTarget,
-) -> Result<(Clip, sf_anim::CookReport), String> {
+) -> Result<(Clip, ol_anim::CookReport), String> {
     let manifest = mw_graphs::sources::SourcesManifest::builtin();
     let library = manifest.sources.get(source).ok_or_else(|| format!("no animation source {source:?}"))?;
     let name = path.file_name().and_then(|n| n.to_str()).ok_or_else(|| format!("{}: no file name", path.display()))?;
@@ -220,10 +220,10 @@ pub fn cook_library_clip_report(
     // rig.profile, with the hints `MwAnimRules::add_library_file` gives.
     let (map, source_rig) = library_rig(&skeleton, source).ok_or_else(|| format!("{name}: its skeleton has no humanoid retarget rig"))?;
     let hints = RigHints { profile: map.profile(&skeleton).ok(), ..RigHints::default() };
-    let profile = sf_anim::detect_profile(&skeleton, &hints).map_err(|e| e.to_string())?;
+    let profile = ol_anim::detect_profile(&skeleton, &hints).map_err(|e| e.to_string())?;
     // anim.cook: a retarget source, cooked without its target-rig rules.
     let retarget_root = library.root_from_pelvis.then(|| rules.root_motion.clone());
-    let mut cook_rules = sf_anim::steps::source_rules(rules);
+    let mut cook_rules = ol_anim::steps::source_rules(rules);
     if retarget_root.is_some() {
         cook_rules.root_motion.extract = false;
         cook_rules.root_motion.anchor_end = false;
@@ -234,15 +234,15 @@ pub fn cook_library_clip_report(
     }
     .ok_or_else(|| format!("{name}: no clip {}", clip.unwrap_or("(the file has none)")))?;
     let settings = CookSettings::default();
-    let (cooked, mut report) = sf_anim::cook_clip_report(&skeleton, Some(&profile), src, &cook_rules, &settings).map_err(|e| e.to_string())?;
+    let (cooked, mut report) = ol_anim::cook_clip_report(&skeleton, Some(&profile), src, &cook_rules, &settings).map_err(|e| e.to_string())?;
     // anim.retarget: fit and mirror on the target, contacts, distance curve.
-    let retargeter = sf_anim::Retargeter::new(&skeleton, &source_rig, &target.skeleton, &target.rig).map_err(|e| e.to_string())?;
+    let retargeter = ol_anim::Retargeter::new(&skeleton, &source_rig, &target.skeleton, &target.rig).map_err(|e| e.to_string())?;
     let poses = match &rules.pose_match {
         Some(m) => MatchPoses { start: library_pose(m, ClipEnd::Start, target), end: library_pose(m, ClipEnd::End, target) },
         None => MatchPoses::default(),
     };
     let (mut out, post) =
-        sf_anim::steps::retarget_product(&retargeter, &cooked, retarget_root.as_ref(), &target.profile, rules, &poses, &settings)?;
+        ol_anim::steps::retarget_product(&retargeter, &cooked, retarget_root.as_ref(), &target.profile, rules, &poses, &settings)?;
     report.pelvis_fit = post.pelvis_fit;
     report.foot_lock = post.foot_lock;
     report.pose_match = post.pose_match;
@@ -250,10 +250,10 @@ pub fn cook_library_clip_report(
     Ok((out, report))
 }
 
-/// The pose a shipped slot's clip gives a clip joined to it ([`sf_anim::PoseMatch`]), cooked in process from the local
+/// The pose a shipped slot's clip gives a clip joined to it ([`ol_anim::PoseMatch`]), cooked in process from the local
 /// library: its first candidate that cooks on `target`. A slot that only its game clip can fill gives none here (the bake
 /// matches to that clip: [`MwAnimRules`] `pose_products`).
-fn library_pose(rule: &sf_anim::PoseMatch, end: ClipEnd, target: &HumanoidTarget) -> Option<Vec<sf_anim::Trs>> {
+fn library_pose(rule: &ol_anim::PoseMatch, end: ClipEnd, target: &HumanoidTarget) -> Option<Vec<ol_anim::Trs>> {
     let manifest = mw_graphs::sources::SourcesManifest::builtin();
     let slot = manifest.slots.get(rule.name(end)?)?;
     let sources = AnimSources::local();
@@ -261,7 +261,7 @@ fn library_pose(rule: &sf_anim::PoseMatch, end: ClipEnd, target: &HumanoidTarget
         let file = c.file.as_deref().or_else(|| manifest.sources.get(&c.source)?.files.first().map(|f| f.name.as_str()))?;
         let path = sources.real_path(&AnimSources::virtual_path(&c.source, file))?;
         let clip = cook_library_clip(&c.source, &path, Some(&c.clip), &manifest.candidate_rules(slot, c), target).ok()?;
-        Some(sf_anim::reference_pose(&clip, end))
+        Some(ol_anim::reference_pose(&clip, end))
     })
 }
 
@@ -388,7 +388,7 @@ impl Step for SourceClipsStep {
         let bytes = cx.read_file(subject)?;
         let gltf = Path::new(subject).extension().is_some_and(|e| e.eq_ignore_ascii_case("glb") || e.eq_ignore_ascii_case("gltf"));
         let names = if gltf {
-            sf_anim::list_gltf_clips(subject, &bytes).map_err(|e| BakeError::step(&key, e.to_string()))?
+            ol_anim::list_gltf_clips(subject, &bytes).map_err(|e| BakeError::step(&key, e.to_string()))?
         } else {
             let importer = self.0.for_path(subject).cloned().ok_or_else(|| BakeError::step(&key, "no animation importer"))?;
             importer.import(subject, &bytes).map_err(|e| BakeError::step(&key, e.to_string()))?.clips.into_iter().map(|c| c.name).collect()
@@ -436,21 +436,21 @@ pub struct ActorSets {
     /// an animated node ([`rigid_part_needs_rig`]): cooked as `mesh.rig` too,
     /// which character assembly prefers, so the part shows at its rest pose.
     pub rigid_parts: BTreeSet<String>,
-    /// Body-part models that are there but could not be read this time ([`sf_mods::could_not_read`]): `path: error`. The next
+    /// Body-part models that are there but could not be read this time ([`ol_mods::could_not_read`]): `path: error`. The next
     /// bake may read them, so this one must not count as finished.
     pub unread: Vec<String>,
 }
 
 /// Whether a body-part model needs the `mesh.rig` cook to render as a rigid
-/// part: nothing in it deforms, but a node is animated, so `sf_model::cook`
+/// part: nothing in it deforms, but a node is animated, so `ol_model::cook`
 /// skips it (`Cooked::Skipped { "animated node" }`). Vanilla: 18 models,
 /// iron/glass/bonemold/adamantium/orcish boots, common shoes 1 and 2, some
 /// pauldrons and pants knees (2026-10-12, `.sessions/missingparts.md`). Their
 /// roots carry a one-key, non-auto-play transform controller; the original
 /// renderer never runs controllers on body parts other than the head (time
 /// stays 0), so the rest pose `mesh.rig` binds is what shows.
-pub fn rigid_part_needs_rig(model: &sf_model::Model) -> bool {
-    !model.meshes.iter().any(sf_model::MeshData::deforms) && model.nodes.iter().any(|n| n.animated)
+pub fn rigid_part_needs_rig(model: &ol_model::Model) -> bool {
+    !model.meshes.iter().any(ol_model::MeshData::deforms) && model.nodes.iter().any(|n| n.animated)
 }
 
 impl ActorSets {
@@ -482,12 +482,12 @@ impl ActorSets {
         self.sets.values().flat_map(|s| s.graphs.iter().map(|g| (g.as_str(), s.skeleton.as_str())))
     }
 
-    /// `mesh.rig` keys of every creature body ([`sf_model::cook_rig`]:
+    /// `mesh.rig` keys of every creature body ([`ol_model::cook_rig`]:
     /// rigid meshes on their nodes, so per-node animated creatures render
     /// through the character pipeline like skinned ones) and of the
     /// [`Self::rigid_parts`].
     pub fn body_rig_keys(&self) -> Vec<ProductKey> {
-        self.bodies.iter().chain(&self.rigid_parts).map(|b| ProductKey::new(sf_model::steps::MeshRigStep::ID, b.as_str())).collect()
+        self.bodies.iter().chain(&self.rigid_parts).map(|b| ProductKey::new(ol_model::steps::MeshRigStep::ID, b.as_str())).collect()
     }
 
     /// Keeps only the sets whose skeleton passes `keep` (tests, tools).
@@ -579,7 +579,7 @@ pub fn actor_sets(db: &Arc<RecordDb>, vfs: &Arc<Vfs>) -> ActorSets {
         let bytes = match vfs.read(&vpath) {
             Ok(bytes) => bytes,
             Err(e) => {
-                if sf_mods::could_not_read(&e) {
+                if ol_mods::could_not_read(&e) {
                     sets.unread.push(format!("{path}: {e}"));
                 }
                 continue;
@@ -693,7 +693,7 @@ impl MwAnimRules {
             // The creature graph's `FootPlacement` moves the root girdle as `hips` (MQ25,
             // `mw_anim::rig::creature_hips`; the `rig.profile` step detects the same profile from these
             // hints). None: no support legs, and the op compiles to nothing.
-            if let Ok(profile) = sf_anim::detect_profile(skeleton, &data.hints)
+            if let Ok(profile) = ol_anim::detect_profile(skeleton, &data.hints)
                 && let Some(hips) = mw_anim::rig::creature_hips(skeleton, &profile)
             {
                 data.rig.joints.push(("hips".to_owned(), hips.to_owned()));
@@ -878,7 +878,7 @@ impl GraphRules for MwAnimRules {
 // The bake.
 
 /// The marker of a cook verdict in a rejected clip's error ([`AnimBakeReport::rejected`]).
-pub use sf_anim::steps::REJECTED;
+pub use ol_anim::steps::REJECTED;
 
 /// What [`bake_animation`] did.
 #[derive(Clone, Debug, Default)]
@@ -893,7 +893,7 @@ pub struct AnimBakeReport {
     pub phase1: Duration,
     pub phase2: Duration,
     pub failures: Vec<(ProductKey, String)>,
-    /// Library clips the cook rejected on its verdict (`sf_anim::steps::REJECTED`: a foot lock that
+    /// Library clips the cook rejected on its verdict (`ol_anim::steps::REJECTED`: a foot lock that
     /// can't hide the slide), and why: not failures, their slots play the next candidate or the fallback.
     pub rejected: Vec<(ProductKey, String)>,
     /// Library clips requested (`anim.retarget` products, and `anim.cook` of native sources).
@@ -1110,7 +1110,7 @@ pub fn bake_animation(baker: &mut Baker, sets: &ActorSets, sources: &AnimSources
 }
 
 // ---------------------------------------------------------------------------
-// Loading (Bevy-free; `sf_anim_bevy` wraps it).
+// Loading (Bevy-free; `ol_anim_bevy` wraps it).
 
 /// A load failure: the product key (or path) and why.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -1131,7 +1131,7 @@ pub struct ActorAnimation {
     pub skeleton: Arc<Skeleton>,
     pub profile: Option<RigProfile>,
     pub graph: Arc<CompiledGraph>,
-    /// `graph.clips[i]` → `clips[i]` (an `sf_anim_graph::Binding`'s clips).
+    /// `graph.clips[i]` → `clips[i]` (an `ol_anim_graph::Binding`'s clips).
     pub clips: Vec<Arc<Clip>>,
 }
 
@@ -1210,7 +1210,7 @@ impl AnimLibrary {
             .products
             .keys()
             .filter(|k| k.step == ANIMGRAPH_COMPILE)
-            .filter_map(|k| sf_anim_graph::steps::parse_graph_subject(&k.subject))
+            .filter_map(|k| ol_anim_graph::steps::parse_graph_subject(&k.subject))
             .filter(|(_, s)| s.eq_ignore_ascii_case(skeleton))
             .map(|(g, s)| (g.to_owned(), s.to_owned()))
             .collect()
@@ -1255,7 +1255,7 @@ mod tests {
     /// The parts are stored in the product: a new one needs a new version, or old bakes never get it (BG-473).
     /// A file that is there and refuses to be read.
     struct Held(std::io::ErrorKind);
-    impl sf_vfs::VfsSource for Held {
+    impl ol_vfs::VfsSource for Held {
         fn label(&self) -> &'static str {
             "held"
         }
@@ -1272,7 +1272,7 @@ mod tests {
         use tes3::esp::{Bodypart, FileType, Header, Plugin};
         let part = Bodypart { id: "made up foot".into(), mesh: "b\\made_up_foot.nif".into(), ..Bodypart::default() };
         let bytes = Plugin { objects: vec![Header { file_type: FileType::Esm, ..Header::default() }.into(), part.into()] }.save_bytes().unwrap();
-        let data = Vfs::builder().mount(sf_vfs::MemSource::new("data").with("Test.esm", bytes)).build();
+        let data = Vfs::builder().mount(ol_vfs::MemSource::new("data").with("Test.esm", bytes)).build();
         let db = Arc::new(mw_records::load(&data, &["Test.esm".to_owned()]).unwrap().db);
         let unread = |kind| actor_sets(&db, &Arc::new(Vfs::builder().mount(Held(kind)).build())).unread;
         let held = unread(std::io::ErrorKind::PermissionDenied);
@@ -1296,12 +1296,12 @@ mod tests {
         // Attack parts (AN33, AN34b): a strike range; an accent one frame, additive over its base.
         assert_eq!(g.rules(Some("chop.strike")).unwrap().range, Some((0.2, 0.5)));
         let antic = g.rules(Some("chop.antic")).unwrap();
-        assert_eq!((antic.range, antic.additive), (Some((0.4, 0.4)), Some(sf_anim::AdditiveBase::Time(0.2))));
+        assert_eq!((antic.range, antic.additive), (Some((0.4, 0.4)), Some(ol_anim::AdditiveBase::Time(0.2))));
         assert!(!antic.root_motion.extract);
         assert!(g.rules(Some("chop.over")).is_none());
         // An offset pose anywhere in the group, from its first frame.
         let offset = g.rules(Some("offset50")).unwrap();
-        assert_eq!((offset.range, offset.additive), (Some((1.5, 1.5)), Some(sf_anim::AdditiveBase::Time(0.0))));
+        assert_eq!((offset.range, offset.additive), (Some((1.5, 1.5)), Some(ol_anim::AdditiveBase::Time(0.0))));
         assert!(!offset.root_motion.extract && g.rules(Some("offset101")).is_none() && g.rules(Some("offset")).is_none());
         // A zero-length loop (`Jump`) splits the group at its hold point.
         let jump = GroupInfo { name: "Jump".into(), duration: 0.667, loop_range: Some((0.267, 0.267)), sections: vec![], ..g };
@@ -1310,7 +1310,7 @@ mod tests {
         assert!(jump.rules(Some("head")).unwrap().distance.is_none());
         let walk = GroupInfo { name: "WalkForward".into(), ..jump.clone() };
         let curve = |part| walk.rules(Some(part)).unwrap().distance.unwrap().curve;
-        assert_eq!((curve("head"), curve("tail")), (sf_anim::DistanceCurve::Start, sf_anim::DistanceCurve::Stop));
+        assert_eq!((curve("head"), curve("tail")), (ol_anim::DistanceCurve::Start, ol_anim::DistanceCurve::Stop));
         assert_eq!(jump.rules(Some("tail")).unwrap().range, Some((0.267, 0.667)));
     }
 
@@ -1359,7 +1359,7 @@ mod tests {
         assert_eq!((p.source.as_str(), p.license.as_str(), p.redistributable), ("quaternius_ual1", "CC0-1.0", true));
         let spec = AnimRules::clip(&rules, FILE, R, FILE);
         assert_eq!(spec.source, "ClimbLedge");
-        assert_eq!(spec.rules.root_motion.mode, sf_anim::RootMotionMode::Progress);
+        assert_eq!(spec.rules.root_motion.mode, ol_anim::RootMotionMode::Progress);
         assert_eq!(GraphRules::version(&rules), GRAPH_RULES_VERSION);
 
         // Present without the clip (or a rig): unresolvable, and the rules' version moves.
@@ -1387,7 +1387,7 @@ mod tests {
         let (skeleton, _) = Skeleton::with_rules(source.skeleton.as_ref().unwrap(), &rules).unwrap();
         let (map, rig) = library_rig(&skeleton, "quaternius_ual1").unwrap();
         let hints = RigHints { profile: map.profile(&skeleton).ok(), ..RigHints::default() };
-        let profile = sf_anim::detect_profile(&skeleton, &hints).unwrap();
+        let profile = ol_anim::detect_profile(&skeleton, &hints).unwrap();
         let target = HumanoidTarget { skeleton, map, rig, profile };
         let (_, joined) = manifest.graph_clips("humanoid");
         for name in ["traverse.ladder.up", "traverse.ladder.down", "traverse.ladder.idle", "use.interact", "use.pick_up_low", "use.repair"] {

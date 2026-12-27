@@ -1,11 +1,11 @@
 [package]
-name = "sf_water_fx_bevy"
+name = "ol_water_fx_bevy"
 description = "GPU particles of falling water (water-river-flow.md RF-6): the droplets and the mist of every waterfall near the camera, with bevy_hanabi"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
-# Its own crate: bevy_hanabi asks for the umbrella `bevy`, which sf_water_bevy keeps out of its normal dependencies.
+# Its own crate: bevy_hanabi asks for the umbrella `bevy`, which ol_water_bevy keeps out of its normal dependencies.
 [lib]
 doctest = false
 
@@ -20,20 +20,20 @@ bevy_math = { workspace = true, features = ["std"] }
 bevy_reflect = { workspace = true, features = ["std"] }
 bevy_time = { workspace = true, features = ["std"] }
 bevy_transform = { workspace = true, features = ["std", "bevy-support"] }
-sf_coords.workspace = true
-sf_fx = { workspace = true, features = ["bevy"] }
-sf_fx_bevy.workspace = true
-sf_records.workspace = true
-sf_render_order_bevy = { path = "../sf_render_order_bevy", version = "0.1.0" }
-sf_tunables.workspace = true
-sf_water = { path = "../sf_water", version = "0.1.0" }
-sf_water_bevy = { path = "../sf_water_bevy", version = "0.1.0" }
+ol_coords.workspace = true
+ol_fx = { workspace = true, features = ["bevy"] }
+ol_fx_bevy.workspace = true
+ol_records.workspace = true
+ol_render_order_bevy = { path = "../ol_render_order_bevy", version = "0.1.0" }
+ol_tunables.workspace = true
+ol_water = { path = "../ol_water", version = "0.1.0" }
+ol_water_bevy = { path = "../ol_water_bevy", version = "0.1.0" }
 workspace-hack.workspace = true
 
 [dev-dependencies]
 bevy = { workspace = true, features = ["3d", "png", "tonemapping_luts"] }
 # The origin-shift test runs on real grid cells.
-sf_world_bevy.workspace = true
+ol_world_bevy.workspace = true
 wgpu = { workspace = true, features = ["std", "wgsl", "dx12", "vulkan", "metal"] }
 
 [lints]

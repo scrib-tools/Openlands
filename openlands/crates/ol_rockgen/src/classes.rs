@@ -3,22 +3,22 @@
 //! smooth weathered rock: river boulders, old granite) and **sharp** (fresh fracture faces and hard edges: talus,
 //! volcanic blocks, columnar basalt, scoria, slabs). The built-in rows are `classes.toml` ([`ClassTable::builtin`]);
 //! a game's adapter adds rows or overrides one by name with its own file ([`ClassTable::with_adapter`]), the
-//! `scatter_species.toml` pattern of `sf_worldgen`. Numbers are `Guess` (a look loop with the owner tunes them);
+//! `scatter_species.toml` pattern of `ol_worldgen`. Numbers are `Guess` (a look loop with the owner tunes them);
 //! nothing here names a game.
 
 use std::collections::HashSet;
 use std::sync::LazyLock;
 
-use sf_tunables::Def;
+use ol_tunables::Def;
 
 use crate::BoulderParams;
 use crate::boulder::tunables as t;
 
-/// The built-in class rows' path in the framework's base folder (`superfargoth/base/`).
+/// The built-in class rows' path in the framework's base folder (`openlands/base/`).
 pub const BUILTIN_PATH: &str = "framework/rockgen/classes.toml";
 /// The built-in class rows, read at run time.
 // tunables: const (fixture: the shipped data file; its values are declared per row against the boulder tunables)
-static BUILTIN_TOML: LazyLock<String> = LazyLock::new(|| sf_base::FRAMEWORK.text(BUILTIN_PATH));
+static BUILTIN_TOML: LazyLock<String> = LazyLock::new(|| ol_base::FRAMEWORK.text(BUILTIN_PATH));
 
 /// Prefix of the boulder tunables; a row's parameter key is the tunable's name without it.
 // tunables: const (format: the tunable namespace)

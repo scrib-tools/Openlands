@@ -18,13 +18,13 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_records::RecordDb;
+use ol_records::RecordDb;
 
 use crate::concern_rules::Rung;
 
-/// `sf_records` kind of the named temperaments.
+/// `ol_records` kind of the named temperaments.
 pub const TEMPERAMENT_KIND: &str = "sf.ai.temperament";
-/// `sf_records` kind of the host key -> temperament rows.
+/// `ol_records` kind of the host key -> temperament rows.
 pub const TEMPERAMENT_OF_KIND: &str = "sf.ai.temperament_of";
 
 /// One rung a temperament replaces.

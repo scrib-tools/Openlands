@@ -1,4 +1,4 @@
-//! Bevy plugin for `sf_water` (water.md "Ocean surface", "Water pass", "Shoreline and depth
+//! Bevy plugin for `ol_water` (water.md "Ocean surface", "Water pass", "Shoreline and depth
 //! colour", "Water bodies at any height"): GPU FFT ocean cascades from the same `h0` as the CPU
 //! twin, a camera-centred clipmap surface with a horizon skirt, shore attenuation from the
 //! `water.shore` field, optics by region, and the water pass (a colour + depth snapshot of the
@@ -110,22 +110,22 @@ use bevy_light::NotShadowCaster;
 use bevy_material::AlphaMode;
 use bevy_math::{DVec2, IVec3, UVec2, Vec2, Vec3, Vec3Swizzles, Vec4};
 use bevy_mesh::{Mesh, Mesh3d};
-use sf_render_order_bevy::{DrawBand, RefractivePlane, RefractivePlanes, RenderOrderPlugin};
+use ol_render_order_bevy::{DrawBand, RefractivePlane, RefractivePlanes, RenderOrderPlugin};
 use bevy_pbr::{MaterialPlugin, MeshMaterial3d, ScreenSpaceTransmission, StandardMaterial};
 use bevy_render::render_resource::{Extent3d, TextureDimension, TextureFormat, TextureUsages, TextureViewDescriptor, TextureViewDimension};
 use bevy_shader::load_shader_library;
 use bevy_transform::TransformSystems;
 use bevy_transform::components::GlobalTransform;
-use sf_tunables::{Def, Group, Scope, Source, def};
-use sf_water::{blended_level, mirror_plane, origin_phase, plane_distance, sea_distance, WaterLevels, Cascades, OpticsMap, PlaneCandidate, SeaTransition, SeaWind, ShoreField, ShoreSettings, ShoreWaves, SpectrumParams, WaterOptics, H0, REPEAT_PERIOD};
-use sf_water::level_map::LevelMapLayout;
+use ol_tunables::{Def, Group, Scope, Source, def};
+use ol_water::{blended_level, mirror_plane, origin_phase, plane_distance, sea_distance, WaterLevels, Cascades, OpticsMap, PlaneCandidate, SeaTransition, SeaWind, ShoreField, ShoreSettings, ShoreWaves, SpectrumParams, WaterOptics, H0, REPEAT_PERIOD};
+use ol_water::level_map::LevelMapLayout;
 
 pub use material::{LocalSwellUniform, WaterExt, WaterKey, WaterMaterial, WaterParams};
 pub use level_map::{add_level_map_input, uniform_for, LevelMapFrame, LevelMapInput, LevelMapInputs, LevelMapPrepare, LevelMapRefresh, LevelMapSettings, LevelMapUniform, LevelMapWork, MAX_LEVELS};
 pub use rest::{RestBodies, RestBody, RestBodySource, RestLevels, RestSnapshot};
-/// The local swell around a shore square (`sf_water::LocalSwell`; S3b): `sf_shore_bevy` publishes [`WaterLocalSwell`],
+/// The local swell around a shore square (`ol_water::LocalSwell`; S3b): `ol_shore_bevy` publishes [`WaterLocalSwell`],
 /// the host hands the same swell to the CPU water query (`WorldspaceWater::set_local_swell`).
-pub use sf_water::LocalSwell;
+pub use ol_water::LocalSwell;
 pub use flow::{
     phases as flow_phases, WaterFlowSettings, WATER_FLOW_ADVECT_SCALE, WATER_FLOW_ANISOTROPY, WATER_FLOW_CYCLE_S, WATER_FLOW_DIRECTIONS, WATER_FLOW_DRIFT_MPS, WATER_FLOW_FINE_RATIO, WATER_FLOW_FOAM, WATER_FLOW_FOAM_FULL_MPS, WATER_FLOW_FOAM_START_MPS, WATER_FLOW_NOISE_CELL_M, WATER_FLOW_NORMAL_GAIN,
     WATER_FLOW_PHASE_NOISE, WATER_FLOW_RIPPLES, WATER_FLOW_RIPPLE_FULL_MPS, WATER_FLOW_RIPPLE_SLOPE, WATER_FLOW_RIPPLE_TILE_M, WATER_FLOW_STREAK, WATER_JOIN_FADE, WATER_JOIN_LOOK,
@@ -139,7 +139,7 @@ pub use caustics::{
     WaterCausticsSlots, light_pairs, LightItem,
 };
 /// The light the water reads: shared with the other surfaces no lighting pass shades. [`WaterLightTransmittance`]: `water-underwater.md` "U3-T".
-pub use sf_render_order_bevy::{LightTransmittance as WaterLightTransmittance, view_ambient};
+pub use ol_render_order_bevy::{LightTransmittance as WaterLightTransmittance, view_ambient};
 pub use caustics_below::{CausticsBody, UnderwaterCaustics, UnderwaterCausticsUniform};
 pub use shafts::{ShaftsBody, ShaftsFrame, ShaftsHistory, ShaftsStep, ShaftsUniform, WaterShaftsSettings, SHAFTS, SHAFTS_TILES, SHAFTS_TUNABLES, ULTRA_SLICES, WATER_SHAFTS, WATER_SHAFTS_HISTORY, WATER_SHAFTS_SLICES};
 pub use lens::{LensUniform, WaterLens, WaterLensSettings, WaterLensSky, LENS, LENS_RAIN, WATER_LENS, WATER_LENS_RAIN};
@@ -150,7 +150,7 @@ pub use medium::{
 
 /// This crate's tunables (the host binds them: [`WaterGateSettings`], [`WaterMediumSettings`],
 /// [`WaterRainSettings`], [`WaterFlowSettings`]).
-pub const TUNABLES: &[&dyn sf_tunables::AnyDef] = &[
+pub const TUNABLES: &[&dyn ol_tunables::AnyDef] = &[
     &WATER_GATE_VISIBLE,
     &WATER_GATE_MARGIN_M,
     &WATER_GATE_IDLE_FFT_S,
@@ -168,8 +168,8 @@ pub const TUNABLES: &[&dyn sf_tunables::AnyDef] = &[
     &WATER_SHOW,
     &WATER_LENS,
     &WATER_LENS_RAIN,
-    &sf_water::waterline::WATERLINE_GRID,
-    &sf_water::waterline::WATERLINE_ITERATIONS,
+    &ol_water::waterline::WATERLINE_GRID,
+    &ol_water::waterline::WATERLINE_ITERATIONS,
     &WATER_RAIN_RIPPLE_STRENGTH,
     &WATER_RAIN_RIPPLE_FADE_NEAR_M,
     &WATER_RAIN_RIPPLE_FADE_FAR_M,
@@ -290,7 +290,7 @@ pub const MAX_CASCADES: usize = 4;
 /// Optics table entries ([`WaterRegionsInput::looks`]).
 pub const MAX_LOOKS: usize = 8;
 
-/// The ocean's sea state. Use the **same** values for the CPU twin (`sf_water::WaveTwin::new`
+/// The ocean's sea state. Use the **same** values for the CPU twin (`ol_water::WaveTwin::new`
 /// with this seed and cascades): the twin is then the GPU's cascade 0 by construction.
 #[derive(Resource, Clone, Debug, PartialEq)]
 pub struct OceanSpectrum {
@@ -394,7 +394,7 @@ pub const WATER_CASCADES: Def<u32> = def!(count "water.cascades" = 0)
     .range(0, 4) // MAX_CASCADES
     .help("Wave cascades drawn, longest first (256, 64, 16, 4 m tiles by default); 0 = the quality tier's own (Low 2, Medium 3, High and Ultra 4). The fourth holds the ripples under about 0.25 m; the caustics follow the last one drawn")
     .source(Source::Guess)
-    .lifetime(sf_tunables::Lifetime::Live)
+    .lifetime(ol_tunables::Lifetime::Live)
     .group(Group::Water);
 
 /// How many cascades the FFT runs and the surface samples (main world, bound live by the host): 0 is
@@ -413,7 +413,7 @@ impl WaterCascades {
 
 /// Local reflections on the water (water.md "Water pass, refraction, reflections"): screen-space
 /// planar reflections (SSPR, Cichocki 2017) of the opaque snapshot in the plane of the nearest
-/// body below the camera ([`sf_water::blended_level`]); the environment map where SSPR misses
+/// body below the camera ([`ol_water::blended_level`]); the environment map where SSPR misses
 /// (sky, off screen) and on surfaces too far from that level.
 #[derive(Resource, Clone, Copy, Debug, PartialEq)]
 pub struct WaterReflections {
@@ -481,11 +481,11 @@ impl Default for WaterReflections {
     }
 }
 
-/// The breaker foam on every water surface (SF-1, `sf_water::SurfFoam`, the host's
+/// The breaker foam on every water surface (SF-1, `ol_water::SurfFoam`, the host's
 /// `ShoreSettings::surf_foam`): kept apart from the baked shore field so pools and the ocean before
 /// its bake follow the same switch (`--off surffoam`: `enabled` false).
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
-pub struct WaterSurfFoam(pub sf_water::SurfFoam);
+pub struct WaterSurfFoam(pub ol_water::SurfFoam);
 
 /// Per-frame inputs the host sets before [`WaterSystems::Drive`].
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
@@ -494,7 +494,7 @@ pub struct WaterFrame {
     pub enabled: bool,
     /// Water time, seconds (the CPU twin's `step(t)` clock).
     pub time: f64,
-    /// The floating origin's grid cell (`sf_water::origin_phase`).
+    /// The floating origin's grid cell (`ol_water::origin_phase`).
     pub origin_cell: IVec3,
     /// The ocean's rest level in render space (world Y relative to the origin cell).
     pub level: f32,
@@ -564,7 +564,7 @@ impl WaterLook {
 }
 
 
-/// The `water.shore` bake product of the ocean (`sf_water::ShoreField`), world coordinates.
+/// The `water.shore` bake product of the ocean (`ol_water::ShoreField`), world coordinates.
 #[derive(Resource, Clone, Debug, Default)]
 pub struct WaterShoreInput {
     pub field: Option<Arc<ShoreField>>,
@@ -581,20 +581,20 @@ pub struct WaterRegionsInput {
 /// shore window's 72 m / 1536 cells, water-seams.md M4). Read at start (the mesh is built from it).
 pub const WATER_CLIPMAP_BASE_SPACING: Def<f32> = def!(float "water.clipmap.base_spacing" = 0.03125)
     .range(0.015, 0.5)
-    .unit(sf_tunables::Unit::Meters)
+    .unit(ol_tunables::Unit::Meters)
     .help("Water clipmap: metres between vertices of the finest ring (each ring doubles; High 0.03125 = 72 m / 1536 x 2/3)")
     .source(Source::Reference("water-seams.md M4: the finest ring reaches the shore window's cells (High 0.03125 m, 10 rings)"))
     .group(Group::Water)
-    .lifetime(sf_tunables::Lifetime::Restart);
+    .lifetime(ol_tunables::Lifetime::Restart);
 
 /// `water.clipmap.rings`: the clipmap's rings (each 128 quads, doubling). Read at start.
 pub const WATER_CLIPMAP_RINGS: Def<u32> = def!(count "water.clipmap.rings" = 10)
     .range(4, 14)
-    .unit(sf_tunables::Unit::Count)
+    .unit(ol_tunables::Unit::Count)
     .help("Water clipmap: rings (each double the last; High 10 rings with 0.03125 m keeps the ~1 km extent)")
     .source(Source::Reference("water-seams.md M4: High 0.03125 m, 10 rings (+3 x 128^2 vertices)"))
     .group(Group::Water)
-    .lifetime(sf_tunables::Lifetime::Restart);
+    .lifetime(ol_tunables::Lifetime::Restart);
 
 /// The clipmap's shape (water.md "Mesh"; `water.clipmap.base_spacing`, `water.clipmap.rings`; High: 10
 /// rings of 128², 0.03125 m, M4).
@@ -697,7 +697,7 @@ impl WaterMeshSurface {
     }
 
     /// A tile of a water that slopes. All tiles of one water share `levels` (around the tiles' own origin): its mirror plane follows
-    /// what the camera sees ([`sf_water::mirror_plane`]), a pixel too far from that plane keeps the environment map
+    /// what the camera sees ([`ol_water::mirror_plane`]), a pixel too far from that plane keeps the environment map
     /// ([`WATER_REFLECTION_SLIP`]), and the water's passes rest while no tile is in view or near.
     #[must_use]
     pub fn sloping(mesh: Handle<Mesh>, look: WaterLook, levels: Arc<WaterLevels>) -> Self {
@@ -711,7 +711,7 @@ impl WaterMeshSurface {
     }
 
     /// Water in free fall on `mesh`, with [`mesh::ATTRIBUTE_WATER_FLOW`], normals, [`mesh::ATTRIBUTE_WATER_FALL`] and
-    /// [`mesh::ATTRIBUTE_WATER_SHEET`] (`sf_water::FallSheet`): the river's look where it is level, the fall's where it is steep
+    /// [`mesh::ATTRIBUTE_WATER_SHEET`] (`ol_water::FallSheet`): the river's look where it is level, the fall's where it is steep
     /// ([`fall`]). The host shows it while [`fall::WaterFallSettings::shown`].
     #[must_use]
     pub fn falling(mesh: Handle<Mesh>, look: WaterLook) -> Self {
@@ -792,7 +792,7 @@ pub enum WaterSystems {
 /// The plugin's images (GPU-written ones too, so materials and readbacks can hold handles).
 #[derive(Resource, Clone, Debug)]
 pub struct WaterImages {
-    /// `h0` upload (`sf_water::H0::gpu_texels`), one layer per cascade, then the same for a
+    /// `h0` upload (`ol_water::H0::gpu_texels`), one layer per cascade, then the same for a
     /// transition's `from` sea state (W-WIND).
     pub h0: Handle<Image>,
     /// (Dx, h, Dz, ∂Dx/∂z) per cascade, written by the FFT pass every frame.
@@ -821,7 +821,7 @@ pub struct WaterImages {
     pub caustics_dims: Option<CausticsDims>,
     /// The rivers' own ripples (`flow::ripples_image`, FL-2).
     pub ripples: Handle<Image>,
-    /// The foam texture (`sf_water::foam_pattern`).
+    /// The foam texture (`ol_water::foam_pattern`).
     pub foam: Handle<Image>,
     /// The carried foam ([`foam_field`]): near and far layer of (all foam, its fresh part, the water's level, its depth).
     pub foam_field: Handle<Image>,
@@ -1083,9 +1083,9 @@ fn wave_images(n: usize) -> [Image; 4] {
     [h0, displacement, prev, slopes]
 }
 
-/// One shore texel of open deep water (`sf_water::ShoreField::encode_rgba16f`: the range, open, no direction).
+/// One shore texel of open deep water (`ol_water::ShoreField::encode_rgba16f`: the range, open, no direction).
 fn open_sea_texel() -> Vec<u8> {
-    [ShoreSettings::default().range, 1.0, 0.0, 0.0].iter().flat_map(|v| sf_water::shore::f16_bits(*v).to_le_bytes()).collect()
+    [ShoreSettings::default().range, 1.0, 0.0, 0.0].iter().flat_map(|v| ol_water::shore::f16_bits(*v).to_le_bytes()).collect()
 }
 
 fn shore_image(width: u32, height: u32, data: Vec<u8>) -> Image {
@@ -1094,9 +1094,9 @@ fn shore_image(width: u32, height: u32, data: Vec<u8>) -> Image {
     i
 }
 
-/// One bed-slope texel (`sf_water::ShoreField::encode_slope_r16f`): a uniform slope everywhere.
+/// One bed-slope texel (`ol_water::ShoreField::encode_slope_r16f`): a uniform slope everywhere.
 fn beach_slope_texel(slope: f32) -> Vec<u8> {
-    sf_water::shore::f16_bits(slope).to_le_bytes().to_vec()
+    ol_water::shore::f16_bits(slope).to_le_bytes().to_vec()
 }
 
 /// The bed slope (W-GERSTNER-DEPTH): a second texture because the shore field's four channels are
@@ -1151,7 +1151,7 @@ fn create_images(
         caustics: images.add(caustics::caustics_image(None)),
         caustics_dims: None,
         ripples: images.add(flow::ripples_image(flow.anisotropy)),
-        foam: images.add(flow::foam_image(&sf_water::foam_pattern::generated(foam::STAND_IN_PX), foam::STAND_IN_PX)),
+        foam: images.add(flow::foam_image(&ol_water::foam_pattern::generated(foam::STAND_IN_PX), foam::STAND_IN_PX)),
         foam_field: images.add(foam_field::field_image()),
         reactive: images.add(reactive::drawn_image()),
         level_map_a: images.add(level_map_image(map_layout, TextureFormat::Rgba32Float)),
@@ -1350,7 +1350,7 @@ fn upload_spectrum(
     }
     let to = cache.get_or_generate(&H0Key::of(&spectrum, spectrum.params, n));
     let from = spectrum.from_params().map(|f| cache.get_or_generate(&H0Key::of(&spectrum, f, n)));
-    let hs = |bytes: &[u8]| sf_water::waterline::significant_height(texel_variance(bytes));
+    let hs = |bytes: &[u8]| ol_water::waterline::significant_height(texel_variance(bytes));
     let hs = from.as_deref().map_or(0.0, |f| hs(f)).max(hs(&to));
     let shore_amp = height.shore_amp;
     height.set_if_neq(WaterWaveHeight { hs, shore_amp });
@@ -1365,7 +1365,7 @@ fn upload_spectrum(
 
 /// The height variance of `h0` layers as [`H0Key::generate`] lays them out (`H0::gpu_texels`:
 /// `[re, im, cycles, 0]` little-endian f32 per texel): `2·Σ(re² + im²)`, as
-/// `sf_water::H0::realized_variance` summed over the layers.
+/// `ol_water::H0::realized_variance` summed over the layers.
 fn texel_variance(bytes: &[u8]) -> f64 {
     let f = |b: &[u8]| f64::from(f32::from_le_bytes([b[0], b[1], b[2], b[3]]));
     2.0 * bytes.as_chunks::<16>().0.iter().map(|t| f(&t[0..4]).powi(2) + f(&t[4..8]).powi(2)).sum::<f64>()
@@ -1509,7 +1509,7 @@ struct Shared<'a> {
     clip: &'a ClipmapSettings,
     shore: &'a WaterShoreInput,
     regions: &'a WaterRegionsInput,
-    surf: &'a sf_water::SurfFoam,
+    surf: &'a ol_water::SurfFoam,
     cascades: usize,
     /// SSPR this frame: (plane level, texel scale, wave distortion).
     reflection: Option<(f32, u32, f32)>,
@@ -1563,7 +1563,7 @@ struct Shared<'a> {
 /// Render-space XZ of world XZ `p` under the floating origin.
 #[allow(clippy::cast_possible_truncation)]
 fn render_xz(p: DVec2, cell: IVec3) -> Vec2 {
-    let g = f64::from(sf_coords::GRID_CELL);
+    let g = f64::from(ol_coords::GRID_CELL);
     Vec2::new((p.x - f64::from(cell.x) * g) as f32, (p.y - f64::from(cell.z) * g) as f32)
 }
 
@@ -1666,14 +1666,14 @@ fn params(s: &Shared, look: &WaterLook, surface: Option<&WaterSurface>, slopes: 
         swash: sw.map_or(Vec4::ZERO, |w| Vec4::new(w.omega[0], w.omega[1], w.omega[2], s.prev_time.rem_euclid(REPEAT_PERIOD) as f32)),
         swash2: sw.map_or(Vec4::ZERO, |w| Vec4::new(w.amplitude, w.swash, w.beach_slope, w.band)),
         swash3: sw.map_or(Vec4::ZERO, |w| {
-            let g = f64::from(sf_coords::GRID_CELL);
-            let origin = |c: i32| (f64::from(c) * g).rem_euclid(sf_water::shore_waves::NOISE_PERIOD) as f32;
+            let g = f64::from(ol_coords::GRID_CELL);
+            let origin = |c: i32| (f64::from(c) * g).rem_euclid(ol_water::shore_waves::NOISE_PERIOD) as f32;
             Vec4::new(w.land_margin, w.variation, origin(frame.origin_cell.x), origin(frame.origin_cell.z))
         }),
         swash4: sw.map_or(Vec4::W, |w| Vec4::new(w.omega_from[0], w.omega_from[1], w.omega_from[2], w.mix)),
         shore3: {
-            let g = f64::from(sf_coords::GRID_CELL);
-            let origin = |c: i32| (f64::from(c) * g).rem_euclid(sf_water::shore_waves::NOISE_PERIOD) as f32;
+            let g = f64::from(ol_coords::GRID_CELL);
+            let origin = |c: i32| (f64::from(c) * g).rem_euclid(ol_water::shore_waves::NOISE_PERIOD) as f32;
             Vec4::new(st.foam_full_breaking, f32::from(u8::from(s.surf.enabled)), origin(frame.origin_cell.x), origin(frame.origin_cell.z))
         },
         surf: Vec4::new(s.surf.birth_start, s.surf.birth_full, s.surf.bore_decay_rad, s.surf.front_rad),
@@ -1761,10 +1761,10 @@ fn params(s: &Shared, look: &WaterLook, surface: Option<&WaterSurface>, slopes: 
 }
 
 /// The surf shape's uniform slots (SF-2, `WaterParams::shape..shape3`; `water_common.wesl`
-/// `shore_trains` reads them, `sf_water::ShoreWaves::eval_on` is the CPU twin). Slot 0's x is the
+/// `shore_trains` reads them, `ol_water::ShoreWaves::eval_on` is the CPU twin). Slot 0's x is the
 /// break sharpness (≥ 1) when on, 0 when off; γ is the twin's in effect either way (the shader also
 /// selects `SW_BREAKER` when off).
-fn surf_shape_slots(s: &sf_water::SurfShape) -> [Vec4; 3] {
+fn surf_shape_slots(s: &ol_water::SurfShape) -> [Vec4; 3] {
     let on = if s.enabled { s.break_sharpness.clamp(1.0, 32.0) } else { 0.0 };
     [
         Vec4::new(on, s.gamma(), s.steepen_start, s.bore_start),
@@ -1774,10 +1774,10 @@ fn surf_shape_slots(s: &sf_water::SurfShape) -> [Vec4; 3] {
 }
 
 /// Whole lace cells per noise period for a lace cell of `cell_m` metres (SF-1: the cellular noise
-/// tiles over `sf_water::shore_waves::NOISE_PERIOD`, so the floating origin's wrap never shows).
+/// tiles over `ol_water::shore_waves::NOISE_PERIOD`, so the floating origin's wrap never shows).
 #[allow(clippy::cast_possible_truncation)]
 fn lace_cells(cell_m: f32) -> f32 {
-    let period = sf_water::shore_waves::NOISE_PERIOD as f32;
+    let period = ol_water::shore_waves::NOISE_PERIOD as f32;
     (period / cell_m.max(0.05)).round().clamp(1.0, 16_384.0)
 }
 
@@ -1797,7 +1797,7 @@ fn shore_waves_now(spectrum: &OceanSpectrum, settings: ShoreSettings, w: f32, ca
 /// floating origin (`origin_cell * GRID_CELL` on each axis).
 #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
 fn add_rest_sloping(list: &mut Vec<Sloping>, rest: &RestBodies, origin_cell: IVec3) {
-    let g = sf_coords::GRID_CELL;
+    let g = ol_coords::GRID_CELL;
     let shift = Vec3::new(origin_cell.x as f32 * g, origin_cell.y as f32 * g, origin_cell.z as f32 * g);
     // A body drawn by its own mesh counts through its shown tiles (the same `Arc`), never while they are hidden.
     for body in rest.bodies().iter().filter(|b| !b.drawn) {
@@ -1848,7 +1848,7 @@ impl Sloping {
     }
 
     /// Their common plane for a camera, nearest first; gives each its own level too.
-    fn plane(list: &mut Vec<Self>, camera: &GlobalTransform) -> Option<sf_water::MirrorPlane> {
+    fn plane(list: &mut Vec<Self>, camera: &GlobalTransform) -> Option<ol_water::MirrorPlane> {
         let (eye, forward) = (camera.translation(), Vec3::from(camera.forward()));
         list.sort_by(|a, b| eye.distance(eye.clamp(a.lo, a.hi)).total_cmp(&eye.distance(eye.clamp(b.lo, b.hi))));
         list.truncate(MIRROR_WATERS);
@@ -1906,7 +1906,7 @@ fn drive(
     let drawn_levels: Vec<Arc<WaterLevels>> = drawn.iter().filter_map(|b| b.levels.as_ref().map(|l| l.levels.clone())).collect();
     // Near the shore square, which the ocean draws, else near the camera.
     let held = rest.as_ref().filter(|_| flow_settings.join_look && level_map.frame.is_some()).and_then(|rest| {
-        let g = sf_coords::GRID_CELL;
+        let g = ol_coords::GRID_CELL;
         let eye = || cameras.iter().next().map(|(c, ..)| c.translation().xz() + Vec2::new(frame.origin_cell.x as f32, frame.origin_cell.z as f32) * g);
         let near = foam_look.as_ref().map(|l| Vec2::new(l.at.x, l.at.y)).or_else(eye)?;
         let tiles = surfaces.iter().filter_map(|(_, _, _, mesh, ..)| mesh.0.and_then(|m| m.levels.as_ref().map(|l| (l, m.look))));
@@ -1930,7 +1930,7 @@ fn drive(
             // The sea counts where it shows, not under land or a river; with no other water it is the plane anyway.
             let distance = match shore.field.as_ref().filter(|_| !waters.is_empty()) {
                 Some(field) => {
-                    let shift = DVec2::new(f64::from(frame.origin_cell.x), f64::from(frame.origin_cell.z)) * f64::from(sf_coords::GRID_CELL);
+                    let shift = DVec2::new(f64::from(frame.origin_cell.x), f64::from(frame.origin_cell.z)) * f64::from(ol_coords::GRID_CELL);
                     sea_distance(eye, frame.level, shift, field, wet_tiles.tiles.as_ref(), &sloping.iter().map(|s| (&*s.levels, s.at)).collect::<Vec<_>>())
                 }
                 None => eye.y - frame.level,

@@ -12,11 +12,11 @@
 use mw_effects::{MwEffectInfo, MwEffects, flag};
 use mw_stats::MwGmst;
 use serde::{Deserialize, Serialize};
-use sf_crafting::Way;
+use ol_crafting::Way;
 use tes3::esp::{Alchemy, AlchemyData, ApparatusType, AttributeId2, Effect, EffectId2, EffectRange, Ingredient, SkillId2};
 
 /// The `sf.craft.way` record a brew is staged by (`base/records/brewing.ron`): how many ingredients go in, the fewest, and
-/// none twice. It has no `otherwise`: what comes out is worked out here, not by `sf_crafting::Making`.
+/// none twice. It has no `otherwise`: what comes out is worked out here, not by `ol_crafting::Making`.
 pub const WAY: &str = "mw.alchemy"; // content: code (the one way that is worked out by the formulas here)
 
 /// The [`WAY`] of content that has no such record: Morrowind's own rule (`setAlchemist`, `getReadyStatus`, `addIngredient`),

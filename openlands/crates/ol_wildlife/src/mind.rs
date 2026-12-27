@@ -1,15 +1,15 @@
-//! What a herd does next: `wildlife/minds.ron` planned by `sf_ai`.
+//! What a herd does next: `wildlife/minds.ron` planned by `ol_ai`.
 
 use std::collections::BTreeMap;
 
 use serde::Deserialize;
-use sf_ai::htn::{Library, MethodDef, Operators, TaskDef, decompose};
-use sf_ai::{BitKey, StateKeys, WorldState};
-use sf_records::RecordId;
+use ol_ai::htn::{Library, MethodDef, Operators, TaskDef, decompose};
+use ol_ai::{BitKey, StateKeys, WorldState};
+use ol_records::RecordId;
 
 use crate::kinds::{FileError, WildlifeFile};
 
-/// The shipped minds, under `superfargoth/base/`.
+/// The shipped minds, under `openlands/base/`.
 // tunables: const (file name)
 pub const SHIPPED: &str = "framework/wildlife/minds.ron";
 
@@ -91,7 +91,7 @@ impl Minds {
 
     /// The minds the framework ships.
     pub fn shipped() -> Result<Self, String> {
-        Self::parse(&sf_base::FRAMEWORK.read(SHIPPED).map_err(|e| format!("{SHIPPED}: {e}"))?)
+        Self::parse(&ol_base::FRAMEWORK.read(SHIPPED).map_err(|e| format!("{SHIPPED}: {e}"))?)
     }
 
     /// Every kind of `file` has a mind here.

@@ -1,4 +1,4 @@
-// Places and what there is to do in them (builtin mod `mw`; superfargoth ai-schedules.md "Doing something at a place").
+// Places and what there is to do in them (builtin mod `mw`; openlands ai-schedules.md "Doing something at a place").
 // A schedule window with `act: Do(...)` says the occasion (`schedules.ron`: "work", "evening"); the place the NPC is in offers
 // what it does. Dev builds mount this file from disk: a save applies to the next choice.
 //

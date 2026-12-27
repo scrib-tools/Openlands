@@ -1,4 +1,4 @@
-//! The game's part of a use's record (`IN49b`; superfargoth `interaction-outcomes.md`): what `sf.interact.outcome`
+//! The game's part of a use's record (`IN49b`; openlands `interaction-outcomes.md`): what `sf.interact.outcome`
 //! asks of the host, and why a use was refused.
 //!
 //! - **Pay first** ([`afford`], the last gate): a use whose `takes` the player cannot pay is refused; nothing changes.
@@ -23,25 +23,25 @@ use mw_game_core::player::HOST_KEY;
 use mw_player_bevy::Focus;
 use mw_player_bevy::use_gesture::UseGestureAsked;
 use mw_player_bevy::whistle::RideWord;
-use sf_audio_bevy::{AudioBank, AudioCues, PlaySound, SoundAt};
+use ol_audio_bevy::{AudioBank, AudioCues, PlaySound, SoundAt};
 use mw_rpg::gold_as_001;
-use sf_coords::WorldPos;
-use sf_fx::{FX_USES, FxPlace, FxRequest, PlayFx};
-use sf_interaction_bevy::sf_interaction::{HostEffects, TagId};
-use sf_interaction_bevy::{
+use ol_coords::WorldPos;
+use ol_fx::{FX_USES, FxPlace, FxRequest, PlayFx};
+use ol_interaction_bevy::ol_interaction::{HostEffects, TagId};
+use ol_interaction_bevy::{
     ActivationSystems, InteractionData, InteractionDefs, InteractionFrames, InteractionStateTags, OutcomeRequested, OutcomeSystems,
     PendingUses, UseRefused, meant_verb,
 };
-use sf_records::RecordId;
-use sf_rpg::{Attrs, Holder, PlayerId, RpgCommand};
-use sf_script_bevy::PLAYER;
-use sf_stats_bevy::StatCommand;
-use sf_stats_bevy::sf_stats::{CauseKind, StatKind, StatOp, StatOwner};
-use sf_ui_bevy::{Toasts, UiLocalizer};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world::PlacementId;
-use sf_world_bevy::WorldOrigin;
-use sf_world_bevy::coords::origin_relative;
+use ol_records::RecordId;
+use ol_rpg::{Attrs, Holder, PlayerId, RpgCommand};
+use ol_script_bevy::PLAYER;
+use ol_stats_bevy::StatCommand;
+use ol_stats_bevy::ol_stats::{CauseKind, StatKind, StatOp, StatOwner};
+use ol_ui_bevy::{Toasts, UiLocalizer};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world::PlacementId;
+use ol_world_bevy::WorldOrigin;
+use ol_world_bevy::coords::origin_relative;
 
 use crate::dialogue::Rpg;
 use crate::inventory::{ItemRecords, TakeKind, give};

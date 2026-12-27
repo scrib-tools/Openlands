@@ -1,7 +1,7 @@
 //! The 32 m cover cells of one worldspace and their climate weights.
 
 use glam::{DVec2, IVec2};
-use sf_weather::{ClimateIx, ClimateRaster, SurfaceRates};
+use ol_weather::{ClimateIx, ClimateRaster, SurfaceRates};
 
 use crate::rained::Fall;
 use crate::{SurfaceTuning, Worldspace};

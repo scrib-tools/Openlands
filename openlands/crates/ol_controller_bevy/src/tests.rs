@@ -8,12 +8,12 @@ use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use bevy_transform::components::Transform;
-use sf_controller::{GroundHit, GroundProbe, ProbeQuery, SurfaceId};
-use sf_coords::WorldPos;
+use ol_controller::{GroundHit, GroundProbe, ProbeQuery, SurfaceId};
+use ol_coords::WorldPos;
 
 use crate::{
     AvoidObstacle, Avoider, ControllerSettings, ControllerStats, Dormant, Held, MoveIntent, Mover,
-    MoverParams, SfControllerPlugin,
+    MoverParams, OlControllerPlugin,
 };
 
 /// Flat ground at y = 0 (rays and sweeps down only; nothing else to hit).
@@ -45,14 +45,14 @@ fn app() -> App {
     app.add_plugins(TimePlugin)
         .insert_resource(TimeUpdateStrategy::ManualDuration(frame))
         .insert_resource(Time::<Fixed>::from_duration(frame))
-        .add_plugins(SfControllerPlugin::<Flat>::default())
+        .add_plugins(OlControllerPlugin::<Flat>::default())
         .insert_resource(Flat);
     app
 }
 
 fn walker(app: &mut App, x: f32, velocity: Vec3) -> Entity {
     let pos = WorldPos::ORIGIN.offset(Vec3::new(x, 0.0, 0.0));
-    let mut intent = sf_controller::LocomotionIntent::IDLE;
+    let mut intent = ol_controller::LocomotionIntent::IDLE;
     intent.desired_velocity = velocity;
     app.world_mut()
         .spawn((
@@ -240,8 +240,8 @@ fn stopping_walkers_hand_over_to_idle_promptly() {
     };
     let cruise = 1.5;
     let dt = 1.0 / 60.0;
-    let node = sf_controller::PathNode::at(WorldPos::ORIGIN.offset(Vec3::Z * 12.0));
-    let mut path = sf_controller::PathFollower::new(vec![node], sf_controller::PathMode::Once, cruise);
+    let node = ol_controller::PathNode::at(WorldPos::ORIGIN.offset(Vec3::Z * 12.0));
+    let mut path = ol_controller::PathFollower::new(vec![node], ol_controller::PathMode::Once, cruise);
     let mut m = Mover::new(WorldPos::ORIGIN, 0.0, MoverParams::default(), WorldPos::ORIGIN);
     let springs = m.params.springs;
     let (mut braking, mut idle_at, mut switches, mut slow_walk) = (None, None, 0, 0.0);
@@ -314,10 +314,10 @@ fn dormant_movers_never_move_and_resume_when_woken() {
 /// resumes it.
 #[test]
 fn held_movers_are_dormant_and_unfed_until_released() {
-    use sf_anim_bevy::{AnimLod, AnimTier, Animator};
+    use ol_anim_bevy::{AnimLod, AnimTier, Animator};
 
     let mut app = app();
-    app.add_plugins(sf_anim_bevy::SfAnimPlugin);
+    app.add_plugins(ol_anim_bevy::OlAnimPlugin);
     let e = walker(&mut app, 0.0, Vec3::Z * 1.4);
     let anim = app
         .world_mut()
@@ -346,24 +346,24 @@ fn held_movers_are_dormant_and_unfed_until_released() {
     assert!(parked.delta_f32(pos_of(&app)).length() > 0.3, "released mover resumed walking");
 }
 
-/// The synthetic biped walk of `sf_anim`'s fixtures as a one-clip graph.
-fn walk_asset() -> std::sync::Arc<sf_anim_bevy::AnimAsset> {
+/// The synthetic biped walk of `ol_anim`'s fixtures as a one-clip graph.
+fn walk_asset() -> std::sync::Arc<ol_anim_bevy::AnimAsset> {
     walk_asset_with("")
 }
 
 /// [`walk_asset`] with `params` (RON list items) declared.
-fn walk_asset_with(params: &str) -> std::sync::Arc<sf_anim_bevy::AnimAsset> {
+fn walk_asset_with(params: &str) -> std::sync::Arc<ol_anim_bevy::AnimAsset> {
     use std::sync::Arc;
 
-    use sf_anim::fixtures::{biped, gait};
-    use sf_anim::{ClipRules, CookSettings, Looping, cook_clip};
+    use ol_anim::fixtures::{biped, gait};
+    use ol_anim::{ClipRules, CookSettings, Looping, cook_clip};
 
-    struct Walk(sf_anim::Clip);
-    impl sf_anim_graph::CompileSource for Walk {
-        fn clip(&mut self, reference: &str) -> Result<(sf_bake::ProductKey, sf_anim::Clip), String> {
-            Ok((sf_bake::ProductKey::new("anim.cook", reference), self.0.clone()))
+    struct Walk(ol_anim::Clip);
+    impl ol_anim_graph::CompileSource for Walk {
+        fn clip(&mut self, reference: &str) -> Result<(ol_bake::ProductKey, ol_anim::Clip), String> {
+            Ok((ol_bake::ProductKey::new("anim.cook", reference), self.0.clone()))
         }
-        fn subgraph(&mut self, _: &str) -> Result<sf_anim_graph::asset::GraphAsset, String> {
+        fn subgraph(&mut self, _: &str) -> Result<ol_anim_graph::asset::GraphAsset, String> {
             Err("none".into())
         }
     }
@@ -372,9 +372,9 @@ fn walk_asset_with(params: &str) -> std::sync::Arc<sf_anim_bevy::AnimAsset> {
     let rules = ClipRules { looping: Looping::Whole, ..ClipRules::default() };
     let clip = cook_clip(&skeleton, &src, &rules, &CookSettings::default()).unwrap();
     let ron = format!(r#"(params: [{params}], nodes: {{"walk": Clip(clip: "walk")}}, layers: [(node: "walk")])"#);
-    let graph = sf_anim_graph::compile_str("walk", &ron, &skeleton, &mut Walk(clip.clone())).unwrap();
+    let graph = ol_anim_graph::compile_str("walk", &ron, &skeleton, &mut Walk(clip.clone())).unwrap();
     let clips = graph.clips.iter().map(|_| Arc::new(clip.clone())).collect();
-    Arc::new(sf_anim_bevy::AnimAsset::new(Arc::new(skeleton), Arc::new(graph), clips).unwrap())
+    Arc::new(ol_anim_bevy::AnimAsset::new(Arc::new(skeleton), Arc::new(graph), clips).unwrap())
 }
 
 /// What the graph got at each of its updates: the walker's drawn position then and
@@ -389,10 +389,10 @@ struct Fed(Vec<(WorldPos, Vec3)>, Option<(WorldPos, Vec3)>);
 #[test]
 fn a2_updates_get_all_the_motion_since_their_last_update() {
     use bevy_app::PostUpdate;
-    use sf_anim_bevy::{AnimLod, AnimSystems, AnimTier, Animator};
+    use ol_anim_bevy::{AnimLod, AnimSystems, AnimTier, Animator};
 
     let mut app = app();
-    app.add_plugins(sf_anim_bevy::SfAnimPlugin).init_resource::<Fed>().add_systems(
+    app.add_plugins(ol_anim_bevy::OlAnimPlugin).init_resource::<Fed>().add_systems(
         PostUpdate,
         (
             (|movers: Query<&Mover>, animators: Query<&Animator>, mut fed: ResMut<Fed>| {
@@ -434,7 +434,7 @@ fn a2_updates_get_all_the_motion_since_their_last_update() {
 
 /// A walker's path follower, driven in `ControllerSystems::Drive` like the hosts'.
 #[derive(Component)]
-struct Follow(sf_controller::PathFollower);
+struct Follow(ol_controller::PathFollower);
 
 /// Every tick's end state of the walker, and every frame's drawn-root checks.
 #[derive(Resource, Default)]
@@ -481,7 +481,7 @@ fn walk_ticks(fps: u32, ticks: usize) -> TickLog {
     app.add_plugins(TimePlugin)
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / f64::from(fps))))
         .insert_resource(Time::<Fixed>::from_hz(60.0))
-        .add_plugins(SfControllerPlugin::<Flat>::default())
+        .add_plugins(OlControllerPlugin::<Flat>::default())
         .insert_resource(Flat)
         .insert_resource(TickLog { lowest: f32::MAX, ..TickLog::default() })
         .add_systems(bevy_app::FixedUpdate, follow.in_set(crate::ControllerSystems::Drive))
@@ -492,9 +492,9 @@ fn walk_ticks(fps: u32, ticks: usize) -> TickLog {
     let nodes = [Vec3::new(0.0, 0.0, 6.0), Vec3::new(5.0, 0.0, 6.0), Vec3::new(5.0, 0.0, 1.0)]
         .iter()
         .enumerate()
-        .map(|(i, &p)| sf_controller::PathNode { wait: if i == 1 { 0.5 } else { 0.0 }, ..sf_controller::PathNode::at(WorldPos::ORIGIN.offset(p)) })
+        .map(|(i, &p)| ol_controller::PathNode { wait: if i == 1 { 0.5 } else { 0.0 }, ..ol_controller::PathNode::at(WorldPos::ORIGIN.offset(p)) })
         .collect();
-    let path = sf_controller::PathFollower::new(nodes, sf_controller::PathMode::Once, 1.4).for_mover(&params);
+    let path = ol_controller::PathFollower::new(nodes, ol_controller::PathMode::Once, 1.4).for_mover(&params);
     app.world_mut().spawn((
         Mover::new(WorldPos::ORIGIN, 0.0, params, WorldPos::ORIGIN),
         MoveIntent::default(),
@@ -570,10 +570,10 @@ fn game_names() -> crate::AnimParamNames {
 #[test]
 #[ignore = "measurement: feed_animators on 560 movers (40 awake), humanoid-sized graph"]
 fn measure_feed_animators_crowd() {
-    use sf_anim_bevy::{AnimLod, AnimTier, Animator};
+    use ol_anim_bevy::{AnimLod, AnimTier, Animator};
 
     let mut app = app();
-    app.add_plugins(sf_anim_bevy::SfAnimPlugin);
+    app.add_plugins(ol_anim_bevy::OlAnimPlugin);
     app.world_mut().resource_mut::<ControllerSettings>().params = game_names();
     let asset = walk_asset_with(&humanoid_params());
     for i in 0..560u16 {
@@ -601,12 +601,12 @@ fn measure_feed_animators_crowd() {
 /// it does next), nor is one that sets off; one that stands and turns is. `step_angle` decides.
 #[test]
 fn a_walker_that_stops_or_sets_off_is_fed_no_turn_in_place() {
-    use sf_anim_bevy::{AnimLod, AnimTier, Animator};
-    use sf_controller::LocomotionIntent;
+    use ol_anim_bevy::{AnimLod, AnimTier, Animator};
+    use ol_controller::LocomotionIntent;
     // The largest turn fed while it did not move: as it stopped 15 degrees off, in a turn of 60, as it set off at 90 degrees.
     let fed = |step_deg: f32| {
         let mut app = app();
-        app.add_plugins(sf_anim_bevy::SfAnimPlugin);
+        app.add_plugins(ol_anim_bevy::OlAnimPlugin);
         {
             let mut s = app.world_mut().resource_mut::<ControllerSettings>();
             s.params = game_names();
@@ -643,10 +643,10 @@ fn a_walker_that_stops_or_sets_off_is_fed_no_turn_in_place() {
 #[test]
 #[allow(clippy::float_cmp)] // the feed writes exact constants (0, 1)
 fn feed_sets_the_named_parameters_of_each_graph() {
-    use sf_anim_bevy::{AnimLod, AnimTier, Animator};
+    use ol_anim_bevy::{AnimLod, AnimTier, Animator};
 
     let mut app = app();
-    app.add_plugins(sf_anim_bevy::SfAnimPlugin);
+    app.add_plugins(ol_anim_bevy::OlAnimPlugin);
     app.world_mut().resource_mut::<ControllerSettings>().params = game_names();
     let humanoid = walk_asset_with(&humanoid_params());
     let creature = walk_asset_with(r#"(name: "turn", kind: Float(0.0)), (name: "moving", kind: Bool(false)), (name: "move", kind: Vec2(0.0, 1.0))"#);
@@ -695,11 +695,11 @@ fn feed_sets_the_named_parameters_of_each_graph() {
 #[test]
 #[allow(clippy::float_cmp)] // the feed writes exact constants (0, 1)
 fn a_body_off_its_feet_does_not_lean() {
-    use sf_anim_bevy::{AnimLod, AnimTier, Animator};
-    use sf_controller::MoverMode;
+    use ol_anim_bevy::{AnimLod, AnimTier, Animator};
+    use ol_controller::MoverMode;
 
     let mut app = app();
-    app.add_plugins(sf_anim_bevy::SfAnimPlugin);
+    app.add_plugins(ol_anim_bevy::OlAnimPlugin);
     let e = walker(&mut app, 0.0, Vec3::Z * 1.4);
     let anim = app.world_mut().spawn((Animator::new(walk_asset_with(&humanoid_params())), AnimLod::forced(AnimTier::A0))).id();
     app.world_mut().get_mut::<Mover>(e).unwrap().animator = Some(anim);
@@ -724,10 +724,10 @@ fn a_body_off_its_feet_does_not_lean() {
 #[test]
 #[allow(clippy::float_cmp)] // the feed writes exact constants (0, 1)
 fn dormant_feed_is_written_once_per_animator() {
-    use sf_anim_bevy::{AnimLod, AnimTier, Animator};
+    use ol_anim_bevy::{AnimLod, AnimTier, Animator};
 
     let mut app = app();
-    app.add_plugins(sf_anim_bevy::SfAnimPlugin);
+    app.add_plugins(ol_anim_bevy::OlAnimPlugin);
     app.world_mut().resource_mut::<ControllerSettings>().params = game_names();
     let asset = walk_asset_with(&humanoid_params());
     let e = walker(&mut app, 0.0, Vec3::Z * 1.4);
@@ -844,11 +844,11 @@ fn a_walker_stops_at_a_blocking_body_and_passes_beside_it() {
 /// true to the metres it is drawn to go, in the skeleton's own size, and far off while nobody brakes.
 #[test]
 fn a_walker_is_fed_the_way_gone_and_the_way_left() {
-    use sf_anim_bevy::{AnimLod, AnimTier, Animator};
-    use sf_controller::LocomotionIntent;
+    use ol_anim_bevy::{AnimLod, AnimTier, Animator};
+    use ol_controller::LocomotionIntent;
     const SCALE: f32 = 1.25;
     let mut app = app();
-    app.add_plugins(sf_anim_bevy::SfAnimPlugin);
+    app.add_plugins(ol_anim_bevy::OlAnimPlugin);
     app.world_mut().resource_mut::<ControllerSettings>().params = game_names();
     let params = humanoid_params() + r#", (name: "way_gone", kind: Float(0.0)), (name: "way_left", kind: Float(-1000.0))"#;
     let e = walker(&mut app, 0.0, Vec3::ZERO);

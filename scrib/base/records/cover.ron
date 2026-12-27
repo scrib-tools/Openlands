@@ -1,4 +1,4 @@
-// Who of the game's people takes cover when they shoot (`sf.ai.cover_of`; superfargoth ranged-cover.md), and how gladly (`sf.ai.cover`).
+// Who of the game's people takes cover when they shoot (`sf.ai.cover_of`; openlands ranged-cover.md), and how gladly (`sf.ai.cover`).
 // Keys as in `temperaments.ron`: `class:<class id>` (lowercase), and `npc:<NPC record id>` for one individual, which wins over its class.
 // No row: it shoots from where it stands. Creatures have none. One more style, or one more class, is a line here. `moves` is the owner's (25 December: driven out three times, it stands and fights), the other numbers are guesses.
 // A style: `chance` it uses cover in a fight at all, `hidden_s` how long it hides before it comes out, `out_s` how long it stands outside at

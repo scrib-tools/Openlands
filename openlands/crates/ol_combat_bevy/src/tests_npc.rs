@@ -5,13 +5,13 @@
 use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
 use bevy_math::{Vec2, Vec3};
-use sf_action::CharacterId;
-use sf_action_bevy::ActionBody;
-use sf_combat::npc::{NpcIntent, Tactics};
-use sf_combat::tokens::{TokenEventKind, TokenKind};
-use sf_combat::{HurtShape, SocketTracks};
-use sf_controller::MoverMode;
-use sf_coords::WorldPos;
+use ol_action::CharacterId;
+use ol_action_bevy::ActionBody;
+use ol_combat::npc::{NpcIntent, Tactics};
+use ol_combat::tokens::{TokenEventKind, TokenKind};
+use ol_combat::{HurtShape, SocketTracks};
+use ol_controller::MoverMode;
+use ol_coords::WorldPos;
 
 use crate::npc::{DuelistSteer, FighterIntent, NpcBrain, NpcEngage, NpcFightPlugin, NpcSteer, NpcTuning, TacticsBook, TokenLedger, TokenNote};
 use crate::{CombatData, Combatant};
@@ -236,7 +236,7 @@ fn a_fighter_moved_by_another_owner_frees_its_token() {
     let mut app = fight_app(TABLE);
     // One attacker at a time, and no hold runs out by itself.
     let mut tuning = *app.world().resource::<NpcTuning>();
-    tuning.tokens = sf_combat::tokens::TokenTuning { caps: sf_combat::tokens::TokenCaps { melee: 1, ranged: 1, charged: 1 }, hold_max_s: 1e3, ..tuning.tokens };
+    tuning.tokens = ol_combat::tokens::TokenTuning { caps: ol_combat::tokens::TokenCaps { melee: 1, ranged: 1, charged: 1 }, hold_max_s: 1e3, ..tuning.tokens };
     app.insert_resource(tuning);
     spawn(&mut app, DUMMY, Vec3::ZERO, 0.0);
     let first = spawn(&mut app, NPC, Vec3::new(0.0, 0.0, 0.95), std::f32::consts::PI);
@@ -247,7 +247,7 @@ fn a_fighter_moved_by_another_owner_frees_its_token() {
         app.update();
         holds(&app, NPC)
     }));
-    app.world_mut().entity_mut(first).insert(sf_action_bevy::Operated);
+    app.world_mut().entity_mut(first).insert(ol_action_bevy::Operated);
     app.world_mut().entity_mut(second).insert(NpcEngage { target: Some(DUMMY) });
     app.update();
     assert!(!holds(&app, NPC) && intent(&app, first).is_none());
@@ -379,10 +379,10 @@ fn a_fighter_on_a_crate_strikes_who_stands_as_low_as_its_blade_goes() {
 #[test]
 fn a_fighter_winds_up_slower_against_a_player_who_asked_for_it() {
     use crate::settings::CombatAssists;
-    use sf_combat::difficulty::{Assists, DifficultyTable};
+    use ol_combat::difficulty::{Assists, DifficultyTable};
     let mut app = fight_app(TABLE);
     let player = spawn(&mut app, DUMMY, Vec3::ZERO, 0.0);
-    app.world_mut().entity_mut(player).insert(sf_action_bevy::PlayerControls);
+    app.world_mut().entity_mut(player).insert(ol_action_bevy::PlayerControls);
     let npc = spawn(&mut app, NPC, Vec3::new(0.0, 0.0, 2.0), 0.0);
     app.world_mut().entity_mut(npc).insert((NpcEngage { target: Some(DUMMY) }, DuelistSteer));
     // The slowest its clock ran in 4 s, but in the stop of a hit.
@@ -395,7 +395,7 @@ fn a_fighter_winds_up_slower_against_a_player_who_asked_for_it() {
             app.update();
             let w = app.world();
             if w.get::<Combatant>(npc).unwrap().fight.hit_stop.is_none() {
-                slowest = slowest.min(w.get::<sf_action_bevy::ActionCharacter>(npc).unwrap().state.clock.rate);
+                slowest = slowest.min(w.get::<ol_action_bevy::ActionCharacter>(npc).unwrap().state.clock.rate);
             }
         }
         slowest

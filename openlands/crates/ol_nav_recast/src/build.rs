@@ -20,7 +20,7 @@ use navmesh_rs::recast::{
     self, CompactHeightfield, ContourSet, Heightfield, PolyMesh, PolyMeshDetail,
 };
 use navmesh_rs::{Error, Workspace};
-use sf_nav::{
+use ol_nav::{
     AreaId, AreaTable, BuildConfig, LinkReport, MAX_AREAS, NavError, PolyFlags, TileInput,
 };
 

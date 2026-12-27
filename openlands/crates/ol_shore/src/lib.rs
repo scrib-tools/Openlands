@@ -1,7 +1,7 @@
-//! The simulated shore, Bevy-free part (`superfargoth/docs/specs/shore-sim.md`).
+//! The simulated shore, Bevy-free part (`openlands/docs/specs/shore-sim.md`).
 //!
 //! A port of [Swash](https://github.com/Zicore/swash) at commit `339d120` (ported from `3ff9796`, synced 2026-12-19; MIT, Copyright (c) 2026 Zicore;
-//! `superfargoth/THIRD_PARTY_NOTICES.md` "Swash"): a shallow-water solver on a square of a beach with surf, foam carried by
+//! `openlands/THIRD_PARTY_NOTICES.md` "Swash"): a shallow-water solver on a square of a beach with surf, foam carried by
 //! the flow and the swell that drives its rim. This crate holds what the GPU side and the tests need on the CPU:
 //!
 //! - [`swell`]: the twelve swell components of `src/ocean/longwaves.ts` (`LongWaves.set`, `pack`, `elevation`), with the
@@ -64,7 +64,7 @@ pub use surface::{
 pub use step::{DriftClock, TimeStep};
 pub use swell::{LongWaves, RimSea, SeaDrive, SeaState, Swell};
 /// The open sea's spectrum types the rim's swell is built from ([`LongWaves::from_spectrum`]).
-pub use sf_water::{Cascades, SpectrumParams};
+pub use ol_water::{Cascades, SpectrumParams};
 pub use tunables::{LookSettings, ShoreSettings, TUNABLES};
 pub use window::{CoastProbe, LevelCoast, ShoreHost, ShoreWindow, Shift, TerrainCoast, WindowFrame, WindowState, entering_axis, entering_rects, shift_quantum};
 

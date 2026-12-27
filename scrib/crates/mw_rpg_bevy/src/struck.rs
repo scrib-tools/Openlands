@@ -1,23 +1,23 @@
 //! A thrown or falling thing that hits someone costs them health and is an attack of whoever threw it (`IN36`): the
-//! host's side of `sf_interaction_bevy::CharacterStruck`, which decides that a hit hurts and how much
+//! host's side of `ol_interaction_bevy::CharacterStruck`, which decides that a hit hurts and how much
 //! (`interact.impact.*`, off until its look).
 //!
 //! - **Health**: the hit's damage off the victim's sheet, never below 0; a deadly one depletes it, and the vitals glue
 //!   ends the life as for any other loss. No armour, no weapon skill. An NPC's sheet is on its own entity, the player's
 //!   on its character, not on the body that was hit.
-//! - **Blame**: one [`AiDamaged`] by the thrower's body, as a blow's (`sf_ai_bevy::damage`): the victim turns to them
+//! - **Blame**: one [`AiDamaged`] by the thrower's body, as a blow's (`ol_ai_bevy::damage`): the victim turns to them
 //!   and the crime witnesses file the assault. What nobody threw (a crate knocked off a shelf) hurts without blame.
 
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use bevy_ecs::schedule::common_conditions::on_message;
 use mw_game_core::player::{HOST_KEY, PlayerBody, PlayerCharacter};
-use sf_ai_bevy::{AiDamaged, AiPerceptionSystems, Perceivable};
-use sf_interaction_bevy::CharacterStruck;
-use sf_interaction_bevy::sf_interaction::UserKey;
-use sf_stats_bevy::sf_stats::{CauseKind, Role, StatOp, StatOwner};
-use sf_stats_bevy::{StatCommand, StatSystems, StatTableRes, Stats};
-use sf_tunables_bevy::rest::when;
+use ol_ai_bevy::{AiDamaged, AiPerceptionSystems, Perceivable};
+use ol_interaction_bevy::CharacterStruck;
+use ol_interaction_bevy::ol_interaction::UserKey;
+use ol_stats_bevy::ol_stats::{CauseKind, Role, StatOp, StatOwner};
+use ol_stats_bevy::{StatCommand, StatSystems, StatTableRes, Stats};
+use ol_tunables_bevy::rest::when;
 
 use crate::cast::harm::body_of;
 

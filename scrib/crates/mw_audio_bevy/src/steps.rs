@@ -1,4 +1,4 @@
-//! What feet sound like (superfargoth `docs/specs/step-sounds.md`): the `sf.audio.step` records on the bodies near the listener, again
+//! What feet sound like (openlands `docs/specs/step-sounds.md`): the `sf.audio.step` records on the bodies near the listener, again
 //! when a dev build reloads its records.
 //!
 //! - An animated body steps on its clips' `SoundGen` keys (the graph's `footstep` events, the payload is the record's event word),
@@ -15,18 +15,18 @@ use bevy_transform::components::GlobalTransform;
 use bevy_audio::SpatialListener;
 use mw_audio::Footwear;
 use mw_boot_bevy::hot_reload::LiveRecords;
-use sf_action_bevy::{ActionBody, ActionCharacter};
-use sf_anim_bevy::AnimEvent;
-use sf_audio::{
+use ol_action_bevy::{ActionBody, ActionCharacter};
+use ol_anim_bevy::AnimEvent;
+use ol_audio::{
     Foot, STEP_ENABLED, STEP_LAND_FULL_MPS, STEP_LAND_MIN_MPS, STEP_LOUD_MPS, STEP_QUIET_MPS, STEP_QUIET_VOLUME, STEP_RANGE_M, STEP_SNEAK_VOLUME, Step,
     StepParams, StepRows, StrideTimer,
 };
-use sf_audio_bevy::{AudioBank, AudioCues, AudioSystems, PlaySound, PlaySoundScaled, SoundAt};
-use sf_character_bevy::ViewArms;
-use sf_controller_bevy::{Locomotion, Mover, MoverMode, Surfaces};
-use sf_records::RecordDb;
-use sf_swim_bevy::swim::InWater;
-use sf_tunables_bevy::TunablesAppExt;
+use ol_audio_bevy::{AudioBank, AudioCues, AudioSystems, PlaySound, PlaySoundScaled, SoundAt};
+use ol_character_bevy::ViewArms;
+use ol_controller_bevy::{Locomotion, Mover, MoverMode, Surfaces};
+use ol_records::RecordDb;
+use ol_swim_bevy::swim::InWater;
+use ol_tunables_bevy::TunablesAppExt;
 
 /// Per-frame travel above this is a teleport or an origin shift, not a step.
 const STEP_JUMP_M: f32 = 3.0;
@@ -79,7 +79,7 @@ fn load(db: &RecordDb, cues: &AudioCues, bank: &AudioBank) -> StepRows {
     let all = rows.all();
     info!("audio: feet have {} sounds", all.len());
     let missing: Vec<&str> =
-        all.into_iter().filter(|c| !cues.0.groups.contains_key(*c) && !bank.0.0.contains_key(*c)).map(sf_records::RecordId::as_str).collect();
+        all.into_iter().filter(|c| !cues.0.groups.contains_key(*c) && !bank.0.0.contains_key(*c)).map(ol_records::RecordId::as_str).collect();
     if !missing.is_empty() {
         warn!("audio: sf.audio.step names sounds that are not there: {}", missing.join(", "));
     }
@@ -141,7 +141,7 @@ impl Feet<'_, '_> {
             }
             return;
         }
-        let sneaks = self.characters.get(body).is_ok_and(|c| c.state.mode.mode == sf_action::Mode::Sneak);
+        let sneaks = self.characters.get(body).is_ok_and(|c| c.state.mode.mode == ol_action::Mode::Sneak);
         let volume = if sneaks { volume * self.audio.params.sneak_volume } else { volume };
         if volume <= 0.0 {
             return;

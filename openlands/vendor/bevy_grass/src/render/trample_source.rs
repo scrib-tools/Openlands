@@ -1,4 +1,4 @@
-// superfargoth patch (own: trample source): the whole file.
+// openlands patch (own: trample source): the whole file.
 //! The render side of an external trample texture (`crate::trample_source`):
 //! the source the generator reads, its uniform and its bind group (group 3 of
 //! the `generate` pipeline built with `TRAMPLE_TEXTURE`).

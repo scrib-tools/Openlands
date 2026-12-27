@@ -9,7 +9,7 @@ use bevy_ecs::prelude::*;
 use bevy_text::{TextColor, TextFont};
 use bevy_ui::prelude::*;
 use bevy_ui_widgets::{Activate, Slider, SliderOrientation, SliderRange, SliderStep, SliderThumb, SliderValue, TrackClick, ValueChange};
-use sf_scenekit::{Answer, KitValue, Row, snap};
+use ol_scenekit::{Answer, KitValue, Row, snap};
 
 use crate::{ActiveKit, KitPanel, KitTabBody, Look, Tab, current, press, reset_section, set_open, tabs};
 
@@ -234,7 +234,7 @@ pub(crate) fn rebuild(world: &mut World, mut built: Local<Option<(usize, u64)>>)
                     spawn_row(world, body, row, &look);
                 }
                 // Only a tab with tunable rows has something to peel; a tab of scene actions has its own buttons.
-                if section.rows.iter().any(|r| matches!(r.bind(), Ok(sf_scenekit::Bind::Tunable(_)))) {
+                if section.rows.iter().any(|r| matches!(r.bind(), Ok(ol_scenekit::Bind::Tunable(_)))) {
                     button(world, body, "Reset this tab", KitButton::Reset(*i), &look);
                 }
             }

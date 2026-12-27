@@ -3,10 +3,10 @@
 use bevy_app::TaskPoolPlugin;
 use bevy_time::TimePlugin;
 use mw_mods::base_record_db;
-use sf_heat_bevy::sf_heat::{HeatDef, KIND};
-use sf_heat_bevy::HeatSettings;
-use sf_records::{RecordFormat, RecordId, apply_record_file};
-use sf_tunables_bevy::TunablesPlugin;
+use ol_heat_bevy::ol_heat::{HeatDef, KIND};
+use ol_heat_bevy::HeatSettings;
+use ol_records::{RecordFormat, RecordId, apply_record_file};
+use ol_tunables_bevy::TunablesPlugin;
 
 use super::*;
 

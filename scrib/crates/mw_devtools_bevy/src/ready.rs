@@ -11,8 +11,8 @@ use bevy_pbr::StandardMaterial;
 use bevy_world_serialization::WorldAssetRoot;
 use mw_game_core::perf::{Off, Part};
 use mw_world::ids;
-use sf_terrain_bevy::TerrainStats;
-use sf_world_bevy::{ActiveWorldspace, Streaming};
+use ol_terrain_bevy::TerrainStats;
+use ol_world_bevy::{ActiveWorldspace, Streaming};
 
 /// When everything (models, textures, cooked spawns) finished loading (the interior viewer).
 #[derive(Resource)]

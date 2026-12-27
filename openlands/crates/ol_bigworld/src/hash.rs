@@ -1,4 +1,4 @@
-//! The instance sources' integer hash (spec `superfargoth/docs/specs/big-world-rendering.md` "Data flow"): stable
+//! The instance sources' integer hash (spec `openlands/docs/specs/big-world-rendering.md` "Data flow"): stable
 //! across platforms, compilers and releases, so every peer, every run and the GPU producer's CPU twin place the same
 //! instances.
 //!

@@ -4,9 +4,9 @@
 //! probes is re-traced with hardware ray queries through Bevy Solari's ray-tracing scene
 //! (`RaytracingScenePlugin` only: no `SolariLightingPlugin`, the renderer stays forward):
 //! hits are shaded with our light list (sun with a shadow ray, point and spot lights with a
-//! visibility ray, Bevy's units and falloff: `sf_gi::GiLight`), emissive and last frame's probes
+//! visibility ray, Bevy's units and falloff: `ol_gi::GiLight`), emissive and last frame's probes
 //! (second bounce); misses read the sky environment map. Results blend into DDGI's octahedral
-//! irradiance and visibility atlases (`sf_gi::AtlasLayout`, render-world textures), which the
+//! irradiance and visibility atlases (`ol_gi::AtlasLayout`, render-world textures), which the
 //! vendored `bevy_pbr` samples per pixel with visibility weights (`GiProbeVolumeView`, its
 //! `gi_probes.wesl`): the volume replaces the environment map's diffuse inside its box.
 //!
@@ -35,13 +35,13 @@ use bevy_solari::scene::RaytracingScenePlugin;
 use bevy_solari::SolariPlugins;
 use bevy_time::{Real, Time};
 use bevy_transform::components::Transform;
-use sf_gi::GiSettings;
+use ol_gi::GiSettings;
 
 mod render;
 
-pub use sf_gi;
-/// Per-mesh flag: GI hits on it take no emission (`sf_sky_bevy` traces it with an emission-free material copy).
-pub use sf_sky_bevy::GiSkipEmissive;
+pub use ol_gi;
+/// Per-mesh flag: GI hits on it take no emission (`ol_sky_bevy` traces it with an emission-free material copy).
+pub use ol_sky_bevy::GiSkipEmissive;
 
 /// Whether this GPU can run the GI (Solari's required ray-query and binding-array features).
 /// Set at plugin `finish`; false: the system is absent.
@@ -61,7 +61,7 @@ pub(crate) struct GiFailed(pub(crate) Arc<AtomicBool>);
 /// Reveal readiness (pipeline-warmup.md §5.4, W4b1-fix): `pending` while a volume that will be
 /// traced (GPU support, GI on, pipeline not failed) is not traced whole yet. Showing it adds a
 /// view key bit (`GiProbeVolumeView`: every visible material re-specialises), so an app's reveal
-/// waits on it (the game feeds it to `sf_world_bevy::RevealHolds`). Stays pending for
+/// waits on it (the game feeds it to `ol_world_bevy::RevealHolds`). Stays pending for
 /// [`READINESS_TAIL_FRAMES`] after the volume shows, so the re-specialised draws reach the
 /// reveal gate's render-world sample before this clears. No volume or no GI: never pending.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -114,7 +114,7 @@ impl Default for GiVolume {
     }
 }
 
-/// The GI plugin. Add it before `sf_sky_bevy::SkyPlugin`, so the sky finds Solari's scene
+/// The GI plugin. Add it before `ol_sky_bevy::SkyPlugin`, so the sky finds Solari's scene
 /// plugin present and does not add the full `SolariPlugins` (lighting included).
 #[derive(Default)]
 pub struct GiPlugin;
@@ -127,7 +127,7 @@ impl Plugin for GiPlugin {
             app.add_plugins(RaytracingScenePlugin);
         }
         app.init_resource::<GiSupport>()
-            .init_resource::<sf_sky_bevy::GiActive>()
+            .init_resource::<ol_sky_bevy::GiActive>()
             .init_resource::<GiLog>()
             .init_resource::<GiTraced>()
             .init_resource::<GiFailed>()
@@ -146,7 +146,7 @@ impl Plugin for GiPlugin {
             .is_some_and(|device| device.features().contains(SolariPlugins::required_wgpu_features()));
         app.insert_resource(GiSupport(supported));
         if supported {
-            app.insert_resource(sf_sky_bevy::GiEnabled(true));
+            app.insert_resource(ol_sky_bevy::GiEnabled(true));
             render::build(app);
         } else {
             log::info!("gi: ray-tracing features missing on this GPU; dynamic GI off");
@@ -154,11 +154,11 @@ impl Plugin for GiPlugin {
     }
 }
 
-/// [`sf_sky_bevy::GiEnabled`] off: the volumes lose their texture and light probe (nothing
+/// [`ol_sky_bevy::GiEnabled`] off: the volumes lose their texture and light probe (nothing
 /// traces or shows them; today's ambient path draws), the entities and the ray-traced scene stay.
 fn disable_volumes(
     mut commands: Commands,
-    enabled: Option<Res<sf_sky_bevy::GiEnabled>>,
+    enabled: Option<Res<ol_sky_bevy::GiEnabled>>,
     volumes: Query<Entity, (With<GiVolume>, With<GiVoxels>)>,
 ) {
     let Some(enabled) = enabled else { return };
@@ -172,11 +172,11 @@ fn disable_volumes(
 }
 
 /// Attaches each new volume (while
-/// [`sf_sky_bevy::GiEnabled`]; switched back on, the volumes get new textures and re-trace).
+/// [`ol_sky_bevy::GiEnabled`]; switched back on, the volumes get new textures and re-trace).
 fn attach_volumes(
     mut commands: Commands,
     support: Res<GiSupport>,
-    enabled: Option<Res<sf_sky_bevy::GiEnabled>>,
+    enabled: Option<Res<ol_sky_bevy::GiEnabled>>,
     traced: Res<GiTraced>,
     mut volumes: Query<(Entity, &GiVolume, &mut Transform), Without<GiVoxels>>,
 ) {
@@ -222,7 +222,7 @@ fn show_volumes(
 /// [`GiReadiness`] from the volumes (after `show_volumes`), with its tail.
 fn update_readiness(
     support: Res<GiSupport>,
-    enabled: Option<Res<sf_sky_bevy::GiEnabled>>,
+    enabled: Option<Res<ol_sky_bevy::GiEnabled>>,
     failed: Res<GiFailed>,
     unshown: Query<(), (With<GiVolume>, Without<GiShown>)>,
     mut readiness: ResMut<GiReadiness>,
@@ -248,8 +248,8 @@ fn readiness_step(now: bool, tail: &mut u8) -> bool {
     }
 }
 
-/// The ray-traced scene is needed (meshes mirrored, `sf_sky_bevy` `path.rs`) while a volume exists.
-fn update_active(support: Res<GiSupport>, volumes: Query<(), With<GiVolume>>, mut active: ResMut<sf_sky_bevy::GiActive>) {
+/// The ray-traced scene is needed (meshes mirrored, `ol_sky_bevy` `path.rs`) while a volume exists.
+fn update_active(support: Res<GiSupport>, volumes: Query<(), With<GiVolume>>, mut active: ResMut<ol_sky_bevy::GiActive>) {
     let wanted = support.0 && !volumes.is_empty();
     if active.0 != wanted {
         active.0 = wanted;
@@ -281,7 +281,7 @@ fn log_gi(
         let count = v.settings.probes_per_frame.min(v.settings.grid().probe_count());
         probes += count;
         rays += count * v.settings.rays();
-        tiles = sf_gi::AtlasLayout::irradiance(v.settings.dims).tiles();
+        tiles = ol_gi::AtlasLayout::irradiance(v.settings.dims).tiles();
     }
     let path = DiagnosticPath::const_new("render/gi/probe_update/elapsed_gpu");
     let ms = diagnostics.as_ref().and_then(|d| d.get(&path)).and_then(bevy_diagnostic::Diagnostic::smoothed);
@@ -427,7 +427,7 @@ mod readiness_tests {
         unsupported.world_mut().spawn(GiVolume::default());
         assert!(!pending(&mut unsupported), "no ray-tracing GPU");
         let mut switched_off = app(true);
-        switched_off.insert_resource(sf_sky_bevy::GiEnabled(false));
+        switched_off.insert_resource(ol_sky_bevy::GiEnabled(false));
         switched_off.world_mut().spawn(GiVolume::default());
         assert!(!pending(&mut switched_off), "GI switched off");
         assert!(!gi_pending(true, true, false, 0) && gi_pending(true, true, false, 1));

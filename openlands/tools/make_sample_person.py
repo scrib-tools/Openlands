@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Makes the sample's person out of Quaternius' Universal Animation Library (CC0 1.0).
 
-    git lfs pull --include bevyrrowind/assets/animation/quaternius/UAL1_RM.glb
-    python3 superfargoth/tools/make_sample_person.py bevyrrowind/assets/animation/quaternius/UAL1_RM.glb \
-        superfargoth/crates/sf_sample/base/assets/models/person.glb
+    git lfs pull --include scrib/assets/animation/quaternius/UAL1_RM.glb
+    python3 openlands/tools/make_sample_person.py scrib/assets/animation/quaternius/UAL1_RM.glb \
+        openlands/crates/ol_sample/base/assets/models/person.glb
 
 Keeps the figure and the clips named below; leaves out what the sample has no use for: texture coordinates, scales, and
 every key of a joint that never moves in a clip. Needs only Python's own library.

@@ -3,13 +3,13 @@
 
 use std::collections::BTreeMap;
 
-use sf_coords::WorldPos;
-use sf_crime::{
+use ol_coords::WorldPos;
+use ol_crime::{
     BountyRule, ClassicRecognition, ExpelRule, JurisdictionId, JurisdictionRules, LawActorView, OffenceAttempt, OffenceCtx,
     PlaceView, PlannedReport, Reaction, Recognition, ReportTarget, Response, Witness, WitnessRule, WitnessView,
 };
-use sf_ids::{ActorKey, PlayerId};
-use sf_records::RecordId;
+use ol_ids::{ActorKey, PlayerId};
+use ol_records::RecordId;
 
 use crate::{
     BARK_INTRUDER, BARK_THIEF, MwAssessment, MwCrimeGmst, MwOffence, MwReactionRules, MwReportRules, MwVictim,
@@ -55,7 +55,7 @@ fn attempt(o: MwOffence, arg: i32) -> OffenceAttempt {
     }
 }
 
-#[allow(clippy::default_trait_access)] // `AwarenessBand` lives in `sf_ai`, not a dependency of this crate
+#[allow(clippy::default_trait_access)] // `AwarenessBand` lives in `ol_ai`, not a dependency of this crate
 fn seen_by(actor: ActorKey, saw: bool, can_report: bool) -> WitnessView {
     WitnessView {
         witness: Witness {

@@ -1,7 +1,7 @@
 // The far weather's volume, read (weather/fog.md "Far weather as its own term"; BG-291, BG-293): rain
 // curtains and fog by location, marched per fog tile by `far_weather_march.wesl` with no scene depth.
 // Solid pixels (the composite, at their own depth) and blended ones (the translucent media pass, at
-// each slice's distance) call `medium_to`, the only reader. CPU twin: `sf_atmos::far_weather`.
+// each slice's distance) call `medium_to`, the only reader. CPU twin: `ol_atmos::far_weather`.
 //
 // The texture stacks two halves of N slices in z: (light with the haze in front of it, pre-exposed;
 // transmittance), then (the key light's share of that haze; distance × absorbed share). Slice `s`
@@ -10,8 +10,8 @@
 import super::fog::Fog;
 import super::froxel_common::{Froxels, fog_column, cloud_in_fog};
 
-// Where the march starts (m): the near rain and fog are the camera's own. `sf_atmos::storm::STORM_T0`.
-const FAR_T0: f32 = 32.0; // tunables: const (twin of sf_atmos::storm::STORM_T0)
+// Where the march starts (m): the near rain and fog are the camera's own. `ol_atmos::storm::STORM_T0`.
+const FAR_T0: f32 = 32.0; // tunables: const (twin of ol_atmos::storm::STORM_T0)
 
 struct FarColumn {
     light: vec3<f32>,

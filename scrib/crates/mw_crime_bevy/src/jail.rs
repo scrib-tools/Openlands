@@ -1,5 +1,5 @@
 //! Morrowind's jail (crime roadmap `LW15b`; crime-adapter.md "Guards, pay and jail (A3)": the jail screen and its
-//! mapping): the framework's sentence host (`sf_crime_bevy::jail`, `LW15a`) with Morrowind's prison markers, rest and
+//! mapping): the framework's sentence host (`ol_crime_bevy::jail`, `LW15a`) with Morrowind's prison markers, rest and
 //! skill loss. `OpenMW` (GPL-3.0) at `ca5e2576`: `World::goToJail` (`mwworld/worldimp.cpp` 3540-3573) and the jail
 //! screen (`mwgui/jailscreen.cpp` 35-90).
 //!
@@ -31,13 +31,13 @@ use mw_game_core::player::PlayerCharacter;
 use mw_rpg_bevy::dialogue::Rpg;
 use mw_rpg_bevy::dialogue::crime_hooks::{JailDue, JailStatus, MwCrimeScriptCall};
 use mw_rpg_bevy::stats::MwStats;
-use sf_crime::{CrimeEffect, splitmix64};
-use sf_crime_bevy::{CrimeJurisdictions, CrimeSentences, CrimeView, JailRequest, LawEffect};
-use sf_ids::PlayerId;
-use sf_stats_bevy::StatCommand;
-use sf_stats_bevy::sf_stats::{CauseKind, StatOp, StatOwner};
-use sf_world::Location;
-use sf_world_bevy::StartTravel;
+use ol_crime::{CrimeEffect, splitmix64};
+use ol_crime_bevy::{CrimeJurisdictions, CrimeSentences, CrimeView, JailRequest, LawEffect};
+use ol_ids::PlayerId;
+use ol_stats_bevy::StatCommand;
+use ol_stats_bevy::ol_stats::{CauseKind, StatOp, StatOwner};
+use ol_world::Location;
+use ol_world_bevy::StartTravel;
 
 use crate::bounty::MwJurisdictions;
 
@@ -132,7 +132,7 @@ pub fn begin_jail(
 }
 
 /// The door fade to `place` for the host player's camera (module docs).
-fn travel_to(w: &mut JailWorld, place: &sf_crime::PlaceView) {
+fn travel_to(w: &mut JailWorld, place: &ol_crime::PlaceView) {
     let (Some(worldspace), Some(cam), Some(travel)) =
         (place.worldspace.clone(), w.travelers.iter().next(), w.travel.as_deref_mut())
     else {
@@ -144,7 +144,7 @@ fn travel_to(w: &mut JailWorld, place: &sf_crime::PlaceView) {
 }
 
 /// Classic's skill loss over the 27 skills, seeded by the game day (module docs).
-fn classic_rules(stats: Option<&MwStats>, rpg: Option<&Rpg>) -> Option<Arc<dyn sf_crime::JailRules>> {
+fn classic_rules(stats: Option<&MwStats>, rpg: Option<&Rpg>) -> Option<Arc<dyn ol_crime::JailRules>> {
     let table = &stats?.table;
     let skills = table.idx.skills.iter().map(|i| table.table.def(*i).key.clone()).collect();
     let day = rpg.map_or(0, |r| r.game_time().day);

@@ -22,7 +22,7 @@ use bevy_render::renderer::{PendingCommandBuffers, RenderDevice, RenderGraph, Re
 use bevy_render::texture::GpuImage;
 use bevy_render::{Render, RenderApp, RenderStartup, RenderSystems};
 use bevy_shader::Shader;
-use sf_diag_bevy::texview::TexSource;
+use ol_diag_bevy::texview::TexSource;
 
 use crate::SampleKind;
 
@@ -83,9 +83,9 @@ impl FromWorld for TexViewPipeline {
             )
         };
         Self {
-            float: layout("sf_texview_float", TextureSampleType::Float { filterable: false }),
-            uint: layout("sf_texview_uint", TextureSampleType::Uint),
-            sint: layout("sf_texview_sint", TextureSampleType::Sint),
+            float: layout("ol_texview_float", TextureSampleType::Float { filterable: false }),
+            uint: layout("ol_texview_uint", TextureSampleType::Uint),
+            sint: layout("ol_texview_sint", TextureSampleType::Sint),
         }
     }
 }
@@ -96,7 +96,7 @@ impl SpecializedRenderPipeline for TexViewPipeline {
     fn specialize(&self, kind: SampleKind) -> RenderPipelineDescriptor {
         let shader_defs: Vec<_> = kind.shader_def().into_iter().map(Into::into).collect();
         RenderPipelineDescriptor {
-            label: Some("sf_texview".into()),
+            label: Some("ol_texview".into()),
             layout: vec![self.layout(kind).clone()],
             vertex: VertexState {
                 shader: SHADER,
@@ -125,7 +125,7 @@ pub(crate) fn build(app: &mut App) {
     app.add_plugins(ExtractResourcePlugin::<TexViewFrame>::default());
     if let Some(mut shaders) = app.world_mut().get_resource_mut::<Assets<Shader>>() {
         shaders
-            .insert(&SHADER, Shader::from_wesl(include_str!("texview.wesl"), "embedded://sf_texview_bevy/texview.wesl"))
+            .insert(&SHADER, Shader::from_wesl(include_str!("texview.wesl"), "embedded://ol_texview_bevy/texview.wesl"))
             .expect("uuid handles always insert");
     }
     let Some(render_app) = app.get_sub_app_mut(RenderApp) else { return };
@@ -152,12 +152,12 @@ fn prepare(world: &mut World) {
     });
     let device = world.resource::<RenderDevice>();
     let params = device.create_buffer_with_data(&BufferInitDescriptor {
-        label: Some("sf_texview_params"),
+        label: Some("ol_texview_params"),
         contents: &src.params,
         usage: BufferUsages::UNIFORM,
     });
     let layout = world.resource::<PipelineCache>().get_bind_group_layout(world.resource::<TexViewPipeline>().layout(src.kind));
-    let group = device.create_bind_group("sf_texview", &layout, &BindGroupEntries::sequential((params.as_entire_binding(), &view)));
+    let group = device.create_bind_group("ol_texview", &layout, &BindGroupEntries::sequential((params.as_entire_binding(), &view)));
     world.resource_mut::<Ready>().0 = Some((pipeline, group, target));
 }
 
@@ -166,10 +166,10 @@ fn prepare(world: &mut World) {
 fn blit(mut ready: ResMut<Ready>, cache: Res<PipelineCache>, device: Res<RenderDevice>, mut pending: ResMut<PendingCommandBuffers>) {
     let Some((id, group, target)) = ready.0.take() else { return };
     let Some(pipeline) = cache.get_render_pipeline(id) else { return };
-    let mut encoder = device.create_command_encoder(&CommandEncoderDescriptor { label: Some("sf_texview") });
+    let mut encoder = device.create_command_encoder(&CommandEncoderDescriptor { label: Some("ol_texview") });
     {
         let mut pass = encoder.begin_render_pass(&RenderPassDescriptor {
-            label: Some("sf_texview"),
+            label: Some("ol_texview"),
             color_attachments: &[Some(RenderPassColorAttachment {
                 view: &target,
                 depth_slice: None,
@@ -185,5 +185,5 @@ fn blit(mut ready: ResMut<Ready>, cache: Res<PipelineCache>, device: Res<RenderD
         pass.set_bind_group(0, &group, &[]);
         pass.draw(0..3, 0..1);
     }
-    pending.push_encoder(encoder, "sf_texview");
+    pending.push_encoder(encoder, "ol_texview");
 }

@@ -2,10 +2,10 @@
 //! a weapon changed in a swing or a draw waits; every weapon type has a class in the shipped file.
 
 use mw_combat::weapon_classes::{WEAPON_TYPES, WeaponClasses};
-use sf_action_bevy::PlayerAction;
-use sf_character::{CharacterState, Hand, HeldItem};
-use sf_character_bevy::Character;
-use sf_combat_bevy::Combatant;
+use ol_action_bevy::PlayerAction;
+use ol_character::{CharacterState, Hand, HeldItem};
+use ol_character_bevy::Character;
+use ol_combat_bevy::Combatant;
 use tes3::esp::{Weapon, WeaponData, WeaponType};
 
 use super::*;
@@ -37,7 +37,7 @@ pub(crate) fn hold(app: &mut App, player: Entity, item: &str) -> Entity {
 
 /// `avatar` holds `item` from now on.
 pub(crate) fn give(app: &mut App, avatar: Entity, item: &str) {
-    let held = HeldItem { item: RecordId::new(item), model: sf_vfs::VfsPath::new("a.nif").unwrap(), hand: Hand::Main, drawn: None, sheathed: None, light: None };
+    let held = HeldItem { item: RecordId::new(item), model: ol_vfs::VfsPath::new("a.nif").unwrap(), hand: Hand::Main, drawn: None, sheathed: None, light: None };
     let mut c = app.world_mut().get_mut::<Character>(avatar).unwrap();
     let Character::Record { state, .. } = &mut *c else { panic!("a record character") };
     let state: &mut CharacterState = state;
@@ -47,7 +47,7 @@ pub(crate) fn give(app: &mut App, avatar: Entity, item: &str) {
 /// Every type plays the sword's sheet but the launchers with `combat.ranged.enabled` on; their own sheets need their clips.
 #[test]
 fn the_shipped_classes_cover_every_weapon_type_and_only_launchers_leave_the_sword_sheet() {
-    let sheet = sf_combat::load(&mw_combat::SWORD_1H, &|_: &str| Some(1.0)).unwrap();
+    let sheet = ol_combat::load(&mw_combat::SWORD_1H, &|_: &str| Some(1.0)).unwrap();
     let clips = |slots: Vec<String>| PlayerClips { slots: slots.iter().map(|s| tests_combat::stance_clip(s, 1.0, "x", 0.1)).collect(), ..PlayerClips::default() };
     let combat = PlayerCombat::new(Some(sheet.clone()), &clips(player_slots()), &mw_combat::windows::WindowParams::default());
     let words: Vec<&str> = std::iter::once("none").chain(TYPES.map(defense::type_word)).collect();
@@ -132,20 +132,20 @@ fn a_made_up_class_plays_its_own_sheet_and_clips_and_a_change_waits_for_the_move
 #[test]
 fn a_new_sheet_refits_the_blade_of_the_item_already_held() {
     use bevy_math::Vec3;
-    use sf_character_bevy::{HeldProp, HeldProps};
-    let compile = |text: &str| sf_combat::load(text, &|_: &str| Some(1.0)).unwrap();
+    use ol_character_bevy::{HeldProp, HeldProps};
+    let compile = |text: &str| ol_combat::load(text, &|_: &str| Some(1.0)).unwrap();
     let sword = compile(&mw_combat::SWORD_1H);
     let zorp = compile(&mw_combat::SWORD_1H.replacen("id: \"sword_1h\"", "id: \"zorp\"", 1).replacen("radius: 0.08", "radius: 0.2", 1));
     let mut app = App::new();
-    let mut data = sf_combat_bevy::CombatData::default();
+    let mut data = ol_combat_bevy::CombatData::default();
     data.movesets.insert(sword.clone());
     data.movesets.insert(zorp.clone());
     app.insert_resource(data)
         .init_resource::<combat::BladeFits>()
         .insert_resource(combat::HeldPoints(Arc::new(|_: &HeldItem| Some(vec![Vec3::ZERO, Vec3::new(0.0, 0.0, -1.5)]))))
         .add_systems(Update, combat::fit_blades);
-    let mount = sf_character::Mount { socket: "hand".into(), offset: bevy_math::Affine3A::IDENTITY };
-    let item = HeldItem { item: RecordId::new("pike"), model: sf_vfs::VfsPath::new("a.nif").unwrap(), hand: Hand::Main, drawn: Some(mount), sheathed: None, light: None };
+    let mount = ol_character::Mount { socket: "hand".into(), offset: bevy_math::Affine3A::IDENTITY };
+    let item = HeldItem { item: RecordId::new("pike"), model: ol_vfs::VfsPath::new("a.nif").unwrap(), hand: Hand::Main, drawn: Some(mount), sheathed: None, light: None };
     let fighter = mw_combat::fighter(PLAYER_CHARACTER, &sword, 10.0, 10.0, (0.3, 1.8), true);
     let props = HeldProp::unmounted(item, Entity::PLACEHOLDER);
     let body = app.world_mut().spawn((Combatant::new(fighter), HeldProps::default())).id();
@@ -171,7 +171,7 @@ fn a_new_sheet_refits_the_blade_of_the_item_already_held() {
 /// own sheet; the draw and the loose take their times from their clips' keys. Without its include's file: the sword.
 #[test]
 fn a_launcher_sheet_brings_its_includes_and_its_keys() {
-    use sf_anim::Event;
+    use ol_anim::Event;
     let mut files = PlayerFiles::from_base();
     files.classes = WeaponClasses { default: files.classes.default, ..WeaponClasses::from_ron(r#"(classes: { "bow": (types: ["bow"], ammo: ["arrow"], sheet: "bow", draw: "Bow@in", sheathe: "Bow@out") })"#).unwrap() };
     files.movesets.insert("bow".into(), mw_combat::shipped_sheet("bow").unwrap());
@@ -194,7 +194,7 @@ fn a_launcher_sheet_brings_its_includes_and_its_keys() {
     let moves = &bow.moves.moves;
     let draw = moves[&bow.rule_key("draw")].draw.unwrap();
     assert_eq!((draw.min.secs(), draw.full.secs(), draw.floor), (0.5, 1.0, 0.35));
-    assert_eq!(moves[&draw.loose].hits[0].start, sf_action::ClockTime::from_secs(0.25), "the arrow leaves on the clip's key");
+    assert_eq!(moves[&draw.loose].hits[0].start, ol_action::ClockTime::from_secs(0.25), "the arrow leaves on the clip's key");
     assert!(moves.contains_key(&bow.rule_key("roll")) && !moves.contains_key(&bow.rule_key("light1")));
 
     let mut broken = (*clips.files).clone();
@@ -207,13 +207,13 @@ fn a_launcher_sheet_brings_its_includes_and_its_keys() {
 /// A fighter that swings by the default sheet and is handed a weapon of a class of its own ends that swing first.
 #[test]
 fn a_fighter_handed_another_weapon_in_a_swing_ends_the_swing() {
-    let compile = |text: &str| sf_combat::load(text, &|_: &str| Some(1.0)).unwrap();
+    let compile = |text: &str| ol_combat::load(text, &|_: &str| Some(1.0)).unwrap();
     let sword = compile(&mw_combat::SWORD_1H);
     let zorp = compile(&mw_combat::SWORD_1H.replacen("id: \"sword_1h\"", "id: \"zorp\"", 1));
     let rows = WeaponClasses { default: PlayerFiles::from_base().classes.default, ..WeaponClasses::from_ron(r#"(classes: { "zorp": (types: ["bow"], sheet: "zorp", draw: "a", sheathe: "b") })"#).unwrap() };
     let classes = rows.rows().zip([&sword, &zorp]).map(|(row, sheet)| combat::ArmedClass { row: row.clone(), sheet: sheet.clone(), clips: combat::StanceClips::default() }).collect();
-    let mut book = sf_combat_bevy::npc::TacticsBook::default();
-    book.insert(&zorp, sf_combat::npc::Tactics::from_ron(r#"(sheet: "zorp", geometry: (arc_deg: 20.0), rows: [(move: "light1")])"#).unwrap());
+    let mut book = ol_combat_bevy::npc::TacticsBook::default();
+    book.insert(&zorp, ol_combat::npc::Tactics::from_ron(r#"(sheet: "zorp", geometry: (arc_deg: 20.0), rows: [(move: "light1")])"#).unwrap());
     let mut app = App::new();
     app.insert_resource(PlayerCombat { sheet: Some(sword.clone()), classes }).init_resource::<combat::CombatTuning>().insert_resource(book);
     app.add_systems(Update, fighter_arms::arm_fighters);

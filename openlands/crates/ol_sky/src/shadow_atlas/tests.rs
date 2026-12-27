@@ -3,7 +3,7 @@
 use std::collections::HashSet;
 use std::f32::consts::FRAC_PI_2;
 
-use sf_tunables::Tunables;
+use ol_tunables::Tunables;
 
 use crate::lamp_cache::LampKey;
 

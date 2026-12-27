@@ -39,15 +39,15 @@ use bevy_math::{Vec2, Vec3, Vec4};
 use bevy_mesh::{Indices, Mesh, Mesh3d, MeshVertexAttribute, MeshVertexBufferLayoutRef, PrimitiveTopology, VertexFormat};
 use bevy_pbr::{Material, MaterialPipeline, MaterialPipelineKey, MaterialPlugin, MeshMaterial3d};
 use bevy_reflect::TypePath;
-use sf_render_order_bevy::{DrawBand, Lamp, RenderOrderPlugin, TranslucentFog, TranslucentMedium, strongest};
+use ol_render_order_bevy::{DrawBand, Lamp, RenderOrderPlugin, TranslucentFog, TranslucentMedium, strongest};
 use bevy_render::render_resource::{AsBindGroup, RenderPipelineDescriptor, ShaderType, SpecializedMeshPipelineError};
 use bevy_shader::ShaderRef;
 use bevy_time::Time;
 use bevy_transform::components::GlobalTransform;
-use sf_sky_bevy::{CurrentSky, SkySystems};
-use sf_tunables::{AnyDef, Cost, Def, Effect, FeatureSwitch, Group, Source, def};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_view_bevy::{GameView, Offscreen};
+use ol_sky_bevy::{CurrentSky, SkySystems};
+use ol_tunables::{AnyDef, Cost, Def, Effect, FeatureSwitch, Group, Source, def};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_view_bevy::{GameView, Offscreen};
 
 mod occlusion;
 pub use occlusion::{NoPrecipOcclusion, PrecipOcclusion, PrecipOcclusionConfig, PrecipOcclusionStats};
@@ -57,7 +57,7 @@ mod shader_tests;
 #[cfg(test)]
 mod tests;
 
-pub const PRECIP_SHADER: &str = "embedded://sf_precip_bevy/shaders/precip.wesl";
+pub const PRECIP_SHADER: &str = "embedded://ol_precip_bevy/shaders/precip.wesl";
 
 /// Per drop vertex: (rank, size t, phase, 0).
 pub const ATTRIBUTE_DROP: MeshVertexAttribute = MeshVertexAttribute::new("Precip_Drop", 988_540_930, VertexFormat::Float32x4);
@@ -81,10 +81,10 @@ pub const PRECIP_ENABLED: Def<bool> = def!(bool "weather.precip.enabled" = true)
 pub const PRECIP: FeatureSwitch = FeatureSwitch::new(&PRECIP_ENABLED)
     .label("Rain, snow and ash in the air")
     .effect(Effect::Skips)
-    .cost(&[Cost::Cpu("sf_precip_bevy::update_layers"), Cost::Cpu("sf_precip_bevy::occlusion::update")])
+    .cost(&[Cost::Cpu("ol_precip_bevy::update_layers"), Cost::Cpu("ol_precip_bevy::occlusion::update")])
     .at(file!(), line!());
 
-// spec: superfargoth/docs/specs/particles.md
+// spec: openlands/docs/specs/particles.md
 /// `weather.precip.lamps`.
 pub const PRECIP_LAMPS: Def<bool> = def!(bool "weather.precip.lamps" = false)
     .help("Rain, snow and ash in the air take the light of the lamps and torches near you, brightest with one behind them (off until the owner passed its look and its cost)")

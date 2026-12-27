@@ -25,7 +25,7 @@ score above Kimodo, and making the feet skate raises the score. It is not adopte
   - `pos` mode rebuilds swing rotations from joint positions, so any BVH (LaFAN1 here) maps the same way.
   - Resampled from 30 to 24 fps; 60-frame windows with a 12-frame hop; each window turned to face +Z.
   - Scores are written to `grades.json` as `critic` = {mean, min, windows}: advisory, never a gate.
-- Evaluation follows [17-autograde](../../../superfargoth/docs/research/animation/17-autograde-2026-11-12.md): reject
+- Evaluation follows [17-autograde](../../../openlands/docs/research/animation/17-autograde-2026-11-12.md): reject
   vs keep+maybe; AUC = P(a reject scores lower than an ok take).
 
 ## Sanity check: real mocap vs Kimodo (free check first)

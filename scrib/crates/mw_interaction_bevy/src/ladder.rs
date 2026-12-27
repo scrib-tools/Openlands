@@ -1,15 +1,15 @@
-//! The player and ladders (`IN43`; the ride: `sf_interaction_bevy::ladder`): who may not climb, with a reason (the words:
+//! The player and ladders (`IN43`; the ride: `ol_interaction_bevy::ladder`): who may not climb, with a reason (the words:
 //! `mw_rpg_bevy` `use_outcome`), that a climber uses nothing but its ladder, and that its weapon goes away as it gets on.
 
 use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
 use mw_game_core::player::PlayerBody;
 use mw_player_bevy::combat::PutAway;
-use sf_interaction::{SlotKind, TagId};
-use sf_interaction_bevy::{ActivationSystems, InteractionClaims, InteractionDefs, LadderReport, LadderStep, LadderUses, PendingUses, SeatUses};
-use sf_physics_bevy::Holder;
-use sf_script_bevy::PLAYER;
-use sf_world::PlacementId;
+use ol_interaction::{SlotKind, TagId};
+use ol_interaction_bevy::{ActivationSystems, InteractionClaims, InteractionDefs, LadderReport, LadderStep, LadderUses, PendingUses, SeatUses};
+use ol_physics_bevy::Holder;
+use ol_script_bevy::PLAYER;
+use ol_world::PlacementId;
 
 use crate::input::PLAYER_USER;
 

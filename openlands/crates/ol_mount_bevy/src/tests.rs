@@ -4,17 +4,17 @@ use std::time::Duration;
 
 use bevy_math::Vec2;
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
-use sf_action::{ActionState, BASE_RULES, CharacterId, CharacterParams, Origin, RuleKey, RuleSetBuilder, SlotInfo, SlotTable};
-use sf_action_bevy::SfActionPlugin;
-use sf_controller::{GroundHit, SurfaceId};
-use sf_ids::PlayerKey;
-use sf_interaction::{Button, GestureInput, UserKey};
-use sf_interaction::data::{Vocabulary, register_kinds};
-use sf_interaction_bevy::{ActivateCommand, InteractionPlugin, rebuild_interaction_data};
-use sf_mount::MountFile;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_script_bevy::{PLAYER, ScriptsPlugin};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_action::{ActionState, BASE_RULES, CharacterId, CharacterParams, Origin, RuleKey, RuleSetBuilder, SlotInfo, SlotTable};
+use ol_action_bevy::OlActionPlugin;
+use ol_controller::{GroundHit, SurfaceId};
+use ol_ids::PlayerKey;
+use ol_interaction::{Button, GestureInput, UserKey};
+use ol_interaction::data::{Vocabulary, register_kinds};
+use ol_interaction_bevy::{ActivateCommand, InteractionPlugin, rebuild_interaction_data};
+use ol_mount::MountFile;
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_script_bevy::{PLAYER, ScriptsPlugin};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 use smallvec::SmallVec;
 
 use super::*;
@@ -70,7 +70,7 @@ impl Rig {
         let slots = ["air.jump", "hurt", "air.land.normal", "air.land.hard"].into_iter().fold(slots, |t, s| t.with(s, SlotInfo::once(0.3)));
         let mut rules = RuleSetBuilder::new();
         rules.add_ron(&Origin::Framework, &BASE_RULES);
-        app.add_plugins((TimePlugin, TunablesPlugin, ScriptsPlugin, InteractionPlugin, SfActionPlugin::<Ditch>::default(), MountPlugin::<Ditch>::default()))
+        app.add_plugins((TimePlugin, TunablesPlugin, ScriptsPlugin, InteractionPlugin, OlActionPlugin::<Ditch>::default(), MountPlugin::<Ditch>::default()))
             .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
             .insert_resource(ActionRules { rules: rules.build().expect("base rules"), slots: Box::new(slots) })
             .insert_resource(Ditch)

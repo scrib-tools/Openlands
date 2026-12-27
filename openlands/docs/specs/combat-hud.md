@@ -29,9 +29,9 @@ gameplay). Damage numbers stay out (parked by the owner, combat-review.md row "E
 ## Reuse check
 
 - **Bevy 0.20**: `bevy_ui` nodes, placed in screen space from the camera projection, exactly as the lock-on marker
-  already does (`sf_combat_bevy/src/marker.rs`: one node per frame through the player camera, `PostUpdate` after
+  already does (`ol_combat_bevy/src/marker.rs`: one node per frame through the player camera, `PostUpdate` after
   transform propagation, hidden behind the camera or off screen, same in both views). No world-space UI in Bevy.
-- **Our UI**: `sf_ui_screens` `StatBar` / `spawn_bar` (`widgets.rs:448`) and `HudView` bars (`hud.rs`) draw the
+- **Our UI**: `ol_ui_screens` `StatBar` / `spawn_bar` (`widgets.rs:448`) and `HudView` bars (`hud.rs`) draw the
   player's own bars on the HUD screen; the enemy bars are not HUD-screen rows (they follow an entity or appear with a
   boss), so they are nodes of their own, styled like the HUD's bars through a style resource (the marker's
   `LockMarkerStyle` pattern).
@@ -54,7 +54,7 @@ every time below is `Guess`, calibrated in play.
 
 ## Design
 
-### View-model (`sf_combat_bevy::bars`, Bevy-free functions + one resource)
+### View-model (`ol_combat_bevy::bars`, Bevy-free functions + one resource)
 
 `EnemyBars` (resource, rebuilt every frame in `PostUpdate`, read by the nodes only):
 - `target: Option<TargetBar { entity, health, trail, poise: Option<f32>, alpha }>`: fractions 0..1.
@@ -63,18 +63,18 @@ every time below is `Guess`, calibrated in play.
 Rules, per local player (the first `PlayerControls` fighter; co-op later gives each viewport its own):
 1. **Focus**, first match wins:
    a. the player's `LockOn` target if it is a `Combatant` (third person only: first person has no hard lock,
-      `sf_camera::lockon::BreakReason::View`, soft aim instead);
+      `ol_camera::lockon::BreakReason::View`, soft aim instead);
    b. the soft-aim target of the player's running swing (`FightState.swing` → `SwingState.aim`, a `TargetId` mapped to
       its entity through `ActionCharacter.id`), so first person gets the bar on the enemy it swings at, hit or miss (the
       OpenMW "attack in reach" rule, both views);
-   c. the defender of the player's last `sf_combat_bevy::HitLanded` message (entities; read in `PostUpdate` with a
+   c. the defender of the player's last `ol_combat_bevy::HitLanded` message (entities; read in `PostUpdate` with a
       `MessageReader`, never `CombatData.events`, which keeps only the last tick's events and loses a frame's earlier
       ticks).
    b and c are held `combat.hud.target.hold_s` (s, 0-10, Guess 3.0) after the swing ends or the hit lands, then faded
    linearly over `combat.hud.target.fade_s` (s, 0-3, Guess 0.5): `alpha` = 1, then down to 0, then none. A new swing
    or hit restarts the hold. A locked target has `alpha` 1 while locked.
 2. **Dead**: a focus whose health is 0 shows empty for the rest of its hold, then goes (a lock already breaks on death:
-   `BreakReason::Lost`, the lock's candidates skip dead fighters, `sf_combat_bevy/src/lock.rs:150`).
+   `BreakReason::Lost`, the lock's candidates skip dead fighters, `ol_combat_bevy/src/lock.rs:150`).
 3. **Trail**: on a drop, `trail` stays at the old fraction for `combat.hud.trail.delay_s` (s, 0-2, Guess 0.6) after the
    latest drop, then falls at `combat.hud.trail.rate` (fraction/s, 0.1-5, Guess 0.6) to health; a rise (healing) moves
    `trail` with health at once. Kept per entity while it is the focus or the boss.
@@ -94,11 +94,11 @@ Rules, per local player (the first `PlayerControls` fighter; co-op later gives e
 
 ### Settings (data, the C28c pattern)
 
-Two `ui.setting` rows on the Gameplay page, group `hud`, owner `sf` (`sf_combat_bevy::settings::records`):
+Two `ui.setting` rows on the Gameplay page, group `hud`, owner `sf` (`ol_combat_bevy::settings::records`):
 `sf.combat_hud_enemy_bars` (bool, default on), `sf.combat_hud_poise` (bool, default off: the stance meter is the
 option the review row asks for). Read into a `CombatHudSettings` resource by the same bridge as the difficulty.
 
-### Nodes (`sf_combat_bevy::bars` plugin)
+### Nodes (`ol_combat_bevy::bars` plugin)
 
 - Target bar: one node tree (track, trail fill, health fill, optional poise strip) placed above the focus's
   `Lockable::aim_height` + `combat.hud.target.above_m` (m, 0-2, Guess 0.6) through the player camera, as the marker
@@ -114,7 +114,7 @@ option the review row asks for). Read into a `CombatHudSettings` resource by the
 
 ## Interfaces
 
-`sf_combat_bevy::bars`: `EnemyBars`, `TargetBar`, `BossBar` (component `BossBar { name, engaged }` and view struct
+`ol_combat_bevy::bars`: `EnemyBars`, `TargetBar`, `BossBar` (component `BossBar { name, engaged }` and view struct
 `BossBarView`), `CombatHudSettings`, `EnemyBarsPlugin`, `EnemyBarStyle`; pure `trail_step(trail, health, since_drop,
 dt, &TrailTuning) -> f32` and `focus_alpha(since_hit, &TargetTuning) -> Option<f32>`.
 
@@ -164,16 +164,16 @@ Elden Ring / Sekiro boss-bar cells became "not on the page" / U; `BossBarView` n
 
 ## As built (C30a, 2026-12-01)
 
-`sf_combat_bevy/src/bars.rs`: `EnemyBarsPlugin`, `update_enemy_bars` (PostUpdate) with rules 1-6 as designed; the clock
+`ol_combat_bevy/src/bars.rs`: `EnemyBarsPlugin`, `update_enemy_bars` (PostUpdate) with rules 1-6 as designed; the clock
 is `ActionTick` (a pause doesn't fade a bar; exact per tick); the local player is the `PlayerControls` combatant with the
 lowest id. The `combat.hud.target.*` / `combat.hud.trail.*` tunables and the pure `focus_alpha` / `trail_step` live in
-`sf_combat::hud` (beside `combat.feel.*`; no new dependency), re-exported by `bars`. Settings rows in
+`ol_combat::hud` (beside `combat.feel.*`; no new dependency), re-exported by `bars`. Settings rows in
 `settings::records` (group `hud`), `hud_from_settings` before the view-model. Not yet in the game: C30b adds the plugin
 with the nodes. Tests: `tests_bars.rs` (all "Tests" but nodes), `tests_settings.rs` (rows, same-frame change).
 
 ## As built (C30b, 2026-12-01)
 
-`sf_combat_bevy/src/bar_nodes.rs` (added by `EnemyBarsPlugin`): one hidden root per bar (`EnemyBarNode`: track, trail and
+`ol_combat_bevy/src/bar_nodes.rs` (added by `EnemyBarsPlugin`): one hidden root per bar (`EnemyBarNode`: track, trail and
 health fills, poise strip, boss name `Text`), drawn from `EnemyBars` in `PostUpdate` after the view-model, before the UI
 layout; the target bar is projected above the aim point + `combat.hud.target.above_m` through the first active
 `PlayerCamera` (`project_marker`), its colours carry the fade. `EnemyBarStyle` (logical px, colours) is set by the host;

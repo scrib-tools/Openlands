@@ -9,13 +9,13 @@ use bevy_app::App;
 use bevy_ecs::entity::Entity;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use glam::{DVec3, Vec3};
-use sf_controller_bevy::{LocomotionIntent, MoveIntent, Mover, MoverMode, MoverParams, SfControllerPlugin};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_physics_bevy::Physics;
-use sf_physics_bevy::sf_physics::{BodyDesc, Layer, ShapeRef};
-use sf_tunables_bevy::TunablesPlugin;
-use sf_water::SwimParams;
-use sf_world_bevy::ActiveWorldspace;
+use ol_controller_bevy::{LocomotionIntent, MoveIntent, Mover, MoverMode, MoverParams, OlControllerPlugin};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_physics_bevy::Physics;
+use ol_physics_bevy::ol_physics::{BodyDesc, Layer, ShapeRef};
+use ol_tunables_bevy::TunablesPlugin;
+use ol_water::SwimParams;
+use ol_world_bevy::ActiveWorldspace;
 
 use super::add;
 use crate::water::Water;
@@ -36,7 +36,7 @@ fn pool(depth: Option<f64>) -> App {
     app.add_plugins((TimePlugin, TunablesPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(frame))
         .insert_resource(Time::<Fixed>::from_duration(frame))
-        .add_plugins(SfControllerPlugin::<Physics>::default())
+        .add_plugins(OlControllerPlugin::<Physics>::default())
         .init_resource::<Physics>()
         .insert_resource(ActiveWorldspace(Some(room.clone())))
         .insert_resource(Water { world, time: 0.0 });
@@ -103,7 +103,7 @@ fn a_wader_slows_by_depth() {
         assert!(speed <= last + 1e-3, "{depth} m: {speed} m/s, faster than {last} shallower");
         assert!(speed >= params.wade.min_factor * dry - 0.05, "{depth} m: {speed} m/s under the floor");
         #[allow(clippy::cast_possible_truncation)]
-        let expect = 1.0 - sf_water::swim::wade_factor(depth as f32 / height, &params);
+        let expect = 1.0 - ol_water::swim::wade_factor(depth as f32 / height, &params);
         assert!((drag - expect).abs() < 0.02, "{depth} m: drag {drag}, rule {expect}");
         last = speed;
     }
@@ -152,8 +152,8 @@ fn wading_speed_by_depth() {
 /// wading 0.8 m deep gets the rule's drag, a flying one none.
 #[test]
 fn the_players_body_gets_the_drag() {
-    use sf_action_bevy::ActionBody;
-    use sf_controller_bevy::Locomotion;
+    use ol_action_bevy::ActionBody;
+    use ol_controller_bevy::Locomotion;
     let mut app = pool(Some(0.8));
     let body = |mode: MoverMode| {
         let feet = WorldPos::from_f64(DVec3::new(0.0, LEVEL - 0.8, -40.0));
@@ -167,7 +167,7 @@ fn the_players_body_gets_the_drag() {
         app.update();
     }
     let drag = |e: Entity| app.world().get::<ActionBody>(e).expect("the body").loco.water_drag;
-    let expect = 1.0 - sf_water::swim::wade_factor(0.8 / MoverParams::default().height, &SwimParams::default());
+    let expect = 1.0 - ol_water::swim::wade_factor(0.8 / MoverParams::default().height, &SwimParams::default());
     assert!((drag(wading) - expect).abs() < 0.02, "player wading drag {} vs rule {expect}", drag(wading));
     assert_eq!(drag(flying).to_bits(), 0, "a flyer gets none");
 }

@@ -3,12 +3,12 @@
 //! so nothing is baked.
 
 use bevy_math::{DVec2, Vec2};
-use sf_bigworld::{CanopySpecies, Instance, InstanceSource, SpeciesDims, SyntheticForest, TileKey};
-use sf_terrain_bevy::sf_terrain::{
+use ol_bigworld::{CanopySpecies, Instance, InstanceSource, SpeciesDims, SyntheticForest, TileKey};
+use ol_terrain_bevy::ol_terrain::{
     BlockBounds, EncodedHeights, HeightTile, LAYER_SAMPLES, LayerArrays, LayerCap, MacroProduct, TILE_SAMPLES, TerrainTiles,
     TileCoord, TileProduct, sample_meters,
 };
-use sf_world::WorldspaceId;
+use ol_world::WorldspaceId;
 
 /// The land: waves (height m, length m, direction in radians, phase), their heights times `relief`.
 pub struct Land {

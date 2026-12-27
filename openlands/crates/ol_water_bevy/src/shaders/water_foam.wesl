@@ -1,5 +1,5 @@
 // The foam of every water (water-river-flow.md RF-4, FO-1): an amount cuts a foam texture. Thin foam is holes, then threads, then
-// gone, never a fade; old foam is the same texture blurred. Twins of the cut: `sf_water::foam_pattern`.
+// gone, never a fade; old foam is the same texture blurred. Twins of the cut: `ol_water::foam_pattern`.
 // After Crest (MIT) through bevy-aqua 98d755f `bevy-aqua-foam/src/shade.wgsl:137-232` (MIT OR Apache-2.0: cut, bubble layer) and
 // ocean-renderer-godot-csharp bea668b `foam_composite.gdshaderinc:23-125` (MIT: hex tiling after Mikkelsen 2022, age as blur).
 import package::shaders::water_common::WaterParams;
@@ -36,7 +36,7 @@ fn foam_copy(p: WaterParams, tex: texture_2d<f32>, s: sampler, uv: vec2<f32>, v:
     let tiles = p.foam_look.y;
     let centre = vec2((f32(v.x) + 0.5 * f32(v.y)) / f32(across), f32(v.y) / f32(2 * pairs)) * tiles;
     let t = textureSampleGrad(tex, s, rot * (uv - centre) + start, rot * dx, rot * dy).xyz;
-    // (`sf_water::foam_pattern::FOAM_SLOPE_RANGE`.)
+    // (`ol_water::foam_pattern::FOAM_SLOPE_RANGE`.)
     return vec3(t.x, transpose(rot) * ((t.yz - 127.5 / 255.0) * 128.0));
 }
 
@@ -57,14 +57,14 @@ fn foam_tiles(p: WaterParams, tex: texture_2d<f32>, s: sampler, at: vec2<f32>, d
     return w.x * foam_copy(p, tex, s, uv, base + vec2(i, i), dx, dy) + w.y * foam_copy(p, tex, s, uv, base + vec2(i, 1 - i), dx, dy) + w.z * foam_copy(p, tex, s, uv, base + vec2(1 - i, i), dx, dy);
 }
 
-// Twin `sf_water::foam_pattern::cut`.
+// Twin `ol_water::foam_pattern::cut`.
 fn foam_cut(pattern: f32, amount: f32, soft: f32) -> f32 {
     let t = 1.0 + soft - (1.0 + 2.0 * soft) * saturate(amount);
     return smoothstep(t - soft, t + soft, pattern);
 }
 
 // How thick the foam stands where it covers: 0 at the edge of its holes, 1 at the picture's brightest ridges. Twin
-// `sf_water::foam_pattern::thickness`.
+// `ol_water::foam_pattern::thickness`.
 fn foam_thick(pattern: f32, amount: f32) -> f32 {
     return saturate((pattern - 1.0 + amount) / max(amount, 1e-3));
 }
@@ -120,9 +120,9 @@ fn foam_past_window(amount: f32, window: f32) -> f32 {
 
 // ---- RayEngine's foam (FO-3, `water.foam.style` rayengine; owner 2026-12-18). Ported from RayEngine (Apache-2.0) fee796c
 // `shaders/surface/Waves.hlsli:68-154`, `shaders/water/Foam.h:93-121`, `shaders/surface/Ocean.hlsli:510-522`; twins in
-// `sf_water::rayengine_foam` (see there for what we changed: lattices wrap at the 1024 m noise period, integer hash for the lace).
+// `ol_water::rayengine_foam` (see there for what we changed: lattices wrap at the 1024 m noise period, integer hash for the lace).
 
-// The most foam a place holds, 1 = covered (`sf_water::rayengine_foam::FOAM_MOST`).
+// The most foam a place holds, 1 = covered (`ol_water::rayengine_foam::FOAM_MOST`).
 const RE_FOAM_MOST: f32 = 4.0;
 // Aerated water's extinction per metre (`WHITEWATER_EXTINCTION`).
 const RE_WHITEWATER_EXTINCTION: f32 = 60.0;

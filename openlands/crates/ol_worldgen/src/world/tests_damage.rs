@@ -1,6 +1,6 @@
-//! Broken world files (`sf_damage`): the text of a made-up world, its geology, cover, ground, plants and bridges.
+//! Broken world files (`ol_damage`): the text of a made-up world, its geology, cover, ground, plants and bridges.
 
-use sf_damage::Broken;
+use ol_damage::Broken;
 
 use super::recipe::WorldRecipe;
 use super::{cover::CoverFile, materials::MaterialsFile};
@@ -9,7 +9,7 @@ use crate::geology::GeologyTable;
 use crate::scatter_species::SpeciesFile;
 
 fn shipped(name: &str) -> String {
-    std::fs::read_to_string(sf_base::FRAMEWORK.dir().unwrap().join("framework/worldgen").join(name)).unwrap()
+    std::fs::read_to_string(ol_base::FRAMEWORK.dir().unwrap().join("framework/worldgen").join(name)).unwrap()
 }
 
 fn read<T>(bytes: &[u8], parse: impl Fn(&str) -> crate::Result<T>) -> Result<T, String> {
@@ -21,7 +21,7 @@ fn broken(name: &'static str, (cases, seed): (u64, u64)) -> Broken {
 }
 
 fn recipe(run: (u64, u64)) {
-    broken("sf_worldgen: world", run).text(&shipped("worlds/skerry_sound.world.toml"), |b| {
+    broken("ol_worldgen: world", run).text(&shipped("worlds/skerry_sound.world.toml"), |b| {
         let r = read(b, WorldRecipe::parse_toml)?;
         let [w, h] = r.dims();
         assert!(w * h <= 1 << 26 && r.spacing_m.is_finite() && r.ridge.iter().all(|s| s.width_m > 0.0) && r.bed.iter().all(|b| b.cliff_m > 0.0));
@@ -30,14 +30,14 @@ fn recipe(run: (u64, u64)) {
 }
 
 fn tables(run: (u64, u64)) {
-    broken("sf_worldgen: geology", run).text(&shipped("worlds/skerry_sound.geology.toml"), |b| read(b, GeologyTable::from_toml)?.declared().map(drop).map_err(|e| e.to_string()));
-    broken("sf_worldgen: cover", run).text(&shipped("worlds/skerry_sound.cover.toml"), |b| read(b, CoverFile::parse_toml).map(drop));
-    broken("sf_worldgen: materials", run).text(&shipped("worlds/skerry_sound.materials.toml"), |b| read(b, MaterialsFile::parse_toml).map(drop));
-    broken("sf_worldgen: bridges", run).text(&shipped("bridges.toml"), |b| read(b, BridgesFile::parse_toml).map(drop));
+    broken("ol_worldgen: geology", run).text(&shipped("worlds/skerry_sound.geology.toml"), |b| read(b, GeologyTable::from_toml)?.declared().map(drop).map_err(|e| e.to_string()));
+    broken("ol_worldgen: cover", run).text(&shipped("worlds/skerry_sound.cover.toml"), |b| read(b, CoverFile::parse_toml).map(drop));
+    broken("ol_worldgen: materials", run).text(&shipped("worlds/skerry_sound.materials.toml"), |b| read(b, MaterialsFile::parse_toml).map(drop));
+    broken("ol_worldgen: bridges", run).text(&shipped("bridges.toml"), |b| read(b, BridgesFile::parse_toml).map(drop));
 }
 
 fn species(run: (u64, u64)) {
-    broken("sf_worldgen: species", run).text(&shipped("worlds/skerry_sound.species.toml"), |b| read(b, SpeciesFile::parse_toml).map(drop));
+    broken("ol_worldgen: species", run).text(&shipped("worlds/skerry_sound.species.toml"), |b| read(b, SpeciesFile::parse_toml).map(drop));
 }
 
 #[test]

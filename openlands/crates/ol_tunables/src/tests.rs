@@ -304,7 +304,7 @@ fn dump_is_stable_and_sorted() {
         row.location
             .as_deref()
             .unwrap()
-            .contains("sf_tunables/src/tests.rs:")
+            .contains("ol_tunables/src/tests.rs:")
     );
     assert_eq!(a.guesses(), 4);
     let md = a.dump_markdown();

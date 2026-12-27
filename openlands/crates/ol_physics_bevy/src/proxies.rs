@@ -12,7 +12,7 @@
 //! - [`ShapeSystems::Sync`] (`FixedUpdate`, before the step, one pass over every set): each proxy's kinematic target
 //!   for the step's end is its last written pose extrapolated by its velocity to the step's time (the capsule's AN-7
 //!   rule: poses come at frame rate, steps at 60 Hz). The kinematic velocity this gives is what
-//!   `sf_physics::impact_impulse` subtracts, so a limb swinging into a resting ball is no hit.
+//!   `ol_physics::impact_impulse` subtracts, so a limb swinging into a resting ball is no hit.
 //! - After each step: one impact per (incoming body, character) per step, the strongest (a ball touching forearm and
 //!   chest at once pushes once); every new contact start is a new impact, so rapid balls each count.
 //! - Counters (S0): [`ProxyStats`] per frame, [`ShapeWindow`] per second (the host's `shapes:` log line) and the
@@ -29,13 +29,13 @@ use bevy_app::{App, First, FixedUpdate, Update};
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
 use bevy_time::Time;
-use sf_coords::WorldTransform;
-use sf_physics::{BodyDesc, BodyId, BodyKind, Layer, PhysicsEvent, ShapeRef};
-use sf_ragdoll::ShapeSet;
-use sf_world::WorldspaceId;
+use ol_coords::WorldTransform;
+use ol_physics::{BodyDesc, BodyId, BodyKind, Layer, PhysicsEvent, ShapeRef};
+use ol_ragdoll::ShapeSet;
+use ol_world::WorldspaceId;
 
-use sf_diag_bevy::DiagCounters;
-use sf_diag_bevy::sf_diag::unit;
+use ol_diag_bevy::DiagCounters;
+use ol_diag_bevy::ol_diag::unit;
 
 use crate::character::{CharacterPhysics, ImpactOnCharacter};
 use crate::{Physics, PhysicsEvents, PhysicsSystems};

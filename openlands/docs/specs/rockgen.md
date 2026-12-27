@@ -1,8 +1,8 @@
-# Rock generation (`sf_rockgen`: boulders, cliff bands, cave mouths, hero formations)
+# Rock generation (`ol_rockgen`: boulders, cliff bands, cave mouths, hero formations)
 
 Status: **spec agreed for slice RG-1** (owner approved the system 2026-11-22: procedural rocks, cliffs, caves and rock
 formations as meshes on top of the heightfield, without Houdini). Built: RG-1 (Bevy-free boulder generator), RG-3 (viewer + material; ahead of RG-2 at the owner's request, 2026-11-22). RG-9 rock typology per geology unit and weathering regime (2026-11-27, "(e) Typology"): 9a-9g, 9j built, the rest specced.
-Crates: `sf_rockgen` (Bevy-free core, this spec), `sf_rockgen_bevy` (RG-3: meshes, LODs, material; stream-in
+Crates: `ol_rockgen` (Bevy-free core, this spec), `ol_rockgen_bevy` (RG-3: meshes, LODs, material; stream-in
 tasks at RG-6). Game side (rock types, texture choices, where caves open): `mw_worldgen` adapter, later. Ledger:
 `docs/ledger/worldgen.md` (rockgen lines start `RG-`). ROADMAP: Phase 4 World generation lane, line "Rock generation".
 
@@ -11,7 +11,7 @@ tasks at RG-6). Game side (rock types, texture choices, where caves open): `mw_w
 > mouths) is a mesh made from a **signed distance field (SDF)** and meshed with **surface nets**, all from a seed and
 > a declared parameter set, so any peer regenerates the same rock. Four products: (a) **boulders** (a convex block
 > from joint-set slabs and random chip planes, smooth-max rounded, noise weathered; a few variant libraries per
-> rock type, instanced by the `sf_worldgen` scatter); (b) **cliff bands** (a 3D volume per ~32 m chunk around steep
+> rock type, instanced by the `ol_worldgen` scatter); (b) **cliff bands** (a 3D volume per ~32 m chunk around steep
 > heightfield bands: the terrain surface plus strata of varying hardness, joint planes and talus; meshed only within
 > ~1.5 km); (c) **cave mouths** (capsule tunnels carved into the band, terrain hole + collar mesh); (d) **hero
 > formations** (arches, sea stacks, basalt columns, hoodoos, dikes). LOD by `meshopt`, collision by `parry3d`,
@@ -27,20 +27,20 @@ The 10x generated worlds (`worldgen.md`) have steep land shown only as heightfie
 they become giant smooth blobs (ledger 2026-11-19, research `../research/terrain-sharp-features-2026-11-19.md` §4).
 This system supplies the mesh layer of that research's step 4: rock that breaks the way rock breaks (along joint sets
 and bedding), in sizes that follow a power law, with the vertical and overhanging faces no heightfield can carry.
-Not in scope: the heightfield's own sharp passes (`sf_worldgen::cliffs`, the detail function), interiors (a game's
+Not in scope: the heightfield's own sharp passes (`ol_worldgen::cliffs`, the detail function), interiors (a game's
 caves behind doors stay its interior cells).
 
 ## Constraints (CONTRIBUTING applied)
 
-- **Framework/game split.** `sf_rockgen` knows SDFs, rock classes as numbers, masks and seeds; it never names a
+- **Framework/game split.** `ol_rockgen` knows SDFs, rock classes as numbers, masks and seeds; it never names a
   game, a texture or a region. Rock types ("basalt", "ash tuff"), their parameters, texture picks and cave-mouth
   sites are adapter data (`mw_worldgen`, RG-A1).
 - **Net-ready.** Every product is a pure function of (seed, parameters, inputs): counter-hash noise (splitmix64), no
   global RNG, no thread-count dependence, no float reductions in thread order. Collision geometry is derived from
   the same mesh, so its shape parameters are `Net::Gameplay` tunables; LOD and quality values are presentation.
-- **No hardcoded tunables.** Every size, ratio, count and resolution is a `sf_tunables` `Def` with unit, range and
-  source (`tunables.md`); slice RG-1's are in `sf_rockgen::boulder::tunables` (`rockgen.boulder.*`).
-- **Compile time.** The core is Bevy-free (hakari `final-excludes`), depends only on `sf_tunables`, `meshopt`
+- **No hardcoded tunables.** Every size, ratio, count and resolution is a `ol_tunables` `Def` with unit, range and
+  source (`tunables.md`); slice RG-1's are in `ol_rockgen::boulder::tunables` (`rockgen.boulder.*`).
+- **Compile time.** The core is Bevy-free (hakari `final-excludes`), depends only on `ol_tunables`, `meshopt`
   (already in the tree) and `fast-surface-nets`; `parry3d` joins only behind a `collision` feature (RG-2).
 - **Speed first.** Frame cost is draws + triangles (instancing, LOD, culling); generation runs off the main thread
   and never inside a frame.
@@ -49,10 +49,10 @@ caves behind doors stay its interior cells).
 
 **Bevy 0.20 native (V, `bevy_mesh-0.20.0`, `bevy_pbr-0.20.0`, `bevy_tasks-0.20.1` in the registry).**
 - Meshes: `bevy_mesh::Mesh::new` + `with_inserted_attribute` / `insert_indices`, `compute_smooth_normals`,
-  `generate_tangents` (mikktspace; not needed: triplanar). The core emits plain arrays; `sf_rockgen_bevy` wraps
+  `generate_tangents` (mikktspace; not needed: triplanar). The core emits plain arrays; `ol_rockgen_bevy` wraps
   them in a `Mesh` with `RenderAssetUsages::RENDER_WORLD` only (no CPU copy kept after upload).
 - Background work: `bevy_tasks::AsyncComputeTaskPool::get().spawn(..)` + `poll_once`, the pattern
-  `sf_terrain_bevy/src/far_map.rs:170` already uses. Cliff-chunk generation uses the same.
+  `ol_terrain_bevy/src/far_map.rs:170` already uses. Cliff-chunk generation uses the same.
 - Virtual geometry: `bevy_pbr` feature `meshlet` / `meshlet_processor` (`MeshletMesh::from_mesh`, built on
   meshopt + METIS) exists but requires `TEXTURE_INT64_ATOMIC`, `SHADER_INT64`, `SUBGROUP` and more
   (`meshlet/mod.rs:120`), renders through its own material path (no `ExtendMaterial` triplanar shader of ours) and
@@ -69,7 +69,7 @@ caves behind doors stay its interior cells).
 | `saft` | 0.34.1 (2024-02), MIT/Apache (Embark) | `src/lib.rs`, `marching_cubes.rs`: SDF graph compiler + interpreter, marching cubes | Rejected: no release since 2024, `macaw 0.19` (old glam), graph language would have to host our hash noise. Its primitive set is the standard one we write as plain Rust. |
 | `fidget` / `fidget-mesh` | 0.5.1 (2026-09), MPL-2.0 (unmodified only) | `fidget-mesh/src/lib.rs`: Manifold Dual Contouring (Schaefer 2007), watertight, keeps sharp edges | Not for RG-1: shapes must be expression trees with interval evaluation (our counter-hash noise doesn't map), heavy deps (`nalgebra`, JIT). **Candidate for hero formations** (RG-8) where sharp crisp edges matter and the field is plain CSG. |
 | `isosurface` | 0.0.4 stable / 0.1.0-alpha.0 (2021), Apache-2.0 | crate root: MC, extended MC, dual contouring over octrees | Rejected: unmaintained alpha, old glam. |
-| `meshopt` | 0.6.2, MIT/Apache (in `Cargo.lock`) | `src/simplify.rs`: `simplify` (topology-preserving, `LockBorder`, `ErrorAbsolute`, `Prune`), `optimize_vertex_cache`, `optimize_vertex_fetch` | **Adopted** for the LOD chain; same use as `sf_lod/src/cluster.rs:103-150`. |
+| `meshopt` | 0.6.2, MIT/Apache (in `Cargo.lock`) | `src/simplify.rs`: `simplify` (topology-preserving, `LockBorder`, `ErrorAbsolute`, `Prune`), `optimize_vertex_cache`, `optimize_vertex_fetch` | **Adopted** for the LOD chain; same use as `ol_lod/src/cluster.rs:103-150`. |
 | `parry3d` | 0.31.1, Apache-2.0 (in `Cargo.lock`) | `shape/shared_shape.rs:500` `convex_decomposition(_with_params)` (V-HACD), `convex_hull3`, `TriMesh` | **Adopted** (RG-2): one convex hull per boulder (it is convex before weathering), trimesh for cliff chunks near the player, V-HACD only for hero formations. |
 
 **Meshing method.** Surface nets (dual, one vertex per cell) over marching cubes: fewer, better-shaped triangles and
@@ -93,7 +93,7 @@ procedural rock. Prior Scrib projects: none.
 | Who | What they do | Here |
 |---|---|---|
 | Far Cry 5 (Carrier, GDC 2018 "Procedural World Generation of Far Cry 5"; HIVE 2018) | Houdini tool set in the world editor generates cliffs, biomes, rivers; results are baked into the world data (V: talk list on SideFX / Game Developer; cliff algorithm U: cliff rock geometry along slope-detected bands, art-kit textures) | Same input (slope bands from the heightfield), no Houdini: SDF band volumes in Rust; generated at stream-in instead of stored (below). |
-| Horizon Zero Dawn (van Muijden, GDC 2017) | GPU procedural placement of authored rock/plant assets from density maps × terrain attributes, per tile, deterministic (V, research §4) | Already `sf_worldgen::scatter` (WG-X5); RG adds the assets it places and size classes. |
+| Horizon Zero Dawn (van Muijden, GDC 2017) | GPU procedural placement of authored rock/plant assets from density maps × terrain attributes, per tile, deterministic (V, research §4) | Already `ol_worldgen::scatter` (WG-X5); RG adds the assets it places and size classes. |
 | No Man's Sky (McKendrick, GDC 2017, U) | Voxel density fields generated per region on worker threads at stream-in, polygonised at runtime (dual contouring family), deterministic from seed | Cliff bands and cave mouths: same runtime-generation model, bounded to steep bands near the player. |
 | Astroneer (U), Dreams (Evans, SIGGRAPH 2015, U) | SDF/voxel edits meshed at runtime (MC variant), SDF CSG with smooth blends | Smooth-min / smooth-max CSG for rounding (Quilez polynomial smin). |
 | Paris et al. 2019 "Terrain amplification with implicit 3D features" (TOG, hal-02273097; U, abstract level) | Heightfield turned into an implicit field, sparse 3D primitives (arches, overhangs, caves) blended in a construction tree, placed from geological rules | Exactly our cliff-band field (heightfield SDF ⊕ strata ⊕ features), restricted to bands so the heightfield stays the renderer elsewhere. |
@@ -160,11 +160,11 @@ truncated power law per class (RG-A1 data): 0.3-1 m (below ~1 m prefer the terra
 
 **Collision (RG-2).** One convex hull (`parry3d` `ConvexPolyhedron` from the lowest LOD's points): the block is
 convex before weathering, so a hull is the standard simple collision (UE "auto convex" / simple collision).
-`sf_nav_recast` builds the navmesh from colliders, so rocks enter navigation with no extra path.
+`ol_nav_recast` builds the navmesh from colliders, so rocks enter navigation with no extra path.
 
 ### (b) Cliff bands (RG-5, RG-6)
 
-Where the heightfield is steep (slope above `rockgen.cliff.slope_deg`, ~45°, or `sf_worldgen::cliffs`'
+Where the heightfield is steep (slope above `rockgen.cliff.slope_deg`, ~45°, or `ol_worldgen::cliffs`'
 `cliff_mask.f32` above a threshold), dilated by a margin, the world is divided into **32 m chunks** (tunable) whose
 SDF is:
 
@@ -206,12 +206,12 @@ Manifold Dual Contouring is the candidate mesher if crisp edges are wanted here.
 ### Materials
 
 World-space triplanar with the terrain's hex tiling (Mikkelsen 2022), reusing `sample_layer_triplanar` and the
-`hex_*` functions of `sf_terrain_bevy/src/shaders/surface.wesl` as a shared WESL module (moved, not copied, in RG-3b; RG-3 ships a named scaffold copy, "As built"),
+`hex_*` functions of `ol_terrain_bevy/src/shaders/surface.wesl` as a shared WESL module (moved, not copied, in RG-3b; RG-3 ships a named scaffold copy, "As built"),
 so rock meshes need **no UV unwrap** and texel density matches the terrain. Per rock class: one albedo + normal/height
 + ORM layer from the mods' texture layers. Inputs are the owner's PBR packs mounted as mods under
-`%LOCALAPPDATA%/bevyrrowind/mods`: `mvr-pbr` (MVR PBR v2), `tamrielic-pbr-west-gash`, and `saintj-pbr` ("saintj":
+`%LOCALAPPDATA%/scrib/mods`: `mvr-pbr` (MVR PBR v2), `tamrielic-pbr-west-gash`, and `saintj-pbr` ("saintj":
 `textures PBR/saintj PBR version`, 334 ground files, loads after MVR; e.g. `tx_ac_rock_01`, `tx_ashland_rock_03`,
-`tx_bc_rock_01` with `_nh` / `_spec` / `_diffusespec`), all Wareya conventions (`bevyrrowind/docs/specs/
+`tx_bc_rock_01` with `_nh` / `_spec` / `_diffusespec`), all Wareya conventions (`scrib/docs/specs/
 textures-adapter.md` §7). Which layer per rock type is adapter data; the framework takes layer ids.
 Cheap extras from the SDF itself, baked into vertex colour: cavity (SDF ambient-occlusion estimate) and strata
 index (for per-layer tint), no extra textures.
@@ -220,7 +220,7 @@ index (for per-layer tint), no extra textures.
 
 | Product | When | Why |
 |---|---|---|
-| Boulder libraries | **Bake** (`sf_bake` product, key = params hash + seed), one-time, seconds | Small, fixed count, reused by thousands of instances; collision hulls precomputed with them. |
+| Boulder libraries | **Bake** (`ol_bake` product, key = params hash + seed), one-time, seconds | Small, fixed count, reused by thousands of instances; collision hulls precomputed with them. |
 | Cliff-band chunks, cave mouths | **Stream-in**, deterministic, on `AsyncComputeTaskPool` workers; in-memory LRU, nothing on disk | Storage and bake time scale with world area (10x Vvardenfell: ~50-75 km² of steep land ≈ 60 k chunks ≈ 4-5 min on 8 threads and GBs of meshes, past the few-minutes bake rule); runtime cost is bounded by the ring (~600 chunks resident within 1.5 km, a few new per second at sprint), each ~30-60 ms on a worker. Same model as the terrain's runtime detail fill and No Man's Sky. "Nothing bakes during play" holds: no step blocks play, generation is streaming work with a per-frame upload budget. |
 | Hero formations | **Bake** | A handful; V-HACD collision is slow (100s of ms). |
 
@@ -230,14 +230,14 @@ late chunk shows the heightfield (which is always there) instead of a hole.
 
 ### Interfaces
 
-- **Scatter** (`sf_worldgen::scatter`, `Species { size_m, group }`): a rock species gains `class: ClassId` and a size
+- **Scatter** (`ol_worldgen::scatter`, `Species { size_m, group }`): a rock species gains `class: ClassId` and a size
   law (b exponent, d_min, d_max); a placement's `(seed, scale)` selects `(variant, scale)` from the class library.
   Talus fans (density below a steep face along the fall line) are a scatter rule fed by the cliff mask
   (specced: `worldgen-scatter.md` Rocks, WG-E3b).
-- **Cliff mask** (`sf_worldgen::cliffs`, `cliff_mask.f32`): read by the band finder alongside slope; the same mask
+- **Cliff mask** (`ol_worldgen::cliffs`, `cliff_mask.f32`): read by the band finder alongside slope; the same mask
   drives `P_CLIFF` in the terrain shader, so mesh bands and shaded rock agree.
-- **Heights**: the CPU twin of the runtime height function (`sf_worldgen::tiles`), never a different height source.
-- **Physics / nav**: `parry3d` shapes handed to `sf_physics` statics; navmesh through colliders.
+- **Heights**: the CPU twin of the runtime height function (`ol_worldgen::tiles`), never a different height source.
+- **Physics / nav**: `parry3d` shapes handed to `ol_physics` statics; navmesh through colliders.
 
 ### (e) Typology: classes per geology unit and weathering regime (RG-9, specced 2026-11-27)
 
@@ -249,7 +249,7 @@ a material layer, not geometry. Of 31 natural forms, 18 are data over today's pa
 recipe, 2 are material and 3 are not rock meshes (landforms, caves, scatter density: T§5).
 
 **Reuse check.** Bevy 0.20: no rock vocabulary; `StandardMaterial` has no layer blend, so the cover is a branch of
-our own `rock.wesl` (already a custom triplanar material, `sf_rockgen_bevy/src/material.rs`). Crates: none ships rock
+our own `rock.wesl` (already a custom triplanar material, `ol_rockgen_bevy/src/material.rs`). Crates: none ships rock
 presets or a geology-to-asset map (T§4 found none; RG-1 reuse check above). Our own: `classes.rs` presets are Rust
 consts with fn overrides (V, `classes.rs:23-42`), so an adapter cannot add one as data; RG-9a moves them to data
 (the `scatter_species.rs` TOML pattern). Pits already subtract spheres from the solid (`sdf.rs:112-124`, smooth max),
@@ -278,13 +278,13 @@ rainforest, rainforest). Regime effects, the adapter's choice of entries and cov
 | temperate | rounded variants (`block`, `cobble`) | as the unit | moss on tops and in shade, lichen in the open |
 | wet | rounded corestones, few fresh blocks | `field_stone_per_ha` down (rock buried) | heavy moss, darker |
 
-**Cover assets** (checked 2026-11-27 in Bevyrrowind's three mounted packs and the source game's master file): moss has
+**Cover assets** (checked 2026-11-27 in Scrib's three mounted packs and the source game's master file): moss has
 a tiling layer (`tx_bc_moss*`, a landscape texture record there); the lichen files are inventory icons, not tiling
 layers, and no pack has varnish or dust. So a cover is a mask (RG-9i) with a colour and an **optional** texture layer:
 moss textured; lichen, varnish and dust tint-only until a pack brings layers. No row waits on an asset.
 
-**Classes per unit** (generic class names; unit names are the adapter's, here Bevyrrowind's six units of
-`bevyrrowind/worldgen/geology.toml`, T§2; `outcrop = false` units have no outcrop context, V):
+**Classes per unit** (generic class names; unit names are the adapter's, here Scrib's six units of
+`scrib/worldgen/geology.toml`, T§2; `outcrop = false` units have no outcrop context, V):
 
 | Unit | talus | outcrop | field | Hero (RG-8) |
 |---|---|---|---|---|
@@ -325,11 +325,11 @@ the batch (it is a field of the per-instance `MeshUniform`, `vendor/bevy_pbr/src
 `:1261-1275`, V); LOD is one entity per level with `VisibilityRange`
 (dithered crossfade, V); there is no instance-list component outside our vendored `gpu_instance_batch` (V), so shared
 handles are the native path. Framework: `PlacementClass::Custom(u16)` is "Content-pack defined"
-(`sf_world/src/placement.rs:77-78`, V) and `PlacementSpawners` maps a class to a `PlacementSpawner` with
-`needs_model` (`sf_world_bevy/src/spawn.rs:105-123`, V): the streamed index, pages, rings, R0 activation and the physics
-hook (`sf_physics_bevy/src/stream.rs:500-517`, V) all come for free. Cooking variants into `mesh.cook` (research
+(`ol_world/src/placement.rs:77-78`, V) and `PlacementSpawners` maps a class to a `PlacementSpawner` with
+`needs_model` (`ol_world_bevy/src/spawn.rs:105-123`, V): the streamed index, pages, rings, R0 activation and the physics
+hook (`ol_physics_bevy/src/stream.rs:500-517`, V) all come for free. Cooking variants into `mesh.cook` (research
 option A) would lose the approved UV-less triplanar `RockMaterial` (`ModelTemplate` parts are `StandardMaterial`,
-`spawn.rs:38-54`, V); a second rock streamer (option C) would duplicate `sf_world_bevy`. Crates: none needed beyond
+`spawn.rs:38-54`, V); a second rock streamer (option C) would duplicate `ol_world_bevy`. Crates: none needed beyond
 Bevy's batching (not surveyed further, U).
 
 **Industry comparison (U unless marked).** UE PCG's Static Mesh Spawner emits (mesh, transform) instances per
@@ -343,17 +343,17 @@ their ring with the dithered end band.
 
 **Design.**
 
-1. **Libraries, loaded once.** `sf_rockgen::placed::Libraries` (Bevy-free): class name -> decoded `Library`
+1. **Libraries, loaded once.** `ol_rockgen::placed::Libraries` (Bevy-free): class name -> decoded `Library`
    (`bake::decode` of each `rockgen.library` product the boot bake made, `mw_boot_bevy/src/bake.rs:287-297`), read
    once by the app and shared as `Arc<Libraries>` by the content builder, the spawner and the physics shape source.
 2. **Id scheme.** A library variant's model id is the `VfsPath` `rockgen/<class>/<index>` (`model_id` /
    `parse_model_id`). It is never mounted: the spawner's `needs_model` is false (no `mesh.cook` load) and the shape
    source matches the `rockgen/` prefix before the bake lookup. Class names are lowercase ASCII without separators
-   (`sf_rockgen/src/classes.rs` names), so `VfsPath::new` (lowercases, `/` joins, `sf_vfs/src/path.rs`) keeps them.
+   (`ol_rockgen/src/classes.rs` names), so `VfsPath::new` (lowercases, `/` joins, `ol_vfs/src/path.rs`) keeps them.
 3. **Resolution at content build, not at spawn.** `Libraries::resolve(class, variant_hash, size_mark_m, sink)` ->
    `Resolved { index, scale, lift_m }`: `index = variant_hash mod variants.len()` (the scatter's documented contract,
-   `sf_worldgen/src/scatter_rocks.rs:506`), `scale = Library::scale_for(size_mark_m)` (mark / reference size, both the
-   longest LOD0 side), `lift_m = (0.5 - sink) x bounds.extent().z x scale` (sf_rockgen's +Z is the short axis and the
+   `ol_worldgen/src/scatter_rocks.rs:506`), `scale = Library::scale_for(size_mark_m)` (mark / reference size, both the
+   longest LOD0 side), `lift_m = (0.5 - sink) x bounds.extent().z x scale` (ol_rockgen's +Z is the short axis and the
    mesh is centred, `boulder.rs:6-7, 305`; the rock lab seats rocks the same way, `level/rock_lab.rs:381-385`). The
    placement's position moves by `lift_m` along its rotated up (+Y), its scale becomes `splat(scale)`. Unknown class
    or an empty library: the rock is dropped and counted in the summary line. `Library::pick(seed)` (`library.rs:125`,
@@ -365,18 +365,18 @@ their ring with the dithered end band.
    (`worldgen.rs:101-108`). Regime is dropped until the cover (RG-9i) needs it (then it enters the id or the material
    key, decided there). Memory: ~130 B per placement, ~215 MB on x10s beside the 20.8 M flora placements (+8 %). That
    inline size holds only if the strings are shared: `RecordRef::new` and `VfsPath::new` each allocate an `Arc<str>`
-   (`sf_world/src/records.rs:101-107`, `sf_vfs/src/path.rs:11`), so the builder makes one `RecordRef` per class and one
+   (`ol_world/src/records.rs:101-107`, `ol_vfs/src/path.rs:11`), so the builder makes one `RecordRef` per class and one
    `VfsPath` per (class, index) and clones them (a refcount), never one per rock.
-5. **Bounds for the index.** `WorldgenContent` gains `models: HashMap<VfsPath, sf_world::ModelInfo>` (`min`, `max`,
-   `bytes`, `lod_distance`: `sf_world/src/index.rs:27-34`, not `sf_model::ModelInfo`): per used id the variant's
-   LOD0 bounds in the engine frame (`[x, y, z] -> [x, z, -y]`, as `rock_mesh`, `sf_rockgen_bevy/src/lib.rs:140-141`),
+5. **Bounds for the index.** `WorldgenContent` gains `models: HashMap<VfsPath, ol_world::ModelInfo>` (`min`, `max`,
+   `bytes`, `lod_distance`: `ol_world/src/index.rs:27-34`, not `ol_model::ModelInfo`): per used id the variant's
+   LOD0 bounds in the engine frame (`[x, y, z] -> [x, z, -y]`, as `rock_mesh`, `ol_rockgen_bevy/src/lib.rs:140-141`),
    `bytes 0` (meshes are shared and resident for the session; the per-placement overhead covers the entity),
    `lod_distance 0` (no limit known: the ring end and size culling decide). `worldgen.rs` `add` (`:204-215`) looks up
    these before the bake's `model_infos`, so library rocks index with real extents, not as points.
-6. **Spawner** (`sf_rockgen_bevy::RockSpawner`, framework): holds per (class, index) the LOD mesh handles (built once
+6. **Spawner** (`ol_rockgen_bevy::RockSpawner`, framework): holds per (class, index) the LOD mesh handles (built once
    from the libraries with `rock_mesh`), per class one `RockMaterial` handle per LOD (plus a default set), and
    `RockLodSettings`. `spawn`: parse the id; a root under `cx.parent` with `cx.local`; children `lod_bundles` with
-   ranges `lod_ranges(reference size x scale, levels, settings)` (`sf_rockgen_bevy/src/lib.rs:189`; its last level is
+   ranges `lod_ranges(reference size x scale, levels, settings)` (`ol_rockgen_bevy/src/lib.rs:189`; its last level is
    open-ended) whose last level is ended by `chain_ranges`' rule (`spawn.rs:351-365`): with `cx.end_band > 0` its end
    margin is `[max_distance, max_distance + end_band]`, else it ends at `cx.max_distance` (already size-culled:
    `SpawnCx::end`, `spawn.rs:76-86`). Every range goes through `shared_range` (`spawn.rs:407-427`: Bevy's 65535 range
@@ -388,7 +388,7 @@ their ring with the dithered end band.
    Same shadow behaviour as the statics (casters by default). The LOD switch law stays `size x lod1_distance x
    growth^k` (owner-approved in the rock lab; distance proportional to size = a constant projected size, the screen-size
    rule UE uses).
-7. **Materials (adapter).** `bevyrrowind/worldgen/rock_textures.toml`: `default` texture and per-class rows (initial
+7. **Materials (adapter).** `scrib/worldgen/rock_textures.toml`: `default` texture and per-class rows (initial
    default `textures/tx_rock_wg_01.dds`, the rock lab's first, `level/rock_lab.rs:41-45`), built per class and LOD with
    the rock lab's path (`cooked_material_with` + `RockTextures::from_standard`, tiling = the terrain's texel repeat),
    factored out of `rock_lab.rs` so both use one builder. Per geology unit textures (basalt vs tuff) need the unit on
@@ -396,13 +396,13 @@ their ring with the dithered end band.
 8. **Collision.** `ROCK_LIBRARY` joins `mw_world::source::MOVER_SOLID` (`source.rs:31-32`), the one list the physics
    hook (`hook_physics(.., MOVER_SOLID)`, `mw_walkers_bevy/src/physics.rs:688-693`) and the navmesh filter
    (`mw_bake::nav::is_solid`, `nav.rs:141-144`) share, never a second list. The game's `ShapeLoader` (the
-   `PhysicsShapeSource` closure, `physics.rs:102-107`; type `sf_physics_bevy/src/stream.rs:53`) answers `rockgen/` ids
+   `PhysicsShapeSource` closure, `physics.rs:102-107`; type `ol_physics_bevy/src/stream.rs:53`) answers `rockgen/` ids
    with the variant `Hull` as a `CollisionMesh` (points axis-converted as the mesh; the conversion is a proper rotation,
    so the outward winding holds; `SurfaceId::DEFAULT` until the adapter names a stone surface) -> `StaticShape` (parry
    `TriMesh`). The generated world has no nav bake yet; when it gets one, its geometry source must answer `rockgen/`
    ids the same way, or `is_solid` rocks add no geometry (the rule for an empty `collision.cook`). **Scaled copies.**
    The hook scales a mesh by a cached copy per exact scale (`stream.rs:650-660`; `MeshShape.scaled`,
-   `sf_physics/src/shape.rs:30, 80-95`: a `Vec` searched linearly, keyed by the scale's bits, never evicted). Pack
+   `ol_physics/src/shape.rs:30, 80-95`: a `Vec` searched linearly, keyed by the scale's bits, never evicted). Pack
    statics reuse a few scales; library rocks have a continuous scale, so every rock ever activated would leave one copy
    for the session. RG-P5b therefore prunes the cache: a copy no body holds (its `SharedShape` strong count back to the
    cache's own) is dropped when its body is removed, so the cache is bounded by the live R0 bodies. Industry: PhysX
@@ -432,19 +432,19 @@ leaves today's meshes bitwise unchanged (the rows' tests).
 
 ## Build plan
 
-One deliverable + test per slice. IDs `RG-*`; visual checks in `bevyrrowind/docs/visual-checks/worldgen.md`.
+One deliverable + test per slice. IDs `RG-*`; visual checks in `scrib/docs/visual-checks/worldgen.md`.
 **Order (owner 2026-11-22):** finish the normal rocks and their placement first (RG-4 fixes, RG-2 library + collision,
 rock placement: scree fans below faces instead of rocks in lines along them); cliff bands (RG-5, RG-6) come later.
 
-- **RG-1 (built 2026-11-22): boulder generator.** `sf_rockgen::boulder`: SDF (joint-set block, chips, smooth max,
+- **RG-1 (built 2026-11-22): boulder generator.** `ol_rockgen::boulder`: SDF (joint-set block, chips, smooth max,
   weathering) → surface nets → meshopt LOD chain → `RockLods`. Tests: same seed same hash, closed meshes, no NaN,
   bounds within the declared size, LOD triangle counts strictly decrease; `#[ignore = "measurement: ..."]` ms per
   rock and triangles per LOD.
 - **RG-2 (built 2026-11-22): variant library + convex hulls.** `Library` per class from seeds, `collision` feature
-  (`parry3d` hull). Bake product **RG-2b** (built 2026-11-22; `sf_bake` product keyed by `library_key` + code
+  (`parry3d` hull). Bake product **RG-2b** (built 2026-11-22; `ol_bake` product keyed by `library_key` + code
   version, serialised `Variant`/`Hull`); scatter wiring (class + size law per species, `pick`/`scale_for`, hulls to
-  `sf_physics` statics) is the placement slice (scatter side: WG-E3f; game side: RG-P, "(f)"). Test: library deterministic; hull contains every LOD0 vertex within tolerance.
-- **RG-3 (built 2026-11-22, before RG-2 at the owner's request): viewer + material.** `sf_rockgen_bevy` mesh
+  `ol_physics` statics) is the placement slice (scatter side: WG-E3f; game side: RG-P, "(f)"). Test: library deterministic; hull contains every LOD0 vertex within tolerance.
+- **RG-3 (built 2026-11-22, before RG-2 at the owner's request): viewer + material.** `ol_rockgen_bevy` mesh
   conversion, `VisibilityRange` LODs, triplanar `RockMaterial` (scaffold copy of the terrain functions), the game's
   `level:rock-lab` greybox. Owner look RG-3: one family, too smooth (river boulders) -> sharp families (RG-4).
 - **RG-4 (built 2026-11-22): sharp families.** Edge snap onto hard planes, crease normals, size-scaled resolution,
@@ -459,7 +459,7 @@ rock placement: scree fans below faces instead of rocks in lines along them); cl
 - **RG-5: cliff-band field + chunk mesher** (Bevy-free): band finder from slope + cliff mask, strata/hardness, joints,
   talus; chunk SDF from the height twin. Tests: chunk seams match (shared border vertices equal), base buried below
   the heightfield, deterministic.
-- **RG-6: cliff streaming** in `sf_rockgen_bevy`: worker tasks, LRU, upload budget, trimesh colliders near the
+- **RG-6: cliff streaming** in `ol_rockgen_bevy`: worker tasks, LRU, upload budget, trimesh colliders near the
   player. Perf A/B (`perf suite --arm`, untraced, hitches per minute + p99) before it defaults on.
 - **RG-7: cave mouths**: capsule graph carve + terrain hole + collar. **RG-8: hero formations.**
 - **RG-A1 (adapter, `mw_worldgen`):** rock types (basalt, ash tuff, red mountain scoria...), size laws, texture
@@ -469,9 +469,9 @@ rock placement: scree fans below faces instead of rocks in lines along them); cl
 **Placement rows (RG-P, "(f)"; specced 2026-11-27, none built).** Order P1 -> P2 -> P3 -> P4 -> P5a -> P5b -> P6;
 P3 and P4 need only P1. Then the WG-E3 owner check (`visual-checks/worldgen.md`), with `--off rocklibrary` as its arm.
 
-- **RG-P1: `sf_rockgen::placed`** (Bevy-free; `Libraries` + `read_libraries(store, manifest, class names)` under the
+- **RG-P1: `ol_rockgen::placed`** (Bevy-free; `Libraries` + `read_libraries(store, manifest, class names)` under the
   existing `bake` feature; `model_id` / `parse_model_id`, `Libraries::resolve` -> `Resolved { index, scale, lift_m }`,
-  `variant(class, index)`; claims `sf_rockgen/src/placed.rs`, `lib.rs`, tests). Test: id round trip for every built-in
+  `variant(class, index)`; claims `ol_rockgen/src/placed.rs`, `lib.rs`, tests). Test: id round trip for every built-in
   class name and `parse_model_id` refuses other prefixes or a non-number index; on a 3-variant fixture library `resolve`
   gives `index = hash % 3`, `scale = mark / size_m`, `lift_m = (0.5 - sink) x extent.z x scale` exactly; unknown class
   and empty library give `None`; `read_libraries` over a store baked by `LibraryStep` gives `content_hash`-equal libraries
@@ -479,17 +479,17 @@ P3 and P4 need only P1. Then the WG-E3 owner check (`visual-checks/worldgen.md`)
   the manifest lacks is absent, not an error).
 - **RG-P2: library rocks as placements** (`mw_worldgen` `flora_rocks.rs` `library_placements(run, libs) ->
   (Vec<Placement>, HashMap<VfsPath, ModelInfo>, dropped)`; `ROCK_LIBRARY` in `mw_world/src/source.rs`; `mw_worldgen`
-  gains the `sf_rockgen` dependency: manifest, `cargo deny`, hakari). Test (fixture run + fixture `Libraries`): one
+  gains the `ol_rockgen` dependency: manifest, `cargo deny`, hakari). Test (fixture run + fixture `Libraries`): one
   placement per library rock with `library_rocks`' ids, class `ROCK_LIBRARY`, scale and lift exact, model ids parse
   back; each info's bounds are the variant's LOD0 bounds axis-converted; an unknown class is dropped and counted.
-- **RG-P3: `RockSpawner`** (`sf_rockgen_bevy` new `spawner.rs`; gains `sf_world_bevy`: manifest, deny, hakari). Test
+- **RG-P3: `RockSpawner`** (`ol_rockgen_bevy` new `spawner.rs`; gains `ol_world_bevy`: manifest, deny, hakari). Test
   (headless `World` with mesh and material assets): a rock spawns `lod_levels` parts under its root, two rocks of one
   variant share mesh handles and two classes' rocks share none, with `end_band > 0` the last part's end margin equals
   `shared_range` of `[max_distance, max_distance + end_band]` and with 0 it ends at `shared_range` of `max_distance`,
   every part's range equals `shared_range` of the unsnapped `lod_ranges` value (compare to the snap of the expected
   input, not by re-snapping the output: the log-grid rounding is not guaranteed idempotent), `NoCpuCulling` present iff
   `StaticGpuCulling(true)`, an unknown id spawns 0, `needs_model` false.
-- **RG-P4: rock materials from adapter data** (`bevyrrowind/worldgen/rock_textures.toml`; `mw_exterior_bevy` new
+- **RG-P4: rock materials from adapter data** (`scrib/worldgen/rock_textures.toml`; `mw_exterior_bevy` new
   `rock_materials.rs` builder, `level/rock_lab.rs` uses it). Test: the shipped file parses; every class row names a
   built-in class; a class without a row takes `default`; unknown keys rejected (pure parse + resolve test).
 - **RG-P5a: draw wiring** (app `world.rs` loads `Arc<Libraries>` and passes it to `flora::extra`; `WorldgenContent.models`;
@@ -497,11 +497,11 @@ P3 and P4 need only P1. Then the WG-E3 owner check (`visual-checks/worldgen.md`)
   library rocks; `--off rocklibrary`). Test: the `world_content.rs` content-index test with a fixture library rock
   indexes it with model info (not a point) and the log line counts `+ rocks library N`.
 - **RG-P5b: collision** (`mw_world/src/source.rs`: `ROCK_LIBRARY` in `MOVER_SOLID`; `mw_walkers_bevy/src/physics.rs`:
-  `rockgen/` branch in the shape source; `sf_physics/src/shape.rs`: prune scaled copies no body holds). Test: a fixture
+  `rockgen/` branch in the shape source; `ol_physics/src/shape.rs`: prune scaled copies no body holds). Test: a fixture
   hull id gives a `StaticShape` whose AABB equals the axis-converted hull points'; a non-`rockgen/` path still takes the
   `collision.cook` lookup; an unknown variant gives `None`; `MeshShape` with three scaled copies of which one is still
-  held keeps exactly that one after the prune (`sf_physics` unit test); `nav/tests.rs` `is_solid` over `MOVER_SOLID`
-  still passes. `sf_physics` and `mw_walkers_bevy` are also edited by the interaction and NPC AI lanes: touch only the
+  held keeps exactly that one after the prune (`ol_physics` unit test); `nav/tests.rs` `is_solid` over `MOVER_SOLID`
+  still passes. `ol_physics` and `mw_walkers_bevy` are also edited by the interaction and NPC AI lanes: touch only the
   named functions (merge risk).
 - **RG-P6: measurement** (`mw_worldgen` test only, `#[ignore = "measurement: rock placements"]` on `SCRIB_X10S`):
   library placements, dropped, index build seconds and MB with and without them, library rocks per 1 km ring at three
@@ -513,11 +513,11 @@ parameter joins `library_key` (exhaustive destructuring, `library.rs:169-171`) a
 every existing class's `RockLods.hash` unchanged (fixture: today's 9 class hashes at seed 1-4, recorded in 9a; only
 RG-9h re-records it, see there). Reviewed 2026-11-27 against the source (fixes: 9b, 9c, 9d, 9e, 9f, 9h, 9i, covers).
 
-- **RG-9a: class presets as data** (`sf_rockgen::classes`). `classes.toml` (built in, `include_str!`) holds today's 9
+- **RG-9a: class presets as data** (`ol_rockgen::classes`). `classes.toml` (built in, `include_str!`) holds today's 9
   presets as `[[class]]` rows (`name`, `family`, `analogue`, `source`, `tint`, then any `BoulderParams` field by name);
   `ClassTable::parse_toml` + `with_adapter(file)` (adds rows, overrides by name); the `CLASSES` const slice (fn
   overrides) becomes `ClassTable::builtin()`, and its readers take the table: the bake (`mw_boot_bevy/src/bake.rs:285-290`,
-  `LibraryStep::from_classes`), the rock lab and `sf_rockgen/src/tests.rs` `classes()`. Test: the 9 parsed classes give the recorded
+  `LibraryStep::from_classes`), the rock lab and `ol_rockgen/src/tests.rs` `classes()`. Test: the 9 parsed classes give the recorded
   `RockLods` hashes bitwise; unknown field, value outside its tunable's range, repeated name rejected; an adapter row
   adds one class and overrides one.
 - **RG-9b: eight new classes** as `classes.toml` rows ("(e)": `frost_block`, `bomb`, `column_segment`,
@@ -555,7 +555,7 @@ RG-9h re-records it, see there). Reviewed 2026-11-27 against the source (fixes: 
 - **RG-9h: vertex cavity** (the unbuilt "Materials" extra). `RockMesh` gains `cavity: Vec<f32>` from the SDF along
   the normal (5-tap SDF ambient occlusion, Evans SIGGRAPH 2006, U), computed per net vertex before the LOD chain; it
   rides in the mesher's `Vertex` (`mesher.rs:129-155`) through `optimize_vertex_fetch` and `split_creases` (every LOD
-  vertex is a net vertex or a copy of one); `sf_rockgen_bevy` writes `ATTRIBUTE_COLOR`. Hash: `content_hash` gains the
+  vertex is a net vertex or a copy of one); `ol_rockgen_bevy` writes `ATTRIBUTE_COLOR`. Hash: `content_hash` gains the
   cavity, so this row re-records the 9a fixture, with a test that positions, normals and indices hash as before.
   Test: values in [0, 1]; on a block with one pit, pit-floor vertices > flat-face vertices; every LOD vertex's cavity
   equals its net vertex's.
@@ -567,14 +567,14 @@ RG-9h re-records it, see there). Reviewed 2026-11-27 against the source (fixes: 
   the uniform layout and the new bits match Rust; a CPU test of the material builder: `amount` 0 or no cover gives
   today's `RockParams` exactly. Visual check RG-9i: rock lab, fixed hour and weather, live key toggling cover on/off,
   one line naming the live arm (awaiting owner).
-- **RG-9j: regime key in the scatter** (`sf_worldgen::scatter_species`, `scatter_rocks`). `[rock_regimes]` maps
+- **RG-9j: regime key in the scatter** (`ol_worldgen::scatter_species`, `scatter_rocks`). `[rock_regimes]` maps
   climate class names to regime names (framework default for its `climate_classes.toml`, "(e)"); `[rock_units.
   "<unit>".regime."<name>"]` overrides per context the entry lists and `field_stone_per_ha`; a candidate reads
   `FieldSample::class` at its parent's point (as built: one clump one regime, where the unit is read); placements
   carry `regime: Option<u8>`. Test: round trip; unknown class or regime
   rejected; on a two-class `GridFields` fixture every rock in the frost half draws only frost entries (exact); no
   `[rock_regimes]` gives today's placements bitwise (tile-alone hash).
-- **RG-9k: adapter data** (`bevyrrowind/worldgen/scatter_species.toml`, after WG-E3f creates it): the "(e)" unit table
+- **RG-9k: adapter data** (`scrib/worldgen/scatter_species.toml`, after WG-E3f creates it): the "(e)" unit table
   per context and regime, cover colour per regime and a texture layer only where a pack has one (moss today, "Cover
   assets"). Test: the shipped file parses; every class
   name resolves in the class table; every unit of `geology.toml` has a row. Needs WG-E1c3 (climate rasters) for
@@ -596,18 +596,18 @@ Typology (RG-9), scope and taste only:
 
 - Rows RG-1, RG-4, RG-3, RG-4b, RG-2, RG-2b and RG-8a: [archive/rockgen-history.md](archive/rockgen-history.md).
 
-**RG-9a (2026-11-27, ecosystems loop).** `sf_rockgen/src/classes.toml` (the 9 presets, `include_str!`) parsed by
+**RG-9a (2026-11-27, ecosystems loop).** `ol_rockgen/src/classes.toml` (the 9 presets, `include_str!`) parsed by
 `ClassTable::parse_toml` (only `[[class]]`; `name` `[a-z0-9_]+`, `family`, optional `analogue`, `source` = free text,
 default `Guess`, `tint` >= 0; any other key must be a `rockgen.boulder.*` name, typed and inside its range: `FIELDS`,
 one line per field, a test ties it to `TUNABLES`); `with_adapter` replaces a row by name in place (whole row) or appends.
 `CLASSES` is gone: `ClassTable::builtin()` (`&'static`, `LazyLock`); `LibraryStep::from_classes` and
-`sf_rockgen_bevy::class_params` take a `&ClassTable`. Fixture: the 9 hashes at seeds 1-4 recorded from the consts.
+`ol_rockgen_bevy::class_params` take a `&ClassTable`. Fixture: the 9 hashes at seeds 1-4 recorded from the consts.
 
 **RG-9b (2026-11-27, ecosystems loop).** Eight rows appended to `classes.toml` after the 9 recorded ones, each written
 out whole from its parent with the "(e)" changes (`bomb`, `soft_block` light pits 0.2 x 0.04/0.05; `beach_column` rounding
 0.08, `weather_amp` 0.02; `crust_plate` `weather_amp` 0.02). Columns stand along the rock's short axis, so
 `column_segment` is a stubby 1-3 prism piece (aspect [0.5, 0.45]), not a fallen long column (a pose, later). The fixture
-test keeps the 9 hashes and checks the 8 names in order; `sf_rockgen_bevy`'s short-axis check allows a 2 % tie (`bomb`'s
+test keeps the 9 hashes and checks the 8 names in order; `ol_rockgen_bevy`'s short-axis check allows a 2 % tie (`bomb`'s
 round section). Rock lab: 17 columns, slope/plateau 400 m wide, cameras `typology`, `typology_near`.
 
 **RG-9c (2026-11-27, ecosystems loop).** `PitLaw` (`sdf.rs`) carries `pit_size_spread` (replaces the `PIT_MIN_FRACTION`
@@ -662,31 +662,31 @@ overrides, outcrop parents kept by the regime's list; `RockCandidate::regime` ri
 (0 = none, id + 1), so `FORMAT` 3 products stay valid. `pick` uses the regime's entries. 5 tests (species round trip,
 refusals, shipped default; frost-parent rocks draw only frost entries, no table = today's, tile alone).
 
-**RG-9k (2026-11-27, ecosystems loop).** `bevyrrowind/worldgen/scatter_species.toml`: the "(e)" unit table with the
+**RG-9k (2026-11-27, ecosystems loop).** `scrib/worldgen/scatter_species.toml`: the "(e)" unit table with the
 built class names (no stand-ins), the framework `[rock_regimes]` copied, and 22 regime overrides after the regime table
 (frost: `frost_block` talus, 40 field stones/ha; arid: `ventifact` field stones, `tafoni` on tuff outcrops, 40/ha;
 semi-arid, temperate: `cobble` where the lithology has no rounded field class; wet: rounder lists, 10/ha; Guess).
 `mw_worldgen` `rock_entries` also adds the pack models to every non-empty regime list (else a regime swap dropped the
 pack's rocks). Cover colours wait for RG-9i (no format field yet; owner: after the WG-E3 check).
 
-**RG-P1 (2026-11-27).** `sf_rockgen/src/placed.rs` (+ `placed/tests.rs`): `Libraries`, `Resolved`, `model_id` /
+**RG-P1 (2026-11-27).** `ol_rockgen/src/placed.rs` (+ `placed/tests.rs`): `Libraries`, `Resolved`, `model_id` /
 `parse_model_id` (prefix `MODEL_PREFIX`; ids with a sign, a leading zero or a separator in the class are refused, so the
 round trip is exact), `resolve` and `variant` as "(f)" 2-3; `read_libraries` + `ReadError` under `bake`. Ids are plain
-`String`s (the crate takes no `sf_vfs`): the content builder wraps them in a `VfsPath`, unchanged by its lowercasing.
+`String`s (the crate takes no `ol_vfs`): the content builder wraps them in a `VfsPath`, unchanged by its lowercasing.
 
 **RG-P2 (2026-11-27).** `mw_worldgen` `flora_rocks.rs`: `library_placements(run, libs)` = `resolve_library_rocks(
 library_rocks(run), libs)` -> `LibraryPlacements { placements, models, dropped }` (a struct, not the planned tuple);
 base `RecordRef("rockgen", <class>)` (`LIBRARY_BASE_KIND`), `engine_bounds` for the infos; an id `VfsPath::new` refuses
-is dropped too. `mw_world::source::ROCK_LIBRARY = Custom(3)`, not yet in `MOVER_SOLID`. `mw_worldgen` takes `sf_rockgen`
+is dropped too. `mw_world::source::ROCK_LIBRARY = Custom(3)`, not yet in `MOVER_SOLID`. `mw_worldgen` takes `ol_rockgen`
 without features (the app's reader needs `bake`, `mw_boot_bevy` already has it).
 
-**RG-P3 (2026-11-27).** `sf_rockgen_bevy/src/spawner.rs` (+ `spawner/tests.rs`): `RockSpawner::new(libs, meshes,
+**RG-P3 (2026-11-27).** `ol_rockgen_bevy/src/spawner.rs` (+ `spawner/tests.rs`): `RockSpawner::new(libs, meshes,
 &RockMaterialSet, RockLodSettings)` builds every variant's LOD meshes once; `RockMaterialSet { default, by_class }`.
 Parts go straight under `cx.parent` with `cx.local` (no root entity per rock, as `StaticSpawner`), each with the
 worldspace's `RenderLayers`, the variant's engine-frame LOD0 `Aabb` + `NoAutoAabb`; `part_ranges` drops levels whose
-start fade begins past `max_distance` and ends the last kept one at `[max, max + band]`. Gains `sf_world` + `sf_world_bevy`.
+start fade begins past `max_distance` and ends the last kept one at `[max, max + band]`. Gains `ol_world` + `ol_world_bevy`.
 
-**RG-P4 (2026-11-27).** `bevyrrowind/worldgen/rock_textures.toml` (`default` = `tx_rock_wg_01`, no class rows: which
+**RG-P4 (2026-11-27).** `scrib/worldgen/rock_textures.toml` (`default` = `tx_rock_wg_01`, no class rows: which
 texture suits which class is the owner's WG-E3 call) read by `mw_exterior_bevy::rock_materials`: `RockTextureTable::parse`
 (unknown keys, non built-in classes, empty textures rejected; paths normalized as `--rock-textures`), `material_set(..)`
 -> `RockMaterialSet` with every built-in class (its texture x its `tint`; equal pairs share handles, one batch) and an

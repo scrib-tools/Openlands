@@ -17,7 +17,7 @@ use std::path::{Path, PathBuf};
 #[derive(Clone, Debug, PartialEq)]
 pub struct Holder {
     pub pid: u32,
-    /// The holder's process name (`bevyrrowind.exe`), to tell pid reuse from the holder.
+    /// The holder's process name (`scrib.exe`), to tell pid reuse from the holder.
     pub name: String,
     /// When it took the lock (Unix seconds).
     pub since_unix_s: f64,
@@ -187,7 +187,7 @@ mod tests {
     }
 
     fn scratch(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("sf_diag_lock_{}_{name}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ol_diag_lock_{}_{name}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir.join("bench.lock")
@@ -195,14 +195,14 @@ mod tests {
 
     #[test]
     fn holder_round_trips_and_checks_pid_reuse() {
-        let h = holder(42, "bevyrrowind.exe");
+        let h = holder(42, "scrib.exe");
         let back = Holder::parse(&h.to_text()).unwrap();
         assert_eq!(back.what, "perf suite --tag a b", "one line");
         assert_eq!(back.note("power_restore"), Some("381b4222"));
         assert_eq!(Holder::parse("garbage\n"), None);
-        assert!(back.alive([(1, "x"), (42, "BEVYRROWIND.EXE")]));
+        assert!(back.alive([(1, "x"), (42, "SCRIB.EXE")]));
         assert!(!back.alive([(42, "notepad.exe")]), "pid reused by another program");
-        assert!(!back.alive([(43, "bevyrrowind.exe")]));
+        assert!(!back.alive([(43, "scrib.exe")]));
     }
 
     #[test]

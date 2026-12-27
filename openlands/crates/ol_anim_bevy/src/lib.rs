@@ -1,11 +1,11 @@
-//! Bevy glue for the Bevy-free pose runtime (`sf_anim`, `sf_anim_graph`).
-//! Spec: `docs/specs/animation.md` "Bevy integration (`sf_anim_bevy`)".
+//! Bevy glue for the Bevy-free pose runtime (`ol_anim`, `ol_anim_graph`).
+//! Spec: `docs/specs/animation.md` "Bevy integration (`ol_anim_bevy`)".
 //!
 //! A character is a root entity with an [`Animator`] (shared baked asset +
 //! its own graph instance and output), an [`AnimLod`] and a
 //! [`SkeletonBinding`]: one bone entity per skeleton joint, spawned by
 //! [`spawn_rig`] and tagged [`AnimJoint`]. Skinned meshes bind to those
-//! entities by name (`sf_model_bevy::resolve_joints`). Every frame, in
+//! entities by name (`ol_model_bevy::resolve_joints`). Every frame, in
 //! `PostUpdate` before transform propagation:
 //!
 //! 1. [`AnimSystems::Lod`]: tier per character from projected height and
@@ -13,7 +13,7 @@
 //! 2. [`AnimSystems::Probe`]: host systems fill [`Animator::drive`] (ground
 //!    samples, IK and warp targets, velocity). Empty here.
 //! 3. [`AnimSystems::Evaluate`]: `par_iter` over characters due this frame;
-//!    [`sf_anim_graph::GraphInstance::update`] is pure, so this is
+//!    [`ol_anim_graph::GraphInstance::update`] is pure, so this is
 //!    deterministic on any thread count.
 //! 4. [`AnimSystems::Apply`]: bone `Transform`s from the local pose
 //!    (per posed character through its [`SkeletonBinding`], written only
@@ -53,24 +53,24 @@ use bevy_math::{Quat, Vec3};
 use bevy_time::{Real, Time, Virtual};
 use bevy_transform::TransformSystems;
 use bevy_transform::components::{GlobalTransform, Transform};
-use sf_anim::{Clip, EventEdge, RootDelta, Skeleton, Trs};
-use sf_anim_graph::{
+use ol_anim::{Clip, EventEdge, RootDelta, Skeleton, Trs};
+use ol_anim_graph::{
     BindError, Binding, CompiledGraph, GraphInstance, GraphOutput, GroundSample, IkTarget,
     MontageId, ParamId, UpdateInputs, Variety, WarpTarget,
 };
-use sf_diag_bevy::DiagCounters;
-use sf_tunables_bevy::{Tunables, TunablesAppExt};
+use ol_diag_bevy::DiagCounters;
+use ol_tunables_bevy::{Tunables, TunablesAppExt};
 
 pub use lod::{AnimBudget, AnimLod, AnimLodSettings, AnimTier};
 pub use param_switch::SWITCH_TUNABLES;
 pub use pose_override::{JointOverride, PoseOverride};
 pub use proportions::{BodyProportions, BodyTwists, spawn_twists};
-pub use sf_anim_graph::asset::{FOOT_TUNABLES, FootTuning};
-pub use sf_anim_graph::body::{BODY_TUNABLES, BodyTuning};
-pub use sf_anim_graph::foot_steps::{STEP_TUNABLES, StepTuning};
-pub use sf_anim_graph::join::{JOIN_TUNABLES, JoinTuning};
+pub use ol_anim_graph::asset::{FOOT_TUNABLES, FootTuning};
+pub use ol_anim_graph::body::{BODY_TUNABLES, BodyTuning};
+pub use ol_anim_graph::foot_steps::{STEP_TUNABLES, StepTuning};
+pub use ol_anim_graph::join::{JOIN_TUNABLES, JoinTuning};
 /// A hit for the graph's `HitReact` op (`Animator::instance.hit`).
-pub use sf_anim_graph::{CLOTH_LEG_FOLLOW, ClothBinding, ClothRun, Hit};
+pub use ol_anim_graph::{CLOTH_LEG_FOLLOW, ClothBinding, ClothRun, Hit};
 
 /// The `PostUpdate` sets, chained, before `TransformSystems::Propagate`.
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -82,9 +82,9 @@ pub enum AnimSystems {
 }
 
 /// Registers the schedule, messages and resources. Gizmos: feature `debug`.
-pub struct SfAnimPlugin;
+pub struct OlAnimPlugin;
 
-impl Plugin for SfAnimPlugin {
+impl Plugin for OlAnimPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<AnimEvent>()
             .init_resource::<AnimLodSettings>()
@@ -236,7 +236,7 @@ pub struct AnimDrive {
     pub aim_pitch: f32,
     pub aim_sink: f32,
     /// How much (0-1) of the graph's `BodySway` shows on this character, 1 by default: 0 where it would come into a camera
-    /// that sits in the body (first person), and off the feet (`sf_controller_bevy`'s movers). Kept until the host changes it.
+    /// that sits in the body (first person), and off the feet (`ol_controller_bevy`'s movers). Kept until the host changes it.
     pub sway: f32,
     /// Per probe (each leg, then each leg toe): ground under it, probed at last output's `probe_origins`.
     pub ground: Vec<Option<GroundSample>>,
@@ -320,7 +320,7 @@ impl Animator {
     }
 
     /// Gives this character its own start phase and rate jitter (idle and crowd
-    /// variety; see [`sf_anim_graph::Variety`]).
+    /// variety; see [`ol_anim_graph::Variety`]).
     pub fn set_variety(&mut self, variety: Variety) {
         let b = self.asset.binding();
         self.instance.set_variety(&b, variety);
@@ -481,7 +481,7 @@ pub struct AnimEvent {
     /// Graph-wide event id and name (`CompiledGraph::events`).
     pub id: u16,
     pub name: Arc<str>,
-    /// The clip event's payload (`sf_anim::Event::payload`, e.g. which foot), if any.
+    /// The clip event's payload (`ol_anim::Event::payload`, e.g. which foot), if any.
     pub payload: Option<Arc<str>>,
     pub edge: EventEdge,
     pub weight: f32,
@@ -501,14 +501,14 @@ pub struct AnimNotify {
 }
 
 /// Last frame's numbers (also reported as `anim/...` counters when the app
-/// runs `SfDiagPlugin`).
+/// runs `OlDiagPlugin`).
 #[derive(Resource, Clone, Debug, Default)]
 pub struct AnimStats {
     pub per_tier: [usize; 4],
     /// `FootPlacement` guards that fired in the last frame's updates…
-    pub feet: sf_anim_graph::FootStats,
+    pub feet: ol_anim_graph::FootStats,
     /// …and since the app started (diagnostics: a healthy crowd rarely clamps).
-    pub feet_total: sf_anim_graph::FootStats,
+    pub feet_total: ol_anim_graph::FootStats,
     pub evaluated: usize,
     /// Wall time of Evaluate and Apply, µs.
     pub evaluate_us: f32,
@@ -570,7 +570,7 @@ fn select_tiers(
     time: Res<Time>,
     (clock, real): (Option<Res<Time<Virtual>>>, Option<Res<Time<Real>>>),
     mut frame: ResMut<AnimFrame>,
-    cameras: Query<(&Camera, &GlobalTransform, &Projection), sf_view_bevy::GameView>,
+    cameras: Query<(&Camera, &GlobalTransform, &Projection), ol_view_bevy::GameView>,
     mut chars: Query<
         (
             Entity,
@@ -727,7 +727,7 @@ fn evaluate(
     });
     let wall = start.elapsed();
     let mut per_tier = [0; 4];
-    let mut feet = sf_anim_graph::FootStats::default();
+    let mut feet = ol_anim_graph::FootStats::default();
     for (animator, lod, _) in &chars {
         per_tier[lod.tier.index()] += 1;
         if animator.updated {
@@ -757,19 +757,19 @@ fn evaluate(
         c.add_duration_named("anim/evaluate/ms", wall);
         c.add_named(
             "anim/evaluate_cpu/ms",
-            sf_diag_bevy::sf_diag::unit::MS,
+            ol_diag_bevy::ol_diag::unit::MS,
             f64::from(cpu) / 1000.0,
         );
         #[allow(clippy::cast_precision_loss)]
         {
             c.set_named(
                 "anim/characters/count",
-                sf_diag_bevy::sf_diag::unit::COUNT,
+                ol_diag_bevy::ol_diag::unit::COUNT,
                 per_tier.iter().sum::<usize>() as f64,
             );
             c.set_named(
                 "anim/evaluated/count",
-                sf_diag_bevy::sf_diag::unit::COUNT,
+                ol_diag_bevy::ol_diag::unit::COUNT,
                 evaluated as f64,
             );
             for (t, name) in [
@@ -781,7 +781,7 @@ fn evaluate(
             .iter()
             .enumerate()
             {
-                c.set_named(name, sf_diag_bevy::sf_diag::unit::COUNT, per_tier[t] as f64);
+                c.set_named(name, ol_diag_bevy::ol_diag::unit::COUNT, per_tier[t] as f64);
             }
         }
     }
@@ -950,19 +950,19 @@ fn apply_root_and_events(
     if let Some(c) = counters {
         c.add_named(
             "anim/apply/ms",
-            sf_diag_bevy::sf_diag::unit::MS,
+            ol_diag_bevy::ol_diag::unit::MS,
             f64::from(stats.apply_us) / 1000.0,
         );
         #[allow(clippy::cast_precision_loss)]
         {
             c.add_named(
                 "anim/events/count",
-                sf_diag_bevy::sf_diag::unit::COUNT,
+                ol_diag_bevy::ol_diag::unit::COUNT,
                 events as f64,
             );
             c.add_named(
                 "anim/bones_written/count",
-                sf_diag_bevy::sf_diag::unit::COUNT,
+                ol_diag_bevy::ol_diag::unit::COUNT,
                 stats.bones_written as f64,
             );
         }

@@ -10,15 +10,15 @@ use std::time::Duration;
 use bevy_app::App;
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy, Virtual};
-use sf_records::{RecordDb, RecordId};
-use sf_script_bevy::sf_script::Handle;
-use sf_script_bevy::{PLAYER, Placed, ScriptPlacements};
-use sf_interaction_bevy::UseApproved;
-use sf_ui::{PageView, UiRegistry};
-use sf_ui_bevy::{ReaderAction, ReaderEvent, ReaderLabels, ReaderLayout, RichReader, ScreenStackRes, UiRegistryRes};
-use sf_world::PlacementId;
-use sf_stats_bevy::sf_stats::{CauseKind, IncreaseSource, StatEvent, StatIdx, StatOp, StatOwner};
-use sf_stats_bevy::{StatCommand, StatMessage};
+use ol_records::{RecordDb, RecordId};
+use ol_script_bevy::ol_script::Handle;
+use ol_script_bevy::{PLAYER, Placed, ScriptPlacements};
+use ol_interaction_bevy::UseApproved;
+use ol_ui::{PageView, UiRegistry};
+use ol_ui_bevy::{ReaderAction, ReaderEvent, ReaderLabels, ReaderLayout, RichReader, ScreenStackRes, UiRegistryRes};
+use ol_world::PlacementId;
+use ol_stats_bevy::ol_stats::{CauseKind, IncreaseSource, StatEvent, StatIdx, StatOp, StatOwner};
+use ol_stats_bevy::{StatCommand, StatMessage};
 use tes3::esp::{Book, BookData, BookType, Class, FileType, Header, Plugin, SkillId, TES3Object};
 
 use crate::dialogue::Rpg;
@@ -37,7 +37,7 @@ fn made_up() -> Arc<RecordDb> {
         book("zorp note", BookType::Scroll).into(),
     ];
     let bytes = Plugin { objects }.save_bytes().unwrap();
-    let vfs = sf_vfs::Vfs::builder().mount(sf_vfs::MemSource::new("data").with("Master.esm", bytes)).build();
+    let vfs = ol_vfs::Vfs::builder().mount(ol_vfs::MemSource::new("data").with("Master.esm", bytes)).build();
     Arc::new(mw_records::load(&vfs, &["Master.esm".to_owned()]).unwrap().db)
 }
 
@@ -54,7 +54,7 @@ fn add_reading(app: &mut App, db: Arc<RecordDb>) {
         .init_resource::<ScriptPlacements>()
         // What a page in the hands asks for (`HeldPages`).
         .init_resource::<bevy::asset::Assets<bevy::image::Image>>()
-        .init_resource::<sf_ui_bevy::page::PageSettings>()
+        .init_resource::<ol_ui_bevy::page::PageSettings>()
         .init_resource::<Time<bevy_time::Real>>()
         .insert_resource(Rpg::new(db.clone()).unwrap())
         .insert_resource(ItemRecords(db))
@@ -113,7 +113,7 @@ fn level(app: &mut App, of: SkillId) -> f32 {
 fn use_in_the_world(app: &mut App, record: &str) {
     let placed = Placed { record: record.into(), worldspace: "test".into(), position: [0.0; 3], radius: 0.5 };
     app.world_mut().resource_mut::<ScriptPlacements>().loaded.insert(Handle(TOME.0), placed);
-    let activation = sf_script_bevy::Activated { target: Handle(TOME.0), actor: PLAYER, verb: None };
+    let activation = ol_script_bevy::Activated { target: Handle(TOME.0), actor: PLAYER, verb: None };
     app.world_mut().write_message(UseApproved { activation, verb: None, slot: None });
     // Longer than a message lives unread, all of it paused.
     (0..5).for_each(|_| app.update());
@@ -235,7 +235,7 @@ fn a_book_in_the_world_opens_on_its_use_and_take_picks_it_up() {
     let mut app = app(made_up());
     let placed = Placed { record: "zorp tome".into(), worldspace: "test".into(), position: [0.0; 3], radius: 0.5 };
     app.world_mut().resource_mut::<ScriptPlacements>().loaded.insert(Handle(TOME.0), placed);
-    let activation = sf_script_bevy::Activated { target: Handle(TOME.0), actor: PLAYER, verb: None };
+    let activation = ol_script_bevy::Activated { target: Handle(TOME.0), actor: PLAYER, verb: None };
     app.world_mut().write_message(UseApproved { activation, verb: None, slot: None });
     (0..2).for_each(|_| app.update());
     assert!(open(&app));
@@ -261,7 +261,7 @@ fn a_carried_note_is_one_sheet_that_only_closes() {
 #[test]
 fn a_book_image_is_the_first_file_there_is() {
     let has = |p: &str| p == "bookart/zorp.dds";
-    assert_eq!(image_url("bookart/zorp.tga", has), "sf_ui_content://bookart/zorp.dds");
+    assert_eq!(image_url("bookart/zorp.tga", has), "ol_ui_content://bookart/zorp.dds");
     assert_eq!(image_url("other://zorp.png", has), "other://zorp.png");
 }
 
@@ -293,9 +293,9 @@ fn page_of(text: &str) -> String {
     app.world_mut().resource_mut::<Rpg>().set_player_identity(Some(&reader_is));
     let mut keymap = mw_controls_bevy::keymap();
     for (control, key) in [(Control::Jump, "key:KeyP"), (Control::Sneak, "key:KeyO")] {
-        keymap.set(&control.id(), sf_ui::Device::Kbm, &[key]).unwrap();
+        keymap.set(&control.id(), ol_ui::Device::Kbm, &[key]).unwrap();
     }
-    app.insert_resource(sf_ui_bevy::UiKeymap(keymap));
+    app.insert_resource(ol_ui_bevy::UiKeymap(keymap));
     app.world_mut().write_message(ReadOpen { item: RecordId::new("zorp tract"), from: ReadFrom::Bag });
     app.update();
     format!("{:?}", reader(&mut app).1.doc)

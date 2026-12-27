@@ -1,6 +1,6 @@
 [package]
-name = "sf_cloth"
-description = "Bevy-free cloth in the wind for superfargoth: the kind-of-cloth record, the stateless bend with its CPU and WESL twins, a made mesh (cloth.md)"
+name = "ol_cloth"
+description = "Bevy-free cloth in the wind for openlands: the kind-of-cloth record, the stateless bend with its CPU and WESL twins, a made mesh (cloth.md)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -13,11 +13,11 @@ doctest = false
 [dependencies]
 glam.workspace = true
 serde.workspace = true
-sf_records.workspace = true
-sf_tunables.workspace = true
+ol_records.workspace = true
+ol_tunables.workspace = true
 
 [dev-dependencies]
-# Headless compute run of `src/shaders/sf_cloth.wesl` against the CPU twin (tests/wgsl_twin.rs); naga validates it without a graphics card.
+# Headless compute run of `src/shaders/ol_cloth.wesl` against the CPU twin (tests/wgsl_twin.rs); naga validates it without a graphics card.
 futures-lite.workspace = true
 naga = { workspace = true, features = ["wgsl-in"] }
 wgpu = { workspace = true, features = ["std", "wgsl", "dx12", "vulkan", "metal"] }

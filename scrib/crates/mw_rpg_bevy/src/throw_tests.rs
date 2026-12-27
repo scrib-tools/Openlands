@@ -4,8 +4,8 @@ use bevy_camera::visibility::Visibility;
 use mw_actors_bevy::held::EquippedHeld;
 use mw_game_core::player::PlayerAvatar;
 use mw_rpg::MwSlot;
-use sf_character::Readiness;
-use sf_character_bevy::{CharacterReadiness, HeldProp, HeldProps};
+use ol_character::Readiness;
+use ol_character_bevy::{CharacterReadiness, HeldProp, HeldProps};
 
 use super::*;
 use crate::shot_look::LeftHand;
@@ -13,7 +13,7 @@ use crate::shot_look::LeftHand;
 const STICK: &str = "flung_stick";
 
 fn in_hand(item: &str) -> HeldItem {
-    HeldItem { item: RecordId::new(item), model: sf_vfs::VfsPath::new("a.nif").unwrap(), hand: Hand::Main, drawn: None, sheathed: None, light: None }
+    HeldItem { item: RecordId::new(item), model: ol_vfs::VfsPath::new("a.nif").unwrap(), hand: Hand::Main, drawn: None, sheathed: None, light: None }
 }
 
 /// What `mw_actors_bevy::held` does with models: the avatar shows what the inventory's hands hold.

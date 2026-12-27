@@ -59,7 +59,7 @@
 //! - `AI13`, `AI43` (memory core): [`memory`], who knows of which deed, how sure and from whom, and what two people tell each
 //!   other when they meet; dialogue reads it through [`memory::Recall`].
 //!
-//! The console command `ai.trace` and BRP live in `sf_ai_bevy` (AI3): actor references and the
+//! The console command `ai.trace` and BRP live in `ol_ai_bevy` (AI3): actor references and the
 //! console context are the shell's.
 
 pub mod alloc;
@@ -192,8 +192,8 @@ pub use sight::{
 pub use slot_use::{
     BodyEvent, ClaimAnswer, ClaimAsk, PickKind, SlotFail, SlotGoal, SlotInput, SlotOutputs, SlotPhase, SlotPick, SlotStop, SlotUse,
 };
-pub use sf_ids::ActorKey;
-pub use sf_rpg::GameTime;
+pub use ol_ids::ActorKey;
+pub use ol_rpg::GameTime;
 pub use state::{BitKey, IntKey, KeyKind, KeySet, RefKey, StateKey, StateKeyError, StateKeys, Target, WorldState};
 pub use trace::{
     Admit, ConsiderationScore, DEFAULT_TRACE_CAP, DriveReason, DriveScore, MethodChoice, OperatorState, OperatorStatus, PathFailure,

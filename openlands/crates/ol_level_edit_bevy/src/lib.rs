@@ -17,10 +17,10 @@ use bevy_ecs::system::RunSystemOnce;
 use bevy_shape::Ray3d;
 use bevy_transform::components::GlobalTransform;
 use glam::Vec3;
-use sf_level::{Level, Object, Shape};
-use sf_level_bevy::place::{self, LevelHost, LevelPart, LevelProp, PlacedObject};
-use sf_world::WorldspaceId;
-use sf_world_bevy::WorldspaceRegistry;
+use ol_level::{Level, Object, Shape};
+use ol_level_bevy::place::{self, LevelHost, LevelPart, LevelProp, PlacedObject};
+use ol_world::WorldspaceId;
+use ol_world_bevy::WorldspaceRegistry;
 
 pub use commands::LevelEditPlugin;
 

@@ -18,8 +18,8 @@
 use std::sync::Arc;
 
 use glam::{Affine3A, Quat, Vec2, Vec3};
-use sf_anim::spring::{critical_spring, damper};
-use sf_anim::{
+use ol_anim::spring::{critical_spring, damper};
+use ol_anim::{
     BlendLayer, Clip, EventEdge, FiredEvent, JointMask, JointWeights, LocalPose, ModelPose, RootDelta, RootMotionMode, Skeleton, Trs, apply_additive,
     blend_in_place,
     blend_layers, local_to_model,
@@ -605,7 +605,7 @@ fn joint_in_model(s: &Skeleton, pose: &LocalPose, joint: u16) -> (Vec3, Quat) {
 }
 
 /// The point events named `event` in the part of `clip` from `start` to `end`.
-fn point_events<'a>(clip: &'a Clip, event: &str, (start, end): (f32, f32)) -> impl Iterator<Item = &'a sf_anim::Event> {
+fn point_events<'a>(clip: &'a Clip, event: &str, (start, end): (f32, f32)) -> impl Iterator<Item = &'a ol_anim::Event> {
     clip.events.iter().filter(move |e| e.end.is_none() && e.name == event && e.time >= start - EPS && e.time < end - EPS)
 }
 
@@ -636,7 +636,7 @@ impl GraphInstance {
                 // Round the part that loops: a clip may lead into it.
                 let (start, end) = loop_span(clip, def.looping);
                 let length = (end - start).max(EPS);
-                let around = |e: &sf_anim::Event| (lane.time - e.time).rem_euclid(length);
+                let around = |e: &ol_anim::Event| (lane.time - e.time).rem_euclid(length);
                 let points = || point_events(clip, event, (start, end));
                 let Some(last) = points().min_by(|a, b| around(a).total_cmp(&around(b))) else { continue };
                 let since = around(last);
@@ -1131,7 +1131,7 @@ impl GraphInstance {
             let local = m.req.from + (p - m.offset);
             let next_progress = st.queue.front().is_some_and(|(_, r)| r.root_motion == RootMotionMode::Progress);
             m.seek(clip, local, dt);
-            // A boundary belongs to the next montage (as `sf_anim::RootChain::locate`).
+            // A boundary belongs to the next montage (as `ol_anim::RootChain::locate`).
             if !(m.ended && next_progress) {
                 return;
             }

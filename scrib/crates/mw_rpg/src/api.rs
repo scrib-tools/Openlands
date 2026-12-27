@@ -2,7 +2,7 @@
 //! read and ask for, independent of who runs it. Script hosts (the results host, `runner.rs`; the
 //! script host, DQ-4b1b) only bind `mw_script::Host` calls onto it.
 //!
-//! - [`GameView`] answers reads: `sf_rpg` state (quests, the context player's inventory) and,
+//! - [`GameView`] answers reads: `ol_rpg` state (quests, the context player's inventory) and,
 //!   through [`MwWorld`], what `mw_rpg` cannot own (globals, script variables, items held by world
 //!   objects, sheets).
 //! - A run ([`GameRun`]) mutates nothing: it produces [`GameOp`]s in call order, serde data the
@@ -23,9 +23,9 @@ use mw_script::ast::{Axis, Ident, Target as AstTarget, VarRef, VarType};
 use mw_script::interp::store;
 use mw_ui::message::{MessageArg, message_box_from_args};
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
-use sf_rpg::{ActorKey, CharacterRpg, Choice, ConversationCtx, WorldRpg};
-use sf_stats::StatOp;
+use ol_records::RecordId;
+use ol_rpg::{ActorKey, CharacterRpg, Choice, ConversationCtx, WorldRpg};
+use ol_stats::StatOp;
 
 use crate::activation::UseVerb;
 use crate::barter::gold_as_001;
@@ -48,7 +48,7 @@ pub enum Target {
     Player,
     /// An object by base id; the host resolves it (to an `ActorKey` for actors).
     Actor(RecordId),
-    /// One exact reference by its `PlacementId` (`sf_world::PlacementId.0`): a local script's
+    /// One exact reference by its `PlacementId` (`ol_world::PlacementId.0`): a local script's
     /// self (DQ-5b), never resolved by base id, so other references of the same base are not
     /// touched.
     Ref(u128),
@@ -60,7 +60,7 @@ pub enum Target {
 
 /// What a run asked for, in call order (also exported as `ResultEffect`). The host applies
 /// these on its tick: journal through
-/// [`MwDialogue::journal_command`](crate::MwDialogue::journal_command), items as `sf_rpg`
+/// [`MwDialogue::journal_command`](crate::MwDialogue::journal_command), items as `ol_rpg`
 /// commands, choices and goodbye on the session, dispositions in
 /// [`NpcStates`](crate::NpcStates), locals and globals in the script runtime, message boxes to
 /// the UI, sounds to audio.
@@ -117,7 +117,7 @@ pub enum GameOp {
     /// `PlaySound`: a sound record id (2D, at the listener).
     PlaySound(RecordId),
     /// A stat, faction or crime function's change to `target`'s sheet (`Target::Player`: the
-    /// context player), as `sf_stats` ops in order; the host sends them as one stats command
+    /// context player), as `ol_stats` ops in order; the host sends them as one stats command
     /// (stats.md S7, `script_stats.rs`).
     Stats {
         target: Target,
@@ -311,7 +311,7 @@ pub trait MwWorld {
 }
 
 /// The game as a run sees it at its start: the run's context (`ctx.speaker` is
-/// [`Target::Speaker`], `ctx.player` the context player), `sf_rpg` world state, the context
+/// [`Target::Speaker`], `ctx.player` the context player), `ol_rpg` world state, the context
 /// player's character and the host's world.
 #[derive(Clone, Copy)]
 pub struct GameView<'a> {

@@ -5,8 +5,8 @@ of each gap are named in the table; jobs J1–J9 are in the roadmap's "Next
 up" (P0 and P1); notes added to streaming.md and far-field.md; ARCHITECTURE
 §10 "process: industry gap audit"; every spec now carries an "Industry
 comparison" section (specs README).
-Crates touched by the jobs: `sf_model` (lod.rs), `sf_world`, `sf_world_bevy`,
-`sf_lod`/`sf_lod_bevy`, the app's presets.
+Crates touched by the jobs: `ol_model` (lod.rs), `ol_world`, `ol_world_bevy`,
+`ol_lod`/`ol_lod_bevy`, the app's presets.
 
 ## Why this exists
 
@@ -115,18 +115,18 @@ RTX 4060 Laptop unless marked measured.
 
 | # | Technique | Industry | Ours | Expected gain (Morrowind) | Cost | Pri | Owner |
 |---|---|---|---|---|---|---|---|
-| 1 | **Per-object max draw distance from screen size** (cull below N px, with a fade) | UE per-primitive Max Draw Distance + Cull Distance Volumes (size → distance pairs); Unity LODGroup "Culled"; Bethesda fade multipliers per category (objects/items/actors); RAGE per-entity `lodDist`; OpenMW small-feature culling (2 px) and object paging min size (size/distance 0.01) | **missing**: everything ends at `d1` or R1 | Large in towns: small props drop from 400 m to 30–150 m (formula below). Entities, instances and CPU visibility in proportion; near-object GPU (~2.2 ms of main pass in Balmora) partly. Histogram first (J1). | S: `sf_model::lod` + `SpawnCx` | **P0** | streaming.md, bake.md; `sf_model`, `sf_world_bevy` |
-| 2 | **Don't load what can't be drawn** (spawn distance = draw distance, size-tiered streaming) | RAGE `lodDist` is the unload distance; UE World Partition runtime grids each have their own loading range (small actors on a short-range grid); OpenMW pages objects by size | **missing**: a cell at R1 spawns every placement | Fewer entities, spawn/despawn work and uploads per frame; small-object bursts disappear from far cells. | M: scheduler sub-levels | **P0** | streaming.md; `sf_world`, `sf_world_bevy` |
-| 3 | **GPU-only culling for statics** | Unity GPU Resident Drawer (BRG, GPU occlusion); UE GPUScene + GPU instance culling; AC Unity (Haar/Aaltonen 2015); Frostbite (Wihlidal 2016) | **partial**: Bevy GPU preprocessing culls too, but every entity is also CPU-culled per view and per cascade | Removes O(N × views) CPU per frame and the camera-rotation re-extraction; render-thread lists stop being copied and diffed per cascade. | S: one component + A/B | **P0** | streaming.md; `sf_world_bevy`, `sf_lod_bevy` |
+| 1 | **Per-object max draw distance from screen size** (cull below N px, with a fade) | UE per-primitive Max Draw Distance + Cull Distance Volumes (size → distance pairs); Unity LODGroup "Culled"; Bethesda fade multipliers per category (objects/items/actors); RAGE per-entity `lodDist`; OpenMW small-feature culling (2 px) and object paging min size (size/distance 0.01) | **missing**: everything ends at `d1` or R1 | Large in towns: small props drop from 400 m to 30–150 m (formula below). Entities, instances and CPU visibility in proportion; near-object GPU (~2.2 ms of main pass in Balmora) partly. Histogram first (J1). | S: `ol_model::lod` + `SpawnCx` | **P0** | streaming.md, bake.md; `ol_model`, `ol_world_bevy` |
+| 2 | **Don't load what can't be drawn** (spawn distance = draw distance, size-tiered streaming) | RAGE `lodDist` is the unload distance; UE World Partition runtime grids each have their own loading range (small actors on a short-range grid); OpenMW pages objects by size | **missing**: a cell at R1 spawns every placement | Fewer entities, spawn/despawn work and uploads per frame; small-object bursts disappear from far cells. | M: scheduler sub-levels | **P0** | streaming.md; `ol_world`, `ol_world_bevy` |
+| 3 | **GPU-only culling for statics** | Unity GPU Resident Drawer (BRG, GPU occlusion); UE GPUScene + GPU instance culling; AC Unity (Haar/Aaltonen 2015); Frostbite (Wihlidal 2016) | **partial**: Bevy GPU preprocessing culls too, but every entity is also CPU-culled per view and per cascade | Removes O(N × views) CPU per frame and the camera-rotation re-extraction; render-thread lists stop being copied and diffed per cascade. | S: one component + A/B | **P0** | streaming.md; `ol_world_bevy`, `ol_lod_bevy` |
 | 4 | Screen-size LOD selection | universal (UE screen size, Unity screen-relative height, 3D Tiles SSE) | **have** (1 px at 1440p/70° × bias, bake.md) | | | | bake.md |
 | 5 | Dithered LOD crossfade | UE dithered LOD transition, Unity LODGroup cross-fade | **have** (`VisibilityRange` margins; lead bands) | | | | far-field.md |
 | 6 | Quality presets scale distances (one bias) | UE `r.ViewDistanceScale`, scalability groups; Bethesda fade sliders | **partial**: `LodScreen::bias` exists, presets not wired (Next up 4) | Low preset headroom on weaker GPUs | S | P1 (with J1) | streaming.md, app |
 | 7 | HLOD (merged + simplified clusters past a handoff) | UE World Partition HLOD layers; Bethesda object LOD; OpenMW object paging; GTA SLOD | **have** (L1–L3, measured) | | | | far-field.md |
 | 8 | Instanced impostors for trees | UE HLOD Instancing layer + impostors; SpeedTree billboards | **have** (octahedral) | | | | far-field.md |
 | 9 | Distant light sprites | Bethesda/RAGE distant light LOD, OpenMW none | **have** | | | | far-field.md |
-| 10 | **Precombined near geometry** (merge non-interactive statics per cell) | Fallout 4/76 precombines; OpenMW "object paging active grid" (merges active cells too, "significantly improves framerate when CPU-limited") | **missing**: near statics are one entity per object per LOD per part | Biggest CPU entity cut after size culling; fewer instances for the GPU. Costs culling granularity, per-object LOD and memory (unique geometry instead of instances). Decide on J1–J3 numbers. | L: bake step + spawner | P1 | far-field.md (L0.5), bake.md; `sf_lod` |
+| 10 | **Precombined near geometry** (merge non-interactive statics per cell) | Fallout 4/76 precombines; OpenMW "object paging active grid" (merges active cells too, "significantly improves framerate when CPU-limited") | **missing**: near statics are one entity per object per LOD per part | Biggest CPU entity cut after size culling; fewer instances for the GPU. Costs culling granularity, per-object LOD and memory (unique geometry instead of instances). Decide on J1–J3 numbers. | L: bake step + spawner | P1 | far-field.md (L0.5), bake.md; `ol_lod` |
 | 11 | Automatic instancing of repeated meshes | UE 4.22+ auto-instancing; Unity SRP batcher / GPU Resident Drawer | **have** (Bevy bins: same mesh + material = one indirect draw; MDI; bindless) | | | | Bevy |
-| 12 | Instanced repeated props without per-instance entities (ISM/HISM, foliage instancer) | UE ISM/HISM/foliage with per-instance cull distances; Unity `DrawMeshInstancedIndirect`/BRG | **missing** near; **have** for impostors | Only if J2/J3 leave ECS cost dominant (rocks, flora, kollops repeat a lot) | M: custom instanced material per (cell, model) | P2 | far-field.md; `sf_lod_bevy` |
+| 12 | Instanced repeated props without per-instance entities (ISM/HISM, foliage instancer) | UE ISM/HISM/foliage with per-instance cull distances; Unity `DrawMeshInstancedIndirect`/BRG | **missing** near; **have** for impostors | Only if J2/J3 leave ECS cost dominant (rocks, flora, kollops repeat a lot) | M: custom instanced material per (cell, model) | P2 | far-field.md; `ol_lod_bevy` |
 | 13 | **Shadow caster culling by size and distance** | UE `r.Shadow.RadiusThreshold` (casters below a screen size skipped), per-primitive cast-shadow distance; Unity per-renderer shadow casting + LOD bias; virtual/cached shadow maps | **missing**: every resident static casts into all 4 cascades to 504 m | CPU cascade tests (no longer needed with #3); GPU shadow-pass draws: small casters cover < 1 texel in cascades 3–4 | S–M: size rule → `NotShadowCaster` or a shadow-only range | P1 | weather/distant-shadows.md (distant shadows), sky-lighting.md |
 | 14 | Static shadow caching | UE virtual shadow map page caching; UE4 cached far cascades; HDRP cached shadows | **missing** (Bevy re-renders cascades every frame) | Shadow pass is large in vistas; static geometry dominates | L (renderer work, upstream candidate) | P2 | weather.md |
 | 15 | Occlusion culling | Bethesda previs (precomputed); Frostbite software occlusion (Collin 2011); UE HZB + software occlusion; Unity GPU occlusion | **partial**: Bevy two-phase HZB exists but needs the depth prepass, which breaks the dither (pitfall 2); measured slower in Balmora (13.9 vs 11.9 ms) | Dense towns (Vivec cantons, Mournhold), interiors; terrain hides most of the island from the ground | S to patch (two lines, sky-lighting.md), M to evaluate | P1 | sky-lighting.md, far-field.md |
@@ -149,12 +149,12 @@ RTX 4060 Laptop unless marked measured.
 | 32 | Virtualized geometry (Nanite, meshlets) | UE5 Nanite (Karis 2021) | **n/a**: Bevy meshlets rejected (far-field.md) | | | P2 revisit | far-field.md |
 | 33 | Frame pacing / present mode in measurements | Every platform team gates on present-to-present with a fixed present mode | **partial** (spikes3 measuring Mailbox/Fifo, window ≤ panel) | Removes false gate failures | in progress | P0 (running) | diag.md |
 | 34 | Per-category importance (never cull actors, doors, quest items) | Bethesda per-category fades; GTA `priorityLevel`; UE significance manager | **missing** | Correctness for size culling | S (part of J1) | P0 | streaming.md |
-| 35 | **Albedo de-lighting of pre-lit legacy textures** (divide out the low-frequency painted light) | RTX Remix community tools (PBRify, PBRFusion, Painkiller RTX); Unity De-Lighting Tool; openmw-rtx `ShadingMap` (32x32 luminance grid, floor 0.5 / ceiling 2.0); photogrammetry de-lighters | **missing**: vanilla albedo (linear 0.12-0.2) is lit again by shadows, SSAO and probe GI | Stronger probe/RT bounce, no double-dark corners; unmeasured | S-M: bake step + adapter hook (research: `superfargoth/docs/research/delighting-2026-11-05.md`) | **P2** | owner decision; `sf_bake`, `mw_bake` |
+| 35 | **Albedo de-lighting of pre-lit legacy textures** (divide out the low-frequency painted light) | RTX Remix community tools (PBRify, PBRFusion, Painkiller RTX); Unity De-Lighting Tool; openmw-rtx `ShadingMap` (32x32 luminance grid, floor 0.5 / ceiling 2.0); photogrammetry de-lighters | **missing**: vanilla albedo (linear 0.12-0.2) is lit again by shadows, SSAO and probe GI | Stronger probe/RT bounce, no double-dark corners; unmeasured | S-M: bake step + adapter hook (research: `openlands/docs/research/delighting-2026-11-05.md`) | **P2** | owner decision; `ol_bake`, `mw_bake` |
 | 36 | **Parallax occlusion distance/mip fade and pixel-depth offset** (tx-pom) | UE POM material function (steps by view angle, artists fade height ratio with distance; pixel depth offset output); Unity HDRP pixel displacement ("fading mip level start", depth offset) | **partial**: Bevy 0.20 POM (`depth_map`, T4d) marches every depth-mapped pixel at level 0 to any distance, no fade, no depth offset (prepass, shadows and silhouettes keep the flat surface) | Cost and shimmer of distant POM; contact shadows/intersections stay flat | S: vendored `bevy_pbr` patch (fade layers by distance or mip, upstream PR candidate) | P2 (after the owner A/B) | textures.md §7.4, §9 T4d |
 
 ## The size-based draw distance (J1, J2)
 
-**Formula.** One constant shared with LOD selection (`sf_model::LodScreen`):
+**Formula.** One constant shared with LOD selection (`ol_model::LodScreen`):
 
 ```
 K       = H / (2 · tan(fov_y / 2))           // 1028.3 at the 1440p / 70° reference
@@ -243,8 +243,8 @@ means `perf suite` A/B on an idle machine (perf.md), Balmora, run and flight,
 **P0**
 1. **J1: size-based draw distance.** First, a histogram of exterior placements
    by `d_draw` bucket per preset (from the baked index, test or example, no
-   app run). Then `sf_model::lod`: `LodScreen::draw_distance(r)` plus
-   `s_min`/`d_floor` fields; `sf_world_bevy` `SpawnCx`: `d_draw` caps the chain
+   app run). Then `ol_model::lod`: `LodScreen::draw_distance(r)` plus
+   `s_min`/`d_floor` fields; `ol_world_bevy` `SpawnCx`: `d_draw` caps the chain
    and its range, levels past it are skipped, the L1-contributor clamp,
    class exceptions and `NO_SIZE_CULL`; app presets wire `s_min`, `d_floor`,
    `d1` and `bias` (closes Next up 4's preset part); `--off sizecull` A/B.
@@ -257,7 +257,7 @@ means `perf suite` A/B on an idle machine (perf.md), Balmora, run and flight,
    unchanged, `stream/*` and trace counters for `check_visibility*`,
    `check_dir_light_mesh_visibility` and extraction. Deliverable: decision +
    numbers in streaming.md and §10.
-3. **J3: size-tiered spawn residency.** Detail tiers in the `sf_world`
+3. **J3: size-tiered spawn residency.** Detail tiers in the `ol_world`
    scheduler (`CellSummary` tiers baked, prefix spawn by cutoff radius,
    hysteresis tests: an anchor oscillating at a tier edge causes at most one
    load and one unload per crossing), activation decoupled from visual
@@ -330,15 +330,15 @@ modes and heel lift (animation.md 6), allocator caps borrowed from UE
 Proposed jobs (one deliverable each, about 100 tool calls):
 
 **P1**
-- **M3-a: morph-bearing parts.** **Done 2026-10-12 (m3a; bake.md "Morph layout", character.md "Morph-bearing parts").** `sf_model::skin` cook: per-part target
+- **M3-a: morph-bearing parts.** **Done 2026-10-12 (m3a; bake.md "Morph layout", character.md "Morph-bearing parts").** `ol_model::skin` cook: per-part target
   lists (no zero blocks), all-zero targets stripped, runtime targets kept
-  only on LOD 0–1; `sf_character` assembly: morphed parts stay out of the
+  only on LOD 0–1; `ol_character` assembly: morphed parts stay out of the
   per-material merge (own `SkinnedMesh` on the same joints), non-animated
   shape weights baked into vertices at assembly, a shape/expression flag on
   targets from the adapter. Deliverable: unit tests (merged outfit carries
   no morph data; baked shape equals runtime morph at the same weight within
   1e-5), memory per cached outfit before/after in character.md.
-- **M3-b: ORCA local avoidance in `sf_controller`.** **Done 2026-10-12 (orca; locomotion.md "Local avoidance (ORCA)"; own ORCA, dodgy not taken).** Evaluate `dodgy_2d`
+- **M3-b: ORCA local avoidance in `ol_controller`.** **Done 2026-10-12 (orca; locomotion.md "Local avoidance (ORCA)"; own ORCA, dodgy not taken).** Evaluate `dodgy_2d`
   0.5.5 (MIT/Apache, glam 0.29 vs our 0.33: convert or patch), else a
   ~300-line ORCA on our types; neighbours from a per-frame grid; player as
   a non-reactive agent; give-way for idle NPCs. Deliverable: tests (two
@@ -346,14 +346,14 @@ Proposed jobs (one deliverable each, about 100 tool calls):
   doorway finish without deadlock in < 20 s simulated, batched = single,
   ≤ 0.1 ms for 150 agents single-thread) and locomotion.md update.
 - **M3-c: skinned-character GPU cost breakdown** (needs app runs, so after
-  the build-timing agent and once `sf_model_bevy` loads skins). Crowd street
+  the build-timing agent and once `ol_model_bevy` loads skins). Crowd street
   with 150 NPCs: GPU time per pass (prepass with motion vectors, main, each
   cascade) for skinned meshes; A/B with characters out of cascades 3–4 (no
   per-cascade mask in Bevy 0.20: `NotShadowCaster` by animation tier or
   distance, or a local patch) and A3 characters not casting. Deliverable:
   numbers and a rule in animation.md "LOD and budget"; decide whether a
   compute skin pre-pass (open question 3) moves before M7.
-- **M3-d: `Slot` node in `sf_anim_graph`.** **Done 2026-10-12 (slotnode; animation.md "Slots and montages").** Montage-style one-shot playback
+- **M3-d: `Slot` node in `ol_anim_graph`.** **Done 2026-10-12 (slotnode; animation.md "Slots and montages").** Montage-style one-shot playback
   of a clip chosen at runtime (by id from the binding or a late-bound set),
   blend in/out by inertialization, root motion mode, events and warp
   windows, interrupt and queue rules; adapter hook for scripted "play
@@ -373,7 +373,7 @@ Proposed jobs (one deliverable each, about 100 tool calls):
   design section in animation.md + a prototype count (NPCs at 60 fps in R1).
 - **M3-g: distance matching.** `distance` curves at `anim.cook`, a
   seek-by-distance `Player` mode, closed-form stop/pivot points from
-  `sf_controller`'s springs. Deliverable: tests (stop lands within 3 cm of
+  `ol_controller`'s springs. Deliverable: tests (stop lands within 3 cm of
   the predicted point) once library start/stop clips are baked.
 
 Sources for this section: the "Industry comparison" sections of the four
@@ -385,7 +385,7 @@ J9 finished for the remaining specs (2026-10-12, `.sessions/j9rest.md`, docs
 only): "Industry comparison" sections in terrain, sky-lighting, weather,
 world-coordinates, diag (benchmark method, next to the existing frame-pacing
 comparison), ui, far-field, bake (whole pipeline), portals, streaming (index
-of this audit + door comparison), and the seven bevyrrowind adapter specs.
+of this audit + door comparison), and the seven scrib adapter specs.
 smooth-bodies.md and the four M3 specs already had theirs. Gaps found, ranked
 by visible impact and cost (each also an open question in its spec):
 
@@ -394,7 +394,7 @@ by visible impact and cost (each also an open question in its spec):
 | R1 | Raster ambient occlusion (GTAO) and contact shadows: Bevy 0.20 ships both (`ScreenSpaceAmbientOcclusion` = XeGTAO port, `ContactShadows`) but both need the depth prepass, which exteriors leave off; every compared engine has AO on its raster path | sky-lighting.md 6 | **P1** (after J5) |
 | R2 | Object-terrain blending: rocks/walls meet terrain with a hard seam; UE RVT mesh blending is the standard fix; our layer clipmap + macro albedo can serve it without a virtual texture | terrain.md 2 | **P1** (visuals) |
 | R3 | Reactive/transparency mask for transparents without motion vectors under DLSS/TAA (rain, particles, UV-scrolled water/lava); Bevy 0.20's DLSS node passes `bias: None // TODO` | weather.md 9, nif-runtime.md | **P1** (with precipitation) |
-| R4 | Soft particles (depth fade) | bevyrrowind nif-runtime.md | P2 (after J5) |
+| R4 | Soft particles (depth fade) | scrib nif-runtime.md | P2 (after J5) |
 | R5 | Baked indirect light for raster interiors (irradiance volumes; Bevy has volumes but no baker) | sky-lighting.md 7 | P2 |
 | R6 | Hex tiling (Mikkelsen 2022) for terrain layers | terrain.md 1 | P2 |
 | R7 | Runtime-toggled placement groups (UE Data Layers, Creation enable parents) + far-field consistency | streaming.md 2 | P2 |
@@ -422,7 +422,7 @@ Proposed jobs (one deliverable each, ~100 tool calls):
   DLSS. Deliverable: Balmora/Census screenshot pairs in visual-checks.md and
   measured GPU cost at 1440p in sky-lighting.md.
 - **R-b: object-terrain blending.** Bake flags statics touching terrain;
-  `sf_terrain_bevy` exports a WESL import that samples the layer clipmap
+  `ol_terrain_bevy` exports a WESL import that samples the layer clipmap
   (near) / macro albedo (far) at a world position; `WorldMaterial` blends
   albedo and normal by height above terrain over a per-model fade. Check
   bind-group cost and the Solari path. Deliverable: before/after shots of
@@ -441,7 +441,7 @@ Proposed jobs (one deliverable each, ~100 tool calls):
   probes for portals. Deliverable: decision + 3 screenshot pairs + bake time.
 - **R-f: hex tiling** on terrain layers flagged `anti_tile`. Deliverable:
   screenshot pair on a large uniform layer + GPU A/B.
-- **R-g: placement groups and enable state** in `sf_world` overlay +
+- **R-g: placement groups and enable state** in `ol_world` overlay +
   far-field exclusion rule; adapter maps script-toggled refs. Deliverable:
   tests (toggle round-trips through save, a toggled group never appears in a
   proxy) and streaming.md section.
@@ -456,7 +456,7 @@ named above (each lists its own, verified and unverified).
 ## Distant local weather: cloud and curtain edges (cloud-edge, 2026-11-06)
 
 Owner report WE-10 (a local storm seen from outside is a vertical wall with a noisy edge). Diagnosis, sources and
-the 3-slice fix plan: `bevyrrowind/docs/research/cloud-weather-edges-2026-11-06.md`.
+the 3-slice fix plan: `scrib/docs/research/cloud-weather-edges-2026-11-06.md`.
 
 | # | Gap | Spec | Priority |
 |---|---|---|---|
@@ -475,7 +475,7 @@ the 3-slice fix plan: `bevyrrowind/docs/research/cloud-weather-edges-2026-11-06.
 
 | # | Gap | Spec | Priority |
 |---|---|---|---|
-| R1 | No fetched source for how shipped active-ragdoll games size the static geometry a ragdoll collides with (Euphoria runs inside the game's own physics world; Delirium keeps its own per-world triangles, its docs suggest ~15 m for a shared street world). Ours: a 6 m patch per body, recentred at half, sized from our measured travel and step cost; revisit with a source | `bevyrrowind/docs/specs/delirium-reactions.md` D4 | P3 |
+| R1 | No fetched source for how shipped active-ragdoll games size the static geometry a ragdoll collides with (Euphoria runs inside the game's own physics world; Delirium keeps its own per-world triangles, its docs suggest ~15 m for a shared street world). Ours: a 6 m patch per body, recentred at half, sized from our measured travel and step cost; revisit with a source | `scrib/docs/specs/delirium-reactions.md` D4 | P3 |
 
 ## Underwater caustics (U5-R, 2026-11-28)
 

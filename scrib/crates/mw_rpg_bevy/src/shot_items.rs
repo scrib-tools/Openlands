@@ -1,4 +1,4 @@
-//! What this game says of the things that are shot ([`ShotItems`], the seam of `sf_shots_bevy`): ammunition and thrown weapons, which
+//! What this game says of the things that are shot ([`ShotItems`], the seam of `ol_shots_bevy`): ammunition and thrown weapons, which
 //! lie in the world as any loose item does and are taken by the normal prompt.
 //!
 //! - **The piece** is the one that was shot: its condition, charge and other properties lie with it ([`LooseItem`](mw_interaction::LooseItem)).
@@ -16,15 +16,15 @@ use std::sync::Arc;
 use bevy_app::App;
 use bevy_ecs::prelude::*;
 use mw_boot_bevy::hot_reload::LiveRecords;
-use sf_combat_bevy::ShotReleased;
-use sf_combat_bevy::lodge::ShotTaken;
-use sf_coords::WorldTransform;
-use sf_records::RecordId;
-use sf_rpg::{ActorKey, Attrs};
-use sf_shots_bevy::flight::Loosed;
-use sf_shots_bevy::{ItemsShot, SfShotsPlugin, ShotItems};
-use sf_vfs::VfsPath;
-use sf_world::{Placement, PlacementId, PlacementOverlay, WorldspaceId};
+use ol_combat_bevy::ShotReleased;
+use ol_combat_bevy::lodge::ShotTaken;
+use ol_coords::WorldTransform;
+use ol_records::RecordId;
+use ol_rpg::{ActorKey, Attrs};
+use ol_shots_bevy::flight::Loosed;
+use ol_shots_bevy::{ItemsShot, OlShotsPlugin, ShotItems};
+use ol_vfs::VfsPath;
+use ol_world::{Placement, PlacementId, PlacementOverlay, WorldspaceId};
 
 use crate::breakable::{lay_loose, loose_of, missed, remove_broken, spawn_live};
 use crate::inventory::ItemRecords;
@@ -36,7 +36,7 @@ pub(crate) const MARK: &str = "mw.shot";
 
 /// Registers what shots leave ([`crate::shot::add`] calls it).
 pub(crate) fn add(app: &mut App) {
-    app.insert_resource(ItemsShot(Arc::new(Ammunition))).add_plugins(SfShotsPlugin);
+    app.insert_resource(ItemsShot(Arc::new(Ammunition))).add_plugins(OlShotsPlugin);
     crate::shot_body::add(app);
 }
 

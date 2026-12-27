@@ -1,4 +1,4 @@
-//! `AI14d` the walker host of a `UseNear` ([`sf_people_bevy::slot_use`]), headless on the wander drive's
+//! `AI14d` the walker host of a `UseNear` ([`ol_people_bevy::slot_use`]), headless on the wander drive's
 //! harness ([`super::drive_tests`]: the real systems on the fixed tick over a flat 40 m navmesh
 //! room) with the interaction shell's claim table (`InteractionPlugin`) and two chairs indexed as
 //! a cell load indexes them. The bodies carry a one-clip graph whose only seat clip is the chair's
@@ -17,31 +17,31 @@ use bevy_app::App;
 use bevy_ecs::entity::Entity;
 use bevy_math::{Quat, Vec3};
 use mw_ai::MorrowindPolicy;
-use sf_ai::slot_use::SlotPhase;
-use sf_ai::{
+use ol_ai::slot_use::SlotPhase;
+use ol_ai::{
     AwarenessBand, AwarenessConfig, DirectiveId, DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, Limit, PerceptClock,
     PerceptTarget, SlotWant, Stimulus, StimulusOutcome,
 };
-use sf_ai_bevy::{AiActor, AiAwareness, AiDirectives, AiLogicalBody};
-use sf_anim::fixtures::{biped, gait};
-use sf_anim::{ClipRules, CookSettings, cook_clip};
-use sf_anim_bevy::{AnimAsset, Animator};
-use sf_anim_graph::{CompileSource, compile_str};
-use sf_bake::ProductKey;
-use sf_controller_bevy::{Dormant, Mover};
-use sf_ids::{ActorKey, GameInstant};
-use sf_interaction_bevy::sf_interaction::{
+use ol_ai_bevy::{AiActor, AiAwareness, AiDirectives, AiLogicalBody};
+use ol_anim::fixtures::{biped, gait};
+use ol_anim::{ClipRules, CookSettings, cook_clip};
+use ol_anim_bevy::{AnimAsset, Animator};
+use ol_anim_graph::{CompileSource, compile_str};
+use ol_bake::ProductKey;
+use ol_controller_bevy::{Dormant, Mover};
+use ol_ids::{ActorKey, GameInstant};
+use ol_interaction_bevy::ol_interaction::{
     ClipFamily, Entrance, Frame, IkTargets, InteractableDef, Occupancy, Side, SlotDef, SlotKind, SlotRef, TagFilter,
     TagId, UserKey, VerbDef,
 };
-use sf_interaction_bevy::{IndexChange, InteractionClaims, InteractionPlugin};
-use sf_records::RecordId;
-use sf_sky_bevy::GameClock;
-use sf_world::{Location, PlacementId};
+use ol_interaction_bevy::{IndexChange, InteractionClaims, InteractionPlugin};
+use ol_records::RecordId;
+use ol_sky_bevy::GameClock;
+use ol_world::{Location, PlacementId};
 
 use super::drive_tests::{app_with, home, nav_ws, spawn_wanderer};
 use crate::directive_drive::DirectiveDrive;
-use sf_people_bevy::slot_use::{SeatListsRead, WalkerSlotUse};
+use ol_people_bevy::slot_use::{SeatListsRead, WalkerSlotUse};
 
 /// Fixed ticks per second (the harness's 60 Hz).
 pub(super) const HZ: usize = 60;
@@ -63,13 +63,13 @@ const COT: &str = r#"[define(kind: "sf.interact.clip_family", id: "cot", value: 
 /// The host player, as a sight target.
 const PLAYER: PerceptTarget = PerceptTarget::Player(mw_game_core::player::HOST_KEY);
 
-struct OneClip(sf_anim::Clip);
+struct OneClip(ol_anim::Clip);
 
 impl CompileSource for OneClip {
-    fn clip(&mut self, reference: &str) -> Result<(ProductKey, sf_anim::Clip), String> {
+    fn clip(&mut self, reference: &str) -> Result<(ProductKey, ol_anim::Clip), String> {
         Ok((ProductKey::new("anim.cook", reference), self.0.clone()))
     }
-    fn subgraph(&mut self, _: &str) -> Result<sf_anim_graph::asset::GraphAsset, String> {
+    fn subgraph(&mut self, _: &str) -> Result<ol_anim_graph::asset::GraphAsset, String> {
         Err("none".into())
     }
 }
@@ -80,7 +80,7 @@ pub(super) fn asset(seat_loop: &str) -> Arc<AnimAsset> {
 }
 
 /// [`asset`] with these slot clips, every clip changed by `edit`.
-pub(super) fn asset_of(slots: &[&str], edit: impl Fn(&mut sf_anim::Clip)) -> Arc<AnimAsset> {
+pub(super) fn asset_of(slots: &[&str], edit: impl Fn(&mut ol_anim::Clip)) -> Arc<AnimAsset> {
     let skeleton = biped();
     let src = gait(&skeleton, "walk", 1.0, 1.4, 0.5, 0.6, &[("thigh_l", "foot_l", 0.0), ("thigh_r", "foot_r", 0.5)]);
     let mut clip = cook_clip(&skeleton, &src, &ClipRules::default(), &CookSettings::default()).unwrap();
@@ -281,7 +281,7 @@ fn two_npcs_take_the_two_chairs_hold_the_loop_and_release_at_until() {
         assert_eq!(using(&app, e), Some(s));
         assert!(off_frame(&app, e, s) <= 0.05, "{} m off the slot frame", off_frame(&app, e, s));
         assert!(loop_plays(&app, e), "the seated loop is not playing");
-        assert!(app.world().get::<sf_people_bevy::performer::WalkerBody>(e).unwrap().moved(), "the wander is not paused while seated");
+        assert!(app.world().get::<ol_people_bevy::performer::WalkerBody>(e).unwrap().moved(), "the wander is not paused while seated");
         assert!(!asleep(&app, e), "a chair's user fell asleep");
     }
     assert!(held(&app, 1) && held(&app, 2));
@@ -296,7 +296,7 @@ fn two_npcs_take_the_two_chairs_hold_the_loop_and_release_at_until() {
         assert!(!held(&app, key), "a claim is left behind");
         assert!(off_frame(&app, e, s) > 0.3, "still on the chair");
         assert!(!loop_plays(&app, e), "the loop still plays");
-        assert!(!app.world().get::<sf_people_bevy::performer::WalkerBody>(e).unwrap().moved());
+        assert!(!app.world().get::<ol_people_bevy::performer::WalkerBody>(e).unwrap().moved());
     }
     let claims = &app.world().resource::<InteractionClaims>().0;
     assert!(claims.claim_on(a).is_none() && claims.claim_on(b).is_none());
@@ -346,7 +346,7 @@ fn a_demotion_mid_use_leaves_no_claim() {
     assert_eq!(phase(&app, e), None, "a tier-0 body keeps its use");
     assert!(!held(&app, 1), "the demoted NPC still holds its chair");
     assert!(app.world().resource::<InteractionClaims>().0.claim_on(slot(1)).is_none());
-    assert!(!app.world().get::<sf_people_bevy::performer::WalkerBody>(e).unwrap().moved());
+    assert!(!app.world().get::<ol_people_bevy::performer::WalkerBody>(e).unwrap().moved());
 }
 
 /// `key`'s directives (id and spec, top first) and the one it serves.
@@ -467,14 +467,14 @@ fn a_new_base_is_a_record_and_its_clip() {
 }
 
 /// Test data: the bases (`sf.interact.clip_family` records) of `text` as the shell loads them.
-pub(crate) fn test_bases(text: &str) -> sf_interaction_bevy::ObjectUseData {
-    let mut db = sf_records::RecordDb::new();
-    sf_interaction_bevy::sf_interaction::data::register_kinds(&mut db).unwrap();
+pub(crate) fn test_bases(text: &str) -> ol_interaction_bevy::ObjectUseData {
+    let mut db = ol_records::RecordDb::new();
+    ol_interaction_bevy::ol_interaction::data::register_kinds(&mut db).unwrap();
     let source = db.add_source("test", &[]);
-    let out = sf_records::apply_record_file(&mut db, source, text, sf_records::RecordFormat::Ron).unwrap();
+    let out = ol_records::apply_record_file(&mut db, source, text, ol_records::RecordFormat::Ron).unwrap();
     assert!(out.errors.is_empty(), "{:?}", out.errors);
-    let mut data = sf_interaction_bevy::ObjectUseData::default();
-    data.rebuild(&db, &sf_interaction_bevy::sf_interaction::data::Vocabulary::default());
+    let mut data = ol_interaction_bevy::ObjectUseData::default();
+    data.rebuild(&db, &ol_interaction_bevy::ol_interaction::data::Vocabulary::default());
     assert!(data.issues().is_empty(), "{:?}", data.issues());
     data
 }

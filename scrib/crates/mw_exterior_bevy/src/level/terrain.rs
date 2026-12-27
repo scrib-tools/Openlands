@@ -1,10 +1,10 @@
 //! A level's land drawn through the terrain system (`shore-sim.md` C1): [`LevelTiles`], a [`TerrainTiles`] provider
-//! over one `sf_level::Land` on the canonical tile lattice (`sf_terrain`: 0.5 m samples at level 0, 256 m tiles).
+//! over one `ol_level::Land` on the canonical tile lattice (`ol_terrain`: 0.5 m samples at level 0, 256 m tiles).
 //! Samples on the plain are [`Land::ground`] (rocks included); past the plain's edge the land's [`Land::height`]
 //! continues, one tile out, and missing tiles draw the fill height.
 //!
 //! **Layers.** The level names terrain layer records (`Land::ground_layer`, `Land::rock_layer`, a shape's `layer`):
-//! the layer map's palette holds those records' [`LayerId`]s (`sf_terrain::layer_id`), and the macro albedo is their
+//! the layer map's palette holds those records' [`LayerId`]s (`ol_terrain::layer_id`), and the macro albedo is their
 //! mean albedo from the bake's layer table (or the greybox material's colour without a bake). The layer textures
 //! themselves are the bake's global `terrain.layers` arrays, the same the exterior draws with.
 
@@ -13,14 +13,14 @@ use std::sync::Arc;
 
 use bevy::log::warn;
 use glam::DVec2;
-use sf_bake::{Manifest, Store};
-use sf_level::Land;
-use sf_terrain_bevy::sf_terrain::bake::{BakedTerrain, linear_to_srgb};
-use sf_terrain_bevy::sf_terrain::{
+use ol_bake::{Manifest, Store};
+use ol_level::Land;
+use ol_terrain_bevy::ol_terrain::bake::{BakedTerrain, linear_to_srgb};
+use ol_terrain_bevy::ol_terrain::{
     BlockBounds, EncodedHeights, HeightTile, LAYER_SAMPLES, LayerArrays, LayerCap, LayerId, LayerMap, MacroProduct,
     TILE_SAMPLES, TerrainTiles, TileCoord, TileProduct, layer_id, sample_meters,
 };
-use sf_world::WorldspaceId;
+use ol_world::WorldspaceId;
 
 /// How many level-0 tiles past the plain's edge the terrain keeps drawing (`Land::height` continues there).
 // tunables: const (layout: one tile of the height continuation past the plain's edge)
@@ -29,12 +29,12 @@ const EDGE_TILES: f64 = 1.0;
 /// `level`'s terrain provider when its land is drawn through the terrain (`land_draw: Terrain`): [`LevelTiles`] over
 /// its land, with the bake's layer arrays; `None` for a greybox (`Mesh`) level.
 pub fn provider(
-    level: &sf_level::Level,
+    level: &ol_level::Level,
     ws: &WorldspaceId,
     store: &Store,
     manifest: &Manifest,
 ) -> Option<Arc<dyn TerrainTiles>> {
-    if level.land_draw != sf_level::LandDraw::Terrain {
+    if level.land_draw != ol_level::LandDraw::Terrain {
         return None;
     }
     let land = Arc::new(level.land.clone()?);

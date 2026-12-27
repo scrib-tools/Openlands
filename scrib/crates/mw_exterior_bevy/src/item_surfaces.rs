@@ -22,9 +22,9 @@ mod tests {
 
     use mw_walkers_bevy::item_surfaces::ItemSurfaces;
     use mw_walkers_bevy::texture_surfaces::TextureSurfaces;
-    use sf_controller::{SurfaceSheet, SurfaceTexture, register_surface_kinds};
-    use sf_controller_bevy::Surfaces;
-    use sf_records::{RecordDb, RecordId};
+    use ol_controller::{SurfaceSheet, SurfaceTexture, register_surface_kinds};
+    use ol_controller_bevy::Surfaces;
+    use ol_records::{RecordDb, RecordId};
 
     use super::*;
 

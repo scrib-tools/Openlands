@@ -20,9 +20,9 @@
 //! choice (the seam: [`LogicalTransitions::transition`](crate::LogicalTransitions::transition), its `Do` arm).
 
 use serde::{Deserialize, Serialize};
-use sf_ids::GameInstant;
-use sf_records::RecordId;
-use sf_world::Location;
+use ol_ids::GameInstant;
+use ol_records::RecordId;
+use ol_world::Location;
 
 use crate::directive::{DirectiveKind, DirectiveStack, Limit};
 use crate::ids::DirectiveId;
@@ -204,7 +204,7 @@ impl Crowd {
         out
     }
 
-    fn follow(&mut self, actor: sf_ids::ActorKey, doing: Option<&Doing>) {
+    fn follow(&mut self, actor: ol_ids::ActorKey, doing: Option<&Doing>) {
         match doing {
             Some(d) if self.is_at(actor, &d.area, &d.offer, d.until) => {}
             Some(d) => self.join(actor, &d.area, &d.offer, d.until),

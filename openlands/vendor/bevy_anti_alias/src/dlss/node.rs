@@ -56,7 +56,7 @@ pub fn dlss_super_resolution(
     let view_target = view_target.post_process_write();
 
     let render_resolution = resolution_override.0;
-    // superfargoth patch (bevyengine/bevy#26211), superfargoth patch (own: DLSS exposure opt-in):
+    // openlands patch (bevyengine/bevy#26211), openlands patch (own: DLSS exposure opt-in):
     // manual exposure exactly when the feature was created without DLSS's own auto exposure
     // (`prepare::exposure_flag`).
     let exposure_texture = view_exposure

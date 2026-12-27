@@ -6,15 +6,15 @@ use std::time::Duration;
 use bevy_app::App;
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
 use mw_actors::NPC_KIND;
-use sf_action::TagId;
-use sf_action_bevy::ActionTick;
-use sf_combat::{Dealt, DamageType, Side, Tier};
-use sf_combat_bevy::HitMaterial;
-use sf_coords::WorldPos;
-use sf_rpg::Holder;
-use sf_tunables_bevy::{SetBy, Tunables, TunablesPlugin};
-use sf_ui_inventory::InventoryView;
-use sf_ui_screens::InventoryScreen;
+use ol_action::TagId;
+use ol_action_bevy::ActionTick;
+use ol_combat::{Dealt, DamageType, Side, Tier};
+use ol_combat_bevy::HitMaterial;
+use ol_coords::WorldPos;
+use ol_rpg::Holder;
+use ol_tunables_bevy::{SetBy, Tunables, TunablesPlugin};
+use ol_ui_inventory::InventoryView;
+use ol_ui_screens::InventoryScreen;
 use tes3::esp::{Armor, ArmorType, WeaponType};
 
 use super::*;
@@ -219,7 +219,7 @@ fn the_last_point_takes_it_off_and_says_so() {
     f.strike(500.0);
     assert_eq!((f.worn(MwSlot::CarriedRight), f.bag(SWORD).0), (None, 0), "off, and still in the bag");
     assert_eq!(f.toasts(), ["item-broken"], "told once (no texts loaded here: the key)");
-    let text = mw_base::GAME.text("l10n/en/bevyrrowind.ftl");
+    let text = mw_base::GAME.text("l10n/en/scrib.ftl");
     assert!(text.contains("item-broken = { $name }") && text.contains("inventory-refuse-broken = "));
 }
 

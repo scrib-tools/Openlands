@@ -11,7 +11,7 @@
 //!
 //! 1. `sun_vis_march`: each pixel marches its view ray to min(scene depth, [`SUN_VIS_MAX_DISTANCE`])
 //!    (sky: to the max distance) with [`SUN_VIS_SAMPLES`] jittered samples (`reach · x²`, denser
-//!    near the camera; R2 + R1 jitter, [`sf_atmos::sun_visibility`]); with [`SUN_VIS_ADAPTIVE`] a
+//!    near the camera; R2 + R1 jitter, [`ol_atmos::sun_visibility`]); with [`SUN_VIS_ADAPTIVE`] a
 //!    ray that stops early takes `sample_count` of them (the full ray's spacing). Every sample reads the
 //!    shared `sun_visibility(p)` (`shaders/sun_visibility.wesl`: the cascades inside their range,
 //!    the terrain's far map beyond, × the cloud shadow; the froxels' rule). Two weighted means:
@@ -56,8 +56,8 @@ use bevy_render::texture::{CachedTexture, GpuImage, TextureCache};
 use bevy_render::view::{ExtractedView, Msaa, ViewDepthStencilTexture};
 use bevy_render::{Extract, ExtractSchedule, Render, RenderApp, RenderStartup, RenderSystems};
 use bevy_shader::Shader;
-use sf_tunables::{Cost, Def, Effect, FeatureSwitch, Group, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_tunables::{Cost, Def, Effect, FeatureSwitch, Group, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::render::{AtmosphereOffsets, AtmosphereResources, FogUniform};
 use crate::shafts::{LightShafts, ShaftsSun};
@@ -87,7 +87,7 @@ pub const SUN_VIS_SAMPLES: Def<u32> = def!(count "sky.sun_vis.samples" = 16)
     .group(Group::Sky);
 
 /// `sky.sun_vis.adaptive_samples`: a ray that stops at geometry before the reach takes
-/// `sf_atmos::sun_visibility::sample_count` samples (the full ray's spacing) instead of all of
+/// `ol_atmos::sun_visibility::sample_count` samples (the full ray's spacing) instead of all of
 /// [`SUN_VIS_SAMPLES`]. Off = every ray takes them all (the A/B arm).
 pub const SUN_VIS_ADAPTIVE: Def<bool> = def!(bool "sky.sun_vis.adaptive_samples" = true)
     .help("Sun visibility: rays that stop at nearby geometry take fewer samples (same spacing as the long rays); off = every ray takes them all")
@@ -255,7 +255,7 @@ pub(crate) struct SunVisUniform {
     /// Sky shafts' reach along a sky ray (0: off; `SunVisViewParams::sky_reach_in`).
     pub sky_reach: f32,
     /// The cloud layer's base and top (render space altitude, `render::cloud_shell`) and the
-    /// shadow map's mean past its edge (`mean_cloud_shadow`): `sf_atmos::sun_visibility::cloud_term`.
+    /// shadow map's mean past its edge (`mean_cloud_shadow`): `ol_atmos::sun_visibility::cloud_term`.
     pub cloud_base: f32,
     pub cloud_top: f32,
     pub cloud_mean: f32,
@@ -270,7 +270,7 @@ pub(crate) struct SunVisUseUniform {
     /// 1: the pass runs this frame (the fog's sun term takes `V_fog`).
     pub enabled: u32,
     /// 1: sky shafts (`sky_reach` > 0, the pass running): the composite masks the haze in front of
-    /// a cloud with `V_atmo` (`sf_atmos::sun_visibility::mask_cloud_front`).
+    /// a cloud with `V_atmo` (`ol_atmos::sun_visibility::mask_cloud_front`).
     pub sky: u32,
 }
 

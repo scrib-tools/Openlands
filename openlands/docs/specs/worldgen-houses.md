@@ -13,7 +13,7 @@ yet.** The stand-ins came first, without research; this is the missing step.
 
 | Source | What it does | Taken, or why not |
 |---|---|---|
-| Daggerfall Unity [`RMBLayout.cs`](https://github.com/Interkarma/daggerfall-unity/blob/509126a07fef1810df23238afc29442627b01064/Assets/Scripts/Utility/RMBLayout.cs#L827-L880) :842-880 | finished models by number from the map's records; an imported model of a mod replaces one (:870); the rest is merged into one mesh (:878) | a game's or mod's own model wins on a lot; merging is `sf_world`'s work already |
+| Daggerfall Unity [`RMBLayout.cs`](https://github.com/Interkarma/daggerfall-unity/blob/509126a07fef1810df23238afc29442627b01064/Assets/Scripts/Utility/RMBLayout.cs#L827-L880) :842-880 | finished models by number from the map's records; an imported model of a mod replaces one (:870); the rest is merged into one mesh (:878) | a game's or mod's own model wins on a lot; merging is `ol_world`'s work already |
 | Daggerfall Unity [`DaggerfallInterior.cs`](https://github.com/Interkarma/daggerfall-unity/blob/509126a07fef1810df23238afc29442627b01064/Assets/Scripts/Internal/DaggerfallInterior.cs#L134-L141) :75, :140 | the inside is its own scene, laid out from the door | not taken: the engine's rooms fit their own walls, so no second place is needed |
 | [mg_villages `villages.lua`](https://github.com/Sokomine/mg_villages/blob/11dbd55a534dcce77235d94ba83753caba621fc0/villages.lua#L80-L140) :80-140, `add_default_village_types.lua` :528-547 | weighted draw from a list of finished houses per village type, `pervillage` as a ceiling | way A of the page; the ceiling is Magna Urbis's programme already |
 | [OSM2World `ExteriorBuildingWall.java`](https://github.com/tordanik/OSM2World/blob/ac4473ce0c107c4ab42385bff8fb23fc0169445c/core/src/main/java/org/osm2world/world/modules/building/ExteriorBuildingWall.java#L464-L490) :464-490, `BuildingPart.java` :482, `roof/Roof.java` :113-133 | walls and roof from the outline; windows none, painted, then modelled by detail level; rooms only at the two finest | detail by distance: rooms and openings are the first to go |
@@ -34,7 +34,7 @@ No source on a newer shipped game could be opened in this run: said here, not fi
 
 1. **File.** `worldgen-houses` writes the houses' models beside `buildings.json`: parts by material name (walls, roof, floors, doors), metres, the floor at 0, plus
    doors and rooms as named places. `buildings.json` format 2: a house names a model or, as now, a look.
-2. **Reader** in `sf_worldgen`, Bevy-free; the game shows it like any other model (stream, collide, shadow). Material name to surface is a text file, so one more needs a row.
+2. **Reader** in `ol_worldgen`, Bevy-free; the game shows it like any other model (stream, collide, shadow). Material name to surface is a text file, so one more needs a row.
 3. **Which house on which lot:** a stock (A), `place_batch` per lot (B), a kit (C). Culture to pack is a table in the world's recipe. Refused lots keep a named
    stand-in and are counted.
 4. **Later:** detail by distance, windows, furniture, people living in them.

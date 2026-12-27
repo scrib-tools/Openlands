@@ -6,16 +6,16 @@
 use bevy_app::{App, Update};
 use mw_game_core::doors::DoorUser;
 use mw_rpg_bevy::dialogue::crime_hooks::{JailDue, JailStatus, MwCrimeScriptCall};
-use sf_crime_bevy::{CrimeSentences, crime_load, crime_save};
-use sf_rpg::rules::DialogueTick;
-use sf_tunables_bevy::{SetBy, SetTunable};
-use sf_world_bevy::StartTravel;
+use ol_crime_bevy::{CrimeSentences, crime_load, crime_save};
+use ol_rpg::rules::DialogueTick;
+use ol_tunables_bevy::{SetBy, SetTunable};
+use ol_world_bevy::StartTravel;
 
 use super::*;
 use crate::bounty::MwJurisdictions;
 use crate::tests_bounty::{app as bounty_app, go_to, guard_saw_theft, stat, ticks};
 
-fn j(s: &str) -> sf_crime::JurisdictionId {
+fn j(s: &str) -> ol_crime::JurisdictionId {
     mw_crime::jurisdiction_id(s)
 }
 

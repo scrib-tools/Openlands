@@ -7,8 +7,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Bound;
 
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_records::RecordId;
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 use super::facts::{FactSpec, FactValue, MemScope, MemScopeKind, QueryCtx};
 use super::rule::{WriteOp, secs_to_ticks};
@@ -16,7 +16,7 @@ use super::{DialogueTick, MemoryView, RuleDb, RuleIdx, scope_of};
 use crate::checks::{CheckMark, check_key};
 use crate::ids::{ActorKey, MAX_PLAYERS, PlayerId, PlayerKey};
 
-/// The save section ([`DialogueMemorySave`]); `sf_save_bevy` registers it.
+/// The save section ([`DialogueMemorySave`]); `ol_save_bevy` registers it.
 pub const DIALOGUE_SECTION: &str = "sf/dialogue";
 /// Schema version of [`DIALOGUE_SECTION`].
 pub const DIALOGUE_VERSION: u32 = 1;

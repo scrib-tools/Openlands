@@ -4,9 +4,9 @@
 use std::collections::HashMap;
 
 use mw_rpg::{ActorFacts, GlobalNumber, MwDialogue, MwView};
-use sf_audio::{Bus, Ducker, SoundBank};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{ActorKey, ConversationCtx, PlayerId};
+use ol_audio::{Bus, Ducker, SoundBank};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{ActorKey, ConversationCtx, PlayerId};
 use tes3::esp::{Dialogue, DialogueInfo, DialogueType2, Filter, FilterComparison, FilterType, FilterValue, Sex};
 
 use crate::voice::{
@@ -188,7 +188,7 @@ fn info_db() -> RecordDb {
 fn info_sounds_are_voice_bus_cues_with_the_voice_range() {
     let db = info_db();
     let mut bank = SoundBank::default();
-    let mut cues = sf_audio::CueBank::default();
+    let mut cues = ol_audio::CueBank::default();
     let added = add_voices(&db, |raw| (!raw.contains("gone")).then(|| raw.to_ascii_lowercase()), &mut bank, &mut cues);
     assert_eq!(added, 5);
     let cue = id("voice/vo/d/m/hlo_dm001.mp3");

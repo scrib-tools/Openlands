@@ -6,7 +6,7 @@
 //! (CPU busy / CPU wait, GPU busy / GPU wait). The work time of a frame is
 //! the longest busy stage: main-thread update, render-thread work without
 //! its swap-chain waits, and GPU time. An app measures the stages (the
-//! `sf_diag_bevy` `FramePhasePlugin` does); [`derive_work`] combines them.
+//! `ol_diag_bevy` `FramePhasePlugin` does); [`derive_work`] combines them.
 
 use crate::counters::{CounterDef, CounterKind, unit};
 use crate::recorder::Recorder;

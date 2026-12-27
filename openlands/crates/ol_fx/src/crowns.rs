@@ -5,8 +5,8 @@ use std::collections::HashMap;
 
 use bevy_ecs::prelude::*;
 use glam::Vec3;
-use sf_coords::WorldPos;
-use sf_records::RecordId;
+use ol_coords::WorldPos;
+use ol_records::RecordId;
 
 /// A crown under the open sky. One under a roof is not listed.
 #[derive(Clone, Debug, PartialEq)]

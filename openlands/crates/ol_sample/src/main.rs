@@ -1,10 +1,10 @@
-//! `cargo run -p sf_sample`: the main menu, for `levels/start.ron`; with a level named, straight into `levels/<level>.ron`;
+//! `cargo run -p ol_sample`: the main menu, for `levels/start.ron`; with a level named, straight into `levels/<level>.ron`;
 //! with a file named (`<path>.ron`, another game's level say), into that one. The log says what of it the sample does not have.
 //! With the folder of a generated world named (`scrib-worldgen world`), into that world.
-//! `cargo run -p sf_sample -- --mod <folder> [level]` plays the mod in that folder over the sample (`docs/starter-guide.md`).
+//! `cargo run -p ol_sample -- --mod <folder> [level]` plays the mod in that folder over the sample (`docs/starter-guide.md`).
 //! `--set <name>=<value>` and `--tunables <file.toml>`, as often as one likes, change the game's numbers for this run.
-//! `cargo run --release -p sf_sample -- [--mod <folder>] --bench <name>` measures `benchmarks/<name>.ron` and prints where its report is.
-//! `cargo run -p sf_sample --features net -- --host [port]` opens a game to others (`levels/together.ron` unless a level is named),
+//! `cargo run --release -p ol_sample -- [--mod <folder>] --bench <name>` measures `benchmarks/<name>.ron` and prints where its report is.
+//! `cargo run -p ol_sample --features net -- --host [port]` opens a game to others (`levels/together.ron` unless a level is named),
 //! `-- --join <address>[:port]` goes to it (the main menu's "Join a game" and the pause menu's "Play together" do the same), `--name <name>` says who one is; both on one computer need two names.
 //! With `--ab <name>=<A>,<B>`, as often as one likes, a benchmark without a way compares two values of a number in one run.
 
@@ -14,28 +14,35 @@ use std::process::{ExitCode, Termination};
 
 use bevy::prelude::*;
 #[cfg(feature = "net")]
-use sf_sample::net::{Meeting, Together};
-use sf_sample::{Content, DevTools, SamplePlugin, ViewPlugin};
+use ol_sample::net::{Meeting, Together};
+use ol_sample::{Content, DevTools, SamplePlugin, ViewPlugin};
 
 /// Where this user's programs keep their data; beside the game when the system names no such place.
 fn user_folder() -> PathBuf {
     let var = |name: &str| std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from);
     let data = var("APPDATA").or_else(|| var("XDG_DATA_HOME")).or_else(|| Some(var("HOME")?.join(".local/share")));
-    data.map_or_else(|| PathBuf::from("userdata"), |d| d.join("sf_sample"))
+    data.map_or_else(|| PathBuf::from("userdata"), |d| {
+        let folder = d.join("ol_sample");
+        // Its name until 2026-12-27: what is in there comes along. No such folder: nothing to do.
+        if !folder.exists() {
+            let _ = std::fs::rename(d.join("sf_sample"), &folder);
+        }
+        folder
+    })
 }
 
 /// Another number at every start: the clock's.
 fn seed() -> u64 {
     let since = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default();
-    sf_rpg::loot::seed(&[since.as_secs(), since.subsec_nanos().into()])
+    ol_rpg::loot::seed(&[since.as_secs(), since.subsec_nanos().into()])
 }
 
 #[cfg(not(feature = "net"))]
-const USAGE: &str = "usage: sf_sample [--mod <folder>] [--set <name>=<value>] [--tunables <file>] [<level> | <file>.ron | <world folder> | --bench <name> [--ab <name>=<A>,<B>]]";
+const USAGE: &str = "usage: ol_sample [--mod <folder>] [--set <name>=<value>] [--tunables <file>] [<level> | <file>.ron | <world folder> | --bench <name> [--ab <name>=<A>,<B>]]";
 
 #[cfg(feature = "net")]
-const USAGE: &str = "usage: sf_sample [--mod <folder>] [--set <name>=<value>] [--tunables <file>] [<level> | <file>.ron | <world folder> | --bench <name> [--ab <name>=<A>,<B>]]
-       sf_sample [--mod <folder>] [--host [port] | --join <address>[:port]] [--name <name>] [<level> | <file>.ron]";
+const USAGE: &str = "usage: ol_sample [--mod <folder>] [--set <name>=<value>] [--tunables <file>] [<level> | <file>.ron | <world folder> | --bench <name> [--ab <name>=<A>,<B>]]
+       ol_sample [--mod <folder>] [--host [port] | --join <address>[:port]] [--name <name>] [<level> | <file>.ron]";
 
 /// What the command line asks for.
 #[derive(Default)]
@@ -75,7 +82,7 @@ fn asked(args: impl Iterator<Item = String>) -> Result<Asked, String> {
                 if port.is_some() {
                     args.next();
                 }
-                asked.meeting = Some(Meeting::Host(port.unwrap_or(sf_sample::net::PORT)));
+                asked.meeting = Some(Meeting::Host(port.unwrap_or(ol_sample::net::PORT)));
             }
             #[cfg(feature = "net")]
             "--join" if asked.meeting.is_none() => asked.meeting = Some(Meeting::Join(args.next().ok_or(USAGE)?)),
@@ -116,7 +123,7 @@ fn run() -> Result<AppExit, Box<dyn Error>> {
         .then(|| {
             // Whoever is logged in, unless they say another name.
             let name = player.or_else(|| ["USER", "USERNAME"].into_iter().find_map(|v| std::env::var(v).ok())).unwrap_or_default();
-            let key = sf_sample::net::key(&user_folder(), &name);
+            let key = ol_sample::net::key(&user_folder(), &name);
             Together::new(&content, meeting, name, key).map(|together| together.keeping_in(user_folder()))
         })
         .transpose()?;

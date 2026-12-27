@@ -352,7 +352,7 @@ pub fn collect_visible_cpu_culled_entities(
         mut maybe_render_shadow_map_visible_entities_cpu_culling,
     ) in lights.iter_mut()
     {
-        // superfargoth patch (own: skip unchanged shadow visibility diff):
+        // openlands patch (own: skip unchanged shadow visibility diff):
         // When `extract_lights` didn't re-extract this light's visible entities,
         // the CPU-culled entity list is identical to last frame; just clear
         // `added_entities` and `removed_entities` in O(1).

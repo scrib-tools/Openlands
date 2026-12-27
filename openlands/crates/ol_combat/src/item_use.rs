@@ -10,8 +10,8 @@
 //! ends before. What is cast, its cost and whether it succeeds are host state too.
 
 use serde::{Deserialize, Serialize};
-use sf_action::{ClockTime, RuleKey};
-use sf_tunables::{Def, Net, Source, def};
+use ol_action::{ClockTime, RuleKey};
+use ol_tunables::{Def, Net, Source, def};
 
 use crate::step::{CombatCtx, CombatEvent, CombatOutput, Unit};
 

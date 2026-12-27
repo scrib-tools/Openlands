@@ -1,6 +1,6 @@
 //! SPEL and ALCH records as effect sources (effects-adapter.md "Records → `SourceDef`"):
-//! [`MwSource`], the adapter's `SourceDef` until `sf_effects` has one (E3), with the effect list
-//! mapped to `sf_effects` entries and the spell cost.
+//! [`MwSource`], the adapter's `SourceDef` until `ol_effects` has one (E3), with the effect list
+//! mapped to `ol_effects` entries and the spell cost.
 //!
 //! Ported from `OpenMW` `ca5e2576bfeb8fa64b53fdc8a31fefc360decc2f`:
 //! `apps/openmw/mwmechanics/spellutil.cpp` (`calcEffectCost` 42-84, `getTotalCost` 23-39,
@@ -17,12 +17,12 @@
 //! `apps/openmw/mwmechanics/spellcasting.cpp` `CastSpell::cast(const ESM::Ingredient*)` 450-475.
 
 use mw_stats::{ATTRIBUTES, SKILLS};
-use sf_effects::{
+use ol_effects::{
     ActorRef, ArgRef, EffectEntry, EffectKey, EffectList, EffectOp, InstanceFlags, MAX_EFFECTS_PER_SOURCE, Range,
     RollSeed, SourceClass, SourceRef,
 };
-use sf_records::{RecordDb, RecordId};
-use sf_stats::StatKey;
+use ol_records::{RecordDb, RecordId};
+use ol_stats::StatKey;
 use tes3::esp::{Alchemy, Effect, EffectRange, Ingredient, GameSetting, GameSettingValue, Spell, SpellFlags, SpellType};
 
 use crate::mgef::{MwEffectInfo, MwEffects, flag};
@@ -199,7 +199,7 @@ fn arg_by_value(info: &MwEffectInfo, skill: i32, attribute: i32, notes: &mut Vec
     }
 }
 
-/// An ESM effect list as `sf_effects` entries: seconds, metres, `(min, max)` magnitudes.
+/// An ESM effect list as `ol_effects` entries: seconds, metres, `(min, max)` magnitudes.
 /// `self_only` (potions, ingredients): every entry on self with no area.
 #[allow(clippy::cast_precision_loss, reason = "ESM magnitudes, durations and areas are far below 2^24")]
 pub fn map_effects(fx: &MwEffects, effects: &[Effect], self_only: bool, notes: &mut Vec<MapNote>) -> EffectList {

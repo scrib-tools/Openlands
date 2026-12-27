@@ -7,7 +7,7 @@
 //!
 //! Times are clip seconds from the section's `Start` (the strike slot's clock, carried on through the follow slot).
 
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 /// Peak weight of the anticipation accent (`Max Attack` over `Start`).
 pub const ACCENT_ANTIC: Def<f32> = def!(float "mw.combat.clips.accent.antic" = 0.25)

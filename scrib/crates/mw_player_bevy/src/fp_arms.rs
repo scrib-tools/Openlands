@@ -1,4 +1,4 @@
-//! The player's first-person arms (superfargoth `docs/specs/first-person-eye.md` FR2): a
+//! The player's first-person arms (openlands `docs/specs/first-person-eye.md` FR2): a
 //! [`ViewArms`] beside the avatar of the body the camera follows, while `camera.fp.arms` is on.
 //! They are shown in first person to that camera alone, and the avatar's own head, arms and held
 //! items to every other camera ([`camera_layers`], `RoleLayers::first_person_arms`). Until they
@@ -15,24 +15,24 @@ use bevy_camera::visibility::{RenderLayers, Visibility};
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
 use bevy_transform::prelude::Transform;
-use mw_combat::sf_tunables::Def;
+use mw_combat::ol_tunables::Def;
 use mw_game_core::player::{PlayerAvatar, PlayerBody};
 use mw_graphs::first_person::{ArmsMotion, ArmsMoves, BodyWhile, StrideGait, stance_value};
 use mw_graphs::names::{params as gp, slots};
-use sf_people_bevy::held_host::HeldHost;
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionRules};
-use sf_anim_bevy::{AnimAsset, Animator};
-use sf_anim_graph::{MontageClip, MontageStatus, SlotId};
-use sf_camera::ViewChoice;
-use sf_camera::eye::{ARMS, ARMS_AHEAD_M, ARMS_BLEND_S, ARMS_CATCH_UP, ARMS_CLOSE_FROM_DEG, ARMS_CLOSE_FULL_DEG, ARMS_RUN_SWING, ARMS_SPRINT_RAISE, ARMS_SPRINT_SWING, ARMS_UP_M, OWN_EYE};
-use sf_camera_bevy::{CameraSystems, PlayerCamera};
-use sf_character::Hand;
-use sf_character_bevy::{ArmChain, ArmsBody, ArmsClips, ArmsPlay, ArmsReady, CharacterLayerSystems, CharacterSystems, HeldProps, OnStage, StridePose, ViewArms, ViewReach, ViewArmsSystems, camera_layers};
-use sf_console_bevy::sf_tunables_bevy::Tunables;
-use sf_controller::Gait;
-use sf_interaction_bevy::ActiveUse;
-use sf_records::RecordDb;
-use sf_view_bevy::{OTHER_VIEWS_LAYER, OWN_VIEW_LAYER};
+use ol_people_bevy::held_host::HeldHost;
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionRules};
+use ol_anim_bevy::{AnimAsset, Animator};
+use ol_anim_graph::{MontageClip, MontageStatus, SlotId};
+use ol_camera::ViewChoice;
+use ol_camera::eye::{ARMS, ARMS_AHEAD_M, ARMS_BLEND_S, ARMS_CATCH_UP, ARMS_CLOSE_FROM_DEG, ARMS_CLOSE_FULL_DEG, ARMS_RUN_SWING, ARMS_SPRINT_RAISE, ARMS_SPRINT_SWING, ARMS_UP_M, OWN_EYE};
+use ol_camera_bevy::{CameraSystems, PlayerCamera};
+use ol_character::Hand;
+use ol_character_bevy::{ArmChain, ArmsBody, ArmsClips, ArmsPlay, ArmsReady, CharacterLayerSystems, CharacterSystems, HeldProps, OnStage, StridePose, ViewArms, ViewReach, ViewArmsSystems, camera_layers};
+use ol_console_bevy::ol_tunables_bevy::Tunables;
+use ol_controller::Gait;
+use ol_interaction_bevy::ActiveUse;
+use ol_records::RecordDb;
+use ol_view_bevy::{OTHER_VIEWS_LAYER, OWN_VIEW_LAYER};
 
 use crate::Activation;
 use crate::avatar::PlayerFeed;
@@ -113,7 +113,7 @@ fn drive(
             (turn * (body.frame_origin.delta_f32(p.eye) - root.translation), turn * p.rotation)
         });
         next.close = pose.map_or(0.0, |p| closed(tunables.as_deref(), p.look.pitch));
-        let rule = rules.as_ref().and_then(|r| r.rules.get(character.state.mov)).map(sf_action::CompiledRule::id);
+        let rule = rules.as_ref().and_then(|r| r.rules.get(character.state.mov)).map(ol_action::CompiledRule::id);
         next.play = animator.zip(dressed).and_then(|(a, d)| {
             let hands = InHands::of(held.get(view.of).ok(), records.as_ref().and_then(|r| r.db.as_deref()));
             move_clip(&motion.moves, a, &d.animation, began_with.of(a, hands))

@@ -1,15 +1,15 @@
-//! The Sneak use from the awareness the game runs: real `sf_ai` meters fed sight and damage stimuli; the timer's
+//! The Sneak use from the awareness the game runs: real `ol_ai` meters fed sight and damage stimuli; the timer's
 //! `OpenMW` structure; the contact window tunable; the sneak eye, from people round the real player.
 
 #![allow(clippy::float_cmp)]
 
 use bevy_math::{IVec3, Vec3};
-use sf_ai::{AwarenessConfig, PerceptClock, Stimulus};
-use sf_console_bevy::sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_controller_bevy::Mover;
-use sf_coords::WorldPos;
+use ol_ai::{AwarenessConfig, PerceptClock, Stimulus};
+use ol_console_bevy::ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_controller_bevy::Mover;
+use ol_coords::WorldPos;
 
-use sf_action::Mode;
+use ol_action::Mode;
 
 use super::*;
 use crate::tests_combat::armed_with;
@@ -90,8 +90,8 @@ const NOW: u64 = 100;
 /// The real player with the use source and the eye, which `on` switches on; nobody round them.
 fn eyed(on: bool) -> (App, Entity) {
     let (mut app, player) = armed_with(|app| {
-        app.add_plugins((TunablesPlugin, sf_ui_screens::StealthEyePlugin));
-        app.init_resource::<sf_ui_screens::widgets::ScreenColors>();
+        app.add_plugins((TunablesPlugin, ol_ui_screens::StealthEyePlugin));
+        app.init_resource::<ol_ui_screens::widgets::ScreenColors>();
         add(app);
     });
     app.insert_resource(AiPerceptionSettings::default()).insert_resource(AiPerceptClock { tick: NOW, tick_s: TICK_S });
@@ -115,7 +115,7 @@ fn eye_of(app: &mut App, player: Entity, sneaking: bool) -> Option<EyeState> {
 fn onlooker(app: &mut App, player: Entity, key: u128, metres: f32, meter: AwarenessMeter) -> Entity {
     let at = app.world().get::<ActionBody>(player).unwrap().loco.position.offset(Vec3::X * metres);
     let mover = Mover::new(at, 0.0, crate::feel::mover_params(), WorldPos::ORIGIN);
-    app.world_mut().spawn((AiActor(sf_ai::ActorKey(key)), AiAwareness(meter), mover)).id()
+    app.world_mut().spawn((AiActor(ol_ai::ActorKey(key)), AiAwareness(meter), mover)).id()
 }
 
 fn alerted() -> AwarenessMeter {
@@ -139,9 +139,9 @@ fn alone_the_eye_is_shut_and_standing_up_takes_it_away() {
     assert_eq!(eye_of(&mut app, player, true), Some(EyeState::Shut));
     assert_eq!(eye_of(&mut app, player, false), None);
     assert_eq!(eye_of(&mut app, player, true), Some(EyeState::Shut));
-    app.world_mut().entity_mut(player).insert(sf_death_bevy::Dead);
+    app.world_mut().entity_mut(player).insert(ol_death_bevy::Dead);
     assert_eq!(eye_of(&mut app, player, true), None, "the dead hide from nobody");
-    app.world_mut().entity_mut(player).remove::<sf_death_bevy::Dead>();
+    app.world_mut().entity_mut(player).remove::<ol_death_bevy::Dead>();
     assert_eq!(eye_of(&mut app, player, true), Some(EyeState::Shut));
     app.world_mut().entity_mut(player).remove::<PlayerBody>();
     app.world_mut().run_system_cached(sneak_uses).unwrap();
@@ -253,17 +253,17 @@ fn whoever_searches_shows_as_searched_for() {
 fn a_follower_never_opens_the_eye() {
     let (mut app, player) = eyed(true);
     onlooker(&mut app, player, 1, 2.0, alerted());
-    let (who, now) = (sf_ai::ActorKey(1), sf_ai::GameTime::default());
-    let mut stack = sf_ai::DirectiveStack::new(who, now);
-    let follow = sf_ai::DirectiveKind::Follow(sf_ai::ActorKey::player(HOST_KEY));
-    stack.push(sf_ai::DirectiveSpec::new(follow, sf_ai::DirectiveSource::Quest), now, &mw_ai::policy::MorrowindPolicy, &mut Vec::new());
+    let (who, now) = (ol_ai::ActorKey(1), ol_ai::GameTime::default());
+    let mut stack = ol_ai::DirectiveStack::new(who, now);
+    let follow = ol_ai::DirectiveKind::Follow(ol_ai::ActorKey::player(HOST_KEY));
+    stack.push(ol_ai::DirectiveSpec::new(follow, ol_ai::DirectiveSource::Quest), now, &mw_ai::policy::MorrowindPolicy, &mut Vec::new());
     let mut all = AiDirectives::default();
     all.insert(stack);
     assert_eq!(eye_of(&mut app, player, true), Some(EyeState::Open));
     app.insert_resource(all);
     assert_eq!(eye_of(&mut app, player, true), Some(EyeState::Shut));
     let mut hostile = AiHostilities::default();
-    let _ = hostile.entry(who).add(HOST, sf_ai::HostileReason::Attacked, clock(NOW), &sf_ai::CombatConfig::default());
+    let _ = hostile.entry(who).add(HOST, ol_ai::HostileReason::Attacked, clock(NOW), &ol_ai::CombatConfig::default());
     app.insert_resource(hostile);
     assert_eq!(eye_of(&mut app, player, true), Some(EyeState::Open), "until they turn on the player");
 }

@@ -1,10 +1,10 @@
 //! Derived disposition and persuasion (ROADMAP 2.7) against hand-computed values from the
 //! `OpenMW` formulas and vanilla GMSTs (`MwGmst::vanilla`). Synthetic data only.
 
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::checks::{CheckMode, CheckRules, CheckSpec};
-use sf_rpg::{ActorKey, PlayerId};
-use sf_stats::{Inputs, Sheet, StatOp, StatOwner};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::checks::{CheckMode, CheckRules, CheckSpec};
+use ol_rpg::{ActorKey, PlayerId};
+use ol_stats::{Inputs, Sheet, StatOp, StatOwner};
 use tes3::esp::{Faction, FactionReaction};
 
 use mw_stats::{MwGmst, MwTable, SkillInfo, openmw_rules};
@@ -153,7 +153,7 @@ fn sheet(t: &MwTable, owner: StatOwner, ops: &[StatOp]) -> Sheet {
 /// Fighters Guild rank 2, expelled from the Mages Guild.
 fn player_sheet(t: &MwTable) -> Sheet {
     let idx = &t.idx;
-    sheet(t, StatOwner::Player(sf_stats::PlayerKey(1)), &[
+    sheet(t, StatOwner::Player(ol_stats::PlayerKey(1)), &[
         StatOp::SetBase { stat: idx.attributes[6], value: 70.0 },
         StatOp::SetBase { stat: idx.attributes[7], value: 40.0 },
         StatOp::SetBase { stat: idx.skills[24], value: 20.0 },

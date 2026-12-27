@@ -2,9 +2,9 @@ use std::collections::{BTreeMap, HashMap};
 use std::sync::{Arc, RwLock};
 
 use glam::{DVec3, IVec3};
-use sf_bake::{BakeError, Baker, Digest, Input, Inputs, Store};
-use sf_model::steps::{Importers, ModelInfoStep};
-use sf_model::{ImportError, Material, MeshData, Model, ModelImporter, Node};
+use ol_bake::{BakeError, Baker, Digest, Input, Inputs, Store};
+use ol_model::steps::{Importers, ModelInfoStep};
+use ol_model::{ImportError, Material, MeshData, Model, ModelImporter, Node};
 
 use super::{placement, ws};
 use bake::{BakedIndex, DIR_STEP, LAYOUT_STEP, PAGE_STEP, REGION_STEP, RegionBuckets, WorldBake, page_subject};
@@ -139,15 +139,15 @@ fn baked_index_matches_the_one_pass_build() {
     let baker = fx.bake();
     let index = BakedIndex::new(fx.store.clone(), Arc::new(baker.manifest()));
 
-    let models = |p: &sf_vfs::VfsPath| {
+    let models = |p: &ol_vfs::VfsPath| {
         let half = match p.as_str() {
             "a.cube" => 1.0,
             "b.cube" => 5.0,
             "c.cube" => 0.5,
             _ => return None,
         };
-        let info = sf_model::ModelInfo {
-            bounds: sf_model::Aabb { min: [-half; 3], max: [half; 3] },
+        let info = ol_model::ModelInfo {
+            bounds: ol_model::Aabb { min: [-half; 3], max: [half; 3] },
             triangles: 2,
             vertices: 4,
             animated: false,

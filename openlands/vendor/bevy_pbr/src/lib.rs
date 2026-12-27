@@ -40,9 +40,9 @@ pub mod deferred;
 pub mod diagnostic;
 mod extended_material;
 mod fog;
-// superfargoth patch (bevyengine/bevy#25978)
+// openlands patch (bevyengine/bevy#25978)
 pub mod gpu_instance_batch;
-pub mod precache; // superfargoth patch (own, W3)
+pub mod precache; // openlands patch (own, W3)
 mod light_probe;
 mod lightmap;
 mod material;
@@ -103,7 +103,7 @@ use crate::{deferred::DeferredPbrLightingPlugin, gpu::extract_clusters_for_gpu_c
 use bevy_app::prelude::*;
 use bevy_asset::{AssetApp, AssetPath, Assets, Handle, RenderAssetUsages};
 use bevy_core_pipeline::mip_generation::experimental::depth::early_downsample_depth;
-// superfargoth patch (#26149)
+// openlands patch (#26149)
 use bevy_core_pipeline::schedule::{Core3d, Core3dShadows, Core3dSystems};
 use bevy_ecs::prelude::*;
 use bevy_image::{Image, ImageSampler};
@@ -193,14 +193,14 @@ impl Plugin for PbrPlugin {
         load_shader_library!(app, "light_probe.wesl");
         load_shader_library!(app, "render/utils.wesl");
         load_shader_library!(app, "render/clustered_forward.wesl");
-        load_shader_library!(app, "render/pbr_sheen.wesl"); // superfargoth patch (own, PA-13: sheen)
-        load_shader_library!(app, "render/pbr_through.wesl"); // superfargoth patch (own, BG-634: light seen through)
+        load_shader_library!(app, "render/pbr_sheen.wesl"); // openlands patch (own, PA-13: sheen)
+        load_shader_library!(app, "render/pbr_through.wesl"); // openlands patch (own, BG-634: light seen through)
         load_shader_library!(app, "render/pbr_lighting.wesl");
         load_shader_library!(app, "render/shadows.wesl");
         load_shader_library!(app, "deferred/types.wesl");
         load_shader_library!(app, "deferred/functions.wesl");
         load_shader_library!(app, "render/shadow_sampling.wesl");
-        load_shader_library!(app, "render/gi_probes.wesl"); // superfargoth patch (own, GI)
+        load_shader_library!(app, "render/gi_probes.wesl"); // openlands patch (own, GI)
         load_shader_library!(app, "render/pbr_functions.wesl");
         load_shader_library!(app, "render/rgb9e5.wesl");
         load_shader_library!(app, "render/pbr_ambient.wesl");
@@ -210,18 +210,18 @@ impl Plugin for PbrPlugin {
         load_shader_library!(app, "render/pbr_prepass.wesl");
         load_shader_library!(app, "render/parallax_mapping.wesl");
         load_shader_library!(app, "render/view_transformations.wesl");
-        // superfargoth patch (own, CW-13b: 2D point shadow atlas)
+        // openlands patch (own, CW-13b: 2D point shadow atlas)
         embed_point_shadow_atlas_shaders(app);
 
         app.register_asset_reflect::<StandardMaterial>()
             .init_resource::<DefaultOpaqueRendererMethod>()
-            // superfargoth patch (own, N1: ambient specular toggle)
+            // openlands patch (own, N1: ambient specular toggle)
             .init_resource::<AmbientLightSpecular>()
-            // superfargoth patch (own, F1): one command encoder per sun cascade
+            // openlands patch (own, F1): one command encoder per sun cascade
             .init_resource::<ShadowCascadeEncoders>()
-            // superfargoth patch (own, CW-13a: batched point shadow pass)
+            // openlands patch (own, CW-13a: batched point shadow pass)
             .init_resource::<PointShadowBatchedPass>()
-            // superfargoth patch (own, CW-13b: 2D point shadow atlas)
+            // openlands patch (own, CW-13b: 2D point shadow atlas)
             .init_resource::<PointShadowAtlasConfig>()
             .add_plugins((
                 MeshRenderPlugin {
@@ -262,15 +262,15 @@ impl Plugin for PbrPlugin {
                 ScatteringMediumPlugin,
                 AtmospherePlugin,
                 GpuClusteringPlugin,
-                // superfargoth patch (own: lamp shadow filter)
+                // openlands patch (own: lamp shadow filter)
                 bevy_render::extract_component::ExtractComponentPlugin::<PointSpotShadowsHardware2x2>::default(),
-                // superfargoth patch (own, N1: ambient specular toggle)
+                // openlands patch (own, N1: ambient specular toggle)
                 ExtractResourcePlugin::<AmbientLightSpecular>::default(),
-                // superfargoth patch (own, F1): one command encoder per sun cascade
+                // openlands patch (own, F1): one command encoder per sun cascade
                 ExtractResourcePlugin::<ShadowCascadeEncoders>::default(),
-                // superfargoth patch (own, CW-13a: batched point shadow pass)
+                // openlands patch (own, CW-13a: batched point shadow pass)
                 ExtractResourcePlugin::<PointShadowBatchedPass>::default(),
-                // superfargoth patch (own, CW-13b: 2D point shadow atlas)
+                // openlands patch (own, CW-13b: 2D point shadow atlas)
                 ExtractResourcePlugin::<PointShadowAtlasConfig>::default(),
             ));
 
@@ -380,12 +380,12 @@ impl Plugin for PbrPlugin {
             }
         }
 
-        // superfargoth patch (own, CW-4: lamp shadow cache): render-world reports for the host.
+        // openlands patch (own, CW-4: lamp shadow cache): render-world reports for the host.
         let cache_feedback = app
             .world_mut()
             .get_resource_or_init::<PointShadowCacheFeedback>()
             .clone();
-        // superfargoth patch (own, CW-13b: 2D point shadow atlas): render-world reports for the host.
+        // openlands patch (own, CW-13b: 2D point shadow atlas): render-world reports for the host.
         let atlas_feedback = app
             .world_mut()
             .get_resource_or_init::<PointShadowAtlasFeedback>()
@@ -402,7 +402,7 @@ impl Plugin for PbrPlugin {
                 (
                     init_shadow_samplers,
                     init_global_clusterable_object_meta,
-                    // superfargoth patch (own, CW-13b: 2D point shadow atlas)
+                    // openlands patch (own, CW-13b: 2D point shadow atlas)
                     init_point_shadow_atlas_pipelines,
                 ),
             )
@@ -418,13 +418,13 @@ impl Plugin for PbrPlugin {
             .add_systems(
                 ExtractSchedule,
                 (
-                    // superfargoth patch (#26161): run extract_shadow_caster_changes before
+                    // openlands patch (#26161): run extract_shadow_caster_changes before
                     // extract_lights so extract_lights can skip unchanged visible-entity lists.
                     extract_shadow_caster_changes,
                     extract_lights.after(extract_shadow_caster_changes),
-                    // superfargoth patch (own, CW-4: lamp shadow cache)
+                    // openlands patch (own, CW-4: lamp shadow cache)
                     extract_cached_point_shadow_maps,
-                    // superfargoth patch (own, CW-13b: 2D point shadow atlas)
+                    // openlands patch (own, CW-13b: 2D point shadow atlas)
                     extract_atlas_point_shadow_maps,
                     extract_ambient_light_resource,
                     extract_ambient_light,
@@ -439,7 +439,7 @@ impl Plugin for PbrPlugin {
                     prepare_lights
                         .in_set(RenderSystems::CreateViews)
                         .after(sort_cameras),
-                    // superfargoth patch (#26161, CW-13b: 2D point shadow atlas)
+                    // openlands patch (#26161, CW-13b: 2D point shadow atlas)
                     // Once the shadow phases are queued: what they hold is part of
                     // what a shadow map was rendered from. Flush immediately with
                     // ApplyDeferred before prepare_view_uniforms and PrepareResourcesBatchPhases
@@ -463,14 +463,14 @@ impl Plugin for PbrPlugin {
             )
             .init_gpu_resource::<LightMeta>()
             .init_resource::<RenderShadowLodOrigin>()
-            // superfargoth patch (#26161)
+            // openlands patch (#26161)
             .init_resource::<ShadowCasterChanges>()
-            // superfargoth patch (own: point shadow face culling)
+            // openlands patch (own: point shadow face culling)
             .init_resource::<PointShadowFaceStats>()
-            // superfargoth patch (own, CW-4: lamp shadow cache)
+            // openlands patch (own, CW-4: lamp shadow cache)
             .init_resource::<PointShadowCacheGpu>()
             .init_resource::<PointShadowCacheStats>()
-            // superfargoth patch (own, CW-13b: 2D point shadow atlas)
+            // openlands patch (own, CW-13b: 2D point shadow atlas)
             .init_resource::<PointShadowAtlasGpu>()
             .init_resource::<PointShadowAtlasStats>()
             .init_resource::<bevy_render::view::RenderViewLodOrigins>()
@@ -482,17 +482,17 @@ impl Plugin for PbrPlugin {
                     record_cached_point_shadow_copies
                         .in_set(bevy_render::renderer::RenderGraphSystems::Render)
                         .before(bevy_core_pipeline::schedule::camera_driver),
-                    // superfargoth patch (own, CW-13a: batched point shadow pass)
+                    // openlands patch (own, CW-13a: batched point shadow pass)
                     record_batched_point_shadows
                         .in_set(bevy_render::renderer::RenderGraphSystems::Render)
                         .after(record_cached_point_shadow_copies)
                         .before(bevy_core_pipeline::schedule::camera_driver),
-                    // superfargoth patch (own, local-shadows v2 fit): completeness once the
+                    // openlands patch (own, local-shadows v2 fit): completeness once the
                     // preprocess bind groups of this frame exist.
                     report_point_shadow_atlas_draws
                         .in_set(bevy_render::renderer::RenderGraphSystems::Render)
                         .before(record_point_shadow_atlas),
-                    // superfargoth patch (own, CW-13b: 2D point shadow atlas)
+                    // openlands patch (own, CW-13b: 2D point shadow atlas)
                     record_point_shadow_atlas
                         .in_set(bevy_render::renderer::RenderGraphSystems::Render)
                         .after(record_batched_point_shadows)
@@ -510,7 +510,7 @@ impl Plugin for PbrPlugin {
         render_app.add_systems(
             Core3d,
             (
-                // superfargoth patch (own, F1): one system (so one encoder) per sun cascade
+                // openlands patch (own, F1): one system (so one encoder) per sun cascade
                 // (`ShadowCascadeEncoders`); chained, so commands keep one order.
                 (
                     per_view_shadow_pass::<EARLY_SHADOW_PASS>,
@@ -535,7 +535,7 @@ impl Plugin for PbrPlugin {
             ),
         );
 
-        // superfargoth patch (#26149)
+        // openlands patch (#26149)
         render_app.add_systems(
             Core3dShadows,
             (
@@ -623,9 +623,9 @@ impl SyncComponent<RenderApp, PbrPlugin> for PointLight {
         Self,
         ExtractedPointLight,
         PointAndSpotLightViewEntities,
-        // superfargoth patch (own, CW-4: lamp shadow cache)
+        // openlands patch (own, CW-4: lamp shadow cache)
         ExtractedCachedPointShadowMap,
-        // superfargoth patch (own, CW-13b: 2D point shadow atlas)
+        // openlands patch (own, CW-13b: 2D point shadow atlas)
         ExtractedAtlasPointShadowMap,
     );
 }

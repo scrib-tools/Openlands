@@ -1,5 +1,5 @@
-//! When a ready level-up is offered (`superfargoth/docs/specs/stats.md` "Level-up offer"): the rule set
-//! (`sf_stats::LevelingModel`) says a level is ready and what it offers; this rule says where the player can take
+//! When a ready level-up is offered (`openlands/docs/specs/stats.md` "Level-up offer"): the rule set
+//! (`ol_stats::LevelingModel`) says a level is ready and what it offers; this rule says where the player can take
 //! it. Each way in is one data row (a `level.offer.*` tunable, overridable by a mod's `sf.tunable` record and live
 //! on the panel), so a game or a player switches between the modern way and the classic one without code:
 //!
@@ -15,7 +15,7 @@
 //! The cue (`level.cue`, default on): a quiet persistent mark while a level is ready and one message when it
 //! becomes ready (modern games show "ready", none forces a screen at the moment of the raise, research §2).
 
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
 
 const RESEARCH: &str = "docs/research/levelup-2026-12-20.md §2 (Skyrim, Elden Ring, BG3, Avowed: ready shown, screen opened by the player)";
 const OPENMW_SLEEP: &str = "OpenMW bbd200c apps/openmw/mwgui/waitdialog.cpp onWaitingFinished: a sleep that ends with the level ready opens the level-up dialog (classic)";

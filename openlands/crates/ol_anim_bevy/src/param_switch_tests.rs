@@ -6,11 +6,11 @@ use std::time::Duration;
 
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
-use sf_tunables_bevy::sf_tunables::{Def, def};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesAppExt, TunablesPlugin};
+use ol_tunables_bevy::ol_tunables::{Def, def};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesAppExt, TunablesPlugin};
 
 use crate::tests::{asset_of, spawn_plain};
-use crate::{AnimAsset, AnimTier, Animator, SfAnimPlugin};
+use crate::{AnimAsset, AnimTier, Animator, OlAnimPlugin};
 
 const SECOND_SET: Def<bool> = def!(bool "test.second_set" = false).help("The second set of clips");
 
@@ -35,7 +35,7 @@ const SWITCHED: &str = r#", switch: Some("test.second_set")"#;
 
 fn app() -> App {
     let mut app = App::new();
-    app.add_plugins((MinimalPlugins, TransformPlugin, TunablesPlugin, SfAnimPlugin))
+    app.add_plugins((MinimalPlugins, TransformPlugin, TunablesPlugin, OlAnimPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f32(1.0 / 60.0)));
     app.add_tunable(&SECOND_SET);
     app.update();

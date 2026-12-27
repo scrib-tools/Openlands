@@ -1913,7 +1913,7 @@ pub(crate) fn closest_point_on_boundary(tile: &MeshTile, poly: &Poly, pos: &[f32
 // A detached query retains sliced-search state while the caller mutates tiles
 // between crowd updates. Attaching borrows the navmesh only for that update.
 //
-// superfargoth patch (own: public detached query): `DetachedQuery` was crate-private and
+// openlands patch (own: public detached query): `DetachedQuery` was crate-private and
 // built only with `crowd` or `route` (for `PathQueue` and the route window). Public and
 // ungated here, so a caller can own sliced A* state (one detached query per search,
 // poolable: no lifetime) and attach it to a borrowed navmesh only for each step, like the

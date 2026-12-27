@@ -1,4 +1,4 @@
-//! [`TerrainGround`]: the streamed terrain (`sf_terrain_bevy`) as a [`GroundSource`] (slice GC-2b1).
+//! [`TerrainGround`]: the streamed terrain (`ol_terrain_bevy`) as a [`GroundSource`] (slice GC-2b1).
 //!
 //! - **Heights and normals**: the resident level-0 height tiles (`TerrainHeightsMap`, base + edits), the same
 //!   bilinear heights and central-difference normals as every other CPU query. Coarser levels never answer: a
@@ -8,7 +8,7 @@
 //!   [`LayerChannels`] remap (layers it doesn't list feed nothing). `channels` is resized in place: no allocation
 //!   per sample once it has grown.
 //! - **Water**: `water_distance = height − sea level`, the sea level the caller passes (the worldspace record's,
-//!   `sf_world::Worldspace::sea_level`); no sea level: `f32::MAX`. Lakes and rivers (`sf_water` bodies other
+//!   `ol_world::Worldspace::sea_level`); no sea level: `f32::MAX`. Lakes and rivers (`ol_water` bodies other
 //!   than the sea) are not read yet (a gap).
 //! - **Readiness**: a rect is ready once every level-0 tile it touches is listed in the layer map and, where that
 //!   tile has a map, its height tile is resident too. A tile known to have no map (no terrain there) is ready:
@@ -29,11 +29,11 @@ use std::sync::{Arc, PoisonError, RwLock};
 use bevy_app::{App, Plugin, PostUpdate};
 use bevy_ecs::prelude::*;
 use bevy_math::{DVec3, Vec3};
-use sf_coords::WorldPos;
-use sf_groundcover::{GroundFields, GroundSample, GroundSampler, Rect};
-use sf_terrain_bevy::sf_terrain::{LAYER_SAMPLES, LayerId, LayerMap, TILE_QUADS, TerrainHeights, TileCoord, global_coords};
-use sf_terrain_bevy::{TerrainHeightsMap, TerrainLayersMap, TerrainSystems};
-use sf_world::WorldspaceId;
+use ol_coords::WorldPos;
+use ol_groundcover::{GroundFields, GroundSample, GroundSampler, Rect};
+use ol_terrain_bevy::ol_terrain::{LAYER_SAMPLES, LayerId, LayerMap, TILE_QUADS, TerrainHeights, TileCoord, global_coords};
+use ol_terrain_bevy::{TerrainHeightsMap, TerrainLayersMap, TerrainSystems};
+use ol_world::WorldspaceId;
 
 use crate::GroundSource;
 
@@ -41,7 +41,7 @@ use crate::GroundSource;
 /// channel (their weights add); a layer it doesn't list feeds none.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct LayerChannels {
-    /// `(LayerId.0, channel)` sorted by layer id: real ids are 32-bit name hashes (`sf_terrain::layer_id`), not
+    /// `(LayerId.0, channel)` sorted by layer id: real ids are 32-bit name hashes (`ol_terrain::layer_id`), not
     /// indices, so the map is sparse.
     map: Vec<(u32, u16)>,
     count: usize,
@@ -126,7 +126,7 @@ fn layer_index(g: f64, t: i32) -> usize {
     local.round().clamp(0.0, last) as usize
 }
 
-/// Global sample of absolute metres `m` on one axis (`sf_terrain::global_coords`, without the `WorldPos`).
+/// Global sample of absolute metres `m` on one axis (`ol_terrain::global_coords`, without the `WorldPos`).
 fn global(m: f64) -> f64 {
     (m + 128.0) * 2.0
 }
@@ -314,7 +314,7 @@ pub fn refresh_terrain_ground(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sf_terrain_bevy::sf_terrain::{BRICK_SAMPLES, BrickCoord, EditBrick, HeightTile, ResidentTile, TILE_SAMPLES};
+    use ol_terrain_bevy::ol_terrain::{BRICK_SAMPLES, BrickCoord, EditBrick, HeightTile, ResidentTile, TILE_SAMPLES};
 
     /// Tile (0, 0, 0) spans x, z in [-128, 128) m: a ramp 10 m at its west edge rising 0.25 m per metre east.
     fn ramp(c: TileCoord) -> Arc<ResidentTile> {
@@ -518,7 +518,7 @@ mod tests {
     /// The plugin's refresh does not run while `groundcover.enabled` is off, and runs again once it is back on.
     #[test]
     fn plugin_refresh_stops_while_groundcover_is_off() {
-        use sf_tunables_bevy::TunablesAppExt;
+        use ol_tunables_bevy::TunablesAppExt;
         let shared = Arc::new(ground());
         let mut app = App::new();
         app.register_tunables(crate::tunables::TUNABLES).add_plugins(TerrainGroundPlugin);

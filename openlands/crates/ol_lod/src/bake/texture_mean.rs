@@ -4,7 +4,7 @@
 use std::sync::Arc;
 
 use glam::Vec4;
-use sf_bake::{BakeError, PlanCx, ProductKey, RunCx, Step};
+use ol_bake::{BakeError, PlanCx, ProductKey, RunCx, Step};
 
 use super::{TEXTURE_STEP, step_err};
 use crate::texture::{MeanTexels, TextureDecoder};

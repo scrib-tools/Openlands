@@ -3,27 +3,27 @@
 //! Every [`Mover`] that isn't [`Dormant`], and every entity whose host feeds a
 //! [`CharacterCapsule`] (action-driven bodies: the player, physics-fix-plan.md
 //! slice 11), gets a kinematic capsule in the active worldspace's physics world
-//! ([`sf_physics::BodyDesc::character`]), targeted at the feet after each mover
+//! ([`ol_physics::BodyDesc::character`]), targeted at the feet after each mover
 //! step, so falling and thrown bodies hit characters (Jolt `CharacterVirtual`'s
 //! inner body). A capsule never disturbs resting items by its contact: only its
 //! push pass does (slice 12). A [`Holder`] with a capsule never touches what it
-//! holds ([`sf_physics::Carrier::set_holder_body`]). After the step, the bodies the capsule touches get
-//! capped push impulses ([`sf_physics::PhysicsWorld::push`]) from the intent
+//! holds ([`ol_physics::Carrier::set_holder_body`]). After the step, the bodies the capsule touches get
+//! capped push impulses ([`ol_physics::PhysicsWorld::push`]) from the intent
 //! the mover ran with. Hits on a capsule ([`PhysicsEvent::Hit`]: the
 //! incoming body's momentum at first contact) of at least
 //! [`CharacterPhysics::impact_threshold`] become [`ImpactOnCharacter`]
 //! messages for gameplay (hit reactions, knockdowns). A character a moving base or pusher
 //! squeezes into the world past `MoverParams::crush_depth` gets one [`CharacterCrushed`] per
 //! episode (`IN11c2c2`; the game decides damage or the platform's response). The host makes
-//! [`crate::Physics`] its `SfControllerPlugin` ground.
+//! [`crate::Physics`] its `OlControllerPlugin` ground.
 //!
 //! Tick order (`IN11b`): **the physics step first, then the movers**, so a character reads the
 //! world its base has just moved to. [`PhysicsSystems::Step`] runs before
-//! [`ControllerSystems::Drive`] here; a host with action-driven bodies (`sf_action_bevy`) orders
+//! [`ControllerSystems::Drive`] here; a host with action-driven bodies (`ol_action_bevy`) orders
 //! it before `ActionSystems::Sample` too. This is the industry's based movement: UE's
 //! `CharacterMovementComponent` (and Mover 2.0) tick after their movement base (a tick
 //! prerequisite), Jolt's `CharacterVirtual` updates after the physics step. The mover rides the
-//! base with the velocity its last ground cast saw (`Locomotion::ride_base`, `sf_controller`);
+//! base with the velocity its last ground cast saw (`Locomotion::ride_base`, `ol_controller`);
 //! run before the step, it casts against the base's pose of the tick before, so a lift would
 //! sink into the character by one tick of travel and every start or stop of a base would shift
 //! the character on it. Between the two, [`refresh_base_motion`] turns each based mover's base
@@ -40,11 +40,11 @@ use bevy_app::{App, FixedUpdate, Update};
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
 use bevy_time::Time;
-use sf_controller::Crush;
-use sf_controller_bevy::{ControllerSystems, Dormant, Locomotion, Mover, MoverMode};
-use sf_coords::WorldPos;
-use sf_physics::{BodyDesc, BodyId, CharacterShape, PhysicsEvent, PhysicsWorld, PushParams};
-use sf_world::WorldspaceId;
+use ol_controller::Crush;
+use ol_controller_bevy::{ControllerSystems, Dormant, Locomotion, Mover, MoverMode};
+use ol_coords::WorldPos;
+use ol_physics::{BodyDesc, BodyId, CharacterShape, PhysicsEvent, PhysicsWorld, PushParams};
+use ol_world::WorldspaceId;
 
 use crate::carry::Holder;
 use crate::{Physics, PhysicsEvents, PhysicsSystems};
@@ -88,7 +88,7 @@ pub struct ImpactOnCharacter {
     pub entity: Entity,
     /// The body that hit, in the active world (it may be gone by now); `None`: no body (a test's blow).
     pub by: Option<BodyId>,
-    /// Impact momentum, N·s ([`sf_physics::impact_impulse`]).
+    /// Impact momentum, N·s ([`ol_physics::impact_impulse`]).
     pub impulse: f32,
     pub point: WorldPos,
     /// The impulse's direction on the character (unit, world; zero if unknown).
@@ -154,7 +154,7 @@ pub(crate) fn add(app: &mut App) {
 /// probe) rides the body's velocity after the step instead, as one physics step of `dt`. Fixed
 /// ground, or a body gone from `world`: left as it is.
 ///
-/// [`GroundHit::base_pose`]: sf_controller::GroundHit::base_pose
+/// [`GroundHit::base_pose`]: ol_controller::GroundHit::base_pose
 pub fn refresh_base_motion(world: &PhysicsWorld, loco: &mut Locomotion, dt: f32) {
     let Some(g) = loco.grounded.as_mut() else { return };
     let Some(id) = g.body.map(BodyId::from) else { return };
@@ -213,7 +213,7 @@ pub struct CharacterFellOut {
 }
 
 /// A moving body squeezed a character into the world past its `MoverParams::crush_depth`
-/// (`IN11c2c2`; `sf_controller::Squeeze`): a lift rising into a rider under a ceiling, a cart or
+/// (`IN11c2c2`; `ol_controller::Squeeze`): a lift rising into a rider under a ceiling, a cart or
 /// a door pushing one against a wall. One per episode: the next comes only after nothing
 /// squeezed it for a step. The mover keeps the character's pose finite and out of the world
 /// (held under the ceiling, against the wall); what the crush does is the game's rule (damage,
@@ -230,7 +230,7 @@ pub struct CharacterCrushed {
 }
 
 /// The [`CharacterCrushed`] of `loco`'s last mover step, if a crush began in it. The movers'
-/// come from this plugin; a host with action-driven bodies (`sf_action_bevy`) writes theirs
+/// come from this plugin; a host with action-driven bodies (`ol_action_bevy`) writes theirs
 /// with this after `ActionSystems::Move`, as it calls [`refresh_base_motion`] for them.
 pub fn crushed(entity: Entity, loco: &Locomotion) -> Option<CharacterCrushed> {
     let s = loco.squeeze.filter(|_| loco.crush == Crush::Began)?;
@@ -269,7 +269,7 @@ struct Safe {
 /// Fell-out recovery for walking characters, after the mover step: in the
 /// air more than [`TERRAIN_KILL_DEPTH`] under the resident terrain, or where
 /// there is none under the active world's
-/// [`sf_physics::PhysicsWorld::kill_height`] (10 m under its lowest fixed
+/// [`ol_physics::PhysicsWorld::kill_height`] (10 m under its lowest fixed
 /// body), a `Ground` mover goes back to its last walkable
 /// ground with no fall speed and re-grounds there with the next step.
 /// Flying and swimming movers have no gravity and are left alone.
@@ -413,7 +413,7 @@ fn holder_bodies(mut physics: ResMut<Physics>, map: Res<Capsules>, mut holders: 
 }
 
 /// Hits on capsules ([`PhysicsEvent::Hit`]: impact momentum at first
-/// contact, [`sf_physics::impact_impulse`]) → [`ImpactOnCharacter`]. Not the
+/// contact, [`ol_physics::impact_impulse`]) → [`ImpactOnCharacter`]. Not the
 /// solver's contact force: that one is spread over steps for soft hits and
 /// unbounded for bodies a capsule walks into or pins (PH-10).
 #[allow(clippy::needless_pass_by_value)]

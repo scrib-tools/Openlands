@@ -8,7 +8,7 @@
 use std::collections::HashMap;
 
 use mw_install::MorrowindInstall;
-use sf_vfs::Vfs;
+use ol_vfs::Vfs;
 use tes3::nif::{
     NiAVObject, NiGeometry, NiGeometryData, NiKey, NiKeyframeController, NiNode, NiParticleSystemController, NiStream, NiTriBasedGeom,
     NiType,
@@ -131,7 +131,7 @@ fn particle_emitters_census() {
 }
 
 /// Seconds of `clip` during which step curve `c` is at least 0.5.
-fn on_time(c: &sf_anim::SourceCurve, duration: f32) -> f32 {
+fn on_time(c: &ol_anim::SourceCurve, duration: f32) -> f32 {
     let times = &c.curve.times;
     (0..times.len())
         .filter(|&i| c.curve.values[i] >= 0.5)
@@ -150,7 +150,7 @@ fn actor_emission_on_clip_timelines() {
         return;
     };
     let vfs = mw_vfs::mount_install(&install, Vfs::builder()).unwrap().vfs;
-    let read = |p: &str| sf_vfs::VfsPath::new(p).ok().and_then(|p| vfs.read(&p).ok());
+    let read = |p: &str| ol_vfs::VfsPath::new(p).ok().and_then(|p| vfs.read(&p).ok());
     let mut by_model: HashMap<String, Vec<(String, String, f32, f32)>> = HashMap::new();
     let mut paths: Vec<String> = vfs
         .paths()
@@ -166,8 +166,8 @@ fn actor_emission_on_clip_timelines() {
             continue;
         }
         let source = match read(&kf) {
-            Some(kf_bytes) => sf_anim::AnimImporter::import_with(&mw_anim::KfAnimImporter, &kf, &kf_bytes, Some(&bytes)),
-            None => sf_anim::AnimImporter::import(&mw_anim::NifAnimImporter, path, &bytes),
+            Some(kf_bytes) => ol_anim::AnimImporter::import_with(&mw_anim::KfAnimImporter, &kf, &kf_bytes, Some(&bytes)),
+            None => ol_anim::AnimImporter::import(&mw_anim::NifAnimImporter, path, &bytes),
         };
         let Ok(source) = source else { continue };
         let rows = by_model.entry(path.clone()).or_default();

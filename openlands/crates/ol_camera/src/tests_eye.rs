@@ -24,7 +24,7 @@ fn params() -> EyeParams {
         probe: CollisionParams::default(),
         near: 0.1,
         near_down: 0.04,
-        ..EyeParams::from_values(sf_controller::sf_tunables::Def::default_value)
+        ..EyeParams::from_values(ol_controller::ol_tunables::Def::default_value)
     }
 }
 
@@ -86,7 +86,7 @@ fn a_steady_rig_settles_on_a_new_stance() {
 
 #[test]
 fn sneaking_sinks_to_its_share_and_comes_back_at_any_frame_rate() {
-    let p = EyeParams::from_values(sf_controller::sf_tunables::Def::default_value);
+    let p = EyeParams::from_values(ol_controller::ol_tunables::Def::default_value);
     let look = Look::new(0.0, 0.0);
     let head = Vec3::new(0.0, 1.2 + p.up, 0.0);
     let after = |fps: u16, secs: u16, sneaking: bool, rig: &mut EyeRig| {
@@ -129,7 +129,7 @@ fn a_dip_stops_above_an_arm_and_never_passes_it() {
 /// does, and the eye is never behind it.
 #[test]
 fn a_striding_head_leaves_only_its_slow_part() {
-    let p = EyeParams::from_values(sf_controller::sf_tunables::Def::default_value);
+    let p = EyeParams::from_values(ol_controller::ol_tunables::Def::default_value);
     let (mut rig, look, dt, period) = (EyeRig::new(), Look::new(0.7, 0.0), 1.0 / 130.0, 0.69f32);
     let (ahead, right) = (Vec3::new(0.7f32.sin(), 0.0, 0.7f32.cos()), look.right());
     let mut seen = Vec::new();
@@ -168,7 +168,7 @@ fn an_eye_held_back_through_its_body_knows_it() {
 #[test]
 fn a_stop_does_not_pull_the_eye_back() {
     let fell = |ahead_least: f32| {
-        let p = EyeParams { ahead_least, ..EyeParams::from_values(sf_controller::sf_tunables::Def::default_value) };
+        let p = EyeParams { ahead_least, ..EyeParams::from_values(ol_controller::ol_tunables::Def::default_value) };
         let (mut rig, look) = (EyeRig::new(), Look::default());
         let at = |rig: &mut EyeRig, lean: f32, period: Option<f32>, follow: Option<f32>| {
             rig.striding(period);

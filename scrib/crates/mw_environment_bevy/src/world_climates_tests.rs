@@ -1,8 +1,8 @@
 //! A made-up world with one ridge, written as a world folder and read back as the game reads it.
 
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_worldgen::climate::ClimateFile;
-use sf_worldgen::climate_classes::ClassTable;
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_worldgen::climate::ClimateFile;
+use ol_worldgen::climate_classes::ClassTable;
 
 use super::*;
 
@@ -38,7 +38,7 @@ fn lay_in(dir: &Path, force: Option<&RecordId>) -> (WeatherSetup, Option<String>
 fn a_generated_world_brings_its_own_climates_and_heights() {
     let dir = tempfile::tempdir().unwrap();
     let file = ClimateFile::defaults();
-    let map = sf_worldgen::climate_map::build(&guide(), &file, &ClassTable::whittaker()).unwrap();
+    let map = ol_worldgen::climate_map::build(&guide(), &file, &ClassTable::whittaker()).unwrap();
     map.write(dir.path(), &file.declared).unwrap();
     let (setup, said) = lay_in(dir.path(), None);
     println!("{}", said.unwrap());
@@ -63,7 +63,7 @@ fn a_forced_weather_holds_there_and_a_folder_without_climates_changes_nothing() 
     let clear = RecordId::new("mw_weather/clear");
     assert!(lay_in(dir.path(), None).1.is_none());
     let file = ClimateFile::defaults();
-    sf_worldgen::climate_map::build(&guide(), &file, &ClassTable::whittaker()).unwrap().write(dir.path(), &file.declared).unwrap();
+    ol_worldgen::climate_map::build(&guide(), &file, &ClassTable::whittaker()).unwrap().write(dir.path(), &file.declared).unwrap();
     let (setup, _) = lay_in(dir.path(), Some(&clear));
     for &c in setup.raster().unwrap().climates() {
         for hours in [12.0, 300.0] {
@@ -76,7 +76,7 @@ fn a_forced_weather_holds_there_and_a_folder_without_climates_changes_nothing() 
 #[test]
 fn every_class_of_the_shipped_table_has_a_climate() {
     let listed = ClassClimates::parse(&mw_base::GAME.text(mw_weather::WORLD_CLASSES)).unwrap();
-    let book = sf_weather::WeatherBook::from_db(&db());
+    let book = ol_weather::WeatherBook::from_db(&db());
     for name in ClassTable::whittaker().names() {
         assert!(listed.climates.contains_key(name), "{name}");
     }

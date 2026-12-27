@@ -1,4 +1,4 @@
-//! The game's overlay reset (`IN15b`; superfargoth `world-reactions.md` "Reset and persistence"): the
+//! The game's overlay reset (`IN15b`; openlands `world-reactions.md` "Reset and persistence"): the
 //! world's [`OverlayReset`] follows the game clock and the `world.reset.*` tunables (the windows and
 //! the per-cell cap, `IN15c1`), and the interaction changes saved to the overlay are stamped with
 //! their class: a damaged breakable's stage `Broken`, a swing door's or a light's state `State` (a
@@ -8,11 +8,11 @@
 
 use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
-use sf_ids::GameClock;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world::PlaceKind;
-use sf_world::reset::{CELL_CAP, WINDOWS};
-use sf_world_bevy::{OverlayReset, StreamingSystems};
+use ol_ids::GameClock;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world::PlaceKind;
+use ol_world::reset::{CELL_CAP, WINDOWS};
+use ol_world_bevy::{OverlayReset, StreamingSystems};
 
 /// Inserts the reset (if the host has none yet), binds its windows and keeps its clock current.
 pub fn add(app: &mut App) {

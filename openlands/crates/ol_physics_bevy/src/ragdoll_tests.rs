@@ -12,29 +12,29 @@ use bevy_ecs::prelude::*;
 use bevy_math::{Affine3A, IVec3, Quat, Vec3};
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use bevy_transform::components::Transform;
-use sf_anim::fixtures::{biped, gait};
-use sf_anim::{ClipRules, CookSettings, Looping, RigHints, RootMotionMode, RootMotionRules, cook_clip, detect_profile};
-use sf_anim_bevy::{AnimAsset, AnimLod, AnimRootMotion, AnimTier, Animator, PhysicsPose, SfAnimPlugin, SkeletonBinding, spawn_rig};
-use sf_anim_graph::{CompileSource, compile_str};
-use sf_bake::ProductKey;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_physics::{BodyDesc, Layer, ShapeRef};
-use sf_ragdoll::{CookParams, RagdollDef, cook};
-use sf_world::WorldspaceId;
-use sf_world_bevy::big_space::prelude::CellCoord;
-use sf_world_bevy::{ActiveWorldspace, WorldspaceRoot, from_grid};
+use ol_anim::fixtures::{biped, gait};
+use ol_anim::{ClipRules, CookSettings, Looping, RigHints, RootMotionMode, RootMotionRules, cook_clip, detect_profile};
+use ol_anim_bevy::{AnimAsset, AnimLod, AnimRootMotion, AnimTier, Animator, PhysicsPose, OlAnimPlugin, SkeletonBinding, spawn_rig};
+use ol_anim_graph::{CompileSource, compile_str};
+use ol_bake::ProductKey;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_physics::{BodyDesc, Layer, ShapeRef};
+use ol_ragdoll::{CookParams, RagdollDef, cook};
+use ol_world::WorldspaceId;
+use ol_world_bevy::big_space::prelude::CellCoord;
+use ol_world_bevy::{ActiveWorldspace, WorldspaceRoot, from_grid};
 
 use super::{Ragdoll, RagdollAtRest, RagdollMode, RagdollSource, RagdollStats, Ragdolls};
-use sf_anim_bevy::PoseAtRest;
+use ol_anim_bevy::PoseAtRest;
 use crate::{Physics, PhysicsFocus, PhysicsPlugin};
 
-struct Walk(sf_anim::Clip);
+struct Walk(ol_anim::Clip);
 
 impl CompileSource for Walk {
-    fn clip(&mut self, reference: &str) -> Result<(ProductKey, sf_anim::Clip), String> {
+    fn clip(&mut self, reference: &str) -> Result<(ProductKey, ol_anim::Clip), String> {
         Ok((ProductKey::new("anim.cook", reference), self.0.clone()))
     }
-    fn subgraph(&mut self, _: &str) -> Result<sf_anim_graph::asset::GraphAsset, String> {
+    fn subgraph(&mut self, _: &str) -> Result<ol_anim_graph::asset::GraphAsset, String> {
         Err("none".into())
     }
 }
@@ -63,7 +63,7 @@ struct Scene {
 fn scene(mode: impl FnOnce(WorldPos) -> RagdollMode) -> Scene {
     let ws = WorldspaceId::new("r0");
     let mut app = App::new();
-    app.add_plugins((TimePlugin, PhysicsPlugin::default(), SfAnimPlugin))
+    app.add_plugins((TimePlugin, PhysicsPlugin::default(), OlAnimPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .insert_resource(ActiveWorldspace(Some(ws.clone())));
     let asset = walk_asset();
@@ -79,9 +79,9 @@ fn scene(mode: impl FnOnce(WorldPos) -> RagdollMode) -> Scene {
     app.world_mut().resource_mut::<Physics>().insert(&ws, &BodyDesc::fixed(slope, ShapeRef::Box(Vec3::new(20.0, 0.5, 20.0)), Layer::STATIC));
 
     // Worldspace root → character root (grid cell, the mover) → body (race
-    // scale, own yaw, the animator), as `sf_character_bevy` builds it.
+    // scale, own yaw, the animator), as `ol_character_bevy` builds it.
     let grid = app.world_mut().spawn(WorldspaceRoot { id: ws.clone(), layer: 0 }).id();
-    let (cell, mut t) = sf_world_bevy::to_grid(base.offset(Vec3::new(0.0, 0.6, 0.0)));
+    let (cell, mut t) = ol_world_bevy::to_grid(base.offset(Vec3::new(0.0, 0.6, 0.0)));
     t.rotation = Quat::from_rotation_y(0.4);
     let root = app.world_mut().spawn((cell, t, ChildOf(grid))).id();
     let body_t = Transform { translation: Vec3::ZERO, rotation: Quat::from_rotation_y(0.3), scale: Vec3::new(0.95, 0.9, 0.95) };
@@ -234,7 +234,7 @@ fn knockdown_gets_up_through_the_controller() {
 /// knockdown.md: switched on, the blow says how long it stays down after it has come to rest.
 #[test]
 fn a_harder_blow_keeps_it_down_longer() {
-    use sf_tunables::{SetBy, Value};
+    use ol_tunables::{SetBy, Value};
     let up_at = |on: bool, per_100: f64| {
         let mut s = scene(|base| RagdollMode::Knockdown {
             point: base.offset(Vec3::new(0.0, 1.6, 0.0)),
@@ -243,7 +243,7 @@ fn a_harder_blow_keeps_it_down_longer() {
             get_up_choice: String::new(),
             get_up_flag: "down".into(),
         });
-        let mut t = s.app.world_mut().resource_mut::<sf_tunables_bevy::Tunables>();
+        let mut t = s.app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
         let enabled = t.id_of(&crate::knockdown::ENABLED).unwrap().untyped();
         t.0.set_by(enabled, Value::Bool(on), SetBy::Console).unwrap();
         for (def, v) in [(&crate::knockdown::LEAST_S, 0.0), (&crate::knockdown::PER_100NS_S, per_100), (&crate::knockdown::VARIATION, 0.0)] {
@@ -379,7 +379,7 @@ fn a_corpse_laid_out_in_its_rest_pose_lies_still() {
 
     // The same character spawned again (a reload): its root where the rig lay, the kept pose shown, at rest.
     let mut t = scene(|_| RagdollMode::Death { crumple: false });
-    let (cell, mut root_t) = sf_world_bevy::to_grid(saved);
+    let (cell, mut root_t) = ol_world_bevy::to_grid(saved);
     root_t.rotation = composed.rotation;
     t.app.world_mut().entity_mut(t.root).insert((cell, root_t));
     t.app.world_mut().entity_mut(t.body).insert((

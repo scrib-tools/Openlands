@@ -16,9 +16,9 @@ use bevy_picking::events::{PointerDrag, PointerDragEnd, PointerPress};
 use bevy_picking::pointer::{PointerAction, PointerButton, PointerInput};
 use bevy_ui::prelude::*;
 use bevy_ui::{ComputedNode, UiGlobalTransform, UiScale};
-use sf_rpg::{RecordId, StackId};
-use sf_ui_bevy::RichImages;
-use sf_ui_inventory::ItemRow;
+use ol_rpg::{RecordId, StackId};
+use ol_ui_bevy::RichImages;
+use ol_ui_inventory::ItemRow;
 
 use crate::inventory::{InventoryCell, InventoryEvent, InventoryGridStyle, InventoryIntent, InventoryLayout, InventoryScreen, PictureRank, set_picture};
 use crate::screen_of;
@@ -357,7 +357,7 @@ pub(crate) fn sync_wear_ghost(
         }
         let Some(info) = screen.view.row(stack).map(|r| r.info.clone()) else { continue };
         let node = Node { position_type: PositionType::Absolute, left: Val::Px(at.x), top: Val::Px(at.y), width: Val::Px(side), height: Val::Px(side), ..Node::default() };
-        let ghost = commands.spawn((part("sf-wear-drag"), node, GlobalZIndex(sf_ui_bevy::MESSAGE_BOX_Z - 1), Pickable::IGNORE)).id();
+        let ghost = commands.spawn((part("sf-wear-drag"), node, GlobalZIndex(ol_ui_bevy::MESSAGE_BOX_Z - 1), Pickable::IGNORE)).id();
         let icon = info.icon.as_ref().and_then(|icon| images.as_deref_mut()?.resolve(icon, server.as_deref()));
         set_picture(&mut commands, ghost, &mut None, Some(&info), icon, (PictureRank::FocusedCell, bevy_color::Color::WHITE));
         if let Some(grab) = &mut screen.wear.grab {

@@ -1,6 +1,6 @@
-//! `bevyrrowind bake`: cooks every model the records reference, indexes the
+//! `scrib bake`: cooks every model the records reference, indexes the
 //! exterior's placements, bakes its terrain (specs:
-//! `superfargoth/docs/specs/bake.md`, `streaming.md`, `terrain.md`), and
+//! `openlands/docs/specs/bake.md`, `streaming.md`, `terrain.md`), and
 //! saves the profile manifest the viewer and streaming load from.
 
 use std::collections::HashSet;
@@ -11,8 +11,8 @@ use std::time::Instant;
 use mw_bake::{BakeSummary, VfsInputs, world};
 use mw_install::MorrowindInstall;
 use mw_world::MwTerrainSource;
-use sf_bake::{CHAINS_AT_ONCE, Chain, Store};
-use sf_ui::progress::{LOOK_STAGE, Progress};
+use ol_bake::{CHAINS_AT_ONCE, Chain, Store};
+use ol_ui::progress::{LOOK_STAGE, Progress};
 
 use crate::Result;
 use crate::parts::{Telling, each};
@@ -31,9 +31,9 @@ pub fn cache_root(explicit: Option<PathBuf>) -> Result<PathBuf> {
 pub fn run(
     install: &MorrowindInstall,
     cache: Option<PathBuf>,
-    tunables: &sf_tunables::Tunables,
+    tunables: &ol_tunables::Tunables,
     full: bool,
-    ground: impl FnOnce(&sf_records::RecordDb) -> sf_terrain::LayerCap,
+    ground: impl FnOnce(&ol_records::RecordDb) -> ol_terrain::LayerCap,
     progress: &Progress,
 ) -> Result {
     let started = Instant::now();
@@ -51,12 +51,12 @@ pub fn run(
     anim_sources.check_folder(&store.load_manifest(&profile)?)?;
     // Before anything asks whether the last bake still stands: from here on it does not.
     let unread = [unread, look_over(&store, &profile, progress)?].concat();
-    let stamp = mw_bake::finish::executable().and_then(|exe| mw_bake::finish::stamp(install, sf_bake::Digest(fingerprint), exe, tunables, ground, &anim_sources));
+    let stamp = mw_bake::finish::executable().and_then(|exe| mw_bake::finish::stamp(install, ol_bake::Digest(fingerprint), exe, tunables, ground, &anim_sources));
     let mut finishing = mw_bake::finish::Finishing::new(&store, &profile, stamp);
     // Content the bake goes without this time: the next one looks again.
     finishing.left.passing.extend(unread);
     // The ragdoll table is printed by a full look only.
-    let full = full || std::env::var_os("BEVYRROWIND_RAGDOLL_REPORT").is_some();
+    let full = full || std::env::var_os("SCRIB_RAGDOLL_REPORT").is_some();
     if let Some(said) = finishing.nothing_to_do(full, || started.elapsed())? {
         progress.end();
         println!("{said}");
@@ -127,7 +127,7 @@ pub fn run(
     let report = counting(&baker, &keys, progress, || baker.bake(&keys));
     let tell = Telling { progress, baker: &baker };
     // What the summary at the end counts as failed: a model that is not there at all is none.
-    let unmade = |gone: bool| report.failures().filter(move |(k, e)| k.step == sf_model::steps::MeshCookStep::ID && mw_bake::is_missing(e) == gone);
+    let unmade = |gone: bool| report.failures().filter(move |(k, e)| k.step == ol_model::steps::MeshCookStep::ID && mw_bake::is_missing(e) == gone);
     let subjects = |gone: bool| unmade(gone).map(|(k, _)| k.subject.as_str()).collect::<HashSet<_>>();
     let (missing, broken) = (subjects(true), subjects(false));
     tell.failed("models", unmade(false));
@@ -188,7 +188,7 @@ pub fn run(
                 let made = bake_actors(&mut baker, &db, &vfs, &anim_sources);
                 tell.failed("actors", each(&made.anim.failures));
                 tell.failed("actors", each(&made.rig_failures));
-                tell.lines(sf_ragdoll::steps::RAGDOLL_COOK, made.ragdolls.failed.iter().map(|(s, e)| (s.as_str(), e)));
+                tell.lines(ol_ragdoll::steps::RAGDOLL_COOK, made.ragdolls.failed.iter().map(|(s, e)| (s.as_str(), e)));
                 let _ = actors.set(made);
             });
         }),
@@ -242,7 +242,7 @@ pub fn run(
                     return;
                 }
                 let chains = scene.as_ref().ok().map(|_| mw_bake::scene::bake_chains(&baker, &ext));
-                tell.failed("scene", chains.iter().flat_map(sf_bake::BakeReport::failures));
+                tell.failed("scene", chains.iter().flat_map(ol_bake::BakeReport::failures));
                 // Texture demand (textures.md §6, S3b): UV density per model + clusters per cell, after the cook (companions). It
                 // drops the shared decoded models: no other chain here reads them.
                 let demand = mw_bake::demand::bake_demand(&mut baker, &ext);
@@ -272,10 +272,10 @@ pub fn run(
     finishing.left.passing.extend(actors.unread);
     let anim = actors.anim;
     // The point from which the game may start (`mw_bake::early`): what follows it runs without. `run` saves again at its end.
-    let fingerprint = sf_bake::Digest(fingerprint);
+    let fingerprint = ol_bake::Digest(fingerprint);
     let profile_changed = store.profile_fingerprint(&profile) != Some(fingerprint);
     inputs.save()?;
-    let _may_start = mw_bake::early::may_start(&baker, &profile, &[sf_rockgen::bake::LIBRARY_STEP], nav.to_come().as_deref())?;
+    let _may_start = mw_bake::early::may_start(&baker, &profile, &[ol_rockgen::bake::LIBRARY_STEP], nav.to_come().as_deref())?;
     // What the map and the waters read: neither the far field nor the rocks, which the end adds.
     let mut manifest = baker.manifest();
     let unsolid: Arc<std::sync::Mutex<Vec<String>>> = Arc::default();
@@ -321,13 +321,13 @@ pub fn run(
                 let baker = Arc::new(baker);
                 let solids = |ws: &str| {
                     let unsolid = unsolid.clone();
-                    sf_water::solids::baked(baker.clone(), sf_world::WorldspaceId::new(ws), move |e| {
+                    ol_water::solids::baked(baker.clone(), ol_world::WorldspaceId::new(ws), move |e| {
                         eprintln!("what stands in the water, {e}; left out");
                         unsolid.lock().unwrap_or_else(std::sync::PoisonError::into_inner).push(e);
                     })
                 };
-                let terrain = |ws: &str| sf_terrain::bake::BakedTerrain::new(store.clone(), &manifest, sf_world::WorldspaceId::new(ws));
-                sf_water::network::world::solve_ahead(&db, store.root(), terrain, solids, |id, a| {
+                let terrain = |ws: &str| ol_terrain::bake::BakedTerrain::new(store.clone(), &manifest, ol_world::WorldspaceId::new(ws));
+                ol_water::network::world::solve_ahead(&db, store.root(), terrain, solids, |id, a| {
                     finishing.left.passing.extend(a.trouble.iter().map(|t| format!("water {id}: {t}")));
                     match &a.network {
                         Ok(n) => println!(
@@ -371,7 +371,7 @@ pub fn run(
     }
     // What failed without failing the bake: a step's refusal comes again with the same inputs, the disk's may not.
     finishing.left.products(&baker);
-    let refused: Vec<String> = baker.failures().into_iter().filter(|(k, _)| k.step == sf_water::solids::STEP).map(|(k, _)| format!("{}: ", k.subject)).collect();
+    let refused: Vec<String> = baker.failures().into_iter().filter(|(k, _)| k.step == ol_water::solids::STEP).map(|(k, _)| format!("{}: ", k.subject)).collect();
     let unsolid = std::mem::take(&mut *unsolid.lock().unwrap_or_else(std::sync::PoisonError::into_inner));
     finishing.left.passing.extend(unsolid.into_iter().filter(|e| !refused.iter().any(|k| e.starts_with(k))));
     finishing.left.lasting.extend(textures.warnings.iter().map(|w| format!("texture profile: {w}")));
@@ -437,7 +437,7 @@ pub fn run(
         blend_far.l2_triangles,
     );
     print_rest_cooks(&manifest, &store, &models);
-    let far_failures: Vec<_> = far.iter().flat_map(sf_bake::BakeReport::failures).collect();
+    let far_failures: Vec<_> = far.iter().flat_map(ol_bake::BakeReport::failures).collect();
     for (key, error) in far_failures.iter().take(10) {
         eprintln!("  failed: {key}: {error}");
     }
@@ -515,7 +515,7 @@ pub fn run(
         started.elapsed()
     );
     // Cooked, but not to be read back: only the summary looked.
-    tell.lines(sf_model::steps::MeshCookStep::ID, summary.failed.iter().filter(|(path, _)| !broken.contains(path.as_str())).map(|(path, e)| (path.as_str(), e)));
+    tell.lines(ol_model::steps::MeshCookStep::ID, summary.failed.iter().filter(|(path, _)| !broken.contains(path.as_str())).map(|(path, e)| (path.as_str(), e)));
     let mut errors = Vec::new();
     if !summary.failed.is_empty() {
         errors.push(format!("{} models failed to bake", summary.failed.len()));
@@ -604,30 +604,30 @@ fn lost_links(exterior: &world::ExteriorReport) -> Option<String> {
 /// Bakes the map layers the records name (every `sf.map.layer`), each in its own style, reading `view` and
 /// writing `write`. Returns the map steps' manifest; prints the report, `left` keeps what did not bake and `progress` is told of it. `pictures`: where to put the assembled images.
 fn map_part(
-    db: &Arc<sf_records::RecordDb>,
+    db: &Arc<ol_records::RecordDb>,
     view: &mw_bake::map::ProductView,
     write: &Store,
-    inputs: Arc<dyn sf_bake::Inputs>,
+    inputs: Arc<dyn ol_bake::Inputs>,
     pictures: Option<&std::path::Path>,
-    left: &mut sf_bake::Leftovers,
+    left: &mut ol_bake::Leftovers,
     progress: &Progress,
-) -> Option<sf_bake::Manifest> {
+) -> Option<ol_bake::Manifest> {
     use mw_bake::map::{assemble_image, bake_map, write_png};
-    let layers: Vec<sf_map::MapLayerId> = db.iter::<sf_map::MapLayer>().map(|(id, _)| sf_map::MapLayerId(id.clone())).collect();
+    let layers: Vec<ol_map::MapLayerId> = db.iter::<ol_map::MapLayer>().map(|(id, _)| ol_map::MapLayerId(id.clone())).collect();
     if layers.is_empty() {
         println!("map: no sf.map.layer record; not baked");
         return None;
     }
-    let mut merged = sf_bake::Manifest::default();
+    let mut merged = ol_bake::Manifest::default();
     for layer in layers {
-        let styles: Vec<sf_records::RecordId> =
-            if pictures.is_some() { db.iter::<sf_map_bake::MapStyle>().map(|(id, _)| id.clone()).collect() } else { Vec::new() };
+        let styles: Vec<ol_records::RecordId> =
+            if pictures.is_some() { db.iter::<ol_map_bake::MapStyle>().map(|(id, _)| id.clone()).collect() } else { Vec::new() };
         match bake_map(write.clone(), inputs.clone(), db.clone(), view, &layer, &styles) {
             Ok(reports) => {
                 for r in reports {
                     println!("{r}");
                     if let Some(dir) = pictures {
-                        let style = sf_records::RecordId::new(&r.style);
+                        let style = ol_records::RecordId::new(&r.style);
                         match assemble_image(write, &r.manifest, &layer, &style, &r.index, 4096) {
                             Ok((w, h, rgba)) => {
                                 let path = dir.join(format!("{}.png", r.style.replace('.', "_")));
@@ -652,9 +652,9 @@ fn map_part(
     Some(merged)
 }
 
-/// `bevyrrowind bake --only-map`: the map alone. The profile's store (`cache`) is only read; the map goes into `map_out`
+/// `scrib bake --only-map`: the map alone. The profile's store (`cache`) is only read; the map goes into `map_out`
 /// (default: the same store, whose profile manifest then lists the new map products, so the game finds them; another map
-/// ends the last bake's finish, which names its manifest: [`sf_bake::Look::Manifest`]).
+/// ends the last bake's finish, which names its manifest: [`ol_bake::Look::Manifest`]).
 pub fn run_map(install: &MorrowindInstall, cache: Option<PathBuf>, map_out: Option<PathBuf>, map_png: Option<PathBuf>) -> Result {
     let root = cache_root(cache)?;
     let crate::mods::ProfileContent { vfs, content, .. } = crate::mods::load_content(install, false)?;
@@ -671,7 +671,7 @@ pub fn run_map(install: &MorrowindInstall, cache: Option<PathBuf>, map_out: Opti
     let inputs = Arc::new(VfsInputs::new(vfs, install, write_root.join("filehash.memo")).with_records(db.clone()));
     let pictures = map_png.or_else(|| separate.then(|| write_root.join("pictures")));
     let view = mw_bake::map::ProductView { store: read, manifest: manifest.clone() };
-    let map = map_part(&db, &view, &write, inputs.clone(), pictures.as_deref(), &mut sf_bake::Leftovers::default(), &Progress::default());
+    let map = map_part(&db, &view, &write, inputs.clone(), pictures.as_deref(), &mut ol_bake::Leftovers::default(), &Progress::default());
     inputs.save()?;
     let Some(map) = map.filter(|m| !m.products.is_empty()) else {
         return Err("no map baked".into());
@@ -684,14 +684,14 @@ pub fn run_map(install: &MorrowindInstall, cache: Option<PathBuf>, map_out: Opti
 }
 
 /// Prints at most ten of `report`'s failures and returns how many there were.
-/// The `rockgen.library` products of every framework rock class (`sf_rockgen::ClassTable::builtin`) over the
+/// The `rockgen.library` products of every framework rock class (`ol_rockgen::ClassTable::builtin`) over the
 /// `rockgen.boulder.*` / `rockgen.library.*` defaults. No consumer yet (the placement slice reads them).
-fn bake_rock_libraries(baker: &mut sf_bake::Baker) -> sf_bake::BakeReport {
-    use sf_rockgen::bake::{LIBRARY_SEED, LibraryStep};
+fn bake_rock_libraries(baker: &mut ol_bake::Baker) -> ol_bake::BakeReport {
+    use ol_rockgen::bake::{LIBRARY_SEED, LibraryStep};
     let step = LibraryStep::from_classes(
-        sf_rockgen::ClassTable::builtin(),
-        sf_rockgen::BoulderParams::default(),
-        sf_rockgen::LibrarySettings::default(),
+        ol_rockgen::ClassTable::builtin(),
+        ol_rockgen::BoulderParams::default(),
+        ol_rockgen::LibrarySettings::default(),
         LIBRARY_SEED,
     );
     let keys = step.keys();
@@ -699,7 +699,7 @@ fn bake_rock_libraries(baker: &mut sf_bake::Baker) -> sf_bake::BakeReport {
     baker.bake(&keys)
 }
 
-fn print_failures(report: &sf_bake::BakeReport) -> usize {
+fn print_failures(report: &ol_bake::BakeReport) -> usize {
     let failures: Vec<_> = report.failures().collect();
     for (key, error) in failures.iter().take(10) {
         eprintln!("  failed: {key}: {error}");
@@ -709,15 +709,15 @@ fn print_failures(report: &sf_bake::BakeReport) -> usize {
 
 /// Rest-pose cooks (weather.md bug B2): exterior models `mesh.cook` skips
 /// for animation that now have far-field proxies.
-fn print_rest_cooks(manifest: &sf_bake::Manifest, store: &Store, models: &std::collections::BTreeMap<String, mw_bake::ModelUse>) {
+fn print_rest_cooks(manifest: &ol_bake::Manifest, store: &Store, models: &std::collections::BTreeMap<String, mw_bake::ModelUse>) {
     let (mut rest_models, mut rest_placements, mut rest_skipped) = (0u32, 0u64, 0u32);
     let mut rest_top: Vec<(u32, &str)> = Vec::new();
     for (key, digest) in &manifest.products {
-        if key.step != sf_model::steps::MeshRestStep::ID {
+        if key.step != ol_model::steps::MeshRestStep::ID {
             continue;
         }
-        match store.get(digest).ok().and_then(|b| sf_model::Cooked::from_bytes(&b).ok()) {
-            Some(sf_model::Cooked::Static(_)) => {
+        match store.get(digest).ok().and_then(|b| ol_model::Cooked::from_bytes(&b).ok()) {
+            Some(ol_model::Cooked::Static(_)) => {
                 rest_models += 1;
                 let uses = models.get(&key.subject).map_or(0, |u| u.placements);
                 rest_placements += u64::from(uses);
@@ -738,9 +738,9 @@ fn print_rest_cooks(manifest: &sf_bake::Manifest, store: &Store, models: &std::c
 /// What [`bake_actors`] made; [`print_actors`] and [`print_animation`] say it.
 struct Actors {
     anim: mw_bake::anim::AnimBakeReport,
-    rig_keys: Vec<sf_bake::ProductKey>,
+    rig_keys: Vec<ol_bake::ProductKey>,
     bodies: usize,
-    rig_failures: Vec<(sf_bake::ProductKey, Arc<sf_bake::BakeError>)>,
+    rig_failures: Vec<(ol_bake::ProductKey, Arc<ol_bake::BakeError>)>,
     ragdolls: mw_bake::ragdoll::RagdollReport,
     unread: Vec<String>,
 }
@@ -757,16 +757,16 @@ fn ended_or_left<T>(cell: OnceLock<T>, left: bool) -> Option<T> {
 
 /// The steps of the `works` that were left ([`mw_bake::early::steps_of`]), the rocks' too.
 fn left_steps(works: &[String]) -> Vec<&'static str> {
-    let of = |work: &String| if work == "rocks" { &[sf_rockgen::bake::LIBRARY_STEP][..] } else { mw_bake::early::steps_of(work) };
+    let of = |work: &String| if work == "rocks" { &[ol_rockgen::bake::LIBRARY_STEP][..] } else { mw_bake::early::steps_of(work) };
     works.iter().flat_map(of).copied().collect()
 }
 
 /// Actor animation, then creature bodies cooked for their rig (`mesh.rig`,
 /// character.md "Node-animated creatures"). Prints nothing: it runs beside others.
 fn bake_actors(
-    baker: &mut sf_bake::Baker,
-    db: &Arc<sf_records::RecordDb>,
-    vfs: &Arc<sf_vfs::Vfs>,
+    baker: &mut ol_bake::Baker,
+    db: &Arc<ol_records::RecordDb>,
+    vfs: &Arc<ol_vfs::Vfs>,
     anim_sources: &mw_bake::sources::AnimSources,
 ) -> Actors {
     let sets = mw_bake::anim::actor_sets(db, vfs);
@@ -789,10 +789,10 @@ fn print_actors(a: &Actors) {
 }
 
 /// The `ragdoll.cook` census (physics-adapter.md "Ragdolls"); every row with
-/// `BEVYRROWIND_RAGDOLL_REPORT=1`.
+/// `SCRIB_RAGDOLL_REPORT=1`.
 fn print_ragdolls(r: &mw_bake::ragdoll::RagdollReport) {
     let humanoid = r.rows.iter().filter(|x| x.humanoid).count();
-    let clip_only = r.rows.iter().filter(|x| x.policy != sf_ragdoll::RagdollPolicy::Ragdoll).count();
+    let clip_only = r.rows.iter().filter(|x| x.policy != ol_ragdoll::RagdollPolicy::Ragdoll).count();
     let (lo, hi) = r.rows.iter().fold((usize::MAX, 0), |(lo, hi), x| (lo.min(x.bodies), hi.max(x.bodies)));
     let (mlo, mhi) = r.rows.iter().fold((f32::MAX, 0.0f32), |(lo, hi), x| (lo.min(x.mass), hi.max(x.mass)));
     println!(
@@ -805,7 +805,7 @@ fn print_ragdolls(r: &mw_bake::ragdoll::RagdollReport) {
     for (s, e) in &r.failed {
         eprintln!("  ragdoll failed: {s}: {e}");
     }
-    if std::env::var_os("BEVYRROWIND_RAGDOLL_REPORT").is_some() {
+    if std::env::var_os("SCRIB_RAGDOLL_REPORT").is_some() {
         for x in &r.rows {
             println!("  {:<44} {:>3} actors {:>2} bodies {:>2} hinges {:>7.1} kg {:?} {:?}", x.skeleton, x.actors, x.bodies, x.hinges, x.mass, x.policy, x.regions);
         }
@@ -815,15 +815,15 @@ fn print_ragdolls(r: &mw_bake::ragdoll::RagdollReport) {
 /// Held models (weapons, carried lights) as `mesh.rest` too: the step cooks
 /// only models the plain cook skips for an animated node (a torch's flame),
 /// which held props then show in their rest pose (`MwCharacters::held_model`).
-fn held_rest_keys(db: &sf_records::RecordDb, vfs: &sf_vfs::Vfs) -> Vec<sf_bake::ProductKey> {
+fn held_rest_keys(db: &ol_records::RecordDb, vfs: &ol_vfs::Vfs) -> Vec<ol_bake::ProductKey> {
     use tes3::esp::{Light, LightFlags, Weapon};
     let lights = db.iter::<Light>().filter(|(_, l)| l.data.flags.contains(LightFlags::CAN_CARRY)).map(|(_, l)| l.mesh.as_str());
     let weapons = db.iter::<Weapon>().map(|(_, w)| w.mesh.as_str());
     let mut models: Vec<String> =
-        lights.chain(weapons).filter_map(mw_world::model_path).filter(|m| sf_vfs::VfsPath::new(m).is_ok_and(|p| vfs.contains(&p))).collect();
+        lights.chain(weapons).filter_map(mw_world::model_path).filter(|m| ol_vfs::VfsPath::new(m).is_ok_and(|p| vfs.contains(&p))).collect();
     models.sort();
     models.dedup();
-    models.iter().map(|m| sf_bake::ProductKey::new(sf_model::steps::MeshRestStep::ID, m.as_str())).collect()
+    models.iter().map(|m| ol_bake::ProductKey::new(ol_model::steps::MeshRestStep::ID, m.as_str())).collect()
 }
 
 /// The animation bake's line (bake-adapter.md "Animation") and its first failures.

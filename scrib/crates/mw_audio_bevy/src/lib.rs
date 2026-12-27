@@ -1,5 +1,5 @@
-//! Morrowind audio glue (superfargoth audio.md, ROADMAP 2.6): `mw_audio`'s bank, cues and
-//! playlists into `sf_audio_bevy`, plus the few systems that turn game facts into sounds.
+//! Morrowind audio glue (openlands audio.md, ROADMAP 2.6): `mw_audio`'s bank, cues and
+//! playlists into `ol_audio_bevy`, plus the few systems that turn game facts into sounds.
 //!
 //! - Listener: `SpatialListener` on the door-using camera (first and third person alike).
 //! - Doors: a load door the player opens plays its `DOOR` open sound beside the camera, as a
@@ -20,7 +20,7 @@
 //!
 //! Dev builds only (`dev` feature) until the owner hears them (visual-checks.md AU-3..AU-5):
 //! - NPC voices ([`voices`]): the bark presenter. Idle chatter and [`voices::SayVoice`] go out as
-//!   `sf_rpg::barks::BarkCue`s; the RPG host picks the line (`mw_rpg_bevy::dialogue::barks`,
+//!   `ol_rpg::barks::BarkCue`s; the RPG host picks the line (`mw_rpg_bevy::dialogue::barks`,
 //!   DQ-25b, also the greeting's Hello) and this plays each `BarkLine`, one per NPC, on the Voice
 //!   bus (speech ducks music), with the [`voices::LipSync`] loudness on the speaker. Without this
 //!   plugin no line is voiced, so no NPC greets (`OpenMW`: a greeting whose `say` fails goes
@@ -55,12 +55,12 @@ use bevy_transform::components::GlobalTransform;
 #[cfg(feature = "dev")]
 use mw_audio::Footwear;
 use mw_interaction::{DefaultAction, runs_default};
-use sf_audio_bevy::{AudioBank, AudioCues, LoopEmitter, PlaySound, SfAudioPlugin, SoundAt, SpatialVoice, Voice};
-use sf_anim_bevy::AnimEvent;
-use sf_records::{RecordDb, RecordId};
-use sf_vfs::Vfs;
-use sf_world::{DoorLink, IndexedPlacement, Level, PlacementClass, PlacementId};
-use sf_world_bevy::{ActivateCx, DoorLinks, LoadedModel, PlacementSpawner, PlacementSpawners, SpawnCx};
+use ol_audio_bevy::{AudioBank, AudioCues, LoopEmitter, PlaySound, OlAudioPlugin, SoundAt, SpatialVoice, Voice};
+use ol_anim_bevy::AnimEvent;
+use ol_records::{RecordDb, RecordId};
+use ol_vfs::Vfs;
+use ol_world::{DoorLink, IndexedPlacement, Level, PlacementClass, PlacementId};
+use ol_world_bevy::{ActivateCx, DoorLinks, LoadedModel, PlacementSpawner, PlacementSpawners, SpawnCx};
 
 /// What the glue systems need from `mw_audio`.
 #[derive(Resource)]
@@ -80,26 +80,26 @@ pub fn add(app: &mut App, db: Option<Arc<RecordDb>>, vfs: &Arc<Vfs>) {
         sounds.emitters.len()
     );
     let emitters = Arc::new(sounds.emitters);
-    // The volume sliders of the options screen (`sf_ui` audio page) feed the mixer live.
-    let files = Some(sf_vfs::SharedVfs::new(Arc::clone(vfs)));
-    app.add_plugins((SfAudioPlugin { bank: sounds.bank, playback: true, vfs: files }, sf_audio_bevy::settings::SettingsAudioPlugin))
+    // The volume sliders of the options screen (`ol_ui` audio page) feed the mixer live.
+    let files = Some(ol_vfs::SharedVfs::new(Arc::clone(vfs)));
+    app.add_plugins((OlAudioPlugin { bank: sounds.bank, playback: true, vfs: files }, ol_audio_bevy::settings::SettingsAudioPlugin))
         // What a shot sounds like: `sf.audio.flight`, sent along by whoever launches it (`mw_rpg_bevy::shot`).
-        .add_plugins(sf_audio_bevy::flight::FlightAudioPlugin)
+        .add_plugins(ol_audio_bevy::flight::FlightAudioPlugin)
         .insert_resource(AudioCues(sounds.cues))
         .insert_resource(MwAudio { doors: sounds.doors })
-        .add_message::<sf_interaction_bevy::UseApproved>()
-        .add_message::<sf_interaction_bevy::DoorChanged>()
+        .add_message::<ol_interaction_bevy::UseApproved>()
+        .add_message::<ol_interaction_bevy::DoorChanged>()
         .add_systems(PostStartup, move |spawners: Option<ResMut<PlacementSpawners>>| hook_emitters(spawners, &emitters))
         .add_systems(
             Update,
             (
                 attach_listener,
-                door_sounds.after(sf_interaction_bevy::ActivationSystems::Default),
-                swing_door_sounds.after(sf_interaction_bevy::DoorSystems::Default),
+                door_sounds.after(ol_interaction_bevy::ActivationSystems::Default),
+                swing_door_sounds.after(ol_interaction_bevy::DoorSystems::Default),
                 clip_sounds::anim_sounds.run_if(on_message::<AnimEvent>),
                 emitter_census,
             )
-                .before(sf_audio_bevy::AudioSystems),
+                .before(ol_audio_bevy::AudioSystems),
         );
     if let Some(db) = &db {
         cue_records::add(app, db);
@@ -121,7 +121,7 @@ pub fn add(app: &mut App, db: Option<Arc<RecordDb>>, vfs: &Arc<Vfs>) {
 }
 
 /// Adds sounds another builder resolved (the weather's) that the bank lacks.
-pub fn merge_bank(app: &mut App, bank: &sf_audio::SoundBank) {
+pub fn merge_bank(app: &mut App, bank: &ol_audio::SoundBank) {
     let mut ours = app.world_mut().resource_mut::<AudioBank>();
     for (id, file) in &bank.0 {
         ours.0.0.entry(id.clone()).or_insert_with(|| file.clone());
@@ -137,15 +137,15 @@ fn attach_listener(mut commands: Commands, cams: Query<Entity, (With<mw_doors_be
 /// The open sound of a load door the player activated (swing doors sound from their toggles:
 /// [`swing_door_sounds`]).
 fn door_sounds(
-    mut approved: MessageReader<sf_interaction_bevy::UseApproved>,
-    placements: Option<Res<sf_script_bevy::ScriptPlacements>>,
+    mut approved: MessageReader<ol_interaction_bevy::UseApproved>,
+    placements: Option<Res<ol_script_bevy::ScriptPlacements>>,
     links: Option<Res<DoorLinks>>,
     audio: Res<MwAudio>,
     cams: Query<(Entity, &GlobalTransform), With<mw_doors_bevy::DoorUser>>,
     mut play: MessageWriter<PlaySound>,
 ) {
     let (Some(placements), Some(links)) = (placements, links) else { return };
-    for o in approved.read().filter(|o| o.activation.actor == sf_script_bevy::PLAYER && runs_default(DefaultAction::TravelDoor, o.verb)) {
+    for o in approved.read().filter(|o| o.activation.actor == ol_script_bevy::PLAYER && runs_default(DefaultAction::TravelDoor, o.verb)) {
         let Some(door) = placements.get(o.activation.target) else { continue };
         let Some(open) = audio.doors.get(&RecordId::new(&door.record)).and_then(|s| s.open.clone()) else { continue };
         if !is_load_door(&links, o.activation.target) {
@@ -159,7 +159,7 @@ fn door_sounds(
     }
 }
 
-fn is_load_door(links: &DoorLinks, door: sf_script::Handle) -> bool {
+fn is_load_door(links: &DoorLinks, door: ol_script::Handle) -> bool {
     let id = PlacementId(door.0);
     links.0.iter().flat_map(DoorLink::exits).any(|(from, _)| from.door == Some(id))
 }
@@ -260,7 +260,7 @@ impl Boots {
 #[allow(clippy::needless_pass_by_value)]
 fn boots_footwear(
     boots: Res<Boots>,
-    characters: Query<(Entity, Ref<sf_character_bevy::Character>, Option<&ChildOf>)>,
+    characters: Query<(Entity, Ref<ol_character_bevy::Character>, Option<&ChildOf>)>,
     mut steps: Query<&mut Footsteps>,
 ) {
     for (e, character, parent) in &characters {
@@ -269,7 +269,7 @@ fn boots_footwear(
         if !character.is_changed() && !steps.is_added() {
             continue;
         }
-        if let sf_character_bevy::Character::Record { id, state, .. } = &*character {
+        if let ol_character_bevy::Character::Record { id, state, .. } = &*character {
             steps.footwear = boots.worn_by(id, state.worn.as_deref());
         }
     }
@@ -280,8 +280,8 @@ fn boots_footwear(
 /// swing doors register with the shell, so a load door never gets here.
 #[allow(clippy::needless_pass_by_value)]
 fn swing_door_sounds(
-    mut changed: MessageReader<sf_interaction_bevy::DoorChanged>,
-    placements: Option<Res<sf_script_bevy::ScriptPlacements>>,
+    mut changed: MessageReader<ol_interaction_bevy::DoorChanged>,
+    placements: Option<Res<ol_script_bevy::ScriptPlacements>>,
     audio: Res<MwAudio>,
     cams: Query<&GlobalTransform, With<mw_doors_bevy::DoorUser>>,
     mut play: MessageWriter<PlaySound>,
@@ -290,8 +290,8 @@ fn swing_door_sounds(
         changed.clear();
         return;
     };
-    for sf_interaction_bevy::DoorChanged(change) in changed.read() {
-        let Some(door) = placements.get(sf_script::Handle(change.placement.0)) else { continue };
+    for ol_interaction_bevy::DoorChanged(change) in changed.read() {
+        let Some(door) = placements.get(ol_script::Handle(change.placement.0)) else { continue };
         let Some(sounds) = audio.doors.get(&RecordId::new(&door.record)) else { continue };
         let Some(cue) = (if change.open { &sounds.open } else { &sounds.close }).clone() else { continue };
         let Some(at) = cams.single().ok().and_then(|cam| point_of(&placements, cam, change.placement)) else { continue };
@@ -300,8 +300,8 @@ fn swing_door_sounds(
 }
 
 /// Where a loaded placement is beside the player's camera `cam`.
-fn point_of(placements: &sf_script_bevy::ScriptPlacements, cam: &GlobalTransform, thing: PlacementId) -> Option<Vec3> {
-    let (thing, player) = (placements.get(sf_script::Handle(thing.0))?, placements.player.as_ref()?);
+fn point_of(placements: &ol_script_bevy::ScriptPlacements, cam: &GlobalTransform, thing: PlacementId) -> Option<Vec3> {
+    let (thing, player) = (placements.get(ol_script::Handle(thing.0))?, placements.player.as_ref()?);
     #[allow(clippy::cast_possible_truncation)]
     let offset = Vec3::from_array(std::array::from_fn(|i| (thing.position[i] - player.position[i]) as f32));
     Some(cam.translation() + offset)
@@ -309,7 +309,7 @@ fn point_of(placements: &sf_script_bevy::ScriptPlacements, cam: &GlobalTransform
 
 /// NPC voices (`mw_audio::voice`): who wants to speak, the line's voice on the speaker, its
 /// loudness for lip-sync. Which line is the RPG host's (`mw_rpg_bevy::dialogue::barks`, DQ-25b:
-/// `sf_rpg::barks` over the compiled Voice rules); this module is the bark presenter.
+/// `ol_rpg::barks` over the compiled Voice rules); this module is the bark presenter.
 ///
 /// - **Cues out.** The director's idle chatter and [`SayVoice`] requests become [`BarkCue`]s
 ///   (`bark.idle`, `bark.attack`, ...). The walkers' greeting asks the RPG host directly.
@@ -335,12 +335,12 @@ pub mod voices {
     use mw_audio::voice::{ENVELOPE_HZ, Envelope, VoiceDirector, VoiceRules, VoiceSense, VoiceTopic, voice_cue};
     use mw_rpg::{MwDialogue, voice_concept};
     use mw_walkers_bevy::greeting::Greeting;
-    use sf_audio_bevy::{AudioBank, AudioSystems, CueInstance, PlaySound, Sound, SoundAt};
-    use sf_character_bevy::{Character, CharacterPlacement};
-    use sf_records::{RecordDb, RecordId};
-    use sf_rpg::ActorKey;
-    use sf_rpg::barks::{BarkCue, BarkCut, BarkLine, BarkPresenter, BarkQueue, BarkUrgency};
-    use sf_rpg::rules::DialogueTick;
+    use ol_audio_bevy::{AudioBank, AudioSystems, CueInstance, PlaySound, Sound, SoundAt};
+    use ol_character_bevy::{Character, CharacterPlacement};
+    use ol_records::{RecordDb, RecordId};
+    use ol_rpg::ActorKey;
+    use ol_rpg::barks::{BarkCue, BarkCut, BarkLine, BarkPresenter, BarkQueue, BarkUrgency};
+    use ol_rpg::rules::DialogueTick;
 
     /// A line whose voice never started (beyond its range, over a cap) ends after this.
     const START_GRACE_S: f32 = 0.5;
@@ -418,7 +418,7 @@ pub mod voices {
         decoding: Vec<(String, Task<Envelope>)>,
     }
 
-    /// Needs `SfAudioPlugin` (the bank with `mw_audio`'s voice cues) first.
+    /// Needs `OlAudioPlugin` (the bank with `mw_audio`'s voice cues) first.
     pub struct VoicePlugin {
         pub db: Arc<RecordDb>,
     }
@@ -698,13 +698,13 @@ mod tests {
     use bevy_time::{TimePlugin, TimeUpdateStrategy};
     use bevy_transform::components::Transform;
     use mw_audio::voice::VoiceTopic;
-    use sf_audio::Bus;
-    use sf_audio_bevy::{AudioEvent, AudioMixer, CueInstance};
-    use sf_character::CharacterState;
-    use sf_character_bevy::Character;
-    use sf_rpg::barks::{BarkCue, BarkCut, BarkLine, BarkPresenter, BarkUrgency};
-    use sf_rpg::rules::{DialogueTick, LineRef};
-    use sf_rpg::PlayerId;
+    use ol_audio::Bus;
+    use ol_audio_bevy::{AudioEvent, AudioMixer, CueInstance};
+    use ol_character::CharacterState;
+    use ol_character_bevy::Character;
+    use ol_rpg::barks::{BarkCue, BarkCut, BarkLine, BarkPresenter, BarkUrgency};
+    use ol_rpg::rules::{DialogueTick, LineRef};
+    use ol_rpg::PlayerId;
     use tes3::esp::{
         Armor, ArmorData, ArmorType, Dialogue, DialogueInfo, DialogueType2, FixedString, Npc, NpcData, NpcStats,
     };
@@ -778,11 +778,11 @@ mod tests {
         // `MinimalPlugins` minus the frame counter and runner (`app.update()` drives it).
         app.add_plugins((TaskPoolPlugin::default(), TimePlugin))
             .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(100)))
-            .add_plugins(SfAudioPlugin { bank: sounds.bank, playback: false, vfs: None })
+            .add_plugins(OlAudioPlugin { bank: sounds.bank, playback: false, vfs: None })
             .insert_resource(AudioCues(sounds.cues))
             .add_plugins(VoicePlugin { db: Arc::clone(db) })
             .init_resource::<Cues>()
-            .add_systems(Update, hear.after(sf_audio_bevy::AudioSystems));
+            .add_systems(Update, hear.after(ol_audio_bevy::AudioSystems));
         script_sound::duck_music(&mut app);
         // An eye 1.6 m above the floor the NPCs stand on.
         let eye = Transform::from_xyz(0.0, 1.6, 0.0);

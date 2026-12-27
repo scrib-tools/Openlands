@@ -1,8 +1,8 @@
-//! The player's first-person feel layers (superfargoth `docs/specs/first-person-eye.md` design
-//! point 4; the maths is `sf_camera::feel`): their numbers as live tunables (`camera.fp.feel.*`),
+//! The player's first-person feel layers (openlands `docs/specs/first-person-eye.md` design
+//! point 4; the maths is `ol_camera::feel`): their numbers as live tunables (`camera.fp.feel.*`),
 //! the landings of the fixed ticks and the stride of the pose for the camera rig
 //! ([`PlayerCamera::feel_events`]), and the arms that trail the look. The wider view is on the
-//! projection with the field of view (`sf_camera_bevy` `CameraSystems::Fov`). Presentation only, in first person and with `camera.fp.rig` on.
+//! projection with the field of view (`ol_camera_bevy` `CameraSystems::Fov`). Presentation only, in first person and with `camera.fp.rig` on.
 
 use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
@@ -10,21 +10,21 @@ use bevy_math::{Quat, Vec3};
 use bevy_time::prelude::*;
 use bevy_transform::prelude::*;
 use mw_game_core::player::PlayerBody;
-use sf_people_bevy::held_host::HeldHost;
-use sf_action::{EventKind, Owner, Tick};
-use sf_action_bevy::{ActionCharacter, ActionRules, ActionSystems};
-use sf_anim_bevy::{AnimSystems, Animator, world_paused};
-use sf_anim_graph::Op;
-use sf_camera::feel::TUNABLES;
-use sf_camera::{ArmsLag, Look, Stride, ViewChoice};
-use sf_character_bevy::ArmsTrail;
-use sf_camera_bevy::{CameraSystems, PlayerCamera};
-use sf_console_bevy::sf_tunables_bevy::TunablesAppExt;
-use sf_interaction_bevy::ActiveUse;
+use ol_people_bevy::held_host::HeldHost;
+use ol_action::{EventKind, Owner, Tick};
+use ol_action_bevy::{ActionCharacter, ActionRules, ActionSystems};
+use ol_anim_bevy::{AnimSystems, Animator, world_paused};
+use ol_anim_graph::Op;
+use ol_camera::feel::TUNABLES;
+use ol_camera::{ArmsLag, Look, Stride, ViewChoice};
+use ol_character_bevy::ArmsTrail;
+use ol_camera_bevy::{CameraSystems, PlayerCamera};
+use ol_console_bevy::ol_tunables_bevy::TunablesAppExt;
+use ol_interaction_bevy::ActiveUse;
 
 use crate::avatar::PlayerFeed;
 #[cfg(test)]
-use {crate::camera_tune::tune, mw_combat::sf_tunables::Def, sf_camera::FeelParams};
+use {crate::camera_tune::tune, mw_combat::ol_tunables::Def, ol_camera::FeelParams};
 use crate::grip::{HAND_IK_L, HAND_IK_R, HAND_L, HAND_R};
 
 pub(crate) fn add(app: &mut App) {
@@ -149,14 +149,14 @@ fn turned(parent: Quat, local: Quat, turn: Quat) -> Quat {
 
 #[cfg(test)]
 mod tests {
-    use sf_console_bevy::sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+    use ol_console_bevy::ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
     use super::*;
 
     #[test]
     fn the_tunables_drive_the_feel_layers_live() {
         let mut app = App::new();
-        app.add_plugins(TunablesPlugin).register_tunables(sf_camera::eye::TUNABLES).register_tunables(TUNABLES).add_systems(Update, tune);
+        app.add_plugins(TunablesPlugin).register_tunables(ol_camera::eye::TUNABLES).register_tunables(TUNABLES).add_systems(Update, tune);
         let cam = app.world_mut().spawn(PlayerCamera::new(Entity::PLACEHOLDER)).id();
         app.update();
         let feel = |app: &App| app.world().get::<PlayerCamera>(cam).unwrap().params.feel;

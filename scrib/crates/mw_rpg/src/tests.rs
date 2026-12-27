@@ -2,8 +2,8 @@
 
 use std::collections::HashMap;
 
-use sf_records::RecordId;
-use sf_rpg::{
+use ol_records::RecordId;
+use ol_rpg::{
     ActorKey, Choice, ConversationCtx, DialogueOutput, DialogueSession, GameTime, PlayerId,
     RpgCommand, Topics, WorldRpg,
 };

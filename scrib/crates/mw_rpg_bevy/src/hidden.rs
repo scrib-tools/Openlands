@@ -21,9 +21,9 @@ use bevy_ecs::prelude::*;
 use bevy_transform::components::Transform;
 use mw_scripts_bevy::LiveRoot;
 use mw_walkers_bevy::hidden::{FindEntity, HiddenClasses, HideWaits, Moved, Toggled, settle_moved};
-use sf_physics_bevy::ItemPivot;
-use sf_world::{IndexedPlacement, PlacementClass, PlacementId};
-use sf_world_bevy::{ActivateCx, LoadedModel, PlacementSpawner, PlacementSpawners, SpawnCx};
+use ol_physics_bevy::ItemPivot;
+use ol_world::{IndexedPlacement, PlacementClass, PlacementId};
+use ol_world_bevy::{ActivateCx, LoadedModel, PlacementSpawner, PlacementSpawners, SpawnCx};
 
 use crate::dialogue::{Rpg, talks_with};
 

@@ -1,5 +1,5 @@
 [package]
-name = "sf_upscale"
+name = "ol_upscale"
 description = "Bevy-free temporal upscaler on wgpu: AMD FSR 3.1 as WGSL compute, for every GPU (upscaler.md)"
 version.workspace = true
 edition.workspace = true

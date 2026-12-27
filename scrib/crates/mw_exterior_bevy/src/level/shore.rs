@@ -1,20 +1,20 @@
-//! The game's part of a level's simulated shore: the shore itself is the engine's (`sf_shore_host_bevy`). Here: the sound of its
+//! The game's part of a level's simulated shore: the shore itself is the engine's (`ol_shore_host_bevy`). Here: the sound of its
 //! surf, and when the level's river network, which this game solves beside the running world, has come to rest.
 
 use std::sync::Arc;
 
 use bevy::prelude::*;
 use mw_environment_bevy::water_network::WaterNetworks;
-use sf_shore_host_bevy::{RiversRest, ShoreGround, ShoreHostSystems};
-pub use sf_shore_host_bevy::setup_of;
-use sf_world::WorldspaceId;
+use ol_shore_host_bevy::{RiversRest, ShoreGround, ShoreHostSystems};
+pub use ol_shore_host_bevy::setup_of;
+use ol_world::WorldspaceId;
 
 /// Adds the shore of a level with a `shore:` line, or with a sea and land; nothing for another.
-pub fn add(app: &mut App, level: &Arc<sf_level::Level>, worldspace: &WorldspaceId) {
-    if !sf_shore_host_bevy::add(app, level, worldspace) {
+pub fn add(app: &mut App, level: &Arc<ol_level::Level>, worldspace: &WorldspaceId) {
+    if !ol_shore_host_bevy::add(app, level, worldspace) {
         return;
     }
-    app.add_plugins(sf_audio_bevy::surf::SurfAudioPlugin { playback: true });
+    app.add_plugins(ol_audio_bevy::surf::SurfAudioPlugin { playback: true });
     if level.shore.is_some() && level.land.as_ref().is_some_and(|l| l.water.is_some()) {
         app.insert_resource(RiversRest(false)).add_systems(Update, rivers_rest.run_if(resource_equals(RiversRest(false))).before(ShoreHostSystems));
     }
@@ -22,7 +22,7 @@ pub fn add(app: &mut App, level: &Arc<sf_level::Level>, worldspace: &WorldspaceI
 
 /// The level's network has rested, or none is solved at all.
 fn rivers_rest(ground: Res<ShoreGround>, networks: Option<Res<WaterNetworks>>, mut rest: ResMut<RiversRest>) {
-    let id = sf_records::RecordId::new(&ground.level.name);
+    let id = ol_records::RecordId::new(&ground.level.name);
     if networks.is_none_or(|n| n.status(&id).is_some_and(|s| s.rest.is_some())) {
         rest.0 = true;
     }
@@ -32,9 +32,9 @@ fn rivers_rest(ground: Res<ShoreGround>, networks: Option<Res<WaterNetworks>>, m
 mod tests {
     use bevy::math::{DVec2, Vec2};
     use mw_environment_bevy::water::Water;
-    use sf_shore::{RimTargets, ShoreSettings};
-    use sf_shore_host_bevy::{ShoreRimTargets, ShoreSetupCache, build_rim_targets, rim_targets_of};
-    use sf_tunables_bevy::Tunables;
+    use ol_shore::{RimTargets, ShoreSettings};
+    use ol_shore_host_bevy::{ShoreRimTargets, ShoreSetupCache, build_rim_targets, rim_targets_of};
+    use ol_tunables_bevy::Tunables;
 
     use super::*;
 
@@ -86,24 +86,24 @@ mod tests {
     )] // one solve, every rim property asked of it
     fn the_coast_labs_rim_targets_take_the_river_and_the_sea() {
         use std::time::Duration;
-        use sf_shore::rim::{DRY, HELD, SEA};
-        use sf_tunables_bevy::sf_tunables::{SetBy, Tunables as Store};
+        use ol_shore::rim::{DRY, HELD, SEA};
+        use ol_tunables_bevy::ol_tunables::{SetBy, Tunables as Store};
         let level = Arc::new(crate::level::find("coast-lab").expect("the coast lab parses").1);
         let ws = crate::level::worldspace("coast-lab");
         let dir = tempfile::tempdir().expect("a folder");
-        let store = sf_bake::Store::open(dir.path()).expect("a store");
+        let store = ol_bake::Store::open(dir.path()).expect("a store");
         let setup = setup_of(&level, 64).expect("the shore builds");
         let mut tunables = Tunables(Store::default());
         let settings = ShoreSettings::read(&mut tunables.0).expect("settings");
         let mut app = App::new();
-        app.add_plugins((MinimalPlugins, AssetPlugin::default(), sf_tunables_bevy::TunablesPlugin))
+        app.add_plugins((MinimalPlugins, AssetPlugin::default(), ol_tunables_bevy::TunablesPlugin))
             .init_asset::<Mesh>()
             .init_asset::<StandardMaterial>()
             .init_asset::<Image>()
-            .init_resource::<sf_world_bevy::WorldspaceRegistry>()
-            .insert_resource(Water { world: sf_water::WaterWorld::new(), time: 0.0 });
+            .init_resource::<ol_world_bevy::WorldspaceRegistry>()
+            .insert_resource(Water { world: ol_water::WaterWorld::new(), time: 0.0 });
         crate::level::land::add(&mut app, &level, &ws, &store);
-        sf_world_bevy::WorldspaceRegistry::ensure_in(app.world_mut(), &ws);
+        ol_world_bevy::WorldspaceRegistry::ensure_in(app.world_mut(), &ws);
         app.insert_resource(ShoreSetupCache(setup.clone()));
         app.insert_resource(ShoreRimTargets { targets: RimTargets::from_bed(&setup, settings.rim, settings.join.river_rim), with_network: false });
         app.insert_resource(ShoreGround { level: Arc::clone(&level), ws: ws.clone() });
@@ -179,7 +179,7 @@ mod tests {
                 targets.kind(i, j) == HELD && (7.0..11.0).contains(&e)
             })
             .expect("a held cell in the inner band");
-        let id = tunables.0.id_of(&sf_shore::tunables::JOIN_RIVER_RIM).expect("registered");
+        let id = tunables.0.id_of(&ol_shore::tunables::JOIN_RIVER_RIM).expect("registered");
         tunables.0.write(id, 4.0, SetBy::User).expect("in range");
         let narrow = ShoreSettings::read(&mut tunables.0).expect("reads");
         assert!((narrow.join.river_rim - 4.0).abs() < 1e-6);

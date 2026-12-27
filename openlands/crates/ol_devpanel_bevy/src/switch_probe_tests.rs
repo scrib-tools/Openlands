@@ -1,7 +1,7 @@
 //! The probe in a headless app: synthetic frames through the F3 feed, one `FeatureToggled`.
 
 use bevy_app::prelude::*;
-use sf_tunables_bevy::{FeatureToggled, TunablesPlugin};
+use ol_tunables_bevy::{FeatureToggled, TunablesPlugin};
 
 use super::{SwitchProbe, SwitchProbePlugin};
 use crate::features_panel::FeaturesPanel;

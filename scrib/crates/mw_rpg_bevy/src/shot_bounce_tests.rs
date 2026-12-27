@@ -3,11 +3,11 @@
 
 use std::f32::consts::FRAC_PI_2;
 
-use sf_combat::projectile::{Launch, ProjectileSpec};
-use sf_combat_bevy::projectile::{LaunchProjectile, SfProjectilePlugin};
-use sf_controller::{CollisionMesh, StaticShape, SurfaceId, SurfaceSheet, SurfaceTable, SurfaceTexture};
-use sf_physics_bevy::sf_physics::{BodyDesc, BodyKind, Layer, MeshShape, ShapeRef};
-use sf_physics_bevy::{Physics, PhysicsStreaming};
+use ol_combat::projectile::{Launch, ProjectileSpec};
+use ol_combat_bevy::projectile::{LaunchProjectile, OlProjectilePlugin};
+use ol_controller::{CollisionMesh, StaticShape, SurfaceId, SurfaceSheet, SurfaceTable, SurfaceTexture};
+use ol_physics_bevy::ol_physics::{BodyDesc, BodyKind, Layer, MeshShape, ShapeRef};
+use ol_physics_bevy::{Physics, PhysicsStreaming};
 
 use super::*;
 use crate::shot::Flying;
@@ -58,7 +58,7 @@ impl Room {
         let mut rig = Rig::with(true, "blunt_twig", |_, _| {});
         rig.draw(90);
         let shot = rig.app.world().resource::<ShotsInFlight>().by_token.values().next().expect("it flies").shot.clone();
-        let mut field = Field::with(true, |app| _ = app.add_plugins(SfProjectilePlugin::<Physics>::default()));
+        let mut field = Field::with(true, |app| _ = app.add_plugins(OlProjectilePlugin::<Physics>::default()));
         let world = field.app.world_mut();
         let ahead = world.resource_mut::<Surfaces>().0.id(ahead);
         let by = world.spawn_empty().id();
@@ -173,7 +173,7 @@ fn one_mesh_turns_it_away_and_holds_it_by_the_textures_of_its_triangles() {
         let mut room = Room::new("", springy(0.25));
         let world = room.field.app.world_mut();
         let mut db = RecordDb::new();
-        sf_controller::register_surface_kinds(&mut db).unwrap();
+        ol_controller::register_surface_kinds(&mut db).unwrap();
         let src = db.add_source("test", &[]);
         for (word, surface) in [("tx_zorp", "zorpstuff"), ("tx_goo", "wobblefoam")] {
             db.define(src, RecordId::new(word), SurfaceTexture { surface: surface.into() }).unwrap();
@@ -234,7 +234,7 @@ fn saved_in_the_air_it_lies_below_when_it_is_read_back() {
     let (corners, _) = flies.expect("it left the wall");
     assert!(lowest(corners) > 0.2, "in the air at the save: {corners:?}");
     let mut copy = room.field.overlay(Clone::clone);
-    sf_physics_bevy::stream::persist_moved_items(room.field.app.world(), &mut copy);
+    ol_physics_bevy::stream::persist_moved_items(room.field.app.world(), &mut copy);
     let read = PlacementOverlay::from_bytes(&copy.to_bytes()).unwrap();
 
     let mut room = Room::new("zorpstuff", springy(0.15));

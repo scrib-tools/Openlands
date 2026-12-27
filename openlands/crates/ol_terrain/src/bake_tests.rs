@@ -5,10 +5,10 @@ use std::collections::{BTreeSet, HashMap};
 use std::sync::{Arc, RwLock};
 
 use glam::{DVec3, UVec2};
-use sf_bake::{BakeError, Baker, Digest, Inputs, Store};
-use sf_coords::WorldPos;
-use sf_records::RecordId;
-use sf_world::{Fingerprint, WorldspaceId};
+use ol_bake::{BakeError, Baker, Digest, Inputs, Store};
+use ol_coords::WorldPos;
+use ol_records::RecordId;
+use ol_world::{Fingerprint, WorldspaceId};
 
 use crate::bake::*;
 use crate::{
@@ -181,10 +181,10 @@ fn baker(store: &Store, source: &Arc<Synthetic>) -> (Baker, Arc<TerrainBake>) {
 
 /// Per-step counters of one bake session.
 struct Report {
-    steps: std::collections::BTreeMap<&'static str, sf_bake::StepStats>,
+    steps: std::collections::BTreeMap<&'static str, ol_bake::StepStats>,
 }
 
-fn bake_all(store: &Store, source: &Arc<Synthetic>) -> (Report, sf_bake::Manifest, Arc<TerrainBake>) {
+fn bake_all(store: &Store, source: &Arc<Synthetic>) -> (Report, ol_bake::Manifest, Arc<TerrainBake>) {
     let (baker, bake) = baker(store, source);
     let failed = bake.bake(&baker, &ws(), 16);
     assert!(failed.is_empty(), "{failed:?}");
@@ -327,8 +327,8 @@ fn subjects_round_trip() {
 
 #[test]
 fn placement_footprints_cover_grounded_placements_only() {
-    use sf_coords::WorldTransform;
-    use sf_world::{Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef};
+    use ol_coords::WorldTransform;
+    use ol_world::{Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef};
     let place = |x: f64, flags| Placement {
         id: PlacementId(1),
         base: RecordRef::new("static", "rock"),
@@ -365,7 +365,7 @@ fn placement_footprints_cover_grounded_placements_only() {
 /// A height field over (column, row) in texel units.
 type Height = fn(f32, f32) -> f32;
 
-/// The world normal `sf_terrain_bevy`'s `surface.wesl` shades for one layer-array texel on the
+/// The world normal `ol_terrain_bevy`'s `surface.wesl` shades for one layer-array texel on the
 /// top-down projection: `sample_projection` (x, y from R, G; z rebuilt) then `sample_layer`'s
 /// whiteout blend onto the ground normal (`ty = (t.xy + n.xz, |t.z| n.y)`, world = `ty.xzy`).
 fn shade_top(nar: [u8; 4], ground: glam::Vec3) -> glam::Vec3 {
@@ -432,10 +432,10 @@ fn array_frame_flips_green_and_rebuilds_z() {
 }
 
 /// Decodes level `mip` of slice `slice` of one array (`LayerArrays` layout).
-fn decode_array_level(data: &[u8], format: sf_texture::BlockFormat, size: u32, mips: u32, slice: usize, mip: u32) -> Vec<u8> {
+fn decode_array_level(data: &[u8], format: ol_texture::BlockFormat, size: u32, mips: u32, slice: usize, mip: u32) -> Vec<u8> {
     let start = slice * LayerArrays::slice_len(size, mips) + (0..mip).map(|m| LayerArrays::level_len(size, m)).sum::<usize>();
     let dim = (size >> mip).max(1);
-    sf_texture::decode_level(format, &data[start..start + LayerArrays::level_len(size, mip)], dim, dim)
+    ol_texture::decode_level(format, &data[start..start + LayerArrays::level_len(size, mip)], dim, dim)
 }
 
 /// Tileable test pattern with height in alpha.
@@ -466,13 +466,13 @@ fn layer_arrays_are_block_compressed_full_chains() {
         assert_eq!(data.len(), LayerArrays::slice_len(64, 7));
     }
     let chain = mip_chain(&img, 64, MapKind::Albedo);
-    let decoded = decode_array_level(&a, sf_texture::BlockFormat::Bc7Srgb, 64, 7, 0, 0);
+    let decoded = decode_array_level(&a, ol_texture::BlockFormat::Bc7Srgb, 64, 7, 0, 0);
     // Four uncorrelated channels are BC7's hard case: mean and worst error stay small.
     let diffs: Vec<u8> = chain[..64 * 64 * 4].iter().zip(&decoded).map(|(x, y)| x.abs_diff(*y)).collect();
     let mean = diffs.iter().map(|&d| f64::from(d)).sum::<f64>() / diffs.len() as f64;
     let worst = diffs.iter().copied().max().unwrap();
     assert!(mean <= 4.0 && worst <= 24, "BC7 error mean {mean:.2}, worst {worst}");
-    let ar = decode_array_level(&r, sf_texture::BlockFormat::Bc5, 64, 7, 0, 0);
+    let ar = decode_array_level(&r, ol_texture::BlockFormat::Bc5, 64, 7, 0, 0);
     let lin = mip_chain(&img, 64, MapKind::Linear);
     for (t, l) in ar.as_chunks::<4>().0.iter().zip(lin.as_chunks::<4>().0) {
         assert!(t[0].abs_diff(l[0]) <= 4 && t[1].abs_diff(l[1]) <= 4, "{t:?} vs {l:?}");
@@ -482,7 +482,7 @@ fn layer_arrays_are_block_compressed_full_chains() {
 /// T6: missing maps keep their defaults exactly through compression, on every level.
 #[test]
 fn missing_maps_keep_their_defaults() {
-    use sf_texture::BlockFormat;
+    use ol_texture::BlockFormat;
     let size = 16;
     let maps = encode_layer(None, None, None, size);
     let formats = [BlockFormat::Bc7Srgb, BlockFormat::Bc5, BlockFormat::Bc5];
@@ -511,7 +511,7 @@ fn bc5_layer_normals_shade_the_relief_the_albedo_shows() {
         let mut img = canonical_normals(16, h);
         normal_to_array_frame(&mut img.rgba);
         let [_, n, _] = encode_layer(None, Some(&img), None, 16);
-        let texels = decode_array_level(&n, sf_texture::BlockFormat::Bc5, 16, 5, 0, 0);
+        let texels = decode_array_level(&n, ol_texture::BlockFormat::Bc5, 16, 5, 0, 0);
         for t in texels.as_chunks::<4>().0 {
             let world = shade_top([t[0], t[1], 0, 0], glam::Vec3::Y);
             assert!(world.abs_diff_eq(expected.normalize(), 0.02), "{world} vs {}", expected.normalize());
@@ -577,7 +577,7 @@ fn layer_cap_drops_exactly_the_top_levels() {
 /// T6 measurement: encode time of 2048² layers with albedo, normal and ARM all present (the worst
 /// case) on this machine, with an opaque albedo (no height: BC7's opaque modes) and with height in
 /// alpha, and the arrays' size per layer at each edge.
-/// `cargo test --release -p sf_terrain --features bake --lib -- --ignored --nocapture layer_encode_time`
+/// `cargo test --release -p ol_terrain --features bake --lib -- --ignored --nocapture layer_encode_time`
 #[test]
 #[ignore = "measurement: terrain.layers encode time at 2048²"]
 fn layer_encode_time() {

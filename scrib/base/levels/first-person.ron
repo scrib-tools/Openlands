@@ -1,9 +1,9 @@
-// The first-person look level (superfargoth docs/specs/first-person-eye.md FE1/FE2/FE4; visual check FP-4; controls first-person.kit.ron).
+// The first-person look level (openlands docs/specs/first-person-eye.md FE1/FE2/FE4; visual check FP-4; controls first-person.kit.ron).
 // One course, walked in this order, south to north then east: open floor, a hill (10 degree ramp up and down), stairs up and down, a
 // 1.2 m wide corridor with a corner (walls 0.6 m from the eye), a 1.0 m wall to vault and a 1.6 m block to mantle, then stairs up to
 // a 4 m platform that steps down in drops of 2, 1 and 1 m (the platform's edge is a 4 m drop). Colours band the heights as in `ledges`.
 // Meters, y up, x east, z south; `at` = footprint center at the bottom; yaw 0 faces north (-z), -90 climbs east.
-// Open with `bevyrrowind scene level-first-person`: it names no camera, so it starts as the player, in first person (`player_view`), facing north.
+// Open with `scrib scene level-first-person`: it names no camera, so it starts as the player, in first person (`player_view`), facing north.
 (
     name: "first-person",
     description: "First-person look: open floor, a hill, stairs, a narrow corridor with a corner, a vault wall and a mantle block, a 1.9 m beam, drops of 1, 2, 4 and 8 m",

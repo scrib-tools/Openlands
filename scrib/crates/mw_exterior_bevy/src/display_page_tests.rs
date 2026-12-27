@@ -2,8 +2,8 @@
 
 use bevy::prelude::*;
 use bevy::window::{Monitor, PrimaryMonitor, PrimaryWindow, WindowMode};
-use sf_ui::display::{MONITOR_KEY, RESOLUTION_KEY, VSYNC_KEY, WINDOW_MODE_KEY};
-use sf_ui_screens::{OptionsFocus, OptionsScreen, PauseChoice};
+use ol_ui::display::{MONITOR_KEY, RESOLUTION_KEY, VSYNC_KEY, WINDOW_MODE_KEY};
+use ol_ui_screens::{OptionsFocus, OptionsScreen, PauseChoice};
 
 use super::*;
 use crate::pause_menu::OPTIONS;
@@ -46,8 +46,8 @@ fn focus(app: &mut App, on: &OptionsFocus) {
 /// size picked; Revert (where the focus is) brings the borderless window back.
 #[test]
 fn display_page_goes_from_esc_to_another_window_and_back() {
-    let base = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../superfargoth/base");
-    let vfs = Vfs::builder().mount(sf_vfs::DirSource::scan("framework", base).expect("the framework's base content")).build();
+    let base = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../openlands/base");
+    let vfs = Vfs::builder().mount(ol_vfs::DirSource::scan("framework", base).expect("the framework's base content")).build();
     let page = plugin(&vfs, true).expect("the shipped page");
     let mut app = app_with(|app| {
         let mode = WindowMode::BorderlessFullscreen(MonitorSelection::Primary);
@@ -69,8 +69,8 @@ fn display_page_goes_from_esc_to_another_window_and_back() {
     let shown = screen(&mut app);
     assert_eq!(shown.model.pages[at].label, "Graphics");
     assert_eq!(shown.model.heading(WINDOW_MODE_KEY), Some("Screen"));
-    let words = mw_base::GAME.text("l10n/en/bevyrrowind.ftl");
-    let rows: Vec<_> = shown.model.pages[at].rows.iter().filter(|r| sf_ui::display::is_display_key(&r.key)).collect();
+    let words = mw_base::GAME.text("l10n/en/scrib.ftl");
+    let rows: Vec<_> = shown.model.pages[at].rows.iter().filter(|r| ol_ui::display::is_display_key(&r.key)).collect();
     let keys: Vec<_> = rows.iter().map(|r| r.key.as_str()).collect();
     assert_eq!(keys, [WINDOW_MODE_KEY, MONITOR_KEY, RESOLUTION_KEY, VSYNC_KEY]);
     for row in rows {

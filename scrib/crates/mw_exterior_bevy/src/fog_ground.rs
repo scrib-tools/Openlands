@@ -1,5 +1,5 @@
 //! The low ground the valley fog lies on (weather/fog.md "Valley fog"): the resident terrain's heights on
-//! the fog map's lattice around the camera, filtered off the frame, handed to `sf_atmos_bevy::FogGround`.
+//! the fog map's lattice around the camera, filtered off the frame, handed to `ol_atmos_bevy::FogGround`.
 //!
 //! The heights are read from one terrain level whose samples are [`TEXEL_M`] apart. Its window reaches 16 km,
 //! past the fog's 8.2 km, and it loads before the finer ones; a place therefore has one height at every
@@ -10,11 +10,11 @@ use std::sync::Arc;
 use bevy::math::{DVec2, I64Vec2};
 use bevy::prelude::*;
 use bevy::tasks::{AsyncComputeTaskPool, Task, block_on, poll_once};
-use sf_atmos_bevy::sf_atmos::valley_fog::{Grid, low_ground};
-use sf_atmos_bevy::{FogGround, ValleyFogLook};
-use sf_terrain_bevy::sf_terrain::{ResidentTile, TILE_QUADS, TerrainHeights, TileCoord, global_coords};
-use sf_terrain_bevy::{TerrainCamera, TerrainHeightsMap, TerrainOrigin, TerrainSystems};
-use sf_world_bevy::WorldspaceRecords;
+use ol_atmos_bevy::ol_atmos::valley_fog::{Grid, low_ground};
+use ol_atmos_bevy::{FogGround, ValleyFogLook};
+use ol_terrain_bevy::ol_terrain::{ResidentTile, TILE_QUADS, TerrainHeights, TileCoord, global_coords};
+use ol_terrain_bevy::{TerrainCamera, TerrainHeightsMap, TerrainOrigin, TerrainSystems};
+use ol_world_bevy::WorldspaceRecords;
 
 /// Texels per side: the world weather map's, so the two maps cover the same land.
 pub(crate) const SIZE: usize = 256; // tunables: const (the weather map's layout)
@@ -109,7 +109,7 @@ pub struct FogGroundPlugin;
 impl Plugin for FogGroundPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<FogGroundState>()
-            .add_systems(PostUpdate, fog_ground.after(TerrainSystems::Update).before(sf_atmos_bevy::CloudSystems::Drive));
+            .add_systems(PostUpdate, fog_ground.after(TerrainSystems::Update).before(ol_atmos_bevy::CloudSystems::Drive));
     }
 }
 
@@ -117,7 +117,7 @@ impl Plugin for FogGroundPlugin {
 #[allow(clippy::too_many_arguments, clippy::cast_possible_truncation, clippy::cast_sign_loss)]
 fn fog_ground(
     mut state: ResMut<FogGroundState>,
-    (look, weather): (Res<ValleyFogLook>, Res<sf_weather_bevy::WeatherLookScale>),
+    (look, weather): (Res<ValleyFogLook>, Res<ol_weather_bevy::WeatherLookScale>),
     heights: Res<TerrainHeightsMap>,
     origin: Res<TerrainOrigin>,
     records: Option<Res<WorldspaceRecords>>,

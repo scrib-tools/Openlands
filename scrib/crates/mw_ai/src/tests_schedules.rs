@@ -2,10 +2,10 @@
 
 use std::collections::BTreeMap;
 
-use sf_ai::{ActorKey, DayMinute, PlaceRef, ScheduleDef, ScheduleRules, WindowAct, WindowDef};
-use sf_calendar::{Calendar, CalendarView};
-use sf_records::{RecordDb, RecordId, SourceId};
-use sf_world::Location;
+use ol_ai::{ActorKey, DayMinute, PlaceRef, ScheduleDef, ScheduleRules, WindowAct, WindowDef};
+use ol_calendar::{Calendar, CalendarView};
+use ol_records::{RecordDb, RecordId, SourceId};
+use ol_world::Location;
 use tes3::esp::{
     AiPackage, AiWanderPackage, Cell, CellData, CellFlags, DialogueInfo, Door, Npc, NpcFlags, Reference, Script, ServiceFlags,
     Static, TravelDestination,
@@ -355,12 +355,12 @@ fn an_npc_or_cell_rule_gives_one_business_its_hours_and_the_stagger_moves_each_n
     let staggered = MorrowindSchedules::staggered(index, 20, &cal);
     assert_eq!(staggered.index().schedules, plain.index().schedules, "the index keeps the patterns' minutes");
     for (refr, from, to) in [(1, 10, 22), (3, 6, 18), (5, 8, 20)] {
-        let shift = sf_ai::stagger_minutes(key(refr), 20);
+        let shift = ol_ai::stagger_minutes(key(refr), 20);
         let moved = |h: u32| DayMinute(u32::try_from(i64::from(h * 60) + i64::from(shift)).unwrap());
         let (_, f, t) = hours(&staggered, refr);
         assert_eq!((f, t), (moved(from), moved(to)), "placement {refr} by {shift} min");
     }
-    let shifts: Vec<i32> = [1, 3, 5].iter().map(|r| sf_ai::stagger_minutes(key(*r), 20)).collect();
+    let shifts: Vec<i32> = [1, 3, 5].iter().map(|r| ol_ai::stagger_minutes(key(*r), 20)).collect();
     assert_eq!(shifts, [-5, -13, 17], "exact offsets of the three shopkeepers");
 }
 
@@ -427,7 +427,7 @@ fn shop_entrances_lock_while_no_keeper_is_at_its_post() {
 
     let rules = MorrowindSchedules::new(index.clone());
     let locked = |h: u32, m: u32| {
-        let t = sf_ids::GameInstant(cal.day_ms() * 3 + u64::from(h * 60 + m) * 60_000);
+        let t = ol_ids::GameInstant(cal.day_ms() * 3 + u64::from(h * 60 + m) * 60_000);
         doors.locked_at(&index, &rules, &cal, t)
     };
     let trader = NightLock { level: 30, keepers: vec!["trader".into()] };

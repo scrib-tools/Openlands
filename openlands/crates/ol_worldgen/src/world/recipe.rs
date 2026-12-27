@@ -111,7 +111,7 @@ pub struct WorldRecipe {
     pub sea_level_m: f64,
     /// The geology table's file, beside the recipe.
     pub geology: String,
-    /// The species file, beside the recipe (`sf_worldgen::scatter_species`); none: bare ground, no `scatter/`.
+    /// The species file, beside the recipe (`ol_worldgen::scatter_species`); none: bare ground, no `scatter/`.
     pub species: Option<String>,
     /// The grass file, beside the recipe ([`super::cover`]); none: no grass.
     pub cover: Option<String>,

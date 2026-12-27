@@ -4,20 +4,20 @@
 
 use bevy_app::{App, FixedUpdate, Update};
 use bevy_time::{Fixed, Time};
-use sf_crime::{
+use ol_crime::{
     ActorTargetState, LockOutcome, LockState, MerchantView, ObjectLaw, OffenceAttempt, Owner, Ownership, PlaceView,
     REASON_LOCKED, REASON_TRAP_SPRUNG, StolenLedger, StolenRefusal, TrapState, VerbClass, VetoPolicy,
 };
-use sf_records::RecordId;
-use sf_world::PlacementId;
-use sf_ids::{ActorKey, PlayerId, PlayerKey};
-use sf_interaction::{BashResult, TagId, Tick, UserKey};
-use sf_interaction_bevy::{ActivationSystems, Bashed, FocusCandidates, InteractionPlugin, PlayerFocus, InteractionStateTags, ScriptActivate, UseApproved, UseRefused};
-use sf_rpg::service::{Side, TradeLine};
-use sf_rpg::{Attrs, Holder, StackId};
-use sf_script_bevy::sf_script::{Handle, ScriptRuntime};
-use sf_script_bevy::{PLAYER, Placed, ScriptPlacements, Scripts, ScriptsPlugin};
-use sf_tunables_bevy::TunablesPlugin;
+use ol_records::RecordId;
+use ol_world::PlacementId;
+use ol_ids::{ActorKey, PlayerId, PlayerKey};
+use ol_interaction::{BashResult, TagId, Tick, UserKey};
+use ol_interaction_bevy::{ActivationSystems, Bashed, FocusCandidates, InteractionPlugin, PlayerFocus, InteractionStateTags, ScriptActivate, UseApproved, UseRefused};
+use ol_rpg::service::{Side, TradeLine};
+use ol_rpg::{Attrs, Holder, StackId};
+use ol_script_bevy::ol_script::{Handle, ScriptRuntime};
+use ol_script_bevy::{PLAYER, Placed, ScriptPlacements, Scripts, ScriptsPlugin};
+use ol_tunables_bevy::TunablesPlugin;
 
 use super::*;
 
@@ -38,11 +38,11 @@ pub(crate) fn rid(s: &str) -> RecordId {
 }
 
 pub(crate) fn place() -> PlaceView {
-    PlaceView { worldspace: None, pos: sf_coords::WorldPos::ORIGIN }
+    PlaceView { worldspace: None, pos: ol_coords::WorldPos::ORIGIN }
 }
 
 pub(crate) fn player(id: PlayerId, key: u128, handle: Handle) -> CrimePlayer {
-    CrimePlayer { id, key: PlayerKey(key), handle, place: place(), exterior: sf_coords::WorldPos::ORIGIN }
+    CrimePlayer { id, key: PlayerKey(key), handle, place: place(), exterior: ol_coords::WorldPos::ORIGIN }
 }
 
 fn owned(owner: Owner) -> Ownership {
@@ -193,11 +193,11 @@ fn the_gate_refuses_locked_and_trapped_and_a_key_opens_once_for_all() {
     assert_eq!(changed, vec![DOOR, CHEST]);
 }
 
-const TAG_LOCKED_STR: &str = sf_crime::TAG_LOCKED;
-const TAG_TRAPPED_STR: &str = sf_crime::TAG_TRAPPED;
+const TAG_LOCKED_STR: &str = ol_crime::TAG_LOCKED;
+const TAG_TRAPPED_STR: &str = ol_crime::TAG_TRAPPED;
 
 fn blow(culprit: UserKey, object: PlacementId, damage: u32) -> Bashed {
-    Bashed(sf_interaction::Bashed {
+    Bashed(ol_interaction::Bashed {
         tick: Tick(0),
         placement: object,
         culprit,
@@ -319,11 +319,11 @@ fn takes_fill_each_players_ledger_and_the_victim_confiscates() {
     let victim = MerchantView { actor: OWNER, faction: None, keys: Vec::new() };
     let other = MerchantView { actor: NPC, faction: None, keys: Vec::new() };
     let held = |_: &RecordId| 2;
-    assert!(matches!(ledgers.vet_sale(&rules, &sf_crime::NoFences, p1(), std::slice::from_ref(&line), held, &victim), Err(StolenRefusal::Confiscate(_))));
-    assert_eq!(ledgers.vet_sale(&rules, &sf_crime::NoFences, p1(), std::slice::from_ref(&line), held, &other), Err(StolenRefusal::Refuse(vec![rid("silver_cup")])));
-    assert_eq!(ledgers.vet_sale(&rules, &sf_crime::NoFences, PlayerId::HOST, &[line], held, &other), Ok(()));
+    assert!(matches!(ledgers.vet_sale(&rules, &ol_crime::NoFences, p1(), std::slice::from_ref(&line), held, &victim), Err(StolenRefusal::Confiscate(_))));
+    assert_eq!(ledgers.vet_sale(&rules, &ol_crime::NoFences, p1(), std::slice::from_ref(&line), held, &other), Err(StolenRefusal::Refuse(vec![rid("silver_cup")])));
+    assert_eq!(ledgers.vet_sale(&rules, &ol_crime::NoFences, PlayerId::HOST, &[line], held, &other), Ok(()));
     let Err(StolenRefusal::Confiscate(goods)) =
-        ledgers.vet_sale(&rules, &sf_crime::NoFences, p1(), &[sell_cup(p1())], held, &victim)
+        ledgers.vet_sale(&rules, &ol_crime::NoFences, p1(), &[sell_cup(p1())], held, &victim)
     else {
         unreachable!("checked above")
     };
@@ -419,9 +419,9 @@ fn the_host_defaults_are_the_tunable_defaults() {
 /// missing; unlocked, it says that.
 #[test]
 fn a_lock_speaks_before_the_need_of_a_uses_record() {
-    use sf_interaction::data::{ObjectFacts, Vocabulary, register_kinds};
-    use sf_interaction_bevy::{IndexChange, InteractionData, Resolved, rebuild_interaction_data};
-    use sf_records::{RecordDb, RecordFormat, apply_record_file};
+    use ol_interaction::data::{ObjectFacts, Vocabulary, register_kinds};
+    use ol_interaction_bevy::{IndexChange, InteractionData, Resolved, rebuild_interaction_data};
+    use ol_records::{RecordDb, RecordFormat, apply_record_file};
     const RECORDS: &str = r#"[
         define(kind: "sf.interact.verb", id: "ring", value: (label: "Ring")),
         define(kind: "sf.interact.def", id: "box", value: (verbs: { "ring": () })),
@@ -445,7 +445,7 @@ fn a_lock_speaks_before_the_need_of_a_uses_record() {
     app.world_mut().write_message(IndexChange::Insert {
         placement: STRONGBOX,
         def: Arc::new(def.def.clone()),
-        object: sf_interaction::Frame::default(),
+        object: ol_interaction::Frame::default(),
         owner,
         disabled: [].into_iter().collect(),
     });

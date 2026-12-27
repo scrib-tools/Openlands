@@ -7,11 +7,11 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use glam::{Quat, Vec3};
-use sf_anim::{
+use ol_anim::{
     Clip, ClipRules, ContactRules, CookSettings, Curve, Event, LocalPose, Looping, RootMotionMode, RootMotionRules, Skeleton, SkeletonRules, SourceClip,
     SourceJoint, SourceTrack, SyncMarker, Trs, cook_clip,
 };
-use sf_bake::ProductKey;
+use ol_bake::ProductKey;
 
 use crate::asset::{GraphAsset, parse_graph};
 use crate::style::{ClassName, StyleTable};

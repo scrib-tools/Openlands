@@ -2,8 +2,8 @@
 //! and mouse reach every button.
 
 use bevy::input::keyboard::Key;
-use sf_ui::progress::WorkFailure;
-use sf_ui::setup_parts::{PartNow, PartState, Stock};
+use ol_ui::progress::WorkFailure;
+use ol_ui::setup_parts::{PartNow, PartState, Stock};
 
 use super::tests_chargen::{key, typing_ui_with};
 use super::*;

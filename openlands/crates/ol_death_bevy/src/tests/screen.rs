@@ -1,9 +1,9 @@
 //! The death screen's life over a made-up game: it offers a return at a well, and calls a save by its character.
 
 use bevy_app::PostUpdate;
-use sf_ui::Layer;
-use sf_ui_bevy::{ScreenStackRes, UiRegistryRes};
-use sf_ui_screens::{DeathChoice, DeathScreen, DeathScreenEvent};
+use ol_ui::Layer;
+use ol_ui_bevy::{ScreenStackRes, UiRegistryRes};
+use ol_ui_screens::{DeathChoice, DeathScreen, DeathScreenEvent};
 
 use super::*;
 
@@ -41,7 +41,7 @@ fn drop_closed(mut commands: Commands, stack: Res<ScreenStackRes>, windows: Quer
 
 fn game(root: &Path) -> (App, Entity) {
     let (mut a, body, _) = app(root);
-    a.insert_resource(UiRegistryRes(sf_ui_screens::demo::registry())).init_resource::<ScreenStackRes>();
+    a.insert_resource(UiRegistryRes(ol_ui_screens::demo::registry())).init_resource::<ScreenStackRes>();
     a.init_resource::<Covered>().init_resource::<Ran>().init_resource::<Asked>().add_message::<DeathScreenEvent>();
     a.add_systems(Update, (show, load_chosen).chain().after(DeathSystems).run_if(death_screen_waits));
     a.add_systems(Update, clear_menus.after(DeathSystems).before(show)).add_systems(PostUpdate, drop_closed);

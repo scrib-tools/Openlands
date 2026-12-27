@@ -1,7 +1,7 @@
 //! Headless tests of the game's light inputs (`MA16`, [`crate::light_inputs`]) through the game's
-//! sight wiring ([`crate::sight::add`]) on `sf_physics_bevy::Physics`: two `LIGH` placements enter
+//! sight wiring ([`crate::sight::add`]) on `ol_physics_bevy::Physics`: two `LIGH` placements enter
 //! R0 through [`LightHook`] (one lit, one `OFF_BY_DEFAULT`) under a midnight sky; a target beside
-//! each is sampled by `sf_ai_bevy`'s light system. And the sky curve: noon outdoors above midnight.
+//! each is sampled by `ol_ai_bevy`'s light system. And the sky curve: noon outdoors above midnight.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -11,20 +11,20 @@ use bevy_ecs::prelude::*;
 use bevy_math::{IVec3, Vec3};
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use mw_game_core::player::HOST_KEY;
-use sf_ai::{LightSource, PerceptTarget};
-use sf_ai_bevy::{AiLightExposure, AiLightInputs, Perceivable, PerceivablePose};
-use sf_character::{Hand, HeldItem, HeldLight, Mount};
-use sf_character_bevy::{HeldProp, HeldProps};
-use sf_controller_bevy::{Mover, MoverParams};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_ids::ActorKey;
-use sf_physics::{BodyDesc, Layer, PhysicsParams, PhysicsWorlds, ShapeRef};
-use sf_physics_bevy::Physics;
-use sf_records::RecordId;
-use sf_sky_bevy::CurrentSky;
-use sf_sky_bevy::sf_sky::{SkyClock, SkySettings, Weather};
-use sf_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
-use sf_world_bevy::{ActivateCx, ActiveWorldspace, PlacementSpawner, SpawnCx};
+use ol_ai::{LightSource, PerceptTarget};
+use ol_ai_bevy::{AiLightExposure, AiLightInputs, Perceivable, PerceivablePose};
+use ol_character::{Hand, HeldItem, HeldLight, Mount};
+use ol_character_bevy::{HeldProp, HeldProps};
+use ol_controller_bevy::{Mover, MoverParams};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_ids::ActorKey;
+use ol_physics::{BodyDesc, Layer, PhysicsParams, PhysicsWorlds, ShapeRef};
+use ol_physics_bevy::Physics;
+use ol_records::RecordId;
+use ol_sky_bevy::CurrentSky;
+use ol_sky_bevy::ol_sky::{SkyClock, SkySettings, Weather};
+use ol_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
+use ol_world_bevy::{ActivateCx, ActiveWorldspace, PlacementSpawner, SpawnCx};
 use tes3::esp::{Light, LightFlags};
 
 use super::{
@@ -60,7 +60,7 @@ fn lamp(radius: u32, flags: LightFlags) -> Light {
 }
 
 /// The sky at `hour` of day 0 under clear weather (the framework's default model).
-fn sky_at(hour: f64) -> sf_sky_bevy::sf_sky::SkyState {
+fn sky_at(hour: f64) -> ol_sky_bevy::ol_sky::SkyState {
     let settings = SkySettings::default();
     settings.evaluate(&SkyClock::at(0.0, hour, &settings.calendar), &Weather::default())
 }
@@ -158,11 +158,11 @@ fn a_lit_lamp_lights_its_neighbour_and_an_unlit_one_leaves_the_sky() {
     assert_eq!(inputs.sources.iter().filter(|s| !s.on).count(), 1, "the OFF_BY_DEFAULT lamp is listed, off");
     assert!(inputs.sky < 0.15, "midnight reads dark: {}", inputs.sky);
     assert!(lit > 0.5, "beside a lit lamp: {lit}");
-    // Exact: the falloff window `(1 - (d/r)^k)^2` (k = 2, sf_ai's default) from the chest to the
+    // Exact: the falloff window `(1 - (d/r)^k)^2` (k = 2, ol_ai's default) from the chest to the
     // lifted source, plus the sky term.
     let chest = at(-LAMP_X_M + 1.0, crate::sight::CHEST_RATIO * 1.8, 0.0);
     let d = chest.delta_f32(lit_src.pos).length();
-    let window = (1.0 - (d / lit_src.radius_m).powf(sf_ai::LightConfig::default().light_falloff_exp)).max(0.0).powi(2);
+    let window = (1.0 - (d / lit_src.radius_m).powf(ol_ai::LightConfig::default().light_falloff_exp)).max(0.0).powi(2);
     assert!((lit - (window + inputs.sky).min(1.0)).abs() < 1e-5, "{lit} vs {window} + {}", inputs.sky);
     assert!((off - inputs.sky).abs() < 1e-6, "beside an unlit lamp the sky term alone: {off} vs {}", inputs.sky);
 }
@@ -277,7 +277,7 @@ const TORCH_M: f32 = 5.0;
 
 /// Somebody at `feet` in `ws` holding one item, a torch when `lit`.
 fn carrier(app: &mut App, ws: &WorldspaceId, feet: WorldPos, lit: bool) -> Entity {
-    let model = sf_vfs::VfsPath::new("meshes/held.nif").unwrap();
+    let model = ol_vfs::VfsPath::new("meshes/held.nif").unwrap();
     let mut item = HeldItem::always(RecordId::new("held"), model, Hand::Off, Mount::at("Shield Bone"));
     item.light = lit.then_some(HeldLight { attach_node: None, color: Vec3::ONE, radius: TORCH_M });
     let mut held = HeldProps::default();

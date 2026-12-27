@@ -6,7 +6,7 @@
 //!   container whatever the file is named, PNG and BMP by their signature (`image::guess_format`),
 //!   TGA (it has none) by its extension.
 //! - **Block-compressed** DDS (legacy `FourCC` and DX10 header) and KTX2, BC1-BC5 and BC7: parsed
-//!   and decoded by the framework ([`sf_texture::read_source`], [`sf_texture::decode_every`]), the
+//!   and decoded by the framework ([`ol_texture::read_source`], [`ol_texture::decode_every`]), the
 //!   reader the texture cook's rewrap uses, so whatever rewraps also decodes when it has to be
 //!   cooked instead (a BC7 normal that needs its Y flipped, a BC4 used as colour). Level 0 need not
 //!   be whole blocks (the cook decides what to do with an unaligned size).
@@ -27,15 +27,15 @@
 //! Reuse: Bevy's DDS/KTX2 loaders only upload (block formats stay compressed; `bevy_image`
 //! `dds.rs` rejects most legacy uncompressed layouts and maps `L8`/`A8L8` to integer formats), so
 //! the bake can't use them. `ddsfile` and `ktx2` (in the tree through `bevy_image`) parse the
-//! containers, `sf_texture` decodes blocks (`texpresso`, `block_compression`), `image` reads
+//! containers, `ol_texture` decodes blocks (`texpresso`, `block_compression`), `image` reads
 //! TGA/BMP/PNG (RLE and palettized included).
 
 use ddsfile::{Dds, DxgiFormat};
 use ktx2::Format;
-use sf_texture::{decode_every, read_source};
+use ol_texture::{decode_every, read_source};
 
 /// Extensions that may replace a texture reference, in preference order
-/// (`sf_vfs::Vfs::resolve_preferring`). `dds` first is the original engine's
+/// (`ol_vfs::Vfs::resolve_preferring`). `dds` first is the original engine's
 /// behavior; `ktx2`/`png` let modern texture mods (and the de-lit bake layer,
 /// [`crate::delight`]) take the slot.
 pub const TEXTURE_ALTERNATES: &[&str] = &["ktx2", "dds", "png"];

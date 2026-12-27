@@ -28,7 +28,7 @@
 //! angle step instead of a timer keeps the jump size independent of the game's time scale.
 
 use glam::Vec3;
-use sf_tunables::{AnyDef, Def, Effect, FeatureSwitch, Group, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Effect, FeatureSwitch, Group, Source, Unit, def};
 
 /// `shadow.sun.step`: [`DirectionStepConfig::enabled`]. Off writes the sky's direction every
 /// frame (the continuous rotation before BG-2): the A/B arm.

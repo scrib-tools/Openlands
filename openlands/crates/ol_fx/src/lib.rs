@@ -1,6 +1,6 @@
 //! Particle effects as data, Bevy-free (`docs/specs/particles.md`): the effect record (kind [`KIND`], one per file by
 //! custom), which of them a spell ([`SpellFx`]), a fall into water ([`WaterFx`]), a leg in it ([`Wade`]), what is under it ([`Below`]) and a blow on the world ([`SurfaceFx`]) play, what a tree sheds ([`Shed`]), which one stands in for a model's own emitter ([`StandIns`]), when its particles are born ([`Emission`]),
-//! what gives way when too much runs ([`Budget`]) and the loaded set ([`Library`]). `sf_fx_bevy` draws them. No game's effect names live here.
+//! what gives way when too much runs ([`Budget`]) and the loaded set ([`Library`]). `ol_fx_bevy` draws them. No game's effect names live here.
 //!
 //! With the feature `bevy`, also the message gameplay asks with (`FxRequest`): a crate that only asks needs nothing else.
 

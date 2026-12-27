@@ -4,7 +4,7 @@
 //! The landing and item seams of both are the framework's [`StandardEffectRules`] until the
 //! classic resist, reflect and charge rules are ported (adapter A6, A7).
 //!
-//! The step (`sf_effects` "Casting") refuses before the plan an unknown or unlearned source, a
+//! The step (`ol_effects` "Casting") refuses before the plan an unknown or unlearned source, a
 //! non-castable one (abilities, diseases, curses, blights: never cast) and a power used less
 //! than its recharge ago; it spends the plan's cost from the caster's magicka, then rolls
 //! `roll < chance` (else `Fizzle`, cost spent) and records the power use on the world clock.
@@ -40,11 +40,11 @@
 use std::sync::Arc;
 
 use mw_stats::{MwGmst, fatigue_term};
-use sf_effects::{
+use ol_effects::{
     CastFailReason, CastModel, CastPlan, CastQuery, EffectEntry, ItemModel, ItemQuery, LandModel,
     ProtectQuery, Protection, Range, ResistQuery, RollQuery, SourceClass, StandardEffectRules,
 };
-use sf_stats::{Role, SheetRead, StatKey};
+use ol_stats::{Role, SheetRead, StatKey};
 use smallvec::SmallVec;
 
 use crate::mgef::{MwEffects, flag};

@@ -148,7 +148,7 @@ impl HurtShape {
 }
 
 /// A rig's hurt joints in root space, one per [`HurtSet::joints`] (`crate::hurt_pose`).
-pub type HurtPose = smallvec::SmallVec<[sf_anim::Trs; 24]>;
+pub type HurtPose = smallvec::SmallVec<[ol_anim::Trs; 24]>;
 
 /// Posed limbs: world segment ends and radius ([`HurtSet::pose`]).
 pub type PosedLimbs = smallvec::SmallVec<[(Vec3, Vec3, f32); 24]>;
@@ -178,7 +178,7 @@ pub struct HurtSet {
     pub regions: Vec<String>,
     /// The joints' root-space pose while no slot with a track plays (locomotion): the content's
     /// stance pose.
-    pub rest: Vec<sf_anim::Trs>,
+    pub rest: Vec<ol_anim::Trs>,
     /// The broad phase: an upright capsule around the root (bottom and top of its axis, radius).
     pub bound: (f32, f32, f32),
 }
@@ -189,7 +189,7 @@ impl HurtSet {
     /// root-space pose of every skeleton joint (indexed by skeleton joint). The bound holds the
     /// rest pose; [`Self::grow_bound`] widens it for each track.
     #[must_use]
-    pub fn from_capsules(shapes: impl IntoIterator<Item = (u16, (Vec3, Quat), f32, f32, u8)>, regions: Vec<String>, rest: &[sf_anim::Trs]) -> Self {
+    pub fn from_capsules(shapes: impl IntoIterator<Item = (u16, (Vec3, Quat), f32, f32, u8)>, regions: Vec<String>, rest: &[ol_anim::Trs]) -> Self {
         let mut joints: Vec<u16> = Vec::new();
         let mut limbs = Vec::new();
         for (joint, (at, rot), radius, half, region) in shapes {
@@ -210,7 +210,7 @@ impl HurtSet {
     }
 
     /// Widens the bound to hold every frame of `tracks` (one per [`Self::joints`]).
-    pub fn grow_bound(&mut self, tracks: &sf_anim::JointTracks) {
+    pub fn grow_bound(&mut self, tracks: &ol_anim::JointTracks) {
         if tracks.joints != self.joints.len() {
             return;
         }
@@ -219,7 +219,7 @@ impl HurtSet {
         }
     }
 
-    fn extent(&self, pose: &[sf_anim::Trs], from: Option<(f32, f32, f32)>) -> (f32, f32, f32) {
+    fn extent(&self, pose: &[ol_anim::Trs], from: Option<(f32, f32, f32)>) -> (f32, f32, f32) {
         // Every limb's end spheres: height, distance from the axis, radius.
         let ends: smallvec::SmallVec<[(f32, f32, f32); 64]> = self
             .limbs
@@ -244,7 +244,7 @@ impl HurtSet {
         if a > b { (a.midpoint(b), a.midpoint(b), r) } else { (a, b, r) }
     }
 
-    fn posed_ends(l: &HurtLimb, pose: &[sf_anim::Trs]) -> Option<(Vec3, Vec3)> {
+    fn posed_ends(l: &HurtLimb, pose: &[ol_anim::Trs]) -> Option<(Vec3, Vec3)> {
         let t = pose.get(usize::from(l.joint))?;
         let at = |v: Vec3| t.translation + t.rotation * (t.scale * v);
         Some((at(l.a), at(l.b)))
@@ -252,7 +252,7 @@ impl HurtSet {
 
     /// Every limb's segment in world space for the root-space `pose` placed at `pos` facing
     /// `yaw`, with its radius (character-shapes.md "Posing", `pose_shapes`).
-    pub fn pose(&self, pose: &[sf_anim::Trs], pos: Vec3, yaw: f32, out: &mut PosedLimbs) {
+    pub fn pose(&self, pose: &[ol_anim::Trs], pos: Vec3, yaw: f32, out: &mut PosedLimbs) {
         out.clear();
         let rot = Quat::from_rotation_y(yaw);
         for l in &self.limbs {
@@ -362,7 +362,7 @@ mod tests {
     /// a track, the nearest limb with its gap and contact point. Exact numbers.
     #[test]
     fn hurt_limbs_pose_and_bound() {
-        use sf_anim::{JointTracks, Trs};
+        use ol_anim::{JointTracks, Trs};
         let at = |x: f32, y: f32, z: f32| Trs { translation: Vec3::new(x, y, z), ..Trs::IDENTITY };
         // Skeleton joints 0 (pelvis at 1 m) and 2 (a hand 0.6 m out on +X); joint 1 carries no shape.
         let rest = [at(0.0, 1.0, 0.0), at(0.0, 1.4, 0.0), at(0.6, 1.3, 0.0)];
@@ -396,7 +396,7 @@ mod tests {
     /// after a track widens it.
     #[test]
     fn the_bound_holds_every_limb() {
-        use sf_anim::{JointTracks, Trs};
+        use ol_anim::{JointTracks, Trs};
         let limb = |(a, b, r): (Vec3, Vec3, f32)| (0, (a.midpoint(b), Quat::from_rotation_arc(Vec3::Y, (b - a).normalize())), r, a.distance(b) * 0.5, 0);
         let v = Vec3::new;
         let bodies = [

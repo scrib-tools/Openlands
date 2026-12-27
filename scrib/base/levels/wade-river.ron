@@ -1,4 +1,4 @@
-// Standing and wading in running water (superfargoth docs/specs/wading.md; check WA-51; controls wade-river.kit.ron). A river runs east: first
+// Standing and wading in running water (openlands docs/specs/wading.md; check WA-51; controls wade-river.kit.ron). A river runs east: first
 // wide and slow, then narrow and fast, then into a pool. One person stands in each stretch. Places are (x east, z south), heights y, metres.
 // The water is worked out from this land when the level starts. The scene names no camera: it starts as the player on the bank.
 (

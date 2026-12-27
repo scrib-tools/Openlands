@@ -14,7 +14,7 @@ use bevy_audio::{AddAudioSource, AudioPlugin, AudioSource, Decodable};
 use bevy_log::warn;
 use bevy_reflect::TypePath;
 use rodio::Source;
-use sf_vfs::{SharedVfs, VfsPath};
+use ol_vfs::{SharedVfs, VfsPath};
 
 /// A sound a decoder has opened once: it can be played.
 #[derive(Asset, Clone, Debug, TypePath)]
@@ -147,7 +147,7 @@ pub(crate) mod tests {
     use bevy_asset::io::AssetSourceId;
     use bevy_asset::{AssetLoadFailedEvent, AssetPlugin, Assets, Handle};
     use bevy_ecs::message::Messages;
-    use sf_vfs::{MemSource, Vfs};
+    use ol_vfs::{MemSource, Vfs};
 
     use super::*;
 
@@ -169,7 +169,7 @@ pub(crate) mod tests {
     pub(crate) fn asset_app(files: MemSource) -> (App, SharedVfs) {
         let vfs = Arc::new(Vfs::builder().mount(files).build());
         let mut app = App::new();
-        app.register_asset_source(AssetSourceId::Default, sf_vfs::bevy::asset_source(vfs.clone()));
+        app.register_asset_source(AssetSourceId::Default, ol_vfs::bevy::asset_source(vfs.clone()));
         app.add_plugins((TaskPoolPlugin::default(), AssetPlugin::default()));
         (app, SharedVfs::new(vfs))
     }

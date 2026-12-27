@@ -24,8 +24,8 @@ the multiple-scattering term are unchanged.
   "volumetric shadow atmosphere", "aerial perspective"). #19037, the PR that first promised volumetric shadowing, was
   closed unmerged in 2025-08 and split; the shadow part never landed.
 - **Crates:** none. `bevy_atmosphere` is a sky-dome shader with no aerial perspective.
-- **Ours:** the terrain far shadow map (`sf_terrain_bevy/src/far_map.rs`, 384² texels over 9.2 km, a shadow height per
-  texel) already reaches the froxel fog as `sf_atmos_bevy::FogShadowHeights` (`lib.rs:192`), read by `far_visibility`
+- **Ours:** the terrain far shadow map (`ol_terrain_bevy/src/far_map.rs`, 384² texels over 9.2 km, a shadow height per
+  texel) already reaches the froxel fog as `ol_atmos_bevy::FogShadowHeights` (`lib.rs:192`), read by `far_visibility`
   (`froxel_inject.wesl:74`). Sun cascades end at 205 m on High (wiki shadows.md), too close for this bug: the FG-12
   rock is past them. So the far map is the source, not the cascades.
 
@@ -38,12 +38,12 @@ the multiple-scattering term are unchanged.
   200×150×32 in 0.2 ms on a GTX 1060.
 - **Hillaire 2020** names volumetric shadows from hills and mountains as the hard case, where a per-pixel ray march
   beats the LUT. Our LUT is 32×32×32 with 1 km slices (`aerial_view_lut_max_distance` 32 km) and 6 samples a slice
-  (`sf_sky_bevy/src/lib.rs:676`): good enough to kill a broad glow, coarse for crisp shafts. Crisp shafts are FG-10 and
+  (`ol_sky_bevy/src/lib.rs:676`): good enough to kill a broad glow, coarse for crisp shafts. Crisp shafts are FG-10 and
   stay with the froxels near the camera.
 
 ## Design
 
-1. **Vendored patch `superfargoth patch (own, AS: aerial shadow)` in `bevy_pbr/src/atmosphere/`**, game-agnostic: a
+1. **Vendored patch `openlands patch (own, AS: aerial shadow)` in `bevy_pbr/src/atmosphere/`**, game-agnostic: a
    camera component `AtmosphereHeightShadow { image: Handle<Image>, params: Vec4, light_dir: Vec3, ... }`, i.e. a
    top-down height field (texel = the height above which a point is lit, plus an occluder distance for the penumbra)
    for one directional light, in render space. It is extracted to the render world and bound to the aerial view LUT
@@ -54,7 +54,7 @@ the multiple-scattering term are unchanged.
    scattering** of the light whose direction matches `light_dir` (dot > 0.99, as the froxels do). The
    multiple-scattering term stays unshadowed (it is the sky's isotropic fill; shadowing it would grey the valleys at
    noon).
-3. **Wiring (framework):** `sf_atmos_bevy` (or `sf_sky_bevy`, whichever already sees the `SkyCamera` and
+3. **Wiring (framework):** `ol_atmos_bevy` (or `ol_sky_bevy`, whichever already sees the `SkyCamera` and
    `FogShadowHeights`) copies `FogShadowHeights` onto the camera's `AtmosphereHeightShadow` each frame it changes. No
    Morrowind names; the game already fills `FogShadowHeights`.
 4. **Tunables** (`tunables.md`): `sky.aerial.shadow` (bool, on; `--off aerialshadow` = stock, the A/B arm), and the
@@ -73,7 +73,7 @@ for 30× the texels on a 1060). Measured in S2 with the F3 panel's `atmosphere_l
 - **S0** this spec (2026-11-22).
 - **S1** the vendored patch + wiring + tunables. Tests: the patched passes link and validate (as `shader_tests.rs` NS-3),
   the extracted uniform's Rust/WGSL layout matches, the component is copied when `FogShadowHeights` changes, and absent
-  = stock shader def. clippy -p on the touched crates. Patch file `vendor/patches/superfargoth-aerial-shadow.diff`,
+  = stock shader def. clippy -p on the touched crates. Patch file `vendor/patches/openlands-aerial-shadow.diff`,
   `vendor/README.md` row.
 - **S2** cost A/B (above) + owner check FG-12 (x10s canyon at 18.09 h, low sun behind the ridge; A/B `--off
   aerialshadow`).
@@ -101,7 +101,7 @@ accepted limit everywhere it ships.
 205 m, and the froxels already cover the near field, so it adds nothing far away. No Bevy crate for screen-space
 shafts (searched 2026-11-22). AS (S1) reused the far map but is too coarse; it stays as an opt-in.
 
-**Design (framework, `sf_atmos_bevy`, a game-agnostic render pass; one vendored hook in `render_sky`):**
+**Design (framework, `ol_atmos_bevy`, a game-agnostic render pass; one vendored hook in `render_sky`):**
 
 1. **Mask + radial blur** after the depth prepass, before `render_sky`, at half the internal (DLSS) resolution: m = 1
    where depth is sky (or farther than `sky.shafts.occlusion_depth_m`), else 0; then a few passes of a few taps each,
@@ -126,20 +126,20 @@ shafts (searched 2026-11-22). AS (S1) reused the far map but is too coarse; it s
 
 **Slices:** S3a mask + blur + occlusion (halo), S3b bloom shafts; owner check FG-12 after each, tuned live.
 
-**S3a as built (2026-11-22):** `sf_atmos_bevy/src/shafts.rs` + `shaders/shafts_{common,mask,blur}.wesl`, CPU twin
-`sf_atmos::shafts`. Sun = the `CloudShadowLight` (`GlobalTransform::back`, the light the far map and cloud shadows are
+**S3a as built (2026-11-22):** `ol_atmos_bevy/src/shafts.rs` + `shaders/shafts_{common,mask,blur}.wesl`, CPU twin
+`ol_atmos::shafts`. Sun = the `CloudShadowLight` (`GlobalTransform::back`, the light the far map and cloud shadows are
 made for; the composite masks its sun term only when its key light is that light, `dot > 0.99`). Per view with Bevy's
 `AtmosphereSettings`: mask + blurs into two cached `R16Float` targets at `(internal + 1) / 2` (the
 `MainPassResolutionOverride` size, as the clouds), one GPU span `shafts`; `Core3d` after the transmissive pass, in the
 vendored set `RenderSkyInputs` that `render_sky` runs after, before the transparents (the composite also `.after` it).
 Hook: vendored patch "own, LSO" (`AtmosphereLightShafts` render-world component, `ATMOSPHERE_LIGHT_SHAFTS` def,
-`patches/superfargoth-light-shaft-occlusion.diff`). Blur step of pass k = `length · taps^k / (taps^passes − 1)`
+`patches/openlands-light-shaft-occlusion.diff`). Blur step of pass k = `length · taps^k / (taps^passes − 1)`
 (`(taps − 1) · Σ step = length`). Defaults: occlusion 0.95 (UE `OcclusionMaskDarkness` 0.05), passes 3 (UE
 `r.LightShaftBlurPasses`), lobe g 0.8 (our haze Mie), the rest `Guess` (taps 8, length 1, fade 0.3 UV, depth 100 km:
 UE's 1 km `OcclusionDepthRange` would leave the km-away ridges of FG-12 open).
 
-**S3b as built (2026-11-22):** `bloom_pass` in `sf_atmos_bevy/src/shafts.rs` + `shaders/shafts_{bloom,apply}.wesl`, the
-same `shafts_blur` shader (now summing all four channels) and pass steps as the mask; CPU twins `sf_atmos::shafts::
+**S3b as built (2026-11-22):** `bloom_pass` in `ol_atmos_bevy/src/shafts.rs` + `shaders/shafts_{bloom,apply}.wesl`, the
+same `shafts_blur` shader (now summing all four channels) and pass steps as the mask; CPU twins `ol_atmos::shafts::
 {bloom_color, bloom_falloff, sun_seen}`. Graph: `render::finish` adds it with `add_pass(PassStage::Clouds)` `.after`
 the composite, so after `render_sky`, the night sky and the clouds, before the medium (underwater) pass, the
 transparents and Bevy's post. Per view with `ShaftsBloomCamera` (enabled + `sky.shafts.bloom`): source at half the
@@ -195,7 +195,7 @@ two.**
   correct split. The disc comes from the `render_sky` mask.
 - **S3b bloom (off):** the look was rejected; leave it off.
 - **Tunables:** `sky.far_shadow.*` drive the froxels and AS, but the terrain's own far shadow
-  (`sf_lod_bevy/src/shaders/far_shadow_map.wesl:15-22`) keeps bare consts "kept in step". A live change makes the
+  (`ol_lod_bevy/src/shaders/far_shadow_map.wesl:15-22`) keeps bare consts "kept in step". A live change makes the
   surface and volume shadows disagree.
 - **Default game now:** a dark disc ringed by glow wherever the sun sits behind terrain on screen; the glow returns off
   screen.
@@ -210,7 +210,7 @@ per-pixel march for mountain shadows, where the LUT is too coarse); UE "Cast Sha
    (unshadowed, same log encoding). `render_sky` then computes `L = L_total − (1 − V) · L_key_single`. That can't go
    negative and can't leave a disc (Rayleigh fill, multiple scattering and the moon are untouched), and it needs no
    phase guess (the real phase is in the LUT).
-2. **One sun-visibility pass** (framework, `sf_atmos_bevy`). Half the internal resolution, in `RenderSkyInputs`
+2. **One sun-visibility pass** (framework, `ol_atmos_bevy`). Half the internal resolution, in `RenderSkyInputs`
    (after depth, before `render_sky`, as the LSO mask runs now). Each pixel marches from the camera to the scene
    depth, or to the far map's reach for sky pixels and far terrain: 16 samples (Guess), blue-noise jitter, history
    reprojected and clipped (the froxels' rule). Every sample reads **one** `sun_visibility(p)`: cascades inside their
@@ -244,7 +244,7 @@ gets measured in A4.
 - **A3** vendored aerial LUT split + `V_atmo` in `render_sky`; AS's shader variant deleted.
 - **A4** owner check FG-12 (x10s canyon 18.09 h, sun on and just off screen) + cost A/B against LSO; then the default.
 
-**A3 as built (2026-11-22):** vendored patch "own, LSO" extended (`patches/superfargoth-light-shaft-occlusion.diff`). A
+**A3 as built (2026-11-22):** vendored patch "own, LSO" extended (`patches/openlands-light-shaft-occlusion.diff`). A
 view with `AtmosphereLightShafts` gets `AtmosphereTextures::aerial_view_key_lut` (32³ `Rgba16Float`, same log encoding)
 and the aerial view LUT pass runs with `ATMOSPHERE_KEY_SINGLE` (bindings 17 shafts uniform, 18 key LUT): per sample the
 single scattering of the light within `dot > 0.99` of `light_dir` (planet shadow, E1b scale, same analytic integration
@@ -253,13 +253,13 @@ height shadow, so `total − key` stays the unmasked rest (they combine; AS is s
 pixels) computes `total − (1 − v) · min(key, total)`, `v` = the unchanged `light_shaft_occlusion` (exactly 1 at
 `lobe_g` 0 on an open texel, `1 − darkness` on a closed one); the raymarched path stays unmasked. The light-shafts
 variant runs only on frames whose aerial pass wrote the key LUT; absent component = stock. AS's variant stays (cleanup
-slice). Tests: `sf_sky_bevy` `shader_tests` (four aerial variants, `render_sky` bindings, CPU twins of the mask).
+slice). Tests: `ol_sky_bevy` `shader_tests` (four aerial variants, `render_sky` bindings, CPU twins of the mask).
 
-**A1/A2 as built (2026-11-22):** A1: `sf_atmos_bevy/src/shaders/sun_visibility.wesl` holds the rule (`csm_visibility`,
+**A1/A2 as built (2026-11-22):** A1: `ol_atmos_bevy/src/shaders/sun_visibility.wesl` holds the rule (`csm_visibility`,
 `far_visibility`, `cloud_visibility`, `sun_visibility = min(csm, far) · cloud`, textures passed in); `froxel_inject.wesl`
-imports it (output unchanged). `far_shadow_map.wesl` (sf_lod_bevy) still keeps its own consts (logged bug, not A1's).
-A2: `sf_atmos_bevy/src/sun_visibility.rs` + `shaders/sun_vis_{common,march,resolve}.wesl`, CPU twin
-`sf_atmos::sun_visibility`. Half internal resolution, `RenderSkyInputs`, span `sun_visibility`. March: nearest of the 2×2
+imports it (output unchanged). `far_shadow_map.wesl` (ol_lod_bevy) still keeps its own consts (logged bug, not A1's).
+A2: `ol_atmos_bevy/src/sun_visibility.rs` + `shaders/sun_vis_{common,march,resolve}.wesl`, CPU twin
+`ol_atmos::sun_visibility`. Half internal resolution, `RenderSkyInputs`, span `sun_visibility`. March: nearest of the 2×2
 depths, `t = reach · x²` (denser near the camera), R2 pixel + R1 frame jitter; segment weights in closed form
 (`T · σs/σt · (1 − e^(−σt Δ))` from Bevy's density LUT, mean of RGB; fog `e^(−τ_before)(1 − e^(−τ_seg))` from the froxels'
 far, height layer only, banks left out). Beyond `max_distance_m`: one lit closed-form segment to the scene (sky:
@@ -270,7 +270,7 @@ Tunables `sky.sun_vis.{enabled true, samples 16, max_distance_m 5000, history 0.
 
 **Sky shafts as built (2026-12-14, owner: rays between the clouds toward a low sun):** sky pixels get the A2/A3
 treatment over the near haze. The march sends a sky ray to `sky_reach` (`sky.sun_vis.sky_distance_m`, 32 km, clamped
-to the view's `aerial_view_lut_max_distance`) with no lit atmosphere remainder (`sf_atmos::sun_visibility::ray_span`;
+to the view's `aerial_view_lut_max_distance`) with no lit atmosphere remainder (`ol_atmos::sun_visibility::ray_span`;
 the fog keeps its lit remainder to `fog.sky_distance`), and the vendored `render_sky` masks the key light's single
 scattering of those meters, `key LUT(sky_distance)`, before the sun disc (`GpuAtmosphereLightShafts::sky_distance`,
 patch "own, LSO, sky shafts"). The cloud term knows the layer (`cloud_term`): lit above the envelope shell's top
@@ -278,23 +278,23 @@ patch "own, LSO, sky shafts"). The cloud term knows the layer (`cloud_term`): li
 (`mean_cloud_shadow`) at and past its edge (the repeating map would return another column). Geometry rays keep their
 values except samples above the cloud base or past the map. Cirrus shadow above the low layer's top is dropped (thin).
 Tunables `sky.sun_vis.sky` (true, live: off = `sky_distance` 0, the stock sky) and `sky.sun_vis.sky_distance_m`;
-the cloud lab's K flips the first (FG-13). Tests: `sf_atmos` `sun_visibility::` (span, cloud term), `sf_atmos_bevy`
+the cloud lab's K flips the first (FG-13). Tests: `ol_atmos` `sun_visibility::` (span, cloud term), `ol_atmos_bevy`
 `the_sky_shafts_switch_flips_the_sky_live`, `sun_visibility_passes_compile_and_keep_the_layout`. Risk: the sky away
 from the sun dims evenly where the haze under the deck is shadowed; cost of 32 km sky rays not measured yet.
 
 **Sky shafts round 2 as built (2026-12-14, owner after run 1: "no rays, a general change"):** cloud pixels were never
 masked. A cloud's colour carries the haze in front of it unmasked (`cloud_trace.wesl` `aerial(dist).inscatter ×
 opacity`) and hides the masked sky behind it, so in an overcast deck the gaps' sky dimmed alone and the haze under the
-deck stayed lit (CPU instrument `sf_atmos` `sky_shaft_profiles`: one gap, shaft contrast 0.000 vs exact 0.12-0.43;
+deck stayed lit (CPU instrument `ol_atmos` `sky_shaft_profiles`: one gap, shaft contrast 0.000 vs exact 0.12-0.43;
 cumulus error vs exact 7-52 %). Fix: the composite, before the fog, masks that haze as `render_sky` masks a sky ray's:
 `acc.rgb −= (1 − acc.a) · (1 − V_atmo) · min(key(t), aerial(t)) · exposure`, `t = min(tc, LUT max)` (`tc` the cloud's
 opacity-weighted depth, `V_atmo` the pass's red channel = the sky ray's own visibility, `key` the vendored key aerial
 LUT, bound as composite binding 11; a 1×1×1 stand-in holding `ln` ≈ −30 while the view has none). Gate:
 `SunVisUseUniform::sky` (1 when the pass runs and `sky_reach` > 0), so `sky.sun_vis.sky` / K flips both halves. CPU
-twin `sf_atmos::sun_visibility::mask_cloud_front`; the instrument's fix arms call it. Measured (twin): one gap, rows over the
-deck 0.139-0.244 contrast (exact 0.123-0.430), cumulus error 1.3-9.3 % (built 7-52 %). No march change, no new pass. Tests: `sf_atmos`
+twin `ol_atmos::sun_visibility::mask_cloud_front`; the instrument's fix arms call it. Measured (twin): one gap, rows over the
+deck 0.139-0.244 contrast (exact 0.123-0.430), cumulus error 1.3-9.3 % (built 7-52 %). No march change, no new pass. Tests: `ol_atmos`
 `the_cloud_front_mask_takes_only_the_shadowed_key_haze`, `sky_shafts_tests::the_cloud_front_mask_draws_the_gap_shaft`;
-`sf_atmos_bevy` `composite_reads_the_sun_visibility`, `the_stand_in_key_lut_holds_no_light`. Not covered: the cloud's
+`ol_atmos_bevy` `composite_reads_the_sun_visibility`, `the_stand_in_key_lut_holds_no_light`. Not covered: the cloud's
 lit underside itself (the deck's own shading is the trace's), geometry pixels use their own V (to the scene).
 
 **Readers by kind (2026-12-15, BG-291; owner: "fog makes distant outlines blocky again"):** once sky pixels read
@@ -305,7 +305,7 @@ haze masked with a ridge's visibility, in half-resolution steps. The result now 
 bilinear taps by kind (a sky pixel takes sky texels, a geometry pixel geometry texels by a Gaussian in octaves of
 depth, the fog bank's sigma) and fall back to bilinear when no tap is of the kind. The resolve builds its clip box
 from same-kind neighbours and replaces history of the other kind by their mean (the kind flips under the upscaler's
-jitter). Twin: `sf_atmos::sun_visibility::{tap_weight, read, resolve_kinds}`. The same rule as the clouds' taps by
+jitter). Twin: `ol_atmos::sun_visibility::{tap_weight, read, resolve_kinds}`. The same rule as the clouds' taps by
 population (`research/clouds-upsampling.md`). Check FG-14.
 
 ## Open questions

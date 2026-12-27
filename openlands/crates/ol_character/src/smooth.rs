@@ -29,7 +29,7 @@ use std::collections::HashMap;
 
 use glam::{Affine3A, Mat4, Vec3};
 use parry3d::shape::{CompositeShapeRef, TriMesh};
-use sf_model::{CookedJoint, CookedSkinned, FormatError, MAX_INFLUENCES, SkinVertex};
+use ol_model::{CookedJoint, CookedSkinned, FormatError, MAX_INFLUENCES, SkinVertex};
 
 use crate::records::BodyPart;
 
@@ -103,7 +103,7 @@ impl SkinSurface {
 }
 
 /// The palette of a rest-space skin: joint names with `rest_model[j]⁻¹` as
-/// inverse binds (the `sf_model` layout `assemble` and the loaders read).
+/// inverse binds (the `ol_model` layout `assemble` and the loaders read).
 pub fn bind_palette(names: &[String], rest_model: &[Affine3A]) -> Vec<CookedJoint> {
     names
         .iter()
@@ -1359,7 +1359,7 @@ pub(crate) fn inpaint_surface(
 #[cfg(test)]
 mod tests {
     use glam::{Affine3A, Quat, Vec3};
-    use sf_model::SkinVertex;
+    use ol_model::SkinVertex;
 
     use super::{
         SkinSurface, SmoothSettings, TransferSettings, blend_seam_normals, find_seams, guard_seams, penetration, seam_openings, skinning_matrices, smooth_body,

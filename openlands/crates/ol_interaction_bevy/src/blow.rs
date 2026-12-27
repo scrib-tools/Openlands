@@ -18,12 +18,12 @@ use std::collections::BTreeMap;
 
 use bevy_ecs::prelude::*;
 use glam::{Mat3, Vec2, Vec3};
-use sf_controller::{GroundHit, ProbeQuery};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction::{TagId, UserKey};
-use sf_physics_bevy::sf_physics::{BodyId, Layer, PhysicsWorld};
-use sf_physics_bevy::{Physics, PhysicsStreaming};
-use sf_world::PlacementId;
+use ol_controller::{GroundHit, ProbeQuery};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction::{TagId, UserKey};
+use ol_physics_bevy::ol_physics::{BodyId, Layer, PhysicsWorld};
+use ol_physics_bevy::{Physics, PhysicsStreaming};
+use ol_world::PlacementId;
 
 use crate::{BashSystems, DestructionRules, Destructibles, InteractionSettings, InteractionTick, PropDamage};
 

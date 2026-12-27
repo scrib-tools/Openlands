@@ -1,4 +1,4 @@
-//! Whose feet the engine follows through water (`sf_water_fx_bevy::WadingPlugin`; superfargoth `docs/specs/particles.md` "Who asks"):
+//! Whose feet the engine follows through water (`ol_water_fx_bevy::WadingPlugin`; openlands `docs/specs/particles.md` "Who asks"):
 //! every frame, after the poses, the drawn feet of everybody near the eye, each with the height of the water there. The rules are the
 //! field `wade` of the record `sf.fx.water` (`base/records/water_fx.ron`, a saved file from the next frame on). Presentation only.
 //!
@@ -13,18 +13,18 @@ use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
 use bevy_transform::components::Transform;
 use mw_boot_bevy::hot_reload::LiveRecords;
-use sf_action_bevy::ActionBody;
-use sf_anim_bevy::{AnimSystems, Animator};
-use sf_character_bevy::ViewArms;
-use sf_controller::CharacterFrame;
-use sf_controller_bevy::{Dormant, Locomotion, Mover, MoverMode, MoverParams, drawn_feet};
-use sf_fx::{FX_WADING, Wade, WaterFx};
-use sf_tunables_bevy::{Tunables, TunablesAppExt};
-use sf_water::WaterQuery;
-use sf_water_fx_bevy::{WadingFeet, WadingFoot, WadingPlugin, WadingSystems};
-use sf_world::WorldspaceId;
-use sf_world_bevy::big_space::prelude::{CellCoord, FloatingOrigin};
-use sf_world_bevy::{ActiveWorldspace, OriginProxy, from_grid};
+use ol_action_bevy::ActionBody;
+use ol_anim_bevy::{AnimSystems, Animator};
+use ol_character_bevy::ViewArms;
+use ol_controller::CharacterFrame;
+use ol_controller_bevy::{Dormant, Locomotion, Mover, MoverMode, MoverParams, drawn_feet};
+use ol_fx::{FX_WADING, Wade, WaterFx};
+use ol_tunables_bevy::{Tunables, TunablesAppExt};
+use ol_water::WaterQuery;
+use ol_water_fx_bevy::{WadingFeet, WadingFoot, WadingPlugin, WadingSystems};
+use ol_world::WorldspaceId;
+use ol_world_bevy::big_space::prelude::{CellCoord, FloatingOrigin};
+use ol_world_bevy::{ActiveWorldspace, OriginProxy, from_grid};
 
 use crate::water::Water;
 use crate::water_fx::{Loaded, drawn, records};

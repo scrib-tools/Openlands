@@ -20,7 +20,7 @@
 //! and the highest wave is 1.1-1.2 Hs, `ocean-scales.md:109`).
 
 use crate::GRAVITY;
-use sf_water::{Cascades, SpectrumParams};
+use ol_water::{Cascades, SpectrumParams};
 use std::f64::consts::{PI, TAU};
 
 /// Components of the swell: 1 groundswell + 11 younger swell (`longwaves.ts:83`).
@@ -173,7 +173,7 @@ pub struct SeaState {
     /// Travel direction of the swell, x and z.
     pub heading: [f32; 2],
     /// The components' breaking reach, m: the depth at which their unbroken rim height would break (`sea_at`'s
-    /// envelope beyond the rim, `sf_water::local_swell::envelope`); 0 for Swash's own swell.
+    /// envelope beyond the rim, `ol_water::local_swell::envelope`); 0 for Swash's own swell.
     pub reach: f32,
 }
 

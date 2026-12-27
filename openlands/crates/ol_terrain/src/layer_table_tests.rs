@@ -1,7 +1,7 @@
 //! `terrain.layer_table` against the serial loop it replaced (kept here only): the same bytes, and the
 //! same error when files are missing or damaged.
 
-use sf_bake::{PlanCx, ProductKey, RunCx, Step};
+use ol_bake::{PlanCx, ProductKey, RunCx, Step};
 
 use super::*;
 use crate::{LayerInfo, layer_id};
@@ -218,7 +218,7 @@ fn the_first_layer_at_fault_names_the_error() {
     assert!(said.len() >= 10, "the faults say different things: {said:?}");
 }
 
-/// `cargo test -p sf_terrain --features bake --lib -- --ignored --nocapture layer_table_time`
+/// `cargo test -p ol_terrain --features bake --lib -- --ignored --nocapture layer_table_time`
 #[test]
 #[ignore = "measurement: terrain.layer_table seconds, serial and parallel, on made-up 2048² layers"]
 fn layer_table_time() {

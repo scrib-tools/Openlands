@@ -1,6 +1,6 @@
 // Synthetic test level (docs/specs/test-levels.md, "Rock lab"; rockgen.md slices RG-3, RG-4): the
 // procedural rock viewer. A big grey plate, a 30 deg ramp (`slope`, the game reads it) onto a
-// plateau, under a morning sun. The game adds one column of `sf_rockgen` boulders per class
+// plateau, under a morning sun. The game adds one column of `ol_rockgen` boulders per class
 // (21, in `classes.toml` order), 22 m apart centred on x = 0: eroded block, platy, cobble, chipped
 // at x = -220..-154, sharp talus, jagged, columnar, scoria, slab at x = -132..-44, the RG-9b typology
 // frost_block, bomb, column_segment, beach_column, soft_block, ventifact, river_cobble,
@@ -11,7 +11,7 @@
 // at the bottom.
 (
     name: "rock-lab",
-    description: "procedural boulders (sf_rockgen) of 21 classes (4 eroded, 5 sharp, 8 RG-9b typology, RG-9c tafoni, RG-9d bedded, RG-9e entablature, RG-9f spatter) at 0.5-12 m on flat ground and against a 30 deg slope, triplanar PBR rock material (rockgen RG-3/RG-4/RG-9b/RG-9c/RG-9d/RG-9e/RG-9f viewer)",
+    description: "procedural boulders (ol_rockgen) of 21 classes (4 eroded, 5 sharp, 8 RG-9b typology, RG-9c tafoni, RG-9d bedded, RG-9e entablature, RG-9f spatter) at 0.5-12 m on flat ground and against a 30 deg slope, triplanar PBR rock material (rockgen RG-3/RG-4/RG-9b/RG-9c/RG-9d/RG-9e/RG-9f viewer)",
     cameras: [
         (name: "wide", eye: (0.0, 22.0, 70.0), target: (0.0, 2.0, -10.0)),
         (name: "eroded", eye: (-187.0, 10.0, 40.0), target: (-187.0, 2.0, -4.0)),
@@ -28,7 +28,7 @@
         (name: "slope", eye: (0.0, 9.0, -20.0), target: (0.0, 6.0, -52.0)),
         (name: "far", eye: (0.0, 40.0, 220.0), target: (0.0, 0.0, -20.0)),
         (name: "top", eye: (0.0, 120.0, 30.0), target: (0.0, 0.0, -25.0)),
-        // Hero formations (sf_rockgen::formations): hoodoo, pinnacle, sea_stack, volcanic_neck, arch, the RG-9g tor at
+        // Hero formations (ol_rockgen::formations): hoodoo, pinnacle, sea_stack, volcanic_neck, arch, the RG-9g tor at
         // x = -105..105 (42 m apart), z = -135, beyond the plateau.
         (name: "forms", eye: (0.0, 30.0, -45.0), target: (0.0, 12.0, -135.0)),
         (name: "forms_low", eye: (30.0, 2.0, -98.0), target: (0.0, 14.0, -135.0)),

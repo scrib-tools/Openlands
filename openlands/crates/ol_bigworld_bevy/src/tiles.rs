@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use bevy_tasks::{AsyncComputeTaskPool, Task, block_on};
-use sf_bigworld::{Instance, InstanceSource, Ring, RingSettings, TileKey};
+use ol_bigworld::{Instance, InstanceSource, Ring, RingSettings, TileKey};
 
 /// Makes what is kept of a tile from its trees; runs on a worker thread.
 pub(crate) type Keep<T> = Arc<dyn Fn(TileKey, Vec<Instance>) -> T + Send + Sync>;

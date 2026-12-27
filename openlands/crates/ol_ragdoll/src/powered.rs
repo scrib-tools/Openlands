@@ -19,8 +19,8 @@
 use std::f32::consts::PI;
 
 use glam::{Affine3A, Quat, Vec2, Vec3};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_physics::{BodyDesc, BodyKind, JointDesc, JointKind, JointSolver, Layer, PhysicsWorld, ShapeRef};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_physics::{BodyDesc, BodyKind, JointDesc, JointKind, JointSolver, Layer, PhysicsWorld, ShapeRef};
 
 use crate::instance::{body_world, rigid};
 use crate::{RagdollDef, RagdollInstance};
@@ -157,11 +157,11 @@ pub fn region_gain(name: &str) -> f32 {
 /// acceleration-based motor scales by the body's own effective mass, so both
 /// gains scale by `load` (scaling only the stiffness would leave the damping
 /// ratio at 1 / √load: an underdamped, ringing drive).
-fn critical(omega: f32, load: f32) -> sf_physics::Drive {
-    sf_physics::Drive { stiffness: omega * omega * load, damping: 2.0 * omega * load }
+fn critical(omega: f32, load: f32) -> ol_physics::Drive {
+    ol_physics::Drive { stiffness: omega * omega * load, damping: 2.0 * omega * load }
 }
 
-fn gains(drive: Drive, gain: f32, load: f32, dip: f32, params: &DriveParams) -> Option<sf_physics::Drive> {
+fn gains(drive: Drive, gain: f32, load: f32, dip: f32, params: &DriveParams) -> Option<ol_physics::Drive> {
     let strength = match drive {
         Drive::Limp => return None,
         Drive::Kinematic => params.kinematic_gain,
@@ -173,7 +173,7 @@ fn gains(drive: Drive, gain: f32, load: f32, dip: f32, params: &DriveParams) -> 
     // the stiff 160 rad/s joint motors against the feed-forward and lag
     // ~13°; tests `powered_ragdoll_tracks_a_walk`, P8b).
     let stiffness = strength * load * params.omega * params.omega;
-    (strength > 0.0).then(|| sf_physics::Drive { stiffness, damping: 2.0 * stiffness.sqrt() })
+    (strength > 0.0).then(|| ol_physics::Drive { stiffness, damping: 2.0 * stiffness.sqrt() })
 }
 
 /// The rate of a relative rotation's vector part (`w ≥ 0` hemisphere), which

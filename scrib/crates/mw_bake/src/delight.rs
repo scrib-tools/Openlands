@@ -1,11 +1,11 @@
-//! Albedo de-lighting (`superfargoth/docs/specs/bake.md` "De-lighting"; owner decision 2026-11-05:
+//! Albedo de-lighting (`openlands/docs/specs/bake.md` "De-lighting"; owner decision 2026-11-05:
 //! on by default, strength 0.5, `--off delight` for the A/B).
 //!
 //! Products:
 //! - `texture.roles` (per model): every texture slot of the NIF's materials with its role
 //!   ([`Role`]), the base slot's clamp flags and alpha-test cutoff.
 //! - `texture.delight` (per winning texture file): the de-lit texture as BC7 sRGB KTX2 with mips
-//!   (`sf_texture`), or a constant skip marker for a texture found unfit once decoded (too small,
+//!   (`ol_texture`), or a constant skip marker for a texture found unfit once decoded (too small,
 //!   not block-aligned, undecodable). Strength, clamp and cutoff are parameters, the algorithm and
 //!   encoder version is the step version, the source is a planned input: a re-bake redoes only
 //!   textures whose source or settings changed.
@@ -22,7 +22,7 @@
 //! `<stem>.ktx2` for an index entry only while its source is still the winning file with the
 //! fingerprint the bake saw and the only variant of its stem ([`sole_variant`]). A mod's newer
 //! `.dds`/`.ktx2`/`.tga` changes the winner or the fingerprint, so the stale entry is not served
-//! and the mod's file wins; `bevyrrowind bake` then de-lights the new winner (or skips it).
+//! and the mod's file wins; `scrib bake` then de-lights the new winner (or skips it).
 //!
 //! Selection policy ([`plan_jobs`], counts per [`Skip`]): base-slot textures of referenced models;
 //! skipped when any use is not plain albedo (glow, detail/dark/decal slots, base colour glowing
@@ -42,11 +42,11 @@ use std::time::{Duration, Instant};
 use mw_nif::{AlphaMode, Cutout, VertexColorMode};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
-use sf_bake::{BakeError, Baker, Digest, Manifest, PlanCx, ProductKey, RunCx, Step, Store};
-use sf_model::steps::Importers;
-use sf_texture::ktx2_out::is_block_aligned;
-use sf_texture::{Bc7Quality, bc7_ktx2_cutout, delight, shading_grid};
-use sf_vfs::{Vfs, VfsPath};
+use ol_bake::{BakeError, Baker, Digest, Manifest, PlanCx, ProductKey, RunCx, Step, Store};
+use ol_model::steps::Importers;
+use ol_texture::ktx2_out::is_block_aligned;
+use ol_texture::{Bc7Quality, bc7_ktx2_cutout, delight, shading_grid};
+use ol_vfs::{Vfs, VfsPath};
 
 use crate::texture_profiles::TextureSources;
 use crate::textures::{TEXTURE_ALTERNATES, alpha_is_cutout, decode_rgba};
@@ -63,7 +63,7 @@ pub const INDEX_SUBJECT: &str = "all";
 pub const DEFAULT_STRENGTH: f32 = delight::DEFAULT_STRENGTH;
 /// Smallest side de-lit: small detailed textures (icons, trims) don't come back neutral (D-1).
 pub const MIN_SIDE: u32 = 64;
-/// Bump when `sf_texture`'s de-lighting, mips or encode change (2: coverage-preserving cutout mips, D-2c).
+/// Bump when `ol_texture`'s de-lighting, mips or encode change (2: coverage-preserving cutout mips, D-2c).
 pub const ALGORITHM_VERSION: u32 = 3;
 /// Every extension a texture reference may resolve to, and its source formats.
 pub const VARIANTS: [&str; 5] = ["dds", "tga", "bmp", "png", "ktx2"];
@@ -326,17 +326,17 @@ pub fn plan_jobs_with<S: PartialEq>(
 }
 
 /// The texture uses of a model in another format than NIF (a mod's `.glb`): its base colours.
-pub fn roles_of_model(model: &sf_model::Model) -> Vec<TextureUse> {
+pub fn roles_of_model(model: &ol_model::Model) -> Vec<TextureUse> {
     let used: HashSet<u32> = model.meshes.iter().map(|m| m.material).collect();
     let materials = model.materials.iter().zip(0u32..).filter(|(_, i)| used.contains(i)).map(|(m, _)| m);
     materials
         .filter_map(|m| {
             let role = match m.alpha {
-                sf_model::AlphaMode::Blend => Role::Translucent,
+                ol_model::AlphaMode::Blend => Role::Translucent,
                 _ if m.unlit || m.emissive.iter().sum::<f32>() > 0.0 => Role::Emissive,
                 _ => Role::Albedo,
             };
-            let cutoff = if let sf_model::AlphaMode::Mask(cutoff) = m.alpha { Some(cutoff) } else { None };
+            let cutoff = if let ol_model::AlphaMode::Mask(cutoff) = m.alpha { Some(cutoff) } else { None };
             Some(TextureUse { texture: m.base_color_texture.clone()?, role, clamp: [false; 2], cutoff, candidate: false })
         })
         .collect()
@@ -746,7 +746,7 @@ pub fn bake_delight(baker: &mut Baker, importers: &Importers, vfs: &Vfs, models:
     report.alpha_classes = textures.len();
     report.alpha_built = classes.steps.get(ALPHA_CLASS_STEP).map_or(0, |s| s.built);
     let source_of = |p: &str| VfsPath::new(p).ok().and_then(|p| vfs.resolve(&p));
-    let companions = |s: &sf_vfs::SourceIndex| sources.companion_suffixes(*s).map(str::to_owned).collect();
+    let companions = |s: &ol_vfs::SourceIndex| sources.companion_suffixes(*s).map(str::to_owned).collect();
     let (jobs, skipped) = plan_jobs_with(uses.iter().cloned(), resolve, source_of, companions);
     report.skipped = skipped;
     let jobs = Arc::new(jobs);

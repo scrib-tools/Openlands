@@ -1,5 +1,5 @@
 //! The game itself over an install made up here: no file of the original, only the few names the game asks of any content (its first
-//! village, office and bodies). Baked and played by the program as on a player's machine, so what `bevyrrowind playtest` meets there is met here too.
+//! village, office and bodies). Baked and played by the program as on a player's machine, so what `scrib playtest` meets there is met here too.
 
 mod install;
 
@@ -56,7 +56,7 @@ const ERRAND: &str = r#"(
 /// Runs the game's own program on the install in `folder`; its output, and whether it ended well.
 fn game(folder: &Path, args: &[&str]) -> (String, bool) {
     let cache = folder.join("cache");
-    let out = Command::new(env!("CARGO_BIN_EXE_bevyrrowind"))
+    let out = Command::new(env!("CARGO_BIN_EXE_scrib"))
         .current_dir(folder)
         .arg("--morrowind")
         .arg(folder.join("install"))

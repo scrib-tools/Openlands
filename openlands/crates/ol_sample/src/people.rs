@@ -4,16 +4,16 @@ use std::collections::BTreeMap;
 
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction_bevy::sf_interaction::Frame;
-use sf_interaction_bevy::{IndexChange, InteractionData};
-use sf_ids::ActorKey;
-use sf_level::{Material, Shape};
-use sf_physics::{BodyDesc, Layer, ShapeRef};
-use sf_physics_bevy::Physics;
-use sf_records::{RecordDb, RecordId};
-use sf_world::PlacementId;
-use sf_world_bevy::ActiveWorldspace;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction_bevy::ol_interaction::Frame;
+use ol_interaction_bevy::{IndexChange, InteractionData};
+use ol_ids::ActorKey;
+use ol_level::{Material, Shape};
+use ol_physics::{BodyDesc, Layer, ShapeRef};
+use ol_physics_bevy::Physics;
+use ol_records::{RecordDb, RecordId};
+use ol_world::PlacementId;
+use ol_world_bevy::ActiveWorldspace;
 
 use crate::usable::{Usable, Usables};
 use crate::{ActiveLevel, items, word};

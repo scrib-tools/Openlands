@@ -4,7 +4,7 @@
 [interaction.md](interaction.md) "Prompt rework" (hold E = grab, Q = next row, crimes red, no commit ring).
 
 Part of [interaction.md](interaction.md) ("Point index and focus"). Fixes BG-41 (a carryable candle offers Take, so
-Snuff is unreachable). Decisions come from `superfargoth/docs/research/interaction-prompts-2026-11-29.md` section 5
+Snuff is unreachable). Decisions come from `openlands/docs/research/interaction-prompts-2026-11-29.md` section 5
 (sourced, owner-accepted model: `E` = top verb, a second key on the prompt, hold `E` = verb list with a hold ring,
 hold-to-commit for costly verbs, invalid verbs hidden, per-action hold/toggle, no radial). Nothing here is decided
 anew: each rule cites its research row (R1-R7 = section 5 decisions 1-7, Ra-Rc = its rules (a)-(c)); the few choices
@@ -13,8 +13,8 @@ the research left to build time say so and give their reason.
 ## Reuse check (rule 0) and industry comparison
 
 - **Bevy / crates:** input stays on `bevy_enhanced_input` 0.27 (already in the workspace, Bevy 0.20; research
-  section 3) through `sf_ui` keymaps; per-action `sf_ui::PressMode` (`Hold` / `Toggle`,
-  `superfargoth/crates/sf_ui/src/keymap.rs:81`) is the per-action setting R6 asks for, so no new dependency. The
+  section 3) through `ol_ui` keymaps; per-action `ol_ui::PressMode` (`Hold` / `Toggle`,
+  `openlands/crates/ol_ui/src/keymap.rs:81`) is the per-action setting R6 asks for, so no new dependency. The
   tap/hold/list logic is ours because it must run on the fixed tick (net rule: input as commands), where an
   input-crate condition (per-frame) cannot sit; it is a small pure state machine.
 - **Industry:** second interaction key (Cyberpunk, Star Citizen, Skyrim's DAK), hold for the risky variant (KCD2
@@ -24,9 +24,9 @@ the research left to build time say so and give their reason.
 
 ## Today (read 2026-11-29)
 
-- `rank_verbs` (`sf_interaction/src/verbs.rs:32`) offers only valid verbs (claim would not be refused, `requires`
+- `rank_verbs` (`ol_interaction/src/verbs.rs:32`) offers only valid verbs (claim would not be refused, `requires`
   matched), sorted by `priority` descending then def order. `FocusStabilizer::list_open` exists
-  (`verbs.rs:89`), `FocusState::{verbs, list_open, command(choice)}` too (`sf_interaction_bevy/src/focus.rs:84-115`).
+  (`verbs.rs:89`), `FocusState::{verbs, list_open, command(choice)}` too (`ol_interaction_bevy/src/focus.rs:84-115`).
 - The game never holds: `mw_interaction_bevy/src/input.rs` `candidates` sends `held: false`; `commands` turns each
   latched press (`UsePresses`, latched on press by `mw_scripts_bevy/src/lib.rs:401` `activate`) into the best verb
   (`command(.., None)`). The prompt (`input.rs` `prompt`) shows the best verb only.
@@ -71,7 +71,7 @@ the research left to build time say so and give their reason.
 
 **What needs a commit** is a rule of the verb, not of a def: `CommitRules` (verb tag → `Commit` = `Never` (default),
 `Always`, or `IfOwned`), so the same Take is held on every owned object, def'd or def-less; `IfOwned` =
-the target has an owner in the shell's `ChangeOwners`, `sf_interaction_bevy/src/world_change.rs:53`). Ownership is
+the target has an owner in the shell's `ChangeOwners`, `ol_interaction_bevy/src/world_change.rs:53`). Ownership is
 per object today; crime's per-user permission (faction rank, the player's own items) later narrows it through its
 gate, never the prompt (crime.md decision 8). The adapter sets `IfOwned` on Take (the Census office items: vanilla
 counts the take as stealing, `mw_rpg_bevy/src/inventory.rs:57`) and, since IN47i, on every verb whose class row takes
@@ -96,7 +96,7 @@ for the prompt. The host writes `FocusState::command` for the gesture's verb, as
 | Use (primary, hold = list) | `E` | West | as today |
 | Secondary | `Q` | DPadRight | R1 names `Q`; LockOn moves off `Q` and keeps middle mouse + R3. No pad face button is free on foot (`mw_controls_bevy/src/lib.rs:172-177`), so R3's build-time choice is the free single button DPadRight (XAG: single, non-simultaneous presses). |
 | List next / previous | wheel down / up, `ArrowDown` / `ArrowUp` | DPadDown / DPadUp | Ra: not `E` or `Q`. Live only while the list is open: its own input context, active only then, at `ContextPriority` above
-`sf_ui_bevy::UI_CONTEXT_PRIORITY` (`router.rs:25`, the HUD's `OpenMenu` on `Escape` sits there) with `consume_input`
+`ol_ui_bevy::UI_CONTEXT_PRIORITY` (`router.rs:25`, the HUD's `OpenMenu` on `Escape` sits there) with `consume_input`
 (`bevy_enhanced_input` 0.27 `context.rs:6`, `action.rs:203`; the router's own pattern, `router.rs:107-126`), so zoom,
 toggle-view and the menu key pause while it is open. |
 | Back (cancel) | `Escape` | East | only while the list is open (closes the list, not the menu) |
@@ -113,7 +113,7 @@ toggle-view and the menu key pause while it is open. |
 | `interact.focus.point_stick_rows_per_s` (IN47h) | rows/s | 4 | 0.5-20 | Guess (cursor speed at full tilt) | Presentation |
 
 Both hold times `Scope::Player` (menu rows, R6), the warn count `Scope::Dev`. Declared beside `FOCUS_HOLD_S`
-(`sf_interaction_bevy/src/lib.rs:257`, range today 0.1-1.5) and bound into `InteractParams` (`lib.rs:751`).
+(`ol_interaction_bevy/src/lib.rs:257`, range today 0.1-1.5) and bound into `InteractParams` (`lib.rs:751`).
 
 ## Adapter (interaction-adapter.md "Activation per record class")
 
@@ -127,11 +127,11 @@ locked object, last at `BASH_PRIORITY`, once IN37c1-c2 land: the bash rows are `
 
 | Row | Deliverable | Files | Test (exact unless marked) |
 |---|---|---|---|
-| IN47a (done) | Core: `Commit` + `CommitRules` (per verb), `prompt_slots(verbs, commit_required) -> PromptSlots { primary, secondary, secondary_commit, list }` per rules 1-3, `list_rows` + `list_too_long` (the def lint); the two new tunables and the wider hold range | `sf_interaction/src/{prompt.rs,tests_prompt.rs,params.rs,lib.rs}`, `sf_interaction_bevy/src/{lib.rs,tests.rs}` | lit candle → primary Take, secondary Snuff, list; unlit → Relight on the row Snuff had; owned (Take `IfOwned`) → primary Snuff, secondary Take with commit; owned single Take → no primary; one verb → no secondary, no list; lint past the cap; defaults (commit 60 ticks at 60 Hz) |
-| IN47b (done) | Gesture machine (pure, ticks) + shell wiring: `InteractInput` message, `FocusState::{gesture, highlight, commit_progress, slots}`, freeze on held or list open | `sf_interaction/src/gesture.rs` (+ tests file), `sf_interaction_bevy/src/focus.rs` (+ its tests) | core: tap (pressed+released in one tick) → `Primary`; hold past `hold_s` on 2+ verbs opens, release on none → `Cancelled`, scroll 1 + release → `List(0)`, `back` → `Cancelled`; hold on 1 verb then release → `Primary`; commit secondary released at 0.5 s → nothing, held 1.0 s → `Secondary` once; Toggle modes per rule 7; shell: a held press freezes target + list (today's test kept), progress 0→1; Toggle list open with the key up keeps the target frozen |
+| IN47a (done) | Core: `Commit` + `CommitRules` (per verb), `prompt_slots(verbs, commit_required) -> PromptSlots { primary, secondary, secondary_commit, list }` per rules 1-3, `list_rows` + `list_too_long` (the def lint); the two new tunables and the wider hold range | `ol_interaction/src/{prompt.rs,tests_prompt.rs,params.rs,lib.rs}`, `ol_interaction_bevy/src/{lib.rs,tests.rs}` | lit candle → primary Take, secondary Snuff, list; unlit → Relight on the row Snuff had; owned (Take `IfOwned`) → primary Snuff, secondary Take with commit; owned single Take → no primary; one verb → no secondary, no list; lint past the cap; defaults (commit 60 ticks at 60 Hz) |
+| IN47b (done) | Gesture machine (pure, ticks) + shell wiring: `InteractInput` message, `FocusState::{gesture, highlight, commit_progress, slots}`, freeze on held or list open | `ol_interaction/src/gesture.rs` (+ tests file), `ol_interaction_bevy/src/focus.rs` (+ its tests) | core: tap (pressed+released in one tick) → `Primary`; hold past `hold_s` on 2+ verbs opens, release on none → `Cancelled`, scroll 1 + release → `List(0)`, `back` → `Cancelled`; hold on 1 verb then release → `Primary`; commit secondary released at 0.5 s → nothing, held 1.0 s → `Secondary` once; Toggle modes per rule 7; shell: a held press freezes target + list (today's test kept), progress 0→1; Toggle list open with the key up keeps the target frozen |
 | IN47c (done) | Bindings: `Control::UseSecondary` (`Q`, DPadRight), LockOn off `Q`, list context (next, previous, back) live only while open | `mw_controls_bevy/src/lib.rs` | exact default binding table; no two gameplay actions share a default key (LockOn and Secondary on different keys); the list keys are not `E`/`Q`; a tap of `Q` writes the secondary button edge |
 | IN47c2 (done) | Game input: latch edges per frame into the tick's `FocusCandidates`, write commands from `gesture` (def'd targets) and from the class verb for def-less ones (`IfOwned` Take via `ChangeOwners`); `mw_scripts_bevy` `activate` keeps only `--activate N`, the press latch moves here | `mw_interaction_bevy/src/{input.rs,lib.rs,tests.rs}`, `mw_scripts_bevy/src/lib.rs` (`activate` only) | headless app: tap on a lit carryable candle → `Activated` verb take; `Q` → snuff; hold `E` + next + release → the row's verb; owned def-less item: tap `E` → nothing, hold `Q` 1 s → take; door: tap still opens; the adapter's `CommitRules` (take `IfOwned`) and the load-time `list_too_long` log, once per def id |
-| IN47d | Prompt: `UsePrompt` gains `secondary` (verb + action), `commit_progress`, `rows` + `highlight`, `state` tags; HUD prompt line renders `E <primary>  Q <secondary>`, the ring, the rows | `sf_ui_screens/src/hud.rs` (prompt only), `mw_player_bevy/src/{lib.rs,hud.rs}` (`FocusTarget` extras and the prompt mapping only), `mw_interaction_bevy/src/input.rs` `prompt` | sanity, no picture: prompt text and row labels from a `FocusState` (lit candle: "Take" + "Snuff", glyphs from the two actions; list open: rows in order, highlight none) |
+| IN47d | Prompt: `UsePrompt` gains `secondary` (verb + action), `commit_progress`, `rows` + `highlight`, `state` tags; HUD prompt line renders `E <primary>  Q <secondary>`, the ring, the rows | `ol_ui_screens/src/hud.rs` (prompt only), `mw_player_bevy/src/{lib.rs,hud.rs}` (`FocusTarget` extras and the prompt mapping only), `mw_interaction_bevy/src/input.rs` `prompt` | sanity, no picture: prompt text and row labels from a `FocusState` (lit candle: "Take" + "Snuff", glyphs from the two actions; list open: rows in order, highlight none) |
 | IN47e | Reachability over the real record db (skips with a message without Morrowind data): "Seyda Neen, Arrille's Tradehouse" has a carryable light whose prompt is `E Take`, `Q Snuff`; after Snuff `Q Relight`; the list opens on it with both rows. (`bash` on the list is IN37c2's test: not offered before it.) | `mw_interaction_bevy/src/tests_*.rs` (new file) | exact on the record db |
 
 Order: a → b → c → c2 → d → e. Owner check IN-19 + IN-47 (one scene) follows IN47e.
@@ -139,7 +139,7 @@ Order: a → b → c → c2 → d → e. Owner check IN-19 + IN-47 (one scene) f
 ## Review (IN47-REV, 2026-11-29)
 
 Checked against code: `verbs.rs:32-130`, `focus.rs:1-200`, `input.rs` (whole), `mw_controls_bevy/src/lib.rs:80-350`,
-`sf_ui_bevy` router and actions, `bevy_enhanced_input` 0.27 source (registry), `activation.rs`, `light.rs`,
+`ol_ui_bevy` router and actions, `bevy_enhanced_input` 0.27 source (registry), `activation.rs`, `light.rs`,
 `mw_bake/src/interact.rs`. Fixed: the bash verb is not offered yet (moved its list check to IN37c2); new input
 goes in its own message (no edit in `mw_exterior_bevy`); the list context must outrank the HUD's `Escape`; the
 tunables are declared in the shell, not core (IN47a files); the freeze must follow an open Toggle list; pause closes
@@ -149,7 +149,7 @@ defs at `VERSION` 3, `ChangeOwners`, `PressMode { Hold, Toggle }`.
 
 ## As built (IN47a, 2026-11-29)
 
-`sf_interaction::prompt` (`prompt.rs`): `Commit`, `CommitRules`, `PromptSlots`, `prompt_slots`, `list_rows`,
+`ol_interaction::prompt` (`prompt.rs`): `Commit`, `CommitRules`, `PromptSlots`, `prompt_slots`, `list_rows`,
 `list_too_long`; 7 tests in `tests_prompt.rs`. The commit rule moved from a `VerbDef` field to a per-verb table: the
 def-less class verbs of IN47c2 need the same rule, and the defs format (postcard, 36 literals) stays as it is.
 Tunables `interact.focus.commit_hold_s` (1.0 s, Player) and `interact.focus.list_warn_rows` (6, Dev) bound into
@@ -157,7 +157,7 @@ Tunables `interact.focus.commit_hold_s` (1.0 s, Player) and `interact.focus.list
 
 ## As built (IN47b, 2026-11-29)
 
-Core `sf_interaction::gesture` (`GestureMachine`, `Button`, `GestureInput`, `GestureModes` with `ListMode` /
+Core `ol_interaction::gesture` (`GestureMachine`, `Button`, `GestureInput`, `GestureModes` with `ListMode` /
 `CommitMode`, `Gesture`): 10 tests in `tests_gesture.rs`. A plain secondary fires on press; a commit secondary after
 `focus_commit_hold_ticks` held, once; a list open swallows the secondary. Shell `focus.rs`: `InteractInput` message
 (+ `class_verb` for def-less targets), `InteractionCommits` resource, `FocusState::{slots, highlight,
@@ -166,7 +166,7 @@ only (`FocusCandidates.held` now only freezes). 5 new shell tests in `tests_focu
 
 ## As built (IN47c, 2026-11-29)
 
-(Since 2026-12-24 the contexts, `ListControl`, `InteractButtons` and `InteractLatch` are the engine's: `sf_player_bevy/src/interact.rs`.)
+(Since 2026-12-24 the contexts, `ListControl`, `InteractButtons` and `InteractLatch` are the engine's: `ol_player_bevy/src/interact.rs`.)
 `mw_controls_bevy`: `Control::UseSecondary` (`use_secondary`: `Q`, DPadRight), LockOn on middle mouse + R3 only; Use
 and Use Secondary carry a Hold/Toggle cell (`PressMode::Hold`) bound without the toggle condition, since the gesture
 reads the mode. Own keymap context `interact_list` (`ListControl`: scroll = wheel, next/previous = arrows + DPadDown/Up,
@@ -188,7 +188,7 @@ takes the edges; `commands` writes `FocusState::gesture_command`; `list_open` fe
 
 ## As built (IN47d, 2026-11-29)
 
-`sf_ui_screens` `UsePrompt` gains `secondary` (`SecondaryPrompt`: verb, action, commit), `commit_progress`, `rows`,
+`ol_ui_screens` `UsePrompt` gains `secondary` (`SecondaryPrompt`: verb, action, commit), `commit_progress`, `rows`,
 `highlight`, `state`; the HUD line is glyph + verb + name, then the secondary's glyph + verb, a fill bar as the ring
 (art is the theme's), the list as a column of rows (`highlight` class), state tags as prompt classes. Game:
 `FocusTarget::extras` (`PromptExtras`) filled by `mw_interaction_bevy` `prompt` from `FocusState` (`prompt_extras`,
@@ -214,7 +214,7 @@ another verb than the primary (rule 1); since IN47g the focus holds one choice p
 ## As built (IN47g, 2026-12-01, BG-104)
 
 The hold list showed one row per offered choice, so a counter listed "Lean" once per standing place. The focus now keeps
-one choice per verb (`sf_interaction::distinct_verbs`, the first ranked: `rank_verbs` already drops a seat someone
+one choice per verb (`ol_interaction::distinct_verbs`, the first ranked: `rank_verbs` already drops a seat someone
 holds, so it is a free one), so the keys, the rows and the commands name actions. Which seat of a bench the player
 gets is the first free one in def order, not the nearest (a later aim-aware pick, unplanned). Tests: core
 `distinct_verbs_keep_the_first_choice_of_each_verb`, shell `tests_data.rs` `the_hold_list_names_each_action_once`.

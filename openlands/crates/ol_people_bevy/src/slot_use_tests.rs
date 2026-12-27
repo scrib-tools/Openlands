@@ -6,16 +6,16 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use bevy_time::TimeUpdateStrategy;
-use sf_ai::{DirectiveSpec, DirectiveStack, GameTime, ModernPolicy};
-use sf_anim::fixtures::{biped, gait};
-use sf_anim::{ClipRules, CookSettings, cook_clip};
-use sf_anim_bevy::AnimAsset;
-use sf_anim_graph::{CompileSource, compile_str};
-use sf_bake::ProductKey;
-use sf_ids::ActorKey;
-use sf_interaction_bevy::sf_interaction::{ClipFamily, IkTargets, InteractableDef, Occupancy, SlotKind, VerbDef};
-use sf_interaction_bevy::{IndexChange, InteractionPlugin};
-use sf_world::WorldspaceId;
+use ol_ai::{DirectiveSpec, DirectiveStack, GameTime, ModernPolicy};
+use ol_anim::fixtures::{biped, gait};
+use ol_anim::{ClipRules, CookSettings, cook_clip};
+use ol_anim_bevy::AnimAsset;
+use ol_anim_graph::{CompileSource, compile_str};
+use ol_bake::ProductKey;
+use ol_ids::ActorKey;
+use ol_interaction_bevy::ol_interaction::{ClipFamily, IkTargets, InteractableDef, Occupancy, SlotKind, VerbDef};
+use ol_interaction_bevy::{IndexChange, InteractionPlugin};
+use ol_world::WorldspaceId;
 
 use super::*;
 use crate::Person;
@@ -23,13 +23,13 @@ use crate::Person;
 const CHAIR: PlacementId = PlacementId(1);
 const FRONT: Vec3 = Vec3::new(0.0, 0.0, 0.6);
 
-struct OneClip(sf_anim::Clip);
+struct OneClip(ol_anim::Clip);
 
 impl CompileSource for OneClip {
-    fn clip(&mut self, reference: &str) -> Result<(ProductKey, sf_anim::Clip), String> {
+    fn clip(&mut self, reference: &str) -> Result<(ProductKey, ol_anim::Clip), String> {
         Ok((ProductKey::new("anim.cook", reference), self.0.clone()))
     }
-    fn subgraph(&mut self, _: &str) -> Result<sf_anim_graph::asset::GraphAsset, String> {
+    fn subgraph(&mut self, _: &str) -> Result<ol_anim_graph::asset::GraphAsset, String> {
         Err("none".into())
     }
 }
@@ -98,7 +98,7 @@ fn a_person_of_a_game_without_a_wander_sits_down_and_gets_up() {
     let body = app.world_mut().spawn(animator()).id();
     let mut mover = Mover::new(world_pos(FRONT), 0.0, MoverParams::default(), WorldPos::ORIGIN);
     mover.animator = Some(body);
-    let class = sf_nav::AgentClassId(0);
+    let class = ol_nav::AgentClassId(0);
     let e = app
         .world_mut()
         .spawn((Person, AiActor(key), BodySpace(ws.clone()), mover, MoveIntent::default(), WalkerBody::default(), NavCorridor::new(key, class, ws.clone(), 1.5)))

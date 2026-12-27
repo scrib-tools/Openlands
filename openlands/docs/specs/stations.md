@@ -5,12 +5,12 @@ Status 2026-12-25: researched and designed, **no code yet**. Row IN42 of [intera
 
 ## Today (code read 2026-12-25)
 
-- **Work:** `work.hammer` (`bevyrrowind/base/records/activities.ron`) lets a smith take a repair hammer that lies within 10 m and strike with it
+- **Work:** `work.hammer` (`scrib/base/records/activities.ron`) lets a smith take a repair hammer that lies within 10 m and strike with it
   where it lay, in the air: it names no anvil. The place `smithy` offers it to the class smith, in the group `stand_in_work`, which is off
   (`places.ron`): no clip has been passed yet.
 - **A place at an object:** an activity's `slot` role is found by tags, whatever the slot's kind, and claimed; a `prop` role may be looked for
-  `near` it (`sf_people_bevy/src/activity.rs`:624-645). A `landmark` is never claimed, and only lit lights are found as one (`errand.rs`:281).
-- **`SlotKind::Workstation`** is parsed (`sf_interaction/src/data.rs`:595) and queues by default; nothing reads its `jobs` or `player_verb`.
+  `near` it (`ol_people_bevy/src/activity.rs`:624-645). A `landmark` is never claimed, and only lit lights are found as one (`errand.rs`:281).
+- **`SlotKind::Workstation`** is parsed (`ol_interaction/src/data.rs`:595) and queues by default; nothing reads its `jobs` or `player_verb`.
 - **The player:** an outcome's `opens` opens a screen by name. `rest` and `alchemy` have one; `touch/brewing_table` in `level-touch-lab` shows it.
   Repair has no name: its session wants a tool's stack from the bag (`mw_rpg_bevy/src/self_repair.rs`, `RepairOpen`).
 

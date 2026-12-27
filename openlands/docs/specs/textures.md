@@ -1,8 +1,8 @@
 # Textures: cook, residency, normal maps
 
-> Status 2026-11-11: **T1, T2, T2b built** (`sf_texture::cook`, `::rewrap`, `::remap`, `::profile`; §9 "as built"); the rest is design. De-light: bake.md "De-lighting". Research:
+> Status 2026-11-11: **T1, T2, T2b built** (`ol_texture::cook`, `::rewrap`, `::remap`, `::profile`; §9 "as built"); the rest is design. De-light: bake.md "De-lighting". Research:
 > [texture-compression-streaming-2026-11-11](../research/texture-compression-streaming-2026-11-11.md). Morrowind
-> adapter: `bevyrrowind/docs/specs/textures-adapter.md`. Owner: "quite urgent" (a normal-map pack is coming).
+> adapter: `scrib/docs/specs/textures-adapter.md`. Owner: "quite urgent" (a normal-map pack is coming).
 > Read: §1, §5 for the bake step, §6 for streaming, §7 for normal maps, §9 for slices.
 
 ## 1. Goal and non-goals
@@ -23,7 +23,7 @@
    shader); single mask → BC4; already block-compressed sources with a full chain are **rewrapped, not
    re-encoded** (a second lossy pass only loses quality and costs time).
 2. **Mips with the right filter**: linear-space box filter for colour; per-level renormalised vectors for normals;
-   coverage preservation for alpha tests (`sf_texture::preserve_coverage`, Castaño 2010).
+   coverage preservation for alpha tests (`ol_texture::preserve_coverage`, Castaño 2010).
 3. **Mip residency under a pool** (UE texture streaming, Unity mipmap streaming): per texture a *wanted* level from
    the nearest demand's distance and the mesh's UV density (≈ one texel per pixel), a budget planner that drops one
    level at a time from the textures with the most slack, a per-frame upload budget, and a mip tail that never
@@ -65,7 +65,7 @@ roughness, bit for bit. Not in the deferred lighting pass (one triangle over the
 **Reuse.** Bevy 0.20 has no such term; a few lines from the paper, as a patch to our vendored `bevy_pbr`. It does not replace folding a normal map's spread into the roughness of its small mips at cook
 (Toksvig, §11): that one helps far away, this one near.
 
-**Proof.** `sf_sky_bevy/src/view_patch_tests.rs`: a small shiny ball's highlight gets wide and calm, a large one stays. Scene `level-glitter-lab`, check GLIT-1.
+**Proof.** `ol_sky_bevy/src/view_patch_tests.rs`: a small shiny ball's highlight gets wide and calm, a large one stays. Scene `level-glitter-lab`, check GLIT-1.
 
 **Owner.** Owner, 2026-12-26, choosing from the page `docs/reviews/papers-2026-12-26.html`: "to add to the todolist right now". Off in the game until its look (GLIT-1) and its cost passed.
 
@@ -73,13 +73,13 @@ roughness, bit for bit. Not in the deferred lighting pass (one triangle over the
 
 | Piece | Bevy 0.20 offers | Crates (version, licence, Bevy 0.20 fit, maintenance) | Decision |
 |---|---|---|---|
-| BCn encode, CPU | `CompressedImageSaver` via `ctt` (C++ toolchain) or `basis-universal`, only inside `AssetProcessor` | `intel_tex_2` 0.5 (MIT/Apache, ISPC prebuilt, BC1/3/4/5/6H/7; in tree); `block_compression` 0.11 CPU path (MIT); `texpresso` 2.0 (MIT, no BC7); `ctt` 0.6 (MIT/Apache/Zlib, C++); `image_dds` 0.7 (MIT, wraps the same kernels) | **`intel_tex_2`** (already ours; adds BC4/BC5). The asset processor doesn't fit `sf_bake` (content-addressed, VFS winners, one plan) |
+| BCn encode, CPU | `CompressedImageSaver` via `ctt` (C++ toolchain) or `basis-universal`, only inside `AssetProcessor` | `intel_tex_2` 0.5 (MIT/Apache, ISPC prebuilt, BC1/3/4/5/6H/7; in tree); `block_compression` 0.11 CPU path (MIT); `texpresso` 2.0 (MIT, no BC7); `ctt` 0.6 (MIT/Apache/Zlib, C++); `image_dds` 0.7 (MIT, wraps the same kernels) | **`intel_tex_2`** (already ours; adds BC4/BC5). The asset processor doesn't fit `ol_bake` (content-addressed, VFS winners, one plan) |
 | BCn encode, GPU | none | `block_compression` 0.11 (MIT, wgpu 30 = ours, maintained 2026-10) | **adopt behind a measurement** (T8) as the lever for big uncompressed packs; owner OK'd GPU on the setup screen |
 | BCn decode (missing-mip fill, tests) | none on CPU | `block_compression::decode` (in tree as dev-dep), `bcdec_rs`, `texpresso` (BC1-5, in tree) | `texpresso` BC1-5 (+ its BC1 punch-through / BC2 encode, which ISPC lacks), `block_compression::decode` BC7 (T2) |
-| KTX2 / DDS IO | loaders for both; KTX2 reads the whole file | `ktx2` 0.5 (Apache), `ddsfile` 0.6 (MIT, legacy `ATI1`/`ATI2` mapped) | **reuse both**; writer is ours (`sf_texture::ktx2_out`) |
-| Mip generation | GPU SPD for uncompressed storage formats only; none at load | `bevy_mod_mipmap_generator` 0.2 (Bevy 0.19, runtime) | **ours at bake** (`sf_texture::mip_chain`, extended for normals) |
+| KTX2 / DDS IO | loaders for both; KTX2 reads the whole file | `ktx2` 0.5 (Apache), `ddsfile` 0.6 (MIT, legacy `ATI1`/`ATI2` mapped) | **reuse both**; writer is ours (`ol_texture::ktx2_out`) |
+| Mip generation | GPU SPD for uncompressed storage formats only; none at load | `bevy_mod_mipmap_generator` 0.2 (Bevy 0.19, runtime) | **ours at bake** (`ol_texture::mip_chain`, extended for normals) |
 | Normal-map handling | BC5/RG two-channel detection, `flip_normal_map_y`, MikkTSpace `generate_tangents` | `bevy_mikktspace` (Bevy-free, MIT/Apache) for bake-time tangents | **reuse Bevy's material path as-is**; tangents baked in `mesh.cook` |
-| Streaming / residency | none: `GpuImage::prepare_asset` (`gpu_image.rs`) creates a texture for a data-less image and its `copy_on_resize` copies mip 0 only; `RenderAssetBytesPerFrame` is whole-asset (kept off); wgpu 30 has no memory-budget query (`generate_allocator_report` only) | none on crates.io for Bevy; whole engines: **ByroRedux** (MIT, Rust, Vulkan; shipped and measured, its `texture-streaming.md`) | **port ByroRedux** (S4, 2026-11-30): its rules Bevy-free in `sf_texture::stream`, a thin plugin on public APIs (`Assets<Image>` replace, render-world level copy before `prepare_assets`, no Bevy patch) |
+| Streaming / residency | none: `GpuImage::prepare_asset` (`gpu_image.rs`) creates a texture for a data-less image and its `copy_on_resize` copies mip 0 only; `RenderAssetBytesPerFrame` is whole-asset (kept off); wgpu 30 has no memory-budget query (`generate_allocator_report` only) | none on crates.io for Bevy; whole engines: **ByroRedux** (MIT, Rust, Vulkan; shipped and measured, its `texture-streaming.md`) | **port ByroRedux** (S4, 2026-11-30): its rules Bevy-free in `ol_texture::stream`, a thin plugin on public APIs (`Assets<Image>` replace, render-world level copy before `prepare_assets`, no Bevy patch) |
 | Rebind after reallocation | not handled (materials re-prepare only on their own events) | none | **ours, main world** (S2): material reverse index + `Assets::get_mut` touch; offer upstream as an issue + PR, carry as a vendored patch only if the touch proves costly |
 | In-place multi-mip update | buggy in 0.20 (mip 0 only) | upstream [bevy#26320](https://github.com/bevyengine/bevy/pull/26320) (merged after 0.20) | not needed by our realloc path; carry as a vendored patch only if a slice updates in place |
 | Virtual texturing | none; [bevy#25986](https://github.com/bevyengine/bevy/issues/25986) open, no PR | none | **not now** (§3); watch #25986 |
@@ -125,7 +125,7 @@ merge into one step is optional and changes no product.
 - **Authored beats derived**: a winner that is already a KTX2 with BCn and a full chain is indexed as-is (no product
   bytes, metadata only).
 
-**Serving.** `CookedTextureLayer` (`sf_vfs` top layer, generalising `mw_bake::delight::DelightLayer`): serves
+**Serving.** `CookedTextureLayer` (`ol_vfs` top layer, generalising `mw_bake::delight::DelightLayer`): serves
 `<stem>.ktx2` for an index entry only while its source is still the winning file with the fingerprint the bake saw
 and the only variant of its stem. A mod's newer file changes the winner or fingerprint, the stale entry is not
 served, the mod's file loads as shipped, and the next start's incremental bake cooks it. `--off texcook` A/B.
@@ -140,8 +140,8 @@ the levers, in order, are GPU BC7 (`block_compression`, T8), the Fast profile, a
 **Design (S4, 2026-11-30): ByroRedux's texture streaming, ported** (MIT, commit `f7da2b3d`, its
 `docs/engine/texture-streaming.md` §3-§10; the old S3 design is in `archive/textures-history.md`). It replaced our S3a
 planner: a design that shipped and was measured on real scenes (zero churn, budget held within 1.8 %, its §12) beats our
-unmeasured one, and it costs less (a GPU copy of the shared levels, not a re-upload). Rules: `sf_texture::stream`
-(Bevy-free); Bevy side: `sf_texture_bevy::stream` + `stream_gpu`; tunables `texture.stream.*`.
+unmeasured one, and it costs less (a GPU copy of the shared levels, not a re-upload). Rules: `ol_texture::stream`
+(Bevy-free); Bevy side: `ol_texture_bevy::stream` + `stream_gpu`; tunables `texture.stream.*`.
 
 **Floor.** A texture whose level 0 is over `texture.stream.floor_px` (256, ByroRedux `FLOOR_EDGE_PX`) loads only down to
 its floor: the levels whose larger side is ≤ 256 (our loader skips the finer levels' bytes, S1's mechanism). The floor
@@ -154,7 +154,7 @@ bound's surface (≥ 0.1 m). A texture wants the finest level over its draws and
 - *Entity draws* (actors, items, interiors): every visible `Mesh3d` with a `MeshMaterial3d<M>`; `world_per_uv` from the mesh
   (computed when the mesh arrives, `uv_texel_density`), its images from S2's reverse index.
 - *Static scene* (its batches are not entities): the baked `texture.demand` of each resident cell (S3b), every cluster a
-  view's frustum touches, `world_per_uv = 1/ρ` (ρ missing: 1 UV/m). `sf_scene_bevy::texture_demand`.
+  view's frustum touches, `world_per_uv = 1/ρ` (ρ missing: 1 UV/m). `ol_scene_bevy::texture_demand`.
 - Other draw paths call `TextureStreamer::want` in `TextureStreamSystems::Wanted`.
 
 **Registry and budget** (ByroRedux TXS-BUD/TXS-WANT). Promotions are requested in order (case, deficit, nearest); a
@@ -190,7 +190,7 @@ layout (Bevy `StandardMaterial` slots: sRGB base colour, linear normal in Bevy's
 1 - height). Each pack's conventions (suffixes, channel order, Y, height neutral, known defects) are *data*: a pack
 profile in the adapter or the mod's manifest, converted to the canonical layout at bake. No renderer code path or
 shader constant exists for a specific pack; a pack without a profile falls back to the game's default convention.
-The mod side is `sf_mods::TextureSection` (`mod.toml` `[texture]`: `profile` by the adapter's name, `normal_y`,
+The mod side is `ol_mods::TextureSection` (`mod.toml` `[texture]`: `profile` by the adapter's name, `normal_y`,
 renamed `suffixes` via `PackProfile::alias_suffix`); the adapter resolves it per VFS source (Morrowind:
 textures-adapter.md §8).
 1. **Discovery** is the adapter's (naming differs per game): for an albedo path it returns companion paths per role
@@ -225,16 +225,16 @@ textures-adapter.md §8).
   streamable / at wanted / starved, bytes uploaded this interval and the per-frame max, upload ms (main-thread
   `Image` build + insert), material touches, `mip_deficit_visible` (demands inside the view frustum with resident
   coarser than wanted). Plus wgpu `generate_allocator_report` totals where the backend provides them.
-- A perf entry per preset (ms deltas) in `bevyrrowind/docs/perf.md` after S4.
+- A perf entry per preset (ms deltas) in `scrib/docs/perf.md` after S4.
 
 ## 9. Slices (one deliverable + its verify step each)
 
 | # | Deliverable | Verify |
 |---|---|---|
-| **T1** | `sf_texture` cooks any role to KTX2 (below) | `cargo_turn.sh test -p sf_texture`; clippy pedantic |
+| **T1** | `ol_texture` cooks any role to KTX2 (below) | `cargo_turn.sh test -p ol_texture`; clippy pedantic |
 | T0 | **Packs census done 2026-11-11**: suffix → slot → cook path, DirectX Y, height neutral 0.5, block-exact remaps (adapter §7; research `pbr-packs-census-2026-11-11.md`). Still open, folded into T3 stats: texture census (`mw_bake` census): per referenced texture role, container, format, size, levels, bytes, winning mod, companions; projected VRAM as shipped vs cooked | `#[ignore = "measurement: texture census"]` test printing totals; numbers into the adapter spec |
-| T2 | `sf_texture::rewrap`: DDS/KTX2 BCn → KTX2 without re-encode, missing levels filled | exact: vkFormat per source format, level bytes identical to the DDS payload, filled levels' count and sizes |
-| T2b | Block-exact remaps (`sf_texture::remap`) + generic pack profile (`sf_texture::profile`), profile instances in the adapter | exact: each op's output decodes to the mapped decode of its input; split products' levels; profile serde; suffix routing |
+| T2 | `ol_texture::rewrap`: DDS/KTX2 BCn → KTX2 without re-encode, missing levels filled | exact: vkFormat per source format, level bytes identical to the DDS payload, filled levels' count and sizes |
+| T2b | Block-exact remaps (`ol_texture::remap`) + generic pack profile (`ol_texture::profile`), profile instances in the adapter | exact: each op's output decodes to the mapped decode of its input; split products' levels; profile serde; suffix routing |
 | T3 | `texture.cook` + `.index` steps and `CookedTextureLayer` (adapter: textures-adapter.md) | exact: role → format table, skip reasons, a changed winner re-cooks only that texture (trace test), stale entry not served; bake stats line |
 | T4 | Normal maps on statics and actors: companions, linear sampler, tangents in `mesh.cook`, de-light companion rule (adapter) | exact: material gets `normal_map_texture` iff a companion exists, mesh has tangents iff its material has one, de-light still runs for normals-only packs; **visual check TX-1** for the owner |
 | T4d | Parallax occlusion on statics from `_nh` height: BC4 depth companion at bake, `depth_map` + per-preset method in the material builder, `--off parallax` / `flip parallax` | exact: DXT5 split decodes `255 − alpha`, depth jobs per the companion's profile, index served / stale withheld, material gets `depth_map` iff a depth companion, preset → method, switch restores the material; **visual check TX-5** |
@@ -244,30 +244,30 @@ textures-adapter.md §8).
 | T8 | Measurement: GPU BC7 (`block_compression`) vs ISPC basic/fast, ms per MPix and PSNR on 50 vanilla textures | `#[ignore = "measurement: ..."]` printout |
 | S1 | Our KTX2 loader (replaces Bevy's for `.ktx2`): per-preset size cap (top levels skipped), per-level zstd, counters | exact: a 2048² file under a 1024 cap yields 1024² with levels − 1; counters line |
 | S2 | Rebind on reallocation: material reverse index, touch on `AssetEvent<Image>::Modified` | exact (no GPU): replacing an image marks every material using it modified, none else |
-| S3a | `sf_texture::residency` planner (Bevy-free, deterministic; deleted at S4a) | exact: wanted levels for fixed inputs, tail/cap clamps, over-budget order, reveal radius last + one warn, hysteresis, determinism; measurement: time for 10k textures |
+| S3a | `ol_texture::residency` planner (Bevy-free, deterministic; deleted at S4a) | exact: wanted levels for fixed inputs, tail/cap clamps, over-budget order, reveal radius last + one warn, hysteresis, determinism; measurement: time for 10k textures |
 | S3b | `texture.demand` bake product + UV density (`mesh.uv_density`, reads `mesh.cook`) | exact: ρ of a known quad, clusters ≤ 16 m, products per cell |
-| S4a | ByroRedux's streaming core in `sf_texture::stream` (replaces S3a) | exact: its registry suite translated test for test; measurement: `apply_wanted` over 3 000 textures |
-| S4b | `sf_texture_bevy` streamer: floor loads, wanted pass over entity draws, IO reads, image replace + render-world level copy | exact (headless): floor load, promote = 1 job / new levels only, demote after the window |
+| S4a | ByroRedux's streaming core in `ol_texture::stream` (replaces S3a) | exact: its registry suite translated test for test; measurement: `apply_wanted` over 3 000 textures |
+| S4b | `ol_texture_bevy` streamer: floor loads, wanted pass over entity draws, IO reads, image replace + render-world level copy | exact (headless): floor load, promote = 1 job / new levels only, demote after the window |
 | S4c | Game wiring: `texture.stream.*` tunables (switch + floor at start, the rest live), the static scene's demand, reveal hold | exact (headless): a cluster in view promotes, one behind wants nothing; preset start values |
 | S4d | Lab level `texture-stream-lab` (level charts at distances, budget key) | headless: the scene loads and streams; **visual check TX-3**; perf entry |
 
 **T1 as built** (2026-11-11): `ktx2_out::{BlockFormat, write_ktx2, level_len}`, `cook` (`Role`, `format_for`, mip chains,
 `encode_bc4/bc5`, `cook_levels`); detail and the T1 plan: `archive/textures-history.md`.
 
-**T2 as built** (2026-11-11): `sf_texture::rewrap(bytes, role) -> Rewrap { Rewrapped | Cook | Skip }` (DDS via `ddsfile`, KTX2
+**T2 as built** (2026-11-11): `ol_texture::rewrap(bytes, role) -> Rewrap { Rewrapped | Cook | Skip }` (DDS via `ddsfile`, KTX2
 via `ktx2`; colour space follows the role; shipped levels unchanged, missing ones filled in the source format);
 detail: `archive/textures-history.md`.
 
-**T2b as built** (2026-11-11): `sf_texture::remap` (block-exact channel remaps, fallbacks `NotBlockExact` /
-`FormatForRole`), `rewrap_mapped`, `sf_texture::profile` (`PackProfile`); detail: `archive/textures-history.md`.
+**T2b as built** (2026-11-11): `ol_texture::remap` (block-exact channel remaps, fallbacks `NotBlockExact` /
+`FormatForRole`), `rewrap_mapped`, `ol_texture::profile` (`PackProfile`); detail: `archive/textures-history.md`.
 
 **T3 as built** (2026-11-11): `texture.cook` + `.meta` + `.index` steps, paths in place / rewrapped / encoded / skipped,
 one `CookedTextureLayer`, bake line `texture.cook:`; detail: `archive/textures-history.md`.
 
 **T4 as built** (2026-11-11, three parts): bake-side companions (`mw_bake::cook::normal_companion`, BC5 / rewrapped
 linear with the profile's Y flip, `cooked/texture_normals.postcard`), the runtime material (`cooked_material_with`), and
-MikkTSpace tangents in `mesh.cook`/`mesh.rest`/`mesh.rig` (adapter hook `sf_model::steps::TangentRule`, `.sfmesh` v4).
-Actors (sf_character assembly) don't carry tangents yet. Detail: `archive/textures-history.md` "T4".
+MikkTSpace tangents in `mesh.cook`/`mesh.rest`/`mesh.rig` (adapter hook `ol_model::steps::TangentRule`, `.sfmesh` v4).
+Actors (ol_character assembly) don't carry tangents yet. Detail: `archive/textures-history.md` "T4".
 
 **T4d as built** (2026-11-13, tx-pom; checks in §7 item 4). Bake: `mw_bake::cook::plan_normals` gives a winning
 normal companion whose own source's profile reads it as `NormalHeight` (`_nh`, or a mod's alias of it) a `DepthJob`
@@ -289,7 +289,7 @@ maps on the same UVs; both packs author for that shader, so no per-pack value; B
 puts the polygon at depth 0 (the top), so a 0.5-neutral height sinks the mean surface by 0.02 UV (OpenMW centres it
 with its −0.02 bias; Bevy has no bias input: accepted, `height_neutral` stays unused). Matclass: an `Occlusion`
 depth map folds into its class (data only); `Relief` is a `Split::DepthMap` (key bit), and these materials already
-split on `NormalMap`, so High adds no class. `sf_world_bevy::fade` waits for the depth map too. Switch:
+split on `NormalMap`, so High adds no class. `ol_world_bevy::fade` waits for the depth map too. Switch:
 `--off parallax`, console `flip parallax`, F1 "Textures" line, texture lab key **L** (P is the clock pause
 everywhere); `MaterialMaps.parallax` strips `depth_map` and resets scale / method / layers to Bevy's defaults (the
 key matches a material without a companion), restores them exactly. Lab panel: `depth: <file> <image> bound
@@ -306,7 +306,7 @@ street where only `_nh` statics march. Not in: actors and terrain (T-POM, L2), d
 
 **T5 checks** (2026-11-13). Bevy: no terrain layer system; `StandardMaterial` reads +Y-up normals with bitangent
 `w·cross(N, T)`, and Bevy's `generate_tangents` negates MikkTSpace's sign (`bevy_mesh` `mikktspace.rs:126`), so the
-bitangent is −dP/dv: an image's top on top-left-origin UVs. Crates: none fits (our terrain is `sf_terrain`). Industry:
+bitangent is −dP/dv: an image's top on top-left-origin UVs. Crates: none fits (our terrain is `ol_terrain`). Industry:
 UE Landscape layers blend full material attributes (base colour, normal, roughness) per layer; Unity `TerrainLayer`
 carries diffuse + normal map + mask map (metal, AO, height, smoothness); Frostbite and Decima terrain layers carry
 albedo, normal and roughness per material; OpenMW terrain reads `_n`/`_nh` and `_diffusespec`. All bind a normal and a
@@ -316,7 +316,7 @@ roughness source per layer, which T5 does.
 `normal_companion`) and ARM (cook's `orm_companion`, else a `TerrainAlbedoRoughness` rule: `_diffusespec` alpha) with
 the companion's own source profile; `Convert` (normal: layout + Y flip; ORM: layout; `openmw` `_spec`:
 `specular_to_orm`; `_diffusespec`: roughness = A) runs in `LayerSource::decode`, which now takes the `LayerFile` role.
-`sf_terrain::bake::normal_to_array_frame` turns canonical +Y-up normals into the arrays' +V frame (G complemented, Z
+`ol_terrain::bake::normal_to_array_frame` turns canonical +Y-up normals into the arrays' +V frame (G complemented, Z
 rebuilt) before `mip_chain`; `terrain.layers` v3. Net: a DirectX `_n` lands in the array with its shipped green.
 Tests: `bake_tests::layer_normals_shade_the_relief_the_albedo_shows` (height ramp → canonical map → array → CPU mirror
 of `surface.wesl` = the relief's geometric normal), `world::layer_maps::tests` (DX `_n`, per-source profile +
@@ -331,7 +331,7 @@ streaming, so a budget stands in until residency. Formats: albedo + height **BC7
 measured 1.8x slower per layer, bake budget; statics keep Basic), normal X/Y **BC5** (UE's normal-map format; Z
 rebuilt), AO + roughness **BC5** (two independent channels; BC7 would share endpoints with no gain at the same 1 B/texel,
 and BC5 encodes ~100x faster). Cost: 3 fetches per projection instead of 2 (top-down ≤ 4 layers: 8 → 12, steep
-triplanar ≤ 36), each ~2.7x smaller (8 → 3 B per texel over the three arrays). `sf_terrain`: `encode_layer` (mip chain
+triplanar ≤ 36), each ~2.7x smaller (8 → 3 B per texel over the three arrays). `ol_terrain`: `encode_layer` (mip chain
 then strips of 16 block rows in parallel; a 1×1 default is one block repeated), `LayerArrays` FORMAT 3 (three
 arrays, 16-byte blocks, shared offsets; `level_len`, `slice_len`, `gpu_bytes`), `LayerCap { max_edge, budget }`
 (`skip`: top levels dropped, never below 4²), `from_bytes_capped` / `BakedTerrain::layers_capped` (borrowed decode,
@@ -339,25 +339,25 @@ copies only kept levels), `LayerInfo::source_edge` (table FORMAT 2, step v3): ed
 source))`; `terrain.layers` v4; `mw_bake` `LAYER_ARRAY_SIZE` 2048. Runtime: `TerrainSettings::layer_cap` (game:
 preset cap, plus `DEFAULT_LAYER_BUDGET` 1 GiB unless uncapped), `LAYER_ARRAY_FORMATS`, binding 113
 `ao_roughness_array`, log `terrain layers: N x S², X MiB (L levels)`; no BC: error + flat defaults. Measured (16
-threads; `mw_bake` `terrain_layers_real_install`, `sf_terrain` `layer_encode_time`): 142 layers; vanilla sources →
+threads; `mw_bake` `terrain_layers_real_install`, `ol_terrain` `layer_encode_time`): 142 layers; vanilla sources →
 256² arrays, 35.5 MiB, 0.8 s; all 142 at 2048² 63 s (albedo BC7 dominates; normal/ARM BC5 add little: synthetic
 0.33-0.52 s/layer with all three maps). Memory at 2048² bake: Low 512² 142 MiB, Medium 1024² 568 MiB, High 1024² 568
 MiB (budget), Ultra 2048² 2272 MiB (was RGBA8 256² 95 MiB). Known cost: the 2048² product is 2.2 GB on disk and read
 whole at load (split by level band if load time shows). Tests exact: `bake_tests::{layer_arrays_are_block_compressed_
 full_chains, missing_maps_keep_their_defaults, bc5_layer_normals_shade_the_relief_the_albedo_shows, layer_cap_drops_
-exactly_the_top_levels}`, `sf_terrain_bevy` `layer_arrays_upload_block_compressed`. Visual check TX-2.
+exactly_the_top_levels}`, `ol_terrain_bevy` `layer_arrays_upload_block_compressed`. Visual check TX-2.
 
-**S1 as built** (2026-11-13): `sf_texture::level_cap` (Bevy-free): `Layout::parse` (header + level index), `plan(cap)`
+**S1 as built** (2026-11-13): `ol_texture::level_cap` (Bevy-free): `Layout::parse` (header + level index), `plan(cap)`
 (`first_level`: first level whose larger side ≤ cap, never past the last, backed off toward 0 until both sides are whole
 texel blocks, from the DFD of the `vkFormat`; served whole: `VK_FORMAT_UNDEFINED`, `BasisLZ`, 3D, `levelCount` 0), `trim`
 (header size/level count and level index rewritten, DFD/KVD/SGD and kept level bytes copied, levels re-aligned to
-`lcm(4, block bytes)`), `cap_ktx2`. `sf_texture_bevy` (new crate): `CappedKtx2Loader` for `.ktx2` (Settings =
+`lcm(4, block bytes)`), `cap_ktx2`. `ol_texture_bevy` (new crate): `CappedKtx2Loader` for `.ktx2` (Settings =
 `ImageLoaderSettings`, so callers are unchanged) reads the header and index, then only the prefix the kept levels need,
 trims, and passes the bytes to Bevy's own `ImageLoader` (sRGB from the settings as before, sampler, usages, zstd);
 `TextureCapPlugin { cap }` preregisters it in `build`, registers it in `finish` after Bevy's (last registered wins in
 `bevy_asset` `loaders.rs` `find`); `TextureCapStats` counters (loaded, capped, uncappable, GPU bytes loaded/skipped) and the
 line `texture.cap: ...` once per settled loading burst. Game: `Quality::texture_cap`, `--texture-cap <px>` (0 = none),
-plugin in the exterior app (viewers uncapped). Tests exact (`level_cap/tests.rs`, `sf_texture_bevy/src/tests.rs`).
+plugin in the exterior app (viewers uncapped). Tests exact (`level_cap/tests.rs`, `ol_texture_bevy/src/tests.rs`).
 Known: one startup `warn!` "Duplicate AssetLoader preregistered ... ktx2": `bevy_image/ktx2` must stay on (`tonemapping_luts`
 LUTs, STBN) and Bevy 0.20 has no loader-replace API; removal path: an upstream override API (issue to file). **Deferred**:
 per-level zstd (the cook writes none; Bevy's reader already decompresses it and `trim` keeps per-level streams), DDS/TGA
@@ -368,7 +368,7 @@ uncapped (Bevy loaders; cooked layer serves KTX2 for referenced textures).
 (`bevy_render` `erased_render_asset.rs:311-329`), nothing reads `AssetEvent<Image>` for materials, and `GpuImage` keeps
 the old view only for an equal descriptor + `COPY_DST` (`gpu_image.rs:202-216`); a touched material's `prepare_material`
 sees the changed view, frees and reallocates its binding (`material_bind_groups.rs:1136-1169, 2796-2810`).
-`sf_texture_bevy::rebind`: `ImageRebindPlugin<M>` (any `Asset` whose image fields are `#[dependency]`, read through
+`ol_texture_bevy::rebind`: `ImageRebindPlugin<M>` (any `Asset` whose image fields are `#[dependency]`, read through
 `VisitAssetDependencies`; `StandardMaterial` yes, 0.20 `ExtendedMaterial` no: it doesn't visit `base`) keeps
 `ImageUsers<M>` (image -> materials, material -> distinct images) from `AssetEvent<M>` (`Added`/`Modified` re-read,
 `Removed` drops), and on `AssetEvent<Image>::Modified` touches (`get_mut` + `into_inner`) each user once per frame
@@ -376,17 +376,17 @@ sees the changed view, frees and reallocates its binding (`material_bind_groups.
 it too; a replacement already emits `Modified`). Runs in `PostUpdate` after `AssetEventSystems`, so the material
 rebinds one frame after the image (Bevy's per-type `asset_events` are `pub(crate)`); for that frame the old bind group
 keeps the old view and texture alive (no `destroy`), never an invalid binding. Static scene: no new hook, the touch is a
-material `Modified`, which `sf_scene_bevy` `slabs.rs` `invalidate_chain_slabs` already re-asks (risk §10). Counters
+material `Modified`, which `ol_scene_bevy` `slabs.rs` `invalidate_chain_slabs` already re-asks (risk §10). Counters
 `ImageRebindStats` (images replaced, materials touched), line `texture.rebind: N images replaced, M materials touched`
 once per settled burst. Game: plugin for `StandardMaterial` in the exterior app. Tests exact
-(`sf_texture_bevy/src/rebind_tests.rs`: exactly the users touched, once each; two slots / two events -> one touch;
+(`ol_texture_bevy/src/rebind_tests.rs`: exactly the users touched, once each; two slots / two events -> one touch;
 removal and edits move the index). For S3: replace under the handle with `Assets::insert` (that is the `Modified`); a
 descriptor-equal update with `COPY_DST` reuses the view (the touch then takes the data-only fast path); other material
 types need their own `ImageRebindPlugin<M>` and `#[dependency]` image fields.
 
-**S3a** (2026-11-13): the `sf_texture::residency` planner, deleted at S4a (2026-11-30); as built: `archive/textures-history.md`.
+**S3a** (2026-11-13): the `ol_texture::residency` planner, deleted at S4a (2026-11-30); as built: `archive/textures-history.md`.
 
-**S4 as built** (2026-11-30, branch `wt/texstream`). S4a: `sf_texture::stream` = `residency` (floor rule, `Residency`
+**S4 as built** (2026-11-30, branch `wt/texstream`). S4a: `ol_texture::stream` = `residency` (floor rule, `Residency`
 with the S1 cap as `finest`, level copies), `budget` (`derive_budget`, `BudgetPolicy`), `registry` (`StreamRegistry`:
 `apply_wanted` with the budget pass, `EvictionCursor`, `FundingPool`, promotion requests / reads / landing, demotion
 queue, counters), `wanted` (`wanted_level`, `merge_wanted`, `uv_texel_density`, `bounding_sphere`), `settle` (the
@@ -397,7 +397,7 @@ queue, counters), `wanted` (`wanted_level`, `merge_wanted`, `uv_texel_density`, 
 `want_mesh_draws::<M>`, `stream_step` (budget, wanted pass, reads, changes → data-less image + `GpuLevelJob`);
 `stream_gpu` keeps the old texture across `prepare_assets::<GpuImage>` and copies / writes after it. S4c:
 `texture.stream.enabled` + `floor_px` read at start (`quality_presets::start_values`), the rest bound live to
-`TextureStreamSettings`; `exterior.rs` adds the plugin when on; `sf_scene_bevy::texture_demand` (`DemandAsset` loader on
+`TextureStreamSettings`; `exterior.rs` adds the plugin when on; `ol_scene_bevy::texture_demand` (`DemandAsset` loader on
 `baked://`, `.sftd`; `want_scene_demand`: clusters in a view's frustum, the space's frame offset, ids by path stem;
 `hold_reveal_for_promotions`). S4d: `mw_exterior_bevy/src/level/texture_stream_lab.rs` + `levels/texture-stream-lab.ron`
 (test-levels.md "Texture-stream lab"): 16 unlit 4 m `Mesh3d` panels at 3-200 m, each its own 4096² BC1 `chart` (tinted +
@@ -409,10 +409,10 @@ B halves the room above the floors (`texture.stream.budget_mib` at the console l
 Headless `level::texture_stream_lab::tests`. Gaps: the render-world copy has not run on a GPU yet (TX-3 is its first
 check); VFS reads are whole-file (BG-117); the lab's perf entry needs an owner run.
 
-**S3b as built** (2026-11-13, tx-s3b). UV density: `sf_model::uv_density` (UE's mesh UV density, `FUVDensityAccumulator`:
+**S3b as built** (2026-11-13, tx-s3b). UV density: `ol_model::uv_density` (UE's mesh UV density, `FUVDensityAccumulator`:
 per LOD0 triangle `d = sqrt(A / a)` m per UV weighted by `sqrt(A)`, lowest and highest 10 % of the weight dropped, `ρ = 1/d`;
 areas ≤ 1e-8 ignored, no valid triangle = `None`), one value per material, step `mesh.uv_density` reading `mesh.cook`
-(rule version in its key, so a rule change never re-cooks meshes). Demand: `sf_scene::demand` product `texture.demand`
+(rule version in its key, so a rule change never re-cooks meshes). Demand: `ol_scene::demand` product `texture.demand`
 per streaming cell (subject as `scene.cells`; magic `SFTD`, format 1): clusters (cell-relative sphere, radius ≤ 16 m; a
 larger single placement is its own cluster) each with its textures by id and their densest ρ. Ids: FNV-1a 64 of the VFS
 path without extension (bake hashes the material's reference, runtime the loaded `.ktx2`, same id). Clustering rule 1:

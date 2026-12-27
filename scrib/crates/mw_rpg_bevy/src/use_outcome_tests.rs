@@ -6,14 +6,14 @@ use std::time::Duration;
 use bevy_app::Last;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use mw_game_core::player::PlayerCharacter;
-use sf_interaction_bevy::sf_interaction::data::{ObjectFacts, Vocabulary, register_kinds};
-use sf_interaction_bevy::sf_interaction::{Frame, UserKey};
-use sf_interaction_bevy::{ActivateCommand, IndexChange, InteractionPlugin, Resolved, ScriptActivate, rebuild_interaction_data};
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_script_bevy::ScriptsPlugin;
-use sf_script_bevy::sf_script::Handle;
-use sf_stats_bevy::Stats;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_interaction_bevy::ol_interaction::data::{ObjectFacts, Vocabulary, register_kinds};
+use ol_interaction_bevy::ol_interaction::{Frame, UserKey};
+use ol_interaction_bevy::{ActivateCommand, IndexChange, InteractionPlugin, Resolved, ScriptActivate, rebuild_interaction_data};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_script_bevy::ScriptsPlugin;
+use ol_script_bevy::ol_script::Handle;
+use ol_stats_bevy::Stats;
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use super::*;
 use crate::effects::test_records::{MISC_ITEM, RESTORE_HEALTH_POTION, spell_db};
@@ -81,10 +81,10 @@ fn app() -> App {
     let db = spell_db(&[]);
     crate::stats::add(&mut app, Some(db.clone()));
     app.insert_resource(Rpg::new(db.clone()).expect("rpg host")).insert_resource(ItemRecords(db));
-    let en: sf_ui::LanguageIdentifier = "en".parse().unwrap();
-    let words = |id: &str, text: String| sf_ui::L10nSource { mod_id: id.into(), locale: en.clone(), path: format!("l10n/en/{id}.ftl"), text };
-    let shipped = words("bevyrrowind", mw_base::GAME.text("l10n/en/bevyrrowind.ftl"));
-    let (localizer, issues) = sf_ui::Localizer::build(std::slice::from_ref(&en), &[shipped, words("made_up", WORDS.into())], false);
+    let en: ol_ui::LanguageIdentifier = "en".parse().unwrap();
+    let words = |id: &str, text: String| ol_ui::L10nSource { mod_id: id.into(), locale: en.clone(), path: format!("l10n/en/{id}.ftl"), text };
+    let shipped = words("scrib", mw_base::GAME.text("l10n/en/scrib.ftl"));
+    let (localizer, issues) = ol_ui::Localizer::build(std::slice::from_ref(&en), &[shipped, words("made_up", WORDS.into())], false);
     assert!(issues.is_empty(), "{issues:?}");
     app.insert_resource(UiLocalizer(localizer));
     let mut cues = AudioCues::default();
@@ -330,8 +330,8 @@ fn a_held_use_is_a_loop_at_the_object_until_it_is_over() {
     use bevy_ecs::hierarchy::ChildOf;
     use bevy_math::Vec3;
     use bevy_transform::prelude::Transform;
-    use sf_audio_bevy::{LoopEmitter, Voice};
-    use sf_interaction_bevy::InteractionUser;
+    use ol_audio_bevy::{LoopEmitter, Voice};
+    use ol_interaction_bevy::InteractionUser;
 
     let mut app = app();
     app.world_mut().spawn(InteractionUser { user: UserKey::Player(HOST_KEY), actor: PLAYER, priority: 200, tags: [].into_iter().collect() });
@@ -349,7 +349,7 @@ fn a_held_use_is_a_loop_at_the_object_until_it_is_over() {
     assert_eq!(all.len(), 1);
     let (e, cue, at) = all[0].clone();
     assert_eq!((cue, at), (RecordId::new("splash"), Vec3::new(4.0, 1.0, 5.0)));
-    let voice = Voice { sound: RecordId::new("splash"), bus: sf_audio_bevy::sf_audio::Bus::Sfx, base: 1.0, level: 1.0, target: 1.0, looping: true };
+    let voice = Voice { sound: RecordId::new("splash"), bus: ol_audio_bevy::ol_audio::Bus::Sfx, base: 1.0, level: 1.0, target: 1.0, looping: true };
     let voice = app.world_mut().spawn((voice, ChildOf(e))).id();
     app.insert_resource(WorldOrigin::new(None, IVec3::ZERO));
     app.update();
@@ -364,7 +364,7 @@ fn a_held_use_is_a_loop_at_the_object_until_it_is_over() {
     // Left with the world, with no voice yet.
     use_it(&mut app, "hum");
     assert_eq!(emitters(&mut app).len(), 1);
-    sf_interaction_bevy::forget_world(app.world_mut());
+    ol_interaction_bevy::forget_world(app.world_mut());
     app.update();
     assert!(emitters(&mut app).is_empty());
 }

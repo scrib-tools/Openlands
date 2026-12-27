@@ -1,14 +1,14 @@
 # Textures: Morrowind adapter
 
-> Status 2026-11-11: **design**; T0 packs census done, T2b remaps + pack profiles built (§7). Framework spec: `superfargoth/docs/specs/textures.md` (roles, cook, residency,
-> slices T0-T8, S1-S4). Research: `superfargoth/docs/research/texture-compression-streaming-2026-11-11.md`.
+> Status 2026-11-11: **design**; T0 packs census done, T2b remaps + pack profiles built (§7). Framework spec: `openlands/docs/specs/textures.md` (roles, cook, residency,
+> slices T0-T8, S1-S4). Research: `openlands/docs/research/texture-compression-streaming-2026-11-11.md`.
 > This file holds only what is Morrowind's: role mapping, companion names, conventions, the de-light rule, and the
-> PBR pack census (§7; evidence in `superfargoth/docs/research/pbr-packs-census-2026-11-11.md`).
+> PBR pack census (§7; evidence in `openlands/docs/research/pbr-packs-census-2026-11-11.md`).
 
 ## 1. Roles from `texture.roles`
 
 `mw_bake::delight::roles_of` already lists every NIF texture slot with its `Role` (`delight.rs:72-146`). The cook
-maps them to `sf_texture::cook::Role`:
+maps them to `ol_texture::cook::Role`:
 
 | `mw_bake::delight::Role` | Cook role | Note |
 |---|---|---|
@@ -18,7 +18,7 @@ maps them to `sf_texture::cook::Role`:
 | `Detail` (detail/dark/decal slots) | `Color` | Morrowind's decal slots blend in sRGB |
 | `Effect`, `Translucent` | `Color { alpha: Blend }` | particles, glass |
 | sky (`is_sky_or_ui` sky names) | `Color` | |
-| UI, splash, cursors, `Icons/`, `Bookart/` | `Ui` (untouched) | sampled 1:1 by `sf_ui` |
+| UI, splash, cursors, `Icons/`, `Bookart/` | `Ui` (untouched) | sampled 1:1 by `ol_ui` |
 | `_n` companion | `Normal { source_y: Down }` | §2 |
 | `_nh` companion | `NormalHeight` (normal + Bevy `depth_map`) | §7; `_nh` wins over `_n` (OpenMW order) |
 | `_spec` | `Packed` (glTF ORM after an R↔B swap) | §7: R metal, G roughness, B AO, A 1 − subsurface (`wareya-pbr`); `openmw` sources: specular map converted to ORM, §10 |
@@ -54,9 +54,9 @@ mapping); otherwise de-light as usual. T4 changes `Skip::Companion` accordingly 
 
 | Slice | Files |
 |---|---|
-| T0 census | `bevyrrowind/crates/mw_bake/src/census.rs` (texture pass beside the NIF census) |
-| T3 cook | NEW `bevyrrowind/crates/mw_bake/src/cook.rs` (steps `texture.cook`, `texture.cook.index`), `mw_bake/src/delight.rs` (`DelightLayer` → `CookedTextureLayer` serving both indices, de-light first), `mw_boot_bevy::bake` (call order: after de-light) |
-| T4 normals | `bevyrrowind/crates/mw_assets/src/lib.rs` (`Surface` gains `normal_texture`; `to_material` sets `normal_map_texture` with a linear clamped/repeat sampler), `mw_bake` `mesh.cook` adapter (tangents iff the material has a normal companion; `bake-mesh-cook.md`), `delight.rs` (§3) |
+| T0 census | `scrib/crates/mw_bake/src/census.rs` (texture pass beside the NIF census) |
+| T3 cook | NEW `scrib/crates/mw_bake/src/cook.rs` (steps `texture.cook`, `texture.cook.index`), `mw_bake/src/delight.rs` (`DelightLayer` → `CookedTextureLayer` serving both indices, de-light first), `mw_boot_bevy::bake` (call order: after de-light) |
+| T4 normals | `scrib/crates/mw_assets/src/lib.rs` (`Surface` gains `normal_texture`; `to_material` sets `normal_map_texture` with a linear clamped/repeat sampler), `mw_bake` `mesh.cook` adapter (tangents iff the material has a normal companion; `bake-mesh-cook.md`), `delight.rs` (§3) |
 | T5 terrain | `world-adapter.md` `TerrainLayer` mapping: `normal = companion of the LTEX texture` |
 
 ## 5. Numbers (to fill from T0)
@@ -80,7 +80,7 @@ Packs: MVR PBR v2 Beta (Nexus 57592, 10 769 DDS, 13.0 GB), Tamrielic PBR West Ga
 Parallax Replacement v1.2 (58303, an OpenMW 0.51 POM shader: technique reference only, no licence notice, no code
 ported). They target Wareya's PBR shaders for OpenMW (github.com/wareya/OpenMW-PBR, GPL-3.0, `cab24e7a`); the
 channel layout below is that shader's (`lighting_pbr.glsl` `specMapToPBR`, `terrain.frag`) and the pixel statistics
-confirm it. Method, per-suffix tables and evidence: `superfargoth/docs/research/pbr-packs-census-2026-11-11.md`.
+confirm it. Method, per-suffix tables and evidence: `openlands/docs/research/pbr-packs-census-2026-11-11.md`.
 
 | Suffix | Role | Channels (as shipped) | Bevy `StandardMaterial` slot | Cook path |
 |---|---|---|---|---|
@@ -108,7 +108,7 @@ luminance agrees (41/43). Height: alpha, white = high (the R correlation's sign)
 sample = **neutral 0.5** (the POM shader's `PARALLAX_NEUTRAL 0.5`). Roughness, not smoothness: wood 255, metal trim
 150-200, matching `PBR_MAT_ROUGHNESS_INVERTED 0`. Not OpenMW's vanilla `_spec` (RGB colour + A shininess).
 
-**Block-exact remaps** (T2b, **built 2026-11-11**: `sf_texture::remap` + `profile`; profile instances `openmw` (default) and
+**Block-exact remaps** (T2b, **built 2026-11-11**: `ol_texture::remap` + `profile`; profile instances `openmw` (default) and
 `wareya-pbr` in `mw_bake/data/texture_profiles.ron`, read by `mw_bake::texture_profiles`; BC7 Y flip falls back to
 decode + cook, see textures.md "T2b as built"): BC1/BC3 colour endpoints store R and B
 at 5 bits each and G at 6, and the palette is per channel, so swapping R and B or complementing G (`g → 63 − g`,
@@ -158,7 +158,7 @@ pack profile (§7), chosen by data; the framework still names no pack.
 **Reuse check.** Bevy 0.20 has nothing per pack: `bevy_image` `ImageLoaderSettings` (`image_loader.rs:134`) is
 per asset (`format`, `texture_format`, `is_srgb`, `sampler`, `array_layout`), with no green flip, suffix or
 companion notion, and our bake serves cooked KTX2 anyway. Crates: none (a profile is a few lines of data;
-`sf_texture::PackProfile` already models it).
+`ol_texture::PackProfile` already models it).
 
 **Industry comparison.** UE5: per texture asset, "Flip Green Channel" plus compression setting `Normalmap` (BC5),
 set by the importer (often from a `_N` suffix rule in import presets). Unity: per texture importer "Texture Type:
@@ -170,7 +170,7 @@ global patterns are the weakest form (one convention for every pack). Ours: per-
 UE's import-preset model applied to mod folders.
 
 **Design** (`mw_bake/src/texture_profiles.rs` `TextureSources`):
-- **Choosing a profile.** A mod's `mod.toml` `[texture]` (`sf_mods::TextureSection`): `profile = "<name>"` (a name
+- **Choosing a profile.** A mod's `mod.toml` `[texture]` (`ol_mods::TextureSection`): `profile = "<name>"` (a name
   from `data/texture_profiles.ron`), `normal_y = "up" | "down"` overriding the profile's, `suffixes = { "_normal" =
   "_n" }` renaming a companion (the pack's suffix follows that profile rule's role and layout, looked up right after
   it). Manifest-less sources (loose `Data Files`, the ini archives, the builtin mod: all synthesized by `mw_mods`)
@@ -200,7 +200,7 @@ UE's import-preset model applied to mod folders.
 ## 9. Source formats (TS-1b, 2026-11-13)
 
 What the bake reads from any source (a BSA, the loose `Data Files`, a mod folder: one VFS). Two readers:
-`sf_texture::rewrap` (block-compressed files, kept as shipped; textures.md §5) and `mw_bake::textures::decode_rgba`
+`ol_texture::rewrap` (block-compressed files, kept as shipped; textures.md §5) and `mw_bake::textures::decode_rgba`
 (everything the cook's decode path, de-light, terrain and far bakes decode). The decoder reads every format the rewrap
 reads, so a block file the rewrap can't keep (a BC7 normal whose Y can't be flipped on the blocks, BC4/BC5 used as
 colour) cooks instead of being `Undecodable`, as it was until TS-1b for BC4/BC5/BC7 and any KTX2.
@@ -209,7 +209,7 @@ colour) cooks instead of being `Undecodable`, as it was until TS-1b for BC4/BC5/
 uncompressed DDS (`X8R8G8B8`, `R5G6B5`, `A1R5G5B5`, `A4R4G4B4`, `R8G8B8`) and maps `L8`/`A8L8`/`L16` to integer
 formats, so a file the bake doesn't cook often can't load raw either: decode everything we can. `ddsfile` 0.6 parses
 headers, but drops `DDPF_PALETTEINDEXED8` and matches a fixed mask list (and writes luminance as `DDPF_RGB`): legacy
-masks are read from the raw header. `ktx2` 0.5: header and levels. Blocks: `sf_texture::decode_level` (`texpresso`
+masks are read from the raw header. `ktx2` 0.5: header and levels. Blocks: `ol_texture::decode_level` (`texpresso`
 BC1-BC5, `block_compression` BC7). `image` 0.25: TGA (RLE, colour-mapped, greyscale), BMP (palettized, RLE), PNG.
 JPEG: no decoder in the tree, and `image`'s `jpeg` feature changes Bevy's feature closure (a workspace rebuild +
 hakari); Bevy's loader has no `jpeg` either: deferred to the crate-update batch.
@@ -289,4 +289,4 @@ shininess (`objects.frag`: `shininess = specTex.a * 255.0`, Blinn-Phong); `[Shad
 **Numbers.** Exact roughness at A = 0, 2, 14, 126, 255: 255, 214, 152, 90, 76 (`r` 1.0 … 0.297). MVR `_spec`: 3 390
 files, all → BC1 by rewrap (cost: IO, §7 budget); TPBR BC7 → BC7 by field swap. Converted vanilla spec: decode + BC1
 encode (ISPC, cheap; no census of such packs yet). Tests: `mw_bake/src/cook/tests.rs` (`plan_orms_…`, `orm_companions_…`,
-`level0_metal_…`), `sf_texture` `profile/tests.rs`, `remap/tests.rs`, `cook/tests.rs`, `mw_assets/src/cooked.rs`.
+`level0_metal_…`), `ol_texture` `profile/tests.rs`, `remap/tests.rs`, `cook/tests.rs`, `mw_assets/src/cooked.rs`.

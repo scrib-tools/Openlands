@@ -4,7 +4,7 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
+use ol_records::RecordId;
 use smallvec::SmallVec;
 
 use crate::table::{Rebase, Role, Slot, StatIdx, StatKind, StatTable};

@@ -2,7 +2,7 @@
 //! fetch (walk to the prop, `Pick`), carry (walk to the place or the recipient, slower: the prop's carry class),
 //! deliver (`Place` on a spot, or `Give` to the recipient). Bevy-free and exact; the host (the walker,
 //! `mw_walkers_bevy::errand`) feeds one [`ErrandInput`] per step and carries out the [`ErrandGoal`]: the walks,
-//! the hold and let-go of the one physics link, the spot search (`sf_interaction::pick_spot`), the hand-over.
+//! the hold and let-go of the one physics link, the spot search (`ol_interaction::pick_spot`), the hand-over.
 //!
 //! **Canonical technique:** a smart-object errand as a fixed operator chain (UE5 Smart Objects' find, claim,
 //! move, use; The Sims' "carry the plate to the sink"), each operator checking its precondition every step

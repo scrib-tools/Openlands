@@ -1,13 +1,13 @@
-//! The looks of snow, ash and moss for `sf_surface_bevy`'s layer array: the records `mw_weather::cover` picks, their pictures read from
-//! the content or drawn from noise ([`sf_surface_bevy::sf_surface::cover::DrawnLook`]); again when a dev build's records are saved.
+//! The looks of snow, ash and moss for `ol_surface_bevy`'s layer array: the records `mw_weather::cover` picks, their pictures read from
+//! the content or drawn from noise ([`ol_surface_bevy::ol_surface::cover::DrawnLook`]); again when a dev build's records are saved.
 
 use bevy::log::warn;
 use bevy::prelude::*;
 use mw_assets::SharedVfs;
 use mw_boot_bevy::hot_reload::{LiveRecords, RecordsChanged};
-use sf_surface_bevy::CoverLayers;
-use sf_surface_bevy::cover::{COVER_SIZE, CoverChannel, CoverSource, LayerImage, SurfaceLayer};
-use sf_vfs::Vfs;
+use ol_surface_bevy::CoverLayers;
+use ol_surface_bevy::cover::{COVER_SIZE, CoverChannel, CoverSource, LayerImage, SurfaceLayer};
+use ol_vfs::Vfs;
 
 /// The record of each channel, none where nothing is picked.
 type Picked = [Option<SurfaceLayer>; CoverChannel::COUNT];
@@ -38,7 +38,7 @@ fn look(vfs: &Vfs, layer: &SurfaceLayer) -> Option<CoverSource> {
 }
 
 fn decode(vfs: &Vfs, path: &str) -> Option<LayerImage> {
-    let p = sf_vfs::VfsPath::new(path).ok()?;
+    let p = ol_vfs::VfsPath::new(path).ok()?;
     let (resolved, _) = vfs.resolve_preferring(&p, &["dds"])?;
     let bytes = vfs.read(&resolved).ok()?;
     match mw_bake::textures::decode_rgba(resolved.as_str(), &bytes) {

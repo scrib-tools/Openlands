@@ -8,7 +8,7 @@ use mw_anim::{Animation, rig};
 use mw_graphs::sim::Sim;
 use mw_graphs::{AnimSet, HUMANOID_SETS, Template};
 use mw_install::MorrowindInstall;
-use sf_vfs::{Vfs, VfsPath};
+use ol_vfs::{Vfs, VfsPath};
 
 const DT: f32 = 1.0 / 60.0;
 

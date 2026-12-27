@@ -1,6 +1,6 @@
 //! J6 (`water-seams.md` "5. Query", "Design 5"): the CPU query across the joins and underwater, in one headless
 //! GPU run of a synthetic coast. A lake at the top of a 1:... slope drains down a 12 m river solved by the water
-//! network (`sf_water::network`); the river crosses the inland rim of a pinned 72 m shore window whose held rim
+//! network (`ol_water::network`); the river crosses the inland rim of a pinned 72 m shore window whose held rim
 //! targets are the network's rest level and current (J2-J3); the window holds the last 26 m of river, the mouth and
 //! the sea, and its readback (`ShoreSurface`, B1) is the query's `SimSurface` (S3c); outside the window the network
 //! answers upstream and the sea body downstream. A swimmer walks the whole path at 1 m/s (60 Hz): the surface height
@@ -16,16 +16,16 @@ use std::borrow::Cow;
 use std::sync::Arc;
 
 use glam::{DVec2, IVec3, Quat, Vec2};
-use sf_coords::WorldPos;
-use sf_shore::{CLEAR, Outside, RimTargets, ShoreFrame, ShorePlacement, ShoreSetup, ShoreSettings, SolidMap};
-use sf_tunables::Tunables;
-use sf_water::network::{Area, Inflow, Network, NetworkInput, NetworkSettings, Outlet};
-use sf_water::waterline::{Drive, drive};
-use sf_water::{
+use ol_coords::WorldPos;
+use ol_shore::{CLEAR, Outside, RimTargets, ShoreFrame, ShorePlacement, ShoreSetup, ShoreSettings, SolidMap};
+use ol_tunables::Tunables;
+use ol_water::network::{Area, Inflow, Network, NetworkInput, NetworkSettings, Outlet};
+use ol_water::waterline::{Drive, drive};
+use ol_water::{
     CameraMedium, MediumState, NearPlane, RecordId, SimSurface, WaterBody, WaterKind, WaterShape, WaveTerms, WorldspaceId, WorldspaceWater,
 };
-use sf_water_bevy::{LevelMapFrame, MAX_LEVELS, uniform_for};
-use sf_world::Worldspace;
+use ol_water_bevy::{LevelMapFrame, MAX_LEVELS, uniform_for};
+use ol_world::Worldspace;
 use wgpu::util::DeviceExt as _;
 
 use crate::gpu_tests::{CELLS, Sim};
@@ -37,7 +37,7 @@ const HALF_W: f64 = 6.0;
 pub(crate) const WINDOW_AT: f32 = -10.0;
 const WINDOW_SIDE: f32 = 72.0;
 
-/// The shore's `rise` (`sf_level::LandShape::Course`): a parabola into the bank's slope.
+/// The shore's `rise` (`ol_level::LandShape::Course`): a parabola into the bank's slope.
 fn rise(d: f64, half: f64, bank: f64) -> f64 {
     if d < half {
         bank * d * d / (2.0 * half)
@@ -92,7 +92,7 @@ pub(crate) fn coast_grid_at(cells: u32, seaward: Vec2, at: Vec2) -> ShoreSetup {
             bed[j as usize * n + i as usize] = terrain(f64::from(w.x), f64::from(w.y)) as f32;
         }
     }
-    let clear: Vec<u16> = CLEAR.iter().map(|v| sf_shore::solids::f16_bits(*v)).collect();
+    let clear: Vec<u16> = CLEAR.iter().map(|v| ol_shore::solids::f16_bits(*v)).collect();
     let solids = SolidMap { cells, pixels: clear.iter().copied().cycle().take(n * n * 4).collect() };
     let mut setup = ShoreSetup {
         frame,
@@ -175,7 +175,7 @@ pub(crate) fn texel_at(map: &[u8], level: u32, i: u32, j: u32, as_f32: bool) -> 
     if as_f32 {
         std::array::from_fn(|k| f32::from_le_bytes(map[o + 4 * k..o + 4 * k + 4].try_into().expect("4")))
     } else {
-        std::array::from_fn(|k| sf_shore::f16_to_f32(u16::from_le_bytes(map[o + 2 * k..o + 2 * k + 2].try_into().expect("2"))))
+        std::array::from_fn(|k| ol_shore::f16_to_f32(u16::from_le_bytes(map[o + 2 * k..o + 2 * k + 2].try_into().expect("2"))))
     }
 }
 
@@ -235,7 +235,7 @@ fn the_query_and_the_underwater_views_cross_the_joins_and_match_the_map_readback
 
     // 1. A swimmer along the river centreline from the lake to the open sea at 1 m/s, 60 Hz.
     let mut x = LAKE_X;
-    let mut prev: Option<sf_water::WaterSample> = None;
+    let mut prev: Option<ol_water::WaterSample> = None;
     let mut kinds: Vec<WaterKind> = Vec::new();
     let mut changes = 0;
     let mut lake_speed = 0.0;
@@ -391,12 +391,12 @@ fn the_query_and_the_underwater_views_cross_the_joins_and_match_the_map_readback
 /// (72 m / 128 = 0.5625 m), over the sea default (level 0, ground -2, weight 0; flow 0, sea share 1): maps A and B
 /// read back, level 0's origin and texel size.
 fn compose_map(sim: &Sim, setup: &ShoreSetup) -> (Vec<u8>, Vec<u8>, [bevy_math::Vec4; MAX_LEVELS], f64) {
-    let layout = sf_water::LevelMapLayout { levels: MAP_LEVELS, texels: MAP_TEXELS, finest: f64::from(WINDOW_SIDE / 128.0) };
+    let layout = ol_water::LevelMapLayout { levels: MAP_LEVELS, texels: MAP_TEXELS, finest: f64::from(WINDOW_SIDE / 128.0) };
     let map_frame = LevelMapFrame { layout, eye: DVec2::new(f64::from(WINDOW_AT), 0.0), origin_cell: IVec3::ZERO, sea_level: 0.0 };
     let map_uniform = uniform_for(layout, map_frame.eye, map_frame.origin_cell, map_frame.sea_level);
     let window = crate::level_map::ShoreMapWindow { at: Vec2::new(WINDOW_AT, 0.0), ex: setup.frame.ex, ez: setup.frame.ez, domain: WINDOW_SIDE, sea_level: 0.0, fade: 1.0 };
     let window_uniform = crate::level_map::shore_level_uniform(&window, &map_frame);
-    let wgsl = crate::shader_tests::compile("sf_shore_bevy::shaders::shore_level_map", &[]).expect("shore_level_map links");
+    let wgsl = crate::shader_tests::compile("ol_shore_bevy::shaders::shore_level_map", &[]).expect("shore_level_map links");
     let module = sim.device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("shore_level_map"), source: wgpu::ShaderSource::Wgsl(Cow::Owned(wgsl.clone())) });
     let pipeline = sim.device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
         label: Some("shore_level_map"),
@@ -416,7 +416,7 @@ fn compose_map(sim: &Sim, setup: &ShoreSetup) -> (Vec<u8>, Vec<u8>, [bevy_math::
         wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(MAP_TEXELS * 16), rows_per_image: Some(MAP_TEXELS) },
         wgpu::Extent3d { width: MAP_TEXELS, height: MAP_TEXELS, depth_or_array_layers: MAP_LEVELS },
     );
-    let default_b: Vec<u8> = [0.0f32, 0.0, 0.0, 1.0].iter().flat_map(|v| sf_shore::solids::f16_bits(*v).to_le_bytes()).cycle().take(layers * 8).collect();
+    let default_b: Vec<u8> = [0.0f32, 0.0, 0.0, 1.0].iter().flat_map(|v| ol_shore::solids::f16_bits(*v).to_le_bytes()).cycle().take(layers * 8).collect();
     sim.queue.write_texture(
         wgpu::TexelCopyTextureInfo { texture: &map_b, mip_level: 0, origin: wgpu::Origin3d::ZERO, aspect: wgpu::TextureAspect::All },
         &default_b,
@@ -484,10 +484,10 @@ fn held_edge(targets: &RimTargets, bed: &[f32], cells: u32, dx: f32, band: f32) 
         for i in 1..n - 1 {
             let k = j * n + i;
             let t = targets.texel(i as u32, j as u32);
-            if t[3] as u8 != sf_shore::HELD || t[0] <= bed[k] {
+            if t[3] as u8 != ol_shore::HELD || t[0] <= bed[k] {
                 continue;
             }
-            let open = [k - 1, k + 1, k - n, k + n].into_iter().any(|b| in_band(b) && targets.texel((b % n) as u32, (b / n) as u32)[3] as u8 != sf_shore::HELD && bed[b] < t[0]);
+            let open = [k - 1, k + 1, k - n, k + n].into_iter().any(|b| in_band(b) && targets.texel((b % n) as u32, (b / n) as u32)[3] as u8 != ol_shore::HELD && bed[b] < t[0]);
             if open {
                 deepest = deepest.max(t[0] - bed[k]);
                 count += 1;

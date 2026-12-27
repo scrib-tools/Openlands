@@ -1,4 +1,4 @@
-// The AI lab's data (bevyrrowind/docs/specs/test-levels.md "AI lab"; parsed by mw_ai::lab, fed by
+// The AI lab's data (scrib/docs/specs/test-levels.md "AI lab"; parsed by mw_ai::lab, fed by
 // mw_exterior_bevy::level::ai_lab_data). Actors are the level's NPC record ids, beds, lamps and doors the
 // level's placed names (levels/ai-lab.ron). The cast passes the schedule vetoes and the lamp rule on the real
 // records (mw_ai tests/real_install.rs the_ai_lab_cast_passes_the_vetoes): the Balmora outfitter and two

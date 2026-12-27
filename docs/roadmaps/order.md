@@ -1,6 +1,6 @@
 # Cross-lane order (all lane roadmaps)
 
-> **2026-12-21: history.** What is next is decided in `bevyrrowind/docs/ROADMAP.md` only; this order no longer applies. The chains
+> **2026-12-21: history.** What is next is decided in `scrib/docs/ROADMAP.md` only; this order no longer applies. The chains
 > between lanes below stay useful as dependencies.
 
 One order over the lane files in this folder: anim, combat, ai, nav, interaction, crime, dialogue-quests, travel, and since
@@ -63,23 +63,23 @@ IN2's headless logic can build as soon as IN31 lands, with owner check IN-2 wait
 
 | Lane | Owns | Writes in others' crates |
 |---|---|---|
-| AI | `sf_ai`, `sf_ai_bevy`, `mw_ai`, **`mw_walkers_bevy`** | `mw_rpg(_bevy)`, `mw_script` (MA2c, MA4b, MA4e); `sf_interaction` (AI14, AI31); `sf_nav` (AI8c3) |
-| Anim | `sf_anim`, `sf_anim_graph`, `sf_anim_bevy`, `mw_graphs`, `mw_viewers_bevy`, scrib-motiongen, `mw_bake` anim files | `sf_controller` (B2b), `mw_walkers_bevy` (AN8b, AN21, AN22, AN41), `mw_combat` (AN33-AN37) |
-| Combat | `sf_combat`, `sf_combat_bevy`, `mw_combat` (after anim Stage 5), `mw_player_bevy`, `mw_rules` | `sf_action` (C3c, C11), `mw_walkers_bevy` (C2c, C17), `sf_interaction` (C10), `sf_camera_bevy` (C4c) |
-| Nav | `sf_nav`, `sf_nav_recast`, `sf_nav_bake`, `sf_nav_bevy`, `mw_bake` nav files | `sf_controller` avoid (NV7b), `mw_walkers_bevy` (NV5a) |
-| Interaction | `sf_interaction(_bevy)`, `mw_interaction`, **`sf_controller`** (IN11 owner) | `sf_action` (IN2, IN25), `sf_combat` (IN36), `sf_anim_graph` (IN23, IN26), `sf_nav` (IN22), `sf_physics(_bevy)` |
-| Crime | `sf_crime`, `sf_crime_bevy`, `mw_crime` | `sf_ai_bevy` (LW4b1 done, LW9), UI crates (LW8, LW11, LW17) |
-| Dialogue | `mw_script`, `mw_rpg`, `mw_rpg_bevy`, `mw_scripts_bevy`, `sf_rpg`, `sf_rpg_ui`, new `sf_dialogue_bevy` | `mw_saves_bevy`, `mw_actors`, `sf_ui_screens` |
-| Travel | `sf_travel(_bevy)`, `sf_map` | `mw_rpg(_bevy)` (TV5, A4, TV13), `sf_ai` (TV17, TV21), `sf_nav_bevy` (TV25) |
+| AI | `ol_ai`, `ol_ai_bevy`, `mw_ai`, **`mw_walkers_bevy`** | `mw_rpg(_bevy)`, `mw_script` (MA2c, MA4b, MA4e); `ol_interaction` (AI14, AI31); `ol_nav` (AI8c3) |
+| Anim | `ol_anim`, `ol_anim_graph`, `ol_anim_bevy`, `mw_graphs`, `mw_viewers_bevy`, scrib-motiongen, `mw_bake` anim files | `ol_controller` (B2b), `mw_walkers_bevy` (AN8b, AN21, AN22, AN41), `mw_combat` (AN33-AN37) |
+| Combat | `ol_combat`, `ol_combat_bevy`, `mw_combat` (after anim Stage 5), `mw_player_bevy`, `mw_rules` | `ol_action` (C3c, C11), `mw_walkers_bevy` (C2c, C17), `ol_interaction` (C10), `ol_camera_bevy` (C4c) |
+| Nav | `ol_nav`, `ol_nav_recast`, `ol_nav_bake`, `ol_nav_bevy`, `mw_bake` nav files | `ol_controller` avoid (NV7b), `mw_walkers_bevy` (NV5a) |
+| Interaction | `ol_interaction(_bevy)`, `mw_interaction`, **`ol_controller`** (IN11 owner) | `ol_action` (IN2, IN25), `ol_combat` (IN36), `ol_anim_graph` (IN23, IN26), `ol_nav` (IN22), `ol_physics(_bevy)` |
+| Crime | `ol_crime`, `ol_crime_bevy`, `mw_crime` | `ol_ai_bevy` (LW4b1 done, LW9), UI crates (LW8, LW11, LW17) |
+| Dialogue | `mw_script`, `mw_rpg`, `mw_rpg_bevy`, `mw_scripts_bevy`, `ol_rpg`, `ol_rpg_ui`, new `ol_dialogue_bevy` | `mw_saves_bevy`, `mw_actors`, `ol_ui_screens` |
+| Travel | `ol_travel(_bevy)`, `ol_map` | `mw_rpg(_bevy)` (TV5, A4, TV13), `ol_ai` (TV17, TV21), `ol_nav_bevy` (TV25) |
 
-**Hot crates** (three or more lanes write them): `mw_walkers_bevy` (AI, anim, combat, nav), `sf_controller` (interaction,
-anim, nav, travel), `mw_rpg(_bevy)` (dialogue, AI, travel), `sf_action` (combat, interaction), `mw_combat` (combat, anim).
+**Hot crates** (three or more lanes write them): `mw_walkers_bevy` (AI, anim, combat, nav), `ol_controller` (interaction,
+anim, nav, travel), `mw_rpg(_bevy)` (dialogue, AI, travel), `ol_action` (combat, interaction), `mw_combat` (combat, anim).
 Rule: a hot crate has one writer at a time; the owner's orchestrator queues the guests. `mw_bake` splits by file (anim,
 nav, travel, map bakes) and may take two writers on different files.
 
 **Pairs that share no crate** (safe to build together): combat ‖ nav, combat ‖ dialogue, combat ‖ travel, crime ‖ nav,
 crime ‖ travel, crime ‖ anim, dialogue ‖ anim, dialogue ‖ interaction, dialogue ‖ nav. Conditional: combat core
-(`sf_combat` only) ‖ AI; nav core (`sf_nav*` without `mw_walkers_bevy`) ‖ AI once AI8c3 is in; travel Stages 1-2 ‖ all
+(`ol_combat` only) ‖ AI; nav core (`ol_nav*` without `mw_walkers_bevy`) ‖ AI once AI8c3 is in; travel Stages 1-2 ‖ all
 but dialogue. Always sharing: AI with anim/combat/nav game sides (`mw_walkers_bevy`), interaction with travel Stages 3/6.
 
 ## 5. The order (waves)
@@ -95,7 +95,7 @@ AI Stage 1 tail (AI8c3, MA21, MA2c3, MA2d3/MA2d4, MA4c2, MA4e) and MA20, AI9g ·
 ### Wave 1: a day in town, a world you can use
 
 1. **AI + nav (game side)**: NV12a, NV12c → AI10 → AI12 → AI11 → MA7 (nav slices queued by the AI hub: `mw_walkers_bevy`).
-2. **Interaction**: IN2 (headless), IN3, then AI14 = IN8 with the AI hub (`sf_ai` + `sf_interaction`), AI27 → MA8, AIM.
+2. **Interaction**: IN2 (headless), IN3, then AI14 = IN8 with the AI hub (`ol_ai` + `ol_interaction`), AI27 → MA8, AIM.
 3. **Anim**: Stage 2 review tool (AG2, AN10, AN46, AN11, MG9) and the sit chain AN13 → MG8 → AN26, AN30 (beds), AN28 (doors).
 4. Next up when a slot frees: **dialogue** DQ-5b4, DQ-5c2, DQ-5f2/3/6, DQ-6 (needs IN31), DQ-8, DQ-9, DQ-10, DQ-11, then
    DQ-7 after crime A0/A5 (disjoint from wave 1 except `mw_rpg_bevy`, free once MA2c3/MA4e land).
@@ -107,8 +107,8 @@ Owner checks: AI Stage 2 (Balmora day), IN-2, IN-3, ANIM-9, anim Stage 1 checks.
 1. **Combat** (runs anim Stage 5 in its slot): AN32, AN33, AN34, AN35, AN36, AN37, anim C4 → C2b2, C2c, C17, C3a, C3b, C3c,
    C3d, C4c.
 2. **Crime**: Stage 1 (LW1, LW3, A0, A1, A5, LW6, LW7, LW8, LW11) → Stage 2 rest (MA5 with the AI hub, LW12, LW13).
-3. **Dialogue** (if not finished in wave 1): Stage 1 end; then Stage 3 quest log (DQ-16..DQ-21, `sf_rpg*` only).
-4. Next: **nav core** NV14, NV5a, NV7b (`sf_controller` avoid, after anim's B-slices), NVM.
+3. **Dialogue** (if not finished in wave 1): Stage 1 end; then Stage 3 quest log (DQ-16..DQ-21, `ol_rpg*` only).
+4. Next: **nav core** NV14, NV5a, NV7b (`ol_controller` avoid, after anim's B-slices), NVM.
 
 Owner checks: CB-1 re-check, CB-3b, CB-3c, CB-4, CB-4b, CB-5c, CB-10, ANIM-12, ANIM-13; crime LW-1..LW-3.
 

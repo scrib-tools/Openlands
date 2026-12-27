@@ -1,7 +1,7 @@
 //! Perception data for the sight system ([`crate::sight`], slice `AI8b2`; `docs/specs/ai.md`
 //! "Perception and stimuli"): the `ai.perception.*` / `ai.awareness.*` tunables bound into
 //! [`AiPerceptionSettings`] (the light exposure's too, `AI8d`), the per-actor components and the
-//! `sf_records` kinds of the perception profile presets and states.
+//! `ol_records` kinds of the perception profile presets and states.
 //!
 //! Ownership (ai.md "Perception profile", "Ownership"): the adapter writes [`AiPerceptionProfile`]
 //! (spawn, load, when its inputs change) and pushes or clears [`AiPerceptionStates`]; this crate
@@ -13,14 +13,14 @@ use std::collections::BTreeMap;
 use bevy_app::App;
 use bevy_ecs::prelude::*;
 use glam::Vec3;
-use sf_ai::{
+use ol_ai::{
     AwarenessConfig, AwarenessMeter, EffectivePerception, LightConfig, PARTIAL_POINTS, PerceptTarget, PerceptionProfile, PerceptionState,
     PerceptionStates, ReactConfig, SearchConfig, SearchPatternConfig, SightBudget, SightConfig, SightPoint, SightTimer, WitnessConfig,
 };
-use sf_coords::WorldPos;
-use sf_records::{RecordDb, RecordId};
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_coords::WorldPos;
+use ol_records::{RecordDb, RecordId};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::hearing::HearingConfig;
 
@@ -341,13 +341,13 @@ pub struct AiPerceptionSettings {
     pub sight: SightConfig,
     pub budget: SightBudget,
     pub search: SearchConfig,
-    /// The search pattern (`AI8f`, `sf_ai::search`).
+    /// The search pattern (`AI8f`, `ol_ai::search`).
     pub search_pattern: SearchPatternConfig,
     /// Light exposure (`AI8d`, [`crate::light`]).
     pub light: LightConfig,
     /// Hearing (`AI8c`, [`crate::hearing`]).
     pub hearing: HearingConfig,
-    /// Curious / Suspicious band reactions (`AI8h`, `sf_ai::react`).
+    /// Curious / Suspicious band reactions (`AI8h`, `ol_ai::react`).
     pub react: ReactConfig,
     /// The event-time witness check (`AI19b`, [`crate::witness`]).
     pub witness: WitnessConfig,
@@ -521,7 +521,7 @@ pub struct PerceivablePose {
 // --- Records ----------------------------------------------------------------------------------
 
 // The kinds and their registration live in the core (a Bevy-free mod loader registers them).
-pub use sf_ai::{PERCEPTION_PROFILE_KIND, PERCEPTION_STATE_KIND, register_perception_kinds};
+pub use ol_ai::{PERCEPTION_PROFILE_KIND, PERCEPTION_STATE_KIND, register_perception_kinds};
 
 /// The live [`PERCEPTION_STATE_KIND`] records the resolve looks state ids up in (an unknown id
 /// counts as 1). Filled by [`load_perception_states`]; a change rebuilds every
@@ -530,13 +530,13 @@ pub use sf_ai::{PERCEPTION_PROFILE_KIND, PERCEPTION_STATE_KIND, register_percept
 pub struct AiPerceptionStateDefs(pub BTreeMap<RecordId, PerceptionState>);
 
 /// Copies `db`'s perception states into [`AiPerceptionStateDefs`] after validating each, and
-/// checks every profile preset; an out-of-range record logs one error line (target `sf_ai`) and
+/// checks every profile preset; an out-of-range record logs one error line (target `ol_ai`) and
 /// is skipped. Returns the number of records refused.
 pub fn load_perception_states(world: &mut World, db: &RecordDb) -> usize {
     let mut refused = 0;
     for (id, p) in db.iter::<PerceptionProfile>() {
         if let Err(e) = p.validate() {
-            log::error!(target: "sf_ai", "{PERCEPTION_PROFILE_KIND} {id}: out of range: {:?}", e.names());
+            log::error!(target: "ol_ai", "{PERCEPTION_PROFILE_KIND} {id}: out of range: {:?}", e.names());
             refused += 1;
         }
     }
@@ -547,7 +547,7 @@ pub fn load_perception_states(world: &mut World, db: &RecordDb) -> usize {
                 states.insert(id.clone(), *s);
             }
             Err(e) => {
-                log::error!(target: "sf_ai", "{PERCEPTION_STATE_KIND} {id}: out of range: {:?}; ignored", e.names());
+                log::error!(target: "ol_ai", "{PERCEPTION_STATE_KIND} {id}: out of range: {:?}; ignored", e.names());
                 refused += 1;
             }
         }

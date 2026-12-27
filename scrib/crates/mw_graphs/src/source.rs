@@ -5,11 +5,11 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use mw_anim::{Animation, Group};
-use sf_anim::{AdditiveBase, Clip, ClipRules, CookSettings, Looping, RigProfile, RootMotionRules, Skeleton, cook_clip};
-use sf_anim_graph::asset::GraphAsset;
-use sf_anim_graph::{CompileSource, CompiledGraph};
-use sf_bake::ProductKey;
-use sf_character::{HumanoidBone, RigMap};
+use ol_anim::{AdditiveBase, Clip, ClipRules, CookSettings, Looping, RigProfile, RootMotionRules, Skeleton, cook_clip};
+use ol_anim_graph::asset::GraphAsset;
+use ol_anim_graph::{CompileSource, CompiledGraph};
+use ol_bake::ProductKey;
+use ol_character::{HumanoidBone, RigMap};
 
 /// A humanoid skeleton and its animation files, highest priority first
 /// (female and beast files layer over the male one, as the original engine
@@ -249,7 +249,7 @@ impl AnimSet {
     /// Compiles a graph asset for this skeleton.
     pub fn compile(&mut self, name: &str, asset: &GraphAsset) -> Result<CompiledGraph, String> {
         let skeleton = self.skeleton.clone();
-        sf_anim_graph::compile(name, asset, &skeleton, self).map_err(|e| e.to_string())
+        ol_anim_graph::compile(name, asset, &skeleton, self).map_err(|e| e.to_string())
     }
 }
 

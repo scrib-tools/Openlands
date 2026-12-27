@@ -1,5 +1,5 @@
 //! Journal search (journal-ui.md "Search"): whitespace-separated terms, all required,
-//! case-insensitive by `char::to_lowercase` (the `sf_ui::ListFilter` rule), with highlight
+//! case-insensitive by `char::to_lowercase` (the `ol_ui::ListFilter` rule), with highlight
 //! ranges into the original text.
 
 use std::ops::Range;

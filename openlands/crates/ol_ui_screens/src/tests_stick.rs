@@ -1,11 +1,11 @@
-//! The right stick in menus: lists and texts scroll, the map pans, focus stays (`sf_ui_bevy::scroll`, `stick_scroll.rs`).
+//! The right stick in menus: lists and texts scroll, the map pans, focus stays (`ol_ui_bevy::scroll`, `stick_scroll.rs`).
 
 use std::sync::Arc;
 
 use bevy::input::gamepad::GamepadAxis;
 use bevy::ui::ScrollPosition;
-use sf_map::{MapLayer, MapLayerId, MapParams, Rect2};
-use sf_ui_bevy::{RichReader, UiScrollSpeed};
+use ol_map::{MapLayer, MapLayerId, MapParams, Rect2};
+use ol_ui_bevy::{RichReader, UiScrollSpeed};
 
 use super::*;
 use crate::{MapScreen, SheetRow, SheetScreen, SheetScreenModel, SheetScreenParts, SheetSectionView, SheetPart};
@@ -150,11 +150,11 @@ fn the_dialogue_text_scrolls_with_the_topics_focused() {
 fn a_letter_scrolls_by_stick() {
     let mut ui = Ui::new();
     let root = ui.open("lockpick", Node { width: Val::Px(500.0), height: Val::Px(300.0), ..default() });
-    let mut doc = sf_ui::RichDoc::default();
+    let mut doc = ol_ui::RichDoc::default();
     for i in 0..60 {
-        let mut line = sf_ui::Paragraph::new(sf_ui::Align::Start);
-        line.push_text(&format!("Line {i} of a long letter."), &sf_ui::RunStyle::default());
-        doc.push(sf_ui::Block::Paragraph(line));
+        let mut line = ol_ui::Paragraph::new(ol_ui::Align::Start);
+        line.push_text(&format!("Line {i} of a long letter."), &ol_ui::RunStyle::default());
+        doc.push(ol_ui::Block::Paragraph(line));
     }
     ui.world_mut().spawn((RichReader::scroll(Arc::new(doc)), ChildOf(root)));
     ui.frames(6);
@@ -176,7 +176,7 @@ fn the_bag_scrolls_and_the_map_pans() {
 
     let id = MapLayerId::new("land");
     let bounds_m = Rect2::new(Vec2::splat(-2048.0), Vec2::splat(2048.0));
-    let layer = MapLayer { id, bounds_m, reveal_cell_m: None, m_per_px: 1.0, style: sf_records::RecordId::new("plain") };
+    let layer = MapLayer { id, bounds_m, reveal_cell_m: None, m_per_px: 1.0, style: ol_records::RecordId::new("plain") };
     let map = ui.open("lockpick", MapScreen::new(layer, MapParams::default()));
     let centre = |ui: &Ui| ui.world().get::<MapScreen>(map).unwrap().view().centre;
     // The map's metres: x east, y north or south as its marks say; compare with a step of the pad's cross.

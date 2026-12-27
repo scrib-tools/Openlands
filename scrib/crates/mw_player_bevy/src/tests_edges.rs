@@ -1,12 +1,12 @@
 #![allow(clippy::float_cmp)] // "Exactly 0" is the contract: the pass is dropped on it.
 
-use sf_action::TagId;
-use sf_ai::{ActorKey, AwarenessConfig, PerceptClock, Stimulus};
-use sf_combat::{Dealt, GuardResult, Side, Tier};
-use sf_console_bevy::sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_action::TagId;
+use ol_ai::{ActorKey, AwarenessConfig, PerceptClock, Stimulus};
+use ol_combat::{Dealt, GuardResult, Side, Tier};
+use ol_console_bevy::ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use bevy_math::Vec2;
-use sf_action_bevy::PlayerAction;
+use ol_action_bevy::PlayerAction;
 
 use super::*;
 use crate::tests::{action, mock};
@@ -51,7 +51,7 @@ fn strike(app: &mut App, player: Entity, from: Vec3) {
         guard: GuardResult::Unguarded,
         feel: TagId::of("test.feel"),
         credit: None,
-        damage: Dealt::from_packet(&[(sf_combat::DamageType::default(), 20.0)]),
+        damage: Dealt::from_packet(&[(ol_combat::DamageType::default(), 20.0)]),
         buildup: Dealt::default(),
         push: 0.0,
         note: None,
@@ -135,7 +135,7 @@ fn the_hidden_rim_lifts_for_anyone_who_sees_the_player() {
     };
     let meter = |gain: f32, concerned: bool| {
         let mut m = AiAwareness::default();
-        let pos = sf_coords::WorldPos::ORIGIN;
+        let pos = ol_coords::WorldPos::ORIGIN;
         m.0.apply(&cfg, &Stimulus::Sight { target: HOST, gain, pos, velocity: Vec3::ZERO, concerned }, PerceptClock::new(100, 1.0 / 60.0));
         m
     };
@@ -149,9 +149,9 @@ fn the_hidden_rim_lifts_for_anyone_who_sees_the_player() {
     assert_eq!(edges(&app, camera).darken, 0.0);
     // The same eyes on someone who follows the player, until they turn on them.
     let follow = |who| {
-        let mut stack = sf_ai::DirectiveStack::new(ActorKey(1), sf_ai::GameTime::default());
-        let spec = sf_ai::DirectiveSpec::new(DirectiveKind::Follow(who), sf_ai::DirectiveSource::Quest);
-        stack.push(spec, sf_ai::GameTime::default(), &mw_ai::policy::MorrowindPolicy, &mut Vec::new());
+        let mut stack = ol_ai::DirectiveStack::new(ActorKey(1), ol_ai::GameTime::default());
+        let spec = ol_ai::DirectiveSpec::new(DirectiveKind::Follow(who), ol_ai::DirectiveSource::Quest);
+        stack.push(spec, ol_ai::GameTime::default(), &mw_ai::policy::MorrowindPolicy, &mut Vec::new());
         let mut all = AiDirectives::default();
         all.insert(stack);
         all

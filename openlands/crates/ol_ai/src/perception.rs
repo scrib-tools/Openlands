@@ -31,8 +31,8 @@
 
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
-use sf_coords::WorldPos;
-use sf_ids::{ActorKey, PlayerKey};
+use ol_coords::WorldPos;
+use ol_ids::{ActorKey, PlayerKey};
 
 // tunables: const (ai.md: Alerted is level 1, the top of the 0..1 meter)
 const FULL: f32 = 1.0;
@@ -243,7 +243,7 @@ pub enum StimulusOutcome {
     Invalid,
 }
 
-/// Awareness tunables (`ai.awareness.*`, bound in `sf_ai_bevy`; ai.md "Tunables" table).
+/// Awareness tunables (`ai.awareness.*`, bound in `ol_ai_bevy`; ai.md "Tunables" table).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct AwarenessConfig {
     /// Level at which Curious is entered.
@@ -303,53 +303,53 @@ pub struct AwarenessConfig {
 impl Default for AwarenessConfig {
     fn default() -> Self {
         Self {
-            // tunables: const (bound from ai.awareness.curious in sf_ai_bevy)
+            // tunables: const (bound from ai.awareness.curious in ol_ai_bevy)
             curious: 0.1,
-            // tunables: const (bound from ai.awareness.suspicious in sf_ai_bevy)
+            // tunables: const (bound from ai.awareness.suspicious in ol_ai_bevy)
             suspicious: 0.35,
-            // tunables: const (bound from ai.awareness.searching in sf_ai_bevy)
+            // tunables: const (bound from ai.awareness.searching in ol_ai_bevy)
             searching: 0.65,
-            // tunables: const (bound from ai.awareness.band_hysteresis in sf_ai_bevy)
+            // tunables: const (bound from ai.awareness.band_hysteresis in ol_ai_bevy)
             band_hysteresis: 0.05,
-            // tunables: const (bound from ai.awareness.alert_hold_s in sf_ai_bevy)
+            // tunables: const (bound from ai.awareness.alert_hold_s in ol_ai_bevy)
             alert_hold_s: 6.0,
-            // tunables: const (bound from ai.awareness.decay_delay_s in sf_ai_bevy)
+            // tunables: const (bound from ai.awareness.decay_delay_s in ol_ai_bevy)
             decay_delay_s: 3.0,
-            // tunables: const (bound from ai.awareness.decay_curious in sf_ai_bevy)
+            // tunables: const (bound from ai.awareness.decay_curious in ol_ai_bevy)
             decay_curious: 0.10,
-            // tunables: const (bound from ai.awareness.decay_suspicious in sf_ai_bevy)
+            // tunables: const (bound from ai.awareness.decay_suspicious in ol_ai_bevy)
             decay_suspicious: 0.05,
-            // tunables: const (bound from ai.awareness.decay_searching in sf_ai_bevy)
+            // tunables: const (bound from ai.awareness.decay_searching in ol_ai_bevy)
             decay_searching: 0.02,
-            // tunables: const (bound from ai.awareness.noise_gain in sf_ai_bevy)
+            // tunables: const (bound from ai.awareness.noise_gain in ol_ai_bevy)
             noise_gain: 0.5,
-            // tunables: const (bound from ai.awareness.noise_cap in sf_ai_bevy)
+            // tunables: const (bound from ai.awareness.noise_cap in ol_ai_bevy)
             noise_cap: 0.65,
-            // tunables: const (bound from ai.awareness.unconcerned_cap in sf_ai_bevy; MA4g)
+            // tunables: const (bound from ai.awareness.unconcerned_cap in ol_ai_bevy; MA4g)
             unconcerned_cap: 0.0,
-            // tunables: const (bound from ai.awareness.noise_confidence in sf_ai_bevy)
+            // tunables: const (bound from ai.awareness.noise_confidence in ol_ai_bevy)
             noise_confidence: 0.5,
-            // tunables: const (bound from ai.awareness.asleep_wake_m in sf_ai_bevy)
+            // tunables: const (bound from ai.awareness.asleep_wake_m in ol_ai_bevy)
             asleep_wake_m: 12.0,
-            // tunables: const (bound from ai.awareness.groggy_s in sf_ai_bevy)
+            // tunables: const (bound from ai.awareness.groggy_s in ol_ai_bevy)
             groggy_s: 4.0,
-            // tunables: const (bound from ai.awareness.max_entries in sf_ai_bevy)
+            // tunables: const (bound from ai.awareness.max_entries in ol_ai_bevy)
             max_entries: 8,
-            // tunables: const (bound from ai.awareness.distraction_ttl_s in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.awareness.distraction_ttl_s in ol_ai_bevy; Guess)
             distraction_ttl_s: 10.0,
-            // tunables: const (bound from ai.awareness.alert_alertness in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.awareness.alert_alertness in ol_ai_bevy; Guess)
             alert_alertness: 1.5,
-            // tunables: const (bound from ai.awareness.groggy_alertness in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.awareness.groggy_alertness in ol_ai_bevy; Guess)
             groggy_alertness: 0.5,
-            // tunables: const (bound from ai.awareness.sought_alertness in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.awareness.sought_alertness in ol_ai_bevy; Guess)
             sought_alertness: 2.0,
-            // tunables: const (bound from ai.awareness.notify_speed_mps in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.awareness.notify_speed_mps in ol_ai_bevy; Guess)
             notify_speed_mps: 6.0,
-            // tunables: const (bound from ai.awareness.notify_react_s in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.awareness.notify_react_s in ol_ai_bevy; Guess)
             notify_react_s: 0.8,
-            // tunables: const (bound from ai.awareness.notify_confidence_mul in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.awareness.notify_confidence_mul in ol_ai_bevy; Guess)
             notify_confidence_mul: 0.7,
-            // tunables: const (bound from ai.awareness.notify_max_hops in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.awareness.notify_max_hops in ol_ai_bevy; Guess)
             notify_max_hops: 3,
         }
     }

@@ -72,7 +72,7 @@ pub fn extract_skybox(
     let mut values = Vec::with_capacity(*previous_len);
     for (entity, skybox) in &query {
         let uniforms = SkyboxUniforms {
-            // superfargoth patch (bevyengine/bevy#26211): `skybox.wesl` multiplies by `view.exposure`, which
+            // openlands patch (bevyengine/bevy#26211): `skybox.wesl` multiplies by `view.exposure`, which
             // follows pre-exposure.
             brightness: skybox.brightness,
             transform: Transform::from_rotation(skybox.rotation.inverse()).to_matrix(),

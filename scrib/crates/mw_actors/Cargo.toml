@@ -1,6 +1,6 @@
 [package]
 name = "mw_actors"
-description = "Morrowind NPC_/CREA records as sf_character recipes: race skin parts, head and hair, ARMO/CLOT part lists as wearables, auto-equip, race scale, first person"
+description = "Morrowind NPC_/CREA records as ol_character recipes: race skin parts, head and hair, ARMO/CLOT part lists as wearables, auto-equip, race scale, first person"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -14,18 +14,18 @@ glam.workspace = true
 # Humanoid rig maps and creature movers on the Bip01 skeletons.
 mw_anim.workspace = true
 # Smooth-body probe poses (`probes`): skeleton, clip sampling.
-sf_anim.workspace = true
+ol_anim.workspace = true
 # `had_skin`: skinned or rigid part.
 mw_nif.workspace = true
 # `model_path` (mesh field → VFS path).
 mw_world.workspace = true
 # Levelled item lists in inventories (`held::inventory_items`: OpenMW's roll, DQ-5f5).
 mw_rpg.workspace = true
-sf_character.workspace = true
+ol_character.workspace = true
 # `ActorKey`: the levelled roll's actor key.
-sf_ids.workspace = true
-sf_records.workspace = true
-sf_vfs.workspace = true
+ol_ids.workspace = true
+ol_records.workspace = true
+ol_vfs.workspace = true
 tes3 = { workspace = true, features = ["esp"] }
 
 [dev-dependencies]
@@ -34,14 +34,14 @@ mw_records.workspace = true
 mw_vfs.workspace = true
 # tests/outfit_memory.rs cooks real parts the way the bake does.
 mw_bake.workspace = true
-sf_model.workspace = true
+ol_model.workspace = true
 # examples/smooth_body.rs: the smooth-body step.
-sf_character = { workspace = true }
+ol_character = { workspace = true }
 # tests/held_install.rs: weapon type → graph stance counts.
 mw_graphs.workspace = true
 # examples/cloth_census.rs: cloth rules, ragdoll colliders, `cloth.cook`.
 mw_physics.workspace = true
-sf_ragdoll.workspace = true
+ol_ragdoll.workspace = true
 
 [lints]
 workspace = true

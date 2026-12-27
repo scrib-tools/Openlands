@@ -8,7 +8,7 @@
 //!
 //! Reuse: std only. The spec's illustrative `SmallVec`/`BitSet` buy nothing here: a state is
 //! cloned once per decomposition (the planner undoes effects through a journal, not by cloning
-//! per choice point), so plain `Vec`s keep `sf_ai`'s dependency list short.
+//! per choice point), so plain `Vec`s keep `ol_ai`'s dependency list short.
 //!
 //! The world state is rebuilt from perception and facts, never saved (ai.md "Saves"); serde is
 //! for dumps (BRP, tests).
@@ -17,7 +17,7 @@ use std::collections::HashMap;
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
-use sf_ids::ActorKey;
+use ol_ids::ActorKey;
 
 /// A world reference held in a [`RefKey`] slot: a stable world id (an [`ActorKey`] or a
 /// placement id; same `u128` space). Planning only tests presence and equality; what it points

@@ -5,10 +5,10 @@ use std::sync::LazyLock;
 use std::sync::atomic::{AtomicU32, Ordering::SeqCst};
 use std::time::{Duration, Instant};
 
-use sf_bake::{Manifest, ProductKey};
-use sf_ui::Localizer;
-use sf_ui::setup_parts::{PartState, SetupPartDef};
-use sf_ui::setup::{SetupKind, SetupReason, SetupRun, SetupState, SetupStep, SetupWhy};
+use ol_bake::{Manifest, ProductKey};
+use ol_ui::Localizer;
+use ol_ui::setup_parts::{PartState, SetupPartDef};
+use ol_ui::setup::{SetupKind, SetupReason, SetupRun, SetupState, SetupStep, SetupWhy};
 use tempfile::TempDir;
 
 use super::*;
@@ -21,9 +21,9 @@ static USER: LazyLock<TempDir> = LazyLock::new(|| {
 });
 
 pub(crate) fn words() -> Localizer {
-    let text = mw_base::GAME.text("l10n/en/bevyrrowind.ftl");
-    let en: sf_ui::LanguageIdentifier = "en".parse().unwrap();
-    let source = sf_ui::L10nSource { mod_id: "test".into(), locale: en.clone(), path: "en.ftl".into(), text };
+    let text = mw_base::GAME.text("l10n/en/scrib.ftl");
+    let en: ol_ui::LanguageIdentifier = "en".parse().unwrap();
+    let source = ol_ui::L10nSource { mod_id: "test".into(), locale: en.clone(), path: "en.ftl".into(), text };
     let (words, issues) = Localizer::build(&[en], &[source], false);
     assert!(issues.is_empty(), "{issues:?}");
     words
@@ -71,7 +71,7 @@ impl Machine {
             let store = Store::open(&store)?;
             let exterior = mw_world::ids::exterior();
             let mut made = Manifest::default();
-            for (step, subject) in [(sf_world::bake::DIR_STEP, exterior.as_str().to_owned()), (sf_terrain::bake::TILE_STEP, format!("{}|0|0|0", exterior.as_str()))] {
+            for (step, subject) in [(ol_world::bake::DIR_STEP, exterior.as_str().to_owned()), (ol_terrain::bake::TILE_STEP, format!("{}|0|0|0", exterior.as_str()))] {
                 made.products.insert(ProductKey::new(step, &subject), store.put(subject.as_bytes(), false)?);
             }
             let profile = mw_bake::profile_name(install);
@@ -127,7 +127,7 @@ fn the_shipped_steps_read_and_every_phase_of_the_bake_has_its_stage_and_its_word
     let (steps, faults) = steps();
     assert!(faults.is_empty(), "{faults:?}");
     let words = words();
-    let said = |key: &str| assert!(words.has(key), "bevyrrowind.ftl has no line `{key} = ...`");
+    let said = |key: &str| assert!(words.has(key), "scrib.ftl has no line `{key} = ...`");
     for SetupStep { def, .. } in &steps {
         said(&def.label);
         said(&def.note);
@@ -159,8 +159,8 @@ fn the_shipped_steps_read_and_every_phase_of_the_bake_has_its_stage_and_its_word
         .map(|rest| rest.split('"').next().unwrap())
         .collect();
     // The look over a part has a function of its own, and comes when the content is read.
-    assert_eq!((stages[1].id.as_str(), code.matches("begin(LOOK_STAGE").count()), (sf_ui::progress::LOOK_STAGE, 1));
-    assert_eq!(stages.iter().map(|s| s.id.as_str()).filter(|id| *id != sf_ui::progress::LOOK_STAGE).collect::<Vec<_>>(), phases);
+    assert_eq!((stages[1].id.as_str(), code.matches("begin(LOOK_STAGE").count()), (ol_ui::progress::LOOK_STAGE, 1));
+    assert_eq!(stages.iter().map(|s| s.id.as_str()).filter(|id| *id != ol_ui::progress::LOOK_STAGE).collect::<Vec<_>>(), phases);
 }
 
 #[test]
@@ -384,15 +384,15 @@ fn the_next_start_gets_the_same_arguments_and_goes_round_no_circle() {
 #[test]
 fn the_start_pages_switch_is_the_games_then_the_players() {
     let own = |value: &str| {
-        let overrides = sf_tunables_bevy::overrides::parse_file(&format!("other.thing = 3\nui.setup.start_page = {value}\n")).unwrap();
+        let overrides = ol_tunables_bevy::overrides::parse_file(&format!("other.thing = 3\nui.setup.start_page = {value}\n")).unwrap();
         vec![OverrideSet { origin: "tunables.toml".into(), overrides }]
     };
     assert!(!start_page_on(&[]) && start_page_on(&own("true")) && !start_page_on(&own("7")));
     let mut db = RecordDb::new();
-    sf_tunables_bevy::presets::register_kinds(&mut db).unwrap();
+    ol_tunables_bevy::presets::register_kinds(&mut db).unwrap();
     let game = db.add_source("game", &[]);
     let line = r#"[define(kind: "sf.tunable", id: "ui.setup.start_page", value: (value: true, source: "a test"))]"#;
-    let outcome = sf_records::apply_record_file(&mut db, game, line, sf_records::RecordFormat::Ron).unwrap();
+    let outcome = ol_records::apply_record_file(&mut db, game, line, ol_records::RecordFormat::Ron).unwrap();
     assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
     assert!(switched(&db, &[]) && !switched(&db, &own("false")));
     // Where it is asked: never after the page itself, always with the flag.

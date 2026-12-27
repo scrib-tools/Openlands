@@ -2,8 +2,8 @@
 
 use std::collections::BTreeMap;
 
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
 
 use super::search::{CoverSearch, CoverWorld, Searched};
 use super::{CoverConfig, CoverPlace, flat_m};

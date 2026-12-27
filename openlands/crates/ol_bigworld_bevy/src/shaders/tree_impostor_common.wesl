@@ -8,8 +8,8 @@ import super::canopy_math::{canopy_fade_in_level, canopy_keep, canopy_rank};
 import super::packed_instance::{tree_turn, turned, turned_back, unpack_instance};
 import super::tree_wind::{TreeWindLook, tree_phase, tree_sway, tree_wind_reach, trunk_move};
 @if(TREE_WIND)
-import sf_wind_bevy::wind::{wind_sample, wind_sample_prev};
-import sf_lod_bevy::shaders::octa::{AtlasLayer, ImpostorSample, blend_frames, frame_basis, frame_uv, sample_blend};
+import ol_wind_bevy::wind::{wind_sample, wind_sample_prev};
+import ol_lod_bevy::shaders::octa::{AtlasLayer, ImpostorSample, blend_frames, frame_basis, frame_uv, sample_blend};
 import bevy_pbr::render::{mesh_functions, mesh_view_bindings::view, view_transformations::position_world_to_clip};
 
 struct TreeImpostorParams {
@@ -43,7 +43,7 @@ struct Species {
 @group(constants::MATERIAL_BIND_GROUP) @binding(4) var normal_depth_atlas: texture_2d_array<f32>;
 // Clusters of a header (lowest and highest foot of the tile over the box's centre as f32 bits, tree count, 0) and its trees.
 @group(constants::MATERIAL_BIND_GROUP) @binding(5) var<storage, read> trees: array<vec4<u32>>;
-// `sf_lod::shade`: read under CROWN_SHADE only.
+// `ol_lod::shade`: read under CROWN_SHADE only.
 @group(constants::MATERIAL_BIND_GROUP) @binding(6) var shade_atlas: texture_2d_array<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(7) var shade_sampler: sampler;
 

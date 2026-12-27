@@ -2,14 +2,14 @@
 
 use bevy::ecs::change_detection::Tick;
 use bevy::ecs::schedule::{Schedules, SystemSet};
-use sf_action_bevy::PhysicsHeld;
-use sf_combat_bevy::{Combatant, CombatantDied};
-use sf_controller::MoverMode;
-use sf_records::{RecordFormat, apply_record_file};
-use sf_swim_bevy::breath::Breath;
-use sf_swim_bevy::{Drowns, Sinks, SwimSystems};
-use sf_tunables_bevy::{SetBy, SetTunable, Tunables};
-use sf_ui_screens::{DeathScreen, HudView};
+use ol_action_bevy::PhysicsHeld;
+use ol_combat_bevy::{Combatant, CombatantDied};
+use ol_controller::MoverMode;
+use ol_records::{RecordFormat, apply_record_file};
+use ol_swim_bevy::breath::Breath;
+use ol_swim_bevy::{Drowns, Sinks, SwimSystems};
+use ol_tunables_bevy::{SetBy, SetTunable, Tunables};
+use ol_ui_screens::{DeathScreen, HudView};
 
 use super::*;
 
@@ -158,7 +158,7 @@ fn who_stands_under_water_drowns_if_it_needs_air() {
     assert!(run.deaths_of(digger) == 1 && run.marked::<PhysicsHeld>(digger));
     assert!(run.health(crab).to_bits() == full.to_bits() && run.deaths_of(crab) == 0 && !run.marked::<Breath>(crab));
     let world = run.app.world_mut();
-    let lies = world.query_filtered::<(&ChildOf, &Transform), With<sf_sample::Figure>>().iter(world).find(|(of, _)| of.parent() == digger);
+    let lies = world.query_filtered::<(&ChildOf, &Transform), With<ol_sample::Figure>>().iter(world).find(|(of, _)| of.parent() == digger);
     assert!((lies.expect("a drawn body").1.rotation * Vec3::Y).y < 0.1, "the drowned one does not lie");
 }
 
@@ -204,7 +204,7 @@ fn a_dry_level_has_none_of_it_and_a_wet_one_rests_when_nobody_is_in() {
         // Told of all the same, so that a record for one is no mistake.
         let store = run.app.world().resource::<Tunables>();
         assert!(["swim.enter_fraction", "move.swim.speed_scale"].iter().all(|n| store.id(n).is_some()));
-        let hold = store.id_of(&sf_water::breath::HOLD_S).expect("it is told of");
+        let hold = store.id_of(&ol_water::breath::HOLD_S).expect("it is told of");
         assert!((store.read(hold) - 15.0).abs() < 1e-6, "the record's");
         let sets = [SwimSystems::Swim, SwimSystems::Breathe].map(|set| {
             let schedule = run.app.world().resource::<Schedules>().get(FixedUpdate).expect("a fixed step");

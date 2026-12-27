@@ -856,7 +856,7 @@ fn a_bad_name_from_a_file_says_why_and_the_rest_works() {
 
 #[test]
 fn vars_help_and_tunables_diff_show_layers_units_and_sources() {
-    use sf_tunables::{Lifetime, Source, Unit};
+    use ol_tunables::{Lifetime, Source, Unit};
     let mut c = Console::<Ctx>::new();
     let fade = c
         .add_var(

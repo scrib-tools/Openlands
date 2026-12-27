@@ -1,18 +1,18 @@
 //! Headless App tests of the search mode (`AI8f2`, [`crate::search`]) on the wander drive's harness
 //! ([`super::drive_tests`]: the real [`super::drive`] over a flat 40 m navmesh room) plus
-//! `sf_ai_bevy`'s perception plugin (its clock, settings and meter decay). The walker is an observer
+//! `ol_ai_bevy`'s perception plugin (its clock, settings and meter decay). The walker is an observer
 //! as `attach` makes it; its meter is raised to a band with `raise_to_floor` (what a loaded search
 //! does), so the tests need no sight target.
 
 use bevy_app::App;
 use bevy_math::Vec3;
-use sf_ai::{AwarenessBand, LastSeen, PerceptTarget};
-use sf_ai_bevy::{AiActor, AiAwareness, AiPerceptClock, AiPerceptionSettings, AiSightPlugin};
-use sf_controller_bevy::{MoveIntent, Mover, MoverParams};
-use sf_coords::WorldPos;
-use sf_ids::{ActorKey, PlayerKey};
-use sf_nav::QueryFilter;
-use sf_nav_bevy::NavCorridor;
+use ol_ai::{AwarenessBand, LastSeen, PerceptTarget};
+use ol_ai_bevy::{AiActor, AiAwareness, AiPerceptClock, AiPerceptionSettings, AiSightPlugin};
+use ol_controller_bevy::{MoveIntent, Mover, MoverParams};
+use ol_coords::WorldPos;
+use ol_ids::{ActorKey, PlayerKey};
+use ol_nav::QueryFilter;
+use ol_nav_bevy::NavCorridor;
 
 use super::drive_tests::{Floor, SPEED, app_with, home, nav_ws, spawn_wanderer, wrap};
 use super::{ActorSpace, Walker};
@@ -52,7 +52,7 @@ fn spawn(app: &mut App) -> bevy_ecs::entity::Entity {
     let e = spawn_wanderer(app, &nav_ws(), home(), 1, 11);
     app.world_mut()
         .entity_mut(e)
-        .insert((AiActor(ActorKey(1)), crate::sight::observer(MoverParams::default().height), sf_ai_bevy::AiWatchful));
+        .insert((AiActor(ActorKey(1)), crate::sight::observer(MoverParams::default().height), ol_ai_bevy::AiWatchful));
     e
 }
 
@@ -61,7 +61,7 @@ fn spawn_stationary(app: &mut App, yaw: f32, scripted: bool) -> bevy_ecs::entity
     let e = spawn_stationary_at(app, home(), yaw, 2);
     if !scripted {
         let wander = mw_ai::Wander { distance: 0.0, duration_hours: 0.0, game_hour: 0, idle_chances: [0; 8], repeat: true };
-        let at = sf_world::Location::new(nav_ws(), home());
+        let at = ol_world::Location::new(nav_ws(), home());
         app.world_mut().entity_mut(e).insert(super::new_walker(e, wander, (&at, yaw), SPEED, None, None));
     }
     e
@@ -80,7 +80,7 @@ pub(super) fn spawn_stationary_at(app: &mut App, post: WorldPos, yaw: f32, key: 
             NavCorridor::new(ActorKey(key), mw_bake::nav::HUMANOID, ws, SPEED).with_filter(filter),
             Reaction::new(SPEED),
             AiActor(ActorKey(key)),
-            crate::sight::observer(MoverParams::default().height), sf_ai_bevy::AiWatchful,
+            crate::sight::observer(MoverParams::default().height), ol_ai_bevy::AiWatchful,
         ))
         .id()
 }
@@ -357,7 +357,7 @@ fn a_level_actor_searches_after_its_script_takes_over() {
     let mut app = app(true);
     let e = spawn(&mut app);
     // `script` runs on `Added<Mover>`, before the walker's first drive tick (it is still `Dormant`).
-    app.world_mut().entity_mut(e).remove::<(Walker, sf_controller_bevy::Avoider)>();
+    app.world_mut().entity_mut(e).remove::<(Walker, ol_controller_bevy::Avoider)>();
     for _ in 0..30 {
         app.update();
     }
@@ -398,7 +398,7 @@ fn searches_then_walks_back(scripted: bool) {
     let (mover, r) = (world.get::<Mover>(e).unwrap(), world.get::<Reaction>(e).unwrap());
     let stats = world.get::<Searcher>(e).unwrap().stats;
     let (back, yaw_off) = (planar(mover.loco.position, ep.post.0), wrap(mover.loco.motion.yaw - ep.post.1).abs());
-    let tol = sf_ai::ExecConfig::default().face_tolerance_rad;
+    let tol = ol_ai::ExecConfig::default().face_tolerance_rad;
     println!(
         "AI8i stationary: moved {:.1} m, search ended tick {} (ttl {TTL_TICKS}), handed back tick {} ({:.1} s of \
          return), back {back:.2} m / {yaw_off:.3} rad off the post, drift after {:.3} m, {stats:?}, {:?}",
@@ -439,9 +439,9 @@ fn faces_then_returns(scripted: bool) {
     }
     let mover = app.world().get::<Mover>(e).unwrap();
     let post = (mover.loco.position, mover.loco.motion.yaw);
-    let tol = sf_ai::ExecConfig::default().face_tolerance_rad;
+    let tol = ol_ai::ExecConfig::default().face_tolerance_rad;
     let step = app.world().resource::<AiPerceptionSettings>().react.step_m;
-    let facing_off = |pos: WorldPos, yaw: f32| wrap(yaw - sf_ai::yaw_toward(pos, lkp()).unwrap()).abs();
+    let facing_off = |pos: WorldPos, yaw: f32| wrap(yaw - ol_ai::yaw_toward(pos, lkp()).unwrap()).abs();
 
     raise(&mut app, e, AwarenessBand::Curious);
     let mut drift = 0.0_f32;
@@ -498,7 +498,7 @@ fn faces_then_returns(scripted: bool) {
 /// with a lent `Avoider`, and whether both had it back off after the hand-back.
 fn two_guards_search_one_lkp(avoidance: bool) -> (f32, bool, bool) {
     let mut app = app(false);
-    app.world_mut().resource_mut::<sf_controller_bevy::ControllerSettings>().avoidance = avoidance;
+    app.world_mut().resource_mut::<ol_controller_bevy::ControllerSettings>().avoidance = avoidance;
     let guards = [
         spawn_stationary_at(&mut app, home().offset(Vec3::new(0.0, 0.0, -1.5)), 0.0, 2),
         spawn_stationary_at(&mut app, home().offset(Vec3::new(0.0, 0.0, 1.5)), 0.0, 3),
@@ -516,13 +516,13 @@ fn two_guards_search_one_lkp(avoidance: bool) -> (f32, bool, bool) {
         let (b, _) = sane(&app, guards[1], tick);
         min = min.min(planar(a, b));
         for (i, &g) in guards.iter().enumerate() {
-            lent[i] |= app.world().get::<sf_controller_bevy::Avoider>(g).is_some();
+            lent[i] |= app.world().get::<ol_controller_bevy::Avoider>(g).is_some();
         }
     }
     let world = app.world();
     let handed_back = guards.iter().all(|&g| {
         let r = world.get::<Reaction>(g).unwrap();
-        r.phase() == Phase::Routine && !r.lent_avoider() && world.get::<sf_controller_bevy::Avoider>(g).is_none()
+        r.phase() == Phase::Routine && !r.lent_avoider() && world.get::<ol_controller_bevy::Avoider>(g).is_none()
     });
     (min, lent == [true; 2], handed_back)
 }
@@ -575,7 +575,7 @@ fn reaction_crowd_tick_cost() {
         raise(&mut app, e, AwarenessBand::Searching);
     }
     let searching = us_per_tick(&mut app);
-    let lent = crowd.iter().filter(|&&e| app.world().get::<sf_controller_bevy::Avoider>(e).is_some()).count();
+    let lent = crowd.iter().filter(|&&e| app.world().get::<ol_controller_bevy::Avoider>(e).is_some()).count();
     println!(
         "AI8j crowd (60 on post, test profile): empty {empty:.0} us/tick, idle {idle:.0} us/tick (+{:.1} us/NPC), all searching {searching:.0} us/tick (+{:.1} us/NPC), {lent} lent avoiders",
         (idle - empty) / 60.0,
@@ -594,8 +594,8 @@ fn wanderer_crowd_us(n: u16) -> (f64, f64) {
     let mut app = app(false);
     let height = MoverParams::default().height;
     app.world_mut().spawn((
-        sf_ai_bevy::Perceivable { target: TARGET, chest_m: crate::sight::CHEST_RATIO * height, head_m: crate::sight::HEAD_RATIO * height },
-        sf_ai_bevy::PerceivablePose { feet: home(), velocity: Vec3::ZERO },
+        ol_ai_bevy::Perceivable { target: TARGET, chest_m: crate::sight::CHEST_RATIO * height, head_m: crate::sight::HEAD_RATIO * height },
+        ol_ai_bevy::PerceivablePose { feet: home(), velocity: Vec3::ZERO },
     ));
     for _ in 0..30 {
         app.update();
@@ -606,7 +606,7 @@ fn wanderer_crowd_us(n: u16) -> (f64, f64) {
     for i in 0..n {
         let (x, z) = (f32::from(i % side) * step - 15.0, f32::from(i / side) * step - 15.0);
         let e = spawn_wanderer(&mut app, &nav_ws(), home().offset(Vec3::new(x, 0.0, z)), 1000 + u128::from(i), u64::from(i) + 7);
-        app.world_mut().entity_mut(e).insert((AiActor(ActorKey(1000 + u128::from(i))), crate::sight::observer(height), sf_ai_bevy::AiWatchful));
+        app.world_mut().entity_mut(e).insert((AiActor(ActorKey(1000 + u128::from(i))), crate::sight::observer(height), ol_ai_bevy::AiWatchful));
     }
     // Two seconds in: corridors planned, the first walks under way, the sight stagger settled.
     for _ in 0..(2 * HZ) {
@@ -638,7 +638,7 @@ fn tier2_cap_sweep() {
 #[test]
 fn nobody_noticed_is_not_stepped_and_nothing_of_theirs_is_marked() {
     use bevy_ecs::prelude::*;
-    use sf_people_bevy::performer::WalkerBody;
+    use ol_people_bevy::performer::WalkerBody;
     use crate::reaction::ReactionsStepped;
 
     let mut app = app(false);
@@ -681,11 +681,11 @@ fn nobody_noticed_is_not_stepped_and_nothing_of_theirs_is_marked() {
 
 /// The player's body `offset` from `e`'s feet, and a talk with `e`.
 fn talk_with(app: &mut App, e: bevy_ecs::entity::Entity, offset: Vec3) {
-    use sf_action_bevy::ActionBody;
+    use ol_action_bevy::ActionBody;
     let at = app.world().get::<Mover>(e).unwrap().loco.position.offset(offset);
-    let body = ActionBody::new(sf_controller::Locomotion::new(at, 0.0), MoverParams::default(), WorldPos::ORIGIN);
+    let body = ActionBody::new(ol_controller::Locomotion::new(at, 0.0), MoverParams::default(), WorldPos::ORIGIN);
     app.world_mut().spawn((mw_game_core::player::PlayerBody, body));
-    app.world_mut().entity_mut(e).insert(sf_ai_bevy::AiPin(sf_ai::Pin::Dialogue));
+    app.world_mut().entity_mut(e).insert(ol_ai_bevy::AiPin(ol_ai::Pin::Dialogue));
 }
 
 /// BG-625: a guard on post, in `phase` of a reaction, is talked to for 10 s: he stands and faces the player. Then he goes on
@@ -723,7 +723,7 @@ fn a_talk_holds_a_guard_in(phase: Phase) {
     assert!(wrap(yaw).abs() < 0.4, "{phase:?}: he does not face the player: {yaw}");
 
     // The talk is over: he searches on or walks back, and is on his post in the end.
-    app.world_mut().entity_mut(e).remove::<sf_ai_bevy::AiPin>();
+    app.world_mut().entity_mut(e).remove::<ol_ai_bevy::AiPin>();
     let searches = (0..HZ).any(|_| { app.update(); app.world().get::<Searcher>(e).unwrap().is_searching() });
     assert_eq!(searches, phase == Phase::Search, "{phase:?}: what he did goes on");
     clear(&mut app, e);

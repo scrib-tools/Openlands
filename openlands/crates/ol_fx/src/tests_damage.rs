@@ -1,7 +1,7 @@
-//! Broken effect files (`sf_damage`), and what is worked out of the ones that pass the check.
+//! Broken effect files (`ol_damage`), and what is worked out of the ones that pass the check.
 
-use sf_damage::Broken;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_damage::Broken;
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
 
 use crate::{Emission, Library, MAX_CAPACITY, register_kinds};
 
@@ -40,7 +40,7 @@ fn read(bytes: &[u8]) -> Result<(), String> {
 }
 
 fn run(cases: u64, seed: u64) {
-    Broken::new("sf_fx").seed(seed).cases(cases).text(GOOD, read);
+    Broken::new("ol_fx").seed(seed).cases(cases).text(GOOD, read);
 }
 
 #[test]

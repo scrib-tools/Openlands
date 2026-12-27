@@ -14,9 +14,9 @@
 //! (`Credit`, co-op: the shared clock never moves), then [`JailRules::served`] and release.
 
 use serde::{Deserialize, Serialize};
-use sf_ids::{ActorKey, PlayerId};
-use sf_records::RecordId;
-use sf_stats::{IncreaseSource, StatKey};
+use ol_ids::{ActorKey, PlayerId};
+use ol_records::RecordId;
+use ol_stats::{IncreaseSource, StatKey};
 
 use crate::{CrimeLedger, HeatCause, HeatConfig, HeatRaise, JurisdictionId, Pardon, PlaceView};
 
@@ -93,7 +93,7 @@ impl Jurisdiction {
     #[must_use]
     pub fn standard(id: JurisdictionId, ladder: &StandardLadder, options: Vec<RecordId>) -> Self {
         let step = |from, stance| LadderStep { from, stance };
-        let origin = PlaceView { worldspace: None, pos: sf_coords::WorldPos::ORIGIN };
+        let origin = PlaceView { worldspace: None, pos: ol_coords::WorldPos::ORIGIN };
         Self {
             id,
             bounty_stat: StatKey::new(DEFAULT_BOUNTY_STAT),

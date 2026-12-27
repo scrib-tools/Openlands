@@ -14,27 +14,27 @@ use bevy_math::{DVec3, IVec3, Quat, Vec3};
 use bevy_mesh::MeshPlugin;
 use bevy_pbr::StandardMaterial;
 use bevy_time::TimePlugin;
-use sf_ai::{DirectiveStack, GameTime, LogicalState, RouteRef};
-use sf_ai_bevy::{AiActor, AiBodilessStats, AiDirectives, AiLogical, AiLogicalBody};
-use sf_character_bevy::CharacterPlacement;
-use sf_controller_bevy::{Mover, MoverParams};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_ids::{ActorKey, GameInstant};
-use sf_nav::{GridBackend, GridCell, GridConfig, PolyFlags};
-use sf_nav_bevy::NavMeshes;
-use sf_sky_bevy::GameClock;
-use sf_world::{
+use ol_ai::{DirectiveStack, GameTime, LogicalState, RouteRef};
+use ol_ai_bevy::{AiActor, AiBodilessStats, AiDirectives, AiLogical, AiLogicalBody};
+use ol_character_bevy::CharacterPlacement;
+use ol_controller_bevy::{Mover, MoverParams};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_ids::{ActorKey, GameInstant};
+use ol_nav::{GridBackend, GridCell, GridConfig, PolyFlags};
+use ol_nav_bevy::NavMeshes;
+use ol_sky_bevy::GameClock;
+use ol_world::{
     IndexParams, IndexedPlacement, Level, Location, MemoryIndex, Partition, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef,
     RingConfig, RingRadii, SchedulerConfig, WorldspaceId,
 };
-use sf_world_bevy::big_space::prelude::FloatingOrigin;
-use sf_world_bevy::{
+use ol_world_bevy::big_space::prelude::FloatingOrigin;
+use ol_world_bevy::{
     ActiveWorldspace, PlacementSpawner, PlacementSpawners, SpawnCx, Streaming, StreamingAnchor, StreamingConfig, StreamingSystems,
     WorldIndexSource, WorldOverlay, WorldStreamingPlugin, WorldspaceRegistry, to_grid,
 };
 
 use super::{BodilessSpawns, follow_bodiless, spawn_bodiless};
-use sf_people_bevy::in_view::{AiViewer, View};
+use ol_people_bevy::in_view::{AiViewer, View};
 use crate::logical::{Tier0Transitions, enter_tier0};
 use crate::poses::{ActorPoseHook, ResidentActors};
 use crate::walkers::ActorSpace;
@@ -137,10 +137,10 @@ fn scene(anchor_x: f64) -> Scene {
     let params = IndexParams { far_min_radius: f32::MAX, ..IndexParams::default() };
     assert_eq!(params.partition, PARTITION);
     let placements = std::iter::once(actor(ID, HOME_X)).chain(FILLERS.iter().map(|(id, x)| actor(*id, *x)));
-    let (pages, _) = sf_world::build_pages(&params, placements, &|_| None);
-    let directory = sf_world::build_directory(ws(), &params, &pages);
+    let (pages, _) = ol_world::build_pages(&params, placements, &|_| None);
+    let directory = ol_world::build_directory(ws(), &params, &pages);
     let mut index = MemoryIndex::new();
-    index.insert(&sf_world::WorldIndex { directory, pages, stats: sf_world::IndexStats::default() });
+    index.insert(&ol_world::WorldIndex { directory, pages, stats: ol_world::IndexStats::default() });
 
     let ring = RingRadii::new(20.0, 30.0);
     let rings = RingConfig { active: ring, near: ring, far: RingRadii::new(100.0, 120.0), ..RingConfig::default() };

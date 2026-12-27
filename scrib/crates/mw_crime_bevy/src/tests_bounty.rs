@@ -4,18 +4,18 @@
 use bevy_app::{App, FixedUpdate};
 use bevy_time::{Fixed, Time, TimePlugin};
 use mw_rpg_bevy::stats::MwStats;
-use sf_crime::{
+use ol_crime::{
     Assessment, JurisdictionId, OffenceAttempt, PlaceView, PlannedReport, Recognition, ReportPlan, ReportTarget,
     TimeoutPolicy,
 };
-use sf_crime_bevy::{CrimeLawRules, OffenceAssessed};
-use sf_interaction_bevy::InteractionPlugin;
-use sf_script_bevy::sf_script::ScriptRuntime;
-use sf_script_bevy::{Scripts, ScriptsPlugin};
-use sf_stats_bevy::Stats;
-use sf_stats_bevy::sf_stats::{CauseKind, StatKey, StatOp, StatOwner};
-use sf_tunables_bevy::TunablesPlugin;
-use sf_world_bevy::ActiveWorldspace;
+use ol_crime_bevy::{CrimeLawRules, OffenceAssessed};
+use ol_interaction_bevy::InteractionPlugin;
+use ol_script_bevy::ol_script::ScriptRuntime;
+use ol_script_bevy::{Scripts, ScriptsPlugin};
+use ol_stats_bevy::Stats;
+use ol_stats_bevy::ol_stats::{CauseKind, StatKey, StatOp, StatOwner};
+use ol_tunables_bevy::TunablesPlugin;
+use ol_world_bevy::ActiveWorldspace;
 
 use super::*;
 use crate::bounty::{MwBountyState, MwJurisdictions};

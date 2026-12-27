@@ -3,7 +3,7 @@
 #![allow(clippy::float_cmp, clippy::cast_precision_loss)]
 
 use glam::DVec2;
-use sf_tunables::{SetBy, Tunables};
+use ol_tunables::{SetBy, Tunables};
 
 use crate::level_map::{Axis, FINEST_M, LEVELS, LevelMapLayout, Strip, TEXEL_BYTES, TEXELS, TUNABLES};
 

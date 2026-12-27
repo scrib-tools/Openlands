@@ -8,11 +8,11 @@ use bevy_app::{App, Last, Update};
 use bevy_ecs::prelude::*;
 use bevy_log::info;
 use bevy_time::{Real, Time};
-use sf_terrain_bevy::sf_terrain::TerrainTiles;
-use sf_terrain_bevy::{TerrainStats, TerrainWorld};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Source, Unit, def};
-use sf_worldgen::tiles::LevelTiming;
+use ol_terrain_bevy::ol_terrain::TerrainTiles;
+use ol_terrain_bevy::{TerrainStats, TerrainWorld};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Source, Unit, def};
+use ol_worldgen::tiles::LevelTiming;
 
 /// `worldgen.filter`: the runtime erosion filter on a generated world (live: off shows the guide's bare
 /// Catmull-Rom surface, so the owner sees what the filter adds).
@@ -22,7 +22,7 @@ pub const WORLDGEN_FILTER: Def<bool> = def!(bool "worldgen.filter" = true)
     .lifetime(Lifetime::Live);
 
 /// `worldgen.octaves`: the filter's octaves at runtime (live). 8 from 160 m at lacunarity 2 end at 1.25 m
-/// (`sf_worldgen::tiles` `runtime_octaves`); fewer drop the finest.
+/// (`ol_worldgen::tiles` `runtime_octaves`); fewer drop the finest.
 pub const WORLDGEN_OCTAVES: Def<u32> = def!(count "worldgen.octaves" = 8)
     .range(0, 8)
     .unit(Unit::Count)

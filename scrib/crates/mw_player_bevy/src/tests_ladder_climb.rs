@@ -4,20 +4,20 @@ use std::sync::Arc;
 
 use bevy_input::keyboard::KeyCode;
 use bevy_math::prelude::*;
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionSystems};
-use sf_anim::fixtures::{biped, gait};
-use sf_anim::{Clip, ClipRules, CookSettings, Looping, cook_clip};
-use sf_anim_bevy::{AnimAsset, AnimTier};
-use sf_anim_graph::{CompileSource, compile_str};
-use sf_bake::ProductKey;
-use sf_console_bevy::sf_tunables_bevy::TunablesPlugin;
-use sf_coords::WorldPos;
-use sf_interaction_bevy::sf_interaction::data::{ObjectFacts, Vocabulary, register_kinds};
-use sf_interaction_bevy::sf_interaction::{Frame, TagId, UserKey};
-use sf_interaction_bevy::{ActivateCommand, IndexChange, InteractionData, InteractionPlugin, InteractionUser, Resolved, rebuild_interaction_data};
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_script_bevy::{PLAYER, ScriptsPlugin};
-use sf_world::PlacementId;
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionSystems};
+use ol_anim::fixtures::{biped, gait};
+use ol_anim::{Clip, ClipRules, CookSettings, Looping, cook_clip};
+use ol_anim_bevy::{AnimAsset, AnimTier};
+use ol_anim_graph::{CompileSource, compile_str};
+use ol_bake::ProductKey;
+use ol_console_bevy::ol_tunables_bevy::TunablesPlugin;
+use ol_coords::WorldPos;
+use ol_interaction_bevy::ol_interaction::data::{ObjectFacts, Vocabulary, register_kinds};
+use ol_interaction_bevy::ol_interaction::{Frame, TagId, UserKey};
+use ol_interaction_bevy::{ActivateCommand, IndexChange, InteractionData, InteractionPlugin, InteractionUser, Resolved, rebuild_interaction_data};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_script_bevy::{PLAYER, ScriptsPlugin};
+use ol_world::PlacementId;
 
 use super::*;
 use crate::combat::{PutAway, Stance};
@@ -36,7 +36,7 @@ impl CompileSource for Clips {
     fn clip(&mut self, reference: &str) -> Result<(ProductKey, Clip), String> {
         Ok((ProductKey::new("anim.cook", reference), self.0.clone()))
     }
-    fn subgraph(&mut self, _: &str) -> Result<sf_anim_graph::asset::GraphAsset, String> {
+    fn subgraph(&mut self, _: &str) -> Result<ol_anim_graph::asset::GraphAsset, String> {
         Err("none".into())
     }
 }
@@ -82,7 +82,7 @@ fn at_the_foot(clips: &str) -> (App, Entity, Entity) {
                 }
             })
             .after(ActionSystems::Sample)
-            .before(sf_interaction_bevy::LadderSystems),
+            .before(ol_interaction_bevy::LadderSystems),
         );
     });
     let records = format!(
@@ -193,7 +193,7 @@ fn a_dead_climber_lets_go() {
     frames(&mut app, 60);
     app.world_mut().resource_mut::<Push>().0 = 0.0;
     let from = app.world().get::<ActionBody>(player).expect("a body").loco.position;
-    app.world_mut().entity_mut(player).insert(sf_death_bevy::Dead);
+    app.world_mut().entity_mut(player).insert(ol_death_bevy::Dead);
     frames(&mut app, 60);
     let to: WorldPos = app.world().get::<ActionBody>(player).expect("a body").loco.position;
     assert!(app.world().get::<Carried>(player).is_none() && from.delta_f32(to).y.abs() > 0.9, "it falls");
@@ -214,7 +214,7 @@ fn a_ladder_without_the_clip_leaves_the_pose() {
 /// draw reached the weapon, at once.
 #[test]
 fn put_away_from_every_stance() {
-    use sf_character::{Readiness, ReadyChange, ReadyClip};
+    use ol_character::{Readiness, ReadyChange, ReadyClip};
     let clip = ReadyClip::new(0.2, 0.5);
     let (mut app, player) = armed_with(|_| {});
     let drawing = |t: f32| {

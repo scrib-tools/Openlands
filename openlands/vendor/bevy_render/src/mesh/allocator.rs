@@ -12,7 +12,7 @@ use bevy_ecs::{
 };
 use bevy_log::warn;
 use bevy_mesh::Indices;
-// superfargoth patch (own, GS: change detection)
+// openlands patch (own, GS: change detection)
 use bevy_platform::collections::HashSet;
 use bevy_shape::{Aabb2d, BoundingVolume};
 use glam::Vec4;
@@ -59,12 +59,12 @@ pub struct MeshAllocator {
     /// buffer, because we can't adjust the first vertex when we perform a draw.
     general_vertex_slabs_supported: bool,
 
-    // superfargoth patch (own, GS: change detection)
+    // openlands patch (own, GS: change detection)
     /// Which meshes the latest allocation round moved; see [`MeshAllocationChanges`].
     changes: MeshAllocationChanges,
 }
 
-// superfargoth patch (own, GS: change detection)
+// openlands patch (own, GS: change detection)
 /// A generation counter over [`MeshAllocator`] rounds, so that anything caching
 /// a mesh's slab offsets (`first_vertex_index`, `first_index_index`, the
 /// metadata index, the slab ids) can rebuild on change only, the way UE's
@@ -306,7 +306,7 @@ impl FromWorld for MeshAllocator {
         Self {
             slab_allocator,
             general_vertex_slabs_supported,
-            // superfargoth patch (own, GS: change detection)
+            // openlands patch (own, GS: change detection)
             changes: MeshAllocationChanges::default(),
         }
     }
@@ -337,7 +337,7 @@ pub fn allocate_and_free_meshes(
         &render_queue,
     );
 
-    // superfargoth patch (own, GS: change detection): after both stages, so the
+    // openlands patch (own, GS: change detection): after both stages, so the
     // slab growth of this round's allocations is in the displaced list.
     let displaced: Vec<_> = mesh_allocator.meshes_displaced_by_slab_growth().collect();
     mesh_allocator
@@ -346,7 +346,7 @@ pub fn allocate_and_free_meshes(
 }
 
 impl MeshAllocator {
-    // superfargoth patch (own, GS: change detection)
+    // openlands patch (own, GS: change detection)
     /// The allocation generation and the meshes its latest round moved.
     pub fn changes(&self) -> &MeshAllocationChanges {
         &self.changes
@@ -873,7 +873,7 @@ mod tests {
         MeshAllocator {
             slab_allocator: SlabAllocator::new(),
             general_vertex_slabs_supported,
-            // superfargoth patch (own, GS: change detection)
+            // openlands patch (own, GS: change detection)
             changes: MeshAllocationChanges::default(),
         }
     }

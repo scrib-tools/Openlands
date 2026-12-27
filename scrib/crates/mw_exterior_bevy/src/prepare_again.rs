@@ -1,11 +1,11 @@
-//! "Prepare again" in the main menu's options (`bevyrrowind/docs/specs/setup.md`): the action [`ACTION`] of `base/ui/options.ron` ends the
+//! "Prepare again" in the main menu's options (`scrib/docs/specs/setup.md`): the action [`ACTION`] of `base/ui/options.ron` ends the
 //! game, and the program starts again on the setup screen. Offered only where a start again is the game again: a run without a command.
 
 use bevy::prelude::*;
 use mw_boot_bevy::first_start::{Setup, ask_restart};
-use sf_ui::SettingsStore;
-use sf_ui_bevy::UiSettingsStore;
-use sf_ui_screens::{OptionsChange, OptionsEvent, ScreenSystems};
+use ol_ui::SettingsStore;
+use ol_ui_bevy::UiSettingsStore;
+use ol_ui_screens::{OptionsChange, OptionsEvent, ScreenSystems};
 
 /// The row's record.
 pub const ACTION: &str = "setup.again";
@@ -25,7 +25,7 @@ pub(crate) fn add(app: &mut App) {
     app.add_systems(Update, restart.after(ScreenSystems::Input).run_if(on_message::<OptionsEvent>));
 }
 
-/// The player's changes of this visit are kept: the profile is written on the way out (`sf_ui_bevy` `profile.rs`).
+/// The player's changes of this visit are kept: the profile is written on the way out (`ol_ui_bevy` `profile.rs`).
 fn restart(mut events: MessageReader<OptionsEvent>, mut exit: MessageWriter<AppExit>) {
     if events.read().any(|e| matches!(&e.change, OptionsChange::Activate(key) if key == ACTION)) {
         info!("options: prepare again; the game ends and starts again");
@@ -37,9 +37,9 @@ fn restart(mut events: MessageReader<OptionsEvent>, mut exit: MessageWriter<AppE
 #[cfg(test)]
 mod tests {
     use mw_boot_bevy::first_start::next_start;
-    use sf_app_bevy::AppPhasePlugin;
-    use sf_ui::records::SettingKind;
-    use sf_ui_screens::{OptionsFocus, OptionsScreen, PauseChoice};
+    use ol_app_bevy::AppPhasePlugin;
+    use ol_ui::records::SettingKind;
+    use ol_ui_screens::{OptionsFocus, OptionsScreen, PauseChoice};
 
     use super::*;
     use crate::main_menu::MAIN_MENU;
@@ -49,7 +49,7 @@ mod tests {
     /// The game on its main menu, with its own option rows; `command`: as `scene` or `playtest` starts it.
     fn game(command: bool) -> App {
         let mut app = app_with(|app| {
-            app.add_plugins((AppPhasePlugin::default(), sf_tunables_bevy::TunablesPlugin, mw_rpg_bevy::player_options::PlayerOptionsPlugin));
+            app.add_plugins((AppPhasePlugin::default(), ol_tunables_bevy::TunablesPlugin, mw_rpg_bevy::player_options::PlayerOptionsPlugin));
             if !command {
                 add(app);
             }
@@ -80,7 +80,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("temp profiles dir");
         let mut app = game(false);
-        app.insert_resource(sf_ui_bevy::UiProfile { profile: sf_mods::Profile::new("test", []), dir: Some(dir.clone()), dirty: false, last_error: None });
+        app.insert_resource(ol_ui_bevy::UiProfile { profile: ol_mods::Profile::new("test", []), dir: Some(dir.clone()), dirty: false, last_error: None });
         open_options(&mut app);
         let pages = options(&mut app).model.pages.len();
         let here = |app: &mut App| {
@@ -106,7 +106,7 @@ mod tests {
         assert!(!words.label.is_empty() && words.description.as_ref().is_some_and(|d| d.contains("restarts")), "{words:?}");
         assert!(app.should_exit().is_none() && next_start().is_none());
 
-        let changed = sf_mods::Profile::path_in(&dir, "test");
+        let changed = ol_mods::Profile::path_in(&dir, "test");
         assert!(!changed.exists());
         app.world_mut().resource_mut::<ButtonInput<KeyCode>>().press(KeyCode::Enter);
         for _ in 0..4 {
@@ -144,7 +144,7 @@ mod tests {
     fn every_action_of_the_game_has_a_reader() {
         let rows = mw_rpg_bevy::player_options::registry();
         let actions: Vec<_> = rows.settings().filter(|d| d.def.kind == SettingKind::Action).map(|d| d.id.as_str()).collect();
-        // The key bindings' row: the screen sends `OptionsChange::OpenKeybinds` for it (`sf_ui_screens` `tests.rs`), which `pause_menu.rs` answers.
-        assert_eq!(actions, [sf_ui::KEYBINDS_KEY, crate::pause_menu::HUD_LAYOUT, crate::pause_menu::STUCK, ACTION]);
+        // The key bindings' row: the screen sends `OptionsChange::OpenKeybinds` for it (`ol_ui_screens` `tests.rs`), which `pause_menu.rs` answers.
+        assert_eq!(actions, [ol_ui::KEYBINDS_KEY, crate::pause_menu::HUD_LAYOUT, crate::pause_menu::STUCK, ACTION]);
     }
 }

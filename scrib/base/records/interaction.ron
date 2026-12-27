@@ -1,4 +1,4 @@
-// Bevyrrowind's interaction verbs (builtin mod `mw`; interaction-adapter.md "Defs from data (IN48)"): the
+// Scrib's interaction verbs (builtin mod `mw`; interaction-adapter.md "Defs from data (IN48)"): the
 // `sf.interact.verb` records for the verbs no offered activation row names. The offered rows' verbs and
 // prompts are the pack's code vocabulary (`mw_interaction::data::vocabulary`); a mod relabels any verb, or
 // adds its own, with a record of the same kind. One def layer, the unbound wall lean spot: every vanilla def is
@@ -44,7 +44,7 @@
   // does not settle (a bench, a stool).
   // `blend_s`: seconds in and out where a part has no clip (left out: `ai.slots.pose_blend_s`).
   // `measured`: the furniture shapes the census measuring tells apart -> the clip family a slot of that shape plays
-  // (`mw_interaction::defs`; a shape no record names gets no slot). Changing one needs a `bevyrrowind bake`.
+  // (`mw_interaction::defs`; a shape no record names gets no slot). Changing one needs a `scrib bake`.
   define(kind: "sf.interact.clip_family", id: "seat", value: (
     settle: (enter: false, hold: true, exit: true, leave: true),
     base: (at: slot, hips_on_top: true, parts: (enter: [(clip: "{slot}")], loop: [(clip: "{slot}")], exit: [(clip: "{slot}")]),

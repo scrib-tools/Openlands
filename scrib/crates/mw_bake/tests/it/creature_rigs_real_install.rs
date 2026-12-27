@@ -1,4 +1,4 @@
-//! Every `CREA` model through `mesh.rig` (`sf_model::cook_rig`) on the real
+//! Every `CREA` model through `mesh.rig` (`ol_model::cook_rig`) on the real
 //! game data: counted by kind (skinned, node-animated, mixed, static), each
 //! one cooks as a skin the character pipeline binds, and every palette joint
 //! names a joint of the creature's own animation skeleton. Skips (passes)
@@ -8,9 +8,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use mw_install::MorrowindInstall;
-use sf_model::{CookSettings, Cooked};
-use sf_records::RecordDb;
-use sf_vfs::{Vfs, VfsPath};
+use ol_model::{CookSettings, Cooked};
+use ol_records::RecordDb;
+use ol_vfs::{Vfs, VfsPath};
 use tes3::esp::Creature;
 
 /// How a creature model moves.
@@ -62,7 +62,7 @@ fn every_creature_model_cooks_for_its_rig() {
             }
         };
         let model = mw_bake::to_model(&nif);
-        let rendered: Vec<&sf_model::MeshData> = model.nodes.iter().filter_map(|n| n.mesh).map(|m| &model.meshes[m as usize]).collect();
+        let rendered: Vec<&ol_model::MeshData> = model.nodes.iter().filter_map(|n| n.mesh).map(|m| &model.meshes[m as usize]).collect();
         let skinned = rendered.iter().filter(|m| m.skinned).count();
         let (dir, file) = path.rsplit_once('/').unwrap_or(("", path));
         let stem = file.rsplit_once('.').map_or(file, |(s, _)| s);
@@ -82,7 +82,7 @@ fn every_creature_model_cooks_for_its_rig() {
         }
 
         // Before: the character pipeline took `mesh.cook` and needed a skin.
-        match sf_model::cook(&model, &CookSettings::default()) {
+        match ol_model::cook(&model, &CookSettings::default()) {
             Ok(Cooked::Skinned(_)) => {}
             Ok(Cooked::Static(_)) => before_unsupported.push((path.clone(), "mesh.cook static (no skin)".into())),
             Ok(Cooked::Skipped { reason }) => before_unsupported.push((path.clone(), format!("mesh.cook skipped: {reason}"))),
@@ -90,7 +90,7 @@ fn every_creature_model_cooks_for_its_rig() {
         }
 
         // Now: `mesh.rig`, bound by joint name to the animation skeleton.
-        let rig = match sf_model::cook_rig(&model, &CookSettings::default()) {
+        let rig = match ol_model::cook_rig(&model, &CookSettings::default()) {
             Ok(Cooked::Skinned(rig)) => rig,
             Ok(Cooked::Skipped { reason }) => {
                 unsupported.push((path.clone(), format!("mesh.rig skipped: {reason}")));

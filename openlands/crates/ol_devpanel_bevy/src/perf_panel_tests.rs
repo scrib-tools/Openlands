@@ -6,7 +6,7 @@ use bevy_asset::{AssetApp, AssetPlugin, Assets};
 use bevy_ecs::prelude::*;
 use bevy_image::Image;
 use bevy_ui::prelude::*;
-use sf_diag_bevy::DiagCounters;
+use ol_diag_bevy::DiagCounters;
 
 use super::{PanelRoot, PanelState, PerfPanel, PerfPanelPlugin};
 use crate::perf_panel_model::{Bound, PanelMode, Series, Snapshot, Windows, bound_by, format, gpu_frame, gpu_span, top_n};
@@ -123,7 +123,7 @@ fn text_compact_and_full() {
     assert!(full.ends_with("\ntunables (above the preset):\n  diag.panel.window_s = 2 [console]"));
 }
 
-/// `sf_diag_bevy::set_gauges_live` is process-wide: the app tests take turns.
+/// `ol_diag_bevy::set_gauges_live` is process-wide: the app tests take turns.
 static GAUGES_FLAG: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 fn app() -> App {
@@ -161,7 +161,7 @@ fn toggling_builds_and_hides_the_panel() {
     assert_eq!(roots(&mut app), 0);
     assert_eq!(samples(&app), 0, "nothing recorded while hidden");
     assert!(!app.world().contains_resource::<DiagCounters>());
-    assert!(!sf_diag_bevy::gauges_live());
+    assert!(!ol_diag_bevy::gauges_live());
 
     for mode in [PanelMode::Compact, PanelMode::Full] {
         app.world_mut().resource_mut::<PerfPanel>().mode = mode;
@@ -173,7 +173,7 @@ fn toggling_builds_and_hides_the_panel() {
         assert!(text.starts_with("frame "), "{text}");
         assert!(samples(&app) > 0, "frames recorded while shown");
         assert!(app.world().contains_resource::<DiagCounters>());
-        assert!(sf_diag_bevy::gauges_live());
+        assert!(ol_diag_bevy::gauges_live());
         let state = app.world().resource::<PanelState>();
         let ui = state.ui.as_ref().expect("built");
         assert_eq!(ui.look.mode, mode);
@@ -191,7 +191,7 @@ fn toggling_builds_and_hides_the_panel() {
     assert_eq!(roots(&mut app), 0);
     assert_eq!(samples(&app), 0, "hiding drops the samples and records none");
     assert!(!app.world().contains_resource::<DiagCounters>());
-    assert!(!sf_diag_bevy::gauges_live());
+    assert!(!ol_diag_bevy::gauges_live());
 }
 
 #[test]
@@ -199,7 +199,7 @@ fn gauges_off_shows_frame_only() {
     let _one = GAUGES_FLAG.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let mut app = app();
     {
-        let mut tunables = app.world_mut().resource_mut::<sf_tunables_bevy::Tunables>();
+        let mut tunables = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
         let id = tunables.id("diag.panel.gauges").expect("registered");
         tunables.set_text(id, "off").expect("a bool");
     }

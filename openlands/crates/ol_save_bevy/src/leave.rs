@@ -21,8 +21,8 @@ use std::time::Duration;
 use bevy_app::AppExit;
 use bevy_ecs::prelude::*;
 use bevy_platform::time::Instant;
-use sf_save::SaveReason;
-use sf_tunables::{Def, Source, Unit, def};
+use ol_save::SaveReason;
+use ol_tunables::{Def, Source, Unit, def};
 
 use crate::{AutosaveTrigger, LOAD_FAILED, LoadRequest, Runner, SaveDone, SaveError, SaveGate, SaveReport, SaveRequest, refusal, start_held};
 
@@ -180,7 +180,7 @@ pub(crate) fn finish(world: &mut World, runner: &mut Runner) {
         Some(Err(SaveError::Refused(why))) => LeaveSave::Skipped(why),
         Some(Err(error)) if !runner.leave_failed => {
             runner.leave_failed = true;
-            log::error!("sf_save_bevy: not leaving, the save failed: {error}");
+            log::error!("ol_save_bevy: not leaving, the save failed: {error}");
             world.write_message(LeaveEvent::Failed { to, error });
             return;
         }
@@ -207,8 +207,8 @@ pub(crate) fn finish(world: &mut World, runner: &mut Runner) {
 
 fn go(world: &mut World, to: LeaveTo, save: LeaveSave) {
     match &save {
-        LeaveSave::Saved(path) => log::info!("sf_save_bevy: leaving ({to:?}), saved {}", path.display()),
-        LeaveSave::Skipped(why) => log::warn!("sf_save_bevy: leaving ({to:?}) without a save: {why}"),
+        LeaveSave::Saved(path) => log::info!("ol_save_bevy: leaving ({to:?}), saved {}", path.display()),
+        LeaveSave::Skipped(why) => log::warn!("ol_save_bevy: leaving ({to:?}) without a save: {why}"),
     }
     world.write_message(LeaveEvent::Go { to, save });
 }
@@ -221,13 +221,13 @@ fn go(world: &mut World, to: LeaveTo, save: LeaveSave) {
 pub fn abandon_session(world: &mut World) {
     let Some(mut runner) = world.remove_resource::<Runner>() else { return };
     for req in std::mem::take(&mut runner.saves) {
-        log::info!("sf_save_bevy: the game was left: a queued {} save is dropped", req.reason);
+        log::info!("ol_save_bevy: the game was left: a queued {} save is dropped", req.reason);
         if asked_for(req.reason) {
             world.write_message(SaveDone(Err(SaveError::Cancelled("the game was left"))));
         }
     }
     if runner.load.take().is_some() | runner.loading.take().is_some() | runner.ready.take().is_some() {
-        log::info!("sf_save_bevy: the game was left: the load under way is dropped");
+        log::info!("ol_save_bevy: the game was left: the load under way is dropped");
     }
     // The next frame shows no more of this world.
     start_held(world, &mut runner, true);

@@ -63,10 +63,10 @@ fn band(edges: &[f64], v: f64) -> usize {
     edges.partition_point(|e| *e <= v)
 }
 
-/// The shipped table's path in the framework's base folder (`superfargoth/base/`).
+/// The shipped table's path in the framework's base folder (`openlands/base/`).
 pub const SHIPPED_PATH: &str = "framework/worldgen/climate_classes.toml";
 /// The shipped table's text, read at run time.
-pub static SHIPPED_TEXT: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| sf_base::FRAMEWORK.text(SHIPPED_PATH));
+pub static SHIPPED_TEXT: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| ol_base::FRAMEWORK.text(SHIPPED_PATH));
 
 impl ClassTable {
     /// The shipped Whittaker table.

@@ -1,5 +1,5 @@
-//! The one owner of a walker's body (superfargoth `interaction-activities.md`, "The performer"): [`WalkerBody`]
-//! (`sf_people_bevy::performer`) holds what
+//! The one owner of a walker's body (openlands `interaction-activities.md`, "The performer"): [`WalkerBody`]
+//! (`ol_people_bevy::performer`) holds what
 //! every [`Part`] that moves the NPC asks for, channel by channel. Each host sets its part's ask when it steps and reads
 //! here whether the body is its own this tick; none of them names another.
 //!
@@ -8,27 +8,27 @@
 //!   (a level path: while nothing aborts).
 //! - **On the tick** the asks follow the schedule: reaction, the hands ([`ask_hands`]), greeting, directive, then the hosts in
 //!   the order of [`HostSystems`]: activity, slot use, lamp round, errand, everyday gestures, then the wander.
-//! - **A lost body** (a fight's promotion, physics) ends its parts in [`sf_people_bevy::body_lost`]; a removed slot use releases its
+//! - **A lost body** (a fight's promotion, physics) ends its parts in [`ol_people_bevy::body_lost`]; a removed slot use releases its
 //!   channels with its claim.
 
 use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
-use sf_anim_bevy::AnimSystems;
-use sf_character::Readiness;
-use sf_character_bevy::{CharacterReadiness, HeldProps};
-use sf_controller_bevy::ControllerSystems;
-use sf_interaction_bevy::sf_interaction::object_use::PropMotion;
-use sf_interaction_bevy::sf_interaction::performer::{Ask, Channels};
-use sf_interaction_bevy::{ActiveUse, CARRY_USE, ObjectUseData, ObjectUser};
-use sf_nav_bevy::NavSystems;
-use sf_physics_bevy::Holder;
-use sf_people_bevy::held_host::HeldHost;
-use sf_people_bevy::performer::{HandsAt, HostSystems, Part, UseStage, WalkerBody, displace, hands_ask};
-use sf_records::RecordId;
+use ol_anim_bevy::AnimSystems;
+use ol_character::Readiness;
+use ol_character_bevy::{CharacterReadiness, HeldProps};
+use ol_controller_bevy::ControllerSystems;
+use ol_interaction_bevy::ol_interaction::object_use::PropMotion;
+use ol_interaction_bevy::ol_interaction::performer::{Ask, Channels};
+use ol_interaction_bevy::{ActiveUse, CARRY_USE, ObjectUseData, ObjectUser};
+use ol_nav_bevy::NavSystems;
+use ol_physics_bevy::Holder;
+use ol_people_bevy::held_host::HeldHost;
+use ol_people_bevy::performer::{HandsAt, HostSystems, Part, UseStage, WalkerBody, displace, hands_ask};
+use ol_records::RecordId;
 
-use sf_controller_bevy::Mover;
-use sf_people_bevy::npc_hold::{PendingHeldUse, PendingHold, UseAlign};
-use sf_people_bevy::slot_use::WalkerSlotUse;
+use ol_controller_bevy::Mover;
+use ol_people_bevy::npc_hold::{PendingHeldUse, PendingHold, UseAlign};
+use ol_people_bevy::slot_use::WalkerSlotUse;
 
 type HandsBody = (
     &'static mut WalkerBody,
@@ -79,13 +79,13 @@ pub(crate) struct PerformerPlugin;
 impl Plugin for PerformerPlugin {
     fn build(&self, app: &mut App) {
         // A slot use goes on without thinking: who sits down sits. An errand's asks are only written down.
-        app.configure_sets(FixedUpdate, (HostSystems::Activity, HostSystems::Lamp, HostSystems::Gesture).in_set(sf_ai_bevy::AiThinkSystems));
+        app.configure_sets(FixedUpdate, (HostSystems::Activity, HostSystems::Lamp, HostSystems::Gesture).in_set(ol_ai_bevy::AiThinkSystems));
         app.configure_sets(
             FixedUpdate,
             (HostSystems::Activity, HostSystems::Slot, HostSystems::Lamp, HostSystems::Errand, HostSystems::Gesture)
                 .chain()
                 .in_set(ControllerSystems::Drive)
-                .after(sf_people_bevy::directive_drive::DirectiveSystems)
+                .after(ol_people_bevy::directive_drive::DirectiveSystems)
                 .before(NavSystems::Corridor),
         )
         .add_systems(
@@ -94,7 +94,7 @@ impl Plugin for PerformerPlugin {
                 .in_set(ControllerSystems::Drive)
                 .after(crate::reaction::ReactionSystems::React)
                 .before(crate::greeting::GreetSystems::Decide)
-                .before(sf_people_bevy::directive_drive::DirectiveSystems),
+                .before(ol_people_bevy::directive_drive::DirectiveSystems),
         )
         .add_systems(
             PostUpdate,
@@ -114,7 +114,7 @@ pub(crate) fn add(app: &mut App) {
 type AtObject = (
     Option<&'static WalkerSlotUse>,
     Option<&'static Holder>,
-    (Has<sf_people_bevy::activity::WalkerActivity>, Has<sf_people_bevy::errand::WalkerErrand>),
+    (Has<ol_people_bevy::activity::WalkerActivity>, Has<ol_people_bevy::errand::WalkerErrand>),
     (Has<ActiveUse>, Has<UseAlign>, Has<PendingHold>, Has<PendingHeldUse>),
 );
 
@@ -122,8 +122,8 @@ type AtObject = (
 /// or a prop) turns with its mover, never by a turn clip, which takes longer than the mover: its hands or its seat would start
 /// from a body still turned away (the round the owner approved 2026-12-07 has no turn clips).
 #[allow(clippy::type_complexity)] // system parameters
-pub(crate) fn turn_at_once(mut walkers: Query<(&mut Mover, AtObject), Without<sf_controller_bevy::Dormant>>) {
-    use sf_ai::slot_use::SlotPhase;
+pub(crate) fn turn_at_once(mut walkers: Query<(&mut Mover, AtObject), Without<ol_controller_bevy::Dormant>>) {
+    use ol_ai::slot_use::SlotPhase;
     for (mut mover, (slot, holder, (activity, errand), (used, aligned, hold, next))) in &mut walkers {
         let in_slot = slot.is_some_and(|u| !matches!(u.phase(), SlotPhase::Done | SlotPhase::Seeking { .. }));
         let at_once = in_slot || holder.is_some_and(|h| h.carrier.held().is_some()) || activity || errand || used || aligned || hold || next;

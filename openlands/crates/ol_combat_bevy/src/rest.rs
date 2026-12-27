@@ -5,9 +5,9 @@
 
 use bevy_ecs::prelude::*;
 use bevy_input::gamepad::Gamepad;
-use sf_action::LockRequest;
-use sf_action_bevy::{ActionCharacter, HeldStop, LockAim, Operated, PlayerControls, SoftAim};
-use sf_camera_bevy::LockOn;
+use ol_action::LockRequest;
+use ol_action_bevy::{ActionCharacter, HeldStop, LockAim, Operated, PlayerControls, SoftAim};
+use ol_camera_bevy::LockOn;
 
 use crate::bars::{BossBar, EnemyBars};
 use crate::marker::LockMarkerShown;

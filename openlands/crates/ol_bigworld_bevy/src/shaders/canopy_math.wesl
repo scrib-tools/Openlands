@@ -1,6 +1,6 @@
 // The far forest's numbers (big-world-rendering.md "T2 in the terrain", rules 1-5): pure functions, no import and no
-// binding, plain WGSL, so the CPU twin (`sf_bigworld::canopy_math`) is checked against this very file on a device
-// (`sf_bigworld_bevy/tests/canopy_twin.rs`). A change here is a change there.
+// binding, plain WGSL, so the CPU twin (`ol_bigworld::canopy_math`) is checked against this very file on a device
+// (`ol_bigworld_bevy/tests/canopy_twin.rs`). A change here is a change there.
 
 /// Share of the trees that the instanced tiers still draw at `d` metres: 1 up to `start`, 0 from `end` on (rule 5).
 fn canopy_keep(d: f32, start: f32, end: f32) -> f32 {

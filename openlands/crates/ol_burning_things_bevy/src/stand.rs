@@ -13,13 +13,13 @@ use bevy_camera::visibility::Visibility;
 use bevy_ecs::prelude::*;
 use bevy_transform::components::Transform;
 use glam::{DVec3, Vec3};
-use sf_coords::WorldPos;
-use sf_effects::Tag;
-use sf_interaction::{Frame, InteractableDef, SlotKind, TagId};
-use sf_interaction_bevy::IndexChange;
-use sf_reactions_bevy::{ReactionSettings, Reacts, WorldRulesRes};
-use sf_world::{PlacementId, WorldspaceId};
-use sf_world_bevy::{WorldPosOf, WorldspaceRegistry, to_grid};
+use ol_coords::WorldPos;
+use ol_effects::Tag;
+use ol_interaction::{Frame, InteractableDef, SlotKind, TagId};
+use ol_interaction_bevy::IndexChange;
+use ol_reactions_bevy::{ReactionSettings, Reacts, WorldRulesRes};
+use ol_world::{PlacementId, WorldspaceId};
+use ol_world_bevy::{WorldPosOf, WorldspaceRegistry, to_grid};
 
 use crate::{Thing, Things};
 

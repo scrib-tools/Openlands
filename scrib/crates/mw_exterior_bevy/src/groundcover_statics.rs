@@ -1,14 +1,14 @@
-//! No groundcover under placed statics (slice GC-M4; spec `superfargoth/docs/specs/groundcover.md` "Overrides"):
+//! No groundcover under placed statics (slice GC-M4; spec `openlands/docs/specs/groundcover.md` "Overrides"):
 //! the exterior's grounded statics (rocks, buildings, docks, stairs, doors, containers, activators, standing
-//! lights) become `sf_groundcover` exclusion regions, so neither the mesh scatter nor the blades plant inside them.
+//! lights) become `ol_groundcover` exclusion regions, so neither the mesh scatter nor the blades plant inside them.
 //!
 //! Industry: UE removes landscape grass under actors through exclusion volumes / PCG "Difference" with actor bounds,
 //! Horizon paints placement and exclusion maps; a footprint exclusion is the standard (Bevy has nothing native,
-//! `bevy_grass` only reads density maps, which `sf_groundcover` writes from these overrides).
+//! `bevy_grass` only reads density maps, which `ol_groundcover` writes from these overrides).
 //!
 //! **Footprint rule.** A static's model AABB, scaled and turned by its yaw (tilt ignored, as the terrain bake's
 //! `PlacementFootprints::footprint`), projected to XZ and grown by [`MARGIN_M`] on every side: an exact oriented
-//! box (`sf_groundcover::Shape::OrientedBox`), not the AABB of the turned box. It counts only when the object
+//! box (`ol_groundcover::Shape::OrientedBox`), not the AABB of the turned box. It counts only when the object
 //! reaches the ground: its world bottom at most [`REACH_M`] above the lowest terrain sample under the footprint
 //! (centre and four corners) and its top above that ground (not buried). Bridges, hanging lanterns and signs above
 //! the ground exclude nothing.
@@ -18,7 +18,7 @@
 //! trunk.
 //!
 //! **Representation (measured, `per_sample_cost` in the tests):** one oriented-box region per static, no mask
-//! memory. `sf_groundcover::Overrides` keeps them in an R-tree, so a density sample costs the regions near it, not
+//! memory. `ol_groundcover::Overrides` keeps them in an R-tree, so a density sample costs the regions near it, not
 //! every static of the worldspace (the linear scan cost ~400 µs per sample at 40 000 statics in a debug build).
 //!
 //! Inputs, read once at `Startup` ([`build`]): the placements of every page of the worldspace's index
@@ -29,18 +29,18 @@ use std::num::NonZero;
 use std::sync::Arc;
 
 use bevy::math::DVec3;
-use sf_bake::{Manifest, Store};
-use sf_coords::WorldPos;
-use sf_groundcover::Region;
-use sf_terrain_bevy::sf_terrain::bake::{BakedTerrain, PlacementFootprints};
-use sf_terrain_bevy::sf_terrain::{ResidentTile, TerrainHeights, TileCoord};
-use sf_vfs::VfsPath;
-use sf_world::{
+use ol_bake::{Manifest, Store};
+use ol_coords::WorldPos;
+use ol_groundcover::Region;
+use ol_terrain_bevy::ol_terrain::bake::{BakedTerrain, PlacementFootprints};
+use ol_terrain_bevy::ol_terrain::{ResidentTile, TerrainHeights, TileCoord};
+use ol_vfs::VfsPath;
+use ol_world::{
     CellDirectory, IndexPage, IndexReader, ModelInfo, Placement, PlacementClass, PlacementFlags, WorldspaceId,
     placement_bounds,
 };
 
-pub use sf_groundcover::tunables::{STATICS_MARGIN_M as MARGIN_M, STATICS_REACH_M as REACH_M, STATICS_TUNABLES as TUNABLES};
+pub use ol_groundcover::tunables::{STATICS_MARGIN_M as MARGIN_M, STATICS_REACH_M as REACH_M, STATICS_TUNABLES as TUNABLES};
 
 // tunables: const (content convention: Morrowind's flora meshes live in `meshes/f/`)
 const FLORA_PREFIX: &str = "meshes/f/";

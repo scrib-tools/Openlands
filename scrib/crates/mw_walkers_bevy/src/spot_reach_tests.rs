@@ -1,12 +1,12 @@
-//! Where an activity has its body stand, and the walk there ([`sf_people_bevy::activity`], "Jobs"): real Balmora's baked navmesh, and
+//! Where an activity has its body stand, and the walk there ([`ol_people_bevy::activity`], "Jobs"): real Balmora's baked navmesh, and
 //! made-up floors.
 
-use sf_nav::{
+use ol_nav::{
     DEFAULT_EXTENT, Goal, GridBackend, GridCell, GridConfig, JobState, NavBackend, PathJob, PathQuery, PathStatus, PolyFlags, QueryFilter, SliceBudget, TileKey,
     ClassTiling, RegionFrame, RingLayout, TileState,
 };
-use sf_nav_bevy::{BakedNavRing, NavMeshes};
-use sf_nav_recast::{RecastBackend, RecastConfig};
+use ol_nav_bevy::{BakedNavRing, NavMeshes};
+use ol_nav_recast::{RecastBackend, RecastConfig};
 
 use super::*;
 
@@ -78,7 +78,7 @@ fn next_tile(app: &mut App, next: TileState) {
             regions: std::collections::BTreeMap::new(),
             default_regions: vec![RegionFrame { region: 0, origin: home() }],
         };
-        let store = sf_bake::Store::open(dir.path()).unwrap();
+        let store = ol_bake::Store::open(dir.path()).unwrap();
         app.insert_resource(BakedNavRing::new(store, Arc::default(), layout, None));
     }
     let mut ring = app.world_mut().resource_mut::<BakedNavRing>();
@@ -104,7 +104,7 @@ fn a_walk_that_ends_at_a_tile_being_built_waits_for_it() {
         app.update();
         run_activity(&mut app, NPC, "t.glow");
         assert!(!until(&mut app, 15, |app| !results(app).is_empty()), "{:?}", results(&app));
-        assert!(app.world().get::<sf_nav_bevy::NavCorridor>(npc).unwrap().awaits_tiles());
+        assert!(app.world().get::<ol_nav_bevy::NavCorridor>(npc).unwrap().awaits_tiles());
         if fails {
             next_tile(&mut app, TileState::Failed);
         }
@@ -122,8 +122,8 @@ fn balmora(at: Vec3, tiles: i32) -> Option<RecastBackend> {
     let (x, z) = ((at.x / size).floor() as i32, (at.z / size).floor() as i32);
     for (x, z) in (x - tiles..=x + tiles).flat_map(|x| (z - tiles..=z + tiles).map(move |z| (x, z))) {
         let key = TileKey { ws: mw_world::ids::exterior(), class: mw_bake::nav::HUMANOID, region: mw_bake::nav::REGION, x, z };
-        let tile = store.get(&manifest.get(sf_nav_bake::TILES, &sf_nav_bake::tile_subject(&key))?).ok()?;
-        if let Some(t) = sf_nav::BakedTile::decode(&tile).expect("a baked tile") {
+        let tile = store.get(&manifest.get(ol_nav_bake::TILES, &ol_nav_bake::tile_subject(&key))?).ok()?;
+        if let Some(t) = ol_nav::BakedTile::decode(&tile).expect("a baked tile") {
             nav.add_tile(key, &t.blob).expect("a tile");
         }
     }
@@ -153,7 +153,7 @@ fn measure_walks_to_spots_in_balmora() {
                 off_mesh += 1;
                 continue;
             }
-            // As the host asks ([`sf_people_bevy::errand::ErrandWorld::straight`]).
+            // As the host asks ([`ol_people_bevy::errand::ErrandWorld::straight`]).
             let ray = nav.raycast(&start, &n.loc, &filter).is_ok_and(|r| !r.hit && r.polys.last() == Some(&n.poly));
             straight += u32::from(ray);
             let mut job = PathJob::new(PathQuery::new(mw_bake::nav::HUMANOID, loc(from), Goal::Point(loc(to)), filter));

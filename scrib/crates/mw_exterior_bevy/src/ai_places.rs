@@ -9,9 +9,9 @@ use std::collections::BTreeMap;
 use bevy::prelude::*;
 use mw_boot_bevy::hot_reload::{LiveRecords, RecordsChanged};
 use mw_walkers_bevy::doing::FACTS;
-use sf_people_bevy::doing::LifePlaces;
-use sf_ai::place::{PlaceKindData, PlaceKinds};
-use sf_records::{RecordDb, RecordId};
+use ol_people_bevy::doing::LifePlaces;
+use ol_ai::place::{PlaceKindData, PlaceKinds};
+use ol_records::{RecordDb, RecordId};
 
 /// The kinds of place of `db`, what is wrong with them logged.
 fn kinds(db: &RecordDb) -> PlaceKinds {

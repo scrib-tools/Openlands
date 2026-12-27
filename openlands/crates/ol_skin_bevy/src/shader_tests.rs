@@ -1,5 +1,5 @@
 //! Shader checks without a graphics card (CONTRIBUTING "Tests and visual checks"): every kind and arm is linked by `wesl` against the vendored
-//! `bevy_pbr`, whose light loop calls back into this crate, and validated by naga (the harness is `sf_cloth_bevy`'s).
+//! `bevy_pbr`, whose light loop calls back into this crate, and validated by naga (the harness is `ol_cloth_bevy`'s).
 
 use std::borrow::Cow;
 use std::path::PathBuf;
@@ -50,8 +50,8 @@ impl wesl::Resolver for Files {
         }
         let mut file = match package {
             "bevy_pbr" | "bevy_render" | "bevy_core_pipeline" => vendor(package),
-            "sf_skin_bevy" => PathBuf::from(CRATE).join("src"),
-            "sf_surface_bevy" => crates().join("sf_surface_bevy/src"),
+            "ol_skin_bevy" => PathBuf::from(CRATE).join("src"),
+            "ol_surface_bevy" => crates().join("ol_surface_bevy/src"),
             _ => return Err(missing("unknown package")),
         };
         for c in &path.components {
@@ -98,9 +98,9 @@ fn compile(module: &str, defs: &[&str]) -> Result<naga::Module, String> {
     Ok(parsed)
 }
 
-const MAIN: &str = "sf_skin_bevy::shaders::body";
+const MAIN: &str = "ol_skin_bevy::shaders::body";
 const BASE: &[&str] = &["MESH_PIPELINE", "VERTEX_POSITIONS", "VERTEX_NORMALS", "VERTEX_OUTPUT_INSTANCE_INDEX"];
-/// The view features the game turns on (`sf_rockgen_bevy`'s HIGH set).
+/// The view features the game turns on (`ol_rockgen_bevy`'s HIGH set).
 const HIGH: &[&str] = &[
     "VERTEX_UVS", "VERTEX_UVS_A", "DEPTH_PREPASS", "NORMAL_PREPASS", "MOTION_VECTOR_PREPASS", "SCREEN_SPACE_AMBIENT_OCCLUSION", "CONTACT_SHADOWS",
     "ENVIRONMENT_MAP", "DISTANCE_FOG", "ATMOSPHERE", "SHADOW_FILTER_METHOD_TEMPORAL", "VIEW_PROJECTION_PERSPECTIVE", "TONEMAP_IN_SHADER",

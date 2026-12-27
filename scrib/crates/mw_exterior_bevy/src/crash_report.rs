@@ -1,25 +1,25 @@
-//! What the player gets of a crash (superfargoth diag.md "Crash report"): `main` installs the report, here the running
+//! What the player gets of a crash (openlands diag.md "Crash report"): `main` installs the report, here the running
 //! game keeps it current, and the release start after a run that died says once, over the main menu, where the file is.
 //!
 //! Dev builds have the console command `crash.test`, which dies the way a worker thread's bug does.
 
 use bevy::prelude::*;
-use sf_app_bevy::AppPhase;
-use sf_app_bevy::bevy_state::condition::in_state;
-use sf_diag_bevy::sf_diag::crash::{self, Untold};
-use sf_ui::{FluentArgs, FluentValue};
-use sf_ui_bevy::{Toasts, UiLocalizer};
+use ol_app_bevy::AppPhase;
+use ol_app_bevy::bevy_state::condition::in_state;
+use ol_diag_bevy::ol_diag::crash::{self, Untold};
+use ol_ui::{FluentArgs, FluentValue};
+use ol_ui_bevy::{Toasts, UiLocalizer};
 
 /// The last run's report, until the player has been told.
 #[derive(Resource)]
 struct Found(Untold);
 
 pub(crate) fn add(app: &mut App, release: bool) {
-    app.add_plugins(sf_diag_bevy::crash::CrashPlugin);
+    app.add_plugins(ol_diag_bevy::crash::CrashPlugin);
     if mw_game_core::DEV {
-        sf_console_bevy::ConsoleAppExt::add_console_command(
+        ol_console_bevy::ConsoleAppExt::add_console_command(
             app,
-            sf_console_bevy::sf_console::CommandSpec::new("crash.test")
+            ol_console_bevy::ol_console::CommandSpec::new("crash.test")
                 .help("Ends the game at once with a panic on a worker thread, unsaved: start again to see what is said of it"),
             |_| {
                 let died = std::thread::Builder::new().name("crash-test".into()).spawn(|| panic!("crash.test")).map(std::thread::JoinHandle::join);
@@ -67,7 +67,7 @@ pub(crate) fn ended(exit: &AppExit) {
 
 #[cfg(test)]
 mod tests {
-    use sf_diag_bevy::sf_diag::crash::untold;
+    use ol_diag_bevy::ol_diag::crash::untold;
 
     use super::*;
     use crate::main_menu::tests::release_with;
@@ -102,7 +102,7 @@ mod tests {
                 app: "Game".into(),
                 scrub: crash::Scrub::default(),
                 marked: true,
-                settings: sf_diag_bevy::crash::defaults(),
+                settings: ol_diag_bevy::crash::defaults(),
             });
             crash::current().unwrap().log_line("a line");
             let mut app = App::new();

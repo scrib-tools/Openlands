@@ -7,7 +7,7 @@
 use glam::Vec3;
 use parry3d::math::Pose;
 use parry3d::shape::Shape;
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 use crate::body::BodyKind;
 use crate::layer::Layer;

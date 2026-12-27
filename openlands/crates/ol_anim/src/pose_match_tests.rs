@@ -8,7 +8,7 @@ use std::f32::consts::FRAC_PI_2;
 use std::sync::{Arc, RwLock};
 
 use glam::{Quat, Vec3};
-use sf_bake::{BakeError, Baker, Digest, Input, Inputs, ProductKey, Store};
+use ol_bake::{BakeError, Baker, Digest, Input, Inputs, ProductKey, Store};
 
 use crate::fixtures::biped;
 use crate::foot_lock_tests::{ANKLE, Root, clip, feet_of, still_root};

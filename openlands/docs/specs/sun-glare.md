@@ -1,6 +1,6 @@
 # Sun glare over silhouettes
 
-Status: built, off in the game (`sky.sun_glare.enabled`); 2026-12-25. Crates: `sf_sky::glare` (settings, maths), `sf_sky_bevy/src/sun_glare.rs`,
+Status: built, off in the game (`sky.sun_glare.enabled`); 2026-12-25. Crates: `ol_sky::glare` (settings, maths), `ol_sky_bevy/src/sun_glare.rs`,
 `shaders/sun_glare.wesl`. Level `sun-glare`, check GLARE-1. The glow in the sky itself is `sky-lighting.md` "Night sky and drawn bodies".
 
 ## What it is for
@@ -48,7 +48,7 @@ What we take from it:
 
 ## The player's glow
 
-`sky.sun_glow.enabled` and `.strength` (`sf_sky::glare`; resource `SunGlow`) multiply the weather's `sun_glare` in the night pass (`night.rs` `prepare_frame`) and, where
+`sky.sun_glow.enabled` and `.strength` (`ol_sky::glare`; resource `SunGlow`) multiply the weather's `sun_glare` in the night pass (`night.rs` `prepare_frame`) and, where
 the light over silhouettes is on, there too: off is off everywhere. The rows are `ui.setting` records of the game (`base/ui/options.ron`); another game adds the same
 two records. No pass is added and none is saved: the glow is part of the night pass.
 
@@ -65,6 +65,6 @@ fades as the sun leaves the picture (Unity makes that a choice). Cost not measur
 
 ## Tests
 
-`sf_sky --lib glare`; `sf_sky_bevy --lib glare`, and drawn on any adapter with `-- --ignored`: a dark pole beside the sun is lit, a wall hides all
+`ol_sky --lib glare`; `ol_sky_bevy --lib glare`, and drawn on any adapter with `-- --ignored`: a dark pole beside the sun is lit, a wall hides all
 of it, an edge that passes the disk takes the light away in small even steps; `mw_exterior_bevy --lib sun_glare`: the scene shows the sun;
 `mw_rpg_bevy --lib the_sun_glare_options`: the two rows start at today's look and reach the tunables.

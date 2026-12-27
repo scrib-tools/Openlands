@@ -1,4 +1,4 @@
-//! Body-part seam diagnosis (superfargoth `docs/specs/smooth-bodies.md`,
+//! Body-part seam diagnosis (openlands `docs/specs/smooth-bodies.md`,
 //! "Shading seams"): for one NPC's naked body, where adjacent parts meet at
 //! rest, compares the two sides of each seam: position gap, normal angle,
 //! UVs, vertex colors and materials. A visible seam with no gap is a
@@ -14,13 +14,13 @@ use std::sync::Arc;
 use glam::Vec3;
 use mw_actors::MwActors;
 use mw_install::MorrowindInstall;
-use sf_character::{
+use ol_character::{
     CharacterSource, CharacterState, DecodedPart, PartKind, PartLookup, SeamLink, SkinSurface,
     SmoothSettings, View, blend_seam_normals, find_seams, resolve_recipe,
 };
-use sf_model::{CookSettings, Cooked, CookedSkinned, ModelImporter, Vertex};
-use sf_records::RecordId;
-use sf_vfs::Vfs;
+use ol_model::{CookSettings, Cooked, CookedSkinned, ModelImporter, Vertex};
+use ol_records::RecordId;
+use ol_vfs::Vfs;
 
 struct Part {
     id: String,
@@ -59,7 +59,7 @@ fn main() {
         let model = mw_bake::NifImporter
             .import(part.model.as_str(), &vfs.read(&part.model).unwrap())
             .unwrap();
-        let cooked = sf_model::cook(&model, &CookSettings::default()).unwrap();
+        let cooked = ol_model::cook(&model, &CookSettings::default()).unwrap();
         let skinned = match (&part.kind, &cooked) {
             (PartKind::Rigid { joint, offset }, c) => {
                 CookedSkinned::rigid(c, joint, *offset).unwrap()

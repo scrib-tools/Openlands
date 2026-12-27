@@ -6,13 +6,13 @@ use bevy_app::{App, FixedUpdate};
 use bevy_ecs::message::Messages;
 use bevy_ecs::prelude::*;
 use glam::DVec3;
-use sf_ai::{ConcernFeeds, ConcernId, NoticeAct, Noticed, Rung, Tier};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_records::RecordId;
-use sf_rpg::barks::{BarkCue, BarkUrgency};
-use sf_rpg::rules::{DialogueTick, FactValue, event};
-use sf_world::{Location, WorldspaceId};
+use ol_ai::{ConcernFeeds, ConcernId, NoticeAct, Noticed, Rung, Tier};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_records::RecordId;
+use ol_rpg::barks::{BarkCue, BarkUrgency};
+use ol_rpg::rules::{DialogueTick, FactValue, event};
+use ol_world::{Location, WorldspaceId};
 
 use crate::barks::{self, FLEE, NOTICE};
 use crate::{AiConcernFeeds, AiNoticed};
@@ -74,13 +74,13 @@ fn each_notice_that_speaks_cues_one_bark_in_order() {
 
 #[test]
 fn a_concern_kinds_concept_comes_from_its_record() {
-    let mut db = sf_records::RecordDb::new();
-    sf_ai::register_concern_kinds(&mut db).unwrap();
-    let base = db.add_source("sf_ai", &[]);
-    assert!(sf_ai::apply_default_concerns(&mut db, base).unwrap().errors.is_empty());
+    let mut db = ol_records::RecordDb::new();
+    ol_ai::register_concern_kinds(&mut db).unwrap();
+    let base = db.add_source("ol_ai", &[]);
+    assert!(ol_ai::apply_default_concerns(&mut db, base).unwrap().errors.is_empty());
     let m = db.add_source("a mod", &[]);
     let text = r#"[ patch(kind: "sf.ai.concern_kind", id: "crowding", set: { "say": "bark.personal_space" }) ]"#;
-    assert!(sf_records::apply_record_file(&mut db, m, text, sf_records::RecordFormat::Ron).unwrap().errors.is_empty());
+    assert!(ol_records::apply_record_file(&mut db, m, text, ol_records::RecordFormat::Ron).unwrap().errors.is_empty());
     let feeds = ConcernFeeds::from_db(&db).0;
     let cue = barks::notice_cue(&noticed(&feeds, 3, true, "crowding", Rung::Bark), &feeds, DialogueTick(0)).unwrap();
     assert_eq!(cue.concept, RecordId::new("bark.personal_space"));

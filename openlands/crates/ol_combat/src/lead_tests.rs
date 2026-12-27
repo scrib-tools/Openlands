@@ -1,8 +1,8 @@
 //! Every solution is flown with the real [`ProjectileSet::step`] against a body that keeps moving.
 
 use glam::Vec3;
-use sf_action::CharacterId;
-use sf_coords::WorldPos;
+use ol_action::CharacterId;
+use ol_coords::WorldPos;
 
 use super::*;
 use crate::projectile::{End, Impacts, Launch, ProjectileSet, Target};

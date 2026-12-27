@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use sf_bake::{BakeError, Baker, Digest, Inputs, ProductKey, Store};
+use ol_bake::{BakeError, Baker, Digest, Inputs, ProductKey, Store};
 
 use super::*;
 use crate::steps::{Importers, MeshCookStep, MeshRigStep};
@@ -385,7 +385,7 @@ fn the_parallel_catalog_has_the_serial_ones_bytes_stats_and_inputs() {
     assert!(catalog.entries.iter().any(|e| e.layout.skinned) && catalog.entries.iter().any(|e| e.uses > 3));
 }
 
-/// `cargo test -p sf_model --lib -- --ignored --nocapture catalog_time`
+/// `cargo test -p ol_model --lib -- --ignored --nocapture catalog_time`
 #[test]
 #[ignore = "measurement: pipeline.catalog seconds, serial and parallel, on made-up models"]
 fn catalog_time() {

@@ -1,13 +1,13 @@
 //! Reaction map (`AN35`; `docs/specs/combat-clips.md` "Reactions"): Morrowind's `Hit1-5` have no inner keys, direction
 //! or strength, so a tier is the clip + a play rate + a free point (played seconds where the reaction's cancels open,
-//! [`sf_combat::REACTION_FREE`]; idle, it plays out). Small plays `Hit1-4` by side, Medium and Large share `Hit5` at
+//! [`ol_combat::REACTION_FREE`]; idle, it plays out). Small plays `Hit1-4` by side, Medium and Large share `Hit5` at
 //! their own rates; Knockdown and Death are the physics takeover (not here). Lengths after Veloren's stuns.
 //!
 //! [`cook_reactions`] writes the tunables into a sheet's reaction entries before it compiles; the slots stay the
 //! sheet's own (`sources.ron` `react.*`).
 
-use sf_combat::{SheetDef, Tier};
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_combat::{SheetDef, Tier};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 /// Small reaction play rate (`Hit1-4`, ~1.0-1.13 s at rate 1).
 pub const SMALL_RATE: Def<f32> = def!(float "mw.combat.clips.react.small.rate" = 1.6)
@@ -174,7 +174,7 @@ pub fn cook_reactions(def: &mut SheetDef, p: &ReactParams) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sf_combat::{ReactionDef, Side};
+    use ol_combat::{ReactionDef, Side};
 
     /// `AN35`: the exact (slot, rate, free tick) rows of the sword sheet per tier and side, cooked and compiled
     /// against `Hit1-5` lengths of the male set (`AN32a`: `Hit1-5` 1.0-1.13 s; here
@@ -199,12 +199,12 @@ mod tests {
         assert!(def.guard_hit.is_none(), "a sword has no shield recoil");
 
         // Compiled at 1.2 s per Hit clip (60 Hz ticks): length = 1.2 / rate, the cancels open at the free tick.
-        let sheet = sf_combat::compile(&def, &|_| Some(1.2)).expect("compiles");
+        let sheet = ol_combat::compile(&def, &|_| Some(1.2)).expect("compiles");
         let ticks = |t: Tier, s: Side| {
             let key = sheet.reactions.lookup(t, s).expect("reaction");
             let spec = &sheet.moves.moves[&key];
-            let slot = &sheet.slots.iter().find(|(n, _)| sf_action::SlotKey::of(n) == spec.slots[0].key).expect("slot").1;
-            let free = slot.windows.iter().find_map(|w| matches!(w.kind, sf_action::WindowKind::Cancel(_)).then_some((w.start.0 / 1000, w.end.0 / 1000)));
+            let slot = &sheet.slots.iter().find(|(n, _)| ol_action::SlotKey::of(n) == spec.slots[0].key).expect("slot").1;
+            let free = slot.windows.iter().find_map(|w| matches!(w.kind, ol_action::WindowKind::Cancel(_)).then_some((w.start.0 / 1000, w.end.0 / 1000)));
             (spec.length.0 / 1000, free)
         };
         // 1.2 / 1.6 = 0.75 s = 45 ticks, free at 0.4 s = 24.
@@ -216,17 +216,17 @@ mod tests {
         // A death (no entry of its own) and a knockdown from any side go down under physics.
         let down = sheet.reactions.lookup(Tier::Death, Side::Left).expect("death");
         assert_eq!(Some(down), sheet.reactions.lookup(Tier::Knockdown, Side::Back));
-        assert_eq!(sheet.rules.iter().find(|r| sf_action::RuleKey::of(&r.id) == down).map(|r| r.owner), Some(sf_action::Owner::Physics));
+        assert_eq!(sheet.rules.iter().find(|r| ol_action::RuleKey::of(&r.id) == down).map(|r| r.owner), Some(ol_action::Owner::Physics));
         let key = sheet.reactions.lookup(Tier::Small, Side::Front).expect("small");
-        assert_eq!(sheet.moves.moves[&key].regen_from, sf_action::ClockTime::from_ticks(24), "regeneration opens at the free point");
+        assert_eq!(sheet.moves.moves[&key].regen_from, ol_action::ClockTime::from_ticks(24), "regeneration opens at the free point");
         let cancel = sheet
             .slots
             .iter()
             .find(|(n, _)| n == "react.small.front")
             .map(|(_, i)| i.windows.iter().map(|w| w.kind).collect::<Vec<_>>());
         // The free classes latch (accept) and cancel from the free point (C2c fix).
-        let free = sf_action::ClassSet::of(&sf_combat::REACTION_FREE);
-        assert_eq!(cancel, Some(vec![sf_action::WindowKind::Accept(free), sf_action::WindowKind::Cancel(free)]));
+        let free = ol_action::ClassSet::of(&ol_combat::REACTION_FREE);
+        assert_eq!(cancel, Some(vec![ol_action::WindowKind::Accept(free), ol_action::WindowKind::Cancel(free)]));
     }
 
     #[test]

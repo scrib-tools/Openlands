@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 
 use mw_install::MorrowindInstall;
 use mw_ui::book::{self, BookReport};
-use sf_ui::Block;
+use ol_ui::Block;
 use tes3::esp::{Plugin, TES3Object};
 
 const MAX_IDS: usize = 30;

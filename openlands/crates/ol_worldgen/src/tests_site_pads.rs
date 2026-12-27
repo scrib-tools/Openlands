@@ -76,7 +76,7 @@ fn write_sites(dir: &Path) -> PathBuf {
 }
 
 fn fixture(name: &str) -> (PathBuf, PadRequest) {
-    let dir = std::env::temp_dir().join(format!("sf_worldgen_pads_{name}_{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ol_worldgen_pads_{name}_{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     write_guide(&dir);
     let sites = write_sites(&dir);

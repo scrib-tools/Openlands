@@ -1,5 +1,5 @@
-//! The lockpicking screen's host (superfargoth `crime-locks.md` "The first two kinds", `LW11b`): the host's session on
-//! one side (`sf_crime_bevy`), the drawn lock on the other (`sf_ui_screens::sweet_spot_screen`).
+//! The lockpicking screen's host (openlands `crime-locks.md` "The first two kinds", `LW11b`): the host's session on
+//! one side (`ol_crime_bevy`), the drawn lock on the other (`ol_ui_screens::sweet_spot_screen`).
 //!
 //! - **Registered** ([`add`], only with the UI; [`offer`]): while `lock.by_hand` is on, the `sweet_spot` view, so the
 //!   `lock.pick` slot runs that kind; off (the default until it was tried in the game) or without the UI, the roll.
@@ -17,17 +17,17 @@ use bevy_log::{info, warn};
 use mw_game_core::player::{HOST_KEY, PlayerCharacter};
 use mw_rpg_bevy::inventory::ItemRecords;
 use mw_rpg_bevy::inventory_ui::item_info;
-use sf_crime::challenge::ChallengeInput;
-use sf_crime::LockOutcome;
-use sf_crime::sweet_spot::{SWEET_SPOT, SweetSpotSolver, TURN};
-use sf_crime_bevy::{
+use ol_crime::challenge::ChallengeInput;
+use ol_crime::LockOutcome;
+use ol_crime::sweet_spot::{SWEET_SPOT, SweetSpotSolver, TURN};
+use ol_crime_bevy::{
     ChallengeInputSent, ChallengeKinds, ChallengeLeave, ChallengeSessions, ChallengeSettings, ChallengeViews, CrimeHostSystems,
     LockAttempted,
 };
-use sf_ids::PlayerId;
-use sf_stats_bevy::{StatTableRes, Stats};
-use sf_ui_bevy::{Device, InputMode, ScreenStackRes, Toasts, UiLocalizer, UiRegistryRes, UiScreenRoot};
-use sf_ui_screens::{ScreenSystems, SweetSpotEvent, SweetSpotFeel, SweetSpotModel, SweetSpotScreen};
+use ol_ids::PlayerId;
+use ol_stats_bevy::{StatTableRes, Stats};
+use ol_ui_bevy::{Device, InputMode, ScreenStackRes, Toasts, UiLocalizer, UiRegistryRes, UiScreenRoot};
+use ol_ui_screens::{ScreenSystems, SweetSpotEvent, SweetSpotFeel, SweetSpotModel, SweetSpotScreen};
 
 use crate::rest::hands_awake;
 
@@ -35,7 +35,7 @@ use crate::rest::hands_awake;
 pub const LOCKPICK: &str = "lockpick";
 
 /// Fluent keys of the five ranks, in order.
-// content: code (`sf_crime::LockTier`'s ranks; the words are in l10n)
+// content: code (`ol_crime::LockTier`'s ranks; the words are in l10n)
 const TIERS: [&str; 5] = ["lock-novice", "lock-apprentice", "lock-adept", "lock-expert", "lock-master"];
 
 /// The fixed step the solvers count in, per second.
@@ -111,13 +111,13 @@ fn text(l: Option<&UiLocalizer>, key: &str) -> String {
 
 /// "12 uses left".
 fn uses_text(l: Option<&UiLocalizer>, uses: u32) -> String {
-    let mut args = sf_ui::FluentArgs::new();
+    let mut args = ol_ui::FluentArgs::new();
     args.set("uses", uses);
     l.map_or_else(|| uses.to_string(), |l| l.0.format("lock-uses", Some(&args)).into_owned())
 }
 
 /// The player's session whose kind is drawn by this view.
-fn session<'a>(sessions: &'a ChallengeSessions, kinds: &ChallengeKinds) -> Option<&'a sf_crime_bevy::Session> {
+fn session<'a>(sessions: &'a ChallengeSessions, kinds: &ChallengeKinds) -> Option<&'a ol_crime_bevy::Session> {
     let (_, s) = sessions.of(PlayerId::HOST)?;
     (kinds.0.kind(&s.start.kind)?.view.as_deref() == Some(SWEET_SPOT)).then_some(s)
 }

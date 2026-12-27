@@ -1,7 +1,7 @@
 // Synthetic test level (docs/specs/test-levels.md): flat ground, slopes and stairs.
 // Meters, y up, x east, z south; `at` = footprint center at the bottom; ramps and
 // stairs climb toward their local -z (here north), all ending at z = -5 against
-// a 2 m plateau (ramps) or a landing (stairs). Open with `bevyrrowind scene level-flat-slopes`.
+// a 2 m plateau (ramps) or a landing (stairs). Open with `scrib scene level-flat-slopes`.
 (
     name: "flat-slopes",
     description: "80 m floor; 10/20/30/40° ramps (2 m rise) onto a plateau; comfortable, standard and steep stairs",

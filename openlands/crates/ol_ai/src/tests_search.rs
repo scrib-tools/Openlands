@@ -3,8 +3,8 @@
 use std::collections::BTreeSet;
 
 use glam::Vec3;
-use sf_coords::WorldPos;
-use sf_records::RecordId;
+use ol_coords::WorldPos;
+use ol_records::RecordId;
 
 use crate::*;
 
@@ -239,10 +239,10 @@ fn nan_and_negative_params_are_rejected() {
 
 #[test]
 fn goals_map_onto_the_move_operators() {
-    let ws = sf_world::WorldspaceId(RecordId::new("test_ws"));
+    let ws = ol_world::WorldspaceId(RecordId::new("test_ws"));
     let p = at(1.0, 0.0, 2.0);
     let [a, b] = SearchGoal::GoTo(p).operators(&ws, ExecGait::Walk, 1.5, 0.1);
-    assert_eq!(a, Some(OperatorKind::MoveTo { goal: sf_world::Location::new(ws.clone(), p), gait: ExecGait::Walk, speed: 1.5 }));
+    assert_eq!(a, Some(OperatorKind::MoveTo { goal: ol_world::Location::new(ws.clone(), p), gait: ExecGait::Walk, speed: 1.5 }));
     assert_eq!(b, None);
     let [a, b] = SearchGoal::LookAround { yaw_from: -1.0, yaw_to: 1.0 }.operators(&ws, ExecGait::Walk, 1.5, 0.1);
     assert_eq!(a, Some(OperatorKind::Face { target: FaceTarget::Yaw(-1.0), tolerance_rad: 0.1 }));

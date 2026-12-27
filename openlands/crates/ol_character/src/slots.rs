@@ -27,7 +27,7 @@ pub struct SlotRegistry {
 }
 
 /// What a slot's parts are to a first-person view (`docs/specs/first-person.md` "Roles"). The
-/// role decides a part's render layers per view (`sf_character_bevy::RoleLayers`): first person
+/// role decides a part's render layers per view (`ol_character_bevy::RoleLayers`): first person
 /// hides the head from the main view; the arms and held items are what a view model draws.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum ViewRole {

@@ -1,8 +1,8 @@
 //! Entity handles (scripting.md "Entity handles and entity scripts").
 //!
 //! A script never holds an ECS entity. It holds a [`Handle`]: the 128-bit stable id of a
-//! placement (`sf_world::PlacementId`'s bits, or a runtime-spawned id from the placement overlay).
-//! This crate stays independent of `sf_world`; `sf_script_bevy` converts and resolves handles
+//! placement (`ol_world::PlacementId`'s bits, or a runtime-spawned id from the placement overlay).
+//! This crate stays independent of `ol_world`; `ol_script_bevy` converts and resolves handles
 //! (`is_loaded`, position, ...) through API modules. Handles are plain data: they serialize as
 //! their id and compare by id.
 //!

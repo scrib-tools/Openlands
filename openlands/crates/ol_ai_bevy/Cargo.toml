@@ -1,6 +1,6 @@
 [package]
-name = "sf_ai_bevy"
-description = "Bevy shell for sf_ai (ai.md): the decision-trace store and HTN library as resources, the ai.* console commands, a BRP-shaped trace handler and (feature debug) the selected actor's plan gizmos; fixed-tick systems and executors' glue follow in later slices"
+name = "ol_ai_bevy"
+description = "Bevy shell for ol_ai (ai.md): the decision-trace store and HTN library as resources, the ai.* console commands, a BRP-shaped trace handler and (feature debug) the selected actor's plan gizmos; fixed-tick systems and executors' glue follow in later slices"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -19,7 +19,7 @@ debug = [
     "dep:bevy_gizmos",
     "dep:bevy_math",
     "dep:bevy_transform",
-    "sf_console_bevy/overlay",
+    "ol_console_bevy/overlay",
 ]
 
 # Minimal Bevy (ARCHITECTURE §8b rule 6, build-perf.md rule 1: a thin shell over the Bevy-free core).
@@ -31,31 +31,31 @@ glam.workspace = true
 log.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-sf_action.workspace = true
+ol_action.workspace = true
 # The fighter glue (AI15c, `fighter`): a promoted NPC's body is an `ActionBody`; combat's `NpcEngage` / `NpcSteer` /
 # `FighterIntent` are the C6 seam the AI writes (ai-combat.md "The C6 seam"; combat never depends on the AI).
-sf_action_bevy.workspace = true
-sf_ai.workspace = true
-sf_calendar.workspace = true
-sf_combat.workspace = true
-sf_combat_bevy.workspace = true
-sf_console_bevy.workspace = true
-sf_controller.workspace = true
-sf_controller_bevy.workspace = true
-sf_coords.workspace = true
+ol_action_bevy.workspace = true
+ol_ai.workspace = true
+ol_calendar.workspace = true
+ol_combat.workspace = true
+ol_combat_bevy.workspace = true
+ol_console_bevy.workspace = true
+ol_controller.workspace = true
+ol_controller_bevy.workspace = true
+ol_coords.workspace = true
 # `DetectionRules` + `StandardDetection`: the target's sight visibility (LW4b1, crime.md decision 6).
-sf_crime.workspace = true
-sf_ids = { workspace = true, features = ["bevy"] }
+ol_crime.workspace = true
+ol_ids = { workspace = true, features = ["bevy"] }
 # The world-change vocabulary the concern board is fed (`WorldChange`, `TagId`; AI19c): the Bevy-free core only.
-sf_interaction.workspace = true
-sf_nav.workspace = true
-sf_nav_bevy.workspace = true
-sf_records.workspace = true
+ol_interaction.workspace = true
+ol_nav.workspace = true
+ol_nav_bevy.workspace = true
+ol_records.workspace = true
 # The AI sends `BarkCue`s (AI30); the `bevy` feature makes them messages (dialogue-rules.md "Host wiring").
-sf_rpg = { workspace = true, features = ["bevy"] }
-sf_tunables.workspace = true
-sf_tunables_bevy.workspace = true
-sf_world.workspace = true
+ol_rpg = { workspace = true, features = ["bevy"] }
+ol_tunables.workspace = true
+ol_tunables_bevy.workspace = true
+ol_world.workspace = true
 # debug: the camera to face the text; colours; immediate-mode gizmos (the trace changes every
 # decision, so nothing is retained); isometries; the actors' world positions.
 bevy_camera = { workspace = true, optional = true }
@@ -64,18 +64,18 @@ bevy_gizmos = { workspace = true, optional = true }
 bevy_math = { workspace = true, features = ["std"], optional = true }
 bevy_transform = { workspace = true, features = ["std", "bevy-support"], optional = true }
 # `GameView`: the camera that shows the game, next to off-screen ones.
-sf_view_bevy.workspace = true
+ol_view_bevy.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]
 # MinimalPlugins for the headless tests; a window, 3D and UI for the example.
 bevy = { workspace = true, features = ["3d", "ui", "tonemapping_luts"] }
-sf_nav_recast.workspace = true
+ol_nav_recast.workspace = true
 # A table of navmesh tiles that are being built, over an empty store.
-sf_bake.workspace = true
+ol_bake.workspace = true
 tempfile.workspace = true
 # `RootPose`: stand-in root tracks for the link crossing harness.
-sf_anim.workspace = true
+ol_anim.workspace = true
 
 [lints]
 workspace = true

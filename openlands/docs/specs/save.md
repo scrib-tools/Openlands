@@ -1,9 +1,9 @@
-# Saves: host world save + per-player character save (`sf_save`)
+# Saves: host world save + per-player character save (`ol_save`)
 
 Status: **S1 + S2 built (Phase 2.5, 2026-10-23), game load correctness 2026-10-25**: see "As built" at the
 end, which wins where it differs from the text above. S3 (mod diff, dormancy dialog, `clean`) and S4 (co-op)
-not built. Crates: `sf_save` (Bevy-free: container, versions, migration runner, atomic files, slots, CLI; the
-mod-list diff is S3), `sf_save_bevy` (thin plugin: requests, tick-boundary snapshot, background write,
+not built. Crates: `ol_save` (Bevy-free: container, versions, migration runner, atomic files, slots, CLI; the
+mod-list diff is S3), `ol_save_bevy` (thin plugin: requests, tick-boundary snapshot, background write,
 load orchestration, autosave; the framework's section types).
 Sources: [net.md](net.md) "Saves" and "Quest model", [rpg.md](rpg.md), [world-coordinates.md](world-coordinates.md),
 [mods.md](mods.md), [streaming.md](streaming.md) "Runtime overlay", [scripting.md](scripting.md) "State,
@@ -12,8 +12,8 @@ History (2026-10-22 research, crate survey, industry table, S1/S2 log and measur
 [archive/save-history.md](archive/save-history.md).
 
 <!-- agent-summary -->
-> **Agent summary (2026-10-26).** Status: S1 + S2 built (Phase 2.5), game load correctness 2026-10-25; the save/load screen exists in `sf_ui_screens` (`saveload.rs`) but game wiring (ROADMAP 2.5 part B: load screen, save list, naming) is not done; SV-1 awaiting owner. Not built: S3 (mod diff, dormancy dialog, `clean`), S4 (co-op).
-> Crates / key types: `sf_save` (Bevy-free: container, versions, migration, atomic files, slots), `sf_save_bevy` (plugin, tick-boundary snapshot, background write, autosave).
+> **Agent summary (2026-10-26).** Status: S1 + S2 built (Phase 2.5), game load correctness 2026-10-25; the save/load screen exists in `ol_ui_screens` (`saveload.rs`) but game wiring (ROADMAP 2.5 part B: load screen, save list, naming) is not done; SV-1 awaiting owner. Not built: S3 (mod diff, dormancy dialog, `clean`), S4 (co-op).
+> Crates / key types: `ol_save` (Bevy-free: container, versions, migration, atomic files, slots), `ol_save_bevy` (plugin, tick-boundary snapshot, background write, autosave).
 > Decisions: host world save plus per-player character save, host wins ("Owner decisions"); load is a full resident-cell reload, not a diff ("As built (game load correctness)"); LZ4 container with strict decode ("As built (S1, S2)").
 > Read next: "What is saved" for sections; "Versioning and migration" for format changes; "As built" at the end (wins on conflicts).
 <!-- /agent-summary -->
@@ -90,35 +90,35 @@ stable ids (`PlacementId`, spawn ids, `RecordId`, `PlayerKey`, mod ids) and posi
 
 | Section | Owner crate | Content |
 |---|---|---|
-| `sf/meta` | `sf_save` | above |
-| `sf/thumbnail` | `sf_save_bevy` | small picture (16:9 RGB PNG, `image`); `Optional`; never loaded into the world ("Pictures") |
-| `sf/clock` | `sf_sky` | `SkyClock` days and time scale, sim tick |
-| `sf/weather` | `sf_weather`, `sf_wind`, `sf_surface` | `WeatherState { seed, overrides }`, `WindState`, `SurfaceSave` (v2, surface weather W1; v1 migrates with none) |
-| `sf/records` | `sf_records` | the **runtime record overlay**: records created in play (spells, potions, enchantments: Bethesda's "created objects") under a `save:` id namespace, and runtime patches to existing records as (kind, id, field path, `Value`), the same ops mods use |
-| `sf/overlay` | `sf_world` | `PlacementOverlay`: removed, moved, spawned and hidden placements, per-system state blobs, spawn counter |
-| `sf/rpg` | `sf_rpg` | `WorldRpg`: quests, journal, known topics |
-| `sf/ai` | `sf_ai` (registered by `sections::ai`) | `AiSave`: per actor, the directive stack (v1; schedule, tier-0 and activity state join by version steps, ai.md "Saves") |
-| `sf/quests` | `sf_rpg::tracked` (registered by `sections::quests`) | `PlayerQuests` by `PlayerKey`: the quest each player follows, or that they stopped (v1; none written when nobody chose, an older save loads with none) |
-| `sf/services` | `sf_rpg::service` (registered by `sections::services`) | `WorldServices`: merchant purses by stable actor key (v1; none written when empty, an older save loads with none; trade sessions never saved, services.md "Saves") |
-| `sf/party` | `sf_save_bevy` (`sf_net` later) | player keys and names, party leader, co-op settings (friendly fire) |
+| `sf/meta` | `ol_save` | above |
+| `sf/thumbnail` | `ol_save_bevy` | small picture (16:9 RGB PNG, `image`); `Optional`; never loaded into the world ("Pictures") |
+| `sf/clock` | `ol_sky` | `SkyClock` days and time scale, sim tick |
+| `sf/weather` | `ol_weather`, `ol_wind`, `ol_surface` | `WeatherState { seed, overrides }`, `WindState`, `SurfaceSave` (v2, surface weather W1; v1 migrates with none) |
+| `sf/records` | `ol_records` | the **runtime record overlay**: records created in play (spells, potions, enchantments: Bethesda's "created objects") under a `save:` id namespace, and runtime patches to existing records as (kind, id, field path, `Value`), the same ops mods use |
+| `sf/overlay` | `ol_world` | `PlacementOverlay`: removed, moved, spawned and hidden placements, per-system state blobs, spawn counter |
+| `sf/rpg` | `ol_rpg` | `WorldRpg`: quests, journal, known topics |
+| `sf/ai` | `ol_ai` (registered by `sections::ai`) | `AiSave`: per actor, the directive stack (v1; schedule, tier-0 and activity state join by version steps, ai.md "Saves") |
+| `sf/quests` | `ol_rpg::tracked` (registered by `sections::quests`) | `PlayerQuests` by `PlayerKey`: the quest each player follows, or that they stopped (v1; none written when nobody chose, an older save loads with none) |
+| `sf/services` | `ol_rpg::service` (registered by `sections::services`) | `WorldServices`: merchant purses by stable actor key (v1; none written when empty, an older save loads with none; trade sessions never saved, services.md "Saves") |
+| `sf/party` | `ol_save_bevy` (`ol_net` later) | player keys and names, party leader, co-op settings (friendly fire) |
 | `sf/character/<player key>` | per character | `CharacterSave` (below), one section per player who ever played here |
-| `<adapter>/<name>` | adapter | adapter state (Bevyrrowind: MWScript globals and locals, its NPC rule state) |
-| `<mod id>/script` | `sf_script` | that mod's `ContextSnapshot` (storage, entity-script states, timers, RNG) |
+| `<adapter>/<name>` | adapter | adapter state (Scrib: MWScript globals and locals, its NPC rule state) |
+| `<mod id>/script` | `ol_script` | that mod's `ContextSnapshot` (storage, entity-script states, timers, RNG) |
 
 **Overlay blobs.** Per-placement state blobs (`physics` v1, `stats` v1: a touched actor's sheet, stats.md;
 container contents; AI state is `sf/ai`, never blobs, ai-as-built.md "AI5") are already keyed by owning system. The overlay codec gains a **blob version table**
-(system → schema version) so each system migrates its own blobs (overlay format v2, `sf_world`).
+(system → schema version) so each system migrates its own blobs (overlay format v2, `ol_world`).
 
 ### Dead actors
 
-A dead NPC or creature stays dead across streaming and saves (as built 2026-12-20, `sf_character_bevy::death`): the
+A dead NPC or creature stays dead across streaming and saves (as built 2026-12-20, `ol_character_bevy::death`): the
 `death` overlay blob of its placement (a version byte, then the game ms of its first death); recording it clears the
 placement's reset stamp (pinned until corpse disposal exists). Where the body lies is the actor pose every actor keeps
 (cell unload, save snapshot, cell crossing through `Streaming::rehome`); a dead body's pose is its rig's, where the
 ragdoll brought it to rest, and a dead body (a fighter with no mover included) is re-homed into the cell it lies in, so
 no cell lists it twice. The death itself writes no pose: a write past the streaming bookkeeping spawns a twin or loses
 the corpse with its old cell (review of 2026-12-20). A character spawned from a placement with the blob gets
-`DiedBefore`, and the host lays it out dead once the ground around it is loaded (the collision-ready gate) (Bevyrrowind:
+`DiedBefore`, and the host lays it out dead once the ground around it is loaded (the collision-ready gate) (Scrib:
 `mw_walkers_bevy::deaths`, the same death with no blow). No new section and no format bump: a save without the blob holds nobody dead. `OpenMW`
 keeps the dead flags, the death animation's index and the time of death, health 0 (components/esm3/creaturestats.cpp
 233-285, commit bbd200cd), and replays the death clip from its end on load; corpse clear and respawn delays read that
@@ -147,7 +147,7 @@ the function each system already runs when a placement leaves R0 (physics.md "De
    own thread (scripting.md: 25-33 ms per MiB of script state, the one main-thread cost that scales).
 3. **Encode** off-thread: postcard, LZ4, blake3, TOC; dormant sections copied through unchanged.
 4. **Write** off-thread ("Corruption safety"); gameplay continues; a second request queues.
-5. **Done** event with size per owner (UI, `sf_diag`).
+5. **Done** event with size per owner (UI, `ol_diag`).
 
 Equal state gives equal bytes (ordered maps, no time outside `sf/meta`), so round trips compare bytes.
 
@@ -160,7 +160,7 @@ OpenMW does not: `StateManager::requestQuit` only sets a flag that ends the main
 A refused save leaves without one, a failed one keeps the player in the game once, and `save.exit_wait_s` bounds the wait.
 With the switch off, leaving still waits for a quick or manual save already asked for, and for an autosave being written (it goes without its picture). The world's teardown drops everything
 else queued, loads included (`abandon_session`), so nothing saves an empty world or loads into the next one.
-Dev runs do not save on quit. Code: `sf_save_bevy/src/leave.rs`.
+Dev runs do not save on quit. Code: `ol_save_bevy/src/leave.rs`.
 
 ### Autosave policy
 
@@ -187,7 +187,7 @@ Load is a **full replace**, never a merge into the running world:
 - **Section schema version**: a u32 per section key (and per overlay blob system, and per character
   extension blob). The owning crate holds the current version, **frozen copies of every older type**
   (`legacy::v3::WorldRpg`) and one step function per version (v3 → v4, typed). Owner crates don't depend
-  on `sf_save`: they expose the version constant and the steps; `sf_save_bevy` registers them.
+  on `ol_save`: they expose the version constant and the steps; `ol_save_bevy` registers them.
 - **Load** runs the steps from the stored version up to the current one; the save is only ever written at
   the current version (Minecraft's one-way upgrade). A version newer than the build knows refuses the load,
   naming the section and owner (OpenMW does the same). Below an owner's minimum supported version: refused
@@ -227,7 +227,7 @@ If a profile with exactly the save's mods exists, or every missing mod is instal
 - runtime record patches to missing records are kept; quests, topics and journal entries keep their ids
   (journal text is snapshotted already, rpg.md).
 
-When the mod returns, its data reattaches by id. **Clean save** (UI action and `sf_save clean` CLI)
+When the mod returns, its data reattaches by id. **Clean save** (UI action and `ol_save clean` CLI)
 writes a new save without the dormant data of mods outside the current profile and reports what was
 dropped and its size. Stable ids make this possible: Bethesda's load-order-indexed form ids can't keep
 data for a plugin that is no longer in the list.
@@ -241,7 +241,7 @@ data for a plugin that is no longer in the list.
 - **What:** centre crop to 16:9, 256x144 (twice the list's 128x72), 6 bits a channel, PNG: about 50 to 70 KB with grain, inside the
   256 KiB new game budget. OpenMW renders 518x266 while saving, waits for it, and keeps it as a JPEG in the save's profile record
   `SCRN` (`StateManager::writeScreenshot`, `components/esm3/savedgame.cpp`, `mwgui/savegamedialog.cpp` at 4e718b50).
-- **Source, as built 2026-12-22** (never seen or timed on a GPU): `sf_view_picture_bevy` shrinks the finished view in one pass after
+- **Source, as built 2026-12-22** (never seen or timed on a GPU): `ol_view_picture_bevy` shrinks the finished view in one pass after
   post-processing and before the UI, only when asked, and reads it back without a wait; the game's glue is `mw_saves_bevy/src/capture.rs`.
   Not Bevy's `Screenshot` (the window with its UI, at full size) nor `ReadbackOnce` (it reads its image back one frame later, drawn or
   not, and panics if the map fails).
@@ -266,7 +266,7 @@ data for a plugin that is no longer in the list.
    save is untouched.
 6. **Bounded decoding** (limits above), fuzzed.
 7. **Bloat is watched** (Skyrim's orphaned scripts): stored size per owner is in the TOC, reported by
-   `sf_save info` and `sf_diag`, with a warning when one mod's script state passes its budget (scripting.md
+   `ol_save info` and `ol_diag`, with a warning when one mod's script state passes its budget (scripting.md
    memory limits).
 
 ## Slots and files
@@ -307,7 +307,7 @@ Single-player is a host with one player: same file, same sections.
   world it belongs to (quest items and quest stages rewind together).
 - Only host state is saved; unapplied requests and client predictions are dropped. "Forget player"
   deletes a character section. Guest files are untrusted input (bounded decoding; no anti-cheat).
-- `PlayerKey` moves from `sf_rpg::ids` to the serde-only `sf_ids` (as `PlayerId` did).
+- `PlayerKey` moves from `ol_rpg::ids` to the serde-only `ol_ids` (as `PlayerId` did).
 
 Net rules: 1 (snapshot on a tick boundary), 3 (gameplay state only), 4 (no wall clock in state; meta time
 is display), 5 (host writes, guests receive), 6 (characters keyed by player, no singleton), 7 (stable ids,
@@ -315,8 +315,8 @@ is display), 5 (host writes, guests receive), 6 (characters keyed by player, no 
 
 ## Interfaces (shape)
 
-`sf_save`: `SaveFile` (meta-only read, verify, sections), `SaveWriter`, `Registry` (versions, steps),
-`diff_mods`, `write_atomic`, `SlotDir`, CLI `sf_save info|verify|dump|clean`. `sf_save_bevy`:
+`ol_save`: `SaveFile` (meta-only read, verify, sections), `SaveWriter`, `Registry` (versions, steps),
+`diff_mods`, `write_atomic`, `SlotDir`, CLI `ol_save info|verify|dump|clean`. `ol_save_bevy`:
 `SaveRequest`/`LoadRequest`/`SaveDone`/`LoadDone`, `SaveProviders` (snapshot, apply, order),
 `SaveGate`. Owner crates: `SAVE_VERSION`, `legacy` modules, steps.
 
@@ -331,23 +331,23 @@ All on synthetic data.
   too-old refusals.
 - **Mods**: each diff case; a missing mod's script state, blobs, spawns and stacks survive saves and
   reattach on return; `clean` drops exactly them.
-- **Canonical round trip** (headless Bevy, `sf_level`): pick up, move props, kill an NPC, advance a
+- **Canonical round trip** (headless Bevy, `ol_level`): pick up, move props, kill an NPC, advance a
   quest, run timers → save → load → save: identical sections apart from `sf/meta`.
-- **Leave, come back** (`bevyrrowind/crates/mw_exterior_bevy/src/come_back_tests.rs`): play changes every registered section, the
+- **Leave, come back** (`scrib/crates/mw_exterior_bevy/src/come_back_tests.rs`): play changes every registered section, the
   exit save, a fresh run's Continue, a second save with equal sections. A section whose data `play` leaves as in an untouched
   game fails it by name, so a new one gets its data there.
 - **Co-op**: guest file bytes equal the host section; all three join paths; older host save rewinds.
 - **Fuzz**: `cargo fuzz` on decode, proptest variant in CI.
-- **Budgets**: synthetic 100-hour world against the table; `sf_diag` counters `save/snapshot_ms`,
+- **Budgets**: synthetic 100-hour world against the table; `ol_diag` counters `save/snapshot_ms`,
   `save/encode_ms`, `save/write_ms`, `load/total_ms`, `save/bytes/<owner>`.
 
 ## Slices
 
 | Slice | Content | Done when |
 |---|---|---|
-| S1 | `sf_save` container, registry, atomic writes, slots, CLI `info`/`verify`/`dump` | container, atomic-write and fuzz tests green |
-| S2 | sections for existing state (clock, weather, records overlay, placement overlay v2, rpg, scripts, one character); `sf_save_bevy` single-player save/load/autosave | canonical round trip in an `sf_level` level; budgets met |
-| S3 | mod diff, dormancy, sync dialog data, `clean` | dormancy tests green; Bevyrrowind save survives removing and re-adding a mod |
+| S1 | `ol_save` container, registry, atomic writes, slots, CLI `info`/`verify`/`dump` | container, atomic-write and fuzz tests green |
+| S2 | sections for existing state (clock, weather, records overlay, placement overlay v2, rpg, scripts, one character); `ol_save_bevy` single-player save/load/autosave | canonical round trip in an `ol_level` level; budgets met |
+| S3 | mod diff, dormancy, sync dialog data, `clean` | dormancy tests green; Scrib save survives removing and re-adding a mod |
 | S4 (co-op N7) | party, character files, join paths | "save, quit, resume with a guest" (net.md N7) |
 
 ## Industry comparison
@@ -362,7 +362,7 @@ and missing mods (dormant data kept until cleaned). Table: [archive](archive/sav
    release.)
 2. **Dormant data of removed mods**: keep it until the player runs "clean save" (default here), or drop it
    automatically after some number of saves?
-3. **Save restrictions**: the framework blocks saving only during loads and transitions; should Bevyrrowind
+3. **Save restrictions**: the framework blocks saving only during loads and transitions; should Scrib
    keep Morrowind's "no saving with enemies nearby" rule (`can_save`), and should co-op guests be able to
    ask the host for a save?
 4. **Autosave**: default triggers and counts (here: 3 rotating autosaves, every 10 min of play, on rest,
@@ -370,12 +370,12 @@ and missing mods (dormant data kept until cleaned). Table: [archive](archive/sav
 5. **Hosting a single-player world in co-op**: allow copying a single-player world into the co-op saves
    (its character becoming the host's), or co-op worlds only from a new game? (Related to net.md
    question 1.)
-6. **Legacy saves**: should Bevyrrowind ever import Morrowind `.ess` saves (an adapter-side converter
+6. **Legacy saves**: should Scrib ever import Morrowind `.ess` saves (an adapter-side converter
    into these sections), or never?
 
 ## As built (S1, S2)
 
-2026-10-23: `sf_save` (Bevy-free, 23 tests), `sf_save_bevy` (19 tests; `script` feature for `<mod>/script`).
+2026-10-23: `ol_save` (Bevy-free, 23 tests), `ol_save_bevy` (19 tests; `script` feature for `<mod>/script`).
 Full log and measurements: [archive](archive/save-history.md#as-built-s1-s2).
 
 - **Container**: the preamble's hash also covers the TOC; section offsets count from the TOC's end
@@ -402,37 +402,37 @@ Full log and measurements: [archive](archive/save-history.md#as-built-s1-s2).
   `check`s before any apply (the overlay refuses blobs of another version than `BlobVersions`, C7), `on_load_reset` hooks,
   apply in `sections::order`; a missing section applies `Default`. A load cancels queued saves; at most one
   autosave waits behind a closed gate; `SaveConfig::background = false` runs inline.
-- **Section types and versions live in `sf_save_bevy::sections`**, not the owner crates (owners stay
+- **Section types and versions live in `ol_save_bevy::sections`**, not the owner crates (owners stay
   save-agnostic; shape goldens fail here); the game wires resources with `read`/`write` closures.
   `sf/overlay` = `{ overlay bytes, blob_versions }` (the table is in the section; migrating old blobs waits
-  for `sf_world` blob iteration, overlay v2; the flush is the game's `get` returning a copy). `sf/records`:
+  for `ol_world` blob iteration, overlay v2; the flush is the game's `get` returning a copy). `sf/records`:
   `RecordOverlay` (created records under `save:`, field-path patches, `apply` reports skips, values as
-  `SavedValue`, a frozen `sf_records::Value`) lives here until `sf_records` has a runtime overlay.
+  `SavedValue`, a frozen `ol_records::Value`) lives here until `ol_records` has a runtime overlay.
   `<mod>/script`: an unrun saved context stays dormant; a running context the save lacks keeps its state.
-- Not built: `PlayerKey` stays in `sf_rpg`; `sf/party` (S4). `sf/thumbnail`: "Pictures".
+- Not built: `PlayerKey` stays in `ol_rpg`; `sf/party` (S4). `sf/thumbnail`: "Pictures".
 - **Drift guard**: `serde-reflection` shape goldens `tests/shapes/<owner>.<family>.v<version>.json`;
-  golden saves `tests/golden/s2.sfsave` (character v1, loads through migration) and `character-v2.sfsave` (re-saves to the same raw bytes); bless `SF_SAVE_BLESS=1`.
+  golden saves `tests/golden/s2.sfsave` (character v1, loads through migration) and `character-v2.sfsave` (re-saves to the same raw bytes); bless `OL_SAVE_BLESS=1`.
   Fuzz is in-test and deterministic (every truncation, every bit flip, 20k mutations), not `cargo fuzz`.
-- **Budgets** (`cargo test -p sf_save_bevy --release budgets -- --nocapture`, synthetic 100-hour world):
+- **Budgets** (`cargo test -p ol_save_bevy --release budgets -- --nocapture`, synthetic 100-hour world):
   met (2.55 MiB, encode + write ~30 ms, load ~35 ms) except the main-thread snapshot, 3.5-5.6 ms warm and
   ~9 ms cold vs 5 ms, dominated by the overlay copy. If the owner's laptop confirms: copy-on-write overlay
-  in `sf_world` (persistent maps or `Arc`'d per-cell buckets).
+  in `ol_world` (persistent maps or `Arc`'d per-cell buckets).
 
 ## As built (game load correctness, 2026-10-25)
 
 - **Resident cells on load: full reload, not a diff** (Bethesda, OpenMW's `World::clear`; a diff would need
-  every system's inverse). `sf_world::Scheduler::reload_resident` marks every live cell stale: it unloads
+  every system's inverse). `ol_world::Scheduler::reload_resident` marks every live cell stale: it unloads
   through the normal stages (pending loads cancel) and streams back with the loaded overlay;
   `arrival_ready`, burst mode and `Streaming::is_idle` wait for it, and `Streaming::reload_resident` pins
   the loaded models until idle. `StartTravel::reload` calls it at the fade's cut. Deactivation hooks get
   `ActivateCx::discard`: physics skips its write-back.
-- **Save flush:** `sf_physics_bevy::stream::persist_moved_items` writes resident moved items into the
+- **Save flush:** `ol_physics_bevy::stream::persist_moved_items` writes resident moved items into the
   snapshot's overlay copy, so a knocked-over crate still resident saves moved.
 - **Game:** menus and modals close in an `on_load_reset` hook; `CharacterBody` (`ActionState` +
-  `Locomotion`) is saved and put back on arrival (`ActionBody::restore`). Test: `sf_world_bevy`
+  `Locomotion`) is saved and put back on arrival (`ActionBody::restore`). Test: `ol_world_bevy`
   `reload_resident_respawns_cells_from_the_loaded_overlay`.
 - **Apply at the cut (2026-11-01, review C1):** with a `LoadTransition` the decoded load waits (saves too);
-  the game's `begin` writes `sf_world_bevy::StartBlackout` (queued behind a running fade, never dropped), and at
+  the game's `begin` writes `ol_world_bevy::StartBlackout` (queued behind a running fade, never dropped), and at
   full black a `FadeCutHooks` hook calls `apply_pending_load` (checks, resets, apply); the `StartTravel { reload }`
   it writes runs in that same frame. Tests: `a_load_applies_only_at_the_transitions_cut`,
   `a_blackout_queued_behind_a_door_fade_runs_its_hooks_and_travel_at_the_cut`.
@@ -452,9 +452,9 @@ Full log and measurements: [archive](archive/save-history.md#as-built-s1-s2).
 
 ## As built (save/load screen, 2026-10-26)
 
-- Game side `mw_saves_bevy::menu` lists the world folder (`SlotDir::list`) into `sf_ui_screens` `SaveLoadModel` (a
+- Game side `mw_saves_bevy::menu` lists the world folder (`SlotDir::list`) into `ol_ui_screens` `SaveLoadModel` (a
   fresh run's Load lists every world) and maps its choices to `SaveRequest` (`Slot` Manual / `Path`) and `LoadRequest`;
-  delete removes the file and its `.bak`, unless that is another save (`sf_save::delete`, 2026-12-22); a closed `SaveGate` refuses with a notice. Fields and the default name port
+  delete removes the file and its `.bak`, unless that is another save (`ol_save::delete`, 2026-12-22); a closed `SaveGate` refuses with a notice. Fields and the default name port
   OpenMW `savegamedialog.cpp`. No name field in `sf/meta` (v2 + a v1 decoder + request plumbing): a save is titled
   by `location_label`, which the game now fills (`SaveDisplay`). Test: `mw_exterior_bevy` pause_menu tests.
 - **Place title (2026-12-22)**: `location_label` is the player's cell as OpenMW's `mPlayerCellName` names it
@@ -462,7 +462,7 @@ Full log and measurements: [archive](archive/save-history.md#as-built-s1-s2).
   region, else `sDefaultCellname`. Recomputed only when the cell changes (`mw_saves_bevy/src/menu.rs` `display`).
 
 - **Damage in the list (2026-12-22)**: the list reads heads only, so each file is then read whole and checked on the IO
-  pool (`mw_saves_bevy/src/checks.rs`, `sf_save::is_damaged`: what a load needs, hashes and decompression; not the sections'
+  pool (`mw_saves_bevy/src/checks.rs`, `ol_save::is_damaged`: what a load needs, hashes and decompression; not the sections'
   contents). One file at a time: a save being written shares the pool, and only one file is in memory. Never a write.
 
 ## As built (a damaged save never dead-ends, 2026-12-22)

@@ -4,17 +4,17 @@ use bevy::app::AppExit;
 use bevy::input::ButtonState;
 use bevy::input::keyboard::{Key, KeyboardInput, NativeKey};
 use bevy::window::PrimaryWindow;
-use sf_console_bevy::{ConsoleOpen, ConsoleSubmit};
-use sf_devpanel_bevy::MeasuredCamera;
-use sf_devpanel_bevy::console_ab::ConsoleAb;
-use sf_devpanel_bevy::features_panel::FeaturesPanel;
-use sf_devpanel_bevy::perf_panel::PerfPanel;
-use sf_devpanel_bevy::perf_panel_model::PanelMode;
-use sf_devpanel_bevy::run_tunables::TUNABLES_META;
-use sf_diag_bevy::{DiagReport, DiagScenario};
-use sf_camera_bevy::PlayerCamera;
-use sf_sample::{DevTools, Feel};
-use sf_tunables_bevy::{OverrideRefusals, Tunables};
+use ol_console_bevy::{ConsoleOpen, ConsoleSubmit};
+use ol_devpanel_bevy::MeasuredCamera;
+use ol_devpanel_bevy::console_ab::ConsoleAb;
+use ol_devpanel_bevy::features_panel::FeaturesPanel;
+use ol_devpanel_bevy::perf_panel::PerfPanel;
+use ol_devpanel_bevy::perf_panel_model::PanelMode;
+use ol_devpanel_bevy::run_tunables::TUNABLES_META;
+use ol_diag_bevy::{DiagReport, DiagScenario};
+use ol_camera_bevy::PlayerCamera;
+use ol_sample::{DevTools, Feel};
+use ol_tunables_bevy::{OverrideRefusals, Tunables};
 
 use super::*;
 
@@ -237,14 +237,14 @@ fn what_cannot_be_compared_is_refused() {
 /// An object of the shipped level is changed from the console and saved as a level the sample opens.
 #[test]
 fn the_level_is_changed_from_the_console_and_saved_as_one_to_play() {
-    let folder = std::env::temp_dir().join(format!("sf_sample-levels-{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!("ol_sample-levels-{}", std::process::id()));
     let tools = DevTools::new(&[], &[]).expect("they are sound").saving_levels_in(&folder);
     let mut run = Run::built(Content::load("start").expect("the sample's files load"), None, false, |app| {
         app.init_asset::<Mesh>().add_plugins(tools);
     });
     run.frames(60);
-    let level = run.app.world().resource::<sf_sample::ActiveLevel>().0.clone();
-    let named = level.objects.iter().find(|o| o.name.is_some() && o.interact.is_none() && o.held.is_none() && matches!(o.shape, sf_level::Shape::Box { .. }));
+    let level = run.app.world().resource::<ol_sample::ActiveLevel>().0.clone();
+    let named = level.objects.iter().find(|o| o.name.is_some() && o.interact.is_none() && o.held.is_none() && matches!(o.shape, ol_level::Shape::Box { .. }));
     let (name, at) = named.map(|o| (o.name.clone().expect("named"), o.at)).expect("the level has a box");
     for line in [format!("prid {name}"), "level.move 0 2.5 0".into(), "level.copy".into(), "level.save changed".into()] {
         run.app.world_mut().write_message(ConsoleSubmit::typed(line));
@@ -254,7 +254,7 @@ fn the_level_is_changed_from_the_console_and_saved_as_one_to_play() {
     let content = Content::load(file.to_str().expect("a path")).expect("the sample loads what it saved");
     let mut again = with_tools(content, &[]);
     again.frames(60);
-    let changed = &again.app.world().resource::<sf_sample::ActiveLevel>().0;
+    let changed = &again.app.world().resource::<ol_sample::ActiveLevel>().0;
     assert_eq!(changed.objects.len(), level.objects.len() + 1);
     let moved = changed.objects.iter().find(|o| o.name.as_deref() == Some(&name)).expect("it is there");
     assert!((moved.at.y - at.y - 2.5).abs() < 1e-5);

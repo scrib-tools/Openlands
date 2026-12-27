@@ -9,7 +9,7 @@ pub struct ScreenLabels {
     pub goodbye: String,
     /// `dialogue-journal-updated`
     pub journal_updated: String,
-    /// `dialogue-interjection`: a skill's passive line, `{skill} - {text}` (`sf_rpg_ui::interjection_line`).
+    /// `dialogue-interjection`: a skill's passive line, `{skill} - {text}` (`ol_rpg_ui::interjection_line`).
     pub interjection: String,
     /// `dialogue-standing`: how much the speaker likes the player, `{value}/{highest}`.
     pub standing: String,

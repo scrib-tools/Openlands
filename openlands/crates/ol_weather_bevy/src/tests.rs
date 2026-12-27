@@ -3,14 +3,14 @@
 use std::time::Instant;
 
 use bevy_app::App;
-use sf_sky_bevy::sf_ids::clock::hours_ms;
-use sf_weather::sf_wind::{Wind, WindSource};
-use sf_weather::{Climate, SkyTerms, WeatherPreset, WindTerms};
+use ol_sky_bevy::ol_ids::clock::hours_ms;
+use ol_weather::ol_wind::{Wind, WindSource};
+use ol_weather::{Climate, SkyTerms, WeatherPreset, WindTerms};
 
 use super::*;
 
-fn id(s: &str) -> sf_records::RecordId {
-    sf_records::RecordId::new(s)
+fn id(s: &str) -> ol_records::RecordId {
+    ol_records::RecordId::new(s)
 }
 
 fn book() -> WeatherBook {
@@ -38,7 +38,7 @@ fn book() -> WeatherBook {
         },
         ..WeatherPreset::default()
     };
-    let source = WindSource::radial(sf_coords::WorldPos::default(), 6.0, 3000.0);
+    let source = WindSource::radial(ol_coords::WorldPos::default(), 6.0, 3000.0);
     let climate = Climate {
         weights: vec![(id("clear"), 1.0)],
         storm_source: Some(source),
@@ -56,10 +56,10 @@ fn app() -> App {
     let mut app = App::new();
     app.insert_resource(GameClock::default())
         .init_resource::<SkyConfig>()
-        .init_resource::<sf_sky_bevy::WeatherState>()
+        .init_resource::<ol_sky_bevy::WeatherState>()
         .insert_resource(WindField::new(
             Wind::default(),
-            sf_weather::sf_wind::WindSettings::default(),
+            ol_weather::ol_wind::WindSettings::default(),
         ))
         .add_plugins(WeatherPlugin {
             book,
@@ -87,8 +87,8 @@ fn no_site_keeps_the_sky() {
     app.update();
     assert!(!app.world().resource::<CurrentWeather>().valid);
     assert_eq!(
-        app.world().resource::<sf_sky_bevy::WeatherState>().0.haze,
-        sf_sky_bevy::sf_sky::Weather::default().haze
+        app.world().resource::<ol_sky_bevy::WeatherState>().0.haze,
+        ol_sky_bevy::ol_sky::Weather::default().haze
     );
 }
 
@@ -100,7 +100,7 @@ fn frame_drives_sky_and_wind() {
     let w = app.world();
     let current = w.resource::<CurrentWeather>();
     assert!(current.valid);
-    assert_eq!(w.resource::<sf_sky_bevy::WeatherState>().0.haze, 20.0);
+    assert_eq!(w.resource::<ol_sky_bevy::WeatherState>().0.haze, 20.0);
     let speed = w.resource::<WindField>().state.wind.speed();
     assert!((2.0..=4.0).contains(&speed), "{speed}");
     assert_eq!(w.resource::<WindField>().state.sources().count(), 0);
@@ -108,7 +108,7 @@ fn frame_drives_sky_and_wind() {
     app.world_mut().resource_mut::<WeatherOverrides>().haze = Some(5.0);
     app.update();
     assert_eq!(
-        app.world().resource::<sf_sky_bevy::WeatherState>().0.haze,
+        app.world().resource::<ol_sky_bevy::WeatherState>().0.haze,
         5.0
     );
 }
@@ -157,7 +157,7 @@ fn forced_storm_adds_one_source() {
         app.update();
     }
     let w = app.world();
-    assert_eq!(w.resource::<sf_sky_bevy::WeatherState>().0.dust, 4.0);
+    assert_eq!(w.resource::<ol_sky_bevy::WeatherState>().0.dust, 4.0);
     let sources: Vec<_> = w
         .resource::<WindField>()
         .state
@@ -187,7 +187,7 @@ fn cost_per_frame() {
 
 /// Two presets with clouds and fog: a clear sky and an overcast one.
 fn sky_book() -> WeatherBook {
-    use sf_weather::{CloudTerms, FogTerms};
+    use ol_weather::{CloudTerms, FogTerms};
     let clear = WeatherPreset {
         clouds: CloudTerms {
             coverage: 0.2,
@@ -206,7 +206,7 @@ fn sky_book() -> WeatherBook {
             overcast_dimming: 0.7,
             deck_light: [0.5, 0.25],
             fog_light: 0.4,
-            cloud_ambient_by_hour: sf_sky_bevy::sf_sky::KeyCurve::constant(0.6),
+            cloud_ambient_by_hour: ol_sky_bevy::ol_sky::KeyCurve::constant(0.6),
             ..SkyTerms::default()
         },
         fog: FogTerms {
@@ -231,25 +231,25 @@ fn sky_book() -> WeatherBook {
 fn sky_app() -> App {
     let mut app = app();
     app.insert_resource(WeatherRecords(Arc::new(sky_book())))
-        .insert_resource(sf_atmos_bevy::Clouds {
-            settings: sf_atmos_bevy::sf_atmos::CloudSettings::default(),
+        .insert_resource(ol_atmos_bevy::Clouds {
+            settings: ol_atmos_bevy::ol_atmos::CloudSettings::default(),
             enabled: true,
             shadows: false,
-            glows: [bevy_math::Vec4::ZERO; sf_atmos_bevy::GLOWS],
-            temporal: sf_atmos_bevy::sf_atmos::CloudTemporal::default(),
+            glows: [bevy_math::Vec4::ZERO; ol_atmos_bevy::GLOWS],
+            temporal: ol_atmos_bevy::ol_atmos::CloudTemporal::default(),
         })
-        .insert_resource(sf_atmos_bevy::Fog {
+        .insert_resource(ol_atmos_bevy::Fog {
             settings: FogSettings::default(),
             enabled: true,
             froxels: None,
-            view_ambient: sf_atmos_bevy::sf_atmos::VIEW_AMBIENT_IN_FOG,
+            view_ambient: ol_atmos_bevy::ol_atmos::VIEW_AMBIENT_IN_FOG,
         });
     site(&mut app);
     app
 }
 
 fn set_hours(app: &mut App, hours: f64) {
-    app.world_mut().resource_mut::<GameClock>().now = sf_sky_bevy::GameInstant(hours_ms(hours));
+    app.world_mut().resource_mut::<GameClock>().now = ol_sky_bevy::GameInstant(hours_ms(hours));
     app.update();
 }
 
@@ -267,36 +267,36 @@ fn frame_drives_clouds_and_fog() {
     set_hours(&mut app, 10.0);
     let w = app.world();
     let frame = &w.resource::<CurrentWeather>().frame;
-    let clouds = w.resource::<sf_atmos_bevy::Clouds>().settings.weather;
+    let clouds = w.resource::<ol_atmos_bevy::Clouds>().settings.weather;
     assert_eq!(clouds, frame.clouds);
     assert!((clouds.coverage - 0.95).abs() < 1e-5);
     assert!((clouds.wind.length() - 15.0).abs() < 1e-3);
-    let fog = w.resource::<sf_atmos_bevy::Fog>().settings;
+    let fog = w.resource::<ol_atmos_bevy::Fog>().settings;
     assert!((fog.height.density - 2e-3).abs() < 1e-7);
     assert!((fog.banks.layer.density - 0.04).abs() < 1e-6);
     assert_eq!(fog.albedo, glam::Vec3::new(0.5, 0.4, 0.3));
     // The renderer's look fields stay.
     assert_eq!(fog.far, FogSettings::default().far);
-    let sky = &w.resource::<sf_sky_bevy::WeatherState>().0;
+    let sky = &w.resource::<ol_sky_bevy::WeatherState>().0;
     assert!((sky.cloud_cover - clouds.mean_cover()).abs() < 1e-6);
     assert!((sky.overcast_dimming - 0.7).abs() < 1e-6);
     assert!((sky.deck_light[0] - 0.5).abs() < 1e-6 && (sky.deck_light[1] - 0.25).abs() < 1e-6);
     assert!((sky.cloud_ambient - 0.6).abs() < 1e-6 && (sky.fog_light - 0.4).abs() < 1e-6);
     // The fog's share of the day's light, by the sun; the night's is whole.
-    let settings = sf_sky_bevy::sf_sky::SkySettings::default();
+    let settings = ol_sky_bevy::ol_sky::SkySettings::default();
     for (hour, share) in [(12.0, 0.4), (0.0, 1.0)] {
-        let clock = sf_sky_bevy::sf_sky::SkyClock::at(172.0, hour, &settings.calendar);
-        app.insert_resource(sf_sky_bevy::CurrentSky(settings.evaluate(&clock, &sf_sky_bevy::sf_sky::Weather::default())));
+        let clock = ol_sky_bevy::ol_sky::SkyClock::at(172.0, hour, &settings.calendar);
+        app.insert_resource(ol_sky_bevy::CurrentSky(settings.evaluate(&clock, &ol_sky_bevy::ol_sky::Weather::default())));
         set_hours(&mut app, 10.05);
-        let got = app.world().resource::<sf_atmos_bevy::Fog>().settings.ambient;
+        let got = app.world().resource::<ol_atmos_bevy::Fog>().settings.ambient;
         assert!((got - share).abs() < 1e-5, "{got} at {hour}");
     }
 
     // A pinned genus keeps the weather's wind.
-    let pin = CloudWeather::preset(sf_atmos_bevy::sf_atmos::CloudPreset::Cirrus);
+    let pin = CloudWeather::preset(ol_atmos_bevy::ol_atmos::CloudPreset::Cirrus);
     app.world_mut().resource_mut::<WeatherOverrides>().clouds = Some(pin);
     set_hours(&mut app, 10.1);
-    let clouds = app.world().resource::<sf_atmos_bevy::Clouds>().settings.weather;
+    let clouds = app.world().resource::<ol_atmos_bevy::Clouds>().settings.weather;
     assert_eq!(clouds.coverage, pin.coverage);
     assert!((clouds.wind.length() - 15.0).abs() < 1e-3);
 }
@@ -305,21 +305,21 @@ fn frame_drives_clouds_and_fog() {
 #[test]
 fn look_scales_multiply_haze_and_fog() {
     let mut app = sky_app();
-    app.add_plugins(sf_tunables_bevy::TunablesPlugin);
+    app.add_plugins(ol_tunables_bevy::TunablesPlugin);
     app.world_mut().resource_mut::<WorldWeather>().0.force(&id("land"), &id("overcast"), -100.0, Some(0.0), Some(1e4));
     set_hours(&mut app, 10.0);
-    let haze = app.world().resource::<sf_sky_bevy::WeatherState>().0.haze;
-    let fog = app.world().resource::<sf_atmos_bevy::Fog>().settings.height.density;
+    let haze = app.world().resource::<ol_sky_bevy::WeatherState>().0.haze;
+    let fog = app.world().resource::<ol_atmos_bevy::Fog>().settings.height.density;
     assert!(haze > 0.0 && fog > 0.0);
     for (name, value) in [("sky.haze.scale", "0.5"), ("sky.fog.scale", "0.25")] {
-        app.world_mut().write_message(sf_tunables_bevy::SetTunable::new(name, value, sf_tunables_bevy::SetBy::Console));
+        app.world_mut().write_message(ol_tunables_bevy::SetTunable::new(name, value, ol_tunables_bevy::SetBy::Console));
     }
     app.update();
     set_hours(&mut app, 10.01);
     let w = app.world();
     let frame = &w.resource::<CurrentWeather>().frame;
-    assert!((w.resource::<sf_sky_bevy::WeatherState>().0.haze - 0.5 * frame.sky.haze).abs() < 1e-4 * haze);
-    assert!((w.resource::<sf_atmos_bevy::Fog>().settings.height.density - 0.25 * frame.fog.height.density).abs() < 1e-4 * fog);
+    assert!((w.resource::<ol_sky_bevy::WeatherState>().0.haze - 0.5 * frame.sky.haze).abs() < 1e-4 * haze);
+    assert!((w.resource::<ol_atmos_bevy::Fog>().settings.height.density - 0.25 * frame.fog.height.density).abs() < 1e-4 * fog);
     assert!(TUNABLES.iter().any(|d| d.name() == "sky.haze.scale") && TUNABLES.iter().any(|d| d.name() == "sky.fog.scale"));
 }
 
@@ -328,14 +328,14 @@ fn look_scales_multiply_haze_and_fog() {
 #[test]
 fn precipitation_fog_reach_follows_its_tunables() {
     let mut app = sky_app();
-    app.add_plugins(sf_tunables_bevy::TunablesPlugin);
+    app.add_plugins(ol_tunables_bevy::TunablesPlugin);
     app.world_mut().resource_mut::<WorldWeather>().0.force(&id("land"), &id("overcast"), -100.0, Some(0.0), Some(1e4));
     set_hours(&mut app, 10.0);
-    let reach = |app: &App| app.world().resource::<sf_atmos_bevy::Fog>().settings.local.reach;
+    let reach = |app: &App| app.world().resource::<ol_atmos_bevy::Fog>().settings.local.reach;
     assert_eq!(reach(&app), FOG_PRECIP_REACH.default_value());
     let mut hours = 10.0;
     for (name, value, want) in [("sky.fog.precip_local", "false", 0.0), ("sky.fog.precip_local", "true", 1_000.0), ("sky.fog.precip_reach_m", "2500", 2_500.0)] {
-        app.world_mut().write_message(sf_tunables_bevy::SetTunable::new(name, value, sf_tunables_bevy::SetBy::Console));
+        app.world_mut().write_message(ol_tunables_bevy::SetTunable::new(name, value, ol_tunables_bevy::SetBy::Console));
         app.update();
         hours += 0.01;
         set_hours(&mut app, hours);
@@ -367,8 +367,8 @@ fn transition_glides_clouds_lead() {
         let h = start + 2.0 * f64::from(i) / f64::from(steps);
         set_hours(&mut app, h);
         let w = app.world();
-        let cov = w.resource::<sf_atmos_bevy::Clouds>().settings.weather.coverage;
-        let fog = w.resource::<sf_atmos_bevy::Fog>().settings.height.density;
+        let cov = w.resource::<ol_atmos_bevy::Clouds>().settings.weather.coverage;
+        let fog = w.resource::<ol_atmos_bevy::Fog>().settings.height.density;
         if let Some(c) = last_cov {
             max_cloud_step = max_cloud_step.max((cov - c).abs());
         }
@@ -394,12 +394,12 @@ fn transition_glides_clouds_lead() {
 
 pub(crate) fn storm_app() -> App {
     let storm = WeatherPreset {
-        precipitation: vec![sf_weather::PrecipTerm { kind: id("rain"), intensity: 0.8 }],
-        cues: vec![sf_weather::Cue { sound: id("rain_loop"), volume: 1.0 }],
-        lightning: Some(sf_weather::Lightning {
+        precipitation: vec![ol_weather::PrecipTerm { kind: id("rain"), intensity: 0.8 }],
+        cues: vec![ol_weather::Cue { sound: id("rain_loop"), volume: 1.0 }],
+        lightning: Some(ol_weather::Lightning {
             per_hour: 100.0,
             thunder: vec![id("thunder")],
-            ..sf_weather::Lightning::default()
+            ..ol_weather::Lightning::default()
         }),
         ..WeatherPreset::default()
     };
@@ -410,13 +410,13 @@ pub(crate) fn storm_app() -> App {
     let book = Arc::new(WeatherBook::new(
         [(id("storm"), storm)],
         [(id("land"), climate)],
-        [(id("rain"), sf_weather::PrecipKind::default())],
+        [(id("rain"), ol_weather::PrecipKind::default())],
     ));
     let mut app = App::new();
     app.insert_resource(GameClock::default())
         .init_resource::<SkyConfig>()
-        .init_resource::<sf_sky_bevy::WeatherState>()
-        .init_resource::<sf_precip_bevy::Precip>()
+        .init_resource::<ol_sky_bevy::WeatherState>()
+        .init_resource::<ol_precip_bevy::Precip>()
         .add_plugins(WeatherPlugin { book, state: WeatherState::new(3) });
     site(&mut app);
     app
@@ -426,9 +426,9 @@ pub(crate) fn storm_app() -> App {
 fn frame_drives_precip_cues_and_lightning() {
     let mut app = storm_app();
     app.update();
-    let p = app.world().resource::<sf_precip_bevy::Precip>().clone();
+    let p = app.world().resource::<ol_precip_bevy::Precip>().clone();
     let slot = p.slots[0].expect("rain falls");
-    assert_eq!(slot.shape, sf_precip_bevy::PrecipShape::Streak);
+    assert_eq!(slot.shape, ol_precip_bevy::PrecipShape::Streak);
     assert!((slot.intensity - 0.8).abs() < 1e-5, "{}", slot.intensity);
     assert!(p.slots[1].is_none());
     assert!(p.brightness > 0.5, "noon without sky: day light");
@@ -464,8 +464,8 @@ fn frame_drives_precip_cues_and_lightning() {
 
 #[test]
 fn slots_keep_their_kind_through_a_crossfade() {
-    use sf_weather::PrecipIx;
-    let mut a = [None; sf_precip_bevy::SLOTS];
+    use ol_weather::PrecipIx;
+    let mut a = [None; ol_precip_bevy::SLOTS];
     assign_slots(&mut a, &[(PrecipIx(1), 1.0)]);
     assert_eq!(a, [Some(PrecipIx(1)), None]);
     assign_slots(&mut a, &[(PrecipIx(0), 0.9), (PrecipIx(1), 0.2)]);
@@ -487,7 +487,7 @@ fn only_near_strikes_light_the_land() {
 /// Runs a console line on the app's world; returns the lines it logged.
 fn console(app: &mut App, line: &str) -> Result<Vec<String>, String> {
     let world = app.world_mut();
-    world.resource_scope(|world, mut c: Mut<sf_console_bevy::DevConsole>| {
+    world.resource_scope(|world, mut c: Mut<ol_console_bevy::DevConsole>| {
         let before = c.log().lines().last().map_or(0, |l| l.seq);
         let r = c.exec(world, line).map_err(|e| e.to_string());
         let out = c.log().lines().filter(|l| l.seq > before).map(|l| l.text.clone()).collect();
@@ -506,7 +506,7 @@ fn surface_steps_on_game_time_and_the_console_drives_it() {
     {
         let s = app.world().resource::<WorldSurface>();
         assert!((s.state.t_h - 100.0).abs() < 1e-9, "stepped to the clock: {}", s.state.t_h);
-        assert_eq!(s.grid().map(sf_surface::CellGrid::len), Some(64));
+        assert_eq!(s.grid().map(ol_surface::CellGrid::len), Some(64));
     }
     console(&mut app, "surface set wet 0.5 land").unwrap();
     assert_eq!(app.world().resource::<WorldSurface>().state.climate(land).wet, 0.5);
@@ -536,19 +536,19 @@ fn surface_steps_on_game_time_and_the_console_drives_it() {
     console(&mut app, "surface set wet 0.25 land").unwrap();
     assert_eq!(app.world().resource::<WorldSurface>().generation(), g + 1);
     console(&mut app, "surface debug exposure").unwrap();
-    assert_eq!(app.world().resource::<SurfaceDebug>().0, sf_surface::view::DebugView::Exposure);
+    assert_eq!(app.world().resource::<SurfaceDebug>().0, ol_surface::view::DebugView::Exposure);
     assert!(console(&mut app, "surface debug wet").is_err());
     console(&mut app, "surface clear").unwrap();
     assert_eq!(app.world().resource::<WorldSurface>().generation(), g + 2);
     // A save round trip through the book.
     let book = app.world().resource::<WeatherRecords>().0.clone();
     let mut s = app.world_mut().resource_mut::<WorldSurface>();
-    s.state.set_climate(land, sf_surface::Channel::Wet, 0.75);
+    s.state.set_climate(land, ol_surface::Channel::Wet, 0.75);
     let save = s.save(&book);
     s.restore(None, &book);
     assert!(!s.state.started(), "a v1 save starts over");
     s.restore(Some(&save), &book);
-    assert!((s.state.climate(land).wet - 0.75).abs() <= sf_surface::QUANTUM);
+    assert!((s.state.climate(land).wet - 0.75).abs() <= ol_surface::QUANTUM);
 }
 
 /// `surface probe [x z] [half_m]` leaves the request the renderer takes, and a finished probe's
@@ -577,7 +577,7 @@ fn surface_probe_asks_and_prints() {
     }
     assert_eq!(take(&mut app), None);
     // The renderer hands the text over; the console shows it once.
-    let lines = |app: &App| app.world().resource::<sf_console_bevy::DevConsole>().log().lines().map(|l| l.text.clone()).collect::<Vec<_>>();
+    let lines = |app: &App| app.world().resource::<ol_console_bevy::DevConsole>().log().lines().map(|l| l.text.clone()).collect::<Vec<_>>();
     app.world_mut().resource_mut::<SurfaceProbe>().finish(vec!["surface probe: a".into(), "surface probe: b".into()]);
     assert_eq!(app.world().resource::<SurfaceProbe>().status(), ProbeStatus::Done);
     let before = lines(&app).len();
@@ -592,12 +592,12 @@ fn surface_probe_asks_and_prints() {
 
 #[test]
 fn capped_slot_follows_the_drift_formula() {
-    let rain = sf_precip_bevy::PrecipSlot { fall_speed: 8.0, wind_follow: 0.8, ..sf_precip_bevy::PrecipSlot::default() };
+    let rain = ol_precip_bevy::PrecipSlot { fall_speed: 8.0, wind_follow: 0.8, ..ol_precip_bevy::PrecipSlot::default() };
     let wind = Vec2::new(3.0, 4.0);
     let s = capped_slot(rain, wind, 20.0);
-    let want = sf_weather::drop_drift(5.0 * 0.8, 8.0, 20.0);
+    let want = ol_weather::drop_drift(5.0 * 0.8, 8.0, 20.0);
     assert!((s.wind_follow * 5.0 - want).abs() < 1e-5, "{} vs {want}", s.wind_follow * 5.0);
-    assert!(sf_weather::tilt_deg(s.wind_follow * 5.0, 8.0) < 20.0);
+    assert!(ol_weather::tilt_deg(s.wind_follow * 5.0, 8.0) < 20.0);
     // Calm: nothing to rescale.
     assert_eq!(capped_slot(rain, Vec2::ZERO, 20.0), rain);
 }
@@ -608,17 +608,17 @@ fn precip_leans_in_the_smoothed_capped_wind_and_flips_back() {
     app.update();
     let target = app.world().resource::<CurrentWeather>().frame.wind().velocity;
     let cap = app.world().resource::<CurrentWeather>().frame.precip_tilt_max_deg;
-    assert_eq!(cap, sf_weather::UNCAPPED_DEG, "default presets don't cap");
-    let p = app.world().resource::<sf_precip_bevy::Precip>().clone();
+    assert_eq!(cap, ol_weather::UNCAPPED_DEG, "default presets don't cap");
+    let p = app.world().resource::<ol_precip_bevy::Precip>().clone();
     // First frame snaps to the frame's wind (no wind field here: profile 1).
     assert!(p.wind.distance(target) < 1e-4, "{:?} vs {target:?}", p.wind);
     let slot = p.slots[0].expect("rain falls");
-    let want = sf_weather::drop_drift(target.length() * 0.8, slot.fall_speed, cap);
+    let want = ol_weather::drop_drift(target.length() * 0.8, slot.fall_speed, cap);
     assert!((slot.wind_follow * p.wind.length() - want).abs() < 1e-4);
     // A/B off: the frame's wind and the kind's own share.
     app.world_mut().resource_mut::<PrecipWind>().slant_cap = false;
     app.update();
-    let p = app.world().resource::<sf_precip_bevy::Precip>().clone();
+    let p = app.world().resource::<ol_precip_bevy::Precip>().clone();
     assert_eq!(p.wind, app.world().resource::<CurrentWeather>().frame.wind().velocity);
     assert!((p.slots[0].expect("rain falls").wind_follow - 0.8).abs() < 1e-6);
 }
@@ -633,56 +633,56 @@ fn cloud_wind_speed_keeps_the_weather_direction() {
 
 #[test]
 fn the_books_genus_table_reaches_the_cloud_shape_and_follows_a_new_book() {
-    use sf_atmos_bevy::sf_atmos::{GenusEntry, GenusTable};
+    use ol_atmos_bevy::ol_atmos::{GenusEntry, GenusTable};
     let mut app = sky_app();
-    app.init_resource::<sf_atmos_bevy::CloudShape2>();
+    app.init_resource::<ol_atmos_bevy::CloudShape2>();
     app.update();
-    assert_eq!(app.world().resource::<sf_atmos_bevy::CloudShape2>().0.genus, GenusTable::default(), "no genera: cloudscape's table");
+    assert_eq!(app.world().resource::<ol_atmos_bevy::CloudShape2>().0.genus, GenusTable::default(), "no genera: cloudscape's table");
     let mut book = sky_book();
     let entry = GenusEntry { erosion: 2.5, ..GenusEntry::cloudscape(0.5) };
-    book.set_genera([(id("lumpy"), sf_weather::CloudGenus { position: 0.5, profile: entry.profile, erosion: 2.5, ..Default::default() })]);
+    book.set_genera([(id("lumpy"), ol_weather::CloudGenus { position: 0.5, profile: entry.profile, erosion: 2.5, ..Default::default() })]);
     app.insert_resource(WeatherRecords(Arc::new(book)));
     app.update();
-    assert_eq!(app.world().resource::<sf_atmos_bevy::CloudShape2>().0.genus.at(0.2).erosion, 2.5);
+    assert_eq!(app.world().resource::<ol_atmos_bevy::CloudShape2>().0.genus.at(0.2).erosion, 2.5);
 }
 
 #[test]
 fn the_books_cloud_forms_reach_the_renderer() {
     let mut app = sky_app();
-    app.init_resource::<sf_atmos_bevy::CloudForms>();
-    let mut db = sf_records::RecordDb::new();
-    sf_weather::register_kinds(&mut db).unwrap();
+    app.init_resource::<ol_atmos_bevy::CloudForms>();
+    let mut db = ol_records::RecordDb::new();
+    ol_weather::register_kinds(&mut db).unwrap();
     let base = db.add_source("base", &[]);
     db.define(base, id("clear"), WeatherPreset::default()).unwrap();
     db.define(base, id("land"), Climate { weights: vec![(id("clear"), 1.0)], ..Climate::default() }).unwrap();
-    db.define(base, id("lump"), sf_weather::CloudForm { edge: 0.33, ..Default::default() }).unwrap();
-    db.define(base, id("heap"), sf_weather::CloudGenus { forms: vec![id("lump")], ..Default::default() }).unwrap();
+    db.define(base, id("lump"), ol_weather::CloudForm { edge: 0.33, ..Default::default() }).unwrap();
+    db.define(base, id("heap"), ol_weather::CloudGenus { forms: vec![id("lump")], ..Default::default() }).unwrap();
     app.insert_resource(WeatherRecords(Arc::new(WeatherBook::from_db(&db))));
     app.update();
-    let forms = app.world().resource::<sf_atmos_bevy::CloudForms>();
+    let forms = app.world().resource::<ol_atmos_bevy::CloudForms>();
     assert_eq!(forms.recipes.iter().map(|r| r.edge).collect::<Vec<_>>(), [0.33]);
     assert!(forms.own.is_none(), "the weather brings none itself");
     // A weather with forms of its own: they come with it.
-    let own = sf_weather::WeatherForms { shapes: vec![id("lump")], size: 1.5, ..Default::default() };
-    let preset = WeatherPreset { clouds: sf_weather::CloudTerms { forms: Some(own), ..Default::default() }, ..Default::default() };
+    let own = ol_weather::WeatherForms { shapes: vec![id("lump")], size: 1.5, ..Default::default() };
+    let preset = WeatherPreset { clouds: ol_weather::CloudTerms { forms: Some(own), ..Default::default() }, ..Default::default() };
     db.define(base, id("clear"), preset).unwrap();
     app.insert_resource(WeatherRecords(Arc::new(WeatherBook::from_db(&db))));
     app.update();
     app.update();
-    let (own, share) = app.world().resource::<sf_atmos_bevy::CloudForms>().own.expect("the weather's own");
-    assert_eq!((own.size, own.set.count, share), (1.5, sf_atmos_bevy::sf_atmos::forms::FORM_SEEDS, 1.0));
+    let (own, share) = app.world().resource::<ol_atmos_bevy::CloudForms>().own.expect("the weather's own");
+    assert_eq!((own.size, own.set.count, share), (1.5, ol_atmos_bevy::ol_atmos::forms::FORM_SEEDS, 1.0));
 }
 
 /// `sky.fog.valley` switches the book, live, and again after a hot reload replaced it.
 #[test]
 fn the_valley_switch_follows_its_tunable_and_survives_a_reload() {
     let mut app = sky_app();
-    app.add_plugins(sf_tunables_bevy::TunablesPlugin);
+    app.add_plugins(ol_tunables_bevy::TunablesPlugin);
     let on = |app: &App| app.world().resource::<WeatherRecords>().0.valley_fog;
     app.update();
     assert_eq!(on(&app), FOG_VALLEY.default_value());
     for value in [false, true] {
-        app.world_mut().write_message(sf_tunables_bevy::SetTunable::new("sky.fog.valley", if value { "true" } else { "false" }, sf_tunables_bevy::SetBy::Console));
+        app.world_mut().write_message(ol_tunables_bevy::SetTunable::new("sky.fog.valley", if value { "true" } else { "false" }, ol_tunables_bevy::SetBy::Console));
         app.update();
         app.update();
         assert_eq!(on(&app), value);
@@ -703,7 +703,7 @@ fn follows_the_ground(app: &mut App) {
         w.resource::<WorldWeather>().0.patches_between(&w.resource::<WeatherRecords>().0, 0.0, 2000.0).iter().all(|e| e.ground.is_some())
     };
     assert!(heeds(app), "patches follow the ground");
-    app.world_mut().write_message(sf_tunables_bevy::SetTunable::new("weather.patches.land", "0", sf_tunables_bevy::SetBy::Console));
+    app.world_mut().write_message(ol_tunables_bevy::SetTunable::new("weather.patches.land", "0", ol_tunables_bevy::SetBy::Console));
     app.update();
     app.update();
     assert!(!heeds(app));
@@ -713,7 +713,7 @@ fn follows_the_ground(app: &mut App) {
 /// once; a hot reload's new book and another world's map keep the switch.
 #[test]
 fn the_moving_weather_follows_its_tunable_at_the_camera() {
-    use sf_weather::{MainWeather, MovingRecords, PatchKind, PatchScale, PrecipKind, PrecipTerm};
+    use ol_weather::{MainWeather, MovingRecords, PatchKind, PatchScale, PrecipKind, PrecipTerm};
     let mut book = WeatherBook::new(
         [
             (id("clear"), WeatherPreset::default()),
@@ -722,7 +722,7 @@ fn the_moving_weather_follows_its_tunable_at_the_camera() {
         [(id("land"), Climate { weights: vec![(id("clear"), 0.7), (id("rain"), 0.3)], ..Climate::default() })],
         [(id("drops"), PrecipKind::default())],
     );
-    let shower = PatchKind { preset: id("rain"), under: Some(id("clear")), ground: sf_weather::GroundEffect { climb: 0.5, ..Default::default() }, ..PatchKind::default() };
+    let shower = PatchKind { preset: id("rain"), under: Some(id("clear")), ground: ol_weather::GroundEffect { climb: 0.5, ..Default::default() }, ..PatchKind::default() };
     book.set_moving_records(MovingRecords::new([(id("sky"), MainWeather::default())], [], [(id("shower"), shower)]));
     let land = book.climate(&id("land")).unwrap();
     let raster = |cells: u32| ClimateRaster::new(DVec2::ZERO, 500.0, cells, cells, &vec![Some(land); (cells * cells) as usize], 256.0).unwrap();
@@ -734,16 +734,16 @@ fn the_moving_weather_follows_its_tunable_at_the_camera() {
     let e = WeatherState::new(7).patches_between(&moving, 0.0, 2000.0).into_iter().find(|e| e.mid > 100.0).expect("a patch");
 
     let mut app = app();
-    app.add_plugins(sf_tunables_bevy::TunablesPlugin).insert_resource(WeatherRecords(Arc::new(book.clone())));
+    app.add_plugins(ol_tunables_bevy::TunablesPlugin).insert_resource(WeatherRecords(Arc::new(book.clone())));
     let mut map = WorldWeatherMap::new(r);
     map.camera = Some(e.target);
-    app.insert_resource(map).init_resource::<sf_atmos_bevy::CloudWeatherMap>();
+    app.insert_resource(map).init_resource::<ol_atmos_bevy::CloudWeatherMap>();
     site(&mut app);
     set_hours(&mut app, e.mid);
     let falls = |app: &App| app.world().resource::<CurrentWeather>().frame.precip.iter().map(|p| p.intensity).sum::<f32>();
     let on = |app: &App| app.world().resource::<WeatherRecords>().0.is_moving();
     let turn = |app: &mut App, value: &str| {
-        app.world_mut().write_message(sf_tunables_bevy::SetTunable::new("weather.moving", value, sf_tunables_bevy::SetBy::Console));
+        app.world_mut().write_message(ol_tunables_bevy::SetTunable::new("weather.moving", value, ol_tunables_bevy::SetBy::Console));
         app.update();
         app.update();
     };
@@ -754,7 +754,7 @@ fn the_moving_weather_follows_its_tunable_at_the_camera() {
     turn(&mut app, "true");
     assert!(on(&app) && falls(&app) > 0.9, "the patch rains on the camera: {}", falls(&app));
     let w = app.world();
-    let there = w.resource::<WorldWeatherMap>().map.sample(e.target).ch[sf_weather::row::PRECIP];
+    let there = w.resource::<WorldWeatherMap>().map.sample(e.target).ch[ol_weather::row::PRECIP];
     assert!((there - falls(&app)).abs() < 1e-4, "near {} and on the map {there}", falls(&app));
     assert_eq!(w.resource::<WeatherSite>().climates.len(), 1, "the site stays the climates");
     let still = Arc::as_ptr(&w.resource::<WeatherRecords>().0);
@@ -775,7 +775,7 @@ fn the_moving_weather_follows_its_tunable_at_the_camera() {
     let row = w.resource::<WeatherRecords>().0.patch_rows().next().unwrap();
     let per_day = |app: &App| app.world().resource::<WeatherRecords>().0.patches_per_day(row);
     let before = per_day(&app);
-    app.world_mut().write_message(sf_tunables_bevy::SetTunable::new("weather.patches.amount", "2", sf_tunables_bevy::SetBy::Console));
+    app.world_mut().write_message(ol_tunables_bevy::SetTunable::new("weather.patches.amount", "2", ol_tunables_bevy::SetBy::Console));
     app.update();
     app.update();
     assert!((per_day(&app) - 2.0 * before).abs() < 1e-6 * before, "{before} a day, then {}", per_day(&app));

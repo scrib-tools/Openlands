@@ -1,4 +1,4 @@
-//! `bevyrrowind perf ...` subcommands (suite runner, sweep, in-process A/B, trace and Nsight summaries). The
+//! `scrib perf ...` subcommands (suite runner, sweep, in-process A/B, trace and Nsight summaries). The
 //! viewer side (benchmark plugins, flags, `--off`, `render_size`) is `mw_devtools_bevy::perf`
 //! (app-split.md slice 12a).
 

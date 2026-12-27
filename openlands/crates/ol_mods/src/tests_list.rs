@@ -35,7 +35,7 @@ impl ContentAdapter for Base {
         ["core", "old-coast", "old-isle"].map(|n| ModManifest::synthesized(id(n), n, semver::Version::new(1, 0, 0))).to_vec()
     }
 
-    fn mount(&self, _: &ModManifest) -> Result<Vec<std::sync::Arc<dyn sf_vfs::VfsSource>>, String> {
+    fn mount(&self, _: &ModManifest) -> Result<Vec<std::sync::Arc<dyn ol_vfs::VfsSource>>, String> {
         Ok(Vec::new())
     }
 
@@ -43,9 +43,9 @@ impl ContentAdapter for Base {
         &[]
     }
 
-    fn register_kinds(&self, _: &mut sf_records::RecordDb) {}
+    fn register_kinds(&self, _: &mut ol_records::RecordDb) {}
 
-    fn apply_records(&self, _: &mut RecordCx<'_>, _: &sf_vfs::VfsPath) -> Result<(), RecordFileError> {
+    fn apply_records(&self, _: &mut RecordCx<'_>, _: &ol_vfs::VfsPath) -> Result<(), RecordFileError> {
         Ok(())
     }
 }
@@ -262,9 +262,9 @@ impl ContentAdapter for Boxes {
         std::iter::once(made(art, true)).chain(each).collect()
     }
 
-    fn mount(&self, m: &ModManifest) -> Result<Vec<std::sync::Arc<dyn sf_vfs::VfsSource>>, String> {
+    fn mount(&self, m: &ModManifest) -> Result<Vec<std::sync::Arc<dyn ol_vfs::VfsSource>>, String> {
         let packed = m.root.iter().filter(|_| !m.content.assets.is_empty());
-        Ok(packed.map(|_| std::sync::Arc::new(sf_vfs::MemSource::new("pack").with("art/a", "packed").with("art/p", "packed")) as _).collect())
+        Ok(packed.map(|_| std::sync::Arc::new(ol_vfs::MemSource::new("pack").with("art/a", "packed").with("art/p", "packed")) as _).collect())
     }
 
     fn stamp(&self, m: &ModManifest) -> Vec<u8> {
@@ -355,7 +355,7 @@ fn a_folder_without_a_manifest_is_offered_to_the_adapters_and_comes_after_those_
     // Its archive lies below its loose files.
     let load = |repo: &ModRepository| load_profile(repo, &profile, &[&Boxes], &semver::Version::new(0, 1, 0));
     let loaded = load(&repo);
-    let read = |path: &str| loaded.vfs.read(&sf_vfs::VfsPath::new(path).unwrap()).unwrap();
+    let read = |path: &str| loaded.vfs.read(&ol_vfs::VfsPath::new(path).unwrap()).unwrap();
     assert_eq!((read("art/a"), read("art/p")), (b"loose".to_vec(), b"packed".to_vec()));
     let print = loaded.fingerprint(&[&Boxes]);
     assert_eq!(load(&repo).fingerprint(&[&Boxes]), print);

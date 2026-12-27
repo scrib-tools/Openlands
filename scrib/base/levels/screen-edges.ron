@@ -1,8 +1,8 @@
-// The screen-edge cues (superfargoth docs/specs/first-person-eye.md "Screen edges"; visual check FR-1; controls
+// The screen-edge cues (openlands docs/specs/first-person-eye.md "Screen edges"; visual check FR-1; controls
 // screen-edges.kit.ron): an open floor, one guard looking north (-z), away from the start, and a wall ahead of him to hide behind.
 // The player starts 22 m behind him: past the 20 m a landed blow is heard, so the panel's blows do not turn him round.
 // Meters, y up, x east, z south; `at` = footprint center at the bottom; yaw 0 faces north.
-// Open with `bevyrrowind scene level-screen-edges`, then F11 drops the player under the camera, Tab = first person.
+// Open with `scrib scene level-screen-edges`, then F11 drops the player under the camera, Tab = first person.
 (
     name: "screen-edges",
     description: "Screen edges: an open floor to sprint on, one watchful guard seen from behind, a wall ahead of him",

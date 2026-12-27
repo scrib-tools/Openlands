@@ -2,9 +2,9 @@
 //! view-model material (`view_model.rs`, first-person.md "View model", FP-2b). The stages are
 //! linked by `wesl` against the vendored `bevy_pbr` modules as Bevy's shader cache does
 //! (`bevy_shader` `shader_cache.rs`) and validated by naga, per def set (the resolver follows
-//! `sf_sky_bevy`'s and `sf_surface_bevy`'s `shader_tests.rs`). Plus: the copies still match the
+//! `ol_sky_bevy`'s and `ol_surface_bevy`'s `shader_tests.rs`). Plus: the copies still match the
 //! vendored stages except for the documented view-model lines (a Bevy update that changes them
-//! fails here: re-sync), the helpers still read as `sf_camera::view_model`'s WESL mirror lines,
+//! fails here: re-sync), the helpers still read as `ol_camera::view_model`'s WESL mirror lines,
 //! and the extension's uniform and bindless layout.
 
 use std::borrow::Cow;
@@ -59,7 +59,7 @@ impl wesl::Resolver for Files {
         }
         let mut file = match package {
             "bevy_pbr" | "bevy_render" | "bevy_core_pipeline" => vendor(package),
-            "sf_character_bevy" => PathBuf::from(CRATE).join("src"),
+            "ol_character_bevy" => PathBuf::from(CRATE).join("src"),
             _ => return Err(missing("unknown package")),
         };
         for c in &path.components {
@@ -116,8 +116,8 @@ fn compile(module: &str, defs: &[&str]) -> Result<naga::Module, String> {
     Ok(parsed)
 }
 
-const MAIN: &str = "sf_character_bevy::shaders::view_model";
-const PREPASS: &str = "sf_character_bevy::shaders::view_model_prepass";
+const MAIN: &str = "ol_character_bevy::shaders::view_model";
+const PREPASS: &str = "ol_character_bevy::shaders::view_model_prepass";
 
 /// What a skinned, normal-mapped character part's pipelines carry (Bevy 0.20 `mesh.rs` /
 /// `prepass/mod.rs` vertex defs).
@@ -332,11 +332,11 @@ fn prepass_stage_is_the_vendored_stage_but_the_view_model_positions() {
     );
 }
 
-/// The two helpers are `sf_camera::view_model`'s tested math: its "WESL mirror" doc lines
+/// The two helpers are `ol_camera::view_model`'s tested math: its "WESL mirror" doc lines
 /// (`ViewModelProjection::pseudo_world`, `depth_slice`) appear verbatim in their bodies.
 #[test]
-fn helpers_are_the_sf_camera_mirror_lines() {
-    let camera = read(PathBuf::from(CRATE).join("../sf_camera/src/view_model.rs"));
+fn helpers_are_the_ol_camera_mirror_lines() {
+    let camera = read(PathBuf::from(CRATE).join("../ol_camera/src/view_model.rs"));
     let common = code(&read(
         PathBuf::from(CRATE).join("src/shaders/view_model_common.wesl"),
     ));
@@ -362,12 +362,12 @@ fn helpers_are_the_sf_camera_mirror_lines() {
     assert_eq!(
         mirror.len(),
         4,
-        "sf_camera's pseudo_world mirror lines moved"
+        "ol_camera's pseudo_world mirror lines moved"
     );
     for line in mirror {
         assert!(
             world.contains(line),
-            "view_model_world lacks sf_camera's line `{line}`:\n{world}"
+            "view_model_world lacks ol_camera's line `{line}`:\n{world}"
         );
     }
     let slice = camera
@@ -377,7 +377,7 @@ fn helpers_are_the_sf_camera_mirror_lines() {
                 .strip_prefix("/// WESL mirror: `")
                 .and_then(|l| l.split('`').next())
         })
-        .expect("sf_camera's depth_slice mirror line");
+        .expect("ol_camera's depth_slice mirror line");
     assert!(
         body("view_model_clip").contains(&format!("return {slice};")),
         "view_model_clip is not `{slice}`"

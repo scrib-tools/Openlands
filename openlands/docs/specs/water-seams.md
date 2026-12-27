@@ -14,7 +14,7 @@ jolt. With the live shore window running and without it.
 
 ## The rule: one mesh, one map, inputs by priority
 
-- **One mesh:** our camera clipmap (`sf_water_bevy/src/mesh.rs:1-5`: nested rings, CDLOD-morphed, horizon skirt; 7 rings
+- **One mesh:** our camera clipmap (`ol_water_bevy/src/mesh.rs:1-5`: nested rings, CDLOD-morphed, horizon skirt; 7 rings
   of 128 quads from 0.25 m, `lib.rs:520`) draws all water: sea, shore window, lakes, rivers, volume tops.
 - **One map:** the **water level map**, a camera-centred toroidal clipmap of water data (water.md "Water bodies at any
   height", designed 2026-10, not built: no code matches *[read, grep 2026-12-19]*). Every water writes into it as an
@@ -78,7 +78,7 @@ grid from distances to kind-1 and kind-2 rim cells.
 
 ### 4. Networks into the map (J4-J5)
 
-The network solve (`sf_water::network`, RF-6) and guide bodies (FL-5a) write their rest level, flow and `S` into the map
+The network solve (`ol_water::network`, RF-6) and guide bodies (FL-5a) write their rest level, flow and `S` into the map
 as rest inputs. Their meshes stop drawing (switch `water.network.draw` = `mesh` | `map`, the live A/B arm), RF-6's looks
 (ripples by current, `river_ness` fade, mirror plane from `mirror_plane`) read the map instead. Falls keep their sheets.
 
@@ -115,13 +115,13 @@ Network foam at a kind-2 rim relaxes into the sim's foam; the sim's foam leaving
 | `water.network.draw` | - | mesh | mesh, map | owner 2026-12-20 (rivers and lakes keep their own mesh; map = A/B arm) |
 | `shore.join.river_rim` | m | 12 | 4..30 | Guess; SWASH manual 5.3 sponge width |
 | `shore.join.min_depth` | m | 0.02 | 0.005..0.2 | Guess |
-| `shore.join.reach_widths` | widths | 3 | 1..10 | Guess; distance `S` falls up-river, in river widths at the rim (`shore.join.*` in sf_shore) |
+| `shore.join.reach_widths` | widths | 3 | 1..10 | Guess; distance `S` falls up-river, in river widths at the rim (`shore.join.*` in ol_shore) |
 
 `water.clipmap.*` preset values change; the 14 in the relaxation is Swash's scheme constant (`const`).
 
 ## The test level `level-coast` (J1; one owner look at the end of the whole build)
 
-`bevyrrowind/base/levels/coast-lab.ron` + `.kit.ron`, `scenes.ron` entry. Land drawn through the terrain (`shore-sim.md`
+`scrib/base/levels/coast-lab.ron` + `.kit.ron`, `scenes.ron` entry. Land drawn through the terrain (`shore-sim.md`
 C1), with sand, rock and grass layers. A 400 m beach (1:40 from -4 m to 2 m) turning round a rocky headland; a lake at 5 m
 with a 12 m river to a mouth on the beach; the sea in the west, swell from the west. Volumes and a hull are added by V5
 (`water-volumes.md`). Cameras: `mouth`, `upstream`, `along-beach` (a walk path for the window to follow), `headland`,
@@ -130,31 +130,31 @@ breeze / storm, drop crates, seam view off / input owner / `S` / current (debug 
 
 ## Slices (tagged; one commit each; order in `shore-sim.md` "Build order")
 
-- **M1 [builder] map layout, CPU.** `superfargoth/crates/sf_water/src/level_map.rs`: `LevelMapLayout { levels, texels,
+- **M1 [builder] map layout, CPU.** `openlands/crates/ol_water/src/level_map.rs`: `LevelMapLayout { levels, texels,
   finest }`, per-level snapped origin for an eye, world <-> texel, toroidal address, strips to refresh after a move,
-  level for a footprint. Tunables in `sf_water` + catalog. Tests: a move by one texel refreshes one row per level; address
+  level for a footprint. Tunables in `ol_water` + catalog. Tests: a move by one texel refreshes one row per level; address
   wraps; levels nest; overrides change the layout.
-- **M2 [engineer] map GPU.** `sf_water_bevy/src/level_map.rs` + `water_level_map.wesl`: textures, compose pass in the
+- **M2 [engineer] map GPU.** `ol_water_bevy/src/level_map.rs` + `water_level_map.wesl`: textures, compose pass in the
   render graph before the water pass, the sea default, the ground from the terrain function where a terrain exists (else
   the sea's shore field), a `LevelMapInput` trait-like registry (render-world: a list of input passes with priority).
   GPU test: an input writing a disc at level 0.3 reads back 0.3 inside, weight 0 outside, correct after an eye move.
-- **M3 [engineer] the shore input.** `sf_shore_bevy` registers its compose kernel (`shore-sim.md` "Water"). GPU test: a
+- **M3 [engineer] the shore input.** `ol_shore_bevy` registers its compose kernel (`shore-sim.md` "Water"). GPU test: a
   pinned still window at +0.3 m reads back 0.3 in every overlapping level, the mip chosen by texel size, weight 0 outside.
 - **M4 [engineer] the clipmap draws the map.** `water_common.wesl` `surface_at` and the motion, waterline and caustics
   callers; ring presets; `ShoreImages` and `WaterLocalSwell`'s square fields retired. Tests: Rust twin on lines across the
   window rim (sea and sim at 2 m/s current, calm and 22 m/s): height step < 5 mm; shader link of every water variant.
 - **J1 [builder] `level-coast`** (after C1). Tests: validates; network solves to rest (discharge in = out to 5 %); the
   river is wet where the window's inland rim will cross it; reach test (scene loads terrain, sea, network, kit rows).
-- **J2 [builder] rim targets and `S`, CPU** (`sf_shore/src/rim.rs`, as archived J2; built per strip after D2).
-  **Built 2026-12-19:** `sf_shore::rim` (`Outside { Dry, Sea, Held { level, current } }` world frame in; `RimTargets { cells, dx, rim, river_rim, texels: [level_rel, u_local, v_local, kind], river_width, river_level }`; `build(setup, rim, river_rim, outside)` asks `outside` at each rim-band cell's centre (`e < max(rim, river_rim)`), stores kind 0/1/2 and the current in the local frame, counts held cells on the outermost ring for `river_width` and takes the highest held level as `river_level`; `from_bed` is the sea/dry fallback; `sea_share(bed, reach_m)` = `smoothstep(0, reach, d_river) * (1 - smoothstep(0, reach, d_sea))`, distances through 8-neighbour cells wet at rest for each source kind (`bed < 0` for the sea, `bed < river_level` for held water), 1/0 on kind-1/2 rim cells, `to_bytes` for `rgba32float`). Tunables `shore.join.river_rim` 12 (4..30), `shore.join.min_depth` 0.02 (0.005..0.2), `shore.join.reach_widths` 3 (1..10), in `TUNABLES`/`ShoreSettings.join`. Host: `level/shore.rs` `rim_targets_of` (network sample first where at least `min_depth` deep — `sf_water::WorldspaceWater::network_sample`, added — else the sea where the ground is under sea level, else dry), built from the bed at load and rebuilt with the network when `WaterNetworks.status` says it rests; `ShoreRimTargets` resource. Tests: `sf_shore::rim_tests` 4 (channel across the inland rim: kind 2 with level/current to 1e-4, open sea kind 1, land 0, inside band only, river width, network over sea wins, S 1 sea rim / 0 river rim / monotone along the channel, `river_rim` override narrows the band, `from_bed`); `mw_exterior_bevy` `the_coast_labs_rim_targets_take_the_river_and_the_sea` (coast-lab network at rest: held rim cells match the network's rest level/current, sea rim row all kind 1, dry inland rim 0, S 1/0, override narrows). Note: targets are sampled at the cell centre (not one cell past the edge as the archive worded it), so the held rim spans the whole band.
+- **J2 [builder] rim targets and `S`, CPU** (`ol_shore/src/rim.rs`, as archived J2; built per strip after D2).
+  **Built 2026-12-19:** `ol_shore::rim` (`Outside { Dry, Sea, Held { level, current } }` world frame in; `RimTargets { cells, dx, rim, river_rim, texels: [level_rel, u_local, v_local, kind], river_width, river_level }`; `build(setup, rim, river_rim, outside)` asks `outside` at each rim-band cell's centre (`e < max(rim, river_rim)`), stores kind 0/1/2 and the current in the local frame, counts held cells on the outermost ring for `river_width` and takes the highest held level as `river_level`; `from_bed` is the sea/dry fallback; `sea_share(bed, reach_m)` = `smoothstep(0, reach, d_river) * (1 - smoothstep(0, reach, d_sea))`, distances through 8-neighbour cells wet at rest for each source kind (`bed < 0` for the sea, `bed < river_level` for held water), 1/0 on kind-1/2 rim cells, `to_bytes` for `rgba32float`). Tunables `shore.join.river_rim` 12 (4..30), `shore.join.min_depth` 0.02 (0.005..0.2), `shore.join.reach_widths` 3 (1..10), in `TUNABLES`/`ShoreSettings.join`. Host: `level/shore.rs` `rim_targets_of` (network sample first where at least `min_depth` deep — `ol_water::WorldspaceWater::network_sample`, added — else the sea where the ground is under sea level, else dry), built from the bed at load and rebuilt with the network when `WaterNetworks.status` says it rests; `ShoreRimTargets` resource. Tests: `ol_shore::rim_tests` 4 (channel across the inland rim: kind 2 with level/current to 1e-4, open sea kind 1, land 0, inside band only, river width, network over sea wins, S 1 sea rim / 0 river rim / monotone along the channel, `river_rim` override narrows the band, `from_bed`); `mw_exterior_bevy` `the_coast_labs_rim_targets_take_the_river_and_the_sea` (coast-lab network at rest: held rim cells match the network's rest level/current, sea rim row all kind 1, dry inland rim 0, S 1/0, override narrows). Note: targets are sampled at the cell centre (not one cell past the edge as the archive worded it), so the held rim spans the whole band.
 - **J3 [builder, escalate if it fails twice] relaxation by kind** (as archived J3, plus: kind-1 path bit-identical).
   **Built 2026-12-19:** `WaterParams` grows to 80 B (`river_rim` at offset 64 + 3 pad floats, WGSL `riverRim`/`riverPad*`), filled from `shore.join.river_rim`; `SolverGpu` holds the `cells`² `rgba32float` `rim_targets` texture (default: kind 1 where the static bed lies under the still sea, else 0 — the same rim as before, the kernel's sea-level gate unchanged) with `upload_rim`/`reset_rim`; `continuity` binds it at group 0 binding 13: kind 1 keeps the exact old branch (swell relaxation with `smoothstep(0.1, 0.6, seaLevel - bed)` gate), kind 2 relaxes toward `max(seaLevel + level - bed, 0)` and the local current with `f = 1 - exp(-dt * 14 * q^2)` over `riverRim` and no gate, kind 0 does nothing. Render world: `ShoreRim(Arc<RimTargets>)` resource copied via `ShoreFrameOut.rim` to `ShoreRenderFrame.rim`; `prepare` uploads when the `Arc` changes and resets when removed; game `build_rim_targets` swaps it when the network rests. Tests: `gpu_tests::the_tilted_channel_relaxes_toward_the_held_level_and_current` (6 m tilted channel, still sea, 60 s: depth within 3 cm and speed within 0.1 m/s at 10 m inside, face-flux discharge 8 m inside within 5 %, dry land stays dry, no NaN), `the_water_params_layout_matches_the_shader_struct`, shader link; existing still-sea and swell tests unchanged and green; `render_tests::the_shore_runs_in_the_renderer_and_its_ledger_comes_back` green after skipping the C3 ground-window publish when there is no terrain (`GroundWindow` absent: `Option` handles). Ignored measurement `a_bore_up_the_channel_reflects_at_the_river_rim` prints the rim's reflected amplitude.
 - **J4 [engineer] networks into the map.** Rest-input raster of network and guide bodies (level, flow, `S`, dilation).
   Test: map readback = CPU `Network::sample` within 5 mm on the river; dilated texel = body level.
-  **Built 2026-12-19:** `sf_water::network::rest` (`NetworkRest::of(&Network)`: cells `(level, current, agitation)`,
+  **Built 2026-12-19:** `ol_water::network::rest` (`NetworkRest::of(&Network)`: cells `(level, current, agitation)`,
   `(bed, wet)`, an FNV-1a open-addressed `(level, node) -> cell` table shared with the shader as `rest_hash`, the
   flowing fall cut edges; `ShapeRest::of(&WaterBody)`: polygon rings/holes or ribbon points; CPU twins `sample` =
-  `Network::sample` and the query's `contains`). `sf_water_bevy/src/rest.rs` + `shaders/rest_level_map.wesl`: input
+  `Network::sample` and the query's `contains`). `ol_water_bevy/src/rest.rs` + `shaders/rest_level_map.wesl`: input
   `"rest"` (priority 10, below the shore window 100) registered by `WaterPlugin`; main-world `RestBodies`
   (networks first, then priority desc, id asc; `set`/`remove`/`clear`, revision), extracted into a render-world
   snapshot, packed once per revision into storage buffers (`RestBody` 96 B, cells 32 B, slots, cuts, shape, rings);
@@ -167,8 +167,8 @@ breeze / storm, drop crates, seam view off / input owner / `S` / current (debug 
   away (dilation). The `"rest"` input rewrites its texels every frame; a `RestBodies` revision change refreshes the
   map whole (`LevelMapGpu::rest_revision`), so a body that changes or leaves leaves no texels. Game:
   `mw_environment_bevy::water_network` flattens each solved network on the worker (`NetworkRest::of`) and `arrive`
-  puts it in `RestBodies` (`RestBodies::set`, priority 0). Tests: `sf_water` `the_flattened_network_samples_like_the_network`
-  and `the_flattened_shapes_sample_like_the_query`; `sf_water_bevy` `rest_tests::the_rest_input_reads_the_network_like_the_cpu_and_dilates_one_texel`
+  puts it in `RestBodies` (`RestBodies::set`, priority 0). Tests: `ol_water` `the_flattened_network_samples_like_the_network`
+  and `the_flattened_shapes_sample_like_the_query`; `ol_water_bevy` `rest_tests::the_rest_input_reads_the_network_like_the_cpu_and_dilates_one_texel`
   (solved channel, map readback = `Network::sample` within 5 mm on level, ground and flow; covered > 100, dilated > 10,
   default > 100) and `rest_tests::the_rest_input_reads_guide_bodies_like_the_query` (polygon + ribbon against
   `WorldspaceWater::sample`); `mw_exterior_bevy` `the_coast_labs_river_rests_from_the_lake_to_the_sea` asserts the
@@ -178,28 +178,28 @@ breeze / storm, drop crates, seam view off / input owner / `S` / current (debug 
   are rewritten every frame rather than on dirty strips.
 - **J5 [builder] network meshes off.** `water.network.draw` switch; RF-6 looks read the map. Test: with `map`, no network
   `WaterMeshSurface` is drawn (falls still are); shader link.
-  **Built 2026-12-19:** `water.network.draw` choice `mesh` | `map` (default `map`, live; `mw_environment_bevy::water_network::DRAW`, in `TUNABLES`, registered by `WaterNetworksPlugin`; kit row `river-draw` on `level-coast`). `view` shows a network's own `WaterMeshSurface` tiles (`NetworkView(0)`) only on the `mesh` arm while `water.network.show` is `water`; the falls' sheets (`NetworkSheet`/`NetworkSpray`) stay with the water on both arms, false-colour views (`NetworkView(view>0)`) whenever asked, as before. The clipmap's fragment gets the new def `WATER_MAP_FLOW` (`material.rs::specialize_water` pushes it on the non-mesh path only): where the map owns the water (`ms.weight`), the current `ms.flow * ms.weight` from channel B drives the `WATER_CURRENT` heading ripples (`heading_ripples` along the two nearest of `water.flow6.x` directions, wind cascades taking over as the current calms, `weights *= sqrt(1 - share^2)`), the normal gain and the flow-speed foam (`water.flow3.x * smoothstep(flow2.z, flow2.w, speed)`); `ripples` (binding 116) is now bound under `WATER_RIBBON || WATER_CURRENT || WATER_MAP_FLOW`. The join fade on the map is the rest data itself: a river's flow speed (and the guide bodies' `river_ness`) fade to 0 over the mixing zone, so the heading share falls smoothly to the wind waves; no per-pixel dither is needed on the one surface, and a guide ribbon's `river_ness` is not flattened (guide bodies are not in `RestBodies` yet). Mirror plane from `mirror_plane`: `RestBody` carries `RestLevels { levels: Arc<WaterLevels>, origin }` (`RestBodies::set_levels`, no map revision bump; `water_network::arrive` hands the same `Arc` as the mesh tiles' so mesh and rest body count once); when the level map is live `drive` adds each rest body's levels to its `Sloping` candidates, shifted into render space (`add_rest_sloping`), and `params` gives the ocean `mirror.x = water.reflection.slip`; the fragment applies `mirror_share(ms.level - plane, distance, slip)` to the SSPR hit by `(1 - sea_share) * smoothstep(weight)` (held water only: the sea and the shore window, whose input writes S = 1, keep all of it). The map flow anchors its ripple pattern at the clipmap's Lagrangian point (render space; a floating-origin move shifts the ripple phase on map water until a world-anchored coordinate is passed). Tests: `mw_environment_bevy` `the_draw_switch_hides_the_network_meshes_on_the_map_arm_and_keeps_the_falls` (map arm hides the tile, shows the sheet; mesh arm shows the tile; false-colour view with map arm shows the painted mesh and hides the sheet), `sf_water_bevy` `shader_tests::map_flow_reads_the_river_look_from_the_water_level_map` (compiles with `WATER_MAP_FLOW` and with the map/clipmap defs, checks the linked map flow, heading ripples, foam and mirror terms; unchanged without the def), `water_shaders_compile` jobs with `WATER_MAP_FLOW`, `flow_tests` clipmap def assertion (`WATER_MAP_FLOW` + `REFRACTIVE_LAYER`), `rest::tests` (`set_levels` keeps the revision; rest bodies reach `Sloping` in render space under a moved origin), `coast-lab` kit row check. Not done: `worldgen_water` guide bodies still not in `RestBodies` (their ribbons' `river_ness` dither stays mesh-only until then); map flow's ripple pattern not anchored across a floating-origin move; no GPU look measurement.
+  **Built 2026-12-19:** `water.network.draw` choice `mesh` | `map` (default `map`, live; `mw_environment_bevy::water_network::DRAW`, in `TUNABLES`, registered by `WaterNetworksPlugin`; kit row `river-draw` on `level-coast`). `view` shows a network's own `WaterMeshSurface` tiles (`NetworkView(0)`) only on the `mesh` arm while `water.network.show` is `water`; the falls' sheets (`NetworkSheet`/`NetworkSpray`) stay with the water on both arms, false-colour views (`NetworkView(view>0)`) whenever asked, as before. The clipmap's fragment gets the new def `WATER_MAP_FLOW` (`material.rs::specialize_water` pushes it on the non-mesh path only): where the map owns the water (`ms.weight`), the current `ms.flow * ms.weight` from channel B drives the `WATER_CURRENT` heading ripples (`heading_ripples` along the two nearest of `water.flow6.x` directions, wind cascades taking over as the current calms, `weights *= sqrt(1 - share^2)`), the normal gain and the flow-speed foam (`water.flow3.x * smoothstep(flow2.z, flow2.w, speed)`); `ripples` (binding 116) is now bound under `WATER_RIBBON || WATER_CURRENT || WATER_MAP_FLOW`. The join fade on the map is the rest data itself: a river's flow speed (and the guide bodies' `river_ness`) fade to 0 over the mixing zone, so the heading share falls smoothly to the wind waves; no per-pixel dither is needed on the one surface, and a guide ribbon's `river_ness` is not flattened (guide bodies are not in `RestBodies` yet). Mirror plane from `mirror_plane`: `RestBody` carries `RestLevels { levels: Arc<WaterLevels>, origin }` (`RestBodies::set_levels`, no map revision bump; `water_network::arrive` hands the same `Arc` as the mesh tiles' so mesh and rest body count once); when the level map is live `drive` adds each rest body's levels to its `Sloping` candidates, shifted into render space (`add_rest_sloping`), and `params` gives the ocean `mirror.x = water.reflection.slip`; the fragment applies `mirror_share(ms.level - plane, distance, slip)` to the SSPR hit by `(1 - sea_share) * smoothstep(weight)` (held water only: the sea and the shore window, whose input writes S = 1, keep all of it). The map flow anchors its ripple pattern at the clipmap's Lagrangian point (render space; a floating-origin move shifts the ripple phase on map water until a world-anchored coordinate is passed). Tests: `mw_environment_bevy` `the_draw_switch_hides_the_network_meshes_on_the_map_arm_and_keeps_the_falls` (map arm hides the tile, shows the sheet; mesh arm shows the tile; false-colour view with map arm shows the painted mesh and hides the sheet), `ol_water_bevy` `shader_tests::map_flow_reads_the_river_look_from_the_water_level_map` (compiles with `WATER_MAP_FLOW` and with the map/clipmap defs, checks the linked map flow, heading ripples, foam and mirror terms; unchanged without the def), `water_shaders_compile` jobs with `WATER_MAP_FLOW`, `flow_tests` clipmap def assertion (`WATER_MAP_FLOW` + `REFRACTIVE_LAYER`), `rest::tests` (`set_levels` keeps the revision; rest bodies reach `Sloping` in render space under a moved origin), `coast-lab` kit row check. Not done: `worldgen_water` guide bodies still not in `RestBodies` (their ribbons' `river_ness` dither stays mesh-only until then); map flow's ripple pattern not anchored across a floating-origin move; no GPU look measurement.
 - **J6 [builder] query and under water across joins.** Order as Design 5. Test: a swimmer path lake -> river -> window ->
   sea at 1 m/s: height steps < 1 cm, current steps < 5 cm/s, kind changes once; a floater crossing changes velocity
   < 0.2 m/s per step.
-  **Built 2026-12-19:** `sf_water/src/query.rs`: `DrySpaces` trait (checked first at the 3D `WorldPos`, returns no water;
+  **Built 2026-12-19:** `ol_water/src/query.rs`: `DrySpaces` trait (checked first at the 3D `WorldPos`, returns no water;
   the concrete closed-mesh storage is V1's) and `WorldspaceWater::set_dry_spaces`; `SimSurface` gains a default `weight`
   (1 inside the cut; `ShoreSurface` returns Swash's `domain_mask` `smoothstep(0.1, 3.0, e)` times its new `fade` field,
   set by the render world from `ShoreFrameOut::weight`); `sample` blends a weighted readback with the water outside
   (`body_sample`: the rest bodies, the bodies by priority, the sea) linearly on height, depth and velocity, the normal
-  lerped and re-normalised, weight 0 releasing the point; weight 1 keeps the old fast path. `sf_shore_bevy/
+  lerped and re-normalised, weight 0 releasing the point; weight 1 keeps the old fast path. `ol_shore_bevy/
   shaders/shore_level_map.wesl`: the window's `flow` (the solver's local axes) is turned to world XZ by the window's
   `axes` before it is written to channel B (the rest input writes world XZ; a turned window's map flow was rotated
-  before). GPU test `sf_shore_bevy` `join_tests::the_query_and_the_underwater_views_cross_the_joins_and_match_the_map_readback`:
+  before). GPU test `ol_shore_bevy` `join_tests::the_query_and_the_underwater_views_cross_the_joins_and_match_the_map_readback`:
   a synthetic lake -> 12 m river network -> pinned 72 m window (held rim targets from the network) -> sea, 60 s of solver;
   a swimmer at 1 m/s, 60 Hz from the lake to the open sea (height steps < 1 cm, current steps < 5 cm/s, kind River ->
   Ocean once, the query equals the readback inside the window and the network/sea outside); a floater advected by the
   query current crosses the rim and reaches the sea with velocity steps < 0.2 m/s; a camera on the surface stays
   `MediumState::Split` with `Drive::Waterline`, a diver 0.25 m under stays `Under`/`Deep`, no cues after the first step;
   the shore input's map readback equals the CPU query within 5 mm on level and ground and 5 mm/s on flow (rotated
-  window, 100+ wet window texels) and the sea default equals the sea body outside. Also `sf_water` tests
+  window, 100+ wet window texels) and the sea default equals the sea body outside. Also `ol_water` tests
   `the_query_answers_dry_spaces_then_the_window_then_rest_bodies_then_bodies_then_sea` and
-  `a_sim_surfaces_weight_blends_it_with_the_water_outside`; `sf_shore` `surface_tests::the_surface_weight_is_swashs_domain_mask_times_the_fade`.
+  `a_sim_surfaces_weight_blends_it_with_the_water_outside`; `ol_shore` `surface_tests::the_surface_weight_is_swashs_domain_mask_times_the_fade`.
   Not done: the map's *draw* still blends the shore input's weight with the analytic ocean, so in the 3 m rim band the
   rest body under the window is overwritten (the query blends with the rest body there; `docs/bugs.md` BG-328); `S` from
   `RimTargets::sea_share` is still not uploaded to the map input (it writes S = 1); the `worldgen_water` guide bodies
@@ -213,7 +213,7 @@ breeze / storm, drop crates, seam view off / input owner / `S` / current (debug 
 - **Thin brooks far away** rely on terrain occlusion of the dilated raster; a brook on a ridge-top channel with low banks
   could show a wide sheet; J4 checks a crafted case.
 - **Two solvers disagree** at a kind-2 rim (Manning vs Swash's friction): bounded in J3 (3 cm); hidden by the mask.
-- **Scope of the water session:** M4, J4, J5 change `sf_water_bevy`'s draw; register in `.sessions/` before editing.
+- **Scope of the water session:** M4, J4, J5 change `ol_water_bevy`'s draw; register in `.sessions/` before editing.
 - **Memory:** 63 MB at High; Low halves texels.
 
 ## Owner decisions (player terms)

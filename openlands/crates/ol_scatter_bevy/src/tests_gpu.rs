@@ -1,6 +1,6 @@
 //! Batched plants against entities on a graphics card: the same pixels.
 //!
-//! `cargo test -p sf_scatter_bevy --lib tests_gpu -- --ignored --nocapture`: needs a GPU adapter, opens no window.
+//! `cargo test -p ol_scatter_bevy --lib tests_gpu -- --ignored --nocapture`: needs a GPU adapter, opens no window.
 
 use bevy::asset::RenderAssetUsages;
 use bevy::camera::{Hdr, RenderTarget};
@@ -17,8 +17,8 @@ use bevy::render::view::Msaa;
 use bevy::render::{RenderApp, RenderPlugin};
 use bevy::window::ExitCondition;
 use bevy::winit::WinitPlugin;
-use sf_world_bevy::{Streaming, WorldspaceId, WorldspaceRegistry, dynamic_layer};
-use sf_world_bevy::big_space::prelude::FloatingOrigin;
+use ol_world_bevy::{Streaming, WorldspaceId, WorldspaceRegistry, dynamic_layer};
+use ol_world_bevy::big_space::prelude::FloatingOrigin;
 
 use super::tests::{furnish, placements};
 use super::*;
@@ -37,7 +37,7 @@ fn measure_plants_with_a_renderer() {
         for p in placements() {
             for k in 0..50_u16 {
                 let mut p = p.clone();
-                p.id = sf_world::PlacementId::from_key("many", format!("{:?}/{k}", p.id).as_bytes());
+                p.id = ol_world::PlacementId::from_key("many", format!("{:?}/{k}", p.id).as_bytes());
                 let at = |v: u16| f32::from(v) * 90.0 - 350.0;
                 p.transform.pos = p.transform.pos.offset(Vec3::new(at(k % 8), 0.0, at(k / 8)));
                 plants.push(p);
@@ -64,7 +64,7 @@ fn picture(batched: bool) -> Option<Vec<u8>> {
 }
 
 /// The picture of `plants` once it stands still, how many frames that took, and the mean time of the last ones, ms.
-fn run(batched: bool, plants: Vec<sf_world::Placement>, more: &[(&str, &str)]) -> Option<(Vec<u8>, u32, f32)> {
+fn run(batched: bool, plants: Vec<ol_world::Placement>, more: &[(&str, &str)]) -> Option<(Vec<u8>, u32, f32)> {
     let mut app = App::new();
     app.add_plugins(
         DefaultPlugins

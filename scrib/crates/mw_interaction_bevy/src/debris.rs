@@ -1,5 +1,5 @@
 //! Debris sets cut from the broken object and the pieces' look (interaction-adapter.md "Host fills"
-//! 3, slice `IN1d2`). The shell spawns a break's pieces as bodies (`sf_interaction_bevy::debris`);
+//! 3, slice `IN1d2`). The shell spawns a break's pieces as bodies (`ol_interaction_bevy::debris`);
 //! this module fills its [`DebrisSets`] and gives each piece a mesh.
 //!
 //! - **Capture** ([`capture`], `FixedUpdate`, after `DestroySystems::Release`, before
@@ -46,14 +46,14 @@ use bevy_pbr::{MeshMaterial3d, StandardMaterial};
 use bevy_transform::components::Transform;
 use mw_interaction::{DebrisParams, Prism, ShellPiece, debris_set, shell_pieces};
 use mw_scripts_bevy::LiveRoot;
-use sf_interaction::Frame;
-use sf_interaction_bevy::{DebrisPiece, DebrisPieceDef, DebrisSets, DebrisSystems, DestroySystems, Destroyed, Destructibles};
-use sf_physics_bevy::{ItemPivot, PhysicsBody};
-use sf_physics_bevy::sf_physics::ShapeRef;
-use sf_physics_bevy::sf_physics::cook::{FitSettings, fit_authored};
-use sf_records::RecordId;
-use sf_world::PlacementId;
-use sf_world_bevy::WorldspaceRoot;
+use ol_interaction::Frame;
+use ol_interaction_bevy::{DebrisPiece, DebrisPieceDef, DebrisSets, DebrisSystems, DestroySystems, Destroyed, Destructibles};
+use ol_physics_bevy::{ItemPivot, PhysicsBody};
+use ol_physics_bevy::ol_physics::ShapeRef;
+use ol_physics_bevy::ol_physics::cook::{FitSettings, fit_authored};
+use ol_records::RecordId;
+use ol_world::PlacementId;
+use ol_world_bevy::WorldspaceRoot;
 
 use crate::{BreakablesTable, LightAnchors, ResidentFurniture};
 
@@ -152,8 +152,8 @@ struct Capture {
     from: BoundsFrom,
 }
 
-type FloatDef = sf_tunables_bevy::Def<f32>;
-type RgbDef = sf_tunables_bevy::Def<[f32; 3]>;
+type FloatDef = ol_tunables_bevy::Def<f32>;
+type RgbDef = ol_tunables_bevy::Def<[f32; 3]>;
 /// The [`DebrisParams`] field a float tunable sets.
 type FloatOf = fn(&mut DebrisParams) -> &mut f32;
 /// The [`DebrisParams`] colour a float3 tunable sets.
@@ -163,7 +163,7 @@ type RgbOf = fn(&mut DebrisParams) -> &mut [f32; 3];
 /// docs). `crate::add_with_defs` calls it.
 pub fn add(app: &mut App) {
     use mw_interaction::tunables as t;
-    use sf_tunables_bevy::TunablesAppExt;
+    use ol_tunables_bevy::TunablesAppExt;
     app.init_resource::<DebrisSettings>().init_resource::<DebrisLooks>();
     let _ = app.add_tunable(&t::DEBRIS_PIECES_MAX).bind_resource(|s: &mut DebrisSettings, v| s.0.pieces_max = v);
     let floats: [(&FloatDef, FloatOf); 12] = [

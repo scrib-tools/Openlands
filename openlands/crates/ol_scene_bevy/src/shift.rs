@@ -1,6 +1,6 @@
 //! The floating-origin shift rewrite (O1, scene-runtime-plan.md §5.4): batch
 //! output slots hold render-space transforms, placed in their space's own frame
-//! (`SpaceState::frame`, a floating-origin cell), so when `sf_world_bevy::WorldOrigin`
+//! (`SpaceState::frame`, a floating-origin cell), so when `ol_world_bevy::WorldOrigin`
 //! moves in a worldspace whose space sits in another frame, every resident slot of
 //! that space is rewritten in the new frame, **in the shift frame**. A space whose
 //! worldspace is not the active one keeps its frame (its slots stay consistent for
@@ -22,9 +22,9 @@ use std::collections::HashMap;
 use bevy_asset::Assets;
 use bevy_ecs::prelude::*;
 use bevy_math::IVec3;
-use sf_diag_bevy::DiagCounters;
-use sf_world::WorldspaceId;
-use sf_world_bevy::WorldOrigin;
+use ol_diag_bevy::DiagCounters;
+use ol_world::WorldspaceId;
+use ol_world_bevy::WorldOrigin;
 
 use crate::SceneTableAsset;
 use crate::residency::{SceneSpaces, SceneUploads, count, queue_slot_writes};
@@ -55,7 +55,7 @@ impl OriginFrames {
     }
 }
 
-/// `PostUpdate`, after `sf_world_bevy::WorldOriginSystems`: records the origin's cell as its
+/// `PostUpdate`, after `ol_world_bevy::WorldOriginSystems`: records the origin's cell as its
 /// worldspace's last known origin ([`OriginFrames`]) and, when the space of the origin's
 /// worldspace is in another frame (`SpaceState::frame`: the origin shifted, or the worldspace
 /// became active again somewhere else), moves the space to the origin's cell and queues every
@@ -86,13 +86,13 @@ pub fn rewrite_on_origin_shift(
     let mut slots = 0u64;
     for (cell, _) in state.space.cells() {
         let Some(view) = state.tables.get(&cell).and_then(|t| tables.get(t)).and_then(|a| a.view().ok()) else {
-            log::error!("sf_scene_bevy: cell {cell}'s table went away while it was resident; not rewritten on the origin shift");
+            log::error!("ol_scene_bevy: cell {cell}'s table went away while it was resident; not rewritten on the origin shift");
             continue;
         };
         let writes = match state.space.cell_writes(cell, &view) {
             Ok(writes) => writes,
             Err(e) => {
-                log::error!("sf_scene_bevy: cell {cell} cannot be rewritten on the origin shift: {e}");
+                log::error!("ol_scene_bevy: cell {cell} cannot be rewritten on the origin shift: {e}");
                 continue;
             }
         };
@@ -103,7 +103,7 @@ pub fn rewrite_on_origin_shift(
     }
     let bytes = slots * SLOT_BYTES;
     log::debug!(
-        "sf_scene_bevy: origin shift in {worldspace}: frame {previous} -> {}: {cells} cells, {slots} slots ({bytes} B) rewritten",
+        "ol_scene_bevy: origin shift in {worldspace}: frame {previous} -> {}: {cells} cells, {slots} slots ({bytes} B) rewritten",
         origin.cell
     );
     let counters = counters.as_deref().map(|c| &*c.0);

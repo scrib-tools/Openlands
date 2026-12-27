@@ -1,5 +1,5 @@
 //! Hangs real cloth in the streamed world, in place of the parts of models a rule names (`docs/specs/cloth.md` slice 7b). A pole stays
-//! the model's; its banner becomes a [`Cloth`](sf_cloth_bevy::Cloth) of the kind the rule says.
+//! the model's; its banner becomes a [`Cloth`](ol_cloth_bevy::Cloth) of the kind the rule says.
 //!
 //! - **Which parts** the host says: it fills [`ClothRules`] from its records, beside the kinds in [`ClothLibrary`].
 //! - **When**: a placement whose model a rule names keeps its own part until the model's cloth is made (read and divided off the main
@@ -22,10 +22,10 @@ use bevy_asset::AssetApp;
 use bevy_camera::visibility::VisibilitySystems;
 use bevy_ecs::entity_disabling::Disabled;
 use bevy_ecs::prelude::*;
-use sf_cloth_bevy::sf_cloth::{PARTS_SMALLEST_M, PartsLibrary};
-use sf_cloth_bevy::{ClothLibrary, ClothSettings, ClothSystems, Hung};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world_bevy::{CellLoaded, CellUnloaded, LodPart, PromoteToEntity, StreamingSystems, WorldspaceParking};
+use ol_cloth_bevy::ol_cloth::{PARTS_SMALLEST_M, PartsLibrary};
+use ol_cloth_bevy::{ClothLibrary, ClothSettings, ClothSystems, Hung};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world_bevy::{CellLoaded, CellUnloaded, LodPart, PromoteToEntity, StreamingSystems, WorldspaceParking};
 
 pub use world::Draped;
 use world::{OwnPart, WorldCloth};
@@ -40,7 +40,7 @@ pub struct ClothPartsSettings {
     pub smallest_m: f32,
 }
 
-/// Hangs cloth in the streamed world (see the crate). After [`sf_cloth_bevy::ClothPlugin`]; the streaming in any order, and without it
+/// Hangs cloth in the streamed world (see the crate). After [`ol_cloth_bevy::ClothPlugin`]; the streaming in any order, and without it
 /// nothing happens.
 pub struct ClothWorldPlugin;
 

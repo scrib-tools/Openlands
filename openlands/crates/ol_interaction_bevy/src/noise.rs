@@ -2,7 +2,7 @@
 //! only: the tick's door toggles, breaks and (with the `physics` feature) physics contacts become
 //! core [`Noise`]s, thinned by the core's [`NoiseMerge`], written as [`InteractionNoise`] on
 //! `FixedUpdate` in [`NoiseSystems::Emit`]. The host maps them to its perception's vocabulary
-//! (`sf_ai_bevy::NoiseEvent`, `IN18c`); this crate never depends on the AI.
+//! (`ol_ai_bevy::NoiseEvent`, `IN18c`); this crate never depends on the AI.
 //!
 //! - **Materials**: [`InteractionMaterials`] (the host fills it from `sf.interact.material`) gives
 //!   a placement's def material its `impact_reach_m`. The door, bash and lock pick reaches are set
@@ -17,7 +17,7 @@
 //!   (`Destroyed::kind` carries the hit's damage kind since `IN14b`; the reveal rule is a later row).
 //! - **Impact** (`physics` feature): each `PhysicsEvent::Contact` of this step (its own
 //!   [`NoiseCursor`], reset in `First`) between bodies of indexed placements with a known material,
-//!   at the contact point, [`sf_interaction::loudness_m`]`(impact_reach_m, speed)` of the louder side (one contact,
+//!   at the contact point, [`ol_interaction::loudness_m`]`(impact_reach_m, speed)` of the louder side (one contact,
 //!   one noise), kind = that material's `noise`. Skipped as in the impact shell: debris-shell
 //!   pieces, `PROJECTILE` and `HELD` bodies. A body in flight from a user's throw
 //!   ([`crate::Thrown`]) makes a [`NoiseCase::ThrownLanding`] naming the thrower, not revealed (a
@@ -39,10 +39,10 @@ use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time};
 use glam::Vec3;
-use sf_interaction::{
+use ol_interaction::{
     InteractParams, MaterialDef, Noise, NoiseCase, NoiseMerge, TagId, Tick, UserKey, splitmix64,
 };
-use sf_world::{PlacementId, WorldspaceId};
+use ol_world::{PlacementId, WorldspaceId};
 
 use crate::{
     DestroySystems, Destroyed, Destructibles, DoorChanged, DoorSystems, Doors, InteractionSettings, InteractionTick,
@@ -161,7 +161,7 @@ pub(crate) fn build(app: &mut App) {
         .add_systems(FixedUpdate, emit.in_set(NoiseSystems::Emit));
     #[cfg(feature = "physics")]
     {
-        use sf_physics_bevy::{Physics, PhysicsEvents, PhysicsStreaming};
+        use ol_physics_bevy::{Physics, PhysicsEvents, PhysicsStreaming};
         app.init_resource::<NoiseCursor>()
             .configure_sets(FixedUpdate, NoiseSystems::Collect.after(crate::ImpactSystems))
             .add_systems(bevy_app::First, |mut c: ResMut<NoiseCursor>| c.0 = 0)
@@ -231,20 +231,20 @@ fn breaks(
 #[allow(clippy::needless_pass_by_value, clippy::too_many_arguments)]
 fn impacts(
     settings: Res<InteractionSettings>,
-    physics: Res<sf_physics_bevy::Physics>,
-    events: Res<sf_physics_bevy::PhysicsEvents>,
-    streaming: Res<sf_physics_bevy::PhysicsStreaming>,
+    physics: Res<ol_physics_bevy::Physics>,
+    events: Res<ol_physics_bevy::PhysicsEvents>,
+    streaming: Res<ol_physics_bevy::PhysicsStreaming>,
     defs: Res<crate::InteractionDefs>,
     materials: Res<InteractionMaterials>,
     thrown: Res<crate::Thrown>,
-    pieces: Query<&sf_physics_bevy::PhysicsBody, With<crate::DebrisPiece>>,
+    pieces: Query<&ol_physics_bevy::PhysicsBody, With<crate::DebrisPiece>>,
     mut cursor: ResMut<NoiseCursor>,
     mut inbox: ResMut<NoiseInbox>,
 ) {
     use std::collections::BTreeSet;
 
-    use sf_interaction::loudness_m;
-    use sf_physics_bevy::sf_physics::{BodyId, Layer, PhysicsEvent};
+    use ol_interaction::loudness_m;
+    use ol_physics_bevy::ol_physics::{BodyId, Layer, PhysicsEvent};
 
     let active = physics.worlds.active();
     if inbox.world.as_ref() != active {

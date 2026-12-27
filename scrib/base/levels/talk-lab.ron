@@ -7,7 +7,7 @@
 // Quick replies (DJ-15): walk up to one, he greets you, 1-4 (D-pad) picks a reply, walking on or
 // waiting ignores it. Overheard exchange (DJ-16, DQ-45c): Fargoth and Hrisskar stand 3 m apart
 // behind the trader, 16 m off the lane; `0` starts their next chat, heard within 15 m. Meters,
-// y up, x east, z south; spawn yaw in degrees, 0 faces -z; `at` = footprint center at the bottom. Open with `bevyrrowind scene level-talk-lab`.
+// y up, x east, z south; spawn yaw in degrees, 0 faces -z; `at` = footprint center at the bottom. Open with `scrib scene level-talk-lab`.
 (
     name: "talk-lab",
     description: "talk lab: an Imperial guard, a trader and a scout 20 m apart facing the player's lane, a chatting pair behind the trader, noon, clear (quick replies, checks, overheard exchange)",

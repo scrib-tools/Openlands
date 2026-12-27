@@ -1,5 +1,5 @@
 //! The far forest's cover, measured from the trees themselves (spec
-//! `superfargoth/docs/specs/big-world-rendering.md`, tier T2): how much of a patch of ground the crowns cover, how
+//! `openlands/docs/specs/big-world-rendering.md`, tier T2): how much of a patch of ground the crowns cover, how
 //! tall they stand and what colour they are on average. It is computed from the same [`InstanceSource`] that places
 //! the near trees, so the forest on the horizon stands where the trees stand, with the same clearings.
 //!

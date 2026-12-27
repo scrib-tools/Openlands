@@ -2,9 +2,9 @@
 //! effects, and the calendar advance. Synthetic sheets; vanilla GMSTs (`iTrainingMod` 10).
 
 use mw_stats::{MwGmst, MwTable, SKILLS, SkillInfo, openmw_rules};
-use sf_records::RecordId;
-use sf_rpg::service::{EntryDetail, EntryId, EntryRefusal, EntryState, LabelRef, ServiceEffect};
-use sf_stats::{Inputs, Sheet, StatOp, StatOwner};
+use ol_records::RecordId;
+use ol_rpg::service::{EntryDetail, EntryId, EntryRefusal, EntryState, LabelRef, ServiceEffect};
+use ol_stats::{Inputs, Sheet, StatOp, StatOwner};
 
 use crate::services::{BarterTerms, PartyTerms};
 use crate::training::{
@@ -34,9 +34,9 @@ fn table() -> MwTable {
 fn sheet(t: &MwTable, player: bool, ops: &[StatOp]) -> Sheet {
     let rules = openmw_rules(t, &MwGmst::vanilla());
     let owner = if player {
-        StatOwner::Player(sf_stats::PlayerKey(1))
+        StatOwner::Player(ol_stats::PlayerKey(1))
     } else {
-        StatOwner::Actor(sf_rpg::ActorKey(7))
+        StatOwner::Actor(ol_rpg::ActorKey(7))
     };
     let inputs = Inputs {
         is_player: player,
@@ -235,28 +235,28 @@ fn trainers_use_their_base_skill_unless_the_option_is_off() {
     // A fortified Acrobatics 80 (55 base): a Temporary-layer modifier, as a Fortify Skill gives.
     let rules = openmw_rules(&t, &MwGmst::vanilla());
     let inputs = Inputs::default();
-    let owner = StatOwner::Actor(sf_rpg::ActorKey(7));
-    let ctx = sf_stats::ApplyCtx {
+    let owner = StatOwner::Actor(ol_rpg::ActorKey(7));
+    let ctx = ol_stats::ApplyCtx {
         owner,
-        cause: sf_stats::Cause {
-            kind: sf_stats::CauseKind::Effect,
+        cause: ol_stats::Cause {
+            kind: ol_stats::CauseKind::Effect,
             source: None,
             tick: 0,
         },
         inputs: &inputs,
     };
-    let fortify = StatOp::AddModifier(sf_stats::Modifier {
+    let fortify = StatOp::AddModifier(ol_stats::Modifier {
         stat: t.idx.skills[ACROBATICS],
-        layer: sf_stats::Layer::Temporary,
-        op: sf_stats::ModOp::Add,
+        layer: ol_stats::Layer::Temporary,
+        op: ol_stats::ModOp::Add,
         value: 25.0,
-        source: sf_stats::SourceId {
-            kind: sf_stats::SourceKind::Effect,
+        source: ol_stats::SourceId {
+            kind: ol_stats::SourceKind::Effect,
             id: 1,
         },
     });
     assert_eq!(
-        sf_stats::apply(
+        ol_stats::apply(
             &t.table,
             &rules,
             &mut trainer,

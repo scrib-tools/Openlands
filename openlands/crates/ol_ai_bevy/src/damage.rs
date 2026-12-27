@@ -19,11 +19,11 @@
 
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
-use sf_action_bevy::ActionBody;
-use sf_ai::{PerceptTarget, Stimulus};
-use sf_combat_bevy::{CombatSystems, Combatant, HitLanded};
-use sf_controller_bevy::Mover;
-use sf_coords::WorldPos;
+use ol_action_bevy::ActionBody;
+use ol_ai::{PerceptTarget, Stimulus};
+use ol_combat_bevy::{CombatSystems, Combatant, HitLanded};
+use ol_controller_bevy::Mover;
+use ol_coords::WorldPos;
 
 use crate::AiActor;
 use crate::perception::{AiAwareness, AiEffectivePerception, AiPerceptionSettings, AiSightTimer, Perceivable, PerceivablePose};
@@ -55,7 +55,7 @@ pub(crate) fn add(app: &mut App) {
         .add_systems(FixedUpdate, apply_damage.in_set(AiPerceptionSystems::Damage).run_if(crate::rest::any::<AiDamaged>));
 }
 
-/// Tells the landed hits of `sf_combat_bevy` as [`AiDamaged`], on the tick they land (module docs, "Weapon hits"). Needs
+/// Tells the landed hits of `ol_combat_bevy` as [`AiDamaged`], on the tick they land (module docs, "Weapon hits"). Needs
 /// [`crate::AiSightPlugin`] for the message; without combat's it does nothing.
 pub fn add_hits(app: &mut App) {
     app.configure_sets(FixedUpdate, AiPerceptionSystems::Damage.after(CombatSystems::Apply)).add_systems(

@@ -11,8 +11,8 @@ use bevy_render::render_resource::{AsBindGroup, RenderPipelineDescriptor, Specia
 use bevy_render::storage::ShaderBuffer;
 use bevy_shader::{ShaderDefVal, ShaderRef};
 
-pub const SHADER_PATH: &str = "embedded://sf_terrain_bevy/shaders/terrain.wesl";
-pub const PREPASS_SHADER_PATH: &str = "embedded://sf_terrain_bevy/shaders/terrain_prepass.wesl";
+pub const SHADER_PATH: &str = "embedded://ol_terrain_bevy/shaders/terrain.wesl";
+pub const PREPASS_SHADER_PATH: &str = "embedded://ol_terrain_bevy/shaders/terrain_prepass.wesl";
 
 /// The ground's pipeline key: whether the far forest (`CANOPY`, [`crate::CanopyLayer`]) is compiled in.
 #[repr(C)]

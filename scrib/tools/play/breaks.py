@@ -1,5 +1,5 @@
 # breaks.py: a player breaks a crate, a barrel and a pot with a club in the touch lab (C14, IN-BREAK). About a minute.
-#   python bevyrrowind/tools/play/breaks.py
+#   python scrib/tools/play/breaks.py
 import re, sys, time
 from drive import *
 
@@ -8,7 +8,7 @@ BLOWS = 14  # a crate has 15 health; what a starting character does with a club 
 
 
 def log():
-    return re.sub(r'\x1b\[[0-9;]*m', '', (ROOT / 'bevyrrowind/target/run_dev.err.log').read_text('utf8', 'replace'))
+    return re.sub(r'\x1b\[[0-9;]*m', '', (ROOT / 'scrib/target/run_dev.err.log').read_text('utf8', 'replace'))
 
 
 broken = lambda: re.findall(r'break [0-9a-f]+ stage \d+: \w+|spill [0-9a-f]+: .*', log())

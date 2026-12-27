@@ -4,17 +4,17 @@
 
 use bevy_app::App;
 use bevy_math::{DVec3, Quat, Vec3};
-use sf_ai::slot_use::SlotPhase;
-use sf_coords::WorldPos;
-use sf_interaction_bevy::sf_interaction::{Frame, IndexedSlot, KindTag, SlotRef, TagFilter, TagId};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_world::{Location, PlacementId, WorldspaceId};
+use ol_ai::slot_use::SlotPhase;
+use ol_coords::WorldPos;
+use ol_interaction_bevy::ol_interaction::{Frame, IndexedSlot, KindTag, SlotRef, TagFilter, TagId};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_world::{Location, PlacementId, WorldspaceId};
 
-use sf_ai_bevy::LabelNames;
-use sf_records::RecordId;
+use ol_ai_bevy::LabelNames;
+use ol_records::RecordId;
 
 use crate::labels::*;
-use sf_interaction_bevy::InteractionIndex;
+use ol_interaction_bevy::InteractionIndex;
 
 fn slot(kind: KindTag, at: Vec3) -> IndexedSlot<Entity> {
     let frame = Frame { translation: at, rotation: Quat::IDENTITY };

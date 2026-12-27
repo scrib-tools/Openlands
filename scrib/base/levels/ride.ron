@@ -1,5 +1,5 @@
-// Riding (superfargoth `sf_mount`; visual check RIDE-1). Which mount stands where is `ride.mounts.toml` beside this file.
-// Meters, y up, x east, z south. Open with `bevyrrowind scene level-ride`.
+// Riding (openlands `ol_mount`; visual check RIDE-1). Which mount stands where is `ride.mounts.toml` beside this file.
+// Meters, y up, x east, z south. Open with `scrib scene level-ride`.
 (
     name: "ride",
     description: "a meadow with two made-up mounts, a ditch, hills, a high block with a ramp and a wall",

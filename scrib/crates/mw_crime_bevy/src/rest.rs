@@ -1,5 +1,5 @@
 //! When the adapter has nothing to do (nobody takes, strikes, is wanted, jailed or at a lock) its systems do not run: one
-//! condition per group, asked before the group's first system (the framework's half: `sf_crime_bevy`'s `rest`). A
+//! condition per group, asked before the group's first system (the framework's half: `ol_crime_bevy`'s `rest`). A
 //! message counts for as long as it exists, so a group reads it on the tick it did before.
 
 use bevy_ecs::prelude::*;
@@ -12,22 +12,22 @@ use mw_rpg_bevy::inventory::{ContainerOpened, ItemsTaken};
 use mw_rpg_bevy::inventory_ui::OpenContainer;
 use mw_walkers_bevy::physics::Dead;
 use mw_walkers_bevy::walkers::ActorSpace;
-use sf_ai_bevy::{AiActor, AiCannotReport, AiDamaged, AiHostilities, AiPerceptClock};
-use sf_character_bevy::Character;
-use sf_controller_bevy::Mover;
-use sf_crime_bevy::{
+use ol_ai_bevy::{AiActor, AiCannotReport, AiDamaged, AiHostilities, AiPerceptClock};
+use ol_character_bevy::Character;
+use ol_controller_bevy::Mover;
+use ol_crime_bevy::{
     ArrestEvent, ChallengeSessions, ChallengeSettings, ChallengeViews, ConcernChanged, CrimeConcerns, CrimeFences, CrimeHostRules,
     CrimeHostSettings, CrimePursuitSettings, CrimeSentences, CrimeView, LawEffect, LockAttempted, LockSkillUsed, OffenceAttempted,
     OffenceCommitted, ReportStateChanged, StolenLedgers, ToolWorn,
 };
-use sf_ids::PlayerId;
-use sf_interaction_bevy::PendingUses;
-use sf_records::RecordId;
-use sf_rpg::talk::TalkClosed;
-use sf_stats_bevy::sf_stats::StatIdx;
-use sf_stats_bevy::{StatTableRes, Stats};
-use sf_ui_screens::SweetSpotEvent;
-use sf_world::WorldspaceId;
+use ol_ids::PlayerId;
+use ol_interaction_bevy::PendingUses;
+use ol_records::RecordId;
+use ol_rpg::talk::TalkClosed;
+use ol_stats_bevy::ol_stats::StatIdx;
+use ol_stats_bevy::{StatTableRes, Stats};
+use ol_ui_screens::SweetSpotEvent;
+use ol_world::WorldspaceId;
 
 use crate::bounty::{MwBountyState, MwJurisdictions, single_stat, whole};
 use crate::witness::{Fights, MwPerson, NoPerson};
@@ -159,7 +159,7 @@ pub(crate) fn bounty_awake(
 }
 
 /// Changed arrest numbers or cells.
-pub(crate) fn jurisdictions_awake(settings: Res<sf_crime_bevy::CrimeArrestSettings>, map: Res<MwJurisdictions>) -> bool {
+pub(crate) fn jurisdictions_awake(settings: Res<ol_crime_bevy::CrimeArrestSettings>, map: Res<MwJurisdictions>) -> bool {
     settings.is_changed() || map.is_changed()
 }
 

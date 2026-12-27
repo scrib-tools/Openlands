@@ -10,10 +10,10 @@ use bevy_math::{DVec3, Vec2, Vec3};
 use bevy_mesh::Mesh;
 use bevy_pbr::gpu_instance_batch::GpuBatchedMesh3d;
 use bevy_pbr::{MeshMaterial3d, StandardMaterial};
-use sf_bigworld::{CanopySpecies, Instance, InstanceSource, TileKey};
-use sf_coords::WorldPos;
-use sf_lod::{CaptureMesh, TextureImage};
-use sf_model::{Aabb, AlphaMode, CookedLod, CookedModel, CookedSubmesh, Material, Vertex};
+use ol_bigworld::{CanopySpecies, Instance, InstanceSource, TileKey};
+use ol_coords::WorldPos;
+use ol_lod::{CaptureMesh, TextureImage};
+use ol_model::{Aabb, AlphaMode, CookedLod, CookedModel, CookedSubmesh, Material, Vertex};
 
 use crate::tests_near::{World, brute, forest, same, world};
 use crate::{CanopyForest, TreeLodScreen, TreeModel, TreeParts, TreeShape, TreeSkin, tests_impostor};

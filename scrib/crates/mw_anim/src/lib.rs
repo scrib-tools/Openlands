@@ -1,11 +1,11 @@
-//! Morrowind keyframe animation as `sf_anim` source clips.
+//! Morrowind keyframe animation as `ol_anim` source clips.
 //!
 //! Actor animation lives in `.kf` files (`xbase_anim.kf`) and in the
 //! keyframe controllers of animated `.nif` files (`base_anim.nif`): one
 //! timeline per file, per-bone keyframe controllers, and root text keys
 //! that split the timeline into animation groups ([`text_keys`]). This
 //! crate turns each group into one [`SourceClip`] (times from the group
-//! start), with the group's text keys as [`sf_anim::Event`]s, and gives
+//! start), with the group's text keys as [`ol_anim::Event`]s, and gives
 //! the bake the group's loop range and sub-action sections for its
 //! [`ClipRules`].
 //!
@@ -24,7 +24,7 @@ pub mod text_keys;
 
 use mw_nif::anim::{Curve as NifCurve, Target, TransformTrack};
 use mw_nif::{Model, ModelError};
-use sf_anim::{AnimImporter, AnimSource, ClipRules, DistanceCurve, DistanceRules, ImportError, RootMotionRules, SourceClip};
+use ol_anim::{AnimImporter, AnimSource, ClipRules, DistanceCurve, DistanceRules, ImportError, RootMotionRules, SourceClip};
 
 pub use report::{ReportOptions, report};
 pub use text_keys::{Group, Section, events, groups, loop_part};
@@ -131,7 +131,7 @@ pub fn root_motion_rules(group: &str, part: Option<&str>) -> RootMotionRules {
     }
 }
 
-/// The way a loop part of a walk, run or sneak goes, as a curve ([`sf_anim::DISTANCE_CURVE`]) a graph can play it by: `"head"`
+/// The way a loop part of a walk, run or sneak goes, as a curve ([`ol_anim::DISTANCE_CURVE`]) a graph can play it by: `"head"`
 /// is the way in, `"tail"` the way out. None for other parts and for groups whose parts are no steps (a jump, a knockout).
 pub fn distance_rules(group: &str, part: &str) -> Option<DistanceRules> {
     // content: code (a file format: how a `.kf` names the groups of a gait, as `text_keys::loops_whole`)
@@ -157,12 +157,12 @@ pub fn section_rules(section: &Section) -> ClipRules {
     ClipRules { range: Some((section.start, section.stop)), ..ClipRules::default() }
 }
 
-/// `sf_anim` importer for `.kf` files: one source clip per animation group.
+/// `ol_anim` importer for `.kf` files: one source clip per animation group.
 /// Animated NIFs go through [`NifAnimImporter`].
 #[derive(Clone, Copy, Debug, Default)]
 pub struct KfAnimImporter;
 
-/// `sf_anim` importer for `.nif` files in the animation bake (the animation
+/// `ol_anim` importer for `.nif` files in the animation bake (the animation
 /// importers are their own registry, apart from the model importers): the
 /// actor skeleton ([`rig::skeleton_source`]) and one source clip per
 /// animation group of the model's own keyframe controllers (creature

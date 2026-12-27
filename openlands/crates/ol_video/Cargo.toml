@@ -1,12 +1,12 @@
 [package]
-name = "sf_video"
+name = "ol_video"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Bevy-free video decoding for superfargoth: the VideoSource trait, the decoder registry, Bink 1"
+description = "Bevy-free video decoding for openlands: the VideoSource trait, the decoder registry, Bink 1"
 
-# Bevy-free core (video.md "Design"): takes a reader, never a path; `sf_vfs` access is the caller's job.
+# Bevy-free core (video.md "Design"): takes a reader, never a path; `ol_vfs` access is the caller's job.
 [lib]
 doctest = false
 
@@ -15,7 +15,7 @@ infinitier_bik_decoder.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
-sf_damage.workspace = true
+ol_damage.workspace = true
 
 [lints]
 workspace = true

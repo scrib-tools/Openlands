@@ -1,6 +1,6 @@
 [package]
-name = "sf_diag_bevy"
-description = "Bevy plugin for sf_diag: frame sampling, scenarios, fly-through cameras, counters"
+name = "ol_diag_bevy"
+description = "Bevy plugin for ol_diag: frame sampling, scenarios, fly-through cameras, counters"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -23,7 +23,7 @@ pipelines = ["render", "dep:bevy_asset", "dep:bevy_camera", "dep:bevy_mesh", "de
 # StandardMaterial, normal-mapped meshes without tangents (render-world vertex layouts).
 textures = ["render", "dep:bevy_asset", "dep:bevy_camera", "dep:bevy_image", "dep:bevy_mesh", "dep:bevy_pbr"]
 # Named debug textures (`texview::DebugTextures`): the registry the `tex` console viewer
-# (`sf_texview_bevy`) lists and draws; registering costs nothing per frame.
+# (`ol_texview_bevy`) lists and draws; registering costs nothing per frame.
 texview = ["render", "dep:bevy_asset", "dep:bevy_image"]
 
 # Minimal Bevy (ARCHITECTURE §8b rule 6). No rendering crate by default: GPU
@@ -58,10 +58,10 @@ bevy_transform = { workspace = true, features = ["std", "bevy-support"] }
 # The crash report's log layer (`crash`): `LogPlugin::custom_layer`'s type.
 bevy_log.workspace = true
 log.workspace = true
-sf_diag.workspace = true
+ol_diag.workspace = true
 # `diag.crash.*`.
-sf_tunables.workspace = true
-sf_tunables_bevy.workspace = true
+ol_tunables.workspace = true
+ol_tunables_bevy.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]

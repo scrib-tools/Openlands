@@ -55,7 +55,7 @@ fn view_z_to_z_slice(
 }
 
 fn view_fragment_cluster_index(frag_coord: vec2<f32>, view_z: f32, is_orthographic: bool) -> u32 {
-    // superfargoth patch (bevyengine/bevy#26236, LT-4): cluster dimensions are computed before
+    // openlands patch (bevyengine/bevy#26236, LT-4): cluster dimensions are computed before
     // `MainPassResolutionOverride` (DLSS), so normalize `frag_coord` against `main_pass_viewport`.
     let uv = (frag_coord - bindings::view.main_pass_viewport.xy) / bindings::view.main_pass_viewport.zw;
     let xy = vec2<u32>(floor(uv * vec2<f32>(bindings::lights.cluster_dimensions.xy)));

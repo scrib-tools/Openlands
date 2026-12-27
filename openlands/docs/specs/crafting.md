@@ -1,4 +1,4 @@
-# Making things (`sf_crafting`) and records made in play
+# Making things (`ol_crafting`) and records made in play
 
 <!-- agent-summary -->
 > **Agent summary.** One general way of making (owner, 2026-12-24: yes to the crafting sheet, "the Zelda example is probably
@@ -6,7 +6,7 @@
 > from what each thing is (traits with strengths, in text files), a few rules (powers) and special combinations (outcomes
 > that name their items). Food, potions, arrows, coatings and bombs are the same code with other files. A notebook writes
 > down what worked. A game with rules of its own (Morrowind's potions) stages by the same `Way` and keeps its formulas.
-> Built: the core, `sf_crafting`; Morrowind's potions are staged by it; the screen for any way, with the notebook's pages (CR3); a host of the mixing in `sf_sample`, its notebook in the save (CR4); tasting and pages to find (CR5). A pot one throws things into without the window, with what lies near it (CR6). Not built: using what was made, the fire under a pot. Read next: "How a mix is worked out", "Build plan".
+> Built: the core, `ol_crafting`; Morrowind's potions are staged by it; the screen for any way, with the notebook's pages (CR3); a host of the mixing in `ol_sample`, its notebook in the save (CR4); tasting and pages to find (CR5). A pot one throws things into without the window, with what lies near it (CR6). Not built: using what was made, the fire under a pot. Read next: "How a mix is worked out", "Build plan".
 
 Replaces the spec of 2026-11-10 ([archive](archive/crafting-sessions-2026-11-10.md)), of which only "Created records" was
 built. Enchanting, spellmaking and soul gems are no longer here: [magic.md](magic.md).
@@ -35,12 +35,12 @@ Sources opened 2026-12-24. The two calculators were read for behaviour; no code,
 
 ## Reuse
 
-Bevy has nothing for it. No crate was searched for in this pass; the 2026-11-10 pass found none that fits. Ours: `sf_records` (files,
-patches), `sf_effects::Tag` (dotted names), `sf_rpg` (`Inventory`, `StackId`, `Attrs`), `sf_save_bevy` (`RecordOverlay`).
+Bevy has nothing for it. No crate was searched for in this pass; the 2026-11-10 pass found none that fits. Ours: `ol_records` (files,
+patches), `ol_effects::Tag` (dotted names), `ol_rpg` (`Inventory`, `StackId`, `Attrs`), `ol_save_bevy` (`RecordOverlay`).
 
 ## Record formats
 
-`superfargoth/crates/sf_crafting/src/data.rs`. A mod defines and patches them like any record; a wrong one is left out and named.
+`openlands/crates/ol_crafting/src/data.rs`. A mod defines and patches them like any record; a wrong one is left out and named.
 
 | Kind | Says | Fields |
 |---|---|---|
@@ -66,7 +66,7 @@ One more kind of making is a file; one more thing, dish, power or page is one mo
 4. **The maker.** Times `quality` between no skill and master, times the table's factor, unless `fixed`. Never a lost result.
 5. At most `most`, rounded to `step`, so like results are alike and stack. A strength that rounds to 0 is no power.
 
-What a power means is the game's: it maps the power's id to an effect of `sf_effects`, a hit's damage or a blast.
+What a power means is the game's: it maps the power's id to an effect of `ol_effects`, a hit's damage or a blast.
 
 ## The session
 
@@ -116,12 +116,12 @@ Morrowind's) tries nothing. Trying asks no question first and has no effect on t
 ## Created records (the real framework work)
 
 **As built (2026-12-22, CR2 in its smallest form; decided by the agents, owner to confirm).** Items 2, 4 and 6 below
-stand, without `sf_crafting`:
+stand, without `ol_crafting`:
 
-- `sf_records::RecordDb::over(base)`: a layer over the shared `Arc<RecordDb>`. It reads through, keeps its own writes, and
+- `ol_records::RecordDb::over(base)`: a layer over the shared `Arc<RecordDb>`. It reads through, keeps its own writes, and
   the base never changes. Not a copy (the content is large), not a lock (`get` returns a plain reference), not
   append-only (another save must drop this game's records). Replaced whole, so nothing stays behind.
-- Game side `bevyrrowind/crates/mw_rpg_bevy/src/created.rs`: `CreatedRecords` (the content and the save's
+- Game side `scrib/crates/mw_rpg_bevy/src/created.rs`: `CreatedRecords` (the content and the save's
   `RecordOverlay`), `get_or_create(world, kind, stem, &value)`, `publish`, `replace` (load, new game). A record's own `id`
   field is stored empty. Value equality over the overlay is the dedup (`RecordOverlay::find`), a plain search: no
   fingerprint index until a measurement asks for one. A value that does not read back as itself is refused.
@@ -136,14 +136,14 @@ several at once is on, up to what the things allow; unused ones are kept until a
 
 The full design:
 
-Existing, built: `sf_save_bevy::sections::records::RecordOverlay` (`create(kind, stem, &T) -> save:<stem>.<n>`,
+Existing, built: `ol_save_bevy::sections::records::RecordOverlay` (`create(kind, stem, &T) -> save:<stem>.<n>`,
 `patch`, `apply`), saved as section `sf/records`, applied after all mods as one more source; skipped entries are
 reported and kept. Missing, in this spec:
 
-1. **A Bevy-free front.** `sf_crafting::Created` wraps `{ overlay: RecordOverlay, index: FingerprintIndex }`
+1. **A Bevy-free front.** `ol_crafting::Created` wraps `{ overlay: RecordOverlay, index: FingerprintIndex }`
    behind `get_or_create(&mut self, db: &mut RecordDb, source: SourceId, draft: &CreatedDraft) -> Result<RecordId>`.
-   (The overlay type stays where it is; `sf_crafting` takes it as a trait `CreatedStore` implemented by the
-   game crate, so `sf_crafting` does not depend on `sf_save_bevy`. If `RecordOverlay` moves into `sf_records`
+   (The overlay type stays where it is; `ol_crafting` takes it as a trait `CreatedStore` implemented by the
+   game crate, so `ol_crafting` does not depend on `ol_save_bevy`. If `RecordOverlay` moves into `ol_records`
    later, the trait goes away.)
 2. **Get-or-create dedup** (OpenMW `Alchemy::getRecord`, `Enchanting::getRecord`: reuse an existing *dynamic*
    record with identical stats, never a content record, so brewing cannot mint quest items). Ours: the index
@@ -152,11 +152,11 @@ reported and kept. Missing, in this spec:
    share an id; "same name, different effects" does not collide.
 3. **Derived items.** An enchanted item is the base item record with changes (`mwclass/weapon.cpp` 256-269:
    copy, new name, enchant id, flags). `CreatedDraft::Derived { kind, base: RecordId, ops: Vec<PatchOp>, stem }`
-   resolves `base` from the db (`value_of`), applies `ops` with `sf_records::patch::apply_ops`, and creates the
+   resolves `base` from the db (`value_of`), applies `ops` with `ol_records::patch::apply_ops`, and creates the
    result. Field-path ops survive struct changes (save.md); a missing base at load skips and reports that record,
    keeping the entry for a returning mod.
 4. **Live registration.** After `define_value` the host must make the record visible to its consumers in the same
-   tick: the `sf_effects` `SourceDef` table (a created potion/spell/enchantment is a `SourceDef`), the item
+   tick: the `ol_effects` `SourceDef` table (a created potion/spell/enchantment is a `SourceDef`), the item
    defs, the spell list UI. One host function `register_created(id, kind)` calls the adapter's
    `CraftRules::map_created(kind, value) -> CreatedMapped` (source defs, item def); this is the adapter's
    existing record-to-def mapping run on one record, not a new path (effects-adapter "Records to SourceDef").
@@ -175,13 +175,13 @@ A mix is arithmetic over at most a handful of things and is worked out when a pl
 
 | Row | Deliverable | State |
 |---|---|---|
-| CR1 | `sf_crafting`: records, mix, session, notebook | built 2026-12-24, 10 tests |
+| CR1 | `ol_crafting`: records, mix, session, notebook | built 2026-12-24, 10 tests |
 | CR2 | Morrowind's potions on it: `mw.alchemy` a `Way` record (4 places, 2 at least, no twins, no `otherwise`), `mw_rpg_bevy::alchemy` stages with `Staged`; its formulas, roll and tests unchanged; the old staging deleted | built 2026-12-24 |
-| CR3 | The view for any way: `sf_ui_screens::craft_screen` has no rules already; it has the notebook's pages under the items (a page asks to be staged) and no name row where a way needs none; "?" for what cannot be told is the app's text | built 2026-12-24, no host shows pages yet |
-| CR4 | `sf_sample/src/making.rs`: tables as records, the screen, made-up food, potions, arrows and bombs by files; the notebook in the save (version 4); one more kind by a mod's files alone (test `a_fifth_kind_is_files_alone`). For every game: `Staged::fill` (a page), `Staged::make` (carry out, all or nothing) | built 2026-12-24, not seen |
+| CR3 | The view for any way: `ol_ui_screens::craft_screen` has no rules already; it has the notebook's pages under the items (a page asks to be staged) and no name row where a way needs none; "?" for what cannot be told is the app's text | built 2026-12-24, no host shows pages yet |
+| CR4 | `ol_sample/src/making.rs`: tables as records, the screen, made-up food, potions, arrows and bombs by files; the notebook in the save (version 4); one more kind by a mod's files alone (test `a_fifth_kind_is_files_alone`). For every game: `Staged::fill` (a page), `Staged::make` (carry out, all or nothing) | built 2026-12-24, not seen |
 | CR5a | Tasting: `Staged::taste`, a button beside each item on the screen, the way's `taste` (test `a_taste_costs_a_piece_and_tells_what_the_thing_is`) | built 2026-12-24, not seen |
 | CR5b | Pages as items: `page` on `sample.item`, read when taken in the hand; one lies in the level `making` (test `a_page_found_is_read_once_and_stays_in_the_notebook`: a mod's pages, one lying and one in a chest, are files alone) | built 2026-12-24, not seen |
-| CR6a | In the world: what is in the hand is thrown in and mixed without the window, `sf_crafting::Pot`, `sf_sample/src/pot.rs` (test `what_is_in_the_hand_is_thrown_in_and_made_without_the_window`) | built 2026-12-24, not seen |
+| CR6a | In the world: what is in the hand is thrown in and mixed without the window, `ol_crafting::Pot`, `ol_sample/src/pot.rs` (test `what_is_in_the_hand_is_thrown_in_and_made_without_the_window`) | built 2026-12-24, not seen |
 | CR6b | Things lying near a table go in too, with one press: `Pot::gather`, `near` of a table (test `what_lies_near_the_pot_goes_in_with_one_press`); a made thing with powers stays | built 2026-12-24, not seen |
 | CR6c | The fire under a pot, once fires of `claude/after-particles` are in | open |
 

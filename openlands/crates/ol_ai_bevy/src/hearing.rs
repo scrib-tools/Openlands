@@ -29,7 +29,7 @@
 //! [`AiTier`] ask the propagation.
 //! A heard noise forces the listener's sight check next tick (ai.md "Cost and budget").
 //!
-//! Propagation (`AI8c3`): the default [`PortalPaths`] asks [`sf_nav::WorldGraph::path_distance`]
+//! Propagation (`AI8c3`): the default [`PortalPaths`] asks [`ol_nav::WorldGraph::path_distance`]
 //! over the host's [`NavWorldGraph`] (doors and other worldspaces, at most `noise_max_hops` links,
 //! links not open in [`NavDoorStates`] counted as closed doors, an unreported link closed, as
 //! [`NavDoorStates::state`] reads it); without a graph, the straight line in the same space and
@@ -48,12 +48,12 @@
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use glam::Vec3;
-use sf_ai::{HeardNoise, NoiseKindId, Notify, PerceptTarget, Stimulus, StimulusOutcome, Tier};
-use sf_controller_bevy::{ControllerSystems, Dormant};
-use sf_coords::WorldPos;
-use sf_nav::{DoorState, PathRules, WorldGraph};
-use sf_nav_bevy::{NavDoorStates, NavWorldGraph};
-use sf_world::{LinkId, Location, WorldspaceId};
+use ol_ai::{HeardNoise, NoiseKindId, Notify, PerceptTarget, Stimulus, StimulusOutcome, Tier};
+use ol_controller_bevy::{ControllerSystems, Dormant};
+use ol_coords::WorldPos;
+use ol_nav::{DoorState, PathRules, WorldGraph};
+use ol_nav_bevy::{NavDoorStates, NavWorldGraph};
+use ol_world::{LinkId, Location, WorldspaceId};
 
 use crate::body::AiBody;
 use crate::AiActor;

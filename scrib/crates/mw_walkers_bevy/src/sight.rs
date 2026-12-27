@@ -1,10 +1,10 @@
-//! NPC sight in the game (`MA14`): `sf_ai_bevy`'s [`AiSightPlugin`] over the walkers' ground, every
+//! NPC sight in the game (`MA14`): `ol_ai_bevy`'s [`AiSightPlugin`] over the walkers' ground, every
 //! placed actor an observer, the player's body a target.
 //!
 //! - Ground: the sight rays probe the same resource the walkers' mover steps on ([`add`] is called
-//!   with it: `sf_physics_bevy::Physics`, or `MwGround` with `--off physics`), so statics, terrain
+//!   with it: `ol_physics_bevy::Physics`, or `MwGround` with `--off physics`), so statics, terrain
 //!   and props block sight and characters never do (ORCA keeps them apart).
-//! - Observers: `walkers::attach` gives each placed actor ([`sf_ai_bevy::AiActor`]) an
+//! - Observers: `walkers::attach` gives each placed actor ([`ol_ai_bevy::AiActor`]) an
 //!   [`AiObserver`] from [`observer`] next to its mover. The eye sits at [`EYE_RATIO`] of the
 //!   standing height (the fitted capsule top, or the default capsule times the race height). Actors
 //!   outside the processing range are `Dormant` and skip their checks, which also keeps observers in
@@ -23,12 +23,12 @@
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use mw_game_core::player::{HOST_KEY, PlayerBody};
-use sf_action_bevy::{ActionBody, ActionSystems};
-use sf_ai::{PerceptTarget, SightPoint};
-use sf_ai_bevy::{AiObserver, AiPerceptionSystems, AiSightPlugin, AiSightPoints, Perceivable, PerceivablePose};
-use sf_controller::GroundProbe;
+use ol_action_bevy::{ActionBody, ActionSystems};
+use ol_ai::{PerceptTarget, SightPoint};
+use ol_ai_bevy::{AiObserver, AiPerceptionSystems, AiSightPlugin, AiSightPoints, Perceivable, PerceivablePose};
+use ol_controller::GroundProbe;
 
-pub use sf_people_bevy::EYE_RATIO;
+pub use ol_people_bevy::EYE_RATIO;
 /// Chest (nipple line) height over standing height (Drillis and Contini 1966, 0.720 H).
 // tunables: const (anthropometry: a body proportion, not a trade-off; the body sets the height)
 pub const CHEST_RATIO: f32 = 0.720;
@@ -54,8 +54,8 @@ pub fn add<G: GroundProbe + Resource>(app: &mut App) {
         app.add_plugins(AiSightPlugin::<G>::default());
     }
     // The `crime.stealth.*` tunables as the sight's detection rules (LW4b2).
-    if !app.is_plugin_added::<sf_crime_bevy::CrimeStealthPlugin>() {
-        app.add_plugins(sf_crime_bevy::CrimeStealthPlugin);
+    if !app.is_plugin_added::<ol_crime_bevy::CrimeStealthPlugin>() {
+        app.add_plugins(ol_crime_bevy::CrimeStealthPlugin);
     }
     app.add_systems(
         FixedUpdate,
@@ -73,7 +73,7 @@ pub fn add<G: GroundProbe + Resource>(app: &mut App) {
     // The player's drawn weapon and sneak as concerns NPCs notice (AI28b).
     crate::actor_states::add(app);
     // Landed hits as damage the defender perceives (MA15b).
-    sf_ai_bevy::damage::add_hits(app);
+    ol_ai_bevy::damage::add_hits(app);
     // The world's changes as concerns, their witnesses asked at event time (AI19c).
     crate::concerns::add::<G>(app);
     // The Fight rating as hostility on sight (MA10a).

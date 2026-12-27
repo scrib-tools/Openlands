@@ -1,10 +1,10 @@
 //! LOOKS-1 is reachable (scene `level-looks`): the real level and the shipped looks. No window, no renderer, no install.
 
-use sf_scenekit_bevy::sf_scenekit::Kit;
-use sf_scenekit_bevy::{KitActions, ScenekitPlugin};
-use sf_skin_bevy::{BodyMaterial, BodySettings, Looks, SkinPlugin};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_world_bevy::big_space::plugin::BigSpaceMinimalPlugins;
+use ol_scenekit_bevy::ol_scenekit::Kit;
+use ol_scenekit_bevy::{KitActions, ScenekitPlugin};
+use ol_skin_bevy::{BodyMaterial, BodySettings, Looks, SkinPlugin};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_world_bevy::big_space::plugin::BigSpaceMinimalPlugins;
 
 use super::*;
 

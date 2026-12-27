@@ -22,7 +22,7 @@
 //! - **Step**: `FixedUpdate`, one Delirium step per fixed tick.
 //! - **Copy-back**: every frame the parts (interpolated between the last two steps) go into the takeover pose
 //!   (`pose_to_bones`; bones without a part keep the takeover pose) and to the animator as a [`PhysicsPose`] at
-//!   weight 1, the death/knockdown ragdoll's path (`sf_physics_bevy` read-back): the graph shows it, ops skip it, root
+//!   weight 1, the death/knockdown ragdoll's path (`ol_physics_bevy` read-back): the graph shows it, ops skip it, root
 //!   motion is off. The body's frame follows the pelvis (heading from the hips, on the floor) as in the knockdown
 //!   mode, at the uniform height scale (restored at the hand-back). On the floor, not at the mover's render height: the
 //!   root (its mover too, `height_offset` zeroed) takes the settled height at the hand-back, not the pelvis.
@@ -85,17 +85,17 @@ use mw_delirium::proxies::{PartShapes, part_shapes, shape_frames};
 use mw_delirium::takeover::pick;
 use mw_delirium::{Body, HandBack, Options, Outcome, Rules, Takeover, authoring_from_model, bones_to_parts, character_from_skeleton, pose_to_bones};
 use mw_game_core::player::PlayerMode;
-use sf_action_bevy::{ActionBody, PhysicsHeld};
-use sf_anim::Trs;
-use sf_anim_bevy::{Animator, PhysicsPose};
-use sf_character_bevy::CharacterBody;
-use sf_controller::ProbeQuery;
-use sf_controller_bevy::{ControllerSystems, Dormant, GroundProbe, Held, Mover};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_physics_bevy::sf_ragdoll::{get_up_root, yaw_of};
-use sf_physics_bevy::sf_ragdoll::ShapeSet;
-use sf_physics_bevy::{BodyProxies, FrameQuery, Physics, ProxyHolder, Ragdoll, RagdollMode, ShapeSystems, move_frame, world_frame};
-use sf_world_bevy::{WorldPosOf, WorldspaceRoot};
+use ol_action_bevy::{ActionBody, PhysicsHeld};
+use ol_anim::Trs;
+use ol_anim_bevy::{Animator, PhysicsPose};
+use ol_character_bevy::CharacterBody;
+use ol_controller::ProbeQuery;
+use ol_controller_bevy::{ControllerSystems, Dormant, GroundProbe, Held, Mover};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_physics_bevy::ol_ragdoll::{get_up_root, yaw_of};
+use ol_physics_bevy::ol_ragdoll::ShapeSet;
+use ol_physics_bevy::{BodyProxies, FrameQuery, Physics, ProxyHolder, Ragdoll, RagdollMode, ShapeSystems, move_frame, world_frame};
+use ol_world_bevy::{WorldPosOf, WorldspaceRoot};
 
 /// The skeletons Delirium's humanoid asset fits (male and female Morrowind humans).
 pub const HUMAN_SKELETONS: [&str; 2] = ["meshes/base_anim.nif", "meshes/base_anim_female.nif"];
@@ -430,7 +430,7 @@ impl Takeovers {
         self.live.keys().copied()
     }
 
-    fn rig(&mut self, subject: &str, skeleton: &sf_anim::Skeleton) -> Option<Arc<Rig>> {
+    fn rig(&mut self, subject: &str, skeleton: &ol_anim::Skeleton) -> Option<Arc<Rig>> {
         self.rigs
             .entry(subject.to_owned())
             .or_insert_with(|| {
@@ -485,8 +485,8 @@ fn start(
     animators: Query<(&Animator, Has<Ragdoll>)>,
     mut frames: ParamSet<(FrameQuery, Query<&mut Transform>)>,
     roots: Query<&WorldspaceRoot>,
-    (ground, down_rules): (Option<Res<Physics>>, sf_physics_bevy::knockdown::DownRules),
-    (mut pushes, mut claims): (MessageReader<DeliriumPush>, MessageWriter<sf_anim_bevy::tint::TakeoverStarted>),
+    (ground, down_rules): (Option<Res<Physics>>, ol_physics_bevy::knockdown::DownRules),
+    (mut pushes, mut claims): (MessageReader<DeliriumPush>, MessageWriter<ol_anim_bevy::tint::TakeoverStarted>),
     mut commands: Commands,
 ) {
     let dt = time.delta_secs();
@@ -662,7 +662,7 @@ fn start(
         );
         commands.entity(root).try_insert(Held);
         // A takeover is never refused by the tint cap: it promotes a tint on this body, preempts one elsewhere.
-        claims.write(sf_anim_bevy::tint::TakeoverStarted { root: body });
+        claims.write(ol_anim_bevy::tint::TakeoverStarted { root: body });
         if let Some(a) = action {
             commands.entity(a).try_insert(PhysicsHeld);
         }
@@ -749,7 +749,7 @@ fn follow_frame(l: &mut Live, parts: &[Part]) -> WorldTransform {
 }
 
 /// The local pose that shows `parts` on a body at `frame`.
-fn shown_pose(l: &Live, skeleton: &sf_anim::Skeleton, parts: &[Part], frame: &WorldTransform) -> Vec<Trs> {
+fn shown_pose(l: &Live, skeleton: &ol_anim::Skeleton, parts: &[Part], frame: &WorldTransform) -> Vec<Trs> {
     let mut pose = l.frozen.clone();
     pose_to_bones(&l.rig.body.table, skeleton, parts, &l.sim.sim_from_model(frame, l.scale).inverse(), &mut pose);
     pose
@@ -774,8 +774,8 @@ fn get_up_name(value: f32) -> &'static str {
 }
 
 /// A clip's first frame (local pose).
-fn first_pose(animator: &Animator, clip: usize) -> sf_anim::LocalPose {
-    let mut local = sf_anim::LocalPose::rest(&animator.asset.skeleton);
+fn first_pose(animator: &Animator, clip: usize) -> ol_anim::LocalPose {
+    let mut local = ol_anim::LocalPose::rest(&animator.asset.skeleton);
     if let Some(clip) = animator.asset.clips.get(clip) {
         clip.sample(0.0, &mut local, None);
     }
@@ -790,8 +790,8 @@ fn get_up_frame(l: &Live, animator: &Animator, pose: &[Trs], frame: &WorldTransf
     let skeleton = &animator.asset.skeleton;
     let joint = l.rig.body.table.parts[0].joint;
     let local = first_pose(animator, l.get_ups.get(l.takeover.get_up()?)?.1);
-    let mut model = sf_anim::ModelPose::new(skeleton.len());
-    sf_anim::local_to_model(skeleton, &local, &mut model, &Affine3A::IDENTITY);
+    let mut model = ol_anim::ModelPose::new(skeleton.len());
+    ol_anim::local_to_model(skeleton, &local, &mut model, &Affine3A::IDENTITY);
     let (_, clip_rot, clip_pos) = model.mats[joint].to_scale_rotation_translation();
     let (_, rot, pos) = mw_delirium::pose::model_pose(skeleton, pose)[joint].to_scale_rotation_translation();
     let body = WorldTransform { pos: frame.pos.offset(frame.rotation * (pos * l.scale)), rotation: frame.rotation * rot, scale: Vec3::ONE };
@@ -971,7 +971,7 @@ fn read_back(
         // (save.md "Dead actors"). One frozen otherwise (blown up at its last good pose, or the time limit while it
         // still moved) may hang in the air: not at rest, not kept (a reload crumples it where it lies).
         if at_rest {
-            commands.entity(body).try_insert(sf_anim_bevy::PoseAtRest);
+            commands.entity(body).try_insert(ol_anim_bevy::PoseAtRest);
         }
         stats.corpses += 1;
         info!("delirium: {root} lies dead, pose frozen ({secs:.1} s after the kill)");
@@ -1107,7 +1107,7 @@ fn show_click_dot(mode: Option<Res<PlayerMode>>, mut dots: Query<&mut Visibility
 fn click(
     mouse: Res<ButtonInput<MouseButton>>,
     keys: Res<ButtonInput<KeyCode>>,
-    cameras: Query<(Entity, &Camera, &GlobalTransform), sf_view_bevy::GameView>,
+    cameras: Query<(Entity, &Camera, &GlobalTransform), ol_view_bevy::GameView>,
     pos_of: WorldPosOf,
     mut takeovers: ResMut<Takeovers>,
     mode: Option<Res<PlayerMode>>,
@@ -1177,7 +1177,7 @@ mod tests {
     use mw_game_core::player::PlayerMode;
 
     use bevy_math::Vec3;
-    use sf_coords::WorldPos;
+    use ol_coords::WorldPos;
 
     use super::{ClickDot, HUMAN_SKELETONS, HitRules, click_allowed, death_reaction, hit_reaction, knockdown_reaction, show_click_dot, spawn_click_dot};
 
@@ -1286,8 +1286,8 @@ mod tests {
     fn hand_back_moves_the_drawn_root_too() {
         use bevy_math::Quat;
         use bevy_transform::components::Transform;
-        use sf_controller::MoverParams;
-        use sf_controller_bevy::Mover;
+        use ol_controller::MoverParams;
+        use ol_controller_bevy::Mover;
 
         let start = WorldPos::ORIGIN;
         let mut mover = Mover::new(start, 0.0, MoverParams::default(), WorldPos::ORIGIN);
@@ -1313,8 +1313,8 @@ mod tests {
     fn hand_back_places_the_action_body() {
         use bevy_math::Quat;
         use bevy_transform::components::Transform;
-        use sf_action_bevy::ActionBody;
-        use sf_controller::{Locomotion, MoverParams};
+        use ol_action_bevy::ActionBody;
+        use ol_controller::{Locomotion, MoverParams};
 
         #[derive(Resource)]
         struct Ids(Entity, Entity, Entity, Transform);
@@ -1340,7 +1340,7 @@ mod tests {
             assert_eq!(*w.get::<Transform>(body).unwrap(), l0, "the body gets its local transform back");
             let after = avatar.map_or(t, |av| t.mul_transform(av)).mul_transform(l0);
             assert!((after.translation - before.translation).length() < 1e-4, "{avatar:?}: the body stays where it was left: {} vs {}", after.translation, before.translation);
-            let yaw = |q: Quat| sf_controller_bevy::Mover::yaw_of(q);
+            let yaw = |q: Quat| ol_controller_bevy::Mover::yaw_of(q);
             assert!((yaw(after.rotation) - yaw(before.rotation)).abs() < 1e-4, "{avatar:?}: and keeps its heading");
             let ab = w.get::<ActionBody>(a).unwrap();
             assert!(WorldPos::ORIGIN.offset(t.translation).delta_f32(ab.loco.position).length() < 1e-4, "the capsule is there");

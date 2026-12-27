@@ -1,6 +1,6 @@
 //! The underwater medium's colour, the CPU reference of the underwater post (water.md
 //! "Underwater", "Medium"; research `underwater-2026-11-17.md` "Underwater medium", slice U3).
-//! `sf_water_bevy` `water_underwater.wesl` computes the same per pixel; its constants are these.
+//! `ol_water_bevy` `water_underwater.wesl` computes the same per pixel; its constants are these.
 //!
 //! When the camera is under the water, every pixel's path from the lens to what it sees runs
 //! through the body: spectral Beer-Lambert extinction `T = exp(−σt·d)` per channel (clear water
@@ -116,7 +116,7 @@ pub fn fog_distance(scene_d: f32, s: f32, h: f32, p0: Vec3, dir: Vec3) -> f32 {
 }
 
 /// What the view is in, for a translucent's fog (spec `water-translucents.md` "Rule" step 1): the
-/// mode texel `sf_render_order_bevy` packs (`MEDIUM_NONE` / `MEDIUM_WHOLE` / `MEDIUM_PLANE`).
+/// mode texel `ol_render_order_bevy` packs (`MEDIUM_NONE` / `MEDIUM_WHOLE` / `MEDIUM_PLANE`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ViewMediumMode {
     /// No view medium: the air's froxel fog, as before.

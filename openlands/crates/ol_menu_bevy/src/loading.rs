@@ -3,7 +3,7 @@
 //!
 //! - **Picture**: a random image of the folder the game names ([`LoadingPictures`]), recursive, whichever mod's file wins. One
 //!   pick per `Loading` entry ([`pick_picture`], a pure function of the path list and a seed). None: the plain opaque screen.
-//! - **Progress**: the streaming burst's work left. `sf_world_bevy` exposes the pending
+//! - **Progress**: the streaming burst's work left. `ol_world_bevy` exposes the pending
 //!   requests (`Scheduler::requests`), not a resident/requested pair, so the bar is
 //!   `1 - pending / peak pending` over the active worldspace's loads to `Near` or closer (the
 //!   loads the burst waits for, `Scheduler::update`), never moving backwards; unknown
@@ -28,15 +28,15 @@ use bevy_app::{App, Plugin, Update};
 use bevy_asset::AssetServer;
 use bevy_ecs::prelude::*;
 use bevy_log::{info, warn};
-use sf_app_bevy::AppPhase;
-use sf_app_bevy::bevy_state::prelude::{DespawnOnExit, NextState, OnEnter, in_state};
-use sf_audio_bevy::sf_audio::{Bus, DuckRule, DuckTrigger, FADE_S};
-use sf_audio_bevy::{AudioDucking, AudioSystems};
-use sf_ui_bevy::UiLocalizer;
-use sf_ui_screens::{LoadingModel, LoadingScreen, ScreenSystems, loading_z};
-use sf_vfs::Vfs;
-use sf_world::{Level, Location, RequestKind};
-use sf_world_bevy::{ActiveWorldspace, FADE_Z, FadeTransition, RevealAsk, RevealCheck, RevealGate, Streaming, StreamingSystems};
+use ol_app_bevy::AppPhase;
+use ol_app_bevy::bevy_state::prelude::{DespawnOnExit, NextState, OnEnter, in_state};
+use ol_audio_bevy::ol_audio::{Bus, DuckRule, DuckTrigger, FADE_S};
+use ol_audio_bevy::{AudioDucking, AudioSystems};
+use ol_ui_bevy::UiLocalizer;
+use ol_ui_screens::{LoadingModel, LoadingScreen, ScreenSystems, loading_z};
+use ol_vfs::Vfs;
+use ol_world::{Level, Location, RequestKind};
+use ol_world_bevy::{ActiveWorldspace, FADE_Z, FadeTransition, RevealAsk, RevealCheck, RevealGate, Streaming, StreamingSystems};
 
 /// Image extensions the asset server decodes for a picture.
 const IMAGE_EXTENSIONS: [&str; 4] = ["tga", "dds", "bmp", "png"];
@@ -64,7 +64,7 @@ impl LoadingPictures {
 
     /// The asset path of one of them.
     fn pick(&self, seed: u64) -> Option<String> {
-        let path = pick_picture(self.vfs.paths().map(sf_vfs::VfsPath::as_str), &self.folder, seed)?;
+        let path = pick_picture(self.vfs.paths().map(ol_vfs::VfsPath::as_str), &self.folder, seed)?;
         Some(self.source.map_or_else(|| path.clone(), |source| format!("{source}://{path}")))
     }
 }

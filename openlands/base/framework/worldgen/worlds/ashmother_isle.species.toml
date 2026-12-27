@@ -1,5 +1,5 @@
 # Plants and rocks of Ashmother Isle (made up).
-# Format: sf_worldgen::scatter_species. One more plant needs: one more [[species]] table. A hat is
+# Format: ol_worldgen::scatter_species. One more plant needs: one more [[species]] table. A hat is
 # [none below, full from, full to, none above]. `look` is the plain stand-in drawn until the plant has a model. Every
 # number without a source is a Guess: nobody has judged the look.
 

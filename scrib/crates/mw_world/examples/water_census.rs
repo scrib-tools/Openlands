@@ -23,7 +23,7 @@ use mw_install::MorrowindInstall;
 use mw_world::convert::UNIT_METERS_F64;
 use mw_world::terrain::{LAND_VERTS, LandData};
 use rayon::prelude::*;
-use sf_vfs::{Vfs, VfsPath};
+use ol_vfs::{Vfs, VfsPath};
 use tes3::esp::{Cell, CellFlags, Landscape};
 
 /// Boat statics (water-adapter.md "Boats").
@@ -478,7 +478,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 /// sea level 0, interiors with water at their height). These draw after the underwater post, so the
 /// water fog reaches them only through their own shader (the WT rule).
 fn translucents_under_water(
-    db: &sf_records::RecordDb,
+    db: &ol_records::RecordDb,
     bounds: &Bounds,
     world_aabb: &dyn Fn(&str, &mw_nif::coords::Trs) -> Option<(Vec3, Vec3)>,
 ) {

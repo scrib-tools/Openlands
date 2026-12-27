@@ -1,11 +1,11 @@
 //! The rock lab (`view level:rock-lab`, `docs/specs/test-levels.md` "Rock lab"; rockgen.md slices RG-3, RG-4): a
-//! field of procedural boulders (`sf_rockgen`) of every class (the eroded family block, platy, cobble, chipped at
+//! field of procedural boulders (`ol_rockgen`) of every class (the eroded family block, platy, cobble, chipped at
 //! -x; the sharp family talus, jagged, columnar, scoria, slab at +x) at power-law sizes from 0.5 m to 12 m on
-//! flat ground, plus a few on and against a 30 deg slope, shaded by `sf_rockgen_bevy`'s triplanar material
+//! flat ground, plus a few on and against a 30 deg slope, shaded by `ol_rockgen_bevy`'s triplanar material
 //! with the mounted PBR packs' rock textures, so the owner can judge the shapes, the LODs and the material.
 //!
 //! - **Rocks** are generated on the async compute pool from the live `rockgen.boulder.*` tunables (console
-//!   `set rockgen.boulder.chips 12`, then R), one column per class (`sf_rockgen_bevy::ClassTable::builtin`), sizes along
+//!   `set rockgen.boulder.chips 12`, then R), one column per class (`ol_rockgen_bevy::ClassTable::builtin`), sizes along
 //!   -z from small (near the `wide` camera) to large. LODs are Bevy `VisibilityRange` children (dithered
 //!   crossfade at `rockgen.lod.*` distances). No colliders yet (RG-2 adds the convex hulls).
 //! - **Textures** ([`DEFAULT_TEXTURES`], `--rock-textures a,b,...`): each is built by the statics' material
@@ -24,16 +24,16 @@ use bevy::tasks::futures::check_ready;
 use bevy::tasks::{AsyncComputeTaskPool, Task};
 use mw_assets::SharedVfs;
 use mw_assets::cooked::TextureCompanions;
-use sf_coords::WorldPos;
-use sf_level::{Level, Shape};
-use sf_rockgen::{BoulderParams, FORMATIONS, RockLods, generate_boulder, generate_formation};
-use sf_rockgen_bevy::{
+use ol_coords::WorldPos;
+use ol_level::{Level, Shape};
+use ol_rockgen::{BoulderParams, FORMATIONS, RockLods, generate_boulder, generate_formation};
+use ol_rockgen_bevy::{
     ClassTable, RockClass, RockDebug, RockLodSettings, RockMaterial, RockMaterialSettings, RockgenPlugin, class_params, lod_bundles,
     lod_ranges, params_from_tunables, rock_mesh,
 };
 
-use sf_tunables_bevy::Tunables;
-use sf_world_bevy::{WorldspaceRegistry, to_grid};
+use ol_tunables_bevy::Tunables;
+use ol_world_bevy::{WorldspaceRegistry, to_grid};
 
 /// The level's name: the rock field spawns in it.
 pub const LEVEL: &str = "rock-lab";
@@ -69,7 +69,7 @@ const ON_SLOPE: [(f32, f32); 2] = [(1.5, 0.3), (4.0, 0.65)];
 /// Rocks at the slope's toe: (size m, m out from the toe), the big one half against the face.
 // tunables: const (fixture: rock-lab layout)
 const AT_TOE: [(f32, f32); 2] = [(8.0, 1.0), (3.0, 7.0)];
-/// The hero formations' row (`sf_rockgen::formations`, RG-8 first try): z of the row, beyond the plateau.
+/// The hero formations' row (`ol_rockgen::formations`, RG-8 first try): z of the row, beyond the plateau.
 // tunables: const (fixture: rock-lab layout)
 const FORMATION_ROW_Z: f32 = -135.0;
 // tunables: const (fixture: rock-lab layout, x between formations)
@@ -130,7 +130,7 @@ fn slope(level: &Level) -> Option<(f32, f32, f32, f32, f32, f32)> {
     })
 }
 
-/// The lab's boulder classes: the framework's built-in table (`sf_rockgen` `classes.toml`).
+/// The lab's boulder classes: the framework's built-in table (`ol_rockgen` `classes.toml`).
 fn classes() -> &'static [RockClass] {
     ClassTable::builtin().classes()
 }
@@ -253,13 +253,13 @@ pub fn add(app: &mut App, content: RockLabContent) {
         wireframe: false,
         info: true,
         crease: true,
-        snap: sf_rockgen::boulder::tunables::EDGE_SNAP.default_value(),
+        snap: ol_rockgen::boulder::tunables::EDGE_SNAP.default_value(),
         spawned: 0,
         triangles: Vec::new(),
         started: None,
         took_s: None,
     })
-    .add_systems(OnEnter(sf_app_bevy::WorldAlive), spawn.after(crate::exterior::WorldSetup))
+    .add_systems(OnEnter(ol_app_bevy::WorldAlive), spawn.after(crate::exterior::WorldSetup))
     .add_systems(Update, (keys, finish_rocks, info).chain());
 }
 
@@ -374,7 +374,7 @@ fn finish_rocks(
         };
         commands.entity(entity).despawn();
         let p = job.placement;
-        // sf_rockgen's +Z (short axis) is the mesh's +Y (`rock_mesh`): rest the rock on its flat side.
+        // ol_rockgen's +Z (short axis) is the mesh's +Y (`rock_mesh`): rest the rock on its flat side.
         let height = lods.bounds.extent()[2];
         let rotation = Quat::from_rotation_arc(Vec3::Y, p.up) * Quat::from_rotation_y(p.yaw);
         let sink = if p.class < classes().len() { SINK } else { FORMATION_SINK };

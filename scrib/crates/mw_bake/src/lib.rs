@@ -1,8 +1,8 @@
-//! The Morrowind side of the bake (`superfargoth/docs/specs/bake.md`).
+//! The Morrowind side of the bake (`openlands/docs/specs/bake.md`).
 //!
-//! - [`NifImporter`]: NIF → `sf_model::Model` (spec:
+//! - [`NifImporter`]: NIF → `ol_model::Model` (spec:
 //!   `docs/specs/nif-runtime.md`, "Bake adapter").
-//! - [`VfsInputs`]: `sf_bake` inputs over the mounted VFS and the records.
+//! - [`VfsInputs`]: `ol_bake` inputs over the mounted VFS and the records.
 //! - [`anim`]: actor animation (`skeleton.cook`, `anim.cook`,
 //!   `animgraph.compile` with Morrowind rules) and [`anim::AnimLibrary`],
 //!   the Bevy-free loading API; [`sources`]: the user's animation libraries
@@ -15,11 +15,11 @@
 //! - [`finish`]: when a bake has nothing to do.
 //! - [`catalog`]: the `pipeline.catalog` enumeration (pipeline warm-up W4a).
 //! - [`scene`]: the static scene's eligibility rules and material map
-//!   (`scene.cells`, `superfargoth/docs/specs/static-scene.md` S1b).
-//! - [`referenced_models`] and [`bake_models`]: what `bevyrrowind bake`
+//!   (`scene.cells`, `openlands/docs/specs/static-scene.md` S1b).
+//! - [`referenced_models`] and [`bake_models`]: what `scrib bake`
 //!   runs, and [`BakeSummary`], what it prints.
 //!
-//! Bevy-free; the viewer reads the products through `sf_model_bevy`.
+//! Bevy-free; the viewer reads the products through `ol_model_bevy`.
 
 pub mod anim;
 pub mod anim_hot;
@@ -61,10 +61,10 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use mw_install::MorrowindInstall;
-use sf_bake::{BakeReport, Baker, Digest, ProductKey, Store};
-use sf_model::steps::{Importers, MeshCookStep, MeshRestStep, MeshRigStep, ModelInfoStep, ModelSwaps};
-use sf_model::{CookSettings, GltfImporter};
-use sf_records::{RecordDb, RecordId};
+use ol_bake::{BakeReport, Baker, Digest, ProductKey, Store};
+use ol_model::steps::{Importers, MeshCookStep, MeshRestStep, MeshRigStep, ModelInfoStep, ModelSwaps};
+use ol_model::{CookSettings, GltfImporter};
+use ol_records::{RecordDb, RecordId};
 use tes3::esp::{
     Activator, Alchemy, Apparatus, Armor, Bodypart, Book, Cell, Clothing, Container, Creature, Door, Ingredient, Light,
     Lockpick, MiscItem, Npc, Probe, RepairItem, Static, Weapon,
@@ -73,10 +73,10 @@ use tes3::esp::{
 /// File extension of `mesh.cook` products in `baked://` asset paths.
 pub const SFMESH_EXT: &str = "sfmesh";
 
-/// The default cache root: `<local data dir>/bevyrrowind/bake`
+/// The default cache root: `<local data dir>/scrib/bake`
 /// (`%LOCALAPPDATA%` on Windows, `~/.local/share` on Linux).
 pub fn default_cache_root() -> Option<PathBuf> {
-    dirs::data_local_dir().map(|d| d.join("bevyrrowind").join("bake"))
+    mw_install::user_folder().map(|d| d.join("bake"))
 }
 
 /// The bake profile for an install's mod set: archives and content files
@@ -98,7 +98,7 @@ pub fn importers() -> Importers {
 
 /// The files that stand in for the `.nif`s of `vfs`: the same path in a modern model format, by load order, as textures do
 /// ([`textures::TEXTURE_ALTERNATES`]). The mods' report warns from the same list ([`mw_vfs::MODERN_ALTERNATES`]). Not for what people and creatures are made of ([`worn_models`]).
-pub fn model_swaps(vfs: &sf_vfs::Vfs, db: &RecordDb) -> ModelSwaps {
+pub fn model_swaps(vfs: &ol_vfs::Vfs, db: &RecordDb) -> ModelSwaps {
     let worn = worn_models(db);
     vfs.replacements("nif", &mw_vfs::alternates_of("nif"))
         .into_iter()
@@ -115,7 +115,7 @@ fn worn_models(db: &RecordDb) -> std::collections::HashSet<String> {
 }
 
 /// What became of `swaps` in a bake: (replaced by a mod's model, kept because they move).
-pub fn swapped_models<'a>(store: &Store, manifest: &sf_bake::Manifest, swaps: &'a ModelSwaps, models: &[String]) -> (Vec<&'a str>, Vec<&'a str>) {
+pub fn swapped_models<'a>(store: &Store, manifest: &ol_bake::Manifest, swaps: &'a ModelSwaps, models: &[String]) -> (Vec<&'a str>, Vec<&'a str>) {
     let used = swaps.iter().map(|(old, _)| old).filter(|old| models.iter().any(|m| m == old));
     let moves = |path: &str| {
         let info = manifest.get(ModelInfoStep::ID, path).and_then(|d| store.get(&d).ok());
@@ -178,7 +178,7 @@ pub fn referenced_models(db: &RecordDb) -> BTreeMap<String, ModelUse> {
 
 /// Bakes `model.info` and `mesh.cook` for every model, in parallel.
 /// Returns the session's report and the manifest of what resolved.
-pub fn bake_models(store: Store, inputs: Arc<VfsInputs>, models: &[String]) -> (BakeReport, sf_bake::Manifest) {
+pub fn bake_models(store: Store, inputs: Arc<VfsInputs>, models: &[String]) -> (BakeReport, ol_bake::Manifest) {
     let baker = model_baker(store, inputs);
     let report = baker.bake(&model_keys(models));
     (report, baker.manifest())
@@ -191,12 +191,12 @@ pub fn bake_models(store: Store, inputs: Arc<VfsInputs>, models: &[String]) -> (
 /// nothing: callers pick the keys ([`model_keys`],
 /// [`collision::collision_keys`]). The mesh steps give every material a
 /// tangent basis ([`cook::tangent_rule`]), whatever the texture profiles.
-pub fn model_baker(store: Store, inputs: Arc<dyn sf_bake::Inputs>) -> Baker {
+pub fn model_baker(store: Store, inputs: Arc<dyn ol_bake::Inputs>) -> Baker {
     model_baker_with(store, inputs, &importers())
 }
 
 /// [`model_baker`] with `importers` that know a mod's stand-ins ([`model_swaps`]).
-pub fn model_baker_with(store: Store, inputs: Arc<dyn sf_bake::Inputs>, importers: &Importers) -> Baker {
+pub fn model_baker_with(store: Store, inputs: Arc<dyn ol_bake::Inputs>, importers: &Importers) -> Baker {
     let mut baker = Baker::new(store, inputs);
     let tangents = || Some(cook::tangent_rule());
     baker
@@ -222,7 +222,7 @@ pub fn model_keys(models: &[String]) -> Vec<ProductKey> {
 /// small info products. The rest takes the runtime NIF path.
 pub fn cooked_models<'a>(
     store: &Store,
-    manifest: &sf_bake::Manifest,
+    manifest: &ol_bake::Manifest,
     models: impl IntoIterator<Item = &'a str>,
 ) -> std::collections::HashSet<String> {
     models

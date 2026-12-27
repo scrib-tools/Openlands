@@ -15,9 +15,9 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 
 use glam::{Vec2, Vec3};
-use sf_anim::ik::FullBody;
-use sf_anim::{Clip, DISTANCE_CURVE, LimbSolver, RigProfile, RootMotionMode, Skeleton};
-use sf_bake::ProductKey;
+use ol_anim::ik::FullBody;
+use ol_anim::{Clip, DISTANCE_CURVE, LimbSolver, RigProfile, RootMotionMode, Skeleton};
+use ol_bake::ProductKey;
 
 use crate::asset::{
     BlendMode, ClipFallback, ClipRef, ConditionSpec, DistanceMatchSpec, GraphAsset, JointRef, LayerMode, LayerSpec, LegSpec, NodeSpec, OpSpec, ParamKind, ProfileLimbs,
@@ -393,7 +393,7 @@ impl Compiler<'_> {
         Ok(())
     }
 
-    fn warp_window(&mut self, clip: &Clip, e: &sf_anim::Event) -> R<WarpWindow> {
+    fn warp_window(&mut self, clip: &Clip, e: &ol_anim::Event) -> R<WarpWindow> {
         let table = &mut self.out.warp_targets;
         crate::compiled::parse_warp_window(self.skeleton, clip, e, &mut |name| Self::intern(table, name, "warp targets"))
     }
@@ -923,7 +923,7 @@ impl Compiler<'_> {
             None => u16_of(s.parent(first).unwrap_or(first), "joints")?,
         };
         let rest = s.rest_model();
-        let girdle_rot = sf_anim::Trs::from_affine(&rest[usize::from(girdle)]).rotation;
+        let girdle_rot = ol_anim::Trs::from_affine(&rest[usize::from(girdle)]).rotation;
         let solver = l.solver.unwrap_or_else(|| LimbSolver::for_len(joints.len()));
         let pole = match l.pole {
             Some((x, y, z)) => Some(girdle_rot.inverse() * Vec3::new(x, y, z).normalize_or(Vec3::Z)),
@@ -967,8 +967,8 @@ impl Compiler<'_> {
                 }
                 let contact = pl.foot.as_ref().map(|f| f.contact.clone());
                 let pole = match pl.pole {
-                    sf_anim::PoleHint::Axis(a) => Some(a),
-                    sf_anim::PoleHint::Animated => None,
+                    ol_anim::PoleHint::Axis(a) => Some(a),
+                    ol_anim::PoleHint::Animated => None,
                 };
                 self.out.legs.push(Leg {
                     name: pl.name.clone(),
@@ -979,7 +979,7 @@ impl Compiler<'_> {
                     support: pl.support,
                     contact: self.contact_curve(&pl.name, contact.as_ref(), false)?,
                     roll: self.roll_curve(contact.as_ref())?,
-                    toe: if one_girdle && pl.support && pl.solver == LimbSolver::TwoBone && pl.kind == sf_anim::LimbKind::Leg(sf_anim::LegKind::Plantigrade) { tip_of(self.skeleton, &self.skeleton.rest_model(), last_of(&pl.joints), pl.foot.as_ref().and_then(|f| f.toe)) } else { None },
+                    toe: if one_girdle && pl.support && pl.solver == LimbSolver::TwoBone && pl.kind == ol_anim::LimbKind::Leg(ol_anim::LegKind::Plantigrade) { tip_of(self.skeleton, &self.skeleton.rest_model(), last_of(&pl.joints), pl.foot.as_ref().and_then(|f| f.toe)) } else { None },
                     sole: self.skeleton.rest_model()[usize::from(last_of(&pl.joints))].translation.y,
                 });
             }

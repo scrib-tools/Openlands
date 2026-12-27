@@ -1,6 +1,6 @@
 # damaged.py: a damaged newest save never stops the player (SV-6). Cuts the newest save of a COPY of a played saves folder short, then:
 # Continue goes past it and says so; Load offers another one for it and asks first; Continue once more after a new save.
-#   python bevyrrowind/tools/play/damaged.py <user data folder of an m1/m2 run>
+#   python scrib/tools/play/damaged.py <user data folder of an m1/m2 run>
 import re, shutil, sys, time
 from pathlib import Path
 from drive import *

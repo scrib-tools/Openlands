@@ -1,5 +1,5 @@
 //! The medium a translucent sees (render-order.md rule 1, BG-16): the CPU twin of the translucent
-//! media volume that `sf_atmos_bevy` writes and `sf_render_order_bevy::translucent_fog`'s
+//! media volume that `ol_atmos_bevy` writes and `ol_render_order_bevy::translucent_fog`'s
 //! `froxel_fog_lookup` reads.
 //!
 //! Blended surfaces draw after Bevy's `render_sky` (the aerial perspective) and the fog composite
@@ -153,7 +153,7 @@ pub struct MediaRay<'a> {
 }
 
 /// The valley fog volume of the twins: the shader's slices and segments, half the fog map's extent.
-const VALLEY: (usize, usize, f32) = (64, 2, 8_192.0); // tunables: const (twin of `sf_atmos_bevy::fog_map`)
+const VALLEY: (usize, usize, f32) = (64, 2, 8_192.0); // tunables: const (twin of `ol_atmos_bevy::fog_map`)
 
 impl MediaRay<'_> {
     /// The valley fog's optical depths as the volume holds them.

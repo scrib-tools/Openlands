@@ -1,7 +1,7 @@
-//! Splashes of single drops ([`sf_fx::Coronet`]) and the lamps that light what lands: what of them can be seen, counted on the real
+//! Splashes of single drops ([`ol_fx::Coronet`]) and the lamps that light what lands: what of them can be seen, counted on the real
 //! renderer; how they look is the owner's.
 
-use sf_fx::Coronet;
+use ol_fx::Coronet;
 
 use super::*;
 
@@ -50,7 +50,7 @@ fn it_stands_on_its_foot_along_the_way_it_left() {
 #[test]
 #[ignore = "needs a GPU adapter"]
 fn what_lands_is_lit_by_the_lamp_beside_it() {
-    let splashes = EmitterDef { light: Light::Lit, ..landing_tests::lands(sf_fx::On::Ground, [1.0; 4]) };
+    let splashes = EmitterDef { light: Light::Lit, ..landing_tests::lands(ol_fx::On::Ground, [1.0; 4]) };
     let light = |lamp: bool| {
         let mut stage = landing_tests::stage(vec![("it".into(), splashes.clone())], |_, _| Some(-2.0), None);
         stage.app.insert_resource(GlobalAmbientLight { brightness: 0.0, ..default() });

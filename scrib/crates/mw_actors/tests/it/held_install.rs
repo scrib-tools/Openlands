@@ -10,9 +10,9 @@ use mw_actors::MwActors;
 use mw_actors::held::{self, DayCycle, HeldContext, LevelledSeed, bone};
 use mw_graphs::Stance;
 use mw_install::MorrowindInstall;
-use sf_character::{CharacterSource, CharacterState, Readiness};
-use sf_records::RecordId;
-use sf_vfs::Vfs;
+use ol_character::{CharacterSource, CharacterState, Readiness};
+use ol_records::RecordId;
+use ol_vfs::Vfs;
 use tes3::esp::{Cell, CellFlags, Creature, CreatureFlags, Npc};
 
 fn setup() -> Option<(MwActors, Arc<Vfs>)> {
@@ -105,7 +105,7 @@ fn npcs_hold_weapons_shields_and_torches() {
         for l in [a.npc_loadout(npc, night, LevelledSeed::BY_RECORD), a.npc_loadout(npc, day, LevelledSeed::BY_RECORD)] {
             let meshes = l.weapon.map(|w| w.mesh.clone()).into_iter().chain(l.light().map(|x| x.mesh.clone()));
             for mesh in meshes.chain(l.shield().map(|s| held::shield_mesh(db, s, false).to_owned())) {
-                let Some(path) = mw_world::model_path(&mesh).and_then(|p| sf_vfs::VfsPath::new(&p).ok()) else { continue };
+                let Some(path) = mw_world::model_path(&mesh).and_then(|p| ol_vfs::VfsPath::new(&p).ok()) else { continue };
                 if !seen.insert(path.clone()) {
                     continue;
                 }
@@ -121,7 +121,7 @@ fn npcs_hold_weapons_shields_and_torches() {
     eprintln!("{models} held models: {rooted} with a root transform, {boneoffset} with a BoneOffset node");
 
     // Skeleton bones.
-    let skeleton = mw_nif::load(&vfs.read(&sf_vfs::VfsPath::new(mw_actors::skeleton::MALE).unwrap()).unwrap()).unwrap();
+    let skeleton = mw_nif::load(&vfs.read(&ol_vfs::VfsPath::new(mw_actors::skeleton::MALE).unwrap()).unwrap()).unwrap();
     let has = |name: &str| skeleton.nodes.iter().any(|n| n.name.eq_ignore_ascii_case(name));
     eprintln!("base_anim: Weapon Bone {}, Shield Bone {}, Weapon Bone Left {}", has(bone::WEAPON), has(bone::SHIELD), has("Weapon Bone Left"));
     assert!(has(bone::WEAPON) && has(bone::SHIELD));

@@ -8,8 +8,8 @@
 //! producers: `tests_door`, `tests_light`, `tests_destroy`).
 
 use glam::{Quat, Vec3};
-use sf_ids::ActorKey;
-use sf_interaction::{
+use ol_ids::ActorKey;
+use ol_interaction::{
     CHANGE_CLOSED, CHANGE_DESTROYED, CHANGE_OPENED, CHANGE_SNUFFED, ChangeDetail, ChangeOwner, TagId, VERB_OPEN,
     VERB_SNUFF, WorldChange,
 };
@@ -42,9 +42,9 @@ fn tick(app: &mut App) -> Vec<WorldChange> {
     std::mem::take(&mut app.world_mut().resource_mut::<Seen>().0)
 }
 
-fn toggle(app: &mut App, open: bool, user: Option<sf_interaction::UserKey>) {
+fn toggle(app: &mut App, open: bool, user: Option<ol_interaction::UserKey>) {
     let t = now(app);
-    app.world_mut().write_message(DoorChanged(sf_interaction::DoorChanged { placement: DOOR, open, user, tick: t }));
+    app.world_mut().write_message(DoorChanged(ol_interaction::DoorChanged { placement: DOOR, open, user, tick: t }));
 }
 
 #[test]
@@ -85,7 +85,7 @@ fn a_door_opened_then_closed_is_opened_then_closed_and_toggled_back_in_one_tick_
     assert_eq!(tick(&mut app), vec![]);
     // An unregistered door: none.
     let t = now(&app);
-    app.world_mut().write_message(DoorChanged(sf_interaction::DoorChanged {
+    app.world_mut().write_message(DoorChanged(ol_interaction::DoorChanged {
         placement: PlacementId(77),
         open: true,
         user: None,
@@ -99,7 +99,7 @@ fn a_snuff_is_snuffed_at_the_flame_with_the_verb() {
     let mut app = app();
     let t = now(&app);
     let flame = Vec3::new(1.0, 2.0, 3.0);
-    app.world_mut().write_message(LightChanged(sf_interaction::LightChanged {
+    app.world_mut().write_message(LightChanged(ol_interaction::LightChanged {
         tick: t,
         placement: LAMP,
         lit: false,
@@ -154,7 +154,7 @@ fn a_break_is_destroyed_with_the_hits_damage_kind_and_a_left_placement_only_if_i
     );
     // Released after its placement left (no def to count stages): only a removing stage counts.
     let gone = |stage: u8, removes: bool| {
-        Destroyed(sf_interaction::Destroyed {
+        Destroyed(ol_interaction::Destroyed {
             tick: t,
             placement: PlacementId(78),
             stage,

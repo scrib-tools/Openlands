@@ -17,11 +17,11 @@ use bevy_ecs::prelude::*;
 use bevy_log::debug;
 use mw_interaction::activation::{Classic, ROWS};
 use mw_rpg::UseVerb;
-use sf_interaction_bevy::sf_interaction::TagId;
-use sf_interaction_bevy::{ActivationSystems, PendingUses, ScriptActivate};
-use sf_rpg::ActorKey;
-use sf_script_bevy::PLAYER;
-use sf_script_bevy::sf_script::Handle;
+use ol_interaction_bevy::ol_interaction::TagId;
+use ol_interaction_bevy::{ActivationSystems, PendingUses, ScriptActivate};
+use ol_rpg::ActorKey;
+use ol_script_bevy::PLAYER;
+use ol_script_bevy::ol_script::Handle;
 
 use super::{GlobalScripts, Rpg};
 

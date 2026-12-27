@@ -1,4 +1,4 @@
-//! The magic window's host (ui-adapter.md U-P6): the spells and powers the player knows as `sf_ui_screens::list_screen`
+//! The magic window's host (ui-adapter.md U-P6): the spells and powers the player knows as `ol_ui_screens::list_screen`
 //! rows, and the pick of the one the cast press uses. Which groups, in which order: `sf.effects.book_section` records
 //! (`records/magic_window.ron`). The screen's own record: `records/screens.ron`. Opened by the pause menu ([`MagicOpen`]); the
 //! world pauses.
@@ -22,16 +22,16 @@ use bevy_ecs::system::SystemParam;
 use bevy_log::warn;
 use mw_effects::{EnchantTrigger, FOOT_M, MagnitudeUnit, MwEffects, MwEnchantment, effect_label, flag, magnitude_unit};
 use mw_game_core::player::HOST_KEY;
-use sf_effects_bevy::sf_effects::page::{BookSection, ItemUse, Listed, arrange};
-use sf_effects_bevy::sf_effects::{ArgRef, CastFailReason, CastPlan, EffectDef, EffectEntry, EffectKey, EffectTable, Range, SourceClass, SourceDef, SourceTable};
-use sf_effects_bevy::{EffectIndex, EffectTableRes, Effects, SourceTableRes, WordsEnabled};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{Attrs, StackId};
-use sf_stats_bevy::sf_stats::StatOwner;
-use sf_ui::{FluentArgs, FluentValue, Layer, Localizer};
-use sf_ui_inventory::InventoryData;
-use sf_ui_bevy::{ScreenStackRes, Toasts, UiLocalizer, UiRegistryRes, UiScreenRoot};
-use sf_ui_screens::{LoadingScreen, ScreenSystems, DetailBlock, DetailLine, ListDetail, ListGroup, ListPicture, ListRow, ListRowChosen, ListScreen, ListScreenModel};
+use ol_effects_bevy::ol_effects::page::{BookSection, ItemUse, Listed, arrange};
+use ol_effects_bevy::ol_effects::{ArgRef, CastFailReason, CastPlan, EffectDef, EffectEntry, EffectKey, EffectTable, Range, SourceClass, SourceDef, SourceTable};
+use ol_effects_bevy::{EffectIndex, EffectTableRes, Effects, SourceTableRes, WordsEnabled};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{Attrs, StackId};
+use ol_stats_bevy::ol_stats::StatOwner;
+use ol_ui::{FluentArgs, FluentValue, Layer, Localizer};
+use ol_ui_inventory::InventoryData;
+use ol_ui_bevy::{ScreenStackRes, Toasts, UiLocalizer, UiRegistryRes, UiScreenRoot};
+use ol_ui_screens::{LoadingScreen, ScreenSystems, DetailBlock, DetailLine, ListDetail, ListGroup, ListPicture, ListRow, ListRowChosen, ListScreen, ListScreenModel};
 use tes3::esp::Spell;
 
 use crate::cast::EffectsOff;

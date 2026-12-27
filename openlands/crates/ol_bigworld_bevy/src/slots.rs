@@ -1,8 +1,8 @@
 //! The far forest's shader parameters: the slots `shaders/canopy.wesl` reads (`S_LEVELS` .. `S_LEVEL`).
 
 use bevy_math::DVec3;
-use sf_bigworld::{CROWNS, ClipSettings, ViewScale};
-use sf_terrain_bevy::CANOPY_SLOTS;
+use ol_bigworld::{CROWNS, ClipSettings, ViewScale};
+use ol_terrain_bevy::CANOPY_SLOTS;
 
 use crate::CanopySettings;
 

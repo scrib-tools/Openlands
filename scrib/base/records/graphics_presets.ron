@@ -1,4 +1,4 @@
-// Bevyrrowind's graphics presets (builtin mod `mw`; tunables spec "Presets are bundles of tunables",
+// Scrib's graphics presets (builtin mod `mw`; tunables spec "Presets are bundles of tunables",
 // slice T5b): one `sf.tunable_preset` record per driver. `sf.graphics_preset` sets the UE-style
 // scalability groups (`sg.*`); each group's levels write its tunables at the `Preset` layer.
 // A mod changes a level with its own record naming the same driver (merged in load order, the

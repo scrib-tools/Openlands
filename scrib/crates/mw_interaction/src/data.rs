@@ -5,7 +5,7 @@
 //!   of a verb wins: `open` is "Open"), at the priority the code defs give it (pose verbs
 //!   [`POSE_VERB_PRIORITY`], `take` [`TAKE_PRIORITY`], `bash` [`BASH_PRIORITY`], every other class
 //!   verb [`CLASS_VERB_PRIORITY`]). The verbs no offered row names (`pickpocket`, `browse`,
-//!   `pass`, `carry`) are the builtin mod's `sf.interact.verb` records (`bevyrrowind/base/records/interaction.ron`),
+//!   `pass`, `carry`) are the builtin mod's `sf.interact.verb` records (`scrib/base/records/interaction.ron`),
 //!   so a mod relabels any verb the same way.
 //! - **Tags** (filters): the state tags the code sets (`lit`, `locked`, `burning`, `wet`, `charred`,
 //!   `door.open`) and the user tag `npc` ([`TAGS`]).
@@ -16,10 +16,10 @@
 
 use std::collections::BTreeSet;
 
-use sf_interaction::TagId;
-pub use sf_interaction::data::register_kinds;
-use sf_interaction::data::{Bindings, ClipFamilies, DataIssue, DefData, ObjectFacts, VerbData, Vocabulary};
-use sf_records::{RecordDb, RecordId};
+use ol_interaction::TagId;
+pub use ol_interaction::data::register_kinds;
+use ol_interaction::data::{Bindings, ClipFamilies, DataIssue, DefData, ObjectFacts, VerbData, Vocabulary};
+use ol_records::{RecordDb, RecordId};
 
 use crate::activation::{Availability, DefaultAction, ROWS, verb};
 use crate::bash::BASH_PRIORITY;
@@ -35,7 +35,7 @@ pub const TAGS: [&str; 13] = [
 /// User tags: the player holds a lockpick (`LOCK`) or a probe (`PROB`) in the right hand (`mw_crime_bevy::locks` sets them).
 pub const HOLDING_LOCKPICK: &str = "holding.lockpick";
 pub const HOLDING_PROBE: &str = "holding.probe";
-/// The crime host's user tag (`sf_crime::TAG_HAS_KEY`): the key of the lock in focus is in the bag.
+/// The crime host's user tag (`ol_crime::TAG_HAS_KEY`): the key of the lock in focus is in the bag.
 pub const HAS_KEY: &str = "has.key";
 /// User tag: this user may move furniture (the player while `mw.rules.interaction.move_furniture` is on); the `move` verb
 /// requires it.
@@ -59,7 +59,7 @@ pub fn clip_families(db: &RecordDb) -> (ClipFamilies, Vec<DataIssue>) {
 /// Each census furniture shape's clip family (`crate::defs::Shape`; the records' `measured` maps), for the bake.
 #[must_use]
 pub fn measured_families(db: &RecordDb) -> std::collections::BTreeMap<String, String> {
-    sf_interaction::data::measured_families(db)
+    ol_interaction::data::measured_families(db)
 }
 
 /// Which of `records` (id, class, model path) have a def layer that names a prop class, lowercase ids: a static of

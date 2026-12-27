@@ -8,7 +8,7 @@
 //! unbind / keep-both resolution, resets (action, context, all; per device),
 //! glyphs, and the profile table (`[bindings.<context>]`, only what differs
 //! from the defaults). The engine adapter turns its input names into real
-//! bindings (`sf_ui_bevy`).
+//! bindings (`ol_ui_bevy`).
 //!
 //! Model after UE5's `EnhancedInputUserSettings` (player-mappable keys in
 //! slots, reset per mapping or profile, a failure reason on map) and Unity's
@@ -19,7 +19,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use indexmap::IndexMap;
-use sf_mods::Profile;
+use ol_mods::Profile;
 
 use crate::input::{Device, Glyph, Input, InputKind, KeyNames, Mods, Overlap, PadFamily, glyph_named, overlap};
 
@@ -76,7 +76,7 @@ impl ActionShape {
 /// How a button action's input maps to its state, for actions that offer
 /// the choice ([`ActionDef::press`]): held while the input is down, or
 /// switched on and off by presses (accessibility and comfort: XAG 107).
-/// The engine applies it (`sf_ui_bevy`: a toggle condition on the action).
+/// The engine applies it (`ol_ui_bevy`: a toggle condition on the action).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum PressMode {
     #[default]

@@ -4,7 +4,7 @@
 use std::collections::{BTreeMap, HashMap};
 
 use glam::Vec2;
-use sf_records::{RecordDb, RecordId};
+use ol_records::{RecordDb, RecordId};
 
 use crate::grid::RevealGrid;
 use crate::model::{

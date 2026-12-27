@@ -26,7 +26,7 @@ pub mod foot_lock;
 #[cfg(test)]
 mod foot_lock_tests;
 pub mod foot_metrics;
-// Always compiled (no feature): a dev-dependency-only feature makes `test --workspace` build sf_anim and
+// Always compiled (no feature): a dev-dependency-only feature makes `test --workspace` build ol_anim and
 // everything above it differently from the game (build-perf.md "Feature unification"). Small, pure data.
 #[doc(hidden)]
 pub mod fixtures;

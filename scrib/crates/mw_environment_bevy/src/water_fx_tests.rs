@@ -6,11 +6,11 @@ use std::time::Duration;
 use bevy_app::Last;
 use bevy_time::{Fixed, TimePlugin, TimeUpdateStrategy};
 use glam::{DVec3, Vec3};
-use sf_controller_bevy::{LocomotionIntent, MoveIntent, SfControllerPlugin};
-use sf_coords::WorldTransform;
-use sf_physics_bevy::sf_physics::{BodyDesc, Layer, ShapeRef};
-use sf_records::{RecordFormat, apply_record_file};
-use sf_tunables_bevy::{SetBy, TunablesPlugin};
+use ol_controller_bevy::{LocomotionIntent, MoveIntent, OlControllerPlugin};
+use ol_coords::WorldTransform;
+use ol_physics_bevy::ol_physics::{BodyDesc, Layer, ShapeRef};
+use ol_records::{RecordFormat, apply_record_file};
+use ol_tunables_bevy::{SetBy, TunablesPlugin};
 
 use super::*;
 use crate::float::tests as things;
@@ -25,7 +25,7 @@ struct Seen(Vec<PlayFx>, usize);
 
 fn records(text: &str) -> Arc<RecordDb> {
     let mut db = RecordDb::new();
-    sf_fx::register_kinds(&mut db).unwrap();
+    ol_fx::register_kinds(&mut db).unwrap();
     let source = db.add_source("test", &[]);
     assert!(apply_record_file(&mut db, source, text, RecordFormat::Ron).unwrap().errors.is_empty());
     Arc::new(db)
@@ -42,7 +42,7 @@ fn asking(app: &mut App) {
     tune(app, &FX_WATER, true);
 }
 
-fn tune<T: sf_tunables_bevy::sf_tunables::Type + Sync>(app: &mut App, def: &Def<T>, value: T) {
+fn tune<T: ol_tunables_bevy::ol_tunables::Type + Sync>(app: &mut App, def: &Def<T>, value: T) {
     set_layer(&mut app.world_mut().resource_mut::<Tunables>(), def, value, SetBy::User, "test");
 }
 
@@ -151,7 +151,7 @@ fn pool(floors: &[(f64, f64, f64)]) -> App {
     app.add_plugins((TimePlugin, TunablesPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(frame))
         .insert_resource(Time::<Fixed>::from_duration(frame))
-        .add_plugins(SfControllerPlugin::<Physics>::default())
+        .add_plugins(OlControllerPlugin::<Physics>::default())
         .init_resource::<Physics>()
         .insert_resource(ActiveWorldspace(Some(room.clone())))
         .insert_resource(Water { world, time: 0.0 });

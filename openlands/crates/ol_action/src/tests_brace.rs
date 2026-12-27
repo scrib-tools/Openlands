@@ -2,8 +2,8 @@
 //! tuned numbers print from the `measurement` tests.
 
 use glam::Vec3;
-use sf_controller::{CharacterFrame, GroundHit, GroundProbe, ProbeQuery, SurfaceId};
-use sf_coords::WorldPos;
+use ol_controller::{CharacterFrame, GroundHit, GroundProbe, ProbeQuery, SurfaceId};
+use ol_coords::WorldPos;
 
 use crate::{BRACE_CHEST, BRACE_PALM_GAP, BRACE_STRAIGHT, BRACE_TUCK, BraceBody, HandBrace, LEFT, PalmFrame, RIGHT, WallBrace};
 

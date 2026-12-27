@@ -2385,7 +2385,7 @@ pub(super) fn encode_render_pass(
 
                 string_offset: 0,
 
-                // superfargoth patch (own: bind group walk once)
+                // openlands patch (own: bind group walk once)
                 bind_group_walks: super::bind_group_walk::PassWalks::for_render_pass(),
             },
 

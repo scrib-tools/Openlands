@@ -1,5 +1,5 @@
 //! Cloth drawn by the real renderer without a window. Numbers only: the pipelines build, and what is drawn is where the CPU twin says it is.
-//! How it looks is the owner's. Run it on any adapter, a software one too: `test -p sf_cloth_bevy --lib -- --ignored render_tests`.
+//! How it looks is the owner's. Run it on any adapter, a software one too: `test -p ol_cloth_bevy --lib -- --ignored render_tests`.
 #![allow(clippy::cast_precision_loss)] // pixels and a 16-bit seed
 
 use std::sync::{Arc, Mutex};
@@ -18,10 +18,10 @@ use bevy::shader::{ShaderCacheError, ShaderRef};
 use bevy::time::TimeUpdateStrategy;
 use bevy::window::ExitCondition;
 use bevy_mesh::MeshTag;
-use sf_cloth::{BendSettings, ClothAir, ClothFrame, ClothParams, bend};
-use sf_records::RecordId;
-use sf_tunables_bevy::TunablesPlugin;
-use sf_wind_bevy::{WindField, WindPlugin};
+use ol_cloth::{BendSettings, ClothAir, ClothFrame, ClothParams, bend};
+use ol_records::RecordId;
+use ol_tunables_bevy::TunablesPlugin;
+use ol_wind_bevy::{WindField, WindPlugin};
 
 use crate::tests::{fill, kinds, tune};
 use crate::*;
@@ -105,7 +105,7 @@ pub(crate) fn settle(app: &mut App) {
 }
 
 /// Every stage builds (main pass, prepass with motion vectors, sun and lamp shadows), and the flag is drawn from both sides exactly where
-/// `sf_cloth::bend` puts it with the field's wind, the shader's clock and the entity's seed.
+/// `ol_cloth::bend` puts it with the field's wind, the shader's clock and the entity's seed.
 #[test]
 #[ignore = "needs a graphics adapter (a software one will do)"]
 fn drawn_where_the_cpu_twin_says() {
@@ -239,7 +239,7 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {{
 }}",
         2.0 * MOST
     );
-    world.resource_mut::<Assets<Shader>>().insert(&SHOW_MOTION, Shader::from_wesl(source, "embedded://sf_cloth_bevy/show_motion.wesl")).unwrap();
+    world.resource_mut::<Assets<Shader>>().insert(&SHOW_MOTION, Shader::from_wesl(source, "embedded://ol_cloth_bevy/show_motion.wesl")).unwrap();
     let sheet = world.resource_mut::<Assets<Mesh>>().add(Rectangle::new(6.4, 5.12));
     let show = world.resource_mut::<Assets<ShowMotion>>().add(ShowMotion {});
     world.spawn((Mesh3d(sheet), MeshMaterial3d(show), Transform::from_xyz(0.0, 0.0, 8.0)));

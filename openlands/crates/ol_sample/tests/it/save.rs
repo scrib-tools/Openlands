@@ -2,14 +2,14 @@
 
 use std::path::{Path, PathBuf};
 
-use sf_combat_bevy::Combatant;
-use sf_rpg::rules::DialogueTick;
-use sf_sample::{Belongings, Creature, Story};
-use sf_save_bevy::SaveConfig;
-use sf_ui::Layer;
-use sf_ui_bevy::{ScreenStackRes, Toasts};
-use sf_ui_screens::{DeathChoice, DeathScreen};
-use sf_world_bevy::WorldOverlay;
+use ol_combat_bevy::Combatant;
+use ol_rpg::rules::DialogueTick;
+use ol_sample::{Belongings, Creature, Story};
+use ol_save_bevy::SaveConfig;
+use ol_ui::Layer;
+use ol_ui_bevy::{ScreenStackRes, Toasts};
+use ol_ui_screens::{DeathChoice, DeathScreen};
+use ol_world_bevy::WorldOverlay;
 
 use super::*;
 

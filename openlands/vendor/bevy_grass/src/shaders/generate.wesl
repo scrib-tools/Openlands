@@ -18,10 +18,10 @@ import package::shaders::common::{
     Frame, View, Field, Chunk, LodTable, BladeData, TILE_POINTS, NO_MAP, WIDTH_RANGE, TAU,
     LOD_VERTEX_STRIDE, hash, hash2, unit, density_falloff, height_thinning, select_lod, coverage_width, pack,
     trample_unpack, trample_slot, in_trample_window,
-    // superfargoth patch (own: near tier)
+    // openlands patch (own: near tier)
     near_boost,
 };
-import package::shaders::wind::{Wind, wind_bend, wind_world_xz}; // superfargoth patch (own: world offset): `wind_world_xz`
+import package::shaders::wind::{Wind, wind_bend, wind_world_xz}; // openlands patch (own: world offset): `wind_world_xz`
 
 /// The height a ground baked from a mesh has where the mesh does not reach:
 /// no blade grows there. Twin of `ground::HOLE`.
@@ -85,7 +85,7 @@ struct DrawArgs {
 // use a buffer both ways.
 @group(2) @binding(0) var<storage, read_write> dispatch: DispatchArgs;
 
-// superfargoth patch (own: trample source): an external trample texture
+// openlands patch (own: trample source): an external trample texture
 // (`trample_source.rs`), read by `generate` instead of the trample cells when
 // built with `TRAMPLE_TEXTURE`. Group 2 is empty in that pipeline.
 /// Mirrors `TrampleSourceUniform` in `render/trample_source.rs`.
@@ -111,7 +111,7 @@ struct TrampleSource {
 const WORKGROUP: u32 = 64u;
 /// Candidates per slice: one workgroup's share of a chunk.
 const SLICE: u32 = 512u;
-/// superfargoth patch (own: near tier): most candidate layers a chunk has.
+/// openlands patch (own: near tier): most candidate layers a chunk has.
 /// Twin of `GrassSettings::MAX_NEAR_DENSITY`.
 const MAX_NEAR_LAYERS: f32 = 4.0;
 const FIXED_LOD_NONE: u32 = 3u;
@@ -161,7 +161,7 @@ fn cull(@builtin(global_invocation_id) id: vec3<u32>) {
         return;
     }
     let chunk = chunks[index];
-    // superfargoth patch (own: stable tables): a hole in the chunk table,
+    // openlands patch (own: stable tables): a hole in the chunk table,
     // left by a removed field, belongs to no field.
     if chunk.ids.x == NO_MAP {
         return;
@@ -197,7 +197,7 @@ fn cull(@builtin(global_invocation_id) id: vec3<u32>) {
     }
 
     var falloff = 1.0;
-    // superfargoth patch (own: near tier): the ring's multiplier at the
+    // openlands patch (own: near tier): the ring's multiplier at the
     // chunk's nearest point, the largest anywhere in it.
     var boost = 1.0;
     if !is_orthographic() {
@@ -213,7 +213,7 @@ fn cull(@builtin(global_invocation_id) id: vec3<u32>) {
     let candidate_density = f32(TILE_POINTS) / (tile_size * tile_size);
     let keep = clamp(field.shape.w * view.density_scale * falloff / candidate_density, 0.0, 1.0);
     let cells = field.placement.y * field.placement.y;
-    // Twin of `ChunkLayout::candidates_needed_near` (superfargoth patch, own:
+    // Twin of `ChunkLayout::candidates_needed_near` (openlands patch, own:
     // near tier): `keep * boost` layers of candidates, one layer when the
     // boost is 1, as upstream.
     let needed = u32(ceil(keep * clamp(boost, 1.0, MAX_NEAR_LAYERS) * f32(TILE_POINTS))) * cells;
@@ -241,7 +241,7 @@ fn trample_push(point: vec2<f32>) -> vec2<f32> {
     return trample_unpack(trample[trample_slot(cell)]);
 }
 
-// superfargoth patch (own: trample source)
+// openlands patch (own: trample source)
 /// The press `texture` holds at window texel `texel` (counted from the first
 /// corner) of a window placed by `cells`: 0 outside the window. The first
 /// texel is below the size, so one subtraction wraps the torus.
@@ -324,7 +324,7 @@ fn tuft_at(q: vec2<f32>) -> vec3<f32> {
 }
 
 /// The noise bare patches are cut from. Twin of `mirror::bare_noise`.
-/// superfargoth patch (own: world offset): `at` is world XZ (`wind_world_xz`).
+/// openlands patch (own: world offset): `at` is world XZ (`wind_world_xz`).
 fn bare_noise(at: vec2<f32>, size: f32) -> f32 {
     let uv = at / (size * 8.0);
     let turned = vec2<f32>(uv.x * 0.8 - uv.y * 0.6, uv.x * 0.6 + uv.y * 0.8) * 1.37 + 0.5;
@@ -411,7 +411,7 @@ fn evaluate(chunk: Chunk, field: Field, index: u32) -> Generated {
 
     let tiles = field.placement.y;
     let cells = tiles * tiles;
-    // superfargoth patch (own: near tier): candidates past the first
+    // openlands patch (own: near tier): candidates past the first
     // TILE_POINTS per cell are the near ring's extra layers, each with its own
     // per-cell offsets. Layer 0 is upstream's.
     let layered = index / cells;
@@ -438,7 +438,7 @@ fn evaluate(chunk: Chunk, field: Field, index: u32) -> Generated {
     if any(local >= field.extent.xy) || any(local < vec2<f32>(0.0)) {
         return out;
     }
-    // superfargoth patch (own: near tier): an extra layer's candidate beyond
+    // openlands patch (own: near tier): an extra layer's candidate beyond
     // the ring, measured flat (never more than the true distance), is never
     // kept; skip the ground and mask reads.
     if layer > 0u {
@@ -460,7 +460,7 @@ fn evaluate(chunk: Chunk, field: Field, index: u32) -> Generated {
 
     var falloff = 1.0;
     var distance_to_eye = 0.0;
-    // superfargoth patch (own: near tier)
+    // openlands patch (own: near tier)
     var boost = 1.0;
     if !is_orthographic() {
         distance_to_eye = distance(root, view.camera_position.xyz);
@@ -478,7 +478,7 @@ fn evaluate(chunk: Chunk, field: Field, index: u32) -> Generated {
     let tile_size = field.extent.w;
     let candidate_density = f32(TILE_POINTS) / (tile_size * tile_size);
     let base_keep = clamp(field.shape.w * mask.x * bare * view.density_scale * falloff / candidate_density, 0.0, 1.0);
-    // superfargoth patch (own: near tier): twin of `NearTier::layer_keep`;
+    // openlands patch (own: near tier): twin of `NearTier::layer_keep`;
     // `base_keep` at layer 0 and a boost of 1, as upstream.
     let keep = clamp(base_keep * boost - f32(layer), 0.0, 1.0);
     if rank >= keep {
@@ -534,7 +534,7 @@ fn evaluate(chunk: Chunk, field: Field, index: u32) -> Generated {
     blade.clump = clump_of(root.xz);
     // A trampled blade lies down away from what pushed it, and the wind moves
     // it less the flatter it lies.
-    // superfargoth patch (own: trample source): `blade_push`, this frame's
+    // openlands patch (own: trample source): `blade_push`, this frame's
     // push and last frame's (the same built in, as upstream).
     let push = blade_push(root.xz, blade.facing);
     // Flattened blades and sheltered fields move less.

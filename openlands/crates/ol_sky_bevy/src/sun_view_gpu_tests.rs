@@ -1,6 +1,6 @@
 //! BG-276 on the GPU: an anchor's depth view draws a listed GPU instance batch (the static scene's
 //! roofs), read back as depths. The lists themselves are tested without a GPU where they are made
-//! (`sf_surface_bevy`, `sf_precip_bevy`).
+//! (`ol_surface_bevy`, `ol_precip_bevy`).
 
 use std::sync::{Arc, Mutex};
 

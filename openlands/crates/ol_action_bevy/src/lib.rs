@@ -1,5 +1,5 @@
 //! Thin Bevy shell for the action layer (`docs/specs/action.md` "As built (A2)"). The decisions
-//! live in `sf_action`, the motion in `sf_controller`; this crate only schedules them.
+//! live in `ol_action`, the motion in `ol_controller`; this crate only schedules them.
 //!
 //! An action-driven character is an entity with an [`ActionCharacter`] (chooser state and this
 //! tick's [`Command`]) and an [`ActionBody`] (the gameplay capsule, its interpolation poses and
@@ -9,15 +9,15 @@
 //! Per frame (the `physics_in_fixed_timestep` pattern of Bevy 0.20):
 //! 1. `PreUpdate`: `bevy_enhanced_input` evaluates the bindings.
 //! 2. `RunFixedMainLoop`, [`ActionSystems::Gather`] (before the fixed loop): every local
-//!    player's action values go into its [`sf_action::InputSampler`] at frame rate.
+//!    player's action values go into its [`ol_action::InputSampler`] at frame rate.
 //! 3. `FixedUpdate` at [`TICK_HZ`], zero or more times: [`ActionSystems::Sample`] (one
 //!    [`Command`] per local player and tick), [`ActionSystems::Command`] (AI, scripts and the
-//!    net layer write theirs), [`ActionSystems::Step`] (`sf_action::step` per character; on a
+//!    net layer write theirs), [`ActionSystems::Step`] (`ol_action::step` per character; on a
 //!    Jump or Up press the context probe's `ObstacleAhead` fills `Sense::obstacle`),
 //!    [`ActionSystems::Move`] (a Warp move's body is placed on its warped root path; the others
 //!    launch, then one batched `KinematicMover::step_batch` against the ground resource `G`).
 //!    A host on physics orders its physics step before [`ActionSystems::Sample`] (`IN11b`,
-//!    `sf_physics_bevy::character`): the body rides a moving base the step has just moved.
+//!    `ol_physics_bevy::character`): the body rides a moving base the step has just moved.
 //! 4. `RunFixedMainLoop`, [`ActionSystems::Interpolate`] (after the fixed loop): the drawn
 //!    root is the previous and current tick poses blended by `Time<Fixed>::overstep_fraction`,
 //!    in `WorldPos` space, plus the correction spring's offset, written to the `Transform`
@@ -40,17 +40,17 @@ use bevy_ecs::prelude::*;
 use bevy_math::{Quat, Vec2, Vec3};
 use bevy_time::{Fixed, Time, Virtual};
 use bevy_transform::components::Transform;
-use sf_action::{
+use ol_action::{
     ActionClass, ActionOutput, ActionState, CharacterId, CharacterParams, ClassSet, ClipOutput, Command, Focus, LoadClass, Obstacle, ObstacleClass, RuleSet,
     Aliased, MoveKind, Sense, SlotSource, StepCtx, SwimSense, Tick, WallSense, WarpOutput,
 };
-pub use sf_action::{EventKind, FREERUN_TUNABLES, INPUT_TUNABLES, PlayerId, SWIM_PITCH_BELOW_M, SWIM_VERTICAL_RATIO, SeatSense, SlotAliases, TICK_HZ, VIEW_FACING_TUNABLES};
-use sf_controller::{
+pub use ol_action::{EventKind, FREERUN_TUNABLES, INPUT_TUNABLES, PlayerId, SWIM_PITCH_BELOW_M, SWIM_VERTICAL_RATIO, SeatSense, SlotAliases, TICK_HZ, VIEW_FACING_TUNABLES};
+use ol_controller::{
     Affordance, ContextHit, ContextParams, ContextProbes, ContextQuery, ContextRequest, CorrectionParams, GroundProbe, KinematicMover, Locomotion,
     MoveInput, MoverMode, MoverParams, RenderCorrection, RootMotion, Side,
 };
-use sf_anim::RootDelta;
-use sf_coords::WorldPos;
+use ol_anim::RootDelta;
+use ol_coords::WorldPos;
 
 pub use input::{ActionInputPlugin, InputTaken, PlayerAction, PlayerControls, PlayerDodgeSprint, PlayerInput, spawn_player_actions};
 
@@ -72,19 +72,19 @@ pub enum ActionSystems {
 }
 
 /// The fixed tick, the chooser and the mover, with interpolated rendering. `G` is the ground
-/// probe resource (the same one `sf_controller_bevy` uses). Sets `Time<Fixed>` to [`TICK_HZ`]
+/// probe resource (the same one `ol_controller_bevy` uses). Sets `Time<Fixed>` to [`TICK_HZ`]
 /// (the physics rate too).
-pub struct SfActionPlugin<G> {
+pub struct OlActionPlugin<G> {
     _ground: PhantomData<fn() -> G>,
 }
 
-impl<G> Default for SfActionPlugin<G> {
+impl<G> Default for OlActionPlugin<G> {
     fn default() -> Self {
         Self { _ground: PhantomData }
     }
 }
 
-impl<G: GroundProbe + Resource> Plugin for SfActionPlugin<G> {
+impl<G: GroundProbe + Resource> Plugin for OlActionPlugin<G> {
     fn build(&self, app: &mut App) {
         app.insert_resource(Time::<Fixed>::from_hz(f64::from(TICK_HZ)))
             .init_resource::<ActionTick>()
@@ -114,12 +114,12 @@ pub struct ActionRules {
 }
 
 impl ActionRules {
-    /// Whether `c`'s body is down (C2c): its current move is an [`sf_action::Owner::Physics`] one, a knockdown or a
+    /// Whether `c`'s body is down (C2c): its current move is an [`ol_action::Owner::Physics`] one, a knockdown or a
     /// death that a physics layer (or the move's own down clip) holds until the hand-back. The body takes no input
     /// meanwhile (the step latches nothing), and hosts offer it nothing to do (no interaction verbs).
     #[must_use]
     pub fn down(&self, c: &ActionCharacter) -> bool {
-        self.rules.get(c.state.mov).is_some_and(|r| r.rule.owner == sf_action::Owner::Physics)
+        self.rules.get(c.state.mov).is_some_and(|r| r.rule.owner == ol_action::Owner::Physics)
     }
 
     /// Whether a hit, or another forced move, has `c`'s body.
@@ -138,7 +138,7 @@ pub struct ActionCharacter {
     /// This tick's command: sampled for a local player, else written in
     /// [`ActionSystems::Command`].
     pub command: Command,
-    /// The interaction query's result (the host's view cone; `sf_interaction` from C1).
+    /// The interaction query's result (the host's view cone; `ol_interaction` from C1).
     pub focus: Option<Focus>,
     /// The last step's output (presentation reads it).
     pub output: ActionOutput,
@@ -162,9 +162,9 @@ pub struct Operated;
 #[derive(Component, Clone, Debug, Default)]
 pub struct ActionAliases(pub SlotAliases);
 
-/// A drawn root pose at the end of a tick (moved to `sf_controller` so the NPC movers of
-/// `sf_controller_bevy` interpolate with the same type: one mechanism).
-pub use sf_controller::TickPose;
+/// A drawn root pose at the end of a tick (moved to `ol_controller` so the NPC movers of
+/// `ol_controller_bevy` interpolate with the same type: one mechanism).
+pub use ol_controller::TickPose;
 
 /// No-clip (a dev cheat: Bethesda's `ToggleCollision`, Unreal's `ghost`): the body flies
 /// (`MoverMode::Fly`, no gravity) and steps against no collision at all. The intent's
@@ -204,13 +204,13 @@ pub struct Carried {
 
 /// The physics layer handed this character's body back ([`Sense::handed_back`], C2c): the content's
 /// physics shell sets it before [`ActionSystems::Step`] once the layer that took an
-/// [`sf_action::Owner::Physics`] move (`ActionOutput::takeover`) lets the body go; the step reads
+/// [`ol_action::Owner::Physics`] move (`ActionOutput::takeover`) lets the body go; the step reads
 /// it into its sense and clears it, so the move takes its `ExitOn::HandBack` exit (the get-up).
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct PhysicsHandBack(pub bool);
 
 /// Request classes the start gate refuses for this character this tick ([`Sense::refused`]):
-/// written before [`ActionSystems::Step`] by a gate (combat: `sf_combat::gate`, no stamina).
+/// written before [`ActionSystems::Step`] by a gate (combat: `ol_combat::gate`, no stamina).
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ActionGate(pub ClassSet);
 
@@ -222,25 +222,25 @@ pub struct ActionLoad(pub LoadClass);
 /// The named variant the body's moves are picked by ([`Sense::variant`]): written before
 /// [`ActionSystems::Step`] by the host. Absent = none.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct ActionVariant(pub Option<sf_action::TagId>);
+pub struct ActionVariant(pub Option<ol_action::TagId>);
 
 /// What the body's load allows this tick ([`Sense::limit`], inventory.md "Weight", INV7): written before
 /// [`ActionSystems::Step`] by the game's adapter from its own rule. Absent = no limit.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq)]
-pub struct ActionMoveLimit(pub sf_action::MoveLimit);
+pub struct ActionMoveLimit(pub ol_action::MoveLimit);
 
 /// The locked target's aim point relative to the feet, world axes ([`Sense::lock_target`]):
-/// written before [`ActionSystems::Step`] by the lock owner (`sf_combat_bevy::lock`).
+/// written before [`ActionSystems::Step`] by the lock owner (`ol_combat_bevy::lock`).
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq)]
 pub struct LockAim(pub Option<Vec3>);
 
 /// The attack's soft-aim target relative to the feet, world axes ([`Sense::soft_target`]):
-/// written before [`ActionSystems::Step`] by the lock owner's shell (`sf_combat_bevy::lock`).
+/// written before [`ActionSystems::Step`] by the lock owner's shell (`ol_combat_bevy::lock`).
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq)]
 pub struct SoftAim(pub Option<Vec3>);
 
 /// Where the running swing lands with the weapon in the hand ([`Sense::held_stop`]): written before
-/// [`ActionSystems::Step`] by the lock owner's shell (`sf_combat_bevy::lock`). Absent = the move's own stop.
+/// [`ActionSystems::Step`] by the lock owner's shell (`ol_combat_bevy::lock`). Absent = the move's own stop.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq)]
 pub struct HeldStop(pub Option<f32>);
 
@@ -255,7 +255,7 @@ pub struct SeatAim(pub Option<SeatSense>);
 struct NoHits;
 
 impl GroundProbe for NoHits {
-    fn probe(&self, _: &[sf_controller::ProbeQuery], out: &mut [Option<sf_controller::GroundHit>]) {
+    fn probe(&self, _: &[ol_controller::ProbeQuery], out: &mut [Option<ol_controller::GroundHit>]) {
         out.fill(None);
     }
 }
@@ -279,7 +279,7 @@ pub struct ActionBody {
     /// Root motion for the next mover step (B1's warp and clip owners fill it).
     pub root: RootMotion,
     /// World position of the parent frame the `Transform` is relative to (unrotated,
-    /// unscaled): the host keeps it current, as for `sf_controller_bevy::Mover`.
+    /// unscaled): the host keeps it current, as for `ol_controller_bevy::Mover`.
     pub frame_origin: WorldPos,
     pub correction: RenderCorrection,
     pub correction_params: CorrectionParams,
@@ -288,7 +288,7 @@ pub struct ActionBody {
     /// A Warp move's start-tick feet: its root poses are relative to them.
     warp_anchor: Option<WorldPos>,
     /// A traversal's destination feet while it warps: if it is stopped before, the body is put in
-    /// the clear between its two ends ([`sf_controller::clear_of_walls`]).
+    /// the clear between its two ends ([`ol_controller::clear_of_walls`]).
     traversal_to: Option<WorldPos>,
     /// A Warp or Clip move's chain progress at the previous and current tick, beside `prev`/`curr`.
     warp_progress: Option<(f32, f32)>,
@@ -364,7 +364,7 @@ impl ActionBody {
     /// difference goes into the correction spring, so the drawn body glides instead of popping.
     pub fn reconcile(&mut self, loco: Locomotion) {
         let delta = self.loco.render_position().delta_f32(loco.render_position());
-        let yaw = sf_controller::wrap_angle(loco.motion.yaw - self.loco.motion.yaw);
+        let yaw = ol_controller::wrap_angle(loco.motion.yaw - self.loco.motion.yaw);
         self.correction.absorb(delta, yaw, &self.correction_params);
         self.loco = loco;
         let pose = TickPose::of(&self.loco);
@@ -378,7 +378,7 @@ impl ActionBody {
     /// after it.
     fn let_go(&mut self, from: WorldPos, probe: &dyn GroundProbe) {
         let Some(to) = self.traversal_to.take() else { return };
-        let Some(feet) = sf_controller::clear_of_walls(&self.params, self.loco.position, from, to, probe) else { return };
+        let Some(feet) = ol_controller::clear_of_walls(&self.params, self.loco.position, from, to, probe) else { return };
         let shift = self.loco.position.delta_f32(feet);
         self.correction.absorb(shift, 0.0, &self.correction_params);
         self.loco.position = feet;
@@ -406,7 +406,7 @@ impl ActionBody {
     }
 
     /// A Warp move's start-tick feet in the world, `None` off a Warp move: its plan's positions
-    /// ([`sf_action::WarpState`], root poses, grip targets) are offsets from it, world axes.
+    /// ([`ol_action::WarpState`], root poses, grip targets) are offsets from it, world axes.
     pub fn warp_anchor(&self) -> Option<WorldPos> {
         self.warp_anchor
     }
@@ -487,11 +487,11 @@ fn step_actions<G: GroundProbe + Resource>(
             handed_back: hand_back.is_some_and(|mut h| std::mem::take(&mut h.0)),
             load: load.map_or(LoadClass::Light, |l| l.0),
             variant: variant.and_then(|v| v.0),
-            limit: limit.map_or_else(sf_action::MoveLimit::default, |l| l.0),
+            limit: limit.map_or_else(ol_action::MoveLimit::default, |l| l.0),
             wall: ground.as_ref().filter(|_| wants_wall(c, body)).and_then(|g| sense_wall(&mut probes, &**g, body)),
             low_ceiling: c.params.freerun.enabled && c.output.body_height.is_some() && ground.as_ref().is_some_and(|g| sense_low_ceiling(&mut probes, &**g, body)),
         };
-        sf_action::step(&ctx, &mut c.state, &c.command, &sense, &mut c.output);
+        ol_action::step(&ctx, &mut c.state, &c.command, &sense, &mut c.output);
         log_traversal_press(&rules.rules, &c.command, obstacle.as_ref(), &c.output);
     }
 }
@@ -521,7 +521,7 @@ fn sense_low_ceiling(probes: &mut ContextProbes, ground: &dyn GroundProbe, body:
     let params = ContextParams::from_mover(&body.params);
     let mut out = [None];
     let query = ContextQuery::Ceiling { height: body.params.height };
-    probes.run(&[ContextRequest { feet: body.loco.position, dir: sf_controller::forward(body.loco.motion.yaw), params: &params, query }], ground, &mut out);
+    probes.run(&[ContextRequest { feet: body.loco.position, dir: ol_controller::forward(body.loco.motion.yaw), params: &params, query }], ground, &mut out);
     out[0].is_some()
 }
 
@@ -543,7 +543,7 @@ fn swim_sense(body: &ActionBody) -> Option<SwimSense> {
 const SAME_FACE_COS: f32 = 0.985;
 
 /// The context probe's obstacle ahead along the stick (else the facing), as the chooser reads it.
-/// The chooser gates the stick's angle to the face it finds (`sf_action` traversal input cone).
+/// The chooser gates the stick's angle to the face it finds (`ol_action` traversal input cone).
 ///
 /// A face found at an angle is probed again square-on (along its inward normal from the feet),
 /// and that hit is used when it finds the same face: the lip directly ahead of the body, where a
@@ -556,7 +556,7 @@ fn sense_obstacle(probes: &mut ContextProbes, ground: &dyn GroundProbe, body: &A
     let dir = if stick.length_squared() > 1e-4 {
         Vec3::new(stick.x, 0.0, stick.y).normalize()
     } else {
-        sf_controller::forward(body.loco.motion.yaw)
+        ol_controller::forward(body.loco.motion.yaw)
     };
     let params = ContextParams::from_mover(&body.params);
     let query = ContextQuery::ObstacleAhead { range: OBSTACLE_RANGE_M };
@@ -659,12 +659,12 @@ fn place_warped(body: &mut ActionBody, warp: &WarpOutput, started: bool, dt: f32
 fn clip_root(loco: &Locomotion, clip: &ClipOutput) -> RootMotion {
     let yaw0 = loco.motion.yaw;
     let translation = Quat::from_rotation_y(-yaw0) * Vec3::new(clip.delta.x, 0.0, clip.delta.z);
-    let yaw = sf_controller::wrap_angle(clip.yaw - yaw0);
+    let yaw = ol_controller::wrap_angle(clip.yaw - yaw0);
     RootMotion { delta: RootDelta { translation, yaw, tilt: Vec2::ZERO }, drive_weight: 1.0, traversal: false }
 }
 
 /// Standing or walking bodies another mover owns (townspeople, animals): an [`ActionBody`] doesn't walk through them
-/// ([`sf_controller::block_by`]), it slides round. The host fills the list before [`ActionSystems::Move`], every tick, with
+/// ([`ol_controller::block_by`]), it slides round. The host fills the list before [`ActionSystems::Move`], every tick, with
 /// the bodies of the space the action bodies are in.
 /// Who starts the list anew does it in [`ListOthers`]; who adds to it goes after that set.
 #[derive(Resource, Clone, Debug, Default)]
@@ -775,8 +775,8 @@ fn move_bodies<G: GroundProbe + Resource>(
 }
 
 /// Actor-vs-actor blocking after the mover step (physics.md "Controller": characters aren't in
-/// the world casts, `sf_physics_bevy::GROUND_LAYERS`): overlapping capsules are separated by
-/// whoever walked or root-moved into the other ([`sf_controller::separate_moved`]), and the
+/// the world casts, `ol_physics_bevy::GROUND_LAYERS`): overlapping capsules are separated by
+/// whoever walked or root-moved into the other ([`ol_controller::separate_moved`]), and the
 /// corrected body loses its velocity into the other, as the mover's wall slide does. Warped and
 /// no-clip bodies don't take part.
 fn block_actors(bodies: &mut [(&ActionCharacter, Mut<'_, ActionBody>, Option<&NoClip>)], solid: &[(usize, WorldPos)]) {
@@ -787,7 +787,7 @@ fn block_actors(bodies: &mut [(&ActionCharacter, Mut<'_, ActionBody>, Option<&No
     let radii: Vec<f32> = solid.iter().map(|&(i, _)| bodies[i].1.params.radius).collect();
     let moved: Vec<Vec3> = solid.iter().zip(&positions).map(|(&(_, before), &after)| before.delta_f32(after)).collect();
     let mut out = vec![Vec3::ZERO; solid.len()];
-    sf_controller::separate_moved(&positions, &radii, &moved, &mut out);
+    ol_controller::separate_moved(&positions, &radii, &moved, &mut out);
     for (&(i, _), fix) in solid.iter().zip(out) {
         move_back(&mut bodies[i].1.loco, fix);
     }
@@ -799,7 +799,7 @@ fn block_by_others(bodies: &mut [(&ActionCharacter, Mut<'_, ActionBody>, Option<
         let body = &mut *bodies[i].1;
         for other in others {
             let loco = &mut body.loco;
-            let fix = sf_controller::block_by(loco.position, body.params.radius, before.delta_f32(loco.position), other.position, other.radius);
+            let fix = ol_controller::block_by(loco.position, body.params.radius, before.delta_f32(loco.position), other.position, other.radius);
             move_back(loco, fix);
         }
     }

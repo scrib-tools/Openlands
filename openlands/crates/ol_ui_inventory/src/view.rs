@@ -4,8 +4,8 @@
 use std::collections::{HashMap, HashSet};
 
 use serde::{Deserialize, Serialize};
-use sf_rpg::{Holder, Loadout, RecordId, RpgEvent, SlotTable, StackId};
-use sf_ui::{
+use ol_rpg::{Holder, Loadout, RecordId, RpgEvent, SlotTable, StackId};
+use ol_ui::{
     ListFilter, ListFrame, ListModel, SortSpec, UiValue, VirtualList,
     records::{ColumnDef, SortKind, ValueSource},
 };

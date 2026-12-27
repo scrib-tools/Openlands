@@ -3,19 +3,19 @@
 # waits until the machine is free, copies the current dev build into a private folder (so rebuilds can't
 # replace or lock it, and no agent closes it), then starts it fullscreen, detached.
 #
-#   bash bevyrrowind/tools/owner_launch.sh scene level-flat-slopes
-#   bash bevyrrowind/tools/owner_launch.sh view "Seyda Neen, Census and Excise Office" --hour 12
+#   bash scrib/tools/owner_launch.sh scene level-flat-slopes
+#   bash scrib/tools/owner_launch.sh view "Seyda Neen, Census and Excise Office" --hour 12
 #
 # Free means all of:
 #   - no build from any project (no rustc.exe; no cargo.exe other than `cargo run`/`cargo dev`, as cargo_turn.sh);
-#   - no game window already open (bevyrrowind.exe from any folder): one owner window at a time;
+#   - no game window already open (scrib.exe from any folder): one owner window at a time;
 #   - the owner isn't in something critical: no fullscreen window in the foreground (game, video, slides),
 #     no call or recording app running a session (Zoom meeting, OBS) and none of Teams/Webex/Skype focused.
 #   - no other session is launching right now: a machine-wide lock (`$TEMP/bw-owner-launch.lock`, an atomic mkdir)
 #     is held from this check until the game window is up, so two sessions in the same minute can't both pass
 #     (2026-11-22, BG-69). A lock whose holder died is cleared.
 # Prints what it waits for, once per reason. `OWNER_LAUNCH_NO_WAIT=1` checks once and exits 3 if busy.
-# The dev build must exist (`cargo build -p bevyrrowind --features dev`); this script never builds.
+# The dev build must exist (`cargo build -p scrib --features dev`); this script never builds.
 # Muted by default (owner 2026-11-12): the game gets `--mute` (master bus silent for that run, saved volumes
 # untouched) unless the check is about audio or the whole game; pass `--sound` (anywhere; the script consumes it)
 # to keep sound, e.g. `owner_launch.sh --sound scene <name>`.
@@ -25,7 +25,7 @@
 #      nothing. Paste it to the owner first: what was built, what to do, the questions.
 #   2. `owner_launch.sh scene <name>` launches. It returns as soon as the window is up, whatever the caller does with
 #      its output (the game never inherits the caller's pipes), and records the run in `$TEMP/bw-owner-latest`.
-#   3. `node bevyrrowind/tools/owner_watch.mjs --follow` in the background: the run's timeline (kit actions, game
+#   3. `node scrib/tools/owner_watch.mjs --follow` in the background: the run's timeline (kit actions, game
 #      events, warnings), ending when the owner closes the window; `owner_watch.mjs` alone = the timeline so far.
 set -u
 # `--sound` is ours, not the game's: drop it and skip the default `--mute`.
@@ -40,12 +40,12 @@ case "${kept[0]:-}" in scene|view) [ "$sound" = 1 ] || kept+=("--mute") ;; esac
 # A real place looked at by the owner: the letter keys for weather and clock work there as in a test scene (BG-394).
 [ "${kept[0]:-}" != view ] || kept+=("--set" "mw.dev.letter_keys=true")
 set -- "${kept[@]}"
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"   # bevyrrowind/, the game's working dir
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"   # scrib/, the game's working dir
 # The build of the checkout this script runs from (the workspace `target`; here a junction to its own build folder,
 # main tree or `worktree.sh` checkout), so a worktree launches its own build, never main's.
 TARGET="$ROOT/../target/debug"
 # `--release` (ours, consumed like `--sound`): the release build instead, for honest perf numbers (F3 panel checks);
-# it must exist (`cargo build --release -p bevyrrowind`).
+# it must exist (`cargo build --release -p scrib`).
 [ "$release" = 1 ] && TARGET="$ROOT/../target/release"
 # `--profiling` (ours): the profiling build (release + debug info, the exe perf suites measure, DLSS if built with it).
 [ "$profiling" = 1 ] && TARGET="$ROOT/../target/profiling"
@@ -58,10 +58,10 @@ build_busy() {
         | awk '{ s = ""; for (i = 1; i <= NF; i++) if ($i !~ /^[-+]/) { s = $i; break } print s }' \
         | grep -qvxE 'run|dev'
 }
-# A game window = a bevyrrowind.exe that isn't a headless subcommand (an agent's `bake`, `info`, ...).
+# A game window = a scrib.exe that isn't a headless subcommand (an agent's `bake`, `info`, ...).
 game_open() {
-    tasklist 2>/dev/null | grep -qiE '^bevyrrowind\.exe' || return 1
-    powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='bevyrrowind.exe'\" | ForEach-Object { \$_.CommandLine }" 2>/dev/null \
+    tasklist 2>/dev/null | grep -qiE '^scrib\.exe' || return 1
+    powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='scrib.exe'\" | ForEach-Object { \$_.CommandLine }" 2>/dev/null \
         | tr -d '\r' | grep -qvE '[[:space:]](bake|info|mods|census|clip-preview --export)([[:space:]]|$)'
 }
 # Prints a reason when the owner looks busy, nothing otherwise.
@@ -130,12 +130,12 @@ while :; do
     note "$why"; sleep 15
 done
 
-[ -f "$TARGET/bevyrrowind.exe" ] || { echo "owner_launch: no build at $TARGET"; exit 2; }
+[ -f "$TARGET/scrib.exe" ] || { echo "owner_launch: no build at $TARGET"; exit 2; }
 # Seconds in the name: two launches in one minute (a relaunch) never share a folder (the exe there may be running).
 dir="$TEMP/bw-owner-$(date +%Y-%m-%d-%H%M%S)"
 mkdir -p "$dir"
-cp "$TARGET/bevyrrowind.exe" "$dir/" || exit 2
-dylib="$(grep -ao 'bevy_dylib-[0-9a-f]\{16\}' "$TARGET/bevyrrowind.exe" | head -1)"
+cp "$TARGET/scrib.exe" "$dir/" || exit 2
+dylib="$(grep -ao 'bevy_dylib-[0-9a-f]\{16\}' "$TARGET/scrib.exe" | head -1)"
 [ -n "$dylib" ] && cp "$TARGET/deps/$dylib.dll" "$dir/"
 cp "$(rustc --print sysroot)"/bin/std-*.dll "$dir/" 2>/dev/null
 [ -d "$TARGET/dlss" ] && cp -r "$TARGET/dlss" "$dir/"
@@ -144,14 +144,14 @@ log="$dir/last.log"
 # on disk was an older .sfmesh format than the build). A no-op when the store is current (~2 s); a stale store is
 # rebaked, which the scene needs anyway. A failed bake means no launch. The caller's env passes through.
 echo "owner_launch: checking the bake (no-op when current)"
-if ! ( cd "$ROOT" && "$dir/bevyrrowind.exe" bake ) > "$dir/bake.log" 2>&1; then
+if ! ( cd "$ROOT" && "$dir/scrib.exe" bake ) > "$dir/bake.log" 2>&1; then
     echo "owner_launch: bake failed, not launching (log $(cygpath -w "$dir/bake.log"))"
     tail -5 "$dir/bake.log"
     exit 4
 fi
 # The command the owner can rerun, then the launch itself, detached so this script returns.
 args=""; for a in "$@"; do args="$args \"$a\""; done
-printf '@echo off\r\ncd /d "%s"\r\n"%%~dp0bevyrrowind.exe"%s > "%%~dp0last.log" 2>&1\r\n' "$(cygpath -w "$ROOT")" "$args" > "$dir/run.cmd"
+printf '@echo off\r\ncd /d "%s"\r\n"%%~dp0scrib.exe"%s > "%%~dp0last.log" 2>&1\r\n' "$(cygpath -w "$ROOT")" "$args" > "$dir/run.cmd"
 # No handle of ours reaches the game: a caller that pipes this script (`| tail`) would otherwise wait until the owner
 # closes the window (2026-12-03: two launch calls looked stuck, were cancelled, and both scenes opened).
 cmd //c start "" "$(cygpath -w "$dir/run.cmd")" </dev/null >/dev/null 2>&1
@@ -160,7 +160,7 @@ printf '%s\n%s\n' "$(cygpath -w "$dir")" "$*" > "$TEMP/bw-owner-latest"
 for _ in $(seq 1 30); do game_open && break; sleep 2; done
 drop_lock
 echo "owner_launch: started $* from $(cygpath -w "$dir") (log $(cygpath -w "$log"))"
-echo "owner_launch: watch it: node bevyrrowind/tools/owner_watch.mjs --follow (in the background; ends when the window closes)"
+echo "owner_launch: watch it: node scrib/tools/owner_watch.mjs --follow (in the background; ends when the window closes)"
 if [ "${1:-}" = scene ] && ! node "$(dirname "$0")/owner_brief.mjs" "$2" --all > /dev/null 2>&1; then
-    echo "owner_launch: WARNING: scene $2 names a game key as a test key (node bevyrrowind/tools/owner_brief.mjs $2 --all)"
+    echo "owner_launch: WARNING: scene $2 names a game key as a test key (node scrib/tools/owner_brief.mjs $2 --all)"
 fi

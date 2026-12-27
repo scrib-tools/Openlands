@@ -1,5 +1,5 @@
 //! Far sun-cascade hold (ROADMAP 1.22 F3): the hold decision and the padded
-//! cascade fit, Bevy-free. The Bevy glue (`sf_sky_bevy::cascade_hold`) writes
+//! cascade fit, Bevy-free. The Bevy glue (`ol_sky_bevy::cascade_hold`) writes
 //! the held fit back into Bevy's `Cascades` and skips the held cascade's
 //! shadow pass.
 //!
@@ -50,7 +50,7 @@
 //! put at the camera, and only the shadows' real motion and about one texel a second remain.
 
 use glam::{Mat4, Quat, Vec2, Vec3, Vec3A, Vec3Swizzles, Vec4};
-use sf_tunables::{AnyDef, Def, Effect, FeatureSwitch, Group, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Effect, FeatureSwitch, Group, Source, Unit, def};
 
 /// `shadow.sun.hold.movers` (F7, BG-78): a moving or animated caster that can shadow a held
 /// cascade's slice redraws it that frame ([`CascadeHoldConfig::movers`]).

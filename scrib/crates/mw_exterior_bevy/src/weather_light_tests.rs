@@ -12,10 +12,10 @@ use bevy::window::ExitCondition;
 use bevy::winit::WinitPlugin;
 use mw_environment_bevy::weather::WeatherSetup;
 use mw_weather::{MwWeather, WeatherType};
-use sf_records::{RecordDb, RecordId};
-use sf_sky_bevy::sf_sky::SkySettings;
-use sf_sky_bevy::{CurrentSky, ExposureCut, ExposureReadout, GameClock, SkyCamera, SkyPlugin};
-use sf_weather_bevy::{WeatherPlugin, WeatherSite};
+use ol_records::{RecordDb, RecordId};
+use ol_sky_bevy::ol_sky::SkySettings;
+use ol_sky_bevy::{CurrentSky, ExposureCut, ExposureReadout, GameClock, SkyCamera, SkyPlugin};
+use ol_weather_bevy::{WeatherPlugin, WeatherSite};
 
 /// The region whose climate [`WeatherSetup`] falls back to.
 const REGION: &str = "Bitter Coast Region";
@@ -30,7 +30,7 @@ fn records() -> RecordDb {
     db.define(esm, RecordId::new(REGION), region).expect("one region");
     let source = MwWeather::build(&db, None).define_into(&mut db, &[esm]).expect("weather records");
     let patches = mw_base::GAME.text(mw_weather::EXTRA_PRESET_RECORDS);
-    let applied = sf_records::apply_record_file(&mut db, source, &patches, sf_records::RecordFormat::Ron).expect("the shipped patches");
+    let applied = ol_records::apply_record_file(&mut db, source, &patches, ol_records::RecordFormat::Ron).expect("the shipped patches");
     assert!(applied.errors.is_empty(), "{:?}", applied.errors);
     db
 }
@@ -39,7 +39,7 @@ fn records() -> RecordDb {
 fn patch(db: &mut RecordDb, ty: WeatherType, set: &str) {
     let source = db.add_source("patch", &[]);
     let file = format!("[patch(kind: \"weather.preset\", id: \"{}\", set: {{ {set} }})]", ty.preset_id());
-    let applied = sf_records::apply_record_file(db, source, &file, sf_records::RecordFormat::Ron).expect("a record file");
+    let applied = ol_records::apply_record_file(db, source, &file, ol_records::RecordFormat::Ron).expect("a record file");
     assert!(applied.errors.is_empty(), "{:?}", applied.errors);
 }
 
@@ -71,9 +71,9 @@ fn lab(ty: WeatherType, hour: f64, edit: impl FnOnce(&mut RecordDb)) -> Lab {
             .disable::<WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
             .disable::<PipelinedRenderingPlugin>(),
     )
-    .add_plugins((AutoExposurePlugin, sf_tunables_bevy::TunablesPlugin, SkyPlugin { settings, clock, ..default() }))
-    .add_plugins((WeatherPlugin { book: weather.book, state: weather.state }, sf_wind_bevy::WindPlugin::default(), sf_weather_bevy::sf_precip_bevy::PrecipPlugin))
-    .add_plugins(sf_atmos_bevy::CloudsPlugin { settings: crate::exterior::cloud_settings(0.0), fog: default(), seed: 0x5EED_C10D })
+    .add_plugins((AutoExposurePlugin, ol_tunables_bevy::TunablesPlugin, SkyPlugin { settings, clock, ..default() }))
+    .add_plugins((WeatherPlugin { book: weather.book, state: weather.state }, ol_wind_bevy::WindPlugin::default(), ol_weather_bevy::ol_precip_bevy::PrecipPlugin))
+    .add_plugins(ol_atmos_bevy::CloudsPlugin { settings: crate::exterior::cloud_settings(0.0), fog: default(), seed: 0x5EED_C10D })
     .insert_resource(WeatherSite { climates: [(climate, 1.0)].into_iter().collect(), altitude: 0.0 })
     .add_systems(Update, crate::exterior::cloud_shadow_light);
     let target = app.world_mut().resource_mut::<Assets<Image>>().add(Image::new_target_texture(320, 180, TextureFormat::Rgba8UnormSrgb, None));
@@ -87,7 +87,7 @@ fn lab(ty: WeatherType, hour: f64, edit: impl FnOnce(&mut RecordDb)) -> Lab {
         app.world_mut().spawn((Mesh3d(house.clone()), MeshMaterial3d(wall.clone()), Transform::from_xyz(angle.sin() * away, 6.0, angle.cos() * away)));
     }
     // The game's own exposure values.
-    let _other_systems = mw_environment_bevy::shadow_tunables::apply_mod_records(&mut app.world_mut().resource_mut::<sf_tunables_bevy::Tunables>(), mw_environment_bevy::shadow_tunables::base_records());
+    let _other_systems = mw_environment_bevy::shadow_tunables::apply_mod_records(&mut app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>(), mw_environment_bevy::shadow_tunables::base_records());
     app.finish();
     app.cleanup();
     Lab { app, target, cold: true, camera_ev100: 0.0 }
@@ -102,7 +102,7 @@ impl Lab {
 
     fn nits_at(&mut self, height: f32, pitch: f32, yaw: f32) -> f32 {
         let at = Transform::from_xyz(0.0, height, 0.0).with_rotation(Quat::from_euler(EulerRot::YXZ, yaw.to_radians(), pitch.to_radians(), 0.0));
-        let camera = self.app.world_mut().spawn((SkyCamera::default(), sf_atmos_bevy::CloudCamera, RenderTarget::Image(self.target.clone().into()), Msaa::Off, at)).id();
+        let camera = self.app.world_mut().spawn((SkyCamera::default(), ol_atmos_bevy::CloudCamera, RenderTarget::Image(self.target.clone().into()), Msaa::Off, at)).id();
         let start = Instant::now();
         let mut frames = 0;
         let settle = Duration::from_millis(if std::mem::take(&mut self.cold) { 4000 } else { 1200 });
@@ -149,12 +149,12 @@ fn print_weather_light() {
     for ty in [WeatherType::Clear, WeatherType::Overcast, WeatherType::Rain, WeatherType::Thunderstorm, WeatherType::Ashstorm, WeatherType::Blight, WeatherType::Blizzard] {
         let mut lab = lab(ty, 12.0, |db| patch(db, ty, "\"sky.fog_light\": 1.0"));
         let drawn = lab.street_ev100();
-        lab.app.world_mut().resource_mut::<sf_weather_bevy::sf_precip_bevy::Precip>().enabled = false;
+        lab.app.world_mut().resource_mut::<ol_weather_bevy::ol_precip_bevy::Precip>().enabled = false;
         let dry = lab.street_ev100();
         let (deck, ground) = (lab.nits(35.0, 0.0), lab.nits(-60.0, 0.0));
-        lab.app.world_mut().resource_mut::<sf_atmos_bevy::Fog>().view_ambient = 0.0;
+        lab.app.world_mut().resource_mut::<ol_atmos_bevy::Fog>().view_ambient = 0.0;
         let unlit = lab.street_ev100();
-        lab.app.world_mut().resource_mut::<sf_atmos_bevy::Fog>().enabled = false;
+        lab.app.world_mut().resource_mut::<ol_atmos_bevy::Fog>().enabled = false;
         let bare = lab.street_ev100();
         let sky = lab.app.world().resource::<CurrentSky>().0;
         println!("| {ty:?} | {drawn:.2} | {dry:.2} | {unlit:.2} | {bare:.2} | {deck:.0} | {ground:.0} | {:.0} | {:.0} |", sky.sun.illuminance, sky.cloud_ambient);
@@ -169,7 +169,7 @@ fn print_fog_light() {
     println!("| weather | deck nits, no fog | fog nits | without the deck's light | the sun's alone | from above EV100 | no fog |");
     println!("|---|---|---|---|---|---|---|");
     for ty in [WeatherType::Overcast, WeatherType::Rain, WeatherType::Thunderstorm, WeatherType::Ashstorm, WeatherType::Blizzard] {
-        let thick = |lab: &mut Lab, on: bool| lab.app.world_mut().resource_mut::<sf_weather_bevy::WeatherOverrides>().fog_scale = on.then_some(2000.0);
+        let thick = |lab: &mut Lab, on: bool| lab.app.world_mut().resource_mut::<ol_weather_bevy::WeatherOverrides>().fog_scale = on.then_some(2000.0);
         let mut sun_only = lab(ty, 12.0, |db| patch(db, ty, "\"fog.ambient\": 0.0"));
         thick(&mut sun_only, true);
         let sun = sun_only.nits(0.0, 0.0).midpoint(sun_only.nits(0.0, 180.0));
@@ -178,9 +178,9 @@ fn print_fog_light() {
         let above = lab.nits_at(35.0, -30.0, 0.0).log2() + 3.0;
         thick(&mut lab, true);
         let fog = lab.nits(0.0, 0.0).midpoint(lab.nits(0.0, 180.0));
-        lab.app.world_mut().resource_mut::<sf_atmos_bevy::Fog>().view_ambient = 0.0;
+        lab.app.world_mut().resource_mut::<ol_atmos_bevy::Fog>().view_ambient = 0.0;
         let unlit = lab.nits(0.0, 0.0).midpoint(lab.nits(0.0, 180.0));
-        lab.app.world_mut().resource_mut::<sf_atmos_bevy::Fog>().enabled = false;
+        lab.app.world_mut().resource_mut::<ol_atmos_bevy::Fog>().enabled = false;
         thick(&mut lab, false);
         let (deck, bare) = (lab.nits(35.0, 0.0), lab.nits_at(35.0, -30.0, 0.0).log2() + 3.0);
         println!("| {ty:?} | {deck:.0} | {fog:.0} | {unlit:.0} | {sun:.0} | {above:.2} | {bare:.2} |");

@@ -1,8 +1,8 @@
 //! B1 (action.md): `Progress` montages follow the supplied chain time over a slot chain, and the
-//! chain warp ([`sf_anim::WarpPlan`]) lands a two-clip chain on its target.
+//! chain warp ([`ol_anim::WarpPlan`]) lands a two-clip chain on its target.
 
 use super::*;
-use sf_anim::{RootChain, RootPath, RootPose, WarpPlan, WarpProfile};
+use ol_anim::{RootChain, RootPath, RootPose, WarpPlan, WarpProfile};
 
 /// A slot over an idle, with the `ledge` warp target the traversal clips' windows name.
 const LEDGE: &str = r#"(
@@ -140,7 +140,7 @@ fn chain_warps_land_on_the_target_and_refuse_above_the_ratio() {
                 }
             }
             let err = (end.position - target.position).length();
-            let yaw_err = sf_anim::angle_between(Quat::from_rotation_y(end.yaw), Quat::from_rotation_y(target.yaw)).to_degrees();
+            let yaw_err = ol_anim::angle_between(Quat::from_rotation_y(end.yaw), Quat::from_rotation_y(target.yaw)).to_degrees();
             assert!(err <= 0.02 && yaw_err <= 2.0, "{hz} Hz {profile:?}: {err} m, {yaw_err} deg");
             let mid = share(f32::midpoint(w0, w1));
             match profile {

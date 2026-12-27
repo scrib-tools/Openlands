@@ -1,21 +1,21 @@
 //! `MAP1b` headless tests (map.md "Slices"): a fixed-tick app over a synthetic layer, as
-//! `sf_save_bevy`'s tests drive theirs (`SfSavePlugin`, then `run_schedule(FixedUpdate)`). Made-up
+//! `ol_save_bevy`'s tests drive theirs (`OlSavePlugin`, then `run_schedule(FixedUpdate)`). Made-up
 //! names; no game data.
 
 use std::path::{Path, PathBuf};
 
 use bevy_ecs::message::Messages;
 use glam::Vec2;
-use sf_ids::PlayerId;
-use sf_map::{
+use ol_ids::PlayerId;
+use ol_map::{
     DiscoverRule, LocKey, MapBook, MapCommand, MapError, MapLayer, MapLayerId, MapParams, MapPlace, MapSave, NewPin, PinId, PinOp,
     PlaceFilter, PlaceKind, Rect2, SAVE_VERSION, CompassRule,
 };
-use sf_records::RecordId;
-use sf_save_bevy::sf_save::{FileKind, SaveFile, SaveWriter, SectionFlags, SectionKey, encode};
-use sf_save_bevy::sections::key;
-use sf_save_bevy::{LoadDone, LoadError, LoadRequest, SaveConfig, SaveDone, SaveRequest, SfSavePlugin};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_records::RecordId;
+use ol_save_bevy::ol_save::{FileKind, SaveFile, SaveWriter, SectionFlags, SectionKey, encode};
+use ol_save_bevy::sections::key;
+use ol_save_bevy::{LoadDone, LoadError, LoadRequest, SaveConfig, SaveDone, SaveRequest, OlSavePlugin};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use crate::*;
 
@@ -77,7 +77,7 @@ fn book() -> MapBook {
 fn app(root: &Path) -> App {
     let mut app = App::new();
     let config = SaveConfig { root: root.to_owned(), background: false, ..SaveConfig::default() };
-    app.add_plugins((TunablesPlugin, SfSavePlugin { config }, MapPlugin)).insert_resource(MapBookRes(book()));
+    app.add_plugins((TunablesPlugin, OlSavePlugin { config }, MapPlugin)).insert_resource(MapBookRes(book()));
     app.add_save_section_for_tests();
     app.update(); // the tunable binds
     app
@@ -89,7 +89,7 @@ trait AddSection {
 
 impl AddSection for App {
     fn add_save_section_for_tests(&mut self) {
-        use sf_save_bevy::SaveSections;
+        use ol_save_bevy::SaveSections;
         self.world_mut().resource_mut::<SaveSections>().add(map_section());
     }
 }

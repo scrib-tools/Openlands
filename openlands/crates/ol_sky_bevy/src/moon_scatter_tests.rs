@@ -12,7 +12,7 @@ use bevy_light::{DirectionalLight, DirectionalLightTexture};
 use bevy_light::atmosphere::ScatteringMedium;
 use bevy_pbr::{DirectionalLightAtmosphereScatter, ExtractedDirectionalLight, atmosphere_scatter_ratio};
 use bevy_transform::components::GlobalTransform;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use crate::lamp_cache_render_tests::RenderExtract;
 use crate::*;
@@ -88,7 +88,7 @@ fn the_moon_scatter_follows_its_tunable() {
     assert_eq!(moon(&mut app), 1.0);
 }
 
-/// A weather's breaks (`sf_sky::Weather::sun_breaks`): the sun's light carries the whole beam and scatters the deck's
+/// A weather's breaks (`ol_sky::Weather::sun_breaks`): the sun's light carries the whole beam and scatters the deck's
 /// share, but only while the cloud shadow map shades it; without one the land keeps what the deck leaves.
 #[test]
 fn a_break_needs_the_cloud_shadow_map() {

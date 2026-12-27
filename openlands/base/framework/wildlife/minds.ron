@@ -1,4 +1,4 @@
-// What a herd does, for the planner of `sf_ai` (`sf_wildlife::mind`). A kind names one of the compound tasks as its `mind`.
+// What a herd does, for the planner of `ol_ai` (`ol_wildlife::mind`). A kind names one of the compound tasks as its `mind`.
 // The highest method whose conditions hold wins. One more mind needs: one more compound task and its methods here.
 //
 // Conditions (bits): afraid (something it fears came near, or it was struck and is no match), provoked (somebody stayed after its

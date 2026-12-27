@@ -2,17 +2,17 @@
 //! directive, the NPC picks an offer of the area around it, performs it and picks again. The room of [`super`]: chair A 2 m
 //! east of home, chair B 4 m west.
 
-use sf_ai::place::{Area, PlaceKinds};
-use sf_ai::schedule::resolve;
-use sf_ai::{DoNear, Doing, PlaceRef, ResolvedSchedule, ScheduleDef, ScheduleRules, doing_of};
-use sf_ai_bevy::AiSchedules;
-use sf_calendar::{Calendar, CalendarView};
-use sf_interaction_bevy::sf_interaction::life::FactValue;
+use ol_ai::place::{Area, PlaceKinds};
+use ol_ai::schedule::resolve;
+use ol_ai::{DoNear, Doing, PlaceRef, ResolvedSchedule, ScheduleDef, ScheduleRules, doing_of};
+use ol_ai_bevy::AiSchedules;
+use ol_calendar::{Calendar, CalendarView};
+use ol_interaction_bevy::ol_interaction::life::FactValue;
 use tes3::esp::Npc;
 
 use super::*;
 use crate::doing::ActorFacts;
-use sf_people_bevy::doing::LifePlaces;
+use ol_people_bevy::doing::LifePlaces;
 
 /// Sitting, standing about, and sitting by a cup (which this room has no cup near enough a chair for).
 const THINGS: &str = r#"[
@@ -49,7 +49,7 @@ fn toil(app: &mut App, radius_m: f32, offers: &str) {
             define(kind: "sf.ai.place", id: "net_loft", value: (offers: {{{offers}}}))]"#
     );
     let mut db = RecordDb::new();
-    sf_ai::register_schedule_kinds(&mut db).unwrap();
+    ol_ai::register_schedule_kinds(&mut db).unwrap();
     let src = db.add_source("t", &[]);
     let outcome = apply_record_file(&mut db, src, &records, RecordFormat::Ron).unwrap();
     assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
@@ -131,7 +131,7 @@ fn far_off(app: &mut App) -> Entity {
     let npc = sitter(app, 1, Vec3::new(-1.0, 0.0, 1.0));
     toil(app, 15.0, r#""pace": (activity: "t.pace", for: ["toil"], stay_min: (10.0, 10.0))"#);
     let mut places = app.world_mut().resource_mut::<LifePlaces>();
-    places.areas = sf_ai::place::Areas::default();
+    places.areas = ol_ai::place::Areas::default();
     let there = Location::new(nav_ws(), home().offset(Vec3::X * 14.0));
     places.areas.insert(Area { id: RecordId::new("t.quay"), kind: RecordId::new("net_loft"), at: there, reach_m: 3.0 });
     app.insert_resource(GameClock::new(at(9, 0), 60.0)).add_systems(bevy_app::First, |time: Res<Time<Virtual>>, mut clock: ResMut<GameClock>| {
@@ -167,7 +167,7 @@ fn the_stay_is_counted_from_when_the_body_is_in_place() {
 fn a_way_too_long_is_given_up() {
     let (mut app, _) = room(PACE);
     let npc = far_off(&mut app);
-    tune(&mut app, &sf_interaction_bevy::ACTIVITY_WAY_MAX_S, 2.0);
+    tune(&mut app, &ol_interaction_bevy::ACTIVITY_WAY_MAX_S, 2.0);
     assert!(until(&mut app, 8, |app| !results(app).is_empty()), "{:?} {:?}", doing(&app, npc), choice(&app, 1));
     assert!(matches!(results(&app).as_slice(), [Ok(Outcome::Failed(_))]), "{:?}", results(&app));
     app.update();
@@ -351,7 +351,7 @@ fn the_shipped_offers_can_be_played() {
         for (name, o) in offers {
             let record = uses.life().activities.get(&o.activity).unwrap_or_else(|| panic!("{place}/{name}: no {}", o.activity));
             let Some(animator) = &animator else { continue };
-            let row = |stand_ins| sf_people_bevy::doing::plays(uses.table(), uses.life(), record, stand_ins, animator);
+            let row = |stand_ins| ol_people_bevy::doing::plays(uses.table(), uses.life(), record, stand_ins, animator);
             assert!(row(true).playable, "{place}/{name}");
             println!("{place}/{name}: {}, without a clip {:?}", o.activity, row(true).missing);
         }
@@ -392,17 +392,17 @@ fn the_shipped_stand_in_work_runs_and_ends_clean() {
 /// no stand-in at all, one after another, and leaves clean. Printed: which it played in 40 s.
 #[test]
 fn the_shipped_standing_activities_play_their_clips() {
-    use sf_interaction_bevy::sf_interaction::life::Do;
+    use ol_interaction_bevy::ol_interaction::life::Do;
     let Some(asset) = humanoid() else { return };
     for id in ["rest.warm_hands", "rest.watch", "rest.take_the_air", "rest.tipsy", "rest.kneel_inspect"] {
         let (mut app, _) = room(&mw_base::GAME.text("records/mannerisms.ron"));
-        app.add_plugins(SfAnimPlugin);
+        app.add_plugins(OlAnimPlugin);
         set_stand_ins(&mut app, false);
         let npc = spawn_npc(&mut app, NPC, Vec3::new(0.0, 0.0, 3.0), asset.clone());
         super::super::mannerism_tests::light(&mut app, "light_pitfire00", 900, Vec3::new(-2.0, 0.0, 3.0));
         let uses = app.world().resource::<ObjectUseData>();
         let record = uses.life().activities[&RecordId::new(id)].clone();
-        let row = sf_people_bevy::doing::plays(uses.table(), uses.life(), &record, false, &Animator::new(asset.clone()));
+        let row = ol_people_bevy::doing::plays(uses.table(), uses.life(), &record, false, &Animator::new(asset.clone()));
         assert!(row.playable && row.missing.is_empty(), "{id}: {:?} (a bake without them?)", row.missing);
         let named: BTreeSet<String> = record.entries.iter().filter_map(|e| if let Do::Play(m) = &e.what { Some(m.id.as_str().to_owned()) } else { None }).collect();
         toil(&mut app, 3.0, &format!(r#""x": (activity: "{id}", for: ["toil"])"#));

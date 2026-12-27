@@ -5,8 +5,8 @@ use std::path::Path;
 use std::sync::Mutex;
 use std::sync::mpsc::{Receiver, Sender, channel};
 
-use sf_save::{ReadSeek, SaveMode, SlotDir};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_save::{ReadSeek, SaveMode, SlotDir};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use super::*;
 use crate::tests::{Party, app, drain, new_character, new_game, save, wire, yard};

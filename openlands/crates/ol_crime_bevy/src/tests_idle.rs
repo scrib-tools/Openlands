@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::change_detection::Tick;
 use bevy_ecs::prelude::*;
-use sf_ids::PlayerId;
+use ol_ids::PlayerId;
 
 use crate::tests_reports::{GUARD, app, jur, place_in, steal_by, tick};
 use crate::{ArrestRequest, CrimeConcerns, CrimeDecayClock, CrimePlayer, CrimeView, JailRequest, LockAction, LockRequest, ObjectBroken, OffenceAttempted};
@@ -36,7 +36,7 @@ fn ran(app: &mut App, ticks: usize) -> Vec<String> {
     let before = runs(app);
     (0..ticks).for_each(|_| tick(app));
     let after = runs(app);
-    println!("sf_crime_bevy FixedUpdate: {} systems", after.len());
+    println!("ol_crime_bevy FixedUpdate: {} systems", after.len());
     after.iter().filter(|(n, t)| before[*n] != **t).map(|(n, _)| n.clone()).collect()
 }
 
@@ -45,7 +45,7 @@ fn quiet() -> App {
     let mut app = app(vec![(GUARD, 1.0)]);
     app.world_mut().resource_mut::<CrimeView>().bounties.clear();
     let place = place_in("a");
-    let player = CrimePlayer { id: PlayerId::HOST, key: sf_ids::PlayerKey(1), handle: sf_script_bevy::PLAYER, exterior: place.pos, place };
+    let player = CrimePlayer { id: PlayerId::HOST, key: ol_ids::PlayerKey(1), handle: ol_script_bevy::PLAYER, exterior: place.pos, place };
     app.world_mut().resource_mut::<CrimeView>().players = vec![player];
     (0..5).for_each(|_| {
         app.update();
@@ -73,14 +73,14 @@ fn each_first_cause_after_a_rest_is_handled_on_its_tick() {
         (app, r)
     };
     let (_, r) = woke(|a| {
-        let action = LockAction::Force { object: sf_world::PlacementId(1), damage: 1 };
+        let action = LockAction::Force { object: ol_world::PlacementId(1), damage: 1 };
         a.world_mut().write_message(LockRequest { player: PlayerId::HOST, action });
     });
     has(&r, &["apply_locks"]);
     // A broken thing reaches the law too: the stage wakes for it.
     let (_, r) = woke(|a| {
-        let culprit = sf_interaction::UserKey::Player(sf_ids::PlayerKey(1));
-        a.world_mut().write_message(ObjectBroken { object: sf_world::PlacementId(1), culprit, value: 40 });
+        let culprit = ol_interaction::UserKey::Player(ol_ids::PlayerKey(1));
+        a.world_mut().write_message(ObjectBroken { object: ol_world::PlacementId(1), culprit, value: 40 });
     });
     has(&r, &["file_broken"]);
     let (_, r) = woke(|a| {

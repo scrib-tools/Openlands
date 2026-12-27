@@ -15,7 +15,7 @@
 
 use std::borrow::Cow;
 
-use sf_records::{RecordDb, RecordId};
+use ol_records::{RecordDb, RecordId};
 
 use crate::records::{BodyPart, CharacterRecipe, PartRef, Wearable};
 use crate::slots::{SlotId, SlotRegistry};

@@ -15,14 +15,14 @@ use bevy_ecs::prelude::*;
 use mw_interaction::breakable::draw;
 use mw_interaction::{LOOSE_STATE_OWNER, LooseItem, spill_draw};
 use mw_scripts_bevy::{ActivePlacement, ActivePlacements, LiveRoot};
-use sf_coords::WorldTransform;
-use sf_interaction_bevy::Destroyed;
-use sf_interaction_bevy::sf_interaction::{self, Tick};
-use sf_physics_bevy::ItemMotion;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{ActorKey, AttrValue, Holder, PlayerId};
-use sf_world::{Delta, IndexedPlacement, Partition, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, ResetClass, WorldspaceId};
-use sf_world_bevy::{ActivateCx, OverlayReset, PlacementSpawner, PlacementSpawners, SpawnCx, Streaming, StreamingConfig, WorldOverlay};
+use ol_coords::WorldTransform;
+use ol_interaction_bevy::Destroyed;
+use ol_interaction_bevy::ol_interaction::{self, Tick};
+use ol_physics_bevy::ItemMotion;
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{ActorKey, AttrValue, Holder, PlayerId};
+use ol_world::{Delta, IndexedPlacement, Partition, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, ResetClass, WorldspaceId};
+use ol_world_bevy::{ActivateCx, OverlayReset, PlacementSpawner, PlacementSpawners, SpawnCx, Streaming, StreamingConfig, WorldOverlay};
 use tes3::esp::{Container, FixedString, MiscItem, Weapon};
 
 use crate::breakable::{Removal, SpillHost, remove_broken};
@@ -82,7 +82,7 @@ fn app() -> (App, Arc<AtomicU32>, Entity, Entity) {
 
 /// One released break of `placement`'s first stage.
 fn broke(placement: PlacementId, removes: bool) -> Destroyed {
-    Destroyed(sf_interaction::Destroyed {
+    Destroyed(ol_interaction::Destroyed {
         tick: Tick(3),
         placement,
         stage: 0,
@@ -92,7 +92,7 @@ fn broke(placement: PlacementId, removes: bool) -> Destroyed {
         culprit: None,
         overkill: 0.0,
         removes,
-        kind: sf_interaction::DAMAGE_IMPACT,
+        kind: ol_interaction::DAMAGE_IMPACT,
     })
 }
 
@@ -125,7 +125,7 @@ fn a_removing_break_takes_a_live_container_out_once() {
 fn a_break_by_somebody_is_told_once_with_what_was_lost() {
     use crate::breakable::Broke;
     let mut app = spill_app();
-    let me = sf_interaction::UserKey::Player(mw_game_core::player::HOST_KEY);
+    let me = ol_interaction::UserKey::Player(mw_game_core::player::HOST_KEY);
     let mut b = broke(CRATE, true);
     (b.0.culprit, b.0.overkill) = (Some(me), 2.5);
     for _ in 0..2 {
@@ -187,7 +187,7 @@ fn static_app() -> (App, Arc<AtomicU32>, Entity) {
 fn a_broken_static_loses_its_body_and_overlay_place_whether_the_scene_or_an_entity_draws_it() {
     let (mut app, deactivated, root) = static_app();
     // Scene-drawn: the collider's hook once, the overlay removal; the hide finds no resident
-    // cell here (its true half is `sf_world_bevy`'s `hide_covered` test) and spawns nothing.
+    // cell here (its true half is `ol_world_bevy`'s `hide_covered` test) and spawns nothing.
     app.world_mut().write_message(broke(URN, true));
     app.world_mut().run_schedule(FixedUpdate);
     assert_eq!(deactivated.load(Ordering::Relaxed), 1);
@@ -254,7 +254,7 @@ fn spilled(app: &App) -> Vec<(String, LooseItem, Placement)> {
         .filter(|p| overlay.is_spawned(p.placement.id))
         .map(|p| {
             let id = p.placement.id;
-            assert_eq!(overlay.state(id, sf_physics_bevy::STATE_OWNER).and_then(ItemMotion::decode), Some(ItemMotion::DROPPED));
+            assert_eq!(overlay.state(id, ol_physics_bevy::STATE_OWNER).and_then(ItemMotion::decode), Some(ItemMotion::DROPPED));
             let loose = LooseItem::decode(overlay.state(id, LOOSE_STATE_OWNER).unwrap()).unwrap();
             (p.placement.base.id.as_str().to_owned(), loose, p.placement)
         })
@@ -280,7 +280,7 @@ fn an_ordinary_smash_spills_every_stack_whole_and_owned() {
         let d = WorldTransform::IDENTITY.pos.delta(p.transform.pos);
         assert!(d.x.hypot(d.z) <= 0.25 + 1e-6 && d.y >= 0.3 - 1e-6, "{item}: {d}");
     }
-    let whole = |count| LooseItem { count, owned: true, health: None, charge: None, extra: sf_rpg::Attrs::new() };
+    let whole = |count| LooseItem { count, owned: true, health: None, charge: None, extra: ol_rpg::Attrs::new() };
     let want = [("gold_001", whole(25)), ("iron_dagger", whole(1)), ("misc_bottle", whole(10))];
     assert_eq!(by_item(all), want.map(|(i, l)| (i.to_owned(), l)).to_vec());
 }
@@ -291,7 +291,7 @@ fn a_vaporising_hit_thins_the_stacks_wears_the_weapon_and_keeps_the_gold() {
     // Defaults: loss 0.9 at overkill 2.5 (10 bottles keep exactly 1); condition loss capped at
     // 0.75 of 400 = 300.
     break_with(&mut app, CRATE, 2.5);
-    let owned = |count, health| LooseItem { count, owned: true, health, charge: None, extra: sf_rpg::Attrs::new() };
+    let owned = |count, health| LooseItem { count, owned: true, health, charge: None, extra: ol_rpg::Attrs::new() };
     let mut want = vec![("gold_001".to_owned(), owned(25, None)), ("misc_bottle".to_owned(), owned(1, None))];
     // The single dagger (store index 2) is lost iff its draw is at least 1 - 0.9.
     if spill_draw(7, 2, draw::COUNT) < 0.1 {
@@ -366,7 +366,7 @@ fn a_break_neither_destroys_nor_clears_what_the_player_would_miss() {
         let state = &mut app.world_mut().resource_mut::<Rpg>().state;
         let key = ActorKey(CRATE.0);
         let store = &mut crate::inventory::container_store(state, &db, key, &id("contain_crate_01"), 1).loadout;
-        let mut engraved = sf_rpg::Attrs::new();
+        let mut engraved = ol_rpg::Attrs::new();
         engraved.set("made.engraving", AttrValue::Int(1));
         for (item, attrs) in [(id("misc_letter"), None), (id("misc_whistle"), None), (made.clone(), None), (id("misc_plate"), Some(engraved))] {
             store.add(item, 1, attrs.unwrap_or_default()).unwrap();
@@ -417,8 +417,8 @@ fn a_dropped_stack_is_in_the_bag_or_in_the_world_and_comes_back_whole() {
     let (bottle, dagger, health) = (RecordId::new("misc_bottle"), RecordId::new("iron_dagger"), RecordId::new(mw_rpg::ATTR_HEALTH));
     let (bottles, worn) = {
         let bag = &mut app.world_mut().resource_mut::<Rpg>().state.pc.loadout;
-        let attrs = sf_rpg::Attrs::new().with(mw_rpg::ATTR_HEALTH, AttrValue::Int(120));
-        (bag.add(bottle.clone(), 5, sf_rpg::Attrs::new()).unwrap(), bag.add(dagger.clone(), 1, attrs).unwrap())
+        let attrs = ol_rpg::Attrs::new().with(mw_rpg::ATTR_HEALTH, AttrValue::Int(120));
+        (bag.add(bottle.clone(), 5, ol_rpg::Attrs::new()).unwrap(), bag.add(dagger.clone(), 1, attrs).unwrap())
     };
     app.insert_resource(crate::item_drop::LooseMark {
         blob: "test.mark",
@@ -436,13 +436,13 @@ fn a_dropped_stack_is_in_the_bag_or_in_the_world_and_comes_back_whole() {
     let ids = [drop(&mut app, bottles, 3).unwrap(), drop(&mut app, worn, 1).unwrap()];
     let count = |app: &App, item| app.world().resource::<Rpg>().state.pc.loadout.count(item);
     assert_eq!((count(&app, &bottle), count(&app, &dagger)), (2, 0));
-    let lies = |count, health| LooseItem { count, owned: false, health, charge: None, extra: sf_rpg::Attrs::new() };
+    let lies = |count, health| LooseItem { count, owned: false, health, charge: None, extra: ol_rpg::Attrs::new() };
     let want = vec![("iron_dagger".to_owned(), lies(1, Some(120))), ("misc_bottle".to_owned(), lies(3, None))];
     assert_eq!(by_item(spilled(&app)), want);
     {
         let saved = app.world().resource::<WorldOverlay>().0.read().unwrap().clone();
         assert!(ids.iter().all(|id| saved.delta(*id).is_none()), "never cleared");
-        let loaded = sf_world::PlacementOverlay::from_bytes(&saved.to_bytes()).unwrap();
+        let loaded = ol_world::PlacementOverlay::from_bytes(&saved.to_bytes()).unwrap();
         *app.world().resource::<WorldOverlay>().0.write().unwrap() = loaded;
     }
     for (item, _, p) in spilled(&app) {
@@ -469,9 +469,9 @@ fn a_used_lockpick_spills_with_the_uses_it_has_left() {
     let src = db.add_source("test", &[]);
     let pick = RecordId::new("test_pick");
     db.define(src, pick.clone(), tes3::esp::Lockpick { id: "test_pick".into(), ..Default::default() }).unwrap();
-    let used = sf_rpg::Attrs::new().with(mw_rpg::ATTR_HEALTH, AttrValue::Int(3));
-    for (attrs, left) in [(used, Some(3)), (sf_rpg::Attrs::new(), None)] {
-        let mut bag = sf_rpg::Loadout::default();
+    let used = ol_rpg::Attrs::new().with(mw_rpg::ATTR_HEALTH, AttrValue::Int(3));
+    for (attrs, left) in [(used, Some(3)), (ol_rpg::Attrs::new(), None)] {
+        let mut bag = ol_rpg::Loadout::default();
         bag.add(pick.clone(), 1, attrs.clone()).unwrap();
         let params = mw_interaction::SpillParams { loss_max: 0.0, ..Default::default() };
         let spilled = crate::breakable::spill_stacks(&db, bag.inventory().stacks(), 1, 100.0, false, |_| false, &params);
@@ -487,8 +487,8 @@ fn a_used_lockpick_spills_with_the_uses_it_has_left() {
 fn a_filled_gem_keeps_its_soul_on_the_ground() {
     let mut app = spill_app();
     let (gem, soul) = (RecordId::new("misc_bottle"), AttrValue::Id(RecordId::new("made_up_rat")));
-    let filled = sf_rpg::Attrs::new().with(mw_rpg::ATTR_SOUL, soul.clone());
-    let mut chest = sf_rpg::CharacterRpg::default();
+    let filled = ol_rpg::Attrs::new().with(mw_rpg::ATTR_SOUL, soul.clone());
+    let mut chest = ol_rpg::CharacterRpg::default();
     chest.loadout.add(gem.clone(), 2, filled.clone().with(mw_rpg::ATTR_RESTOCK, AttrValue::Int(1))).unwrap();
     let mut rpg = app.world_mut().resource_mut::<Rpg>();
     rpg.state.inventories.insert(ActorKey(CRATE.0), chest);
@@ -497,7 +497,7 @@ fn a_filled_gem_keeps_its_soul_on_the_ground() {
     let dropped = crate::item_drop::drop_stack(app.world_mut(), gems, 3, &ws(), WorldTransform::IDENTITY).expect("it can lie in the world");
     break_with(&mut app, dropped, 0.0);
     let saved = app.world().resource::<WorldOverlay>().0.read().unwrap().to_bytes();
-    *app.world().resource::<WorldOverlay>().0.write().unwrap() = sf_world::PlacementOverlay::from_bytes(&saved).unwrap();
+    *app.world().resource::<WorldOverlay>().0.write().unwrap() = ol_world::PlacementOverlay::from_bytes(&saved).unwrap();
 
     let lies = spilled(&app);
     let mut piles: Vec<_> = lies.iter().map(|(i, l, _)| (i.as_str(), l.count, l.owned, l.extra.clone())).collect();
@@ -506,7 +506,7 @@ fn a_filled_gem_keeps_its_soul_on_the_ground() {
     for (item, _, p) in lies {
         app.insert_resource(mw_player_bevy::Focus {
             target: Some(mw_player_bevy::FocusTarget {
-                handle: sf_script_bevy::sf_script::Handle(p.id.0),
+                handle: ol_script_bevy::ol_script::Handle(p.id.0),
                 record: item.clone(),
                 name: "Gem".into(),
                 verb: None,
@@ -537,8 +537,8 @@ fn breaking_a_dropped_stack_destroys_one_piece_and_leaves_the_rest_whole() {
     let (bottle, dagger) = (RecordId::new("misc_bottle"), RecordId::new("iron_dagger"));
     let (bottles, daggers) = {
         let bag = &mut app.world_mut().resource_mut::<Rpg>().state.pc.loadout;
-        let attrs = sf_rpg::Attrs::new().with(mw_rpg::ATTR_HEALTH, AttrValue::Int(120));
-        (bag.add(bottle.clone(), 3, sf_rpg::Attrs::new()).unwrap(), bag.add(dagger.clone(), 2, attrs).unwrap())
+        let attrs = ol_rpg::Attrs::new().with(mw_rpg::ATTR_HEALTH, AttrValue::Int(120));
+        (bag.add(bottle.clone(), 3, ol_rpg::Attrs::new()).unwrap(), bag.add(dagger.clone(), 2, attrs).unwrap())
     };
     app.insert_resource(crate::item_drop::LooseMark {
         blob: "test.mark",
@@ -560,7 +560,7 @@ fn breaking_a_dropped_stack_destroys_one_piece_and_leaves_the_rest_whole() {
     break_with(&mut app, a, 0.0);
     break_with(&mut app, b, 0.0);
     let all = by_item(spilled(&app));
-    let lies = |count, health| LooseItem { count, owned: false, health, charge: None, extra: sf_rpg::Attrs::new() };
+    let lies = |count, health| LooseItem { count, owned: false, health, charge: None, extra: ol_rpg::Attrs::new() };
     assert_eq!(all, vec![("iron_dagger".to_owned(), lies(1, Some(120))), ("misc_bottle".to_owned(), lies(2, None))]);
     let overlay = app.world().resource::<WorldOverlay>().0.read().unwrap();
     assert!(overlay.placed(a).is_none() && overlay.placed(b).is_none(), "the broken placements are gone");
@@ -586,8 +586,8 @@ fn an_item_without_a_model_is_not_dropped() {
     let mut app = spill_app();
     let bag = &mut app.world_mut().resource_mut::<Rpg>().state.pc.loadout;
     let (bottles, ghosts) = (
-        bag.add(RecordId::new("misc_bottle"), 1, sf_rpg::Attrs::new()).unwrap(),
-        bag.add(RecordId::new("misc_ghost"), 1, sf_rpg::Attrs::new()).unwrap(),
+        bag.add(RecordId::new("misc_bottle"), 1, ol_rpg::Attrs::new()).unwrap(),
+        bag.add(RecordId::new("misc_ghost"), 1, ol_rpg::Attrs::new()).unwrap(),
     );
     assert!(!crate::item_drop::stack_has_no_model(app.world(), bottles));
     assert!(crate::item_drop::stack_has_no_model(app.world(), ghosts));

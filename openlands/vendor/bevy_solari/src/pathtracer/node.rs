@@ -81,7 +81,7 @@ pub fn pathtracer(
 
     let (Some(pipeline), Some(scene_bind_group), Some(viewport), Some(view_uniforms_binding)) = (
         pipeline_cache.get_compute_pipeline(pathtracer_pipelines.pipeline),
-        scene_bindings.lit_bind_group(), // superfargoth patch: skip lightless scenes, as before
+        scene_bindings.lit_bind_group(), // openlands patch: skip lightless scenes, as before
         camera.physical_viewport_size,
         view_uniforms.uniforms.binding(),
     ) else {

@@ -3,7 +3,7 @@
 //! the sun behind cloud.
 //!
 //! ```sh
-//! cargo run --release -p sf_atmos_bevy --example clouds -- [--preset fair] [--time 12]
+//! cargo run --release -p ol_atmos_bevy --example clouds -- [--preset fair] [--time 12]
 //!     [--view sky|sun|shadow|up] [--scale 1] [--wind 1] [--fog 0] [--screenshot out.png] [--frames 150]
 //!     [--split clear,storm] [--per-ray] [--far-fog <visibility m>] [--no-far] [--size 2560x1440]
 //! ```
@@ -26,12 +26,12 @@ use bevy::post_process::bloom::Bloom;
 use bevy::prelude::*;
 use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy::window::WindowResolution;
-use sf_atmos_bevy::sf_atmos::{fog, CloudPreset, CloudSettings, FogLayer, FogSettings};
-use sf_atmos_bevy::{CloudCamera, CloudShadowLight, CloudWeatherMap, Clouds, CloudsPlugin, FroxelFogExt, FroxelFogMaterial, FroxelVolume};
+use ol_atmos_bevy::ol_atmos::{fog, CloudPreset, CloudSettings, FogLayer, FogSettings};
+use ol_atmos_bevy::{CloudCamera, CloudShadowLight, CloudWeatherMap, Clouds, CloudsPlugin, FroxelFogExt, FroxelFogMaterial, FroxelVolume};
 use bevy::math::DVec2;
-use sf_weather::{ClimateIx, ClimateRaster, ClimateRow, MAP_SIZE, WeatherMap, row};
-use sf_sky_bevy::sf_sky::{RenderPath, SkySettings};
-use sf_sky_bevy::{CurrentSky, GameClock, SkyCamera, SkyPlugin, SunLight};
+use ol_weather::{ClimateIx, ClimateRaster, ClimateRow, MAP_SIZE, WeatherMap, row};
+use ol_sky_bevy::ol_sky::{RenderPath, SkySettings};
+use ol_sky_bevy::{CurrentSky, GameClock, SkyCamera, SkyPlugin, SunLight};
 
 #[derive(Resource, Clone)]
 struct Args {
@@ -117,7 +117,7 @@ fn main() {
     App::new()
         .add_plugins(DefaultPlugins.set(WindowPlugin {
             primary_window: Some(Window {
-                title: "sf_atmos clouds".into(),
+                title: "ol_atmos clouds".into(),
                 resolution: WindowResolution::new(args.size.0, args.size.1).with_scale_factor_override(1.0),
                 ..default()
             }),

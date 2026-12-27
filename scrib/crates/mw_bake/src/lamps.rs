@@ -1,11 +1,11 @@
-//! Lamp emitters (`mw.lamp.emitters`, BG-119; `superfargoth/docs/specs/local-shadows.md` §3.7).
+//! Lamp emitters (`mw.lamp.emitters`, BG-119; `openlands/docs/specs/local-shadows.md` §3.7).
 //!
 //! One product (subject [`SUBJECT`]): for every lamp model (the mesh of a `LIGH` record), where its
 //! light shines from and which of its nodes are its *enclosure* (the glowing part: flame, glass,
 //! shade, and whatever sits inside it), keyed by model path. The game reads it at spawn
 //! (`mw_assets::lights`): the light goes to [`LampEmitter::light_at`] when the model has no
 //! authored `AttachLight` node, and only the enclosure is left out of the light's own shadow (the
-//! holder, bracket and chain cast it; framework input `sf_sky_bevy::LampEnclosure`).
+//! holder, bracket and chain cast it; framework input `ol_sky_bevy::LampEnclosure`).
 //!
 //! **Detection** ([`detect`]): the glowing geometry is every visible mesh whose surface glows as the
 //! asset layer draws it ([`mw_nif::glows`]: an emissive color or glow map, or unlit emissive vertex
@@ -18,7 +18,7 @@
 //! the root and its whole model as the enclosure (the arm before BG-119).
 //!
 //! **Overrides** (data, as the detection can miss): [`OVERRIDES_BUILTIN_PATH`] (shipped,
-//! `bevyrrowind/base/bake/lamp_emitters.ron`, a VFS file a mod can replace) under the mod-provided VFS file [`OVERRIDES_PATH`] (same format; a mod's
+//! `scrib/base/bake/lamp_emitters.ron`, a VFS file a mod can replace) under the mod-provided VFS file [`OVERRIDES_PATH`] (same format; a mod's
 //! entry replaces the builtin one for its model). An entry names the emitter node (its subtree is
 //! the enclosure, the light at its meshes' middle, or its origin without meshes) and/or an offset
 //! added to the light position. Both files are plan inputs: editing one re-bakes.
@@ -31,8 +31,8 @@ use std::time::{Duration, Instant};
 use mw_nif::glam::{Affine3A, Vec3};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
-use sf_bake::{BakeError, Baker, PlanCx, ProductKey, RunCx, Step};
-use sf_records::RecordDb;
+use ol_bake::{BakeError, Baker, PlanCx, ProductKey, RunCx, Step};
+use ol_records::RecordDb;
 
 /// The step id.
 pub const LAMP_EMITTERS: &str = "mw.lamp.emitters";
@@ -40,7 +40,7 @@ pub const LAMP_EMITTERS: &str = "mw.lamp.emitters";
 pub const SUBJECT: &str = "all";
 /// The mod override file in the VFS ([`Overrides`] in RON).
 pub const OVERRIDES_PATH: &str = "scrib/lamp_emitters.ron";
-/// The shipped overrides in the VFS (`bevyrrowind/base/bake/lamp_emitters.ron`; a mod's layer of the same path replaces it).
+/// The shipped overrides in the VFS (`scrib/base/bake/lamp_emitters.ron`; a mod's layer of the same path replaces it).
 pub const OVERRIDES_BUILTIN_PATH: &str = "bake/lamp_emitters.ron";
 /// [`OVERRIDES_BUILTIN_PATH`]'s shipped text, for tests and viewers (read from the game's base folder at run time).
 pub static OVERRIDES_BUILTIN: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| mw_base::GAME.text(OVERRIDES_BUILTIN_PATH));
@@ -243,7 +243,7 @@ pub fn decode_lamp_emitters(bytes: &[u8]) -> Result<LampEmitters, postcard::Erro
 }
 
 /// The baked product, if the profile has it.
-pub fn load_lamp_emitters(store: &sf_bake::Store, manifest: &sf_bake::Manifest) -> Option<LampEmitters> {
+pub fn load_lamp_emitters(store: &ol_bake::Store, manifest: &ol_bake::Manifest) -> Option<LampEmitters> {
     let digest = manifest.get(LAMP_EMITTERS, SUBJECT)?;
     decode_lamp_emitters(&store.get(&digest).ok()?).ok()
 }

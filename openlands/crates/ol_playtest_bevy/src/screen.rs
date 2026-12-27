@@ -6,9 +6,9 @@ use bevy_input_focus::InputFocus;
 use bevy_text::TextSpan;
 use bevy_ui::prelude::{ImageNode, Text};
 use bevy_ui::{Display, FlexDirection, InteractionDisabled, Node};
-use sf_playtest::{Line, Row, Screen, What};
-use sf_ui_bevy::{ScreenStackRes, UiFocusable, UiScreenRoot};
-use sf_ui_screens::hud::HudParts;
+use ol_playtest::{Line, Row, Screen, What};
+use ol_ui_bevy::{ScreenStackRes, UiFocusable, UiScreenRoot};
+use ol_ui_screens::hud::HudParts;
 
 use crate::Playtest;
 

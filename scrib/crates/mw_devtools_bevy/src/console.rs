@@ -1,15 +1,15 @@
 //! The dev console in the interactive viewer (`view` and `scene`, never in screenshot or
-//! benchmark runs; ROADMAP 1.13, superfargoth `docs/specs/console.md`). The backquote key
+//! benchmark runs; ROADMAP 1.13, openlands `docs/specs/console.md`). The backquote key
 //! (the one left of 1, physical: `²` on AZERTY) opens it; F1 stays the A/B help.
 //!
 //! - GTAO, contact shadows and bloom are the quality tunables (tunables slices T4, T5a; spec
-//!   `superfargoth/docs/specs/tunables.md`): `render.ssao.quality off|low|medium|high|ultra`,
+//!   `openlands/docs/specs/tunables.md`): `render.ssao.quality off|low|medium|high|ultra`,
 //!   `shadow.contact on|off`, `shadow.contact.length_m` / `shadow.contact.thickness_m` (SH-16
 //!   diagnosis: `shadow.contact.length_m 3` makes any working march obvious), `render.bloom on|off`
 //!   and `render.bloom.intensity`, all live. `off ssao` / `on ssao` / `flip ssao` and the same for
 //!   `contactshadows` set them at the console layer (`on` gives back the level's value, or Bevy's
 //!   default when the level has none).
-//! - `render.gi` (on/off variable): the dynamic probe GI (`sf_sky_bevy::GiEnabled`), live:
+//! - `render.gi` (on/off variable): the dynamic probe GI (`ol_sky_bevy::GiEnabled`), live:
 //!   off stops tracing and showing the volume (today's ambient draws), on re-traces it. Starts
 //!   on where the GI runs; a run without it (`--off gi`, Low/Medium, the ray-traced path, an
 //!   exterior start, no ray-tracing GPU) can't turn it on.
@@ -18,7 +18,7 @@
 //!   Intensity"; `ambient_scale`: the flat ambient kept inside the volume). They show the live
 //!   volume's values; a typed value also applies to the volumes later re-fits spawn.
 //! - `terrain.reflectance` (float, 0..1, Bevy scale: F0 = 0.16 x r²): the ground's reflectance
-//!   (`sf_terrain_bevy::TerrainSettings::reflectance`), live (RO-16 veil fix 1). Starts as the
+//!   (`ol_terrain_bevy::TerrainSettings::reflectance`), live (RO-16 veil fix 1). Starts as the
 //!   terrain's value; wet ground still mixes toward water's from it.
 //! - `on <name>` / `off <name>` / `flip <name>`: `ssao`, `contactshadows`, `gi` and the switches the A/B keys flip
 //!   ([`Switch`]: `sun_shadows`, `clouds`, ...). Any other `--off` part is decided at
@@ -29,7 +29,7 @@
 //! - `cast <spell>`: the player casts a spell or power through the host cast path
 //!   (`mw_rpg_bevy::cast::console_cast`; learns it first if unknown), touch entries on the
 //!   click-selected actor.
-//! - `exposure`: what the camera's exposure is made of now (`sf_sky_bevy::ExposureReadout`; the F1 sheet shows the same line).
+//! - `exposure`: what the camera's exposure is made of now (`ol_sky_bevy::ExposureReadout`; the F1 sheet shows the same line).
 
 use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
@@ -39,12 +39,12 @@ use bevy_time::prelude::*;
 use bevy_input::prelude::*;
 use bevy_ecs::system::SystemState;
 use bevy_enhanced_input::EnhancedInputSystems;
-use sf_character_bevy::CharacterPlacement;
-use sf_console_bevy::overlay::{ConsoleInputSystems, ConsoleKeys, ConsoleOverlayPlugin, ConsoleSelection};
-use sf_console_bevy::sf_console::{ArgKind, CommandSpec, Param, VarId, VarSpec, Vars};
-use sf_console_bevy::{ConsoleAppExt, ConsolePlugin, DevConsole, SetBy};
-use sf_tunables_bevy::sf_tunables::{Category, Effect, FeatureSwitch, OffValue};
-use sf_tunables_bevy::{Availability, FeatureSwitches, Tunables, TunablesAppExt};
+use ol_character_bevy::CharacterPlacement;
+use ol_console_bevy::overlay::{ConsoleInputSystems, ConsoleKeys, ConsoleOverlayPlugin, ConsoleSelection};
+use ol_console_bevy::ol_console::{ArgKind, CommandSpec, Param, VarId, VarSpec, Vars};
+use ol_console_bevy::{ConsoleAppExt, ConsolePlugin, DevConsole, SetBy};
+use ol_tunables_bevy::ol_tunables::{Category, Effect, FeatureSwitch, OffValue};
+use ol_tunables_bevy::{Availability, FeatureSwitches, Tunables, TunablesAppExt};
 
 use mw_game_core::exterior::ExteriorCamera;
 use mw_game_core::player::LocoAb;
@@ -65,7 +65,7 @@ const GI_INTENSITY_VAR: &str = "render.gi_intensity";
 const GI_AMBIENT_VAR: &str = "render.gi_ambient";
 /// Name of the terrain reflectance variable (`TerrainSettings::reflectance`).
 const TERRAIN_REFLECTANCE_VAR: &str = "terrain.reflectance";
-/// Why a run has no GI (`sf_sky_bevy::GiEnabled` absent).
+/// Why a run has no GI (`ol_sky_bevy::GiEnabled` absent).
 const GI_NOT_IN_RUN: &str = "not in this run (--off gi, Low/Medium preset, the ray-traced path, an exterior start or no ray-tracing GPU)";
 
 /// The console, its overlay on backquote, the `tex` texture viewer, the GI and terrain variables and the
@@ -78,7 +78,7 @@ impl Plugin for ConsoleWiring {
             app.add_plugins(ConsolePlugin);
         }
         // F1 is the A/B help (`live_ab.rs`): backquote only.
-        app.add_plugins((ConsoleOverlayPlugin, sf_texview_bevy::TexViewPlugin))
+        app.add_plugins((ConsoleOverlayPlugin, ol_texview_bevy::TexViewPlugin))
             .insert_resource(ConsoleKeys { toggle: vec![KeyCode::Backquote] });
         // The open console clears the keys before the player's actions read them (console.md "Overlay").
         app.configure_sets(
@@ -97,7 +97,7 @@ impl Plugin for ConsoleWiring {
 /// framework's console does are records ([`console_names`]).
 fn register_cheats(app: &mut App) {
     app.add_systems(Update, feed_no_clip_look);
-    sf_stats_bevy::add_god_command(app, sf_stats_bevy::sf_stats::StatOwner::Player(mw_game_core::player::HOST_KEY));
+    ol_stats_bevy::add_god_command(app, ol_stats_bevy::ol_stats::StatOwner::Player(mw_game_core::player::HOST_KEY));
     app.add_console_command(
         CommandSpec::new("togglecollision")
             .help("No-clip for the player (ToggleCollision): fly where the camera looks, through geometry, no gravity"),
@@ -154,8 +154,8 @@ fn register_cheats(app: &mut App) {
             "The camera's exposure now: the mode, what the meter reads, what the place expects and how far off it is,              the reference and the EV100 on screen (settings: exposure.*)",
         ),
         |inv| {
-            let mut cameras = inv.ctx.query::<&sf_sky_bevy::ExposureReadout>();
-            let lines: Vec<String> = cameras.iter(inv.ctx).map(sf_sky_bevy::ExposureReadout::describe).collect();
+            let mut cameras = inv.ctx.query::<&ol_sky_bevy::ExposureReadout>();
+            let lines: Vec<String> = cameras.iter(inv.ctx).map(ol_sky_bevy::ExposureReadout::describe).collect();
             if lines.is_empty() {
                 return Err("no camera in the world yet".into());
             }
@@ -209,29 +209,29 @@ fn parse_day(arg: &str) -> Result<DayMove, String> {
 
 /// Moves `clock` by `days` whole days of `day_ms`, keeping the time of day. Before the epoch it
 /// stops at day 0 at the same time of day and answers `true`; past the clock's range it errs.
-pub(crate) fn shift_days(clock: &mut sf_sky_bevy::GameClock, days: i64, day_ms: u64) -> Result<bool, String> {
+pub(crate) fn shift_days(clock: &mut ol_sky_bevy::GameClock, days: i64, day_ms: u64) -> Result<bool, String> {
     let day_ms = day_ms.max(1);
     let now = clock.now.0;
     let target = i128::from(now) + i128::from(days) * i128::from(day_ms);
     if target < 0 {
-        clock.now = sf_sky_bevy::GameInstant(now % day_ms);
+        clock.now = ol_sky_bevy::GameInstant(now % day_ms);
         return Ok(true);
     }
-    clock.now = sf_sky_bevy::GameInstant(u64::try_from(target).map_err(|_| format!("{days:+} days: past the clock's range"))?);
+    clock.now = ol_sky_bevy::GameInstant(u64::try_from(target).map_err(|_| format!("{days:+} days: past the clock's range"))?);
     Ok(false)
 }
 
 /// Puts `clock` on day `day` since the epoch, keeping the time of day.
-fn go_to_day(clock: &mut sf_sky_bevy::GameClock, day: u64, day_ms: u64) -> Result<(), String> {
+fn go_to_day(clock: &mut ol_sky_bevy::GameClock, day: u64, day_ms: u64) -> Result<(), String> {
     let day_ms = day_ms.max(1);
     let to = day.checked_mul(day_ms).and_then(|start| start.checked_add(clock.now.0 % day_ms));
-    clock.now = sf_sky_bevy::GameInstant(to.ok_or_else(|| format!("day {day}: past the clock's range"))?);
+    clock.now = ol_sky_bevy::GameInstant(to.ok_or_else(|| format!("day {day}: past the clock's range"))?);
     Ok(())
 }
 
 /// `instant` as a calendar date and time: `{weekday}, {d} {month} {yoe} {era}, {hh}:{mm}`, the
 /// weekday only when the calendar knows it, the absolute year when no era covers it.
-pub(crate) fn date_label(view: &sf_calendar::CalendarView, instant: sf_sky_bevy::GameInstant) -> String {
+pub(crate) fn date_label(view: &ol_calendar::CalendarView, instant: ol_sky_bevy::GameInstant) -> String {
     let date = view.date(instant);
     let weekday = if date.weekday.is_some() { "{weekday}, " } else { "" };
     let year = if date.era.is_some() { "{yoe} {era}" } else { "{year}" };
@@ -240,16 +240,16 @@ pub(crate) fn date_label(view: &sf_calendar::CalendarView, instant: sf_sky_bevy:
 
 /// `day`: shows or moves the game clock's date (the `CalendarView`'s day, else the sky's).
 fn day_command(world: &mut World, arg: &str) -> Result<String, String> {
-    use sf_sky_bevy::sf_ids::clock::{MS_PER_HOUR, MS_PER_MINUTE};
+    use ol_sky_bevy::ol_ids::clock::{MS_PER_HOUR, MS_PER_MINUTE};
     let wanted = parse_day(arg)?;
     let day_ms = world
-        .get_resource::<sf_calendar::CalendarView>()
-        .map(sf_calendar::CalendarView::day_ms)
-        .or_else(|| world.get_resource::<sf_sky_bevy::SkyConfig>().map(sf_sky_bevy::SkyConfig::day_ms))
+        .get_resource::<ol_calendar::CalendarView>()
+        .map(ol_calendar::CalendarView::day_ms)
+        .or_else(|| world.get_resource::<ol_sky_bevy::SkyConfig>().map(ol_sky_bevy::SkyConfig::day_ms))
         .ok_or("no calendar or sky in this run")?
         .max(1);
     let (now, clamped) = {
-        let mut clock = world.get_resource_mut::<sf_sky_bevy::GameClock>().ok_or("no game clock in this run")?;
+        let mut clock = world.get_resource_mut::<ol_sky_bevy::GameClock>().ok_or("no game clock in this run")?;
         let clamped = match wanted {
             DayMove::Show => false,
             DayMove::By(n) => shift_days(&mut clock, n, day_ms)?,
@@ -258,7 +258,7 @@ fn day_command(world: &mut World, arg: &str) -> Result<String, String> {
         (clock.now, clamped)
     };
     let day = now.0 / day_ms;
-    let label = if let Some(view) = world.get_resource::<sf_calendar::CalendarView>() {
+    let label = if let Some(view) = world.get_resource::<ol_calendar::CalendarView>() {
         format!("{} (day {day})", date_label(view, now))
     } else {
         let in_day = now.0 % day_ms;
@@ -271,27 +271,27 @@ fn day_command(world: &mut World, arg: &str) -> Result<String, String> {
     })
 }
 
-/// Flips [`sf_action_bevy::NoClip`] on the player body; off puts the body back on its feet.
+/// Flips [`ol_action_bevy::NoClip`] on the player body; off puts the body back on its feet.
 fn toggle_collision(world: &mut World) -> Result<&'static str, String> {
     let body = world
         .query_filtered::<Entity, With<mw_game_core::player::PlayerBody>>()
         .iter(world)
         .next()
         .ok_or("no player body (free camera: F11 for the player)")?;
-    if world.get::<sf_action_bevy::NoClip>(body).is_some() {
-        world.entity_mut(body).remove::<sf_action_bevy::NoClip>();
-        if let Some(mut b) = world.get_mut::<sf_action_bevy::ActionBody>(body) {
-            b.loco.mode = sf_controller::MoverMode::Ground;
+    if world.get::<ol_action_bevy::NoClip>(body).is_some() {
+        world.entity_mut(body).remove::<ol_action_bevy::NoClip>();
+        if let Some(mut b) = world.get_mut::<ol_action_bevy::ActionBody>(body) {
+            b.loco.mode = ol_controller::MoverMode::Ground;
         }
         Ok("collision on")
     } else {
-        world.entity_mut(body).insert(sf_action_bevy::NoClip { look: Vec3::NEG_Z });
+        world.entity_mut(body).insert(ol_action_bevy::NoClip { look: Vec3::NEG_Z });
         Ok("collision off (no-clip)")
     }
 }
 
 /// No-clip climbs along the view camera's forward.
-fn feed_no_clip_look(cams: Query<&GlobalTransform, With<mw_game_core::doors::DoorUser>>, mut bodies: Query<&mut sf_action_bevy::NoClip>) {
+fn feed_no_clip_look(cams: Query<&GlobalTransform, With<mw_game_core::doors::DoorUser>>, mut bodies: Query<&mut ol_action_bevy::NoClip>) {
     let Some(cam) = cams.iter().next() else { return };
     for mut no_clip in &mut bodies {
         no_clip.look = cam.forward().as_vec3();
@@ -299,8 +299,8 @@ fn feed_no_clip_look(cams: Query<&GlobalTransform, With<mw_game_core::doors::Doo
 }
 
 /// The arrival of the first link end into `cell` (an interior's worldspace is its cell id).
-fn cell_arrival<'a>(links: &'a [sf_world::DoorLink], cell: &str) -> Option<&'a sf_world::LinkEnd> {
-    links.iter().flat_map(sf_world::DoorLink::exits).map(|(_, to)| to).find(|to| to.worldspace.as_str().eq_ignore_ascii_case(cell))
+fn cell_arrival<'a>(links: &'a [ol_world::DoorLink], cell: &str) -> Option<&'a ol_world::LinkEnd> {
+    links.iter().flat_map(ol_world::DoorLink::exits).map(|(_, to)| to).find(|to| to.worldspace.as_str().eq_ignore_ascii_case(cell))
 }
 
 /// The exterior grid square `coc <name>` goes to. Port of `OpenMW` `WorldModel::findCell(std::string_view)`
@@ -309,7 +309,7 @@ fn cell_arrival<'a>(links: &'a [sf_world::DoorLink], cell: &str) -> Option<&'a s
 /// whose name matches (case-insensitive); a nameless cell answers to its region's name (the region
 /// id when that is empty), else to `sDefaultCellname`. Then grid coordinates: `x,y` as `OpenMW`,
 /// also `x y` here. The caller has already tried interiors (`OpenMW` tries them first too).
-fn exterior_grid(db: &sf_records::RecordDb, name: &str) -> Option<(i32, i32)> {
+fn exterior_grid(db: &ol_records::RecordDb, name: &str) -> Option<(i32, i32)> {
     use mw_world::place::cell_display_name;
     use tes3::esp::Cell;
     let named =
@@ -328,7 +328,7 @@ fn exterior_grid(db: &sf_records::RecordDb, name: &str) -> Option<(i32, i32)> {
 /// whichever is higher (`World::adjustPosition`, `worldimp.cpp:1237`, commit 4e718b50). The arrival
 /// gate (`mw_player_bevy::await_ground`) then puts the feet on what's there once collision is in.
 #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)] // half a cell; small grid indices
-fn exterior_arrival(db: &sf_records::RecordDb, grid: (i32, i32)) -> [f32; 3] {
+fn exterior_arrival(db: &ol_records::RecordDb, grid: (i32, i32)) -> [f32; 3] {
     let half = (mw_world::convert::CELL_UNITS / 2.0) as f32;
     let land = db.get::<tes3::esp::Landscape>(&mw_records::keys::exterior(grid)).map(mw_world::terrain::LandData::decode);
     let ground = land.map_or(0.0, |l| l.height_at(half, half)).max(0.0);
@@ -342,14 +342,14 @@ fn center_on_cell(world: &mut World, cell: &str) -> Result<String, String> {
     if cell.is_empty() {
         return Err("usage: coc \"<cell name>\" or coc <x> <y>".to_owned());
     }
-    if world.get_resource::<sf_world_bevy::FadeTransition>().is_some_and(sf_world_bevy::FadeTransition::is_active) {
+    if world.get_resource::<ol_world_bevy::FadeTransition>().is_some_and(ol_world_bevy::FadeTransition::is_active) {
         return Err("a travel is already under way".to_owned());
     }
     let eye = Vec3::Y * mw_game_core::doors::ARRIVAL_EYE_M;
-    let interior = world.get_resource::<sf_world_bevy::DoorLinks>().and_then(|links| {
+    let interior = world.get_resource::<ol_world_bevy::DoorLinks>().and_then(|links| {
         let to = cell_arrival(&links.0, cell)?;
         let text = format!("travel to {} at {:.1?}", to.worldspace.as_str(), to.arrival.pos.to_f64());
-        let at = sf_world::Location::new(to.worldspace.clone(), to.arrival.pos.offset(eye));
+        let at = ol_world::Location::new(to.worldspace.clone(), to.arrival.pos.offset(eye));
         Some((at, mw_doors_bevy::arrival_rotation(to.arrival.rotation), text))
     });
     let exterior = || {
@@ -358,25 +358,25 @@ fn center_on_cell(world: &mut World, cell: &str) -> Result<String, String> {
         let feet = exterior_arrival(db, grid);
         let text = format!("travel to exterior {},{} at {:.0?} (units)", grid.0, grid.1, feet);
         // Rotation zero faces north, as `OpenMW`'s.
-        Some((sf_world::Location::new(mw_world::ids::exterior(), mw_world::convert::world_pos(feet).offset(eye)), Quat::IDENTITY, text))
+        Some((ol_world::Location::new(mw_world::ids::exterior(), mw_world::convert::world_pos(feet).offset(eye)), Quat::IDENTITY, text))
     };
     let (to, rotation, text) = interior.or_else(exterior).ok_or_else(|| {
         format!("{cell}: no cell by that name (an interior with a door into it, an exterior cell or region, or grid x y)")
     })?;
-    let travel = sf_world_bevy::StartTravel { traveler: Entity::PLACEHOLDER, to, rotation, reload: false, party: false };
+    let travel = ol_world_bevy::StartTravel { traveler: Entity::PLACEHOLDER, to, rotation, reload: false, party: false };
     let cam = world
         .query_filtered::<Entity, With<mw_game_core::doors::DoorUser>>()
         .iter(world)
         .next()
         .ok_or("no traveler camera in this run")?;
-    world.write_message(sf_world_bevy::StartTravel { traveler: cam, ..travel }).ok_or("door travel isn't running")?;
+    world.write_message(ol_world_bevy::StartTravel { traveler: cam, ..travel }).ok_or("door travel isn't running")?;
     Ok(text)
 }
 
-/// The names for commands in `db` (`sf.console.alias` records: `bevyrrowind/base/records/console_aliases.ron`, any mod's), for
-/// [`sf_console_bevy::set_console_aliases`].
-pub fn console_names(db: &sf_records::RecordDb) -> Vec<(String, String)> {
-    use sf_console_bevy::sf_console::AliasRecord;
+/// The names for commands in `db` (`sf.console.alias` records: `scrib/base/records/console_aliases.ron`, any mod's), for
+/// [`ol_console_bevy::set_console_aliases`].
+pub fn console_names(db: &ol_records::RecordDb) -> Vec<(String, String)> {
+    use ol_console_bevy::ol_console::AliasRecord;
     db.iter::<AliasRecord>().map(|(id, record)| (id.as_str().to_owned(), record.runs.clone())).collect()
 }
 
@@ -422,14 +422,14 @@ fn mwscript_names() -> Vec<String> {
 
 /// The GI and terrain variables, their systems and the `on`/`off`/`flip` commands (needs
 /// [`ConsolePlugin`] and [`LiveAb`]; `ssao` and `contactshadows` need the quality tunables,
-/// `sf_sky_bevy::ShadowQualityPlugin`).
+/// `ol_sky_bevy::ShadowQualityPlugin`).
 fn register(app: &mut App) {
     // tunables: not in the catalog (console switch, starts as the live scene's value: a stored one would be overwritten)
     let gi =app.add_console_var(VarSpec::bool(GI_VAR, false).help(
-        "Dynamic probe GI (sf_gi_bevy), live; starts on where the GI runs (High/Ultra raster, interior start), off and fixed without it (--off gi)",
+        "Dynamic probe GI (ol_gi_bevy), live; starts on where the GI runs (High/Ultra raster, interior start), off and fixed without it (--off gi)",
     ));
     app.add_feature_switch(&GI_SWITCH);
-    let gain = sf_gi_bevy::GiVolume::default();
+    let gain = ol_gi_bevy::GiVolume::default();
     let gi_intensity = app.add_console_var(
         // tunables: not in the catalog (console switch, starts as the live scene's value: a stored one would be overwritten)
         VarSpec::float(GI_INTENSITY_VAR, f64::from(gain.intensity))
@@ -444,7 +444,7 @@ fn register(app: &mut App) {
     );
     let reflectance = app.add_console_var(
         // tunables: not in the catalog (console switch, starts as the live scene's value: a stored one would be overwritten)
-        VarSpec::float(TERRAIN_REFLECTANCE_VAR, f64::from(sf_terrain_bevy::DEFAULT_REFLECTANCE))
+        VarSpec::float(TERRAIN_REFLECTANCE_VAR, f64::from(ol_terrain_bevy::DEFAULT_REFLECTANCE))
             .float_range(0.0, 1.0)
             .help("Terrain reflectance, Bevy scale (F0 = 0.16 x r^2; 0.5 = F0 0.04, 0 = no specular), live; wet ground still mixes toward water; starts as the terrain's (RO-16: try 0.2-0.4)"),
     );
@@ -498,17 +498,17 @@ struct GiVar {
     applied: Option<u64>,
 }
 
-/// Seeds `render.gi` from `sf_sky_bevy::GiEnabled` (absent: the GI isn't in this run, the
-/// variable stays off), then sets the resource when the variable changes: `sf_gi_bevy` drops
+/// Seeds `render.gi` from `ol_sky_bevy::GiEnabled` (absent: the GI isn't in this run, the
+/// variable stays off), then sets the resource when the variable changes: `ol_gi_bevy` drops
 /// the volumes' textures (nothing traced or shown) and re-traces them when it comes back.
 /// A value typed before the seed wins, as for the camera variables.
 #[allow(clippy::needless_pass_by_value)]
-fn apply_gi(mut tunables: ResMut<Tunables>, mut state: ResMut<GiVar>, enabled: Option<ResMut<sf_sky_bevy::GiEnabled>>, switches: Option<ResMut<FeatureSwitches>>) {
+fn apply_gi(mut tunables: ResMut<Tunables>, mut state: ResMut<GiVar>, enabled: Option<ResMut<ol_sky_bevy::GiEnabled>>, switches: Option<ResMut<FeatureSwitches>>) {
     let Some(mut enabled) = enabled else {
         if state.applied.is_none() {
             let _ = tunables.set_by(state.var, false.into(), SetBy::CommandLine);
             state.applied = Some(tunables.var(state.var).generation());
-            // `sf_gi_bevy` decides at build: no `GiEnabled` now is none this run (FS-2d).
+            // `ol_gi_bevy` decides at build: no `GiEnabled` now is none this run (FS-2d).
             if let Some(mut switches) = switches
                 && switches.state(&tunables, GI_VAR).is_some_and(|s| matches!(s.availability, Availability::Available))
             {
@@ -539,7 +539,7 @@ struct GiGain {
 /// Keeps the GI gain variables and the `GiVolume`s in step. A variable not typed in the
 /// console follows the volumes the game spawns (seeded from each new one, as the camera
 /// variables are); one typed in the console ([`SetBy::Console`]) wins on every volume, the
-/// ones a re-fit or door travel spawns later included. `sf_gi_bevy` rewrites the volume's
+/// ones a re-fit or door travel spawns later included. `ol_gi_bevy` rewrites the volume's
 /// uniform when the values change (no re-trace). A run without the GI says so when one is typed.
 #[allow(clippy::needless_pass_by_value)]
 #[expect(clippy::cast_possible_truncation, reason = "console floats are f64; the component is f32")]
@@ -547,8 +547,8 @@ fn apply_gi_gain(
     mut console: ResMut<DevConsole>,
     mut tunables: ResMut<Tunables>,
     mut state: ResMut<GiGain>,
-    enabled: Option<Res<sf_sky_bevy::GiEnabled>>,
-    mut volumes: Query<&mut sf_gi_bevy::GiVolume>,
+    enabled: Option<Res<ol_sky_bevy::GiEnabled>>,
+    mut volumes: Query<&mut ol_gi_bevy::GiVolume>,
 ) {
     let (intensity, ambient) = (state.intensity, state.ambient);
     if enabled.is_none() {
@@ -597,12 +597,12 @@ struct TerrainReflectance {
     reported: Option<u64>,
 }
 
-/// Seeds `terrain.reflectance` from `sf_terrain_bevy::TerrainSettings` once it exists (a value
+/// Seeds `terrain.reflectance` from `ol_terrain_bevy::TerrainSettings` once it exists (a value
 /// typed earlier wins), then writes a typed value into the settings, which the terrain uploads
 /// to its shader every frame (RO-16 veil fix 1). Without terrain, a typed value says so.
 #[allow(clippy::needless_pass_by_value)]
 #[expect(clippy::cast_possible_truncation, reason = "console floats are f64; the setting is f32")]
-fn apply_terrain_reflectance(mut console: ResMut<DevConsole>, mut tunables: ResMut<Tunables>, mut state: ResMut<TerrainReflectance>, settings: Option<ResMut<sf_terrain_bevy::TerrainSettings>>) {
+fn apply_terrain_reflectance(mut console: ResMut<DevConsole>, mut tunables: ResMut<Tunables>, mut state: ResMut<TerrainReflectance>, settings: Option<ResMut<ol_terrain_bevy::TerrainSettings>>) {
     let Some(mut settings) = settings else {
         let generation = tunables.var(state.var).generation();
         if state.reported.is_some_and(|seen| seen != generation) {
@@ -633,7 +633,7 @@ fn apply_terrain_reflectance(mut console: ResMut<DevConsole>, mut tunables: ResM
 /// keeps the camera's `AmbientLight` at 0 rather than removing it (without it the interior's
 /// global ambient would apply); on hands it back to the sky, which rewrites it the next frame.
 fn set_sky_ambient(world: &mut World, on: Option<bool>) -> Result<String, String> {
-    let mut cameras = world.query_filtered::<(&mut sf_sky_bevy::SkyCamera, Option<&mut bevy_light::AmbientLight>), With<ExteriorCamera>>();
+    let mut cameras = world.query_filtered::<(&mut ol_sky_bevy::SkyCamera, Option<&mut bevy_light::AmbientLight>), With<ExteriorCamera>>();
     let mut text = None;
     for (mut sky, ambient) in cameras.iter_mut(world) {
         let v = on.unwrap_or(!sky.ambient);
@@ -649,7 +649,7 @@ fn set_sky_ambient(world: &mut World, on: Option<bool>) -> Result<String, String
 /// `rain_slant_cap` (WE-8): the precipitation's capped, smoothed lean vs the frame's raw wind.
 fn set_rain_slant_cap(world: &mut World, on: Option<bool>) -> Result<String, String> {
     let mut lean = world
-        .get_resource_mut::<sf_weather_bevy::PrecipWind>()
+        .get_resource_mut::<ol_weather_bevy::PrecipWind>()
         .ok_or_else(|| "rain_slant_cap: no weather in this run (interior)".to_owned())?;
     let v = on.unwrap_or(!lean.slant_cap);
     lean.slant_cap = v;
@@ -660,7 +660,7 @@ fn set_rain_slant_cap(world: &mut World, on: Option<bool>) -> Result<String, Str
 /// owner can A/B the first-person view model in one run (arms and held items redrawn at the body
 /// FOV in the near depth slice vs drawn with the body).
 fn set_view_model(world: &mut World, on: Option<bool>) -> Result<String, String> {
-    let mut cameras = world.query::<&mut sf_camera_bevy::PlayerCamera>();
+    let mut cameras = world.query::<&mut ol_camera_bevy::PlayerCamera>();
     let mut text = None;
     for mut cam in cameras.iter_mut(world) {
         let v = on.unwrap_or(!cam.settings.view_model);
@@ -678,7 +678,7 @@ const LOCO_AB: [&str; 5] = ["speed_match", "stride_warp", "foot_placement", "lea
 /// placement is the foot probes' switch (`ControllerSettings::foot_probes`, key K: walkers too).
 fn set_loco_ab(world: &mut World, name: &str, on: Option<bool>) -> Result<String, String> {
     if name == "foot_placement" {
-        let Some(mut settings) = world.get_resource_mut::<sf_controller_bevy::ControllerSettings>() else {
+        let Some(mut settings) = world.get_resource_mut::<ol_controller_bevy::ControllerSettings>() else {
             return Err("foot_placement: no character controller in this run".to_owned());
         };
         let v = on.unwrap_or(!settings.foot_probes);
@@ -710,7 +710,7 @@ const QUALITY_SWITCHES: [(&str, &str, &str, &str); 2] =
 
 /// `on`/`off`/`flip ssao|contactshadows` onto their tunables (`None`: not one of these words).
 fn set_quality_switch(vars: &mut Vars, name: &str, on: Option<bool>) -> Result<Option<String>, String> {
-    use sf_console_bevy::sf_console::Value;
+    use ol_console_bevy::ol_console::Value;
     let Some(&(_, tunable, off, on_value)) = QUALITY_SWITCHES.iter().find(|(word, ..)| *word == name) else { return Ok(None) };
     let id = vars.id(tunable).ok_or_else(|| format!("{name}: not in this run (no {tunable})"))?;
     let parse = |text: &str| match vars.var(id).value() {
@@ -737,7 +737,7 @@ fn set_switch(world: &mut World, vars: &mut Vars, gi: VarId, name: &str, on: Opt
         return Ok(text);
     }
     if name == "gi" {
-        if !world.contains_resource::<sf_sky_bevy::GiEnabled>() {
+        if !world.contains_resource::<ol_sky_bevy::GiEnabled>() {
             return Err(format!("gi: {GI_NOT_IN_RUN}"));
         }
         let v = on.unwrap_or(!vars.flag(gi));
@@ -765,19 +765,19 @@ fn set_switch(world: &mut World, vars: &mut Vars, gi: VarId, name: &str, on: Opt
         return Ok(text);
     }
     // Not a live `Switch` name: a feature switch (FS-2a), same answer as `toggle`.
-    if let Some(answer) = sf_console_bevy::features::set_feature(world, vars, name, on) {
+    if let Some(answer) = ol_console_bevy::features::set_feature(world, vars, name, on) {
         return answer;
     }
     // FS-2c: a part name reaches the switch it reports on: its live feature switch, or its
     // startup-only `part.*` row (which refuses and says how to relaunch).
     let part_switch = world.get_resource::<FeatureSwitches>().and_then(|s| crate::part_switches::switch_for(s, name));
-    if let Some(answer) = part_switch.and_then(|switch| sf_console_bevy::features::set_feature(world, vars, switch, on)) {
+    if let Some(answer) = part_switch.and_then(|switch| ol_console_bevy::features::set_feature(world, vars, switch, on)) {
         return answer;
     }
     match mw_game_core::perf::Off::from_flags(&[name.to_owned()]) {
         Ok(_) => Err(format!("{name}: startup only, relaunch with --off {name}")),
         Err(unknown) => {
-            let close = sf_console_bevy::features::feature_suggestions(world, name);
+            let close = ol_console_bevy::features::feature_suggestions(world, name);
             let hint = if close.is_empty() { String::new() } else { format!("; feature switch {}?", close.join(", ")) };
             Err(format!("{unknown}; live: ssao, contactshadows, gi, ambient, viewmodel, {}, {}{hint}", LOCO_AB.join(", "), Switch::names()))
         }
@@ -787,7 +787,7 @@ fn set_switch(world: &mut World, vars: &mut Vars, gi: VarId, name: &str, on: Opt
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
-    use sf_console_bevy::ConsoleSubmit;
+    use ol_console_bevy::ConsoleSubmit;
 
     fn app() -> App {
         let mut app = App::new();
@@ -797,34 +797,34 @@ pub(crate) mod tests {
         register_mwscript(&mut app);
         register_cheats(&mut app);
         // `ai.run` comes with the game's `AiPlugin`.
-        sf_ai_bevy::think::add(&mut app);
+        ol_ai_bevy::think::add(&mut app);
         let shipped = console_names(mw_environment_bevy::shadow_tunables::base_records());
         assert!(shipped.iter().any(|(name, _)| name == "coe"), "the shipped names: {shipped:?}");
-        let refused = sf_console_bevy::set_console_aliases(app.world_mut(), shipped);
+        let refused = ol_console_bevy::set_console_aliases(app.world_mut(), shipped);
         assert_eq!(refused, Vec::<String>::new(), "every shipped name runs something of this console");
         app
     }
 
     #[test]
     fn tcl_flips_no_clip_on_the_player_body() {
-        use sf_action_bevy::{ActionBody, NoClip};
+        use ol_action_bevy::{ActionBody, NoClip};
         let mut app = app();
         run(&mut app, "tcl");
         assert!(log(&app).iter().any(|l| l.contains("no player body")), "{:?}", log(&app));
-        let body = ActionBody::new(sf_controller::Locomotion::new(sf_coords::WorldPos::ORIGIN, 0.0), sf_controller::MoverParams::default(), sf_coords::WorldPos::ORIGIN);
+        let body = ActionBody::new(ol_controller::Locomotion::new(ol_coords::WorldPos::ORIGIN, 0.0), ol_controller::MoverParams::default(), ol_coords::WorldPos::ORIGIN);
         let e = app.world_mut().spawn((mw_game_core::player::PlayerBody, body)).id();
         run(&mut app, "TCL");
         assert!(app.world().get::<NoClip>(e).is_some(), "{:?}", log(&app));
         run(&mut app, "ToggleCollision");
         assert!(app.world().get::<NoClip>(e).is_none());
-        assert_eq!(app.world().get::<ActionBody>(e).unwrap().loco.mode, sf_controller::MoverMode::Ground);
+        assert_eq!(app.world().get::<ActionBody>(e).unwrap().loco.mode, ol_controller::MoverMode::Ground);
         assert!(app.world().resource::<DevConsole>().complete("toggleco").candidates.contains(&"togglecollision".to_owned()));
     }
 
     #[test]
     fn tfow_flips_the_maps_cover() {
         let mut app = app();
-        app.world_mut().resource_mut::<Tunables>().register_all(sf_map::TUNABLES).unwrap();
+        app.world_mut().resource_mut::<Tunables>().register_all(ol_map::TUNABLES).unwrap();
         let on = |app: &App| {
             let t = app.world().resource::<Tunables>();
             t.flag(t.id("map.cover.enabled").unwrap())
@@ -839,10 +839,10 @@ pub(crate) mod tests {
 
     #[test]
     fn tgm_keeps_the_players_health() {
-        use sf_stats_bevy::sf_stats::{CauseKind, Inputs, Rebase, Role, Settle, Sheet, StatDef, StatIdx, StatKind, StatOp, StatOwner, StatTable, TestModel};
-        use sf_stats_bevy::{SfStatsPlugin, StatCommand, StatRules, StatTableRes, Stats};
+        use ol_stats_bevy::ol_stats::{CauseKind, Inputs, Rebase, Role, Settle, Sheet, StatDef, StatIdx, StatKind, StatOp, StatOwner, StatTable, TestModel};
+        use ol_stats_bevy::{OlStatsPlugin, StatCommand, StatRules, StatTableRes, Stats};
         let mut app = app();
-        app.add_plugins(SfStatsPlugin).insert_resource(bevy_time::TimeUpdateStrategy::ManualDuration(std::time::Duration::from_millis(50)));
+        app.add_plugins(OlStatsPlugin).insert_resource(bevy_time::TimeUpdateStrategy::ManualDuration(std::time::Duration::from_millis(50)));
         let kind = StatKind::Pool { depleted_below: 1.0, rebase: Rebase::KeepCurrent };
         let vigour = StatDef { key: "vigour".into(), kind, group: "test".into(), public: false, label: String::new() };
         let table = StatTable::new(vec![vigour], &[(Role::Health, "vigour".into())]).unwrap();
@@ -873,7 +873,7 @@ pub(crate) mod tests {
         let mut app = app();
         app.insert_resource(bevy_time::TimeUpdateStrategy::ManualDuration(std::time::Duration::from_millis(50)));
         app.update();
-        let thinks = |app: &App| app.world().resource::<sf_ai_bevy::AiThinking>().0;
+        let thinks = |app: &App| app.world().resource::<ol_ai_bevy::AiThinking>().0;
         assert!(thinks(&app));
         run(&mut app, "tai");
         app.update();
@@ -890,7 +890,7 @@ pub(crate) mod tests {
 
     #[test]
     fn exposure_prints_the_cameras_readout() {
-        use sf_sky_bevy::ExposureReadout;
+        use ol_sky_bevy::ExposureReadout;
         let mut app = app();
         run(&mut app, "exposure");
         assert!(log(&app).iter().any(|l| l.contains("no camera in the world yet")), "{:?}", log(&app));
@@ -906,10 +906,10 @@ pub(crate) mod tests {
 
     #[test]
     fn coc_requests_travel_to_the_named_cell_and_unknown_cells_say_so() {
-        use sf_coords::{WorldPos, WorldTransform};
-        use sf_world::{DoorLink, LinkEnd, WorldspaceId};
+        use ol_coords::{WorldPos, WorldTransform};
+        use ol_world::{DoorLink, LinkEnd, WorldspaceId};
         let mut app = app();
-        app.add_message::<sf_world_bevy::StartTravel>();
+        app.add_message::<ol_world_bevy::StartTravel>();
         let end = |ws: &str, y: f32| LinkEnd {
             worldspace: WorldspaceId::new(ws),
             frame: WorldTransform::IDENTITY,
@@ -918,12 +918,12 @@ pub(crate) mod tests {
             extent: Vec2::ZERO,
         };
         let link = DoorLink { a: end("", 0.0), b: end("Seyda Neen, Census and Excise Office", 3.0), two_way: true };
-        app.insert_resource(sf_world_bevy::DoorLinks(vec![link]));
+        app.insert_resource(ol_world_bevy::DoorLinks(vec![link]));
         let cam = app.world_mut().spawn(mw_game_core::doors::DoorUser).id();
         run(&mut app, "coc \"No Such Place\"");
         assert!(log(&app).iter().any(|l| l.contains("No Such Place: no cell by that name")), "{:?}", log(&app));
         run(&mut app, "COC \"seyda neen, census and excise office\"");
-        let travels = app.world().resource::<Messages<sf_world_bevy::StartTravel>>();
+        let travels = app.world().resource::<Messages<ol_world_bevy::StartTravel>>();
         let mut cursor = travels.get_cursor();
         let sent: Vec<_> = cursor.read(travels).collect();
         assert_eq!(sent.len(), 1, "{:?}", log(&app));
@@ -934,7 +934,7 @@ pub(crate) mod tests {
 
     #[test]
     fn coc_finds_exterior_cells_by_name_region_and_grid() {
-        use sf_records::{RecordDb, RecordId};
+        use ol_records::{RecordDb, RecordId};
         use tes3::esp::{Cell, Region};
         let mut db = RecordDb::new();
         db.register::<Cell>("CELL").unwrap();
@@ -961,12 +961,12 @@ pub(crate) mod tests {
 
         // Through the console: an exterior travel to the square's centre, eye above the ground.
         let mut app = app();
-        app.add_message::<sf_world_bevy::StartTravel>();
+        app.add_message::<ol_world_bevy::StartTravel>();
         app.insert_resource(mw_rpg_bevy::dialogue::Rpg::new(std::sync::Arc::new(db)).unwrap());
         let cam = app.world_mut().spawn(mw_game_core::doors::DoorUser).id();
         let travel = |app: &mut App, line: &str| {
             run(app, line);
-            let travels = app.world().resource::<Messages<sf_world_bevy::StartTravel>>();
+            let travels = app.world().resource::<Messages<ol_world_bevy::StartTravel>>();
             travels.get_cursor().read(travels).last().cloned().unwrap_or_else(|| panic!("{line}: {:?}", log(app)))
         };
         for (line, (x, y)) in [("coc balmora", (-3.0, -2.0)), ("COC -2 -9", (-2.0, -9.0)), ("coe -2 -9", (-2.0, -9.0)), ("CenterOnExterior -3, -2", (-3.0, -2.0))] {
@@ -984,7 +984,7 @@ pub(crate) mod tests {
 
     #[test]
     fn mwscript_lines_run_on_the_player_and_commands_still_win() {
-        use sf_records::{RecordDb, RecordId};
+        use ol_records::{RecordDb, RecordId};
         let mut app = app();
         let flag = RecordId::new("zz_flag");
         let mut db = RecordDb::new();
@@ -1022,10 +1022,10 @@ pub(crate) mod tests {
     #[test]
     fn ssao_and_contact_words_set_the_quality_tunables() {
         use bevy_pbr::{ContactShadows, ScreenSpaceAmbientOcclusion, ScreenSpaceAmbientOcclusionQualityLevel as L};
-        use sf_console_bevy::sf_console::Value;
+        use ol_console_bevy::ol_console::Value;
         let mut app = app();
-        app.add_plugins(sf_sky_bevy::ShadowQualityPlugin);
-        let camera = app.world_mut().spawn((ExteriorCamera, sf_sky_bevy::ViewQualityCamera)).id();
+        app.add_plugins(ol_sky_bevy::ShadowQualityPlugin);
+        let camera = app.world_mut().spawn((ExteriorCamera, ol_sky_bevy::ViewQualityCamera)).id();
         {
             let mut t = app.world_mut().resource_mut::<Tunables>();
             let ssao = t.id("render.ssao.quality").expect("ssao");
@@ -1061,31 +1061,31 @@ pub(crate) mod tests {
         assert_eq!(state.as_deref(), Some("NotBuilt { reason: \"no GI in this run\" }"), "FS-2d: the GI switch says so");
 
         let mut app = app();
-        app.insert_resource(sf_sky_bevy::GiEnabled(true));
+        app.insert_resource(ol_sky_bevy::GiEnabled(true));
         app.update();
         app.update();
         let var = app.world().resource::<GiVar>().var;
         assert!(app.world().resource::<Tunables>().flag(var), "seeded from GiEnabled");
         run(&mut app, "off gi");
-        assert!(!app.world().resource::<sf_sky_bevy::GiEnabled>().0, "{:?}", log(&app));
+        assert!(!app.world().resource::<ol_sky_bevy::GiEnabled>().0, "{:?}", log(&app));
         run(&mut app, "flip gi");
-        assert!(app.world().resource::<sf_sky_bevy::GiEnabled>().0);
+        assert!(app.world().resource::<ol_sky_bevy::GiEnabled>().0);
         run(&mut app, "toggle render.gi");
-        assert!(!app.world().resource::<sf_sky_bevy::GiEnabled>().0);
+        assert!(!app.world().resource::<ol_sky_bevy::GiEnabled>().0);
         assert!(log(&app).iter().any(|l| l == "gi on"), "{:?}", log(&app));
     }
 
     #[test]
     #[allow(clippy::float_cmp)] // exact copies, no arithmetic
     fn gi_gain_tunes_every_volume_live_survives_a_refit_and_says_when_the_run_has_none() {
-        use sf_gi_bevy::GiVolume;
+        use ol_gi_bevy::GiVolume;
         let mut none = app();
         none.update();
         run(&mut none, "render.gi_intensity 2");
         assert!(log(&none).iter().any(|l| l.contains("gi gain: not in this run")), "{:?}", log(&none));
 
         let mut app = app();
-        app.insert_resource(sf_sky_bevy::GiEnabled(true));
+        app.insert_resource(ol_sky_bevy::GiEnabled(true));
         let first = app.world_mut().spawn(GiVolume { intensity: 1.25, ..GiVolume::default() }).id();
         app.update();
         app.update();
@@ -1110,27 +1110,27 @@ pub(crate) mod tests {
     /// WE-10 fix 1: `flip cloud_history` swaps the accumulating resolve for the legacy one.
     #[test]
     fn cloud_history_flips_the_cloud_resolve() {
-        use sf_atmos_bevy::sf_atmos::CloudTemporal;
+        use ol_atmos_bevy::ol_atmos::CloudTemporal;
         let mut app = app();
         run(&mut app, "flip cloud_history");
         assert!(log(&app).iter().any(|l| l.contains("cloud temporal accumulation: not in this run")), "{:?}", log(&app));
-        app.insert_resource(sf_atmos_bevy::Clouds {
-            settings: sf_atmos_bevy::sf_atmos::CloudSettings::default(),
+        app.insert_resource(ol_atmos_bevy::Clouds {
+            settings: ol_atmos_bevy::ol_atmos::CloudSettings::default(),
             enabled: true,
             shadows: false,
-            glows: [Vec4::ZERO; sf_atmos_bevy::GLOWS],
+            glows: [Vec4::ZERO; ol_atmos_bevy::GLOWS],
             temporal: CloudTemporal::default(),
         });
         run(&mut app, "flip cloud_history");
-        assert_eq!(app.world().resource::<sf_atmos_bevy::Clouds>().temporal, CloudTemporal::LEGACY);
+        assert_eq!(app.world().resource::<ol_atmos_bevy::Clouds>().temporal, CloudTemporal::LEGACY);
         run(&mut app, "on cloud_history");
-        assert_eq!(app.world().resource::<sf_atmos_bevy::Clouds>().temporal, CloudTemporal::ACCUMULATE);
+        assert_eq!(app.world().resource::<ol_atmos_bevy::Clouds>().temporal, CloudTemporal::ACCUMULATE);
     }
 
     /// RO-16 veil diagnosis switches (scaffold: remove with the veil fix).
     #[test]
     fn veil_switches_flip_terrain_bits_surface_fog_and_the_sky_ambient_live() {
-        use sf_terrain_bevy::TerrainDebug;
+        use ol_terrain_bevy::TerrainDebug;
         let mut app = app();
         run(&mut app, "off terrain_specular");
         run(&mut app, "off ambient");
@@ -1138,29 +1138,29 @@ pub(crate) mod tests {
         assert!(lines.iter().any(|l| l == "terrain specular: no terrain here"), "{lines:?}");
         assert!(lines.iter().any(|l| l.contains("ambient: no sky camera")), "{lines:?}");
 
-        app.init_resource::<TerrainDebug>().init_resource::<sf_surface_bevy::SurfaceSettings>().insert_resource(
-            sf_atmos_bevy::Fog { settings: sf_atmos_bevy::sf_atmos::FogSettings::default(), enabled: true, froxels: None, view_ambient: sf_atmos_bevy::sf_atmos::VIEW_AMBIENT_IN_FOG },
+        app.init_resource::<TerrainDebug>().init_resource::<ol_surface_bevy::SurfaceSettings>().insert_resource(
+            ol_atmos_bevy::Fog { settings: ol_atmos_bevy::ol_atmos::FogSettings::default(), enabled: true, froxels: None, view_ambient: ol_atmos_bevy::ol_atmos::VIEW_AMBIENT_IN_FOG },
         );
         for line in ["off terrain_specular", "off terrain_env_specular", "flip terrain_indirect", "off terrain_tint", "off surface", "flip fog", "flip fog_night_light"] {
             run(&mut app, line);
         }
         let d = *app.world().resource::<TerrainDebug>();
         assert!(d.no_specular && d.no_env_specular && d.no_indirect && d.raw_layers && !d.lod_colors && !d.no_far_shadows, "{d:?}");
-        assert!(!app.world().resource::<sf_surface_bevy::SurfaceSettings>().layer);
-        assert!(!app.world().resource::<sf_atmos_bevy::Fog>().enabled);
-        assert!(app.world().resource::<sf_atmos_bevy::Fog>().view_ambient <= 0.0, "flip fog_night_light: sky-only fill");
+        assert!(!app.world().resource::<ol_surface_bevy::SurfaceSettings>().layer);
+        assert!(!app.world().resource::<ol_atmos_bevy::Fog>().enabled);
+        assert!(app.world().resource::<ol_atmos_bevy::Fog>().view_ambient <= 0.0, "flip fog_night_light: sky-only fill");
         run(&mut app, "on terrain_specular");
         assert!(!app.world().resource::<TerrainDebug>().no_specular);
 
         let camera = app
             .world_mut()
-            .spawn((ExteriorCamera, sf_sky_bevy::SkyCamera::default(), bevy_light::AmbientLight { brightness: 4.0, ..Default::default() }))
+            .spawn((ExteriorCamera, ol_sky_bevy::SkyCamera::default(), bevy_light::AmbientLight { brightness: 4.0, ..Default::default() }))
             .id();
         run(&mut app, "off ambient");
         assert_eq!(app.world().get::<bevy_light::AmbientLight>(camera).map(|a| a.brightness), Some(0.0));
-        assert!(!app.world().get::<sf_sky_bevy::SkyCamera>(camera).expect("sky camera").ambient);
+        assert!(!app.world().get::<ol_sky_bevy::SkyCamera>(camera).expect("sky camera").ambient);
         run(&mut app, "flip ambient");
-        assert!(app.world().get::<sf_sky_bevy::SkyCamera>(camera).expect("sky camera").ambient);
+        assert!(app.world().get::<ol_sky_bevy::SkyCamera>(camera).expect("sky camera").ambient);
         assert!(log(&app).iter().any(|l| l == "sky ambient on"), "{:?}", log(&app));
     }
 
@@ -1170,13 +1170,13 @@ pub(crate) mod tests {
         let mut app = app();
         run(&mut app, "flip viewmodel");
         assert!(log(&app).iter().any(|l| l.ends_with("viewmodel: no player camera in this run")), "{:?}", log(&app));
-        let cam = app.world_mut().spawn(sf_camera_bevy::PlayerCamera::new(Entity::PLACEHOLDER)).id();
-        assert!(!app.world().get::<sf_camera_bevy::PlayerCamera>(cam).unwrap().settings.view_model, "off by default");
+        let cam = app.world_mut().spawn(ol_camera_bevy::PlayerCamera::new(Entity::PLACEHOLDER)).id();
+        assert!(!app.world().get::<ol_camera_bevy::PlayerCamera>(cam).unwrap().settings.view_model, "off by default");
         run(&mut app, "flip viewmodel");
-        assert!(app.world().get::<sf_camera_bevy::PlayerCamera>(cam).unwrap().settings.view_model);
+        assert!(app.world().get::<ol_camera_bevy::PlayerCamera>(cam).unwrap().settings.view_model);
         assert!(log(&app).iter().any(|l| l == "view model on (first person)"), "{:?}", log(&app));
         run(&mut app, "off viewmodel");
-        assert!(!app.world().get::<sf_camera_bevy::PlayerCamera>(cam).unwrap().settings.view_model);
+        assert!(!app.world().get::<ol_camera_bevy::PlayerCamera>(cam).unwrap().settings.view_model);
     }
 
     /// WALK-0: the walk ladder's switches set `LocoAb` (default all on) and the foot probes.
@@ -1193,11 +1193,11 @@ pub(crate) mod tests {
         assert_eq!(*app.world().resource::<LocoAb>(), LocoAb { speed_match: true, stride_warp: false, lean: false, side_lanes: false });
         run(&mut app, "off foot_placement");
         assert!(log(&app).iter().any(|l| l.ends_with("foot_placement: no character controller in this run")), "{:?}", log(&app));
-        app.insert_resource(sf_controller_bevy::ControllerSettings::default());
+        app.insert_resource(ol_controller_bevy::ControllerSettings::default());
         run(&mut app, "off foot_placement");
-        assert!(!app.world().resource::<sf_controller_bevy::ControllerSettings>().foot_probes);
+        assert!(!app.world().resource::<ol_controller_bevy::ControllerSettings>().foot_probes);
         run(&mut app, "flip foot_placement");
-        assert!(app.world().resource::<sf_controller_bevy::ControllerSettings>().foot_probes);
+        assert!(app.world().resource::<ol_controller_bevy::ControllerSettings>().foot_probes);
         assert!(log(&app).iter().any(|l| l == "foot placement on (foot probes, player and walkers)"), "{:?}", log(&app));
     }
 
@@ -1206,11 +1206,11 @@ pub(crate) mod tests {
         let mut app = app();
         run(&mut app, "flip weather_ambient");
         assert!(log(&app).iter().any(|l| l == "weather ambient tint: not in this run (--off sky)"), "{:?}", log(&app));
-        app.init_resource::<sf_sky_bevy::SkyRenderOptions>();
+        app.init_resource::<ol_sky_bevy::SkyRenderOptions>();
         run(&mut app, "flip weather_ambient");
-        assert!(!app.world().resource::<sf_sky_bevy::SkyRenderOptions>().weather_ambient_tint);
+        assert!(!app.world().resource::<ol_sky_bevy::SkyRenderOptions>().weather_ambient_tint);
         run(&mut app, "on weather_ambient");
-        assert!(app.world().resource::<sf_sky_bevy::SkyRenderOptions>().weather_ambient_tint);
+        assert!(app.world().resource::<ol_sky_bevy::SkyRenderOptions>().weather_ambient_tint);
         assert!(log(&app).iter().any(|l| l == "weather ambient tint on"), "{:?}", log(&app));
     }
 
@@ -1235,11 +1235,11 @@ pub(crate) mod tests {
         let mut app = app();
         run(&mut app, "flip night_sky_glow");
         assert!(log(&app).iter().any(|l| l == "night sky glow: not in this run (--off sky)"), "{:?}", log(&app));
-        app.init_resource::<sf_sky_bevy::SkyRenderOptions>();
+        app.init_resource::<ol_sky_bevy::SkyRenderOptions>();
         run(&mut app, "flip night_sky_glow");
-        assert!(!app.world().resource::<sf_sky_bevy::SkyRenderOptions>().night_sky_glow);
+        assert!(!app.world().resource::<ol_sky_bevy::SkyRenderOptions>().night_sky_glow);
         run(&mut app, "on night_sky_glow");
-        assert!(app.world().resource::<sf_sky_bevy::SkyRenderOptions>().night_sky_glow);
+        assert!(app.world().resource::<ol_sky_bevy::SkyRenderOptions>().night_sky_glow);
         assert!(log(&app).iter().any(|l| l == "night sky glow on"), "{:?}", log(&app));
     }
 
@@ -1249,10 +1249,10 @@ pub(crate) mod tests {
         let mut app = app();
         run(&mut app, "flip moonlight");
         assert!(log(&app).iter().any(|l| l == "artistic moonlight: not in this run (--off sky)"), "{:?}", log(&app));
-        let mut settings = sf_sky_bevy::sf_sky::SkySettings::default();
+        let mut settings = ol_sky_bevy::ol_sky::SkySettings::default();
         settings.moonlight.artistic = true;
-        app.insert_resource(sf_sky_bevy::SkyConfig(settings));
-        let artistic = |app: &App| app.world().resource::<sf_sky_bevy::SkyConfig>().0.moonlight.artistic;
+        app.insert_resource(ol_sky_bevy::SkyConfig(settings));
+        let artistic = |app: &App| app.world().resource::<ol_sky_bevy::SkyConfig>().0.moonlight.artistic;
         run(&mut app, "flip moonlight");
         assert!(!artistic(&app));
         run(&mut app, "on moonlight");
@@ -1263,7 +1263,7 @@ pub(crate) mod tests {
     /// so in a run without terrain.
     #[test]
     fn terrain_reflectance_seeds_from_the_terrain_and_retunes_it_live() {
-        use sf_terrain_bevy::TerrainSettings;
+        use ol_terrain_bevy::TerrainSettings;
         let mut none = app();
         none.update();
         run(&mut none, "terrain.reflectance 0.2");
@@ -1289,21 +1289,21 @@ pub(crate) mod tests {
         let mut app = app();
         run(&mut app, "off raise");
         assert!(log(&app).iter().any(|l| l.contains("raised snow (displacement): not in this run")), "{:?}", log(&app));
-        app.world_mut().insert_resource(sf_surface_bevy::SurfaceSettings::default());
+        app.world_mut().insert_resource(ol_surface_bevy::SurfaceSettings::default());
         run(&mut app, "off raise");
-        let s = *app.world().resource::<sf_surface_bevy::SurfaceSettings>();
+        let s = *app.world().resource::<ol_surface_bevy::SurfaceSettings>();
         assert!(!s.raise && s.cover && s.trails, "{s:?}");
         assert!(log(&app).iter().any(|l| l == "raised snow (displacement) off"), "{:?}", log(&app));
         run(&mut app, "flip raise");
-        assert!(app.world().resource::<sf_surface_bevy::SurfaceSettings>().raise);
+        assert!(app.world().resource::<ol_surface_bevy::SurfaceSettings>().raise);
     }
 
     /// FS-2a: `on`/`off`/`flip <name>` reach a feature switch when `<name>` is no live `Switch`
     /// name (same answer as `toggle`); an unknown name suggests a close switch.
     #[test]
     fn on_off_flip_fall_back_to_feature_switches() {
-        use sf_tunables_bevy::sf_tunables::def;
-        use sf_tunables_bevy::{Def, FeatureSwitch, TunablesAppExt};
+        use ol_tunables_bevy::ol_tunables::def;
+        use ol_tunables_bevy::{Def, FeatureSwitch, TunablesAppExt};
         const FROXELS: Def<bool> = def!(bool "test.froxels.enabled" = true);
         static FROXELS_SW: FeatureSwitch = FeatureSwitch::new(&FROXELS);
         let mut app = app();
@@ -1328,9 +1328,9 @@ pub(crate) mod tests {
     /// `sky.froxels.enabled`, a part with no switch its `part.*` row, which refuses.
     #[test]
     fn off_parts_reach_their_switch_or_row() {
-        use sf_tunables_bevy::TunablesAppExt;
+        use ol_tunables_bevy::TunablesAppExt;
         let mut app = app();
-        app.register_tunables(&[&sf_atmos_bevy::FROXELS_ENABLED]).add_feature_switch(&sf_atmos_bevy::FROXELS);
+        app.register_tunables(&[&ol_atmos_bevy::FROXELS_ENABLED]).add_feature_switch(&ol_atmos_bevy::FROXELS);
         crate::part_switches::apply(&mut app, &mw_game_core::perf::Off::default());
         run(&mut app, "off froxels");
         let t = app.world().resource::<Tunables>();
@@ -1346,22 +1346,22 @@ pub(crate) mod tests {
     }
 
     /// The Tamrielic calendar of the builtin mod (`mw_mods` `records/calendar.ron`).
-    pub(crate) fn tamrielic() -> sf_calendar::CalendarView {
-        use sf_records::{RecordDb, RecordFormat, apply_record_file};
+    pub(crate) fn tamrielic() -> ol_calendar::CalendarView {
+        use ol_records::{RecordDb, RecordFormat, apply_record_file};
         let mut db = RecordDb::new();
-        sf_calendar::register_kinds(&mut db).unwrap();
+        ol_calendar::register_kinds(&mut db).unwrap();
         let src = db.add_source("mw", &[]);
         let ron = &mw_base::GAME.text("records/calendar.ron");
         let outcome = apply_record_file(&mut db, src, ron, RecordFormat::Ron).unwrap();
         assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
-        sf_calendar::CalendarView::new(&sf_calendar::main_calendar(&db)).unwrap()
+        ol_calendar::CalendarView::new(&ol_calendar::main_calendar(&db)).unwrap()
     }
 
     /// C3c-2: `day` shows the date; `day +n` / `day -n` move whole days keeping the hour (stopping at
     /// day 0); `day N` goes to day N since the epoch; bad input errs with the usage.
     #[test]
     fn day_shows_and_moves_the_calendar_date() {
-        use sf_sky_bevy::GameClock;
+        use ol_sky_bevy::GameClock;
         let view = tamrielic();
         let start = view.start_instant();
         let mut app = app();

@@ -9,26 +9,26 @@ use bevy_app::App;
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
 use bevy_transform::components::Transform;
-use sf_ai_bevy::AiSightPlugin;
-use sf_anim::fixtures::{biped, gait};
-use sf_anim::{ClipRules, CookSettings, Event, cook_clip};
-use sf_anim_bevy::{AnimAsset, AnimLod, AnimTier, Animator, SfAnimPlugin};
-use sf_anim_graph::{CompileSource, compile_str};
-use sf_bake::ProductKey;
-use sf_controller_bevy::{Held, MoveIntent, Mover};
-use sf_ids::GameInstant;
-use sf_interaction_bevy::{ActiveUse, Furniture, PieceState};
-use sf_physics_bevy::ImpactOnCharacter;
-use sf_physics_bevy::sf_physics::BodyId;
-use sf_sky_bevy::GameClock;
-use sf_world::PlacementId;
+use ol_ai_bevy::AiSightPlugin;
+use ol_anim::fixtures::{biped, gait};
+use ol_anim::{ClipRules, CookSettings, Event, cook_clip};
+use ol_anim_bevy::{AnimAsset, AnimLod, AnimTier, Animator, OlAnimPlugin};
+use ol_anim_graph::{CompileSource, compile_str};
+use ol_bake::ProductKey;
+use ol_controller_bevy::{Held, MoveIntent, Mover};
+use ol_ids::GameInstant;
+use ol_interaction_bevy::{ActiveUse, Furniture, PieceState};
+use ol_physics_bevy::ImpactOnCharacter;
+use ol_physics_bevy::ol_physics::BodyId;
+use ol_sky_bevy::GameClock;
+use ol_world::PlacementId;
 
 use super::activity_tests::{demote, mortal, promote};
 use super::drive_tests::{Floor, run_ai};
 use super::lead_in_tests::{OPEN_MIN, PULL, PUSH, UNTIL_MIN, chair_at, holds_claim, setup, spawn_user_with};
 use super::slot_use_tests::{HZ, LOOP, using};
 use crate::physics::KNOCKDOWN_IMPULSE;
-use sf_people_bevy::slot_use::WalkerSlotUse;
+use ol_people_bevy::slot_use::WalkerSlotUse;
 
 /// The two uses of a chair, and the clip each plays.
 const MOVES: [(&str, &str); 2] = [("chair.pull_out", PULL), ("chair.push_in", PUSH)];
@@ -42,17 +42,17 @@ enum Cut {
     Knockdown,
 }
 
-struct Clips(sf_anim::Clip);
+struct Clips(ol_anim::Clip);
 
 impl CompileSource for Clips {
-    fn clip(&mut self, reference: &str) -> Result<(ProductKey, sf_anim::Clip), String> {
+    fn clip(&mut self, reference: &str) -> Result<(ProductKey, ol_anim::Clip), String> {
         let mut clip = self.0.clone();
         if [PULL, PUSH].contains(&reference) {
             clip.events = [(0.1, "attach"), (0.2, "contact.left"), (0.2, "contact.right"), (0.8, "release")].map(|(at, name)| Event::point(at, name)).to_vec();
         }
         Ok((ProductKey::new("anim.cook", reference), clip))
     }
-    fn subgraph(&mut self, _: &str) -> Result<sf_anim_graph::asset::GraphAsset, String> {
+    fn subgraph(&mut self, _: &str) -> Result<ol_anim_graph::asset::GraphAsset, String> {
         Err("none".into())
     }
 }
@@ -77,7 +77,7 @@ fn asset() -> Arc<AnimAsset> {
 /// The harness, its NPC on its way to the chair, and what draws it.
 fn stage() -> (App, BodyId, Entity, Entity) {
     let (mut app, chair) = setup();
-    app.add_plugins((AiSightPlugin::<Floor>::default(), SfAnimPlugin));
+    app.add_plugins((AiSightPlugin::<Floor>::default(), OlAnimPlugin));
     let npc = spawn_user_with(&mut app, (Transform::default(), Animator::new(asset()), AnimLod::forced(AnimTier::A0)));
     let drawn = app.world().get::<Mover>(npc).unwrap().animator.unwrap();
     mortal(&mut app, npc);

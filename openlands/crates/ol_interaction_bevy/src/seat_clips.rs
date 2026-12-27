@@ -16,7 +16,7 @@
 //!   [`SeatClips`] through commands: the ordering puts a sync point between them, so the offer's
 //!   tick already binds; before `ActionSystems::Step`). With clips and a set (`resolve_chain`): enter -> the set's
 //!   enter of `clips.enter`, loop -> its loop, exit -> its exit of `clips.exit`; a clip the set
-//!   lacks unbinds that slot (the action layer then runs the procedural enter or exit, `sf_action::PoseBlendPath`). Without clips or a set:
+//!   lacks unbinds that slot (the action layer then runs the procedural enter or exit, `ol_action::PoseBlendPath`). Without clips or a set:
 //!   the three slots are unbound (only those: other binders own other slots). **Latch:** an alias
 //!   whose rule slot is the one playing (`ActionCharacter::output.slot`) is left as it is, rebind or
 //!   unbind, until the slot ends (the stand-up keeps the exit side it started with). The component
@@ -25,14 +25,14 @@
 use std::collections::{BTreeMap, HashMap};
 
 use bevy_ecs::prelude::*;
-use sf_action::{SlotAliases, SlotKey};
-use sf_action_bevy::{ActionAliases, ActionCharacter};
-use sf_interaction::Side;
-use sf_interaction::data::ClipFamilies;
+use ol_action::{SlotAliases, SlotKey};
+use ol_action_bevy::{ActionAliases, ActionCharacter};
+use ol_interaction::Side;
+use ol_interaction::data::ClipFamilies;
 
 use crate::SeatClips;
 
-/// The seat rules' enter slot (`sf_action` `seat_rules.ron`).
+/// The seat rules' enter slot (`ol_action` `seat_rules.ron`).
 pub const SIT_ENTER: &str = "interact.sit.enter";
 /// The seat rules' approach walk (to the enter clip's start pose, when the enter cannot start).
 pub const SIT_APPROACH: &str = "interact.sit.approach";
@@ -150,7 +150,7 @@ pub struct SeatClipSets {
 
 /// A family's kind: its first segment (`seat.chair` -> `seat`, `counter.table` -> `counter`).
 fn kind_of(family: &str) -> &str {
-    sf_interaction::data::clip_kind(family)
+    ol_interaction::data::clip_kind(family)
 }
 
 /// The clip family a slot name belongs to under the naming contract (module docs), `None` for any other name
@@ -247,7 +247,7 @@ impl SeatClipSets {
 impl SeatClipSets {
     /// The set a user of the seat rules plays (`interact.sit.enter` -> `.loop` -> `.exit`): `family`'s nearest
     /// **whole** set ([`SeatSet::whole`]: baked clips win), else `family`'s nearest set with a loop (its missing enter
-    /// or exit is unbound: the action layer runs the procedural one, `sf_action::PoseBlendPath`), else its kind's
+    /// or exit is unbound: the action layer runs the procedural one, `ol_action::PoseBlendPath`), else its kind's
     /// fallback family's nearest whole one, else [`Self::resolve`]'s. A host's clip set can be partial: a bake drops a clip its
     /// cook refuses (BG-220); the slot's own loop is the right pose, so it beats another family's whole chain.
     #[must_use]

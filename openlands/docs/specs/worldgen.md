@@ -1,12 +1,12 @@
-# World generation (`sf_worldgen`, the Scrib worldgen tool)
+# World generation (`ol_worldgen`, the Scrib worldgen tool)
 
-Status: **game-renderer chain in progress** (2026-11-19: generated island streams as game terrain, GPU detail fill; look loop 2026-11-18). Built: research WG-R1-R4, `sf_worldgen` (stream power, Veloren LEM
+Status: **game-renderer chain in progress** (2026-11-19: generated island streams as game terrain, GPU detail fill; look loop 2026-11-18). Built: research WG-R1-R4, `ol_worldgen` (stream power, Veloren LEM
 port, layout, landscape, stratovolcano, analytic erosion filter, DEM import, measure; bin `scrib-worldgen`), viewer
-`bevyrrowind worldgen-view`; outputs and owner verdicts in `docs/ledger/worldgen.md`. **Next: the screenshot
+`scrib worldgen-view`; outputs and owner verdicts in `docs/ledger/worldgen.md`. **Next: the screenshot
 milestone** ("Handoff" at the end). This spec is agreed at WG-0.
-Crates (planned): `sf_worldgen` (Bevy-free core), `sf_worldgen_gpu` (wgpu compute, no Bevy), tool binary
-`scrib-worldgen`. Feeds `sf_terrain::TerrainSource` ([terrain](terrain.md)). First game adapter (Vvardenfell at 10×,
-anchor rules, coordinate remap, its slices): `../../../bevyrrowind/docs/specs/worldgen-adapter.md`.
+Crates (planned): `ol_worldgen` (Bevy-free core), `ol_worldgen_gpu` (wgpu compute, no Bevy), tool binary
+`scrib-worldgen`. Feeds `ol_terrain::TerrainSource` ([terrain](terrain.md)). First game adapter (Vvardenfell at 10×,
+anchor rules, coordinate remap, its slices): `../../../scrib/docs/specs/worldgen-adapter.md`.
 
 <!-- agent-summary -->
 > **Agent summary.** A generic, deterministic, seeded world generator, shippable as its own tool. It **generates
@@ -43,7 +43,7 @@ during play.
 
 ## Constraints (CONTRIBUTING applied)
 
-- **Framework/game split:** `sf_worldgen` never names Morrowind formats or ids. The adapter turns game data into
+- **Framework/game split:** `ol_worldgen` never names Morrowind formats or ids. The adapter turns game data into
   guides, and recipes name landforms, not games.
 - **A generated world may ship baked (owner 2026-11-18; was "data never ships derived"):** a 10x world is
   transformed enough to count as a derivative work, like a mod or Tamriel Rebuilt, so its baked heights may be
@@ -61,8 +61,8 @@ during play.
 - **Tunables:** every generator parameter is a recipe value or a declared tunable with unit, range and source
   ([tunables](tunables.md)). S itself is a tunable (1 = classic layout, 10 = the owner's target).
 - **Compile time:** logic Bevy-free; GPU kernels in their own crate on wgpu, each with a CPU reference.
-- **Everything is a mod:** recipes are `sf_records` records; products enter the game only through `TerrainSource`
-  and the normal bake (`sf_bake` content-hash cache).
+- **Everything is a mod:** recipes are `ol_records` records; products enter the game only through `TerrainSource`
+  and the normal bake (`ol_bake` content-hash cache).
 
 ## Scale and numbers
 
@@ -131,14 +131,14 @@ game data ──adapter──> guides ──stage graph──> products ──Te
 5. **Hydrology** ([worldgen-hydrology.md](worldgen-hydrology.md), WG-W1): Magna Urbis's water chain
    (`condition_and_water`, conditioning `none`) on the anchor-composited ground, kept places as routing walls,
    `h' = h + delta·(1 - w)`; meanders, braids and lakes come from that chain (no separate centreline stage).
-   Products: carved heights, `water.json` (lakes, rivers with widths, levels and end records, read as `sf_water`
+   Products: carved heights, `water.json` (lakes, rivers with widths, levels and end records, read as `ol_water`
    bodies), `flow_area.f32`; audited wet/dry, cached by input hash.
 
 **Irregularity is designed in (WG-R4):** uniform rock and uplift run to a strict steady state self-organise into
 evenly spaced ridges and valleys (Perron et al. 2009), the "motherboard" look the owner rejected. The layout enters
 as **uplift and erodibility fields** varying per cell (rock types, region edges, cellular noise), never as a target
 height; runs start noisy and stop at a finite time, not at strict equilibrium.
-6. **Climate, then material fields.** *Climate (WG-E1, `sf_worldgen::climate`; model and sources:
+6. **Climate, then material fields.** *Climate (WG-E1, `ol_worldgen::climate`; model and sources:
    `../research/climate-fields-2026-11-26.md` §1):* four passes on the height grid, deterministic on any thread count.
    (a) **Temperature**: linear lapse from the sea-level temperature (`climate.lapse_k_per_km` 6.5, standard
    atmosphere), optional latitude term. (b) **Precipitation**: an upwind moisture-budget sweep, column by column along
@@ -152,7 +152,7 @@ height; runs start noisy and stop at a finite time, not at strict equilibrium.
    a border width. Wind direction and sea-level temperature are recipe data per world (`Guess` until tuned by eye).
    Air enters the grid at `climate.inflow_saturation` of the capacity (1: mapgen4 starts the wind at humidity 1;
    0 = dry inflow). Slices: WG-E1a (a) + (b) and the hash test (built 2026-11-26); WG-E1b1 (c) (built 2026-11-26; 16 declared values); WG-E1b2 (d), the table a
-   rectilinear grid in TOML (temperature edges, precipitation edges, a class name per cell; built 2026-11-26, `climate_classes.rs` + the default `climate_classes.toml`, 12 classes); WG-E1c1 the override function (built 2026-11-26, `climate_override.rs`: box-blended weights from integer window counts), WG-E1c2 its data in the climate params file (built 2026-11-26, `climate::ClimateFile`: a 17th declared value `override_blend_m`, an `[override_columns]` table and one `[regions."<legend name>"]` table per region), WG-E1c3a the guide product (built 2026-11-26, `climate_map.rs`: `<out>/climate/` with `temperature.f32`, `precipitation.f32`, `moisture.f32`, `classes.u8`, `climate.json`, `meta.json`; override regions resolve by legend name; the drainage area is its own MFD pass on the guide heights with the declared `drain_flow_exponent`, until the water stage writes `flow_area.f32`), WG-E1c3b the run (built 2026-11-26): `climate_map::run_climate(&ClimateRequest)` and `scrib-worldgen climate --base <guide> [--params f] [--classes f] [--set name=v].. --out <dir>` (no params file = the declared defaults; a `--set` name must be declared and its value in range), one summary line (stage times, land percentiles of T, P and moisture, class shares on land, the sweep budget, hash); world file `bevyrrowind/worldgen/climate-x10.toml`. Was: WG-E1c3 the
+   rectilinear grid in TOML (temperature edges, precipitation edges, a class name per cell; built 2026-11-26, `climate_classes.rs` + the default `climate_classes.toml`, 12 classes); WG-E1c1 the override function (built 2026-11-26, `climate_override.rs`: box-blended weights from integer window counts), WG-E1c2 its data in the climate params file (built 2026-11-26, `climate::ClimateFile`: a 17th declared value `override_blend_m`, an `[override_columns]` table and one `[regions."<legend name>"]` table per region), WG-E1c3a the guide product (built 2026-11-26, `climate_map.rs`: `<out>/climate/` with `temperature.f32`, `precipitation.f32`, `moisture.f32`, `classes.u8`, `climate.json`, `meta.json`; override regions resolve by legend name; the drainage area is its own MFD pass on the guide heights with the declared `drain_flow_exponent`, until the water stage writes `flow_area.f32`), WG-E1c3b the run (built 2026-11-26): `climate_map::run_climate(&ClimateRequest)` and `scrib-worldgen climate --base <guide> [--params f] [--classes f] [--set name=v].. --out <dir>` (no params file = the declared defaults; a `--set` name must be declared and its value in range), one summary line (stage times, land percentiles of T, P and moisture, class shares on land, the sweep budget, hash); world file `scrib/worldgen/climate-x10.toml`. Was: WG-E1c3 the
    guide product. **As built on the 10x island** (`x10hs-b2w`, 10.2 M samples, 31.9 % land, summit 5.5 km): `capacity` scales all rain linearly and the wettest slope is about 0.9 x capacity / slope length, lowland rain about carried moisture / `background_km`, so both are per-world values; the island file sets `capacity` 75 000 and `background_km` 50 (framework defaults 150 000 and 400 gave land P p50 355, p99 9803 mm/yr) for land P p10 528, p50 849, p90 1390, p99 3767, max 4312 mm/yr, and `drain_area_min_m2` 1e4, `drain_area_max_m2` 1e7 (land drainage areas: p50 2.9e3, p90 3.0e4, p99 1.2e6, max 5.2e7 m²; the default 1e9 is never reached). All four stay `Guess`: tuned on numbers, the look is the owner's, and region overrides (ash regions, swamp coast) are not declared yet.
    Cost on 10.2 M samples (16 threads): 1.9 s build, of which (a) + (b) 0.49 s (target under 1 s: met), the product's own flood 0.61 s and MFD 0.79 s (both go when the water stage writes `flow_area.f32`, WG-W1e), moisture + classes 0.02 s; write 0.2 s.
    *Material fields:* slope, curvature, flow, wetness, altitude, rock type, exposure, climate → splat inputs (the
@@ -169,11 +169,11 @@ height; runs start noisy and stop at a finite time, not at strict equilibrium.
    blocks with debris, field stones per rock unit; truncated Pareto sizes; per unit, rockgen library classes and the pack's own rock models side by side (owner 2026-11-26).
 9. **Wilderness sites** ([sites.md](sites.md), WG-P/V/NM): a site table (data) drives Magna Urbis `Terrain::place` in
    `list` mode (kept towns by `position`, generated hamlets, farms, activity and remote sites) in `scrib-worldgen`;
-   Scrib reads `sites.json` v2 (`sf_worldgen::sites`), floods reachability on the final ground (`sf_worldgen::reach`,
+   Scrib reads `sites.json` v2 (`ol_worldgen::sites`), floods reachability on the final ground (`ol_worldgen::reach`,
    46 deg), stamps pads, clears flora; sites become static content like anchors. Caves: `rockgen.md` RG-7.
 10. **Rural land use** ([worldgen-landuse.md](worldgen-landuse.md), WG-LU): Magna Urbis `landuse` (`wire::execute`,
    `rural`) per parish (a farming place and its farms) in `scrib-worldgen`, after sites, pads and roads; Scrib reads
-   `landuse.json` v1 (`sf_worldgen::landuse`): field layers, crops by groundcover rules, scatter exclusion, orchard rows,
+   `landuse.json` v1 (`ol_worldgen::landuse`): field layers, crops by groundcover rules, scatter exclusion, orchard rows,
    field ways as tracks, walls and hedges as placements. Land use places no farm and writes no heights.
    (Stage numbers are not run order: scatter (8) reads the clearings of sites (9) and the kinds of land use (10).)
 
@@ -197,9 +197,9 @@ stays unmodified.
 
 ## Crates and tool
 
-- `superfargoth/crates/sf_worldgen`: guides, stage graph, recipes (`sf.worldgen.recipe` records), CPU stages, the
+- `openlands/crates/ol_worldgen`: guides, stage graph, recipes (`sf.worldgen.recipe` records), CPU stages, the
   CPU detail twin, preview products (hillshade, region and flow panels as PNG). Bevy-free, cold build in seconds.
-- `superfargoth/crates/sf_worldgen_gpu`: wgpu compute kernels (erosion, detail) on the workspace's pinned wgpu,
+- `openlands/crates/ol_worldgen_gpu`: wgpu compute kernels (erosion, detail) on the workspace's pinned wgpu,
   CPU reference for each.
 - **Recipes are data over a closed operator registry:** mods ship parameters, strokes, graphs and recipes, not code.
   Every operator ships with the framework (GPU kernel, CPU twin, hash test); a reviewed plugin API may come later.
@@ -215,7 +215,7 @@ Godotwind erosion/hydrology (WISHLIST §3-4) is an anecdote, not a design.
 
 ## Reuse check (WG-R1, 2026-11-18; `../research/worldgen-survey-2026-11-18.md`)
 
-- **Bevy 0.20 / wgpu:** Bevy has no terrain generation. `sf_worldgen_gpu` uses standalone wgpu compute at the
+- **Bevy 0.20 / wgpu:** Bevy has no terrain generation. `ol_worldgen_gpu` uses standalone wgpu compute at the
   workspace's pinned wgpu/naga (30.0.1), so it adds no second wgpu build and no Bevy dependency.
 - **Crates:** `fastlem` rejected (MPL-2.0, v0.1.4 of 2024-01, repo archived 2025-06, graph-based, no uplift input).
   `bevy_erosion_filter` rejected (MPL-2.0, Bevy-bound); its technique is reimplemented. `noise` / `fastnoise-lite`
@@ -267,7 +267,7 @@ absolute.
 ## Build plan
 
 IDs `WG-*` across both specs (framework slices here, game slices `WG-R2`, `WG-R3`, `WG-S*`, `WG-A*`, `WG-G2` in the
-adapter spec); visual checks use the same IDs in `bevyrrowind/docs/visual-checks/worldgen.md`.
+adapter spec); visual checks use the same IDs in `scrib/docs/visual-checks/worldgen.md`.
 
 **Order:** WG-R1-R3 → WG-S1-S3 → WG-0 → WG-1-3 with WG-A1-A2 → WG-4, WG-5, WG-8 → WG-A3-A4 → WG-6, WG-7, WG-A5, WG-N1-N3 →
 WG-G1, WG-G2.
@@ -286,14 +286,14 @@ existing static scene + far field). Millions-of-trees vegetation is parked (WISH
 **Spec:** **WG-0** agree this spec and the adapter's after R1-R3 and the S2 look test: stage formats, determinism
 authority, budgets, storage.
 
-**Foundation (`sf_worldgen`):**
+**Foundation (`ol_worldgen`):**
 
 - **WG-1** core: guide types, stage graph, hash cache, recipe records, preview CLI. Test: the same hash on two runs
   of a fixture.
 - **WG-2** macro stage (stream power, constraints). Test: a fixture drains to the sea without pits, deterministic.
 - **WG-3** mid stage: hydraulic + thermal on wgpu with a CPU reference, seamless tiles. Test: CPU and GPU agree
   within tolerance; tile edges equal.
-- **WG-4** terrain storage at scale: `sf_terrain` bakes from a coarser finest level; bake size and time measured.
+- **WG-4** terrain storage at scale: `ol_terrain` bakes from a coarser finest level; bake size and time measured.
 - **WG-5** runtime detail: GPU clipmap fill + CPU twin for `TerrainHeightsMap`, physics, nav. Test: twin vs GPU.
 - **WG-6** curvature drop on terrain, water, statics, far field, far shadow map; R a tunable. Visual check.
 - **WG-7** view distance at scale: far shadow reach, water skirt, aerial perspective; measured ceiling first (perf).
@@ -305,7 +305,7 @@ authority, budgets, storage.
   boundary-condition band vs the harmonic-only baseline.
 
 **Nature:** **WG-N1** material fields → terrain layers through the adapter's mapping · **WG-N2** scatter rules
-fitted to the source's own placement statistics, streamed like statics (HLOD/impostors via `sf_lod`) · **WG-N3**
+fitted to the source's own placement statistics, streamed like statics (HLOD/impostors via `ol_lod`) · **WG-N3**
 groundcover hook (ROADMAP Groundcover).
 
 **Sites:** **WG-P0** spec [sites.md](sites.md) (done 2026-11-26) · **WG-P1a-e** MU site rules, `sites.json` v2, roads
@@ -320,10 +320,10 @@ travel network at scale.
 
 ## World from a sketch (WG-G1; as built 2026-12-22)
 
-`scrib-worldgen world <recipe.toml> [--seed N] [--out DIR] [--threads N] [--set group.name=v]..` (`sf_worldgen::world`):
+`scrib-worldgen world <recipe.toml> [--seed N] [--out DIR] [--threads N] [--set group.name=v]..` (`ol_worldgen::world`):
 one TOML recipe and a seed give a guide v1 folder: `meta.json`, `heights.f32`, `regions.png/.json`, `geology/`, `climate/`,
 `recipe.toml`, `geology.toml`, `hillshade.png`, `world.json` (format, name, seed, start, blake3 per file, statistics) and
-`timings.json` (the only file that is not hashed). Shipped: `superfargoth/base/framework/worldgen/worlds/*.world.toml`.
+`timings.json` (the only file that is not hashed). Shipped: `openlands/base/framework/worldgen/worlds/*.world.toml`.
 
 - **Words:** `[ground]`, `[[region]]` (polygon, blend, relief, erodibility, rock shares, climate shift, fault and cliff
   knobs), `[coast]`, `[[ridge]]` (uplift), `[[trough]]`, `[[bed]]`, `[[scarp]]`, `[values]` over the declared `world.*`,
@@ -393,9 +393,9 @@ over a closed operator registry).
 
 Day summary: `../../../docs/reviews/worldgen-2026-11-18.md`; older handoffs: `archive/worldgen-history.md`.
 Owner direction: any terrain is fine for now (working island `target/worldgen/vo/V3`); build the deterministic
-procedural chain on it in the **game renderer**. State: `bevyrrowind view "world:<guide dir>"` streams a guide as game
-terrain (`sf_terrain::TerrainTiles` provider, `sf_worldgen::tiles::GuideTiles`); G2 fills the clipmaps on the GPU
-(`sf_worldgen/src/tiles.wgsl`, mirror of `filter.rs`, 8 runtime octaves 160 m → 1.25 m), CPU twin on 2 threads for
+procedural chain on it in the **game renderer**. State: `scrib view "world:<guide dir>"` streams a guide as game
+terrain (`ol_terrain::TerrainTiles` provider, `ol_worldgen::tiles::GuideTiles`); G2 fills the clipmaps on the GPU
+(`ol_worldgen/src/tiles.wgsl`, mirror of `filter.rs`, 8 runtime octaves 160 m → 1.25 m), CPU twin on 2 threads for
 queries and physics, `--off gputerrain` = the G1 CPU-tile arm, console `worldgen.filter` / `worldgen.octaves`.
 **Next:** owner look at G2 (detail, filter toggle, hitches vs `--off gputerrain`, plus Seyda Neen unchanged), then
 trees (scatter stage → existing bake/static scene/far field, counts in steps), ground textures (removes

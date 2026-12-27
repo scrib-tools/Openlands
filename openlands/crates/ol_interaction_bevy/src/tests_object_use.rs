@@ -4,9 +4,9 @@
 use bevy_app::App;
 use bevy_ecs::prelude::*;
 use glam::Vec3;
-use sf_interaction::data::{Vocabulary, register_kinds};
-use sf_interaction::object_use::GripHand;
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_interaction::data::{Vocabulary, register_kinds};
+use ol_interaction::object_use::GripHand;
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
 
 use crate::{ObjectUseChanged, ObjectUseData, rebuild_object_use_data};
 
@@ -85,11 +85,11 @@ mod runtime {
     use bevy_ecs::prelude::*;
     use bevy_time::Time;
     use glam::{EulerRot, Quat, Vec3};
-    use sf_interaction::Frame;
-    use sf_interaction::data::Vocabulary;
-    use sf_interaction::object_use::{Bounds, Then};
-    use sf_interaction::use_run::{ClipMark, UseTimeline, compose, lerp_frame};
-    use sf_records::RecordId;
+    use ol_interaction::Frame;
+    use ol_interaction::data::Vocabulary;
+    use ol_interaction::object_use::{Bounds, Then};
+    use ol_interaction::use_run::{ClipMark, UseTimeline, compose, lerp_frame};
+    use ol_records::RecordId;
 
     use super::db;
     use crate::object_use::{LEFT, RIGHT};
@@ -386,8 +386,8 @@ mod runtime {
     /// `InteractionPlugin`): 0.45 s before attach the hand is a smoothstep of its reach in, at the default and overridden.
     #[test]
     fn the_reach_time_is_the_tunable() {
-        use sf_tunables_bevy::sf_tunables::Value;
-        use sf_tunables_bevy::{Tunables, TunablesPlugin};
+        use ol_tunables_bevy::ol_tunables::Value;
+        use ol_tunables_bevy::{Tunables, TunablesPlugin};
         for reach_s in [None, Some(0.6_f32), Some(0.3)] {
             let total = reach_s.unwrap_or_else(|| crate::USE_REACH_S.default_value());
             let k = ((total - 0.45) / total).max(0.0);
@@ -540,7 +540,7 @@ mod runtime {
 #[test]
 fn clip_marks_and_hand_poses_resolve_on_a_skeleton() {
     use glam::Quat;
-    use sf_anim::{Event, Skeleton, SourceJoint, Trs};
+    use ol_anim::{Event, Skeleton, SourceJoint, Trs};
 
     use crate::object_use::{LEFT, RIGHT};
     use crate::{HandPoseMiss, hand_pose_rotations, use_timeline};
@@ -559,7 +559,7 @@ fn clip_marks_and_hand_poses_resolve_on_a_skeleton() {
         define(kind: "sf.anim.hand_pose", id: "odd", value: (skeletons: { "humanoid": (joints: { "f_x": (0.0, 1.0, 0.0) }) })),
         define(kind: "sf.anim.hand_frame", id: "humanoid", value: (left_bone: "hand_l", right_bone: "hand_r", mirror: { "f_r": "f_l" })),
     ]"#;
-    let (table, issues) = sf_interaction::object_use::ObjectUseTable::from_db(&db(&[poses]), &Vocabulary::default());
+    let (table, issues) = ol_interaction::object_use::ObjectUseTable::from_db(&db(&[poses]), &Vocabulary::default());
     assert!(issues.is_empty(), "{issues:?}");
     let want = (rest * Quat::from_rotation_y(90f32.to_radians())).normalize();
     let right = hand_pose_rotations(&table, "humanoid", "curl", RIGHT, &skeleton).unwrap();

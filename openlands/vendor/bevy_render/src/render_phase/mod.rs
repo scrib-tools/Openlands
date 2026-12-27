@@ -38,7 +38,7 @@ pub use draw::*;
 pub use draw_state::*;
 use encase::ShaderType;
 use encase::{internal::WriteInto, ShaderSize};
-// superfargoth patch (bevyengine/bevy#25978)
+// openlands patch (bevyengine/bevy#25978)
 use indexmap::{IndexMap, IndexSet};
 use nonmax::NonMaxU32;
 pub use rangefinder::*;
@@ -146,7 +146,7 @@ where
     /// See the `custom_phase_item` example for an example of how to use this.
     pub non_mesh_items: IndexMap<(BPI::BatchSetKey, BPI::BinKey), NonMeshEntities>,
 
-    // superfargoth patch (bevyengine/bevy#25978)
+    // openlands patch (bevyengine/bevy#25978)
     /// GPU-authored instance batches. Each entry is already an N-instance
     /// batch, in contrast to [`Self::batchable_meshes`] where entities are
     /// grouped at batch-and-prepare time.
@@ -164,7 +164,7 @@ where
     /// unbatchable entities.
     pub(crate) batch_sets: BinnedRenderPhaseBatchSets<BPI::BinKey>,
 
-    // superfargoth patch (bevyengine/bevy#25978)
+    // openlands patch (bevyengine/bevy#25978)
     /// Pre-computed draw records for [`Self::instance_batches`].
     pub(crate) instance_batch_draws: Vec<InstanceBatchDraw<BPI>>,
 
@@ -189,7 +189,7 @@ pub struct RenderBin {
     entities: IndexMap<MainEntity, InputUniformIndex, EntityHash>,
 }
 
-// superfargoth patch (bevyengine/bevy#25978)
+// openlands patch (bevyengine/bevy#25978)
 /// The GPU-authored instance batches in a bin. Their input ranges are resolved
 /// during batch preparation rather than cached in the bin.
 pub type RenderInstanceBatchBin = IndexSet<MainEntity, EntityHash>;
@@ -929,7 +929,7 @@ pub struct BinnedRenderPhaseBatch {
     pub extra_index: PhaseItemExtraIndex,
 }
 
-// superfargoth patch (bevyengine/bevy#25978)
+// openlands patch (bevyengine/bevy#25978)
 /// A pre-computed draw record for one GPU-authored instance batch.
 pub(crate) struct InstanceBatchDraw<BPI>
 where
@@ -940,7 +940,7 @@ where
     pub(crate) batch: BinnedRenderPhaseBatch,
 }
 
-// superfargoth patch (own, GS: ranges)
+// openlands patch (own, GS: ranges)
 /// Whether a batch set may be drawn with `multi_draw_indirect_count`, taking
 /// the number of commands from the batch set's GPU-written counter.
 ///
@@ -958,7 +958,7 @@ pub fn multi_draw_indirect_count_supported(features: Features, backend: wgpu::Ba
         && !matches!(backend, wgpu::Backend::Dx12)
 }
 
-// superfargoth patch (own, GS: ranges)
+// openlands patch (own, GS: ranges)
 /// [`multi_draw_indirect_count_supported`] for the render world's own adapter.
 fn multi_draw_indirect_count_supported_in(world: &World) -> bool {
     multi_draw_indirect_count_supported(
@@ -1051,7 +1051,7 @@ pub enum BinnedRenderPhaseType {
     /// The engine itself doesn't enqueue any items of this type, but it's
     /// available for use in your application and/or plugins.
     NonMesh,
-    // superfargoth patch (bevyengine/bevy#25978)
+    // openlands patch (bevyengine/bevy#25978)
 
     /// A GPU-authored batch rendered as one indirect draw. Its current input
     /// range is resolved through `GetFullBatchData::get_instance_batch`.
@@ -1200,7 +1200,7 @@ where
                     }
                 }
             }
-            // superfargoth patch (bevyengine/bevy#25978)
+            // openlands patch (bevyengine/bevy#25978)
 
             BinnedRenderPhaseType::InstanceBatch => {
                 self.instance_batches
@@ -1250,7 +1250,7 @@ where
         self.render_batchable_meshes(render_pass, world, view)?;
         self.render_unbatchable_meshes(render_pass, world, view)?;
         self.render_non_meshes(render_pass, world, view)?;
-        // superfargoth patch (bevyengine/bevy#25978)
+        // openlands patch (bevyengine/bevy#25978)
         self.render_instance_batches(render_pass, world, view)?;
 
         Ok(())
@@ -1269,7 +1269,7 @@ where
         let draw_functions = world.resource::<DrawFunctions<BPI>>();
         let mut draw_functions = draw_functions.write();
 
-        // superfargoth patch (own, GS: ranges): a batch's N geometry ranges are
+        // openlands patch (own, GS: ranges): a batch's N geometry ranges are
         // N indirect draw commands sharing one batch set, so this is where
         // `multi_draw_indirect_count` is issued - and it must pass the same
         // hardware test `render_batchable_meshes` applies to its batch sets.
@@ -1280,7 +1280,7 @@ where
         let multi_draw_indirect_count_supported = multi_draw_indirect_count_supported_in(world);
 
         for draw in &self.instance_batch_draws {
-            // superfargoth patch (own, GS: ranges)
+            // openlands patch (own, GS: ranges)
             let extra_index = match draw.batch.extra_index {
                 PhaseItemExtraIndex::IndirectParametersIndex { ref range, .. }
                     if !multi_draw_indirect_count_supported =>
@@ -1322,7 +1322,7 @@ where
         let draw_functions = world.resource::<DrawFunctions<BPI>>();
         let mut draw_functions = draw_functions.write();
 
-        // superfargoth patch (own, GS: ranges): the test moved into
+        // openlands patch (own, GS: ranges): the test moved into
         // `multi_draw_indirect_count_supported`, shared with
         // `render_instance_batches` so the two cannot diverge silently.
         let multi_draw_indirect_count_supported = multi_draw_indirect_count_supported_in(world);
@@ -1536,14 +1536,14 @@ where
             && self.batchable_meshes.is_empty()
             && self.unbatchable_meshes.is_empty()
             && self.non_mesh_items.is_empty()
-            // superfargoth patch (bevyengine/bevy#25978)
+            // openlands patch (bevyengine/bevy#25978)
             && self.instance_batches.is_empty()
     }
 
-    // superfargoth patch (#26161)
+    // openlands patch (#26161)
     /// The number of entities queued in this phase, across all of its bins.
     pub fn entity_count(&self) -> usize {
-        // superfargoth patch (bevyengine/bevy#25978): GPU-authored batches count one entity each.
+        // openlands patch (bevyengine/bevy#25978): GPU-authored batches count one entity each.
         self.instance_batches.values().map(IndexSet::len).sum::<usize>()
             + self.multidrawable_meshes
             .values()
@@ -1567,7 +1567,7 @@ where
                 .sum::<usize>()
     }
 
-    // superfargoth patch (own: phase counts)
+    // openlands patch (own: phase counts)
     /// The number of bins in this phase: one per distinct bin key in each
     /// multidrawable batch set, plus the batchable, unbatchable and non-mesh
     /// bins.
@@ -1579,11 +1579,11 @@ where
             + self.batchable_meshes.len()
             + self.unbatchable_meshes.len()
             + self.non_mesh_items.len()
-            // superfargoth patch (bevyengine/bevy#25978)
+            // openlands patch (bevyengine/bevy#25978)
             + self.instance_batches.len()
     }
 
-    // superfargoth patch (own: phase counts)
+    // openlands patch (own: phase counts)
     /// The number of batch sets built for this frame by
     /// `batch_and_prepare_binned_render_phase`: one (multi-)draw each when
     /// storage buffers are available. Zero before batching runs.
@@ -1593,7 +1593,7 @@ where
             BinnedRenderPhaseBatchSets::Direct(batches) => batches.len(),
             BinnedRenderPhaseBatchSets::MultidrawIndirect(sets) => sets.len(),
         };
-        // superfargoth patch (own, GS: counters)
+        // openlands patch (own, GS: counters)
         // GPU-authored instance batches are drawn from `instance_batch_draws`
         // and register their batch sets straight on the indirect parameters
         // buffers, never in `self.batch_sets`, so without this the one number
@@ -1602,7 +1602,7 @@ where
         entity_path_batch_sets + self.instance_batch_draws.len()
     }
 
-    // superfargoth patch (own, GS: counters)
+    // openlands patch (own, GS: counters)
     /// Of [`Self::batch_set_count`], the ones that are GPU-authored instance
     /// batches: one draw record per batch entity. Zero before batching runs,
     /// and zero in a view that draws no batches (including every view without
@@ -1611,7 +1611,7 @@ where
         self.instance_batch_draws.len()
     }
 
-    // superfargoth patch (own, GS: counters)
+    // openlands patch (own, GS: counters)
     /// The indirect sub-draws inside those batches' batch sets: one per
     /// geometry range a batch draws. Equal to
     /// [`Self::instance_batch_draw_count`] while a batch carries one range.
@@ -1625,7 +1625,7 @@ where
             .sum()
     }
 
-    // superfargoth patch (own, GS: counters)
+    // openlands patch (own, GS: counters)
     /// Instance slots those batches reserved in this view's output
     /// (`MeshUniform`) buffer.
     ///
@@ -1670,7 +1670,7 @@ where
                 &mut self.batchable_meshes,
                 &mut self.unbatchable_meshes,
                 &mut self.non_mesh_items,
-                // superfargoth patch (bevyengine/bevy#25978)
+                // openlands patch (bevyengine/bevy#25978)
                 &mut self.instance_batches,
             );
         }
@@ -1690,7 +1690,7 @@ fn remove_entity_from_bin<BPI>(
     batchable_meshes: &mut IndexMap<(BPI::BatchSetKey, BPI::BinKey), RenderBin>,
     unbatchable_meshes: &mut IndexMap<(BPI::BatchSetKey, BPI::BinKey), UnbatchableBinnedEntities>,
     non_mesh_items: &mut IndexMap<(BPI::BatchSetKey, BPI::BinKey), NonMeshEntities>,
-    // superfargoth patch (bevyengine/bevy#25978)
+    // openlands patch (bevyengine/bevy#25978)
     instance_batches: &mut IndexMap<(BPI::BatchSetKey, BPI::BinKey), RenderInstanceBatchBin>,
 ) where
     BPI: BinnedPhaseItem,
@@ -1754,7 +1754,7 @@ fn remove_entity_from_bin<BPI>(
                 }
             }
         }
-        // superfargoth patch (bevyengine/bevy#25978)
+        // openlands patch (bevyengine/bevy#25978)
 
         BinnedRenderPhaseType::InstanceBatch => {
             if let indexmap::map::Entry::Occupied(mut bin_entry) = instance_batches.entry((
@@ -1782,7 +1782,7 @@ where
             batchable_meshes: IndexMap::default(),
             unbatchable_meshes: IndexMap::default(),
             non_mesh_items: IndexMap::default(),
-            // superfargoth patch (bevyengine/bevy#25978)
+            // openlands patch (bevyengine/bevy#25978)
             instance_batches: IndexMap::default(),
             batch_sets: match gpu_preprocessing {
                 GpuPreprocessingMode::Culling => {
@@ -1793,7 +1793,7 @@ where
                 }
                 GpuPreprocessingMode::None => BinnedRenderPhaseBatchSets::DynamicUniforms(vec![]),
             },
-            // superfargoth patch (bevyengine/bevy#25978)
+            // openlands patch (bevyengine/bevy#25978)
             instance_batch_draws: Vec::new(),
             cached_entity_bin_keys: MainEntityHashMap::default(),
             gpu_preprocessing_mode: gpu_preprocessing,
@@ -2255,7 +2255,7 @@ where
             } else {
                 let draw_function = draw_functions.get_mut(item.draw_function()).unwrap();
                 draw_function.draw(world, render_pass, view, item)?;
-                // superfargoth patch (bevyengine/bevy#25978)
+                // openlands patch (bevyengine/bevy#25978)
                 index += 1;
             }
         }
@@ -2302,7 +2302,7 @@ pub trait PhaseItem: Sized + Send + Sync + 'static {
     /// Specifies the [`Draw`] function used to render the item.
     fn draw_function(&self) -> DrawFunctionId;
 
-    // superfargoth patch (bevyengine/bevy#25978)
+    // openlands patch (bevyengine/bevy#25978)
     /// The range of instances that the batch covers. Items merged into an earlier item's batch
     /// have an empty range and are skipped when rendering.
     fn batch_range(&self) -> &Range<u32>;

@@ -1,5 +1,5 @@
-//! The player's gameplay actions in the player's keymap (ROADMAP 2.1b; superfargoth `ui.md`
-//! "As built (U6)"): every gameplay input is a rebindable `sf_ui_bevy::UiKeymap` action in the
+//! The player's gameplay actions in the player's keymap (ROADMAP 2.1b; openlands `ui.md`
+//! "As built (U6)"): every gameplay input is a rebindable `ol_ui_bevy::UiKeymap` action in the
 //! `gameplay` context (profile table `[bindings.gameplay]`), its scope linked to `HUD_SCOPE`
 //! (open menu / map live beside play), so one keybinds screen and one profile cover UI and play.
 //! `player.rs` and the use context here spawn their `bevy_enhanced_input` bindings from it, and
@@ -20,19 +20,19 @@
 //!   click lock-on (Elden Ring's R3). Every button is taken: while mounts are on, next spell held whistles (`mw_player_bevy` `whistle`). What has no button of its own is in the pause
 //!   menu (`ui-adapter.md` "Gamepad in play").
 //! - **Hold or toggle.** Sprint, sneak and walk hold by default (owner rule: everything holds); each can
-//!   switch to toggle per action (`sf_ui::PressMode`, profile `press = "toggle"`, the keybinds
+//!   switch to toggle per action (`ol_ui::PressMode`, profile `press = "toggle"`, the keybinds
 //!   screen's Hold/Toggle cell). Toggle is `bevy_enhanced_input`'s `Toggle` condition on the
 //!   action, so the action layer only ever sees a held state.
 //! - **Use** lives on its own context entity ([`UseControls`]), because activation also works
 //!   in free-camera mode, where there is no player body; `scripts.rs` reads [`use_pressed`];
 //!   crates below this one (doors) read [`UsePressed`], published from it each frame.
-//! - **Contextual actions** (superfargoth `interaction-actions.md` "Bindings", `IN47c`): Use and Use
+//! - **Contextual actions** (openlands `interaction-actions.md` "Bindings", `IN47c`): Use and Use
 //!   Secondary share the use context; their edges and Hold/Toggle cells reach the interaction host
-//!   as [`sf_player_bevy::InteractButtons`] each frame (the gesture reads the modes, so neither gets a toggle
-//!   condition). The verb list has its own context ([`sf_player_bevy::InteractListControls`]: wheel, arrows, d-pad
-//!   up/down, Escape / East back), active only while [`sf_player_bevy::InteractListOpen`], above the UI's priority,
+//!   as [`ol_player_bevy::InteractButtons`] each frame (the gesture reads the modes, so neither gets a toggle
+//!   condition). The verb list has its own context ([`ol_player_bevy::InteractListControls`]: wheel, arrows, d-pad
+//!   up/down, Escape / East back), active only while [`ol_player_bevy::InteractListOpen`], above the UI's priority,
 //!   consuming its inputs.
-//! - **Keys that open a window or save** have a context of their own ([`sf_ui_bevy::GameKeys`]): live while a menu is open,
+//! - **Keys that open a window or save** have a context of their own ([`ol_ui_bevy::GameKeys`]): live while a menu is open,
 //!   with the keys the window leaves, so the same key closes the screen; at rest while a key is being chosen.
 //!   - **Inventory** (I as Skyrim, The Witcher 3, Cyberpunk 2077, Baldur's Gate 3; gamepad North, Y / Triangle, as Fallout 4's
 //!     Pip-Boy: Select is the framework's `ui.open_map`, Tab is first/third person here): `inventory_ui.rs` reads
@@ -40,9 +40,9 @@
 //!   - **Journal** (J, Morrowind's; no gamepad default, the pause menu opens it): `mw_rpg_bevy` `dialogue/journal_open.rs`
 //!     reads [`JournalAction`].
 //!   - **Quicksave / quickload** (F5 / F9, no gamepad default): `saves.rs` reads [`QuickSaveAction`] / [`QuickLoadAction`].
-//! - **Keybinds screen** (dev): F10 opens the stock `sf_ui_screens` keybinds screen (every
+//! - **Keybinds screen** (dev): F10 opens the stock `ol_ui_screens` keybinds screen (every
 //!   context) and closes it; Back closes it too. Bindings save into the selected mod profile
-//!   (`profiles/<name>.toml`) when the menu closes (`sf_ui_bevy` `sync_profile`).
+//!   (`profiles/<name>.toml`) when the menu closes (`ol_ui_bevy` `sync_profile`).
 //! - Dev keys outside the keymap: F11 player / free camera (`player::TOGGLE_KEY`), F10 here.
 
 use bevy_app::{App, PostUpdate, PreUpdate, Startup, Update};
@@ -53,13 +53,13 @@ use bevy_enhanced_input::prelude::*;
 use bevy_input::{ButtonInput, keyboard::KeyCode};
 use bevy_log::warn;
 pub use mw_game_core::player::UsePressed;
-use sf_player_bevy::{InteractKeys, ListControl, RebindInteract, UseAction, add_interact_controls, spawn_interact_controls};
-use sf_ui::{ActionDef, ActionRef, Keymap, L10nSource, LanguageIdentifier, Layer, Localizer, PressMode};
-use sf_ui_bevy::{
+use ol_player_bevy::{InteractKeys, ListControl, RebindInteract, UseAction, add_interact_controls, spawn_interact_controls};
+use ol_ui::{ActionDef, ActionRef, Keymap, L10nSource, LanguageIdentifier, Layer, Localizer, PressMode};
+use ol_ui_bevy::{
     GameKeys, HUD_SCOPE, ScreenStackRes, Spare, UiKeymap, UiLocalizer, UiProfile, UiRegistryRes, bind_action, keymap_bindings,
 };
-pub use sf_ui_screens::open_options::KEYBINDS_SCREEN;
-use sf_ui_screens::open_options::open_keybinds;
+pub use ol_ui_screens::open_options::KEYBINDS_SCREEN;
+use ol_ui_screens::open_options::open_keybinds;
 
 /// The gameplay keymap context (and profile table).
 pub const CONTEXT: &str = "gameplay";
@@ -78,14 +78,14 @@ pub enum Control {
     Move,
     Look,
     Zoom,
-    /// Gamepad: tap switches first and third person, hold and the look stick zooms (`sf_camera_bevy::CameraZoomHold`).
+    /// Gamepad: tap switches first and third person, hold and the look stick zooms (`ol_camera_bevy::CameraZoomHold`).
     ZoomHold,
     Jump,
     /// Dodge / Sprint on one button (combat-adapter.md "C1b"): tap rolls on release, hold sprints
-    /// (`sf_action_bevy::PlayerAction::DodgeSprint`). Keeps the `sprint` name (saved profiles).
+    /// (`ol_action_bevy::PlayerAction::DodgeSprint`). Keeps the `sprint` name (saved profiles).
     Sprint,
     Sneak,
-    /// Walk instead of jog (`sf_action_bevy::PlayerAction::Walk`). Keyboard only: a stick has the range.
+    /// Walk instead of jog (`ol_action_bevy::PlayerAction::Walk`). Keyboard only: a stick has the range.
     Walk,
     /// Tap = the prompt's primary verb, hold = the verb list (interaction-actions.md, IN47); its
     /// Hold/Toggle cell is the list mode (the gesture reads it: no toggle condition on the action).
@@ -112,7 +112,7 @@ pub enum Control {
     Cast,
     /// Readies the next spell of the book.
     NextSpell,
-    /// Whistle for the mount ridden last (superfargoth `mounts.md`).
+    /// Whistle for the mount ridden last (openlands `mounts.md`).
     Whistle,
     /// Lock on to the best target, or release it (combat.md "Lock-on and camera").
     LockOn,
@@ -259,12 +259,12 @@ pub fn register(keymap: &mut Keymap) {
 /// The UI actions plus the gameplay actions at their defaults (tests, here and in the app; the app
 /// registers into `UiKeymap`).
 pub fn keymap() -> Keymap {
-    let mut keymap = sf_ui_bevy::ui_keymap();
+    let mut keymap = ol_ui_bevy::ui_keymap();
     register(&mut keymap);
     keymap
 }
 
-/// `control`'s keymap bindings and hold / toggle condition on the action entity `action` ([`sf_ui_bevy::bind_action`]).
+/// `control`'s keymap bindings and hold / toggle condition on the action entity `action` ([`ol_ui_bevy::bind_action`]).
 pub fn bind(
     commands: &mut Commands,
     keymap: &Keymap,
@@ -314,7 +314,7 @@ pub struct QuickSaveAction;
 #[action_output(bool)]
 pub struct QuickLoadAction;
 
-/// After `dialogue::add` (it adds `SfUiPlugin` when the run has records): the gameplay actions
+/// After `dialogue::add` (it adds `OlUiPlugin` when the run has records): the gameplay actions
 /// in the keymap (inserted here when there is no UI), the profile's bindings, the use context,
 /// rebinding, and F10 for the keybinds screen.
 pub fn add(app: &mut App) {
@@ -363,18 +363,18 @@ fn publish_use(uses: Query<&ActionEvents, With<Action<UseAction>>>, mut pressed:
     pressed.0 = use_pressed(&uses);
 }
 
-/// The builtin mod's English strings below the game's base folder (`bevyrrowind/base/l10n/en/bevyrrowind.ftl`), read at start.
-pub const STRINGS_PATH: &str = "l10n/en/bevyrrowind.ftl";
+/// The builtin mod's English strings below the game's base folder (`scrib/base/l10n/en/scrib.ftl`), read at start.
+pub const STRINGS_PATH: &str = "l10n/en/scrib.ftl";
 
-/// The builtin mod's UI strings (`l10n/en/bevyrrowind.ftl`: keybind labels
+/// The builtin mod's UI strings (`l10n/en/scrib.ftl`: keybind labels
 /// `keybind-<context>-<action>`). TODO(l10n): from every mod's `l10n/<locale>/<mod>.ftl` through
-/// `sf_ui_bevy::insert_from_profile` once the app builds its UI state from the loaded profile.
+/// `ol_ui_bevy::insert_from_profile` once the app builds its UI state from the loaded profile.
 pub fn strings() -> UiLocalizer {
     let en: LanguageIdentifier = "en".parse().expect("valid locale");
     let source = L10nSource {
-        mod_id: "bevyrrowind".into(),
+        mod_id: "scrib".into(),
         locale: en.clone(),
-        path: "l10n/en/bevyrrowind.ftl".into(),
+        path: "l10n/en/scrib.ftl".into(),
         text: mw_base::GAME.text(STRINGS_PATH),
     };
     let (localizer, issues) = Localizer::build(&[en], &[source], false);
@@ -473,13 +473,13 @@ fn toggle_keybinds(
 }
 
 /// The profile file the bindings save into, reloaded (the app's tests: a restart).
-pub fn reload(dir: &std::path::Path, name: &str) -> sf_mods::Profile {
-    sf_mods::Profile::load(sf_mods::Profile::path_in(dir, name)).expect("profile reloads")
+pub fn reload(dir: &std::path::Path, name: &str) -> ol_mods::Profile {
+    ol_mods::Profile::load(ol_mods::Profile::path_in(dir, name)).expect("profile reloads")
 }
 
 #[cfg(test)]
 mod tests {
-    use sf_player_bevy::{ButtonEdges, InteractButtons, InteractListOpen};
+    use ol_player_bevy::{ButtonEdges, InteractButtons, InteractListOpen};
 
     use super::*;
 
@@ -498,7 +498,7 @@ mod tests {
         app.world_mut()
             .resource_mut::<UiKeymap>()
             .0
-            .set(&Control::Jump.id(), sf_ui::Device::Kbm, &["key:KeyR"])
+            .set(&Control::Jump.id(), ol_ui::Device::Kbm, &["key:KeyR"])
             .expect("rebind jump");
         app.update();
         assert_eq!(keys(&app), (KeyCode::KeyR, KeyCode::ControlLeft));
@@ -530,7 +530,7 @@ mod tests {
         app.world_mut()
             .resource_mut::<UiKeymap>()
             .0
-            .set(&Control::Use.id(), sf_ui::Device::Kbm, &["key:KeyF"])
+            .set(&Control::Use.id(), ol_ui::Device::Kbm, &["key:KeyF"])
             .expect("rebind use");
         // The use context respawns with the new bindings.
         app.update();
@@ -544,7 +544,7 @@ mod tests {
     /// gameplay or HUD actions share a default input.
     #[test]
     fn interact_default_bindings() {
-        use sf_ui::Device::{Gamepad, Kbm};
+        use ol_ui::Device::{Gamepad, Kbm};
         let keymap = keymap();
         let defaults = |id: ActionRef| (keymap.defaults(&id, Kbm).to_vec(), keymap.defaults(&id, Gamepad).to_vec());
         let owned = |kbm: &[&str], pad: &[&str]| {
@@ -603,24 +603,24 @@ mod tests {
     fn every_play_action_has_a_pad_way() {
         let keymap = keymap();
         for control in Control::ALL {
-            let bound = !keymap.defaults(&control.id(), sf_ui::Device::Gamepad).is_empty();
+            let bound = !keymap.defaults(&control.id(), ol_ui::Device::Gamepad).is_empty();
             match other_pad_way(control) {
                 None => assert!(bound, "{control:?} has no pad default and no other way"),
                 Some(way) => assert!(!bound, "{control:?} has a pad default now, not only {way}"),
             }
         }
-        assert_eq!(keymap.defaults(&Control::ReadyWeapon.id(), sf_ui::Device::Gamepad), ["pad:DPadDown"]);
-        assert_eq!(keymap.defaults(&Control::ReadyWeapon.id(), sf_ui::Device::Kbm), ["key:KeyF"], "the key stays");
+        assert_eq!(keymap.defaults(&Control::ReadyWeapon.id(), ol_ui::Device::Gamepad), ["pad:DPadDown"]);
+        assert_eq!(keymap.defaults(&Control::ReadyWeapon.id(), ol_ui::Device::Kbm), ["key:KeyF"], "the key stays");
     }
 
     /// In play a pad button does one thing: no two gameplay actions, nor one and a HUD action (menu, map), share one.
     #[test]
     fn no_two_pad_defaults_clash_in_play() {
         let keymap = keymap();
-        let ids = Control::ALL.map(Control::id).into_iter().chain(sf_ui_bevy::UiAction::HUD.map(sf_ui_bevy::UiAction::id));
+        let ids = Control::ALL.map(Control::id).into_iter().chain(ol_ui_bevy::UiAction::HUD.map(ol_ui_bevy::UiAction::id));
         let mut seen = std::collections::HashMap::new();
         for id in ids {
-            for input in keymap.defaults(&id, sf_ui::Device::Gamepad) {
+            for input in keymap.defaults(&id, ol_ui::Device::Gamepad) {
                 if let Some(other) = seen.insert(input.clone(), id.clone()) {
                     panic!("{id:?} and {other:?} share {input}");
                 }
@@ -787,7 +787,7 @@ mod tests {
     /// The character window has a row to bind and no default input; what the player binds survives the profile.
     #[test]
     fn the_character_window_is_unbound_until_the_player_binds_it() {
-        use sf_ui::Device::{Gamepad, Kbm};
+        use ol_ui::Device::{Gamepad, Kbm};
         let id = Control::Character.id();
         let mut keymap = keymap();
         assert_eq!(keymap.bound_all(&id).count(), 0, "no device");
@@ -805,9 +805,9 @@ mod tests {
     /// there, drawing the weapon and the zoom wait unbound, and every other row is at its default.
     #[test]
     fn an_old_profile_keeps_its_d_pad_buttons_to_itself() {
-        use sf_ui::Device::{Gamepad, Kbm};
+        use ol_ui::Device::{Gamepad, Kbm};
         let text = "[bindings.gameplay]\njump = { gamepad = [\"pad:DPadDown\"] }\nsneak = { gamepad = [\"pad:DPadUp\"] }";
-        let profile = sf_mods::Profile::from_toml("old", text).expect("a profile");
+        let profile = ol_mods::Profile::from_toml("old", text).expect("a profile");
         let mut keymap = keymap();
         let gave: Vec<_> = keymap.load_from(&profile).into_iter().map(|i| i.action).collect();
         let view: Vec<_> = Control::ALL.map(Control::id).into_iter().filter(|id| keymap.defaults(id, Gamepad).contains(&"pad:DPadUp".to_owned())).collect();
@@ -824,7 +824,7 @@ mod tests {
         }
         assert_eq!(keymap.to_tables(), profile.bindings);
         let mut fresh = super::keymap();
-        assert!(fresh.load_from(&sf_mods::Profile::from_toml("new", "").expect("empty")).is_empty());
+        assert!(fresh.load_from(&ol_mods::Profile::from_toml("new", "").expect("empty")).is_empty());
         assert!(fresh.rows(None).iter().all(|r| !r.modified), "an unedited profile is today's bindings");
     }
 
@@ -832,8 +832,8 @@ mod tests {
     /// new work before it was let go.
     #[test]
     fn a_key_that_is_being_chosen_does_nothing_else() {
-        use sf_ui::{Device, SlotRef};
-        use sf_ui_bevy::{SfUiPlugin, UiRebinder};
+        use ol_ui::{Device, SlotRef};
+        use ol_ui_bevy::{OlUiPlugin, UiRebinder};
 
         #[derive(Resource, Default)]
         struct Heard([usize; 2]);
@@ -842,7 +842,7 @@ mod tests {
             heard.0[1] += loads.iter().filter(|e| e.contains(ActionEvents::START)).count();
         }
         let mut app = App::new();
-        app.add_plugins((bevy_time::TimePlugin, bevy_input::InputPlugin, EnhancedInputPlugin, SfUiPlugin))
+        app.add_plugins((bevy_time::TimePlugin, bevy_input::InputPlugin, EnhancedInputPlugin, OlUiPlugin))
             .insert_resource(UiKeymap(keymap()))
             .init_resource::<Heard>()
             .add_systems(Update, hear);
@@ -890,14 +890,14 @@ mod tests {
     /// The quick replies' actions are `mw_rpg_bevy`'s, tested there.
     #[test]
     fn every_action_stands_in_a_group() {
-        let mut db = sf_records::RecordDb::new();
-        sf_ui::register_kinds(&mut db).expect("the ui kinds");
-        let source = db.add_source("bevyrrowind", &[]);
+        let mut db = ol_records::RecordDb::new();
+        ol_ui::register_kinds(&mut db).expect("the ui kinds");
+        let source = db.add_source("scrib", &[]);
         let text = mw_base::GAME.text("records/option_pages.ron");
         // Its patches of the framework's own pages find nothing here; the page of the key bindings is its own.
-        sf_records::apply_record_file(&mut db, source, &text, sf_records::RecordFormat::Ron).expect("the file parses");
-        let registry = sf_ui::UiRegistry::build(&db).0;
-        let groups = &registry.option_page(sf_ui_screens::KEYBINDS_PAGE).expect("the page").def.groups;
+        ol_records::apply_record_file(&mut db, source, &text, ol_records::RecordFormat::Ron).expect("the file parses");
+        let registry = ol_ui::UiRegistry::build(&db).0;
+        let groups = &registry.option_page(ol_ui_screens::KEYBINDS_PAGE).expect("the page").def.groups;
         let mut named: Vec<&str> = groups.iter().flat_map(|g| &g.rows).map(String::as_str).filter(|r| !r.starts_with("quick_replies.")).collect();
         named.sort_unstable();
         let mut shipped: Vec<String> = keymap().rows(None).iter().map(|r| r.action.to_string()).collect();

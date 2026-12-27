@@ -1,7 +1,7 @@
 //! Splash planning on the CPU: turns bursts into the GPU's orders and sheets.
 //!
 //! A port of Swash `src/render/spray/splash.ts` and the crown helpers of `src/physics/splash.ts` at commit `3ff9796`
-//! (MIT, Copyright (c) 2026 Zicore; `superfargoth/THIRD_PARTY_NOTICES.md` "Swash"), verbatim. The GPU only knows single
+//! (MIT, Copyright (c) 2026 Zicore; `openlands/THIRD_PARTY_NOTICES.md` "Swash"), verbatim. The GPU only knows single
 //! orders ("so many drops, like this, now"); [`Splashes`] turns a stone hitting the water into the sequence that is seen
 //! in slow motion: a crown that shoots up and tears, then the cavity closes and a jet rises. Orders are `ORDER_FLOATS`
 //! (28) floats each, sheets `SHEET_FLOATS` (20); the layouts are the `SprayOrder` / `SpraySheet` structs of

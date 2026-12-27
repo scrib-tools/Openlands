@@ -6,14 +6,14 @@ use super::*;
 /// up; hips and legs keep their pose. Made-up clips on the fixture body.
 #[test]
 fn a_flinch_moves_the_upper_body_only() {
-    use sf_anim::{ClipRules, CookSettings, SourceClip, SourceTrack, cook_clip, fixtures};
-    struct Clips(Vec<sf_anim::Clip>);
-    impl sf_anim_graph::CompileSource for Clips {
-        fn clip(&mut self, reference: &str) -> Result<(sf_bake::ProductKey, sf_anim::Clip), String> {
+    use ol_anim::{ClipRules, CookSettings, SourceClip, SourceTrack, cook_clip, fixtures};
+    struct Clips(Vec<ol_anim::Clip>);
+    impl ol_anim_graph::CompileSource for Clips {
+        fn clip(&mut self, reference: &str) -> Result<(ol_bake::ProductKey, ol_anim::Clip), String> {
             let clip = self.0.iter().find(|c| c.name == reference).ok_or("no such clip")?;
-            Ok((sf_bake::ProductKey::new("anim.cook", reference), clip.clone()))
+            Ok((ol_bake::ProductKey::new("anim.cook", reference), clip.clone()))
         }
-        fn subgraph(&mut self, _: &str) -> Result<sf_anim_graph::asset::GraphAsset, String> {
+        fn subgraph(&mut self, _: &str) -> Result<ol_anim_graph::asset::GraphAsset, String> {
             Err("none".into())
         }
     }
@@ -35,13 +35,13 @@ fn a_flinch_moves_the_upper_body_only() {
             nodes: {{"accent.weapontwowide.thrust.over": Clip(clip: "still"), {nodes}}}, layers: [(node: "flinch.right")])"#
         );
         assert!(text.contains(r#"layers: [(node: "flinch.right")]"#), "{file} draws them");
-        let graph = sf_anim_graph::compile_str("zorp", &ron, &skeleton, &mut Clips(clips.clone())).unwrap();
+        let graph = ol_anim_graph::compile_str("zorp", &ron, &skeleton, &mut Clips(clips.clone())).unwrap();
         let bound = graph.clips.iter().map(|c| std::sync::Arc::new(clips.iter().find(|k| k.name == c.reference).unwrap().clone())).collect();
-        let asset = std::sync::Arc::new(sf_anim_bevy::AnimAsset::new(std::sync::Arc::new(skeleton.clone()), std::sync::Arc::new(graph), bound).unwrap());
+        let asset = std::sync::Arc::new(ol_anim_bevy::AnimAsset::new(std::sync::Arc::new(skeleton.clone()), std::sync::Arc::new(graph), bound).unwrap());
         for (param, turned) in [("flinch.front", 0.35_f32), ("flinch.left", 0.7), ("flinch.right", 1.05), ("flinch.back", 1.4)] {
             let mut a = Animator::new(asset.clone());
             assert!(a.set_float(param, 1.0));
-            a.update(1.0 / 60.0, sf_anim_bevy::AnimTier::A0);
+            a.update(1.0 / 60.0, ol_anim_bevy::AnimTier::A0);
             for j in 0..skeleton.len() {
                 let by = a.output.pose.get(j).rotation.angle_between(skeleton.rest()[j].rotation);
                 let upper = std::iter::successors(Some(j), |j| skeleton.parent(*j)).any(|j| skeleton.name(j) == "chest");
@@ -51,8 +51,8 @@ fn a_flinch_moves_the_upper_body_only() {
         // A flinch on a dressed character reaches those weights on its drawn body.
         let mut world = World::new();
         let body = world.spawn(Animator::new(asset)).id();
-        let mut flinch = sf_combat::Flinch::default();
-        flinch.hit(sf_combat::Side::Left, false, &sf_combat::FlinchTuning { in_s: 0.0, strength: 0.5, ..sf_combat::FlinchTuning::default() });
+        let mut flinch = ol_combat::Flinch::default();
+        flinch.hit(ol_combat::Side::Left, false, &ol_combat::FlinchTuning { in_s: 0.0, strength: 0.5, ..ol_combat::FlinchTuning::default() });
         world.spawn((crate::tests_company::dressed(body), Flinching(flinch)));
         bevy_ecs::system::RunSystemOnce::run_system_once(&mut world, show).unwrap();
         let a = world.get::<Animator>(body).unwrap();
@@ -68,7 +68,7 @@ fn the_switch_reaches_player_and_npc_in_both_views() {
     let (mut app, player, npc) = crate::tests_hit_fx::fight();
     let hit = crate::tests_npc::strike(&mut app, npc, 1, 6)[0].1;
     let struck = |app: &mut App, who: Entity| {
-        app.world_mut().write_message(HitLanded { defender: who, tier: sf_combat::Tier::Additive, guard: sf_combat::GuardResult::Unguarded, ..hit });
+        app.world_mut().write_message(HitLanded { defender: who, tier: ol_combat::Tier::Additive, guard: ol_combat::GuardResult::Unguarded, ..hit });
         crate::tests_npc::frames(app, 3);
         let shows = app.world().get::<Flinching>(who).is_some_and(|f| f.0.weights().iter().any(|w| *w > 0.0));
         crate::tests_npc::frames(app, 60);
@@ -76,16 +76,16 @@ fn the_switch_reaches_player_and_npc_in_both_views() {
         shows
     };
     let turn = |app: &mut App, on: bool| {
-        crate::tests_hit_fx::set(app, "combat.flinch.enabled", sf_console_bevy::sf_tunables_bevy::Value::Bool(on));
+        crate::tests_hit_fx::set(app, "combat.flinch.enabled", ol_console_bevy::ol_tunables_bevy::Value::Bool(on));
         crate::tests_npc::frames(app, 2);
     };
     assert!(struck(&mut app, npc), "on in the game");
     turn(&mut app, false);
     assert!(!struck(&mut app, player) && !struck(&mut app, npc), "off");
     turn(&mut app, true);
-    let look = |app: &App| app.world().get::<sf_action_bevy::ActionCharacter>(player).unwrap().command.view;
-    for view in [sf_camera::ViewChoice::ThirdPerson, sf_camera::ViewChoice::FirstPerson] {
-        for mut cam in app.world_mut().query::<&mut sf_camera_bevy::PlayerCamera>().iter_mut(app.world_mut()) {
+    let look = |app: &App| app.world().get::<ol_action_bevy::ActionCharacter>(player).unwrap().command.view;
+    for view in [ol_camera::ViewChoice::ThirdPerson, ol_camera::ViewChoice::FirstPerson] {
+        for mut cam in app.world_mut().query::<&mut ol_camera_bevy::PlayerCamera>().iter_mut(app.world_mut()) {
             cam.settings.view = view;
         }
         crate::tests_npc::frames(&mut app, 2);
@@ -99,14 +99,14 @@ fn the_switch_reaches_player_and_npc_in_both_views() {
 /// tint seam (feature `delirium`) `hit_tint` asks, nobody provides for a creature, and the refusal plays the kick; without it, `kick`.
 #[test]
 fn a_struck_creature_moves_with_and_without_the_tint_seam() {
-    use sf_anim::{ClipRules, CookSettings, SourceClip, cook_clip, fixtures};
-    use sf_world_bevy::big_space::prelude::BigSpaceRootBundle;
-    struct Still(sf_anim::Clip);
-    impl sf_anim_graph::CompileSource for Still {
-        fn clip(&mut self, reference: &str) -> Result<(sf_bake::ProductKey, sf_anim::Clip), String> {
-            Ok((sf_bake::ProductKey::new("anim.cook", reference), self.0.clone()))
+    use ol_anim::{ClipRules, CookSettings, SourceClip, cook_clip, fixtures};
+    use ol_world_bevy::big_space::prelude::BigSpaceRootBundle;
+    struct Still(ol_anim::Clip);
+    impl ol_anim_graph::CompileSource for Still {
+        fn clip(&mut self, reference: &str) -> Result<(ol_bake::ProductKey, ol_anim::Clip), String> {
+            Ok((ol_bake::ProductKey::new("anim.cook", reference), self.0.clone()))
         }
-        fn subgraph(&mut self, _: &str) -> Result<sf_anim_graph::asset::GraphAsset, String> {
+        fn subgraph(&mut self, _: &str) -> Result<ol_anim_graph::asset::GraphAsset, String> {
             Err("none".into())
         }
     }
@@ -116,17 +116,17 @@ fn a_struck_creature_moves_with_and_without_the_tint_seam() {
         r#"(nodes: {{"still": Clip(clip: "still"), "full_slot": Slot(slot: "{}", input: "still")}}, layers: [(node: "full_slot")], slot_clips: ["Attack1", "Hit1"], procedural: [HitReact(joints: [(Joint("chest"), 1.0)])])"#,
         mw_graphs::names::slots::FULL
     );
-    let graph = sf_anim_graph::compile_str("zorpbeast", &ron, &skeleton, &mut Still(clip.clone())).unwrap();
+    let graph = ol_anim_graph::compile_str("zorpbeast", &ron, &skeleton, &mut Still(clip.clone())).unwrap();
     let clips = graph.clips.iter().map(|_| std::sync::Arc::new(clip.clone())).collect();
-    let asset = std::sync::Arc::new(sf_anim_bevy::AnimAsset::new(std::sync::Arc::new(skeleton), std::sync::Arc::new(graph), clips).unwrap());
+    let asset = std::sync::Arc::new(ol_anim_bevy::AnimAsset::new(std::sync::Arc::new(skeleton), std::sync::Arc::new(graph), clips).unwrap());
     for (seam, on, moves) in [(false, true, true), (true, true, true), (false, false, false)] {
         let (mut app, player, npc) = crate::tests_hit_fx::fight();
         if seam {
-            Plugin::build(&sf_anim_bevy::tint::TintPlugin, &mut app);
+            Plugin::build(&ol_anim_bevy::tint::TintPlugin, &mut app);
         }
         add(&mut app);
         crate::hit_tint::add(&mut app);
-        crate::tests_hit_fx::set(&mut app, "combat.flinch.enabled", sf_console_bevy::sf_tunables_bevy::Value::Bool(on));
+        crate::tests_hit_fx::set(&mut app, "combat.flinch.enabled", ol_console_bevy::ol_tunables_bevy::Value::Bool(on));
         app.world_mut().entity_mut(npc).despawn();
         let beast = crate::tests_npc::creature(&mut app, player, 1.2, "zorprig", asset.clone());
         crate::tests_npc::wait_rig(&mut app, "zorprig");
@@ -135,20 +135,20 @@ fn a_struck_creature_moves_with_and_without_the_tint_seam() {
         crate::tests_npc::frames(&mut app, 60);
         let body = app.world().get::<CharacterBody>(beast).unwrap().body;
         // In the game the drawn body stands on the world's grid.
-        let root = (BigSpaceRootBundle { grid: sf_world_bevy::world_grid(), ..Default::default() }, sf_world_bevy::WorldspaceRoot { id: sf_world::WorldspaceId::new("here"), layer: 1 });
+        let root = (BigSpaceRootBundle { grid: ol_world_bevy::world_grid(), ..Default::default() }, ol_world_bevy::WorldspaceRoot { id: ol_world::WorldspaceId::new("here"), layer: 1 });
         let root = app.world_mut().spawn(root).id();
         let at = app.world().get::<ActionBody>(beast).unwrap().loco.position;
-        app.world_mut().entity_mut(body).insert((sf_world_bevy::to_grid(at), ChildOf(root)));
+        app.world_mut().entity_mut(body).insert((ol_world_bevy::to_grid(at), ChildOf(root)));
         let mut turned = 0.0_f32;
         // The first blow's kick is over before the second.
         for _ in 0..120 {
-            app.world_mut().get_mut::<Animator>(body).unwrap().update(1.0 / 60.0, sf_anim_bevy::AnimTier::A0);
+            app.world_mut().get_mut::<Animator>(body).unwrap().update(1.0 / 60.0, ol_anim_bevy::AnimTier::A0);
         }
-        app.world_mut().write_message(HitLanded { tier: sf_combat::Tier::Additive, guard: sf_combat::GuardResult::Unguarded, push: 20.0, ..hit });
+        app.world_mut().write_message(HitLanded { tier: ol_combat::Tier::Additive, guard: ol_combat::GuardResult::Unguarded, push: 20.0, ..hit });
         for _ in 0..12 {
             crate::tests_npc::frames(&mut app, 1);
             let mut a = app.world_mut().get_mut::<Animator>(body).unwrap();
-            a.update(1.0 / 60.0, sf_anim_bevy::AnimTier::A0);
+            a.update(1.0 / 60.0, ol_anim_bevy::AnimTier::A0);
             let rest = a.asset.skeleton.rest();
             turned = (0..rest.len()).map(|j| a.output.pose.get(j).rotation.angle_between(rest[j].rotation).to_degrees()).fold(turned, f32::max);
         }

@@ -81,7 +81,7 @@ impl VfsWatcher {
             debouncer.watch(root, RecursiveMode::Recursive)?;
         }
         std::thread::Builder::new()
-            .name("sf_vfs watcher".into())
+            .name("ol_vfs watcher".into())
             .spawn(move || worker(&shared, &rx, &mut on_event))
             .map_err(|e| notify::Error::generic(&e.to_string()))?;
         Ok(Self { _debouncer: debouncer, roots })

@@ -1,8 +1,8 @@
-//! Blows that go where the target is, or where the fighter looks (`sf_combat::lean`; BG-456, BG-434), on the made-up
+//! Blows that go where the target is, or where the fighter looks (`ol_combat::lean`; BG-456, BG-434), on the made-up
 //! sword: its blade crosses level at [`BLADE_Y`], from 0.3 to 1.3 m ahead.
 
 use super::*;
-use sf_combat::{LeanDef, LeanRules};
+use ol_combat::{LeanDef, LeanRules};
 
 const DEF: LeanDef = LeanDef { pivot: 0.68, down: 55.0, up: 25.0, sink: 0.1, seek: 2.4, cone: 50.0 };
 /// `combat.lean.rate_deg_s`, rad/s.
@@ -224,7 +224,7 @@ fn a_pitch_counts_only_with_its_switch() {
 
 /// A made-up low animal on four legs, 0.48 m high and 1.1 m from nose to tail: trunk, neck and head, tail, four paws, each a
 /// limb of its own. It faces +Z.
-fn crawler() -> sf_combat::HurtSet {
+fn crawler() -> ol_combat::HurtSet {
     // (from, to, radius) in the root's space.
     let parts = [
         (Vec3::new(0.0, 0.28, -0.25), Vec3::new(0.0, 0.3, 0.2), 0.13),
@@ -236,7 +236,7 @@ fn crawler() -> sf_combat::HurtSet {
         (Vec3::new(-0.12, 0.05, -0.25), Vec3::new(-0.12, 0.2, -0.2), 0.04),
     ];
     let shapes = parts.map(|(a, b, r): (Vec3, Vec3, f32)| (0, (a.midpoint(b), Quat::from_rotation_arc(Vec3::Y, (b - a).normalize())), r, a.distance(b) * 0.5, 0));
-    sf_combat::HurtSet::from_capsules(shapes, vec!["core".into()], &[Trs::IDENTITY])
+    ol_combat::HurtSet::from_capsules(shapes, vec!["core".into()], &[Trs::IDENTITY])
 }
 
 /// How a swing at the crawler is leaned.
@@ -254,7 +254,7 @@ fn at_a_crawler(class: ActionClass, (dist, turned): (f32, f32), limbs: bool, ste
     let text = if step_in { SHEET.replacen("NoTurn(0.15, 0.32)", "NoTurn(0.15, 0.32), Step(0.4, 1.2, 45.0, 0.08, 0.32)", 1) } else { SHEET.to_owned() };
     let mut w = pair_with(&load(&text, &clip_len).expect("loads"), 0.0, dist);
     let mut own = w.sheet.clone();
-    own.key = sf_action::MovesetKey::of("test.crawler");
+    own.key = ol_action::MovesetKey::of("test.crawler");
     w.movesets.insert(own.clone());
     let mut tracks = SocketTracks::default();
     for (slot, track) in sockets() {

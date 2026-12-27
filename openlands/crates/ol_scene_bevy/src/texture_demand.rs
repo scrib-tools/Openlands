@@ -1,26 +1,26 @@
 //! The static scene's texture wants (textures.md §6 "Demand", slice S4c): the scene's batches are
 //! `GpuBatchedMesh3d` draws, not `Mesh3d` entities, so the streamer's own draw pass
-//! (`sf_texture_bevy::stream::want_mesh_draws`) never sees them. Their wants come from the baked
-//! `texture.demand` product of each resident cell ([`sf_scene::demand`]): every cluster a view's
+//! (`ol_texture_bevy::stream::want_mesh_draws`) never sees them. Their wants come from the baked
+//! `texture.demand` product of each resident cell ([`ol_scene::demand`]): every cluster a view's
 //! frustum touches wants each of its textures at the level its distance and UV density call for,
 //! through [`TextureStreamer::want`] in [`TextureStreamSystems::Wanted`].
 //!
 //! A cluster is the unit of the estimate (`ByroRedux` `compute_wanted` works per instance): one
-//! sphere of up to `sf_scene::demand::MAX_CLUSTER_RADIUS` around the placements that draw its
+//! sphere of up to `ol_scene::demand::MAX_CLUSTER_RADIUS` around the placements that draw its
 //! textures, each texture at its densest use there. A cell with no product (not baked) wants
 //! nothing: its textures stay at their floor.
 //!
-//! Textures are matched by [`sf_scene::demand::texture_id`] of the path a streamed image loaded
+//! Textures are matched by [`ol_scene::demand::texture_id`] of the path a streamed image loaded
 //! from (the bake hashes the material's reference, the runtime the served path: same stem); the
 //! map is rebuilt only when the set of streamed images changes ([`TextureStreamer::generation`]).
 //!
 //! **Reveal.** [`hold_reveal_for_promotions`] names the hold [`REVEAL_HOLD`] in
-//! [`sf_world_bevy::RevealHolds`] while promotions are requested, being read or queued, so a door
+//! [`ol_world_bevy::RevealHolds`] while promotions are requested, being read or queued, so a door
 //! fade or the loading screen lifts on the arrival's streamed detail (textures.md §6 "Reveal
 //! gate"; Unreal's loading screen waits for texture streaming). Promotions the budget declined
 //! are not work and never hold; the gate's own cap ends a hold that never clears.
 //!
-//! [`TextureStreamSystems::Wanted`]: sf_texture_bevy::TextureStreamSystems::Wanted
+//! [`TextureStreamSystems::Wanted`]: ol_texture_bevy::TextureStreamSystems::Wanted
 
 use std::collections::HashMap;
 
@@ -33,13 +33,13 @@ use bevy_image::Image;
 use bevy_math::{IVec3, Vec3, Vec3A};
 use bevy_reflect::TypePath;
 use bevy_transform::components::GlobalTransform;
-use sf_coords::WorldPos;
-use sf_model_bevy::baked_path;
-use sf_scene::demand::{CellDemand, DEMAND_EXT, DEMAND_STEP, DemandError, texture_id};
-use sf_texture::stream::{self, WantedCase, WantedDraw};
-use sf_texture_bevy::{TextureStreamSettings, TextureStreamer};
-use sf_world::WorldspaceId;
-use sf_world_bevy::{RevealHolds, WorldOrigin};
+use ol_coords::WorldPos;
+use ol_model_bevy::baked_path;
+use ol_scene::demand::{CellDemand, DEMAND_EXT, DEMAND_STEP, DemandError, texture_id};
+use ol_texture::stream::{self, WantedCase, WantedDraw};
+use ol_texture_bevy::{TextureStreamSettings, TextureStreamer};
+use ol_world::WorldspaceId;
+use ol_world_bevy::{RevealHolds, WorldOrigin};
 
 use crate::residency::SceneSpaces;
 
@@ -115,7 +115,7 @@ pub fn track_scene_demand(server: Res<AssetServer>, spaces: Res<SceneSpaces>, mu
     for (ws, state) in &spaces.0 {
         for &cell in state.tables.keys() {
             demand.cells.entry((ws.clone(), cell)).or_insert_with(|| {
-                server.load(baked_path(DEMAND_STEP, &sf_scene::cell_subject(ws.as_str(), cell), Some(DEMAND_EXT)))
+                server.load(baked_path(DEMAND_STEP, &ol_scene::cell_subject(ws.as_str(), cell), Some(DEMAND_EXT)))
             });
         }
     }
@@ -130,7 +130,7 @@ pub fn want_scene_demand(
     assets: Res<Assets<DemandAsset>>,
     spaces: Res<SceneSpaces>,
     origin: Option<Res<WorldOrigin>>,
-    cameras: Query<(&Camera, &GlobalTransform, &Projection, &Frustum), Without<sf_view_bevy::Offscreen>>,
+    cameras: Query<(&Camera, &GlobalTransform, &Projection, &Frustum), Without<ol_view_bevy::Offscreen>>,
 ) {
     if streamer.registry.is_empty() {
         return;
@@ -162,7 +162,7 @@ pub fn want_scene_demand(
             continue;
         }
         let (Some(state), Some(DemandAsset(cell))) = (spaces.0.get(ws), assets.get(handle)) else { continue };
-        let offset = sf_scene::cell_offset(cell.origin_cell, WorldPos::new(state.frame(), Vec3::ZERO));
+        let offset = ol_scene::cell_offset(cell.origin_cell, WorldPos::new(state.frame(), Vec3::ZERO));
         for cluster in &cell.clusters {
             let centre = offset + cluster.sphere.center;
             let sphere = Sphere { center: Vec3A::from(centre), radius: cluster.sphere.radius };
@@ -172,7 +172,7 @@ pub fn want_scene_demand(
                 continue;
             }
             for texture in &cluster.textures {
-                // No ρ: the streamer's 1 UV per metre fallback (sf_scene::demand module docs).
+                // No ρ: the streamer's 1 UV per metre fallback (ol_scene::demand module docs).
                 let world_per_uv = texture.rho.filter(|r| *r > 0.0).map_or(1.0, f32::recip);
                 let draw = WantedDraw {
                     centre: centre.to_array(),

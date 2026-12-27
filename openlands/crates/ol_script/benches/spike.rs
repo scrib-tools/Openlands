@@ -1,18 +1,18 @@
 //! Spike L1 (scripting.md "Performance budget" and "Spike results"). Plain `Instant` timing,
 //! median of rounds; no criterion (heavy dependency for a handful of numbers).
 //!
-//! `cargo bench -p sf_script` (default features: `send`), then
-//! `cargo bench -p sf_script --no-default-features` (`NonSend`) and `--features jit`.
+//! `cargo bench -p ol_script` (default features: `send`), then
+//! `cargo bench -p ol_script --no-default-features` (`NonSend`) and `--features jit`.
 
 use std::hint::black_box;
 use std::sync::Arc;
 use std::time::Instant;
 
 use mlua::{Function, Lua, LuaOptions, StdLib, VmState};
-use sf_script::{
+use ol_script::{
     ContextConfig, ScriptRuntime, ScriptSource, StateKey, StateValue, Watchdog, install_every_tick,
 };
-use sf_vfs::{MemSource, Vfs};
+use ol_vfs::{MemSource, Vfs};
 
 fn vfs(files: &[(String, String)]) -> Arc<dyn ScriptSource> {
     let mut mem = MemSource::new("bench");
@@ -171,7 +171,7 @@ fn memory_and_start() {
     let total: usize = rt
         .contexts()
         .iter()
-        .map(sf_script::ScriptContext::used_memory)
+        .map(ol_script::ScriptContext::used_memory)
         .sum();
     #[allow(clippy::cast_precision_loss)]
     let per = total as f64 / 50.0 / 1024.0;
@@ -198,11 +198,11 @@ fn memory_and_start() {
     let payload = StateValue::Table(vec![
         (
             StateKey::Str(b"actor".to_vec()),
-            StateValue::Handle(sf_script::Handle(7)),
+            StateValue::Handle(ol_script::Handle(7)),
         ),
         (
             StateKey::Str(b"target".to_vec()),
-            StateValue::Handle(sf_script::Handle(9)),
+            StateValue::Handle(ol_script::Handle(9)),
         ),
         (
             StateKey::Str(b"kind".to_vec()),
@@ -463,7 +463,7 @@ fn main() {
         return;
     }
     println!(
-        "sf_script spike: send={}, jit={}, debug_assertions={}",
+        "ol_script spike: send={}, jit={}, debug_assertions={}",
         cfg!(feature = "send"),
         cfg!(feature = "jit"),
         cfg!(debug_assertions)

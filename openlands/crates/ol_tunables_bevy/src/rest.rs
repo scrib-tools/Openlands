@@ -8,7 +8,7 @@
 //! look (`on_message` does), or an old one starts the system late.
 
 use bevy_ecs::prelude::*;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
 
 pub const REST: Def<bool> = def!(bool "app.idle.rest" = true)
     .help("Systems that have nothing to do are not started; off: they start every time and return at once. Looks and plays the same, only the cost differs")

@@ -1,7 +1,7 @@
 //! `FootPlacement` weight gating ("IK policy as data", pose audit F5 / S4): a gate parameter,
 //! the physics share of its legs, and no new lock while a hand-back from physics inertializes.
 //! Sanity asserts only; the weight curves are printed.
-//! `cargo test -p sf_anim_graph --all-features --lib gates -- --nocapture`.
+//! `cargo test -p ol_anim_graph --all-features --lib gates -- --nocapture`.
 
 use super::*;
 use crate::asset::FootGuards;

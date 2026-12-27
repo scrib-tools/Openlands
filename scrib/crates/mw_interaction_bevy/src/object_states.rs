@@ -19,13 +19,13 @@ use std::sync::PoisonError;
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::message::Message;
 use bevy_ecs::prelude::*;
-use sf_interaction::InvalidReason;
-use sf_interaction_bevy::{
+use ol_interaction::InvalidReason;
+use ol_interaction_bevy::{
     DoorChanged, DoorRest, IndexChange, InteractionFire, InteractionObjectStates, InteractionSystems, InteractionTick, LinkPended, LinkSettled, ObjectStateSystems,
     ObjectStatesChanged, ObjectStatesRest, object_blob,
 };
-use sf_world::{PlacementId, PlacementOverlay, ResetClass};
-use sf_world_bevy::{OverlayReset, WorldOverlay};
+use ol_world::{PlacementId, PlacementOverlay, ResetClass};
+use ol_world_bevy::{OverlayReset, WorldOverlay};
 
 use crate::SwingDoors;
 
@@ -148,7 +148,7 @@ pub fn persist_object_states(world: &World, overlay: &mut PlacementOverlay) {
 mod tests {
     use std::sync::Arc;
 
-    use sf_interaction::Frame;
+    use ol_interaction::Frame;
     use smallvec::SmallVec;
 
     use super::*;
@@ -164,7 +164,7 @@ mod tests {
         add(&mut app);
         let owner = app.world_mut().spawn_empty().id();
         let insert = |app: &mut App| {
-            let def = Arc::new(mw_interaction::door_def(&sf_records::RecordId::new("bell"), bevy_math::Vec3::ONE));
+            let def = Arc::new(mw_interaction::door_def(&ol_records::RecordId::new("bell"), bevy_math::Vec3::ONE));
             app.world_mut().write_message(IndexChange::Insert { placement: BELL, def, object: Frame::default(), owner, disabled: SmallVec::new() });
             app.world_mut().run_schedule(FixedUpdate);
             app.world_mut().resource_mut::<Messages<ObjectStatesRest>>().drain().map(|r| r.bytes).collect::<Vec<_>>()
@@ -195,8 +195,8 @@ mod tests {
         // The def is a door's: one no cell brought gets its saved rest, once per stay too.
         let rests = |app: &mut App| app.world_mut().resource_mut::<Messages<DoorRest>>().drain().collect::<Vec<_>>();
         assert!(rests(&mut app).is_empty(), "never opened");
-        let open = sf_interaction::DoorState::resting(true, -1).rest_bytes().to_vec();
-        app.world().resource::<WorldOverlay>().0.write().unwrap().set_state(BELL, sf_interaction::DOOR_STATE_OWNER, open);
+        let open = ol_interaction::DoorState::resting(true, -1).rest_bytes().to_vec();
+        app.world().resource::<WorldOverlay>().0.write().unwrap().set_state(BELL, ol_interaction::DOOR_STATE_OWNER, open);
         insert(&mut app);
         assert!(rests(&mut app).is_empty(), "a data reload keeps what is live");
         app.world_mut().write_message(IndexChange::unload(BELL));
@@ -209,14 +209,14 @@ mod tests {
     /// state, or none; what it was before is in neither overlay.
     #[test]
     fn a_world_left_for_the_menu_keeps_nothing_of_its_objects() {
-        use sf_interaction_bevy::{InteractionObjectStates, InteractionStateTags};
-        let wet = sf_interaction::TagId::of("test/wet");
+        use ol_interaction_bevy::{InteractionObjectStates, InteractionStateTags};
+        let wet = ol_interaction::TagId::of("test/wet");
         let mut app = App::new();
-        app.add_plugins((sf_tunables_bevy::TunablesPlugin, sf_interaction_bevy::InteractionPlugin)).init_resource::<WorldOverlay>();
+        app.add_plugins((ol_tunables_bevy::TunablesPlugin, ol_interaction_bevy::InteractionPlugin)).init_resource::<WorldOverlay>();
         add(&mut app);
         let owner = app.world_mut().spawn_empty().id();
         let enter = |app: &mut App| {
-            let def = Arc::new(mw_interaction::door_def(&sf_records::RecordId::new("bell"), bevy_math::Vec3::ONE));
+            let def = Arc::new(mw_interaction::door_def(&ol_records::RecordId::new("bell"), bevy_math::Vec3::ONE));
             app.world_mut().write_message(IndexChange::Insert { placement: BELL, def, object: Frame::default(), owner, disabled: SmallVec::new() });
             app.world_mut().run_schedule(FixedUpdate);
         };
@@ -228,7 +228,7 @@ mod tests {
         };
 
         enter(&mut app);
-        app.world_mut().resource_mut::<InteractionObjectStates>().0.add(BELL, wet, sf_interaction::Ttl::UntilRemoved, sf_interaction::Tick(0), &sf_interaction::InteractParams::default());
+        app.world_mut().resource_mut::<InteractionObjectStates>().0.add(BELL, wet, ol_interaction::Ttl::UntilRemoved, ol_interaction::Tick(0), &ol_interaction::InteractParams::default());
         app.world_mut().run_schedule(FixedUpdate);
         let saved = kept(&app).expect("the state is saved");
 
@@ -253,14 +253,14 @@ mod tests {
     /// object the player took gets no states and no stamp.
     #[test]
     fn a_save_has_a_use_the_next_tick_would_write() {
-        use sf_interaction::{InteractParams, ObjectStates, TagId, Ttl};
+        use ol_interaction::{InteractParams, ObjectStates, TagId, Ttl};
         let (emptied, wet, params) = (TagId::of("test/emptied"), TagId::of("test/wet"), InteractParams::default());
         let mut app = App::new();
-        app.add_plugins((sf_tunables_bevy::TunablesPlugin, sf_interaction_bevy::InteractionPlugin));
+        app.add_plugins((ol_tunables_bevy::TunablesPlugin, ol_interaction_bevy::InteractionPlugin));
         app.init_resource::<WorldOverlay>().init_resource::<OverlayReset>();
         add(&mut app);
         let owner = app.world_mut().spawn_empty().id();
-        let def = Arc::new(mw_interaction::door_def(&sf_records::RecordId::new("bell"), bevy_math::Vec3::ONE));
+        let def = Arc::new(mw_interaction::door_def(&ol_records::RecordId::new("bell"), bevy_math::Vec3::ONE));
         app.world_mut().write_message(IndexChange::Insert { placement: BELL, def, object: Frame::default(), owner, disabled: SmallVec::new() });
         app.world_mut().run_schedule(FixedUpdate);
         let copy = |app: &App| {
@@ -269,9 +269,9 @@ mod tests {
             copy
         };
         let read = |overlay: &PlacementOverlay| {
-            let (mut states, mut fire) = (ObjectStates::new(), sf_interaction::Fire::new());
+            let (mut states, mut fire) = (ObjectStates::new(), ol_interaction::Fire::new());
             let bytes = overlay.state(BELL, OWNER).unwrap_or_default();
-            sf_interaction_bevy::restore_blob(BELL, bytes, &mut states, &mut fire, sf_interaction::Tick(0));
+            ol_interaction_bevy::restore_blob(BELL, bytes, &mut states, &mut fire, ol_interaction::Tick(0));
             states
         };
         assert!(copy(&app).state(BELL, OWNER).is_none(), "fresh: no entry");

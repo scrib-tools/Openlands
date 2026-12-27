@@ -3,10 +3,10 @@
 
 use std::collections::HashMap;
 
-use sf_records::RecordId;
-use sf_rpg::DialogueDb;
-use sf_rpg::replies::TALK_OPEN;
-use sf_rpg::rules::{Concept, DialogueEffect, RuleDef};
+use ol_records::RecordId;
+use ol_rpg::DialogueDb;
+use ol_rpg::replies::TALK_OPEN;
+use ol_rpg::rules::{Concept, DialogueEffect, RuleDef};
 
 use crate::replies::PackReplies;
 use crate::{MwDialogue, MwRules};

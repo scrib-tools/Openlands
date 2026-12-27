@@ -3,8 +3,8 @@
 
 use mw_install::MorrowindInstall;
 use mw_weather::{MwWeather, WeatherType, climate_id};
-use sf_vfs::Vfs;
-use sf_weather::{Climate, WeatherBook};
+use ol_vfs::Vfs;
+use ol_weather::{Climate, WeatherBook};
 
 #[test]
 fn regions_and_ini_become_weather_records() {
@@ -121,10 +121,10 @@ fn real_regions_forecast_their_regn_chances() {
     let mut content = mw_records::load(&vfs, &install.game_files()).unwrap();
     let weather = MwWeather::build(&content.db, install.ini.as_ref());
     weather
-        .define_into(&mut content.db, &[sf_records::SourceId(0)])
+        .define_into(&mut content.db, &[ol_records::SourceId(0)])
         .unwrap();
     let book = WeatherBook::from_db(&content.db);
-    let state = sf_weather::WeatherState::new(0x00c0_ffee);
+    let state = ol_weather::WeatherState::new(0x00c0_ffee);
     let n = 1000_i64;
     for (id, climate) in &weather.climates {
         let c = book.climate(id).unwrap();
@@ -167,7 +167,7 @@ fn real_cover_layers_name_install_textures() {
     let got: Vec<(&str, &str)> = layers.iter().map(|(id, l)| (id.as_str(), l.albedo_height.as_str())).collect();
     assert_eq!(got, expected);
     for (_, layer) in &layers {
-        let path = sf_vfs::VfsPath::new(&layer.albedo_height).unwrap();
+        let path = ol_vfs::VfsPath::new(&layer.albedo_height).unwrap();
         let resolved = vfs.resolve_preferring(&path, &["dds"]);
         eprintln!("{} -> {:?}", layer.albedo_height, resolved.as_ref().map(|(p, _)| p.as_str().to_owned()));
         assert!(resolved.is_some(), "{} not in the VFS", layer.albedo_height);
@@ -188,7 +188,7 @@ fn moon_phase_textures_resolve_in_the_install() {
         let textures = moon.phase_textures();
         assert_eq!(textures.len(), 8);
         for path in &textures {
-            let bytes = vfs.read(&sf_vfs::VfsPath::new(path).unwrap()).unwrap_or_else(|e| panic!("{path}: {e}"));
+            let bytes = vfs.read(&ol_vfs::VfsPath::new(path).unwrap()).unwrap_or_else(|e| panic!("{path}: {e}"));
             let (height, width) = (u32::from_le_bytes(bytes[12..16].try_into().unwrap()), u32::from_le_bytes(bytes[16..20].try_into().unwrap()));
             assert!(bytes.starts_with(b"DDS ") && width > 0 && height > 0, "{path}");
             assert!(matches!(&bytes[84..88], b"DXT1" | b"DXT3" | b"DXT5"), "{path}: {:?}", &bytes[84..88]);

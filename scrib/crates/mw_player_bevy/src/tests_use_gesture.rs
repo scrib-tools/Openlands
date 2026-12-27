@@ -1,9 +1,9 @@
 //! The use gesture on the real player body (headless, fixture clips): the hand's weight and target, the clip in its slot,
 //! who wins.
 
-use sf_action::ClipOutput;
-use sf_anim_bevy::AnimTier;
-use sf_console_bevy::sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_action::ClipOutput;
+use ol_anim_bevy::AnimTier;
+use ol_console_bevy::ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use super::*;
 use crate::tests::{app_setup, root};
@@ -50,7 +50,7 @@ fn weights(app: &mut App, player: Entity) -> (Option<usize>, Vec<f32>) {
     for _ in 0..240 {
         let Some(r) = reach(app, player) else { break };
         hand = Some(r.hand);
-        let shape = sf_action::BraceBody::estimate(app.world().get::<ActionBody>(player).expect("a mover").params.height);
+        let shape = ol_action::BraceBody::estimate(app.world().get::<ActionBody>(player).expect("a mover").params.height);
         assert!(r.target.distance(shape.shoulders[r.hand]) <= shape.arms[r.hand] + 1e-3, "{:?}", r.target);
         all.push(r.weight);
         app.update();
@@ -146,15 +146,15 @@ fn the_store_sets_the_time_and_switches_it_off() {
 mod held {
     use std::sync::Arc;
 
-    use sf_interaction_bevy::sf_interaction::data::{ObjectFacts, Vocabulary, register_kinds};
-    use sf_interaction_bevy::sf_interaction::{Frame, TagId, UserKey};
-    use sf_interaction_bevy::{
+    use ol_interaction_bevy::ol_interaction::data::{ObjectFacts, Vocabulary, register_kinds};
+    use ol_interaction_bevy::ol_interaction::{Frame, TagId, UserKey};
+    use ol_interaction_bevy::{
         ActivateCommand, HeldUses, IndexChange, InteractionData, InteractionPlugin, InteractionUser, OutcomeRequested, OutcomeSystems, Resolved,
         rebuild_interaction_data,
     };
-    use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-    use sf_script_bevy::{PLAYER, ScriptsPlugin};
-    use sf_world::PlacementId;
+    use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+    use ol_script_bevy::{PLAYER, ScriptsPlugin};
+    use ol_world::PlacementId;
 
     use super::*;
 

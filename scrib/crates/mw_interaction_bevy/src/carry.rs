@@ -1,4 +1,4 @@
-//! The player's carry keys (IN-CARRY-KEYS; superfargoth `interaction-carry.md` "Keys"): a loose
+//! The player's carry keys (IN-CARRY-KEYS; openlands `interaction-carry.md` "Keys"): a loose
 //! item (a def-less target whose class verb is `take` or `read`) offers **Carry** as its second
 //! verb ([`class_second`]: Q, or E while its Take is held to commit on an owned item), which grabs
 //! it into the body's hands instead of activating it ([`grab`]: no script, no row). While the
@@ -11,13 +11,13 @@ use bevy_ecs::system::SystemParam;
 use mw_game_core::player::{PlayerBody, PlayerMode};
 use mw_interaction::activation::verb;
 use mw_player_bevy::Focus;
-use sf_interaction::TagId;
-use sf_coords::WorldPos;
-use sf_physics_bevy::sf_physics::BodyId;
-use sf_physics_bevy::{CarryInput, Holder, Physics, PhysicsStreaming};
-use sf_world::PlacementId;
+use ol_interaction::TagId;
+use ol_coords::WorldPos;
+use ol_physics_bevy::ol_physics::BodyId;
+use ol_physics_bevy::{CarryInput, Holder, Physics, PhysicsStreaming};
+use ol_world::PlacementId;
 
-use sf_player_bevy::InteractLatch;
+use ol_player_bevy::InteractLatch;
 
 /// The second class verb of a def-less target whose class verb is `class`: `carry` for a loose
 /// item (`take`, a book's `read`), else none.

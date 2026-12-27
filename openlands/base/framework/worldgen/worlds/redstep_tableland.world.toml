@@ -1,4 +1,4 @@
-# A dry tableland of hard beds over soft ones: mesas, steps and canyons (made up; words: sf_worldgen::world).
+# A dry tableland of hard beds over soft ones: mesas, steps and canyons (made up; words: ol_worldgen::world).
 # Every number is a Guess unless it says otherwise: nobody has judged the look yet.
 format = 1
 name = "Redstep Tableland"

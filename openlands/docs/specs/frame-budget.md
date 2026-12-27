@@ -3,7 +3,7 @@
 Status: design, 2026-12-21, revised the same day to the owner's answers. Nothing built. Asked by the 2026-12-14 regression
 review ("a budget per pass before the next look feature lands", `docs/reviews/perf-regression-2026-12-14.html`) and the
 2026-12-21 reality check (`docs/reviews/reality-check-2026-12-21.html` §3). Wiki: [frame and views](../../../docs/wiki/engine/frame-and-views.md).
-Ledger: [perf](../../../docs/ledger/perf.md). Method: `bevyrrowind/docs/perf.md`, `docs/reviews/bench-method-2026-11-23.md`.
+Ledger: [perf](../../../docs/ledger/perf.md). Method: `scrib/docs/perf.md`, `docs/reviews/bench-method-2026-11-23.md`.
 Related: [feature switches](feature-switches.md) (the live switch and its flip probe), [tunables](tunables.md) (presets).
 
 Setup for every number unless stated: RTX 4060 laptop, 2560x1440 output, standing `balmora` scenario, profiling exe with DLSS.
@@ -12,7 +12,7 @@ Setup for every number unless stated: RTX 4060 laptop, 2560x1440 output, standin
 
 Owner, 2026-12-21: "60 fps should be the bare bare bare minimum for High on my laptop ... I strive for 120 fps whenever
 possible". This replaces "High 11.1 / Medium 8.3" in CONTRIBUTING.md "Design constraints" (**that line must be updated**, and
-the 11.0 ms `max_frame_stat` gates of the eight `bevyrrowind/benchmarks/exterior_*.json`).
+the 11.0 ms `max_frame_stat` gates of the eight `scrib/benchmarks/exterior_*.json`).
 
 | Preset | Floor: median, never crossed, whole game running | p99 floor | Aim, "whenever possible" | Measured median | Measured p99 |
 |---|---:|---:|---:|---:|---:|
@@ -23,10 +23,10 @@ the 11.0 ms `max_frame_stat` gates of the eight `bevyrrowind/benchmarks/exterior
   average with a 19.2 ms P99 (1.16x), called smooth, "no micro-stutters"
   ([Android, Frame rate](https://developer.android.com/games/optimize/framerate)). Hitches over 2.5x the median stay a separate gate.
 - **Medium may use its own preset's upscaler** (owner: "I guess so"): `render.upscaling = auto`
-  (`bevyrrowind/base/records/graphics_presets.ron:147`), which picks DLSS Performance (1280x720) at 1440p
-  (`bevyrrowind/crates/mw_environment_bevy/src/render.rs:35-36`). The 16.34 ms of 12-14 forced DLSS Quality: Medium's effects at
+  (`scrib/base/records/graphics_presets.ron:147`), which picks DLSS Performance (1280x720) at 1440p
+  (`scrib/crates/mw_environment_bevy/src/render.rs:35-36`). The 16.34 ms of 12-14 forced DLSS Quality: Medium's effects at
   High's resolution (`benchmarks/runs/skylight_medium_20261214/`, ledger `perf.md:20`). Medium as shipped has no measurement.
-- High source: `bevyrrowind/target/perf/tc1214_new2/summary.md` (ledger `perf.md:13`). GPU-bound: 13.82 ms timed GPU, main
+- High source: `scrib/target/perf/tc1214_new2/summary.md` (ledger `perf.md:13`). GPU-bound: 13.82 ms timed GPU, main
   thread 7.96, render thread 8.64. One standing view, a week old; the walk was last measured on 11-30 (13.77 ms, main 11.95, p99
   22.2; `perf.md:59`).
 - **October numbers are not comparable**: until the BG-115 fix of 11-30, "DLSS Quality" rendered 1280x720; since, 1707x960, about
@@ -85,7 +85,7 @@ of the GPU frame scales with pixels; Performance renders 0.56x Quality's pixels)
 |---|---:|---:|---:|---|
 | Untimed work and waits | 1.69 | 1.69 | 0.8 | resolution |
 | Main pass | 5.04 | 4.66 | 2.4 | resolution (80 % per pixel, `perf.md:18`); `terrain.hex_tiling` off (−0.88 at High) in a new `sg.terrain` |
-| DLSS SR | 2.22 | 2.22 | **2.8** | Performance's pass costs more: 2.8 vs 2.1 ms (`bevyrrowind/docs/perf.md:436`, 10-12; re-measure) |
+| DLSS SR | 2.22 | 2.22 | **2.8** | Performance's pass costs more: 2.8 vs 2.1 ms (`scrib/docs/perf.md:436`, 10-12; re-measure) |
 | Prepass | 0.82 | 0.82 | 0.45 | resolution |
 | Transmissive | 0.64 | 0.64 | 0.3 | unknown until looked at |
 | Sky light | 0.95 | 0.95 | 0.3 | `gi.sky.resolution_divisor` 4 (−0.60 at High) into `sg.lighting`; off = −1.21 (measured on Medium, `perf.md:20`) |
@@ -126,12 +126,12 @@ Today this turns off in the real game (each by its base mod override or its fram
 | Feature | Switch | Today in the real game |
 |---|---|---|
 | River and lakes as simulated water | `water.network.world` | stays on (owner 2026-12-17, again 12-21: "ideally yeah it should replace the water"): the aim is that it replaces the old water |
-| Foam | `water.foam.look`, `water.foam.field` (`sf_water_bevy/src/foam.rs:26`, `foam_field.rs:33`) | on → **off** (built 12-21; the older foam draws instead) |
-| Water reactions and wakes | `water.reactive` (`sf_water_bevy/src/reactive_tunables.rs:7`) | on → **off** (built 12-21) |
-| Shore (sand, rim swell, warm-up) | `shore.enabled`, `shore.sand`, `shore.swell.from_sea` (`sf_shore/src/tunables.rs:22, 62`) | never ran in the game: only levels add the shore plugin (`mw_exterior_bevy/src/level/shore.rs:114`). Its sand look did reach the game's beaches (`terrain.sand_look`): → **off** (built 12-21) |
+| Foam | `water.foam.look`, `water.foam.field` (`ol_water_bevy/src/foam.rs:26`, `foam_field.rs:33`) | on → **off** (built 12-21; the older foam draws instead) |
+| Water reactions and wakes | `water.reactive` (`ol_water_bevy/src/reactive_tunables.rs:7`) | on → **off** (built 12-21) |
+| Shore (sand, rim swell, warm-up) | `shore.enabled`, `shore.sand`, `shore.swell.from_sea` (`ol_shore/src/tunables.rs:22, 62`) | never ran in the game: only levels add the shore plugin (`mw_exterior_bevy/src/level/shore.rs:114`). Its sand look did reach the game's beaches (`terrain.sand_look`): → **off** (built 12-21) |
 | River network drawing | `water.network.draw` (`mesh`/`map`, `mw_environment_bevy/src/water_network.rs:59`) | a mode, not on/off: stays, measured when accepted |
-| Terrain blending | `terrain.blend.enabled` (`sf_terrain_bevy/src/blend.rs:60`) | on → **off** (built 12-21): its look passed (TR-BL1; owner 12-21 "visually, it works everywhere"), its cost, measured in its scene 12-21 (console `ab`, native TAA, probably 1080p): GPU +0.23 ms Medium, +0.30 ms High, main pass, CPU within noise; inside the accepted-features line (0.4 / 0.85). Left before it is on: the same `ab` in `balmora` (the +10-13 ms of ledger `terrain.md` 2026-10-20 was the removed first version) |
-| Surf spray | no switch found (`sf_shore_bevy/src/spray.rs`) | needs a switch before anything |
+| Terrain blending | `terrain.blend.enabled` (`ol_terrain_bevy/src/blend.rs:60`) | on → **off** (built 12-21): its look passed (TR-BL1; owner 12-21 "visually, it works everywhere"), its cost, measured in its scene 12-21 (console `ab`, native TAA, probably 1080p): GPU +0.23 ms Medium, +0.30 ms High, main pass, CPU within noise; inside the accepted-features line (0.4 / 0.85). Left before it is on: the same `ab` in `balmora` (the +10-13 ms of ledger `terrain.md` 2026-10-20 was the removed first version) |
+| Surf spray | no switch found (`ol_shore_bevy/src/spray.rs`) | needs a switch before anything |
 
 Owner-accepted and on (measured in the baselines): groundcover blades, clouds v2, sky light (ledger `perf.md:20`).
 
@@ -149,13 +149,13 @@ Everything else in §3: **when accepted**, with the console command of §5 in th
 ## 5. Measuring in the running game, and the gate
 
 Dev time is bound by builds and tests (owner: "all the A/B tests should be done in game with consoles"). Today the bench-grade flip
-(`perf ab`, `bevyrrowind/crates/mw_devtools_bevy/src/perf/flip_ab.rs`) exists only as a start-up option of a bench launch; the
+(`perf ab`, `scrib/crates/mw_devtools_bevy/src/perf/flip_ab.rs`) exists only as a start-up option of a bench launch; the
 Features panel's quick A/B (`switch_probe.rs`, 3 rounds) only for feature switches.
 
 **Console command `ab <tunable> <A>,<B> [pairs]`** (and `sweep <tunable> <v1>,<v2>,...` for §7), in any running dev session,
 the owner's daily sitting included:
 
-- **Reuses**: `sf_diag::flip_ab` (the A B A B schedule, per-phase stats, Δ = median of paired B − A, `ab.md`); `flip_ab::live_refusal`
+- **Reuses**: `ol_diag::flip_ab` (the A B A B schedule, per-phase stats, Δ = median of paired B − A, `ab.md`); `flip_ab::live_refusal`
   (refuses `restart`/`bake` lifetimes and start-up switches); the `FlipAb` drive system (sets the value through `SetTunable`);
   the switch probe's per-frame feed (`PerfFrameFeed`, kept alive by `PerfGaugeDemand`) for frame, main, render and GPU ms; its
   camera-still check (`diag.switch.still_m`, `still_deg`).
@@ -171,7 +171,7 @@ line (or a `perf suite` line for restart-only work), named in the commit that tu
 enables it, or any `sg.*` level at High or Medium does, or a base mod override does. Opt-in work may land unmeasured; work with no
 switch cannot pass.
 
-**Enforcement** (built 2026-12-23, never run on a graphics card). (1) Budgets as data: `bevyrrowind/benchmarks/budget.high.json` and
+**Enforcement** (built 2026-12-23, never run on a graphics card). (1) Budgets as data: `scrib/benchmarks/budget.high.json` and
 `budget.medium.json`, one `max_sum` gate per line of §2 (the sum of its passes' medians) plus the floors of §1. A scenario names them
 (`"budgets": { "high": "budget.high.json", .. }`: `exterior_balmora`, `_walk`, `exterior_seyda_neen`), and a run gets those of the
 `sf.graphics_preset` it ends at, beside the scenario's own gates; `custom` gets none. One file per preset, not per scenario and preset
@@ -188,10 +188,10 @@ may only shrink. The job only reports it until version 1 (2026-12-25), so that b
 A nightly check is a benchmark that runs by itself at night while nobody uses the laptop, and tells the next session if the frame
 got slower. **No build, no second checkout.**
 
-**As built** (2026-12-23, `bevyrrowind/tools/nightly_bench.mjs`; its rules pass on a made-up launcher, never run on the laptop):
+**As built** (2026-12-23, `scrib/tools/nightly_bench.mjs`; its rules pass on a made-up launcher, never run on the laptop):
 
 - **Start** (left to the owner, nothing creates it): a Windows Task Scheduler entry, daily at night, that runs
-  `node bevyrrowind/tools/nightly_bench.mjs` in the repo root. Start only if idle; AC only (the default
+  `node scrib/tools/nightly_bench.mjs` in the repo root. Start only if idle; AC only (the default
   `DisallowStartIfOnBatteries`); *not* `StopOnIdleEnd`, since a game window holding the display awake reads as "not idle"
   ([Task idle conditions](https://learn.microsoft.com/en-us/windows/win32/taskschd/task-idle-conditions)). By hand first: `--dry-run`, then a night.
 - **What it benches**: the profiling exe already built, copied beside itself as `nightly-<hash>.exe` (the DLSS files are there). Same
@@ -215,7 +215,7 @@ got slower. **No build, no second checkout.**
   `tools/wiki-check.mjs drift --brief` (`.claude/settings.json`; not added, the owner's to decide).
 - **Not covered**: a loss that creeps in by less than 0.5 ms a night (read the history); a second fault hidden behind the worst case
   (listed in `NIGHTLY.md`, not run again); a locked screen (BG-225).
-- **Missing**: the scenario list as data (today Rust, `bevyrrowind/apps/bevyrrowind/src/perf/cli.rs:30-120`).
+- **Missing**: the scenario list as data (today Rust, `scrib/apps/scrib/src/perf/cli.rs:30-120`).
 - **Later**: the plain engine sample (no Morrowind data) becomes the first nightly scene; the Morrowind scenes become a second tier.
 
 ## 7. The values audit
@@ -225,9 +225,9 @@ much, not only because its code is. Method, per pass in cost order:
 
 1. **List its cost drivers**: resolution scale, sample and step counts, distances, cascade and plane counts, texture sizes,
    update rate (every frame or sliced), and the work it does out of sight (e.g. caustic planes drawn whenever water is in view).
-2. **Read each one's declared source.** `Source::Guess` share by crate (grep, 2026-12-21): `sf_water_bevy` 85 of 123 `def!`,
-   `sf_surface_bevy` 30 of 36 (`sky_visibility.rs` 14 of 15), `sf_terrain_bevy` 20 of 36, `sf_atmos_bevy` 18 of 75 (`sun_visibility.rs`
-   4 of 7), `sf_sky_bevy` 8 of 27.
+2. **Read each one's declared source.** `Source::Guess` share by crate (grep, 2026-12-21): `ol_water_bevy` 85 of 123 `def!`,
+   `ol_surface_bevy` 30 of 36 (`sky_visibility.rs` 14 of 15), `ol_terrain_bevy` 20 of 36, `ol_atmos_bevy` 18 of 75 (`sun_visibility.rs`
+   4 of 7), `ol_sky_bevy` 8 of 27.
 3. **Compare with a shipped engine's default**, from a source read in the audit run (UE cvars and `BaseScalability.ini`, HDRP
    defaults, Bevy's own), or write "no source". None was read for this spec.
 4. **Step it live** with `sweep` (§5) in the pass's test scene: ms per value, one ledger line.
@@ -245,7 +245,7 @@ untimed on the GPU, 1.09 ms encoding). Measured option costs already in the ledg
 | # | Work | Expected | Basis |
 |---|---|---|---|
 | 1 | Medium at its own upscaler (accepted) + the new passes into `sg.*` groups | −3.5..−4.1, then −1.5..−2.0 ms at Medium | estimated from the 12-14 review, `perf.md:436`; per-tunable costs measured at High (`perf.md:18`, `:20`) |
-| 2 | §3's switches off in the real game | unknown | rows built 2026-12-21 (`bevyrrowind/base/records/tunables.ron`) |
+| 2 | §3's switches off in the real game | unknown | rows built 2026-12-21 (`scrib/base/records/tunables.ron`) |
 | 3 | Values audit (§7), terrain and sky light first | unknown per value; ladder options sum −1.5..−2 at High | measured, review 12-14 |
 | 4 | Fixed step 0.21 → 1.55-1.67: one traced walk names the systems | up to −1.4 main | estimated, review 11-30 |
 | 5 | PostUpdate: ~~groundcover reconcile on ring change~~ dropped 12-22 (the system takes 0.09 ms, and overlaps others); trace the rest | unknown | measured, trace 12-06 |
@@ -256,7 +256,7 @@ untimed on the GPU, 1.09 ms encoding). Measured option costs already in the ledg
 
 ## 9. Reuse check
 
-Bevy's render diagnostics already time every pass (stored as `render/<pass>/elapsed_gpu`). Our harness (`sf_diag`, `perf suite`,
+Bevy's render diagnostics already time every pass (stored as `render/<pass>/elapsed_gpu`). Our harness (`ol_diag`, `perf suite`,
 `perf ab`, the switch probe) has gates per counter, baselines, quiet checks and a bench lock; the console command and the census
 are thin layers on it. No Rust crate gates a game's frame (`criterion` times CPU functions).
 

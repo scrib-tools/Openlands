@@ -5,11 +5,11 @@
 use std::ops::DerefMut;
 
 use glam::Vec3;
-use sf_coords::WorldPos;
-use sf_physics::{BodyId, BodyKind, PhysicsWorld};
-use sf_water::buoyancy::{HullDrag, PontoonInput, angular_factor, pontoon_impulse, submerged_share};
-use sf_water::{WaterQuery, WaterSample};
-use sf_world::WorldspaceId;
+use ol_coords::WorldPos;
+use ol_physics::{BodyId, BodyKind, PhysicsWorld};
+use ol_water::buoyancy::{HullDrag, PontoonInput, angular_factor, pontoon_impulse, submerged_share};
+use ol_water::{WaterQuery, WaterSample};
+use ol_world::WorldspaceId;
 
 use crate::{BuoyancySettings, BuoyancyStats, FloatBody, Floater};
 

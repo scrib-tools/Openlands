@@ -1,6 +1,6 @@
-//! superfargoth patch: finds and loads the `sf_dlss` plugin once per process.
+//! openlands patch: finds and loads the `ol_dlss` plugin once per process.
 //!
-//! Search order: `$SF_DLSS_PLUGIN_DIR` (dev override), then `<exe dir>/dlss/`. A missing plugin
+//! Search order: `$OL_DLSS_PLUGIN_DIR` (dev override), then `<exe dir>/dlss/`. A missing plugin
 //! or an ABI version mismatch disables DLSS with one info log line; nothing panics.
 
 use crate::abi::{self, ApiV1, AppInfo};
@@ -12,7 +12,7 @@ use std::{
 use uuid::Uuid;
 
 /// Dev override for the plugin folder.
-pub const PLUGIN_DIR_ENV: &str = "SF_DLSS_PLUGIN_DIR";
+pub const PLUGIN_DIR_ENV: &str = "OL_DLSS_PLUGIN_DIR";
 /// Plugin folder name next to the executable.
 pub const PLUGIN_DIR_NAME: &str = "dlss";
 
@@ -72,7 +72,7 @@ fn load() -> Option<Plugin> {
 }
 
 fn open(path: &Path, dir: &Path) -> Result<Plugin, String> {
-    // SAFETY: loading a DLL runs its initializers; the plugin is our own `sf_dlss` crate, whose
+    // SAFETY: loading a DLL runs its initializers; the plugin is our own `ol_dlss` crate, whose
     // only initializers are Rust/CRT ones. The ABI version is checked before any other call.
     unsafe {
         let library = libloading::Library::new(path).map_err(|e| e.to_string())?;

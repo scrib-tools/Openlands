@@ -1,4 +1,4 @@
-//! The Morrowind far field (`superfargoth/docs/specs/far-field.md`): which
+//! The Morrowind far field (`openlands/docs/specs/far-field.md`): which
 //! models are foliage (octahedral impostors beyond the object range), what
 //! lights look like from across the map, and texture decoding for proxy
 //! albedo and impostor capture.
@@ -36,11 +36,11 @@ use mw_world::convert::UNIT_METERS_F64;
 use mw_world::model_path;
 use mw_world::source::collect_script_tokens;
 pub(crate) use mw_world::source::script_tokens;
-use sf_bake::{Baker, BakeReport, Digest};
-use sf_lod::bake::FarBake;
-use sf_lod::{FarBakeSettings, FarLight, FarPolicy, FarSource, MeanTexels, ModelSummary, TextureDecoder, TextureImage, mean_stride};
-use sf_records::{RecordDb, RecordId};
-use sf_world::{Placement, WorldspaceId};
+use ol_bake::{Baker, BakeReport, Digest};
+use ol_lod::bake::FarBake;
+use ol_lod::{FarBakeSettings, FarLight, FarPolicy, FarSource, MeanTexels, ModelSummary, TextureDecoder, TextureImage, mean_stride};
+use ol_records::{RecordDb, RecordId};
+use ol_world::{Placement, WorldspaceId};
 use mw_interaction::breakable::Source;
 use mw_interaction::{BreakClasses, BreakFacts, Eligibility};
 use tes3::esp::{Activator, Light, LightFlags, Static};
@@ -78,7 +78,7 @@ pub struct MwFarSource {
     /// Every record id a use moves (lowercase, [`moving_objects`]).
     moving_objects: BTreeSet<String>,
     /// The content's emitter classes (`sf.render.emitter_class`).
-    emitters: sf_emitters::Classes,
+    emitters: ol_emitters::Classes,
     fingerprint: [u8; 32],
 }
 
@@ -114,7 +114,7 @@ impl MwFarSource {
             bytes.push(u8::from(l.visible_source));
         }
         // Which surfaces a class takes (its brightness is live, not baked).
-        let (emitters, _refused) = sf_emitters::Classes::from_db(db);
+        let (emitters, _refused) = ol_emitters::Classes::from_db(db);
         bytes.push(0xfe);
         for (name, class) in emitters.iter() {
             let words = class.matches.iter().map(String::as_str).chain(std::iter::once("")).chain(class.sources.iter().map(String::as_str));
@@ -224,7 +224,7 @@ impl FarSource for MwFarSource {
         self.script_tokens.contains(&id) || self.breakable_statics.contains(&id) || self.movable_furniture.contains(&id) || self.moving_objects.contains(&id)
     }
 
-    fn emitter_class(&self, _model: &str, material: &sf_model::Material) -> Option<String> {
+    fn emitter_class(&self, _model: &str, material: &ol_model::Material) -> Option<String> {
         emitter_class(&self.emitters, material).map(str::to_owned)
     }
 }
@@ -232,7 +232,7 @@ impl FarSource for MwFarSource {
 /// The class a cooked material takes as the near materials resolve it (`mw_assets` `standard_material`: a lit
 /// surface with an emissive colour and no glow map is [`SOURCE_EMISSIVE`] with its base texture; claims by model
 /// path are not used near either). Glow-mapped and unlit surfaces: `None`.
-pub fn emitter_class<'a>(classes: &'a sf_emitters::Classes, material: &sf_model::Material) -> Option<&'a str> {
+pub fn emitter_class<'a>(classes: &'a ol_emitters::Classes, material: &ol_model::Material) -> Option<&'a str> {
     let glow = material.extras.contains_key(crate::importer::extras::GLOW_TEXTURE);
     if material.unlit || glow || material.emissive.iter().sum::<f32>() <= 0.0 {
         return None;
@@ -280,9 +280,9 @@ pub struct BlendedProxySummary {
 
 /// Counts L1 and L2 nodes carrying `AlphaMode::Blend` proxy submeshes and
 /// their triangles from `manifest` / `store`.
-pub fn blended_proxy_summary(manifest: &sf_bake::Manifest, store: &sf_bake::Store) -> BlendedProxySummary {
-    use sf_lod::products::{L1_STEP, L2_STEP};
-    use sf_model::AlphaMode;
+pub fn blended_proxy_summary(manifest: &ol_bake::Manifest, store: &ol_bake::Store) -> BlendedProxySummary {
+    use ol_lod::products::{L1_STEP, L2_STEP};
+    use ol_model::AlphaMode;
 
     let mut out = BlendedProxySummary::default();
     for (key, digest) in &manifest.products {
@@ -292,7 +292,7 @@ pub fn blended_proxy_summary(manifest: &sf_bake::Manifest, store: &sf_bake::Stor
             continue;
         }
         let Ok(bytes) = store.get(digest) else { continue };
-        let Ok(blob) = sf_lod::NodeBlob::from_bytes(&bytes) else { continue };
+        let Ok(blob) = ol_lod::NodeBlob::from_bytes(&bytes) else { continue };
         let Some(model) = &blob.mesh else { continue };
         let Some(lod) = model.lods.first() else { continue };
         let mut tris = 0u64;
@@ -377,12 +377,12 @@ mod breakable_tests {
     use std::sync::Arc;
 
     use glam::{DVec3, IVec3, Quat, Vec3};
-    use sf_coords::{WorldPos, WorldTransform};
-    use sf_lod::{FarSource, build_near};
-    use sf_model::{CookSettings, Cooked, CookedModel, Material, MeshData, Model, Node};
-    use sf_records::{RecordDb, RecordId};
-    use sf_vfs::VfsPath;
-    use sf_world::{IndexedPlacement, Partition, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef};
+    use ol_coords::{WorldPos, WorldTransform};
+    use ol_lod::{FarSource, build_near};
+    use ol_model::{CookSettings, Cooked, CookedModel, Material, MeshData, Model, Node};
+    use ol_records::{RecordDb, RecordId};
+    use ol_vfs::VfsPath;
+    use ol_world::{IndexedPlacement, Partition, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef};
     use tes3::esp::Static;
 
     use super::MwFarSource;
@@ -396,7 +396,7 @@ mod breakable_tests {
         let source = db.add_source("test", &[]);
     mw_interaction::break_class::register_kinds(&mut db).unwrap();
     let shipped = mw_base::GAME.text("records/breakables.ron");
-    sf_records::apply_record_file(&mut db, source, &shipped, sf_records::RecordFormat::Ron).unwrap();
+    ol_records::apply_record_file(&mut db, source, &shipped, ol_records::RecordFormat::Ron).unwrap();
         for id in statics {
             db.define(source, RecordId::new(id), Static { id: (*id).into(), mesh: format!("x/{id}.nif"), ..Default::default() }).unwrap();
         }
@@ -414,7 +414,7 @@ mod breakable_tests {
             ..MeshData::default()
         };
         let model = Model { nodes: vec![node], meshes: vec![mesh], materials: vec![Material::default()] };
-        match sf_model::cook_with(&model, &CookSettings::default(), &[false]).expect("cooks") {
+        match ol_model::cook_with(&model, &CookSettings::default(), &[false]).expect("cooks") {
             Cooked::Static(m) => Arc::new(m),
             Cooked::Skipped { .. } | Cooked::Skinned(_) => panic!("static"),
         }
@@ -474,7 +474,7 @@ mod breakable_tests {
                 define(kind: "sf.interact.def", id: "t/chair", value: (prop_class: Some("chair"))),
                 define(kind: "sf.interact.bind", id: "t/chairs", value: (match: (prefix: "furn_made_up_chair"), def: "t/chair")),
             ]"#;
-            sf_records::apply_record_file(&mut db, source, ron, sf_records::RecordFormat::Ron).unwrap();
+            ol_records::apply_record_file(&mut db, source, ron, ol_records::RecordFormat::Ron).unwrap();
             MwFarSource::build(&db)
         };
         let source = bound(&[CHAIR, WALL]);
@@ -493,7 +493,7 @@ mod breakable_tests {
             let mut db = db(&[VALVE, WALL]);
             mw_interaction::data::register_kinds(&mut db).unwrap();
             let source = db.add_source("mod", &[]);
-            assert!(sf_records::apply_record_file(&mut db, source, records, sf_records::RecordFormat::Ron).unwrap().errors.is_empty());
+            assert!(ol_records::apply_record_file(&mut db, source, records, ol_records::RecordFormat::Ron).unwrap().errors.is_empty());
             MwFarSource::build(&db)
         };
         let define = |id: &str| format!(r#"define(kind: "sf.interact.def", id: "{id}", value: ({MOTIONS})),"#);

@@ -6,15 +6,15 @@
 
 use std::collections::BTreeMap;
 
-use sf_coords::WorldPos;
-use sf_crime::{
+use ol_coords::WorldPos;
+use ol_crime::{
     CrimeLedger, CrimeSave, JailClock, JurisdictionId, LockState, ObjectLawSave, Owner, OwnerKey, Ownership, PlaceView,
     PlayerLaw, Sentence, StolenLedger, Taken,
 };
-use sf_records::RecordId;
-use sf_rpg::{ActorKey, PlayerId, PlayerKey};
-use sf_save::{SaveFile, SectionFlags};
-use sf_world::PlacementId;
+use ol_records::RecordId;
+use ol_rpg::{ActorKey, PlayerId, PlayerKey};
+use ol_save::{SaveFile, SectionFlags};
+use ol_world::PlacementId;
 
 use crate::sections;
 use crate::tests::{Crime, app, load, new_game, play, save, state, wire, with_extra};
@@ -131,14 +131,14 @@ fn an_unordered_overlay_and_a_newer_sf_crime_are_refused_before_anything_applies
 /// A save from before v2 keeps its law; whom the law set on the player is not known in it.
 #[test]
 fn a_v1_sf_crime_loads_with_nobody_known_to_fight() {
-    use sf_crime::save::legacy::v1;
+    use ol_crime::save::legacy::v1;
     let dir = tempfile::tempdir().unwrap();
     let CrimeSave { players, objects } = law();
     let old_law = |PlayerLaw { stolen, crime, reports, sentence, .. }| v1::PlayerLaw { stolen, crime, reports, sentence };
     let old = v1::CrimeSave { players: players.into_iter().map(|(key, l)| (key, old_law(l))).collect(), objects };
     let (mut a, _) = new_game(dir.path());
     let base = save(&mut a, SaveRequest::quick());
-    let file = with_extra(&base.path, &[(sections::key(sections::CRIME), 1, SectionFlags::NONE, sf_save::encode(&old))]);
+    let file = with_extra(&base.path, &[(sections::key(sections::CRIME), 1, SectionFlags::NONE, ol_save::encode(&old))]);
     load(&mut a, LoadRequest::path(&file)).unwrap();
     let mut expected = law();
     expected.players.values_mut().for_each(|l| l.fights.clear());

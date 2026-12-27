@@ -8,9 +8,9 @@
 //!
 //! L3 decision: the states live in the owning context and travel in its snapshot (saves and hot
 //! reload use one blob per mod), not in the placement overlay as the draft said; they survive
-//! cell unloads because the context, not the cell, holds them. `sf_script` stays Bevy-free:
+//! cell unloads because the context, not the cell, holds them. `ol_script` stays Bevy-free:
 //! [`install`] adds the Lua functions to whatever module exposes them (`@sf/world` in
-//! `sf_script_bevy`), and the runtime runs the handlers (`ScriptRuntime::activate`,
+//! `ol_script_bevy`), and the runtime runs the handlers (`ScriptRuntime::activate`,
 //! `tick_entities`).
 
 use std::collections::{BTreeMap, HashSet};

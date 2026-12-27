@@ -22,15 +22,15 @@ import package::render::{
 @if(VISIBILITY_RANGE_DITHER)
 import package::render::pbr_functions::visibility_range_dither;
 
-// superfargoth patch (own, SW): surface weather (render/surface_weather.rs; the module is
-// sf_surface_bevy's, which declares the view bindings 43-49).
+// openlands patch (own, SW): surface weather (render/surface_weather.rs; the module is
+// ol_surface_bevy's, which declares the view bindings 43-49).
 @if(SURFACE_WEATHER)
-import sf_surface_bevy::view::apply_surface_weather_standard;
+import ol_surface_bevy::view::apply_surface_weather_standard;
 
-// superfargoth patch (own, TB): ground blending (render/terrain_blend.rs; the module is
-// sf_terrain_bevy's, which declares the view bindings 100-113).
+// openlands patch (own, TB): ground blending (render/terrain_blend.rs; the module is
+// ol_terrain_bevy's, which declares the view bindings 100-113).
 @if(TERRAIN_BLEND)
-import sf_terrain_bevy::shaders::blend::apply_terrain_blend_standard;
+import ol_terrain_bevy::shaders::blend::apply_terrain_blend_standard;
 
 @if(MESHLET_MESH_MATERIAL_PASS)
 import package::meshlet::visibility_buffer_resolve::resolve_vertex_output;
@@ -82,12 +82,12 @@ fn fragment(
     // clustered decals
     apply_decals(&pbr_input);
 
-    // superfargoth patch (own, TB): the ground under the mesh, where they meet, before the weather
+    // openlands patch (own, TB): the ground under the mesh, where they meet, before the weather
     // that falls on both (forward main pass only; unlit and alpha-blended materials are skipped).
 @if(TERRAIN_BLEND)
     apply_terrain_blend_standard(&pbr_input);
 
-    // superfargoth patch (own, SW): wetness and cover before lighting (forward main pass only;
+    // openlands patch (own, SW): wetness and cover before lighting (forward main pass only;
     // the function skips unlit and alpha-blended materials).
 @if(SURFACE_WEATHER)
     apply_surface_weather_standard(&pbr_input);

@@ -1,5 +1,5 @@
 //! The sand surface, its moisture and the water inside the ground (`shore-sim.md` S4a): the Bevy-free CPU half of
-//! Swash `src/sim/sand/SandNext.ts` at `3ff9796` (MIT). The GPU passes live in `sf_shore_bevy`'s `sand.rs`.
+//! Swash `src/sim/sand/SandNext.ts` at `3ff9796` (MIT). The GPU passes live in `ol_shore_bevy`'s `sand.rs`.
 //!
 //! What Swash evaluates from its scene's analytic functions (`world/scenes/beach.ts:11-12`), our level supplies as
 //! data: [`signed_shore_distance`] gives the signed distance to the undisturbed waterline (positive inland), and the
@@ -7,7 +7,7 @@
 //! water grid quality is Swash's (`app/quality.ts:58-62`).
 
 use glam::{Vec2, Vec3};
-use sf_level::Level;
+use ol_level::Level;
 
 use crate::frame::ShoreFrame;
 use crate::solids::f16_bits;
@@ -102,7 +102,7 @@ pub struct SandParams {
     /// square never moves): world XZ of the grid's centre, then its local X and Z axes in world XZ. The damp band's
     /// uneven edge and drying patches, and the start state's damp edge, are drawn at these world coordinates, so a
     /// spot keeps its pattern when the moving window steps and matches the terrain's far state beyond the square
-    /// (`sf_terrain_bevy` `terrain_sand_far.wesl`). [`SAND_WORLD_LOCAL`] keeps Swash's grid coordinates.
+    /// (`ol_terrain_bevy` `terrain_sand_far.wesl`). [`SAND_WORLD_LOCAL`] keeps Swash's grid coordinates.
     pub world: [f32; 6],
 }
 
@@ -410,7 +410,7 @@ pub fn body_maps_rect(level: &Level, frame: &ShoreFrame, cells: u32, dx: f32, se
 fn raster_surface_rect(
     under: &mut [f32],
     fixed: &mut [f32],
-    land: Option<&sf_level::Land>,
+    land: Option<&ol_level::Land>,
     frame: &ShoreFrame,
     cells: u32,
     dx: f32,

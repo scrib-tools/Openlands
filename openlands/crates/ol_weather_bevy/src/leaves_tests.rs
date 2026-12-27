@@ -4,12 +4,12 @@
 use bevy_camera::{Camera, Camera3d};
 use bevy_math::Vec3;
 use bevy_transform::components::{GlobalTransform, Transform};
-use sf_coords::WorldPos;
-use sf_fx::{Crown, FX_ENABLED, FxKey, FxRequest, SheddingCrowns, Sheds};
-use sf_records::{RecordDb, RecordId};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_wind_bevy::WindField;
-use sf_wind_bevy::sf_wind::{Wind, WindSettings};
+use ol_coords::WorldPos;
+use ol_fx::{Crown, FX_ENABLED, FxKey, FxRequest, SheddingCrowns, Sheds};
+use ol_records::{RecordDb, RecordId};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_wind_bevy::WindField;
+use ol_wind_bevy::ol_wind::{Wind, WindSettings};
 
 use super::*;
 
@@ -23,8 +23,8 @@ struct Wood(App);
 impl Wood {
     fn new() -> Self {
         let mut db = RecordDb::new();
-        sf_fx::register_kinds(&mut db).unwrap();
-        sf_records::apply_record_file(&mut db, sf_records::SourceId(0), FILE, sf_records::RecordFormat::Ron).unwrap();
+        ol_fx::register_kinds(&mut db).unwrap();
+        ol_records::apply_record_file(&mut db, ol_records::SourceId(0), FILE, ol_records::RecordFormat::Ron).unwrap();
         let mut sheds = Sheds::default();
         assert_eq!(sheds.refill(&db), Vec::<String>::new());
         let mut app = App::new();
@@ -138,6 +138,6 @@ fn the_season_counts_when_it_should_and_rain_as_the_file_says() {
     assert_eq!(wood.frame().2[0].1, plain);
     let mut weather = wood.0.world_mut().resource_mut::<CurrentWeather>();
     weather.valid = true;
-    weather.frame.precip.push(sf_weather::PrecipFrame { kind: sf_weather::PrecipIx(0), intensity: 1.0 });
+    weather.frame.precip.push(ol_weather::PrecipFrame { kind: ol_weather::PrecipIx(0), intensity: 1.0 });
     assert_eq!(wood.frame().1, 1, "this kind sheds nothing in the rain");
 }

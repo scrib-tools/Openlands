@@ -2,7 +2,7 @@
 
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 /// Capacity of the source list (one storage buffer of this many entries).
 pub const MAX_SOURCES: usize = 32;

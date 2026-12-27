@@ -35,9 +35,9 @@ use mw_bake::sources::AnimSources;
 use mw_graphs::sources::SourcesManifest;
 use mw_graphs::{AnimSet, HUMANOID_SETS, Template};
 use mw_install::MorrowindInstall;
-use sf_anim::{Clip, ClipRules, CookSettings, LocalPose, RigHints, Skeleton, Trs};
-use sf_character::{HumanoidBone as B, RigMap};
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim::{Clip, ClipRules, CookSettings, LocalPose, RigHints, Skeleton, Trs};
+use ol_character::{HumanoidBone as B, RigMap};
+use ol_vfs::{Vfs, VfsPath};
 
 const WALK: &str = "loco.walk.cycle";
 
@@ -217,11 +217,11 @@ fn source_cook(path: &std::path::Path, rules: &ClipRules) -> (Skeleton, RigMap, 
     let (skeleton, _) = Skeleton::with_rules(imported.skeleton.as_ref().unwrap(), &skeleton_rules).unwrap();
     let (map, _) = library_rig(&skeleton, "generated").unwrap();
     let hints = RigHints { profile: map.profile(&skeleton).ok(), ..RigHints::default() };
-    let profile = sf_anim::detect_profile(&skeleton, &hints).unwrap();
+    let profile = ol_anim::detect_profile(&skeleton, &hints).unwrap();
     let mut cook_rules = rules.clone();
     cook_rules.root_motion.extract = false;
     cook_rules.root_motion.anchor_end = false;
-    let (clip, _) = sf_anim::cook_clip_report(&skeleton, Some(&profile), imported.clips.first().unwrap(), &cook_rules, &CookSettings::default()).unwrap();
+    let (clip, _) = ol_anim::cook_clip_report(&skeleton, Some(&profile), imported.clips.first().unwrap(), &cook_rules, &CookSettings::default()).unwrap();
     (skeleton, map, clip)
 }
 
@@ -406,10 +406,10 @@ fn graph_walk(lib: &Lib) {
         for frame in 0..300 {
             if ground {
                 // Flat ground at the character's feet level (y = 0), the capsule moving +Z.
-                sim.moved = sf_anim::RootDelta::new(Vec3::new(0.0, 0.0, speed * dt), 0.0);
+                sim.moved = ol_anim::RootDelta::new(Vec3::new(0.0, 0.0, speed * dt), 0.0);
                 let origins = sim.out.probe_origins.clone();
                 for (slot, o) in sim.ground.iter_mut().zip(origins.iter().chain(std::iter::repeat(&Vec3::ZERO))) {
-                    *slot = Some(sf_anim_graph::GroundSample { point: Vec3::new(o.x, 0.0, o.z), normal: Vec3::Y });
+                    *slot = Some(ol_anim_graph::GroundSample { point: Vec3::new(o.x, 0.0, o.z), normal: Vec3::Y });
                 }
             }
             sim.run(dt, dt);

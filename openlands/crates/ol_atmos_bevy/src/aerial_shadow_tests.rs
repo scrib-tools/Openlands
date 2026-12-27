@@ -2,7 +2,7 @@
 //! terrain's shadow-height map reaches every atmosphere camera as an `AtmosphereHeightShadow` when
 //! it changes and is gone when there is none or `sky.aerial.shadow` is off; the render world gets
 //! its uniform only while the camera has one (absent = the stock aerial view LUT). No GPU: the
-//! shader side is `sf_sky_bevy` `shader_tests.rs`.
+//! shader side is `ol_sky_bevy` `shader_tests.rs`.
 
 use bevy::MinimalPlugins;
 use bevy_app::App;
@@ -16,7 +16,7 @@ use bevy_pbr::{AtmosphereHeightShadow, AtmosphereHeightShadowImage, AtmosphereSe
 use bevy_render::sync_world::RenderEntity;
 use bevy_render::MainWorld;
 use bevy_transform::components::{GlobalTransform, Transform};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use super::*;
 

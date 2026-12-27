@@ -1,5 +1,5 @@
 // The jump flood's seed pass (`shore-sim.md` C2): every sand-grid cell on the waterline (a 4-neighbour of the other
-// side of `height >= 0`, `sf_shore::sand::signed_shore_distance`'s boundary) holds its own packed cell index in the
+// side of `height >= 0`, `ol_shore::sand::signed_shore_distance`'s boundary) holds its own packed cell index in the
 // `r32uint` seed map; every other cell is `NO_SEED`. Replaces the CPU chamfer.
 
 struct BedParams {

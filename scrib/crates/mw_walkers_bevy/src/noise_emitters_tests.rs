@@ -1,5 +1,5 @@
 //! Headless App tests of the player's noise (`AI8c2`, [`crate::noise_emitters`]) through the game's
-//! sight wiring ([`crate::sight::add`] on `sf_physics_bevy::Physics`): the player body (`PlayerBody`
+//! sight wiring ([`crate::sight::add`] on `ol_physics_bevy::Physics`): the player body (`PlayerBody`
 //! with its `ActionBody` and `ActionCharacter`) is moved by hand between frames (the mover isn't in
 //! the app; the emitter reads the body after `ActionSystems::Move`), its gait set on the chooser's
 //! output. Per-tick moves are exact binary fractions of the stride, so step counts are exact.
@@ -11,17 +11,17 @@ use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use mw_game_core::player::{HOST_KEY, PlayerBody};
-use sf_action::{ActionState, CharacterId, CharacterParams, RuleKey};
-use sf_action_bevy::{ActionBody, ActionCharacter};
-use sf_ai::PerceptTarget;
-use sf_ai_bevy::{AiActor, AiAwareness, AiPerceptionSystems, NoiseEvent};
-use sf_controller::{Gait, GroundHit, Locomotion, SurfaceId};
-use sf_controller_bevy::{Mover, MoverParams};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_ids::ActorKey;
-use sf_physics::{BodyDesc, Layer, PhysicsParams, PhysicsWorlds, ShapeRef};
-use sf_physics_bevy::Physics;
-use sf_world::WorldspaceId;
+use ol_action::{ActionState, CharacterId, CharacterParams, RuleKey};
+use ol_action_bevy::{ActionBody, ActionCharacter};
+use ol_ai::PerceptTarget;
+use ol_ai_bevy::{AiActor, AiAwareness, AiPerceptionSystems, NoiseEvent};
+use ol_controller::{Gait, GroundHit, Locomotion, SurfaceId};
+use ol_controller_bevy::{Mover, MoverParams};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_ids::ActorKey;
+use ol_physics::{BodyDesc, Layer, PhysicsParams, PhysicsWorlds, ShapeRef};
+use ol_physics_bevy::Physics;
+use ol_world::WorldspaceId;
 
 use super::{NoiseSettings, PlayerNoiseKinds};
 
@@ -68,7 +68,7 @@ fn room() -> App {
 fn guard(app: &mut App) -> Entity {
     let params = MoverParams::default();
     app.world_mut()
-        .spawn((Mover::new(WorldPos::ORIGIN, 0.0, params, WorldPos::ORIGIN), AiActor(ActorKey(7)), crate::sight::observer(params.height), sf_ai_bevy::AiWatchful))
+        .spawn((Mover::new(WorldPos::ORIGIN, 0.0, params, WorldPos::ORIGIN), AiActor(ActorKey(7)), crate::sight::observer(params.height), ol_ai_bevy::AiWatchful))
         .id()
 }
 
@@ -232,7 +232,7 @@ fn a_landing_emits_one_noise_scaled_by_the_fall() {
 #[test]
 fn a_walker_in_run_reach_hears_the_running_player_not_the_sneaking_one() {
     let s = NoiseSettings::default();
-    let cap = sf_ai::AwarenessConfig::default().noise_cap;
+    let cap = ol_ai::AwarenessConfig::default().noise_cap;
     // Behind the wall 10 m ahead: inside the run reach (12 m), outside the sneak reach (2 m).
     let mut app = room();
     let g = guard(&mut app);

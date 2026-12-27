@@ -18,13 +18,13 @@ use std::collections::vec_deque;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use serde::{Deserialize, Serialize};
-use sf_rpg::service::{ServiceOffer, ServiceRequest};
-use sf_rpg::{
+use ol_rpg::service::{ServiceOffer, ServiceRequest};
+use ol_rpg::{
     Choice, DialogueDb, DialogueError, DialogueOutput, DialogueRules, DialogueSession, RecordId,
     RpgEvent, SessionState, TopicKind, Topics,
 };
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, def};
-use sf_ui::{ListFilter, ListModel, SortSpec, UiValue, ViewModel};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, def};
+use ol_ui::{ListFilter, ListModel, SortSpec, UiValue, ViewModel};
 
 use crate::option_rows::OptionRowView;
 

@@ -4,7 +4,7 @@
 //! (forward compatible); a section written by a newer version is refused.
 
 use serde::{Deserialize, Serialize};
-use sf_ids::{ActorKey, PlayerId};
+use ol_ids::{ActorKey, PlayerId};
 
 use crate::book::TravelBook;
 use crate::model::{OperatorStatus, Pose, RecallAnchor, StopKey};

@@ -14,7 +14,7 @@
 //! montages, not behind the locomotion cycle (the framework's `Queue`
 //! starts at once in a free slot).
 
-use sf_anim_graph::{CompiledGraph, MontageClip, SlotRequest, SlotStart};
+use ol_anim_graph::{CompiledGraph, MontageClip, SlotRequest, SlotStart};
 
 use crate::names::slots;
 
@@ -79,7 +79,7 @@ impl GroupRequest {
 
 /// The graph's clip slot that plays a whole group (case-insensitive), if
 /// the graph has it; else the caller cooks the group and binds it late
-/// (`sf_anim_graph::LateClip`).
+/// (`ol_anim_graph::LateClip`).
 pub fn bound_group(graph: &CompiledGraph, group: &str) -> Option<u16> {
     graph.clips.iter().position(|c| c.reference.eq_ignore_ascii_case(group)).and_then(|i| u16::try_from(i).ok())
 }

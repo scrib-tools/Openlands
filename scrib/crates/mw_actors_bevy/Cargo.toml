@@ -10,7 +10,7 @@ publish = false
 doctest = false
 
 [dependencies]
-# Sub-crates, as the framework's plugin crates take them (superfargoth ARCHITECTURE §8b rule 6).
+# Sub-crates, as the framework's plugin crates take them (openlands ARCHITECTURE §8b rule 6).
 bevy_app = { workspace = true, features = ["std"] }
 bevy_asset.workspace = true
 bevy_camera.workspace = true
@@ -31,26 +31,26 @@ mw_graphs.workspace = true
 mw_nif.workspace = true
 mw_physics.workspace = true
 mw_world.workspace = true
-sf_anim_bevy.workspace = true
-sf_bake.workspace = true
-sf_character.workspace = true
-sf_character_bevy.workspace = true
-sf_model.workspace = true
-sf_ragdoll.workspace = true
-sf_records.workspace = true
-sf_sky_bevy.workspace = true
-sf_vfs.workspace = true
+ol_anim_bevy.workspace = true
+ol_bake.workspace = true
+ol_character.workspace = true
+ol_character_bevy.workspace = true
+ol_model.workspace = true
+ol_ragdoll.workspace = true
+ol_records.workspace = true
+ol_sky_bevy.workspace = true
+ol_vfs.workspace = true
 tes3 = { workspace = true, features = ["esp"] }
 # `GameView`: the camera that shows the game, next to off-screen ones.
-sf_view_bevy.workspace = true
+ol_view_bevy.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]
 # `AlphaMode` in held.rs tests.
 bevy_material.workspace = true
 # A made-up body on a real animator (`fixtures.rs`).
-sf_anim.workspace = true
-sf_anim_graph.workspace = true
+ol_anim.workspace = true
+ol_anim_graph.workspace = true
 
 [lints]
 workspace = true

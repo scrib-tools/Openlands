@@ -6,12 +6,12 @@ use bevy_ecs::prelude::*;
 use bevy_ecs::system::RunSystemOnce;
 use bevy_math::CompassOctant::{self, East, South, West};
 use bevy::prelude::{Assets, Mesh, StandardMaterial, Transform, TransformPlugin};
-use sf_character_bevy::Character;
-use sf_human_bevy::{Human, HumanBody, HumanPlugin, HumanSettings};
-use sf_human_bevy::sf_human::measures::{HUMAN_RECORDS, apply_default_records, register_kinds};
-use sf_records::{RecordFormat, RecordId, apply_record_file};
-use sf_rpg::chargen::{ChargenFlow, ChargenShow, StepKind};
-use sf_ui_screens::{ChargenPart, ChargenScreen};
+use ol_character_bevy::Character;
+use ol_human_bevy::{Human, HumanBody, HumanPlugin, HumanSettings};
+use ol_human_bevy::ol_human::measures::{HUMAN_RECORDS, apply_default_records, register_kinds};
+use ol_records::{RecordFormat, RecordId, apply_record_file};
+use ol_rpg::chargen::{ChargenFlow, ChargenShow, StepKind};
+use ol_ui_screens::{ChargenPart, ChargenScreen};
 
 use super::*;
 use crate::chargen::{NEW_GAME_FLOW, PlayerIdentity};
@@ -190,7 +190,7 @@ fn a_living_character_stays_as_they_are_until_something_is_touched() {
 /// `ui.chargen.slider_step` from the store.
 #[test]
 fn chargen_how_far_a_slider_goes_at_a_press_is_a_tunable() {
-    use sf_tunables_bevy::{SetBy, Tunables, TunablesPlugin, Value};
+    use ol_tunables_bevy::{SetBy, Tunables, TunablesPlugin, Value};
     let mut app = creation(true, Some(true));
     app.add_plugins(TunablesPlugin);
     let mut tunables = app.world_mut().resource_mut::<Tunables>();
@@ -230,8 +230,8 @@ fn the_shipped_chargen_step_people_and_words_fit_together() {
     assert!(!step.mixes.is_empty() && step.mixes.iter().all(|m| pages.contains(m.as_str())), "{:?}", step.mixes);
     assert!(book.presets.len() > 1);
 
-    let en: sf_ui::LanguageIdentifier = "en".parse().unwrap();
-    let words = sf_ui::L10nSource { mod_id: "base".into(), locale: en.clone(), path: "l10n/en/bevyrrowind.ftl".into(), text: mw_base::GAME.text("l10n/en/bevyrrowind.ftl") };
+    let en: ol_ui::LanguageIdentifier = "en".parse().unwrap();
+    let words = ol_ui::L10nSource { mod_id: "base".into(), locale: en.clone(), path: "l10n/en/scrib.ftl".into(), text: mw_base::GAME.text("l10n/en/scrib.ftl") };
     let (localizer, issues) = Localizer::build(&[en], &[words], false);
     assert!(issues.is_empty(), "{issues:?}");
     let people = book.presets.keys().map(|id| word_key("person", id));
@@ -287,7 +287,7 @@ fn chargen_the_figure_is_the_person_being_shaped_and_the_games_own_body_again() 
     assert_eq!(shape, Some(drafted(&app, screen)));
     assert!(app.world().get_entity(own).is_err());
     let human = app.world().get::<Human>(person).unwrap();
-    assert_eq!((human.model.as_str(), &human.worn[..]), (sf_human_bevy::MADE_UP, &[][..]), "a step that names no model");
+    assert_eq!((human.model.as_str(), &human.worn[..]), (ol_human_bevy::MADE_UP, &[][..]), "a step that names no model");
     on(&mut app, screen, "reach", Some(East));
     let slid = drafted(&app, screen);
     assert_ne!(Some(&slid), shape.as_ref());
@@ -329,7 +329,7 @@ fn chargen_the_figure_of_a_living_character_has_the_shape_they_have_only_with_th
 /// The old figure stays on the stage until the stage has turned to the new one, and one that never came there does not stay.
 #[test]
 fn chargen_the_figure_before_goes_once_the_next_is_on_the_stage() {
-    use sf_character_bevy::OnStage;
+    use ol_character_bevy::OnStage;
     let on_stage = |app: &mut App, e: Entity| _ = app.world_mut().entity_mut(e).insert(OnStage(bevy::camera::visibility::RenderLayers::layer(1)));
     let mut app = creation_with_a_figure(true);
     let before = app.world().entities().count_spawned();
@@ -383,12 +383,12 @@ fn chargen_the_figure_of_a_person_is_turned_and_framed() {
     let straight = at(&app);
     view(&mut app, screen).turn(900.0);
     app.update();
-    let wanted = bevy_math::Quat::from_rotation_y(sf_ui::turn::angle(900.0));
+    let wanted = bevy_math::Quat::from_rotation_y(ol_ui::turn::angle(900.0));
     assert!(at(&app).angle_between(wanted) < 1e-3 && straight.angle_between(wanted) > 0.1);
 
     // The shipped shots, wherever the person stands.
     let mut db = RecordDb::new();
-    sf_ui_inventory::register_kinds(&mut db).unwrap();
+    ol_ui_inventory::register_kinds(&mut db).unwrap();
     let source = db.add_source("shots", &[]);
     // Its patches of the framework's records have nothing to patch here.
     apply_record_file(&mut db, source, &mw_base::GAME.text("records/inventory.ron"), RecordFormat::Ron).unwrap();
@@ -413,9 +413,9 @@ fn chargen_the_shipped_person_wears_what_there_is_for_their_model() {
     let mut app = creation(false, Some(true));
     let screen = open_screen(&mut app, true);
     let human = app.world().get::<ChargenHost>(screen).unwrap().human.clone();
-    assert_eq!(human.model, sf_human_bevy::MADE_UP, "until a real one is there");
-    let (library, mut model) = (sf_human_bevy::HumanLibrary::default(), sf_human_bevy::sf_human::sample::made_up());
-    model.add_parts(&sf_human_bevy::sf_human::Parts::framework().expect("the framework's parts of a body"));
+    assert_eq!(human.model, ol_human_bevy::MADE_UP, "until a real one is there");
+    let (library, mut model) = (ol_human_bevy::HumanLibrary::default(), ol_human_bevy::ol_human::sample::made_up());
+    model.add_parts(&ol_human_bevy::ol_human::Parts::framework().expect("the framework's parts of a body"));
     assert!(!human.worn.is_empty());
     for name in &human.worn {
         assert!(library.wardrobe().garment(&model, name).is_some_and(|g| g.is_ok()), "{name}");

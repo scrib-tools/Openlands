@@ -1,7 +1,7 @@
 // One radial blur pass of the light shaft mask toward the sun's screen position (aerial-shadow.md
 // "S3"; the multi-pass form of Mitchell's march, as UE's light shafts): tap `j` samples the
 // previous pass at `uv + (sun - uv) * j * step`; each pass's `step` is `taps` times the last
-// (`sf_atmos::shafts::pass_step`), so the passes together march `taps^passes` samples with no
+// (`ol_atmos::shafts::pass_step`), so the passes together march `taps^passes` samples with no
 // noise. Taps off the screen read its edge (clamped). All four channels: the occlusion mask (R16F)
 // and the bloom (RGBA16F, S3b) share this pass.
 

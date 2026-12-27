@@ -1,4 +1,4 @@
-// How an NPC fights with the bow sheet (`movesets/bow.ron`; superfargoth combat-delivery.md "Ranged fighters (C8e)"). Only while it
+// How an NPC fights with the bow sheet (`movesets/bow.ron`; openlands combat-delivery.md "Ranged fighters (C8e)"). Only while it
 // has arrows and `mw.combat.ranged.npc.enabled` is on; without arrows, or crowded, it takes another weapon or its fists. It always draws to the full.
 // - skill: unset = `combat.npc.skill.default` (live): how fast it reads its target, how well it leads a runner, how wide it shoots.
 // - react: it never guards with a bow; a share of the blades coming at it are dodged.

@@ -8,12 +8,12 @@
 //! Elsewhere, shared with NPCs: the gait blends of the humanoid graph
 //! (`anim.join.gait_s` 0.15 s, `DIRECTION_SMOOTHING` 0.05 s; re-bless the RONs
 //! after a change, `MW_GRAPHS_BLESS=1 cargo test -p mw_graphs`). Speeds per gait:
-//! `sf_action::GaitTable` (walk 1.6, run 4.5, sprint 7.0 m/s).
+//! `ol_action::GaitTable` (walk 1.6, run 4.5, sprint 7.0 m/s).
 //!
 //! A classic (Morrowind, instant) preset would be: both half-lives 0.0, turn rates
-//! `f32::INFINITY` (`sf_controller` snaps on both).
+//! `f32::INFINITY` (`ol_controller` snaps on both).
 
-use sf_controller::{MoverParams, SpringParams, TurnRates};
+use ol_controller::{MoverParams, SpringParams, TurnRates};
 
 /// Velocity half-life while speeding up, seconds (90 % of the target speed in ~2.9x this).
 pub const ACCEL_HALFLIFE: f32 = 0.07;
@@ -28,7 +28,7 @@ pub const TURN_SNEAK_DEG: f32 = 540.0;
 /// rates are removed), seconds.
 pub const FACING_HALFLIFE: f32 = 0.1;
 /// Smoothing of the drawn motion the animation feed measures, seconds (NPCs:
-/// `sf_controller_bevy::MEASURE_HALFLIFE`, 0.05). Shorter: the legs catch up sooner on
+/// `ol_controller_bevy::MEASURE_HALFLIFE`, 0.05). Shorter: the legs catch up sooner on
 /// starts and stops; longer hides step-up spikes.
 pub const MEASURE_HALFLIFE: f32 = 0.025;
 /// The player's gravity, m/s² (owner 2026-10-27: 9.81 made the jump "floaty"). The jump

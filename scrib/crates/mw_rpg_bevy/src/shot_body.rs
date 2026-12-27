@@ -1,4 +1,4 @@
-//! What becomes of a shot a body took, in this game (combat-delivery.md "Stick, in a body"; how it is seen there: [`sf_shots_bevy::body`]):
+//! What becomes of a shot a body took, in this game (combat-delivery.md "Stick, in a body"; how it is seen there: [`ol_shots_bevy::body`]):
 //! a share of the pieces goes among the things of the dead.
 //!
 //! - **Got back** ([`keep`]): `fProjectileThrownStoreChance` percent times `mw.combat.ranged.recover.body_mult`, drawn from the
@@ -7,7 +7,7 @@
 //!   pieces wait in the [`LODGED_BLOB`] of the body's placement, which is saved, and go into the store as it dies ([`hand_over`]). A
 //!   body without a place shows the shot and keeps nothing.
 //! - **Taken** ([`take_out`]): pieces taken from the body take as many of these looks along.
-//! - **The player**: hit, they show and keep nothing. Their body is drawn part by part for the eye that looks (`sf_character_bevy`
+//! - **The player**: hit, they show and keep nothing. Their body is drawn part by part for the eye that looks (`ol_character_bevy`
 //!   `PartRole`), which a thing on a joint is not: one in the head would hang before the first-person eye.
 
 use std::sync::PoisonError;
@@ -20,13 +20,13 @@ use mw_boot_bevy::hot_reload::LiveRecords;
 use mw_combat::ranged;
 use mw_interaction::{LooseItem, spill_draw};
 use mw_walkers_bevy::physics::Dead;
-use sf_character_bevy::{Character, CharacterPlacement};
-use sf_combat_bevy::lodge::ShotTaken;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{ActorKey, Attrs, Holder};
-use sf_shots_bevy::body::KeptPiece;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world_bevy::WorldOverlay;
+use ol_character_bevy::{Character, CharacterPlacement};
+use ol_combat_bevy::lodge::ShotTaken;
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{ActorKey, Attrs, Holder};
+use ol_shots_bevy::body::KeptPiece;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world_bevy::WorldOverlay;
 use tes3::esp::Weapon;
 
 use crate::body_loot::body_store;
@@ -38,7 +38,7 @@ use crate::inventory::{ItemRecords, ItemsTaken, TakenSource};
 // content: code (save format word)
 pub const LODGED_BLOB: &str = "mw.lodged";
 
-/// The draw of [`spill_draw`] that says whether a shot can be got back; 0 is the bounce's (`sf_shots_bevy::stick`).
+/// The draw of [`spill_draw`] that says whether a shot can be got back; 0 is the bounce's (`ol_shots_bevy::stick`).
 // tunables: const (draw stream index)
 const RECOVER_DRAW: u64 = 1;
 

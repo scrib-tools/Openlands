@@ -3,12 +3,12 @@
 Open visual checks: texture streaming (TX-3). Older TX- checks (TX-lab, TX-5, TX-6) live in
 [`rendering.md`](rendering.md). Index and how-to: [`../visual-checks.md`](../visual-checks.md).
 
-## Streaming (superfargoth `textures.md` §6, S4)
+## Streaming (openlands `textures.md` §6, S4)
 
 ### TX-3: Textures stream in by distance, no pop, nothing missing (textures.md S4d, ROADMAP 1.20, built 2026-11-30)
 - Built: big textures load only their small mip levels (down to 256 px, the floor) and the sharp ones stream in for
   what is near on screen, under a budget; the GPU copies the levels it keeps (first run on a GPU: this check).
-- Run: `bash bevyrrowind/tools/owner_launch.sh scene level-texture-stream-lab` (synthetic `levels/texture-stream-lab.ron`,
+- Run: `bash scrib/tools/owner_launch.sh scene level-texture-stream-lab` (synthetic `levels/texture-stream-lab.ron`,
   camera `start`, 12:00, `--weather clear`, `--set texture.stream.enabled=true`). 16 panels at 3-200 m, each a 4096²
   chart whose every mip level shows its number (red 0, orange 1, yellow 2, green 3, cyan 4 = the floor, blue 5...;
   High caps textures at 2048, so the nearest panels top out at 1).

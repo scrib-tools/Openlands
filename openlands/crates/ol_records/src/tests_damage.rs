@@ -1,7 +1,7 @@
-//! Broken record files (`sf_damage`): an error with its line, and what the file says rightly still counts.
+//! Broken record files (`ol_damage`): an error with its line, and what the file says rightly still counts.
 
 use serde::{Deserialize, Serialize};
-use sf_damage::Broken;
+use ol_damage::Broken;
 
 use crate::{RecordDb, RecordFormat, apply_record_file};
 
@@ -53,8 +53,8 @@ fn read(bytes: &[u8], format: RecordFormat) -> Result<(), String> {
 }
 
 fn run(cases: u64, seed: u64) {
-    Broken::new("sf_records: ron").seed(seed).cases(cases).text(RON, |b| read(b, RecordFormat::Ron));
-    Broken::new("sf_records: toml").seed(seed).cases(cases).text(TOML, |b| read(b, RecordFormat::Toml));
+    Broken::new("ol_records: ron").seed(seed).cases(cases).text(RON, |b| read(b, RecordFormat::Ron));
+    Broken::new("ol_records: toml").seed(seed).cases(cases).text(TOML, |b| read(b, RecordFormat::Toml));
 }
 
 #[test]

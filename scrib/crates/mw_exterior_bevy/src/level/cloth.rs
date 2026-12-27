@@ -1,16 +1,16 @@
-//! A level's `cloths` (superfargoth test-levels.md "Cloth and wind"): each line of the file is a [`Cloth`] of a loaded kind, with its
+//! A level's `cloths` (openlands test-levels.md "Cloth and wind"): each line of the file is a [`Cloth`] of a loaded kind, with its
 //! name under it. It hangs while `cloth.enabled` is on. People, blows and
-//! what flies push it as in the game (`sf_cloth_push_bevy`), and what the level sends ([`super::movers`]). **Kit value** `cloth-load`: how many of them hang.
+//! what flies push it as in the game (`ol_cloth_push_bevy`), and what the level sends ([`super::movers`]). **Kit value** `cloth-load`: how many of them hang.
 
 use bevy::prelude::*;
-use sf_cloth_bevy::{Cloth, ClothLibrary, ClothLook, Hung};
-use sf_coords::WorldPos;
-use sf_level::{Level, LevelCloth};
-use sf_records::RecordId;
-use sf_scenekit_bevy::KitAppExt;
-use sf_scenekit_bevy::sf_scenekit::KitValue;
-use sf_world::WorldspaceId;
-use sf_world_bevy::{WorldspaceRegistry, to_grid};
+use ol_cloth_bevy::{Cloth, ClothLibrary, ClothLook, Hung};
+use ol_coords::WorldPos;
+use ol_level::{Level, LevelCloth};
+use ol_records::RecordId;
+use ol_scenekit_bevy::KitAppExt;
+use ol_scenekit_bevy::ol_scenekit::KitValue;
+use ol_world::WorldspaceId;
+use ol_world_bevy::{WorldspaceRegistry, to_grid};
 
 /// How high the letters of a name are, and how far under the flat sheet they stand.
 const NAME_M: f32 = 0.16; // tunables: const (layout: label in a test level)
@@ -61,7 +61,7 @@ fn hang(mut commands: Commands, registry: Res<WorldspaceRegistry>, cloths: Res<C
 /// Each cloth's name under its flat sheet, facing the camera.
 fn draw_names(
     mut gizmos: Gizmos,
-    cameras: Query<(&Camera, &GlobalTransform), Without<sf_view_bevy::Offscreen>>,
+    cameras: Query<(&Camera, &GlobalTransform), Without<ol_view_bevy::Offscreen>>,
     library: Option<Res<ClothLibrary>>,
     cloths: Res<Cloths>,
     hung: Query<(&Line, &GlobalTransform)>,

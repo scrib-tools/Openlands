@@ -1,13 +1,13 @@
-# Big-world rendering: millions of trees and dense scatter (`sf_bigworld`, `sf_bigworld_bevy`)
+# Big-world rendering: millions of trees and dense scatter (`ol_bigworld`, `ol_bigworld_bevy`)
 
-Status: **BW-1 built, BW-2 and BW-2b measured** (2026-11-26; "As built"): the Bevy-free core `sf_bigworld` exists, the
+Status: **BW-1 built, BW-2 and BW-2b measured** (2026-11-26; "As built"): the Bevy-free core `ol_bigworld` exists, the
 ceiling bench tripped the stop rule, and the fixes it priced are the "Fill rules" under "Design". Nothing draws in game
 yet. Owner go for Stage A (BW-1, BW-2) 2026-11-26. **Owner 2026-11-26 (BW1): far tree shadows come from a simple
 opaque proxy, not from each impostor card** ("the fastest option"; the A/B stays for the owner check). Lane roadmap: [docs/roadmaps/bigworld.md](../../../docs/roadmaps/bigworld.md)
 (later build slices `[p]` until the owner's go). Owner brief (2026-11-26): render a world about 10x Vvardenfell with on the
 order of 10 million trees and dense statics, the way Chlorophyll, UE5 Nanite foliage and PCG, Decima, RDR2 and Cyberpunk
 do, within the frame target. It runs **on the side**: new crates only, and no build time or crates taken from other lanes.
-Earlier idea: `superfargoth/docs/WISHLIST.md` §17.
+Earlier idea: `openlands/docs/WISHLIST.md` §17.
 
 ## Goal
 
@@ -23,16 +23,16 @@ rules (worldgen.md stage 8 owns *where* trees go); ray tracing (Solari, open).
 ## What runs today (checked in code, 2026-11-26)
 
 - **Morrowind exteriors.** Near statics come from the static scene: STAT only, LOD 0 to the cell edge, culled by the
-  vendored GPU preprocess (`mw_exterior_bevy/src/exterior.rs:364`, `sf_scene_bevy`). Past 400 m the far field takes
+  vendored GPU preprocess (`mw_exterior_bevy/src/exterior.rs:364`, `ol_scene_bevy`). Past 400 m the far field takes
   over: L1-L3 HLOD and octahedral impostors. There is one impostor entity per node batch, with 4 vertices per instance
   and no per-instance cull. Atlases are 8×8 frames of 32 px, 256² RGBA8 (`far-field.md` "Data model",
-  `sf_lod/src/impostor.rs:84`). Measured: 121 impostor models, 80 MiB of atlases.
+  `ol_lod/src/impostor.rs:84`). Measured: 121 impostor models, 80 MiB of atlases.
 - **Generated worlds** (x10s, Balmora 2.0) turn off the static scene, the precombine **and** the far field (scaffold
   `WorldgenPlacementStatics`, `mw_exterior_bevy/src/worldgen.rs:10`). Every scattered tree is one entity. Owner run,
   2026-11-19 (ledger worldgen): full flora of 7.21 M placements ran at **26 fps**. 200 k ran at 66-108 fps, with 23 k
   shown entities and 890 pipelines pending at reveal. Removal path: X6, a baked worldspace (world10x lane).
-- **Placement:** `sf_worldgen::scatter` is deterministic per 256 m tile (counter hash, tiles bitwise independent). A
-  full 7.21 M run takes 6.3 s; one 256 m tile takes about 1 ms (`sf_worldgen/src/scatter.rs:1-30`).
+- **Placement:** `ol_worldgen::scatter` is deterministic per 256 m tile (counter hash, tiles bitwise independent). A
+  full 7.21 M run takes 6.3 s; one 256 m tile takes about 1 ms (`ol_worldgen/src/scatter.rs:1-30`).
 - **Groundcover** uses CPU tile scatter into the vendored `GpuBatchedMesh3d` (64 B slots, cost ~ capacity × views, no
   per-instance range). Its budget is 0.8 ms (`groundcover.md` "Renderers", "Budget").
 - **Frame:** exteriors run 10.5-11.6 ms median today against the 8.3 ms target (`docs/ledger/perf.md`), so this system's
@@ -41,7 +41,7 @@ rules (worldgen.md stage 8 owns *where* trees go); ray tracing (Solari, open).
 ## Reuse check (CONTRIBUTING rule 0/2)
 
 Sources: research notes `bevy-and-crates` and `industry-forests` (bigworld-1, 2026-11-26). Code was read from the Bevy
-0.20 registry sources, our `superfargoth/vendor/bevy_pbr`, and clones of each crate. Facts below cite those.
+0.20 registry sources, our `openlands/vendor/bevy_pbr`, and clones of each crate. Facts below cite those.
 
 **Bevy 0.20.**
 - **Meshlets (`MeshletPlugin`): rejected for vegetation.**
@@ -73,7 +73,7 @@ Sources: research notes `bevy-and-crates` and `industry-forests` (bigworld-1, 20
 - **`meshopt` 0.7** (already Bevy's dependency, MIT/Apache): `simplify_with_attributes_and_locks`, `simplify_sloppy`
   and `simplify_prune` for leaf clouds, plus the voxel `remesh`. **Used** for LOD chains and the canopy aggregate.
 - **boimp** (MIT/Apache): an octahedral baker and renderer with depth parallax. It is stuck on Bevy 0.15 and draws one
-  entity per impostor. **Not used**: `sf_lod::impostor` already captures octahedral atlases (CPU, Bevy-free). boimp's
+  entity per impostor. **Not used**: `ol_lod::impostor` already captures octahedral atlases (CPU, Bevy-free). boimp's
   depth-correction shader (`fragment.wgsl:62-89`) is prior art for BW-4.
 - **bevy_eidolon 0.5 / bevy_feronia** (MIT/Apache, Bevy 0.19): chunk AABB cull, per-instance distance bands and
   indirect compaction, with 32 B instances. It is the **pattern** our producer follows (BW-3), not a dependency: it has
@@ -84,9 +84,9 @@ Sources: research notes `bevy-and-crates` and `industry-forests` (bigworld-1, 20
 - **ze_tree**: has no licence, so it is a blocker until the author adds one (ez-tree itself is MIT).
 
 **Our own code.**
-- `sf_lod`: `impostor::capture`, `octa`, cluster and simplify (`cluster.rs`, `build.rs`).
-- `sf_lod_bevy`: `FarShadowExt` (the terrain far shadow map) and the lead-band `VisibilityRange` crossfade.
-- `sf_wind::sample` (shared wind) and `sf_coords` (`WorldPos`, floating origin).
+- `ol_lod`: `impostor::capture`, `octa`, cluster and simplify (`cluster.rs`, `build.rs`).
+- `ol_lod_bevy`: `FarShadowExt` (the terrain far shadow map) and the lead-band `VisibilityRange` crossfade.
+- `ol_wind::sample` (shared wind) and `ol_coords` (`WorldPos`, floating origin).
 
 **Not reused, and why:**
 - The far field's per-node impostor batches: per-instance data in every L1 and L2 node scales with the world.
@@ -125,7 +125,7 @@ A tree's tier comes from its screen size at the **internal** render resolution:
 
 `px(d) = h · ppr / d`, where `ppr = H / (2·tan(fov_y/2))`.
 
-High preset: DLSS Q internal `H` = 960, fov_y = 60° (`sf_camera/src/comfort.rs:51`), so ppr ≈ 831 px/rad.
+High preset: DLSS Q internal `H` = 960, fov_y = 60° (`ol_camera/src/comfort.rs:51`), so ppr ≈ 831 px/rad.
 
 | Tier | Shown while | High (12 m tree, 8 m crown) | Representation | Shadows |
 |---|---|---|---|---|
@@ -182,7 +182,7 @@ Aurelia-Forest-WebGPU @2cbe731 (R1 `canopy-study/REPORT.md`, R2 `RESULTS-canopy.
 
 The ceiling bench showed that the slot path is cheap and that alpha-tested content cast into cascades is not ("Cost
 model", "Tripped"). Six rules follow, each a standard technique. Sources and `path:line`:
-`superfargoth/docs/research/far-vegetation-fill-2026-11-26.md` (part 1 industry: the HZD talk details and the UE
+`openlands/docs/research/far-vegetation-fill-2026-11-26.md` (part 1 industry: the HZD talk details and the UE
 cvar come from secondary sources there; part 3 the Bevy code-read). The ms are BW-2b's `stand` spans at High.
 
 1. **T1 impostor cards cast into no cascade** (`NotShadowCaster` on the batch). UE far LODs and billboards cast
@@ -215,10 +215,10 @@ any other; no pass of our own.
 
 ### Data flow (one frame)
 
-1. **Tiles.** The world is cut into tiles of `tile_m` (256 m, the scatter tile). A CPU ring planner (`sf_bigworld`)
+1. **Tiles.** The world is cut into tiles of `tile_m` (256 m, the scatter tile). A CPU ring planner (`ol_bigworld`)
    keeps T0 and T1 tiles resident around the camera, with hysteresis. Entering tiles are generated on
    `AsyncComputeTaskPool` through an **`InstanceSource`**: `fn tile(&self, key, tile_m, &mut Vec<Instance>)`, deterministic
-   and pure. The adapter implements it, for example over `sf_worldgen::scatter`. Nothing is stored: about 1 ms per tile,
+   and pure. The adapter implements it, for example over `ol_worldgen::scatter`. Nothing is stored: about 1 ms per tile,
    and about 5 tiles/s while flying at 60 m/s.
 2. **Compact pool.** Each tile's instances go into one GPU pool as **16 B instances** (four u32 words): tile-local x
    and z as u16 (4 mm steps over 256 m), height as u16 over the tile's own height range (kept in its header), yaw as u8,
@@ -232,7 +232,7 @@ any other; no pass of our own.
      proxy) hold every instance inside `shadow.mesh_range_m`, untested: a tree behind the camera still casts;
    - atomic bump-allocate into the slot span of its (species, tier, LOD level, visual or shadow) range of a
      `GpuBatchedMesh3d`, writing the 64 B slot.
-   Inactive slots are written `is_active = 0`. The producer's CPU twin is the same function in `sf_bigworld`; GPU tests
+   Inactive slots are written `is_active = 0`. The producer's CPU twin is the same function in `ol_bigworld`; GPU tests
    check them against each other (the groundcover `wgsl_twin` pattern).
 4. **Bevy draws.** `materialize`, then the stock per-view preprocess (frustum, hi-Z), then multi-draw indirect: one batch
    per (species, tier) and material, plus the shadow batches on the shadow-only layer. Camera, cascades and lamp faces
@@ -247,7 +247,7 @@ any other; no pass of our own.
 
 - A species is a model plus its tier data:
   - a LOD chain (meshopt; `simplify_sloppy`/`prune` on leaf clouds);
-  - an impostor atlas: `sf_lod::impostor::capture` at `impostor.frames`² pictures of `impostor.frame_px` (High 16×16 of
+  - an impostor atlas: `ol_lod::impostor::capture` at `impostor.frames`² pictures of `impostor.frame_px` (High 16×16 of
     64 px: 1024²), albedo+alpha and normal+depth, RGBA8 today, ~11 MB with mips (BC7 would be ~2.8 MB);
   - crown radius, height, pivot, and an average colour for T2.
 - Atlases live in one texture array per worldspace.
@@ -260,7 +260,7 @@ any other; no pass of our own.
      occlusion, F21).
   Estimate: about 10 k tiles at 512 m, about 5 ms each, about 5 s on 12 threads, about 25 KB per tile (u16 positions,
   octahedral normals), about 250 MB on disk at 2,500 km². Measured in BW-7. This is the one bake product, and it is
-  rebuilt only when the source rules or seed change (content hash, `sf_vfs`).
+  rebuilt only when the source rules or seed change (content hash, `ol_vfs`).
 
 ### Dense statics
 
@@ -270,13 +270,13 @@ policy. The adapter decides which models are bigworld species and which stay pla
 ### Wind
 
 **Built (2026-12-24): `bigworld.wind.enabled`, off in the game, on in `level-forest`; no look, no ms.** One rule,
-`sf_bigworld_bevy/src/shaders/tree_wind.wesl`, moves near meshes and cards alike, in the shared field of `sf_wind_bevy`
+`ol_bigworld_bevy/src/shaders/tree_wind.wesl`, moves near meshes and cards alike, in the shared field of `ol_wind_bevy`
 (`wind_sample` once per tree, at its foot, as high as it is tall; `wind_sample_prev` and the last frame's time for motion vectors).
 
 - **Trunk.** The top leans with the wind (`lean`), swings about that (`sway`, `sway_hz`), less and slower across it, up to a wind of
   `full_mps` (tanh). A mesh bends with the square of the height, on an arc; a card shears linearly, so it stays flat and its foot
   stays. Foot and top agree, between them they are up to a quarter of the lean apart.
-- **Branches and leaves**, meshes only: a vertex attribute (`sf_bigworld::wind_paint`, 8 bytes, painted when the cooked model is read,
+- **Branches and leaves**, meshes only: a vertex attribute (`ol_bigworld::wind_paint`, 8 bytes, painted when the cooked model is read,
   no bake). A branch swings by its distance from the trunk line and its height; a leaf card (cut-out or two-sided material, not
   standing on the ground) flutters about its vertex nearest the trunk line. Meshes without the attribute (stand-ins) take the trunk's.
 - **Phase** from the tree's turned x axis, which mesh and card both know.
@@ -290,13 +290,13 @@ policy. The adapter decides which models are bigworld species and which stay pla
 
 ### Hooks: what other lanes' crates see (none of them change in this lane)
 
-- **Worldgen (world10x lane).** `sf_worldgen::scatter` stays the authority on placement. A new adapter crate,
+- **Worldgen (world10x lane).** `ol_worldgen::scatter` stays the authority on placement. A new adapter crate,
   `mw_bigworld_bevy` (this lane), implements `InstanceSource` over it for the species the adapter flags as bigworld.
   Those placements are no longer pushed into the in-memory exterior index (one filter in the adapter, BW-9, agreed with
   world10x through meta).
 - **Static scene and far field.** Untouched. Bigworld species never reach them. Buildings and hand-placed content keep
   their own paths.
-- **Groundcover.** Shares `GpuInstanceBatchPlugin` (both check `is_plugin_added`) and `sf_wind`. Groundcover stays out
+- **Groundcover.** Shares `GpuInstanceBatchPlugin` (both check `is_plugin_added`) and `ol_wind`. Groundcover stays out
   from under trunks through its existing `Overrides` footprints, fed from a `BigworldFootprints` query (the groundcover
   lane wires it when it wants).
 - **Physics and nav.** T0 tiles publish `NearInstances` (tile key + instance list, CPU twin). `mw_bigworld_bevy`
@@ -374,7 +374,7 @@ All `Source::Guess` unless noted. Presets as in the table above.
 
 | Name | Default (High) | Range | Unit | Source | Lifetime |
 |---|---|---|---|---|---|
-| `bigworld.tile_m` | 256 | 64-1024 | m | Reference: `sf_worldgen` `scatter.tile_m` | Restart |
+| `bigworld.tile_m` | 256 | 64-1024 | m | Reference: `ol_worldgen` `scatter.tile_m` | Restart |
 | `bigworld.ring.hysteresis_tiles` | 1 | 0-4 | count | Guess | Live |
 | `bigworld.mesh.switch_px` | 80 | 20-400 | px | Industry: screen-size LOD, UE/Fortnite | Live |
 | `bigworld.aggregate.switch_px` | 3 | 1-16 | px | Industry: Chlorophyll tile proxies past ~1 km, SmartImposter ~3 km | Live |
@@ -424,7 +424,7 @@ All `Source::Guess` unless noted. Presets as in the table above.
 
 Not tunables (`const`): the 16 B instance layout, the 64 B slot (vendored), the quantisation steps, and workgroup sizes.
 
-## Counters (`sf_diag`)
+## Counters (`ol_diag`)
 
 `bigworld/tiles/{t0,t1,t2}`, `bigworld/instances/{t0,t1}` (ring), `bigworld/slots/{t0,t1,shadow}` (written),
 `bigworld/triangles/t0`, `bigworld/overflow`, `bigworld/upload_bytes`, `bigworld/tile_gen_ms` (tasks), and GPU passes `bigworld_producer`,
@@ -438,18 +438,18 @@ is the owner's (visual checks `BW-`). Build slices wait for the owner's go (road
 | # | Slice | Crates | Test / measurement |
 |---|---|---|---|
 | BW-0 | This spec + lane roadmap + SYSTEMS row | docs | - |
-| BW-1 | `sf_bigworld` core: tile keys, ring planner with hysteresis, tier bands from the px rule, 16 B instance pack/unpack, `InstanceSource` trait + a synthetic jittered-grid source | NEW `sf_bigworld` (Bevy-free, hakari final-excludes) | exact: pack round-trip, band math vs the formula, planner determinism and hysteresis; `#[ignore = "measurement"]` prints ring counts at avg/stand per preset |
-| BW-2 | Ceiling bench: example `forest_ceiling`, N slots (10⁵, 3·10⁵, 10⁶) of a 1.5 k-tri alpha-masked tree and of a card, CPU-filled once, camera + 4 cascades | NEW `sf_bigworld_bevy` (example only) | orchestrator runs it, one run per arm: GPU ms of materialize, preprocess per view, prepass, main; decides the stop rule |
-| BW-2c | Fill rule 5 on today's impostor: `ImpostorMaterial` gets the depth-equal main pass through `Material::specialize`, the discard stays only for views without a depth prepass | `sf_lod_bevy` (granted by meta 2026-11-26) | pipeline-descriptor test (main: `Equal`, no depth write; prepass and shadow unchanged; no depth prepass: stock); a counter of main-pass draws that no prepass drew under `OcclusionCulling`, expected 0; the far field's impostor visual check re-opened for the owner |
-| BW-2d | Bench arms for what BW-2b did not price: shadow LOD, trimmed hull, the depth-equal main pass | `sf_bigworld_bevy` (example only) | orchestrator runs it, one run, on meta's go |
-| BW-3 | GPU producer: tile pool upload, per-tile + per-instance tier/fade/frustum, slot writes into ranges | `sf_bigworld_bevy` | GPU twin test vs the `sf_bigworld` CPU function (slot counts and order-free sets); headless timing at 10⁶ pool instances |
-| BW-4 | Slot impostor material on a trimmed hull: octahedral 3-frame blend, mask-only prepass, depth-equal main pass (no discard, no `frag_depth`), dither fade from `tag`, casts nothing; atlas capture at `frames` × `frame_px` | `sf_bigworld_bevy` (+ `sf_lod::impostor` read-only) | naga compile of every variant; capture test (coverage, depth range); owner look `BW-impostor` (example scene) |
-| BW-5 | T0 mesh tier: LOD chain levels as ranges, geometry leaves or leaves masked once (fill rules 3, 5), crossfade with T1, wind in vertex and prepass | `sf_bigworld_bevy` | slot-span test per level; owner look `BW-near` (example scene, walk-in) |
-| BW-5b | Shadow ranges on the shadow-only layer: the T0 shadow LOD and the T1 opaque proxy inside `shadow.mesh_range_m` (fill rules 2, 4) | `sf_bigworld_bevy` | slot-span test (every instance inside the range is in exactly one shadow range, none in a camera view); ms per preset; owner look `BW-shadow` (proxy on / off / card shadows A/B) |
-| BW-6 | Tile streaming on tasks: generate, upload, evict, overflow thinning | `sf_bigworld_bevy` | headless: flight at 60 m/s over a synthetic world, no frame over 1.5× median from uploads, `tile_gen_ms` printed |
-| BW-7 | T2 cover: canopy cells from the `InstanceSource` (cover, height, colour), clipmap planner and fill on tasks | `sf_bigworld`, `sf_bigworld_bevy` | the cells recover the crown area of the near trees; the clipmap equals a direct measurement after any flight; ms per tile printed |
-| BW-8 | T2 in the terrain shader: hook in the terrain material (compiled out when off), view-angle cover, threshold, darkening, lift | `sf_bigworld_bevy`, small hook in `sf_terrain_bevy` | every variant links and validates; WGSL maths against the CPU function; off = the same shader as before; owner look `BW-far` |
-| BW-9 | Adapter: `InstanceSource` over `sf_worldgen::scatter` for flagged species; trunk colliders from `NearInstances`; register in the game for generated worlds | NEW `mw_bigworld_bevy`; one plugin line in the game app and one filter in the worldgen adapter (meta + world10x OK) | headless: same instances as the scatter for a tile; owner look `BW-x10s` |
+| BW-1 | `ol_bigworld` core: tile keys, ring planner with hysteresis, tier bands from the px rule, 16 B instance pack/unpack, `InstanceSource` trait + a synthetic jittered-grid source | NEW `ol_bigworld` (Bevy-free, hakari final-excludes) | exact: pack round-trip, band math vs the formula, planner determinism and hysteresis; `#[ignore = "measurement"]` prints ring counts at avg/stand per preset |
+| BW-2 | Ceiling bench: example `forest_ceiling`, N slots (10⁵, 3·10⁵, 10⁶) of a 1.5 k-tri alpha-masked tree and of a card, CPU-filled once, camera + 4 cascades | NEW `ol_bigworld_bevy` (example only) | orchestrator runs it, one run per arm: GPU ms of materialize, preprocess per view, prepass, main; decides the stop rule |
+| BW-2c | Fill rule 5 on today's impostor: `ImpostorMaterial` gets the depth-equal main pass through `Material::specialize`, the discard stays only for views without a depth prepass | `ol_lod_bevy` (granted by meta 2026-11-26) | pipeline-descriptor test (main: `Equal`, no depth write; prepass and shadow unchanged; no depth prepass: stock); a counter of main-pass draws that no prepass drew under `OcclusionCulling`, expected 0; the far field's impostor visual check re-opened for the owner |
+| BW-2d | Bench arms for what BW-2b did not price: shadow LOD, trimmed hull, the depth-equal main pass | `ol_bigworld_bevy` (example only) | orchestrator runs it, one run, on meta's go |
+| BW-3 | GPU producer: tile pool upload, per-tile + per-instance tier/fade/frustum, slot writes into ranges | `ol_bigworld_bevy` | GPU twin test vs the `ol_bigworld` CPU function (slot counts and order-free sets); headless timing at 10⁶ pool instances |
+| BW-4 | Slot impostor material on a trimmed hull: octahedral 3-frame blend, mask-only prepass, depth-equal main pass (no discard, no `frag_depth`), dither fade from `tag`, casts nothing; atlas capture at `frames` × `frame_px` | `ol_bigworld_bevy` (+ `ol_lod::impostor` read-only) | naga compile of every variant; capture test (coverage, depth range); owner look `BW-impostor` (example scene) |
+| BW-5 | T0 mesh tier: LOD chain levels as ranges, geometry leaves or leaves masked once (fill rules 3, 5), crossfade with T1, wind in vertex and prepass | `ol_bigworld_bevy` | slot-span test per level; owner look `BW-near` (example scene, walk-in) |
+| BW-5b | Shadow ranges on the shadow-only layer: the T0 shadow LOD and the T1 opaque proxy inside `shadow.mesh_range_m` (fill rules 2, 4) | `ol_bigworld_bevy` | slot-span test (every instance inside the range is in exactly one shadow range, none in a camera view); ms per preset; owner look `BW-shadow` (proxy on / off / card shadows A/B) |
+| BW-6 | Tile streaming on tasks: generate, upload, evict, overflow thinning | `ol_bigworld_bevy` | headless: flight at 60 m/s over a synthetic world, no frame over 1.5× median from uploads, `tile_gen_ms` printed |
+| BW-7 | T2 cover: canopy cells from the `InstanceSource` (cover, height, colour), clipmap planner and fill on tasks | `ol_bigworld`, `ol_bigworld_bevy` | the cells recover the crown area of the near trees; the clipmap equals a direct measurement after any flight; ms per tile printed |
+| BW-8 | T2 in the terrain shader: hook in the terrain material (compiled out when off), view-angle cover, threshold, darkening, lift | `ol_bigworld_bevy`, small hook in `ol_terrain_bevy` | every variant links and validates; WGSL maths against the CPU function; off = the same shader as before; owner look `BW-far` |
+| BW-9 | Adapter: `InstanceSource` over `ol_worldgen::scatter` for flagged species; trunk colliders from `NearInstances`; register in the game for generated worlds | NEW `mw_bigworld_bevy`; one plugin line in the game app and one filter in the worldgen adapter (meta + world10x OK) | headless: same instances as the scatter for a tile; owner look `BW-x10s` |
 | BW-10 | Perf suite on x10s (`perf suite`, one run per arm: bigworld on / off, High and Low) | none | ms per preset into `docs/ledger/bigworld.md` and `perf.md` |
 
 Later (each its own slice, after BW-10): terrain-horizon occlusion of tiles (cinevva 2026; MGE-XE horizon culling),
@@ -463,25 +463,25 @@ to [archive/big-world-rendering-history.md](archive/big-world-rendering-history.
 slices append their detail there and keep a few lines here.
 
 <!-- agent-summary -->
-- **BW-1 `sf_bigworld`** (49b7ae15, 11b0cf8f, 1d134b3d): Bevy-free, one dependency (`sf_tunables`). `TileKey`;
+- **BW-1 `ol_bigworld`** (49b7ae15, 11b0cf8f, 1d134b3d): Bevy-free, one dependency (`ol_tunables`). `TileKey`;
   `PackedInstance` (16 B: position in the tile, height over the tile's range, yaw, log scale, species, seed, flags,
   octahedral up axis); `InstanceSource` and `SyntheticForest`; `Bands` / `TierFades` (the px rule, written to port
   to WGSL one-to-one); the `Ring` planner with hysteresis; five tunables `bigworld.*` (no plugin registers them
   yet). The ring counts match the cost model within 5 %.
-- **BW-2 `forest_ceiling`** (e1b8c973, 0c9b0fab, 62d29ecc): `sf_bigworld_bevy` is an empty library plus this
+- **BW-2 `forest_ceiling`** (e1b8c973, 0c9b0fab, 62d29ecc): `ol_bigworld_bevy` is an empty library plus this
   example: 64 B `GpuMeshInstance` slots filled once on the CPU, the DLSS-path camera at 1707×960, 4 cascades to
   500 m, arms `empty`, `card:<n>`, `tree:<n>` and `stand`. Build:
-  `cargo build -p sf_bigworld_bevy --example forest_ceiling`; only the lane's orchestrator launches it. Result:
+  `cargo build -p ol_bigworld_bevy --example forest_ceiling`; only the lane's orchestrator launches it. Result:
   `stand` +13.97 ms GPU, so the stop rule tripped. Materialize 1.2-1.4 ns per slot of capacity, linear to 10⁶;
   preprocess ~0.8 ns per slot of capacity per view; no VRAM fault at 10⁶ slots. Run lines:
-  `bevyrrowind/benchmarks/runs/bw2_ceiling/run.log`.
+  `scrib/benchmarks/runs/bw2_ceiling/run.log`.
 - **BW-2b `stand` variants** (04d2f7f6): `stand[/trees[.mod..]][/cards[.mod..]]` with `.unlit`, `.opaque` and
   `.noshadow`; run lines in `run2b.log` beside the first. GPU ms minus `empty`, focus kept: stand 14.96; trees
   alone 7.58, opaque 3.44 (2.74 of it three cascades), no shadow 3.07; cards alone 6.25, no shadow 4.62, unlit and
   no shadow 3.46, opaque 1.80. Opaque and casting nothing, both batches: 1.84 ms (a sum of spans; model 1.75).
   Bookkeeping 0.83-1.25 ms (model 0.55). Not priced by an arm: a trimmed hull, a masked prepass with a depth-equal
   main pass, a shadow LOD, the real impostor shader.
-- **BW-2c depth-equal impostor main pass** (`sf_lod_bevy/src/depth_equal.rs`): today's far-field
+- **BW-2c depth-equal impostor main pass** (`ol_lod_bevy/src/depth_equal.rs`): today's far-field
   `ImpostorMaterial` follows fill rule 5. `depth_equal_main_pass` runs in `Material::specialize` and switches only
   a main-pass descriptor of a view with a depth prepass; `impostor.wesl` drops its alpha test and range dither
   under `DEPTH_EQUAL_MAIN`. Switch `far.impostor.depth_equal` (default on, live). Counter
@@ -490,29 +490,29 @@ slices append their detail there and keep a few lines here.
   `InstanceSource`; `CoverClipmap` places the levels, names the next tile, takes tiles in any order and lists the changed
   rectangles. A cell is measured or empty, never stale. A move looks only at the strips that entered (0.2 ms a tile of
   movement at the default shape, was 1.4).
-- **BW-8, hook and shader** (`sf_terrain_bevy/src/canopy.rs`, `sf_bigworld_bevy/src/shaders/`): `CanopyLayer` (off)
+- **BW-8, hook and shader** (`ol_terrain_bevy/src/canopy.rs`, `ol_bigworld_bevy/src/shaders/`): `CanopyLayer` (off)
   switches the def `CANOPY` of the ground's pipelines; `canopy_lift` in every pass, `canopy_surface` in the main pass.
-  `canopy_math.wesl` has the numbers of rules 1-5, its CPU twin is `sf_bigworld::canopy_math` (checked on a device).
+  `canopy_math.wesl` has the numbers of rules 1-5, its CPU twin is `ol_bigworld::canopy_math` (checked on a device).
   `CrownTexture` is made in code, its heights ranked per mip. Slots: the constants at the top of `canopy.wesl`.
-- **BW-8, `CanopyPlugin`** (`sf_bigworld_bevy/src/canopy.rs`, `slots.rs`): the game inserts `CanopyForest` (source and
+- **BW-8, `CanopyPlugin`** (`ol_bigworld_bevy/src/canopy.rs`, `slots.rs`): the game inserts `CanopyForest` (source and
   species). One system before the terrain's: follow the camera, measure tiles on the async pool, upload what changed as
   partial writes (`Rgba16Float`, two layers a level), rewrite the slots. All `bigworld.*` tunables are registered; the 16
   it reads are bound to `CanopySettings`. Off by default; off keeps what was measured. The change-over uses the main
   pass's real height (an upscaler's too, reported by the render world). Only a level with a `scatter` inserts a `CanopyForest`.
-- **BW-8, first run in a whole app** (`sf_bigworld_bevy/src/tests_gpu.rs`, ignored: needs an adapter; run on a software
+- **BW-8, first run in a whole app** (`ol_bigworld_bevy/src/tests_gpu.rs`, ignored: needs an adapter; run on a software
   device): no render error, the canopy is in the main pass and the prepass, no holes, a wood on level ground shows its
   trees' mean colour within 1 % and a clearing its own. At 3 km a clearing's edge is as soft as the cells there
   (128 m). Not covered: hills, the lift's outline, light, a real GPU, any ms.
-- **T0 from the CPU, `NearTreesPlugin`** (`sf_bigworld_bevy/src/near.rs`, `tiles.rs`, `upload.rs`; 2026-12-22): the tiles
+- **T0 from the CPU, `NearTreesPlugin`** (`ol_bigworld_bevy/src/near.rs`, `tiles.rs`, `upload.rs`; 2026-12-22): the tiles
   around the camera come from the `CanopyForest` on the async pool (`TreeTiles<T>`, what is kept of a tile is the tier's
   choice). After `mesh.update_m` of movement, an origin shift, a changed view, setting or tile, every tree at least
   `mesh.switch_px` tall gets a slot in its species' `GpuBatchedMesh3d` (starts at 256 slots, doubles). `InstanceSource::max_scale`
-  sizes the ring. A tree is a stand-in (`sf_bigworld::stand_in`: 80-triangle crown from height, width, `rho` and albedo,
+  sizes the ring. A tree is a stand-in (`ol_bigworld::stand_in`: 80-triangle crown from height, width, `rho` and albedo,
   16-triangle trunk), one opaque `StandardMaterial`, casting into the sun's maps as it is. Missing: wind, shadow LOD, any
   fade, a worldspace's render layer (batches are on layer 0; needed before a game with interiors uses it), any ms.
 - **T1, the parts it shares (first step of BW-4; 2026-12-22):** `canopy_math::rank(seed)` and its shader twin `canopy_rank`: a
   tree is drawn by the instanced tiers while `rank < keep(d)`, the ground draws the rest; ranks are one-to-one with the 16-bit
-  seed, so a source must spread its seeds. `sf_lod_bevy`: `OctaShaderPlugin` (`octa.wesl`, the view mapping without bindings) and
+  seed, so a source must spread its seeds. `ol_lod_bevy`: `OctaShaderPlugin` (`octa.wesl`, the view mapping without bindings) and
   `atlas_arrays` (`atlas.rs`), both usable without the far field.
 - **T1, pictures and material (S2 of BW-4; 2026-12-22):** `TreeImpostorsPlugin` (`impostor.rs`; `bigworld.impostor.enabled`, off,
   in the game off) pictures each species from T0's stand-in on a worker thread and keeps one
@@ -531,21 +531,21 @@ slices append their detail there and keep a few lines here.
   `mesh.max_instances` left out, the nearest tile not placed yet). Known gap: the first time meshes are switched on live, they
   are missing until their pipelines are compiled, and the cards do not wait for that.
 <!-- /agent-summary -->
-- **Models (2026-12-24; `sf_bigworld::Variants`, `models.rs`, game: `mw_exterior_bevy/src/tree_models.rs`):** every model of every
+- **Models (2026-12-24; `ol_bigworld::Variants`, `models.rs`, game: `mw_exterior_bevy/src/tree_models.rs`):** every model of every
   species is a *kind*, and `Instance::species` of the drawn forest names the kind (`Varied`, by weight from the tree's seed), so
   all tiers show one tree as the same model. A kind with a `TreeModel` (cooked levels, `mesh.cook`) is one `GpuBatchedMesh3d` per
-  part per LOD level, the level per tree by the statics' rule (`sf_model::lod_ranges`; `TreeLodScreen` holds the game's
+  part per LOD level, the level per tree by the statics' rule (`ol_model::lod_ranges`; `TreeLodScreen` holds the game's
   `LodScreen`), no crossfade. Its pictures are taken at run time from the finest level with textures and cut-outs, and T2's numbers
   (height, crown, `rho`, albedo) are measured from such pictures (`TreeShape::measure`; the crown at least a quarter of the side, for upright leaf cards). A model stands at its own size unless the
   file asks for a height (`fit_height`). A missing, skipped or deforming model is named once in the log and stands in.
   `bigworld/triangles/t0` counts. Missing: baked pictures, a size limit for the textures the pictures are taken from (kept in
   main memory), wind, shadow LOD, any look, any ms.
-- **One light near and far (2026-12-24; `impostor.rs` `SurfaceLook`, `sf_lod::capture_lit`; `bigworld.impostor.mesh_light`, off):** a card is lit
+- **One light near and far (2026-12-24; `impostor.rs` `SurfaceLook`, `ol_lod::capture_lit`; `bigworld.impostor.mesh_light`, off):** a card is lit
   with roughness, reflectance, light through and thickness of the near trees' own `StandardMaterial`s, live, one set for leaves
   (`TreeModel::leaves`, named by the host) and one for bark, mixed by the share of leaves its picture holds. The pictures turn a normal by
   facing, as the renderer does, and keep the length of the mean normal; the shader takes one normal of the cone with that mean
   (the light of a mean normal is not the mean of the lights). Not in it: normal maps and roughness textures of the materials. Mean light card to mesh, sun without shadows: 0.90-1.03, a high sun on upright cards 1.20; before 0.03-2.24.
-- **Shade of a crown on itself (2026-12-24; `sf_lod::capture_shade`; `bigworld.impostor.crown_shade`, off, on in `level-forest`):** without it a
+- **Shade of a crown on itself (2026-12-24; `ol_lod::capture_shade`; `bigworld.impostor.crown_shade`, off, on in `level-forest`):** without it a
   card is 1.12-2.45 times as bright as its mesh in a sun with shadows. For every place a picture shows, 32 shadow maps from the upper half sphere say
   whether the sun gets there; a texel (four of the picture's wide) keeps the least-squares fit `mean + change · (sun - y/2)`, four bytes, for any sun. The shader
   puts it into Bevy's `directional_shadow_factor`, which the vendored patch now applies to light through leaves too. Mean light card to mesh, six suns:

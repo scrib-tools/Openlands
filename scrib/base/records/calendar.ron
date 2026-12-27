@@ -1,4 +1,4 @@
-// Bevyrrowind's calendar (builtin mod `mw`; clock.md "Calendar (C3)", "Morrowind"): the one
+// Scrib's calendar (builtin mod `mw`; clock.md "Calendar (C3)", "Morrowind"): the one
 // `sf.calendar` record `main`, read by the framework's `CalendarView`. A mod changes it with its
 // own `main` (the later record wins; a 4E mod adds an era).
 // Month lengths: OpenMW (GPL-3.0) `apps/openmw/mwworld/datetimemanager.cpp` `getDaysPerMonth`

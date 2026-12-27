@@ -1,4 +1,4 @@
-//! Who breaks off a rest (`superfargoth/docs/specs/rest.md` "Visitors"), the game's side of `sf_rpg::visitors`: the facts the
+//! Who breaks off a rest (`openlands/docs/specs/rest.md` "Visitors"), the game's side of `ol_rpg::visitors`: the facts the
 //! records ask for, a region's own list of creatures (`Region::sleep_creature`), and the visitor's body in the world.
 //!
 //! - **Before the time passes** ([`expect`]): who comes and after how many hours, and where they will stand. With no place to
@@ -18,26 +18,26 @@ use mw_game_core::player::{HOST_KEY, PlayerBody};
 use mw_rpg::{LevelledRoll, levelled_creature};
 use mw_walkers_bevy::script_fights::ScriptFight;
 use mw_world::place::CellHere;
-use sf_action_bevy::ActionBody;
-use sf_ai::PerceptTarget;
-use sf_ai_bevy::{AiActor, AiAwareness, AiHostilities, PerceivablePose};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_physics_bevy::Physics;
-use sf_player_bevy::{StandRoom, stand_place};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::ActorKey;
-use sf_rpg::loot::{LootAsk, LootTables, seed};
-use sf_rpg::rest::{RestKind, RestPlan};
-use sf_rpg::rules::{FactKey, FactTable, FactValue, NoResolver};
-use sf_rpg::visitors::{AREA_FACT, VisitorTables};
-use sf_sky_bevy::{GameClock, SkyConfig};
-use sf_sky_bevy::sf_ids::clock::{GameInstant, MS_PER_HOUR};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_ui_bevy::{Toasts, UiLocalizer};
-use sf_vfs::VfsPath;
-use sf_world::{Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, ResetClass, WorldspaceId};
-use sf_world_bevy::{ActiveWorldspace, WorldOverlay};
+use ol_action_bevy::ActionBody;
+use ol_ai::PerceptTarget;
+use ol_ai_bevy::{AiActor, AiAwareness, AiHostilities, PerceivablePose};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_physics_bevy::Physics;
+use ol_player_bevy::{StandRoom, stand_place};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::ActorKey;
+use ol_rpg::loot::{LootAsk, LootTables, seed};
+use ol_rpg::rest::{RestKind, RestPlan};
+use ol_rpg::rules::{FactKey, FactTable, FactValue, NoResolver};
+use ol_rpg::visitors::{AREA_FACT, VisitorTables};
+use ol_sky_bevy::{GameClock, SkyConfig};
+use ol_sky_bevy::ol_ids::clock::{GameInstant, MS_PER_HOUR};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_ui_bevy::{Toasts, UiLocalizer};
+use ol_vfs::VfsPath;
+use ol_world::{Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, ResetClass, WorldspaceId};
+use ol_world_bevy::{ActiveWorldspace, WorldOverlay};
 use tes3::esp::Region;
 
 use crate::dialogue::WorldSheets;
@@ -48,7 +48,7 @@ use crate::rest::hours_of;
 /// Salt of a night's rolls, apart from the other users of the clock.
 const NIGHT_SALT: u64 = 0x4E49_4748_5453; // tunables: const (seed layout: "NIGHTS")
 
-// spec: superfargoth/docs/specs/rest.md
+// spec: openlands/docs/specs/rest.md
 /// `rest.visitors.enabled`: somebody can break off a rest.
 pub const ENABLED: Def<bool> = def!(bool "rest.visitors.enabled" = false)
     .help("Somebody may come by while the player sleeps or waits and break it off (records `sf.rpg.visitor`); off: nobody comes")

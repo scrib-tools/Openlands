@@ -4,11 +4,11 @@
 use bevy_ecs::message::Messages;
 use glam::{DVec3, Vec3};
 use mw_game_core::player::HOST_KEY;
-use sf_ai::{ActorKey, NoiseKindId, PerceptTarget};
-use sf_ai_bevy::{AiPerceptClock, NoiseEvent};
-use sf_coords::WorldPos;
-use sf_interaction::{NoiseCase, TagId, Tick, UserKey};
-use sf_interaction_bevy::{InteractionNoise, NOISE_BREAK, NOISE_DOOR};
+use ol_ai::{ActorKey, NoiseKindId, PerceptTarget};
+use ol_ai_bevy::{AiPerceptClock, NoiseEvent};
+use ol_coords::WorldPos;
+use ol_interaction::{NoiseCase, TagId, Tick, UserKey};
+use ol_interaction_bevy::{InteractionNoise, NOISE_BREAK, NOISE_DOOR};
 
 use crate::noise::{InteractionNoiseKinds, KIND_BASE, to_noise_event};
 use crate::tests::{app, tick};

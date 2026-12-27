@@ -13,7 +13,7 @@
 //! - **Too many** ([`over_cap`]): the first ones go, but none that is still on its way into the world: it would come back from there.
 
 use glam::{Quat, Vec3};
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 use crate::projectile::{End, Ended, Impact, Impacts};
 

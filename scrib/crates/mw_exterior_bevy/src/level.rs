@@ -1,5 +1,5 @@
 //! Synthetic test levels (TS1, `docs/specs/test-levels.md`): greybox spaces
-//! from `levels/<name>.ron` (`sf_level`), opened as `view level:<name>` or a
+//! from `levels/<name>.ron` (`ol_level`), opened as `view level:<name>` or a
 //! `scenes.ron` entry with `level:`.
 //!
 //! A level is its own worldspace (`level/<name>`) in the streamed viewer
@@ -18,30 +18,30 @@ use std::time::Instant;
 
 use bevy::prelude::*;
 use mw_player_bevy::{FocusBodies, FocusBody};
-use sf_controller_bevy::Surfaces;
-use sf_coords::WorldPos;
-use sf_level::Level;
-use sf_world::{IndexParams, IndexReader, MemoryIndex, Placement, WorldIndex, WorldspaceId, build_directory, build_pages};
-use sf_world_bevy::big_space::prelude::CellCoord;
-use sf_app_bevy::WorldAlive;
-use sf_app_bevy::bevy_state::prelude::{OnEnter, OnExit};
-use sf_world_bevy::{Streaming, StreamingSystems, TravelArrived, WorldIndexSource, WorldspaceRegistry, to_grid};
+use ol_controller_bevy::Surfaces;
+use ol_coords::WorldPos;
+use ol_level::Level;
+use ol_world::{IndexParams, IndexReader, MemoryIndex, Placement, WorldIndex, WorldspaceId, build_directory, build_pages};
+use ol_world_bevy::big_space::prelude::CellCoord;
+use ol_app_bevy::WorldAlive;
+use ol_app_bevy::bevy_state::prelude::{OnEnter, OnExit};
+use ol_world_bevy::{Streaming, StreamingSystems, TravelArrived, WorldIndexSource, WorldspaceRegistry, to_grid};
 
 // What the level tests reach through this module.
 #[cfg(test)]
-use sf_controller::CollisionMesh;
+use ol_controller::CollisionMesh;
 #[cfg(test)]
-use sf_interaction_bevy::InteractionData;
+use ol_interaction_bevy::InteractionData;
 #[cfg(test)]
-use sf_level::Shape;
+use ol_level::Shape;
 #[cfg(test)]
-use sf_physics::Layer;
+use ol_physics::Layer;
 #[cfg(test)]
-use sf_physics_bevy::Physics;
+use ol_physics_bevy::Physics;
 #[cfg(test)]
-pub(crate) use sf_level_bevy::place::prop_id;
+pub(crate) use ol_level_bevy::place::prop_id;
 
-pub use sf_level_bevy::place::{self, LevelHost, LevelObject, LevelProp, PlacedAs, grid_image, render_mesh};
+pub use ol_level_bevy::place::{self, LevelHost, LevelObject, LevelProp, PlacedAs, grid_image, render_mesh};
 
 pub mod actors;
 pub mod ai_lab;
@@ -153,7 +153,7 @@ pub mod scatter;
 mod forest_lab_tests;
 pub mod shore;
 pub mod terrain;
-pub use sf_water_host_bevy::standing;
+pub use ol_water_host_bevy::standing;
 #[cfg(test)]
 mod land_tests;
 #[cfg(test)]
@@ -224,9 +224,9 @@ pub fn worldspace(name: &str) -> WorldspaceId {
 /// WL-1 (test-levels.md "Water lab"): a level with `water` as the water adapter reads a flooded
 /// worldspace (no terrain, its `sea_level` at the plane), so `mw_environment_bevy::water::add`
 /// gives it the CPU pool and the drawn pool of a flooded interior; `None` for a dry level.
-pub fn water_worldspace(setup: &LevelSetup) -> Option<(WorldspaceId, sf_world::Worldspace)> {
+pub fn water_worldspace(setup: &LevelSetup) -> Option<(WorldspaceId, ol_world::Worldspace)> {
     let water = setup.level.water?;
-    let mut ws = sf_world::Worldspace::new(setup.worldspace.as_str());
+    let mut ws = ol_world::Worldspace::new(setup.worldspace.as_str());
     ws.has_terrain = false;
     ws.sea_level = Some(water.level);
     Some((setup.worldspace.clone(), ws))
@@ -236,18 +236,18 @@ pub fn water_worldspace(setup: &LevelSetup) -> Option<(WorldspaceId, sf_world::W
 /// level and wind, and the shore of its land sampled on the sea's `cell` over the land's plain (`None` without a land: open
 /// sea everywhere). `None` for a level without a sea.
 #[must_use]
-pub fn sea(setup: &LevelSetup) -> Option<(mw_environment_bevy::water::SeaInput, Option<sf_water::WetMask>)> {
+pub fn sea(setup: &LevelSetup) -> Option<(mw_environment_bevy::water::SeaInput, Option<ol_water::WetMask>)> {
     sea_of(&setup.level, &setup.worldspace)
 }
 
-pub use sf_water_host_bevy::level::sea_of;
+pub use ol_water_host_bevy::level::sea_of;
 
 /// The worldspaces the water adapter reads: `world`'s (the doors' map, never edited), plus a wet
 /// level's ([`water_worldspace`]) in a copy, only when there is one.
 pub fn water_worldspaces(
-    world: &std::collections::BTreeMap<WorldspaceId, sf_world::Worldspace>,
-    wet: Option<(WorldspaceId, sf_world::Worldspace)>,
-) -> std::borrow::Cow<'_, std::collections::BTreeMap<WorldspaceId, sf_world::Worldspace>> {
+    world: &std::collections::BTreeMap<WorldspaceId, ol_world::Worldspace>,
+    wet: Option<(WorldspaceId, ol_world::Worldspace)>,
+) -> std::borrow::Cow<'_, std::collections::BTreeMap<WorldspaceId, ol_world::Worldspace>> {
     match wet {
         None => std::borrow::Cow::Borrowed(world),
         Some((id, ws)) => {
@@ -261,7 +261,7 @@ pub fn water_worldspaces(
 /// The start camera: the level camera `--camera` names (case-insensitive;
 /// the flag is then consumed), else the first one, with a raw
 /// "ex,ey,ez,tx,ty,tz" flag left for the viewer to apply.
-pub fn pick_camera<'a>(level: &'a Level, flag: &mut Option<String>) -> &'a sf_level::CameraDef {
+pub fn pick_camera<'a>(level: &'a Level, flag: &mut Option<String>) -> &'a ol_level::CameraDef {
     let named = flag.as_deref().and_then(|p| level.cameras.iter().find(|c| c.name.eq_ignore_ascii_case(p)));
     if named.is_some() {
         *flag = None;
@@ -269,14 +269,14 @@ pub fn pick_camera<'a>(level: &'a Level, flag: &mut Option<String>) -> &'a sf_le
     named.unwrap_or(&level.cameras[0])
 }
 
-/// A test level performs every move, with its clip or a stand-in (`perform.stand_ins`, `sf_people_bevy::stand_in`),
+/// A test level performs every move, with its clip or a stand-in (`perform.stand_ins`, `ol_people_bevy::stand_in`),
 /// and its walkers and fighters cross navmesh links (`ai.nav.link.walkers`, `.fighters`): on at the preset layer, so a command line or the console still turns it off.
-fn stand_ins_on(tunables: Option<ResMut<sf_tunables_bevy::Tunables>>) {
-    use sf_ai_bevy::link_cross::{LINK_FIGHTERS, LINK_WALKERS};
+fn stand_ins_on(tunables: Option<ResMut<ol_tunables_bevy::Tunables>>) {
+    use ol_ai_bevy::link_cross::{LINK_FIGHTERS, LINK_WALKERS};
     let Some(mut t) = tunables else { return };
-    for switch in [&sf_people_bevy::stand_in::PERFORM_STAND_INS, &LINK_WALKERS, &LINK_FIGHTERS] {
+    for switch in [&ol_people_bevy::stand_in::PERFORM_STAND_INS, &LINK_WALKERS, &LINK_FIGHTERS] {
         if let Ok(id) = t.0.id_of(switch) {
-            let _ = t.0.write(id, true, sf_tunables_bevy::sf_tunables::SetBy::Preset);
+            let _ = t.0.write(id, true, ol_tunables_bevy::ol_tunables::SetBy::Preset);
         }
     }
 }
@@ -289,7 +289,7 @@ fn file_text_in(base: &mw_base::BaseFolder, file: &str) -> Option<(PathBuf, Stri
     Some((base.dir().ok()?.join(path), text))
 }
 
-/// [`file_text_in`] the game's base folder (`mw_base::GAME`: `bevyrrowind/base/` in a checkout, `base/game` beside the exe).
+/// [`file_text_in`] the game's base folder (`mw_base::GAME`: `scrib/base/` in a checkout, `base/game` beside the exe).
 fn file_text(file: &str) -> Option<(PathBuf, String)> {
     file_text_in(&mw_base::GAME, file)
 }
@@ -368,7 +368,7 @@ struct ActiveLevel(LevelSetup);
 
 /// Adds the level to the viewer; call after `WorldIndexSource` is inserted and after the game's
 /// navmesh (`mw_walkers_bevy::nav::add`): the level's tiles are built from `store` into it (slice `AI47b`).
-pub fn add(app: &mut App, setup: LevelSetup, store: &sf_bake::Store) {
+pub fn add(app: &mut App, setup: LevelSetup, store: &ol_bake::Store) {
     let base = app.world().resource::<WorldIndexSource>().0.clone();
     // Only a level something walks in needs its navmesh (an 8 km cloud lab built ~600 tiles for
     // nobody, minutes at load: owner 2026-11-29).
@@ -409,8 +409,8 @@ pub fn add(app: &mut App, setup: LevelSetup, store: &sf_bake::Store) {
         pose_lab::add(app, &setup.level);
     }
     held::add(app, &setup.level);
-    sf_level_bevy::points::add(app, &setup.level);
-    sf_level_bevy::view::add(app, &setup.level);
+    ol_level_bevy::points::add(app, &setup.level);
+    ol_level_bevy::view::add(app, &setup.level);
     link_names::add(app, &setup.level);
     known::add(app, &setup.level);
     law::add(app, &setup.level, &setup.actors, &setup.worldspace);
@@ -426,8 +426,8 @@ pub fn add(app: &mut App, setup: LevelSetup, store: &sf_bake::Store) {
     scatter::add(app, &setup.level);
     shore::add(app, &setup.level, &setup.worldspace);
     standing::add(app, &setup.level, &setup.worldspace);
-    let look = app.world().get_resource::<sf_water_host_bevy::WaterLook>().copied().unwrap_or_default();
-    sf_water_host_bevy::volumes::add(app, &setup.level, &setup.worldspace, look);
+    let look = app.world().get_resource::<ol_water_host_bevy::WaterLook>().copied().unwrap_or_default();
+    ol_water_host_bevy::volumes::add(app, &setup.level, &setup.worldspace, look);
     if setup.level.name == street_life::LEVEL {
         street_life::add(app, &setup.worldspace);
     } else if let Some(weathers) = kit::find(&setup.level.name).ok().flatten().and_then(|k| weather_pick::of_kit(&k)) {
@@ -455,7 +455,7 @@ pub fn add(app: &mut App, setup: LevelSetup, store: &sf_bake::Store) {
         app.insert_resource(crate::exterior::LevelSurface);
     }
     app.init_resource::<Surfaces>();
-    sf_level_bevy::broken::add(app);
+    ol_level_bevy::broken::add(app);
     app.insert_resource(WorldIndexSource(Arc::new(LevelIndex::new(&setup.worldspace, base, placements))))
         .insert_resource(ActiveLevel(setup))
         .add_systems(PreStartup, interior_environment)
@@ -488,11 +488,11 @@ fn placed(app: &mut App, setup: &LevelSetup) {
 /// The level's hook objects are in the interaction index while the world stands, and come back with what a loaded save
 /// kept of them: after the main menu, and in place (the cut of the load's fade, once the overlay is the save's).
 fn follow_world(app: &mut App) {
-    app.add_systems(OnEnter(WorldAlive), sf_level_bevy::points::enter)
-        .add_systems(OnExit(WorldAlive), (forget_aims, place::take_down, sf_level_bevy::points::leave))
+    app.add_systems(OnEnter(WorldAlive), ol_level_bevy::points::enter)
+        .add_systems(OnExit(WorldAlive), (forget_aims, place::take_down, ol_level_bevy::points::leave))
         .add_systems(
             Update,
-            sf_level_bevy::points::reload
+            ol_level_bevy::points::reload
                 .after(StreamingSystems::Transition)
                 .run_if(|mut arrived: MessageReader<TravelArrived>| arrived.read().filter(|a| a.reload).count() > 0),
         );
@@ -504,7 +504,7 @@ fn forget_aims(mut aims: ResMut<FocusBodies>) {
 }
 
 /// What only this game reads of an object, on its entity: what it is to the reactions, the lamp shadows', the surface weather's and the held boxes'.
-fn mark(spawned: &mut EntityCommands, object: &sf_level::Object, kind: PlacedAs, point: Option<&sf_level_bevy::points::Point>) {
+fn mark(spawned: &mut EntityCommands, object: &ol_level::Object, kind: PlacedAs, point: Option<&ol_level_bevy::points::Point>) {
     if let Some(lawn) = crate::reacts::lawn(object) {
         spawned.insert(lawn);
     }
@@ -520,18 +520,18 @@ fn mark(spawned: &mut EntityCommands, object: &sf_level::Object, kind: PlacedAs,
     if kind == PlacedAs::Still {
         // Level geometry: world statics for the lamp shadows (a lab that animates one marks
         // it movable, `shadow_lab::animate_movers`).
-        spawned.insert(sf_sky_bevy::lamp_cache::LampShadowMobility::Static);
+        spawned.insert(ol_sky_bevy::lamp_cache::LampShadowMobility::Static);
     }
     // Ground and floors the surface layer's shelter maps would otherwise take for a roof.
     if object.no_shelter {
-        spawned.insert(sf_surface_bevy::NoSurfaceShelter);
+        spawned.insert(ol_surface_bevy::NoSurfaceShelter);
     }
     if let Some(sheet) = held::LevelHeld::of(object) {
-        spawned.insert((sheet, sf_sky_bevy::lamp_cache::LampShadowMobility::Movable));
+        spawned.insert((sheet, ol_sky_bevy::lamp_cache::LampShadowMobility::Movable));
     }
 }
 
-/// The level in the world (`sf_level_bevy::place`), and what is this game's own of it.
+/// The level in the world (`ol_level_bevy::place`), and what is this game's own of it.
 fn spawn(mut host: LevelHost, level: Res<ActiveLevel>, aims: Option<ResMut<FocusBodies>>) {
     let started = Instant::now();
     let ActiveLevel(LevelSetup { level, worldspace: ws, .. }) = &*level;
@@ -576,7 +576,7 @@ fn spawn_dummies(commands: &mut Commands, level: &Level, root: Entity) {
         let yaw = s.yaw.to_radians() + std::f32::consts::PI;
         let body = mw_player_bevy::dummy::spawn_kind(commands, dummies, kind, (WorldPos::from_f64(s.at.as_dvec3()), yaw), root);
         if let (Some((weapon, _)), Some((ammo, left))) = (s.carries.first(), s.carries.last()) {
-            let quiver = mw_player_bevy::fighter_arms::Quiver { ammo: sf_records::RecordId::new(ammo), left: *left };
+            let quiver = mw_player_bevy::fighter_arms::Quiver { ammo: ol_records::RecordId::new(ammo), left: *left };
             commands.entity(body).insert((InHand(weapon.clone()), quiver));
         }
         dummies += 1;
@@ -614,7 +614,7 @@ fn equip_player(
     }
 }
 
-/// A light of the level's [`sf_level::LightRig`] (its index in [`sf_level::LightRig::positions`]).
+/// A light of the level's [`ol_level::LightRig`] (its index in [`ol_level::LightRig::positions`]).
 #[derive(Component)]
 pub struct LabLight(usize);
 
@@ -711,7 +711,7 @@ mod tests {
 
     /// The water source's defaults: a worldspace's own water (`WaterBody::from_worldspace`).
     struct Plain;
-    impl sf_water::WaterSource for Plain {}
+    impl ol_water::WaterSource for Plain {}
 
     /// WL-1: a level with `water` reaches the water adapter as a flooded worldspace: no terrain,
     /// its sea level at the plane, so `add_interiors` gives it a pool at that level.
@@ -723,7 +723,7 @@ mod tests {
         let world = std::collections::BTreeMap::new();
         let all = water_worldspaces(&world, Some((id.clone(), ws)));
         assert!(world.is_empty(), "the doors' map is not edited");
-        let mut water = sf_water::WaterWorld::new();
+        let mut water = ol_water::WaterWorld::new();
         let levels = mw_environment_bevy::water::add_interiors(&mut water, &Plain, &all, &mw_world::ids::exterior());
         assert_eq!(levels, [(id.clone(), 0.0)].into_iter().collect(), "the level's pool at 0");
         assert!(water.get(&id).is_some(), "the level answers the CPU query");
@@ -775,9 +775,9 @@ mod tests {
     /// The framework's headless course tests run on a copy of `ledges`.
     #[test]
     fn framework_copy_of_ledges_agrees() {
-        let framework = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../superfargoth/crates/sf_level/tests/levels/ledges.ron")).unwrap();
+        let framework = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../openlands/crates/ol_level/tests/levels/ledges.ron")).unwrap();
         let ours = mw_base::GAME.text("levels/ledges.ron");
-        assert_eq!(framework.replace("\r\n", "\n"), ours.replace("\r\n", "\n"), "copy base/levels/ledges.ron to superfargoth's sf_level/tests/levels/");
+        assert_eq!(framework.replace("\r\n", "\n"), ours.replace("\r\n", "\n"), "copy base/levels/ledges.ron to openlands's ol_level/tests/levels/");
     }
 
     /// Placements: every actor plus markers
@@ -790,13 +790,13 @@ mod tests {
             .iter()
             .cloned()
             .enumerate()
-            .map(|(i, def)| actors::ActorSetup { def, kind: "NPC_", placement: sf_world::PlacementId(i as u128) })
+            .map(|(i, def)| actors::ActorSetup { def, kind: "NPC_", placement: ol_world::PlacementId(i as u128) })
             .collect();
         let placements = actors::placements(&level, &setups);
-        let actors = placements.iter().filter(|p| p.class == sf_world::PlacementClass::Actor).count();
+        let actors = placements.iter().filter(|p| p.class == ol_world::PlacementClass::Actor).count();
         assert_eq!(actors, level.actors.len());
         let cells: std::collections::HashSet<IVec3> =
-            placements.iter().map(|p| sf_world::Partition::STREAMING.cell_of(p.transform.pos)).collect();
+            placements.iter().map(|p| ol_world::Partition::STREAMING.cell_of(p.transform.pos)).collect();
         assert!(cells.len() >= 4, "the floor spans the four cells around the origin: {cells:?}");
     }
 

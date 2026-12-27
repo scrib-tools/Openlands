@@ -1,5 +1,5 @@
 //! What things sound like when they hit each other, through the game's own [`crate::add`]: made-up sounds, no sound card. The
-//! contacts are told by hand; that a falling body reports one is tested in `sf_audio_bevy` and `mw_exterior_bevy`.
+//! contacts are told by hand; that a falling body reports one is tested in `ol_audio_bevy` and `mw_exterior_bevy`.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -9,23 +9,23 @@ use bevy_app::App;
 use bevy_ecs::message::Messages;
 use bevy_time::TimeUpdateStrategy;
 use mw_boot_bevy::hot_reload::LiveRecords;
-use sf_audio::{ContactSample, SoundFile};
-use sf_audio_bevy::physics::PhysicsAudioPlugin;
-use sf_audio_bevy::{AudioBank, AudioEvent, ContactSound};
-use sf_audio_bevy::{ImpactsOn, PlaySoundScaled, SoundAt};
-use sf_controller_bevy::Surfaces;
-use sf_coords::WorldPos;
-use sf_interaction_bevy::BlowLanded;
-use sf_interaction_bevy::sf_interaction::TagId;
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_tunables_bevy::TunablesPlugin;
-use sf_vfs::Vfs;
-use sf_world::PlacementId;
+use ol_audio::{ContactSample, SoundFile};
+use ol_audio_bevy::physics::PhysicsAudioPlugin;
+use ol_audio_bevy::{AudioBank, AudioEvent, ContactSound};
+use ol_audio_bevy::{ImpactsOn, PlaySoundScaled, SoundAt};
+use ol_controller_bevy::Surfaces;
+use ol_coords::WorldPos;
+use ol_interaction_bevy::BlowLanded;
+use ol_interaction_bevy::ol_interaction::TagId;
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_tunables_bevy::TunablesPlugin;
+use ol_vfs::Vfs;
+use ol_world::PlacementId;
 
 fn records(text: &str) -> Arc<RecordDb> {
     let mut db = RecordDb::new();
     mw_records::register_kinds(&mut db).unwrap();
-    sf_audio::register_kinds(&mut db).unwrap();
+    ol_audio::register_kinds(&mut db).unwrap();
     let base = db.add_source("test", &[]);
     let outcome = apply_record_file(&mut db, base, text, RecordFormat::Ron).unwrap();
     assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
@@ -35,7 +35,7 @@ fn records(text: &str) -> Arc<RecordDb> {
 fn app(text: &str) -> App {
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, TunablesPlugin)).insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(500)));
-    app.add_message::<sf_anim_bevy::AnimEvent>();
+    app.add_message::<ol_anim_bevy::AnimEvent>();
     // A surface the world named before the sounds came: its id stays.
     app.init_resource::<Surfaces>();
     app.world_mut().resource_mut::<Surfaces>().0.id("moss");
@@ -69,7 +69,7 @@ fn the_game_adds_impact_sounds() {
         ]"#,
     );
     assert!(app.is_plugin_added::<PhysicsAudioPlugin>(), "the physics' contacts are heard");
-    assert!(app.is_plugin_added::<sf_audio_bevy::flight::FlightAudioPlugin>(), "and flights");
+    assert!(app.is_plugin_added::<ol_audio_bevy::flight::FlightAudioPlugin>(), "and flights");
     assert_eq!([hit(&mut app, "gong"), hit(&mut app, "moss"), hit(&mut app, "default")], [["clank"], ["thud"], ["thud"]]);
     // A saved file: another sound, one more surface.
     let saved = r#"[
@@ -119,7 +119,7 @@ fn a_blow_on_a_breakable_sounds_like_what_it_is_made_of() {
     app.update();
     assert_eq!(blow(&mut app, Some("zorpstuff")), ["squelch"]);
     assert_eq!(blow(&mut app, Some("wood")), [""; 0], "no record and no default");
-    app.world_mut().write_message(sf_tunables_bevy::SetTunable::new("audio.impact.blow_ns", "60", sf_tunables_bevy::SetBy::Console));
+    app.world_mut().write_message(ol_tunables_bevy::SetTunable::new("audio.impact.blow_ns", "60", ol_tunables_bevy::SetBy::Console));
     app.update();
     assert_eq!(blow(&mut app, Some("zorpstuff")), ["clank"]);
 }

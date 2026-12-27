@@ -1,12 +1,12 @@
-# Navigation: navmesh tiles, links, the worldspace graph (`sf_nav`)
+# Navigation: navmesh tiles, links, the worldspace graph (`ol_nav`)
 
-Status: **draft (2026-11-08); NV0 done, NV1 + NV2 built (2026-11-11)**: `sf_nav` core with the `GridBackend` double;
-`sf_nav_recast` (`navmesh-rs` backend). Scope label M7 (RPG core: AI). Slices NV0-NV12 below. The former open
+Status: **draft (2026-11-08); NV0 done, NV1 + NV2 built (2026-11-11)**: `ol_nav` core with the `GridBackend` double;
+`ol_nav_recast` (`navmesh-rs` backend). Scope label M7 (RPG core: AI). Slices NV0-NV12 below. The former open
 questions are decided (2026-11-08, owner-delegated): reasoning in `../research/ai-nav-decisions-2026-11-08.md` (a-c).
-Crates: `sf_nav` (Bevy-free core: types, `NavBackend` trait; planned: worldspace graph, `portal_query`, query service
-logic), `sf_nav_recast` (Bevy-free backend over vendored `navmesh-rs`), planned `sf_nav_bevy` (thin: tile residency,
+Crates: `ol_nav` (Bevy-free core: types, `NavBackend` trait; planned: worldspace graph, `portal_query`, query service
+logic), `ol_nav_recast` (Bevy-free backend over vendored `navmesh-rs`), planned `ol_nav_bevy` (thin: tile residency,
 worker tasks, debug draw, console). Game side: `mw_ai` + `mw_bake`
-([ai-adapter](../../../bevyrrowind/docs/specs/ai-adapter.md) "Navigation"). As-built history:
+([ai-adapter](../../../scrib/docs/specs/ai-adapter.md) "Navigation"). As-built history:
 [archive/nav-history.md](archive/nav-history.md).
 Sources: `../research/npc-ai-2026-11-08.md` §4, §5.2-5.3, §7.4 (approved); `../research/seamless-interiors-2026-11-08.md`
 §4.2, §4.8; [ai.md](ai.md) (the main consumer); [streaming.md](streaming.md) "Rings"; [bake.md](bake.md) "Data model";
@@ -14,7 +14,7 @@ Sources: `../research/npc-ai-2026-11-08.md` §4, §5.2-5.3, §7.4 (approved); `.
 
 <!-- agent-summary -->
 > **Agent summary (2026-11-26).** Draft; NV1-NV4c, NV6-NV8, NV11a-d1, NV12a built ("Build plan"). Recast/Detour
-> navmesh per worldspace, ground class and nav region, baked once by `sf_bake` (`nav.tiles`); the ground
+> navmesh per worldspace, ground class and nav region, baked once by `ol_bake` (`nav.tiles`); the ground
 > classes are the game's records (`sf.nav.agent`). Fliers use a clearance height field, swimmers a water-body volume ("Volumes", NV13). Doorways are
 > baked door polygons switched by area/flags; a tile whose walkable ground changed, or a missing one, is rebuilt by the
 > bake's own step on a worker, off the frame, cached ("Runtime rebuild", NV10). Tiles stream with a fixed nav ring
@@ -35,7 +35,7 @@ city crowds (UE ZoneGraph; later if measured), navmesh authoring tools (data com
 
 | Decision | Here |
 |---|---|
-| Layering and the split `sf_nav` + `sf_ai` (+ planned `sf_interaction`) | this crate set; ai.md |
+| Layering and the split `ol_nav` + `ol_ai` (+ planned `ol_interaction`) | this crate set; ai.md |
 | Runtime tile patches for doors and props are fine; they are not "baking during play" | "Runtime rebuild" |
 | Spike `navmesh-rs` first; C++ recastnavigation FFI is the accepted fallback | NV0, "Backend" |
 | Seamless interiors optional per door / per pack: AI works with seamless and fade-only doors | "Doors" |
@@ -51,7 +51,7 @@ city crowds (UE ZoneGraph; later if measured), navmesh authoring tools (data com
 tiled and baked offline, a tile rebuilt on a worker when its inputs change (UE dynamic regeneration), **off-mesh connections** for links the
 mesh can't express, a **road/route graph** above the navmesh ("Route graph"; HPA*, Botea et al. 2004, only on a measured need), and **path corridor +
 reciprocal velocity obstacles** for following and local avoidance (Detour `dtPathCorridor`; ORCA, van den Berg 2011).
-Deviation: we keep our own ORCA (`sf_controller::avoid`, deterministic, tested) instead of DetourCrowd's sampled
+Deviation: we keep our own ORCA (`ol_controller::avoid`, deterministic, tested) instead of DetourCrowd's sampled
 avoidance, and take only `PathCorridor` and `LocalBoundary` from Detour. Fliers: a clearance height field searched in
 2D with a vertical profile (Horizon Zero Dawn); swimmers: water-body volumes ("Volumes").
 
@@ -60,17 +60,17 @@ avoidance, and take only `PathCorridor` and `LocalBoundary` from Detour. Fliers:
 - **Bevy 0.20** ships no navigation.
 - **`navmesh-rs` 0.2.6** (MIT OR Apache-2.0 + zlib, pure Rust Recast + Detour + DetourCrowd + TileCache, bit-exact
   with upstream `9f4ce644`; one author): **adopted (NV0, 2026-11-11)**, pinned `=0.2.6`, features `libm`
-  (cross-platform determinism) + `polyref64`, vendored with one own patch (`superfargoth/vendor/README.md`), behind
-  `NavBackend` in `sf_nav_recast`. [Spike report](../research/navmesh-spike-nv0-2026-11-11.md).
+  (cross-platform determinism) + `polyref64`, vendored with one own patch (`openlands/vendor/README.md`), behind
+  `NavBackend` in `ol_nav_recast`. [Spike report](../research/navmesh-spike-nv0-2026-11-11.md).
   As built (UP-4, 2026-11-30): re-pinned 0.2.2 -> 0.2.6, patch rebased (upstream still keeps `DetachedQuery`
-  crate-private). The `sf_nav_bake` synthetic-town bake (10 tiles, 2 coarse, links) is byte-identical on both, so
-  `sf_nav_recast::BAKE_TAG` keeps its "0.2.2" text on purpose: it names the tile format, and changing it would rebake
+  crate-private). The `ol_nav_bake` synthetic-town bake (10 tiles, 2 coarse, links) is byte-identical on both, so
+  `ol_nav_recast::BAKE_TAG` keeps its "0.2.2" text on purpose: it names the tile format, and changing it would rebake
   every nav cache for nothing. Bump it once a navmesh-rs update changes tile bytes.
 - Rejected (research §5.2): `rerecast` (no tiles; re-check at "update all"), `landmass` (glam 0.30 + `dodgy_2d`, no
   dynamic obstacles; its islands idea becomes nav regions), `vleue_navigator`/`polyanya` (2D/layered),
   `oxidized_navigation` (archived), `bevy_northstar`/flow-field crates (grids). `petgraph` covers the graphs.
 - **Route graph (NV12, checked 2026-11-26):** Bevy 0.20 has no graph search (no A*/Dijkstra in any `bevy_*` 0.20 crate;
-  `bevy_math` curves are Bevy-side, `sf_nav` is Bevy-free). `petgraph` 0.8.3 (MIT OR Apache-2.0, maintained, in the
+  `bevy_math` curves are Bevy-side, `ol_nav` is Bevy-free). `petgraph` 0.8.3 (MIT OR Apache-2.0, maintained, in the
   workspace) and `pathfinding` (MIT OR Apache-2.0; `Ord` costs, so f64 needs a wrapper) were rejected for this query:
   both fix their own tie-break, neither seeds a search mid-edge or ends at a virtual goal without mutating the graph.
   Own ~100-line A* in the NV11b pattern (`world_graph.rs` `Open`: `total_cmp` + index tie-break), CSR-style arrays.
@@ -78,18 +78,18 @@ avoidance, and take only `PathCorridor` and `LocalBoundary` from Detour. Fliers:
   crowd modules are references); no crate does 3D flight volumes (`rerecast` 1.0, `landmass` 0.9, `vleue_navigator`
   0.17, `bevy_northstar` 0.8; `oxidized_navigation` stale): field, swim band, rebuild queue, stuck monitor are ours.
 - **Links (NV0c):** `navmesh-rs` has Detour's off-mesh connections (radius, flags, area, direction, u32 user id;
-  `PathCorridor::move_over_offmesh_connection`); `sf_nav_recast` passes none yet; link generation is ours.
+  `PathCorridor::move_over_offmesh_connection`); `ol_nav_recast` passes none yet; link generation is ours.
 - Our own: the thin glue (types, trait, graphs, query service, streaming, debug draw); no Recast/Detour rewrite.
 
 ## Data model
 
-Built in NV1 (`sf_nav::types`, the code is the reference): `AgentClass { id, radius, height, max_climb, max_slope_deg,
+Built in NV1 (`ol_nav::types`, the code is the reference): `AgentClass { id, radius, height, max_climb, max_slope_deg,
 can_swim }` (adapter record `sf.nav.agent`), `AreaDef { id, name, cost: [f32; MAX_CLASSES], flags }` in the
 adapter's `AreaTable` (`sf.nav.area`), `PolyFlags` (WALK, SWIM, DOOR, JUMP, AVOID, DISABLED + adapter bits), `TileKey
 { ws, class, region, x, z }`, `OffMeshLink` ("Links"), `NavPoint { loc, poly }`. Serde except the backend-opaque `PolyRef` /
 `TileRef`, which never leave memory.
 
-- **Agent classes**: content data, one navmesh per (worldspace, class). As built (`sf_nav::agents`): one `sf.nav.agent`
+- **Agent classes**: content data, one navmesh per (worldspace, class). As built (`ol_nav::agents`): one `sf.nav.agent`
   record per agent, its id the name: `class` (its number, `0..8`, part of the tile keys), `radius`, `height`,
   `max_climb`, `max_slope_deg` (left out: the mover's), `can_swim`, `links` (has the moves for them), `cell_size`,
   `cell_height`, `tile_cells`, `detail_spacing` and `detail_error` (the detail mesh's sample distance and height error in
@@ -123,19 +123,19 @@ adapter's `AreaTable` (`sf.nav.area`), `PolyFlags` (WALK, SWIM, DOOR, JUMP, AVOI
 
 ## Interfaces
 
-`NavBackend` (`sf_nav::backend`, built NV1; the code is the reference): `build_tile(input, cfg, areas)` (bake only),
+`NavBackend` (`ol_nav::backend`, built NV1; the code is the reference): `build_tile(input, cfg, areas)` (bake only),
 `add_tile` / `remove_tile` / `tile`, `nearest`, sliced `find_path(&self, &mut PathJob, &mut SliceBudget)`, `raycast`,
 `poly_state` / `set_poly_state` (doors: `setPolyArea`/`setPolyFlags`, no rebuild), and read-only debug accessors
 (NV3) `tile_summaries` (key, bytes, polygons per resident tile) and `tile_geometry` (a tile's polygons with wall
 edges, region-local, built on request), and corridor moves (`is_valid_poly`, `closest_point_on_poly`,
 `move_along_surface`, `corridor_corners`, `repair_corridor`, NV8). Still to add: local boundary (`dtLocalBoundary`, NV7b), tile
 swap for rebuilds (`add_tile` over a resident key, NV10b; no TileCache API), and bake-side `read_tile_blob` (NV4a: a blob's polygons with edge links:
-wall, in-tile polygon, or portal to a tile side). The bake's adapter seam (`sf_nav_bake`, built NV4a):
+wall, in-tile polygon, or portal to a tile side). The bake's adapter seam (`ol_nav_bake`, built NV4a):
 
 Methods `regions`, `tile_input` (`TileInput` + `DoorVolume`s), `links`, + `water_bodies` (NV13c); the code is the reference.
 NV9 adds the class envelope hook and the link events ("Links").
 
-A **test double** (`GridBackend`: a walkable-cell grid with exact A*) lives in `sf_nav` so the core, `sf_ai` and the
+A **test double** (`GridBackend`: a walkable-cell grid with exact A*) lives in `ol_nav` so the core, `ol_ai` and the
 adapter test without Recast. Queries the AI calls (all take the actor's worldspace; there is no global
 `ActiveWorldspace`, seamless SI3):
 
@@ -150,7 +150,7 @@ adapter test without Recast. Queries the AI calls (all take the actor's worldspa
 `Goal` covers `Point(Location)`, `Near { at, radius }` (follow, escort), `Away { from, min_dist }` (flee: search for
 the cheapest polygon past the distance, Detour-style), and `AnyOf(Vec<Location>)` (nearest of several slots).
 
-### The shared through-door query (`sf_nav::portal_query`)
+### The shared through-door query (`ol_nav::portal_query`)
 
 One Bevy-free API for everything that crosses spaces: AI perception, audio, crime witnesses, net interest, quest
 markers (seamless §4.2; it replaces OpenMW's scattered `positionFor` calls).
@@ -161,9 +161,9 @@ markers (seamless §4.2; it replaces OpenMW's scattered `positionFor` calls).
   uses route-graph costs (AI timing).
 - `line_of_sight(a, b, los) -> Los`: same space = one ray; across a link only if **seamless and open** (`openness >
   0`): ray A → opening, then mapped point → B. Fade-only or shut links block sight; hearing through them takes the
-  adapter's `door_attenuation`. Rays go through a `LosProvider` (batched in `sf_physics`): no Rapier in `sf_nav`.
+  adapter's `door_attenuation`. Rays go through a `LosProvider` (batched in `ol_physics`): no Rapier in `ol_nav`.
 
-## Bake (`sf_bake`, one-time, mod-aware)
+## Bake (`ol_bake`, one-time, mod-aware)
 
 - Step **`nav.tiles`**, subject `(worldspace, class, tile)`: input = the adapter's `NavGeometrySource` for the tile's
   bounds plus a border (Recast tile border), whose reads (cooked collision products, terrain heights, water level)
@@ -176,15 +176,15 @@ markers (seamless §4.2; it replaces OpenMW's scattered `positionFor` calls).
   it while the highest step is lower than the body. Keep the vertices (heights count from the lowest one), ask "is there
   anything here" before leaving out, keep objects.
 - **A tile of another size is refused** by `add_tile` whatever the bake says of itself: its number names another place.
-- Parallel per tile (`sf_bake` execution); empty tiles (open sea, void) produce no object of their own (zero bytes:
+- Parallel per tile (`ol_bake` execution); empty tiles (open sea, void) produce no object of their own (zero bytes:
   every empty tile shares the store's one empty object).
-- **Where** (NV4a): `sf_nav_bake`, a Bevy-free crate on `sf_bake` + `sf_nav`, backend-agnostic (the host passes a
-  `NavBackend`). Not in `sf_nav` (the runtime core must not link the bake) nor `sf_nav_recast` (steps would name a
-  backend); product types (`BakedTile`, `NavLinks`) live in `sf_nav::baked` so the runtime reads them
+- **Where** (NV4a): `ol_nav_bake`, a Bevy-free crate on `ol_bake` + `ol_nav`, backend-agnostic (the host passes a
+  `NavBackend`). Not in `ol_nav` (the runtime core must not link the bake) nor `ol_nav_recast` (steps would name a
+  backend); product types (`BakedTile`, `NavLinks`) live in `ol_nav::baked` so the runtime reads them
   without the bake. Re-bake granularity is the adapter's read granularity: a moved wall re-bakes the tiles whose
   reads (e.g. a cell's placement list) changed. Finer early cutoff (a stored per-tile input product) was rejected: it
   would store the triangle soup, ~3× the navmesh on disk.
-- **The start first** (`sf_nav_bake::area`; 2026-12-24, decided by the agents, owner to confirm): with
+- **The start first** (`ol_nav_bake::area`; 2026-12-24, decided by the agents, owner to confirm): with
   `ai.nav.bake.start_first` (default off: one part, all tiles) a host makes the links, the lists a tile is built from, the
   routes and only the tiles near its start places, then lets the game start (bake.md "What bakes when") and makes the
   others after. Near: within `ai.nav.bake.start_m` (256 m, the ring's load radius) outdoors, the whole room indoors.
@@ -220,13 +220,13 @@ The baked tiles are the base layer; the host changes them at runtime, cheapest m
   class params, the digest of every product the tile read): a second load hits, any input change misses. A save's
   changed tiles re-derive the same way on load.
   *As built (3a, 2026-12-23; the engine only: no queue, no worker, nothing in the game calls it yet).*
-  `sf_nav_bake::TileBuilder` runs the unchanged `nav.tiles` step over a finished bake (`Baker::pin`, bake.md
+  `ol_nav_bake::TileBuilder` runs the unchanged `nav.tiles` step over a finished bake (`Baker::pin`, bake.md
   "Execution"): `tile(key)` answers from the bake, then the live store, else builds and stores the tile at once;
   `status(key)` tells `Nowhere` (no region covers it), `Unbuilt`, `Empty` and `Ready` apart. Both work on the calling
   thread alone and belong on a worker. The adapter must bake what its source reads at plan time: Morrowind's
   `mw.nav.space` (extent, water, swim height) and `mw.nav.agents` (each class as baked, links included) and every nav
   cell. `mw_bake::nav::live::tile_builder` opens it, or says why not (`CannotBuild`: an older bake, another version).
-  *As built (3b, 2026-12-23; the engine half: the game gives no builder yet).* `sf_nav_bevy/src/rebuild.rs`:
+  *As built (3b, 2026-12-23; the engine half: the game gives no builder yet).* `ol_nav_bevy/src/rebuild.rs`:
   `NavRingPlugin::live` takes a `LiveTiles` (`exists`: asked on the IO pool per hole, without opening the builder; `make`:
   on a builder thread). A hole that exists is held as `TileState::Building`: no read slot, not covered, so paths fall
   short there. One job per tile, nearest of the scheduler's last plan first, picked when a thread is free; dropped with
@@ -244,7 +244,7 @@ The baked tiles are the base layer; the host changes them at runtime, cheapest m
   of jobs under way together count once; after `ai.nav.rebuild.retries` (10, 0-1000) in a row nothing is built this run. A
   failed build is rested from as a good one. A damaged worldspace is said once and builds nothing; the others do. A live-store
   file that is cut, garbled or gone is dropped and its tile made again (`TileBuilder::tile`, `Store::discard`).
-  *Waiting at an arrival (2026-12-24; decided by the agents, owner to confirm).* `sf_nav_bevy/src/arrival.rs`: while a
+  *Waiting at an arrival (2026-12-24; decided by the agents, owner to confirm).* `ol_nav_bevy/src/arrival.rs`: while a
   `RevealGate` holds (loading screen, door or save fade) the hold `"nav"` is pending until every tile within
   `ai.nav.arrival.wait_m` (64 m, at most the ring's load radius) of the fade's target, else of `PlayerPlace`, is settled;
   empty, unbaked and failed count as settled. At most `ai.nav.arrival.max_wait_s` (5 s) after cells and textures are ready,
@@ -253,7 +253,7 @@ The baked tiles are the base layer; the host changes them at runtime, cheapest m
   bake it waits for the reads of those tiles, the first the ring asks for, 8 at a time, and for adding them in what the cells
   leave of the activate budget, one a frame at least. Without a cover the system does not run.
   *As built (3c, 2026-12-23; the game uses it).* `mw_walkers_bevy::nav_tiles::GameTiles` is the game's `LiveTiles`. `exists`
-  reads one small product per worldspace (`mw.nav.space`, remembered) and asks `sf_nav_bake::region_has_tile`; it never
+  reads one small product per worldspace (`mw.nav.space`, remembered) and asks `ol_nav_bake::region_has_tile`; it never
   opens the builder, because every room's ring has holes outside the room. The first `make` opens it; if that fails,
   one line and the holes stay. `mw_bake::nav::live::can_build` is asked at start (one small file, `mw.nav.agents`): an
   older bake or another navmesh version gives one line and no builder; another tile size than the records' (looked at
@@ -264,7 +264,7 @@ The baked tiles are the base layer; the host changes them at runtime, cheapest m
   `NavCorridor::awaits_tiles()`, with `failed` left unset, so everyone who gives up on `failed` waits by itself; whoever
   gives up on `falls_short` asks `awaits_tiles` (activities, chases); an executor's `MoveTo` (wander, schedule, directive)
   is told `NavMoveState::Waiting` while it stands there (`stands_for_tiles`: within `ai.nav.corridor.wait_queue_m`, 4 m, of
-  the end, since others may stand before it; not farther back, where something else holds it up), which stops its stuck timer. Hosts with runners of their own ask the same `sf_ai_bevy::nav_move_state`. A tile that came in while the search ran counts as
+  the end, since others may stand before it; not farther back, where something else holds it up), which stops its stuck timer. Hosts with runners of their own ask the same `ol_ai_bevy::nav_move_state`. A tile that came in while the search ran counts as
   `Building` in the reply (`NavCoverage::came_in`); a request taken back in flight compares the last answer anew. A change of a listed tile asks again, at once
   for one that was being built, else at the end of the path; a change elsewhere (the only way round may lead over it) asks
   again on the walker's own tick of every `ai.nav.corridor.far_retry_s` (10 s, Guess, 1-600; the tick from its key, so a
@@ -291,7 +291,7 @@ The baked tiles are the base layer; the host changes them at runtime, cheapest m
 - Requests ride the streaming scheduler's per-frame budgets (streaming.md "Scheduler and budgets"); a tile is a bake
   store read and `add_tile`; a missing one is built off the frame ("Runtime rebuild", NV10c).
 - **As built (NV5a, 2026-12-06).** Nav tiles are the `nav.tiles` grid product of the world streaming scheduler
-  (streaming.md "Grid products", `sf_world/src/products.rs`), registered by `sf_nav_bevy` `NavRingPlugin`
+  (streaming.md "Grid products", `ol_world/src/products.rs`), registered by `ol_nav_bevy` `NavRingPlugin`
   (`residency.rs`): one grid per (region, class) (`RingLayout::product_grids`). The scheduler plans them from its own
   anchors: every gameplay anchor, the arrival point of every door a gameplay anchor stands within 24 m of (its door
   prefetch, the open-portal anchors), and for `linger_secs` (5 s) the worldspace an anchor just left; XZ distance to
@@ -320,14 +320,14 @@ Three levels, each only as detailed as the actor's tier needs (ai.md "Tiers"):
 Then **corridor** (`dtPathCorridor`: string pulling, `movePosition`, optimisation, repair when pushed off) → steer
 target → **ORCA** with navmesh wall segments → `LocomotionIntent` → mover.
 
-**Query service** (core logic, worker execution in `sf_nav_bevy`): requests `(RequestId = (ActorKey, seq), class,
+**Query service** (core logic, worker execution in `ol_nav_bevy`): requests `(RequestId = (ActorKey, seq), class,
 from, goal, filter, priority, tick)` in a priority queue (combat and player-visible first) feed sliced jobs (node
 budget per slice, time budget per tick); results apply at the next tick boundary in `RequestId` order. Tiles not
 resident: `Partial` to the ring edge plus the route-graph journey. Tests use a synchronous inline mode.
 
 ### Stuck monitor (NV14; roadmap decision 10)
 
-On the fixed tick after the corridor (logic `sf_nav::stuck`, system in `sf_nav_bevy`), per actor that wants to move
+On the fixed tick after the corridor (logic `ol_nav::stuck`, system in `ol_nav_bevy`), per actor that wants to move
 (intent speed > 0; not in a link traversal, a door queue or a deliberate wait): progress = drop in remaining corridor
 distance over `ai.nav.stuck.window_s`; under `ai.nav.stuck.min_progress_m` it escalates one step per window, in order:
 **repath** (new request from where it stands, past the failed-replan gate once) → **corridor repair** (NV8
@@ -342,7 +342,7 @@ samples → `Blocked`), universal. **Tunables** (Guess): `ai.nav.stuck.window_s`
 (1-120). **Tests (NV14, headless)**: an agent pinned by a collider the mesh lacks emits repath, repair, snap, fail on
 exact ticks; a seen agent never snaps and fails `Seen`; a walking agent and one in a door queue never trip.
 
-## Route graph (`sf_nav::route_graph`, NV12; spec NV0b1 2026-11-26)
+## Route graph (`ol_nav::route_graph`, NV12; spec NV0b1 2026-11-26)
 
 The coarse level for long walks and every tier-0 actor: a road/route graph per worldspace (nav roadmap decision 3:
 RDR2/GTA path nodes, UE ZoneGraph lanes; no shipped open world plans whole-world on navmesh). Tier 0 (ai.md AI10)
@@ -406,23 +406,23 @@ pub enum RouteError { WrongSpace, NoJoin(RouteEnd), Unreachable, Budget }
   search outward, stopping once the ring's inner distance exceeds the best; O((max_m / cell)² + segments seen). Ties:
   distance, then edge id, then `along_m` (result independent of bucket iteration order).
 
-**Journey across spaces** (`sf_nav::journey`, NV12e): one A* over the union of route graphs, each `Door` node joined to
+**Journey across spaces** (`ol_nav::journey`, NV12e): one A* over the union of route graphs, each `Door` node joined to
 its link's far side by the `WorldGraph` traverse (NV11b times, door state and unlock rules); a space with no route graph
 (interiors) is a straight clique of its exits plus start/goal. Heuristic: straight metres / speed in the goal's space, 0
 elsewhere (NV11b rule). `Journey { legs: Vec<JourneyLeg> }`, `JourneyLeg::{ Walk(RoutePath), Door { link, side,
-traverse_s } }`, cost in seconds (walk metres / `speed_mps` + traverse), owned by `sf_nav`; it is `journey(...)` of
+traverse_s } }`, cost in seconds (walk metres / `speed_mps` + traverse), owned by `ol_nav`; it is `journey(...)` of
 "Interfaces" and supersedes `WorldRoute` for the AI.
 Detour joins only inside the ring (Routing level 3).
 
 **Bake.** Step **`nav.routes`** per worldspace (the HPA* stub `nav.coarse` is gone): input = the adapter's `RouteSource::route_input(cx,
 ws) -> RouteInput` (generic nodes, edges, kinds, door ends; reads recorded as dynamic dependencies, so a mod that edits a
 source re-bakes that space), output = postcard `RouteGraph` with `format: u16` (`ROUTE_GRAPH_FORMAT`, bump = rebuild).
-Sources: generated worlds' `roads.json` (NV12b, `sf_worldgen` reader; field layout confirmed there), Morrowind exterior
+Sources: generated worlds' `roads.json` (NV12b, `ol_worldgen` reader; field layout confirmed there), Morrowind exterior
 pathgrid chains + door approaches (NV12c, `mw_bake`). NV12d measures each edge's Detour walk (reference class, area
 costs) into `cost_m`, clears the bit of a class whose walk fails, (the HPA* stub is deleted already, 2026-12-23).
 
-**Tunables** (Guess unless noted; core `Default`s mirror them; runtime ones declared in `sf_nav_bevy`, bake ones in
-`sf_nav_bake`): `ai.nav.route.join_max_m` 250 m (0-2000), `ai.nav.route.offroad_cost_mul` 1.5 ratio (1-5; off-trail
+**Tunables** (Guess unless noted; core `Default`s mirror them; runtime ones declared in `ol_nav_bevy`, bake ones in
+`ol_nav_bake`): `ai.nav.route.join_max_m` 250 m (0-2000), `ai.nav.route.offroad_cost_mul` 1.5 ratio (1-5; off-trail
 walking is slower, Naismith/Tobler), `ai.nav.route.max_expansions` 200000 count (1e3-1e6), `ai.nav.route.grid_cell_m`
 64 m (8-1024), `ai.nav.route.simplify_m` 0.25 m (0-5, bake), `ai.nav.route.door_connect_m` 60 m (0-500, bake).
 `MAX_EDGE_M` and the 1 cm quantum are formats (const).
@@ -453,16 +453,16 @@ unloaded and appearing along the path ([CK Persistence](https://ck.uesp.net/wiki
 LOD-unaware schedules (ai roadmap 13). **Differ** from HPA* (Botea 2004): authored/generated graph, not tile borders
 (kept only on a measured need). **Ahead** of OpenMW/Morrowind, where actors outside the processing range freeze.
 
-**As built (NV12a, 2026-11-26):** `sf_nav::route_graph` (`mod.rs` types/ids/index, `build.rs`, `query.rs`; 14 exact tests + ignored timing). Readings: `Junction`/`End` come from the
+**As built (NV12a, 2026-11-26):** `ol_nav::route_graph` (`mod.rs` types/ids/index, `build.rs`, `query.rs`; 14 exact tests + ignored timing). Readings: `Junction`/`End` come from the
 final degree (`add_node`'s kind is a hint); edge ids also hash `two_way`, two-way edges run from the lower node id; `add_edge` allows every class, unknown ends are dropped (counted); only
 edge-less doors auto-join (the Connector takes the split edge's classes); `position_at` finds the leg by a linear prefix scan (`RoutePath` stores no prefix), heading falls back to -Z; A* stops
 once `f ≥` the Direct cost; the index builds lazily (`set_grid_cell` rebinds it); `encode`/`decode` prefix `ROUTE_GRAPH_FORMAT`; the leg type is `route_graph::RouteLeg`. 224² grid (50k nodes):
 route 3.8 ms avg, 15 ms corner to corner (grid ties under a straight-line heuristic expand ~every node; over the 2 ms budget, recheck on real roads, NVM), `nearest_point` 3.3 µs, `position_at` 0.33 µs.
 
-**As built (NV12c1, 2026-11-26):** `sf_nav_bake::routes`: `RouteBake::new(source, rules)` (own bake, no backend) registers `nav.routes`; `RouteSource { plan(ws, PlanCx) (default none), route_input(RunCx, ws)
+**As built (NV12c1, 2026-11-26):** `ol_nav_bake::routes`: `RouteBake::new(source, rules)` (own bake, no backend) registers `nav.routes`; `RouteSource { plan(ws, PlanCx) (default none), route_input(RunCx, ws)
 -> Result<Option<RouteInput>, BakeError> }`; `RouteInput { nodes: (pos, RouteNodeKind), edges: (a, b node indices, kind, two_way, interior, cost_m), doors: (LinkId, side, pos) }` (in the bake
 crate, the builder stays the only way in); plan params = rules + format + the source's own; `None` = zero bytes, `decode_routes` reads it as `None` and errors on another format. Tunables
-`ai.nav.route.simplify_m` / `door_connect_m` declared there (`Lifetime::Bake`, `TUNABLES`, `route_build_rules(&Tunables)`); new dep `sf_tunables` (already in the closure).
+`ai.nav.route.simplify_m` / `door_connect_m` declared there (`Lifetime::Bake`, `TUNABLES`, `route_build_rules(&Tunables)`); new dep `ol_tunables` (already in the closure).
 
 **As built (NV12c2, 2026-11-26):** Morrowind source `mw_bake::nav::routes` (ai-adapter.md "Route source"). Vvardenfell + Solstheim: 8794 nodes, 17712 edges, 37988 points, 1.31 MiB (nodes and edges
 over the 5k / 6k Guess, now the "Budgets" line: town pathgrids are dense meshes, not trees), 220 components; vanilla has exterior PGRDs only in settlements (148 of 1559 cells), so towns don't connect (Balmora → Caldera
@@ -514,7 +514,7 @@ classes, our own choice for memory.
   segment on open ground, under a ceiling; NV13c exact basin cell set, a fish stays in the band, shore goal `Partial`,
   no bed = `default_depth_m`; NV13d (measurement) field bake s and MiB for Vvardenfell, query µs. Budget: path queries.
 
-## Crowds and avoidance (`sf_controller::avoid`)
+## Crowds and avoidance (`ol_controller::avoid`)
 
 - ORCA stays ours (DECISIONS 2026-10-12 orca). Added: **static obstacle lines** from `LocalBoundary` (navmesh edges
   within ~2 m of the agent, RVO2's obstacle half-planes), the item DECISIONS left "waiting for navmesh paths".
@@ -537,7 +537,7 @@ NV9b), `Ladder` (IN43 slot, NV9c), `Door(LinkId)` (`WorldGraph` hops only, never
 
 **Traversal (NV9a).** Within `radius` of `a` the corridor steps over the link (`move_over_offmesh_connection`),
 pauses, and nav emits `NavEvent::LinkReached { actor, link, kind, from, to }`. The operator (AI33; ladders
-`UseSlot(ladder)`) owns the mover through `sf_action`, the player's own states; nav never moves the body. It answers
+`UseSlot(ladder)`) owns the mover through `ol_action`, the player's own states; nav never moves the body. It answers
 `NavCmd::LinkDone` (corridor resumes, NV8 `repair_start`) or `LinkFailed { reason: Timeout | Blocked | Envelope |
 Disabled | Interrupted }`, timeout `ai.nav.link.timeout_s` + `ai.nav.link.timeout_per_m_s` × length. The first three
 add `ai.nav.link.fail_cost_m` to that link for that actor only (a weak mover never bars a strong one), decaying over
@@ -556,12 +556,12 @@ gap from the launch arc), no nav-only numbers; they enter the tile input hash. I
 `ai.nav.link.dedupe_m` = dropped; `ai.nav.link.max_per_tile` keeps the earliest. **Tests** (synthetic ledges): exact
 links for each limit ± 1 cm per class, a blocked landing, a straight ledge, permuted input, a rebuilt tile.
 
-**As built, NV9b** (decided by the agents, owner to confirm): `sf_nav::links` (envelope, rules, refusals),
-`sf_nav_recast::links` (generator), `AgentClass::links` (in the tile's input hash). Each link is one way, owned by the
+**As built, NV9b** (decided by the agents, owner to confirm): `ol_nav::links` (envelope, rules, refusals),
+`ol_nav_recast::links` (generator), `AgentClass::links` (in the tile's input hash). Each link is one way, owned by the
 tile of its start. Method from navmesh-rs `bake::links` (vendored 0.2.6) and DotRecast `DtJumpLinkBuilder`; own code because
 the first measures in voxels, has no vault, lower limits or refusal reasons. Limits are measured on the triangles.
 Queries exclude `PolyFlags::LINK` unless `with_links()`; a partial, near or flee path ends on ground, never on a link.
-- **Limits** (`sf_nav_bake::links::traverse_envelope`): the height bands of the grounded mantle and vault moves in the rule
+- **Limits** (`ol_nav_bake::links::traverse_envelope`): the height bands of the grounded mantle and vault moves in the rule
   files, `ContextParams` for vault depth and run-out, the fall under the hardest landing band less
   `ai.nav.link.drop_margin`, a running jump's reach less a body and `ai.nav.link.jump_margin`. The 1.8 m humanoid: mantle
   0.54-2.25 m, vault 0.81-1.26 m, drop 3.9 m, gap 2.8 m. An agent whose record says `links: false` has none.
@@ -571,26 +571,26 @@ Queries exclude `PolyFlags::LINK` unless `with_links()`; a partial, near or flee
   a floor more than a step lower or higher; `GridBackend` links. The body is the default mover (gravity 9.81).
 
 **As built, NV9a, corridor and operator** (decided by the agents, owner to confirm).
-- **Corridor** (`sf_nav_bevy::NavCorridor`): within `ai.nav.link.reach_m` of a link's start it holds (`at_link()`): no
+- **Corridor** (`ol_nav_bevy::NavCorridor`): within `ai.nav.link.reach_m` of a link's start it holds (`at_link()`): no
   steering, no path request, a new goal waits. State on the component, not events, so no message can be lost when the body
   changes owner. `answer_link(Done | Failed(why))` ends it; `link_lost()` says the tile went or the link was disabled. As
   Detour's `overOffmeshConnection`, but DetourCrowd then slides the agent along the link (`DetourCrowd.cpp` 1416-1441,
   commit 9f4ce64); here the body's own move crosses.
 - **Costs per query** (`QueryFilter::links`): `ai.nav.link.cost_{vault,mantle,drop,jump}_m` 4, 8, 4, 8 m on top of the link's
-  length, infinite bars a kind for that mover; failures (`sf_nav::LinkFails`) add per link and actor. No re-bake, no area
+  length, infinite bars a kind for that mover; failures (`ol_nav::LinkFails`) add per link and actor. No re-bake, no area
   ids: a live tunable and a mover's own abilities both change it.
-- **Who may** (`LinkCosts::limits`, `sf_nav::LinkLimits`; decided by the agents, owner to confirm): highest mantle, deepest
+- **Who may** (`LinkCosts::limits`, `ol_nav::LinkLimits`; decided by the agents, owner to confirm): highest mantle, deepest
   drop, longest jump (start to landing, as the operator measures it), vault yes or no (a link has no wall height). Rows
-  `sf.ai.moves_of` (`sf_ai::MovesOf`): the first host key with a row decides alone, no row is no move.
-- **Operator** (`sf_ai::link_cross`, `sf_ai_bevy::link_cross`): on an `ActionBody` it writes commands only (stick, Up for a
+  `sf.ai.moves_of` (`ol_ai::MovesOf`): the first host key with a row decides alone, no row is no move.
+- **Operator** (`ol_ai::link_cross`, `ol_ai_bevy::link_cross`): on an `ActionBody` it writes commands only (stick, Up for a
   mantle or vault so a refusal is no hop, Jump after a run-up), checks that a traversal rule began, waits for the ground
-  and checks the landing. `sf_action_bevy::Operated` marks the body; combat's NPC driver leaves its command alone.
+  and checks the landing. `ol_action_bevy::Operated` marks the body; combat's NPC driver leaves its command alone.
 - **Claims** (`LinkClaims`): first come, first served; ways nearer than `ai.nav.link.clearance_m` share one turn, both
   directions; a waiting body stands back and gives up after `ai.nav.link.wait_s`.
 - **Gravity**: a promoted walker keeps its mover's 9.81, the envelope's; the player's 18 is his alone. A body whose own
   running jump (`CharacterParams::running_jump`, also the envelope's source) is short of a jump link refuses it.
 - **Taken on a link** (a blow, a knockdown, death): a warp moves without collision, so the mover puts a body whose traversal
-  is stopped at the nearest clear place between the move's two ends (`sf_controller::clear_of_walls`: a sweep from each end
+  is stopped at the nearest clear place between the move's two ends (`ol_controller::clear_of_walls`: a sweep from each end
   towards it), the drawn body glides after it, and a body falling with an edge under a part of it rolls off that edge, sideways at most as far as it falls in the tick. In
   the mover, so the player's own mantle has it too. The claim is freed when the body stands again, or at once if it died.
 - **Bodies nobody takes over** (`CorridorBody::crosses_links` false; `NavBody`, a fighter walked by its routine): their paths
@@ -603,7 +603,7 @@ Queries exclude `PolyFlags::LINK` unless `with_links()`; a partial, near or flee
   the air or inside the edge its place is the link's start, for a save or an unload too (`LentBody::place`).
   A fighter crossing in its own body is kept there too (`Crossing::place`), also one whose loan a fight ended in mid-climb.
 - **Switch**: `ai.nav.link.walkers` (off), on in synthetic levels; only a walker that can get a body and has a move opts in.
-- **A fighter's chase** (`sf_ai_bevy::chase`, `ai.nav.link.fighters`: on in the game since 2026-12-25): every
+- **A fighter's chase** (`ol_ai_bevy::chase`, `ai.nav.link.fighters`: on in the game since 2026-12-25): every
   `ai.combat.chase_look_s` a mesh ray to the target's place says whether it can walk straight. Not clear, or ending on another
   level than the target's: its own corridor leads, over links in its own body, until two looks in a row are clear. Its goal is where the target
   last stood; it moves (`NavCorridor::move_goal`) past `ai.combat.chase_replan_m`, once a look at most. The corridor is stepped
@@ -638,7 +638,7 @@ the approach points, from the cooked defs the adapter places (`links()`); its `W
   (no viewer within the adapter's `door_watch_radius` with LOS to the end); otherwise it waits nearby or re-routes.
   This is Bethesda's out-of-view door teleport and works with seamless disabled for the whole pack.
 
-## Debug draw (`sf_nav_bevy`, feature `debug`)
+## Debug draw (`ol_nav_bevy`, feature `debug`)
 
 Bevy gizmos, off by default: `nav.draw tiles|links|doors|obstacles|paths <actor>|boundary <actor>|coarse|graph`.
 `nav.stats` prints tiles resident per class, MiB, queue depth, ms per tick, rebuilds; BRP serves the same as JSON.
@@ -707,17 +707,17 @@ One deliverable plus its test per slice; research and building are separate.
 
 | Slice | Deliverable | Test |
 |---|---|---|
-| **NV0-NV4a** (**done 2026-11-11**) | spike, `sf_nav` core, `sf_nav_recast`, `sf_nav_bevy`, `sf_nav_bake` steps | rows with their tests: [archive](archive/nav-history.md#done-build-plan-rows-moved-from-navmd-at-nv4a) |
+| **NV0-NV4a** (**done 2026-11-11**) | spike, `ol_nav` core, `ol_nav_recast`, `ol_nav_bevy`, `ol_nav_bake` steps | rows with their tests: [archive](archive/nav-history.md#done-build-plan-rows-moved-from-navmd-at-nv4a) |
 | **NV4b-NV8** (**built 2026-11-11..18**) | Morrowind bake, game wiring, query service, fixed tick, corridor | rows: [archive](archive/nav-history.md#moved-from-navmd-2026-11-26-nv0b) |
 | **NV5a-b** streaming | a: ring per gameplay anchor, per class on demand, `NavRingScaffold` removed; b: open-portal anchors (SI3). Built 2026-12-06 as the scheduler's `nav.tiles` grid product (per anchor + door prefetch, scaffold removed); per class on demand and SI3 portals left | roadmap Stage 1 |
-| **NV7b** ORCA walls | obstacle lines in `sf_controller::avoid` | agent never crosses a wall segment; batch = single bit for bit |
+| **NV7b** ORCA walls | obstacle lines in `ol_controller::avoid` | agent never crosses a wall segment; batch = single bit for bit |
 | **NV9a-e** links + areas ("Links", NV0c) | a: traversal contract; b: auto drop/jump links per class envelope; c: interaction slots (IN43); d: pathgrid links, area costs per class; e: per-water-body swim polys | roadmap Stage 2 |
 | **NV10a-c** runtime rebuild ("Runtime rebuild") | a: door poly state; b: dirty-tile rebuild + swap; c: missing tiles + disk cache | its Tests; roadmap Stage 5 |
 | **NV11** worldspace graph (a-d1 **built 2026-11-26**) | `LinkId`, `WorldGraph`, `portal_query`, Bevy resource (d1); d2 hearing through it = AI8c3 | exact 3-space routes; LOS only through open seamless links |
-| **NV12** route graph (split a-f by NV0b1 2026-11-26; "Route graph") | a: `RouteGraph` core + builder (`sf_nav`, + `blake3` dep); b: `roads.json` source; c: Morrowind source (`mw_bake`); d: Detour-measured `cost_m` (`nav.coarse` deleted 2026-12-23); e: `journey` over route graphs + `WorldGraph`; f: `sf_nav_bevy` resource `NavRouteGraphs` + `nav.routes` console | a: "Route graph" Tests; b: exact graph from a fixture; c: Balmora-Caldera route exists; d: cost within the Detour band; e: exact 3-space journey; f: headless load |
+| **NV12** route graph (split a-f by NV0b1 2026-11-26; "Route graph") | a: `RouteGraph` core + builder (`ol_nav`, + `blake3` dep); b: `roads.json` source; c: Morrowind source (`mw_bake`); d: Detour-measured `cost_m` (`nav.coarse` deleted 2026-12-23); e: `journey` over route graphs + `WorldGraph`; f: `ol_nav_bevy` resource `NavRouteGraphs` + `nav.routes` console | a: "Route graph" Tests; b: exact graph from a fixture; c: Balmora-Caldera route exists; d: cost within the Detour band; e: exact 3-space journey; f: headless load |
 | **NV13a-d** volumes ("Volumes") | a: field bake; b: flight query; c: water bodies + swim query; d: measurement | its Tests; roadmap Stage 3 |
 | **NV14** stuck monitor ("Stuck monitor") | escalation ladder, `NavEvent::Stuck`, `nav.stuck/min` | its Tests; roadmap Stage 1 |
-| **NV15** destruction feed | `Destroyed` on walkable geometry → `NavDirty` (`sf_interaction_bevy` → `sf_nav_bevy`) | roadmap Stage 5 |
+| **NV15** destruction feed | `Destroyed` on walkable geometry → `NavDirty` (`ol_interaction_bevy` → `ol_nav_bevy`) | roadmap Stage 5 |
 | **NVM** measurement | Floor and High sweep: bake time and MiB per class, query and ORCA ms at 60 Hz (Balmora, Vivec canton, Census Office); stuck counts near props | owner runs; numbers into "Budgets"; class or carving revisits |
 
 Order = `docs/roadmaps/nav.md` stages ([roadmap](../../../docs/roadmaps/nav.md) §4; depends and verify live there; NV12a

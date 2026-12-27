@@ -1,5 +1,5 @@
-//! The physics tint provider on Delirium's partial ragdoll (`superfargoth/docs/specs/physics-tint.md`, `AN40b`; core
-//! `mw_delirium::tint`). It fills the framework's `TintSystems::Provider` contract (`sf_anim_bevy::tint`):
+//! The physics tint provider on Delirium's partial ragdoll (`openlands/docs/specs/physics-tint.md`, `AN40b`; core
+//! `mw_delirium::tint`). It fills the framework's `TintSystems::Provider` contract (`ol_anim_bevy::tint`):
 //!
 //! - **Capable**: human skeletons ([`crate::HUMAN_SKELETONS`]) except the player (owner 2026-11-26: no tint on the
 //!   player's own body before `AN42`) get `TintCapable` on their animated body; dummies and NPC fighters are in.
@@ -40,13 +40,13 @@ use mw_delirium::delirium::prelude::Transform as Part;
 use mw_delirium::tint::{TintAgent, TintStep, part_region};
 use mw_delirium::{bones_to_parts, pose_to_bones};
 use mw_game_core::player::PlayerAvatar;
-use sf_action_bevy::ActionBody;
-use sf_anim::tint::{TintKind, TintRegions};
-use sf_anim_bevy::tint::{ActiveTint, PhysicsBodies, TakeoverStarted, TintCapable, TintConfig, TintFeedback, TintPlugin, TintSystems, TintTarget};
-use sf_anim_bevy::{AnimSystems, Animator, PhysicsPose};
-use sf_character_bevy::CharacterBody;
-use sf_physics_bevy::{FrameQuery, Physics, world_frame};
-use sf_world_bevy::WorldspaceRoot;
+use ol_action_bevy::ActionBody;
+use ol_anim::tint::{TintKind, TintRegions};
+use ol_anim_bevy::tint::{ActiveTint, PhysicsBodies, TakeoverStarted, TintCapable, TintConfig, TintFeedback, TintPlugin, TintSystems, TintTarget};
+use ol_anim_bevy::{AnimSystems, Animator, PhysicsPose};
+use ol_character_bevy::CharacterBody;
+use ol_physics_bevy::{FrameQuery, Physics, world_frame};
+use ol_world_bevy::WorldspaceRoot;
 
 use crate::ground::GroundFeed;
 use crate::{DeliriumHit, DeliriumReaction, DeliriumStats, HUMAN_SKELETONS, Rig, SimFrame, Takeovers, lerp_parts, nearest_part, request};
@@ -175,7 +175,7 @@ fn fill_pool(config: Res<TintConfig>, mut pool: ResMut<TintPool>) {
 }
 
 /// The unscaled model pose of a tinted root at its world frame, as parts (sim space of `sim`).
-fn target_parts(rig: &Rig, animator: &Animator, target: &[sf_anim::Trs], sim: &SimFrame, frame: &sf_coords::WorldTransform) -> Vec<Part> {
+fn target_parts(rig: &Rig, animator: &Animator, target: &[ol_anim::Trs], sim: &SimFrame, frame: &ol_coords::WorldTransform) -> Vec<Part> {
     bones_to_parts(&rig.body.table, &animator.asset.skeleton, target, &sim.sim_from_model(frame, 1.0))
 }
 

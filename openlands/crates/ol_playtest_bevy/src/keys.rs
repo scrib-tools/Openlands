@@ -7,9 +7,9 @@ use bevy_input::ButtonState;
 use bevy_input::keyboard::{Key as Logical, KeyCode, KeyboardInput, NativeKey};
 use bevy_input::mouse::{MouseButton, MouseButtonInput};
 use log::error;
-use sf_playtest::{Key, Way};
-use sf_ui::ActionRef;
-use sf_ui_bevy::{UiAction, UiKeymap, keymap_bindings};
+use ol_playtest::{Key, Way};
+use ol_ui::ActionRef;
+use ol_ui_bevy::{UiAction, UiKeymap, keymap_bindings};
 
 use crate::Playtest;
 
@@ -19,7 +19,7 @@ pub(crate) struct Keys {
     /// What the ticks since the last frame held; `None`: there was none, and what is down stays down.
     pub asked: Option<Vec<Key>>,
     down: Vec<Device>,
-    /// A key was asked for that is not up yet, or that no screen has been read after ([`sf_playtest::Sight::typing`]).
+    /// A key was asked for that is not up yet, or that no screen has been read after ([`ol_playtest::Sight::typing`]).
     pub typing: bool,
 }
 

@@ -1,6 +1,6 @@
 [package]
-name = "sf_lod"
-description = "Far field core for superfargoth: HLOD node tree, cluster proxies, octahedral impostors, light batches, bake steps"
+name = "ol_lod"
+description = "Far field core for openlands: HLOD node tree, cluster proxies, octahedral impostors, light batches, bake steps"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -10,8 +10,8 @@ doctest = false
 
 [features]
 default = []
-# The lod.* bake steps over sf_bake products (world index, cooked meshes).
-bake = ["dep:rayon", "dep:sf_bake", "sf_world/bake"]
+# The lod.* bake steps over ol_bake products (world index, cooked meshes).
+bake = ["dep:rayon", "dep:ol_bake", "ol_world/bake"]
 
 [dependencies]
 glam = { workspace = true, features = ["serde"] }
@@ -19,20 +19,20 @@ meshopt.workspace = true
 postcard.workspace = true
 rayon = { workspace = true, optional = true }
 serde.workspace = true
-sf_bake = { workspace = true, optional = true }
-sf_coords.workspace = true
+ol_bake = { workspace = true, optional = true }
+ol_coords.workspace = true
 # `hue` of an emitter class's full-strength colour (Bevy-free; emitters.md E1c).
-sf_emitters.workspace = true
+ol_emitters.workspace = true
 # Cooked mesh types only; no glTF importer.
-sf_model = { path = "../sf_model", version = "0.1.0" }
-sf_vfs.workspace = true
-sf_world.workspace = true
+ol_model = { path = "../ol_model", version = "0.1.0" }
+ol_vfs.workspace = true
+ol_world.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
 rayon.workspace = true
-sf_bake.workspace = true
-sf_records.workspace = true
+ol_bake.workspace = true
+ol_records.workspace = true
 tempfile.workspace = true
 
 [lints]

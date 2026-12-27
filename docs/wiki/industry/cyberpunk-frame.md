@@ -49,7 +49,7 @@ Neither covers exposure, tone mapping, rain and wetness, crowds, GPU skinning or
 
 - [Zhang, Rendering analysis: Cyberpunk 2077][z]; [c0de517e, Hallucinations re: the rendering of Cyberpunk 2077][p]
 - Capturing the retail game ourselves (tools, licence clauses):
-  `superfargoth/docs/research/look-cyberpunk-decima-2026-12-07.md` section 9.
+  `openlands/docs/research/look-cyberpunk-decima-2026-12-07.md` section 9.
 
 [z]: https://zhangdoa.com/rendering-analysis-cyberpunk-2077/
 [p]: https://c0de517e.blogspot.com/2020/12/hallucinations-re-rendering-of.html

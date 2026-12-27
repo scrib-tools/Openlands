@@ -13,10 +13,10 @@ use bevy_mesh::{Mesh, VertexAttributeValues};
 use bevy_pbr::MeshMaterial3d;
 use bevy_time::{Real, Time};
 use bevy_transform::components::{GlobalTransform, Transform};
-use sf_atmos_bevy::{CloudCamera, FroxelFogMaterial};
-use sf_sky_bevy::sf_ids::clock::hours_ms;
-use sf_weather::bolt::{BoltShape, generate};
-use sf_weather::{StrikeLand, StrikePoint};
+use ol_atmos_bevy::{CloudCamera, FroxelFogMaterial};
+use ol_sky_bevy::ol_ids::clock::hours_ms;
+use ol_weather::bolt::{BoltShape, generate};
+use ol_weather::{StrikeLand, StrikePoint};
 
 use crate::counts::runs;
 use crate::tests::storm_app;
@@ -101,20 +101,20 @@ fn a_flash_follows_the_cameras_exposure() {
     let lit = |ev100: f32| {
         let mut app = app();
         let camera = app.world_mut().query_filtered::<Entity, With<CloudCamera>>().single(app.world()).unwrap();
-        app.world_mut().entity_mut(camera).insert(sf_sky_bevy::ExposureReadout { camera_ev100: ev100, ..Default::default() });
-        app.insert_resource(sf_atmos_bevy::Clouds {
-            settings: sf_atmos_bevy::sf_atmos::CloudSettings::default(),
+        app.world_mut().entity_mut(camera).insert(ol_sky_bevy::ExposureReadout { camera_ev100: ev100, ..Default::default() });
+        app.insert_resource(ol_atmos_bevy::Clouds {
+            settings: ol_atmos_bevy::ol_atmos::CloudSettings::default(),
             enabled: true,
             shadows: false,
-            glows: [bevy_math::Vec4::ZERO; sf_atmos_bevy::GLOWS],
-            temporal: sf_atmos_bevy::sf_atmos::CloudTemporal::default(),
+            glows: [bevy_math::Vec4::ZERO; ol_atmos_bevy::GLOWS],
+            temporal: ol_atmos_bevy::ol_atmos::CloudTemporal::default(),
         });
         // The light spawns at the first strike.
         call(&mut app, 7);
         call(&mut app, 8);
         let level = app.world().resource::<LightningFlash>().level;
         let lux = app.world_mut().query_filtered::<&bevy_light::DirectionalLight, With<LightningLight>>().single(app.world()).unwrap().illuminance;
-        let glow = app.world().resource::<sf_atmos_bevy::Clouds>().glows[0].w;
+        let glow = app.world().resource::<ol_atmos_bevy::Clouds>().glows[0].w;
         (lux / level, glow)
     };
     let (night, dusk, day) = (lit(4.5), lit(12.3), lit(14.0));
@@ -157,13 +157,13 @@ fn ribbons_keep_their_pixels_far_and_grow_near() {
     assert_ne!(bolt, generate(&BoltShape::default(), 4, Vec3::ZERO, 400.0), "another seed, another bolt");
 }
 
-fn clouds() -> sf_atmos_bevy::Clouds {
-    sf_atmos_bevy::Clouds {
-        settings: sf_atmos_bevy::sf_atmos::CloudSettings::default(),
+fn clouds() -> ol_atmos_bevy::Clouds {
+    ol_atmos_bevy::Clouds {
+        settings: ol_atmos_bevy::ol_atmos::CloudSettings::default(),
         enabled: true,
         shadows: false,
-        glows: [bevy_math::Vec4::ZERO; sf_atmos_bevy::GLOWS],
-        temporal: sf_atmos_bevy::sf_atmos::CloudTemporal::default(),
+        glows: [bevy_math::Vec4::ZERO; ol_atmos_bevy::GLOWS],
+        temporal: ol_atmos_bevy::ol_atmos::CloudTemporal::default(),
     }
 }
 
@@ -172,7 +172,7 @@ fn resting_app() -> App {
     let mut app = app();
     app.init_resource::<Time<Real>>().insert_resource(clouds());
     let camera = app.world_mut().query_filtered::<Entity, With<CloudCamera>>().single(app.world()).unwrap();
-    app.world_mut().entity_mut(camera).insert(sf_sky_bevy::ExposureReadout { camera_ev100: 4.0, ..Default::default() });
+    app.world_mut().entity_mut(camera).insert(ol_sky_bevy::ExposureReadout { camera_ev100: 4.0, ..Default::default() });
     for _ in 0..3 {
         tick(&mut app, 0);
     }
@@ -189,7 +189,7 @@ fn aim(app: &mut App, seed: u64) {
 }
 
 fn outdoors(app: &mut App, on: bool) {
-    app.world_mut().resource_mut::<sf_precip_bevy::Precip>().enabled = on;
+    app.world_mut().resource_mut::<ol_precip_bevy::Precip>().enabled = on;
 }
 
 #[test]
@@ -277,7 +277,7 @@ fn seen(app: &mut App) -> String {
         .collect();
     let bolts = shown(app);
     let sounds: Vec<_> = app.world_mut().resource_mut::<Messages<WeatherSound>>().drain().collect();
-    let clouds = app.world().get_resource::<sf_atmos_bevy::Clouds>().map(|c| (c.glows, c.settings.look.ambient));
+    let clouds = app.world().get_resource::<ol_atmos_bevy::Clouds>().map(|c| (c.glows, c.settings.look.ambient));
     format!("{} {bolts:?} {parts:?} {lights:?} {sounds:?} {clouds:?}", app.world().resource::<LightningFlash>().level)
 }
 
@@ -303,7 +303,7 @@ fn what_is_seen_and_heard_is_the_same_as_when_it_runs_every_frame() {
                 6..10 => outdoors(app, !on),
                 10..12 => app.world_mut().query::<&mut Camera>().single_mut(app.world_mut()).unwrap().is_active = !awake,
                 // Gone, or back again.
-                12 if app.world_mut().remove_resource::<sf_atmos_bevy::Clouds>().is_none() => {
+                12 if app.world_mut().remove_resource::<ol_atmos_bevy::Clouds>().is_none() => {
                     app.insert_resource(clouds());
                 }
                 _ => {}

@@ -1,16 +1,16 @@
 # Fire and things: usable objects in the world that reacts
 
-Status 2026-12-25: slices 1 to 3 written (`sf_burning_things_bevy`), off in the game; scene `level-fire-things`. Joins two built systems: the world that reacts
-([magic.md](magic.md) "The world reacts", `sf_reactions_bevy`) and used objects ([interaction.md](interaction.md),
-`sf_interaction_bevy`). Replaces the fire step of [interaction-world-rules.md](interaction-world-rules.md) (IN17c, IN39):
+Status 2026-12-25: slices 1 to 3 written (`ol_burning_things_bevy`), off in the game; scene `level-fire-things`. Joins two built systems: the world that reacts
+([magic.md](magic.md) "The world reacts", `ol_reactions_bevy`) and used objects ([interaction.md](interaction.md),
+`ol_interaction_bevy`). Replaces the fire step of [interaction-world-rules.md](interaction-world-rules.md) (IN17c, IN39):
 its budgets and wind stay the target, its second set of burning states does not.
 
 ## Today (code read 2026-12-25)
 
-- `sf_reactions_bevy`: states and reactions are records (`sf.effects.state`, `sf.effects.reaction`); fire spreads over carriers
+- `ol_reactions_bevy`: states and reactions are records (`sf.effects.state`, `sf.effects.reaction`); fire spreads over carriers
   (`Reacts`), water, frost and rain put it out. In the game only a test level's objects with `tags` and living bodies are
   carriers. Nothing breaks, no lamp goes out, no verb asks for a state, a hand sets nothing alight, no culprit is known.
-- `sf_interaction_bevy`: lamps (`Lights`), breakables (`PropDamage`, `Destroyed`), verbs asking for tags
+- `ol_interaction_bevy`: lamps (`Lights`), breakables (`PropDamage`, `Destroyed`), verbs asking for tags
   (`InteractionStateTags`), outcomes as records. Its own `fire.rs` and `rules.rs` run on nothing: no host fills
   `InteractionRules` or `FireCandidates`.
 
@@ -42,7 +42,7 @@ fire, water and frost as states: use it, do not build a second one. One more kin
 
 ## Design
 
-A new thin crate, `sf_burning_things_bevy`, depends on both systems, so neither depends on the other.
+A new thin crate, `ol_burning_things_bevy`, depends on both systems, so neither depends on the other.
 
 1. **`Thing(PlacementId)`**, a component beside `Reacts`: this carrier is that used object.
 2. **A state's tag is a tag of the object** while it runs (`InteractionStateTags`), so a verb can ask `requires: (none: ["state.burning"])`.

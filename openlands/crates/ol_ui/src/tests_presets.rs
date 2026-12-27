@@ -1,7 +1,7 @@
 //! Setting presets: levels, the derived "custom" driver, validation and mod
 //! additions (menus.md "Settings v2", Presets).
 
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
 
 use crate::records::SettingPresetDef;
 use crate::*;

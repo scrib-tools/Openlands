@@ -1,4 +1,4 @@
-// A bare yard with the brute, for `playtests/duel.ron` (and to try by hand: `cargo run -p sf_sample duel`).
+// A bare yard with the brute, for `playtests/duel.ron` (and to try by hand: `cargo run -p ol_sample duel`).
 (
     name: "duel",
     description: "Ground, the player and the brute, nothing else",

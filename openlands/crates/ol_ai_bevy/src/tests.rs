@@ -8,13 +8,13 @@ use bevy::time::{Time, Virtual};
 use bevy_app::FixedUpdate;
 use glam::Vec3;
 use serde_json::json;
-use sf_ai::{
+use ol_ai::{
     CpuTier, MethodChoice, OperatorState, OperatorStatus, Operators, Plan, PlanOutcome, PlanStep, StateKeys, TierCaps,
     TraceEntry, register_kinds,
 };
-use sf_console_bevy::sf_console::Level;
-use sf_console_bevy::{ConsolePlugin, ConsoleSubmit, DevConsole};
-use sf_records::{RecordFormat, apply_record_file};
+use ol_console_bevy::ol_console::Level;
+use ol_console_bevy::{ConsolePlugin, ConsoleSubmit, DevConsole};
+use ol_records::{RecordFormat, apply_record_file};
 
 use super::*;
 
@@ -211,7 +211,7 @@ fn overlay_text_shows_the_last_decision_or_says_there_is_none() {
     );
 }
 
-/// Log records of target `sf_ai`, from every test in this binary (filter by text).
+/// Log records of target `ol_ai`, from every test in this binary (filter by text).
 static CAPTURED: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
 struct Capture;
@@ -221,7 +221,7 @@ impl log::Log for Capture {
         true
     }
     fn log(&self, record: &log::Record<'_>) {
-        if record.target() == "sf_ai" {
+        if record.target() == "ol_ai" {
             CAPTURED.lock().unwrap().push(format!("{} {}", record.level(), record.args()));
         }
     }
@@ -297,7 +297,7 @@ fn brp_answers_the_synthetic_store_exactly() {
         json!([{"actor": A_HEX, "watched": true, "entries": [entry(6)]}])
     );
     let bad = app.world_mut().run_system_with(id, Some(json!({"actors": "7"}))).unwrap();
-    assert!(bad.unwrap_err().starts_with("sf_ai/trace: unknown field `actors`"));
+    assert!(bad.unwrap_err().starts_with("ol_ai/trace: unknown field `actors`"));
 }
 
 #[test]
@@ -311,7 +311,7 @@ fn actor_keys_round_trip_as_hex() {
 
 #[test]
 fn ai_directives_prints_the_actors_stack_top_first() {
-    use sf_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, Limit, ModernPolicy};
+    use ol_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, Limit, ModernPolicy};
     let mut app = app(LIBRARY);
     let now = GameTime { day: 0, minute: 600 };
     let mut stack = DirectiveStack::new(A, now);
@@ -340,7 +340,7 @@ fn ai_directives_prints_the_actors_stack_top_first() {
 /// section); a load replaces the whole store, so an actor the save lacks loses its stale stack.
 #[test]
 fn the_sf_ai_accessors_snapshot_and_replace_the_whole_store() {
-    use sf_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, ModernPolicy, Serving};
+    use ol_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, ModernPolicy, Serving};
     let mut app = app(LIBRARY);
     let world = app.world_mut();
     assert_eq!(ai_save(world), None);

@@ -1,5 +1,5 @@
-//! The simulated shore on the GPU (`superfargoth/docs/specs/shore-sim.md`): a port of [Swash](https://github.com/Zicore/swash)
-//! at commit `339d120` (ported from `3ff9796`, synced 2026-12-19; MIT, Copyright (c) 2026 Zicore; `superfargoth/THIRD_PARTY_NOTICES.md` "Swash"). The shallow-water
+//! The simulated shore on the GPU (`openlands/docs/specs/shore-sim.md`): a port of [Swash](https://github.com/Zicore/swash)
+//! at commit `339d120` (ported from `3ff9796`, synced 2026-12-19; MIT, Copyright (c) 2026 Zicore; `openlands/THIRD_PARTY_NOTICES.md` "Swash"). The shallow-water
 //! solver (`src/sim/water.wgsl`, `src/ocean/seaSample.ts`), the sand solver (`src/sim/sand/*`) and the spray
 //! (`src/render/spray/*`) in WESL, their render-world compute passes and the ledger readback; the drawn water, sand
 //! material and the rest come with the following slices.
@@ -7,7 +7,7 @@
 //! - [`gpu`]: the water solver's raw-`wgpu` resources and encode, shared by the render world and the headless GPU tests;
 //! - [`sand`]: the sand solver's raw-`wgpu` resources and encode (S4a);
 //! - [`spray`]: the spray's pools, landing map and draw passes (S5);
-//! - [`ShorePlugin`]: registers the `shore.*` tunables and shaders, plans each frame in the main world (`sf_shore`),
+//! - [`ShorePlugin`]: registers the `shore.*` tunables and shaders, plans each frame in the main world (`ol_shore`),
 //!   encodes the passes in the render world (`RenderGraph`, after `Begin`), and reads the ledger's words 4 and 5 back
 //!   through `bevy_render::gpu_readback`.
 

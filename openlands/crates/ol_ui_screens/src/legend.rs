@@ -14,9 +14,9 @@ use bevy_picking::events::PointerClick;
 use bevy_picking::pointer::PointerButton;
 use bevy_ui::prelude::*;
 use bevy_ui::{InteractionDisabled, ScrollPosition};
-use sf_ui::Layer;
-use sf_ui_css::UiClass;
-use sf_ui_bevy::{
+use ol_ui::Layer;
+use ol_ui_css::UiClass;
+use ol_ui_bevy::{
     Device, GamepadFamily, InputMode, MessageBoxView, MessageBoxes, ReaderLabels, ReaderLayout, ReaderState, RichReader, ScreenStackRes, UiAction, UiActionPress,
     UiKeymap, UiLocalizer, UiRebinder, UiScreenRoot, UiStyleRoot, screen_z,
 };
@@ -152,7 +152,7 @@ impl Screens<'_, '_> {
         focus.is_some_and(|f| !self.disabled.contains(f) && screen_of(f, &self.parents, |e| e == root).is_some())
     }
 
-    /// A book or scroll: `sf_ui_bevy`'s `reader_input`; the router closes it on Back.
+    /// A book or scroll: `ol_ui_bevy`'s `reader_input`; the router closes it on Back.
     fn reader(&self, root: Entity, own: &LegendLabels) -> Option<Words> {
         let (_, reader, state) = self.readers.iter().find(|(e, ..)| screen_of(*e, &self.parents, |e| e == root).is_some())?;
         let labels = self.reader_labels.as_ref()?;

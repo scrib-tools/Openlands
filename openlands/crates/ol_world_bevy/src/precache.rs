@@ -5,7 +5,7 @@
 //! "catalog") and polls [`Precache::status`]; the render world specialises each specimen for every
 //! known view kind (camera main pass and prepass, directional and perspective shadows) with the same
 //! key code as the draw path, so an entity drawn later gets the precached pipeline (a hash hit).
-//! Counters (`sf_diag`): `precache/requested`, `/hit`, `/missed` (distinct pipelines the draw path
+//! Counters (`ol_diag`): `precache/requested`, `/hit`, `/missed` (distinct pipelines the draw path
 //! needed that a specimen had / had not predicted, UE's validation set) and `/pending_assets`.
 //! Low priority (W4b1-fix, W4b1-throughput): [`Precache::set_limits`] caps the precache pipelines
 //! queued or compiling at once, lower while a draw-path pipeline is queued or compiling
@@ -29,7 +29,7 @@ use bevy_render::{
     render_resource::{CachedPipelineState, PipelineCache},
 };
 use bevy_shader::ShaderCacheError;
-use sf_diag_bevy::DiagCounters;
+use ol_diag_bevy::DiagCounters;
 
 pub use bevy_pbr::precache::{
     EntityKeyFlags as SpecimenFlags, PREPASS_VIEW_BITS, PipelinePrecache, PlannedView, PrecacheLimit, PrecacheResolved, PrecacheStats, PrecacheWaiting, Specimen,
@@ -628,7 +628,7 @@ fn report_status(
     }
     report_tags(&link.0, &precache, |id| pipeline_progress(cache.get_render_pipeline_state(id)));
     if let Some(c) = counters {
-        let count = sf_diag_bevy::sf_diag::unit::COUNT;
+        let count = ol_diag_bevy::ol_diag::unit::COUNT;
         #[allow(clippy::cast_precision_loss)]
         {
             c.add_named("precache/requested", count, (stats.requested - last.requested) as f64);

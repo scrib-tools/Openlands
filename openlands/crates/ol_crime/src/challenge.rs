@@ -1,10 +1,10 @@
 //! Challenge kinds (crime-locks.md "The pick seam", slice `LW11a`): a minigame is a data record, Rust
-//! holds only the solver of each mechanic. Names no lock: it moves unchanged to `sf_challenge` when
+//! holds only the solver of each mechanic. Names no lock: it moves unchanged to `ol_challenge` when
 //! pickpocket is its second user.
 //!
 //! - **Records** ([`register_kinds`]): `sf.challenge.kind` ([`ChallengeKindDef`]: solver, view,
 //!   fallback, named `params`, the `simplified` patch) and `sf.challenge.slot` ([`ChallengeSlotDef`]:
-//!   a use's `default` and `auto` kinds). Defaults in `superfargoth/base/framework/records/challenges.ron`.
+//!   a use's `default` and `auto` kinds). Defaults in `openlands/base/framework/records/challenges.ron`.
 //! - **Which kind runs** ([`ChallengeCatalog::choose`] then [`ChallengeCatalog::resolve`]): the lock's
 //!   kind, else the tool's, else the slot's `default`; a kind whose solver is not registered (or whose
 //!   view the client lacks) gives way to its `fallback`; every chain ends in [`ROLL`]. A fallback
@@ -24,7 +24,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError, RecordId};
+use ol_records::{RecordDb, RecordError, RecordId};
 
 use crate::lock::{roll_percent, splitmix64};
 

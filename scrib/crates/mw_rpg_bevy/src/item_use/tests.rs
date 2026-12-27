@@ -3,20 +3,20 @@
 
 #![allow(clippy::float_cmp)]
 
-use sf_character_bevy::Character;
+use ol_character_bevy::Character;
 use std::time::Duration;
 
 use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use mw_game_core::player::{HOST_KEY, PlayerCharacter};
-use sf_effects_bevy::Effects;
-use sf_records::RecordId;
-use sf_rpg::{Attrs, Holder, PlayerId, RpgCommand, StackId};
-use sf_stats_bevy::sf_stats::{CauseKind, StatOp, StatOwner};
-use sf_stats_bevy::{StatCommand, StatTableRes, Stats};
-use sf_ui_inventory::InventoryView;
-use sf_ui_screens::{InventoryEvent, InventoryIntent, InventoryScreen};
+use ol_effects_bevy::Effects;
+use ol_records::RecordId;
+use ol_rpg::{Attrs, Holder, PlayerId, RpgCommand, StackId};
+use ol_stats_bevy::ol_stats::{CauseKind, StatOp, StatOwner};
+use ol_stats_bevy::{StatCommand, StatTableRes, Stats};
+use ol_ui_inventory::InventoryView;
+use ol_ui_screens::{InventoryEvent, InventoryIntent, InventoryScreen};
 
 use super::{DRINK_SOUND, ItemUsed, UseItemRequest};
 use crate::dialogue::Rpg;
@@ -82,7 +82,7 @@ fn app(items: &[(&str, u32)]) -> App {
     app
 }
 
-fn idx(app: &App, key: &str) -> sf_stats_bevy::sf_stats::StatIdx {
+fn idx(app: &App, key: &str) -> ol_stats_bevy::ol_stats::StatIdx {
     app.world().resource::<StatTableRes>().0.find(key).unwrap()
 }
 
@@ -375,7 +375,7 @@ fn the_dev_sample_weapon_and_shirt_equip_over_real_records() {
         eprintln!("no Morrowind install detected; skipping");
         return;
     };
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).unwrap().vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).unwrap().vfs;
     let content = mw_records::load(&vfs, &install.game_files()).unwrap();
     let rules = mw_rpg::MwEquipRules::from_records(&content.db);
     let mut rpg = Rpg::new(std::sync::Arc::new(content.db)).unwrap();
@@ -396,7 +396,7 @@ fn the_dev_sample_weapon_and_shirt_equip_over_real_records() {
 #[test]
 fn a_dropped_worn_piece_leaves_the_players_body() {
     let mut app = app(&[(SHIRT_ITEM, 1)]);
-    app.insert_resource(sf_world_bevy::WorldOverlay::default());
+    app.insert_resource(ol_world_bevy::WorldOverlay::default());
     let avatar = app
         .world_mut()
         .spawn((mw_game_core::player::PlayerAvatar, Character::record("NPC_", RecordId::new("player"))))
@@ -406,8 +406,8 @@ fn a_dropped_worn_piece_leaves_the_players_body() {
     app.update();
     assert_eq!(worn_of(&app, avatar), Some(vec![SHIRT_ITEM.to_owned()]), "worn first");
     let stack = stack_of(&app, SHIRT_ITEM);
-    let ws = sf_world::WorldspaceId::new("test");
-    let placement = crate::item_drop::drop_stack(app.world_mut(), stack, 1, &ws, sf_coords::WorldTransform::IDENTITY);
+    let ws = ol_world::WorldspaceId::new("test");
+    let placement = crate::item_drop::drop_stack(app.world_mut(), stack, 1, &ws, ol_coords::WorldTransform::IDENTITY);
     assert!(placement.is_some(), "the drop is done");
     app.update();
     assert_eq!(worn_of(&app, avatar), Some(Vec::new()), "the body is undressed");
@@ -456,17 +456,17 @@ fn eating_an_ingredient_uses_up_one_piece_and_lands_its_first_effect_or_none() {
 #[test]
 fn a_meal_with_no_effect_shows_the_games_message() {
     let mut app = app(&[(INGREDIENT, 2)]);
-    app.insert_resource(sf_ui_bevy::Toasts::new(sf_ui::ToastConfig::default()));
+    app.insert_resource(ol_ui_bevy::Toasts::new(ol_ui::ToastConfig::default()));
     let screen = screen(&mut app);
     set_alchemy(&mut app, 1000.0);
     use_from_screen(&mut app, screen, INGREDIENT);
     app.update();
-    assert!(app.world().resource::<sf_ui_bevy::Toasts>().queue().visible().is_empty(), "an effect: no message");
+    assert!(app.world().resource::<ol_ui_bevy::Toasts>().queue().visible().is_empty(), "an effect: no message");
     set_alchemy(&mut app, 0.0);
     use_from_screen(&mut app, screen, INGREDIENT);
     app.update();
-    let toasts = app.world().resource::<sf_ui_bevy::Toasts>();
-    let shown: Vec<String> = toasts.queue().visible().iter().map(sf_ui::Toast::label).collect();
+    let toasts = app.world().resource::<ol_ui_bevy::Toasts>();
+    let shown: Vec<String> = toasts.queue().visible().iter().map(ol_ui::Toast::label).collect();
     assert_eq!(shown.len(), 1, "{shown:?}");
     let name = app.world().resource::<ItemRecords>().0.get::<tes3::esp::Ingredient>(&RecordId::new(INGREDIENT)).unwrap().name.clone();
     assert_eq!(shown[0], super::fizzle_text(&app.world().resource::<ItemRecords>().0, &RecordId::new(INGREDIENT)));

@@ -1,6 +1,6 @@
-// Fire and smoke, drawn by the engine (`sf.fx.effect`; every word: superfargoth/docs/specs/particles.md), and which kind of lamp
+// Fire and smoke, drawn by the engine (`sf.fx.effect`; every word: openlands/docs/specs/particles.md), and which kind of lamp
 // (objects.ron) burns with which (`sample.flame`, its id the kind's). One more flame is one more of each.
-// `texture`: `engine://` is the engine's own folder (superfargoth/base), `sf_ui_content://` a mod's `assets/`.
+// `texture`: `engine://` is the engine's own folder (openlands/base), `ol_ui_content://` a mod's `assets/`.
 // Every value is a Guess until the owner looked.
 [
   define(kind: "sample.flame", id: "sample/torch", value: (effect: "sample/torch_flame")),

@@ -7,11 +7,11 @@
 use bevy_app::{App, Plugin, Update};
 use bevy_ecs::prelude::*;
 use bevy_math::IVec3;
-use sf_audio::ContactSample;
-use sf_physics_bevy::sf_physics::{BodyKind, Layer, PhysicsEvent};
-use sf_physics_bevy::{Physics, PhysicsEvents, PhysicsSystems};
-use sf_world_bevy::WorldOrigin;
-use sf_world_bevy::coords::origin_relative;
+use ol_audio::ContactSample;
+use ol_physics_bevy::ol_physics::{BodyKind, Layer, PhysicsEvent};
+use ol_physics_bevy::{Physics, PhysicsEvents, PhysicsSystems};
+use ol_world_bevy::WorldOrigin;
+use ol_world_bevy::coords::origin_relative;
 
 use crate::{AudioSystems, ContactSound, ImpactsOn};
 
@@ -63,14 +63,14 @@ mod tests {
     use bevy_app::App;
     use bevy_ecs::message::Messages;
     use bevy_math::Vec3;
-    use sf_audio::{ImpactMap, SoundBank, SoundFile};
-    use sf_coords::{WorldPos, WorldTransform};
-    use sf_records::{RecordDb, RecordId};
-    use sf_physics_bevy::sf_physics::{BodyDesc, Layer, PhysicsParams, PhysicsWorlds, ShapeRef, SurfaceId};
-    use sf_world::WorldspaceId;
+    use ol_audio::{ImpactMap, SoundBank, SoundFile};
+    use ol_coords::{WorldPos, WorldTransform};
+    use ol_records::{RecordDb, RecordId};
+    use ol_physics_bevy::ol_physics::{BodyDesc, Layer, PhysicsParams, PhysicsWorlds, ShapeRef, SurfaceId};
+    use ol_world::WorldspaceId;
 
     use super::*;
-    use crate::{AudioEvent, ContactAudio, SfAudioPlugin};
+    use crate::{AudioEvent, ContactAudio, OlAudioPlugin};
 
     /// A ball dropped on a slab two grid cells east of the world origin: its landing becomes a
     /// `ContactSound` near the listener's frame origin, with its surfaces and its body keyed.
@@ -116,15 +116,15 @@ mod tests {
             define(kind: "sf.audio.impact", id: "tin", value: (hits: [(0.0, "clank")])),
         ]"#;
         let mut db = RecordDb::new();
-        sf_audio::register_kinds(&mut db).unwrap();
+        ol_audio::register_kinds(&mut db).unwrap();
         let src = db.add_source("test", &[]);
-        assert!(sf_records::apply_record_file(&mut db, src, RECORDS, sf_records::RecordFormat::Ron).unwrap().errors.is_empty());
+        assert!(ol_records::apply_record_file(&mut db, src, RECORDS, ol_records::RecordFormat::Ron).unwrap().errors.is_empty());
         let file = |s: &str| (RecordId::new(s), SoundFile { path: format!("{s}.wav"), volume: 1.0 });
         let bank = SoundBank(["thud", "clank"].map(file).into());
 
         let mut app = App::new();
-        app.add_plugins((bevy_time::TimePlugin, sf_tunables_bevy::TunablesPlugin))
-            .add_plugins((SfAudioPlugin { bank, playback: false, vfs: None }, PhysicsAudioPlugin));
+        app.add_plugins((bevy_time::TimePlugin, ol_tunables_bevy::TunablesPlugin))
+            .add_plugins((OlAudioPlugin { bank, playback: false, vfs: None }, PhysicsAudioPlugin));
         // Without physics the bridge does nothing.
         app.update();
         app.world_mut().resource_mut::<ContactAudio>().0.map = ImpactMap::load(&db, |name| u16::from(name == "tin"));

@@ -1,5 +1,5 @@
-//! Where a save's picture comes from: the game's view (`sf_view_picture_bevy`) answers what a save asks
-//! (`sf_save_bevy::SavePictures`). Both ends of a frame's save step, so the picture is of the frame the save took its
+//! Where a save's picture comes from: the game's view (`ol_view_picture_bevy`) answers what a save asks
+//! (`ol_save_bevy::SavePictures`). Both ends of a frame's save step, so the picture is of the frame the save took its
 //! state from, or of the first one after it that could be drawn.
 
 use std::task::Poll;
@@ -8,8 +8,8 @@ use std::time::Instant;
 use bevy_app::{App, Last};
 use bevy_ecs::prelude::*;
 use bevy_math::UVec2;
-use sf_save_bevy::{Picture, SavePictures, SaveSystems};
-use sf_view_picture_bevy::{ViewPicturePlugin, ViewPictures};
+use ol_save_bevy::{Picture, SavePictures, SaveSystems};
+use ol_view_picture_bevy::{ViewPicturePlugin, ViewPictures};
 
 /// The question being worked on.
 #[derive(Clone, Copy)]
@@ -22,7 +22,7 @@ struct Open {
 #[derive(Resource, Default)]
 struct Capture(Option<Open>);
 
-/// After `SfSavePlugin` and the renderer. Without a renderer no save waits for a picture.
+/// After `OlSavePlugin` and the renderer. Without a renderer no save waits for a picture.
 pub(crate) fn add(app: &mut App) {
     app.add_plugins(ViewPicturePlugin).init_resource::<Capture>();
     let renders = app.world().resource::<ViewPictures>().available();
@@ -63,15 +63,15 @@ mod tests {
     use std::path::{Path, PathBuf};
     use std::time::Duration;
 
-    use sf_save_bevy::sf_save::{Limits, StdFs};
-    use sf_save_bevy::{SaveConfig, SaveDone, SaveRequest, SfSavePlugin, read_picture};
-    use sf_view_picture_bevy::ViewPicture;
+    use ol_save_bevy::ol_save::{Limits, StdFs};
+    use ol_save_bevy::{SaveConfig, SaveDone, SaveRequest, OlSavePlugin, read_picture};
+    use ol_view_picture_bevy::ViewPicture;
 
     use super::*;
 
     fn app(root: &Path) -> App {
         let mut app = App::new();
-        app.add_plugins(SfSavePlugin { config: SaveConfig { root: root.to_owned(), background: false, ..SaveConfig::default() } });
+        app.add_plugins(OlSavePlugin { config: SaveConfig { root: root.to_owned(), background: false, ..SaveConfig::default() } });
         add(&mut app);
         app.update();
         let mut saves = app.world_mut().resource_mut::<SavePictures>();

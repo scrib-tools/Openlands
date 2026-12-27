@@ -4,9 +4,9 @@
 //! test [`DialogueRules::accepts`] stay on [`MwDialogueRules`], which is also the test oracle:
 //! the picks equal its first-accepted scan plus `fallback` (`tests_rules.rs`, DQ-3 trace).
 
-use sf_records::RecordId;
-use sf_rpg::rules::{Concept, DialogueTick, NoMemory, QueryCtx};
-use sf_rpg::{ConversationCtx, DialogueDb, DialogueRules, TopicKind, options};
+use ol_records::RecordId;
+use ol_rpg::rules::{Concept, DialogueTick, NoMemory, QueryCtx};
+use ol_rpg::{ConversationCtx, DialogueDb, DialogueRules, TopicKind, options};
 use tes3::esp::FilterFunction;
 
 use crate::db::MwDialogue;

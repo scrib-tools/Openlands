@@ -20,25 +20,25 @@ use mw_walkers_bevy::directive_drive::DirectiveDrive;
 use mw_walkers_bevy::follow_doors::travel_company;
 use mw_walkers_bevy::poses::{ActorPoseHook, ResidentActors};
 use mw_walkers_bevy::walkers::{ActionDriven, ActorSpace};
-use sf_ai::{CombatConfig, DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, HostileReason, PerceptClock, PerceptTarget};
-use sf_ai_bevy::{AiActor, AiAwareness, AiCombat, AiDirectives, AiFleeRequest, AiFlight, AiFlightConfig, AiHostilities, AiWalks};
-use sf_character::OutfitKey;
-use sf_character_bevy::{Character, CharacterBody, CharacterPlacement, OutfitCacheKey, SmoothBodies};
-use sf_combat_bevy::Combatant;
-use sf_combat_bevy::npc::NpcEngage;
-use sf_controller_bevy::{MoveIntent, Mover};
-use sf_coords::WorldTransform;
-use sf_nav::{GridBackend, GridCell, GridConfig, PolyFlags, QueryFilter};
-use sf_nav_bevy::{NavCorridor, NavCorridorPlugin, NavMeshes, NavPlugin, NavQueryPlugin};
-use sf_records::RecordId;
-use sf_stats_bevy::Stats;
-use sf_stats_bevy::sf_stats::{ActorKey, StatOwner};
-use sf_world::{
+use ol_ai::{CombatConfig, DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, HostileReason, PerceptClock, PerceptTarget};
+use ol_ai_bevy::{AiActor, AiAwareness, AiCombat, AiDirectives, AiFleeRequest, AiFlight, AiFlightConfig, AiHostilities, AiWalks};
+use ol_character::OutfitKey;
+use ol_character_bevy::{Character, CharacterBody, CharacterPlacement, OutfitCacheKey, SmoothBodies};
+use ol_combat_bevy::Combatant;
+use ol_combat_bevy::npc::NpcEngage;
+use ol_controller_bevy::{MoveIntent, Mover};
+use ol_coords::WorldTransform;
+use ol_nav::{GridBackend, GridCell, GridConfig, PolyFlags, QueryFilter};
+use ol_nav_bevy::{NavCorridor, NavCorridorPlugin, NavMeshes, NavPlugin, NavQueryPlugin};
+use ol_records::RecordId;
+use ol_stats_bevy::Stats;
+use ol_stats_bevy::ol_stats::{ActorKey, StatOwner};
+use ol_world::{
     IndexParams, IndexedPlacement, Location, MemoryIndex, Partition, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef,
     RingConfig, RingRadii, SchedulerConfig, WorldspaceId,
 };
-use sf_world_bevy::big_space::prelude::FloatingOrigin;
-use sf_world_bevy::{
+use ol_world_bevy::big_space::prelude::FloatingOrigin;
+use ol_world_bevy::{
     ActiveWorldspace, FadeTransition, PlacementSpawner, PlacementSpawners, SpawnCx, StartTravel, Streaming, StreamingAnchor, StreamingConfig,
     StreamingSystems, TravelArrived, WorldIndexSource, WorldStreamingPlugin, WorldspaceRegistry, to_grid,
 };
@@ -145,9 +145,9 @@ fn index_of(ws: WorldspaceId, people: &[(PlacementId, WorldPos)], index: &mut Me
             flags: PlacementFlags::empty(),
         })
         .collect();
-    let (pages, _) = sf_world::build_pages(&params, placements, &|_| None);
-    let directory = sf_world::build_directory(ws, &params, &pages);
-    index.insert(&sf_world::WorldIndex { directory, pages, stats: sf_world::IndexStats::default() });
+    let (pages, _) = ol_world::build_pages(&params, placements, &|_| None);
+    let directory = ol_world::build_directory(ws, &params, &pages);
+    index.insert(&ol_world::WorldIndex { directory, pages, stats: ol_world::IndexStats::default() });
 }
 
 /// Where a fighter stood last: `attach` builds its walker there once it is none any more.

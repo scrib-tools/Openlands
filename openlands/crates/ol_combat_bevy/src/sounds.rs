@@ -1,11 +1,11 @@
 //! When a swing is heard (`docs/specs/combat-hit-feel.md` "Sounds"): one [`SwingCue`] per blade of a move, shortly before it can hit
-//! ([`sf_combat::sounds::SoundTuning::heard`]), whether it will land or not. A swing broken off before that moment is never heard.
+//! ([`ol_combat::sounds::SoundTuning::heard`]), whether it will land or not. A swing broken off before that moment is never heard.
 //! Presentation: it only reads the fight, and no camera is asked.
 
 use bevy_ecs::prelude::*;
-use sf_action_bevy::ActionCharacter;
-use sf_combat::HitSource;
-use sf_combat::sounds::SoundTuning;
+use ol_action_bevy::ActionCharacter;
+use ol_combat::HitSource;
+use ol_combat::sounds::SoundTuning;
 
 use crate::{CombatData, Combatant};
 

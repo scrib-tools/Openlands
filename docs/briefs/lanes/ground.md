@@ -4,5 +4,5 @@
 
 # Lane `ground`: the ground remembers
 Goal: Feet leave prints of their own shape, moss grows where it is damp, rain runs over the picture and dries, plants bend.
-Read: rows `foot-shapes`, `moss`, `screen-rain` of `NEXT.md`, `superfargoth/docs/specs/surface-weather.md`, `groundcover.md`, `terrain.md`, `docs/ledger/terrain.md`. `fall-leaves` belongs to `playtest`.
+Read: rows `foot-shapes`, `moss`, `screen-rain` of `NEXT.md`, `openlands/docs/specs/surface-weather.md`, `groundcover.md`, `terrain.md`, `docs/ledger/terrain.md`. `fall-leaves` belongs to `playtest`.
 Rows: `foot-shapes` - `moss` - `screen-rain` - `ground-snow` (deep snow you sink into, SW-5 to SW-8).

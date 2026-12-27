@@ -1,6 +1,6 @@
 // Froxel volumetric fog (weather.md "Fog", F3): the uniform, the slice
 // distribution and the volume lookup, shared by the inject and integrate
-// compute passes and the composite. CPU twin: `sf_atmos::froxel` (change
+// compute passes and the composite. CPU twin: `ol_atmos::froxel` (change
 // both together). Froxels are screen tiles × exponential slices of distance
 // along the view ray (not view z), so a pixel's slice is a function of its
 // own distance.
@@ -16,7 +16,7 @@ struct FogLight {
     color: vec4<f32>,
 };
 
-// Keep in step with `sf_atmos::MAX_FOG_LIGHTS`.
+// Keep in step with `ol_atmos::MAX_FOG_LIGHTS`.
 const MAX_FOG_LIGHTS: u32 = 32u;
 
 // Field order is the layout: it matches `FroxelUniform` (render.rs).
@@ -45,23 +45,23 @@ struct Froxels {
     n_lights: u32,
     // The terrain's shadow-height map: (min x, min z, 1 / extent, base y); z 0: none.
     far_map: vec4<f32>,
-    // This frame's sample offset inside each froxel, 0..1 (`sf_atmos::froxel::frame_jitter`).
+    // This frame's sample offset inside each froxel, 0..1 (`ol_atmos::froxel::frame_jitter`).
     jitter: vec3<f32>,
     // 1: the froxels run; 0: the analytic layers fog everything.
     enabled: u32,
     // The shadowed directional light the cloud and far maps were made for.
     shadow_light: vec3<f32>,
     // Bit 0: per-froxel sample rotation, history read at the froxel centre
-    // (`sf_atmos::FroxelJitter::PerFroxel`; clear: `jitter` as is). Bit 1: the
+    // (`ol_atmos::FroxelJitter::PerFroxel`; clear: `jitter` as is). Bit 1: the
     // history is clipped to the neighbourhood (`FroxelSettings::clamp`).
     flags: u32,
-    // The terrain far shadow's rule (`sf_atmos_bevy::FarShadowShape`, the `sky.far_shadow.*`
+    // The terrain far shadow's rule (`ol_atmos_bevy::FarShadowShape`, the `sky.far_shadow.*`
     // tunables): penumbra per meter of occluder distance, its floor (m), bias (m), bias per meter
     // of view distance.
     far_vis: vec4<f32>,
     // Where the far shadow starts fading to lit (fraction of the map's half extent).
     far_fade: f32,
-    // This frame's exposure over the one the history volume was stored at (`sf_atmos::StoredExposure`).
+    // This frame's exposure over the one the history volume was stored at (`ol_atmos::StoredExposure`).
     history_exposure: f32,
     fog: Fog,
     lights: array<FogLight, MAX_FOG_LIGHTS>,
@@ -101,7 +101,7 @@ fn froxel_fog(fx: Froxels, volume: texture_3d<f32>, samp: sampler, uv: vec2<f32>
 // A cloud (premultiplied radiance; a transmittance) inside the fog column: `full` is the fog to the
 // surface behind it, `front` the fog to the cloud (`full` itself: the whole column in front of it).
 // The composite draws it over opaque pixels, the translucent media pass writes it for blended ones.
-// CPU twin: `sf_atmos::fog::compose_fog_split`.
+// CPU twin: `ol_atmos::fog::compose_fog_split`.
 fn cloud_in_fog(full: vec4<f32>, front: vec4<f32>, cloud: vec4<f32>) -> vec4<f32> {
     let behind = max(full.rgb - front.rgb, vec3(0.0));
     return vec4(front.rgb + front.a * cloud.rgb + cloud.a * behind, cloud.a * full.a);
@@ -114,7 +114,7 @@ fn cloud_in_fog(full: vec4<f32>, front: vec4<f32>, cloud: vec4<f32>) -> vec4<f32
 // radiance (albedo × lights × exposure). The composite fogs opaque pixels with it, the translucent
 // media pass (`translucent_media.wesl`) fills its volume with it. `valley`: the valley fog's optical
 // depth volume (`valley_march.wesl`), read under the same light. CPU twin:
-// `sf_atmos::translucent::fog_column`.
+// `ol_atmos::translucent::fog_column`.
 fn fog_column(fx: Froxels, volume: texture_3d<f32>, samp: sampler, valley: texture_3d<f32>, uv: vec2<f32>, fog: Fog, h_cam: f32, mu: f32, ratio: f32, src: vec3<f32>, dist: f32) -> vec4<f32> {
     var front = vec4(0.0, 0.0, 0.0, 1.0);
     var start = 0.0;

@@ -3,8 +3,8 @@
 use std::sync::Arc;
 
 use glam::Vec3;
-use sf_character::HumanoidBone;
-use sf_model::SkinVertex;
+use ol_character::HumanoidBone;
+use ol_model::SkinVertex;
 
 use crate::faces::Picture;
 use crate::{Corner, HumanModel, Joint, JointMap, Surface};

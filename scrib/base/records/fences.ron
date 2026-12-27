@@ -1,4 +1,4 @@
-// Who buys stolen goods (`sf.crime.fence`; superfargoth crime.md "Fences and stolen goods in services").
+// Who buys stolen goods (`sf.crime.fence`; openlands crime.md "Fences and stolen goods in services").
 //
 // A SUGGESTION, OFF IN THE GAME: nothing here counts while `crime.fence.enabled` is off, and it is off by default. The
 // owner decided (Q5, 2026-11-26) that Morrowind has no fences unless a mod adds them.

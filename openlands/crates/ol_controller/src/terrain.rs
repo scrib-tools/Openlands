@@ -1,9 +1,9 @@
-//! [`HeightSurface`] over `sf_terrain`'s CPU height queries (terrain.md:
+//! [`HeightSurface`] over `ol_terrain`'s CPU height queries (terrain.md:
 //! base + persistent edits, finest resident level).
 
 use glam::Vec3;
-use sf_coords::WorldPos;
-use sf_terrain::{TerrainHeights, WorldRay};
+use ol_coords::WorldPos;
+use ol_terrain::{TerrainHeights, WorldRay};
 
 use crate::probe::{HeightSurface, SurfaceId};
 

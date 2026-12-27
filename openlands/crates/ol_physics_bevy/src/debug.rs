@@ -6,9 +6,9 @@ use bevy_ecs::prelude::*;
 use bevy_gizmos::prelude::Gizmos;
 use bevy_math::Vec3;
 use bevy_time::{Fixed, Time};
-use sf_coords::WorldPos;
-use sf_physics::Layer;
-use sf_world_bevy::WorldOrigin;
+use ol_coords::WorldPos;
+use ol_physics::Layer;
+use ol_world_bevy::WorldOrigin;
 
 use crate::{Physics, PhysicsFocus, PhysicsSystems};
 

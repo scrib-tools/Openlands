@@ -12,9 +12,9 @@ use mw_rpg_bevy::dialogue::Rpg;
 use mw_rpg_bevy::inventory::ItemRecords;
 use mw_rpg_bevy::item_use::UseItemRequest;
 use mw_rpg_bevy::self_repair::{RepairSession, bench};
-use sf_records::{RecordDb, RecordFormat, RecordId};
-use sf_rpg::PlayerId;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_records::{RecordDb, RecordFormat, RecordId};
+use ol_rpg::PlayerId;
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 use tes3::esp::RepairItem;
 
 use super::alchemy_lab_tests::on_in_the_scene;
@@ -24,7 +24,7 @@ const LEVEL: &str = "self-repair";
 const SWITCH: &str = "self_repair.enabled";
 const HAMMER: &str = "hammer_repair";
 
-fn level() -> sf_level::Level {
+fn level() -> ol_level::Level {
     crate::level::find(LEVEL).expect("the repair room loads").1
 }
 
@@ -42,11 +42,11 @@ fn the_repair_room_loads_and_the_scene_switches_it_on() {
     assert_eq!(kit.checks.iter().map(|c| c.id.as_str()).collect::<Vec<_>>(), ["SR-1"]);
 
     let mut db = RecordDb::new();
-    sf_ui_inventory::register_kinds(&mut db).unwrap();
+    ol_ui_inventory::register_kinds(&mut db).unwrap();
     let src = db.add_source("base", &[]);
     // Its patches of the framework's rows find nothing here; the rows it defines are read.
-    let _ = sf_records::apply_record_file(&mut db, src, &mw_base::GAME.text("records/inventory.ron"), RecordFormat::Ron).unwrap();
-    let mut data = sf_ui_inventory::InventoryData::from_db(&db);
+    let _ = ol_records::apply_record_file(&mut db, src, &mw_base::GAME.text("records/inventory.ron"), RecordFormat::Ron).unwrap();
+    let mut data = ol_ui_inventory::InventoryData::from_db(&db);
     let on = on();
     data.offer(|name| on && name == SWITCH);
     let tools = &data.categories.iter().find(|(id, _)| id.as_str() == "repair").expect("the hammers' row").1;

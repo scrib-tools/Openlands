@@ -1,6 +1,6 @@
 //! `shaders/particles.wesl` without a GPU or a picture (CONTRIBUTING "Tests and visual
 //! checks"): linked by `wesl` with each preset's shader defs against the vendored `bevy_pbr`,
-//! as Bevy's shader cache does, and validated by naga (the `sf_surface_bevy` shader-test
+//! as Bevy's shader cache does, and validated by naga (the `ol_surface_bevy` shader-test
 //! pattern). Checks that the volume lighting reuses Bevy's light path: the sun carries the
 //! atmosphere's transmittance exactly when the atmosphere is on, the clustered lights are
 //! summed, the environment map counts when present, and the cascades are sampled.
@@ -35,10 +35,10 @@ struct Files;
 impl Files {
     fn root(package: &str) -> Option<PathBuf> {
         let crate_dir = PathBuf::from(CRATE);
-        let superfargoth = crate_dir.join("../../../superfargoth");
+        let openlands = crate_dir.join("../../../openlands");
         match package {
-            "bevy_pbr" | "bevy_render" | "bevy_core_pipeline" => Some(superfargoth.join("vendor").join(package).join("src")),
-            "sf_render_order_bevy" => Some(superfargoth.join("crates").join(package).join("src")),
+            "bevy_pbr" | "bevy_render" | "bevy_core_pipeline" => Some(openlands.join("vendor").join(package).join("src")),
+            "ol_render_order_bevy" => Some(openlands.join("crates").join(package).join("src")),
             "mw_assets" => Some(crate_dir.join("src")),
             _ => None,
         }

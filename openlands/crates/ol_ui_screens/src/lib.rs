@@ -1,31 +1,31 @@
 //! Stock game screens (ui.md "Screens", ROADMAP 2.2 U3-U5): the Bevy side of the Bevy-free
 //! view-models, built from a small widget kit with CSS class names on every part.
 //!
-//! - [`widgets`]: parts (`Name` + [`sf_ui_bevy::UiPart`] + [`sf_ui_css::UiClass`]), buttons,
+//! - [`widgets`]: parts (`Name` + [`ol_ui_bevy::UiPart`] + [`ol_ui_css::UiClass`]), buttons,
 //!   panels, value bars, fallback colours ([`ScreenColors`]); fixed strings in
 //!   [`ScreenLabels`].
 //! - [`keyed`]: [`KeyedChildren`], keyed reconciliation of a view-model's rows into child
 //!   entities: add, remove and reorder without rebuilding the rest.
-//! - [`dialogue`]: the dialogue window over `sf_rpg_ui::DialogueView`: scrollback with
+//! - [`dialogue`]: the dialogue window over `ol_rpg_ui::DialogueView`: scrollback with
 //!   clickable topic links (span picking, plus the gamepad link cursor), topic list, choices,
 //!   goodbye. Requests go out as [`DialogueRequestEvent`]s for the host.
-//! - [`journal`]: the journal over `sf_rpg_ui::JournalScreen`: the book (pages measured on
-//!   Bevy's own text layout, drawn like `sf_ui_bevy`'s book reader), quest and topic indexes.
-//! - [`inventory`]: the inventory over `sf_ui_inventory`: virtual icon grid, drag and drop,
+//! - [`journal`]: the journal over `ol_rpg_ui::JournalScreen`: the book (pages measured on
+//!   Bevy's own text layout, drawn like `ol_ui_bevy`'s book reader), quest and topic indexes.
+//! - [`inventory`]: the inventory over `ol_ui_inventory`: virtual icon grid, drag and drop,
 //!   the split dialog and tooltips with compare-with-equipped. Intents go out as
 //!   [`InventoryEvent`]s.
 //! - [`container`]: the container (loot) window: the container's and the player's views side
 //!   by side on the inventory's grid parts; move a stack (whole, or how many), take all.
 //!   Intents go out as [`ContainerEvent`]s.
-//! - [`trade`]: the trade (barter) screen over `sf_rpg_ui::TradeView`: provider and player
+//! - [`trade`]: the trade (barter) screen over `ol_rpg_ui::TradeView`: provider and player
 //!   panes as lists with a price column, the deal bar between them (staged lines, totals,
 //!   purses, the balance with the haggle stepper, Accept, Cancel), count dialog, drag.
 //!   Requests go out as [`ServiceScreenEvent`]s.
-//! - [`service_list`]: the service list over `sf_rpg_ui::ServiceListView` (training,
+//! - [`service_list`]: the service list over `ol_rpg_ui::ServiceListView` (training,
 //!   travel, spells, repair): priced rows, disabled rows with their reason, "are you sure?"
 //!   for lasting purchases, a host-driven progress bar. Requests go out as
 //!   [`ServiceScreenEvent`]s too; strings and label keys come from [`ServiceLabels`].
-//! - [`keybinds`]: the keybinds screen over `sf_ui_bevy::UiKeymap`: capture flow, conflict
+//! - [`keybinds`]: the keybinds screen over `ol_ui_bevy::UiKeymap`: capture flow, conflict
 //!   question, glyphs for the last-used pad.
 //! - [`saveload`]: the save/load screen over an app-filled [`SaveLoadModel`]: saves newest
 //!   first, new save, overwrite and delete with a confirmation. Choices go out as
@@ -39,7 +39,7 @@
 //!   choices go out as [`RestScreenEvent`]s.
 //! - [`level_up_screen`]: the level-up screen over an app-filled [`LevelUpScreenModel`] (rows to pick, Confirm, what each does);
 //!   the picks go out as a [`LevelUpScreenEvent`].
-//! - [`map_screen`]: a full-screen map over `sf_map`'s view: baked tiles, the player's arrow, one target, names.
+//! - [`map_screen`]: a full-screen map over `ol_map`'s view: baked tiles, the player's arrow, one target, names.
 //! - [`sheet_screen`]: the window of rows (character, magic) over an app-filled [`SheetScreenModel`] (columns of sections of rows).
 //! - [`list_screen`]: a list and what is chosen in it (magic, repairing) over an app-filled [`ListScreenModel`].
 //! - [`chargen_screen`]: character creation, a tab per step over an app-filled [`ChargenScreenModel`].
@@ -151,8 +151,8 @@ use bevy_ecs::prelude::*;
 use bevy_ecs::schedule::{ScheduleConfigs, SystemCondition};
 use bevy_ecs::system::ScheduleSystem;
 use open::{Moved, New, Open, Told};
-use sf_ui_bevy::{GamepadFamily, InputMode, InterfaceLimits, ScreenStackRes, UiKeymap, UiScreenRoot, UiSettings, UiSystems, UiTextSystems};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_ui_bevy::{GamepadFamily, InputMode, InterfaceLimits, ScreenStackRes, UiKeymap, UiScreenRoot, UiSettings, UiSystems, UiTextSystems};
+use ol_tunables_bevy::TunablesAppExt;
 
 pub use carry::CarryView;
 pub use chargen_screen::{
@@ -247,11 +247,11 @@ pub enum ScreenSystems {
 }
 
 /// The stock screens (not the journal, which needs the game's [`JournalSource`]: add
-/// [`JournalUiPlugin`] for it). Needs `SfUiPlugin` and `UiTextPlugin`; the creation screen's text field needs Bevy's
+/// [`JournalUiPlugin`] for it). Needs `OlUiPlugin` and `UiTextPlugin`; the creation screen's text field needs Bevy's
 /// `TextInputPlugin` (in `DefaultPlugins`; it needs windows).
-pub struct SfScreensPlugin;
+pub struct OlScreensPlugin;
 
-impl Plugin for SfScreensPlugin {
+impl Plugin for OlScreensPlugin {
     #[allow(clippy::too_many_lines, reason = "one flat registration list: resources, observers, systems per screen")]
     fn build(&self, app: &mut App) {
         if !app.is_plugin_added::<bevy_ui_widgets::ScrollAreaPlugin>() {
@@ -266,10 +266,10 @@ impl Plugin for SfScreensPlugin {
         }
         hud_edit::add_tuning(app);
         app.init_resource::<UiSettings>().init_resource::<InterfaceLimits>();
-        let _ = app.add_tunable(&sf_ui::TEXT_SIZE).bind_resource(|s: &mut UiSettings, v| s.text_scale = v);
-        let _ = app.add_tunable(&sf_ui::INTERFACE_SIZE).bind_resource(|s: &mut UiSettings, v| s.interface_scale = v);
-        let _ = app.add_tunable(&sf_ui::INTERFACE_MIN_WIDTH).bind_resource(|l: &mut InterfaceLimits, v| l.min_width = v);
-        let _ = app.add_tunable(&sf_ui::INTERFACE_MIN_HEIGHT).bind_resource(|l: &mut InterfaceLimits, v| l.min_height = v);
+        let _ = app.add_tunable(&ol_ui::TEXT_SIZE).bind_resource(|s: &mut UiSettings, v| s.text_scale = v);
+        let _ = app.add_tunable(&ol_ui::INTERFACE_SIZE).bind_resource(|s: &mut UiSettings, v| s.interface_scale = v);
+        let _ = app.add_tunable(&ol_ui::INTERFACE_MIN_WIDTH).bind_resource(|l: &mut InterfaceLimits, v| l.min_width = v);
+        let _ = app.add_tunable(&ol_ui::INTERFACE_MIN_HEIGHT).bind_resource(|l: &mut InterfaceLimits, v| l.min_height = v);
         app.init_resource::<ScreenColors>()
             .init_resource::<ScreenLabels>()
             .init_resource::<LegendShown>()
@@ -278,13 +278,13 @@ impl Plugin for SfScreensPlugin {
             .init_resource::<ServiceLabels>()
             .init_resource::<SetupLabels>()
             .init_resource::<StartLabels>()
-            .init_resource::<sf_ui_bevy::HudLayout>()
+            .init_resource::<ol_ui_bevy::HudLayout>()
             .init_resource::<talk_layout::TalkLayouts>()
-            .register_tunables(&[&sf_rpg_ui::LAYOUT])
-            .register_tunables(sf_ui::typing::TYPING_TUNABLES)
+            .register_tunables(&[&ol_rpg_ui::LAYOUT])
+            .register_tunables(ol_ui::typing::TYPING_TUNABLES)
             .init_resource::<TypeKeys>()
-            .init_resource::<sf_ui_bevy::UiPadTyping>()
-            .add_message::<sf_ui_bevy::UiTypeText>()
+            .init_resource::<ol_ui_bevy::UiPadTyping>()
+            .add_message::<ol_ui_bevy::UiTypeText>()
             .add_observer(type_screen::on_type_key)
             .add_message::<DialogueRequestEvent>()
             .add_message::<InventoryEvent>()
@@ -305,7 +305,7 @@ impl Plugin for SfScreensPlugin {
             .add_message::<ServiceScreenEvent>()
             .add_message::<SetupScreenEvent>()
             .add_message::<StartPageEvent>()
-            .add_message::<sf_ui_bevy::FileDragAndDrop>()
+            .add_message::<ol_ui_bevy::FileDragAndDrop>()
             .add_message::<SheetRowChosen>()
             .add_message::<SheetTyped>()
             .add_message::<ListRowChosen>()
@@ -405,9 +405,9 @@ impl Plugin for SfScreensPlugin {
             .add_observer(trade::on_trade_removed)
             .add_observer(service_list::on_service_part)
             .add_observer(service_list::on_service_row_over)
-            .add_message::<sf_ui_bevy::motion::UiFeelEvent>()
-            .add_systems(PreUpdate, stock_words::localize.run_if(resource_exists_and_changed::<sf_ui_bevy::UiLocalizer>))
-            .configure_sets(Update, sf_ui_bevy::motion::UiMotionSystems.after(ScreenSystems::Sync))
+            .add_message::<ol_ui_bevy::motion::UiFeelEvent>()
+            .add_systems(PreUpdate, stock_words::localize.run_if(resource_exists_and_changed::<ol_ui_bevy::UiLocalizer>))
+            .configure_sets(Update, ol_ui_bevy::motion::UiMotionSystems.after(ScreenSystems::Sync))
             .configure_sets(
                 Update,
                 (
@@ -472,7 +472,7 @@ impl Plugin for SfScreensPlugin {
                     chargen_screen::chargen_screen_input.in_set(Told::Chargen),
                     (
                         chargen_windows::chargen_windows_input.in_set(Told::ChargenWindows),
-                        chargen_figure::turn_by_stick.run_if(on_message::<sf_ui_bevy::UiScrollEvent>).in_set(Open::ChargenWindows),
+                        chargen_figure::turn_by_stick.run_if(on_message::<ol_ui_bevy::UiScrollEvent>).in_set(Open::ChargenWindows),
                     )
                         .chain(),
                     craft_screen::craft_screen_input.in_set(Told::Craft),
@@ -480,35 +480,35 @@ impl Plugin for SfScreensPlugin {
                     (
                         sweet_spot_screen::sweet_spot_input.in_set(Told::SweetSpot),
                         type_screen::type_screen_input.in_set(Told::Type),
-                        type_screen::open_type_screen.run_if(on_message::<sf_ui_bevy::UiTypeText>),
+                        type_screen::open_type_screen.run_if(on_message::<ol_ui_bevy::UiTypeText>),
                         list_screen::list_screen_input.in_set(Told::List),
                         main_menu::main_menu_input.in_set(Told::MainMenu),
                         options::options_input.in_set(Told::Options),
                         hud_edit::hud_edit_input.in_set(Told::HudEdit),
                         setup_screen::setup_screen_input.in_set(Told::Setup),
                         start_page_view::start_page_input.in_set(Told::Start),
-                        stick_scroll::scroll_by_stick.run_if(on_message::<sf_ui_bevy::UiScrollEvent>),
+                        stick_scroll::scroll_by_stick.run_if(on_message::<ol_ui_bevy::UiScrollEvent>),
                     ),
                 )
                     .in_set(ScreenSystems::Input),
             )
             .add_systems(Update, (
-                    type_screen::follow_choice.run_if(resource_exists_and_changed::<sf_tunables_bevy::Tunables>),
+                    type_screen::follow_choice.run_if(resource_exists_and_changed::<ol_tunables_bevy::Tunables>),
                     type_screen::offer.after(type_screen::follow_choice).run_if(
                         resource_changed::<TypeKeys>
-                            .or_else(resource_exists_and_changed::<sf_ui_bevy::UiSettingsStore>)
-                            .or_else(resource_exists_and_changed::<sf_ui_bevy::UiLocalizer>),
+                            .or_else(resource_exists_and_changed::<ol_ui_bevy::UiSettingsStore>)
+                            .or_else(resource_exists_and_changed::<ol_ui_bevy::UiLocalizer>),
                     ),
                     hud_layouts::offer_layouts.run_if(
-                        resource_changed::<sf_ui_bevy::HudLayout>
-                            .or_else(resource_exists_and_changed::<sf_ui_bevy::UiSettingsStore>)
-                            .or_else(resource_exists_and_changed::<sf_ui_bevy::UiLocalizer>),
+                        resource_changed::<ol_ui_bevy::HudLayout>
+                            .or_else(resource_exists_and_changed::<ol_ui_bevy::UiSettingsStore>)
+                            .or_else(resource_exists_and_changed::<ol_ui_bevy::UiLocalizer>),
                     ),
-                    talk_layout::follow_choice.run_if(resource_exists_and_changed::<sf_tunables_bevy::Tunables>),
+                    talk_layout::follow_choice.run_if(resource_exists_and_changed::<ol_tunables_bevy::Tunables>),
                     talk_layout::offer.after(talk_layout::follow_choice).run_if(
                         resource_changed::<talk_layout::TalkLayouts>
-                            .or_else(resource_exists_and_changed::<sf_ui_bevy::UiSettingsStore>)
-                            .or_else(resource_exists_and_changed::<sf_ui_bevy::UiLocalizer>),
+                            .or_else(resource_exists_and_changed::<ol_ui_bevy::UiSettingsStore>)
+                            .or_else(resource_exists_and_changed::<ol_ui_bevy::UiLocalizer>),
                     ),
                     inventory::follow_text_size.run_if(resource_changed::<UiSettings>.or_else(resource_changed::<InventoryGridStyle>)),
                 )
@@ -521,13 +521,13 @@ impl Plugin for SfScreensPlugin {
                 Update,
                 (feel::tell_moves.run_if(feel::moved), feel::tell_opened.run_if(any_match_filter::<Added<ScreenBody>>))
                     .after(ScreenSystems::Sync)
-                    .before(sf_ui_bevy::motion::UiMotionSystems),
+                    .before(ol_ui_bevy::motion::UiMotionSystems),
             )
             // The stack as it stands after every Update system. Not in PostUpdate: a node that comes after the sheet was applied and before the
             // frame ends has no computed style yet, and bevy_flair asserts that it has.
             .add_systems(Last, legend::sync_legend)
             // After the motions have moved the page coming in: the page going out is placed from it.
-            .add_systems(Update, slide::advance_leaving.after(sf_ui_bevy::motion::UiMotionSystems).run_if(slide::leaves).in_set(Open::Inventory))
+            .add_systems(Update, slide::advance_leaving.after(ol_ui_bevy::motion::UiMotionSystems).run_if(slide::leaves).in_set(Open::Inventory))
             .add_systems(
                 Update,
                 (
@@ -583,9 +583,9 @@ fn hud_systems() -> ScheduleConfigs<ScheduleSystem> {
         .or_else(resource_changed_or_removed::<GamepadFamily>)
         .or_else(open::key_pressed);
     let new = any_match_filter::<Added<hud::HudParts>>;
-    let words = resource_exists_and_changed::<sf_ui_bevy::UiLocalizer>;
+    let words = resource_exists_and_changed::<ol_ui_bevy::UiLocalizer>;
     (
-        hud_shown::sync_shown_parts.run_if(resource_changed::<sf_ui_bevy::HudLayout>.or_else(words).or_else(new)),
+        hud_shown::sync_shown_parts.run_if(resource_changed::<ol_ui_bevy::HudLayout>.or_else(words).or_else(new)),
         hud::sync_hud.run_if(resource_changed_or_removed::<HudView>.or_else(hud::to_fill).or_else(glyphs)),
         hud::sync_hud_marks.run_if(resource_changed_or_removed::<HudMarks>.or_else(hud::marks_to_fill)),
         hud::sync_reticle.run_if(resource_changed_or_removed::<HudReticle>.or_else(new)),
@@ -609,11 +609,11 @@ pub(crate) fn screen_of(
     }
 }
 
-/// A part spawned without classes (`sf_ui_bevy`'s readers know no theme) gets its name as its class, as
+/// A part spawned without classes (`ol_ui_bevy`'s readers know no theme) gets its name as its class, as
 /// [`widgets::part`] gives.
-fn class_bare_parts(add: On<Add<sf_ui_bevy::UiPart>>, bare: Query<&sf_ui_bevy::UiPart, Without<sf_ui_css::UiClass>>, mut commands: Commands) {
+fn class_bare_parts(add: On<Add<ol_ui_bevy::UiPart>>, bare: Query<&ol_ui_bevy::UiPart, Without<ol_ui_css::UiClass>>, mut commands: Commands) {
     if let Ok(part) = bare.get(add.entity) {
-        commands.entity(add.entity).insert(sf_ui_css::UiClass::new(part.0));
+        commands.entity(add.entity).insert(ol_ui_css::UiClass::new(part.0));
     }
 }
 

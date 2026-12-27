@@ -18,12 +18,12 @@
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
 use mw_ui::message::{MessageArg, format_message};
-use sf_records::RecordId;
-use sf_rpg::{Holder, PlayerId, RpgEvent};
-use sf_rpg_ui::{DialogueView, fill};
-use sf_tunables_bevy::sf_tunables::{Def, Lifetime, Net, Scope, Source, def};
-use sf_ui_bevy::{ScreenOverPlay, ScreenStackRes, Subtitles, Toasts};
-use sf_ui_screens::{DialogueScreen, ScreenLabels};
+use ol_records::RecordId;
+use ol_rpg::{Holder, PlayerId, RpgEvent};
+use ol_rpg_ui::{DialogueView, fill};
+use ol_tunables_bevy::ol_tunables::{Def, Lifetime, Net, Scope, Source, def};
+use ol_ui_bevy::{ScreenOverPlay, ScreenStackRes, Subtitles, Toasts};
+use ol_ui_screens::{DialogueScreen, ScreenLabels};
 
 use super::{ActiveTalk, Rpg, gmst_text};
 use crate::inventory_ui::item_info;

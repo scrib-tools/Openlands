@@ -1,6 +1,6 @@
 // Cloud model shared by every cloud pass: the uniform, the Nubis density
 // math and the lighting terms. The density functions are the GPU twin of
-// `sf_atmos::density` (change both together).
+// `ol_atmos::density` (change both together).
 //
 // Provenance: density, phase, multiple scattering and Beer-powder are ported
 // from the owner's Megalophobia (`cloud_density.wgsl`, `cloud_deck.wgsl`),
@@ -39,7 +39,7 @@ struct Clouds {
     ms_falloff: f32,
     far: f32,
     shadow_strength: f32,
-    // The shadow map's mean, past its edge (`sf_atmos::CloudSettings::mean_shadow`).
+    // The shadow map's mean, past its edge (`ol_atmos::CloudSettings::mean_shadow`).
     shadow_mean: f32,
     min_steps: u32,
     max_steps: u32,
@@ -76,18 +76,18 @@ struct Clouds {
     shell_thickness: f32,
     cirrus_max: f32,
     far_weather: u32,
-    // The history (`sf_atmos::CloudTemporal`, WE-10 fix 1): fresh weight, variance-clip γ (0: min/max), STBN jitter.
+    // The history (`ol_atmos::CloudTemporal`, WE-10 fix 1): fresh weight, variance-clip γ (0: min/max), STBN jitter.
     history_weight: f32,
     clip_gamma: f32,
     blue_noise: u32,
     // 1: the trace classes a checkerboard block by its whole footprint and the resolve falls back to
     // same-population neighbours (S1, `CloudEdgeStable`); 0: the old window and raw sample.
     stable_edges: u32,
-    // 1: the trace keeps the clouds up to each texel's nearest surface too (`CloudNearEdges`, `sf_atmos::cloud_edges`).
+    // 1: the trace keeps the clouds up to each texel's nearest surface too (`CloudNearEdges`, `ol_atmos::cloud_edges`).
     near_edges: u32,
     // 1: fog and far weather split at the cloud's depth (WE12-FIX, `FogCloudSplit`); 0: the old order.
     cloud_fog: u32,
-    // The far storm's shape (CW-1, `sf_atmos::StormShape`): on, edge and noise (m), rain at sea level, band (m).
+    // The far storm's shape (CW-1, `ol_atmos::StormShape`): on, edge and noise (m), rain at sea level, band (m).
     storm_shape: u32,
     storm_edge_m: f32,
     storm_edge_noise_m: f32,
@@ -98,8 +98,8 @@ struct Clouds {
     glow_reach: vec4<f32>,
     // 1: the storm cloud shape (S3, `CumulonimbusShape`; `--off cbshape`: 0, the old profile).
     cb_shape: u32,
-    // Cloud density v2 (CL-2, `sf_atmos::density2`): 1 when `sky.clouds.noise.v2` is on and its
-    // textures are bound. Tiles (m, 16 384 / n), wrapped offsets (`sf_atmos::TileOffsets2`), the
+    // Cloud density v2 (CL-2, `ol_atmos::density2`): 1 when `sky.clouds.noise.v2` is on and its
+    // textures are bound. Tiles (m, 16 384 / n), wrapped offsets (`ol_atmos::TileOffsets2`), the
     // wind direction (lean), detail octave weights and the `Shape2` knobs.
     noise_v2: u32,
     shape2_tile: f32,
@@ -123,10 +123,10 @@ struct Clouds {
     // The v2 cloud shadow map (CL-2b): optical depth factor and samples through the layer.
     shadow_softness: f32,
     shadow2_steps: u32,
-    // The v2 footprint mips (CL-3, `sf_atmos::density2::footprint_lods`).
+    // The v2 footprint mips (CL-3, `ol_atmos::density2::footprint_lods`).
     lod_offsets: vec3<f32>,
     lod_base: f32,
-    // The v2 lighting (CL-4/5, `sf_atmos::Light2`): light march, in-scatter, ambient, powder, phase.
+    // The v2 lighting (CL-4/5, `ol_atmos::Light2`): light march, in-scatter, ambient, powder, phase.
     light2_steps: u32,
     light2_eroded: u32,
     light_step0: f32,
@@ -145,25 +145,25 @@ struct Clouds {
     sun_scale: f32,
     march_steps: u32,
     light_lod: u32,
-    // This frame's exposure over the one the colour history was stored at (`sf_atmos::StoredExposure`).
+    // This frame's exposure over the one the colour history was stored at (`ol_atmos::StoredExposure`).
     history_exposure: f32,
-    // Share of the key light the clouds and the far rain scatter (`sf_atmos::deck`): 1 unless the beam is open over a deck.
+    // Share of the key light the clouds and the far rain scatter (`ol_atmos::deck`): 1 unless the beam is open over a deck.
     deck_sun: f32,
-    // The genus table (CL-7, `sf_atmos::GenusTable`): 33 entries at type i/32: profile knots; (sharpness, wispiness,
+    // The genus table (CL-7, `ol_atmos::GenusTable`): 33 entries at type i/32: profile knots; (sharpness, wispiness,
     // erosion, top narrowing) multipliers; (variety, 0, 0, 0).
     genus_profile: array<vec4<f32>, 33>,
     genus_mult: array<vec4<f32>, 33>,
     genus_extra: array<vec4<f32>, 33>,
     // 1: the colour history is fetched with a Catmull-Rom filter where all 16 taps hold this texel's
-    // population (`sf_atmos::CloudTemporal::cubic_history`, WE-23); 0: bilinear only.
+    // population (`ol_atmos::CloudTemporal::cubic_history`, WE-23); 0: bilinear only.
     history_cubic: u32,
-    // The sculpted forms (`sf_atmos::forms`): slots of the atlas (0: off), cells per field tile, coverage to cells.
+    // The sculpted forms (`ol_atmos::forms`): slots of the atlas (0: off), cells per field tile, coverage to cells.
     form_slots: u32,
     form_cells: u32,
     form_fill: f32,
     // The sun on the forms, x the deck's.
     form_sun: f32,
-    // The forms the weather brings itself (`sf_atmos::OwnForms`): (slots as `genus_extra.w`, cells per field tile, the share of
+    // The forms the weather brings itself (`ol_atmos::OwnForms`): (slots as `genus_extra.w`, cells per field tile, the share of
     // the weather that has them while there is no weather map, 1 sheets + 2 along the wind); (carve, detail, stretch, the
     // wind's angle).
     form_own: vec4<f32>,
@@ -201,7 +201,7 @@ fn erode_density(d: f32, detail: f32, h: f32, erosion: f32) -> f32 {
     return remap(d, erode * erosion, 1.0, 0.0, 1.0);
 }
 
-// Storm cloud shape (S3, `cbshape`): `sf_atmos::density`'s `CB_*` and the
+// Storm cloud shape (S3, `cbshape`): `ol_atmos::density`'s `CB_*` and the
 // `*_shaped` functions. Gated by the local storm scalar `cb` (0: the old
 // functions, so calm decks never change).
 const CB_TOP_MIN: f32 = 0.35;
@@ -214,7 +214,7 @@ const CB_ANVIL_COVER: f32 = 0.6;
 const CB_RAG_H: f32 = 0.1;
 const CB_RAG_BOOST: f32 = 1.0;
 
-// `sf_atmos::shape_height`: the shape volume's vertical coordinate, world altitude in shape tiles in a storm.
+// `ol_atmos::shape_height`: the shape volume's vertical coordinate, world altitude in shape tiles in a storm.
 fn shape_height(h: f32, thickness: f32, shape_tile: f32, cb: f32) -> f32 {
     if cb <= 0.0 {
         return h;
@@ -226,7 +226,7 @@ fn anvil_lift(h: f32, cb: f32, anvil: f32) -> f32 {
     return cb * anvil * ramp(CB_ANVIL_LO, CB_ANVIL_LO + CB_ANVIL_RISE, h) * ramp(1.0, 0.92, h);
 }
 
-// `sf_atmos::storm_gradient`: the top follows coverage (domed cells), plus the anvil layer.
+// `ol_atmos::storm_gradient`: the top follows coverage (domed cells), plus the anvil layer.
 fn storm_gradient(h: f32, kind: f32, coverage: f32, cb: f32, anvil: f32) -> f32 {
     let top_h = 1.0 - cb * (1.0 - (CB_TOP_MIN + (1.0 - CB_TOP_MIN) * pow(saturate(coverage), CB_TOP_EXP)));
     let bottom = ramp(0.0, mix(0.07, 0.22, kind), h);
@@ -234,7 +234,7 @@ fn storm_gradient(h: f32, kind: f32, coverage: f32, cb: f32, anvil: f32) -> f32 
     return max(bottom * top, anvil_lift(h, cb, anvil));
 }
 
-// `sf_atmos::combine_density_shaped`: the storm profile, the anvil's lent
+// `ol_atmos::combine_density_shaped`: the storm profile, the anvil's lent
 // coverage and the Nubis anvil bias (Schneider 2017).
 fn combine_density_shaped(shape_r: f32, shape_g: f32, h: f32, kind: f32, coverage: f32, cb: f32, anvil: f32) -> f32 {
     if cb <= 0.0 {
@@ -246,7 +246,7 @@ fn combine_density_shaped(shape_r: f32, shape_g: f32, h: f32, kind: f32, coverag
     return remap(d, 1.0 - cov, 1.0, 0.0, 1.0) * cov;
 }
 
-// `sf_atmos::erode_density_shaped`: the ragged storm base.
+// `ol_atmos::erode_density_shaped`: the ragged storm base.
 fn erode_density_shaped(d: f32, detail: f32, h: f32, erosion: f32, cb: f32) -> f32 {
     if cb <= 0.0 {
         return erode_density(d, detail, h, erosion);
@@ -257,7 +257,7 @@ fn erode_density_shaped(d: f32, detail: f32, h: f32, erosion: f32, cb: f32) -> f
 }
 
 // Cloud density v2 (CL-2a, cloudscape 3bd765e1 `index.html` :392-437, :1124-1129, MIT): the
-// GPU twin of `sf_atmos::density2` (change both together). The genus knots are its `PROFILE_*`.
+// GPU twin of `ol_atmos::density2` (change both together). The genus knots are its `PROFILE_*`.
 fn cloud_profile(kind: f32) -> vec4<f32> {
     let st = vec4(0.0, 0.07, 0.12, 0.25);
     let sc = vec4(0.0, 0.12, 0.35, 0.55);
@@ -272,13 +272,13 @@ fn profile_gradient(h: f32, g: vec4<f32>) -> f32 {
     return ramp(g.x, g.y, h) * (1.0 - ramp(g.z, g.w, h));
 }
 
-// `sf_atmos::density2::anvil_exponent`: the coverage exponent of a genus `anvil` (Nubis 2017: 1 below
+// `ol_atmos::density2::anvil_exponent`: the coverage exponent of a genus `anvil` (Nubis 2017: 1 below
 // h 0.7, 1 - 0.5 anvil above 0.8).
 fn anvil_exponent(h: f32, anvil: f32) -> f32 {
     return mix(1.0, 1.0 - 0.5 * saturate(anvil), saturate((h - 0.7) / 0.1));
 }
 
-// `sf_atmos::cloud_base_profile`: the shape texel `n` (R Perlin-cell, GBA cell FBMs), the genus profile,
+// `ol_atmos::cloud_base_profile`: the shape texel `n` (R Perlin-cell, GBA cell FBMs), the genus profile,
 // coverage narrowing to the top (domes, not extruded slabs) and spreading into an anvil (`anvil`).
 fn cloud_base(n: vec4<f32>, h: f32, g: vec4<f32>, coverage: f32, top_narrow: f32, anvil: f32) -> f32 {
     if coverage <= 0.001 || h < 0.0 || h > 1.0 {
@@ -292,7 +292,7 @@ fn cloud_base(n: vec4<f32>, h: f32, g: vec4<f32>, coverage: f32, top_narrow: f32
     return saturate(remap(base, 1.0 - cov, 1.0, 0.0, 1.0) * cov);
 }
 
-// `sf_atmos::erode_octave`: one detail octave (weights from roughness, `octave_weights`), wispy near
+// `ol_atmos::erode_octave`: one detail octave (weights from roughness, `octave_weights`), wispy near
 // the base, billowy above.
 fn erode_octave(b: f32, rgb: vec3<f32>, weights: vec3<f32>, h: f32, erosion: f32, amount: f32) -> f32 {
     let n = dot(rgb, weights);
@@ -300,13 +300,13 @@ fn erode_octave(b: f32, rgb: vec3<f32>, weights: vec3<f32>, h: f32, erosion: f32
     return saturate(remap(b, m * erosion * amount, 1.0, 0.0, 1.0));
 }
 
-// `sf_atmos::sharpen`: the primary sample's edge sharpness.
+// `ol_atmos::sharpen`: the primary sample's edge sharpness.
 fn sharpen(d: f32, s: f32) -> f32 {
     let p = select(0.0, pow(max(s, 1e-6), 0.6), s > 0.0);
     return saturate((d - s * 0.05) / mix(1.0, 0.03, p));
 }
 
-// `sf_atmos::light2::in_scatter`: Nubis in-scatter probability (dark creases, bright rims); `d0`
+// `ol_atmos::light2::in_scatter`: Nubis in-scatter probability (dark creases, bright rims); `d0`
 // is the density before sharpness.
 fn in_scatter(d0: f32, h: f32, crease: f32) -> f32 {
     let depth_p = 0.05 + pow(saturate(d0 * 1.5), clamp(remap(h, 0.3, 0.85, 0.5, 2.0), 0.5, 2.0));
@@ -314,25 +314,25 @@ fn in_scatter(d0: f32, h: f32, crease: f32) -> f32 {
     return mix(1.0, saturate(depth_p * vert_p * 1.6), crease);
 }
 
-// `sf_atmos::light2::powder_v2`: cloudscape's powder, `sigma` per metre.
+// `ol_atmos::light2::powder_v2`: cloudscape's powder, `sigma` per metre.
 fn powder_v2(sigma: f32, depth_m: f32, cos_t: f32) -> f32 {
     let w = 0.6 * saturate(0.5 - 0.5 * cos_t) + 0.2;
     return mix(1.0, 1.0 - exp(-sigma * depth_m), w);
 }
 
-// `sf_atmos::light2::phase_v2`: cloudscape `cloudPhase`, two lobes scaled by `k`.
+// `ol_atmos::light2::phase_v2`: cloudscape `cloudPhase`, two lobes scaled by `k`.
 fn phase_v2(cos_t: f32, k: f32, g_fwd: f32, g_back: f32, fwd_weight: f32) -> f32 {
     return mix(henyey_greenstein(g_back * k, cos_t), henyey_greenstein(g_fwd * k, cos_t), fwd_weight);
 }
 
-// `sf_atmos::light2::beer3`: the 3-term Beer (Wrenninge 2013) with `phase_v2`.
+// `ol_atmos::light2::beer3`: the 3-term Beer (Wrenninge 2013) with `phase_v2`.
 fn beer3(od: f32, cos_t: f32, g_fwd: f32, g_back: f32, fwd_weight: f32) -> f32 {
     return phase_v2(cos_t, 1.0, g_fwd, g_back, fwd_weight) * exp(-od)
         + 0.5 * phase_v2(cos_t, 0.5, g_fwd, g_back, fwd_weight) * exp(-od * 0.5)
         + 0.25 * phase_v2(cos_t, 0.25, g_fwd, g_back, fwd_weight) * exp(-od * 0.25);
 }
 
-// `sf_atmos::curl_scale`: the curl displacement (m) at height fraction `h`.
+// `ol_atmos::curl_scale`: the curl displacement (m) at height fraction `h`.
 fn curl_scale(curl_m: f32, h: f32) -> f32 {
     return curl_m * (1.0 - 0.7 * saturate(h));
 }
@@ -351,12 +351,12 @@ struct WeatherSample {
     own_forms: f32,
 };
 
-// `sf_atmos::weather_at`: fixed weather noise, thresholded by the weather scalars.
+// `ol_atmos::weather_at`: fixed weather noise, thresholded by the weather scalars.
 fn weather_at(noise: vec4<f32>, coverage: f32, cloud_type: f32, wetness: f32, storm_amount: f32) -> WeatherSample {
     return weather_at_shaped(noise, coverage, cloud_type, wetness, storm_amount, false);
 }
 
-// `sf_atmos::weather_at_shaped`: with `shaped`, storm cells shrink by threshold toward a weaker storm.
+// `ol_atmos::weather_at_shaped`: with `shaped`, storm cells shrink by threshold toward a weaker storm.
 fn weather_at_shaped(noise: vec4<f32>, coverage: f32, cloud_type: f32, wetness: f32, storm_amount: f32, shaped: bool) -> WeatherSample {
     let threshold = 1.25 - 1.5 * saturate(coverage);
     let base = ramp(threshold - 0.2, threshold + 0.2, noise.r);
@@ -471,13 +471,13 @@ fn ign(p: vec2<f32>, frame: u32) -> f32 {
     return fract(52.9829189 * fract(dot(q, vec2(0.06711056, 0.00583715))));
 }
 
-// `sf_atmos::evolve_field`: the cloud field from the weather map's two
+// `ol_atmos::evolve_field`: the cloud field from the weather map's two
 // drifting octaves, contrast-restored.
 fn evolve_field(a: f32, b: f32) -> f32 {
     return saturate((mix(a, b, 0.35) - 0.5) * 1.35 + 0.5);
 }
 
-// `sf_atmos::cirrus_at`: high-layer density from its streak field and cover.
+// `ol_atmos::cirrus_at`: high-layer density from its streak field and cover.
 fn cirrus_at(field: f32, cover: f32) -> f32 {
     let c = saturate(cover);
     let t = 1.1 - 1.2 * c;

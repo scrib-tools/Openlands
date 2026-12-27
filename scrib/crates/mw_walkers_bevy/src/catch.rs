@@ -1,4 +1,4 @@
-//! Whose steps catch a pushed body (superfargoth `docs/specs/stumble.md` "Whose steps"): the game's physics layer
+//! Whose steps catch a pushed body (openlands `docs/specs/stumble.md` "Whose steps"): the game's physics layer
 //! ([`RagdollTakeover`], kind [`TakeoverKind::Stumble`]: Delirium for human walkers) for the first few,
 //! the engine's computed steps for everybody else: a build without the layer, a body it declines, the limit
 //! (`body.stumble.active_max`) reached.
@@ -8,11 +8,11 @@ use bevy_ecs::prelude::*;
 use bevy_log::debug;
 use bevy_math::Vec3;
 use bevy_time::Time;
-use sf_action_bevy::ActionBody;
-use sf_character_bevy::CharacterBody;
-use sf_controller::balance::Footing;
-use sf_controller_bevy::{Held, Mover};
-use sf_physics_bevy::stumble::{CHEST_AT, Caught, Footings, Shove, StumbleSystems, Stumbling};
+use ol_action_bevy::ActionBody;
+use ol_character_bevy::CharacterBody;
+use ol_controller::balance::Footing;
+use ol_controller_bevy::{Held, Mover};
+use ol_physics_bevy::stumble::{CHEST_AT, Caught, Footings, Shove, StumbleSystems, Stumbling};
 
 use crate::physics::{Dead, PhysicsTakeover, RagdollTakeover, TakeoverKind};
 

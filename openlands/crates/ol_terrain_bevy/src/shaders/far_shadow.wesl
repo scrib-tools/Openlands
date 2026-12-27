@@ -47,7 +47,7 @@ const FAR_FADE_START: f32 = 0.85;
 /// Receiver lift per meter of view distance (clamped at FAR_MARCH_END): far terrain is
 /// drawn from coarse LODs whose surface sits off the bilinear heights.
 const FAR_BIAS_PER_M: f32 = 0.001;
-/// Past this view distance the far shadow map (one fetch; sf_terrain_bevy
+/// Past this view distance the far shadow map (one fetch; ol_terrain_bevy
 /// `FarShadowMap`) replaces the march, smoothly blended over the last 20 %.
 const FAR_MARCH_END: f32 = 700.0;
 /// Map receiver lift: its heights are resampled at its texel size.

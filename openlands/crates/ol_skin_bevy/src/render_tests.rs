@@ -1,5 +1,5 @@
 //! Skin, eyes and hair drawn by the real renderer without a window. Numbers only: every pipeline builds, and light behaves as the table says. How
-//! it looks is the owner's. On any adapter, a software one too: `test -p sf_skin_bevy --lib -- --ignored render_tests`.
+//! it looks is the owner's. On any adapter, a software one too: `test -p ol_skin_bevy --lib -- --ignored render_tests`.
 
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -14,7 +14,7 @@ use bevy::render::settings::WgpuSettings;
 use bevy::render::{RenderApp, RenderPlugin};
 use bevy::shader::ShaderCacheError;
 use bevy::window::ExitCondition;
-use sf_tunables_bevy::TunablesPlugin;
+use ol_tunables_bevy::TunablesPlugin;
 
 use crate::*;
 

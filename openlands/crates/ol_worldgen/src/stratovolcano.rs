@@ -2257,7 +2257,7 @@ fn write_field(
         "origin_m": base.origin_m,
         "orientation": "row-major, row 0 = north edge, column 0 = west edge; sample (col, row) at \
                         x = origin_m.x + spacing col (east), y = origin_m.y - spacing row (north)",
-        "producer": "sf_worldgen scrib-worldgen stamp-volcano",
+        "producer": "ol_worldgen scrib-worldgen stamp-volcano",
         "stratovolcano": meta_extra,
     });
     if let serde_json::Value::Object(m) = meta {
@@ -2518,7 +2518,7 @@ fn readme(run: &VolcanoRun, spec: &Spec, req: &StampRequest) -> String {
     let _ = writeln!(s, "# WG-VO stratovolcano arms\n");
     let _ = writeln!(
         s,
-        "Made by `scrib-worldgen stamp-volcano --base {} --params {} --out {}` (`sf_worldgen::stratovolcano`).\n",
+        "Made by `scrib-worldgen stamp-volcano --base {} --params {} --out {}` (`ol_worldgen::stratovolcano`).\n",
         req.base.display(),
         req.params.display(),
         req.out.display()
@@ -2700,7 +2700,7 @@ fn readme(run: &VolcanoRun, spec: &Spec, req: &StampRequest) -> String {
     );
     let _ = writeln!(
         s,
-        "Coherence 1 = parallel channels (radial grooves score high), lower = branching (`sf_worldgen::structure`).\n"
+        "Coherence 1 = parallel channels (radial grooves score high), lower = branching (`ol_worldgen::structure`).\n"
     );
     let _ = writeln!(
         s,

@@ -16,17 +16,17 @@ use mw_game_core::player::{HOST_KEY, PlayerBody};
 use mw_install::MorrowindInstall;
 use mw_rpg::NoSheets;
 use mw_walkers_bevy::greeting::{Greeting, HelloAsk};
-use sf_ai::{CombatConfig, HostileReason, PerceptClock, PerceptTarget};
-use sf_ai_bevy::AiHostilities;
-use sf_character::CharacterState;
-use sf_character_bevy::Character;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::barks::BarkLine;
-use sf_rpg::replies::{ReplyCommand, ReplyEnd, ReplyOffers, ReplyResolved};
-use sf_rpg::rules::DialogueTick;
-use sf_rpg::{ActorKey, PlayerId};
-use sf_ui_bevy::Subtitles;
-use sf_ui_screens::ReplyPanelView;
+use ol_ai::{CombatConfig, HostileReason, PerceptClock, PerceptTarget};
+use ol_ai_bevy::AiHostilities;
+use ol_character::CharacterState;
+use ol_character_bevy::Character;
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::barks::BarkLine;
+use ol_rpg::replies::{ReplyCommand, ReplyEnd, ReplyOffers, ReplyResolved};
+use ol_rpg::rules::DialogueTick;
+use ol_rpg::{ActorKey, PlayerId};
+use ol_ui_bevy::Subtitles;
+use ol_ui_screens::ReplyPanelView;
 use tes3::esp::{Cell, Dialogue, DialogueInfo, DialogueType2, Npc};
 
 use super::{OpenTalk, ReplySettings};
@@ -122,7 +122,7 @@ fn offered(app: &App) -> (String, Vec<String>) {
     (offer.set.as_str().to_owned(), labels)
 }
 
-/// The HUD panel's rows `(key, label, picked)` (DQ-39d; the widget is `sf_ui_screens`).
+/// The HUD panel's rows `(key, label, picked)` (DQ-39d; the widget is `ol_ui_screens`).
 fn panel_rows(app: &App) -> Vec<(String, String, bool)> {
     let view = app.world().resource::<ReplyPanelView>();
     assert_eq!(view.context, super::CONTEXT);
@@ -232,8 +232,8 @@ fn a_reply_picked_on_the_d_pad_does_not_draw_the_weapon() {
     use bevy::input::gamepad::{Gamepad, GamepadButton::DPadDown};
     use bevy_enhanced_input::prelude::*;
     use mw_player_bevy::combat::ReadyWeaponAction;
-    use sf_action_bevy::PlayerControls;
-    use sf_ui::{ActionRef, Device};
+    use ol_action_bevy::PlayerControls;
+    use ol_ui::{ActionRef, Device};
 
     #[derive(Resource, Default)]
     struct Heard(Vec<bool>);
@@ -246,13 +246,13 @@ fn a_reply_picked_on_the_d_pad_does_not_draw_the_weapon() {
         super::register(&mut keymap);
         // The guard's list has three rows; the fourth's button goes to the first.
         for (row, input) in [(0, "pad:DPadDown"), (3, "pad:DPadLeft")] {
-            keymap.set(&ActionRef::new(super::CONTEXT, sf_rpg_ui::REPLY_ACTIONS[row]), Device::Gamepad, &[input]).unwrap();
+            keymap.set(&ActionRef::new(super::CONTEXT, ol_rpg_ui::REPLY_ACTIONS[row]), Device::Gamepad, &[input]).unwrap();
         }
         app.add_plugins((bevy::input::InputPlugin, EnhancedInputPlugin))
             .add_input_context::<PlayerControls>()
             .init_resource::<Heard>()
             .add_systems(Update, hear)
-            .insert_resource(sf_ui_bevy::UiKeymap(keymap.clone()));
+            .insert_resource(ol_ui_bevy::UiKeymap(keymap.clone()));
         super::add_input(app);
         app.finish();
         let body = app.world_mut().query_filtered::<Entity, With<PlayerBody>>().single(app.world()).unwrap();
@@ -330,7 +330,7 @@ fn a_seyda_neen_guards_greeting_offers_the_guard_replies() {
         eprintln!("no Morrowind install detected; skipping");
         return;
     };
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).unwrap().vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).unwrap().vfs;
     let content = mw_records::load(&vfs, &install.game_files()).unwrap();
     let db = Arc::new(content.db);
     let guard = seyda_neen_guard(&db).expect("a guard placed in Seyda Neen");
@@ -356,7 +356,7 @@ fn every_talk_lab_npc_greets_with_quick_replies() {
         eprintln!("no Morrowind install detected; skipping");
         return;
     };
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).unwrap().vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).unwrap().vfs;
     let content = mw_records::load(&vfs, &install.game_files()).unwrap();
     let db = Arc::new(content.db);
     let cast = talk_lab_cast();

@@ -7,12 +7,12 @@ use bevy_app::{App, FixedUpdate};
 use bevy_ecs::change_detection::Tick;
 use bevy_ecs::prelude::*;
 use glam::Vec3;
-use sf_action_bevy::{ActionBody, ActionCharacter};
-use sf_ai::{LogicalState, Tier, TierCaps};
-use sf_combat_bevy::npc::NpcEngage;
-use sf_controller_bevy::Held;
-use sf_ids::{ActorKey, GameInstant};
-use sf_world::{Location, WorldspaceId};
+use ol_action_bevy::{ActionBody, ActionCharacter};
+use ol_ai::{LogicalState, Tier, TierCaps};
+use ol_combat_bevy::npc::NpcEngage;
+use ol_controller_bevy::Held;
+use ol_ids::{ActorKey, GameInstant};
+use ol_world::{Location, WorldspaceId};
 
 use crate::fighter_tests::action_body;
 use crate::logical::AiLogicalStats;
@@ -52,7 +52,7 @@ fn ran(app: &mut App, ticks: usize) -> Vec<&'static str> {
     let before = runs(app);
     (0..ticks).for_each(|_| step(app));
     let after = runs(app);
-    println!("sf_ai_bevy FixedUpdate: {} systems", after.len());
+    println!("ol_ai_bevy FixedUpdate: {} systems", after.len());
     after.into_iter().filter(|(n, t)| before[n] != *t).map(|(n, _)| n).collect()
 }
 
@@ -63,7 +63,7 @@ fn person(i: u32) -> ActorKey {
 /// A town nobody disturbs: people awake, as many held at tier 0, a player out of everybody's sight.
 fn quiet() -> (App, Vec<Entity>, Entity) {
     let mut app = sight_app(60.0);
-    app.init_resource::<Time>().init_resource::<sf_action_bevy::ActionTick>();
+    app.init_resource::<Time>().init_resource::<ol_action_bevy::ActionTick>();
     app.add_plugins((
         AiConcernPlugin::<Walls>::default(),
         AiAllocPlugin { timings: false },
@@ -138,7 +138,7 @@ fn each_first_cause_after_a_rest_is_handled_on_its_tick() {
     // Whom a walk leaves is let go on that tick.
     let (app, walker, _) = woke(
         &|a, e, _| {
-            a.world_mut().entity_mut(e).insert((sf_controller_bevy::MoveIntent::default(), crate::fighter::AiWalking, NpcEngage { target: None }));
+            a.world_mut().entity_mut(e).insert((ol_controller_bevy::MoveIntent::default(), crate::fighter::AiWalking, NpcEngage { target: None }));
         },
         &["walk_fighters"],
     );
@@ -154,7 +154,7 @@ fn fight() -> (App, Entity) {
     let (mut app, _, player) = quiet();
     app.world_mut().resource_mut::<crate::AiCombatConfig>().0.forget_s = 1.0;
     let npc = observer(&mut app, 7, Vec3::new(0.0, 0.0, 6.0));
-    app.world_mut().entity_mut(npc).remove::<sf_controller_bevy::Mover>().insert(action_body(100, Vec3::new(0.0, 0.0, 6.0)));
+    app.world_mut().entity_mut(npc).remove::<ol_controller_bevy::Mover>().insert(action_body(100, Vec3::new(0.0, 0.0, 6.0)));
     step(&mut app);
     app.world_mut().write_message(AiDamaged { victim: npc, by: Some(player), at: wpos(FAR), harm: 0.2 });
     let r = ran(&mut app, 5);
@@ -222,7 +222,7 @@ fn a_held_body_is_looked_at_when_it_comes_goes_or_is_granted_more() {
     // The player comes to it: it asks for a place and is looked at for as long as it waits.
     (0..100).for_each(|_| step(&mut app));
     assert!(!walked(&app));
-    app.world_mut().get_mut::<sf_controller_bevy::Mover>(player).unwrap().loco.position = wpos(Vec3::new(0.0, 0.0, 899.0));
+    app.world_mut().get_mut::<ol_controller_bevy::Mover>(player).unwrap().loco.position = wpos(Vec3::new(0.0, 0.0, 899.0));
     (0..200).for_each(|_| step(&mut app));
     assert!(walked(&app));
     assert!(app.world().resource::<AiLogicalStats>().queued > 0);

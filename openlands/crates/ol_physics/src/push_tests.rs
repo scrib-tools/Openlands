@@ -1,7 +1,7 @@
 //! BY-3: the side-effect-free impulse path (`docs/specs/buoyancy.md` "Build rows").
 
 use glam::Vec3;
-use sf_coords::{WorldPos, WorldTransform};
+use ol_coords::{WorldPos, WorldTransform};
 
 use crate::{BodyDesc, BodyId, BodyKind, Layer, PhysicsEvent, PhysicsParams, PhysicsWorld, ShapeRef};
 

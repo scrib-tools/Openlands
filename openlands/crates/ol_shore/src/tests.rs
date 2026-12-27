@@ -1,5 +1,5 @@
 use glam::Vec2;
-use sf_tunables::{SetBy, Tunables};
+use ol_tunables::{SetBy, Tunables};
 
 use crate::sea::{SeaShape, sea_at, swell_shape as gpu_shape};
 use crate::step::{StepInput, TimeStep};
@@ -226,7 +226,7 @@ fn f16_rounds_to_nearest_even() {
 
 #[test]
 fn solids_rasterise_resting_and_held_objects_by_swash_rule() {
-    use sf_level::Level;
+    use ol_level::Level;
     let level = Level::parse(S1B_LEVEL).expect("level parses");
     let setup = crate::ShoreSetup::from_level(&level, 64).expect("has a shore");
     let s = &setup.solids;
@@ -245,7 +245,7 @@ fn solids_rasterise_resting_and_held_objects_by_swash_rule() {
 
 #[test]
 fn shore_setup_measures_the_level_and_rounds_cells() {
-    use sf_level::Level;
+    use ol_level::Level;
     let level = Level::parse(S1B_LEVEL).expect("level parses");
     let setup = crate::ShoreSetup::from_level(&level, 62).expect("has a shore");
     assert_eq!(setup.cells, 64);
@@ -258,7 +258,7 @@ fn shore_setup_measures_the_level_and_rounds_cells() {
 
 #[test]
 fn window_strip_fills_equal_a_fresh_setup_of_the_moved_grid() {
-    use sf_level::Level;
+    use ol_level::Level;
     let level = Level::parse(S1B_LEVEL).expect("level parses");
     let cells = 64u32;
     let frame0 = ShoreFrame::new(Vec2::ZERO, 72.0, Vec2::new(1.0, 0.0));
@@ -501,7 +501,7 @@ fn signed_shore_distance_is_positive_inland_and_negative_at_sea() {
 
 #[test]
 fn the_level_bakes_the_sand_scene_and_the_fixed_body_maps() {
-    use sf_level::Level;
+    use ol_level::Level;
     let level = Level::parse(S1B_LEVEL).expect("level parses");
     let setup = crate::ShoreSetup::from_level(&level, 64).expect("has a shore");
     assert_eq!(setup.sand_cells, 1024);
@@ -529,7 +529,7 @@ fn the_level_bakes_the_sand_scene_and_the_fixed_body_maps() {
 
 #[test]
 fn a_synthetic_setup_builds_its_sand_scene_from_the_bed() {
-    use sf_level::Level;
+    use ol_level::Level;
     let level = Level::parse(S1B_LEVEL).expect("level parses");
     let mut setup = crate::ShoreSetup::from_level(&level, 64).expect("has a shore");
     setup.sand_scene.clear();
@@ -548,7 +548,7 @@ fn a_synthetic_setup_builds_its_sand_scene_from_the_bed() {
 #[test]
 fn the_look_tunables_default_to_the_old_constants_and_reach_the_uniform() {
     use crate::tunables as t;
-    use sf_tunables::{SetBy, Tunables};
+    use ol_tunables::{SetBy, Tunables};
     let mut store = Tunables::default();
     let s = ShoreSettings::read(&mut store).expect("registers");
     let l = s.look;

@@ -12,9 +12,9 @@
 //! - the lab's lanterns are fire lights the player can snuff (`mw_interaction::light_def`).
 //!
 //! Not proven here: that the guard walks up (the notice drive and directive walk run on bodies; `mw_walkers_bevy`
-//! concerns tests prove the guard's Confront and the walk, `sf_ai_bevy` discovery tests the push).
+//! concerns tests prove the guard's Confront and the walk, `ol_ai_bevy` discovery tests the push).
 
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
 use tes3::esp::{Dialogue, DialogueInfo, DialogueType2, Light, LightFlags, Npc, NpcFlags, Sex, Weapon};
 
 use super::reach_tests::{key_of, wired};
@@ -24,12 +24,12 @@ use super::LEVEL;
 /// The cast's temperaments as the game picks them (the shipped rows over the framework's five).
 fn temperament(db: &RecordDb, id: &str) -> Option<String> {
     let mut rows = RecordDb::new();
-    sf_ai::register_concern_kinds(&mut rows).unwrap();
+    ol_ai::register_concern_kinds(&mut rows).unwrap();
     let source = rows.add_source("rows", &[]);
-    assert!(sf_ai::apply_default_concerns(&mut rows, source).unwrap().errors.is_empty());
+    assert!(ol_ai::apply_default_concerns(&mut rows, source).unwrap().errors.is_empty());
     let text = &mw_base::GAME.text("records/temperaments.ron");
     assert!(apply_record_file(&mut rows, source, text, RecordFormat::Ron).unwrap().errors.is_empty());
-    let (t, errors) = sf_ai::Temperaments::from_db(&rows);
+    let (t, errors) = ol_ai::Temperaments::from_db(&rows);
     assert!(errors.is_empty(), "{errors:?}");
     let npc = db.get::<Npc>(&RecordId::new(id)).unwrap_or_else(|| panic!("{id} is no NPC record"));
     let tie = mw_ai::relations::ActorTie::with_temperament(&npc.class, &npc.faction, id, &t);
@@ -84,8 +84,8 @@ fn the_reactions_yard_cast_answers_by_temperament_with_voiced_lines() {
 
 #[test]
 fn the_shopkeeper_owns_its_bed_in_the_wired_lab() {
-    use sf_interaction_bevy::ChangeOwners;
-    use sf_interaction_bevy::sf_interaction::ChangeOwner;
+    use ol_interaction_bevy::ChangeOwners;
+    use ol_interaction_bevy::ol_interaction::ChangeOwner;
     let Some(db) = real_db() else { return };
     let (app, lab) = wired(&db);
     let (i, _) = lab.level.placed_named("bed house 1").expect("the shopkeeper's bed");

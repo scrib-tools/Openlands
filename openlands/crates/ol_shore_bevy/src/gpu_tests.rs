@@ -1,5 +1,5 @@
 //! The water pass (`shore_water.wesl`: prepare, momentum, continuity) as real GPU runs on a raw wgpu device, in the
-//! style of `sf_water_bevy`'s foam field tests (shared adapter, WESL through `shader_tests::compile`, readbacks).
+//! style of `ol_water_bevy`'s foam field tests (shared adapter, WESL through `shader_tests::compile`, readbacks).
 //! `shore-sim.md` S1b: a still sea stays still (mass and level within a bound), a swell enters at the rim, runs up the
 //! slope and drains back, nothing NaN, the ledger's deepest equals the max depth.
 
@@ -8,9 +8,9 @@
 use std::borrow::Cow;
 use std::sync::OnceLock;
 
-use sf_shore::params::{SwellParams, WaterParams};
-use sf_shore::{FramePlan, Outside, PlanInput, RimTargets, SeaShape, ShoreFrame, ShorePlacement, ShorePlanner, ShoreSettings, ShoreSetup, SolidMap, swell_for};
-use sf_tunables::Tunables;
+use ol_shore::params::{SwellParams, WaterParams};
+use ol_shore::{FramePlan, Outside, PlanInput, RimTargets, SeaShape, ShoreFrame, ShorePlacement, ShorePlanner, ShoreSettings, ShoreSetup, SolidMap, swell_for};
+use ol_tunables::Tunables;
 use wgpu::util::DeviceExt as _;
 
 use crate::gpu::{SolverGpu, SolverPipelines, SurfPipelines};
@@ -21,7 +21,7 @@ const SHELF: f32 = 2.4;
 const FAR: f32 = 9.9;
 const DT: f64 = 1.0 / 30.0;
 
-/// The GPU every test of this crate shares (as `sf_water_bevy::foam_gpu_tests::adapter`). `WGPU_FORCE_FALLBACK_ADAPTER=1`
+/// The GPU every test of this crate shares (as `ol_water_bevy::foam_gpu_tests::adapter`). `WGPU_FORCE_FALLBACK_ADAPTER=1`
 /// (the variable Bevy's renderer reads) takes the software adapter first: CI's runners have no other.
 pub(crate) fn adapter() -> Option<wgpu::Adapter> {
     static SHARED: OnceLock<(wgpu::Instance, Option<wgpu::Adapter>)> = OnceLock::new();
@@ -51,7 +51,7 @@ pub(crate) fn real_gpu(what: &str) -> Option<wgpu::Adapter> {
 
 fn compiled() -> String {
     static WGSL: OnceLock<String> = OnceLock::new();
-    WGSL.get_or_init(|| crate::shader_tests::compile("sf_shore_bevy::shaders::shore_water", &["SHORE_SOLVER"]).expect("shore_water links")).clone()
+    WGSL.get_or_init(|| crate::shader_tests::compile("ol_shore_bevy::shaders::shore_water", &["SHORE_SOLVER"]).expect("shore_water links")).clone()
 }
 
 /// A 1:20 beach rising towards +Z, open sea towards -Z: the same section as the beach lab's shore square (bed -2.4 m
@@ -70,7 +70,7 @@ pub(crate) fn beach_setup() -> ShoreSetup {
             bed[j * n + i] = bed_of(z);
         }
     }
-    let clear: Vec<u16> = sf_shore::CLEAR.iter().map(|v| sf_shore::solids::f16_bits(*v)).collect();
+    let clear: Vec<u16> = ol_shore::CLEAR.iter().map(|v| ol_shore::solids::f16_bits(*v)).collect();
     let solids = SolidMap { cells, pixels: clear.iter().copied().cycle().take(n * n * 4).collect() };
     let mut setup = ShoreSetup {
         frame,
@@ -95,7 +95,7 @@ fn flat_setup() -> ShoreSetup {
     let frame = ShoreFrame::new(glam::Vec2::ZERO, DOMAIN, glam::Vec2::new(0.0, -1.0));
     let placement = ShorePlacement { shelf: 1.0, far: 1.0 };
     let n = CELLS as usize;
-    let clear: Vec<u16> = sf_shore::CLEAR.iter().map(|v| sf_shore::solids::f16_bits(*v)).collect();
+    let clear: Vec<u16> = ol_shore::CLEAR.iter().map(|v| ol_shore::solids::f16_bits(*v)).collect();
     let solids = SolidMap { cells: CELLS, pixels: clear.iter().copied().cycle().take(n * n * 4).collect() };
     let mut setup = ShoreSetup {
         frame,
@@ -117,7 +117,7 @@ fn flat_setup() -> ShoreSetup {
 
 /// A resting post 1.5 m out of the water at local (x, z) (two by two cells), solid by `SolidMap`'s resting rule.
 fn add_post(setup: &mut ShoreSetup, i0: u32, j0: u32) {
-    let f = |v: f32| sf_shore::solids::f16_bits(v);
+    let f = |v: f32| ol_shore::solids::f16_bits(v);
     for j in j0..j0 + 2 {
         for i in i0..i0 + 2 {
             let at = ((j * CELLS + i) * 4) as usize;
@@ -139,7 +139,7 @@ fn bench(bed: impl Fn(f32, f32) -> f32, depth: impl Fn(f32, f32, f32) -> f32, st
     let placement = ShorePlacement { shelf: 1.0, far: 1.0 };
     let n = CELLS as usize;
     let mut beds = vec![0.0f32; n * n];
-    let mut pixels = vec![sf_shore::CLEAR; n * n];
+    let mut pixels = vec![ol_shore::CLEAR; n * n];
     let mut state = vec![[0.0f32; 4]; n * n];
     for j in 0..CELLS {
         for i in 0..CELLS {
@@ -156,7 +156,7 @@ fn bench(bed: impl Fn(f32, f32) -> f32, depth: impl Fn(f32, f32, f32) -> f32, st
             state[k] = [depth(x, z, b), 0.0, 0.0, b];
         }
     }
-    let f = sf_shore::solids::f16_bits;
+    let f = ol_shore::solids::f16_bits;
     let solid_pixels: Vec<u16> = pixels.iter().flat_map(|c| c.map(f)).collect();
     let mut setup = ShoreSetup {
         frame,
@@ -254,7 +254,7 @@ impl Sim {
         let momentum = pipeline(&device, &module, "momentum", &solver.layouts.momentum);
         let continuity = pipeline(&device, &module, "continuity", &solver.layouts.continuity);
         let constants = format!("const FRONT_BLOCK = {};\nconst RAFT_BLOCK = {};\n", solver.front_block, solver.raft_block);
-        let surf_wgsl = crate::shader_tests::compile_with_constants("sf_shore_bevy::shaders::shore_surf", &[], &constants).expect("shore_surf links");
+        let surf_wgsl = crate::shader_tests::compile_with_constants("ol_shore_bevy::shaders::shore_surf", &[], &constants).expect("shore_surf links");
         let surf_module = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("shore_surf"), source: wgpu::ShaderSource::Wgsl(Cow::Owned(surf_wgsl)) });
         let surf_damp = pipeline(&device, &surf_module, "damp", &solver.surf_layouts.damp);
         let surf_compose = pipeline(&device, &surf_module, "compose", &solver.surf_layouts.compose);
@@ -263,10 +263,10 @@ impl Sim {
         let surf_foam = pipeline(&device, &surf_module, "foam", &solver.surf_layouts.foam);
         let surf_raft = pipeline(&device, &surf_module, "raft", &solver.surf_layouts.raft);
         let surf_reduce = pipeline(&device, &surf_module, "reduce", &solver.surf_layouts.reduce);
-        let flow_reduce_wgsl = crate::shader_tests::compile("sf_shore_bevy::shaders::shore_surf_flow_reduce", &[]).expect("shore_surf_flow_reduce links");
+        let flow_reduce_wgsl = crate::shader_tests::compile("ol_shore_bevy::shaders::shore_surf_flow_reduce", &[]).expect("shore_surf_flow_reduce links");
         let flow_reduce_module = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("shore_surf_flow_reduce"), source: wgpu::ShaderSource::Wgsl(Cow::Owned(flow_reduce_wgsl)) });
         let surf_flow_reduce = pipeline(&device, &flow_reduce_module, "reduce_flow", &solver.surf_layouts.flow_reduce);
-        let sense_wgsl = crate::shader_tests::compile("sf_shore_bevy::shaders::shore_sense", &[]).expect("shore_sense links");
+        let sense_wgsl = crate::shader_tests::compile("ol_shore_bevy::shaders::shore_sense", &[]).expect("shore_sense links");
         let sense_module = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("shore_sense"), source: wgpu::ShaderSource::Wgsl(Cow::Owned(sense_wgsl)) });
         let sense_clear = pipeline(&device, &sense_module, "clear", &solver.sense_layout);
         let sense_sense = pipeline(&device, &sense_module, "sense", &solver.sense_layout);
@@ -279,11 +279,11 @@ impl Sim {
         // D2: the strip fill pipelines (`shore_window_water.wesl` `reset_rect`, `shore_window_clear.wesl` `clear`),
         // their layouts and the scratch twins of the single carried textures.
         let strip_layouts = crate::window::StripLayouts::new(&device);
-        let win_wgsl = crate::shader_tests::compile("sf_shore_bevy::shaders::shore_window_water", &["SHORE_SOLVER"]).expect("shore_window_water links");
+        let win_wgsl = crate::shader_tests::compile("ol_shore_bevy::shaders::shore_window_water", &["SHORE_SOLVER"]).expect("shore_window_water links");
         let win_module = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("shore_window_water"), source: wgpu::ShaderSource::Wgsl(Cow::Owned(win_wgsl)) });
         let strip_reset = pipeline(&device, &win_module, "reset_rect", &strip_layouts.reset);
         let strip_drift = pipeline(&device, &win_module, "reset_drift_rect", &strip_layouts.drift);
-        let clear_wgsl = crate::shader_tests::compile("sf_shore_bevy::shaders::shore_window_clear", &[]).expect("shore_window_clear links");
+        let clear_wgsl = crate::shader_tests::compile("ol_shore_bevy::shaders::shore_window_clear", &[]).expect("shore_window_clear links");
         let clear_module = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("shore_window_clear"), source: wgpu::ShaderSource::Wgsl(Cow::Owned(clear_wgsl)) });
         let strip_clear = pipeline(&device, &clear_module, "clear", &strip_layouts.clear);
         let scratch = crate::window::ShiftScratch::new(&device, &solver, None);
@@ -452,7 +452,7 @@ impl Sim {
 
     /// Writes a whole `rgba16float` texture from a per-cell function (tests of the sense pass).
     fn write_f16(&self, texture: &wgpu::Texture, value: impl Fn(u32, u32) -> [f32; 4]) {
-        let f = sf_shore::solids::f16_bits;
+        let f = ol_shore::solids::f16_bits;
         let mut bytes = Vec::with_capacity(self.cells as usize * self.cells as usize * 8);
         for j in 0..self.cells {
             for i in 0..self.cells {
@@ -529,15 +529,15 @@ impl Sim {
     }
 
     /// B1: the coarse `surface` and `flow` mip read back in the CPU query's buffer layout (surface map, flow map,
-    /// frame trailer), decoded into a [`sf_shore::ShoreSurface`] (the same bytes the render world copies for the
+    /// frame trailer), decoded into a [`ol_shore::ShoreSurface`] (the same bytes the render world copies for the
     /// query, `render.rs::copy_level_readback`).
-    pub(crate) fn read_query_surface(&self, setup: &ShoreSetup, texels: u32) -> sf_shore::ShoreSurface {
+    pub(crate) fn read_query_surface(&self, setup: &ShoreSetup, texels: u32) -> ol_shore::ShoreSurface {
         let cells = setup.cells;
-        let mip = sf_shore::readback_mip(cells, texels);
-        let side = sf_shore::readback_side(cells, mip);
-        let row = sf_shore::readback_row_bytes(side) as usize;
-        let single = sf_shore::readback_bytes(side) as usize;
-        let total = usize::try_from(sf_shore::readback_total_bytes(side)).expect("fits");
+        let mip = ol_shore::readback_mip(cells, texels);
+        let side = ol_shore::readback_side(cells, mip);
+        let row = ol_shore::readback_row_bytes(side) as usize;
+        let single = ol_shore::readback_bytes(side) as usize;
+        let total = usize::try_from(ol_shore::readback_total_bytes(side)).expect("fits");
         let buf = self.device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("shore.queryRead"),
             size: total as u64,
@@ -555,7 +555,7 @@ impl Sim {
                 wgpu::Extent3d { width: side, height: side, depth_or_array_layers: 1 },
             );
         }
-        let frame_bytes = sf_shore::encode_readback_frame(&setup.frame);
+        let frame_bytes = ol_shore::encode_readback_frame(&setup.frame);
         self.queue.write_buffer(&buf, (2 * single) as u64, &frame_bytes);
         self.queue.submit([encoder.finish()]);
         buf.map_async(wgpu::MapMode::Read, .., |r| r.expect("map"));
@@ -565,12 +565,12 @@ impl Sim {
         data.copy_from_slice(&mapped);
         drop(mapped);
         buf.unmap();
-        sf_shore::ShoreSurface::from_readback(setup.sea_level, mip, cells, &data).expect("decodes")
+        ol_shore::ShoreSurface::from_readback(setup.sea_level, mip, cells, &data).expect("decodes")
     }
 
     /// Writes a Gaussian foam blob of radius 1.5 m at local `(cx, cz)` into the foam the next step reads.
     fn seed_foam(&self, cx: f32, cz: f32) {
-        let f = sf_shore::solids::f16_bits;
+        let f = ol_shore::solids::f16_bits;
         let mut bytes = Vec::with_capacity(self.cells as usize * self.cells as usize * 8);
         for j in 0..self.cells {
             for i in 0..self.cells {
@@ -794,7 +794,7 @@ fn foam_stats(foam: &[[f32; 4]]) -> (f32, f32) {
 
 /// B1: a uniform current of 0.5 m/s in the solver's `flow` texture is averaged down its mip chain and read back from
 /// a coarse mip in the same buffer layout as the CPU query's readback (surface map, flow map, frame trailer):
-/// `sf_shore::surface` decodes it and turns it to world XZ within 2 cm/s.
+/// `ol_shore::surface` decodes it and turns it to world XZ within 2 cm/s.
 #[test]
 fn a_uniform_current_reads_back_through_the_coarse_flow_mip() {
     let setup = flat_setup();
@@ -803,11 +803,11 @@ fn a_uniform_current_reads_back_through_the_coarse_flow_mip() {
     sim.seed_state([1.0, 0.5, 0.0, -1.0]);
     sim.step(); // the solver keeps the uniform current; surf writes `flow` and reduces its mips
     // 128 cells at a 32-texel budget: mip 2, side 32.
-    let (mip, side) = (sf_shore::readback_mip(CELLS, 32), sf_shore::readback_side(CELLS, sf_shore::readback_mip(CELLS, 32)));
+    let (mip, side) = (ol_shore::readback_mip(CELLS, 32), ol_shore::readback_side(CELLS, ol_shore::readback_mip(CELLS, 32)));
     assert_eq!((mip, side), (2, 32));
-    let row = sf_shore::readback_row_bytes(side) as usize;
-    let single = sf_shore::readback_bytes(side) as usize;
-    let total = usize::try_from(sf_shore::readback_total_bytes(side)).expect("fits");
+    let row = ol_shore::readback_row_bytes(side) as usize;
+    let single = ol_shore::readback_bytes(side) as usize;
+    let total = usize::try_from(ol_shore::readback_total_bytes(side)).expect("fits");
     let buf = sim.device.create_buffer(&wgpu::BufferDescriptor {
         label: Some("shore.levelRead"),
         size: total as u64,
@@ -825,7 +825,7 @@ fn a_uniform_current_reads_back_through_the_coarse_flow_mip() {
             wgpu::Extent3d { width: side, height: side, depth_or_array_layers: 1 },
         );
     }
-    let frame_bytes = sf_shore::encode_readback_frame(&setup.frame);
+    let frame_bytes = ol_shore::encode_readback_frame(&setup.frame);
     sim.queue.write_buffer(&buf, (2 * single) as u64, &frame_bytes);
     sim.queue.submit([encoder.finish()]);
     buf.map_async(wgpu::MapMode::Read, .., |r| r.expect("map"));
@@ -834,7 +834,7 @@ fn a_uniform_current_reads_back_through_the_coarse_flow_mip() {
     let mut data = vec![0u8; total];
     data.copy_from_slice(&mapped);
     drop(mapped);
-    let surface = sf_shore::ShoreSurface::from_readback(0.0, mip, CELLS, &data).expect("decodes");
+    let surface = ol_shore::ShoreSurface::from_readback(0.0, mip, CELLS, &data).expect("decodes");
     assert_eq!(surface.frame, setup.frame, "the readback carries its own frame");
     assert_eq!((surface.mip, surface.side), (mip, side));
     // flat_setup is seaward -Z: local +x is world +x.
@@ -995,7 +995,7 @@ fn surf_sense_sums_breaking_water_into_the_sector_it_lies_in() {
     assert!(breaking(&flipped, 4) > 10 * breaking(&flipped, 0), "breaking west of the ear: sector 4 {} vs 0 {}", breaking(&flipped, 4), breaking(&flipped, 0));
     // The collect (`SurfSense.ts:48-57`): ONE = 1048576, FULL 0.08 / 4 / 2.8, distance x16 / breaking.
     let fix_one = 1_048_576.0;
-    let sectors = crate::render::sectors_from_words(&words, &[sf_audio::surf::SurfSector::default(); 8]);
+    let sectors = crate::render::sectors_from_words(&words, &[ol_audio::surf::SurfSector::default(); 8]);
     assert!((sectors[0].breaking - f64::from(words[0]) / fix_one / 0.08).abs() < 1e-9);
     assert!((sectors[0].foam - f64::from(words[2]) / fix_one / 2.8).abs() < 1e-9);
     assert!(sectors[0].distance > 0.0, "distance of the east bore: {}", sectors[0].distance);
@@ -1013,7 +1013,7 @@ fn stone_film_wets_the_slab_and_stays_level() {
     let mut b = bench(|_x, _z| 0.0, |_x, _z, b| if b > 0.0 { film } else { 0.0 }, |x, z| if x.abs().max(z.abs()) < 2.5 { top } else { -1000.0 });
     let centre = (n * (n / 2) + n / 2) as usize;
     // The underside of the centre cell's slab lies 2 cm above the bed: still within the 3 cm contact gap.
-    let f = sf_shore::solids::f16_bits;
+    let f = ol_shore::solids::f16_bits;
     b.setup.solids.pixels[centre * 4 + 3] = f(0.02);
     let Some(mut sim) = Sim::new(b.setup, bench_settings()) else { return };
     sim.dt = 1.0 / 60.0;
@@ -1060,7 +1060,7 @@ fn stone_lift_surface_follows_the_pressure_head() {
         let bottom = frame as f32 * 0.02 - draft;
         let bounds = |i: u32, j: u32| {
             let k = (j * n + i) as usize;
-            if in_foot(k) { [bottom + 0.2, -1000.0, -bottom, bottom] } else { sf_shore::CLEAR }
+            if in_foot(k) { [bottom + 0.2, -1000.0, -bottom, bottom] } else { ol_shore::CLEAR }
         };
         sim.write_f16(&sim.solver.solids, bounds);
         sim.step();
@@ -1149,7 +1149,7 @@ fn stone_overhang_keeps_the_gap_and_drains_a_pocket() {
                 // The stone cells keep the bench's resting solid (top, top, -1000, bed).
                 [top, top, -1000.0, bed]
             } else {
-                sf_shore::CLEAR
+                ol_shore::CLEAR
             }
         });
         for _ in 0..2 {
@@ -1182,7 +1182,7 @@ fn stone_overhang_keeps_the_gap_and_drains_a_pocket() {
         } else if is_stone(i, j) {
             [top, top, -1000.0, bed]
         } else {
-            sf_shore::CLEAR
+            ol_shore::CLEAR
         }
     });
     let mut start = state;
@@ -1208,7 +1208,7 @@ fn stone_overhang_keeps_the_gap_and_drains_a_pocket() {
 
 /// The window's move quantum on the 128-cell test grid (water 128, sand 1024: front block 4, raft block 2).
 fn test_quantum() -> u32 {
-    sf_shore::shift_quantum(CELLS, sf_shore::sand::sand_cells_for(CELLS))
+    ol_shore::shift_quantum(CELLS, ol_shore::sand::sand_cells_for(CELLS))
 }
 
 /// Anchored local x of the furthest wet cell above `1.15 m` deep (a dam-break bore's front).
@@ -1400,7 +1400,7 @@ fn a_move_costs_milliseconds() {
     let cells = 1536u32; // High preset `shore.cells`
     let n = cells as usize;
     let frame = ShoreFrame::new(glam::Vec2::ZERO, DOMAIN, glam::Vec2::new(0.0, -1.0));
-    let clear: Vec<u16> = sf_shore::CLEAR.iter().map(|v| sf_shore::solids::f16_bits(*v)).collect();
+    let clear: Vec<u16> = ol_shore::CLEAR.iter().map(|v| ol_shore::solids::f16_bits(*v)).collect();
     let solids = SolidMap { cells, pixels: clear.iter().copied().cycle().take(n * n * 4).collect() };
     let setup = ShoreSetup {
         frame,
@@ -1418,11 +1418,11 @@ fn a_move_costs_milliseconds() {
     };
     let mut solver = SolverGpu::new(&device, &queue, &setup);
     let layouts = crate::window::StripLayouts::new(&device);
-    let win_wgsl = crate::shader_tests::compile("sf_shore_bevy::shaders::shore_window_water", &["SHORE_SOLVER"]).expect("links");
+    let win_wgsl = crate::shader_tests::compile("ol_shore_bevy::shaders::shore_window_water", &["SHORE_SOLVER"]).expect("links");
     let win_module = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("shore_window_water"), source: wgpu::ShaderSource::Wgsl(Cow::Owned(win_wgsl)) });
     let reset = pipeline(&device, &win_module, "reset_rect", &layouts.reset);
     let reset_drift = pipeline(&device, &win_module, "reset_drift_rect", &layouts.drift);
-    let clear_wgsl = crate::shader_tests::compile("sf_shore_bevy::shaders::shore_window_clear", &[]).expect("links");
+    let clear_wgsl = crate::shader_tests::compile("ol_shore_bevy::shaders::shore_window_clear", &[]).expect("links");
     let clear_module = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("shore_window_clear"), source: wgpu::ShaderSource::Wgsl(Cow::Owned(clear_wgsl)) });
     let clear_pipe = pipeline(&device, &clear_module, "clear", &layouts.clear);
     let mut scratch = crate::window::ShiftScratch::new(&device, &solver, None);
@@ -1435,7 +1435,7 @@ fn a_move_costs_milliseconds() {
     let params = plan.params.last().copied().expect("a substep");
     let swell_p = plan.swells.last().copied().expect("a substep");
     let pipes = crate::window::StripPipelines { reset: &reset, reset_drift: &reset_drift, clear: &clear_pipe, sand: None };
-    let q = sf_shore::shift_quantum(cells, sf_shore::sand::sand_cells_for(cells)) as i32;
+    let q = ol_shore::shift_quantum(cells, ol_shore::sand::sand_cells_for(cells)) as i32;
     let moves: i32 = 20;
     let mut total = 0.0f64;
     for k in 0..moves {
@@ -1474,7 +1474,7 @@ fn tilted_channel() -> (ShoreSetup, RimTargets) {
             }
         }
     }
-    let clear: Vec<u16> = sf_shore::CLEAR.iter().map(|v| sf_shore::solids::f16_bits(*v)).collect();
+    let clear: Vec<u16> = ol_shore::CLEAR.iter().map(|v| ol_shore::solids::f16_bits(*v)).collect();
     let solids = SolidMap { cells: CELLS, pixels: clear.iter().copied().cycle().take(n * n * 4).collect() };
     let mut setup = ShoreSetup {
         frame,

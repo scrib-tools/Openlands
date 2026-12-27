@@ -1,6 +1,6 @@
 [package]
-name = "sf_rpg_ui"
-description = "Bevy-free view-models for the RPG screens over sf_rpg state: the dialogue window (topics, hyperlinked text, choices, notices, scrollback, focus), the journal (paged book, quests, topic index, search, new markers) and NPC services (trade deal bar, service lists)"
+name = "ol_rpg_ui"
+description = "Bevy-free view-models for the RPG screens over ol_rpg state: the dialogue window (topics, hyperlinked text, choices, notices, scrollback, focus), the journal (paged book, quests, topic index, search, new markers) and NPC services (trade deal bar, service lists)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,19 +12,19 @@ doctest = false
 [dependencies]
 serde.workspace = true
 # `PlayerLaw`, `CrimeLedger`, `BountyCause`: the crime record (LW17). Bevy-free.
-sf_crime.workspace = true
-sf_rpg.workspace = true
+ol_crime.workspace = true
+ol_rpg.workspace = true
 # `ViewModel`, `UiValue`, `ListModel` (keyed, sortable, filterable rows): topic list, quest
 # list, topic index.
-sf_ui.workspace = true
+ol_ui.workspace = true
 # `InventoryView` (the trade screen's two panes; services.md "Screens").
-sf_ui_inventory.workspace = true
+ol_ui_inventory.workspace = true
 # `ui.replies.confirm_s` (quick-replies.md "Tunables").
-sf_tunables.workspace = true
+ol_tunables.workspace = true
 
 [dev-dependencies]
 # `WorldPos` for the crime record test's places.
-sf_coords.workspace = true
+ol_coords.workspace = true
 postcard.workspace = true
 
 [lints]

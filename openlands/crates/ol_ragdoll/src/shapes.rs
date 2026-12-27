@@ -9,7 +9,7 @@
 //! skin fit and the joint-to-shape map, S2 the posing (`pose_shapes`).
 
 use glam::{Quat, Vec3};
-use sf_anim::{Skeleton, SkeletonId};
+use ol_anim::{Skeleton, SkeletonId};
 
 use crate::Capsule;
 

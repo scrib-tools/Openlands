@@ -5,7 +5,7 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError};
+use ol_records::{RecordDb, RecordError};
 
 /// Record kind of an activity ([`ActivityData`]).
 pub const ACTIVITY_KIND: &str = "sf.interact.activity";

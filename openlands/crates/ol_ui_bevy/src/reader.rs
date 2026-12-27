@@ -36,7 +36,7 @@ use bevy_ui::prelude::*;
 use bevy_ui::widget::InlineImage;
 use bevy_ui::{ComputedUiRenderTargetInfo, InteractionDisabled, ScrollPosition};
 use bevy_ui_widgets::{Activate, Button};
-use sf_ui::{
+use ol_ui::{
     Block, DocPos, Fragment, ImageRef, Inline, Page, PageFormat, PageView, Pagination, Paragraph,
     RichDoc, RunStyle, TextMeasure,
 };
@@ -879,7 +879,7 @@ fn scroll_bookmark(page: &Page, y: f32) -> Option<DocPos> {
     page.items
         .iter()
         .find(|p| p.y + p.height > y)
-        .map(sf_ui::Placed::start)
+        .map(ol_ui::Placed::start)
 }
 
 /// Scrolls to the item holding `bookmark` and sizes the scroll body to the
@@ -999,13 +999,13 @@ pub fn spawn_page(
             (Fragment::Image { size }, Block::Image { image, align }) => {
                 let width = size.width / s;
                 let left = match align {
-                    sf_ui::Align::Start | sf_ui::Align::Justify => Val::Px(0.0),
-                    sf_ui::Align::Center => Val::Percent(50.0),
-                    sf_ui::Align::End => Val::Percent(100.0),
+                    ol_ui::Align::Start | ol_ui::Align::Justify => Val::Px(0.0),
+                    ol_ui::Align::Center => Val::Percent(50.0),
+                    ol_ui::Align::End => Val::Percent(100.0),
                 };
                 let margin = match align {
-                    sf_ui::Align::Center => Val::Px(-width / 2.0),
-                    sf_ui::Align::End => Val::Px(-width),
+                    ol_ui::Align::Center => Val::Px(-width / 2.0),
+                    ol_ui::Align::End => Val::Px(-width),
                     _ => Val::Px(0.0),
                 };
                 let handle = ctx.images.get(&image.source).cloned().unwrap_or_default();

@@ -3,10 +3,10 @@
 Older slice notes moved out of [surface-weather-as-built.md](surface-weather-as-built.md) (budget, 2026-11-06,
 W6a). Code is the source of truth.
 
-## W1 (2026-11-05): CPU state (`sf_surface`)
+## W1 (2026-11-05): CPU state (`ol_surface`)
 
 ```rust
-pub struct SurfaceRates { wet, puddle, snow, ash, drying: f32 }   // exists in sf_weather (per game hour)
+pub struct SurfaceRates { wet, puddle, snow, ash, drying: f32 }   // exists in ol_weather (per game hour)
 pub struct SurfaceTuning {  // record-backed; start values from Clockwork, re-calibrated by the owner's look
     step_h: f64, dry_h: f32,  // 1/6 h (10 game min) fixed step; 2.0 h full wet -> dry (Clockwork 120 min)
     puddle_dry_mult: f32, snow_melt_mult: f32, ash_clear_mult: f32, // 0.5, 1/3 (snow 3x slower), 1/4 (dust 4x)
@@ -38,11 +38,11 @@ pub fn sample(state: &SurfaceState, raster: &ClimateRaster, ws: &WorldspaceId, p
 - **Cell membership:** a cell becomes active when its rate is positive; it is dropped when both channels
   reach 0. Vvardenfell at 32 m is ~30k cells; only the snowy/ashy part is ever stored.
 - Rates = the presets' `surface` × PRECIP blend weight (`WeatherRates`); cells over the map's raster
-  (`WorldWeatherMap::with_worldspace`). `sf_weather_bevy` steps it on game time; console `surface set/dump/clear`.
+  (`WorldWeatherMap::with_worldspace`). `ol_weather_bevy` steps it on game time; console `surface set/dump/clear`.
 
-## W2 (2026-11-05): GPU resources (`sf_surface_bevy`) and the terrain hook
+## W2 (2026-11-05): GPU resources (`ol_surface_bevy`) and the terrain hook
 
-- **Bevy-free logic** in `sf_surface::view`: `CellWindow` (toroidal 128² window, `recenter` returns the entering
+- **Bevy-free logic** in `ol_surface::view`: `CellWindow` (toroidal 128² window, `recenter` returns the entering
   column/row strips, disjoint; a jump ≥ the window rewrites all; `texel_rects` splits at the wrap), `cell_texel` /
   `fill_texels` (R wet, G puddle from each cell's `CellGrid` site, else the camera site; B snow, A ash; per-channel
   maxima → layer flags), `shelter_center` (snapped to 0.125 m), `shelter_view` (orthographic, −Y, −Z up, reverse Z,
@@ -53,38 +53,38 @@ pub fn sample(state: &SurfaceState, raster: &ClimateRaster, ws: &WorldspaceId, p
   noise), `SurfaceUniform` (CPU mirror, uploaded only when it changes), `SurfaceStats`, `CellWrites` (strips written
   through `RenderQueue::write_texture`, as the terrain clipmaps). The window's render-space corner comes from
   `TerrainOrigin` (f64), so the shader works in render space and needs no absolute world position.
-- **Change cue:** `WorldSurface::generation()` (`sf_weather_bevy`), bumped by a step, a new grid, `surface
+- **Change cue:** `WorldSurface::generation()` (`ol_weather_bevy`), bumped by a step, a new grid, `surface
   set/clear` and `restore`; code writing `state` directly calls `touch()`. A change rewrites the window (worst case
   0.73 ms CPU for 128² cells with every cell covered, release, `measure_full_window_fill`); a recenter writes one
   128-texel strip.
-- **Shelter:** subview `0xFC` of `sf_sky_bevy::sun_view` (precipitation is `0xFB`); casters are visible shadow
+- **Shelter:** subview `0xFC` of `ol_sky_bevy::sun_view` (precipitation is `0xFB`); casters are visible shadow
   casters without `SkinnedMesh` or `NoSurfaceShelter` (terrain patches get it: a heightfield shelters nothing from
   straight above). Drawn only while a layer flag is set or a debug view shows; redrawn on an origin shift. No
   shadow-casting directional light (night, interiors): no redraw, the last map stays.
 - **View:** `SurfaceWeatherView` follows `TerrainCamera` (W2) and is mirrored onto the render entity for W3.
 - **Terrain hook (scaffold, removed by W3):** `TerrainMaterial` bindings 113-118 (uniform storage, cells + sampler,
   shelter as unfilterable float, noise + sampler) and `TerrainMaterialKey { surface }` → shader def
-  `SURFACE_WEATHER`; `sf_surface_bevy` hooks every terrain material. `terrain.wesl` calls `apply_surface_layer`
+  `SURFACE_WEATHER`; `ol_surface_bevy` hooks every terrain material. `terrain.wesl` calls `apply_surface_layer`
   under `@if(SURFACE_WEATHER)`; the old no-op `surface_state.wesl` is gone.
-- **WESL** `sf_surface_bevy::layer` (`src/layer.wesl`): binding-agnostic (uniform and textures passed as
+- **WESL** `ol_surface_bevy::layer` (`src/layer.wesl`): binding-agnostic (uniform and textures passed as
   arguments, like `translucent_fog`), `surface_exposure` (3×3 tent of loads, lookup 0.35 m out along the normal,
   bias 5 cm + 1.5 texels × slope, fade to open sky over the outer 1/8), `surface_cells_at` (bilinear, repeat),
   `surface_cell_load`. W2 changes the look only through `surface debug exposure|cells`. `SurfaceInput.class` is
   `surface_class` (`class` is a reserved WGSL word; caught by the naga test).
-- **Tests:** `sf_surface` `view_tests` (recenter strips exact, wrap split, texels vs `sample`, shelter matrix,
-  triggers, noise tiling); `sf_surface_bevy` (uniform ↔ WGSL struct and constants, naga parse + validate of
+- **Tests:** `ol_surface` `view_tests` (recenter strips exact, wrap split, texels vs `sample`, shelter matrix,
+  triggers, noise tiling); `ol_surface_bevy` (uniform ↔ WGSL struct and constants, naga parse + validate of
   `layer.wesl` with its import stubbed, headless plugin smoke: window corner, strips, casters, hook, no NaN).
 
 
 ## W5a (2026-11-06): cover looks, records and the layer-array binding (no shader cover yet)
 
-- **Records** (`sf_surface::cover`): kind `surface.layer` = `SurfaceLayer { channel: snow|ash, albedo_height, normal?,
+- **Records** (`ol_surface::cover`): kind `surface.layer` = `SurfaceLayer { channel: snow|ash, albedo_height, normal?,
   arm?, tiling_m (4), max_depth_m? (channel default 0.15/0.03), roughness (0.8), sparkle (0), contrast (1) }` (VFS path
   strings, serde defaults in brackets; `normal` is optional: flat). `ActiveLayers { default, worldspaces }`: the
   adapter's per-worldspace, per-channel pick; `resolve` gives none for a missing record or one of the other channel.
-- **GPU** (`sf_surface_bevy::cover`): the host inserts `CoverLayers([Option<CoverSource>; 2])` (record + decoded RGBA8;
+- **GPU** (`ol_surface_bevy::cover`): the host inserts `CoverLayers([Option<CoverSource>; 2])` (record + decoded RGBA8;
   this crate reads no files); on change `pack` builds `Rgba8Unorm` 512² × 4 slices (2c albedo, sRGB bytes: decode after
-  sampling; 2c+1 normal XY, roughness, AO) with `sf_terrain::bake::mip_chain` (now public, the terrain layers' filter),
+  sampling; 2c+1 normal XY, roughness, AO) with `ol_terrain::bake::mip_chain` (now public, the terrain layers' filter),
   else a 1×1 one-slice neutral placeholder. Patch "SW" bindings 50 (`texture_2d_array`, filterable) and 51 (repeat,
   trilinear, aniso 16). Uniform slots 10-11 `snow_layer`/`ash_layer`: 1/tiling (0 = no look), depth, sparkle, contrast.
 - **Morrowind adapter** (`mw_weather::cover`, records in the synthesized weather source): `mw_surface/snow` from `LTEX`
@@ -96,8 +96,8 @@ pub fn sample(state: &SurfaceState, raster: &ClimateRaster, ws: &WorldspaceId, p
   arrays use the same flat defaults): cover height is the albedo alpha (opaque = flat) and the normal is flat. W5b may
   use the albedo luminance as height, as objects do for puddles; a derived normal is open.
 - **Not yet:** the array is filled once at startup for the exterior (no worldspace switch repack); nothing samples it.
-- **Tests:** record file parsing, defaults, patches, bad channel, pick (`sf_surface` `cover_tests`); pack layout, the
-  placeholder, uniform slots, plugin repack (`sf_surface_bevy` `cover_array_packs_layers_and_placeholder`); binding
+- **Tests:** record file parsing, defaults, patches, bad channel, pick (`ol_surface` `cover_tests`); pack layout, the
+  placeholder, uniform slots, plugin repack (`ol_surface_bevy` `cover_array_packs_layers_and_placeholder`); binding
   numbers vs the patch, the view module unstripped (every binding declared and valid); adapter choice exact
   (`mw_weather` `cover_layers_pick_land_textures`) and on the real install (`real_cover_layers_name_install_textures`).
 
@@ -106,14 +106,14 @@ pub fn sample(state: &SurfaceState, raster: &ClimateRaster, ws: &WorldspaceId, p
 
 Owner answers 2026-11-05 (DECISIONS): rain washes snow away faster and ash much faster; the shelter map draws at night;
 foliage shelters partially (~40% through), roofs fully.
-- **Rain wash** (`sf_surface`): `SurfaceTuning::snow_wash` 1/3 and `ash_wash` 2, cover cleared per hour per unit of the
+- **Rain wash** (`ol_surface`): `SurfaceTuning::snow_wash` 1/3 and `ash_wash` 2, cover cleared per hour per unit of the
   cell's blended wetting rate (`SurfaceRates::wet`, the rain's intensity: Morrowind rain 2 × raindrops/thunderstorm
   raindrops). `cover()` subtracts `wash` whether or not the channel falls (sleet on snow, rain through an ash fall); drying
   stays 0 while rain falls. A storm (wet 2/h): snow 2/3 per hour (4× the dry 1/6, Clockwork `surfaceweather.cpp`:
   melt `(1 + 3·rain)/(sSnowLife·dry)`), ash 4 per hour, gone in 15 game minutes (Clockwork `sWashRate` 0.25/min
   exponential: 95% in 12 min), 32× the dry 1/8. Linear like the rest of our model; no save change (tuning isn't saved).
   `grid::blend` returns `CellRates { snow, ash, rain, drying }`.
-- **Own views** (`sf_sky_bevy::sun_view`): `DepthViewAnchor` + `depth_view_anchor()` (synced to the render world).
+- **Own views** (`ol_sky_bevy::sun_view`): `DepthViewAnchor` + `depth_view_anchor()` (synced to the render world).
   `extract_anchors` (installed once) gives the anchor's render entity the marker and empty
   `RenderShadowMapVisibleEntities` / `RenderExtractedShadowMapVisibleEntities`; `inject_casters` and `spawn_view` accept an
   anchor or a shadow-enabled directional light (`owner_enabled`). Why it is stock: Bevy 0.20 has no depth-only view API;
@@ -123,7 +123,7 @@ foliage shelters partially (~40% through), roofs fully.
   views (spawned after it). Visibility collection already treats any entity with the tables as a shadow owner. Rejected:
   a second `Camera3d` rendering to a texture (full main pass and its own sun cascades on every redraw, depth not readable
   without a copy node); a dummy `DirectionalLight` (cascades redrawn every frame, a light in every pixel's loop).
-- **Canopy** (`sf_surface_bevy`): `ShelterFoliage` marker; `update_shelter` splits casters into the shelter map
+- **Canopy** (`ol_surface_bevy`): `ShelterFoliage` marker; `update_shelter` splits casters into the shelter map
   (`SHELTER_SUBVIEW` 0xFC) and the canopy map (`CANOPY_SUBVIEW` 0xFD, `SurfaceGpu::canopy`, same view, same frame:
   `ShelterFrame` + `CanopyFrame` sources); `Added<ShelterFoliage>` counts as streamed casters. Uniform slot 9
   `canopy` (x valid, y `SHELTER_LEAF_PASS` 0.4). Patch "SW" binding 49 `surface_canopy` (unfilterable float; the shelter
@@ -138,13 +138,13 @@ foliage shelters partially (~40% through), roofs fully.
 - **Cost:** CPU per redraw one caster pass as before (split into two lists; 16 m / 8 m / ≤ 1 per 30 frames, so not
   measured separately); GPU: a second depth view on redraw frames with only leaf casters; in the layer, nine more
   gathers per lit pixel while wet (exposure runs only when the wet flag is on).
-- **Tests:** `sf_surface` `rain_washes_ash_faster_than_snow_and_both_faster_than_dry_decay` (ordering, closed forms,
-  ash gone in 2 steps, snow at 1.5 h, step-grid bit equality); `sf_sky_bevy` `an_anchor_owns_views_without_a_light`;
-  `sf_surface_bevy` headless plugin with no light at all: requests owned by the anchor, leaves only in the canopy
+- **Tests:** `ol_surface` `rain_washes_ash_faster_than_snow_and_both_faster_than_dry_decay` (ordering, closed forms,
+  ash gone in 2 steps, snow at 1.5 h, step-grid bit equality); `ol_sky_bevy` `an_anchor_owns_views_without_a_light`;
+  `ol_surface_bevy` headless plugin with no light at all: requests owned by the anchor, leaves only in the canopy
   request, same matrix, uniform `canopy`; binding 49 vs the patch; shader compiles per preset.
 
 
-## W5b (2026-11-06): the cover drawn (`layer.wesl`, CPU twin `sf_surface::layer`)
+## W5b (2026-11-06): the cover drawn (`layer.wesl`, CPU twin `ol_surface::layer`)
 
 - **Where:** `apply_surface_layer` step 3, before wetness and puddles, on class STATIC and TERRAIN only (characters are
   DYNAMIC under `SKINNED`, proxies/impostors FAR: never covered), gated per channel on `FLAG_SNOW`/`FLAG_ASH` and the look's

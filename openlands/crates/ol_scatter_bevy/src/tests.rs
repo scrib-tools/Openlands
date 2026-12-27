@@ -7,18 +7,18 @@ use bevy::asset::AssetPlugin;
 use bevy::mesh::{Mesh3d, MeshPlugin};
 use bevy::camera::visibility::VisibilityRange;
 use bevy::prelude::*;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_tunables_bevy::Tunables;
-use sf_vfs::VfsPath;
-use sf_world::{
+use ol_coords::{WorldPos, WorldTransform};
+use ol_tunables_bevy::Tunables;
+use ol_vfs::VfsPath;
+use ol_world::{
     IndexParams, IndexedPlacement, MemoryIndex, ModelInfo, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId,
 };
-use sf_world_bevy::{
+use ol_world_bevy::{
     ActivateCx, ActiveWorldspace, PlacementSpawner, PlacementSpawners, SpawnCx, Streaming, StreamingAnchor, WorldIndexSource, WorldStreamingPlugin,
     WorldspaceRegistry, to_grid,
 };
-use sf_worldgen::scatter_species::Layer;
-use sf_worldgen::standin::StandinLook;
+use ol_worldgen::scatter_species::Layer;
+use ol_worldgen::standin::StandinLook;
 
 use super::*;
 
@@ -94,14 +94,14 @@ pub(super) fn furnish(app: &mut App, overrides: &[(&str, &str)], placements: Vec
     let ws = WorldspaceId::new("test");
     let params = IndexParams::default();
     let info = |_: &VfsPath| Some(ModelInfo { min: Vec3::new(-1.0, 0.0, -1.0), max: Vec3::ONE, bytes: 0, lod_distance: 0.0 });
-    let (pages, _) = sf_world::build_pages(&params, placements, &info);
-    let directory = sf_world::build_directory(ws.clone(), &params, &pages);
+    let (pages, _) = ol_world::build_pages(&params, placements, &info);
+    let directory = ol_world::build_directory(ws.clone(), &params, &pages);
     let mut index = MemoryIndex::new();
-    index.insert(&sf_world::WorldIndex { directory, pages, stats: sf_world::IndexStats::default() });
+    index.insert(&ol_world::WorldIndex { directory, pages, stats: ol_world::IndexStats::default() });
     app.add_plugins((WorldStreamingPlugin::default(), ScatterPlugin))
         .insert_resource(WorldIndexSource(Arc::new(index)))
         .insert_resource(ActiveWorldspace(Some(ws.clone())))
-        .insert_resource(sf_world_bevy::StaticGpuCulling(true))
+        .insert_resource(ol_world_bevy::StaticGpuCulling(true))
         .init_resource::<Solid>();
     set(app, overrides);
     let looks: Vec<_> = CLASSES.iter().enumerate().map(|(k, c)| (model(k), StandinLook::of_layer(c.2))).collect();
@@ -119,7 +119,7 @@ pub(super) fn furnish(app: &mut App, overrides: &[(&str, &str)], placements: Vec
     app.cleanup();
     let root = WorldspaceRegistry::ensure_in(app.world_mut(), &ws).root;
     let (cell, transform) = to_grid(WorldPos::ORIGIN);
-    app.world_mut().spawn((cell, transform, StreamingAnchor::visual(), sf_world_bevy::big_space::prelude::FloatingOrigin, ChildOf(root)));
+    app.world_mut().spawn((cell, transform, StreamingAnchor::visual(), ol_world_bevy::big_space::prelude::FloatingOrigin, ChildOf(root)));
     app.world_mut().spawn((cell, transform, StreamingAnchor::gameplay(), ChildOf(root)));
     app.world_mut().resource_mut::<Streaming>().begin_burst();
     root
@@ -201,7 +201,7 @@ fn a_live_change_reloads_the_resident_cells() {
 /// The plants as slots: how many, in how many batches; every slot was sent, and once.
 fn slots(app: &mut App) -> (usize, usize) {
     use bevy::pbr::gpu_instance_batch::GpuBatchedMesh3d;
-    use sf_bigworld_bevy::upload::{SLOT_BYTES, SlotUploads, WriteTarget};
+    use ol_bigworld_bevy::upload::{SLOT_BYTES, SlotUploads, WriteTarget};
     let mut sent = std::collections::HashMap::<Entity, Vec<bool>>::new();
     for w in &app.world().resource::<SlotUploads>().0 {
         let WriteTarget::Batch(batch) = w.target else { panic!("not a batch") };
@@ -264,7 +264,7 @@ fn the_switch_changes_between_entities_and_batches_live() {
 #[test]
 fn an_origin_shift_moves_every_slot_in_the_same_frame() {
     use bevy::ecs::system::RunSystemOnce;
-    use sf_bigworld_bevy::upload::SlotUploads;
+    use ol_bigworld_bevy::upload::SlotUploads;
     let mut world = World::new();
     world.init_resource::<SlotUploads>();
     let group = world.spawn(GlobalTransform::from_xyz(100.0, 0.0, 0.0)).id();
@@ -329,7 +329,7 @@ fn a_burst_goes_on_until_the_far_trees_are_in_when_told_to() {
 #[test]
 fn no_batches_where_they_would_not_draw() {
     let mut a = built(&[("scatter.batched", "true")], placements());
-    a.insert_resource(sf_world_bevy::StaticGpuCulling(false));
+    a.insert_resource(ol_world_bevy::StaticGpuCulling(false));
     settle(&mut a);
     assert_eq!(drawn(&mut a).0, [N, N, N]);
 }
@@ -373,14 +373,14 @@ fn a_games_model_draws_as_a_static_to_the_end_of_its_layer() {
         let cx = SpawnCx {
             worldspace: &ws,
             cell: IVec3::ZERO,
-            level: sf_world::Level::Near,
+            level: ol_world::Level::Near,
             parent,
             layers: &layers,
             local: Transform::IDENTITY,
             model: None,
             max_distance: 1e5,
             end_band: 0.0,
-            end: sf_world_bevy::EndInputs::of(&p, 1e5, 0.0, None),
+            end: ol_world_bevy::EndInputs::of(&p, 1e5, 0.0, None),
             lod: &lod,
         };
         s.spawn(&mut world, &cx, &p);

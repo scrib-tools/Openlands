@@ -1,6 +1,6 @@
-//! `surface probe [x z] [half_m]` (the command and its request live in `sf_weather_bevy`,
+//! `surface probe [x z] [half_m]` (the command and its request live in `ol_weather_bevy`,
 //! [`SurfaceProbe`]): reads the four shelter depth maps back from the GPU and prints them as
-//! world-anchored text grids (`sf_surface::probe`), the numeric twin of the texture viewer. An
+//! world-anchored text grids (`ol_surface::probe`), the numeric twin of the texture viewer. An
 //! instrument: what the GPU captured for a world area, comparable between two redraws.
 //!
 //! Bevy's own readback (`bevy_render::gpu_readback`), one [`ReadbackOnce`] entity per held map:
@@ -27,9 +27,9 @@ use bevy_log::info;
 use bevy_math::{DVec2, DVec3, Mat4};
 use bevy_render::gpu_readback::{ReadbackComplete, ReadbackOnce};
 use bevy_transform::components::GlobalTransform;
-use sf_surface::probe::{PROBE_FAR_CELL_M, PROBE_LEGEND, PROBE_NEAR_CELL_M, ProbeMap, ProbeWindow, map_center, probe_grid};
-use sf_surface::view::{NEAR_LEVEL, SHELTER_SIZE, ShelterLevel};
-use sf_weather_bevy::{ProbeRequest, ProbeStatus, SurfaceProbe};
+use ol_surface::probe::{PROBE_FAR_CELL_M, PROBE_LEGEND, PROBE_NEAR_CELL_M, ProbeMap, ProbeWindow, map_center, probe_grid};
+use ol_surface::view::{NEAR_LEVEL, SHELTER_SIZE, ShelterLevel};
+use ol_weather_bevy::{ProbeRequest, ProbeStatus, SurfaceProbe};
 
 use crate::cells::camera_position;
 use crate::shelter::ShelterPending;

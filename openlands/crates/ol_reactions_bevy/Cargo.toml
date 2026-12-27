@@ -1,12 +1,12 @@
 [package]
-name = "sf_reactions_bevy"
+name = "ol_reactions_bevy"
 description = "The world reacts to magic (magic.md \"The world reacts\"): states that last on things, patches of ground and characters, who is met by what, slippery ground, and their effects"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
-# Minimal Bevy (ARCHITECTURE §8b rule 6): no rendering; what is seen are `sf_fx` components.
+# Minimal Bevy (ARCHITECTURE §8b rule 6): no rendering; what is seen are `ol_fx` components.
 [lib]
 doctest = false
 
@@ -20,25 +20,25 @@ bevy_math = { workspace = true, features = ["std"] }
 bevy_time = { workspace = true, features = ["std"] }
 bevy_transform = { workspace = true, features = ["std", "bevy-support"] }
 # `ActionBody` and `Mover`: where a body stands, and its grip.
-sf_action_bevy.workspace = true
-sf_controller.workspace = true
-sf_controller_bevy.workspace = true
-sf_coords.workspace = true
+ol_action_bevy.workspace = true
+ol_controller.workspace = true
+ol_controller_bevy.workspace = true
+ol_coords.workspace = true
 # The rules (`WorldRules`) and the ops of what a state does to a character.
-sf_effects.workspace = true
-sf_effects_bevy.workspace = true
+ol_effects.workspace = true
+ol_effects_bevy.workspace = true
 # `StandingFx`: what a state shows.
-sf_fx = { workspace = true, features = ["bevy"] }
-sf_records.workspace = true
+ol_fx = { workspace = true, features = ["bevy"] }
+ol_records.workspace = true
 # `StatTick`, for the rolls of a pulse.
-sf_stats_bevy.workspace = true
-sf_tunables.workspace = true
-sf_tunables_bevy.workspace = true
-sf_world_bevy.workspace = true
+ol_stats_bevy.workspace = true
+ol_tunables.workspace = true
+ol_tunables_bevy.workspace = true
+ol_world_bevy.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]
-sf_world.workspace = true
+ol_world.workspace = true
 
 [lints]
 workspace = true

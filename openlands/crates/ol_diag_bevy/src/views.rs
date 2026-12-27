@@ -1,5 +1,5 @@
 //! Per-view render counters (feature `views`; static-scene.md slice S0,
-//! diag.md "Render views"). Gauges and their names: [`sf_diag::views`].
+//! diag.md "Render views"). Gauges and their names: [`ol_diag::views`].
 //!
 //! A render-world system reads Bevy's public render-world state once per
 //! frame, after the graph has been encoded:
@@ -47,11 +47,11 @@ use bevy_render::render_resource::CachedRenderPipelineId;
 use bevy_render::renderer::render_system;
 use bevy_render::view::{ExtractedView, RetainedViewEntity};
 use bevy_render::{Render, RenderApp, RenderSystems};
-use sf_diag::views::{BindGroups, PhaseCounts, ViewCounts, ViewFrame, ViewKind};
+use ol_diag::views::{BindGroups, PhaseCounts, ViewCounts, ViewFrame, ViewKind};
 
 use crate::{DiagCounters, DiagViews};
 
-/// Adds the per-view render counters. Add it after `SfDiagPlugin` (it
+/// Adds the per-view render counters. Add it after `OlDiagPlugin` (it
 /// shares `DiagCounters` and `DiagViews` with the render world); without a
 /// render sub-app it does nothing.
 #[derive(Default)]
@@ -66,7 +66,7 @@ impl Plugin for RenderViewsPlugin {
             world.get_resource::<DiagCounters>().cloned(),
             world.get_resource::<DiagViews>().cloned(),
         ) else {
-            log::warn!("sf_diag: RenderViewsPlugin needs SfDiagPlugin first");
+            log::warn!("ol_diag: RenderViewsPlugin needs OlDiagPlugin first");
             return;
         };
         let Some(render_app) = app.get_sub_app_mut(RenderApp) else {
@@ -244,7 +244,7 @@ fn count_views(
     // CW-3b: point/spot shadow views culled (no visible receiver), redrawn on reveal, drawn.
     if let Some(stats) = face_stats {
         for (name, value) in [("culled", stats.culled), ("revealed", stats.revealed), ("drawn", stats.drawn)] {
-            counters.set_named(&format!("views/lamp_face/{name}"), sf_diag::unit::COUNT, f64::from(value));
+            counters.set_named(&format!("views/lamp_face/{name}"), ol_diag::unit::COUNT, f64::from(value));
         }
     }
     pending.put(frame);

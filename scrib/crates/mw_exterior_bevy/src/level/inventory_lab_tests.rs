@@ -9,7 +9,7 @@ fn the_inventory_level_and_kit_load_and_every_row_is_bound() {
     assert!(level.spawn("start").is_some() && level.spawn("corner").is_some());
     assert!(!level.player_items.is_empty(), "a stocked pack");
     let kit = crate::level::kit::find(LEVEL).expect("the kit parses").expect("the level has a kit");
-    let labels: Vec<&str> = kit.rows().map(sf_scenekit_bevy::sf_scenekit::Row::label).collect();
+    let labels: Vec<&str> = kit.rows().map(ol_scenekit_bevy::ol_scenekit::Row::label).collect();
     for want in ["Add 1,000 items", "Move to a tight corner", "Fill past capacity", "Fill to heavy"] {
         assert!(labels.contains(&want), "{want} in {labels:?}");
     }
@@ -46,8 +46,8 @@ fn real_install_the_carry_view_has_its_tabs_sorts_and_verbs() {
     assert_eq!(tabs, ["all", "weapon", "apparel", "magic", "misc", "equipped"]);
     for tab in &data.tabs {
         assert!(!tab.label.starts_with('s') || !tab.label.ends_with("Tab"), "{} has the install's word", tab.label);
-        let icon = tab.icon.as_deref().and_then(|i| i.strip_prefix("sf_ui_content://")).expect("a UI content path");
-        let relative = format!("../../../superfargoth/base/{icon}");
+        let icon = tab.icon.as_deref().and_then(|i| i.strip_prefix("ol_ui_content://")).expect("a UI content path");
+        let relative = format!("../../../openlands/base/{icon}");
         let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(relative);
         assert!(file.is_file(), "{} is shipped", file.display());
     }
@@ -69,7 +69,7 @@ fn real_install_the_carry_view_has_its_tabs_sorts_and_verbs() {
 /// is a tunable, and the pack holds a piece to wear, a stack to drink from and a book to be refused.
 #[test]
 fn real_install_every_feel_row_has_its_sound_and_its_time() {
-    use sf_ui::motion::FeelTable;
+    use ol_ui::motion::FeelTable;
     let Some(game) = mw_testkit::game() else { return };
     let table = FeelTable::from_db(&game.db);
     for action in ["open", "close", "focus", "equip", "take_off", "use", "drop", "refuse"] {
@@ -98,7 +98,7 @@ fn real_install_every_feel_row_has_its_sound_and_its_time() {
         let stem = file.rsplit_once('.').map_or(file.as_str(), |(s, _)| s);
         let held = ["", ".wav", ".mp3"].iter().any(|ext| {
             let candidate = if ext.is_empty() { file.clone() } else { format!("{stem}{ext}") };
-            sf_vfs::VfsPath::new(&candidate).is_ok_and(|p| game.vfs.contains(&p))
+            ol_vfs::VfsPath::new(&candidate).is_ok_and(|p| game.vfs.contains(&p))
         });
         assert!(held, "{name}: {file} loads from the VFS");
         println!("{name}: {file}, one of {} sounds of the install", game.db.iter::<tes3::esp::Sound>().count());
@@ -113,17 +113,17 @@ fn real_install_every_feel_row_has_its_sound_and_its_time() {
 #[test]
 fn real_install_the_wear_view_opens_and_the_pack_dresses_its_slots() {
     use mw_rpg_bevy::inventory_ui::{CarryCatalog, inventory_data};
-    use sf_ui_inventory::InventoryView;
-    use sf_ui_screens::{InventoryLayout, InventoryScreen};
+    use ol_ui_inventory::InventoryView;
+    use ol_ui_screens::{InventoryLayout, InventoryScreen};
     let (_, level) = crate::level::find(LEVEL).expect("the inventory level loads");
     let Some(game) = mw_testkit::game() else { return };
     let data = inventory_data(&game.db);
     let rules = mw_rpg::MwEquipRules::from_records(&game.db);
-    let mut loadout = sf_rpg::Loadout::new();
+    let mut loadout = ol_rpg::Loadout::new();
     for (item, count) in &level.player_items {
-        loadout.add(RecordId::new(item), *count, sf_rpg::Attrs::new()).unwrap();
+        loadout.add(RecordId::new(item), *count, ol_rpg::Attrs::new()).unwrap();
     }
-    let mut view = InventoryView::new(sf_rpg::Holder::Player(sf_rpg::PlayerId::HOST), data.tabs.clone(), 1.0, 1.0);
+    let mut view = InventoryView::new(ol_rpg::Holder::Player(ol_rpg::PlayerId::HOST), data.tabs.clone(), 1.0, 1.0);
     view.sync(&loadout, &mw_rpg::slot_table(), &CarryCatalog { db: &game.db, data: &data, equip: Some(&rules) });
     let mut screen = InventoryScreen::new(view).with_layout(InventoryLayout::Carry).with_data(data, 0);
     screen.switch_view();
@@ -133,14 +133,14 @@ fn real_install_the_wear_view_opens_and_the_pack_dresses_its_slots() {
     assert_eq!((screen.wear_slot().map(RecordId::as_str), screen.on_all(), screen.wear_aimed()), (Some("all"), true, false));
     let wearable = screen.view.rows().iter().filter(|(_, r)| !r.info.fits.is_empty()).count();
     assert!(!screen.fitting().is_empty() && screen.fitting().len() <= wearable, "{} of {wearable}", screen.fitting().len());
-    let group = |s: &sf_rpg::StackId| screen.data.slots.iter().position(|(id, _)| screen.view.row(*s).is_some_and(|r| r.info.fits.contains(id)));
+    let group = |s: &ol_rpg::StackId| screen.data.slots.iter().position(|(id, _)| screen.view.row(*s).is_some_and(|r| r.info.fits.contains(id)));
     let groups: Vec<_> = screen.fitting().iter().map(group).collect();
     assert!(groups.windows(2).all(|w| w[0] <= w[1]), "grouped in the slots' order: {groups:?}");
-    let keys = sf_ui_bevy::UiAction::SwitchView.def().defaults;
+    let keys = ol_ui_bevy::UiAction::SwitchView.def().defaults;
     assert!(format!("{keys:?}").contains("KeyT") && format!("{keys:?}").contains("LeftTrigger2"), "{keys:?}");
     for (slot, layout) in &screen.data.slots {
-        let icon = layout.icon.as_deref().and_then(|i| i.strip_prefix("sf_ui_content://")).expect("an icon for the empty slot");
-        let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../../../superfargoth/base/{icon}"));
+        let icon = layout.icon.as_deref().and_then(|i| i.strip_prefix("ol_ui_content://")).expect("an icon for the empty slot");
+        let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../../../openlands/base/{icon}"));
         assert!(file.is_file(), "{slot}: {} is shipped", file.display());
     }
     for slot in ["helmet", "boots", "carried_right"] {
@@ -156,15 +156,15 @@ fn real_install_the_wear_view_opens_and_the_pack_dresses_its_slots() {
 #[test]
 fn real_install_the_pack_gives_the_checks_what_they_need() {
     use mw_rpg_bevy::inventory_ui::{CarryCatalog, inventory_data};
-    use sf_ui_inventory::InventoryView;
+    use ol_ui_inventory::InventoryView;
     let (_, level) = crate::level::find(LEVEL).expect("the inventory level loads");
     let Some(game) = mw_testkit::game() else { return };
     let (data, rules) = (inventory_data(&game.db), mw_rpg::MwEquipRules::from_records(&game.db));
-    let mut loadout = sf_rpg::Loadout::new();
+    let mut loadout = ol_rpg::Loadout::new();
     for (item, count) in &level.player_items {
-        loadout.add(RecordId::new(item), *count, sf_rpg::Attrs::new()).unwrap();
+        loadout.add(RecordId::new(item), *count, ol_rpg::Attrs::new()).unwrap();
     }
-    let mut view = InventoryView::new(sf_rpg::Holder::Player(sf_rpg::PlayerId::HOST), data.tabs.clone(), 1.0, 1.0);
+    let mut view = InventoryView::new(ol_rpg::Holder::Player(ol_rpg::PlayerId::HOST), data.tabs.clone(), 1.0, 1.0);
     view.sync(&loadout, &mw_rpg::slot_table(), &CarryCatalog { db: &game.db, data: &data, equip: Some(&rules) });
     let fitting = |slot: &str| -> Vec<String> {
         let slot = RecordId::new(slot);
@@ -185,7 +185,7 @@ fn real_install_the_pack_gives_the_checks_what_they_need() {
 /// built from it is the one the record gives; the kit's cuirass puts its part on the body, off it what lies under is back.
 #[test]
 fn real_install_the_body_wears_the_starting_clothes_and_the_packs_cuirass() {
-    use sf_character::{CharacterSource, CharacterState, View, resolve_recipe};
+    use ol_character::{CharacterSource, CharacterState, View, resolve_recipe};
     use tes3::esp::{Armor, ArmorType, Npc};
     let (_, level) = crate::level::find(LEVEL).expect("the inventory level loads");
     let Some(game) = mw_testkit::game() else { return };
@@ -215,7 +215,7 @@ fn real_install_the_body_wears_the_starting_clothes_and_the_packs_cuirass() {
     });
     let cuirass = cuirass.expect("the pack has a cuirass");
     let rules = mw_rpg::MwEquipRules::from_records(&game.db);
-    let stack = rpg.state.pc.loadout.add(cuirass.clone(), 1, sf_rpg::Attrs::new()).unwrap();
+    let stack = rpg.state.pc.loadout.add(cuirass.clone(), 1, ol_rpg::Attrs::new()).unwrap();
     rules.equip(&mut rpg.state.pc.loadout, stack).unwrap();
     let with = build(worn(&rpg));
     let (only, bare) = (build(Some(vec![cuirass.clone()])), build(Some(Vec::new())));
@@ -231,15 +231,15 @@ fn real_install_the_body_wears_the_starting_clothes_and_the_packs_cuirass() {
 fn real_install_every_framing_finds_its_bone_and_holds_it_on_the_left() {
     use glam::Vec3;
     use mw_rpg_bevy::inventory_ui::framing_shot;
-    use sf_character::CharacterSource;
+    use ol_character::CharacterSource;
     let Some(game) = mw_testkit::game() else { return };
     let actors = mw_actors::MwActors::new(game.db.clone(), game.vfs.clone());
-    let player = actors.recipe("NPC_", &RecordId::new("player"), &sf_character::CharacterState::default()).expect("the player");
+    let player = actors.recipe("NPC_", &RecordId::new("player"), &ol_character::CharacterState::default()).expect("the player");
     let Some(rig) = mw_testkit::body(player.skeleton.as_str()) else { return };
     let rest = rig.skeleton.rest_model();
     // Body space: x to the body's right, which is -x of the engine's axes.
     let bone = |name: &str| rig.skeleton.find(name).map(|j| Vec3::from(rest[j].translation) * player.scale * Vec3::new(-1.0, 1.0, 1.0));
-    let rows: Vec<_> = game.db.iter::<sf_ui_inventory::FramingDef>().filter(|(_, f)| f.bone.is_some() && !f.slots[0].as_str().starts_with("chargen")).collect();
+    let rows: Vec<_> = game.db.iter::<ol_ui_inventory::FramingDef>().filter(|(_, f)| f.bone.is_some() && !f.slots[0].as_str().starts_with("chargen")).collect();
     let parts = ["head", "chest", "left_hand", "right_hand", "legs", "feet", "weapon", "shield"];
     assert!(parts.iter().all(|p| rows.iter().any(|(id, _)| id.as_str() == *p)), "{rows:?}");
     for (id, row) in rows {
@@ -264,7 +264,7 @@ fn real_install_every_pack_item_can_be_dropped() {
     for (item, _) in &level.player_items {
         let info = mw_rpg_bevy::inventory_ui::carry_info(&game.db, &data, &RecordId::new(item));
         let category = data.category(&info.category).expect("a category row");
-        assert!(category.more.iter().any(|v| v.verb == sf_ui_inventory::SideVerb::Drop), "{item}");
+        assert!(category.more.iter().any(|v| v.verb == ol_ui_inventory::SideVerb::Drop), "{item}");
         assert!(mw_world::source::resolve_base(&game.db, item).is_some_and(|b| b.model.is_some()), "{item} has a model");
     }
     assert!(level.player_items.iter().any(|(i, n)| *n > 1 && i != "gold_001"));

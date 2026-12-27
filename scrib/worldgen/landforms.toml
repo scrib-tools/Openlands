@@ -1,4 +1,4 @@
-# Landforms recipe for Vvardenfell + Solstheim (adapter data, `superfargoth/docs/specs/landforms.md` "Pipeline" step 4,
+# Landforms recipe for Vvardenfell + Solstheim (adapter data, `openlands/docs/specs/landforms.md` "Pipeline" step 4,
 # read by `scrib-worldgen place --recipe`). `[values]` override declared placement values; `[region."<regions.json
 # name>"]` rows set per-region knobs: weight (score multiplier, 0 = no faults), face_budget, throw_ratio, size_min_m,
 # size_max_m. Throw = throw_ratio x fault length (Cowie & Scholz 1992: D/L ~ 0.01-0.03), +-segment_throw_var,

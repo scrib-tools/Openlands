@@ -2,10 +2,10 @@
 //! IK targets and [`HAND_IK_L`] / [`HAND_IK_R`] weights, every frame after
 //! [`crate::avatar::feed`]. A graph without those slots or parameters ignores them.
 //!
-//! - **Hands on the lip** (action.md B2b): a mantle's grip targets ([`sf_action::LedgeGrip`],
+//! - **Hands on the lip** (action.md B2b): a mantle's grip targets ([`ol_action::LedgeGrip`],
 //!   planned with its warp) are fixed world points (the warp anchor plus the plan's offsets),
 //!   weighted by the warp progress lerped like the drawn body (`ActionBody::warp_progress`).
-//! - **Wall brace** (action.md B2c): [`sf_action::WallBrace`] probes the physics world from the
+//! - **Wall brace** (action.md B2c): [`ol_action::WallBrace`] probes the physics world from the
 //!   drawn body's shoulders (last frame's model pose; estimated from the mover's height before
 //!   the first pose) and plants a free hand on a wall within reach. Free: not the weapon hand
 //!   while the weapon is out or changing (any [`Stance`] but `Sheathed`: the right hand holds or reaches for the sword);
@@ -15,7 +15,7 @@
 //!
 //! - **Held prop** (IN35, interaction-object-use.md "Runtime"): a running object use's hand targets
 //!   (`UseHands::ik`: the second hand on its grip, the carrying hand turned by `keep` rules), in the
-//!   use space of [`sf_people_bevy::held_host::UseSpace`], turned into character space with the frame the
+//!   use space of [`ol_people_bevy::held_host::UseSpace`], turned into character space with the frame the
 //!   bones were sampled in. A body running a use braces neither hand.
 //!
 //! - **Use gesture** ([`crate::use_gesture`]): the hand that reaches to a used object; the brace leaves that hand.
@@ -37,16 +37,16 @@ use bevy_time::Fixed;
 use bevy_time::prelude::*;
 use bevy_transform::prelude::*;
 
-use sf_action::{BraceBody, LEFT, LedgeGrip, PalmFrame, RIGHT, Tick, WallBrace};
-use sf_action_bevy::{ActionBody, ActionCharacter};
-use sf_anim::Skeleton;
-use sf_anim_bevy::Animator;
-use sf_anim_graph::{IkTarget, Op};
-use sf_controller::CharacterFrame;
-use sf_controller_bevy::Mover;
-use sf_interaction_bevy::{ActiveUse, UseHands};
-use sf_physics_bevy::Physics;
-use sf_people_bevy::held_host::UseSpace;
+use ol_action::{BraceBody, LEFT, LedgeGrip, PalmFrame, RIGHT, Tick, WallBrace};
+use ol_action_bevy::{ActionBody, ActionCharacter};
+use ol_anim::Skeleton;
+use ol_anim_bevy::Animator;
+use ol_anim_graph::{IkTarget, Op};
+use ol_controller::CharacterFrame;
+use ol_controller_bevy::Mover;
+use ol_interaction_bevy::{ActiveUse, UseHands};
+use ol_physics_bevy::Physics;
+use ol_people_bevy::held_host::UseSpace;
 
 use mw_game_core::player::PlayerBody;
 
@@ -225,7 +225,7 @@ mod tests {
     /// Rigs that come and go: each new one is worked out anew, though its memory may be an old one's, and nothing piles up.
     #[test]
     fn the_palms_of_a_rig_that_is_gone_are_forgotten() {
-        let joint = sf_anim::SourceJoint { name: "root".into(), parent: None, rest: sf_anim::Trs::IDENTITY };
+        let joint = ol_anim::SourceJoint { name: "root".into(), parent: None, rest: ol_anim::Trs::IDENTITY };
         let rig = || Arc::new(Skeleton::new(std::slice::from_ref(&joint)).expect("a rig of one joint").0);
         let mut palms = Palms::default();
         let kept = rig();

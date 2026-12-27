@@ -13,9 +13,9 @@ use mw_graphs::script::{GroupRequest, SCRIPT_SLOT};
 use mw_graphs::sim::Sim;
 use mw_graphs::{AnimSet, Coverage, HUMANOID_SETS, Stance, Template};
 use mw_install::MorrowindInstall;
-use sf_anim::EventEdge;
-use sf_anim_graph::{MontageClip, NoticeKind};
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim::EventEdge;
+use ol_anim_graph::{MontageClip, NoticeKind};
+use ol_vfs::{Vfs, VfsPath};
 
 const DT: f32 = 1.0 / 30.0;
 
@@ -92,7 +92,7 @@ fn hand_ik_lays_the_palm_on_a_wall() {
     let hand = s.skeleton.find("Bip01 L Hand").unwrap();
     let shoulder = s.out.model.translation(s.skeleton.find("Bip01 L UpperArm").unwrap());
     let right = s.out.model.translation(s.skeleton.find("Bip01 R UpperArm").unwrap());
-    // The head-on brace in front of the chest (sf_action `BRACE_SPREAD` 0.68 of the shoulders'
+    // The head-on brace in front of the chest (ol_action `BRACE_SPREAD` 0.68 of the shoulders'
     // spacing, `BRACE_CHEST` 0.92 of their height), the wall 0.4 m ahead of the shoulder.
     let mid = (shoulder + right) / 2.0;
     let chest = (mid + (shoulder - mid) * 0.68) * Vec3::new(1.0, 0.0, 1.0) + Vec3::new(0.0, 0.92 * mid.y, 0.4);
@@ -108,7 +108,7 @@ fn hand_ik_lays_the_palm_on_a_wall() {
         let from = glam::Mat3::from_cols(f, palm, f.cross(palm));
         let to = glam::Mat3::from_cols(fingers, into, fingers.cross(into));
         let rotation = glam::Quat::from_mat3(&(to * from.transpose())).normalize();
-        s.set_ik(ik::HAND_L, Some(sf_anim_graph::IkTarget { position: target, rotation: Some(rotation) }));
+        s.set_ik(ik::HAND_L, Some(ol_anim_graph::IkTarget { position: target, rotation: Some(rotation) }));
         s.set(p::HAND_IK_L, 1.0);
         s.run(0.2, DT);
         let (p_hand, r_hand) = (s.out.model.translation(hand), s.out.model.rotation(hand));
@@ -519,10 +519,10 @@ fn get_up_clip_ends_standing_over_its_origin() {
     let skeleton = set.skeleton.clone();
     let root = skeleton.root_motion_joint().expect("Bip01");
     let at = |t: f32| {
-        let mut local = sf_anim::LocalPose::rest(&skeleton);
+        let mut local = ol_anim::LocalPose::rest(&skeleton);
         clip.sample(t, &mut local, None);
-        let mut model = sf_anim::ModelPose::new(skeleton.len());
-        sf_anim::local_to_model(&skeleton, &local, &mut model, &glam::Affine3A::IDENTITY);
+        let mut model = ol_anim::ModelPose::new(skeleton.len());
+        ol_anim::local_to_model(&skeleton, &local, &mut model, &glam::Affine3A::IDENTITY);
         Vec3::from(model.mats[root].translation)
     };
     let (start, end) = (at(0.0), at(clip.duration));
@@ -667,7 +667,7 @@ fn jump_holds_in_the_air_and_lands_on_touchdown() {
 #[allow(clippy::too_many_lines)]
 fn attack_accents_are_key_poses_over_the_upper_body() {
     use mw_graphs::names::{ACCENTS, accent_param, accent_sections};
-    use sf_anim::{LocalPose, apply_additive};
+    use ol_anim::{LocalPose, apply_additive};
     let Some((_, vfs)) = install() else { return };
     for hs in [&HUMANOID_SETS[0], &HUMANOID_SETS[3]] {
         let mut set = humanoid(&vfs, hs);

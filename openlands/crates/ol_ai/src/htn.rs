@@ -37,7 +37,7 @@
 //! defined time in a total-order plan with pause markers. Effects are planning-only (Fluid's
 //! `PlanOnly`); executors and perception write the real state (AI6, AI8).
 //!
-//! Records (mod-patchable, `sf_records` serde kinds): [`TASK_KIND`] ([`TaskDef`]) and
+//! Records (mod-patchable, `ol_records` serde kinds): [`TASK_KIND`] ([`TaskDef`]) and
 //! [`METHOD_KIND`] ([`MethodDef`]). Names resolve once at [`Library::build`] against the
 //! [`StateKeys`] and [`Operators`] vocabularies; every unknown name is reported ([`LoadReport`]).
 //! Methods of a task are ordered by priority (high first), ties by record id, so the order does
@@ -47,7 +47,7 @@ use std::collections::HashMap;
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError, RecordId};
+use ol_records::{RecordDb, RecordError, RecordId};
 
 use crate::ids::{MethodId, OperatorId, TaskId};
 use crate::state::{BitKey, IntKey, KeyKind, KeySet, RefKey, StateKey, StateKeys, Target, WorldState};

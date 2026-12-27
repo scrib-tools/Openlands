@@ -1,4 +1,4 @@
-// superfargoth patch (bevyengine/bevy#25978): new file.
+// openlands patch (bevyengine/bevy#25978): new file.
 import bevy_render::occlusion_culling::mesh_preprocess_types::{MeshInput, MeshCullingData};
 import package::gpu_instance_batch::gpu_instance::GpuMeshInstance;
 import package::render::mesh_types::MESH_FLAGS_SIGN_DETERMINANT_MODEL_3X3_BIT;
@@ -8,16 +8,16 @@ struct Metadata {
     bounds: MeshCullingData,
     input_base: u32,
     capacity: u32,
-    // superfargoth patch (own, GS: ranges): 0 = no range table, i.e. the whole
+    // openlands patch (own, GS: ranges): 0 = no range table, i.e. the whole
     // batch draws `mesh_input`'s own geometry (upstream #25978).
     range_count: u32,
     pad: u32,
 }
 
-// superfargoth patch (own, GS: ranges): mirror of Rust `GpuBatchGeometryRange`,
+// openlands patch (own, GS: ranges): mirror of Rust `GpuBatchGeometryRange`,
 // field for field and in order. 64 B, 16-aligned in both languages
 // (`aabb_center` at 32, `aabb_half_extents` at 48); asserted by
-// `sf_world_bevy`'s `gpu_batch_tests`.
+// `ol_world_bevy`'s `gpu_batch_tests`.
 struct GeometryRange {
     first_slot: u32,
     first_vertex_index: u32,
@@ -37,11 +37,11 @@ struct GeometryRange {
 @group(0) @binding(1) var<storage> instances: array<GpuMeshInstance>;
 @group(0) @binding(2) var<storage, read_write> inputs: array<MeshInput>;
 @group(0) @binding(3) var<storage, read_write> bounds: array<MeshCullingData>;
-// superfargoth patch (own, GS: ranges): never empty, but only the first
+// openlands patch (own, GS: ranges): never empty, but only the first
 // `metadata.range_count` records may be read.
 @group(0) @binding(4) var<storage> ranges: array<GeometryRange>;
 
-// superfargoth patch (own, GS: ranges)
+// openlands patch (own, GS: ranges)
 // Ranges are sorted by `first_slot` and partition `0..capacity`, so the range
 // of a slot is the last one whose `first_slot <= slot`. Mirrors Rust
 // `gpu_instance_batch::range_of`, which is the copy the tests check; keep the
@@ -63,7 +63,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
     let instance = instances[id.x];
     var input = metadata.mesh_input;
     var culling = metadata.bounds;
-    // superfargoth patch (own, GS: ranges): per-instance geometry. Every
+    // openlands patch (own, GS: ranges): per-instance geometry. Every
     // instance of one range shares these fields, and a range is a contiguous
     // span of slots, so the "first work item of a draw writes `mesh_index`"
     // rule in `mesh_preprocess.wesl` stays correct without any sorting.

@@ -1,5 +1,5 @@
-use sf_character::Person;
-use sf_records::{RecordFormat, apply_record_file};
+use ol_character::Person;
+use ol_records::{RecordFormat, apply_record_file};
 use tes3::esp::{Clothing, ClothingData, ClothingType, Race};
 
 use super::*;
@@ -41,7 +41,7 @@ fn the_nearest_rule_counts() {
     assert_eq!(of("NPC_", "bob", &bare), Some(("foot", 1.0)));
     assert_eq!(of("NPC_", "ann", &wears("slippers#7")), Some(("sole", 1.0)));
     assert_eq!(of("NPC_", "ann", &wears("stilts")), Some(("", 1.0)));
-    let person = Person { race: RecordId::new("zorp"), female: false, head: None, hair: None, shape: sf_character::ShapeWeights::default() };
+    let person = Person { race: RecordId::new("zorp"), female: false, head: None, hair: None, shape: ol_character::ShapeWeights::default() };
     assert_eq!(of("NPC_", "bob", &CharacterState { person: Some(person), ..CharacterState::default() }), Some(("flipper", 2.0)));
     assert_eq!(of("CREA", "quux_king", &bare), Some(("crown", 1.0)));
     assert_eq!(of("CREA", "quux_calf", &bare), Some(("stump", 1.0)));

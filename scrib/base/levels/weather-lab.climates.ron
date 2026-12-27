@@ -1,4 +1,4 @@
-// The climates under the weather lab (level field `climates`; superfargoth weather/patches.md): an island of 12 by 8 km around
+// The climates under the weather lab (level field `climates`; openlands weather/patches.md): an island of 12 by 8 km around
 // the plate, showers in the west, dry in the east, a marsh in the south. A space is sea. The records: weather/level-climates.ron.
 (
     cell_m: 500.0,

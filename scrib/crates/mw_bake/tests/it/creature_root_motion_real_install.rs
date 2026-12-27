@@ -16,9 +16,9 @@ use std::sync::Arc;
 use glam::{Affine3A, Vec3};
 use mw_anim::Animation;
 use mw_install::MorrowindInstall;
-use sf_anim::{Clip, CookSettings, LocalPose, ModelPose, Skeleton, cook_clip, local_to_model};
-use sf_records::RecordDb;
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim::{Clip, CookSettings, LocalPose, ModelPose, Skeleton, cook_clip, local_to_model};
+use ol_records::RecordDb;
+use ol_vfs::{Vfs, VfsPath};
 
 /// Travel left in the bones over one loop above this (shared by nine joints
 /// in ten, ground plane) means the extraction missed it. Measured: 0.00-0.08 m on

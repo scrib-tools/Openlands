@@ -13,7 +13,7 @@ use std::collections::BTreeMap;
 
 use bevy::app::App;
 use mw_interaction_bevy::breakable::{BreakablesTable, attach, insert_records};
-use sf_records::RecordId;
+use ol_records::RecordId;
 use tes3::esp::{Cell, Container};
 
 /// Seyda Neen's cells with dock crates and barrels: (-2, -9), (-1, -9), (-2, -10).
@@ -26,13 +26,13 @@ fn seyda_neen_dock_crates_are_breakable() {
         eprintln!("no Morrowind install detected; skipping");
         return;
     };
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).unwrap().vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).unwrap().vfs;
     let mut content = mw_records::load(&vfs, &install.game_files()).unwrap();
     let db = &mut content.db;
     mw_interaction::break_class::register_kinds(db).unwrap();
     let source = db.add_source("breakables", &[]);
     let shipped = mw_base::GAME.text("records/breakables.ron");
-    sf_records::apply_record_file(db, source, &shipped, sf_records::RecordFormat::Ron).unwrap();
+    ol_records::apply_record_file(db, source, &shipped, ol_records::RecordFormat::Ron).unwrap();
     let db = &*db;
 
     // The table as the game inserts it (the startup log line's counts).
@@ -97,7 +97,7 @@ fn seyda_neen_dock_crates_spill_takeable_items() {
         eprintln!("no Morrowind install detected; skipping");
         return;
     };
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).unwrap().vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).unwrap().vfs;
     let content = mw_records::load(&vfs, &install.game_files()).unwrap();
     let db = &content.db;
 
@@ -113,9 +113,9 @@ fn seyda_neen_dock_crates_spill_takeable_items() {
             if !(mesh.contains("contain_crate") || mesh.contains("contain_barrel")) {
                 continue;
             }
-            let id = mw_world::ids::placement_id(&db.source(sf_records::SourceId(source)).name, refr);
+            let id = mw_world::ids::placement_id(&db.source(ol_records::SourceId(source)).name, refr);
             let mut state = mw_rpg_bevy::dialogue::RpgState::default();
-            let store = mw_rpg_bevy::inventory::container_store(&mut state, db, sf_ai::ActorKey(id.0), &base, 1);
+            let store = mw_rpg_bevy::inventory::container_store(&mut state, db, ol_ai::ActorKey(id.0), &base, 1);
             let stacks = store.loadout.inventory().stacks().to_vec();
             // The adapter's default spill values (`SpillParams`, not nameable from this crate).
             #[allow(clippy::default_trait_access)]

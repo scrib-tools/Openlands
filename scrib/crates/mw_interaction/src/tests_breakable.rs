@@ -4,8 +4,8 @@
 // Healths and factors are compared exactly: they are the declarations' literals, copied unchanged.
 #![allow(clippy::float_cmp)]
 
-use sf_interaction::{BreakAction, TagId};
-use sf_records::RecordId;
+use ol_interaction::{BreakAction, TagId};
+use ol_records::RecordId;
 
 use crate::break_class::tests::{SHIPPED, class};
 use crate::breakable::{
@@ -187,7 +187,7 @@ fn classic_yields_no_def_and_no_rows() {
 
 // `IN38b3c`: the spill maths and the `mw.loose` blob.
 
-use sf_rpg::{AttrValue, Attrs};
+use ol_rpg::{AttrValue, Attrs};
 
 use crate::breakable::{LooseItem, draw, health_loss, kept_count, lost_fraction, scatter, spill_draw};
 use crate::tunables::SpillParams;

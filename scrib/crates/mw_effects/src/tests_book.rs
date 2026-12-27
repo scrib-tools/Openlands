@@ -4,8 +4,8 @@
 
 #![allow(clippy::float_cmp)]
 
-use sf_effects::{GameMinutes, SourceClass, Tag};
-use sf_records::RecordId;
+use ol_effects::{GameMinutes, SourceClass, Tag};
+use ol_records::RecordId;
 use tes3::esp::{AttributeId2, EffectId2, EffectRange, SpellFlags, SpellType};
 
 use crate::tests::{effects, entry, spell};
@@ -91,7 +91,7 @@ fn spel_records_map_to_source_defs() {
     );
     assert_eq!(
         s.flags,
-        sf_effects::SourceFlags {
+        ol_effects::SourceFlags {
             always_succeeds: false,
             auto_cost: true,
             starts_known: true

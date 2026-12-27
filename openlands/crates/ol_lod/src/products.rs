@@ -1,7 +1,7 @@
 //! Names of the far-field bake products, shared by the bake (feature
 //! `bake`) and the runtime that loads them through `baked://`.
 
-use sf_world::WorldspaceId;
+use ol_world::WorldspaceId;
 
 use crate::node::NodeKey;
 
@@ -17,7 +17,7 @@ pub const DIR_STEP: &str = "lod.dir";
 pub const NEAR_STEP: &str = "lod.near";
 
 /// File extensions the runtime loaders register, per step (pass them to
-/// `sf_model_bevy::baked_source`).
+/// `ol_model_bevy::baked_source`).
 pub const EXTENSIONS: [(&str, &str); 6] = [
     (L1_STEP, "sfnode"),
     (L2_STEP, "sfnode"),

@@ -165,7 +165,7 @@ fn triangles<'a>(
         .map(|t| t.map(|c| model.corners[c as usize].vertex as usize))
 }
 
-fn main_joint(skin: &sf_model::SkinVertex) -> usize {
+fn main_joint(skin: &ol_model::SkinVertex) -> usize {
     let strongest = (0..4)
         .max_by(|&a, &b| skin.weights[a].total_cmp(&skin.weights[b]))
         .unwrap_or(0);

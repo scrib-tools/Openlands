@@ -145,7 +145,7 @@ pub fn gpu_span(path: &str) -> Option<&str> {
 }
 
 /// The GPU frame: the sum of the top-level timed spans (nested spans are inside their parent).
-/// Partial: untimed passes are missing (as `sf_diag::pacing::GPU_TIMED`).
+/// Partial: untimed passes are missing (as `ol_diag::pacing::GPU_TIMED`).
 pub fn gpu_frame<'a>(spans: impl IntoIterator<Item = (&'a str, f64)>) -> Option<f64> {
     spans.into_iter().filter(|(span, _)| !span.contains('/')).map(|(_, v)| v).reduce(|a, b| a + b)
 }
@@ -180,7 +180,7 @@ impl PanelMode {
     }
 }
 
-/// Views drawn this window (means): `sf_diag_bevy::RenderViewsPlugin`'s `views/*` gauges.
+/// Views drawn this window (means): `ol_diag_bevy::RenderViewsPlugin`'s `views/*` gauges.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct ViewsLine {
     pub main: f64,
@@ -193,7 +193,7 @@ pub struct ViewsLine {
     pub batch_sets: f64,
 }
 
-/// Encode and submit costs (means per frame): `sf_diag_bevy`'s `encode/*` counters (CW-5b).
+/// Encode and submit costs (means per frame): `ol_diag_bevy`'s `encode/*` counters (CW-5b).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct EncodeLine {
     pub encoders: f64,

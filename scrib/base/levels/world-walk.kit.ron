@@ -1,4 +1,4 @@
-// A generated world on foot (WG-G1, sf_worldgen's worldgen-scatter.md "As built"; `scene world-walk`). A change reloads the
+// A generated world on foot (WG-G1, ol_worldgen's worldgen-scatter.md "As built"; `scene world-walk`). A change reloads the
 // cells around the player at once: things vanish and come back. Another seed is another bake (`--seed N`).
 Kit(
   title: "Generated world",

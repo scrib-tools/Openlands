@@ -6,14 +6,14 @@
 //! Slice U3 (the underwater post): a camera fully under the water also gets an
 //! [`UnderwaterUniform`] (its body's optics, the light at the surface, its depth) and
 //! [`bevy_pbr::SkyOccluded`] on its render entity, so the post draws (`render.rs`
-//! `underwater_pass`) and the sky, the aerial perspective and the `sf_atmos` composite skip it
+//! `underwater_pass`) and the sky, the aerial perspective and the `ol_atmos` composite skip it
 //! ([`post_on`]). Slice U4a (the waterline): a camera split by the surface gets the uniform too,
 //! without [`bevy_pbr::SkyOccluded`] ([`sky_occluded`]); the post fogs only below the line.
 //!
 //! The CPU water query belongs to the host (it steps it with its physics), so the host runs the
 //! update: a system in [`crate::WaterSystems::Medium`] taking [`WaterMediums`] and calling
-//! [`WaterMediums::update`] with its active worldspace's `sf_water::WaterQuery::sample`. The decision
-//! itself is `sf_water::CameraMedium` (Bevy-free, tested there).
+//! [`WaterMediums::update`] with its active worldspace's `ol_water::WaterQuery::sample`. The decision
+//! itself is `ol_water::CameraMedium` (Bevy-free, tested there).
 
 use bevy_app::{App, PostUpdate};
 use bevy_camera::visibility::InheritedVisibility;
@@ -28,11 +28,11 @@ use bevy_render::sync_world::RenderEntity;
 use bevy_render::{Extract, ExtractSchedule, RenderApp};
 use bevy_transform::components::GlobalTransform;
 use bevy_transform::TransformSystems;
-use sf_coords::WorldPos;
-use sf_render_order_bevy::{medium_texels, view_ambient, EyeMedium, ViewMedium, MEDIUM_PLANE, MEDIUM_WHOLE, NO_MEDIUM};
-use sf_tunables::{def, Cost, Def, Effect, FeatureSwitch, Group, Scope, Source, Unit};
-use sf_water::waterline::Drive;
-use sf_water::{optics_index_at, sun_term, CameraMedium, MediumState, NearPlane, WaterKind, WaterSample};
+use ol_coords::WorldPos;
+use ol_render_order_bevy::{medium_texels, view_ambient, EyeMedium, ViewMedium, MEDIUM_PLANE, MEDIUM_WHOLE, NO_MEDIUM};
+use ol_tunables::{def, Cost, Def, Effect, FeatureSwitch, Group, Scope, Source, Unit};
+use ol_water::waterline::Drive;
+use ol_water::{optics_index_at, sun_term, CameraMedium, MediumState, NearPlane, WaterKind, WaterSample};
 
 use crate::{CausticsBody, UnderwaterCaustics, WaterCamera, WaterFrame, WaterLightTransmittance, WaterLook, WaterQuality, WaterRegionsInput, WaterSurface, WaterSystems};
 
@@ -93,7 +93,7 @@ pub const BELOW: FeatureSwitch = FeatureSwitch::new(&WATER_BELOW).label("Water s
 
 /// `water.translucent_fog.enabled`: [`WaterMediumSettings::translucent_fog`], the water fog on
 /// translucents (`water-translucents.md` "Writer"): the extract writes the view medium they bind
-/// (`sf_render_order_bevy::ViewMedium`, [`view_medium_texels`]) for the first camera the post draws for.
+/// (`ol_render_order_bevy::ViewMedium`, [`view_medium_texels`]) for the first camera the post draws for.
 pub const WATER_TRANSLUCENT_FOG: Def<bool> = def!(bool "water.translucent_fog.enabled" = true)
     .help("Under water, particles and other see-through surfaces fade into the water like the scene behind them; off = they keep the air's fog")
     .source(Source::Guess)
@@ -158,7 +158,7 @@ pub struct WaterMediumSettings {
     pub hysteresis_m: f32,
     /// The underwater post (U3) on a camera fully under the water. Off (the host's `--off
     /// underwater`): the medium is still tracked, but the frame is drawn as above the water (sky,
-    /// aerial perspective and the `sf_atmos` composite included: the old look, an A/B).
+    /// aerial perspective and the `ol_atmos` composite included: the old look, an A/B).
     pub post: bool,
     /// `Kd` = this × the body's extinction ([`WATER_UNDERWATER_KD_SCALE`]).
     pub kd_scale: f32,
@@ -166,33 +166,33 @@ pub struct WaterMediumSettings {
     pub sky_fill: f32,
     /// The waterline in the post (U4a, [`WATER_WATERLINE`]): a split camera fogs the pixels below the line.
     pub waterline: bool,
-    /// Waterline grid texels across the near plane (`sf_water::waterline::WATERLINE_GRID`).
+    /// Waterline grid texels across the near plane (`ol_water::waterline::WATERLINE_GRID`).
     pub waterline_grid: u32,
-    /// Fixed-point steps of the grid's inversion (`sf_water::waterline::WATERLINE_ITERATIONS`).
+    /// Fixed-point steps of the grid's inversion (`ol_water::waterline::WATERLINE_ITERATIONS`).
     pub waterline_iterations: u32,
-    /// The meniscus film (U4c): its width each side of the line, px (`sf_water::waterline::MENISCUS_PX`).
+    /// The meniscus film (U4c): its width each side of the line, px (`ol_water::waterline::MENISCUS_PX`).
     pub meniscus_px: f32,
-    /// The film's opacity at the line (`sf_water::waterline::FILM_STRENGTH`).
+    /// The film's opacity at the line (`ol_water::waterline::FILM_STRENGTH`).
     pub film_strength: f32,
-    /// The film's tint toward the medium's albedo (`sf_water::waterline::FILM_TINT`).
+    /// The film's tint toward the medium's albedo (`ol_water::waterline::FILM_TINT`).
     pub film_tint: f32,
-    /// The film's refraction above the line, px at the line (`sf_water::waterline::REFRACT_PX`; the
+    /// The film's refraction above the line, px at the line (`ol_water::waterline::REFRACT_PX`; the
     /// water quality tier zeroes it below High, [`UnderwaterUniform::with_quality`]).
     pub refract_px: f32,
-    /// The refracted strip's height above the line, px (`sf_water::waterline::REFRACT_BAND_PX`).
+    /// The refracted strip's height above the line, px (`ol_water::waterline::REFRACT_BAND_PX`).
     pub refract_band_px: f32,
     /// The soft line across the lens (U4e, [`WATER_WATERLINE_SOFT`]), drawn by the lens pass: the post's
     /// film and refraction are off while it is on.
     pub soft: bool,
-    /// The soft line's band, screen heights (`sf_water::waterline::SOFT_BAND`).
+    /// The soft line's band, screen heights (`ol_water::waterline::SOFT_BAND`).
     pub soft_band: f32,
-    /// The dark stripe on its water side (`sf_water::waterline::SOFT_DARK`).
+    /// The dark stripe on its water side (`ol_water::waterline::SOFT_DARK`).
     pub soft_dark: f32,
-    /// The rim on its air side (`sf_water::waterline::SOFT_SKY`).
+    /// The rim on its air side (`ol_water::waterline::SOFT_SKY`).
     pub soft_sky: f32,
-    /// The drive band's share of the significant wave height (U4d, `sf_water::waterline::CREST_HS`).
+    /// The drive band's share of the significant wave height (U4d, `ol_water::waterline::CREST_HS`).
     pub crest_hs: f32,
-    /// The drive band's fixed metres (U4d, `sf_water::waterline::MARGIN_M`).
+    /// The drive band's fixed metres (U4d, `ol_water::waterline::MARGIN_M`).
     pub margin_m: f32,
     /// The surface seen from below (U2, [`WATER_BELOW`]): Snell's window and TIR on the back faces.
     pub below: bool,
@@ -201,7 +201,7 @@ pub struct WaterMediumSettings {
 }
 
 /// The sea's wave height for the waterline drive (U4d "Band"), kept by the water plugin: `hs` the
-/// significant wave height of the generated cascades (`sf_water::waterline::significant_height` of
+/// significant wave height of the generated cascades (`ol_water::waterline::significant_height` of
 /// their realized variance; through a sea-state transition the larger of both ends), `shore_amp`
 /// the shore waves' offshore amplitude (0 with no shore field). Metres.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
@@ -211,12 +211,12 @@ pub struct WaterWaveHeight {
 }
 
 impl WaterWaveHeight {
-    /// The drive band of a body of `kind` (`sf_water::waterline::band`): the ocean's from the
+    /// The drive band of a body of `kind` (`ol_water::waterline::band`): the ocean's from the
     /// waves, any other body's (the waterline draws it flat) the margin alone.
     #[must_use]
     pub fn band(&self, kind: Option<WaterKind>, settings: &WaterMediumSettings) -> f32 {
         let (hs, shore) = if kind == Some(WaterKind::Ocean) { (self.hs, self.shore_amp) } else { (0.0, 0.0) };
-        sf_water::waterline::band(hs, shore, settings.crest_hs, settings.margin_m)
+        ol_water::waterline::band(hs, shore, settings.crest_hs, settings.margin_m)
     }
 }
 
@@ -229,19 +229,19 @@ impl Default for WaterMediumSettings {
             kd_scale: WATER_UNDERWATER_KD_SCALE.default_value(),
             sky_fill: WATER_UNDERWATER_SKY_FILL.default_value(),
             waterline: WATER_WATERLINE.default_value(),
-            waterline_grid: sf_water::waterline::WATERLINE_GRID.default_value(),
-            waterline_iterations: sf_water::waterline::WATERLINE_ITERATIONS.default_value(),
-            meniscus_px: sf_water::waterline::MENISCUS_PX.default_value(),
-            film_strength: sf_water::waterline::FILM_STRENGTH.default_value(),
-            film_tint: sf_water::waterline::FILM_TINT.default_value(),
-            refract_px: sf_water::waterline::REFRACT_PX.default_value(),
-            refract_band_px: sf_water::waterline::REFRACT_BAND_PX.default_value(),
+            waterline_grid: ol_water::waterline::WATERLINE_GRID.default_value(),
+            waterline_iterations: ol_water::waterline::WATERLINE_ITERATIONS.default_value(),
+            meniscus_px: ol_water::waterline::MENISCUS_PX.default_value(),
+            film_strength: ol_water::waterline::FILM_STRENGTH.default_value(),
+            film_tint: ol_water::waterline::FILM_TINT.default_value(),
+            refract_px: ol_water::waterline::REFRACT_PX.default_value(),
+            refract_band_px: ol_water::waterline::REFRACT_BAND_PX.default_value(),
             soft: WATER_WATERLINE_SOFT.default_value(),
-            soft_band: sf_water::waterline::SOFT_BAND.default_value(),
-            soft_dark: sf_water::waterline::SOFT_DARK.default_value(),
-            soft_sky: sf_water::waterline::SOFT_SKY.default_value(),
-            crest_hs: sf_water::waterline::CREST_HS.default_value(),
-            margin_m: sf_water::waterline::MARGIN_M.default_value(),
+            soft_band: ol_water::waterline::SOFT_BAND.default_value(),
+            soft_dark: ol_water::waterline::SOFT_DARK.default_value(),
+            soft_sky: ol_water::waterline::SOFT_SKY.default_value(),
+            crest_hs: ol_water::waterline::CREST_HS.default_value(),
+            margin_m: ol_water::waterline::MARGIN_M.default_value(),
             below: WATER_BELOW.default_value(),
             translucent_fog: WATER_TRANSLUCENT_FOG.default_value(),
         }
@@ -256,7 +256,7 @@ pub struct WaterMedium {
     /// The optics table index ([`WaterRegionsInput::looks`]) at the near plane's centre: the region's
     /// in the ocean, 0 in other bodies (their look is their `WaterSurface::look`) or with no map.
     pub optics: u32,
-    /// What the picture does (U4d, `sf_water::waterline::drive` of the near plane's gaps against the
+    /// What the picture does (U4d, `ol_water::waterline::drive` of the near plane's gaps against the
     /// body's band): the post and its sky gate follow it, not [`Self::state`] (audio, optics, cues).
     pub drive: Drive,
 }
@@ -311,14 +311,14 @@ impl From<&WaterMedium> for WaterMediumUniform {
 
 /// The underwater post's uniform (`water_underwater.wesl` `Underwater`; field order is the layout),
 /// on the render entity of a camera the post draws for ([`post_on`]). The CPU reference of what
-/// the shader does with it is `sf_water::underwater_colour`.
+/// the shader does with it is `ol_water::underwater_colour`.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, ShaderType)]
 pub struct UnderwaterUniform {
     /// The body's absorption per metre, linear RGB (w unused).
     pub absorption: Vec4,
     /// The body's scattering per metre, linear RGB (w unused).
     pub scattering: Vec4,
-    /// Σ `sf_water::sun_term` over the directional lights (w unused).
+    /// Σ `ol_water::sun_term` over the directional lights (w unused).
     pub sun: Vec4,
     /// The view's ambient (camera `AmbientLight`, else `GlobalAmbientLight`) plus the sky fill × `sun`.
     pub ambient: Vec4,
@@ -376,12 +376,12 @@ impl UnderwaterUniform {
         self
     }
 
-    /// The grid's size for a view of `aspect` (width / height): `sf_water::waterline::grid_dims` of
+    /// The grid's size for a view of `aspect` (width / height): `ol_water::waterline::grid_dims` of
     /// `line.w`, stored in [`Self::grid`]; returns (w, h).
     #[must_use]
     pub fn with_grid(mut self, aspect: f32) -> (Self, (u32, u32)) {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)] // a positive count
-        let (w, h) = sf_water::waterline::grid_dims(self.line.w.max(0.0) as u32, aspect);
+        let (w, h) = ol_water::waterline::grid_dims(self.line.w.max(0.0) as u32, aspect);
         #[allow(clippy::cast_precision_loss)]
         let (fw, fh) = (w as f32, h as f32);
         self.grid = Vec4::new(fw, fh, 1.0 / (fw - 1.0), 1.0 / (fh - 1.0));
@@ -394,10 +394,10 @@ impl UnderwaterUniform {
         self.line.x == LINE_GRID
     }
 
-    /// The same medium for the CPU reference (`sf_water::underwater_colour`).
+    /// The same medium for the CPU reference (`ol_water::underwater_colour`).
     #[must_use]
-    pub fn optics(&self) -> sf_water::UnderwaterOptics {
-        sf_water::UnderwaterOptics { absorption: self.absorption.truncate(), scattering: self.scattering.truncate(), kd_scale: self.params.y }
+    pub fn optics(&self) -> ol_water::UnderwaterOptics {
+        ol_water::UnderwaterOptics { absorption: self.absorption.truncate(), scattering: self.scattering.truncate(), kd_scale: self.params.y }
     }
 }
 
@@ -436,14 +436,14 @@ pub fn soft_line_on(settings: &WaterMediumSettings, medium: &WaterMediumUniform)
     settings.soft && medium.state == Drive::Waterline.as_u32() && post_on(settings, medium)
 }
 
-/// The sky, the aerial perspective and the `sf_atmos` composite skip this camera
+/// The sky, the aerial perspective and the `ol_atmos` composite skip this camera
 /// ([`SkyOccluded`]): only on the deep drive; a waterline camera may see the sky above the line.
 #[must_use]
 pub fn sky_occluded(medium: &WaterMediumUniform) -> bool {
     medium.state == Drive::Deep.as_u32()
 }
 
-/// The light at the surface: Σ of `sf_water::sun_term` over the directional lights' pairs
+/// The light at the surface: Σ of `ol_water::sun_term` over the directional lights' pairs
 /// ([`crate::caustics::light_pairs`]: illuminance × linear colour × the atmosphere's share, toward
 /// the light = its +Z).
 pub(crate) fn surface_sun(pairs: &[(Vec3, Vec3)]) -> Vec3 {
@@ -478,7 +478,7 @@ pub fn surface_light(sun: Vec3, ambient: Vec3, settings: &WaterMediumSettings) -
 /// Keeps [`WaterBelow`] (U2): the switch and, while on, the light at the surface.
 pub(crate) fn below_light(
     settings: Res<WaterMediumSettings>,
-    lights: Query<crate::caustics::LightItem, Without<sf_view_bevy::Offscreen>>,
+    lights: Query<crate::caustics::LightItem, Without<ol_view_bevy::Offscreen>>,
     global: Option<Res<GlobalAmbientLight>>,
     cameras: Query<Option<&AmbientLight>, With<WaterCamera>>,
     mut below: ResMut<WaterBelow>,
@@ -557,7 +557,7 @@ impl WaterMediums<'_, '_> {
             medium.optics = optics;
             // U4d: the picture runs wherever the surface may cross the lens (gaps vs the band).
             let band = self.height.band(medium.medium.kind, &settings);
-            medium.drive = sf_water::waterline::drive(medium.medium.gap_lo, medium.medium.gap_hi, band);
+            medium.drive = ol_water::waterline::drive(medium.medium.gap_lo, medium.medium.gap_hi, band);
             if let Some(entered) = cues.underwater {
                 self.cues.write(WaterMediumCue { camera, cue: MediumCue::Underwater { entered } });
             }
@@ -587,7 +587,7 @@ pub(crate) fn tell_eye(
     settings: Res<WaterMediumSettings>,
     (ocean, frame, regions): (Res<WaterLook>, Res<WaterFrame>, Res<WaterRegionsInput>),
     global: Option<Res<GlobalAmbientLight>>,
-    lights: Query<crate::caustics::LightItem, Without<sf_view_bevy::Offscreen>>,
+    lights: Query<crate::caustics::LightItem, Without<ol_view_bevy::Offscreen>>,
     surfaces: Query<(Option<&WaterSurface>, crate::BodyMesh, &InheritedVisibility)>,
     cameras: Query<(&WaterMedium, &GlobalTransform, Option<&AmbientLight>), (With<WaterCamera>, With<bevy_camera::Camera3d>)>,
     told: Option<ResMut<EyeMedium>>,
@@ -613,9 +613,9 @@ type CameraItem = (RenderEntity, Option<&'static WaterMedium>, Has<WaterCamera>,
 
 /// The medium uniform on every water camera's render entity; on a camera the underwater post
 /// draws for ([`post_on`]) also its [`UnderwaterUniform`] and [`SkyOccluded`] (the sky, the aerial
-/// perspective and the `sf_atmos` composite skip it), removed again once it is not. Also the
+/// perspective and the `ol_atmos` composite skip it), removed again once it is not. Also the
 /// render world's `ViewMedium` (WT-3b): the first such camera's [`view_medium_texels`], `NO_MEDIUM`
-/// with none or the switch off (`None` without `sf_render_order_bevy`'s plugin).
+/// with none or the switch off (`None` without `ol_render_order_bevy`'s plugin).
 #[allow(clippy::type_complexity, clippy::too_many_arguments)]
 pub(crate) fn extract(
     mut commands: Commands,
@@ -624,7 +624,7 @@ pub(crate) fn extract(
     ocean: Extract<Res<WaterLook>>,
     regions: Extract<Res<WaterRegionsInput>>,
     global_ambient: Extract<Option<Res<GlobalAmbientLight>>>,
-    (lights, frame): (Extract<Query<(&DirectionalLight, &GlobalTransform, Option<&DirectionalLightTexture>, Option<&WaterLightTransmittance>), Without<sf_view_bevy::Offscreen>>>, Extract<Res<WaterFrame>>),
+    (lights, frame): (Extract<Query<(&DirectionalLight, &GlobalTransform, Option<&DirectionalLightTexture>, Option<&WaterLightTransmittance>), Without<ol_view_bevy::Offscreen>>>, Extract<Res<WaterFrame>>),
     surfaces: Extract<Query<(Option<&WaterSurface>, crate::BodyMesh, &InheritedVisibility)>>,
     cameras: Extract<Query<CameraItem, With<bevy_camera::Camera3d>>>,
     view_medium: Option<ResMut<ViewMedium>>,
@@ -646,7 +646,7 @@ pub(crate) fn extract(
             let (sun, key_texture) = *sun.get_or_insert_with(|| {
                 // The key light's texture (U5d: the cloud shadow on the bed), the light `caustics.rs` keys on.
                 let pairs = crate::caustics::light_pairs(plain());
-                let key = sf_water::caustics::key_light(&pairs);
+                let key = ol_water::caustics::key_light(&pairs);
                 let texture = key.and_then(|k| lights.iter().nth(k)).and_then(|(_, t, x, _)| x.map(|x| (x, t)));
                 (surface_sun(&pairs), texture)
             });

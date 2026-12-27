@@ -1,5 +1,5 @@
 //! First-person look limits (camera.md "First person"): per-move yaw limits around a centre yaw
-//! (the shell passes the followed body's yaw: `sf_camera_bevy` `follow_move_look`) and pitch
+//! (the shell passes the followed body's yaw: `ol_camera_bevy` `follow_move_look`) and pitch
 //! limits, eased in over the rule's `ease` time and released eased, and `ignore_look` windows.
 //! The eye itself (the baked virtual camera track) arrives with slice D2.
 

@@ -1,4 +1,4 @@
-//! `bevyrrowind perf sweep`: one variable stepped per run over a fixed
+//! `scrib perf sweep`: one variable stepped per run over a fixed
 //! scenario (the light lab, `docs/perf.md` "Light lab"). Every step runs
 //! through the suite's runner (quiet-machine waits, busy retries, one report
 //! per run); the sweep adds a table of medians over the repeats per value:
@@ -8,7 +8,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use sf_diag_bevy::sf_diag::Report;
+use ol_diag_bevy::ol_diag::Report;
 
 use super::cli::{Planned, SCENARIOS, SuiteArgs, busy_rules, execute, focus_lines, run_focus, start_chain, write_summary};
 
@@ -19,9 +19,9 @@ pub struct SweepArgs {
     /// The variable: a view flag without its dashes (`point-shadows`, `lab-lights`, `range`,
     /// `lab-radius`, `lab-orbit`, ...), `off` (an `--off` part; `none` for the baseline),
     /// `a+b` (flags stepped together, values `1+2`), `resolution` (`WxH`), `set:NAME` (a tunable,
-    /// `--set NAME=value`; `bevyrrowind tunables --md` lists them), or `env:KEY` (an
+    /// `--set NAME=value`; `scrib tunables --md` lists them), or `env:KEY` (an
     /// environment variable, e.g.
-    /// `env:BEVYRROWIND_SHADOW_FILTER`).
+    /// `env:SCRIB_SHADOW_FILTER`).
     #[arg(long)]
     var: String,
     /// The values, in table order.
@@ -93,7 +93,7 @@ pub fn run(args: &SweepArgs) -> Result<(), Box<dyn std::error::Error>> {
         None => std::env::current_exe()?,
     };
     if !Path::new("benchmarks").is_dir() {
-        return Err("run from the bevyrrowind repo root (scenario paths are relative to it)".into());
+        return Err("run from the scrib repo root (scenario paths are relative to it)".into());
     }
     super::ab::check_save(suite.save.as_deref())?;
     let [name] = suite.scenarios.as_slice() else { return Err("a sweep takes exactly one scenario".into()) };
@@ -119,7 +119,7 @@ pub fn run(args: &SweepArgs) -> Result<(), Box<dyn std::error::Error>> {
     }
 
     let mut md = format!("# Sweep `{}`: `{}` over {}\n\n", suite.tag, args.var, scenario.name);
-    let _ = writeln!(md, "- `bevyrrowind {}` at {base_resolution}; off: {}", scenario.args.join(" "), if suite.run.off.is_empty() { "none".to_owned() } else { suite.run.off.join(",") });
+    let _ = writeln!(md, "- `scrib {}` at {base_resolution}; off: {}", scenario.args.join(" "), if suite.run.off.is_empty() { "none".to_owned() } else { suite.run.off.join(",") });
     let _ = writeln!(md, "- medians over repeats of per-run medians (frame stats: per-run median / p95); {} runs", runs.len());
     for line in ledger.lines(runs.len(), &busy) {
         let _ = writeln!(md, "{line}");
@@ -161,7 +161,7 @@ mod tests {
         assert_eq!(Step::new("point-shadows+lab-lights", "16+16").args, ["--point-shadows", "16", "--lab-lights", "16"]);
         assert_eq!(Step::new("off", "none").off, Vec::<String>::new());
         assert_eq!(Step::new("off", "contactshadows+bloom").off, ["contactshadows", "bloom"]);
-        assert_eq!(Step::new("env:BEVYRROWIND_SHADOW_FILTER", "hardware").envs, [("BEVYRROWIND_SHADOW_FILTER".to_owned(), "hardware".to_owned())]);
+        assert_eq!(Step::new("env:SCRIB_SHADOW_FILTER", "hardware").envs, [("SCRIB_SHADOW_FILTER".to_owned(), "hardware".to_owned())]);
         assert!(Step::new("resolution", "960x600").args.is_empty());
         let set = Step::new("set:shadow.lamp.count", "4");
         assert_eq!(set.args, ["--set", "shadow.lamp.count=4"]);

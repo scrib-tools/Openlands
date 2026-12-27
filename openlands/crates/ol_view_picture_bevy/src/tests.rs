@@ -11,7 +11,7 @@ use bevy_render::MainWorld;
 use bevy_render::render_resource::ShaderType;
 use bevy_render::sync_world::RenderEntity;
 use bevy_ui_render::ui_pass;
-use sf_view_bevy::Offscreen;
+use ol_view_bevy::Offscreen;
 use wesl::syntax::{ModulePath, PathOrigin};
 
 use super::*;
@@ -227,7 +227,7 @@ impl wesl::Resolver for Files {
 /// No GPU, no picture: linked as Bevy's shader cache does, for each encoding a view can have, and validated by naga.
 #[test]
 fn the_shader_compiles_for_every_encoding_and_reads_what_the_pass_writes() {
-    let path = ModulePath { origin: PathOrigin::Package("sf_view_picture_bevy".into()), components: vec!["view_picture".into()] };
+    let path = ModulePath { origin: PathOrigin::Package("ol_view_picture_bevy".into()), components: vec!["view_picture".into()] };
     for (space, curve) in [(None, None), (Some(CompositingSpace::Linear), None), (Some(CompositingSpace::Srgb), Some("srgb_to_linear")), (Some(CompositingSpace::Oklab), Some("oklab_to_linear_rgb"))] {
         let mut options = wesl::CompileOptions { imports: true, condcomp: true, visibility: false, strip: true, ..Default::default() };
         // The pipeline cache sets a def that is on, and drops the others.

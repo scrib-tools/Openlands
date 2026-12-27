@@ -31,5 +31,5 @@
 !/docs/
 # Python bytecode from repo tools (tools/terrain-diffusion).
 __pycache__/
-# Written on demand by `bevyrrowind tunables --md`; a committed copy would be stale and conflict (tunables.md "Self-documentation").
+# Written on demand by `scrib tunables --md`; a committed copy would be stale and conflict (tunables.md "Self-documentation").
 /docs/tunables-index.md

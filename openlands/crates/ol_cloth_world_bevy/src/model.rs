@@ -8,11 +8,11 @@ use bevy_asset::{Asset, AssetLoader, LoadContext, RenderAssetUsages};
 use bevy_math::Vec3;
 use bevy_mesh::{Indices, Mesh, PrimitiveTopology};
 use bevy_reflect::TypePath;
-use sf_cloth_bevy::ATTRIBUTE_CLOTH;
-use sf_cloth_bevy::sf_cloth::{BendSettings, ClothFit, ClothKind, ClothParts, Geometry, Sheet, sheets};
-use sf_model::{Cooked, Material};
-use sf_model_bevy::SfMeshLoadError;
-use sf_records::RecordId;
+use ol_cloth_bevy::ATTRIBUTE_CLOTH;
+use ol_cloth_bevy::ol_cloth::{BendSettings, ClothFit, ClothKind, ClothParts, Geometry, Sheet, sheets};
+use ol_model::{Cooked, Material};
+use ol_model_bevy::SfMeshLoadError;
+use ol_records::RecordId;
 
 /// A cooked model as cloth is made of it. The drawn one keeps no vertices in main memory.
 #[derive(Asset, TypePath, Clone, Debug, Default)]
@@ -27,7 +27,7 @@ struct Parts {
     geometry: BTreeMap<u32, Geometry>,
 }
 
-/// Reads a cooked model as a [`ClothModel`]. Bevy picks it over `sf_model_bevy`'s loader of the same ending by the type asked for.
+/// Reads a cooked model as a [`ClothModel`]. Bevy picks it over `ol_model_bevy`'s loader of the same ending by the type asked for.
 #[derive(Default, TypePath)]
 pub(crate) struct ClothModelLoader;
 

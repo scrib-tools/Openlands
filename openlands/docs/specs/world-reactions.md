@@ -1,4 +1,4 @@
-# World reactions: noticing, suspecting, responding, picking up, resetting (`sf_ai` + `sf_interaction`)
+# World reactions: noticing, suspecting, responding, picking up, resetting (`ol_ai` + `ol_interaction`)
 
 Status: design 2026-11-11 (ROADMAP 3.11), nothing built; interaction lane additions 2026-11-26 (IN30: doors, levers,
 lights, fire, landings; reset at rest, holder link, `burnt` class). Research:
@@ -37,7 +37,7 @@ model (its only lesson kept: quest-safe NPC goals, already in ai.md "Schedules")
 ## Reuse check (CONTRIBUTING rule 0)
 
 - **Bevy 0.20**: observers and entity events, messages, relationships (`OccupiedBy`, `HeldBy`). Glue only; the cores
-  stay Bevy-free in `sf_ai` / `sf_interaction`, shells translate.
+  stay Bevy-free in `ol_ai` / `ol_interaction`, shells translate.
 - **Crates** (checked 2026-11-11): no maintained perception, stimulus or reaction crate (`big-brain`,
   `bevy_observed_utility` stale; `cranium` MPL and unproven; `bevy_society` young, watch). Build on our own perception,
   fact store and drives, which already exist in the AI design.
@@ -61,7 +61,7 @@ Gaps kept on purpose: no global alarm state; no open-ended NPC goals that can br
 
 ## Pipeline
 
-1. **Emit** (`sf_interaction`, IN14). `WorldChange { tick, kind, object, at, culprit: Option<Culprit>, owner,
+1. **Emit** (`ol_interaction`, IN14). `WorldChange { tick, kind, object, at, culprit: Option<Culprit>, owner,
    home: Option<PlacementId>, cause: Option<TagId> }`, `Culprit = Player(PlayerKey) | Actor(ActorRef)`, `cause` the
    verb or rule tag that made the change (a torch, water, an impact, a bash). Kinds and sources: "WorldChange
    vocabulary" below.
@@ -209,7 +209,7 @@ owned, wild, dungeon, pinned), so "it depends" is data. Defaults, from shipped g
   oldest); facts aggregated; concerns not saved.
 - Co-op: host game time; any player present in a cell blocks its reset.
 
-**As built (IN15a, 2026-12-01).** `sf_world/src/overlay.rs`: `ResetClass` (the table's classes: pinned, ephemeral, body,
+**As built (IN15a, 2026-12-01).** `ol_world/src/overlay.rs`: `ResetClass` (the table's classes: pinned, ephemeral, body,
 respawn, broken, burnt, state, stock; cosmetic is never saved) and `Delta { class, born_ms }` per placement (game ms, the
 host's `GameInstant`); `mark` stamps a change (a later one restarts the window, pinned clears it), unstamped = never resets.
 `reconcile(ws, partition, cell, indexed, now_ms, ttl)` before `apply`: each stamped delta of the cell (home placements not
@@ -218,10 +218,10 @@ spawned forgotten, state blobs and stamp cleared). Overlay format v2 (`deltas`),
 section v2 with an identity step (shape unchanged), golden `overlay-v2.sfsave`. Next: host clock + `ResetRules` + the
 stamps at the change sites (IN15b), per-cell cap and at-rest snap (IN15c).
 
-**As built (IN15b, 2026-12-01).** `sf_world/src/reset.rs`: `PlaceKind` (settled incl. owned, wild incl. dungeons, pinned)
+**As built (IN15b, 2026-12-01).** `ol_world/src/reset.rs`: `PlaceKind` (settled incl. owned, wild incl. dungeons, pinned)
 and `ResetRules` (class x place -> ms) from 14 tunables `world.reset.<class>.{settled,wild}_h` (the table above; settled
 broken/burnt/state = 24 h until the owner's tidy, AI24, exists; stock 0 = never until the adapter's restock). The
-`sf_world_bevy` `OverlayReset` resource (game ms, rules, `PlaceKindOf` seam, unset = wild) reconciles each cell on its
+`ol_world_bevy` `OverlayReset` resource (game ms, rules, `PlaceKindOf` seam, unset = wild) reconciles each cell on its
 `Unloaded` -> first load, before `apply` (a save load reloads every cell this way); absent = nothing stamps or resets.
 The game (`mw_interaction_bevy/src/reset.rs`) keeps it on `GameClock` and binds the tunables; stamps: break removal
 `Broken` and spill `Ephemeral` (`mw_rpg_bevy` `breakable.rs`), damage stage `Broken`, door and light state `State`.
@@ -232,20 +232,20 @@ among the cell's deltas that may reset (a window that is not "never"), ephemeral
 Pinned, never-resetting and unstamped changes are neither counted nor evicted. Evicting at load keeps the rule "never in
 the player's view"; a cell the player fills past the cap keeps it until its next load.
 
-**As built (IN15c2, 2026-12-01).** Moves are stamped where physics writes them (`sf_physics_bevy` `stream.rs`
+**As built (IN15c2, 2026-12-01).** Moves are stamped where physics writes them (`ol_physics_bevy` `stream.rs`
 `write_moved`, on unload, coverage freeze and save): `Broken` class, or the class already stamped (a spill stays
 `Ephemeral`), born at the game ms the 4 Hz coverage scan first saw the item moved (`PhysicsStreaming::moved_ms`), so an
 unload or a save never restarts the window. Saves go through `persist_moved_items`: moving items land with
 `PhysicsWorld::rest_below` (down to the kill height, `WORLD | PROP`), every awake `physics` blob becomes
 `ItemMotion::DROPPED`. No inventory drop writes the overlay yet (only the spill spawns there). Next: holder link (IN15c3).
 
-**As built (IN15c3, 2026-12-01).** `sf_physics_bevy` `stream.rs`: `PhysicsStreaming::item_cells` keeps the cell whose
+**As built (IN15c3, 2026-12-01).** `ol_physics_bevy` `stream.rs`: `PhysicsStreaming::item_cells` keeps the cell whose
 Active list holds each item; the 4 Hz coverage scan (`rehome_items`) compares it with the cell each moved item's body is
 in and asks `Streaming::rehome`; on success the overlay gets the item's pose, motion and stamp, its `ItemPivot` moves under
 the new cell's near group (drawn position kept), and into a `Near`-only cell the body freezes there. A refusal retries on
 the next scan. The held case needs nothing more: the hand's body is the item's.
 
-**As built (IN14a, 2026-11-27).** `sf_interaction/src/world_change.rs`: the 19 kinds above as `CHANGE_*` `TagId` rows
+**As built (IN14a, 2026-11-27).** `ol_interaction/src/world_change.rs`: the 19 kinds above as `CHANGE_*` `TagId` rows
 (`SHIPPED_KINDS`, `change.<kind>`); `WorldChange { tick, kind, object, at, culprit: Option<UserKey>, owner:
 Option<ChangeOwner>, home, cause, detail }`. The core never names crime: `culprit` is the core's `UserKey` (host maps it to
 `Culprit`) and `ChangeOwner = Actor(ActorKey) | Group(TagId)` (a faction by its record's tag; rank and the lifting global
@@ -256,7 +256,7 @@ host). `fold_tick`: per `(tick, object)` a pair (open/close, snuff/relight, lock
 dropped when it undoes the first; other kinds once, the first. `ChangeDetail::Stage` carries the stage; later kinds add
 variants (force, offset, position). Shell IN14b.
 
-**As built (IN14b, 2026-11-27).** `sf_interaction_bevy/src/world_change.rs`: `WorldChanged(WorldChange)` written in
+**As built (IN14b, 2026-11-27).** `ol_interaction_bevy/src/world_change.rs`: `WorldChanged(WorldChange)` written in
 `FixedUpdate` (`WorldChangeSystems`, after `DoorSystems::Commit` and `DestroySystems::Release`): the step's `DoorChanged`
 of registered doors (at the object), `LightChanged` (at the flame, no rule cause yet), `Destroyed` (the core event now
 carries the hit's damage `kind`, the cause; a placement that left counts only if its stage removes, at the hit point),
@@ -296,19 +296,19 @@ effects), `ResetRules` (class × place kind → ttl; classes include `burnt` and
 | AIM2 | Concern-check ms per tier (concerns × listeners) | AI21 | `#[ignore = "measurement: ..."]`, owner runs |
 | MWR1 | Adapter defaults: Morrowind `ConcernRules`/`SuspicionRules`/`ConsequenceRules`/`ResetRules`/`LootRules`, vandalism offence, Classic preset off | the above | exact table rows |
 
-*As built AI19a (2026-12-01):* the board core is `sf_ai::concern` (ai-as-built.md "AI19a"); room merges are per kind
+*As built AI19a (2026-12-01):* the board core is `ol_ai::concern` (ai-as-built.md "AI19a"); room merges are per kind
 (`merge_by_room`, from the kind table), the culprit is the latest known one; the host board and its feed are AI19c.
-*As built AI19b (2026-12-01):* step 2's query is `sf_ai_bevy::AiWitnesses` (ai-as-built.md "AI19b"), also crime's
+*As built AI19b (2026-12-01):* step 2's query is `ol_ai_bevy::AiWitnesses` (ai-as-built.md "AI19b"), also crime's
 `WitnessQuery` (`CrimeWitnesses`); crime LW9a will call it too.
 *As built AI19c (2026-12-01):* `WorldChangeKinds` is the record pair `sf.ai.concern_kind` / `sf.ai.concern_feed`
-(framework rows `superfargoth/base/framework/records/sf_ai_concerns.ron`); the host board is `sf_ai_bevy::AiConcernPlugin`, culprit known only to
+(framework rows `openlands/base/framework/records/ol_ai_concerns.ron`); the host board is `ol_ai_bevy::AiConcernPlugin`, culprit known only to
 the witnesses who saw (`Concern::known_by`); ai-as-built.md "AI19c".
 *As built AI20a (2026-12-01):* `ConcernRules` is the record `sf.ai.concern_rule`, keyed by id
 `<kind>.<relation>.<known|unknown|any>`; relation "self" is `owner`; a missing row is Ignore; ai-as-built.md "AI20a".
-*As built AI20b (2026-12-01):* `sf_ai::notice` (pick, rate limit, overlays vs the weight-2 `notice` drive, a won
+*As built AI20b (2026-12-01):* `ol_ai::notice` (pick, rate limit, overlays vs the weight-2 `notice` drive, a won
 decision pushes a `Reaction` `Investigate`); the band stays with AI8h2's reaction layer; unbuilt rungs stand in
 (Confront/Report/Tidy investigate, Flee glances); ai-as-built.md "AI20b".
-*As built AI21 (2026-12-01):* step 4 is `sf_ai::discover` + host `sf_ai_bevy::AiDiscovery` (tier 2 queued rays ≤ 2 per
+*As built AI21 (2026-12-01):* step 4 is `ol_ai::discover` + host `ol_ai_bevy::AiDiscovery` (tier 2 queued rays ≤ 2 per
 check and `ai.discover.max_checks` per decision, tier 1 room radius, tier 0 at the actors its step stepped, at most `ai.discover.edges_per_tick` a tick, the rest carried: BG-143); no view
 cone for concerns; "relation" defaults to owner-or-stranger through the new `Concern::owner`; ai-as-built.md "AI21".
 *As built AI21b (2026-12-01):* the game calls it each fixed tick, the drives ride in the builtin mod and reload with the
@@ -316,30 +316,30 @@ records, and an investigation is walked then held until its limit; ai-as-built.m
 *As built AI21c (2026-12-01):* the game's hook answers owner > guard > faction > stranger from the NPC records
 (`Concern::owner_group` carries a group owner); kin and employer are not read yet; ai-as-built.md "AI21c".
 *As built AI28a (2026-12-01):* the world-change kinds (`darkened`, `fire` merged per room, `trespass` on opened or
-unlocked owned doors, `nuisance` on bashes and seen landings) were already shipped rows of `superfargoth/base/framework/records/sf_ai_concerns.ron`
+unlocked owned doors, `nuisance` on bashes and seen landings) were already shipped rows of `openlands/base/framework/records/ol_ai_concerns.ron`
 (AI19c); AI28a tests each trigger exactly. The game emits no `Unlocked` or `Landed` yet (interaction's side).
-*As built AI28b (2026-12-01):* actor states are level-reported tags (`sf_ai_bevy::AiActorStates`, data feed rows
+*As built AI28b (2026-12-01):* actor states are level-reported tags (`ol_ai_bevy::AiActorStates`, data feed rows
 `actor.weapon_drawn` 0.5 / `actor.sneaking` 0.4): one concern about the actor that follows it (`ConcernBoard::follow`)
 and ends with the state; the game reports the player's drawn weapon and sneak. Loitering is AI28c.
-*As built AI28c (2026-12-01):* loitering (`sf_ai_bevy::loiter`): the host lists an actor's owned places in reach
+*As built AI28c (2026-12-01):* loitering (`ol_ai_bevy::loiter`): the host lists an actor's owned places in reach
 (`AiOwnedNear`), the framework runs one clock per owner (`ai.concern.loiter_r_m` 3 m, `ai.concern.loiter_s` 30 s,
 Guess) and raises `actor.loitering` (0.25) carrying the place's owner; the owner who sees it barks, kin, employer and
 guards glance. The game lists resident doors and indexed furniture with a `ChangeOwners` owner near the player.
-*As built AI50 (2026-12-01):* personal space and tailing (`sf_ai_bevy::personal_space`; GTA 6 via IGN: too close
+*As built AI50 (2026-12-01):* personal space and tailing (`ol_ai_bevy::personal_space`; GTA 6 via IGN: too close
 draws "can I help you?", following draws "oh, hey", then aggression or leaving): two clocks per marked actor against the
 nearest NPC (`ai.concern.personal_r_m` 1.2 m / `crowd_s` 3 s; `tail_r_m` 5 m / `tail_s` 12 s once it walked `tail_travel_m`
 8 m; `press_s` 8 s to the pressed stage; Guess) raise `crowding` / `tailing` (0.3, Bark) then `*_pressed` (0.5, Confront),
 owned by that NPC so only it answers; temperament bends it (fight Confront at once, freeze Glance, flee Flee when pressed).
-*As built AI20g (2026-12-01):* the Glance act (and the Flee stand-in) is a look-at: `sf_ai_bevy::glance` keeps the
+*As built AI20g (2026-12-01):* the Glance act (and the Flee stand-in) is a look-at: `ol_ai_bevy::glance` keeps the
 concern's place per body for `ai.notice.glance_s` (3 s, Guess, perception clock); the game's head tracking aims there
 ahead of the player; a concern about the player stores none (and ends an earlier glance), so the player keeps the head.
 *As built MWR1a (2026-12-01):* Morrowind's `ConcernRules` rows for the built kinds (faction = household, since its
 property is faction-owned and it records no kin or employer) and the Classic switch (`mw.rules.ai.reactions` off = no
-concern tables): bevyrrowind ai-adapter.md "Reactions". Suspicion, consequence, reset and loot rows and the vandalism
+concern tables): scrib ai-adapter.md "Reactions". Suspicion, consequence, reset and loot rows and the vandalism
 offence stay MWR1b (crime LW9a).
 
 IN14, IN15 and LW10 need no AI and can follow IN1. The AI slices wait for 3.10 being wired into the game. Visual
-checks (owner): prefix `WR-` in `bevyrrowind/docs/visual-checks/interaction.md` (smash a crate in a shop, move a shop
+checks (owner): prefix `WR-` in `scrib/docs/visual-checks/interaction.md` (smash a crate in a shop, move a shop
 chair, sleep in an owned bed, leave a body, drop a weapon in town); agents build and hand the scene names over.
 
 ## Open questions

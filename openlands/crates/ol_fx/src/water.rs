@@ -6,7 +6,7 @@
 //! `(energy / from_j)^(1/4)`: 1 at the energy its file was drawn for.
 
 use serde::{Deserialize, Deserializer, Serialize};
-use sf_records::{RecordDb, RecordId};
+use ol_records::{RecordDb, RecordId};
 
 use crate::{Below, DEFAULT, NOTHING, Wade};
 

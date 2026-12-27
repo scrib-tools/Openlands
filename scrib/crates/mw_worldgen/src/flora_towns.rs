@@ -27,8 +27,8 @@
 use std::collections::VecDeque;
 
 use glam::Vec3;
-use sf_world::Placement;
-use sf_worldgen::filter::Declared;
+use ol_world::Placement;
+use ol_worldgen::filter::Declared;
 
 use super::Bounds;
 

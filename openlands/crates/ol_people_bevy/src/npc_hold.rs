@@ -1,11 +1,11 @@
-//! NPC held props (IN9; superfargoth `interaction-carry.md` "NPC", `interaction-object-use.md`): a walker picks up
+//! NPC held props (IN9; openlands `interaction-carry.md` "NPC", `interaction-object-use.md`): a walker picks up
 //! a loose item for a use and holds it in its hands, through the player's one link and the shared host
 //! ([`crate::held_host`]).
 //!
 //! - **Ask.** [`HoldProp`] `{ holder, prop }` (a plan's `Pick`, AI31; a script): the walker gets a physics
 //!   `Holder` on first use (its [`HandLimits`]), then
 //!   its carrier grabs the item's body directly (`CarryInput::GrabBody`, no pick ray): one link, as the player's.
-//!   A carrier grabs only once it has a view (`sf_physics_bevy::carry`, "Tick"): the walker's eye from its mover
+//!   A carrier grabs only once it has a view (`ol_physics_bevy::carry`, "Tick"): the walker's eye from its mover
 //!   ([`walker_view`]), in a `TickView` given with the `Holder` and written every fixed tick ([`walker_tick_view`]).
 //!   A walker is a child of its cell with no `CellCoord` of its own, so the camera's view source never sees it
 //!   (BG-216: every NPC grab in the game came back `Nothing`, with no word). A grab the carrier refuses is a
@@ -57,7 +57,7 @@
 //!   for its first views ([`PendingGive`]); the giver keeps the prop meanwhile. Each side's link follows its carrier
 //!   (the giver's use stops, the receiver's carry use starts). How long a giver waits is the errand's
 //!   (`ai.errand.give_wait_s`, the game's `errand` host).
-//! - **Furniture** (`IN6b`, superfargoth `interaction-carry.md` "As built (IN6b)"): the prop may be a movable
+//! - **Furniture** (`IN6b`, openlands `interaction-carry.md` "As built (IN6b)"): the prop may be a movable
 //!   piece's `FurniturePivot` (a chair, a stool: a listed piece whose class has a carry use). The hold first loosens
 //!   it (`LoosenFurniture`: a dynamic body, the class's `mass_kg`) and grabs it once it is loose; a refused loosen
 //!   refuses the hold. The link takes the piece's class from the furniture registry. Put down, it rests once
@@ -74,28 +74,28 @@
 use bevy_app::{App, FixedUpdate, PostUpdate, Update};
 use bevy_ecs::prelude::*;
 use bevy_log::prelude::*;
-use sf_interaction_bevy::{
+use ol_interaction_bevy::{
     ActiveUse, Furniture, FurniturePivot, FurnitureRefused, HeldProp, Homes, InteractionData, KeepsHome, LoosenFurniture, ObjectUseData, ObjectUser, PICK_UP_USE,
     PUT_DOWN_USE, PieceState, StartUse, StopUse,
 };
 use bevy_time::prelude::Time;
-use sf_controller::{MoverParams, ProbeQuery};
-use sf_interaction_bevy::InteractionSettings;
-use sf_interaction_bevy::sf_interaction::InteractParams;
-use sf_interaction_bevy::sf_interaction::object_use::{ObjectUse, ObjectUseTable};
-use sf_interaction_bevy::sf_interaction::Frame;
-use sf_interaction_bevy::sf_interaction::use_run::{ReachBody, faced_grip, hand_on_grip, stand_for, stand_poses, yaw_about_up};
-use sf_physics_bevy::GROUND_LAYERS;
-use sf_physics_bevy::sf_physics::PhysicsWorld;
-use sf_coords::WorldTransform;
-use sf_records::RecordId;
-use sf_physics_bevy::sf_physics::{BodyId, GrabMode};
-use sf_ai_bevy::AiErrandSettings;
-use sf_action_bevy::ActionBody;
-use sf_ai_bevy::link_cross::LentBody;
-use sf_controller_bevy::Mover;
-use sf_physics_bevy::sf_physics::HolderLimits;
-use sf_physics_bevy::{CarryInput, HeldAttach, Holder, ItemBase, ItemPivot, Physics, PhysicsStreaming, TickView};
+use ol_controller::{MoverParams, ProbeQuery};
+use ol_interaction_bevy::InteractionSettings;
+use ol_interaction_bevy::ol_interaction::InteractParams;
+use ol_interaction_bevy::ol_interaction::object_use::{ObjectUse, ObjectUseTable};
+use ol_interaction_bevy::ol_interaction::Frame;
+use ol_interaction_bevy::ol_interaction::use_run::{ReachBody, faced_grip, hand_on_grip, stand_for, stand_poses, yaw_about_up};
+use ol_physics_bevy::GROUND_LAYERS;
+use ol_physics_bevy::ol_physics::PhysicsWorld;
+use ol_coords::WorldTransform;
+use ol_records::RecordId;
+use ol_physics_bevy::ol_physics::{BodyId, GrabMode};
+use ol_ai_bevy::AiErrandSettings;
+use ol_action_bevy::ActionBody;
+use ol_ai_bevy::link_cross::LentBody;
+use ol_controller_bevy::Mover;
+use ol_physics_bevy::ol_physics::HolderLimits;
+use ol_physics_bevy::{CarryInput, HeldAttach, Holder, ItemBase, ItemPivot, Physics, PhysicsStreaming, TickView};
 
 use crate::held_host::{HeldPresent, PendingPlace, Releasing, RestArms, carry_use, carrying_side, class_prop, grip_point, held_prop, reach_of, start_use};
 use crate::performer::{Part, WalkerBody};
@@ -103,9 +103,9 @@ use crate::{HandLimits, Person};
 
 /// People's held props: the shared host, the stand-ins, the asks, the link and the drawn bodies.
 pub fn add(app: &mut App) {
-    use sf_controller_bevy::ControllerSystems;
-    use sf_interaction_bevy::ObjectUseSystems;
-    use sf_physics_bevy::PhysicsSystems;
+    use ol_controller_bevy::ControllerSystems;
+    use ol_interaction_bevy::ObjectUseSystems;
+    use ol_physics_bevy::PhysicsSystems;
     crate::held_host::add(app);
     // LF-2: stand-ins for moves with no clip (`perform.stand_ins`).
     crate::stand_in::add(app);
@@ -113,7 +113,7 @@ pub fn add(app: &mut App) {
         .add_message::<LetGo>()
         .add_message::<GiveProp>()
         .add_message::<UseHeld>()
-        .add_message::<sf_interaction_bevy::InterruptUse>()
+        .add_message::<ol_interaction_bevy::InterruptUse>()
         .add_message::<CarryInput>()
         .add_systems(
             Update,
@@ -125,8 +125,8 @@ pub fn add(app: &mut App) {
                 .chain()
                 .before(PhysicsSystems::Carry),
         )
-        // A walker carrier's eye, after the movers (the next step's hands record it: `sf_physics_bevy::carry`).
-        .add_systems(FixedUpdate, walker_tick_view.after(ControllerSystems::Step).after(sf_action_bevy::ActionSystems::Move))
+        // A walker carrier's eye, after the movers (the next step's hands record it: `ol_physics_bevy::carry`).
+        .add_systems(FixedUpdate, walker_tick_view.after(ControllerSystems::Step).after(ol_action_bevy::ActionSystems::Move))
         // A held use's stand pose (reach and place): the walker aligns onto it before the use starts.
         .add_systems(
             FixedUpdate,
@@ -146,7 +146,7 @@ pub fn add(app: &mut App) {
         .add_systems(
             PostUpdate,
             crate::held_host::walker_hands
-                .in_set(sf_anim_bevy::AnimSystems::Probe)
+                .in_set(ol_anim_bevy::AnimSystems::Probe)
                 .after(ControllerSystems::Feed)
                 .run_if(resource_exists::<InteractionSettings>),
         );
@@ -245,7 +245,7 @@ pub enum Stand {
 /// `at`, `yaw_now`, `m`: the body's feet, yaw and capsule (a mover's `loco.position`, `loco.motion.yaw`, `params`).
 #[allow(clippy::too_many_arguments)] // the body, its reach, the target and the limits
 #[must_use]
-pub fn stand(w: &PhysicsWorld, at: sf_coords::WorldPos, yaw_now: f32, m: &MoverParams, reach: &ReachBody, target: bevy_math::Vec3, exclude: BodyId, p: &InteractParams) -> Stand {
+pub fn stand(w: &PhysicsWorld, at: ol_coords::WorldPos, yaw_now: f32, m: &MoverParams, reach: &ReachBody, target: bevy_math::Vec3, exclude: BodyId, p: &InteractParams) -> Stand {
     let feet = at.to_f64().as_vec3();
     let (want, yaw) = stand_for(target, feet, reach, p.use_stand_share);
     let to = swept(w, at, want, m, Some(exclude));
@@ -275,7 +275,7 @@ pub fn stand(w: &PhysicsWorld, at: sf_coords::WorldPos, yaw_now: f32, m: &MoverP
 /// The feet a body of capsule `m` at `at` reaches moving straight toward `want` (horizontally): as far as its capsule
 /// sweeps clear above its step (the static world, terrain and props; `exclude`: the prop itself). The link's
 /// [`stand`] and the errand's approach ([`stand_feet`]) share it.
-pub fn swept(w: &PhysicsWorld, at: sf_coords::WorldPos, want: bevy_math::Vec3, m: &MoverParams, exclude: Option<BodyId>) -> bevy_math::Vec3 {
+pub fn swept(w: &PhysicsWorld, at: ol_coords::WorldPos, want: bevy_math::Vec3, m: &MoverParams, exclude: Option<BodyId>) -> bevy_math::Vec3 {
     let feet = at.to_f64().as_vec3();
     let off = (want - feet).with_y(0.0);
     let lift = m.step_up + m.skin;
@@ -292,7 +292,7 @@ pub fn swept(w: &PhysicsWorld, at: sf_coords::WorldPos, want: bevy_math::Vec3, m
 }
 
 /// What a mover's casts see, without `exclude`.
-fn probe_without(w: &PhysicsWorld, exclude: Option<BodyId>) -> sf_physics::PhysicsProbe<'_> {
+fn probe_without(w: &PhysicsWorld, exclude: Option<BodyId>) -> ol_physics::PhysicsProbe<'_> {
     let probe = w.probe(GROUND_LAYERS);
     exclude.map_or(probe, |b| probe.excluding(b))
 }
@@ -301,7 +301,7 @@ fn probe_without(w: &PhysicsWorld, exclude: Option<BodyId>) -> sf_physics::Physi
 pub fn stands_free(w: &PhysicsWorld, feet: bevy_math::Vec3, m: &MoverParams, exclude: Option<BodyId>) -> bool {
     let lift = m.step_up + m.skin;
     let half = ((m.height - lift) / 2.0 - m.radius).max(0.0);
-    let centre = sf_coords::WorldPos::ORIGIN.offset(feet + bevy_math::Vec3::Y * (lift + half + m.radius));
+    let centre = ol_coords::WorldPos::ORIGIN.offset(feet + bevy_math::Vec3::Y * (lift + half + m.radius));
     !probe_without(w, exclude).capsule_overlaps(centre, m.radius, half)
 }
 
@@ -315,7 +315,7 @@ pub struct ClipReach {
 
 impl ClipReach {
     /// `u`'s clip on the body drawn by `a` (`scale`: the body's).
-    pub fn of(rest: &mut RestArms, a: &sf_anim_bevy::Animator, table: &ObjectUseTable, u: &ObjectUse, right_handed: bool, scale: bevy_math::Vec3, free_yaw: bool) -> Option<Self> {
+    pub fn of(rest: &mut RestArms, a: &ol_anim_bevy::Animator, table: &ObjectUseTable, u: &ObjectUse, right_handed: bool, scale: bevy_math::Vec3, free_yaw: bool) -> Option<Self> {
         let hands = table.frames.get(crate::held_host::HUMANOID_FAMILY)?;
         let hand = rest.grasp(a, hands, u, carrying_side(u, right_handed))?;
         Some(Self { hand: Frame { translation: hand.translation * scale, rotation: hand.rotation }, free_yaw })
@@ -327,7 +327,7 @@ impl ClipReach {
     fn goal(&self, w: &PhysicsWorld, body: BodyId, at: &WorldTransform, table: &ObjectUseTable, u: &ObjectUse, side: usize, yaw: f32) -> Option<(Frame, f32)> {
         use bevy_math::{Quat, Vec3};
         let (min, max) = w.local_bounds(body)?;
-        let bounds = sf_interaction_bevy::sf_interaction::object_use::Bounds { min, max };
+        let bounds = ol_interaction_bevy::ol_interaction::object_use::Bounds { min, max };
         let palm = &table.frames.get(crate::held_host::HUMANOID_FAMILY)?.palm[side];
         let grip = crate::held_host::grip_of(u, side)?;
         let hand = Quat::from_rotation_y(yaw) * self.hand.rotation;
@@ -370,7 +370,7 @@ impl ClipReach {
 #[allow(clippy::type_complexity)]
 pub fn follow_through(
     mut walkers: Query<
-        (&mut crate::held_host::HeldHost, &Mover, &mut sf_controller_bevy::MoveIntent, &WalkerBody, Has<ActiveUse>),
+        (&mut crate::held_host::HeldHost, &Mover, &mut ol_controller_bevy::MoveIntent, &WalkerBody, Has<ActiveUse>),
         With<Person>,
     >,
 ) {
@@ -379,7 +379,7 @@ pub fn follow_through(
             continue;
         }
         if !body.aborts(Part::Hands) {
-            intent.0 = sf_controller::LocomotionIntent { desired_facing: Some(mover.loco.motion.yaw), ..sf_controller::LocomotionIntent::IDLE };
+            intent.0 = ol_controller::LocomotionIntent { desired_facing: Some(mover.loco.motion.yaw), ..ol_controller::LocomotionIntent::IDLE };
         } else if !active {
             host.cut_follow_through();
         }
@@ -401,7 +401,7 @@ pub fn align_uses(time: Res<Time>, settings: Res<InteractionSettings>, mut bodie
 /// A body of local bounds minimum `min` set upright on `at` (its bottom `PLACE_SKIN_M` above the spot), turned to
 /// the yaw of `rotation` (the yaw it is carried with: the hand sets it down with no wrist turn).
 #[must_use]
-pub fn upright_on(at: sf_coords::WorldPos, rotation: bevy_math::Quat, min: bevy_math::Vec3) -> WorldTransform {
+pub fn upright_on(at: ol_coords::WorldPos, rotation: bevy_math::Quat, min: bevy_math::Vec3) -> WorldTransform {
     let r = bevy_math::Quat::from_rotation_y(Mover::yaw_of(rotation));
     let low = (r * min).y;
     WorldTransform { pos: at.offset(bevy_math::Vec3::new(0.0, PLACE_SKIN_M - low, 0.0)), rotation: r, scale: bevy_math::Vec3::ONE }
@@ -443,7 +443,7 @@ const NO_SKELETON: &str = "this body has no skeleton with that hand's arm (no an
 fn use_target(world: &PhysicsWorld, body: BodyId, at: &WorldTransform, table: &ObjectUseTable, used: &ObjectUse, right_handed: bool) -> Option<(usize, bevy_math::Vec3)> {
     let (min, max) = world.local_bounds(body)?;
     let side = carrying_side(used, right_handed);
-    Some((side, at_pose(at, grip_point(table, used, side, &sf_interaction_bevy::sf_interaction::object_use::Bounds { min, max }))))
+    Some((side, at_pose(at, grip_point(table, used, side, &ol_interaction_bevy::ol_interaction::object_use::Bounds { min, max }))))
 }
 
 /// The stand check of held use `u` on `body` at pose `at` (a resting prop, a put-down's destination; module docs,
@@ -512,7 +512,7 @@ pub fn stand_feet(w: &PhysicsWorld, body: BodyId, at: &WorldTransform, table: &O
     let (want, yaw) = stand_for(target, now, &r, p.use_stand_share);
     let back = (want - now).with_y(0.0);
     let from = want.with_y(now.y) - back.normalize_or_zero() * back.length().min(p.use_stand_max_m);
-    let feet = swept(w, sf_coords::WorldPos::ORIGIN.offset(from), want, &mover.params, Some(body));
+    let feet = swept(w, ol_coords::WorldPos::ORIGIN.offset(from), want, &mover.params, Some(body));
     (r.shoulder_at(feet, yaw).distance(target) <= r.reach(p.use_stand_share) + 1e-3).then_some((feet, yaw))
 }
 
@@ -520,7 +520,7 @@ pub fn stand_feet(w: &PhysicsWorld, body: BodyId, at: &WorldTransform, table: &O
 /// body's own arm, decides ([`stand_feet`]). `any_way`: the prop may be set down turned.
 #[must_use]
 #[allow(clippy::too_many_arguments)] // the prop, its use, the walker and the limits
-pub fn walk_stand(w: &PhysicsWorld, body: BodyId, at: &WorldTransform, table: &ObjectUseTable, used: &ObjectUse, (mover, animator, right_handed): (&Mover, &sf_anim_bevy::Animator, bool), rest: &mut RestArms, p: &InteractParams, any_way: bool) -> Option<(bevy_math::Vec3, f32)> {
+pub fn walk_stand(w: &PhysicsWorld, body: BodyId, at: &WorldTransform, table: &ObjectUseTable, used: &ObjectUse, (mover, animator, right_handed): (&Mover, &ol_anim_bevy::Animator, bool), rest: &mut RestArms, p: &InteractParams, any_way: bool) -> Option<(bevy_math::Vec3, f32)> {
     let arms = rest.of(animator);
     let clip = ClipReach::of(rest, animator, table, used, right_handed, mover.body_scale, any_way);
     stand_feet(w, body, at, table, used, (mover, Some(arms), right_handed), p, clip)
@@ -528,7 +528,7 @@ pub fn walk_stand(w: &PhysicsWorld, body: BodyId, at: &WorldTransform, table: &O
 
 /// The use `name` of `class` when the body drawn by `animator` has a clip for it (the one pick-up and put-down
 /// paths: without the clip the prop is taken or set with no reach).
-pub fn playable(uses: &ObjectUseTable, class: &RecordId, name: &str, animator: &sf_anim_bevy::Animator) -> Option<RecordId> {
+pub fn playable(uses: &ObjectUseTable, class: &RecordId, name: &str, animator: &ol_anim_bevy::Animator) -> Option<RecordId> {
     let u = uses.use_of(class, name)?;
     crate::held_host::use_clip(animator, &u.clips.0)?;
     Some(u.id.clone())
@@ -543,7 +543,7 @@ pub struct PendingHold {
     grabbing: bool,
 }
 
-/// A walker's eye, as its carrier sees (`sf_physics_bevy::carry`: looking along -Z): its mover's tick position at
+/// A walker's eye, as its carrier sees (`ol_physics_bevy::carry`: looking along -Z): its mover's tick position at
 /// the sight's eye height, along its facing (module docs, "Ask").
 #[must_use]
 pub fn walker_view(mover: &Mover) -> WorldTransform {
@@ -551,7 +551,7 @@ pub fn walker_view(mover: &Mover) -> WorldTransform {
     eye(pose.position, pose.rotation, &mover.params)
 }
 
-fn eye(feet: sf_coords::WorldPos, facing: bevy_math::Quat, body: &MoverParams) -> WorldTransform {
+fn eye(feet: ol_coords::WorldPos, facing: bevy_math::Quat, body: &MoverParams) -> WorldTransform {
     WorldTransform {
         pos: feet.offset(bevy_math::Vec3::Y * (crate::EYE_RATIO * body.height)),
         rotation: facing * bevy_math::Quat::from_rotation_y(std::f32::consts::PI),
@@ -560,7 +560,7 @@ fn eye(feet: sf_coords::WorldPos, facing: bevy_math::Quat, body: &MoverParams) -
 }
 
 /// A new walker carrier with its first view (module docs, "Ask"); what it takes keeps its home
-/// (`sf_interaction_bevy::home`).
+/// (`ol_interaction_bevy::home`).
 fn walker_holder(mover: Option<&Mover>, limits: Option<&HandLimits>) -> (Holder, TickView, KeepsHome) {
     (Holder::new(limits.copied().unwrap_or_default().0), TickView(mover.map(walker_view)), KeepsHome)
 }
@@ -599,7 +599,7 @@ enum PieceHold {
 
 impl HoldFurniture<'_, '_> {
     /// The pending hold `p` on a piece (`None`: the prop is no furniture pivot); asks the loosen once.
-    fn step(&mut self, p: &mut PendingHold, refused: &[sf_world::PlacementId]) -> Option<PieceHold> {
+    fn step(&mut self, p: &mut PendingHold, refused: &[ol_world::PlacementId]) -> Option<PieceHold> {
         let pivot = self.pivots.get(p.prop).ok()?;
         let Some(piece) = self.registry.as_deref().and_then(|f| f.get(pivot.id)) else { return Some(PieceHold::Refused) };
         Some(match piece.state {
@@ -639,7 +639,7 @@ type LettingWalker<'a> = (Option<&'a HeldProp>, Option<&'a Mover>);
 /// A let-go's view: the walkers, their animators (a put-down's clip), the object uses.
 type Letting<'w, 's> = (
     Query<'w, 's, LettingWalker<'static>, With<Person>>,
-    Query<'w, 's, &'static sf_anim_bevy::Animator>,
+    Query<'w, 's, &'static ol_anim_bevy::Animator>,
     Option<Res<'w, ObjectUseData>>,
 );
 
@@ -659,7 +659,7 @@ pub fn hold(
     homes: Homes,
     mut carry: MessageWriter<CarryInput>,
 ) {
-    let refused: Vec<sf_world::PlacementId> = furniture.refused.read().map(|r| r.placement).collect();
+    let refused: Vec<ol_world::PlacementId> = furniture.refused.read().map(|r| r.placement).collect();
     for (e, mut p, holder) in &mut pending {
         if holder.carrier.held().is_some() {
             commands.entity(e).remove::<PendingHold>();
@@ -826,7 +826,7 @@ type LinkBody<'a> = (
 /// plain hold still takes a prop with no reach).
 type LinkReach<'w, 's> = (
     Res<'w, InteractionSettings>,
-    Query<'w, 's, &'static sf_anim_bevy::Animator>,
+    Query<'w, 's, &'static ol_anim_bevy::Animator>,
     Option<Res<'w, AiErrandSettings>>,
     Local<'s, RestArms>,
 );

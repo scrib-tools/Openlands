@@ -1,11 +1,11 @@
 //! A row whose id is a tunable's name (`tunable_rows.rs`), on a made-up kite's options.
 
 use bevy::prelude::*;
-use sf_mods::Profile;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_tunables_bevy::sf_tunables::def;
-use sf_tunables_bevy::{Def, Tunables, TunablesAppExt, TunablesPlugin, Value};
-use sf_ui::{SettingValue, SettingsStore, UiRegistry};
+use ol_mods::Profile;
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_tunables_bevy::ol_tunables::def;
+use ol_tunables_bevy::{Def, Tunables, TunablesAppExt, TunablesPlugin, Value};
+use ol_ui::{SettingValue, SettingsStore, UiRegistry};
 
 use crate::*;
 
@@ -14,7 +14,7 @@ const LOOPS: Def<bool> = def!(bool "kite.loops" = true);
 
 fn rows() -> UiRegistry {
     let mut db = RecordDb::new();
-    sf_ui::register_kinds(&mut db).unwrap();
+    ol_ui::register_kinds(&mut db).unwrap();
     let source = db.add_source("kite", &[]);
     let text = r#"[
         define(kind: "ui.setting", id: "kite.line_m", value: (label: "line", kind: Float(default: 20.0, min: 5.0, max: 80.0, step: Some(5.0)))),
@@ -90,11 +90,11 @@ fn only_rows_of_declared_tunables_are_kept_and_they_start_at_the_value_in_force(
     app.add_plugins(TunablesPlugin).register_tunables(&[&LINE, &LOOPS]);
     let mut tunables = app.world_mut().resource_mut::<Tunables>();
     let line = tunables.id(LINE.name()).unwrap();
-    tunables.set_noted(line, Value::Float(30.0), sf_tunables_bevy::SetBy::Mod, None).unwrap();
+    tunables.set_noted(line, Value::Float(30.0), ol_tunables_bevy::SetBy::Mod, None).unwrap();
     let mut ui = rows();
     keep_tunable_rows(&mut ui, &tunables);
     let kept: Vec<_> = ui.settings().map(|d| d.id.as_str()).collect();
     assert_eq!(kept.len(), 3, "nor the engine's sound rows: {kept:?}");
-    assert!([LINE.name(), LOOPS.name(), sf_ui::KEYBINDS_KEY].iter().all(|id| kept.contains(id)), "the way to the keys stays: {kept:?}");
+    assert!([LINE.name(), LOOPS.name(), ol_ui::KEYBINDS_KEY].iter().all(|id| kept.contains(id)), "the way to the keys stays: {kept:?}");
     assert_eq!(SettingsStore::new(&ui).get(LINE.name()), Some(&SettingValue::Float(30.0)));
 }

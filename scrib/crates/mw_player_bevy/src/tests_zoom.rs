@@ -2,9 +2,9 @@
 
 use bevy::input::gamepad::{Gamepad, GamepadAxis, GamepadButton};
 use bevy::prelude::*;
-use sf_camera::{Look, ViewChoice};
-use sf_camera_bevy::{LockOn, Lockable, PlayerCamera, SfCameraPlugin};
-use sf_console_bevy::sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_camera::{Look, ViewChoice};
+use ol_camera_bevy::{LockOn, Lockable, PlayerCamera, OlCameraPlugin};
+use ol_console_bevy::ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use crate::tests::{Statics, app_setup, hold_button, hold_key, spawn_pad};
 
@@ -19,7 +19,7 @@ impl Rig {
     /// The player on flat ground with a camera behind them, 60 frames a second.
     fn new() -> Self {
         let (mut app, player) = app_setup(60, &mw_controls_bevy::keymap(), |app| {
-            app.add_plugins((TunablesPlugin, SfCameraPlugin::<Statics>::default()));
+            app.add_plugins((TunablesPlugin, OlCameraPlugin::<Statics>::default()));
             crate::player_view::add(app);
         });
         let cam = app.world_mut().spawn((PlayerCamera::new(player), Transform::default())).id();
@@ -164,10 +164,10 @@ fn an_override_moves_the_talk_camera() {
     let mut rig = Rig::new();
     let away = |rig: &mut Rig, name: &str, value: &str| {
         rig.app.world_mut().write_message(SetTunable::new(name, value, SetBy::Console));
-        let body = rig.app.world().get::<sf_action_bevy::ActionBody>(rig.player).unwrap().loco.position;
+        let body = rig.app.world().get::<ol_action_bevy::ActionBody>(rig.player).unwrap().loco.position;
         let mine = body.offset(Vec3::Y * 1.6);
         let theirs = mine.offset(Vec3::Z * 3.0);
-        rig.app.world_mut().entity_mut(rig.cam).insert(sf_camera_bevy::CameraTalk { mine, theirs, facing: None, at: 0.0 });
+        rig.app.world_mut().entity_mut(rig.cam).insert(ol_camera_bevy::CameraTalk { mine, theirs, facing: None, at: 0.0 });
         rig.run(90);
         theirs.delta_f32(rig.camera().pose().unwrap().eye).length()
     };

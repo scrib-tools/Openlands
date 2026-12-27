@@ -1,10 +1,10 @@
 //! The walking agents as records: the shipped file builds what is written out here (its bytes are in the tiles' keys), a made-up
 //! agent is one more navmesh, and a record that can't be used is named while the others bake.
 
-use sf_bake::Store;
-use sf_nav::{Goal, LinkRules, NavBackend, PathQuery, PathStatus, QueryFilter};
-use sf_nav_recast::{RecastBackend, RecastConfig};
-use sf_records::{RecordFormat, apply_record_file};
+use ol_bake::Store;
+use ol_nav::{Goal, LinkRules, NavBackend, PathQuery, PathStatus, QueryFilter};
+use ol_nav_recast::{RecastBackend, RecastConfig};
+use ol_records::{RecordFormat, apply_record_file};
 
 use super::tests::{FakeCollision, NoInputs, world, ws};
 use super::*;
@@ -57,10 +57,10 @@ fn failures(report: &NavReport) -> Vec<(String, String)> {
 fn walks(baker: &Baker, db: &RecordDb, class: AgentClassId, to: Vec3) -> PathStatus {
     let classes = build_configs(&agents(Some(db)).list, None);
     let mut backend = RecastBackend::new(RecastConfig::new(classes)).unwrap();
-    for key in baker.manifest().products.keys().filter(|k| k.step == sf_nav_bake::TILES) {
-        let tile = sf_nav_bake::parse_tile_subject(&key.subject).unwrap();
+    for key in baker.manifest().products.keys().filter(|k| k.step == ol_nav_bake::TILES) {
+        let tile = ol_nav_bake::parse_tile_subject(&key.subject).unwrap();
         let bytes = baker.store().get(&baker.product(key).unwrap()).unwrap();
-        if let Some(baked) = sf_nav::BakedTile::decode(&bytes).unwrap() {
+        if let Some(baked) = ol_nav::BakedTile::decode(&bytes).unwrap() {
             backend.add_tile(tile, &baked.blob).unwrap();
         }
     }
@@ -92,7 +92,7 @@ fn a_bake_with_the_agents_written_out_is_all_hits() {
     let source = Arc::new(MwNavSource::new(Arc::new(world())));
     source.register(&mut old);
     let backend = RecastBackend::new(RecastConfig::new(written_out())).unwrap();
-    let cfg = NavBakeConfig { classes: written_out(), areas: areas(), backend_tag: sf_nav_recast::BAKE_TAG.into() };
+    let cfg = NavBakeConfig { classes: written_out(), areas: areas(), backend_tag: ol_nav_recast::BAKE_TAG.into() };
     let made = NavBake::new(source, Arc::new(backend), cfg).unwrap();
     made.register(&mut old);
     assert_eq!(old.bake(&made.products(&[ws()])).failures().count(), 0);
@@ -129,7 +129,7 @@ fn no_agent_is_a_named_failure_and_the_rest_of_the_pass_runs() {
         let failed = failures(&report);
         assert!(matches!(&failed[..], [(k, why)] if k.starts_with(KIND) && why.contains("no walking agent")), "{failed:?}");
         assert!(report.classes.is_empty());
-        let links = ProductKey::new(sf_nav_bake::LINKS, ws().as_str());
+        let links = ProductKey::new(ol_nav_bake::LINKS, ws().as_str());
         assert!(baker.manifest().products.contains_key(&links), "the door approaches bake");
     }
 }

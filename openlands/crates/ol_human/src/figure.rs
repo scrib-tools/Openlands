@@ -4,8 +4,8 @@
 //! each surface is cut in two: the triangles a live expression moves or turns, and the rest, which has no targets.
 
 use glam::{Mat4, Vec3};
-use sf_character::{AssembledOutfit, AssemblyPart, assemble};
-use sf_model::{CookError, CookSettings, Cooked, FormatError, MORPH_EPSILON, Material, MeshData, MeshSkin, Model, MorphKind, MorphTarget, Node, SkinJoint, SkinVertex, cook};
+use ol_character::{AssembledOutfit, AssemblyPart, assemble};
+use ol_model::{CookError, CookSettings, Cooked, FormatError, MORPH_EPSILON, Material, MeshData, MeshSkin, Model, MorphKind, MorphTarget, Node, SkinJoint, SkinVertex, cook};
 
 use crate::fit::Worn;
 use crate::evaluate::{normal_sums, triangle_normal, weights};

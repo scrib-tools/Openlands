@@ -1,6 +1,6 @@
 //! Packs an 8-piece UI frame (4 corners, 4 edges, optional centre) into one RGBA image with
 //! slice insets, so Bevy's 9-slice (`TextureSlicer`, one image) can draw Morrowind's menu frames
-//! (`bevyrrowind/docs/specs/ui-adapter.md` "Menu art for `mw_classic`").
+//! (`scrib/docs/specs/ui-adapter.md` "Menu art for `mw_classic`").
 //!
 //! Layout, as `MyGUI` composes the pieces at runtime: corners in the corners, each edge between
 //! its corners at its full length, the centre piece (or transparent pixels) in the middle. The

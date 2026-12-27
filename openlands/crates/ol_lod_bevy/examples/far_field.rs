@@ -6,14 +6,14 @@
 //! ~2 km, L2 to ~8 km, L3 beyond, light sprites at night.
 //!
 //! ```text
-//! cargo run --release -p sf_lod_bevy --example far_field -- [options]
+//! cargo run --release -p ol_lod_bevy --example far_field -- [options]
 //!   --at <x,y,z>        camera position (m)        --look-at <x,y,z>
 //!   --fov <deg>         vertical field of view (default 70)
 //!   --screenshot <png>  wait for streaming and the far field to settle, save, exit
 //!   --tint              level tint (L1 green, L2 blue, L3 purple)
 //!   --night             night: dark sky, light sprites on
 //!   --no-far            plain streaming (no far field), for comparison
-//!   --scenario fly      sf_diag fly-through at 60 m/s, writes target/diag/far_fly.json
+//!   --scenario fly      ol_diag fly-through at 60 m/s, writes target/diag/far_fly.json
 //!   --bake-only         bake, print timings, exit
 //! ```
 //! Keys: WASD/QE move, right mouse look, Shift ×10, F2 level tint.
@@ -46,21 +46,21 @@ use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy::transform::TransformPlugin;
 use bevy::window::{PresentMode, WindowResolution};
 use glam::DVec3;
-use sf_bake::{BakeError, Baker, Digest, Input, Inputs, Manifest, ProductKey, Store};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_diag_bevy::sf_diag::{Gate, Keyframe, Measure, Scenario, Warmup};
-use sf_diag_bevy::{DiagScenario, DiagSettings, FlyThroughPose, SfDiagPlugin};
-use sf_lod::bake::FarBake;
-use sf_lod::{FarBakeSettings, FarLight, FarPolicy, FarSource, ModelSummary};
-use sf_lod_bevy::{FarFieldDebug, FarFieldPlugin, FarFieldSettings, FarFieldStats, FarLightsNight, baked_extensions, far_streaming_config};
-use sf_model::steps::{Importers, MeshCookStep, ModelInfoStep};
-use sf_model::{CookSettings, ImportError, Material as ModelMaterial, MeshData, Model, ModelImporter, Node};
-use sf_model_bevy::{BAKED_SOURCE, BakedManifest, baked_source};
-use sf_vfs::VfsPath;
-use sf_world::bake::{BakedIndex, WorldBake};
-use sf_world::{Fingerprint, IndexParams, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, RegionId, WorldSource, Worldspace, WorldspaceId};
-use sf_world_bevy::big_space::prelude::{CellCoord, FloatingOrigin};
-use sf_world_bevy::{
+use ol_bake::{BakeError, Baker, Digest, Input, Inputs, Manifest, ProductKey, Store};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_diag_bevy::ol_diag::{Gate, Keyframe, Measure, Scenario, Warmup};
+use ol_diag_bevy::{DiagScenario, DiagSettings, FlyThroughPose, OlDiagPlugin};
+use ol_lod::bake::FarBake;
+use ol_lod::{FarBakeSettings, FarLight, FarPolicy, FarSource, ModelSummary};
+use ol_lod_bevy::{FarFieldDebug, FarFieldPlugin, FarFieldSettings, FarFieldStats, FarLightsNight, baked_extensions, far_streaming_config};
+use ol_model::steps::{Importers, MeshCookStep, ModelInfoStep};
+use ol_model::{CookSettings, ImportError, Material as ModelMaterial, MeshData, Model, ModelImporter, Node};
+use ol_model_bevy::{BAKED_SOURCE, BakedManifest, baked_source};
+use ol_vfs::VfsPath;
+use ol_world::bake::{BakedIndex, WorldBake};
+use ol_world::{Fingerprint, IndexParams, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, RegionId, WorldSource, Worldspace, WorldspaceId};
+use ol_world_bevy::big_space::prelude::{CellCoord, FloatingOrigin};
+use ol_world_bevy::{
     ActiveWorldspace, Streaming, StreamingAnchor, StreamingConfig, StreamingSystems, WorldIndexSource, WorldStreamingPlugin,
     WorldspaceRecords, WorldspaceRegistry, to_grid,
 };
@@ -435,7 +435,7 @@ fn bake() -> Baked {
     let files: HashMap<String, Vec<u8>> =
         models().into_iter().map(|(k, m)| (k.to_owned(), postcard::to_stdvec(&m).expect("models serialize"))).collect();
     let paths: Vec<String> = files.keys().cloned().collect();
-    let dir = std::env::temp_dir().join("sf_lod_far_field_example");
+    let dir = std::env::temp_dir().join("ol_lod_far_field_example");
     let store = Store::open(&dir).expect("bake store");
     let mut baker = Baker::new(store.clone(), Arc::new(Files(files)));
     let importers = Importers::new().with(Arc::new(PostcardImporter));
@@ -487,7 +487,7 @@ fn main() {
     app.register_asset_source(BAKED_SOURCE, baked_source(baked.store.clone(), BakedManifest::new(baked.manifest.clone()), extensions));
     app.add_plugins(DefaultPlugins.build().disable::<TransformPlugin>().set(WindowPlugin {
         primary_window: Some(Window {
-            title: "sf_lod far field".into(),
+            title: "ol_lod far field".into(),
             resolution: WindowResolution::new(1600, 900).with_scale_factor_override(1.0),
             present_mode: PresentMode::AutoNoVsync,
             ..default()
@@ -517,9 +517,9 @@ fn main() {
         .insert_resource(args.clone());
 
     let mut settings = DiagSettings { output_dir: PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/diag"), exit_on_finish: true, apply_transform: false, ..default() };
-    settings.meta.insert("example".into(), "sf_lod_bevy/far_field".into());
+    settings.meta.insert("example".into(), "ol_lod_bevy/far_field".into());
     settings.meta.insert("far".into(), (!args.no_far).to_string());
-    let mut diag = SfDiagPlugin::new(settings);
+    let mut diag = OlDiagPlugin::new(settings);
     if let Some(name) = &args.scenario {
         let towns = &app.world().resource::<Towns>().0;
         diag = diag.with_scenario(scenario(name, towns)).expect("valid scenario");

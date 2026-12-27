@@ -1,6 +1,6 @@
 //! **Lakes and rivers of a guide, format v1**: reads the water network an offline tool writes into a guide folder
 //! (`worldgen-water`). Bevy-free and generic: a lake is a polygon at a level, a river a polyline with a width and a
-//! surface level per point; the game builds their meshes (`sf_water::body_mesh`).
+//! surface level per point; the game builds their meshes (`ol_water::body_mesh`).
 //!
 //! **File.** `<guide>/water.json`: `{ "format": 1, "sea_level_m", "lakes": [{ "id", "level_m", "outline": [[x, y],
 //! ..], "holes": [[[x, y], ..]], .. }], "rivers": [{ "id", "kind", "points": [[x, y, width_m, level_m], ..], .. }],

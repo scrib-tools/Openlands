@@ -1,4 +1,4 @@
-// The shore check on Swash's own scene (scene `level-swash`; audit 2026-12-20 W4, `superfargoth/docs/research/
+// The shore check on Swash's own scene (scene `level-swash`; audit 2026-12-20 W4, `openlands/docs/research/
 // swash-contract-and-golden-2026-12-20.md` "Numbers for a level of ours"). Places are (x east, z south), heights y,
 // metres. One straight sand beach on a sea from the west, nothing else in the square: the level the port is judged on.
 // coast-lab stays the in-context level (river mouth, headland, lake).

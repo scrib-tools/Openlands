@@ -5,9 +5,9 @@
 use bevy_ecs::prelude::*;
 use mw_rpg_bevy::dialogue::{restore_greetings, unheard_greetings};
 use serde::{Deserialize, Serialize};
-use sf_rpg::ActorKey;
-use sf_save_bevy::SaveSection;
-use sf_save_bevy::sf_save::SectionKey;
+use ol_rpg::ActorKey;
+use ol_save_bevy::SaveSection;
+use ol_save_bevy::ol_save::SectionKey;
 
 pub const GREETINGS: &str = "greetings";
 pub const GREETINGS_VERSION: u32 = 1;
@@ -40,8 +40,8 @@ mod tests {
     use bevy_ecs::message::Messages;
     use mw_rpg::NoSheets;
     use mw_rpg_bevy::dialogue::{GlobalScripts, Rpg};
-    use sf_records::{RecordDb, RecordId};
-    use sf_save_bevy::{LoadDone, LoadRequest, SaveConfig, SaveDone, SaveRequest, SfSavePlugin};
+    use ol_records::{RecordDb, RecordId};
+    use ol_save_bevy::{LoadDone, LoadRequest, SaveConfig, SaveDone, SaveRequest, OlSavePlugin};
     use tes3::esp::{Npc, Script, StartScript};
 
     use super::*;
@@ -60,10 +60,10 @@ mod tests {
         let mut rpg = Rpg::new(Arc::new(db)).unwrap();
         assert!(rpg.add_actor(MILLER, &RecordId::new("tst_miller"), "Mill Valley"));
         let mut app = App::new();
-        app.add_plugins(SfSavePlugin { config: SaveConfig { root: root.to_owned(), background: false, ..Default::default() } });
+        app.add_plugins(OlSavePlugin { config: SaveConfig { root: root.to_owned(), background: false, ..Default::default() } });
         crate::register(&mut app);
         app.insert_resource(GlobalScripts::new_game(&mut rpg)).insert_resource(rpg);
-        app.init_resource::<sf_world_bevy::WorldOverlay>().init_resource::<sf_sky_bevy::GameClock>();
+        app.init_resource::<ol_world_bevy::WorldOverlay>().init_resource::<ol_sky_bevy::GameClock>();
         app
     }
 
@@ -109,7 +109,7 @@ mod tests {
     #[test]
     fn the_first_version_still_reads() {
         let save = GreetingsSave { unheard: vec![ActorKey(5), ActorKey(3)] };
-        assert_eq!(sf_save_bevy::sf_save::encode(&save), [2, 5, 3]);
-        assert_eq!(sf_save_bevy::sf_save::decode::<GreetingsSave>(&[2, 5, 3]).expect("v1 reads"), save);
+        assert_eq!(ol_save_bevy::ol_save::encode(&save), [2, 5, 3]);
+        assert_eq!(ol_save_bevy::ol_save::decode::<GreetingsSave>(&[2, 5, 3]).expect("v1 reads"), save);
     }
 }

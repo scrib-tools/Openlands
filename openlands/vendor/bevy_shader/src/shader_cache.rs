@@ -2,7 +2,7 @@ use crate::shader::*;
 use alloc::borrow::Cow;
 use alloc::sync::Arc;
 use bevy_asset::AssetId;
-use bevy_platform::collections::{HashMap, HashSet}; // superfargoth patch (own, W2a): `EntryRef` unused
+use bevy_platform::collections::{HashMap, HashSet}; // openlands patch (own, W2a): `EntryRef` unused
 use core::hash::Hash;
 use thiserror::Error;
 use tracing::debug;
@@ -101,7 +101,7 @@ pub struct ShaderCache<ShaderModule, RenderDevice> {
         ShaderCacheSource,
         &ValidateShader,
     ) -> Result<ShaderModule, ShaderCacheError>,
-    // superfargoth patch (own, W2a: front end outside the lock): `Arc` snapshots for `ShaderJob`s
+    // openlands patch (own, W2a: front end outside the lock): `Arc` snapshots for `ShaderJob`s
     // (copy-on-write), the change epoch of each shader, and the modules being composed.
     module_path_to_asset_id: Arc<HashMap<wesl::syntax::ModulePath, AssetId<Shader>>>,
     shaders: Arc<HashMap<AssetId<Shader>, Shader>>,
@@ -167,9 +167,9 @@ impl<ShaderModule, RenderDevice> ShaderCache<ShaderModule, RenderDevice> {
             import_path_shaders: Default::default(),
             waiting_on_import: Default::default(),
             missing_import_logged: Default::default(),
-            epoch: 0,                    // superfargoth patch (own, W2a)
-            changed_at: Default::default(), // superfargoth patch (own, W2a)
-            in_flight: Default::default(),  // superfargoth patch (own, W2a)
+            epoch: 0,                    // openlands patch (own, W2a)
+            changed_at: Default::default(), // openlands patch (own, W2a)
+            in_flight: Default::default(),  // openlands patch (own, W2a)
         }
     }
 
@@ -183,7 +183,7 @@ impl<ShaderModule, RenderDevice> ShaderCache<ShaderModule, RenderDevice> {
     /// the same `shader_defs` in a different order, or with redundancies, will
     /// not result in cache hits, and thus require re-composing the module and
     /// calling `load_module` again.
-    // superfargoth patch (own, W2a: front end outside the lock), pipeline-warmup.md W2: `get` is
+    // openlands patch (own, W2a: front end outside the lock), pipeline-warmup.md W2: `get` is
     // `prepare` + `ShaderJob::compile` + `finish`; callers holding the cache behind a lock call the
     // three themselves and compose outside it (bevyengine/bevy#26152).
     pub fn get(
@@ -201,7 +201,7 @@ impl<ShaderModule, RenderDevice> ShaderCache<ShaderModule, RenderDevice> {
         }
     }
 
-    // superfargoth patch (own, W2a: front end outside the lock)
+    // openlands patch (own, W2a: front end outside the lock)
     /// First step of [`Self::get`]: the cached module, or a [`ShaderJob`] that composes and
     /// creates it without borrowing the cache (run it outside any lock, then hand its output to
     /// [`Self::finish`], or the job to [`Self::cancel`]). A module another job is already
@@ -335,7 +335,7 @@ impl<ShaderModule, RenderDevice> ShaderCache<ShaderModule, RenderDevice> {
         }))
     }
 
-    // superfargoth patch (own, W2a: front end outside the lock)
+    // openlands patch (own, W2a: front end outside the lock)
     /// Last step of [`Self::get`]: stores a finished job's module (so later lookups hit) and
     /// returns it. A module whose shader or one of its imports changed while it was composed is
     /// dropped as stale and returns [`ShaderCacheError::ShaderImportNotYetAvailable`] (retry).
@@ -379,14 +379,14 @@ impl<ShaderModule, RenderDevice> ShaderCache<ShaderModule, RenderDevice> {
         Ok(module)
     }
 
-    // superfargoth patch (own, W2a: front end outside the lock)
+    // openlands patch (own, W2a: front end outside the lock)
     /// Drops a job from [`Self::prepare`] that will not run (another stage of the same pipeline
     /// failed), so the module is not left marked as being composed.
     pub fn cancel(&mut self, job: ShaderJob<ShaderModule, RenderDevice>) {
         self.in_flight.remove(&(job.id, job.shader_defs));
     }
 
-    // superfargoth patch (own, W2a: front end outside the lock)
+    // openlands patch (own, W2a: front end outside the lock)
     /// Modules being composed by a [`ShaderJob`] right now.
     pub fn in_flight(&self) -> usize {
         self.in_flight.len()
@@ -400,7 +400,7 @@ impl<ShaderModule, RenderDevice> ShaderCache<ShaderModule, RenderDevice> {
             if !visited.insert(handle) {
                 continue;
             }
-            self.changed_at.insert(handle, self.epoch); // superfargoth patch (own, W2a): jobs older are stale
+            self.changed_at.insert(handle, self.epoch); // openlands patch (own, W2a): jobs older are stale
             if let Some(data) = self.data.get_mut(&handle) {
                 data.processed_shaders.clear();
                 pipelines_to_queue.extend(data.pipelines.iter().copied());
@@ -416,7 +416,7 @@ impl<ShaderModule, RenderDevice> ShaderCache<ShaderModule, RenderDevice> {
     /// Returns a vec of which cached pipelines depended on it
     /// (directly or indirectly via a shader import) and thus must be recompiled.
     pub fn set_shader(&mut self, id: AssetId<Shader>, shader: Shader) -> Vec<CachedPipelineId> {
-        self.epoch += 1; // superfargoth patch (own, W2a)
+        self.epoch += 1; // openlands patch (own, W2a)
         self.missing_import_logged.clear();
         let mut pipelines_to_queue = self.clear(id);
         let path = &shader.import_path;
@@ -459,7 +459,7 @@ impl<ShaderModule, RenderDevice> ShaderCache<ShaderModule, RenderDevice> {
                         );
                         pipelines_to_queue.extend(self.clear(existing));
                     }
-                    Arc::make_mut(&mut self.module_path_to_asset_id).insert(module_path, id); // superfargoth patch (own, W2a)
+                    Arc::make_mut(&mut self.module_path_to_asset_id).insert(module_path, id); // openlands patch (own, W2a)
                 }
                 None => warn!(
                     "Shader `{}` has a malformed import path `{:?}`",
@@ -467,7 +467,7 @@ impl<ShaderModule, RenderDevice> ShaderCache<ShaderModule, RenderDevice> {
                 ),
             }
         }
-        Arc::make_mut(&mut self.shaders).insert(id, shader); // superfargoth patch (own, W2a)
+        Arc::make_mut(&mut self.shaders).insert(id, shader); // openlands patch (own, W2a)
         pipelines_to_queue
     }
 
@@ -476,9 +476,9 @@ impl<ShaderModule, RenderDevice> ShaderCache<ShaderModule, RenderDevice> {
     /// Returns a vec of which cached pipelines depended on it
     /// (directly or indirectly via a shader import) and thus must be recompiled.
     pub fn remove(&mut self, id: AssetId<Shader>) -> Vec<CachedPipelineId> {
-        self.epoch += 1; // superfargoth patch (own, W2a)
+        self.epoch += 1; // openlands patch (own, W2a)
         let pipelines_to_queue = self.clear(id);
-        if let Some(shader) = Arc::make_mut(&mut self.shaders).remove(&id) { // superfargoth patch (own, W2a)
+        if let Some(shader) = Arc::make_mut(&mut self.shaders).remove(&id) { // openlands patch (own, W2a)
             if self.import_path_shaders.get(&shader.import_path) == Some(&id) {
                 self.import_path_shaders.remove(&shader.import_path);
             }
@@ -486,7 +486,7 @@ impl<ShaderModule, RenderDevice> ShaderCache<ShaderModule, RenderDevice> {
                 && let Some(module_path) = wesl_module_path(&shader.import_path)
                 && self.module_path_to_asset_id.get(&module_path) == Some(&id)
             {
-                Arc::make_mut(&mut self.module_path_to_asset_id).remove(&module_path); // superfargoth patch (own, W2a)
+                Arc::make_mut(&mut self.module_path_to_asset_id).remove(&module_path); // openlands patch (own, W2a)
             }
         }
 
@@ -494,7 +494,7 @@ impl<ShaderModule, RenderDevice> ShaderCache<ShaderModule, RenderDevice> {
     }
 }
 
-// superfargoth patch (own, W2a: front end outside the lock), pipeline-warmup.md W2
+// openlands patch (own, W2a: front end outside the lock), pipeline-warmup.md W2
 /// What [`ShaderCache::prepare`] found: the cached module, or the job that makes it.
 pub enum ShaderLookup<ShaderModule, RenderDevice> {
     /// Cache hit.
@@ -617,7 +617,7 @@ impl<ShaderModule, RenderDevice> ShaderJob<ShaderModule, RenderDevice> {
         }
     }
 }
-// end superfargoth patch (own, W2a: front end outside the lock)
+// end openlands patch (own, W2a: front end outside the lock)
 
 /// A Wesl import resolver. Maps module paths to actual Wesl shader source.
 pub struct ShaderResolver<'a> {

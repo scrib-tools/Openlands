@@ -6,8 +6,8 @@
 //! `Function_RankRequirement`). Skills and attributes are compared by base value, truncated to
 //! an integer for skills, as `OpenMW`.
 
-use sf_records::RecordId;
-use sf_stats::SheetRead;
+use ol_records::RecordId;
+use ol_stats::SheetRead;
 use tes3::esp::Faction;
 
 use crate::init::{attribute_index, skill_index};

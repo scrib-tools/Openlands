@@ -559,7 +559,7 @@ pub struct Device {
     mem_allocator: Mutex<gpu_allocator::vulkan::Allocator>,
     desc_allocator: Mutex<descriptor::DescriptorAllocator>,
     valid_ash_memory_types: u32,
-    /// Host-visible, coherent and not device-local; superfargoth patch (gfx-rs/wgpu#11416).
+    /// Host-visible, coherent and not device-local; openlands patch (gfx-rs/wgpu#11416).
     host_only_memory_types: u32,
     naga_options: naga::back::spv::Options<'static>,
     #[cfg(feature = "renderdoc")]

@@ -9,24 +9,24 @@ use std::time::Duration;
 
 use bevy::time::TimeUpdateStrategy;
 use mw_player_bevy::avatar::PlayerFeed;
-use sf_people_bevy::held_host::{HeldDrawn, HeldHostSystems, joint_world};
-use sf_people_bevy::Scripted;
-use sf_anim::ClipRules;
-use sf_anim::fixtures::{biped, gait};
-use sf_anim::{CookSettings, cook_clip};
-use sf_anim_bevy::{AnimAsset, AnimLod, AnimTier, Animator, SfAnimPlugin};
-use sf_anim_graph::{CompileSource, compile_str};
-use sf_bake::ProductKey;
-use sf_controller::{CharacterFrame, MoverParams};
-use sf_controller_bevy::Mover;
-use sf_interaction_bevy::sf_interaction::data::{Vocabulary, register_kinds};
-use sf_interaction_bevy::{InteractionPlugin, ObjectUseData, UseHands, rebuild_object_use_data};
-use sf_physics_bevy::PhysicsPlugin;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_scenekit_bevy::{ActiveKit, KitActions, ScenekitPlugin, press};
-use sf_sky_bevy::GameClock;
-use sf_sky_bevy::sf_ids::GameInstant;
-use sf_tunables_bevy::TunablesPlugin;
+use ol_people_bevy::held_host::{HeldDrawn, HeldHostSystems, joint_world};
+use ol_people_bevy::Scripted;
+use ol_anim::ClipRules;
+use ol_anim::fixtures::{biped, gait};
+use ol_anim::{CookSettings, cook_clip};
+use ol_anim_bevy::{AnimAsset, AnimLod, AnimTier, Animator, OlAnimPlugin};
+use ol_anim_graph::{CompileSource, compile_str};
+use ol_bake::ProductKey;
+use ol_controller::{CharacterFrame, MoverParams};
+use ol_controller_bevy::Mover;
+use ol_interaction_bevy::ol_interaction::data::{Vocabulary, register_kinds};
+use ol_interaction_bevy::{InteractionPlugin, ObjectUseData, UseHands, rebuild_object_use_data};
+use ol_physics_bevy::PhysicsPlugin;
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_scenekit_bevy::{ActiveKit, KitActions, ScenekitPlugin, press};
+use ol_sky_bevy::GameClock;
+use ol_sky_bevy::ol_ids::GameInstant;
+use ol_tunables_bevy::TunablesPlugin;
 
 use super::*;
 use crate::level::LevelSetup;
@@ -53,13 +53,13 @@ fn records(extra: &[&str]) -> RecordDb {
     db
 }
 
-struct Clips(sf_anim::Clip);
+struct Clips(ol_anim::Clip);
 
 impl CompileSource for Clips {
-    fn clip(&mut self, reference: &str) -> Result<(ProductKey, sf_anim::Clip), String> {
+    fn clip(&mut self, reference: &str) -> Result<(ProductKey, ol_anim::Clip), String> {
         Ok((ProductKey::new("anim.cook", reference), self.0.clone()))
     }
-    fn subgraph(&mut self, _: &str) -> Result<sf_anim_graph::asset::GraphAsset, String> {
+    fn subgraph(&mut self, _: &str) -> Result<ol_anim_graph::asset::GraphAsset, String> {
         Err("none".into())
     }
 }
@@ -90,9 +90,9 @@ struct Run {
 fn run() -> Run {
     let level = level();
     let mut app = App::new();
-    app.add_plugins((MinimalPlugins, TunablesPlugin, PhysicsPlugin::default(), SfAnimPlugin, InteractionPlugin))
+    app.add_plugins((MinimalPlugins, TunablesPlugin, PhysicsPlugin::default(), OlAnimPlugin, InteractionPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
-        .insert_resource(sf_world_bevy::ActiveWorldspace(Some(crate::level::worldspace(LEVEL))))
+        .insert_resource(ol_world_bevy::ActiveWorldspace(Some(crate::level::worldspace(LEVEL))))
         .insert_resource(GameClock::new(GameInstant::from_minutes(12 * 60), 1.0))
         .init_resource::<ButtonInput<KeyCode>>();
     mw_walkers_bevy::walkers::add_held(&mut app);
@@ -103,7 +103,7 @@ fn run() -> Run {
     assert!(rebuild_object_use_data(app.world_mut(), &records(&[BONES]), &Vocabulary::default()));
 
     let spawn = |name: &str| level.spawn(name).expect("a spawn").clone();
-    let mover = |s: &sf_level::Spawn| Mover::new(WorldPos::from_f64(s.at.as_dvec3()), s.yaw.to_radians() + std::f32::consts::PI, MoverParams::default(), WorldPos::ORIGIN);
+    let mover = |s: &ol_level::Spawn| Mover::new(WorldPos::from_f64(s.at.as_dvec3()), s.yaw.to_radians() + std::f32::consts::PI, MoverParams::default(), WorldPos::ORIGIN);
     let mut body = |mut mover: Mover| {
         let animator = app.world_mut().spawn((Transform::default(), Animator::new(asset()), AnimLod::forced(AnimTier::A0))).id();
         mover.animator = Some(animator);
@@ -124,7 +124,7 @@ fn run() -> Run {
         .try_into()
         .expect("two sheets");
     let def = level.actors[0].clone();
-    let actors = Arc::from(vec![ActorSetup { def, kind: "NPC_", placement: sf_world::PlacementId(1) }]);
+    let actors = Arc::from(vec![ActorSetup { def, kind: "NPC_", placement: ol_world::PlacementId(1) }]);
     app.insert_resource(ActiveLevel(LevelSetup {
         worldspace: crate::level::worldspace(LEVEL),
         level: Arc::new(level),
@@ -169,7 +169,7 @@ impl Run {
         let world = self.app.world();
         let t = world.get::<Transform>(self.sheets[sheet]).unwrap();
         let cell = world.get::<CellCoord>(self.sheets[sheet]).unwrap();
-        sf_world_bevy::from_grid(cell, &(*t * Transform::from_translation(local))).to_f64().as_vec3()
+        ol_world_bevy::from_grid(cell, &(*t * Transform::from_translation(local))).to_f64().as_vec3()
     }
 
     fn home(&self, sheet: usize) -> Vec3 {
@@ -183,7 +183,7 @@ fn the_map_hold_level_its_kit_and_its_records_exist() {
     let uses: Vec<LevelHeld> = level.objects.iter().filter_map(LevelHeld::of).collect();
     assert_eq!(uses.iter().map(|h| h.by.as_deref()).collect::<Vec<_>>(), [None, Some("reader")], "one for the player, one for the NPC");
     let mut app = App::new();
-    app.add_message::<sf_interaction_bevy::ObjectUseChanged>();
+    app.add_message::<ol_interaction_bevy::ObjectUseChanged>();
     rebuild_object_use_data(app.world_mut(), &records(&[]), &Vocabulary::default());
     let data = app.world().resource::<ObjectUseData>();
     assert!(data.issues().is_empty(), "{:?}", data.issues());

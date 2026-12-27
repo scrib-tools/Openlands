@@ -5,7 +5,7 @@
 //! - [`add_step`]: the fixed step, for water that moves with time (waves). A still pool needs none.
 //! - [`add_sea`], [`add_shore`]: the one sea, its wind and its shore ([`level`]: as a level file says it).
 //! - [`standing::add`]: what stands in a level's water, and its land as the bed.
-//! - [`add_drawn`]: seen: `sf_water_bevy`, its tunables, the camera, its medium, the ground cover and the sky's light.
+//! - [`add_drawn`]: seen: `ol_water_bevy`, its tunables, the camera, its medium, the ground cover and the sky's light.
 //!
 //! **What the game hands in:** its water ([`add_interiors`] makes the pools of worldspaces with a level), a look and an extent for each
 //! pool, its camera's component, [`HomeWorldspace`] if it means a place while none is active, a [`Sea`] if it has one, and
@@ -20,13 +20,13 @@ use bevy_log::info;
 use bevy_math::{IVec3, Vec2};
 use bevy_time::{Fixed, Time, Virtual};
 use bevy_transform::components::Transform;
-use sf_buoyancy_bevy::FloatWater;
-use sf_swim_bevy::SwimWater;
-use sf_water::{WaterQuery, WaterSource, WaterWorld, WorldspaceWater};
-use sf_water_bevy::water_map::WaterCoverInput;
-use sf_water_bevy::{OceanSurface, WaterCamera, WaterFrame, WaterMediums, WaterPlugin, WaterSurface, WaterSystems};
-use sf_world::{Worldspace, WorldspaceId};
-use sf_world_bevy::{ActiveWorldspace, WorldspaceRegistry};
+use ol_buoyancy_bevy::FloatWater;
+use ol_swim_bevy::SwimWater;
+use ol_water::{WaterQuery, WaterSource, WaterWorld, WorldspaceWater};
+use ol_water_bevy::water_map::WaterCoverInput;
+use ol_water_bevy::{OceanSurface, WaterCamera, WaterFrame, WaterMediums, WaterPlugin, WaterSurface, WaterSystems};
+use ol_world::{Worldspace, WorldspaceId};
+use ol_world_bevy::{ActiveWorldspace, WorldspaceRegistry};
 
 pub mod level;
 mod light;
@@ -41,8 +41,8 @@ mod volumes_tests;
 
 pub use light::{add_light_transmittance, sky_light_transmittance};
 pub use sea::{Sea, ShoreOptics, add_sea, add_shore, sea_parts};
-pub use sf_swim_bevy::HomeWorldspace;
-pub use sf_water_bevy::WaterLook;
+pub use ol_swim_bevy::HomeWorldspace;
+pub use ol_water_bevy::WaterLook;
 
 /// The CPU water query and its clock.
 #[derive(Resource)]
@@ -208,7 +208,7 @@ fn mark_camera<C: Component>(mut commands: Commands, cameras: Query<Entity, (Wit
     }
 }
 
-/// Hands the water of the active worldspace to the GPU grids that lie on it (`sf_water_bevy::water_map`: carried foam, ripples)
+/// Hands the water of the active worldspace to the GPU grids that lie on it (`ol_water_bevy::water_map`: carried foam, ripples)
 /// whenever the place, its water or its ground changed; otherwise one comparison.
 pub fn feed_cover(water: Res<Water>, active: Res<ActiveWorldspace>, home: Option<Res<HomeWorldspace>>, mut input: ResMut<WaterCoverInput>, mut last: Local<Option<WorldspaceId>>) {
     let Some(id) = active.0.clone().or_else(|| home.map(|h| h.0.clone())) else { return };
@@ -237,7 +237,7 @@ fn sync(
     let cell = origin.map_or(IVec3::ZERO, |o| o.0);
     let at_sea = place.as_ref().is_some_and(|place| active.0.as_ref().is_none_or(|ws| *ws == place.worldspace));
     #[allow(clippy::cast_precision_loss)]
-    let base = -cell.as_vec3() * sf_coords::GRID_CELL;
+    let base = -cell.as_vec3() * ol_coords::GRID_CELL;
     let next = WaterFrame { enabled: at_sea, time: time.elapsed_secs_f64(), origin_cell: cell, level: base.y + place.map_or(0.0, |p| p.level) };
     if *frame != next {
         *frame = next;

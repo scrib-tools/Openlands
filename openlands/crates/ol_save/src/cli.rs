@@ -1,7 +1,7 @@
-//! The `sf_save` command line: `info`, `verify`, `dump` (save.md "Interfaces").
+//! The `ol_save` command line: `info`, `verify`, `dump` (save.md "Interfaces").
 //!
 //! Section values are postcard (not self-describing), so `dump` prints a hex preview unless a
-//! [`Decoder`] for the section's family is passed: a game can build its own `sf_save` binary
+//! [`Decoder`] for the section's family is passed: a game can build its own `ol_save` binary
 //! with typed dumps by calling [`run`] with its decoders.
 
 use std::collections::BTreeMap;
@@ -22,9 +22,9 @@ pub struct Decoder {
 }
 
 const USAGE: &str = "usage:
-  sf_save info <file>                 header, meta, sections, bytes per owner
-  sf_save verify <file>               check every hash; exit 1 if anything is bad
-  sf_save dump <file> [<owner/name>] [--out <path>]
+  ol_save info <file>                 header, meta, sections, bytes per owner
+  ol_save verify <file>               check every hash; exit 1 if anything is bad
+  ol_save dump <file> [<owner/name>] [--out <path>]
                                       meta and section contents (hex unless a decoder knows
                                       the section); --out writes one section's raw bytes";
 

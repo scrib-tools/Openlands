@@ -1,6 +1,6 @@
 //! Cloth in the wind, Bevy-free (`docs/specs/cloth.md`): the record of one kind of cloth ([`ClothKind`], kind [`KIND`]) and the
 //! loaded set ([`Library`]), its shape in the wind ([`bend()`], stateless, with the shader twin [`WESL`]), a made mesh
-//! ([`ClothMesh`]), which parts of a model are cloth ([`ClothParts`], kind [`PARTS_KIND`]) and their meshes ([`sheets`]), and the simulation of a cloth near the player that things can push ([`ClothSim`]). `sf_cloth_bevy` draws it. No game's cloth is named here.
+//! ([`ClothMesh`]), which parts of a model are cloth ([`ClothParts`], kind [`PARTS_KIND`]) and their meshes ([`sheets`]), and the simulation of a cloth near the player that things can push ([`ClothSim`]). `ol_cloth_bevy` draws it. No game's cloth is named here.
 //!
 //! One kind for one size of cloth is packed once ([`ClothParams::new`]); a vertex then needs only that, how the cloth hangs in the
 //! world ([`ClothFrame`]) and its air ([`ClothAir`]).
@@ -29,7 +29,7 @@ pub use sim::*;
 
 /// The WGSL (WESL, no imports, no bindings) module: `ClothParams`, `ClothFrame`, `ClothAir`, `cloth_bend`, `cloth_surface`. The CPU
 /// twin is [`bend()`] and [`surface`].
-pub const WESL: &str = include_str!("shaders/sf_cloth.wesl");
+pub const WESL: &str = include_str!("shaders/ol_cloth.wesl");
 
 #[cfg(test)]
 mod parts_tests;

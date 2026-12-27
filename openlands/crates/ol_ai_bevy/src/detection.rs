@@ -9,10 +9,10 @@
 //! - [`AiVisibilityFactors`]: the parts of a target's look the game writes (stance, size, disguise,
 //!   stat modifiers; `MA18` fills it from sneak mode). Absent: upright, standard size, no disguise.
 //! - Per check (allocation-free): `factors.light` is the target's [`crate::AiLightExposure`] after
-//!   the observer's `darkness` ([`sf_ai::apply_darkness`]), [`crate::VISIBILITY_UNMODELLED`] without
+//!   the observer's `darkness` ([`ol_ai::apply_darkness`]), [`crate::VISIBILITY_UNMODELLED`] without
 //!   a sample; `factors.speed_mps` the length of the target's velocity; `distance_m` eye to chest;
 //!   `angle_rad` between the observer's facing and the direction to the chest (0 when undefined).
-//!   `DetectIn::target` / `observer` views stay default until `sf_crime_bevy` fills them (stats,
+//!   `DetectIn::target` / `observer` views stay default until `ol_crime_bevy` fills them (stats,
 //!   `StealthState`).
 //!
 //! Upright, still and in front, [`StandardDetection`] gives exactly the `AI8d2` light-only
@@ -22,8 +22,8 @@ use std::sync::Arc;
 
 use bevy_ecs::prelude::*;
 use glam::Vec3;
-use sf_ai::{Stance, StatId, VISIBILITY_MODIFIERS_CAPACITY, VisibilityFactors, apply_darkness};
-use sf_crime::{DetectIn, DetectionRules, StandardDetection, visibility_from_concealment};
+use ol_ai::{Stance, StatId, VISIBILITY_MODIFIERS_CAPACITY, VisibilityFactors, apply_darkness};
+use ol_crime::{DetectIn, DetectionRules, StandardDetection, visibility_from_concealment};
 
 use crate::sight::VISIBILITY_UNMODELLED;
 
@@ -51,7 +51,7 @@ pub struct AiVisibilityFactors {
     pub size: f32,
     /// How well the target is disguised, 0 (none) to 1 (perfect).
     pub disguise: f32,
-    /// Stat values the game's rules read (sneak skill, chameleon magnitude, ...); `sf_ai` never
+    /// Stat values the game's rules read (sneak skill, chameleon magnitude, ...); `ol_ai` never
     /// interprets them.
     pub modifiers: [Option<(StatId, f32)>; VISIBILITY_MODIFIERS_CAPACITY],
 }

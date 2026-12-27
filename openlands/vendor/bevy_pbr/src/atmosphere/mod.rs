@@ -52,7 +52,7 @@ use bevy_ecs::{
     entity::Entity,
     query::{Changed, With},
     schedule::IntoScheduleConfigs,
-    // superfargoth patch (own, LSO: light shaft occlusion)
+    // openlands patch (own, LSO: light shaft occlusion)
     schedule::SystemSet,
     system::{Commands, Query},
 };
@@ -76,7 +76,7 @@ use bevy_render::{
 use bevy_transform::components::GlobalTransform;
 
 use bevy_shader::load_shader_library;
-// superfargoth patch (own, BG-224): public, so a sky camera that leaves can keep its generated
+// openlands patch (own, BG-224): public, so a sky camera that leaves can keep its generated
 // environment map and give it back in the frame it returns (no frames without ENVIRONMENT_MAP).
 pub use environment::AtmosphereEnvironmentMap;
 use environment::{
@@ -115,7 +115,7 @@ impl Plugin for AtmospherePlugin {
         embedded_asset!(app, "aerial_view_lut.wesl");
         embedded_asset!(app, "render_sky.wesl");
         embedded_asset!(app, "environment.wesl");
-        // superfargoth patch (own, P1b): combined medium LUTs on the GPU.
+        // openlands patch (own, P1b): combined medium LUTs on the GPU.
         embedded_asset!(app, "medium_lut.wesl");
 
         app.add_plugins((
@@ -123,7 +123,7 @@ impl Plugin for AtmospherePlugin {
             SyncComponentPlugin::<AtmosphereSettings>::default(),
             UniformComponentPlugin::<GpuAtmosphere>::default(),
             UniformComponentPlugin::<GpuAtmosphereSettings>::default(),
-            // superfargoth patch (own, AS: aerial shadow)
+            // openlands patch (own, AS: aerial shadow)
             UniformComponentPlugin::<GpuAtmosphereHeightShadow>::default(),
         ))
         .add_observer(on_insert_atmosphere_environment_map_light)
@@ -207,9 +207,9 @@ impl Plugin for AtmospherePlugin {
                         .before(Core3dSystems::MainPass),
                     render_sky
                         .after(main_opaque_pass_3d)
-                        // superfargoth patch (own, LSO: light shaft occlusion)
+                        // openlands patch (own, LSO: light shaft occlusion)
                         .after(RenderSkyInputs)
-                        // superfargoth patch (own: sky after water): the sky and the aerial
+                        // openlands patch (own: sky after water): the sky and the aerial
                         // perspective read the depth of transmissive draws too (the water, W-ORDER).
                         .after(crate::transmission::main_transmissive_pass_3d)
                         .before(main_transparent_pass_3d),
@@ -218,15 +218,15 @@ impl Plugin for AtmospherePlugin {
     }
 }
 
-/// superfargoth patch (own, U3: sky occluded): a render-world view component saying that no sky
+/// openlands patch (own, U3: sky occluded): a render-world view component saying that no sky
 /// and no air lie between this view's camera and what it sees (its lens is fully under water:
-/// `sf_water_bevy` inserts it from the camera's medium each frame). `render_sky` skips such a view
+/// `ol_water_bevy` inserts it from the camera's medium each frame). `render_sky` skips such a view
 /// (neither the sky nor the aerial perspective is drawn: the underwater post fogs it instead, so
 /// it is not fogged twice); other passes that fog by depth may read it too. Absent = stock.
 #[derive(Component, Clone, Copy, Debug, Default)]
 pub struct SkyOccluded;
 
-/// superfargoth patch (own, AS: aerial shadow), `superfargoth/docs/specs/aerial-shadow.md`: a
+/// openlands patch (own, AS: aerial shadow), `openlands/docs/specs/aerial-shadow.md`: a
 /// camera component giving the aerial view LUT a top-down height-field shadow for one directional
 /// light, so haze in front of terrain the light cannot reach stops glowing. Only that light's
 /// single scattering is shadowed (the multiple-scattering term is the sky's isotropic fill and stays
@@ -259,7 +259,7 @@ pub struct AtmosphereHeightShadow {
     pub fade_start: f32,
 }
 
-/// superfargoth patch (own, AS: aerial shadow): the render-world uniform of
+/// openlands patch (own, AS: aerial shadow): the render-world uniform of
 /// [`AtmosphereHeightShadow`] (`aerial_view_lut.wesl` `AtmosphereHeightShadow`; field order is
 /// the layout).
 #[derive(Clone, Component, ShaderType, Debug, PartialEq)]
@@ -287,15 +287,15 @@ impl From<&AtmosphereHeightShadow> for GpuAtmosphereHeightShadow {
     }
 }
 
-/// superfargoth patch (own, AS: aerial shadow): the render-world image of
+/// openlands patch (own, AS: aerial shadow): the render-world image of
 /// [`AtmosphereHeightShadow`] (bound with its own sampler; not yet uploaded = stock pass).
 #[derive(Clone, Copy, Component, Debug, PartialEq, Eq)]
 pub struct AtmosphereHeightShadowImage(pub AssetId<Image>);
 
-/// superfargoth patch (own, AS: aerial shadow): the shader def of the shadowed aerial view LUT.
+/// openlands patch (own, AS: aerial shadow): the shader def of the shadowed aerial view LUT.
 pub const ATMOSPHERE_HEIGHT_SHADOW_DEF: &str = "ATMOSPHERE_HEIGHT_SHADOW";
 
-/// superfargoth patch (own, LSO: light shaft occlusion), `superfargoth/docs/specs/aerial-shadow.md`
+/// openlands patch (own, LSO: light shaft occlusion), `openlands/docs/specs/aerial-shadow.md`
 /// "S3": a render-world view component giving `render_sky` a screen-space light shaft occlusion
 /// (UE "Light Shaft Occlusion", Mitchell 2007): `occlusion` is a filterable float texture over the
 /// view's (internal-resolution) viewport whose red channel `o` in `[0, 1]` says how much of the
@@ -317,7 +317,7 @@ pub struct AtmosphereLightShafts {
     pub uniform: bevy_render::render_resource::Buffer,
 }
 
-/// superfargoth patch (own, LSO: light shaft occlusion): the uniform of
+/// openlands patch (own, LSO: light shaft occlusion): the uniform of
 /// [`AtmosphereLightShafts`] (`render_sky.wesl` `AtmosphereLightShafts`; field order is the
 /// layout).
 #[derive(Clone, Copy, ShaderType, Debug, Default, PartialEq)]
@@ -329,23 +329,23 @@ pub struct GpuAtmosphereLightShafts {
     pub darkness: f32,
     /// The lobe's Henyey-Greenstein asymmetry (the haze's Mie asymmetry).
     pub lobe_g: f32,
-    /// superfargoth patch (own, LSO, sky shafts): sky pixels mask the key light's single
+    /// openlands patch (own, LSO, sky shafts): sky pixels mask the key light's single
     /// scattering of the first `sky_distance` meters of their ray too (the key LUT at that
     /// distance); 0 = the sky is stock (geometry pixels only).
     pub sky_distance: f32,
 }
 
-/// superfargoth patch (own, LSO: light shaft occlusion): the shader def of `render_sky` with the
+/// openlands patch (own, LSO: light shaft occlusion): the shader def of `render_sky` with the
 /// light shaft occlusion.
 pub const ATMOSPHERE_LIGHT_SHAFTS_DEF: &str = "ATMOSPHERE_LIGHT_SHAFTS";
 
-/// superfargoth patch (own, LSO: light shaft occlusion, A3 key split): the shader def of the
+/// openlands patch (own, LSO: light shaft occlusion, A3 key split): the shader def of the
 /// aerial view LUT that also writes the key light's single scattering (views with an
 /// [`AtmosphereLightShafts`]; combines with [`ATMOSPHERE_HEIGHT_SHADOW_DEF`], whose height shadow
 /// the key LUT then carries too, so `total - key` stays the unmasked rest).
 pub const ATMOSPHERE_KEY_SINGLE_DEF: &str = "ATMOSPHERE_KEY_SINGLE";
 
-/// superfargoth patch (own, LSO: light shaft occlusion): `Core3d` systems that write what
+/// openlands patch (own, LSO: light shaft occlusion): `Core3d` systems that write what
 /// `render_sky` reads (an [`AtmosphereLightShafts`] texture) go in this set; `render_sky` runs
 /// after it. A public name for that order (`render_sky` itself is private).
 #[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -362,20 +362,20 @@ pub fn extract_atmosphere(
                 RenderEntity,
                 Option<&AtmosphereSettings>,
                 &GlobalTransform,
-                // superfargoth patch (own, AS: aerial shadow)
+                // openlands patch (own, AS: aerial shadow)
                 Option<&AtmosphereHeightShadow>,
             ),
             With<Camera3d>,
         >,
     >,
-    // superfargoth patch (own, P1: live medium scales)
+    // openlands patch (own, P1: live medium scales)
     medium_scales: Extract<Query<&crate::ScatteringMediumScales>>,
 ) {
     let candidates: Vec<(Entity, &Atmosphere, &GlobalTransform)> =
         atmosphere_entities.iter().collect();
 
     for (render_entity, settings, cam_global, height_shadow) in &cameras {
-        // superfargoth patch (own, AS: aerial shadow): the view's height shadow, or none (a map
+        // openlands patch (own, AS: aerial shadow): the view's height shadow, or none (a map
         // with no extent is none); a stale one (and its uniform index) never outlives it.
         match height_shadow.filter(|s| s.params.z > 0.0 && settings.is_some()) {
             Some(s) => {
@@ -431,7 +431,7 @@ pub fn extract_atmosphere(
                 translation,
             )
             .inverse(),
-            // superfargoth patch (own, P1: live medium scales)
+            // openlands patch (own, P1: live medium scales)
             medium_scales: medium_scales.get(selected.0).copied().unwrap_or_default(),
         };
         commands.entity(render_entity).insert(extracted);
@@ -450,7 +450,7 @@ pub struct ExtractedAtmosphere {
     pub ground_albedo: Vec3,
     pub medium: AssetId<ScatteringMedium>,
     pub world_to_atmosphere: Mat4,
-    /// superfargoth patch (own, P1: live medium scales): the atmosphere entity's
+    /// openlands patch (own, P1: live medium scales): the atmosphere entity's
     /// [`crate::ScatteringMediumScales`] (all one when it has none).
     pub medium_scales: crate::ScatteringMediumScales,
 }
@@ -524,13 +524,13 @@ pub struct AtmosphereSettings {
     /// The rendering method to use for the atmosphere.
     pub rendering_method: AtmosphereMode,
 
-    /// superfargoth patch (own, N2: sky glow): the sky's own radiance at the zenith, linear
+    /// openlands patch (own, N2: sky glow): the sky's own radiance at the zenith, linear
     /// RGB in cd/m² (airglow, integrated starlight and scattered moonlight as one artistic
     /// term; a few mcd/m² physically, games raise it). Added to every sky ray of the sky-view
     /// LUT and of the ray-marched sky, so the sky, its environment map and everything that
     /// samples the LUT (fog, clouds) see it. Zero (default) is stock Bevy.
     pub airglow: Vec3,
-    /// superfargoth patch (own, N2): horizon over zenith radiance of [`Self::airglow`]
+    /// openlands patch (own, N2): horizon over zenith radiance of [`Self::airglow`]
     /// (a van Rhijn profile: a thin emitting layer seen at a slant).
     pub airglow_horizon: f32,
 }
@@ -550,7 +550,7 @@ impl Default for AtmosphereSettings {
             aerial_view_lut_max_distance: 3.2e4,
             sky_max_samples: 16,
             rendering_method: AtmosphereMode::LookupTexture,
-            // superfargoth patch (own, N2: sky glow)
+            // openlands patch (own, N2: sky glow)
             airglow: Vec3::ZERO,
             airglow_horizon: 3.0,
         }
@@ -572,7 +572,7 @@ pub struct GpuAtmosphereSettings {
     pub aerial_view_lut_max_distance: f32,
     pub sky_max_samples: u32,
     pub rendering_method: u32,
-    // superfargoth patch (own, N2: sky glow)
+    // openlands patch (own, N2: sky glow)
     pub airglow: Vec3,
     pub airglow_horizon: f32,
 }
@@ -598,7 +598,7 @@ impl From<AtmosphereSettings> for GpuAtmosphereSettings {
             aerial_view_lut_max_distance: s.aerial_view_lut_max_distance,
             sky_max_samples: s.sky_max_samples,
             rendering_method: s.rendering_method as u32,
-            // superfargoth patch (own, N2: sky glow)
+            // openlands patch (own, N2: sky glow)
             airglow: s.airglow,
             airglow_horizon: s.airglow_horizon,
         }

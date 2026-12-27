@@ -3,7 +3,7 @@
 use std::f32::consts::FRAC_PI_2;
 
 use glam::{Vec2, Vec3};
-use sf_controller::sf_tunables::Def;
+use ol_controller::ol_tunables::Def;
 
 use crate::feel::{MOTION, widened};
 use crate::{ArmsLag, FeelEvents, FeelInput, FeelOffset, FeelParams, FeelRig, Look, Stride};

@@ -1,6 +1,6 @@
 //! What a NIF contains, and how much of it the conversion understands.
 //!
-//! Used by the asset sweep (`bevyrrowind nif-sweep`) to rank missing
+//! Used by the asset sweep (`scrib nif-sweep`) to rank missing
 //! features by how much content needs them. [`support`] is maintained by
 //! hand next to the converter: when a feature lands, move its types to
 //! [`Support::Converted`].

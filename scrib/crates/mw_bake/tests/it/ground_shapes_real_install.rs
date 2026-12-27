@@ -3,8 +3,8 @@
 use std::collections::BTreeSet;
 
 use mw_world::convert::UNIT_METERS_F64;
-use sf_terrain::bake::{TerrainBakeConfig, TerrainPlan};
-use sf_terrain::{
+use ol_terrain::bake::{TerrainBakeConfig, TerrainPlan};
+use ol_terrain::{
     BASE_SPACING, EncodedHeights, GroundShape, GroundShapes, HeightTile, SourceMosaic, TerrainSource, layer_id, upsample,
 };
 
@@ -17,17 +17,17 @@ const KNOWN: usize = 4;
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss, clippy::cast_precision_loss, clippy::many_single_char_names, clippy::similar_names, clippy::too_many_lines)]
 fn the_odai_spring_course_is_cut_into_the_real_land() {
     let Ok((install, _)) = mw_install::MorrowindInstall::detect(None) else { return println!("no Morrowind install detected; skipping") };
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).expect("vfs").vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).expect("vfs").vfs;
     let mut db = mw_records::load(&vfs, &install.game_files()).expect("records").db;
-    sf_terrain::ground_shapes::register_kinds(&mut db).expect("registers once");
+    ol_terrain::ground_shapes::register_kinds(&mut db).expect("registers once");
     let base = db.add_source("base", &[]);
     let file = mw_base::GAME.text("records/ground_shapes.ron");
-    let applied = sf_records::apply_record_file(&mut db, base, &file, sf_records::RecordFormat::Ron).expect("the file reads");
+    let applied = ol_records::apply_record_file(&mut db, base, &file, ol_records::RecordFormat::Ron).expect("the file reads");
     assert!(applied.errors.is_empty(), "{:?}", applied.errors);
     let (db, ws) = (&std::sync::Arc::new(db), mw_world::ids::exterior());
     let shapes = GroundShapes::from_db(db);
     assert!(shapes.problems.is_empty() && !shapes.is_empty(), "{:?}", shapes.problems);
-    let course = |id: &str| db.get::<GroundShape>(&sf_records::RecordId::new(id)).unwrap_or_else(|| panic!("no {id}"));
+    let course = |id: &str| db.get::<GroundShape>(&ol_records::RecordId::new(id)).unwrap_or_else(|| panic!("no {id}"));
     let source = mw_world::MwTerrainSource::new(db.clone());
     let config = TerrainBakeConfig { fill_height: mw_world::terrain::fill_height(), ..TerrainBakeConfig::default() };
     let plan = TerrainPlan::new(&ws, &source, &config);

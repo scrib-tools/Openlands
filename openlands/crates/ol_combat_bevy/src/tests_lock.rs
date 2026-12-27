@@ -10,15 +10,15 @@ use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
 use bevy_transform::components::Transform;
-use sf_action::{ActionState, CharacterId, CharacterParams, Command, LockRequest, RuleKey, TargetId};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionSystems, ActionTick, LockAim, SfActionPlugin};
-use sf_camera::BreakReason;
-use sf_combat::LockEvent;
-use sf_controller::{GroundHit, GroundProbe, Locomotion, MoverParams, ProbeQuery, SurfaceId};
-use sf_coords::WorldPos;
+use ol_action::{ActionState, CharacterId, CharacterParams, Command, LockRequest, RuleKey, TargetId};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionSystems, ActionTick, LockAim, OlActionPlugin};
+use ol_camera::BreakReason;
+use ol_combat::LockEvent;
+use ol_controller::{GroundHit, GroundProbe, Locomotion, MoverParams, ProbeQuery, SurfaceId};
+use ol_coords::WorldPos;
 
 use crate::lock::{LockOn, Lockable};
-use crate::{LockOwner, SfLockOnPlugin};
+use crate::{LockOwner, OlLockOnPlugin};
 
 const PLAYER: CharacterId = CharacterId(1);
 const DUMMY: CharacterId = CharacterId(2);
@@ -69,7 +69,7 @@ fn script(tick: Res<ActionTick>, mut press: ResMut<Press>, mut chars: Query<&mut
 
 fn app() -> App {
     let mut app = App::new();
-    app.add_plugins((TimePlugin, SfActionPlugin::<NoGround>::default(), SfLockOnPlugin::<Wall>::default()))
+    app.add_plugins((TimePlugin, OlActionPlugin::<NoGround>::default(), OlLockOnPlugin::<Wall>::default()))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .insert_resource(Wall { up: false })
         .init_resource::<Press>()

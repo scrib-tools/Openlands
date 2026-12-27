@@ -453,7 +453,7 @@ fn full_body_timing() {
     );
     let file = "quaternius_universal_rig.gltf";
     let path = format!(
-        "{}/../sf_character/tests/data/{file}",
+        "{}/../ol_character/tests/data/{file}",
         env!("CARGO_MANIFEST_DIR")
     );
     let src = GltfAnimImporter

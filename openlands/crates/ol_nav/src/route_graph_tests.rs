@@ -7,8 +7,8 @@
 #![allow(clippy::many_single_char_names, reason = "nodes named after the figure")]
 
 use glam::DVec3;
-use sf_coords::WorldPos;
-use sf_world::{LinkId, Location, WorldspaceId};
+use ol_coords::WorldPos;
+use ol_world::{LinkId, Location, WorldspaceId};
 
 use crate::route_graph::RouteLeg;
 use crate::{

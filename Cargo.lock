@@ -2332,78 +2332,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "bevyrrowind"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "clap",
- "glam 0.33.12",
- "mw_anim",
- "mw_assets",
- "mw_audio_bevy",
- "mw_bake",
- "mw_base",
- "mw_boot_bevy",
- "mw_controls_bevy",
- "mw_devtools_bevy",
- "mw_doors_bevy",
- "mw_environment_bevy",
- "mw_exterior_bevy",
- "mw_game_core",
- "mw_install",
- "mw_interaction",
- "mw_interaction_bevy",
- "mw_mods",
- "mw_nif",
- "mw_physics",
- "mw_player_bevy",
- "mw_playtest_bevy",
- "mw_records",
- "mw_rpg",
- "mw_rpg_bevy",
- "mw_viewers_bevy",
- "mw_water",
- "mw_weather",
- "mw_world",
- "mw_worldgen",
- "ron",
- "serde",
- "sf_ai_bevy",
- "sf_app_bevy",
- "sf_atmos_bevy",
- "sf_bake",
- "sf_camera",
- "sf_camera_bevy",
- "sf_character_bevy",
- "sf_coords",
- "sf_diag_bevy",
- "sf_interaction",
- "sf_level",
- "sf_mods",
- "sf_playtest",
- "sf_playtest_bevy",
- "sf_records",
- "sf_rockgen",
- "sf_rpg",
- "sf_rpg_ui",
- "sf_sky_bevy",
- "sf_terrain",
- "sf_travel_bevy",
- "sf_ui",
- "sf_ui_bevy",
- "sf_ui_screens",
- "sf_vfs",
- "sf_water",
- "sf_water_bevy",
- "sf_world",
- "sf_world_bevy",
- "sf_worldgen",
- "tempfile",
- "tes3",
- "toml",
-]
-
-[[package]]
 name = "big_space"
 version = "0.14.0-rc.0"
 dependencies = [
@@ -5036,13 +4964,13 @@ dependencies = [
  "mw_rpg",
  "mw_vfs",
  "mw_world",
- "sf_anim",
- "sf_character",
- "sf_ids",
- "sf_model",
- "sf_ragdoll",
- "sf_records",
- "sf_vfs",
+ "ol_anim",
+ "ol_character",
+ "ol_ids",
+ "ol_model",
+ "ol_ragdoll",
+ "ol_records",
+ "ol_vfs",
  "tes3",
 ]
 
@@ -5071,18 +4999,18 @@ dependencies = [
  "mw_nif",
  "mw_physics",
  "mw_world",
- "sf_anim",
- "sf_anim_bevy",
- "sf_anim_graph",
- "sf_bake",
- "sf_character",
- "sf_character_bevy",
- "sf_model",
- "sf_ragdoll",
- "sf_records",
- "sf_sky_bevy",
- "sf_vfs",
- "sf_view_bevy",
+ "ol_anim",
+ "ol_anim_bevy",
+ "ol_anim_graph",
+ "ol_bake",
+ "ol_character",
+ "ol_character_bevy",
+ "ol_model",
+ "ol_ragdoll",
+ "ol_records",
+ "ol_sky_bevy",
+ "ol_vfs",
+ "ol_view_bevy",
  "tes3",
  "workspace-hack",
 ]
@@ -5099,19 +5027,19 @@ dependencies = [
  "mw_records",
  "mw_vfs",
  "mw_world",
+ "ol_ai",
+ "ol_calendar",
+ "ol_controller",
+ "ol_coords",
+ "ol_ids",
+ "ol_nav",
+ "ol_records",
+ "ol_tunables",
+ "ol_vfs",
+ "ol_world",
  "petgraph",
  "ron",
  "serde",
- "sf_ai",
- "sf_calendar",
- "sf_controller",
- "sf_coords",
- "sf_ids",
- "sf_nav",
- "sf_records",
- "sf_tunables",
- "sf_vfs",
- "sf_world",
  "tes3",
  "thiserror 2.0.21",
 ]
@@ -5124,9 +5052,9 @@ dependencies = [
  "mw_install",
  "mw_nif",
  "mw_vfs",
- "sf_anim",
- "sf_character",
- "sf_vfs",
+ "ol_anim",
+ "ol_character",
+ "ol_vfs",
  "tes3",
 ]
 
@@ -5140,17 +5068,17 @@ dependencies = [
  "mw_testkit",
  "mw_world",
  "naga",
+ "ol_emitters",
+ "ol_fx",
+ "ol_model",
+ "ol_model_bevy",
+ "ol_records",
+ "ol_render_order_bevy",
+ "ol_sky_bevy",
+ "ol_tunables_bevy",
+ "ol_vfs",
+ "ol_view_bevy",
  "ron",
- "sf_emitters",
- "sf_fx",
- "sf_model",
- "sf_model_bevy",
- "sf_records",
- "sf_render_order_bevy",
- "sf_sky_bevy",
- "sf_tunables_bevy",
- "sf_vfs",
- "sf_view_bevy",
  "tes3",
  "thiserror 2.0.21",
  "wesl",
@@ -5165,10 +5093,10 @@ dependencies = [
  "mw_records",
  "mw_rpg",
  "mw_vfs",
- "sf_audio",
- "sf_records",
- "sf_rpg",
- "sf_vfs",
+ "ol_audio",
+ "ol_records",
+ "ol_rpg",
+ "ol_vfs",
  "tes3",
 ]
 
@@ -5203,38 +5131,38 @@ dependencies = [
  "mw_rpg_bevy",
  "mw_walkers_bevy",
  "mw_world",
- "sf_action",
- "sf_action_bevy",
- "sf_ai",
- "sf_ai_bevy",
- "sf_anim",
- "sf_anim_bevy",
- "sf_anim_graph",
- "sf_audio",
- "sf_audio_bevy",
- "sf_character",
- "sf_character_bevy",
- "sf_combat",
- "sf_combat_bevy",
- "sf_controller",
- "sf_controller_bevy",
- "sf_coords",
- "sf_crime",
- "sf_crime_bevy",
- "sf_death_bevy",
- "sf_ids",
- "sf_interaction_bevy",
- "sf_records",
- "sf_rpg",
- "sf_save_bevy",
- "sf_script",
- "sf_script_bevy",
- "sf_stats_bevy",
- "sf_swim_bevy",
- "sf_tunables_bevy",
- "sf_vfs",
- "sf_world",
- "sf_world_bevy",
+ "ol_action",
+ "ol_action_bevy",
+ "ol_ai",
+ "ol_ai_bevy",
+ "ol_anim",
+ "ol_anim_bevy",
+ "ol_anim_graph",
+ "ol_audio",
+ "ol_audio_bevy",
+ "ol_character",
+ "ol_character_bevy",
+ "ol_combat",
+ "ol_combat_bevy",
+ "ol_controller",
+ "ol_controller_bevy",
+ "ol_coords",
+ "ol_crime",
+ "ol_crime_bevy",
+ "ol_death_bevy",
+ "ol_ids",
+ "ol_interaction_bevy",
+ "ol_records",
+ "ol_rpg",
+ "ol_save_bevy",
+ "ol_script",
+ "ol_script_bevy",
+ "ol_stats_bevy",
+ "ol_swim_bevy",
+ "ol_tunables_bevy",
+ "ol_vfs",
+ "ol_world",
+ "ol_world_bevy",
  "tes3",
  "workspace-hack",
 ]
@@ -5244,7 +5172,6 @@ name = "mw_bake"
 version = "0.1.0"
 dependencies = [
  "ddsfile",
- "dirs",
  "glam 0.33.12",
  "image",
  "ktx2",
@@ -5262,42 +5189,42 @@ dependencies = [
  "mw_script",
  "mw_vfs",
  "mw_world",
+ "ol_action",
+ "ol_anim",
+ "ol_anim_graph",
+ "ol_bake",
+ "ol_base",
+ "ol_character",
+ "ol_combat",
+ "ol_controller",
+ "ol_coords",
+ "ol_damage",
+ "ol_emitters",
+ "ol_human",
+ "ol_lod",
+ "ol_map",
+ "ol_map_bake",
+ "ol_model",
+ "ol_mods",
+ "ol_nav",
+ "ol_nav_bake",
+ "ol_nav_recast",
+ "ol_physics",
+ "ol_ragdoll",
+ "ol_records",
+ "ol_scene",
+ "ol_script",
+ "ol_terrain",
+ "ol_texture",
+ "ol_tunables",
+ "ol_vfs",
+ "ol_water",
+ "ol_world",
  "postcard",
  "rayon",
  "ron",
  "serde",
  "serde_json",
- "sf_action",
- "sf_anim",
- "sf_anim_graph",
- "sf_bake",
- "sf_base",
- "sf_character",
- "sf_combat",
- "sf_controller",
- "sf_coords",
- "sf_damage",
- "sf_emitters",
- "sf_human",
- "sf_lod",
- "sf_map",
- "sf_map_bake",
- "sf_model",
- "sf_mods",
- "sf_nav",
- "sf_nav_bake",
- "sf_nav_recast",
- "sf_physics",
- "sf_ragdoll",
- "sf_records",
- "sf_scene",
- "sf_script",
- "sf_terrain",
- "sf_texture",
- "sf_tunables",
- "sf_vfs",
- "sf_water",
- "sf_world",
  "tempfile",
  "tes3",
  "texpresso",
@@ -5307,7 +5234,7 @@ dependencies = [
 name = "mw_base"
 version = "0.1.0"
 dependencies = [
- "sf_base",
+ "ol_base",
 ]
 
 [[package]]
@@ -5328,27 +5255,27 @@ dependencies = [
  "mw_records",
  "mw_script",
  "mw_world",
- "sf_bake",
- "sf_base",
- "sf_map",
- "sf_map_bake",
- "sf_model",
- "sf_mods",
- "sf_ragdoll",
- "sf_records",
- "sf_rockgen",
- "sf_script",
- "sf_script_bevy",
- "sf_terrain",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_ui",
- "sf_ui_bevy",
- "sf_ui_css",
- "sf_ui_screens",
- "sf_vfs",
- "sf_water",
- "sf_world",
+ "ol_bake",
+ "ol_base",
+ "ol_map",
+ "ol_map_bake",
+ "ol_model",
+ "ol_mods",
+ "ol_ragdoll",
+ "ol_records",
+ "ol_rockgen",
+ "ol_script",
+ "ol_script_bevy",
+ "ol_terrain",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_ui",
+ "ol_ui_bevy",
+ "ol_ui_css",
+ "ol_ui_screens",
+ "ol_vfs",
+ "ol_water",
+ "ol_world",
  "tempfile",
  "tes3",
  "workspace-hack",
@@ -5360,11 +5287,11 @@ version = "0.1.0"
 dependencies = [
  "glam 0.33.12",
  "mw_base",
+ "ol_action",
+ "ol_combat",
+ "ol_tunables",
  "ron",
  "serde",
- "sf_action",
- "sf_combat",
- "sf_tunables",
 ]
 
 [[package]]
@@ -5382,12 +5309,12 @@ dependencies = [
  "mw_base",
  "mw_boot_bevy",
  "mw_game_core",
- "sf_mods",
- "sf_player_bevy",
- "sf_records",
- "sf_ui",
- "sf_ui_bevy",
- "sf_ui_screens",
+ "ol_mods",
+ "ol_player_bevy",
+ "ol_records",
+ "ol_ui",
+ "ol_ui_bevy",
+ "ol_ui_screens",
  "workspace-hack",
 ]
 
@@ -5397,9 +5324,9 @@ version = "0.1.0"
 dependencies = [
  "mw_effects",
  "mw_stats",
+ "ol_crafting",
+ "ol_records",
  "serde",
- "sf_crafting",
- "sf_records",
  "tes3",
 ]
 
@@ -5411,13 +5338,13 @@ dependencies = [
  "mw_records",
  "mw_vfs",
  "mw_world",
- "sf_coords",
- "sf_crime",
- "sf_ids",
- "sf_records",
- "sf_stats",
- "sf_vfs",
- "sf_world",
+ "ol_coords",
+ "ol_crime",
+ "ol_ids",
+ "ol_records",
+ "ol_stats",
+ "ol_vfs",
+ "ol_world",
  "tes3",
 ]
 
@@ -5449,35 +5376,35 @@ dependencies = [
  "mw_vfs",
  "mw_walkers_bevy",
  "mw_world",
+ "ol_action_bevy",
+ "ol_ai",
+ "ol_ai_bevy",
+ "ol_character_bevy",
+ "ol_controller",
+ "ol_controller_bevy",
+ "ol_coords",
+ "ol_crime",
+ "ol_crime_bevy",
+ "ol_death_bevy",
+ "ol_ids",
+ "ol_interaction",
+ "ol_interaction_bevy",
+ "ol_nav",
+ "ol_nav_bevy",
+ "ol_records",
+ "ol_rpg",
+ "ol_rpg_ui",
+ "ol_script_bevy",
+ "ol_stats_bevy",
+ "ol_tunables_bevy",
+ "ol_ui",
+ "ol_ui_bevy",
+ "ol_ui_inventory",
+ "ol_ui_screens",
+ "ol_vfs",
+ "ol_world",
+ "ol_world_bevy",
  "postcard",
- "sf_action_bevy",
- "sf_ai",
- "sf_ai_bevy",
- "sf_character_bevy",
- "sf_controller",
- "sf_controller_bevy",
- "sf_coords",
- "sf_crime",
- "sf_crime_bevy",
- "sf_death_bevy",
- "sf_ids",
- "sf_interaction",
- "sf_interaction_bevy",
- "sf_nav",
- "sf_nav_bevy",
- "sf_records",
- "sf_rpg",
- "sf_rpg_ui",
- "sf_script_bevy",
- "sf_stats_bevy",
- "sf_tunables_bevy",
- "sf_ui",
- "sf_ui_bevy",
- "sf_ui_inventory",
- "sf_ui_screens",
- "sf_vfs",
- "sf_world",
- "sf_world_bevy",
  "tes3",
  "workspace-hack",
 ]
@@ -5496,14 +5423,14 @@ dependencies = [
  "mw_install",
  "mw_nif",
  "mw_vfs",
+ "ol_anim",
+ "ol_bake",
+ "ol_character",
+ "ol_coords",
+ "ol_physics",
+ "ol_ragdoll",
+ "ol_vfs",
  "serde_json",
- "sf_anim",
- "sf_bake",
- "sf_character",
- "sf_coords",
- "sf_physics",
- "sf_ragdoll",
- "sf_vfs",
  "tempfile",
 ]
 
@@ -5529,26 +5456,26 @@ dependencies = [
  "mw_nif",
  "mw_player_bevy",
  "mw_vfs",
- "sf_action",
- "sf_action_bevy",
- "sf_anim",
- "sf_anim_bevy",
- "sf_anim_graph",
- "sf_bake",
- "sf_character",
- "sf_character_bevy",
- "sf_combat",
- "sf_combat_bevy",
- "sf_controller",
- "sf_controller_bevy",
- "sf_coords",
- "sf_physics_bevy",
- "sf_ragdoll",
- "sf_tunables_bevy",
- "sf_vfs",
- "sf_view_bevy",
- "sf_world",
- "sf_world_bevy",
+ "ol_action",
+ "ol_action_bevy",
+ "ol_anim",
+ "ol_anim_bevy",
+ "ol_anim_graph",
+ "ol_bake",
+ "ol_character",
+ "ol_character_bevy",
+ "ol_combat",
+ "ol_combat_bevy",
+ "ol_controller",
+ "ol_controller_bevy",
+ "ol_coords",
+ "ol_physics_bevy",
+ "ol_ragdoll",
+ "ol_tunables_bevy",
+ "ol_vfs",
+ "ol_view_bevy",
+ "ol_world",
+ "ol_world_bevy",
  "workspace-hack",
 ]
 
@@ -5602,69 +5529,69 @@ dependencies = [
  "mw_walkers_bevy",
  "mw_weather",
  "mw_world",
+ "ol_action_bevy",
+ "ol_ai_bevy",
+ "ol_anim",
+ "ol_app_bevy",
+ "ol_atmos_bevy",
+ "ol_audio",
+ "ol_bake",
+ "ol_bigworld",
+ "ol_calendar",
+ "ol_camera_bevy",
+ "ol_character_bevy",
+ "ol_cloth",
+ "ol_combat",
+ "ol_console_bevy",
+ "ol_controller",
+ "ol_controller_bevy",
+ "ol_coords",
+ "ol_crime_bevy",
+ "ol_death_bevy",
+ "ol_devpanel_bevy",
+ "ol_diag_bevy",
+ "ol_effects",
+ "ol_fx",
+ "ol_gi_bevy",
+ "ol_groundcover",
+ "ol_groundcover_bevy",
+ "ol_heat",
+ "ol_human",
+ "ol_interaction_bevy",
+ "ol_lamp_place_bevy",
+ "ol_lod_bevy",
+ "ol_map",
+ "ol_mount",
+ "ol_people_bevy",
+ "ol_physics_bevy",
+ "ol_picture_bevy",
+ "ol_reactions_bevy",
+ "ol_records",
+ "ol_rockgen",
+ "ol_rockgen_bevy",
+ "ol_save_bevy",
+ "ol_scatter_bevy",
+ "ol_scenekit_bevy",
+ "ol_shore",
+ "ol_skin_bevy",
+ "ol_sky_bevy",
+ "ol_stage_bevy",
+ "ol_stats_bevy",
+ "ol_surface_bevy",
+ "ol_terrain_bevy",
+ "ol_texture",
+ "ol_texview_bevy",
+ "ol_travel",
+ "ol_tunables_bevy",
+ "ol_ui_bevy",
+ "ol_weather_bevy",
+ "ol_weathermap_bevy",
+ "ol_wildlife",
+ "ol_world",
+ "ol_world_bevy",
  "schemars",
  "serde",
  "serde_json",
- "sf_action_bevy",
- "sf_ai_bevy",
- "sf_anim",
- "sf_app_bevy",
- "sf_atmos_bevy",
- "sf_audio",
- "sf_bake",
- "sf_bigworld",
- "sf_calendar",
- "sf_camera_bevy",
- "sf_character_bevy",
- "sf_cloth",
- "sf_combat",
- "sf_console_bevy",
- "sf_controller",
- "sf_controller_bevy",
- "sf_coords",
- "sf_crime_bevy",
- "sf_death_bevy",
- "sf_devpanel_bevy",
- "sf_diag_bevy",
- "sf_effects",
- "sf_fx",
- "sf_gi_bevy",
- "sf_groundcover",
- "sf_groundcover_bevy",
- "sf_heat",
- "sf_human",
- "sf_interaction_bevy",
- "sf_lamp_place_bevy",
- "sf_lod_bevy",
- "sf_map",
- "sf_mount",
- "sf_people_bevy",
- "sf_physics_bevy",
- "sf_picture_bevy",
- "sf_reactions_bevy",
- "sf_records",
- "sf_rockgen",
- "sf_rockgen_bevy",
- "sf_save_bevy",
- "sf_scatter_bevy",
- "sf_scenekit_bevy",
- "sf_shore",
- "sf_skin_bevy",
- "sf_sky_bevy",
- "sf_stage_bevy",
- "sf_stats_bevy",
- "sf_surface_bevy",
- "sf_terrain_bevy",
- "sf_texture",
- "sf_texview_bevy",
- "sf_travel",
- "sf_tunables_bevy",
- "sf_ui_bevy",
- "sf_weather_bevy",
- "sf_weathermap_bevy",
- "sf_wildlife",
- "sf_world",
- "sf_world_bevy",
  "tes3",
  "workspace-hack",
 ]
@@ -5688,17 +5615,17 @@ dependencies = [
  "mw_game_core",
  "mw_interaction",
  "mw_world",
- "sf_action_bevy",
- "sf_atmos_bevy",
- "sf_audio_bevy",
- "sf_coords",
- "sf_interaction_bevy",
- "sf_records",
- "sf_script_bevy",
- "sf_sky_bevy",
- "sf_terrain_bevy",
- "sf_world",
- "sf_world_bevy",
+ "ol_action_bevy",
+ "ol_atmos_bevy",
+ "ol_audio_bevy",
+ "ol_coords",
+ "ol_interaction_bevy",
+ "ol_records",
+ "ol_script_bevy",
+ "ol_sky_bevy",
+ "ol_terrain_bevy",
+ "ol_world",
+ "ol_world_bevy",
  "workspace-hack",
 ]
 
@@ -5708,9 +5635,9 @@ version = "0.1.0"
 dependencies = [
  "mw_install",
  "mw_stats",
- "sf_effects",
- "sf_records",
- "sf_stats",
+ "ol_effects",
+ "ol_records",
+ "ol_stats",
  "smallvec",
  "tes3",
 ]
@@ -5748,45 +5675,45 @@ dependencies = [
  "mw_water",
  "mw_weather",
  "mw_world",
+ "ol_action",
+ "ol_action_bevy",
+ "ol_anim",
+ "ol_anim_bevy",
+ "ol_anim_graph",
+ "ol_atmos_bevy",
+ "ol_audio",
+ "ol_bake",
+ "ol_buoyancy_bevy",
+ "ol_character_bevy",
+ "ol_controller",
+ "ol_controller_bevy",
+ "ol_coords",
+ "ol_effects_bevy",
+ "ol_emitters",
+ "ol_fx",
+ "ol_lamp_place_bevy",
+ "ol_mods",
+ "ol_physics_bevy",
+ "ol_records",
+ "ol_render_order_bevy",
+ "ol_sky_bevy",
+ "ol_stats_bevy",
+ "ol_swim_bevy",
+ "ol_terrain_bevy",
+ "ol_tunables_bevy",
+ "ol_vfs",
+ "ol_water",
+ "ol_water_bevy",
+ "ol_water_fx_bevy",
+ "ol_water_host_bevy",
+ "ol_weather",
+ "ol_weather_bevy",
+ "ol_world",
+ "ol_world_bevy",
+ "ol_worldgen",
  "schemars",
  "semver",
  "serde",
- "sf_action",
- "sf_action_bevy",
- "sf_anim",
- "sf_anim_bevy",
- "sf_anim_graph",
- "sf_atmos_bevy",
- "sf_audio",
- "sf_bake",
- "sf_buoyancy_bevy",
- "sf_character_bevy",
- "sf_controller",
- "sf_controller_bevy",
- "sf_coords",
- "sf_effects_bevy",
- "sf_emitters",
- "sf_fx",
- "sf_lamp_place_bevy",
- "sf_mods",
- "sf_physics_bevy",
- "sf_records",
- "sf_render_order_bevy",
- "sf_sky_bevy",
- "sf_stats_bevy",
- "sf_swim_bevy",
- "sf_terrain_bevy",
- "sf_tunables_bevy",
- "sf_vfs",
- "sf_water",
- "sf_water_bevy",
- "sf_water_fx_bevy",
- "sf_water_host_bevy",
- "sf_weather",
- "sf_weather_bevy",
- "sf_world",
- "sf_world_bevy",
- "sf_worldgen",
  "tempfile",
  "tes3",
  "workspace-hack",
@@ -5839,107 +5766,107 @@ dependencies = [
  "mw_walkers_bevy",
  "mw_weather",
  "mw_world",
+ "ol_action",
+ "ol_action_bevy",
+ "ol_ai",
+ "ol_ai_bevy",
+ "ol_anim",
+ "ol_anim_bevy",
+ "ol_anim_graph",
+ "ol_app_bevy",
+ "ol_atmos_bevy",
+ "ol_audio_bevy",
+ "ol_bake",
+ "ol_bigworld_bevy",
+ "ol_burning_things_bevy",
+ "ol_calendar",
+ "ol_camera",
+ "ol_camera_bevy",
+ "ol_character",
+ "ol_character_bevy",
+ "ol_cloth_bevy",
+ "ol_cloth_push_bevy",
+ "ol_combat",
+ "ol_combat_bevy",
+ "ol_console_bevy",
+ "ol_controller",
+ "ol_controller_bevy",
+ "ol_coords",
+ "ol_crime",
+ "ol_crime_bevy",
+ "ol_death_bevy",
+ "ol_diag_bevy",
+ "ol_effects_bevy",
+ "ol_fx_bevy",
+ "ol_gi_bevy",
+ "ol_groundcover",
+ "ol_groundcover_bevy",
+ "ol_heat_bevy",
+ "ol_human_bevy",
+ "ol_interaction_bevy",
+ "ol_lamp_place_bevy",
+ "ol_level",
+ "ol_level_bevy",
+ "ol_lod",
+ "ol_lod_bevy",
+ "ol_map",
+ "ol_map_bevy",
+ "ol_menu_bevy",
+ "ol_model",
+ "ol_model_bevy",
+ "ol_mods",
+ "ol_mount_bevy",
+ "ol_nav",
+ "ol_nav_bake",
+ "ol_nav_bevy",
+ "ol_nav_recast",
+ "ol_people_bevy",
+ "ol_physics",
+ "ol_physics_bevy",
+ "ol_player_bevy",
+ "ol_reactions_bevy",
+ "ol_records",
+ "ol_render_order_bevy",
+ "ol_rockgen",
+ "ol_rockgen_bevy",
+ "ol_rpg",
+ "ol_save_bevy",
+ "ol_scatter_bevy",
+ "ol_scene",
+ "ol_scene_bevy",
+ "ol_scenekit_bevy",
+ "ol_script_bevy",
+ "ol_shore",
+ "ol_shore_host_bevy",
+ "ol_skin_bevy",
+ "ol_sky_bevy",
+ "ol_stats_bevy",
+ "ol_surface_bevy",
+ "ol_terrain_bevy",
+ "ol_texture_bevy",
+ "ol_travel_bevy",
+ "ol_tunables_bevy",
+ "ol_ui",
+ "ol_ui_bevy",
+ "ol_ui_css",
+ "ol_ui_inventory",
+ "ol_ui_screens",
+ "ol_vfs",
+ "ol_video_bevy",
+ "ol_view_bevy",
+ "ol_water",
+ "ol_water_bevy",
+ "ol_water_host_bevy",
+ "ol_weather_bevy",
+ "ol_weathermap_bevy",
+ "ol_wildlife_bevy",
+ "ol_wind_bevy",
+ "ol_world",
+ "ol_world_bevy",
+ "ol_world_host_bevy",
+ "ol_worldgen",
  "ron",
  "serde",
- "sf_action",
- "sf_action_bevy",
- "sf_ai",
- "sf_ai_bevy",
- "sf_anim",
- "sf_anim_bevy",
- "sf_anim_graph",
- "sf_app_bevy",
- "sf_atmos_bevy",
- "sf_audio_bevy",
- "sf_bake",
- "sf_bigworld_bevy",
- "sf_burning_things_bevy",
- "sf_calendar",
- "sf_camera",
- "sf_camera_bevy",
- "sf_character",
- "sf_character_bevy",
- "sf_cloth_bevy",
- "sf_cloth_push_bevy",
- "sf_combat",
- "sf_combat_bevy",
- "sf_console_bevy",
- "sf_controller",
- "sf_controller_bevy",
- "sf_coords",
- "sf_crime",
- "sf_crime_bevy",
- "sf_death_bevy",
- "sf_diag_bevy",
- "sf_effects_bevy",
- "sf_fx_bevy",
- "sf_gi_bevy",
- "sf_groundcover",
- "sf_groundcover_bevy",
- "sf_heat_bevy",
- "sf_human_bevy",
- "sf_interaction_bevy",
- "sf_lamp_place_bevy",
- "sf_level",
- "sf_level_bevy",
- "sf_lod",
- "sf_lod_bevy",
- "sf_map",
- "sf_map_bevy",
- "sf_menu_bevy",
- "sf_model",
- "sf_model_bevy",
- "sf_mods",
- "sf_mount_bevy",
- "sf_nav",
- "sf_nav_bake",
- "sf_nav_bevy",
- "sf_nav_recast",
- "sf_people_bevy",
- "sf_physics",
- "sf_physics_bevy",
- "sf_player_bevy",
- "sf_reactions_bevy",
- "sf_records",
- "sf_render_order_bevy",
- "sf_rockgen",
- "sf_rockgen_bevy",
- "sf_rpg",
- "sf_save_bevy",
- "sf_scatter_bevy",
- "sf_scene",
- "sf_scene_bevy",
- "sf_scenekit_bevy",
- "sf_script_bevy",
- "sf_shore",
- "sf_shore_host_bevy",
- "sf_skin_bevy",
- "sf_sky_bevy",
- "sf_stats_bevy",
- "sf_surface_bevy",
- "sf_terrain_bevy",
- "sf_texture_bevy",
- "sf_travel_bevy",
- "sf_tunables_bevy",
- "sf_ui",
- "sf_ui_bevy",
- "sf_ui_css",
- "sf_ui_inventory",
- "sf_ui_screens",
- "sf_vfs",
- "sf_video_bevy",
- "sf_view_bevy",
- "sf_water",
- "sf_water_bevy",
- "sf_water_host_bevy",
- "sf_weather_bevy",
- "sf_weathermap_bevy",
- "sf_wildlife_bevy",
- "sf_wind_bevy",
- "sf_world",
- "sf_world_bevy",
- "sf_world_host_bevy",
- "sf_worldgen",
  "tempfile",
  "tes3",
  "toml",
@@ -5965,22 +5892,22 @@ dependencies = [
  "mw_install",
  "mw_mods",
  "mw_world",
+ "ol_cloth_bevy",
+ "ol_cloth_world_bevy",
+ "ol_combat",
+ "ol_coords",
+ "ol_fx_bevy",
+ "ol_heat_bevy",
+ "ol_human_bevy",
+ "ol_mods",
+ "ol_records",
+ "ol_render_order_bevy",
+ "ol_skin_bevy",
+ "ol_sky_bevy",
+ "ol_tunables_bevy",
+ "ol_vfs",
+ "ol_world_bevy",
  "semver",
- "sf_cloth_bevy",
- "sf_cloth_world_bevy",
- "sf_combat",
- "sf_coords",
- "sf_fx_bevy",
- "sf_heat_bevy",
- "sf_human_bevy",
- "sf_mods",
- "sf_records",
- "sf_render_order_bevy",
- "sf_skin_bevy",
- "sf_sky_bevy",
- "sf_tunables_bevy",
- "sf_vfs",
- "sf_world_bevy",
  "tempfile",
  "workspace-hack",
 ]
@@ -5992,10 +5919,10 @@ dependencies = [
  "bevy_app",
  "bevy_ecs",
  "mw_weather",
+ "ol_atmos",
+ "ol_coords",
+ "ol_ids",
  "serde",
- "sf_atmos",
- "sf_coords",
- "sf_ids",
  "workspace-hack",
 ]
 
@@ -6011,16 +5938,16 @@ dependencies = [
  "mw_install",
  "mw_nif",
  "mw_vfs",
+ "ol_action",
+ "ol_anim",
+ "ol_anim_graph",
+ "ol_bake",
+ "ol_character",
+ "ol_controller",
+ "ol_coords",
+ "ol_vfs",
  "ron",
  "serde",
- "sf_action",
- "sf_anim",
- "sf_anim_graph",
- "sf_bake",
- "sf_character",
- "sf_controller",
- "sf_coords",
- "sf_vfs",
  "tes3",
 ]
 
@@ -6028,6 +5955,7 @@ dependencies = [
 name = "mw_install"
 version = "0.1.0"
 dependencies = [
+ "dirs",
  "encoding_rs",
  "tempfile",
  "thiserror 2.0.21",
@@ -6040,14 +5968,14 @@ version = "0.1.0"
 dependencies = [
  "glam 0.33.12",
  "mw_base",
+ "ol_ids",
+ "ol_interaction",
+ "ol_records",
+ "ol_rpg",
+ "ol_tunables",
+ "ol_world",
  "postcard",
  "serde",
- "sf_ids",
- "sf_interaction",
- "sf_records",
- "sf_rpg",
- "sf_tunables",
- "sf_world",
  "smallvec",
  "tes3",
 ]
@@ -6084,26 +6012,26 @@ dependencies = [
  "mw_scripts_bevy",
  "mw_vfs",
  "mw_world",
+ "ol_ai",
+ "ol_ai_bevy",
+ "ol_bake",
+ "ol_controller",
+ "ol_controller_bevy",
+ "ol_coords",
+ "ol_effects",
+ "ol_ids",
+ "ol_interaction",
+ "ol_interaction_bevy",
+ "ol_mount_bevy",
+ "ol_physics_bevy",
+ "ol_player_bevy",
+ "ol_records",
+ "ol_script_bevy",
+ "ol_tunables_bevy",
+ "ol_vfs",
+ "ol_world",
+ "ol_world_bevy",
  "postcard",
- "sf_ai",
- "sf_ai_bevy",
- "sf_bake",
- "sf_controller",
- "sf_controller_bevy",
- "sf_coords",
- "sf_effects",
- "sf_ids",
- "sf_interaction",
- "sf_interaction_bevy",
- "sf_mount_bevy",
- "sf_physics_bevy",
- "sf_player_bevy",
- "sf_records",
- "sf_script_bevy",
- "sf_tunables_bevy",
- "sf_vfs",
- "sf_world",
- "sf_world_bevy",
  "smallvec",
  "tes3",
  "workspace-hack",
@@ -6113,7 +6041,6 @@ dependencies = [
 name = "mw_mods"
 version = "0.1.0"
 dependencies = [
- "dirs",
  "mw_ai",
  "mw_base",
  "mw_crafting",
@@ -6124,37 +6051,37 @@ dependencies = [
  "mw_vfs",
  "mw_weather",
  "mw_world",
+ "ol_ai",
+ "ol_audio",
+ "ol_base",
+ "ol_calendar",
+ "ol_cloth",
+ "ol_combat",
+ "ol_console",
+ "ol_controller",
+ "ol_crime",
+ "ol_effects",
+ "ol_emitters",
+ "ol_fx",
+ "ol_heat",
+ "ol_human",
+ "ol_interaction",
+ "ol_map",
+ "ol_map_bake",
+ "ol_mods",
+ "ol_nav",
+ "ol_records",
+ "ol_rpg",
+ "ol_stats",
+ "ol_terrain",
+ "ol_travel",
+ "ol_tunables",
+ "ol_ui",
+ "ol_ui_inventory",
+ "ol_vfs",
+ "ol_water",
+ "ol_world",
  "semver",
- "sf_ai",
- "sf_audio",
- "sf_base",
- "sf_calendar",
- "sf_cloth",
- "sf_combat",
- "sf_console",
- "sf_controller",
- "sf_crime",
- "sf_effects",
- "sf_emitters",
- "sf_fx",
- "sf_heat",
- "sf_human",
- "sf_interaction",
- "sf_map",
- "sf_map_bake",
- "sf_mods",
- "sf_nav",
- "sf_records",
- "sf_rpg",
- "sf_stats",
- "sf_terrain",
- "sf_travel",
- "sf_tunables",
- "sf_ui",
- "sf_ui_inventory",
- "sf_vfs",
- "sf_water",
- "sf_world",
  "tempfile",
  "tes3",
 ]
@@ -6170,13 +6097,13 @@ dependencies = [
 name = "mw_physics"
 version = "0.1.0"
 dependencies = [
- "sf_anim",
- "sf_character",
- "sf_physics",
- "sf_ragdoll",
- "sf_records",
- "sf_vfs",
- "sf_world",
+ "ol_anim",
+ "ol_character",
+ "ol_physics",
+ "ol_ragdoll",
+ "ol_records",
+ "ol_vfs",
+ "ol_world",
  "tes3",
 ]
 
@@ -6219,56 +6146,56 @@ dependencies = [
  "mw_testkit",
  "mw_walkers_bevy",
  "mw_world",
- "sf_action",
- "sf_action_bevy",
- "sf_ai",
- "sf_ai_bevy",
- "sf_anim",
- "sf_anim_bevy",
- "sf_anim_graph",
- "sf_audio_bevy",
- "sf_bake",
- "sf_base",
- "sf_camera",
- "sf_camera_bevy",
- "sf_character",
- "sf_character_bevy",
- "sf_combat",
- "sf_combat_bevy",
- "sf_console_bevy",
- "sf_controller",
- "sf_controller_bevy",
- "sf_coords",
- "sf_death_bevy",
- "sf_diag_bevy",
- "sf_fx",
- "sf_held_page_bevy",
- "sf_interaction_bevy",
- "sf_level",
- "sf_mods",
- "sf_mount_bevy",
- "sf_nav",
- "sf_nav_bevy",
- "sf_nav_recast",
- "sf_people_bevy",
- "sf_physics",
- "sf_physics_bevy",
- "sf_player_bevy",
- "sf_playtest",
- "sf_playtest_bevy",
- "sf_records",
- "sf_screen_edges_bevy",
- "sf_script",
- "sf_script_bevy",
- "sf_stats_bevy",
- "sf_swim_bevy",
- "sf_ui",
- "sf_ui_bevy",
- "sf_ui_screens",
- "sf_vfs",
- "sf_view_bevy",
- "sf_world",
- "sf_world_bevy",
+ "ol_action",
+ "ol_action_bevy",
+ "ol_ai",
+ "ol_ai_bevy",
+ "ol_anim",
+ "ol_anim_bevy",
+ "ol_anim_graph",
+ "ol_audio_bevy",
+ "ol_bake",
+ "ol_base",
+ "ol_camera",
+ "ol_camera_bevy",
+ "ol_character",
+ "ol_character_bevy",
+ "ol_combat",
+ "ol_combat_bevy",
+ "ol_console_bevy",
+ "ol_controller",
+ "ol_controller_bevy",
+ "ol_coords",
+ "ol_death_bevy",
+ "ol_diag_bevy",
+ "ol_fx",
+ "ol_held_page_bevy",
+ "ol_interaction_bevy",
+ "ol_level",
+ "ol_mods",
+ "ol_mount_bevy",
+ "ol_nav",
+ "ol_nav_bevy",
+ "ol_nav_recast",
+ "ol_people_bevy",
+ "ol_physics",
+ "ol_physics_bevy",
+ "ol_player_bevy",
+ "ol_playtest",
+ "ol_playtest_bevy",
+ "ol_records",
+ "ol_screen_edges_bevy",
+ "ol_script",
+ "ol_script_bevy",
+ "ol_stats_bevy",
+ "ol_swim_bevy",
+ "ol_ui",
+ "ol_ui_bevy",
+ "ol_ui_screens",
+ "ol_vfs",
+ "ol_view_bevy",
+ "ol_world",
+ "ol_world_bevy",
  "tempfile",
  "tes3",
  "workspace-hack",
@@ -6289,27 +6216,27 @@ dependencies = [
  "mw_rpg_bevy",
  "mw_walkers_bevy",
  "mw_world",
+ "ol_action",
+ "ol_action_bevy",
+ "ol_combat_bevy",
+ "ol_controller",
+ "ol_coords",
+ "ol_crime",
+ "ol_crime_bevy",
+ "ol_ids",
+ "ol_nav",
+ "ol_nav_bevy",
+ "ol_physics_bevy",
+ "ol_playtest",
+ "ol_playtest_bevy",
+ "ol_records",
+ "ol_save_bevy",
+ "ol_ui",
+ "ol_ui_bevy",
+ "ol_vfs",
+ "ol_world",
+ "ol_world_bevy",
  "serde",
- "sf_action",
- "sf_action_bevy",
- "sf_combat_bevy",
- "sf_controller",
- "sf_coords",
- "sf_crime",
- "sf_crime_bevy",
- "sf_ids",
- "sf_nav",
- "sf_nav_bevy",
- "sf_physics_bevy",
- "sf_playtest",
- "sf_playtest_bevy",
- "sf_records",
- "sf_save_bevy",
- "sf_ui",
- "sf_ui_bevy",
- "sf_vfs",
- "sf_world",
- "sf_world_bevy",
  "workspace-hack",
 ]
 
@@ -6320,10 +6247,10 @@ dependencies = [
  "mw_install",
  "mw_records_codec",
  "mw_vfs",
+ "ol_mods",
+ "ol_records",
+ "ol_vfs",
  "semver",
- "sf_mods",
- "sf_records",
- "sf_vfs",
  "tes3",
  "thiserror 2.0.21",
 ]
@@ -6332,7 +6259,7 @@ dependencies = [
 name = "mw_records_codec"
 version = "0.1.0"
 dependencies = [
- "sf_records",
+ "ol_records",
  "tes3",
 ]
 
@@ -6349,18 +6276,18 @@ dependencies = [
  "mw_ui",
  "mw_vfs",
  "mw_world",
+ "ol_calendar",
+ "ol_ids",
+ "ol_records",
+ "ol_rpg",
+ "ol_stats",
+ "ol_travel",
+ "ol_tunables",
+ "ol_vfs",
+ "ol_world",
  "postcard",
  "ron",
  "serde",
- "sf_calendar",
- "sf_ids",
- "sf_records",
- "sf_rpg",
- "sf_stats",
- "sf_travel",
- "sf_tunables",
- "sf_vfs",
- "sf_world",
  "smallvec",
  "tes3",
  "thiserror 2.0.21",
@@ -6418,69 +6345,69 @@ dependencies = [
  "mw_walkers_bevy",
  "mw_weather",
  "mw_world",
+ "ol_action",
+ "ol_action_bevy",
+ "ol_ai",
+ "ol_ai_bevy",
+ "ol_anim",
+ "ol_anim_bevy",
+ "ol_anim_graph",
+ "ol_app_bevy",
+ "ol_audio_bevy",
+ "ol_bake",
+ "ol_calendar",
+ "ol_camera",
+ "ol_camera_bevy",
+ "ol_character",
+ "ol_character_bevy",
+ "ol_combat",
+ "ol_combat_bevy",
+ "ol_console_bevy",
+ "ol_controller",
+ "ol_controller_bevy",
+ "ol_coords",
+ "ol_crafting",
+ "ol_diag_bevy",
+ "ol_effects_bevy",
+ "ol_fx",
+ "ol_held_page_bevy",
+ "ol_human_bevy",
+ "ol_interaction_bevy",
+ "ol_item_pictures_bevy",
+ "ol_map",
+ "ol_map_bake",
+ "ol_map_bevy",
+ "ol_model",
+ "ol_model_bevy",
+ "ol_people_bevy",
+ "ol_physics_bevy",
+ "ol_picture_bevy",
+ "ol_player_bevy",
+ "ol_reactions_bevy",
+ "ol_records",
+ "ol_rpg",
+ "ol_rpg_ui",
+ "ol_save_bevy",
+ "ol_script_bevy",
+ "ol_shots_bevy",
+ "ol_skin_bevy",
+ "ol_sky_bevy",
+ "ol_stage_bevy",
+ "ol_stats_bevy",
+ "ol_texture",
+ "ol_texture_bevy",
+ "ol_travel",
+ "ol_travel_bevy",
+ "ol_tunables_bevy",
+ "ol_ui",
+ "ol_ui_bevy",
+ "ol_ui_inventory",
+ "ol_ui_screens",
+ "ol_vfs",
+ "ol_world",
+ "ol_world_bevy",
  "postcard",
  "serde",
- "sf_action",
- "sf_action_bevy",
- "sf_ai",
- "sf_ai_bevy",
- "sf_anim",
- "sf_anim_bevy",
- "sf_anim_graph",
- "sf_app_bevy",
- "sf_audio_bevy",
- "sf_bake",
- "sf_calendar",
- "sf_camera",
- "sf_camera_bevy",
- "sf_character",
- "sf_character_bevy",
- "sf_combat",
- "sf_combat_bevy",
- "sf_console_bevy",
- "sf_controller",
- "sf_controller_bevy",
- "sf_coords",
- "sf_crafting",
- "sf_diag_bevy",
- "sf_effects_bevy",
- "sf_fx",
- "sf_held_page_bevy",
- "sf_human_bevy",
- "sf_interaction_bevy",
- "sf_item_pictures_bevy",
- "sf_map",
- "sf_map_bake",
- "sf_map_bevy",
- "sf_model",
- "sf_model_bevy",
- "sf_people_bevy",
- "sf_physics_bevy",
- "sf_picture_bevy",
- "sf_player_bevy",
- "sf_reactions_bevy",
- "sf_records",
- "sf_rpg",
- "sf_rpg_ui",
- "sf_save_bevy",
- "sf_script_bevy",
- "sf_shots_bevy",
- "sf_skin_bevy",
- "sf_sky_bevy",
- "sf_stage_bevy",
- "sf_stats_bevy",
- "sf_texture",
- "sf_texture_bevy",
- "sf_travel",
- "sf_travel_bevy",
- "sf_tunables_bevy",
- "sf_ui",
- "sf_ui_bevy",
- "sf_ui_inventory",
- "sf_ui_screens",
- "sf_vfs",
- "sf_world",
- "sf_world_bevy",
  "smallvec",
  "tempfile",
  "tes3",
@@ -6519,45 +6446,45 @@ dependencies = [
  "mw_walkers_bevy",
  "mw_weather",
  "mw_world",
+ "ol_action",
+ "ol_action_bevy",
+ "ol_ai",
+ "ol_ai_bevy",
+ "ol_calendar",
+ "ol_camera",
+ "ol_camera_bevy",
+ "ol_character",
+ "ol_character_bevy",
+ "ol_combat",
+ "ol_combat_bevy",
+ "ol_coords",
+ "ol_crime",
+ "ol_crime_bevy",
+ "ol_death_bevy",
+ "ol_effects_bevy",
+ "ol_interaction_bevy",
+ "ol_map",
+ "ol_map_bevy",
+ "ol_physics_bevy",
+ "ol_records",
+ "ol_rpg",
+ "ol_rpg_ui",
+ "ol_save_bevy",
+ "ol_script_bevy",
+ "ol_sky_bevy",
+ "ol_stats_bevy",
+ "ol_travel_bevy",
+ "ol_ui",
+ "ol_ui_bevy",
+ "ol_ui_screens",
+ "ol_vfs",
+ "ol_view_picture_bevy",
+ "ol_weather_bevy",
+ "ol_wildlife_bevy",
+ "ol_world",
+ "ol_world_bevy",
  "postcard",
  "serde",
- "sf_action",
- "sf_action_bevy",
- "sf_ai",
- "sf_ai_bevy",
- "sf_calendar",
- "sf_camera",
- "sf_camera_bevy",
- "sf_character",
- "sf_character_bevy",
- "sf_combat",
- "sf_combat_bevy",
- "sf_coords",
- "sf_crime",
- "sf_crime_bevy",
- "sf_death_bevy",
- "sf_effects_bevy",
- "sf_interaction_bevy",
- "sf_map",
- "sf_map_bevy",
- "sf_physics_bevy",
- "sf_records",
- "sf_rpg",
- "sf_rpg_ui",
- "sf_save_bevy",
- "sf_script_bevy",
- "sf_sky_bevy",
- "sf_stats_bevy",
- "sf_travel_bevy",
- "sf_ui",
- "sf_ui_bevy",
- "sf_ui_screens",
- "sf_vfs",
- "sf_view_picture_bevy",
- "sf_weather_bevy",
- "sf_wildlife_bevy",
- "sf_world",
- "sf_world_bevy",
  "tempfile",
  "tes3",
  "wgpu-types",
@@ -6569,11 +6496,11 @@ name = "mw_script"
 version = "0.1.0"
 dependencies = [
  "mw_install",
+ "ol_script",
+ "ol_tunables",
+ "ol_vfs",
  "serde",
  "serde_json",
- "sf_script",
- "sf_tunables",
- "sf_vfs",
  "tes3",
 ]
 
@@ -6594,13 +6521,13 @@ dependencies = [
  "mw_mods",
  "mw_player_bevy",
  "mw_world",
- "sf_coords",
- "sf_script",
- "sf_script_bevy",
- "sf_sky_bevy",
- "sf_vfs",
- "sf_world",
- "sf_world_bevy",
+ "ol_coords",
+ "ol_script",
+ "ol_script_bevy",
+ "ol_sky_bevy",
+ "ol_vfs",
+ "ol_world",
+ "ol_world_bevy",
  "workspace-hack",
 ]
 
@@ -6611,9 +6538,9 @@ dependencies = [
  "mw_install",
  "mw_records",
  "mw_vfs",
- "sf_records",
- "sf_stats",
- "sf_vfs",
+ "ol_records",
+ "ol_stats",
+ "ol_vfs",
  "smallvec",
  "tes3",
  "thiserror 2.0.21",
@@ -6629,11 +6556,11 @@ dependencies = [
  "mw_install",
  "mw_records",
  "mw_vfs",
- "sf_anim_bevy",
- "sf_bake",
- "sf_records",
- "sf_script_bevy",
- "sf_vfs",
+ "ol_anim_bevy",
+ "ol_bake",
+ "ol_records",
+ "ol_script_bevy",
+ "ol_vfs",
  "workspace-hack",
 ]
 
@@ -6642,8 +6569,8 @@ name = "mw_ui"
 version = "0.1.0"
 dependencies = [
  "mw_install",
- "sf_ui",
- "sf_vfs",
+ "ol_ui",
+ "ol_vfs",
  "tes3",
 ]
 
@@ -6652,7 +6579,7 @@ name = "mw_vfs"
 version = "0.1.0"
 dependencies = [
  "mw_install",
- "sf_vfs",
+ "ol_vfs",
  "tempfile",
  "tes3",
  "thiserror 2.0.21",
@@ -6677,22 +6604,22 @@ dependencies = [
  "mw_physics",
  "mw_world",
  "mw_worldgen",
+ "ol_anim",
+ "ol_anim_bevy",
+ "ol_anim_graph",
+ "ol_bake",
+ "ol_character",
+ "ol_character_bevy",
+ "ol_diag_bevy",
+ "ol_model",
+ "ol_model_bevy",
+ "ol_records",
+ "ol_scenekit_bevy",
+ "ol_sky_bevy",
+ "ol_tunables_bevy",
+ "ol_vfs",
+ "ol_worldgen",
  "serde_json",
- "sf_anim",
- "sf_anim_bevy",
- "sf_anim_graph",
- "sf_bake",
- "sf_character",
- "sf_character_bevy",
- "sf_diag_bevy",
- "sf_model",
- "sf_model_bevy",
- "sf_records",
- "sf_scenekit_bevy",
- "sf_sky_bevy",
- "sf_tunables_bevy",
- "sf_vfs",
- "sf_worldgen",
  "tes3",
  "toml",
  "workspace-hack",
@@ -6730,50 +6657,50 @@ dependencies = [
  "mw_testkit",
  "mw_vfs",
  "mw_world",
- "sf_action",
- "sf_action_bevy",
- "sf_ai",
- "sf_ai_bevy",
- "sf_anim",
- "sf_anim_bevy",
- "sf_anim_graph",
- "sf_bake",
- "sf_calendar",
- "sf_camera",
- "sf_camera_bevy",
- "sf_character",
- "sf_character_bevy",
- "sf_combat",
- "sf_combat_bevy",
- "sf_console_bevy",
- "sf_controller",
- "sf_controller_bevy",
- "sf_coords",
- "sf_crime_bevy",
- "sf_diag_bevy",
- "sf_ids",
- "sf_interaction_bevy",
- "sf_nav",
- "sf_nav_bake",
- "sf_nav_bevy",
- "sf_nav_recast",
- "sf_people_bevy",
- "sf_physics",
- "sf_physics_bevy",
- "sf_ragdoll",
- "sf_records",
- "sf_rockgen",
- "sf_script",
- "sf_script_bevy",
- "sf_sky_bevy",
- "sf_stats_bevy",
- "sf_terrain_bevy",
- "sf_tunables_bevy",
- "sf_vfs",
- "sf_view_bevy",
- "sf_world",
- "sf_world_bevy",
- "sf_worldgen",
+ "ol_action",
+ "ol_action_bevy",
+ "ol_ai",
+ "ol_ai_bevy",
+ "ol_anim",
+ "ol_anim_bevy",
+ "ol_anim_graph",
+ "ol_bake",
+ "ol_calendar",
+ "ol_camera",
+ "ol_camera_bevy",
+ "ol_character",
+ "ol_character_bevy",
+ "ol_combat",
+ "ol_combat_bevy",
+ "ol_console_bevy",
+ "ol_controller",
+ "ol_controller_bevy",
+ "ol_coords",
+ "ol_crime_bevy",
+ "ol_diag_bevy",
+ "ol_ids",
+ "ol_interaction_bevy",
+ "ol_nav",
+ "ol_nav_bake",
+ "ol_nav_bevy",
+ "ol_nav_recast",
+ "ol_people_bevy",
+ "ol_physics",
+ "ol_physics_bevy",
+ "ol_ragdoll",
+ "ol_records",
+ "ol_rockgen",
+ "ol_script",
+ "ol_script_bevy",
+ "ol_sky_bevy",
+ "ol_stats_bevy",
+ "ol_terrain_bevy",
+ "ol_tunables_bevy",
+ "ol_vfs",
+ "ol_view_bevy",
+ "ol_world",
+ "ol_world_bevy",
+ "ol_worldgen",
  "tempfile",
  "tes3",
  "workspace-hack",
@@ -6785,10 +6712,10 @@ version = "0.1.0"
 dependencies = [
  "encoding_rs",
  "glam 0.33.12",
- "sf_coords",
- "sf_tunables",
- "sf_water",
- "sf_world",
+ "ol_coords",
+ "ol_tunables",
+ "ol_water",
+ "ol_world",
 ]
 
 [[package]]
@@ -6800,12 +6727,12 @@ dependencies = [
  "mw_records",
  "mw_vfs",
  "mw_world",
- "sf_audio",
- "sf_coords",
- "sf_records",
- "sf_surface",
- "sf_vfs",
- "sf_weather",
+ "ol_audio",
+ "ol_coords",
+ "ol_records",
+ "ol_surface",
+ "ol_vfs",
+ "ol_weather",
  "tes3",
 ]
 
@@ -6819,16 +6746,16 @@ dependencies = [
  "mw_nif",
  "mw_records",
  "mw_vfs",
+ "ol_coords",
+ "ol_groundcover",
+ "ol_map",
+ "ol_records",
+ "ol_terrain",
+ "ol_vfs",
+ "ol_world",
  "rayon",
  "ron",
  "serde",
- "sf_coords",
- "sf_groundcover",
- "sf_map",
- "sf_records",
- "sf_terrain",
- "sf_vfs",
- "sf_world",
  "tes3",
  "thiserror 2.0.21",
 ]
@@ -6845,17 +6772,17 @@ dependencies = [
  "mw_records",
  "mw_vfs",
  "mw_world",
+ "ol_base",
+ "ol_coords",
+ "ol_records",
+ "ol_rockgen",
+ "ol_terrain",
+ "ol_vfs",
+ "ol_world",
+ "ol_worldgen",
  "png 0.18.1",
  "serde",
  "serde_json",
- "sf_base",
- "sf_coords",
- "sf_records",
- "sf_rockgen",
- "sf_terrain",
- "sf_vfs",
- "sf_world",
- "sf_worldgen",
  "tempfile",
  "tes3",
  "toml",
@@ -7614,6 +7541,3590 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6951b4e8bf21c8193da321bcce9c9dd2e13c858fe078bf9054a288b419ae5d6e"
 dependencies = [
  "byteorder",
+]
+
+[[package]]
+name = "ol_action"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "ol_anim",
+ "ol_base",
+ "ol_controller",
+ "ol_coords",
+ "ol_ids",
+ "ol_tunables",
+ "postcard",
+ "ron",
+ "serde",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_action_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_ecs",
+ "bevy_enhanced_input",
+ "bevy_input",
+ "bevy_log",
+ "bevy_math",
+ "bevy_time",
+ "bevy_transform",
+ "ol_action",
+ "ol_anim",
+ "ol_controller",
+ "ol_coords",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_ai"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "ol_base",
+ "ol_calendar",
+ "ol_coords",
+ "ol_ids",
+ "ol_nav",
+ "ol_records",
+ "ol_rpg",
+ "ol_world",
+ "postcard",
+ "serde",
+ "serde_json",
+ "smallvec",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_ai_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_camera",
+ "bevy_color",
+ "bevy_ecs",
+ "bevy_gizmos",
+ "bevy_math",
+ "bevy_time",
+ "bevy_transform",
+ "glam 0.33.12",
+ "log",
+ "ol_action",
+ "ol_action_bevy",
+ "ol_ai",
+ "ol_anim",
+ "ol_bake",
+ "ol_calendar",
+ "ol_combat",
+ "ol_combat_bevy",
+ "ol_console_bevy",
+ "ol_controller",
+ "ol_controller_bevy",
+ "ol_coords",
+ "ol_crime",
+ "ol_ids",
+ "ol_interaction",
+ "ol_nav",
+ "ol_nav_bevy",
+ "ol_nav_recast",
+ "ol_records",
+ "ol_rpg",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_view_bevy",
+ "ol_world",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_anim"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "gltf",
+ "ol_anim",
+ "ol_bake",
+ "ol_damage",
+ "ol_gltf",
+ "ol_tunables",
+ "postcard",
+ "rayon",
+ "ron",
+ "serde",
+ "tempfile",
+ "thiserror 2.0.21",
+ "ufbx",
+]
+
+[[package]]
+name = "ol_anim_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_camera",
+ "bevy_color",
+ "bevy_ecs",
+ "bevy_gizmos",
+ "bevy_math",
+ "bevy_time",
+ "bevy_transform",
+ "glam 0.33.12",
+ "ol_anim",
+ "ol_anim_graph",
+ "ol_bake",
+ "ol_diag_bevy",
+ "ol_model",
+ "ol_model_bevy",
+ "ol_tunables_bevy",
+ "ol_view_bevy",
+ "tempfile",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_anim_graph"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "ol_anim",
+ "ol_bake",
+ "ol_tunables",
+ "postcard",
+ "rayon",
+ "ron",
+ "serde",
+ "spade",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_app_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_ecs",
+ "bevy_log",
+ "bevy_state",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_arrivals_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_ecs",
+ "futures-lite",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_atmos"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "rayon",
+]
+
+[[package]]
+name = "ol_atmos_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_core_pipeline",
+ "bevy_ecs",
+ "bevy_image",
+ "bevy_light",
+ "bevy_material",
+ "bevy_math",
+ "bevy_pbr",
+ "bevy_reflect",
+ "bevy_render",
+ "bevy_shader",
+ "bevy_time",
+ "bevy_transform",
+ "log",
+ "naga",
+ "ol_atmos",
+ "ol_render_order_bevy",
+ "ol_sky_bevy",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_weather",
+ "wesl",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_audio"
+version = "0.1.0"
+dependencies = [
+ "ol_records",
+ "ol_tunables",
+ "serde",
+]
+
+[[package]]
+name = "ol_audio_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_asset",
+ "bevy_audio",
+ "bevy_ecs",
+ "bevy_log",
+ "bevy_math",
+ "bevy_reflect",
+ "bevy_time",
+ "bevy_transform",
+ "ol_action",
+ "ol_audio",
+ "ol_combat",
+ "ol_combat_bevy",
+ "ol_controller",
+ "ol_controller_bevy",
+ "ol_coords",
+ "ol_diag_bevy",
+ "ol_physics_bevy",
+ "ol_records",
+ "ol_tunables_bevy",
+ "ol_ui",
+ "ol_ui_bevy",
+ "ol_vfs",
+ "ol_weather_bevy",
+ "ol_world",
+ "ol_world_bevy",
+ "rodio",
+ "thiserror 2.0.21",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_bake"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "lz4_flex",
+ "ol_tunables",
+ "postcard",
+ "rayon",
+ "serde",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_base"
+version = "0.1.0"
+dependencies = [
+ "tempfile",
+]
+
+[[package]]
+name = "ol_bigworld"
+version = "0.1.0"
+dependencies = [
+ "ol_tunables",
+]
+
+[[package]]
+name = "ol_bigworld_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_ecs",
+ "bevy_image",
+ "bevy_light",
+ "bevy_material",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_reflect",
+ "bevy_render",
+ "bevy_shader",
+ "bevy_tasks",
+ "bevy_transform",
+ "futures-lite",
+ "log",
+ "naga",
+ "ol_bigworld",
+ "ol_coords",
+ "ol_diag_bevy",
+ "ol_fx",
+ "ol_lod",
+ "ol_lod_bevy",
+ "ol_model",
+ "ol_model_bevy",
+ "ol_records",
+ "ol_surface",
+ "ol_surface_bevy",
+ "ol_terrain_bevy",
+ "ol_tunables_bevy",
+ "ol_weather",
+ "ol_weather_bevy",
+ "ol_wind_bevy",
+ "ol_world",
+ "wesl",
+ "wgpu",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_buoyancy_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_ecs",
+ "bevy_time",
+ "glam 0.33.12",
+ "ol_coords",
+ "ol_physics",
+ "ol_physics_bevy",
+ "ol_records",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_water",
+ "ol_world",
+ "ol_world_bevy",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_burning_things_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_camera",
+ "bevy_ecs",
+ "bevy_math",
+ "bevy_time",
+ "bevy_transform",
+ "glam 0.33.12",
+ "ol_controller",
+ "ol_coords",
+ "ol_effects",
+ "ol_effects_bevy",
+ "ol_interaction",
+ "ol_interaction_bevy",
+ "ol_reactions_bevy",
+ "ol_records",
+ "ol_script_bevy",
+ "ol_tunables_bevy",
+ "ol_world",
+ "ol_world_bevy",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_calendar"
+version = "0.1.0"
+dependencies = [
+ "bevy_ecs",
+ "ol_ids",
+ "ol_records",
+ "serde",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_camera"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "ol_anim",
+ "ol_controller",
+ "ol_coords",
+ "serde",
+]
+
+[[package]]
+name = "ol_camera_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_camera",
+ "bevy_ecs",
+ "bevy_enhanced_input",
+ "bevy_input",
+ "bevy_math",
+ "bevy_time",
+ "bevy_transform",
+ "big_space",
+ "ol_action",
+ "ol_action_bevy",
+ "ol_anim",
+ "ol_camera",
+ "ol_controller",
+ "ol_coords",
+ "ol_level",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_character"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "glam 0.33.12",
+ "ol_anim",
+ "ol_model",
+ "ol_records",
+ "ol_vfs",
+ "parry3d",
+ "ron",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_character_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_ecs",
+ "bevy_light",
+ "bevy_material",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_reflect",
+ "bevy_render",
+ "bevy_shader",
+ "bevy_tasks",
+ "bevy_time",
+ "bevy_transform",
+ "futures-lite",
+ "glam 0.33.12",
+ "log",
+ "naga",
+ "ol_anim",
+ "ol_anim_bevy",
+ "ol_anim_graph",
+ "ol_bake",
+ "ol_character",
+ "ol_diag_bevy",
+ "ol_model",
+ "ol_model_bevy",
+ "ol_records",
+ "ol_skin_bevy",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_vfs",
+ "ol_view_bevy",
+ "ol_world",
+ "ol_world_bevy",
+ "thiserror 2.0.21",
+ "wesl",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_cloth"
+version = "0.1.0"
+dependencies = [
+ "futures-lite",
+ "glam 0.33.12",
+ "naga",
+ "ol_records",
+ "ol_tunables",
+ "serde",
+ "wgpu",
+]
+
+[[package]]
+name = "ol_cloth_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_color",
+ "bevy_ecs",
+ "bevy_image",
+ "bevy_light",
+ "bevy_log",
+ "bevy_material",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_reflect",
+ "bevy_render",
+ "bevy_shader",
+ "bevy_time",
+ "bevy_transform",
+ "naga",
+ "ol_cloth",
+ "ol_coords",
+ "ol_records",
+ "ol_tunables_bevy",
+ "ol_view_bevy",
+ "ol_wind_bevy",
+ "wesl",
+ "wgpu",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_cloth_push_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_ecs",
+ "bevy_math",
+ "bevy_time",
+ "ol_action",
+ "ol_cloth_bevy",
+ "ol_combat",
+ "ol_combat_bevy",
+ "ol_controller",
+ "ol_controller_bevy",
+ "ol_coords",
+ "ol_physics",
+ "ol_physics_bevy",
+ "ol_records",
+ "ol_tunables_bevy",
+ "ol_wind_bevy",
+ "ol_world",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_cloth_world_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_ecs",
+ "bevy_log",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_reflect",
+ "bevy_tasks",
+ "bevy_transform",
+ "ol_bake",
+ "ol_cloth_bevy",
+ "ol_coords",
+ "ol_model",
+ "ol_model_bevy",
+ "ol_records",
+ "ol_tunables_bevy",
+ "ol_vfs",
+ "ol_world",
+ "ol_world_bevy",
+ "tempfile",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_combat"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "ol_action",
+ "ol_anim",
+ "ol_base",
+ "ol_camera",
+ "ol_coords",
+ "ol_ids",
+ "ol_tunables",
+ "postcard",
+ "ron",
+ "serde",
+ "smallvec",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_combat_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_camera",
+ "bevy_color",
+ "bevy_ecs",
+ "bevy_enhanced_input",
+ "bevy_gizmos",
+ "bevy_input",
+ "bevy_log",
+ "bevy_math",
+ "bevy_time",
+ "bevy_transform",
+ "bevy_ui",
+ "ol_action",
+ "ol_action_bevy",
+ "ol_anim",
+ "ol_camera",
+ "ol_camera_bevy",
+ "ol_combat",
+ "ol_controller",
+ "ol_coords",
+ "ol_records",
+ "ol_tunables_bevy",
+ "ol_ui",
+ "ol_ui_bevy",
+ "toml",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_console"
+version = "0.1.0"
+dependencies = [
+ "ol_tunables",
+ "serde",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_console_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_clipboard",
+ "bevy_color",
+ "bevy_ecs",
+ "bevy_gizmos",
+ "bevy_input",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_picking",
+ "bevy_reflect",
+ "bevy_shape",
+ "bevy_text",
+ "bevy_transform",
+ "bevy_ui",
+ "bevy_window",
+ "ol_console",
+ "ol_tunables_bevy",
+ "ol_view_bevy",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_controller"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "ol_anim",
+ "ol_anim_graph",
+ "ol_bake",
+ "ol_coords",
+ "ol_model",
+ "ol_records",
+ "ol_terrain",
+ "ol_tunables",
+ "parry3d",
+ "postcard",
+ "rayon",
+ "serde",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_controller_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_color",
+ "bevy_ecs",
+ "bevy_gizmos",
+ "bevy_math",
+ "bevy_time",
+ "bevy_transform",
+ "ol_anim",
+ "ol_anim_bevy",
+ "ol_anim_graph",
+ "ol_bake",
+ "ol_controller",
+ "ol_coords",
+ "ol_diag_bevy",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_coords"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "postcard",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ol_crafting"
+version = "0.1.0"
+dependencies = [
+ "ol_effects",
+ "ol_records",
+ "ol_rpg",
+ "postcard",
+ "ron",
+ "serde",
+]
+
+[[package]]
+name = "ol_crime"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "ol_ai",
+ "ol_coords",
+ "ol_ids",
+ "ol_records",
+ "ol_rpg",
+ "ol_stats",
+ "ol_world",
+ "serde",
+]
+
+[[package]]
+name = "ol_crime_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_ecs",
+ "bevy_time",
+ "glam 0.33.12",
+ "ol_ai",
+ "ol_ai_bevy",
+ "ol_controller_bevy",
+ "ol_coords",
+ "ol_crime",
+ "ol_ids",
+ "ol_interaction",
+ "ol_interaction_bevy",
+ "ol_records",
+ "ol_rpg",
+ "ol_script_bevy",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_world",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_damage"
+version = "0.1.0"
+
+[[package]]
+name = "ol_death_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_ecs",
+ "bevy_enhanced_input",
+ "bevy_math",
+ "bevy_time",
+ "log",
+ "ol_action",
+ "ol_action_bevy",
+ "ol_camera",
+ "ol_camera_bevy",
+ "ol_combat",
+ "ol_combat_bevy",
+ "ol_controller",
+ "ol_coords",
+ "ol_save",
+ "ol_save_bevy",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_ui",
+ "ol_ui_bevy",
+ "ol_ui_screens",
+ "tempfile",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_devpanel_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_color",
+ "bevy_diagnostic",
+ "bevy_ecs",
+ "bevy_image",
+ "bevy_input",
+ "bevy_light",
+ "bevy_log",
+ "bevy_math",
+ "bevy_render",
+ "bevy_text",
+ "bevy_time",
+ "bevy_transform",
+ "bevy_ui",
+ "bevy_ui_widgets",
+ "bevy_window",
+ "ol_console_bevy",
+ "ol_diag_bevy",
+ "ol_scenekit_bevy",
+ "ol_tunables_bevy",
+ "ol_ui_bevy",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_diag"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_diag_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_core_pipeline",
+ "bevy_diagnostic",
+ "bevy_ecs",
+ "bevy_image",
+ "bevy_log",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_platform",
+ "bevy_render",
+ "bevy_time",
+ "bevy_transform",
+ "log",
+ "ol_diag",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "serde_json",
+ "tempfile",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_effects"
+version = "0.1.0"
+dependencies = [
+ "ol_ids",
+ "ol_records",
+ "ol_rpg",
+ "ol_stats",
+ "ol_tunables",
+ "postcard",
+ "serde",
+ "smallvec",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_effects_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_ecs",
+ "bevy_log",
+ "bevy_time",
+ "ol_effects",
+ "ol_stats_bevy",
+ "ol_tunables_bevy",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_emitters"
+version = "0.1.0"
+dependencies = [
+ "ol_records",
+ "serde",
+]
+
+[[package]]
+name = "ol_fx"
+version = "0.1.0"
+dependencies = [
+ "bevy_ecs",
+ "glam 0.33.12",
+ "ol_coords",
+ "ol_damage",
+ "ol_records",
+ "ol_tunables",
+ "serde",
+]
+
+[[package]]
+name = "ol_fx_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_ecs",
+ "bevy_hanabi",
+ "bevy_image",
+ "bevy_light",
+ "bevy_log",
+ "bevy_math",
+ "bevy_reflect",
+ "bevy_render",
+ "bevy_time",
+ "bevy_transform",
+ "ol_coords",
+ "ol_fx",
+ "ol_precip_bevy",
+ "ol_records",
+ "ol_render_order_bevy",
+ "ol_tunables_bevy",
+ "ol_view_bevy",
+ "ol_wind",
+ "ol_wind_bevy",
+ "ol_world_bevy",
+ "wgpu",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_gi"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+]
+
+[[package]]
+name = "ol_gi_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_color",
+ "bevy_core_pipeline",
+ "bevy_diagnostic",
+ "bevy_ecs",
+ "bevy_image",
+ "bevy_light",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_render",
+ "bevy_shader",
+ "bevy_solari",
+ "bevy_time",
+ "bevy_transform",
+ "log",
+ "ol_gi",
+ "ol_sky_bevy",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_gltf"
+version = "0.1.0"
+dependencies = [
+ "gltf",
+]
+
+[[package]]
+name = "ol_groundcover"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "ol_tunables",
+ "ron",
+ "rstar",
+ "serde",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_groundcover_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_color",
+ "bevy_ecs",
+ "bevy_grass",
+ "bevy_image",
+ "bevy_light",
+ "bevy_material",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_platform",
+ "bevy_reflect",
+ "bevy_render",
+ "bevy_shader",
+ "bevy_tasks",
+ "bevy_time",
+ "bevy_transform",
+ "log",
+ "naga",
+ "ol_coords",
+ "ol_diag_bevy",
+ "ol_groundcover",
+ "ol_surface_bevy",
+ "ol_terrain_bevy",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_wind_bevy",
+ "ol_world",
+ "ol_world_bevy",
+ "wesl",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_heat"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "ol_records",
+ "ol_tunables",
+ "ron",
+ "serde",
+]
+
+[[package]]
+name = "ol_heat_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_core_pipeline",
+ "bevy_ecs",
+ "bevy_log",
+ "bevy_math",
+ "bevy_render",
+ "bevy_shader",
+ "bevy_time",
+ "bevy_transform",
+ "naga",
+ "ol_heat",
+ "ol_records",
+ "ol_tunables_bevy",
+ "ol_view_bevy",
+ "wesl",
+ "wgpu",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_held_page_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_color",
+ "bevy_ecs",
+ "bevy_image",
+ "bevy_input",
+ "bevy_light",
+ "bevy_log",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_time",
+ "bevy_transform",
+ "bevy_ui",
+ "bevy_ui_widgets",
+ "bevy_window",
+ "ol_action",
+ "ol_action_bevy",
+ "ol_camera_bevy",
+ "ol_controller",
+ "ol_coords",
+ "ol_interaction_bevy",
+ "ol_physics_bevy",
+ "ol_records",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_ui",
+ "ol_ui_bevy",
+ "ol_world_bevy",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_human"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "flate2",
+ "glam 0.33.12",
+ "npyz",
+ "ol_anim",
+ "ol_base",
+ "ol_character",
+ "ol_damage",
+ "ol_model",
+ "ol_records",
+ "ol_tunables",
+ "parry3d",
+ "postcard",
+ "ron",
+ "serde",
+ "sha2",
+ "thiserror 2.0.21",
+ "zip",
+]
+
+[[package]]
+name = "ol_human_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_color",
+ "bevy_ecs",
+ "bevy_log",
+ "bevy_material",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_tasks",
+ "bevy_transform",
+ "futures-lite",
+ "ol_anim",
+ "ol_anim_bevy",
+ "ol_anim_graph",
+ "ol_bake",
+ "ol_character",
+ "ol_character_bevy",
+ "ol_human",
+ "ol_model",
+ "ol_skin_bevy",
+ "ol_tunables_bevy",
+ "ol_view_bevy",
+ "tempfile",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_ids"
+version = "0.1.0"
+dependencies = [
+ "bevy_ecs",
+ "postcard",
+ "serde",
+]
+
+[[package]]
+name = "ol_interaction"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "ol_ids",
+ "ol_records",
+ "ol_rpg",
+ "ol_world",
+ "ron",
+ "serde",
+ "smallvec",
+]
+
+[[package]]
+name = "ol_interaction_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_ecs",
+ "bevy_time",
+ "bevy_transform",
+ "glam 0.33.12",
+ "ol_action",
+ "ol_action_bevy",
+ "ol_anim",
+ "ol_controller",
+ "ol_coords",
+ "ol_ids",
+ "ol_interaction",
+ "ol_physics_bevy",
+ "ol_records",
+ "ol_script_bevy",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_world",
+ "ol_world_bevy",
+ "smallvec",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_item_pictures_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_ecs",
+ "bevy_image",
+ "bevy_math",
+ "bevy_platform",
+ "bevy_ui",
+ "ol_picture_bevy",
+ "ol_records",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_ui_inventory",
+ "ol_ui_screens",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_lamp_place_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_camera",
+ "bevy_ecs",
+ "bevy_light",
+ "bevy_math",
+ "bevy_time",
+ "bevy_transform",
+ "glam 0.33.12",
+ "ol_controller",
+ "ol_coords",
+ "ol_records",
+ "ol_sky",
+ "ol_sky_bevy",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_world",
+ "ol_world_bevy",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_level"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "ol_controller",
+ "ol_coords",
+ "ol_damage",
+ "ol_ship",
+ "ron",
+ "serde",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_level_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_color",
+ "bevy_ecs",
+ "bevy_image",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_render",
+ "bevy_transform",
+ "glam 0.33.12",
+ "log",
+ "ol_camera",
+ "ol_camera_bevy",
+ "ol_controller",
+ "ol_controller_bevy",
+ "ol_coords",
+ "ol_interaction_bevy",
+ "ol_level",
+ "ol_physics",
+ "ol_physics_bevy",
+ "ol_records",
+ "ol_world",
+ "ol_world_bevy",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_level_edit_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_ecs",
+ "bevy_shape",
+ "bevy_transform",
+ "glam 0.33.12",
+ "ol_console_bevy",
+ "ol_controller",
+ "ol_coords",
+ "ol_level",
+ "ol_level_bevy",
+ "ol_physics",
+ "ol_physics_bevy",
+ "ol_world",
+ "ol_world_bevy",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_lod"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "meshopt",
+ "ol_bake",
+ "ol_coords",
+ "ol_emitters",
+ "ol_model",
+ "ol_records",
+ "ol_vfs",
+ "ol_world",
+ "postcard",
+ "rayon",
+ "serde",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_lod_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_color",
+ "bevy_ecs",
+ "bevy_image",
+ "bevy_light",
+ "bevy_material",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_platform",
+ "bevy_reflect",
+ "bevy_render",
+ "bevy_shader",
+ "bevy_transform",
+ "big_space",
+ "glam 0.33.12",
+ "log",
+ "naga",
+ "ol_bake",
+ "ol_coords",
+ "ol_diag_bevy",
+ "ol_emitters",
+ "ol_lod",
+ "ol_model",
+ "ol_model_bevy",
+ "ol_render_order_bevy",
+ "ol_tunables",
+ "ol_vfs",
+ "ol_view_bevy",
+ "ol_world",
+ "ol_world_bevy",
+ "postcard",
+ "thiserror 2.0.21",
+ "wesl",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_map"
+version = "0.1.0"
+dependencies = [
+ "fixedbitset",
+ "glam 0.33.12",
+ "ol_ids",
+ "ol_records",
+ "ol_tunables",
+ "postcard",
+ "ron",
+ "serde",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_map_bake"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "log",
+ "ol_bake",
+ "ol_ids",
+ "ol_map",
+ "ol_records",
+ "ol_texture",
+ "ol_tunables",
+ "png 0.18.1",
+ "postcard",
+ "serde",
+ "tempfile",
+ "tiny-skia",
+]
+
+[[package]]
+name = "ol_map_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_ecs",
+ "glam 0.33.12",
+ "log",
+ "ol_ids",
+ "ol_map",
+ "ol_records",
+ "ol_save_bevy",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "tempfile",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_menu_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_asset",
+ "bevy_ecs",
+ "bevy_log",
+ "bevy_window",
+ "ol_app_bevy",
+ "ol_audio_bevy",
+ "ol_save_bevy",
+ "ol_ui",
+ "ol_ui_bevy",
+ "ol_ui_screens",
+ "ol_vfs",
+ "ol_world",
+ "ol_world_bevy",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_model"
+version = "0.1.0"
+dependencies = [
+ "bevy_mikktspace",
+ "glam 0.33.12",
+ "gltf",
+ "meshopt",
+ "ol_bake",
+ "ol_damage",
+ "ol_gltf",
+ "postcard",
+ "rayon",
+ "serde",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_model_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_ecs",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_reflect",
+ "bevy_transform",
+ "futures-lite",
+ "ol_arrivals_bevy",
+ "ol_bake",
+ "ol_model",
+ "serde",
+ "tempfile",
+ "thiserror 2.0.21",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_mods"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "ol_damage",
+ "ol_records",
+ "ol_tunables",
+ "ol_vfs",
+ "rars",
+ "semver",
+ "serde",
+ "sevenz-rust2",
+ "tempfile",
+ "thiserror 2.0.21",
+ "toml",
+ "zip",
+]
+
+[[package]]
+name = "ol_mount"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "ol_base",
+ "ol_tunables",
+ "serde",
+ "toml",
+]
+
+[[package]]
+name = "ol_mount_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_color",
+ "bevy_ecs",
+ "bevy_log",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_shape",
+ "bevy_time",
+ "bevy_transform",
+ "ol_action",
+ "ol_action_bevy",
+ "ol_controller",
+ "ol_controller_bevy",
+ "ol_coords",
+ "ol_ids",
+ "ol_interaction",
+ "ol_interaction_bevy",
+ "ol_mount",
+ "ol_nav",
+ "ol_nav_bevy",
+ "ol_records",
+ "ol_script_bevy",
+ "ol_tunables_bevy",
+ "ol_world",
+ "ol_world_bevy",
+ "smallvec",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_nav"
+version = "0.1.0"
+dependencies = [
+ "bitflags 2.13.2",
+ "blake3",
+ "glam 0.33.12",
+ "ol_coords",
+ "ol_ids",
+ "ol_records",
+ "ol_tunables",
+ "ol_world",
+ "postcard",
+ "serde",
+ "serde_json",
+ "smallvec",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_nav_bake"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "ol_action",
+ "ol_bake",
+ "ol_controller",
+ "ol_coords",
+ "ol_nav",
+ "ol_nav_recast",
+ "ol_tunables",
+ "ol_world",
+ "postcard",
+ "serde",
+ "tempfile",
+]
+
+[[package]]
+name = "ol_nav_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_color",
+ "bevy_ecs",
+ "bevy_gizmos",
+ "bevy_log",
+ "bevy_math",
+ "bevy_tasks",
+ "bevy_time",
+ "glam 0.33.12",
+ "ol_bake",
+ "ol_console_bevy",
+ "ol_controller",
+ "ol_controller_bevy",
+ "ol_coords",
+ "ol_ids",
+ "ol_nav",
+ "ol_nav_bake",
+ "ol_nav_recast",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_world",
+ "ol_world_bevy",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_nav_recast"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "navmesh-rs",
+ "ol_coords",
+ "ol_nav",
+ "ol_world",
+]
+
+[[package]]
+name = "ol_net"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "ol_action",
+ "ol_coords",
+ "ol_ids",
+ "ol_tunables",
+ "postcard",
+ "serde",
+]
+
+[[package]]
+name = "ol_net_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_ecs",
+ "bevy_log",
+ "bevy_math",
+ "bevy_time",
+ "bevy_transform",
+ "ol_action",
+ "ol_action_bevy",
+ "ol_controller",
+ "ol_coords",
+ "ol_net",
+ "ol_tunables_bevy",
+ "renet",
+ "renet_netcode",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_people_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_camera",
+ "bevy_ecs",
+ "bevy_log",
+ "bevy_math",
+ "bevy_time",
+ "bevy_transform",
+ "ol_action",
+ "ol_action_bevy",
+ "ol_ai",
+ "ol_ai_bevy",
+ "ol_anim",
+ "ol_anim_bevy",
+ "ol_anim_graph",
+ "ol_bake",
+ "ol_calendar",
+ "ol_camera_bevy",
+ "ol_combat_bevy",
+ "ol_controller",
+ "ol_controller_bevy",
+ "ol_coords",
+ "ol_ids",
+ "ol_interaction_bevy",
+ "ol_nav",
+ "ol_nav_bevy",
+ "ol_physics",
+ "ol_physics_bevy",
+ "ol_records",
+ "ol_script",
+ "ol_tunables_bevy",
+ "ol_world",
+ "ol_world_bevy",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_physics"
+version = "0.1.0"
+dependencies = [
+ "bitflags 2.13.2",
+ "glam 0.33.12",
+ "ol_bake",
+ "ol_controller",
+ "ol_coords",
+ "ol_model",
+ "ol_terrain",
+ "ol_tunables",
+ "ol_world",
+ "parry3d",
+ "postcard",
+ "rapier3d",
+ "serde",
+ "tempfile",
+]
+
+[[package]]
+name = "ol_physics_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_color",
+ "bevy_ecs",
+ "bevy_gizmos",
+ "bevy_math",
+ "bevy_tasks",
+ "bevy_time",
+ "bevy_transform",
+ "ol_action",
+ "ol_action_bevy",
+ "ol_anim",
+ "ol_anim_bevy",
+ "ol_anim_graph",
+ "ol_bake",
+ "ol_controller",
+ "ol_controller_bevy",
+ "ol_coords",
+ "ol_diag_bevy",
+ "ol_physics",
+ "ol_ragdoll",
+ "ol_terrain_bevy",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_vfs",
+ "ol_world",
+ "ol_world_bevy",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_picture_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_color",
+ "bevy_core_pipeline",
+ "bevy_ecs",
+ "bevy_image",
+ "bevy_light",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_platform",
+ "bevy_reflect",
+ "bevy_render",
+ "bevy_tasks",
+ "bevy_time",
+ "bevy_transform",
+ "bevy_world_serialization",
+ "blake3",
+ "log",
+ "ol_texture_bevy",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_view_bevy",
+ "png 0.18.1",
+ "tempfile",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_player_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_ecs",
+ "bevy_enhanced_input",
+ "bevy_input",
+ "bevy_math",
+ "bevy_time",
+ "bevy_transform",
+ "bevy_window",
+ "big_space",
+ "ol_action",
+ "ol_action_bevy",
+ "ol_camera",
+ "ol_camera_bevy",
+ "ol_controller",
+ "ol_coords",
+ "ol_interaction",
+ "ol_rpg",
+ "ol_tunables_bevy",
+ "ol_ui",
+ "ol_ui_bevy",
+ "ol_world",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_playtest"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "ol_action",
+ "ol_combat",
+ "ol_diag",
+ "ol_vfs",
+ "ron",
+ "serde",
+]
+
+[[package]]
+name = "ol_playtest_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_camera",
+ "bevy_diagnostic",
+ "bevy_ecs",
+ "bevy_enhanced_input",
+ "bevy_input",
+ "bevy_input_focus",
+ "bevy_math",
+ "bevy_text",
+ "bevy_time",
+ "bevy_transform",
+ "bevy_ui",
+ "glam 0.33.12",
+ "log",
+ "ol_action",
+ "ol_action_bevy",
+ "ol_app_bevy",
+ "ol_camera",
+ "ol_camera_bevy",
+ "ol_combat",
+ "ol_combat_bevy",
+ "ol_controller",
+ "ol_coords",
+ "ol_diag_bevy",
+ "ol_playtest",
+ "ol_save_bevy",
+ "ol_ui",
+ "ol_ui_bevy",
+ "ol_ui_screens",
+ "serde",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_precip_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_ecs",
+ "bevy_image",
+ "bevy_light",
+ "bevy_material",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_reflect",
+ "bevy_render",
+ "bevy_shader",
+ "bevy_shape",
+ "bevy_time",
+ "bevy_transform",
+ "glam 0.33.12",
+ "naga",
+ "ol_diag_bevy",
+ "ol_render_order_bevy",
+ "ol_sky_bevy",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_view_bevy",
+ "wesl",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_ragdoll"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "ol_anim",
+ "ol_bake",
+ "ol_base",
+ "ol_coords",
+ "ol_physics",
+ "postcard",
+ "ron",
+ "serde",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_reactions_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_camera",
+ "bevy_ecs",
+ "bevy_math",
+ "bevy_time",
+ "bevy_transform",
+ "ol_action_bevy",
+ "ol_controller",
+ "ol_controller_bevy",
+ "ol_coords",
+ "ol_effects",
+ "ol_effects_bevy",
+ "ol_fx",
+ "ol_records",
+ "ol_stats_bevy",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_world",
+ "ol_world_bevy",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_records"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "indexmap",
+ "ol_damage",
+ "postcard",
+ "ron",
+ "serde",
+ "smallvec",
+ "thiserror 2.0.21",
+ "toml",
+]
+
+[[package]]
+name = "ol_render_order_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_core_pipeline",
+ "bevy_ecs",
+ "bevy_image",
+ "bevy_light",
+ "bevy_math",
+ "bevy_pbr",
+ "bevy_render",
+ "bevy_shader",
+ "bevy_transform",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_rockgen"
+version = "0.1.0"
+dependencies = [
+ "fast-surface-nets",
+ "glam 0.33.12",
+ "meshopt",
+ "ol_bake",
+ "ol_base",
+ "ol_tunables",
+ "parry3d",
+ "postcard",
+ "serde",
+ "tempfile",
+ "toml",
+]
+
+[[package]]
+name = "ol_rockgen_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_color",
+ "bevy_ecs",
+ "bevy_image",
+ "bevy_material",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_reflect",
+ "bevy_render",
+ "bevy_shader",
+ "bevy_transform",
+ "naga",
+ "ol_coords",
+ "ol_model",
+ "ol_rockgen",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_vfs",
+ "ol_world",
+ "ol_world_bevy",
+ "wesl",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_rpg"
+version = "0.1.0"
+dependencies = [
+ "aho-corasick",
+ "bevy_ecs",
+ "indexmap",
+ "ol_ids",
+ "ol_records",
+ "ol_tunables",
+ "postcard",
+ "serde",
+ "smallvec",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_rpg_ui"
+version = "0.1.0"
+dependencies = [
+ "ol_coords",
+ "ol_crime",
+ "ol_rpg",
+ "ol_tunables",
+ "ol_ui",
+ "ol_ui_inventory",
+ "postcard",
+ "serde",
+]
+
+[[package]]
+name = "ol_sample"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_enhanced_input",
+ "blake3",
+ "ol_action",
+ "ol_action_bevy",
+ "ol_ai",
+ "ol_ai_bevy",
+ "ol_anim",
+ "ol_anim_bevy",
+ "ol_anim_graph",
+ "ol_app_bevy",
+ "ol_bake",
+ "ol_base",
+ "ol_buoyancy_bevy",
+ "ol_camera",
+ "ol_camera_bevy",
+ "ol_combat",
+ "ol_combat_bevy",
+ "ol_console_bevy",
+ "ol_controller",
+ "ol_controller_bevy",
+ "ol_coords",
+ "ol_crafting",
+ "ol_death_bevy",
+ "ol_devpanel_bevy",
+ "ol_diag",
+ "ol_diag_bevy",
+ "ol_effects",
+ "ol_fx_bevy",
+ "ol_ids",
+ "ol_interaction_bevy",
+ "ol_level",
+ "ol_level_bevy",
+ "ol_level_edit_bevy",
+ "ol_menu_bevy",
+ "ol_model",
+ "ol_model_bevy",
+ "ol_mods",
+ "ol_net",
+ "ol_net_bevy",
+ "ol_physics",
+ "ol_physics_bevy",
+ "ol_player_bevy",
+ "ol_playtest",
+ "ol_playtest_bevy",
+ "ol_records",
+ "ol_rpg",
+ "ol_rpg_ui",
+ "ol_save",
+ "ol_save_bevy",
+ "ol_scenekit_bevy",
+ "ol_script_bevy",
+ "ol_ship_bevy",
+ "ol_shore",
+ "ol_shore_host_bevy",
+ "ol_shots_bevy",
+ "ol_sky_bevy",
+ "ol_swim_bevy",
+ "ol_terrain_bevy",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_ui",
+ "ol_ui_bevy",
+ "ol_ui_css",
+ "ol_ui_screens",
+ "ol_vfs",
+ "ol_water",
+ "ol_water_bevy",
+ "ol_water_host_bevy",
+ "ol_world",
+ "ol_world_bevy",
+ "ol_world_host_bevy",
+ "ol_worldgen",
+ "ron",
+ "semver",
+ "serde",
+ "smallvec",
+ "tempfile",
+ "toml",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_save"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "lz4_flex",
+ "ol_damage",
+ "postcard",
+ "serde",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_save_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_ecs",
+ "bevy_platform",
+ "bevy_tasks",
+ "bevy_time",
+ "blake3",
+ "glam 0.33.12",
+ "image",
+ "log",
+ "ol_action",
+ "ol_ai",
+ "ol_controller",
+ "ol_coords",
+ "ol_crime",
+ "ol_diag_bevy",
+ "ol_effects",
+ "ol_ids",
+ "ol_level",
+ "ol_records",
+ "ol_rpg",
+ "ol_save",
+ "ol_script_bevy",
+ "ol_stats",
+ "ol_surface",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_weather",
+ "ol_wind",
+ "ol_world",
+ "ron",
+ "serde",
+ "serde-reflection",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_scatter_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_color",
+ "bevy_ecs",
+ "bevy_log",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_time",
+ "bevy_transform",
+ "ol_bigworld_bevy",
+ "ol_coords",
+ "ol_model",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_vfs",
+ "ol_world",
+ "ol_world_bevy",
+ "ol_worldgen",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_scene"
+version = "0.1.0"
+dependencies = [
+ "bitflags 2.13.2",
+ "glam 0.33.12",
+ "ol_bake",
+ "ol_coords",
+ "ol_model",
+ "ol_terrain",
+ "ol_vfs",
+ "ol_world",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_scene_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_ecs",
+ "bevy_image",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_reflect",
+ "bevy_render",
+ "bevy_transform",
+ "big_space",
+ "glam 0.33.12",
+ "log",
+ "ol_bake",
+ "ol_coords",
+ "ol_diag_bevy",
+ "ol_model",
+ "ol_model_bevy",
+ "ol_scene",
+ "ol_texture",
+ "ol_texture_bevy",
+ "ol_vfs",
+ "ol_view_bevy",
+ "ol_world",
+ "ol_world_bevy",
+ "tempfile",
+ "thiserror 2.0.21",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_scenekit"
+version = "0.1.0"
+dependencies = [
+ "ol_tunables",
+ "ron",
+ "serde",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_scenekit_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_color",
+ "bevy_ecs",
+ "bevy_input",
+ "bevy_input_focus",
+ "bevy_log",
+ "bevy_remote",
+ "bevy_text",
+ "bevy_time",
+ "bevy_ui",
+ "bevy_ui_widgets",
+ "bevy_window",
+ "ol_scenekit",
+ "ol_tunables_bevy",
+ "serde_json",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_screen_edges_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_anti_alias",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_core_pipeline",
+ "bevy_ecs",
+ "bevy_math",
+ "bevy_render",
+ "bevy_shader",
+ "naga",
+ "wesl",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_script"
+version = "0.1.0"
+dependencies = [
+ "log",
+ "mlua",
+ "ol_vfs",
+ "postcard",
+ "semver",
+ "serde",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_script_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_ecs",
+ "bevy_time",
+ "log",
+ "ol_diag_bevy",
+ "ol_script",
+ "semver",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_ship"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "serde",
+]
+
+[[package]]
+name = "ol_ship_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_ecs",
+ "bevy_time",
+ "glam 0.33.12",
+ "log",
+ "ol_action",
+ "ol_action_bevy",
+ "ol_buoyancy_bevy",
+ "ol_controller",
+ "ol_coords",
+ "ol_ids",
+ "ol_interaction_bevy",
+ "ol_physics",
+ "ol_physics_bevy",
+ "ol_records",
+ "ol_script_bevy",
+ "ol_ship",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_water",
+ "ol_water_host_bevy",
+ "ol_world",
+ "ol_world_bevy",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_shore"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "ol_coords",
+ "ol_level",
+ "ol_tunables",
+ "ol_water",
+ "ol_world",
+ "rayon",
+]
+
+[[package]]
+name = "ol_shore_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_core_pipeline",
+ "bevy_ecs",
+ "bevy_image",
+ "bevy_light",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_render",
+ "bevy_shader",
+ "bevy_tasks",
+ "bevy_time",
+ "bevy_transform",
+ "futures-lite",
+ "glam 0.33.12",
+ "log",
+ "naga",
+ "ol_audio",
+ "ol_audio_bevy",
+ "ol_coords",
+ "ol_level",
+ "ol_render_order_bevy",
+ "ol_shore",
+ "ol_terrain_bevy",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_view_bevy",
+ "ol_water",
+ "ol_water_bevy",
+ "ol_world",
+ "wesl",
+ "wgpu",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_shore_host_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_ecs",
+ "bevy_log",
+ "bevy_math",
+ "ol_coords",
+ "ol_level",
+ "ol_shore",
+ "ol_shore_bevy",
+ "ol_tunables_bevy",
+ "ol_water",
+ "ol_water_bevy",
+ "ol_water_host_bevy",
+ "ol_world",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_shots_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_color",
+ "bevy_ecs",
+ "bevy_light",
+ "bevy_log",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_shape",
+ "bevy_tasks",
+ "bevy_time",
+ "bevy_transform",
+ "bevy_world_serialization",
+ "big_space",
+ "ol_action",
+ "ol_action_bevy",
+ "ol_anim_bevy",
+ "ol_audio_bevy",
+ "ol_character",
+ "ol_character_bevy",
+ "ol_combat",
+ "ol_combat_bevy",
+ "ol_controller",
+ "ol_controller_bevy",
+ "ol_coords",
+ "ol_physics_bevy",
+ "ol_records",
+ "ol_rpg",
+ "ol_tunables_bevy",
+ "ol_world",
+ "ol_world_bevy",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_skin_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_color",
+ "bevy_ecs",
+ "bevy_image",
+ "bevy_log",
+ "bevy_material",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_reflect",
+ "bevy_render",
+ "bevy_shader",
+ "naga",
+ "ol_base",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ron",
+ "serde",
+ "thiserror 2.0.21",
+ "wesl",
+ "wgpu",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_sky"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "ol_calendar",
+ "ol_ids",
+ "ol_tunables",
+ "ol_wind",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ol_sky_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_anti_alias",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_color",
+ "bevy_core_pipeline",
+ "bevy_ecs",
+ "bevy_image",
+ "bevy_light",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_post_process",
+ "bevy_reflect",
+ "bevy_render",
+ "bevy_shader",
+ "bevy_shape",
+ "bevy_solari",
+ "bevy_time",
+ "bevy_transform",
+ "dlss_wgpu",
+ "log",
+ "naga",
+ "ol_calendar",
+ "ol_coords",
+ "ol_diag_bevy",
+ "ol_ids",
+ "ol_model_bevy",
+ "ol_render_order_bevy",
+ "ol_sky",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_upscale_bevy",
+ "ol_view_bevy",
+ "ol_world",
+ "ol_world_bevy",
+ "wesl",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_stage_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_color",
+ "bevy_core_pipeline",
+ "bevy_ecs",
+ "bevy_image",
+ "bevy_light",
+ "bevy_math",
+ "bevy_reflect",
+ "bevy_render",
+ "bevy_shader",
+ "bevy_time",
+ "bevy_transform",
+ "bevy_ui",
+ "bevy_ui_render",
+ "log",
+ "ol_character_bevy",
+ "ol_human_bevy",
+ "ol_picture_bevy",
+ "ol_texture_bevy",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_view_bevy",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_stats"
+version = "0.1.0"
+dependencies = [
+ "ol_ids",
+ "ol_records",
+ "postcard",
+ "serde",
+ "serde-reflection",
+ "serde_json",
+ "smallvec",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_stats_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_ecs",
+ "bevy_log",
+ "bevy_time",
+ "ol_console_bevy",
+ "ol_stats",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_surface"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "ol_records",
+ "ol_weather",
+ "postcard",
+ "serde",
+]
+
+[[package]]
+name = "ol_surface_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_core_pipeline",
+ "bevy_ecs",
+ "bevy_image",
+ "bevy_light",
+ "bevy_log",
+ "bevy_material",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_platform",
+ "bevy_reflect",
+ "bevy_render",
+ "bevy_shader",
+ "bevy_time",
+ "bevy_transform",
+ "futures-lite",
+ "naga",
+ "ol_coords",
+ "ol_diag_bevy",
+ "ol_records",
+ "ol_render_order_bevy",
+ "ol_sky_bevy",
+ "ol_surface",
+ "ol_terrain",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_weather_bevy",
+ "ol_wind_bevy",
+ "wesl",
+ "wgpu",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_swim_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_ecs",
+ "bevy_log",
+ "bevy_time",
+ "glam 0.33.12",
+ "ol_action_bevy",
+ "ol_controller_bevy",
+ "ol_coords",
+ "ol_effects_bevy",
+ "ol_records",
+ "ol_stats_bevy",
+ "ol_tunables_bevy",
+ "ol_water",
+ "ol_world",
+ "ol_world_bevy",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_terrain"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "ol_bake",
+ "ol_coords",
+ "ol_records",
+ "ol_texture",
+ "ol_tunables",
+ "ol_world",
+ "postcard",
+ "rayon",
+ "serde",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_terrain_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_ecs",
+ "bevy_image",
+ "bevy_light",
+ "bevy_material",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_reflect",
+ "bevy_render",
+ "bevy_shader",
+ "bevy_tasks",
+ "bevy_transform",
+ "glam 0.33.12",
+ "log",
+ "ol_bake",
+ "ol_coords",
+ "ol_diag_bevy",
+ "ol_records",
+ "ol_sky_bevy",
+ "ol_terrain",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_view_bevy",
+ "ol_world",
+ "rayon",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_texture"
+version = "0.1.0"
+dependencies = [
+ "block_compression",
+ "ddsfile",
+ "intel_tex_2",
+ "ktx2",
+ "ol_damage",
+ "ol_tunables",
+ "ron",
+ "serde",
+ "texpresso",
+]
+
+[[package]]
+name = "ol_texture_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_ecs",
+ "bevy_image",
+ "bevy_log",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_reflect",
+ "bevy_render",
+ "bevy_tasks",
+ "bevy_time",
+ "bevy_transform",
+ "futures-lite",
+ "ol_arrivals_bevy",
+ "ol_texture",
+ "ol_view_bevy",
+ "wgpu-types",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_texview_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_asset",
+ "bevy_core_pipeline",
+ "bevy_ecs",
+ "bevy_image",
+ "bevy_render",
+ "bevy_shader",
+ "bevy_ui",
+ "naga",
+ "ol_console_bevy",
+ "ol_diag_bevy",
+ "wesl",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_travel"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "ol_coords",
+ "ol_ids",
+ "ol_records",
+ "ol_tunables",
+ "ol_world",
+ "ron",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_travel_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_ecs",
+ "bevy_log",
+ "bevy_math",
+ "ol_coords",
+ "ol_ids",
+ "ol_records",
+ "ol_travel",
+ "ol_world",
+ "ol_world_bevy",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_tunables"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_tunables_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_ecs",
+ "bevy_log",
+ "bevy_remote",
+ "ol_mods",
+ "ol_records",
+ "ol_tunables",
+ "ol_vfs",
+ "semver",
+ "serde_json",
+ "tempfile",
+ "toml",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_ui"
+version = "0.1.0"
+dependencies = [
+ "fluent-bundle",
+ "imagesize",
+ "indexmap",
+ "ol_mods",
+ "ol_records",
+ "ol_tunables",
+ "ol_vfs",
+ "ron",
+ "semver",
+ "serde",
+ "tempfile",
+ "thiserror 2.0.21",
+ "toml",
+ "unic-langid",
+]
+
+[[package]]
+name = "ol_ui_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_color",
+ "bevy_ecs",
+ "bevy_enhanced_input",
+ "bevy_image",
+ "bevy_input",
+ "bevy_input_focus",
+ "bevy_math",
+ "bevy_picking",
+ "bevy_reflect",
+ "bevy_shape",
+ "bevy_text",
+ "bevy_time",
+ "bevy_transform",
+ "bevy_ui",
+ "bevy_ui_widgets",
+ "bevy_window",
+ "log",
+ "ol_mods",
+ "ol_records",
+ "ol_tunables_bevy",
+ "ol_ui",
+ "parley",
+ "semver",
+ "tempfile",
+ "toml",
+ "winreg",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_ui_css"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_ecs",
+ "bevy_enhanced_input",
+ "bevy_flair",
+ "bevy_log",
+ "bevy_picking",
+ "bevy_text",
+ "bevy_ui",
+ "bevy_ui_widgets",
+ "ol_mods",
+ "ol_records",
+ "ol_ui",
+ "ol_ui_bevy",
+ "tempfile",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_ui_inventory"
+version = "0.1.0"
+dependencies = [
+ "ol_records",
+ "ol_rpg",
+ "ol_tunables",
+ "ol_ui",
+ "serde",
+]
+
+[[package]]
+name = "ol_ui_screens"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_color",
+ "bevy_ecs",
+ "bevy_enhanced_input",
+ "bevy_image",
+ "bevy_input",
+ "bevy_input_focus",
+ "bevy_log",
+ "bevy_math",
+ "bevy_picking",
+ "bevy_text",
+ "bevy_time",
+ "bevy_transform",
+ "bevy_ui",
+ "bevy_ui_widgets",
+ "notify-debouncer-full",
+ "ol_action",
+ "ol_map",
+ "ol_mods",
+ "ol_records",
+ "ol_rpg",
+ "ol_rpg_ui",
+ "ol_scenekit_bevy",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_ui",
+ "ol_ui_bevy",
+ "ol_ui_css",
+ "ol_ui_inventory",
+ "ron",
+ "serde",
+ "tempfile",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_upscale"
+version = "0.1.0"
+dependencies = [
+ "bytemuck",
+ "futures-lite",
+ "half",
+ "naga",
+ "sp-fidelity",
+ "thiserror 2.0.21",
+ "wgpu",
+ "wgpu-naga-bridge",
+]
+
+[[package]]
+name = "ol_upscale_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_core_pipeline",
+ "bevy_ecs",
+ "bevy_math",
+ "bevy_render",
+ "bevy_shader",
+ "bevy_tasks",
+ "bevy_time",
+ "log",
+ "ol_upscale",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_vfs"
+version = "0.1.0"
+dependencies = [
+ "arc-swap",
+ "async-channel",
+ "bevy_asset",
+ "futures-lite",
+ "notify-debouncer-full",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_video"
+version = "0.1.0"
+dependencies = [
+ "infinitier_bik_decoder",
+ "ol_damage",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_video_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_audio",
+ "bevy_camera",
+ "bevy_ecs",
+ "bevy_image",
+ "bevy_input",
+ "bevy_log",
+ "bevy_reflect",
+ "bevy_time",
+ "bevy_ui",
+ "bevy_window",
+ "ol_audio",
+ "ol_audio_bevy",
+ "ol_video",
+ "wgpu-types",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_view_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_camera",
+ "bevy_ecs",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_view_picture_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_core_pipeline",
+ "bevy_ecs",
+ "bevy_math",
+ "bevy_render",
+ "bevy_shader",
+ "bevy_ui_render",
+ "log",
+ "naga",
+ "ol_view_bevy",
+ "wesl",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_water"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "ol_atmos",
+ "ol_bake",
+ "ol_coords",
+ "ol_level",
+ "ol_records",
+ "ol_terrain",
+ "ol_tunables",
+ "ol_world",
+ "postcard",
+ "rayon",
+ "rustfft",
+ "serde",
+ "serde_json",
+ "spade",
+ "tempfile",
+]
+
+[[package]]
+name = "ol_water_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_core_pipeline",
+ "bevy_ecs",
+ "bevy_image",
+ "bevy_light",
+ "bevy_material",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_reflect",
+ "bevy_render",
+ "bevy_shader",
+ "bevy_transform",
+ "futures-lite",
+ "log",
+ "naga",
+ "ol_coords",
+ "ol_render_order_bevy",
+ "ol_tunables",
+ "ol_view_bevy",
+ "ol_water",
+ "wesl",
+ "wgpu",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_water_fx_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_ecs",
+ "bevy_hanabi",
+ "bevy_light",
+ "bevy_math",
+ "bevy_reflect",
+ "bevy_time",
+ "bevy_transform",
+ "ol_coords",
+ "ol_fx",
+ "ol_fx_bevy",
+ "ol_records",
+ "ol_render_order_bevy",
+ "ol_tunables",
+ "ol_water",
+ "ol_water_bevy",
+ "ol_world_bevy",
+ "wgpu",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_water_host_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_ecs",
+ "bevy_log",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_time",
+ "bevy_transform",
+ "ol_buoyancy_bevy",
+ "ol_coords",
+ "ol_level",
+ "ol_sky_bevy",
+ "ol_swim_bevy",
+ "ol_tunables_bevy",
+ "ol_water",
+ "ol_water_bevy",
+ "ol_world",
+ "ol_world_bevy",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_weather"
+version = "0.1.0"
+dependencies = [
+ "futures-lite",
+ "glam 0.33.12",
+ "ol_atmos",
+ "ol_coords",
+ "ol_records",
+ "ol_sky",
+ "ol_wind",
+ "ron",
+ "serde",
+ "serde_json",
+ "smallvec",
+ "wgpu",
+]
+
+[[package]]
+name = "ol_weather_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_color",
+ "bevy_ecs",
+ "bevy_light",
+ "bevy_log",
+ "bevy_material",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_platform",
+ "bevy_time",
+ "bevy_transform",
+ "glam 0.33.12",
+ "ol_atmos_bevy",
+ "ol_calendar",
+ "ol_console_bevy",
+ "ol_coords",
+ "ol_diag_bevy",
+ "ol_fx",
+ "ol_precip_bevy",
+ "ol_records",
+ "ol_render_order_bevy",
+ "ol_sky_bevy",
+ "ol_surface",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_view_bevy",
+ "ol_weather",
+ "ol_wind_bevy",
+ "smallvec",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_weathermap_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_asset",
+ "bevy_color",
+ "bevy_ecs",
+ "bevy_image",
+ "bevy_math",
+ "bevy_render",
+ "bevy_text",
+ "bevy_time",
+ "bevy_ui",
+ "ol_records",
+ "ol_sky_bevy",
+ "ol_tunables",
+ "ol_tunables_bevy",
+ "ol_weather",
+ "ol_weather_bevy",
+ "ron",
+ "serde",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_wildlife"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "ol_ai",
+ "ol_base",
+ "ol_records",
+ "ol_tunables",
+ "ron",
+ "serde",
+ "thiserror 2.0.21",
+ "toml",
+]
+
+[[package]]
+name = "ol_wildlife_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_color",
+ "bevy_ecs",
+ "bevy_log",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_shape",
+ "bevy_time",
+ "bevy_transform",
+ "ol_action",
+ "ol_action_bevy",
+ "ol_combat",
+ "ol_combat_bevy",
+ "ol_coords",
+ "ol_ids",
+ "ol_interaction_bevy",
+ "ol_level",
+ "ol_save_bevy",
+ "ol_tunables_bevy",
+ "ol_wildlife",
+ "ol_world",
+ "ol_world_bevy",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_wind"
+version = "0.1.0"
+dependencies = [
+ "futures-lite",
+ "glam 0.33.12",
+ "ol_coords",
+ "serde",
+ "wgpu",
+]
+
+[[package]]
+name = "ol_wind_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_ecs",
+ "bevy_math",
+ "bevy_platform",
+ "bevy_render",
+ "bevy_shader",
+ "bevy_time",
+ "bevy_transform",
+ "ol_coords",
+ "ol_wind",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_world"
+version = "0.1.0"
+dependencies = [
+ "bitflags 2.13.2",
+ "blake3",
+ "glam 0.33.12",
+ "ol_bake",
+ "ol_coords",
+ "ol_model",
+ "ol_records",
+ "ol_tunables",
+ "ol_vfs",
+ "postcard",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ol_world_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_color",
+ "bevy_ecs",
+ "bevy_gizmos",
+ "bevy_image",
+ "bevy_light",
+ "bevy_material",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_platform",
+ "bevy_reflect",
+ "bevy_render",
+ "bevy_shader",
+ "bevy_shape",
+ "bevy_tasks",
+ "bevy_time",
+ "bevy_transform",
+ "bevy_ui",
+ "big_space",
+ "glam 0.33.12",
+ "log",
+ "naga",
+ "ol_arrivals_bevy",
+ "ol_bake",
+ "ol_coords",
+ "ol_diag_bevy",
+ "ol_model",
+ "ol_model_bevy",
+ "ol_scene",
+ "ol_tunables_bevy",
+ "ol_vfs",
+ "ol_view_bevy",
+ "ol_world",
+ "postcard",
+ "tempfile",
+ "wesl",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_world_host_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_ecs",
+ "bevy_log",
+ "bevy_math",
+ "bevy_render",
+ "bevy_time",
+ "bevy_transform",
+ "ol_coords",
+ "ol_diag_bevy",
+ "ol_sky_bevy",
+ "ol_terrain_bevy",
+ "ol_tunables_bevy",
+ "ol_world",
+ "ol_world_bevy",
+ "ol_worldgen",
+ "tempfile",
+ "workspace-hack",
+]
+
+[[package]]
+name = "ol_worldgen"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "clap",
+ "futures-lite",
+ "glam 0.33.12",
+ "naga",
+ "ol_base",
+ "ol_damage",
+ "ol_groundcover",
+ "ol_terrain",
+ "ol_world",
+ "png 0.18.1",
+ "rayon",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tiff",
+ "toml",
+ "wgpu",
 ]
 
 [[package]]
@@ -8622,6 +12133,78 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 
 [[package]]
+name = "scrib"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "clap",
+ "glam 0.33.12",
+ "mw_anim",
+ "mw_assets",
+ "mw_audio_bevy",
+ "mw_bake",
+ "mw_base",
+ "mw_boot_bevy",
+ "mw_controls_bevy",
+ "mw_devtools_bevy",
+ "mw_doors_bevy",
+ "mw_environment_bevy",
+ "mw_exterior_bevy",
+ "mw_game_core",
+ "mw_install",
+ "mw_interaction",
+ "mw_interaction_bevy",
+ "mw_mods",
+ "mw_nif",
+ "mw_physics",
+ "mw_player_bevy",
+ "mw_playtest_bevy",
+ "mw_records",
+ "mw_rpg",
+ "mw_rpg_bevy",
+ "mw_viewers_bevy",
+ "mw_water",
+ "mw_weather",
+ "mw_world",
+ "mw_worldgen",
+ "ol_ai_bevy",
+ "ol_app_bevy",
+ "ol_atmos_bevy",
+ "ol_bake",
+ "ol_camera",
+ "ol_camera_bevy",
+ "ol_character_bevy",
+ "ol_coords",
+ "ol_diag_bevy",
+ "ol_interaction",
+ "ol_level",
+ "ol_mods",
+ "ol_playtest",
+ "ol_playtest_bevy",
+ "ol_records",
+ "ol_rockgen",
+ "ol_rpg",
+ "ol_rpg_ui",
+ "ol_sky_bevy",
+ "ol_terrain",
+ "ol_travel_bevy",
+ "ol_ui",
+ "ol_ui_bevy",
+ "ol_ui_screens",
+ "ol_vfs",
+ "ol_water",
+ "ol_water_bevy",
+ "ol_world",
+ "ol_world_bevy",
+ "ol_worldgen",
+ "ron",
+ "serde",
+ "tempfile",
+ "tes3",
+ "toml",
+]
+
+[[package]]
 name = "sctk-adwaita"
 version = "0.10.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -8774,3590 +12357,6 @@ dependencies = [
  "lzma-rust2",
  "ppmd-rust",
  "wasm-bindgen",
-]
-
-[[package]]
-name = "sf_action"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "postcard",
- "ron",
- "serde",
- "sf_anim",
- "sf_base",
- "sf_controller",
- "sf_coords",
- "sf_ids",
- "sf_tunables",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_action_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_ecs",
- "bevy_enhanced_input",
- "bevy_input",
- "bevy_log",
- "bevy_math",
- "bevy_time",
- "bevy_transform",
- "sf_action",
- "sf_anim",
- "sf_controller",
- "sf_coords",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_ai"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "postcard",
- "serde",
- "serde_json",
- "sf_base",
- "sf_calendar",
- "sf_coords",
- "sf_ids",
- "sf_nav",
- "sf_records",
- "sf_rpg",
- "sf_world",
- "smallvec",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_ai_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_camera",
- "bevy_color",
- "bevy_ecs",
- "bevy_gizmos",
- "bevy_math",
- "bevy_time",
- "bevy_transform",
- "glam 0.33.12",
- "log",
- "serde",
- "serde_json",
- "sf_action",
- "sf_action_bevy",
- "sf_ai",
- "sf_anim",
- "sf_bake",
- "sf_calendar",
- "sf_combat",
- "sf_combat_bevy",
- "sf_console_bevy",
- "sf_controller",
- "sf_controller_bevy",
- "sf_coords",
- "sf_crime",
- "sf_ids",
- "sf_interaction",
- "sf_nav",
- "sf_nav_bevy",
- "sf_nav_recast",
- "sf_records",
- "sf_rpg",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_view_bevy",
- "sf_world",
- "tempfile",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_anim"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "gltf",
- "postcard",
- "rayon",
- "ron",
- "serde",
- "sf_anim",
- "sf_bake",
- "sf_damage",
- "sf_gltf",
- "sf_tunables",
- "tempfile",
- "thiserror 2.0.21",
- "ufbx",
-]
-
-[[package]]
-name = "sf_anim_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_camera",
- "bevy_color",
- "bevy_ecs",
- "bevy_gizmos",
- "bevy_math",
- "bevy_time",
- "bevy_transform",
- "glam 0.33.12",
- "sf_anim",
- "sf_anim_graph",
- "sf_bake",
- "sf_diag_bevy",
- "sf_model",
- "sf_model_bevy",
- "sf_tunables_bevy",
- "sf_view_bevy",
- "tempfile",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_anim_graph"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "postcard",
- "rayon",
- "ron",
- "serde",
- "sf_anim",
- "sf_bake",
- "sf_tunables",
- "spade",
- "tempfile",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_app_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_ecs",
- "bevy_log",
- "bevy_state",
- "sf_tunables",
- "sf_tunables_bevy",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_arrivals_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_ecs",
- "futures-lite",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_atmos"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "rayon",
-]
-
-[[package]]
-name = "sf_atmos_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_core_pipeline",
- "bevy_ecs",
- "bevy_image",
- "bevy_light",
- "bevy_material",
- "bevy_math",
- "bevy_pbr",
- "bevy_reflect",
- "bevy_render",
- "bevy_shader",
- "bevy_time",
- "bevy_transform",
- "log",
- "naga",
- "sf_atmos",
- "sf_render_order_bevy",
- "sf_sky_bevy",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_weather",
- "wesl",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_audio"
-version = "0.1.0"
-dependencies = [
- "serde",
- "sf_records",
- "sf_tunables",
-]
-
-[[package]]
-name = "sf_audio_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_asset",
- "bevy_audio",
- "bevy_ecs",
- "bevy_log",
- "bevy_math",
- "bevy_reflect",
- "bevy_time",
- "bevy_transform",
- "rodio",
- "sf_action",
- "sf_audio",
- "sf_combat",
- "sf_combat_bevy",
- "sf_controller",
- "sf_controller_bevy",
- "sf_coords",
- "sf_diag_bevy",
- "sf_physics_bevy",
- "sf_records",
- "sf_tunables_bevy",
- "sf_ui",
- "sf_ui_bevy",
- "sf_vfs",
- "sf_weather_bevy",
- "sf_world",
- "sf_world_bevy",
- "thiserror 2.0.21",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_bake"
-version = "0.1.0"
-dependencies = [
- "blake3",
- "lz4_flex",
- "postcard",
- "rayon",
- "serde",
- "sf_tunables",
- "tempfile",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_base"
-version = "0.1.0"
-dependencies = [
- "tempfile",
-]
-
-[[package]]
-name = "sf_bigworld"
-version = "0.1.0"
-dependencies = [
- "sf_tunables",
-]
-
-[[package]]
-name = "sf_bigworld_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_ecs",
- "bevy_image",
- "bevy_light",
- "bevy_material",
- "bevy_math",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_reflect",
- "bevy_render",
- "bevy_shader",
- "bevy_tasks",
- "bevy_transform",
- "futures-lite",
- "log",
- "naga",
- "sf_bigworld",
- "sf_coords",
- "sf_diag_bevy",
- "sf_fx",
- "sf_lod",
- "sf_lod_bevy",
- "sf_model",
- "sf_model_bevy",
- "sf_records",
- "sf_surface",
- "sf_surface_bevy",
- "sf_terrain_bevy",
- "sf_tunables_bevy",
- "sf_weather",
- "sf_weather_bevy",
- "sf_wind_bevy",
- "sf_world",
- "wesl",
- "wgpu",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_buoyancy_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_ecs",
- "bevy_time",
- "glam 0.33.12",
- "sf_coords",
- "sf_physics",
- "sf_physics_bevy",
- "sf_records",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_water",
- "sf_world",
- "sf_world_bevy",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_burning_things_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_camera",
- "bevy_ecs",
- "bevy_math",
- "bevy_time",
- "bevy_transform",
- "glam 0.33.12",
- "sf_controller",
- "sf_coords",
- "sf_effects",
- "sf_effects_bevy",
- "sf_interaction",
- "sf_interaction_bevy",
- "sf_reactions_bevy",
- "sf_records",
- "sf_script_bevy",
- "sf_tunables_bevy",
- "sf_world",
- "sf_world_bevy",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_calendar"
-version = "0.1.0"
-dependencies = [
- "bevy_ecs",
- "serde",
- "sf_ids",
- "sf_records",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_camera"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "serde",
- "sf_anim",
- "sf_controller",
- "sf_coords",
-]
-
-[[package]]
-name = "sf_camera_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_camera",
- "bevy_ecs",
- "bevy_enhanced_input",
- "bevy_input",
- "bevy_math",
- "bevy_time",
- "bevy_transform",
- "big_space",
- "sf_action",
- "sf_action_bevy",
- "sf_anim",
- "sf_camera",
- "sf_controller",
- "sf_coords",
- "sf_level",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_character"
-version = "0.1.0"
-dependencies = [
- "blake3",
- "glam 0.33.12",
- "parry3d",
- "ron",
- "serde",
- "serde_json",
- "sf_anim",
- "sf_model",
- "sf_records",
- "sf_vfs",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_character_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_ecs",
- "bevy_light",
- "bevy_material",
- "bevy_math",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_reflect",
- "bevy_render",
- "bevy_shader",
- "bevy_tasks",
- "bevy_time",
- "bevy_transform",
- "futures-lite",
- "glam 0.33.12",
- "log",
- "naga",
- "sf_anim",
- "sf_anim_bevy",
- "sf_anim_graph",
- "sf_bake",
- "sf_character",
- "sf_diag_bevy",
- "sf_model",
- "sf_model_bevy",
- "sf_records",
- "sf_skin_bevy",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_vfs",
- "sf_view_bevy",
- "sf_world",
- "sf_world_bevy",
- "thiserror 2.0.21",
- "wesl",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_cloth"
-version = "0.1.0"
-dependencies = [
- "futures-lite",
- "glam 0.33.12",
- "naga",
- "serde",
- "sf_records",
- "sf_tunables",
- "wgpu",
-]
-
-[[package]]
-name = "sf_cloth_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_color",
- "bevy_ecs",
- "bevy_image",
- "bevy_light",
- "bevy_log",
- "bevy_material",
- "bevy_math",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_reflect",
- "bevy_render",
- "bevy_shader",
- "bevy_time",
- "bevy_transform",
- "naga",
- "sf_cloth",
- "sf_coords",
- "sf_records",
- "sf_tunables_bevy",
- "sf_view_bevy",
- "sf_wind_bevy",
- "wesl",
- "wgpu",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_cloth_push_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_ecs",
- "bevy_math",
- "bevy_time",
- "sf_action",
- "sf_cloth_bevy",
- "sf_combat",
- "sf_combat_bevy",
- "sf_controller",
- "sf_controller_bevy",
- "sf_coords",
- "sf_physics",
- "sf_physics_bevy",
- "sf_records",
- "sf_tunables_bevy",
- "sf_wind_bevy",
- "sf_world",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_cloth_world_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_ecs",
- "bevy_log",
- "bevy_math",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_reflect",
- "bevy_tasks",
- "bevy_transform",
- "sf_bake",
- "sf_cloth_bevy",
- "sf_coords",
- "sf_model",
- "sf_model_bevy",
- "sf_records",
- "sf_tunables_bevy",
- "sf_vfs",
- "sf_world",
- "sf_world_bevy",
- "tempfile",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_combat"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "postcard",
- "ron",
- "serde",
- "sf_action",
- "sf_anim",
- "sf_base",
- "sf_camera",
- "sf_coords",
- "sf_ids",
- "sf_tunables",
- "smallvec",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_combat_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_camera",
- "bevy_color",
- "bevy_ecs",
- "bevy_enhanced_input",
- "bevy_gizmos",
- "bevy_input",
- "bevy_log",
- "bevy_math",
- "bevy_time",
- "bevy_transform",
- "bevy_ui",
- "sf_action",
- "sf_action_bevy",
- "sf_anim",
- "sf_camera",
- "sf_camera_bevy",
- "sf_combat",
- "sf_controller",
- "sf_coords",
- "sf_records",
- "sf_tunables_bevy",
- "sf_ui",
- "sf_ui_bevy",
- "toml",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_console"
-version = "0.1.0"
-dependencies = [
- "serde",
- "sf_tunables",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_console_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_clipboard",
- "bevy_color",
- "bevy_ecs",
- "bevy_gizmos",
- "bevy_input",
- "bevy_math",
- "bevy_mesh",
- "bevy_picking",
- "bevy_reflect",
- "bevy_shape",
- "bevy_text",
- "bevy_transform",
- "bevy_ui",
- "bevy_window",
- "sf_console",
- "sf_tunables_bevy",
- "sf_view_bevy",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_controller"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "parry3d",
- "postcard",
- "rayon",
- "serde",
- "sf_anim",
- "sf_anim_graph",
- "sf_bake",
- "sf_coords",
- "sf_model",
- "sf_records",
- "sf_terrain",
- "sf_tunables",
- "tempfile",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_controller_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_color",
- "bevy_ecs",
- "bevy_gizmos",
- "bevy_math",
- "bevy_time",
- "bevy_transform",
- "sf_anim",
- "sf_anim_bevy",
- "sf_anim_graph",
- "sf_bake",
- "sf_controller",
- "sf_coords",
- "sf_diag_bevy",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_coords"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "postcard",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "sf_crafting"
-version = "0.1.0"
-dependencies = [
- "postcard",
- "ron",
- "serde",
- "sf_effects",
- "sf_records",
- "sf_rpg",
-]
-
-[[package]]
-name = "sf_crime"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "serde",
- "sf_ai",
- "sf_coords",
- "sf_ids",
- "sf_records",
- "sf_rpg",
- "sf_stats",
- "sf_world",
-]
-
-[[package]]
-name = "sf_crime_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_ecs",
- "bevy_time",
- "glam 0.33.12",
- "sf_ai",
- "sf_ai_bevy",
- "sf_controller_bevy",
- "sf_coords",
- "sf_crime",
- "sf_ids",
- "sf_interaction",
- "sf_interaction_bevy",
- "sf_records",
- "sf_rpg",
- "sf_script_bevy",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_world",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_damage"
-version = "0.1.0"
-
-[[package]]
-name = "sf_death_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_ecs",
- "bevy_enhanced_input",
- "bevy_math",
- "bevy_time",
- "log",
- "sf_action",
- "sf_action_bevy",
- "sf_camera",
- "sf_camera_bevy",
- "sf_combat",
- "sf_combat_bevy",
- "sf_controller",
- "sf_coords",
- "sf_save",
- "sf_save_bevy",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_ui",
- "sf_ui_bevy",
- "sf_ui_screens",
- "tempfile",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_devpanel_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_color",
- "bevy_diagnostic",
- "bevy_ecs",
- "bevy_image",
- "bevy_input",
- "bevy_light",
- "bevy_log",
- "bevy_math",
- "bevy_render",
- "bevy_text",
- "bevy_time",
- "bevy_transform",
- "bevy_ui",
- "bevy_ui_widgets",
- "bevy_window",
- "sf_console_bevy",
- "sf_diag_bevy",
- "sf_scenekit_bevy",
- "sf_tunables_bevy",
- "sf_ui_bevy",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_diag"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_diag_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_core_pipeline",
- "bevy_diagnostic",
- "bevy_ecs",
- "bevy_image",
- "bevy_log",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_platform",
- "bevy_render",
- "bevy_time",
- "bevy_transform",
- "log",
- "serde_json",
- "sf_diag",
- "sf_tunables",
- "sf_tunables_bevy",
- "tempfile",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_effects"
-version = "0.1.0"
-dependencies = [
- "postcard",
- "serde",
- "sf_ids",
- "sf_records",
- "sf_rpg",
- "sf_stats",
- "sf_tunables",
- "smallvec",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_effects_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_ecs",
- "bevy_log",
- "bevy_time",
- "sf_effects",
- "sf_stats_bevy",
- "sf_tunables_bevy",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_emitters"
-version = "0.1.0"
-dependencies = [
- "serde",
- "sf_records",
-]
-
-[[package]]
-name = "sf_fx"
-version = "0.1.0"
-dependencies = [
- "bevy_ecs",
- "glam 0.33.12",
- "serde",
- "sf_coords",
- "sf_damage",
- "sf_records",
- "sf_tunables",
-]
-
-[[package]]
-name = "sf_fx_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_ecs",
- "bevy_hanabi",
- "bevy_image",
- "bevy_light",
- "bevy_log",
- "bevy_math",
- "bevy_reflect",
- "bevy_render",
- "bevy_time",
- "bevy_transform",
- "sf_coords",
- "sf_fx",
- "sf_precip_bevy",
- "sf_records",
- "sf_render_order_bevy",
- "sf_tunables_bevy",
- "sf_view_bevy",
- "sf_wind",
- "sf_wind_bevy",
- "sf_world_bevy",
- "wgpu",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_gi"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
-]
-
-[[package]]
-name = "sf_gi_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_color",
- "bevy_core_pipeline",
- "bevy_diagnostic",
- "bevy_ecs",
- "bevy_image",
- "bevy_light",
- "bevy_math",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_render",
- "bevy_shader",
- "bevy_solari",
- "bevy_time",
- "bevy_transform",
- "log",
- "sf_gi",
- "sf_sky_bevy",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_gltf"
-version = "0.1.0"
-dependencies = [
- "gltf",
-]
-
-[[package]]
-name = "sf_groundcover"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "ron",
- "rstar",
- "serde",
- "sf_tunables",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_groundcover_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_color",
- "bevy_ecs",
- "bevy_grass",
- "bevy_image",
- "bevy_light",
- "bevy_material",
- "bevy_math",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_platform",
- "bevy_reflect",
- "bevy_render",
- "bevy_shader",
- "bevy_tasks",
- "bevy_time",
- "bevy_transform",
- "log",
- "naga",
- "sf_coords",
- "sf_diag_bevy",
- "sf_groundcover",
- "sf_surface_bevy",
- "sf_terrain_bevy",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_wind_bevy",
- "sf_world",
- "sf_world_bevy",
- "wesl",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_heat"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "ron",
- "serde",
- "sf_records",
- "sf_tunables",
-]
-
-[[package]]
-name = "sf_heat_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_core_pipeline",
- "bevy_ecs",
- "bevy_log",
- "bevy_math",
- "bevy_render",
- "bevy_shader",
- "bevy_time",
- "bevy_transform",
- "naga",
- "sf_heat",
- "sf_records",
- "sf_tunables_bevy",
- "sf_view_bevy",
- "wesl",
- "wgpu",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_held_page_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_color",
- "bevy_ecs",
- "bevy_image",
- "bevy_input",
- "bevy_light",
- "bevy_log",
- "bevy_math",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_time",
- "bevy_transform",
- "bevy_ui",
- "bevy_ui_widgets",
- "bevy_window",
- "sf_action",
- "sf_action_bevy",
- "sf_camera_bevy",
- "sf_controller",
- "sf_coords",
- "sf_interaction_bevy",
- "sf_physics_bevy",
- "sf_records",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_ui",
- "sf_ui_bevy",
- "sf_world_bevy",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_human"
-version = "0.1.0"
-dependencies = [
- "blake3",
- "flate2",
- "glam 0.33.12",
- "npyz",
- "parry3d",
- "postcard",
- "ron",
- "serde",
- "sf_anim",
- "sf_base",
- "sf_character",
- "sf_damage",
- "sf_model",
- "sf_records",
- "sf_tunables",
- "sha2",
- "thiserror 2.0.21",
- "zip",
-]
-
-[[package]]
-name = "sf_human_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_color",
- "bevy_ecs",
- "bevy_log",
- "bevy_material",
- "bevy_math",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_tasks",
- "bevy_transform",
- "futures-lite",
- "sf_anim",
- "sf_anim_bevy",
- "sf_anim_graph",
- "sf_bake",
- "sf_character",
- "sf_character_bevy",
- "sf_human",
- "sf_model",
- "sf_skin_bevy",
- "sf_tunables_bevy",
- "sf_view_bevy",
- "tempfile",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_ids"
-version = "0.1.0"
-dependencies = [
- "bevy_ecs",
- "postcard",
- "serde",
-]
-
-[[package]]
-name = "sf_interaction"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "ron",
- "serde",
- "sf_ids",
- "sf_records",
- "sf_rpg",
- "sf_world",
- "smallvec",
-]
-
-[[package]]
-name = "sf_interaction_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_ecs",
- "bevy_time",
- "bevy_transform",
- "glam 0.33.12",
- "sf_action",
- "sf_action_bevy",
- "sf_anim",
- "sf_controller",
- "sf_coords",
- "sf_ids",
- "sf_interaction",
- "sf_physics_bevy",
- "sf_records",
- "sf_script_bevy",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_world",
- "sf_world_bevy",
- "smallvec",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_item_pictures_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_ecs",
- "bevy_image",
- "bevy_math",
- "bevy_platform",
- "bevy_ui",
- "sf_picture_bevy",
- "sf_records",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_ui_inventory",
- "sf_ui_screens",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_lamp_place_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_camera",
- "bevy_ecs",
- "bevy_light",
- "bevy_math",
- "bevy_time",
- "bevy_transform",
- "glam 0.33.12",
- "sf_controller",
- "sf_coords",
- "sf_records",
- "sf_sky",
- "sf_sky_bevy",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_world",
- "sf_world_bevy",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_level"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "ron",
- "serde",
- "sf_controller",
- "sf_coords",
- "sf_damage",
- "sf_ship",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_level_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_color",
- "bevy_ecs",
- "bevy_image",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_render",
- "bevy_transform",
- "glam 0.33.12",
- "log",
- "sf_camera",
- "sf_camera_bevy",
- "sf_controller",
- "sf_controller_bevy",
- "sf_coords",
- "sf_interaction_bevy",
- "sf_level",
- "sf_physics",
- "sf_physics_bevy",
- "sf_records",
- "sf_world",
- "sf_world_bevy",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_level_edit_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_ecs",
- "bevy_shape",
- "bevy_transform",
- "glam 0.33.12",
- "sf_console_bevy",
- "sf_controller",
- "sf_coords",
- "sf_level",
- "sf_level_bevy",
- "sf_physics",
- "sf_physics_bevy",
- "sf_world",
- "sf_world_bevy",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_lod"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "meshopt",
- "postcard",
- "rayon",
- "serde",
- "sf_bake",
- "sf_coords",
- "sf_emitters",
- "sf_model",
- "sf_records",
- "sf_vfs",
- "sf_world",
- "tempfile",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_lod_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_color",
- "bevy_ecs",
- "bevy_image",
- "bevy_light",
- "bevy_material",
- "bevy_math",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_platform",
- "bevy_reflect",
- "bevy_render",
- "bevy_shader",
- "bevy_transform",
- "big_space",
- "glam 0.33.12",
- "log",
- "naga",
- "postcard",
- "sf_bake",
- "sf_coords",
- "sf_diag_bevy",
- "sf_emitters",
- "sf_lod",
- "sf_model",
- "sf_model_bevy",
- "sf_render_order_bevy",
- "sf_tunables",
- "sf_vfs",
- "sf_view_bevy",
- "sf_world",
- "sf_world_bevy",
- "thiserror 2.0.21",
- "wesl",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_map"
-version = "0.1.0"
-dependencies = [
- "fixedbitset",
- "glam 0.33.12",
- "postcard",
- "ron",
- "serde",
- "sf_ids",
- "sf_records",
- "sf_tunables",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_map_bake"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "log",
- "png 0.18.1",
- "postcard",
- "serde",
- "sf_bake",
- "sf_ids",
- "sf_map",
- "sf_records",
- "sf_texture",
- "sf_tunables",
- "tempfile",
- "tiny-skia",
-]
-
-[[package]]
-name = "sf_map_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_ecs",
- "glam 0.33.12",
- "log",
- "sf_ids",
- "sf_map",
- "sf_records",
- "sf_save_bevy",
- "sf_tunables",
- "sf_tunables_bevy",
- "tempfile",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_menu_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_asset",
- "bevy_ecs",
- "bevy_log",
- "bevy_window",
- "sf_app_bevy",
- "sf_audio_bevy",
- "sf_save_bevy",
- "sf_ui",
- "sf_ui_bevy",
- "sf_ui_screens",
- "sf_vfs",
- "sf_world",
- "sf_world_bevy",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_model"
-version = "0.1.0"
-dependencies = [
- "bevy_mikktspace",
- "glam 0.33.12",
- "gltf",
- "meshopt",
- "postcard",
- "rayon",
- "serde",
- "sf_bake",
- "sf_damage",
- "sf_gltf",
- "tempfile",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_model_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_ecs",
- "bevy_math",
- "bevy_mesh",
- "bevy_reflect",
- "bevy_transform",
- "futures-lite",
- "serde",
- "sf_arrivals_bevy",
- "sf_bake",
- "sf_model",
- "tempfile",
- "thiserror 2.0.21",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_mods"
-version = "0.1.0"
-dependencies = [
- "blake3",
- "rars",
- "semver",
- "serde",
- "sevenz-rust2",
- "sf_damage",
- "sf_records",
- "sf_tunables",
- "sf_vfs",
- "tempfile",
- "thiserror 2.0.21",
- "toml",
- "zip",
-]
-
-[[package]]
-name = "sf_mount"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "serde",
- "sf_base",
- "sf_tunables",
- "toml",
-]
-
-[[package]]
-name = "sf_mount_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_color",
- "bevy_ecs",
- "bevy_log",
- "bevy_math",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_shape",
- "bevy_time",
- "bevy_transform",
- "sf_action",
- "sf_action_bevy",
- "sf_controller",
- "sf_controller_bevy",
- "sf_coords",
- "sf_ids",
- "sf_interaction",
- "sf_interaction_bevy",
- "sf_mount",
- "sf_nav",
- "sf_nav_bevy",
- "sf_records",
- "sf_script_bevy",
- "sf_tunables_bevy",
- "sf_world",
- "sf_world_bevy",
- "smallvec",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_nav"
-version = "0.1.0"
-dependencies = [
- "bitflags 2.13.2",
- "blake3",
- "glam 0.33.12",
- "postcard",
- "serde",
- "serde_json",
- "sf_coords",
- "sf_ids",
- "sf_records",
- "sf_tunables",
- "sf_world",
- "smallvec",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_nav_bake"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "postcard",
- "serde",
- "sf_action",
- "sf_bake",
- "sf_controller",
- "sf_coords",
- "sf_nav",
- "sf_nav_recast",
- "sf_tunables",
- "sf_world",
- "tempfile",
-]
-
-[[package]]
-name = "sf_nav_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_color",
- "bevy_ecs",
- "bevy_gizmos",
- "bevy_log",
- "bevy_math",
- "bevy_tasks",
- "bevy_time",
- "glam 0.33.12",
- "serde",
- "serde_json",
- "sf_bake",
- "sf_console_bevy",
- "sf_controller",
- "sf_controller_bevy",
- "sf_coords",
- "sf_ids",
- "sf_nav",
- "sf_nav_bake",
- "sf_nav_recast",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_world",
- "sf_world_bevy",
- "tempfile",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_nav_recast"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "navmesh-rs",
- "sf_coords",
- "sf_nav",
- "sf_world",
-]
-
-[[package]]
-name = "sf_net"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "postcard",
- "serde",
- "sf_action",
- "sf_coords",
- "sf_ids",
- "sf_tunables",
-]
-
-[[package]]
-name = "sf_net_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_ecs",
- "bevy_log",
- "bevy_math",
- "bevy_time",
- "bevy_transform",
- "renet",
- "renet_netcode",
- "sf_action",
- "sf_action_bevy",
- "sf_controller",
- "sf_coords",
- "sf_net",
- "sf_tunables_bevy",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_people_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_camera",
- "bevy_ecs",
- "bevy_log",
- "bevy_math",
- "bevy_time",
- "bevy_transform",
- "sf_action",
- "sf_action_bevy",
- "sf_ai",
- "sf_ai_bevy",
- "sf_anim",
- "sf_anim_bevy",
- "sf_anim_graph",
- "sf_bake",
- "sf_calendar",
- "sf_camera_bevy",
- "sf_combat_bevy",
- "sf_controller",
- "sf_controller_bevy",
- "sf_coords",
- "sf_ids",
- "sf_interaction_bevy",
- "sf_nav",
- "sf_nav_bevy",
- "sf_physics",
- "sf_physics_bevy",
- "sf_records",
- "sf_script",
- "sf_tunables_bevy",
- "sf_world",
- "sf_world_bevy",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_physics"
-version = "0.1.0"
-dependencies = [
- "bitflags 2.13.2",
- "glam 0.33.12",
- "parry3d",
- "postcard",
- "rapier3d",
- "serde",
- "sf_bake",
- "sf_controller",
- "sf_coords",
- "sf_model",
- "sf_terrain",
- "sf_tunables",
- "sf_world",
- "tempfile",
-]
-
-[[package]]
-name = "sf_physics_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_color",
- "bevy_ecs",
- "bevy_gizmos",
- "bevy_math",
- "bevy_tasks",
- "bevy_time",
- "bevy_transform",
- "sf_action",
- "sf_action_bevy",
- "sf_anim",
- "sf_anim_bevy",
- "sf_anim_graph",
- "sf_bake",
- "sf_controller",
- "sf_controller_bevy",
- "sf_coords",
- "sf_diag_bevy",
- "sf_physics",
- "sf_ragdoll",
- "sf_terrain_bevy",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_vfs",
- "sf_world",
- "sf_world_bevy",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_picture_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_color",
- "bevy_core_pipeline",
- "bevy_ecs",
- "bevy_image",
- "bevy_light",
- "bevy_math",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_platform",
- "bevy_reflect",
- "bevy_render",
- "bevy_tasks",
- "bevy_time",
- "bevy_transform",
- "bevy_world_serialization",
- "blake3",
- "log",
- "png 0.18.1",
- "sf_texture_bevy",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_view_bevy",
- "tempfile",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_player_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_ecs",
- "bevy_enhanced_input",
- "bevy_input",
- "bevy_math",
- "bevy_time",
- "bevy_transform",
- "bevy_window",
- "big_space",
- "sf_action",
- "sf_action_bevy",
- "sf_camera",
- "sf_camera_bevy",
- "sf_controller",
- "sf_coords",
- "sf_interaction",
- "sf_rpg",
- "sf_tunables_bevy",
- "sf_ui",
- "sf_ui_bevy",
- "sf_world",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_playtest"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "ron",
- "serde",
- "sf_action",
- "sf_combat",
- "sf_diag",
- "sf_vfs",
-]
-
-[[package]]
-name = "sf_playtest_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_camera",
- "bevy_diagnostic",
- "bevy_ecs",
- "bevy_enhanced_input",
- "bevy_input",
- "bevy_input_focus",
- "bevy_math",
- "bevy_text",
- "bevy_time",
- "bevy_transform",
- "bevy_ui",
- "glam 0.33.12",
- "log",
- "serde",
- "sf_action",
- "sf_action_bevy",
- "sf_app_bevy",
- "sf_camera",
- "sf_camera_bevy",
- "sf_combat",
- "sf_combat_bevy",
- "sf_controller",
- "sf_coords",
- "sf_diag_bevy",
- "sf_playtest",
- "sf_save_bevy",
- "sf_ui",
- "sf_ui_bevy",
- "sf_ui_screens",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_precip_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_ecs",
- "bevy_image",
- "bevy_light",
- "bevy_material",
- "bevy_math",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_reflect",
- "bevy_render",
- "bevy_shader",
- "bevy_shape",
- "bevy_time",
- "bevy_transform",
- "glam 0.33.12",
- "naga",
- "sf_diag_bevy",
- "sf_render_order_bevy",
- "sf_sky_bevy",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_view_bevy",
- "wesl",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_ragdoll"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "postcard",
- "ron",
- "serde",
- "sf_anim",
- "sf_bake",
- "sf_base",
- "sf_coords",
- "sf_physics",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_reactions_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_camera",
- "bevy_ecs",
- "bevy_math",
- "bevy_time",
- "bevy_transform",
- "sf_action_bevy",
- "sf_controller",
- "sf_controller_bevy",
- "sf_coords",
- "sf_effects",
- "sf_effects_bevy",
- "sf_fx",
- "sf_records",
- "sf_stats_bevy",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_world",
- "sf_world_bevy",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_records"
-version = "0.1.0"
-dependencies = [
- "blake3",
- "indexmap",
- "postcard",
- "ron",
- "serde",
- "sf_damage",
- "smallvec",
- "thiserror 2.0.21",
- "toml",
-]
-
-[[package]]
-name = "sf_render_order_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_core_pipeline",
- "bevy_ecs",
- "bevy_image",
- "bevy_light",
- "bevy_math",
- "bevy_pbr",
- "bevy_render",
- "bevy_shader",
- "bevy_transform",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_rockgen"
-version = "0.1.0"
-dependencies = [
- "fast-surface-nets",
- "glam 0.33.12",
- "meshopt",
- "parry3d",
- "postcard",
- "serde",
- "sf_bake",
- "sf_base",
- "sf_tunables",
- "tempfile",
- "toml",
-]
-
-[[package]]
-name = "sf_rockgen_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_color",
- "bevy_ecs",
- "bevy_image",
- "bevy_material",
- "bevy_math",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_reflect",
- "bevy_render",
- "bevy_shader",
- "bevy_transform",
- "naga",
- "sf_coords",
- "sf_model",
- "sf_rockgen",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_vfs",
- "sf_world",
- "sf_world_bevy",
- "wesl",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_rpg"
-version = "0.1.0"
-dependencies = [
- "aho-corasick",
- "bevy_ecs",
- "indexmap",
- "postcard",
- "serde",
- "sf_ids",
- "sf_records",
- "sf_tunables",
- "smallvec",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_rpg_ui"
-version = "0.1.0"
-dependencies = [
- "postcard",
- "serde",
- "sf_coords",
- "sf_crime",
- "sf_rpg",
- "sf_tunables",
- "sf_ui",
- "sf_ui_inventory",
-]
-
-[[package]]
-name = "sf_sample"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_enhanced_input",
- "blake3",
- "ron",
- "semver",
- "serde",
- "sf_action",
- "sf_action_bevy",
- "sf_ai",
- "sf_ai_bevy",
- "sf_anim",
- "sf_anim_bevy",
- "sf_anim_graph",
- "sf_app_bevy",
- "sf_bake",
- "sf_base",
- "sf_buoyancy_bevy",
- "sf_camera",
- "sf_camera_bevy",
- "sf_combat",
- "sf_combat_bevy",
- "sf_console_bevy",
- "sf_controller",
- "sf_controller_bevy",
- "sf_coords",
- "sf_crafting",
- "sf_death_bevy",
- "sf_devpanel_bevy",
- "sf_diag",
- "sf_diag_bevy",
- "sf_effects",
- "sf_fx_bevy",
- "sf_ids",
- "sf_interaction_bevy",
- "sf_level",
- "sf_level_bevy",
- "sf_level_edit_bevy",
- "sf_menu_bevy",
- "sf_model",
- "sf_model_bevy",
- "sf_mods",
- "sf_net",
- "sf_net_bevy",
- "sf_physics",
- "sf_physics_bevy",
- "sf_player_bevy",
- "sf_playtest",
- "sf_playtest_bevy",
- "sf_records",
- "sf_rpg",
- "sf_rpg_ui",
- "sf_save",
- "sf_save_bevy",
- "sf_scenekit_bevy",
- "sf_script_bevy",
- "sf_ship_bevy",
- "sf_shore",
- "sf_shore_host_bevy",
- "sf_shots_bevy",
- "sf_sky_bevy",
- "sf_swim_bevy",
- "sf_terrain_bevy",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_ui",
- "sf_ui_bevy",
- "sf_ui_css",
- "sf_ui_screens",
- "sf_vfs",
- "sf_water",
- "sf_water_bevy",
- "sf_water_host_bevy",
- "sf_world",
- "sf_world_bevy",
- "sf_world_host_bevy",
- "sf_worldgen",
- "smallvec",
- "tempfile",
- "toml",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_save"
-version = "0.1.0"
-dependencies = [
- "blake3",
- "lz4_flex",
- "postcard",
- "serde",
- "sf_damage",
- "tempfile",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_save_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_ecs",
- "bevy_platform",
- "bevy_tasks",
- "bevy_time",
- "blake3",
- "glam 0.33.12",
- "image",
- "log",
- "ron",
- "serde",
- "serde-reflection",
- "serde_json",
- "sf_action",
- "sf_ai",
- "sf_controller",
- "sf_coords",
- "sf_crime",
- "sf_diag_bevy",
- "sf_effects",
- "sf_ids",
- "sf_level",
- "sf_records",
- "sf_rpg",
- "sf_save",
- "sf_script_bevy",
- "sf_stats",
- "sf_surface",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_weather",
- "sf_wind",
- "sf_world",
- "tempfile",
- "thiserror 2.0.21",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_scatter_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_color",
- "bevy_ecs",
- "bevy_log",
- "bevy_math",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_time",
- "bevy_transform",
- "sf_bigworld_bevy",
- "sf_coords",
- "sf_model",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_vfs",
- "sf_world",
- "sf_world_bevy",
- "sf_worldgen",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_scene"
-version = "0.1.0"
-dependencies = [
- "bitflags 2.13.2",
- "glam 0.33.12",
- "sf_bake",
- "sf_coords",
- "sf_model",
- "sf_terrain",
- "sf_vfs",
- "sf_world",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_scene_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_ecs",
- "bevy_image",
- "bevy_math",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_reflect",
- "bevy_render",
- "bevy_transform",
- "big_space",
- "glam 0.33.12",
- "log",
- "sf_bake",
- "sf_coords",
- "sf_diag_bevy",
- "sf_model",
- "sf_model_bevy",
- "sf_scene",
- "sf_texture",
- "sf_texture_bevy",
- "sf_vfs",
- "sf_view_bevy",
- "sf_world",
- "sf_world_bevy",
- "tempfile",
- "thiserror 2.0.21",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_scenekit"
-version = "0.1.0"
-dependencies = [
- "ron",
- "serde",
- "sf_tunables",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_scenekit_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_color",
- "bevy_ecs",
- "bevy_input",
- "bevy_input_focus",
- "bevy_log",
- "bevy_remote",
- "bevy_text",
- "bevy_time",
- "bevy_ui",
- "bevy_ui_widgets",
- "bevy_window",
- "serde_json",
- "sf_scenekit",
- "sf_tunables_bevy",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_screen_edges_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_anti_alias",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_core_pipeline",
- "bevy_ecs",
- "bevy_math",
- "bevy_render",
- "bevy_shader",
- "naga",
- "wesl",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_script"
-version = "0.1.0"
-dependencies = [
- "log",
- "mlua",
- "postcard",
- "semver",
- "serde",
- "sf_vfs",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_script_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_ecs",
- "bevy_time",
- "log",
- "semver",
- "sf_diag_bevy",
- "sf_script",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_ship"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "serde",
-]
-
-[[package]]
-name = "sf_ship_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_ecs",
- "bevy_time",
- "glam 0.33.12",
- "log",
- "sf_action",
- "sf_action_bevy",
- "sf_buoyancy_bevy",
- "sf_controller",
- "sf_coords",
- "sf_ids",
- "sf_interaction_bevy",
- "sf_physics",
- "sf_physics_bevy",
- "sf_records",
- "sf_script_bevy",
- "sf_ship",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_water",
- "sf_water_host_bevy",
- "sf_world",
- "sf_world_bevy",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_shore"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "rayon",
- "sf_coords",
- "sf_level",
- "sf_tunables",
- "sf_water",
- "sf_world",
-]
-
-[[package]]
-name = "sf_shore_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_core_pipeline",
- "bevy_ecs",
- "bevy_image",
- "bevy_light",
- "bevy_math",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_render",
- "bevy_shader",
- "bevy_tasks",
- "bevy_time",
- "bevy_transform",
- "futures-lite",
- "glam 0.33.12",
- "log",
- "naga",
- "sf_audio",
- "sf_audio_bevy",
- "sf_coords",
- "sf_level",
- "sf_render_order_bevy",
- "sf_shore",
- "sf_terrain_bevy",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_view_bevy",
- "sf_water",
- "sf_water_bevy",
- "sf_world",
- "wesl",
- "wgpu",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_shore_host_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_ecs",
- "bevy_log",
- "bevy_math",
- "sf_coords",
- "sf_level",
- "sf_shore",
- "sf_shore_bevy",
- "sf_tunables_bevy",
- "sf_water",
- "sf_water_bevy",
- "sf_water_host_bevy",
- "sf_world",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_shots_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_color",
- "bevy_ecs",
- "bevy_light",
- "bevy_log",
- "bevy_math",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_shape",
- "bevy_tasks",
- "bevy_time",
- "bevy_transform",
- "bevy_world_serialization",
- "big_space",
- "sf_action",
- "sf_action_bevy",
- "sf_anim_bevy",
- "sf_audio_bevy",
- "sf_character",
- "sf_character_bevy",
- "sf_combat",
- "sf_combat_bevy",
- "sf_controller",
- "sf_controller_bevy",
- "sf_coords",
- "sf_physics_bevy",
- "sf_records",
- "sf_rpg",
- "sf_tunables_bevy",
- "sf_world",
- "sf_world_bevy",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_skin_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_color",
- "bevy_ecs",
- "bevy_image",
- "bevy_log",
- "bevy_material",
- "bevy_math",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_reflect",
- "bevy_render",
- "bevy_shader",
- "naga",
- "ron",
- "serde",
- "sf_base",
- "sf_tunables",
- "sf_tunables_bevy",
- "thiserror 2.0.21",
- "wesl",
- "wgpu",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_sky"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "serde",
- "serde_json",
- "sf_calendar",
- "sf_ids",
- "sf_tunables",
- "sf_wind",
-]
-
-[[package]]
-name = "sf_sky_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_anti_alias",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_color",
- "bevy_core_pipeline",
- "bevy_ecs",
- "bevy_image",
- "bevy_light",
- "bevy_math",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_post_process",
- "bevy_reflect",
- "bevy_render",
- "bevy_shader",
- "bevy_shape",
- "bevy_solari",
- "bevy_time",
- "bevy_transform",
- "dlss_wgpu",
- "log",
- "naga",
- "sf_calendar",
- "sf_coords",
- "sf_diag_bevy",
- "sf_ids",
- "sf_model_bevy",
- "sf_render_order_bevy",
- "sf_sky",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_upscale_bevy",
- "sf_view_bevy",
- "sf_world",
- "sf_world_bevy",
- "wesl",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_stage_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_color",
- "bevy_core_pipeline",
- "bevy_ecs",
- "bevy_image",
- "bevy_light",
- "bevy_math",
- "bevy_reflect",
- "bevy_render",
- "bevy_shader",
- "bevy_time",
- "bevy_transform",
- "bevy_ui",
- "bevy_ui_render",
- "log",
- "sf_character_bevy",
- "sf_human_bevy",
- "sf_picture_bevy",
- "sf_texture_bevy",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_view_bevy",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_stats"
-version = "0.1.0"
-dependencies = [
- "postcard",
- "serde",
- "serde-reflection",
- "serde_json",
- "sf_ids",
- "sf_records",
- "smallvec",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_stats_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_ecs",
- "bevy_log",
- "bevy_time",
- "sf_console_bevy",
- "sf_stats",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_surface"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "postcard",
- "serde",
- "sf_records",
- "sf_weather",
-]
-
-[[package]]
-name = "sf_surface_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_core_pipeline",
- "bevy_ecs",
- "bevy_image",
- "bevy_light",
- "bevy_log",
- "bevy_material",
- "bevy_math",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_platform",
- "bevy_reflect",
- "bevy_render",
- "bevy_shader",
- "bevy_time",
- "bevy_transform",
- "futures-lite",
- "naga",
- "sf_coords",
- "sf_diag_bevy",
- "sf_records",
- "sf_render_order_bevy",
- "sf_sky_bevy",
- "sf_surface",
- "sf_terrain",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_weather_bevy",
- "sf_wind_bevy",
- "wesl",
- "wgpu",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_swim_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_ecs",
- "bevy_log",
- "bevy_time",
- "glam 0.33.12",
- "sf_action_bevy",
- "sf_controller_bevy",
- "sf_coords",
- "sf_effects_bevy",
- "sf_records",
- "sf_stats_bevy",
- "sf_tunables_bevy",
- "sf_water",
- "sf_world",
- "sf_world_bevy",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_terrain"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "postcard",
- "rayon",
- "serde",
- "sf_bake",
- "sf_coords",
- "sf_records",
- "sf_texture",
- "sf_tunables",
- "sf_world",
- "tempfile",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_terrain_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_ecs",
- "bevy_image",
- "bevy_light",
- "bevy_material",
- "bevy_math",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_reflect",
- "bevy_render",
- "bevy_shader",
- "bevy_tasks",
- "bevy_transform",
- "glam 0.33.12",
- "log",
- "rayon",
- "sf_bake",
- "sf_coords",
- "sf_diag_bevy",
- "sf_records",
- "sf_sky_bevy",
- "sf_terrain",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_view_bevy",
- "sf_world",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_texture"
-version = "0.1.0"
-dependencies = [
- "block_compression",
- "ddsfile",
- "intel_tex_2",
- "ktx2",
- "ron",
- "serde",
- "sf_damage",
- "sf_tunables",
- "texpresso",
-]
-
-[[package]]
-name = "sf_texture_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_ecs",
- "bevy_image",
- "bevy_log",
- "bevy_math",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_reflect",
- "bevy_render",
- "bevy_tasks",
- "bevy_time",
- "bevy_transform",
- "futures-lite",
- "sf_arrivals_bevy",
- "sf_texture",
- "sf_view_bevy",
- "wgpu-types",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_texview_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_asset",
- "bevy_core_pipeline",
- "bevy_ecs",
- "bevy_image",
- "bevy_render",
- "bevy_shader",
- "bevy_ui",
- "naga",
- "sf_console_bevy",
- "sf_diag_bevy",
- "wesl",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_travel"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "ron",
- "serde",
- "serde_json",
- "sf_coords",
- "sf_ids",
- "sf_records",
- "sf_tunables",
- "sf_world",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_travel_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_ecs",
- "bevy_log",
- "bevy_math",
- "sf_coords",
- "sf_ids",
- "sf_records",
- "sf_travel",
- "sf_world",
- "sf_world_bevy",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_tunables"
-version = "0.1.0"
-dependencies = [
- "serde",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_tunables_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_ecs",
- "bevy_log",
- "bevy_remote",
- "semver",
- "serde_json",
- "sf_mods",
- "sf_records",
- "sf_tunables",
- "sf_vfs",
- "tempfile",
- "toml",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_ui"
-version = "0.1.0"
-dependencies = [
- "fluent-bundle",
- "imagesize",
- "indexmap",
- "ron",
- "semver",
- "serde",
- "sf_mods",
- "sf_records",
- "sf_tunables",
- "sf_vfs",
- "tempfile",
- "thiserror 2.0.21",
- "toml",
- "unic-langid",
-]
-
-[[package]]
-name = "sf_ui_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_color",
- "bevy_ecs",
- "bevy_enhanced_input",
- "bevy_image",
- "bevy_input",
- "bevy_input_focus",
- "bevy_math",
- "bevy_picking",
- "bevy_reflect",
- "bevy_shape",
- "bevy_text",
- "bevy_time",
- "bevy_transform",
- "bevy_ui",
- "bevy_ui_widgets",
- "bevy_window",
- "log",
- "parley",
- "semver",
- "sf_mods",
- "sf_records",
- "sf_tunables_bevy",
- "sf_ui",
- "tempfile",
- "toml",
- "winreg",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_ui_css"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_ecs",
- "bevy_enhanced_input",
- "bevy_flair",
- "bevy_log",
- "bevy_picking",
- "bevy_text",
- "bevy_ui",
- "bevy_ui_widgets",
- "sf_mods",
- "sf_records",
- "sf_ui",
- "sf_ui_bevy",
- "tempfile",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_ui_inventory"
-version = "0.1.0"
-dependencies = [
- "serde",
- "sf_records",
- "sf_rpg",
- "sf_tunables",
- "sf_ui",
-]
-
-[[package]]
-name = "sf_ui_screens"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_color",
- "bevy_ecs",
- "bevy_enhanced_input",
- "bevy_image",
- "bevy_input",
- "bevy_input_focus",
- "bevy_log",
- "bevy_math",
- "bevy_picking",
- "bevy_text",
- "bevy_time",
- "bevy_transform",
- "bevy_ui",
- "bevy_ui_widgets",
- "notify-debouncer-full",
- "ron",
- "serde",
- "sf_action",
- "sf_map",
- "sf_mods",
- "sf_records",
- "sf_rpg",
- "sf_rpg_ui",
- "sf_scenekit_bevy",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_ui",
- "sf_ui_bevy",
- "sf_ui_css",
- "sf_ui_inventory",
- "tempfile",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_upscale"
-version = "0.1.0"
-dependencies = [
- "bytemuck",
- "futures-lite",
- "half",
- "naga",
- "sp-fidelity",
- "thiserror 2.0.21",
- "wgpu",
- "wgpu-naga-bridge",
-]
-
-[[package]]
-name = "sf_upscale_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_core_pipeline",
- "bevy_ecs",
- "bevy_math",
- "bevy_render",
- "bevy_shader",
- "bevy_tasks",
- "bevy_time",
- "log",
- "sf_upscale",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_vfs"
-version = "0.1.0"
-dependencies = [
- "arc-swap",
- "async-channel",
- "bevy_asset",
- "futures-lite",
- "notify-debouncer-full",
- "tempfile",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_video"
-version = "0.1.0"
-dependencies = [
- "infinitier_bik_decoder",
- "sf_damage",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_video_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_audio",
- "bevy_camera",
- "bevy_ecs",
- "bevy_image",
- "bevy_input",
- "bevy_log",
- "bevy_reflect",
- "bevy_time",
- "bevy_ui",
- "bevy_window",
- "sf_audio",
- "sf_audio_bevy",
- "sf_video",
- "wgpu-types",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_view_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_camera",
- "bevy_ecs",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_view_picture_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_core_pipeline",
- "bevy_ecs",
- "bevy_math",
- "bevy_render",
- "bevy_shader",
- "bevy_ui_render",
- "log",
- "naga",
- "sf_view_bevy",
- "wesl",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_water"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "postcard",
- "rayon",
- "rustfft",
- "serde",
- "serde_json",
- "sf_atmos",
- "sf_bake",
- "sf_coords",
- "sf_level",
- "sf_records",
- "sf_terrain",
- "sf_tunables",
- "sf_world",
- "spade",
- "tempfile",
-]
-
-[[package]]
-name = "sf_water_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_core_pipeline",
- "bevy_ecs",
- "bevy_image",
- "bevy_light",
- "bevy_material",
- "bevy_math",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_reflect",
- "bevy_render",
- "bevy_shader",
- "bevy_transform",
- "futures-lite",
- "log",
- "naga",
- "sf_coords",
- "sf_render_order_bevy",
- "sf_tunables",
- "sf_view_bevy",
- "sf_water",
- "wesl",
- "wgpu",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_water_fx_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_ecs",
- "bevy_hanabi",
- "bevy_light",
- "bevy_math",
- "bevy_reflect",
- "bevy_time",
- "bevy_transform",
- "sf_coords",
- "sf_fx",
- "sf_fx_bevy",
- "sf_records",
- "sf_render_order_bevy",
- "sf_tunables",
- "sf_water",
- "sf_water_bevy",
- "sf_world_bevy",
- "wgpu",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_water_host_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_ecs",
- "bevy_log",
- "bevy_math",
- "bevy_mesh",
- "bevy_time",
- "bevy_transform",
- "sf_buoyancy_bevy",
- "sf_coords",
- "sf_level",
- "sf_sky_bevy",
- "sf_swim_bevy",
- "sf_tunables_bevy",
- "sf_water",
- "sf_water_bevy",
- "sf_world",
- "sf_world_bevy",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_weather"
-version = "0.1.0"
-dependencies = [
- "futures-lite",
- "glam 0.33.12",
- "ron",
- "serde",
- "serde_json",
- "sf_atmos",
- "sf_coords",
- "sf_records",
- "sf_sky",
- "sf_wind",
- "smallvec",
- "wgpu",
-]
-
-[[package]]
-name = "sf_weather_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_color",
- "bevy_ecs",
- "bevy_light",
- "bevy_log",
- "bevy_material",
- "bevy_math",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_platform",
- "bevy_time",
- "bevy_transform",
- "glam 0.33.12",
- "sf_atmos_bevy",
- "sf_calendar",
- "sf_console_bevy",
- "sf_coords",
- "sf_diag_bevy",
- "sf_fx",
- "sf_precip_bevy",
- "sf_records",
- "sf_render_order_bevy",
- "sf_sky_bevy",
- "sf_surface",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_view_bevy",
- "sf_weather",
- "sf_wind_bevy",
- "smallvec",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_weathermap_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_asset",
- "bevy_color",
- "bevy_ecs",
- "bevy_image",
- "bevy_math",
- "bevy_render",
- "bevy_text",
- "bevy_time",
- "bevy_ui",
- "ron",
- "serde",
- "sf_records",
- "sf_sky_bevy",
- "sf_tunables",
- "sf_tunables_bevy",
- "sf_weather",
- "sf_weather_bevy",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_wildlife"
-version = "0.1.0"
-dependencies = [
- "glam 0.33.12",
- "ron",
- "serde",
- "sf_ai",
- "sf_base",
- "sf_records",
- "sf_tunables",
- "thiserror 2.0.21",
- "toml",
-]
-
-[[package]]
-name = "sf_wildlife_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_color",
- "bevy_ecs",
- "bevy_log",
- "bevy_math",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_shape",
- "bevy_time",
- "bevy_transform",
- "sf_action",
- "sf_action_bevy",
- "sf_combat",
- "sf_combat_bevy",
- "sf_coords",
- "sf_ids",
- "sf_interaction_bevy",
- "sf_level",
- "sf_save_bevy",
- "sf_tunables_bevy",
- "sf_wildlife",
- "sf_world",
- "sf_world_bevy",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_wind"
-version = "0.1.0"
-dependencies = [
- "futures-lite",
- "glam 0.33.12",
- "serde",
- "sf_coords",
- "wgpu",
-]
-
-[[package]]
-name = "sf_wind_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_ecs",
- "bevy_math",
- "bevy_platform",
- "bevy_render",
- "bevy_shader",
- "bevy_time",
- "bevy_transform",
- "sf_coords",
- "sf_wind",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_world"
-version = "0.1.0"
-dependencies = [
- "bitflags 2.13.2",
- "blake3",
- "glam 0.33.12",
- "postcard",
- "serde",
- "serde_json",
- "sf_bake",
- "sf_coords",
- "sf_model",
- "sf_records",
- "sf_tunables",
- "sf_vfs",
- "tempfile",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sf_world_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_color",
- "bevy_ecs",
- "bevy_gizmos",
- "bevy_image",
- "bevy_light",
- "bevy_material",
- "bevy_math",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_platform",
- "bevy_reflect",
- "bevy_render",
- "bevy_shader",
- "bevy_shape",
- "bevy_tasks",
- "bevy_time",
- "bevy_transform",
- "bevy_ui",
- "big_space",
- "glam 0.33.12",
- "log",
- "naga",
- "postcard",
- "sf_arrivals_bevy",
- "sf_bake",
- "sf_coords",
- "sf_diag_bevy",
- "sf_model",
- "sf_model_bevy",
- "sf_scene",
- "sf_tunables_bevy",
- "sf_vfs",
- "sf_view_bevy",
- "sf_world",
- "tempfile",
- "wesl",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_world_host_bevy"
-version = "0.1.0"
-dependencies = [
- "bevy_app",
- "bevy_ecs",
- "bevy_log",
- "bevy_math",
- "bevy_render",
- "bevy_time",
- "bevy_transform",
- "sf_coords",
- "sf_diag_bevy",
- "sf_sky_bevy",
- "sf_terrain_bevy",
- "sf_tunables_bevy",
- "sf_world",
- "sf_world_bevy",
- "sf_worldgen",
- "tempfile",
- "workspace-hack",
-]
-
-[[package]]
-name = "sf_worldgen"
-version = "0.1.0"
-dependencies = [
- "blake3",
- "clap",
- "futures-lite",
- "glam 0.33.12",
- "naga",
- "png 0.18.1",
- "rayon",
- "serde",
- "serde_json",
- "sf_base",
- "sf_damage",
- "sf_groundcover",
- "sf_terrain",
- "sf_world",
- "tempfile",
- "thiserror 2.0.21",
- "tiff",
- "toml",
- "wgpu",
 ]
 
 [[package]]

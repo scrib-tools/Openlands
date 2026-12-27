@@ -1,4 +1,4 @@
-//! The push a landed blow gives the defender's body (`bevyrrowind/docs/specs/delirium-reactions.md` "The push"): a
+//! The push a landed blow gives the defender's body (`scrib/docs/specs/delirium-reactions.md` "The push"): a
 //! data formula over the attacker's abilities, the weapon's own data and the defender's footing, never the blade's
 //! momentum (owner 2026-12-03: "a data computed on character abilities (strength, long sword skills, etc), not
 //! momentum with Rapier"; swing speed is animation and never drives the push). Delirium's own way: its weapon table
@@ -14,9 +14,9 @@
 //! - `defender`: `1 / footing`, `footing = (Agility / ref)^agi_exp × (tired + (1 - tired) × stamina share)`: an agile
 //!   rested body gives less, an exhausted one more (Delirium's WEAK set: low agility or low health).
 //!
-//! The framework only carries the number (`sf_combat::Outcome::push`); this is the Morrowind adapter's model.
+//! The framework only carries the number (`ol_combat::Outcome::push`); this is the Morrowind adapter's model.
 
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 /// The push of a motion-value-1 blow at full charge, average attacker, reference weapon, average defender, N s.
 /// Delirium's partial ragdoll breaks at 50 N s (`partial::HARD_HIT`), so lights (mv 1.0-1.2) stay a stagger of the

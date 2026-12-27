@@ -1,4 +1,4 @@
-//! What the first start needs (`bevyrrowind/docs/specs/setup.md`), without a window: the steps' records, the verb over the bake, the
+//! What the first start needs (`scrib/docs/specs/setup.md`), without a window: the steps' records, the verb over the bake, the
 //! folder the player chose, and the start again. The screen's app: [`crate::setup_app`].
 
 use std::ffi::{OsStr, OsString};
@@ -8,15 +8,15 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use mw_install::{Candidate, MorrowindInstall, Origin};
 use mw_records::LoadedContent;
-use sf_bake::{Digest, Store};
-use sf_records::RecordDb;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Tunables, def};
-use sf_tunables_bevy::overrides::{OverrideSet, apply_overrides};
-use sf_tunables_bevy::SetBy;
-use sf_ui::progress::Progress;
-use sf_ui::setup::{Folders, SETUP_STEP_KIND, SetupCheck, SetupChoices, SetupError, SetupLook, SetupPlace, SetupPlan, SetupReason, SetupVerbs, setup_steps};
-use sf_ui::setup_parts::Stocks;
-use sf_vfs::Vfs;
+use ol_bake::{Digest, Store};
+use ol_records::RecordDb;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Tunables, def};
+use ol_tunables_bevy::overrides::{OverrideSet, apply_overrides};
+use ol_tunables_bevy::SetBy;
+use ol_ui::progress::Progress;
+use ol_ui::setup::{Folders, SETUP_STEP_KIND, SetupCheck, SetupChoices, SetupError, SetupLook, SetupPlace, SetupPlan, SetupReason, SetupVerbs, setup_steps};
+use ol_ui::setup_parts::Stocks;
+use ol_vfs::Vfs;
 
 use crate::prepare::Stopped;
 use crate::{Result, mods};
@@ -102,10 +102,10 @@ fn switched(db: &RecordDb, own: &[OverrideSet]) -> bool {
 
 /// The values of the game's records, then the player's, over those tunables that `store` has.
 pub(crate) fn values_over(store: &mut Tunables, db: &RecordDb, own: &[OverrideSet]) {
-    let values = sf_tunables_bevy::presets::mod_values(db);
+    let values = ol_tunables_bevy::presets::mod_values(db);
     let values = values.iter().map(|(name, value, owner)| (name.as_str(), value, owner));
     // Most are the game's systems', which are not here.
-    let _ = sf_tunables::presets::apply_mod_values(store, values);
+    let _ = ol_tunables::presets::apply_mod_values(store, values);
     for set in own {
         let _ = apply_overrides(store, &set.overrides, SetBy::CommandLine, Some(&set.origin));
     }
@@ -251,7 +251,7 @@ fn work(folders: &Folders, progress: &Progress, prepared: &Prepared, bake: &Bake
 }
 
 /// The steps' records from the game's own folder, and what is wrong with them.
-fn steps() -> (Vec<sf_ui::setup::SetupStep>, Vec<String>) {
+fn steps() -> (Vec<ol_ui::setup::SetupStep>, Vec<String>) {
     if let Err(e) = mw_mods::base_folders() {
         return (Vec::new(), vec![e.to_string()]);
     }
@@ -272,7 +272,7 @@ struct Host {
     bake: Box<Bake>,
 }
 
-/// Everything [`sf_ui::setup::SetupRun::start`] asks for. `morrowind`: the folder of the command line. `bake`: [`crate::bake::run`] with
+/// Everything [`ol_ui::setup::SetupRun::start`] asks for. `morrowind`: the folder of the command line. `bake`: [`crate::bake::run`] with
 /// what the app knows of the next start. The profile must be selected ([`mods::select`]).
 #[must_use]
 pub fn plan(morrowind: Option<&Path>, again: bool, bake: impl Fn(&MorrowindInstall, &Progress) -> Result + Send + Sync + 'static) -> (SetupPlan, Prepared) {

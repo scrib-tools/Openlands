@@ -109,7 +109,7 @@ fn varied(texels: &[([f32; 3], f32)]) -> f32 {
     (texels.iter().map(|t| (lightness(t.0) - mean).powi(2) * t.1).sum::<f32>() / whole).sqrt()
 }
 
-fn strongest(skin: &sf_model::SkinVertex) -> usize {
+fn strongest(skin: &ol_model::SkinVertex) -> usize {
     let k = (0..4).max_by(|&a, &b| skin.weights[a].total_cmp(&skin.weights[b])).unwrap_or(0);
     usize::from(skin.joints[k])
 }
@@ -140,7 +140,7 @@ pub fn skin_factors(human: &HumanModel, skin: &SkinTones, rule: &RaceRule) -> Ve
         .into_iter()
         .map(|r| r.and_then(|r| skin.regions.get(&rule.regions[r].name)).map_or(Vec3::ONE, |f| Vec3::from_array(*f)))
         .collect();
-    let mix = |s: &sf_model::SkinVertex| {
+    let mix = |s: &ol_model::SkinVertex| {
         let whole: f32 = s.weights.iter().sum();
         let sum: Vec3 = (0..4).map(|k| of_joint[usize::from(s.joints[k])] * s.weights[k]).sum();
         if whole > 0.0 { (sum / whole).to_array() } else { [1.0; 3] }

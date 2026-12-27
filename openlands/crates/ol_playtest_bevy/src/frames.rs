@@ -1,4 +1,4 @@
-//! Measures the frames of a playthrough ([`sf_playtest::Frames`]): wall time from one `First` to the next, and the stages `sf_diag_bevy`
+//! Measures the frames of a playthrough ([`ol_playtest::Frames`]): wall time from one `First` to the next, and the stages `ol_diag_bevy`
 //! times. The clock is the wall's, not `Time`'s: without a window that one is set by hand.
 
 use std::collections::HashMap;
@@ -6,9 +6,9 @@ use std::time::Instant;
 
 use bevy_diagnostic::DiagnosticsStore;
 use bevy_ecs::prelude::*;
-use sf_diag_bevy::DiagCounters;
-use sf_diag_bevy::sf_diag::pacing::GPU_TIMED;
-use sf_playtest::{Frame, Frames, STAGES, State};
+use ol_diag_bevy::DiagCounters;
+use ol_diag_bevy::ol_diag::pacing::GPU_TIMED;
+use ol_playtest::{Frame, Frames, STAGES, State};
 
 use crate::Playtest;
 

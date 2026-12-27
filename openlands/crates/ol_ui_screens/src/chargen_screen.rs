@@ -1,4 +1,4 @@
-//! The character creation screen (`superfargoth/docs/specs/character-creation.md`): a full screen that asks one question at a
+//! The character creation screen (`openlands/docs/specs/character-creation.md`): a full screen that asks one question at a
 //! time. The line of steps under the question says what was answered; at the left the step's list or field, in the middle the
 //! character, at the right the chosen one. The screen knows no rules and no words: the app fills [`ChargenScreenModel`] and answers
 //! each [`ChargenScreenEvent`] with a new one.
@@ -11,12 +11,12 @@
 //!   ([`ChargenScreen::navigate`]). What one leads to is the app's: it takes this screen away, shows its own, and puts it back as
 //!   it was ([`ChargenScreen::come_back`]).
 //! - **Text**: Bevy's own `TextInput`, focused while its step shows; each change goes out. The framework's router leaves
-//!   the typing keys to it (`sf_ui_bevy` "Typing"). Activating it (Enter, pad confirm) goes on, on the last step to Confirm.
+//!   the typing keys to it (`ol_ui_bevy` "Typing"). Activating it (Enter, pad confirm) goes on, on the last step to Confirm.
 //!   The app may offer a suggestion button, so a pad alone gets through.
 //! - **Rows**: choices, sliders and buttons ([`crate::chargen_rows`]). On a choice or a slider left and right change it; the tab actions
 //!   are the steps' there as everywhere.
 //! - **Review**: the answers as rows, each opens its step.
-//! - **Figure**: a column the app draws the character into ([`ChargenScreenParts::figure`], e.g. `sf_stage_bevy`'s `StageView`);
+//! - **Figure**: a column the app draws the character into ([`ChargenScreenParts::figure`], e.g. `ol_stage_bevy`'s `StageView`);
 //!   there only while [`ChargenScreenModel::figure`]. The wheel over it, a drag and the scroll stick turn it ([`ChargenScreen::turned`]).
 //! - **Confirm** stands on every step and is live while [`ChargenScreenModel::ready`]. While a step that must be seen
 //!   ([`ChargenTab::must_see`]) was never open, it leads there first. Back closes the screen like any stack screen.
@@ -35,10 +35,10 @@ use bevy_time::{Real, Time};
 use bevy_ui::prelude::*;
 use bevy_ui::widget::NodeImageMode;
 use bevy_ui_widgets::{Activate, ScrollArea, ScrollIntoView, TextInput};
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_ui::turn::LAST;
-use sf_ui_bevy::{ScreenStackRes, UiAction, UiActionEvent, UiFocusable, UiNavEvent, UiOwnsFocus, UiScreenRoot};
-use sf_ui_css::UiClass;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_ui::turn::LAST;
+use ol_ui_bevy::{ScreenStackRes, UiAction, UiActionEvent, UiFocusable, UiNavEvent, UiOwnsFocus, UiScreenRoot};
+use ol_ui_css::UiClass;
 
 use crate::chargen_figure::{Turns, on_chargen_drag};
 use crate::chargen_rows::{ChargenRow, RowNodes, RowPlace, spawn_row, sync_row};
@@ -215,7 +215,7 @@ pub struct ChargenScreen {
     moved_at: Option<Duration>,
     /// The tabs that were open.
     opened: BTreeSet<usize>,
-    /// How far the figure is turned (`sf_ui::turn`).
+    /// How far the figure is turned (`ol_ui::turn`).
     turned: f32,
 }
 
@@ -258,7 +258,7 @@ impl ChargenScreen {
         self.focus
     }
 
-    /// How far the figure is turned (`sf_ui::turn`), while there is one.
+    /// How far the figure is turned (`ol_ui::turn`), while there is one.
     #[must_use]
     pub fn turned(&self) -> Option<f32> {
         self.model.figure.then_some(self.turned)

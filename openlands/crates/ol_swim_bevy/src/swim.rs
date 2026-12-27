@@ -1,5 +1,5 @@
 //! Each fixed tick, every awake [`Mover`] and every [`ActionBody`] (players, action-driven characters) asks the CPU water query
-//! how deep its capsule is (`sf_water::swim_medium`, FL-5c1), switches between `Ground` and `Swim { surface }` and is
+//! how deep its capsule is (`ol_water::swim_medium`, FL-5c1), switches between `Ground` and `Swim { surface }` and is
 //! carried by the water's current (`Locomotion::current`, FL-5b). Flying bodies (creature
 //! scaffolds, noclip) are left alone. An action body entering or leaving the water logs one line.
 //!
@@ -12,13 +12,13 @@
 //! where [`SheetElsewhere`](crate::SheetElsewhere) says, else on the body or a child. No body's sheet is looked up while none anywhere
 //! has a running effect of the two in [`SwimEffects`] ([`BodyEffects`]).
 //!
-//! **Stroke (TUN-W):** `move.swim.vertical_ratio` and `move.swim.pitch_below_m` (`sf_action`, SW-5)
+//! **Stroke (TUN-W):** `move.swim.vertical_ratio` and `move.swim.pitch_below_m` (`ol_action`, SW-5)
 //! are bound live into [`SwimStrokeSettings`] and written into every [`ActionCharacter`]'s
 //! `CharacterParams` before the step, only when they differ.
 //!
 //! **Walking on water (WW-2, swimming.md "Water Walking"):** a non-flying body with a running
 //! [`SwimEffects::walks_on_water`] on its sheet (whatever its magnitude: it may carry none) gets
-//! `Locomotion::water_floor` from `sf_water::swim::walk_floor` over the same immersion, so the
+//! `Locomotion::water_floor` from `ol_water::swim::walk_floor` over the same immersion, so the
 //! mover stands it on the surface and lifts it there from under water; every other body gets
 //! `None` (a flying one included, cleared before it is skipped). A `Ground` body on its floor (the
 //! water over its feet within `step_up`) is never switched to `Swim` by a passing crest; a deeper
@@ -38,19 +38,19 @@ use bevy_ecs::entity_disabling::Disabled;
 use bevy_ecs::prelude::*;
 use bevy_log::info;
 use glam::Vec3;
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionSystems, SWIM_PITCH_BELOW_M, SWIM_VERTICAL_RATIO};
-use sf_controller_bevy::{ControllerSystems, Dormant, Locomotion, Mover, MoverMode, MoverParams, SWIM_SPEED_SCALE, SurfaceId, WaterFloor};
-use sf_coords::WorldPos;
-use sf_effects_bevy::Effects;
-use sf_effects_bevy::sf_effects::{EffectKey, Phase};
-use sf_tunables_bevy::sf_tunables::AnyDef;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_water::swim::{CURRENT_GAIN, CURRENT_MAX_MPS, CURRENT_WADE_GAIN, ENTER_FRACTION, EXIT_FRACTION, WADE_MIN_FACTOR, WADE_START};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionSystems, SWIM_PITCH_BELOW_M, SWIM_VERTICAL_RATIO};
+use ol_controller_bevy::{ControllerSystems, Dormant, Locomotion, Mover, MoverMode, MoverParams, SWIM_SPEED_SCALE, SurfaceId, WaterFloor};
+use ol_coords::WorldPos;
+use ol_effects_bevy::Effects;
+use ol_effects_bevy::ol_effects::{EffectKey, Phase};
+use ol_tunables_bevy::ol_tunables::AnyDef;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_water::swim::{CURRENT_GAIN, CURRENT_MAX_MPS, CURRENT_WADE_GAIN, ENTER_FRACTION, EXIT_FRACTION, WADE_MIN_FACTOR, WADE_START};
 /// The swim rule's tunables (`swim.*`), for the app's tunables catalog.
-pub use sf_water::swim::TUNABLES;
-use sf_water::swim::{sunk, walk_floor};
-use sf_water::{Capsule, SwimMedium, SwimParams, WaterQuery, swim_medium};
-use sf_world::WorldspaceId;
+pub use ol_water::swim::TUNABLES;
+use ol_water::swim::{sunk, walk_floor};
+use ol_water::{Capsule, SwimMedium, SwimParams, WaterQuery, swim_medium};
+use ol_world::WorldspaceId;
 
 use crate::{Bodies, Sinks, SwimEffects, SwimSystems, SwimWater, Place, immersion};
 
@@ -62,11 +62,11 @@ mod tests;
 #[path = "swim_crowd_tests.rs"]
 mod crowd_tests;
 
-/// The swim stroke's tunable (`move.swim.speed_scale`, `sf_controller`), registered here because
+/// The swim stroke's tunable (`move.swim.speed_scale`, `ol_controller`), registered here because
 /// this is what binds it live (SW-12), for the app's tunables catalog.
 pub const SPEED_TUNABLES: &[&dyn AnyDef] = &[&SWIM_SPEED_SCALE];
 
-/// The chooser's swim tunables (`move.swim.*`, `sf_action`, SW-5), bound live here (TUN-W), for
+/// The chooser's swim tunables (`move.swim.*`, `ol_action`, SW-5), bound live here (TUN-W), for
 /// the app's tunables catalog.
 pub const STROKE_TUNABLES: &[&dyn AnyDef] = &[&SWIM_VERTICAL_RATIO, &SWIM_PITCH_BELOW_M];
 
@@ -115,7 +115,7 @@ pub(crate) fn speed_scale(base: f32, faster: f32) -> f32 {
 }
 
 /// Swimming in the host's water `W`: registers and binds the `swim.*` tunables, and adds [`swim`] to `ControllerSystems::Drive` and
-/// [`swim_bodies`] before `ActionSystems::Move`, both in [`SwimSystems::Swim`]. Needs `sf_tunables_bevy::TunablesPlugin`.
+/// [`swim_bodies`] before `ActionSystems::Move`, both in [`SwimSystems::Swim`]. Needs `ol_tunables_bevy::TunablesPlugin`.
 pub struct SwimPlugin<W: SwimWater>(PhantomData<W>);
 
 impl<W: SwimWater> Default for SwimPlugin<W> {

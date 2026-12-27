@@ -10,9 +10,9 @@ use std::time::Instant;
 use mw_install::MorrowindInstall;
 use mw_world::{MwTerrainSource, MwWorldSource, SourceOptions, WorldRecords, ids, terrain};
 use rayon::prelude::*;
-use sf_terrain::{LayerId, SourceMosaic, TerrainSource};
-use sf_vfs::{Vfs, VfsPath};
-use sf_world::{IndexParams, ModelInfo, Partition, PlacementFlags, WorldSource, build_index};
+use ol_terrain::{LayerId, SourceMosaic, TerrainSource};
+use ol_vfs::{Vfs, VfsPath};
+use ol_world::{IndexParams, ModelInfo, Partition, PlacementFlags, WorldSource, build_index};
 
 type Bounds = HashMap<String, ([f32; 3], [f32; 3], u64)>;
 
@@ -131,7 +131,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 dup += 1;
             }
             let back = p.transform.pos.to_f64();
-            let again = sf_coords::WorldPos::from_f64(back).to_f64();
+            let again = ol_coords::WorldPos::from_f64(back).to_f64();
             worst = worst.max((back - again).abs().max_element());
         }
     }
@@ -212,7 +212,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     terrain.tiles(&ext, &mut |info| tiles.push(info.id));
     let read: Vec<_> = tiles.iter().filter_map(|id| Some((*id, terrain.read(&ext, *id)?))).collect();
     let read_time = t.elapsed();
-    let mut layer_ids: HashMap<sf_records::RecordId, LayerId> = HashMap::new();
+    let mut layer_ids: HashMap<ol_records::RecordId, LayerId> = HashMap::new();
     let t = Instant::now();
     let mosaic = SourceMosaic::new(read, terrain::fill_height(), &mut |id| {
         let next = LayerId(u32::try_from(layer_ids.len()).unwrap());

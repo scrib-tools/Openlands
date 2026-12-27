@@ -8,9 +8,9 @@
 use std::collections::HashSet;
 
 use bevy::prelude::*;
-use sf_physics_bevy::sf_physics::{BodyId, PhysicsEvent};
-use sf_physics_bevy::{HeldPoses, ItemPivot, Physics, PhysicsEvents, PhysicsStreaming, PhysicsSystems};
-use sf_sky_bevy::lamp_cache::LampShadowMobility;
+use ol_physics_bevy::ol_physics::{BodyId, PhysicsEvent};
+use ol_physics_bevy::{HeldPoses, ItemPivot, Physics, PhysicsEvents, PhysicsStreaming, PhysicsSystems};
+use ol_sky_bevy::lamp_cache::LampShadowMobility;
 
 pub(crate) fn plugin(app: &mut App) {
     app.add_observer(pivot_rests).add_systems(FixedUpdate, follow_sleep.after(PhysicsSystems::Step));
@@ -77,11 +77,11 @@ mod tests {
     use std::time::Duration;
 
     use bevy::time::{TimePlugin, TimeUpdateStrategy};
-    use sf_coords::{WorldPos, WorldTransform};
-    use sf_physics_bevy::sf_physics::{BodyDesc, Layer, ShapeRef};
-    use sf_physics_bevy::{PhysicsFocus, PhysicsPlugin};
-    use sf_world::PlacementId;
-    use sf_world_bevy::ActiveWorldspace;
+    use ol_coords::{WorldPos, WorldTransform};
+    use ol_physics_bevy::ol_physics::{BodyDesc, Layer, ShapeRef};
+    use ol_physics_bevy::{PhysicsFocus, PhysicsPlugin};
+    use ol_world::PlacementId;
+    use ol_world_bevy::ActiveWorldspace;
 
     use super::*;
 

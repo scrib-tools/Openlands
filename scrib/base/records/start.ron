@@ -1,5 +1,5 @@
 // Where a new game begins (record kind `mw.start_place`). The game puts the player at the one with `new_game: true` (of
-// several, the last mod's); `bevyrrowind bake` can prepare the walking ground around each of them before the rest
+// several, the last mod's); `scrib bake` can prepare the walking ground around each of them before the rest
 // (`ai.nav.bake.start_first`).
 //
 // One more = one more `define`, here or in a mod's own file; a mod patches or deletes these by id.

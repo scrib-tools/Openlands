@@ -3,14 +3,14 @@
 
 use bevy_app::Last;
 use mw_boot_bevy::hot_reload::LiveRecords;
-use sf_console_bevy::sf_tunables_bevy::{SetBy, Tunables};
-use sf_combat::feel::{FLESH, HEAVY, LIGHT, MEDIUM, UNARMED};
-use sf_combat::{GuardResult, HitFeelTable, Tier};
-use sf_audio_bevy::PlaySound;
-use sf_character_bevy::Character;
-use sf_combat_bevy::{CombatData, Combatant, HitFeelCue, HitFeelSettings, HitLanded, HitMaterial};
-use sf_fx::{EffectDef, FxPlace, FxRequest, PlayFx};
-use sf_records::{RecordFormat, apply_record_file};
+use ol_console_bevy::ol_tunables_bevy::{SetBy, Tunables};
+use ol_combat::feel::{FLESH, HEAVY, LIGHT, MEDIUM, UNARMED};
+use ol_combat::{GuardResult, HitFeelTable, Tier};
+use ol_audio_bevy::PlaySound;
+use ol_character_bevy::Character;
+use ol_combat_bevy::{CombatData, Combatant, HitFeelCue, HitFeelSettings, HitLanded, HitMaterial};
+use ol_fx::{EffectDef, FxPlace, FxRequest, PlayFx};
+use ol_records::{RecordFormat, apply_record_file};
 
 use super::*;
 use crate::tests_npc::{Log, armed_with, creature, creature_asset, frames, strike, tap_f, wait_rig, walker};
@@ -22,11 +22,11 @@ struct Asked(Vec<PlayFx>);
 /// The shipped effects and rows with `text` on top, and the weapon records a guard is looked up in.
 pub(crate) fn records(text: &str) -> Arc<RecordDb> {
     let mut db = RecordDb::new();
-    sf_fx::register_kinds(&mut db).unwrap();
-    db.register_serde::<sf_combat::HitFeelRowDef>(sf_combat::HIT_FEEL_KIND).unwrap();
-    db.register_serde::<sf_combat::sounds::SurfaceSoundDef>(sf_combat::sounds::SURFACE_SOUND_KIND).unwrap();
-    db.register_serde::<sf_combat::sounds::WeaponSoundDef>(sf_combat::sounds::WEAPON_SOUND_KIND).unwrap();
-    sf_audio_bevy::sf_audio::register_kinds(&mut db).unwrap();
+    ol_fx::register_kinds(&mut db).unwrap();
+    db.register_serde::<ol_combat::HitFeelRowDef>(ol_combat::HIT_FEEL_KIND).unwrap();
+    db.register_serde::<ol_combat::sounds::SurfaceSoundDef>(ol_combat::sounds::SURFACE_SOUND_KIND).unwrap();
+    db.register_serde::<ol_combat::sounds::WeaponSoundDef>(ol_combat::sounds::WEAPON_SOUND_KIND).unwrap();
+    ol_audio_bevy::ol_audio::register_kinds(&mut db).unwrap();
     db.register::<tes3::esp::Weapon>("WEAP").unwrap();
     db.register::<tes3::esp::Creature>(mw_actors::CREATURE_KIND).unwrap();
     db.register::<tes3::esp::LeveledCreature>(mw_actors::LEVELED_CREATURE_KIND).unwrap();
@@ -80,7 +80,7 @@ fn blow(app: &mut App, hit: HitLanded, guard: GuardResult) -> Vec<String> {
 }
 
 fn made_of(app: &mut App, who: Entity, material: &str) {
-    app.world_mut().entity_mut(who).insert(HitMaterial { body: vec![sf_action::TagId::of(material)], guard: None });
+    app.world_mut().entity_mut(who).insert(HitMaterial { body: vec![ol_action::TagId::of(material)], guard: None });
 }
 
 /// A real swing, with hit feel on and off: one request a blow, at the contact, along attacker to defender.
@@ -103,7 +103,7 @@ fn feel_row_picks_the_effect() {
 /// `fx.hits.enabled` off: the blow lands and shows nothing; on again, the next one does.
 #[test]
 fn switched_off_a_blow_shows_nothing() {
-    use sf_console_bevy::sf_tunables_bevy::Value;
+    use ol_console_bevy::ol_tunables_bevy::Value;
     let (mut app, _, npc) = fight();
     for (on, n) in [(false, 0), (true, 1)] {
         set(&mut app, "fx.hits.enabled", Value::Bool(on));
@@ -115,7 +115,7 @@ fn switched_off_a_blow_shows_nothing() {
 }
 
 /// Sets a tunable as a mod or the console does.
-pub(crate) fn set(app: &mut App, name: &str, value: sf_console_bevy::sf_tunables_bevy::Value) {
+pub(crate) fn set(app: &mut App, name: &str, value: ol_console_bevy::ol_tunables_bevy::Value) {
     let mut t = app.world_mut().resource_mut::<Tunables>();
     let id = t.id(name).unwrap_or_else(|| panic!("{name} is registered"));
     t.set_by(id, value, SetBy::Console).unwrap();
@@ -124,7 +124,7 @@ pub(crate) fn set(app: &mut App, name: &str, value: sf_console_bevy::sf_tunables
 /// BG-415: the declared numbers and the switch of the hit feel reach the fight, and stay when the rows are read again.
 #[test]
 fn hit_feel_overrides_reach_the_cue() {
-    use sf_console_bevy::sf_tunables_bevy::Value;
+    use ol_console_bevy::ol_tunables_bevy::Value;
     #[derive(Resource, Default)]
     struct Cues(Vec<HitFeelCue>);
     let (mut app, _, npc) = fight();
@@ -170,10 +170,10 @@ fn guard_uses_its_material() {
 
 /// `npc`'s drawn body carries `items`, nothing was given: what dressing a record with its own loadout leaves on it.
 pub(crate) fn carries(app: &mut App, npc: Entity, items: &[&str]) {
-    use sf_character::{Hand, HeldItem};
-    let item = |id: &&str| HeldItem { item: RecordId::new(id), model: sf_vfs::VfsPath::new("a.nif").unwrap(), hand: Hand::Main, drawn: None, sheathed: None, light: None };
-    let props = items.iter().map(|i| sf_character_bevy::HeldProp::bare(item(i), Entity::PLACEHOLDER)).collect();
-    let mut held = sf_character_bevy::HeldProps::default();
+    use ol_character::{Hand, HeldItem};
+    let item = |id: &&str| HeldItem { item: RecordId::new(id), model: ol_vfs::VfsPath::new("a.nif").unwrap(), hand: Hand::Main, drawn: None, sheathed: None, light: None };
+    let props = items.iter().map(|i| ol_character_bevy::HeldProp::bare(item(i), Entity::PLACEHOLDER)).collect();
+    let mut held = ol_character_bevy::HeldProps::default();
     held.props = props;
     app.world_mut().entity_mut(npc).insert(held);
 }
@@ -221,20 +221,20 @@ struct Told {
     died: Vec<Entity>,
     health: f32,
     sounds: Vec<PlaySound>,
-    feel: Vec<sf_combat::HitFeel>,
+    feel: Vec<ol_combat::HitFeel>,
 }
 
 /// A swing at a body of the creature record `id`, a guarded blow, then swings until it is dead: the effects of the first two,
 /// and the rest.
 fn fight_a(id: &str) -> (Vec<String>, Told) {
     #[derive(Resource, Default)]
-    struct Heard(Vec<PlaySound>, Vec<sf_combat::HitFeel>);
+    struct Heard(Vec<PlaySound>, Vec<ol_combat::HitFeel>);
     let (mut app, _, npc) = fight();
     app.init_resource::<Heard>().add_systems(
         Last,
         |mut s: MessageReader<PlaySound>, mut c: MessageReader<HitFeelCue>, mut heard: ResMut<Heard>| {
             heard.0.extend(s.read().cloned());
-            heard.1.extend(c.read().map(|c| sf_combat::HitFeel { vfx: None, ..c.feel }));
+            heard.1.extend(c.read().map(|c| ol_combat::HitFeel { vfx: None, ..c.feel }));
         },
     );
     app.world_mut().entity_mut(npc).insert(Character::record(mw_actors::CREATURE_KIND, RecordId::new(id))).remove::<HitMaterial>();
@@ -297,13 +297,13 @@ fn shipped_rows_change_no_number() {
     let (table, plain) = (&app.world().resource::<CombatData>().movesets.feel, HitFeelTable::default());
     assert_ne!(*table, plain, "they are loaded");
     let db = records("[]");
-    for (_, row) in db.iter::<sf_combat::HitFeelRowDef>() {
+    for (_, row) in db.iter::<ol_combat::HitFeelRowDef>() {
         assert!(row.feel.vfx.as_deref().is_none_or(|v| db.get::<EffectDef>(&RecordId::new(v)).is_some()));
         for class in [LIGHT, MEDIUM, HEAVY, UNARMED] {
             for tier in [Tier::Additive, Tier::Small, Tier::Medium, Tier::Large, Tier::Knockdown, Tier::Death] {
-                for material in [FLESH, sf_action::TagId::of(&row.material)] {
+                for material in [FLESH, ol_action::TagId::of(&row.material)] {
                     let feel = table.feel(class, tier, material);
-                    assert_eq!(sf_combat::HitFeel { vfx: plain.builtin(class, tier).vfx, sound: plain.builtin(class, tier).sound, ..feel }, plain.feel(class, tier, material));
+                    assert_eq!(ol_combat::HitFeel { vfx: plain.builtin(class, tier).vfx, sound: plain.builtin(class, tier).sound, ..feel }, plain.feel(class, tier, material));
                 }
                 assert!((table.stop_s(class, tier) - plain.stop_s(class, tier)).abs() < 1e-9);
             }

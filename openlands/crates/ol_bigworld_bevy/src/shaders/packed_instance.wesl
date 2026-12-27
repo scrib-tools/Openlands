@@ -1,5 +1,5 @@
-// The 16-byte tree instance (`sf_bigworld::PackedInstance`): pure functions, no import and no binding, plain WGSL. The CPU
-// packs in f64 (`sf_bigworld/src/instance.rs` holds the format); `sf_bigworld_bevy/tests/canopy_twin.rs` compares the two
+// The 16-byte tree instance (`ol_bigworld::PackedInstance`): pure functions, no import and no binding, plain WGSL. The CPU
+// packs in f64 (`ol_bigworld/src/instance.rs` holds the format); `ol_bigworld_bevy/tests/canopy_twin.rs` compares the two
 // on a device. A change there is a change here.
 
 struct TreeInstance {

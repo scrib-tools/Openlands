@@ -19,8 +19,8 @@ use glam::Vec3;
 use mw_anim::{Animation, Group, Section};
 use mw_graphs::HUMANOID_SETS;
 use mw_install::MorrowindInstall;
-use sf_anim::{Clip, CookSettings, cook_clip};
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim::{Clip, CookSettings, cook_clip};
+use ol_vfs::{Vfs, VfsPath};
 
 /// Sections that make a group a weapon (or block) group.
 const WEAPON_SECTIONS: &[&str] = &["chop", "slash", "thrust", "shoot", "block"];

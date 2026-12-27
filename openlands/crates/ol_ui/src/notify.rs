@@ -2,7 +2,7 @@
 //! buttons, and timed toasts.
 //!
 //! Both are plain queues driven by the caller's clock, so their behaviour is
-//! testable without an engine; `sf_ui_bevy` draws them on the Modal and
+//! testable without an engine; `ol_ui_bevy` draws them on the Modal and
 //! Notification layers.
 //!
 //! - [`MessageBoxQueue`]: one box at a time, first in first out (a second

@@ -13,7 +13,7 @@
 // The cloud sits inside that fog column (WE12-FIX; UE5 Volumetric Cloud,
 // Hillaire 2016/2020): the fog is evaluated a second time to the cloud's
 // transmittance-weighted depth `tc`, which dims and lights the cloud; the
-// rest of the column only reaches the scene behind it (`sf_atmos::fog::
+// rest of the column only reaches the scene behind it (`ol_atmos::fog::
 // compose_fog_split`, the CPU twin). `clouds.cloud_fog == 0` (`--off cloudfog`)
 // is the old order: the whole column in front of the cloud, which hid the
 // deck from above behind the low fog under it.
@@ -92,12 +92,12 @@ fn composite(in: FullscreenVertexOutput) -> @location(0) vec4<f32> {
     // prefers texels cut at its own depth, else open ones behind the occlusion
     // test, else plain bilinear. Color and bank share the weights.
     //
-    // With `near_edges` (BG-291, `sf_atmos::cloud_edges`) a texel that holds a ridge and the sky has the
+    // With `near_edges` (BG-291, `ol_atmos::cloud_edges`) a texel that holds a ridge and the sky has the
     // clouds up to each: the ridge's pixels take the ones that stop at the ridge, so a low cloud in front
     // of it reaches its outline. Without: such a texel is the sky's alone, its clouds lie behind the
     // ridge, and the ridge's pixels there had none, in steps of a texel block.
     //
-    // The bank with `fog.bank_edges` (FOG-BANK, `sf_atmos::bank_edges`): each tap
+    // The bank with `fog.bank_edges` (FOG-BANK, `ol_atmos::bank_edges`): each tap
     // holds it at its trace window's nearest and furthest depth; the pixel blends
     // them by its own log-depth, and the taps weigh bilaterally by how far that
     // depth lies outside each tap's range (UE's and Nubis' min/max-depth upsample),
@@ -175,7 +175,7 @@ fn composite(in: FullscreenVertexOutput) -> @location(0) vec4<f32> {
     // Sky shafts on cloud pixels: the cloud's colour carries the haze in front of it unmasked
     // (`cloud_trace.wesl`: `aerial(dist).inscatter × opacity`), while `render_sky` masks the open
     // sky's; mask that haze's key-light single scattering with the pixel's sky-ray `V_atmo`, to the
-    // cloud's depth (`sf_atmos::sun_visibility::mask_cloud_front`, the twin). Before the fog, which
+    // cloud's depth (`ol_atmos::sun_visibility::mask_cloud_front`, the twin). Before the fog, which
     // lies in front of the masked colour.
     let opacity = 1.0 - acc.a;
     // The sun visibility of this pixel's own kind of ray (sky or geometry at its depth): the

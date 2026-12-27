@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use bevy_ecs::prelude::*;
 use mw_game_core::player::HOST_KEY;
 use mw_rpg_bevy::dialogue::Rpg;
-use sf_save_bevy::{SaveSection, sections};
+use ol_save_bevy::{SaveSection, sections};
 
 pub(crate) fn section() -> SaveSection {
     sections::quests(
@@ -24,11 +24,11 @@ mod tests {
 
     use bevy_app::App;
     use bevy_ecs::message::Messages;
-    use sf_records::{RecordDb, RecordId};
-    use sf_rpg::tracked::{PlayerQuests, TrackCommand};
-    use sf_rpg::{EntryDraft, GameTime, RpgCommand, StageFlags};
-    use sf_save_bevy::sf_save::SaveFile;
-    use sf_save_bevy::{LoadDone, LoadRequest, SaveConfig, SaveDone, SaveRequest, SaveSession, SfSavePlugin};
+    use ol_records::{RecordDb, RecordId};
+    use ol_rpg::tracked::{PlayerQuests, TrackCommand};
+    use ol_rpg::{EntryDraft, GameTime, RpgCommand, StageFlags};
+    use ol_save_bevy::ol_save::SaveFile;
+    use ol_save_bevy::{LoadDone, LoadRequest, SaveConfig, SaveDone, SaveRequest, SaveSession, OlSavePlugin};
     use tes3::esp::{Dialogue, DialogueInfo, DialogueType2, QuestState};
 
     use super::*;
@@ -44,9 +44,9 @@ mod tests {
         db.define(src, mw_records::keys::info(&dial, &name), name).unwrap();
         db.define(src, RecordId::new(KETTLE), dial).unwrap();
         let mut app = App::new();
-        app.add_plugins(SfSavePlugin { config: SaveConfig { root: root.to_owned(), background: false, ..Default::default() } });
+        app.add_plugins(OlSavePlugin { config: SaveConfig { root: root.to_owned(), background: false, ..Default::default() } });
         crate::register(&mut app);
-        app.insert_resource(Rpg::new(Arc::new(db)).unwrap()).init_resource::<sf_world_bevy::WorldOverlay>().init_resource::<sf_sky_bevy::GameClock>();
+        app.insert_resource(Rpg::new(Arc::new(db)).unwrap()).init_resource::<ol_world_bevy::WorldOverlay>().init_resource::<ol_sky_bevy::GameClock>();
         app
     }
 

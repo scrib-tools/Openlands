@@ -1,11 +1,11 @@
 //! Presentation helpers for the GPU side (surface-weather.md "GPU resources", W2), Bevy-free so
 //! they test in seconds: the toroidal cell window and its texels, the vertical shelter view and
 //! its redraw triggers, the noise atlas, and the debug views. Nothing here feeds gameplay
-//! (design rule 2): `sf_surface_bevy` uploads it.
+//! (design rule 2): `ol_surface_bevy` uploads it.
 
 use glam::camera::rh::{proj::directx::orthographic, view::look_to_mat4};
 use glam::{DVec3, IVec2, Mat4, UVec2, Vec3};
-use sf_weather::ClimateIx;
+use ol_weather::ClimateIx;
 
 use crate::{CellGrid, ClimateSurface, SurfaceState, Worldspace};
 
@@ -415,7 +415,7 @@ pub fn outer_uv_map(inner_clip: Mat4, inner_half_m: f32, outer_clip: Mat4, outer
 /// map, exposure 1 everywhere, nothing to know); `caster_reach_m`: how far shelter casters exist
 /// (the host's near-field handoff less its fade band: past it only far proxies stand, and they
 /// never cast). The terrain fades the raise to exactly 0 by this distance
-/// (`sf_terrain::cdlod::CdlodSettings::raise_fade_range`).
+/// (`ol_terrain::cdlod::CdlodSettings::raise_fade_range`).
 pub fn raise_reach_m(known_m: Option<f32>, caster_reach_m: f32) -> f32 {
     known_m.map_or(f32::INFINITY, |k| k.min(caster_reach_m))
 }
@@ -518,7 +518,7 @@ impl ShelterTrigger {
 // Exposure pack (SW-5/SW-6): the shelter result eased over time instead of swapped per redraw.
 //
 // Each shelter level (SW-5e: near and far) has one `Rgba16Float` pack in its map's texels
-// (`sf_surface_bevy` `exposure.rs` / `exposure.wgsl`): R and G the solid and leaf casters'
+// (`ol_surface_bevy` `exposure.rs` / `exposure.wgsl`): R and G the solid and leaf casters'
 // heights over the map centre (copied from the two depth maps), B the *lag* (eased exposure minus
 // the fresh one), A the fresh ground exposure (the layer's test for a receiver below every
 // caster), the level's own value: the band where it hands over to the next level out (or to open

@@ -11,9 +11,9 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use bevy_ecs::prelude::*;
-use sf_interaction::{InteractableDef, Links, Motion, Outcome, Outcomes, TagId};
-use sf_interaction::data::{Bindings, DataIssue, DefData, Layer, ObjectFacts, ResolvedDef, Vocabulary, compile, last_source, overlay, overlay_keyed, slot_keys};
-use sf_records::{RecordDb, RecordId};
+use ol_interaction::{InteractableDef, Links, Motion, Outcome, Outcomes, TagId};
+use ol_interaction::data::{Bindings, DataIssue, DefData, Layer, ObjectFacts, ResolvedDef, Vocabulary, compile, last_source, overlay, overlay_keyed, slot_keys};
+use ol_records::{RecordDb, RecordId};
 
 /// A rebuild changed the layers, bindings or vocabulary: hooks re-resolve their residents.
 #[derive(Message, Clone, Copy, Debug, Default, PartialEq, Eq)]

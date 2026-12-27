@@ -1,7 +1,7 @@
 //! Portal frames from door geometry (M8 preparation, Bevy-free).
 //!
 //! Spec: `docs/specs/world-adapter.md` ("Portal frames: feasibility").
-//! superfargoth's `LinkEnd { frame, extent }` wants a frame on the door
+//! openlands's `LinkEnd { frame, extent }` wants a frame on the door
 //! plane with +Z pointing into the end's worldspace, and the opening's
 //! width and height. Morrowind has no portal data, so this module derives
 //! them from each door's model bounds and its reference pose:
@@ -25,9 +25,9 @@
 use std::collections::HashMap;
 
 use glam::{Mat3, Quat, Vec2, Vec3};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_records::{RecordDb, RecordId, SourceId};
-use sf_world::{DoorLink, PlacementId};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_records::{RecordDb, RecordId, SourceId};
+use ol_world::{DoorLink, PlacementId};
 use tes3::esp::{Cell, Door};
 
 use crate::ids;
@@ -331,7 +331,7 @@ pub fn door_models(db: &RecordDb) -> HashMap<PlacementId, DoorModel> {
 /// them serially; the bake would use its cooked model bounds instead.
 #[allow(clippy::implicit_hasher)]
 pub fn load_bounds(
-    vfs: &sf_vfs::Vfs,
+    vfs: &ol_vfs::Vfs,
     models: &HashMap<PlacementId, DoorModel>,
 ) -> HashMap<String, ([f32; 3], [f32; 3])> {
     let mut paths: Vec<&str> = models.values().filter_map(|m| m.model.as_deref()).collect();
@@ -340,7 +340,7 @@ pub fn load_bounds(
     paths
         .into_iter()
         .filter_map(|p| {
-            let bytes = vfs.read(&sf_vfs::VfsPath::new(p).ok()?).ok()?;
+            let bytes = vfs.read(&ol_vfs::VfsPath::new(p).ok()?).ok()?;
             let model = mw_nif::load(&bytes).ok()?;
             Some((p.to_owned(), mw_nif::visible_bounds(&model)?))
         })
@@ -482,8 +482,8 @@ impl ModelTris {
     }
 
     /// The visible, unskinned meshes of a NIF.
-    pub fn load(vfs: &sf_vfs::Vfs, path: &str) -> Option<Self> {
-        let bytes = vfs.read(&sf_vfs::VfsPath::new(path).ok()?).ok()?;
+    pub fn load(vfs: &ol_vfs::Vfs, path: &str) -> Option<Self> {
+        let bytes = vfs.read(&ol_vfs::VfsPath::new(path).ok()?).ok()?;
         let model = mw_nif::load(&bytes).ok()?;
         let world = mw_nif::world_transforms(&model);
         let mut tris = Vec::new();
@@ -578,7 +578,7 @@ pub fn floor_offset(
 /// per-dimension minimum of the two openings, centered on each slab and
 /// standing on each floor. The crossing transform is rigid, so equal
 /// openings make each side's opening coincide with the other's exactly.
-pub fn common_opening(a: &mut sf_world::LinkEnd, b: &mut sf_world::LinkEnd, floor: [Option<f32>; 2]) {
+pub fn common_opening(a: &mut ol_world::LinkEnd, b: &mut ol_world::LinkEnd, floor: [Option<f32>; 2]) {
     for (end, dy) in [(&mut *a, floor[0]), (&mut *b, floor[1])] {
         if let Some(dy) = dy {
             end.frame.pos = end.frame.pos.offset(end.frame.rotation * Vec3::Y * dy);
@@ -610,10 +610,10 @@ mod tests {
         assert!(floor_offset(&frame, &[], |_| floor.clone()).is_none());
 
         // Two ends of different size: equal openings, grounded.
-        let end = |x: f32, extent: Vec2| sf_world::LinkEnd {
+        let end = |x: f32, extent: Vec2| ol_world::LinkEnd {
             frame: WorldTransform { pos: WorldPos::new(glam::IVec3::ZERO, Vec3::new(x, 0.0, 0.0)), ..frame },
             extent,
-            worldspace: sf_world::WorldspaceId::new(if x > 0.0 { "a" } else { "b" }),
+            worldspace: ol_world::WorldspaceId::new(if x > 0.0 { "a" } else { "b" }),
             arrival: frame,
             door: None,
         };
@@ -710,8 +710,8 @@ mod tests {
             Some(DOOR),
             Some(WorldPos::from_f64(glam::DVec3::new(100.0, 0.0, 53.0))),
         );
-        let end = |f: &DoorFrame| sf_world::LinkEnd {
-            worldspace: sf_world::WorldspaceId::new("x"),
+        let end = |f: &DoorFrame| ol_world::LinkEnd {
+            worldspace: ol_world::WorldspaceId::new("x"),
             frame: f.frame,
             arrival: f.frame,
             door: None,

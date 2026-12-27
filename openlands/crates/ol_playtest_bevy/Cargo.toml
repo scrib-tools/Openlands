@@ -1,5 +1,5 @@
 [package]
-name = "sf_playtest_bevy"
+name = "ol_playtest_bevy"
 description = "The test player in a running game (playtest.md): sees on the fixed tick what a person could see, gives a playthrough's verbs the player's hands, and logs hits, deaths and screens"
 version.workspace = true
 edition.workspace = true
@@ -29,25 +29,25 @@ glam.workspace = true
 log.workspace = true
 # The arguments of the verbs that live here.
 serde.workspace = true
-sf_action.workspace = true
-sf_action_bevy.workspace = true
+ol_action.workspace = true
+ol_action_bevy.workspace = true
 # From one playthrough to the next: the main menu, without a save.
-sf_app_bevy.workspace = true
-sf_camera.workspace = true
-sf_camera_bevy.workspace = true
-sf_combat.workspace = true
-sf_combat_bevy.workspace = true
+ol_app_bevy.workspace = true
+ol_camera.workspace = true
+ol_camera_bevy.workspace = true
+ol_combat.workspace = true
+ol_combat_bevy.workspace = true
 # The ground probe: nobody sees through a wall.
-sf_controller.workspace = true
-sf_coords.workspace = true
+ol_controller.workspace = true
+ol_coords.workspace = true
 # The stages of a frame, timed.
-sf_diag_bevy.workspace = true
-sf_playtest.workspace = true
-sf_save_bevy.workspace = true
+ol_diag_bevy.workspace = true
+ol_playtest.workspace = true
+ol_save_bevy.workspace = true
 # The screen stack, the keymap and the player's language; the HUD's prompt.
-sf_ui.workspace = true
-sf_ui_bevy.workspace = true
-sf_ui_screens.workspace = true
+ol_ui.workspace = true
+ol_ui_bevy.workspace = true
+ol_ui_screens.workspace = true
 workspace-hack.workspace = true
 
 [lints]

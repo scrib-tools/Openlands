@@ -2,8 +2,8 @@
 //! Made-up spells, vanilla GMSTs (`fSpellValueMult` 10), and even terms (the buying offer is the base price).
 
 use mw_stats::MwGmst;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::service::{EntryDetail, EntryId, EntryRefusal, EntryState, LabelRef, ServiceEffect};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::service::{EntryDetail, EntryId, EntryRefusal, EntryState, LabelRef, ServiceEffect};
 use tes3::esp::{Npc, Race, Spell, SpellType};
 
 use crate::{BarterTerms, PartyTerms, SpellSale, spell_effects_label, spell_entries, spell_purchase};

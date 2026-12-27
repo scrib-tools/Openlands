@@ -6,16 +6,16 @@ use std::time::Duration;
 use bevy::time::TimeUpdateStrategy;
 use mw_game_core::exterior::ExteriorCamera;
 use mw_player_bevy::aiming::PlayerAim;
-use sf_level::Level;
-use sf_scenekit_bevy::sf_scenekit::KitValue;
-use sf_scenekit_bevy::{ActiveKit, KitActions, KitToast, press};
-use sf_sky_bevy::{GameClock, SkyConfig};
-use sf_tunables_bevy::{Tunables, TunablesAppExt, TunablesPlugin};
-use sf_water::lens::{LensSettings, LensWetness};
-use sf_water_bevy::{WATER_LENS_RAIN, WaterLensSettings, WaterLensSky};
-use sf_weather_bevy::sf_precip_bevy::Precip;
-use sf_weather_bevy::{WeatherPlugin, WeatherSite, WeatherSystems, WorldWeatherMap};
-use sf_world_bevy::ActiveWorldspace;
+use ol_level::Level;
+use ol_scenekit_bevy::ol_scenekit::KitValue;
+use ol_scenekit_bevy::{ActiveKit, KitActions, KitToast, press};
+use ol_sky_bevy::{GameClock, SkyConfig};
+use ol_tunables_bevy::{Tunables, TunablesAppExt, TunablesPlugin};
+use ol_water::lens::{LensSettings, LensWetness};
+use ol_water_bevy::{WATER_LENS_RAIN, WaterLensSettings, WaterLensSky};
+use ol_weather_bevy::ol_precip_bevy::Precip;
+use ol_weather_bevy::{WeatherPlugin, WeatherSite, WeatherSystems, WorldWeatherMap};
+use ol_world_bevy::ActiveWorldspace;
 
 use super::weather_pick::{self, WeatherPick};
 use super::*;
@@ -48,9 +48,9 @@ fn stand() -> Rain {
         .insert_resource(GameClock::default())
         .init_resource::<WorldspaceRegistry>()
         .init_resource::<SkyConfig>()
-        .init_resource::<sf_sky_bevy::WeatherState>()
+        .init_resource::<ol_sky_bevy::WeatherState>()
         .init_resource::<Precip>()
-        .init_resource::<sf_terrain_bevy::TerrainOrigin>()
+        .init_resource::<ol_terrain_bevy::TerrainOrigin>()
         .init_resource::<KitToast>()
         .init_resource::<PlayerAim>()
         .init_resource::<WaterLensSettings>()
@@ -60,7 +60,7 @@ fn stand() -> Rain {
         .init_resource::<WeatherSite>()
         .add_systems(Update, crate::exterior::weather_site.before(WeatherSystems::Evaluate));
     let _on = app.add_tunable(&WATER_LENS_RAIN).bind_resource(|l: &mut WaterLensSettings, v| l.rain.enabled = v);
-    app.register_tunables(sf_water::lens_rain::TUNABLES);
+    app.register_tunables(ol_water::lens_rain::TUNABLES);
     weather_pick::add(&mut app, &ws, weather_pick::of_kit(&kit).expect("the panel has a weather row"));
     app.insert_resource(ActiveKit { scene: "level-screen-rain".into(), kit });
     crate::lens_rain::add(&mut app);
@@ -146,9 +146,9 @@ fn a_drizzle_and_an_aimed_bow_leave_the_screen_dry() {
     assert!(rain.after(5.0) <= 0.0, "a drizzle");
     rain.pick("Thunderstorm");
     assert!(rain.after(20.0) > 0.0);
-    rain.app.world_mut().resource_mut::<PlayerAim>().stage = sf_camera::AimStage::Aim;
+    rain.app.world_mut().resource_mut::<PlayerAim>().stage = ol_camera::AimStage::Aim;
     assert!(rain.after(2.0) <= 0.0, "gone while the bow is aimed");
-    rain.app.world_mut().resource_mut::<PlayerAim>().stage = sf_camera::AimStage::Off;
+    rain.app.world_mut().resource_mut::<PlayerAim>().stage = ol_camera::AimStage::Off;
     assert!(rain.after(20.0) > 0.0, "and back after it");
 }
 

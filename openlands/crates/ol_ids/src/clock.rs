@@ -1,10 +1,10 @@
 //! The world's one game clock (clock.md, ROADMAP 1.17): [`GameInstant`], an integer count of
 //! game milliseconds since the world's epoch (day 0, 00:00), and [`GameClock`], the host's
 //! value that advances it. Every other view of time derives from the instant and rounds down:
-//! the sky's fractional day ([`GameInstant::days`]), `sf_rpg::GameTime` minutes, `sf_effects`
+//! the sky's fractional day ([`GameInstant::days`]), `ol_rpg::GameTime` minutes, `ol_effects`
 //! `GameMinutes`, the AI tick's `now`, an adapter's calendar (`MWScript`'s `GameHour`...).
 //!
-//! Plain serde data (a Bevy `Resource` behind the `bevy` feature): the host owns the one value, saves it (`sf/clock`) and `sf_net`
+//! Plain serde data (a Bevy `Resource` behind the `bevy` feature): the host owns the one value, saves it (`sf/clock`) and `ol_net`
 //! replicates it (net.md "Net-ready rules" 1 and 4). Integer, so two machines given the same
 //! fixed ticks reach the same instant and a save round trip is exact.
 
@@ -20,7 +20,7 @@ pub const MS_PER_HOUR: u64 = 60 * MS_PER_MINUTE;
 /// [`MS_PER_HOUR`] as `f64` (exact).
 const MS_PER_HOUR_F64: f64 = 3_600_000.0;
 
-/// Game milliseconds in a day of `hours_per_day` hours (`sf_sky::Calendar`), at least 1.
+/// Game milliseconds in a day of `hours_per_day` hours (`ol_sky::Calendar`), at least 1.
 #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped to 1..")]
 pub fn day_ms(hours_per_day: f32) -> u64 {
     (f64::from(hours_per_day) * MS_PER_HOUR_F64).round().max(1.0) as u64

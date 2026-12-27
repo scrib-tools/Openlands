@@ -1,6 +1,6 @@
 #[cfg(feature = "raw_vulkan_init")]
 pub mod raw_vulkan_init;
-// superfargoth patch (own, M3 encode timers)
+// openlands patch (own, M3 encode timers)
 pub mod encode_timing;
 mod render_context;
 mod render_device;
@@ -95,7 +95,7 @@ pub fn render_system(
 
     world.run_schedule(RenderGraph);
 
-    // superfargoth patch (own, O12: one submit): the second submit only for what the main one does not hold
+    // openlands patch (own, O12: one submit): the second submit only for what the main one does not hold
     let readbacks_recorded = crate::gpu_readback::take_readbacks_recorded(world);
     if !readbacks_recorded || crate::view::screenshot::screenshot_wanted(world) {
         let render_device = world.resource::<RenderDevice>();
@@ -109,7 +109,7 @@ pub fn render_system(
             crate::gpu_readback::submit_readback_commands(world, &mut encoder);
         }
 
-        // superfargoth patch (own, M3 encode timers)
+        // openlands patch (own, M3 encode timers)
         let buffer = encoder.finish();
         let timer = encode_timing::start();
         render_queue.submit([buffer]);
@@ -168,7 +168,7 @@ wgpu_wrapper! {
     pub struct RenderAdapterInfo(AdapterInfo);
 }
 
-// superfargoth patch (own, CW-5b submit counters): inherent methods with `wgpu::Queue`'s names and signatures, so
+// openlands patch (own, CW-5b submit counters): inherent methods with `wgpu::Queue`'s names and signatures, so
 // every call through a `RenderQueue` (method syntax resolves them before `Deref`) is counted in
 // `encode_timing::QueueCounts` while the encode-timing hook is installed; then forwarded unchanged. Calls on a bare
 // `&wgpu::Queue` are not counted.

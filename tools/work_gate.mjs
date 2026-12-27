@@ -2,7 +2,7 @@
 // work_gate.mjs: refuses an agent brief that orders wide test runs, skips its system's wiki page or builds without a spec, and stops agents
 // and sessions whose context grows too long (owner 2026-12-09, 2026-12-20). Node >= 18, no dependencies.
 // The rule is CONTRIBUTING "Look first, then one review, then one wide test run"; the same limits hold for the commands
-// themselves in `bevyrrowind/tools/cargo_turn.sh` ("Wide test gate").
+// themselves in `scrib/tools/cargo_turn.sh` ("Wide test gate").
 //
 //   node tools/work_gate.mjs brief          Claude Code PreToolUse hook on Agent and SendMessage (stdin JSON)
 //   node tools/work_gate.mjs check <file>   what the gate says about a brief in a text file
@@ -78,7 +78,7 @@ export function tooWide(text) {
 }
 
 const NEGATED = /\b(not|never|no|don't|do not|without|outside|except)\b/i;
-/** A crate name without its `_bevy` / `_gpu` / `_fx` tail: `sf_water_fx_bevy` -> `sf_water`. */
+/** A crate name without its `_bevy` / `_gpu` / `_fx` tail: `ol_water_fx_bevy` -> `ol_water`. */
 const stem = (c) => c.toLowerCase().replace(/\*$/, '').replace(/(_(bevy|gpu|fx))+$/, '');
 
 /** Wiki pages per crate stem, read from the rows of `docs/SYSTEMS.md` (systems without a page are left out). */
@@ -89,7 +89,7 @@ export function wikiMap(systems) {
     const cells = row.split('|');
     const pages = [...(cells[2] ?? '').matchAll(/wiki\/[\w/-]+\/([\w-]+)\.md/g)].map((m) => m[1]);
     if (!pages.length) continue;
-    for (const m of (cells[5] ?? '').matchAll(/\b((?:sf|mw)_\w+)/g)) {
+    for (const m of (cells[5] ?? '').matchAll(/\b((?:ol|mw)_\w+)/g)) {
       const s = stem(m[1]);
       map.set(s, new Set([...(map.get(s) ?? []), ...pages]));
     }
@@ -100,7 +100,7 @@ export function wikiMap(systems) {
 /** The wiki pages this brief should name, or [] when it names one of them or no crate of a mapped system. */
 export function missingWiki(text, map) {
   const want = new Set();
-  for (const m of text.matchAll(/\b((?:sf|mw)_\w+\*?)/g)) {
+  for (const m of text.matchAll(/\b((?:ol|mw)_\w+\*?)/g)) {
     const before = text.slice(0, m.index).split(/[.;\n](?=\s|$)/).pop();
     if (NEGATED.test(before)) continue;
     for (const p of map.get(stem(m[1])) ?? []) want.add(p);

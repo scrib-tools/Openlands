@@ -22,17 +22,17 @@ import package::{
 import package::render::mesh_view_bindings::globals;
 import package::render::view_transformations::{position_world_to_ndc};
 import bevy_render::maths::{E, powsafe};
-import bevy_render::view::apply_hdr_ceiling; // superfargoth patch (bevyengine/bevy#26211)
+import bevy_render::view::apply_hdr_ceiling; // openlands patch (bevyengine/bevy#26211)
 
 @if(STANDARD_MATERIAL_SPECULAR_TRANSMISSION) import package::transmission;
 
 @if(IRRADIANCE_VOLUME) import package::light_probe::irradiance_volume;
-// superfargoth patch (own, GI)
-@if(SURFACE_WEATHER) import sf_surface_bevy::view::surface_sky_visibility; // superfargoth patch (own, SW)
+// openlands patch (own, GI)
+@if(SURFACE_WEATHER) import ol_surface_bevy::view::surface_sky_visibility; // openlands patch (own, SW)
 
 @if(GI_PROBES) import package::render::gi_probes;
-@if(STANDARD_MATERIAL_SHEEN) import package::render::pbr_sheen::{sheen_albedo, sheen_cover}; // superfargoth patch (own, PA-13: sheen)
-@if(STANDARD_MATERIAL_LIGHT_THROUGH) import package::render::pbr_through::{light_through, evenly_through}; // superfargoth patch (own, BG-634: light seen through)
+@if(STANDARD_MATERIAL_SHEEN) import package::render::pbr_sheen::{sheen_albedo, sheen_cover}; // openlands patch (own, PA-13: sheen)
+@if(STANDARD_MATERIAL_LIGHT_THROUGH) import package::render::pbr_through::{light_through, evenly_through}; // openlands patch (own, BG-634: light seen through)
 
 @if(MESHLET_MESH_MATERIAL_PASS) import package::meshlet::visibility_buffer_resolve::VertexOutput;
 @elif(PREPASS_PIPELINE) import package::prepass::io::VertexOutput;
@@ -292,7 +292,7 @@ fn calculate_F0(base_color: vec3<f32>, metallic: f32, reflectance: vec3<f32>) ->
     return mix(calculate_F0_dielectric(reflectance), base_color, metallic);
 }
 
-// superfargoth patch (own, SH-14 / Bend SSS contact shadows): single-fetch screen-space-clamped
+// openlands patch (own, SH-14 / Bend SSS contact shadows): single-fetch screen-space-clamped
 // contact shadow marcher replacing stock Bevy's dual-fetch fixed-world-length raymarch.
 // - 1 nearest depth fetch per step (half bandwidth vs linear+nearest; DLSS viewport-aware via RO-11).
 // - Screen-space clamped ray length (`min(world_len, max(0.03, view_dist * 0.05))`) + distance-aware
@@ -404,7 +404,7 @@ fn calculate_contact_shadow(
     return 1.0 - max_occlusion * dist_fade * grazing_fade;
 }
 
-// superfargoth patch (own, PA-7: specular anti-aliasing)
+// openlands patch (own, PA-7: specular anti-aliasing)
 /// `perceptual_roughness`, wider where the shading normal turns within the pixel: Tokuyoshi and Kaplanyan 2021, "Stable
 /// Geometric Specular Antialiasing with Projected-Space NDF Filtering" (JCGT 10/2), Listing 5. As the view's
 /// `SpecularAntialiasing` has it; off (0) it is the material's own, bit for bit.
@@ -437,7 +437,7 @@ fn apply_pbr_lighting(
 
     // calculate non-linear roughness from linear perceptualRoughness
     let metallic = in.material.metallic;
-    let perceptual_roughness = specular_antialiased_roughness(in.material.perceptual_roughness, in.N); // superfargoth patch (own, PA-7)
+    let perceptual_roughness = specular_antialiased_roughness(in.material.perceptual_roughness, in.N); // openlands patch (own, PA-7)
     let roughness = lighting::perceptualRoughnessToRoughness(perceptual_roughness);
     let ior = in.material.ior;
     let thickness = in.material.thickness;
@@ -469,7 +469,7 @@ fn apply_pbr_lighting(
     @if(STANDARD_MATERIAL_CLEARCOAT)
     let clearcoat_R = reflect(-in.V, clearcoat_N);
 
-    var diffuse_color = calculate_diffuse_color( // superfargoth patch (own, PA-13: sheen): `var`
+    var diffuse_color = calculate_diffuse_color( // openlands patch (own, PA-13: sheen): `var`
         output_color.rgb,
         metallic,
         specular_transmission,
@@ -504,7 +504,7 @@ fn apply_pbr_lighting(
     lighting_input.F0_dielectric = calculate_F0_dielectric(reflectance);
     lighting_input.F0_metallic = output_color.rgb;
     lighting_input.F_ab = F_ab;
-    // superfargoth patch (own, PA-13: sheen)
+    // openlands patch (own, PA-13: sheen)
     @if(STANDARD_MATERIAL_SHEEN)
     lighting_input.sheen = vec4(in.material.sheen_color * sheen_albedo(NdotV, in.material.sheen_roughness), in.material.sheen_roughness);
 @if(STANDARD_MATERIAL_CLEARCOAT) {
@@ -537,10 +537,10 @@ fn apply_pbr_lighting(
     transmissive_lighting_input.F0_dielectric = vec3(0.0);
     transmissive_lighting_input.F0_metallic = vec3(0.0);
     transmissive_lighting_input.F_ab = vec2(0.1);
-    // superfargoth patch (own, PA-13: sheen): none on the light that comes through.
+    // openlands patch (own, PA-13: sheen): none on the light that comes through.
     @if(STANDARD_MATERIAL_SHEEN)
     transmissive_lighting_input.sheen = vec4(0.0);
-    // superfargoth patch (own, BG-634: light seen through): a part of it straight on, a part in a glow. The light
+    // openlands patch (own, BG-634: light seen through): a part of it straight on, a part in a glow. The light
     // from all round comes out the same whatever way it took.
 @if(STANDARD_MATERIAL_LIGHT_THROUGH) {
     transmissive_lighting_input.through = light_through(
@@ -598,7 +598,7 @@ fn apply_pbr_lighting(
         @else   // LIGHTMAP
         let enable_diffuse = true;
 
-        // superfargoth patch (own: shadow early-out): light first, then fetch the shadow only where
+        // openlands patch (own: shadow early-out): light first, then fetch the shadow only where
         // it isn't multiplied by zero (out of range, facing away). Exact: no visible change.
         let light_contrib = lighting::point_light(light_id, &lighting_input, enable_diffuse, true);
         var shadow: f32 = 1.0;
@@ -609,7 +609,7 @@ fn apply_pbr_lighting(
         }
 
         @if(CONTACT_SHADOWS && DEPTH_PREPASS)
-        if contact_shadow_enabled && lit && (in.flags & MESH_FLAGS_SHADOW_RECEIVER_BIT) != 0u && shadow > 0.0 && // superfargoth patch (own: shadow early-out): `lit`
+        if contact_shadow_enabled && lit && (in.flags & MESH_FLAGS_SHADOW_RECEIVER_BIT) != 0u && shadow > 0.0 && // openlands patch (own: shadow early-out): `lit`
                 (view_bindings::clustered_lights.data[light_id].flags &
                     mesh_view_types::POINT_LIGHT_FLAGS_CONTACT_SHADOWS_ENABLED_BIT) != 0u {
             let to_light = view_bindings::clustered_lights.data[light_id].position_radius.xyz - in.world_position.xyz;
@@ -666,7 +666,7 @@ fn apply_pbr_lighting(
         @else   // LIGHTMAP
         let enable_diffuse = true;
 
-        // superfargoth patch (own: shadow early-out): as for point lights (also outside the cone).
+        // openlands patch (own: shadow early-out): as for point lights (also outside the cone).
         let light_contrib = lighting::spot_light(light_id, &lighting_input, enable_diffuse);
         var shadow: f32 = 1.0;
         let lit = any(light_contrib != vec3(0.0));
@@ -683,7 +683,7 @@ fn apply_pbr_lighting(
         }
 
         @if(CONTACT_SHADOWS && DEPTH_PREPASS)
-        if contact_shadow_enabled && lit && (in.flags & MESH_FLAGS_SHADOW_RECEIVER_BIT) != 0u && shadow > 0.0 && // superfargoth patch (own: shadow early-out): `lit`
+        if contact_shadow_enabled && lit && (in.flags & MESH_FLAGS_SHADOW_RECEIVER_BIT) != 0u && shadow > 0.0 && // openlands patch (own: shadow early-out): `lit`
                 (view_bindings::clustered_lights.data[light_id].flags &
                     mesh_view_types::POINT_LIGHT_FLAGS_CONTACT_SHADOWS_ENABLED_BIT) != 0u {
             let to_light = view_bindings::clustered_lights.data[light_id].position_radius.xyz - in.world_position.xyz;
@@ -748,7 +748,7 @@ fn apply_pbr_lighting(
         @else   // LIGHTMAP
         let enable_diffuse = true;
 
-        // superfargoth patch (own: sun shadow early-out): light first (N·L and the atmosphere
+        // openlands patch (own: sun shadow early-out): light first (N·L and the atmosphere
         // transmittance are exactly 0 on back faces and with the sun below the horizon), then fetch the
         // cascades and march the contact shadow only where the result isn't multiplied by zero. `lit` is
         // taken after the cascade debug overlay, which is never 0, so that view still fetches everywhere.
@@ -762,18 +762,18 @@ fn apply_pbr_lighting(
         if (lit && (in.flags & MESH_FLAGS_SHADOW_RECEIVER_BIT) != 0u
                 && (view_bindings::lights.directional_lights[i].flags & mesh_view_types::DIRECTIONAL_LIGHT_FLAGS_SHADOWS_ENABLED_BIT) != 0u) {
             shadow = shadows::fetch_directional_shadow(i, in.world_position, in.world_normal, view_z, in.frag_coord.xy);
-            // superfargoth patch (own, CW-8: directional shadow fade): the material's own term
+            // openlands patch (own, CW-8: directional shadow fade): the material's own term
             // (terrain far shadows) fades with the light's cascades (`fetch_directional_shadow`).
             shadow *= mix(1.0, in.directional_shadow_factor, view_bindings::lights.directional_lights[i].shadow_fade);
         }
 
         @if(CONTACT_SHADOWS && DEPTH_PREPASS)
-        if contact_shadow_enabled && lit && (in.flags & MESH_FLAGS_SHADOW_RECEIVER_BIT) != 0u && shadow > 0.0 && // superfargoth patch (own: sun shadow early-out): `lit`
-                view_bindings::lights.directional_lights[i].shadow_fade > 0.0 && // superfargoth patch (own, CW-8: directional shadow fade)
+        if contact_shadow_enabled && lit && (in.flags & MESH_FLAGS_SHADOW_RECEIVER_BIT) != 0u && shadow > 0.0 && // openlands patch (own: sun shadow early-out): `lit`
+                view_bindings::lights.directional_lights[i].shadow_fade > 0.0 && // openlands patch (own, CW-8: directional shadow fade)
                 (view_bindings::lights.directional_lights[i].flags &
                     mesh_view_types::DIRECTIONAL_LIGHT_FLAGS_CONTACT_SHADOWS_ENABLED_BIT) != 0u {
             let L = view_bindings::lights.directional_lights[i].direction_to_light;
-            // superfargoth patch (own, CW-8: directional shadow fade)
+            // openlands patch (own, CW-8: directional shadow fade)
             shadow *= mix(
                 1.0,
                 calculate_contact_shadow(
@@ -802,7 +802,7 @@ fn apply_pbr_lighting(
         // R = vec3<f32>(0.0) // doesn't really matter
         // F_ab = vec2<f32>(0.1)
         // F0 = vec3<f32>(0.0)
-        // superfargoth patch (own: sun shadow early-out): the transmitted lobe shades with -N, so it
+        // openlands patch (own: sun shadow early-out): the transmitted lobe shades with -N, so it
         // gets its own gate (a leaf's sunlit side skips it, its shaded side fetches it).
         let transmitted_light_contrib =
             lighting::directional_light(i, &transmissive_lighting_input, enable_diffuse);
@@ -811,7 +811,7 @@ fn apply_pbr_lighting(
         if (transmitted_lit && (in.flags & (MESH_FLAGS_SHADOW_RECEIVER_BIT | MESH_FLAGS_TRANSMITTED_SHADOW_RECEIVER_BIT)) == (MESH_FLAGS_SHADOW_RECEIVER_BIT | MESH_FLAGS_TRANSMITTED_SHADOW_RECEIVER_BIT)
                 && (view_bindings::lights.directional_lights[i].flags & mesh_view_types::DIRECTIONAL_LIGHT_FLAGS_SHADOWS_ENABLED_BIT) != 0u) {
             transmitted_shadow = shadows::fetch_directional_shadow(i, diffuse_transmissive_lobe_world_position, -in.world_normal, view_z, in.frag_coord.xy);
-            // superfargoth patch (own, CW-8: directional shadow fade): the material's own term shades the light through
+            // openlands patch (own, CW-8: directional shadow fade): the material's own term shades the light through
             // it too (tree pictures).
             transmitted_shadow *= mix(1.0, in.directional_shadow_factor, view_bindings::lights.directional_lights[i].shadow_fade);
         }
@@ -821,7 +821,7 @@ fn apply_pbr_lighting(
     }
 
 @if(AREA_LIGHT_LUTS) {
-    // superfargoth patch (own, BG-634: light seen through): no glow of these, all of it evenly.
+    // openlands patch (own, BG-634: light seen through): no glow of these, all of it evenly.
     @if(STANDARD_MATERIAL_DIFFUSE_TRANSMISSION && STANDARD_MATERIAL_LIGHT_THROUGH)
     transmissive_lighting_input.diffuse_color = diffuse_transmissive_color;
 
@@ -853,14 +853,14 @@ fn apply_pbr_lighting(
     }
 }
 
-    // superfargoth patch (own, PA-13: sheen): under the light from all round the fuzz is one more matt
+    // openlands patch (own, PA-13: sheen): under the light from all round the fuzz is one more matt
     // colour, over what it leaves of the cloth's. The lights above have had theirs, by its own lobe.
 @if(STANDARD_MATERIAL_SHEEN) {
     diffuse_color = diffuse_color * (1.0 - sheen_cover(lighting_input.sheen.rgb)) + lighting_input.sheen.rgb;
     lighting_input.diffuse_color = diffuse_color;
 }
 
-    // superfargoth patch (own, SW): the share of the sky's light that reaches this point (sky
+    // openlands patch (own, SW): the share of the sky's light that reaches this point (sky
     // visibility, gi.md O1). It scales the environment map and the flat ambient, never direct
     // lights, probes or volumes. From `frag_coord`: materials may move `world_position`.
     var sky_visibility = 1.0;
@@ -901,7 +901,7 @@ fn apply_pbr_lighting(
     found_diffuse_indirect = true;
 }
 
-    // superfargoth patch (own, GI): DDGI probes replace the irradiance volume and the
+    // openlands patch (own, GI): DDGI probes replace the irradiance volume and the
     // environment map's diffuse inside their box (the env map keeps the specular). They also
     // scale the flat ambient light there (the volume's ambient scale, 0: replaced), as DDGI and
     // Lumen integrations drop the flat ambient where probes cover the scene.
@@ -933,7 +933,7 @@ fn apply_pbr_lighting(
     // will accumulate the specular part (including the environment map fallback
     // if SSR misses).
     @if(SCREEN_SPACE_REFLECTIONS)
-    // superfargoth patch (own, PA-7): the material's own roughness, as the reflection pass reads it.
+    // openlands patch (own, PA-7): the material's own roughness, as the reflection pass reads it.
     let use_ssr = in.material.perceptual_roughness <= view_bindings::ssr_settings.max_perceptual_roughness
         && in.material.perceptual_roughness >= view_bindings::ssr_settings.min_perceptual_roughness;
     @else   // SCREEN_SPACE_REFLECTIONS
@@ -1035,7 +1035,7 @@ fn apply_pbr_lighting(
 
 }
 
-    // superfargoth patch (bevyengine/bevy#26211): HDR ceiling, here and on the total below.
+    // openlands patch (bevyengine/bevy#26211): HDR ceiling, here and on the total below.
     // Emission is capped before alpha scales it, so a premultiplied layer stays under the ceiling
     // when alpha-blended over others.
     var emissive_light =
@@ -1213,7 +1213,7 @@ fn main_pass_post_lighting_processing(
             view_bindings::view.world_position.xyz,
             pbr_input.frag_coord.xy,
         );
-        // superfargoth patch (bevyengine/bevy#26211)
+        // openlands patch (bevyengine/bevy#26211)
         // Fog adds exposed light scattered from directional lights.
         output_color = vec4(apply_hdr_ceiling(output_color.rgb), output_color.a);
     }

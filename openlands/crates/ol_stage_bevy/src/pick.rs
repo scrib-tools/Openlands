@@ -4,7 +4,7 @@
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
 use bevy_math::{Rect, UVec2, Vec2, Vec3};
-use sf_character_bevy::{PosedBody, RecordId, StagePicks};
+use ol_character_bevy::{PosedBody, RecordId, StagePicks};
 
 use crate::shot::StageLens;
 use crate::stage::{NEAR, StagePicture, StageView};

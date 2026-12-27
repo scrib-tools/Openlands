@@ -4,8 +4,8 @@ Status: **C1 built 2026-11-11** (the Bevy-free core); **C2 built 2026-11-11** (t
 obvious fix, needed for multiplayer"). The earlier long draft (5 slices, owner questions) is on
 `origin/backup/mechanics-wip-2026-11-09`; this page supersedes it and answers its questions.
 
-**Problem.** Three unconverted clocks: `sf_sky::SkyClock` (f64 days, saved `sf/clock`, advanced from frame
-time), `sf_rpg::GameTime` (minutes; AI, journal, purses) and `sf_effects::GameMinutes`; plus the game's
+**Problem.** Three unconverted clocks: `ol_sky::SkyClock` (f64 days, saved `sf/clock`, advanced from frame
+time), `ol_rpg::GameTime` (minutes; AI, journal, purses) and `ol_effects::GameMinutes`; plus the game's
 `MWScript` globals (`GameHour`, `DaysPassed`, `Day`, `Month`, `Year`), which only rest/train moves. AI timers,
 power recharges and purse restocks never advance in play; the dialogue host stamps `GameTime::default()`.
 
@@ -14,11 +14,11 @@ day/month/year + `Timescale`, mirrors them into the globals, `getTimeStamp()` = 
 `core.getGameTime()` = game seconds. Skyrim: the `GameHour`/`GameDaysPassed` globals. Networked engines
 (Source, Overwatch): the integer tick is authoritative, wall-clock views derive. Bevy has `Time<Virtual>`
 (pause, speed) and `Time<Fixed>` but no game calendar or saveable integer instant; `chrono`/`time` model
-Earth. So: one integer instant, every view derived (`sf_ids`, ~150 lines, no new crate).
+Earth. So: one integer instant, every view derived (`ol_ids`, ~150 lines, no new crate).
 
 **Design.**
-- **Value:** `sf_ids::GameInstant(u64)`, game **milliseconds** since the epoch (day 0, 00:00): ms keeps the
-  sun smooth at any scale with no interpolation. `sf_ids::GameClock { now, time_scale, paused }`: serde
+- **Value:** `ol_ids::GameInstant(u64)`, game **milliseconds** since the epoch (day 0, 00:00): ms keeps the
+  sun smooth at any scale with no interpolation. `ol_ids::GameClock { now, time_scale, paused }`: serde
   carries `now` + `time_scale` (saved, replicated); `paused` (dev freeze: screenshot, bench, live A/B) and a
   sub-ms carry are host session state. Host-owned; clients receive it, never set it (rest/wait are commands).
 - **Advance:** `GameClock::advance(Time<Fixed>::delta())` once per fixed tick (net rule 1), exact integer ms +
@@ -28,8 +28,8 @@ Earth. So: one integer instant, every view derived (`sf_ids`, ~150 lines, no new
 - **Scale:** game seconds per real second, `f32`, framework default 30; the adapter sets it from content
   (Morrowind's `Timescale` global).
 - **Views (all round down):** sky `days(day_ms(calendar.hours_per_day))` (f64, exact to the ms; `SkyClock`
-  becomes this view, its `time_scale`/`paused`/`advance` go); `sf_rpg::GameTime::from(instant)` (1,440-minute
-  bookkeeping days; AI `now`, journal, purses); `sf_effects::GameMinutes::from(instant)`; `EffectClock` fed
+  becomes this view, its `time_scale`/`paused`/`advance` go); `ol_rpg::GameTime::from(instant)` (1,440-minute
+  bookkeeping days; AI `now`, journal, purses); `ol_effects::GameMinutes::from(instant)`; `EffectClock` fed
   from it; Lua `core.game_time()` = hours. A reading never runs ahead of the clock, so a load can't freeze
   stack timers (ai-as-built "AI5 Clock").
 - **Game calendar (adapter):** the `MWScript` globals are written from the instant every tick:
@@ -41,26 +41,26 @@ Earth. So: one integer instant, every view derived (`sf_ids`, ~150 lines, no new
   migrates `now = GameInstant::from_days(days, 86 400 000)` (24 h days: the only calendar with old saves),
   `paused` dropped. Order 200 stays before `sf/ai`, `sf/services` and effects, which hold timers against it.
 
-**Slices.** C1 (done): `sf_ids::clock` + `GameTime`/`GameMinutes` from the instant, AI's minute conversion
+**Slices.** C1 (done): `ol_ids::clock` + `GameTime`/`GameMinutes` from the instant, AI's minute conversion
 deduplicated, exact tests (conversion, rounding, round trip, fixed-tick carry, an AI timer across a load).
-C2: the Bevy resource (`sf_ids` `bevy` feature, the `sf_vfs` precedent), `FixedUpdate` advance, sky/weather/
+C2: the Bevy resource (`ol_ids` `bevy` feature, the `ol_vfs` precedent), `FixedUpdate` advance, sky/weather/
 held lights/scripts read it, `sf/clock` v2 + v1 migration test (old goldens load), dialogue/journal/effects/
 purses stamp from it. C3: see "Calendar (C3)" below (slices C3a-c).
 
-**C2 as built.** `GameClock` is a `Resource` behind `sf_ids`'s `bevy` feature, re-exported (with `GameInstant`,
-`sf_ids`) by `sf_sky_bevy`, whose `SkyPlugin` inserts `SkyPlugin::clock` when absent and advances it in
+**C2 as built.** `GameClock` is a `Resource` behind `ol_ids`'s `bevy` feature, re-exported (with `GameInstant`,
+`ol_ids`) by `ol_sky_bevy`, whose `SkyPlugin` inserts `SkyPlugin::clock` when absent and advances it in
 `FixedUpdate` (`SkySystems::Clock`); the sky builds `SkyClock { days }` per frame (`SkyConfig::sky_clock`).
 Weather and surface step on `GameInstant::hours()`; the save menu, held lights, devtools and Lua read views.
 `mw_rpg_bevy`: `services::sync_clock` copies the instant into `Rpg` before the dialogue host, so
 `Rpg::game_time()` (purses, journal stamps) is the clock (the `MWScript` globals only without one);
 `effects::feed_clock` reads the clock after it advanced; services' passed hours `skip`. A load keeps the
 session's `paused`. Goldens: `clock-v2.sfsave` is current, the five older goldens load through the v1 step.
-No AI tick reads game time in the game yet (sf_ai_bevy has none), so AI timers have no live consumer.
+No AI tick reads game time in the game yet (ol_ai_bevy has none), so AI timers have no live consumer.
 
 ## Calendar (C3)
 
 Owner 2026-11-17: a **generic game calendar** in the framework (a game may have a weird one; Morrowind's must fit).
-Today `sf_sky::Calendar` has only `hours_per_day` + `days_per_year` (the game never sets the year: the sky uses
+Today `ol_sky::Calendar` has only `hours_per_day` + `days_per_year` (the game never sets the year: the sky uses
 365.2422), the month table and OpenMW's roll sit in `mw_rpg::training` (`days_per_month`, `advance_calendar`), there
 are no weekdays and the epoch is implicit. NS-3 (moons) needs OpenMW's "days since epoch".
 
@@ -81,7 +81,7 @@ was unreachable), unverified.
 | Ours | one record: hours/day, months (out-of-week festival days), optional leap rule, weekdays, eras, seasons, epoch; the instant stays the only state | yes, any length, optional | optional | the record |
 
 **Design.**
-- **Record** `sf.calendar` (`register_serde`, the `sf_ai::htn::register_kinds` pattern; RON in a mod via `sf_mods`;
+- **Record** `sf.calendar` (`register_serde`, the `ol_ai::htn::register_kinds` pattern; RON in a mod via `ol_mods`;
   id `main`, a later definition replaces it, so a mod can change the calendar):
   ```
   Calendar { hours_per_day: f32 (24),
@@ -99,15 +99,15 @@ was unreachable), unverified.
   The year is absolute; `eras` name spans of it (the era holding a year is the last with `start_year <= year`,
   `year_of_era = year - start_year + 1`), so an era change is data, not a reset of the count. `epoch.weekday` is
   `None` when the content doesn't know it (then no date has a weekday). **Generic by construction:** nothing in
-  `sf_calendar` names a game; every game's calendar is a record (the framework default is a plain 12-month,
+  `ol_calendar` names a game; every game's calendar is a record (the framework default is a plain 12-month,
   365-day, 7-day-week calendar, epoch year 1, used only when no content defines `main`).
   Non-goals: hours of other than 60 minutes of 60 s (the instant is ms; a game renames units in its UI), several
   calendars at once (a culture's second calendar is a second record a UI may read, never the clock's), instants
   before the epoch (`GameInstant` is unsigned: pick an epoch at or before the earliest date play needs).
-- **Where:** new Bevy-free crate `sf_calendar` (serde, `sf_ids`, `sf_records` for the kind; cold in seconds, in
-  hakari `final-excludes`), not `sf_ids`: it holds strings and records, `sf_ids` stays ids + the integer clock. The
+- **Where:** new Bevy-free crate `ol_calendar` (serde, `ol_ids`, `ol_records` for the kind; cold in seconds, in
+  hakari `final-excludes`), not `ol_ids`: it holds strings and records, `ol_ids` stays ids + the integer clock. The
   sky and the game depend on it (wide, shallow). `CalendarView` is a `Resource` behind a `bevy` feature like
-  `GameClock`, inserted by `sf_sky_bevy`'s plugin; no `_bevy` crate.
+  `GameClock`, inserted by `ol_sky_bevy`'s plugin; no `_bevy` crate.
 - **Functions** (`CalendarView::new(&Calendar) -> Result` validates: >= 1 month, days >= 1, hours > 0, epoch date
   exists, weekday < weekdays, eras sorted, season dates exist): `date(instant) -> Date { year, era: Option<usize>,
   year_of_era, month (0-based), day (1-based), day_of_year (0-based), weekday: Option<u32>, season: Option<usize>,
@@ -118,15 +118,15 @@ was unreachable), unverified.
   the closed-form count of `in_week` days (per year and leap, same as the day count), O(1) in the instant.
   `format(&Date, pattern)` with `{d} {dd} {month} {m} {year} {yoe} {era} {weekday} {season} {hh}:{mm}` (a missing
   name renders empty); the game picks the pattern (UI, save menu), names come from the record (l10n keys later).
-  **C3a-1 as built (2026-11-23, `superfargoth/crates/sf_calendar`, 10 tests):** `Date`/`DateTime` also carry `ms`
+  **C3a-1 as built (2026-11-23, `openlands/crates/ol_calendar`, 10 tests):** `Date`/`DateTime` also carry `ms`
   (exact round trip); `instant_at` returns `Option` (dates before the epoch or that don't exist); a month may have
   `days: 0` with `leap_days > 0` (a leap-only day); `skip_every`/`restore_every` 0 = none; seasons must be listed in
   year order; extra errors `LeapEvery`, `YearTooLong`, `EpochOutOfWeek`, `StartHour`, `SeasonsUnsorted`; the year
   estimate corrects by a short loop. `main_calendar(&RecordDb)` returns `main` or the default; plus `days_in_month`,
   `is_leap`, `day_ms`.
-- **Sky in C3:** only the year length and day length come from the view: `sf_sky::Calendar` stays the sky's small
+- **Sky in C3:** only the year length and day length come from the view: `ol_sky::Calendar` stays the sky's small
   `Copy` value, built from the `CalendarView` resource whenever it changes (the view is the one source; adapters stop
-  setting it by hand; **C3a-2 as built 2026-11-23:** `sf_calendar` `bevy` feature = `Resource`, `SkyPlugin` inits
+  setting it by hand; **C3a-2 as built 2026-11-23:** `ol_calendar` `bevy` feature = `Resource`, `SkyPlugin` inits
   the default view, `sync_calendar` in `SkySystems::Clock` writes `SkyConfig` only on a difference). The sun's season phase stays
   `days since epoch - Orbit::spring_equinox_day` (no look change at today's dev starts, `--day 172`). Seasons that
   follow the calendar's months (equinox placed by date) move the sun of every dev start: its own later slice with an
@@ -140,8 +140,8 @@ was unreachable), unverified.
   OpenMW's semantics: `GameHour` = hour of day, `Day/Month/Year` = the view's date (equal to `advance_calendar`'s roll),
   `DaysPassed` = start global + `days_since_epoch`. The month table and `advance_calendar` leave `training.rs`; the
   save menu's copy goes.
-- **C3b-1 as built (2026-11-23):** the record is builtin-mod data, `bevyrrowind/base/records/calendar.ron`
-  (first in `bevyrrowind/base/records/`; `sf_calendar::register_kinds` in `MwAdapter::register_kinds` and `base_record_db`), so any
+- **C3b-1 as built (2026-11-23):** the record is builtin-mod data, `scrib/base/records/calendar.ron`
+  (first in `scrib/base/records/`; `ol_calendar::register_kinds` in `MwAdapter::register_kinds` and `base_record_db`), so any
   mod replaces it. `mw_rpg::calendar::globals(view, instant, start_days_passed)` returns the five globals
   (`training::Calendar`); `DaysPassed` starts at Morrowind.esm's 1. Tests: 60 month edges over 428-432 round trip,
   1000 SplitMix64 advances (whole quarter hours) equal `advance_calendar` exactly.
@@ -158,7 +158,7 @@ was unreachable), unverified.
   `Year` as written; `DaysPassed` keeps the clock and shifts the start offset; date writes leave `DaysPassed` (not time
   passing). A date before the epoch clamps to the epoch day. `sync_clock` detects writes against the last values it wrote.
 - **C3c-2/3 as built (2026-11-23):** console `day` (date + day count), `day +n`/`-n` (whole days, keeps the hour, clamps
-  at the epoch), `day N`; BRP `bevyrrowind/set` `days`, `status` `date` (`mw_devtools_bevy` `console.rs`, `remote.rs`).
+  at the epoch), `day N`; BRP `scrib/set` `days`, `status` `date` (`mw_devtools_bevy` `console.rs`, `remote.rs`).
   The save menu's "Day 24 - 16 Last Seed 7 p.m." reads the view (`mw_saves_bevy` `menu.rs`; its month table is gone;
   localized `mw-month-{n}` names win, else the record's; game days round to the nearest ms). C3 is complete.
 - **Saves:** only the instant (`sf/clock`), unchanged, no migration. The calendar is content, identical on host and
@@ -174,16 +174,16 @@ wrap at year end. Epoch weekday: day 0 = `epoch.weekday`, +1 day increments and 
 Validation rejects each malformed record. Sky `hours_per_day`/`days_per_year` equal the view's.
 
 **Slices** (one deliverable each).
-- **C3a-1** framework crate: `sf_calendar` (record, view, format, framework tests). Files:
-  `superfargoth/crates/sf_calendar/*`, root `Cargo.toml`, hakari.
-- **C3a-2** sky: `sf_sky::Calendar` built from the view (Morrowind's year becomes 365, seasons shift 0.07%: ledger
-  line), `sf_sky_bevy` resource + `register_kinds`. Files: `sf_sky/src/clock.rs`, `sf_sky_bevy` plugin.
-- **C3b-1** Morrowind record: `bevyrrowind/crates/mw_rpg/src/calendar.rs` (the `main` record + OpenMW globals from a
+- **C3a-1** framework crate: `ol_calendar` (record, view, format, framework tests). Files:
+  `openlands/crates/ol_calendar/*`, root `Cargo.toml`, hakari.
+- **C3a-2** sky: `ol_sky::Calendar` built from the view (Morrowind's year becomes 365, seasons shift 0.07%: ledger
+  line), `ol_sky_bevy` resource + `register_kinds`. Files: `ol_sky/src/clock.rs`, `ol_sky_bevy` plugin.
+- **C3b-1** Morrowind record: `scrib/crates/mw_rpg/src/calendar.rs` (the `main` record + OpenMW globals from a
   date) + the agreement test against `advance_calendar`.
 - **C3b-2** globals written from the view in `mw_rpg_bevy/src/dialogue/services.rs` (`sync_clock`); the table leaves
   `training.rs`; NS-3 moons read `days_since_epoch`.
 - **C3c** two-way: `set GameHour` = clock jump (OpenMW `setHour`: clamp < 0, may roll days), script writes to
-  `Day/Month/Year` shift the date, dev `day +n` console/BRP command (`bevyrrowind/set`, keeps the hour), save-menu
+  `Day/Month/Year` shift the date, dev `day +n` console/BRP command (`scrib/set`, keeps the hour), save-menu
   date from `CalendarView::format`. Files: `mw_rpg_bevy`, `mw_devtools_bevy/src/remote.rs`, `mw_exterior_bevy/src/pause_menu.rs`.
 
 **Owner decisions (2026-11-17).** Weekday display is a mod, not the game: the record carries weekday names (and the

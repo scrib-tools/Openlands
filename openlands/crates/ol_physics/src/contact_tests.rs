@@ -2,8 +2,8 @@
 //! speed, resting and rolling contacts stay silent, sliding reports its speed.
 
 use glam::{Affine3A, IVec3, Vec3};
-use sf_controller::{CollisionBuilder, ProbeQuery};
-use sf_coords::WorldPos;
+use ol_controller::{CollisionBuilder, ProbeQuery};
+use ol_coords::WorldPos;
 
 use crate::tests::{at, ground};
 use crate::{BodyDesc, BodyId, BodyKind, Layer, PhysicsEvent, PhysicsParams, PhysicsWorld, ShapeRef, SurfaceId, MeshShape};

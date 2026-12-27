@@ -6,7 +6,7 @@
 //! [`SAMPLE_S`] at least, as a wading foot's are ([`crate::WadingLimb`]).
 
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 use crate::wade::{PUT_MPS, SAMPLE_S, step_at};
 use crate::water::above_0;

@@ -4,8 +4,8 @@
 //! ledge, a pit or water that is too deep ends it: whoever stands there can also walk back.
 
 use bevy_math::{Quat, Vec3};
-use sf_controller::{GroundProbe, ProbeQuery, forward};
-use sf_coords::WorldPos;
+use ol_controller::{GroundProbe, ProbeQuery, forward};
+use ol_coords::WorldPos;
 
 /// The room and the way somebody needs, metres.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -69,7 +69,7 @@ fn stride_to(probe: &impl GroundProbe, at: WorldPos, to: Vec3, stride: f32, room
 
 #[cfg(test)]
 mod tests {
-    use sf_controller::{GroundHit, SurfaceId};
+    use ol_controller::{GroundHit, SurfaceId};
 
     use super::*;
 

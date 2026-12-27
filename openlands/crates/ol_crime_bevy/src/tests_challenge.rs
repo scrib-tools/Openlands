@@ -5,14 +5,14 @@
 use std::sync::Arc;
 
 use bevy_app::{App, FixedUpdate};
-use sf_crime::challenge::{
+use ol_crime::challenge::{
     ChallengeCatalog, ChallengeEnd, ChallengeEvent, ChallengeInput, ChallengeKindDef, ChallengeSlotDef, ChallengeSolver,
     ChallengeStart, ParamDef, Params, SLOT_PICK, SolverState,
 };
-use sf_crime::{AttemptKind, LockOutcome, StatId, StatView, Tool};
-use sf_ids::PlayerId;
-use sf_tunables::{Def, SetBy, Value};
-use sf_tunables_bevy::Tunables;
+use ol_crime::{AttemptKind, LockOutcome, StatId, StatView, Tool};
+use ol_ids::PlayerId;
+use ol_tunables::{Def, SetBy, Value};
+use ol_tunables_bevy::Tunables;
 
 use super::tests_host::{CHEST, DOOR, STRONGBOX, app, law, p1, rid, tick};
 use super::*;

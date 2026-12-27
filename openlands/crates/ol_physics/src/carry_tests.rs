@@ -3,7 +3,7 @@
 #![allow(clippy::cast_precision_loss, clippy::cast_possible_truncation, clippy::many_single_char_names)]
 
 use glam::{IVec3, Quat, Vec3};
-use sf_coords::{WorldPos, WorldTransform};
+use ol_coords::{WorldPos, WorldTransform};
 
 use crate::tests::{at, ground};
 use crate::{BodyDesc, BodyId, BodyKind, CarryEnd, Carrier, GrabMode, GrabResult, HolderLimits, Layer, PhysicsParams, PhysicsWorld, ShapeRef};

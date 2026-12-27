@@ -1,8 +1,8 @@
 //! The live tunables reach the combat plugins' resources (`tuning`).
 
 use bevy_app::App;
-use sf_combat::sf_tunables::AnyDef;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesAppExt, TunablesPlugin};
+use ol_combat::ol_tunables::AnyDef;
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesAppExt, TunablesPlugin};
 
 use crate::npc::NpcTuning;
 use crate::settings::CombatDifficulty;
@@ -32,7 +32,7 @@ fn set(app: &mut App, name: &str, value: &str) {
 
 #[test]
 fn each_tuned_resource_follows_the_store_in_the_same_frame() {
-    let mut app = app(sf_combat::ALL_TUNABLES);
+    let mut app = app(ol_combat::ALL_TUNABLES);
     app.world_mut().resource_mut::<NpcTuning>().seed = 7;
     app.update();
     for (name, value) in [
@@ -63,14 +63,14 @@ fn each_tuned_resource_follows_the_store_in_the_same_frame() {
     assert!(near(npc.strafe, 0.9) && npc.seed == 7, "the world's seed is no tunable: {npc:?}");
     let lean = world.resource::<CombatData>().lean;
     assert!(lean.to_target && near(lean.rate, 90f32.to_radians()), "{lean:?}");
-    assert_eq!(world.resource::<CombatData>().movesets.down, sf_combat::DownTuning { others: false, players: true });
-    let read = |d: &sf_combat::sf_tunables::Def<f32>| match d.name() {
+    assert_eq!(world.resource::<CombatData>().movesets.down, ol_combat::DownTuning { others: false, players: true });
+    let read = |d: &ol_combat::ol_tunables::Def<f32>| match d.name() {
         "combat.flinch.strength" => 0.3,
         "combat.feel.thud.s" => 0.05,
         _ => d.default_value(),
     };
-    assert_eq!(world.resource::<FlinchFeel>().0, sf_combat::FlinchTuning::from_values(true, read));
-    assert_eq!(world.resource::<ThudFeel>().0, sf_combat::ThudTuning::from_values(false, read));
+    assert_eq!(world.resource::<FlinchFeel>().0, ol_combat::FlinchTuning::from_values(true, read));
+    assert_eq!(world.resource::<ThudFeel>().0, ol_combat::ThudTuning::from_values(false, read));
     let lock = world.resource::<LockConfig>();
     assert!(near(lock.params.view_back, 2.5) && near(lock.step_inset, 0.4) && near(lock.soft.cone, 45f32.to_radians()), "{lock:?}");
     let difficulty = world.resource::<CombatDifficulty>();
@@ -83,7 +83,7 @@ fn each_tuned_resource_follows_the_store_in_the_same_frame() {
 /// A game that registers the lean alone keeps its own fighters' numbers; what it changes by hand stays until the store changes.
 #[test]
 fn a_resource_without_a_registered_tunable_stays_the_games() {
-    let mut app = app(&[&sf_combat::lean::ENABLED]);
+    let mut app = app(&[&ol_combat::lean::ENABLED]);
     app.world_mut().resource_mut::<NpcTuning>().strafe = 0.123;
     app.update();
     set(&mut app, "combat.lean.enabled", "true");
@@ -98,7 +98,7 @@ fn a_resource_without_a_registered_tunable_stays_the_games() {
 /// A resource that comes after the store was read has the live values too.
 #[test]
 fn a_resource_that_comes_later_gets_the_live_values() {
-    let mut app = app(sf_combat::ALL_TUNABLES);
+    let mut app = app(ol_combat::ALL_TUNABLES);
     set(&mut app, "combat.lean.enabled", "true");
     app.update();
     app.world_mut().remove_resource::<LockConfig>();

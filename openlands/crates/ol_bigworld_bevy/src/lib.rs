@@ -1,9 +1,9 @@
-//! Bevy renderer for `sf_bigworld` (spec `superfargoth/docs/specs/big-world-rendering.md`): trees and dense scatter
+//! Bevy renderer for `ol_bigworld` (spec `openlands/docs/specs/big-world-rendering.md`): trees and dense scatter
 //! by the million, never as entities.
 //!
 //! - [`CanopyPlugin`] (BW-7, BW-8): past the last single trees the terrain's own surface draws the forest. The plugin
 //!   measures the trees of a [`CanopyForest`] on worker threads, keeps the result around the camera in a clipmap
-//!   texture and fills the terrain's [`sf_terrain_bevy::CanopyLayer`]. Off by default (`bigworld.canopy.enabled`).
+//!   texture and fills the terrain's [`ol_terrain_bevy::CanopyLayer`]. Off by default (`bigworld.canopy.enabled`).
 //! - [`NearTreesPlugin`] (T0): the trees around the camera as meshes, from the same forest, each a slot of its species' GPU
 //!   instance batch. Off by default (`bigworld.mesh.enabled`).
 //! - [`TreeImpostorsPlugin`] (T1): from there to where the far forest is complete the same trees as cards that show a picture
@@ -32,7 +32,7 @@ pub use far_trees::TreeImpostorsStats;
 pub use impostor::{TreeImpostorKey, TreeImpostorMaterial, TreeImpostorParams, TreeImpostorsPlugin, TreeImpostorsSettings};
 pub use models::{TreeLod, TreeLodScreen, TreeModel, TreeParts, TreeShape, TreeSkin, TreeStand};
 pub use near::{NearTreeBatch, NearTreesPlugin, NearTreesSettings, NearTreesStats};
-pub use sf_bigworld;
+pub use ol_bigworld;
 pub use slots::canopy_slots;
 pub use wind::{ATTRIBUTE_TREE_WIND, TreeWind, TreeWindLook, TreeWindParams, TreeWindSettings, WindyTreeMaterial};
 

@@ -33,10 +33,10 @@ use std::collections::VecDeque;
 use std::fmt::{self, Write as _};
 
 use serde::{Deserialize, Serialize};
-use sf_ids::ActorKey;
-use sf_records::RecordId;
-use sf_rpg::GameTime;
-use sf_world::{Location, PlacementId};
+use ol_ids::ActorKey;
+use ol_records::RecordId;
+use ol_rpg::GameTime;
+use ol_world::{Location, PlacementId};
 
 use crate::doing::DoNear;
 use crate::ids::DirectiveId;

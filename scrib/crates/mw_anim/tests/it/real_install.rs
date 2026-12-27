@@ -4,8 +4,8 @@
 
 use mw_anim::{Animation, Group, KfAnimImporter, events};
 use mw_install::MorrowindInstall;
-use sf_anim::{AnimImporter, Event, Looping};
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim::{AnimImporter, Event, Looping};
+use ol_vfs::{Vfs, VfsPath};
 
 fn vfs() -> Option<Vfs> {
     let Ok((install, _)) = MorrowindInstall::detect(None) else {
@@ -131,9 +131,9 @@ fn every_kf_imports() {
             Ok(source) => {
                 for clip in &source.clips {
                     for track in &clip.tracks {
-                        let ok = track.translation.as_ref().is_none_or(sf_anim::Curve::is_valid)
-                            && track.rotation.as_ref().is_none_or(sf_anim::Curve::is_valid)
-                            && track.scale.as_ref().is_none_or(sf_anim::Curve::is_valid);
+                        let ok = track.translation.as_ref().is_none_or(ol_anim::Curve::is_valid)
+                            && track.rotation.as_ref().is_none_or(ol_anim::Curve::is_valid)
+                            && track.scale.as_ref().is_none_or(ol_anim::Curve::is_valid);
                         assert!(ok, "{path}#{}: {} has an invalid curve", clip.name, track.joint);
                     }
                 }

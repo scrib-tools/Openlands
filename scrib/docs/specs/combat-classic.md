@@ -1,8 +1,8 @@
 # Morrowind's combat rules (`ClassicCombat`)
 
-The rule set "Morrowind" behind the seam `sf_combat::CombatRules`, beside the modern one. The engine keeps timing, contact and
+The rule set "Morrowind" behind the seam `ol_combat::CombatRules`, beside the modern one. The engine keeps timing, contact and
 feel (blades, reach, flinch, sound, poise); these rules decide what a contact is worth. For everybody the same: player, people,
-creatures. Status 2026-12-25: the engine's seam (`sf_combat/src/rules.rs`: `Contact::drawn`, `bearing_deg`, `DefenderState`, `Paid`, `own_difficulty`)
+creatures. Status 2026-12-25: the engine's seam (`ol_combat/src/rules.rs`: `Contact::drawn`, `bearing_deg`, `DefenderState`, `Paid`, `own_difficulty`)
 and the formulas (`mw_combat/src/classic.rs`, `RuleSet` in `modern.rs`) are built, and the
 game fills them: `mw_player_bevy/src/defense.rs` writes `CombatStats::person`, the shield, the weapon in hand (a creature's too), its condition and the
 game settings each tick, shots leave by the rule set in force, `mw.combat.classic.hit_roll.enabled` is read. The options "Combat rules"

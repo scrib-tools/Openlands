@@ -1,15 +1,15 @@
 # Mods: pipeline end to end
 
-Status: A4 built (2026-10-13, m5-a4: VFS watcher, snapshot swap, hot-reload routing; see "As built (A4)"). A1 built (2026-10-13, m5-a1: repository, profiles, `ContentAdapter`, `load_profile`, report; see "As built (A1)"). A2 built (2026-10-13, m5-a2: kind registry, native RON/TOML record files, generic field patches, field-level conflicts; see "As built (A2)"). A3 built (2026-10-13, m5-a3: Bevyrrowind's adapter, builtin mod, mods folder and profiles, `mods` CLI, profile fingerprint; see "As built (A3)"). Draft 2026-10-13 (m5-spec). Built in M5 on the M0 foundations.
-Crates: `sf_mods` (manifests, repository, profiles, load order, report; built M0, extended),
-`sf_vfs` (layers; built M0, gains a watcher and swap), `sf_records` (built M0, gains native
-patch files and field-level conflicts), `sf_bake` (profile fingerprint), `sf_script`
-([scripting.md](scripting.md)), `sf_ui_css` / `sf_ui` ([ui.md](ui.md)). Adapter side
-(Bevyrrowind): legacy content as synthesized mods (`mw_records`, `mw_vfs`, `mw_install`).
+Status: A4 built (2026-10-13, m5-a4: VFS watcher, snapshot swap, hot-reload routing; see "As built (A4)"). A1 built (2026-10-13, m5-a1: repository, profiles, `ContentAdapter`, `load_profile`, report; see "As built (A1)"). A2 built (2026-10-13, m5-a2: kind registry, native RON/TOML record files, generic field patches, field-level conflicts; see "As built (A2)"). A3 built (2026-10-13, m5-a3: Scrib's adapter, builtin mod, mods folder and profiles, `mods` CLI, profile fingerprint; see "As built (A3)"). Draft 2026-10-13 (m5-spec). Built in M5 on the M0 foundations.
+Crates: `ol_mods` (manifests, repository, profiles, load order, report; built M0, extended),
+`ol_vfs` (layers; built M0, gains a watcher and swap), `ol_records` (built M0, gains native
+patch files and field-level conflicts), `ol_bake` (profile fingerprint), `ol_script`
+([scripting.md](scripting.md)), `ol_ui_css` / `ol_ui` ([ui.md](ui.md)). Adapter side
+(Scrib): legacy content as synthesized mods (`mw_records`, `mw_vfs`, `mw_install`).
 
 <!-- agent-summary -->
-> **Agent summary (2026-10-26).** Status: A1-A4 built 2026-10-13 (m5): repository, profiles, `ContentAdapter`, `load_profile`, kind registry, native RON/TOML records, field patches and conflicts, Bevyrrowind adapter and builtin mod, `mods` CLI, profile fingerprint, VFS watcher with snapshot swap and hot-reload routing. Open: native archive format, cell respawn on record reload, field-level ESP merge in `mw_records`.
-> Crates: `sf_mods`, `sf_vfs`, `sf_records`, `sf_bake` (fingerprint), `sf_script`, `sf_ui_css`/`sf_ui`; game side `mw_records`, `mw_vfs`, `mw_install`. Decisions ("Canonical technique"): everything is a mod; manifest plus load order plus layered VFS plus layered records with provenance; field-level patches built in; bake keyed by fingerprints; one mod is one record source, VFS group and script context.
+> **Agent summary (2026-10-26).** Status: A1-A4 built 2026-10-13 (m5): repository, profiles, `ContentAdapter`, `load_profile`, kind registry, native RON/TOML records, field patches and conflicts, Scrib adapter and builtin mod, `mods` CLI, profile fingerprint, VFS watcher with snapshot swap and hot-reload routing. Open: native archive format, cell respawn on record reload, field-level ESP merge in `mw_records`.
+> Crates: `ol_mods`, `ol_vfs`, `ol_records`, `ol_bake` (fingerprint), `ol_script`, `ol_ui_css`/`ol_ui`; game side `mw_records`, `mw_vfs`, `mw_install`. Decisions ("Canonical technique"): everything is a mod; manifest plus load order plus layered VFS plus layered records with provenance; field-level patches built in; bake keyed by fingerprints; one mod is one record source, VFS group and script context.
 > Read next: "Pipeline (startup)" for load order; "Validation and conflict reports"; "Hot reload"; "Bake cache interaction"; "As built (A1)".
 <!-- /agent-summary -->
 
@@ -87,17 +87,17 @@ for pure ordering. `deny_unknown_fields` stays on, so typos are errors.
 ### Mods directory and profiles
 
 - `<user data>/mods/<id>/mod.toml` (loose folders). The adapter adds **synthesized mods** for
-  legacy content it discovers (Bevyrrowind: the install's ESM/ESP files and their BSAs, plus
+  legacy content it discovers (Scrib: the install's ESM/ESP files and their BSAs, plus
   one `morrowind-data` asset mod for the install's loose `Data Files`), and the content pack's
   own **builtin mod** (graphs, themes, translated-script runtime) mounted lowest.
 - `<user data>/profiles/<name>.toml`: enabled mod ids in the player's preferred order, per-mod
   setting values (settings registry, ui.md), resource limits (scripting.md). The CLI and the
   future mod-manager screen write the same file (ARCHITECTURE §6.4).
-- **The mods page** (`sf_mods::ModList`, no screen yet, 2026-12-24): switches and order over a profile, after Hookshot's builder. The lower mod
+- **The mods page** (`ol_mods::ModList`, no screen yet, 2026-12-24): switches and order over a profile, after Hookshot's builder. The lower mod
   wins a file two have, unless a mod declares its place. `known` in the profile keeps the place of what is off; a folder in neither list is new and
   comes in switched on, a game file of the adapter's does not. `add_mods` copies a folder in, whole or not at all. Loading reads `enabled` only.
 - **Folders without a `mod.toml`** (2026-12-24): offered to the adapters (`ContentAdapter::folder_mods`) after every folder that has one, so
-  they never take a declared id; nobody takes it: `NoManifest`. `add_mods` asks the same (`is_mod`). Bevyrrowind (`mw_mods/src/folder.rs`): the
+  they never take a declared id; nobody takes it: `NoManifest`. `add_mods` asks the same (`is_mod`). Scrib (`mw_mods/src/folder.rs`): the
   folder, its `Data Files`, or the one folder in it is the asset root; its `.bsa` lie below its loose files. Placement ids name a file by its
   record source, so a mod per content file: one file has the assets itself; with several, or none, the assets are a mod named after the folder
   and each file needs it. They load after the install's files, its loose data and the weather, which record mods patch in the player's order; a
@@ -135,7 +135,7 @@ RON (TOML accepted for simple cases) with explicit operations, per §6.1:
 ]
 ```
 
-- Kinds opt in through a **kind registry** in `sf_records`: name, Rust type (serde), and a
+- Kinds opt in through a **kind registry** in `ol_records`: name, Rust type (serde), and a
   fingerprint function (bake.md). Adapters register theirs (`mw_records` registers the TES3
   kinds under their tags).
 - Patches apply on a generic value tree: the current record is serialized to a
@@ -162,7 +162,7 @@ RON (TOML accepted for simple cases) with explicit operations, per §6.1:
    manifest's, run the (incremental) bake behind the loading screen (bake.md "Game start").
 6. **UI**: build `UiRegistry` from records, compose stylesheets (ui.md).
 7. **Scripts**: create contexts in load order, run entry points (scripting.md).
-8. **Report**: `ModReport` (below) to the log, `sf_diag`, the CLI, and (later) the mod manager.
+8. **Report**: `ModReport` (below) to the log, `ol_diag`, the CLI, and (later) the mod manager.
 
 Steps 1–4 are Bevy-free and timed (Morrowind today: VFS 45 ms + records 371 ms for 3 files).
 Gate: steps 1–4 + 6–7 ≤ 1 s for the vanilla profile + 20 small mods (showcase-calibrated; re-size per record/file count, `Guess`); cold start overall stays
@@ -188,11 +188,11 @@ UI. The existing `ConflictReport::render` stays the record section.
 
 ## Hot reload (dev builds; player opt-in "mod author mode")
 
-**Bevy first:** Bevy's `file_watcher` (notify, already in Bevyrrowind's tree via Bevy: `notify`
+**Bevy first:** Bevy's `file_watcher` (notify, already in Scrib's tree via Bevy: `notify`
 8.2.0 + `notify-debouncer-full` 0.7.0) watches directories and emits `AssetSourceEvent`s; asset
 handles hot reload from those events. Our VFS is one asset source over many directories, so:
 
-1. `sf_vfs` (bevy feature) gets a watcher that watches each `DirSource` root of the current
+1. `ol_vfs` (bevy feature) gets a watcher that watches each `DirSource` root of the current
    VFS with Bevy's `FileWatcher` machinery, debounced.
 2. On a change, the VFS rebuilds the index for that layer (create/delete can change winners;
    rebuilding the whole index is cheap: 20,955 files in 45 ms including BSA reads, the loose
@@ -208,7 +208,7 @@ handles hot reload from those events. Our VFS is one asset source over many dire
 | `.css` | flair re-parses; composer re-imports (ui.md) |
 | scripts | owning context reloads (scripting.md "Hot reload") |
 | native record files | the source is re-applied: records rebuilt (the whole DB in dev: ~0.4 s for Morrowind), `RecordsChanged { kinds }` message; record consumers that opt in (UI registry, settings, weather presets) rebuild; placed world objects do not respawn (documented: reload the cell) |
-| a bake input (model, terrain texture) | dev: re-run the affected products on a background task and swap them in (sf_bake traces find them); release: reported, applied at next start |
+| a bake input (model, terrain texture) | dev: re-run the affected products on a background task and swap them in (ol_bake traces find them); release: reported, applied at next start |
 
 Legacy archives (BSA) and legacy plugins are not watched (restart), like OpenMW's `reloadlua`
 not reloading packed scripts.
@@ -218,20 +218,20 @@ not reloading packed scripts.
 A game's own content, and the framework's defaults, are folders on disk that
 its builtin mod mounts like any other mod's; nothing is compiled in.
 
-- **Found at run time** (`sf_base`, no dependencies): `base/<name>` beside the exe, then the checkout path the crate was
+- **Found at run time** (`ol_base`, no dependencies): `base/<name>` beside the exe, then the checkout path the crate was
   compiled from. Neither: an error naming both, before a window opens. No compiled-in fallback.
 - **Record folders.** A `content.records` entry that ends in `/` means every record file below it, in path order. It is
   resolved against the mod's own layers at each record step and when a change is routed, so a file added while a dev
   build runs is applied. Any mod may use it. A folder with no record file is a warning, like an empty asset root.
 - **Order between folders** is the order of the entries: framework defaults first, then the game's.
 
-First user and build plan: `bevyrrowind/docs/specs/base-content.md`.
+First user and build plan: `scrib/docs/specs/base-content.md`.
 
 ## A modern model over an old one (built 2026-12-25)
 
 A `.glb` at the path of an old model takes its place by load order, as a `.png` does a `.dds`'s (`Vfs::resolve_preferring`,
 `Vfs::replacements`). The product keeps the old path as its subject, so nothing that names the model changes; the mesh steps read the
-new file (`sf_model::steps::ModelSwaps`), the steps with rules for the old format (collision, attach points) the old one. A model
+new file (`ol_model::steps::ModelSwaps`), the steps with rules for the old format (collision, attach points) the old one. A model
 that moves keeps its own shape (`Model::moves`). Which formats replace which is the adapter's list.
 
 ## Bake cache interaction
@@ -257,7 +257,7 @@ profile. Mods add:
 As built in A1 (2026-10-13); the draft's `LoadOrder` became `LoadedProfile::mods`:
 
 ```rust
-// sf_mods
+// ol_mods
 pub struct ModRepository { pub issues: Vec<ModIssue>, pub scan_time: Duration, /* manifests, pre-scanned roots, invalid set */ }
 impl ModRepository { pub fn scan(mod_dirs: &[PathBuf], adapters: &[&dyn ContentAdapter]) -> Self; pub fn add(&mut self, m: ModManifest); }
 pub struct Profile { pub name: String, pub enabled: Vec<ModId>, pub settings: SettingValues, pub limits: ScriptLimits }
@@ -274,30 +274,30 @@ pub trait ContentAdapter {                                   // implemented by c
 pub fn load_profile(repo: &ModRepository, profile: &Profile, adapters: &[&dyn ContentAdapter], api: &Version) -> LoadedProfile; // steps 2-4
 pub struct LoadedProfile { pub profile: Profile, pub mods: Vec<LoadedMod>, pub vfs: Arc<Vfs>, pub records: RecordDb, pub report: ModReport, pub timings: LoadTimings }
 impl LoadedProfile { pub fn script_contexts(&self) -> Vec<ScriptPlan>; pub fn stylesheets(&self) -> Vec<(ModId, VfsPath)>; pub fn render_report(..) -> String; }
-// sf_vfs (A4): SharedVfs (arc-swap), Vfs::watch_roots / rebuild(dirty) -> (Vfs, Vec<VfsChange>), VfsSource::watch_root / rescan,
+// ol_vfs (A4): SharedVfs (arc-swap), Vfs::watch_roots / rebuild(dirty) -> (Vfs, Vec<VfsChange>), VfsSource::watch_root / rescan,
 //   watch::VfsWatcher::start(shared, debounce, on_event) (feature `watch`), bevy::shared_asset_source(shared, AssetEvents)
-// sf_mods (A4): LoadedProfile::route(changes) -> HotReloadPlan, LoadedProfile::reload_records(vfs, adapters)
-// sf_script_bevy (A4): Scripts::reload_changed(paths, &source) -> Vec<(context, Result)>
-// sf_records (A2): RecordDb::register_serde / set_fingerprint / define_value / patch_value / delete_by_name / value_of / fingerprint,
+// ol_mods (A4): LoadedProfile::route(changes) -> HotReloadPlan, LoadedProfile::reload_records(vfs, adapters)
+// ol_script_bevy (A4): Scripts::reload_changed(paths, &source) -> Vec<(context, Result)>
+// ol_records (A2): RecordDb::register_serde / set_fingerprint / define_value / patch_value / delete_by_name / value_of / fingerprint,
 //   apply_record_file(db, source, text, RecordFormat) -> Result<FileOutcome, FileError>, Value (serde tree), PatchOp, Touch { fields }
-// sf_mods (A2): NativeRecords (ContentAdapter "native", .ron/.toml), RecordCx::error, IssueKind::{RecordConflict, RecordMerge}
-// sf_mods (A3): ContentAdapter::stamp(&ModManifest) -> Vec<u8> / modern_alternates() -> &[(&str, &[&str])] (both defaulted),
+// ol_mods (A2): NativeRecords (ContentAdapter "native", .ron/.toml), RecordCx::error, IssueKind::{RecordConflict, RecordMerge}
+// ol_mods (A3): ContentAdapter::stamp(&ModManifest) -> Vec<u8> / modern_alternates() -> &[(&str, &[&str])] (both defaulted),
 //   LoadedProfile::fingerprint(adapters) -> [u8; 32], IssueKind::ShadowedModern { path, legacy, by } (Area::Vfs, warning)
-// sf_vfs (A3): VfsSource::stat(path) -> Option<FileStat> (defaulted; DirSource keeps the listing's size + mtime), FileStat
-// sf_bake (A3): Store::profile_fingerprint(profile) / save_profile_fingerprint(profile, &Digest)
+// ol_vfs (A3): VfsSource::stat(path) -> Option<FileStat> (defaulted; DirSource keeps the listing's size + mtime), FileStat
+// ol_bake (A3): Store::profile_fingerprint(profile) / save_profile_fingerprint(profile, &Digest)
 ```
 
 Moved to [history](archive/mods-history.md#as-built-a1-2026-10-13).
 
 ## Verification
 
-- `sf_mods` unit tests: repository scan, profile round trip, `[optional]`/`[conflicts]`/`api`
+- `ol_mods` unit tests: repository scan, profile round trip, `[optional]`/`[conflicts]`/`api`
   checks, report contents for each issue type.
-- `sf_records` tests: every patch op on a nested type; field-level conflict vs merge; patch
+- `ol_records` tests: every patch op on a nested type; field-level conflict vs merge; patch
   of a missing record; RON error positions.
-- `sf_vfs` tests: watcher-driven rebuild changes the winner; shadowed changes emit nothing;
+- `ol_vfs` tests: watcher-driven rebuild changes the winner; shadowed changes emit nothing;
   readers never block (stress test).
-- Real install (Bevyrrowind): vanilla profile + a texture mod + a record-patch mod + a Lua mod:
+- Real install (Scrib): vanilla profile + a texture mod + a record-patch mod + a Lua mod:
   `mods report` lists exactly the expected overrides/merges; `which` shows the mod as winner;
   bake after adding the texture mod is a no-op except terrain layers if a land texture changed.
 - Owner scenes MS-1..MS-3 (ROADMAP "M5").

@@ -1,7 +1,7 @@
 import package::render::{
     pbr_lighting::{EnvBRDFApprox, F_AB},
     mesh_view_bindings::lights,
-    mesh_view_types::AMBIENT_LIGHT_FLAGS_DIFFUSE_ONLY_BIT, // superfargoth patch (own, N1)
+    mesh_view_types::AMBIENT_LIGHT_FLAGS_DIFFUSE_ONLY_BIT, // openlands patch (own, N1)
 };
 
 /// A precomputed `NdotV` is provided because it is computed regardless,
@@ -23,7 +23,7 @@ fn ambient_light(
     // "pre-baked specular occlusion" that extinguishes the fresnel term, for artistic control.
     // See: https://google.github.io/filament/Filament.md.html#specularocclusion
     var specular_occlusion = saturate(dot(specular_color, vec3(50.0 * 0.33)));
-    // superfargoth patch (own, N1: ambient specular toggle): a flat fill has no visible source,
+    // openlands patch (own, N1: ambient specular toggle): a flat fill has no visible source,
     // so with `AmbientLightSpecular(false)` it lights the diffuse lobe only (no sheen of nothing).
     if (lights.ambient_light_flags & AMBIENT_LIGHT_FLAGS_DIFFUSE_ONLY_BIT) != 0u {
         specular_occlusion = 0.0;

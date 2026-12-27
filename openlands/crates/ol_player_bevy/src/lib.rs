@@ -1,9 +1,9 @@
 //! The player's host: what ties a playable character to its player. First its controls: the keymap's actions
-//! ([`sf_ui::Keymap`], what the player can rebind) onto the actions the engine reads ([`PlayerAction`], [`CameraAction`]).
+//! ([`ol_ui::Keymap`], what the player can rebind) onto the actions the engine reads ([`PlayerAction`], [`CameraAction`]).
 //!
 //! The game says which keymap action feeds which of them, under names of its own; one it names nothing for stays
 //! unbound. It writes one function that spawns a body's controls, [`spawn_player_controls`] and [`spawn_camera_controls`]
-//! and whatever it adds between or after them ([`sf_ui_bevy::bind_action`]), calls it for a new body and hands it to
+//! and whatever it adds between or after them ([`ol_ui_bevy::bind_action`]), calls it for a new body and hands it to
 //! [`Rebind`], so a key bound anew works at once, the additions included.
 //!
 //! Its body and the view of it: [`PlayerSpawn`], [`view_of`]; on a floating origin, [`regrid`].
@@ -17,10 +17,10 @@
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::{EntityCommands, SystemParam};
 use bevy_enhanced_input::prelude::*;
-use sf_action_bevy::{PlayerAction, PlayerControls, spawn_player_actions};
-use sf_camera_bevy::{CameraAction, LookDevice, spawn_camera_actions};
-use sf_ui::{ActionRef, Keymap};
-use sf_ui_bevy::{UiKeymap, bind_action, is_vertical_axis};
+use ol_action_bevy::{PlayerAction, PlayerControls, spawn_player_actions};
+use ol_camera_bevy::{CameraAction, LookDevice, spawn_camera_actions};
+use ol_ui::{ActionRef, Keymap};
+use ol_ui_bevy::{UiKeymap, bind_action, is_vertical_axis};
 
 mod body;
 pub mod drop;
@@ -87,7 +87,7 @@ pub fn spawn_player_controls(
 }
 
 /// Spawns the camera's actions on `body` (its [`PlayerControls`] context), bound from `keymap` by the keymap action that
-/// `input` names for each (`None`: unbound). The look follows [`sf_camera_bevy::LookInput`].
+/// `input` names for each (`None`: unbound). The look follows [`ol_camera_bevy::LookInput`].
 pub fn spawn_camera_controls(
     commands: &mut Commands,
     keymap: &Keymap,

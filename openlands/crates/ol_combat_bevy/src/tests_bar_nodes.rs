@@ -11,8 +11,8 @@ use bevy_math::{UVec2, Vec2};
 use bevy_transform::components::GlobalTransform;
 use bevy_ui::widget::Text;
 use bevy_ui::{BackgroundColor, Display, Node, UiTargetCamera, Val};
-use sf_action::CharacterId;
-use sf_camera_bevy::PlayerCamera;
+use ol_action::CharacterId;
+use ol_camera_bevy::PlayerCamera;
 
 use crate::bar_nodes::{BarKind, EnemyBarNode, EnemyBarStyle};
 use crate::bars::{BossBar, CombatHudSettings};
@@ -109,7 +109,7 @@ fn the_target_bar_follows_the_view_model_over_the_enemy_and_hides_without_one() 
 
     // The poise meter: a strip under the bar, and the bar moves up by it.
     app.world_mut().resource_mut::<CombatHudSettings>().poise = true;
-    app.world_mut().get_mut::<Combatant>(dummy).unwrap().fighter.vitals.poise = Some(sf_combat::Pool { cur: 30.0, max: 40.0 });
+    app.world_mut().get_mut::<Combatant>(dummy).unwrap().fighter.vitals.poise = Some(ol_combat::Pool { cur: 30.0, max: 40.0 });
     frame(&mut app, 402);
     let (bar, _, node, _) = root(&mut app, BarKind::Target);
     assert_eq!(part(&app, bar.poise).0.display, Display::Flex);
@@ -148,7 +148,7 @@ fn a_colour_the_theme_sheet_writes_becomes_the_base_and_still_fades() {
     frame(&mut app, 1);
     let (bar, ..) = root(&mut app, BarKind::Target);
     assert_eq!(app.world().get::<Name>(bar.health).unwrap().as_str(), "sf-enemy-target-health");
-    // What `sf_ui_css` does for `#sf-enemy-target-health { background-color: ... }`.
+    // What `ol_ui_css` does for `#sf-enemy-target-health { background-color: ... }`.
     let themed = Color::srgb(0.1, 0.2, 0.9);
     app.world_mut().get_mut::<BackgroundColor>(bar.health).unwrap().0 = themed;
     frame(&mut app, 2);
@@ -164,15 +164,15 @@ fn a_colour_the_theme_sheet_writes_becomes_the_base_and_still_fades() {
 /// writes stays the base of both fades.
 #[test]
 fn the_target_bar_keeps_its_place_at_another_interface_size_and_fades_with_the_layout() {
-    use sf_ui::{HudLayoutDef, HudPlace};
-    use sf_ui_bevy::{HudLayout, HudLayoutPlugin, HudShaped};
+    use ol_ui::{HudLayoutDef, HudPlace};
+    use ol_ui_bevy::{HudLayout, HudLayoutPlugin, HudShaped};
     let Scene { mut app, me, dummy, .. } = scene();
     app.add_plugins(HudLayoutPlugin).insert_resource(bevy_ui::UiScale(1.6));
-    let mut db = sf_records::RecordDb::new();
-    sf_ui::register_hud_kinds(&mut db).unwrap();
+    let mut db = ol_records::RecordDb::new();
+    ol_ui::register_hud_kinds(&mut db).unwrap();
     let source = db.add_source("test", &[]);
     let row = r#"[define(kind: "ui.hud_part", id: "hud.target", value: (move: false, resize: false))]"#;
-    assert!(sf_records::apply_record_file(&mut db, source, row, sf_records::RecordFormat::Ron).unwrap().errors.is_empty());
+    assert!(ol_records::apply_record_file(&mut db, source, row, ol_records::RecordFormat::Ron).unwrap().errors.is_empty());
     let place = HudPlace { opacity: Some(0.5), scale: Some(2.0), offset: Some((50.0, 50.0)), ..HudPlace::default() };
     let mut layout = app.world_mut().resource_mut::<HudLayout>();
     layout.set_records(&db);
@@ -209,7 +209,7 @@ fn what_a_blow_took_is_drawn_where_it_was() {
     frame(&mut app, 1);
     let (bar, ..) = root(&mut app, BarKind::Target);
     assert!(percent(part(&app, bar.taken).0.width).abs() < 1e-3, "nothing struck");
-    blow(&mut app, me, dummy, 20.0, sf_combat::GuardResult::Unguarded);
+    blow(&mut app, me, dummy, 20.0, ol_combat::GuardResult::Unguarded);
     health(&mut app, dummy, 40.0);
     frame(&mut app, 2);
     let style = *app.world().resource::<EnemyBarStyle>();

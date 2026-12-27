@@ -17,7 +17,7 @@ use parry3d::partitioning::{Bvh, BvhBuildStrategy};
 use parry3d::query::{Ray, RayCast, ShapeCastOptions, cast_shapes};
 use parry3d::shape::{Ball, Capsule, Shape, TriMesh};
 use serde::{Deserialize, Serialize};
-use sf_coords::{WorldPos, WorldTransform};
+use ol_coords::{WorldPos, WorldTransform};
 
 use crate::FormatError;
 use crate::probe::{GroundHit, GroundProbe, ProbeQuery, SurfaceId};

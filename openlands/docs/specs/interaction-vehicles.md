@@ -1,4 +1,4 @@
-# Interaction (c): mounts and vehicles (`sf_interaction`)
+# Interaction (c): mounts and vehicles (`ol_interaction`)
 
 Status: **spec (TV0b, 2026-11-26)**; IN20 and IN11a-c2f built, the rest design. Replaces the 2026-11-11 design
 (moved out of [interaction.md](interaction.md) for size on 2026-11-25). Binding design: [travel roadmap](../../../docs/roadmaps/travel.md)
@@ -38,9 +38,9 @@ frozen. Physics vehicles (kind 3), mounted combat, flying mounts, mount bond: la
 | Bevy `Time<Fixed>` | `bevy_time` 0.20.0 `fixed.rs:105` `from_hz`, `:172` `set_timestep_hz` | **Used**, one owner of the rate (IN11c2g). Bevy has no character controller |
 | rapier3d `KinematicCharacterController` | 0.36.1 `control/character_controller.rs:~545` | **No**: `kinematic_parent.velocity_at_point` fixes the normal part and adds a tangent drag; no yaw carry, base-local pose, crush or deck frame. `velocity_at_point` itself is reused (IN20) |
 | avian3d `kinematic_character_3d` | 0.7.0 example | **No**: move-and-slide without moving platforms; not our backend |
-| bevy-tnua | 0.29 newest found (Bevy 0.18, no 0.20 release) | **No**: floating rigid-body controller reading the ground velocity; would replace `sf_controller` (batched probes, pure net-ready step) |
+| bevy-tnua | 0.29 newest found (Bevy 0.18, no 0.20 release) | **No**: floating rigid-body controller reading the ground velocity; would replace `ol_controller` (batched probes, pure net-ready step) |
 | Bevy seat/mount crates | crates.io + GitHub, 2026-11-26 | **None** for seats or mounts; `saddle-vehicle-ground-vehicle` (Bevy 0.18, suspension) to re-check for kind 3 |
-| Ours | `sf_controller` mover, `sf_action` seat path (IN2), `sf_interaction` claims | **Built on**: seats extend IN2's path, never a second one |
+| Ours | `ol_controller` mover, `ol_action` seat path (IN2), `ol_interaction` claims | **Built on**: seats extend IN2's path, never a second one |
 
 ## Industry comparison
 
@@ -85,23 +85,23 @@ pub struct DeckDef { pub frame_volume: Aabb /* owner-local, IN11c3b */, pub nav:
 ### 2. Based movement (decision 4; IN11)
 
 **As built** (2026-11-25): `GroundHit` carries `body`, point `velocity`, `angular_velocity`, `base_pose`
-(`sf_controller/src/probe.rs:69`, `:97`). `refresh_base_motion` (`sf_physics_bevy/src/character.rs:133`) turns the
+(`ol_controller/src/probe.rs:69`, `:97`). `refresh_base_motion` (`ol_physics_bevy/src/character.rs:133`) turns the
 base's pose change since the ground cast into the tick's twist (a dropped physics step rides nothing, a doubled one
-both). `Locomotion::ride_base` (`sf_controller/src/mover.rs:406`) moves the feet about the base's instantaneous
+both). `Locomotion::ride_base` (`ol_controller/src/mover.rs:406`) moves the feet about the base's instantaneous
 centre and turns yaw with it; leaving keeps the horizontal point velocity in `inherited` (`:322`), `launch` (`:389`)
 adds the base's vertical speed to a jump. `KinematicMover::carry` sweeps the ride and applies `GroundProbe::contacts`
-pushes (`sf_physics/src/probe.rs:277`, kinematic bodies only). Vertical rides are swept (`headroom`); a squeeze past
+pushes (`ol_physics/src/probe.rs:277`, kinematic bodies only). Vertical rides are swept (`headroom`); a squeeze past
 `move.crush.depth_m` (`Squeeze` `mover.rs:246`, `Crush` `:268`) gives one `CharacterCrushed` per episode. Physics
 steps before movers (`character.rs:104`) at one rate (`PhysicsParams::hz`). Numbers: [ledger physics](../../../docs/ledger/physics.md)
 2026-11-25; limits: [wiki](../../../docs/wiki/engine/locomotion-and-action.md) "Known limits".
 
-**IN11c2g one fixed tick.** `SfActionPlugin` inserts `Time<Fixed>` from `TICK_HZ` (`sf_action_bevy/src/lib.rs:85`),
-`PhysicsPlugin` from `PhysicsParams::hz` (`sf_physics_bevy/src/lib.rs:254`): the last added wins. Design: with
-physics present `PhysicsParams::hz` is the source; `SfActionPlugin` inserts `Time<Fixed>` only if absent; a change
+**IN11c2g one fixed tick.** `OlActionPlugin` inserts `Time<Fixed>` from `TICK_HZ` (`ol_action_bevy/src/lib.rs:85`),
+`PhysicsPlugin` from `PhysicsParams::hz` (`ol_physics_bevy/src/lib.rs:254`): the last added wins. Design: with
+physics present `PhysicsParams::hz` is the source; `OlActionPlugin` inserts `Time<Fixed>` only if absent; a change
 of `PhysicsParams::hz` calls `set_timestep_hz` the same frame. Action rule data counts ticks at `TICK_HZ` (net rule
 1), so a differing app rate logs one startup error naming both; rate sweeps run physics alone or set both.
 
-**IN11c2c3 crush follow-ups.** The game's action-body host calls `sf_physics_bevy::crushed` after
+**IN11c2c3 crush follow-ups.** The game's action-body host calls `ol_physics_bevy::crushed` after
 `ActionSystems::Move` (`mw_walkers_bevy/src/physics.rs` near :517), so the player gets `CharacterCrushed`. A
 squeezed body stays grounded for the chooser (no fall state while pinned). The episode ends when the depth stays
 under `move.crush.release_depth_m` (the lift reverses); a pusher stopped while overlapping keeps it `Held`.
@@ -136,7 +136,7 @@ own interpolated pose, and the rider swims.
 - **Drawn pose**: `drawn = base_drawn * lerp(local_prev, local_now, overstep)` (`base_drawn` = the deck's physics
   `pose_at`); the render-correction spring runs base-local too. At rest the drawn offset to the deck is constant.
 - **Foot IK**: `FootPlacement` probes the deck at its drawn pose and keeps plant/lock points base-local.
-- **Camera** (`sf_camera`): the arm collides with the deck's drawn pose; the look yaw is carried by the base's yaw
+- **Camera** (`ol_camera`): the arm collides with the deck's drawn pose; the look yaw is carried by the base's yaw
   delta each tick (`camera.base.follow_yaw`, as UE does not ignore base rotation by default), inside `Command.view`;
   deck pitch and roll never tilt the horizon (comfort).
 - Owner check IN-11 on a `level:` greybox deck (turning, bobbing, rolling) at 30 and 144 fps.
@@ -217,7 +217,7 @@ section before IN22 is built (travel roadmap §5).
 - **IN25 profile.** A `MoverParams` profile in record data per creature: speed per gait, acceleration and braking
   half-lives (momentum), turn rate falling with speed, a **gait ladder** (e.g. walk, trot, canter, gallop): a sprint
   tap raises a gait, holding keeps it, releasing settles one gait per `interact.mount.gait_settle_s`. A pack's
-  strider or guar differs by numbers only; the mover stays `sf_controller`'s.
+  strider or guar differs by numbers only; the mover stays `ol_controller`'s.
 - **`RiderToMount`** (Unreal possession): while a rider holds a `Driver` seat its `Command` maps to the mount's
   (stick -> heading and speed, camera-relative; sprint taps -> gait; jump -> mount jump; interact -> dismount), the
   same for player, remote player (host applies its commands) and NPC riders (AI writes the rider's `Command`). The
@@ -227,7 +227,7 @@ section before IN22 is built (travel roadmap §5).
   to the profile speed; extends `FootPlacement` / `StrideWarp` (the anim lane may take it).
 - **IN10 mount.** Saddle = `Astride` `Driver` seat with Left/Right entrances (RDR2 by side; from behind later). A
   ridden mount is one tier-2 character, pinned while ridden, streaming with its rider.
-- **TV17 whistle.** Within `interact.mount.whistle_range_m` the mount paths to the caller (`sf_ai`, AI6); with no path
+- **TV17 whistle.** Within `interact.mount.whistle_range_m` the mount paths to the caller (`ol_ai`, AI6); with no path
   or no arrival in `interact.mount.whistle_timeout_s`, it is placed at a nav point at least
   `interact.mount.whistle_spawn_m` away, out of every player's view, and runs in. It never appears in view.
 - **TV18.** Stamina drains per gait, recovers at rest, caps the ladder at zero. A hit staggering mount or rider past
@@ -283,24 +283,24 @@ with printed numbers (CONTRIBUTING "Tests"); every based test at 30 and 144 fps.
 
 | Row | Deliverable | Crate | Depends | Verify |
 |---|---|---|---|---|
-| IN11c2g | One fixed tick from `PhysicsParams::hz`; mismatch error | `sf_action_bevy`, `sf_physics_bevy` | IN11c2f | exact: one value sets both; runtime change applies |
-| IN11c2c3 | Player crush event, grounded while squeezed, release hysteresis, held on a still pusher | `mw_walkers_bevy`, `sf_controller` | IN11c2c2 | headless: player event; reverse releases |
-| IN11c2d | Mass-threshold dynamic pushes, no probe hits | `sf_physics`, `sf_physics_bevy` | IN11c2b | crate pushes, cup doesn't; P5 tests pass |
-| IN11c2e | Ride in `Docked` and warps; jump with full point velocity | `sf_controller`, `sf_action_bevy` | IN11c2b | exact: jump lands on the take-off spot |
-| IN11c3a | Full-rotation ride, upright capsule, twist-only facing | `sf_controller` | IN11c2e | no slide-off at rest; ms |
-| IN11c3b | Deck frame volume, rebase while riding | `sf_controller`, `sf_physics_bevy` | IN11c3a | airborne drift sanity; rebase pop 0 |
-| IN21 | Base-local drawn pose, foot locks, camera yaw carry | `sf_controller_bevy`, `sf_camera` | IN11c3a | drawn offset constant at rest; owner IN-11 |
-| IN7 | `AttachDef`, `SeatLink` on IN2's path, exits, jump-off, events | `sf_interaction(_bevy)`, `sf_action` | IN2, IN20 | exact transitions, refusals, `OwnerMoved` exempt, jump-off velocity; lands on navmesh |
-| IN23 | Seat IK per mode | `sf_anim_graph` | IN7, Kimodo clips | pelvis in tolerance; owner IN-23 |
-| IN24 | `Aboard`, `Boarded`/`Left`, save blobs, load order, snapshot shape | `sf_interaction`, `sf_save` | IN7, IN11c3b | exact: hysteresis; mid-ride save/load (deck, seat) |
-| IN22 | Deck nav islands, halt links, deck-local avoidance | `sf_nav(_bevy)` | IN11c3a, NV9 | NPC walks bow to stern under way |
-| IN25 | Mount profile, gait ladder | `sf_controller`, `sf_action` | TV-R2 | exact stop distance, turn radius, ladder steps |
-| IN26 | N-leg placement, pelvis/spine pitch-roll, stride warp | `sf_anim_graph` | TV-R2 | no foot through a slope; owner IN-26 |
-| IN10 | Creature mount: astride driver seat, `RiderToMount`, mounted gaits | `sf_interaction`, `sf_action` | IN7, IN23, IN25, IN26 | exact mapping per command; owner IN-10 |
-| TV17 | Whistle, out-of-view fallback | `sf_interaction`, `sf_ai` | IN10, AI6 | arrives or fallback, never in view |
-| TV18 | Stamina, buck-off, door dismount and tie | `sf_interaction` | IN10 | exact thresholds; tie saved; lands on navmesh |
+| IN11c2g | One fixed tick from `PhysicsParams::hz`; mismatch error | `ol_action_bevy`, `ol_physics_bevy` | IN11c2f | exact: one value sets both; runtime change applies |
+| IN11c2c3 | Player crush event, grounded while squeezed, release hysteresis, held on a still pusher | `mw_walkers_bevy`, `ol_controller` | IN11c2c2 | headless: player event; reverse releases |
+| IN11c2d | Mass-threshold dynamic pushes, no probe hits | `ol_physics`, `ol_physics_bevy` | IN11c2b | crate pushes, cup doesn't; P5 tests pass |
+| IN11c2e | Ride in `Docked` and warps; jump with full point velocity | `ol_controller`, `ol_action_bevy` | IN11c2b | exact: jump lands on the take-off spot |
+| IN11c3a | Full-rotation ride, upright capsule, twist-only facing | `ol_controller` | IN11c2e | no slide-off at rest; ms |
+| IN11c3b | Deck frame volume, rebase while riding | `ol_controller`, `ol_physics_bevy` | IN11c3a | airborne drift sanity; rebase pop 0 |
+| IN21 | Base-local drawn pose, foot locks, camera yaw carry | `ol_controller_bevy`, `ol_camera` | IN11c3a | drawn offset constant at rest; owner IN-11 |
+| IN7 | `AttachDef`, `SeatLink` on IN2's path, exits, jump-off, events | `ol_interaction(_bevy)`, `ol_action` | IN2, IN20 | exact transitions, refusals, `OwnerMoved` exempt, jump-off velocity; lands on navmesh |
+| IN23 | Seat IK per mode | `ol_anim_graph` | IN7, Kimodo clips | pelvis in tolerance; owner IN-23 |
+| IN24 | `Aboard`, `Boarded`/`Left`, save blobs, load order, snapshot shape | `ol_interaction`, `ol_save` | IN7, IN11c3b | exact: hysteresis; mid-ride save/load (deck, seat) |
+| IN22 | Deck nav islands, halt links, deck-local avoidance | `ol_nav(_bevy)` | IN11c3a, NV9 | NPC walks bow to stern under way |
+| IN25 | Mount profile, gait ladder | `ol_controller`, `ol_action` | TV-R2 | exact stop distance, turn radius, ladder steps |
+| IN26 | N-leg placement, pelvis/spine pitch-roll, stride warp | `ol_anim_graph` | TV-R2 | no foot through a slope; owner IN-26 |
+| IN10 | Creature mount: astride driver seat, `RiderToMount`, mounted gaits | `ol_interaction`, `ol_action` | IN7, IN23, IN25, IN26 | exact mapping per command; owner IN-10 |
+| TV17 | Whistle, out-of-view fallback | `ol_interaction`, `ol_ai` | IN10, AI6 | arrives or fallback, never in view |
+| TV18 | Stamina, buck-off, door dismount and tie | `ol_interaction` | IN10 | exact thresholds; tie saved; lands on navmesh |
 
-Owner checks go in `bevyrrowind/docs/visual-checks/interaction.md` (IN-11, IN-23, IN-26, IN-10); PH-17 (movement
+Owner checks go in `scrib/docs/visual-checks/interaction.md` (IN-11, IN-23, IN-26, IN-10); PH-17 (movement
 feel after IN11b) already awaits the owner.
 
 ## Open questions

@@ -8,10 +8,10 @@ use mw_game_core::player::HOST_KEY;
 use mw_rpg_bevy::cast::readied::{PickSpell, Readied};
 use mw_rpg_bevy::effects::test_records::{self, FORTIFY_STRENGTH_POTION, HEAL_SPELL, NPC_SPELL, TOUCH_SPELL};
 use mw_rpg_bevy::item_use::{self, UseItemRequest};
-use sf_effects_bevy::sf_effects::{ArgRef, EffectEntry, EffectKey, EffectOp, InstanceFlags, Range, RollSeed, SourceClass, SourceRef};
-use sf_effects_bevy::{EffectCommand, Effects};
-use sf_stats_bevy::sf_stats::{CauseKind, StatOp, StatOwner};
-use sf_stats_bevy::{StatCommand, StatTableRes, Stats};
+use ol_effects_bevy::ol_effects::{ArgRef, EffectEntry, EffectKey, EffectOp, InstanceFlags, Range, RollSeed, SourceClass, SourceRef};
+use ol_effects_bevy::{EffectCommand, Effects};
+use ol_stats_bevy::ol_stats::{CauseKind, StatOp, StatOwner};
+use ol_stats_bevy::{StatCommand, StatTableRes, Stats};
 
 use super::*;
 
@@ -29,7 +29,7 @@ pub(super) fn game_in(root: PathBuf) -> App {
 }
 
 /// [`game_in`] with the records `db`.
-pub(super) fn game_over(root: PathBuf, db: Arc<sf_records::RecordDb>) -> App {
+pub(super) fn game_over(root: PathBuf, db: Arc<ol_records::RecordDb>) -> App {
     let mut app = drop_app(root, &db);
     if !app.world().contains_resource::<StatTableRes>() {
         mw_rpg_bevy::stats::add(&mut app, Some(db));
@@ -196,8 +196,8 @@ fn active(app: &mut App) -> usize {
 /// A press and a blow that waited while a screen was open belong to the game that was left.
 #[test]
 fn a_press_and_a_blow_under_way_do_not_outlive_a_load() {
-    use sf_effects_bevy::sf_effects::{CastInput, TriggerFact, When};
-    use sf_effects_bevy::{CastCommand, CastStepMessage, TriggerFactMessage};
+    use ol_effects_bevy::ol_effects::{CastInput, TriggerFact, When};
+    use ol_effects_bevy::{CastCommand, CastStepMessage, TriggerFactMessage};
     let (mut app, root) = game("press");
     let file = save_file(&mut app);
     stand_still(&mut app);
@@ -236,7 +236,7 @@ fn drink(name: &str) -> (App, PathBuf) {
         .add_message::<mw_rpg_bevy::recharge::RechargeOpen>()
         .add_systems(Update, item_use::apply_item_use);
     let potion = RecordId::new(FORTIFY_STRENGTH_POTION);
-    let stack = app.world_mut().resource_mut::<Rpg>().state.pc.loadout.add(potion, 2, sf_rpg::Attrs::new()).unwrap();
+    let stack = app.world_mut().resource_mut::<Rpg>().state.pc.loadout.add(potion, 2, ol_rpg::Attrs::new()).unwrap();
     stand_still(&mut app);
     app.world_mut().write_message(UseItemRequest { player: PlayerId::HOST, stack, slot: None });
     app.update();
@@ -271,7 +271,7 @@ fn a_potion_drunk_before_the_save_works_after_the_load() {
 #[test]
 fn what_a_persons_sheet_was_asked_for_before_the_save_is_there_after_the_load() {
     use bevy_ecs::system::RunSystemOnce;
-    use sf_character_bevy::{Character, CharacterPlacement};
+    use ol_character_bevy::{Character, CharacterPlacement};
     let root = temp_root("taunt");
     let mut app = game_over(root.clone(), test_records::db(&[("rat", 20)]));
     let at = PlacementId(0xF00 << 64 | 0x2D);

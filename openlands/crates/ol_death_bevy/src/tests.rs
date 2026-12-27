@@ -8,14 +8,14 @@ use std::time::Duration;
 use bevy_ecs::change_detection::Tick;
 use bevy_ecs::system::System;
 use bevy_math::Vec3;
-use sf_action::{ActionState, CharacterId, CharacterParams, MovesetKey, RuleKey};
-use sf_action_bevy::{ActionBody, ActionCharacter};
-use sf_combat::{Defense, Fighter, HurtShape, Offense, PoiseSpec, Pool, Tier, Vitals, WeaponShape};
-use sf_controller::{Locomotion, MoverParams};
-use sf_coords::WorldPos;
-use sf_save::SaveReason;
-use sf_save_bevy::{LoadSource, SaveDone, SaveError, SaveRequest, SfSavePlugin};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_action::{ActionState, CharacterId, CharacterParams, MovesetKey, RuleKey};
+use ol_action_bevy::{ActionBody, ActionCharacter};
+use ol_combat::{Defense, Fighter, HurtShape, Offense, PoiseSpec, Pool, Tier, Vitals, WeaponShape};
+use ol_controller::{Locomotion, MoverParams};
+use ol_coords::WorldPos;
+use ol_save::SaveReason;
+use ol_save_bevy::{LoadSource, SaveDone, SaveError, SaveRequest, OlSavePlugin};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use super::*;
 
@@ -50,8 +50,8 @@ fn spawn_player(app: &mut App, health: f32) -> Entity {
 fn app(root: &Path) -> (App, Entity, Entity) {
     let mut a = App::new();
     let config = SaveConfig { root: root.to_owned(), background: false, ..SaveConfig::default() };
-    a.add_plugins((SfSavePlugin { config }, SfDeathPlugin)).insert_resource(Time::<()>::default());
-    a.world_mut().resource_mut::<sf_save_bevy::Autosave>().interval = None;
+    a.add_plugins((OlSavePlugin { config }, OlDeathPlugin)).insert_resource(Time::<()>::default());
+    a.world_mut().resource_mut::<ol_save_bevy::Autosave>().interval = None;
     let body = spawn_player(&mut a, 100.0);
     let mut cam = PlayerCamera::new(body);
     cam.set_view(ViewChoice::FirstPerson);
@@ -269,7 +269,7 @@ fn a_good_backup_alone_still_offers_the_most_recent_save() {
     a.world_mut().write_message(SaveRequest::slot(SaveReason::Manual));
     frame(&mut a, 0.0);
     let path = drain::<SaveDone>(&mut a)[0].0.as_ref().unwrap().path.clone();
-    std::fs::copy(&path, sf_save::with_suffix(&path, "bak")).unwrap();
+    std::fs::copy(&path, ol_save::with_suffix(&path, "bak")).unwrap();
     std::fs::write(&path, b"garbage").unwrap();
     kill(&mut a, body);
     frame(&mut a, 0.0);

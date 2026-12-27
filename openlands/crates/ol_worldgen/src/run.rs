@@ -453,7 +453,7 @@ pub(crate) fn write_heights(
         "sample_spacing_m": g.spacing,
         "sea_level_m": sea,
         "origin_m": frame.origin_m,
-        "producer": "sf_worldgen scrib-worldgen",
+        "producer": "ol_worldgen scrib-worldgen",
         "report": extra,
     });
     std::fs::write(dir.join("meta.json"), serde_json::to_string_pretty(&meta)?)?;

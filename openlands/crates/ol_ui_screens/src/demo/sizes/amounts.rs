@@ -2,9 +2,9 @@
 //! once per size already; a screen whose own row has these amounts (`list`, `service list`) is not repeated here.
 
 use bevy_ecs::prelude::*;
-use sf_rpg::RecordId;
-use sf_rpg::service::{Currency, MerchantMoney, SessionId, TradeConfig};
-use sf_rpg_ui::{TradePane, TradeView};
+use ol_rpg::RecordId;
+use ol_rpg::service::{Currency, MerchantMoney, SessionId, TradeConfig};
+use ol_rpg_ui::{TradePane, TradeView};
 
 use super::super::{DemoContainer, DemoInventory, id, open_dialogue, topic_name, world};
 use super::{SizeCase, container, full_view, journal, open, options, saveload, trade};
@@ -41,11 +41,11 @@ fn talk_of(w: &mut World, count: usize) -> Entity {
     let mut demo = world(0, 0);
     let (talk, mut view) = open_dialogue(&mut demo.world);
     let topics: Vec<RecordId> = (0..count).map(|i| id(&topic_name(i))).collect();
-    let mut db = sf_rpg::DialogueDb::new();
+    let mut db = ol_rpg::DialogueDb::new();
     for t in &topics {
-        db.insert_topic(t.clone(), sf_rpg::TopicEntry { kind: sf_rpg::TopicKind::Conversation, name: t.as_str().into(), responses: Vec::new() });
+        db.insert_topic(t.clone(), ol_rpg::TopicEntry { kind: ol_rpg::TopicKind::Conversation, name: t.as_str().into(), responses: Vec::new() });
     }
-    view.refresh(&db, &sf_rpg::SessionState::Talking, &topics, &demo.world.topics);
+    view.refresh(&db, &ol_rpg::SessionState::Talking, &topics, &demo.world.topics);
     w.insert_resource(demo);
     w.insert_resource(talk);
     open(w, "dialogue", DialogueScreen::new(view))
@@ -66,7 +66,7 @@ fn stacks(count: usize) -> DemoInventory {
 
 fn chest(count: usize) -> DemoContainer {
     let loadout = stacks(count).loadout;
-    let mut chest = DemoContainer { loadout: sf_rpg::Loadout::new() };
+    let mut chest = DemoContainer { loadout: ol_rpg::Loadout::new() };
     for stack in loadout.inventory().stacks() {
         chest.loadout.add(stack.item.clone(), stack.count, stack.attrs.clone()).expect("a stack of the demo adds");
     }

@@ -7,11 +7,11 @@ use std::sync::{Arc, RwLock};
 
 use glam::{Quat, Vec2, Vec3};
 use rayon::prelude::*;
-use sf_anim::{
+use ol_anim::{
     AdditiveBase, Clip, ClipRules, ContactRules, CookSettings, Curve, Event, EventEdge, LocalPose, Looping, RootDelta, RootMotionMode,
     RootMotionRules, Skeleton, SkeletonRules, SourceClip, SourceCurve, SourceJoint, SourceTrack, SyncMarker, Trs, cook_clip,
 };
-use sf_bake::{BakeError, Baker, Digest, Input, Inputs, ProductKey, RunCx, Step, Store};
+use ol_bake::{BakeError, Baker, Digest, Input, Inputs, ProductKey, RunCx, Step, Store};
 
 use crate::asset::parse_graph;
 use crate::*;
@@ -49,7 +49,7 @@ fn biped() -> Skeleton {
     Skeleton::with_rules(&v, &rules).unwrap().0
 }
 
-fn sampled<T: sf_anim::CurveValue>(duration: f32, f: impl Fn(f32) -> T) -> Curve<T> {
+fn sampled<T: ol_anim::CurveValue>(duration: f32, f: impl Fn(f32) -> T) -> Curve<T> {
     let n = (duration / 0.025).round() as usize;
     let times: Vec<f32> = (0..=n).map(|i| duration * i as f32 / n as f32).collect();
     let values = times.iter().map(|&t| f(t)).collect();
@@ -821,10 +821,10 @@ fn layers_masks_and_additive_compose() {
     let leg = rig.joint("thigh_l");
     let spine = rig.joint("spine");
     // Mask 1: the layer's pose; mask 0: the base's; mask 0.5: halfway.
-    assert!(sf_anim::angle_between(out2.pose.get(head).rotation, wave_pose.get(head).rotation) < 1e-4);
+    assert!(ol_anim::angle_between(out2.pose.get(head).rotation, wave_pose.get(head).rotation) < 1e-4);
     assert_eq!(out2.pose.get(leg), out.pose.get(leg));
-    let half = sf_anim::nlerp(out.pose.get(spine).rotation, wave_pose.get(spine).rotation, 0.5);
-    assert!(sf_anim::angle_between(out2.pose.get(spine).rotation, half) < 1e-4);
+    let half = ol_anim::nlerp(out.pose.get(spine).rotation, wave_pose.get(spine).rotation, 0.5);
+    assert!(ol_anim::angle_between(out2.pose.get(spine).rotation, half) < 1e-4);
 
     // The additive lean rotates the spine by its delta on top.
     let mut inst3 = inst.clone();
@@ -835,7 +835,7 @@ fn layers_masks_and_additive_compose() {
     step(&rig, &mut inst3, &mut out3, dt);
     step(&rig, &mut inst4, &mut out4, dt);
     let want = Quat::from_rotation_z(0.3) * out4.pose.get(spine).rotation;
-    assert!(sf_anim::angle_between(out3.pose.get(spine).rotation, want) < 1e-3);
+    assert!(ol_anim::angle_between(out3.pose.get(spine).rotation, want) < 1e-3);
     assert_eq!(out3.pose.get(leg), out4.pose.get(leg));
 }
 
@@ -954,11 +954,11 @@ fn mirror_reflects_poses_and_root_motion() {
     let table = rig.graph.mirror.as_ref().unwrap();
     let rest = LocalPose::rest(&rig.skeleton);
     let mut mirrored = LocalPose::new(rig.skeleton.len());
-    let (mut m1, mut m2) = (sf_anim::ModelPose::new(0), sf_anim::ModelPose::new(0));
+    let (mut m1, mut m2) = (ol_anim::ModelPose::new(0), ol_anim::ModelPose::new(0));
     mirror::mirror_pose(&rig.skeleton, table, &rest, &mut mirrored, &mut m1, &mut m2);
     for jn in 0..rig.skeleton.len() {
         let (x, y) = (mirrored.get(jn), rest.get(jn));
-        assert!(x.translation.distance(y.translation) < 1e-5 && sf_anim::angle_between(x.rotation, y.rotation) < 1e-4, "joint {jn}");
+        assert!(x.translation.distance(y.translation) < 1e-5 && ol_anim::angle_between(x.rotation, y.rotation) < 1e-4, "joint {jn}");
     }
     let r = mirror::mirror_root(asset::Axis::X, RootDelta::new(Vec3::new(1.0, 0.0, 2.0), 0.3));
     assert_eq!((r.translation, r.yaw), (Vec3::new(-1.0, 0.0, 2.0), -0.3));
@@ -1316,7 +1316,7 @@ impl Step for Stub {
     fn version(&self) -> u32 {
         1
     }
-    fn plan(&self, subject: &str, cx: &mut sf_bake::PlanCx) -> Result<(), BakeError> {
+    fn plan(&self, subject: &str, cx: &mut ol_bake::PlanCx) -> Result<(), BakeError> {
         let bytes = self.1.read().unwrap().get(subject).cloned().unwrap_or_default();
         cx.param("bytes", Digest::of(&bytes).0.to_vec());
         Ok(())
@@ -1336,7 +1336,7 @@ fn animgraph_compile_step_bakes_caches_and_tracks_clips() {
     products.write().unwrap().insert(skel_path.into(), s.to_bytes());
     let src = source(&s);
     for name in ["walk", "run"] {
-        anims.write().unwrap().insert(sf_anim::steps::anim_subject(skel_path, "anims/loco.glb", name), src.clips[name].to_bytes());
+        anims.write().unwrap().insert(ol_anim::steps::anim_subject(skel_path, "anims/loco.glb", name), src.clips[name].to_bytes());
     }
     let files = Arc::new(Files::default());
     let graph = r#"(params: [(name: "s", kind: Float(0.0))], clips: {"walk": "anims/loco.glb#walk", "run": "anims/loco.glb#run"},
@@ -1345,7 +1345,7 @@ fn animgraph_compile_step_bakes_caches_and_tracks_clips() {
     let dir = tempfile::tempdir().unwrap();
     let session = || {
         let mut baker = Baker::new(Store::open(dir.path()).unwrap(), files.clone());
-        baker.register(Stub(sf_anim::steps::SKELETON_COOK, products.clone())).register(Stub(sf_anim::steps::ANIM_COOK, anims.clone()));
+        baker.register(Stub(ol_anim::steps::SKELETON_COOK, products.clone())).register(Stub(ol_anim::steps::ANIM_COOK, anims.clone()));
         AnimGraphCompileStep::register(Arc::new(DefaultGraphRules), &mut baker);
         baker
     };
@@ -1355,7 +1355,7 @@ fn animgraph_compile_step_bakes_caches_and_tracks_clips() {
     assert_eq!(report.failures().count(), 0, "{:?}", report.failures().collect::<Vec<_>>());
     let g = CompiledGraph::from_bytes(&baker.store().get(&baker.product(&key).unwrap()).unwrap()).unwrap();
     assert_eq!(g.clips.len(), 2);
-    assert_eq!(g.clips[0].product.step, sf_anim::steps::ANIM_COOK);
+    assert_eq!(g.clips[0].product.step, ol_anim::steps::ANIM_COOK);
     assert_eq!(g.skeleton, s.id());
     assert_eq!(baker.step_stats()[ANIMGRAPH_COMPILE].built, 1);
 
@@ -1367,7 +1367,7 @@ fn animgraph_compile_step_bakes_caches_and_tracks_clips() {
 
     // Re-cooking a clip it plays recompiles the graph (a dynamic input).
     let faster = cycle(&s, "walk", 0.9, 1.3, 0.5, 0.45);
-    anims.write().unwrap().insert(sf_anim::steps::anim_subject(skel_path, "anims/loco.glb", "walk"), faster.to_bytes());
+    anims.write().unwrap().insert(ol_anim::steps::anim_subject(skel_path, "anims/loco.glb", "walk"), faster.to_bytes());
     let third = session();
     assert_eq!(third.bake(std::slice::from_ref(&key)).failures().count(), 0);
     assert_eq!(third.step_stats()[ANIMGRAPH_COMPILE].built, 1);
@@ -1382,7 +1382,7 @@ fn animgraph_compile_step_bakes_caches_and_tracks_clips() {
 
 /// Cost of one A0 update: two layers + an additive layer, a synced 1D
 /// blend space under a state machine, foot placement, look-at and hand IK.
-/// `cargo test --release -p sf_anim_graph --all-features -- --ignored --nocapture a0_update`
+/// `cargo test --release -p ol_anim_graph --all-features -- --ignored --nocapture a0_update`
 #[test]
 #[ignore = "timing; run in release"]
 fn a0_update_timing() {
@@ -1618,8 +1618,8 @@ fn ops_skip_joints_physics_owns() {
     let ground = [Some(GroundSample { point: Vec3::new(0.0, 0.2, 0.0), normal: up }), Some(GroundSample { point: Vec3::new(0.0, 0.15, 0.0), normal: up })];
     let rest = rig.skeleton.rest().to_vec();
     let ones = vec![1.0; rest.len()];
-    let mut model = sf_anim::ModelPose::new(rest.len());
-    sf_anim::local_to_model(&rig.skeleton, &LocalPose::rest(&rig.skeleton), &mut model, &glam::Affine3A::IDENTITY);
+    let mut model = ol_anim::ModelPose::new(rest.len());
+    ol_anim::local_to_model(&rig.skeleton, &LocalPose::rest(&rig.skeleton), &mut model, &glam::Affine3A::IDENTITY);
     for _ in 0..20 {
         inst.set_physics(Some((&rest, &ones)));
         let inputs = UpdateInputs { ground: &ground, ..UpdateInputs::default() };

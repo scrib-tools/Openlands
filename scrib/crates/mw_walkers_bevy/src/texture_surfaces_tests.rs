@@ -4,12 +4,12 @@ use std::sync::Arc;
 
 use bevy_app::App;
 use bevy_math::{Affine3A, Quat, Vec3};
-use sf_bake::ProductKey;
-use sf_controller::{CollisionBuilder, ProbeQuery, SurfaceId, SurfaceNames};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_physics::{BodyDesc, Layer, MeshShape, PhysicsParams, PhysicsWorld, ShapeRef};
-use sf_physics_bevy::PhysicsShapeSource;
-use sf_records::{RecordFormat, apply_record_file};
+use ol_bake::ProductKey;
+use ol_controller::{CollisionBuilder, ProbeQuery, SurfaceId, SurfaceNames};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_physics::{BodyDesc, Layer, MeshShape, PhysicsParams, PhysicsWorld, ShapeRef};
+use ol_physics_bevy::PhysicsShapeSource;
+use ol_records::{RecordFormat, apply_record_file};
 
 use super::*;
 
@@ -17,7 +17,7 @@ fn words(list: &[(&str, &str)]) -> Arc<RecordDb> {
     let mut db = RecordDb::new();
     mw_records::register_kinds(&mut db).unwrap();
     mw_world::item_surfaces::register_kinds(&mut db).unwrap();
-    sf_controller::register_surface_kinds(&mut db).unwrap();
+    ol_controller::register_surface_kinds(&mut db).unwrap();
     let define = |(id, surface): &(&str, &str)| format!("define(kind: \"sf.surface.texture\", id: {id:?}, value: (surface: {surface:?})),");
     let src = db.add_source("test", &[]);
     let outcome = apply_record_file(&mut db, src, &format!("[{}]", list.iter().map(define).collect::<String>()), RecordFormat::Ron).unwrap();

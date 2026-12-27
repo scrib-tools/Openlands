@@ -4,7 +4,7 @@
 //! flow, foam and sea share from the solver's `surface` (mip by the map level's texel size, Swash's
 //! `water_level_at`) and `flow`/`foam` textures.
 //!
-//! The input's prepare closure runs inside `sf_water_bevy`'s map prepare; it reads the window and the solver's
+//! The input's prepare closure runs inside `ol_water_bevy`'s map prepare; it reads the window and the solver's
 //! texture views from [`ShoreLevelMapShared`], updated each frame in the render world's extract from the main
 //! world's square and the solver built by the shore's own prepare (one frame after the solver first exists).
 
@@ -22,7 +22,7 @@ use bevy_render::render_resource::{
     StorageTextureAccess, TextureFormat, TextureSampleType,
 };
 use bevy_shader::Shader;
-use sf_water_bevy::{add_level_map_input, LevelMapFrame, LevelMapInput, LevelMapPrepare, LevelMapRefresh, LevelMapUniform, LevelMapWork, MAX_LEVELS};
+use ol_water_bevy::{add_level_map_input, LevelMapFrame, LevelMapInput, LevelMapPrepare, LevelMapRefresh, LevelMapUniform, LevelMapWork, MAX_LEVELS};
 
 /// Compute workgroup side of `compose_shore` (`shore_level_map.wesl`).
 const WORKGROUP: u32 = 8; // tunables: const (format: the shader's `@workgroup_size`)
@@ -118,7 +118,7 @@ pub(crate) fn shore_level_map_layout() -> BindGroupLayoutDescriptor {
 /// map keeps the rest bodies and the sea, J5 amended).
 #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
 pub(crate) fn shore_level_uniform(window: &ShoreMapWindow, frame: &LevelMapFrame) -> ShoreLevelUniform {
-    let cell = f64::from(sf_coords::GRID_CELL);
+    let cell = f64::from(ol_coords::GRID_CELL);
     let ox = f64::from(frame.origin_cell.x) * cell;
     let oy = f64::from(frame.origin_cell.y) * cell;
     let oz = f64::from(frame.origin_cell.z) * cell;

@@ -2,12 +2,12 @@
 //! (WG-X)", steps 1, 3, 4; WG-X2).
 //!
 //! Writes `heights.f32` + `meta.json` (guide v1; the dump's heights × S, spacing × S, origin × S, the heights then
-//! optionally through a sea-level-anchored transfer curve (`--height-curve`, [`sf_worldgen::height_curve`]), or a
+//! optionally through a sea-level-anchored transfer curve (`--height-curve`, [`ol_worldgen::height_curve`]), or a
 //! reshaped guide of the same grid given by `--heights`), `regions.png`/`regions.json`, `markers.json` (source metres, as
-//! the dump writes it), `stamps.json`/`stamps.f32` (`sf_worldgen::stamps`), `anchors.json`
-//! (`sf_worldgen::anchors`) and `anchors-census.md`.
+//! the dump writes it), `stamps.json`/`stamps.f32` (`ol_worldgen::stamps`), `anchors.json`
+//! (`ol_worldgen::anchors`) and `anchors-census.md`.
 
-// Grid maths: sample counts stay far below 2^31 and heights within f32 range (as in sf_worldgen).
+// Grid maths: sample counts stay far below 2^31 and heights within f32 range (as in ol_worldgen).
 #![allow(
     clippy::cast_precision_loss,
     clippy::cast_possible_truncation,
@@ -25,10 +25,10 @@ use mw_world::convert::UNIT_METERS_F64;
 use mw_world::terrain::fill_height;
 use mw_world::{MwWorldSource, SourceOptions};
 use serde::Serialize;
-use sf_records::RecordDb;
-use sf_worldgen::anchors::AnchorTransform;
-use sf_worldgen::height_curve::HeightCurve;
-use sf_worldgen::stamps::StampSet;
+use ol_records::RecordDb;
+use ol_worldgen::anchors::AnchorTransform;
+use ol_worldgen::height_curve::HeightCurve;
+use ol_worldgen::stamps::StampSet;
 
 use crate::anchor::{self, Built, Field, Member, Params};
 use crate::classify::{self, Class, RefInfo, Rule};
@@ -238,7 +238,7 @@ pub fn stamp_set(built: &[Built]) -> StampSet {
 
 /// Weight > 0 samples of one stamp that another stamp also covers with weight > 0 (should be 0).
 pub fn overlap_samples(set: &StampSet) -> usize {
-    let rects: Vec<[f64; 4]> = set.stamps.iter().map(sf_worldgen::stamps::Stamp::rect_m).collect();
+    let rects: Vec<[f64; 4]> = set.stamps.iter().map(ol_worldgen::stamps::Stamp::rect_m).collect();
     let mut n = 0;
     for (a, sa) in set.stamps.iter().enumerate() {
         for (b, sb) in set.stamps.iter().enumerate() {
@@ -420,7 +420,7 @@ fn census_md(
 
 /// Reads a `--heights` guide and checks it is the scaled grid.
 fn read_heights(dir: &Path, dims: [usize; 2], spacing: f64, origin: [f64; 2]) -> Result<Vec<f32>, DumpError> {
-    let g = sf_worldgen::guide::Guide::read(dir).map_err(|e| DumpError::Invalid(format!("{}: {e}", dir.display())))?;
+    let g = ol_worldgen::guide::Guide::read(dir).map_err(|e| DumpError::Invalid(format!("{}: {e}", dir.display())))?;
     let close = |a: f64, b: f64| (a - b).abs() <= 1e-6 * b.abs().max(1.0);
     if [g.w, g.h] != dims || !close(g.spacing_m, spacing) || !close(g.origin_m[0], origin[0]) || !close(g.origin_m[1], origin[1])
     {
@@ -556,7 +556,7 @@ pub fn run(db: &RecordDb, bounds: Bounds<'_>, args: &X10Args) -> Result<String, 
         )),
         origin_m: origin,
         cell_size_m: crate::markers::cell_size_m() * s,
-        producer: "bevyrrowind worldgen-x10 (mw_worldgen::x10, WG-X2)".into(),
+        producer: "scrib worldgen-x10 (mw_worldgen::x10, WG-X2)".into(),
         scale: s,
         source_heights_blake3: blake3::hash(&le_bytes(&m.heights)).to_hex().to_string(),
         heights_blake3,

@@ -9,13 +9,13 @@ use bevy_log::{info, warn};
 use bevy_time::{Real, Time};
 use renet::{ClientId, RenetServer, ServerEvent};
 use renet_netcode::NetcodeServerTransport;
-use sf_action::TICK_HZ;
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionTick};
-use sf_controller::MoverMode;
-use sf_net::tunables::SILENCE_S;
-use sf_net::wire::{Poses, decode, decode_first, encode, encode_first, tidy_name};
-use sf_net::{Hello, HostFeed, MAX_PLAYERS, News, Notice, Place, PlayerId, PlayerKey, Pose, Refusal, Taken, Welcome};
-use sf_tunables_bevy::Tunables;
+use ol_action::TICK_HZ;
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionTick};
+use ol_controller::MoverMode;
+use ol_net::tunables::SILENCE_S;
+use ol_net::wire::{Poses, decode, decode_first, encode, encode_first, tidy_name};
+use ol_net::{Hello, HostFeed, MAX_PLAYERS, News, Notice, Place, PlayerId, PlayerKey, Pose, Refusal, Taken, Welcome};
+use ol_tunables_bevy::Tunables;
 
 use crate::line::{FAST, SURE, channels, listen as open};
 use crate::near::Beacon;
@@ -65,7 +65,7 @@ impl Host {
     /// The answer to what a stranger said first.
     fn admit(&self, said: &[u8]) -> Result<(Hello, PlayerId), Refusal> {
         let hello: Hello = decode_first(said).map_err(|theirs| match theirs {
-            Some(guest) => Refusal::Protocol { host: sf_net::wire::PROTOCOL, guest },
+            Some(guest) => Refusal::Protocol { host: ol_net::wire::PROTOCOL, guest },
             None => Refusal::Garbled,
         })?;
         let me = Taken { player: PlayerId::HOST, key: self.config.key };
@@ -206,7 +206,7 @@ pub(crate) fn send_poses(
     }
 }
 
-fn pose(character: &ActionCharacter, body: &ActionBody, ack: Option<sf_action::Tick>) -> Pose {
+fn pose(character: &ActionCharacter, body: &ActionBody, ack: Option<ol_action::Tick>) -> Pose {
     let (before, now) = body.poses();
     #[allow(clippy::cast_precision_loss)] // a rate
     let velocity = before.position.delta_f32(now.position) * TICK_HZ as f32;

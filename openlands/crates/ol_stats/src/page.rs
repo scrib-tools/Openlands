@@ -2,7 +2,7 @@
 //! [`StatTable`]. One more section, or one more stat in one, is one more row in a file.
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError};
+use ol_records::{RecordDb, RecordError};
 
 use crate::{SheetRead, StatIdx, StatTable};
 

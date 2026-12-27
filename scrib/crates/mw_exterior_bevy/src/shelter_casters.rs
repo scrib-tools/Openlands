@@ -1,6 +1,6 @@
 //! Which meshes may cast ground shelter (surface weather; shelter audit 2026-11-17).
 //!
-//! The shelter maps (`sf_surface_bevy::shelter`) are captures of the *static* world: a top-down
+//! The shelter maps (`ol_surface_bevy::shelter`) are captures of the *static* world: a top-down
 //! depth map redrawn when the camera moved or casters streamed in, never per frame. The framework
 //! keeps skinned meshes out, but a body is more than its skin: heads, hair, helmets, pauldrons,
 //! weapons and shields are plain rigid meshes parented to the skeleton, and each one stamped a
@@ -9,26 +9,26 @@
 //! (UE's static/movable split, RDR2's static-dynamic shadow split): a capture that is not redrawn
 //! per frame holds static geometry only.
 //!
-//! The rain's map (`sf_precip_bevy::NoPrecipOcclusion`) is such a capture too: drops and the splashes born from it would
+//! The rain's map (`ol_precip_bevy::NoPrecipOcclusion`) is such a capture too: drops and the splashes born from it would
 //! stand on somebody who has walked on. So every mesh under an animated body (an entity with an [`Animator`]: player, NPCs,
 //! creatures) is kept out of both, whichever appears first, the mesh or the animator. What physics moves (a placed item, a
 //! piece of a broken thing) is kept out of the rain's map only: under a thing that lies still no snow falls.
 //!
 //! Left in both, and there until the next redraw: a door or a lid that swings, an arrow in flight.
 //!
-//! [`Animator`]: sf_anim_bevy::Animator
+//! [`Animator`]: ol_anim_bevy::Animator
 
 use bevy::prelude::*;
-use sf_surface_bevy::NoSurfaceShelter;
-use sf_surface_bevy::SurfaceSystems;
-use sf_weather_bevy::sf_precip_bevy::NoPrecipOcclusion;
+use ol_surface_bevy::NoSurfaceShelter;
+use ol_surface_bevy::SurfaceSystems;
+use ol_weather_bevy::ol_precip_bevy::NoPrecipOcclusion;
 
 /// The rain's map is redrawn in `PreUpdate`, the shelter maps in [`SurfaceSystems`]: new meshes are marked before either.
 pub(crate) fn plugin(app: &mut App) {
-    keep_out::<NoSurfaceShelter, sf_anim_bevy::Animator>(app);
-    keep_out::<NoPrecipOcclusion, sf_anim_bevy::Animator>(app);
-    keep_out::<NoPrecipOcclusion, sf_physics_bevy::ItemPivot>(app);
-    keep_out::<NoPrecipOcclusion, sf_interaction_bevy::DebrisPiece>(app);
+    keep_out::<NoSurfaceShelter, ol_anim_bevy::Animator>(app);
+    keep_out::<NoPrecipOcclusion, ol_anim_bevy::Animator>(app);
+    keep_out::<NoPrecipOcclusion, ol_physics_bevy::ItemPivot>(app);
+    keep_out::<NoPrecipOcclusion, ol_interaction_bevy::DebrisPiece>(app);
 }
 
 /// Every mesh on or under an `R` gets the marker `M`.

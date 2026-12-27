@@ -8,7 +8,7 @@
 //! sheet at all. Every vertex knows how long its water has been falling: a pattern laid out by that time moves at the water's speed.
 
 use glam::{DVec2, DVec3};
-use sf_tunables::{Def, Group, Lifetime, Scope, Source, Unit, def};
+use ol_tunables::{Def, Group, Lifetime, Scope, Source, Unit, def};
 
 use super::{Fall, LipPoint, NetworkSample};
 

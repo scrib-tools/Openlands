@@ -55,7 +55,7 @@ wall_m = 150
 "#;
 
 fn bake(name: &str, recipe: &str, seed: u64, threads: usize) -> (PathBuf, WorldReport) {
-    let dir = std::env::temp_dir().join(format!("sf_world_{}_{name}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ol_world_{}_{name}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("small.toml"), recipe).unwrap();
@@ -71,7 +71,7 @@ fn same_seed_same_files_on_any_thread_count() {
     assert_eq!(one.hash, bake("t2", RECIPE, 5, 2).1.hash);
     assert_eq!(one.hash, bake("t4", RECIPE, 5, 4).1.hash);
     assert_ne!(one.hash, bake("s6", RECIPE, 6, 4).1.hash);
-    let tiles = crate::tiles::GuideTiles::open(&dir, sf_world::WorldspaceId::new("small")).unwrap();
+    let tiles = crate::tiles::GuideTiles::open(&dir, ol_world::WorldspaceId::new("small")).unwrap();
     let g = tiles.guide();
     assert_eq!((g.w, g.h), (101, 101));
     // The drawn sea is sea and the sound reaches inland; the land has relief, and slopes that are neither flat nor wall.
@@ -126,7 +126,7 @@ fn a_bed_beside_the_sea_keeps_the_order_of_heights_and_the_land_dry() {
 
 #[test]
 fn shipped_recipes_hold() {
-    let dir = sf_base::FRAMEWORK.dir().unwrap().join("framework/worldgen/worlds");
+    let dir = ol_base::FRAMEWORK.dir().unwrap().join("framework/worldgen/worlds");
     let mut n = 0;
     for e in std::fs::read_dir(&dir).unwrap() {
         let path = e.unwrap().path();

@@ -25,10 +25,10 @@ use std::time::{Duration, Instant};
 
 use bevy_ecs::prelude::*;
 use bevy_log::warn;
-use sf_nav::{BakedTile, TileKey, TileState};
-use sf_nav_bake::{TILES, TileBuilder, tile_subject};
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_world::ProductTile;
+use ol_nav::{BakedTile, TileKey, TileState};
+use ol_nav_bake::{TILES, TileBuilder, tile_subject};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_world::ProductTile;
 
 /// `ai.nav.rebuild.enabled`: [`NavBuildSettings::enabled`].
 pub const REBUILD_ENABLED: Def<bool> = def!(bool "ai.nav.rebuild.enabled" = true)
@@ -417,7 +417,7 @@ pub(crate) struct Builds {
     live: Arc<dyn LiveTiles>,
     /// Made with the first missing tile.
     pool: Option<Arc<Pool>>,
-    /// Tiles the ring holds as [`sf_nav::TileState::Building`] and nobody handed back yet.
+    /// Tiles the ring holds as [`ol_nav::TileState::Building`] and nobody handed back yet.
     wanted: BTreeMap<TileKey, ProductTile>,
     /// Whether missing tiles are built now ([`REBUILD_ENABLED`]).
     enabled: bool,

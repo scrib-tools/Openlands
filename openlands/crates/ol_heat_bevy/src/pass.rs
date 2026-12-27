@@ -25,7 +25,7 @@ use bevy_render::sync_component::SyncComponent;
 use bevy_render::view::{ViewDepthStencilTexture, ViewTarget};
 use bevy_render::{Render, RenderApp, RenderStartup, RenderSystems};
 use bevy_shader::Shader;
-use sf_heat::{Drawn, MAX_SOURCES, PLUME_END, View, layer};
+use ol_heat::{Drawn, MAX_SOURCES, PLUME_END, View, layer};
 
 /// No pixel is moved farther, half pictures.
 const MOST: f32 = 0.1; // tunables: const (maths: a source at the eye cannot smear the whole picture)

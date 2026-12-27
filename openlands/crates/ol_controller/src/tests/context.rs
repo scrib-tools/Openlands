@@ -278,7 +278,7 @@ fn batched_requests_equal_single_ones_and_warp_onto_the_top() {
 /// The probe budget (locomotion.md: 0.2 ms for the 150-NPC crowd, ground
 /// probes included): 150 characters in the town of `crowd_step_timing`,
 /// each blocked by a vault box (the most expensive query).
-/// `cargo test --release -p sf_controller -- --ignored --nocapture context_probe`
+/// `cargo test --release -p ol_controller -- --ignored --nocapture context_probe`
 #[test]
 #[ignore = "timing; run in release"]
 fn context_probe_timing() {

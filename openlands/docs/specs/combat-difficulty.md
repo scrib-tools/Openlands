@@ -36,8 +36,8 @@ One row is active for the whole world (host state in co-op: every player fights 
 Player-vs-player and NPC-vs-NPC damage is never scaled. Stamina and poise damage are not scaled (the windows they feed
 stay symmetric; HP-like pools are "HP last").
 
-Shipped table (framework default, `sf_combat/data/difficulty.ron`, data not code; content replaces or adds rows through
-`sf_records` like a `Moveset`). All Guess (no shipped game's numbers were sourced: combat-review.md "Not covered"):
+Shipped table (framework default, `ol_combat/data/difficulty.ron`, data not code; content replaces or adds rows through
+`ol_records` like a `Moveset`). All Guess (no shipped game's numbers were sourced: combat-review.md "Not covered"):
 
 | id | tokens | skill_scale | startup_rate | damage_to_player | damage_by_player |
 |---|---|---|---|---|---|
@@ -70,7 +70,7 @@ the functions they call.
 - A switch changes no state but the numbers: token holders over a lowered cap keep their holds until their normal
   release (no revocation; new grants obey the new cap); a running windup changes speed from the next tick; a parry or
   latch window already open keeps the length it opened with.
-- Stored in the player's settings profile (`UiSettingsStore`, saved by `sf_ui_bevy`), not in the save game: no save
+- Stored in the player's settings profile (`UiSettingsStore`, saved by `ol_ui_bevy`), not in the save game: no save
   format change, and a save loads at whatever the player currently picked.
 
 ### Classic
@@ -81,15 +81,15 @@ the slider is a damage scale each way, which is exactly the two fields. Other fi
 
 ## Settings (options screen)
 
-Data only, no screen code: `ui.setting` records on a "Gameplay" page (menus.md §4 "Settings v2"; `sf_ui_screens::options` builds
+Data only, no screen code: `ui.setting` records on a "Gameplay" page (menus.md §4 "Settings v2"; `ol_ui_screens::options` builds
 rows from them): `sf.combat_difficulty` (choice over the table's ids, default `normal`), `sf.combat_assist_slow_windups`,
 `sf.combat_assist_wide_parry`, `sf.combat_assist_wide_dodge` (`visible_if` C26 built: left out until then),
-`sf.combat_assist_early_buffer` (toggles, default off). A bridge in `sf_combat_bevy` (like `sf_audio_bevy::settings`)
+`sf.combat_assist_early_buffer` (toggles, default off). A bridge in `ol_combat_bevy` (like `ol_audio_bevy::settings`)
 turns store changes into the `CombatDifficulty` resource and the player's `Assists` the same frame.
 
 ## Interfaces
 
-`sf_combat::difficulty` (Bevy-free):
+`ol_combat::difficulty` (Bevy-free):
 - `DifficultyRow { id, tokens: (i8, i8, i8), skill_scale, startup_rate, damage_to_player, damage_by_player }`,
   `DifficultyTable { default, rows }` (`from_ron`, `builtin()` = the shipped file, `row(id)` falling back to `default`).
 - `Assists { slow_windups, wide_parry, wide_dodge, early_buffer }` (serde, Copy), `AssistTuning` (tunables above).
@@ -99,13 +99,13 @@ turns store changes into the `CombatDifficulty` resource and the player's `Assis
   `perfect_dodge_ticks(base, ..)`; `buffer_early_ticks(Assists, &AssistTuning) -> u8`.
 
 Callers: the combat step multiplies the outcome's health damage by `damage_scale` after `resolve_contact` (every rules
-impl gets it, classic included); `sf_action` gains `ActionParams.accept_early_ticks` (0 = today's model) and a per-class
+impl gets it, classic included); `ol_action` gains `ActionParams.accept_early_ticks` (0 = today's model) and a per-class
 last-press tick in `#[serde(skip)]` memory (a few ticks of input: not saved, no save-format change); C6e feeds caps, skill
 and the startup rate; C2d / C26 call the window functions.
 
 ## Tests
 
-Exact (`sf_combat`, Bevy-free):
+Exact (`ol_combat`, Bevy-free):
 - Each shipped profile's values; `token_caps` = 1/1/1, 2/2/1, 3/3/2 at default tunables, floored at 0 for a large negative
   offset; `skill` clamps (`hard` × 0.8 = 1.0); unknown id falls back to the default row.
 - `damage_scale`: player ← NPC = `damage_to_player`, player → NPC = `damage_by_player`, PvP and NPC-NPC = 1.
@@ -114,14 +114,14 @@ Exact (`sf_combat`, Bevy-free):
 - **Switch mid-fight**: a `TokenBook` with two melee holders, switch `normal → story` (cap 1): both keep their holds, a
   third request is denied, after one release the next request is still denied (1 held = cap), after both releases one is
   granted. Nothing else in the book changed.
-- `sf_action` (C28b): a press 6 ticks before `accept` opens is dropped at 0, latched at 9 early ticks; serde of the state
-  unchanged (`sf_save_bevy` goldens pass).
+- `ol_action` (C28b): a press 6 ticks before `accept` opens is dropped at 0, latched at 9 early ticks; serde of the state
+  unchanged (`ol_save_bevy` goldens pass).
 
 ## Reuse check
 
-Bevy 0.20: no difficulty or assist layer (settings storage is ours, `sf_ui`). Crates: none that does gameplay difficulty;
+Bevy 0.20: no difficulty or assist layer (settings storage is ours, `ol_ui`). Crates: none that does gameplay difficulty;
 it is data plus five functions. OpenMW: the classic slider formula (`difficultyscaling.cpp`, cited above). So: our own
-module in `sf_combat`, its data in RON.
+module in `ol_combat`, its data in RON.
 
 ## Industry comparison
 
@@ -139,19 +139,19 @@ assist is ours (Stellar Blade's 0.5 s press-to-skill note in the research is abo
 
 ## Build plan
 
-- **C28a** `sf_combat::difficulty`: rows, table + shipped RON, assists, the five functions, tunables
-  `combat.assist.*`. Tests above (all but `sf_action`).
-- **C28b** callers that exist now: damage scale in the combat step; `sf_action` early buffer (`accept_early_ticks`,
-  serde-skip memory). Tests: damage exact per pair; buffer latch at 0 / 9; `sf_save_bevy` passes.
-- **C28c** settings: `ui.setting` records + the `sf_combat_bevy` bridge into `CombatDifficulty` and the player's
+- **C28a** `ol_combat::difficulty`: rows, table + shipped RON, assists, the five functions, tunables
+  `combat.assist.*`. Tests above (all but `ol_action`).
+- **C28b** callers that exist now: damage scale in the combat step; `ol_action` early buffer (`accept_early_ticks`,
+  serde-skip memory). Tests: damage exact per pair; buffer latch at 0 / 9; `ol_save_bevy` passes.
+- **C28c** settings: `ui.setting` records + the `ol_combat_bevy` bridge into `CombatDifficulty` and the player's
   `Assists`. Test: a store change gives the resource and component the same frame (headless app).
 - C6e, C2d, C26 call the rest when they land (their rows, not C28's).
 
 ## As built (C28a, 2026-12-01)
 
-- `sf_combat::difficulty`: `DifficultyRow` (unset fields neutral), `DifficultyTable::{from_ron, builtin, row}` (`from_ron` refuses
+- `ol_combat::difficulty`: `DifficultyRow` (unset fields neutral), `DifficultyTable::{from_ron, builtin, row}` (`from_ron` refuses
   a missing default row, non-finite or negative scales, `startup_rate` outside `(0, 1]`; errors as text), shipped
-  `sf_combat/data/difficulty.ron`, `Assists`, `AssistTuning` (`combat.assist.*`), and the seven functions. A lowered cap shows
+  `ol_combat/data/difficulty.ron`, `Assists`, `AssistTuning` (`combat.assist.*`), and the seven functions. A lowered cap shows
   in the pool's `cap` only: holders are kept (`tokens::step` already reads caps per tick). Tests: `difficulty_tests.rs`.
 
 ## As built (C28b, 2026-12-01)
@@ -167,19 +167,19 @@ assist is ours (Stellar Blade's 0.5 s press-to-skill note in the research is abo
 - `CharacterParams.accept_early_ticks` (0 = the two-stage model as is; the C28c bridge sets it from `buffer_early_ticks`).
   A press while its `accept` is shut records its tick in `InputBuffer.early` (`#[serde(skip)]`, per class); on a tick whose
   `accept` holds that class, a record at most that many ticks old latches, older ones are forgotten; before the hold pass,
-  so an early Guard still needs holding. Starting a move clears it. Test: `sf_action` `tests.rs`
+  so an early Guard still needs holding. Starting a move clears it. Test: `ol_action` `tests.rs`
   `early_buffer_latches_a_press_just_before_accept_only_when_on` (6 early: dropped at 0, fired at 9; 10 early: dropped).
 
 ## As built (slower windups, 2026-12-25)
 
-`sf_combat::step` `windup_rate` runs a non-player's swing at `startup_rate` from its start to its first hit row, through `ActionClock.rate`
+`ol_combat::step` `windup_rate` runs a non-player's swing at `startup_rate` from its start to its first hit row, through `ActionClock.rate`
 (as the hit stop does; the lower of the two holds), so its motion and lunge slow down with it. The target is `Unit.foe`, the AI's
 (`NpcBrain.target`); the assists are the player's `CombatAssists`, the strengths `CombatData.assist` (live from `combat.assist.*`). A move
 without a hit row (a bow's draw) keeps its speed. Still without effect: `wide_parry` (no parry is built).
 
 ## As built (C28c, 2026-12-01)
 
-- `sf_combat_bevy::settings`: `records(table)` = `ui.setting` TOML on page `gameplay` (`sf.combat_difficulty`, a choice over
+- `ol_combat_bevy::settings`: `records(table)` = `ui.setting` TOML on page `gameplay` (`sf.combat_difficulty`, a choice over
   the table's ids, default its default; `sf.combat_assist_{slow_windups,wide_parry,early_buffer}`, off; wide dodge waits for
   C26), source `sf` so values sit in `[settings.sf]`. `CombatSettingsPlugin` (added by `mw_player_bevy::combat`) extends the
   registry and `SettingsStore::add_settings` in `cleanup`; `difficulty_from_settings` (PostUpdate, on a store or table change

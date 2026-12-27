@@ -7,8 +7,8 @@ use std::collections::BTreeMap;
 use std::io::{BufReader, Read, Seek};
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError};
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_records::{RecordDb, RecordError};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 /// Record kind of [`BackdropDef`].
 pub const BACKDROP_KIND: &str = "ui.backdrop";
@@ -58,7 +58,7 @@ pub const SHAPE_TOLERANCE: Def<f32> = def!(float "ui.backdrop.shape_tolerance" =
     .lifetime(Lifetime::Live);
 
 /// Every tunable of the menu's background.
-pub const BACKDROP_TUNABLES: &[&dyn sf_tunables::AnyDef] = &[&MODE, &SHARP_PX, &COVER_FROM, &SHAPE_TOLERANCE];
+pub const BACKDROP_TUNABLES: &[&dyn ol_tunables::AnyDef] = &[&MODE, &SHARP_PX, &COVER_FROM, &SHAPE_TOLERANCE];
 
 /// What a backdrop candidate holds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]

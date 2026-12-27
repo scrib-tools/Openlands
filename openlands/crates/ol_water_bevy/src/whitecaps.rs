@@ -1,12 +1,12 @@
-//! Whitecaps of the open sea on the GPU (`water_whitecaps.wesl`; law and CPU twin: `sf_water::whitecaps`): their settings, uniform
+//! Whitecaps of the open sea on the GPU (`water_whitecaps.wesl`; law and CPU twin: `ol_water::whitecaps`): their settings, uniform
 //! and image. One 512² map over a tile of the longest cascade, read by the water draw and the carried foam.
 
 use bevy_ecs::prelude::*;
 use bevy_image::{Image, ImageAddressMode};
 use bevy_math::Vec4;
 use bevy_render::render_resource::{Extent3d, ShaderType, TextureDimension, TextureFormat, TextureUsages, TextureViewDescriptor, TextureViewDimension};
-use sf_tunables::{def, Def, Group, Source, Unit};
-use sf_water::whitecaps::FOLD_CASCADES;
+use ol_tunables::{def, Def, Group, Source, Unit};
+use ol_water::whitecaps::FOLD_CASCADES;
 
 use crate::OceanSpectrum;
 
@@ -14,7 +14,7 @@ use crate::OceanSpectrum;
 pub const WHITECAP_PX: u32 = 512; // tunables: const (layout: the foam buffer and the image share it)
 
 /// `water.whitecaps`.
-// spec: superfargoth/docs/specs/storm-sea.md
+// spec: openlands/docs/specs/storm-sea.md
 pub const WATER_WHITECAPS: Def<bool> = def!(bool "water.whitecaps" = true)
     .help("White crests on the open sea where its waves fold over, more with the wind")
     .source(Source::Industry("Tessendorf 2001 fold on the summed cascades, as Crest (MIT)"))

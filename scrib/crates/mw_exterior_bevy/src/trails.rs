@@ -1,5 +1,5 @@
 //! Surface weather W6a, the game's stamp source: every animated character's planted feet print the
-//! snow (`sf_surface_bevy::TrailStamp`; the framework keeps those within 40 m of the camera).
+//! snow (`ol_surface_bevy::TrailStamp`; the framework keeps those within 40 m of the camera).
 //!
 //! Any `Animator` with legs in its graph (player avatar, NPCs, creatures; the player body is not a
 //! `Mover`, so the animator is the common ground): a foot is planted while its leg's contact curve
@@ -13,7 +13,7 @@
 //! underneath. Presentation only: stamps never feed gameplay.
 //!
 //! S1b (surface-weather.md "S1 deformer capture"), the game side of the framework's capture
-//! (`sf_surface_bevy::deform`): the same legged animators are [`Deformer`]s ([`tag_deformers`]),
+//! (`ol_surface_bevy::deform`): the same legged animators are [`Deformer`]s ([`tag_deformers`]),
 //! so legs, bodies (lying ones too), creatures and held items carve deep cover; first-person
 //! view-model copies are [`NoDeform`]; the ground under the capture is the exterior's terrain
 //! ([`refresh_ground`]); and sweep gaps (fast movers at low frame rates) get foot prints along
@@ -27,15 +27,15 @@ use std::sync::Arc;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use mw_world::ids;
-use sf_anim_bevy::Animator;
-use sf_surface_bevy::sf_surface::trail::FOOT_HALF_M;
-use sf_coords::WorldPos;
-use sf_surface_bevy::{
+use ol_anim_bevy::Animator;
+use ol_surface_bevy::ol_surface::trail::FOOT_HALF_M;
+use ol_coords::WorldPos;
+use ol_surface_bevy::{
     DeformGaps, DeformGround, DeformSettings, Deformer, FootShape, NoDeform, PrintMark, PrintSettings, SurfaceOrigin, SurfaceSettings, SurfaceUniform, SurfaceWeatherCamera, TrailStamp,
 };
-use sf_terrain_bevy::sf_terrain::TerrainHeights;
-use sf_terrain_bevy::{TerrainHeightsMap, TerrainSettings};
-use sf_world_bevy::ActiveWorldspace;
+use ol_terrain_bevy::ol_terrain::TerrainHeights;
+use ol_terrain_bevy::{TerrainHeightsMap, TerrainSettings};
+use ol_world_bevy::ActiveWorldspace;
 
 /// Contact curve value above which a foot is planted.
 const PLANTED: f32 = 0.5;
@@ -67,12 +67,12 @@ fn is_left(a: &Animator, effector: u16) -> bool {
 /// print, as footprint decals spawn at foot-down).
 #[allow(clippy::needless_pass_by_value, clippy::too_many_arguments)]
 pub(crate) fn foot_stamps(
-    animators: Query<(Entity, &Animator, &GlobalTransform, Option<&FootShape>), Without<sf_anim_bevy::AnimPreview>>,
+    animators: Query<(Entity, &Animator, &GlobalTransform, Option<&FootShape>), Without<ol_anim_bevy::AnimPreview>>,
     heights: Option<Res<TerrainHeightsMap>>,
     active: Option<Res<ActiveWorldspace>>,
     settings: Res<SurfaceSettings>,
-    kickup: Res<sf_surface_bevy::KickupSettings>,
-    demand: Option<Res<sf_surface_bevy::TrailDemand>>,
+    kickup: Res<ol_surface_bevy::KickupSettings>,
+    demand: Option<Res<ol_surface_bevy::TrailDemand>>,
     origin: Res<SurfaceOrigin>,
     mut out: MessageWriter<TrailStamp>,
     shaped: Res<PrintSettings>,
@@ -177,7 +177,7 @@ pub(crate) fn tag_deformers<A: Legged>(mut commands: Commands, actors: Query<(En
 }
 
 /// First-person view-model copies draw with the camera's projection: kept out of the capture.
-pub(crate) fn no_deform_view_copy(add: On<Add<sf_character_bevy::ViewCopy>>, mut commands: Commands) {
+pub(crate) fn no_deform_view_copy(add: On<Add<ol_character_bevy::ViewCopy>>, mut commands: Commands) {
     commands.entity(add.entity).try_insert(NoDeform);
 }
 
@@ -196,7 +196,7 @@ pub(crate) fn terrain_ground(heights: TerrainHeights) -> DeformGround {
 pub(crate) fn refresh_ground(
     deform: Option<Res<DeformSettings>>,
     settings: Res<SurfaceSettings>,
-    demand: Option<Res<sf_surface_bevy::TrailDemand>>,
+    demand: Option<Res<ol_surface_bevy::TrailDemand>>,
     heights: Option<Res<TerrainHeightsMap>>,
     active: Option<Res<ActiveWorldspace>>,
     cameras: Query<(), With<SurfaceWeatherCamera>>,
@@ -237,7 +237,7 @@ pub(crate) fn gap_stamps(
     heights: Option<Res<TerrainHeightsMap>>,
     active: Option<Res<ActiveWorldspace>>,
     settings: Res<SurfaceSettings>,
-    demand: Option<Res<sf_surface_bevy::TrailDemand>>,
+    demand: Option<Res<ol_surface_bevy::TrailDemand>>,
     mut out: MessageWriter<TrailStamp>,
 ) {
     let Some(gaps) = gaps.filter(|g| !g.0.is_empty()) else { return };
@@ -269,9 +269,9 @@ pub(crate) fn deform_plugin(app: &mut App) {
         .add_systems(
             PostUpdate,
             (
-                tag_deformers::<Animator>.before(sf_surface_bevy::SurfaceSystems),
-                refresh_ground.after(sf_terrain_bevy::TerrainSystems::Update).before(sf_surface_bevy::SurfaceSystems),
-                gap_stamps.before(sf_surface_bevy::SurfaceSystems),
+                tag_deformers::<Animator>.before(ol_surface_bevy::SurfaceSystems),
+                refresh_ground.after(ol_terrain_bevy::TerrainSystems::Update).before(ol_surface_bevy::SurfaceSystems),
+                gap_stamps.before(ol_surface_bevy::SurfaceSystems),
             ),
         )
         .add_observer(no_deform_view_copy);
@@ -284,8 +284,8 @@ pub(crate) fn deform_plugin(app: &mut App) {
 /// proxies stand, and they never cast), whichever is nearer (`TerrainSettings::raise_reach_m`).
 pub fn terrain_raise(
     uniform: Res<SurfaceUniform>,
-    reach: Option<Res<sf_surface_bevy::ShelterReach>>,
-    proxies: Option<Res<sf_world_bevy::FarProxies>>,
+    reach: Option<Res<ol_surface_bevy::ShelterReach>>,
+    proxies: Option<Res<ol_world_bevy::FarProxies>>,
     terrain: Option<ResMut<TerrainSettings>>,
 ) {
     let Some(mut terrain) = terrain else { return };
@@ -294,8 +294,8 @@ pub fn terrain_raise(
         terrain.raise_m = raise;
     }
     let casters = proxies.and_then(|p| p.handoff).map_or(f32::INFINITY, |(handoff, band)| handoff - band);
-    let known = reach.map_or(Some(sf_surface_bevy::sf_surface::view::NEAR_LEVEL.known_m()), |r| r.0);
-    let reach_m = sf_surface_bevy::sf_surface::view::raise_reach_m(known, casters);
+    let known = reach.map_or(Some(ol_surface_bevy::ol_surface::view::NEAR_LEVEL.known_m()), |r| r.0);
+    let reach_m = ol_surface_bevy::ol_surface::view::raise_reach_m(known, casters);
     if terrain.raise_reach_m.to_bits() != reach_m.to_bits() {
         terrain.raise_reach_m = reach_m;
     }
@@ -304,8 +304,8 @@ pub fn terrain_raise(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sf_surface_bevy::DeformGap;
-    use sf_terrain_bevy::sf_terrain::{HeightTile, ResidentTile, TILE_SAMPLES, TileCoord};
+    use ol_surface_bevy::DeformGap;
+    use ol_terrain_bevy::ol_terrain::{HeightTile, ResidentTile, TILE_SAMPLES, TileCoord};
 
     /// Stands in for an `Animator` (one needs a cooked graph): whether its graph has legs.
     #[derive(Component)]
@@ -412,7 +412,7 @@ mod tests {
         let app = ground_app(true);
         let hook = app.world().resource::<DeformGround>().clone();
         // Every ground sample of a 16 m window at 0.5 m around the player at the origin (what
-        // `sf_surface_bevy::deform::ground_grid` asks): known, so no flat-plane fallback.
+        // `ol_surface_bevy::deform::ground_grid` asks): known, so no flat-plane fallback.
         for z in -17..=17 {
             for x in -17..=17 {
                 let p = DVec2::new(f64::from(x) * 0.5, f64::from(z) * 0.5);
@@ -433,7 +433,7 @@ mod tests {
             let mut app = App::new();
             app.insert_resource(DeformSettings::default())
                 .insert_resource(SurfaceSettings { cover: false, ..SurfaceSettings::default() })
-                .insert_resource(sf_surface_bevy::TrailDemand { press })
+                .insert_resource(ol_surface_bevy::TrailDemand { press })
                 .insert_resource(heights_map(sloped()))
                 .insert_resource(DeformGround(Arc::new(|_| None)))
                 .add_systems(Update, refresh_ground);
@@ -492,7 +492,7 @@ mod tests {
         // No cover look: none, unless a reader demands the press (GC-T2b).
         app.world_mut().resource_mut::<SurfaceSettings>().cover = false;
         assert!(stamps_for(vec![gap], &mut app).is_empty());
-        app.insert_resource(sf_surface_bevy::TrailDemand { press: true });
+        app.insert_resource(ol_surface_bevy::TrailDemand { press: true });
         assert_eq!(stamps_for(vec![gap], &mut app).len(), 5);
         // Trails off (the preset or `--off trails`): none.
         app.world_mut().resource_mut::<SurfaceSettings>().trails = false;

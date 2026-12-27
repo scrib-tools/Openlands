@@ -22,18 +22,18 @@
 //! every tier (rules, relation, the per-concern due chain); the tiers differ only in when and how precisely the
 //! concern is found, as everywhere else in the tiers ("how often and how precisely, never which rules").
 //!
-//! Bevy-free, never names a game; the host runs it (`sf_ai_bevy::discovery`).
+//! Bevy-free, never names a game; the host runs it (`ol_ai_bevy::discovery`).
 
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_world::{Location, WorldspaceId};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_world::{Location, WorldspaceId};
 
 use crate::concern::{Concern, ConcernBoard, ConcernId};
 use crate::sight::{PARTIAL_POINTS, RayKind, RayRequest, RayResult, RaySubject};
 
-/// Discovery tunables (`ai.discover.*`, bound in `sf_ai_bevy`).
+/// Discovery tunables (`ai.discover.*`, bound in `ol_ai_bevy`).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct DiscoverConfig {
     /// Tier 2: how far a concern may be seen (m).
@@ -59,7 +59,7 @@ fn default_edges_per_tick() -> u16 {
 
 impl Default for DiscoverConfig {
     fn default() -> Self {
-        // tunables: const (defaults of ai.discover.* declared in sf_ai_bevy::discovery)
+        // tunables: const (defaults of ai.discover.* declared in ol_ai_bevy::discovery)
         Self { sight_radius_m: 15.0, room_radius_m: 8.0, place_radius_m: 12.0, max_checks: 4, ray_low_m: 0.3, ray_high_m: 1.2, edges_per_tick: 64 }
     }
 }

@@ -1,6 +1,6 @@
 [package]
-name = "sf_groundcover"
-description = "Bevy-free groundcover core for superfargoth: species, rule table, overrides, deterministic tile scatter and its density CPU twin"
+name = "ol_groundcover"
+description = "Bevy-free groundcover core for openlands: species, rule table, overrides, deterministic tile scatter and its density CPU twin"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,7 +12,7 @@ license.workspace = true
 glam.workspace = true
 rstar.workspace = true
 serde.workspace = true
-sf_tunables.workspace = true
+ol_tunables.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]

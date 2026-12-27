@@ -1,6 +1,6 @@
 //! The tunables TV1 uses (travel.md "Budgets and tunables"); the rest wait for the slice that reads them.
 
-use sf_tunables::{AnyDef, Def, Lifetime, Net, RegisterError, Scope, Source, Tunables, Unit, def};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, RegisterError, Scope, Source, Tunables, Unit, def};
 
 /// `travel.fade.out_s`: [`TravelParams::fade_out_s`].
 pub const FADE_OUT_S: Def<f32> = def!(float "travel.fade.out_s" = 1.0)

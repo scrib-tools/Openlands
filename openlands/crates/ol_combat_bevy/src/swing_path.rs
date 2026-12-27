@@ -8,10 +8,10 @@
 use bevy_app::{App, FixedUpdate, Plugin};
 use bevy_ecs::prelude::*;
 use bevy_math::{Quat, Vec3};
-use sf_action::{ClockTime, RuleKey, TagId, Tick};
-use sf_action_bevy::{ActionBody, ActionCharacter};
-use sf_combat::{HitSource, SocketSource, sweep_steps};
-use sf_coords::WorldPos;
+use ol_action::{ClockTime, RuleKey, TagId, Tick};
+use ol_action_bevy::{ActionBody, ActionCharacter};
+use ol_combat::{HitSource, SocketSource, sweep_steps};
+use ol_coords::WorldPos;
 
 use crate::{CombatData, CombatSystems, Combatant};
 
@@ -39,7 +39,7 @@ pub struct BladeSwept {
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct SwingPathSystems;
 
-/// Needs `SfCombatPlugin`.
+/// Needs `OlCombatPlugin`.
 pub struct SwingPathPlugin;
 
 impl Plugin for SwingPathPlugin {

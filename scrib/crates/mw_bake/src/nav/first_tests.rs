@@ -3,10 +3,10 @@
 use std::path::Path;
 use std::sync::LazyLock;
 
-use sf_bake::{Manifest, NoInputs, Store};
-use sf_nav_bake::TILES;
-use sf_nav_bake::area::{START_FIRST, START_M, TUNABLES};
-use sf_records::RecordFormat;
+use ol_bake::{Manifest, NoInputs, Store};
+use ol_nav_bake::TILES;
+use ol_nav_bake::area::{START_FIRST, START_M, TUNABLES};
+use ol_records::RecordFormat;
 use tes3::esp::CellFlags;
 
 use super::live::{LIVE_DIR, tile_builder};
@@ -42,7 +42,7 @@ fn records(starts: &str) -> RecordDb {
     let mut attic = Cell { name: "Attic".into(), ..Cell::default() };
     attic.data.flags = CellFlags::IS_INTERIOR;
     db.define(source, RecordId::new("Attic"), attic).unwrap();
-    let outcome = sf_records::apply_record_file(&mut db, source, starts, RecordFormat::Ron).unwrap();
+    let outcome = ol_records::apply_record_file(&mut db, source, starts, RecordFormat::Ron).unwrap();
     assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
     db
 }
@@ -71,7 +71,7 @@ fn finish(baker: &Baker, report: &mut NavReport) -> Manifest {
     baker.manifest()
 }
 
-fn tiles(m: &Manifest) -> BTreeMap<String, sf_bake::Digest> {
+fn tiles(m: &Manifest) -> BTreeMap<String, ol_bake::Digest> {
     m.products.iter().filter(|(k, _)| k.step == TILES).map(|(k, d)| (k.subject.clone(), *d)).collect()
 }
 
@@ -102,8 +102,8 @@ fn only_the_starts_tiles_come_first_and_the_end_is_the_ordinary_bake() {
         let first = tiles(&baker.manifest());
         let size = agents(None).list[0].build.tile_size();
         for subject in tiles(&WHOLE).keys() {
-            let k = sf_nav_bake::parse_tile_subject(subject).unwrap();
-            let near = k.ws == ids::exterior() && sf_nav::ring::tile_distance(Vec2::new(100.0, 10.0), k.x, k.z, size) <= radius;
+            let k = ol_nav_bake::parse_tile_subject(subject).unwrap();
+            let near = k.ws == ids::exterior() && ol_nav::ring::tile_distance(Vec2::new(100.0, 10.0), k.x, k.z, size) <= radius;
             assert_eq!(first.contains_key(subject), near, "{subject} at {radius} m");
         }
         assert!(first.len() > last && first.len() < all, "{} of {all} at {radius} m", first.len());
@@ -181,7 +181,7 @@ fn what_is_still_to_come_the_running_game_builds_from_what_is_saved() {
     let saved = Arc::new(store.load_manifest("p").unwrap());
     let builder = tile_builder(saved.clone(), store.clone(), Store::open(dir.path().join(LIVE_DIR)).unwrap()).unwrap();
     for (subject, digest) in tiles(&WHOLE) {
-        let tile = builder.tile(&sf_nav_bake::parse_tile_subject(&subject).unwrap()).unwrap_or_else(|e| panic!("{subject}: {e}"));
+        let tile = builder.tile(&ol_nav_bake::parse_tile_subject(&subject).unwrap()).unwrap_or_else(|e| panic!("{subject}: {e}"));
         assert_eq!((tile.digest, tile.built), (digest, saved.get(TILES, &subject).is_none()), "{subject}");
     }
     assert_eq!(finish(&baker, &mut report), *WHOLE);
@@ -189,7 +189,7 @@ fn what_is_still_to_come_the_running_game_builds_from_what_is_saved() {
 
 #[test]
 fn the_tunables_decide_how_much_comes_first() {
-    let vfs = rule_files(&sf_action::TRAVERSAL_RULES);
+    let vfs = rule_files(&ol_action::TRAVERSAL_RULES);
     let mut t = Tunables::default();
     t.register_all(TUNABLES).unwrap();
     let mut first = |changes: &[(&str, &str)]| {

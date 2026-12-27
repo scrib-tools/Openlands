@@ -11,12 +11,12 @@ use bevy::window::{
     WindowMode, WindowPosition,
 };
 use bevy_enhanced_input::prelude::*;
-use sf_records::RecordDb;
-use sf_ui::display::{
+use ol_records::RecordDb;
+use ol_ui::display::{
     DISPLAY_PATH, MONITOR_KEY, MONITOR_OPTIONS, MULTI_MONITOR, RESOLUTION_KEY, RESOLUTION_OPTIONS,
     VSYNC_KEY, WINDOW_MODE_KEY, read_display,
 };
-use sf_ui::{SettingValue, SettingsStore, UiRegistry};
+use ol_ui::{SettingValue, SettingsStore, UiRegistry};
 
 use crate::*;
 
@@ -26,7 +26,7 @@ fn start(file: Option<&Path>, apply_saved: bool, window: Window) -> App {
     let text = std::fs::read_to_string(format!("{base}{DISPLAY_PATH}")).unwrap();
     let (rows, sizes) = read_display(&text).unwrap();
     let mut app = App::new();
-    app.add_plugins((MinimalPlugins, InputPlugin, EnhancedInputPlugin, SfUiPlugin))
+    app.add_plugins((MinimalPlugins, InputPlugin, EnhancedInputPlugin, OlUiPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs(1)))
         .insert_resource(UiRegistryRes(UiRegistry::build(&RecordDb::new()).0));
     app.world_mut().spawn((window, PrimaryWindow));

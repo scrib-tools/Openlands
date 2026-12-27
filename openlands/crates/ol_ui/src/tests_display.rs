@@ -101,7 +101,7 @@ fn display_the_shipped_rows_are_the_frameworks_and_read_as_a_choice() {
         WindowSize::Auto
     );
     assert!(sizes.sizes.contains(&sizes.smallest));
-    let empty = SettingsStore::new(&crate::UiRegistry::build(&sf_records::RecordDb::new()).0);
+    let empty = SettingsStore::new(&crate::UiRegistry::build(&ol_records::RecordDb::new()).0);
     assert_eq!(DisplayChoice::from_store(&empty), None);
 }
 

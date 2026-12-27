@@ -3,7 +3,7 @@
 //! Bevy 0.20 re-filters a `GeneratedEnvironmentMapLight` (the sky's
 //! `AtmosphereEnvironmentMapLight`) every frame: a copy, a mip chain and the
 //! irradiance and radiance convolutions, ~0.8 ms of GPU at 1440p on a laptop
-//! RTX 4060 (Nsight, bevyrrowind perf.md). The sky changes slowly, so engines
+//! RTX 4060 (Nsight, scrib perf.md). The sky changes slowly, so engines
 //! refresh sky captures at a lower rate (UE sky light real-time capture time
 //! slicing, HDRP reflection probe update modes). Here the filtered maps keep
 //! their last result and are refreshed every [`EnvMapRefresh`] frames: the

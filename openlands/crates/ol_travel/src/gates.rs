@@ -3,7 +3,7 @@
 //! Which gates apply is data: a `sf.travel.gates` profile per caller.
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError, RecordId};
+use ol_records::{RecordDb, RecordError, RecordId};
 
 use crate::model::Discover;
 use crate::rules::{GateCtx, Refusal, RouteGate};

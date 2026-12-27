@@ -1,5 +1,5 @@
 //! The whole Morrowind bake (models, exterior index and terrain, as
-//! `bevyrrowind bake` does) plus the far field (`mw_bake::far`), with
+//! `scrib bake` does) plus the far field (`mw_bake::far`), with
 //! far-field timings and sizes. Saves the profile manifest, so the viewer
 //! sees the far-field products.
 //!
@@ -12,10 +12,10 @@ use std::time::Instant;
 use mw_bake::{VfsInputs, far, world};
 use mw_install::MorrowindInstall;
 use mw_world::MwTerrainSource;
-use sf_bake::Store;
-use sf_lod::FarDirectory;
-use sf_lod::bake::FarBake;
-use sf_vfs::Vfs;
+use ol_bake::Store;
+use ol_lod::FarDirectory;
+use ol_lod::bake::FarBake;
+use ol_vfs::Vfs;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let started = Instant::now();
@@ -23,8 +23,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (install, _) = MorrowindInstall::detect(explicit.as_deref())?;
     let vfs = mw_vfs::mount_install(&install, Vfs::builder())?.vfs;
     let content = mw_records::load(&vfs, &install.game_files())?;
-    // `SF_FAR_CACHE=<dir>`: bake into a scratch store (experiments).
-    let root = match std::env::var_os("SF_FAR_CACHE") {
+    // `OL_FAR_CACHE=<dir>`: bake into a scratch store (experiments).
+    let root = match std::env::var_os("OL_FAR_CACHE") {
         Some(dir) => std::path::PathBuf::from(dir),
         None => mw_bake::default_cache_root().ok_or("no cache root")?,
     };
@@ -48,7 +48,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let report = baker.bake(&mw_bake::model_keys(&paths));
     let models_time = t.elapsed();
     let t = Instant::now();
-    let exterior = world::bake_exterior(&mut baker, &db, terrain, layers, &paths, sf_terrain::LayerCap::preset(None));
+    let exterior = world::bake_exterior(&mut baker, &db, terrain, layers, &paths, ol_terrain::LayerCap::preset(None));
     let exterior_time = t.elapsed();
     let ext = world::exterior();
     let t = Instant::now();
@@ -80,7 +80,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for (key, error) in exterior.failures.iter().take(5) {
         eprintln!("  exterior failed: {key}: {error}");
     }
-    let dir = manifest.get(sf_lod::products::DIR_STEP, ext.as_str()).ok_or("no far directory")?;
+    let dir = manifest.get(ol_lod::products::DIR_STEP, ext.as_str()).ok_or("no far directory")?;
     let dir = FarDirectory::from_bytes(&store.get(&dir)?)?;
     for level in 1..=3 {
         let nodes: Vec<_> = dir.level(level).collect();
@@ -102,13 +102,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for m in dir.impostor_models.iter().take(12) {
         println!("    {} (r {:.1} m)", m.model, m.radius);
     }
-    // `SF_FAR_ATLAS=<substring>`: write that impostor model's atlas
+    // `OL_FAR_ATLAS=<substring>`: write that impostor model's atlas
     // (albedo, level 0) as target/far_atlas.png for inspection.
-    if let Some(pick) = std::env::var_os("SF_FAR_ATLAS").and_then(|s| s.into_string().ok())
+    if let Some(pick) = std::env::var_os("OL_FAR_ATLAS").and_then(|s| s.into_string().ok())
         && let Some(m) = dir.impostor_models.iter().find(|m| m.model.contains(&pick))
-        && let Some(d) = manifest.get(sf_lod::products::IMPOSTOR_STEP, &m.model)
+        && let Some(d) = manifest.get(ol_lod::products::IMPOSTOR_STEP, &m.model)
     {
-        let atlas = sf_lod::ImpostorAtlas::from_bytes(&store.get(&d)?)?;
+        let atlas = ol_lod::ImpostorAtlas::from_bytes(&store.get(&d)?)?;
         let px = atlas.settings.atlas_px();
         let level0 = atlas.albedo[..(px * px * 4) as usize].to_vec();
         let img = image::RgbaImage::from_raw(px, px, level0).ok_or("atlas size")?;

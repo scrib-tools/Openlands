@@ -16,20 +16,20 @@ use bevy_ecs::prelude::*;
 use bevy_time::{Time, Virtual};
 use glam::{IVec3, Quat, Vec2, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_action::{ActionState, RuleKey};
-use sf_controller::Locomotion;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_level::Level;
-use sf_records::{PatchOp, RecordId, Value};
-use sf_rpg::{
+use ol_action::{ActionState, RuleKey};
+use ol_controller::Locomotion;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_level::Level;
+use ol_records::{PatchOp, RecordId, Value};
+use ol_rpg::{
     AttrValue, Attrs, CharacterRpg, EntryDraft, EquipPlacement, EquipRules, GameTime, HeardLine, Holder, ItemStack, PlayerId,
     PlayerKey, RpgCommand, SlotId, StageFlags, WorldRpg,
 };
-use sf_save::{FileKind, SaveFile, SaveReason, SaveWriter, SectionFlags, SectionKey, encode};
-use sf_ids::GameClock;
-use sf_weather::WeatherState;
-use sf_wind::{Wind, WindSource, WindState};
-use sf_world::{Location, Placement, PlacementClass, PlacementFlags, PlacementId, PlacementOverlay, RecordRef, WorldspaceId};
+use ol_save::{FileKind, SaveFile, SaveReason, SaveWriter, SectionFlags, SectionKey, encode};
+use ol_ids::GameClock;
+use ol_weather::WeatherState;
+use ol_wind::{Wind, WindSource, WindState};
+use ol_world::{Location, Placement, PlacementClass, PlacementFlags, PlacementId, PlacementOverlay, RecordRef, WorldspaceId};
 
 use crate::sections::{self, BlobVersions, CharacterBody, CharacterSave, RecordOverlay, VersionedBlob, WeatherSave, order};
 use crate::*;
@@ -48,37 +48,37 @@ pub(crate) struct Rpg(pub WorldRpg);
 pub(crate) struct Records(pub RecordOverlay);
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub(crate) struct Party(pub Vec<CharacterSave>);
-/// The AI store (`sf_ai_bevy::AiDirectives` in a game), as its `sf/ai` value.
+/// The AI store (`ol_ai_bevy::AiDirectives` in a game), as its `sf/ai` value.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
-pub(crate) struct Ai(pub sf_ai::AiSave);
+pub(crate) struct Ai(pub ol_ai::AiSave);
 /// The host's merchant purses (`mw_rpg_bevy::Rpg::services` in a game), as its `sf/services` value.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
-pub(crate) struct Services(pub sf_rpg::service::WorldServices);
+pub(crate) struct Services(pub ol_rpg::service::WorldServices);
 /// The host's dialogue memory and its tick (the game's rpg host in a game), as `sf/dialogue`.
 #[derive(Resource, Clone, Debug, PartialEq)]
 pub(crate) struct Dialogue {
-    pub mem: sf_rpg::rules::DialogueMemory,
-    pub tick: sf_rpg::rules::DialogueTick,
+    pub mem: ol_rpg::rules::DialogueMemory,
+    pub tick: ol_rpg::rules::DialogueTick,
 }
 
 impl Default for Dialogue {
     fn default() -> Self {
-        Self { mem: sf_rpg::rules::DialogueMemory::new(DIALOGUE_PARAMS), tick: sf_rpg::rules::DialogueTick(0) }
+        Self { mem: ol_rpg::rules::DialogueMemory::new(DIALOGUE_PARAMS), tick: ol_rpg::rules::DialogueTick(0) }
     }
 }
 
-pub(crate) const DIALOGUE_PARAMS: sf_rpg::rules::MemoryParams =
-    sf_rpg::rules::MemoryParams { recency_window_ticks: 54_000, max_entries: 8_192, per_speaker: 16 };
+pub(crate) const DIALOGUE_PARAMS: ol_rpg::rules::MemoryParams =
+    ol_rpg::rules::MemoryParams { recency_window_ticks: 54_000, max_entries: 8_192, per_speaker: 16 };
 
 /// The host's open walking talks (the game's rpg host in a game), as `sf/walktalk`.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
-pub(crate) struct WalkTalks(pub sf_rpg::walk::WalkTalksSave);
+pub(crate) struct WalkTalks(pub ol_rpg::walk::WalkTalksSave);
 
-/// The crime host's law state (`sf_crime_bevy::crime_save` in a game), as its `sf/crime` value.
+/// The crime host's law state (`ol_crime_bevy::crime_save` in a game), as its `sf/crime` value.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
-pub(crate) struct Crime(pub sf_crime::CrimeSave);
+pub(crate) struct Crime(pub ol_crime::CrimeSave);
 
-/// The world's effect state (`sf_effects_bevy::EffectIds` in a game), as its `sf/effects` value.
+/// The world's effect state (`ol_effects_bevy::EffectIds` in a game), as its `sf/effects` value.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub(crate) struct FxWorld(pub sections::EffectsWorldSave);
 /// The adapter's state (`test/globals`), like `MWScript` globals.
@@ -165,8 +165,8 @@ pub(crate) fn wire(app: &mut App) {
             |w: &World| w.get_resource::<Dialogue>().filter(|d| !d.mem.is_empty()).map(|d| d.mem.to_save(d.tick)),
             |w: &mut World, v| {
                 // The loading session keeps its own tick; ages rebase onto it.
-                let tick = w.get_resource::<Dialogue>().map_or(sf_rpg::rules::DialogueTick(0), |d| d.tick);
-                w.insert_resource(Dialogue { mem: sf_rpg::rules::DialogueMemory::restore(&v, tick, DIALOGUE_PARAMS), tick });
+                let tick = w.get_resource::<Dialogue>().map_or(ol_rpg::rules::DialogueTick(0), |d| d.tick);
+                w.insert_resource(Dialogue { mem: ol_rpg::rules::DialogueMemory::restore(&v, tick, DIALOGUE_PARAMS), tick });
             },
         ))
         .add_save_section(sections::walktalk(
@@ -202,7 +202,7 @@ pub(crate) fn wire(app: &mut App) {
 pub(crate) fn app(root: &Path, background: bool) -> App {
     let mut app = App::new();
     let config = SaveConfig { root: root.to_owned(), background, ..SaveConfig::default() };
-    app.add_plugins(SfSavePlugin { config })
+    app.add_plugins(OlSavePlugin { config })
         .init_resource::<Sky>()
         .init_resource::<Weather>()
         .init_resource::<Overlay>()
@@ -314,7 +314,7 @@ pub(crate) fn play(app: &mut App, y: &Yard) {
         weather.0.weather.force(&RecordId::new("yard"), &RecordId::new("storm"), 30.5, Some(0.5), Some(6.0));
         let mut wind = WindState::new(Wind { velocity: Vec2::new(3.0, -1.0), ..Wind::default() });
         wind.add_source(WindSource::radial(WorldPos::from_f64(glam::DVec3::new(2.0, 1.0, 0.0)), 8.0, 5.0).with_lifetime(0.1, 2.0, 0.5));
-        wind.advance(0.25, &sf_wind::WindSettings::default());
+        wind.advance(0.25, &ol_wind::WindSettings::default());
         weather.0.wind = Some(wind);
     }
     {
@@ -358,7 +358,7 @@ pub(crate) fn state(app: &App) -> State {
 }
 
 /// (key, version, codec, hash) of every section but `sf/meta`.
-pub(crate) fn sections_of(path: &Path) -> Vec<(String, u32, sf_save::Codec, [u8; 32])> {
+pub(crate) fn sections_of(path: &Path) -> Vec<(String, u32, ol_save::Codec, [u8; 32])> {
     let f = SaveFile::open(std::fs::read(path).unwrap()).unwrap();
     f.entries().iter().skip(1).map(|e| (e.key.to_string(), e.version, e.codec, e.hash)).collect()
 }
@@ -367,8 +367,8 @@ pub(crate) fn sections_of(path: &Path) -> Vec<(String, u32, sf_save::Codec, [u8;
 mod script_game {
     use std::collections::HashMap;
 
-    use sf_script_bevy::sf_script::{ContextConfig, ScriptRuntime, ScriptSource, StateValue, storage_value};
-    use sf_script_bevy::Scripts;
+    use ol_script_bevy::ol_script::{ContextConfig, ScriptRuntime, ScriptSource, StateValue, storage_value};
+    use ol_script_bevy::Scripts;
 
     use super::*;
 
@@ -496,7 +496,7 @@ fn load_is_a_full_replace() {
 }
 
 /// A stand-in fade: `begin` starts it, it reaches black after a few frames and applies the
-/// pending load there (the cut), as `sf_world_bevy`'s blackout does.
+/// pending load there (the cut), as `ol_world_bevy`'s blackout does.
 #[derive(Resource, Default)]
 struct FakeFade {
     out_frames: Option<u32>,
@@ -760,7 +760,7 @@ fn a_good_backup_stands_in_for_its_damaged_save() {
     let first = save(&mut a, SaveRequest::slot(SaveReason::Manual));
     save(&mut a, SaveRequest::to_path(&first.path));
     corrupt_rpg(&first.path);
-    let bak = sf_save::with_suffix(&first.path, "bak");
+    let bak = ol_save::with_suffix(&first.path, "bak");
     let report = load(&mut a, LoadRequest::latest(None)).unwrap();
     assert_eq!((report.path, report.passed_over.len()), (bak.clone(), 1));
     assert!(matches!(verified(&mut a, LoadSource::Path(first.path)), Err(LoadError::Corrupt { fallback, .. }) if fallback == bak));
@@ -772,7 +772,7 @@ fn a_save_over_a_lone_backup_keeps_it() {
     let dir = tempfile::tempdir().unwrap();
     let (mut a, _) = new_game(dir.path());
     let first = save(&mut a, SaveRequest::quick());
-    let bak = sf_save::with_suffix(&first.path, "bak");
+    let bak = ol_save::with_suffix(&first.path, "bak");
     std::fs::rename(&first.path, &bak).unwrap();
     let over = save(&mut a, SaveRequest::to_path(&bak));
     assert_eq!(over.path, first.path);
@@ -810,7 +810,7 @@ impl SaveFs for Locked {
     fn write_synced(&self, path: &Path, bytes: &[u8]) -> std::io::Result<()> {
         StdFs.write_synced(path, bytes)
     }
-    fn open(&self, path: &Path) -> std::io::Result<Box<dyn sf_save::ReadSeek>> {
+    fn open(&self, path: &Path) -> std::io::Result<Box<dyn ol_save::ReadSeek>> {
         StdFs.open(path)
     }
     fn rename(&self, from: &Path, to: &Path) -> std::io::Result<()> {
@@ -1030,7 +1030,7 @@ fn character_files_carry_the_host_section_bytes() {
     let meta = SaveMeta { save_id: host.save_id, ..world.meta().unwrap() };
     let mut w = SaveWriter::new(FileKind::Character, &meta);
     w.add_stored(entry, world.stored(&key).unwrap(), entry.flags).unwrap();
-    let path = sf_save::character_path(dir.path(), meta.world_id, HERO.0);
+    let path = ol_save::character_path(dir.path(), meta.world_id, HERO.0);
     write_atomic(&StdFs, &path, &w.finish(), true).unwrap();
     let file = SaveFile::open(std::fs::read(&path).unwrap()).unwrap();
     assert_eq!(file.kind(), FileKind::Character);
@@ -1051,7 +1051,7 @@ fn character_sections_are_keyed_by_player() {
 
 #[test]
 fn record_overlay_reapplies_and_reports_what_it_skips() {
-    use sf_records::RecordDb;
+    use ol_records::RecordDb;
     #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
     struct Item {
         name: String,
@@ -1068,7 +1068,7 @@ fn record_overlay_reapplies_and_reports_what_it_skips() {
     overlay.patch("item", &RecordId::new("gone"), &[PatchOp::Set { path: "magnitude".into(), value: Value::F64(2.0) }]);
     overlay.patch("spell", &RecordId::new("x"), &[PatchOp::Remove { path: "a".into() }]);
     let bytes = encode(&overlay);
-    let back: RecordOverlay = sf_save::decode(&bytes).unwrap();
+    let back: RecordOverlay = ol_save::decode(&bytes).unwrap();
     assert_eq!(back, overlay);
     let save_src = db.add_source("save", &[base]);
     let skipped = back.apply(&mut db, save_src);
@@ -1117,7 +1117,7 @@ struct FailApply(bool);
 fn a_failed_apply_blocks_saving_until_a_good_load() {
     let dir = tempfile::tempdir().unwrap();
     let (mut a, _) = new_game(dir.path());
-    let family = sf_save::Family { owner: Some("test".into()), family: "fails".into() };
+    let family = ol_save::Family { owner: Some("test".into()), family: "fails".into() };
     a.init_resource::<FailApply>().add_save_section(
         SaveSection::family(
             family,
@@ -1170,7 +1170,7 @@ fn older_overlay_blobs_are_refused_not_restamped() {
     // Nothing of the old save reached b's next save: its overlay and table are b's own.
     let overlay_of = |path: &Path| -> sections::OverlaySave {
         let f = SaveFile::open(std::fs::read(path).unwrap()).unwrap();
-        sf_save::decode(&f.raw(&sections::key(sections::OVERLAY)).unwrap()).unwrap()
+        ol_save::decode(&f.raw(&sections::key(sections::OVERLAY)).unwrap()).unwrap()
     };
     let again = save(&mut b, SaveRequest::quick());
     let resaved = overlay_of(&again.path);

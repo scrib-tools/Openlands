@@ -7,9 +7,9 @@
 use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
 use bevy_log::error;
-use sf_records::{RecordDb, RecordFormat};
-use sf_ui::UiRegistry;
-use sf_ui_bevy::UiRegistryRes;
+use ol_records::{RecordDb, RecordFormat};
+use ol_ui::UiRegistry;
+use ol_ui_bevy::UiRegistryRes;
 
 use crate::hot_reload::LiveRecords;
 
@@ -18,10 +18,10 @@ const FILE: &str = "records/screens.ron";
 /// The shipped screens, without the mods'. A file that does not read leaves out what it cannot say, with an error in the log.
 pub fn screens() -> UiRegistry {
     let mut db = RecordDb::new();
-    sf_ui::register_kinds(&mut db).expect("UI record kinds register");
-    let base = db.add_source("bevyrrowind", &[]);
+    ol_ui::register_kinds(&mut db).expect("UI record kinds register");
+    let base = db.add_source("scrib", &[]);
     match mw_base::GAME.read(FILE) {
-        Ok(text) => match sf_records::apply_record_file(&mut db, base, &text, RecordFormat::Ron) {
+        Ok(text) => match ol_records::apply_record_file(&mut db, base, &text, RecordFormat::Ron) {
             Ok(outcome) => outcome.errors.iter().for_each(|e| error!("{FILE}: {e:?}")),
             Err(e) => error!("{FILE}: {e}"),
         },
@@ -56,7 +56,7 @@ fn live(live: Res<LiveRecords>, mut registry: ResMut<UiRegistryRes>) {
 
 #[cfg(test)]
 mod tests {
-    use sf_ui::{Layer, records::PausePolicy};
+    use ol_ui::{Layer, records::PausePolicy};
 
     use super::*;
 
@@ -73,7 +73,7 @@ mod tests {
             patch(kind: "ui.menu_entry", id: "pause.quit", set: { "order": 5 }),
             delete(kind: "ui.menu_entry", id: "pause.rest"),
         ]"#;
-        let outcome = sf_records::apply_record_file(&mut db, user, line, RecordFormat::Ron).expect("parses");
+        let outcome = ol_records::apply_record_file(&mut db, user, line, RecordFormat::Ron).expect("parses");
         assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
 
         let mut app = App::new();

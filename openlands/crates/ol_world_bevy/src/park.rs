@@ -4,7 +4,7 @@
 //! render: Bevy 0.20's [`Disabled`] with its default query filter, on the worldspace root's whole
 //! subtree. The industry form: Unreal's streaming levels loaded but not visible stop ticking; `OpenMW`
 //! and Bethesda keep preloaded cells outside the scene graph. Opt-in: `stream.interior.disable_exterior`
-//! ([`sf_world::park`]), off by default (owner rule: a change stays opt-in until judged).
+//! ([`ol_world::park`]), off by default (owner rule: a change stays opt-in until judged).
 //!
 //! **What parks.** A loaded worldspace that the player was in and left ([`ActiveWorldspace`] moved
 //! away from it), that streaming leaves alone (no request for it) and that stayed so for
@@ -34,10 +34,10 @@ use bevy_camera::visibility::Visibility;
 use bevy_ecs::entity_disabling::Disabled;
 use bevy_ecs::prelude::*;
 use bevy_platform::time::Instant;
-use sf_diag_bevy::DiagCounters;
-use sf_diag_bevy::sf_diag::unit;
-use sf_world::WorldspaceId;
-use sf_world::park::{PARK_LEFT, PARK_SETTLE_S};
+use ol_diag_bevy::DiagCounters;
+use ol_diag_bevy::ol_diag::unit;
+use ol_world::WorldspaceId;
+use ol_world::park::{PARK_LEFT, PARK_SETTLE_S};
 
 use crate::stream::{ActiveWorldspace, Streaming};
 use crate::worldspace::{WorldspaceRegistry, WorldspaceRoot};
@@ -161,7 +161,7 @@ fn disable_subtree(world: &mut World, ws: &WorldspaceId, root: Entity) {
     let all = subtree(world, root);
     let n = all.len();
     if let Err(e) = world.try_insert_batch(all.into_iter().map(|e| (e, Disabled))) {
-        log::warn!("sf_world_bevy: park {}: {e}", ws.as_str());
+        log::warn!("ol_world_bevy: park {}: {e}", ws.as_str());
     }
     if let Some(mut parking) = world.get_resource_mut::<WorldspaceParking>()
         && let Some(p) = parking.parked.get_mut(ws)
@@ -170,7 +170,7 @@ fn disable_subtree(world: &mut World, ws: &WorldspaceId, root: Entity) {
         p.entities = n;
     }
     report_ms(world, started);
-    log::info!("sf_world_bevy: parked {}: {n} entities disabled in {:.2} ms", ws.as_str(), started.elapsed().as_secs_f64() * 1000.0);
+    log::info!("ol_world_bevy: parked {}: {n} entities disabled in {:.2} ms", ws.as_str(), started.elapsed().as_secs_f64() * 1000.0);
 }
 
 fn enable_subtree(world: &mut World, root: Entity, ws: &str) {
@@ -182,7 +182,7 @@ fn enable_subtree(world: &mut World, root: Entity, ws: &str) {
         }
     }
     report_ms(world, started);
-    log::info!("sf_world_bevy: unparked {ws}: {} entities enabled in {:.2} ms", all.len(), started.elapsed().as_secs_f64() * 1000.0);
+    log::info!("ol_world_bevy: unparked {ws}: {} entities enabled in {:.2} ms", all.len(), started.elapsed().as_secs_f64() * 1000.0);
 }
 
 fn report_ms(world: &World, started: Instant) {
@@ -278,7 +278,7 @@ pub(crate) fn wake_on_parent(
         return;
     };
     if parking.is_parked(&ws) {
-        log::debug!("sf_world_bevy: {} spawned under parked {}: unparked", insert.entity, ws.as_str());
+        log::debug!("ol_world_bevy: {} spawned under parked {}: unparked", insert.entity, ws.as_str());
         parking.unpark(&ws, &mut commands, &mut roots);
     }
 }

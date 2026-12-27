@@ -18,20 +18,20 @@ use bevy_tasks::AsyncComputeTaskPool;
 use mw_interaction::{LOOSE_STATE_OWNER, LooseItem};
 use mw_player_bevy::combat::CombatTuning;
 use mw_scripts_bevy::{ActivePlacements, hook_placements};
-use sf_action::CharacterId;
-use sf_combat::projectile::{End, Ended, Impact, Impacts, ProjectileId};
-use sf_combat_bevy::projectile::{ClearProjectiles, ProjectileEnded};
-use sf_controller_bevy::Surfaces;
-use sf_coords::WorldPos;
-use sf_physics_bevy::sf_physics::cook::{BodyShape, FitSettings, fit_render};
-use sf_physics_bevy::{ItemBody, ItemContent, ItemMotion, Physics, PhysicsBodySource, PhysicsPlugin, PhysicsShapeSource, SMALL_STATE_OWNER, STATE_OWNER, hook_physics};
-use sf_records::RecordDb;
-use sf_rpg::{AttrValue, PlayerId};
-use sf_shots_bevy::stick::{Fronts, Spent, StickSettings, StoppedShots, Stopping, stick};
-use sf_shots_bevy::ShotSettings;
-use sf_world::{IndexParams, IndexedPlacement, MemoryIndex, PlacementClass, PlacementFlags, RecordRef};
-use sf_world_bevy::big_space::prelude::FloatingOrigin;
-use sf_world_bevy::{
+use ol_action::CharacterId;
+use ol_combat::projectile::{End, Ended, Impact, Impacts, ProjectileId};
+use ol_combat_bevy::projectile::{ClearProjectiles, ProjectileEnded};
+use ol_controller_bevy::Surfaces;
+use ol_coords::WorldPos;
+use ol_physics_bevy::ol_physics::cook::{BodyShape, FitSettings, fit_render};
+use ol_physics_bevy::{ItemBody, ItemContent, ItemMotion, Physics, PhysicsBodySource, PhysicsPlugin, PhysicsShapeSource, SMALL_STATE_OWNER, STATE_OWNER, hook_physics};
+use ol_records::RecordDb;
+use ol_rpg::{AttrValue, PlayerId};
+use ol_shots_bevy::stick::{Fronts, Spent, StickSettings, StoppedShots, Stopping, stick};
+use ol_shots_bevy::ShotSettings;
+use ol_world::{IndexParams, IndexedPlacement, MemoryIndex, PlacementClass, PlacementFlags, RecordRef};
+use ol_world_bevy::big_space::prelude::FloatingOrigin;
+use ol_world_bevy::{
     ActiveWorldspace, LoadedModel, OverlayReset, PlacementSpawner, PlacementSpawners, SpawnCx, Streaming, StreamingAnchor, StreamingConfig, WorldIndexSource, WorldOverlay, WorldStreamingPlugin, WorldspaceRegistry, to_grid,
 };
 use tes3::esp::{Weapon, WeaponData, WeaponType};
@@ -118,7 +118,7 @@ struct Told(usize);
 
 /// The shots in the world, by number.
 fn marks(overlay: &PlacementOverlay) -> impl Iterator<Item = (u64, PlacementId)> {
-    sf_shots_bevy::stick::marks(overlay, MARK)
+    ol_shots_bevy::stick::marks(overlay, MARK)
 }
 
 struct Field {
@@ -145,10 +145,10 @@ fn stream(app: &mut App, body: bool) -> Arc<AtomicBool> {
         flags: PlacementFlags::empty(),
     };
     let params = IndexParams { far_min_radius: f32::MAX, ..IndexParams::default() };
-    let (pages, _) = sf_world::build_pages(&params, vec![post], &|_| None);
-    let directory = sf_world::build_directory(ws(), &params, &pages);
+    let (pages, _) = ol_world::build_pages(&params, vec![post], &|_| None);
+    let directory = ol_world::build_directory(ws(), &params, &pages);
     let mut index = MemoryIndex::new();
-    index.insert(&sf_world::WorldIndex { directory, pages, stats: sf_world::IndexStats::default() });
+    index.insert(&ol_world::WorldIndex { directory, pages, stats: ol_world::IndexStats::default() });
     let (open, shape) = (Arc::new(AtomicBool::new(true)), stick_shape());
     let gate = open.clone();
     let loader = move |_: &str| {
@@ -483,7 +483,7 @@ fn it_does_not_run_while_nothing_ends() {
 /// An NPC's piece: a plain one before a worn one, each as it was; a shop's endless one is an ordinary piece once it is shot.
 #[test]
 fn a_store_gives_the_piece_as_it_was() {
-    let mut store = sf_rpg::Loadout::default();
+    let mut store = ol_rpg::Loadout::default();
     let dart = RecordId::new(DART);
     let said = |key: &str, value| Attrs::new().with(RecordId::new(key), value);
     let _ = store.add(dart.clone(), 1, said(mw_rpg::ATTR_HEALTH, AttrValue::Int(3))).unwrap();
@@ -508,8 +508,8 @@ mod movers;
 /// From the drawn bow of [`crate::shot_tests`] on.
 mod bow {
     use bevy_tasks::TaskPool;
-    use sf_rpg::ItemStack;
-    use sf_tunables_bevy::{SetBy, SetTunable};
+    use ol_rpg::ItemStack;
+    use ol_tunables_bevy::{SetBy, SetTunable};
 
     use super::*;
     use crate::shot_tests::{Rig, Yard};

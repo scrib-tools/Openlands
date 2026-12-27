@@ -1,6 +1,6 @@
 # m1.py: milestone 1, played with keys and mouse only: New Game, wake in the world, save, quit to the desktop, start again,
 # Continue, same world. Fresh user data each run. PASS or FAIL per step, exit code 1 on a fail. 2 to 3 minutes (two game starts).
-#   python bevyrrowind/tools/play/m1.py
+#   python scrib/tools/play/m1.py
 import math, time
 from drive import *
 

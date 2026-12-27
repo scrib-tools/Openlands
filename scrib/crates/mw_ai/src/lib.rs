@@ -1,4 +1,4 @@
-//! Morrowind NPC AI adapter on `sf_ai` (`docs/specs/ai-adapter.md`), Bevy-free.
+//! Morrowind NPC AI adapter on `ol_ai` (`docs/specs/ai-adapter.md`), Bevy-free.
 //!
 //! - [`ambient`]: free time (`AI27d`): who shelters from storms, public interiors, and
 //!   [`MorrowindAmbientRules`].
@@ -11,8 +11,8 @@
 //! - [`wander`]: the `AI_W` package (distance, duration, Idle2–9 chances),
 //!   `OpenMW`'s idle roll, and the wander goal planner.
 //! - [`methods`]: [`WanderVocabulary`] and [`WanderDriver`], the HTN wander/idle
-//!   method set on `sf_ai` (`MA3`, replacing `PathWalkScaffold`).
-//! - [`packages`]: record AI packages (`AI_W`/`AI_T`/`AI_E`/`AI_F`/`AI_A`) as `sf_ai`
+//!   method set on `ol_ai` (`MA3`, replacing `PathWalkScaffold`).
+//! - [`packages`]: record AI packages (`AI_W`/`AI_T`/`AI_E`/`AI_F`/`AI_A`) as `ol_ai`
 //!   directives (`MA2a`).
 //! - [`placed`]: where the content places the actors that keep a post.
 //! - [`policy`]: `OpenMW`'s `AiSequence` stack rules as [`MorrowindPolicy`] (`MA2b`).

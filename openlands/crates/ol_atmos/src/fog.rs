@@ -1,6 +1,6 @@
 //! Height fog, ground-fog banks and the far fog (weather.md "Fog", F2),
 //! without Bevy: the settings the weather drives, the bank drift, and the
-//! CPU twin of the analytic fog in `sf_atmos_bevy`'s `fog.wesl`.
+//! CPU twin of the analytic fog in `ol_atmos_bevy`'s `fog.wesl`.
 //!
 //! The model is two exponential layers over sea level (altitude, meters):
 //! - **height fog**: `density · e^(−(h − base) / falloff)`, the analytic
@@ -266,7 +266,7 @@ impl FogSettings {
     }
 
     /// Meteorological visibility at altitude `h` inside a bank (meters;
-    /// `f32::INFINITY` without fog). `sf_weather`'s `visibility_m` reads it.
+    /// `f32::INFINITY` without fog). `ol_weather`'s `visibility_m` reads it.
     pub fn visibility_at(&self, h: f32) -> f32 {
         let s = self.extinction_at(h, 1.0);
         if s > 0.0 { KOSCHMIEDER / s } else { f32::INFINITY }

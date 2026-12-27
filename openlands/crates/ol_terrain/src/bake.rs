@@ -1,4 +1,4 @@
-//! Terrain bake steps on `sf_bake` (bake.md "M2 steps", terrain.md).
+//! Terrain bake steps on `ol_bake` (bake.md "M2 steps", terrain.md).
 //!
 //! | Step | Subject | Reads | Output |
 //! |---|---|---|---|
@@ -24,10 +24,10 @@ use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
-use sf_bake::{BakeError, Baker, PlanCx, ProductKey, RunCx, Step};
-use sf_records::RecordId;
-use sf_texture::{Bc7Quality, BlockFormat};
-use sf_world::WorldspaceId;
+use ol_bake::{BakeError, Baker, PlanCx, ProductKey, RunCx, Step};
+use ol_records::RecordId;
+use ol_texture::{Bc7Quality, BlockFormat};
+use ol_world::WorldspaceId;
 
 use crate::constrain::{FOOTPRINT_FEATHER, Footprint, FootprintMask, constrain};
 use crate::ground_shapes::GroundShapes;
@@ -107,7 +107,7 @@ impl PlacementFootprints {
     /// The footprint of one placement: its bounds' XZ rectangle, scaled,
     /// rotated by the placement's yaw (tilt is ignored) and centered on the
     /// bounds' center.
-    pub fn footprint(p: &sf_world::Placement, (min, max): (glam::Vec3, glam::Vec3)) -> Footprint {
+    pub fn footprint(p: &ol_world::Placement, (min, max): (glam::Vec3, glam::Vec3)) -> Footprint {
         let t = &p.transform;
         let half = (max - min) * 0.5 * t.scale.abs();
         let center = t.rotation * ((min + max) * 0.5 * t.scale);
@@ -123,14 +123,14 @@ impl PlacementFootprints {
     pub fn set_worldspace<'a>(
         &mut self,
         ws: &WorldspaceId,
-        placements: impl IntoIterator<Item = &'a sf_world::Placement>,
-        bounds: &dyn Fn(&sf_world::Placement) -> Option<(glam::Vec3, glam::Vec3)>,
+        placements: impl IntoIterator<Item = &'a ol_world::Placement>,
+        bounds: &dyn Fn(&ol_world::Placement) -> Option<(glam::Vec3, glam::Vec3)>,
         feather: f32,
     ) {
         let mut tiles: HashMap<TileCoord, Vec<Footprint>> = HashMap::new();
         let per = f64::from(u32::try_from(TILE_QUADS).expect("small"));
         for p in placements {
-            if !p.flags.contains(sf_world::PlacementFlags::GROUNDED) {
+            if !p.flags.contains(ol_world::PlacementFlags::GROUNDED) {
                 continue;
             }
             let Some(b) = bounds(p) else { continue };
@@ -170,7 +170,7 @@ impl PlacementFootprints {
                         bytes.extend_from_slice(&v.to_le_bytes());
                     }
                 }
-                (c, (fps, sf_bake::Digest::of(&bytes).0))
+                (c, (fps, ol_bake::Digest::of(&bytes).0))
             })
             .collect();
         self.tiles.insert(ws.clone(), tiles);
@@ -1057,7 +1057,7 @@ pub fn encode_layer(
         let format = if m == 0 { BlockFormat::Bc7Srgb } else { BlockFormat::Bc5 };
         if img.width == 1 && img.height == 1 {
             // A uniform map (the defaults): one block, repeated over every level.
-            let block = sf_texture::encode_level(format, &img.rgba.repeat(16), 4, 4, LAYER_BC7_QUALITY);
+            let block = ol_texture::encode_level(format, &img.rgba.repeat(16), 4, 4, LAYER_BC7_QUALITY);
             return block.repeat(LayerArrays::slice_len(size, size.trailing_zeros() + 1) / LayerArrays::BLOCK_BYTES);
         }
         encode_chain(&mip_chain(img, size, kinds[m]), size, format)
@@ -1093,7 +1093,7 @@ fn encode_chain(chain: &[u8], size: u32, format: BlockFormat) -> Vec<u8> {
             .map(|strip| {
                 let w = u32::try_from(dim).expect("small");
                 let h = u32::try_from(strip.len() / (dim * 4)).expect("small");
-                sf_texture::encode_level(format, strip, w, h, LAYER_BC7_QUALITY)
+                ol_texture::encode_level(format, strip, w, h, LAYER_BC7_QUALITY)
             })
             .collect();
         for s in strips {
@@ -1105,7 +1105,7 @@ fn encode_chain(chain: &[u8], size: u32, format: BlockFormat) -> Vec<u8> {
 
 /// A canonical tangent-space normal map ([`TerrainLayer::normal`]: +Y toward the image's top)
 /// into the layer arrays' frame, in place. The arrays put Y along +V, texture rows downward
-/// (`sf_terrain_bevy` `surface.wesl` `sample_projection`: x along +U, y along +V; on the
+/// (`ol_terrain_bevy` `surface.wesl` `sample_projection`: x along +U, y along +V; on the
 /// top-down projection U, V = world +X, +Z), where an image's top is −V, so G is complemented.
 /// This is the convention-independent rule Bevy's `generate_tangents` follows too (bitangent
 /// −dP/dv). Z is rebuilt from X and Y (a two-channel source decodes with no usable Z; the shader
@@ -1129,7 +1129,7 @@ pub fn normal_to_array_frame(rgba: &mut [u8]) {
 
 /// Resizes `img` to `size`² (bilinear, wrapping: layer textures tile) and
 /// appends its full mip chain (2×2 box; albedo averaged in linear space,
-/// normals renormalized). `sf_surface_bevy` packs its cover layer array with it.
+/// normals renormalized). `ol_surface_bevy` packs its cover layer array with it.
 pub fn mip_chain(img: &LayerImage, size: u32, kind: MapKind) -> Vec<u8> {
     let (w, h) = (img.width.max(1) as usize, img.height.max(1) as usize);
     let n = size as usize;
@@ -1266,13 +1266,13 @@ impl Step for RtProxyStep {
 /// Reads one worldspace's baked terrain from a store through a profile
 /// manifest: what the runtime streams from.
 pub struct BakedTerrain {
-    store: sf_bake::Store,
-    products: BTreeMap<(String, String), sf_bake::Digest>,
+    store: ol_bake::Store,
+    products: BTreeMap<(String, String), ol_bake::Digest>,
     ws: WorldspaceId,
 }
 
 impl BakedTerrain {
-    pub fn new(store: sf_bake::Store, manifest: &sf_bake::Manifest, ws: WorldspaceId) -> Self {
+    pub fn new(store: ol_bake::Store, manifest: &ol_bake::Manifest, ws: WorldspaceId) -> Self {
         let products = manifest.products.iter().map(|(k, d)| ((k.step.clone(), k.subject.clone()), *d)).collect();
         Self { store, products, ws }
     }

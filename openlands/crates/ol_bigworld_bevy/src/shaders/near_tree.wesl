@@ -1,5 +1,5 @@
 // The near trees in the wind, main pass: Bevy's `render/mesh.wesl` `vertex` (Bevy 0.20.0 as vendored in
-// `superfargoth/vendor/bevy_pbr/src/render/mesh.wesl` l.33-98) without skinning and morph targets, moved by the wind. The
+// `openlands/vendor/bevy_pbr/src/render/mesh.wesl` l.33-98) without skinning and morph targets, moved by the wind. The
 // normals stay. The fragment is the standard material's. RE-SYNC on every Bevy update.
 
 import bevy_pbr::render::{

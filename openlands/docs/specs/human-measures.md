@@ -1,7 +1,7 @@
 # Sliders a person understands (`human-measures`)
 
 The ready-made human ([`parametric-human.md`](parametric-human.md)) comes with hundreds of shapes called `body_017`. This part turns them into "height",
-"weight", "nose width", and into people made ahead. For any game and any model with joints. Code: `sf_human::measures`; data: `sf.human.*` records.
+"weight", "nose width", and into people made ahead. For any game and any model with joints. Code: `ol_human::measures`; data: `sf.human.*` records.
 
 ## Owner
 - 2026-12-25: "we'll provide humanoit - like solution", the way of Humanoit and Google's head; "a nice set of lanes to do before tonight".
@@ -26,7 +26,7 @@ Opened 2026-12-25, by commit:
   that both change named attributes along directions found from example bodies. The solution below is ordinary linear algebra and does not rest on them.
 
 ## Reuse check
-- `evaluate`, `Mix`, `HumanShape`: a solved slider *is* a mix, so nothing downstream learns a new word. `sf_records`: definitions and people are records; a mod adds or patches them.
+- `evaluate`, `Mix`, `HumanShape`: a solved slider *is* a mix, so nothing downstream learns a new word. `ol_records`: definitions and people are records; a mod adds or patches them.
 - Crates: `nalgebra` would solve the systems, but the workspace does not name it and one Cholesky of a small matrix is 20 lines. The hull of a cut is ours too (a 2D hull, 15 lines).
 - ANSUR II (US Army, 2012; 4,082 men, 1,986 women, aged 17 to 58; [copy read](https://github.com/senihberkay/US-Army-ANSUR-II/tree/da756f4)): only the averages below are used, no rows are stored.
 
@@ -44,7 +44,7 @@ Opened 2026-12-25, by commit:
 The result (`.sliders.ron`, beside the cooked model) is made once, off the game, and names the records it came from: `is_for` says when it is old, `fits` whether it was made from this very body (points, joints, shapes), whatever the records say.
 `HumanLibrary` reads it with the model, refuses the one of another body (its shapes would turn at random), and passes every person through `limit`; `Human::shape` keeps what was asked.
 
-## Records (`superfargoth/base/framework/records/human.ron`)
+## Records (`openlands/base/framework/records/human.ron`)
 | Kind | What |
 |---|---|
 | `sf.human.point` | a named place: a joint, or vertices of a group with weights, or a place between two joints |

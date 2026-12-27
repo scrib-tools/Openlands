@@ -63,9 +63,9 @@
 //!    residual over [`FootLock::max_residual_m`] (a locked foot out of the
 //!    leg's reach). A rejected clip fails its `anim.retarget` product, and
 //!    the graph compile then takes the slot's next candidate or its fallback
-//!    (`sf_anim_graph` steps: a reference whose product fails is missing).
+//!    (`ol_anim_graph` steps: a reference whose product fails is missing).
 //!
-//! Sources: `superfargoth/docs/research/animation/furniture-footlock-2026-12-03.md`
+//! Sources: `openlands/docs/research/animation/furniture-footlock-2026-12-03.md`
 //! (`GenMM` `utils/contact.py`; Kovar, Schreiner, Gleicher 2002). The thresholds
 //! are ours (no source publishes any): Guess, printed by the `foot_lock_survey`
 //! measurement over the generated takes.
@@ -75,7 +75,7 @@
 
 use glam::{Affine3A, Quat, Vec2, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
 
 use crate::ik::{LimbGoal, limb_pole, solve_limb};
 use crate::math::align_hemisphere;

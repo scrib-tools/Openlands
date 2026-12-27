@@ -1,4 +1,4 @@
-// sf_water_bevy: the cascade textures' mip chains (normal and foam filtering at distance). A 2x2
+// ol_water_bevy: the cascade textures' mip chains (normal and foam filtering at distance). A 2x2
 // box per level, from level k-1 (a sampled single-level view) into level k (a storage view); the
 // box is the right prefilter for slopes (their mean); the material moves the variance it loses
 // into roughness.

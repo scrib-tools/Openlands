@@ -1,5 +1,5 @@
 //! The shore solver in the render world (`shore-sim.md` "Architecture", "S1b design" decision 7). The main world plans
-//! each frame in `sf_shore` (`plan_frame`: swell ramp, time step, drift clock, uniforms); extraction hands the plan
+//! each frame in `ol_shore` (`plan_frame`: swell ramp, time step, drift clock, uniforms); extraction hands the plan
 //! here; a `RenderGraph` system after `Begin` and before `Render` encodes it (not per view: `vendor/bevy_pbr`'s
 //! `gpu_instance_batch::materialize` pattern). Pipelines come from `PipelineCache` with shader defs (decision 8); the
 //! 32 B ledger is a `ShaderBuffer` asset read back through `bevy_render::gpu_readback` (`Readback::buffer`), and its
@@ -35,18 +35,18 @@ use bevy_shader::{Shader, ShaderDefVal, load_shader_library};
 use bevy_time::Time;
 use bevy_transform::components::GlobalTransform;
 use log::{info, warn};
-use sf_shore::splash::SprayBurst;
-use sf_shore::window::{ShoreHost, ShoreWindow, WindowState};
-use sf_shore::{
+use ol_shore::splash::SprayBurst;
+use ol_shore::window::{ShoreHost, ShoreWindow, WindowState};
+use ol_shore::{
     FramePlan, PlanInput, RimTargets, ShoreFrame, ShorePlanner, ShoreSettings, ShoreSetup, ShoreSurface, Shift, StripFill, Swell, SwellParams,
     encode_readback_frame, readback_bytes, readback_mip, readback_row_bytes, readback_side, readback_total_bytes, swell_for,
     swell_from_sea,
 };
-use sf_terrain_bevy::{GroundWindow, GroundWindowFrame, TerrainHeightWindows, TerrainHeightsGpu};
-use sf_render_order_bevy::{LightItem, SkyIrradiance, light_pairs, view_ambient};
-use sf_water_bevy::foam_swash::{FoamLookHandles, WaterFoamLook, ensure_look_images};
-use sf_water_bevy::{LocalSwell, OceanSpectrum, WaterLocalSwell};
-use sf_tunables_bevy::{Tunables, TunablesAppExt};
+use ol_terrain_bevy::{GroundWindow, GroundWindowFrame, TerrainHeightWindows, TerrainHeightsGpu};
+use ol_render_order_bevy::{LightItem, SkyIrradiance, light_pairs, view_ambient};
+use ol_water_bevy::foam_swash::{FoamLookHandles, WaterFoamLook, ensure_look_images};
+use ol_water_bevy::{LocalSwell, OceanSpectrum, WaterLocalSwell};
+use ol_tunables_bevy::{Tunables, TunablesAppExt};
 use std::collections::HashMap;
 
 use crate::bed::{BedParams, BedPipelines, BedTextures, TerrainBindings, encode_fill_bed, fill_layout, finalize_layout, seed_layout, step_layout};
@@ -64,7 +64,7 @@ use crate::spray::{
     copy_layout, drop_layout, landing_layout, shade_layout, shadow_layout, sheet_layout, sim_args_layout, sim_layout, veil_make_layout, veil_shrink_layout,
 };
 
-/// The level's shore square: the host inserts this (built by [`sf_shore::ShoreSetup::from_level`]) and the shore
+/// The level's shore square: the host inserts this (built by [`ol_shore::ShoreSetup::from_level`]) and the shore
 /// runs. `shore-sim.md` decisions 4 and 7: the square, depths, bed and solids come from the level.
 #[derive(Resource, Clone, Debug)]
 pub struct ShoreSquare(pub Arc<ShoreSetup>);
@@ -109,7 +109,7 @@ pub(crate) fn grid_rim(bed: &[f32], frame: &ShoreFrame, cells: u32, size: f32, s
 pub struct ShoreCoast(pub Arc<dyn ShoreHost>);
 
 impl ShoreCoast {
-    /// A moving window hosted by `host` (for example [`sf_shore::LevelCoast`]).
+    /// A moving window hosted by `host` (for example [`ol_shore::LevelCoast`]).
     pub fn new(host: impl ShoreHost + 'static) -> Self {
         Self(Arc::new(host))
     }
@@ -220,12 +220,12 @@ struct LevelCore {
 /// foam energies, and the distance-weighted mean distance of the breaking water in metres. Feeds the surf audio.
 #[derive(Resource, Clone, Debug, PartialEq, Default)]
 pub struct ShoreSectors {
-    pub sectors: [sf_audio::surf::SurfSector; 8],
+    pub sectors: [ol_audio::surf::SurfSector; 8],
     pub reads: u32,
 }
 
 /// `SurfSense.collect` (`SurfSense.ts:48-57`): the 32 fixed-point words of the sum into eight sectors.
-pub fn sectors_from_words(words: &[u32; 32], previous: &[sf_audio::surf::SurfSector; 8]) -> [sf_audio::surf::SurfSector; 8] {
+pub fn sectors_from_words(words: &[u32; 32], previous: &[ol_audio::surf::SurfSector; 8]) -> [ol_audio::surf::SurfSector; 8] {
     const ONE: f64 = 1_048_576.0;
     const FULL_BREAKING: f64 = 0.08;
     const FULL_SWASH: f64 = 4.0;
@@ -273,7 +273,7 @@ pub(crate) struct ShoreFrameOut {
     pub(crate) strip: Option<Arc<StripFill>>,
     /// D3: counts moves and engagements; the audio `ShoreMap` rebuilds when it changes.
     pub(crate) grid_gen: u64,
-    /// F1: the water material's look images (`sf_water_bevy::foam_swash::ensure_look_images`), copied from the solver.
+    /// F1: the water material's look images (`ol_water_bevy::foam_swash::ensure_look_images`), copied from the solver.
     pub(crate) foam_look: Option<FoamLookHandles>,
 }
 
@@ -283,7 +283,7 @@ pub(crate) struct ShoreFrameOut {
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum RimDrive {
     Fixed(Swell),
-    Sea { sea: sf_shore::SpectrumParams, cascades: sf_shore::Cascades, breaking: f32 },
+    Sea { sea: ol_shore::SpectrumParams, cascades: ol_shore::Cascades, breaking: f32 },
 }
 
 impl RimDrive {
@@ -347,7 +347,7 @@ pub(crate) struct ShoreRuntime {
     /// D3: CPU twin of the bed at the current grid (the audio `ShoreMap` rebuilds from it).
     pub(crate) grid_bed: Arc<Vec<f32>>,
     /// The sound's shore map of `grid_bed`, built with it off the frame; `None` for a pinned square (built when first heard).
-    pub(crate) heard: Option<sf_audio::surf::ShoreMap>,
+    pub(crate) heard: Option<ol_audio::surf::ShoreMap>,
     /// D3: bumping counter for moves and engagements.
     pub(crate) grid_gen: u64,
     /// Whether this runtime belongs to a pinned square (a level's `shore` line); a moving window never reuses it.
@@ -364,7 +364,7 @@ impl ShoreRuntime {
     /// A runtime for the audio bridge's headless test (no GPU buffers; three spawned entities stand in for the readbacks).
     #[cfg(test)]
     pub(crate) fn for_test(square: Arc<ShoreSetup>, entities: [Entity; 3]) -> Self {
-        let mut store = sf_tunables::Tunables::default();
+        let mut store = ol_tunables::Tunables::default();
         let settings = ShoreSettings::read(&mut store).expect("registers");
         let drive = RimDrive::Fixed(swell_for(&settings, &square.frame, square.toward));
         let grid_bed = Arc::new(square.bed.clone());
@@ -393,10 +393,10 @@ impl ShoreRuntime {
 }
 
 /// The floating origin's offset in world metres (`WaterFrame::origin_cell` x `GRID_CELL`): render space + this =
-/// world space, as `sf_water_bevy`'s level map follows the eye (S5). Zero without a water frame.
-pub(crate) fn origin_offset(frame: Option<&sf_water_bevy::WaterFrame>) -> Vec3 {
+/// world space, as `ol_water_bevy`'s level map follows the eye (S5). Zero without a water frame.
+pub(crate) fn origin_offset(frame: Option<&ol_water_bevy::WaterFrame>) -> Vec3 {
     frame.map_or(Vec3::ZERO, |f| {
-        let o = f.origin_cell.as_dvec3() * f64::from(sf_coords::GRID_CELL);
+        let o = f.origin_cell.as_dvec3() * f64::from(ol_coords::GRID_CELL);
         #[allow(clippy::cast_possible_truncation)] // world metres of a level fit f32, as every shore frame does
         Vec3::new(o.x as f32, o.y as f32, o.z as f32)
     })
@@ -435,7 +435,7 @@ struct ShoreRenderFrame {
     grid_frame: Option<ShoreFrame>,
     shift: Option<Shift>,
     strip: Option<Arc<StripFill>>,
-    /// C3: the terrain's ground window textures (`sf_terrain_bevy::GroundWindow`), written by the publish pass;
+    /// C3: the terrain's ground window textures (`ol_terrain_bevy::GroundWindow`), written by the publish pass;
     /// `None` without a terrain (the publish pass is skipped).
     ground_delta: Option<Handle<Image>>,
     ground_wet: Option<Handle<Image>>,
@@ -709,7 +709,7 @@ impl Plugin for ShorePlugin {
         embedded_asset!(app, "shaders/shore_window_bake.wesl");
         embedded_asset!(app, "shaders/shore_window_ground.wesl");
         embedded_asset!(app, "shaders/shore_ground_window.wesl");
-        app.register_tunables(sf_shore::TUNABLES);
+        app.register_tunables(ol_shore::TUNABLES);
         app.init_asset::<ShaderBuffer>()
             .init_resource::<ShoreMeasured>()
             .init_resource::<ShoreSpray>()
@@ -811,7 +811,7 @@ fn clear_frame_out(out: &mut ShoreFrameOut) {
 }
 
 /// C3/C4: publishes the ground window's frame (world XZ; the terrain converts to render space), fade and sand env
-/// (sea level, film time) to `sf_terrain_bevy::GroundWindow`; `None` or fade 0 draws no layer 3.
+/// (sea level, film time) to `ol_terrain_bevy::GroundWindow`; `None` or fade 0 draws no layer 3.
 fn set_ground_window(ground: &mut Option<ResMut<GroundWindow>>, frame: Option<ShoreFrame>, fade: f32, sea_level: f32, time: f32) {
     let Some(g) = ground.as_deref_mut() else { return };
     g.frame = frame.map(|f| GroundWindowFrame { at: f.at, size: f.size, ex: f.ex, ez: f.ez });
@@ -830,10 +830,10 @@ fn despawn_runtime(commands: &mut Commands, old: &ShoreRuntime) {
 }
 
 /// The open sea [`drive_shore`] reads: the water's clock and origin, the spectrum, how the square's swell joins it.
-type SeaParams<'w> = (Option<Res<'w, sf_water_bevy::WaterFrame>>, Option<Res<'w, OceanSpectrum>>, Option<Res<'w, sf_water_bevy::sea_join::SeaJoinSettings>>);
+type SeaParams<'w> = (Option<Res<'w, ol_water_bevy::WaterFrame>>, Option<Res<'w, OceanSpectrum>>, Option<Res<'w, ol_water_bevy::sea_join::SeaJoinSettings>>);
 
 /// `drive_shore`'s foam look images and the solver's progress (one tuple: Bevy's system parameter limit).
-type LookParams<'w> = (Option<ResMut<'w, sf_water_bevy::WaterImages>>, Option<ResMut<'w, Assets<Image>>>, Option<Res<'w, ShoreProgress>>);
+type LookParams<'w> = (Option<ResMut<'w, ol_water_bevy::WaterImages>>, Option<ResMut<'w, Assets<Image>>>, Option<Res<'w, ShoreProgress>>);
 
 /// Owns the main-world runtime: creates it when [`ShoreSquare`] (a pinned level shore) or a moving window hosted by
 /// [`ShoreCoast`] engages, rebuilds it when the square is replaced, follows the eye by grid moves and frees it when
@@ -845,7 +845,7 @@ pub(crate) fn drive_shore(
     coast: Option<Res<ShoreCoast>>,
     (rim, held): (Option<Res<ShoreRim>>, Option<Res<ShoreHeldWater>>),
     mut window_state: ResMut<ShoreWindowState>,
-    cameras: Query<(&GlobalTransform, &Camera), sf_view_bevy::GameView>,
+    cameras: Query<(&GlobalTransform, &Camera), ol_view_bevy::GameView>,
     runtime: Option<ResMut<ShoreRuntime>>,
     mut tunables: ResMut<Tunables>,
     mut assets: ResMut<Assets<ShaderBuffer>>,
@@ -999,7 +999,7 @@ pub(crate) fn drive_shore(
                 settings: &settings,
             });
             // S3b: the swell around the square, in the world's frame, for the ocean material and the CPU water query
-            // (`sf_water::local_swell::sea_at`). The phases are the last substep's; the step is the frame's own
+            // (`ol_water::local_swell::sea_at`). The phases are the last substep's; the step is the frame's own
             // (capped), which the motion vectors turn back to the previous frame.
             let pack = plan.swells.last().copied().unwrap_or_else(|| {
                 let state = rt.planner.waves.pack(rt.planner.time, rt.planner.swell_gain);
@@ -1179,7 +1179,7 @@ pub(crate) fn drive_shore(
             && measured.reads > 0
             && let Some(mv) = eye.and_then(|eye| win.plan_move(eye))
         {
-            let to = sf_shore::WindowFrame { grid_origin: wframe.grid_origin + mv, ..wframe };
+            let to = ol_shore::WindowFrame { grid_origin: wframe.grid_origin + mv, ..wframe };
             done = work.start(order(to.shore_frame(size, dx), Some((Arc::clone(&rt.grid_bed), mv))));
         }
         let mut moved: Option<(Shift, Arc<StripFill>)> = None;
@@ -1373,7 +1373,7 @@ fn on_level(read: On<ReadbackComplete>, runtime: Option<Res<ShoreRuntime>>, fram
 }
 
 /// The spray's one light in 10 klx (Swash's unit), in world space: the strongest directional light that is above the
-/// horizon, less what the atmosphere keeps ([`LightTransmittance`](sf_render_order_bevy::LightTransmittance)), and the
+/// horizon, less what the atmosphere keeps ([`LightTransmittance`](ol_render_order_bevy::LightTransmittance)), and the
 /// sky's light on level ground. `ambient` is a radiance (cd/m², [`view_ambient`]) and Swash's an illuminance, hence π;
 /// `sky_fill` is the sky's share of the level light, as every other spray takes it (`light_of`).
 pub(crate) fn spray_light(lights: &[(Vec3, Vec3)], ambient: Vec3, sky_fill: f32) -> SprayLightOut {
@@ -1396,14 +1396,14 @@ fn drive_spray(
     runtime: Option<Res<ShoreRuntime>>,
     mut spray: ResMut<ShoreSpray>,
     mut clock: ResMut<ShoreSprayClock>,
-    cameras: Query<(&GlobalTransform, &Camera, Option<&AmbientLight>), sf_view_bevy::GameView>,
+    cameras: Query<(&GlobalTransform, &Camera, Option<&AmbientLight>), ol_view_bevy::GameView>,
     lights: Query<LightItem>,
-    (ambient, sky, medium): (Option<Res<GlobalAmbientLight>>, Option<Res<SkyIrradiance>>, Option<Res<sf_water_bevy::WaterMediumSettings>>),
+    (ambient, sky, medium): (Option<Res<GlobalAmbientLight>>, Option<Res<SkyIrradiance>>, Option<Res<ol_water_bevy::WaterMediumSettings>>),
     light_override: Option<Res<ShoreSprayLight>>,
     mut tunables: ResMut<Tunables>,
     time: Res<Time>,
     mut out: ResMut<ShoreFrameOut>,
-    water_frame: Option<Res<sf_water_bevy::WaterFrame>>,
+    water_frame: Option<Res<ol_water_bevy::WaterFrame>>,
 ) {
     let Some(rt) = runtime else {
         out.spray = None;
@@ -1440,7 +1440,7 @@ fn drive_spray(
     let light = if let Some(l) = light_override.as_deref() {
         SprayLightOut { sun: local_from_world_dir(l.sun).normalize_or_zero(), illuminance: l.illuminance, ambient: l.ambient, ground: l.ground }
     } else {
-        let sky_fill = medium.map_or_else(|| sf_water_bevy::WaterMediumSettings::default().sky_fill, |m| m.sky_fill);
+        let sky_fill = medium.map_or_else(|| ol_water_bevy::WaterMediumSettings::default().sky_fill, |m| m.sky_fill);
         let (ambient, sky_fill) = SkyIrradiance::or_share(sky.as_deref(), view_ambient(own_ambient, ambient.as_deref()), sky_fill);
         let light = spray_light(&light_pairs(lights.iter()), ambient, sky_fill);
         SprayLightOut { sun: local_from_world_dir(light.sun).normalize_or_zero(), ..light }
@@ -1609,7 +1609,7 @@ fn queue_pipelines(
         });
     }
     // The bed and sand scene fill from the terrain (C2): only with a terrain to read (`frame.terrain`), since its
-    // shader library (`sf_terrain_bevy::shaders::base_height`, `common`) is registered by `TerrainPlugin`.
+    // shader library (`ol_terrain_bevy::shaders::base_height`, `common`) is registered by `TerrainPlugin`.
     if gpu.bed_pipes.is_none()
         && let Some(shaders) = bed_shaders
         && frame.as_ref().is_some_and(|f| f.terrain.is_some())
@@ -1831,7 +1831,7 @@ fn prepare(frame: Res<ShoreRenderFrame>, device: Res<RenderDevice>, queue: Res<R
         gpu.bed_fill_pending = true;
     }
     if gpu.spray.is_none() {
-        let rays = frame.spray.as_ref().map_or(sf_shore::tunables::SPRAY_PHASE_RAYS.default_value(), |o| o.phase_rays);
+        let rays = frame.spray.as_ref().map_or(ol_shore::tunables::SPRAY_PHASE_RAYS.default_value(), |o| o.phase_rays);
         gpu.spray = Some(SprayGpu::new(device.wgpu_device(), &queue, rays as usize));
     }
     if gpu.ground_layout.is_none() {
@@ -2002,7 +2002,7 @@ fn apply_strip_fill(
         stage_write(device, encoder, &solver.solids, *rect, &bytes, w * 8);
     }
     if let Some(sand) = sand {
-        let empty = sf_shore::solids::f16_bits(sf_shore::sand::EMPTY_BODY);
+        let empty = ol_shore::solids::f16_bits(ol_shore::sand::EMPTY_BODY);
         for (rect, vals) in &strip.under {
             let w = rect[2] - rect[0];
             let mut bytes = Vec::with_capacity(vals.len() * 4);
@@ -2684,7 +2684,7 @@ fn spray_draw(
     };
     let Some(depth_view) = depth.attachment.depth_stencil_views().depth_only_view() else { return };
     // An upscaler (DLSS) draws the main pass into the corner of a full-size target: the spray goes there too.
-    let size = sf_water_bevy::main_pass_extent(None, resolution, camera.physical_target_size.unwrap_or(bevy_math::UVec2::ONE));
+    let size = ol_water_bevy::main_pass_extent(None, resolution, camera.physical_target_size.unwrap_or(bevy_math::UVec2::ONE));
     let view_proj = extracted.clip_from_world.unwrap_or_else(|| extracted.clip_from_view * extracted.world_from_view.to_matrix().inverse());
     let cam = SprayCamera { view_proj, position: extracted.world_from_view.translation(), world_from_local: out.world_from_local };
     // The target holds exposed light, Swash's shader writes 10 klx: its lights are handed over exposed.

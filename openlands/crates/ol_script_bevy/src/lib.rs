@@ -1,6 +1,6 @@
-//! Bevy plugin for [`sf_script`] (scripting.md "Execution model and threading with Bevy's ECS").
+//! Bevy plugin for [`ol_script`] (scripting.md "Execution model and threading with Bevy's ECS").
 //!
-//! - [`Scripts`]: the [`ScriptRuntime`] as an ordinary resource (`sf_script`'s `send` feature).
+//! - [`Scripts`]: the [`ScriptRuntime`] as an ordinary resource (`ol_script`'s `send` feature).
 //! - [`ScriptSlot`]: three exclusive systems at fixed points: `Input` (`PreUpdate`), `Update`
 //!   (`Update`) and `Ui` (`PostUpdate`). Apps order their systems against the sets: input and UI
 //!   focus before `Input`; fact-emitting gameplay before `Update`; default actions (open a door)
@@ -9,7 +9,7 @@
 //!   [`ActivationOutcome`]) and [`ScriptFact`] (any other fact, for the slot it names).
 //! - World access: resources moved into the slot (`access.rs`), read by API modules through
 //!   [`with_resource`]; `@sf/world` (L2 subset, `world.rs`) over [`ScriptPlacements`].
-//! - Per-context time, calls, errors and memory go to `sf_diag` counters (`script/...`); faults
+//! - Per-context time, calls, errors and memory go to `ol_diag` counters (`script/...`); faults
 //!   and notices surface as [`ScriptDiagnostics`] messages and in [`Scripts::recent`].
 
 mod access;
@@ -29,10 +29,10 @@ use bevy_ecs::prelude::*;
 use bevy_ecs::component::Mutable;
 use bevy_ecs::system::SystemState;
 use bevy_time::Time;
-use sf_diag_bevy::DiagCounters;
-use sf_diag_bevy::sf_diag::unit;
-pub use sf_script;
-use sf_script::{ContextConfig, Handle, ScriptDiagnostic, ScriptRuntime, ScriptSource, StateValue, Status};
+use ol_diag_bevy::DiagCounters;
+use ol_diag_bevy::ol_diag::unit;
+pub use ol_script;
+use ol_script::{ContextConfig, Handle, ScriptDiagnostic, ScriptRuntime, ScriptSource, StateValue, Status};
 
 pub use access::{SlotAccess, mark_changed, with_resource};
 use access::Mover;
@@ -45,7 +45,7 @@ pub enum ScriptSlot {
     Input,
     /// `Update`: engine facts (activation, cells), queued script events, timers, `update(dt)`.
     Update,
-    /// `PostUpdate`: UI-phase facts (view-model writes; grows with `sf_ui_lua`, U7).
+    /// `PostUpdate`: UI-phase facts (view-model writes; grows with `ol_ui_lua`, U7).
     Ui,
 }
 
@@ -112,12 +112,12 @@ impl ScriptFact {
 
 /// A table payload from string keys (sorted: the canonical order).
 pub fn table<const N: usize>(fields: [(&str, StateValue); N]) -> StateValue {
-    let mut entries: Vec<_> = fields.into_iter().map(|(k, v)| (sf_script::StateKey::Str(k.as_bytes().to_vec()), v)).collect();
+    let mut entries: Vec<_> = fields.into_iter().map(|(k, v)| (ol_script::StateKey::Str(k.as_bytes().to_vec()), v)).collect();
     entries.sort_by(|a, b| a.0.cmp(&b.0));
     StateValue::Table(entries)
 }
 
-/// Faults and notices of one slot (also logged by `sf_script`).
+/// Faults and notices of one slot (also logged by `ol_script`).
 #[derive(Message, Clone, Debug)]
 pub struct ScriptDiagnostics(pub Vec<ScriptDiagnostic>);
 
@@ -186,7 +186,7 @@ impl Scripts {
     }
 
     /// Hot reload of one context (A4 drives it). The error is also kept as a diagnostic.
-    pub fn reload(&mut self, id: &str, source: Option<Arc<dyn ScriptSource>>) -> Result<(), sf_script::ScriptError> {
+    pub fn reload(&mut self, id: &str, source: Option<Arc<dyn ScriptSource>>) -> Result<(), ol_script::ScriptError> {
         let r = self.runtime.reload(id, source);
         let mut diags = self.runtime.take_diagnostics();
         if let Err(e) = &r {
@@ -204,7 +204,7 @@ impl Scripts {
         &mut self,
         changed: impl IntoIterator<Item = &'a str>,
         source: &Arc<dyn ScriptSource>,
-    ) -> Vec<(String, Result<(), sf_script::ScriptError>)> {
+    ) -> Vec<(String, Result<(), ol_script::ScriptError>)> {
         let changed: Vec<&str> = changed.into_iter().collect();
         let affected: Vec<String> = self
             .runtime
@@ -213,7 +213,7 @@ impl Scripts {
             .filter(|c| {
                 let config = c.config();
                 config.mods.iter().chain(&config.dependencies).any(|m| {
-                    let root = format!("{}/", sf_script::script_root(m));
+                    let root = format!("{}/", ol_script::script_root(m));
                     changed.iter().any(|p| p.starts_with(&root))
                 })
             })

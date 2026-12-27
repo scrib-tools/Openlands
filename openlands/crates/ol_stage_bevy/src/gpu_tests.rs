@@ -1,5 +1,5 @@
 //! The stage drawn on the GPU: its shader compiles, the body is opaque, the place around it clear, the edges soft. Run by
-//! hand: `cargo test -p sf_stage_bevy gpu -- --ignored --nocapture`. How good it looks is the owner's to judge.
+//! hand: `cargo test -p ol_stage_bevy gpu -- --ignored --nocapture`. How good it looks is the owner's to judge.
 
 use std::time::{Duration, Instant};
 
@@ -11,10 +11,10 @@ use bevy::render::gpu_readback::{Readback, ReadbackComplete};
 use bevy::render::pipelined_rendering::PipelinedRenderingPlugin;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat, TextureUsages};
 use bevy::window::ExitCondition;
-use sf_character_bevy::StageCopy;
-use sf_picture_bevy::{LightSet, PicturePlugin};
-use sf_tunables::{Tunables, Value};
-use sf_view_bevy::{Offscreen, stage_layers};
+use ol_character_bevy::StageCopy;
+use ol_picture_bevy::{LightSet, PicturePlugin};
+use ol_tunables::{Tunables, Value};
+use ol_view_bevy::{Offscreen, stage_layers};
 
 use crate::{StagePicture, StagePlugin, StageShot, StageView, tunables};
 
@@ -64,8 +64,8 @@ fn gpu_the_stage_is_opaque_on_the_body_clear_around_it_and_soft_on_its_edges() {
     .add_plugins((PicturePlugin { folder: None }, StagePlugin));
     app.finish();
     app.cleanup();
-    let set = |app: &mut App, def: &sf_tunables::Def<f32>, value: f64| {
-        let mut store = app.world_mut().resource_mut::<sf_tunables_bevy::Tunables>();
+    let set = |app: &mut App, def: &ol_tunables::Def<f32>, value: f64| {
+        let mut store = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
         let store: &mut Tunables = &mut store.0;
         let id = store.id_of(def).expect("registered").untyped();
         store.set(id, Value::Float(value)).expect("set");

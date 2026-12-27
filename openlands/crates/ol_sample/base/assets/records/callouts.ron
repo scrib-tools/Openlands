@@ -1,4 +1,4 @@
-// What foes shout in a fight and on a search (superfargoth/docs/specs/call-outs.md). Try it: `cargo run -p sf_sample callouts`; the switch is
+// What foes shout in a fight and on a search (openlands/docs/specs/call-outs.md). Try it: `cargo run -p ol_sample callouts`; the switch is
 // `ai.callouts.enabled` in tunables.ron. One more call-out is one more `sf.ai.callout` and a rule whose concept is its `say`.
 //   on        Suspects, Loses, Finds, GivesUp, Hurt, FriendDown, FoeDown.
 //   after_s   the state must have lasted this long; `again_s`: until the same one says it again; `chance`: 0 to 1.

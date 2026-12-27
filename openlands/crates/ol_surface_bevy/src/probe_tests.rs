@@ -10,9 +10,9 @@ use bevy_ecs::prelude::*;
 use bevy_math::{DVec3, Vec3};
 use bevy_render::gpu_readback::ReadbackComplete;
 use bevy_transform::components::GlobalTransform;
-use sf_surface::Channel;
-use sf_surface::probe::map_center;
-use sf_surface::view::{NEAR_LEVEL, SHELTER_SIZE};
+use ol_surface::Channel;
+use ol_surface::probe::map_center;
+use ol_surface::view::{NEAR_LEVEL, SHELTER_SIZE};
 
 use crate::probe::{PROBE_TIMEOUT_FRAMES, ProbeState};
 use crate::shelter::ShelterPending;
@@ -97,7 +97,7 @@ fn probe_pairs_each_map_with_its_clip_and_prints_world_grids() {
         .world_mut()
         .spawn((Camera::default(), SurfaceWeatherCamera, GlobalTransform::from_translation(Vec3::new(-240.0, 5.0, 20.0))))
         .id();
-    sf_weather_bevy::surface_set(app.world_mut(), Channel::Wet, 0.5, "land").unwrap();
+    ol_weather_bevy::surface_set(app.world_mut(), Channel::Wet, 0.5, "land").unwrap();
     app.world_mut().resource_mut::<SurfaceProbe>().request(None, 2.0);
     app.update();
     assert_eq!(*app.world().resource::<ShelterPending>(), ShelterPending { near: true, far: true }, "redraws requested this frame");

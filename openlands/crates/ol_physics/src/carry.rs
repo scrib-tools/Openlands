@@ -30,8 +30,8 @@
 use glam::{Quat, Vec3};
 use rapier3d::dynamics::{GenericJointBuilder, ImpulseJointHandle, JointAxesMask, JointAxis, MotorModel};
 use rapier3d::math::Pose;
-use sf_controller::ProbeQuery;
-use sf_coords::{WorldPos, WorldTransform};
+use ol_controller::ProbeQuery;
+use ol_coords::{WorldPos, WorldTransform};
 
 use crate::body::{BodyDesc, BodyId, BodyKind};
 use crate::layer::Layer;

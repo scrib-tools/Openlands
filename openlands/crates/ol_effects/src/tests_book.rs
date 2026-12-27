@@ -1,15 +1,15 @@
 //! effects.md "Tests" for E3: book sync, cast refused / fizzled / succeeded, delivery by range,
 //! power recharge on game time, cooldowns, cures, `Request` effects. Exact assertions on a
 //! small stat table, synthetic sources and [`TestRules`] (or the standard cast model for
-//! cooldowns); the host is a loop over `sf_stats::apply` per emitted op.
+//! cooldowns); the host is a loop over `ol_stats::apply` per emitted op.
 
 // Exact float assertions are the point (CONTRIBUTING "Tests": logic and data are exact).
 #![allow(clippy::float_cmp)]
 
 use std::collections::BTreeMap;
 
-use sf_records::RecordId;
-use sf_stats::{
+use ol_records::RecordId;
+use ol_stats::{
     ActorKey, ApplyCtx, Inputs, Rebase, Role, Rules, Settle, Sheet, StatDef, StatIdx, StatKind, StatOp, StatOwner,
     StatTable, TestModel,
 };
@@ -145,9 +145,9 @@ impl World {
                 StatOp::SetBase { stat: StatIdx(2), value: 100.0 },
             ];
             let inputs = Inputs::default();
-            let cause = sf_stats::Cause { kind: sf_stats::CauseKind::Debug, source: None, tick: 0 };
+            let cause = ol_stats::Cause { kind: ol_stats::CauseKind::Debug, source: None, tick: 0 };
             let ctx = ApplyCtx { owner, cause, inputs: &inputs };
-            assert_eq!(sf_stats::apply(&stats, &rules, &mut s, &init, &ctx, &mut Vec::new()), 0);
+            assert_eq!(ol_stats::apply(&stats, &rules, &mut s, &init, &ctx, &mut Vec::new()), 0);
             s.settle(&stats, &rules, &inputs, Settle::NewCharacter);
             sheets.insert(owner, s);
         }
@@ -174,7 +174,7 @@ impl World {
         for (owner, op, cause) in &out.stat_ops {
             let sheet = self.sheets.get_mut(owner).unwrap();
             let ctx = ApplyCtx { owner: *owner, cause: *cause, inputs: &inputs };
-            assert_eq!(sf_stats::apply(&self.stats, &self.rules, sheet, std::slice::from_ref(op), &ctx, &mut Vec::new()), 0);
+            assert_eq!(ol_stats::apply(&self.stats, &self.rules, sheet, std::slice::from_ref(op), &ctx, &mut Vec::new()), 0);
         }
         self.events.extend(out.events.iter().cloned());
         self.requests.extend(out.requests.iter().cloned());
@@ -484,7 +484,7 @@ fn book_round_trips_and_same_inputs_give_same_outputs() {
 /// clock.md: power recharges count the world instant's whole minutes.
 #[test]
 fn game_minutes_are_the_instant_rounded_down() {
-    use sf_ids::GameInstant;
+    use ol_ids::GameInstant;
     assert_eq!(GameMinutes::from(GameInstant(59_999)), GameMinutes(0));
     assert_eq!(GameMinutes::from(GameInstant(86_400_000)), GameMinutes::DAY);
     assert_eq!(GameMinutes::from(GameInstant::from_minutes(1441)), GameMinutes(1441));

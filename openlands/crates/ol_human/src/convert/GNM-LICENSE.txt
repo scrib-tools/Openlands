@@ -1,4 +1,4 @@
-This model (the .sfhuman file beside this text) was made from GNM Body v4 by Google LLC, https://github.com/google/GNM, by sf_human's
+This model (the .sfhuman file beside this text) was made from GNM Body v4 by Google LLC, https://github.com/google/GNM, by ol_human's
 `human_convert`: turned to other axes, offsets rounded to 16 bits, at most four joints kept for a vertex, unused arrays left out. The licence
 of that project follows.
 

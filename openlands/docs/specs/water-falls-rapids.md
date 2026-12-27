@@ -3,7 +3,7 @@
 Row `water-fall` (lane `water`, 25 December 2026). How a level (later: a generated river) says "here it falls, here it runs over
 stones". What falling water looks like is built already: `water-river-flow.md` RF-6 "Falls".
 
-**Status.** Slice 1 = the words (`sf_level`), the scene `level-source-sea`. Slice 2 waits for the owner's answer to
+**Status.** Slice 1 = the words (`ol_level`), the scene `level-source-sea`. Slice 2 waits for the owner's answer to
 `docs/reviews/sheet-rapids-2026-12-25.html`.
 
 ## Goal
@@ -21,9 +21,9 @@ Not reachable from this machine and so not claimed: the talks on Uncharted 4's r
 1997 on step-pool streams. Whoever has them open: check the step spacing against the last one.
 
 ## Reuse check
-- The solve, cut, sheet, foot and spray exist (`sf_water/src/network`, `sf_water_bevy/src/fall.rs`, `sf_water_fx_bevy`). Nothing is added there.
+- The solve, cut, sheet, foot and spray exist (`ol_water/src/network`, `ol_water_bevy/src/fall.rs`, `ol_water_fx_bevy`). Nothing is added there.
 - Bevy and crates: no level format with rivers. The code of the three above is a different model (level by spline, not by solve).
-- `Repeat`'s seeded chance (`sf_level/src/repeat.rs`) places the stones.
+- `Repeat`'s seeded chance (`ol_level/src/repeat.rs`) places the stones.
 
 ## Design
 A `CoursePoint` gets `down`: how the bed goes down from it to the next point. The heights of both points hold; the word only says how

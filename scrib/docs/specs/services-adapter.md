@@ -1,10 +1,10 @@
-# Services adapter: Morrowind barter, training, travel, spells and repair on `sf_rpg::service`
+# Services adapter: Morrowind barter, training, travel, spells and repair on `ol_rpg::service`
 
 Status: A1 (formulas) written 2026-11-08, compiled + unit tests + pedantic clippy 2026-11-09; UNTESTED in game (owner test pass 2026-11-10); A2a (barter rules) the same day, same status; A2b (Mercantile use)
-2026-11-10, unit + headless tests; A3-A7 not built. Framework SV1 (`sf_rpg::service`) written 2026-11-08,
+2026-11-10, unit + headless tests; A3-A7 not built. Framework SV1 (`ol_rpg::service`) written 2026-11-08,
 not yet compiled (services.md "As built (SV1)": `QuoteLine` has no `base_value`, the adapter derives it in `quote`;
 `FixedPrice` takes `sell_permille`). Owner 2026-11-08: every open question below takes its default. Framework:
-[services.md](../../../superfargoth/docs/specs/services.md) (`ServiceRules`, `TradeSession`, `Purse`, effects,
+[services.md](../../../openlands/docs/specs/services.md) (`ServiceRules`, `TradeSession`, `Purse`, effects,
 screens). Research: [openmw-mechanics-2026-11-05.md](../research/openmw-mechanics-2026-11-05.md) "Cross-cutting design:
 services" and the per-mechanic sections. Stats: [stats-adapter.md](stats-adapter.md) (fatigue term, `MwGmst`, "Use
 sources (S9)"). Disposition: the derived-disposition port in `mw_rpg` (a pure `DispositionInput -> i32`, written in
@@ -102,7 +102,7 @@ is shown as a dialogue line and the service does not open.
   OpenMW never removes a restocking quantity from the merchant (`mwgui/containeritemmodel.cpp` ~134: "If this is a
   restocking quantity, just don't remove it"), so they are infinite stock: `restocking` returns true and the
   settlement copies instead of moving. The item port must keep the negative-count marker as an `Attrs` flag
-  (`mw.restock`), not a negative count (`sf_rpg` counts are `u32`).
+  (`mw.restock`), not a negative count (`ol_rpg` counts are `u32`).
 - **Merchant equipping**: OpenMW lets merchants equip what they buy unless `prevent merchant equipping` is set
   (`tradeitemmodel.cpp` `transferItems`). Option below.
 - **Levelled lists** (4e718b50 `mwworld/containerstore.cpp` `addInitialItemImp`): rolled once at the player's level, the
@@ -374,7 +374,7 @@ on the player's sheet in the host). A3 (2026-11-10, unit + headless tests; PUI-S
 A6 (2026-12-22, unit + headless tests, no look): repair in game (`mw_rpg::repair`, `Rpg::apply_service_effects`'
 `SetAttr`, the same list screen). A row is a damaged stack ("player0:<stack>"), re-found and re-priced at the purchase; a
 worn piece keeps its stack and slot. No question before paying and no refund: only gold is spent. The list words its empty
-state and "repaired" itself (`sf_ui_screens::ListTexts`, Fluent `service-repair-*`; decided by the agents, owner to
+state and "repaired" itself (`ol_ui_screens::ListTexts`, Fluent `service-repair-*`; decided by the agents, owner to
 confirm). OpenMW's "Repair" sound is not played yet. Fights wear the player's gear
 while `mw.rules.item_wear` is on (off until the owner's look; combat-adapter.md "As built (BG-395, wear)").
 A5 (2026-12-22, unit + headless tests, no look): spells in game (`mw_rpg::spell_sale`; the host's `Rpg::spell_sale` fills

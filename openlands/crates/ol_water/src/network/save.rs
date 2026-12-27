@@ -1,7 +1,7 @@
 //! A network at rest kept on disk ([`solve_or_load`]): its water is run once, then read back until something it came from
 //! changes. One small [`Store`] per network, so a world with many solves only those that changed.
 //!
-//! *What counts as changed.* The trace of [`sf_bake`]: everything known up front is the key (springs, drains, pools, every
+//! *What counts as changed.* The trace of [`ol_bake`]: everything known up front is the key (springs, drains, pools, every
 //! setting but the threads, and [`solver`], a digest of the solver's own source), and the ground is an input recorded while
 //! it is read. The ground is a closure, so nothing can be asked of it but heights. The solver asks for them only at the
 //! centres of a lattice's cells (`grid::height`), and depends on nothing else: the same heights there give the same
@@ -16,7 +16,7 @@ use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use glam::DVec2;
 use serde::Serialize;
-use sf_bake::{BakeError, Baker, Digest, Inputs, PlanCx, ProductKey, RunCx, Step, Store};
+use ol_bake::{BakeError, Baker, Digest, Inputs, PlanCx, ProductKey, RunCx, Step, Store};
 
 use super::grid::{Node, Set};
 use super::{Inflow, Network, NetworkError, NetworkInput, NetworkSettings, Outlet, Pool};

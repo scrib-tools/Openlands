@@ -1,6 +1,6 @@
 //! What the host binds: the haze's tunables.
 
-use sf_tunables::{AnyDef, Cost, Def, Effect, FeatureSwitch, Group, Source, Unit, def};
+use ol_tunables::{AnyDef, Cost, Def, Effect, FeatureSwitch, Group, Source, Unit, def};
 
 /// `heat.enabled`.
 pub const HEAT_ENABLED: Def<bool> = def!(bool "heat.enabled" = false)

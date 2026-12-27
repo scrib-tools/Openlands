@@ -1,5 +1,5 @@
 //! `ragdoll.cook` for every actor skeleton (physics-adapter.md "Ragdolls"):
-//! the framework step (`sf_ragdoll::steps`) over the `skeleton.cook` and
+//! the framework step (`ol_ragdoll::steps`) over the `skeleton.cook` and
 //! `rig.profile` subjects of [`ActorSets`], with Morrowind's rules
 //! (`mw_physics::ragdoll_params`: humanoids 75 kg, ghosts keep their death
 //! clip). First-person skeletons get none.
@@ -8,9 +8,9 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use sf_bake::{Baker, ProductKey};
-use sf_ragdoll::steps::{RAGDOLL_COOK, RagdollCookStep, RagdollRules};
-use sf_ragdoll::{CookParams, RagJointKind, RagdollDef, RagdollPolicy};
+use ol_bake::{Baker, ProductKey};
+use ol_ragdoll::steps::{RAGDOLL_COOK, RagdollCookStep, RagdollRules};
+use ol_ragdoll::{CookParams, RagJointKind, RagdollDef, RagdollPolicy};
 
 use crate::anim::ActorSets;
 

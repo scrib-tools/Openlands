@@ -3,7 +3,7 @@
 //! adds for a link.
 
 use navmesh_rs::detour::{self, MeshTile, Poly};
-use sf_nav::{AreaId, PolyFlags, QueryFilter};
+use ol_nav::{AreaId, PolyFlags, QueryFilter};
 
 use crate::baked_link;
 

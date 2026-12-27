@@ -1,6 +1,6 @@
 //! What the host binds: the wildlife's tunables.
 
-use sf_tunables::{AnyDef, Cost, Def, Effect, FeatureSwitch, Group, Source, Unit, def};
+use ol_tunables::{AnyDef, Cost, Def, Effect, FeatureSwitch, Group, Source, Unit, def};
 
 /// `wildlife.enabled`.
 pub const WILDLIFE_ENABLED: Def<bool> = def!(bool "wildlife.enabled" = false)
@@ -174,6 +174,6 @@ pub const TUNABLES: &[&dyn AnyDef] = &[
 ];
 
 /// The feature switch on [`WILDLIFE_ENABLED`].
-// spec: superfargoth/docs/specs/wildlife.md
+// spec: openlands/docs/specs/wildlife.md
 pub const WILDLIFE: FeatureSwitch =
-    FeatureSwitch::new(&WILDLIFE_ENABLED).label("Wild animals").effect(Effect::Skips).cost(&[Cost::Cpu("sf_wildlife_bevy::step"), Cost::Cpu("sf_wildlife_bevy::stand_in::draw")]).at(file!(), line!());
+    FeatureSwitch::new(&WILDLIFE_ENABLED).label("Wild animals").effect(Effect::Skips).cost(&[Cost::Cpu("ol_wildlife_bevy::step"), Cost::Cpu("ol_wildlife_bevy::stand_in::draw")]).at(file!(), line!());

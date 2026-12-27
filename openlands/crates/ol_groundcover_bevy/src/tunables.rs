@@ -3,9 +3,9 @@
 //! the job budget rebuild every tile when they change (`Lifetime::Respawn`); the wind values apply live to every
 //! groundcover material, and [`ENABLED`] switches the whole renderer off and on live ([`GROUNDCOVER`]). The
 //! scatter's own tunables (`groundcover.tile_size_m`, ...) are the core's
-//! (`sf_groundcover::tunables`), registered by the plugin beside these.
+//! (`ol_groundcover::tunables`), registered by the plugin beside these.
 
-use sf_tunables::{AnyDef, Category, Cost, Def, Effect, FeatureSwitch, Group, Lifetime, Scope, Source, Unit, def};
+use ol_tunables::{AnyDef, Category, Cost, Def, Effect, FeatureSwitch, Group, Lifetime, Scope, Source, Unit, def};
 
 /// `groundcover.enabled`: the renderer runs (feature-switches.md "Live in Bevy", slice FS-L1). Off despawns every
 /// batch (GPU buffers freed, out of every view, shadow and GPU preprocessing), drops the scatter jobs and stops the
@@ -24,7 +24,7 @@ pub const GROUNDCOVER: FeatureSwitch = FeatureSwitch::new(&ENABLED)
     .label("Groundcover")
     .category(Category::Foliage)
     .effect(Effect::Skips)
-    .cost(&[Cost::Cpu("sf_groundcover_bevy::drive"), Cost::Cpu("sf_groundcover_bevy::terrain_ground::refresh_terrain_ground")])
+    .cost(&[Cost::Cpu("ol_groundcover_bevy::drive"), Cost::Cpu("ol_groundcover_bevy::terrain_ground::refresh_terrain_ground")])
     .at(file!(), line!());
 
 pub const MESH_RANGE: Def<f32> = def!(float "groundcover.render.mesh_range_m" = 60.0)
@@ -144,7 +144,7 @@ pub const SWAY_AMOUNT: Def<f32> = def!(float "groundcover.render.sway_amount" = 
     .source(Source::Guess)
     .lifetime(Lifetime::Live);
 
-// `sf_tunables::Unit` has no frequency unit: the Hz tunables are `Unit::None` with the unit in the help.
+// `ol_tunables::Unit` has no frequency unit: the Hz tunables are `Unit::None` with the unit in the help.
 pub const SWAY_HZ: Def<f32> = def!(float "groundcover.render.sway_hz" = 0.9)
     .range(0.0, 5.0)
     .unit(Unit::None)
@@ -220,7 +220,7 @@ pub const BLADES_ENABLED: Def<bool> = def!(bool "groundcover.blades.enabled" = f
     .group(Group::Foliage)
     .lifetime(Lifetime::Respawn);
 
-// Blade wind (slice GC-3c): how the weather's wind (`sf_wind_bevy::WindField`) maps onto `bevy_grass`'s
+// Blade wind (slice GC-3c): how the weather's wind (`ol_wind_bevy::WindField`) maps onto `bevy_grass`'s
 // `GrassWindFrame` (`crate::blades::blade_wind_frame`). All live: read every frame.
 
 /// `groundcover.blades.wind_full_mps`: the wind speed at which the blades bend at `bevy_grass`'s strength 1.

@@ -1,5 +1,5 @@
 //! The browse window's button panel (owner 2026-12-14: test scenes are driven from a panel, not keys). It is the test scene kit's
-//! panel (`sf_scenekit_bevy`: tabs, choice rows, a slider, switches, the toast that confirms each click), fed an [`ActiveKit`]
+//! panel (`ol_scenekit_bevy`: tabs, choice rows, a slider, switches, the toast that confirms each click), fed an [`ActiveKit`]
 //! built at run time from the folder's takes: one tab per activity (the first folder under it), each with the same player block
 //! (now, play / pause, restart, -10 s / +10 s, a time slider, the speed, "camera follows actor") and that activity's takes as
 //! clickable options. The kit lives inside a level, but its panel only needs the resource: no level, no fork.
@@ -10,9 +10,9 @@
 //! seeked in place; a cut cycle loops in the slot and has no clock to seek.
 
 use bevy::prelude::*;
-use sf_scenekit_bevy::sf_scenekit::{Kit, KitValue, Row, Section};
-use sf_scenekit_bevy::{ActiveKit, KitAppExt, KitLineText, KitPanel, ScenekitPlugin, set_open};
-use sf_tunables_bevy::TunablesPlugin;
+use ol_scenekit_bevy::ol_scenekit::{Kit, KitValue, Row, Section};
+use ol_scenekit_bevy::{ActiveKit, KitAppExt, KitLineText, KitPanel, ScenekitPlugin, set_open};
+use ol_tunables_bevy::TunablesPlugin;
 
 use super::browse::{BrowseList, SPEED_LADDER};
 use super::live::{Browse, OrbitCam, Overlay};

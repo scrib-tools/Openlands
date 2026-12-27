@@ -110,7 +110,7 @@ fn any_input_order_same_output() {
         Noise { case: NoiseCase::Break, ..noise(1, 3.0) },
         Noise { at: Vec3::new(-1.0, 0.0, 0.0), ..noise(1, 3.0) },
         noise(2, 3.0),
-        Noise { maker: Some(UserKey::Player(sf_ids::PlayerKey(0))), reveals_maker: true, ..noise(3, 3.0) },
+        Noise { maker: Some(UserKey::Player(ol_ids::PlayerKey(0))), reveals_maker: true, ..noise(3, 3.0) },
         noise(4, 7.0),
         noise(5, 3.0),
         noise(6, 1.0),

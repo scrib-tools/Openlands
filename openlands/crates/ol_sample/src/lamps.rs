@@ -1,10 +1,10 @@
 //! A lamp that is on glows in its object's colour and lights what is round it; one with a flame (`flames.rs`) burns instead of glowing.
 
 use bevy::prelude::*;
-use sf_interaction_bevy::Lights;
-use sf_interaction_bevy::sf_interaction::Frame;
-use sf_world::PlacementId;
-use sf_world_bevy::{ActiveWorldspace, WorldspaceRegistry};
+use ol_interaction_bevy::Lights;
+use ol_interaction_bevy::ol_interaction::Frame;
+use ol_world::PlacementId;
+use ol_world_bevy::{ActiveWorldspace, WorldspaceRegistry};
 
 use crate::{Feel, Flame};
 

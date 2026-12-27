@@ -1,4 +1,4 @@
-//! The game's free time (slice `AI27d2a`, `superfargoth/docs/specs/ai-freetime.md` sections 2-3):
+//! The game's free time (slice `AI27d2a`, `openlands/docs/specs/ai-freetime.md` sections 2-3):
 //! the shelter seam over the worldspace graph and the edge system that applies the ambient keys
 //! under Morrowind's stack rules.
 //!
@@ -35,7 +35,7 @@
 //!   extras, as the schedule edges do. The tier-0 step and the skip take the same seams
 //!   ([`crate::logical`]).
 //!
-//! Nothing happens until the game inserts `sf_ai_bevy::AiAmbient` and [`AmbientShelters`]
+//! Nothing happens until the game inserts `ol_ai_bevy::AiAmbient` and [`AmbientShelters`]
 //! (`AI27d3`, from the record content) and writes the keys.
 
 use std::cell::RefCell;
@@ -44,17 +44,17 @@ use std::collections::{BTreeMap, BTreeSet};
 use bevy_ecs::prelude::*;
 use bevy_log::debug;
 use bevy_math::Vec3;
-use sf_ai::{DirectiveKind, DirectiveSource, LampEnv, ShelterEnv};
-use sf_ai_bevy::{AiActor, AiAmbient, AiAmbientSystems, AiAmbientTick, AiDirectives, AiPerceptionSettings, AiRays, AmbientSeams};
-use sf_controller::{GroundHit, GroundProbe, ProbeQuery};
-use sf_controller_bevy::Mover;
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_nav::{AgentClassId, DEFAULT_EXTENT, DoorState, NavBackend, QueryFilter, RouteRules, TraverseTimes, WorldGraph};
-use sf_nav_bevy::{NavCorridor, NavMeshes};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_world::{LinkId, Location, PlacementId, WorldspaceId};
+use ol_ai::{DirectiveKind, DirectiveSource, LampEnv, ShelterEnv};
+use ol_ai_bevy::{AiActor, AiAmbient, AiAmbientSystems, AiAmbientTick, AiDirectives, AiPerceptionSettings, AiRays, AmbientSeams};
+use ol_controller::{GroundHit, GroundProbe, ProbeQuery};
+use ol_controller_bevy::Mover;
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_nav::{AgentClassId, DEFAULT_EXTENT, DoorState, NavBackend, QueryFilter, RouteRules, TraverseTimes, WorldGraph};
+use ol_nav_bevy::{NavCorridor, NavMeshes};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_world::{LinkId, Location, PlacementId, WorldspaceId};
 
 use crate::actor_index::ActorIndex;
 use crate::directive_drive::DirectiveDrive;
@@ -147,7 +147,7 @@ impl Default for ShelterSettings {
 }
 
 /// Where cover is: the exterior worldspace (outdoors) and the public interiors (module docs).
-/// The game inserts it with `sf_ai_bevy::AiAmbient`.
+/// The game inserts it with `ol_ai_bevy::AiAmbient`.
 #[derive(Resource, Clone, Debug, PartialEq, Eq)]
 pub struct AmbientShelters {
     pub exterior: WorldspaceId,
@@ -396,7 +396,7 @@ impl<'a> CoverProbe<'a> {
 }
 
 /// The spots shelterers hold: every `Ambient` `StayNear` home. None in weather that sends nobody for cover: a covered spot is
-/// searched for only while the keys shelter ([`sf_ai::FreeTime::pick`]).
+/// searched for only while the keys shelter ([`ol_ai::FreeTime::pick`]).
 pub(crate) fn held_spots(ambient: Option<&AiAmbient>, directives: &AiDirectives) -> Vec<Location> {
     if !ambient.and_then(AiAmbient::keys).is_some_and(|k| k.sheltering()) {
         return Vec::new();
@@ -481,10 +481,10 @@ pub(crate) fn apply_ambient(
     (world, index): (Tier0World, Res<ActorIndex>),
     (mut tick, ambient): (AiAmbientTick, Option<Res<AiAmbient>>),
     shelters: (Option<Res<AmbientShelters>>, Option<Res<ShelterSettings>>),
-    ground: (Option<Res<MwGround>>, Option<Res<sf_physics_bevy::Physics>>, Option<Res<GroundOnPhysics>>, Option<Res<NavMeshes>>),
+    ground: (Option<Res<MwGround>>, Option<Res<ol_physics_bevy::Physics>>, Option<Res<GroundOnPhysics>>, Option<Res<NavMeshes>>),
     rays: (Option<ResMut<AiRays>>, Option<Res<AiPerceptionSettings>>),
     mut searches: ResMut<CoverSearches>,
-    lamps: (Option<Res<sf_interaction_bevy::Lights>>, Option<Res<sf_world_bevy::ActiveWorldspace>>),
+    lamps: (Option<Res<ol_interaction_bevy::Lights>>, Option<Res<ol_world_bevy::ActiveWorldspace>>),
     runs: Option<ResMut<AiRuns>>,
     mut served: Local<Vec<(ActorKey, Served)>>,
     bodies: Query<(Entity, &AiActor, &Mover, &ActorSpace, Option<&Reaction>, Option<&Walker>, Option<&NavCorridor>)>,
@@ -513,7 +513,7 @@ pub(crate) fn apply_ambient(
         lookup(k).and_then(|(_, _, m, _, _, _, n)| n.map(|nav| CoverBody { height_m: m.params.height, class: nav.class, filter: nav.filter.clone() }))
     };
     // This tick's rays: the budget less the last light cast (sight takes what is left).
-    let max_rays = perception.as_deref().map_or(sf_ai_bevy::perception::MAX_RAYS_PER_TICK.default_value(), |p| p.budget.max_rays_per_tick);
+    let max_rays = perception.as_deref().map_or(ol_ai_bevy::perception::MAX_RAYS_PER_TICK.default_value(), |p| p.budget.max_rays_per_tick);
     let budget = max_rays.saturating_sub(ai_rays.as_deref().map_or(0, |r| r.light_cast));
     let cover = probe.zip(meshes.as_deref()).map(|(probe, nav)| {
         let held = held_spots(ambient.as_deref(), tick.directives());
@@ -577,7 +577,7 @@ pub(crate) fn add(app: &mut bevy_app::App) {
         apply_ambient
             .in_set(AiAmbientSystems::Edges)
             .before(crate::script_ai::apply_script_pushes)
-            .before(sf_people_bevy::directive_drive::DirectiveSystems)
-            .run_if(resource_exists::<sf_sky_bevy::GameClock>),
+            .before(ol_people_bevy::directive_drive::DirectiveSystems)
+            .run_if(resource_exists::<ol_sky_bevy::GameClock>),
     );
 }

@@ -5,15 +5,15 @@ use bevy::prelude::*;
 use mw_ai::lab::AiLabData;
 use mw_ai::schedules::{QuestSafety, ScheduleIndex, register_schedule_kinds};
 use mw_bake::nav::{HUMANOID, areas, base_classes};
-use sf_ai::{PlaceRef, ScheduleDef};
-use sf_bake::Store;
-use sf_coords::WorldPos;
-use sf_level::Level;
-use sf_nav::{BuildConfig, DEFAULT_EXTENT, Goal, LinkRefusal, NavBackend, PathQuery, PathResult, PathStatus, QueryFilter, TraverseKind as Kind};
-use sf_nav_recast::{RecastBackend, RecastConfig};
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_scenekit_bevy::sf_scenekit::Kit;
-use sf_world::{Location, WorldspaceId};
+use ol_ai::{PlaceRef, ScheduleDef};
+use ol_bake::Store;
+use ol_coords::WorldPos;
+use ol_level::Level;
+use ol_nav::{BuildConfig, DEFAULT_EXTENT, Goal, LinkRefusal, NavBackend, PathQuery, PathResult, PathStatus, QueryFilter, TraverseKind as Kind};
+use ol_nav_recast::{RecastBackend, RecastConfig};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_scenekit_bevy::ol_scenekit::Kit;
+use ol_world::{Location, WorldspaceId};
 
 use super::ai_lab_data::LabCx;
 use super::nav::{LevelGeometry, LevelNav, LevelNavClasses, build_with, insert, link_reports, with_links};
@@ -34,8 +34,8 @@ struct Lab {
 
 impl Lab {
     fn build() -> Self {
-        let rules = sf_vfs::MemSource::new("rules").with(sf_action::BASE_RULES_PATH, sf_action::BASE_RULES.as_str());
-        let vfs = sf_vfs::Vfs::builder().mount(rules.with(sf_action::TRAVERSAL_RULES_PATH, sf_action::TRAVERSAL_RULES.as_str())).build();
+        let rules = ol_vfs::MemSource::new("rules").with(ol_action::BASE_RULES_PATH, ol_action::BASE_RULES.as_str());
+        let vfs = ol_vfs::Vfs::builder().mount(rules.with(ol_action::TRAVERSAL_RULES_PATH, ol_action::TRAVERSAL_RULES.as_str())).build();
         let mut app = App::new();
         with_links(&mut app, &vfs, &[], None);
         let built_with = app.world().resource::<LevelNavClasses>().0.clone();
@@ -142,7 +142,7 @@ fn the_enemies_come_as_the_check_says() {
         assert_eq!(lab.arrives(from, green, false), None);
     }
 
-    let solids = level.objects.iter().filter_map(|o| if let sf_level::Shape::Box { size, .. } = o.shape { Some((o, size)) } else { None });
+    let solids = level.objects.iter().filter_map(|o| if let ol_level::Shape::Box { size, .. } = o.shape { Some((o, size)) } else { None });
     let blocks: Vec<_> = solids.filter(|(o, _)| o.name.as_deref() != Some("top-2m")).collect();
     let chest = Vec3::new(-2.0, 3.0, 0.0);
     for from in ["hostile", "creature"] {
@@ -152,7 +152,7 @@ fn the_enemies_come_as_the_check_says() {
             (0..=400_u16).map(|i| eye.lerp(chest, f32::from(i) / 400.0) - o.at).any(|p| p.x.abs() <= size.x / 2.0 && p.z.abs() <= size.z / 2.0 && p.y <= size.y)
         });
         assert!(hit.is_none(), "{from} cannot see the yellow top for {:?}", hit.unwrap().0.name);
-        assert!(eye.distance(chest) < 0.85 * sf_ai_bevy::perception::SIGHT_RANGE_M.default_value(), "{from}: too far off");
+        assert!(eye.distance(chest) < 0.85 * ol_ai_bevy::perception::SIGHT_RANGE_M.default_value(), "{from}: too far off");
     }
 }
 
@@ -204,7 +204,7 @@ fn the_climb_lab_panel_and_scene_reach_the_check() {
     let kit = Kit::parse(&mw_base::GAME.text("levels/climb-lab.kit.ron")).expect("the kit parses");
     let catalog = mw_devtools_bevy::perf::tunables::catalog_store().expect("the catalog");
     // `nav.draw.links` is a console variable of the nav view, `fill_pools` an action of every level.
-    kit.check_bindings(|t| catalog.id(t).is_some() || t == sf_nav_bevy::link_view::LINK_VIEW, |a| a == "fill_pools").expect("every row does something");
+    kit.check_bindings(|t| catalog.id(t).is_some() || t == ol_nav_bevy::link_view::LINK_VIEW, |a| a == "fill_pools").expect("every row does something");
     assert!(kit.quick_keys().is_empty());
     assert_eq!(kit.checks.iter().map(|c| c.id.as_str()).collect::<Vec<_>>(), ["AI-CLIMB"]);
     assert!(super::kit::find(LEVEL).is_ok_and(|k| k.is_some()), "found by its level's name");
@@ -226,7 +226,7 @@ fn the_cast_is_real_and_climbs_or_not_as_the_check_says() {
     use tes3::esp::Creature;
     let mut db = mw_testkit::fresh_records().expect("a Morrowind install");
     register_schedule_kinds(&mut db).unwrap();
-    sf_ai::register_move_kinds(&mut db).unwrap();
+    ol_ai::register_move_kinds(&mut db).unwrap();
     let src = db.add_source("lab", &[]);
     for file in ["records/climb_lab.ron", "records/moves.ron"] {
         assert!(apply_record_file(&mut db, src, &mw_base::GAME.text(file), RecordFormat::Ron).unwrap().errors.is_empty(), "{file}");
@@ -235,21 +235,21 @@ fn the_cast_is_real_and_climbs_or_not_as_the_check_says() {
     let setups = super::actors::resolve(&level, &db);
     assert_eq!(setups.len(), level.actors.len(), "every id is a record");
 
-    let cal = sf_calendar::CalendarView::new(&sf_calendar::Calendar::default()).unwrap();
+    let cal = ol_calendar::CalendarView::new(&ol_calendar::Calendar::default()).unwrap();
     let ws = crate::level::worldspace(LEVEL);
     let cx = LabCx { db: &db, cal: &cal, safety: &QuestSafety::build(&db), level: &level, worldspace: &ws, actors: &setups };
     let mut index = ScheduleIndex::default();
     let report = super::ai_lab_data::feed_schedules(&AiLabData::builtin(LEVEL).unwrap(), &cx, &mut index);
     assert!(report.is_empty() && index.schedules.len() == 1, "{report:?}");
 
-    let (moves, errors) = sf_ai::MovesOf::from_db(&db);
+    let (moves, errors) = ol_ai::MovesOf::from_db(&db);
     assert!(errors.is_empty());
     for a in &level.actors {
         let id = RecordId::new(&a.id);
         let may = of_record(&moves, &db, &id);
         println!("{}: {may:?}", a.id);
         if let Some(c) = db.get::<Creature>(&id) {
-            assert_eq!(may, sf_nav::LinkLimits::NONE, "{}: legs only", a.id);
+            assert_eq!(may, ol_nav::LinkLimits::NONE, "{}: legs only", a.id);
             let off = tes3::esp::CreatureFlags::FLIES | tes3::esp::CreatureFlags::SWIMS;
             assert!(!c.creature_flags.intersects(off), "{}: walks", a.id);
         } else {

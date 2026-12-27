@@ -1,4 +1,4 @@
-# Scene runtime plan: the CPU half of `sf_scene_bevy`
+# Scene runtime plan: the CPU half of `ol_scene_bevy`
 
 Work order, 2026-11-09. Owns the **CPU-side ownership model** of slice S3b: chain slots, chain
 meshes, instance slots, the frame counter, the stream-in/out lifecycle, promotion, the `--scene`
@@ -34,23 +34,23 @@ From `gs-patch-plan.md` §1, §2, 2a-2e:
    `@if(FRUSTUM_CULLING)` statement (`vendor/bevy_pbr/src/render/mesh_preprocess.wesl:212-215`, with
    its own twenty-line note at `:190-211`). Step 1 moved the range-unpacking dispatch inside
    `early_gpu_preprocess`, so **every** preprocessing schedule unpacks — the point/spot shadow
-   schedule and `sf_shadow_cache_bevy`'s `LampShadowView` included (`mod.rs:400-407`,
+   schedule and `ol_shadow_cache_bevy`'s `LampShadowView` included (`mod.rs:400-407`,
    `vendor/README.md:105-114`). ⇒ Audit §A4's `NotShadowCaster` mitigation is **obsolete, and
    applying it is now a bug**: `add_gpu_batched_meshes_to_light_visibility` filters
    `Without<NotShadowCaster>` (`gpu_instance_batch/mod.rs:893-909`), so the marker would drop every
    static from every shadow map. §6 and §10 corrected below.
 
 **One conflict, resolved 2026-11-10.** gs §1.6's "a chain's levels share vertices" was false against
-our cooker — `sf_model::cook` runs `meshopt::optimize_vertex_fetch` per level
-(`sf_model/src/cook.rs:449-455`), so levels have disjoint vertex buffers (review S1;
-`sf_scene/src/chain.rs:5-9` says so too) — but **harmless**: `GpuBatchGeometryRange` already carries
+our cooker — `ol_model::cook` runs `meshopt::optimize_vertex_fetch` per level
+(`ol_model/src/cook.rs:449-455`), so levels have disjoint vertex buffers (review S1;
+`ol_scene/src/chain.rs:5-9` says so too) — but **harmless**: `GpuBatchGeometryRange` already carries
 a per-range `first_vertex_index` and `metadata_index` (gs 2d), so per-level ranges just differ in
 those fields. The sentence has been deleted from `gs-patch-plan.md` §1.6.
 ### 1.1 Two instance buffers, not one
 
 The spec's §3 "retained GPU instance table per space" and the port's batch output buffer are
 different objects, and conflating them is why B3/S10 looked unsolvable. The **scene buffer** is
-ours, one per space: the table's 80 B instance records verbatim (`sf_scene/src/table.rs:32`) —
+ours, one per space: the table's 80 B instance records verbatim (`ol_scene/src/table.rs:32`) —
 cell-relative transform, sphere, placement, global chain slot, flags — written once per cell at
 stream-in through `StaticCellTableView::write_remapped` (`table.rs:425`), allocated by a
 `SlotAllocator` per space, one contiguous range per cell. The **batch outputs** are the port's, one
@@ -61,7 +61,7 @@ retained in S3b and rewritten per frame by the cull from S3a3. The 80 B record i
 64 B slot, so a verbatim copy was never possible (audit §C): the scene buffer is the **input** to
 the cull of §4 (S3a3+), the batch outputs are its result. Three things fall out: `write_remapped` is
 exactly right as the upload path, §3's per-space `SlotAllocator` is the right model, and **origin
-shifts never touch the scene buffer** (`cell_offset`, `sf_scene/src/lib.rs:52-55`; review
+shifts never touch the scene buffer** (`cell_offset`, `ol_scene/src/lib.rs:52-55`; review
 CONFIRMED-GOOD) — §5.4 for the batch outputs.
 ### 1.2 Two milestones, one ownership model
 
@@ -75,17 +75,17 @@ count/allocate/scatter pass picking levels (gs §4.2). Everything below is writt
 **slot writer** differs: the ownership model, allocators, lifecycle and switch are identical.
 ## 2. The ownership model
 
-`sf_scene_bevy` owns one `SceneSpace` per worldspace — a Bevy-free `sf_scene::space::SceneSpace`
+`ol_scene_bevy` owns one `SceneSpace` per worldspace — a Bevy-free `ol_scene::space::SceneSpace`
 inside a main-world resource. The space owns: a `ChainRegistry` (mesh key → global dense chain
 slot, refcounted by resident cell, slots allocated by a `SlotAllocator` with `alloc(1)` so reuse is
 deferred by the frames in flight), a `SlotAllocator` over the scene buffer (one contiguous range
 per resident cell), one `SlotAllocator::with_capacity` per batch over that batch's output slots
 (first fit, all three — §4.4), the resident-cell
 map holding each cell's per-instance slot vector and its allocated blocks, and the **frame
-counter** — which `sf_scene_bevy` increments in `First` and feeds to every `advance`, because
-streaming has no frames-in-flight deferral of its own (`sf_world_bevy/src/stream.rs:1311-1355`
+counter** — which `ol_scene_bevy` increments in `First` and feeds to every `advance`, because
+streaming has no frames-in-flight deferral of its own (`ol_world_bevy/src/stream.rs:1311-1355`
 despawns immediately; audit §C). `Handle<CookedModelAsset>`/`Handle<Mesh>`/
-`Handle<StandardMaterial>` for a chain live in a side map indexed by chain slot in `sf_scene_bevy`,
+`Handle<StandardMaterial>` for a chain live in a side map indexed by chain slot in `ol_scene_bevy`,
 dropped when the registry reports the last cell released it; Bevy's asset refcount then frees the
 mesh and `MeshAllocator` reclaims the slab. Each batch entity's `ranges` vector is rebuilt from the
 allocator's block list whenever a block is taken or freed (§4.5). Nothing else in the engine holds
@@ -93,11 +93,11 @@ a chain mesh, a scene slot, a batch slot or the frame counter.
 ## 3. Two things the format and the bake must change
 ### 3.1 A chain's geometry cannot be found from a v2 table — format v3
 
-`mesh_key = blake3(mesh.cook id, model path, material index)[..8]` (`sf_scene/src/bake.rs:106-117`)
+`mesh_key = blake3(mesh.cook id, model path, material index)[..8]` (`ol_scene/src/bake.rs:106-117`)
 is **a hash, not invertible**: nothing in a v2 table tells the runtime which model a chain came
 from. v2 has 6 reserved bytes per chain record (`table.rs:33`, validated zero at `:386-389`) and
 three reserved header words (`:31`, `:345-347`), and **nothing has ever been baked**
-(`bake_scene` is not called — `bevyrrowind/crates/mw_boot_bevy/src/bake.rs:62-66`), so the format
+(`bake_scene` is not called — `scrib/crates/mw_boot_bevy/src/bake.rs:62-66`), so the format
 is free now and never again.
 
 **v3, same record sizes:**
@@ -108,19 +108,19 @@ is free now and never again.
 - `validate` additions: offsets ascending and in range, blob valid UTF-8, every `model index` <
   `model count`, every model used by some chain, `FORMAT_VERSION = 3`.
 - under `feature = "bake"` only, the writer asserts `mesh_key(model, material) == chain.mesh`
-  (`mesh_key` needs `sf_bake::Digest`, so the runtime trusts the file — it is a content-keyed cache).
+  (`mesh_key` needs `ol_bake::Digest`, so the runtime trusts the file — it is a content-keyed cache).
 ### 3.2 Chain geometry is baked, not built at stream-in
 
-`chain.rs:14-15` gives the concatenate-and-rebase job to the runtime. Besides §3.1, `sf_bake::Store::get`
+`chain.rs:14-15` gives the concatenate-and-rebase job to the runtime. Besides §3.1, `ol_bake::Store::get`
 returns an **owned `Vec<u8>`** (audit §C) and a chain needs every level's submeshes meshopt-decoded
-(`sf_model/src/cooked.rs:96-105`) to keep one material's; stream-in is budgeted in bytes at
+(`ol_model/src/cooked.rs:96-105`) to keep one material's; stream-in is budgeted in bytes at
 `Stage::Upload` (`stream.rs:816`) and in milliseconds elsewhere, and this work has no stage and no
 budget (review B3).
 
-**Decision: a bake step `scene.chains`, subject `<model>/<material>`, product = an `sf_model`
+**Decision: a bake step `scene.chains`, subject `<model>/<material>`, product = an `ol_model`
 `.sfmesh` with one LOD level per chain level, one submesh each** (that level's submeshes of the
 material, concatenated and rebased by `chain_layout`). The runtime loads it through the existing
-`baked://` source and `SfMeshLoader` on the asset pool (`sf_model_bevy/src/source.rs:115`,
+`baked://` source and `SfMeshLoader` on the asset pool (`ol_model_bevy/src/source.rs:115`,
 `loader.rs:112-147`), and `CookedModelAsset::meshes[level]` is the level's `Handle<Mesh>`
 (`loader.rs:149-198`); `materials[0]` is its material. **No new asset type, no new loader, no new
 dependency**, no runtime concat, and the table's level records and the uploaded geometry come from
@@ -128,25 +128,25 @@ one function. A range is then `{ mesh: meshes[level], first_index: 0, index_coun
 
 Costs, stated: one extra offline copy of scene-eligible static geometry on disk (**unverified**,
 measure at bake) and one more bake step. Per-level meshes make `LodLevel::first_index` describe a
-concatenation nothing builds — **spec correction** (§12). `sf_model::CookedSubmesh::encode` is
+concatenation nothing builds — **spec correction** (§12). `ol_model::CookedSubmesh::encode` is
 `pub(crate)` (`cooked.rs:107`): make it `pub` (one line, Bevy-free).
 ### 3.3 `bake_scene` and `bake_chains`
 
 `bake_scene(baker, db, worldspaces) -> Result<BakeReport, BakeError>` already exists
-(`bevyrrowind/crates/mw_bake/src/scene.rs:343`). **As built (C1, 2026-11-11):** it runs in `mw_boot_bevy/src/bake.rs` **after
+(`scrib/crates/mw_bake/src/scene.rs:343`). **As built (C1, 2026-11-11):** it runs in `mw_boot_bevy/src/bake.rs` **after
 `bake_delight`**, not after `bake_far` as first planned: it also needs the alpha-class index (`scene.rs:300`).
 It reads `world.page` and level-0
-`terrain.tile` (`mw_bake/src/scene.rs:180-190`, `sf_scene/src/bake.rs:560-585`), so it must follow
+`terrain.tile` (`mw_bake/src/scene.rs:180-190`, `ol_scene/src/bake.rs:560-585`), so it must follow
 `bake_exterior` (`:62`) and precede `baker.manifest()` (`:75`) and `store.save_manifest` (`:77`).
 `bake_chains` runs immediately after in the same baker: `SceneBake::chain_keys` derives its subjects
 from the baked tables' **model sections** (§3.1), so chains dedup across cells and a chain whose
 model did not change is a cache hit. Mirror `far`'s two report lines (`bake.rs:115-120`) and print at
 most ten failures, as the neighbours do; the generic per-step line (`:102-111`) picks both steps up.
-Registration needs nothing new (`SceneBake::register`, `sf_scene/src/bake.rs:488-490`);
+Registration needs nothing new (`SceneBake::register`, `ol_scene/src/bake.rs:488-490`);
 `ChainsStep::version() = 1`, and `plan` declares `cx.product(MeshCookStep::ID, model)` (a *static*
 input, so invalidation is exact) plus a `"layout"` param of `chain::LAYOUT_VERSION`. A failed chain
 product fails only its own subject; §5.3 handles it at runtime.
-## 4. `sf_scene` additions — Bevy-free, seconds to test
+## 4. `ol_scene` additions — Bevy-free, seconds to test
 ### 4.1 `product.rs` (always compiled)
 
 ```rust
@@ -157,7 +157,7 @@ pub fn parse_cell_subject(s: &str) -> Option<(String, IVec3)>;
 pub fn chain_subject(model: &str, material: u32) -> String;     // `<model>/<material>`
 pub fn parse_chain_subject(s: &str) -> Option<(&str, u32)>;
 ```
-`WorldspaceId` lives in `sf_world`, which the runtime must not pull (§12), so these take `&str`;
+`WorldspaceId` lives in `ol_world`, which the runtime must not pull (§12), so these take `&str`;
 `bake` re-exports wrappers with today's signatures so `mw_bake` is unchanged (`bake.rs:93-104`).
 ### 4.2 `chains.rs` — the global chain table
 
@@ -199,10 +199,10 @@ a garbage index range (review B3's open question) is unreachable.
 ### 4.4 `alloc.rs` — slot allocation: first fit, with a measured-and-rejected alternative
 
 **The policy, and it is all three allocations.** The scene buffer, a batch's output slots and the
-chain table all allocate with **first fit** — `sf_scene::alloc::SlotAllocator`, with
+chain table all allocate with **first fit** — `ol_scene::alloc::SlotAllocator`, with
 `SlotAllocator::with_capacity` adding the fixed ceiling a batch needs so it answers `Exhausted`
 instead of growing. Coordinator decision 2026-11-10, taken **by measurement** against this
-section's own first answer, and recorded in `DECISIONS.md` and in `sf_scene/src/space.rs:33-46`.
+section's own first answer, and recorded in `DECISIONS.md` and in `ol_scene/src/space.rs:33-46`.
 Two reasons beyond the 2.6× below: per-view output memory is sized by **capacity**, so allocator
 waste multiplies by the view count in a quantity already estimated at ~140 MB; and at a 4096-slot
 capacity the size-class allocator would hold only ~1 300 live slots, making "exhausted, fall back to
@@ -306,7 +306,7 @@ either factor; `SpaceStats::batch_capacity` already reports it and B6 wires it t
 
 **Open item, awaiting the owner — do not design it here.** If the measured class × slab-pair ×
 bind-group fan-out exceeds ~16 batches, the fix is a **total slot budget in `SpaceConfig` with
-per-batch capacity derived from it**, which is an `sf_scene` (A5) change and not a B3 one. The
+per-batch capacity derived from it**, which is an `ol_scene` (A5) change and not a B3 one. The
 measurement is the `#[ignore = "measurement"]` walk of §11 plus `scene/batches/count`.
 ### 4.5 `space.rs` — the lifecycle, and the range list
 
@@ -390,7 +390,7 @@ stays in its own batch for the life of the slot, and §4.4's ceiling rules that 
 `MeshAllocator` + `RenderMaterialBindings` (both `pub`, both read-only — no private state, no
 ordering surgery) and writes a main-world `ChainSlabTable`. That access is the pattern this repo
 already uses twice, in both cases through a system called `extract_writes`
-(`sf_surface_bevy/src/cells.rs:143`, `sf_terrain_bevy/src/render.rs:33`); those two carry main→render
+(`ol_surface_bevy/src/cells.rs:143`, `ol_terrain_bevy/src/render.rs:33`); those two carry main→render
 and this one carries render→main, which `ResMut` makes legal in the same schedule. **Patching
 nothing, injecting nothing.** It is sound at one frame of lag because slab identity is stable from
 allocation to free: the id is recorded once per allocation (`SlabAllocator::record_allocation`,
@@ -402,11 +402,11 @@ allocation to free: the id is recorded once per allocation (`SlabAllocator::reco
 ### 5.1 The seam: a sibling of `CellProxies`
 
 Not `CellLoaded`/`CellUnloaded` (`stream.rs:198-212`) — they fire after the fact and carry no
-budget — but a sibling hook of `CellProxies` (`sf_world_bevy/src/far.rs:33-57`), so scene loads
+budget — but a sibling hook of `CellProxies` (`ol_world_bevy/src/far.rs:33-57`), so scene loads
 share the in-flight caps, the byte budget and the reveal-at-once rule:
 
 ```rust
-// sf_world_bevy/src/scene.rs (new, ~90 lines)
+// ol_world_bevy/src/scene.rs (new, ~90 lines)
 pub struct SceneCellCx<'a> { pub worldspace: &'a WorldspaceId, pub cell: IVec3,
                              pub cell_origin: WorldPos, pub level: Level }
 /// Order for one cell, and it has **two gates**, not one (§5.3):
@@ -456,10 +456,10 @@ proving the scheduler can never take either route twice.
 
 `work.members` already means "drawn by something else, do not spawn, still activate"
 (`stream.rs:1227-1230` skips the spawn; `activate_item` `:1278-1307` runs for every placement), so
-colliders, scripts and AI are untouched and **no new concept enters `sf_world_bevy`**.
+colliders, scripts and AI are untouched and **no new concept enters `ol_world_bevy`**.
 
 **Why `Near`:** with a far field the near level holds every placement of the cell and R1 is sized
-just past the object handoff (`sf_lod_bevy/src/lib.rs:138-141`), so table residency and entity
+just past the object handoff (`ol_lod_bevy/src/lib.rs:138-141`), so table residency and entity
 residency coincide. Without one, R2 spawns far-eligible placements as coarse entities
 (`stream.rs:1398-1410`); those are not in the near step's `members`, so they stay entities and
 their table instances must stay inactive — which is exactly promotion: `plan_in` writes
@@ -469,12 +469,12 @@ configurations, no double draw.
 
 `ready` is true when the `.sfscene` asset reached `Loaded` or `Failed` **and** (if loaded) every
 chain's `CookedModelAsset` reached `Loaded` or `Failed`
-(`AssetServer::get_recursive_dependency_load_state`, as `sf_lod_bevy/src/runtime.rs:226-233`); a
+(`AssetServer::get_recursive_dependency_load_state`, as `ol_lod_bevy/src/runtime.rs:226-233`); a
 failed chain fails the cell (§5.3), so reveal-at-once holds and a cell never publishes half its
 statics. `upload` queues the cell's `scene_bytes` (80 B × instances ≈ 8-40 KB) and its `writes`
 (64 B × instances) into `SceneUploads`, drained by extraction; in the render world each becomes one
 `write_buffer` per contiguous run, so a cell costs 1 + (buckets touched) writes.
-`RenderAssetBytesPerFrame` is already disabled (`sf_world_bevy/src/lib.rs:136-141`) and does not
+`RenderAssetBytesPerFrame` is already disabled (`ol_world_bevy/src/lib.rs:136-141`) and does not
 interfere.
 
 **Coordinator ruling 2026-11-10: M1 uploads a whole cell's table in one invocation** — `upload`
@@ -500,13 +500,13 @@ an error leaves the group `Visibility::Hidden` and reveal-at-once holds.
 
 The multiply-charging in (2) is a **latent bug, not a live one**: today `Stage::Upload` runs exactly
 once per request, so nothing can observe it. It is therefore **logged, not fixed** — one line in
-`bevyrrowind/docs/ROADMAP.md` — and becomes reachable only when some stage first spans frames. Our
+`scrib/docs/ROADMAP.md` — and becomes reachable only when some stage first spans frames. Our
 rule is log bugs, don't chase them; the owner picks what gets fixed next.
 ### 5.3 Missing or failed products — every path ends at the entity path
 
 | Failure | Behaviour |
 |---|---|
-| no `scene.cells` product (not baked, a mod added a cell) | `BakedReader` returns `NotFound` (`sf_model_bevy/src/source.rs:65-79`) ⇒ `ready` true, `covered` `None` ⇒ no suppression, models load, spawners spawn. `scene/cells/missing`, `debug!` once per cell. |
+| no `scene.cells` product (not baked, a mod added a cell) | `BakedReader` returns `NotFound` (`ol_model_bevy/src/source.rs:65-79`) ⇒ `ready` true, `covered` `None` ⇒ no suppression, models load, spawners spawn. `scene/cells/missing`, `debug!` once per cell. |
 | table fails to parse (`TableError`) | as above, plus `error!` once per cell with the error: a corrupt cache is a bug worth seeing. |
 | a chain's `scene.chains` product missing or failed, or `ChainError::Disagreement` | the **cell** falls back entirely; acquired chain refs released. `scene/chains/failed`, `error!` naming the key and (for a disagreement) the field. |
 | `AllocError::Exhausted` | the cell publishes without that batch's instances; they are absent from `covered`, so they spawn as entities. `scene/overflow/cells`. |
@@ -535,11 +535,11 @@ So:
 - **Gate 2 — the chains, in Assets.** `CellScene::ready` keeps its place at `:523-526`
   (`&& (!w.scene || scene.ready(..))`) and covers only what the resolved table can name: the chain
   `CookedModelAsset`s, via `AssetServer::get_recursive_dependency_load_state` as
-  `sf_lod_bevy/src/runtime.rs:226-233` does. A failed chain still fails the whole cell, so
+  `ol_lod_bevy/src/runtime.rs:226-233` does. A failed chain still fails the whole cell, so
   reveal-at-once holds and a cell never publishes half its statics.
 
 That is one honest change to the published trait (`acquire` gains the return type, §5.1) and no new
-concept in `sf_world_bevy`: streaming already owns a slot for exactly this. `CellProxies::acquire`
+concept in `ol_world_bevy`: streaming already owns a slot for exactly this. `CellProxies::acquire`
 returns `()` only because a far proxy has nothing the *fetch* must wait for. Worked version:
 `docs/briefs/scene-bevy-b1-b2.md` §3.1.
 
@@ -575,20 +575,20 @@ cell twice), and accepting missing statics until reload.
 The scene buffer is cell-relative, so a `big_space` shift changes nothing there (`cell_offset`,
 `lib.rs:50-55`), and under **M2** the batch slots are rewritten every frame by the cull: a shift is
 a non-event end to end. Under **M1** the retained batch slots hold render-space transforms, so
-**as built (O1)** `rewrite_on_origin_shift` (`sf_scene_bevy/src/shift.rs`, `PostUpdate` after
+**as built (O1)** `rewrite_on_origin_shift` (`ol_scene_bevy/src/shift.rs`, `PostUpdate` after
 `WorldOriginSystems`) re-queues every resident cell's slots (`SceneSpace::cell_writes`, promotions
 kept inactive) in the new frame, **in the shift frame**: ~3.5 MB at 55k instances, one upload, every
 256 m of travel (`GRID_CELL`), counted as `scene/shift/rewrites` and `scene/shift/rewrite_bytes`.
 Not spread over frames (the old `shift_rewrite_bytes` plan): statics in two frames at once tear.
 Later, option (b): a per-batch origin delta in the vendored `materialize.wesl`, O(1), no rewrite.
-## 6. `sf_scene_bevy`
+## 6. `ol_scene_bevy`
 
-**Crate.** `superfargoth/crates/sf_scene_bevy`, template `sf_lod_bevy` (same role: a Bevy plugin
-over per-cell baked products implementing a streaming hook, `sf_lod_bevy/src/lib.rs:1-16`).
+**Crate.** `openlands/crates/ol_scene_bevy`, template `ol_lod_bevy` (same role: a Bevy plugin
+over per-cell baked products implementing a streaming hook, `ol_lod_bevy/src/lib.rs:1-16`).
 Dependencies, all already in the app graph — **no new external dependency**: `bevy_app`,
 `bevy_asset`, `bevy_camera`, `bevy_ecs`, `bevy_math`, `bevy_mesh`, `bevy_pbr`, `bevy_platform`,
-`bevy_render`, `bevy_transform`, `glam`, `log`, `sf_coords`, `sf_diag_bevy`, `sf_model_bevy`,
-`sf_scene`, `sf_world`, `sf_world_bevy`, `workspace-hack`. Unavoidable cost, flagged: a new
+`bevy_render`, `bevy_transform`, `glam`, `log`, `ol_coords`, `ol_diag_bevy`, `ol_model_bevy`,
+`ol_scene`, `ol_world`, `ol_world_bevy`, `workspace-hack`. Unavoidable cost, flagged: a new
 workspace member changes the root `Cargo.toml` and `Cargo.lock` and needs
 `cargo hakari generate && cargo hakari manage-deps` (`CONTRIBUTING.md` "Building") — **one
 cold rebuild**, so create the crate in the same build slot as its first real code (§10 B1+B2).
@@ -606,10 +606,10 @@ pub struct ChainAssets { pub product: Handle<CookedModelAsset>, pub levels: Vec<
 #[derive(Resource, Default)] pub struct ChainSlabTable(HashMap<AssetId<Mesh>, DrawSlabs>);
 ```
 `SceneTableAsset(pub Vec<u8>)` is a one-field asset with a loader registered for `CELLS_EXT`
-(template `sf_lod_bevy/src/assets.rs:41-66`); the view borrows its bytes, so the asset must own the
-`Vec` (audit §C). `sf_scene_bevy::baked_extensions()` copies `sf_lod_bevy::baked_extensions()`
-(`sf_lod_bevy/src/lib.rs:129-131`) and joins the map at
-`bevyrrowind/crates/mw_exterior_bevy/src/exterior.rs:205-207`; `CHAINS_STEP → "sfmesh"` makes
+(template `ol_lod_bevy/src/assets.rs:41-66`); the view borrows its bytes, so the asset must own the
+`Vec` (audit §C). `ol_scene_bevy::baked_extensions()` copies `ol_lod_bevy::baked_extensions()`
+(`ol_lod_bevy/src/lib.rs:129-131`) and joins the map at
+`scrib/crates/mw_exterior_bevy/src/exterior.rs:205-207`; `CHAINS_STEP → "sfmesh"` makes
 `SfMeshLoader` pick chain products up.
 
 **Batch entities.** Per `BatchId`, one entity with
@@ -627,7 +627,7 @@ static from every shadow map** — `add_gpu_batched_meshes_to_light_visibility` 
 `a_resident_cell_spawns_its_batches_and_despawns_them_on_unload` asserts its absence. `mesh` is the
 first range's mesh,
 `ranges` comes from `SceneSpace::batch_ranges`. Materials are built once per `material_key` from the
-chain product's `materials[0]` through `ModelMaterials` + `sf_world_bevy::matclass::fold`
+chain product's `materials[0]` through `ModelMaterials` + `ol_world_bevy::matclass::fold`
 (`stream.rs:1437-1457`, `matclass.rs:142-194`), so scene materials fold into classes exactly as
 entity-path materials do and `--off matclass` keeps working.
 
@@ -659,7 +659,7 @@ one-way, dropped with the cell) and returns one `SlotWrite { active: false }` pe
 that placement (`find_all`, `table.rs:464`, then `batch_slots`); `publish_scene` turns each into a
 4-byte `write_buffer` at `slot * 64 + 48` (`GpuMeshInstance::is_active`, `mod.rs:68-76`;
 `COPY_BUFFER_ALIGNMENT` is 4, so one word is a legal write). As built (B5a-2), gameplay sends
-`sf_world_bevy::PromoteToEntity`: streaming loads the model for the cell's near group, spawns the
+`ol_world_bevy::PromoteToEntity`: streaming loads the model for the cell's near group, spawns the
 entity through the placement's spawner like any spawn item, and only then calls
 `CellScene::promoted`, which writes `PromotePlacement` (entity first, so no frame lacks the object);
 the scene side never spawns, it only stops drawing. Demotion is the cell unload (`Promotions` dies with the
@@ -685,8 +685,8 @@ the **documented hardware floor** gs O5 names. The supporting pipeline-key fact 
 (`vendor/bevy_pbr/src/render/gpu_preprocess.rs:2163-2167`) while every other prepared key contains
 it (`:2168-2190`), so `INDIRECT ⇒ FRUSTUM_CULLING ⇒ is_active honoured` — and gs SERIOUS 7 corrects
 the audit further: our inherited shadow views never individually lose indirect drawing, they inherit
-the camera's setting (`sf_sky_bevy/src/sun_view.rs:227-231`,
-`sf_shadow_cache_bevy/src/render.rs:518`). gs step 4 has landed, so the gate also has its own
+the camera's setting (`ol_sky_bevy/src/sun_view.rs:227-231`,
+`ol_shadow_cache_bevy/src/render.rs:518`). gs step 4 has landed, so the gate also has its own
 `@if(FRUSTUM_CULLING)` statement now (`render/mesh_preprocess.wesl:212-215`) — defence in depth, as
 its twenty-line note at `:190-211` says, not a fix.
 
@@ -711,11 +711,11 @@ answered once by `extract_scene_support` from `is_culling_supported` with one `w
 
 No framework side (struck 2026-11-11, C2a): the planned `suppress_scene_placements` spawner wrapper
 is dropped. `CellScene::covered` feeding `work.members` (§5.1) already stops both the spawns and the
-model loads (`sf_world_bevy` test `scene_covered_placements_load_no_models_and_spawn_nothing`), and a
-wrapper would also block B5a-2's promoted entity spawn. Game side (`bevyrrowind`, as built in C2a:
+model loads (`ol_world_bevy` test `scene_covered_placements_load_no_models_and_spawn_nothing`), and a
+wrapper would also block B5a-2's promoted entity spawn. Game side (`scrib`, as built in C2a:
 `static_paths` in `exterior.rs` also turns the scene off under `--off near`/`nif` and `--lod-tint`;
 `ScenePlugin` admits the exterior worldspace only and brings `GpuInstanceBatchPlugin` when on):
-- `#[arg(long)] pub scene: bool`, beside `lod_tint` (`apps/bevyrrowind/src/main.rs:395-397`),
+- `#[arg(long)] pub scene: bool`, beside `lod_tint` (`apps/scrib/src/main.rs:395-397`),
   threaded into `ExteriorOptions::scene` (`mw_exterior_bevy/src/exterior.rs:78`), **off by default**.
 - `("scene", Part::Scene)` in `Part::ALL` — **the count becomes 55** (`mw_game_core/src/perf.rs:117`)
   — so the A/B reads the same both ways once it flips on:
@@ -729,7 +729,7 @@ wrapper would also block B5a-2's promoted entity spawn. Game side (`bevyrrowind`
 - ~~`suppress_scene_placements` where `apply_off` runs~~: struck with the wrapper above.
 
 A/B recipe: `balmora_walk` with and without `--scene`, reading `views/<kind>/{items, bins,
-batch_sets, instance_batches, instance_draws, instance_slots}` (`sf_diag/src/views.rs:13-17`,
+batch_sets, instance_batches, instance_draws, instance_slots}` (`ol_diag/src/views.rs:13-17`,
 `:78-80`) and `stream/*`.
 
 **The A/B is readable today — the former blocker is closed (verified 2026-11-10).** Both counters
@@ -740,57 +740,57 @@ the A/B needs are already fixed in the tree, so nothing outside this plan gates 
   BLOCKER 3 as what it fixes;
 - `entity_count()` adds `self.instance_batches.values().map(IndexSet::len).sum::<usize>()`
   (`:1545-1547`);
-- `sf_diag` carries `instance_batches` / `instance_draws` / `instance_slots` end to end — per phase,
-  summed per view and summed across views, with its own tests (`sf_diag/src/views.rs:78-80`,
+- `ol_diag` carries `instance_batches` / `instance_draws` / `instance_slots` end to end — per phase,
+  summed per view and summed across views, with its own tests (`ol_diag/src/views.rs:78-80`,
   `:102-124`, `:160-162`, `:223-253`).
 
 §13 question 8 is therefore closed; see it for the record.
-## 9. Counters (`sf_diag`, namespace `scene/`)
+## 9. Counters (`ol_diag`, namespace `scene/`)
 
 `chains/{live,pending,high_water,loading,failed}`, `cells/{resident,missing,failed,covered}`,
 `slots/{scene_bump,scene_live,batch_bump,batch_live,waste,overflow}`,
 `batches/{count,ranges,instances}`, `upload/bytes`, `shift/rewrite_bytes`, `plan/ms` — set in `Last`
 behind `resource_exists::<DiagCounters>`, as `matclass::track_static_materials` is
-(`sf_world_bevy/src/lib.rs:131-133`). Add `slots/batch_capacity` = `batches × batch_capacity`, which
+(`ol_world_bevy/src/lib.rs:131-133`). Add `slots/batch_capacity` = `batches × batch_capacity`, which
 `SpaceStats::batch_capacity` already computes: §4.4's memory ceiling makes it the VRAM gauge.
 
-**As built (B6, 2026-11-11):** `sf_scene_bevy::gauges::publish_scene_gauges` (`Last`) sums `stats()` over the
+**As built (B6, 2026-11-11):** `ol_scene_bevy::gauges::publish_scene_gauges` (`Last`) sums `stats()` over the
 spaces and sets, every frame, `cells/resident`, `chains/{live,pending,high_water}`, `slots/{scene_live,scene_bump,
 batch_live,batch_bump,batch_capacity,batch_capacity_bytes,waste}`, `batches/count`, `promoted`, `overflow/instances`;
 `perf suite` shows cells, batches, live slots, slot bytes. Not built (no source): `chains/loading`, `cells/covered`,
 `batches/{ranges,instances}`, `upload/bytes`, `plan/ms`.
 
 **Nothing to add on the view side.** The counters the §8 A/B reads already exist and already see
-instance batches — `views/<kind>/{instance_batches, instance_draws, instance_slots}` in `sf_diag`,
+instance batches — `views/<kind>/{instance_batches, instance_draws, instance_slots}` in `ol_diag`,
 over the fixed `batch_set_count()` / `entity_count()` (§8). §13 question 8 is closed.
 ## 10. Steps
-"Bevy?" = needs a Bevy build slot. `sf_scene` steps compile and test in seconds; group them.
+"Bevy?" = needs a Bevy build slot. `ol_scene` steps compile and test in seconds; group them.
 
 | # | Step | Files | Bevy? | Group |
 |---|---|---|---|---|
-| A1 | `product.rs`: the four step/subject items out of `feature = "bake"`, plus the chain ones; re-export from `bake` | `sf_scene/src/{lib,product,bake}.rs` | no | α |
-| A2 | Format v3 (§3.1): chain model/material index, model section, header words, `validate`, writer, `StaticCellTable` | `sf_scene/src/table.rs` | no | α after A1 |
-| A3 | `ChainRegistry` | `sf_scene/src/{chains,lib}.rs` | no | β after A2 |
-| A4 | `ClassAllocator`, `size_class`, `AllocError::Exhausted` | `sf_scene/src/alloc.rs` | no | β ∥ A3 |
-| A5 | `SceneSpace`, `CellPlan`, `BatchKey`, `batch_ranges`, `SceneError` | `sf_scene/src/{space,lib}.rs` | no | γ after A3+A4 |
-| A6 | `bake`: write v3, `ChainsStep`, `SceneBake::{chain_keys,bake_chains}`; `sf_model::CookedSubmesh::encode` → `pub` | `sf_scene/src/bake.rs`, `sf_model/src/cooked.rs` | no | γ after A2 |
-| B1 | Create `sf_scene_bevy`: crate, manifest, workspace member, hakari, `SceneTableAsset` + loader, `baked_extensions`, empty `ScenePlugin` | new crate, root `Cargo.toml`, `Cargo.lock`, `workspace-hack` | **yes** | δ (one cold rebuild — bundle with B2) |
-| B2 | `CellScene`/`SceneCells` + the six call sites (§5.1) | `sf_world_bevy/src/{scene,stream,lib}.rs` | **yes** | δ |
-| B3 | `SceneSpaces`, chain asset loading, batch entities + `ranges`, materials, `poll_cell_loads`, the hook impl | `sf_scene_bevy/src/{lib,residency,chains}.rs` | **yes** | ε after B1+B2+A5 |
-| B4 | Render world: `extract_scene_uploads`, `prepare_scene_buffers`, `publish_scene` (M1 writer) | `sf_scene_bevy/src/render.rs` | **yes** | ε |
-| B5 | Promotion, the `PreprocessingOnly` fallback + warning, `suppress_scene_placements` | `sf_scene_bevy/src/{promote,spawners}.rs` | **yes** | ζ after B3 |
-| B6 | Counters | `sf_scene_bevy/src/diag.rs` | **yes** | ζ |
+| A1 | `product.rs`: the four step/subject items out of `feature = "bake"`, plus the chain ones; re-export from `bake` | `ol_scene/src/{lib,product,bake}.rs` | no | α |
+| A2 | Format v3 (§3.1): chain model/material index, model section, header words, `validate`, writer, `StaticCellTable` | `ol_scene/src/table.rs` | no | α after A1 |
+| A3 | `ChainRegistry` | `ol_scene/src/{chains,lib}.rs` | no | β after A2 |
+| A4 | `ClassAllocator`, `size_class`, `AllocError::Exhausted` | `ol_scene/src/alloc.rs` | no | β ∥ A3 |
+| A5 | `SceneSpace`, `CellPlan`, `BatchKey`, `batch_ranges`, `SceneError` | `ol_scene/src/{space,lib}.rs` | no | γ after A3+A4 |
+| A6 | `bake`: write v3, `ChainsStep`, `SceneBake::{chain_keys,bake_chains}`; `ol_model::CookedSubmesh::encode` → `pub` | `ol_scene/src/bake.rs`, `ol_model/src/cooked.rs` | no | γ after A2 |
+| B1 | Create `ol_scene_bevy`: crate, manifest, workspace member, hakari, `SceneTableAsset` + loader, `baked_extensions`, empty `ScenePlugin` | new crate, root `Cargo.toml`, `Cargo.lock`, `workspace-hack` | **yes** | δ (one cold rebuild — bundle with B2) |
+| B2 | `CellScene`/`SceneCells` + the six call sites (§5.1) | `ol_world_bevy/src/{scene,stream,lib}.rs` | **yes** | δ |
+| B3 | `SceneSpaces`, chain asset loading, batch entities + `ranges`, materials, `poll_cell_loads`, the hook impl | `ol_scene_bevy/src/{lib,residency,chains}.rs` | **yes** | ε after B1+B2+A5 |
+| B4 | Render world: `extract_scene_uploads`, `prepare_scene_buffers`, `publish_scene` (M1 writer) | `ol_scene_bevy/src/render.rs` | **yes** | ε |
+| B5 | Promotion, the `PreprocessingOnly` fallback + warning, `suppress_scene_placements` | `ol_scene_bevy/src/{promote,spawners}.rs` | **yes** | ζ after B3 |
+| B6 | Counters | `ol_scene_bevy/src/diag.rs` | **yes** | ζ |
 | C1 | `bake_scene` + `bake_chains` calls and report lines (§3.3) | `mw_boot_bevy/src/bake.rs`, `mw_bake/src/scene.rs` | no (bake binary) | η after A6 |
-| C2 | `--scene`, `Part::Scene` (ALL → 55), plugin wiring, `precombine` interlock | `apps/bevyrrowind/src/main.rs`, `mw_game_core/src/perf.rs`, `mw_exterior_bevy/src/exterior.rs` | **yes** | η after B5 |
+| C2 | `--scene`, `Part::Scene` (ALL → 55), plugin wiring, `precombine` interlock | `apps/scrib/src/main.rs`, `mw_game_core/src/perf.rs`, `mw_exterior_bevy/src/exterior.rs` | **yes** | η after B5 |
 
 Every step leaves the tree compiling: A1-A6 are additive in a crate nothing yet calls (A2's v3
 breaks only `bake.rs`, changed in A6 in the same test slot), B1-B6 build a plugin nobody adds, C1-C2
-turn it on. Run α+β+γ in one `cargo test -p sf_scene` slot, δ+ε in one Bevy slot, ζ+η in a second.
+turn it on. Run α+β+γ in one `cargo test -p ol_scene` slot, δ+ε in one Bevy slot, ζ+η in a second.
 (The former note "B3's `NotShadowCaster` comes off in whichever slice takes gs step 1" is **stale**:
 gs step 1 has landed and B3 must never add the marker at all — §1 item 7, §6.)
 ## 11. Tests
 
-`sf_scene`, Bevy-free and in seconds, synthetic tables through `StaticCellTable::write` as
+`ol_scene`, Bevy-free and in seconds, synthetic tables through `StaticCellTable::write` as
 `table.rs`'s own tests do:
 - `table`: `v3_round_trips_the_model_section`, `rejects_a_model_index_out_of_range`,
   `rejects_unsorted_or_out_of_range_model_offsets`, `rejects_a_model_no_chain_uses`,
@@ -819,19 +819,19 @@ Headless apps, **two different templates for two different crates** — the sing
 `gpu_batch_tests.rs:178-190` was wrong twice over (that range is the naga reflection helpers
 `wgsl_struct` / `wgsl_size`), corrected 2026-11-10:
 
-- **`sf_world_bevy/src/tests.rs:185-229`** — `streaming_app()` + `settle()` + `count()`: a real
+- **`ol_world_bevy/src/tests.rs:185-229`** — `streaming_app()` + `settle()` + `count()`: a real
   streaming app (`MinimalPlugins`, `AssetPlugin`, `MeshPlugin`, `WorldStreamingPlugin`, a
   `MemoryIndex` and a `baked_source`). This is the template for the **seam** tests, in
-  `sf_world_bevy`: `scene_covered_placements_load_no_models_and_spawn_nothing`,
+  `ol_world_bevy`: `scene_covered_placements_load_no_models_and_spawn_nothing`,
   `a_cell_without_a_scene_hook_streams_as_before`,
   `release_runs_on_the_near_unload_and_after_a_cancelled_load` (§5.1's `cancel` row).
-- **`sf_world_bevy/src/gpu_batch_tests.rs:377-387`** — `app()`: `MinimalPlugins` + `AssetPlugin` +
+- **`ol_world_bevy/src/gpu_batch_tests.rs:377-387`** — `app()`: `MinimalPlugins` + `AssetPlugin` +
   `GpuInstanceBatchPlugin`, **no render app**, with the explicit `app.finish(); app.cleanup();` that
   makes the plugin's render-app check run. This is the template for the **plugin** tests, to be
-  copied into `sf_scene_bevy`; its helpers `sun()` `:391`, `batch()` `:402`, `batch_with()` `:407`
+  copied into `ol_scene_bevy`; its helpers `sun()` `:391`, `batch()` `:402`, `batch_with()` `:407`
   and the worked example at `:418` come with it.
 
-`sf_scene_bevy`: `a_resident_cell_spawns_its_batches_and_despawns_them_on_unload` (asserting
+`ol_scene_bevy`: `a_resident_cell_spawns_its_batches_and_despawns_them_on_unload` (asserting
 **no** `NotShadowCaster`, §6), `chain_handles_outlive_the_first_cell_and_drop_with_the_last`,
 `promotion_queues_one_write_per_part`,
 **`promotion_is_safe_without_the_shader_fix` — rewritten, see `docs/briefs/scene-bevy-b3-b4.md`
@@ -850,9 +850,9 @@ vs. starting there gives the same resident cells, chain slots, batch list and `r
 ## 12. Recommendations and flags
 
 **`feature = "bake"`: move the four items, do not enable the feature.** `CELLS_STEP`, `EXTENSION`,
-`cell_subject` and `parse_cell_subject` sit behind `bake` (`sf_scene/src/lib.rs:26-27`), which pulls
-`sf_bake`, `sf_model`, `sf_terrain`, `sf_world` **and** `sf_terrain/bake` + `sf_world/bake`
-(`sf_scene/Cargo.toml:11`); `sf_world_bevy` already depends on `sf_scene` with default features, so
+`cell_subject` and `parse_cell_subject` sit behind `bake` (`ol_scene/src/lib.rs:26-27`), which pulls
+`ol_bake`, `ol_model`, `ol_terrain`, `ol_world` **and** `ol_terrain/bake` + `ol_world/bake`
+(`ol_scene/Cargo.toml:11`); `ol_world_bevy` already depends on `ol_scene` with default features, so
 enabling `bake` downstream would unify those bake features into the app build — bake code in the
 shipped binary, a longer cold build, the runtime depending on the baker. Step A1 moves them.
 
@@ -882,20 +882,20 @@ tightens it: §4.4's fixed batch capacity, because per-view output is sized by c
 | # | Question | Default |
 |---|---|---|
 | 1 | Batch granularity | **`PerClass` per (class, slab pair, bind group)**, matching gs O3; `PerChain` stays as the one-range fallback and as a test oracle — §4.4's memory ceiling makes it **not shippable**, so this is no longer a free choice. Needs §4.5's slab snapshot to be answerable at all. |
-| 2 | Batch capacity | **4096 slots**, fixed per batch, overflow per §4.4. The knob that matters is the **product** `batches × batch_capacity` — ≈ 16 batches fit the Steam Deck at 4096 (§4.4's ceiling) — and `Exhausted` → entities is therefore a **tested hot path**, not a corner. Re-tune from `scene/slots/*` + `scene/batches/count` after the first walk; if the measured fan-out exceeds ~16, the fix is a total slot budget in `SpaceConfig` with per-batch capacity derived — an `sf_scene` change, **awaiting the owner**, not designed here. |
+| 2 | Batch capacity | **4096 slots**, fixed per batch, overflow per §4.4. The knob that matters is the **product** `batches × batch_capacity` — ≈ 16 batches fit the Steam Deck at 4096 (§4.4's ceiling) — and `Exhausted` → entities is therefore a **tested hot path**, not a corner. Re-tune from `scene/slots/*` + `scene/batches/count` after the first walk; if the measured fan-out exceeds ~16, the fix is a total slot budget in `SpaceConfig` with per-batch capacity derived — an `ol_scene` change, **awaiting the owner**, not designed here. |
 | 3 | Chain product shape, and interiors | **One mesh per level** (§3.2; a concatenated variant needs only `ChainsStep` and the range builder to change); interiors **off** (§12). |
 | 4 | One level per instance under M1 — which level? | **LOD0**, and measure the GPU cost against `--off scene`. The alternative (one slot per level, `is_active` picking) costs 4× capacity, which is the argument for gs §4.2, not against LOD0. |
 | 5 | `frames_in_flight` | **3**, in `SceneConfig`; wrong by at most one frame of a stale transform. |
 | 6 | `--scene` or `--off scene` | **Both**: `--scene` opts in now, `Part::Scene` (ALL → 55) keeps the A/B after it becomes the default. |
 | 7 | A baked per-worldspace chain directory instead of runtime slot allocation? | **No** — it would make a cell unloadable on its own (review CONFIRMED-GOOD) and a mod adding one model would rebake the directory. Runtime allocation, as the spec says. |
-| 8 | Who fixes `batch_set_count()` and `items` (audit §A5, §B1)? | **CLOSED 2026-11-10 — nobody has to; both are already fixed.** `batch_set_count()` adds `instance_batch_draws.len()` (`vendor/bevy_render/src/render_phase/mod.rs:1590-1602`), `entity_count()` adds the instance batches (`:1545-1547`), and `sf_diag` carries `instance_batches` / `instance_draws` / `instance_slots` end to end with its own tests. **The §8 A/B is readable today.** |
+| 8 | Who fixes `batch_set_count()` and `items` (audit §A5, §B1)? | **CLOSED 2026-11-10 — nobody has to; both are already fixed.** `batch_set_count()` adds `instance_batch_draws.len()` (`vendor/bevy_render/src/render_phase/mod.rs:1590-1602`), `entity_count()` adds the instance batches (`:1545-1547`), and `ol_diag` carries `instance_batches` / `instance_draws` / `instance_slots` end to end with its own tests. **The §8 A/B is readable today.** |
 | 9 | What a non-indirect view shows (review S0 vs. port audit A9) | **CLOSED 2026-11-10 — confirmed from the code: the statics go *missing*, they do not double-draw.** Binned `gpu_preprocessing.rs:2644-2652`, sorted `:2054-2063`, port docs `gpu_instance_batch/mod.rs:101-116`. That is the documented hardware floor; §7 and §11's rewritten test. |
-| 10 | Is a cell's upload resumable across frames? | **No in M1 — coordinator ruling 2026-11-10: one invocation per cell, `done == true`, and no per-frame scene upload budget** (§5.2). `reveal` cannot be resumed and `Stage::Upload` would multiply-charge; 160 KB for a 2 000-instance cell makes one write right anyway. The charging bug is latent and **logged** in `bevyrrowind/docs/ROADMAP.md`, not fixed. |
+| 10 | Is a cell's upload resumable across frames? | **No in M1 — coordinator ruling 2026-11-10: one invocation per cell, `done == true`, and no per-frame scene upload budget** (§5.2). `reveal` cannot be resumed and `Stage::Upload` would multiply-charge; 160 KB for a 2 000-instance cell makes one write right anyway. The charging bug is latent and **logged** in `scrib/docs/ROADMAP.md`, not fixed. |
 | 11 | Where does slab + bind-group identity come from in the main world? | **A render→main snapshot in `ExtractSchedule` via `ResMut<MainWorld>`** (§4.5), the access this repo already uses twice. Resolved, not open; the remaining *measurement* is the class × slab-pair × bind-group fan-out (question 2). |
 ## 14. Size
 
-≈ 4 000 lines — `sf_scene` ≈ 1 400 + 700 of tests (table v3 +260, chains +230, alloc +210, space
-+460, product +60, bake +180), `sf_world_bevy` ≈ 110, `sf_scene_bevy` ≈ 1 250 + 250 of tests,
+≈ 4 000 lines — `ol_scene` ≈ 1 400 + 700 of tests (table v3 +260, chains +230, alloc +210, space
++460, product +60, bake +180), `ol_world_bevy` ≈ 110, `ol_scene_bevy` ≈ 1 250 + 250 of tests,
 `mw_*` ≈ 70 — in **4 agent slices**: A1-A6 (Bevy-free, one test slot), B1-B2 (crate + seam, one cold
 build), B3-B4 (the plugin), B5-B6+C1-C2. The M1 origin-shift rewrite (§5.4) was built before C2 as O1 (2026-11-11: a walk shifts within a minute). Deferrable past S3b:
 interiors (§12), and the `--scene-cpu` debug path the review

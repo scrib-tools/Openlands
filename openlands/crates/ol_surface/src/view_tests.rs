@@ -4,8 +4,8 @@
 use std::collections::HashSet;
 
 use glam::{DVec2, DVec3, IVec2, Vec3};
-use sf_records::RecordId;
-use sf_weather::{ClimateIx, ClimateRaster};
+use ol_records::RecordId;
+use ol_weather::{ClimateIx, ClimateRaster};
 
 use crate::view::*;
 use crate::{CellGrid, Channel, SurfaceState};

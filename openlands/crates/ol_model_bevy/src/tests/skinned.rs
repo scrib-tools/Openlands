@@ -8,7 +8,7 @@ use bevy_math::{Mat4, Vec3};
 use bevy_mesh::morph::MeshMorphWeights;
 use bevy_mesh::skinning::SkinnedMesh;
 use bevy_mesh::{Mesh, MeshPlugin, VertexAttributeValues};
-use sf_model::{
+use ol_model::{
     CookSettings, Cooked, CookedJoint, CookedSkinned, Material, MeshData, MeshSkin, Model,
     MorphKind, MorphTarget, Node, SkinJoint, cook,
 };
@@ -231,7 +231,7 @@ fn loaded_skinned_models_spawn_bound_by_joint_name() {
             ..Default::default()
         },
         MeshPlugin,
-        SfModelPlugin,
+        OlModelPlugin,
     ));
     let handle = app
         .world()

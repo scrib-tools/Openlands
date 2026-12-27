@@ -37,10 +37,10 @@ use std::sync::Arc;
 
 use bevy_ecs::prelude::*;
 use glam::Vec3;
-use sf_interaction::{
+use ol_interaction::{
     Frame, InteractableDef, LIT, LightDef, LightState, SlotDef, SlotKind, TagId, VERB_RELIGHT, VERB_SNUFF, compose,
 };
-use sf_world::PlacementId;
+use ol_world::PlacementId;
 
 use crate::{IndexChange, InteractionStateTags, InteractionTick, InteractionUser, UseApproved};
 
@@ -97,8 +97,8 @@ impl Lights {
     }
 }
 
-/// One gameplay light for the AI's light exposure: the fields of `sf_ai::LightSource` (`pos`,
-/// `radius_m`, `intensity`, `on`), in this crate's own type so it never names `sf_ai`.
+/// One gameplay light for the AI's light exposure: the fields of `ol_ai::LightSource` (`pos`,
+/// `radius_m`, `intensity`, `on`), in this crate's own type so it never names `ol_ai`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct GameplayLight {
     pub placement: PlacementId,
@@ -151,7 +151,7 @@ impl GameplayLights {
 /// One change of one light (the core's event) and, for a rule's change, its cause tag (`None` for a
 /// use): the host's light hook, AI (`Darkened`, dusk lamps), sound and the replay log read it.
 #[derive(Message, Clone, Copy, Debug, PartialEq)]
-pub struct LightChanged(pub sf_interaction::LightChanged, pub Option<TagId>);
+pub struct LightChanged(pub ol_interaction::LightChanged, pub Option<TagId>);
 
 /// Puts a registered light in this saved state: a restored save or a streamed-in cell. Not a use,
 /// so no [`LightChanged`].
@@ -167,7 +167,7 @@ pub struct LightRest {
 pub struct SetLight {
     pub placement: PlacementId,
     pub lit: bool,
-    pub culprit: Option<sf_interaction::UserKey>,
+    pub culprit: Option<ol_interaction::UserKey>,
     pub cause: Option<TagId>,
 }
 
@@ -228,12 +228,12 @@ fn drop_light(
 pub(crate) fn set_lit(
     placement: PlacementId,
     lit: bool,
-    culprit: Option<sf_interaction::UserKey>,
-    tick: sf_interaction::Tick,
+    culprit: Option<ol_interaction::UserKey>,
+    tick: ol_interaction::Tick,
     lights: &mut Lights,
     tags: &mut InteractionStateTags,
     gameplay: &mut GameplayLights,
-) -> Option<sf_interaction::LightChanged> {
+) -> Option<ol_interaction::LightChanged> {
     let light = lights.0.get_mut(&placement)?;
     let changed = light.state.set(lit, placement, light.at, culprit, tick)?;
     sync(placement, light, tags, gameplay);

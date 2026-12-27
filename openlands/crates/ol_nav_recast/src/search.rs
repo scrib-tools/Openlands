@@ -25,7 +25,7 @@ use navmesh_rs::detour::{
     STRAIGHTPATH_AREA_CROSSINGS, Status, StraightPathPoint,
 };
 use navmesh_rs::{Budget, Progress};
-use sf_nav::{
+use ol_nav::{
     AreaId, Goal, JobState, NavError, PathJob, PathQuery, PathResult, PathStatus, QueryFilter,
     SliceBudget,
 };
@@ -133,7 +133,7 @@ fn begin(b: &RecastBackend, q: &PathQuery) -> Result<Search, NavError> {
     let (m, start_ref, start_pos) = b
         .nearest_in(&q.from, q.class, q.extent, &q.filter, None)
         .ok_or(NavError::StartOffMesh)?;
-    let snap = |at: &sf_world::Location, extent: Vec3| {
+    let snap = |at: &ol_world::Location, extent: Vec3| {
         b.nearest_in(at, q.class, extent, &q.filter, Some(m.tag.slot))
             .map(|(_, r, pos)| End { r, pos })
     };

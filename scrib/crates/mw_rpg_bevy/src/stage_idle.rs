@@ -1,5 +1,5 @@
-//! The living idle of the player on the Wear view's stage (superfargoth `inventory.md` "Idle on the stage"): while the stage
-//! is up its copies follow a double of the body (`sf_character_bevy` [`StageDouble`]) that stands as an `inv.stage_idle` row
+//! The living idle of the player on the Wear view's stage (openlands `inventory.md` "Idle on the stage"): while the stage
+//! is up its copies follow a double of the body (`ol_character_bevy` [`StageDouble`]) that stands as an `inv.stage_idle` row
 //! says, in real time, the game paused. The body in the world is only read.
 //!
 //! The stage shows what the player has equipped: a weapon is out there ([`StageReadiness`]) though the player opened the bag
@@ -15,13 +15,13 @@ use bevy_time::{Real, Time};
 use mw_actors_bevy::held::HeldRules;
 use mw_boot_bevy::hot_reload::LiveRecords;
 use mw_game_core::player::PlayerAvatar;
-use sf_anim_bevy::{AnimSystems, Animator};
-use sf_character::{Hand, Readiness};
-use sf_character_bevy::{CharacterBody, CharacterSystems, HeldProps, StageCopySystems, StageDouble, StageReadiness};
-use sf_records::{RecordDb, RecordId};
-use sf_stage_bevy::StageView;
-use sf_ui_inventory::{GraphValue, STAGE_IDLE, STAGE_IDLE_PACE};
-use sf_ui_screens::InventoryScreen;
+use ol_anim_bevy::{AnimSystems, Animator};
+use ol_character::{Hand, Readiness};
+use ol_character_bevy::{CharacterBody, CharacterSystems, HeldProps, StageCopySystems, StageDouble, StageReadiness};
+use ol_records::{RecordDb, RecordId};
+use ol_stage_bevy::StageView;
+use ol_ui_inventory::{GraphValue, STAGE_IDLE, STAGE_IDLE_PACE};
+use ol_ui_screens::InventoryScreen;
 
 use crate::inventory::ItemRecords;
 
@@ -104,7 +104,7 @@ fn rows(db: &RecordDb) -> (Vec<Row>, Vec<String>) {
     let names = mw_graphs::names::sent();
     let numbers = |values: &BTreeMap<String, GraphValue>| values.iter().map(|(p, v)| Ok((p.clone(), v.number(p, &names)?))).collect::<Result<Values, String>>();
     let (mut good, mut bad) = (Vec::new(), Vec::new());
-    for (id, def) in sf_ui_inventory::stage_idles(db) {
+    for (id, def) in ol_ui_inventory::stage_idles(db) {
         let read = || {
             let waits = def.every_s.0 > 0.0 && def.every_s.1 >= def.every_s.0;
             if !waits && !def.gestures.is_empty() {

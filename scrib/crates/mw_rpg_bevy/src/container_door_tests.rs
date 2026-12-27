@@ -3,11 +3,11 @@
 use bevy_app::App;
 use bevy_ecs::message::Messages;
 use mw_game_core::player::HOST_KEY;
-use sf_interaction_bevy::sf_interaction::{Tick, UserKey};
-use sf_interaction_bevy::{DoorChanged, InteractionTick};
-use sf_records::RecordId;
-use sf_rpg::ActorKey;
-use sf_world::PlacementId;
+use ol_interaction_bevy::ol_interaction::{Tick, UserKey};
+use ol_interaction_bevy::{DoorChanged, InteractionTick};
+use ol_records::RecordId;
+use ol_rpg::ActorKey;
+use ol_world::PlacementId;
 
 use crate::inventory::TakenSource;
 use crate::inventory_ui::OpenContainer;

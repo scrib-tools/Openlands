@@ -1,4 +1,4 @@
-// Which music plays when (`sf.audio.music`, superfargoth/docs/specs/audio.md "Moods"): one record per mood. Of the moods that apply and
+// Which music plays when (`sf.audio.music`, openlands/docs/specs/audio.md "Moods"): one record per mood. Of the moods that apply and
 // have a track to play, the one with the highest `priority` plays, in shuffled order. One more mood is one more record; a dev build takes
 // a saved file at once.
 //

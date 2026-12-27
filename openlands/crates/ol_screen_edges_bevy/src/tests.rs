@@ -20,7 +20,7 @@ impl wesl::Resolver for Files {
 /// the layout the Rust side writes.
 #[test]
 fn the_shader_compiles_and_reads_what_the_component_writes() {
-    let path = ModulePath { origin: PathOrigin::Package("sf_screen_edges_bevy".into()), components: vec!["screen_edges".into()] };
+    let path = ModulePath { origin: PathOrigin::Package("ol_screen_edges_bevy".into()), components: vec!["screen_edges".into()] };
     let options = wesl::CompileOptions { imports: true, condcomp: true, visibility: false, strip: true, ..Default::default() };
     let wgsl = wesl::compile(&path, &options, &Files).map_err(|e| e.diagnostic().render_plain()).expect("links").to_string();
     let module = naga::front::wgsl::parse_str(&wgsl).map_err(|e| e.emit_to_string(&wgsl)).expect("parses");

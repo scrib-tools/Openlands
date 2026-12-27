@@ -4,13 +4,13 @@
 //! joint rotations on this character's skeleton and blends them in by the grip's curl. Generic: any host may
 //! override any joints this way (UE's `Transform (Modify) Bone` after the pose; Final IK's `FingerRig` weight).
 //!
-//! Only the local pose changes: [`sf_anim_graph::GraphOutput::model`] keeps the graph's pose for the overridden
+//! Only the local pose changes: [`ol_anim_graph::GraphOutput::model`] keeps the graph's pose for the overridden
 //! joints and their children (finger joints are leaves of the hand; nothing reads their model pose), the drawn
 //! bones take the override.
 
 use bevy_ecs::prelude::*;
 use bevy_math::Quat;
-use sf_anim::LocalPose;
+use ol_anim::LocalPose;
 
 use crate::Animator;
 

@@ -1,4 +1,4 @@
-//! The Morrowind static scene (`superfargoth/docs/specs/static-scene.md` §1, §5; S1b): which
+//! The Morrowind static scene (`openlands/docs/specs/static-scene.md` §1, §5; S1b): which
 //! placed objects the `scene.cells` step may put in the GPU table, and how NIF materials map
 //! to scene material kinds and traits.
 //!
@@ -12,7 +12,7 @@
 //!   as the precombine veto, [`crate::far`]) can be the target of `"id"->Disable`, `SetPos`,
 //!   `Position`..., so it stays an entity. A token match: a false positive only keeps an object
 //!   out of the scene. A placement that starts disabled is barred by the framework itself
-//!   (`sf_scene::bake::BARRED`), and kept here as well: a cheap, local answer.
+//!   (`ol_scene::bake::BARRED`), and kept here as well: a cheap, local answer.
 //! - **Moved by a use.** A base record with `motions` ([`crate::far::moving_objects`]: a lever, a button) is drawn under
 //!   a pivot of its own, so it stays an entity.
 //! - **Models.** As the cooker reports them: `mesh.cook` skips models with any controller,
@@ -30,14 +30,14 @@
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::sync::Arc;
 
-use sf_bake::{BakeError, BakeReport, Baker, Digest, ProductKey};
-use sf_model::{AlphaMode, Material};
-use sf_records::RecordDb;
-use sf_scene::bake::{CellFacts, SceneBake, SceneMaterial, SceneSettings, SceneSource};
-pub use sf_scene::{CELLS_STEP, CHAINS_STEP};
-use sf_scene::{ClassKind, MaterialKind, MaterialTraits, SceneEligibility};
-use sf_terrain::bake::{TILE_STEP, parse_tile_subject};
-use sf_world::{PlacementClass, PlacementFlags, WorldspaceId};
+use ol_bake::{BakeError, BakeReport, Baker, Digest, ProductKey};
+use ol_model::{AlphaMode, Material};
+use ol_records::RecordDb;
+use ol_scene::bake::{CellFacts, SceneBake, SceneMaterial, SceneSettings, SceneSource};
+pub use ol_scene::{CELLS_STEP, CHAINS_STEP};
+use ol_scene::{ClassKind, MaterialKind, MaterialTraits, SceneEligibility};
+use ol_terrain::bake::{TILE_STEP, parse_tile_subject};
+use ol_world::{PlacementClass, PlacementFlags, WorldspaceId};
 use tes3::esp::{Activator, Container, DialogueInfo, Door, Light, Script};
 
 use crate::delight::{ALPHA_INDEX_STEP, ALPHA_INDEX_SUBJECT, AlphaClass, AlphaClassIndex};
@@ -56,7 +56,7 @@ const RULES_VERSION: u32 = 3;
 /// Part of [`MwSceneSource::fingerprint`], so a texture whose class changed (or a changed
 /// classifier, which re-bakes every class product) re-bakes every cell's table. That is coarse —
 /// one changed texture re-bakes a worldspace — and deliberate: the adapter's fingerprint is the
-/// framework's key for exactly this, "the record facts the rules read" (`sf_scene::bake`), and a
+/// framework's key for exactly this, "the record facts the rules read" (`ol_scene::bake`), and a
 /// cell's planned inputs cannot name the textures its models use without reading the cooked
 /// models first, which `plan` cannot do.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -70,7 +70,7 @@ impl AlphaClasses {
     /// Whether `texture`'s alpha is a cutout: `false` for a texture with no class (one the
     /// texture bake never saw, a reference that resolves to no file) and for no texture at all.
     /// The conservative answer, because it leaves a candidate part blended and so **out** of the
-    /// static table (`sf_scene::eligibility::MaterialKind::in_scene`), where a wrong `true` would
+    /// static table (`ol_scene::eligibility::MaterialKind::in_scene`), where a wrong `true` would
     /// draw a translucent surface alpha-tested.
     ///
     /// The key is the reference as the material names it: both sides come from
@@ -180,9 +180,9 @@ impl MwSceneSource {
 /// cutout candidate to an alpha test at [`mw_nif::CUTOUT_CUTOFF`]. That promotion is how
 /// Morrowind's alpha-blended foliage, fences and grates actually render, and the bake has to
 /// agree with it — a part baked `Blended` is kept out of the table
-/// (`sf_scene::eligibility::MaterialKind::in_scene`) while the runtime draws it masked.
+/// (`ol_scene::eligibility::MaterialKind::in_scene`) while the runtime draws it masked.
 ///
-/// **Source of truth: `bevyrrowind/crates/mw_assets/src/cooked.rs:134-150`** (`surface`), whose
+/// **Source of truth: `scrib/crates/mw_assets/src/cooked.rs:134-150`** (`surface`), whose
 /// `alpha_mode` match this reproduces. Reproduced and not shared, because `mw_assets` depends on
 /// `mw_bake` (`mw_bake::textures`, `mw_bake::delight`), so the dependency cannot go the other
 /// way; the test `cooker_promotion_rule_is_unchanged` reads that file and fails if the two ever
@@ -202,7 +202,7 @@ pub(crate) fn runtime_alpha(m: &Material, textures: &AlphaClasses) -> AlphaMode 
     let cutout = m.extras.get(extras::BLEND).map(String::as_str);
     let additive = cutout == Some("additive");
     let candidate = cutout == Some("cutout_candidate") && textures.is_cutout(m.base_color_texture.as_deref());
-    // `cooked.rs:144-151`, arm for arm. `sf_model::AlphaMode` has no additive form, so the
+    // `cooked.rs:144-151`, arm for arm. `ol_model::AlphaMode` has no additive form, so the
     // cooker's `AlphaMode::Add` arm keeps the authored `Blend` here and [`scene_material`] reads
     // the `"additive"` extra for the kind; the arm stays, so the order cannot drift.
     match m.alpha {
@@ -242,7 +242,7 @@ struct MwCell<'a> {
 }
 
 impl MwCell<'_> {
-    fn placement(&self, p: u32) -> &sf_world::Placement {
+    fn placement(&self, p: u32) -> &ol_world::Placement {
         &self.cell.placements[p as usize]
     }
 

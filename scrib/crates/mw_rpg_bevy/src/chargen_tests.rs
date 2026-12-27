@@ -8,16 +8,16 @@ use std::time::Duration;
 use bevy_app::prelude::*;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use mw_game_core::player::PlayerCharacter;
-use sf_effects_bevy::Effects;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_stats_bevy::{StatTableRes, Stats};
+use ol_effects_bevy::Effects;
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_stats_bevy::{StatTableRes, Stats};
 
 use super::*;
 
 /// The install's records with the shipped flow file, `edit` applied to its text. `None`: no install.
 pub(crate) fn db(edit: impl Fn(String) -> String) -> Option<Arc<RecordDb>> {
     let mut db = mw_testkit::fresh_records()?;
-    sf_rpg::chargen::register_kinds(&mut db).unwrap();
+    ol_rpg::chargen::register_kinds(&mut db).unwrap();
     let source = db.add_source("chargen-test", &[]);
     let text = edit(mw_base::GAME.text("records/chargen.ron"));
     let outcome = apply_record_file(&mut db, source, &text, RecordFormat::Ron).unwrap();
@@ -201,7 +201,7 @@ fn a_flow_can_start_a_character_with_the_weapon_it_is_best_at() {
     // Every weapon the file names can be held.
     let rules = mw_rpg::MwEquipRules::from_records(&db);
     let flow = db.get::<ChargenFlow>(&RecordId::new(NEW_GAME_FLOW)).unwrap();
-    let sf_rpg::chargen::Grant::BestOf(entries) = &flow.grants[0] else { panic!("the weapons") };
+    let ol_rpg::chargen::Grant::BestOf(entries) = &flow.grants[0] else { panic!("the weapons") };
     for (stat, grants) in entries {
         for g in item_grants(grants, &|_| None) {
             assert!(rules.kind(&RecordId::new(&g.id)).is_some(), "{stat}: {}", g.id);

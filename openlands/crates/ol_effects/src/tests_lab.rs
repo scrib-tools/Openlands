@@ -3,8 +3,8 @@
 
 use std::collections::BTreeMap;
 
-use sf_records::RecordId;
-use sf_stats::{
+use ol_records::RecordId;
+use ol_stats::{
     ActorKey, ApplyCtx, Inputs, Rebase, Role, Rules, Settle, Sheet, StatDef, StatIdx, StatKind, StatOp, StatOwner, StatTable,
     TestModel,
 };
@@ -73,9 +73,9 @@ impl Lab {
             let mut sheet = Sheet::new(&stats);
             let full = [LIFE, POWER].map(|stat| StatOp::SetBase { stat, value: 100.0 });
             let inputs = Inputs::default();
-            let cause = sf_stats::Cause { kind: sf_stats::CauseKind::Debug, source: None, tick: 0 };
+            let cause = ol_stats::Cause { kind: ol_stats::CauseKind::Debug, source: None, tick: 0 };
             let ctx = ApplyCtx { owner, cause, inputs: &inputs };
-            assert_eq!(sf_stats::apply(&stats, &sheet_rules, &mut sheet, &full, &ctx, &mut Vec::new()), 0);
+            assert_eq!(ol_stats::apply(&stats, &sheet_rules, &mut sheet, &full, &ctx, &mut Vec::new()), 0);
             sheet.settle(&stats, &sheet_rules, &inputs, Settle::NewCharacter);
             (owner, Being { sheet, set: ActiveSet::new(), book: SpellBook::new(), tags: Vec::new() })
         };
@@ -107,7 +107,7 @@ impl Lab {
     /// Takes `amount` off `who`'s life.
     pub(crate) fn hurt(&mut self, who: ActorRef, amount: f32) {
         let op = StatOp::PoolAdjust { pool: LIFE, delta: -amount, below_zero: true, above_max: false };
-        let cause = sf_stats::Cause { kind: sf_stats::CauseKind::Debug, source: None, tick: self.tick };
+        let cause = ol_stats::Cause { kind: ol_stats::CauseKind::Debug, source: None, tick: self.tick };
         self.take(EffectOut { stat_ops: vec![(who, op, cause)], ..EffectOut::default() });
     }
 
@@ -141,7 +141,7 @@ impl Lab {
         for (owner, op, cause) in &out.stat_ops {
             let sheet = &mut self.beings.get_mut(owner).unwrap().sheet;
             let ctx = ApplyCtx { owner: *owner, cause: *cause, inputs: &inputs };
-            sf_stats::apply(&self.stats, &self.sheet_rules, sheet, std::slice::from_ref(op), &ctx, &mut Vec::new());
+            ol_stats::apply(&self.stats, &self.sheet_rules, sheet, std::slice::from_ref(op), &ctx, &mut Vec::new());
         }
         self.events.extend(out.events);
         self.requests.extend(out.requests);

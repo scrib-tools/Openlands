@@ -1,9 +1,9 @@
 //! FX-2 is reachable (scene `level-fire`): the real level and its made-up emitters, on both paths. No window, no renderer, no install.
 
 use bevy::time::TimeUpdateStrategy;
-use sf_scenekit_bevy::sf_scenekit::Kit;
-use sf_scenekit_bevy::{KitActions, ScenekitPlugin};
-use sf_world_bevy::big_space::plugin::BigSpaceMinimalPlugins;
+use ol_scenekit_bevy::ol_scenekit::Kit;
+use ol_scenekit_bevy::{KitActions, ScenekitPlugin};
+use ol_world_bevy::big_space::plugin::BigSpaceMinimalPlugins;
 
 use super::*;
 
@@ -71,7 +71,7 @@ fn the_new_fires_are_shipped_effects_that_burn_on() {
     for name in named {
         let effect = db.get::<EffectDef>(&RecordId::new(name)).unwrap_or_else(|| panic!("no effect {name}"));
         assert_eq!(effect.check(), Ok(()), "{name}");
-        assert!(effect.emitters.iter().all(|e| matches!(e.spawn, sf_fx_bevy::sf_fx::Spawn::Rate(_))), "{name}: only streams burn on");
+        assert!(effect.emitters.iter().all(|e| matches!(e.spawn, ol_fx_bevy::ol_fx::Spawn::Rate(_))), "{name}: only streams burn on");
     }
 }
 
@@ -111,7 +111,7 @@ fn the_scene_is_there_and_the_panel_binds() {
 /// With the records as shipped each made-up model has its new effect: one that is there, checked, that burns on, about as large as its file says.
 #[test]
 fn the_new_fires_stand_in_for_the_old() {
-    use sf_fx_bevy::sf_fx::{NOTHING, StandIn, StandInFx, StandIns};
+    use ol_fx_bevy::ol_fx::{NOTHING, StandIn, StandInFx, StandIns};
     let db = mw_mods::base_record_db();
     let of = StandIns::of(&db);
     let picture = CARD.strip_prefix("embedded://").expect("embedded");
@@ -125,7 +125,7 @@ fn the_new_fires_stand_in_for_the_old() {
     for (id, record) in db.iter::<StandInFx>() {
         for step in record.play.iter().filter(|s| s.effect.as_str() != NOTHING) {
             let effect = db.get::<EffectDef>(&step.effect).unwrap_or_else(|| panic!("{}: no effect {}", id.as_str(), step.effect.as_str()));
-            assert!(effect.emitters.iter().all(|e| matches!(e.spawn, sf_fx_bevy::sf_fx::Spawn::Rate(_))), "{}: only streams burn on", step.effect.as_str());
+            assert!(effect.emitters.iter().all(|e| matches!(e.spawn, ol_fx_bevy::ol_fx::Spawn::Rate(_))), "{}: only streams burn on", step.effect.as_str());
         }
     }
 }

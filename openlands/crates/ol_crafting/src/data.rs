@@ -4,8 +4,8 @@ use std::collections::BTreeMap;
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
-use sf_effects::Tag;
-use sf_records::{RecordDb, RecordError, RecordId};
+use ol_effects::Tag;
+use ol_records::{RecordDb, RecordError, RecordId};
 
 /// What a thing is; the record's id is the item's.
 pub const TRAITS_RECORD: &str = "sf.craft.traits";

@@ -10,15 +10,15 @@ use bevy_ecs::prelude::*;
 use mw_actors::{CREATURE_KIND, LEVELED_CREATURE_KIND, NPC_KIND};
 use mw_actors_bevy::held::EquippedHeld;
 use mw_walkers_bevy::physics::Dead;
-use sf_character_bevy::{Character, CharacterPlacement};
-use sf_interaction_bevy::UseApproved;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{ActorKey, Holder, PlayerId, StackId};
-use sf_script_bevy::sf_script::Handle;
-use sf_script_bevy::{Activated, PLAYER};
-use sf_ui_bevy::{ScreenStackRes, UiRegistryRes};
-use sf_ui_screens::{ContainerEvent, ContainerIntent, ContainerScreen};
-use sf_world::PlacementId;
+use ol_character_bevy::{Character, CharacterPlacement};
+use ol_interaction_bevy::UseApproved;
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{ActorKey, Holder, PlayerId, StackId};
+use ol_script_bevy::ol_script::Handle;
+use ol_script_bevy::{Activated, PLAYER};
+use ol_ui_bevy::{ScreenStackRes, UiRegistryRes};
+use ol_ui_screens::{ContainerEvent, ContainerIntent, ContainerScreen};
+use ol_world::PlacementId;
 use tes3::esp::{Armor, ArmorType, Creature, CreatureFlags, FixedString, LeveledCreature, MiscItem, Npc, Weapon};
 
 use super::{DeadBodies, LootRequest, SEARCHED_BLOB, Searched, apply_loots, dress_bodies, request_loots, searched_again, settle_dead, track_dead};
@@ -78,14 +78,14 @@ fn app(db: &Arc<RecordDb>) -> App {
         .init_resource::<ScreenStackRes>()
         .init_resource::<PcSlots>()
         .init_resource::<DeadBodies>()
-        .init_resource::<sf_world_bevy::WorldOverlay>()
+        .init_resource::<ol_world_bevy::WorldOverlay>()
         .add_systems(Update, (track_dead, searched_again, settle_dead, request_loots, apply_loots, open_containers, host_containers, sync_open, dress_bodies).chain());
     app.finish();
     app
 }
 
 fn body(app: &mut App, kind: &str, id: &str, dead: bool) -> Entity {
-    let character = Character::Record { kind: kind.into(), id: RecordId::new(id), state: sf_character::CharacterState::default() };
+    let character = Character::Record { kind: kind.into(), id: RecordId::new(id), state: ol_character::CharacterState::default() };
     let mut e = app.world_mut().spawn((CharacterPlacement(PlacementId(BODY)), character));
     if dead {
         e.insert(Dead);
@@ -106,7 +106,7 @@ type Rows = Vec<(StackId, RecordId, u32)>;
 type Window = (Entity, Rows, String, bool, (Holder, Holder));
 
 fn window(app: &mut App) -> Option<Window> {
-    let rows = |view: &sf_ui_inventory::InventoryView| -> Rows { view.rows().iter().map(|(_, r)| (r.stack.id, r.stack.item.clone(), r.stack.count)).collect() };
+    let rows = |view: &ol_ui_inventory::InventoryView| -> Rows { view.rows().iter().map(|(_, r)| (r.stack.id, r.stack.item.clone(), r.stack.count)).collect() };
     let mut q = app.world_mut().query::<(Entity, &ContainerScreen, &OpenContainer)>();
     q.iter(app.world()).map(|(e, s, _)| (e, rows(&s.container), s.title.clone(), s.owned, (s.container.holder(), s.player.holder()))).next()
 }
@@ -271,7 +271,7 @@ fn a_body_holds_what_it_died_with() {
 fn a_searched_body_spawned_again_wears_its_store_not_its_record() {
     let db = db();
     let mut app = app(&db);
-    let searched = |app: &App| app.world().resource::<sf_world_bevy::WorldOverlay>().0.read().unwrap().state(PlacementId(BODY), SEARCHED_BLOB).is_some();
+    let searched = |app: &App| app.world().resource::<ol_world_bevy::WorldOverlay>().0.read().unwrap().state(PlacementId(BODY), SEARCHED_BLOB).is_some();
     let fresh = body(&mut app, NPC_KIND, "test_corpse", true);
     app.update();
     assert!(app.world().get::<Searched>(fresh).is_none() && !searched(&app), "never searched: the record's look");

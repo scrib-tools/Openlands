@@ -8,7 +8,7 @@
 
 import bevy_core_pipeline::fullscreen_vertex_shader::FullscreenVertexOutput;
 
-// `sf_heat::Drawn`.
+// `ol_heat::Drawn`.
 struct Source {
     // A plume: where its haze begins, its radius. A layer: the middle of its surface, its depth.
     place: vec4<f32>,
@@ -143,7 +143,7 @@ fn plume(s: Source, look: vec3<f32>, solid: f32) -> vec4<f32> {
     return vec4<f32>((out + cross(look, out) * SLIDE * perlin3(cell + OTHER_NOISE)) * push, max(at, radius));
 }
 
-// The same for a layer, one metre from the eye. The heat along the look is `sf_heat::layer`'s closed form.
+// The same for a layer, one metre from the eye. The heat along the look is `ol_heat::layer`'s closed form.
 fn layer(s: Source, look: vec3<f32>, solid: f32) -> vec4<f32> {
     let depth = s.place.w;
     let eye = turned(s.turn, -s.place.xyz);

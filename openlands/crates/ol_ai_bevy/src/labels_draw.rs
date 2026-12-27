@@ -17,11 +17,11 @@ use bevy_gizmos::prelude::Gizmos;
 use bevy_math::{Isometry3d, Quat, Vec2, Vec3};
 use bevy_transform::TransformSystems;
 use bevy_transform::components::GlobalTransform;
-use sf_ai::Tier;
-use sf_console_bevy::console_flag;
-use sf_controller_bevy::Mover;
-use sf_ids::ActorKey;
-use sf_nav_bevy::NavCorridor;
+use ol_ai::Tier;
+use ol_console_bevy::console_flag;
+use ol_controller_bevy::Mover;
+use ol_ids::ActorKey;
+use ol_nav_bevy::NavCorridor;
 
 use crate::labels::{AiLabelSettings, AiLabelVar, LabelShade, actor_label, destination, labelled, pick_actor, scaled_px, world_height};
 use crate::perception_gizmos::Anchor;
@@ -91,7 +91,7 @@ pub fn shade_color(shade: LabelShade) -> Color {
 /// The active camera with the highest order: its transform, and its vertical fov when it is a
 /// perspective camera.
 fn active_camera(world: &mut World) -> Option<(Camera, GlobalTransform, Option<f32>)> {
-    let mut cams = world.query_filtered::<(&Camera, &GlobalTransform, Option<&Projection>), Without<sf_view_bevy::Offscreen>>();
+    let mut cams = world.query_filtered::<(&Camera, &GlobalTransform, Option<&Projection>), Without<ol_view_bevy::Offscreen>>();
     cams.iter(world).filter(|(c, ..)| c.is_active).max_by_key(|(c, ..)| c.order).map(|(c, t, p)| {
         let fov = match p {
             Some(Projection::Perspective(pp)) => Some(pp.fov),
@@ -119,7 +119,7 @@ fn path_points(world: &World, entity: Entity, actor: ActorKey, feet: Vec3) -> Ve
         return Vec::new();
     };
     let to = destination(&d.spec.kind);
-    let corridor_ok = !matches!(d.spec.kind, sf_ai::DirectiveKind::Follow(_) | sf_ai::DirectiveKind::Fight(_));
+    let corridor_ok = !matches!(d.spec.kind, ol_ai::DirectiveKind::Follow(_) | ol_ai::DirectiveKind::Fight(_));
     let (Some(mover), Some(at)) = (world.get::<Mover>(entity), world.get::<GlobalTransform>(entity)) else {
         return Vec::new();
     };

@@ -11,7 +11,7 @@
 //   node tools/content-census.mjs --update-baseline  rewrite the baseline; refuses while any count rose
 //   node tools/content-census.mjs --self-test        the rules against planted lines
 //
-// Scanned: `.rs` under superfargoth/crates, bevyrrowind/crates, bevyrrowind/apps. Not: tests (files, folders,
+// Scanned: `.rs` under openlands/crates, scrib/crates, scrib/apps. Not: tests (files, folders,
 // `#[cfg(test)]` items), test levels and labs (`level/`, `*_lab.rs`), viewers, comments, tunable declarations (`def!`).
 //
 // Opt-out, for what is code vocabulary or a file format and not content: `// content: code (reason)` on the line or on
@@ -30,7 +30,7 @@ const BLEND_RE = new RegExp(`\\b(?:Inertialize|Crossfade|inert)\\(\\s*${NUM}`);
 const FIELD_RE = new RegExp(`\\b${FEEL}:\\s*(?:Some\\()?(?!0\\.0\\b|1\\.0\\b)${NUM}`);
 const LIST_RE = new RegExp(`^\\s*${VIS}(?:const|static) [A-Z0-9_]+: (?:&(?:'static )?\\[|\\[)[^=]*&(?:'static )?str`);
 // The crates where a list of names or a feel number is content (elsewhere: gauges, columns, file extensions).
-const GAMEPLAY = /^(?:sf|mw)_(?:action|actors|ai|anim|anim_graph|character|combat|controller|crime|delirium|graphs|interaction|physics|player|ragdoll|walkers)(?:_bevy)?$/;
+const GAMEPLAY = /^(?:ol|mw)_(?:action|actors|ai|anim|anim_graph|character|combat|controller|crime|delirium|graphs|interaction|physics|player|ragdoll|walkers)(?:_bevy)?$/;
 
 // rule -> [what it means, test(line, state, lines, index)]
 const RULES = {
@@ -59,7 +59,7 @@ const OPT_OUT = /\/\/\s*content:\s*code\b\s*(?:\(([^)]*)\))?/;
 // ---- scan -----------------------------------------------------------------------------------------------------------
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const ROOTS = ["superfargoth/crates", "bevyrrowind/crates", "bevyrrowind/apps"];
+const ROOTS = ["openlands/crates", "scrib/crates", "scrib/apps"];
 const BASELINE = "tools/content-baseline.json";
 const SKIP_DIR = new Set(["target", "vendor", "tests", "examples", "benches", "workspace-hack", "node_modules", "level", "mw_viewers_bevy"]);
 const SKIP_FILE = /^(tests?\.rs|tests?_.*\.rs|test_.*\.rs|.*_tests?\.rs|.*_lab\.rs)$/;
@@ -80,8 +80,8 @@ function knower(names) {
 /** The names the shipped data defines: clip slots and record ids (tunables are declared in code, so not theirs). */
 function dataNames() {
   const names = [];
-  const slots = join(root, "bevyrrowind/base/animation/sources.ron");
-  const records = join(root, "bevyrrowind/base/records");
+  const slots = join(root, "scrib/base/animation/sources.ron");
+  const records = join(root, "scrib/base/records");
   for (const p of [slots, records]) if (!existsSync(p)) { console.error(`${p}: not there: the data moved, fix dataNames()`); process.exit(2); }
   for (const m of readFileSync(slots, "utf8").matchAll(/^\s*"([a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+)":/gm)) names.push(m[1]);
   for (const f of readdirSync(records)) {

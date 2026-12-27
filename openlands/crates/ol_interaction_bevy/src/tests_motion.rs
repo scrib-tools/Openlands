@@ -4,14 +4,14 @@
 use bevy_time::TimeUpdateStrategy;
 use bevy_transform::components::Transform;
 use glam::{Quat, Vec3};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction::data::{VerbData, Vocabulary, register_kinds};
-use sf_physics_bevy::Physics;
-use sf_physics_bevy::sf_physics::{BodyDesc, BodyId, Layer, ShapeRef};
-use sf_interaction::TagId;
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_world::WorldspaceId;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction::data::{VerbData, Vocabulary, register_kinds};
+use ol_physics_bevy::Physics;
+use ol_physics_bevy::ol_physics::{BodyDesc, BodyId, Layer, ShapeRef};
+use ol_interaction::TagId;
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_world::WorldspaceId;
 
 use super::*;
 
@@ -35,7 +35,7 @@ fn app() -> (App, Entity, BodyId) {
     v.add_verb("heave", VerbData::default());
     v.tags.insert("bent".into());
     rebuild_interaction_data(app.world_mut(), &db, &v);
-    let facts = sf_interaction::data::ObjectFacts { record: RecordId::new("yard/crank"), model: None, class: TagId::default() };
+    let facts = ol_interaction::data::ObjectFacts { record: RecordId::new("yard/crank"), model: None, class: TagId::default() };
     let mut data = app.world_mut().resource_mut::<InteractionData>();
     assert!(data.issues().is_empty(), "{:?}", data.issues());
     let Resolved::Data(def) = data.resolve(&facts, None) else { panic!("a def") };

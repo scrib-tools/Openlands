@@ -5,9 +5,9 @@ use std::collections::HashMap;
 use glam::DVec3;
 use mw_world::convert::{UNIT_METERS_F64, meters, world_pos};
 use mw_world::ids::{exterior, interior};
-use sf_ai::{ActorKey, DirectiveKind, DirectiveSource, Limit};
-use sf_records::RecordId;
-use sf_world::{Location, PlacementId};
+use ol_ai::{ActorKey, DirectiveKind, DirectiveSource, Limit};
+use ol_records::RecordId;
+use ol_world::{Location, PlacementId};
 use tes3::esp::{
     AiActivatePackage, AiEscortPackage, AiFollowPackage, AiPackage, AiTravelPackage,
     AiWanderPackage, FixedString,
@@ -99,7 +99,7 @@ fn engine(p: [f64; 3]) -> DVec3 {
 }
 
 /// Within f32 precision (`WorldPos` keeps an f32 offset in its partition).
-fn assert_at(loc: &Location, worldspace: &sf_world::WorldspaceId, mw: [f64; 3]) {
+fn assert_at(loc: &Location, worldspace: &ol_world::WorldspaceId, mw: [f64; 3]) {
     assert_eq!(&loc.worldspace, worldspace);
     let got = loc.pos.to_f64();
     assert!(got.abs_diff_eq(engine(mw), 1e-6), "{got} vs {}", engine(mw));

@@ -1,12 +1,12 @@
 //! How gameplay asks for an effect (feature `bevy`): one message type, so that a caller links no renderer and what it sends in a
-//! frame is answered in the order it was sent. `sf_fx_bevy` answers it.
+//! frame is answered in the order it was sent. `ol_fx_bevy` answers it.
 
 use std::sync::Arc;
 
 use bevy_ecs::prelude::*;
 use glam::{Quat, Vec3};
-use sf_coords::WorldPos;
-use sf_records::RecordId;
+use ol_coords::WorldPos;
+use ol_records::RecordId;
 
 use crate::EffectDef;
 

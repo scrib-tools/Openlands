@@ -1,4 +1,4 @@
-//! The player death cycle (`superfargoth/docs/specs/player-death.md`), the save-reload family: no
+//! The player death cycle (`openlands/docs/specs/player-death.md`), the save-reload family: no
 //! penalty, back to a save.
 //!
 //! - **Who.** A combatant with [`DeathCycle`] is the local player; the game puts it on the body it
@@ -25,14 +25,14 @@ use bevy_app::{App, Plugin, Update};
 use bevy_ecs::prelude::*;
 use bevy_enhanced_input::prelude::ContextActivity;
 use bevy_time::Time;
-use sf_action_bevy::PlayerControls;
-use sf_camera::ViewChoice;
-use sf_camera_bevy::PlayerCamera;
-use sf_combat_bevy::{CombatantDied, Combatant};
-use sf_save::{SaveMeta, SlotDir};
-use sf_save_bevy::{LoadDone, LoadRequest, SaveConfig, SaveGate, SaveSession, SaveStorage};
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_action_bevy::PlayerControls;
+use ol_camera::ViewChoice;
+use ol_camera_bevy::PlayerCamera;
+use ol_combat_bevy::{CombatantDied, Combatant};
+use ol_save::{SaveMeta, SlotDir};
+use ol_save_bevy::{LoadDone, LoadRequest, SaveConfig, SaveGate, SaveSession, SaveStorage};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
 
 mod screen;
 #[cfg(test)]
@@ -164,12 +164,12 @@ impl PlayerDeath {
 #[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct DeathSystems;
 
-/// The death cycle. Works with or without `SfSavePlugin` (no save: no first entry, nothing to
+/// The death cycle. Works with or without `OlSavePlugin` (no save: no first entry, nothing to
 /// refuse).
 #[derive(Default)]
-pub struct SfDeathPlugin;
+pub struct OlDeathPlugin;
 
-impl Plugin for SfDeathPlugin {
+impl Plugin for OlDeathPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<CombatantDied>()
             .add_message::<LoadMostRecent>()
@@ -220,7 +220,7 @@ fn die(
     if state.is_dead() {
         return;
     }
-    log::info!("sf_death_bevy: the player died ({body})");
+    log::info!("ol_death_bevy: the player died ({body})");
     commands.entity(body).insert((Dead, ContextActivity::<PlayerControls>::INACTIVE));
     let camera = cameras.iter_mut().find(|(_, c)| c.follow == body).map(|(e, mut c)| {
         let was = c.view();
@@ -304,7 +304,7 @@ fn revive(
     if !alive {
         return;
     }
-    log::info!("sf_death_bevy: the player is back ({body})");
+    log::info!("ol_death_bevy: the player is back ({body})");
     // `try_`: a healed corpse may be despawned by the game's respawn in this same frame.
     if let Ok(mut e) = commands.get_entity(body) {
         e.try_remove::<Dead>().try_insert(ContextActivity::<PlayerControls>::ACTIVE);

@@ -1,13 +1,13 @@
 //! Message boxes and toasts on screen (ui-text.md "Notifications").
 //!
-//! - [`MessageBoxes`] wraps `sf_ui::MessageBoxQueue`. The front box is drawn
+//! - [`MessageBoxes`] wraps `ol_ui::MessageBoxQueue`. The front box is drawn
 //!   as a modal: a full-screen backdrop that is the root of the
 //!   [`MessageBoxConfig::screen`] screen, pushed on the Modal layer while a
 //!   box is up (when the registry has that screen), so input routes to it
 //!   and focus stays on its buttons. A button's `Activate` (click, Enter,
 //!   gamepad confirm) or Back (its cancel button) answers it as a
 //!   [`MessageBoxAnswer`] message.
-//! - [`Toasts`] wraps `sf_ui::ToastQueue`, ticked on real time (it keeps
+//! - [`Toasts`] wraps `ol_ui::ToastQueue`, ticked on real time (it keeps
 //!   counting while the game is paused) and drawn in one `#sf-toasts`
 //!   column on the Notification layer, oldest first; opacity follows the
 //!   fades (none with the reduce-motion setting). In play the column stands
@@ -28,7 +28,7 @@ use bevy_time::{Real, Time};
 use bevy_ui::prelude::*;
 use bevy_ui::LayoutConfig;
 use bevy_ui_widgets::{Activate, Button};
-use sf_ui::{
+use ol_ui::{
     MessageBox, MessageBoxChoice, MessageBoxId, MessageBoxQueue, RunStyle, ScreenId, Toast, ToastConfig,
     ToastId, ToastQueue,
 };

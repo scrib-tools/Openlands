@@ -1,5 +1,5 @@
 // Morrowind groundcover: species, rule table and the land textures that feed each rule channel (slice GC-2b2;
-// spec `bevyrrowind/docs/specs/groundcover-adapter.md` "First species set"; core types `sf_groundcover`).
+// spec `scrib/docs/specs/groundcover-adapter.md` "First species set"; core types `ol_groundcover`).
 // Read by `mw_world::groundcover`. Units: metres, degrees, instances per m². Every density, footprint, range,
 // slope and weight is a `Guess`, to be set by the owner's look loop on the test scenes, not copied from a mod.
 //
@@ -243,7 +243,7 @@
             range: Near,
         ),
         // Procedural blades under the vanilla clumps (slices GC-3a2c, GC-3e2a): one blade species per grass channel,
-        // each with the blade style of its region below, drawn by `sf_groundcover_bevy::blades` only while
+        // each with the blade style of its region below, drawn by `ol_groundcover_bevy::blades` only while
         // `groundcover.blades.enabled` is on (off by default). Footprints stay under the blade spacing at 150 / m²
         // (1 / sqrt(150) = 0.082 m) so they never cap the density; slope and water limits as the region's clumps.
         // Densities are blades per m² at rule weight 1; past 10 m the crate halves the count and widens the rest.

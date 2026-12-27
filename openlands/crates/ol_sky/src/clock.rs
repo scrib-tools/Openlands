@@ -1,9 +1,9 @@
 //! Calendar and the sky's view of the game clock.
 
 use serde::{Deserialize, Serialize};
-use sf_calendar::CalendarView;
-use sf_ids::GameInstant;
-use sf_ids::clock::day_ms;
+use ol_calendar::CalendarView;
+use ol_ids::GameInstant;
+use ol_ids::clock::day_ms;
 
 /// Length of a day and a year, in game time. Games pick their own; the
 /// defaults are Earth's.
@@ -38,7 +38,7 @@ impl From<&CalendarView> for Calendar {
 }
 
 impl Calendar {
-    /// Game milliseconds in one day (`sf_ids::clock::day_ms`): the day the game clock's views use.
+    /// Game milliseconds in one day (`ol_ids::clock::day_ms`): the day the game clock's views use.
     pub fn day_ms(&self) -> u64 {
         day_ms(self.hours_per_day)
     }
@@ -47,7 +47,7 @@ impl Calendar {
 /// The sky's view of game time: a continuous count of days since the world's epoch.
 ///
 /// `days.fract()` is the time of day (0 = midnight, 0.5 = noon); the integer part counts days.
-/// Not a clock: the one game clock is `sf_ids::GameClock` (clock.md), and the sky builds this
+/// Not a clock: the one game clock is `ol_ids::GameClock` (clock.md), and the sky builds this
 /// view from its instant each frame ([`SkyClock::from_instant`]), exact to the millisecond.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]

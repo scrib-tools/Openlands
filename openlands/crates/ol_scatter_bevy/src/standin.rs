@@ -12,10 +12,10 @@ use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
 use bevy_mesh::{Indices, Mesh, Mesh3d, PrimitiveTopology};
 use bevy_pbr::{MeshMaterial3d, StandardMaterial};
-use sf_vfs::VfsPath;
-use sf_world::IndexedPlacement;
-use sf_world_bevy::{PlacementSpawner, SpawnCx, StaticGpuCulling, shared_range};
-use sf_worldgen::standin::{StandinLook, StandinMesh, mesh};
+use ol_vfs::VfsPath;
+use ol_world::IndexedPlacement;
+use ol_world_bevy::{PlacementSpawner, SpawnCx, StaticGpuCulling, shared_range};
+use ol_worldgen::standin::{StandinLook, StandinMesh, mesh};
 
 use crate::batch::{self, Plant};
 use crate::{ScatterLayer, ScatterView};

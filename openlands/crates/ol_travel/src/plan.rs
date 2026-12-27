@@ -1,6 +1,6 @@
 //! Instant travel: a ride skipped at boarding (travel.md "Instant travel", steps 3-5 and 7).
 
-use sf_ids::{ActorKey, GameInstant, PlayerId};
+use ol_ids::{ActorKey, GameInstant, PlayerId};
 
 use crate::book::{Quote, QuoteCtx, TravelBook};
 use crate::model::{Passenger, Pose, RideId};

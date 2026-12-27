@@ -2,14 +2,14 @@
 //! allocation-free per call.
 //!
 //! - [`DetectionRules::concealment`]: how hidden a target is from one observer right now, larger is
-//!   better hidden, 0..~200. `sf_ai` runs the detection model on it (ai.md "Models": Meter gain ×
+//!   better hidden, 0..~200. `ol_ai` runs the detection model on it (ai.md "Models": Meter gain ×
 //!   [`visibility_from_concealment`], or Classic's one roll against it); crime never reads light
-//!   itself, it gets `sf_ai`'s [`VisibilityFactors`] (light after the observer's `darkness`).
+//!   itself, it gets `ol_ai`'s [`VisibilityFactors`] (light after the observer's `darkness`).
 //! - [`DetectIn`]: the observer and target views, distance, facing angle and factors. The views carry
-//!   stats only; the observer's duty, drink, sleep and mood are its `sf_ai` `PerceptionProfile` /
+//!   stats only; the observer's duty, drink, sleep and mood are its `ol_ai` `PerceptionProfile` /
 //!   `PerceptionStates` (`AI0g`), which scale sight and hearing there, never here.
-//! - [`StealthState`]: the target's sneak flag and speed class, plain data `sf_crime_bevy` builds
-//!   from `sf_action`'s `Sneak` mode and the mover.
+//! - [`StealthState`]: the target's sneak flag and speed class, plain data `ol_crime_bevy` builds
+//!   from `ol_action`'s `Sneak` mode and the mover.
 //! - [`StandardDetection`]: the framework's modern default (Skyrim / AC Shadows: light, stance,
 //!   speed; facing as in TLOU and Hitman). Additive points:
 //!
@@ -20,7 +20,7 @@
 //!   straight behind. With the defaults an upright, still target in front has concealment
 //!   `100 × (1 − light)`, so its visibility is its light: exactly the light-only sight it replaces
 //!   (the light-only visibility sight used before `LW4b1`). Distance, size, noise, disguise and `factors.modifiers`
-//!   are ignored: distance is `sf_ai`'s `f_dist`, and the modifiers' stat ids (a sneak skill, a magic
+//!   are ignored: distance is `ol_ai`'s `f_dist`, and the modifiers' stat ids (a sneak skill, a magic
 //!   effect) are the game's, read only by the game's own rules.
 //!
 //! **Bad input** (stated rule): a non-finite `light` reads as 1 (full light), `light` clamps to
@@ -32,7 +32,7 @@
 use std::f32::consts::{FRAC_PI_4, PI};
 
 use serde::{Deserialize, Serialize};
-use sf_ai::{Stance, StatId, VisibilityFactors};
+use ol_ai::{Stance, StatId, VisibilityFactors};
 
 /// Stats per [`StatView`] (a capacity: the few stats a game's rules read for one character).
 // tunables: const (capacity: inline stat slots per view, not a quality/cost trade)
@@ -42,7 +42,7 @@ pub const STAT_VIEW_CAPACITY: usize = 8;
 // tunables: const (maths: the scale of the concealment-to-visibility map, fixed by ai.md and SightCheck::visibility)
 const CONCEALMENT_SCALE: f32 = 100.0;
 
-/// How fast a target moves, as the eye classes it (plain data; `sf_crime_bevy` maps the gait and
+/// How fast a target moves, as the eye classes it (plain data; `ol_crime_bevy` maps the gait and
 /// the mover's speed onto it).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Speed {
@@ -53,7 +53,7 @@ pub enum Speed {
     Sprint,
 }
 
-/// A target's stealth state (crime.md: built read-only by `sf_crime_bevy` from `sf_action`'s
+/// A target's stealth state (crime.md: built read-only by `ol_crime_bevy` from `ol_action`'s
 /// `Sneak` mode and the character's movement; this crate never moves a character).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct StealthState {
@@ -104,7 +104,7 @@ pub struct TargetView {
     pub stealth: StealthState,
 }
 
-/// The observer as the rules see it: stats only (its duty, drink, sleep and mood are `sf_ai`'s
+/// The observer as the rules see it: stats only (its duty, drink, sleep and mood are `ol_ai`'s
 /// perception profile and states, never crime's).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct ObserverView {
@@ -120,7 +120,7 @@ pub struct DetectIn {
     pub distance_m: f32,
     /// Angle between the observer's facing and the target, radians (0 = in front, π = behind).
     pub angle_rad: f32,
-    /// What the observer sees of the target this check (`sf_ai`: light, stance, speed, ...).
+    /// What the observer sees of the target this check (`ol_ai`: light, stance, speed, ...).
     pub factors: VisibilityFactors,
 }
 
@@ -132,7 +132,7 @@ pub trait DetectionRules: Send + Sync {
 }
 
 /// Sight visibility from concealment: `clamp(1 - c / 100, 0, 1)` (ai.md "Sight gain",
-/// `sf_ai::SightCheck::visibility`). A `NaN` reads as fully visible.
+/// `ol_ai::SightCheck::visibility`). A `NaN` reads as fully visible.
 #[must_use]
 pub fn visibility_from_concealment(c: f32) -> f32 {
     if c.is_nan() {
@@ -141,7 +141,7 @@ pub fn visibility_from_concealment(c: f32) -> f32 {
     (1.0 - c / CONCEALMENT_SCALE).clamp(0.0, 1.0)
 }
 
-/// [`StandardDetection`] tunables (`crime.stealth.*`, bound in `sf_crime_bevy`; crime.md "Stealth and
+/// [`StandardDetection`] tunables (`crime.stealth.*`, bound in `ol_crime_bevy`; crime.md "Stealth and
 /// detection"). Concealment is in points (0..~200, 100 = invisible to the Meter model).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct StandardDetectionConfig {
@@ -170,25 +170,25 @@ pub struct StandardDetectionConfig {
 impl Default for StandardDetectionConfig {
     fn default() -> Self {
         Self {
-            // tunables: const (bound from crime.stealth.light_concealment in sf_crime_bevy; 100 keeps an upright still target's visibility = its light, the AI8d2 light-only sight)
+            // tunables: const (bound from crime.stealth.light_concealment in ol_crime_bevy; 100 keeps an upright still target's visibility = its light, the AI8d2 light-only sight)
             light_concealment: 100.0,
-            // tunables: const (bound from crime.stealth.light_near_m in sf_crime_bevy; Guess: across a counter a face is known by one candle)
+            // tunables: const (bound from crime.stealth.light_near_m in ol_crime_bevy; Guess: across a counter a face is known by one candle)
             light_near_m: 3.0,
-            // tunables: const (bound from crime.stealth.crouched_concealment in sf_crime_bevy; Guess: Skyrim/AC crouch hides about a third of a lit target)
+            // tunables: const (bound from crime.stealth.crouched_concealment in ol_crime_bevy; Guess: Skyrim/AC crouch hides about a third of a lit target)
             crouched_concealment: 30.0,
-            // tunables: const (bound from crime.stealth.prone_concealment in sf_crime_bevy; Guess: prone hides more than crouched, MGS/AC)
+            // tunables: const (bound from crime.stealth.prone_concealment in ol_crime_bevy; Guess: prone hides more than crouched, MGS/AC)
             prone_concealment: 50.0,
-            // tunables: const (bound from crime.stealth.speed_free_mps in sf_crime_bevy; Guess: a sneak walk reveals nothing)
+            // tunables: const (bound from crime.stealth.speed_free_mps in ol_crime_bevy; Guess: a sneak walk reveals nothing)
             speed_free_mps: 1.5,
-            // tunables: const (bound from crime.stealth.speed_reveal_per_mps in sf_crime_bevy; Guess: a 4 m/s run loses 25 points)
+            // tunables: const (bound from crime.stealth.speed_reveal_per_mps in ol_crime_bevy; Guess: a 4 m/s run loses 25 points)
             speed_reveal_per_mps: 10.0,
-            // tunables: const (bound from crime.stealth.speed_reveal_max in sf_crime_bevy; Guess: a sprint cancels crouch and most darkness)
+            // tunables: const (bound from crime.stealth.speed_reveal_max in ol_crime_bevy; Guess: a sprint cancels crouch and most darkness)
             speed_reveal_max: 60.0,
-            // tunables: const (bound from crime.stealth.facing_front_rad in sf_crime_bevy; Guess: 45 degrees, inside the central sight cone)
+            // tunables: const (bound from crime.stealth.facing_front_rad in ol_crime_bevy; Guess: 45 degrees, inside the central sight cone)
             facing_front_rad: FRAC_PI_4,
-            // tunables: const (bound from crime.stealth.behind_concealment in sf_crime_bevy; Guess: behind hides less than darkness, more than crouch)
+            // tunables: const (bound from crime.stealth.behind_concealment in ol_crime_bevy; Guess: behind hides less than darkness, more than crouch)
             behind_concealment: 40.0,
-            // tunables: const (bound from crime.stealth.max_concealment in sf_crime_bevy; crime.md range 0..~200)
+            // tunables: const (bound from crime.stealth.max_concealment in ol_crime_bevy; crime.md range 0..~200)
             max_concealment: 200.0,
         }
     }

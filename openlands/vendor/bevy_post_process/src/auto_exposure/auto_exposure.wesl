@@ -1,4 +1,4 @@
-// superfargoth patch (bevyengine/bevy#26211): the file as of the PR head `e69d2bd7`
+// openlands patch (bevyengine/bevy#26211): the file as of the PR head `e69d2bd7`
 // (with #26210 and the `correction_range` work merged before it); own hunks are marked `(own: ...)`.
 
 //! Auto exposure
@@ -54,7 +54,7 @@ struct AutoExposure {
     camera_ev100: f32,
     /// Real time since the previous frame, in seconds.
     delta_time: f32,
-    // superfargoth patch (own: anchored adaptation)
+    // openlands patch (own: anchored adaptation)
     /// Nonzero when the adaptation is anchored; the fields after it are the anchor's.
     anchored: u32,
     expected_ev100: f32,
@@ -81,7 +81,7 @@ struct AutoExposureState {
     /// Zero until the first fully drawn frame with luminance above the bottom of the metering
     /// range sets `ev100` to its target.
     initialized: u32,
-    // superfargoth patch (own: anchored adaptation)
+    // openlands patch (own: anchored adaptation)
     /// The metered average of the last frame, in EV100.
     metered_ev100: f32,
 }
@@ -144,7 +144,7 @@ fn metering_weight(coords: vec2<f32>) -> u32 {
     return u32(mask * 16.0);
 }
 
-// superfargoth patch (own: anchored adaptation)
+// openlands patch (own: anchored adaptation)
 /// The target around the camera's exposure: it follows a part of the departure of the metered
 /// average from the expected one, the near share up to the knee and the far share beyond it.
 fn anchored_ev100(metered_ev100: f32) -> f32 {
@@ -251,7 +251,7 @@ fn compute_average() {
     // The target exposure stores the average luminance at 2^compensation:
     // log2(L) - ev100 - log2(1.2) = compensation.
     var target_ev100 = avg_ev100 - EV100_OF_LOG2_LUMINANCE - LOG2_EXPOSURE_SCALE - compensation;
-    // superfargoth patch (own: anchored adaptation)
+    // openlands patch (own: anchored adaptation)
     if settings.anchored != 0u {
         target_ev100 = anchored_ev100(avg_ev100);
     }
@@ -275,7 +275,7 @@ fn compute_average() {
         settings.camera_ev100 - settings.correction_min,
     );
     state.ev100 = ev100;
-    // superfargoth patch (own: anchored adaptation)
+    // openlands patch (own: anchored adaptation)
     state.metered_ev100 = avg_ev100;
     if metered && settings.pipelines_ready != 0u {
         state.initialized = 1u;

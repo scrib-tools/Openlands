@@ -1,9 +1,9 @@
 //! LF-3: a `Do` window from its edge to its end: the directive carries the choice, chooses again when it is over, rests
 //! what failed, falls back to a stay, ends with the window, and comes back from a save. Made-up names only.
 
-use sf_calendar::{Calendar, CalendarView};
-use sf_ids::GameInstant;
-use sf_records::RecordId;
+use ol_calendar::{Calendar, CalendarView};
+use ol_ids::GameInstant;
+use ol_records::RecordId;
 
 use crate::schedule::resolve;
 use crate::tests_place::{World, at, id, kinds_of, spot};
@@ -276,16 +276,16 @@ fn a_loaded_actor_goes_on_and_decides_the_same() {
 fn out_of_view_it_is_its_stay_and_keeps_its_choice() {
     struct Nowhere;
     impl LogicalEnv for Nowhere {
-        fn route(&self, _: ActorKey, _: &sf_world::Location, _: &sf_world::Location) -> Option<RouteRef> {
+        fn route(&self, _: ActorKey, _: &ol_world::Location, _: &ol_world::Location) -> Option<RouteRef> {
             None
         }
-        fn point_on(&self, _: ActorKey, route: &RouteRef, _: f32) -> sf_world::Location {
+        fn point_on(&self, _: ActorKey, route: &RouteRef, _: f32) -> ol_world::Location {
             route.to.clone()
         }
-        fn placement(&self, _: sf_world::PlacementId) -> Option<sf_world::Location> {
+        fn placement(&self, _: ol_world::PlacementId) -> Option<ol_world::Location> {
             None
         }
-        fn actor_position(&self, _: ActorKey, _: GameInstant) -> Option<sf_world::Location> {
+        fn actor_position(&self, _: ActorKey, _: GameInstant) -> Option<ol_world::Location> {
             None
         }
     }

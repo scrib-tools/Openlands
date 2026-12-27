@@ -1,13 +1,13 @@
-//! Terrain layer companions (T5, `superfargoth/docs/specs/textures.md` §9; textures-adapter.md
+//! Terrain layer companions (T5, `openlands/docs/specs/textures.md` §9; textures-adapter.md
 //! §7-8): an `LTEX` texture's normal map and ARM come from the same pack companions statics use,
 //! found by the cook's own lookups ([`normal_companion`], [`orm_companion`]) and read with the
 //! profile of the companion's own VFS source. [`Convert`] turns each into `TerrainLayer`'s
 //! canonical layout (normal +Y up; ARM = R occlusion, G roughness) in `LayerSource::decode`, so
-//! `sf_terrain` names no pack.
+//! `ol_terrain` names no pack.
 
-use sf_terrain::bake::LayerFile;
-use sf_texture::{ChannelMap, PackRole, Role, canonical, specular_to_orm};
-use sf_vfs::{SourceIndex, Vfs, VfsPath};
+use ol_terrain::bake::LayerFile;
+use ol_texture::{ChannelMap, PackRole, Role, canonical, specular_to_orm};
+use ol_vfs::{SourceIndex, Vfs, VfsPath};
 
 use crate::cook::{normal_companion, orm_companion};
 use crate::delight::stem;

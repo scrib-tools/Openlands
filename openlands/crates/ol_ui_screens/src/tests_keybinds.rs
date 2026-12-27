@@ -1,8 +1,8 @@
 //! The key bindings screen: its groups, its words, the "reset all" question, the list at the smallest window; and the last row of
 //! an options page there.
 
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_ui::{ActionDef, ActionRef, Device};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_ui::{ActionDef, ActionRef, Device};
 
 use super::*;
 use crate::keybinds::KEYBINDS_PAGE;
@@ -16,7 +16,7 @@ fn grouped(ui: &mut Ui, record: &str) {
         keymap.register(ActionDef::button(context, name, [])).unwrap();
     }
     let mut db = RecordDb::new();
-    sf_ui::register_kinds(&mut db).unwrap();
+    ol_ui::register_kinds(&mut db).unwrap();
     let source = db.add_source("cats", &[]);
     let outcome = apply_record_file(&mut db, source, record, RecordFormat::Ron).unwrap();
     assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
@@ -63,7 +63,7 @@ fn keybinds_stand_in_the_groups_of_the_record() {
 fn keybinds_mark_a_shared_input_and_name_a_needed_one() {
     let mut ui = Ui::new();
     let root = open_keybinds(&mut ui);
-    let (confirm, back) = (sf_ui_bevy::UiAction::Confirm.id(), sf_ui_bevy::UiAction::Back.id());
+    let (confirm, back) = (ol_ui_bevy::UiAction::Confirm.id(), ol_ui_bevy::UiAction::Back.id());
     let name = |ui: &Ui, action: &ActionRef| {
         let row = ui.world().get::<KeybindsParts>(root).unwrap().row(action).unwrap();
         ui.text_of(with_class(ui, row, "sf-keybinds-label")[0])
@@ -79,7 +79,7 @@ fn keybinds_mark_a_shared_input_and_name_a_needed_one() {
     ui.tap(GamepadButton::West);
     let status = with_class(&ui, root, "sf-keybinds-status")[0];
     assert_eq!(ui.text_of(status), "Nav up needs at least one key or button.");
-    assert_eq!(ui.world().resource::<UiKeymap>().0.bound(&sf_ui_bevy::UiAction::NavUp.id(), Device::Gamepad), ["pad:DPadUp"]);
+    assert_eq!(ui.world().resource::<UiKeymap>().0.bound(&ol_ui_bevy::UiAction::NavUp.id(), Device::Gamepad), ["pad:DPadUp"]);
 }
 
 /// "Reset all" asks, with No in focus; No and Back leave every key as it is, Yes sets them back; with nothing changed it asks nothing.

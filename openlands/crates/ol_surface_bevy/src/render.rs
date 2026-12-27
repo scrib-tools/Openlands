@@ -2,7 +2,7 @@
 //! `bevy_pbr` patch "SW" (`bevy_pbr::SurfaceWeatherView`, mesh-view bindings 43-53, 57 and 58). Each frame
 //! the cameras marked [`SurfaceWeatherCamera`] get the component on their render-world view
 //! (once the textures are on the GPU); views that lost the mark lose it, and with it the
-//! `SURFACE_WEATHER` shader def (interiors pay nothing). Same shape as `sf_gi_bevy`'s
+//! `SURFACE_WEATHER` shader def (interiors pay nothing). Same shape as `ol_gi_bevy`'s
 //! `GiProbeVolumeView`. The shelter binding (45) holds the exposure pack (`crate::exposure`,
 //! SW-5), not the raw depth map; while the pack holds no map the uniform says "no shelter".
 //! The canopy binding (49) holds the far level's pack (SW-5e), with its own validity.

@@ -63,7 +63,7 @@ fn slots_wrap_on_whole_cycles_and_clamp() {
     assert_eq!((flow.y, flow.z, flow.w), (s.cycle_s, s.advect_scale, s.phase_noise));
     assert_eq!((flow2.y, flow2.z, flow2.w, flow3.x), (s.normal_gain, s.foam_start_mps, s.foam_full_mps, s.foam));
     assert_eq!((flow3.y, flow3.z), (1.0, 1.0), "the join fade and the rivers' own ripples are on by default");
-    assert!((flow3.w - s.ripple_slope * sf_water::flow_normals::FLOW_SLOPE_SIGMAS).abs() < 1e-6);
+    assert!((flow3.w - s.ripple_slope * ol_water::flow_normals::FLOW_SLOPE_SIGMAS).abs() < 1e-6);
     // The broad layer is drawn out along the river, the fine one across it.
     assert!((flow4.x / flow4.y - s.streak).abs() < 1e-4 && (flow4.w / flow4.z - s.streak).abs() < 1e-4, "{flow4}");
     assert!((flow4.w / flow4.x - s.fine_ratio).abs() < 1e-4 && (flow4.x * s.ripple_tile_m - 1.0).abs() < 1e-5);
@@ -166,7 +166,7 @@ fn flow_attribute_only_on_the_mesh_path() {
     let (v, f) = defs(&clipmap);
     // The clipmap gets the refractive layer of every water draw (BG-279, 10ba7a3f) and the map's flow look
     // (J5), and the water's own widening of highlights (GLIT-1); no mesh-body def.
-    assert!(v.is_empty() && f == [ShaderDefVal::from(WATER_MAP_FLOW_DEF), ShaderDefVal::from(sf_render_order_bevy::REFRACTIVE_DEF), ShaderDefVal::from(crate::material::OWN_SPECULAR_AA_DEF)], "{v:?} {f:?}");
+    assert!(v.is_empty() && f == [ShaderDefVal::from(WATER_MAP_FLOW_DEF), ShaderDefVal::from(ol_render_order_bevy::REFRACTIVE_DEF), ShaderDefVal::from(crate::material::OWN_SPECULAR_AA_DEF)], "{v:?} {f:?}");
     // Both paths keep the water's double-sided, depth-writing draw.
     assert!(river.primitive.cull_mode.is_none() && clipmap.primitive.cull_mode.is_none());
 }
@@ -215,7 +215,7 @@ fn riverness_attribute_only_on_meshes_that_carry_it() {
     specialize_water(&mut clipmap, &both, false);
     assert_eq!(clipmap.vertex.buffers, before, "the clipmap's layout changed");
     let (v, f) = defs(&clipmap);
-    assert!(v.is_empty() && f == [ShaderDefVal::from(WATER_MAP_FLOW_DEF), ShaderDefVal::from(sf_render_order_bevy::REFRACTIVE_DEF), ShaderDefVal::from(crate::material::OWN_SPECULAR_AA_DEF)], "{v:?} {f:?}");
+    assert!(v.is_empty() && f == [ShaderDefVal::from(WATER_MAP_FLOW_DEF), ShaderDefVal::from(ol_render_order_bevy::REFRACTIVE_DEF), ShaderDefVal::from(crate::material::OWN_SPECULAR_AA_DEF)], "{v:?} {f:?}");
 }
 
 /// FL-2: the ribbon coordinates (`UV_0`) reach the shader only on a flowing mesh body that carries them.

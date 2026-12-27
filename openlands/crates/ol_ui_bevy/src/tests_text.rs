@@ -19,8 +19,8 @@ use bevy::ui::UiPlugin;
 use bevy_input_focus::InputFocus;
 use bevy_ui::InteractionDisabled;
 use bevy_ui_widgets::Activate;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_ui::{
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_ui::{
     Align, Block, DocPos, Fragment, ImageRef, PageView, Paragraph, RichDoc, RunStyle, UiRegistry,
     register_kinds,
 };
@@ -749,7 +749,7 @@ fn message_app() -> App {
     ui_app_with(1.0, |app| {
         app.add_plugins((
             bevy_enhanced_input::prelude::EnhancedInputPlugin,
-            SfUiPlugin,
+            OlUiPlugin,
         ))
         .insert_resource(UiRegistryRes(UiRegistry::build(&db).0))
         .init_resource::<Answers>()
@@ -817,7 +817,7 @@ fn message_box_choice_flow() {
     app.update();
     assert_eq!(
         app.world().resource::<Answers>().0,
-        [MessageBoxAnswer(sf_ui::MessageBoxChoice {
+        [MessageBoxAnswer(ol_ui::MessageBoxChoice {
             id: a,
             index: 1
         })]
@@ -852,7 +852,7 @@ fn message_box_choice_flow() {
     app.update();
     assert_eq!(
         app.world().resource::<Answers>().0[1],
-        MessageBoxAnswer(sf_ui::MessageBoxChoice { id: b, index: 0 })
+        MessageBoxAnswer(ol_ui::MessageBoxChoice { id: b, index: 0 })
     );
     assert!(
         !app.world()
@@ -917,7 +917,7 @@ fn toast_views(app: &mut App) -> Vec<(String, f32)> {
 #[test]
 fn toast_queue_timing() {
     let mut app = ui_app(1.0);
-    let config = sf_ui::ToastConfig {
+    let config = ol_ui::ToastConfig {
         base: 1.0,
         per_char: 0.0,
         min: 1.0,
@@ -980,7 +980,7 @@ fn toast_queue_timing() {
 #[test]
 fn a_line_fades_in_the_colour_a_sheet_gives_it() {
     let mut app = ui_app(1.0);
-    let config = sf_ui::ToastConfig { base: 1.0, per_char: 0.0, min: 1.0, max: 1.0, fade_in: 0.4, fade_out: 0.4, ..default() };
+    let config = ol_ui::ToastConfig { base: 1.0, per_char: 0.0, min: 1.0, max: 1.0, fade_in: 0.4, fade_out: 0.4, ..default() };
     app.insert_resource(Toasts::new(config));
     app.world_mut().resource_mut::<Toasts>().push("Taken");
     // Frames are 0.1 s of real time.
@@ -1027,7 +1027,7 @@ fn glyphs_and_boxes(app: &App, text: Entity) -> (usize, usize) {
     (ids.len(), ids.iter().filter(|id| **id == 0).count())
 }
 
-/// The font the framework ships for signs a theme's font lacks (`sf_ui_css::FALLBACK_FONT_DIR`).
+/// The font the framework ships for signs a theme's font lacks (`ol_ui_css::FALLBACK_FONT_DIR`).
 fn shipped_fallback() -> Font {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),

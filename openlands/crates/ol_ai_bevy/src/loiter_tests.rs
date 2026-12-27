@@ -7,9 +7,9 @@
 #![allow(clippy::float_cmp)]
 
 use glam::Vec3;
-use sf_ai::{ConcernObject, PerceptTarget};
-use sf_coords::WorldPos;
-use sf_ids::{ActorKey, PlayerKey};
+use ol_ai::{ConcernObject, PerceptTarget};
+use ol_coords::WorldPos;
+use ol_ids::{ActorKey, PlayerKey};
 
 use super::*;
 use crate::loiter::{actor_key, step};
@@ -99,13 +99,13 @@ fn the_step_skips_own_unowned_and_far_places_and_keeps_the_owner_clock() {
     let c2 = step(Some(c), me, at, &[p(0.5, Some(ActorKey(7)), None), p(2.5, None, Some(9))], 3.0, 6).unwrap();
     assert_eq!(c2, c);
     // Due exactly at the threshold (ticks x tick_s >= after_s).
-    assert!(!c.due(sf_ai::PerceptClock::new(8, 0.25), 1.0));
-    assert!(c.due(sf_ai::PerceptClock::new(9, 0.25), 1.0));
+    assert!(!c.due(ol_ai::PerceptClock::new(8, 0.25), 1.0));
+    assert!(c.due(ol_ai::PerceptClock::new(9, 0.25), 1.0));
 }
 
 #[test]
 fn the_loiter_tunables_bind_from_the_store() {
-    use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+    use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
     let mut app = App::new();
     app.add_plugins((bevy::MinimalPlugins, TunablesPlugin));
     app.init_resource::<Walls>();

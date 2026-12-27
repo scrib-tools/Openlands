@@ -7,7 +7,7 @@
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
 use bevy_enhanced_input::prelude::*;
-use sf_ui::{ActionDef, ActionRef, Keymap, Layer};
+use ol_ui::{ActionDef, ActionRef, Keymap, Layer};
 
 use crate::actions::UiKeymap;
 use crate::keybinds::UiRebinder;

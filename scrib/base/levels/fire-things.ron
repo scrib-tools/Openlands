@@ -1,7 +1,7 @@
-// Synthetic test level (docs/specs/test-levels.md): fire on things that can be used (superfargoth fire-and-things.md; visual check
+// Synthetic test level (docs/specs/test-levels.md): fire on things that can be used (openlands fire-and-things.md; visual check
 // IN-FIRE). Meters, y up, x east, z south; spawn yaw in degrees, 0 faces -z. What each does: `records/fire_things.ron`, named by
 // `interact`; what fire and water do to it: its `tags` and `records/world_reacts.ron`. The lamp on the ground stands beside crate 5.
-// Open with `bevyrrowind scene level-fire-things`.
+// Open with `scrib scene level-fire-things`.
 (
     name: "fire-things",
     description: "24 m floor; four wooden crates in a row 6 m ahead, a fire pit on the left, two lamps on posts on the right, and apart from all a lamp on the ground beside a crate",

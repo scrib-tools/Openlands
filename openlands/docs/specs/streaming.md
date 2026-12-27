@@ -1,15 +1,15 @@
 # World streaming: worldspaces, door links, rings, budgets
 
-Status: agreed (2026-10-11); `sf_world` core, its `world.*` bake steps,
-and `sf_world_bevy` implemented (2026-10-11)
-Crates: `sf_world` (new, Bevy-free: records, index, scheduler),
-`sf_world_bevy` (new: plugin, spawning, big_space glue)
+Status: agreed (2026-10-11); `ol_world` core, its `world.*` bake steps,
+and `ol_world_bevy` implemented (2026-10-11)
+Crates: `ol_world` (new, Bevy-free: records, index, scheduler),
+`ol_world_bevy` (new: plugin, spawning, big_space glue)
 
 <!-- agent-summary -->
-> **Agent summary (2026-10-26).** Status: agreed and implemented (2026-10-11); ROADMAP 1.1 (stability) and 1.9 (streaming and culling levers) open. Built: `sf_world` core with `world.*` bake steps, `sf_world_bevy` plugin; `Scheduler::reload_resident` for save load.
-> Crates / key types: `sf_world` (Bevy-free: records, index, `Scheduler`), `sf_world_bevy` (spawning, big_space glue); `Level::Active`, `covers`.
+> **Agent summary (2026-10-26).** Status: agreed and implemented (2026-10-11); ROADMAP 1.1 (stability) and 1.9 (streaming and culling levers) open. Built: `ol_world` core with `world.*` bake steps, `ol_world_bevy` plugin; `Scheduler::reload_resident` for save load.
+> Crates / key types: `ol_world` (Bevy-free: records, index, `Scheduler`), `ol_world_bevy` (spawning, big_space glue); `Level::Active`, `covers`.
 > Decisions: worldspaces with door links ("Worldspaces at runtime"); rings decide residency, `VisibilityRange` decides LOD drawn ("Rings"); ring radii scale with quality preset; no colliders outside R0; actors simulate only where cells are Active ("Decided").
-> Read next: "Rings" and "Scheduler and budgets" for tuning; "Interfaces" for `sf_world_bevy` API; "Spikes" for measurements.
+> Read next: "Rings" and "Scheduler and budgets" for tuning; "Interfaces" for `ol_world_bevy` API; "Spikes" for measurements.
 <!-- /agent-summary -->
 
 ## Goal
@@ -59,7 +59,7 @@ Prior art checked during implementation (2026-10-11):
 
 ## Data model
 
-**Records** (`sf_records` kinds registered by `sf_world`; adapters define
+**Records** (`ol_records` kinds registered by `ol_world`; adapters define
 them, mods patch them like any other record):
 
 ```rust
@@ -68,7 +68,7 @@ pub struct Worldspace {
     pub partition: Partition,         // Grid { shift: -1 } = 128 m cells (default; showcase-calibrated, per-worldspace, `Guess`) | Single (load whole)
     pub rings: Option<RingOverrides>, // per-worldspace radius tweaks
     pub has_terrain: bool,            // terrain.md
-    pub sea_level: Option<f32>,       // until sf_water bodies replace it (M6)
+    pub sea_level: Option<f32>,       // until ol_water bodies replace it (M6)
     pub environment: Option<RecordRef>, // ambient / fog / sky preset (None: game default); blended across links in M8
 }
 
@@ -91,9 +91,9 @@ frame scale is ignored, portals are rigid). Door prefetch measures to
 even for point links.
 
 `WorldspaceId(RecordId)` and `Location { worldspace, pos: WorldPos }` live
-in `sf_world` (not `sf_coords`): they name a record kind this crate owns.
+in `ol_world` (not `ol_coords`): they name a record kind this crate owns.
 Kind names are namespaced: `sf.worldspace`, `sf.door_link`,
-`sf.placement_group` (`sf_world::register_kinds`).
+`sf.placement_group` (`ol_world::register_kinds`).
 
 **Placements** are what streaming spawns. They aren't records, because
 each adapter expresses them in its own records:
@@ -141,7 +141,7 @@ Moved references need no special handling: adapters deliver placements at
 their final position, and the index assigns cells by position, not by
 source region.
 
-**Runtime overlay** (`PlacementOverlay`, serialized by `sf_save` through
+**Runtime overlay** (`PlacementOverlay`, serialized by `ol_save` through
 `to_bytes`): removed ids; moved *and* spawned placements, stored whole
 (worldspace + full `Placement` at its new transform), bucketed by
 (worldspace, 256 m grid cell); and per-placement state blobs keyed by
@@ -159,7 +159,7 @@ one, as who is hidden is the story's; a spawned one it forgets whole).
 ## Rings
 
 Rings decide what's **resident**. Bevy's `VisibilityRange` decides which
-LOD is **drawn**. Both read one distance table owned by `sf_world`
+LOD is **drawn**. Both read one distance table owned by `ol_world`
 (WISHLIST §1: distance tiers come from streaming).
 
 | Ring | Resident content | Load / unload radius (default) |
@@ -223,7 +223,7 @@ event). The anchor's own worldspace is the only one it drives.
 
 ## Scheduler and budgets
 
-The scheduler is pure data in `sf_world` and is deterministic for a given
+The scheduler is pure data in `ol_world` and is deterministic for a given
 input. Each frame it takes the anchors (location, velocity, view direction),
 the resident set, and the configuration, and outputs a priority-ordered list
 of load and unload requests.
@@ -294,7 +294,7 @@ the square around the anchor and the one around its lookahead separately (a tele
  phase as they change, so a frame with nothing to do walks no tiles. The host drains `product_events` (fetches to start,
  loads cancelled, held tiles dropped), reports `product_fetched` (and `product_late` when a held tile's content turns up
  after all: a navmesh tile built meanwhile), and runs `run_product_stage`. Burst end still waits only for cells.
-Code: `sf_world/src/products.rs`, tests `sf_world/src/tests/products.rs`.
+Code: `ol_world/src/products.rs`, tests `ol_world/src/tests/products.rs`.
 
 ## Worldspaces at runtime
 
@@ -401,7 +401,7 @@ Seamless crossing stays M8 (portal frames), as planned.
 ## Interfaces
 
 ```rust
-/// Implemented by adapters (Bevy-free). sf_world also ships a native
+/// Implemented by adapters (Bevy-free). ol_world also ships a native
 /// implementation over a `PlacementGroup` record kind, so native mods can
 /// place objects without any adapter.
 pub trait WorldSource: Send + Sync {
@@ -415,10 +415,10 @@ pub trait WorldSource: Send + Sync {
 
 `RegionId(u64)` is a hash of the adapter's region key; `Fingerprint` is a
 blake3 digest. **No terrain hook here** (changed 2026-10-11): terrain.md's
-`TerrainSource` takes `&WorldspaceId`, so `sf_terrain` depends on
-`sf_world`; a `terrain()` method returning an `sf_terrain` trait object
+`TerrainSource` takes `&WorldspaceId`, so `ol_terrain` depends on
+`ol_world`; a `terrain()` method returning an `ol_terrain` trait object
 would be a dependency cycle, and a placeholder or `Any`-typed hook would be
-a kludge. The adapter hands its `TerrainSource` to `sf_terrain`'s bake steps
+a kludge. The adapter hands its `TerrainSource` to `ol_terrain`'s bake steps
 directly, next to its `WorldSource`.
 
 `NativeWorldSource::from_db(&RecordDb)` snapshots the live
@@ -430,7 +430,7 @@ bytes; placement ids hash (group id, key), so they survive reordering.
 (placements → per-page buckets, for per-region caching), `build_pages`
 (placements + a `model.info` lookup `&dyn Fn(&VfsPath) -> Option<ModelInfo>`
 → pages and stats: missing models, duplicate ids), `build_directory`, and
-`build_index` (all of it from a `WorldSource`). Mapped onto `sf_bake`
+`build_index` (all of it from a `WorldSource`). Mapped onto `ol_bake`
 (string subjects): `world.region` (`ws/region`, input = the region
 fingerprint as a param) → page buckets; `world.layout` (`ws`) reads each
 region's page list → page → regions map; `world.page` (`ws/page`) reads
@@ -440,8 +440,8 @@ of each model it meets (dynamic inputs) → `IndexPage` bytes; `world.dir`
 fingerprint is a trace hit for its bucket step, so only pages touching
 changed regions rebuild.
 
-Implemented as `sf_world::bake` (feature `bake`, so the runtime core
-doesn't pull `sf_bake`/`sf_model`): `WorldBake::new(source, params)
+Implemented as `ol_world::bake` (feature `bake`, so the runtime core
+doesn't pull `ol_bake`/`ol_model`): `WorldBake::new(source, params)
 .register(&mut baker)`, then bake `WorldBake::directory_key(ws)`. Details
 settled during implementation:
 - Subjects are `<ws>/<region hex>` and `<ws>/<x>,<y>,<z>`, split at the
@@ -471,9 +471,9 @@ and `WorldspaceActivated` events for gameplay. Statics are low-precision
 children of their stream-cell entity, which is a `Stationary` grid entity.
 Dynamic objects get their own `CellCoord` when activated.
 
-### `sf_world_bevy` (implemented 2026-10-11)
+### `ol_world_bevy` (implemented 2026-10-11)
 
-The heavy logic stays in `sf_world` (scheduler, index, `LevelContent`
+The heavy logic stays in `ol_world` (scheduler, index, `LevelContent`
 level steps, `PageCache`, `IndexReader`); the plugin is glue.
 
 ```rust
@@ -536,7 +536,7 @@ app.register_asset_source(BAKED_SOURCE, baked_source(store, manifest, exts)) // 
   dithered band `[d1, d1 + w]` (`SpawnCx::end_band`), and every
   placement spawns at R1 (`LevelContent::proxies`).
 - **Far-field hook** (`FarProxies`, a `CellProxies` implementation from
-  `sf_lod_bevy`): a load to `Far` acquires the cell's L1 node in the assets
+  `ol_lod_bevy`): a load to `Far` acquires the cell's L1 node in the assets
   stage, waits for it with the models, spawns it as the first spawn item
   under the level group (revealed with the group), and releases it when
   the cell drops below `Far` or the load is cancelled. Its byte estimate
@@ -554,7 +554,7 @@ app.register_asset_source(BAKED_SOURCE, baked_source(store, manifest, exts)) // 
   the same budget once Bevy re-extracts such instances.
 - **Activate/deactivate**: `PlacementSpawner::activate`/`deactivate` per
   placement (no-ops for statics until M4).
-- **Counters** (`sf_diag`): `stream/<stage>/ms|items|queue`,
+- **Counters** (`ol_diag`): `stream/<stage>/ms|items|queue`,
   `stream/upload/bytes`, `stream/fetch/items`, `stream/tick/ms`,
   `stream/drive/ms`, `stream/requests`, `stream/resident_cells`,
   `stream/models`, `stream/page_cache/bytes`, `stream/oldest_request/s`,
@@ -603,7 +603,7 @@ present), so a frame spikes when *render-thread* work spikes:
   (`mw_assets` particles). Meshes modified per frame: ~120 → ~8.
 - Terrain origin shift updates the live patches in place (new transform and
   bounds on the same entities, no archetype move) instead of respawning them,
-  and clipmap uploads wait 2 frames after a shift (`sf_terrain_bevy`).
+  and clipmap uploads wait 2 frames after a shift (`ol_terrain_bevy`).
 - **Origin-shift guard** (`StreamingConfig::origin_shift_guard_s`, 0.05 s):
   while a floating-origin anchor is within 0.05 s of outward travel of
   big_space's recenter distance (`GRID_CELL / 2 + GRID_SWITCH`), and for
@@ -613,7 +613,7 @@ present), so a frame spikes when *render-thread* work spikes:
   Counter `stream/shift_guard/frames`.
 
 **Measured** (3 runs each, back to back, release `solari,dlss` with
-`BEVYRROWIND_DLSS=off`, 2560×1440; `target/perf/ab2-*`):
+`SCRIB_DLSS=off`, 2560×1440; `target/perf/ab2-*`):
 
 | scenario | before: median / worst (×) | after: median / worst (×) | frames > 1.5× median |
 |---|---|---|---|
@@ -638,7 +638,7 @@ never capped in burst mode) queues model loads (`stream/model_queue`) while
 the models in flight × a running mean of meshes per model (EMA 0.05) would
 exceed it, and one settle frame separates a load's assets becoming ready
 from its spawn, so the mesh upload and the spawn's extraction don't land in
-the same render frame. App A/B: `BEVYRROWIND_LOADING_MESHES=<n>`. Measured
+the same render frame. App A/B: `SCRIB_LOADING_MESHES=<n>`. Measured
 against unpaced (spikes3, 1440p window, GPU thermally throttled at 86 °C /
 ~2.3 GHz, 3 runs each): flight 0–2 frames over 1.5× median either way,
 run medians ~1 ms lower paced but inside the thermal drift; not worse, kept.
@@ -682,15 +682,15 @@ dithers, water) showed raw for a few frames each ~256 m of travel (ST-2, owner b
 
 **As built.** The camera carries `OriginRebase(O_new - O_old)` (render meters; zero on every
 other frame), vendored `bevy_render` `view/mod.rs` → WGSL `View::origin_rebase` (marker
-`superfargoth patch (own, FLICKER-1: origin rebase)`). Sign: render = world − O, so a static
+`openlands patch (own, FLICKER-1: origin rebase)`). Sign: render = world − O, so a static
 point's last-frame render position is `current + origin_rebase`. Readers: `mesh_preprocess.wesl`
 (previous = current branch, only for meshes written this frame: GPU batches and new meshes;
 unchanged meshes did not move in render space), `terrain_prepass.wesl`, `impostor_prepass.wesl`.
 Not needed: Bevy-tracked and skinned meshes (previous transform already old-frame), view model
 (reads the mesh's previous transform), sky motion (rotation only), clouds/froxels (own
 `origin_shift` reprojection). Water (`water_velocity.wesl`, own previous matrix, prev = current
-too) needs it folded into its `prev_clip_from_world` in `sf_water_bevy/src/render.rs` (pending,
-after W-GERSTNER). `sf_world_host_bevy` `sync_origin` writes it (`sf_world_bevy` `origin_rebase.rs`,
+too) needs it folded into its `prev_clip_from_world` in `ol_water_bevy/src/render.rs` (pending,
+after W-GERSTNER). `ol_world_host_bevy` `sync_origin` writes it (`ol_world_bevy` `origin_rebase.rs`,
 math tests) and logs `origin shift A -> B: rebase … (history kept)` or `… history reset`; a
 grid change (teleport) and the first frame still reset. `--off shiftrebase` = the old reset.
 Risk: a motion-vector writer we missed draws a one-frame 256 m vector (a local smear, not a
@@ -713,28 +713,28 @@ shader dither (`get_visibility_range_dither_level`) reads slot 0's bounds while 
 visible: a near mesh can dither fully out. Our ranges were per instance (scale × LOD error, size-cull
 radius, subtree offset, far-node lead), so nearly every placement minted new ones and a long flight walks
 toward the cap. Industry engines share LOD distances per level or per class, never per instance (UE
-screen-size per LOD, HLOD per layer). As built: `sf_world_bevy::shared_range` rounds every bound **up**
+screen-size per LOD, HLOD per layer). As built: `ol_world_bevy::shared_range` rounds every bound **up**
 onto a log grid (`RANGE_STEPS_PER_OCTAVE` = 32, ~2.2 %); monotone and bit-stable, so matched crossfades
 and proxy lead overlaps survive. Used by `visibility_range` (static chains, subtree ranges) and
-`sf_lod_bevy` node ranges. Left: `mw_assets` interior cooked path still builds raw ranges (few per cell);
+`ol_lod_bevy` node ranges. Left: `mw_assets` interior cooked path still builds raw ranges (few per cell);
 unverified live that the cap was the owner's trigger (warning not hit in a 5-spot BRP flight).
 
 ## Verification
 
-- Unit tests (`sf_world`): scheduler outputs are deterministic for scripted
+- Unit tests (`ol_world`): scheduler outputs are deterministic for scripted
   anchor paths; an anchor oscillating across a ring boundary causes at most
   one load and one unload per real crossing; budgets are never exceeded by
   more than one item.
 - Index tests: each placement lands in exactly one cell; content AABBs
   contain all placement bounds; an unchanged region fingerprint reuses the
-  cached pages (sf_world checks the fingerprint side; the cache hit is
-  sf_bake's).
+  cached pages (ol_world checks the fingerprint side; the cache hit is
+  ol_bake's).
 - Perf baseline (2026-10-11, release, shared machine; `cargo test -p
-  sf_world --release -- --ignored --nocapture tick_cost`): 100,820
+  ol_world --release -- --ignored --nocapture tick_cost`): 100,820
   placements in 5,041 cells index in 219 ms; a player plus camera flying at
   60 m/s cost 45 µs per scheduler tick on average, 303 µs worst (probably the first
   tick, which creates every request at once).
-- `sf_diag` fly-throughs on a scripted spline across the largest exterior, at
+- `ol_diag` fly-throughs on a scripted spline across the largest exterior, at
   a run (7 m/s) and a fast flight (60 m/s). Frame-time CSV plus per-stage
   counters (time, items, queue depth, oldest request age). Gate (WISHLIST
   §0, as measured since 2026-10-12, diag.md "Frame pacing"): at most 1
@@ -770,10 +770,10 @@ unverified live that the cap was the owner's trigger (warning not hit in a 5-spo
   movement, foot probes) only in the active worldspace and only while every cell within a small
   margin of it is `Level::Active` (`Scheduler::covers(ws, pos, margin, Level::Active)`); R0
   activation is what builds its colliders, so the activation ring and the collision ring are
-  the same ring by construction. Outside, actors are dormant (`sf_controller_bevy::Dormant`:
+  the same ring by construction. Outside, actors are dormant (`ol_controller_bevy::Dormant`:
   parked, driver paused, low animation tier) and resume in place when covered again. Spec:
   locomotion.md "Processing range". Empty cells (not in the directory) count as unloaded.
-  As built (2026-10-26): a body an outside system owns carries `sf_controller_bevy::Held` (requires
+  As built (2026-10-26): a body an outside system owns carries `ol_controller_bevy::Held` (requires
   `Dormant`; dead, knocked down, a physics takeover such as Delirium's): the range never wakes or
   parks it; the owner removes `Held` and `Dormant` when it hands back.
 
@@ -792,8 +792,8 @@ the local transform in the same system, so B's unload deactivates and despawns i
 (nothing changed, retried next frame) while either cell has a stage in flight, while B has no
 revealed near group, or for a static the scene draws (one promoted to an entity moves once that
 entity is there). Generic: actors (`AI10c3b2`), physics items
-(`sf_physics_bevy` `ItemPivot`, `IN15c3`: the coverage scan re-homes a moved item whose body left its cell) and moved
-furniture (`sf_interaction_bevy` `furniture.rs` `hand_over`, IN6) use the same call.
+(`ol_physics_bevy` `ItemPivot`, `IN15c3`: the coverage scan re-homes a moved item whose body left its cell) and moved
+furniture (`ol_interaction_bevy` `furniture.rs` `hand_over`, IN6) use the same call.
 
 **Reuse check.** Bevy: a `ChildOf` swap is the native reparent; it has no notion of a streaming
 owner. Crates: `big_space` moves entities between grid cells (coordinates), not between streaming
@@ -832,7 +832,7 @@ https://ck.uesp.net/wiki/Enable_Parent (not re-read).
 
 1. Portal frames for M8: adapters must derive `frame` and `extent` from
    door geometry. Point links work until then.
-   *Feasibility measured (2026-10-12, bevyrrowind `world-adapter.md`
+   *Feasibility measured (2026-10-12, scrib `world-adapter.md`
    "Portal frames: feasibility"):* the Morrowind adapter derives frames
    from door model bounds + the landing arrival marker (which fixes the
    front side); of 1,828 links, 1,361 portal-ready, 251 need an extent

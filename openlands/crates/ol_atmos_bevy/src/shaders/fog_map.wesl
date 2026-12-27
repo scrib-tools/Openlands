@@ -2,7 +2,7 @@
 // low-ground grid, the valley fog's start altitude, density and falloff. The ground comes from the
 // terrain (CPU, `FogGround`), the fog from the world weather map's layer E around the place, so a
 // region's fog thins out over the fade distance. Run when an input changes. CPU twin:
-// `sf_atmos::valley_fog::spread`.
+// `ol_atmos::valley_fog::spread`.
 
 // Field order is the layout: it matches `FogMapUniform` (fog_map.rs).
 struct FogMap {
@@ -19,9 +19,9 @@ struct FogMap {
     weather_on: u32,
 };
 
-// Taps per side of the spread, `sf_atmos::valley_fog::SPREAD_TAPS`.
-const HALF_TAPS: i32 = 3; // tunables: const (twin of sf_atmos::valley_fog::SPREAD_TAPS)
-const FOG_LAYER: i32 = 4; // tunables: const (layout: sf_weather's map layer E)
+// Taps per side of the spread, `ol_atmos::valley_fog::SPREAD_TAPS`.
+const HALF_TAPS: i32 = 3; // tunables: const (twin of ol_atmos::valley_fog::SPREAD_TAPS)
+const FOG_LAYER: i32 = 4; // tunables: const (layout: ol_weather's map layer E)
 
 @group(0) @binding(0) var<uniform> fm: FogMap;
 @group(0) @binding(1) var low_ground: texture_2d<f32>;

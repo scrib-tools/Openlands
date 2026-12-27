@@ -7,9 +7,9 @@ use bevy_ecs::prelude::*;
 use bevy_text::TextColor;
 use bevy_ui::prelude::Text;
 use bevy_ui_widgets::Activate;
-use sf_scenekit_bevy::ControlsPause;
-use sf_tunables_bevy::sf_tunables::{Def, Lifetime, def};
-use sf_tunables_bevy::{Category, Effect, FeatureSwitch, FeatureSwitches, SetBy, Tunables, TunablesAppExt, TunablesPlugin};
+use ol_scenekit_bevy::ControlsPause;
+use ol_tunables_bevy::ol_tunables::{Def, Lifetime, def};
+use ol_tunables_bevy::{Category, Effect, FeatureSwitch, FeatureSwitches, SetBy, Tunables, TunablesAppExt, TunablesPlugin};
 
 use super::{FeaturesPanel, FeaturesPanelPlugin, FeaturesPanelRoot, PanelAction, PanelState};
 use crate::features_panel_model::{self as model, Badge, DeltaCell, LiveMeans, Row};
@@ -173,7 +173,7 @@ fn panel_toggles_at_the_console_layer_and_closes_clean() {
     app.world_mut().resource_mut::<FeaturesPanel>().open = true;
     app.update();
     assert_eq!(roots(&mut app), 1);
-    let blocks = app.world_mut().query_filtered::<(), (With<FeaturesPanelRoot>, With<sf_console_bevy::overlay::BlocksPick>)>().iter(app.world()).count();
+    let blocks = app.world_mut().query_filtered::<(), (With<FeaturesPanelRoot>, With<ol_console_bevy::overlay::BlocksPick>)>().iter(app.world()).count();
     assert_eq!(blocks, 1, "a click on the panel selects nothing behind it");
     assert_eq!(toggles(&mut app), [A, B], "the first tab's rows");
     assert!(button(&mut app, PanelAction::Tab(Category::Sky)).is_some(), "a Sky tab");

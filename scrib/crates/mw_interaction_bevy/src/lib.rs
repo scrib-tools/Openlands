@@ -1,6 +1,6 @@
-//! The game's wiring of the interaction shell (`bevyrrowind/docs/specs/interaction-adapter.md`,
-//! slice `IN32c1`; superfargoth `docs/specs/interaction.md` "Activation contract"). The logic is
-//! in `mw_interaction` (defs, activation rows) and `sf_interaction(_bevy)` (index, claims, focus,
+//! The game's wiring of the interaction shell (`scrib/docs/specs/interaction-adapter.md`,
+//! slice `IN32c1`; openlands `docs/specs/interaction.md` "Activation contract"). The logic is
+//! in `mw_interaction` (defs, activation rows) and `ol_interaction(_bevy)` (index, claims, focus,
 //! activation, seats); this crate connects them to the streamed world, the player and its input.
 //!
 //! - **Defs** ([`FurnitureDefs`]): the baked `mw.interact.defs` product (`mw_bake::interact`, `IN32b2`),
@@ -62,7 +62,7 @@
 //! - **Rest** (`IN3a`): the shell's `RestRequested` (a static bed's approved `sleep`) is logged, the
 //!   host's only consumer until a rest UI exists.
 //! - **Noise** ([`noise`], `IN18c`): each shell `InteractionNoise` (door, break, impact, thrown
-//!   landing) is reported to perception as one `sf_ai_bevy::NoiseEvent` (kinds from
+//!   landing) is reported to perception as one `ol_ai_bevy::NoiseEvent` (kinds from
 //!   [`noise::KIND_BASE`], maker as source), heard on the next perception tick.
 //! - **Materials** ([`material`], `IN41a2`): the furniture defs take their material from their base
 //!   id once at load (`mw_interaction::material::classify`; a breakable's class wins), and the
@@ -92,7 +92,7 @@
 //! Log lines: `interact: N furniture defs loaded (S slots)` at startup and
 //! `interact: indexed M furniture placements in <worldspace> (x, y, z)` once per cell activation.
 //!
-//! [`FocusState::command`]: sf_interaction_bevy::FocusState::command
+//! [`FocusState::command`]: ol_interaction_bevy::FocusState::command
 
 pub mod bash;
 pub mod breakable;
@@ -168,15 +168,15 @@ use bevy_log::{info, warn};
 use mw_bake::interact::{INTERACT_DEFS, SUBJECT, decode_interact_defs};
 use mw_game_core::player::FocusUpdate;
 use mw_player_bevy::{Focus, UsePresses};
-use sf_bake::{Manifest, Store};
-use sf_interaction::InteractableDef;
-use sf_interaction_bevy::{
+use ol_bake::{Manifest, Store};
+use ol_interaction::InteractableDef;
+use ol_interaction_bevy::{
     FurnitureRested, PendingUses,
     DestroySystems, DoorSystems, InteractionCommits, InteractionDataChanged, InteractionPlugin, InteractionSystems, LightSystems,
 };
-use sf_physics_bevy::PhysicsSystems;
-use sf_records::RecordId;
-use sf_tunables_bevy::{TunablesAppExt, tunable_changed};
+use ol_physics_bevy::PhysicsSystems;
+use ol_records::RecordId;
+use ol_tunables_bevy::{TunablesAppExt, tunable_changed};
 
 pub use bash::{BashSwitch, OrganicContainers};
 pub use breakable::{BreakSettings, BreakablesTable};
@@ -184,15 +184,15 @@ pub use data::PackVocabulary;
 pub use debris::{DebrisLooks, DebrisSettings};
 pub use door::{DoorHook, SwingDoor, SwingDoors, TravelDoors};
 pub use index::{Extent, ResidentFurniture, SitSwitch};
-pub use sf_player_bevy::{ButtonEdges, InteractButtons, InteractLatch, InteractListOpen};
+pub use ol_player_bevy::{ButtonEdges, InteractButtons, InteractLatch, InteractListOpen};
 pub use input::{PLAYER_USER, commit_rules, furniture_prompt, long_lists};
 pub use noise::InteractionNoiseKinds;
 pub use light::{LightAnchor, LightAnchors, LightFactsTable, LightHook, ResidentLights, SnuffSwitch};
 
 /// The world is left for good (the main menu, a new game): nothing unloads its objects one by one, so what the shell and
-/// this adapter keep of them is dropped at once ([`sf_interaction_bevy::forget_world`]).
+/// this adapter keep of them is dropped at once ([`ol_interaction_bevy::forget_world`]).
 pub fn forget_world(world: &mut World) {
-    sf_interaction_bevy::forget_world(world);
+    ol_interaction_bevy::forget_world(world);
     object_states::forget_restored(world);
     index::forget(world);
     light::forget(world);
@@ -216,7 +216,7 @@ impl FurnitureDefs {
 #[must_use]
 pub fn load_defs(store: &Store, manifest: &Manifest) -> FurnitureDefs {
     let Some(digest) = manifest.get(INTERACT_DEFS, SUBJECT) else {
-        warn!("interact: no {INTERACT_DEFS} product (run `bevyrrowind bake`): furniture offers no verbs");
+        warn!("interact: no {INTERACT_DEFS} product (run `scrib bake`): furniture offers no verbs");
         return FurnitureDefs::default();
     };
     let decoded = store.get(&digest).map_err(|e| e.to_string()).and_then(|b| decode_interact_defs(&b).map_err(|e| e.to_string()));
@@ -229,7 +229,7 @@ pub fn load_defs(store: &Store, manifest: &Manifest) -> FurnitureDefs {
             FurnitureDefs(defs)
         }
         Err(e) => {
-            warn!("interact: {INTERACT_DEFS} unreadable ({e}; re-run `bevyrrowind bake`): furniture offers no verbs");
+            warn!("interact: {INTERACT_DEFS} unreadable ({e}; re-run `scrib bake`): furniture offers no verbs");
             FurnitureDefs::default()
         }
     }
@@ -254,7 +254,7 @@ pub(crate) fn uses_wait(pending: Res<PendingUses>) -> bool {
     !pending.uses().is_empty()
 }
 
-/// Adds the interaction shell with `defs` (module docs). Needs `sf_script_bevy::ScriptsPlugin`
+/// Adds the interaction shell with `defs` (module docs). Needs `ol_script_bevy::ScriptsPlugin`
 /// (the scripts answer every activation) and, for the player parts, `mw_player_bevy::add`.
 pub fn add_with_defs(app: &mut App, defs: FurnitureDefs) {
     if !app.is_plugin_added::<InteractionPlugin>() {
@@ -298,9 +298,9 @@ pub fn add_with_defs(app: &mut App, defs: FurnitureDefs) {
         .add_systems(RunFixedMainLoop, input::latch.in_set(RunFixedMainLoopSystems::BeforeFixedMainLoop))
         .add_systems(FixedUpdate, input::list_open.after(InteractionSystems::Focus))
         .add_systems(PostStartup, (index::hook_spawners, door::hook_spawners))
-        .add_systems(FixedUpdate, index::follow_rested.after(sf_interaction_bevy::FurnitureSystems::Rest).run_if(on_message::<FurnitureRested>))
+        .add_systems(FixedUpdate, index::follow_rested.after(ol_interaction_bevy::FurnitureSystems::Rest).run_if(on_message::<FurnitureRested>))
         .add_systems(Update, (index::sync_sit.run_if(tunable_changed(sit)), log_indexed, input::player_user))
-        .add_message::<sf_physics_bevy::CarryInput>()
+        .add_message::<ol_physics_bevy::CarryInput>()
         .add_systems(Update, carry::hide_focus.in_set(FocusUpdate).after(mw_player_bevy::FocusRay).before(input::prompt))
         .add_systems(Update, input::prompt.in_set(FocusUpdate).after(mw_player_bevy::FocusRay))
         .add_systems(FixedUpdate, carry::put_down.before(input::candidates))
@@ -308,14 +308,14 @@ pub fn add_with_defs(app: &mut App, defs: FurnitureDefs) {
             Update,
             held::link
                 .after(PhysicsSystems::Carry)
-                .before(sf_interaction_bevy::ObjectUseSystems::Step),
+                .before(ol_interaction_bevy::ObjectUseSystems::Step),
         )
         .add_systems(FixedUpdate, input::candidates.after(InteractionSystems::Apply).before(InteractionSystems::Focus))
         .add_systems(FixedUpdate, input::commands.after(InteractionSystems::Focus).before(InteractionSystems::Activate))
         .add_systems(Update, door::save_rest.after(DoorSystems::Default))
         .add_systems(
             Update,
-            report::log_reports.after(sf_interaction_bevy::SeatSystems::Request).after(sf_interaction_bevy::RestSystems),
+            report::log_reports.after(ol_interaction_bevy::SeatSystems::Request).after(ol_interaction_bevy::RestSystems),
         );
     noise::add(app);
     furniture_carry::add(app);

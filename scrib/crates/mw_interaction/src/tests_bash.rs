@@ -3,8 +3,8 @@
 //! contents, wear points, and the `bash` verb last and only while `locked`.
 #![allow(clippy::float_cmp)] // the forces are exact in f32 (small integers and halves)
 
-use sf_interaction::{TagId, VERB_BASH};
-use sf_records::RecordId;
+use ol_interaction::{TagId, VERB_BASH};
+use ol_records::RecordId;
 use tes3::esp::WeaponType as W;
 
 use crate::activation::RecordClass;
@@ -95,7 +95,7 @@ fn rules_map_every_tunable_and_the_gmst() {
     // A max-14 blunt at Strength 50 forces a dwemer door; a blade (x0.5 = 7) does not.
     let r = bash_rules(&d, 0.1);
     let door = Some(material::METAL);
-    let hit = |b| sf_interaction::bash(&r, &b, door).lock_damage;
+    let hit = |b| ol_interaction::bash(&r, &b, door).lock_damage;
     assert_eq!(hit(blow(&facts(50.0, true, Some(club(100))), &d)), 14);
     assert_eq!(hit(blow(&facts(50.0, true, Some(HeldWeapon { kind: W::LongBladeOneHand, ..club(100) })), &d)), 0);
 }

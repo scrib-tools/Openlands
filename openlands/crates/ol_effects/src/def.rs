@@ -6,8 +6,8 @@ use std::collections::BTreeMap;
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
-use sf_stats::StatKey;
+use ol_records::RecordId;
+use ol_stats::StatKey;
 use smallvec::SmallVec;
 
 use crate::active::SourceClass;
@@ -139,7 +139,7 @@ pub enum StatTarget {
     Arg,
 }
 
-/// Which `sf_stats` layer a modifier goes to.
+/// Which `ol_stats` layer a modifier goes to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum LayerRule {
     /// `Permanent` for an innate source (`OpenMW` `Flag_AffectsBaseValues`), else `Temporary`.

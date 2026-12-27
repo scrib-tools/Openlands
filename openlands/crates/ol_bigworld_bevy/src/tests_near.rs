@@ -13,11 +13,11 @@ use bevy_pbr::StandardMaterial;
 use bevy_pbr::gpu_instance_batch::{GpuBatchInstanceFade, GpuBatchedMesh3d};
 use bevy_shader::Shader;
 use bevy_transform::components::{GlobalTransform, Transform};
-use sf_bigworld::{CanopySpecies, SpeciesDims, SyntheticForest, TileKey, ViewScale};
-use sf_coords::{GRID_CELL, WorldPos};
-use sf_terrain_bevy::{TerrainCamera, TerrainOrigin};
-use sf_tunables_bevy::sf_tunables::SetBy;
-use sf_tunables_bevy::{SetTunable, TunablesPlugin};
+use ol_bigworld::{CanopySpecies, SpeciesDims, SyntheticForest, TileKey, ViewScale};
+use ol_coords::{GRID_CELL, WorldPos};
+use ol_terrain_bevy::{TerrainCamera, TerrainOrigin};
+use ol_tunables_bevy::ol_tunables::SetBy;
+use ol_tunables_bevy::{SetTunable, TunablesPlugin};
 
 use crate::upload::{SLOT_BYTES, SlotUploads, WriteTarget};
 use crate::{CanopyForest, NearTreesPlugin, NearTreesStats};

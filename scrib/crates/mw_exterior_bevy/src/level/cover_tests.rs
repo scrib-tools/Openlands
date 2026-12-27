@@ -4,13 +4,13 @@ use std::sync::Arc;
 
 use bevy::math::{DVec2, DVec3};
 use mw_environment_bevy::weather::{WeatherSetup, parse_weather};
-use sf_records::{RecordFormat, apply_record_file};
-use sf_scenekit_bevy::KitActions;
-use sf_sky_bevy::sf_ids::clock::MS_PER_HOUR;
-use sf_sky_bevy::{GameClock, SkyConfig};
-use sf_surface_bevy::sf_surface::sample;
-use sf_tunables_bevy::TunablesPlugin;
-use sf_weather_bevy::{WeatherPlugin, WeatherSite, WorldWeatherMap};
+use ol_records::{RecordFormat, apply_record_file};
+use ol_scenekit_bevy::KitActions;
+use ol_sky_bevy::ol_ids::clock::MS_PER_HOUR;
+use ol_sky_bevy::{GameClock, SkyConfig};
+use ol_surface_bevy::ol_surface::sample;
+use ol_tunables_bevy::TunablesPlugin;
+use ol_weather_bevy::{WeatherPlugin, WeatherSite, WorldWeatherMap};
 
 use super::super::cloud_lab::tests::{db_with, shipped};
 use super::*;
@@ -40,7 +40,7 @@ pub(in crate::level) fn weather_of(level: &Level) -> App {
         .insert_resource(WeatherSite { climates: map.site_at(at), altitude: 0.0 })
         .insert_resource(map)
         // As without the game's own files: only what is drawn has a look.
-        .insert_resource(crate::surface_looks::looks(&sf_vfs::Vfs::builder().build(), &setup.cover));
+        .insert_resource(crate::surface_looks::looks(&ol_vfs::Vfs::builder().build(), &setup.cover));
     add(&mut app, level);
     app
 }

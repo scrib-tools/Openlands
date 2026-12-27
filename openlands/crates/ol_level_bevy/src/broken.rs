@@ -4,7 +4,7 @@
 use bevy_app::{App, FixedUpdate};
 use bevy_camera::visibility::Visibility;
 use bevy_ecs::prelude::*;
-use sf_interaction_bevy::{DebrisSystems, Destroyed};
+use ol_interaction_bevy::{DebrisSystems, Destroyed};
 
 use crate::place::{LevelPart, remove_body};
 use crate::points::LevelPoints;

@@ -8,7 +8,7 @@
 // Toroidal: the light texture repeats and its transform sits at a world
 // anchor (`shadow_center`) that moves in 2 km steps, so a texel always holds
 // the same column of sky: the one, among the texel's repeats, nearest the
-// camera. That lets the map refresh a band of rows per frame (`sf_atmos::shadow`).
+// camera. That lets the map refresh a band of rows per frame (`ol_atmos::shadow`).
 
 import bevy_core_pipeline::fullscreen_vertex_shader::FullscreenVertexOutput;
 import super::cloud_common::{ramp, shell_segment};

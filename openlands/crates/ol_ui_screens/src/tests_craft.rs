@@ -5,7 +5,7 @@ use bevy::input::keyboard::Key;
 use bevy::picking::events::{PointerOver, PointerPress};
 use bevy::text::EditableText;
 use bevy_ui_widgets::Activate;
-use sf_ui_bevy::UiAction;
+use ol_ui_bevy::UiAction;
 
 use super::tests_chargen::{key, typing_ui_with};
 use super::*;

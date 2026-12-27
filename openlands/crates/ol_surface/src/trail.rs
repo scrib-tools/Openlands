@@ -1,5 +1,5 @@
 //! Trails (surface-weather.md "Trails (W6) and why DLSS needs motion vectors"; slice W6a): the
-//! CPU twin of the trail ring's compute pass (`sf_surface_bevy` `trail.wgsl`) and the packing of
+//! CPU twin of the trail ring's compute pass (`ol_surface_bevy` `trail.wgsl`) and the packing of
 //! its parameters, so the GPU math is tested exactly here.
 //!
 //! - **Ring:** [`RING_SIZE`]² texels of [`RING_TEXEL_M`] (64 m), toroidal and camera-centred like

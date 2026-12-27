@@ -3,10 +3,10 @@
 //! guarantee.
 
 use mw_weather::{MwWeather, WeatherType, climate_id};
-use sf_records::{RecordDb, RecordId};
-use sf_sky_bevy::sf_sky::{SkyClock, SkySettings, SkyState, Weather, fill, luminance, sun_gate};
-use sf_sky_bevy::{SkyRenderOptions, ambient_color};
-use sf_weather::{WeatherBook, WeatherInput, WeatherState};
+use ol_records::{RecordDb, RecordId};
+use ol_sky_bevy::ol_sky::{SkyClock, SkySettings, SkyState, Weather, fill, luminance, sun_gate};
+use ol_sky_bevy::{SkyRenderOptions, ambient_color};
+use ol_weather::{WeatherBook, WeatherInput, WeatherState};
 use tes3::esp::Region;
 
 const REGION: &str = "Light Budget Region";
@@ -31,11 +31,11 @@ pub(crate) fn shipped_book() -> WeatherBook {
     book_of(&[mw_weather::EXTRA_PRESET_RECORDS, mw_weather::CLOUD_RECORDS], |_| {})
 }
 
-fn book_with(edit: impl FnOnce(&mut Vec<(RecordId, sf_weather::WeatherPreset)>)) -> WeatherBook {
+fn book_with(edit: impl FnOnce(&mut Vec<(RecordId, ol_weather::WeatherPreset)>)) -> WeatherBook {
     book_of(&[mw_weather::EXTRA_PRESET_RECORDS], edit)
 }
 
-fn book_of(files: &[&str], edit: impl FnOnce(&mut Vec<(RecordId, sf_weather::WeatherPreset)>)) -> WeatherBook {
+fn book_of(files: &[&str], edit: impl FnOnce(&mut Vec<(RecordId, ol_weather::WeatherPreset)>)) -> WeatherBook {
     let mut db = RecordDb::new();
     db.register::<Region>("REGN").expect("new db");
     let esm = db.add_source("Test.esm", &[]);
@@ -43,10 +43,10 @@ fn book_of(files: &[&str], edit: impl FnOnce(&mut Vec<(RecordId, sf_weather::Wea
     db.define(esm, RecordId::new(REGION), region).expect("one region");
     let source = MwWeather::build(&db, None).define_into(&mut db, &[esm]).expect("weather records");
     for file in files {
-        let applied = sf_records::apply_record_file(&mut db, source, &mw_base::GAME.text(file), sf_records::RecordFormat::Ron).expect("the shipped weather patches");
+        let applied = ol_records::apply_record_file(&mut db, source, &mw_base::GAME.text(file), ol_records::RecordFormat::Ron).expect("the shipped weather patches");
         assert!(applied.errors.is_empty(), "{file}: {:?}", applied.errors);
     }
-    let mut presets: Vec<_> = db.iter::<sf_weather::WeatherPreset>().map(|(id, p)| (id.clone(), p.clone())).collect();
+    let mut presets: Vec<_> = db.iter::<ol_weather::WeatherPreset>().map(|(id, p)| (id.clone(), p.clone())).collect();
     edit(&mut presets);
     for (id, p) in presets {
         db.define(source, id, p).expect("the edited presets");
@@ -89,14 +89,14 @@ fn weather(book: &WeatherBook, ty: WeatherType, clock: SkyClock) -> Weather {
     frame(book, ty, clock).sky
 }
 
-pub(crate) fn frame(book: &WeatherBook, ty: WeatherType, clock: SkyClock) -> sf_weather::WeatherFrame {
+pub(crate) fn frame(book: &WeatherBook, ty: WeatherType, clock: SkyClock) -> ol_weather::WeatherFrame {
     let hours = clock.days * 24.0;
     let climate = book.climate(&climate_id(REGION)).expect("the region's climate");
     let mut state = WeatherState::new(0);
     state.force(book.climate_id(climate), &ty.preset_id(), hours - 1.0e4, Some(0.0), Some(1.0e7));
     #[expect(clippy::cast_possible_truncation, reason = "an hour fits f32")]
     let hour_of_day = hours.rem_euclid(24.0) as f32;
-    sf_weather::evaluate(book, &state, &WeatherInput { hours, prev_hours: hours, hour_of_day, altitude: 0.0, climates: &[(climate, 1.0)] })
+    ol_weather::evaluate(book, &state, &WeatherInput { hours, prev_hours: hours, hour_of_day, altitude: 0.0, climates: &[(climate, 1.0)] })
 }
 
 /// One instant's light on open, level ground.
@@ -118,10 +118,10 @@ struct Budget {
 
 impl Budget {
     fn new(sky: &SkySettings, clock: SkyClock, weather: &Weather) -> Self {
-        let strength = sf_atmos_bevy::sf_atmos::CloudLook::default().shadow_strength;
+        let strength = ol_atmos_bevy::ol_atmos::CloudLook::default().shadow_strength;
         // Through a deck with breaks the mean says nothing of the dark land (BG-288): the land under the deck counts.
         let deck = sky.evaluate(&clock, weather).deck;
-        let mean = sf_atmos_bevy::mean_cloud_shadow(weather.cloud_cover, strength);
+        let mean = ol_atmos_bevy::mean_cloud_shadow(weather.cloud_cover, strength);
         Self::under(sky, clock, weather, mean + (1.0 - deck.shadow - mean) * deck.breaks)
     }
 
@@ -162,10 +162,10 @@ impl Budget {
 
 /// Ground that gets `share` of the beam under `f` (`mean`: what the land gets on average): its value before tonemapping (1:
 /// white) once the eye has settled on a frame of half such land, half sky, and that EV100.
-pub(crate) fn on_screen(sky: &SkySettings, clock: SkyClock, f: &sf_weather::WeatherFrame, share: f32, mean: f32) -> (f32, f32) {
-    let eye = sf_sky_bevy::sf_sky::ExposureSettings::default();
+pub(crate) fn on_screen(sky: &SkySettings, clock: SkyClock, f: &ol_weather::WeatherFrame, share: f32, mean: f32) -> (f32, f32) {
+    let eye = ol_sky_bevy::ol_sky::ExposureSettings::default();
     let around = Budget::under(sky, clock, &f.sky, mean);
-    let eye = sf_sky_bevy::sf_sky::ExposureSettings { adaptation: eye.adaptation.dark_share(around.state.deck.eye_dark), ..eye };
+    let eye = ol_sky_bevy::ol_sky::ExposureSettings { adaptation: eye.adaptation.dark_share(around.state.deck.eye_dark), ..eye };
     let anchor = eye.outdoors(around.state.ev100, around.state.sun.elevation.to_degrees());
     let ev100 = eye.settled(&anchor, &sky.exposure_range, around.meter_ev100());
     (Budget::under(sky, clock, &f.sky, share).ground / (1.2 * ev100.exp2()), ev100)
@@ -314,9 +314,9 @@ fn storms_are_darker_than_overcast() {
 }
 
 /// How much the eye follows in this game: the framework's defaults under the base mod's records.
-fn eye() -> sf_sky_bevy::sf_sky::exposure::Adaptation {
-    use sf_sky_bevy::sf_sky::exposure as e;
-    let mut tunables = sf_tunables_bevy::Tunables::default();
+fn eye() -> ol_sky_bevy::ol_sky::exposure::Adaptation {
+    use ol_sky_bevy::ol_sky::exposure as e;
+    let mut tunables = ol_tunables_bevy::Tunables::default();
     tunables.register_all(e::TUNABLES).expect("a new store");
     let _other_systems = crate::shadow_tunables::apply_mod_records(&mut tunables, crate::shadow_tunables::base_records());
     let get = |def| tunables.read(tunables.id_of(def).expect("registered"));
@@ -363,7 +363,7 @@ const STREET_ALBEDO: f32 = 0.03;
 
 /// What a street meters through the weather's fog, EV100. The fog is lit by the sky, the deck and the floor, as the renderer
 /// lights it (`fog_light.wesl`); the sun's own share of it is 2 to 3 % (`mw_exterior_bevy` `print_fog_light`).
-fn street_ev100(sky: &SkySettings, clock: SkyClock, frame: &sf_weather::WeatherFrame) -> f32 {
+fn street_ev100(sky: &SkySettings, clock: SkyClock, frame: &ol_weather::WeatherFrame) -> f32 {
     let b = Budget::new(sky, clock, &frame.sky);
     let fog = &frame.fog;
     let seen = fog.transmittance(0.0, 0.0, STREET_M, 1.0);

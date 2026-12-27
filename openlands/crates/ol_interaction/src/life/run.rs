@@ -20,8 +20,8 @@
 
 use std::sync::Arc;
 
-use sf_records::RecordId;
-use sf_rpg::rules::{Condition, FactKey, FactValue};
+use ol_records::RecordId;
+use ol_rpg::rules::{Condition, FactKey, FactValue};
 
 use super::props::{Bound, Props};
 use super::record::{Activity, Base, BaseAt, Do, Effect, LifeTable, Move, Part, Role, RoleKind, weighted};

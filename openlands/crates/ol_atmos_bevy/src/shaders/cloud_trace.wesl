@@ -28,7 +28,7 @@ import super::bank_edges::{bank_encode, bank_near_share, bank_same_depth, cut_en
 @group(0) @binding(13) var depth_texture: texture_depth_multisampled_2d;
 @else
 @group(0) @binding(13) var depth_texture: texture_depth_2d;
-// Spatio-temporal blue noise, 2D array (`sf_atmos_bevy` `STBN_KTX2`; 1×1 when unavailable).
+// Spatio-temporal blue noise, 2D array (`ol_atmos_bevy` `STBN_KTX2`; 1×1 when unavailable).
 @group(1) @binding(6) var blue_noise: texture_2d_array<f32>;
 // The v2 ambient (CL-4, `cloud_irradiance.wesl`): sky irradiance / π at 200 m (x 0) and 3 km (x 1).
 @group(1) @binding(8) var cloud_irradiance: texture_2d<f32>;
@@ -132,7 +132,7 @@ fn planet_lit(r: f32, mu: f32) -> f32 {
 // eye, where shapes are read); the march stops where the fog turns opaque.
 // Returns (x) the ratio up to `d_near` and (y) up to `d_max`, from one march:
 // each sample's interval counts toward the near ratio by its share before
-// `d_near` (FOG-BANK, `sf_atmos::bank_edges`; y alone is the old value).
+// `d_near` (FOG-BANK, `ol_atmos::bank_edges`; y alone is the old value).
 fn bank_modulation(ro: vec3<f32>, rd: vec3<f32>, h0: f32, mu: f32, d_near: f32, d_max: f32, jitter: f32) -> vec2<f32> {
     let f = clouds.fog;
     let top = f.bank_base + 6.0 * f.bank_falloff;
@@ -388,7 +388,7 @@ fn march_low(ro: vec3<f32>, rd: vec3<f32>, start: f32, end: f32, jitter: f32, li
     let g = 0.5 * max(pow(max(end, t_ref) / t_ref, 1.0 / f32(clouds.max_steps)) - 1.0, 0.0);
     let ds_max = max(span / f32(clouds.min_steps), 1.0);
     // v2 (cloudscape `marchClouds`): one step for the whole segment, `seg / mix(0.4 N, N, seg / 12 km)`
-    // (twin `sf_atmos::light2::march_steps`), empty space at 2 dt as below.
+    // (twin `ol_atmos::light2::march_steps`), empty space at 2 dt as below.
     let v2_march = clouds.noise_v2 == 1u;
     let n_v2 = f32(clouds.march_steps);
     let ds_v2 = span / max(mix(0.4 * n_v2, n_v2, saturate(span / 12000.0)), 1.0);
@@ -525,7 +525,7 @@ fn trace(in: FullscreenVertexOutput) -> TraceOutput {
     // so sky pixels beside a silhouette never upsample a cloud-free texel.
     // Reverse-Z: the smallest depth is the furthest, 0 is the sky.
     //
-    // S1 (`clouds.stable_edges`, `sf_atmos::temporal::depth_window`): under the
+    // S1 (`clouds.stable_edges`, `ol_atmos::temporal::depth_window`): under the
     // checkerboard the window sits on the whole block (its 4x4 full-resolution
     // pixels plus the composite's one-pixel bilinear reach), not on this frame's
     // traced sub-pixel, so a block's open/cut class no longer flips with the
@@ -702,7 +702,7 @@ fn trace(in: FullscreenVertexOutput) -> TraceOutput {
         }
     }
     out.color = vec4(color * view.exposure, transmittance);
-    // The clouds up to the window's nearest surface (BG-291, `sf_atmos::cloud_edges`): a window over a
+    // The clouds up to the window's nearest surface (BG-291, `ol_atmos::cloud_edges`): a window over a
     // ridge and the sky has two answers, and the ridge's pixels need the one that stops at the ridge.
     // Marched on its own, with the steps of the ridge's other texels.
     out.near = out.color;

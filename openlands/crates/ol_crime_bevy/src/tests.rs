@@ -1,8 +1,8 @@
 //! `LW4b2` headless tests: the plugin installs the tunables' `StandardDetection`, a tunable change
 //! swaps it, and the def defaults are the struct defaults.
 
-use sf_crime::{DetectIn, Stance, VisibilityFactors};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_crime::{DetectIn, Stance, VisibilityFactors};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use super::*;
 

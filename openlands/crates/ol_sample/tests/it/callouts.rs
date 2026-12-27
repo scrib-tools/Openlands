@@ -1,12 +1,12 @@
 //! What foes shout (call-outs.md): lost behind a wall, found again, badly hurt, a friend down; muffled by a wall; off, only the first shout.
 
-use sf_ai::PerceptTarget;
-use sf_ai_bevy::AiAwareness;
-use sf_ids::PlayerKey;
-use sf_rpg::barks::{BarkCue, BarkUrgency};
-use sf_rpg::rules::DialogueTick;
-use sf_ui_bevy::WordsOverHead;
-use sf_ui_screens::talk_host::BarkSettings;
+use ol_ai::PerceptTarget;
+use ol_ai_bevy::AiAwareness;
+use ol_ids::PlayerKey;
+use ol_rpg::barks::{BarkCue, BarkUrgency};
+use ol_rpg::rules::DialogueTick;
+use ol_ui_bevy::WordsOverHead;
+use ol_ui_screens::talk_host::BarkSettings;
 
 use super::*;
 
@@ -44,7 +44,7 @@ impl Run {
         for _ in 0..n {
             self.frames(1);
             let player = self.player;
-            let mut fighter = self.app.world_mut().get_mut::<sf_combat_bevy::Combatant>(player).expect("it fights");
+            let mut fighter = self.app.world_mut().get_mut::<ol_combat_bevy::Combatant>(player).expect("it fights");
             fighter.fighter.vitals.health.cur = fighter.fighter.vitals.health.max;
             let world = self.app.world_mut();
             for w in world.query::<&WordsOverHead>().iter(world) {
@@ -71,7 +71,7 @@ impl Run {
 
     /// Leaves `who` this much health, so that one blow of the player's decides.
     fn weaken(&mut self, who: Entity, health: f32) {
-        self.app.world_mut().get_mut::<sf_combat_bevy::Combatant>(who).expect("it fights").fighter.vitals.health.cur = health;
+        self.app.world_mut().get_mut::<ol_combat_bevy::Combatant>(who).expect("it fights").fighter.vitals.health.cur = health;
     }
 
     /// Strikes `who` from right before it, until `done`.
@@ -103,7 +103,7 @@ fn it_says_that_it_lost_you_and_found_you_and_the_words_go() {
     let hunts = world.query::<(Entity, &WordsOverHead)>().iter(world).find(|(_, w)| w.text == "Where did you go?").expect("the one who says it").0;
     // The gap between two lines of one.
     run.hears(130);
-    let ahead = sf_controller::forward(run.app.world().get::<ActionBody>(hunts).expect("a body").loco.motion.yaw);
+    let ahead = ol_controller::forward(run.app.world().get::<ActionBody>(hunts).expect("a body").loco.motion.yaw);
     let at = run.at(hunts);
     run.move_to(at + 2.0 * ahead + 0.1 * Vec3::Y);
     run.hears_say("Found you!", 240);
@@ -132,9 +132,9 @@ fn a_blow_makes_it_cry() {
 fn badly_hurt_it_says_so_and_the_other_says_that_it_fell() {
     let mut run = yard(true);
     // Without the cry at any blow: said just before, it silences the bad wound (call-outs.md "Open").
-    let def = |on, say: &str, below| sf_ai::CalloutDef { on, say: say.into(), urgency: BarkUrgency::Combat, after_s: 0.0, again_s: 8.0, chance: 1.0, below, within_m: 20.0 };
-    let two = [("hurt", def(sf_ai::CallOn::Hurt, "bark.hurt", Some(0.35))), ("friend", def(sf_ai::CallOn::FriendDown, "bark.friend_down", None))];
-    let refused = run.app.world_mut().resource_mut::<sf_ai_bevy::AiCallouts>().set(two.map(|(id, d)| (id.into(), d)));
+    let def = |on, say: &str, below| ol_ai::CalloutDef { on, say: say.into(), urgency: BarkUrgency::Combat, after_s: 0.0, again_s: 8.0, chance: 1.0, below, within_m: 20.0 };
+    let two = [("hurt", def(ol_ai::CallOn::Hurt, "bark.hurt", Some(0.35))), ("friend", def(ol_ai::CallOn::FriendDown, "bark.friend_down", None))];
+    let refused = run.app.world_mut().resource_mut::<ol_ai_bevy::AiCallouts>().set(two.map(|(id, d)| (id.into(), d)));
     assert!(refused.is_empty(), "{refused:?}");
     run.move_to(SEEN);
     run.hears(480);
@@ -169,7 +169,7 @@ fn a_far_speaker_behind_a_wall_is_not_heard() {
         run.move_to(at);
         run.frames(5);
         let world = run.app.world_mut();
-        let speaker = world.query::<(&sf_ai_bevy::AiActor, &Transform)>().iter(world).find(|(_, t)| t.translation.distance(RIGHT) < 1.0).expect("a brute").0.0;
+        let speaker = world.query::<(&ol_ai_bevy::AiActor, &Transform)>().iter(world).find(|(_, t)| t.translation.distance(RIGHT) < 1.0).expect("a brute").0.0;
         world.write_message(BarkCue::new(speaker, "bark.lost", BarkUrgency::Alarm, DialogueTick(0)));
         run.hears(5).len()
     };
@@ -183,7 +183,7 @@ fn a_load_leaves_no_words_behind() {
     let mut run = Run::saving(Content::load("callouts").expect("the level loads"), Some(folder.path()));
     run.app.world_mut().resource_mut::<BarkSettings>().tick_budget_ms = 60_000.0;
     // Written at once: a slow machine is not done with it in the frame that asks.
-    run.app.world_mut().resource_mut::<sf_save_bevy::SaveConfig>().background = false;
+    run.app.world_mut().resource_mut::<ol_save_bevy::SaveConfig>().background = false;
     run.frames(60);
     assert_eq!(run.told(KeyCode::F5), "Saved");
     run.move_to(SEEN);

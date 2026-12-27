@@ -7,9 +7,9 @@ use std::sync::OnceLock;
 
 use glam::{Affine3A, Vec2, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_anim::ik::FullBody;
-use sf_anim::{JointWeights, LimbSolver, RootMotionMode, SkeletonId};
-use sf_bake::ProductKey;
+use ol_anim::ik::FullBody;
+use ol_anim::{JointWeights, LimbSolver, RootMotionMode, SkeletonId};
+use ol_bake::ProductKey;
 
 use crate::asset::{BodyFit, FootGuards, GradeLean, GradeStride, LayerMode, SyncRole};
 use crate::style::ClassName;
@@ -123,7 +123,7 @@ pub struct PlayerNode {
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct DistanceMatch {
     pub value: Value,
-    /// Index of the clip's `sf_anim::DISTANCE_CURVE` among its curves.
+    /// Index of the clip's `ol_anim::DISTANCE_CURVE` among its curves.
     pub curve: u16,
     /// Playhead speed range against normal playback, `(min, max)`.
     pub rate_clamp: (f32, f32),
@@ -377,12 +377,12 @@ pub struct WarpWindow {
 /// # Errors
 /// A malformed payload, or a target `target` refuses.
 pub fn parse_warp_window(
-    skeleton: &sf_anim::Skeleton,
-    clip: &sf_anim::Clip,
-    e: &sf_anim::Event,
+    skeleton: &ol_anim::Skeleton,
+    clip: &ol_anim::Clip,
+    e: &ol_anim::Event,
     target: &mut dyn FnMut(&str) -> Result<u16, String>,
 ) -> Result<WarpWindow, String> {
-    use sf_anim::{LocalPose, ModelPose, local_to_model};
+    use ol_anim::{LocalPose, ModelPose, local_to_model};
     let end = e.end.ok_or("a warp event must be a window")?;
     let mut parts = e.payload.split(';').map(str::trim);
     let name = parts.next().filter(|t| !t.is_empty()).ok_or("no warp target")?;
@@ -602,8 +602,8 @@ pub struct OpEntry {
     pub max_lod: u8,
 }
 
-/// Mirror data (`sf_anim::mirror`, shared with the cook's mirror rule).
-pub use sf_anim::mirror::MirrorTable;
+/// Mirror data (`ol_anim::mirror`, shared with the cook's mirror rule).
+pub use ol_anim::mirror::MirrorTable;
 
 /// The style classes of a compiled graph (animation-style.md "Class
 /// remap"): built by `compile_styled` from a `StyleTable`.
@@ -846,8 +846,8 @@ impl CompiledGraph {
         out
     }
 
-    pub fn from_bytes(bytes: &[u8]) -> Result<Self, sf_anim::FormatError> {
-        use sf_anim::FormatError;
+    pub fn from_bytes(bytes: &[u8]) -> Result<Self, ol_anim::FormatError> {
+        use ol_anim::FormatError;
         if bytes.len() < 8 || bytes[..4] != MAGIC[..] {
             return Err(FormatError::Magic);
         }

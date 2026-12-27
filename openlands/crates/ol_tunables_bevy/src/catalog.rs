@@ -6,7 +6,7 @@
 
 use std::path::{Path, PathBuf};
 
-use sf_tunables::{AnyDef, SetBy};
+use ol_tunables::{AnyDef, SetBy};
 
 use crate::overrides::{Override, OverrideSet, apply_overrides, parse_file, parse_set};
 
@@ -35,8 +35,8 @@ impl Catalog {
     }
 
     /// All of them in a fresh store, at their defaults.
-    pub fn store(&self) -> Result<sf_tunables::Tunables, String> {
-        let mut store = sf_tunables::Tunables::default();
+    pub fn store(&self) -> Result<ol_tunables::Tunables, String> {
+        let mut store = ol_tunables::Tunables::default();
         for (krate, def) in &self.0 {
             if store.id(def.name()).is_none() {
                 store.register_any(*def).map_err(|e| format!("{krate}: {}: {e}", def.name()))?;
@@ -47,7 +47,7 @@ impl Catalog {
 
     /// The store of a command without a window: the defaults, then `sets`. An unknown name or a bad value is an error, as
     /// in a run.
-    pub fn store_with(&self, sets: &[OverrideSet]) -> Result<sf_tunables::Tunables, String> {
+    pub fn store_with(&self, sets: &[OverrideSet]) -> Result<ol_tunables::Tunables, String> {
         let mut store = self.store()?;
         for s in sets {
             let refused = apply_overrides(&mut store, &s.overrides, SetBy::CommandLine, Some(&s.origin));
@@ -73,7 +73,7 @@ impl Catalog {
 
     /// Registered tunables declared with `def!` (they carry a source location) that no list holds. Console variables (no
     /// location) are not defs.
-    pub fn uncatalogued(&self, tunables: &sf_tunables::Tunables) -> Vec<String> {
+    pub fn uncatalogued(&self, tunables: &ol_tunables::Tunables) -> Vec<String> {
         tunables
             .iter()
             .filter(|(_, t)| t.meta().location.is_some())
@@ -106,7 +106,7 @@ pub fn run_overrides(set: &[String], files: &[PathBuf], bench: bool, user_file: 
 }
 
 /// `name=value (layer: note)` for every tunable not at its default, sorted; `none` when all are.
-pub fn non_default_label(tunables: &sf_tunables::Tunables) -> String {
+pub fn non_default_label(tunables: &ol_tunables::Tunables) -> String {
     let parts: Vec<String> = tunables
         .rows()
         .into_iter()

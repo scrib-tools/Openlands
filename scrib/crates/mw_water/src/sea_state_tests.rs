@@ -1,7 +1,7 @@
 //! W-SEASTATE: the weather → sea wind curve and the storm's sea state on the new fetch.
 
 use glam::Vec2;
-use sf_water::{SpectrumParams, WindInput};
+use ol_water::{SpectrumParams, WindInput};
 
 use crate::sea_state::{SeaStateCurve, CLASSIC_FETCH_M, CURVE_POINTS, SEA_FETCH_M, SEA_STATE_POINTS, TUNABLES};
 
@@ -81,7 +81,7 @@ fn fetch_tunable_and_classic_arm() {
     assert_eq!(TUNABLES.len(), 1 + CURVE_POINTS);
     assert_eq!(SEA_STATE_POINTS[0].name(), "water.sea_state_curve.p1");
     assert_eq!(SEA_STATE_POINTS[CURVE_POINTS - 1].name(), "water.sea_state_curve.p6");
-    let mut store = sf_tunables::Tunables::default();
+    let mut store = ol_tunables::Tunables::default();
     store.register_all(TUNABLES).expect("valid names, defaults in range");
 }
 
@@ -108,7 +108,7 @@ fn storm_sea_state_reaches_about_two_metres() {
     // The peak wavelength stays inside cascade 0's 256 m tile with 3+ waves per tile.
     let p = SpectrumParams { wind: WindInput { speed: c.sea_wind(1e3), toward: Vec2::X }, fetch: SEA_FETCH_M.default_value(), ..SpectrumParams::default() };
     let wp = p.omega_peak();
-    let lambda = std::f64::consts::TAU * f64::from(sf_water::GRAVITY) / (wp * wp);
+    let lambda = std::f64::consts::TAU * f64::from(ol_water::GRAVITY) / (wp * wp);
     assert!(lambda < 256.0 / 3.0, "λp {lambda:.0} m at the curve's cap");
 }
 
@@ -118,9 +118,9 @@ fn storm_sea_state_reaches_about_two_metres() {
 #[test]
 fn first_sea_wind_is_the_curve_of_the_weathers_mid_speed() {
     use crate::sea_state::{expected_hs, weather_sea_wind};
-    use sf_water::{SeaWind, SeaWindSettings};
+    use ol_water::{SeaWind, SeaWindSettings};
     let curve = SeaStateCurve::default();
-    // The pre-weather default wind (`sf_wind::Wind::default`, 2.06 m/s) the old feed copied.
+    // The pre-weather default wind (`ol_wind::Wind::default`, 2.06 m/s) the old feed copied.
     let stale = Vec2::new(2.0, 0.5);
     let mut sea = SeaWind::new(WindInput { speed: 0.0, toward: Vec2::X }, SeaWindSettings::default());
     for frame in 0..10u8 {

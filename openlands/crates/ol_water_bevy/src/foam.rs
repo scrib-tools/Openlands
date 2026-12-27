@@ -3,7 +3,7 @@
 //!
 //! The texture is content: the host lists the files of [`FOAM_DIR`] ([`WaterFoamFiles`], any file a mod adds is one more choice),
 //! [`WATER_FOAM_TEXTURE`] names one, the asset server loads it through the VFS and a saved edit reloads it. A square power-of-two
-//! grey picture works (`sf_water::foam_pattern`); with no file, or one that does not read, the generated stand-in stays.
+//! grey picture works (`ol_water::foam_pattern`); with no file, or one that does not read, the generated stand-in stays.
 
 use bevy_asset::{AssetEvent, AssetServer, Assets, Handle};
 use bevy_ecs::message::{MessageCursor, Messages};
@@ -11,7 +11,7 @@ use bevy_ecs::prelude::*;
 use bevy_image::Image;
 use bevy_math::Vec4;
 use bevy_render::render_resource::TextureFormat;
-use sf_tunables::{def, Def, Group, Source, Unit};
+use ol_tunables::{def, Def, Group, Source, Unit};
 
 /// The folder (in the VFS) whose pictures the foam can be cut from.
 pub const FOAM_DIR: &str = "framework/water/foam";
@@ -359,7 +359,7 @@ pub(crate) fn follow_texture(
         pick.handle = want.as_ref().map(|p| server.load::<Image>(p.clone()));
         pick.path = want;
         if pick.handle.is_none() && !pick.stand_in {
-            images.foam = assets.add(crate::flow::foam_image(&sf_water::foam_pattern::generated(STAND_IN_PX), STAND_IN_PX));
+            images.foam = assets.add(crate::flow::foam_image(&ol_water::foam_pattern::generated(STAND_IN_PX), STAND_IN_PX));
             pick.stand_in = true;
         }
     }
@@ -380,7 +380,7 @@ pub(crate) fn follow_texture(
         return;
     }
     let made = assets.get(&handle).and_then(grey_of).and_then(|(grey, px)| {
-        sf_water::foam_pattern::foam_pattern(&grey, px)?;
+        ol_water::foam_pattern::foam_pattern(&grey, px)?;
         Some(crate::flow::foam_image(&grey, px))
     });
     match made {

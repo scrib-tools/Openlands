@@ -9,21 +9,21 @@ use bevy_ecs::prelude::*;
 use bevy_math::{Quat, Vec3};
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
 use bevy_transform::components::Transform;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction_bevy::sf_interaction::data::{Vocabulary, register_kinds};
-use sf_interaction_bevy::sf_interaction::Frame;
-use sf_interaction_bevy::{
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction_bevy::ol_interaction::data::{Vocabulary, register_kinds};
+use ol_interaction_bevy::ol_interaction::Frame;
+use ol_interaction_bevy::{
     ActiveUse, HeldProp, HolderBones, InteractionPlugin, ObjectUseSystems, PropPlacement, UseProp, rebuild_interaction_data,
     rebuild_object_use_data,
 };
-use sf_physics_bevy::sf_physics::{BodyDesc, BodyId, BodyKind, Layer, ShapeRef};
-use sf_physics_bevy::{Holder, ItemBase, ItemPivot, Physics, PhysicsPlugin, PhysicsStreaming};
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_tunables_bevy::TunablesPlugin;
-use sf_world::{PlacementId, RecordRef, WorldspaceId};
-use sf_world_bevy::ActiveWorldspace;
+use ol_physics_bevy::ol_physics::{BodyDesc, BodyId, BodyKind, Layer, ShapeRef};
+use ol_physics_bevy::{Holder, ItemBase, ItemPivot, Physics, PhysicsPlugin, PhysicsStreaming};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_tunables_bevy::TunablesPlugin;
+use ol_world::{PlacementId, RecordRef, WorldspaceId};
+use ol_world_bevy::ActiveWorldspace;
 
-use sf_people_bevy::npc_hold::{HoldProp, LetGo};
+use ol_people_bevy::npc_hold::{HoldProp, LetGo};
 use crate::walkers::test_harness::spawn_wanderer;
 
 static OBJECT_USE: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| mw_base::GAME.text("records/object_use.ron"));
@@ -45,7 +45,7 @@ fn setup() -> (App, Entity, Entity, Entity) {
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .insert_resource(ActiveWorldspace(Some(ws.clone())));
     crate::walkers::add_held(&mut app);
-    app.add_systems(Update, bones.after(sf_people_bevy::npc_hold::link).before(ObjectUseSystems::Step));
+    app.add_systems(Update, bones.after(ol_people_bevy::npc_hold::link).before(ObjectUseSystems::Step));
     let mut db = RecordDb::new();
     register_kinds(&mut db).expect("kinds");
     let src = db.add_source("mw", &[]);
@@ -117,9 +117,9 @@ fn a_walker_lets_go_of_an_item_with_no_use_at_once() {
 
 /// Gathers the furniture rests.
 #[derive(Resource, Default)]
-struct Rests(Vec<sf_interaction_bevy::FurnitureRested>);
+struct Rests(Vec<ol_interaction_bevy::FurnitureRested>);
 
-fn rests(mut seen: ResMut<Rests>, mut rested: MessageReader<sf_interaction_bevy::FurnitureRested>) {
+fn rests(mut seen: ResMut<Rests>, mut rested: MessageReader<ol_interaction_bevy::FurnitureRested>) {
     seen.0.extend(rested.read().copied());
 }
 
@@ -133,18 +133,18 @@ fn chair(app: &mut App) -> (Entity, BodyId) {
     let at = WorldTransform { pos: WorldPos::ORIGIN.offset(Vec3::new(0.6, 0.45, 0.5)), ..WorldTransform::IDENTITY };
     let body = physics.insert(&ws, &BodyDesc::fixed(at, ShapeRef::Box(Vec3::new(0.22, 0.45, 0.22)), Layer::STATIC));
     app.world_mut().resource_mut::<PhysicsStreaming>().insert_placed(&ws, PlacementId(90), body);
-    let placement = sf_world::Placement {
+    let placement = ol_world::Placement {
         id: PlacementId(90),
         base: RecordRef::new("STAT", "furn_com_r_chair_01"),
         model: None,
         transform: at,
-        class: sf_world::PlacementClass::Static,
-        flags: sf_world::PlacementFlags::empty(),
+        class: ol_world::PlacementClass::Static,
+        flags: ol_world::PlacementFlags::empty(),
     };
-    app.world_mut().resource_mut::<sf_interaction_bevy::Furniture>().list(&ws, bevy_math::IVec3::ZERO, placement, Some(RecordId::new("chair")));
+    app.world_mut().resource_mut::<ol_interaction_bevy::Furniture>().list(&ws, bevy_math::IVec3::ZERO, placement, Some(RecordId::new("chair")));
     let pivot = app
         .world_mut()
-        .spawn((sf_interaction_bevy::FurniturePivot { worldspace: ws, id: PlacementId(90), origin: WorldPos::ORIGIN }, Transform::default()))
+        .spawn((ol_interaction_bevy::FurniturePivot { worldspace: ws, id: PlacementId(90), origin: WorldPos::ORIGIN }, Transform::default()))
         .id();
     app.init_resource::<Rests>().add_systems(Update, rests);
     (pivot, body)
@@ -186,8 +186,8 @@ fn a_walker_carries_a_movable_chair_and_puts_it_down_where_it_rests() {
     assert!((at - Vec3::new(2.0, 0.45, 0.5)).length() < 0.05, "on the spot, standing on the floor: {at}");
     let (kind, ..) = chair_world(&app, body);
     assert_eq!(kind, Some(BodyKind::Fixed));
-    let state = app.world().resource::<sf_interaction_bevy::Furniture>().get(PlacementId(90)).unwrap().state;
-    assert!(matches!(state, sf_interaction_bevy::PieceState::Rested { .. }), "{state:?}");
+    let state = app.world().resource::<ol_interaction_bevy::Furniture>().get(PlacementId(90)).unwrap().state;
+    assert!(matches!(state, ol_interaction_bevy::PieceState::Rested { .. }), "{state:?}");
 }
 
 /// The chair's mass is its class's `mass_kg` (data), and a mod layer that makes it heavier than the walker carries
@@ -196,7 +196,7 @@ fn a_walker_carries_a_movable_chair_and_puts_it_down_where_it_rests() {
 fn the_chairs_mass_is_its_class_data_and_too_heavy_a_chair_is_refused() {
     let (mut app, walker, ..) = setup();
     let (pivot, body) = chair(&mut app);
-    app.world_mut().write_message(sf_interaction_bevy::LoosenFurniture { placement: PlacementId(90) });
+    app.world_mut().write_message(ol_interaction_bevy::LoosenFurniture { placement: PlacementId(90) });
     run(&mut app, 2);
     let (_, mass, _) = chair_world(&app, body);
     assert!((mass.unwrap() - 7.0).abs() < 1e-3, "the base mod's chair class: {mass:?}");
@@ -216,7 +216,7 @@ fn the_chairs_mass_is_its_class_data_and_too_heavy_a_chair_is_refused() {
     app.world_mut().write_message(HoldProp { holder: walker2, prop: pivot2 });
     run(&mut app, 8);
     assert!(!holds(&app, walker2), "30 kg is a drag for the walker: let go");
-    assert_eq!(app.world().get::<sf_people_bevy::npc_hold::HoldRefused>(walker2).map(|r| r.prop), Some(pivot2));
+    assert_eq!(app.world().get::<ol_people_bevy::npc_hold::HoldRefused>(walker2).map(|r| r.prop), Some(pivot2));
     let (_, mass, _) = chair_world(&app, body2);
     assert!((mass.unwrap() - 30.0).abs() < 1e-3, "the override's mass: {mass:?}");
 }
@@ -226,9 +226,9 @@ fn the_chairs_mass_is_its_class_data_and_too_heavy_a_chair_is_refused() {
 /// dominant hand; a cup's pick-up patched to `hands: left` takes the left whatever the holder's hand.
 #[test]
 fn the_stand_target_is_the_grip_of_the_carrying_hand() {
-    use sf_people_bevy::held_host::{carrying_side, grip_point};
-    use sf_interaction_bevy::object_use::{LEFT, RIGHT};
-    use sf_interaction_bevy::sf_interaction::object_use::{Bounds, ObjectUseTable};
+    use ol_people_bevy::held_host::{carrying_side, grip_point};
+    use ol_interaction_bevy::object_use::{LEFT, RIGHT};
+    use ol_interaction_bevy::ol_interaction::object_use::{Bounds, ObjectUseTable};
     let mut db = RecordDb::new();
     register_kinds(&mut db).expect("kinds");
     let src = db.add_source("mw", &[]);
@@ -259,15 +259,15 @@ fn the_stand_target_is_the_grip_of_the_carrying_hand() {
 /// the default `body_reach_share` (0.85) and 0.4 at 0.5.
 #[test]
 fn the_reach_and_stand_tunables_change_behaviour_through_the_store() {
-    use sf_people_bevy::held_host::{past_reach, reach_of};
-    use sf_people_bevy::npc_hold::{Stand, stand};
-    use sf_controller::MoverParams;
-    use sf_interaction_bevy::sf_interaction::InteractParams;
-    use sf_interaction_bevy::{
+    use ol_people_bevy::held_host::{past_reach, reach_of};
+    use ol_people_bevy::npc_hold::{Stand, stand};
+    use ol_controller::MoverParams;
+    use ol_interaction_bevy::ol_interaction::InteractParams;
+    use ol_interaction_bevy::{
         InteractionSettings, USE_BODY_REACH_SHARE, USE_STAND_MAX_M, USE_STAND_SHARE, USE_STAND_TURN_DEG, USE_STAND_WITHIN_M, USE_TRUNK_REACH_M,
     };
-    use sf_tunables_bevy::Tunables;
-    use sf_tunables_bevy::sf_tunables::{Def, Value};
+    use ol_tunables_bevy::Tunables;
+    use ol_tunables_bevy::ol_tunables::{Def, Value};
     let ws = WorldspaceId::new("stand_tunables");
     let arm = (Vec3::new(0.0, 1.4, 0.0), 0.6);
     // The settings the store's override gives (bound in PreUpdate) and a physics world with a floor.

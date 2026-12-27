@@ -24,7 +24,7 @@ use crate::lexer::CmpOp;
 use crate::aifn::{AiCall, AiFn};
 use crate::askfn::{AskCall, AskFn};
 use crate::statfn::{StatCall, StatFn};
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
 
 /// `mw.script.step_limit`: statements and loop tests one run may execute before it is stopped
 /// ([`RunError::StepLimit`]). Vanilla scripts finish in far fewer; only a `While` that never ends

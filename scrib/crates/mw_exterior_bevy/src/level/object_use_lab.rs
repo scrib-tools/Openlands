@@ -1,9 +1,9 @@
 //! The object-use lab (`view level:object-use`, scene `level-object-use`; `docs/specs/test-levels.md` "Object-use
 //! lab", `OU5`, owner check IN-OU): one NPC at a table runs one of the base mod's activities in [`ROUNDS`]
-//! (`bevyrrowind/base/records/activities.ron`) and starts again: the standing drink (the walk to the cup and every use on
+//! (`scrib/base/records/activities.ron`) and starts again: the standing drink (the walk to the cup and every use on
 //! its real clips) or, by default ([`ACTIVITY`]), the seated one (the chair, the tankard taken, drunk from and put back
-//! from the seat: the take and the put-back are stand-ins, `sf_people_bevy::stand_in`). Everything it does is the game's
-//! own code (`sf_people_bevy::activity`): the lab gives it the directive and says what it does.
+//! from the seat: the take and the put-back are stand-ins, `ol_people_bevy::stand_in`). Everything it does is the game's
+//! own code (`ol_people_bevy::activity`): the lab gives it the directive and says what it does.
 //!
 //! **The round** ([`drive`]): once the NPC is free (no activity, nothing held, no use, no slot) the lab puts the cup back
 //! where the level placed it if it is not there (BG-215: the put-down can drop it off the table; [`reset_cup`]), places it
@@ -21,22 +21,22 @@
 
 use bevy::prelude::*;
 use mw_ai::MorrowindPolicy;
-use sf_people_bevy::activity::{ActivityOver, LifeProps, Outcome, WalkerActivity};
-use sf_people_bevy::npc_hold::LetGo;
-use sf_people_bevy::slot_use::WalkerSlotUse;
+use ol_people_bevy::activity::{ActivityOver, LifeProps, Outcome, WalkerActivity};
+use ol_people_bevy::npc_hold::LetGo;
+use ol_people_bevy::slot_use::WalkerSlotUse;
 use mw_walkers_bevy::walkers::Walker;
-use sf_ai::{ActorKey, DirectiveId, DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStatus, GameTime};
-use sf_ai_bevy::{AiActor, AiDirectives, AiLogical};
-use sf_coords::WorldTransform;
-use sf_interaction_bevy::sf_interaction::UserKey;
-use sf_interaction_bevy::{ActiveUse, InteractionClaims, ObjectUseChanged};
-use sf_physics_bevy::sf_physics::BodyId;
-use sf_physics_bevy::{Holder, ItemBase, ItemPivot, Physics, PhysicsStreaming};
-use sf_records::RecordId;
-use sf_scenekit_bevy::{KitAppExt, KitToast};
-use sf_sky_bevy::GameClock;
-use sf_world::{IndexedPlacement, Placement, PlacementId, WorldspaceId};
-use sf_world_bevy::{PlacementSpawners, SpawnWhenReady, Streaming, WorldOverlay};
+use ol_ai::{ActorKey, DirectiveId, DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStatus, GameTime};
+use ol_ai_bevy::{AiActor, AiDirectives, AiLogical};
+use ol_coords::WorldTransform;
+use ol_interaction_bevy::ol_interaction::UserKey;
+use ol_interaction_bevy::{ActiveUse, InteractionClaims, ObjectUseChanged};
+use ol_physics_bevy::ol_physics::BodyId;
+use ol_physics_bevy::{Holder, ItemBase, ItemPivot, Physics, PhysicsStreaming};
+use ol_records::RecordId;
+use ol_scenekit_bevy::{KitAppExt, KitToast};
+use ol_sky_bevy::GameClock;
+use ol_world::{IndexedPlacement, Placement, PlacementId, WorldspaceId};
+use ol_world_bevy::{PlacementSpawners, SpawnWhenReady, Streaming, WorldOverlay};
 
 use crate::level::actors::LevelActor;
 
@@ -126,7 +126,7 @@ fn holds(world: &World, npc: Entity) -> bool {
 
 /// Whether the NPC is done with everything a round uses: no activity, nothing held, no use, the chair free.
 fn free(world: &World, npc: Entity, key: ActorKey) -> bool {
-    use sf_ai::slot_use::SlotPhase;
+    use ol_ai::slot_use::SlotPhase;
     let in_slot = world.get::<WalkerSlotUse>(npc).is_some_and(|u| !matches!(u.phase(), SlotPhase::Done | SlotPhase::Seeking { .. }));
     let claimed = world.get_resource::<InteractionClaims>().is_some_and(|c| c.0.hold(UserKey::Actor(key)).is_some());
     world.get::<WalkerActivity>(npc).is_none() && world.get::<ActiveUse>(npc).is_none() && !holds(world, npc) && !in_slot && !claimed
@@ -187,7 +187,7 @@ fn drive(world: &mut World) {
         world.resource_mut::<ObjectUseLab>().cup_rest = Some(pose);
     }
     let busy = holds(world, npc) || world.get::<ActiveUse>(npc).is_some();
-    let seated = world.get::<WalkerSlotUse>(npc).is_some_and(|u| matches!(u.phase(), sf_ai::slot_use::SlotPhase::Using(_)));
+    let seated = world.get::<WalkerSlotUse>(npc).is_some_and(|u| matches!(u.phase(), ol_ai::slot_use::SlotPhase::Using(_)));
     let doing = world.get::<WalkerActivity>(npc).map(|a| words(&a.doing(), busy, seated));
     if let Some(text) = doing {
         let now = world.resource::<Time<Real>>().elapsed_secs();
@@ -291,7 +291,7 @@ fn reset_cup(world: &mut World) {
     w.wake(body);
     if let Some(overlay) = world.get_resource::<WorldOverlay>() {
         // Also after the player put it elsewhere: the lab's cup belongs on its table.
-        sf_interaction_bevy::home::store(overlay, id, &rest);
+        ol_interaction_bevy::home::store(overlay, id, &rest);
     }
 }
 

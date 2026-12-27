@@ -224,7 +224,7 @@ impl ApiModule for InterfacesModule {
         Ok(t)
     }
     fn types(&self) -> &'static str {
-        "declare sf_interfaces: {\n  \
+        "declare ol_interfaces: {\n  \
          -- At context start: publish functions other mods may call (plain-data arguments and results).\n  \
          export: (name: string, functions: { [string]: (...any) -> ...any }) -> (),\n  \
          -- A proxy whose functions run in `mod_id`'s state, or nil if it exports no `name`.\n  \

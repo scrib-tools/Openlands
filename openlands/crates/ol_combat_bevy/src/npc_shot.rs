@@ -5,10 +5,10 @@
 
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
-use sf_action::{ActionClass, ActionState, Category, ClockTime, Command, RuleKey, Tick, ViewDir};
-use sf_combat::lead::{Ballistics, angles};
-use sf_combat::{HitSource, MoveSpec};
-use sf_coords::WorldPos;
+use ol_action::{ActionClass, ActionState, Category, ClockTime, Command, RuleKey, Tick, ViewDir};
+use ol_combat::lead::{Ballistics, angles};
+use ol_combat::{HitSource, MoveSpec};
+use ol_coords::WorldPos;
 
 /// What a fighter shoots with. The host writes it while the fighter holds a launcher it has something to shoot from, as that
 /// shot flies, and takes it off again; without it no fighter starts a draw, and one it has begun is dropped.

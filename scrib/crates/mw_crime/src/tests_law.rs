@@ -1,12 +1,12 @@
 //! `A3` tests (crime-adapter.md "Guards, pay and jail (A3)", "Sleeping in a bed (A3)"): exact vs `OpenMW`
 //! `ca5e2576`, synthetic GMSTs, then the install's globals and arrest dialogue.
 
-use sf_crime::{
+use ol_crime::{
     ArrestSession, Assessment, CrimeEffect, CrimeId, CrimeLedger, JailClock, JailRules, Jurisdiction, LawCtx, LawRules, LawStance,
     Pardon, PlaceView, ReportPlan, Sentence, decay,
 };
-use sf_ids::{ActorKey, PlayerId};
-use sf_stats::{IncreaseSource, StatKey};
+use ol_ids::{ActorKey, PlayerId};
+use ol_stats::{IncreaseSource, StatKey};
 
 use crate::{
     MwAssessment, MwClassicJail, MwCrimeGmst, MwCrimeScript, MwDialogueGlobals, MwJurisdictionRows, MwModernLaw,
@@ -19,7 +19,7 @@ const MODERN: MwModernLaw =
     MwModernLaw { warn_from: 1, arrest_from: 40, pursue_from: 1000, kill_on_sight: 1000, murder_floor: 1000, decay_per_day: 10 };
 
 fn jail() -> PlaceView {
-    PlaceView { worldspace: Some(mw_world::ids::interior("Balmora, Hlaalu Prison Cells")), pos: sf_coords::WorldPos::ORIGIN }
+    PlaceView { worldspace: Some(mw_world::ids::interior("Balmora, Hlaalu Prison Cells")), pos: ol_coords::WorldPos::ORIGIN }
 }
 
 fn juris(short: &str, classic: bool) -> Jurisdiction {
@@ -41,7 +41,7 @@ fn classic_ladder_is_the_sight_rule() {
     }
     assert_eq!(decay(&j, 500, 30, false), 500, "no decay");
     assert_eq!(j.bounty_stat, StatKey::new("bounty"));
-    assert_eq!(j.options.iter().map(sf_records::RecordId::as_str).collect::<Vec<_>>(), ["mw.crime.arrest.pay", "mw.crime.arrest.jail", "mw.crime.arrest.resist"]);
+    assert_eq!(j.options.iter().map(ol_records::RecordId::as_str).collect::<Vec<_>>(), ["mw.crime.arrest.pay", "mw.crime.arrest.jail", "mw.crime.arrest.resist"]);
     assert_eq!((j.jail_place.clone(), j.release_place.clone(), j.guard_class.as_str()), (jail(), jail(), "guard"));
 }
 
@@ -145,7 +145,7 @@ fn classic_jail_raises_one_random_skill_per_day_at_penalty() {
     assert_ne!(picks(7, 30), picks(8, 30));
     let all = picks(7, 2700);
     assert!(skills().iter().all(|k| all.contains(k)), "uniform over every skill");
-    assert!(MwClassicJail { skills: vec![], seed: 1 }.served(&sf_crime::JailIn { player: P, jurisdiction: &jurisdiction_id("imperial"), days: 3 }).is_empty());
+    assert!(MwClassicJail { skills: vec![], seed: 1 }.served(&ol_crime::JailIn { player: P, jurisdiction: &jurisdiction_id("imperial"), days: 3 }).is_empty());
 }
 
 fn assessed(seen: bool) -> MwAssessment {
@@ -174,7 +174,7 @@ fn sleeping_in_a_bed_first_hit_wins() {
 fn install_globals_and_arrest_dialogue() {
     let Some(db) = crate::tests::install_db() else { return };
     for name in MwDialogueGlobals::NAMES {
-        assert!(db.get::<tes3::esp::GlobalVariable>(&sf_records::RecordId::new(name)).is_some(), "global {name}");
+        assert!(db.get::<tes3::esp::GlobalVariable>(&ol_records::RecordId::new(name)).is_some(), "global {name}");
     }
     let mut n = 0;
     for (_, i) in db.iter::<tes3::esp::DialogueInfo>() {

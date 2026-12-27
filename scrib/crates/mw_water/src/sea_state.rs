@@ -1,4 +1,4 @@
-//! The sea state the weather gives (W-SEASTATE; `superfargoth/docs/research/storm-sea-diag-2026-11-17.md`).
+//! The sea state the weather gives (W-SEASTATE; `openlands/docs/research/storm-sea-diag-2026-11-17.md`).
 //!
 //! Morrowind's `Wind Speed` is a ground-wind scale for foliage and particles: `mw_weather::visual`
 //! makes it a 10 m wind of `1 + 14·s` m/s (clear 2.4, rain 5.2, thunderstorm 8, Beaufort 4-5), and
@@ -8,11 +8,11 @@
 //! 10 m wind goes through an authored, piecewise-linear [`SeaStateCurve`] to the spectrum's wind, on
 //! a longer fetch ([`SEA_FETCH_M`]). Thunderstorm 8 → 16 m/s at 50 km: Hs 2.2 m, peak wavelength 52 m
 //! (inside cascade 0's 256 m tile). `--off seastate` keeps the verbatim copy and [`CLASSIC_FETCH_M`]
-//! (the A/B arm). The framework takes wind and fetch as plain inputs (`sf_water::SpectrumParams`):
+//! (the A/B arm). The framework takes wind and fetch as plain inputs (`ol_water::SpectrumParams`):
 //! the weather convention stays here.
 
 use glam::Vec2;
-use sf_tunables::{def, AnyDef, Def, Group, Source, Unit};
+use ol_tunables::{def, AnyDef, Def, Group, Source, Unit};
 
 /// Where the curve and the fetch come from.
 const SOURCE: Source = Source::Industry("per-weather authored sea state (storm-sea-diag-2026-11-17)");
@@ -135,9 +135,9 @@ impl SeaStateCurve {
 }
 
 /// The weather wind the sea follows (WA-10 item 1): `None` until the weather is valid, so the sea's
-/// first wind (`sf_water::SeaWind` snaps to its first value) is the weather's, never the pre-weather
+/// first wind (`ol_water::SeaWind` snaps to its first value) is the weather's, never the pre-weather
 /// default; then the weather's direction (`direction`, its wandering mean wind) at its mid speed
-/// (`sf_weather::WeatherFrame::wind_mid_speed`, the presets' speed range without the slow wander,
+/// (`ol_weather::WeatherFrame::wind_mid_speed`, the presets' speed range without the slow wander,
 /// which spans the curve's steepest part: thunderstorm 6-10 m/s gave a sea of 9.6-19 m/s). The
 /// wander stays a direction and gust term for the rest of the world. A zero `direction` blows +X.
 pub fn weather_sea_wind(valid: bool, direction: Vec2, mid_speed: f32) -> Option<Vec2> {
@@ -150,12 +150,12 @@ pub fn weather_sea_wind(valid: bool, direction: Vec2, mid_speed: f32) -> Option<
 
 /// Expected significant wave height of a fully developed sea of the spectrum's (JONSWAP) at the 10 m
 /// wind `wind` (m/s) over `fetch` (m): Hs = 4·√m0 over the band from cascade 0's longest wave
-/// (`sf_water::DEFAULT_CASCADES[0]`) to k = 50 rad/m. Diagnostics (the sea state log line), m.
+/// (`ol_water::DEFAULT_CASCADES[0]`) to k = 50 rad/m. Diagnostics (the sea state log line), m.
 pub fn expected_hs(wind: f32, fetch: f32) -> f32 {
-    let p = sf_water::SpectrumParams {
-        wind: sf_water::WindInput { speed: wind, toward: Vec2::X },
+    let p = ol_water::SpectrumParams {
+        wind: ol_water::WindInput { speed: wind, toward: Vec2::X },
         fetch,
-        ..sf_water::SpectrumParams::default()
+        ..ol_water::SpectrumParams::default()
     };
-    p.expected_height(&sf_water::Cascades::default())
+    p.expected_height(&ol_water::Cascades::default())
 }

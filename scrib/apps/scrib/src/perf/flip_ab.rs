@@ -1,14 +1,14 @@
-//! `bevyrrowind perf ab`: an in-process A/B in ONE launch of a named standing scenario
+//! `scrib perf ab`: an in-process A/B in ONE launch of a named standing scenario
 //! (`docs/reviews/bench-method-2026-11-23.md` §3): the game's `--ab NAME=A,B` flips one live
 //! tunable A B A B ... every phase (`mw_devtools_bevy::perf::flip_ab`) and writes `ab.md` / `ab.csv`
-//! beside its report (`sf_diag::flip_ab`). The launch goes through the suite's runner (bench lock,
+//! beside its report (`ol_diag::flip_ab`). The launch goes through the suite's runner (bench lock,
 //! quiet-machine wait, busy retries, provenance, summary); `ab.md` is copied to the tag folder and
 //! printed.
 
 use std::path::Path;
 
-use sf_diag_bevy::sf_diag::flip_ab::AbSpec;
-use sf_diag_bevy::sf_diag::{Measure, Scenario};
+use ol_diag_bevy::ol_diag::flip_ab::AbSpec;
+use ol_diag_bevy::ol_diag::{Measure, Scenario};
 
 use super::cli::{Planned, SCENARIOS, SuiteArgs, SuiteScenario, busy_rules, execute, run_name, start_chain, variant_name, write_summary};
 use super::sweep::Step;
@@ -21,7 +21,7 @@ pub struct AbArgs {
     suite: SuiteArgs,
     /// The tunable and its two values, `NAME=A,B` (`NAME=A|B` when a value holds commas), A first.
     /// Repeatable: the A/Bs run one after another in the same launch, each with the A values of the others.
-    /// Live tunables only (`bevyrrowind tunables --md` lists them with their lifetime).
+    /// Live tunables only (`scrib tunables --md` lists them with their lifetime).
     #[arg(long, required = true, value_name = "NAME=A,B")]
     ab: Vec<String>,
     /// Seconds per phase (default `bench.ab.phase_s`).
@@ -78,7 +78,7 @@ pub fn run(args: &AbArgs) -> Result<(), Box<dyn std::error::Error>> {
         None => std::env::current_exe()?,
     };
     if !Path::new("benchmarks").is_dir() {
-        return Err("run from the bevyrrowind repo root (scenario paths are relative to it)".into());
+        return Err("run from the scrib repo root (scenario paths are relative to it)".into());
     }
     super::ab::check_save(suite.save.as_deref())?;
     let scenario = pick(suite)?;

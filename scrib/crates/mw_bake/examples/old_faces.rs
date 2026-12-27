@@ -1,10 +1,10 @@
-//! Finds the ready-made human's face for every head of the installed game (superfargoth `docs/specs/human-faces.md`):
+//! Finds the ready-made human's face for every head of the installed game (openlands `docs/specs/human-faces.md`):
 //!
 //! `cargo run --release -p mw_bake --example old_faces -- target/human/gnm_body.sfhuman [part of a head's id]`
 //!
 //! Writes into `faces/` beside the model: `<head>.face.ron`, `page.html` with old and new side by side, and for a detector or for marking by
-//! hand `<head>.<view>.png`. A `<head>.points.ron` found there (`sf_human::faces::Marks`) is used, and so is a
-//! `<head>.fitted.obj`, the same head as Google's own fitter found it (`superfargoth/tools/fit_heads.py`): then the shape is its, and only size and
+//! hand `<head>.<view>.png`. A `<head>.points.ron` found there (`ol_human::faces::Marks`) is used, and so is a
+//! `<head>.fitted.obj`, the same head as Google's own fitter found it (`openlands/tools/fit_heads.py`): then the shape is its, and only size and
 //! colours come from the old head. Without a model: an error, nothing is made up.
 
 use std::path::Path;
@@ -15,14 +15,14 @@ use image::{ImageFormat, RgbImage};
 use mw_actors::MwActors;
 use mw_bake::textures::{TEXTURE_ALTERNATES, decode_rgba};
 use mw_install::MorrowindInstall;
-use sf_anim::Skeleton;
-use sf_character::{CharacterSource, CharacterState, DecodedPart, PartKind, PartLookup, SkinSurface};
-use sf_human::HumanModel;
-use sf_human::faces::{FittedHead, Fitter, Likeness, Marks, OldHead, PageRow, Picture, Shot, apply_face_records, page, register_face_kinds, rule_of, view};
-use sf_human::measures::{Book, apply_default_records, register_kinds};
-use sf_model::{CookSettings, Cooked, CookedSkinned, ModelImporter};
-use sf_records::{RecordDb, RecordId};
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim::Skeleton;
+use ol_character::{CharacterSource, CharacterState, DecodedPart, PartKind, PartLookup, SkinSurface};
+use ol_human::HumanModel;
+use ol_human::faces::{FittedHead, Fitter, Likeness, Marks, OldHead, PageRow, Picture, Shot, apply_face_records, page, register_face_kinds, rule_of, view};
+use ol_human::measures::{Book, apply_default_records, register_kinds};
+use ol_model::{CookSettings, Cooked, CookedSkinned, ModelImporter};
+use ol_records::{RecordDb, RecordId};
+use ol_vfs::{Vfs, VfsPath};
 use tes3::esp::{Bodypart, BodypartId, BodypartType};
 
 type Error = Box<dyn std::error::Error + Send + Sync>;
@@ -112,7 +112,7 @@ fn old_head(actors: &MwActors, vfs: &Vfs, skeleton: &Skeleton, id: &RecordId) ->
     let part = actors.part(id).ok_or("no such body part")?;
     let model = mw_bake::NifImporter.import(part.model.as_str(), &vfs.read(&part.model)?)?;
     // One level, untouched: the old corners are what we measure.
-    let cooked = sf_model::cook(&model, &CookSettings { max_lods: 1, ..CookSettings::default() })?;
+    let cooked = ol_model::cook(&model, &CookSettings { max_lods: 1, ..CookSettings::default() })?;
     let skinned = match (&part.kind, cooked) {
         (PartKind::Rigid { joint, offset }, c) => CookedSkinned::rigid(&c, joint, *offset)?,
         (PartKind::Skinned, Cooked::Skinned(s)) => Some(s),

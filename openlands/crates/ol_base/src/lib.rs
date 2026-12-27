@@ -1,4 +1,4 @@
-//! Base content folders (`superfargoth/docs/specs/mods.md` "Base content folders"): the text files a game ships,
+//! Base content folders (`openlands/docs/specs/mods.md` "Base content folders"): the text files a game ships,
 //! read from disk at run time, so editing one compiles nothing.
 //!
 //! A [`BaseFolder`] is found once per process: `base/<name>` beside the exe (a shipped build), else the folder of the
@@ -13,7 +13,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
-/// The framework's own defaults (`superfargoth/base/`), below every game's base content. Its files sit under
+/// The framework's own defaults (`openlands/base/`), below every game's base content. Its files sit under
 /// `framework/`, so their VFS paths never meet a game's.
 pub static FRAMEWORK: BaseFolder = BaseFolder::new("framework", concat!(env!("CARGO_MANIFEST_DIR"), "/../../base"));
 

@@ -44,12 +44,12 @@ use bevy_pbr::{MeshMaterial3d, StandardMaterial};
 use bevy_transform::components::Transform;
 use mw_assets::ParticleMaterial;
 use mw_interaction::{LIGHT_SLOT, LightFacts, light_def, light_interactable};
-use sf_interaction::{Frame, InteractableDef, InvalidReason, LIGHT_STATE_OWNER, LightState, VERB_RELIGHT};
-use sf_interaction_bevy::{IndexChange, InteractionData, LightChanged, LightRest};
-use sf_records::{RecordDb, RecordId};
-use sf_tunables_bevy::{Id, Tunables};
-use sf_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, ResetClass};
-use sf_world_bevy::{ActivateCx, LoadedModel, OverlayReset, PlacementSpawner, PlacementSpawners, SpawnCx, WorldOverlay};
+use ol_interaction::{Frame, InteractableDef, InvalidReason, LIGHT_STATE_OWNER, LightState, VERB_RELIGHT};
+use ol_interaction_bevy::{IndexChange, InteractionData, LightChanged, LightRest};
+use ol_records::{RecordDb, RecordId};
+use ol_tunables_bevy::{Id, Tunables};
+use ol_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, ResetClass};
+use ol_world_bevy::{ActivateCx, LoadedModel, OverlayReset, PlacementSpawner, PlacementSpawners, SpawnCx, WorldOverlay};
 use smallvec::{SmallVec, smallvec};
 use tes3::esp::{Light, LightFlags};
 

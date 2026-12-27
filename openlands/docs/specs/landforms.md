@@ -1,8 +1,8 @@
-# Landforms (`sf_worldgen`: placed landforms, geology map, geology-driven runtime detail)
+# Landforms (`ol_worldgen`: placed landforms, geology map, geology-driven runtime detail)
 
 Status: spec (2026-11-22); LF-0, LF-1 and LF-2 built ("As built"). System row: `docs/SYSTEMS.md` "World generation". Ledger:
 `docs/ledger/worldgen.md` (`LF-` lines). Parent spec: `worldgen.md` (stages 3, 6 and 7 of its "Pipeline"). Game side:
-`bevyrrowind/docs/specs/worldgen-adapter.md` "Landforms". Vertical faces, overhangs and caves: `rockgen.md` (this spec
+`scrib/docs/specs/worldgen-adapter.md` "Landforms". Vertical faces, overhangs and caves: `rockgen.md` (this spec
 exports what it needs). Slice IDs `LF-*` (framework) and `LF-A*` (adapter).
 
 ## Goal
@@ -13,7 +13,7 @@ their feet) put where the geology and the drainage say they belong, each with th
 lip, 60-80° face, 30-35° talus, plain**. The rest of the land is left alone. Fine detail on the ground follows the rock
 it sits on (strata on layered cliffs, blocks on outcrops, gullies on soil) and never makes the ground unwalkable.
 
-Replaces the everywhere-noise passes of `sf_worldgen::cliffs` (2026-11-20) and the runtime `sharp_offset`
+Replaces the everywhere-noise passes of `ol_worldgen::cliffs` (2026-11-20) and the runtime `sharp_offset`
 (`filter.rs`), which the owner rejected (below). Framework only: the operators, masks and products are generic; which
 regions get which landforms, rock types and game sources live in the adapter.
 
@@ -51,7 +51,7 @@ amplitude instead of filtering it (CDLOD L0→1 moved the surface 49-58 px). Now
 
 ## Reuse check (rule 0-2, 2026-11-22)
 
-**Bevy:** nothing for terrain generation (n/a). The runtime side reuses our own `sf_terrain_bevy` clipmap fill and
+**Bevy:** nothing for terrain generation (n/a). The runtime side reuses our own `ol_terrain_bevy` clipmap fill and
 `surface.wesl` material path (WG-X7a/b); only the inputs change.
 
 **Our own code (reused, not rewritten):** `lithology::RockMap` (warped Voronoi rock units, `unit_weights` smooth
@@ -105,7 +105,7 @@ Gap logged for `industry-audit.md` at LF-6: no learned or exemplar detail on fac
 ## Data model
 
 All lengths metres, guide frame (x east, y north, row 0 north), heights absolute. Bevy-free types in
-`sf_worldgen::geology` and `sf_worldgen::placed` (new modules; the name `landforms` is taken by the WG-L2a census).
+`ol_worldgen::geology` and `ol_worldgen::placed` (new modules; the name `landforms` is taken by the WG-L2a census).
 
 - **`RockUnit`** (table, adapter data): `name`, `hardness` [0, 1], `k` (erodibility, as `RockType`), `layered`
   (bool), `bed_m` [min, max] (bed thickness, hashed per bed), `soft_bed_share` (beds below hardness 0.5),
@@ -270,7 +270,7 @@ component ≥ 95 % of the region's land, untouched ≥ 70 %. These steer the def
 | `settle.margin_m` / `settle.fluvial_steps` | 300 / 8 | m / count | Guess |
 | `cliff.slope_deg` | 45 | deg | Reference(rockgen `cliff.slope_deg`) |
 | `lip_band_m` | 120 | m | Guess |
-| `worldgen.detail.riser_cap_m` (Live) | 0.45 | m 0-2 | Reference(sf_controller `MoverParams::step_up`) |
+| `worldgen.detail.riser_cap_m` (Live) | 0.45 | m 0-2 | Reference(ol_controller `MoverParams::step_up`) |
 | `worldgen.detail.strata` / `.blocks` / `.lip` (Live) | 1 | scale 0-2 | Guess (A/B switches) |
 | `worldgen.detail.blocks.slope_deg` (Live) | 35 | deg | Guess |
 
@@ -298,26 +298,26 @@ threads), printed by the slice.
 - **LF-5** runtime: lip restore + geology strata/blocks/ridges/gully gating in `filter.rs` + `tiles.wgsl`, the
   geology grids in the fill. Test: GPU twin equality, `measure_lod_switch_error` printed (target p99 < 2 px), zero
   mean. Fill cost A/B untraced. Visual check LF-5. (no bake)
-- **LF-6** materials: per-unit layer table, bands from `bed_at`, scree on talus (`sf_terrain_bevy`, after
+- **LF-6** materials: per-unit layer table, bands from `bed_at`, scree on talus (`ol_terrain_bevy`, after
   `wg-lodfix` lands). Test: `P_CLIFF` table encoding. Visual check LF-6.
 - **LF-7** exports for rockgen and scatter (`features.json` reader API, `bed_at` shared module). Test: rockgen band
   finder fixture reads a scarp.
 
 ## As built
 
-- **LF-0** (2026-11-22): `sf_worldgen::measure` `land_rows` + `region_labels`; `scrib-worldgen measure --base GUIDE`
+- **LF-0** (2026-11-22): `ol_worldgen::measure` `land_rows` + `region_labels`; `scrib-worldgen measure --base GUIDE`
   prints "Landforms baseline per region" (zone `all` + each region of `regions.png`: slope bands, >= 35 / < 10 deg,
   walkable, largest component cut at the region border, untouched + `|dh|` p50/p95 vs the base when the samples
   match). Face area per kind, feature counts, `b`, wet/dry and step times wait for the placement slices. Baseline:
   ledger 2026-11-22, report `target/worldgen/lf0/measure.md`.
-- **LF-1** (2026-11-22): `sf_worldgen::geology` (`RockUnit`, `GeologyTable` TOML, `build`, `GeologyMap::bed_at`,
+- **LF-1** (2026-11-22): `ol_worldgen::geology` (`RockUnit`, `GeologyTable` TOML, `build`, `GeologyMap::bed_at`,
   `bed`, `scrib-worldgen geology`). Differences from "Data model": `datum` is **f32** (f16 steps 2 m at 2-4 km
   heights, which would step every bed boundary); `hardness.u8` is the unit hardness blended over `unit_blend_m`
   (the bed's own hardness comes from `bed_at`); a unit is a whole Voronoi cell drawn from the shares of the region
   holding the cell's centre; `Fixed`/`Radial` beds are anchored at each cell's centre on the low-passed surface (each
   cell a fault block), `Surface` follows the 2 km low-pass; bed boundaries `t(i + a(u_i - 1/2))` keep `bed_at` O(1)
   for the WGSL twin. No `geology/` reader yet (LF-2 builds in process). 10x island: build ~1.9 s.
-- **LF-2** (2026-11-22): `sf_worldgen::placed` (`mod.rs` bake order + declared values + `place` / `run_place`,
+- **LF-2** (2026-11-22): `ol_worldgen::placed` (`mod.rs` bake order + declared values + `place` / `run_place`,
   `scarp.rs` traces, en-echelon segments, profile, `routes.rs` repair), `scrib-worldgen place --base --geology
   [--recipe] [--set] --out` (full guide folder: base files copied, new `heights.f32` + `meta.json`, `geology/` with
   cliff/talus/lip/feature filled, `features.json` with `facing` (unit vector the face looks along) and `ramps`,
@@ -338,7 +338,7 @@ threads), printed by the slice.
   `trace_smooth_m`, `calm_slope_deg`, `calm_window_m`, `contrast_floor`, `gap_area_m2`, `gap_width_m`,
   `coast_guard_m`, `anchor_band_m`, `prefilter_samples`, `gap_reject`, `route.min_component_m2` / `max_cross_m` /
   `max_ramp_m` / `max_cut_m` / `shoulder_m` / `rounds`, `settle.iterations` / `rate`. Owner arm `target/worldgen/lf2-scarps` (game table
-  `bevyrrowind/worldgen/geology.toml`): bake 6.9 s, 80 faults (82 segments, throw p50 21 m, max 47 m), 37 ramps,
+  `scrib/worldgen/geology.toml`): bake 6.9 s, 80 faults (82 segments, throw p50 21 m, max 47 m), 37 ramps,
   untouched 97.7 %, land >= 35 deg 33.3 -> 33.4 %, largest walkable 60.1 -> 60.5 % (ledger 2026-11-22). The base's
   own steepness dominates every number: walkability needs LF-calm, not ramps.
 - **LF-2b** (2026-11-22, owner on LF-2: "thin blades of very vertical (and dented) terrain, long and not very high"):
@@ -352,7 +352,7 @@ threads), printed by the slice.
   2-sample footprint in (strike, dip); segments without chutes keep the LF-2 analytic profile. Face 45-75 deg linear in
   the upthrown unit's hardness (owner: dramatic; real facets degrade to 25-35); throw x (1 +- 0.35 noise, 1.2 km) x (1
   +- 0.3 per segment); outer tips taper over 20 % of the length. **Throws:** per-region `throw_ratio` / `size_min_m` /
-  `size_max_m` knobs, adapter table `bevyrrowind/worldgen/landforms.toml`. Spacing rejections are same-trace overlaps
+  `size_max_m` knobs, adapter table `scrib/worldgen/landforms.toml`. Spacing rejections are same-trace overlaps
   (each trace draws `ceil(length / size_min)` candidates); the face budget never binds (spacing limits density).
   **Runtime:** filter `steep_fade` multiplies the gully amplitude by `1 - smoothstep(tan 40, tan 50, |grad h0|)`
   (`filter.rs`, `tiles.wgsl` slots 68/69), a per-world value read by `GuideTiles::open` from `filter.toml` (only

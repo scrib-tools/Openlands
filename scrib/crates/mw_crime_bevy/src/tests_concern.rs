@@ -3,8 +3,8 @@
 
 use bevy_app::FixedUpdate;
 use mw_game_core::player::PlayerBody;
-use sf_crime::{Assessment, OffenceAttempt, PlaceView, ReportPlan};
-use sf_crime_bevy::{CrimeConcerns, OffenceAssessed};
+use ol_crime::{Assessment, OffenceAttempt, PlaceView, ReportPlan};
+use ol_crime_bevy::{CrimeConcerns, OffenceAssessed};
 
 use super::*;
 use crate::concern::mirror_concern;

@@ -4,7 +4,7 @@
 //! `render/mesh.wesl` and `prepass/prepass.wesl` vertex stages, copied) draw a mesh with its own
 //! FOV and in the nearest depth slice, with the main camera, in the main pass. Lighting keeps
 //! the real world position; the prepass outputs pseudo-world positions so motion vectors (TAA,
-//! DLSS) measure the drawn motion. Math: `sf_camera::view_model` (tested there).
+//! DLSS) measure the drawn motion. Math: `ol_camera::view_model` (tested there).
 //!
 //! With [`ViewModelPlugin`], every [`crate::ViewCopy`] (module `roles`) draws its part's material
 //! through a view-model material derived from it: one per part material handle (cached by
@@ -35,11 +35,11 @@ use bevy_shader::{Shader, ShaderRef};
 
 use crate::roles::CharacterLayerSystems;
 
-const MAIN: &str = "embedded://sf_character_bevy/shaders/view_model.wesl";
-const PREPASS: &str = "embedded://sf_character_bevy/shaders/view_model_prepass.wesl";
+const MAIN: &str = "embedded://ol_character_bevy/shaders/view_model.wesl";
+const PREPASS: &str = "embedded://ol_character_bevy/shaders/view_model_prepass.wesl";
 
-/// The view model's projection: the view-space x/y scale `k` (`sf_camera::fov_scale`) and the
-/// depth slice `R` (`sf_camera::ViewModelProjection`). A host writes it from its camera settings;
+/// The view model's projection: the view-space x/y scale `k` (`ol_camera::fov_scale`) and the
+/// depth slice `R` (`ol_camera::ViewModelProjection`). A host writes it from its camera settings;
 /// the default draws copies exactly over the world body (no FOV change, no slice).
 #[derive(Resource, Clone, Copy, Debug, PartialEq)]
 pub struct ViewModelSettings {

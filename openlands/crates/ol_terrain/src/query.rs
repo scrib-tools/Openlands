@@ -11,7 +11,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use glam::{DVec2, DVec3, Vec2, Vec3};
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 use crate::edits::HeightEdits;
 use crate::pyramid::BlockBounds;

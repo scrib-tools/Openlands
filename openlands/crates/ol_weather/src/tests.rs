@@ -3,9 +3,9 @@
 
 use std::time::Instant;
 
-use sf_coords::WorldPos;
-use sf_records::{RecordDb, RecordId, Value};
-use sf_wind::WindSource;
+use ol_coords::WorldPos;
+use ol_records::{RecordDb, RecordId, Value};
+use ol_wind::WindSource;
 
 use super::*;
 
@@ -374,7 +374,7 @@ fn wind_target_and_visibility() {
 }
 
 #[test]
-fn records_flow_through_sf_records() {
+fn records_flow_through_ol_records() {
     let mut db = RecordDb::new();
     register_kinds(&mut db).unwrap();
     let base = db.add_source("base", &[]);
@@ -538,7 +538,7 @@ fn sun_glare_follows_the_sky_channel_without_pops() {
 
 #[test]
 fn ambient_tint_follows_the_hour_and_the_sky_channel() {
-    use sf_sky::KeyCurve;
+    use ol_sky::KeyCurve;
     let rgb = |c: [f32; 3]| c.map(KeyCurve::constant);
     let mut p = presets();
     // Clear: red until 12 h, green from 14 h (by hour); rain: blue; the rest none.
@@ -572,7 +572,7 @@ fn ambient_tint_follows_the_hour_and_the_sky_channel() {
 /// The cloud deck's brightness follows the hour and blends on the sky channel; no curve counts as 1.
 #[test]
 fn cloud_ambient_follows_the_hour_and_the_sky_channel() {
-    use sf_sky::KeyCurve;
+    use ol_sky::KeyCurve;
     let mut p = presets();
     p[0].1.sky.cloud_ambient_by_hour = KeyCurve::new(vec![(12.0, 2.0), (14.0, 4.0)]);
     let b = WeatherBook::new(p, climates(), precip());
@@ -588,7 +588,7 @@ fn cloud_ambient_follows_the_hour_and_the_sky_channel() {
 /// The night sky's hue rides the same sky channel as the ambient tint, independently of it.
 #[test]
 fn night_sky_tint_follows_the_hour_and_the_sky_channel() {
-    use sf_sky::KeyCurve;
+    use ol_sky::KeyCurve;
     let rgb = |c: [f32; 3]| c.map(KeyCurve::constant);
     let mut p = presets();
     p[0].1.sky.night_sky_tint_by_hour = [
@@ -695,7 +695,7 @@ fn cloud_genera_resolve_into_the_table_and_each_weathers_cloud_type() {
     let table = book.genus_table();
     assert_eq!(table.at(0.0).erosion, 0.5);
     assert!((table.at(0.5).erosion - 0.75).abs() < 1e-5, "blended along the axis");
-    assert_eq!(table.at(1.0).profile, sf_atmos::density2::PROFILE_CUMULUS);
+    assert_eq!(table.at(1.0).profile, ol_atmos::density2::PROFILE_CUMULUS);
     // A mod overrides a genus by patching it: the table follows.
     db.patch::<CloudGenus>(m, &id("flat"), |g| g.erosion = 3.0).unwrap();
     assert_eq!(WeatherBook::from_db(&db).genus_table().at(0.0).erosion, 3.0);
@@ -705,7 +705,7 @@ fn cloud_genera_resolve_into_the_table_and_each_weathers_cloud_type() {
     let mut book = WeatherBook::from_db(&db);
     assert!(book.warnings.iter().any(|w| w.contains("unknown cloud genus")), "{:?}", book.warnings);
     book.set_genera([]);
-    assert_eq!(*book.genus_table(), sf_atmos::GenusTable::default());
+    assert_eq!(*book.genus_table(), ol_atmos::GenusTable::default());
 }
 
 #[test]
@@ -759,7 +759,7 @@ fn valley_fog_moves_a_weathers_fog_into_the_low_ground() {
         fog: FogTerms {
             height_density: 2e-3,
             bank_density: 1e-2,
-            banks_by_hour: sf_sky::KeyCurve::new(vec![(6.0, 1.0), (13.0, 0.4)]),
+            banks_by_hour: ol_sky::KeyCurve::new(vec![(6.0, 1.0), (13.0, 0.4)]),
             valley: ValleyFogTerms {
                 density: 0.01,
                 height_share: 0.25,
@@ -808,7 +808,7 @@ fn a_weather_brings_sculpted_clouds_of_its_own_and_leaves_every_genus_alone() {
     assert_eq!(*book.genus_table(), before, "the shared axis is untouched");
     let own = |name: &str| book.own_forms(book.preset(&id(name)).unwrap());
     assert!(own("plain").is_none());
-    assert!(own("odd sky").is_some_and(|o| o.sheet && o.set.first == sf_atmos::forms::FORM_SEEDS));
+    assert!(own("odd sky").is_some_and(|o| o.sheet && o.set.first == ol_atmos::forms::FORM_SEEDS));
     assert_eq!(own("same lumps").unwrap().set, before.at(0.5).forms, "a form the genera have is not baked twice");
     assert_eq!(book.form_recipes().len(), 2);
     // A typo and a mix of sheets and bodies are warnings.
@@ -848,7 +848,7 @@ fn a_genus_takes_its_sculpted_forms_from_records_a_mod_can_add() {
     assert_eq!(book.warnings.len(), 1, "{:?}", book.warnings);
     let (odd, heap) = (book.genus_table().at(1.0).forms, book.genus_table().at(0.5).forms);
     assert_eq!(odd.count, 2 * heap.count);
-    let first = (odd.first / sf_atmos::forms::FORM_SEEDS) as usize;
+    let first = (odd.first / ol_atmos::forms::FORM_SEEDS) as usize;
     assert_eq!(book.form_recipes()[first].groups[0].count, 7, "the genus's slots hold the mod's form");
 }
 
@@ -863,7 +863,7 @@ fn a_kind_names_its_effects_and_an_old_file_with_a_splash_still_loads() {
         define(kind: "weather.precip", id: "new", value: (fall_speed: 6.0)),
         patch(kind: "weather.precip", id: "new", set: { "effects": [("plop", 0.1, 0.8), ("haze", 0.5, 1.0)] }),
     ]"#;
-    let applied = sf_records::apply_record_file(&mut db, source, file, sf_records::RecordFormat::Ron).unwrap();
+    let applied = ol_records::apply_record_file(&mut db, source, file, ol_records::RecordFormat::Ron).unwrap();
     assert!(applied.errors.is_empty(), "{:?}", applied.errors);
     let old = db.get::<PrecipKind>(&id("old")).unwrap();
     assert_eq!((old.fall_speed, old.effects.len()), (5.0, 0));

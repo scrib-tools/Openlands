@@ -21,20 +21,20 @@ use bevy::app::{FixedUpdate, Last};
 use bevy::time::{TimePlugin, TimeUpdateStrategy};
 use mw_interaction_bevy::input::PLAYER_USER;
 use mw_player_bevy::PlayerClips;
-use sf_action::{ActionClass, ActionState, CharacterId, CharacterParams, Command, RuleKey, SlotKey};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionSystems, ActionTick, SfActionPlugin};
-use sf_controller::{Locomotion, TerrainProbe};
-use sf_coords::WorldPos;
-use sf_interaction_bevy::sf_interaction::data::register_kinds;
-use sf_interaction_bevy::sf_interaction::{Frame, InteractableDef, Side, SlotKind, TagId, VerbTarget, compose};
-use sf_interaction_bevy::{
+use ol_action::{ActionClass, ActionState, CharacterId, CharacterParams, Command, RuleKey, SlotKey};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionSystems, ActionTick, OlActionPlugin};
+use ol_controller::{Locomotion, TerrainProbe};
+use ol_coords::WorldPos;
+use ol_interaction_bevy::ol_interaction::data::register_kinds;
+use ol_interaction_bevy::ol_interaction::{Frame, InteractableDef, Side, SlotKind, TagId, VerbTarget, compose};
+use ol_interaction_bevy::{
     FocusCandidates, IndexChange, InteractionClaims, InteractionPlugin, InteractionSettings, InteractionUser, PlayerFocus, SeatClipSets, SeatReport, SeatStep, SeatSystems, rebuild_interaction_data,
 };
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_scenekit_bevy::{ActiveKit, ScenekitPlugin, press};
-use sf_script_bevy::{PLAYER, ScriptsPlugin};
-use sf_tunables_bevy::TunablesPlugin;
-use sf_world::PlacementId;
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_scenekit_bevy::{ActiveKit, ScenekitPlugin, press};
+use ol_script_bevy::{PLAYER, ScriptsPlugin};
+use ol_tunables_bevy::TunablesPlugin;
+use ol_world::PlacementId;
 
 use super::*;
 use crate::sit_repro_tests::{Flat, Plane, band_cm, score, yaw_of};
@@ -67,7 +67,7 @@ fn the_pose_lab_kit_answers_each_press() {
     add(&mut app, &level());
     app.update();
     let kit = app.world().resource::<ActiveKit>().kit.clone();
-    let actions = app.world().resource::<sf_scenekit_bevy::KitActions>();
+    let actions = app.world().resource::<ol_scenekit_bevy::KitActions>();
     kit.check_bindings(|_| false, |a| actions.has(a)).expect("every row is an action");
     for id in ACTIONS {
         assert!(actions.has(id), "{id}");
@@ -90,7 +90,7 @@ fn the_pose_lab_stops_and_the_lean_spot_are_in_the_level() {
     for name in PIECES {
         assert!(level.placed.iter().any(|p| p.name.as_deref() == Some(name)), "{name}");
     }
-    let points = sf_level_bevy::points::points(&level);
+    let points = ol_level_bevy::points::points(&level);
     assert_eq!(points.len(), 1, "one hook object, the lean spot");
     let spot = level.objects.iter().find(|o| o.name.as_deref() == Some("lean spot")).expect("the lean spot");
     assert_eq!(points[0].object.translation, spot.at);
@@ -98,8 +98,8 @@ fn the_pose_lab_stops_and_the_lean_spot_are_in_the_level() {
     assert!(!spot.collide, "the mat is no obstacle");
 
     let mut app = App::new();
-    app.add_plugins(MinimalPlugins).add_message::<sf_interaction_bevy::InteractionDataChanged>();
-    sf_level_bevy::points::add(&mut app, &level);
+    app.add_plugins(MinimalPlugins).add_message::<ol_interaction_bevy::InteractionDataChanged>();
+    ol_level_bevy::points::add(&mut app, &level);
     app.update();
     assert!(app.world_mut().resource_mut::<Messages<IndexChange>>().drain().next().is_none(), "nothing before the data");
     let mut db = RecordDb::new();
@@ -193,7 +193,7 @@ fn player_clips(library: &mw_bake::anim::AnimLibrary) -> PlayerClips {
 }
 
 /// The index frame of a placement (`mw_interaction_bevy` `index.rs` `frame_of`).
-fn frame_of(t: &sf_coords::WorldTransform) -> Frame {
+fn frame_of(t: &ol_coords::WorldTransform) -> Frame {
     Frame { translation: t.pos.to_f64().as_vec3(), rotation: t.rotation }
 }
 
@@ -239,7 +239,7 @@ const PLACEMENT: PlacementId = PlacementId(9_101);
 
 fn app(real: &Real, def: &Arc<InteractableDef>, object: Frame) -> App {
     let mut app = App::new();
-    app.add_plugins((TimePlugin, TunablesPlugin, ScriptsPlugin, InteractionPlugin, SfActionPlugin::<Flat>::default()))
+    app.add_plugins((TimePlugin, TunablesPlugin, ScriptsPlugin, InteractionPlugin, OlActionPlugin::<Flat>::default()))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .insert_resource(Flat(TerrainProbe(Plane)))
         .insert_resource(mw_player_bevy::rules(&real.clips.slots, None))
@@ -342,7 +342,7 @@ fn run(real: &Real, name: &str, def: &Arc<InteractableDef>, object: Frame, want:
     let set = real.sets.resolve_chain(&used_def.clips.0, band_cm(used_def.band));
     let enter = set.and_then(|s| s.enter(side.unwrap_or(Side::Front)));
     let enter_name = clip_name(&real.clips, enter).unwrap_or_else(|| "procedural ease-in".to_owned());
-    let loop_name = clip_name(&real.clips, set.and_then(sf_interaction_bevy::SeatSet::seated));
+    let loop_name = clip_name(&real.clips, set.and_then(ol_interaction_bevy::SeatSet::seated));
     let _ = write!(line, " enter {enter_name} (side {side:?}), loop {loop_name:?};");
     if let Some(step) = failed(&app) {
         let _ = write!(line, " FAILED to sit: {step:?}");
@@ -457,9 +457,9 @@ fn the_player_lines_name_piece_verb_clip_and_reason() {
 /// plus the chair's half depth from its centre).
 #[test]
 fn the_level_navmesh_routes_round_the_lab_chair() {
-    use sf_nav::{Goal, NavBackend, PathQuery, PathStatus, QueryFilter};
-    use sf_nav_recast::{RecastBackend, RecastConfig};
-    use sf_world::Location;
+    use ol_nav::{Goal, NavBackend, PathQuery, PathStatus, QueryFilter};
+    use ol_nav_recast::{RecastBackend, RecastConfig};
+    use ol_world::Location;
     let level = level();
     let ws = crate::level::worldspace(&level.name);
     let Some(baked) = mw_testkit::bake() else { return };
@@ -469,7 +469,7 @@ fn the_level_navmesh_routes_round_the_lab_chair() {
     let solids = crate::level::nav::solids(&crate::level::actors::resolve_placed(&level, db), &store, &manifest);
     assert_eq!(solids.len(), level.placed.len(), "every piece is solid");
     let dir = tempfile::tempdir().unwrap();
-    let nav = crate::level::nav::build(&level, &solids, &ws, sf_bake::Store::open(dir.path()).unwrap()).unwrap();
+    let nav = crate::level::nav::build(&level, &solids, &ws, ol_bake::Store::open(dir.path()).unwrap()).unwrap();
     let mut backend = RecastBackend::new(RecastConfig::new(mw_bake::nav::base_classes())).unwrap();
     assert_eq!(crate::level::nav::insert(&mut backend, &nav), 0);
     let filter = QueryFilter::for_class(&mw_bake::nav::areas(), mw_bake::nav::HUMANOID);

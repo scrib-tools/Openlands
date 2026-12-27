@@ -52,46 +52,46 @@ read or grepped, not run or looked at), `D` = docs only. All web sources below w
 
 ## Feature table
 
-`sf/` = `superfargoth/crates/`, `mw/` = `bevyrrowind/crates/`. Specs: `superfargoth/docs/specs/ui.md`, `menus.md`,
+`sf/` = `openlands/crates/`, `mw/` = `scrib/crates/`. Specs: `openlands/docs/specs/ui.md`, `menus.md`,
 `map.md`, `ui-text.md`.
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends |
 |---|---|---|---|---|---|---|---|
-| Screens, slots, themes as mod records; screen stack, input routing | CommonUI | built | `sf/sf_ui/src/stack.rs`, `sf_ui_bevy/src/router.rs` | V | Lua UI parked | - | |
-| CSS theming, one layer per mod, error attribution | Gameface | built | `sf/sf_ui_css/src/compose.rs` | V | game sheet not hot-reloaded (TODO in `mw_boot_bevy/src/ui_theme.rs`) | S | |
-| Gamepad navigation, device switching, glyphs | all console titles | partial | `sf_ui_bevy` `nav.rs`, `device.rs` | V | glyph names only (no icons seen); no controller-specific layout found; no gamepad-only pass logged | M | art |
-| Rebinding, conflicts, hold/toggle | UE, TLOU2 | built | `sf_ui/src/rebind.rs`, `mw/mw_controls_bevy` | V | journal is a hard-coded J, no pad (`mw_rpg_bevy/src/dialogue.rs:84`); key labels ignore layout | S | |
+| Screens, slots, themes as mod records; screen stack, input routing | CommonUI | built | `sf/ol_ui/src/stack.rs`, `ol_ui_bevy/src/router.rs` | V | Lua UI parked | - | |
+| CSS theming, one layer per mod, error attribution | Gameface | built | `sf/ol_ui_css/src/compose.rs` | V | game sheet not hot-reloaded (TODO in `mw_boot_bevy/src/ui_theme.rs`) | S | |
+| Gamepad navigation, device switching, glyphs | all console titles | partial | `ol_ui_bevy` `nav.rs`, `device.rs` | V | glyph names only (no icons seen); no controller-specific layout found; no gamepad-only pass logged | M | art |
+| Rebinding, conflicts, hold/toggle | UE, TLOU2 | built | `ol_ui/src/rebind.rs`, `mw/mw_controls_bevy` | V | journal is a hard-coded J, no pad (`mw_rpg_bevy/src/dialogue.rs:84`); key labels ignore layout | S | |
 | Look sensitivity, invert, dead zones, FOV | all | missing | constants in `mw_player_bevy/src/lib.rs:106` | V | player cannot change them; against the tunables rule | S | tunables |
-| Main menu, pause, loading, intro videos | all | built | `sf_ui_screens`, `mw/mw_exterior_bevy` | V | owner MM-1: look crude; no credits | M | art |
-| Save and load menu | all | built | `sf_ui_screens/src/saveload.rs`, `mw_saves_bevy/src/menu.rs` | V | generated names only | S | text entry |
+| Main menu, pause, loading, intro videos | all | built | `ol_ui_screens`, `mw/mw_exterior_bevy` | V | owner MM-1: look crude; no credits | M | art |
+| Save and load menu | all | built | `ol_ui_screens/src/saveload.rs`, `mw_saves_bevy/src/menu.rs` | V | generated names only | S | text entry |
 | Options screen, graphics presets, advanced page | Nixxes ports, CP2077 | partial | `options.rs`, `graphics_page.rs`, `advanced_page.rs` | V | no Apply/Revert (MF-5), gameplay page, search, previews or benchmark | M | |
 | Display settings: mode, monitor, resolution, vsync, cap, upscaler | all PC | specced | `menus.md` §6, slice S3 | D | no player rows found | M | MF-5 |
-| First-run setup screen | launchers | specced | `bevyrrowind/docs/specs/setup.md` (draft) | D | new users need the command line | M | |
-| HUD: bars, crosshair, use prompt, slots | RDR2 | partial | `sf_ui_screens/src/hud.rs`, `mw_player_bevy/src/hud.rs` | V | no status effects, spell, enemy bars, HUD options or auto-hide | M | combat, effects |
+| First-run setup screen | launchers | specced | `scrib/docs/specs/setup.md` (draft) | D | new users need the command line | M | |
+| HUD: bars, crosshair, use prompt, slots | RDR2 | partial | `ol_ui_screens/src/hud.rs`, `mw_player_bevy/src/hud.rs` | V | no status effects, spell, enemy bars, HUD options or auto-hide | M | combat, effects |
 | Compass | Skyrim | partial | `hud.rs` heading text | V | no strip or places (MAP4) | S | map |
 | World map, fog, places, pins | Elden Ring, TotK | specced | `map.md`, MAP1-MAP5 | V | no map code at all; M key action unused | L | bake |
 | Minimap, route line, diegetic guidance | GTA, Tsushima | specced | TV19-TV20 (route line, auto-ride) | D | no minimap or wind-style hint designed in detail | M | map, nav |
-| Inventory screen | SkyUI, KCD2 | partial | `sf/sf_ui_inventory`, `mw_rpg_bevy/src/inventory_ui.rs` | V | no equip, drop, split, tooltip stats, paper doll | M | equip, 10 |
+| Inventory screen | SkyUI, KCD2 | partial | `sf/ol_ui_inventory`, `mw_rpg_bevy/src/inventory_ui.rs` | V | no equip, drop, split, tooltip stats, paper doll | M | equip, 10 |
 | Container, barter, service list | all RPGs | built | `container.rs`, `trade.rs`, `service_list.rs` | V | barter and services mostly untested in game (D) | - | |
-| Dialogue window, journal | BG3, KCD2 | built | `dialogue.rs`, `journal.rs`, `sf/sf_rpg_ui` | V | cinematic presenter in 11 | - | |
-| Books and scrolls | Skyrim, KCD2 | partial | `sf_ui_bevy/src/reader.rs`, `mw/mw_ui/src/book.rs` | V | the game never spawns the reader | S | |
-| Toasts, message boxes | all | built | `sf_ui_bevy/src/notify.rs` | V | | - | |
+| Dialogue window, journal | BG3, KCD2 | built | `dialogue.rs`, `journal.rs`, `sf/ol_rpg_ui` | V | cinematic presenter in 11 | - | |
+| Books and scrolls | Skyrim, KCD2 | partial | `ol_ui_bevy/src/reader.rs`, `mw/mw_ui/src/book.rs` | V | the game never spawns the reader | S | |
+| Toasts, message boxes | all | built | `ol_ui_bevy/src/notify.rs` | V | | - | |
 | Stats, magic, level-up, wait/rest, character creation screens | all RPGs | missing | stats and spell list only named in `ui.md` "Screens" | V | blocks the RPG loop | L | stats, effects |
-| Nameplates, markers, diegetic screens | Cyberpunk | partial | only the lock reticle, `sf_combat_bevy/src/marker.rs` | V | no anchor widgets or render-to-world UI | M | |
+| Nameplates, markers, diegetic screens | Cyberpunk | partial | only the lock reticle, `ol_combat_bevy/src/marker.rs` | V | no anchor widgets or render-to-world UI | M | |
 | Text entry, on-screen keyboard, IME | all | missing | no `EditableText` use | V | names, search | M | Bevy widget |
 | Subtitles and captions | TLOU2, GTA VI | specced | `ui.md` open question 5, `dialogue-presentation.md` | V | voice lines only logged (`mw_audio_bevy/src/lib.rs:577`) | M | |
-| Text, HUD and menu scale | XAG 101, Deck | partial | `UiSettings` (`sf_ui_bevy/src/lib.rs:162`) | V | text scale read by reader, journal, toasts only; HUD and menu scale unread; no rows | M | |
-| High contrast, colour-blind, reduce motion | TLOU2, GTA VI | partial | class hooks in `sf_ui_css/src/plugin.rs` | V | no theme variant shipped, motion affects toasts, no player rows, no in-world mode | M | |
+| Text, HUD and menu scale | XAG 101, Deck | partial | `UiSettings` (`ol_ui_bevy/src/lib.rs:162`) | V | text scale read by reader, journal, toasts only; HUD and menu scale unread; no rows | M | |
+| High contrast, colour-blind, reduce motion | TLOU2, GTA VI | partial | class hooks in `ol_ui_css/src/plugin.rs` | V | no theme variant shipped, motion affects toasts, no player rows, no in-world mode | M | |
 | Narration, audio description, navigation assist | AC Shadows, TLOU2 | missing | Bevy widget roles only | D | no labels or speech; Narrator untested | XL | 12 |
 | Safe area, ultrawide | consoles | specced | `ui.md` open question 6 | D | ultrawide HUD placement undesigned | S | |
-| Localisation | all AAA | partial | Fluent loader `sf_ui/src/l10n.rs` | V | one English file; no language row, CJK fallback fonts or RTL | M | fonts |
+| Localisation | all AAA | partial | Fluent loader `ol_ui/src/l10n.rs` | V | one English file; no language row, CJK fallback fonts or RTL | M | fonts |
 | Mod settings and UI extension points | SkyUI/MCM | built | `ui.setting`, `ui.slot`, `ui.column` records | V | scripted UI parked | - | Lua |
-| Mod manager screen with conflicts | Larian, Bethesda | specced | `ui.md` "Screens" | V | no screen | M | `sf_mods` |
+| Mod manager screen with conflicts | Larian, Bethesda | specced | `ui.md` "Screens" | V | no screen | M | `ol_mods` |
 | Photo mode | CP2077, GTA VI | missing | dev free camera only (D) | V | not in specs or roadmap | M | camera, 01 |
 | Rumble, adaptive triggers | DualSense titles | missing | no rumble call in either part | V | settings and event map | S | 08 |
 | Tutorials, hints, in-game help | all AAA | missing | - | D | nothing designed | M | |
 | Difficulty and assists menu | TLOU2 | missing | rows specced for combat only (`combat-npc.md`) | D | no player page | S | 08 |
-| Console, perf and feature panels | engines | built | `sf/sf_console`, `mw/mw_devtools_bevy` | V | | - | |
+| Console, perf and feature panels | engines | built | `sf/ol_console`, `mw/mw_devtools_bevy` | V | | - | |
 
 ## Christmas list
 

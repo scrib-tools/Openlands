@@ -9,13 +9,13 @@ use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
 use bevy_math::{DVec3, IVec3, Quat, Vec3};
 use bevy_transform::components::Transform;
-use sf_character::{CharacterState, OutfitKey};
-use sf_character_bevy::{Character, CharacterBody, CharacterPlacement, OutfitCacheKey, SmoothBodies};
-use sf_controller_bevy::{Mover, MoverParams};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_records::{RecordDb, RecordId};
-use sf_world::{IndexedPlacement, Partition, Placement, PlacementClass, PlacementFlags, PlacementId, PlacementOverlay, RecordRef, WorldspaceId};
-use sf_world_bevy::{ActivateCx, PlacementSpawner, SpawnCx, WorldOverlay, WorldspaceRoot};
+use ol_character::{CharacterState, OutfitKey};
+use ol_character_bevy::{Character, CharacterBody, CharacterPlacement, OutfitCacheKey, SmoothBodies};
+use ol_controller_bevy::{Mover, MoverParams};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_records::{RecordDb, RecordId};
+use ol_world::{IndexedPlacement, Partition, Placement, PlacementClass, PlacementFlags, PlacementId, PlacementOverlay, RecordRef, WorldspaceId};
+use ol_world_bevy::{ActivateCx, PlacementSpawner, SpawnCx, WorldOverlay, WorldspaceRoot};
 
 use super::{ActorPoseHook, ResidentActors, persist_actor_poses, placement_rotation, placement_yaw};
 use crate::walkers::{ActorSpace, WalkerContent};
@@ -155,7 +155,7 @@ fn attach_puts_the_respawned_body_at_the_stored_pose() {
         .add_systems(Update, crate::walkers::attach);
     let world = app.world_mut();
     let root = world.spawn((WorldspaceRoot { id: ws(), layer: 0 }, Transform::IDENTITY)).id();
-    let (cell, local) = sf_world_bevy::to_grid(p.transform.pos);
+    let (cell, local) = ol_world_bevy::to_grid(p.transform.pos);
     let cell = world.spawn((cell, Transform::IDENTITY, ChildOf(root))).id();
     let body = world.spawn(Transform::IDENTITY).id();
     let key = OutfitCacheKey { skeleton: "meshes/base_anim.nif".into(), outfit: OutfitKey(0), lod: 0, shape: 0, bodies: SmoothBodies::default(), roles: false };
@@ -191,11 +191,11 @@ fn persist_actor_poses_writes_a_resident_moved_actor_into_a_copy() {
 /// a fight took over in the middle of the climb.
 #[test]
 fn a_body_crossing_a_link_is_kept_at_its_start_until_it_is_over() {
-    use sf_action_bevy::ActionBody;
-    use sf_ai_bevy::link_cross::{Crossing, LentBody, LinkCrossSettings};
-    use sf_nav::{CorridorLink, NavLinkId, PolyRef, TraverseKind};
-    use sf_world::Location;
-    use sf_controller_bevy::Locomotion;
+    use ol_action_bevy::ActionBody;
+    use ol_ai_bevy::link_cross::{Crossing, LentBody, LinkCrossSettings};
+    use ol_nav::{CorridorLink, NavLinkId, PolyRef, TraverseKind};
+    use ol_world::Location;
+    use ol_controller_bevy::Locomotion;
 
     let home = actor(at(120.0, 10.0), 0.0);
     let (start, inside) = (at(126.0, 10.0), at(131.0, 10.0));
@@ -205,7 +205,7 @@ fn a_body_crossing_a_link_is_kept_at_its_start_until_it_is_over() {
         let mut loco = Locomotion::new(inside, 1.0);
         loco.traversing = !over;
         if over {
-            loco.mode = sf_controller_bevy::MoverMode::Swim { surface: 1.4 };
+            loco.mode = ol_controller_bevy::MoverMode::Swim { surface: 1.4 };
         }
         let body = ActionBody::new(loco, own.params, WorldPos::ORIGIN);
         let link = CorridorLink {

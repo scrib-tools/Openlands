@@ -1,6 +1,6 @@
 [package]
-name = "sf_ui"
-description = "Bevy-free game UI core for superfargoth: UI records and registry, screen stack, view-models, keyed and virtualized list models, settings registry, keymap and keybind capture, glyphs, Fluent strings, rich-text documents and pagination (books, scrolls)"
+name = "ol_ui"
+description = "Bevy-free game UI core for openlands: UI records and registry, screen stack, view-models, keyed and virtualized list models, settings registry, keymap and keybind capture, glyphs, Fluent strings, rich-text documents and pagination (books, scrolls)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -16,10 +16,10 @@ indexmap.workspace = true
 # The player's HUD layout on disk (`hud_file.rs`).
 ron.workspace = true
 serde.workspace = true
-sf_mods.workspace = true
-sf_records.workspace = true
-sf_tunables.workspace = true
-sf_vfs.workspace = true
+ol_mods.workspace = true
+ol_records.workspace = true
+ol_tunables.workspace = true
+ol_vfs.workspace = true
 thiserror.workspace = true
 toml.workspace = true
 unic-langid.workspace = true

@@ -2,9 +2,9 @@
 //! "Import profile"): third-party clip libraries the user brings, and which
 //! of their clips fill which clip slot of which graph.
 //!
-//! The manifest is ours (GPL) and ships in `bevyrrowind/base/animation/sources.ron`;
+//! The manifest is ours (GPL) and ships in `scrib/base/animation/sources.ron`;
 //! of the libraries, only the CC0 Quaternius packs ship (Git LFS,
-//! `bevyrrowind/assets/animation/quaternius`); the others are the user's. The bake turns every slot into a chain
+//! `scrib/assets/animation/quaternius`); the others are the user's. The bake turns every slot into a chain
 //! of optional graph clips (`slot` → `slot.alt1` → … → the slot's
 //! fallback), each sourced by a candidate reference `source:clip` (see
 //! [`Candidate::reference`]); `mw_bake` resolves those references to
@@ -17,9 +17,9 @@ use std::fmt::Write as _;
 use std::sync::OnceLock;
 
 use serde::{Deserialize, Serialize};
-use sf_anim::{ClipRules, ContactRules, Event, FootLock, LoopCutRules, Looping, MirrorRules, PelvisFit, PoseLimits, PoseMatch, RootMotionMode, RootMotionRules};
-use sf_anim_graph::asset::{ClipFallback, ClipRef};
-use sf_character::PoseOffset;
+use ol_anim::{ClipRules, ContactRules, Event, FootLock, LoopCutRules, Looping, MirrorRules, PelvisFit, PoseLimits, PoseMatch, RootMotionMode, RootMotionRules};
+use ol_anim_graph::asset::{ClipFallback, ClipRef};
+use ol_character::PoseOffset;
 
 /// The manifest's VFS path (in the base folder).
 pub const SOURCES_PATH: &str = "animation/sources.ron";
@@ -131,7 +131,7 @@ pub struct Source {
     /// The library has no root-motion bone (mocap takes: the hips are the
     /// root and the take wanders the capture volume): root motion is
     /// generated from the target pelvis after retargeting
-    /// (`sf_anim::Retargeter::frames_with_root`), so every clip starts over
+    /// (`ol_anim::Retargeter::frames_with_root`), so every clip starts over
     /// its root facing forward.
     #[serde(default)]
     pub root_from_pelvis: bool,
@@ -149,7 +149,7 @@ pub struct Source {
     #[serde(default)]
     pub rest_from: Option<RestFrom>,
     /// Retarget-pose edits of the source rig after auto-align
-    /// (`sf_character::PoseOffset`; UE5 "Edit Retarget Pose"): the relaxed
+    /// (`ol_character::PoseOffset`; UE5 "Edit Retarget Pose"): the relaxed
     /// posture its motion is measured from, where it differs from its rest
     /// (Kimodo walks hold the clavicles lower than its level T-pose).
     /// Empty: the auto-aligned pose.
@@ -159,7 +159,7 @@ pub struct Source {
     #[serde(default, skip_serializing_if = "is_default")]
     pub rig: SourceRig,
     /// Clean every candidate's feet on the target rig and reject a clip whose
-    /// feet would still slide (`sf_anim` `foot_lock.rs`; BG-193: generated
+    /// feet would still slide (`ol_anim` `foot_lock.rs`; BG-193: generated
     /// takes skate). Not for slots with `contacts: false` (feet resting on
     /// furniture) nor native sources (no target rig). `Some(())`: the
     /// tunables' values; a field overrides one.
@@ -194,7 +194,7 @@ pub struct Candidate {
     /// Seconds of the source clip to keep (long takes).
     #[serde(default)]
     pub range: Option<(f32, f32)>,
-    /// Cook it mirrored on the target rig (`sf_anim` `mirror.rs`): a
+    /// Cook it mirrored on the target rig (`ol_anim` `mirror.rs`): a
     /// left-side take played as the right-side one. `Some(())` mirrors
     /// across X (left and right), `Some((axis: Z))` across another plane.
     #[serde(default)]
@@ -215,7 +215,7 @@ impl Candidate {
             let _ = write!(r, "@{a}-{b}");
         }
         match self.mirror.map(|m| m.axis) {
-            Some(sf_anim::mirror::Axis::X) => r.push_str("#mirror"),
+            Some(ol_anim::mirror::Axis::X) => r.push_str("#mirror"),
             Some(axis) => {
                 let _ = write!(r, "#mirror.{axis:?}");
             }
@@ -253,10 +253,10 @@ pub struct Slot {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub yaw_only: bool,
     /// Cut a seamless loop out of each candidate (generated takes ramp up and
-    /// slow down: `sf_anim` `loop_cut.rs`). Overrides `looping`.
+    /// slow down: `ol_anim` `loop_cut.rs`). Overrides `looping`.
     #[serde(default)]
     pub loop_cut: Option<LoopCutRules>,
-    /// Fit each candidate to a seat height on the target rig (`sf_anim`
+    /// Fit each candidate to a seat height on the target rig (`ol_anim`
     /// `pelvis_fit.rs`): the pelvis sits `target_m` above the floor at the
     /// `hub` end (`First`: exits and loops, `Last`: enters), the feet keep
     /// their contacts. Slot level: one hub per piece.
@@ -265,7 +265,7 @@ pub struct Slot {
     /// Foot contacts (default on): detected on the source and pinned by the
     /// retarget's leg IK. Off for a piece whose feet rest on furniture, not
     /// on the ground (a body lying on a bed): a still pose reads every still
-    /// foot as planted (`sf_anim` `annotate.rs` known limit), and the pin
+    /// foot as planted (`ol_anim` `annotate.rs` known limit), and the pin
     /// would bend its legs away from the pieces it joins.
     #[serde(default = "yes")]
     pub contacts: bool,
@@ -291,7 +291,7 @@ pub struct Slot {
     pub max_drop_m: Option<f32>,
     /// The slot whose clip it follows and the slot whose clip follows it: the bake makes its candidates start and end in
     /// those poses, as the body they are baked for has them (a fallback included), and refuses one too far from them
-    /// (`sf_anim` `pose_match.rs`). Empty: that end is left as the take has it.
+    /// (`ol_anim` `pose_match.rs`). Empty: that end is left as the take has it.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub starts_from: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -302,7 +302,7 @@ pub struct Slot {
     pub max_gap_m: Option<f32>,
     /// Marks added to every candidate's own events (`ClipRules::events`), in the source clip's seconds: a generated
     /// take carries none, so a use clip's `attach`, `contact.<hand>`, `release` and windows (`tilt`, `sweep`) are
-    /// authored here (superfargoth interaction-object-use.md "Model": clips carry timing as events).
+    /// authored here (openlands interaction-object-use.md "Model": clips carry timing as events).
     #[serde(default)]
     pub events: Vec<Event>,
     /// After the last candidate: another graph clip (a Morrowind group) or drop.
@@ -339,7 +339,7 @@ impl Slot {
             loop_cut: self.loop_cut.clone(),
             pelvis_fit: self.pelvis_fit.clone(),
             mirror: candidate.mirror,
-            symmetric: self.symmetric.then(sf_anim::Symmetric::default),
+            symmetric: self.symmetric.then(ol_anim::Symmetric::default),
             contacts: ContactRules { enabled: self.contacts, ..ContactRules::default() },
             events: self.events.clone(),
             ..ClipRules::default()
@@ -473,8 +473,8 @@ impl SourcesManifest {
     /// layer ([`crate::builtin_source`]), and a mod or loose file at that path replaces it, like a
     /// graph or a pose. A VFS without the file gives the shipped manifest; a file that does not
     /// parse is an error (never a silent fallback).
-    pub fn from_vfs(vfs: &sf_vfs::Vfs) -> Result<Self, String> {
-        let path = sf_vfs::VfsPath::new(SOURCES_PATH).map_err(|e| format!("{SOURCES_PATH}: {e}"))?;
+    pub fn from_vfs(vfs: &ol_vfs::Vfs) -> Result<Self, String> {
+        let path = ol_vfs::VfsPath::new(SOURCES_PATH).map_err(|e| format!("{SOURCES_PATH}: {e}"))?;
         match vfs.read(&path) {
             Ok(bytes) => Self::parse(std::str::from_utf8(&bytes).map_err(|e| format!("{SOURCES_PATH}: {e}"))?),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Self::shipped().cloned(),
@@ -559,12 +559,12 @@ impl SourcesManifest {
     }
 
     /// Graph `graph`'s slot chains as data clips for the graph compile (MQ21,
-    /// `sf_anim_graph::steps::GraphRules::data_clips`): every slot of the manifest plays by name
+    /// `ol_anim_graph::steps::GraphRules::data_clips`): every slot of the manifest plays by name
     /// with no edit of the graph file, and the manifest, not the file, says which clip it is.
     /// Locomotion loops (`loco.*`) are not slot clips (they play in the movement states).
-    pub fn data_clips(&self, graph: &str) -> sf_anim_graph::steps::DataClips {
+    pub fn data_clips(&self, graph: &str) -> ol_anim_graph::steps::DataClips {
         let (clips, slots) = self.graph_clips(graph);
-        sf_anim_graph::steps::DataClips { clips, slot_clips: slots.into_iter().filter(|s| !s.starts_with("loco.")).collect(), names: crate::names::sent() }
+        ol_anim_graph::steps::DataClips { clips, slot_clips: slots.into_iter().filter(|s| !s.starts_with("loco.")).collect(), names: crate::names::sent() }
     }
 
     /// The optional clips a graph template gets: `(clip name, clip ref)`
@@ -595,7 +595,7 @@ impl SourcesManifest {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sf_anim::HubEnd;
+    use ol_anim::HubEnd;
 
     #[test]
     #[allow(clippy::too_many_lines)]
@@ -701,7 +701,7 @@ mod tests {
         let fit = PelvisFit::new(0.69, HubEnd::Last);
         assert_eq!((rules("seat.enter.left").pelvis_fit, rules("seat.enter.left").mirror), (Some(fit.clone()), None));
         assert_eq!((rules("seat.enter.right").pelvis_fit, rules("seat.enter.right").mirror), (Some(fit), Some(MirrorRules::default())));
-        assert_eq!((rules("seat.top").pelvis_fit, rules("seat.top").mirror), (None, Some(MirrorRules { axis: sf_anim::mirror::Axis::Z })));
+        assert_eq!((rules("seat.top").pelvis_fit, rules("seat.top").mirror), (None, Some(MirrorRules { axis: ol_anim::mirror::Axis::Z })));
         // One file feeds the plain and the mirrored slots: three references,
         // each resolving to the same file and clip.
         let refs = m.references().unwrap();

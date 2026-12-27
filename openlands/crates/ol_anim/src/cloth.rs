@@ -1,6 +1,6 @@
 //! Character cloth as a bone lattice solved with XPBD (physics.md "Cloth";
-//! M4 P10). Bevy-free: the cook (`cloth.cook`, `sf_character`) builds a
-//! [`ClothLattice`]; the procedural op (`ClothLattice` in `sf_anim_graph`)
+//! M4 P10). Bevy-free: the cook (`cloth.cook`, `ol_character`) builds a
+//! [`ClothLattice`]; the procedural op (`ClothLattice` in `ol_anim_graph`)
 //! feeds [`ClothState::step`] the animated particle targets and the body
 //! capsules each update and aims the lattice joints at the result.
 //!

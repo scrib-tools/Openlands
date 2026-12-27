@@ -1,15 +1,15 @@
-//! The sword sheet's roll through `sf_action::step` and the shared Dodge/Sprint button
+//! The sword sheet's roll through `ol_action::step` and the shared Dodge/Sprint button
 //! (`InputSampler`, fed the last step's `buffering` as the input shell does): a mashed roll
 //! chains at its Dodge cancel, a press inside an attack's Dodge cancel rolls on the press tick,
 //! a hold from free movement still sprints. Exact ticks; no combat rules (stamina is
-//! `sf_combat`'s).
+//! `ol_combat`'s).
 
 use glam::Vec2;
-use sf_action::{
+use ol_action::{
     ActionClass, ActionOutput, ActionState, BASE_RULES, CharacterParams, ClockTime, InputSampler, LoadClass, Mode, Origin, RuleKey, RuleSet, RuleSetBuilder,
     Sense, SlotInfo, SlotTable, StepCtx, TapHold, Tick,
 };
-use sf_combat::{CompiledSheet, SheetDef, WindowDef};
+use ol_combat::{CompiledSheet, SheetDef, WindowDef};
 
 use super::{SWORD_1H, first_candidates};
 
@@ -29,7 +29,7 @@ struct Rig {
 
 impl Rig {
     fn new() -> Self {
-        let sheet = sf_combat::load(&SWORD_1H, &first_candidates).expect("sword_1h compiles");
+        let sheet = ol_combat::load(&SWORD_1H, &first_candidates).expect("sword_1h compiles");
         let mut b = RuleSetBuilder::new();
         b.add_ron(&Origin::Framework, &BASE_RULES);
         sheet.add_rules(&mut b, &Origin::Mod("mw".into()));
@@ -65,8 +65,8 @@ impl Rig {
         self.input.set_free(self.out.steers, self.params.deadzone);
         let cmd = self.input.sample(self.tick, None);
         let sense = Sense { grounded: true, load: self.load, ..Sense::default() };
-        let ctx = StepCtx { rules: &self.rules, slots: &self.slots, params: &self.params, source: sf_action::CharacterId(1) };
-        sf_action::step(&ctx, &mut self.state, &cmd, &sense, &mut self.out);
+        let ctx = StepCtx { rules: &self.rules, slots: &self.slots, params: &self.params, source: ol_action::CharacterId(1) };
+        ol_action::step(&ctx, &mut self.state, &cmd, &sense, &mut self.out);
     }
 
     fn started(&self, mov: &str) -> bool {
@@ -81,7 +81,7 @@ fn opens(mov: &str, class: ActionClass, cancel: bool) -> u32 {
     let ron = ron::Options::default().with_default_extension(ron::extensions::Extensions::IMPLICIT_SOME);
     let def: SheetDef = ron.from_str(&SWORD_1H).unwrap();
     let m = &def.moves[mov];
-    let to_move = |s: f32| if m.phases.is_empty() { s } else { sf_action::TimeWarp::from_phases(&m.phases, m.rate).unwrap().move_at(s) };
+    let to_move = |s: f32| if m.phases.is_empty() { s } else { ol_action::TimeWarp::from_phases(&m.phases, m.rate).unwrap().move_at(s) };
     let start = m
         .windows
         .iter()

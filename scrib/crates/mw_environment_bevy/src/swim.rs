@@ -1,4 +1,4 @@
-//! The game's side of swimming (FL-5c2): the systems and the rule's tunables are the engine's (`sf_swim_bevy::swim`), this tells them
+//! The game's side of swimming (FL-5c2): the systems and the rule's tunables are the engine's (`ol_swim_bevy::swim`), this tells them
 //! what is Morrowind's.
 //!
 //! - **The water** is [`Water`], in the exterior while no worldspace is active; the swim systems run after its step.
@@ -15,14 +15,14 @@ use bevy_ecs::entity_disabling::Disabled;
 use bevy_ecs::prelude::*;
 use mw_game_core::player::{HOST_KEY, PlayerBody, PlayerCharacter};
 use mw_world::ids;
-use sf_effects_bevy::sf_effects::EffectKey;
-use sf_swim_bevy::{HomeWorldspace, SheetElsewhere, SwimEffects, SwimPlugin, SwimSystems};
+use ol_effects_bevy::ol_effects::EffectKey;
+use ol_swim_bevy::{HomeWorldspace, SheetElsewhere, SwimEffects, SwimPlugin, SwimSystems};
 /// The swim systems' settings and tunables lists, for the app's tunables catalog, and who is in the water.
-pub use sf_swim_bevy::swim::{InWater, SPEED_TUNABLES, STROKE_TUNABLES, SwimSettings, TUNABLES};
-use sf_tunables_bevy::{SetBy, Tunables};
-use sf_water::swim::ENTER_FRACTION;
-use sf_world::WorldspaceId;
-use sf_world_bevy::ActiveWorldspace;
+pub use ol_swim_bevy::swim::{InWater, SPEED_TUNABLES, STROKE_TUNABLES, SwimSettings, TUNABLES};
+use ol_tunables_bevy::{SetBy, Tunables};
+use ol_water::swim::ENTER_FRACTION;
+use ol_world::WorldspaceId;
+use ol_world_bevy::ActiveWorldspace;
 
 use crate::water::Water;
 

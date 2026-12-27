@@ -1,13 +1,13 @@
-//! A generated world's lakes and rivers (GW-3): a guide folder's `water.json` (`sf_worldgen::water`, written by
-//! scrib-worldgen `worldgen-water`) becomes one water mesh body per lake (`sf_water::lake_mesh`, flat at its level)
-//! and per river (`sf_water::river_mesh`, sloped along its levels, flow per vertex in
-//! `sf_water_bevy::mesh::ATTRIBUTE_WATER_FLOW`), each a [`WaterMeshSurface`] (UE5 Water bodies: a lake polygon, a
+//! A generated world's lakes and rivers (GW-3): a guide folder's `water.json` (`ol_worldgen::water`, written by
+//! scrib-worldgen `worldgen-water`) becomes one water mesh body per lake (`ol_water::lake_mesh`, flat at its level)
+//! and per river (`ol_water::river_mesh`, sloped along its levels, flow per vertex in
+//! `ol_water_bevy::mesh::ATTRIBUTE_WATER_FLOW`), each a [`WaterMeshSurface`] (UE5 Water bodies: a lake polygon, a
 //! river spline mesh). The meshes are built once on a worker thread when the app is built; the bodies spawn as
 //! high-precision children of the exterior's worldspace root (`CellCoord` + `Transform` + `Stationary`, like the
 //! streamed cells), so `big_space` keeps them in render space under the floating origin, on the exterior's render
 //! layer. Each body's origin is its bounding-box centre (mesh XZ in f32 stays small); mesh Y is the absolute level.
 //!
-//! Frame: guide (x east, y north) to engine (X, Z) = (x, −y) (`sf_worldgen::water::to_engine_xz`). Look: the
+//! Frame: guide (x east, y north) to engine (X, Z) = (x, −y) (`ol_worldgen::water::to_engine_xz`). Look: the
 //! coastal optics (`mw_water/coastal`, green clearest, 14 m visibility): the adapter has no fresh-water record, and
 //! inland lakes and rivers fall in Jerlov's coastal classes (chlorophyll and dissolved organics absorb the blue),
 //! the closest of the sea, coastal, swamp, ash, north and interior records.
@@ -18,7 +18,7 @@
 //! at critical flow; the flow shading's `water.flow.*` are bound live in `water.rs`.
 //!
 //! Current (RF-1, `water-river-flow.md`): those speeds give the river's discharge; where it runs across and along the
-//! river follows the bed (`sf_water::FlowField`), in the drawn water and in the query alike. [`BED_FLOW`] switches it
+//! river follows the bed (`ol_water::FlowField`), in the drawn water and in the query alike. [`BED_FLOW`] switches it
 //! live: the bodies are built again.
 //!
 //! `water.guide.bodies` off (read at start) or `--water` other than `on` draws none.
@@ -36,22 +36,22 @@ use bevy_log::{error, info};
 use bevy_mesh::{Indices, Mesh, PrimitiveTopology};
 use glam::{DVec2, DVec3};
 use mw_world::ids;
-use sf_coords::WorldPos;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Group, Id, Lifetime, Source, Unit, def};
-use sf_tunables_bevy::{Tunables, TunablesAppExt};
-use sf_records::RecordId;
-use sf_water::body_mesh::{LAKE_MAX_STEINER, LAKE_MAX_TRIANGLE_M2, LAKE_MIN_ANGLE_DEG, RIVER_BANK_EXTEND_M, RIVER_CROSS_SAMPLES, RIVER_SPACING_M};
-use sf_water::flow_field::{FLOW_BEND, FLOW_COLUMNS, FLOW_FILM_M, FLOW_SOLVE_SWEEPS, FLOW_SOLVE_TOLERANCE};
-use sf_water::joins::{LEVEL_TOL_M, MIX_WIDTHS, SNAP_MAX_M};
-use sf_water::{
+use ol_coords::WorldPos;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Group, Id, Lifetime, Source, Unit, def};
+use ol_tunables_bevy::{Tunables, TunablesAppExt};
+use ol_records::RecordId;
+use ol_water::body_mesh::{LAKE_MAX_STEINER, LAKE_MAX_TRIANGLE_M2, LAKE_MIN_ANGLE_DEG, RIVER_BANK_EXTEND_M, RIVER_CROSS_SAMPLES, RIVER_SPACING_M};
+use ol_water::flow_field::{FLOW_BEND, FLOW_COLUMNS, FLOW_FILM_M, FLOW_SOLVE_SWEEPS, FLOW_SOLVE_TOLERANCE};
+use ol_water::joins::{LEVEL_TOL_M, MIX_WIDTHS, SNAP_MAX_M};
+use ol_water::{
     BodyMesh, FlowField, FlowFieldSettings, Join, JoinEnd, JoinLake, JoinRiver, JoinSettings, JoinStart, LakeMeshParams, RiverMeshParams, RiverPoint, WaterBody, WaterKind,
     WaterOptics, WaterShape, WaveTerms, WetMask, lake_mesh, resolve_joins, river_mesh_on,
 };
-use sf_water_bevy::{WaterLook, WaterMeshSurface};
-use sf_world::RecordRef;
-use sf_world_bevy::WorldspaceRegistry;
-use sf_world_bevy::big_space::prelude::Stationary;
-use sf_worldgen::water::{GuideWater, to_engine_xz};
+use ol_water_bevy::{WaterLook, WaterMeshSurface};
+use ol_world::RecordRef;
+use ol_world_bevy::WorldspaceRegistry;
+use ol_world_bevy::big_space::prelude::Stationary;
+use ol_worldgen::water::{GuideWater, to_engine_xz};
 
 #[cfg(test)]
 #[path = "worldgen_water_tests.rs"]
@@ -307,9 +307,9 @@ pub(crate) struct GuideSettings {
     pub ribbon_chunk: usize,
     /// `water.join.*` (FL-4b): how river ends join lakes, the sea and their receivers ([`resolved`]).
     pub joins: JoinSettings,
-    /// `water.lake.*` (`sf_water::body_mesh`, Restart): the lake triangulation of the mesh bake.
+    /// `water.lake.*` (`ol_water::body_mesh`, Restart): the lake triangulation of the mesh bake.
     pub lake: LakeMeshParams,
-    /// `water.river.*` (`sf_water::body_mesh`, Restart): the river ribbons of the mesh bake.
+    /// `water.river.*` (`ol_water::body_mesh`, Restart): the river ribbons of the mesh bake.
     pub river: RiverMeshParams,
     /// `water.flow.*` of the solve (RF-1, Restart).
     pub field: FlowFieldSettings,
@@ -359,7 +359,7 @@ pub(crate) struct Resolved {
     pub joins: Vec<Join>,
 }
 
-/// Resolves `guide`'s river joins once (`sf_water::resolve_joins`): a river naming line `m` (`joins`, non-negative)
+/// Resolves `guide`'s river joins once (`ol_water::resolve_joins`): a river naming line `m` (`joins`, non-negative)
 /// may join every other river of that `mu_id` (a cut line has several pieces); lakes at their level, the sea at
 /// the guide's.
 pub(crate) fn resolved(guide: &GuideWater, flow: &RiverFlow, joins: &JoinSettings) -> Resolved {
@@ -573,9 +573,9 @@ fn push(out: &mut Vec<Built>, kind: GuideWaterBody, origin: DVec2, body: &BodyMe
     mesh.insert_attribute(Mesh::ATTRIBUTE_NORMAL, body.normals.clone());
     mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, body.uvs.clone());
     if flow {
-        mesh.insert_attribute(sf_water_bevy::mesh::ATTRIBUTE_WATER_FLOW, body.flow.clone());
+        mesh.insert_attribute(ol_water_bevy::mesh::ATTRIBUTE_WATER_FLOW, body.flow.clone());
         // FL-4b: the ribbon thins out over its joins' mixing zones (`resolved`).
-        mesh.insert_attribute(sf_water_bevy::mesh::ATTRIBUTE_WATER_RIVERNESS, body.river_ness.clone());
+        mesh.insert_attribute(ol_water_bevy::mesh::ATTRIBUTE_WATER_RIVERNESS, body.river_ness.clone());
     }
     mesh.insert_indices(Indices::U32(body.indices.clone()));
     out.push(Built { kind, origin: DVec3::new(origin.x, 0.0, origin.y), mesh });
@@ -626,7 +626,7 @@ fn spawn(
     }
     let Some(entry) = registry.get(&ids::exterior()) else { return };
     for (kind, pos, mesh) in bodies {
-        let (coord, transform) = sf_world_bevy::to_grid(*pos);
+        let (coord, transform) = ol_world_bevy::to_grid(*pos);
         commands.spawn((
             *kind,
             WaterMeshSurface::still(mesh.clone(), look.0),

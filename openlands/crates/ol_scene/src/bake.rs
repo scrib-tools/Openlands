@@ -4,7 +4,7 @@
 //! | Step | Subject | Reads | Output |
 //! |---|---|---|---|
 //! | `scene.cells` | `<ws>/<x>,<y>,<z>` (cell) | `world.page`; *dynamic*: `mesh.cook`, level-0 `terrain.tile` | [`StaticCellTable`] bytes (`table.rs`, format v3) |
-//! | `scene.chains` | `<model>/<part>` (chain) | `mesh.cook` (static) | an `sf_model` `.sfmesh`, one LOD level per chain level |
+//! | `scene.chains` | `<model>/<part>` (chain) | `mesh.cook` (static) | an `ol_model` `.sfmesh`, one LOD level per chain level |
 //!
 //! Keyed like `lod.near`: the cell's index page (its placements, so its records), the adapter's
 //! [`SceneSource::fingerprint`] (eligibility rules and the record facts they read, the mod set),
@@ -15,9 +15,9 @@
 //! (`IndexCell::placements`, a deterministic order). It is **cell-local**: with the table's cell
 //! it names one placement of the worldspace, so promotion and picking carry (cell, placement);
 //! the runtime reads the same index page to reach the record and physics. (The 128-bit
-//! `sf_world::PlacementId` hash does not fit the u32 the GPU record carries without collisions.)
+//! `ol_world::PlacementId` hash does not fit the u32 the GPU record carries without collisions.)
 //!
-//! **Candidates.** Only `sf_world` [`PlacementClass::Static`] placements with a model are read
+//! **Candidates.** Only `ol_world` [`PlacementClass::Static`] placements with a model are read
 //! (their `mesh.cook` product), and never one whose own switches bar it ([`BARRED`]:
 //! editor-only, no-LOD, near-only, starts-disabled; the framework reads those, not the adapter).
 //! The adapter's [`SceneEligibility`] (through [`SceneSource::eligibility`]) then decides per
@@ -67,14 +67,14 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use glam::{Affine3A, DVec2, IVec3, Vec3};
-use sf_bake::{BakeError, BakeReport, Baker, Decoded, Digest, PlanCx, ProductKey, ProductSource, RunCx, Step};
-use sf_coords::{GRID_CELL, WorldPos};
-use sf_model::steps::{MeshCookStep, SharedCook, read_cooked};
-use sf_model::{Aabb as ModelAabb, AlphaMode, Cooked, CookedLod, CookedModel, CookedSubmesh, Material, Vertex};
-use sf_terrain::bake::{TILE_STEP, tile_subject};
-use sf_terrain::{BASE_SPACING, BLOCK_QUADS, BLOCKS, BlockBounds, MAX_QUANT_STEP, TileCoord, TileProduct};
-use sf_world::bake::{DIR_STEP, PAGE_STEP, page_subject, worldspace_subject};
-use sf_world::{CellDirectory, IndexPage, Partition, Placement, PlacementClass, PlacementFlags, WorldspaceId};
+use ol_bake::{BakeError, BakeReport, Baker, Decoded, Digest, PlanCx, ProductKey, ProductSource, RunCx, Step};
+use ol_coords::{GRID_CELL, WorldPos};
+use ol_model::steps::{MeshCookStep, SharedCook, read_cooked};
+use ol_model::{Aabb as ModelAabb, AlphaMode, Cooked, CookedLod, CookedModel, CookedSubmesh, Material, Vertex};
+use ol_terrain::bake::{TILE_STEP, tile_subject};
+use ol_terrain::{BASE_SPACING, BLOCK_QUADS, BLOCKS, BlockBounds, MAX_QUANT_STEP, TileCoord, TileProduct};
+use ol_world::bake::{DIR_STEP, PAGE_STEP, page_subject, worldspace_subject};
+use ol_world::{CellDirectory, IndexPage, Partition, Placement, PlacementClass, PlacementFlags, WorldspaceId};
 
 use crate::chain::{LayoutError, LevelSource, chain_layout};
 use crate::eligibility::{Eligibility, EntityReason, MaterialKind, SceneEligibility, classify};
@@ -90,7 +90,7 @@ pub use crate::product::{CELLS_STEP, CHAINS_STEP};
 pub use crate::product::CELLS_EXT as EXTENSION;
 
 /// Per-placement switches that bar a placement from the static scene whatever its record says
-/// (module docs, "Candidates"): the precombine "Members" bars of `sf_lod::near::near_eligible`.
+/// (module docs, "Candidates"): the precombine "Members" bars of `ol_lod::near::near_eligible`.
 /// The framework applies them ([`classify_placement`]), so no adapter can forget one.
 pub const BARRED: PlacementFlags = PlacementFlags::EDITOR_ONLY
     .union(PlacementFlags::NO_LOD)
@@ -100,7 +100,7 @@ pub const BARRED: PlacementFlags = PlacementFlags::EDITOR_ONLY
 /// [`classify`] with the framework's [`BARRED`] switches applied first: the §1 rule as the bake
 /// runs it.
 ///
-/// The switches are `sf_world` data the framework already holds, so it reads them itself instead
+/// The switches are `ol_world` data the framework already holds, so it reads them itself instead
 /// of asking the adapter: routing them through [`SceneEligibility`] is what let `NO_LOD`,
 /// `NEAR_ONLY` and `DISABLED` fall through an adapter that answered only the record questions
 /// (eligibility must be conservative, static-scene.md §1 and "Risks").
@@ -200,7 +200,7 @@ pub fn material_key(m: &Material) -> u64 {
 
 /// Model-space bounding sphere of each material part's LOD0 geometry (the circumsphere of its
 /// vertex AABB), indexed by material; `None` for a part without LOD0 vertices. Decodes LOD0.
-pub fn part_spheres(model: &CookedModel) -> Result<Vec<Option<Sphere>>, sf_model::FormatError> {
+pub fn part_spheres(model: &CookedModel) -> Result<Vec<Option<Sphere>>, ol_model::FormatError> {
     let mut boxes: Vec<Option<(Vec3, Vec3)>> = vec![None; model.materials.len()];
     for sub in model.lods.first().map_or(&[][..], |l| &l.submeshes[..]) {
         let Some(slot) = boxes.get_mut(sub.material as usize) else { continue };
@@ -224,7 +224,7 @@ pub struct SceneMaterial {
     pub traits: MaterialTraits,
 }
 
-/// The game-agnostic reading of an `sf_model` material: alpha mask → masked, blend → blended,
+/// The game-agnostic reading of an `ol_model` material: alpha mask → masked, blend → blended,
 /// double-sided → two-sided, no wind. Adapters refine it ([`SceneSource::material`]).
 pub fn default_material(m: &Material) -> SceneMaterial {
     let kind = match m.alpha {
@@ -473,14 +473,14 @@ pub enum ChainMeshError {
     #[error("layout: {0}")]
     Layout(#[from] LayoutError),
     #[error("mesh: {0}")]
-    Mesh(#[from] sf_model::FormatError),
+    Mesh(#[from] ol_model::FormatError),
     /// The level's concatenation is not the length the table's level range says: the two sides of
     /// [`chain_layout`] disagree, which no input should be able to cause.
     #[error("level {level}: {indices} indices, the layout says {expected}")]
     LevelLength { level: usize, indices: u32, expected: u32 },
 }
 
-/// The `scene.chains` product's core: one chain's geometry as an `sf_model` model with **one LOD
+/// The `scene.chains` product's core: one chain's geometry as an `ol_model` model with **one LOD
 /// level per chain level, one submesh each** and the chain's material as its only material
 /// (module docs, "Chain geometry").
 ///
@@ -515,7 +515,7 @@ pub fn build_chain_mesh(model: &CookedModel, part: u32) -> Result<CookedModel, C
             let (v, i) = sub.decode()?;
             let t = sub.decode_tangents()?.unwrap_or_default();
             // Level-local, not chain-global: this level is its own mesh allocation.
-            let base = u32::try_from(vertices.len()).map_err(|_| sf_model::FormatError::TooLarge)?;
+            let base = u32::try_from(vertices.len()).map_err(|_| ol_model::FormatError::TooLarge)?;
             indices.extend(i.iter().map(|&k| k + base));
             for v in &v {
                 let p = Vec3::from_array(v.position);
@@ -540,7 +540,7 @@ pub fn build_chain_mesh(model: &CookedModel, part: u32) -> Result<CookedModel, C
             lods.push(CookedLod { error: target.error, submeshes: finer.submeshes });
             continue;
         }
-        let count = u32::try_from(indices.len()).map_err(|_| sf_model::FormatError::TooLarge)?;
+        let count = u32::try_from(indices.len()).map_err(|_| ol_model::FormatError::TooLarge)?;
         if count != target.index_count {
             return Err(ChainMeshError::LevelLength { level, indices: count, expected: target.index_count });
         }
@@ -913,7 +913,7 @@ impl Step for CellsStep {
     /// [`crate::StaticCellTableView::instance_bytes`] straight to the GPU (static-scene.md §2,
     /// "mmap-read"). An LZ4'd product can only be decompressed into a heap buffer, which is the
     /// opposite of what the format is for, so it must not be stored compressed even while
-    /// `sf_bake::Store` still hands out owned bytes.
+    /// `ol_bake::Store` still hands out owned bytes.
     fn compress(&self) -> bool {
         false
     }

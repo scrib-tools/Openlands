@@ -1,8 +1,8 @@
 //! Unit tests for [`PathCorridor`] on [`GridBackend`] (`docs/specs/nav.md`, NV8).
 
 use glam::DVec3;
-use sf_coords::WorldPos;
-use sf_world::{Location, WorldspaceId};
+use ol_coords::WorldPos;
+use ol_world::{Location, WorldspaceId};
 
 use crate::{
     AgentClassId, AreaDef, AreaId, AreaTable, CorridorConfig, Goal, GridBackend, GridCell,

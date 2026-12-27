@@ -13,7 +13,7 @@ use bevy_input::ButtonState;
 use bevy_text::{TextColor, TextFont};
 use bevy_time::{Real, Time};
 use bevy_ui::prelude::*;
-use sf_scenekit::{Answer, Kit, Verdict, append_toml, note_toml};
+use ol_scenekit::{Answer, Kit, Verdict, append_toml, note_toml};
 
 use crate::panel::KitButton;
 use crate::{ActiveKit, KitToast, Look};
@@ -122,7 +122,7 @@ pub(crate) fn type_note(mut keys: MessageReader<KeyboardInput>, mut file: ResMut
 
 /// The note texts and answer buttons follow the file's state.
 #[allow(clippy::needless_pass_by_value)] // system parameters
-pub(crate) fn sync_checks(file: Res<VerdictFile>, mut notes: Query<(&KitNoteText, &mut Text)>, mut buttons: Query<(&KitButton, &mut BackgroundColor)>, tunables: Option<Res<sf_tunables_bevy::Tunables>>) {
+pub(crate) fn sync_checks(file: Res<VerdictFile>, mut notes: Query<(&KitNoteText, &mut Text)>, mut buttons: Query<(&KitButton, &mut BackgroundColor)>, tunables: Option<Res<ol_tunables_bevy::Tunables>>) {
     if notes.is_empty() {
         return;
     }

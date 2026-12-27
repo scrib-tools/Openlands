@@ -1,4 +1,4 @@
-//! The layouts of the talk screen (`ui.talk_layout` records, [`sf_ui::talk_layout`]): the one in use, its boxes under the open
+//! The layouts of the talk screen (`ui.talk_layout` records, [`ol_ui::talk_layout`]): the one in use, its boxes under the open
 //! screen, and the choices of the options row `ui.dialogue.layout`. A change moves the parts of an open talk; none is made anew.
 
 use std::collections::BTreeMap;
@@ -6,12 +6,12 @@ use std::collections::BTreeMap;
 use bevy_ecs::prelude::*;
 use bevy_log::warn;
 use bevy_ui::prelude::*;
-use sf_records::RecordDb;
-use sf_rpg_ui::LAYOUT;
-use sf_tunables_bevy::Tunables;
-use sf_ui::talk_layout::{TALK_LAYOUTS, TalkBox, TalkGround, TalkLayoutDef, TalkPart, talk_layouts};
-use sf_ui::{SettingOption, SettingValue};
-use sf_ui_bevy::{UiLocalizer, UiSettingsStore};
+use ol_records::RecordDb;
+use ol_rpg_ui::LAYOUT;
+use ol_tunables_bevy::Tunables;
+use ol_ui::talk_layout::{TALK_LAYOUTS, TalkBox, TalkGround, TalkLayoutDef, TalkPart, talk_layouts};
+use ol_ui::{SettingOption, SettingValue};
+use ol_ui_bevy::{UiLocalizer, UiSettingsStore};
 
 use crate::dialogue::DialogueParts;
 use crate::kit::GAP;

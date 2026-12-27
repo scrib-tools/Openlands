@@ -1,5 +1,5 @@
 //! The quick-reply panel's feed (quick-replies.md "Presentation", DQ-39d): the host player's open
-//! offer becomes a [`ReplyPanel`] on the HUD (`sf_ui_screens` [`ReplyPanelView`]), its labels
+//! offer becomes a [`ReplyPanel`] on the HUD (`ol_ui_screens` [`ReplyPanelView`]), its labels
 //! from the pack's text ([`Rpg::reply_text`]), and every offer end ([`ReplyResolved`]) reaches
 //! it, so a pick stays highlighted, an ignore fades and a cancel closes. The bar runs on the
 //! host's [`DialogueTick`]. The keys are the host's (`replies.rs`, context [`CONTEXT`]); the
@@ -7,11 +7,11 @@
 
 use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
-use sf_rpg::PlayerId;
-use sf_rpg::replies::{ReplyOffers, ReplyResolved};
-use sf_rpg::rules::DialogueTick;
-use sf_rpg_ui::ReplyPanel;
-use sf_ui_screens::{ReplyPanelView, ScreenSystems};
+use ol_rpg::PlayerId;
+use ol_rpg::replies::{ReplyOffers, ReplyResolved};
+use ol_rpg::rules::DialogueTick;
+use ol_rpg_ui::ReplyPanel;
+use ol_ui_screens::{ReplyPanelView, ScreenSystems};
 
 use super::Rpg;
 use super::replies::{CONTEXT, ReplySettings};
@@ -57,7 +57,7 @@ pub(crate) fn feed_panel(
         }
         return;
     }
-    let label = |line: &sf_rpg::rules::LineRef| rpg.as_deref().and_then(|r| r.reply_text(line)).map(str::to_owned);
+    let label = |line: &ol_rpg::rules::LineRef| rpg.as_deref().and_then(|r| r.reply_text(line)).map(str::to_owned);
     let key = |action: &str| action.trim_start_matches("reply_").to_owned();
     view.panel = Some(ReplyPanel::new(offer, &label, &key, settings.confirm_s));
 }

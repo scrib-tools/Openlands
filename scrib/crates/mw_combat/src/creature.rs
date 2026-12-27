@@ -1,4 +1,4 @@
-//! Creature sheet routing (C17b; `bevyrrowind/docs/specs/combat-clips.md` "Creature attack clips",
+//! Creature sheet routing (C17b; `scrib/docs/specs/combat-clips.md` "Creature attack clips",
 //! `combat-adapter.md` "Creatures (C6f)"): which sheet a creature fights with, from what its rig can play and what its
 //! record says. Data-driven: no rig names, only the rig's animation groups.
 //!
@@ -114,9 +114,9 @@ mod tests {
     }
 }
 
-// --- Tactics per rig (C6f): the generator lives in `sf_combat::creature` ---------------------------
+// --- Tactics per rig (C6f): the generator lives in `ol_combat::creature` ---------------------------
 
-pub use sf_combat::creature::{AttackClip, LUNGE_M, RigMove, RigSheet, build_rig_sheet, generate_tactics, tactics_for};
+pub use ol_combat::creature::{AttackClip, LUNGE_M, RigMove, RigSheet, build_rig_sheet, generate_tactics, tactics_for};
 
 /// The VFS path of a rig's tactics file; a mod's layer wins, and a file replaces the generated default.
 #[must_use]
@@ -158,7 +158,7 @@ mod adapter_tests {
 
     #[test]
     fn the_shipped_template_cuts_to_a_rig_with_the_cooked_windows() {
-        let template = sf_combat::SheetDef::from_ron(&crate::CREATURE_SHEET).expect("the shipped template parses");
+        let template = ol_combat::SheetDef::from_ron(&crate::CREATURE_SHEET).expect("the shipped template parses");
         let has = |c: &str| ["Attack1", "Attack2", "Attack3", "Hit1"].contains(&c);
         let p = WindowParams::default();
         let attack = |c: &str, turn: f32| {
@@ -173,9 +173,9 @@ mod adapter_tests {
         assert_eq!(rs.def.moves.keys().collect::<Vec<_>>(), ["attack1", "attack2"]);
         let h = &rs.def.moves["attack1"].hits[0];
         assert!((h.window.0 - (0.5 - p.hit_min_s)).abs() < 1e-5, "{:?}", h.window);
-        assert!(matches!(h.window.1, sf_combat::At::Secs(t) if (t - (0.5 + p.hit_tail_s).min(1.0)).abs() < 1e-5));
+        assert!(matches!(h.window.1, ol_combat::At::Secs(t) if (t - (0.5 + p.hit_tail_s).min(1.0)).abs() < 1e-5));
         assert_eq!(rs.def.reactions.len(), 6);
-        let ok = sf_combat::compile(&rs.def, &|s| rs.bound.iter().any(|(b, _)| b == s).then_some(1.0));
+        let ok = ol_combat::compile(&rs.def, &|s| rs.bound.iter().any(|(b, _)| b == s).then_some(1.0));
         assert!(ok.is_ok(), "{ok:?}");
     }
 }

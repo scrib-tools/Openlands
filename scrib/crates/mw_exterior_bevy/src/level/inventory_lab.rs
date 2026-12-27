@@ -22,13 +22,13 @@ use mw_game_core::player::PlayerBody;
 use mw_rpg_bevy::dialogue::Rpg;
 use mw_rpg_bevy::inventory::ItemRecords;
 use mw_rpg_bevy::inventory_ui::item_info;
-use sf_action_bevy::ActionBody;
-use sf_coords::WorldPos;
-use sf_level::{Level, Spawn};
-use sf_records::{RecordDb, RecordId};
-use sf_scenekit_bevy::KitAppExt;
-use sf_scenekit_bevy::sf_scenekit::KitValue;
-use sf_world_bevy::{from_grid, to_grid};
+use ol_action_bevy::ActionBody;
+use ol_coords::WorldPos;
+use ol_level::{Level, Spawn};
+use ol_records::{RecordDb, RecordId};
+use ol_scenekit_bevy::KitAppExt;
+use ol_scenekit_bevy::ol_scenekit::KitValue;
+use ol_world_bevy::{from_grid, to_grid};
 use tes3::esp::{Alchemy, Apparatus, Armor, Book, Clothing, Ingredient, Light, Lockpick, MiscItem, Probe, RepairItem, Weapon};
 
 /// The level's name: the lab's rows run in it.
@@ -113,7 +113,7 @@ pub fn heaviest(db: &RecordDb, n: usize) -> Vec<RecordId> {
 }
 
 /// Adds `count` of each record `pick` chooses to the player's pack; the row's toast.
-#[allow(clippy::default_trait_access, reason = "the stack attributes' type is sf_rpg's, not a dependency here")]
+#[allow(clippy::default_trait_access, reason = "the stack attributes' type is ol_rpg's, not a dependency here")]
 fn add_items(world: &mut World, pick: impl Fn(&RecordDb) -> Vec<RecordId>, count: u32, verb: &str) -> String {
     let Some(records) = world.get_resource::<ItemRecords>().map(|r| r.0.clone()) else { return "no item records".to_owned() };
     let ids = pick(&records);
@@ -148,15 +148,15 @@ pub fn plan_fill_to_heavy(candidates: &[(RecordId, f32)], carried: f64, capacity
 
 /// The host player's carry capacity (the sheet's `Role::CarryCapacity`), if the game has a sheet and the role.
 fn carry_capacity(world: &mut World) -> Option<f64> {
-    let table = world.get_resource::<sf_stats_bevy::StatTableRes>()?.0.clone();
-    let mut players = world.query::<(&mw_game_core::player::PlayerCharacter, &sf_stats_bevy::Stats)>();
+    let table = world.get_resource::<ol_stats_bevy::StatTableRes>()?.0.clone();
+    let mut players = world.query::<(&mw_game_core::player::PlayerCharacter, &ol_stats_bevy::Stats)>();
     let (_, stats) = players.iter(world).find(|(p, _)| p.key == mw_game_core::player::HOST_KEY)?;
     let view = stats.view(&table);
-    Some(f64::from(view.modified(view.role(sf_stats_bevy::sf_stats::Role::CarryCapacity)?)))
+    Some(f64::from(view.modified(view.role(ol_stats_bevy::ol_stats::Role::CarryCapacity)?)))
 }
 
 /// "Fill to heavy": adds items until the load is between the heavy ratio and the limit; the row's toast.
-#[allow(clippy::default_trait_access, reason = "the stack attributes' type is sf_rpg's, not a dependency here")]
+#[allow(clippy::default_trait_access, reason = "the stack attributes' type is ol_rpg's, not a dependency here")]
 fn fill_heavy(world: &mut World) -> String {
     let Some(records) = world.get_resource::<ItemRecords>().map(|r| r.0.clone()) else { return "no item records".to_owned() };
     let Some(capacity) = carry_capacity(world) else { return "the player has no carry capacity yet".to_owned() };

@@ -20,20 +20,20 @@
 //!   first reaction tick the actor's position and yaw become its **anchor** (where the routine was
 //!   pre-empted: a stationary NPC's post, a path actor's place on its path, a wanderer's place in
 //!   its disc); restarts and re-searches keep the first anchor.
-//! - **React** (`AI8h2`, `sf_ai::react`): the strongest entry is Curious (turn toward the last known
-//!   position) or Suspicious (step [`sf_ai::ReactConfig::step_m`] toward it, then turn), after the
+//! - **React** (`AI8h2`, `ol_ai::react`): the strongest entry is Curious (turn toward the last known
+//!   position) or Suspicious (step [`ol_ai::ReactConfig::step_m`] toward it, then turn), after the
 //!   double take. Each actor's [`ReactState`] (on its [`Reaction`]) is updated every tick, and its
 //!   goal's operators restart whenever its revision changes; a finished goal stands facing the
 //!   stimulus until the band drops (or the goal re-targets). The search wins: React is only chosen
 //!   when no search runs, and a Searching band idles the reaction. Same pre-emption as the search
 //!   (the anchor is taken on entry); a goal that goes idle starts the Return.
-//! - **Combat** (`AI15b`, `sf_ai_bevy::combat`): the actor carries an [`AiCombat`] (its combat drive won). Engage:
+//! - **Combat** (`AI15b`, `ol_ai_bevy::combat`): the actor carries an [`AiCombat`] (its combat drive won). Engage:
 //!   walk to the target's last known position until within the fight's ring radius, re-planning when the target
 //!   moved `ai.combat.chase_replan_m`, then stand facing it; an approach with no path stands facing it for
 //!   `ai.combat.reposition_wait_s` and tries again. Search: the search above runs it (Searching band); once it
 //!   gives up, and for Hold: stand facing the last known position. When the drive drops (no [`AiCombat`]) the
 //!   Return walks it back. A fighter (combat C17a promotion) is not a walker: the fighter glue moves it (`AI15c`).
-//! - **Flee** (`AI37`, `sf_ai_bevy::flight`): the actor carries an [`AiFlight`]: it runs (`ai.morale.hurry` times its walk)
+//! - **Flee** (`AI37`, `ol_ai_bevy::flight`): the actor carries an [`AiFlight`]: it runs (`ai.morale.hurry` times its walk)
 //!   to the flight's refuge through its corridor, then stands facing the threat; no search and no reaction meanwhile. When
 //!   the flight is over the Return walks it to its anchor, or to where the flight began if it has none (a fighter that ran
 //!   and became a walker again), and the component goes.
@@ -65,24 +65,24 @@ use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
 use bevy_time::prelude::*;
-use sf_interaction_bevy::sf_interaction::performer::{Ask, Channels, Strength};
-use sf_ai::{
+use ol_interaction_bevy::ol_interaction::performer::{Ask, Channels, Strength};
+use ol_ai::{
     ExecConfig, ExecContext, ExecGait, ExecOutput, FaceTarget, MoveOperatorIds, NavCommand,
     OperatorKind, ReactConfig, ReactGoal, ReactInput, ReactState,
 };
-use sf_ai::{CombatConfig, CombatMethod, DirectiveSource, Pin};
-use sf_ai_bevy::{AiActor, AiAwareness, AiFlight, AiFlightConfig, AiCombat, AiCombatConfig, AiDirectives, AiEffectivePerception, AiExecSettings, AiPerceptionSettings, AiPin, AiWalks};
-use sf_controller::LocomotionIntent;
-use sf_controller_bevy::{Avoider, ControllerSystems, Dormant, MoveIntent, Mover, MoverMode};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_nav::DEFAULT_EXTENT;
-use sf_nav_bevy::{NavCorridor, NavMeshes, NavQueries, NavSystems};
-use sf_world::Location;
+use ol_ai::{CombatConfig, CombatMethod, DirectiveSource, Pin};
+use ol_ai_bevy::{AiActor, AiAwareness, AiFlight, AiFlightConfig, AiCombat, AiCombatConfig, AiDirectives, AiEffectivePerception, AiExecSettings, AiPerceptionSettings, AiPin, AiWalks};
+use ol_controller::LocomotionIntent;
+use ol_controller_bevy::{Avoider, ControllerSystems, Dormant, MoveIntent, Mover, MoverMode};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_nav::DEFAULT_EXTENT;
+use ol_nav_bevy::{NavCorridor, NavMeshes, NavQueries, NavSystems};
+use ol_world::Location;
 
-use sf_people_bevy::performer::{Part, WalkerBody};
+use ol_people_bevy::performer::{Part, WalkerBody};
 use crate::search::{SearchMode, SearchWorld, Searcher};
-use sf_people_bevy::run_ops::{OpRunner, RunStep};
+use ol_people_bevy::run_ops::{OpRunner, RunStep};
 use crate::walkers::{ActorSpace, Walker, clear_corridor_goal, nav_move_state};
 
 /// The reaction systems' order points.
@@ -108,7 +108,7 @@ pub enum Phase {
     Routine,
     /// A search runs ([`Searcher`]).
     Search,
-    /// A Curious / Suspicious reaction runs (`sf_ai::react`).
+    /// A Curious / Suspicious reaction runs (`ol_ai::react`).
     React,
     /// A fight (`AI15b`): approach, stand facing, or wait after a failed approach.
     Combat,
@@ -262,7 +262,7 @@ impl Reaction {
             self.reposition_s = 0.0;
         }
         let pos = ctx.location.pos;
-        let face = sf_ai::yaw_toward(pos, fight.goal).or(Some(ctx.yaw));
+        let face = ol_ai::yaw_toward(pos, fight.goal).or(Some(ctx.yaw));
         let stand = ExecOutput { nav: NavCommand::Stop, facing: face, ..ExecOutput::default() };
         if self.reposition_s > 0.0 {
             self.reposition_s = (self.reposition_s - dt).max(0.0);
@@ -305,7 +305,7 @@ impl Reaction {
             self.chase = None;
             self.reposition_s = 0.0;
         }
-        let face = sf_ai::yaw_toward(ctx.location.pos, flight.threat_at).or(Some(ctx.yaw));
+        let face = ol_ai::yaw_toward(ctx.location.pos, flight.threat_at).or(Some(ctx.yaw));
         let stand = ExecOutput { nav: NavCommand::Stop, facing: face, ..ExecOutput::default() };
         if self.reposition_s > 0.0 {
             self.reposition_s = (self.reposition_s - dt).max(0.0);
@@ -358,7 +358,7 @@ impl Reaction {
 /// Registers [`react`] before [`NavSystems::Corridor`] and ahead of the wander drive, and
 /// [`apply_reaction_intent`] in [`ReactionSystems::Apply`] after it.
 pub(crate) fn add(app: &mut App) {
-    app.init_resource::<ReactionsStepped>().configure_sets(FixedUpdate, (ReactionSystems::React, ReactionSystems::Apply).in_set(sf_ai_bevy::AiThinkSystems)).configure_sets(
+    app.init_resource::<ReactionsStepped>().configure_sets(FixedUpdate, (ReactionSystems::React, ReactionSystems::Apply).in_set(ol_ai_bevy::AiThinkSystems)).configure_sets(
         FixedUpdate,
         ReactionSystems::Apply.in_set(ControllerSystems::Drive).after(NavSystems::Corridor),
     )
@@ -370,7 +370,7 @@ pub(crate) fn add(app: &mut App) {
                 .in_set(ControllerSystems::Drive)
                 .after(NavSystems::Publish)
                 // It drops a walker's failed way; that is what asks for its promotion.
-                .after(sf_ai_bevy::fighter::engage_fighters)
+                .after(ol_ai_bevy::fighter::engage_fighters)
                 .before(NavSystems::Corridor),
             apply_reaction_intent.in_set(ReactionSystems::Apply),
         ),
@@ -385,7 +385,7 @@ pub(crate) struct ReactionsStepped(pub(crate) u64);
 /// of a reaction runs or waits to be given back. `perceives`: [`SearchWorld::perceives`].
 fn rests(reaction: &Reaction, body: &WalkerBody, searcher: &Searcher, awareness: Option<&AiAwareness>, perceives: bool) -> bool {
     let settled = match awareness.filter(|_| perceives) {
-        Some(aw) => reaction.react.is_idle() && aw.0.strongest().is_none_or(|s| s.band == sf_ai::AwarenessBand::Unaware),
+        Some(aw) => reaction.react.is_idle() && aw.0.strongest().is_none_or(|s| s.band == ol_ai::AwarenessBand::Unaware),
         None => reaction.react == ReactState::new(),
     };
     settled && !reaction.owns() && !reaction.paused && !reaction.lent_avoider && body.asked(Part::Reaction).is_none() && searcher.is_idle()
@@ -441,7 +441,7 @@ fn react(
         let key = actor.map_or(ActorKey(u128::from(entity.to_bits())), |a| a.0);
         let setup = search_world.setup(key, eff);
         let wants = awareness.as_deref().is_some_and(|aw| {
-            aw.0.strongest().is_some_and(|s| s.band == sf_ai::AwarenessBand::Searching)
+            aw.0.strongest().is_some_and(|s| s.band == ol_ai::AwarenessBand::Searching)
         });
         let pos = mover.loco.position;
         let yaw = mover.loco.motion.yaw;
@@ -630,7 +630,7 @@ fn apply_output(
                 clear_corridor_goal(nav, queries);
                 nav.set_goal(goal.clone());
             }
-            nav.follower.gait = sf_ai_bevy::to_controller_gait(*gait);
+            nav.follower.gait = ol_ai_bevy::to_controller_gait(*gait);
             nav.follower.speed = *speed;
             reaction.held = None;
         }
@@ -648,7 +648,7 @@ fn apply_output(
 /// when it became one is frozen ([`react`] asks for a `Mover`), and its stand would hold the walk.
 #[allow(clippy::type_complexity)]
 fn apply_reaction_intent(
-    mut actors: Query<(&Reaction, &mut MoveIntent), (Without<Dormant>, Without<sf_controller_bevy::Held>, Without<AiWalks>)>,
+    mut actors: Query<(&Reaction, &mut MoveIntent), (Without<Dormant>, Without<ol_controller_bevy::Held>, Without<AiWalks>)>,
 ) {
     for (reaction, mut intent) in &mut actors {
         if let Some(stand) = reaction.held.filter(|_| reaction.owns()) {

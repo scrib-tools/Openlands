@@ -1,8 +1,8 @@
 // The wind in the trees (big-world-rendering.md "Wind"): the one rule for the near trees' meshes and for their pictures.
-// Pure functions, no binding: the caller samples the shared field (`sf_wind_bevy::wind`) once per tree, at its foot and as
+// Pure functions, no binding: the caller samples the shared field (`ol_wind_bevy::wind`) once per tree, at its foot and as
 // high as it is tall, so a tree never tears.
 
-// `sf_bigworld_bevy::wind::TreeWindLook`, field for field.
+// `ol_bigworld_bevy::wind::TreeWindLook`, field for field.
 struct TreeWindLook {
     // x: the top's lean per m/s of wind (share of the height), y: its swing (share of the lean), z: swings a second along
     // the wind, w: across it
@@ -66,7 +66,7 @@ fn trunk_move_at(s: TreeSway, h: f32) -> vec3<f32> {
     return trunk_move(s, h * h, h * h * h);
 }
 
-// Metres its branches and leaves move on top (`sf_bigworld::wind_paint`).
+// Metres its branches and leaves move on top (`ol_bigworld::wind_paint`).
 fn crown_move(look: TreeWindLook, s: TreeSway, paint: vec4<f32>, t: f32) -> vec3<f32> {
     let branch = look.fine.x * s.power * paint.x * sin(TAU * (look.fine.y * t + paint.y) + s.phase);
     let leaf = look.fine.z * s.power * paint.z * sin(TAU * (look.fine.w * t + paint.w) + s.phase);

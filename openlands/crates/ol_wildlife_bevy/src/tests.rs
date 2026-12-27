@@ -5,16 +5,16 @@ use std::time::Duration;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use bevy_math::{DVec2, DVec3};
-use sf_action::{ActionState, CharacterId, CharacterParams, MovesetKey, RuleKey};
-use sf_action_bevy::ActionCharacter;
-use sf_combat::{Defense, Fighter, HurtShape, Offense, PoiseSpec, Pool, Tier, Vitals, WeaponShape};
-use sf_combat_bevy::{CombatData, CombatantDied, HitLanded};
-use sf_coords::WorldPos;
-use sf_interaction_bevy::{BlowId, BlowWay};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_wildlife::place::Spot;
-use sf_world_bevy::big_space::plugin::BigSpaceMinimalPlugins;
-use sf_world_bevy::to_grid;
+use ol_action::{ActionState, CharacterId, CharacterParams, MovesetKey, RuleKey};
+use ol_action_bevy::ActionCharacter;
+use ol_combat::{Defense, Fighter, HurtShape, Offense, PoiseSpec, Pool, Tier, Vitals, WeaponShape};
+use ol_combat_bevy::{CombatData, CombatantDied, HitLanded};
+use ol_coords::WorldPos;
+use ol_interaction_bevy::{BlowId, BlowWay};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_wildlife::place::Spot;
+use ol_world_bevy::big_space::plugin::BigSpaceMinimalPlugins;
+use ol_world_bevy::to_grid;
 
 use super::*;
 
@@ -263,7 +263,7 @@ fn blow(app: &mut App, who: Entity, nr: u64, amount: f32, way: BlowWay) {
     let at = first(app).1;
     let from = WorldPos::from_f64(DVec3::new(at.x - 1.0, 2.5, at.y));
     let id = BlowId { by: who.to_bits(), nr, part: 0 };
-    app.world_mut().write_message(Blow { id, amount, kind: sf_interaction_bevy::sf_interaction::TagId::of("blade"), culprit: None, rays: vec![(from, Vec3::X * 2.0)], radius: 0.1, way });
+    app.world_mut().write_message(Blow { id, amount, kind: ol_interaction_bevy::ol_interaction::TagId::of("blade"), culprit: None, rays: vec![(from, Vec3::X * 2.0)], radius: 0.1, way });
 }
 
 #[test]

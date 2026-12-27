@@ -1,12 +1,12 @@
-//! Unit tests for `sf_ai::exec` (`MoveTo`, `Wait`, `Face`, `PlanRunner`; `docs/specs/ai.md` "Executors",
+//! Unit tests for `ol_ai::exec` (`MoveTo`, `Wait`, `Face`, `PlanRunner`; `docs/specs/ai.md` "Executors",
 //! slice AI6).
 
 use std::f32::consts::FRAC_PI_2;
 
 use glam::DVec3;
-use sf_coords::WorldPos;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_world::{Location, WorldspaceId};
+use ol_coords::WorldPos;
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_world::{Location, WorldspaceId};
 
 use crate::*;
 

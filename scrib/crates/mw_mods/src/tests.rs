@@ -1,9 +1,9 @@
 use std::fs;
 
-use sf_mods::{IssueKind, Severity};
-use sf_records::RecordId;
-use sf_tunables::presets::{PresetRecord, TunableRecord};
-use sf_vfs::MemSource;
+use ol_mods::{IssueKind, Severity};
+use ol_records::RecordId;
+use ol_tunables::presets::{PresetRecord, TunableRecord};
+use ol_vfs::MemSource;
 use tes3::esp::{Header, Light, LightData, Plugin, Static, TES3Object};
 
 use super::*;
@@ -107,7 +107,7 @@ fn default_profile_loads_like_the_install() {
     assert_eq!(loaded.vfs.read(&p(RUNTIME_PATH)).unwrap(), b"return {}");
 
     // The weather mod's extra presets: Windy is Cloudy (sky, fog) with the gale patched on.
-    let preset = |id: &str| loaded.records.get::<mw_weather::sf_weather::WeatherPreset>(&RecordId::new(id)).expect(id);
+    let preset = |id: &str| loaded.records.get::<mw_weather::ol_weather::WeatherPreset>(&RecordId::new(id)).expect(id);
     let (windy, cloudy) = (preset("mw_weather/windy"), preset("mw_weather/cloudy"));
     assert!(windy.wind.speed[0] > 15.0 && windy.wind.speed[1] > windy.wind.speed[0], "gale: {:?}", windy.wind.speed);
     assert!(windy.wind.gustiness > cloudy.wind.gustiness && windy.clouds.speed > cloudy.clouds.speed);
@@ -128,7 +128,7 @@ fn default_profile_loads_like_the_install() {
 /// mist is the storm's alone; snow, ash and blight name none.
 #[test]
 fn rain_names_playable_effects_where_it_lands() {
-    use mw_weather::sf_weather::{PrecipKind, WeatherPreset};
+    use mw_weather::ol_weather::{PrecipKind, WeatherPreset};
     let dir = tempfile::tempdir().unwrap();
     let user = UserDirs::new(dir.path().join("user"));
     let loaded = Mods::open(MwAdapter::new(install(dir.path()), builtin()), user, DEFAULT_PROFILE).unwrap().load(&api());
@@ -139,18 +139,18 @@ fn rain_names_playable_effects_where_it_lands() {
     assert_eq!(rain.iter().map(|e| e.0.as_str()).collect::<Vec<_>>(), ["rain_splash", "rain_water", "rain_drip", "rain_drip_splash", "rain_mist"]);
     let (mut instances, mut particles) = (0, 0_i64);
     for (id, from, full) in &rain {
-        let effect = loaded.records.get::<sf_fx::EffectDef>(id).unwrap_or_else(|| panic!("no {}", id.as_str()));
+        let effect = loaded.records.get::<ol_fx::EffectDef>(id).unwrap_or_else(|| panic!("no {}", id.as_str()));
         assert_eq!(effect.check(), Ok(()), "{}", id.as_str());
         assert!(from < full && *full <= intensity("mw_weather/thunderstorm"), "{} never plays in full", id.as_str());
         for e in &effect.emitters {
-            assert!(e.shape.lands() && matches!(e.spawn, sf_fx::Spawn::Rate(_)), "{}", id.as_str());
+            assert!(e.shape.lands() && matches!(e.spawn, ol_fx::Spawn::Rate(_)), "{}", id.as_str());
             // A stream cut by its capacity would not follow the rain.
-            let sf_fx::Spawn::Rate(per_s) = e.spawn else { unreachable!() };
+            let ol_fx::Spawn::Rate(per_s) = e.spawn else { unreachable!() };
             assert!(f64::from(per_s * e.life_s.1) <= f64::from(e.capacity), "{}: {per_s}/s do not fit {}", id.as_str(), e.capacity);
             (instances, particles) = (instances + 1, particles + i64::from(e.capacity));
         }
     }
-    assert!(instances < sf_fx::FX_MAX_INSTANCES.default_value() / 4 && particles < sf_fx::FX_MAX_PARTICLES.default_value() / 4, "{instances}, {particles}: the budget is everybody's");
+    assert!(instances < ol_fx::FX_MAX_INSTANCES.default_value() / 4 && particles < ol_fx::FX_MAX_PARTICLES.default_value() / 4, "{instances}, {particles}: the budget is everybody's");
     let mist = rain.iter().find(|e| e.0.as_str() == "rain_mist").unwrap();
     assert!(mist.1 > intensity("mw_weather/rain") && mist.1 < intensity("mw_weather/thunderstorm"));
     for dry in ["mw_precip/snow", "mw_precip/ash", "mw_precip/blight"] {
@@ -270,7 +270,7 @@ fn texture_sections_come_from_the_manifest_or_textures_toml() {
     let loaded = load_profile(&mods.repo, &profile, &mods.adapters(), &api());
     let texture = |id: &str| loaded.get(&ModId::new(id).unwrap()).map(|m| m.manifest.texture.clone()).unwrap();
     let data = texture(DATA);
-    assert_eq!((data.profile.as_deref(), data.normal_y), (Some("wareya-pbr"), Some(sf_mods::NormalY::Up)));
+    assert_eq!((data.profile.as_deref(), data.normal_y), (Some("wareya-pbr"), Some(ol_mods::NormalY::Up)));
     let pbr = texture("pbr");
     assert_eq!(pbr.profile.as_deref(), Some("wareya-pbr"));
     assert_eq!(pbr.suffixes.get("_normal").map(String::as_str), Some("_n"));
@@ -295,9 +295,9 @@ fn an_unreadable_textures_toml_is_a_warning() {
 
 #[test]
 fn the_builtin_calendar_is_tamrielic() {
-    let cal = sf_calendar::main_calendar(&base_record_db());
-    assert_ne!(cal, sf_calendar::Calendar::default(), "the builtin mod defines `main`");
-    let view = sf_calendar::CalendarView::new(&cal).unwrap();
+    let cal = ol_calendar::main_calendar(&base_record_db());
+    assert_ne!(cal, ol_calendar::Calendar::default(), "the builtin mod defines `main`");
+    let view = ol_calendar::CalendarView::new(&cal).unwrap();
     assert_eq!(cal.months.len(), 12);
     assert_eq!(view.days_in_year(427), 365);
     assert_eq!(view.month_name(7), Some("Last Seed"));
@@ -311,7 +311,7 @@ fn the_builtin_calendar_is_tamrielic() {
 #[expect(clippy::default_trait_access, reason = "the dummy position: `WorldPos` is not a dependency of this crate")]
 fn the_builtin_schedules_tile_the_day_and_their_rules_are_ordered() {
     use mw_ai::schedules::{ANCHOR_BED, ANCHOR_POST, ScheduleRule, Who, ordered_rules};
-    use sf_ai::{PlaceRef, ScheduleDef, WindowAct};
+    use ol_ai::{PlaceRef, ScheduleDef, WindowAct};
 
     let db = base_record_db();
     // The towns' own; a test level's schedules (`village.*`) are used by that level only.
@@ -330,8 +330,8 @@ fn the_builtin_schedules_tile_the_day_and_their_rules_are_ordered() {
     ];
     assert_eq!(rules, want);
 
-    let cal = sf_calendar::CalendarView::new(&sf_calendar::main_calendar(&db)).unwrap();
-    let place = |name: &str| sf_world::Location::new(sf_world::WorldspaceId::new(name), Default::default());
+    let cal = ol_calendar::CalendarView::new(&ol_calendar::main_calendar(&db)).unwrap();
+    let place = |name: &str| ol_world::Location::new(ol_world::WorldspaceId::new(name), Default::default());
     let anchors = |p: &PlaceRef| match p {
         PlaceRef::Anchor(a) if a == ANCHOR_POST => Some(place("t.post")),
         PlaceRef::Anchor(a) if a == ANCHOR_BED => Some(place("t.bed")),
@@ -343,7 +343,7 @@ fn the_builtin_schedules_tile_the_day_and_their_rules_are_ordered() {
     // Day 10 of the game, minute by minute.
     let day_start = (cal.start_instant().0 / day_ms + 10) * day_ms;
     for (id, def) in towns() {
-        let r = sf_ai::schedule::resolve(id.clone(), def, &cal, anchors).unwrap().unwrap_or_else(|| panic!("{id} resolves"));
+        let r = ol_ai::schedule::resolve(id.clone(), def, &cal, anchors).unwrap().unwrap_or_else(|| panic!("{id} resolves"));
         // The waking windows (place and occasion), each an activity of its place, then the night.
         let want: &[(&str, &str)] = match id.as_str() {
             "mw.shop" => &[("t.post", "work"), ("t.bed", "evening")],
@@ -427,7 +427,7 @@ fn a_new_file_in_the_base_folder_is_applied() {
 /// What a quest asks for is a row a mod brings and a later one patches, over the shipped `records/quest_steps.ron`.
 #[test]
 fn a_mods_quest_steps_are_read_and_patched() {
-    use sf_rpg::tracked::QuestSteps;
+    use ol_rpg::tracked::QuestSteps;
 
     assert_eq!(base_record_db().len::<QuestSteps>(), 0, "the shipped file only shows the format so far");
     let dir = tempfile::tempdir().unwrap();
@@ -479,9 +479,9 @@ fn a_mods_file_adds_a_menu_background() {
     profile.enabled.push(ModId::new("night_menu").unwrap());
     profile.save(&user.profiles()).unwrap();
     let mods = Mods::open(MwAdapter::new(install, builtin()), user, DEFAULT_PROFILE).unwrap();
-    let rows = sf_ui::backdrops(&mods.load(&api()).records, &BTreeMap::new());
+    let rows = ol_ui::backdrops(&mods.load(&api()).records, &BTreeMap::new());
     assert_eq!(rows[0].path, "textures/night.png");
-    assert_eq!(rows.len(), sf_ui::backdrops(&base_record_db(), &BTreeMap::new()).len() + 1);
+    assert_eq!(rows.len(), ol_ui::backdrops(&base_record_db(), &BTreeMap::new()).len() + 1);
 }
 
 /// The records of the default profile with a mod `id` whose one record file is `rows`.
@@ -502,7 +502,7 @@ fn with_a_record_file(dir: &Path, id: &str, rows: &str) -> RecordDb {
 /// A mod's record file adds a part to the HUD that shows what the game has, and places it in a layout of its own.
 #[test]
 fn a_mods_file_adds_a_hud_part() {
-    use sf_ui::hud_layout::{Anchor9, hud_layouts, hud_parts, place_of};
+    use ol_ui::hud_layout::{Anchor9, hud_layouts, hud_parts, place_of};
     let dir = tempfile::tempdir().unwrap();
     let rows = r#"[
         define(kind: "ui.hud_part", id: "hud.tide", value: (label: "The tide", shows: Some(Mark("tide")), place: (anchor: TopRight, offset: (0, 60)), sample: (180, 24))),
@@ -512,7 +512,7 @@ fn a_mods_file_adds_a_hud_part() {
     let (mut parts, base) = (hud_parts(&records), hud_parts(&base_record_db()));
     let tide = parts.remove("hud.tide").unwrap();
     assert_eq!(parts, base, "the others stay");
-    assert_eq!((tide.label.as_str(), &tide.shows, tide.sample), ("The tide", &Some(sf_ui::HudShows::Mark("tide".into())), (180.0, 24.0)));
+    assert_eq!((tide.label.as_str(), &tide.shows, tide.sample), ("The tide", &Some(ol_ui::HudShows::Mark("tide".into())), (180.0, 24.0)));
     assert_eq!(place_of("hud.tide", &tide, []).anchor, Some(Anchor9::TopRight));
     assert_eq!(place_of("hud.tide", &tide, [&hud_layouts(&records)["quiet_harbour"]]).anchor, Some(Anchor9::Bottom));
     // The game's own parts are drawn by code, and each has a name for the player.
@@ -522,7 +522,7 @@ fn a_mods_file_adds_a_hud_part() {
 /// A mod's record file moves the default place of one of the HUD's parts and adds an arrangement; the others stay.
 #[test]
 fn a_mods_file_moves_a_hud_part_and_adds_a_layout() {
-    use sf_ui::hud_layout::{Anchor9, hud_layouts, hud_parts, place_of};
+    use ol_ui::hud_layout::{Anchor9, hud_layouts, hud_parts, place_of};
     let dir = tempfile::tempdir().unwrap();
     let rows = r#"[
         patch(kind: "ui.hud_part", id: "hud.compass", set: { "place": (anchor: TopLeft, offset: (0, 12), opacity: 0.6) }),
@@ -534,24 +534,24 @@ fn a_mods_file_moves_a_hud_part_and_adds_a_layout() {
     assert_eq!((compass.anchor, compass.offset, compass.opacity), (Some(Anchor9::TopLeft), Some((0.0, 12.0)), Some(0.6)));
     assert_eq!(parts.len(), base.len());
     // The boss bar has a place of its own since 2026-12-25: at the top, clear of the replies.
-    let moved: Vec<&str> = base.iter().filter(|(_, part)| part.place != sf_ui::HudPlace::default()).map(|(id, _)| id.as_str()).collect();
+    let moved: Vec<&str> = base.iter().filter(|(_, part)| part.place != ol_ui::HudPlace::default()).map(|(id, _)| id.as_str()).collect();
     assert_eq!(moved, ["hud.boss"], "no other part is moved");
     assert!(parts.iter().all(|(id, part)| id == "hud.compass" || base[id] == *part));
     let layouts = hud_layouts(&records);
     let compass = place_of("hud.compass", &parts["hud.compass"], [&layouts["quiet_harbour"]]);
     assert_eq!((compass.anchor, compass.scale), (Some(Anchor9::TopLeft), Some(1.2)));
-    assert_eq!(layouts["quiet_harbour"].parts["hud.bars"].shown, Some(sf_ui::HudShown::Never));
+    assert_eq!(layouts["quiet_harbour"].parts["hud.bars"].shown, Some(ol_ui::HudShown::Never));
 }
 
 /// The builtin mod ships the framework's concern rows (`AI19c`): they load with the record kinds and the
-/// AI's table reads every one of them (the same kinds and feeds as `sf_ai`'s defaults; `MWR1c` changes only what
+/// AI's table reads every one of them (the same kinds and feeds as `ol_ai`'s defaults; `MWR1c` changes only what
 /// crowding and tailing say, below).
 #[test]
 fn the_builtin_records_carry_the_concern_rows() {
     let db = base_record_db();
-    let (feeds, errors) = sf_ai::ConcernFeeds::from_db(&db);
+    let (feeds, errors) = ol_ai::ConcernFeeds::from_db(&db);
     assert!(errors.is_empty(), "{errors:?}");
-    let framework = sf_ai::ConcernFeeds::defaults();
+    let framework = ol_ai::ConcernFeeds::defaults();
     assert_eq!(feeds.kind_count(), framework.kind_count());
     assert!(feeds.feeds().eq(framework.feeds()));
     assert!(feeds.feed("change.snuffed").is_some());
@@ -560,11 +560,11 @@ fn the_builtin_records_carry_the_concern_rows() {
 /// Every call-out of the game can be meant, and somebody has words for it: a voice of Morrowind's or a line of the pack with its text.
 #[test]
 fn every_shipped_call_out_has_a_voice_or_a_line() {
-    use sf_rpg::rules::Concept;
+    use ol_rpg::rules::Concept;
     let db = base_record_db();
     let (_, pack) = mw_rpg::checks::PackTexts::builtin().pack().expect("the shipped files compile");
     let mut seen = 0;
-    for (id, def) in db.iter::<sf_ai::CalloutDef>() {
+    for (id, def) in db.iter::<ol_ai::CalloutDef>() {
         def.check().unwrap_or_else(|e| panic!("{id}: {e}"));
         let voiced = mw_rpg::VOICE_CONCEPTS.iter().any(|(_, c)| *c == def.say.as_str());
         let mut lines = pack.rules.iter().filter(|r| r.concept == Concept::Named(def.say.clone())).filter_map(|r| r.line.as_ref()).peekable();
@@ -586,7 +586,7 @@ fn the_shipped_option_pages_load_and_a_mods_patch_moves_one() {
         profile.save(&user.profiles()).unwrap();
         let mods = Mods::open(MwAdapter::new(install.clone(), builtin()), user.clone(), DEFAULT_PROFILE).unwrap();
         let loaded = mods.load(&api());
-        let (registry, conflicts) = sf_ui::UiRegistry::build(&loaded.records);
+        let (registry, conflicts) = ol_ui::UiRegistry::build(&loaded.records);
         assert!(conflicts.is_empty(), "{conflicts:?}");
         let mut pages: Vec<(i32, String)> = ["gameplay", "display", "graphics", "graphics_advanced", "audio", "controls", "interface", "accessibility", "kettles"]
             .iter()
@@ -619,7 +619,7 @@ fn the_shipped_option_pages_load_and_a_mods_patch_moves_one() {
 #[test]
 fn the_builtin_records_give_crowding_and_tailing_morrowinds_hello() {
     let check = |db: &RecordDb, label: &str| {
-        let (feeds, errors) = sf_ai::ConcernFeeds::from_db(db);
+        let (feeds, errors) = ol_ai::ConcernFeeds::from_db(db);
         assert!(errors.is_empty(), "{label}: {errors:?}");
         let say = |kind: &str| feeds.say(feeds.kind(kind).unwrap()).map(|r| r.as_str().to_owned());
         assert_eq!(say("crowding").as_deref(), Some("bark.greet"), "{label}");
@@ -641,23 +641,23 @@ fn the_builtin_records_give_crowding_and_tailing_morrowinds_hello() {
 #[test]
 fn the_builtin_records_carry_the_notice_drives() {
     let db = base_record_db();
-    let mut inputs = sf_ai::Inputs::new();
-    let _ = sf_ai::NoticeInputs::register(&mut inputs);
-    let _ = sf_ai::CombatInputs::register(&mut inputs);
-    let drives = sf_ai::Drives::build(&db, &inputs).unwrap();
-    assert!(drives.drive_id(sf_ai::NOTICE_DRIVE).is_some());
+    let mut inputs = ol_ai::Inputs::new();
+    let _ = ol_ai::NoticeInputs::register(&mut inputs);
+    let _ = ol_ai::CombatInputs::register(&mut inputs);
+    let drives = ol_ai::Drives::build(&db, &inputs).unwrap();
+    assert!(drives.drive_id(ol_ai::NOTICE_DRIVE).is_some());
     assert!(drives.directive().is_some());
     // AI15b: the combat and flee drives ride along.
-    assert!(drives.drive_id(sf_ai::COMBAT_DRIVE).is_some() && drives.drive_id(sf_ai::FLEE_DRIVE).is_some());
+    assert!(drives.drive_id(ol_ai::COMBAT_DRIVE).is_some() && drives.drive_id(ol_ai::FLEE_DRIVE).is_some());
 }
 
 /// `MWR1a`: Morrowind's reaction rows land over the framework's, in the base records and through the whole mod
-/// pipeline (the builtin mod applies `records/reactions.ron` after `sf_ai`'s concerns): a faction's members answer as
+/// pipeline (the builtin mod applies `records/reactions.ron` after `ol_ai`'s concerns): a faction's members answer as
 /// the framework's kin do, every row the file does not name is the framework's.
 #[test]
 fn the_builtin_records_carry_morrowinds_reaction_rows() {
-    use sf_ai::ConcernRelation::{Faction, Guard, Kin, Owner, Stranger};
-    use sf_ai::Rung::{Bark, Confront, Glance, Ignore, Investigate, Report, Tidy};
+    use ol_ai::ConcernRelation::{Faction, Guard, Kin, Owner, Stranger};
+    use ol_ai::Rung::{Bark, Confront, Glance, Ignore, Investigate, Report, Tidy};
     let want = [
         ("trespass", Faction, true, Confront),
         ("trespass", Faction, false, Investigate),
@@ -678,15 +678,15 @@ fn the_builtin_records_carry_morrowinds_reaction_rows() {
         ("weapon_drawn", Faction, true, Glance),
     ];
     let check = |db: &RecordDb, label: &str| {
-        let (feeds, errors) = sf_ai::ConcernFeeds::from_db(db);
+        let (feeds, errors) = ol_ai::ConcernFeeds::from_db(db);
         assert!(errors.is_empty(), "{label}: {errors:?}");
-        let (rules, errors) = sf_ai::ConcernRules::from_db(db, &feeds);
+        let (rules, errors) = ol_ai::ConcernRules::from_db(db, &feeds);
         assert!(errors.is_empty(), "{label}: {errors:?}");
-        assert_eq!(rules.len(), sf_ai::ConcernRules::defaults().len() + 3, "{label}: three new rows, three overrides");
+        assert_eq!(rules.len(), ol_ai::ConcernRules::defaults().len() + 3, "{label}: three new rows, three overrides");
         for (kind, relation, known, rung) in want {
             assert_eq!(rules.rung(feeds.kind(kind).unwrap(), relation, known), rung, "{label}: {kind} {relation:?} known {known}");
         }
-        assert_ne!(rules, sf_ai::ConcernRules::defaults());
+        assert_ne!(rules, ol_ai::ConcernRules::defaults());
     };
     check(&base_record_db(), "base records");
     let dir = tempfile::tempdir().unwrap();
@@ -699,11 +699,11 @@ fn the_builtin_records_carry_morrowinds_reaction_rows() {
 #[test]
 fn builtin_challenge_kinds_load_and_fall_back_to_the_roll() {
     let db = base_record_db();
-    let catalog = sf_crime::challenge::ChallengeCatalog::from_records(&db).unwrap();
-    let first = catalog.choose(sf_crime::challenge::SLOT_PICK, None, None);
+    let catalog = ol_crime::challenge::ChallengeCatalog::from_records(&db).unwrap();
+    let first = catalog.choose(ol_crime::challenge::SLOT_PICK, None, None);
     assert_eq!(first.as_str(), "sweet_spot");
     assert_eq!(catalog.resolve(&first, |k| k.solver == "roll").as_str(), "roll");
-    assert_eq!(catalog.choose(sf_crime::challenge::SLOT_PROBE, None, None).as_str(), "roll");
+    assert_eq!(catalog.choose(ol_crime::challenge::SLOT_PROBE, None, None).as_str(), "roll");
 }
 
 /// A damaged content file: the game starts with what can be read of it, and the report names the file.
@@ -767,11 +767,11 @@ fn a_mods_record_makes_one_more_object_breakable() {
 /// ids long enough not to be found by chance, from the base records and through the whole mod pipeline.
 #[test]
 fn the_games_texture_surfaces_are_known_words() {
-    use sf_controller::{SurfaceNames, SurfaceSheet, SurfaceTable, SurfaceTexture};
+    use ol_controller::{SurfaceNames, SurfaceSheet, SurfaceTable, SurfaceTexture};
     let check = |db: &RecordDb, label: &str| {
-        let arrows = db.iter::<sf_combat::projectile::ProjectileSpec>().flat_map(|(_, p)| p.impact.surfaces.keys().cloned());
-        let looks = db.iter::<sf_fx::SurfaceFx>().map(|(id, _)| id.as_str().to_owned());
-        let sounds = db.iter::<sf_audio::ImpactSounds>().map(|(id, _)| id.as_str().to_owned());
+        let arrows = db.iter::<ol_combat::projectile::ProjectileSpec>().flat_map(|(_, p)| p.impact.surfaces.keys().cloned());
+        let looks = db.iter::<ol_fx::SurfaceFx>().map(|(id, _)| id.as_str().to_owned());
+        let sounds = db.iter::<ol_audio::ImpactSounds>().map(|(id, _)| id.as_str().to_owned());
         let known: BTreeSet<String> = arrows.chain(looks).chain(sounds).collect();
         for (word, texture) in db.iter::<SurfaceTexture>() {
             assert!(known.contains(&texture.surface), "{label}: {word}: nothing knows {:?}", texture.surface);

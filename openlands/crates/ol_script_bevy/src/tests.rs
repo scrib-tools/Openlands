@@ -7,8 +7,8 @@ use std::time::Duration;
 use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use bevy_time::Time;
-use sf_diag_bevy::DiagCounters;
-use sf_script::{ContextConfig, FaultPolicy, Handle, ScriptRuntime, ScriptSource, StateValue, Status, storage_value};
+use ol_diag_bevy::DiagCounters;
+use ol_script::{ContextConfig, FaultPolicy, Handle, ScriptRuntime, ScriptSource, StateValue, Status, storage_value};
 
 use crate::{
     ActivationOutcome, Activated, PLAYER, Placed, ScriptDiagnostics, ScriptFact, ScriptPlacements, ScriptSlot, Scripts,
@@ -201,7 +201,7 @@ fn handlers_run_in_their_slots_and_timers_fire_with_world_access() {
     let scripts = app.world().resource::<Scripts>();
     assert_eq!(number(scripts, "alpha", "dings"), Some(1.0));
     assert_eq!(text(scripts, "alpha", "ding_record").as_deref(), Some("chest"));
-    // Counters for sf_diag.
+    // Counters for ol_diag.
     let counters = app.world().resource::<DiagCounters>();
     for name in ["script/update/ms", "script/input/ms", "script/ctx/alpha/ms", "script/ctx/alpha/calls"] {
         assert!(counters.id(name).is_some(), "{name}");

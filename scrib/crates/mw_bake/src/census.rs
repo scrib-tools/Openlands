@@ -19,8 +19,8 @@ use std::fmt;
 use glam::{Affine3A, Vec3};
 use mw_nif::NodeKind;
 use rayon::prelude::*;
-use sf_records::RecordDb;
-use sf_vfs::{Vfs, VfsPath};
+use ol_records::RecordDb;
+use ol_vfs::{Vfs, VfsPath};
 use tes3::esp::{Activator, Cell, Container, Race, RaceFlags, Static};
 
 use crate::collision::collision_of;
@@ -570,7 +570,7 @@ impl Census {
             .map(|r| format!("{} {:.2}/{:.2}", r.name, r.male, r.female))
             .collect();
         let note = format!(
-            "Measured by `bevyrrowind furniture-census`: meters above the floor, one sample per placement (XSCL applied). \
+            "Measured by `scrib furniture-census`: meters above the floor, one sample per placement (XSCL applied). \
              Race height factors (male/female, x the base skeleton): {}.",
             races.join(", ")
         );

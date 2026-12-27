@@ -4,7 +4,7 @@ use std::ops::Range;
 
 use aho_corasick::{AhoCorasick, MatchKind};
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
+use ol_records::RecordId;
 use thiserror::Error;
 
 /// Word-boundary policy (adapter data). A boundary is the text edge or a

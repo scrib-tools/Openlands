@@ -49,8 +49,8 @@ use bevy_transform::components::GlobalTransform;
 use bevy_ui::prelude::{BackgroundColor, BackgroundGradient, BorderColor, BorderGradient, BoxShadow, ImageNode, Outline, TextShadow};
 use bevy_ui::{CalculatedClip, ComputedNode, ComputedStackIndex, ComputedUiTargetCamera, UiGlobalTransform, UiScale};
 use bevy_window::WindowEvent;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_ui::page::{REDRAW_FRAMES, SETTLE_S, STICK_SPEED};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_ui::page::{REDRAW_FRAMES, SETTLE_S, STICK_SPEED};
 
 pub use pointer::{PageAim, PagePoint, PagePointer, view_ray};
 
@@ -224,7 +224,7 @@ pub enum PageSystems {
     Draw,
 }
 
-/// Pages in the world. Part of [`crate::SfUiPlugin`].
+/// Pages in the world. Part of [`crate::OlUiPlugin`].
 pub struct UiPagePlugin;
 
 impl Plugin for UiPagePlugin {

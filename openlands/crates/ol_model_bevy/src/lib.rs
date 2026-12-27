@@ -12,7 +12,7 @@
 //!   to a skeleton's joint entities by name.
 //!
 //! Spawning static models (materials, `VisibilityRange` per LOD) lives with
-//! streaming in `sf_world_bevy`.
+//! streaming in `ol_world_bevy`.
 
 mod loader;
 mod skinned;
@@ -40,11 +40,11 @@ use bevy_asset::AssetApp;
 /// Registers [`CookedModelAsset`] and its loader. Needs Bevy's `MeshPlugin`
 /// (part of `DefaultPlugins`). Register [`baked_source`] separately, before
 /// `AssetPlugin`, as with any asset source.
-pub struct SfModelPlugin;
+pub struct OlModelPlugin;
 
-impl Plugin for SfModelPlugin {
+impl Plugin for OlModelPlugin {
     fn build(&self, app: &mut App) {
-        let gate = app.world_mut().get_resource_or_init::<sf_arrivals_bevy::ArrivalGate>().clone();
+        let gate = app.world_mut().get_resource_or_init::<ol_arrivals_bevy::ArrivalGate>().clone();
         app.init_asset::<CookedModelAsset>()
             .register_asset_loader(SfMeshLoader { gate })
             .add_systems(PostUpdate, sync_morph_weights);

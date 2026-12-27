@@ -49,5 +49,5 @@ pub use rig::{HumanRig, JointMap, RigError, TWIST_JOINT, TwistedRig, rig};
 pub use settings::*;
 
 /// A person: weights of shapes and mixes by name. The type a character's recipe already carries, so a save survives a new model.
-/// A name that comes twice counts once, with its last weight ([`ShapeWeights::get`](sf_character::ShapeWeights::get)).
-pub use sf_character::ShapeWeights as HumanShape;
+/// A name that comes twice counts once, with its last weight ([`ShapeWeights::get`](ol_character::ShapeWeights::get)).
+pub use ol_character::ShapeWeights as HumanShape;

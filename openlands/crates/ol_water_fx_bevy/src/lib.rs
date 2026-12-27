@@ -1,6 +1,6 @@
 //! The spray of falling water (`water-river-flow.md` RF-6): droplets torn off the sheet and thrown up where it lands, and the mist
 //! that stands over the foot and goes with the wind. GPU particles ([`bevy_hanabi`]); the numbers come from
-//! [`sf_water::network::spray`].
+//! [`ol_water::network::spray`].
 //!
 //! The host spawns one [`FallSpray`] for each sheet, at the middle of its foot and turned by [`facing`]. Near the camera it gets its
 //! two effects as children, out of reach they go. Presentation only.
@@ -31,11 +31,11 @@ use bevy_hanabi::{EffectAsset, EffectMaterial, EffectProperties, EffectSpawner, 
 use bevy_light::{AmbientLight, GlobalAmbientLight};
 use bevy_math::{DVec2, DVec3, Quat, Vec3, Vec4};
 use bevy_transform::components::{GlobalTransform, Transform};
-use sf_fx_bevy::ParticlesPlugin;
-use sf_render_order_bevy::{DrawBand, LightItem, RenderOrderPlugin, SkyIrradiance, TranslucentFog, light_of, light_pairs, view_ambient};
-use sf_water::network::spray::{Spray, nearest, share_of_cap};
-use sf_water::waterline::Drive;
-use sf_water_bevy::{WaterCamera, WaterMedium, WaterMediumSettings, WaterQuality, WaterWind};
+use ol_fx_bevy::ParticlesPlugin;
+use ol_render_order_bevy::{DrawBand, LightItem, RenderOrderPlugin, SkyIrradiance, TranslucentFog, light_of, light_pairs, view_ambient};
+use ol_water::network::spray::{Spray, nearest, share_of_cap};
+use ol_water::waterline::Drive;
+use ol_water_bevy::{WaterCamera, WaterMedium, WaterMediumSettings, WaterQuality, WaterWind};
 
 use effects::{CAPACITY, Kind, Look};
 pub use below::*;

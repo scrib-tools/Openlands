@@ -7,7 +7,7 @@ use bevy_input::gamepad::{Gamepad, GamepadButton};
 use bevy_input::keyboard::KeyboardInput;
 use bevy_input::mouse::{MouseButtonInput, MouseMotion, MouseWheel};
 use bevy_input_focus::InputFocusVisible;
-pub use sf_ui::{Device, Glyph, PadFamily};
+pub use ol_ui::{Device, Glyph, PadFamily};
 
 use crate::actions::{UiAction, UiKeymap};
 
@@ -104,7 +104,7 @@ pub(crate) fn track_input_mode(
 }
 
 /// Glyph of the first input bound to `action` on `device`, for the pad
-/// family (labels and icon ids from `sf_ui::glyph`; icon atlases per family
+/// family (labels and icon ids from `ol_ui::glyph`; icon atlases per family
 /// come with the widget kit, U3). `None` when nothing on that device is bound.
 pub fn glyph(
     keymap: &UiKeymap,
@@ -131,7 +131,7 @@ pub(crate) fn read_key_names(opened: Query<(), Added<bevy_window::RawHandleWrapp
     let layout = value("Keyboard Layout\\Substitutes", &first).unwrap_or(first);
     if let Ok(id) = u32::from_str_radix(&layout, 16) {
         #[allow(clippy::cast_possible_truncation)] // the low word is the language
-        let names = sf_ui::KeyNames::for_windows_layout(id as u16);
+        let names = ol_ui::KeyNames::for_windows_layout(id as u16);
         keymap.bypass_change_detection().0.key_names = names;
     }
 }

@@ -8,7 +8,7 @@ use std::sync::{Condvar, Mutex, PoisonError};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use sf_tunables::{AnyDef, Def, Lifetime, Source, def};
+use ol_tunables::{AnyDef, Def, Lifetime, Source, def};
 
 /// `bake.chains_at_once`: how many chains a host lets [`run_chains`] run at once. No product and no key depends on it.
 pub const CHAINS_AT_ONCE: Def<u32> = def!(count "bake.chains_at_once" = 4)

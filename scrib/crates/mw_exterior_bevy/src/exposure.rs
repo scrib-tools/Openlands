@@ -1,17 +1,17 @@
-//! Eye adaptation in the game (exposure-tonemap.md "Exposure", `sf_sky_bevy::exposure`): the metering pass, so
+//! Eye adaptation in the game (exposure-tonemap.md "Exposure", `ol_sky_bevy::exposure`): the metering pass, so
 //! `exposure.mode` `auto` adapts; `schedule` for runs that measure or compare, whose image must not depend on what
 //! was on screen before; and the cuts only the game knows of. Doors state the camera's place (`mw_doors_bevy`).
 
 use bevy::post_process::auto_exposure::AutoExposurePlugin;
 use bevy::prelude::*;
 use mw_environment_bevy::shadow_tunables::set_layer;
-use sf_app_bevy::AppPhase;
-use sf_app_bevy::bevy_state::prelude::OnEnter;
-use sf_save_bevy::LoadDone;
-use sf_sky_bevy::sf_sky::exposure::MODE;
-use sf_sky_bevy::sf_sky::ExposureMode;
-use sf_sky_bevy::{ExposureCut, SkySystems};
-use sf_tunables_bevy::{SetBy, Tunables};
+use ol_app_bevy::AppPhase;
+use ol_app_bevy::bevy_state::prelude::OnEnter;
+use ol_save_bevy::LoadDone;
+use ol_sky_bevy::ol_sky::exposure::MODE;
+use ol_sky_bevy::ol_sky::ExposureMode;
+use ol_sky_bevy::{ExposureCut, SkySystems};
+use ol_tunables_bevy::{SetBy, Tunables};
 
 /// After `SkyPlugin`, which registers the tunables. `measured`: a benchmark or a screenshot run.
 pub fn add(app: &mut App, measured: bool) {

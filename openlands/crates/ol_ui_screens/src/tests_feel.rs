@@ -1,9 +1,9 @@
 //! What every screen plays (`feel.rs`): one cue for one thing done, in every way of doing it, and the way in.
 
 use bevy_ecs::message::Messages;
-use sf_records::RecordId;
-use sf_ui::motion::{FeelDef, FeelTable, Motion};
-use sf_ui_bevy::motion::{UiCue, UiFeel, UiMotion};
+use ol_records::RecordId;
+use ol_ui::motion::{FeelDef, FeelTable, Motion};
+use ol_ui_bevy::motion::{UiCue, UiFeel, UiMotion};
 
 use super::*;
 use crate::{ListGroup, ListRow, ListScreen, ListScreenModel, ListScreenParts, ScreenBody};

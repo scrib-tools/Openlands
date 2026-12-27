@@ -29,7 +29,7 @@ kotaku.com, so nothing is claimed from them.
 | Which events, when | code | code | code | **a record** |
 
 ## Reuse check
-- **Kept:** `BarkCue`, `BarkQueue`, `BarkUrgency` (`sf_rpg/src/barks`), the rules that pick the words, `bark.attack` and `bark.flee` (sent by `sf_ai_bevy` combat and flight).
+- **Kept:** `BarkCue`, `BarkQueue`, `BarkUrgency` (`ol_rpg/src/barks`), the rules that pick the words, `bark.attack` and `bark.flee` (sent by `ol_ai_bevy` combat and flight).
 - **Read, not doubled:** `AiAwareness` (bands), `AiHostilities`, `AiFightsOnSight`, `AiDamaged`, `CombatantDied`.
 - **Missing:** the events above; a wall between speaker and listener in the queue; an engine host of the queue (today only Morrowind's, `mw_rpg_bevy/src/dialogue/barks.rs`); words over a head.
 - No crate and no Bevy part does this.
@@ -39,7 +39,7 @@ kotaku.com, so nothing is claimed from them.
 `docs/reviews/sheet-call-outs-2026-12-25.html`, answered 2026-12-25 from 18:00: **C (talkative)**; lines without a voice as subtitles: **yes**. The numbers are data, so every option is the same code.
 
 ## Design
-**The record** `sf.ai.callout` (`sf_ai::callout::CalloutDef`): `on`, `say` (a concept; the rules pick the words), `urgency`, `after_s` (the state must last this long), `again_s` (the
+**The record** `sf.ai.callout` (`ol_ai::callout::CalloutDef`): `on`, `say` (a concept; the rules pick the words), `urgency`, `after_s` (the state must last this long), `again_s` (the
 same person, the same call-out), `chance`, `below` (Hurt: said when health falls through this share), `within_m` (FriendDown).
 
 | `on` | When |
@@ -54,16 +54,16 @@ same person, the same call-out), `chance`, `below` (Hurt: said when health falls
 
 First sight has none: `bark.attack` is that. Only who is hostile, or would fight on sight, speaks: a passer-by who glances at the player is silent.
 
-**The rule** (`sf_ai/src/callout.rs`, no Bevy): `Watch` follows one person's band and says which call-out is due. **The system** (`sf_ai_bevy/src/callouts.rs`) feeds it on the fixed tick and
+**The rule** (`ol_ai/src/callout.rs`, no Bevy): `Watch` follows one person's band and says which call-out is due. **The system** (`ol_ai_bevy/src/callouts.rs`) feeds it on the fixed tick and
 sends `BarkCue`s, chance from actor, record and tick, never a global die. Presentation of the game's state: nothing reads it back, nothing is saved. Off: the systems do not run.
 
 **The wall:** the queue asks its host `BarkHost::muffled`; a muffled speaker is heard to `barks.range_m` × `barks.occluded_mul`. Default of the method: not muffled, so Morrowind's lines stay as they are until its host answers.
 
 ## Slices
 1. The record, the rule, the system, the switch; headless.
-2. **Built.** The wall in the queue: `BarkHost::muffled`, `barks.occluded_mul` (0.5; Morrowind's base mod says 1 until it was heard). `BarkSettings` and `bind_barks` are every game's (`sf_ui_screens::talk_host`).
-3. **Built.** Words over a head: `sf_ui_bevy::over_heads` (`WordsOverHead`, styled as `#sf-words-over-head`, no clock of its own; the nodes are made in `Update`, else the sheet meets a node
-   it has not read). The sample's host `sf_sample/src/shouts.rs` stamps each cue with its own tick, hears from head to head, shows a line as long as one reads it (`LinePacing`) and forgets all on a load.
+2. **Built.** The wall in the queue: `BarkHost::muffled`, `barks.occluded_mul` (0.5; Morrowind's base mod says 1 until it was heard). `BarkSettings` and `bind_barks` are every game's (`ol_ui_screens::talk_host`).
+3. **Built.** Words over a head: `ol_ui_bevy::over_heads` (`WordsOverHead`, styled as `#sf-words-over-head`, no clock of its own; the nodes are made in `Update`, else the sheet meets a node
+   it has not read). The sample's host `ol_sample/src/shouts.rs` stamps each cue with its own tick, hears from head to head, shows a line as long as one reads it (`LinePacing`) and forgets all on a load.
    `records/callouts.ron`: option C, as in Morrowind below, plus an own word for a bad wound (`below`), more urgent than the cry at any blow; `FoeDown`, not in the option, at `chance: 0.0`. A record that no rule answers stops the start. `barks.speaker_gap_s` is 2 there: a search lasts a few seconds, and at 4 the one who
    lost you could not say it found you. Another body of the same one (a load) starts a new watch. Level `callouts`.
 4. **Built.** Morrowind. The kind is registered and read with the other rows of what a fighter does by its record (`register_concern_kinds`, `load_concern_feeds`), so every host that
@@ -72,7 +72,7 @@ sends `BarkCue`s, chance from actor, record and tick, never a global die. Presen
 
 ## Open
 A cry at any blow (`Hurt` without `below`) silences the more urgent word for a bad wound, a friend's fall or a find for `barks.speaker_gap_s`: the queue's gap and a line being
-said do not look at the urgency (`BarkQueue::gates`, `sf_rpg/src/barks/mod.rs`). Seen in the sample on 2026-12-25, where "Ow!" left "That hurt badly!" out. Wanted: a more urgent cue cuts its own
+said do not look at the urgency (`BarkQueue::gates`, `ol_rpg/src/barks/mod.rs`). Seen in the sample on 2026-12-25, where "Ow!" left "That hurt badly!" out. Wanted: a more urgent cue cuts its own
 speaker's lesser line. It changes every bark of every game, so it needs its own slice and tests.
 
 ## Not in it

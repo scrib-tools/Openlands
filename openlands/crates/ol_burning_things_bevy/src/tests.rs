@@ -5,17 +5,17 @@ use std::time::Duration;
 
 use bevy_ecs::system::RunSystemOnce;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
-use sf_controller::{GroundHit, GroundProbe, ProbeQuery};
-use sf_effects::{Tag, WorldRules};
-use sf_effects_bevy::EffectIndex;
-use sf_interaction::data::{ObjectFacts, Vocabulary};
-use sf_interaction::{Frame, HostEffects, Tick};
-use sf_interaction_bevy::{Destructibles, IndexChange, InteractionData, InteractionPlugin, Resolved, rebuild_interaction_data};
-use sf_reactions_bevy::{SfReactionsPlugin, StartOver};
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_world::WorldspaceId;
-use sf_world_bevy::{ActiveWorldspace, WorldspaceRegistry, to_grid};
+use ol_controller::{GroundHit, GroundProbe, ProbeQuery};
+use ol_effects::{Tag, WorldRules};
+use ol_effects_bevy::EffectIndex;
+use ol_interaction::data::{ObjectFacts, Vocabulary};
+use ol_interaction::{Frame, HostEffects, Tick};
+use ol_interaction_bevy::{Destructibles, IndexChange, InteractionData, InteractionPlugin, Resolved, rebuild_interaction_data};
+use ol_reactions_bevy::{OlReactionsPlugin, StartOver};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_world::WorldspaceId;
+use ol_world_bevy::{ActiveWorldspace, WorldspaceRegistry, to_grid};
 
 use super::*;
 
@@ -62,14 +62,14 @@ struct Seen {
 
 fn app(on: bool) -> App {
     let mut db = RecordDb::new();
-    sf_effects::register_kinds(&mut db).unwrap();
-    sf_interaction::data::register_kinds(&mut db).unwrap();
+    ol_effects::register_kinds(&mut db).unwrap();
+    ol_interaction::data::register_kinds(&mut db).unwrap();
     let source = db.add_source("test", &[]);
     assert_eq!(apply_record_file(&mut db, source, CONTENT, RecordFormat::Ron).unwrap().errors, []);
     let (rules, issues) = WorldRules::build(&db, |_| true);
     assert_eq!(issues, []);
     let mut app = App::new();
-    app.add_plugins((TimePlugin, TunablesPlugin, InteractionPlugin, SfReactionsPlugin::<Yard>::default(), BurningThingsPlugin))
+    app.add_plugins((TimePlugin, TunablesPlugin, InteractionPlugin, OlReactionsPlugin::<Yard>::default(), BurningThingsPlugin))
         .init_resource::<Yard>()
         .init_resource::<EffectIndex>()
         .init_resource::<Seen>()
@@ -83,7 +83,7 @@ fn app(on: bool) -> App {
         });
     let mut vocabulary = Vocabulary::default();
     vocabulary.materials.extend(["reed".to_owned(), "iron".to_owned()]);
-    vocabulary.add_verb("snuff", sf_interaction::data::VerbData { label: "Snuff".into(), ..Default::default() });
+    vocabulary.add_verb("snuff", ol_interaction::data::VerbData { label: "Snuff".into(), ..Default::default() });
     rebuild_interaction_data(app.world_mut(), &db, &vocabulary);
     app.update();
     switch(&mut app, on);
@@ -123,7 +123,7 @@ fn used(app: &mut App, target: PlacementId, meets: &str) {
     app.world_mut().write_message(OutcomeRequested {
         tick: Tick::default(),
         user: None,
-        actor: sf_script_bevy::sf_script::Handle(9),
+        actor: ol_script_bevy::ol_script::Handle(9),
         by_hand: true,
         target,
         verb: TagId::of("touch"),

@@ -2,7 +2,7 @@
 //! vendored `bevy_pbr` patch "N1" (`AmbientLightSpecular`): the flat ambient this crate drives
 //! (the night floor) lights the diffuse lobe only when the view's ambient flag bit is set. The
 //! real modules are linked by `wesl` as Bevy's shader cache does (`bevy_shader`
-//! `shader_cache.rs`) and validated by naga; the resolver follows `sf_surface_bevy`'s
+//! `shader_cache.rs`) and validated by naga; the resolver follows `ol_surface_bevy`'s
 //! `shader_tests.rs`. The bit is a view uniform, not a shader def: one pipeline serves both
 //! states, so each def set is compiled once and the gate checked in the linked source.
 //! Patch "N2" (`AtmosphereSettings::airglow`, the night sky glow this crate drives): the
@@ -52,7 +52,7 @@ impl wesl::Resolver for Files {
             return Ok(Cow::Borrowed(CONSTANTS));
         }
         // This crate's own shaders (embedded assets at run time).
-        let mut file = if package == "sf_sky_bevy" {
+        let mut file = if package == "ol_sky_bevy" {
             PathBuf::from(CRATE).join("src/shaders")
         } else if matches!(package, "bevy_pbr" | "bevy_render" | "bevy_core_pipeline" | "bevy_anti_alias" | "bevy_post_process" | "bevy_solari") {
             vendor(package)
@@ -151,7 +151,7 @@ fn taa_rescales_its_tonemapped_history_by_the_exposure_ratio() {
 /// The sun's glare over silhouettes (`sun_glare.rs`): both entry points link and validate.
 #[test]
 fn the_sun_glare_shader_compiles() {
-    let wgsl = compile("sf_sky_bevy::sun_glare", &[]).unwrap_or_else(|e| panic!("{e}"));
+    let wgsl = compile("ol_sky_bevy::sun_glare", &[]).unwrap_or_else(|e| panic!("{e}"));
     assert!(wgsl.contains("fn measure") && wgsl.contains("fn sun_glare"));
 }
 
@@ -371,7 +371,7 @@ fn atmosphere_uniform_layout_matches_between_rust_and_wgsl() {
 /// NS-3: the night pass (stars, moons with their opacity and texture blend, glare) links and validates.
 #[test]
 fn night_sky_shader_compiles() {
-    let wgsl = compile("sf_sky_bevy::night", &[]).unwrap_or_else(|e| panic!("{e}"));
+    let wgsl = compile("ol_sky_bevy::night", &[]).unwrap_or_else(|e| panic!("{e}"));
     assert!(wgsl.contains("texture_blend") && wgsl.contains("alpha"));
 }
 
@@ -381,7 +381,7 @@ fn night_sky_shader_compiles() {
 #[test]
 fn night_sky_glow_compiles_and_the_uniform_layout_matches() {
     use bevy_render::render_resource::ShaderType;
-    let wgsl = compile("sf_sky_bevy::night", &[]).unwrap_or_else(|e| panic!("{e}"));
+    let wgsl = compile("ol_sky_bevy::night", &[]).unwrap_or_else(|e| panic!("{e}"));
     assert!(wgsl.contains("glow_falloff") && wgsl.contains("textureNumLevels"), "the glow and its hue are in the linked shader");
     let module = naga::front::wgsl::parse_str(&wgsl).expect("parses");
     let (handle, _) = module

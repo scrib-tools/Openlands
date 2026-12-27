@@ -3,7 +3,7 @@
 # LICENSE beside this file). Scrib change, manifest only:
 # the Bevy pins `=0.20.0` widened to `0.20` so the workspace can take Bevy 0.20.1 (UP-1, 2026-11-30), and the
 # workspace-inherited fields written out. Sources untouched. Drop when the fork's own manifest allows 0.20.1
-# (bevyrrowind/vendor/README.md).
+# (scrib/vendor/README.md).
 [package]
 name = "delirium"
 version = "0.9.3"

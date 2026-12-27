@@ -1,5 +1,5 @@
 //! What an item does by itself (rpg.md "Meters"): the record `sf.effects.item`, whose id is the item's, names the item's meters
-//! (`sf_rpg::meter`) and the moments that move them. The moments are those of magic's triggers ([`When`]), no second kind.
+//! (`ol_rpg::meter`) and the moments that move them. The moments are those of magic's triggers ([`When`]), no second kind.
 //!
 //! A host says which moments it answers ([`ItemTables::build`] refuses the rest by name) and calls [`ItemTables::happened`] or
 //! [`ItemTables::ticked`] for a stack somebody wears or holds. What a meter comes to is a number the host asks for by name.
@@ -9,9 +9,9 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError, RecordId};
-use sf_rpg::meter::{self, MeterChange, MeterData};
-use sf_rpg::{Attrs, InventoryError, Loadout, StackId};
+use ol_records::{RecordDb, RecordError, RecordId};
+use ol_rpg::meter::{self, MeterChange, MeterData};
+use ol_rpg::{Attrs, InventoryError, Loadout, StackId};
 
 use crate::data::{MagicIssue, issue};
 use crate::step::ticks_for;

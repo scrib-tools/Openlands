@@ -1,10 +1,10 @@
 //! Where a navmesh ring load's time goes (nav.md "Streaming"; the 2026-12-06 walk stutter, ledger nav): the humanoid `nav.tiles`
-//! within 256 m of Balmora's street tile (-16, 9), read from the last bake as `sf_nav_bevy`'s
+//! within 256 m of Balmora's street tile (-16, 9), read from the last bake as `ol_nav_bevy`'s
 //! residency does (store read and `BakedTile::decode` on the IO pool, `RecastBackend::add_tile` on
 //! the main thread in the scheduler's activate budget), each part timed per tile,
 //! nearest first, into one backend (so `add_tile` links neighbours as in the game). Then every
 //! tile removed. Prints totals, means and the worst tile per part; asserts nothing on time.
-//! Uses the default bake cache (or `SF_SCENE_CACHE=<dir>`); `MORROWIND_DIR` or the detected install.
+//! Uses the default bake cache (or `OL_SCENE_CACHE=<dir>`); `MORROWIND_DIR` or the detected install.
 //!
 //! `cargo test -p mw_bake --test it nav_ring_load_real_install:: -- --ignored --nocapture`
 #![allow(clippy::cast_precision_loss, clippy::cast_possible_truncation, reason = "a few hundred tiles, printed")]
@@ -13,10 +13,10 @@ use std::time::{Duration, Instant};
 
 use mw_bake::nav::{HUMANOID, REGION, base_classes};
 use mw_install::MorrowindInstall;
-use sf_bake::Store;
-use sf_nav::{BakedTile, NavBackend, TileKey};
-use sf_nav_bake::{TILES, tile_subject};
-use sf_nav_recast::{RecastBackend, RecastConfig};
+use ol_bake::Store;
+use ol_nav::{BakedTile, NavBackend, TileKey};
+use ol_nav_bake::{TILES, tile_subject};
+use ol_nav_recast::{RecastBackend, RecastConfig};
 
 const CENTRE: (i32, i32) = (-16, 9);
 const RADIUS_M: f32 = 256.0;
@@ -47,7 +47,7 @@ impl Part {
 fn nav_ring_load_cost_around_balmora() {
     let explicit = std::env::var_os("MORROWIND_DIR").map(std::path::PathBuf::from);
     let (install, _) = MorrowindInstall::detect(explicit.as_deref()).expect("Morrowind install");
-    let root = std::env::var_os("SF_SCENE_CACHE")
+    let root = std::env::var_os("OL_SCENE_CACHE")
         .map_or_else(|| mw_bake::default_cache_root().expect("cache root"), std::path::PathBuf::from);
     let store = Store::open(&root).expect("store");
     let manifest = store.load_manifest(&mw_bake::profile_name(&install)).expect("manifest");

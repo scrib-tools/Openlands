@@ -64,19 +64,19 @@ use mw_effects::{IngredientUse, ingredient_chance, map_ingredient, map_potion};
 use mw_game_core::player::PlayerCharacter;
 use mw_stats::attr;
 use mw_game_core::player::HOST_KEY;
-use sf_effects_bevy::EffectCommand;
-use sf_effects_bevy::sf_effects::RollSeed;
-use sf_records::RecordId;
-use sf_rpg::{Holder, PlayerId, StackId};
-use sf_stats_bevy::{StatTick, Stats};
-use sf_stats_bevy::sf_stats::StatOwner;
-use sf_tunables_bevy::rest::when;
-use sf_ui_screens::{InventoryEvent, InventoryIntent, InventoryOutcome, InventoryScreen, ScreenSystems};
+use ol_effects_bevy::EffectCommand;
+use ol_effects_bevy::ol_effects::RollSeed;
+use ol_records::RecordId;
+use ol_rpg::{Holder, PlayerId, StackId};
+use ol_stats_bevy::{StatTick, Stats};
+use ol_stats_bevy::ol_stats::StatOwner;
+use ol_tunables_bevy::rest::when;
+use ol_ui_screens::{InventoryEvent, InventoryIntent, InventoryOutcome, InventoryScreen, ScreenSystems};
 use mw_actors_bevy::held::EquippedHeld;
 use mw_game_core::player::PlayerAvatar;
-use sf_character_bevy::{Character, CharacterSystems};
+use ol_character_bevy::{Character, CharacterSystems};
 use mw_rpg::{MwEquipRules, MwSlot};
-use sf_rpg::Loadout;
+use ol_rpg::Loadout;
 use tes3::esp::{Alchemy, Apparatus, Book, Ingredient, RepairItem};
 
 use crate::alchemy::{AlchemyDoor, AlchemyOpen};
@@ -185,14 +185,14 @@ pub fn request_item_use(
 
 /// What the game says of an ingredient that did nothing: its own `sNotifyMessage50` with the ingredient's name in it.
 #[must_use]
-pub fn fizzle_text(db: &sf_records::RecordDb, item: &RecordId) -> String {
+pub fn fizzle_text(db: &ol_records::RecordDb, item: &RecordId) -> String {
     let name = db.get::<Ingredient>(item).map_or_else(|| item.as_str().to_owned(), |i| i.name.clone());
     crate::dialogue::gmst_text(db, "sNotifyMessage50", "%s has no effect on you.").replace("%s", &name)
 }
 
 /// A meal with no effect: the game's notification, over the open inventory (toasts sit above every screen).
 #[allow(clippy::needless_pass_by_value)] // system parameters
-pub fn show_fizzle_message(mut fizzled: MessageReader<IngredientFizzled>, records: Res<ItemRecords>, toasts: Option<ResMut<sf_ui_bevy::Toasts>>) {
+pub fn show_fizzle_message(mut fizzled: MessageReader<IngredientFizzled>, records: Res<ItemRecords>, toasts: Option<ResMut<ol_ui_bevy::Toasts>>) {
     let Some(mut toasts) = toasts else {
         fizzled.clear();
         return;
@@ -388,22 +388,22 @@ fn eater_chance(stats: &MwStats, sheet: &Stats) -> f32 {
 /// The draw 0 to 99 of an ingredient (`Misc::Rng::roll0to99`) from the game's own seeded rolls.
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "a roll in [0, 1) times 100")]
 fn eat_roll(seed: RollSeed) -> u32 {
-    ((sf_effects_bevy::sf_effects::roll(seed, 0, 0) * 100.0) as u32).min(99)
+    ((ol_effects_bevy::ol_effects::roll(seed, 0, 0) * 100.0) as u32).min(99)
 }
 
 /// The slot the player picked for the request.
-fn picked(request: &UseItemRequest) -> Option<sf_rpg::SlotId> {
+fn picked(request: &UseItemRequest) -> Option<ol_rpg::SlotId> {
     request.slot.as_ref().and_then(|s| mw_rpg::slot_table().id(s.as_str()))
 }
 
 /// Where the request's stack is worn, so a use takes it off: the picked slot only when one was picked.
-fn worn_at(loadout: &Loadout, request: &UseItemRequest) -> Option<sf_rpg::SlotId> {
+fn worn_at(loadout: &Loadout, request: &UseItemRequest) -> Option<ol_rpg::SlotId> {
     let picked = picked(request);
     loadout.equipped().find(|(at, s)| *s == request.stack && picked.is_none_or(|p| p == *at)).map(|(slot, _)| slot)
 }
 
 /// Equips the request's stack, or takes it off when it is equipped. `Ok(true)`: now equipped.
-fn toggle_equip(rules: &MwEquipRules, loadout: &mut Loadout, request: &UseItemRequest) -> Result<bool, sf_rpg::InventoryError> {
+fn toggle_equip(rules: &MwEquipRules, loadout: &mut Loadout, request: &UseItemRequest) -> Result<bool, ol_rpg::InventoryError> {
     if let Some(slot) = worn_at(loadout, request) {
         loadout.unequip(slot);
         return Ok(false);

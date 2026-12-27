@@ -4,9 +4,9 @@ use bevy_math::{Vec2, Vec3};
 
 use crate::trample::{pressed, push, tilt};
 
-/// `sf_surface::trail::PRESS_FLOOR` (`layer.wesl` `TRAIL_PRESS_FLOOR`).
+/// `ol_surface::trail::PRESS_FLOOR` (`layer.wesl` `TRAIL_PRESS_FLOOR`).
 const FLOOR: f32 = 1.0 / 256.0;
-/// `sf_surface::trail::RING_TEXEL_M`: the forward differences' step.
+/// `ol_surface::trail::RING_TEXEL_M`: the forward differences' step.
 const TEXEL_M: f32 = 1.0 / 16.0;
 
 fn close(a: Vec3, b: Vec3) -> bool {
@@ -48,7 +48,7 @@ fn full_press_tilts_the_plant_about_its_root() {
 }
 
 /// The push runs away from a press peak: the ring's forward differences one texel away, read at a root near a
-/// foot's press (`sf_surface::trail::press_profile`-like cone), point down the gradient; on a flat press (under a
+/// foot's press (`ol_surface::trail::press_profile`-like cone), point down the gradient; on a flat press (under a
 /// body) the plant falls its own way, by its wind phase; the press is capped at 1.
 #[test]
 #[allow(clippy::float_cmp)]

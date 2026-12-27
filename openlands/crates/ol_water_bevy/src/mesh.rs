@@ -20,19 +20,19 @@ use crate::ClipmapSettings;
 /// valid and render as still water.
 pub const ATTRIBUTE_WATER_FLOW: MeshVertexAttribute = MeshVertexAttribute::new("Water_Flow", 0x5F57_A7E2_F10F_0001, VertexFormat::Float32x2);
 
-/// A river's own share of the surface per vertex (water-bodies.md FL-4, `sf_water::joins`): 1 = the
+/// A river's own share of the surface per vertex (water-bodies.md FL-4, `ol_water::joins`): 1 = the
 /// river's water, 0 = the water it joins (lake, sea, main river) shows instead. The water draw thins
 /// the ribbon out by it over the join's mixing zone, as dithered coverage (the draw is opaque and
 /// writes depth, so nothing blends by alpha; UE's `DitherTemporalAA` fade, in place of its
 /// river-to-lake transition materials). The flow is expected to be scaled by the same value already
-/// (`sf_water::joins` does it, so the mesh and the water query agree). Meshes without it draw whole.
+/// (`ol_water::joins` does it, so the mesh and the water query agree). Meshes without it draw whole.
 pub const ATTRIBUTE_WATER_RIVERNESS: MeshVertexAttribute = MeshVertexAttribute::new("Water_Riverness", 0x5F57_A7E2_F10F_0002, VertexFormat::Float32);
 
-/// A falling sheet's water per vertex ([`crate::WaterMeshSurface::falling`]; `sf_water::FallSheet::fall`): metres along the lip,
+/// A falling sheet's water per vertex ([`crate::WaterMeshSurface::falling`]; `ol_water::FallSheet::fall`): metres along the lip,
 /// seconds since the lip, metres since the lip, metres left to the foot.
 pub const ATTRIBUTE_WATER_FALL: MeshVertexAttribute = MeshVertexAttribute::new("Water_Fall", 0x5F57_A7E2_F10F_0003, VertexFormat::Float32x4);
 
-/// The sheet itself per vertex (`sf_water::FallSheet::sheet`): flow per metre of width m²/s, speed m/s, metres from its nearer
+/// The sheet itself per vertex (`ol_water::FallSheet::sheet`): flow per metre of width m²/s, speed m/s, metres from its nearer
 /// side, 1 = it slides on rock.
 pub const ATTRIBUTE_WATER_SHEET: MeshVertexAttribute = MeshVertexAttribute::new("Water_Sheet", 0x5F57_A7E2_F10F_0004, VertexFormat::Float32x4);
 

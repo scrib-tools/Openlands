@@ -5,11 +5,11 @@ use std::time::Duration;
 use bevy_app::{App, FixedUpdate};
 use bevy_math::Vec3;
 use bevy_time::Time;
-use sf_controller::{GroundHit, GroundProbe, LocomotionIntent, ProbeQuery, SurfaceId};
-use sf_controller_bevy::{MoveIntent, Mover, MoverParams, SfControllerPlugin};
-use sf_coords::WorldPos;
-use sf_tunables::{SetBy, Value};
-use sf_tunables_bevy::Tunables;
+use ol_controller::{GroundHit, GroundProbe, LocomotionIntent, ProbeQuery, SurfaceId};
+use ol_controller_bevy::{MoveIntent, Mover, MoverParams, OlControllerPlugin};
+use ol_coords::WorldPos;
+use ol_tunables::{SetBy, Value};
+use ol_tunables_bevy::Tunables;
 
 use super::*;
 
@@ -32,7 +32,7 @@ struct Lost(Vec<LostBalance>);
 
 fn app(on: bool) -> (App, Entity) {
     let mut app = App::new();
-    app.init_resource::<Tunables>().init_resource::<Time>().init_resource::<Lost>().insert_resource(Floor).add_plugins(SfControllerPlugin::<Floor>::default());
+    app.init_resource::<Tunables>().init_resource::<Time>().init_resource::<Lost>().insert_resource(Floor).add_plugins(OlControllerPlugin::<Floor>::default());
     add(&mut app);
     app.add_systems(FixedUpdate, (|mut r: MessageReader<LostBalance>, mut l: ResMut<Lost>| l.0.extend(r.read().copied())).after(ControllerSystems::Step));
     let mut t = app.world_mut().resource_mut::<Tunables>();

@@ -3,7 +3,7 @@
 //! of [`crate::WindState`] (saved), a [`crate::WindFrame`] takes them on top.
 
 use glam::{Vec3, Vec4};
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 use crate::field;
 use crate::frame::WindShelterGpu;

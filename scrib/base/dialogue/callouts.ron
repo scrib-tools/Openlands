@@ -1,4 +1,4 @@
-// What people say in a fight and on a search where Morrowind has no voice for it (superfargoth call-outs.md): subtitles without a voice
+// What people say in a fight and on a search where Morrowind has no voice for it (openlands call-outs.md): subtitles without a voice
 // (owner, 2026-12-25). When is said in `records/callouts.ron`, which concept is its `say`. One more line is one more rule and its label; one of
 // the rules that fit is drawn. Creatures say nothing here. The lines are our own writing. The switch: `ai.callouts.enabled`.
 (

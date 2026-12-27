@@ -4,8 +4,8 @@
 //! - **The leader** ([`Leaders`]): the player's body ([`crate::directive_drive::Routines::player`]) in the active worldspace, else an [`AiActor`] with one. Away, or in
 //!   another worldspace: the follower stands where it is and goes on once the leader is back (through a load door
 //!   the game may bring it along).
-//! - **The walk**: [`sf_ai::follow`] picks the pace and the speed from the distance; the corridor aims at the leader and
-//!   aims again only once they moved on ([`sf_ai::follow::FollowTuning::reaims`]), walking on meanwhile. A leader off
+//! - **The walk**: [`ol_ai::follow`] picks the pace and the speed from the distance; the corridor aims at the leader and
+//!   aims again only once they moved on ([`ol_ai::follow::FollowTuning::reaims`]), walking on meanwhile. A leader off
 //!   the navmesh (jumping, on a table, swimming) keeps the last aim; a walk without a path tries again after
 //!   `ai.travel.retry_s`. The routine is paused as under a `GoTo`; a reaction, a talk or a greeting has the body
 //!   first, and the walk starts again from where it hands back.
@@ -28,19 +28,19 @@ use std::collections::BTreeMap;
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
 use bevy_math::Vec3;
-use sf_ai::follow::{EscortTuning, FollowPace, FollowTuning, follow_speed, follow_step};
-use sf_ai::{DirectiveId, yaw_toward};
-use sf_ai_bevy::body::{AiBody, loco};
-use sf_ai_bevy::{AiActor, AiEscortSettings, AiFollowSettings, AiWalks, clear_corridor_goal};
-use sf_controller::{Gait, LocomotionIntent, Locomotion, MoverParams, wrap_angle};
-use sf_controller_bevy::{Avoider, Dormant, Held, MoveIntent, MoverMode};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_interaction_bevy::sf_interaction::performer::Channel;
-use sf_nav::DEFAULT_EXTENT;
-use sf_physics_bevy::body_block::BodySpace;
-use sf_nav_bevy::{NavCorridor, NavMeshes, NavQueries};
-use sf_world::{Location, WorldspaceId};
+use ol_ai::follow::{EscortTuning, FollowPace, FollowTuning, follow_speed, follow_step};
+use ol_ai::{DirectiveId, yaw_toward};
+use ol_ai_bevy::body::{AiBody, loco};
+use ol_ai_bevy::{AiActor, AiEscortSettings, AiFollowSettings, AiWalks, clear_corridor_goal};
+use ol_controller::{Gait, LocomotionIntent, Locomotion, MoverParams, wrap_angle};
+use ol_controller_bevy::{Avoider, Dormant, Held, MoveIntent, MoverMode};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_interaction_bevy::ol_interaction::performer::Channel;
+use ol_nav::DEFAULT_EXTENT;
+use ol_physics_bevy::body_block::BodySpace;
+use ol_nav_bevy::{NavCorridor, NavMeshes, NavQueries};
+use ol_world::{Location, WorldspaceId};
 
 use crate::directive_drive::DirectiveDrive;
 use crate::performer::{Part, WalkerBody};

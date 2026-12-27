@@ -1,15 +1,15 @@
 # hits.py: what a blow plays and shows (docs/briefs/ui/hits.md), in the sparring level: at four surfaces, into the air, at a bare dummy, on a
 # held guard. Prints for each blow the cues of the log and the bursts that appear beside it; no verdict on the look or the sound.
-#   python bevyrrowind/tools/play/hits.py            the level, about a minute
-#   python bevyrrowind/tools/play/hits.py post       only the blows at the post of wood
-#   python bevyrrowind/tools/play/hits.py <log>      only the sounds of the blows of a log that is there
+#   python scrib/tools/play/hits.py            the level, about a minute
+#   python scrib/tools/play/hits.py post       only the blows at the post of wood
+#   python scrib/tools/play/hits.py <log>      only the sounds of the blows of a log that is there
 import re, sys, threading, time
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from drive import *
 
-LOG = ROOT / 'bevyrrowind/target/run_dev.err.log'
+LOG = ROOT / 'scrib/target/run_dev.err.log'
 FX, PROPS = 'bevy_hanabi::ParticleEffect', 'bevy_hanabi::properties::EffectProperties'
 LINE = re.compile(r'^(\S+Z)\s+INFO \S+ (combat hit: .*|combat whiff: .*|audio: cue blow_\S+)')
 bursts = []  # (time, place) of every emitter that starts or is used again

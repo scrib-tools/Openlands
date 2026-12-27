@@ -17,7 +17,7 @@
 //!
 //! Controls: the scene kit (`levels/ai-lab.kit.ron`), whose actions [`add`] registers; each returns the
 //! confirmation the kit's toast shows ("Controls" in the spec):
-//! - `select` picks the cast member whose body projects nearest the screen centre (`sf_ai_bevy::labels::pick_actor`),
+//! - `select` picks the cast member whose body projects nearest the screen centre (`ol_ai_bevy::labels::pick_actor`),
 //!   `prev` / `next` cycle the cast; the pick is `AiSelected` (the labels' highlight, the verbs' actor);
 //! - `dawn` / `noon` / `dusk` / `night` skip the clock forward to the next 06:00 / 12:00 / 19:00 / 23:00 and record
 //!   the span in `AiTimeSkips` (the tier-0 fast-forward places the NPCs, `MA7b`), as the game's services do; `edge`
@@ -33,21 +33,21 @@ use mw_ai::LampRounds;
 use mw_environment_bevy::weather::force_everywhere;
 use mw_ai::schedules::QuestSafety;
 use mw_walkers_bevy::ambient::AmbientShelters;
-use sf_people_bevy::doing::LifePlaces;
+use ol_people_bevy::doing::LifePlaces;
 use mw_walkers_bevy::door_pass::NpcRefusedDoors;
 use mw_weather::WeatherType;
-use sf_ai::ActorKey;
-use sf_ai_bevy::{AiActor, AiSchedules, AiSelected, AiTimeSkips};
-use sf_interaction_bevy::sf_interaction::ChangeOwner;
-use sf_interaction_bevy::{ChangeOwners, ChangeOwnership};
-use sf_level::Level;
-use sf_records::{RecordDb, RecordId};
-use sf_scenekit_bevy::KitAppExt;
-use sf_sky_bevy::sf_ids::GameInstant;
-use sf_sky_bevy::sf_ids::clock::{MS_PER_HOUR, MS_PER_MINUTE};
-use sf_sky_bevy::{GameClock, SkyConfig};
-use sf_world::WorldspaceId;
-use sf_world_bevy::DoorLinks;
+use ol_ai::ActorKey;
+use ol_ai_bevy::{AiActor, AiSchedules, AiSelected, AiTimeSkips};
+use ol_interaction_bevy::ol_interaction::ChangeOwner;
+use ol_interaction_bevy::{ChangeOwners, ChangeOwnership};
+use ol_level::Level;
+use ol_records::{RecordDb, RecordId};
+use ol_scenekit_bevy::KitAppExt;
+use ol_sky_bevy::ol_ids::GameInstant;
+use ol_sky_bevy::ol_ids::clock::{MS_PER_HOUR, MS_PER_MINUTE};
+use ol_sky_bevy::{GameClock, SkyConfig};
+use ol_world::WorldspaceId;
+use ol_world_bevy::DoorLinks;
 use tes3::esp::Npc;
 
 use super::actors::ActorSetup;
@@ -82,7 +82,7 @@ impl LabParts {
 /// Adds the lab's schedules, round, shelterers, doors and outdoors to the game's AI (module docs); returns the
 /// report lines (each also a warning). Without the AI (no schedule switch: `--off actors` or `walkers`) it adds
 /// nothing and says so.
-pub fn wire(world: &mut World, db: &RecordDb, vfs: &sf_vfs::Vfs, lab: &LabParts) -> Vec<String> {
+pub fn wire(world: &mut World, db: &RecordDb, vfs: &ol_vfs::Vfs, lab: &LabParts) -> Vec<String> {
     let data = match load(vfs, &lab.level.name) {
         Ok(Some(data)) => data,
         Ok(None) => return Vec::new(),
@@ -180,7 +180,7 @@ pub struct AiLab {
 
 impl AiLab {
     fn name(&self, key: ActorKey) -> String {
-        self.cast.iter().find(|(k, _)| *k == key).map_or_else(|| sf_ai_bevy::actor_hex(key), |(_, n)| n.clone())
+        self.cast.iter().find(|(k, _)| *k == key).map_or_else(|| ol_ai_bevy::actor_hex(key), |(_, n)| n.clone())
     }
 }
 
@@ -230,7 +230,7 @@ fn set_selected(world: &mut World, key: ActorKey) -> String {
 /// `select`: the cast member on screen nearest the screen centre.
 fn select_centre(world: &mut World) -> String {
     let cast: Vec<ActorKey> = world.resource::<AiLab>().cast.iter().map(|(k, _)| *k).collect();
-    let mut cams = world.query_filtered::<(&Camera, &GlobalTransform), Without<sf_view_bevy::Offscreen>>();
+    let mut cams = world.query_filtered::<(&Camera, &GlobalTransform), Without<ol_view_bevy::Offscreen>>();
     let Some((camera, cam)) = cams.iter(world).filter(|(c, _)| c.is_active).max_by_key(|(c, _)| c.order).map(|(c, t)| (c.clone(), *t)) else {
         return "no camera: no NPC on screen".to_owned();
     };
@@ -244,7 +244,7 @@ fn select_centre(world: &mut World) -> String {
         .filter_map(|(a, t)| camera.world_to_viewport(&cam, t.translation()).ok().map(|p| (a.0, p)))
         .filter(|(_, p)| p.cmpge(Vec2::ZERO).all() && p.cmple(size).all())
         .collect();
-    match sf_ai_bevy::labels::pick_actor(size * 0.5, heads, f32::INFINITY) {
+    match ol_ai_bevy::labels::pick_actor(size * 0.5, heads, f32::INFINITY) {
         Some(key) => set_selected(world, key),
         None => "no lab NPC on screen".to_owned(),
     }

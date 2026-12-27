@@ -1,6 +1,6 @@
 //! Bodies cross navmesh links with their own moves (`docs/specs/nav.md`, "Links"): an action body whose
 //! [`NavCorridor`] waits at a link gets a [`Crossing`], waits for its turn at the ledge, and is then
-//! driven through the move rules by commands ([`sf_ai::link_cross`]), as a player's body is. Whether
+//! driven through the move rules by commands ([`ol_ai::link_cross`]), as a player's body is. Whether
 //! it crossed goes back to the corridor.
 //!
 //! A mover without action rules never crosses: its host gives it an action body for the time
@@ -10,17 +10,17 @@ use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use bevy_time::prelude::*;
 use glam::{Vec2, Vec3};
-use sf_action::{ActionClass, Command, MoveKind, RuleSet};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionRules, ActionSystems, ActionTick, Operated, PhysicsHeld};
-use sf_ai::link_cross::{CrossFail, CrossPress, CrossRules, CrossSense, LinkClaims, LinkCross};
-use sf_combat_bevy::Combatant;
-use sf_controller_bevy::{Locomotion, Mover, MoverMode};
-use sf_coords::WorldPos;
-use sf_nav::{CorridorLink, NavBackend, NavPoint, TraverseKind};
-use sf_nav_bevy::{LinkAnswer, LinkFailure, NavCorridor, NavMeshes};
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world::Location;
+use ol_action::{ActionClass, Command, MoveKind, RuleSet};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionRules, ActionSystems, ActionTick, Operated, PhysicsHeld};
+use ol_ai::link_cross::{CrossFail, CrossPress, CrossRules, CrossSense, LinkClaims, LinkCross};
+use ol_combat_bevy::Combatant;
+use ol_controller_bevy::{Locomotion, Mover, MoverMode};
+use ol_coords::WorldPos;
+use ol_nav::{CorridorLink, NavBackend, NavPoint, TraverseKind};
+use ol_nav_bevy::{LinkAnswer, LinkFailure, NavCorridor, NavMeshes};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world::Location;
 
 use crate::rest::links_awake;
 
@@ -326,7 +326,7 @@ fn off(from: &Location, to: &Location) -> Vec3 {
 fn room_behind(nav: &NavCorridor, backend: &dyn NavBackend, link: &CorridorLink, most: f32) -> f32 {
     let back = -flat(off(&link.from, &link.to)).normalize_or_zero() * most;
     let to = Location::new(link.from.worldspace.clone(), link.from.pos.offset(Vec3::new(back.x, 0.0, back.y)));
-    let start: Option<NavPoint> = backend.nearest(&link.from, nav.class, sf_nav::DEFAULT_EXTENT, &nav.filter);
+    let start: Option<NavPoint> = backend.nearest(&link.from, nav.class, ol_nav::DEFAULT_EXTENT, &nav.filter);
     start.and_then(|s| backend.raycast(&s, &to, &nav.filter).ok()).map_or(0.0, |hit| hit.t.clamp(0.0, 1.0) * most)
 }
 

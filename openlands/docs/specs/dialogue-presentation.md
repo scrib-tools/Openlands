@@ -3,13 +3,13 @@
 Status: **spec (DQ-26, 2026-11-26)**, nothing built. Roadmap: `docs/roadmaps/dialogue-quests.md` Stage 5 (DQ-27..DQ-32),
 decisions 5, 6, 9, owner answers 2026-11-25. Related: [rpg.md](rpg.md) "Dialogue", [dialogue-rules.md](dialogue-rules.md)
 "Barks", "Seams", [ui.md](ui.md) "Dialogue window view-model", [camera.md](camera.md) "Framed cameras",
-[save.md](save.md). Game side: `bevyrrowind/docs/specs/rpg-adapter.md` "Presentation (DQ-26)", "Co-op".
+[save.md](save.md). Game side: `scrib/docs/specs/rpg-adapter.md` "Presentation (DQ-26)", "Co-op".
 
 > **Agent summary.** One host `DialogueSession` feeds one `DialogueView`; a **`DialoguePresenter`** shows it:
 > `Classic` (today's window, camera on the player), `Cinematic` (auto camera, paged subtitles, topics as a panel beside
 > the framed NPC, clickable keywords; Modern default), `Barks` (subtitles only: barks, co-op listeners). Presenters
 > emit only `DialogueRequest`s; pacing, camera, gaze and talk never feed gameplay. The **shot solver** (Bevy-free,
-> new `sf_dialogue_stage`) picks two-shot / over-shoulder / close on a fixed side of the line of action, cuts on
+> new `ol_dialogue_stage`) picks two-shot / over-shoulder / close on a fixed side of the line of action, cuts on
 > speaker change or shot length, tests occlusion through a callback and falls back to Classic framing; it reaches the
 > camera through a new **takeover** seam. Text lines get procedural talk and gaze; voiced lines a Rhubarb viseme
 > track baked offline. Host `Interrupt { reason }` ends a session with a `talk.interrupted` bark; topics and history
@@ -27,16 +27,16 @@ decisions 5, 6, 9, owner answers 2026-11-25. Related: [rpg.md](rpg.md) "Dialogue
 
 ## Today (verified 2026-11-26)
 
-- `sf_rpg/src/dialogue.rs`: `DialogueSession` `:182`, states `Talking`, `Choosing(Vec<Choice>)`, `Goodbye`, `Ended`
+- `ol_rpg/src/dialogue.rs`: `DialogueSession` `:182`, states `Talking`, `Choosing(Vec<Choice>)`, `Goodbye`, `Ended`
   (`:145-151`; rpg.md names a `Greeting` state the code lacks), outputs `:127-136`, `Conversations` claim table
   `:349-374`, which the game never uses (only a test, `mw_rpg_bevy/src/dialogue/services.rs:568`).
-- `sf_rpg_ui/src/dialogue.rs`: `DialogueView` `:383` (`apply_outputs` `:562`, `nav` `:676`), `DialogueRequest`
-  `:33`; screen `sf_ui_screens/src/dialogue.rs`, link span picking `:847`.
+- `ol_rpg_ui/src/dialogue.rs`: `DialogueView` `:383` (`apply_outputs` `:562`, `nav` `:676`), `DialogueRequest`
+  `:33`; screen `ol_ui_screens/src/dialogue.rs`, link span picking `:847`.
 - `mw_rpg_bevy/src/dialogue.rs:1321` opens the window; controls pause (`:1590`), the world runs, the camera idles.
-- Framed cameras: spec only (camera.md:75-81, :226-227); `ComfortSettings.auto_camera` (`sf_camera/src/comfort.rs:26-28`)
+- Framed cameras: spec only (camera.md:75-81, :226-227); `ComfortSettings.auto_camera` (`ol_camera/src/comfort.rs:26-28`)
   is off by default and also gates them.
-- `AnimDrive.look_target` (`sf_anim_bevy/src/lib.rs:171`) drives `LookAt`, unset (AN8b); additive layers exist
-  (`sf_anim_graph/src/asset.rs:216-220`). Morrowind faces: `mw_actors_bevy/src/faces.rs` plays the head's `Talk`
+- `AnimDrive.look_target` (`ol_anim_bevy/src/lib.rs:171`) drives `LookAt`, unset (AN8b); additive layers exist
+  (`ol_anim_graph/src/asset.rs:216-220`). Morrowind faces: `mw_actors_bevy/src/faces.rs` plays the head's `Talk`
   morph from a loudness (`Talking(f32)` `:92`; `Y` scaffold `:13-15`). Barks, `talk.interrupted`: spec only.
 
 ## Reuse check (rule 0, 2026-11-26)
@@ -74,12 +74,12 @@ paraphrases, a shared co-op cinematic, moving NPCs to stage a shot.
 
 ## Design
 
-**Crates.** `sf_rpg`: interrupts, resume, deadlines. `sf_rpg_ui` (Bevy-free): presenters, pager, panel model.
-`sf_ui_screens`: widgets. New `sf_dialogue_stage` (Bevy-free, hakari `final-excludes`): solver, gaze, talk, visemes.
-New thin `sf_dialogue_bevy`: participants, rays, takeover writes, `look_target`, talk rig. `sf_camera(_bevy)`: the
+**Crates.** `ol_rpg`: interrupts, resume, deadlines. `ol_rpg_ui` (Bevy-free): presenters, pager, panel model.
+`ol_ui_screens`: widgets. New `ol_dialogue_stage` (Bevy-free, hakari `final-excludes`): solver, gaze, talk, visemes.
+New thin `ol_dialogue_bevy`: participants, rays, takeover writes, `look_target`, talk rig. `ol_camera(_bevy)`: the
 takeover seam. Tunable names below drop the `dialogue.` prefix.
 
-### Presenter seam (`sf_rpg_ui::present`)
+### Presenter seam (`ol_rpg_ui::present`)
 
 ```rust
 pub enum PresenterKind { Classic, Cinematic, Barks }
@@ -95,7 +95,7 @@ pub trait DialoguePresenter: Send + Sync {
     fn on_entries(&mut self, view: &DialogueView, new: &[EntryId]);   // after apply_outputs/apply_events
     fn on_audio(&mut self, entry: EntryId, audio: LineAudio);         // from the voice player
     fn update(&mut self, view: &mut DialogueView, input: &PresenterInput, role: Role, dt: f32) -> PresenterFrame;
-    fn screen(&self) -> PresenterScreen;                              // what sf_ui_screens draws
+    fn screen(&self) -> PresenterScreen;                              // what ol_ui_screens draws
 }
 ```
 
@@ -117,7 +117,7 @@ panel; **Barks** is a pager, also fed by `BarkLine`. `presenter` is read at sess
 - **Keywords:** link runs clickable (span picking, as built) and on the link cursor; activate = `Ask`. Speaker name on
   a new speaker's first page (XAG 104); a "log" action opens the Classic scrollback (BG3); the HUD hides (Mass Effect).
 
-### Shot solver (`sf_dialogue_stage::shots`)
+### Shot solver (`ol_dialogue_stage::shots`)
 
 ```rust
 pub struct Participant { pub id: u32, pub head: Vec3, pub eyes: Vec3, pub height: f32, pub facing_yaw: f32 }
@@ -156,7 +156,7 @@ Positions are `f32` relative to the speaker's feet (no `big_space` precision iss
 
 ### As built: the first shot (2026-12-25, part of DQ-28a to c)
 
-One shot for the whole talk (`sf_camera::talk`, `CameraTalk` in `sf_camera_bevy`, tunables `camera.talk.*`), so that the talk
+One shot for the whole talk (`ol_camera::talk`, `CameraTalk` in `ol_camera_bevy`, tunables `camera.talk.*`), so that the talk
 screen's clear middle shows the person talked to. Third person: 1.7 m before their eyes, swung round them until the player's back is
 0.55 m off the line of sight, to the side with more room; a wall holds it closer, under 1 m on both sides it is the player's own eyes.
 Somebody who cannot turn to the player (seated, at work; `CameraTalk::facing`) is shown from at most 50 degrees beside their face, on the
@@ -168,7 +168,7 @@ The numbers are guesses, nobody has seen them (decided by the agents, owner to c
 
 ```rust
 pub struct CameraTakeover { pub pose: ShotPose, pub cut: bool, pub blend_in_s: f32, pub blend_out_s: f32,
-                            pub hand_back_look: Option<Look> }   // sf_camera_bevy, on the PlayerCamera entity
+                            pub hand_back_look: Option<Look> }   // ol_camera_bevy, on the PlayerCamera entity
 ```
 
 The rig runs as usual, then blends to `pose` (smoothstep over `shot.enter_blend_s`; a cut when the blend midpoint
@@ -176,7 +176,7 @@ fails `free`); `cut` snaps. Removal blends back over `shot.exit_blend_s` and wri
 accumulator (as `recentre_behind` does). `Command.view` never reads it. Switch: `camera` (Off = Classic framing),
 not `auto_camera`.
 
-### Gaze and talk (`sf_dialogue_stage::talk`)
+### Gaze and talk (`ol_dialogue_stage::talk`)
 
 ```rust
 pub enum Gaze { At(u32), Avert { at: u32, yaw_deg: f32, pitch_deg: f32 } }
@@ -199,7 +199,7 @@ pub trait TalkRig { fn apply(&mut self, who: ActorKey, s: &TalkSignal); }   // a
   additive head/neck rotation input for nods, a one-shot upper-body slot for `talk.gesture.*` clips (none: no
   gestures). All presentation, skippable past LOD A0.
 
-### Interrupts and resume (`sf_rpg`)
+### Interrupts and resume (`ol_rpg`)
 
 ```rust
 pub enum InterruptReason { Combat, Damage, Crime, Left }   // RpgCommand::Interrupt { speaker, reason }
@@ -215,7 +215,7 @@ pub struct ResumeRecord { pub speaker: ActorKey, pub player: PlayerId, pub topic
   Cyberpunk 2077 has no goodbye option, players just walk away ([GameFAQs](https://gamefaqs.gamespot.com/boards/778998-cyberpunk-2077/79190040));
   Witcher 3: no source found. `OpenMW` pauses the world in menus instead, so nobody walks:
   `windowmanagerimp.cpp` + `scripts/omw/ui.lua` @ 4e718b5. `mw_rpg_bevy/src/dialogue/walk_away.rs` closes the window
-  when player and speaker are farther apart than `dialogue.interrupt.leave_range_m` (`sf_rpg::LEAVE_RANGE_M`, 6 m,
+  when player and speaker are farther apart than `dialogue.interrupt.leave_range_m` (`ol_rpg::LEAVE_RANGE_M`, 6 m,
   2-30, Guess) or the speaker is gone; the close settles as Back does. The session-side effect below (DQ-31a) is built but not
   called by the game yet (DQ-31c); this detector stays its `Left` trigger. The speaker holding still while talked to is the AI lane's.
 - **Effect** (one tick): session `Ended`, claim released, `RpgEvent::Interrupted`; except for `Left`, a `BarkCue` on
@@ -226,13 +226,13 @@ pub struct ResumeRecord { pub speaker: ActorKey, pub player: PlayerId, pub topic
 - **Timed choices:** `SessionState::Choosing` gains `deadline: Option<Deadline { at_tick: u64, default: i32 }>`
   (content, `offer_choices_timed`); on `at_tick` the host applies `Choose(default)`; clients draw the bar from the
   replicated host tick. Quick replies (DQ-39) reuse `Deadline`.
-- **DQ-31a as built (2026-12-01):** `sf_rpg::interrupt`: `interrupt(session, claims, resume, reason, self_started, tick,
+- **DQ-31a as built (2026-12-01):** `ol_rpg::interrupt`: `interrupt(session, claims, resume, reason, self_started, tick,
   params)` does the effect in one call (`None` on an ended session; a claim another player holds is kept) and returns
   `Interrupted` (own message type, not an `RpgEvent` variant: sessions live beside `WorldRpg`, not in it), the cue
   (`event.reason` = `combat`/`damage`/`crime`) and, for a self-started fight, `finish_as_bark` = the last line.
   `ResumeRecords` (resource, per speaker + player; `get`/`take`/`prune`), `event.resumed` pre-interned (FactKey 8).
   `Conversations::blocks_save` = the save gate; tunables `dialogue.interrupt.combat_radius_m`, `dialogue.resume.*`.
-  Tests `sf_rpg/src/tests_interrupt.rs` (exact).
+  Tests `ol_rpg/src/tests_interrupt.rs` (exact).
 - **DQ-31b as built (2026-12-01):** `Deadline { at_tick: DialogueTick, default }` sits on the session beside
   `SessionState::Choosing(Vec<Choice>)` (unchanged, so UI and Morrowind matches stay as they are): `offer_choices_timed`
   (default must be offered), `deadline()`, `Deadline::remaining`/`due`, and the host's per-tick `expire(db, rules, now)`
@@ -260,7 +260,7 @@ no Rhubarb installed: log and skip. The voice player looks the track up by path.
   tick. Players within `listen_range_m` of the speaker get the same `Line`s in a `Barks` presenter as `Listener`,
   camera free. Shots, pages, gaze are per client; the host never waits for pages.
 - **Saves:** manual and quick saves refused while a session is open, autosaves wait (BG3, Witcher 3 never save in
-  dialogue): the save gate (save.md:125-128) asks `sf_rpg`. Nothing presentational is saved.
+  dialogue): the save gate (save.md:125-128) asks `ol_rpg`. Nothing presentational is saved.
 - **Accessibility (XAG 104):** subtitle scale to 200 %, background opacity 0-100 %, sans-serif mixed case, names,
   reading-speed factor, auto-advance, hold-to-skip, `camera = Off` (no motion), Classic as a setting.
 
@@ -332,7 +332,7 @@ ray per `recheck_s`. Pager, gaze, talk: a few hundred float ops for 2-4 characte
   fight or `Left`); resume window and cap; `Deadline` fires on `at_tick`, not before; `Listener` silent; save gate;
   Rhubarb TSV; talk deterministic, ends closed.
 - **Sanity:** solver on synthetic people and random boxes: no NaN, eye never in a box or capsule, side kept over 50
-  speaker changes, every cut turns ≥ `cut_min_angle_deg`, all-occluded ends valid; on `sf_level/tests/levels/camera.ron`
+  speaker changes, every cut turns ≥ `cut_min_angle_deg`, all-occluded ends valid; on `ol_level/tests/levels/camera.ron`
   the eye sphere is free every frame through entry, cuts and exit. No automated visual checks.
 
 ## Verification (owner visual checks)
@@ -350,18 +350,18 @@ ray per `recheck_s`. Pager, gaze, talk: a few hundred float ops for 2-4 characte
 
 | ID | Deliverable + test | Crates | Depends | Verify |
 |---|---|---|---|---|
-| DQ-27 | Presenter trait; Classic = today's window behind it. Unit: same requests | `sf_rpg_ui`, `mw_rpg_bevy` | DQ-26 | `cargo test -p sf_rpg_ui`; DJ-1 |
-| DQ-28a | Camera takeover (blend, cut, look hand-back). Headless: no NaN, eye free | `sf_camera(_bevy)` | DQ-27 | `cargo test -p sf_camera_bevy` |
-| DQ-28b | Shot solver, pure. Sanity suite | new `sf_dialogue_stage` | DQ-28a | `cargo test -p sf_dialogue_stage` |
-| DQ-28c | Shell: participants, rapier `Occlusion`, writes the takeover. camera.ron | new `sf_dialogue_bevy` | DQ-28b | `cargo test -p sf_dialogue_bevy` |
-| DQ-29a | Cinematic + Barks logic: pager, pacing, panel model. Exact | `sf_rpg_ui` | DQ-27 | `cargo test -p sf_rpg_ui` |
-| DQ-29b | Subtitle, panel, deadline widgets; theme; Modern default | `sf_ui_screens`, `mw_ui`, `mw_rpg_bevy` | DQ-29a, DQ-28c | `cargo test -p sf_ui_screens`; DJ-8 |
-| DQ-30a | Gaze plan + talk signal, pure. Exact | `sf_dialogue_stage` | DQ-28b | `cargo test -p sf_dialogue_stage` |
-| DQ-30b | `look_target`, nods, gestures, `TalkRig` (Morrowind `Talking`; drop the `Y` scaffold) | `sf_dialogue_bevy`, `mw_actors_bevy` | DQ-30a, anim lane | `cargo test -p sf_dialogue_bevy`; DJ-9 |
-| DQ-31a | `Interrupt`, resume records, `talk.interrupted` cue, save gate. Exact | `sf_rpg` | DQ-25a | `cargo test -p sf_rpg` |
-| DQ-31b | `Deadline` on `Choosing`. Exact | `sf_rpg` | DQ-31a | `cargo test -p sf_rpg` |
+| DQ-27 | Presenter trait; Classic = today's window behind it. Unit: same requests | `ol_rpg_ui`, `mw_rpg_bevy` | DQ-26 | `cargo test -p ol_rpg_ui`; DJ-1 |
+| DQ-28a | Camera takeover (blend, cut, look hand-back). Headless: no NaN, eye free | `ol_camera(_bevy)` | DQ-27 | `cargo test -p ol_camera_bevy` |
+| DQ-28b | Shot solver, pure. Sanity suite | new `ol_dialogue_stage` | DQ-28a | `cargo test -p ol_dialogue_stage` |
+| DQ-28c | Shell: participants, rapier `Occlusion`, writes the takeover. camera.ron | new `ol_dialogue_bevy` | DQ-28b | `cargo test -p ol_dialogue_bevy` |
+| DQ-29a | Cinematic + Barks logic: pager, pacing, panel model. Exact | `ol_rpg_ui` | DQ-27 | `cargo test -p ol_rpg_ui` |
+| DQ-29b | Subtitle, panel, deadline widgets; theme; Modern default | `ol_ui_screens`, `mw_ui`, `mw_rpg_bevy` | DQ-29a, DQ-28c | `cargo test -p ol_ui_screens`; DJ-8 |
+| DQ-30a | Gaze plan + talk signal, pure. Exact | `ol_dialogue_stage` | DQ-28b | `cargo test -p ol_dialogue_stage` |
+| DQ-30b | `look_target`, nods, gestures, `TalkRig` (Morrowind `Talking`; drop the `Y` scaffold) | `ol_dialogue_bevy`, `mw_actors_bevy` | DQ-30a, anim lane | `cargo test -p ol_dialogue_bevy`; DJ-9 |
+| DQ-31a | `Interrupt`, resume records, `talk.interrupted` cue, save gate. Exact | `ol_rpg` | DQ-25a | `cargo test -p ol_rpg` |
+| DQ-31b | `Deadline` on `Choosing`. Exact | `ol_rpg` | DQ-31a | `cargo test -p ol_rpg` |
 | DQ-31c | Morrowind triggers + wire the claim. Headless | `mw_rpg_bevy` | DQ-31a, DQ-12 | `cargo test -p mw_rpg_bevy` |
-| DQ-32a | `VisemeTrack`, Rhubarb TSV reader, talk from visemes. Exact | `sf_dialogue_stage` | DQ-30a | `cargo test -p sf_dialogue_stage` |
+| DQ-32a | `VisemeTrack`, Rhubarb TSV reader, talk from visemes. Exact | `ol_dialogue_stage` | DQ-30a | `cargo test -p ol_dialogue_stage` |
 | DQ-32b | Bake: decode, Rhubarb, cache by hash; log counts and seconds | `mw_bake` | DQ-32a | `cargo test -p mw_bake`; DJ-10 |
 
 ## Open questions (what the player sees or can do)

@@ -1,8 +1,8 @@
 //! AU-10 (scene `level-step-sounds`): the scene, its switch, its panel, and that every ground it has is one the records know. The sounds'
 //! files are the install's; what plays when is `mw_audio_bevy` `step_tests`.
 
-use sf_audio_bevy::sf_audio::{STEP_ENABLED, Step, StepRows};
-use sf_scenekit_bevy::sf_scenekit::Kit;
+use ol_audio_bevy::ol_audio::{STEP_ENABLED, Step, StepRows};
+use ol_scenekit_bevy::ol_scenekit::Kit;
 
 use super::*;
 

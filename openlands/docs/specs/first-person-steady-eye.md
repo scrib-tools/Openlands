@@ -22,7 +22,7 @@ slider between 2 and 4 with 3 in between" (2 still eye, 3 still eye with living 
 
 ## What is wrong (measured 2026-12-26)
 
-`measure_what_the_view_adds` (`bevyrrowind/crates/mw_player_bevy/src/tests_fp_ride.rs`; `SCRIB_FP_CSV=<path>` writes every frame): the player on their real body with the game's values
+`measure_what_the_view_adds` (`scrib/crates/mw_player_bevy/src/tests_fp_ride.rs`; `SCRIB_FP_CSV=<path>` writes every frame): the player on their real body with the game's values
 (`ahead_least_m` 0.25, `travel` 0.35, `feel::mover_params()`), empty hands; all that is left once the drawn feet and the look are taken away. Flat ground; no slopes, stairs or fights.
 
 | Asked | Added | Source (that part off alone) |
@@ -40,7 +40,7 @@ The body in third person (BG-630): after a run the head goes from 31 cm ahead of
 
 No part can be taken out alone: with the 0.39 m off, a stop takes the eye 28 cm back. The older tests of `Ride` still have the NPCs' springs (1.7 m to stop from a run).
 
-Ruled out: the fixed tick (`sf_action_bevy/src/lib.rs` `interpolate`; the look is applied per frame) and motion blur (`comfort.rs:40`, read by nothing).
+Ruled out: the fixed tick (`ol_action_bevy/src/lib.rs` `interpolate`; the look is applied per frame) and motion blur (`comfort.rs:40`, read by nothing).
 
 ## Industry comparison
 
@@ -79,11 +79,11 @@ traced from commercial games: ideas only, no code or numbers. Quake III: numbers
 
 ## As built
 
-- Slice 1: `EyeRig::own` (`sf_camera/src/eye.rs`), `update_rig` (`sf_camera_bevy/src/lib.rs`), `FeelParams::still`, `tune` (`mw_player_bevy/src/camera_tune.rs`). The body
+- Slice 1: `EyeRig::own` (`ol_camera/src/eye.rs`), `update_rig` (`ol_camera_bevy/src/lib.rs`), `FeelParams::still`, `tune` (`mw_player_bevy/src/camera_tune.rs`). The body
   is left out of these eyes unless a move with an `eye_follow` has them on the head; the arms do not slide onto its shoulders looking down (`fp_arms::closed`).
   `an_eye_of_its_own_adds_nothing` (`tests_fp_ride.rs`): 13 movements, eye 0.000 cm over the feet, view 0.0000 degrees over the look, reversals 0.000 cm off
   their line. Not in it: stairs, slopes, sneaking, fights.
-- Slice 2: `camera.fp.motion` (0 to 1, middle by default, `Scope::Player`), `FeelParams::own_eye` (`sf_camera/src/feel.rs`), the hands' sway `FeelRig::hands` into
+- Slice 2: `camera.fp.motion` (0 to 1, middle by default, `Scope::Player`), `FeelParams::own_eye` (`ol_camera/src/feel.rs`), the hands' sway `FeelRig::hands` into
   `ArmsTrail.offset` (`mw_player_bevy/src/fp_feel.rs` `lag_arms`). Tests: `the_motion_slider_goes_from_a_still_eye_to_a_full_step`, `a_landing_is_felt_as_the_slider_says`.
 
 ## Slice 3: the own body for these eyes, legs and arms together (plan, no code; BG-644)

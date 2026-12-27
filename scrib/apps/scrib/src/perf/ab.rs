@@ -1,13 +1,13 @@
 //! Interleaved A/B arms, run provenance and the A/B verdict table of `perf suite`
-//! (`docs/reviews/perf-verdict-audit-2026-11-16.md` §5 fixes 1, 4, 5; decision rule in `sf_diag::ab`).
+//! (`docs/reviews/perf-verdict-audit-2026-11-16.md` §5 fixes 1, 4, 5; decision rule in `ol_diag::ab`).
 
 use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
-use sf_diag_bevy::sf_diag::ab::{self, Outcome};
-use sf_diag_bevy::sf_diag::pacing::{GPU_TIMED, MAIN_BUSY, RENDER_BUSY};
-use sf_diag_bevy::sf_diag::suite::{GaugeColumn, SuiteRun};
+use ol_diag_bevy::ol_diag::ab::{self, Outcome};
+use ol_diag_bevy::ol_diag::pacing::{GPU_TIMED, MAIN_BUSY, RENDER_BUSY};
+use ol_diag_bevy::ol_diag::suite::{GaugeColumn, SuiteRun};
 
 /// What a run changes from the shipped game: the per-run settings `perf suite` takes, also inside an `--arm`.
 #[derive(clap::Args, Clone, Debug, Default, PartialEq, Eq)]
@@ -19,7 +19,7 @@ pub struct RunSettings {
     #[arg(long = "env")]
     pub envs: Vec<String>,
     /// Set a tunable for the run, `name=value` (repeatable; the game's `--set`, command-line layer;
-    /// `bevyrrowind tunables --md` lists them). A refused name or value fails the run.
+    /// `scrib tunables --md` lists them). A refused name or value fails the run.
     #[arg(long = "set", value_name = "NAME=VALUE")]
     pub sets: Vec<String>,
     /// Extra game flag for every run (repeatable; `--arg=--scene`, a flag with a value takes two:
@@ -120,12 +120,12 @@ pub fn parse_arms(specs: &[String]) -> Result<Vec<Arm>, String> {
     Ok(arms)
 }
 
-/// The DLSS mode a run asks for (`BEVYRROWIND_DLSS` from its env, else inherited, or `--dlss` in its game
+/// The DLSS mode a run asks for (`SCRIB_DLSS` from its env, else inherited, or `--dlss` in its game
 /// flags), when it is a DLSS mode; `None` for TAA, off or unset.
 pub fn dlss_requested(envs: &[(String, String)], inherited: Option<&str>, game_args: &[String]) -> Option<String> {
     let from_flag = game_args.iter().position(|a| a == "--dlss").and_then(|i| game_args.get(i + 1)).map(String::as_str);
     let from_flag = from_flag.or_else(|| game_args.iter().find_map(|a| a.strip_prefix("--dlss=")));
-    let from_env = envs.iter().rev().find(|(k, _)| k == "BEVYRROWIND_DLSS").map(|(_, v)| v.as_str()).or(inherited);
+    let from_env = envs.iter().rev().find(|(k, _)| k == "SCRIB_DLSS").map(|(_, v)| v.as_str()).or(inherited);
     let mode = from_flag.or(from_env)?.trim().to_ascii_lowercase();
     (!mode.is_empty() && !matches!(mode.as_str(), "off" | "taa" | "none" | "msaa" | "fxaa" | "smaa")).then_some(mode)
 }
@@ -167,7 +167,7 @@ fn output(program: &str, args: &[&str]) -> Option<String> {
 
 impl Probe for MachineProbe {
     fn now_unix_s(&self) -> f64 {
-        sf_diag_bevy::sf_diag::suite::unix_now()
+        ol_diag_bevy::ol_diag::suite::unix_now()
     }
 
     fn git_head(&self) -> Option<String> {
@@ -392,12 +392,12 @@ mod tests {
     #[test]
     fn arms_parse_with_the_suite_flags() {
         assert_eq!(parse_arm("base:").unwrap(), Arm { name: "base".into(), settings: RunSettings::default() });
-        let a = parse_arm("cas2:--arg=--sun-cascades --arg=2:205 --env BEVYRROWIND_GPU_CULL_STATICS=1 --off=precombine,npcs").unwrap();
+        let a = parse_arm("cas2:--arg=--sun-cascades --arg=2:205 --env SCRIB_GPU_CULL_STATICS=1 --off=precombine,npcs").unwrap();
         assert_eq!(a.name, "cas2");
         assert_eq!(a.settings.args, ["--sun-cascades", "2:205"]);
-        assert_eq!(a.settings.envs, ["BEVYRROWIND_GPU_CULL_STATICS=1"]);
+        assert_eq!(a.settings.envs, ["SCRIB_GPU_CULL_STATICS=1"]);
         assert_eq!(a.settings.off, ["precombine", "npcs"]);
-        assert_eq!(a.settings.describe(), "--off=precombine,npcs --env BEVYRROWIND_GPU_CULL_STATICS=1 --arg=--sun-cascades --arg=2:205");
+        assert_eq!(a.settings.describe(), "--off=precombine,npcs --env SCRIB_GPU_CULL_STATICS=1 --arg=--sun-cascades --arg=2:205");
         assert_eq!(parse_arm("scene: --arg=--scene ").unwrap().settings.args, ["--scene"]);
         // Errors: no colon, bad name, unknown flag, a bare value, a bad env pair.
         assert!(parse_arm("base").unwrap_err().contains("expected NAME:SETTINGS"));
@@ -425,7 +425,7 @@ mod tests {
 
     #[test]
     fn dlss_request_and_timing() {
-        let env = |v: &str| vec![("BEVYRROWIND_DLSS".to_owned(), v.to_owned())];
+        let env = |v: &str| vec![("SCRIB_DLSS".to_owned(), v.to_owned())];
         assert_eq!(dlss_requested(&env("quality"), None, &[]).as_deref(), Some("quality"));
         assert_eq!(dlss_requested(&env("off"), None, &[]), None);
         assert_eq!(dlss_requested(&env("TAA"), None, &[]), None);
@@ -503,7 +503,7 @@ mod tests {
     }
 
     fn run(arm_ms: f64, main_ms: f64, repeat: usize) -> SuiteRun {
-        use sf_diag_bevy::sf_diag::{Counters, Recorder, Report, unit};
+        use ol_diag_bevy::ol_diag::{Counters, Recorder, Report, unit};
         let counters = Counters::new();
         let mut rec = Recorder::new();
         for _ in 0..10 {

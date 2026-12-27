@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex};
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering::SeqCst};
 use std::time::{Duration, Instant};
 
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
 use tempfile::TempDir;
 
 use crate::progress::{Progress, WorkFailure, WorkTime};

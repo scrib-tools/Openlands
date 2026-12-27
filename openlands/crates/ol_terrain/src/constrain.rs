@@ -6,7 +6,7 @@
 //! footprint and fading out over a feather band around it.
 
 use glam::Vec2;
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 use crate::source::{SourceMosaic, floor_i64, to_i64};
 use crate::tile::{HeightTile, TILE_SAMPLES, TileCoord, sample_meters};

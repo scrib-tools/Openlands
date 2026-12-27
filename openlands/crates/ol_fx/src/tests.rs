@@ -1,4 +1,4 @@
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
 
 use super::*;
 
@@ -209,7 +209,7 @@ fn how_far_a_particle_gets() {
 /// Each field by itself: the magic effect's own, else the default's; `none` is an answer, not a gap, and a patch can say it.
 #[test]
 fn own_record_then_default() {
-    use sf_records::{RecordFormat, RecordId, apply_record_file};
+    use ol_records::{RecordFormat, RecordId, apply_record_file};
     let mut db = RecordDb::new();
     register_kinds(&mut db).unwrap();
     let source = db.add_source("test", &[]);

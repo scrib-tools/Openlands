@@ -7,7 +7,7 @@
 //! (id, model, flags) from `Morrowind.esm`.
 
 use mw_install::MorrowindInstall;
-use sf_vfs::{Vfs, VfsPath};
+use ol_vfs::{Vfs, VfsPath};
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();

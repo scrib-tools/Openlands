@@ -197,7 +197,7 @@ pub struct Level {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub land: Option<Land>,
     /// How the host draws `land`: greybox meshes (the default, every level stays as before) or through the terrain
-    /// (`sf_terrain`); the host decides how a terrain level collides.
+    /// (`ol_terrain`); the host decides how a terrain level collides.
     #[serde(default)]
     pub land_draw: LandDraw,
 }
@@ -215,7 +215,7 @@ pub enum LandDraw {
     /// Greybox meshes (`Land::mesh`, `Land::rock_mesh`), the collider the same triangles.
     #[default]
     Mesh,
-    /// Through the host's terrain (`sf_terrain`): heights from `Land::ground` at the canonical tile lattice, ground
+    /// Through the host's terrain (`ol_terrain`): heights from `Land::ground` at the canonical tile lattice, ground
     /// layers from the level's named terrain layer records.
     Terrain,
 }

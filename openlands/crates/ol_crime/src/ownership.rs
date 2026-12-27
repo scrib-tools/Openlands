@@ -11,8 +11,8 @@
 //! mechanicsmanagerimp.cpp` 78-106 and 886-925 at `OpenMW` commit `ca5e2576`, as read for crime-adapter.md).
 
 use serde::{Deserialize, Serialize};
-use sf_ids::ActorKey;
-use sf_records::RecordId;
+use ol_ids::ActorKey;
+use ol_records::RecordId;
 
 /// Who owns a placed object (crime.md `Owner`).
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]

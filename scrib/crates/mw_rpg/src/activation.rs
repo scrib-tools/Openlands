@@ -16,7 +16,7 @@
 
 use std::collections::BTreeMap;
 
-/// The verb a use named (`sf_interaction` tag); `None`: the object's own default use.
+/// The verb a use named (`ol_interaction` tag); `None`: the object's own default use.
 pub type UseVerb = Option<u32>;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

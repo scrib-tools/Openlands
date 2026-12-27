@@ -47,23 +47,23 @@ external claims are U** (not read in full).
 
 ## Feature table
 
-`sf/` = `superfargoth/crates/`, `mw/` = `bevyrrowind/crates/`. Size: S days, M 1-2 weeks, L 1-2 months, XL more.
+`sf/` = `openlands/crates/`, `mw/` = `scrib/crates/`. Size: S days, M 1-2 weeks, L 1-2 months, XL more.
 
 ### Assembly, equipment, performance
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
-| Modular parts on one rig, merged per material off-thread, cached by outfit | UE Mutable | built | `sf/sf_character/src/assemble.rs`, `sf/sf_character_bevy/src/lib.rs` | V | CH-1/3/4 checks deferred | S | owner |
+| Modular parts on one rig, merged per material off-thread, cached by outfit | UE Mutable | built | `sf/ol_character/src/assemble.rs`, `sf/ol_character_bevy/src/lib.rs` | V | CH-1/3/4 checks deferred | S | owner |
 | One shared joint palette, unchanged-skin skip | UE | built | vendored `bevy_pbr` P5, per wiki `characters.md` | D | gain not measured | S | bench |
-| Slots with coverage and layers | Creation Engine, RAGE | built | `sf_character/src/{outfit,slots,records}.rs`, `mw/mw_actors/src/{source,equip}.rs` | V | no per-vertex masks under tight items | M | |
-| Outfit mesh LOD by distance | UE | partial | LODs cooked, `assemble` takes one; the cache key is **always `lod: 0`** (`sf_character_bevy/src/lib.rs:641`) | V | every NPC draws full detail; `character.md` calls this "match" | S-M | 04 |
+| Slots with coverage and layers | Creation Engine, RAGE | built | `ol_character/src/{outfit,slots,records}.rs`, `mw/mw_actors/src/{source,equip}.rs` | V | no per-vertex masks under tight items | M | |
+| Outfit mesh LOD by distance | UE | partial | LODs cooked, `assemble` takes one; the cache key is **always `lod: 0`** (`ol_character_bevy/src/lib.rs:641`) | V | every NPC draws full detail; `character.md` calls this "match" | S-M | 04 |
 | Morph-bearing parts kept apart, shape morphs baked | Mutable, FaceGen | built | `assemble.rs` | V | | | |
-| Held items, sheathed mounts, hand lights | all | built | `sf_character_bevy/src/held.rs`, `mw_actors/src/held.rs` | V | no quivers or scabbards (as vanilla) | S | |
-| Player's look follows equipment | all | missing | `mw/mw_rpg_bevy/src/inventory_ui.rs:77` "empty until equip lands"; core `sf/sf_rpg/src/equip.rs` | V | no in-game writer of `CharacterState::worn`; the player wears the record's outfit | S-M | 09 |
+| Held items, sheathed mounts, hand lights | all | built | `ol_character_bevy/src/held.rs`, `mw_actors/src/held.rs` | V | no quivers or scabbards (as vanilla) | S | |
+| Player's look follows equipment | all | missing | `mw/mw_rpg_bevy/src/inventory_ui.rs:77` "empty until equip lands"; core `sf/ol_rpg/src/equip.rs` | V | no in-game writer of `CharacterState::worn`; the player wears the record's outfit | S-M | 09 |
 | NPCs change look: looted, re-equipped, night or rain clothes | KCD2, RDR2 | missing | `worn` is set at spawn only (`mw_exterior_bevy/src/level/actors.rs`) | V | a robbed NPC stays dressed | M | equip |
-| Body in first person from the same outfit | KCD2 | built | `mw/mw_player_bevy/src/avatar.rs`, `sf_character_bevy/src/{roles,view_model}.rs` | V | FP-1, FP-1b, FP-2 await owner | S | owner |
-| Smooth joints on segmented legacy bodies | modern skinned bodies | partial | `sf_character/src/smooth.rs`, `--bodies smooth`, B key | V | opt-in until it works (owner 2026-10-22); `smooth-bodies.md` still says on by default | M | |
-| Cloth robes, skirts, capes | GTA VI, Crimson Desert | partial | `sf_character(_bevy)/src/cloth.rs`, `--cloth robes` | V | authored by default (owner 2026-10-19); capes parked | L | 05 |
+| Body in first person from the same outfit | KCD2 | built | `mw/mw_player_bevy/src/avatar.rs`, `ol_character_bevy/src/{roles,view_model}.rs` | V | FP-1, FP-1b, FP-2 await owner | S | owner |
+| Smooth joints on segmented legacy bodies | modern skinned bodies | partial | `ol_character/src/smooth.rs`, `--bodies smooth`, B key | V | opt-in until it works (owner 2026-10-22); `smooth-bodies.md` still says on by default | M | |
+| Cloth robes, skirts, capes | GTA VI, Crimson Desert | partial | `ol_character(_bevy)/src/cloth.rs`, `--cloth robes` | V | authored by default (owner 2026-10-19); capes parked | L | 05 |
 | Dyes, tints, wardrobe | Crimson Desert, CP2077 | missing | `TintParams` on the recipe, **read by no renderer code** | V | | M | materials |
 
 ### Creation and player appearance
@@ -73,8 +73,8 @@ external claims are U** (not read in full).
 | Character creator: race, sex, head, hair, name | DD2, CP2077 | missing | player = the `player` record (`avatar.rs`); `skip_chargen` scaffold (`mw_rpg_bevy/src/dialogue.rs`) | V | dialogue treats the player as raceless while the body shows the record's race | L | 11, 13; owner go |
 | Class and birthsign choice feeding stats and spells | Morrowind | partial | rules in `mw/mw_stats/src/init.rs`, `mw_effects/src/book.rs` | V | no menus or script calls for them | M | creator |
 | Face and body sliders | DD2, MetaHuman | partial | `ShapeWeights` baked and cache-keyed | V | no content with shape targets, no UI | L | new heads, bodies |
-| Modern head and body packs, classic as default | WISHLIST §15 | missing | groundwork only: skinned import, `sf_character` auto-map, `sf_anim` retarget | D/V | no pack, fitting or switch; armour must fit the new body | XL | assets |
-| Appearance saved and replicated | all co-op | missing | per-owner `ext` blobs exist (`sf/sf_save_bevy/src/sections/character.rs`) | V | no appearance writer found in the game crates | S | creator |
+| Modern head and body packs, classic as default | WISHLIST §15 | missing | groundwork only: skinned import, `ol_character` auto-map, `ol_anim` retarget | D/V | no pack, fitting or switch; armour must fit the new body | XL | assets |
+| Appearance saved and replicated | all co-op | missing | per-owner `ext` blobs exist (`sf/ol_save_bevy/src/sections/character.rs`) | V | no appearance writer found in the game crates | S | creator |
 | Barber, tattoos, mid-game changes | Crimson Desert, KCD2 | missing | no spec | D | | M | creator |
 
 ### Faces, skin, hair, body variety, wear
@@ -90,7 +90,7 @@ external claims are U** (not read in full).
 | Body build changes motion and stats | DD2, RDR2 | missing | | D | | M | 08 |
 | Rule-driven NPC appearance variety | RAGE, HFW | missing | recipes come from records | V | needed for anonymous crowds (04) and generated worlds | M | tint |
 | Hair growth, weight change | RDR2 | missing | | D | | M | clock |
-| Dirt, blood, wetness per character; washing; reactions | KCD2, RDR2 | missing | none in `sf_character(_bevy)`; world weather layer on skins not checked | V | | M-L | 02, 07 |
+| Dirt, blood, wetness per character; washing; reactions | KCD2, RDR2 | missing | none in `ol_character(_bevy)`; world weather layer on skins not checked | V | | M-L | 02, 07 |
 | Wounds, scars, severed parts | RDR2, CP2077 | missing | | D | | L | 08 |
 | Enchantment glow and worn effects | Morrowind | missing | grep found no item glow | V | | S-M | VFX (01) |
 

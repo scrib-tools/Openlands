@@ -1,12 +1,12 @@
 [package]
-name = "sf_stats_bevy"
-description = "Thin Bevy shell for sf_stats: the Stats component, table and rules resources, the fixed-tick StatSystems sets, StatCommand in and StatMessage out (stats.md S4)"
+name = "ol_stats_bevy"
+description = "Thin Bevy shell for ol_stats: the Stats component, table and rules resources, the fixed-tick StatSystems sets, StatCommand in and StatMessage out (stats.md S4)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
-# Minimal Bevy (build-perf.md): the logic lives in `sf_stats`; this crate schedules it.
+# Minimal Bevy (build-perf.md): the logic lives in `ol_stats`; this crate schedules it.
 [lib]
 doctest = false
 
@@ -17,8 +17,8 @@ bevy_log.workspace = true
 # `Time` (the fixed tick's length) in `FixedUpdate`.
 bevy_time = { workspace = true, features = ["std"] }
 # `god` (`keep_health.rs`).
-sf_console_bevy.workspace = true
-sf_stats.workspace = true
+ol_console_bevy.workspace = true
+ol_stats.workspace = true
 workspace-hack.workspace = true
 
 [lints]

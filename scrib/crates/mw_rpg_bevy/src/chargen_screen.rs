@@ -1,5 +1,5 @@
-//! The creation screen's host (`superfargoth/docs/specs/character-creation.md`): the flow `new_game` over Morrowind's
-//! records, on the framework's `sf_ui_screens::chargen_screen`: one question after another. The flow's `show: windows` (or
+//! The creation screen's host (`openlands/docs/specs/character-creation.md`): the flow `new_game` over Morrowind's
+//! records, on the framework's `ol_ui_screens::chargen_screen`: one question after another. The flow's `show: windows` (or
 //! [`OpenChargen::show`]) asks the same picks in one window after another ([`crate::chargen_windows`]).
 //!
 //! - **Open** ([`OpenChargen`]): the flow's defaults picked (in a running game: who the player is). The providers list
@@ -23,16 +23,16 @@ use bevy_ecs::prelude::*;
 use bevy_log::{info, warn};
 use mw_game_core::player::HOST_KEY;
 use mw_rpg::checks::stat_name;
-use sf_human_bevy::{Human, HumanSettings};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::chargen::{ChargenChoices, ChargenFlow, ChargenShow, ChargenStep, ChargenWalk, StepKind, StepSource, WalkStep, Way};
-use sf_stats_bevy::Stats;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_ui::{FluentArgs, Localizer};
-use sf_ui_bevy::{ScreenStackRes, UiHandlesBack, UiLocalizer, UiRegistryRes, UiScreenRoot};
-use sf_ui_screens::chargen_screen::{ChargenAnswer, ChargenFacts, ChargenStay, STAY_S};
-use sf_ui_screens::{ChargenBody, ChargenIntent, ChargenOptionView, ChargenScreen, ChargenScreenEvent, ChargenScreenModel, ChargenTab, ChargenWindowsEvent, ChargenWindowsScreen, ScreenSystems};
-use sf_vfs::VfsPath;
+use ol_human_bevy::{Human, HumanSettings};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::chargen::{ChargenChoices, ChargenFlow, ChargenShow, ChargenStep, ChargenWalk, StepKind, StepSource, WalkStep, Way};
+use ol_stats_bevy::Stats;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_ui::{FluentArgs, Localizer};
+use ol_ui_bevy::{ScreenStackRes, UiHandlesBack, UiLocalizer, UiRegistryRes, UiScreenRoot};
+use ol_ui_screens::chargen_screen::{ChargenAnswer, ChargenFacts, ChargenStay, STAY_S};
+use ol_ui_screens::{ChargenBody, ChargenIntent, ChargenOptionView, ChargenScreen, ChargenScreenEvent, ChargenScreenModel, ChargenTab, ChargenWindowsEvent, ChargenWindowsScreen, ScreenSystems};
+use ol_vfs::VfsPath;
 use tes3::esp::{Birthsign, Class, ClassFlags, Npc, NpcFlags, Race, RaceFlags, Spell};
 
 use crate::chargen::{NEW_GAME_FLOW, PlayerIdentity, identity_of, look_of};
@@ -44,7 +44,7 @@ use crate::created::CreatedRecords;
 use crate::stats::MwStats;
 
 /// The screen's own tunables, for the game catalog.
-pub use sf_ui_screens::chargen_screen::CHARGEN_TUNABLES;
+pub use ol_ui_screens::chargen_screen::CHARGEN_TUNABLES;
 
 /// The creation screen's id.
 pub const CHARGEN: &str = "chargen";
@@ -605,7 +605,7 @@ fn model(world: &mut World, stats: &MwStats, host: &ChargenHost) -> ChargenScree
     let note = [gone, missing].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join(" ");
     ChargenScreenModel {
         tabs,
-        figure: host.character.is_some() && world.contains_resource::<sf_character_bevy::Characters>(),
+        figure: host.character.is_some() && world.contains_resource::<ol_character_bevy::Characters>(),
         note,
         next_label: tr(l, "chargen-go-on"),
         confirm_label: tr(l, if host.new_game { "chargen-confirm" } else { "chargen-confirm-change" }),
@@ -697,7 +697,7 @@ fn picture(world: &World, db: &RecordDb, step: &ChargenStep, options: &mut [(Str
     let (Some(vfs), Some(server)) = (world.get_resource::<mw_assets::SharedVfs>(), world.get_resource::<AssetServer>()) else { return };
     for (id, option) in options {
         let file = picture_file(db, step, id, |file| VfsPath::new(file).is_ok_and(|p| vfs.0.contains(&p)));
-        option.picture = file.map(|file| server.load(format!("sf_ui_content://{file}")));
+        option.picture = file.map(|file| server.load(format!("ol_ui_content://{file}")));
     }
 }
 

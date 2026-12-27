@@ -3,8 +3,8 @@
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 
-use sf_effects::Tag;
-use sf_records::{RecordDb, RecordId};
+use ol_effects::Tag;
+use ol_records::{RecordDb, RecordId};
 
 use crate::data::{Combine, CraftIssue, Need, OUTCOME_RECORD, Outcome, PAGE_RECORD, POWER_RECORD, Page, Power, TRAITS_RECORD, Traits, WAY_RECORD, Way, What};
 

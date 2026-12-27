@@ -1,7 +1,7 @@
 //! When the followed quest's line on the HUD shows (quests.md "Tracked quest", `quests.hud.*`). Bevy-free: the widget
-//! (`sf_ui_screens::quest_line`) only draws a [`LineLook`].
+//! (`ol_ui_screens::quest_line`) only draws a [`LineLook`].
 
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 pub const TRACKED_LINE: Def<&'static str> = def!(choice "quests.hud.tracked_line" = "always")
     .choices(&["off", "on_change", "always"])

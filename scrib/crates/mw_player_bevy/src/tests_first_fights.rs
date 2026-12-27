@@ -1,5 +1,5 @@
-//! The first fights of a new character (`docs/briefs/ui/first-fights.md`): how often the test player (`sf_playtest`'s `fight`, seeing
-//! and pressing through `sf_playtest_bevy`) wins with 40 health against foes of 45, by skill, number of foes and ground.
+//! The first fights of a new character (`docs/briefs/ui/first-fights.md`): how often the test player (`ol_playtest`'s `fight`, seeing
+//! and pressing through `ol_playtest_bevy`) wins with 40 health against foes of 45, by skill, number of foes and ground.
 //!
 //! Real: the rules, the sword sheet with its strike lengths, tactics, tokens, guard, lock, step-in, lean, promotion of a walker, the
 //! skills `patient`, `careful` and `careless` as shipped. Made up: the blades' paths ([`blade_paths`], from the reach measured on the baked clips,
@@ -9,15 +9,15 @@
 //! Poise as in the game ([`base_mod_poise`]): everybody has the pool of a bare body of average Strength and Endurance, so the first
 //! light blows only flinch.
 
-use sf_action::SlotKey;
-use sf_anim::{SocketTrack, Trs};
-use sf_camera::ViewChoice;
-use sf_combat::difficulty::{DifficultyRow, DifficultyTable};
-use sf_combat_bevy::CombatData;
-use sf_combat_bevy::npc::{DuelistSteer, NpcEngage, NpcTuning};
-use sf_playtest::{Playthrough, Skill};
-use sf_playtest_bevy::PlaytestPlugin;
-use sf_vfs::{DirSource, Vfs};
+use ol_action::SlotKey;
+use ol_anim::{SocketTrack, Trs};
+use ol_camera::ViewChoice;
+use ol_combat::difficulty::{DifficultyRow, DifficultyTable};
+use ol_combat_bevy::CombatData;
+use ol_combat_bevy::npc::{DuelistSteer, NpcEngage, NpcTuning};
+use ol_playtest::{Playthrough, Skill};
+use ol_playtest_bevy::PlaytestPlugin;
+use ol_vfs::{DirSource, Vfs};
 
 use super::*;
 use crate::combat::Stance;
@@ -102,7 +102,7 @@ fn fight(case: Case, arm: &Arm, seed: u64) -> Fought {
         poise::add(app, Some(Arc::new(RecordDb::new())));
     });
     app.world_mut().resource_mut::<combat::CombatTuning>().poise = base_mod_poise();
-    app.world_mut().spawn((sf_character_bevy::Character::record(mw_actors::NPC_KIND, RecordId::new("player")), ChildOf(player)));
+    app.world_mut().spawn((ol_character_bevy::Character::record(mw_actors::NPC_KIND, RecordId::new("player")), ChildOf(player)));
     blade_paths(&mut app);
     tap_f(&mut app);
     frames(&mut app, 30);
@@ -135,10 +135,10 @@ fn fight(case: Case, arm: &Arm, seed: u64) -> Fought {
         r#"(description: "d", start: Level("-"), seed: {seed}, skill: "{}", travel: Walk, steps: [(do: "fight", with: (foe: "foe", for_ticks: Some({ticks}), of: Some({})), limit: {ticks})])"#,
         case.skill, case.foes
     );
-    sf_playtest_bevy::begin(app.world_mut(), &Playthrough::parse("first-fight", &steps).unwrap(), &skill(case.skill)).unwrap();
+    ol_playtest_bevy::begin(app.world_mut(), &Playthrough::parse("first-fight", &steps).unwrap(), &skill(case.skill)).unwrap();
     frames(&mut app, 2);
     for fighter in foes.iter().copied().chain([player]) {
-        let pool = app.world().get::<sf_combat_bevy::Combatant>(fighter).and_then(|c| c.fighter.vitals.poise);
+        let pool = app.world().get::<ol_combat_bevy::Combatant>(fighter).and_then(|c| c.fighter.vitals.poise);
         assert!(pool.is_some_and(|p| (p.max - 50.0).abs() < 1e-3), "a bare body's poise: {pool:?}");
     }
     let mut out = Fought { won: false, lost: false, secs: 0.0, health: 0.0, taken: 0, dealt: 0, above: Vec::new() };
@@ -171,7 +171,7 @@ fn fight(case: Case, arm: &Arm, seed: u64) -> Fought {
             break;
         }
     }
-    out.health = if out.lost { 0.0 } else { app.world().get::<sf_combat_bevy::Combatant>(player).unwrap().fighter.vitals.health.cur };
+    out.health = if out.lost { 0.0 } else { app.world().get::<ol_combat_bevy::Combatant>(player).unwrap().fighter.vitals.health.cur };
     out
 }
 

@@ -3,10 +3,10 @@ import package::render::{
     mesh_view_bindings as view_bindings,
     shadow_sampling::{
         SPOT_SHADOW_TEXEL_SIZE, sample_shadow_cubemap, sample_shadow_cubemap_pcss,
-        sample_shadow_map_hardware, // superfargoth patch (own: lamp shadow filter)
+        sample_shadow_map_hardware, // openlands patch (own: lamp shadow filter)
         sample_shadow_map, sample_shadow_map_pcss, sample_shadow_map_directional_pcss,
-        random_rotation_matrix, // superfargoth patch (own, CW-13b: 2D point shadow atlas soft PCF)
-        anchored_rotation_matrix, // superfargoth patch (own, shadow fix F6: DLSS-stable kernels)
+        random_rotation_matrix, // openlands patch (own, CW-13b: 2D point shadow atlas soft PCF)
+        anchored_rotation_matrix, // openlands patch (own, shadow fix F6: DLSS-stable kernels)
     }
 };
 
@@ -17,7 +17,7 @@ import bevy_render::{
 
 const flip_z: vec3<f32> = vec3<f32>(1.0, 1.0, -1.0);
 
-// superfargoth patch (own, CW-13b: 2D point shadow atlas)
+// openlands patch (own, CW-13b: 2D point shadow atlas)
 // Projects light-space direction `frag_ls` onto Bevy's `CUBE_MAP_FACES` (0:+X, 1:-X, 2:+Y, 3:-Y,
 // 4:-Z, 5:+Z), returning `(face_ndc.x, face_ndc.y, major_axis_magnitude, f32(face_index))`.
 @if(POINT_SHADOW_ATLAS)
@@ -154,7 +154,7 @@ fn fetch_point_shadow(
 ) -> f32 {
     let light = &view_bindings::clustered_lights.data[light_id];
 
-    // superfargoth patch (own: point shadow fade): `spot_light_tan_angle` carries
+    // openlands patch (own: point shadow fade): `spot_light_tan_angle` carries
     // `PointLightShadowFade` (0..=1) for point lights without growing `GpuClusteredLight`.
     let shadow_fade = (*light).spot_light_tan_angle;
     if (shadow_fade <= 0.0) {
@@ -174,7 +174,7 @@ fn fetch_point_shadow(
         let raw_proj = point_shadow_atlas_project(-surface_to_light);
         let raw_tile_index = light_id * 6u + u32(raw_proj.w);
         var raw_tile_px = 256.0;
-        // superfargoth patch (own, shadow fix F8, BG-79): the tile's bias terms, in its texels.
+        // openlands patch (own, shadow fix F8, BG-79): the tile's bias terms, in its texels.
         var tile_tan = 1.0;
         var pcf_radius_px = 0.0;
         var texel_bias = vec3<f32>(0.0);
@@ -303,7 +303,7 @@ fn fetch_spot_shadow(
         );
     }
 
-    // superfargoth patch (own: lamp shadow filter): 2x2 hardware PCF for spot lights, directional keeps the view's filter.
+    // openlands patch (own: lamp shadow filter): 2x2 hardware PCF for spot lights, directional keeps the view's filter.
     @if(POINT_SPOT_SHADOW_FILTER_HARDWARE_2X2)
     return sample_shadow_map_hardware(shadow_uv, depth, array_index);
     @else
@@ -383,7 +383,7 @@ fn sample_directional_cascade(
     let array_index = i32((*light).depth_texture_base_index + cascade_index);
     let texel_size = (*cascade).texel_size;
 
-    // If soft shadows are enabled, use the world-unit directional PCSS path (superfargoth patch, H2).
+    // If soft shadows are enabled, use the world-unit directional PCSS path (openlands patch, H2).
     if ((*light).soft_shadow_size > 0.0) {
         return sample_shadow_map_directional_pcss(
             light_local.xy,
@@ -444,7 +444,7 @@ fn fetch_directional_shadow(
             shadow = mix(shadow, next_shadow, (-view_z - next_near_bound) / (this_far_bound - next_near_bound));
         }
     }
-    // superfargoth patch (own, CW-8: directional shadow fade): 1 = stock.
+    // openlands patch (own, CW-8: directional shadow fade): 1 = stock.
     return mix(1.0, shadow, (*light).shadow_fade);
 }
 

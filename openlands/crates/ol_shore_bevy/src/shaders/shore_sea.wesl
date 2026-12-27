@@ -103,7 +103,7 @@ struct SeaSample {
 // groundswell at the peak period (ocean/longwaves.ts), with most of the energy. Inside the square all of
 // this is the shelf swell of the solver's rim.
 // ours (sea state into the square, `shore-sim.md` "Sea state at the rim"): the height gain beyond the rim, the CPU's
-// `sf_water::local_swell::envelope`: min(shoal Hf, gamma h) / min(Hf, gamma h_rim) written with reach = Hf / gamma (the
+// `ol_water::local_swell::envelope`: min(shoal Hf, gamma h) / min(Hf, gamma h_rim) written with reach = Hf / gamma (the
 // depth at which the unbroken rim swell breaks). 1 at the rim, `shoal` while nothing breaks; reach 0 = `shoal`.
 fn swell_envelope(shelf: f32, reach: f32, depth: f32, shoal: f32) -> f32 {
     if (reach <= 0.0) { return shoal; }

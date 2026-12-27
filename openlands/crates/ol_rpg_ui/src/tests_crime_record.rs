@@ -1,8 +1,8 @@
 //! Crime record rows (LW17): exact rows from a player's ledgers and the game's bounties.
 
-use sf_crime::{BountyCause, CrimeId, CrimeLedger, JurisdictionId, PlaceView, PlayerLaw, Recognition};
-use sf_rpg::{ActorKey, RecordId};
-use sf_ui::{UiValue, ViewModel};
+use ol_crime::{BountyCause, CrimeId, CrimeLedger, JurisdictionId, PlaceView, PlayerLaw, Recognition};
+use ol_rpg::{ActorKey, RecordId};
+use ol_ui::{UiValue, ViewModel};
 
 use crate::{BountyRow, CrimeLabels, CrimeRow, CrimeStatus, crime_record};
 
@@ -46,7 +46,7 @@ fn jur(id: &str) -> JurisdictionId {
 }
 
 fn place(x: f32) -> PlaceView {
-    let mut p = PlaceView { worldspace: None, pos: sf_coords::WorldPos::default() };
+    let mut p = PlaceView { worldspace: None, pos: ol_coords::WorldPos::default() };
     p.pos.local.x = x;
     p
 }

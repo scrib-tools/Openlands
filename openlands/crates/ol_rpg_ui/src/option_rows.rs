@@ -14,11 +14,11 @@
 //! adapter's stats use. Words and line templates are [`OptionLabels`] (Fluent, English
 //! fallbacks); the band edges are tunables.
 
-use sf_rpg::options::{OptionEnv, OptionRow, OptionState};
-use sf_rpg::rules::Req;
-use sf_rpg::{DialogueRules, DialogueSession};
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_ui::Localizer;
+use ol_rpg::options::{OptionEnv, OptionRow, OptionState};
+use ol_rpg::rules::Req;
+use ol_rpg::{DialogueRules, DialogueSession};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_ui::Localizer;
 
 pub const UNLIKELY_BELOW: Def<u32> = def!(count "ui.dialogue.odds_unlikely_below" = 350)
     .range(1, 999)

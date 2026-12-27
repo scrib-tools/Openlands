@@ -1,7 +1,7 @@
 //! What a weather map shows of the weather, and in which colours: the page ([`crate::chart`]) and the
 //! picture in the game ([`crate::picture`]) draw the same layers over the same land.
 
-use sf_atmos::fog::KOSCHMIEDER;
+use ol_atmos::fog::KOSCHMIEDER;
 
 use crate::book::{PresetIx, WeatherBook};
 use crate::map::{ClimateRow, row};

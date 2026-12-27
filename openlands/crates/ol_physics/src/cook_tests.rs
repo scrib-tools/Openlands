@@ -124,7 +124,7 @@ fn authored_parts_hull_each() {
 
 #[cfg(feature = "bake")]
 mod settle {
-    use sf_coords::{WorldPos, WorldTransform};
+    use ol_coords::{WorldPos, WorldTransform};
 
     use super::*;
     use crate::steps::{CheckSettings, Hold, SettleItem, settle};
@@ -193,7 +193,7 @@ mod settle {
 /// (its top face toward the point) doesn't.
 #[test]
 fn closed_proxies_enclose_points_and_open_shelves_dont() {
-    use sf_controller::{CollisionMesh, SurfaceId};
+    use ol_controller::{CollisionMesh, SurfaceId};
 
     use crate::MeshShape;
 
@@ -214,7 +214,7 @@ fn closed_proxies_enclose_points_and_open_shelves_dont() {
 /// Bodies inserted awake fall at once, primitives and `body.cook` shapes alike.
 #[test]
 fn awake_bodies_fall() {
-    use sf_coords::{WorldPos, WorldTransform};
+    use ol_coords::{WorldPos, WorldTransform};
 
     use crate::{BodyDesc, BodyKind, Layer, PhysicsParams, PhysicsWorld, ShapeRef};
     let (p, t) = box_mesh(Vec3::ZERO, Vec3::splat(0.05));

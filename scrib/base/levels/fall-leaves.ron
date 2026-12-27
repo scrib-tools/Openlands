@@ -1,4 +1,4 @@
-// spec: superfargoth/docs/specs/fall-leaves.md
+// spec: openlands/docs/specs/fall-leaves.md
 // Falling leaves (scene `level-fall-leaves`, check LEAF-1): a small glade on a wooded slope, broad trees and conifers round it. `sheds` names what
 // comes loose from a kind of tree (`records/falling_leaves.ron`). The trees are the game's own models; where the bake lacks one, a plain
 // stand-in. Meters, y up, x east, z south.

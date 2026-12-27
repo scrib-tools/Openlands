@@ -1,5 +1,5 @@
 //! Pipeline warm-up W2 (pipeline-warmup.md §5.7): the vendored `bevy_shader` front-end split
-//! (`superfargoth patch (own, W2a)`: `ShaderCache::{prepare, finish, cancel}` + `ShaderJob::compile`)
+//! (`openlands patch (own, W2a)`: `ShaderCache::{prepare, finish, cancel}` + `ShaderJob::compile`)
 //! and the compile pool size. Exact, GPU-free: modules are the composed WGSL strings.
 
 use std::sync::{Arc, Mutex};

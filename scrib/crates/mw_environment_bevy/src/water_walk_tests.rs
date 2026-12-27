@@ -10,17 +10,17 @@ use bevy_app::App;
 use bevy_ecs::entity::Entity;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use glam::{DVec3, Vec3};
-use sf_controller_bevy::{LocomotionIntent, MoveIntent, Mover, MoverMode, MoverParams, SfControllerPlugin};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_effects_bevy::sf_effects::{EffectEntry, EffectOp, EffectTable, InstanceFlags, Range, RollSeed, SourceClass, SourceRef};
-use sf_effects_bevy::{EffectCommand, EffectTableRes, Effects, SfEffectsPlugin};
-use sf_physics_bevy::Physics;
-use sf_physics_bevy::sf_physics::{BodyDesc, Layer, ShapeRef};
-use sf_stats_bevy::sf_stats::{ActorKey, Inputs, Settle, Sheet, StatDef, StatKind, StatOwner, StatTable, TestModel};
-use sf_stats_bevy::{SfStatsPlugin, StatRules, StatTableRes, Stats};
-use sf_tunables_bevy::TunablesPlugin;
-use sf_world::WorldspaceId;
-use sf_world_bevy::ActiveWorldspace;
+use ol_controller_bevy::{LocomotionIntent, MoveIntent, Mover, MoverMode, MoverParams, OlControllerPlugin};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_effects_bevy::ol_effects::{EffectEntry, EffectOp, EffectTable, InstanceFlags, Range, RollSeed, SourceClass, SourceRef};
+use ol_effects_bevy::{EffectCommand, EffectTableRes, Effects, OlEffectsPlugin};
+use ol_physics_bevy::Physics;
+use ol_physics_bevy::ol_physics::{BodyDesc, Layer, ShapeRef};
+use ol_stats_bevy::ol_stats::{ActorKey, Inputs, Settle, Sheet, StatDef, StatKind, StatOwner, StatTable, TestModel};
+use ol_stats_bevy::{OlStatsPlugin, StatRules, StatTableRes, Stats};
+use ol_tunables_bevy::TunablesPlugin;
+use ol_world::WorldspaceId;
+use ol_world_bevy::ActiveWorldspace;
 
 use super::{add, water_walking};
 use crate::water::Water;
@@ -42,10 +42,10 @@ fn app_with(table: EffectTable) -> (App, WorldspaceId) {
     #[allow(clippy::cast_possible_truncation)]
     let (room, world) = crate::water::flooded_interior("water walk pool", LEVEL as f32);
     let mut app = App::new();
-    app.add_plugins((TimePlugin, TunablesPlugin, SfStatsPlugin, SfEffectsPlugin))
+    app.add_plugins((TimePlugin, TunablesPlugin, OlStatsPlugin, OlEffectsPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(frame))
         .insert_resource(Time::<Fixed>::from_duration(frame))
-        .add_plugins(SfControllerPlugin::<Physics>::default())
+        .add_plugins(OlControllerPlugin::<Physics>::default())
         .init_resource::<Physics>()
         .insert_resource(StatTableRes(Arc::new(stat_table())))
         .insert_resource(StatRules(Arc::new(TestModel::default().rules())))

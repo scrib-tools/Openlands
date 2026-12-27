@@ -3,8 +3,8 @@
 use std::f32::consts::FRAC_PI_2;
 
 use glam::{Quat, Vec3};
-use sf_controller::{GroundProbe, ProbeQuery};
-use sf_coords::{WorldPos, WorldTransform};
+use ol_controller::{GroundProbe, ProbeQuery};
+use ol_coords::{WorldPos, WorldTransform};
 
 use crate::tests::{at, ground};
 use crate::{BodyDesc, BodyId, BodyKind, Layer, PhysicsParams, PhysicsWorld, Place, ShapeRef};

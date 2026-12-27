@@ -12,7 +12,7 @@
 //!   `AiCombat` packages).
 
 use serde::{Deserialize, Serialize};
-use sf_ids::ActorKey;
+use ol_ids::ActorKey;
 
 use super::CombatConfig;
 use crate::concern_rules::{ConcernRelation, ConcernRules, Rung};

@@ -1,8 +1,8 @@
 //! Turned wrists, ankles and upper arms on a human with finer joints for its limbs.
 
 use glam::{Affine3A, Mat4, Quat, Vec3};
-use sf_anim::{ModelPose, Skeleton};
-use sf_model::{CookedJoint, SkinVertex};
+use ol_anim::{ModelPose, Skeleton};
+use ol_model::{CookedJoint, SkinVertex};
 
 use crate::rig_tests::{game, joint_map, moved, people, pose};
 use crate::sample::made_up;
@@ -84,7 +84,7 @@ fn width(model: &HumanModel, person: &EvaluatedHuman, group: &str, skin: &[SkinV
 }
 
 /// The hand, turned about its own forearm.
-fn turned_wrist(skeleton: &Skeleton, degrees: f32) -> sf_anim::LocalPose {
+fn turned_wrist(skeleton: &Skeleton, degrees: f32) -> ol_anim::LocalPose {
     let rest = skeleton.rest_model();
     let at = |n: &str| Vec3::from(rest[skeleton.find(n).expect("a joint")].translation);
     let axis = (at("HandL") - at("ForeL")).normalize();

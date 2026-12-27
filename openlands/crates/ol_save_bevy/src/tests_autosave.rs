@@ -1,8 +1,8 @@
 //! Held refusals (the player is dead) and the game's autosave triggers (save.md "Autosave triggers").
 
 use bevy_time::{Time, Virtual};
-use sf_save::{SaveMode, SaveReason, SlotDir, StdFs};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_save::{SaveMode, SaveReason, SlotDir, StdFs};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use super::*;
 use crate::tests::{drain, new_game, save};

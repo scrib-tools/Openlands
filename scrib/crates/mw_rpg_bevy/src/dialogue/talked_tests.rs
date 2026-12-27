@@ -2,9 +2,9 @@
 use std::sync::Arc;
 
 use mw_rpg::NoSheets;
-use sf_records::RecordDb;
-use sf_rpg::{ActorKey, RpgCommand};
-use sf_rpg_ui::{DialogueRequest, DialogueView, EntryKind};
+use ol_records::RecordDb;
+use ol_rpg::{ActorKey, RpgCommand};
+use ol_rpg_ui::{DialogueRequest, DialogueView, EntryKind};
 use tes3::esp::{Dialogue, DialogueInfo, DialogueType2, Filter, FilterComparison, FilterFunction, FilterType, FilterValue, Npc};
 
 use super::{Rpg, id};

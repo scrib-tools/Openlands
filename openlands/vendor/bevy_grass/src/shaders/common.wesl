@@ -87,7 +87,7 @@ struct View {
     /// range instance positions are stored over, in metres either side of
     /// the origin.
     limits: vec4<f32>,
-    /// superfargoth patch (own: near tier): x: the density multiplier at the
+    /// openlands patch (own: near tier): x: the density multiplier at the
     /// camera; y: where it starts to taper and z: where it is back to 1, in
     /// metres.
     near: vec4<f32>,
@@ -168,7 +168,7 @@ fn density_falloff(view: View, distance: f32) -> f32 {
     return distance_thinning(view, distance) * mix(1.0, view.lod_density.z, into_mid);
 }
 
-/// superfargoth patch (own: near tier): the near ring's density multiplier at
+/// openlands patch (own: near tier): the near ring's density multiplier at
 /// `distance`: `near.x` to `near.y` metres, linear to 1 at `near.z`. 1 when
 /// the ring is off. It is not part of `density_falloff`, which also sets how
 /// far thinned blades widen: denser near blades keep their width. Twin of

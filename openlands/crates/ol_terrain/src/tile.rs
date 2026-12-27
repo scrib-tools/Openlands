@@ -2,7 +2,7 @@
 
 use glam::{DVec2, IVec3, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_coords::{GRID_CELL, WorldPos, partition_extent, partition_origin};
+use ol_coords::{GRID_CELL, WorldPos, partition_extent, partition_origin};
 
 use crate::source::Diagonal;
 
@@ -31,7 +31,7 @@ pub const TINT_SAMPLES: usize = TILE_QUADS / 4 + 1;
 pub const CANONICAL_DIAGONAL: Diagonal = Diagonal::Main;
 
 /// A canonical tile: level `level`, index (`x`, `z`) in the partition grid
-/// of shift `level` (`sf_coords`). Level 0 is 256 m.
+/// of shift `level` (`ol_coords`). Level 0 is 256 m.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct TileCoord {
     pub level: u8,

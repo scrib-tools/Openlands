@@ -1,10 +1,10 @@
-//! The player moves furniture (IN6; superfargoth `interaction-carry.md` "The player moves furniture"): the `move` verb of
+//! The player moves furniture (IN6; openlands `interaction-carry.md` "The player moves furniture"): the `move` verb of
 //! a piece's def layer (`base/records/object_use.ron`), offered while `mw.rules.interaction.move_furniture` is on.
 //!
 //! - **Refused, with a reason** (`gate`; the words: `mw_rpg_bevy` `use_outcome`): the player sits, someone else holds
 //!   one of its slots or moves it, its class weighs more than the player can drag, or it cannot come loose.
 //! - **Taken up**: the piece is loosened (`LoosenFurniture`), then the player's carrier grabs its body: carried when
-//!   light, dragged when heavy (`sf_physics::HolderLimits::mode_for`). Turning, throwing and letting go are the
+//!   light, dragged when heavy (`ol_physics::HolderLimits::mode_for`). Turning, throwing and letting go are the
 //!   carrier's (`crate::carry`).
 //! - **Its slots** are off from the loosening until it rests (`FurnitureRested`), whoever carries it (an NPC loosens a
 //!   piece the same way), so nobody walks to a seat that is in someone's hands. The framework writes where it rests to the overlay.
@@ -17,16 +17,16 @@ use bevy_time::{Time, Virtual};
 use mw_game_core::player::PlayerBody;
 use mw_interaction::data::{MOVES_FURNITURE, VERB_MOVE};
 use mw_interaction::tunables::{MOVE_FURNITURE, MOVE_WAIT_S};
-use sf_interaction::TagId;
-use sf_interaction_bevy::{
+use ol_interaction::TagId;
+use ol_interaction_bevy::{
     ActivationSystems, Furniture, FurnitureRefused, FurnitureRested, FurnitureSystems, IndexChange, InteractionClaims, InteractionUser,
     LoosenFurniture, ObjectUseData, PendingUses, PieceState, UseApproved, UseRefused,
 };
-use sf_physics_bevy::sf_physics::Layer;
-use sf_physics_bevy::{CarryFeedback, CarryInput, CarryOutcome, Holder, Physics, PhysicsSystems};
-use sf_script_bevy::PLAYER;
-use sf_tunables_bevy::{Id, Tunables, TunablesAppExt};
-use sf_world::PlacementId;
+use ol_physics_bevy::ol_physics::Layer;
+use ol_physics_bevy::{CarryFeedback, CarryInput, CarryOutcome, Holder, Physics, PhysicsSystems};
+use ol_script_bevy::PLAYER;
+use ol_tunables_bevy::{Id, Tunables, TunablesAppExt};
+use ol_world::PlacementId;
 
 use crate::index::{ResidentFurniture, follow_rested, offer_slots};
 use crate::input::PLAYER_USER;

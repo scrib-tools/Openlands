@@ -7,29 +7,29 @@
 //! - [`CONCERN_FEED_KIND`] (`sf.ai.concern_feed`): keyed by a world-change kind's name (`change.snuffed`): the
 //!   concern it raises with its severity and ttl, or the concern kind it resolves on the same object, and two
 //!   gates (`owned_only`, `witnessed_only`; [`ConcernFeedDef`]).
-//! - **Defaults** ([`DEFAULT_CONCERNS`], `superfargoth/base/framework/records/sf_ai_concerns.ron`): the framework's neutral rows, a record file a
+//! - **Defaults** ([`DEFAULT_CONCERNS`], `openlands/base/framework/records/ol_ai_concerns.ron`): the framework's neutral rows, a record file a
 //!   host applies below its mods ([`apply_default_concerns`]; the game's builtin mod lists it), so a mod patches
 //!   or replaces any row by id.
 //! - **Table** ([`ConcernFeeds::from_db`]): concern kinds get [`ConcernKindId`]s in name order, once, at load
 //!   (nothing in a tick compares strings); a row with an unknown kind, a severity outside 0..1 or a bad ttl is
 //!   refused with an error line and skipped, the rest load.
 //!
-//! Bevy-free, never names a game; the change kinds are the host's names (`sf_interaction`'s vocabulary in
-//! `sf_ai_bevy`).
+//! Bevy-free, never names a game; the change kinds are the host's names (`ol_interaction`'s vocabulary in
+//! `ol_ai_bevy`).
 
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_records::{FileError, FileOutcome, RecordDb, RecordError, RecordFormat, RecordId, SourceId, apply_record_file};
+use ol_records::{FileError, FileOutcome, RecordDb, RecordError, RecordFormat, RecordId, SourceId, apply_record_file};
 
 use crate::ids::ConcernKindId;
 
-/// `sf_records` kind of concern kinds.
+/// `ol_records` kind of concern kinds.
 pub const CONCERN_KIND_KIND: &str = "sf.ai.concern_kind";
-/// `sf_records` kind of the world-change → concern rows.
+/// `ol_records` kind of the world-change → concern rows.
 pub const CONCERN_FEED_KIND: &str = "sf.ai.concern_feed";
 /// The framework's default rows (module docs), a record file.
-pub const DEFAULT_CONCERNS: &str = "framework/records/sf_ai_concerns.ron";
+pub const DEFAULT_CONCERNS: &str = "framework/records/ol_ai_concerns.ron";
 
 /// An `sf.ai.concern_kind` record.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -96,7 +96,7 @@ pub fn register_concern_kinds(db: &mut RecordDb) -> Result<(), RecordError> {
 /// # Errors
 /// The file is missing or does not parse.
 pub fn apply_default_concerns(db: &mut RecordDb, source: SourceId) -> Result<FileOutcome, FileError> {
-    let text = sf_base::FRAMEWORK.read(DEFAULT_CONCERNS).map_err(|e| FileError { message: e.to_string(), line: 0, column: 0 })?;
+    let text = ol_base::FRAMEWORK.read(DEFAULT_CONCERNS).map_err(|e| FileError { message: e.to_string(), line: 0, column: 0 })?;
     apply_record_file(db, source, &text, RecordFormat::Ron)
 }
 
@@ -159,7 +159,7 @@ impl ConcernFeeds {
     pub fn defaults() -> Self {
         let mut db = RecordDb::new();
         register_concern_kinds(&mut db).expect("fresh db");
-        let source = db.add_source("sf_ai defaults", &[]);
+        let source = db.add_source("ol_ai defaults", &[]);
         let outcome = apply_default_concerns(&mut db, source).expect("the shipped concerns.ron parses");
         assert!(outcome.errors.is_empty(), "concerns.ron: {:?}", outcome.errors);
         Self::from_db(&db).0

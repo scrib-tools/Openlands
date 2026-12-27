@@ -13,7 +13,7 @@ doctest = false
 # The dev break key (`breakable::dev_break`); the app's `dev` turns it on.
 dev = []
 
-# A thin shell (build-perf.md rule 1): the logic is in `mw_interaction` and `sf_interaction`.
+# A thin shell (build-perf.md rule 1): the logic is in `mw_interaction` and `ol_interaction`.
 [dependencies]
 bevy_app = { workspace = true, features = ["std"] }
 # `AssetServer` / `UntypedHandle`: the wrapped spawner's `prepare`.
@@ -56,30 +56,30 @@ mw_player_bevy.workspace = true
 mw_scripts_bevy.workspace = true
 mw_world.workspace = true
 # `NoiseKindId`, `PerceptTarget`: an interaction noise as perception names it (IN18c).
-sf_ai.workspace = true
+ol_ai.workspace = true
 # `NoiseEvent`, `AiPerceptClock`, `AiPerceptionSystems`: the host reports interaction noises (IN18c).
-sf_ai_bevy.workspace = true
+ol_ai_bevy.workspace = true
 # `Store` / `Manifest`: where the baked defs are.
-sf_bake.workspace = true
+ol_bake.workspace = true
 # `WorldTransform`: placement frames.
-sf_coords.workspace = true
+ol_coords.workspace = true
 # `GameClock`: the overlay reset's clock (IN15b, module `reset`).
-sf_ids = { workspace = true, features = ["bevy"] }
+ol_ids = { workspace = true, features = ["bevy"] }
 # The tags of the states of `sf.effects.state`: a verb may ask for them.
-sf_effects.workspace = true
-sf_interaction.workspace = true
-sf_interaction_bevy.workspace = true
+ol_effects.workspace = true
+ol_interaction.workspace = true
+ol_interaction_bevy.workspace = true
 # `KinematicPlacements`: a swing door's body is kinematic.
-sf_mount_bevy.workspace = true
-sf_physics_bevy.workspace = true
+ol_mount_bevy.workspace = true
+ol_physics_bevy.workspace = true
 # The use keys and the list of verbs, from the keymap to a fixed tick's input.
-sf_player_bevy.workspace = true
-sf_records.workspace = true
+ol_player_bevy.workspace = true
+ol_records.workspace = true
 # `PLAYER`, `ScriptPlacements`.
-sf_script_bevy.workspace = true
-sf_tunables_bevy.workspace = true
-sf_world.workspace = true
-sf_world_bevy.workspace = true
+ol_script_bevy.workspace = true
+ol_tunables_bevy.workspace = true
+ol_world.workspace = true
+ol_world_bevy.workspace = true
 smallvec.workspace = true
 # `Light` / `LightFlags`: a `LIGH` record's facts (IN19c).
 tes3 = { workspace = true, features = ["esp"] }
@@ -99,11 +99,11 @@ mw_vfs.workspace = true
 # Encodes the test defs product.
 postcard.workspace = true
 # The door-body tests' leaf collider (a panel mesh).
-sf_controller.workspace = true
+ol_controller.workspace = true
 # The hearing reach test's listener (IN18d): an observer's `Mover`.
-sf_controller_bevy.workspace = true
+ol_controller_bevy.workspace = true
 # The door-body tests' model path (a body needs one).
-sf_vfs.workspace = true
+ol_vfs.workspace = true
 
 [lints]
 workspace = true

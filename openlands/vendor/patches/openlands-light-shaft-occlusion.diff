@@ -1,12 +1,12 @@
-# superfargoth patch (own, LSO: light shaft occlusion), superfargoth/docs/specs/aerial-shadow.md "S3" (ROADMAP 1.27 S3a, FG-12) + "Architecture review" A3 key split (2026-11-22: the aerial view LUT also writes the key light's single scattering; render_sky masks only that). Against the vendored tree as of 2026-11-22 (after AS: superfargoth-aerial-shadow.diff).
-diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/aerial_view_lut.wesl b/superfargoth/vendor/bevy_pbr/src/atmosphere/aerial_view_lut.wesl
---- a/superfargoth/vendor/bevy_pbr/src/atmosphere/aerial_view_lut.wesl Sky shafts (2026-12-14, aerial-shadow.md "Sky shafts as built"): `GpuAtmosphereLightShafts::sky_distance`, render_sky masks sky pixels too.
-+++ b/superfargoth/vendor/bevy_pbr/src/atmosphere/aerial_view_lut.wesl
+# openlands patch (own, LSO: light shaft occlusion), openlands/docs/specs/aerial-shadow.md "S3" (ROADMAP 1.27 S3a, FG-12) + "Architecture review" A3 key split (2026-11-22: the aerial view LUT also writes the key light's single scattering; render_sky masks only that). Against the vendored tree as of 2026-11-22 (after AS: openlands-aerial-shadow.diff).
+diff --git a/openlands/vendor/bevy_pbr/src/atmosphere/aerial_view_lut.wesl b/openlands/vendor/bevy_pbr/src/atmosphere/aerial_view_lut.wesl
+--- a/openlands/vendor/bevy_pbr/src/atmosphere/aerial_view_lut.wesl Sky shafts (2026-12-14, aerial-shadow.md "Sky shafts as built"): `GpuAtmosphereLightShafts::sky_distance`, render_sky masks sky pixels too.
++++ b/openlands/vendor/bevy_pbr/src/atmosphere/aerial_view_lut.wesl
 @@ -8,6 +8,14 @@ import package::{
          },
      }
  };
-+// superfargoth patch (own, LSO: light shaft occlusion, A3 key split): only the key variant
++// openlands patch (own, LSO: light shaft occlusion, A3 key split): only the key variant
 +// imports these (the stock link stays byte-identical).
 +@if(ATMOSPHERE_KEY_SINGLE)
 +import package::atmosphere::{
@@ -21,8 +21,8 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/aerial_view_lut.wesl b/
      return mix(smoothstep(hs - w, hs + w, y), 1.0, smoothstep(height_shadow.fade_start, 1.0, edge));
  }
  
-+// superfargoth patch (own, LSO: light shaft occlusion, A3 key split),
-+// `superfargoth/docs/specs/aerial-shadow.md` "Architecture review": the view's light shafts
++// openlands patch (own, LSO: light shaft occlusion, A3 key split),
++// `openlands/docs/specs/aerial-shadow.md` "Architecture review": the view's light shafts
 +// (`bevy_pbr::AtmosphereLightShafts`; field order is the layout of `GpuAtmosphereLightShafts`) and
 +// a second LUT of the same size and log encoding holding only the single scattering of the light
 +// toward `light_shafts.light_dir`, so `render_sky` can mask that light alone (the Rayleigh fill,
@@ -79,7 +79,7 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/aerial_view_lut.wesl b/
      var prev_t = 0.0;
      var total_inscattering = vec3(0.0);
      var throughput = vec3(1.0);
-+    // superfargoth patch (own, LSO: light shaft occlusion, A3 key split)
++    // openlands patch (own, LSO: light shaft occlusion, A3 key split)
 +    @if(ATMOSPHERE_KEY_SINGLE)
 +    var key_inscattering = vec3(0.0);
  
@@ -89,7 +89,7 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/aerial_view_lut.wesl b/
              // Analytical integration of the single scattering term in the radiance transfer equation
              let s_int = (inscattering - inscattering * sample_transmittance) / max(extinction, MIN_EXTINCTION);
              total_inscattering += throughput * s_int;
-+            // superfargoth patch (own, LSO: light shaft occlusion, A3 key split): the key light's
++            // openlands patch (own, LSO: light shaft occlusion, A3 key split): the key light's
 +            // single scattering, integrated and attenuated exactly like the total.
 +            @if(ATMOSPHERE_KEY_SINGLE && !ATMOSPHERE_HEIGHT_SHADOW)
 +            let key_single = sample_key_single_scattering(ray_dir, sample_pos, vec3(0.0), 1.0);
@@ -104,19 +104,19 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/aerial_view_lut.wesl b/
          // Store in log space to allow linear interpolation of exponential values between slices
          let log_inscattering = log(max(total_inscattering, vec3(1e-6)));
          textureStore(aerial_view_lut_out, vec3(vec2<u32>(idx.xy), slice_i), vec4(log_inscattering, 0.0));
-+        // superfargoth patch (own, LSO: light shaft occlusion, A3 key split): same log encoding.
++        // openlands patch (own, LSO: light shaft occlusion, A3 key split): same log encoding.
 +        @if(ATMOSPHERE_KEY_SINGLE)
 +        textureStore(aerial_view_key_lut_out, vec3(vec2<u32>(idx.xy), slice_i), vec4(log(max(key_inscattering, vec3(1e-6))), 0.0));
      }
  }
-diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/mod.rs b/superfargoth/vendor/bevy_pbr/src/atmosphere/mod.rs
---- a/superfargoth/vendor/bevy_pbr/src/atmosphere/mod.rs
-+++ b/superfargoth/vendor/bevy_pbr/src/atmosphere/mod.rs
+diff --git a/openlands/vendor/bevy_pbr/src/atmosphere/mod.rs b/openlands/vendor/bevy_pbr/src/atmosphere/mod.rs
+--- a/openlands/vendor/bevy_pbr/src/atmosphere/mod.rs
++++ b/openlands/vendor/bevy_pbr/src/atmosphere/mod.rs
 @@ -52,6 +52,8 @@ use bevy_ecs::{
      entity::Entity,
      query::{Changed, With},
      schedule::IntoScheduleConfigs,
-+    // superfargoth patch (own, LSO: light shaft occlusion)
++    // openlands patch (own, LSO: light shaft occlusion)
 +    schedule::SystemSet,
      system::{Commands, Query},
  };
@@ -125,16 +125,16 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/mod.rs b/superfargoth/v
                          .before(Core3dSystems::MainPass),
                      render_sky
                          .after(main_opaque_pass_3d)
-+                        // superfargoth patch (own, LSO: light shaft occlusion)
++                        // openlands patch (own, LSO: light shaft occlusion)
 +                        .after(RenderSkyInputs)
-                         // superfargoth patch (own: sky after water): the sky and the aerial
+                         // openlands patch (own: sky after water): the sky and the aerial
                          // perspective read the depth of transmissive draws too (the water, W-ORDER).
                          .after(crate::transmission::main_transmissive_pass_3d)
 @@ -288,6 +292,62 @@ pub struct AtmosphereHeightShadowImage(pub AssetId<Image>);
- /// superfargoth patch (own, AS: aerial shadow): the shader def of the shadowed aerial view LUT.
+ /// openlands patch (own, AS: aerial shadow): the shader def of the shadowed aerial view LUT.
  pub const ATMOSPHERE_HEIGHT_SHADOW_DEF: &str = "ATMOSPHERE_HEIGHT_SHADOW";
  
-+/// superfargoth patch (own, LSO: light shaft occlusion), `superfargoth/docs/specs/aerial-shadow.md`
++/// openlands patch (own, LSO: light shaft occlusion), `openlands/docs/specs/aerial-shadow.md`
 +/// "S3": a render-world view component giving `render_sky` a screen-space light shaft occlusion
 +/// (UE "Light Shaft Occlusion", Mitchell 2007): `occlusion` is a filterable float texture over the
 +/// view's (internal-resolution) viewport whose red channel `o` in `[0, 1]` says how much of the
@@ -156,7 +156,7 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/mod.rs b/superfargoth/v
 +    pub uniform: bevy_render::render_resource::Buffer,
 +}
 +
-+/// superfargoth patch (own, LSO: light shaft occlusion): the uniform of
++/// openlands patch (own, LSO: light shaft occlusion): the uniform of
 +/// [`AtmosphereLightShafts`] (`render_sky.wesl` `AtmosphereLightShafts`; field order is the
 +/// layout).
 +#[derive(Clone, Copy, ShaderType, Debug, Default, PartialEq)]
@@ -168,23 +168,23 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/mod.rs b/superfargoth/v
 +    pub darkness: f32,
 +    /// The lobe's Henyey-Greenstein asymmetry (the haze's Mie asymmetry).
 +    pub lobe_g: f32,
-+    /// superfargoth patch (own, LSO, sky shafts): sky pixels mask the key light's single
++    /// openlands patch (own, LSO, sky shafts): sky pixels mask the key light's single
 +    /// scattering of the first `sky_distance` meters of their ray too (the key LUT at that
 +    /// distance); 0 = the sky is stock (geometry pixels only).
 +    pub sky_distance: f32,
 +}
 +
-+/// superfargoth patch (own, LSO: light shaft occlusion): the shader def of `render_sky` with the
++/// openlands patch (own, LSO: light shaft occlusion): the shader def of `render_sky` with the
 +/// light shaft occlusion.
 +pub const ATMOSPHERE_LIGHT_SHAFTS_DEF: &str = "ATMOSPHERE_LIGHT_SHAFTS";
 +
-+/// superfargoth patch (own, LSO: light shaft occlusion, A3 key split): the shader def of the
++/// openlands patch (own, LSO: light shaft occlusion, A3 key split): the shader def of the
 +/// aerial view LUT that also writes the key light's single scattering (views with an
 +/// [`AtmosphereLightShafts`]; combines with [`ATMOSPHERE_HEIGHT_SHADOW_DEF`], whose height shadow
 +/// the key LUT then carries too, so `total - key` stays the unmasked rest).
 +pub const ATMOSPHERE_KEY_SINGLE_DEF: &str = "ATMOSPHERE_KEY_SINGLE";
 +
-+/// superfargoth patch (own, LSO: light shaft occlusion): `Core3d` systems that write what
++/// openlands patch (own, LSO: light shaft occlusion): `Core3d` systems that write what
 +/// `render_sky` reads (an [`AtmosphereLightShafts`] texture) go in this set; `render_sky` runs
 +/// after it. A public name for that order (`render_sky` itself is private).
 +#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -193,14 +193,14 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/mod.rs b/superfargoth/v
  /// For each camera with [`AtmosphereSettings`], picks the nearest [`Atmosphere`] by world-space
  /// distance to its origin, copies it as [`ExtractedAtmosphere`], and builds [`GpuAtmosphereSettings`].
  pub fn extract_atmosphere(
-diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/node.rs b/superfargoth/vendor/bevy_pbr/src/atmosphere/node.rs
---- a/superfargoth/vendor/bevy_pbr/src/atmosphere/node.rs
-+++ b/superfargoth/vendor/bevy_pbr/src/atmosphere/node.rs
+diff --git a/openlands/vendor/bevy_pbr/src/atmosphere/node.rs b/openlands/vendor/bevy_pbr/src/atmosphere/node.rs
+--- a/openlands/vendor/bevy_pbr/src/atmosphere/node.rs
++++ b/openlands/vendor/bevy_pbr/src/atmosphere/node.rs
 @@ -6,6 +6,8 @@ use bevy_render::{
      diagnostic::RecordDiagnostics,
      extract_component::DynamicUniformIndex,
      render_resource::{ComputePass, ComputePassDescriptor, PipelineCache, RenderPassDescriptor},
-+    // superfargoth patch (own, LSO: light shaft occlusion, A3 key split)
++    // openlands patch (own, LSO: light shaft occlusion, A3 key split)
 +    render_resource::{BindGroup, ComputePipeline},
      renderer::{RenderContext, ViewQuery},
      view::{ViewTarget, ViewUniformOffset},
@@ -209,13 +209,13 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/node.rs b/superfargoth/
      resources::{
          AtmosphereBindGroups, AtmosphereLutPipelines, AtmosphereStaticLutCache,
          AtmosphereTransformsOffset, RenderSkyPipelineId,
-+        // superfargoth patch (own, LSO: light shaft occlusion)
++        // openlands patch (own, LSO: light shaft occlusion)
 +        RenderSkyLightShaftsPipelineId,
      },
      GpuAtmosphereHeightShadow, GpuAtmosphereSettings,
  };
  
-+/// superfargoth patch (own, LSO: light shaft occlusion, A3 key split): the aerial view LUT pass
++/// openlands patch (own, LSO: light shaft occlusion, A3 key split): the aerial view LUT pass
 +/// that also writes the key LUT (`ATMOSPHERE_KEY_SINGLE`), when the view has its group and the
 +/// pipeline is compiled: with the height shadow (and its dynamic offset) whenever the view's AS
 +/// pass would run with one, so the key LUT carries the same shadow as the total. `render_sky` reads
@@ -246,9 +246,9 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/node.rs b/superfargoth/
          &GpuAtmosphereSettings,
 @@ -147,12 +177,30 @@ pub fn atmosphere_luts(
  
-     // superfargoth patch (own, AS: aerial shadow): the shadowed variant when the view has a height
+     // openlands patch (own, AS: aerial shadow): the shadowed variant when the view has a height
      // shadow on the GPU and its pipeline is ready; otherwise the stock pass.
-+    // superfargoth patch (own, LSO: light shaft occlusion, A3 key split): first the variant that
++    // openlands patch (own, LSO: light shaft occlusion, A3 key split): first the variant that
 +    // also writes the key LUT, when the view has light shafts.
      let height_shadow = bind_groups
          .aerial_view_lut_height_shadow
@@ -280,15 +280,15 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/node.rs b/superfargoth/
              &ViewLightsUniformOffset,
              &RenderSkyPipelineId,
              Option<&MainPassResolutionOverride>,
-+            // superfargoth patch (own, LSO: light shaft occlusion)
++            // openlands patch (own, LSO: light shaft occlusion)
 +            Option<&RenderSkyLightShaftsPipelineId>,
-+            // superfargoth patch (own, LSO: light shaft occlusion, A3 key split)
++            // openlands patch (own, LSO: light shaft occlusion, A3 key split)
 +            Option<&DynamicUniformIndex<GpuAtmosphereHeightShadow>>,
          ),
          bevy_ecs::query::Without<super::SkyOccluded>,
      >,
      pipeline_cache: Res<PipelineCache>,
-+    // superfargoth patch (own, LSO: light shaft occlusion, A3 key split)
++    // openlands patch (own, LSO: light shaft occlusion, A3 key split)
 +    lut_pipelines: Res<AtmosphereLutPipelines>,
      mut ctx: RenderContext,
  ) {
@@ -306,7 +306,7 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/node.rs b/superfargoth/
          return;
      }; //TODO: warning
  
-+    // superfargoth patch (own, LSO: light shaft occlusion): the occluded variant when the view
++    // openlands patch (own, LSO: light shaft occlusion): the occluded variant when the view
 +    // has its bind group and the pipeline is compiled (A3 key split: and this frame's aerial pass
 +    // writes the key LUT); otherwise the stock pass.
 +    let key_lut_written = aerial_view_lut_key_single(
@@ -334,9 +334,9 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/node.rs b/superfargoth/
          &[
              atmosphere_uniforms_offset.index(),
              settings_uniforms_offset.index(),
-diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/render_sky.wesl b/superfargoth/vendor/bevy_pbr/src/atmosphere/render_sky.wesl
---- a/superfargoth/vendor/bevy_pbr/src/atmosphere/render_sky.wesl
-+++ b/superfargoth/vendor/bevy_pbr/src/atmosphere/render_sky.wesl
+diff --git a/openlands/vendor/bevy_pbr/src/atmosphere/render_sky.wesl b/openlands/vendor/bevy_pbr/src/atmosphere/render_sky.wesl
+--- a/openlands/vendor/bevy_pbr/src/atmosphere/render_sky.wesl
++++ b/openlands/vendor/bevy_pbr/src/atmosphere/render_sky.wesl
 @@ -1,5 +1,5 @@
  import package::atmosphere::{
 -    bindings::{view, settings},
@@ -348,7 +348,7 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/render_sky.wesl b/super
  @else
  @group(0) @binding(13) var depth_texture: texture_depth_2d;
  
-+// superfargoth patch (own, LSO: light shaft occlusion), `superfargoth/docs/specs/aerial-shadow.md`
++// openlands patch (own, LSO: light shaft occlusion), `openlands/docs/specs/aerial-shadow.md`
 +// "S3": a screen-space light shaft occlusion (`bevy_pbr::AtmosphereLightShafts`; field order is the
 +// layout of `GpuAtmosphereLightShafts`). `light_shafts_occlusion.r` = how much of the way from the
 +// pixel to the light is open sky (Mitchell 2007, UE "Light Shaft Occlusion").
@@ -396,7 +396,7 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/render_sky.wesl b/super
 +// The key light's visibility on the pixel: `1 - darkness * (1 - o) * lobe`, `lobe` a forward lobe
 +// toward the light (Henyey-Greenstein normalised to 1 at the light; exactly 1 everywhere at
 +// `lobe_g` 0, so a per-pixel visibility texture passes through as `1 - darkness * (1 - o)`).
-+// CPU twin: `sf_atmos::shafts::{lobe, occlusion}`.
++// CPU twin: `ol_atmos::shafts::{lobe, occlusion}`.
 +@if(ATMOSPHERE_LIGHT_SHAFTS)
 +fn light_shaft_occlusion(uv: vec2<f32>, ray_dir_ws: vec3<f32>) -> f32 {
 +    if light_shafts.darkness <= 0.0 {
@@ -416,7 +416,7 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/render_sky.wesl b/super
              inscattering = result.inscattering + airglow(r, mu);
              transmittance = result.transmittance;
          }
-+        // superfargoth patch (own, LSO, sky shafts): a sky ray's key-light single scattering of
++        // openlands patch (own, LSO, sky shafts): a sky ray's key-light single scattering of
 +        // its first `sky_distance` meters (the haze under the clouds) is masked as the geometry's
 +        // is, so cloud shadows draw crepuscular rays in the sky. Before the sun disc.
 +        @if(ATMOSPHERE_LIGHT_SHAFTS)
@@ -433,7 +433,7 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/render_sky.wesl b/super
              inscattering = result.inscattering;
              transmittance = result.transmittance;
          }
-+        // superfargoth patch (own, LSO: light shaft occlusion, A3 key split): only the key
++        // openlands patch (own, LSO: light shaft occlusion, A3 key split): only the key
 +        // light's single scattering is masked where the scene hides that light (sky pixels: above,
 +        // with `sky_distance`). The raymarched path (`rendering_method` 1, unused here)
 +        // has no key split and stays unmasked.
@@ -447,25 +447,25 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/render_sky.wesl b/super
      }
  
      // exposure compensation
-diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/resources.rs b/superfargoth/vendor/bevy_pbr/src/atmosphere/resources.rs
---- a/superfargoth/vendor/bevy_pbr/src/atmosphere/resources.rs
-+++ b/superfargoth/vendor/bevy_pbr/src/atmosphere/resources.rs
+diff --git a/openlands/vendor/bevy_pbr/src/atmosphere/resources.rs b/openlands/vendor/bevy_pbr/src/atmosphere/resources.rs
+--- a/openlands/vendor/bevy_pbr/src/atmosphere/resources.rs
++++ b/openlands/vendor/bevy_pbr/src/atmosphere/resources.rs
 @@ -33,6 +33,10 @@ use super::{
      AtmosphereHeightShadowImage, GpuAtmosphereHeightShadow, GpuAtmosphereSettings,
      ATMOSPHERE_HEIGHT_SHADOW_DEF,
  };
-+// superfargoth patch (own, LSO: light shaft occlusion)
++// openlands patch (own, LSO: light shaft occlusion)
 +use super::{AtmosphereLightShafts, GpuAtmosphereLightShafts, ATMOSPHERE_LIGHT_SHAFTS_DEF};
-+// superfargoth patch (own, LSO: light shaft occlusion, A3 key split)
++// openlands patch (own, LSO: light shaft occlusion, A3 key split)
 +use super::ATMOSPHERE_KEY_SINGLE_DEF;
  
  #[derive(Resource)]
  pub(crate) struct AtmosphereBindGroupLayouts {
 @@ -45,12 +49,22 @@ pub(crate) struct AtmosphereBindGroupLayouts {
-     /// superfargoth patch (own, AS: aerial shadow): the aerial view LUT's bindings plus the
+     /// openlands patch (own, AS: aerial shadow): the aerial view LUT's bindings plus the
      /// height shadow's uniform (14), map (15) and its sampler (16).
      pub aerial_view_lut_height_shadow: BindGroupLayoutDescriptor,
-+    /// superfargoth patch (own, LSO: light shaft occlusion, A3 key split): the aerial view LUT's
++    /// openlands patch (own, LSO: light shaft occlusion, A3 key split): the aerial view LUT's
 +    /// bindings plus the light shafts' uniform (17) and the key LUT's storage texture (18),
 +    /// without and with the height shadow (14-16).
 +    pub aerial_view_lut_key_single: BindGroupLayoutDescriptor,
@@ -476,7 +476,7 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/resources.rs b/superfar
  pub(crate) struct RenderSkyBindGroupLayouts {
      pub render_sky: BindGroupLayoutDescriptor,
      pub render_sky_msaa: BindGroupLayoutDescriptor,
-+    /// superfargoth patch (own, LSO: light shaft occlusion): the stock entries plus the light
++    /// openlands patch (own, LSO: light shaft occlusion): the stock entries plus the light
 +    /// shaft occlusion's uniform (14) and texture (15), and (A3 key split) the key LUT (16),
 +    /// without and with MSAA.
 +    pub render_sky_light_shafts: BindGroupLayoutDescriptor,
@@ -488,7 +488,7 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/resources.rs b/superfar
              ),
          );
  
-+        // superfargoth patch (own, LSO: light shaft occlusion, A3 key split): the stock entries
++        // openlands patch (own, LSO: light shaft occlusion, A3 key split): the stock entries
 +        // (and the height shadow's) plus the light shafts' uniform and the key LUT.
 +        let aerial_view_lut_key_single = BindGroupLayoutDescriptor::new(
 +            "aerial_view_lut_key_single_bind_group_layout",
@@ -536,7 +536,7 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/resources.rs b/superfar
 +            ),
 +        );
 +
-         // superfargoth patch (own, P1b): unit falloff and phase LUTs in (read with
+         // openlands patch (own, P1b): unit falloff and phase LUTs in (read with
          // `textureLoad`), the stock combined density and scattering LUTs out.
          let medium_lut = BindGroupLayoutDescriptor::new(
 @@ -230,10 +292,18 @@ impl AtmosphereBindGroupLayouts {
@@ -549,7 +549,7 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/resources.rs b/superfar
      }
  }
  
-+/// superfargoth patch (own, LSO: light shaft occlusion, A3 key split): an aerial view LUT's
++/// openlands patch (own, LSO: light shaft occlusion, A3 key split): an aerial view LUT's
 +/// storage binding (the stock LUT at 13, the key LUT at 18).
 +fn aerial_view_lut_storage() -> BindGroupLayoutEntryBuilder {
 +    texture_storage_3d(TextureFormat::Rgba16Float, StorageTextureAccess::WriteOnly)
@@ -562,7 +562,7 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/resources.rs b/superfar
              ),
          );
  
-+        // superfargoth patch (own, LSO: light shaft occlusion)
++        // openlands patch (own, LSO: light shaft occlusion)
 +        let render_sky_light_shafts = render_sky_light_shafts_layout(
 +            "render_sky_light_shafts_bind_group_layout",
 +            texture_2d(TextureSampleType::Depth),
@@ -583,7 +583,7 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/resources.rs b/superfar
      }
  }
  
-+/// superfargoth patch (own, LSO: light shaft occlusion): `render_sky`'s stock entries (`depth` at
++/// openlands patch (own, LSO: light shaft occlusion): `render_sky`'s stock entries (`depth` at
 +/// 13) plus the light shaft occlusion's uniform (14) and texture (15, sampled with 12), and (A3
 +/// key split) the key LUT (16, sampled with 12).
 +fn render_sky_light_shafts_layout(
@@ -621,10 +621,10 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/resources.rs b/superfar
  pub struct AtmosphereSampler(Sampler);
  
 @@ -326,6 +442,11 @@ pub(crate) struct AtmosphereLutPipelines {
-     /// superfargoth patch (own, AS: aerial shadow): `aerial_view_lut.wesl` with
+     /// openlands patch (own, AS: aerial shadow): `aerial_view_lut.wesl` with
      /// [`ATMOSPHERE_HEIGHT_SHADOW_DEF`], for views with an `AtmosphereHeightShadow`.
      pub aerial_view_lut_height_shadow: CachedComputePipelineId,
-+    /// superfargoth patch (own, LSO: light shaft occlusion, A3 key split): with
++    /// openlands patch (own, LSO: light shaft occlusion, A3 key split): with
 +    /// [`ATMOSPHERE_KEY_SINGLE_DEF`] (views with an [`AtmosphereLightShafts`]), without and with
 +    /// the height shadow.
 +    pub aerial_view_lut_key_single: CachedComputePipelineId,
@@ -636,7 +636,7 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/resources.rs b/superfar
                  ..default()
              });
  
-+        // superfargoth patch (own, LSO: light shaft occlusion, A3 key split)
++        // openlands patch (own, LSO: light shaft occlusion, A3 key split)
 +        let aerial_view_lut_key_single =
 +            pipeline_cache.queue_compute_pipeline(ComputePipelineDescriptor {
 +                label: Some("aerial_view_lut_key_single_pipeline".into()),
@@ -673,7 +673,7 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/resources.rs b/superfar
  #[derive(Component)]
  pub(crate) struct RenderSkyPipelineId(pub CachedRenderPipelineId);
  
-+/// superfargoth patch (own, LSO: light shaft occlusion): the view's `render_sky` pipeline with the
++/// openlands patch (own, LSO: light shaft occlusion): the view's `render_sky` pipeline with the
 +/// light shaft occlusion, while it has an [`AtmosphereLightShafts`].
 +#[derive(Component)]
 +pub(crate) struct RenderSkyLightShaftsPipelineId(pub CachedRenderPipelineId);
@@ -682,7 +682,7 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/resources.rs b/superfar
  pub(crate) struct RenderSkyPipelineKey {
      pub msaa_samples: u32,
      pub dual_source_blending: bool,
-+    /// superfargoth patch (own, LSO: light shaft occlusion)
++    /// openlands patch (own, LSO: light shaft occlusion)
 +    pub light_shafts: bool,
  }
  
@@ -691,7 +691,7 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/resources.rs b/superfar
          if key.dual_source_blending {
              shader_defs.push("DUAL_SOURCE_BLENDING".into());
          }
-+        // superfargoth patch (own, LSO: light shaft occlusion)
++        // openlands patch (own, LSO: light shaft occlusion)
 +        if key.light_shafts {
 +            shader_defs.push(ATMOSPHERE_LIGHT_SHAFTS_DEF.into());
 +        }
@@ -706,7 +706,7 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/resources.rs b/superfar
 -                self.render_sky.clone()
 -            } else {
 -                self.render_sky_msaa.clone()
-+            // superfargoth patch (own, LSO: light shaft occlusion): the layout with its bindings.
++            // openlands patch (own, LSO: light shaft occlusion): the layout with its bindings.
 +            layout: vec![match (key.msaa_samples == 1, key.light_shafts) {
 +                (true, false) => self.render_sky.clone(),
 +                (false, false) => self.render_sky_msaa.clone(),
@@ -720,7 +720,7 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/resources.rs b/superfar
  
  pub(super) fn queue_render_sky_pipelines(
 -    views: Query<(Entity, &Msaa), (With<Camera>, With<ExtractedAtmosphere>)>,
-+    // superfargoth patch (own, LSO: light shaft occlusion): `Has<AtmosphereLightShafts>`.
++    // openlands patch (own, LSO: light shaft occlusion): `Has<AtmosphereLightShafts>`.
 +    views: Query<
 +        (Entity, &Msaa, bevy_ecs::query::Has<AtmosphereLightShafts>),
 +        (With<Camera>, With<ExtractedAtmosphere>),
@@ -752,7 +752,7 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/resources.rs b/superfar
 +        };
 +        let id = specializer.specialize(&pipeline_cache, &layouts, key);
          commands.entity(entity).insert(RenderSkyPipelineId(id));
-+        // superfargoth patch (own, LSO: light shaft occlusion): the occluded variant beside the
++        // openlands patch (own, LSO: light shaft occlusion): the occluded variant beside the
 +        // stock one (the stock pass draws until it is compiled and bound).
 +        if light_shafts {
 +            let key = RenderSkyPipelineKey {
@@ -775,11 +775,11 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/resources.rs b/superfar
      pub multiscattering_lut: CachedTexture,
      pub sky_view_lut: CachedTexture,
      pub aerial_view_lut: CachedTexture,
-+    /// superfargoth patch (own, LSO: light shaft occlusion, A3 key split): the key light's single
++    /// openlands patch (own, LSO: light shaft occlusion, A3 key split): the key light's single
 +    /// scattering, same size, format and log encoding as `aerial_view_lut`; only while the view has
 +    /// an [`AtmosphereLightShafts`].
 +    pub aerial_view_key_lut: Option<CachedTexture>,
-     /// superfargoth patch (own, P1b): the stock combined medium density LUT
+     /// openlands patch (own, P1b): the stock combined medium density LUT
      /// (`falloff x 2`: absorption row, scattering row), coefficients times the view's live
      /// `ScatteringMediumScales`; written by `medium_lut.wesl` with the static LUTs.
 @@ -495,13 +674,19 @@ pub struct AtmosphereTextures {
@@ -787,7 +787,7 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/resources.rs b/superfar
  
  pub(super) fn prepare_atmosphere_textures(
 -    views: Query<(Entity, &GpuAtmosphereSettings, &ExtractedAtmosphere)>,
-+    // superfargoth patch (own, LSO: light shaft occlusion, A3 key split): `Has<AtmosphereLightShafts>`.
++    // openlands patch (own, LSO: light shaft occlusion, A3 key split): `Has<AtmosphereLightShafts>`.
 +    views: Query<(
 +        Entity,
 +        &GpuAtmosphereSettings,
@@ -801,14 +801,14 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/resources.rs b/superfar
  ) {
 -    for (entity, lut_settings, atmosphere) in &views {
 +    for (entity, lut_settings, atmosphere, light_shafts) in &views {
-         // superfargoth patch (own, P1b): the combined medium LUTs match the medium's
+         // openlands patch (own, P1b): the combined medium LUTs match the medium's
          // resolution (stock `GpuScatteringMedium` sizes). No medium yet: the bind groups
          // fail on the same missing asset this frame.
 @@ -591,12 +776,30 @@ pub(super) fn prepare_atmosphere_textures(
              },
          );
  
-+        // superfargoth patch (own, LSO: light shaft occlusion, A3 key split)
++        // openlands patch (own, LSO: light shaft occlusion, A3 key split)
 +        let aerial_view_key_lut = light_shafts.then(|| {
 +            texture_cache.get(
 +                &render_device,
@@ -836,26 +836,26 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/resources.rs b/superfar
                  medium_scattering_lut,
              }
 @@ -776,7 +979,15 @@ pub(crate) struct AtmosphereBindGroups {
-     /// superfargoth patch (own, AS: aerial shadow): the shadowed aerial view LUT's group, when
+     /// openlands patch (own, AS: aerial shadow): the shadowed aerial view LUT's group, when
      /// the view has a height shadow whose map is on the GPU.
      pub aerial_view_lut_height_shadow: Option<BindGroup>,
-+    /// superfargoth patch (own, LSO: light shaft occlusion, A3 key split): the aerial view LUT's
++    /// openlands patch (own, LSO: light shaft occlusion, A3 key split): the aerial view LUT's
 +    /// groups that also write the key LUT, when the view has an [`AtmosphereLightShafts`] and its
 +    /// key LUT (the second also with the height shadow, as `aerial_view_lut_height_shadow`).
 +    pub aerial_view_lut_key_single: Option<BindGroup>,
 +    pub aerial_view_lut_height_shadow_key_single: Option<BindGroup>,
      pub render_sky: BindGroup,
-+    /// superfargoth patch (own, LSO: light shaft occlusion): `render_sky`'s group with the light
++    /// openlands patch (own, LSO: light shaft occlusion): `render_sky`'s group with the light
 +    /// shaft occlusion, when the view has an [`AtmosphereLightShafts`] (A3: and its key LUT).
 +    pub render_sky_light_shafts: Option<BindGroup>,
-     /// superfargoth patch (own, P1b): writes the combined medium LUTs (`medium_lut.wesl`).
+     /// openlands patch (own, P1b): writes the combined medium LUTs (`medium_lut.wesl`).
      pub medium_lut: BindGroup,
      /// Threads of the `medium_lut` dispatch: `falloff x max(phase, 2)`.
 @@ -814,6 +1025,8 @@ pub(super) fn prepare_atmosphere_bind_groups(
              &Msaa,
-             // superfargoth patch (own, AS: aerial shadow)
+             // openlands patch (own, AS: aerial shadow)
              Option<&AtmosphereHeightShadowImage>,
-+            // superfargoth patch (own, LSO: light shaft occlusion)
++            // openlands patch (own, LSO: light shaft occlusion)
 +            Option<&AtmosphereLightShafts>,
          ),
          (With<Camera3d>, With<ExtractedAtmosphere>),
@@ -881,7 +881,7 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/resources.rs b/superfar
              .attachment
 @@ -1005,9 +1226,11 @@ pub(super) fn prepare_atmosphere_bind_groups(
  
-         // superfargoth patch (own, AS: aerial shadow): the stock entries plus the height shadow's
+         // openlands patch (own, AS: aerial shadow): the stock entries plus the height shadow's
          // uniform, map and the map's own sampler; none until the map is on the GPU.
 -        let aerial_view_lut_height_shadow = height_shadow
 +        let height_shadow = height_shadow
@@ -897,7 +897,7 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/resources.rs b/superfar
                  )
              });
  
-+        // superfargoth patch (own, LSO: light shaft occlusion, A3 key split): the light shafts'
++        // openlands patch (own, LSO: light shaft occlusion, A3 key split): the light shafts'
 +        // uniform and the key LUT, when the view has both.
 +        let key_single = light_shafts.zip(textures.aerial_view_key_lut.as_ref());
 +        let aerial_view_lut_key_single = key_single.map(|(shafts, key_lut)| {
@@ -956,7 +956,7 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/resources.rs b/superfar
              )),
          );
  
-+        // superfargoth patch (own, LSO: light shaft occlusion): the stock entries plus the light
++        // openlands patch (own, LSO: light shaft occlusion): the stock entries plus the light
 +        // shaft occlusion's uniform and texture, and (A3 key split) the key LUT; none without it.
 +        let render_sky_light_shafts = key_single.map(|(shafts, key_lut)| {
 +            render_device.create_bind_group(
@@ -1004,18 +1004,18 @@ diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/resources.rs b/superfar
 # BG-291 (2026-12-15), on top of the render_sky.wesl section above: the occlusion texture is read by the
 # pixel's kind (`light_shaft_open`, `light_shaft_tap_weight`: sky texels for a sky pixel, geometry texels by
 # depth for a geometry pixel; texel scene distance in blue, 0 = sky), never plain bilinear.
-diff --git a/superfargoth/vendor/bevy_pbr/src/atmosphere/render_sky.wesl b/superfargoth/vendor/bevy_pbr/src/atmosphere/render_sky.wesl
+diff --git a/openlands/vendor/bevy_pbr/src/atmosphere/render_sky.wesl b/openlands/vendor/bevy_pbr/src/atmosphere/render_sky.wesl
 index a74553b8..04714b7b 100644
---- a/superfargoth/vendor/bevy_pbr/src/atmosphere/render_sky.wesl
-+++ b/superfargoth/vendor/bevy_pbr/src/atmosphere/render_sky.wesl
+--- a/openlands/vendor/bevy_pbr/src/atmosphere/render_sky.wesl
++++ b/openlands/vendor/bevy_pbr/src/atmosphere/render_sky.wesl
 @@ -66,16 +66,64 @@ fn mask_key_single(total: vec3<f32>, key_single: vec3<f32>, occlusion: f32) -> v
      return total - (1.0 - clamp(occlusion, 0.0, 1.0)) * min(key_single, total);
  }
  
-+// superfargoth patch (own, LSO, BG-291): a texel's weight for a pixel, both as scene distances
++// openlands patch (own, LSO, BG-291): a texel's weight for a pixel, both as scene distances
 +// (0: sky). A sky pixel takes sky texels only, a geometry pixel geometry texels by a Gaussian in
 +// octaves of the distance ratio (sigma 0.25, floor 1e-4). CPU twin:
-+// `sf_atmos::sun_visibility::tap_weight`.
++// `ol_atmos::sun_visibility::tap_weight`.
 +@if(ATMOSPHERE_LIGHT_SHAFTS)
 +fn light_shaft_tap_weight(pixel: f32, tap: f32) -> f32 {
 +    let sky_pixel = pixel <= 0.0;
@@ -1027,10 +1027,10 @@ index a74553b8..04714b7b 100644
 +    return exp(-0.5 * e * e) + 1e-4;
 +}
 +
-+// superfargoth patch (own, LSO, BG-291): the occlusion texture's red at `uv` from its four
++// openlands patch (own, LSO, BG-291): the occlusion texture's red at `uv` from its four
 +// bilinear taps weighted by `light_shaft_tap_weight`; plain bilinear when none is of the pixel's
 +// kind, which is also what a texture without distances (blue 0) gives a geometry pixel. CPU twin:
-+// `sf_atmos::sun_visibility::read`.
++// `ol_atmos::sun_visibility::read`.
 +@if(ATMOSPHERE_LIGHT_SHAFTS)
 +fn light_shaft_open(uv: vec2<f32>, pixel: f32) -> f32 {
 +    let size = vec2<f32>(textureDimensions(light_shafts_occlusion));
@@ -1059,7 +1059,7 @@ index a74553b8..04714b7b 100644
  // The key light's visibility on the pixel: `1 - darkness * (1 - o) * lobe`, `lobe` a forward lobe
  // toward the light (Henyey-Greenstein normalised to 1 at the light; exactly 1 everywhere at
  // `lobe_g` 0, so a per-pixel visibility texture passes through as `1 - darkness * (1 - o)`).
- // CPU twin: `sf_atmos::shafts::{lobe, occlusion}`.
+ // CPU twin: `ol_atmos::shafts::{lobe, occlusion}`.
 +//
 +// BG-291: `pixel` is the pixel's scene distance (0: sky). The texture may be half resolution with
 +// one ray's visibility per texel, the nearest geometry of its 2×2 block, and that texel's scene

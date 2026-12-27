@@ -32,7 +32,7 @@ all external claims are U** (not read in full).
 - **Cyberpunk 2077:** police pursuit finds lanes on a graph across a vertical city and generates spawn points off the
   main thread ([GDC 2025](https://gdcvault.com/play/1035509/Heat-MaxTac-and-Blockades-Expanding), U). Instanced
   standing crowds, no updates for occluded characters beyond 5 m (Tremblay GDC 2024, via our
-  [crowd spec](../../superfargoth/docs/specs/crowd-lod.md), D/U). The sequel's stated aim is a far more reactive crowd
+  [crowd spec](../../openlands/docs/specs/crowd-lod.md), D/U). The sequel's stated aim is a far more reactive crowd
   ([VGC](https://www.videogameschronicle.com/news/cyberpunk-2077s-sequel-is-aiming-for-the-most-realistic-crowds-in-any-game), U).
 - **RDR2:** townsfolk follow scripted day routines and react to being followed
   ([PC Gamer](https://www.pcgamer.com/uk/red-dead-redemption-2-npcs-lead-interesting-lives), U).
@@ -48,17 +48,17 @@ all external claims are U** (not read in full).
 
 ## Feature table
 
-`sf/` = `superfargoth/crates/`, `mw/` = `bevyrrowind/crates/`. Size: S days, M 1-2 weeks, L 1-2 months, XL more.
+`sf/` = `openlands/crates/`, `mw/` = `scrib/crates/`. Size: S days, M 1-2 weeks, L 1-2 months, XL more.
 
 ### Crowd rendering and animation
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
-| Merged outfit (mesh per material), shared joint palette, off-thread assembly | all | built | `sf/sf_character_bevy/src/lib.rs` | V | CW-7 unchanged-skin skip awaits its A/B (D) | S | |
-| Animation LOD tiers and budget | UE Animation Budget Allocator | built | `sf/sf_anim_bevy/src/lod.rs` | V | no occlusion-driven skip (CP2077) | M | occlusion |
-| Idle variety: phase and rate desync | all | built | `sf/sf_anim_graph/src/variety.rs` | V | clip variety is content | S | clips |
+| Merged outfit (mesh per material), shared joint palette, off-thread assembly | all | built | `sf/ol_character_bevy/src/lib.rs` | V | CW-7 unchanged-skin skip awaits its A/B (D) | S | |
+| Animation LOD tiers and budget | UE Animation Budget Allocator | built | `sf/ol_anim_bevy/src/lod.rs` | V | no occlusion-driven skip (CP2077) | M | occlusion |
+| Idle variety: phase and rate desync | all | built | `sf/ol_anim_graph/src/variety.rs` | V | clip variety is content | S | clips |
 | Pose sharing between look-alike characters | UE Animation Sharing | missing | audit G5 | V | each near NPC pays in full | M | |
-| Representation tiers (rig, proxy, hidden) | UE Mass, AC Unity | partial | `sf/sf_character(_bevy)/src/crowd.rs`: bands, gauges, far-hide switch | V | no proxy swap (CROWD-2; far hiding measured only -0.3 ms, noise, D) | M | CROWD-1 re-test |
+| Representation tiers (rig, proxy, hidden) | UE Mass, AC Unity | partial | `sf/ol_character(_bevy)/src/crowd.rs`: bands, gauges, far-hide switch | V | no proxy swap (CROWD-2; far hiding measured only -0.3 ms, noise, D) | M | CROWD-1 re-test |
 | Animated instanced far crowd (bone textures) | City Sample, MetaHuman crowds | specced | CROWD-4, parked | V | far walkers stand frozen | L | CROWD-2, bake |
 | Appearance variation for anonymous crowds | City Sample, AC Unity, GTA | missing | outfits come from records only | V | no generated looks | M | 10 |
 
@@ -67,9 +67,9 @@ all external claims are U** (not read in full).
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
 | Persistent authored NPCs across streaming | Bethesda, KCD2 | partial | `mw/mw_walkers_bevy` `poses.rs`, `crossing.rs`, `bodiless.rs` | V | poses saved only once a cell unloads (`persist_actor_poses` is called by a test only); owner checks open | S | saves |
-| AI tiers, caps per CPU tier, off-screen logical simulation | KCD2, AC Unity | built | `sf/sf_ai/src/{alloc,logical,promote}.rs`, `sf_ai_bevy`, `mw_walkers_bevy/src/logical.rs` | V | caps (High 128 full / 400 reduced) provisional, unmeasured (AIM); 110 m wake radius | S | |
+| AI tiers, caps per CPU tier, off-screen logical simulation | KCD2, AC Unity | built | `sf/ol_ai/src/{alloc,logical,promote}.rs`, `ol_ai_bevy`, `mw_walkers_bevy/src/logical.rs` | V | caps (High 128 full / 400 reduced) provisional, unmeasured (AIM); 110 m wake radius | S | |
 | Daily schedules: home, work, sleep, shop hours | KCD2, RDR2 | specced | AI11, MA8; only a `next_window_edge` hook returning none | V | nobody has a day | M | doors, AI14 |
-| NPCs use the world: sit, work, sleep, vend | UE Smart Objects, RDR2 | partial | `sf/sf_interaction(_bevy)` claims and seats | V | no walker claims a slot on its own | M | AI14 |
+| NPCs use the world: sit, work, sleep, vend | UE Smart Objects, RDR2 | partial | `sf/ol_interaction(_bevy)` claims and seats | V | no walker claims a slot on its own | M | AI14 |
 | Ambient behaviour: wander, shelter from storms, lamps at dusk | RDR2, KCD2 | partial | wander/idle HTN `mw/mw_ai/src/methods.rs` | V | AI27 not built | M | AI14, weather |
 | Anonymous ambient population by place, hour, weather | GTA, Unity, Cyberpunk | missing | owner: parked (2026-11-25) | V | streets only hold authored NPCs | L | tiers, looks, nav |
 | Residents for generated settlements | none at this scale | missing | `mw/mw_worldgen/src/town.rs` places buildings only | V | 10x towns and hamlets are empty | XL | schedules, interiors, nav |
@@ -78,21 +78,21 @@ all external claims are U** (not read in full).
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
-| Tiled navmesh, corridors, sliced queries | UE, RAGE | partial | `sf/sf_nav*` | V/D | player anchor only, humanoid class only (D) | M | NV5 |
-| Local avoidance (ORCA, lanes, doorway yielding) | RVO2, Detour Crowd | built | `sf/sf_controller/src/avoid.rs`, walkers' `Avoider` | V | walls not in the solve (NV7b); crowd cost unmeasured | S | NVM |
-| NPCs walk through doors between spaces | Bethesda, KCD2 | partial | `sf_nav` world graph; tier 0 routes it | V | no live door traversal (AI12) | M | AI12 |
-| Street/road graph for long walks | RAGE path nodes, UE ZoneGraph | partial | `sf/sf_nav/src/route_graph/`, bake in `sf_nav_bake` | V | no shell loads it (NV12f); no lanes or sidewalks | M | NV12c3-f |
-| Vehicle, cart and mount traffic | GTA, City Sample, Cyberpunk | missing | designs `specs/{travel,interaction-vehicles}.md`; only moving-base riding in `sf_controller` | V | nothing drives or rides; mounts and ships frozen by owner | XL | 06, lanes |
-| Travel operators and road travellers | RDR2, Mount & Blade | specced | AI45, AI46, TV1; no `sf_travel` crate | V | roads are empty | L | road graph |
+| Tiled navmesh, corridors, sliced queries | UE, RAGE | partial | `sf/ol_nav*` | V/D | player anchor only, humanoid class only (D) | M | NV5 |
+| Local avoidance (ORCA, lanes, doorway yielding) | RVO2, Detour Crowd | built | `sf/ol_controller/src/avoid.rs`, walkers' `Avoider` | V | walls not in the solve (NV7b); crowd cost unmeasured | S | NVM |
+| NPCs walk through doors between spaces | Bethesda, KCD2 | partial | `ol_nav` world graph; tier 0 routes it | V | no live door traversal (AI12) | M | AI12 |
+| Street/road graph for long walks | RAGE path nodes, UE ZoneGraph | partial | `sf/ol_nav/src/route_graph/`, bake in `ol_nav_bake` | V | no shell loads it (NV12f); no lanes or sidewalks | M | NV12c3-f |
+| Vehicle, cart and mount traffic | GTA, City Sample, Cyberpunk | missing | designs `specs/{travel,interaction-vehicles}.md`; only moving-base riding in `ol_controller` | V | nothing drives or rides; mounts and ships frozen by owner | XL | 06, lanes |
+| Travel operators and road travellers | RDR2, Mount & Blade | specced | AI45, AI46, TV1; no `ol_travel` crate | V | roads are empty | L | road graph |
 
 ### Reactions and city life
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
-| Sight, hearing, search, turn-to-look | all | partial | `sf/sf_ai(_bevy)`, `mw_walkers_bevy/src/reaction.rs` | V | alerted NPCs then do nothing (D) | M | 07 |
+| Sight, hearing, search, turn-to-look | all | partial | `sf/ol_ai(_bevy)`, `mw_walkers_bevy/src/reaction.rs` | V | alerted NPCs then do nothing (D) | M | 07 |
 | Barks, greetings, NPC-to-NPC chatter | RDR2, KCD2 | partial | `mw_walkers_bevy/src/greeting.rs` | V | voice answer dev builds only (D); no chatter (AI30, AI42) | M | dialogue rules |
 | Personal space: bumping, tailing, temperament | RDR2, GTA VI | specced | AI49, AI50 | D | crowds only step aside | S | AI20 |
-| Witnesses, guards, wanted response | GTA, Cyberpunk, KCD2 | specced | AI22, AI29; `sf_crime` holds the stealth seam only | V | crime has no street response | L | crime lane |
+| Witnesses, guards, wanted response | GTA, Cyberpunk, KCD2 | specced | AI22, AI29; `ol_crime` holds the stealth seam only | V | crime has no street response | L | crime lane |
 | Group reactions: panic, gather, brawl, street events | AC Unity, Hitman, GTA | missing | no flee or crowd behaviour; "flee" is only a drive name | V | no crowd as a thing | L | tiers, 07 |
 | Blending into crowds for stealth | Hitman, AC | missing | | V | | M | group queries, 08 |
 
@@ -101,7 +101,7 @@ all external claims are U** (not read in full).
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
 | Town draw cost: batching, HLOD, occlusion, many lamps | Anvil, UE5 | partial | see 03 and 01 | D | occlusion and lamp shadows open | L | 01, 03 |
-| Interiors behind loading doors | Bethesda | built | `sf/sf_world_bevy` | V | prefetch uncapped (03) | S | |
+| Interiors behind loading doors | Bethesda | built | `sf/ol_world_bevy` | V | prefetch uncapped (03) | S | |
 | Seamless walk-in interiors | GTA VI, KCD2, Crimson Desert | specced | `specs/portals.md` | V | see 03 | XL | portals |
 | Rooms behind windows, lit by hour | Spider-Man, Cyberpunk | missing | WISHLIST §14 | V | flat windows | M | material slot |
 | Street dressing: decals, props, signs, litter | Cyberpunk, RDR2 | partial | authored props; no decal use in any crate | V | no decals, no dressing scatter | M | 01, 14 |

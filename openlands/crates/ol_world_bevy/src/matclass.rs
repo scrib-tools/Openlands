@@ -45,7 +45,7 @@
 //! the material bind groups hold a handful of textures while classes, keys, pipelines, batch sets
 //! and draws stay as they are. It sizes what the number of bound textures costs.
 //!
-//! Gauges (`sf_diag::views::statics`): while `DiagCounters` exist, [`track_static_materials`]
+//! Gauges (`ol_diag::views::statics`): while `DiagCounters` exist, [`track_static_materials`]
 //! follows the materials of live [`StaticPart`]s (distinct materials, classes, keys, pipeline
 //! keys) and [`count_static_bind_groups`] reads which material bind groups hold them in the render
 //! world. Bindless (`StandardMaterial`'s `#[bindless]`, Bevy's slab allocator) needs the device's
@@ -67,9 +67,9 @@ use bevy_render::extract_resource::ExtractResource;
 use bevy_render::material_bind_groups::{MaterialBindGroupAllocator, MaterialBindGroupAllocators, RenderMaterialBindings};
 use bevy_render::RenderApp;
 use bevy_render::render_resource::{Extent3d, Face, TextureDimension, TextureFormat};
-use sf_diag_bevy::DiagCounters;
-use sf_diag_bevy::sf_diag::views::{StaticBindGroups, StaticMaterials};
-use sf_scene::{MaterialClass, MaterialTraits};
+use ol_diag_bevy::DiagCounters;
+use ol_diag_bevy::ol_diag::views::{StaticBindGroups, StaticMaterials};
+use ol_scene::{MaterialClass, MaterialTraits};
 
 /// A key-affecting field [`fold`] leaves as it is, because its class value would change the look.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -433,7 +433,7 @@ fn small(n: usize) -> u32 {
 mod tests {
     use bevy_asset::Handle;
     use bevy_color::{Color, LinearRgba};
-    use sf_diag_bevy::sf_diag::Counters;
+    use ol_diag_bevy::ol_diag::Counters;
 
     use super::*;
 
@@ -617,7 +617,7 @@ mod tests {
     /// only, and follow despawns.
     #[test]
     fn tracker_counts_live_static_materials() {
-        use sf_diag_bevy::sf_diag::views::statics;
+        use ol_diag_bevy::ol_diag::views::statics;
         let mut world = World::new();
         let counters = Arc::new(Counters::new());
         world.insert_resource(DiagCounters(counters.clone()));
@@ -818,7 +818,7 @@ mod tests {
         assert_eq!(config.fold_rules(), Some(FoldRules { flat_normal_map: true, one_texture_set: true }));
     }
 
-    /// The vendored `superfargoth patch (own: depth-only material key)`: shadow views and a
+    /// The vendored `openlands patch (own: depth-only material key)`: shadow views and a
     /// depth/motion-vector prepass key a normal-mapped, relief-mapped material like the same
     /// material without them (one depth pipeline and batch set); a normal prepass keeps the normal
     /// map, a deferred prepass keeps both; culling and depth bias always stay.
@@ -856,7 +856,7 @@ mod tests {
         assert_eq!(pipeline_key(&mapped, shadow) & kept.bits(), (full & kept).bits(), "culling and depth bias stay");
     }
 
-    /// The vendored `superfargoth patch (own: depth-only no material)`: with the startup switch on,
+    /// The vendored `openlands patch (own: depth-only no material)`: with the startup switch on,
     /// an opaque `StandardMaterial`'s shadow and depth-only prepass keys carry neither
     /// `PREPASS_READS_MATERIAL` nor `MAY_DISCARD` (the draw path then takes the layout with an empty
     /// group 3 and the depth-only draw function); an alpha-masked one keeps `MAY_DISCARD` and its

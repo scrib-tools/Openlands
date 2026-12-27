@@ -3,11 +3,11 @@
 use std::sync::Arc;
 
 use glam::Vec2;
-use sf_bake::{BakeError, Baker, Manifest, NoInputs, ProductKey, RunCx, Step, Store};
-use sf_coords::WorldPos;
-use sf_nav::{AgentClass, AgentClassId, NavLinks, TileKey};
-use sf_nav_recast::{BAKE_TAG, RecastBackend, RecastConfig};
-use sf_world::WorldspaceId;
+use ol_bake::{BakeError, Baker, Manifest, NoInputs, ProductKey, RunCx, Step, Store};
+use ol_coords::WorldPos;
+use ol_nav::{AgentClass, AgentClassId, NavLinks, TileKey};
+use ol_nav_recast::{BAKE_TAG, RecastBackend, RecastConfig};
+use ol_world::WorldspaceId;
 
 use crate::tests::{HUMANOID, areas, classes, push_quad};
 use crate::{
@@ -29,7 +29,7 @@ impl Step for Slabs {
     fn version(&self) -> u32 {
         1
     }
-    fn plan(&self, subject: &str, cx: &mut sf_bake::PlanCx) -> Result<(), BakeError> {
+    fn plan(&self, subject: &str, cx: &mut ol_bake::PlanCx) -> Result<(), BakeError> {
         cx.param("height", self.bytes(subject));
         Ok(())
     }

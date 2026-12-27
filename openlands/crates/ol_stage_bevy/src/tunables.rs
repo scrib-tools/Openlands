@@ -1,6 +1,6 @@
 //! The stage's values (`stage.*`), all live. `Guess` until the owner has looked.
 
-use sf_tunables::{AnyDef, Def, Source, Tunables, Type, Unit, def};
+use ol_tunables::{AnyDef, Def, Source, Tunables, Type, Unit, def};
 
 /// A factor on a light of the light set.
 const fn lamp(def: Def<f32>) -> Def<f32> {

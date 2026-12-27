@@ -1,5 +1,5 @@
 [package]
-name = "sf_picture_bevy"
+name = "ol_picture_bevy"
 description = "Pictures of 3D models: a small studio draws a model once, off screen, into an image with a transparent background, kept on disk"
 version.workspace = true
 edition.workspace = true
@@ -39,11 +39,11 @@ blake3.workspace = true
 log.workspace = true
 png = "0.18"
 # TextureStreamer: are the model's textures as sharp as the picture needs?
-sf_texture_bevy.workspace = true
-sf_tunables.workspace = true
-sf_tunables_bevy.workspace = true
+ol_texture_bevy.workspace = true
+ol_tunables.workspace = true
+ol_tunables_bevy.workspace = true
 # Offscreen, OFFSCREEN_LAYER.
-sf_view_bevy.workspace = true
+ol_view_bevy.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]

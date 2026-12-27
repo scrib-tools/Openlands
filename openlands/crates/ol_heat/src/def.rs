@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use serde::{Deserialize, Deserializer, Serialize};
-use sf_records::{RecordDb, RecordError, RecordId};
+use ol_records::{RecordDb, RecordError, RecordId};
 
 /// Record kind of the sources of hot air.
 pub const KIND: &str = "sf.heat.source";

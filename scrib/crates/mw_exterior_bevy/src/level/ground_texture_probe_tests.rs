@@ -22,14 +22,14 @@ use bevy::render::pipelined_rendering::PipelinedRenderingPlugin;
 use bevy::render::render_resource::{TextureFormat, TextureUsages};
 use bevy::render::view::Msaa;
 use bevy::window::ExitCondition;
-use sf_terrain_bevy::sf_terrain::bake::BakedTerrain;
-use sf_terrain_bevy::sf_terrain::{LayerArrays, LayerCap, TerrainTiles};
-use sf_terrain_bevy::{
+use ol_terrain_bevy::ol_terrain::bake::BakedTerrain;
+use ol_terrain_bevy::ol_terrain::{LayerArrays, LayerCap, TerrainTiles};
+use ol_terrain_bevy::{
     DEFAULT_LAYER_BUDGET, LAYER_LEVELS, TerrainCamera, TerrainDebug, TerrainHeightsMap, TerrainLayerShading, TerrainPlugin, TerrainStats,
     TerrainWorld,
 };
-use sf_texture_bevy::sf_texture::BlockFormat;
-use sf_texture_bevy::sf_texture::rewrap::decode_level;
+use ol_texture_bevy::ol_texture::BlockFormat;
+use ol_texture_bevy::ol_texture::rewrap::decode_level;
 
 /// Pixels of a side of the probe picture (64 x 8 bytes: rows without padding).
 const SIDE: u32 = 64;
@@ -278,7 +278,7 @@ fn ground_albedo_varies_near_seyda_neen() {
         Transform::from_xyz(centre.x as f32, 150.0, centre.z as f32 + 1.0).looking_at(Vec3::new(centre.x as f32, 0.0, centre.z as f32), Vec3::Y);
     settle(&mut app, camera, 120);
     let height = |app: &App, x: f64, z: f64| {
-        app.world().resource::<TerrainHeightsMap>().0.get(&ws).and_then(|h| h.height(sf_coords::WorldPos::from_f64(DVec3::new(x, 0.0, z))))
+        app.world().resource::<TerrainHeightsMap>().0.get(&ws).and_then(|h| h.height(ol_coords::WorldPos::from_f64(DVec3::new(x, 0.0, z))))
     };
     let mut all = Vec::new();
     let mut picked = 0;

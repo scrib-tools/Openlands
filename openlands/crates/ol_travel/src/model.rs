@@ -5,9 +5,9 @@
 //! code.
 
 use serde::{Deserialize, Serialize};
-use sf_ids::{ActorKey, GameInstant, PlayerId};
-use sf_records::RecordId;
-use sf_world::Location;
+use ol_ids::{ActorKey, GameInstant, PlayerId};
+use ol_records::RecordId;
+use ol_world::Location;
 
 /// Record kind of a [`TravelNetwork`].
 pub const NETWORK_KIND: &str = "sf.travel.network";

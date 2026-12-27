@@ -1,6 +1,6 @@
 //! The tunables of the simulation ([`SIM_TUNABLES`]) and their read-out [`SimSettings`].
 
-use sf_tunables::{AnyDef, Def, Group, Source, Tunables, Unit, def};
+use ol_tunables::{AnyDef, Def, Group, Source, Tunables, Unit, def};
 
 use super::MAX_PARTICLES;
 

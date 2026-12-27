@@ -11,12 +11,12 @@ use std::time::Instant;
 use bevy::input::keyboard::Key;
 use bevy::text::EditableText;
 use bevy::ui::ScrollPosition;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_tunables_bevy::{SetBy, Tunables, Value};
-use sf_ui::setup::*;
-use sf_ui::setup_folders::{FolderPage, FolderSpot};
-use sf_ui::{L10nSource, LanguageIdentifier, Localizer};
-use sf_ui_bevy::{FileDragAndDrop, UiLocalizer};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_tunables_bevy::{SetBy, Tunables, Value};
+use ol_ui::setup::*;
+use ol_ui::setup_folders::{FolderPage, FolderSpot};
+use ol_ui::{L10nSource, LanguageIdentifier, Localizer};
+use ol_ui_bevy::{FileDragAndDrop, UiLocalizer};
 use tempfile::TempDir;
 
 use super::tests_chargen::{key, typing_ui_with};
@@ -62,7 +62,7 @@ impl Harbour {
 
     fn run(&self, place: &str) -> SetupRun {
         let mut db = RecordDb::new();
-        sf_ui::register_kinds(&mut db).unwrap();
+        ol_ui::register_kinds(&mut db).unwrap();
         let source = db.add_source("harbour", &[]);
         assert!(apply_record_file(&mut db, source, STEPS, RecordFormat::Ron).unwrap().errors.is_empty());
         let (knots, changed) = (self.knots.clone(), self.changed.clone());

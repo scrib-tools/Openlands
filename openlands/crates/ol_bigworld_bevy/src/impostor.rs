@@ -29,13 +29,13 @@ use bevy_render::storage::ShaderBuffer;
 use bevy_shader::{ShaderRef, load_shader_library};
 use bevy_tasks::{AsyncComputeTaskPool, Task, block_on};
 use bevy_transform::TransformSystems;
-use sf_bigworld::{CanopySpecies, StandInMesh, StandInShape, ViewScale, stand_in, tunables};
-use sf_lod::{CaptureMesh, ImpostorAtlas, ImpostorSettings, OctaMode, ShadeAtlas, Skin, capture_lit, capture_shade};
-use sf_lod_bevy::{OctaShaderPlugin, atlas_arrays, depth_equal_main_pass, shade_array};
-use sf_diag_bevy::DiagCounters;
-use sf_terrain_bevy::{TerrainCamera, TerrainOrigin, TerrainSystems};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_wind_bevy::{WindBuffer, wind_shader_defs};
+use ol_bigworld::{CanopySpecies, StandInMesh, StandInShape, ViewScale, stand_in, tunables};
+use ol_lod::{CaptureMesh, ImpostorAtlas, ImpostorSettings, OctaMode, ShadeAtlas, Skin, capture_lit, capture_shade};
+use ol_lod_bevy::{OctaShaderPlugin, atlas_arrays, depth_equal_main_pass, shade_array};
+use ol_diag_bevy::DiagCounters;
+use ol_terrain_bevy::{TerrainCamera, TerrainOrigin, TerrainSystems};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_wind_bevy::{WindBuffer, wind_shader_defs};
 
 use crate::canopy::CanopyMathPlugin;
 use crate::far_trees::{self, TreeImpostorsStats};
@@ -46,14 +46,14 @@ use crate::view::{self, MainPassHeights, ViewData};
 use crate::wind::{self, TreeWindLook, TreeWindSettings};
 use crate::{CanopyForest, CanopySettings, NearTreesSettings};
 
-const SHADER: &str = "embedded://sf_bigworld_bevy/shaders/tree_impostor.wesl";
-const PREPASS_SHADER: &str = "embedded://sf_bigworld_bevy/shaders/tree_impostor_prepass.wesl";
+const SHADER: &str = "embedded://ol_bigworld_bevy/shaders/tree_impostor.wesl";
+const PREPASS_SHADER: &str = "embedded://ol_bigworld_bevy/shaders/tree_impostor_prepass.wesl";
 
 /// Cards of one cluster.
 // tunables: const (layout of the cluster mesh and of a place of the pool)
 pub(crate) const CLUSTER_CARDS: u32 = 128;
 
-/// The impostors' settings, each field one tunable of `sf_bigworld::tunables`. The size at which a mesh ends and the colours
+/// The impostors' settings, each field one tunable of `ol_bigworld::tunables`. The size at which a mesh ends and the colours
 /// of a tree without a model are the near trees' ([`NearTreesSettings`]), the sizes at which trees leave the far forest's
 /// ([`CanopySettings`]).
 #[allow(clippy::struct_excessive_bools, reason = "one switch each")]
@@ -140,7 +140,7 @@ pub struct TreeImpostorMaterial {
     #[texture(6, dimension = "2d_array")]
     #[sampler(7)]
     pub shade: Option<Handle<Image>>,
-    /// `sf_wind_bevy::WindBuffer`, or anything while not `windy`.
+    /// `ol_wind_bevy::WindBuffer`, or anything while not `windy`.
     #[storage(8, read_only)]
     pub wind: Handle<ShaderBuffer>,
     /// The main pass tests depth-equal and never discards ([`depth_equal_main_pass`]). Not a binding: the pipeline key.
@@ -408,7 +408,7 @@ impl TreeCards {
             pool: UVec4::new(1 + CLUSTER_CARDS, 0, 0, 0),
             ..TreeImpostorParams::default()
         };
-        let calm = buffers.add(ShaderBuffer::new(vec![[0.0_f32; 4]; sf_wind_bevy::DATA_VEC4S], RenderAssetUsages::default()));
+        let calm = buffers.add(ShaderBuffer::new(vec![[0.0_f32; 4]; ol_wind_bevy::DATA_VEC4S], RenderAssetUsages::default()));
         let material = TreeImpostorMaterial {
             params,
             // Until `TreeCards::light`.
@@ -583,7 +583,7 @@ pub(crate) fn update(
             let taken: Vec<ShadeAtlas> = std::mem::take(shades).into_iter().map(block_on).collect();
             // The last mip whose texels hold one frame only.
             #[allow(clippy::cast_precision_loss, reason = "below 32")]
-            let last_mip = (of.settings.frame_px / sf_lod::shade::TEXEL_PX).max(1).ilog2() as f32;
+            let last_mip = (of.settings.frame_px / ol_lod::shade::TEXEL_PX).max(1).ilog2() as f32;
             let image = assets.1.add(shade_array(&taken, last_mip));
             if let Some(mut m) = assets.3.get_mut(&cards.material) {
                 m.shade = Some(image);

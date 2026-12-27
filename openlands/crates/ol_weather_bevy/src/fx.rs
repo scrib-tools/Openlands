@@ -1,13 +1,13 @@
 //! Precipitation and sound cues from the frame (weather.md "WE3
 //! as built (part 2b)").
 //!
-//! - [`apply_precip`]: `frame.precip` (up to [`sf_precip_bevy::SLOTS`]
+//! - [`apply_precip`]: `frame.precip` (up to [`ol_precip_bevy::SLOTS`]
 //!   kinds, each kept in its slot while it falls so a crossfade never
 //!   swaps boxes) and the ground wind into [`Precip`]; brightness from the
 //!   sun's elevation, the overcast dimming and the lightning flash. The
 //!   wind is [`PrecipWind`]'s: the frame's, low-passed, at drop height
 //!   (the wind field's profile), and each slot's follow share is rescaled
-//!   so its lean is [`sf_weather::drop_drift`]'s, capped by
+//!   so its lean is [`ol_weather::drop_drift`]'s, capped by
 //!   `frame.precip_tilt_max_deg` (the occlusion map reads the same velocity).
 //! - [`emit_cues`]: [`WeatherSound`] messages: loop volumes on start, stop
 //!   and change (the thunder's one-shots are `lightning`'s). Playing them is the host's
@@ -16,10 +16,10 @@
 use bevy_ecs::prelude::*;
 use bevy_math::Vec2;
 use bevy_time::Time;
-use sf_precip_bevy::{Precip, PrecipShape, PrecipSlot, SLOTS};
-use sf_records::RecordId;
-use sf_weather::{PrecipIx, PrecipKind, PrecipLook, PrecipWindFilter};
-use sf_wind_bevy::WindField;
+use ol_precip_bevy::{Precip, PrecipShape, PrecipSlot, SLOTS};
+use ol_records::RecordId;
+use ol_weather::{PrecipIx, PrecipKind, PrecipLook, PrecipWindFilter};
+use ol_wind_bevy::WindField;
 
 use crate::{CurrentWeather, LightningFlash, WeatherRecords};
 
@@ -61,7 +61,7 @@ pub fn precip_slot(kind: &PrecipKind, intensity: f32) -> PrecipSlot {
     }
 }
 
-/// The wind the precipitation leans in (presentation only; `sf_weather::PrecipWindFilter`).
+/// The wind the precipitation leans in (presentation only; `ol_weather::PrecipWindFilter`).
 #[derive(Resource, Clone, Debug)]
 pub struct PrecipWind {
     /// `false`: the old lean (the frame's wind as is, no cap, no smoothing), for A/B
@@ -77,11 +77,11 @@ impl Default for PrecipWind {
 }
 
 /// `slot` leaning in `wind` (m/s, at drop height): its follow share rescaled so its drift is
-/// [`sf_weather::drop_drift`] of the followed wind, capped at `max_tilt_deg`.
+/// [`ol_weather::drop_drift`] of the followed wind, capped at `max_tilt_deg`.
 pub fn capped_slot(mut slot: PrecipSlot, wind: Vec2, max_tilt_deg: f32) -> PrecipSlot {
     let u = wind.length();
     if u > 1e-4 {
-        slot.wind_follow = sf_weather::drop_drift(u * slot.wind_follow, slot.fall_speed, max_tilt_deg) / u;
+        slot.wind_follow = ol_weather::drop_drift(u * slot.wind_follow, slot.fall_speed, max_tilt_deg) / u;
     }
     slot
 }
@@ -119,7 +119,7 @@ pub fn apply_precip(
     current: Res<CurrentWeather>,
     records: Res<WeatherRecords>,
     flash: Res<LightningFlash>,
-    sky: Option<Res<sf_sky_bevy::CurrentSky>>,
+    sky: Option<Res<ol_sky_bevy::CurrentSky>>,
     precip: Option<ResMut<Precip>>,
     time: Option<Res<Time>>,
     mut lean: ResMut<PrecipWind>,
@@ -146,7 +146,7 @@ pub fn apply_precip(
     let brightness = precip_brightness(elevation, frame.sky.overcast_dimming, flash.level);
     let wind = if lean.slant_cap {
         // The weather's wind is at the 10 m reference height: the drops see the profile's share.
-        let profile = field.map_or(1.0, |f| f.frame().profile(sf_weather::DROP_HEIGHT_M));
+        let profile = field.map_or(1.0, |f| f.frame().profile(ol_weather::DROP_HEIGHT_M));
         let wind = smoothed * profile;
         for slot in slots.iter_mut().flatten() {
             *slot = capped_slot(*slot, wind, frame.precip_tilt_max_deg);

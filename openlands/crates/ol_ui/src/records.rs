@@ -7,7 +7,7 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError};
+use ol_records::{RecordDb, RecordError};
 
 use crate::conditions::Condition;
 use crate::ids::{InputContextId, ListId, PresetId, SlotId, TemplateId, ThemeId};
@@ -128,11 +128,11 @@ impl Covers {
 /// How a screen or slot contribution is built.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ScreenImpl {
-    /// A `.bsn` scene through `sf_vfs` (once Bevy 0.21 ships the file format).
+    /// A `.bsn` scene through `ol_vfs` (once Bevy 0.21 ships the file format).
     Bsn(String),
-    /// A Rust template registered with `sf_ui_bevy` by id.
+    /// A Rust template registered with `ol_ui_bevy` by id.
     Template(TemplateId),
-    /// A Luau entry point of the owning mod (`sf_ui_lua`, parked with Lua).
+    /// A Luau entry point of the owning mod (`ol_ui_lua`, parked with Lua).
     Lua { entry: String },
 }
 

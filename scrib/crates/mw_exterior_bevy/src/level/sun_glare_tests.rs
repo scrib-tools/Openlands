@@ -1,9 +1,9 @@
 //! GLARE-1 is reachable (scene `level-sun-glare`): the sun of the scene's hour stands in every camera's picture, the panel binds.
 
-use sf_scenekit_bevy::ScenekitPlugin;
-use sf_scenekit_bevy::KitActions;
-use sf_scenekit_bevy::sf_scenekit::Kit;
-use sf_sky_bevy::sf_sky::{SkyClock, SkySettings, Weather, glam, glare};
+use ol_scenekit_bevy::ScenekitPlugin;
+use ol_scenekit_bevy::KitActions;
+use ol_scenekit_bevy::ol_scenekit::Kit;
+use ol_sky_bevy::ol_sky::{SkyClock, SkySettings, Weather, glam, glare};
 
 use super::*;
 

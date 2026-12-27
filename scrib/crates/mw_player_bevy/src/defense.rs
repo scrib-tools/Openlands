@@ -37,11 +37,11 @@ use mw_combat::classic::{ClassicParams, Held, Kind, PersonStats};
 use mw_combat::modern::{DefendStats, FIRE, FROST, MAGICKA, NaturalAttacks, POISON, SHOCK, WeaponStats, armour_rating};
 use mw_combat::poise::ArmourPart;
 use mw_game_core::player::PlayerBody;
-use sf_combat::DamageType;
-use sf_combat_bevy::{CombatSystems, Combatant};
-use sf_records::{RecordDb, RecordId};
-use sf_stats_bevy::sf_stats::{Role, StatIdx, StatTable};
-use sf_stats_bevy::{StatIndex, StatTableRes, Stats};
+use ol_combat::DamageType;
+use ol_combat_bevy::{CombatSystems, Combatant};
+use ol_records::{RecordDb, RecordId};
+use ol_stats_bevy::ol_stats::{Role, StatIdx, StatTable};
+use ol_stats_bevy::{StatIndex, StatTableRes, Stats};
 use tes3::esp::{Armor, ArmorType, Creature, CreatureFlags, Weapon, WeaponFlags, WeaponType};
 
 use crate::npc_fighters::Dressed;
@@ -136,21 +136,21 @@ pub fn type_word(t: WeaponType) -> &'static str {
 }
 
 /// The first shield among `items`.
-fn first_shield<'a, 'i>(db: &'a RecordDb, items: impl IntoIterator<Item = &'i sf_character::HeldItem>) -> Option<&'a Armor> {
-    let armour = |h: &sf_character::HeldItem| db.get::<Armor>(&RecordId::new(h.item.as_str().split('#').next()?));
+fn first_shield<'a, 'i>(db: &'a RecordDb, items: impl IntoIterator<Item = &'i ol_character::HeldItem>) -> Option<&'a Armor> {
+    let armour = |h: &ol_character::HeldItem| db.get::<Armor>(&RecordId::new(h.item.as_str().split('#').next()?));
     items.into_iter().filter_map(armour).find(|a| a.data.armor_type == ArmorType::Shield)
 }
 
 /// The shield a dressed character carries, found as [`weapon_in_hand`] finds the weapon: the given one, else what its drawn body
 /// carries. With a weapon in both hands it hangs on the back.
 #[must_use]
-pub fn shield_in_hand<'a>(db: &'a RecordDb, character: &sf_character_bevy::Character, shown: Option<&sf_character_bevy::HeldProps>) -> Option<&'a Armor> {
-    let sf_character_bevy::Character::Record { state, .. } = character else { return None };
+pub fn shield_in_hand<'a>(db: &'a RecordDb, character: &ol_character_bevy::Character, shown: Option<&ol_character_bevy::HeldProps>) -> Option<&'a Armor> {
+    let ol_character_bevy::Character::Record { state, .. } = character else { return None };
     first_shield(db, state.held.iter().flatten()).or_else(|| first_shield(db, shown?.props.iter().map(|p| &p.item)))
 }
 
 /// The first weapon record among `items`.
-fn first_weapon<'a, 'i>(db: &'a RecordDb, items: impl IntoIterator<Item = &'i sf_character::HeldItem>) -> Option<(RecordId, &'a Weapon)> {
+fn first_weapon<'a, 'i>(db: &'a RecordDb, items: impl IntoIterator<Item = &'i ol_character::HeldItem>) -> Option<(RecordId, &'a Weapon)> {
     items.into_iter().find_map(|h| {
         let id = RecordId::new(h.item.as_str().split('#').next()?);
         let weapon = db.get::<Weapon>(&id)?;
@@ -164,21 +164,21 @@ fn first_weapon<'a, 'i>(db: &'a RecordDb, items: impl IntoIterator<Item = &'i sf
 /// The player's weapon class (`combat::arm`) asks the given weapon only. (Every person fights by the one-hand sword's sheet and
 /// tactics, whatever it holds: `npc_fighters::promote`.) What a body carries, and strikes with, is [`weapon_in_hand`].
 #[must_use]
-pub fn held_weapon<'a>(db: &'a RecordDb, character: &sf_character_bevy::Character) -> Option<&'a Weapon> {
+pub fn held_weapon<'a>(db: &'a RecordDb, character: &ol_character_bevy::Character) -> Option<&'a Weapon> {
     held_weapon_record(db, character).map(|(_, w)| w)
 }
 
 /// [`held_weapon`] with the id it is held by.
 #[must_use]
-pub fn held_weapon_record<'a>(db: &'a RecordDb, character: &sf_character_bevy::Character) -> Option<(RecordId, &'a Weapon)> {
-    let sf_character_bevy::Character::Record { state, .. } = character else { return None };
+pub fn held_weapon_record<'a>(db: &'a RecordDb, character: &ol_character_bevy::Character) -> Option<(RecordId, &'a Weapon)> {
+    let ol_character_bevy::Character::Record { state, .. } = character else { return None };
     first_weapon(db, state.held.iter().flatten())
 }
 
 /// The weapon a dressed character has in hand: the given one ([`held_weapon`]), else the one its drawn body carries, which
 /// is its record's own when nothing was given (BG-417; the loadout is worked out once, where the body is dressed).
 #[must_use]
-pub fn weapon_in_hand<'a>(db: &'a RecordDb, character: &sf_character_bevy::Character, shown: Option<&sf_character_bevy::HeldProps>) -> Option<&'a Weapon> {
+pub fn weapon_in_hand<'a>(db: &'a RecordDb, character: &ol_character_bevy::Character, shown: Option<&ol_character_bevy::HeldProps>) -> Option<&'a Weapon> {
     held_weapon(db, character).or_else(|| first_weapon(db, shown?.props.iter().map(|p| &p.item)).map(|(_, w)| w))
 }
 
@@ -202,8 +202,8 @@ pub fn own_strength(records: &DefenseRecords, sheet: Option<(&Stats, &StatTable)
 }
 
 /// The creature record a character shows (`None`: not a creature, or no such record).
-fn creature_record<'a>(db: &'a RecordDb, character: &sf_character_bevy::Character) -> Option<&'a Creature> {
-    let sf_character_bevy::Character::Record { kind, id, .. } = character else { return None };
+fn creature_record<'a>(db: &'a RecordDb, character: &ol_character_bevy::Character) -> Option<&'a Creature> {
+    let ol_character_bevy::Character::Record { kind, id, .. } = character else { return None };
     if ![mw_actors::CREATURE_KIND, mw_actors::LEVELED_CREATURE_KIND].contains(&&**kind) {
         return None;
     }
@@ -231,7 +231,7 @@ fn refresh_attack(
     tuning: Option<Res<crate::combat::CombatTuning>>,
     (table, index): (Option<Res<StatTableRes>>, Option<Res<StatIndex>>),
     rules: Option<ResMut<crate::combat::ModernRules>>,
-    (dressed, shown): (Dressed, Query<&sf_character_bevy::HeldProps>),
+    (dressed, shown): (Dressed, Query<&ol_character_bevy::HeldProps>),
     fighters: Query<Fighting>,
     sheets: Query<&Stats>,
     mut stats: Local<Option<DefenseStats>>,
@@ -247,7 +247,7 @@ fn refresh_attack(
         let weapon = match wielded {
             Some(w) => w.weapon.as_ref().and_then(|id| records.db.get::<Weapon>(id)),
             None => look.and_then(|(c, shown)| {
-                let npc = matches!(c, sf_character_bevy::Character::Record { kind, .. } if &**kind == mw_actors::NPC_KIND);
+                let npc = matches!(c, ol_character_bevy::Character::Record { kind, .. } if &**kind == mw_actors::NPC_KIND);
                 (npc || creature.is_some()).then(|| weapon_in_hand(&records.db, c, shown))?
             }),
         };
@@ -445,7 +445,7 @@ fn refresh_defense(
     index: Option<Res<StatIndex>>,
     rules: Option<ResMut<crate::combat::ModernRules>>,
     fighters: Query<(Entity, &Combatant, &CombatSheet, Option<&WornArmour>)>,
-    (dressed, shown): (Dressed, Query<&sf_character_bevy::HeldProps>),
+    (dressed, shown): (Dressed, Query<&ol_character_bevy::HeldProps>),
     sheets: Query<&Stats>,
     mut stats: Local<Option<DefenseStats>>,
 ) {

@@ -21,9 +21,9 @@ use bevy_transform::components::GlobalTransform;
 use bevy_ui::prelude::*;
 use bevy_ui::widget::TextShadow;
 use bevy_ui::{UiScale, UiSystems, UiTargetCamera};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_ui_bevy::UiStyleRoot;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_ui_bevy::UiStyleRoot;
 
 use crate::widgets::{ScreenColors, part};
 
@@ -147,7 +147,7 @@ impl Ink {
     }
 }
 
-/// Draws the [`NameTag`]s for the first active camera with a `C`. Beside [`crate::SfScreensPlugin`].
+/// Draws the [`NameTag`]s for the first active camera with a `C`. Beside [`crate::OlScreensPlugin`].
 pub struct NameTagsPlugin<C>(PhantomData<fn() -> C>);
 
 impl<C> Default for NameTagsPlugin<C> {

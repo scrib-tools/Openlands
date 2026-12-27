@@ -93,12 +93,12 @@ ANIM-9 ones: judge the wiring (starts, lands, holds, leaves), not the takes. Que
 (3) Press E or push the stick: does the character stand up and end beside or in front of the chair, without sliding through it? yes/no
 (4) Sit again from the chair's left side: does the sit-down start from where you stand (no spin to the front first)? yes/no
 Proof log: `player clips: N of M slot clips baked` in last.log, N and M both 48 higher than before (the 48 seat slots; N lower means the seat
-bake is missing: `bevyrrowind bake`).
+bake is missing: `scrib bake`).
 Status: FAIL (owner 2026-11-26 sitting, exe 1c699df9, bake of 19:28): "sitting doesn't work, I tried on many different
 seats". Questions 1-4 not reached. Log `%TEMP%/bw-owner-2026-11-26-2003/last.log`: `player clips: 77 of 77 slot clips
 baked`, 15 furniture placements indexed, 12 x `activate: Sit (furn_com_rm_chair_03 | furn_com_r_chair_01 |
 furn_com_rm_bench_02, 0.9-2.1 m)`, each followed by `activation of <record>: default action`, then nothing: the use
-reaches the default action and the sit never starts. The seat path after it (`sf_interaction_bevy` `activate.rs`
+reaches the default action and the sit never starts. The seat path after it (`ol_interaction_bevy` `activate.rs`
 finish, `seat.rs` seat_requests / seat_offers / seat_events) has no log line and several silent exits (use refused,
 no def or pose slot, seat use already pending, claim refused, no free entrance, `SeatRefused`): which one is not
 known. Next: a headless repro in this cell + a log line per exit, then the fix (interaction crates). First or third
@@ -127,7 +127,7 @@ Ask every question in third, then first person (Tab). Angles and times are first
 (4) Does every move blend in from standing and back out without a pop? yes/no
 Reachable: `mw_bake` `every_pose_move_bakes_and_spans_its_keys` (all nine bake on `base_anim` from Morrowind clips, each humanoid
 slot plays its move) + `mw_player_bevy` `each_pose_move_plays_once_in_the_full_body_slot` + `mw_exterior_bevy`
-`the_moves_key_cycles_the_key_pose_moves_and_the_line_confirms_each`. Re-run `bevyrrowind bake` first. Status: awaiting owner (2026-12-01).
+`the_moves_key_cycles_the_key_pose_moves_and_the_line_confirms_each`. Re-run `scrib bake` first. Status: awaiting owner (2026-12-01).
 
 ## ANIM-14: bed batch 1, lying loops (AN30a)
 
@@ -157,7 +157,7 @@ join, and `life steps: elone #0 step 9: no clip "ledge.jump_down.1m"` per round.
 the bed enter ends on the bed: pelvis 4 cm from its centre, 9 cm over the top, lowest body joint 4 cm over it (BG-179); the chair
 enter on the seat: pelvis 0.1 cm off centre sideways, 3.9 cm toward the backrest, 5 cm over it; deepest joint (upper
 spine) 0.2 cm in front of the backrest face). Headless join numbers: lie-down -> lie 0.8 deg, lie -> get up
-0.0 deg, sit joins under 1 deg. Re-run `bevyrrowind bake` first.
+0.0 deg, sit joins under 1 deg. Re-run `scrib bake` first.
 Owner 2026-12-02: (1) yes, flows correctly, but she floats a bit above the bed (BG-179); (2) NO: the sit leans backwards
 too much and the body clips the chair's backrest (BG-180); (3) yes; (4) yes. Status: partial.
 Re-check 2026-12-02 (wt/bed-fit): Q1 (does she lie ON the bed now, not floating: BG-179) and Q2 (does she sit upright
@@ -169,7 +169,7 @@ steps on it (foot IK) before turning 180 deg and sitting (BG-182). Status: pass.
 
 Dev build, `owner_launch.sh scene level-life` (noon, clear, `--camera chair`). Built: saving the clip list re-bakes in
 play and swaps the new clips into the open scene. While Elone runs her list, the session edits the checkout's
-`bevyrrowind/base/animation/sources.ron` and saves: (a) slot `seat.chair.b48.loop` -> the fidget take
+`scrib/base/animation/sources.ron` and saves: (a) slot `seat.chair.b48.loop` -> the fidget take
 (`seat.chair.loop.b48.01`, file `...b48.01.bvh`); (b) a new slot `"ledge.jump_down.1m"` copying `traverse.vault`.
 (1) After each save, does a "reloaded N clips" line show within a few seconds, the scene still open, no freeze? yes/no
 (2) At her next chair sit does she play the other take, and at the ledge does the red "missing" label go and a move
@@ -247,7 +247,7 @@ the hold starts or when they stand up? (name it, or no) (3) Do the bar user's fo
 yes/no. Reachable: `level::life_actions_reach_tests` (all four stations land on their boxes from the real bake). **Owner 2026-12-03 re-check 2: PASS.** (1) yes, they hold still. (2) no pop. (3) not answered. Still no walk-in (needs the walk stop clips, BG-200).
 
 ### ANIM-20: walk, jog and sprint, the new moves against Morrowind's (`owner_launch.sh scene level-gait-lab`)
-- Kind: test scene `level-gait-lab` (after a `bevyrrowind bake` with the `scrib-motiongen` library holding `generated/loco3/`; without it the first row changes nothing), noon, camera `start`, you in third person on flat ground.
+- Kind: test scene `level-gait-lab` (after a `scrib bake` with the `scrib-motiongen` library holding `generated/loco3/`; without it the first row changes nothing), noon, camera `start`, you in third person on flat ground.
 - Panel only (Insert, pad L3+R3; `levels/gait-lab.kit.ron`), no keys. "Moves": Morrowind's (the game now) or the new ones (`anim.gait.new_loops`, off by default). "Pace": what moving does, walk, jog or sprint; here it decides, not the sprint button.
 - Do: unarmed, pick a pace, close the panel, move; then the other moves at the same pace. Look from behind and from the side.
 - **FAIL (owner 2026-12-07), the same new clips against the November loops:** "elbows very high and far away from the body, the running is very stiff and the walking is feminine for a male character" (`docs/reviews/loco-session-postmortem-2026-12-07.md`). The clips have not changed since. New here: they stand against Morrowind's.
@@ -261,7 +261,7 @@ yes/no. Reachable: `level::life_actions_reach_tests` (all four stations land on 
 - Take 02 of every turn is a keep that the cook still refuses (feet lift only 1-5 cm, BG-252 on wt/pivots). Next: wired on NPCs, then looked at in the game.
 
 ### ANIM-22: NPCs turn in place with your clips (`owner_launch.sh scene level-turns`)
-- Kind: test scene `level-turns` (dev build, after a `bevyrrowind bake`), noon, cameras `row` and `feet`. Five NPCs turn on their spot every 3 to 4 s, there and back; from the left 90, 175, 120, 140 and 70 degrees. Kit key (`levels/turns.kit.ron`): `Alt+5` turn clips on / off; the toast names the arm (`Turn clips: ON -> OFF`).
+- Kind: test scene `level-turns` (dev build, after a `scrib bake`), noon, cameras `row` and `feet`. Five NPCs turn on their spot every 3 to 4 s, there and back; from the left 90, 175, 120, 140 and 70 degrees. Kit key (`levels/turns.kit.ron`): `Alt+5` turn clips on / off; the toast names the arm (`Turn clips: ON -> OFF`).
 - Built: standing NPCs with a sheathed weapon turn by 60 degrees or more with the turns you kept in ANIM-21 (left 90 take 00, right 90 take 00, left 180 take 00, right 180 take 01); angles in between stretch or shrink the nearer one. Smaller turns and a drawn weapon turn as before. The player is unchanged.
 - Do: half a minute with the clips on, then `Alt+5` (the turn as it was) and `Alt+5` again. Look at the feet.
 - Reachable (headless, real install and bake): `mw_exterior_bevy` `level::turns_tests::every_turn_clip_plays_in_the_scene_and_none_with_the_toggle_off`. Feet measured: `mw_walkers_bevy` `turn_clips_real_tests`.
@@ -269,11 +269,11 @@ yes/no. Reachable: `level::life_actions_reach_tests` (all four stations land on 
 - Status: awaiting owner (2026-12-08). Not seen in the game.
 - **PASS with a defect (owner 2026-12-08, 82ea55fe):** "it's good but they have this little 'jolt' at the end when their animation will blend suddenly with their idle pose" (BG-257). **Jolt fixed, PASS (owner 2026-12-08, f029d276 on `wt/joins`):** the jolt at the end of a turn is gone ("yes, well done"), the end looks natural, not slow or floaty ("yeah good"), the feet stay put ("yes").
 - **Seen again (owner 2026-12-08, 19daf5c6, graphs as files):** stand and turn as before: yes; a live graph edit arrives and goes back without a restart: yes. But "some jumps and jolts still", "very noticeable" from the turn to the idle on 2 of the 5 (BG-265, open).
-- **Awaiting owner again (2026-12-08, BG-265; run `bevyrrowind bake` first):** each turn now starts and ends in the idle's own pose, closed at the bake while the feet step. Ask: (1) Is the move from the turn to the idle gone on all five, most of all the right turns? (2) Do the last steps of a turn look natural, not reaching or hurried? (3) Do the feet still stay put while they stand?
+- **Awaiting owner again (2026-12-08, BG-265; run `scrib bake` first):** each turn now starts and ends in the idle's own pose, closed at the bake while the feet step. Ask: (1) Is the move from the turn to the idle gone on all five, most of all the right turns? (2) Do the last steps of a turn look natural, not reaching or hurried? (3) Do the feet still stay put while they stand?
 - **PASS (owner 2026-12-08, fa46c915, window of 15:46):** "yeah good. there's still like a microstutter at the very end of the clip - when starting the idle, but it's slim and it will do for now"; last steps "yep good"; feet stay put "yeah". A window at 15:03 had no working animations (stale graph format) and does not count.
 
 ### ANIM-23: the hips on slopes and stairs, the lean into starts, stops and turns (`owner_launch.sh scene level-body-lab`)
-- Kind: test scene `level-body-lab` (dev build, after a `bevyrrowind bake`), noon, you in third person. Kit key (`levels/body-lab.kit.ron`): `Alt+5` hips follow the feet, `Alt+6` lean into starts, stops and turns, each on / off (both start on since the PASS; off before); the toast names the arm. Panel (Insert): `Lean strength`, 0-2.
+- Kind: test scene `level-body-lab` (dev build, after a `scrib bake`), noon, you in third person. Kit key (`levels/body-lab.kit.ron`): `Alt+5` hips follow the feet, `Alt+6` lean into starts, stops and turns, each on / off (both start on since the PASS; off before); the toast names the arm. Panel (Insert): `Lean strength`, 0-2.
 - Built: going uphill or upstairs the hips no longer sink to the lower foot but stay up as far as the standing legs allow. At a walk uphill the body bobs a few mm more per step.
   The lean: the body tips 2-4 degrees toward where it speeds up, back as it brakes and inward in a bend, the head level and the standing feet in place. A sprint start jolts the hips 2.6 mm more. None in first person.
 - Do: walk, jog and sprint up the yellow ramp (left) and the blue stairs beside it, and down again; `Alt+5`; the same again. Downhill hardly differs.
@@ -283,7 +283,7 @@ yes/no. Reachable: `level::life_actions_reach_tests` (all four stations land on 
 - **PASS (owner 2026-12-08), hips and lean:** "I think it's alright for both. The hips is not very noticeable but I think it works." Both are on by default since. Seen on the player only, not yet on NPCs.
 
 ### MOVE-PK: slide, long jump, roll, wall run (`owner_launch.sh scene level-parkour`)
-- Kind: test scene `level-parkour` (dev build, after a `bevyrrowind bake`: five new clips), 10:00, clear, you are the player. Panel (Insert): the moves on / off (`move.freerun.enabled`; on here, off in the game), slide length, time on a wall, extra speed, time until top speed, how early to crouch for a roll.
+- Kind: test scene `level-parkour` (dev build, after a `scrib bake`: five new clips), 10:00, clear, you are the player. Panel (Insert): the moves on / off (`move.freerun.enabled`; on here, off in the game), slide length, time on a wall, extra speed, time until top speed, how early to crouch for a roll.
 - Built: four lanes straight ahead, one move each: a low beam, three gaps, a 4 m drop, a pit beside a wall. The body shows a slide, a roll and a wall run for each side.
 - Do: hold sprint down each lane. Green: crouch before the beam. Blue: jump at each edge. Orange: jump off, crouch just before the ground. Purple: jump at the edge close to the wall; jump again to leave it.
 - Reachable (headless): `mw_exterior_bevy` `level::parkour_lab_tests`. That the clips look right on the body: seen by nobody.
@@ -291,7 +291,7 @@ yes/no. Reachable: `level::life_actions_reach_tests` (all four stations land on 
 - Status: awaiting owner (2026-12-25).
 
 ### ANIM-24: a body that stops steps, it does not slide (`owner_launch.sh scene level-steps`)
-- Kind: test scene `level-steps` (dev build, after a `bevyrrowind bake`), noon, cameras `row` and `feet`, F11 for the player on the same floor. Panel (Insert): `Step into the stance` on / off (`anim.steps.on`; on in this scene, off in the game), time of a step, lift, how near a foot stays; `Set off on the nearer foot` on / off (`anim.steps.start_phase`; the same); `First and last step from the walk's own clip` on / off (`anim.steps.clip_parts`; the same).
+- Kind: test scene `level-steps` (dev build, after a `scrib bake`), noon, cameras `row` and `feet`, F11 for the player on the same floor. Panel (Insert): `Step into the stance` on / off (`anim.steps.on`; on in this scene, off in the game), time of a step, lift, how near a foot stays; `Set off on the nearer foot` on / off (`anim.steps.start_phase`; the same); `First and last step from the walk's own clip` on / off (`anim.steps.clip_parts`; the same).
 - Built: when somebody stops, each foot stays where it stands; one that is more than 8 cm off its place is lifted and set there, one after the other, 0.28 s each. The same after a small turn or a push. Everybody has it, the player too.
 - Do: half a minute on the four people's feet as they stop; the switch off, and on again; then F11 and walk, run and stop yourself.
 - Reachable: the ways, speeds, stops and panel rows by `mw_exterior_bevy` `level::foot_steps_tests` (files alone); that every NPC settles by steps needs the install and the bake (same file, skips without them; never run yet).

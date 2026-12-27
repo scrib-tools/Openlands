@@ -6,9 +6,9 @@
 //! jump: step back for a run-up, run and jump at the edge.
 
 use glam::{Vec2, Vec3};
-use sf_nav::TraverseKind;
+use ol_nav::TraverseKind;
 
-/// How a crossing is timed and measured (bound from `ai.nav.link.*` tunables in `sf_ai_bevy`).
+/// How a crossing is timed and measured (bound from `ai.nav.link.*` tunables in `ol_ai_bevy`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CrossRules {
     /// Seconds a crossing may take, and more per meter of the link.
@@ -245,9 +245,9 @@ pub struct LinkClaims<K> {
 #[derive(Clone, Debug)]
 struct Claim<K> {
     who: K,
-    space: sf_world::WorldspaceId,
-    from: sf_coords::WorldPos,
-    to: sf_coords::WorldPos,
+    space: ol_world::WorldspaceId,
+    from: ol_coords::WorldPos,
+    to: ol_coords::WorldPos,
     granted: bool,
 }
 
@@ -259,7 +259,7 @@ impl<K> Default for LinkClaims<K> {
 
 impl<K: Copy + PartialEq> LinkClaims<K> {
     /// Queues `who` for the way from `from` to `to`; a body asks for one at a time.
-    pub fn ask(&mut self, who: K, from: &sf_world::Location, to: &sf_world::Location) {
+    pub fn ask(&mut self, who: K, from: &ol_world::Location, to: &ol_world::Location) {
         self.release(who);
         self.asked.push(Claim { who, space: from.worldspace.clone(), from: from.pos, to: to.pos, granted: false });
     }
@@ -321,8 +321,8 @@ fn segments_apart(a0: Vec2, a1: Vec2, b0: Vec2, b1: Vec2) -> f32 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sf_coords::WorldPos;
-    use sf_world::{Location, WorldspaceId};
+    use ol_coords::WorldPos;
+    use ol_world::{Location, WorldspaceId};
 
     fn at(x: f32, y: f32, z: f32) -> Location {
         Location::new(WorldspaceId::new("yard"), WorldPos::ORIGIN.offset(Vec3::new(x, y, z)))

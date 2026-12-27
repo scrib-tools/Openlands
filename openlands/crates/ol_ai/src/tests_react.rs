@@ -2,9 +2,9 @@
 //! bands owned elsewhere, spent placements.
 
 use glam::Vec3;
-use sf_coords::WorldPos;
-use sf_ids::PlayerKey;
-use sf_world::WorldspaceId;
+use ol_coords::WorldPos;
+use ol_ids::PlayerKey;
+use ol_world::WorldspaceId;
 
 use crate::*;
 
@@ -202,7 +202,7 @@ fn goals_map_to_the_move_executors() {
     assert_eq!(ReactGoal::None.operators(&ws, ExecGait::Walk, 1.5, 0.1), [None, None]);
     let face = OperatorKind::Face { target: FaceTarget::Point(lkp), tolerance_rad: 0.1 };
     assert_eq!(ReactGoal::Face { toward: lkp }.operators(&ws, ExecGait::Walk, 1.5, 0.1), [Some(face.clone()), None]);
-    let walk = OperatorKind::MoveTo { goal: sf_world::Location::new(ws.clone(), to), gait: ExecGait::Walk, speed: 1.5 };
+    let walk = OperatorKind::MoveTo { goal: ol_world::Location::new(ws.clone(), to), gait: ExecGait::Walk, speed: 1.5 };
     assert_eq!(ReactGoal::Investigate { to, then_face: lkp }.operators(&ws, ExecGait::Walk, 1.5, 0.1), [Some(walk), Some(face)]);
 }
 

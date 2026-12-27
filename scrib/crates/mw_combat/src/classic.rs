@@ -10,16 +10,16 @@
 //! original's misses wear a point at most (`reduceWeaponCondition`, `mwmechanics/combat.cpp` 416). With the roll ([`HIT_ROLL`]) the
 //! share of what lands is 1.
 
-use sf_action::{ActionClass, TICK_HZ, Tick};
-use sf_combat::{Contact, DamagePacket, DamageType, Fighter, Outcome, Paid, PoolDelta, RegenState, ShotPower, Tier, add_capped, packet_sum, roll};
-use sf_combat::{CombatRules, StandardRules};
-use sf_tunables::{Def, Net, Source, def};
+use ol_action::{ActionClass, TICK_HZ, Tick};
+use ol_combat::{Contact, DamagePacket, DamageType, Fighter, Outcome, Paid, PoolDelta, RegenState, ShotPower, Tier, add_capped, packet_sum, roll};
+use ol_combat::{CombatRules, StandardRules};
+use ol_tunables::{Def, Net, Source, def};
 
 use crate::STAMINA_PER_FATIGUE;
 use crate::modern::{AttackStats, DefendStats, ModernRules, NORMAL, NaturalAttacks, PHYSICAL, SILVER, SwingType, WeaponStats, hit_term, least_mult, resist_mult, str_term};
 
 /// `mw.combat.classic.hit_roll.enabled`: the original's roll to hit instead of the chance as a share of the damage.
-// spec: bevyrrowind/docs/specs/combat-classic.md
+// spec: scrib/docs/specs/combat-classic.md
 pub const HIT_ROLL: Def<bool> = def!(bool "mw.combat.classic.hit_roll.enabled" = false)
     .help("Morrowind's combat rules: a blow that touches can miss by the original's dice roll and then deals its full damage; off: it always lands and is worth its damage times that chance")
     .net(Net::Gameplay);
@@ -331,7 +331,7 @@ struct Strike {
 }
 
 impl ModernRules {
-    fn person(&self, id: sf_action::CharacterId) -> Option<&PersonStats> {
+    fn person(&self, id: ol_action::CharacterId) -> Option<&PersonStats> {
         self.stats.get(&id)?.person.as_ref()
     }
 

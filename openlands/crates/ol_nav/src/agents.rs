@@ -3,11 +3,11 @@
 //! number its tiles are stored under, so changing it (or any other field) re-bakes that agent and no other.
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError, RecordId};
+use ol_records::{RecordDb, RecordError, RecordId};
 
 use crate::{AgentClass, AgentClassId, BuildConfig, LinkRules, MAX_CLASSES};
 
-/// `sf_records` kind of the walking agents ([`AgentDef`]).
+/// `ol_records` kind of the walking agents ([`AgentDef`]).
 pub const KIND: &str = "sf.nav.agent";
 
 /// Registers [`KIND`]. Call before loading mods.
@@ -115,7 +115,7 @@ fn agent(id: &RecordId, def: &AgentDef, default_slope_deg: f32, taken: &[Agent])
 
 #[cfg(test)]
 mod tests {
-    use sf_records::{RecordFormat, apply_record_file};
+    use ol_records::{RecordFormat, apply_record_file};
 
     use super::*;
 

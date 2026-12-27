@@ -26,9 +26,9 @@ use mw_bake::anim::{HumanoidTarget, cook_library_clip, library_rig};
 use mw_bake::sources::AnimSources;
 use mw_graphs::HUMANOID_SETS;
 use mw_install::MorrowindInstall;
-use sf_anim::{BoundSource, Clip, ClipRules, LocalPose, Looping, RootMotionMode, RootMotionRules, Skeleton, SkeletonRules, Trs};
-use sf_character::{HumanoidBone, Limb, RigMap, Side};
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim::{BoundSource, Clip, ClipRules, LocalPose, Looping, RootMotionMode, RootMotionRules, Skeleton, SkeletonRules, Trs};
+use ol_character::{HumanoidBone, Limb, RigMap, Side};
+use ol_vfs::{Vfs, VfsPath};
 
 /// The clip browser's review rules (`mw_viewers_bevy`, `clip_preview::cook::preview_rules`).
 fn review_rules() -> ClipRules {

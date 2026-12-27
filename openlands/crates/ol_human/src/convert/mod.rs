@@ -12,7 +12,7 @@ use std::collections::HashMap;
 use std::fmt::Write as _;
 
 use glam::{Mat3, Quat, Vec3};
-use sf_model::SkinVertex;
+use ol_model::SkinVertex;
 
 use crate::{Corner, Deltas, HumanModel, Joint, Mix, ModelError, Shape, ShapeKind, Surface, Twist, TwistRig, VertexGroup};
 use archive::{Archive, Table};

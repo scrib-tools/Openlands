@@ -3,15 +3,15 @@
 use bevy_enhanced_input::prelude::ActionEvents;
 use mw_player_bevy::combat::ReadiedCast;
 use mw_player_bevy::vitals::CombatSheet;
-use sf_action::{ActionClass, TagId};
-use sf_action_bevy::{ActionBody, PlayerAction};
-use sf_combat_bevy::projectile::SfProjectilePlugin;
-use sf_combat_bevy::{CastCue, CastMoment};
-use sf_controller::{Locomotion, MoverParams};
-use sf_coords::WorldPos;
-use sf_effects_bevy::sf_effects::EffectOp;
-use sf_effects_bevy::{EffectCommand, SourceTableRes};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_action::{ActionClass, TagId};
+use ol_action_bevy::{ActionBody, PlayerAction};
+use ol_combat_bevy::projectile::OlProjectilePlugin;
+use ol_combat_bevy::{CastCue, CastMoment};
+use ol_controller::{Locomotion, MoverParams};
+use ol_coords::WorldPos;
+use ol_effects_bevy::ol_effects::EffectOp;
+use ol_effects_bevy::{EffectCommand, SourceTableRes};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use super::*;
 use crate::cast::bolts_tests::Wall;
@@ -31,8 +31,8 @@ struct Rig {
 
 fn rig(on: bool, more: &[&str], known: &[&str]) -> Rig {
     let mut app = app_over(words_db(more));
-    app.add_plugins((TunablesPlugin, SfProjectilePlugin::<Wall>::default())).init_resource::<Wall>();
-    app.insert_resource(sf_world_bevy::ActiveWorldspace(Some(crate::cast::bolts_tests::space("here"))));
+    app.add_plugins((TunablesPlugin, OlProjectilePlugin::<Wall>::default())).init_resource::<Wall>();
+    app.insert_resource(ol_world_bevy::ActiveWorldspace(Some(crate::cast::bolts_tests::space("here"))));
     // The game's order of the layers (`mw_player_bevy::vitals`).
     app.configure_sets(FixedUpdate, (StatSystems::Apply.before(CombatSystems::Stats), StatSystems::Combat.after(CombatSystems::Step)));
     for (id, on) in [("magic.words.enabled", on), ("magic.bolt.enabled", true)] {
@@ -41,11 +41,11 @@ fn rig(on: bool, more: &[&str], known: &[&str]) -> Rig {
     let hero = player(&mut app);
     let stand = |z| ActionBody::new(Locomotion::new(WorldPos::ORIGIN.offset(bevy_math::Vec3::Z * z), 0.0), MoverParams::default(), WorldPos::ORIGIN);
     let character = |id| {
-        let state = sf_action::ActionState::new(sf_action::RuleKey::of("loco"));
-        sf_action_bevy::ActionCharacter::new(sf_action::CharacterId(id), state, sf_action::CharacterParams::default())
+        let state = ol_action::ActionState::new(ol_action::RuleKey::of("loco"));
+        ol_action_bevy::ActionCharacter::new(ol_action::CharacterId(id), state, ol_action::CharacterParams::default())
     };
     let body = app.world_mut().spawn((PlayerBody, character(1), stand(0.0), CombatSheet::of(HERO))).id();
-    let rat = app.world_mut().spawn((sf_character_bevy::Character::record("CREA", RecordId::new("rat")), character(2), stand(5.0))).id();
+    let rat = app.world_mut().spawn((ol_character_bevy::Character::record("CREA", RecordId::new("rat")), character(2), stand(5.0))).id();
     let button = app.world_mut().spawn((PlayerAction::Button(ActionClass::Cast), ActionEvents::empty())).id();
     app.update();
     app.update();
@@ -115,12 +115,12 @@ impl Rig {
             point: WorldPos::ORIGIN,
             kind: TagId::of("slash"),
             tier,
-            side: sf_combat::Side::Front,
+            side: ol_combat::Side::Front,
             guard: GuardResult::Unguarded,
             feel: TagId::of("medium"),
             credit: None,
-            damage: sf_combat::Dealt::default(),
-            buildup: sf_combat::Dealt::default(),
+            damage: ol_combat::Dealt::default(),
+            buildup: ol_combat::Dealt::default(),
             push: 0.0,
             raw: 0.0,
             absorbed: 0.0,
@@ -242,13 +242,13 @@ fn a_second_file_adds_a_word_and_a_spell() {
 /// Death and travel break a cast under way, for nothing; the dead start none.
 #[test]
 fn death_and_travel_break_a_cast() {
-    use sf_stats_bevy::StatCommand;
-    use sf_stats_bevy::sf_stats::{CauseKind, StatOp};
+    use ol_stats_bevy::StatCommand;
+    use ol_stats_bevy::ol_stats::{CauseKind, StatOp};
     let mut r = rig(true, &[], &["great_ember"]);
     assert!(r.press("great_ember") && r.casting());
     let arrived = TravelArrived {
         traveler: r.body,
-        to: sf_world::Location::new(crate::cast::bolts_tests::space("here"), WorldPos::ORIGIN),
+        to: ol_world::Location::new(crate::cast::bolts_tests::space("here"), WorldPos::ORIGIN),
         rotation: bevy_math::Quat::IDENTITY,
         reload: false,
     };
@@ -271,8 +271,8 @@ fn death_and_travel_break_a_cast() {
 fn a_released_bolt_flies_at_the_attacker() {
     let file = r#"[define(kind: "sf.effects.spell", id: "spit_ward", value: (words: ["self", "when_struck", "bolt", "flame"], casting: Instant))]"#;
     let mut r = rig(true, &[file], &["spit_ward"]);
-    let away = sf_action::ViewDir { yaw: std::f32::consts::PI, pitch: 0.0 };
-    r.app.world_mut().get_mut::<sf_action_bevy::ActionCharacter>(r.body).unwrap().command.view = away;
+    let away = ol_action::ViewDir { yaw: std::f32::consts::PI, pitch: 0.0 };
+    r.app.world_mut().get_mut::<ol_action_bevy::ActionCharacter>(r.body).unwrap().command.view = away;
     assert!(r.press("spit_ward"));
     let well = r.rat_health();
     r.struck(Tier::Small);
@@ -307,7 +307,7 @@ fn nothing_of_it_runs_without_its_cause() {
     for on in [false, true] {
         let mut r = rig(on, &[], &["great_ember"]);
         for n in 0..500 {
-            r.app.world_mut().spawn(Effects::new(StatOwner::Actor(sf_stats_bevy::sf_stats::ActorKey(1_000_000 + n))));
+            r.app.world_mut().spawn(Effects::new(StatOwner::Actor(ol_stats_bevy::ol_stats::ActorKey(1_000_000 + n))));
         }
         r.ticks(3);
         assert_eq!(runs(&mut r.app, all_five(), 100), [0; 5], "switch {on}");
@@ -327,7 +327,7 @@ fn nothing_of_it_runs_without_its_cause() {
 }
 
 fn arrival(traveler: Entity) -> TravelArrived {
-    let to = sf_world::Location::new(crate::cast::bolts_tests::space("here"), WorldPos::ORIGIN);
+    let to = ol_world::Location::new(crate::cast::bolts_tests::space("here"), WorldPos::ORIGIN);
     TravelArrived { traveler, to, rotation: bevy_math::Quat::IDENTITY, reload: false }
 }
 
@@ -370,7 +370,7 @@ fn a_bolt_of_fire_sets_a_made_up_state_going_on_the_body_it_strikes() {
         let mut r = rig(true, &[MADE_UP], &["ember_dart"]);
         r.app.world_mut().write_message(SetTunable::new("magic.world.enabled", on.to_string(), SetBy::Console));
         r.ticks(3);
-        let carries = |r: &Rig, e: Entity| r.app.world().get::<sf_reactions_bevy::Carrying>(e).is_some_and(|c| !c.states().is_bare());
+        let carries = |r: &Rig, e: Entity| r.app.world().get::<ol_reactions_bevy::Carrying>(e).is_some_and(|c| !c.states().is_bare());
         assert!(!carries(&r, r.rat));
         assert!(r.press("ember_dart"));
         r.ticks(40);

@@ -1,5 +1,5 @@
 //! The service list screen over the dialogue (slice A3, services.md "Screens"): the stock
-//! `sf_ui_screens` [`ServiceListScreen`] on a list service [`Rpg`] opened (training, travel, spells, repair), as `trade_screen.rs` opens the trade screen.
+//! `ol_ui_screens` [`ServiceListScreen`] on a list service [`Rpg`] opened (training, travel, spells, repair), as `trade_screen.rs` opens the trade screen.
 //!
 //! - **Open**: a `ServiceOpened` event of shape `List` for the conversation's speaker pushes
 //!   [`SERVICE_SCREEN`] over the dialogue (both Menu screens). Its rows are the host's open list
@@ -28,18 +28,18 @@ use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use bevy_log::prelude::*;
 use mw_rpg::{MwService, TRAINING_HOURS, spell_effects_label};
-use sf_records::RecordId;
-use sf_rpg::service::{
+use ol_records::RecordId;
+use ol_rpg::service::{
     EntryDetail, EntryId, EntryState, LabelRef, ServiceEntry, ServiceEventKind, ServiceKind, ServiceShape,
 };
-use sf_rpg::{ActorKey, PlayerId};
-use sf_rpg_ui::ServiceListView;
-use sf_stats_bevy::StatTick;
-use sf_ui::Layer;
-use sf_ui_bevy::motion::UiFeelEvent;
-use sf_ui_bevy::{ScreenStackRes, UiLocalizer, UiRegistryRes, UiScreenRoot};
-use sf_ui_inventory::ItemInfo;
-use sf_ui_screens::{
+use ol_rpg::{ActorKey, PlayerId};
+use ol_rpg_ui::ServiceListView;
+use ol_stats_bevy::StatTick;
+use ol_ui::Layer;
+use ol_ui_bevy::motion::UiFeelEvent;
+use ol_ui_bevy::{ScreenStackRes, UiLocalizer, UiRegistryRes, UiScreenRoot};
+use ol_ui_inventory::ItemInfo;
+use ol_ui_screens::{
     DialogueScreen, ListPicture, ListTexts, ScreenSystems, ServiceIntent, ServiceLabels, ServiceListScreen,
     ServiceScreenEvent,
 };
@@ -333,15 +333,15 @@ mod tests {
     use mw_game_core::player::HOST_KEY;
     use mw_rpg::{MwTradeHost, NoSheets, TrainingIn, skill_entry, training_price};
     use mw_stats::{MwGmst, MwTable, SkillInfo, class_skill, openmw_rules};
-    use sf_records::{RecordDb, SourceId};
-    use sf_rpg::Attrs;
-    use sf_rpg::service::{EntryRefusal, ServiceEvent, ServiceRequest};
-    use sf_rpg_ui::{ActionId, DialogueFocus, DialogueRequest, ListNav, ListOutcome, RowReason};
-    use sf_sky_bevy::GameClock;
-    use sf_sky_bevy::sf_ids::clock::MS_PER_HOUR;
-    use sf_stats_bevy::sf_stats::{Inputs, Sheet, StatOp, StatOwner};
-    use sf_stats_bevy::{SfStatsPlugin, StatRules, StatTableRes, Stats};
-    use sf_ui_screens::DialogueRequestEvent;
+    use ol_records::{RecordDb, SourceId};
+    use ol_rpg::Attrs;
+    use ol_rpg::service::{EntryRefusal, ServiceEvent, ServiceRequest};
+    use ol_rpg_ui::{ActionId, DialogueFocus, DialogueRequest, ListNav, ListOutcome, RowReason};
+    use ol_sky_bevy::GameClock;
+    use ol_sky_bevy::ol_ids::clock::MS_PER_HOUR;
+    use ol_stats_bevy::ol_stats::{Inputs, Sheet, StatOp, StatOwner};
+    use ol_stats_bevy::{OlStatsPlugin, StatRules, StatTableRes, Stats};
+    use ol_ui_screens::DialogueRequestEvent;
     use tes3::esp::{
         GameSetting, GameSettingValue, GlobalValue, GlobalVariable, Npc, ServiceFlags,
     };
@@ -487,7 +487,7 @@ mod tests {
         add_ui_router(&mut app);
         // The tests count the fixed ticks by hand: on the wall clock a slow frame would run one more.
         app.insert_resource(TimeUpdateStrategy::ManualDuration(std::time::Duration::ZERO));
-        app.add_plugins(SfStatsPlugin)
+        app.add_plugins(OlStatsPlugin)
             .add_message::<ServiceEventMessage>()
             .add_message::<crate::dialogue::SaleVetoed>()
             .add_message::<crate::dialogue::GoodsSold>()
@@ -540,7 +540,7 @@ mod tests {
             .world_mut()
             .spawn((UiScreenRoot("dialogue".into()), DialogueScreen::new(view)))
             .id();
-        app.insert_resource(ActiveTalk { talk, screen, cause: sf_rpg::talk::TalkCause::Activate });
+        app.insert_resource(ActiveTalk { talk, screen, cause: ol_rpg::talk::TalkCause::Activate });
         app.world_mut()
             .resource_mut::<ScreenStackRes>()
             .0
@@ -553,8 +553,8 @@ mod tests {
             // The real screens too: the spellmaker's is worked with a pad.
             use bevy::prelude::{AssetPlugin, ImagePlugin, PickingPlugin, TransformPlugin};
             app.add_plugins((TransformPlugin, AssetPlugin::default(), ImagePlugin::default(), bevy::image::TextureAtlasPlugin, bevy::text::TextPlugin, bevy::ui::UiPlugin))
-                .add_plugins((PickingPlugin, bevy::picking::InteractionPlugin, sf_ui_bevy::UiTextPlugin, sf_ui_screens::SfScreensPlugin))
-                .add_plugins(sf_tunables_bevy::TunablesPlugin);
+                .add_plugins((PickingPlugin, bevy::picking::InteractionPlugin, ol_ui_bevy::UiTextPlugin, ol_ui_screens::OlScreensPlugin))
+                .add_plugins(ol_tunables_bevy::TunablesPlugin);
             crate::dialogue::spellmaking::add(&mut app);
         }
         app.finish();
@@ -563,10 +563,10 @@ mod tests {
 
     /// The game's English words.
     fn words() -> UiLocalizer {
-        let en: sf_ui::LanguageIdentifier = "en".parse().unwrap();
-        let path = "l10n/en/bevyrrowind.ftl";
-        let source = sf_ui::L10nSource { mod_id: "bevyrrowind".into(), locale: en.clone(), path: path.into(), text: mw_base::GAME.text(path) };
-        let (l, issues) = sf_ui::Localizer::build(&[en], &[source], false);
+        let en: ol_ui::LanguageIdentifier = "en".parse().unwrap();
+        let path = "l10n/en/scrib.ftl";
+        let source = ol_ui::L10nSource { mod_id: "scrib".into(), locale: en.clone(), path: path.into(), text: mw_base::GAME.text(path) };
+        let (l, issues) = ol_ui::Localizer::build(&[en], &[source], false);
         assert!(issues.is_empty(), "{issues:?}");
         UiLocalizer(l)
     }
@@ -837,7 +837,7 @@ mod tests {
         assert_eq!(now.0 - before.0, 2 * MS_PER_HOUR, "the game clock skipped exactly 2 h");
         // The stamps read the clock (synced before the next dialogue host run).
         app.update();
-        assert_eq!(app.world().resource::<Rpg>().game_time(), sf_rpg::GameTime::from(now));
+        assert_eq!(app.world().resource::<Rpg>().game_time(), ol_rpg::GameTime::from(now));
         // The raise applies on the next stats tick: Long Blade 21, one major-skill level-up
         // point (`iLevelUpMajorMult` 1), as a trainer level-up.
         let t = table();
@@ -875,7 +875,7 @@ mod tests {
         assert_eq!(v.player_gold(), now);
         assert!(matches!(
             v.toast(),
-            Some(sf_rpg_ui::ListToast::Bought { price, .. }) if *price == paid
+            Some(ol_rpg_ui::ListToast::Bought { price, .. }) if *price == paid
         ));
         assert!(is_open(&app, SERVICE_SCREEN) && is_open(&app, "dialogue"));
     }
@@ -936,7 +936,7 @@ mod tests {
         assert_eq!(global(&app, "gamehour"), None, "no time passed");
         assert!(
             app.world()
-                .resource::<Messages<sf_stats_bevy::StatCommand>>()
+                .resource::<Messages<ol_stats_bevy::StatCommand>>()
                 .is_empty()
         );
     }

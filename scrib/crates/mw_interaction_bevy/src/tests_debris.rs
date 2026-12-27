@@ -21,13 +21,13 @@ use glam::{DVec3, Quat, Vec3, Vec3A};
 use mw_interaction::breakable::kind;
 use mw_interaction::{Breakable, DebrisParams, debris_set, shell_pieces};
 use mw_scripts_bevy::LiveRoot;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction_bevy::{DebrisPiece, DebrisSets, PropDamage};
-use sf_physics_bevy::sf_physics::{BodyDesc, Layer, ShapeRef};
-use sf_physics_bevy::{Physics, PhysicsFocus};
-use sf_records::RecordId;
-use sf_world::{IndexedPlacement, PlacementId};
-use sf_world_bevy::{ActivateCx, PlacementSpawner, WorldspaceRoot};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction_bevy::{DebrisPiece, DebrisSets, PropDamage};
+use ol_physics_bevy::ol_physics::{BodyDesc, Layer, ShapeRef};
+use ol_physics_bevy::{Physics, PhysicsFocus};
+use ol_records::RecordId;
+use ol_world::{IndexedPlacement, PlacementId};
+use ol_world_bevy::{ActivateCx, PlacementSpawner, WorldspaceRoot};
 
 use crate::BreakablesTable;
 use crate::index::FurnitureHook;
@@ -164,7 +164,7 @@ fn a_live_break_cuts_its_set_from_the_visuals_in_model_space_and_dresses_every_p
         assert!(mesh.is_some(), "every piece has a mesh");
         assert_eq!(mat, Some(opaque.clone()), "the captured opaque surface");
         assert_eq!(parent, Some(root), "under the worldspace root");
-        assert_eq!(layers, Some(sf_world_bevy::WorldspaceLayers::of(LAYER).content()));
+        assert_eq!(layers, Some(ol_world_bevy::WorldspaceLayers::of(LAYER).content()));
     }
 }
 
@@ -175,7 +175,7 @@ fn a_broken_item_leaves_pieces_cut_from_its_own_visuals() {
     let mut p = placement(POT, POT_BASE, DVec3::new(0.5, 0.0, 0.0), Quat::IDENTITY);
     p.radius = 0.0;
     let opaque = material(&mut app, AlphaMode::Opaque);
-    let item = app.world_mut().spawn((sf_physics_bevy::ItemPivot { worldspace: ws(), id: POT, origin: WorldPos::ORIGIN }, Transform::from_xyz(0.5, 0.0, 0.0))).id();
+    let item = app.world_mut().spawn((ol_physics_bevy::ItemPivot { worldspace: ws(), id: POT, origin: WorldPos::ORIGIN }, Transform::from_xyz(0.5, 0.0, 0.0))).id();
     let bounds = Aabb { center: Vec3A::ZERO, half_extents: Vec3A::splat(0.1) };
     app.world_mut().spawn((Transform::default(), bounds, MeshMaterial3d(opaque.clone()), ChildOf(item)));
     activate(&mut app, &p);

@@ -13,9 +13,9 @@ use mw_anim::{Animation, Group};
 use mw_combat::windows::{self, AttackKeys, CreatureKeys, FollowSize, WindowParams};
 use mw_graphs::{AnimSet, HUMANOID_SETS};
 use mw_install::MorrowindInstall;
-use sf_anim::{CookSettings, cook_clip};
-use sf_combat::{At, WindowDef};
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim::{CookSettings, cook_clip};
+use ol_combat::{At, WindowDef};
+use ol_vfs::{Vfs, VfsPath};
 
 const GROUPS: [&str; 4] = ["WeaponOneHand", "WeaponTwoHand", "WeaponTwoWide", "HandToHand"];
 const ATTACKS: [&str; 3] = ["chop", "slash", "thrust"];
@@ -230,7 +230,7 @@ fn the_sword_sheet_plays_morrowind_swings_cooked_from_their_keys() {
     let files: Vec<String> = male.animations.iter().map(|f| (*f).to_owned()).collect();
     let mut set = l.set(male.name, male.skeleton, &files).expect("male set loads");
     let (refs, _) = mw_graphs::sources::SourcesManifest::builtin().graph_clips("humanoid");
-    let mut clips: Vec<(String, Arc<sf_anim::Clip>)> = Vec::new();
+    let mut clips: Vec<(String, Arc<ol_anim::Clip>)> = Vec::new();
     for slot in mw_combat::sheet_slots(&mw_combat::SWORD_1H).unwrap().into_iter().filter(|s| s.starts_with("attack.")) {
         let r = &refs.iter().find(|(n, _)| *n == slot).unwrap_or_else(|| panic!("{slot}: not a graph clip")).1;
         assert!(r.source.starts_with("WeaponOneHand@"), "{slot}: plays {} (a Morrowind swing only)", r.source);
@@ -267,7 +267,7 @@ fn the_sword_sheet_plays_morrowind_swings_cooked_from_their_keys() {
         assert!((ha.0 - hc.0).abs() < 2e-3 && ha.1.zip(hc.1).is_some_and(|(x, y)| (x - y).abs() < 2e-3), "{name}: hit {ha:?} vs {hc:?}");
     }
     let len = |s: &str| clip(s).map(|c| c.duration).or(Some(0.5));
-    let sheet = sf_combat::compile(&def, &len).expect("the cooked sheet compiles");
+    let sheet = ol_combat::compile(&def, &len).expect("the cooked sheet compiles");
     for name in ["light1", "light2", "light3", "heavy1", "heavy2"] {
         let spec = &sheet.moves.moves[&sheet.rule_key(name)];
         println!("C4 {name}: {:.3} s, hit {:.3}-{:.3} s (move time)", spec.length.secs(), spec.hits[0].start.secs(), spec.hits[0].end.secs());
@@ -283,13 +283,13 @@ fn the_sword_sheet_plays_morrowind_swings_cooked_from_their_keys() {
 #[ignore = "needs Morrowind data"]
 fn vanilla_creature_rigs_build_their_sheets() {
     use mw_combat::creature::{LUNGE_M, build_rig_sheet, generate_tactics};
-    use sf_combat::tokens::TokenKind;
+    use ol_combat::tokens::TokenKind;
     let Some(l) = load() else { return };
     let p = WindowParams::default();
-    let template = sf_combat::SheetDef::from_ron(&mw_combat::CREATURE_SHEET).expect("the template parses");
+    let template = ol_combat::SheetDef::from_ron(&mw_combat::CREATURE_SHEET).expect("the template parses");
     for (model, id, attacks, charged) in [("r\\LeastKagouti.NIF", "kagouti", 3, Some("attack1")), ("r\\cr_draugr.nif", "draugr", 3, None)] {
         let set = creature(&l, model, false).unwrap_or_else(|| panic!("{model} loads"));
-        let cooked = |name: &str| -> Option<(CreatureKeys, sf_anim::Clip)> {
+        let cooked = |name: &str| -> Option<(CreatureKeys, ol_anim::Clip)> {
             let (animation, g, raw) = group_keys(&set.animations, name)?;
             let keys = CreatureKeys::parse(raw.iter().map(|(t, w)| (*t, w.as_str()))).ok()?;
             let clip = cook_clip(&set.skeleton, &animation.source_clip(&g), &mw_anim::clip_rules(&g), &CookSettings::default()).ok()?;
@@ -306,7 +306,7 @@ fn vanilla_creature_rigs_build_their_sheets() {
         eprintln!("{id}: {:?} notes {:?}", rs.moves, rs.notes);
         assert_eq!(rs.moves.len(), attacks, "{id}: {:?}", rs.notes);
         let len = |slot: &str| rs.bound.iter().find(|(s, _)| s == slot).and_then(|(_, c)| cooked(c)).map(|(_, c)| c.duration);
-        let sheet = sf_combat::compile(&rs.def, &len).unwrap_or_else(|e| panic!("{id}: {e:?}"));
+        let sheet = ol_combat::compile(&rs.def, &len).unwrap_or_else(|e| panic!("{id}: {e:?}"));
         assert!(rs.moves.iter().all(|m| sheet.moves.moves.contains_key(&sheet.rule_key(&m.key))), "{id}: every attack compiles");
         let t = generate_tactics(id, &rs.moves, LUNGE_M.default_value());
         let lunges: Vec<_> = t.rows.iter().filter(|r| r.token == Some(TokenKind::Charged)).map(|r| r.mov.as_str()).collect();

@@ -43,6 +43,6 @@ is picked at random by the cue itself, so usually one; `[]` = silent).
 ## Slices
 1. Records, lookup, landings, strokes, loudness, the scene. The systems stay in `mw_audio_bevy`.
 1b. Pace, the land's word, silent sneaking, and the sounds chosen on the laptop (`step_sounds.ron`, `sounds.ron`).
-2. The systems move into `sf_audio_bevy` (feature `steps`); a made-up walker in the sample is heard.
+2. The systems move into `ol_audio_bevy` (feature `steps`); a made-up walker in the sample is heard.
 3. Terrain's layers have a surface word each (`HeightSurface::surface` answers `ground` for all today: a paved road is soft), snow and ash cover, wet ground.
 4. A falling body (`Sound:` keys of the clips, limp bodies are silent).

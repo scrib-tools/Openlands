@@ -12,30 +12,30 @@
 //!   stretch of street). [`Areas`] answers which are in range.
 //! - [`survey`]: every offer of the areas in range and why it is shut ([`No`]): occasion, kind of thing, resting after a
 //!   failure, group, hours, room left ([`Crowd`]), condition, then what the host answers ([`OfferWorld::can`]): playable by
-//!   this body, and fillable (`sf_interaction::life::can`). [`choose`]: one of the open ones by weight, seeded by the actor
+//!   this body, and fillable (`ol_interaction::life::can`). [`choose`]: one of the open ones by weight, seeded by the actor
 //!   and the minute, so the same actor at the same time picks the same. An activity several areas in range offer counts once,
 //!   with the weight it has in the area where it weighs most: how many areas overlap changes nothing. Which of them it is
 //!   done in is a second draw.
 //!
-//! Activities are named by record id only: this crate and `sf_interaction` do not know each other, the host joins them.
+//! Activities are named by record id only: this crate and `ol_interaction` do not know each other, the host joins them.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
-use sf_calendar::CalendarView;
-use sf_ids::clock::MS_PER_MINUTE;
-use sf_ids::{ActorKey, GameInstant};
-use sf_records::{RecordDb, RecordError, RecordId};
-use sf_rpg::rules::{Condition, FactKey, FactResolver, FactTable, FactValue};
-use sf_world::Location;
+use ol_calendar::CalendarView;
+use ol_ids::clock::MS_PER_MINUTE;
+use ol_ids::{ActorKey, GameInstant};
+use ol_records::{RecordDb, RecordError, RecordId};
+use ol_rpg::rules::{Condition, FactKey, FactResolver, FactTable, FactValue};
+use ol_world::Location;
 
 use crate::doing::Doing;
 use crate::schedule::DayMinute;
 use crate::sight::{actor_hash, mix64};
 
-/// `sf_records` kind of place kinds.
+/// `ol_records` kind of place kinds.
 pub const PLACE_KIND: &str = "sf.ai.place";
-/// `sf_records` kind of offer groups.
+/// `ol_records` kind of offer groups.
 pub const OFFER_GROUP_KIND: &str = "sf.ai.offer_group";
 
 /// Registers [`PLACE_KIND`] and [`OFFER_GROUP_KIND`] (called by [`crate::register_schedule_kinds`]).

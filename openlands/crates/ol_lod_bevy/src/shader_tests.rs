@@ -1,7 +1,7 @@
 //! Shader checks without a GPU or a picture (CONTRIBUTING "Tests and visual checks") for
 //! [`ImpostorMaterial`]: the main-pass and prepass stages are linked by `wesl` against the
 //! vendored `bevy_pbr` modules as Bevy's shader cache does, and validated by naga, per def set
-//! (the resolver follows `sf_groundcover_bevy`'s `shader_tests.rs`). Plus: where the alpha test
+//! (the resolver follows `ol_groundcover_bevy`'s `shader_tests.rs`). Plus: where the alpha test
 //! is (`depth_equal.rs`).
 //!
 //! [`ImpostorMaterial`]: crate::ImpostorMaterial
@@ -49,10 +49,10 @@ impl wesl::Resolver for Files {
         let root = PathBuf::from(CRATE);
         let mut file = match package {
             "bevy_pbr" | "bevy_render" | "bevy_core_pipeline" => root.join("../../vendor").join(package).join("src"),
-            "sf_lod_bevy" => root.join("src"),
-            "sf_surface_bevy" => root.join("../sf_surface_bevy/src"),
-            // The rain rings `sf_surface_bevy::view` imports.
-            "sf_render_order_bevy" => root.join("../sf_render_order_bevy/src"),
+            "ol_lod_bevy" => root.join("src"),
+            "ol_surface_bevy" => root.join("../ol_surface_bevy/src"),
+            // The rain rings `ol_surface_bevy::view` imports.
+            "ol_render_order_bevy" => root.join("../ol_render_order_bevy/src"),
             _ => return Err(missing("unknown package")),
         };
         for c in &path.components {
@@ -99,13 +99,13 @@ fn compile(module: &str, defs: &[&str]) -> Result<naga::Module, String> {
     Ok(parsed)
 }
 
-const MAIN: &str = "sf_lod_bevy::shaders::impostor";
-const PREPASS: &str = "sf_lod_bevy::shaders::impostor_prepass";
+const MAIN: &str = "ol_lod_bevy::shaders::impostor";
+const PREPASS: &str = "ol_lod_bevy::shaders::impostor_prepass";
 
 /// The main-pass pipeline of an alpha-masked material (Bevy 0.20 `mesh.rs`).
 const BASE: &[&str] = &["MESH_PIPELINE", "MAY_DISCARD"];
 
-/// The view features the game turns on (`sf_groundcover_bevy`'s HIGH set).
+/// The view features the game turns on (`ol_groundcover_bevy`'s HIGH set).
 const HIGH: &[&str] = &[
     "DEPTH_PREPASS",
     "NORMAL_PREPASS",
@@ -245,7 +245,7 @@ fn far_translucents_link_the_view_fog() {
     const FORWARD: &[&str] = &["MESH_PIPELINE", "VERTEX_POSITIONS", "VERTEX_NORMALS", "VERTEX_COLORS", "VERTEX_OUTPUT_INSTANCE_INDEX", "BLEND_ALPHA"];
     let linked = |m: &naga::Module, name: &str| m.functions.iter().any(|(_, f)| f.name.as_deref().is_some_and(|n| n.contains(name)));
     let mut failures = Vec::new();
-    for module in ["sf_lod_bevy::shaders::proxy_blend", "sf_lod_bevy::shaders::light_sprite"] {
+    for module in ["ol_lod_bevy::shaders::proxy_blend", "ol_lod_bevy::shaders::light_sprite"] {
         for defs in [set(&[FORWARD]), set(&[FORWARD, DITHER]), set(&[FORWARD, HIGH, DITHER])] {
             match compile(module, &defs) {
                 Ok(m) if !linked(&m, "view_medium_length") || !linked(&m, "froxel_fog_lookup") => failures.push(format!("{module} {defs:?}: view_fog not linked")),

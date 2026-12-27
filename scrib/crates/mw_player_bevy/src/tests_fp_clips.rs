@@ -5,9 +5,9 @@ use bevy_math::{Affine3A, Vec2, Vec3};
 use bevy_transform::prelude::Transform;
 use mw_graphs::first_person::{FirstPersonBody, builtin_first_person};
 use mw_graphs::names::Stance;
-use sf_anim_bevy::AnimTier;
-use sf_camera::{EyeParams, EyeRig, Look, StrideClock, clear_of_body};
-use sf_character_bevy::{ArmsPoser, ArmsTrail, carry_pose, match_joints};
+use ol_anim_bevy::AnimTier;
+use ol_camera::{EyeParams, EyeRig, Look, StrideClock, clear_of_body};
+use ol_character_bevy::{ArmsPoser, ArmsTrail, carry_pose, match_joints};
 
 use super::*;
 
@@ -157,7 +157,7 @@ impl Sim {
 
     /// The arms' projection over the world's, as `avatar::first_person` sets it.
     fn scale(look: Look) -> f32 {
-        let k = sf_camera::ComfortSettings::default().view_model_projection().k;
+        let k = ol_camera::ComfortSettings::default().view_model_projection().k;
         1.0 + (k - 1.0) * (1.0 - closed(None, look.pitch))
     }
 }
@@ -313,12 +313,12 @@ fn the_sprint_poses_strength_reaches_the_hands() {
 /// And a value set in the store is the strength the pose is given.
 #[test]
 fn an_override_in_the_store_is_the_sprint_poses_strength() {
-    use sf_console_bevy::sf_tunables_bevy::{SetBy, SetTunable, TunablesAppExt, TunablesPlugin};
+    use ol_console_bevy::ol_tunables_bevy::{SetBy, SetTunable, TunablesAppExt, TunablesPlugin};
     let Some(mut sim) = Sim::new() else { return };
     sim.does = Does::Sprint;
     sim.step();
     let mut app = App::new();
-    app.add_plugins(TunablesPlugin).register_tunables(sf_camera::eye::TUNABLES);
+    app.add_plugins(TunablesPlugin).register_tunables(ol_camera::eye::TUNABLES);
     app.update();
     let pose = |app: &App| strides(&sim.file.motion, &sim.body, StrideGait::Sprint, reader(app.world().get_resource::<Tunables>())).1;
     let shipped = pose(&app);
@@ -337,7 +337,7 @@ fn beasts_have_their_own_first_person_set() {
     for (joint, _) in &motion.arms {
         assert!(beast.skeleton.find(joint).is_some(), "{joint}");
     }
-    let eye = |s: &sf_anim::Skeleton| motion.camera.iter().find_map(|(name, at)| Some((s.find(name)?, Vec3::from(*at)))).expect("a joint for the eye");
+    let eye = |s: &ol_anim::Skeleton| motion.camera.iter().find_map(|(name, at)| Some((s.find(name)?, Vec3::from(*at)))).expect("a joint for the eye");
     let hand = |asset: &std::sync::Arc<AnimAsset>| {
         let mut a = Animator::new(asset.clone());
         a.set_float(gp::STANCE, Stance::HandToHand.value());
@@ -377,7 +377,7 @@ impl Sim {
     fn play(&mut self, slot: &str, clip: &str) {
         let asset = self.body.asset.clone();
         let (slot, clip) = (asset.graph.slot(slot).expect("a slot"), asset.graph.slot_clip(clip).expect("a clip"));
-        let request = sf_anim_graph::SlotRequest { root_motion: sf_anim::RootMotionMode::Progress, blend_in: 0.1, blend_out: 0.25, ..sf_anim_graph::SlotRequest::new(MontageClip::Bound(clip)) };
+        let request = ol_anim_graph::SlotRequest { root_motion: ol_anim::RootMotionMode::Progress, blend_in: 0.1, blend_out: 0.25, ..ol_anim_graph::SlotRequest::new(MontageClip::Bound(clip)) };
         self.body.instance.play_slot(&asset.binding(), slot, request).expect("it plays");
     }
 

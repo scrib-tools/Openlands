@@ -1,7 +1,7 @@
-// Synthetic test level (docs/specs/test-levels.md): persons of two made-up peoples, each with its build and skin (superfargoth
+// Synthetic test level (docs/specs/test-levels.md): persons of two made-up peoples, each with its build and skin (openlands
 // human-races.md; visual check HUM-3). Metres, y up, x east, z south; they face the camera. `race` is a record `sf.human.race` (records/human_lab.ron),
 // `person` a number: the same one is the same person. The panel changes the first of `humans`. `made-up` is a figure of square tubes; a converted
-// body and the game's own peoples go in by their names. Open with `bevyrrowind scene level-human-races`.
+// body and the game's own peoples go in by their names. Open with `scrib scene level-human-races`.
 (
     name: "human-races",
     description: "three persons of each of two made-up peoples; the panel says of which people the left one is, and who of them",

@@ -10,7 +10,7 @@ publish = false
 doctest = false
 
 [dependencies]
-# Sub-crates, as the framework's plugin crates take them (superfargoth ARCHITECTURE §8b rule 6).
+# Sub-crates, as the framework's plugin crates take them (openlands ARCHITECTURE §8b rule 6).
 bevy_app = { workspace = true, features = ["std"] }
 bevy_camera.workspace = true
 bevy_camera_controller = { workspace = true, features = ["free_camera"] }
@@ -25,19 +25,19 @@ mw_game_core.workspace = true
 # The verb rule of the door's default (`runs_default`, IN32c2; Bevy-free).
 mw_interaction.workspace = true
 mw_world.workspace = true
-sf_action_bevy.workspace = true
-sf_atmos_bevy.workspace = true
-sf_audio_bevy.workspace = true
+ol_action_bevy.workspace = true
+ol_atmos_bevy.workspace = true
+ol_audio_bevy.workspace = true
 # `placed_door_link`'s door pose (AIL-2a).
-sf_coords.workspace = true
+ol_coords.workspace = true
 # `UseApproved` and `ActivationSystems`: the door opens on an approved use (IN32c2).
-sf_interaction_bevy.workspace = true
-sf_records.workspace = true
-sf_script_bevy.workspace = true
-sf_sky_bevy.workspace = true
-sf_terrain_bevy.workspace = true
-sf_world.workspace = true
-sf_world_bevy.workspace = true
+ol_interaction_bevy.workspace = true
+ol_records.workspace = true
+ol_script_bevy.workspace = true
+ol_sky_bevy.workspace = true
+ol_terrain_bevy.workspace = true
+ol_world.workspace = true
+ol_world_bevy.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]

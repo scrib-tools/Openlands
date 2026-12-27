@@ -2,12 +2,12 @@
 //! round trip, reverting to the base leaves the overlay, entries for unloaded cells wait for their
 //! base, and an absent player's law is kept and handed over when it joins.
 
-use sf_crime::{CrimeSave, ObjectLaw, ObjectLawSave, PlayerLaw, TrapState};
-use sf_ids::{PlayerId, PlayerKey};
-use sf_script_bevy::PLAYER;
-use sf_script_bevy::sf_script::Handle;
-use sf_records::RecordId;
-use sf_world::PlacementId;
+use ol_crime::{CrimeSave, ObjectLaw, ObjectLawSave, PlayerLaw, TrapState};
+use ol_ids::{PlayerId, PlayerKey};
+use ol_script_bevy::PLAYER;
+use ol_script_bevy::ol_script::Handle;
+use ol_records::RecordId;
+use ol_world::PlacementId;
 
 use super::*;
 use crate::tests_host::{CHEST, CUPBOARD, DOOR, P1_HANDLE, app, law, open, p1, player, rid, tags, taken, tick};
@@ -16,7 +16,7 @@ fn played() -> App {
     let mut a = app();
     open(&mut a, &[P1_HANDLE], DOOR);
     open(&mut a, &[PLAYER], CHEST);
-    let cupboard = TakenFrom::Holder(sf_rpg::Holder::Actor(sf_ids::ActorKey(CUPBOARD.0)));
+    let cupboard = TakenFrom::Holder(ol_rpg::Holder::Actor(ol_ids::ActorKey(CUPBOARD.0)));
     a.world_mut().write_message(taken(p1(), cupboard, "silver_cup", 2, 10, false));
     tick(&mut a);
     a
@@ -55,7 +55,7 @@ fn the_overlay_and_ledgers_round_trip_and_a_revert_leaves_the_overlay() {
     crime_load(b.world_mut(), CrimeSave::default());
     tick(&mut b);
     assert_eq!(crime_save(b.world()), None);
-    assert_eq!(tags(&b, CHEST), vec![sf_interaction::TagId::of(sf_crime::TAG_TRAPPED)]);
+    assert_eq!(tags(&b, CHEST), vec![ol_interaction::TagId::of(ol_crime::TAG_TRAPPED)]);
 }
 
 #[test]
@@ -94,7 +94,7 @@ fn an_absent_players_law_is_kept_and_handed_over_when_it_joins() {
 #[test]
 fn a_spilled_piece_keeps_its_owner_over_a_load() {
     let (chest, piece, free) = (PlacementId(98), PlacementId(97), PlacementId(96));
-    let ownership = sf_crime::Ownership { owner: sf_crime::Owner::Actor(sf_rpg::ActorKey(12)), lifted_by: None };
+    let ownership = ol_crime::Ownership { owner: ol_crime::Owner::Actor(ol_rpg::ActorKey(12)), lifted_by: None };
     let trap = TrapState { source: Some(rid("trap_frost")) };
     let mut laws = ObjectLaws::default();
     laws.insert_base(chest, ObjectLaw { ownership: ownership.clone(), trap, ..ObjectLaw::default() });

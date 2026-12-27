@@ -3,9 +3,9 @@
 Status: research done, Bevy-free prototype built and measured (smoothbody, 2026-10-12), per-seam
 vanilla guard and survey on corrected input (smoothbody3, "Survey rerun and guard"),
 made robust and surveyed over every playable race × sex and eight outfits (smoothbody2,
-2026-10-12, "Survey"), live in `sf_character_bevy` with an A/B (smoothlive, "Live"). Seam shading (seams, "Seam shading"). Bake pre-warm not yet.
-Crate: `sf_character`, module `smooth` behind feature `smooth` (parry3d). Adapter
-example: `bevyrrowind/crates/mw_actors/examples/smooth_body.rs`.
+2026-10-12, "Survey"), live in `ol_character_bevy` with an A/B (smoothlive, "Live"). Seam shading (seams, "Seam shading"). Bake pre-warm not yet.
+Crate: `ol_character`, module `smooth` behind feature `smooth` (parry3d). Adapter
+example: `scrib/crates/mw_actors/examples/smooth_body.rs`.
 
 ## Goal
 
@@ -147,7 +147,7 @@ Moved to [history](archive/smooth-bodies-history.md#survey-smoothbody2-2026-10-1
 The owner's decision was a bake step. The equipment combinations a player can wear are
 unbounded, so a bake keyed on the part set can't cover them. The same function therefore runs
 in two places, keyed by the outfit key:
-1. **Assembly** (`sf_character_bevy` build task, already off the main thread): between
+1. **Assembly** (`ol_character_bevy` build task, already off the main thread): between
    resolving the cooked parts and `assemble`, convert to `SkinSurface`, run `smooth_body` (and
    `transfer_weights` for hair and skinned cloth), write the new weights and `bind_palette`
    back, then assemble. `OutfitCache` already caches by outfit key; add the smoothing mode to
@@ -176,9 +176,9 @@ Vanilla skips the step.
   a thousand unknowns converge in under 200 Gauss-Seidel sweeps (~15 ms). Adding `faer` would
   cost compile time (ARCHITECTURE §8b) for no gain. Revisit if a biharmonic energy (the paper's
   smoother transitions) or 50k-vertex bodies need a direct solver.
-- Closest-point queries: **parry3d** (Apache-2.0, already in the workspace for `sf_controller`)
+- Closest-point queries: **parry3d** (Apache-2.0, already in the workspace for `ol_controller`)
   `TriMesh` + `CompositeShapeRef::project_local_point`. It sits behind the `smooth` feature so
-  runtime-only users of `sf_character` don't pull it in.
+  runtime-only users of `ol_character` don't pull it in.
 - The reference implementation of Abdrashitov et al. (github.com/rin-23/RobustSkinWeightsTransferCode,
   Python + libigl) is listed as MIT. We did not copy it: our version is written from the
   paper's description, with a different energy and solver.
@@ -199,7 +199,7 @@ internal weighting is not documented (observation only).
 ## Interfaces (as built)
 
 ```rust
-// sf_character, feature "smooth"
+// ol_character, feature "smooth"
 SkinSurface { positions, normals, triangles, skin: Vec<SkinVertex> }   // rest space, skeleton joints
 SkinSurface::from_cooked(&CookedSkinned, lod, Option<&BodyPart>, joint_index, rest_model)
 SkinSurface::posed(&skinning) -> Vec<Vec3>
@@ -227,7 +227,7 @@ unchanged; a rigid piece next to an authored one blends, the authored side is ke
 
 ## Next steps
 
-1. Done (smoothlive, "Live"). Was: **Live A/B** (`sf_character_bevy` + app; heavy builder): add `SmoothBodies` mode to
+1. Done (smoothlive, "Live"). Was: **Live A/B** (`ol_character_bevy` + app; heavy builder): add `SmoothBodies` mode to
    `CharacterContent`/settings and `OutfitCacheKey`. In the build task, after the cooked parts
    are resolved: `SkinSurface::from_cooked` per part (keep a per-submesh vertex map), then
    `smooth_body` over the visible outfit (+ `transfer_weights` for hair). Write the weights and

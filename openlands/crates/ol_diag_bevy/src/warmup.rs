@@ -445,7 +445,7 @@ fn watch_reveals(
     if let Some(counters) = counters
         && state.is_open()
     {
-        counters.add_named("pipelines/after_reveal", sf_diag::unit::COUNT, late.pipelines as f64);
-        counters.add_named("draws/skipped_late", sf_diag::unit::COUNT, late.skipped as f64);
+        counters.add_named("pipelines/after_reveal", ol_diag::unit::COUNT, late.pipelines as f64);
+        counters.add_named("draws/skipped_late", ol_diag::unit::COUNT, late.skipped as f64);
     }
 }

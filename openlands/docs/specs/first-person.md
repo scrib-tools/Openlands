@@ -1,9 +1,9 @@
 # First person: body, arms, held items, view model
 
-Status: **FP-1, FP-1b, FP-2a and FP-2b built (2026-11-10; FP-2 awaiting the owner's check, view model off by default); FP-2c..FP-6 planned.** Crates: `sf_character` (`ViewRole`,
-merge groups), `sf_character_bevy` (`RoleLayers`, `ShadowLayers`, `PartRole`, module `roles`),
-`sf_world_bevy` (`WorldspaceLayers`), `sf_sky_bevy` (traced scene), `sf_camera(_bevy)` (view choice,
-eye, `view_model` projection math), `sf_character_bevy::view_model` (FP-2b material); game: `mw_actors` (`slots::view_role`), `mw_actors_bevy`, `mw_exterior_bevy` (sky lights,
+Status: **FP-1, FP-1b, FP-2a and FP-2b built (2026-11-10; FP-2 awaiting the owner's check, view model off by default); FP-2c..FP-6 planned.** Crates: `ol_character` (`ViewRole`,
+merge groups), `ol_character_bevy` (`RoleLayers`, `ShadowLayers`, `PartRole`, module `roles`),
+`ol_world_bevy` (`WorldspaceLayers`), `ol_sky_bevy` (traced scene), `ol_camera(_bevy)` (view choice,
+eye, `view_model` projection math), `ol_character_bevy::view_model` (FP-2b material); game: `mw_actors` (`slots::view_role`), `mw_actors_bevy`, `mw_exterior_bevy` (sky lights,
 lamps), `mw_player_bevy` (avatar).
 Design source: [camera.md](camera.md) "First person" (render bodies, look limits, soft aim); research:
 `../research/first-person-arms-2026-11-05.md` (techniques, OpenMW, Bevy) and
@@ -36,7 +36,7 @@ for every attack, block, cast and torch idle, with timing drift against the co-o
 
 ## Roles
 
-`sf_character::ViewRole`, one per part:
+`ol_character::ViewRole`, one per part:
 
 | Role | What | Default slots (by region, `ViewRole::of_region`) |
 |---|---|---|
@@ -103,19 +103,19 @@ Bevy side, unchanged and public: `check_dir_light_mesh_visibility` / point / spo
 casters with a light's layers and mark them `ViewVisibility` (so an `S`-only mesh is extracted and
 skinned), and the shadow views carry the light's layers (`queue_shadows` `matches_layers`); cameras
 never list it. Checked consumers:
-- **Ray traced scene and DDGI**: `sf_sky_bevy::path::scene_layers` traces the cameras' layers plus
+- **Ray traced scene and DDGI**: `ol_sky_bevy::path::scene_layers` traces the cameras' layers plus
   the layers of every light they see, the raster rule's union, so `S` is in the BLAS/TLAS (Solari
-  shadows, GI, reflections) and `sf_gi_bevy` probes trace it, as the third-person body is (Solari
+  shadows, GI, reflections) and `ol_gi_bevy` probes trace it, as the third-person body is (Solari
   0.20 traces static BLASes only, rendering.md DL-3: a known gap, not FP's); GI's
   light list already intersects lights with the cameras' layers (`[W, S]` still meets `[0, W]`).
 - **Sun cascades, point/spot cubes, shadow cache**: Bevy's own views use the light's layers; the
   cache treats skinned meshes as movers, drawn by Bevy's face views each frame.
-- **Sun views**: a light's view (`sf_precip_bevy` rain occlusion) takes the light's layers, so `S`
-  occludes rain as in third person; an anchor's view (`sf_surface_bevy` shelter, canopy) keeps the
+- **Sun views**: a light's view (`ol_precip_bevy` rain occlusion) takes the light's layers, so `S`
+  occludes rain as in third person; an anchor's view (`ol_surface_bevy` shelter, canopy) keeps the
   camera's layers, and its hosts skip skinned meshes, so `S` (character parts only) changes nothing
   there. The far shadow map is terrain heights: no meshes.
 - Not covered: a light a host hangs on a character outside a `HeldLightSlot` gets `[W]` only
-  (`sf_character_bevy` does not tell lights from meshes); viewers and examples
+  (`ol_character_bevy` does not tell lights from meshes); viewers and examples
   without worldspaces have no `S` (a shadow-only role there casts nothing).
 
 ## View model (FP-2 decision, 2026-11-10)
@@ -152,8 +152,8 @@ FOV, light on both layers; the example's arm is `NotShadowCaster`, its only ligh
   patch (a view borrowing another view's lights and shadow maps: no upstream concept). Rejected.
 
 **Single pass** (chosen): a material extension (`ExtendedMaterial<StandardMaterial, ViewModel>`,
-public API: `MaterialExtension::{vertex_shader, prepass_vertex_shader}`; `sf_water_bevy`'s
-`WaterExt` is our extension precedent, `sf_lod_bevy`/`sf_terrain_bevy` our custom vertex stages) whose vertex stage copies Bevy's `render/mesh.wesl` / `prepass.wesl`
+public API: `MaterialExtension::{vertex_shader, prepass_vertex_shader}`; `ol_water_bevy`'s
+`WaterExt` is our extension precedent, `ol_lod_bevy`/`ol_terrain_bevy` our custom vertex stages) whose vertex stage copies Bevy's `render/mesh.wesl` / `prepass.wesl`
 (skinning, morph) and changes only the clip position:
 - *FOV:* view-space x and y scaled by `k = tan(fov_world/2) / tan(fov_view/2)` before the camera's
   own `clip_from_view`, which keeps aspect, near plane and the TAA/DLSS jitter.
@@ -184,14 +184,14 @@ arms as before the setting reached the lens, camera.md), `view_model` (on/off, d
 `V` and the light-layer change from FP-1b's handoff are dropped.
 
 **As built, FP-2a (2026-11-10)** (detail: [archive](archive/first-person-history.md)): the math in
-`sf_camera::view_model` (`fov_scale`, `ViewModelProjection { k, depth }`,
+`ol_camera::view_model` (`fov_scale`, `ViewModelProjection { k, depth }`,
 `ComfortSettings::view_model_projection`; exact tests, and the WESL mirror lines in its docs) and
-the copies in `sf_character_bevy::roles`: `RoleLayer::view_copy` (`VIEW_MODEL`: the part on `S`
+the copies in `ol_character_bevy::roles`: `RoleLayer::view_copy` (`VIEW_MODEL`: the part on `S`
 only plus a `ViewCopy { source }` child on `W`, `NotShadowCaster`, `NoRayTracing`, the part's mesh,
 material, `SkinnedMesh` joints, morph weights and bounds), spawned, re-layered and despawned by
 `sync_role_layers`, kept on the part's mesh, material, skin and bounds by `follow_view_copies`.
 
-**As built, FP-2b (2026-11-10): the material.** `sf_character_bevy::view_model`:
+**As built, FP-2b (2026-11-10): the material.** `ol_character_bevy::view_model`:
 `ViewModelMaterial = ExtendedMaterial<StandardMaterial, ViewModel>`, `ViewModel { fov_scale, depth }`
 (`k`, `R`); `ViewModelPlugin` (embedded shaders, `MaterialPlugin`, the systems below).
 - *Stages* (`src/shaders/`): `view_model.wesl` (main pass) and `view_model_prepass.wesl` (prepass;
@@ -210,7 +210,7 @@ material, `SkinnedMesh` joints, morph weights and bounds), spawned, re-layered a
 - *Derivation:* with the plugin, a copy never carries a `StandardMaterial` component: `roles` writes
   `ViewCopyMaterial(part handle)` on spawn and on the part's handle swap, and
   `derive_view_model_materials` gives it the material derived from that handle (one per source
-  asset id, `ViewModelMaterials`; other material swappers such as `sf_atmos_bevy`'s fog on blended
+  asset id, `ViewModelMaterials`; other material swappers such as `ol_atmos_bevy`'s fog on blended
   materials never see a copy). Derived base = the source with `OpaqueRendererMethod::Forward` (a
   deferred G-buffer would relight the copy from its remapped depth: the RT path, which defaults to
   deferred, lights the copies forward). In-place edits of a source (`AssetEvent::Modified`, same
@@ -234,7 +234,7 @@ material, `SkinnedMesh` joints, morph weights and bounds), spawned, re-layered a
   `MORPH_TARGETS`, both, compressed vertices, colours/UV1/dither; prepass depth, normal, motion
   vectors with `HAS_PREVIOUS_SKIN`/`HAS_PREVIOUS_MORPH`; each bindless or not); re-sync guards
   (each copy equals the vendored stage except the documented lines); the helpers contain
-  `sf_camera`'s mirror lines; uniform and bindless layout; derivation (per handle, handle swap,
+  `ol_camera`'s mirror lines; uniform and bindless layout; derivation (per handle, handle swap,
   in-place edit, settings change); the avatar's copy carries the camera's projection and follows a
   settings change; the console switch. Pipeline creation on a GPU is the owner's log-line check
   (visual check FP-2).
@@ -244,13 +244,13 @@ material, `SkinnedMesh` joints, morph weights and bounds), spawned, re-layered a
 1. **FP-1 layer split** (built): roles, merge groups, `RoleLayers`, the avatar's first person shows
    body, arms and held items with the head off. Tests: roles per slot (framework and Morrowind),
    merge groups, the layer rule per role, a headless view switch through the real systems.
-2. **FP-1b shadow layer** (built): as above; tests: layer pairs and travel (`sf_world_bevy`), the
-   head on `S` alone through the real systems and on travel (`sf_character_bevy`, avatar test),
-   sky lights per worldspace (`mw_exterior_bevy`), the traced scene (`sf_sky_bevy`).
+2. **FP-1b shadow layer** (built): as above; tests: layer pairs and travel (`ol_world_bevy`), the
+   head on `S` alone through the real systems and on travel (`ol_character_bevy`, avatar test),
+   sky lights per worldspace (`mw_exterior_bevy`), the traced scene (`ol_sky_bevy`).
 3. **FP-2 view model** ("View model"), three slices: **FP-2a** (built 2026-11-10, "As built,
    FP-2a") the projection as Bevy-free math in
-   `sf_camera` (`k` from `fov_world`/`fov_body`, the depth slice, pseudo-world positions; exact unit
-   tests) and the view-copy plan in `sf_character_bevy` (`RoleLayers` gains a per-role `view_copy`;
+   `ol_camera` (`k` from `fov_world`/`fov_body`, the depth slice, pseudo-world positions; exact unit
+   tests) and the view-copy plan in `ol_character_bevy` (`RoleLayers` gains a per-role `view_copy`;
    copies spawned, re-synced and despawned with the role, sharing mesh and joints, `NotShadowCaster`,
    marker; headless tests: copies exist only in first person, on `W` only, base parts on `S` only,
    travel); **FP-2b** (built 2026-11-10, "As built, FP-2b") the `ViewModel` material extension and
@@ -262,7 +262,7 @@ material, `SkinnedMesh` joints, morph weights and bounds), spawned, re-layered a
 5. **FP-4 TAA/DLSS/GI**: viewmodel motion vectors and jitter, the upscale decision, printed ms
    per preset.
 6. **FP-5 wall pull-back** from the wall-brace / hand-IK probes.
-7. **FP-6** (optional) first-person clips as a presentation override (`bevyrrowind bake`).
+7. **FP-6** (optional) first-person clips as a presentation override (`scrib bake`).
 First-person combat gameplay (soft aim, no hard lock, attacks face the view) is built ahead of
 FP-2 (combat.md "C4 soft aim", 2026-11-10), and so are its attack look limits (combat.md "C4b": the view
 held within a move's `look` yaw of the body until `Cancel(Move)`); the arms in the view model ride on FP-2.

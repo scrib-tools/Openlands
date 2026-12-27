@@ -5,10 +5,10 @@
 use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use bevy_log::{error, info, warn};
-use sf_diag_bevy::DiagSettings;
-use sf_tunables_bevy::catalog::non_default_label;
-use sf_tunables_bevy::overrides::OverrideSet;
-use sf_tunables_bevy::{Catalog, CommandLineOverrides, OverrideRefusals, Tunables};
+use ol_diag_bevy::DiagSettings;
+use ol_tunables_bevy::catalog::non_default_label;
+use ol_tunables_bevy::overrides::OverrideSet;
+use ol_tunables_bevy::{Catalog, CommandLineOverrides, OverrideRefusals, Tunables};
 
 /// Report metadata key: every tunable not at its default, `name=value (layer: note)`, `; `-separated
 /// (`none` when all are defaults), so a ledger line can be reproduced.
@@ -16,7 +16,7 @@ pub const TUNABLES_META: &str = "tunables";
 
 /// The run's overrides, the refusal check, the catalog check and (benchmarks) the report section.
 pub struct RunTunables {
-    /// Weakest first (`sf_tunables_bevy::catalog::run_overrides`).
+    /// Weakest first (`ol_tunables_bevy::catalog::run_overrides`).
     pub sets: Vec<OverrideSet>,
     /// A benchmark: its report says what was not at its default.
     pub bench: bool,
@@ -65,7 +65,7 @@ impl Plugin for FailOnRefusals {
             eprintln!("error: tunable override refused: {r}");
         }
         eprintln!("error: {} tunable override(s) refused; fix the name or value ({} lists them)", refused.0.len(), self.names_from);
-        sf_diag_bevy::sf_diag::crash::exit(2);
+        ol_diag_bevy::ol_diag::crash::exit(2);
     }
 }
 

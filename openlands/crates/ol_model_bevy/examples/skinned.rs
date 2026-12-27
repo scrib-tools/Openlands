@@ -1,10 +1,10 @@
 //! Skinned cooked model vs. `bevy_gltf`, side by side, in bind pose.
 //!
 //! ```sh
-//! cargo run -p sf_model_bevy --example skinned -- <character.glb> [--screenshot out.png]
+//! cargo run -p ol_model_bevy --example skinned -- <character.glb> [--screenshot out.png]
 //! ```
 //!
-//! The glTF is imported and cooked by `sf_model` (`Cooked::Skinned`, as the
+//! The glTF is imported and cooked by `ol_model` (`Cooked::Skinned`, as the
 //! bake does), written as `.sfmesh` to a temp folder and loaded back through
 //! `SfMeshLoader`; its node tree becomes the skeleton (`spawn_rest_skeleton`
 //! scaffold) and `spawn_skinned` binds the meshes by joint name. Left: the
@@ -24,9 +24,9 @@ use bevy::gltf::GltfAssetLabel;
 use bevy::prelude::*;
 use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy::world_serialization::WorldAssetRoot;
-use sf_model::{CookSettings, Cooked, GltfImporter, Model, ModelImporter, cook};
-use sf_model_bevy::{
-    CookedModelAsset, ModelMorphWeights, SfModelPlugin, resolve_joints, spawn_rest_skeleton,
+use ol_model::{CookSettings, Cooked, GltfImporter, Model, ModelImporter, cook};
+use ol_model_bevy::{
+    CookedModelAsset, ModelMorphWeights, OlModelPlugin, resolve_joints, spawn_rest_skeleton,
     spawn_skinned,
 };
 
@@ -76,7 +76,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         skinned.model.lods.len(),
         skinned.model.lods[0].submeshes.len()
     );
-    let dir = std::env::temp_dir().join("sf_model_bevy_skinned");
+    let dir = std::env::temp_dir().join("ol_model_bevy_skinned");
     std::fs::create_dir_all(&dir)?;
     std::fs::write(dir.join("model.sfmesh"), cooked.to_bytes())?;
     std::fs::write(dir.join("model.glb"), &bytes)?;
@@ -86,7 +86,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         file_path: dir.to_string_lossy().into_owned(),
         ..default()
     }))
-    .add_plugins(SfModelPlugin)
+    .add_plugins(OlModelPlugin)
     .init_resource::<State>()
     .add_systems(Startup, setup)
     .add_systems(Update, (spawn_cooked, keys, screenshot_when_ready));

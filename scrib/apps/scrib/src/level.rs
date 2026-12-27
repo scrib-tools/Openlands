@@ -7,7 +7,7 @@ use std::time::Instant;
 use mw_exterior_bevy::exterior::ExteriorOptions;
 use mw_exterior_bevy::level::{LevelSetup, STARTED, actors, find, nav, pick_camera, rock_lab, scatter, texture_lab::{self, LabContent}, texture_stream_lab, weather_lab, worldspace};
 use mw_install::MorrowindInstall;
-use sf_level::Level;
+use ol_level::Level;
 
 /// `view level:<name>`: content (actors and records stay available), then the
 /// streamed viewer in the level's worldspace. `--camera <name>` picks one of
@@ -18,7 +18,7 @@ pub(crate) fn view(install: &MorrowindInstall, name: &str, flags: crate::ViewFla
 }
 
 /// What [`view`] opens: the content and the viewer's options in the level.
-pub(crate) fn options(install: &MorrowindInstall, name: &str, mut flags: crate::ViewFlags) -> crate::Result<(Arc<sf_vfs::Vfs>, ExteriorOptions)> {
+pub(crate) fn options(install: &MorrowindInstall, name: &str, mut flags: crate::ViewFlags) -> crate::Result<(Arc<ol_vfs::Vfs>, ExteriorOptions)> {
     let started = *STARTED.get_or_init(Instant::now);
     let (source, mut level) = find(name)?;
     lab_overrides(&mut level, &flags)?;
@@ -50,7 +50,7 @@ pub(crate) fn options(install: &MorrowindInstall, name: &str, mut flags: crate::
         flags.weather = Some(mw_environment_bevy::weather::parse_weather(w)?);
     }
     let flags_weather = flags.weather.clone();
-    let mut options = flags.exterior_options(install, &content.db, format!("Bevyrrowind - level {}", level.name), start)?;
+    let mut options = flags.exterior_options(install, &content.db, format!("Scrib - level {}", level.name), start)?;
     if let (Some(name), Some(weather)) = (&level.climates, options.weather.as_mut()) {
         let hours = options.day * 24.0 + options.hour;
         weather_lab::lay(weather, name, &ws, flags_weather.as_ref(), hours)?;
@@ -66,7 +66,7 @@ pub(crate) fn options(install: &MorrowindInstall, name: &str, mut flags: crate::
 }
 
 /// The light-lab flags (`--lab-lights`, `--lab-ring`, `--lab-radius`, `--lab-orbit`) edit the
-/// level's [`sf_level::LightRig`]: a perf sweep steps one of them per run.
+/// level's [`ol_level::LightRig`]: a perf sweep steps one of them per run.
 fn lab_overrides(level: &mut Level, flags: &crate::ViewFlags) -> crate::Result<()> {
     let lab = &flags.lab;
     if lab.lights.is_none() && lab.ring.is_none() && lab.radius.is_none() && lab.orbit.is_none() {
@@ -77,7 +77,7 @@ fn lab_overrides(level: &mut Level, flags: &crate::ViewFlags) -> crate::Result<(
     };
     rig.count = lab.lights.unwrap_or(rig.count);
     if let Some(radius) = lab.ring {
-        rig.layout = sf_level::LightLayout::Ring { radius };
+        rig.layout = ol_level::LightLayout::Ring { radius };
     }
     rig.radius = lab.radius.unwrap_or(rig.radius);
     rig.orbit = lab.orbit.unwrap_or(rig.orbit);
@@ -100,8 +100,8 @@ fn lab_content(level: &mut Level, flags: &crate::ViewFlags) -> Option<LabContent
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sf_records::RecordId;
-    use sf_world::PlacementClass;
+    use ol_records::RecordId;
+    use ol_world::PlacementClass;
     use tes3::esp::{LightFlags, Npc};
 
     /// The perception lab (AI47) on the real records: its six guards resolve as NPC actors and
@@ -158,7 +158,7 @@ mod tests {
         let attach = |id: &str| {
             let p = placed.iter().find(|p| p.base.id.as_str() == id).expect("placed in the lab");
             let model = p.model.as_ref().expect("a lamp with a mesh");
-            let nif = mw_nif::load(&vfs.read(&sf_vfs::VfsPath::new(model.as_str()).unwrap()).unwrap()).expect("model parses");
+            let nif = mw_nif::load(&vfs.read(&ol_vfs::VfsPath::new(model.as_str()).unwrap()).unwrap()).expect("model parses");
             let world = mw_nif::world_transforms(&nif);
             let node = nif.nodes.iter().zip(&world).find(|(n, _)| n.name.eq_ignore_ascii_case("AttachLight")).map(|(_, t)| t.translation.y);
             (node, mw_nif::visible_bounds(&nif).expect("visible geometry"))
@@ -171,7 +171,7 @@ mod tests {
         // BG-119 (SH-52): its baked emitter puts the light inside the lantern's glowing glass, and
         // only part of the lantern is its enclosure (the rest casts).
         let model = mw_bake::model_path("l/light_de_streetlight_01.nif").expect("path");
-        let nif = mw_nif::load(&vfs.read(&sf_vfs::VfsPath::new(&model).unwrap()).unwrap()).expect("model parses");
+        let nif = mw_nif::load(&vfs.read(&ol_vfs::VfsPath::new(&model).unwrap()).unwrap()).expect("model parses");
         let emitter = mw_bake::lamps::detect(&nif, None);
         let (glo, ghi) = mw_bake::lamps::glow_bounds(&nif).expect("the lantern glows");
         let at = emitter.light_at.expect("a light position");

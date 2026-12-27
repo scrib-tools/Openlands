@@ -12,7 +12,7 @@ doctest = false
 [dependencies]
 # The umbrella crate: `exterior::run` builds the game `App` with `DefaultPlugins` (as the binary did);
 # `audio` puts `AudioPlugin` in it. Asked for here, not in the app, so the hack carries it
-# (.config/hakari.toml, superfargoth/docs/build-perf.md "Feature unification").
+# (.config/hakari.toml, openlands/docs/build-perf.md "Feature unification").
 bevy = { workspace = true, features = ["3d", "ui", "audio"] }
 bevy_camera_controller = { workspace = true, features = ["free_camera"] }
 bevy_enhanced_input.workspace = true
@@ -47,7 +47,7 @@ mw_player_bevy.workspace = true
 mw_rpg_bevy.workspace = true
 mw_saves_bevy.workspace = true
 mw_scripts_bevy.workspace = true
-sf_people_bevy.workspace = true
+ol_people_bevy.workspace = true
 mw_walkers_bevy.workspace = true
 # `ai_ambient.rs` (AI27d3): the storm and rain presets (`WeatherType`).
 mw_weather.workspace = true
@@ -58,157 +58,157 @@ serde.workspace = true
 ron.workspace = true
 # `ai_ambient.rs` (AI27d3): the free time's keys and rules (`AmbientInput`, `AiAmbient`).
 # `level/sparring_drinks` (C32): the host player's id for the inventory's use request.
-sf_action.workspace = true
+ol_action.workspace = true
 # The panel's weapon choice (`level/pack.rs`); already in the graph through `mw_rpg_bevy`.
 mw_rpg.workspace = true
-sf_rpg.workspace = true
-sf_ai.workspace = true
-sf_ai_bevy.workspace = true
+ol_rpg.workspace = true
+ol_ai.workspace = true
+ol_ai_bevy.workspace = true
 # `level/steps.rs` (MQ19): the step list's clips (root track, first-frame pose for the join log).
-sf_anim.workspace = true
-sf_anim_bevy.workspace = true
-sf_anim_graph.workspace = true
-sf_app_bevy.workspace = true
-sf_atmos_bevy.workspace = true
-sf_audio_bevy = { workspace = true, features = ["weather"] }
-sf_bake.workspace = true
+ol_anim.workspace = true
+ol_anim_bevy.workspace = true
+ol_anim_graph.workspace = true
+ol_app_bevy.workspace = true
+ol_atmos_bevy.workspace = true
+ol_audio_bevy = { workspace = true, features = ["weather"] }
+ol_bake.workspace = true
 # The content's calendar as the `CalendarView` resource (clock.md "Calendar (C3)").
-sf_calendar = { workspace = true, features = ["bevy"] }
-sf_character.workspace = true
-sf_character_bevy = { workspace = true, features = ["world"] }
-sf_console_bevy.workspace = true
-sf_controller.workspace = true
-sf_controller_bevy.workspace = true
-sf_coords.workspace = true
+ol_calendar = { workspace = true, features = ["bevy"] }
+ol_character.workspace = true
+ol_character_bevy = { workspace = true, features = ["world"] }
+ol_console_bevy.workspace = true
+ol_controller.workspace = true
+ol_controller_bevy.workspace = true
+ol_coords.workspace = true
 # `level/inventory_lab.rs`: moves the player's body; already in the graph through `mw_player_bevy` (and the sit tests).
-sf_action_bevy.workspace = true
+ol_action_bevy.workspace = true
 # The screen-edge level's buttons (`level/screen_edges_lab.rs`): a blow's message and the view it comes to; all in the graph
 # through `mw_player_bevy`.
-sf_camera_bevy.workspace = true
-sf_combat.workspace = true
-sf_combat_bevy.workspace = true
-sf_diag_bevy.workspace = true
+ol_camera_bevy.workspace = true
+ol_combat.workspace = true
+ol_combat_bevy.workspace = true
+ol_diag_bevy.workspace = true
 # The water lab (`level:water-lab`, WL-2): key N lands or ends Water Walking on the player's sheet.
-sf_effects_bevy.workspace = true
+ol_effects_bevy.workspace = true
 # The particle level (`level/effects.rs`): the loaded effects and what runs; already in the graph through `mw_fx_bevy`.
-sf_fx_bevy.workspace = true
+ol_fx_bevy.workspace = true
 # A level's cloths (`level/cloth.rs`); already in the graph through `mw_fx_bevy`.
-sf_cloth_bevy.workspace = true
-sf_cloth_push_bevy.workspace = true
-sf_gi_bevy.workspace = true
+ol_cloth_bevy.workspace = true
+ol_cloth_push_bevy.workspace = true
+ol_gi_bevy.workspace = true
 # Groundcover in the exterior view (GC-2b3, `groundcover.rs`).
-sf_groundcover.workspace = true
-sf_groundcover_bevy.workspace = true
+ol_groundcover.workspace = true
+ol_groundcover_bevy.workspace = true
 # `level/heat.rs`: a level's hot places; already in the graph through `mw_fx_bevy`.
-sf_heat_bevy.workspace = true
+ol_heat_bevy.workspace = true
 # `level/human.rs`: a level's adjustable people; already in the graph through `mw_fx_bevy`.
-sf_human_bevy.workspace = true
+ol_human_bevy.workspace = true
 # `level/body_parts.rs`: pieces with a look; already in the graph through `mw_fx_bevy`.
-sf_skin_bevy.workspace = true
+ol_skin_bevy.workspace = true
 # `level/wildlife.rs`: a level's wild animals.
-sf_wildlife_bevy.workspace = true
+ol_wildlife_bevy.workspace = true
 # `level/ride.rs`: a level's mounts.
-sf_mount_bevy.workspace = true
+ol_mount_bevy.workspace = true
 # The AI lab's owned objects into `ChangeOwners` (AI-19, `level/ai_lab.rs`).
-sf_interaction_bevy.workspace = true
+ol_interaction_bevy.workspace = true
 # The far forest and a level's trees (`level/scatter.rs`).
-sf_bigworld_bevy.workspace = true
-sf_level.workspace = true
-sf_level_bevy.workspace = true
-sf_shore.workspace = true
-sf_shore_host_bevy.workspace = true
-sf_lod.workspace = true
-sf_lod_bevy.workspace = true
-sf_model.workspace = true
-sf_model_bevy.workspace = true
-sf_mods.workspace = true
+ol_bigworld_bevy.workspace = true
+ol_level.workspace = true
+ol_level_bevy.workspace = true
+ol_shore.workspace = true
+ol_shore_host_bevy.workspace = true
+ol_lod.workspace = true
+ol_lod_bevy.workspace = true
+ol_model.workspace = true
+ol_model_bevy.workspace = true
+ol_mods.workspace = true
 # `level/nav.rs` (AI47b): a level's navmesh tiles from its own geometry through the `nav.tiles` bake.
-sf_nav.workspace = true
-sf_nav_bake.workspace = true
-sf_nav_bevy.workspace = true
-sf_nav_recast.workspace = true
-sf_physics.workspace = true
-sf_physics_bevy.workspace = true
-sf_menu_bevy.workspace = true
-sf_player_bevy.workspace = true
-sf_records.workspace = true
-sf_render_order_bevy.workspace = true
+ol_nav.workspace = true
+ol_nav_bake.workspace = true
+ol_nav_bevy.workspace = true
+ol_nav_recast.workspace = true
+ol_physics.workspace = true
+ol_physics_bevy.workspace = true
+ol_menu_bevy.workspace = true
+ol_player_bevy.workspace = true
+ol_records.workspace = true
+ol_render_order_bevy.workspace = true
 # The rock lab (`level:rock-lab`, rockgen RG-3).
-sf_rockgen.workspace = true
-sf_rockgen_bevy.workspace = true
-sf_scatter_bevy.workspace = true
+ol_rockgen.workspace = true
+ol_rockgen_bevy.workspace = true
+ol_scatter_bevy.workspace = true
 # What a level's objects are made of, and rain on them (`reacts.rs`).
-sf_burning_things_bevy.workspace = true
-sf_reactions_bevy.workspace = true
-sf_save_bevy.workspace = true
+ol_burning_things_bevy.workspace = true
+ol_reactions_bevy.workspace = true
+ol_save_bevy.workspace = true
 # The teardown ends a trip under way; already in the graph through `mw_rpg_bevy`.
-sf_travel_bevy.workspace = true
-sf_scene_bevy.workspace = true
+ol_travel_bevy.workspace = true
+ol_scene_bevy.workspace = true
 # The test scene kit: lab controls as `levels/<name>.kit.ron` rows (test-scene-kit.md).
-sf_scenekit_bevy.workspace = true
-sf_stats_bevy.workspace = true
+ol_scenekit_bevy.workspace = true
+ol_stats_bevy.workspace = true
 # PCSS soft sun shadows (`QualityRender::soft_shadow_size`, shadows F5).
-sf_sky_bevy = { workspace = true, features = ["pcss"] }
-sf_terrain_bevy.workspace = true
+ol_sky_bevy = { workspace = true, features = ["pcss"] }
+ol_terrain_bevy.workspace = true
 # The KTX2 loader with the per-preset texture size cap (textures.md S1).
-sf_texture_bevy.workspace = true
+ol_texture_bevy.workspace = true
 # Live tunables (tunables T4): the quality preset layer, the CW gates' alias copies and bindings.
-sf_tunables_bevy.workspace = true
-sf_ui.workspace = true
-sf_ui_bevy.workspace = true
-sf_ui_screens.workspace = true
-sf_vfs.workspace = true
-sf_video_bevy.workspace = true
-sf_water.workspace = true
-sf_water_host_bevy.workspace = true
-sf_water_bevy.workspace = true
-sf_surface_bevy.workspace = true
-sf_weather_bevy.workspace = true
+ol_tunables_bevy.workspace = true
+ol_ui.workspace = true
+ol_ui_bevy.workspace = true
+ol_ui_screens.workspace = true
+ol_vfs.workspace = true
+ol_video_bevy.workspace = true
+ol_water.workspace = true
+ol_water_host_bevy.workspace = true
+ol_water_bevy.workspace = true
+ol_surface_bevy.workspace = true
+ol_weather_bevy.workspace = true
 # The weather map's panel, beside the weather.
-sf_weathermap_bevy.workspace = true
-sf_wind_bevy.workspace = true
-sf_world = { workspace = true }
-sf_world_bevy.workspace = true
+ol_weathermap_bevy.workspace = true
+ol_wind_bevy.workspace = true
+ol_world = { workspace = true }
+ol_world_bevy.workspace = true
 # Road ribbons of a generated world (`worldgen_roads.rs`, GR-1b): `roads.json` and the draped ribbon builder.
 # The floating origin, the live filter and the start of a generated world.
-sf_world_host_bevy.workspace = true
-sf_worldgen.workspace = true
+ol_world_host_bevy.workspace = true
+ol_worldgen.workspace = true
 tes3 = { workspace = true, features = ["esp"] }
 # `rock_materials.rs` (RG-P4): the adapter's `base/worldgen/rock_textures.toml`.
 toml.workspace = true
 # Levels, kits and scenes are read from the game's base folder (base content slice 5).
 mw_base.workspace = true
 # `GameView`: the camera that shows the game, next to off-screen ones.
-sf_view_bevy.workspace = true
+ol_view_bevy.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]
 # `level/shadow_lab.rs`: where the lamps of `lamp-porch` hang; already in the graph through `mw_environment_bevy`.
-sf_lamp_place_bevy.workspace = true
+ol_lamp_place_bevy.workspace = true
 # The lines a scene's console buttons run parse as scripts.
 mw_script.workspace = true
-# `main_menu.rs` tests: the report of the shipped sheet; already in the graph through `sf_ui_screens`.
-sf_ui_css.workspace = true
+# `main_menu.rs` tests: the report of the shipped sheet; already in the graph through `ol_ui_screens`.
+ol_ui_css.workspace = true
 # `level/effects_tests.rs`: the shipped effect files; already in the graph through `mw_fx_bevy`.
 mw_mods.workspace = true
 # The death screen's reach test (`pause_menu.rs` tests): the cycle's plugin and its marker.
-sf_death_bevy.workspace = true
+ol_death_bevy.workspace = true
 # `level/water_lab` tests: the game's effect table.
 mw_effects.workspace = true
 # The shared real-install fixture, loaded once per test process (crate-splits.md section 3).
 mw_testkit.workspace = true
 # The sparring lab's fall-ledge reach test (`mw_stats::fall_outcome`); already in the graph through `mw_rpg`.
 mw_stats.workspace = true
-sf_ui_inventory.workspace = true
+ol_ui_inventory.workspace = true
 # `terrain_blend_reach_tests`: the bake's cell tables and chains (what stands around the scene's camera).
-sf_scene.workspace = true
+ol_scene.workspace = true
 # `level/water_lab` tests (WT-5a): the placed props' meshes (emitters, bounds) on the real install.
 mw_nif.workspace = true
 # `nav_links.rs` tests: in-memory content and the real-install measurement.
 mw_install.workspace = true
 mw_records.workspace = true
 mw_vfs.workspace = true
-sf_script_bevy.workspace = true
+ol_script_bevy.workspace = true
 # `level/ai_lab_react_tests.rs` (AI-19): the lanterns' snuff rule.
 mw_interaction.workspace = true
 # `swing_contact_tests.rs` (BG-123/BG-124): the sparring swings replayed headless on the baked Morrowind clips.
@@ -216,12 +216,12 @@ mw_combat.workspace = true
 # `level/nav.rs` tests: a throwaway bake store.
 tempfile.workspace = true
 # `come_back_tests.rs`: the saved parts no other test here fills; already in the graph through `mw_saves_bevy`.
-# `sf_camera` also for `level/archery_tests.rs`: where the player's camera looks.
-sf_camera.workspace = true
-sf_crime.workspace = true
-sf_crime_bevy.workspace = true
-sf_map.workspace = true
-sf_map_bevy.workspace = true
+# `ol_camera` also for `level/archery_tests.rs`: where the player's camera looks.
+ol_camera.workspace = true
+ol_crime.workspace = true
+ol_crime_bevy.workspace = true
+ol_map.workspace = true
+ol_map_bevy.workspace = true
 
 [features]
 # Delirium active ragdoll takeovers on human NPCs (ROADMAP 3.2/3.2b; `mw_delirium_bevy`). Links delirium-physics,

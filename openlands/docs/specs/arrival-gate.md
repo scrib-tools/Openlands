@@ -1,6 +1,6 @@
 # Arrival gate: finished loads reach the renderer a few MiB a frame
 
-Built 2026-12-25 (`sf_arrivals_bevy`, `sf_world_bevy/src/arrivals.rs`), written down the same day after the code. Off as shipped;
+Built 2026-12-25 (`ol_arrivals_bevy`, `ol_world_bevy/src/arrivals.rs`), written down the same day after the code. Off as shipped;
 no frame time measured. How it works now: `docs/wiki/engine/streaming.md`.
 
 ## Goal
@@ -43,5 +43,5 @@ what arrives together. No crate was searched for: the gate is one future and a q
 
 ## Verification
 
-Counts in headless tests: `sf_arrivals_bevy`, `sf_world_bevy` `tests_arrivals.rs`. Then the bench above: p99 and frames over 25 ms of
+Counts in headless tests: `ol_arrivals_bevy`, `ol_world_bevy` `tests_arrivals.rs`. Then the bench above: p99 and frames over 25 ms of
 the Medium walk.

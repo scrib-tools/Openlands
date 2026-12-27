@@ -1,6 +1,6 @@
 //! How big the interface is drawn, plain data: the player's text size and interface size, and how far a small window lets the second go.
 
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 /// `ui.size.text`: every text is drawn this many times its own size, and the boxes made for text grow with it.
 pub const TEXT_SIZE: Def<f32> = def!(float "ui.size.text" = 1.0)
@@ -44,7 +44,7 @@ pub const INTERFACE_MIN_WIDTH: Def<f32> = def!(float "ui.size.min_width_px" = 12
     .lifetime(Lifetime::Live);
 
 /// Every tunable of the sizes.
-pub const SIZE_TUNABLES: &[&dyn sf_tunables::AnyDef] = &[&TEXT_SIZE, &INTERFACE_SIZE, &INTERFACE_MIN_HEIGHT, &INTERFACE_MIN_WIDTH];
+pub const SIZE_TUNABLES: &[&dyn ol_tunables::AnyDef] = &[&TEXT_SIZE, &INTERFACE_SIZE, &INTERFACE_MIN_HEIGHT, &INTERFACE_MIN_WIDTH];
 
 /// The window every size of a theme is meant for, logical pixels.
 const DESIGN_WINDOW: (f32, f32) = (1920.0, 1080.0); // tunables: const (the unit the sheets are written in)

@@ -23,19 +23,19 @@ use mw_walkers_bevy::directives::{Renewing, seed_stack};
 use mw_walkers_bevy::door_pass::NpcRefusedDoors;
 use mw_walkers_bevy::logical::WorldGraphEnv;
 use mw_walkers_bevy::schedule_edges::seed_schedule;
-use sf_ai::{
+use ol_ai::{
     ActorKey, AmbientConfig, AmbientInput, DirectiveSource, GameTime, LampEnv, LogicalCtx, LogicalTransitions, ShelterEnv, WindowAct,
 };
-use sf_ai_bevy::{AiAmbient, AiAmbientSettings, AiDirectives, AiLogical, TierZeroShelter, step_logical};
-use sf_nav::{DoorState, TraverseTimes};
-use sf_nav_bevy::NavWorldGraph;
-use sf_records::{RecordDb, RecordId};
-use sf_sky_bevy::sf_ids::GameInstant;
-use sf_sky_bevy::sf_ids::clock::{MS_PER_HOUR, MS_PER_MINUTE};
-use sf_sky_bevy::GameClock;
-use sf_vfs::Vfs;
-use sf_world::{LinkId, Location, PlacementId};
-use sf_world_bevy::DoorLinks;
+use ol_ai_bevy::{AiAmbient, AiAmbientSettings, AiDirectives, AiLogical, TierZeroShelter, step_logical};
+use ol_nav::{DoorState, TraverseTimes};
+use ol_nav_bevy::NavWorldGraph;
+use ol_records::{RecordDb, RecordId};
+use ol_sky_bevy::ol_ids::GameInstant;
+use ol_sky_bevy::ol_ids::clock::{MS_PER_HOUR, MS_PER_MINUTE};
+use ol_sky_bevy::GameClock;
+use ol_vfs::Vfs;
+use ol_world::{LinkId, Location, PlacementId};
+use ol_world_bevy::DoorLinks;
 use tes3::esp::Npc;
 
 use super::tests::real_db;
@@ -137,8 +137,8 @@ fn every_ai_lab_station_is_reached_in_a_day() {
     let placed = placed_at(&lab);
     let relit = RefCell::new(Vec::new());
     let lamps = Lamps { at: &placed, relit: &relit };
-    // AI27g: the act at a lamp this minute (the walkers read it from the clock, `sf_ai::lamp_act`).
-    let act = std::cell::Cell::new(sf_ai::LampAct::Light);
+    // AI27g: the act at a lamp this minute (the walkers read it from the clock, `ol_ai::lamp_act`).
+    let act = std::cell::Cell::new(ol_ai::LampAct::Light);
 
     // Every `ai` actor at its spawn, its record packages and its schedule seeded as the walkers seed them.
     let policy = Renewing::default();
@@ -147,7 +147,7 @@ fn every_ai_lab_station_is_reached_in_a_day() {
     for a in lab.actors.iter().filter(|a| a.def.ai) {
         let key = ActorKey(a.placement.0);
         let at = lab.level.spawn(&a.def.spawn).expect("spawn").at.as_dvec3();
-        let home = Location::new(lab.worldspace.clone(), sf_coords::WorldPos::from_f64(at));
+        let home = Location::new(lab.worldspace.clone(), ol_coords::WorldPos::from_f64(at));
         let npc = db.get::<Npc>(&RecordId::new(&a.def.id)).expect("a real NPC");
         let ctx = mw_ai::packages::PackageCtx { actor: RecordId::new(&a.def.id), home: home.clone(), resolver: &NoTargets };
         let (mut stack, _) = seed_stack(key, GameTime::from(START), mw_ai::packages::directives(&npc.ai_packages, &ctx));
@@ -158,7 +158,7 @@ fn every_ai_lab_station_is_reached_in_a_day() {
     }
 
     // No door on the way: every lab station is in the lab's own worldspace (a straight walk).
-    let graph = sf_nav::WorldGraph::default();
+    let graph = ol_nav::WorldGraph::default();
     let none = |_: LinkId| DoorState::Closed;
     let speed = |_: ActorKey| Some(WALK_MPS);
     let lamp_at = |id: PlacementId| placed.get(&id).cloned();
@@ -169,9 +169,9 @@ fn every_ai_lab_station_is_reached_in_a_day() {
         }
         let mut on = relit.borrow_mut();
         match act.get() {
-            sf_ai::LampAct::Light if placed.contains_key(&id) && !on.contains(&id) => on.push(id),
-            sf_ai::LampAct::PutOut => on.retain(|l| *l != id),
-            sf_ai::LampAct::Light => {}
+            ol_ai::LampAct::Light if placed.contains_key(&id) && !on.contains(&id) => on.push(id),
+            ol_ai::LampAct::PutOut => on.retain(|l| *l != id),
+            ol_ai::LampAct::Light => {}
         }
         true
     };
@@ -187,7 +187,7 @@ fn every_ai_lab_station_is_reached_in_a_day() {
         let now = START.plus(minute * MS_PER_MINUTE);
         let hour = crate::ai_ambient::hour_of(&cal, now);
         ambient.read(AmbientInput { storm: 0.0, rain: 0.0, hour }, &cfg.keys, now);
-        act.set(sf_ai::lamp_act(ambient.rules(), &cal, now));
+        act.set(ol_ai::lamp_act(ambient.rules(), &cal, now));
         let base = WorldGraphEnv::new(Some(&graph), &none, TraverseTimes::default(), &speed, &lamp_at, &no_body).with_use_arrived(&arrived);
         let timed = schedules.env(&base);
         let shelter = TierZeroShelter(&Open);
@@ -240,7 +240,7 @@ fn every_ai_lab_station_is_reached_in_a_day() {
 #[test]
 fn the_ai_lab_storm_key_turns_the_storm_on() {
     use crate::ai_ambient::{AmbientPresets, shares};
-    use sf_weather_bevy::{WeatherRecords, WorldWeather, WorldWeatherMap};
+    use ol_weather_bevy::{WeatherRecords, WorldWeather, WorldWeatherMap};
 
     let Some(mut db) = real_db() else { return };
     // The weather records the base mod defines at boot (`mw_mods`: `MwWeather` from the regions).
@@ -285,7 +285,7 @@ fn the_ai_lab_load_door_links_to_the_eight_plates() {
     assert!(lab.level.placed_named("load door").is_some(), "the load door");
     // From the shopkeeper's spawn on the street.
     let spawn = lab.level.spawn(&lab.actors[0].def.spawn).expect("spawn").at.as_dvec3();
-    let from = Location::new(lab.worldspace.clone(), sf_coords::WorldPos::from_f64(spawn));
+    let from = Location::new(lab.worldspace.clone(), ol_coords::WorldPos::from_f64(spawn));
     let closed = |_: LinkId| DoorState::Closed;
     let plan = mw_walkers_bevy::send_to::plan(graph, &closed, TraverseTimes::default(), &from, "Balmora, Eight Plates", WALK_MPS)
         .expect("a route into the tavern");
@@ -296,7 +296,7 @@ fn the_ai_lab_load_door_links_to_the_eight_plates() {
 
 #[test]
 fn the_ai_lab_seats_offer_slots_every_cast_body_can_play() {
-    use sf_interaction_bevy::sf_interaction::SlotKind;
+    use ol_interaction_bevy::ol_interaction::SlotKind;
 
     let Some(baked) = mw_testkit::bake() else { return };
     let (store, manifest) = (baked.store.clone(), baked.manifest.clone());
@@ -304,7 +304,7 @@ fn the_ai_lab_seats_offer_slots_every_cast_body_can_play() {
     let bodies = crate::npc_slots_reach_tests::bodies(&store, &manifest);
     assert_eq!(bodies.len(), 3, "a humanoid graph per NPC body (male, female, beast)");
     let (_, level) = crate::level::find(LEVEL).expect("the ai lab level");
-    let seats: Vec<&sf_level::Placed> = level.placed.iter().filter(|p| p.id.contains("chair") || p.id.contains("bench")).collect();
+    let seats: Vec<&ol_level::Placed> = level.placed.iter().filter(|p| p.id.contains("chair") || p.id.contains("bench")).collect();
     assert_eq!(seats.len(), 3, "two chairs and a bench");
     for seat in seats {
         let def = defs.get(&RecordId::new(&seat.id)).unwrap_or_else(|| panic!("{}: no baked def", seat.id));

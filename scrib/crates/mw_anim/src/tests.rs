@@ -1,6 +1,6 @@
 use mw_nif::anim::{Curve as NifCurve, RotationTrack, TransformTrack};
 use mw_nif::glam as nif_glam;
-use sf_anim::{Event, Looping};
+use ol_anim::{Event, Looping};
 
 use crate::{Animation, events, groups};
 

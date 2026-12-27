@@ -1,4 +1,4 @@
-//! The engine's plain starter sample (spec: `superfargoth/docs/specs/sample.md`).
+//! The engine's plain starter sample (spec: `openlands/docs/specs/sample.md`).
 //!
 //! [`SamplePlugin`] is the whole game without a window: the level, one character on the engine's
 //! chooser and mover, and the engine's third-person camera. [`ViewPlugin`] draws it, with the engine's HUD ([`HudPlugin`]). The level, the speeds and
@@ -49,21 +49,21 @@ use std::sync::Mutex;
 
 use bevy::prelude::*;
 use bevy_enhanced_input::prelude::EnhancedInputPlugin;
-use sf_app_bevy::{AppPhase, AppPhasePlugin};
-use sf_ai_bevy::callouts::AiCallouts;
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionInputPlugin, ActionSystems, SfActionPlugin};
-use sf_camera_bevy::{CameraSystems, PlayerCamera, SfCameraPlugin};
-use sf_combat::HurtShape;
-use sf_combat_bevy::Combatant;
-use sf_level::{Level, Shape};
-use sf_level_bevy::place::{self, LevelHost, PlacedAs};
-use sf_menu_bevy::loading::LoadingScreenPlugin;
-use sf_physics_bevy::{Physics, PhysicsPlugin, PhysicsSystems};
-use sf_records::RecordId;
-use sf_tunables_bevy::{Tunables, TunablesPlugin};
-use sf_ui_bevy::{UiKeymap, UiLocalizer, UiRegistryRes};
-use sf_world::WorldspaceId;
-use sf_world_bevy::{ActiveWorldspace, WorldspacePlugin};
+use ol_app_bevy::{AppPhase, AppPhasePlugin};
+use ol_ai_bevy::callouts::AiCallouts;
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionInputPlugin, ActionSystems, OlActionPlugin};
+use ol_camera_bevy::{CameraSystems, PlayerCamera, OlCameraPlugin};
+use ol_combat::HurtShape;
+use ol_combat_bevy::Combatant;
+use ol_level::{Level, Shape};
+use ol_level_bevy::place::{self, LevelHost, PlacedAs};
+use ol_menu_bevy::loading::LoadingScreenPlugin;
+use ol_physics_bevy::{Physics, PhysicsPlugin, PhysicsSystems};
+use ol_records::RecordId;
+use ol_tunables_bevy::{Tunables, TunablesPlugin};
+use ol_ui_bevy::{UiKeymap, UiLocalizer, UiRegistryRes};
+use ol_world::WorldspaceId;
+use ol_world_bevy::{ActiveWorldspace, WorldspacePlugin};
 
 use fight::Fights;
 use making::Tables;
@@ -179,7 +179,7 @@ impl Plugin for SamplePlugin {
         let first = if self.menu && saves.is_some() { AppPhase::Frontend } else { AppPhase::InGame };
         let loading = self.loading && benchmark.is_none();
         if loading {
-            sf_menu_bevy::loading::ends_when_drawn(app, first);
+            ol_menu_bevy::loading::ends_when_drawn(app, first);
             app.add_plugins(LoadingScreenPlugin { phase: true }).insert_resource(content.pictures());
         }
         app.add_plugins((
@@ -188,13 +188,13 @@ impl Plugin for SamplePlugin {
             WorldspacePlugin,
             EnhancedInputPlugin,
             PhysicsPlugin::default(),
-            SfActionPlugin::<Physics>::default(),
+            OlActionPlugin::<Physics>::default(),
             ActionInputPlugin,
-            SfCameraPlugin::<Physics>::default(),
+            OlCameraPlugin::<Physics>::default(),
         ));
         place::add(app);
         // The window's close button too ([`Content::window`]), whether there is anything to save or not.
-        sf_menu_bevy::leave::add(app, benchmark.is_none());
+        ol_menu_bevy::leave::add(app, benchmark.is_none());
         tunables::add(app);
         controls::add(app);
         usable::add(app, &content);
@@ -222,17 +222,17 @@ impl Plugin for SamplePlugin {
         // After every plugin that declares a tunable: a value for one not declared yet is refused.
         let mut registry = app.world_mut().resource_mut::<Tunables>();
         let records = content.tunables.iter().map(|(name, record, owner)| (name.as_str(), record, owner));
-        for refused in sf_tunables::presets::apply_mod_values(&mut registry, records) {
+        for refused in ol_tunables::presets::apply_mod_values(&mut registry, records) {
             warn!("{refused}");
         }
         app.insert_resource(UiLocalizer(content.strings)).insert_resource(UiRegistryRes(content.screens));
         app.insert_resource(ActiveWorldspace(Some(WorldspaceId::new(&content.level.name))))
             .insert_resource(ActiveLevel(content.level))
             .insert_resource(keymap)
-            // The body rides what the physics step has just moved (`sf_action_bevy`, crate docs).
+            // The body rides what the physics step has just moved (`ol_action_bevy`, crate docs).
             .configure_sets(FixedUpdate, PhysicsSystems::Step.before(ActionSystems::Sample))
             .add_systems(Startup, (build, player::enter, people::stand, search::stand, making::stand, fight::place).chain())
-            .add_systems(PreUpdate, (tune, controls::look_speed).run_if(resource_changed::<Feel>).after(sf_tunables_bevy::TunableSystems::Bind).before(CameraSystems::Input))
+            .add_systems(PreUpdate, (tune, controls::look_speed).run_if(resource_changed::<Feel>).after(ol_tunables_bevy::TunableSystems::Bind).before(CameraSystems::Input))
             .add_systems(Update, (controls::rebind, word::follow));
         options::add(app);
         if let Some(benchmark) = benchmark {
@@ -241,7 +241,7 @@ impl Plugin for SamplePlugin {
     }
 }
 
-/// The level in its worldspace: the engine places it (`sf_level_bevy::place`), and what can be used learns its body.
+/// The level in its worldspace: the engine places it (`ol_level_bevy::place`), and what can be used learns its body.
 fn build(mut host: LevelHost, level: Res<ActiveLevel>, active: Res<ActiveWorldspace>, mut usables: ResMut<usable::Usables>, flames: Res<flames::Flames>) {
     let Some(ws) = &active.0 else { return };
     for placed in host.place(&level.0, ws) {

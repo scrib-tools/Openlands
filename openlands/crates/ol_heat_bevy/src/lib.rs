@@ -1,5 +1,5 @@
 //! Heat haze (`docs/specs/heat-haze.md`): hot air bends what is seen through it. [`HeatSource`] on an entity says which record of
-//! [`HeatLibrary`] (kind `sf.heat.source`) is hot there; [`HotGround`] is the land under the sun. Each frame `sf_heat::Held::choose` takes
+//! [`HeatLibrary`] (kind `sf.heat.source`) is hot there; [`HotGround`] is the land under the sun. Each frame `ol_heat::Held::choose` takes
 //! what the picture shows, and one fullscreen pass (`pass.rs`, `shaders/haze.wesl`) bends it.
 //!
 //! The pass runs after the temporal upscaler and before bloom and tonemapping, like the drops on the lens. With nothing hot in the
@@ -15,9 +15,9 @@ use bevy_camera::visibility::VisibilitySystems;
 use bevy_ecs::prelude::*;
 use bevy_math::Vec2;
 use bevy_transform::TransformSystems;
-use sf_heat::{HEAT, HEAT_ENABLED, HEAT_FADE_S, HEAT_GRAIN, HEAT_KEEP, HEAT_MAX_SOURCES, HEAT_MIN_PX, HEAT_SPEED, HEAT_STRENGTH, Library};
-use sf_records::RecordId;
-use sf_tunables_bevy::TunablesAppExt;
+use ol_heat::{HEAT, HEAT_ENABLED, HEAT_FADE_S, HEAT_GRAIN, HEAT_KEEP, HEAT_MAX_SOURCES, HEAT_MIN_PX, HEAT_SPEED, HEAT_STRENGTH, Library};
+use ol_records::RecordId;
+use ol_tunables_bevy::TunablesAppExt;
 
 mod gather;
 mod pass;
@@ -29,7 +29,7 @@ mod tests;
 
 pub use gather::HeatStats;
 pub use pass::HeatPicture;
-pub use sf_heat;
+pub use ol_heat;
 
 /// Hot air at this entity: the foot of a plume, or the middle of a layer's surface.
 #[derive(Component, Clone, Debug, PartialEq)]
@@ -69,8 +69,8 @@ pub struct HeatLibrary(pub Library);
 #[derive(Resource, Clone, Copy, Debug, PartialEq)]
 pub struct HeatSettings {
     pub enabled: bool,
-    pub choice: sf_heat::Choice,
-    pub steady: sf_heat::Steady,
+    pub choice: ol_heat::Choice,
+    pub steady: ol_heat::Steady,
     pub speed: f32,
 }
 
@@ -78,13 +78,13 @@ impl Default for HeatSettings {
     fn default() -> Self {
         Self {
             enabled: HEAT_ENABLED.default_value(),
-            choice: sf_heat::Choice {
+            choice: ol_heat::Choice {
                 max_sources: sources(HEAT_MAX_SOURCES.default_value()),
                 min_px: HEAT_MIN_PX.default_value(),
                 strength: HEAT_STRENGTH.default_value(),
                 grain: HEAT_GRAIN.default_value(),
             },
-            steady: sf_heat::Steady { fade_s: HEAT_FADE_S.default_value(), keep: HEAT_KEEP.default_value() },
+            steady: ol_heat::Steady { fade_s: HEAT_FADE_S.default_value(), keep: HEAT_KEEP.default_value() },
             speed: HEAT_SPEED.default_value(),
         }
     }

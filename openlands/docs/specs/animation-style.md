@@ -1,7 +1,7 @@
 # Animation: motion style (gait classes and modifiers)
 
-Status: spec (AN12, 2026-11-26); nothing built. Crates: `sf_anim_graph` (Bevy-free: profile, table, chooser, class
-remap, `Posture` and `Limp` ops), `sf_anim_bevy` (thin glue); game side `mw_graphs` (data), `mw_walkers_bevy`
+Status: spec (AN12, 2026-11-26); nothing built. Crates: `ol_anim_graph` (Bevy-free: profile, table, chooser, class
+remap, `Posture` and `Limp` ops), `ol_anim_bevy` (thin glue); game side `mw_graphs` (data), `mw_walkers_bevy`
 (adapter, walkers). Parent spec: [animation.md](animation.md) ("Motion style" points here).
 
 <!-- agent-summary -->
@@ -26,14 +26,14 @@ detail up close (modifiers). Classes keep coming in data batches (owner: "a LOT"
 - **2026-12-08:** `gait_slot` and `gaits::STYLE` are gone with the graph generator (only it called them, always with no
   style); the graph file names the base slots, and classes remap them (`compile_styled`). As it was:
 - Style seam: `SourcesManifest::gait_slot` looks up `loco.<style>.<gait>.<part>`, then `loco.<gait>.<part>`
-  (`bevyrrowind/crates/mw_graphs/src/sources.rs:316`; the wiki's `:294` drifted), called with `gaits::STYLE =
+  (`scrib/crates/mw_graphs/src/sources.rs:316`; the wiki's `:294` drifted), called with `gaits::STYLE =
   None` (`mw_graphs/src/build.rs:177`, `:824`): base set only. Base slots: `sources.ron:156-183`.
 - Graph clips are slot names, compiled into one clip list shared by a graph's characters (`AnimAsset`,
-  `sf_anim_bevy/src/lib.rs:123`; `Binding::new`, `sf_anim_graph/src/instance.rs:71`). Params are `Float`, `Bool`,
+  `ol_anim_bevy/src/lib.rs:123`; `Binding::new`, `ol_anim_graph/src/instance.rs:71`). Params are `Float`, `Bool`,
   `Vec2`, `Trigger` (`asset.rs:76`): a class cannot be a graph param.
 - Ops (`OpSpec`, `asset.rs:793`) have `max_lod` and `gate`; `Lean` (`:917`) is the pattern; joints by humanoid bone
   (`JointRef::Rig`, `:188`). `inertialize_from` (`instance.rs:625`); sync-group join (`:1489-1503`); `Variety`
-  seed (`variety.rs:1-20`); cook mirror `#mirror` (`mw_graphs/src/sources.rs:148-169`); `sf_anim::rig::Side`.
+  seed (`variety.rs:1-20`); cook mirror `#mirror` (`mw_graphs/src/sources.rs:148-169`); `ol_anim::rig::Side`.
 - Classic: the asset's Debug-text digest is pinned (`mw_graphs/src/tests.rs:256-284`); `GRAPH_FORMAT` 16
   (`compiled.rs:626`). Ledger: nothing on runtime style yet; source posture is fixed at the retarget
   (`PoseOffset`, 2026-11-12); AN13: MotionBricks style presets are key poses.
@@ -75,13 +75,13 @@ models, runtime generation, datasets or packs (decision 1), per-style interactio
 Mirrors `PerceptionProfile` (ai.md "Perception profile"): the framework knows fields, never a stat or a race.
 
 ```rust
-// sf_anim_graph::style
+// ol_anim_graph::style
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct MotionProfile {
     pub style_id: ClassName,                 // identity class; saved; default "neutral"
     #[serde(default)] pub age: f32,          // 0 young adult .. 1 very old; saved; not smoothed
     #[serde(default)] pub injury: f32,       // 0..1; this and below smoothed, derived
-    #[serde(default)] pub injury_side: Side, // sf_anim::rig::Side; Center = none
+    #[serde(default)] pub injury_side: Side, // ol_anim::rig::Side; Center = none
     #[serde(default)] pub fatigue: f32,      // 0..1
     #[serde(default)] pub load: f32,         // 0..1 (1 = at capacity)
     #[serde(default)] pub intoxication: f32, // 0..1
@@ -100,7 +100,7 @@ impl MotionProfile {
 
 Values are clamped at load and write; no profile = neutral at zeros (today's look).
 
-### Class table (data, `animation/styles.ron`, through `sf_vfs`/`sf_mods`)
+### Class table (data, `animation/styles.ron`, through `ol_vfs`/`ol_mods`)
 
 A mod adds a class with one row here plus its slot rows in the sources manifest (rows layer by class name). A
 row declares slot prefix, fallback, gait speeds, numeric bands (decision 6; read by `motiongen grade`, AN17, not
@@ -263,8 +263,8 @@ in Classic. The baseline limp is never physics.
   `u8` scalars); `gait_speed` feeds the mover from them, never from the pose. Weights, springs and pose are
   presentation, per peer. A remote player is another profile.
 - **Saves:** `style_id`, `age`. Derived on load: targets (adapter), smoothed fields (`snap`), `StyleState`.
-- **Split:** `superfargoth/` names no race, stat or record: the game gives targets (adapter, AN21), class rows
-  and slot rows (manifest). Logic in `sf_anim_graph`; `sf_anim_bevy` adds components, weight params, `set_style`.
+- **Split:** `openlands/` names no race, stat or record: the game gives targets (adapter, AN21), class rows
+  and slot rows (manifest). Logic in `ol_anim_graph`; `ol_anim_bevy` adds components, weight params, `set_style`.
 
 ## Tunables (`anim.style.*`; framework, net `Presentation` unless noted)
 
@@ -324,18 +324,18 @@ per tier (High, 4060 laptop) into `docs/ledger/perf.md`.
   (3) at 30-90 m classes still read and nothing flickers at tier changes? (4) tired or loaded player: slump and
   slowdown acceptable? (5) drunk sway on the player acceptable?
 
-## Slices (each: one deliverable + its test; verify `bash bevyrrowind/tools/cargo_turn.sh test -p <crate>`)
+## Slices (each: one deliverable + its test; verify `bash scrib/tools/cargo_turn.sh test -p <crate>`)
 
 | ID | Deliverable | Crate | Depends | Test |
 |---|---|---|---|---|
-| AN14a | `style` module: `MotionProfile`, targets, `step`/`snap`, `StyleTable` parse + `resolve` + `choose` | `sf_anim_graph` | AN12 | exact lookup, fallback, thresholds |
-| AN14b | Compiled class remap + `at` speeds + `GraphInstance::set_style` (inertialized, marker wait) | `sf_anim_graph` | AN14a | exact remap; walk-only class; Classic digest |
-| AN15a | `Posture` op (hunch, slump, chest up, load, sway, breathing) + `weights()` | `sf_anim_graph` | AN14a | bit-equal at 0; sanity at 1 |
-| AN15b | `gait_speed` / speed scale (class speeds, slow factors, caps) | `sf_anim_graph` | AN14a | exact |
-| AN16 | `Limp` op: hip drop, lean, stance timing, side | `sf_anim_graph` | AN14a | exact side/phase; slide ≤ +0.5 cm/s |
+| AN14a | `style` module: `MotionProfile`, targets, `step`/`snap`, `StyleTable` parse + `resolve` + `choose` | `ol_anim_graph` | AN12 | exact lookup, fallback, thresholds |
+| AN14b | Compiled class remap + `at` speeds + `GraphInstance::set_style` (inertialized, marker wait) | `ol_anim_graph` | AN14a | exact remap; walk-only class; Classic digest |
+| AN15a | `Posture` op (hunch, slump, chest up, load, sway, breathing) + `weights()` | `ol_anim_graph` | AN14a | bit-equal at 0; sanity at 1 |
+| AN15b | `gait_speed` / speed scale (class speeds, slow factors, caps) | `ol_anim_graph` | AN14a | exact |
+| AN16 | `Limp` op: hip drop, lean, stance timing, side | `ol_anim_graph` | AN14a | exact side/phase; slide ≤ +0.5 cm/s |
 | AN20 | `styles.ron` launch rows + picks into `loco.<class>.*` slots | `mw_graphs` data | AN19, MG9 | counts per class; owner ANIM-7 |
 | AN21 | Adapter: `MotionTargets` + `style_id`/`age` from records; Classic none | `mw_walkers_bevy`, `mw_graphs` | AN14a | exact per record |
-| AN22a | Glue: components, host-tick step + choose, weight params by tier, `set_style` | `sf_anim_bevy` | AN14b, AN15a, AN16 | exact tiers; counts |
+| AN22a | Glue: components, host-tick step + choose, weight params by tier, `set_style` | `ol_anim_bevy` | AN14b, AN15a, AN16 | exact tiers; counts |
 | AN22b | Walkers and player carry the profile; mover reads `gait_speed` | `mw_walkers_bevy` | AN20, AN21, AN22a | counts; owner ANIM-8 |
 | AN23 | Measurement: style µs per tier, High, 4060 laptop | tests | AN22b | `#[ignore = "measurement"]`; perf ledger |
 
@@ -343,9 +343,9 @@ per tier (High, 4060 laptop) into `docs/ledger/perf.md`.
 
 - **A second gait set (2026-12-25)** is no style class: the shipped humanoid graph plays Morrowind's walk and run since 9 December, so
   `loco.<gait>.cycle` is in no compiled graph and a remap of it would change nothing. The graph holds `gait.new` beside them, behind a
-  parameter that follows the live switch `anim.gait.new_loops` (`ParamSpec::switch`, `sf_anim_bevy/src/param_switch.rs`).
+  parameter that follows the live switch `anim.gait.new_loops` (`ParamSpec::switch`, `ol_anim_bevy/src/param_switch.rs`).
 
-- **AN14a (2026-11-26), `sf_anim_graph::style`:** as designed above, with these differences. `StyleTable::parse` is
+- **AN14a (2026-11-26), `ol_anim_graph::style`:** as designed above, with these differences. `StyleTable::parse` is
   behind the crate's `bake` feature (`ron` is optional there); every type is postcard-serialisable, so the runtime
   either loads a cooked table or the glue turns the feature on (AN22a decides). `choose` takes
   `ChooseParams { hold_ticks, hysteresis }` in place of the bare `hold_ticks` (a condition without `exit` uses
@@ -365,7 +365,7 @@ per tier (High, 4060 laptop) into `docs/ledger/perf.md`.
   default); a class clip whose additive flag differs from its base clip's fails the compile; class clips get no
   `ClipResolution`; `validate()` refuses a remap past the clip list or an `at` row naming a missing node.
   `GRAPH_FORMAT` 17: every graph product rebuilds (`steps.rs` passes the format into the bake key), so a
-  `bevyrrowind bake` follows. The runtime switch (`GraphInstance::set_style`) is AN14b2.
+  `scrib bake` follows. The runtime switch (`GraphInstance::set_style`) is AN14b2.
 - **AN14b2a (2026-11-26), the runtime switch:** `GraphInstance::set_style(b, StyleSel { active, identity }, blend_s)`
   and `style()`. `set_style` resolves ONE map per instance (`clip_map`: active class, else identity class, else the
   base slot; stored empty when every slot is its base, so an unstyled instance allocates nothing) and every player

@@ -4,10 +4,10 @@
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use sf_bake::{Digest, Manifest, NoInputs, Store};
-use sf_nav::TileKey;
-use sf_nav_bake::{TILES, TileBuilder, TileStatus, tile_subject as nav_tile_subject};
-use sf_terrain::{BlockBounds, EncodedHeights, HeightTile, TileProduct};
+use ol_bake::{Digest, Manifest, NoInputs, Store};
+use ol_nav::TileKey;
+use ol_nav_bake::{TILES, TileBuilder, TileStatus, tile_subject as nav_tile_subject};
+use ol_terrain::{BlockBounds, EncodedHeights, HeightTile, TileProduct};
 
 use super::live::{CannotBuild, tile_builder};
 use super::tests::{DOOR_MODEL, FLOOR, FakeCollision, WALL, bounds_of, placed, rule_files, world, ws};
@@ -31,9 +31,9 @@ impl Step for FakeTerrain {
         let (_, coord) = parse_tile_subject(subject).unwrap();
         let mut tile = HeightTile::flat(coord, 0.0);
         #[allow(clippy::cast_precision_loss, reason = "513 samples")]
-        for j in 0..sf_terrain::TILE_SAMPLES {
-            for i in 0..sf_terrain::TILE_SAMPLES {
-                tile.set(i, j, 2.0 - 4.0 * i as f32 / sf_terrain::TILE_QUADS as f32);
+        for j in 0..ol_terrain::TILE_SAMPLES {
+            for i in 0..ol_terrain::TILE_SAMPLES {
+                tile.set(i, j, 2.0 - 4.0 * i as f32 / ol_terrain::TILE_QUADS as f32);
             }
         }
         let product = TileProduct { coord, bounds: BlockBounds::of(&tile), heights: EncodedHeights::F32(tile.heights), layers: None, tint: None };
@@ -152,7 +152,7 @@ fn every_tile_built_later_is_the_bakes_and_the_second_time_a_hit() {
     let n = u32::try_from(keys.len()).unwrap();
     println!("{n} tiles, {empty} empty: {:.2} ms a tile on one thread, the slowest {:.2} ms", ms(spent / n), ms(slowest));
     assert!(empty > 0 && empty < keys.len(), "some of the shore is open sea");
-    let doors = |k: &TileKey| sf_nav::BakedTile::decode(&builder.tile(k).unwrap().bytes).unwrap().is_some_and(|t| !t.doors.is_empty());
+    let doors = |k: &TileKey| ol_nav::BakedTile::decode(&builder.tile(k).unwrap().bytes).unwrap().is_some_and(|t| !t.doors.is_empty());
     for place in [ws(), shore()] {
         assert!(keys.iter().filter(|k| k.ws == place).any(doors), "{place:?} has its doorway");
     }
@@ -259,8 +259,8 @@ fn stopped_half_way_only_the_rest_is_built() {
 fn a_bake_with_links_gives_tiles_with_links() {
     let dirs = Dirs::new();
     let mut t = Tunables::default();
-    t.register_all(sf_nav_bake::links::TUNABLES).unwrap();
-    let moves = LinkMoves::new(&rule_files(&sf_action::TRAVERSAL_RULES), &t).unwrap();
+    t.register_all(ol_nav_bake::links::TUNABLES).unwrap();
+    let moves = LinkMoves::new(&rule_files(&ol_action::TRAVERSAL_RULES), &t).unwrap();
     let (plain, _) = bake(&dirs.bake(), both(&SHORE));
     let (linked, _) = bake_with(&dirs.bake(), both(&SHORE), Some(moves));
     let builder = open(&dirs, &without_tiles(&linked));
@@ -290,8 +290,8 @@ fn older_bake(dir: &Path, world: Arc<NavWorld>) -> Arc<Manifest> {
     baker.register(FakeCollision).register(FakeTerrain);
     let source = Arc::new(MwNavSource::new(world));
     source.register(&mut baker);
-    let backend = sf_nav_recast::RecastBackend::new(sf_nav_recast::RecastConfig::new(base_classes())).unwrap();
-    let cfg = NavBakeConfig { classes: base_classes(), areas: areas(), backend_tag: sf_nav_recast::BAKE_TAG.into() };
+    let backend = ol_nav_recast::RecastBackend::new(ol_nav_recast::RecastConfig::new(base_classes())).unwrap();
+    let cfg = NavBakeConfig { classes: base_classes(), areas: areas(), backend_tag: ol_nav_recast::BAKE_TAG.into() };
     let bake = NavBake::new(source, Arc::new(backend), cfg).unwrap();
     bake.register(&mut baker);
     assert_eq!(baker.bake(&bake.products(&[ws(), shore()])).failures().count(), 0);
@@ -325,7 +325,7 @@ fn an_older_bake_is_refused_by_name_and_its_tiles_stay_hits() {
     };
     assert!(matches!(with(SPACE_STEP, "Test Shore", &[99, 0]), CannotBuild::OtherVersion { .. }));
     // The layout before this one, with this very navmesh's name: not read as if it were of now.
-    let before = postcard::to_stdvec(&(live::FORMAT - 1, sf_nav_recast::BAKE_TAG, base_classes())).unwrap();
+    let before = postcard::to_stdvec(&(live::FORMAT - 1, ol_nav_recast::BAKE_TAG, base_classes())).unwrap();
     assert!(matches!(with(AGENTS_STEP, AGENTS_SUBJECT, &before), CannotBuild::OtherVersion { bake } if bake.contains("another layout")));
     let other = postcard::to_stdvec(&(live::FORMAT, "another navmesh", Vec::<BuildConfig>::new())).unwrap();
     assert!(matches!(with(AGENTS_STEP, AGENTS_SUBJECT, &other), CannotBuild::OtherVersion { bake } if bake == "another navmesh"));

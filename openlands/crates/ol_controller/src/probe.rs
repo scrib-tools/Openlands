@@ -3,7 +3,7 @@
 
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
-use sf_coords::{WorldPos, WorldTransform};
+use ol_coords::{WorldPos, WorldTransform};
 
 /// Surface material of a hit (stone, wood, sand…), for footsteps and foot
 /// placement: a number of this run's [`SurfaceNames`]; 0 is the default surface.
@@ -102,7 +102,7 @@ impl ProbeQuery {
 }
 
 /// The body a cast hit, as the probe's physics layer names it (opaque here:
-/// `sf_physics` maps its `BodyId` to and from these bits). The mover keeps it
+/// `ol_physics` maps its `BodyId` to and from these bits). The mover keeps it
 /// to stand on a moving base (UE `MovementBase`, Jolt `CharacterVirtual`
 /// ground body).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -134,7 +134,7 @@ pub struct GroundHit {
     pub angular_velocity: Vec3,
     /// The body's pose when the hit was taken, if the probe knows it (UE's `OldBaseLocation`
     /// / `OldBaseQuat`): the physics layer turns the base's pose delta since then into the
-    /// tick's ride (`sf_physics_bevy::refresh_base_motion`, `IN11c2b`), so a tick whose
+    /// tick's ride (`ol_physics_bevy::refresh_base_motion`, `IN11c2b`), so a tick whose
     /// physics step was skipped rides nothing and one that stepped twice rides both. Runtime
     /// only, like the velocities.
     #[serde(skip)]
@@ -240,7 +240,7 @@ impl GroundProbe for Nearest<'_> {
 }
 
 /// A height field: terrain or anything shaped like it. Implemented for
-/// `sf_terrain::TerrainHeights` with the `terrain` feature.
+/// `ol_terrain::TerrainHeights` with the `terrain` feature.
 pub trait HeightSurface: Send + Sync {
     /// Surface height (absolute Y, meters) under `p`, if known there.
     fn height(&self, p: WorldPos) -> Option<f32>;

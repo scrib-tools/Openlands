@@ -12,10 +12,10 @@ use mw_game_core::player::{HOST_KEY, PlayerBody};
 use mw_rpg::{MwService, provider_facts};
 use mw_rpg_bevy::dialogue::Rpg;
 use mw_rpg_bevy::effects::test_records::spell_db;
-use sf_effects_bevy::{EffectIndex, Effects};
-use sf_records::RecordId;
-use sf_stats_bevy::sf_stats::StatOwner;
-use sf_tunables_bevy::TunablesPlugin;
+use ol_effects_bevy::{EffectIndex, Effects};
+use ol_records::RecordId;
+use ol_stats_bevy::ol_stats::StatOwner;
+use ol_tunables_bevy::TunablesPlugin;
 use tes3::esp::{AttributeId2, Effect, EffectId, EffectId2, EffectRange, MagicEffect, Npc, Spell, SpellData, SpellType};
 
 use super::alchemy_lab_tests::on_in_the_scene;
@@ -27,7 +27,7 @@ const AT_TARGET: &str = "fireball";
 const ON_AN_ATTRIBUTE: &str = "fortitude";
 const ON_SELF: &str = "hearth heal";
 
-fn level() -> sf_level::Level {
+fn level() -> ol_level::Level {
     crate::level::find(LEVEL).expect("the spellmaker's room loads").1
 }
 

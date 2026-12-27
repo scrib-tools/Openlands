@@ -1,7 +1,7 @@
 //! The effects drawn by the real renderer without a window, on whatever adapter there is, a CPU one too. Numbers only (something is
 //! drawn there, nothing there); how it looks is the owner's.
 //! The ones that read pictures back are ignored: the server's software adapter (Basic Render Driver) gave none within their limits.
-//! Run them on a card: `test -p sf_fx_bevy --lib -- --ignored app_tests`.
+//! Run them on a card: `test -p ol_fx_bevy --lib -- --ignored app_tests`.
 
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -17,12 +17,12 @@ use bevy::shader::ShaderCacheError;
 use bevy::time::TimeUpdateStrategy;
 use bevy::window::ExitCondition;
 use bevy_math::DVec3;
-use sf_coords::WorldPos;
-use sf_fx::{Blend, EffectDef, EmitterDef, Facing, Light, Shape, Spawn};
-use sf_records::{RecordDb, RecordId};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_world_bevy::big_space::prelude::*;
-use sf_world_bevy::{WorldspaceId, WorldspaceRoot, to_grid, world_grid};
+use ol_coords::WorldPos;
+use ol_fx::{Blend, EffectDef, EmitterDef, Facing, Light, Shape, Spawn};
+use ol_records::{RecordDb, RecordId};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_world_bevy::big_space::prelude::*;
+use ol_world_bevy::{WorldspaceId, WorldspaceRoot, to_grid, world_grid};
 
 use crate::effects::Variant;
 use crate::pool::Births;
@@ -125,7 +125,7 @@ impl Stage {
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
         let info = bevy::tasks::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions::default())).expect("an adapter, llvmpipe will do").get_info();
         eprintln!("adapter: {} ({:?}, {:?})", info.name, info.backend, info.device_type);
-        let files = std::env::temp_dir().join(format!("sf_fx_bevy_{}", std::process::id()));
+        let files = std::env::temp_dir().join(format!("ol_fx_bevy_{}", std::process::id()));
         std::fs::create_dir_all(&files).unwrap();
         // Its left half is there, its right half is not.
         let half = Image::new(
@@ -148,7 +148,7 @@ impl Stage {
                 .disable::<bevy::winit::WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
                 .disable::<PipelinedRenderingPlugin>(),
         )
-        .add_plugins((sf_world_bevy::big_space::plugin::BigSpaceMinimalPlugins, TunablesPlugin, FxPlugin))
+        .add_plugins((ol_world_bevy::big_space::plugin::BigSpaceMinimalPlugins, TunablesPlugin, FxPlugin))
         .insert_resource(ClearColor(Color::BLACK))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)));
         more(&mut app);
@@ -190,7 +190,7 @@ impl Stage {
         self.effects.retain(|e| e.0 != id);
         self.effects.push((id.to_owned(), def));
         let mut db = RecordDb::new();
-        sf_fx::register_kinds(&mut db).unwrap();
+        ol_fx::register_kinds(&mut db).unwrap();
         let source = db.add_source("test", &[]);
         for (id, def) in &self.effects {
             db.define(source, RecordId::new(id), def.clone()).unwrap();
@@ -322,7 +322,7 @@ fn a_broken_shader_is_reported() {
     let mut asset = Variant::of(&card(Spawn::Burst(1), RED, 1.0)).asset();
     asset = asset.update(crate::effects::Broken);
     let handle = stage.app.world_mut().resource_mut::<Assets<EffectAsset>>().add(asset);
-    let fog = stage.app.world().resource::<sf_render_order_bevy::TranslucentFog>().volume.clone();
+    let fog = stage.app.world().resource::<ol_render_order_bevy::TranslucentFog>().volume.clone();
     stage.app.world_mut().spawn((ParticleEffect::new(handle), EffectMaterial { images: vec![fog] }, to_grid(there(0.0, 0.0)), ChildOf(stage.root)));
     let begin = Instant::now();
     while failures(&stage.app).is_empty() && begin.elapsed() < Duration::from_secs(60) {
@@ -525,7 +525,7 @@ fn a_soft_card_fades_before_a_wall() {
             }
             wall(&mut stage, behind);
             stage.run(3);
-            let asks = |stage: &Stage| stage.app.world().resource::<sf_render_order_bevy::SceneDepth>().seen_by.is_some();
+            let asks = |stage: &Stage| stage.app.world().resource::<ol_render_order_bevy::SceneDepth>().seen_by.is_some();
             assert!(!asks(&stage), "nothing soft runs yet");
             for (id, right) in [("hard", -3.0), ("soft", 0.0), ("picture", 3.0), ("rich", 1.5)] {
                 stage.play(id, FxPlace::World(there(right, 0.0)), None);
@@ -574,8 +574,8 @@ fn the_sky_lights_lit_particles_without_a_sun() {
     let lit = EmitterDef { light: Light::Lit, ..card(Spawn::Burst(1), [1.0; 4], 1.0) };
     let mut world = World::new();
     world.insert_resource(GlobalAmbientLight { brightness: 0.0, ..default() });
-    world.insert_resource(sf_render_order_bevy::TranslucentFog { volume: Handle::default(), params: sf_render_order_bevy::NO_FOG });
-    world.init_resource::<sf_render_order_bevy::Landing>();
+    world.insert_resource(ol_render_order_bevy::TranslucentFog { volume: Handle::default(), params: ol_render_order_bevy::NO_FOG });
+    world.init_resource::<ol_render_order_bevy::Landing>();
     let light = |world: &mut World| {
         let def = lit.clone();
         let at = WorldPos::from_f64(EYE);
@@ -583,7 +583,7 @@ fn the_sky_lights_lit_particles_without_a_sun() {
     };
     assert_eq!(light(&mut world), Vec3::ZERO, "no sky, no sun");
     let lux = Vec3::new(300.0, 330.0, 400.0);
-    world.insert_resource(sf_render_order_bevy::SkyIrradiance(Some(lux)));
+    world.insert_resource(ol_render_order_bevy::SkyIrradiance(Some(lux)));
     assert!((light(&mut world) - lux / std::f32::consts::PI).abs().max_element() < 1e-2, "as a white level surface sends it on");
 }
 
@@ -614,10 +614,10 @@ mod water_tests;
 fn how_much_a_burst_shows() {
     let Ok(file) = std::env::var("FX_FILE") else { return };
     let mut db = RecordDb::new();
-    sf_fx::register_kinds(&mut db).unwrap();
+    ol_fx::register_kinds(&mut db).unwrap();
     let source = db.add_source("file", &[]);
     let text = std::fs::read_to_string(&file).unwrap();
-    assert!(sf_records::apply_record_file(&mut db, source, &text, sf_records::RecordFormat::Ron).unwrap().errors.is_empty());
+    assert!(ol_records::apply_record_file(&mut db, source, &text, ol_records::RecordFormat::Ron).unwrap().errors.is_empty());
     let mut stage = Stage::new(vec![]);
     // Two metres before the eye a pixel is a centimetre wide.
     let near = WorldPos::from_f64(EYE + DVec3::new(0.0, 0.0, -2.0));

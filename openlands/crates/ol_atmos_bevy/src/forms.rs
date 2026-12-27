@@ -1,5 +1,5 @@
 //! Cloud forms (trial, `weather/cloud-forms.md`): the switch, the placement knobs and the atlas of sculpted shapes
-//! ([`sf_atmos::forms`]), baked off-thread when first wanted and again when the recipes change. Until it is ready, and
+//! ([`ol_atmos::forms`]), baked off-thread when first wanted and again when the recipes change. Until it is ready, and
 //! with the switch off, the clouds keep their height profiles.
 
 use std::sync::{Arc, Mutex};
@@ -10,9 +10,9 @@ use bevy_ecs::prelude::*;
 use bevy_image::Image;
 use bevy_render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use bevy_math::{Vec2, Vec4};
-use sf_atmos::forms::{FormAtlas, FormPlacement, FormRecipe, OwnForms};
-use sf_tunables::{def, Def, Group, Source, Unit};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_atmos::forms::{FormAtlas, FormPlacement, FormRecipe, OwnForms};
+use ol_tunables::{def, Def, Group, Source, Unit};
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::noise_image;
 
@@ -53,7 +53,7 @@ pub struct CloudForms {
     pub cell_m: f32,
     pub fill: f32,
     pub sun: f32,
-    /// In atlas order (`sf_atmos::FormSet` counts in their variants).
+    /// In atlas order (`ol_atmos::FormSet` counts in their variants).
     pub recipes: Arc<Vec<FormRecipe>>,
     /// The forms a weather brings itself, and how much of the weather at the camera has them, 0..1 (the weather map carries
     /// it everywhere else). One such weather at a time is drawn.

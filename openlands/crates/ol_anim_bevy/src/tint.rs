@@ -13,7 +13,7 @@
 //!   [`TintTarget`] on tinted roots. Root motion keeps running under a tint (the root is never physics).
 //! - A takeover (the game's physics layer holding the body) is never refused: the layer writes [`TakeoverStarted`],
 //!   which promotes a tint on that root and preempts the lowest-ranked one over the cap.
-//! - Tunables `anim.tint.*` ([`sf_anim::tint::TUNABLES`]) are bound to [`TintConfig`] here.
+//! - Tunables `anim.tint.*` ([`ol_anim::tint::TUNABLES`]) are bound to [`TintConfig`] here.
 //!
 //! The provider is a plugin, not a trait object (it needs ECS queries); hurt volumes and gameplay never read the
 //! tinted pose.
@@ -26,12 +26,12 @@ use bevy_ecs::prelude::*;
 use bevy_math::{Quat, Vec3};
 use bevy_time::{Fixed, Time};
 use bevy_transform::components::GlobalTransform;
-use sf_anim::Trs;
-use sf_anim::tint::{
+use ol_anim::Trs;
+use ol_anim::tint::{
     Admitted, GateInput, KIND_DEFS, TintBook, TintEnd, TintFallback, TintImpulse, TintKind, TintRegions, TintRequest, TintSample, TintSet,
     TintSettings, TintState,
 };
-use sf_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::{AnimLod, AnimSystems, AnimTier, Animator, Hit, PhysicsPose};
 
@@ -59,7 +59,7 @@ pub struct TintFallbackPlay {
     pub intensity: f32,
     /// The request's blow (the `HitReact` kick's direction).
     pub impulse: Option<TintImpulse>,
-    pub refusal: sf_anim::tint::Refusal,
+    pub refusal: ol_anim::tint::Refusal,
 }
 
 /// From the provider: the root's bodies step (its envelope clock starts) or blew up.
@@ -143,7 +143,7 @@ pub enum TintSystems {
     Advance,
 }
 
-/// The tint seam: messages, sets, the book, the tunables. Needs `SfAnimPlugin` (the target copy runs in its sets).
+/// The tint seam: messages, sets, the book, the tunables. Needs `OlAnimPlugin` (the target copy runs in its sets).
 pub struct TintPlugin;
 
 impl Plugin for TintPlugin {
@@ -166,7 +166,7 @@ impl Plugin for TintPlugin {
 }
 
 fn bind_tunables(app: &mut App) {
-    use sf_anim::tint as t;
+    use ol_anim::tint as t;
     type C = TintConfig;
     let _ = app.add_tunable(&t::ENABLED).bind_resource(|c: &mut C, v| c.settings.enabled = v);
     let _ = app.add_tunable(&t::CAP).bind_resource(|c: &mut C, v| c.settings.cap = v);
@@ -202,7 +202,7 @@ type Roots = (
     Option<&'static GlobalTransform>,
 );
 
-fn camera_at(cameras: &Query<(&Camera, &GlobalTransform), sf_view_bevy::GameView>) -> Option<Vec3> {
+fn camera_at(cameras: &Query<(&Camera, &GlobalTransform), ol_view_bevy::GameView>) -> Option<Vec3> {
     cameras.iter().filter(|(c, _)| c.is_active).max_by_key(|(c, _)| c.order).map(|(_, t)| t.translation())
 }
 
@@ -250,7 +250,7 @@ fn admit(
     mut ended: MessageWriter<TintEnded>,
     roots: Query<Roots, With<Animator>>,
     mut active: Query<&mut ActiveTint>,
-    cameras: Query<(&Camera, &GlobalTransform), sf_view_bevy::GameView>,
+    cameras: Query<(&Camera, &GlobalTransform), ol_view_bevy::GameView>,
     mut commands: Commands,
 ) {
     let s = config.settings;

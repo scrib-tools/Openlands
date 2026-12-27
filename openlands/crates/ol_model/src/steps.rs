@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use sf_bake::{BakeError, Decoded, DecodeStats, PlanCx, ProductKey, ProductSource, RunCx, Step};
+use ol_bake::{BakeError, Decoded, DecodeStats, PlanCx, ProductKey, ProductSource, RunCx, Step};
 
 use crate::cooked::KEY_FORMAT;
 use crate::{
@@ -312,8 +312,8 @@ impl From<Cooked> for SharedCook {
 // tunables: const (a memory bound of the build tool; a smaller one only costs second decodes)
 const COOKED_LIMIT_BYTES: usize = 256 * 1024 * 1024;
 
-/// The cooked models the steps of one baker share ([`sf_bake::Baker::shared`]); its host drops them once no later step
-/// reads models ([`sf_bake::Baker::drop_shared`]).
+/// The cooked models the steps of one baker share ([`ol_bake::Baker::shared`]); its host drops them once no later step
+/// reads models ([`ol_bake::Baker::drop_shared`]).
 pub struct CookedModels(Decoded<SharedCook>);
 
 impl Default for CookedModels {

@@ -1,11 +1,11 @@
 //! Bevy plugin for the static scene: the baked per-cell instance tables as
 //! assets, the retained GPU instance batches and the chain geometry's
-//! residency. Spec: `superfargoth/docs/specs/static-scene.md`; runtime plan:
-//! `superfargoth/docs/specs/scene-runtime-plan.md`.
+//! residency. Spec: `openlands/docs/specs/static-scene.md`; runtime plan:
+//! `openlands/docs/specs/scene-runtime-plan.md`.
 //!
 //! Thin by design (ARCHITECTURE "Build performance"): everything that is logic
 //! — the table format, the chain registry, the slot allocators, the batch
-//! ranges and the CPU twin of the per-view cull — is Bevy-free in `sf_scene`.
+//! ranges and the CPU twin of the per-view cull — is Bevy-free in `ol_scene`.
 //! This crate is the Bevy seam: an asset and its loader, the config resource,
 //! the cell residency ([`residency`]: the `CellScene` hook streaming drives),
 //! the render-world slab feedback ([`slabs`]) and the batch-slot writer ([`upload`]).
@@ -17,12 +17,12 @@
 //! writes a placement's slots inactive (B5a). The scene buffer (B4b)
 //! is not uploaded yet. [`ScenePlugin`] is in no `add_plugins` call and
 //! [`baked_extensions`] is in no extensions map, so the tree ships identically
-//! until the game side (C1/C2) installs it. `sf_world_bevy` must never depend
+//! until the game side (C1/C2) installs it. `ol_world_bevy` must never depend
 //! on this crate (the hook exists so the dependency goes one way).
 //!
 //! An app that enables the scene must also clear
-//! `StreamingConfig::precombine` (`sf_world_bevy::scene` module docs), and
-//! needs `sf_model_bevy`'s `SfModelPlugin` (the chain products are `.sfmesh`).
+//! `StreamingConfig::precombine` (`ol_world_bevy::scene` module docs), and
+//! needs `ol_model_bevy`'s `OlModelPlugin` (the chain products are `.sfmesh`).
 //!
 //! ```ignore
 //! app.register_asset_source(BAKED_SOURCE, baked_source(store, manifest, extensions /* + baked_extensions() */))
@@ -73,18 +73,18 @@ use bevy_pbr::gpu_instance_batch::{GpuInstanceBatchReservations, GpuInstanceBatc
 use bevy_render::batching::gpu_preprocessing::GpuPreprocessingSupport;
 use bevy_render::renderer::RenderGraph;
 use bevy_render::{ExtractSchedule, MainWorld, RenderApp};
-use sf_diag_bevy::DiagCounters;
-use sf_scene::demand::{DEMAND_EXT, DEMAND_STEP};
-use sf_scene::{CELLS_EXT, CELLS_STEP, CHAINS_EXT, CHAINS_STEP, SpaceConfig};
-use sf_texture_bevy::{TextureStreamSystems, TextureStreamer};
-use sf_world::WorldspaceId;
-use sf_world_bevy::{SceneCells, StreamingSystems, WorldOriginSystems, WorldspaceRegistry};
+use ol_diag_bevy::DiagCounters;
+use ol_scene::demand::{DEMAND_EXT, DEMAND_STEP};
+use ol_scene::{CELLS_EXT, CELLS_STEP, CHAINS_EXT, CHAINS_STEP, SpaceConfig};
+use ol_texture_bevy::{TextureStreamSystems, TextureStreamer};
+use ol_world::WorldspaceId;
+use ol_world_bevy::{SceneCells, StreamingSystems, WorldOriginSystems, WorldspaceRegistry};
 
 /// Settings of the static scene (one per app).
 ///
 /// Holds a [`SpaceConfig`] rather than re-declaring its fields: one source of
 /// truth for the allocator's granularity, frames in flight and batch capacity,
-/// whose defaults `sf_scene` already chose. `SpaceConfig::space` is per space,
+/// whose defaults `ol_scene` already chose. `SpaceConfig::space` is per space,
 /// so the plugin overrides it per worldspace when it builds one (B3).
 #[derive(Resource, Clone, Debug, Default, PartialEq, Eq)]
 pub struct SceneConfig {
@@ -161,7 +161,7 @@ pub enum SceneSystems {
 /// The static scene plugin.
 ///
 /// With [`SceneConfig::enabled`] it also installs [`SceneHook`] as
-/// `sf_world_bevy`'s `SceneCells`; off, streaming never sees the scene.
+/// `ol_world_bevy`'s `SceneCells`; off, streaming never sees the scene.
 #[derive(Default)]
 pub struct ScenePlugin {
     pub config: SceneConfig,
@@ -194,7 +194,7 @@ impl Plugin for ScenePlugin {
             .add_systems(
                 Update,
                 apply_terrain_blend
-                    .run_if(resource_exists_and_changed::<sf_world_bevy::TerrainBlend>)
+                    .run_if(resource_exists_and_changed::<ol_world_bevy::TerrainBlend>)
                     .after(SceneSystems::Promote),
             )
             .add_systems(PostUpdate, rewrite_on_origin_shift.after(WorldOriginSystems))
@@ -207,10 +207,10 @@ impl Plugin for ScenePlugin {
             )
             // Fix 5: the cached lamp shadows recapture where batch slots changed (`shadows`).
             .init_resource::<ReportedCells>()
-            .add_systems(PostUpdate, report_shadow_casters.after(WorldOriginSystems).in_set(sf_world_bevy::StaticCastersReport))
+            .add_systems(PostUpdate, report_shadow_casters.after(WorldOriginSystems).in_set(ol_world_bevy::StaticCastersReport))
             .add_systems(Last, publish_scene_gauges.run_if(resource_exists::<DiagCounters>))
             // Texture streaming (S4c): the resident cells' `texture.demand` feeds the streamer
-            // (`texture_demand`); idle unless `sf_texture_bevy::TextureStreamPlugin` runs.
+            // (`texture_demand`); idle unless `ol_texture_bevy::TextureStreamPlugin` runs.
             .init_asset::<texture_demand::DemandAsset>()
             .register_asset_loader(texture_demand::DemandLoader)
             .init_resource::<texture_demand::SceneDemand>()
@@ -258,15 +258,15 @@ impl Plugin for ScenePlugin {
     }
 }
 
-/// File extensions of static-scene products for `sf_model_bevy::baked_source`.
+/// File extensions of static-scene products for `ol_model_bevy::baked_source`.
 ///
 /// Every step is here, including `scene.chains` — whose extension is the
-/// `sf_model` one, read by the existing `.sfmesh` loader: `BakedReader` strips
+/// `ol_model` one, read by the existing `.sfmesh` loader: `BakedReader` strips
 /// the extension through this map before the manifest lookup, so without the
 /// entry a chain's subject would keep its `.sfmesh` suffix and the lookup would
 /// miss. Two steps mapping to one extension is fine (the map is keyed by step).
 ///
-/// (`sf_lod_bevy::baked_extensions` iterates an `EXTENSIONS` table; `sf_scene`
+/// (`ol_lod_bevy::baked_extensions` iterates an `EXTENSIONS` table; `ol_scene`
 /// has none, so the pairs are built from its consts.) `texture.demand` is read by
 /// [`texture_demand::DemandLoader`].
 pub fn baked_extensions() -> impl Iterator<Item = (String, String)> {

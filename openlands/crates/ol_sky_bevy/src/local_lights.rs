@@ -11,8 +11,8 @@ use bevy_app::{App, PostUpdate};
 use bevy_camera::visibility::{InheritedVisibility, Visibility, VisibilitySystems};
 use bevy_ecs::prelude::*;
 use bevy_light::{PointLight, SpotLight};
-use sf_tunables::{AnyDef, Cost, Def, Effect, FeatureSwitch, Group, Source, def};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_tunables::{AnyDef, Cost, Def, Effect, FeatureSwitch, Group, Source, def};
+use ol_tunables_bevy::TunablesAppExt;
 
 /// `light.local.enabled`: point and spot lights shine.
 pub const ENABLED: Def<bool> = def!(bool "light.local.enabled" = true)
@@ -24,7 +24,7 @@ pub const ENABLED: Def<bool> = def!(bool "light.local.enabled" = true)
 pub const SWITCH: FeatureSwitch = FeatureSwitch::new(&ENABLED)
     .label("Lamps and torches (local lights)")
     .effect(Effect::Skips)
-    .cost(&[Cost::Cpu("bevy_pbr::extract_lights"), Cost::Cpu("sf_sky_bevy::budget_shadows")])
+    .cost(&[Cost::Cpu("bevy_pbr::extract_lights"), Cost::Cpu("ol_sky_bevy::budget_shadows")])
     .at(file!(), line!());
 
 /// This module's tunables.

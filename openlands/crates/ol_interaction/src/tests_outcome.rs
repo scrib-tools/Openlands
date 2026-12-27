@@ -1,7 +1,7 @@
 //! `IN49a` core: outcome records from files into [`Outcomes`]: which one answers on which object, what a bad entry
 //! costs, and the text key behind a refusal's reason.
 
-use sf_records::{RecordDb, RecordFormat, RecordId, SourceId, apply_record_file};
+use ol_records::{RecordDb, RecordFormat, RecordId, SourceId, apply_record_file};
 
 use crate::data::{DataIssue, ObjectFacts, Problem, VerbData, Vocabulary, register_kinds};
 use crate::outcome::{HoldEnd, NOISE_USE, NoiseMade, Outcomes};

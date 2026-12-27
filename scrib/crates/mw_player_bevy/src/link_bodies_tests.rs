@@ -5,25 +5,25 @@ use std::sync::Arc;
 
 use bevy_app::{App, FixedUpdate};
 use bevy_math::{Vec2, Vec3};
-use sf_action::{RootPath, SlotInfo, SlotTable};
-use sf_action_bevy::ActionRules;
-use sf_action_bevy::{ActionSystems, Operated};
-use sf_ai_bevy::chase::chase_targets;
-use sf_ai_bevy::fighter::engage_fighters;
-use sf_ai_bevy::link_cross::{LINK_FIGHTERS, LINK_LOAN_S, LINK_WALKERS, LinkQueue};
-use sf_ai::{CombatMethod, CombatTarget, PerceptTarget};
-use sf_ai_bevy::{AiCombat, AiCombatConfig, AiFighterConfig, AiFighterSystems, AiPerceptClock, Perceivable};
-use sf_anim::RootPose;
-use sf_combat::tokens::TokenKind;
-use sf_combat_bevy::npc::TokenLedger;
-use sf_controller_bevy::{ControllerSystems, MoveIntent, MoverMode, MoverParams, SfControllerPlugin};
-use sf_coords::WorldPos;
-use sf_stats_bevy::sf_stats::{ActorKey, PlayerKey};
-use sf_nav::{AgentClass, AgentClassId, AreaDef, AreaId, AreaTable, BuildConfig, LinkRules, MAX_CLASSES, NavBackend, QueryFilter, TileInput, TileKey, TraverseEnvelope};
-use sf_nav_bevy::{NavCorridorPlugin, NavMeshes, NavPlugin, NavQueryPlugin, NavSystems};
-use sf_nav_recast::{RecastBackend, RecastConfig};
-use sf_console_bevy::sf_tunables_bevy::{Tunables, sf_tunables::{Def, SetBy}};
-use sf_world::{Location, WorldspaceId};
+use ol_action::{RootPath, SlotInfo, SlotTable};
+use ol_action_bevy::ActionRules;
+use ol_action_bevy::{ActionSystems, Operated};
+use ol_ai_bevy::chase::chase_targets;
+use ol_ai_bevy::fighter::engage_fighters;
+use ol_ai_bevy::link_cross::{LINK_FIGHTERS, LINK_LOAN_S, LINK_WALKERS, LinkQueue};
+use ol_ai::{CombatMethod, CombatTarget, PerceptTarget};
+use ol_ai_bevy::{AiCombat, AiCombatConfig, AiFighterConfig, AiFighterSystems, AiPerceptClock, Perceivable};
+use ol_anim::RootPose;
+use ol_combat::tokens::TokenKind;
+use ol_combat_bevy::npc::TokenLedger;
+use ol_controller_bevy::{ControllerSystems, MoveIntent, MoverMode, MoverParams, OlControllerPlugin};
+use ol_coords::WorldPos;
+use ol_stats_bevy::ol_stats::{ActorKey, PlayerKey};
+use ol_nav::{AgentClass, AgentClassId, AreaDef, AreaId, AreaTable, BuildConfig, LinkRules, MAX_CLASSES, NavBackend, QueryFilter, TileInput, TileKey, TraverseEnvelope};
+use ol_nav_bevy::{NavCorridorPlugin, NavMeshes, NavPlugin, NavQueryPlugin, NavSystems};
+use ol_nav_recast::{RecastBackend, RecastConfig};
+use ol_console_bevy::ol_tunables_bevy::{Tunables, ol_tunables::{Def, SetBy}};
+use ol_world::{Location, WorldspaceId};
 
 use super::*;
 use crate::tests_npc::{Log, NPC_POOLS, armed_on, frames, land_shot, tap_f, walker};
@@ -86,7 +86,7 @@ fn yard(on: bool) -> (App, Entity) {
 fn yard_with(on: bool, ramp: bool) -> (App, Entity) {
     let level = if ramp { format!("{}{RAMP}])", LEVEL.strip_suffix("])").unwrap()) } else { LEVEL.to_owned() };
     let (mut app, player) = armed_on(&level, |app| {
-        app.add_plugins((sf_anim_bevy::SfAnimPlugin, SfControllerPlugin::<crate::tests::Statics>::default(), NavPlugin, NavQueryPlugin, NavCorridorPlugin))
+        app.add_plugins((ol_anim_bevy::OlAnimPlugin, OlControllerPlugin::<crate::tests::Statics>::default(), NavPlugin, NavQueryPlugin, NavCorridorPlugin))
             .insert_resource(NavMeshes(Box::new(ledge(ramp))));
     });
     let sheet = app.world().resource::<PlayerCombat>().sheet.clone().unwrap();
@@ -388,7 +388,7 @@ fn over_links(app: &App, e: Entity) -> bool {
 }
 
 fn set_health(app: &mut App, e: Entity, health: f32) {
-    let stats = crate::vitals::testing::sheet(app, sf_stats_bevy::sf_stats::StatOwner::Actor(ActorKey(u128::from(e.to_bits()))), [health, 50.0, 200.0]);
+    let stats = crate::vitals::testing::sheet(app, ol_stats_bevy::ol_stats::StatOwner::Actor(ActorKey(u128::from(e.to_bits()))), [health, 50.0, 200.0]);
     app.world_mut().entity_mut(e).insert(stats);
 }
 
@@ -405,7 +405,7 @@ fn switch_of(app: &mut App, def: &'static Def<bool>, on: bool) {
 /// The health reads of `n` updates and how many ticks they were.
 fn health_reads(app: &mut App, n: usize) -> (usize, usize) {
     app.insert_resource(HealthReads::default());
-    let tick = |app: &App| app.world().resource::<sf_action_bevy::ActionTick>().0.0;
+    let tick = |app: &App| app.world().resource::<ol_action_bevy::ActionTick>().0.0;
     let t0 = tick(app);
     frames(app, n);
     (app.world().resource::<HealthReads>().0, usize::try_from(tick(app) - t0).unwrap())
@@ -421,7 +421,7 @@ fn a_walker_that_may_not_cross_has_no_sheet_opened() {
         let e = walker(&mut app, player, 12.0);
         // A creature without a rig has no sheet of moves; then those without reach.
         if i % 5 < 2 {
-            app.world_mut().entity_mut(e).insert(Character::record(CREATURE_KIND, sf_records::RecordId::new("test_beast")));
+            app.world_mut().entity_mut(e).insert(Character::record(CREATURE_KIND, ol_records::RecordId::new("test_beast")));
         }
         stander(&mut app, e, if i % 5 == 2 || i % 5 == 3 { LinkLimits::NONE } else { person() });
         if i % 5 == 4 {

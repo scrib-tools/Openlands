@@ -28,7 +28,7 @@ use core::{future::Future, mem};
 use std::sync::{Mutex, PoisonError};
 use wgpu::{PipelineCompilationOptions, VertexBufferLayout as RawVertexBufferLayout};
 
-// superfargoth patch (own: pipeline compile timing), pipeline-warmup.md W0: per-pipeline creation
+// openlands patch (own: pipeline compile timing), pipeline-warmup.md W0: per-pipeline creation
 // times, kept only once a consumer calls `PipelineCache::record_compile_timings` (else stock).
 /// One pipeline's creation, timed on the task that built it (see
 /// [`PipelineCache::take_compile_timings`]).
@@ -70,7 +70,7 @@ impl CompileTimingSink {
         }
     }
 }
-// end superfargoth patch (own: pipeline compile timing)
+// end openlands patch (own: pipeline compile timing)
 
 /// A pipeline defining the data layout and shader logic for a specific GPU task.
 ///
@@ -268,7 +268,7 @@ pub struct PipelineCache {
     pipelines: Vec<CachedPipeline>,
     waiting_pipelines: HashSet<CachedPipelineId>,
     new_pipelines: Mutex<Vec<CachedPipeline>>,
-    // superfargoth patch (own: pipeline compile timing)
+    // openlands patch (own: pipeline compile timing)
     compile_timings: Arc<CompileTimingSink>,
     global_shader_defs: Vec<ShaderDefVal>,
     /// If `true`, disables asynchronous pipeline compilation.
@@ -289,14 +289,14 @@ impl PipelineCache {
         self.waiting_pipelines.iter().copied()
     }
 
-    // superfargoth patch (own: pipeline compile timing)
+    // openlands patch (own: pipeline compile timing)
     /// Starts keeping a [`PipelineCompileTiming`] for each pipeline created from now on.
     pub fn record_compile_timings(&self) {
         let mut sink = self.compile_timings.0.lock().unwrap_or_else(PoisonError::into_inner);
         sink.get_or_insert_with(Vec::new);
     }
 
-    // superfargoth patch (own: pipeline compile timing)
+    // openlands patch (own: pipeline compile timing)
     /// The timings of the pipelines created since the last call (empty unless
     /// [`Self::record_compile_timings`] was called).
     pub fn take_compile_timings(&self) -> Vec<PipelineCompileTiming> {
@@ -341,7 +341,7 @@ impl PipelineCache {
             bindgroup_layout_cache: default(),
             waiting_pipelines: default(),
             new_pipelines: default(),
-            compile_timings: default(), // superfargoth patch (own: pipeline compile timing)
+            compile_timings: default(), // openlands patch (own: pipeline compile timing)
             pipelines: default(),
             global_shader_defs,
             synchronous_pipeline_compilation,
@@ -612,13 +612,13 @@ impl PipelineCache {
             })
             .collect::<SmallVec<[_; BIND_GROUP_LAYOUTS_INLINE_CAPACITY]>>();
 
-        // superfargoth patch (own: pipeline compile timing)
+        // openlands patch (own: pipeline compile timing)
         let (timings, label, spawned) =
             (self.compile_timings.clone(), descriptor.label.clone(), bevy_platform::time::Instant::now());
         create_pipeline_task(
             async move {
-                let started = bevy_platform::time::Instant::now(); // superfargoth patch (own: pipeline compile timing)
-                // superfargoth patch (own, W2a: front end outside the lock): modules via `stage_modules` (the
+                let started = bevy_platform::time::Instant::now(); // openlands patch (own: pipeline compile timing)
+                // openlands patch (own, W2a: front end outside the lock): modules via `stage_modules` (the
                 // shader-cache lock only for lookups and stores), the layout under its own short lock.
                 let mut stages: SmallVec<[(AssetId<Shader>, &[ShaderDefVal]); 3]> = SmallVec::new();
                 stages.push((descriptor.vertex.shader.id(), &descriptor.vertex.shader_defs));
@@ -634,8 +634,8 @@ impl PipelineCache {
                 } else {
                     Some(layout_cache.lock().unwrap().get(&device, &bind_group_layout, descriptor.immediate_size))
                 };
-                // end superfargoth patch (own, W2a)
-                let composed = bevy_platform::time::Instant::now(); // superfargoth patch (own: pipeline compile timing)
+                // end openlands patch (own, W2a)
+                let composed = bevy_platform::time::Instant::now(); // openlands patch (own: pipeline compile timing)
 
                 let vertex_buffer_layouts = descriptor
                     .vertex
@@ -703,7 +703,7 @@ impl PipelineCache {
                 };
 
                 let pipeline = device.create_render_pipeline(&descriptor);
-                timings.record(id, label, [spawned, started, locked, composed]); // superfargoth patch (own: pipeline compile timing)
+                timings.record(id, label, [spawned, started, locked, composed]); // openlands patch (own: pipeline compile timing)
                 Ok(Pipeline::RenderPipeline(pipeline))
             },
             self.synchronous_pipeline_compilation,
@@ -727,13 +727,13 @@ impl PipelineCache {
             })
             .collect::<SmallVec<[_; BIND_GROUP_LAYOUTS_INLINE_CAPACITY]>>();
 
-        // superfargoth patch (own: pipeline compile timing)
+        // openlands patch (own: pipeline compile timing)
         let (timings, label, spawned) =
             (self.compile_timings.clone(), descriptor.label.clone(), bevy_platform::time::Instant::now());
         create_pipeline_task(
             async move {
-                let started = bevy_platform::time::Instant::now(); // superfargoth patch (own: pipeline compile timing)
-                // superfargoth patch (own, W2a: front end outside the lock): modules via `stage_modules` (the
+                let started = bevy_platform::time::Instant::now(); // openlands patch (own: pipeline compile timing)
+                // openlands patch (own, W2a: front end outside the lock): modules via `stage_modules` (the
                 // shader-cache lock only for lookups and stores), the layout under its own short lock.
                 let (modules, locked) = stage_modules(
                     &shader_cache,
@@ -748,8 +748,8 @@ impl PipelineCache {
                 } else {
                     Some(layout_cache.lock().unwrap().get(&device, &bind_group_layout, descriptor.immediate_size))
                 };
-                // end superfargoth patch (own, W2a)
-                let composed = bevy_platform::time::Instant::now(); // superfargoth patch (own: pipeline compile timing)
+                // end openlands patch (own, W2a)
+                let composed = bevy_platform::time::Instant::now(); // openlands patch (own: pipeline compile timing)
 
                 let constants: Vec<(&str, f64)> = descriptor
                     .constants
@@ -770,7 +770,7 @@ impl PipelineCache {
                 };
 
                 let pipeline = device.create_compute_pipeline(&descriptor);
-                timings.record(id, label, [spawned, started, locked, composed]); // superfargoth patch (own: pipeline compile timing)
+                timings.record(id, label, [spawned, started, locked, composed]); // openlands patch (own: pipeline compile timing)
                 Ok(Pipeline::ComputePipeline(pipeline))
             },
             self.synchronous_pipeline_compilation,
@@ -794,13 +794,13 @@ impl PipelineCache {
             })
             .collect::<SmallVec<[_; BIND_GROUP_LAYOUTS_INLINE_CAPACITY]>>();
 
-        // superfargoth patch (own: pipeline compile timing)
+        // openlands patch (own: pipeline compile timing)
         let (timings, label, spawned) =
             (self.compile_timings.clone(), descriptor.label.clone(), bevy_platform::time::Instant::now());
         create_pipeline_task(
             async move {
-                let started = bevy_platform::time::Instant::now(); // superfargoth patch (own: pipeline compile timing)
-                // superfargoth patch (own, W2a: front end outside the lock): modules via `stage_modules` (the
+                let started = bevy_platform::time::Instant::now(); // openlands patch (own: pipeline compile timing)
+                // openlands patch (own, W2a: front end outside the lock): modules via `stage_modules` (the
                 // shader-cache lock only for lookups and stores), the layout under its own short lock.
                 let mut stages: SmallVec<[(AssetId<Shader>, &[ShaderDefVal]); 3]> = SmallVec::new();
                 stages.push((descriptor.mesh.shader.id(), &descriptor.mesh.shader_defs));
@@ -820,8 +820,8 @@ impl PipelineCache {
                 } else {
                     Some(layout_cache.lock().unwrap().get(&device, &bind_group_layout, descriptor.immediate_size))
                 };
-                // end superfargoth patch (own, W2a)
-                let composed = bevy_platform::time::Instant::now(); // superfargoth patch (own: pipeline compile timing)
+                // end openlands patch (own, W2a)
+                let composed = bevy_platform::time::Instant::now(); // openlands patch (own: pipeline compile timing)
 
                 let fragment_data = descriptor.fragment.as_ref().map(|fragment| {
                     (
@@ -897,7 +897,7 @@ impl PipelineCache {
                 };
 
                 let pipeline = device.create_mesh_pipeline(&descriptor);
-                timings.record(id, label, [spawned, started, locked, composed]); // superfargoth patch (own: pipeline compile timing)
+                timings.record(id, label, [spawned, started, locked, composed]); // openlands patch (own: pipeline compile timing)
                 Ok(Pipeline::MeshPipeline(pipeline))
             },
             self.synchronous_pipeline_compilation,
@@ -1104,7 +1104,7 @@ fn pipeline_error_context(cached_pipeline: &CachedPipeline) -> String {
     }
 }
 
-// superfargoth patch (own, W2a: front end outside the lock), pipeline-warmup.md W2 (bevyengine/bevy#26152).
+// openlands patch (own, W2a: front end outside the lock), pipeline-warmup.md W2 (bevyengine/bevy#26152).
 /// The shader modules of one pipeline's stages. The shader-cache lock is held only to look modules up
 /// (preparing [`bevy_shader::ShaderJob`]s for misses) and to store the results; WESL composition, naga
 /// and module creation run outside it, so pipelines compose in parallel and `extract_shaders` never
@@ -1182,7 +1182,7 @@ fn stage_modules(
     }
 }
 
-// superfargoth patch (own, W2b: compile pool), pipeline-warmup.md W2. Opt-in, process-wide: an app may
+// openlands patch (own, W2b: compile pool), pipeline-warmup.md W2. Opt-in, process-wide: an app may
 // install a wider pool for pipeline creation (`install_pipeline_compile_pool`) and switch new pipeline
 // tasks onto it while nothing is on screen (`set_pipeline_compile_boost`: a fade or loading hold), so a
 // burst of driver compiles uses every core instead of the 4 async-compute threads; while not boosted
@@ -1224,7 +1224,7 @@ fn spawn_pipeline_task(
         _ => bevy_tasks::AsyncComputeTaskPool::get().spawn(task),
     }
 }
-// end superfargoth patch (own, W2a/W2b)
+// end openlands patch (own, W2a/W2b)
 
 #[cfg(all(
     not(target_arch = "wasm32"),
@@ -1236,7 +1236,7 @@ fn create_pipeline_task(
     sync: bool,
 ) -> CachedPipelineState {
     if !sync {
-        return CachedPipelineState::Creating(spawn_pipeline_task(task)); // superfargoth patch (own, W2b: compile pool)
+        return CachedPipelineState::Creating(spawn_pipeline_task(task)); // openlands patch (own, W2b: compile pool)
     }
 
     match bevy_tasks::block_on(task) {

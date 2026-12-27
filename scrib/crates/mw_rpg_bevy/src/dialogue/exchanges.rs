@@ -1,5 +1,5 @@
 //! Exchanges between two NPCs, Morrowind host (DQ-45c; dialogue-exchanges.md "The runner",
-//! "Overhearing", "Presentation"). The RPG host runs `sf_rpg::exchange` beside the barks, on the
+//! "Overhearing", "Presentation"). The RPG host runs `ol_rpg::exchange` beside the barks, on the
 //! same [`BarkQueue`] (each line holds its speaker there), [`DialogueMemory`] and
 //! [`DialogueTick`]:
 //!
@@ -27,19 +27,19 @@ use bevy_time::{Fixed, Time};
 use bevy_transform::components::GlobalTransform;
 use mw_game_core::player::PlayerBody;
 use mw_rpg::{MwFacts, MwRuleDialogue};
-use sf_character_bevy::{Character, CharacterPlacement};
-use sf_controller::{GroundProbe, ProbeQuery};
-use sf_coords::WorldPos;
-use sf_physics_bevy::Physics;
-use sf_records::RecordId;
-use sf_rpg::barks::{BarkBudget, BarkHost, BarkQueue};
-use sf_rpg::exchange::{ChatCue, ExchangeHost, ExchangeLine, ExchangeRunner, ExchangeTick, LineTiming};
-use sf_rpg::rules::{DialogueEffect, DialogueMemory, DialogueTick, LineRef};
-use sf_rpg::{ActorKey, ConversationCtx, PlayerId};
-use sf_tunables_bevy::sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_ui_bevy::Subtitles;
-use sf_ui_screens::talk_host::{self, ExchangeSettings};
-use sf_world_bevy::WorldPosOf;
+use ol_character_bevy::{Character, CharacterPlacement};
+use ol_controller::{GroundProbe, ProbeQuery};
+use ol_coords::WorldPos;
+use ol_physics_bevy::Physics;
+use ol_records::RecordId;
+use ol_rpg::barks::{BarkBudget, BarkHost, BarkQueue};
+use ol_rpg::exchange::{ChatCue, ExchangeHost, ExchangeLine, ExchangeRunner, ExchangeTick, LineTiming};
+use ol_rpg::rules::{DialogueEffect, DialogueMemory, DialogueTick, LineRef};
+use ol_rpg::{ActorKey, ConversationCtx, PlayerId};
+use ol_tunables_bevy::ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_ui_bevy::Subtitles;
+use ol_ui_screens::talk_host::{self, ExchangeSettings};
+use ol_world_bevy::WorldPosOf;
 use smallvec::SmallVec;
 
 use super::barks::{BarkWorld, Host, fixed_hz, run_barks};
@@ -84,7 +84,7 @@ pub(crate) fn add(app: &mut App) {
 }
 
 fn bind_settings(app: &mut App) {
-    use sf_tunables_bevy::TunablesAppExt;
+    use ol_tunables_bevy::TunablesAppExt;
     talk_host::bind_exchanges(app);
     app.insert_resource(EarHeight(EAR_HEIGHT_M.default_value()));
     let _ = app.add_tunable(&EAR_HEIGHT_M).bind_resource(|s: &mut EarHeight, v| s.0 = v);
@@ -193,7 +193,7 @@ impl Rpg {
         let ctx = ConversationCtx { player, speaker: line.speaker, speaker_base: actor.facts.id.clone(), choice: None };
         let v = View { c: &self.content, s: &self.state, g: &self.script_locals, sheets };
         let text = MwRuleDialogue::new(&self.content.dialogue, &v).expand(&ctx, text);
-        Some(sf_rpg_ui::fill(&self.words.subtitle, &[("name", &actor.facts.name), ("text", &text)]))
+        Some(ol_rpg_ui::fill(&self.words.subtitle, &[("name", &actor.facts.name), ("text", &text)]))
     }
 
     /// `text` with the macros expanded for `player` alone, nobody speaking (a book's page, a script's message): `%Name`,

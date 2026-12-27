@@ -1,10 +1,10 @@
-//! A level object's interaction hook (`sf_level::Object::interact`): an object that names a data def
+//! A level object's interaction hook (`ol_level::Object::interact`): an object that names a data def
 //! (`sf.interact.def`) puts that def's slots in the interaction index at the object's footprint frame (its `at`,
 //! turned by its `yaw`), as a cell load indexes furniture. This is how a level places an authored spot that no
 //! record binds. The def is looked up as the data layers resolve a record whose id is the def's own
 //! (`InteractionData::resolve`), and indexed again after every data rebuild (a dev build's live reload).
 //!
-//! With the world gone the index is emptied by the host ([`sf_interaction_bevy::forget_world`]); [`leave`] keeps the points
+//! With the world gone the index is emptied by the host ([`ol_interaction_bevy::forget_world`]); [`leave`] keeps the points
 //! out of it until the next world ([`enter`]), which gets them anew. A save
 //! loaded in place unloads and indexes them again in one step ([`reload`]), so what it kept of them applies.
 //!
@@ -16,12 +16,12 @@ use std::sync::Arc;
 use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
 use log::{info, warn};
-use sf_interaction_bevy::sf_interaction::data::ObjectFacts;
-use sf_interaction_bevy::sf_interaction::{Frame, TagId};
-use sf_interaction_bevy::{IndexChange, InteractionData, Resolved};
-use sf_level::Level;
-use sf_records::RecordId;
-use sf_world::PlacementId;
+use ol_interaction_bevy::ol_interaction::data::ObjectFacts;
+use ol_interaction_bevy::ol_interaction::{Frame, TagId};
+use ol_interaction_bevy::{IndexChange, InteractionData, Resolved};
+use ol_level::Level;
+use ol_records::RecordId;
+use ol_world::PlacementId;
 
 /// One hook object: its placement id in the index, its frame and the def it names.
 #[derive(Clone, Debug, PartialEq)]
@@ -134,10 +134,10 @@ pub fn reload(world: &mut World) {
 
 #[cfg(test)]
 mod tests {
-    use sf_interaction_bevy::InteractionDataChanged;
-    use sf_interaction_bevy::rebuild_interaction_data;
-    use sf_interaction_bevy::sf_interaction::data::{DefData, VerbData, VerbEntry, Vocabulary, register_kinds};
-    use sf_records::RecordDb;
+    use ol_interaction_bevy::InteractionDataChanged;
+    use ol_interaction_bevy::rebuild_interaction_data;
+    use ol_interaction_bevy::ol_interaction::data::{DefData, VerbData, VerbEntry, Vocabulary, register_kinds};
+    use ol_records::RecordDb;
 
     use super::*;
 

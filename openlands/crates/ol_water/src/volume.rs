@@ -11,9 +11,9 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use glam::{DVec2, DVec3, Quat, Vec3};
-use sf_coords::WorldPos;
-use sf_records::RecordId;
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_coords::WorldPos;
+use ol_records::RecordId;
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 use crate::query::{Aabb2, Bvh, DrySpaces};
 

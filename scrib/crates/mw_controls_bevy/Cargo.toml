@@ -10,7 +10,7 @@ publish = false
 doctest = false
 
 [dependencies]
-# Sub-crates, as the framework's plugin crates take them (superfargoth ARCHITECTURE §8b rule 6).
+# Sub-crates, as the framework's plugin crates take them (openlands ARCHITECTURE §8b rule 6).
 bevy_app = { workspace = true, features = ["std"] }
 bevy_camera_controller = { workspace = true, features = ["free_camera"] }
 bevy_ecs = { workspace = true, features = ["std"] }
@@ -20,14 +20,14 @@ bevy_log.workspace = true
 bevy_ui.workspace = true
 mw_boot_bevy.workspace = true
 mw_game_core.workspace = true
-sf_mods.workspace = true
+ol_mods.workspace = true
 # The use keys and the list of verbs, from the keymap to a fixed tick's input.
-sf_player_bevy.workspace = true
-sf_records.workspace = true
-sf_ui.workspace = true
-sf_ui_bevy.workspace = true
-sf_ui_screens.workspace = true
-# The builtin mod's English strings (`bevyrrowind/base/l10n/en/bevyrrowind.ftl`), read at run time.
+ol_player_bevy.workspace = true
+ol_records.workspace = true
+ol_ui.workspace = true
+ol_ui_bevy.workspace = true
+ol_ui_screens.workspace = true
+# The builtin mod's English strings (`scrib/base/l10n/en/scrib.ftl`), read at run time.
 mw_base.workspace = true
 workspace-hack.workspace = true
 

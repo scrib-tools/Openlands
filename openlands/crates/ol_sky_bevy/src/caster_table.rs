@@ -3,7 +3,7 @@
 
 use bevy_ecs::entity::{EntityHashMap, EntityHashSet};
 use bevy_ecs::prelude::Entity;
-use sf_sky::local_shadows::{mix, Casters, FaceInput, FACES};
+use ol_sky::local_shadows::{mix, Casters, FaceInput, FACES};
 
 /// Folded into a GPU instance batch's caster key.
 const BATCH_TAG: u64 = 0xBA7C; // tunables: const (format: hash tag)

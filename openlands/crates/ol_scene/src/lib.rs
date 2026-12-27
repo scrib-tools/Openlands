@@ -1,6 +1,6 @@
 //! Static scene core: the retained, GPU-driven static world's Bevy-free half.
 //!
-//! Spec: `superfargoth/docs/specs/static-scene.md` ("Crates": `sf_scene`).
+//! Spec: `openlands/docs/specs/static-scene.md` ("Crates": `ol_scene`).
 //!
 //! - [`table`]: the baked per-cell instance table ([`StaticCellTable`], §2), a versioned
 //!   little-endian binary format (v3) with a borrowing reader ([`StaticCellTableView`]) whose instance
@@ -30,8 +30,8 @@
 //!   the perspective pixel-error form, the orthographic cascade texel-density form), with the
 //!   quality presets.
 //!
-//! Space: `sf_coords` engine space (right-handed, Y up, metres). Table contents are relative to
-//! the cell origin, the centre of a `sf_coords` grid cell; [`cull`] works in any one f32 frame the
+//! Space: `ol_coords` engine space (right-handed, Y up, metres). Table contents are relative to
+//! the cell origin, the centre of a `ol_coords` grid cell; [`cull`] works in any one f32 frame the
 //! caller picks (camera-relative on the GPU), each cell placed by [`cell_offset`].
 
 pub mod alloc;
@@ -79,6 +79,6 @@ pub type PlacementId = u32;
 /// Where a cell's origin (the centre of grid cell `origin_cell`) sits in the cull frame whose
 /// origin is `frame`: add it to cell-relative positions. Exact at any distance before the f32
 /// narrowing, so an origin shift only changes this offset, never the table (§3 "Origin shifts").
-pub fn cell_offset(origin_cell: glam::IVec3, frame: sf_coords::WorldPos) -> glam::Vec3 {
-    frame.delta_f32(sf_coords::WorldPos::new(origin_cell, glam::Vec3::ZERO))
+pub fn cell_offset(origin_cell: glam::IVec3, frame: ol_coords::WorldPos) -> glam::Vec3 {
+    frame.delta_f32(ol_coords::WorldPos::new(origin_cell, glam::Vec3::ZERO))
 }

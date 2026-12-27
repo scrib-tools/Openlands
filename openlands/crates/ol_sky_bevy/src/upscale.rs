@@ -1,7 +1,7 @@
 //! Temporal resolve on the raster path ([`UpscalingSetting`] →
 //! [`ActiveUpscaling`]): Bevy's TAA at native resolution, or DLSS Super
 //! Resolution (cargo feature `dlss`, NVIDIA RTX), which falls back to TAA
-//! where it isn't available, or FSR 3.1 (`sf_upscale_bevy`, every GPU) where
+//! where it isn't available, or FSR 3.1 (`ol_upscale_bevy`, every GPU) where
 //! [`UpscalerChoice`] lets it. `Upscaling::Off` keeps MSAA (the Low preset).
 //! On the ray-traced path DLSS Ray Reconstruction (`path.rs`) denoises and
 //! upscales instead, at the same quality.
@@ -25,8 +25,8 @@ use bevy_render::camera::{MipBias, TemporalJitter};
 use bevy_render::view::Msaa;
 
 use crate::{ActiveRenderPath, RenderPathCamera, SkySystems};
-use sf_sky::{RenderPath, Upscaler, Upscalers, Upscaling};
-use sf_upscale_bevy::{FsrSupport, FsrUpscaling, FsrUpscalingPlugin};
+use ol_sky::{RenderPath, Upscaler, Upscalers, Upscaling};
+use ol_upscale_bevy::{FsrSupport, FsrUpscaling, FsrUpscalingPlugin};
 
 /// The upscaling the player asked for (a graphics setting; change it at
 /// runtime to switch).
@@ -169,7 +169,7 @@ pub(crate) fn finish(app: &mut App) {
         let reason = if dlss_wgpu::plugin_available() {
             "on this GPU or driver"
         } else {
-            "(DLSS plugin package missing: `dlss/` next to the executable or $SF_DLSS_PLUGIN_DIR)"
+            "(DLSS plugin package missing: `dlss/` next to the executable or $OL_DLSS_PLUGIN_DIR)"
         };
         #[cfg(not(feature = "dlss"))]
         let reason = "in this build (no `dlss` feature)";
@@ -303,7 +303,7 @@ pub(crate) mod dlss {
     use bevy_ecs::prelude::*;
     use bevy_render::view::Msaa;
 
-    use sf_sky::{UpscaleQuality, Upscaling};
+    use ol_sky::{UpscaleQuality, Upscaling};
 
     /// A camera's DLSS components (query data).
     pub(crate) type State = (
@@ -394,7 +394,7 @@ mod tests {
     /// A camera with a picture of 2560x1440, on a machine without DLSS where FSR runs.
     fn fsr_app(upscaler: Upscaler) -> (App, Entity) {
         use bevy_camera::{ComputedCameraValues, RenderTargetInfo};
-        let mut app = app(Upscaling::Dlss(sf_sky::UpscaleQuality::Quality));
+        let mut app = app(Upscaling::Dlss(ol_sky::UpscaleQuality::Quality));
         app.insert_resource(UpscalerChoice(upscaler)).insert_resource(UpscalingSupport { fsr: true, ..Default::default() });
         let target_info = Some(RenderTargetInfo { physical_size: bevy_math::UVec2::new(2560, 1440), scale_factor: 1.0 });
         let camera = Camera { computed: ComputedCameraValues { target_info, ..Default::default() }, ..Default::default() };
@@ -418,7 +418,7 @@ mod tests {
         assert_eq!(fsr(&app), Some(FsrUpscaling::new(1.5, 0.0)));
         assert_eq!(app.world().get::<Msaa>(camera), Some(&Msaa::Off));
         assert_eq!(app.world().resource::<ActiveUpscaling>().0.label(), "fsr quality");
-        app.insert_resource(UpscalingSetting(Upscaling::Dlss(sf_sky::UpscaleQuality::Auto)))
+        app.insert_resource(UpscalingSetting(Upscaling::Dlss(ol_sky::UpscaleQuality::Auto)))
             .insert_resource(FsrSharpness(0.5))
             .insert_resource(TemporalHistory { reset: true });
         app.update();
@@ -446,7 +446,7 @@ mod tests {
     #[cfg(not(feature = "dlss"))]
     #[test]
     fn without_dlss_upscaling_falls_back_to_taa() {
-        let mut app = app(Upscaling::Dlss(sf_sky::UpscaleQuality::Quality));
+        let mut app = app(Upscaling::Dlss(ol_sky::UpscaleQuality::Quality));
         app.update();
         assert_eq!(app.world().resource::<ActiveUpscaling>().0, Upscaling::Taa);
     }
@@ -462,7 +462,7 @@ mod tests {
     #[test]
     fn a_change_of_network_reaches_the_camera() {
         use bevy_anti_alias::dlss::{Dlss, DlssSuperResolutionFeature};
-        let mut app = app(Upscaling::Dlss(sf_sky::UpscaleQuality::Performance));
+        let mut app = app(Upscaling::Dlss(ol_sky::UpscaleQuality::Performance));
         app.insert_resource(UpscalingSupport { dlss_super_resolution: true, ..Default::default() });
         let cam = app.world_mut().spawn((RenderPathCamera, Msaa::Off)).id();
         app.update();

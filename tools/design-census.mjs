@@ -14,7 +14,7 @@
 //                     `// spec: <path>` on its line or above it, at either of the two
 //   level <name>      `levels/<name>.ron`: `spec: "<path>"` in its entry of scenes.ron, or `// spec: <path>` in the file
 //   crate <name>      a comment `// spec: <path>` (`//!` too) at the top of its lib.rs or main.rs, else the first spec's path there
-// The path is superfargoth/docs/specs/.. or bevyrrowind/docs/specs/.., or docs/specs/.. for the part the file is in; no archive.
+// The path is openlands/docs/specs/.. or scrib/docs/specs/.., or docs/specs/.. for the part the file is in; no archive.
 // Not a feature (moved code, a repair, a tool, a test): `spec: none (<reason>)` in the same place; each run lists them.
 //
 // What the spec must hold, each under a heading of its own or a shared one ("Reuse check and industry comparison"):
@@ -27,9 +27,9 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ROOTS = ["superfargoth/crates", "bevyrrowind/crates", "bevyrrowind/apps"];
-const LEVEL_ROOTS = ["bevyrrowind/base", "superfargoth/crates/sf_sample/base"];
-const SCENES = "bevyrrowind/base/scenes.ron";
+const ROOTS = ["openlands/crates", "scrib/crates", "scrib/apps"];
+const LEVEL_ROOTS = ["scrib/base", "openlands/crates/ol_sample/base"];
+const SCENES = "scrib/base/scenes.ron";
 const SKIP_DIR = new Set(["target", "tests", "examples", "benches"]);
 const TEST_FILE = /(^|\/)(tests?|tests?_[^/]*|[^/]*_tests?)(\.rs$|\/)/;
 const BASELINE = "tools/design-baseline.json";
@@ -37,11 +37,11 @@ const MIN_SOURCES = 3, MIN_TEXT = 80, MIN_QUOTE = 8, MIN_REASON = 15; // charact
 
 const COMMENT = /^\s*\/\/[/!]?\s*spec:\s*(.+?)\s*$/i;
 const TRAILING = /\/\/\s*spec:\s*(.+?)\s*$/i;
-const IN_TEXT = /^\s*\/\/.*?\b((?:superfargoth\/|bevyrrowind\/)?docs\/specs\/[\w./-]+\.md)/; // a crate's header: "Kites (`..`)."
+const IN_TEXT = /^\s*\/\/.*?\b((?:openlands\/|scrib\/)?docs\/specs\/[\w./-]+\.md)/; // a crate's header: "Kites (`..`)."
 const SWITCH = /\bFeatureSwitch::(?:new|choice)\(\s*&\s*([\w:]+)/g;
 const ENABLED = /\bdef!\(\s*bool\s+"([^"]+\.enabled)"/g;
 const ANY_DEF = /\b(\w+)\s*:\s*(?:\w+::)*Def<[^;=]*>\s*=\s*(?:\w+::)*def!\(\s*\w+\s+"([^"]+)"/g;
-const SPEC_PATH = /^(?:superfargoth|bevyrrowind)\/docs\/specs\/(?!(?:.*\/)?archive\/)[\w./-]+\.md$/;
+const SPEC_PATH = /^(?:openlands|scrib)\/docs\/specs\/(?!(?:.*\/)?archive\/)[\w./-]+\.md$/;
 
 // ---- What names a spec -----------------------------------------------------------------------------------------
 
@@ -163,7 +163,7 @@ function analyse({ sources = [], levels = [], scenes = "", files = {}, exists = 
     }
     const own = spec.split(/[\s#]/)[0].replace(/[.,;:)]+$/, "");
     const path = own.startsWith("docs/specs/") ? `${r.file.split("/")[0]}/${own}` : own;
-    if (!seen.has(path)) seen.set(path, !SPEC_PATH.test(path) ? ["is not a file of superfargoth/docs/specs/ or bevyrrowind/docs/specs/"] : !exists(path) ? ["does not exist"] : lacks(read(path), exists));
+    if (!seen.has(path)) seen.set(path, !SPEC_PATH.test(path) ? ["is not a file of openlands/docs/specs/ or scrib/docs/specs/"] : !exists(path) ? ["does not exist"] : lacks(read(path), exists));
     if (seen.get(path).length) missing.push({ ...r, why: `${path}: ${seen.get(path).join("; ")}` });
   }
   const order = (a, b) => (a.key < b.key ? -1 : 1);
@@ -173,7 +173,7 @@ function analyse({ sources = [], levels = [], scenes = "", files = {}, exists = 
 // ---- Self-test -------------------------------------------------------------------------------------------------
 
 function selfTest() {
-  const P = "superfargoth/docs/specs/kite.md";
+  const P = "openlands/docs/specs/kite.md";
   const industry = "## Industry comparison\nhttps://a.example/x, [b](https://b.example/y) and `src/kite.cpp:12`.\n";
   const reuse = `## Reuse check (2026-12-25)\n${"Bevy has no kites; the crate is abandoned. ".repeat(3)}\n`;
   const owner = '## Owner\n2026-12-25: "kites over every town".\n';
@@ -197,11 +197,11 @@ function selfTest() {
     ["test code and comments", run(at(`// ${def}\n#[cfg(test)]\nmod tests {\n ${def}\n}`)), []],
     ["a reason", run(at(`// spec: none (moved out of the rope crate)\n${def}`)), []],
     ["no reason", run(at(`// spec: none\n${def}`)), K],
-    ["a file that is not there", run(at(`// spec: superfargoth/docs/specs/rope.md\n${def}`)), K],
-    ["named from its part", run(at("//! Kites. Text.\n//! Spec: docs/specs/kite.md.\nmod a;", "superfargoth/crates/kite/src/lib.rs")), []],
+    ["a file that is not there", run(at(`// spec: openlands/docs/specs/rope.md\n${def}`)), K],
+    ["named from its part", run(at("//! Kites. Text.\n//! Spec: docs/specs/kite.md.\nmod a;", "openlands/crates/kite/src/lib.rs")), []],
     ["a def in another crate", run([...at('pub const M: Def<bool> = def!(bool "kite.tail" = true);'), ...at("const S: FeatureSwitch = FeatureSwitch::new(&policy::M);", "k/rope/src/b.rs")]), ["switch kite.tail"]],
     ["a brief is no spec", run(at(`// spec: docs/briefs/kite.md\n${def}`)), K],
-    ["an archived spec", run(at(`// spec: superfargoth/docs/specs/archive/kite.md\n${def}`)), K],
+    ["an archived spec", run(at(`// spec: openlands/docs/specs/archive/kite.md\n${def}`)), K],
     ["a crate", run(at("//! Kites.\nmod a;", "k/kite/src/lib.rs")), ["crate kite"]],
     ["a crate with a spec", run(at(`//! Kites.\n//! Spec: \`${P}\`\nmod a;`, "k/kite/src/lib.rs")), []],
     ["in a sentence", run(at(`//! Kites (spec \`${P}\`, slice 1): many.\nmod a;`, "k/kite/src/lib.rs")), []],

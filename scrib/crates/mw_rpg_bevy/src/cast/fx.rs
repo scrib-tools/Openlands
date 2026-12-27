@@ -1,4 +1,4 @@
-//! The particles of a spell (superfargoth `docs/specs/particles.md` "Who asks"): a cast at the hand, a trail behind the bolt, a burst
+//! The particles of a spell (openlands `docs/specs/particles.md` "Who asks"): a cast at the hand, a trail behind the bolt, a burst
 //! where it strikes, a hit on whoever the spell takes hold of. Which effect: the `sf.fx.spell` record of the magic effect
 //! (`base/records/spell_fx.ron`), read from the live records at every request; the tint is the magic effect's colour. The first
 //! entry speaks for the cast, the trail and the burst, as it does for the cast's sound and the bolt's model.
@@ -12,7 +12,7 @@
 //!   What strikes a whole shape at once ([`fields`]) bursts all through it.
 //! - **Hit**: at the middle of the body, once per effect and tick, for what was cast ([`is_cast`]): no potion, no ability.
 //!
-//! Presentation only: it asks (`sf_fx::FxRequest`) and nothing reads it back. It asks while `fx.spells.enabled` is on
+//! Presentation only: it asks (`ol_fx::FxRequest`) and nothing reads it back. It asks while `fx.spells.enabled` is on
 //! (off in the game), drawn while `fx.enabled` is too.
 
 use std::collections::BTreeSet;
@@ -28,24 +28,24 @@ use mw_game_core::player::PlayerBody;
 use mw_player_bevy::avatar::PlayerFeed;
 use mw_player_bevy::grip::{HAND_R, hand_joint};
 use mw_walkers_bevy::walkers::ActorSpace;
-use sf_action_bevy::{ActionBody, ActionCharacter};
-use sf_anim_bevy::{Animator, SkeletonBinding};
-use sf_combat::field::balls;
-use sf_combat::projectile::End;
-use sf_combat_bevy::CombatSystems;
-use sf_combat_bevy::projectile::{FieldStruck, ProjectileEnded};
-use sf_controller::forward;
-use sf_controller_bevy::Mover;
-use sf_coords::WorldPos;
-use sf_effects_bevy::sf_effects::{CastFailReason, EffectEntry, EffectEvent, EffectKey, SourceClass};
-use sf_effects_bevy::{EffectIndex, EffectMessage, SourceTableRes};
-use sf_fx::{FX_SPELLS, FxPlace, FxRequest, PlayFx, SpellFx, SpellPart};
-use sf_records::RecordId;
-use sf_shots_bevy::look::{FlightLook, NewLooks};
-use sf_stats_bevy::sf_stats::StatOwner;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::rest::when;
-use sf_world_bevy::{ActiveWorldspace, WorldPosOf};
+use ol_action_bevy::{ActionBody, ActionCharacter};
+use ol_anim_bevy::{Animator, SkeletonBinding};
+use ol_combat::field::balls;
+use ol_combat::projectile::End;
+use ol_combat_bevy::CombatSystems;
+use ol_combat_bevy::projectile::{FieldStruck, ProjectileEnded};
+use ol_controller::forward;
+use ol_controller_bevy::Mover;
+use ol_coords::WorldPos;
+use ol_effects_bevy::ol_effects::{CastFailReason, EffectEntry, EffectEvent, EffectKey, SourceClass};
+use ol_effects_bevy::{EffectIndex, EffectMessage, SourceTableRes};
+use ol_fx::{FX_SPELLS, FxPlace, FxRequest, PlayFx, SpellFx, SpellPart};
+use ol_records::RecordId;
+use ol_shots_bevy::look::{FlightLook, NewLooks};
+use ol_stats_bevy::ol_stats::StatOwner;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::rest::when;
+use ol_world_bevy::{ActiveWorldspace, WorldPosOf};
 
 use super::bolt_look::{BoltLook, NO_COLOUR, colour};
 use super::bolts::{BoltSettings, BoltsInFlight, land, land_fields};

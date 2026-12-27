@@ -7,15 +7,15 @@
 //! one place that writes the [`Animator`] for it.
 
 use bevy_ecs::prelude::*;
-use sf_anim_bevy::Animator;
-use sf_anim_graph::join::JoinSpec;
-use sf_anim_graph::slot::LOOP_FOREVER;
-use sf_anim_graph::{MontageClip, MontageId, SlotId, SlotRequest};
-use sf_ai_bevy::AiActor;
-use sf_controller_bevy::Mover;
-use sf_interaction_bevy::mannerism::MannerismSettings;
-use sf_interaction_bevy::sf_interaction::data::ClipSettle;
-use sf_interaction_bevy::sf_interaction::mannerism::Person as Habits;
+use ol_anim_bevy::Animator;
+use ol_anim_graph::join::JoinSpec;
+use ol_anim_graph::slot::LOOP_FOREVER;
+use ol_anim_graph::{MontageClip, MontageId, SlotId, SlotRequest};
+use ol_ai_bevy::AiActor;
+use ol_controller_bevy::Mover;
+use ol_interaction_bevy::mannerism::MannerismSettings;
+use ol_interaction_bevy::ol_interaction::data::ClipSettle;
+use ol_interaction_bevy::ol_interaction::mannerism::Person as Habits;
 
 use crate::activity::WalkerActivity;
 use crate::names::slots;

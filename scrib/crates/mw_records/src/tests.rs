@@ -1,6 +1,6 @@
 use super::*;
 
-use sf_vfs::MemSource;
+use ol_vfs::MemSource;
 use tes3::esp::{CellFlags, DialogueInfo, Header, Landscape, Npc, ObjectFlags, Reference, Static};
 
 fn header(file_type: FileType, masters: &[&str]) -> TES3Object {

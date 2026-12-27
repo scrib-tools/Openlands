@@ -1,5 +1,5 @@
 // Texture pack profiles: the conventions Morrowind texture packs follow, as data
-// (textures-adapter.md §7; type: `sf_texture::profile::PackProfile`). The bake converts each
+// (textures-adapter.md §7; type: `ol_texture::profile::PackProfile`). The bake converts each
 // pack's files to the canonical layout (Bevy StandardMaterial: +Y normals, glTF ORM, depth =
 // 1 - height). A layout lists, for each canonical channel of the role, the shipped channel it
 // comes from. Suffix order is lookup order: `_nh` before `_n` (OpenMW's order).

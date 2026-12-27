@@ -1,9 +1,9 @@
 //! NPC free time's keys from the game's weather and clock (slice `AI27d3`,
-//! `superfargoth/docs/specs/ai-freetime.md` section 1): who shelters and where, at load; the storm,
+//! `openlands/docs/specs/ai-freetime.md` section 1): who shelters and where, at load; the storm,
 //! rain and night keys every fixed tick.
 //!
 //! - **At load** ([`add`], with the walkers): `mw_ai::AmbientIndex::build` over the record db gives
-//!   the shelterers and the public interiors; `sf_ai_bevy::AiAmbient` gets
+//!   the shelterers and the public interiors; `ol_ai_bevy::AiAmbient` gets
 //!   `MorrowindAmbientRules` with the held torches' night ([`night_edges`] of the app's
 //!   `mw_actors_bevy::held::HeldDayCycle`, [`day_cycle`] of `Morrowind.ini` `[Weather]`: dusk 19, dawn 6
 //!   in vanilla, `mw_actors::held::exterior_dark`; BG-83), so lamps and torches light at
@@ -42,20 +42,20 @@ use mw_ai::{AmbientIndex, LampRoundsData, MorrowindAmbientRules};
 use mw_boot_bevy::hot_reload::{DataChanged, LiveRecords, RecordsChanged};
 use mw_walkers_bevy::ambient::AmbientShelters;
 use mw_walkers_bevy::mannerism::Falling;
-use sf_people_bevy::performer::HostSystems;
+use ol_people_bevy::performer::HostSystems;
 use mw_walkers_bevy::lamp_round::LAMPS_DARK_BY_DAY;
-use sf_tunables_bevy::{Id, Tunables, TunablesAppExt, tunable_changed};
+use ol_tunables_bevy::{Id, Tunables, TunablesAppExt, tunable_changed};
 use mw_rpg_bevy::dialogue::Rpg;
 use mw_weather::WeatherType;
-use sf_rpg::rules::Outside;
-use sf_ai::{AmbientInput, NightEdges};
-use sf_ai_bevy::{AiAmbient, AiAmbientSettings, AiAmbientSystems};
-use sf_calendar::{Calendar, CalendarView};
-use sf_records::RecordDb;
-use sf_vfs::{Vfs, VfsPath};
-use sf_sky_bevy::{GameClock, GameInstant};
-use sf_weather_bevy::sf_weather::{ClimateIx, PRECIP, PresetIx, WeatherBook, WeatherState};
-use sf_weather_bevy::{CurrentWeather, WeatherRecords, WeatherSite, WorldWeather, WorldWeatherMap};
+use ol_rpg::rules::Outside;
+use ol_ai::{AmbientInput, NightEdges};
+use ol_ai_bevy::{AiAmbient, AiAmbientSettings, AiAmbientSystems};
+use ol_calendar::{Calendar, CalendarView};
+use ol_records::RecordDb;
+use ol_vfs::{Vfs, VfsPath};
+use ol_sky_bevy::{GameClock, GameInstant};
+use ol_weather_bevy::ol_weather::{ClimateIx, PRECIP, PresetIx, WeatherBook, WeatherState};
+use ol_weather_bevy::{CurrentWeather, WeatherRecords, WeatherSite, WorldWeather, WorldWeatherMap};
 
 /// The presets whose share is the storm strength.
 pub const STORM: [WeatherType; 3] = [WeatherType::Ashstorm, WeatherType::Blight, WeatherType::Blizzard];
@@ -195,11 +195,11 @@ pub fn read_falling(current: Option<Res<CurrentWeather>>, records: Option<Res<We
 /// and rebuild them (the AI lab, `level::ai_lab`, AIL-2b1).
 #[derive(Resource, Clone, Debug)]
 pub struct AmbientBuild {
-    pub shelterers: std::collections::BTreeSet<sf_ai::ActorKey>,
+    pub shelterers: std::collections::BTreeSet<ol_ai::ActorKey>,
     /// Lamplighter and its lamps, one per town round of the lamp rounds file (rebuilt on a reload).
-    pub rounds: Vec<(sf_ai::ActorKey, Vec<sf_world::PlacementId>)>,
+    pub rounds: Vec<(ol_ai::ActorKey, Vec<ol_world::PlacementId>)>,
     /// Rounds placed outside the record db's cells (the AI lab's), kept by a reload.
-    pub placed_rounds: Vec<(sf_ai::ActorKey, Vec<sf_world::PlacementId>)>,
+    pub placed_rounds: Vec<(ol_ai::ActorKey, Vec<ol_world::PlacementId>)>,
     pub cal: CalendarView,
     /// Street lamps dark by day (`mw.rules.ai.lamps_dark_by_day`, `AI27g`).
     pub dark_by_day: bool,
@@ -223,8 +223,8 @@ impl AmbientBuild {
 ///
 /// # Errors
 /// Neither validates.
-pub fn ai_calendar(db: &RecordDb) -> Result<CalendarView, sf_calendar::CalendarError> {
-    CalendarView::new(&sf_calendar::main_calendar(db)).or_else(|_| CalendarView::new(&Calendar::default()))
+pub fn ai_calendar(db: &RecordDb) -> Result<CalendarView, ol_calendar::CalendarError> {
+    CalendarView::new(&ol_calendar::main_calendar(db)).or_else(|_| CalendarView::new(&Calendar::default()))
 }
 
 /// The last lamp rounds file that parsed (module docs, "Live reload").
@@ -253,7 +253,7 @@ pub fn lamp_rounds_data(vfs: Option<&Vfs>) -> Result<LampRoundsData, String> {
 }
 
 /// The towns' rounds of `data` over `db`, one log line per round and a warning per town refused.
-pub fn town_rounds(data: &LampRoundsData, db: &RecordDb) -> Vec<(sf_ai::ActorKey, Vec<sf_world::PlacementId>)> {
+pub fn town_rounds(data: &LampRoundsData, db: &RecordDb) -> Vec<(ol_ai::ActorKey, Vec<ol_world::PlacementId>)> {
     let rounds = data.resolve(db);
     for round in &rounds.rounds {
         info!("ai ambient: {} lamp round, {} lamps", round.town, round.lamps.len());

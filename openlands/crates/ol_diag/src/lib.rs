@@ -20,7 +20,7 @@
 //!
 //! - [`crash`]: the report of a run that died, and the marker that tells the next start.
 //!
-//! The Bevy glue lives in `sf_diag_bevy`.
+//! The Bevy glue lives in `ol_diag_bevy`.
 
 pub mod ab;
 mod counters;

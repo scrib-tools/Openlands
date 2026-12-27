@@ -14,10 +14,10 @@ use std::f32::consts::LN_2;
 
 use glam::{Quat, Vec2, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_anim::ik::rotate_joint;
-use sf_anim::spring::damper;
-use sf_anim::{LocalPose, ModelPose};
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
+use ol_anim::ik::rotate_joint;
+use ol_anim::spring::damper;
+use ol_anim::{LocalPose, ModelPose};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
 
 use crate::compiled::Op;
 use crate::procedural::{ProceduralCx, ROOT, Spring, countered, gate_value, horizontal, legs_physics, reach, shift_probes, solve_leg, translate_joint};

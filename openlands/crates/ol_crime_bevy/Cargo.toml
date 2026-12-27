@@ -1,6 +1,6 @@
 [package]
-name = "sf_crime_bevy"
-description = "Bevy shell for sf_crime (crime.md): the stealth tunables and AiDetectionRules, and the crime host: lock and trap state, the activation gate, lock requests, takes into the stolen ledgers and filed offences; saves follow in LW7"
+name = "ol_crime_bevy"
+description = "Bevy shell for ol_crime (crime.md): the stealth tunables and AiDetectionRules, and the crime host: lock and trap state, the activation gate, lock requests, takes into the stolen ledgers and filed offences; saves follow in LW7"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -16,24 +16,24 @@ bevy_ecs = { workspace = true, features = ["std"] }
 # `Time<Fixed>`: the report timeout in fixed ticks.
 bevy_time = { workspace = true, features = ["std"] }
 # `AiDetectionRules`: the resource sight asks for concealment (crime.md decision 6).
-sf_ai.workspace = true
-sf_ai_bevy.workspace = true
+ol_ai.workspace = true
+ol_ai_bevy.workspace = true
 # `Mover`, `Dormant`: the guards that walk up (`pursuit.rs`).
-sf_controller_bevy.workspace = true
-sf_coords.workspace = true
-sf_crime.workspace = true
-sf_ids.workspace = true
+ol_controller_bevy.workspace = true
+ol_coords.workspace = true
+ol_crime.workspace = true
+ol_ids.workspace = true
 # The activation gate seam (`PendingUses`, `ActivationSystems::Gates`), `Bashed`, state tags, the tick.
-sf_interaction.workspace = true
-sf_interaction_bevy.workspace = true
-sf_records.workspace = true
+ol_interaction.workspace = true
+ol_interaction_bevy.workspace = true
+ol_records.workspace = true
 # `Holder`, `TradeLine` (takes, the stolen-goods veto).
-sf_rpg.workspace = true
+ol_rpg.workspace = true
 # `Handle`: the activating actor.
-sf_script_bevy.workspace = true
-sf_tunables.workspace = true
-sf_tunables_bevy.workspace = true
-sf_world.workspace = true
+ol_script_bevy.workspace = true
+ol_tunables.workspace = true
+ol_tunables_bevy.workspace = true
+ol_world.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]

@@ -33,11 +33,11 @@ use bevy_mesh::Mesh3d;
 use bevy_pbr::{MeshMaterial3d, SurfaceGrowthReceiver, TerrainBlendReceiver};
 use bevy_platform::time::Instant;
 use bevy_transform::components::Transform;
-use sf_diag_bevy::DiagCounters;
-use sf_model::{LodRange, LodScreen};
-use sf_model_bevy::{NoRayTracing, RayTracingMesh};
-use sf_vfs::VfsPath;
-use sf_world::{IndexedPlacement, PlacementClass, PlacementFlags, PlacementId, WorldspaceId};
+use ol_diag_bevy::DiagCounters;
+use ol_model::{LodRange, LodScreen};
+use ol_model_bevy::{NoRayTracing, RayTracingMesh};
+use ol_vfs::VfsPath;
+use ol_world::{IndexedPlacement, PlacementClass, PlacementFlags, PlacementId, WorldspaceId};
 
 use crate::precombine::bucket_ranges;
 use crate::spawn::{ModelTemplate, SpawnCx, chain_ranges, visibility_range};
@@ -180,7 +180,7 @@ impl LodChain {
     }
 
     /// Whether its parts blend into the ground under `rules`.
-    pub fn blends(&self, rules: &sf_world::terrain_blend::TerrainBlendRules) -> bool {
+    pub fn blends(&self, rules: &ol_world::terrain_blend::TerrainBlendRules) -> bool {
         self.blend.as_ref().is_some_and(|b| rules.blends(&b.model, b.height_m))
     }
 

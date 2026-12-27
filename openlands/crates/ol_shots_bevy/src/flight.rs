@@ -3,14 +3,14 @@
 //!
 //! - **Launch** ([`loose`]): the game says what leaves and takes the piece ([`ShotItems::shoot`](crate::ShotItems::shoot)). It leaves from
 //!   `combat.ranged.height_frac` of the body's height, on its axis, so no wall is ever between the shooter and the shot; at the
-//!   command's aim, else along its view ([`sf_combat::shot_direction`]). What it is worth is fixed here ([`Loosed::shot`]).
+//!   command's aim, else along its view ([`ol_combat::shot_direction`]). What it is worth is fixed here ([`Loosed::shot`]).
 //! - **Land** ([`land`], [`deliver`]): a body hit takes the shot on the next combat step. One that does not fight is marked
 //!   ([`StruckByShot`]) for the game to make it a fighter. One that is none after `combat.ranged.promote_wait_s` never felt it
 //!   (logged): a hit never lands long after its shot. Every other end drops the shot; what the world stopped may stay there
 //!   ([`crate::stick`]), and what a body took in it ([`crate::body`]).
 //! - **Whose body**: the one played here ([`PlayerInput`]) keeps nothing, for a thing on one of its joints would hang before the eye.
 //!   Another player's is a body like any other.
-//! - **Sound**: the game's, sent along with the launch; `sf_audio_bevy::flight` plays it.
+//! - **Sound**: the game's, sent along with the launch; `ol_audio_bevy::flight` plays it.
 //! - **Clear** (another place, a load): every flight ends, and with them what waits to land.
 
 use std::collections::BTreeMap;
@@ -20,18 +20,18 @@ use bevy_ecs::message::MessageCursor;
 use bevy_ecs::prelude::*;
 use bevy_log::{info, warn};
 use bevy_math::Vec3;
-use sf_action::ClockTime;
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionSystems, PlayerInput};
-use sf_audio_bevy::flight::FlightSound;
-use sf_audio_bevy::sf_audio::FlightSounds;
-use sf_combat::Shot;
-use sf_combat::projectile::{End, Launch, ProjectileSpec};
-use sf_combat_bevy::projectile::{ClearProjectiles, LaunchProjectile, ProjectileEnded, ProjectileTokens, Projectiles, StruckByShot};
-use sf_combat_bevy::{CombatSystems, Combatant, LandShot, ShotReleased};
-use sf_controller::forward;
-use sf_controller_bevy::Dead;
-use sf_records::RecordId;
-use sf_rpg::Attrs;
+use ol_action::ClockTime;
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionSystems, PlayerInput};
+use ol_audio_bevy::flight::FlightSound;
+use ol_audio_bevy::ol_audio::FlightSounds;
+use ol_combat::Shot;
+use ol_combat::projectile::{End, Launch, ProjectileSpec};
+use ol_combat_bevy::projectile::{ClearProjectiles, LaunchProjectile, ProjectileEnded, ProjectileTokens, Projectiles, StruckByShot};
+use ol_combat_bevy::{CombatSystems, Combatant, LandShot, ShotReleased};
+use ol_controller::forward;
+use ol_controller_bevy::Dead;
+use ol_records::RecordId;
+use ol_rpg::Attrs;
 
 use crate::body::{BodyShots, measure};
 use crate::hand::LeftHand;
@@ -104,7 +104,7 @@ impl ShotsInFlight {
     }
 }
 
-/// Registers the flights ([`crate::SfShotsPlugin`] calls it). They fly where `SfProjectilePlugin` runs.
+/// Registers the flights ([`crate::OlShotsPlugin`] calls it). They fly where `OlProjectilePlugin` runs.
 pub(crate) fn add(app: &mut App) {
     app.init_resource::<ShotsInFlight>()
         .init_resource::<ProjectileTokens>()
@@ -142,7 +142,7 @@ fn launch(world: &mut World, r: &ShotReleased) -> Result<(), &'static str> {
     let command = &character.command;
     let (sin, cos) = command.view.pitch.sin_cos();
     let from = settings.muzzle(body);
-    let dir = sf_combat::shot_direction(from, command.aim, forward(command.view.yaw) * cos + Vec3::Y * sin, settings.min_point_m);
+    let dir = ol_combat::shot_direction(from, command.aim, forward(command.view.yaw) * cos + Vec3::Y * sin, settings.min_point_m);
     let owner = character.id;
 
     let Loosed { item, spec, speed, shot, piece, thrown, sounds } = items.shoot(world, r)?;

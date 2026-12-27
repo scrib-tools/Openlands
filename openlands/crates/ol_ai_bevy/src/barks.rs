@@ -1,8 +1,8 @@
 //! What NPCs say when they notice something (`AI30`; ai.md "Overlays", dialogue-rules.md "Barks"): the AI decides
-//! **when** an actor speaks and sends a [`BarkCue`]; `sf_rpg::barks` (in the game's rpg host) picks the line, gates,
+//! **when** an actor speaks and sends a [`BarkCue`]; `ol_rpg::barks` (in the game's rpg host) picks the line, gates,
 //! dedupes and budgets it. One cue per notice, on the fixed tick after discovery ([`AiBarkSystems`]):
 //!
-//! - **Bark rung** ([`sf_ai::NoticeAct::Bark`]): the concern kind's concept ([`sf_ai::ConcernKindDef::say`], data:
+//! - **Bark rung** ([`ol_ai::NoticeAct::Bark`]): the concern kind's concept ([`ol_ai::ConcernKindDef::say`], data:
 //!   trespass and loitering say `bark.intruder`), else [`NOTICE`]; urgency `Reaction`; the kind's name as
 //!   `event.reason`, so a rule pack can answer any kind under the one generic concept.
 //! - **Flee rung** ([`Rung::Flee`], whatever act stands in for it until the flee drive, `AI37`): [`FLEE`], urgency
@@ -19,12 +19,12 @@
 
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
-use sf_ai::{ConcernFeeds, NoticeAct, Rung};
-use sf_ids::ActorKey;
-use sf_records::RecordId;
-pub use sf_rpg::barks::{BarkCue, BarkUrgency};
-pub use sf_rpg::rules::DialogueTick;
-use sf_rpg::rules::{FactValue, event};
+use ol_ai::{ConcernFeeds, NoticeAct, Rung};
+use ol_ids::ActorKey;
+use ol_records::RecordId;
+pub use ol_rpg::barks::{BarkCue, BarkUrgency};
+pub use ol_rpg::rules::DialogueTick;
+use ol_rpg::rules::{FactValue, event};
 
 use crate::discovery::{AiDiscoverySystems, AiNoticed};
 use crate::AiConcernFeeds;

@@ -8,9 +8,9 @@ use bevy::light::NotShadowCaster;
 use bevy::mesh::skinning::SkinnedMesh;
 use bevy::prelude::*;
 use mw_game_core::exterior::ExteriorCamera;
-use sf_level::{Level, Shape};
-use sf_surface_bevy::{NoSurfaceShelter, SurfaceWeatherCamera};
-use sf_world_bevy::WorldspaceRegistry;
+use ol_level::{Level, Shape};
+use ol_surface_bevy::{NoSurfaceShelter, SurfaceWeatherCamera};
+use ol_world_bevy::WorldspaceRegistry;
 
 use super::{ActiveLevel, LevelSetup};
 
@@ -59,7 +59,7 @@ fn the_six_spots_are_near_the_start_and_roofs_are_boxes() {
 }
 
 /// Spawned the way the game spawns it: every object is a mesh that qualifies as a caster of the shelter maps (the filter of
-/// `sf_surface_bevy::shelter`), except the ground.
+/// `ol_surface_bevy::shelter`), except the ground.
 #[test]
 fn every_part_but_the_ground_is_a_shelter_caster() {
     let level = level();
@@ -69,7 +69,7 @@ fn every_part_but_the_ground_is_a_shelter_caster() {
         .init_resource::<Assets<StandardMaterial>>()
         .init_resource::<Assets<Image>>()
         .init_resource::<WorldspaceRegistry>()
-        .init_resource::<sf_controller_bevy::Surfaces>();
+        .init_resource::<ol_controller_bevy::Surfaces>();
     let ws = super::worldspace(NAME);
     let setup = LevelSetup {
         level: Arc::new(level.clone()),
@@ -105,7 +105,7 @@ fn every_part_but_the_ground_is_a_shelter_caster() {
 fn a_level_that_asks_gets_the_surface_layer_on_its_camera() {
     let run = |asks: bool| {
         let mut app = App::new();
-        app.add_plugins(MinimalPlugins).init_resource::<sf_terrain_bevy::TerrainOrigin>().init_resource::<sf_surface_bevy::SurfaceOrigin>();
+        app.add_plugins(MinimalPlugins).init_resource::<ol_terrain_bevy::TerrainOrigin>().init_resource::<ol_surface_bevy::SurfaceOrigin>();
         if asks {
             app.insert_resource(crate::exterior::LevelSurface);
         }

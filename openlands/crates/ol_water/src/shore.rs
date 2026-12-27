@@ -7,7 +7,7 @@
 //! slope the shore waves shoal over (W-GERSTNER-DEPTH, [`ShoreField::bed_slope`]).
 
 use glam::DVec2;
-use sf_tunables::{Def, Group, Lifetime, Scope, Source, Unit, def};
+use ol_tunables::{Def, Group, Lifetime, Scope, Source, Unit, def};
 
 /// Tuning of the shore product and of the wave attenuation it drives.
 #[derive(Clone, Copy, Debug, PartialEq)]

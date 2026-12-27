@@ -7,11 +7,11 @@ use bevy_ecs::change_detection::Tick;
 use bevy_ecs::schedule::{IntoSystemSet, Schedules};
 use bevy_ecs::system::RunSystemOnce;
 use bevy_time::{Fixed, TimePlugin, TimeUpdateStrategy};
-use sf_controller::{GroundHit, MoverParams, SurfaceId};
-use sf_effects::{EffectOp, REACTION_RECORD, register_kinds};
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_world::WorldspaceId;
+use ol_controller::{GroundHit, MoverParams, SurfaceId};
+use ol_effects::{EffectOp, REACTION_RECORD, register_kinds};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_world::WorldspaceId;
 
 use super::*;
 
@@ -32,7 +32,7 @@ pub(crate) const CONTENT: &str = r#"[
 ]"#;
 
 const DT: f64 = 1.0 / 60.0;
-const ME: ActorRef = ActorRef::Player(sf_stats_bevy::sf_stats::PlayerKey(1));
+const ME: ActorRef = ActorRef::Player(ol_stats_bevy::ol_stats::PlayerKey(1));
 
 /// Flat ground at 0, and a roof 3 m up east of 50 m.
 #[derive(Resource, Default)]
@@ -72,7 +72,7 @@ pub(crate) fn app_of(files: &[&str], on: bool) -> App {
     let (rules, issues) = WorldRules::build(&db, |_| true);
     assert_eq!(issues, [], "{REACTION_RECORD}");
     let mut app = App::new();
-    app.add_plugins((TimePlugin, TunablesPlugin, SfReactionsPlugin::<Yard>::default()))
+    app.add_plugins((TimePlugin, TunablesPlugin, OlReactionsPlugin::<Yard>::default()))
         .init_resource::<Yard>()
         .init_resource::<EffectIndex>()
         .insert_resource(Time::<Fixed>::from_hz(60.0))

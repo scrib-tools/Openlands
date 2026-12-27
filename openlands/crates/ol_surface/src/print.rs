@@ -1,6 +1,6 @@
 //! Prints with the shape of the foot (foot-shapes.md): the record of a shape ([`PrintShape`], a
 //! file: parts melted into an outline plus the pattern they press), its picture ([`Picture`]), the
-//! CPU twin of the fine ring's pass (`sf_surface_bevy` `prints.wgsl`), of its shading
+//! CPU twin of the fine ring's pass (`ol_surface_bevy` `prints.wgsl`), of its shading
 //! (`layer.wesl` `surface_print_*`) and the memory that presses prints again when the ring comes
 //! back to them ([`Memory`]).
 //!
@@ -23,7 +23,7 @@ use std::collections::VecDeque;
 
 use glam::{DVec2, IVec2, Vec2};
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError};
+use ol_records::{RecordDb, RecordError};
 
 use crate::smoothstep;
 use crate::trail::{LIP_HEIGHT, LIP_WIDTH, RING_TEXEL_M, WALL, combine, decay, kept, lip_cap};

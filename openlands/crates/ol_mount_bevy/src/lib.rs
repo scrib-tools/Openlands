@@ -1,4 +1,4 @@
-//! Mounts in the running world (spec: `superfargoth/docs/specs/mounts.md`; the rules: `sf_mount`).
+//! Mounts in the running world (spec: `openlands/docs/specs/mounts.md`; the rules: `ol_mount`).
 //!
 //! - A **mount** is an entity with a [`Mount`]: its kind, its place in the interaction index and a mover of its own. Its def is
 //!   the record `mount/<kind>`; an approved use of its [`RIDE`] verb puts the user on its back ([`Riding`]).
@@ -20,18 +20,18 @@ use bevy_app::{App, FixedUpdate, Plugin, RunFixedMainLoop, Update};
 use bevy_ecs::prelude::*;
 use bevy_math::{Quat, Vec3};
 use bevy_time::Time;
-use sf_action::{ActionClass, Command};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionRules, ActionSystems, Carried, ListOthers, Operated, OtherBodies, OtherBody, PhysicsHeld};
-use sf_controller::{GroundProbe, KinematicMover, Locomotion, LocomotionIntent, MoveInput, MoverParams, ProbeQuery, RootMotion, SpringParams, TickPose, TurnRates, wrap_angle};
-use sf_coords::WorldPos;
-use sf_interaction::data::ObjectFacts;
-use sf_interaction::{Frame, TagId};
-use sf_interaction_bevy::{ActivationSystems, IndexChange, InteractionData, InteractInput, InteractionStateTags, InteractionUser, Resolved, UseApproved};
-use sf_mount::{Ahead, Reins, Ride, Side, dares, get_off, knelt, seat, settings as s};
-use sf_records::RecordId;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world::{PlacementId, WorldspaceId};
-use sf_world_bevy::ActiveWorldspace;
+use ol_action::{ActionClass, Command};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionRules, ActionSystems, Carried, ListOthers, Operated, OtherBodies, OtherBody, PhysicsHeld};
+use ol_controller::{GroundProbe, KinematicMover, Locomotion, LocomotionIntent, MoveInput, MoverParams, ProbeQuery, RootMotion, SpringParams, TickPose, TurnRates, wrap_angle};
+use ol_coords::WorldPos;
+use ol_interaction::data::ObjectFacts;
+use ol_interaction::{Frame, TagId};
+use ol_interaction_bevy::{ActivationSystems, IndexChange, InteractionData, InteractInput, InteractionStateTags, InteractionUser, Resolved, UseApproved};
+use ol_mount::{Ahead, Reins, Ride, Side, dares, get_off, knelt, seat, settings as s};
+use ol_records::RecordId;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world::{PlacementId, WorldspaceId};
+use ol_world_bevy::ActiveWorldspace;
 
 mod call;
 mod stand_in;
@@ -39,7 +39,7 @@ mod stand_in;
 mod tests;
 
 pub use call::{Answer, Answered, Comes, LastMount, Whistle};
-pub use sf_mount;
+pub use ol_mount;
 pub use stand_in::{Coat, spawn};
 
 /// The verb that puts its user on a mount.
@@ -92,7 +92,7 @@ impl Default for MountSettings {
 /// An animal one can ride.
 #[derive(Component, Clone, Debug)]
 pub struct Mount {
-    pub kind: Arc<sf_mount::Mount>,
+    pub kind: Arc<ol_mount::Mount>,
     pub placement: PlacementId,
     pub worldspace: WorldspaceId,
     pub loco: Locomotion,
@@ -110,7 +110,7 @@ pub struct Mount {
 impl Mount {
     /// One that stands at `feet`, turned `yaw` (0 along +z).
     #[must_use]
-    pub fn new(kind: Arc<sf_mount::Mount>, placement: PlacementId, worldspace: WorldspaceId, feet: WorldPos, yaw: f32) -> Self {
+    pub fn new(kind: Arc<ol_mount::Mount>, placement: PlacementId, worldspace: WorldspaceId, feet: WorldPos, yaw: f32) -> Self {
         let loco = Locomotion::new(feet, yaw);
         let pose = TickPose::of(&loco);
         let params = MoverParams {
@@ -206,7 +206,7 @@ pub struct RideReport {
 #[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct MountSystems;
 
-/// Mounts over the ground `G` (the one `SfActionPlugin` uses). After it, `InteractionPlugin` and `TunablesPlugin`.
+/// Mounts over the ground `G` (the one `OlActionPlugin` uses). After it, `InteractionPlugin` and `TunablesPlugin`.
 pub struct MountPlugin<G>(PhantomData<fn() -> G>);
 
 impl<G> Default for MountPlugin<G> {

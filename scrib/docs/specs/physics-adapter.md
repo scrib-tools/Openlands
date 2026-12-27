@@ -1,11 +1,11 @@
-# Physics adapter (Morrowind → sf_physics, sf_ragdoll, cloth)
+# Physics adapter (Morrowind → ol_physics, ol_ragdoll, cloth)
 
 Status: draft (2026-10-12), spec only; the five decisions owner-confirmed 2026-10-12 (ARCHITECTURE §10)
 Crates: `mw_physics` (new, Bevy-free: `PhysicsContent`, `RagdollRules`, `ClothRules` impls, weight → mass,
 holder limits), `mw_bake` (`BodyRules` for `body.cook`, registration of `body.cook`, `items.check`,
 `ragdoll.cook`, `cloth.cook`), `mw_world` (placement classes, unchanged), `mw_actors` and `mw_graphs`
-(death, knockdown and get-up states), app wiring in `apps/bevyrrowind` (`physics.rs`, dev keys)
-Framework spec: `../../../superfargoth/docs/specs/physics.md`
+(death, knockdown and get-up states), app wiring in `apps/scrib` (`physics.rs`, dev keys)
+Framework spec: `../../../openlands/docs/specs/physics.md`
 
 ## Goal
 
@@ -41,8 +41,8 @@ authored collision, shape kinds chosen, hull counts, bake time (`body_report` ex
 visibility, one hull each; `NC` ignored; skinned models fit the render mesh), `MwItemsRules` (items =
 `PlacementClass::Dynamic` + lights with *Can Carry*; carryable lights `always_hold`; terrain in the exterior; the
 carryable set's digest is a key parameter), `item_mass` (moves to `mw_physics` with P4), `bake_bodies` /
-`check_items` (both run in `bevyrrowind bake`, which prints their reports), example `body_report` (body census;
-`items.check` needs the world index, so its report comes from `bevyrrowind bake`). Census: see ROADMAP M4 P3.
+`check_items` (both run in `scrib bake`, which prints their reports), example `body_report` (body census;
+`items.check` needs the world index, so its report comes from `scrib bake`). Census: see ROADMAP M4 P3.
 
 **Authored placement** (`items.check` report): vanilla items often sit a few millimeters into tables or
 hover above them, because the original engine never simulates them. They stay exactly as placed until
@@ -117,14 +117,14 @@ the cooked body volume at 1000 kg/m³ unless the table overrides it.
 at scale 1; creatures keep their capsules' volume × 1000 kg/m³ (no skin extents yet: see the census outliers in
 ROADMAP M4 P7); models naming `ghost`, `spect`, `wraith` or `wisp` keep the death clip (`RagdollPolicy::DeathClip`).
 `mw_bake::ragdoll` (`MwRagdollRules`, `bake_ragdolls`) cooks every actor skeleton but first-person ones inside
-`bevyrrowind bake`'s actor phase (census line `ragdolls:`; `BEVYRROWIND_RAGDOLL_REPORT=1` lists every skeleton). The
+`scrib bake`'s actor phase (census line `ragdolls:`; `SCRIB_RAGDOLL_REPORT=1` lists every skeleton). The
 app's debug driver: console `kill` (was `I`) kills the walker nearest the crosshair (human walkers: Delirium, combat-adapter.md
 "Ragdoll routing"; others: graph `dead` flag, root `Dead`, so mover `Held`, `Ragdoll`
 after a 0.4 s death clip); corpses drag by the grabbed limb through the P6 carry driver.
 
 ### Physics tint on Delirium (AN39)
 
-Framework seam, states, cap and tunables: `../../../superfargoth/docs/specs/physics-tint.md`. `mw_delirium_bevy` is the
+Framework seam, states, cap and tunables: `../../../openlands/docs/specs/physics-tint.md`. `mw_delirium_bevy` is the
 provider: it inserts `TintCapable` on human walkers (`HUMAN_SKELETONS` with a `Mover`); beast races, creatures and
 action characters (the player, the dummy) get none, so they play the fallback (owner 2026-11-26: no second physics
 provider for creatures; quadruped reactions wait for a procedural animation system, WISHLIST 8, parked).
@@ -168,12 +168,12 @@ provider for creatures; quadruped reactions wait for a procedural animation syst
 
 ## Cloth
 
-**Decision (owner 2026-10-19, p10s; research `../superfargoth/docs/research/cloth/long-robes.md`): robes and skirts
+**Decision (owner 2026-10-19, p10s; research `../openlands/docs/research/cloth/long-robes.md`): robes and skirts
 are drawn with their authored skin by default.** PH-3 V1 failed because the lattice replaced the robe's authored
 thigh/calf weights below the pelvis, so the hidden legs could step out of it. Shipped games and vanilla Morrowind
 skin long garments to the legs and hide the body under them; simulation is at most an extra on top. So
 `mw_physics::MwClothRules` defaults to `ClothMode::Authored`: `ClothRules::cloth` answers `None` for every part, and
-`sf_character_bevy` takes its "drawn as authored" path (no cook, no rebind, no lattice joints, no op: 0 µs per robe).
+`ol_character_bevy` takes its "drawn as authored" path (no cook, no rebind, no lattice joints, no op: 0 µs per robe).
 **Opt-in: `--cloth robes`** (`ClothMode::Robes`, on `view`/`scene`/`level` and `character`) restores the V1
 simulated robes below, for A/B and mods; **H** then toggles simulated ↔ kinematic as before. `kind()`/`parts()` and
 the census still list the cloth parts. Parked (only matter for simulated robes): leg-follow tuning

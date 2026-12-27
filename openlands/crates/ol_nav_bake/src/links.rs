@@ -1,12 +1,12 @@
 //! A class's link rules (nav.md "Links") from the moves it has: the envelope comes from the
-//! move rules the player's own actions run on (`sf_action`), never from numbers of the navmesh's
+//! move rules the player's own actions run on (`ol_action`), never from numbers of the navmesh's
 //! own; the generator's settings are the `ai.nav.link.*` tunables, read at bake time and part of
 //! every tile's key through the class.
 
-use sf_action::{CharacterParams, Launch, ObstacleClass, Owner, Phase, ProbeNeed, RuleSet};
-use sf_controller::{ContextParams, MoverParams};
-use sf_nav::{AreaId, LinkRules, TraverseEnvelope};
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Tunables, Type, Unit, def};
+use ol_action::{CharacterParams, Launch, ObstacleClass, Owner, Phase, ProbeNeed, RuleSet};
+use ol_controller::{ContextParams, MoverParams};
+use ol_nav::{AreaId, LinkRules, TraverseEnvelope};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Tunables, Type, Unit, def};
 
 /// `ai.nav.link.enabled`: whether a world bake looks for links at all.
 pub const LINK_ENABLED: Def<bool> = def!(bool "ai.nav.link.enabled" = false)
@@ -104,7 +104,7 @@ fn band(rules: &RuleSet, class: ObstacleClass) -> Option<(f32, f32)> {
 /// Impact speed from which a landing is the hardest of `rules`' landing bands, m/s. `None` with
 /// fewer than two bands: nothing says which landing is hard.
 fn hard_landing(rules: &RuleSet) -> Option<f32> {
-    let landed = |r: &&sf_action::CompiledRule| r.rule.entry.states.contains(&Phase::Landed);
+    let landed = |r: &&ol_action::CompiledRule| r.rule.entry.states.contains(&Phase::Landed);
     let mut bands: Vec<_> = rules
         .iter()
         .filter(landed)

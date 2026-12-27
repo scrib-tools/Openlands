@@ -193,7 +193,7 @@ pub struct VisibleEntityRanges {
     ///
     /// A 0 bit for a view corresponds to "out of range"; a 1 bit corresponds to
     /// "in range".
-    // superfargoth patch (own: dense range table): one word per entity index, written inside the
+    // openlands patch (own: dense range table): one word per entity index, written inside the
     // parallel loop, where upstream collects lists and hashes them on one thread every frame. High
     // half: the frame's `stamp` and the low 16 bits of the entity's generation, so a word of an
     // earlier frame or of a despawned entity reads as "not in the table". Low half: the bitmask.
@@ -270,7 +270,7 @@ pub fn check_visibility_ranges(
 
     // Assign an index to each view.
     let mut views = vec![];
-    // superfargoth patch (bevyengine/bevy#26294): Inactive cameras don't render, so they shouldn't use up any of the view slots.
+    // openlands patch (bevyengine/bevy#26294): Inactive cameras don't render, so they shouldn't use up any of the view slots.
     for (view, view_transform, _) in view_query
         .iter()
         .filter(|(_, _, camera)| camera.is_none_or(|camera| camera.is_active))

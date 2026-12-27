@@ -7,7 +7,7 @@
 //! - Variables ([`Vars`]): typed values with defaults, validated on every set,
 //!   read by [`VarId`] every frame, with change tracking for the engine side and
 //!   a "set by" priority ([`SetBy`]: default < mod < preset < user config < command line
-//!   < code < console). The store is `sf_tunables` (a console variable is a tunable),
+//!   < code < console). The store is `ol_tunables` (a console variable is a tunable),
 //!   re-exported here under its console names.
 //! - Line editing support: [`Prompt`] (the input line, its history browsing and
 //!   completion popup), [`Console::complete`], [`History`], and the output [`Log`]
@@ -33,8 +33,8 @@ pub use history::{History, Level, Line, Log};
 pub use lex::{Segment, Token, split};
 pub use prompt::{Edit, Prompt};
 // The typed variable store is the tunables core: a console variable is a tunable.
-pub use sf_tunables;
-pub use sf_tunables::{
+pub use ol_tunables;
+pub use ol_tunables::{
     ArgKind, NameFilter, SetBy, SetOutcome, Spec as VarSpec, Tunable as Var, TunableId as VarId,
     Tunables as Vars, Value, parse_bool,
 };
@@ -460,8 +460,8 @@ impl<C> Console<C> {
             .vars
             .register(spec.renamed(&name))
             .map_err(|e| match e {
-                sf_tunables::RegisterError::InvalidName(n) => RegisterError::InvalidName(n),
-                sf_tunables::RegisterError::Duplicate(n) => RegisterError::Duplicate(n),
+                ol_tunables::RegisterError::InvalidName(n) => RegisterError::InvalidName(n),
+                ol_tunables::RegisterError::Duplicate(n) => RegisterError::Duplicate(n),
                 e => RegisterError::BadDefault {
                     name: name.clone(),
                     message: e.to_string(),

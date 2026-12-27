@@ -1,12 +1,12 @@
-# superfargoth patch: drop-in facade for crates.io dlss_wgpu 6.0.0 (same name, version and
+# openlands patch: drop-in facade for crates.io dlss_wgpu 6.0.0 (same name, version and
 # public API). It holds no NVIDIA code and needs no NVIDIA SDK to build: the NGX calls live in
-# the separately shipped `sf_dlss` plugin (superfargoth/plugins/sf_dlss), loaded at runtime
-# through the C ABI in src/abi.rs. See README.md "superfargoth patch".
+# the separately shipped `ol_dlss` plugin (openlands/plugins/ol_dlss), loaded at runtime
+# through the C ABI in src/abi.rs. See README.md "openlands patch".
 [package]
 edition = "2024"
 name = "dlss_wgpu"
 version = "6.0.0"
-description = "Adds support for using DLSS with wgpu (superfargoth facade: NGX in a runtime plugin)"
+description = "Adds support for using DLSS with wgpu (openlands facade: NGX in a runtime plugin)"
 readme = "README.md"
 categories = ["graphics", "rendering"]
 license = "MIT OR Apache-2.0"
@@ -29,6 +29,6 @@ bitflags = "2"
 thiserror = "2"
 uuid = "1"
 wgpu = { version = "30", default-features = false, features = ["vulkan"] }
-# superfargoth patch: runtime plugin loading and the one "plugin found / not found" log line.
+# openlands patch: runtime plugin loading and the one "plugin found / not found" log line.
 libloading = "0.8"
 tracing = { version = "0.1", default-features = false, features = ["std"] }

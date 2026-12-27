@@ -1,4 +1,4 @@
-//! `sf_world::WorldSource` for Morrowind: regions are cells, placements are
+//! `ol_world::WorldSource` for Morrowind: regions are cells, placements are
 //! references.
 //!
 //! Spec: `docs/specs/world-adapter.md` ("Placements").
@@ -6,9 +6,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use glam::Vec3;
-use sf_records::{RecordDb, RecordId};
-use sf_vfs::VfsPath;
-use sf_world::{
+use ol_records::{RecordDb, RecordId};
+use ol_vfs::VfsPath;
+use ol_world::{
     Fingerprint, ModelInfo, Placement, PlacementClass, PlacementFlags, RecordRef, RegionId, WorldSource,
     WorldspaceId, placement_bounds,
 };
@@ -25,7 +25,7 @@ use crate::{EDITOR_MARKERS, ids, model_path};
 pub const CONTAINER: PlacementClass = PlacementClass::Custom(1);
 /// Activators: placed like statics, but the content pack spawns them (scripts, activation).
 pub const ACTIVATOR: PlacementClass = PlacementClass::Custom(2);
-/// Generated library rocks (`sf_rockgen` variants, model id `rockgen/<class>/<index>`): the rock spawner draws them
+/// Generated library rocks (`ol_rockgen` variants, model id `rockgen/<class>/<index>`): the rock spawner draws them
 /// (spec `rockgen.md` "(f) Placement in the game"). In [`MOVER_SOLID`]: their collision is the variant hull
 /// (`mw_walkers_bevy` `physics_rocks.rs`, RG-P5b).
 pub const ROCK_LIBRARY: PlacementClass = PlacementClass::Custom(3);

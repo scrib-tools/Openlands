@@ -4,7 +4,7 @@
 #![allow(clippy::float_cmp)] // the uniform carries the twin's values exactly
 
 use bevy_math::{UVec4, Vec3};
-use sf_water::caustics::{flat_refracted, plane_depths};
+use ol_water::caustics::{flat_refracted, plane_depths};
 
 use crate::caustics::margin_texels;
 use crate::{CausticsDepthMode, CausticsDims, CausticsFrame, CausticsGuard, CausticsUniform, WaterCausticsSettings, WaterQuality, MAX_CAUSTICS_PLANES};
@@ -105,9 +105,9 @@ fn caustics_uniform_carries_the_twins_quantities() {
     assert_eq!(u.grid, UVec4::new(256, 96, 448, 3));
     let h = 4.0 / 256.0;
     assert_eq!((u.tile.x, u.tile.y, u.tile.z, u.tile.w), (4.0, h, 0.5 * h * h, s.max_ratio));
-    assert!((u.to_sun.w - 1.0 / sf_water::underwater::WATER_IOR).abs() < 1e-7);
+    assert!((u.to_sun.w - 1.0 / ol_water::underwater::WATER_IOR).abs() < 1e-7);
     assert_eq!(u.flat.truncate(), flat_refracted(f.to_sun));
-    assert_eq!(u.flat.w, sf_water::caustics::MIN_DESCENT);
+    assert_eq!(u.flat.w, ol_water::caustics::MIN_DESCENT);
     assert_eq!([u.depths[0].x, u.depths[0].y, u.depths[0].z, u.depths[0].w], [f.depths[0], f.depths[1], f.depths[2], f.depths[3]]);
 }
 
@@ -141,11 +141,11 @@ fn caustics_slots_carry_the_frame() {
 /// U5c: `WaterLook` copies `WaterOptics::caustics` and packs it into the optics table's free `c.z`.
 #[test]
 fn look_carries_the_optics_caustics() {
-    let optics = sf_water::WaterOptics { caustics: 0.2, ..sf_water::WaterOptics::default() };
+    let optics = ol_water::WaterOptics { caustics: 0.2, ..ol_water::WaterOptics::default() };
     let look = crate::WaterLook::from_optics(&optics);
     assert_eq!(look.caustics, 0.2);
     assert_eq!(look.table()[2].z, 0.2);
-    assert_eq!(crate::WaterLook::default().caustics, sf_water::WaterOptics::default().caustics);
+    assert_eq!(crate::WaterLook::default().caustics, ol_water::WaterOptics::default().caustics);
 }
 
 /// U5c: the array image the material binds is the frame's size (the stand-in 1×1×1 without one),
@@ -226,7 +226,7 @@ fn pairs_carry_the_atmosphere_share() {
     let pairs = light_pairs([(&light, &at, Some(&through))].into_iter());
     assert!((pairs[0].0 - Vec3::new(300.0, 200.0, 100.0)).abs().max_element() < 1e-3, "{:?}", pairs[0].0);
     assert_eq!(pairs[0].1, dir);
-    assert_eq!(surface_sun(&pairs), sf_water::sun_term(pairs[0].0, dir));
+    assert_eq!(surface_sun(&pairs), ol_water::sun_term(pairs[0].0, dir));
     let one = WaterLightTransmittance::default();
     assert_eq!(one.0, Vec3::ONE);
     for t in [None, Some(&one)] {
@@ -244,7 +244,7 @@ fn a_dimmed_low_sun_stays_the_key() {
     let (moon, moon_at) = light_at(0.3, 40.0);
     let (sun_share, moon_share) = (WaterLightTransmittance(Vec3::new(0.05, 0.02, 0.01)), WaterLightTransmittance(Vec3::splat(0.8)));
     let pairs = light_pairs([(&sun, &sun_at, Some(&sun_share)), (&moon, &moon_at, Some(&moon_share))].into_iter());
-    assert_eq!(sf_water::caustics::key_light(&pairs), Some(0));
+    assert_eq!(ol_water::caustics::key_light(&pairs), Some(0));
     let frame = CausticsFrame::of(&planes_settings(), WaterQuality::High, &pairs, 1).expect("the sun is up");
     assert_eq!(frame.key, 0);
 }
@@ -287,5 +287,5 @@ fn each_plane_resolves_with_its_own_sun_disc() {
     let texels = |z: f32| uniform.with_disc(frame.sun_disc_deg, z).disc.x;
     assert!((1.1..1.3).contains(&texels(5.0)), "{}", texels(5.0));
     assert!(texels(12.0) > 2.0 * texels(5.0));
-    assert_eq!(uniform.with_disc(2.0, 30.0).disc.x, sf_water::caustics::MAX_DISC_TEXELS);
+    assert_eq!(uniform.with_disc(2.0, 30.0).disc.x, ol_water::caustics::MAX_DISC_TEXELS);
 }

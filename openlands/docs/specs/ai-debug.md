@@ -1,7 +1,7 @@
-# AI debug labels: what every NPC is doing, where, and why (`sf_ai_bevy`, AIL)
+# AI debug labels: what every NPC is doing, where, and why (`ol_ai_bevy`, AIL)
 
 Spec AIL-S (2026-12-01). Research: `docs/research/ai-debug-labels-2026-12-01.md` (AIL-R). The test level that shows
-them (the AI lab) is specified game-side: `bevyrrowind/docs/specs/test-levels.md` "AI lab". Lane roadmap
+them (the AI lab) is specified game-side: `scrib/docs/specs/test-levels.md` "AI lab". Lane roadmap
 `docs/roadmaps/ai.md` rows AIL-*.
 
 ## Goal
@@ -20,7 +20,7 @@ nothing of where or why (research §1).
   a constant pixel height. Chosen: gizmo text, as AI3 and AI26 already do; no UI tree.
 - **Crates:** `bevy_mod_billboard` targets Bevy 0.14 (no 0.20 path); nothing else for AI labels (research §3).
 - **Ours:** `gizmos.rs` (AI3, the selected overlay), `perception_gizmos.rs` (AI26: every observer within a draw
-  distance, the precedent for an all-NPC overlay), `AiSelected`, `overlay_lines`, `AiDirectives`, `sf_ai::Tier`.
+  distance, the precedent for an all-NPC overlay), `AiSelected`, `overlay_lines`, `AiDirectives`, `ol_ai::Tier`.
 
 ## Industry comparison
 
@@ -32,10 +32,10 @@ nothing of where or why (research §1).
 | Range + nearest-N cull | navmesh debug culled by distance (`ai.debug.nav.DrawDistance`, U) | match |
 | Recording / replay | Visual Logger | gap kept: P2 (ai.md Industry comparison) |
 
-## 1. What a label says (framework text, `sf_ai_bevy::labels`)
+## 1. What a label says (framework text, `ol_ai_bevy::labels`)
 
 `label_lines(stack, tier, names) -> [String; 2]`, plain strings so tests check them exactly; `names` is the game's
-hook (§3). From the directive the stack **serves** (`DirectiveStack::serving()`, `sf_ai/src/directive.rs:535`: what
+hook (§3). From the directive the stack **serves** (`DirectiveStack::serving()`, `ol_ai/src/directive.rs:535`: what
 fills `TraceEntry::directive`; none: line 1 `idle`, line 2 `no directive`):
 
 - **Line 1, doing what -> where:** an exhaustive `match` on `DirectiveKind` (`directive.rs:52-70`; append-only, so a
@@ -47,23 +47,23 @@ fills `TraceEntry::directive`; none: line 1 `idle`, line 2 `no directive`):
 - **Line 2, why:** `<source>` as its serde snake name (`record`, `schedule`, `ambient`, `memory`, `script`, `quest`;
   `snake_name`, so a new unit variant prints without a change here), then:
   - `: <names.origin(origin)>` when the origin is set and is not the actor's own record (Morrowind record packages
-    carry the NPC's id as origin, `mw_ai/src/packages.rs:183-185`; a schedule its pattern id, `sf_ai/src/
+    carry the NPC's id as origin, `mw_ai/src/packages.rs:183-185`; a schedule its pattern id, `ol_ai/src/
     schedule.rs:490`);
-  - for `ambient`, the framework's own words: `: shelter` (`sf_ai::free_time::is_shelter`, `free_time.rs:171`) or
+  - for `ambient`, the framework's own words: `: shelter` (`ol_ai::free_time::is_shelter`, `free_time.rs:171`) or
     `: lamp round` (`is_round`, `:178`); ambient directives carry no origin;
   - ` until HH:MM` for a `Limit::Until` (time of day on the AI calendar's day length) or ` for N min` for
     `Limit::For`.
   E.g. `schedule: shop until 20:00`, `ambient: shelter`, `record for 120 min`, `record`.
 - **Colour (the whole label):** by tier: Full (tier 2), Reduced (tier 1), Logical (tier 0, drawn only when its body
   is spawned). Palette = `perception_gizmos.rs`' existing dev colours (world gizmos read no `ui.theme`: the theme is
-  CSS for the UI tree, `sf_ui/src/records.rs` `ThemeDef`). Selected NPC: white, plus today's full overlay above.
+  CSS for the UI tree, `ol_ui/src/records.rs` `ThemeDef`). Selected NPC: white, plus today's full overlay above.
 - **ASCII:** the stroke font draws ASCII 32-126 only and leaves a blank advance for anything else (`StrokeFont::
   advance`, "used for unsupported glyphs"); `label_lines` writes `?` instead, so a dropped character shows.
 
-## 2. Drawing (`sf_ai_bevy::labels`, feature `debug`)
+## 2. Drawing (`ol_ai_bevy::labels`, feature `debug`)
 
 - Console variable `ai.labels` (bool, off by default; the lab's scene turns it on with `--set ai.labels=true`).
-  Console variables are tunables (`sf_console_bevy/src/lib.rs:4`), so `--set` reaches it; it and `ai.labels.*` go in
+  Console variables are tunables (`ol_console_bevy/src/lib.rs:4`), so `--set` reaches it; it and `ai.labels.*` go in
   the game `CATALOG` (else `FailOnRefusals` warns "declared but not in ... CATALOG").
   Drawn only with Bevy's gizmo plugin (headless tests have none), after transform propagation, like `gizmos.rs`.
 - **Who:** every `AiActor` with a spawned body (`GlobalTransform`) within `ai.labels.range_m` of the active camera,
@@ -72,7 +72,7 @@ fills `TraceEntry::directive`; none: line 1 `idle`, line 2 `no directive`):
   so the text is `ai.labels.text_px` pixels high at the 1080p reference (perspective: world height = px x distance x
   2 tan(fov/2) / viewport height; scaled with the viewport like the UI's `text_px`).
 - **Path line:** from the feet to the destination of line 1: the corners of the body's `NavCorridor.corridor`
-  (`sf_nav_bevy/src/corridor.rs:125`, `Option<PathCorridor>`) when it has one, else a straight line; none for
+  (`ol_nav_bevy/src/corridor.rs:125`, `Option<PathCorridor>`) when it has one, else a straight line; none for
   `idle`, `Follow` and `Fight` (no place).
 
 ### Tunables (`ai.labels.*`, scope `Dev`, all `Guess`; registered by `AiPlugin`, game catalog entry)
@@ -87,7 +87,7 @@ fills `TraceEntry::directive`; none: line 1 `idle`, line 2 `no directive`):
 Rebuilt from the `Tunables` store on change (`AiLabelSettings`); a headless test sets `ai.labels.max = 1` through the
 store and checks `labelled(...)` picks one actor.
 
-## 3. Game hook (`sf_ai_bevy::AiLabelNames`, resource holding a `Box<dyn LabelNames>`)
+## 3. Game hook (`ol_ai_bevy::AiLabelNames`, resource holding a `Box<dyn LabelNames>`)
 
 `trait LabelNames { fn place(&self, &Location) -> String; fn origin(&self, &RecordId) -> String; fn object(&self,
 u64) -> String; }`. Default (no game hook): `place` = worldspace id + rounded metres, `origin` = the record id,
@@ -113,7 +113,7 @@ actor whose head projects nearest the point within `ai.labels.pick_px` (tunable,
 
 ## Build rows
 
-- **AIL-1:** §1-§4 in `sf_ai_bevy` (`labels.rs`, console var, tunables + game catalog, `pick_actor`) and the
+- **AIL-1:** §1-§4 in `ol_ai_bevy` (`labels.rs`, console var, tunables + game catalog, `pick_actor`) and the
   Morrowind `LabelNames` in `mw_walkers_bevy`; tests above.
 - The lab level and its keys: `test-levels.md` "AI lab" (AIL-2a, AIL-2b).
 
@@ -129,12 +129,12 @@ review note.
 
 ## As built (AIL-1, 2026-12-01)
 
-`sf_ai_bevy/src/labels.rs` (every build): `label_lines(stack, names, world, activity)`, `actor_label`, `labelled`,
+`ol_ai_bevy/src/labels.rs` (every build): `label_lines(stack, names, world, activity)`, `actor_label`, `labelled`,
 `pick_actor`, `destination`, `world_height`; `LabelNames` takes `&World` (a game reads its indices) and has an
 `activity(world, entity)` hook that replaces a `UseNear` line once the body holds a slot; `Record` directives omit
 their origin (it is the actor's own record); `Limit::For` prints the minutes left; a suspended stack reads `busy` /
 `<top source> waits`; actor and placement hex are the low 32 bits. `labels_draw.rs` (feature `debug`): an exclusive
 `collect` fills `AiLabelFrame`, `draw` turns it into gizmos; `pick_in_view(world, point)` for the lab's key. Console
 variables need no catalog entry (the catalog check skips location-less tunables, `perf/tunables.rs:239`); the
-`ai.labels.*` list, `sf_ai_bevy::slots` (was missing) and `mw_walkers_bevy::labels` are in `CATALOG`. Morrowind hook:
+`ai.labels.*` list, `ol_ai_bevy::slots` (was missing) and `mw_walkers_bevy::labels` are in `CATALOG`. Morrowind hook:
 exterior places print the grid square (`exterior x,y`): region names live in `mw_rpg_bevy`'s record tables.

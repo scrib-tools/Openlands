@@ -11,13 +11,13 @@ use bevy::prelude::*;
 use mw_actors::held::DayCycle;
 use mw_ai::MorrowindAmbientRules;
 use mw_weather::{MwWeather, WeatherType, climate_id};
-use sf_ai::{AmbientConfig, AmbientInput, AmbientKeys};
-use sf_ai_bevy::AiAmbient;
-use sf_calendar::{Calendar, CalendarView};
-use sf_records::{RecordDb, RecordId};
-use sf_sky_bevy::{GameClock, GameInstant};
-use sf_weather_bevy::sf_weather::{Override, WeatherBook, WeatherState};
-use sf_weather_bevy::{WeatherRecords, WeatherSite, WorldWeather};
+use ol_ai::{AmbientConfig, AmbientInput, AmbientKeys};
+use ol_ai_bevy::AiAmbient;
+use ol_calendar::{Calendar, CalendarView};
+use ol_records::{RecordDb, RecordId};
+use ol_sky_bevy::{GameClock, GameInstant};
+use ol_weather_bevy::ol_weather::{Override, WeatherBook, WeatherState};
+use ol_weather_bevy::{WeatherRecords, WeatherSite, WorldWeather};
 use tes3::esp::{Region, WeatherChances};
 
 use super::{AmbientPresets, AmbientReader, hour_of, night_edges, read_ambient, shares};
@@ -176,7 +176,7 @@ fn the_reader_keeps_evaluating_the_last_site_indoors() {
 #[test]
 fn a_lamp_rounds_reload_rebuilds_the_town_round_and_a_bad_file_keeps_the_old() {
     use mw_boot_bevy::hot_reload::DataChanged;
-    use sf_vfs::{MemSource, Vfs};
+    use ol_vfs::{MemSource, Vfs};
     use tes3::esp::{AiPackage, AiWanderPackage, Cell, CellData, CellFlags, Light, Npc, Reference};
 
     const FILE: &str = "Town.esm";
@@ -194,17 +194,17 @@ fn a_lamp_rounds_reload_rebuilds_the_town_round_and_a_bad_file_keeps_the_old() {
     db.define(src, RecordId::new("cell:Town"), cell).unwrap();
     let db = Arc::new(db);
     let placement = |i: u32| mw_world::ids::placement_id(FILE, i);
-    let lighter = sf_ai::ActorKey(placement(3).0);
+    let lighter = ol_ai::ActorKey(placement(3).0);
 
     let vfs = |text: &str| Arc::new(Vfs::builder().mount(MemSource::new("t").with(mw_ai::lamp_rounds::PATH, text.to_owned())).build());
     let rounds = |lamps: &str| format!(r#"(towns: [(town: "Town", lamplighter: "t_lighter", lamps: [{lamps}])])"#);
     let mut app = App::new();
     super::add(&mut app, &db, Some(&vfs(&rounds(r#""t_lamp_a""#))));
     app.insert_resource(super::AmbientDb(db.clone()));
-    let round = |app: &App, who: sf_ai::ActorKey| app.world().resource::<AiAmbient>().rules().lamp_round(who).to_vec();
+    let round = |app: &App, who: ol_ai::ActorKey| app.world().resource::<AiAmbient>().rules().lamp_round(who).to_vec();
     assert_eq!(round(&app, lighter), vec![placement(1)], "the file from the VFS");
 
-    let lab = (sf_ai::ActorKey(99), vec![sf_world::PlacementId(5)]);
+    let lab = (ol_ai::ActorKey(99), vec![ol_world::PlacementId(5)]);
     let mut build = app.world().resource::<super::AmbientBuild>().clone();
     build.placed_rounds.push(lab.clone());
     app.insert_resource(build.ambient()).insert_resource(build);
@@ -227,14 +227,14 @@ fn a_lamp_rounds_reload_rebuilds_the_town_round_and_a_bad_file_keeps_the_old() {
 /// kept, and back on again.
 #[test]
 fn the_dark_by_day_switch_is_on_by_default_and_an_override_rebuilds_the_rules() {
-    use sf_tunables_bevy::{Tunables, Value};
+    use ol_tunables_bevy::{Tunables, Value};
     let mut db = RecordDb::new();
     mw_records::register_kinds(&mut db).unwrap();
     let mut app = App::new();
     super::add(&mut app, &db, None);
     let dark = |app: &App| app.world().resource::<AiAmbient>().rules().lamps_dark_by_day();
     assert!(dark(&app), "on by default");
-    let lab = (sf_ai::ActorKey(99), vec![sf_world::PlacementId(5)]);
+    let lab = (ol_ai::ActorKey(99), vec![ol_world::PlacementId(5)]);
     let mut build = app.world().resource::<super::AmbientBuild>().clone();
     build.placed_rounds.push(lab.clone());
     app.insert_resource(build.ambient()).insert_resource(build);
@@ -285,8 +285,8 @@ fn the_ini_day_cycle_moves_the_lamp_and_torch_night() {
 #[test]
 fn a_shower_that_passes_over_is_rain_for_the_people() {
     use bevy::math::DVec2;
-    use sf_weather_bevy::WorldWeatherMap;
-    use sf_weather_bevy::sf_weather::{ClimateRaster, MainWeather, MovingRecords, PatchKind};
+    use ol_weather_bevy::WorldWeatherMap;
+    use ol_weather_bevy::ol_weather::{ClimateRaster, MainWeather, MovingRecords, PatchKind};
     let mut db = RecordDb::new();
     db.register::<Region>("REGN").unwrap();
     let esm = db.add_source("Test.esm", &[]);

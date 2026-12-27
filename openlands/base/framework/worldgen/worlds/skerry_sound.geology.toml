@@ -1,4 +1,4 @@
-# Rock units of Skerry Sound (made up; format sf_worldgen::geology). Hardness and k: Guess; repose angles as the
+# Rock units of Skerry Sound (made up; format ol_worldgen::geology). Hardness and k: Guess; repose angles as the
 # usual rock face (60-75 deg) and scree (32-36 deg) ranges.
 shares = { gneiss = 0.6, slate = 0.4 }
 values = { unit_cell_m = 900, unit_warp_m = 260 }

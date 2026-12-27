@@ -13,14 +13,14 @@
 
 use std::collections::HashMap;
 
-use sf_anim::cloth::{ClothParams, GridSpec};
-use sf_character::{BodyPart, ClothRules, ClothSpec};
-use sf_records::{RecordDb, RecordId};
+use ol_anim::cloth::{ClothParams, GridSpec};
+use ol_character::{BodyPart, ClothRules, ClothSpec};
+use ol_records::{RecordDb, RecordId};
 use tes3::esp::{BipedObjectType, Clothing, ClothingType};
 
 /// The joint robes and skirts hang from.
 pub const CLOTH_ATTACH: &str = "Bip01 Pelvis";
-/// `mw_actors`' slot names (`sf_character::slot::CHEST`, `mw_actors::slot::SKIRT`).
+/// `mw_actors`' slot names (`ol_character::slot::CHEST`, `mw_actors::slot::SKIRT`).
 pub const CHEST_SLOT: &str = "chest";
 pub const SKIRT_SLOT: &str = "skirt";
 
@@ -160,9 +160,9 @@ mod tests {
 
     fn part() -> BodyPart {
         BodyPart {
-            model: sf_vfs::VfsPath::new("meshes/c/robe.nif").unwrap(),
-            slot: sf_character::SlotId(0),
-            kind: sf_character::PartKind::Skinned,
+            model: ol_vfs::VfsPath::new("meshes/c/robe.nif").unwrap(),
+            slot: ol_character::SlotId(0),
+            kind: ol_character::PartKind::Skinned,
             node_filter: None,
         }
     }

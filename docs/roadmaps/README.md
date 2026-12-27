@@ -2,7 +2,7 @@
 
 One file per gameplay system (owner 2026-11-25: "before jumping in, we need proper roadmaps for each"). A lane
 roadmap is the ordered plan from today's state to the finished system: what the player gets, in which order, sized
-in slices one agent finishes. It sits between the short `bevyrrowind/docs/ROADMAP.md` line (status + pointer) and
+in slices one agent finishes. It sits between the short `scrib/docs/ROADMAP.md` line (status + pointer) and
 the spec (design and as-built detail). Research behind each one: `docs/research/gameplay-2026-11-25/<lane>.md`.
 
 **Status 2026-11-25:** research done for every lane (anim + `anim-diagnosis.md`, combat, ai, nav, dialogue-quests,
@@ -32,7 +32,7 @@ crime, interaction, travel) plus `ecswind.md` (the owner's earlier sim, ideas on
 3. **Decisions**: the design choices this roadmap takes, each with its source (industry standard, Bevy, crate,
    research note section), including where it departs from the current spec or from Morrowind and why.
 4. **Stages**: groups of slices that each end in something the player can use. Per slice: ID, one deliverable,
-   crate(s) (`sf_*` framework vs `mw_*` adapter), depends on, verify (headless test, log line, or owner check with a
+   crate(s) (`ol_*` framework vs `mw_*` adapter), depends on, verify (headless test, log line, or owner check with a
    visual-check ID prefix). One deliverable plus its test per slice; research, spec and build are separate slices.
 5. **Spec changes**: which spec sections must be written or rewritten before the build slices (as spec slices).
 6. **Dependencies on other lanes** (by slice ID) and what this lane provides to them.

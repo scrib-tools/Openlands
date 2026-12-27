@@ -5,8 +5,8 @@
 //! - **Stance.** The action state's mode ([`ActionCharacter`]'s `state.mode.mode`, the chooser's
 //!   sneak state; Ctrl held, `ActionClass::Sneak`), not raw input: [`Mode::Sneak`] is
 //!   [`Stance::Crouched`], anything else (free-run overrides sneak) [`Stance::Upright`]. The crime
-//!   rules ([`sf_ai_bevy::AiDetectionRules`], default `StandardDetection`) turn it into concealment.
-//! - **Modifiers.** A [`StatId`] is the game's stat index (`StatIdx`, `sf_ai::StatId` docs). The
+//!   rules ([`ol_ai_bevy::AiDetectionRules`], default `StandardDetection`) turn it into concealment.
+//! - **Modifiers.** A [`StatId`] is the game's stat index (`StatIdx`, `ol_ai::StatId` docs). The
 //!   host player's sheet ([`PlayerCharacter`] of [`HOST_KEY`] with its [`Stats`]) gives the modified
 //!   value of [`SNEAK_SKILL`] (pushed always: the rules read it only while crouched, `OpenMW`'s
 //!   `awarenessCheck` sneak term) then [`CHAMELEON`] (only when the table has that stat; magnitude
@@ -20,12 +20,12 @@
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use mw_game_core::player::{HOST_KEY, PlayerBody, PlayerCharacter};
-use sf_action::Mode;
-use sf_action_bevy::{ActionCharacter, ActionSystems};
-use sf_ai::{Stance, StatId, VisibilityFactors};
-use sf_ai_bevy::{AiPerceptionSystems, AiVisibilityFactors};
-use sf_stats_bevy::sf_stats::{StatIdx, StatTable};
-use sf_stats_bevy::{StatTableRes, Stats};
+use ol_action::Mode;
+use ol_action_bevy::{ActionCharacter, ActionSystems};
+use ol_ai::{Stance, StatId, VisibilityFactors};
+use ol_ai_bevy::{AiPerceptionSystems, AiVisibilityFactors};
+use ol_stats_bevy::ol_stats::{StatIdx, StatTable};
+use ol_stats_bevy::{StatTableRes, Stats};
 
 /// The stat table key of the Sneak skill (`mw_stats::SKILLS`).
 pub const SNEAK_SKILL: &str = "sneak";

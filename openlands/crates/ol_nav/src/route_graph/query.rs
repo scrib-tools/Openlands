@@ -5,8 +5,8 @@ use std::cmp::Ordering;
 use std::collections::BinaryHeap;
 
 use glam::{DVec3, Vec2};
-use sf_coords::WorldPos;
-use sf_world::Location;
+use ol_coords::WorldPos;
+use ol_world::Location;
 
 use super::build::seg_project;
 use super::{

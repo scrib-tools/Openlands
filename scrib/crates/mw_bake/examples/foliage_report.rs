@@ -7,7 +7,7 @@
 #![allow(clippy::cast_precision_loss)]
 
 use mw_install::MorrowindInstall;
-use sf_vfs::{Vfs, VfsPath};
+use ol_vfs::{Vfs, VfsPath};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let filter = std::env::args().nth(1).unwrap_or_else(|| "flora_".into()).to_ascii_lowercase();

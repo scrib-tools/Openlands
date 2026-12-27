@@ -4,8 +4,8 @@
 
 use serde::Serialize;
 use serde::de::DeserializeOwned;
-use sf_records::RecordId;
-use sf_stats::{
+use ol_records::RecordId;
+use ol_stats::{
     ActorKey, ApplyCtx, Cause, CauseKind, Inputs, Rebase, Role, Rules, Settle, Sheet, StatDef, StatIdx, StatKind, StatOp,
     StatOwner, StatTable, TestModel,
 };
@@ -194,7 +194,7 @@ fn sheet(table: &StatTable, rules: &Rules, owner: StatOwner, base: &[(StatIdx, f
     let ops: Vec<StatOp> = base.iter().map(|&(stat, value)| StatOp::SetBase { stat, value }).collect();
     let inputs = Inputs::default();
     let ctx = ApplyCtx { owner, cause: Cause { kind: CauseKind::Debug, source: None, tick: 0 }, inputs: &inputs };
-    assert_eq!(sf_stats::apply(table, rules, &mut s, &ops, &ctx, &mut Vec::new()), 0);
+    assert_eq!(ol_stats::apply(table, rules, &mut s, &ops, &ctx, &mut Vec::new()), 0);
     s.settle(table, rules, &inputs, Settle::NewCharacter);
     s
 }

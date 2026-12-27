@@ -1,8 +1,8 @@
 # Followers and companions (slice AI0d)
 
-> Framework spec: `sf_ai` (Bevy-free core), `sf_ai_bevy`, `sf_rpg_ui` (wheel). AI lane decision 9, Stage 7 of
+> Framework spec: `ol_ai` (Bevy-free core), `ol_ai_bevy`, `ol_rpg_ui` (wheel). AI lane decision 9, Stage 7 of
 > [docs/roadmaps/ai.md](../../../docs/roadmaps/ai.md). Parent: [ai.md](ai.md). Morrowind mapping:
-> [ai-adapter.md](../../../bevyrrowind/docs/specs/ai-adapter.md) AI_E/AI_F rows.
+> [ai-adapter.md](../../../scrib/docs/specs/ai-adapter.md) AI_E/AI_F rows.
 
 ## Goal
 
@@ -24,7 +24,7 @@ so a co-op guest's companion behaves the same. Not here: party inventory, recrui
 ## Data model
 
 ```rust
-// sf_ai (Bevy-free). Illustrative. Replaces today's `DirectiveKind::Follow(ActorKey)` (AI38).
+// ol_ai (Bevy-free). Illustrative. Replaces today's `DirectiveKind::Follow(ActorKey)` (AI38).
 pub enum DirectiveKind { /* ... */
     Follow { leader: ActorKey, slot: SlotPref, rules: FollowRulesId },
     Escort { who: ActorKey, to: Location },   // unchanged: the escort leads, `who` follows
@@ -78,7 +78,7 @@ the links it crossed), yield flag, last-seen tick per player, catch-up timer.
   own followers, a leader NPC.
 - **Doors and narrow links:** when the leader's path enters a door, ladder or corridor link, followers hold
   `.door_hold_m` back until it is through. If the leader still walks into a follower, the follower takes the push
-  (`sf_controller` yield-to-push, as Skyrim and Fallout 4); the leader is never stopped.
+  (`ol_controller` yield-to-push, as Skyrim and Fallout 4); the leader is never stopped.
 - **Through doors (AI12):** the follower walks the `Trail` and runs `Traverse(link)` on each link the leader crossed.
   Fade links (load doors) cross only unseen (AI12): the follower appears `.door_delay_s` after the leader, behind it,
   out of its view cone.
@@ -118,7 +118,7 @@ pub struct CompanionCommand { pub from: PlayerKey, pub follower: Option<ActorKey
   `hidden = b` (always sneak, slots at `.hidden_spacing_m`, slot cost adds light exposure).
 - Commands only change the served `Follow` directive's params and push no directive, so stack ranks are untouched.
   `Wait` has no timeout; a pack may add one (Skyrim's return home is content).
-- **Wheel (AI40, `sf_rpg_ui`):** a radial on a focused companion (`sf_interaction` focus) or on all; it only sends
+- **Wheel (AI40, `ol_rpg_ui`):** a radial on a focused companion (`ol_interaction` focus) or on all; it only sends
   `CompanionCommand`s and reads `FollowerView { leader, mode, engage, hidden }`, replicated to the leader only.
 
 ## Where it ranks (ai.md "Interrupt contract")
@@ -184,15 +184,15 @@ saved: slots, `Trail`, yield, timers, `FollowerView`. On load, followers in mode
 
 ## Following as built (before the slots of AI38)
 
-`sf_ai::follow` keeps a follower by distance alone: stand, walk, run, each with a hysteresis (`OpenMW` `aifollow.cpp`), and
+`ol_ai::follow` keeps a follower by distance alone: stand, walk, run, each with a hysteresis (`OpenMW` `aifollow.cpp`), and
 two rules of ours: it runs on while the leader is faster than its walk, and close behind it takes the leader's speed, so the gap
 holds. The host re-aims the path only once the leader moved on. As built: `stand_m` 3.66, `band_m` 0.43, `run_m` 6.43, `walk_m`
 4.64, `next_m` 2.74 (the second follower on), `join_m` 5.49, `run_ratio` 2, `catch_up_ratio` 1.15, `max_mps` 7.5, `match_share`
-0.5, `reaim_m` 1, `reaim_share` 0.1, `face_deg` 45 (sources on the tunables, `sf_ai_bevy/src/follow.rs`). `run_m` below is a
+0.5, `reaim_m` 1, `reaim_share` 0.1, `face_deg` 45 (sources on the tunables, `ol_ai_bevy/src/follow.rs`). `run_m` below is a
 distance to a slot: AI38 takes it over with the slots.
 
 **A fighter as built:** a follower or an escort the host made an action character (near a drawn weapon) and that has no fight goes
-on under its directive: the same walk, its intent steered into its own commands (`sf_ai_bevy::fighter`, `AiWalks`). It stays a body a
+on under its directive: the same walk, its intent steered into its own commands (`ol_ai_bevy::fighter`, `AiWalks`). It stays a body a
 swing can strike, and a fight takes over the tick it starts.
 
 **Through doors as built:** the game moves followers near the leader at the fade's cut, not by a walk: `StartTravel::party` says
@@ -200,7 +200,7 @@ whether a travel takes them, the host takes each body out of its cell (`Streamin
 brings it in there under the black screen, on a clear navmesh spot behind or beside the leader. Never as tier 0, which gets a body
 only unseen. The slots of AI38 take over the spots.
 
-**Escorts as built:** `sf_ai::follow::EscortTuning`, a hysteresis on the distance to the one led: `ai.escort.wait_m` 6.43,
+**Escorts as built:** `ol_ai::follow::EscortTuning`, a hysteresis on the distance to the one led: `ai.escort.wait_m` 6.43,
 `ai.escort.resume_m` 3.57, each plus half the escort's size. The walk is the host's `GoTo`; tier 0 holds an escort of a player.
 
 ## Tunables (`ai.follow.*`, net `Gameplay`, scope `Dev`; all `Guess`; name (unit, range, default))
@@ -221,7 +221,7 @@ Slots: `trail_step_m` (m, 0.25-2, 0.5), `heading_min_speed` (m/s, 0.1-2, 0.5), `
 Data, not tunables: formation offsets (`sf.ai.formation`), `FollowRules` per companion. The per-leader cap is an
 adapter rule (`FollowerRules::max_followers`: Modern 4, Classic none).
 
-## Tests (exact, headless; `sf_ai` unless marked)
+## Tests (exact, headless; `ol_ai` unless marked)
 
 1. `slot_targets` for 1-4 followers at headings 0°, 90°, 180°; heading frozen under `heading_min_speed`.
 2. Interior or narrow: trail points `k × file_spacing_m`; formation back after `file_exit_s`.
@@ -233,7 +233,7 @@ adapter rule (`FollowerRules::max_followers`: Modern 4, Classic none).
 8. Ranking: Combat beats `Follow` within `leash_m` only; `notice_reactions: false` pushes no `Reaction`.
 9. Stealth: no initiate option while the leader is hidden; a sight hit gives one `companion_glimpse`, no gain.
 10. Downed: health 0 gives `Downed(Knockout)`, no Finish, hits restart it; Help up wakes at `wake_health`.
-11. Saves: `FollowParams` round trip. 12. `sf_ai_bevy`: door link crossed after the leader; fade link only unseen.
+11. Saves: `FollowParams` round trip. 12. `ol_ai_bevy`: door link crossed after the leader; fade link only unseen.
 
 ## Industry comparison
 
@@ -250,7 +250,7 @@ adapter rule (`FollowerRules::max_followers`: Modern 4, Classic none).
 
 - **AI38** `Follow`/`Escort`: slots, trail, personal space, yield, unseen catch-up, escort clamp.
 - **AI39** `CompanionCommand` validation and mapping.
-- **AI40** command wheel in `sf_rpg_ui` (owner check AI-9).
+- **AI40** command wheel in `ol_rpg_ui` (owner check AI-9).
 - **AI41** stealth and combat rules, `always_recover` while following, wake and Help up.
 - **AI42** companion remarks and paired-slot chatter cues.
 - **MA9** Morrowind follow/escort/pursue through doors and fallback (`mw_ai`; AI_F -> `Follow` with Classic rules).

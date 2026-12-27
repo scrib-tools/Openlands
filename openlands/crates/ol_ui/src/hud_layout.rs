@@ -9,8 +9,8 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError};
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_records::{RecordDb, RecordError};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 use crate::hud_edit::{HUD_GRID, HUD_OPACITY_MIN, HUD_OPACITY_STEP, HUD_SCALE_MAX, HUD_SCALE_MIN, HUD_SCALE_STEP, HUD_SNAP, HUD_STEP, HUD_STEP_FAST};
 
@@ -53,7 +53,7 @@ pub const HUD_LAYOUT_ACTIVE: Def<&'static str> = def!(text "ui.hud.layout" = "de
 pub const HUD_LAYOUTS: &str = "hud.layouts";
 
 /// Every tunable of the HUD's layout.
-pub const HUD_TUNABLES: &[&dyn sf_tunables::AnyDef] = &[
+pub const HUD_TUNABLES: &[&dyn ol_tunables::AnyDef] = &[
     &HUD_SAFE_PCT,
     &HUD_LAYOUT_ACTIVE,
     &HUD_SNAP,

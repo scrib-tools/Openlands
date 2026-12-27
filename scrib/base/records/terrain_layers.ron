@@ -1,4 +1,4 @@
-// How each terrain layer hides its texture's repeat (record kind `sf.terrain.layer_shading`; superfargoth terrain.md
+// How each terrain layer hides its texture's repeat (record kind `sf.terrain.layer_shading`; openlands terrain.md
 // "Layer shading"). One record per layer, its id the layer's record id (the land texture's id, case ignored).
 // `anti_tiling: hex` (Mikkelsen 2022 hex-tiling, up to 3 taps per projection) or `none` (one plain tap, cheaper).
 // A layer without a record keeps `hex`. Nothing is baked: saving this file in a dev build changes the ground on the

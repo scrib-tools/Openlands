@@ -1,4 +1,4 @@
-//! Gives every dressed character the shape of its prints (superfargoth `foot-shapes.md`): the shapes (`sf.surface.print`) go to the
+//! Gives every dressed character the shape of its prints (openlands `foot-shapes.md`): the shapes (`sf.surface.print`) go to the
 //! prints' pictures, the rules (`mw.foot.print`, [`mw_actors::foot_prints`]) put a [`FootShape`] on the animator that
 //! [`crate::trails::foot_stamps`] reads. Again when it changes boots or body, and when a dev build's records are saved.
 
@@ -9,10 +9,10 @@ use bevy::prelude::*;
 use mw_actors::equip::EquipRules;
 use mw_actors::foot_prints::rule_of;
 use mw_boot_bevy::hot_reload::LiveRecords;
-use sf_character_bevy::{Character, CharacterBody};
-use sf_records::{RecordDb, RecordId};
-use sf_surface_bevy::sf_surface::print::PrintShape;
-use sf_surface_bevy::{FootShape, PrintShapes};
+use ol_character_bevy::{Character, CharacterBody};
+use ol_records::{RecordDb, RecordId};
+use ol_surface_bevy::ol_surface::print::PrintShape;
+use ol_surface_bevy::{FootShape, PrintShapes};
 
 #[derive(Resource)]
 struct Rules {

@@ -1,6 +1,6 @@
 # Morrowind's own models for the plants and rocks of a generated world (`view world:<folder>`), by the world's name; a
 # world without a table keeps its stand-ins and the rock library. Read by `mw_worldgen::scatter_models`; the format is
-# `sf_worldgen::world::models`. A mod's own `worldgen/scatter_models.toml` replaces this file.
+# `ol_worldgen::world::models`. A mod's own `worldgen/scatter_models.toml` replaces this file.
 #
 # `species`: a species of the world's species file -> records whose model it is. `rocks`: a rock class -> records that lie
 # among its rocks (how often: `scatter.rock.pack_model_share`). `weight` (1 when left out): against the other rows. One more
@@ -8,7 +8,7 @@
 # A model keeps the scales and the seat the game's own map gives its record; `scale` is the range of one the map never uses.
 #
 # Skerry Sound is of one family, the West Gash: the region whose trees, shrub and rocks this repository all has names of
-# (trees, chokeweed: `bevyrrowind/worldgen/town-gardens.toml`, a census; rocks: `superfargoth/docs/research/
+# (trees, chokeweed: `scrib/worldgen/town-gardens.toml`, a census; rocks: `openlands/docs/research/
 # rock-typology-2026-11-27.md`; their records are unchecked: `docs/visual-checks/rendering.md` misses two mesh paths of that name).
 # Every plant is drawn part by part, so only models of one or two parts are named (2026-12-25, counted in the game's files): the pines
 # of Solstheim have 30 to 45, the ferns 11 to 16, the heather 17, and with them the world was not ready in a minute. In their

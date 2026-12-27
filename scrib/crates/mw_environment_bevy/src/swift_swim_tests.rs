@@ -7,16 +7,16 @@ use std::time::Duration;
 
 use bevy_app::App;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
-use sf_action_bevy::ActionBody;
-use sf_controller_bevy::{Locomotion, MoverParams, SWIM_SPEED_SCALE};
-use sf_coords::WorldPos;
-use sf_effects_bevy::sf_effects::{EffectEntry, EffectOp, EffectTable, InstanceFlags, Range, RollSeed, SourceClass, SourceRef};
-use sf_effects_bevy::{EffectCommand, EffectTableRes, Effects, SfEffectsPlugin};
-use sf_stats_bevy::sf_stats::{ActorKey, Inputs, Settle, Sheet, StatDef, StatKind, StatOwner, StatTable, TestModel};
-use sf_stats_bevy::{SfStatsPlugin, StatRules, StatTableRes, Stats};
-use sf_tunables_bevy::{SetBy, Tunables, TunablesPlugin};
-use sf_water::WaterWorld;
-use sf_world_bevy::ActiveWorldspace;
+use ol_action_bevy::ActionBody;
+use ol_controller_bevy::{Locomotion, MoverParams, SWIM_SPEED_SCALE};
+use ol_coords::WorldPos;
+use ol_effects_bevy::ol_effects::{EffectEntry, EffectOp, EffectTable, InstanceFlags, Range, RollSeed, SourceClass, SourceRef};
+use ol_effects_bevy::{EffectCommand, EffectTableRes, Effects, OlEffectsPlugin};
+use ol_stats_bevy::ol_stats::{ActorKey, Inputs, Settle, Sheet, StatDef, StatKind, StatOwner, StatTable, TestModel};
+use ol_stats_bevy::{OlStatsPlugin, StatRules, StatTableRes, Stats};
+use ol_tunables_bevy::{SetBy, Tunables, TunablesPlugin};
+use ol_water::WaterWorld;
+use ol_world_bevy::ActiveWorldspace;
 
 use super::{add, swift_swim};
 use crate::water::Water;
@@ -40,7 +40,7 @@ fn effect_table() -> EffectTable {
 fn app() -> App {
     let frame = Duration::from_secs_f64(1.0 / HZ);
     let mut app = App::new();
-    app.add_plugins((TimePlugin, TunablesPlugin, SfStatsPlugin, SfEffectsPlugin))
+    app.add_plugins((TimePlugin, TunablesPlugin, OlStatsPlugin, OlEffectsPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(frame))
         .insert_resource(Time::<Fixed>::from_duration(frame))
         .insert_resource(StatTableRes(Arc::new(stat_table())))
@@ -119,12 +119,12 @@ fn the_base_share_follows_its_tunable() {
     assert!((share(&app, e) - 0.75).abs() < 1e-6, "the live base, got {}", share(&app, e));
 }
 
-/// TUN-W: `move.swim.vertical_ratio` and `move.swim.pitch_below_m` (`sf_action`, SW-5) reach every
+/// TUN-W: `move.swim.vertical_ratio` and `move.swim.pitch_below_m` (`ol_action`, SW-5) reach every
 /// character's `CharacterParams` live: defaults first, then a User-layer set.
 #[test]
 fn the_stroke_tunables_reach_every_character_live() {
-    use sf_action::{ActionState, CharacterId, CharacterParams, RuleKey};
-    use sf_action_bevy::{ActionCharacter, SWIM_PITCH_BELOW_M, SWIM_VERTICAL_RATIO};
+    use ol_action::{ActionState, CharacterId, CharacterParams, RuleKey};
+    use ol_action_bevy::{ActionCharacter, SWIM_PITCH_BELOW_M, SWIM_VERTICAL_RATIO};
     let mut app = app();
     let params = CharacterParams { swim_vertical_ratio: 0.0, swim_pitch_below: 0.0, ..CharacterParams::default() };
     let e = app.world_mut().spawn(ActionCharacter::new(CharacterId(1), ActionState::new(RuleKey::of("loco")), params)).id();

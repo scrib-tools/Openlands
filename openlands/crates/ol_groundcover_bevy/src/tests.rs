@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 
 use bevy::prelude::*;
 use bevy_math::DVec3;
-use sf_groundcover::{
+use ol_groundcover::{
     ChannelRule, GroundSample, Groundcover, Overrides, RangeClass, RenderKind, RuleTable, ShadowClass, Span, Species,
     TileKey, WeightedSpecies,
 };
@@ -72,7 +72,7 @@ fn settings() -> RenderSettings {
     RenderSettings { mesh_range_m: 40.0, hysteresis_m: 6.0, shadow_range_m: 20.0, fade_width_m: 8.0, ..RenderSettings::default() }
 }
 
-fn inputs(cover: &Arc<Groundcover>, settings: RenderSettings, species: Arc<[(sf_groundcover::SpeciesIndex, u8)]>) -> JobInputs {
+fn inputs(cover: &Arc<Groundcover>, settings: RenderSettings, species: Arc<[(ol_groundcover::SpeciesIndex, u8)]>) -> JobInputs {
     JobInputs { cover: cover.clone(), overrides: Arc::new(Overrides::none()), ground: Arc::new(FnGround(plane)), settings, species }
 }
 
@@ -513,7 +513,7 @@ fn replacing_the_source_rebuilds() {
 pub(crate) fn set_enabled(app: &mut App, on: bool) {
     let mut store = app.world_mut().resource_mut::<Tunables>();
     let id = store.0.id_of(&tunables::ENABLED).expect("registered");
-    store.0.set_by(id.untyped(), sf_tunables::Value::Bool(on), sf_tunables::SetBy::Console).expect("bool");
+    store.0.set_by(id.untyped(), ol_tunables::Value::Bool(on), ol_tunables::SetBy::Console).expect("bool");
 }
 
 fn batch_count(app: &mut App) -> usize {
@@ -651,7 +651,7 @@ fn measure_tile_cost() {
 fn feature_switch_registered() {
     let mut app = app();
     let running = |app: &App| {
-        let switches = app.world().resource::<sf_tunables_bevy::FeatureSwitches>();
+        let switches = app.world().resource::<ol_tunables_bevy::FeatureSwitches>();
         assert_eq!(switches.get("groundcover.enabled"), Some(&tunables::GROUNDCOVER), "registered");
         switches.running(&app.world().resource::<Tunables>().0, "groundcover.enabled")
     };
@@ -819,7 +819,7 @@ fn app_batches_grow_with_a_zeroed_tail_first() {
     {
         let mut store = app.world_mut().resource_mut::<Tunables>();
         let id = store.0.id_of(&tunables::INITIAL_BLOCKS).expect("registered");
-        store.0.set_by(id.untyped(), sf_tunables::Value::Int(1), sf_tunables::SetBy::Console).expect("count");
+        store.0.set_by(id.untyped(), ol_tunables::Value::Int(1), ol_tunables::SetBy::Console).expect("count");
     }
     app.world_mut().spawn((GroundcoverViewer, GlobalTransform::from_translation(Vec3::new(5.0, 1.7, 5.0))));
     let mut history: BTreeMap<Entity, Vec<u32>> = BTreeMap::new();

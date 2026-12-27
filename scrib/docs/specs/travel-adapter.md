@@ -1,11 +1,11 @@
-# Travel adapter: Morrowind travel networks, operators and teleport effects on `sf_travel`
+# Travel adapter: Morrowind travel networks, operators and teleport effects on `ol_travel`
 
-Status: **spec (TV0c, 2026-11-26)**, nothing built. Framework: [travel.md](../../../superfargoth/docs/specs/travel.md)
+Status: **spec (TV0c, 2026-11-26)**, nothing built. Framework: [travel.md](../../../openlands/docs/specs/travel.md)
 (`TravelNetwork`, `Stop`, `TravelRoute`, `OperatorSlot`, `RideState`, gates, `RecallAnchor`; this file maps its
 "Adapter contract" items 1-6). Price and hours formula: [services-adapter.md](services-adapter.md) "Travel" (rule
 `mw.services.travel`, built in A1, unchanged here). Lane roadmap: `docs/roadmaps/travel.md`. Research:
 `docs/research/gameplay-2026-11-25/travel-data.md` (TV-R1). Followers:
-[followers.md](../../../superfargoth/docs/specs/followers.md) "Travel". Effects: [effects-adapter.md](effects-adapter.md)
+[followers.md](../../../openlands/docs/specs/followers.md) "Travel". Effects: [effects-adapter.md](effects-adapter.md)
 (`Request` effects). OpenMW citations: github.com/OpenMW/openmw at `7161a35271a9` (as TV-R1), paths under
 `apps/openmw/` unless they start with `components/`.
 
@@ -20,7 +20,7 @@ Status: **spec (TV0c, 2026-11-26)**, nothing built. Framework: [travel.md](../..
 
 ## Goal
 
-Every Morrowind travel provider (and every mod's, through the same records) becomes `sf_travel` data at load, so
+Every Morrowind travel provider (and every mod's, through the same records) becomes `ol_travel` data at load, so
 Stage 1 instant travel works in every preset with OpenMW's fares, Classic or Modern time, followers and
 `GetPCTraveling`, and no stop is ever cut off (owner Q4). The same data later drives real strider and boat rides.
 

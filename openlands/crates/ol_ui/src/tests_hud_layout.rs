@@ -1,7 +1,7 @@
 //! The HUD layout's records, settling and place (`hud_layout.rs`).
 #![allow(clippy::float_cmp)] // exact values copied, not computed
 
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
 
 use crate::hud_file::{hud_layout_path, read_hud_layout, write_hud_layout};
 use crate::hud_layout::{

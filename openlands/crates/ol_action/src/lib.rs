@@ -9,13 +9,13 @@
 //!   activation rules.
 //! - [`step`]: the chooser. Sekiro's two-stage buffer (latch in `accept`, fire in `cancel`, no
 //!   timer), jump buffer and coyote time in ticks, forced landings by impact band, a bounded
-//!   settle loop, the Sim owner's [`sf_controller::LocomotionIntent`], and the "press to use"
+//!   settle loop, the Sim owner's [`ol_controller::LocomotionIntent`], and the "press to use"
 //!   [`Prompt`] / [`EventKind::Activate`] hook.
 //! - [`ActionState`]: plain serde, integer clocks, stable ids, no singleton player
 //!   (net.md rules 1-8).
 //!
 //! Slice B2a: the Warp owner ([`Owner::Warp`]): a rule with a ledge probe ([`ProbeNeed`]) plans an
-//! [`sf_anim::WarpPlan`] over its slot chain's root path ([`SlotSource::root`]) at start, keeps it
+//! [`ol_anim::WarpPlan`] over its slot chain's root path ([`SlotSource::root`]) at start, keeps it
 //! in [`ActionState::warp`] and writes the root pose and chain progress each tick
 //! ([`ActionOutput::warp`]); [`TRAVERSAL_RULES`] holds `traverse.mantle.waist`, `traverse.mantle.high` and `traverse.vault`.
 //!
@@ -89,12 +89,12 @@ pub use state::{
 };
 pub use step::{ActionEvent, ActionOutput, ClipOutput, EventKind, Focus, MAX_SETTLE, Obstacle, Prompt, Refusal, Refused, SeatSense, Sense, StepCtx, SwimSense, WarpOutput, step};
 /// The root-path trait a [`SlotSource`] hands Warp moves (hosts implement or box it).
-pub use sf_anim::RootPath;
+pub use ol_anim::RootPath;
 pub use time_warp::{MAX_PHASES, TimeWarp};
 pub use windows::{Gates, HitMask, Located, SlotInfo, SlotSource, SlotTable, Window, WindowKind, buffering, gates, locate, open_windows};
 
 /// The VFS path of the framework's base move rules (A1: locomotion, air, landing bands, activation), loaded as
-/// [`Origin::Framework`] before content packs. The file is `superfargoth/base/framework/rules/base.ron`; a host reads it
+/// [`Origin::Framework`] before content packs. The file is `openlands/base/framework/rules/base.ron`; a host reads it
 /// through its VFS, so a mod's layer wins.
 pub const BASE_RULES_PATH: &str = "framework/rules/base.ron";
 
@@ -112,13 +112,13 @@ pub const SEAT_RULES_PATH: &str = "framework/rules/seat.ron";
 pub const FREERUN_RULES_PATH: &str = "framework/rules/freerun.ron";
 
 /// [`BASE_RULES_PATH`]'s shipped text, for tests and viewers (read from the framework's base folder at run time).
-pub static BASE_RULES: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| sf_base::FRAMEWORK.text(BASE_RULES_PATH));
+pub static BASE_RULES: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| ol_base::FRAMEWORK.text(BASE_RULES_PATH));
 
 /// [`TRAVERSAL_RULES_PATH`]'s shipped text, for tests and viewers.
-pub static TRAVERSAL_RULES: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| sf_base::FRAMEWORK.text(TRAVERSAL_RULES_PATH));
+pub static TRAVERSAL_RULES: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| ol_base::FRAMEWORK.text(TRAVERSAL_RULES_PATH));
 
 /// [`SEAT_RULES_PATH`]'s shipped text, for tests and viewers.
-pub static SEAT_RULES: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| sf_base::FRAMEWORK.text(SEAT_RULES_PATH));
+pub static SEAT_RULES: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| ol_base::FRAMEWORK.text(SEAT_RULES_PATH));
 
 /// [`FREERUN_RULES_PATH`]'s shipped text, for tests and viewers.
-pub static FREERUN_RULES: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| sf_base::FRAMEWORK.text(FREERUN_RULES_PATH));
+pub static FREERUN_RULES: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| ol_base::FRAMEWORK.text(FREERUN_RULES_PATH));

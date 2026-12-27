@@ -10,7 +10,7 @@
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError};
+use ol_records::{RecordDb, RecordError};
 
 /// Record kind of a layer's shading; the record id is the layer's record id.
 pub const KIND: &str = "sf.terrain.layer_shading";
@@ -101,7 +101,7 @@ impl LayerShadings {
 
 #[cfg(test)]
 mod tests {
-    use sf_records::{RecordFormat, apply_record_file};
+    use ol_records::{RecordFormat, apply_record_file};
 
     use super::*;
 

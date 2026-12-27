@@ -11,7 +11,7 @@
 //! poise damage, through `CombatRules::regen` (`RegenState::Poise`).
 
 use serde::{Deserialize, Serialize};
-use sf_tunables::{Def, Net, Unit, def};
+use ol_tunables::{Def, Net, Unit, def};
 
 use crate::fighter::Pool;
 use crate::react::Tier;

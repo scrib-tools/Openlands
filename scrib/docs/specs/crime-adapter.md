@@ -1,10 +1,10 @@
-# Crime adapter: Morrowind crime, law, stealth, locks and traps on `sf_crime` (`mw_crime`)
+# Crime adapter: Morrowind crime, law, stealth, locks and traps on `ol_crime` (`mw_crime`)
 
 Status: spec written 2026-11-10, revised 2026-11-26 (LW0e: reports at delivery, decision 14 split, options, open
 questions; LW0f: jurisdictions; plan in the [crime roadmap](../../../docs/roadmaps/crime.md), "decision N" = its §3);
 nothing built.
-Framework: [crime.md](../../../superfargoth/docs/specs/crime.md),
-[crime-locks.md](../../../superfargoth/docs/specs/crime-locks.md). Also [stats-adapter.md](stats-adapter.md) (`bounty`
+Framework: [crime.md](../../../openlands/docs/specs/crime.md),
+[crime-locks.md](../../../openlands/docs/specs/crime-locks.md). Also [stats-adapter.md](stats-adapter.md) (`bounty`
 counter, `MwGmst`, fatigue, `UseSkill`), [services-adapter.md](services-adapter.md) (stolen veto),
 [effects-adapter.md](effects-adapter.md) (trap and Open spells), [ai-adapter.md](ai-adapter.md) (MA5, MA6). ROADMAP 2.8.
 
@@ -28,7 +28,7 @@ Same crimes, bounties and reactions as OpenMW for the same records and GMSTs, th
 tick, per-player state), with modern-first switches in Options. Non-goals: werewolf bounty (MM 1936-1976; the
 werewolf slice calls `OffenceAttempt`), guard dialogue content (in Morrowind.esm), perception, combat hit rules.
 
-**Who owns what** (decision 14): `mw_crime` (no `sf_ai` dependency) owns A0-A5: reference data, ownership, offences
+**Who owns what** (decision 14): `mw_crime` (no `ol_ai` dependency) owns A0-A5: reference data, ownership, offences
 and reports (A2), law and jail (A3), pickpocket, locks and traps. MA5 (`mw_ai`) owns the `awarenessCheck` port behind
 `WitnessQuery`. MA6 only turns a guard's `Stance` into AI directives (Pursue, combat).
 
@@ -245,7 +245,7 @@ one), closes it (`ArrestEvent::Settled`), effects as `LawEffect`. `apply_arrest_
 fights), or, `opened: false`, `Dismiss`. A paying or jailing talk settled at its call, so its close adds nothing.
 
 **As built (LW15b, 2026-12-01):** `mw_crime_bevy` `jail.rs`. `begin_jail` (Update): `JailDue` (the guard's window
-closed) -> `jail_for(sentence jurisdiction, player place)` -> `sf_world_bevy::StartTravel` of the `DoorUser` camera to the
+closed) -> `jail_for(sentence jurisdiction, player place)` -> `ol_world_bevy::StartTravel` of the `DoorUser` camera to the
 marker (eye height, facing north: the marker's yaw is not kept) and `JailRequest::Begin` there (the marker is also the
 release, as OpenMW); a resumed sentence begins at once, no travel, `JailStatus { in_jail: true }`. Classic installs
 `MwClassicJail` (the 27 table skills, seed `splitmix64(game day)`) before each begin. `apply_jail_effects`: `AdvanceTime` =

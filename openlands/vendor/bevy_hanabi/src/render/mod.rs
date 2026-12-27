@@ -4807,7 +4807,7 @@ pub(crate) fn batch_effects(
         // one.
         let (new_effect_batch_index, sort_prefix_sum_index) =
             batcher.push(effect_batch, instance_spawn_count);
-        // superfargoth patch (own: a draw of its own for each merged effect): upstream spawns a draw batch only
+        // openlands patch (own: a draw of its own for each merged effect): upstream spawns a draw batch only
         // for a new effect batch, so all effects merged into it are drawn at the first one's depth.
         let effect_batch_index = new_effect_batch_index
             .unwrap_or_else(|| batch::EffectBatchIndex(batcher.len() as u32 - 1));
@@ -5490,7 +5490,7 @@ fn emit_sorted_draw<T, F>(
             // TODO - Profile to confirm.
             #[cfg(feature = "trace")]
             let _span_check_vis = bevy::log::info_span!("check_visibility").entered();
-            // superfargoth patch (own: a draw of its own for each merged effect)
+            // openlands patch (own: a draw of its own for each merged effect)
             let has_visible_entity = effect_batch
                 .effect_data
                 .get(draw_batch.effect_index)
@@ -5702,7 +5702,7 @@ fn emit_binned_draw<T, F, G>(
             // TODO - Profile to confirm.
             #[cfg(feature = "trace")]
             let _span_check_vis = bevy::log::info_span!("check_visibility").entered();
-            // superfargoth patch (own: a draw of its own for each merged effect)
+            // openlands patch (own: a draw of its own for each merged effect)
             let has_visible_entity = effect_batch
                 .effect_data
                 .get(draw_batch.effect_index)
@@ -6952,7 +6952,7 @@ fn draw<'w>(
                 "Emit non-batched draw_indexed_indirect() for {} effect instances...",
                 effect_batch.effect_data.len()
             );
-            // superfargoth patch (own: a draw of its own for each merged effect)
+            // openlands patch (own: a draw of its own for each merged effect)
             for effect_data in effect_batch.effect_data.iter().skip(effect_draw_batch.effect_index).take(1) {
                 pass.set_bind_group(
                     2,
@@ -6988,7 +6988,7 @@ fn draw<'w>(
                 "Emit non-batched draw_indirect() for {} effect instances...",
                 effect_batch.effect_data.len()
             );
-            // superfargoth patch (own: a draw of its own for each merged effect)
+            // openlands patch (own: a draw of its own for each merged effect)
             for effect_data in effect_batch.effect_data.iter().skip(effect_draw_batch.effect_index).take(1) {
                 pass.set_bind_group(
                     2,

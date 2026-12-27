@@ -2,7 +2,7 @@
 // The water finds its own way over the baked ground from the springs to the drains: lakes, fords and falls are not named here.
 //
 // One more water = one more `define`, here or in a mod's own file; a mod patches or deletes these by id. A change needs
-// `bevyrrowind bake`. Off: `sf.tunable` `water.network.world` = false.
+// `scrib bake`. Off: `sf.tunable` `water.network.world` = false.
 //   springs: x metres east, y metres north, radius, flow in m3/s. drains: all within `reach` metres of a line; level: the
 //   sea's, or none where the water drops away. cell_m: smallest cell (a 1 to 3 m brook needs about 0.5). replaces: the
 //   river files this water stands for.

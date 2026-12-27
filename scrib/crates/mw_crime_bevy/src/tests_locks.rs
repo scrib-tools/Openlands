@@ -5,14 +5,14 @@ use bevy_ecs::system::SystemState;
 use mw_game_core::player::HOST_KEY;
 use mw_interaction::data::{HOLDING_LOCKPICK, VERB_PICK};
 use mw_rpg::{ATTR_HEALTH, MwEquipRules, MwSlot, item_health};
-use sf_crime::{LockOutcome, LockState, ObjectLaw};
-use sf_crime_bevy::{LockAttempted, LockSkillUsed};
-use sf_interaction_bevy::{InteractionUser, UseApproved};
-use sf_rpg::{AttrValue, Attrs};
-use sf_script_bevy::Activated;
-use sf_script_bevy::sf_script::Handle;
-use sf_stats_bevy::sf_stats::{Cause, CauseKind, StatOp};
-use sf_stats_bevy::{StatRules, StatTableRes, Stats};
+use ol_crime::{LockOutcome, LockState, ObjectLaw};
+use ol_crime_bevy::{LockAttempted, LockSkillUsed};
+use ol_interaction_bevy::{InteractionUser, UseApproved};
+use ol_rpg::{AttrValue, Attrs};
+use ol_script_bevy::Activated;
+use ol_script_bevy::ol_script::Handle;
+use ol_stats_bevy::ol_stats::{Cause, CauseKind, StatOp};
+use ol_stats_bevy::{StatRules, StatTableRes, Stats};
 
 use super::*;
 use crate::tests::{app, install_db};
@@ -87,7 +87,7 @@ fn a_held_pick_opens_a_lock_wears_and_trains_and_its_last_use_ends_it() {
     assert!(tagged(&mut app), "the pick verb's user tag");
     assert!(app.world().resource::<Messages<LockSkillUsed>>().iter_current_update_messages().count() > 0, "Security is trained");
 
-    app.world_mut().write_message(sf_crime_bevy::CrimeCommand::Lock { object: CHEST, level: Some(1) });
+    app.world_mut().write_message(ol_crime_bevy::CrimeCommand::Lock { object: CHEST, level: Some(1) });
     app.world_mut().run_schedule(FixedUpdate);
     assert_eq!(pick(&mut app), [LockOutcome::Unlocked]);
     assert_eq!(held(&app), None, "the last use: the piece is gone");
@@ -99,24 +99,24 @@ fn a_held_pick_opens_a_lock_wears_and_trains_and_its_last_use_ends_it() {
 /// or used-up pick gives way to the next, Back leaves at no cost.
 #[test]
 fn with_the_ui_a_lock_is_picked_by_hand() {
-    use sf_crime::sweet_spot::SweetSpotSolver;
-    use sf_crime_bevy::ChallengeSessions;
-    use sf_ui_bevy::{ScreenStackRes, UiRegistryRes};
-    use sf_ui_screens::{SweetSpotEvent, SweetSpotScreen};
+    use ol_crime::sweet_spot::SweetSpotSolver;
+    use ol_crime_bevy::ChallengeSessions;
+    use ol_ui_bevy::{ScreenStackRes, UiRegistryRes};
+    use ol_ui_screens::{SweetSpotEvent, SweetSpotScreen};
 
     let Some(db) = install_db().map(Arc::new) else { return };
     let mut app = thief(&db, 100.0);
     let mut ui = RecordDb::new();
-    sf_ui::register_kinds(&mut ui).expect("UI kinds");
-    app.insert_resource(UiRegistryRes(sf_ui::UiRegistry::build(&ui).0)).init_resource::<ScreenStackRes>();
+    ol_ui::register_kinds(&mut ui).expect("UI kinds");
+    app.insert_resource(UiRegistryRes(ol_ui::UiRegistry::build(&ui).0)).init_resource::<ScreenStackRes>();
     app.insert_resource(mw_rpg_bevy::item_use::PcEquip(MwEquipRules::from_records(&db)));
     // The framework's challenge records, which the game's mod loader reads beside the install.
-    let file = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../superfargoth/base/framework/records/challenges.ron");
+    let file = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../openlands/base/framework/records/challenges.ron");
     let mut kinds = RecordDb::new();
-    sf_crime::challenge::register_kinds(&mut kinds).expect("challenge kinds");
+    ol_crime::challenge::register_kinds(&mut kinds).expect("challenge kinds");
     let source = kinds.add_source("framework", &[]);
     let text = std::fs::read_to_string(file).expect("the framework's records");
-    let read = sf_records::apply_record_file(&mut kinds, source, &text, sf_records::RecordFormat::Ron).expect("challenges.ron");
+    let read = ol_records::apply_record_file(&mut kinds, source, &text, ol_records::RecordFormat::Ron).expect("challenges.ron");
     assert!(read.errors.is_empty(), "{:?}", read.errors);
     app.insert_resource(locks::challenge_kinds(&kinds));
     lock_view::add(&mut app);
@@ -130,12 +130,12 @@ fn with_the_ui_a_lock_is_picked_by_hand() {
     };
     // Switched off, the roll opens it as before.
     assert_eq!(pick(&mut app), [LockOutcome::Unlocked]);
-    app.world_mut().write_message(sf_crime_bevy::CrimeCommand::Lock { object: CHEST, level: Some(1) });
+    app.world_mut().write_message(ol_crime_bevy::CrimeCommand::Lock { object: CHEST, level: Some(1) });
     hold(&mut app, &db, 1);
     let mut spare = Attrs::new();
     spare.set(RecordId::new(ATTR_HEALTH), AttrValue::Int(7));
     app.world_mut().resource_mut::<Rpg>().state.pc.loadout.add(RecordId::new(PICK), 1, spare).expect("a spare");
-    app.world_mut().resource_mut::<sf_crime_bevy::ChallengeSettings>().by_hand = true;
+    app.world_mut().resource_mut::<ol_crime_bevy::ChallengeSettings>().by_hand = true;
     frame(&mut app, 0.0, false);
     let is_open = |app: &App| app.world().resource::<ScreenStackRes>().0.is_open(lock_view::LOCKPICK);
     assert_eq!(pick(&mut app), [], "no roll: the lock waits for the player's hands");
@@ -184,8 +184,8 @@ fn with_the_ui_a_lock_is_picked_by_hand() {
 
 #[test]
 fn every_told_lock_outcome_has_its_words() {
-    use sf_crime::LockOutcome as O;
-    let words = include_str!("../../../base/l10n/en/bevyrrowind.ftl");
+    use ol_crime::LockOutcome as O;
+    let words = include_str!("../../../base/l10n/en/scrib.ftl");
     let told: Vec<_> = [O::Unlocked, O::Failed, O::ToolBroken, O::Impossible, O::Disarmed, O::TrapSprung, O::Forced].into_iter().filter_map(lock_view::outcome_key).collect();
     assert_eq!(told.len(), 7);
     for key in told {

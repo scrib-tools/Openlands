@@ -3,7 +3,7 @@
 // on sand the waves never reach (Swash `src/sim/sand/grid.wgsl` `init` and `evolve`, `common.wgsl` `sandsim_band`). Swash's
 // far state leaves the band out; inside a square it holds up to ~0.9 m above the ground water, so without it the
 // sand inside a square read damp and the sand beyond dry, along a straight edge at the square's rim (owner's look
-// 2026-12-20). Patterns are drawn at world XZ, as the shore's sand draws them (`sf_shore_bevy`
+// 2026-12-20). Patterns are drawn at world XZ, as the shore's sand draws them (`ol_shore_bevy`
 // `shore_sand_common.wesl` `sandsim_onGround`). Plain functions, no bindings: the shore's tests link it to check the
 // shore's sand against it.
 

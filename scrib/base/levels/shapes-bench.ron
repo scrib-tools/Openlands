@@ -3,7 +3,7 @@
 // most of them most of the time and each held body carries its 21 body proxies. Columns 1 and 3 stagger (45 N·s: a push,
 // catch steps, the hand-back), columns 2 and 4 go down (120 N·s, past `HitRules::certain_fall`: the fall, the lie, the
 // get-up). Hit directions turn by row. Watch the `shapes:` log line (once a second) and `delirium:` lines.
-// Meters, y up, x east, z south; yaw 0 faces -z. Open with `bevyrrowind scene level-shapes-bench`.
+// Meters, y up, x east, z south; yaw 0 faces -z. Open with `scrib scene level-shapes-bench`.
 (
     name: "shapes-bench",
     description: "16 human NPCs on a 4 x 4 grid, knocked about by periodic impacts so Delirium holds them (body proxies bench)",

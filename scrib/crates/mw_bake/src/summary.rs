@@ -5,10 +5,10 @@ use std::fmt;
 use std::time::{Duration, Instant};
 
 use rayon::prelude::*;
-use sf_bake::{BakeError, BakeReport, StepStats, Store};
-use sf_model::{CookSettings, Cooked};
-use sf_model::steps::MeshCookStep;
-use sf_vfs::{Vfs, VfsPath};
+use ol_bake::{BakeError, BakeReport, StepStats, Store};
+use ol_model::{CookSettings, Cooked};
+use ol_model::steps::MeshCookStep;
+use ol_vfs::{Vfs, VfsPath};
 
 use crate::{ModelUse, dynamic_parts};
 
@@ -99,7 +99,7 @@ impl BakeSummary {
                         summary.lods.resize(levels, LodLevelStats::default());
                         errors.resize(levels, Vec::new());
                     }
-                    let lod0 = u64::from(model.lods.first().map_or(0, sf_model::CookedLod::triangle_count));
+                    let lod0 = u64::from(model.lods.first().map_or(0, ol_model::CookedLod::triangle_count));
                     if lod0 >= u64::from(CookSettings::default().min_triangles) * 2 {
                         summary.lod_eligible += 1;
                         summary.lod_eligible_with_chain += u32::from(levels > 1);

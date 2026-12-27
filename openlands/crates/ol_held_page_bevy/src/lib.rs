@@ -1,5 +1,5 @@
 //! A page held up in both hands to be read (`docs/specs/map-in-hand.md`): a map, a letter, a journal. The record
-//! ([`sf_interaction::held_page::HeldPage`], `sf.interact.page`) says how the sheet is and which object use holds it; the
+//! ([`ol_interaction::held_page::HeldPage`], `sf.interact.page`) says how the sheet is and which object use holds it; the
 //! host says which screen is on it.
 //!
 //! **Use.** The host asks [`HeldPages::take`] and gets the [`PageSurface`]: it puts `UiTargetCamera(surface.camera)` on the
@@ -49,25 +49,25 @@ use bevy_time::{Real, Time};
 use bevy_transform::components::{GlobalTransform, Transform};
 use bevy_ui::{ComputedNode, UiGlobalTransform};
 use bevy_window::{PrimaryWindow, Window};
-use sf_action::MoveKind;
-use sf_action_bevy::{ActionCharacter, ActionRules};
-use sf_camera_bevy::frame::FrameRect;
-use sf_camera_bevy::{CameraFrame, CameraSystems, PlayerCamera};
-use sf_interaction_bevy::sf_interaction::Frame;
-use sf_interaction_bevy::sf_interaction::held_page::HeldPage;
-use sf_interaction_bevy::sf_interaction::object_use::Bounds;
-use sf_interaction_bevy::{ActiveUse, HeldProp, ObjectUseData, ObjectUseSystems, PropPlacement, StartUse, StopUse, UseProp};
-use sf_physics_bevy::{HeldAttach, Holder};
-use sf_records::RecordId;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_ui::{Device, Layer, ScreenStack};
-use sf_ui_bevy::motion::UiCue;
-use sf_ui_bevy::page::{Page, PageAim, PagePointer, PageSurface, PageSystems, Pages, view_ray};
-use sf_ui_bevy::{InputMode, ScreenStackRes, UiAction};
-use sf_world_bevy::big_space::prelude::CellCoord;
-use sf_world_bevy::to_grid;
+use ol_action::MoveKind;
+use ol_action_bevy::{ActionCharacter, ActionRules};
+use ol_camera_bevy::frame::FrameRect;
+use ol_camera_bevy::{CameraFrame, CameraSystems, PlayerCamera};
+use ol_interaction_bevy::ol_interaction::Frame;
+use ol_interaction_bevy::ol_interaction::held_page::HeldPage;
+use ol_interaction_bevy::ol_interaction::object_use::Bounds;
+use ol_interaction_bevy::{ActiveUse, HeldProp, ObjectUseData, ObjectUseSystems, PropPlacement, StartUse, StopUse, UseProp};
+use ol_physics_bevy::{HeldAttach, Holder};
+use ol_records::RecordId;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_ui::{Device, Layer, ScreenStack};
+use ol_ui_bevy::motion::UiCue;
+use ol_ui_bevy::page::{Page, PageAim, PagePointer, PageSurface, PageSystems, Pages, view_ray};
+use ol_ui_bevy::{InputMode, ScreenStackRes, UiAction};
+use ol_world_bevy::big_space::prelude::CellCoord;
+use ol_world_bevy::to_grid;
 
-pub use sf_interaction_bevy::sf_interaction;
+pub use ol_interaction_bevy::ol_interaction;
 pub use tunables::TUNABLES;
 
 /// How pages in the hands are read (`ui.held_page.*`).

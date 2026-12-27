@@ -6,16 +6,16 @@ At bake time every texture a referenced model uses becomes block-compressed KTX2
 BC4 masks), albedo painted with baked-in light is de-lit, and normal-map companions from texture packs are converted to
 the canonical layout. At runtime a VFS layer serves the KTX2 files above every mod while they are still the winners.
 At load, `.ktx2` files start at the first mip level within the quality preset's size cap (S1); an image replaced under its handle re-binds the materials using it (S2,
-`sf_texture_bevy/src/rebind.rs`, line `texture.rebind:`; detail in the spec §9). **Mip streaming (S4, ByroRedux port; off
+`ol_texture_bevy/src/rebind.rs`, line `texture.rebind:`; detail in the spec §9). **Mip streaming (S4, ByroRedux port; off
 by default until the lab check, `texture.stream.enabled`)**: textures over 256 px load only down to their floor and finer
 levels stream in by distance from what is drawn, under a device-derived budget; see "Streaming" below.
 
 ## Streaming (S4, 2026-11-30)
 
-Rules in `superfargoth/crates/sf_texture/src/stream.rs` (file map; ByroRedux MIT `f7da2b3d`), Bevy side in
-`sf_texture_bevy/src/stream.rs` + `stream_gpu.rs`. Each frame in `PostUpdate` (`TextureStreamSystems`): `track_images`
+Rules in `openlands/crates/ol_texture/src/stream.rs` (file map; ByroRedux MIT `f7da2b3d`), Bevy side in
+`ol_texture_bevy/src/stream.rs` + `stream_gpu.rs`. Each frame in `PostUpdate` (`TextureStreamSystems`): `track_images`
 registers images the loader loaded at their floor (`StreamCatalog`), `want_mesh_draws::<StandardMaterial>` wants levels for
-visible `Mesh3d` draws, `sf_scene_bevy/src/texture_demand.rs` for the static scene's clusters (baked `texture.demand`,
+visible `Mesh3d` draws, `ol_scene_bevy/src/texture_demand.rs` for the static scene's clusters (baked `texture.demand`,
 `.sftd` on `baked://`), then `stream_step` runs the registry's wanted pass (`apply_wanted`, 0.35 ms over 3 000 textures),
 starts IO reads (4 in flight), and lands changes as a data-less `Image` of the new level range under the same handle; the
 render world copies the shared levels from the old texture and writes the new ones (`stream_gpu.rs`), S2 re-binds. A
@@ -23,17 +23,17 @@ demotion waits 120 frames. The budget is re-derived twice a second from `texture
 query). While promotions are pending, `RevealHolds` holds `texture.stream`. Game: `exterior.rs` adds the plugin when
 `texture.stream.enabled`; tunables in `quality_presets.rs` (`start_values`, `bind_live`). Line `texture.stream:` once each
 burst settles. Not yet run on a GPU: the lab `level-texture-stream-lab` (`mw_exterior_bevy/src/level/texture_stream_lab.rs`,
-charts as a loose VFS layer) is its first check, TX-3. Reads through the VFS are in place and seekable (`VfsSource::open`, `sf_vfs/src/open.rs`): the loader and the streamer read only the prefix they need from loose files and the bake store (BSA entries still copy whole).
+charts as a loose VFS layer) is its first check, TX-3. Reads through the VFS are in place and seekable (`VfsSource::open`, `ol_vfs/src/open.rs`): the loader and the streamer read only the prefix they need from loose files and the bake store (BSA entries still copy whole).
 
 ## How it works
 
-**Framework** (`superfargoth/crates/sf_texture`, Bevy-free, `lib.rs:1-30`): `cook` (role to format: `format_for`,
+**Framework** (`openlands/crates/ol_texture`, Bevy-free, `lib.rs:1-30`): `cook` (role to format: `format_for`,
 `cook_levels`, BC4/BC5 encoders, gamma-correct mip chains), `ktx2_out` (`BlockFormat`, `write_ktx2`, BC7 encode), `rewrap`
 (shipped DDS or KTX2 blocks into KTX2 unchanged, missing mips filled), `remap` (block-exact Y flip, R/B swap, alpha drop),
 `profile` (a pack's conventions as data), `delight` (`shading_grid` `delight.rs:251`, `delight` `:372`: divides the
 low-frequency painted light out).
 
-**Morrowind steps** (`bevyrrowind/crates/mw_bake`). Order in `bevyrrowind bake`: de-light, then cook (it skips de-lit files).
+**Morrowind steps** (`scrib/crates/mw_bake`). Order in `scrib bake`: de-light, then cook (it skips de-lit files).
 - `texture.roles` per model, `texture.delight` per winning file, `texture.delight.index`, `texture.alpha_class` + `.index`
   (cutout or translucent; read by the static-scene bake) (`delight.rs:53-57,480-482`; `bake_delight` `:647`). Strength
   `DEFAULT_STRENGTH` 0.5 (`:61`), `MIN_SIDE` 64 (`:63`). Skipped: non-albedo uses (glow, detail, decal, effects,
@@ -48,8 +48,8 @@ low-frequency painted light out).
 **Normal maps**: `normal_companion` (`cook.rs:303`) finds `_n`, `_nh`, `_nm` companions, cooked to linear BC5 with the
 profile's Y flip (BC1 normals stay BC1). `tangent_rule` (`mw_bake/src/cook.rs:452`, rule v3 since 2026-11-15, fix B2)
 gives every `mesh.cook`, `mesh.rest` and `mesh.rig` MikkTSpace tangents, companion or not (UV-less meshes: a fixed basis
-perpendicular to the normal, `sf_model/src/tangent.rs`; the loader Gram-Schmidts tangents of normal-less sources against
-its smooth normals). Statics without a normal map bind one shared 1x1 Rgba16Float flat map (`sf_world_bevy` matclass
+perpendicular to the normal, `ol_model/src/tangent.rs`; the loader Gram-Schmidts tangents of normal-less sources against
+its smooth normals). Statics without a normal map bind one shared 1x1 Rgba16Float flat map (`ol_world_bevy` matclass
 `FLAT_NORMAL_MAP`, decodes to exactly (0,0,1)), so a material class has one `NORMAL_MAP` key; `--off flatnormal` = old split.
 Runtime material: `mw_assets/src/cooked.rs:296` (`cooked_material_with`). `_nh` height → BC4 `depth_map` (parallax per
 preset, `cook_depth` / `texture.cook.depth`, `map_ab::Parallax`; T4d, textures.md §9).
@@ -68,13 +68,13 @@ Basis, cubemaps, JPEG. Matrix test over BSA, loose and mod sources: `mw_bake/tes
 **ORM / `_spec` maps** (TS-2, 2026-11-13; textures-adapter.md §10): `plan_orms` (`cook.rs:358`) finds a base texture's
 `_spec` and reads it with its own source's profile: `wareya-pbr` = packed ORM, rewrapped through the block-exact R↔B swap
 (BC1 stays BC1, DXT5 → BC1, BC7 swaps fields) by `cook_orm` (`:496`); `openmw` = OpenMW's specular map, converted by
-`cook_specular` (`:605`: roughness `(2/(n+2))^¼` from the Blinn-Phong exponent `n = 255·A`, `sf_texture::specular_to_orm`,
+`cook_specular` (`:605`: roughness `(2/(n+2))^¼` from the Blinn-Phong exponent `n = 255·A`, `ol_texture::specular_to_orm`,
 no occlusion, dielectric, colour dropped) to linear BC1. The index publishes base → companion, served as
 `cooked/texture_orms.postcard` (`read_orms` `:1139`). The material builder (`mw_assets/src/lib.rs:483`) binds it as
 `metallic_roughness_texture` (and `occlusion_texture` for a packed ORM), `metallic` and `perceptual_roughness` 1.0,
 `reflectance` 0.5; materials without one keep 0 / 0.85 / 0.3. Pack-defect repair (owner question 7): profile quirk
 `FillEmptyLevel0(role: Orm, channel: B)` in `data/texture_profiles.ron`, **off**; rebuilds an empty level-0 metal channel
-from level 1 (`sf_texture::fill_empty_level0`, BC1 only), counted `level 0 rebuilt` in the `texture.cook:` line.
+from level 1 (`ol_texture::fill_empty_level0`, BC1 only), counted `level 0 rebuilt` in the `texture.cook:` line.
 
 **Runtime layer**: `CookedTextureLayer` (`cook.rs:781`, mounted by `mw_boot_bevy/src/delight.rs`) serves `<stem>.ktx2`
 for an index entry only while the source is still the winner with the fingerprint the bake saw and the only variant of
@@ -82,10 +82,10 @@ its stem (`sole_variant`); a newer mod file wins and the next bake cooks it.
 
 ## Bevy features used
 
-`.ktx2`: our `CappedKtx2Loader` (S1, `superfargoth/crates/sf_texture_bevy/src/lib.rs:146`), registered after Bevy's `ImageLoader`
+`.ktx2`: our `CappedKtx2Loader` (S1, `openlands/crates/ol_texture_bevy/src/lib.rs:146`), registered after Bevy's `ImageLoader`
 (last registered wins per extension, `bevy_asset` `server/loaders.rs` `find`; one expected startup `warn!` `Duplicate
 AssetLoader preregistered ... ["ktx2"]`: Bevy 0.20 can't replace a loader, and `tonemapping_luts` keeps `bevy_image/ktx2` on).
-It reads the header + level index, plans the cap (`sf_texture::level_cap` `plan` `:134`, `first_level` `:201`: first level
+It reads the header + level index, plans the cap (`ol_texture::level_cap` `plan` `:134`, `first_level` `:201`: first level
 with larger side ≤ cap, backed off to a whole 4x4 block for BCn; BasisLZ/3D/unknown formats served whole), reads only the
 file prefix the kept levels need (levels are stored smallest first), rewrites header/index (`trim` `:223`, level bytes
 unchanged) and hands it to Bevy's `ImageLoader` (same `ImageLoaderSettings`: sRGB from the settings, sampler). Cap:
@@ -97,17 +97,17 @@ Materials: the companions (normal, ORM, depth) go into StandardMaterial's bindle
 
 ## Switches and counters
 - `--off texvariety` (bench only, wrong look by design): every streamed static binds one shared image per texture slot
-  (`FoldRules::one_texture_set`, `superfargoth/crates/sf_world_bevy/src/matclass.rs`), keys and batch sets unchanged; it
+  (`FoldRules::one_texture_set`, `openlands/crates/ol_world_bevy/src/matclass.rs`), keys and batch sets unchanged; it
   measures what the texture count of the material slab costs (ledger perf 2026-11-17: >= 1.8 ms render thread).
 - Tunable `render.depth_only.skip_material` (restart, on by default, owner 2026-11-17): opaque StandardMaterial depth-only draws skip the material
-  bind group (vendored `bevy_pbr`, marker `superfargoth patch (own: depth-only no material)`); inconclusive so far.
+  bind group (vendored `bevy_pbr`, marker `openlands patch (own: depth-only no material)`); inconclusive so far.
 - Card memory: wgpu's allocator takes blocks from the driver and gives one back only when it is empty; blocks are at most 64 MiB
   (`render.wgpu.memory_block_mib`, restart; wgpu's own 256 left 2 GiB held and unused after a load, BG-537). Uploads can wait in the computer's memory (`render.wgpu.staging_in_host_memory`, restart, off, no gain measured; vendored
-  `superfargoth/vendor/wgpu-hal/src/vulkan/device.rs` `buffer_memory_selection`, gfx-rs/wgpu#11416); stock wgpu 28 to 30 puts them on a card with
+  `openlands/vendor/wgpu-hal/src/vulkan/device.rs` `buffer_memory_selection`, gfx-rs/wgpu#11416); stock wgpu 28 to 30 puts them on a card with
   Resizable BAR. Log line `gpu.memory:` (held, used, sparse blocks, uploads, largest names) and gauges `gpu_memory/reserved_mib`,
-  `gpu_memory/used_mib`: `superfargoth/crates/sf_diag_bevy/src/gpu_memory.rs`, read with the texture gauge.
+  `gpu_memory/used_mib`: `openlands/crates/ol_diag_bevy/src/gpu_memory.rs`, read with the texture gauge.
 - Tunable `render.wgpu.bind_group_walk_once` (restart, **on** since 2026-11-17): a render pass walks each bind group's textures once
-  (vendored `wgpu-core`, `superfargoth/vendor/wgpu-core/src/command/bind_group_walk.rs`; set in
+  (vendored `wgpu-core`, `openlands/vendor/wgpu-core/src/command/bind_group_walk.rs`; set in
   `mw_exterior_bevy/src/quality_presets.rs` `add_gates`). Stock wgpu re-registers the whole slab at every draw that
   follows a change of the mesh group or of a layout below group 3: ~31 slab walks a frame on the Balmora walk, ~4.7
   with the switch (one per pass binding it); frame -1.15 ms, render thread -1.37 (ledger perf 2026-11-17).
@@ -115,9 +115,9 @@ Materials: the companions (normal, ORM, depth) go into StandardMaterial's bindle
   CSV): bind groups merged / init-registered by render passes and the texture entries walked or skipped.
 
 Load-time cap (S1): `texture.cap: <cap>, N ktx2 loaded, M capped, U uncappable, X MiB loaded, Y MiB skipped` (GPU bytes;
-logged once each loading burst has been still 2 s; resource `sf_texture_bevy::TextureCapStats`). `--off delight` (`mw_game_core/src/perf.rs:175`; also drops the cooked layer's de-lit files); bake lines `texture.cook:` and
+logged once each loading burst has been still 2 s; resource `ol_texture_bevy::TextureCapStats`). `--off delight` (`mw_game_core/src/perf.rs:175`; also drops the cooked layer's de-lit files); bake lines `texture.cook:` and
 the de-light report with per-`Skip` counts. At startup `texture.cook: layer mounted, ... N normal companions, M ORM companions`
-(`mw_boot_bevy/src/delight.rs:69`). Live (TX-DIAG, `sf_diag_bevy/src/textures.rs`, every interactive run via
+(`mw_boot_bevy/src/delight.rs:69`). Live (TX-DIAG, `ol_diag_bevy/src/textures.rs`, every interactive run via
 `mw_devtools_bevy::pipeline_watch::add`): `textures.live:` (images, GPU MiB per BC family from the texture descriptors,
 normal maps in an sRGB format) and `materials.live:` (StandardMaterials with normal / metallic_roughness / occlusion / depth
 maps; shown normal-mapped entities whose mesh lacks tangents or UV0, which Bevy silently ignores; `unread` = RENDER_WORLD
@@ -142,7 +142,7 @@ ORM either yet (no companions passed). A pack shipping wareya-style `_spec` must
 from the same companions (T5, `mw_bake/src/world/layer_maps.rs`) but stay RGBA8 256² (BC7/BC5 and size per preset: T6;
 the `_nh` height isn't moved into the albedo's alpha). Tangent handedness (fixed 2026-11-13, tx-tangent): cooked
 tangents store Bevy's sign, the negated MikkTSpace one, like `Mesh::generate_tangents` (`bevy_mesh` `mikktspace.rs:126`;
-`sf_model/src/tangent.rs` `bevy_handed`), so +Y-up normals read with green up and cooked meshes agree with the loader's
+`ol_model/src/tangent.rs` `bevy_handed`), so +Y-up normals read with green up and cooked meshes agree with the loader's
 fallback; mirrored rigid parts flip `w` (`skin.rs` `rigid`). Bakes before `KEY_FORMAT` 4 had green inverted: re-bake.
 Normal-map look (TX-1) awaits the owner. Sizes that aren't whole 4x4
 blocks are served as shipped (`CookSkip::Unaligned`; a raw unaligned BC DDS can't load), and a stem in two extensions
@@ -150,5 +150,5 @@ across sources (BSA `.dds`, mod `.tga`) is `Ambiguous`, served as shipped (textu
 
 ## Specs
 
-`superfargoth/docs/specs/textures.md` (sections 5 Part A, 6 Part B residency, 7 Part C normal maps, 9 Slices), `bake.md`
-(De-lighting); `bevyrrowind/docs/specs/textures-adapter.md` (Roles, Companions, De-light rule, PBR packs).
+`openlands/docs/specs/textures.md` (sections 5 Part A, 6 Part B residency, 7 Part C normal maps, 9 Slices), `bake.md`
+(De-lighting); `scrib/docs/specs/textures-adapter.md` (Roles, Companions, De-light rule, PBR packs).

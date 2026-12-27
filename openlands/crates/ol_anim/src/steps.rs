@@ -1,6 +1,6 @@
 //! Bake steps (animation.md "Bake steps"): `skeleton.cook`, `rig.profile`, `anim.cook`
 //! and `anim.retarget`, sharing one [`AnimBake`] (importers, adapter
-//! rules, cook settings), as `sf_terrain`'s steps share `TerrainBake`.
+//! rules, cook settings), as `ol_terrain`'s steps share `TerrainBake`.
 //!
 //! Subjects:
 //! - `skeleton.cook`: the skeleton source file (a model or animation file
@@ -19,7 +19,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use serde::{Deserialize, Serialize};
-use sf_bake::{BakeError, Baker, Digest, PlanCx, ProductKey, RunCx, Step};
+use ol_bake::{BakeError, Baker, Digest, PlanCx, ProductKey, RunCx, Step};
 
 use crate::{
     AnimImporter, AnimSource, CLIP_FORMAT, Clip, ClipEnd, ClipRules, MatchPoses, CookSettings, RIG_PROFILE_FORMAT, RetargetRig, Retargeter, RigHints,
@@ -172,7 +172,7 @@ pub fn source_rules(rules: &ClipRules) -> ClipRules {
 /// clip, and so does a foot lock that rejects it
 /// ([`crate::FootLockStats::rejection`]) or a pose match onto `poses` that
 /// does ([`crate::PoseMatchStats::rejection`]): the graph compile then takes the
-/// slot's next candidate or its fallback (`sf_anim_graph` steps). The bake step and review tools
+/// slot's next candidate or its fallback (`ol_anim_graph` steps). The bake step and review tools
 /// that cook in process share it.
 pub fn retarget_product(
     retargeter: &Retargeter,
@@ -522,7 +522,7 @@ impl Step for AnimRetargetStep {
         // 4: leg IK weights eased around contact changes and a stable knee pole (AN-22).
         // 5: matched retarget pose for the trunk (auto-align keeps each rig's rest spine,
         //    neck and head; the rigs are keyed too, this marks the output change).
-        // 6: retarget-pose offsets per source and target rig (`sf_character::PoseOffset`,
+        // 6: retarget-pose offsets per source and target rig (`ol_character::PoseOffset`,
         //    UE5 "Edit Retarget Pose"; in the keyed rigs' retarget poses).
         // 7: target-rig rules `ClipRules::pelvis_fit` and `mirror` (`Retargeter::clip_post`,
         //    `retarget_product`; keyed when set) and the leg IK fix of AN26b1.

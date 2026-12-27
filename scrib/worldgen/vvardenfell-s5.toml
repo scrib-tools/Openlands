@@ -1,7 +1,7 @@
 # WG-S5 Veloren LEM port + heterogeneous fields + finite time: Vvardenfell at S = 10, same layout as S4
-# (specs: superfargoth/docs/specs/worldgen.md "Pipeline" / "Irregularity is designed in", bevyrrowind/docs/specs/worldgen-adapter.md).
-# Run from the repo root:  target/release/scrib-worldgen run bevyrrowind/worldgen/vvardenfell-s5.toml
-# Input: the WG-S1 guide (`bevyrrowind worldgen-dump --out target/worldgen/vvardenfell`), derived from the player's
+# (specs: openlands/docs/specs/worldgen.md "Pipeline" / "Irregularity is designed in", scrib/docs/specs/worldgen-adapter.md).
+# Run from the repo root:  target/release/scrib-worldgen run scrib/worldgen/vvardenfell-s5.toml
+# Input: the WG-S1 guide (`scrib worldgen-dump --out target/worldgen/vvardenfell`), derived from the player's
 # install, never shipped. Output: target/worldgen/s5/ (README.md there has the numbers).
 # Question: does the Veloren erosion port with per-cell erodibility (rock-type map), uplift noise, a noisy start and a
 # finite-time stop break S4 C1's evenly spaced parallel valleys ("motherboard"; WG-R4: Perron et al. 2009)?

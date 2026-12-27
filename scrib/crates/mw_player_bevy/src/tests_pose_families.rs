@@ -2,15 +2,15 @@
 //! family the loaded defs name, with each kind's fallback from the builtin mod's `sf.interact.clip_fallback` records,
 //! and names the baked pose clips no def can play.
 
-use sf_action::SlotKey;
-use sf_interaction_bevy::sf_interaction::data::{ObjectFacts, Problem, register_kinds};
-use sf_interaction_bevy::sf_interaction::{SlotKind, TagId};
-use sf_interaction_bevy::{InteractionData, Resolved, SeatSet};
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_action::SlotKey;
+use ol_interaction_bevy::ol_interaction::data::{ObjectFacts, Problem, register_kinds};
+use ol_interaction_bevy::ol_interaction::{SlotKind, TagId};
+use ol_interaction_bevy::{InteractionData, Resolved, SeatSet};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
 
 use super::*;
 
-/// The builtin mod's interaction records (`bevyrrowind/base/records/`).
+/// The builtin mod's interaction records (`scrib/base/records/`).
 static BASE: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| mw_base::GAME.text("records/interaction.ron"));
 
 /// A mod's throne with its own clip family, and a seat slot naming none.
@@ -39,7 +39,7 @@ pub(crate) fn base_families() -> ClipFamilies {
 }
 
 /// The throne's def as the shell resolves it from the loaded records.
-fn throne(db: &RecordDb) -> Arc<sf_interaction_bevy::sf_interaction::data::ResolvedDef> {
+fn throne(db: &RecordDb) -> Arc<ol_interaction_bevy::ol_interaction::data::ResolvedDef> {
     let mut data = InteractionData::default();
     data.rebuild(db, &mw_interaction::data::vocabulary());
     assert!(data.issues().is_empty(), "{:?}", data.issues());
@@ -48,8 +48,8 @@ fn throne(db: &RecordDb) -> Arc<sf_interaction_bevy::sf_interaction::data::Resol
     def
 }
 
-/// What the activation offers a pose slot (`sf_interaction_bevy` `offered_verbs`): its family plays here.
-fn offered(sets: &sf_interaction_bevy::SeatClipSets, def: &sf_interaction_bevy::sf_interaction::data::ResolvedDef, key: &str) -> Option<String> {
+/// What the activation offers a pose slot (`ol_interaction_bevy` `offered_verbs`): its family plays here.
+fn offered(sets: &ol_interaction_bevy::SeatClipSets, def: &ol_interaction_bevy::ol_interaction::data::ResolvedDef, key: &str) -> Option<String> {
     let slot = &def.def.slots[def.slot_keys.iter().position(|k| k == key).expect("the slot")];
     assert!(matches!(slot.kind, SlotKind::Pose { .. }));
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "a seat height in whole cm")]

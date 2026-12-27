@@ -9,10 +9,10 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, Once, RwLock};
 
 use glam::Vec2;
-use sf_bake::{BakeError, Baker, Digest, Inputs, ProductKey, RunCx, Store};
-use sf_ids::PlayerId;
-use sf_map::*;
-use sf_records::RecordId;
+use ol_bake::{BakeError, Baker, Digest, Inputs, ProductKey, RunCx, Store};
+use ol_ids::PlayerId;
+use ol_map::*;
+use ol_records::RecordId;
 
 use crate::raster::box4;
 use crate::vector::coast_segments;
@@ -394,7 +394,7 @@ fn an_authored_image_replaces_the_raster_pass_and_an_authored_tile_one_tile() {
 }
 
 #[test]
-fn the_region_raster_reveals_exactly_its_cells_through_sf_map() {
+fn the_region_raster_reveals_exactly_its_cells_through_ol_map() {
     let w = isle("isle_reg", true);
     let dir = tempfile::tempdir().unwrap();
     let b = baker(&env(&w), dir.path(), BakeParams::default());

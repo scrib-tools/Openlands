@@ -1,4 +1,4 @@
-// How projectiles fly (builtin mod `mw`; superfargoth combat-delivery.md "C8a, first slice"). A dev build reads a saved file
+// How projectiles fly (builtin mod `mw`; openlands combat-delivery.md "C8a, first slice"). A dev build reads a saved file
 // at the next launch; what is in the air keeps the values it left with.
 //
 // A spell's bolt takes the record named after its first target effect (its key in lower case: `firedamage`, `soultrap`,

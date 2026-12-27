@@ -1,4 +1,4 @@
-//! What a script plays (superfargoth `docs/specs/audio.md` "Scripts"; BG-146): the voice line of a `Say` on its speaker and
+//! What a script plays (openlands `docs/specs/audio.md` "Scripts"; BG-146): the voice line of a `Say` on its speaker and
 //! the track of a `StreamMusic` over the moods. Switch `audio.script.enabled`: off, the messages are read and dropped.
 //!
 //! As `OpenMW` at 4e718b50 (`apps/openmw/mwsound/soundmanagerimp.cpp` `say`, `streamMusic`, `updateMusic`, `clear`): a new
@@ -17,13 +17,13 @@ use bevy_ecs::system::SystemParam;
 use bevy_log::{info, warn};
 use bevy_time::{Real, Time};
 use mw_rpg_bevy::dialogue::{ScriptLines, ScriptMusic, ScriptSay, ScriptSaysSent, key};
-use sf_audio::{Attenuation, Bus, SCRIPT_LINE_MAX_S, SCRIPT_OVERTIME_S, SCRIPT_SOUND};
-use sf_audio_bevy::{AudioBank, AudioCues, AudioDucking, AudioSystems, CueInstance, Music, PlayLine, PlaySound, Sound, SoundAt, Voice};
-use sf_character_bevy::{Character, CharacterPlacement};
-use sf_records::{RecordDb, RecordId};
-use sf_save_bevy::LoadDone;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_vfs::Vfs;
+use ol_audio::{Attenuation, Bus, SCRIPT_LINE_MAX_S, SCRIPT_OVERTIME_S, SCRIPT_SOUND};
+use ol_audio_bevy::{AudioBank, AudioCues, AudioDucking, AudioSystems, CueInstance, Music, PlayLine, PlaySound, Sound, SoundAt, Voice};
+use ol_character_bevy::{Character, CharacterPlacement};
+use ol_records::{RecordDb, RecordId};
+use ol_save_bevy::LoadDone;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_vfs::Vfs;
 
 /// Where the files are, how far a voice carries, the switch, and the lines that play.
 #[derive(Resource)]

@@ -1,5 +1,5 @@
-//! A level's trees (`scatter:` of its land, `sf_level::Scatter`) as the one tree source every tier draws from
-//! (`sf_bigworld::InstanceSource`): [`LevelTrees`]. Any level with a scatter gets a
+//! A level's trees (`scatter:` of its land, `ol_level::Scatter`) as the one tree source every tier draws from
+//! (`ol_bigworld::InstanceSource`): [`LevelTrees`]. Any level with a scatter gets a
 //! `CanopyForest` over it, for the near trees and the far forest, with the models its species list ([`crate::tree_models`]);
 //! nothing else inserts one, so the game has none.
 
@@ -7,10 +7,10 @@ use std::sync::Arc;
 
 use bevy::prelude::*;
 use glam::DVec2;
-use sf_bigworld_bevy::sf_bigworld::{CanopySpecies, Instance, InstanceSource, SpeciesDims, SyntheticForest, Thinned, TileKey, tunables::DENSITY_SCALE};
-use sf_bigworld_bevy::{ForestDensity, ForestSheds};
-use sf_level::{Land, Level, Scatter, ScatterSpecies};
-use sf_records::{RecordDb, RecordId};
+use ol_bigworld_bevy::ol_bigworld::{CanopySpecies, Instance, InstanceSource, SpeciesDims, SyntheticForest, Thinned, TileKey, tunables::DENSITY_SCALE};
+use ol_bigworld_bevy::{ForestDensity, ForestSheds};
+use ol_level::{Land, Level, Scatter, ScatterSpecies};
+use ol_records::{RecordDb, RecordId};
 
 use crate::tree_models::{self, TreeAsk, TreeAssets, TreeKinds, TreeKindsLoad, TreeSpecies};
 

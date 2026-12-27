@@ -3,7 +3,7 @@
 use bevy_app::App;
 use bevy_ecs::prelude::*;
 use mw_actors_bevy::faces::Talking;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use crate::mouths;
 use crate::voices::LipSync;

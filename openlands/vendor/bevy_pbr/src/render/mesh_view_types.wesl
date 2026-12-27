@@ -44,9 +44,9 @@ struct DirectionalLight {
     decal_index: u32,
     sun_disk_angular_size: f32,
     sun_disk_intensity: f32,
-    // superfargoth patch (own, CW-8: directional shadow fade): 1 = stock.
+    // openlands patch (own, CW-8: directional shadow fade): 1 = stock.
     shadow_fade: f32,
-    // superfargoth patch (own, E1b: directional atmosphere scatter): scale of the light's
+    // openlands patch (own, E1b: directional atmosphere scatter): scale of the light's
     // in-scattering in the `Atmosphere` passes, 0..1, 1 = stock.
     atmosphere_scatter: f32,
 };
@@ -91,7 +91,7 @@ struct Lights {
 };
 
 const AMBIENT_LIGHT_FLAGS_AFFECTS_LIGHTMAPPED_MESHES_BIT: u32           = 1u << 0u;
-// superfargoth patch (own, N1: ambient specular toggle): `AmbientLightSpecular(false)`.
+// openlands patch (own, N1: ambient specular toggle): `AmbientLightSpecular(false)`.
 const AMBIENT_LIGHT_FLAGS_DIFFUSE_ONLY_BIT: u32                         = 1u << 1u;
 
 struct Fog {
@@ -253,7 +253,7 @@ struct ClusteredDecals {
     decals: array<ClusteredDecal>,
 }
 
-// superfargoth patch (own, GI): GiProbeVolumeUniform (render/gi_probes.rs).
+// openlands patch (own, GI): GiProbeVolumeUniform (render/gi_probes.rs).
 struct GiProbeVolume {
     // xyz: grid min corner, w: spacing (m).
     origin_spacing: vec4<f32>,
@@ -264,13 +264,13 @@ struct GiProbeVolume {
     bias_intensity: vec4<f32>,
 }
 
-// superfargoth patch (own, CW-13b: 2D point shadow atlas): GpuShadowAtlasTile (render/point_shadow_atlas.rs).
+// openlands patch (own, CW-13b: 2D point shadow atlas): GpuShadowAtlasTile (render/point_shadow_atlas.rs).
 struct ShadowAtlasTile {
     uv_offset: vec2<f32>,
     uv_scale: f32,
-    // bits 0..2: atlas kind (0=empty, 1=static, 2=live), bits 2..13: tile_px, bits 13..17: pcf_radius_q4 (0.25 px steps), bits 17..32: inv_guard_tan_q15 (superfargoth patch (own, shadow fix F4)).
+    // bits 0..2: atlas kind (0=empty, 1=static, 2=live), bits 2..13: tile_px, bits 13..17: pcf_radius_q4 (0.25 px steps), bits 17..32: inv_guard_tan_q15 (openlands patch (own, shadow fix F4)).
     flags_and_size: u32,
-    // superfargoth patch (own, shadow fix F8): bias in this tile's texels (GpuShadowAtlasTile).
+    // openlands patch (own, shadow fix F8): bias in this tile's texels (GpuShadowAtlasTile).
     depth_bias_texels: f32,
     slope_bias: f32,
     slope_bias_max_texels: f32,

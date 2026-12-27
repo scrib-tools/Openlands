@@ -1,4 +1,4 @@
-//! Stage copies: a character drawn a second time, by a camera that shows nothing else (`sf_stage_bevy`, the
+//! Stage copies: a character drawn a second time, by a camera that shows nothing else (`ol_stage_bevy`, the
 //! inventory's dressing view).
 //!
 //! While [`OnStage`] is on a character's root, every mesh of its body, its clothes and what it holds has a
@@ -20,9 +20,9 @@ use bevy_mesh::Mesh3d;
 use bevy_mesh::skinning::SkinnedMesh;
 use bevy_pbr::{MeshMaterial3d, StandardMaterial};
 use bevy_transform::components::GlobalTransform;
-use sf_character::Readiness;
-use sf_skin_bevy::Undressed;
-use sf_view_bevy::Offscreen;
+use ol_character::Readiness;
+use ol_skin_bevy::Undressed;
+use ol_view_bevy::Offscreen;
 
 use crate::held::HeldProps;
 use crate::pick::StagePick;
@@ -35,7 +35,7 @@ pub struct OnStage(pub RenderLayers);
 
 /// On a character's root, beside [`OnStage`]: the stage shows what it holds at this readiness, whatever its
 /// [`crate::CharacterReadiness`]; the props in the world stay as they are. Which are hidden then is their own record's rule
-/// ([`sf_character::HeldItem::mount`]). Their place follows it on a [`StageDouble`] only: without one a copy hangs where its
+/// ([`ol_character::HeldItem::mount`]). Their place follows it on a [`StageDouble`] only: without one a copy hangs where its
 /// prop does. Goes with [`OnStage`].
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct StageReadiness(pub Readiness);

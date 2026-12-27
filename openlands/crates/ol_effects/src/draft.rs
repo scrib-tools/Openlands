@@ -1,7 +1,7 @@
 //! A spell while it is put together (magic.md "Making a spell"): words go in and out, each step judged by the grammar of
 //! [`crate::words`]. A draft may be unfinished, never wrong in a way no further word can cure.
 
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 use crate::book::SourceDef;
 use crate::data::{SpellData, Word};

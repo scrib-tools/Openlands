@@ -4,8 +4,8 @@ use std::time::Duration;
 
 use bevy_camera::{CameraProjection, ComputedCameraValues, PerspectiveProjection, RenderTargetInfo};
 use bevy_math::{Quat, UVec2};
-use sf_tunables_bevy::Tunables;
-use sf_tunables_bevy::sf_tunables::{SetBy, Value};
+use ol_tunables_bevy::Tunables;
+use ol_tunables_bevy::ol_tunables::{SetBy, Value};
 
 use super::*;
 

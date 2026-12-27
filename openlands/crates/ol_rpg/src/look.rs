@@ -12,7 +12,7 @@
 //! An item covers zones as a bit mask (zone `i` = bit `i`, at most [`MAX_ZONES`]), so a robe
 //! covers the torso and the legs with one entry.
 
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 use crate::Loadout;
 use crate::rules::{FactPath, FactValue, sym};

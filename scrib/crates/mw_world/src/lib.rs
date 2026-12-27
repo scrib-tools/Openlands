@@ -4,11 +4,11 @@
 //! to show (a model path), where (engine-space transform), and any light it
 //! emits. Engines spawn placements however they like (the M1 viewer path).
 //!
-//! The world adapter (spec `docs/specs/world-adapter.md`) feeds superfargoth:
+//! The world adapter (spec `docs/specs/world-adapter.md`) feeds openlands:
 //! - [`worldspaces`]: `Worldspace` records (the exterior plus one per
 //!   interior) and `DoorLink`s paired from door destinations;
-//! - [`source`]: `MwWorldSource`, the `sf_world::WorldSource` over cells;
-//! - [`terrain`]: `MwTerrainSource`, the `sf_terrain::TerrainSource` over
+//! - [`source`]: `MwWorldSource`, the `ol_world::WorldSource` over cells;
+//! - [`terrain`]: `MwTerrainSource`, the `ol_terrain::TerrainSource` over
 //!   `LAND`, and `LTEX` as terrain layers;
 //! - [`ids`] and [`convert`]: stable identities and unit/axis conversion.
 
@@ -35,7 +35,7 @@ pub use worldspaces::{CellEnvironment, DoorStats, WorldRecords};
 mod adapter_tests;
 
 use mw_nif::coords::{self, Trs};
-use sf_records::{RecordDb, RecordId};
+use ol_records::{RecordDb, RecordId};
 use tes3::esp::{
     Activator, Alchemy, Apparatus, Armor, Book, Cell, Clothing, Container, Creature, Door, Ingredient, Light,
     LightFlags, Lockpick, MiscItem, Npc, Probe, Reference, RepairItem, Static, Weapon,
@@ -282,7 +282,7 @@ pub fn find_cell<'a>(db: &'a RecordDb, name: &str) -> Option<&'a Cell> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sf_vfs::{MemSource, Vfs};
+    use ol_vfs::{MemSource, Vfs};
     use tes3::esp::{CellFlags, FileType, Header, LightData, Plugin, TES3Object};
 
     fn content() -> mw_records::LoadedContent {

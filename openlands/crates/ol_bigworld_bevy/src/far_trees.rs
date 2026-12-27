@@ -18,10 +18,10 @@ use bevy_math::DVec3;
 use bevy_render::renderer::RenderDevice;
 use bevy_render::storage::ShaderBuffer;
 use bevy_transform::components::GlobalTransform;
-use sf_bigworld::{RingSettings, TileKey, canopy_math};
-use sf_coords::WorldPos;
-use sf_diag_bevy::{DiagCounters, sf_diag::unit};
-use sf_terrain_bevy::{TerrainCamera, TerrainOrigin};
+use ol_bigworld::{RingSettings, TileKey, canopy_math};
+use ol_coords::WorldPos;
+use ol_diag_bevy::{DiagCounters, ol_diag::unit};
+use ol_terrain_bevy::{TerrainCamera, TerrainOrigin};
 
 use crate::blocks::{CLUSTER_BYTES, TreeBlock};
 use crate::impostor::{TreeImpostorMaterial, TreeImpostors};
@@ -103,7 +103,7 @@ fn pool_size(asked: u32, device: Option<&RenderDevice>) -> u32 {
     let most = limits.max_storage_buffer_binding_size.min(limits.max_buffer_size) / CLUSTER_BYTES as u64;
     let size = asked.min(u32::try_from(most).unwrap_or(u32::MAX));
     if size < asked {
-        log::warn!("sf_bigworld_bevy: this device's buffers hold {size} clusters of trees, {asked} asked");
+        log::warn!("ol_bigworld_bevy: this device's buffers hold {size} clusters of trees, {asked} asked");
     }
     size
 }

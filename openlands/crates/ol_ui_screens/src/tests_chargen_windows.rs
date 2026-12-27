@@ -233,7 +233,7 @@ fn a_pick_leaves_the_theme_colour_of_the_rows() {
     let color = |ui: &Ui, e| ui.world().get::<TextColor>(e).unwrap().0;
     assert_eq!([color(&ui, still), color(&ui, old)], [theme; 2]);
     // What is picked is a class, and the theme's.
-    let picked = |ui: &Ui, i: usize| ui.world().get::<sf_ui_css::UiClass>(entry(ui, root, Item(0, i))).unwrap().0.split(' ').any(|c| c == "selected");
+    let picked = |ui: &Ui, i: usize| ui.world().get::<ol_ui_css::UiClass>(entry(ui, root, Item(0, i))).unwrap().0.split(' ').any(|c| c == "selected");
     assert_eq!([3, 7].map(|i| picked(&ui, i)), [false, true]);
 }
 

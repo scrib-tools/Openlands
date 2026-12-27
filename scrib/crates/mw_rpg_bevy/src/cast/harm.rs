@@ -1,7 +1,7 @@
 //! A harmful spell that lands is an attack: its target perceives it as it does a blow (`OpenMW`'s
 //! `mwmechanics/spelleffects.cpp` calls `MechanicsManager::actorAttacked` for a harmful effect on another
 //! actor). Each target and caster of one tick make one [`AiDamaged`], blamed on the caster, so the target
-//! turns to them, fights back or flees by its own policy (`sf_ai_bevy::combat::answer_hits`).
+//! turns to them, fights back or flees by its own policy (`ol_ai_bevy::combat::answer_hits`).
 //!
 //! - **What counts**: an effect whose definition is harmful ([`EffectFlags::harmful`], data), applied to
 //!   someone other than its caster. A resisted effect or a missed touch says nothing,
@@ -10,19 +10,19 @@
 //!   see; its target perceives, and blames, that player's body (the one with the character's key).
 //! - **Harm**: the magnitudes against the target's max health, the threat a stronger spell builds.
 //!
-//! [`EffectFlags::harmful`]: sf_effects_bevy::sf_effects::EffectFlags
+//! [`EffectFlags::harmful`]: ol_effects_bevy::ol_effects::EffectFlags
 
 use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use mw_game_core::player::{HOST_KEY, PlayerBody, PlayerCharacter};
-use sf_ai::PerceptTarget;
-use sf_action_bevy::ActionBody;
-use sf_ai_bevy::{AiDamaged, Perceivable};
-use sf_coords::WorldPos;
-use sf_effects_bevy::sf_effects::EffectEvent;
-use sf_effects_bevy::{EffectIndex, EffectMessage, EffectTableRes};
-use sf_stats_bevy::sf_stats::{PlayerKey, Role, StatOwner};
-use sf_stats_bevy::{StatSystems, StatTableRes, Stats};
+use ol_ai::PerceptTarget;
+use ol_action_bevy::ActionBody;
+use ol_ai_bevy::{AiDamaged, Perceivable};
+use ol_coords::WorldPos;
+use ol_effects_bevy::ol_effects::EffectEvent;
+use ol_effects_bevy::{EffectIndex, EffectMessage, EffectTableRes};
+use ol_stats_bevy::ol_stats::{PlayerKey, Role, StatOwner};
+use ol_stats_bevy::{StatSystems, StatTableRes, Stats};
 
 /// Before the effects' own ops land on the sheets: a spell that kills is still an attack on the living.
 pub(super) fn add(app: &mut App) {

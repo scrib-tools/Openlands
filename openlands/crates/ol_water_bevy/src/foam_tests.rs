@@ -156,7 +156,7 @@ fn a_setting_reaches_the_water_material() {
 fn the_new_foam_links_in_every_water_path() {
     use crate::material::{WATER_CURRENT_DEF, WATER_FLOW_DEF, WATER_MESH_DEF, WATER_RIBBON_DEF, WATER_TERMS_DEF};
     use crate::shader_tests::compile;
-    let module = "sf_water_bevy::shaders::water_material";
+    let module = "ol_water_bevy::shaders::water_material";
     let sets: [&[&str]; 5] = [&[], &[WATER_MESH_DEF], &[WATER_MESH_DEF, WATER_FLOW_DEF, WATER_RIBBON_DEF], &[WATER_MESH_DEF, WATER_FLOW_DEF, WATER_CURRENT_DEF], &["ENVIRONMENT_MAP"]];
     for defs in sets {
         for terms in [false, true] {
@@ -168,6 +168,6 @@ fn the_new_foam_links_in_every_water_path() {
             }
         }
     }
-    let wgsl = compile("sf_water_bevy::shaders::water_foam", &[]).unwrap_or_else(|e| panic!("{e}"));
+    let wgsl = compile("ol_water_bevy::shaders::water_foam", &[]).unwrap_or_else(|e| panic!("{e}"));
     assert!(!wgsl.is_empty());
 }

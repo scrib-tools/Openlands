@@ -6,7 +6,7 @@ use bevy::asset::{Asset, Assets, Handle, RenderAssetUsages, embedded_asset, uuid
 use bevy::color::{Color, ColorToComponents, LinearRgba};
 use bevy::ecs::prelude::*;
 use bevy::image::{Image, ImageAddressMode, ImageFilterMode, ImageSampler, ImageSamplerDescriptor};
-use bevy::math::{DVec2, Rect, Vec2, Vec4}; // superfargoth patch (own: world offset): `DVec2`
+use bevy::math::{DVec2, Rect, Vec2, Vec4}; // openlands patch (own: world offset): `DVec2`
 use bevy::pbr::{ExtendedMaterial, MaterialExtension, StandardMaterial};
 use bevy::reflect::Reflect;
 use bevy::render::render_asset::RenderAssets;
@@ -83,7 +83,7 @@ pub struct FarGrass {
     /// [`GrassSettings::radius`], kept equal to the resource by the plugin.
     #[reflect(ignore)]
     radius: f32,
-    // superfargoth patch (own: world offset)
+    // openlands patch (own: world offset)
     /// [`GrassWorldOffset`](crate::GrassWorldOffset), kept equal to the
     /// resource by the plugin, so the far gusts sit where the blades' do.
     #[reflect(ignore)]
@@ -114,7 +114,7 @@ impl FarGrass {
             area: None,
             wind: GrassWindFrame::default(),
             radius: GrassQuality::default().radius(),
-            world_offset: DVec2::ZERO, // superfargoth patch (own: world offset)
+            world_offset: DVec2::ZERO, // openlands patch (own: world offset)
             gusts: GUST_TEXTURE,
         }
     }
@@ -203,7 +203,7 @@ impl FarGrass {
     /// Put the system after `GrassWindSystems::Sample`, so the far grass and
     /// the blades read the same wind.
     ///
-    /// superfargoth patch (own: world offset): the gusts use the world offset
+    /// openlands patch (own: world offset): the gusts use the world offset
     /// this far grass holds, zero unless `FarGrassMaterial` keeps it synced.
     #[must_use]
     pub fn uniform(&self, wind: &GrassWindFrame, settings: &GrassSettings) -> FarGrassUniform {
@@ -231,7 +231,7 @@ impl FarGrass {
                 if self.area.is_some() { 1.0 } else { 0.0 },
             ),
             area: Vec4::new(area.min.x, area.min.y, area.max.x, area.max.y),
-            wind: WindUniform::with_world_offset(self.wind, self.world_offset), // superfargoth patch (own: world offset)
+            wind: WindUniform::with_world_offset(self.wind, self.world_offset), // openlands patch (own: world offset)
         }
     }
 }
@@ -308,10 +308,10 @@ fn sync_with_grass(
     wind: Res<GrassWindFrame>,
     settings: Res<GrassSettings>,
     mut materials: ResMut<Assets<FarGrassMaterial>>,
-    world_offset: Option<Res<crate::GrassWorldOffset>>, // superfargoth patch (own: world offset)
+    world_offset: Option<Res<crate::GrassWorldOffset>>, // openlands patch (own: world offset)
 ) {
     let radius = settings.sanitized().radius;
-    // superfargoth patch (own: world offset)
+    // openlands patch (own: world offset)
     let world_offset = world_offset.map_or(DVec2::ZERO, |offset| offset.0);
     let stale: Vec<_> = materials
         .iter()
@@ -325,7 +325,7 @@ fn sync_with_grass(
         if let Some(mut material) = materials.get_mut(id) {
             material.extension.wind = *wind;
             material.extension.radius = radius;
-            material.extension.world_offset = world_offset; // superfargoth patch (own: world offset)
+            material.extension.world_offset = world_offset; // openlands patch (own: world offset)
         }
     }
 }

@@ -12,7 +12,7 @@ import bevy_pbr::render::{
     mesh_view_bindings::view,
 };
 @if(CANOPY)
-import sf_bigworld_bevy::shaders::canopy::canopy_lift;
+import ol_bigworld_bevy::shaders::canopy::canopy_lift;
 @if(MOTION_VECTOR_PREPASS)
 import bevy_pbr::prepass::bindings::previous_view_uniforms;
 

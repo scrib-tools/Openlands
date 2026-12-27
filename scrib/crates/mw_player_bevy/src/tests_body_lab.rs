@@ -3,11 +3,11 @@
 //! bindings, rules and animation feed; the shipped humanoid graph's `BodySway` and `FootPlacement` on the fixture skeleton,
 //! walking with bent knees (a straight leg has no length to give).
 
-use sf_anim_bevy::{AnimLod, AnimTier, Animator, SfAnimPlugin};
-use sf_camera::ViewChoice;
-use sf_camera_bevy::{PlayerCamera, SfCameraPlugin};
-use sf_console_bevy::sf_tunables_bevy::{Tunables, TunablesPlugin, Value};
-use sf_level::Level;
+use ol_anim_bevy::{AnimLod, AnimTier, Animator, OlAnimPlugin};
+use ol_camera::ViewChoice;
+use ol_camera_bevy::{PlayerCamera, OlCameraPlugin};
+use ol_console_bevy::ol_tunables_bevy::{Tunables, TunablesPlugin, Value};
+use ol_level::Level;
 
 use super::*;
 use crate::avatar::PlayerFeed;
@@ -97,11 +97,11 @@ fn stage(level: &Level, set: &[(&str, Value)], more: impl FnOnce(&mut App)) -> (
     let asset = ik_asset_with(&format!("{}, {}", shipped("BodySway"), shipped("FootPlacement")), 0.5);
     let hips = asset.skeleton.find("hips").expect("hips");
     let (mut app, player) = app_on(level, 60, &mw_controls_bevy::keymap(), |app| {
-        app.add_plugins((TunablesPlugin, SfAnimPlugin)).init_resource::<Hips>();
+        app.add_plugins((TunablesPlugin, OlAnimPlugin)).init_resource::<Hips>();
         mw_walkers_bevy::walkers::add_body_tunables(app);
-        app.add_systems(PostUpdate, avatar::feed::<Statics>.in_set(sf_anim_bevy::AnimSystems::Probe)).add_systems(
+        app.add_systems(PostUpdate, avatar::feed::<Statics>.in_set(ol_anim_bevy::AnimSystems::Probe)).add_systems(
             PostUpdate,
-            (move |a: Single<&Animator>, mut h: ResMut<Hips>| h.0.push(a.output.model.translation(hips))).after(sf_anim_bevy::AnimSystems::Evaluate),
+            (move |a: Single<&Animator>, mut h: ResMut<Hips>| h.0.push(a.output.model.translation(hips))).after(ol_anim_bevy::AnimSystems::Evaluate),
         );
         more(app);
     });
@@ -160,7 +160,7 @@ fn the_world_body_has_the_same_pose_in_both_views() {
     let level = level();
     let seen = [ViewChoice::ThirdPerson, ViewChoice::FirstPerson].map(|view| {
         let (mut app, player, animator) = stage(&level, &[], |app| {
-            app.add_plugins((AssetPlugin::default(), SfCameraPlugin::<Statics>::default()));
+            app.add_plugins((AssetPlugin::default(), OlCameraPlugin::<Statics>::default()));
         });
         let cam = app.world_mut().spawn((PlayerCamera::new(player), Transform::default())).id();
         app.world_mut().get_mut::<PlayerCamera>(cam).expect("the camera").set_view(view);

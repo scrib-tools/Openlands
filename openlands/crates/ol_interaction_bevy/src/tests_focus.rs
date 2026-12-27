@@ -1,15 +1,15 @@
 //! `IN31b2` headless tests: per-player focus, its verbs and the hold list (interaction.md "Point
 //! index and focus"), and the command it gives passing `IN31b1` validation.
 
-use sf_ids::{ActorKey, PlayerKey};
-use sf_interaction::{
+use ol_ids::{ActorKey, PlayerKey};
+use ol_interaction::{
     Button, ChangeOwner, ClipFamily, Gesture, GestureInput, GestureModes, IkTargets, ListMode, Occupancy, PromptSlots, SlotDef, SlotKind,
     TagFilter, TagId, UserKey, VerbDef,
 };
-use sf_records::RecordId;
-use sf_script_bevy::PLAYER;
-use sf_script_bevy::sf_script::Handle;
-use sf_tunables_bevy::TunablesPlugin;
+use ol_records::RecordId;
+use ol_script_bevy::PLAYER;
+use ol_script_bevy::ol_script::Handle;
+use ol_tunables_bevy::TunablesPlugin;
 use smallvec::{SmallVec, smallvec};
 
 use super::*;
@@ -130,7 +130,7 @@ fn verbs(app: &App, player: UserKey) -> Vec<TagId> {
 
 /// Actor 1 claims and occupies the bed's seat.
 fn take_bed(app: &mut App) {
-    let terms = sf_interaction::SlotTerms::of(&bed().slots[0], &InteractParams::default());
+    let terms = ol_interaction::SlotTerms::of(&bed().slots[0], &InteractParams::default());
     let seat = SlotRef { placement: BED, slot: 0 };
     for op in [Op::Claim { slot: seat, terms, tags: SmallVec::new() }, Op::Occupy { slot: seat }] {
         let user = UserKey::Actor(ActorKey(1));
@@ -245,7 +245,7 @@ fn gestures_give_the_primary_secondary_and_listed_commands() {
 #[test]
 fn an_owned_target_holds_its_commit_verb_on_the_secondary() {
     let mut app = app();
-    app.world_mut().resource_mut::<InteractionCommits>().0.set(sleep(), sf_interaction::Commit::IfOwned);
+    app.world_mut().resource_mut::<InteractionCommits>().0.set(sleep(), ol_interaction::Commit::IfOwned);
     let owner = Some(ChangeOwner::Actor(ActorKey(9)));
     app.world_mut().resource_mut::<ChangeOwners>().insert(BED, ChangeOwnership { owner, home: None });
     let m = GestureModes::default();
@@ -313,7 +313,7 @@ fn a_def_less_second_class_verb_takes_the_key_its_first_leaves() {
     let s = class_keys(&mut app, Button::TAP, Button::IDLE);
     assert_eq!(s.gesture_command(P1, PLAYER).map(|c| c.verb), Some(None), "E takes: the primary use");
     // Owned: Take is held on Q, Carry moves to E (moving is not taking).
-    app.world_mut().resource_mut::<InteractionCommits>().0.set(TagId::of("take"), sf_interaction::Commit::IfOwned);
+    app.world_mut().resource_mut::<InteractionCommits>().0.set(TagId::of("take"), ol_interaction::Commit::IfOwned);
     let owner = Some(ChangeOwner::Actor(ActorKey(9)));
     app.world_mut().resource_mut::<ChangeOwners>().insert(DOOR, ChangeOwnership { owner, home: None });
     let s = class_keys(&mut app, Button::TAP, Button::IDLE);
@@ -383,13 +383,13 @@ fn the_command_is_the_best_verb_or_the_hold_list_choice_and_passes_validation() 
 /// it) is offered nothing, whatever its candidates; back on its feet, the same candidates focus again.
 #[test]
 fn a_player_whose_body_is_down_is_offered_nothing() {
-    use sf_action::{ActionState, CharacterId, CharacterParams, Origin, RuleKey, RuleSetBuilder, SlotInfo, SlotTable};
-    use sf_action_bevy::{ActionCharacter, ActionRules};
+    use ol_action::{ActionState, CharacterId, CharacterParams, Origin, RuleKey, RuleSetBuilder, SlotInfo, SlotTable};
+    use ol_action_bevy::{ActionCharacter, ActionRules};
     let mut app = app();
     let down = r#"[(id: "down", kind: Forced, category: Forced, slots: ["down"], owner: Physics, exits: [(on: HandBack, to: Rule("up"))]),
         (id: "up", kind: Forced, category: Forced, slots: ["up"])]"#;
     let mut b = RuleSetBuilder::new();
-    b.add_ron(&Origin::Framework, &sf_action::BASE_RULES).add_ron(&Origin::Mod("test".into()), down);
+    b.add_ron(&Origin::Framework, &ol_action::BASE_RULES).add_ron(&Origin::Mod("test".into()), down);
     let slots = SlotTable::new().with("down", SlotInfo::looping()).with("up", SlotInfo::once(0.5));
     app.insert_resource(ActionRules { rules: b.build().expect("rules"), slots: Box::new(slots) });
     let user = InteractionUser { user: P1, actor: PLAYER, priority: 30, tags: SmallVec::new() };

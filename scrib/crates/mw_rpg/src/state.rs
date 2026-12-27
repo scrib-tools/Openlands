@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_rpg::ActorKey;
+use ol_rpg::ActorKey;
 
 /// Per-NPC dialogue state (world state, host-owned, saved): the disposition modifier that
 /// `ModDisposition` / `SetDisposition` change on top of the base disposition.

@@ -6,11 +6,11 @@
 //! that stage; a change rule folds with the tick's door change into one [`WorldChanged`].
 
 use glam::{Quat, Vec3};
-use sf_interaction::{
+use ol_interaction::{
     BURNING, CHANGE_OPENED, ChangeDetail, InteractionRule, LIT, RuleEvent, RuleOutput, RuleResult, Rules, Stage,
     BreakAction, DestructibleDef, TagFilter, TagId, Ttl, WET, WorldChange,
 };
-use sf_records::RecordId;
+use ol_records::RecordId;
 use smallvec::smallvec;
 
 use super::tests_light::lamp;
@@ -62,7 +62,7 @@ fn rule(id: &str, source: TagId, target: TagFilter, result: RuleResult) -> Inter
     InteractionRule { id: RecordId::new(id), source: TagFilter { all: smallvec![source], ..TagFilter::default() }, target, result }
 }
 
-fn cause(app: &mut App, placement: PlacementId, source: TagId, culprit: Option<sf_interaction::UserKey>) {
+fn cause(app: &mut App, placement: PlacementId, source: TagId, culprit: Option<ol_interaction::UserKey>) {
     app.world_mut().write_message(RuleCause { placement, source: smallvec![source], culprit });
 }
 
@@ -127,7 +127,7 @@ fn a_snuff_rule_turns_a_lit_light_off_through_the_light_registry() {
     assert_eq!(
         taken::<LightChanged>(&mut app),
         vec![LightChanged(
-            sf_interaction::LightChanged { tick: t, placement: LAMP, lit: false, at: flame, culprit: Some(player()) },
+            ol_interaction::LightChanged { tick: t, placement: LAMP, lit: false, at: flame, culprit: Some(player()) },
             Some(WATER)
         )]
     );
@@ -215,7 +215,7 @@ fn a_change_rule_folds_with_the_ticks_door_change_into_one_world_changed() {
     let _ = taken::<WorldChanged>(&mut app);
     // The door opened on the tick the rule runs (the tick advances first).
     let t = now(&app).plus(1);
-    app.world_mut().write_message(DoorChanged(sf_interaction::DoorChanged {
+    app.world_mut().write_message(DoorChanged(ol_interaction::DoorChanged {
         placement: DOOR,
         open: true,
         user: Some(player()),

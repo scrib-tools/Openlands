@@ -2,7 +2,7 @@
 // each used through the game's own prompt. What each does is its record in `base/records/touch.ron`, named here by
 // `interact:`; there is no code for any of them.
 // Meters, y up, x east, z south; yaw in degrees, 0 faces -z; `at` = footprint centre at the bottom.
-// Open with `bevyrrowind scene level-touch-lab`.
+// Open with `scrib scene level-touch-lab`.
 //   stuck lever x -8 | button x -6 | bell x -4 | supply crate x -2 | basin x 0 | cookpot x 2 | shrine x 4 | lever x 6 | gate x 8
 // Behind the row, z -4: a ladder onto a platform 3.2 m high; east of it, x 4 z -5: a drumble, something to play on; then x 6.5 a knocking board and x 8.5 a wash stand.
 // South-east, z 5: things to break (records/breakables.ron says which records do, and into what): a crate x 5, a barrel of drinks x 6.6, and on a stand x 8.2 a pot

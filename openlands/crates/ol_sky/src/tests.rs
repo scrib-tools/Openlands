@@ -27,16 +27,16 @@ fn orbit_at(latitude: f32) -> Orbit {
 // ---- clock ----
 
 /// A 30-hour day and a 400-day year (10 months of 40 days), as a game's calendar record.
-fn long_calendar() -> sf_calendar::Calendar {
-    let month = |i: u32| sf_calendar::Month { name: format!("M{i}"), days: 40, leap_days: 0, in_week: true };
-    sf_calendar::Calendar { hours_per_day: 30.0, months: (0..10).map(month).collect(), ..Default::default() }
+fn long_calendar() -> ol_calendar::Calendar {
+    let month = |i: u32| ol_calendar::Month { name: format!("M{i}"), days: 40, leap_days: 0, in_week: true };
+    ol_calendar::Calendar { hours_per_day: 30.0, months: (0..10).map(month).collect(), ..Default::default() }
 }
 
 #[test]
 #[expect(clippy::float_cmp, reason = "the sky's values are exact copies of the view's")]
 fn the_sky_calendar_comes_from_the_calendar_view() {
-    for record in [sf_calendar::Calendar::default(), long_calendar()] {
-        let view = sf_calendar::CalendarView::new(&record).unwrap();
+    for record in [ol_calendar::Calendar::default(), long_calendar()] {
+        let view = ol_calendar::CalendarView::new(&record).unwrap();
         let cal = Calendar::from(&view);
         assert_eq!(cal.hours_per_day, view.hours_per_day());
         #[expect(clippy::cast_possible_truncation, reason = "the sky keeps the year as f32")]
@@ -44,17 +44,17 @@ fn the_sky_calendar_comes_from_the_calendar_view() {
         assert_eq!(cal.days_per_year, year);
         assert_eq!(cal.day_ms(), view.day_ms());
     }
-    let cal = Calendar::from(&sf_calendar::CalendarView::new(&long_calendar()).unwrap());
+    let cal = Calendar::from(&ol_calendar::CalendarView::new(&long_calendar()).unwrap());
     assert_eq!((cal.hours_per_day, cal.days_per_year), (30.0, 400.0));
-    let default = Calendar::from(&sf_calendar::CalendarView::default());
+    let default = Calendar::from(&ol_calendar::CalendarView::default());
     assert_eq!((default.hours_per_day, default.days_per_year), (24.0, 365.0));
 }
 
 #[test]
 fn the_sky_view_reads_the_game_clock_instant() {
-    // The game clock owns time (sf_ids); the sky only views its instant for its calendar.
+    // The game clock owns time (ol_ids); the sky only views its instant for its calendar.
     let cal = Calendar::default();
-    let mut game = sf_ids::GameClock::at(10.0, 6.0, cal.day_ms());
+    let mut game = ol_ids::GameClock::at(10.0, 6.0, cal.day_ms());
     game.time_scale = 60.0;
     // 60 real seconds at 60x is one game hour.
     game.advance(core::time::Duration::from_secs(60));
@@ -63,7 +63,7 @@ fn the_sky_view_reads_the_game_clock_instant() {
     assert!((view.days - (10.0 + 7.0 / 24.0)).abs() < 1e-9);
     // A 20-hour day: 25 game hours are day 1, hour 5.
     let short = Calendar { hours_per_day: 20.0, ..cal };
-    let view = SkyClock::from_instant(sf_ids::GameInstant(25 * sf_ids::clock::MS_PER_HOUR), &short);
+    let view = SkyClock::from_instant(ol_ids::GameInstant(25 * ol_ids::clock::MS_PER_HOUR), &short);
     assert!((view.days - 1.25).abs() < 1e-12);
     assert!(close(view.hour(&short), 5.0, 1e-6));
 }

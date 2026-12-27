@@ -4,7 +4,7 @@
 //! surface) and everywhere else (the clamped Catmull-Rom upsample).
 //!
 //! `cargo run --release -p mw_bake --example ground_check [-- <Morrowind folder>]`
-//! (after `bevyrrowind bake`).
+//! (after `scrib bake`).
 #![allow(clippy::cast_possible_truncation, clippy::cast_precision_loss, clippy::cast_sign_loss)]
 
 use std::sync::Arc;
@@ -13,12 +13,12 @@ use mw_install::MorrowindInstall;
 use mw_world::convert::UNIT_METERS_F64;
 use mw_world::terrain::HeightSampler;
 use mw_world::{MwWorldSource, SourceOptions, ids};
-use sf_bake::Store;
-use sf_model::steps::ModelInfoStep;
-use sf_terrain::bake::BakedTerrain;
-use sf_terrain::{ResidentTile, TerrainHeights};
-use sf_vfs::Vfs;
-use sf_world::PlacementFlags;
+use ol_bake::Store;
+use ol_model::steps::ModelInfoStep;
+use ol_terrain::bake::BakedTerrain;
+use ol_terrain::{ResidentTile, TerrainHeights};
+use ol_vfs::Vfs;
+use ol_world::PlacementFlags;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let explicit = std::env::args().nth(1).map(std::path::PathBuf::from);

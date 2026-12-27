@@ -10,12 +10,12 @@ use bevy_ecs::prelude::*;
 use bevy_math::{Affine3A, IVec3, Quat, Vec3};
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
 use bevy_transform::components::Transform;
-use sf_controller::{CollisionBuilder, StaticShape, SurfaceId};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_physics::cook::{FitSettings, fit_render};
-use sf_physics::{BodyDesc, BodyId, BodyKind, Layer, Place, ShapeRef};
-use sf_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, PlacementOverlay, RecordRef, WorldspaceId};
-use sf_world_bevy::{ActivateCx, ActiveWorldspace, PlacementSpawner, SpawnCx, WorldOverlay};
+use ol_controller::{CollisionBuilder, StaticShape, SurfaceId};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_physics::cook::{FitSettings, fit_render};
+use ol_physics::{BodyDesc, BodyId, BodyKind, Layer, Place, ShapeRef};
+use ol_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, PlacementOverlay, RecordRef, WorldspaceId};
+use ol_world_bevy::{ActivateCx, ActiveWorldspace, PlacementSpawner, SpawnCx, WorldOverlay};
 
 use crate::stream::persist_moved_items;
 use crate::{
@@ -93,7 +93,7 @@ impl Stage {
     }
 
     fn placement(id: PlacementId, model: &str, class: PlacementClass, transform: WorldTransform) -> IndexedPlacement {
-        let model = Some(sf_vfs::VfsPath::new(model).unwrap());
+        let model = Some(ol_vfs::VfsPath::new(model).unwrap());
         IndexedPlacement { placement: Placement { id, base: RecordRef::new("MISC", "thing"), model, transform, class, flags: PlacementFlags::empty() }, radius: 0.5 }
     }
 
@@ -146,7 +146,7 @@ impl Stage {
         f(&mut self.app.world().resource::<WorldOverlay>().0.write().unwrap())
     }
 
-    fn w(&mut self) -> &mut sf_physics::PhysicsWorld {
+    fn w(&mut self) -> &mut ol_physics::PhysicsWorld {
         self.app.world_mut().resource_mut::<Physics>().into_inner().world_mut(&self.ws).unwrap()
     }
 

@@ -3,8 +3,8 @@
 
 use std::collections::HashMap;
 
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{
     Attrs, EquipChange, EquipPlacement, EquipRules, InventoryError, ItemStack, Loadout, SlotId, SlotTable,
     StackId,
 };

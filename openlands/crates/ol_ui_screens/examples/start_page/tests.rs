@@ -8,9 +8,9 @@ use bevy::render::RenderPlugin;
 use bevy::render::settings::{RenderCreation, WgpuSettings};
 use bevy::time::TimeUpdateStrategy;
 use bevy::window::ExitCondition;
-use sf_scenekit_bevy::{KitPanel, press};
-use sf_ui::setup_parts::PartState;
-use sf_ui_screens::{PartId, StartIntent, StartPageModel, StartView};
+use ol_scenekit_bevy::{KitPanel, press};
+use ol_ui::setup_parts::PartState;
+use ol_ui_screens::{PartId, StartIntent, StartPageModel, StartView};
 
 use super::*;
 
@@ -214,6 +214,6 @@ fn the_folders_row_is_in_details_and_another_folder_leaves_the_parts_to_check() 
     assert_eq!(harbour.model(), first);
 }
 
-fn harbour_part(harbour: &Harbour, id: &str) -> sf_ui::setup_parts::PartNow {
+fn harbour_part(harbour: &Harbour, id: &str) -> ol_ui::setup_parts::PartNow {
     harbour.model().parts.into_iter().find(|p| p.id == id).unwrap()
 }

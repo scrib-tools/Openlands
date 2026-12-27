@@ -1,4 +1,4 @@
-// sf_water_bevy: the key light's visibility at a point, for passes that are not a mesh draw (the
+// ol_water_bevy: the key light's visibility at a point, for passes that are not a mesh draw (the
 // underwater post, U5d; the shafts, U6): Bevy's cascaded shadow map and the light's texture (the
 // cloud shadow cookie), bound by the pass itself. Its own module (not `water_common.wesl`): it
 // imports `bevy_pbr`'s light types, which the compute passes importing `water_common` must not need.
@@ -8,7 +8,7 @@ import bevy_pbr::render::mesh_view_types::{DirectionalLight, DIRECTIONAL_LIGHT_F
 
 // The light's cascaded shadow map at render-space `p`, `fwd` metres along the view's forward axis:
 // one compare tap, no PCF, 1 past the cascades or with the light's shadows off. The rule of
-// `sf_atmos_bevy`'s `csm_visibility` (`sun_visibility.wesl`), copied (no dependency on that crate):
+// `ol_atmos_bevy`'s `csm_visibility` (`sun_visibility.wesl`), copied (no dependency on that crate):
 // the cascade whose `far_bound` holds `fwd`, the light's depth bias along `to_light`.
 fn csm_at(light: DirectionalLight, shadow_maps: texture_depth_2d_array, shadow_sampler: sampler_comparison, p: vec3<f32>, to_light: vec3<f32>, fwd: f32) -> f32 {
     if (light.flags & DIRECTIONAL_LIGHT_FLAGS_SHADOWS_ENABLED_BIT) == 0u {
@@ -33,7 +33,7 @@ fn csm_at(light: DirectionalLight, shadow_maps: texture_depth_2d_array, shadow_s
 // The light texture's uv at render-space `p` (Bevy's `DirectionalLightTexture` rule, vendored
 // `pbr_lighting.wesl` and `clustered.rs`: `local_from_world` the affine inverse of the light's
 // transform, `uv = local.xy * (-0.5, 0.5) + 0.5`); `tiled` wraps it, else a point outside 0..1 gets
-// none (x = -1). U6a adds its CPU twin (`sf_water::shafts::cookie_uv`).
+// none (x = -1). U6a adds its CPU twin (`ol_water::shafts::cookie_uv`).
 fn cookie_uv(local_from_world: mat4x4<f32>, tiled: bool, p: vec3<f32>) -> vec2<f32> {
     let local = (local_from_world * vec4(p, 1.0)).xyz;
     let uv = local.xy * vec2(-0.5, 0.5) + 0.5;

@@ -8,10 +8,10 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use bevy::input::keyboard::Key;
-use sf_mods::{ModId, ModRepository, Profile};
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_ui::setup::*;
-use sf_ui::setup_parts::PartState;
+use ol_mods::{ModId, ModRepository, Profile};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_ui::setup::*;
+use ol_ui::setup_parts::PartState;
 use tempfile::TempDir;
 
 use super::tests_chargen::{key, typing_ui_with};
@@ -75,7 +75,7 @@ impl Harbour {
 
     fn run(&self, place: &str) -> SetupRun {
         let mut db = RecordDb::new();
-        sf_ui::register_kinds(&mut db).unwrap();
+        ol_ui::register_kinds(&mut db).unwrap();
         let source = db.add_source("harbour", &[]);
         assert!(apply_record_file(&mut db, source, STEPS, RecordFormat::Ron).unwrap().errors.is_empty());
         let (profile, made) = (self.profile(), self.made.clone());
@@ -94,7 +94,7 @@ impl Harbour {
         let verbs = SetupVerbs::default().with("mend", check, move |_, progress| {
             runs.fetch_add(1, SeqCst);
             if progress.to_look_over() == ["ropes"] {
-                progress.begin(sf_ui::progress::LOOK_STAGE, 1);
+                progress.begin(ol_ui::progress::LOOK_STAGE, 1);
             }
             while slow.load(SeqCst) && !progress.to_look_over().is_empty() {
                 std::thread::sleep(Duration::from_millis(1));
@@ -127,11 +127,11 @@ impl Harbour {
         let read = move |_: &Folders| {
             reads.fetch_add(1, SeqCst);
             let profile = if file.exists() { Profile::load(&file).map_err(|e| e.to_string())? } else { Profile::new("quay", []) };
-            let refused = sf_mods::add_archives(&folder, &[]);
+            let refused = ol_mods::add_archives(&folder, &[]);
             Ok(InstalledMods { repo: ModRepository::scan(std::slice::from_ref(&folder), &[]), profile, refused })
         };
         let into = self.at("user/mods");
-        let add = move |_: &Folders, folder: &Path| sf_mods::add_mods(folder, &into, &[]).map_err(|e| e.to_string());
+        let add = move |_: &Folders, folder: &Path| ol_mods::add_mods(folder, &into, &[]).map_err(|e| e.to_string());
         StartModHost { folder: self.at("user/mods"), profiles: self.at("user/profiles"), fixed: vec![ModId::new("core").unwrap()], read: Arc::new(read), add: Arc::new(add), show: None }
     }
 

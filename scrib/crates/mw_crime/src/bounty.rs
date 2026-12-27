@@ -13,8 +13,8 @@
 //! Not a port: vanilla has one bounty (`OpenMW` `MechanicsManager`, `ca5e2576`); the split per authority is
 //! the owner's (Q3, 2026-11-26).
 
-use sf_crime::JurisdictionId;
-use sf_stats::{StatDef, StatKey, StatKind};
+use ol_crime::JurisdictionId;
+use ol_stats::{StatDef, StatKey, StatKind};
 
 use crate::jurisdiction::{CLASSIC_BOUNTY, MwJurisdictionRows};
 

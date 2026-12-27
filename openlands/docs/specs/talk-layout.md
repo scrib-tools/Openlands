@@ -22,16 +22,16 @@ sessions, so no commercial game's present screen is compared here. Open: that co
 
 ## Reuse check
 
-The pattern is `ui.hud_layout` (`sf_ui/src/hud_layout.rs`): records, a text tunable, a choice filled by `options_from`. The parts of the
-screen are those of `sf_ui_screens/src/dialogue.rs`, moved and not made anew. The shot is `sf_camera::talk`; it only gained the place in the picture.
+The pattern is `ui.hud_layout` (`ol_ui/src/hud_layout.rs`): records, a text tunable, a choice filled by `options_from`. The parts of the
+screen are those of `ol_ui_screens/src/dialogue.rs`, moved and not made anew. The shot is `ol_camera::talk`; it only gained the place in the picture.
 
 ## Design
 
-- `ui.talk_layout` (`sf_ui/src/talk_layout.rs`): `label`, `order`, `person` (percent of the width), `boxes`: `left`, `top`, `width`, `height` in percent of the
+- `ui.talk_layout` (`ol_ui/src/talk_layout.rs`): `label`, `order`, `person` (percent of the width), `boxes`: `left`, `top`, `width`, `height` in percent of the
   screen above the line of keys, `ground` (`Framed`, `Dark`, `Bare`), `parts` from the top down (`Name`, `Words`, `Answers`, `Goodbye`), `shares` of words against answers.
   Services, choices and topics are one part, `Answers`: they scroll together. A record that misses a part, has one twice or leaves the screen is refused and named in the log.
 - The engine's own are in `base/framework/records/talk_layouts.ron`. `column` is the default: the person at 29 %, one framed column from 57 % to 95 %.
-- The game hands its records to `TalkLayouts` (`sf_ui_screens/src/talk_layout.rs`). `ui.dialogue.layout` picks one, live: the parts of an open talk change their boxes and
+- The game hands its records to `TalkLayouts` (`ol_ui_screens/src/talk_layout.rs`). `ui.dialogue.layout` picks one, live: the parts of an open talk change their boxes and
   keep focus and scroll. A pick that is gone gives the first by `order`.
 - Colours and frames are the theme's: `.sf-dialogue-box` with `framed`, `dark` or `bare`.
 - `CameraTalk::at` turns the shot (and the look in first person) so that the person stands at that share of the width, whatever the field of view.
@@ -43,12 +43,12 @@ The numbers are guesses, nobody has seen them (decided by the agents, owner to c
 The order for the column asks for a person who is "seen from the front and lit"; at night and in cellars they stood in the dark. Off in the game
 (`light.face.enabled`) until the owner has seen it; on in the scene `level-talk-night`.
 
-- **Where.** `FaceLight` on the camera (`sf_sky_bevy/src/face_light.rs`; numbers and settings `sf_sky/src/face_light.rs`): both faces from the camera's place. A spot light hangs on the
+- **Where.** `FaceLight` on the camera (`ol_sky_bevy/src/face_light.rs`; numbers and settings `ol_sky/src/face_light.rs`): both faces from the camera's place. A spot light hangs on the
   camera, `side_deg` beside it on the player's side and `up_deg` above the face, so a face has a lit and a shaded half. Its reach ends shortly behind the person.
 - **How bright.** `level` is what it alone draws something white at, through the camera's own exposure, so no lumens are tuned per place. The exposure is taken once, as the light
   comes: a light that followed the meter it moves would drive itself up.
 - **When.** Whole at `dark_ev100` and darker, none at `bright_ev100` and brighter, by the place's reference exposure (indoors 7). It comes and goes over `fade_s`.
-- No shadow, none in the light probes (`sf_gi_bevy` leaves it out), nothing runs without a talk. The game says who (`talk_camera.rs` `light_speaker`). Its cost is not measured.
+- No shadow, none in the light probes (`ol_gi_bevy` leaves it out), nothing runs without a talk. The game says who (`talk_camera.rs` `light_speaker`). Its cost is not measured.
 - **Compared:** no shipped game. The pages found (a film guide to lighting dialogue, two papers on automatic character lighting, Epic's guide, a mod's thread) are all on hosts the cloud
   sessions cannot open, so nothing is claimed from them. Every number is a guess. Open: that comparison, before it is ever on by default.
 

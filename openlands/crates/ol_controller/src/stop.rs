@@ -16,7 +16,7 @@
 //! half-life and the rate-capped mode's 1D speed spring.
 
 use glam::Vec3;
-use sf_anim::spring::halflife_to_damping;
+use ol_anim::spring::halflife_to_damping;
 
 use crate::motion::{MotionState, STILL_SPEED, SpringParams, forward, spring_character};
 

@@ -9,14 +9,14 @@
 //!   with no message this tick keeps its state untouched (several messages: the last counts).
 //! - **Verbs**: the target's offered verbs for this player, best first (the same check
 //!   validation uses, so the prompt never offers what activation refuses), one per verb
-//!   ([`sf_interaction::distinct_verbs`]: a bench's seats are one Sit, its first free seat). A target without a
+//!   ([`ol_interaction::distinct_verbs`]: a bench's seats are one Sit, its first free seat). A target without a
 //!   def offers none: the pack prompts its own class verb (talk, open) until IN32 gives it a def.
 //! - **Hold**: while interact is held or the verb list is open, the target **and its verb list**
 //!   are frozen (no list reshuffling under the player's finger: another user taking the seat
 //!   changes nothing until release).
 //! - **Gestures** (`IN47b`, interaction-actions.md "The model"): the host's [`InteractInput`]
 //!   (latched key edges, list scroll, back, the player's modes) runs one
-//!   [`sf_interaction::GestureMachine`] per player against the target's [`PromptSlots`]
+//!   [`ol_interaction::GestureMachine`] per player against the target's [`PromptSlots`]
 //!   (primary, secondary, list; a verb whose [`InteractionCommits`] rule holds for this target,
 //!   owned or not by [`FocusState::owned`], is held to commit). [`FocusState::gesture`] is this tick's
 //!   ask, [`FocusState::gesture_command`] its command. A def-less target prompts the host's class
@@ -39,17 +39,17 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use bevy_ecs::prelude::*;
-use sf_interaction::{
+use ol_interaction::{
     CommitRules, FocusStabilizer, Gesture, GestureInput, GestureMachine, PromptSlots, TagId, UserKey, VerbChoice, VerbTarget,
     distinct_verbs, prompt_slots,
 };
-use sf_script_bevy::sf_script::Handle;
-use sf_world::PlacementId;
+use ol_script_bevy::ol_script::Handle;
+use ol_world::PlacementId;
 use smallvec::SmallVec;
 
 use crate::activate::offered_verbs;
 use crate::{ActivateCommand, ChangeOwners, InteractionClaims, InteractionDefs, InteractionIndex, InteractionStateTags, InteractionUser};
-use sf_action_bevy::{ActionCharacter, ActionRules};
+use ol_action_bevy::{ActionCharacter, ActionRules};
 
 /// One player's focus query result for this fixed tick (the host's ray or cone).
 #[derive(Message, Clone, Debug, PartialEq)]

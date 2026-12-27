@@ -1,5 +1,5 @@
 //! `shaders/precip.wesl` without a GPU or a picture: linked by `wesl` against the vendored `bevy_pbr`, as
-//! Bevy's shader cache does, and validated by naga (the `sf_surface_bevy` shader-test pattern).
+//! Bevy's shader cache does, and validated by naga (the `ol_surface_bevy` shader-test pattern).
 
 use std::borrow::Cow;
 use std::path::PathBuf;
@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use wesl::syntax::{ModulePath, PathOrigin};
 
 const CRATE: &str = env!("CARGO_MANIFEST_DIR");
-const MODULE: &str = "sf_precip_bevy::shaders::precip";
+const MODULE: &str = "ol_precip_bevy::shaders::precip";
 
 /// Bevy's integer defs the shaders read through `constants::` (desktop values; only their
 /// presence and type matter here).
@@ -33,7 +33,7 @@ impl Files {
         let crates = PathBuf::from(CRATE).join("..");
         match package {
             "bevy_pbr" | "bevy_render" | "bevy_core_pipeline" => Some(crates.join("../vendor").join(package).join("src")),
-            "sf_render_order_bevy" | "sf_precip_bevy" => Some(crates.join(package).join("src")),
+            "ol_render_order_bevy" | "ol_precip_bevy" => Some(crates.join(package).join("src")),
             _ => None,
         }
     }

@@ -3,13 +3,13 @@
 
 
 use glam::DVec2;
-use sf_bigworld_bevy::{CanopyForest, ForestSheds};
-use sf_coords::WorldPos;
-use sf_fx_bevy::sf_fx::{self, FX_LEAVES, SheddingCrowns, Sheds};
-use sf_records::{RecordDb, RecordFormat, SourceId, apply_record_file};
-use sf_scenekit_bevy::sf_scenekit::{Kit, KitValue};
-use sf_scenekit_bevy::{KitActions, ScenekitPlugin};
-use sf_weather_bevy::SeasonPin;
+use ol_bigworld_bevy::{CanopyForest, ForestSheds};
+use ol_coords::WorldPos;
+use ol_fx_bevy::ol_fx::{self, FX_LEAVES, SheddingCrowns, Sheds};
+use ol_records::{RecordDb, RecordFormat, SourceId, apply_record_file};
+use ol_scenekit_bevy::ol_scenekit::{Kit, KitValue};
+use ol_scenekit_bevy::{KitActions, ScenekitPlugin};
+use ol_weather_bevy::SeasonPin;
 
 use super::*;
 
@@ -17,12 +17,12 @@ const LEVEL: &str = "fall-leaves";
 
 fn shipped() -> Sheds {
     let mut db = RecordDb::new();
-    sf_fx::register_kinds(&mut db).unwrap();
+    ol_fx::register_kinds(&mut db).unwrap();
     for (i, file) in ["fx/leaf_fall", "fx/needle_fall", "falling_leaves"].into_iter().enumerate() {
         let text = mw_base::GAME.text(&format!("records/{file}.ron"));
         apply_record_file(&mut db, SourceId(i.try_into().unwrap()), &text, RecordFormat::Ron).unwrap_or_else(|e| panic!("{file}: {e}"));
     }
-    for (id, effect) in db.iter::<sf_fx::EffectDef>() {
+    for (id, effect) in db.iter::<ol_fx::EffectDef>() {
         assert_eq!(effect.check(), Ok(()), "{}", id.as_str());
     }
     let mut sheds = Sheds::default();
@@ -37,10 +37,10 @@ fn trees_that_shed_stand_round_every_camera_of_the_scene() {
     let sheds = shipped();
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, AssetPlugin::default())).init_asset::<Image>().init_asset::<Shader>().init_asset::<Mesh>().init_asset::<StandardMaterial>();
-    app.add_plugins((sf_bigworld_bevy::CanopyPlugin, sf_bigworld_bevy::NearTreesPlugin)).init_resource::<SheddingCrowns>();
-    let mut store = app.world_mut().resource_mut::<sf_tunables_bevy::Tunables>();
-    let id = store.0.id_of(&sf_bigworld_bevy::sf_bigworld::tunables::MESH_ENABLED).expect("registered by the plugin");
-    store.0.write(id, true, sf_tunables_bevy::SetBy::Console).expect("a switch");
+    app.add_plugins((ol_bigworld_bevy::CanopyPlugin, ol_bigworld_bevy::NearTreesPlugin)).init_resource::<SheddingCrowns>();
+    let mut store = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
+    let id = store.0.id_of(&ol_bigworld_bevy::ol_bigworld::tunables::MESH_ENABLED).expect("registered by the plugin");
+    store.0.write(id, true, ol_tunables_bevy::SetBy::Console).expect("a switch");
     scatter::add(&mut app, &level);
     for camera in &level.cameras {
         let over = f64::from(camera.eye.y) - land.ground(DVec2::new(camera.eye.x.into(), camera.eye.z.into())).expect("on the land");
@@ -82,9 +82,9 @@ fn the_scene_turns_them_on_and_every_row_of_the_panel_binds() {
     assert_eq!(kit.checks.iter().map(|c| c.id.as_str()).collect::<Vec<_>>(), ["LEAF-1"]);
 
     // The season's names are the records' own.
-    sf_scenekit_bevy::press(app.world_mut(), "season", Some(KitValue::Index(3))).expect("autumn");
+    ol_scenekit_bevy::press(app.world_mut(), "season", Some(KitValue::Index(3))).expect("autumn");
     let pinned = app.world().resource::<SeasonPin>().0.clone().expect("pinned");
     assert!(shipped().iter().all(|(_, k)| k.shed.seasons.iter().any(|(name, _)| *name == pinned)), "{pinned}");
-    sf_scenekit_bevy::press(app.world_mut(), "season", Some(KitValue::Index(0))).expect("the calendar's");
+    ol_scenekit_bevy::press(app.world_mut(), "season", Some(KitValue::Index(0))).expect("the calendar's");
     assert_eq!(app.world().resource::<SeasonPin>().0, None);
 }

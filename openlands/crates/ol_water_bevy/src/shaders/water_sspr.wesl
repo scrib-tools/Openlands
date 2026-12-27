@@ -1,6 +1,6 @@
-// sf_water_bevy: screen-space planar reflections of the opaque snapshot (water.md "Water pass,
+// ol_water_bevy: screen-space planar reflections of the opaque snapshot (water.md "Water pass,
 // refraction, reflections" step 2; Cichocki, SIGGRAPH 2017; the CPU reference and its tests are
-// `sf_water::sspr`).
+// `ol_water::sspr`).
 // `project`: every snapshot pixel above the plane is mirrored in it and projected; its target
 // texel keeps the lowest source (atomicMax of the inverted height bits): all sources of one
 // target lie on one reflected ray, whose height grows with distance, so the lowest is the nearest.
@@ -23,7 +23,7 @@ struct Sspr {
 @group(0) @binding(4) var<storage, read_write> hash: array<atomic<u32>>;
 @group(0) @binding(5) var reflection: texture_storage_2d<rgba16float, write>;
 
-// sf_water::sspr::MIN_HEIGHT: the shore line and the bed seen through the water are not mirrored.
+// ol_water::sspr::MIN_HEIGHT: the shore line and the bed seen through the water are not mirrored.
 const MIN_HEIGHT: f32 = 0.01;
 
 fn size() -> vec2<u32> {
@@ -117,7 +117,7 @@ fn resolve(@builtin(global_invocation_id) id: vec3<u32>) {
         textureStore(reflection, id.xy, vec4(0.0));
         return;
     }
-    // sf_water::sspr::point_on_reflected_ray.
+    // ol_water::sspr::point_on_reflected_ray.
     let height = bitcast<f32>(0xffffffffu - key);
     let hit = camera + dir * ((level - camera.y) / dir.y);
     let up = vec3(dir.x, -dir.y, dir.z);

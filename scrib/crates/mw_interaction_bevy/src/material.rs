@@ -24,8 +24,8 @@ use bevy_log::info;
 use mw_interaction::material::{Material, classify};
 use mw_interaction::tunables::MATERIAL_FIELDS;
 use mw_interaction::{MaterialParams, material_defs};
-use sf_interaction_bevy::InteractionMaterials;
-use sf_tunables_bevy::{TunableSystems, TunablesAppExt};
+use ol_interaction_bevy::InteractionMaterials;
+use ol_tunables_bevy::{TunableSystems, TunablesAppExt};
 
 use crate::{FurnitureDefs, InteractionNoiseKinds};
 

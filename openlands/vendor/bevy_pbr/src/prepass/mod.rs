@@ -1,7 +1,7 @@
 mod prepass_bindings;
 
 use crate::{
-    binding_arrays_are_usable, buffer_layout, // superfargoth patch (own, W3): key fns moved to `precache`
+    binding_arrays_are_usable, buffer_layout, // openlands patch (own, W3): key fns moved to `precache`
     collect_meshes_for_gpu_building, init_material_pipeline, set_mesh_motion_vector_flags,
     setup_morph_and_skinning_defs, skin, DeferredAlphaMaskDrawFunction, DeferredFragmentShader,
     DeferredOpaqueDrawFunction, DeferredVertexShader, DrawMesh, MaterialPipeline,
@@ -10,9 +10,9 @@ use crate::{
     PrepassOpaqueDrawFunction, PrepassVertexShader, RenderLightmaps, RenderMaterialInstances,
     SetMaterialBindGroup, SetMeshBindGroup,
     ShadowView,
-    RenderMeshDraws, // superfargoth patch (bevyengine/bevy#25978): replaces `RenderMeshInstances`
+    RenderMeshDraws, // openlands patch (bevyengine/bevy#25978): replaces `RenderMeshInstances`
     surface_weather_bind_entries, surface_weather_layout_entries, SurfaceWeatherPrepassBindGroups,
-    SurfaceWeatherView, // superfargoth patch (own, SW)
+    SurfaceWeatherView, // openlands patch (own, SW)
 };
 use bevy_app::{App, Plugin, PreUpdate};
 use bevy_asset::{embedded_asset, load_embedded_asset, AssetServer, Handle};
@@ -26,7 +26,7 @@ use bevy_ecs::{
     },
 };
 use bevy_material::{
-    key::ErasedMaterialPipelineKey, // superfargoth patch (own, W3): `ErasedMeshPipelineKey` now in `precache`
+    key::ErasedMaterialPipelineKey, // openlands patch (own, W3): `ErasedMeshPipelineKey` now in `precache`
     MaterialProperties, OpaqueRendererMethod, RenderPhaseType,
 };
 use bevy_math::{Affine3A, Mat4, Vec2, Vec4};
@@ -255,7 +255,7 @@ pub fn update_mesh_previous_global_transforms(
 pub struct PrepassPipeline {
     pub view_layout_motion_vectors: BindGroupLayoutDescriptor,
     pub view_layout_no_motion_vectors: BindGroupLayoutDescriptor,
-    /// superfargoth patch (own, SW): the two layouts plus surface weather bindings 43-53.
+    /// openlands patch (own, SW): the two layouts plus surface weather bindings 43-53.
     pub view_layout_motion_vectors_sw: BindGroupLayoutDescriptor,
     pub view_layout_no_motion_vectors_sw: BindGroupLayoutDescriptor,
     pub mesh_layouts: MeshLayouts,
@@ -340,7 +340,7 @@ pub fn init_prepass_pipeline(
     let depth_clip_control_supported = render_device
         .features()
         .contains(WgpuFeatures::DEPTH_CLIP_CONTROL);
-    // superfargoth patch (own, SW): the same layouts plus the surface weather bindings (W6b).
+    // openlands patch (own, SW): the same layouts plus the surface weather bindings (W6b).
     let surface_weather_entries =
         surface_weather_layout_entries(DynamicBindGroupLayoutEntries::new(ShaderStages::VERTEX_FRAGMENT));
     let with_surface_weather = |label: &'static str, base: &BindGroupLayoutDescriptor| {
@@ -425,7 +425,7 @@ impl PrepassPipeline {
         material_properties: &MaterialProperties,
     ) -> Result<RenderPipelineDescriptor, SpecializedMeshPipelineError> {
         let mut shader_defs = shader_defs;
-        // superfargoth patch (own, SW): surface weather views get bindings 43-53 and a def.
+        // openlands patch (own, SW): surface weather views get bindings 43-53 and a def.
         let surface_weather = mesh_key.contains(MeshPipelineKey::SURFACE_WEATHER);
         if surface_weather {
             shader_defs.push("SURFACE_WEATHER_PREPASS".into());
@@ -888,14 +888,14 @@ pub fn prepare_prepass_view_bind_group(
     previous_view_uniforms: Res<PreviousViewUniforms>,
     visibility_ranges: Res<RenderVisibilityRanges>,
     mut prepass_view_bind_group: ResMut<PrepassViewBindGroup>,
-    // superfargoth patch (own, SW)
+    // openlands patch (own, SW)
     mut commands: Commands,
     surface_weather_views: Query<
         (Entity, Option<&SurfaceWeatherView>, Has<SurfaceWeatherPrepassBindGroups>),
         Or<(With<SurfaceWeatherView>, With<SurfaceWeatherPrepassBindGroups>)>,
     >,
 ) {
-    // superfargoth patch (own, SW): per-view prepass bind groups with bindings 43-53.
+    // openlands patch (own, SW): per-view prepass bind groups with bindings 43-53.
     for (entity, surface_weather, had) in &surface_weather_views {
         let made = match (surface_weather, view_uniforms.uniforms.binding(), globals_buffer.buffer.binding(), visibility_ranges.buffer().buffer()) {
             (Some(SurfaceWeatherView(sw)), Some(view_binding), Some(globals_binding), Some(ranges)) => {
@@ -994,7 +994,7 @@ pub fn check_prepass_views_need_specialization(
         Option<&DepthPrepass>,
         Option<&NormalPrepass>,
         Option<&MotionVectorPrepass>,
-        Has<SurfaceWeatherView>, // superfargoth patch (own, SW)
+        Has<SurfaceWeatherView>, // openlands patch (own, SW)
     )>,
 ) {
     for (view, msaa, depth_prepass, normal_prepass, motion_vector_prepass, surface_weather) in views.iter_mut() {
@@ -1008,7 +1008,7 @@ pub fn check_prepass_views_need_specialization(
         if motion_vector_prepass.is_some() {
             view_key |= MeshPipelineKey::MOTION_VECTOR_PREPASS;
         }
-        // superfargoth patch (own, SW): prepass pipelines take the surface weather layout.
+        // openlands patch (own, SW): prepass pipelines take the surface weather layout.
         if surface_weather {
             view_key |= MeshPipelineKey::SURFACE_WEATHER;
         }
@@ -1049,7 +1049,7 @@ pub struct PendingPrepassMeshMaterialQueues(pub PendingQueues);
 pub(crate) struct SpecializePrepassSystemParam<'w, 's> {
     render_meshes: Res<'w, RenderAssets<RenderMesh>>,
     render_materials: Res<'w, ErasedRenderAssets<PreparedMaterial>>,
-    // superfargoth patch (bevyengine/bevy#25978)
+    // openlands patch (bevyengine/bevy#25978)
     mesh_draws: RenderMeshDraws<'w>,
     render_material_instances: Res<'w, RenderMaterialInstances>,
     render_lightmaps: Res<'w, RenderLightmaps>,
@@ -1094,7 +1094,7 @@ pub(crate) fn specialize_prepass_material_meshes(
         let SpecializePrepassSystemParam {
             render_meshes,
             render_materials,
-            // superfargoth patch (bevyengine/bevy#25978)
+            // openlands patch (bevyengine/bevy#25978)
             mesh_draws,
             render_material_instances,
             render_lightmaps,
@@ -1188,7 +1188,7 @@ pub(crate) fn specialize_prepass_material_meshes(
                         .insert((*render_entity, *visible_entity));
                     continue;
                 };
-                // superfargoth patch (bevyengine/bevy#25978)
+                // openlands patch (bevyengine/bevy#25978)
                 let Some(draw) = mesh_draws.get(*visible_entity) else {
                     view_pending_prepass_mesh_material_queues
                         .current_frame
@@ -1206,12 +1206,12 @@ pub(crate) fn specialize_prepass_material_meshes(
                     removals.push((extracted_view.retained_view_entity, *visible_entity));
                     continue;
                 }
-                // superfargoth patch (bevyengine/bevy#25978)
+                // openlands patch (bevyengine/bevy#25978)
                 let Some(mesh) = render_meshes.get(draw.mesh_asset_id()) else {
                     continue;
                 };
 
-                // superfargoth patch (own, W3): the key comes from the function the precache uses
+                // openlands patch (own, W3): the key comes from the function the precache uses
                 // (`precache.rs`; same bits as before). `None`: blended or reads the view
                 // transmission texture, so not in the prepass; in case the material was in a valid
                 // mode before, remove it so the queue does not trust its retained cache.
@@ -1257,7 +1257,7 @@ pub(crate) fn specialize_prepass_material_meshes(
             continue;
         };
 
-        // superfargoth patch (own, W3)
+        // openlands patch (own, W3)
         let key = crate::precache::material_pipeline_key(
             item.material_type_id,
             item.mesh_key,
@@ -1299,7 +1299,7 @@ pub(crate) fn specialize_prepass_material_meshes(
 
         match prepass_specialize(world, &key, &item.layout, &item.properties) {
             Ok(pipeline_id) => {
-                // superfargoth patch (own, W3): precache hit/miss accounting (key for the miss log).
+                // openlands patch (own, W3): precache hit/miss accounting (key for the miss log).
                 crate::precache::note_draw_pipeline_key(
                     world,
                     pipeline_id,
@@ -1333,7 +1333,7 @@ pub(crate) fn specialize_prepass_material_meshes(
 }
 
 pub fn queue_prepass_material_meshes(
-    // superfargoth patch (bevyengine/bevy#25978)
+    // openlands patch (bevyengine/bevy#25978)
     mesh_draws: RenderMeshDraws,
     render_materials: Res<ErasedRenderAssets<PreparedMaterial>>,
     render_material_instances: Res<RenderMaterialInstances>,
@@ -1432,7 +1432,7 @@ pub fn queue_prepass_material_meshes(
                     .insert((*render_entity, *visible_entity));
                 continue;
             };
-            // superfargoth patch (bevyengine/bevy#25978)
+            // openlands patch (bevyengine/bevy#25978)
             let Some(draw) = mesh_draws.get(*visible_entity) else {
                 view_pending_prepass_mesh_material_queues
                     .current_frame
@@ -1445,7 +1445,7 @@ pub fn queue_prepass_material_meshes(
                     .insert((*render_entity, *visible_entity));
                 continue;
             };
-            // superfargoth patch (bevyengine/bevy#25978)
+            // openlands patch (bevyengine/bevy#25978)
             let mesh_asset_id = draw.mesh_asset_id();
             let uniform_index = draw.input_uniform_index();
             let phase_type = draw.phase_type(&gpu_preprocessing_support);
@@ -1470,7 +1470,7 @@ pub fn queue_prepass_material_meshes(
                                 slabs: mesh_slabs,
                             },
                             OpaqueNoLightmap3dBinKey {
-                                // superfargoth patch (bevyengine/bevy#25978)
+                                // openlands patch (bevyengine/bevy#25978)
                                 asset_id: mesh_asset_id.into(),
                             },
                             (*render_entity, *visible_entity),
@@ -1495,7 +1495,7 @@ pub fn queue_prepass_material_meshes(
                                 slabs: mesh_slabs,
                             },
                             OpaqueNoLightmap3dBinKey {
-                                // superfargoth patch (bevyengine/bevy#25978)
+                                // openlands patch (bevyengine/bevy#25978)
                                 asset_id: mesh_asset_id.into(),
                             },
                             (*render_entity, *visible_entity),
@@ -1514,7 +1514,7 @@ pub fn queue_prepass_material_meshes(
                                 slabs: mesh_slabs,
                             },
                             OpaqueNoLightmap3dBinKey {
-                                // superfargoth patch (bevyengine/bevy#25978)
+                                // openlands patch (bevyengine/bevy#25978)
                                 asset_id: mesh_asset_id.into(),
                             },
                             (*render_entity, *visible_entity),
@@ -1530,7 +1530,7 @@ pub fn queue_prepass_material_meshes(
                                 slabs: mesh_slabs,
                             },
                             OpaqueNoLightmap3dBinKey {
-                                // superfargoth patch (bevyengine/bevy#25978)
+                                // openlands patch (bevyengine/bevy#25978)
                                 asset_id: mesh_asset_id.into(),
                             },
                             (*render_entity, *visible_entity),
@@ -1552,7 +1552,7 @@ impl<P: PhaseItem, const I: usize> RenderCommand<P> for SetPrepassViewBindGroup<
         Read<ViewUniformOffset>,
         Has<MotionVectorPrepass>,
         Option<Read<PreviousViewUniformOffset>>,
-        Option<Read<SurfaceWeatherPrepassBindGroups>>, // superfargoth patch (own, SW)
+        Option<Read<SurfaceWeatherPrepassBindGroups>>, // openlands patch (own, SW)
     );
     type ItemQuery = ();
 
@@ -1573,7 +1573,7 @@ impl<P: PhaseItem, const I: usize> RenderCommand<P> for SetPrepassViewBindGroup<
 
         match previous_view_uniform_offset {
             Some(previous_view_uniform_offset) if has_motion_vector_prepass => {
-                // superfargoth patch (own, SW): the view's surface weather variant when it has one.
+                // openlands patch (own, SW): the view's surface weather variant when it has one.
                 let group = match surface_weather {
                     Some(sw) => sw.motion_vectors.as_ref(),
                     None => prepass_view_bind_group.motion_vectors.as_ref(),

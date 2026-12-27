@@ -5,14 +5,14 @@
 
 use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
-use mw_combat::sf_tunables::{Def, Type};
-use sf_action::{SPRINT_ON_PRESS, TAP_HOLD_S, TapHold, VIEW_SPRINT_CONE_DEG, VIEW_TURN_LIMIT_DEG};
-use sf_action_bevy::{ActionCharacter, ActionSystems, PlayerInput};
-use sf_camera::eye::{OWN_EYE, RIG};
-use sf_camera::player::{INVERT_Y, ZOOM_STICK_RATE, ZOOM_TAP_S};
-use sf_camera::{AimParams, EyeParams, FeelParams, LookSpeed, TalkParams};
-use sf_camera_bevy::{CameraSystems, LookInput, PlayerCamera};
-use sf_console_bevy::sf_tunables_bevy::Tunables;
+use mw_combat::ol_tunables::{Def, Type};
+use ol_action::{SPRINT_ON_PRESS, TAP_HOLD_S, TapHold, VIEW_SPRINT_CONE_DEG, VIEW_TURN_LIMIT_DEG};
+use ol_action_bevy::{ActionCharacter, ActionSystems, PlayerInput};
+use ol_camera::eye::{OWN_EYE, RIG};
+use ol_camera::player::{INVERT_Y, ZOOM_STICK_RATE, ZOOM_TAP_S};
+use ol_camera::{AimParams, EyeParams, FeelParams, LookSpeed, TalkParams};
+use ol_camera_bevy::{CameraSystems, LookInput, PlayerCamera};
+use ol_console_bevy::ol_tunables_bevy::Tunables;
 
 /// A module's numbers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -93,7 +93,7 @@ pub(crate) fn tune(
     let eye = rig.then(|| EyeParams { own, ..EyeParams::from_values(number) });
     let feel = rig.then(|| if own { FeelParams::own_eye(number) } else { FeelParams::from_values(number) });
     let aim = AimParams::from_values(number);
-    let talk = TalkParams::from_values(read(store, &sf_camera::talk::ON), number);
+    let talk = TalkParams::from_values(read(store, &ol_camera::talk::ON), number);
     let (fov, rate, tap) = (crate::player_view::fov_deg(store), number(&ZOOM_STICK_RATE), number(&ZOOM_TAP_S));
     for mut cam in &mut cameras {
         if has(Part::Eye) && cam.params.eye != eye {
@@ -132,7 +132,7 @@ pub(crate) struct BodyNumbers {
 
 /// The store's `move.view.*` into every character's params, and `move.input.*` into every local player's sampler. The store is
 /// read when it changed; the characters are compared every tick, before anyone commands them: a fighter
-/// (`sf_combat_bevy::npc`) sets a turn limit of its own on the ticks it picks a move, and only for those.
+/// (`ol_combat_bevy::npc`) sets a turn limit of its own on the ticks it picks a move, and only for those.
 #[allow(clippy::needless_pass_by_value)] // system parameters
 pub(crate) fn tune_bodies(
     tunables: Option<Res<Tunables>>,

@@ -32,7 +32,7 @@
 //! (a brute-force scan) equals [`Avoidance::solve`] bit for bit.
 
 use glam::{Vec2, Vec3};
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 const EPS: f32 = 1e-5;
 

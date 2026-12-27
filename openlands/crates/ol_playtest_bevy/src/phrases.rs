@@ -11,7 +11,7 @@ use serde::Deserialize;
 use crate::PlaytestAppExt;
 
 /// Opens and closes with a conversation.
-const DIALOGUE: &str = "dialogue"; // content: code (the engine's screen, `sf_ui_screens`)
+const DIALOGUE: &str = "dialogue"; // content: code (the engine's screen, `ol_ui_screens`)
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

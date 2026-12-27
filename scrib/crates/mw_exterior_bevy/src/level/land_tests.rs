@@ -8,16 +8,16 @@ use std::time::Duration;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use mw_environment_bevy::water_network::{NetworkFalls, NetworkLine, NetworkSheet, NetworkStatus, NetworkView, SHOW, WaterNetworks};
-use sf_controller::MoverParams;
-use sf_coords::WorldPos;
-use sf_scenekit_bevy::sf_scenekit::Kit;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_water::{WaterQuery, WaterSample, WaterWorld};
-use sf_world_bevy::WorldspaceRegistry;
+use ol_controller::MoverParams;
+use ol_coords::WorldPos;
+use ol_scenekit_bevy::ol_scenekit::Kit;
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_water::{WaterQuery, WaterSample, WaterWorld};
+use ol_world_bevy::WorldspaceRegistry;
 
 const LEVEL: &str = "river-lab";
 
-fn level() -> Arc<sf_level::Level> {
+fn level() -> Arc<ol_level::Level> {
     Arc::new(crate::level::find(LEVEL).expect("the level parses").1)
 }
 
@@ -31,12 +31,12 @@ fn falls_of(app: &App) -> &NetworkFalls {
 }
 
 /// The level's land and water as the game adds them, run until the water rests; kept in `store`.
-fn at_rest(level: &Arc<sf_level::Level>, store: &sf_bake::Store) -> App {
+fn at_rest(level: &Arc<ol_level::Level>, store: &ol_bake::Store) -> App {
     at_rest_of(LEVEL, level, store)
 }
 
 /// The same for the level of that name.
-pub(super) fn at_rest_of(name: &str, level: &Arc<sf_level::Level>, store: &sf_bake::Store) -> App {
+pub(super) fn at_rest_of(name: &str, level: &Arc<ol_level::Level>, store: &ol_bake::Store) -> App {
     let ws = crate::level::worldspace(name);
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, AssetPlugin::default(), TunablesPlugin))
@@ -64,7 +64,7 @@ fn the_river_lab_rests_as_one_water_the_player_can_wade() {
     let level = level();
     let ws = crate::level::worldspace(LEVEL);
     let dir = tempfile::tempdir().expect("a folder");
-    let store = sf_bake::Store::open(dir.path()).expect("a store");
+    let store = ol_bake::Store::open(dir.path()).expect("a store");
     let first = at_rest(&level, &store);
     let solved = status(&first).clone();
     // The next start reads it back: what follows is asked of the saved water.
@@ -80,7 +80,7 @@ fn the_river_lab_rests_as_one_water_the_player_can_wade() {
     let land = level.land.as_ref().expect("a land");
     // WA-36: every sheet is drawn with the water, and the panel's switch hides it.
     for shown in [true, false, true] {
-        app.insert_resource(sf_water_bevy::fall::WaterFallSettings { shown, ..Default::default() });
+        app.insert_resource(ol_water_bevy::fall::WaterFallSettings { shown, ..Default::default() });
         app.update();
         let mut sheets = app.world_mut().query_filtered::<&Visibility, With<NetworkSheet>>();
         let seen: Vec<Visibility> = sheets.iter(app.world()).copied().collect();
@@ -128,7 +128,7 @@ fn the_river_lab_rests_as_one_water_the_player_can_wade() {
         .world()
         .iter_entities()
         .filter(EntityRef::contains::<mw_environment_bevy::water_network::NetworkSpray>)
-        .map(|e| sf_world_bevy::from_grid(e.get().expect("a cell"), e.get().expect("a transform")).to_f64())
+        .map(|e| ol_world_bevy::from_grid(e.get().expect("a cell"), e.get().expect("a transform")).to_f64())
         .collect();
     let drawn = falls_of(&app);
     assert_eq!(sprays.len(), drawn.sheets.len(), "every fall sprays");
@@ -274,15 +274,15 @@ fn the_foam_panels_bind_the_game() {
             assert!(catalog.id(name).is_some(), "{name} is not in the game's catalog");
         }
         assert!(["WA-33", "WA-34"].iter().all(|id| kit.checks.iter().any(|c| c.id == *id)), "{file}");
-        assert!(kit.rows().any(|r| matches!(r, sf_scenekit_bevy::sf_scenekit::Row::Choice { options_from: Some(f), .. } if f == crate::level::kit::FOAM_TEXTURES)), "{file}: the texture row");
+        assert!(kit.rows().any(|r| matches!(r, ol_scenekit_bevy::ol_scenekit::Row::Choice { options_from: Some(f), .. } if f == crate::level::kit::FOAM_TEXTURES)), "{file}: the texture row");
     }
     let scenes = mw_base::GAME.text("scenes.ron");
     assert!(scenes.contains("kit: \"foam\""));
     // The provider names the pictures without their extension, as `water.foam.texture` takes them.
     let mut world = World::new();
-    world.insert_resource(sf_water_bevy::foam::WaterFoamFiles(vec!["framework/water/foam/01-fine.png".into(), "framework/water/foam/02-ragged.png".into()]));
+    world.insert_resource(ol_water_bevy::foam::WaterFoamFiles(vec!["framework/water/foam/01-fine.png".into(), "framework/water/foam/02-ragged.png".into()]));
     assert_eq!(crate::level::kit::foam_options(&world), ["01-fine", "02-ragged"]);
-    assert!(mw_environment_bevy::water::foam_textures(&sf_vfs::Vfs::builder().build()).is_empty());
+    assert!(mw_environment_bevy::water::foam_textures(&ol_vfs::Vfs::builder().build()).is_empty());
 }
 
 /// WA-40 reach: the dock's posts, the post, the pier and the block of the river lab go through the waterline of its water, the
@@ -292,12 +292,12 @@ fn things_stand_in_the_river_labs_water() {
     let level = level();
     let ws = crate::level::worldspace(LEVEL);
     let dir = tempfile::tempdir().unwrap();
-    let mut app = at_rest(&level, &sf_bake::Store::open(dir.path()).unwrap());
+    let mut app = at_rest(&level, &ol_bake::Store::open(dir.path()).unwrap());
     crate::level::standing::add(&mut app, &level, &ws);
     app.update();
     let water = &app.world().resource::<mw_environment_bevy::water::Water>().world;
     let cover = water.get(&ws).expect("the level's water").cover();
-    let window = sf_water::Window::around(DVec2::new(-57.0, 0.0), 0.5, 160);
+    let window = ol_water::Window::around(DVec2::new(-57.0, 0.0), 0.5, 160);
     let map = cover.map(window, 1.0);
     let contact = |p: DVec2, r: f64| (0..160 * 160u32).filter(|i| window.centre(i % 160, i / 160).distance(p) < r).map(|i| map.layers[1][i as usize * 4 + 2]).fold(0.0, f32::max);
     for (name, r) in [("dock-post-3", 0.7), ("dock-post-4", 0.7), ("dock-post-5", 0.7), ("dock-post-6", 0.7), ("post", 0.7), ("pier", 1.2), ("block", 1.3)] {

@@ -8,7 +8,7 @@
 //!
 //! **Frame: source metres**, x east, y north, (0, 0) = Morrowind's world origin: Morrowind units ×
 //! `mw_world::convert::UNIT_METERS_F64`. It is the guide frame of a recipe whose `[guide] origin_m` is the dump's
-//! `origin_mw_units` × that factor (`bevyrrowind/worldgen/vvardenfell-s2b.toml`). A generated arm at scale S puts
+//! `origin_mw_units` × that factor (`scrib/worldgen/vvardenfell-s2b.toml`). A generated arm at scale S puts
 //! a marker at `S × centroid_m` in its frame; the anchor itself keeps its source size (cells of `cell_size_m`).
 //!
 //! ```json
@@ -26,7 +26,7 @@ use std::path::Path;
 
 use mw_world::convert::{CELL_UNITS, UNIT_METERS_F64};
 use serde::{Deserialize, Serialize};
-use sf_records::RecordDb;
+use ol_records::RecordDb;
 use tes3::esp::Cell;
 
 use crate::{DumpError, Mosaic};

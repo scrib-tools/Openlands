@@ -1,5 +1,5 @@
 //! Errands over a held prop (`AI31`, `ai.md` "Errands, operators and links"): the
-//! host of the [`sf_ai::errand::Errand`] stages. Fetch, carry, deliver: walk to the prop, `Pick` through the
+//! host of the [`ol_ai::errand::Errand`] stages. Fetch, carry, deliver: walk to the prop, `Pick` through the
 //! one link ([`HoldProp`], `npc_hold`), carry it at the walk speed times its carry class's `speed_mul`, `Place` it on
 //! the spot `pick_spot` chose (IN46) or `Give` it to another holder.
 //!
@@ -31,24 +31,24 @@ use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use bevy_log::prelude::*;
 use bevy_math::{EulerRot, Quat, Vec3};
-use sf_ai::errand::{Errand, ErrandGoal, ErrandInput, ErrandResult, ErrandStage, ErrandTo, PropState, Recipient};
-use sf_ai_bevy::{AiErrandSettings, AiLogicalBody, clear_corridor_goal};
-use sf_controller::ProbeQuery;
-use sf_controller_bevy::{Dormant, Mover};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_ids::GameClock;
-use sf_interaction_bevy::sf_interaction::performer::{Ask, Channels};
-use sf_interaction_bevy::sf_interaction::{InteractParams, Spot, SpotAnchor, SpotBlockers, SpotQuery, TagFilter, TagId, UserKey, pick_spot};
-use sf_interaction_bevy::{
+use ol_ai::errand::{Errand, ErrandGoal, ErrandInput, ErrandResult, ErrandStage, ErrandTo, PropState, Recipient};
+use ol_ai_bevy::{AiErrandSettings, AiLogicalBody, clear_corridor_goal};
+use ol_controller::ProbeQuery;
+use ol_controller_bevy::{Dormant, Mover};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_ids::GameClock;
+use ol_interaction_bevy::ol_interaction::performer::{Ask, Channels};
+use ol_interaction_bevy::ol_interaction::{InteractParams, Spot, SpotAnchor, SpotBlockers, SpotQuery, TagFilter, TagId, UserKey, pick_spot};
+use ol_interaction_bevy::{
     ActiveUse, CARRY_USE, HeldProp, Homes, InteractionClaims, InteractionData, InteractionIndex, InteractionSettings, InterruptCause, InterruptUse, ObjectUseData,
     ObjectUser, PICK_UP_USE, PUT_DOWN_USE,
 };
-use sf_nav::DEFAULT_EXTENT;
-use sf_nav_bevy::{NavCorridor, NavMeshes, NavQueries};
-use sf_physics_bevy::sf_physics::{BodyId, Layer};
-use sf_physics_bevy::body_block::BodySpace;
-use sf_physics_bevy::{GROUND_LAYERS, Holder, ItemBase, ItemPivot, Physics, PhysicsStreaming};
-use sf_world::{Location, PlacementId};
+use ol_nav::DEFAULT_EXTENT;
+use ol_nav_bevy::{NavCorridor, NavMeshes, NavQueries};
+use ol_physics_bevy::ol_physics::{BodyId, Layer};
+use ol_physics_bevy::body_block::BodySpace;
+use ol_physics_bevy::{GROUND_LAYERS, Holder, ItemBase, ItemPivot, Physics, PhysicsStreaming};
+use ol_world::{Location, PlacementId};
 
 use crate::held_host::{RestArms, held_prop};
 use crate::npc_hold::{GiveProp, HoldProp, HoldRefused, LetGo, can_carry, destination, playable, walk_stand};
@@ -71,7 +71,7 @@ impl Fights for NoOrder {
 /// Errands on the fixed tick, in [`HostSystems::Errand`]: the asks, the `ai.errand.*` tunables and the stages. `W`: the
 /// person's [`Routine`], `F`: what says it fights. [`crate::npc_hold::add`] carries out what they ask.
 pub fn add<W: Routine, F: Fights>(app: &mut App) {
-    sf_ai_bevy::add_errand_tunables(app);
+    ol_ai_bevy::add_errand_tunables(app);
     // The asks the stages write (registered again by the hands' host and the interaction shell: idempotent).
     app.add_message::<StartErrand>()
         .add_message::<ErrandDone>()
@@ -83,7 +83,7 @@ pub fn add<W: Routine, F: Fights>(app: &mut App) {
             FixedUpdate,
             (
                 start_errands.run_if(on_message::<StartErrand>),
-                drive_errands::<W, F>.in_set(sf_ai_bevy::AiThinkSystems).run_if(any_with_component::<WalkerErrand>),
+                drive_errands::<W, F>.in_set(ol_ai_bevy::AiThinkSystems).run_if(any_with_component::<WalkerErrand>),
             )
                 .chain()
                 .in_set(HostSystems::Errand),
@@ -228,13 +228,13 @@ pub struct ErrandWorld<'w, 's> {
     pub claims: Option<Res<'w, InteractionClaims>>,
     pub interact: Option<Res<'w, InteractionSettings>>,
     meshes: Option<Res<'w, NavMeshes>>,
-    pub animators: Query<'w, 's, &'static sf_anim_bevy::Animator>,
+    pub animators: Query<'w, 's, &'static ol_anim_bevy::Animator>,
     pub uses: Option<Res<'w, ObjectUseData>>,
     /// The item's binding to its class (a pick-up's use) and the walker's handedness (its carrying hand).
     items: (Query<'w, 's, &'static ItemBase>, Option<Res<'w, InteractionData>>, Query<'w, 's, &'static ObjectUser>),
     /// Where the pieces and props belong.
     pub homes: Homes<'w>,
-    lights: Option<Res<'w, sf_interaction_bevy::Lights>>,
+    lights: Option<Res<'w, ol_interaction_bevy::Lights>>,
     /// The skeletons' rest-pose arms, once per animation asset (`held_host::RestArms`).
     rest: Local<'s, RestArms>,
 }
@@ -277,7 +277,7 @@ impl ErrandWorld<'_, '_> {
     /// The landmarks that are `is` (a lit `fire`: its flame), by the records of the objects.
     pub fn landmarks(&self, is: &str) -> impl Iterator<Item = (PlacementId, Vec3)> {
         let of = self.uses.as_deref().map(ObjectUseData::mannerisms);
-        let lit = self.lights.as_deref().into_iter().flat_map(sf_interaction_bevy::Lights::iter).filter(|(_, l)| l.state.lit);
+        let lit = self.lights.as_deref().into_iter().flat_map(ol_interaction_bevy::Lights::iter).filter(|(_, l)| l.state.lit);
         lit.filter(move |(_, l)| of.is_some_and(|t| t.landmark(&l.def.id) == Some(is))).map(|(id, l)| (id, l.at))
     }
 
@@ -289,7 +289,7 @@ impl ErrandWorld<'_, '_> {
     }
 
     /// The class of the item `prop`, by the data layers' bindings.
-    pub fn class(&self, prop: Entity) -> Option<sf_records::RecordId> {
+    pub fn class(&self, prop: Entity) -> Option<ol_records::RecordId> {
         held_prop(prop, self.items.0.get(prop).ok(), self.items.1.as_deref(), self.uses.as_deref()?.table()).class
     }
 
@@ -439,7 +439,7 @@ fn errand_ask(drives: bool) -> Ask {
 type ErrandBody<'a, W, F> = (
     (Entity, &'a BodySpace, &'a Mover, &'a mut WalkerErrand, &'a mut WalkerBody),
     (Option<&'a mut NavCorridor>, Option<&'a mut W>, Option<&'a F>, Option<&'a HoldRefused>, Option<&'a HeldProp>),
-    (Option<&'a sf_ai_bevy::AiActor>, Has<AiLogicalBody>, Has<Dormant>, Option<&'a ActiveUse>),
+    (Option<&'a ol_ai_bevy::AiActor>, Has<AiLogicalBody>, Has<Dormant>, Option<&'a ActiveUse>),
 );
 
 /// `FixedUpdate`: steps each errand and carries out its goal (module docs).
@@ -518,7 +518,7 @@ pub fn drive_errands<W: Routine, F: Fights>(
         };
         // A paused errand reads no target (and the reaction moves the body it would be chosen from).
         let there = !paused && target(&mut e, &mut world).is_some_and(near);
-        let key = actor.map_or(UserKey::Actor(sf_ids::ActorKey(0)), |a| UserKey::Actor(a.0));
+        let key = actor.map_or(UserKey::Actor(ol_ids::ActorKey(0)), |a| UserKey::Actor(a.0));
         let (recipient, recipient_at) = match e.run.to() {
             ErrandTo::Give(r) => world.recipient(space, r, feet, s.reach_m, prop.map(|(b, _)| b)),
             ErrandTo::Place => (Recipient::Gone, None),

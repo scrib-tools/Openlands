@@ -11,14 +11,14 @@ use std::time::Duration;
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
 use bevy_input::gamepad::{Gamepad, GamepadRumbleIntensity, GamepadRumbleRequest};
-use sf_action::{CharacterId, TagId};
-use sf_action::EventKind;
-use sf_action_bevy::{ActionCharacter, ActionTick};
-use sf_camera::ViewChoice;
-use sf_camera_bevy::PlayerCamera;
-use sf_combat::feel::FLESH;
-use sf_combat::{GuardResult, HitFeel, Tier};
-use sf_coords::WorldPos;
+use ol_action::{CharacterId, TagId};
+use ol_action::EventKind;
+use ol_action_bevy::{ActionCharacter, ActionTick};
+use ol_camera::ViewChoice;
+use ol_camera_bevy::PlayerCamera;
+use ol_combat::feel::FLESH;
+use ol_combat::{GuardResult, HitFeel, Tier};
+use ol_coords::WorldPos;
 
 use crate::{CombatData, Combatant, HitLanded};
 
@@ -30,13 +30,13 @@ pub struct HitFeelSettings {
 
 impl Default for HitFeelSettings {
     fn default() -> Self {
-        Self { enabled: sf_combat::feel::ENABLED.default_value() }
+        Self { enabled: ol_combat::feel::ENABLED.default_value() }
     }
 }
 
 /// The gamepads' switch and the body's thuds (live by `tuning.rs`).
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
-pub struct ThudFeel(pub sf_combat::ThudTuning);
+pub struct ThudFeel(pub ol_combat::ThudTuning);
 
 /// `CombatSystems::Apply`: the followed body hits the ground (its move's `thuds`, a hard landing): the gamepads rumble.
 #[allow(clippy::needless_pass_by_value)] // system parameters
@@ -79,7 +79,7 @@ pub struct HitMaterial {
 }
 
 impl HitMaterial {
-    /// The material a hit meets, `roll` the hit's hash ([`sf_combat::roll`]); `"flesh"` when the
+    /// The material a hit meets, `roll` the hit's hash ([`ol_combat::roll`]); `"flesh"` when the
     /// body lists none.
     pub fn of(&self, guard: GuardResult, roll: u32) -> TagId {
         let body = || self.place(roll).map_or(FLESH, |n| self.body[n]);
@@ -123,7 +123,7 @@ impl StruckMaterial<'_, '_> {
 
     fn roll(&self, h: &HitLanded) -> u32 {
         let id = |e: Entity| self.fighters.get(e).map_or(CharacterId(e.to_bits()), |c| c.fighter.id);
-        sf_combat::roll(id(h.attacker).0.rotate_left(32) ^ u64::from(h.hit), id(h.defender), self.tick.0)
+        ol_combat::roll(id(h.attacker).0.rotate_left(32) ^ u64::from(h.hit), id(h.defender), self.tick.0)
     }
 }
 

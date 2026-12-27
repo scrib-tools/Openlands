@@ -9,8 +9,8 @@
 use bevy_app::App;
 use bevy_ecs::entity_disabling::Disabled;
 use bevy_ecs::prelude::*;
-use sf_ai_bevy::AiActor;
-use sf_ids::ActorKey;
+use ol_ai_bevy::AiActor;
+use ol_ids::ActorKey;
 
 /// Every [`AiActor`], sorted by key, then entity.
 #[derive(Resource, Clone, Debug, Default, PartialEq, Eq)]

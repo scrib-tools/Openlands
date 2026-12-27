@@ -1,8 +1,8 @@
 //! The uploaded form of the wind (`WindParams`, the `WindSource` and the
-//! `WindShelter` arrays in `shaders/sf_wind.wesl`) and its CPU sampler.
+//! `WindShelter` arrays in `shaders/ol_wind.wesl`) and its CPU sampler.
 
 use glam::{Vec2, Vec3, Vec4};
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 use crate::field::{self, GustSample};
 use crate::shelter::{MAX_SHELTERS, WindShelter};
@@ -79,7 +79,7 @@ impl WindShelterGpu {
 }
 
 /// The wind for one frame around one floating origin: the GPU upload and
-/// the CPU twin of `sf_wind.wesl` (cloth, particles, audio, tests).
+/// the CPU twin of `ol_wind.wesl` (cloth, particles, audio, tests).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct WindFrame {
     pub params: WindParams,

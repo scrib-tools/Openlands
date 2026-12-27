@@ -15,29 +15,29 @@ use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
 use bevy_math::{Quat, Vec3};
 use mw_ai::MorrowindPolicy;
-use sf_ai::{DirectiveId, DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStatus, GameTime, LampEnv};
-use sf_ai_bevy::{AiDirectives, AiLogical};
-use sf_controller_bevy::{Dormant, Mover};
-use sf_ids::{ActorKey, GameInstant, PlayerKey};
-use sf_interaction_bevy::sf_interaction::{
+use ol_ai::{DirectiveId, DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStatus, GameTime, LampEnv};
+use ol_ai_bevy::{AiDirectives, AiLogical};
+use ol_controller_bevy::{Dormant, Mover};
+use ol_ids::{ActorKey, GameInstant, PlayerKey};
+use ol_interaction_bevy::ol_interaction::{
     ClipFamily, Frame, IkTargets, InteractableDef, LIT, LightDef, Occupancy, SlotDef, SlotKind, TagFilter, UserKey,
     VERB_RELIGHT, VERB_SNUFF, VerbDef,
 };
-use sf_interaction_bevy::{
+use ol_interaction_bevy::{
     ActivateCommand, ActivationSystems, IndexChange, InteractionPlugin, InteractionUser, LightChanged, LightRest, LightSystems, Lights,
 };
-use sf_nav::DoorState;
-use sf_nav_bevy::{NavDoorStates, NavWorldGraph};
-use sf_records::RecordId;
-use sf_script_bevy::{Activated, ActivationOutcome, PLAYER};
-use sf_sky_bevy::GameClock;
-use sf_world::PlacementId;
-use sf_world_bevy::ActiveWorldspace;
+use ol_nav::DoorState;
+use ol_nav_bevy::{NavDoorStates, NavWorldGraph};
+use ol_records::RecordId;
+use ol_script_bevy::{Activated, ActivationOutcome, PLAYER};
+use ol_sky_bevy::GameClock;
+use ol_world::PlacementId;
+use ol_world_bevy::ActiveWorldspace;
 
 use super::directive_drive_tests::{HZ, body_writes, count_body_writes, spawn, stack};
 use super::drive_tests::{app_with, home, nav_ws};
 use crate::lamp_round::{GameLamps, LampRoundStats, LampSettings, WalkerLampUse, drive_lamp_uses};
-use sf_people_bevy::performer::HostSystems;
+use ol_people_bevy::performer::HostSystems;
 
 const KEY: u128 = 1;
 /// The nearest lamp, then the player's, then the last.
@@ -65,7 +65,7 @@ fn offset(lamp: PlacementId) -> Vec3 {
 }
 
 #[derive(Resource, Default)]
-struct Seen(Vec<sf_interaction_bevy::sf_interaction::LightChanged>);
+struct Seen(Vec<ol_interaction_bevy::ol_interaction::LightChanged>);
 
 /// The scripts' answer: every activation "not handled", so the light default runs.
 fn answer(mut activated: MessageReader<Activated>, mut out: MessageWriter<ActivationOutcome>) {
@@ -192,7 +192,7 @@ fn assert_round_done(app: &App, round: &[DirectiveId; 4], culprit: Option<UserKe
 }
 
 /// The feet's distance from each of `A`, `C` the first frame it shows lit.
-fn track(app: &App, feet: sf_coords::WorldPos, relit_from: &mut Vec<f32>) {
+fn track(app: &App, feet: ol_coords::WorldPos, relit_from: &mut Vec<f32>) {
     for (i, l) in [A, C].into_iter().enumerate() {
         if lit(app, l) && relit_from.len() == i {
             relit_from.push(home().offset(offset(l)).delta_f32(feet).with_y(0.0).length());
@@ -231,7 +231,7 @@ fn the_lamplighter_walks_the_round_lights_the_lamps_out_and_finishes_each_use() 
     assert_round_done(&app, &round, Some(UserKey::Actor(ActorKey(KEY))));
     assert_eq!(relit_from.len(), 2);
     assert!(relit_from.iter().all(|m| *m <= 0.6), "relit standing at each lamp: {relit_from:?} m");
-    assert!(!app.world().get::<sf_people_bevy::performer::WalkerBody>(e).unwrap().moved(), "the wander takes the actor back");
+    assert!(!app.world().get::<ol_people_bevy::performer::WalkerBody>(e).unwrap().moved(), "the wander takes the actor back");
 }
 
 /// Who has no lamp to do keeps an unwritten body; a lamplighter's is written when it sets out and when it is done, not while
@@ -320,7 +320,7 @@ fn a_lantern_hung_over_bare_ground_is_lit_from_the_ground_under_it() {
     assert!(lit_now, "lit: {stats:?}");
     assert_eq!(stats, LampRoundStats { relights: 1, skipped: 0, snuffs: 0 });
     assert!(from <= 0.6, "relit standing under it: {from} m");
-    let (lit_now, stats, _) = hanging_round(sf_nav::DEFAULT_EXTENT.y);
+    let (lit_now, stats, _) = hanging_round(ol_nav::DEFAULT_EXTENT.y);
     assert!(!lit_now);
     assert_eq!(stats, LampRoundStats { relights: 0, skipped: 1, snuffs: 0 });
 }
@@ -332,17 +332,17 @@ const HOUR: u64 = 60 * MIN;
 /// skipped (a wait, fast-forwarded) to noon, 22:00 and 05:00 of day 2: at each, which lamps are lit
 /// and the round's stats.
 fn day_of_lamps(dark_by_day: bool) -> Vec<(u64, [bool; 3], LampRoundStats)> {
-    use sf_calendar::{Calendar, CalendarView};
+    use ol_calendar::{Calendar, CalendarView};
     let (mut app, e) = app();
     for l in [A, B, C] {
         app.world_mut().write_message(LightRest { placement: l, lit: true });
     }
     app.world_mut().resource_mut::<GameClock>().now = GameInstant(29 * HOUR);
-    let rules = mw_ai::MorrowindAmbientRules::new(sf_ai::NightEdges { dusk_h: 19.0, dawn_h: 6.0 }, std::collections::BTreeSet::new())
+    let rules = mw_ai::MorrowindAmbientRules::new(ol_ai::NightEdges { dusk_h: 19.0, dawn_h: 6.0 }, std::collections::BTreeSet::new())
         .with_round(ActorKey(KEY), vec![A, B, C])
         .with_dark_by_day(dark_by_day);
-    app.insert_resource(sf_ai_bevy::AiAmbient::new(rules, CalendarView::new(&Calendar::default()).expect("a calendar")));
-    app.init_resource::<sf_ai_bevy::AiTimeSkips>();
+    app.insert_resource(ol_ai_bevy::AiAmbient::new(rules, CalendarView::new(&Calendar::default()).expect("a calendar")));
+    app.init_resource::<ol_ai_bevy::AiTimeSkips>();
     app.world_mut().entity_mut(e).insert(Dormant);
     app.update();
     assert!(app.world().resource::<AiLogical>().contains(ActorKey(KEY)), "demoted");
@@ -351,7 +351,7 @@ fn day_of_lamps(dark_by_day: bool) -> Vec<(u64, [bool; 3], LampRoundStats)> {
     for to in [36, 46, 53] {
         let from = app.world().resource::<GameClock>().now;
         app.world_mut().resource_mut::<GameClock>().now = GameInstant(to * HOUR);
-        app.world_mut().resource_mut::<sf_ai_bevy::AiTimeSkips>().record(from, GameInstant(to * HOUR));
+        app.world_mut().resource_mut::<ol_ai_bevy::AiTimeSkips>().record(from, GameInstant(to * HOUR));
         for _ in 0..3 {
             app.update();
         }

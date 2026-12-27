@@ -1,5 +1,5 @@
 //! Reports reach Morrowind's bounty (crime roadmap `LW9b`; crime-adapter.md "Bounty stats (`LW9b`)",
-//! "Jurisdictions (A3b)"; superfargoth `crime.md` "Reports and recognition").
+//! "Jurisdictions (A3b)"; openlands `crime.md` "Reports and recognition").
 //!
 //! - **Rules** ([`law_rules`]): the host's `CrimeLawRules` with Morrowind's offence table
 //!   (`mw_crime::mw_offence_table` from the install's GMSTs) and the timeout policy of the preset (Modern
@@ -25,12 +25,12 @@ use bevy_ecs::prelude::*;
 use bevy_log::info;
 use mw_crime::{MwBountyMirror, MwCrimeGmst, MwJurisdictionMap, bounty_stat_of, mw_offence_table};
 use mw_game_core::player::PlayerCharacter;
-use sf_crime::{CrimeEffect, JurisdictionId, JurisdictionRules, TimeoutPolicy};
-use sf_crime_bevy::{CrimeLawRules, CrimeView, LawEffect};
-use sf_ids::PlayerId;
-use sf_records::RecordDb;
-use sf_stats_bevy::sf_stats::{CauseKind, StatIdx, StatKey, StatOp, StatOwner, StatTable};
-use sf_stats_bevy::{StatCommand, StatTableRes, Stats};
+use ol_crime::{CrimeEffect, JurisdictionId, JurisdictionRules, TimeoutPolicy};
+use ol_crime_bevy::{CrimeLawRules, CrimeView, LawEffect};
+use ol_ids::PlayerId;
+use ol_records::RecordDb;
+use ol_stats_bevy::ol_stats::{CauseKind, StatIdx, StatKey, StatOp, StatOwner, StatTable};
+use ol_stats_bevy::{StatCommand, StatTableRes, Stats};
 
 /// Every cell's jurisdiction (module docs).
 #[derive(Resource, Clone)]

@@ -3,17 +3,17 @@
 //! or leave the game). Their entries: `menu.rs` ([`WithOthers`]) and `records/ui.ron`.
 
 use bevy::prelude::*;
-use sf_app_bevy::AppPhase;
-use sf_app_bevy::bevy_state::prelude::in_state;
-use sf_menu_bevy::leave::ToFrontEnd;
-use sf_menu_bevy::pause::PauseMenuSystems;
-use sf_net::PlayerId;
-use sf_net::wire::tidy_name;
-use sf_net_bevy::{NearGames, Person, Session, look_away, look_near};
-use sf_save_bevy::SaveSession;
-use sf_ui::Localizer;
-use sf_ui_bevy::UiLocalizer;
-use sf_ui_screens::{
+use ol_app_bevy::AppPhase;
+use ol_app_bevy::bevy_state::prelude::in_state;
+use ol_menu_bevy::leave::ToFrontEnd;
+use ol_menu_bevy::pause::PauseMenuSystems;
+use ol_net::PlayerId;
+use ol_net::wire::tidy_name;
+use ol_net_bevy::{NearGames, Person, Session, look_away, look_near};
+use ol_save_bevy::SaveSession;
+use ol_ui::Localizer;
+use ol_ui_bevy::UiLocalizer;
+use ol_ui_screens::{
     MainMenuEvent, PauseChoice, PauseMenuEvent, ScreenSystems, SheetField, SheetRow, SheetRowChosen, SheetScreen, SheetScreenModel, SheetSectionView, SheetTyped,
 };
 
@@ -170,7 +170,7 @@ fn done(mut rows: MessageReader<SheetRowChosen>, mut commands: Commands) {
         match row.key.as_str() {
             // The usual port, so that an address alone is enough; else any free one.
             LET => commands.queue(|world: &mut World| open(world, &[PORT, 0], "net-no-network")),
-            CLOSE => commands.queue(sf_net_bevy::leave),
+            CLOSE => commands.queue(ol_net_bevy::leave),
             LEAVE => commands.queue(out),
             _ => {}
         }
@@ -180,7 +180,7 @@ fn done(mut rows: MessageReader<SheetRowChosen>, mut commands: Commands) {
 /// Out of somebody else's game: to the main menu, where there is one.
 fn out(world: &mut World) {
     if !world.contains_resource::<SaveSession>() {
-        sf_net_bevy::leave(world);
+        ol_net_bevy::leave(world);
     } else if let Err(e) = world.run_system_cached(|mut front: ToFrontEnd| front.go()) {
         error!("no way to the main menu: {e}");
     }

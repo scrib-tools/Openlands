@@ -1,4 +1,4 @@
-"""Finds the points of old heads with Google's landmark model, as `<head>.points.ron` for `sf_human::faces` (docs/specs/human-faces.md).
+"""Finds the points of old heads with Google's landmark model, as `<head>.points.ron` for `ol_human::faces` (docs/specs/human-faces.md).
 
 NEVER RUN YET: written from google/GNM 69a73d4 (gnm/prediction/README.md, examples/run_landmarks_on_image.py, predictors/landmarks.py).
 Needs Python 3.12 and `pip install -e ".[predict-all]"` in a checkout of github.com/google/gnm. The model (1.6 GB) is fetched once; nothing is uploaded.

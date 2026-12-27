@@ -18,7 +18,7 @@
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
 
-use sf_tunables::{Def, Group, Source, def};
+use ol_tunables::{Def, Group, Source, def};
 
 use crate::WindInput;
 

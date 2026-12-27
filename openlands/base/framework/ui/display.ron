@@ -1,4 +1,4 @@
-// The Display page of the options screen (`sf_ui` `display.rs`, applied by `sf_ui_bevy` `DisplaySettingsPlugin`): the
+// The Display page of the options screen (`ol_ui` `display.rs`, applied by `ol_ui_bevy` `DisplaySettingsPlugin`): the
 // framework's own `ui.setting` rows, kept per machine. Words: `set-window-mode` and so on in a game's `l10n/`.
 //
 // `sf.monitor` is the monitor the window belongs on: `auto`, then the connected ones as the running game lists them

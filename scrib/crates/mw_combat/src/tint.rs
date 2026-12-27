@@ -1,13 +1,13 @@
-//! Every landed blow as a push on the defender's body (`bevyrrowind/docs/specs/delirium-reactions.md` "Every hit";
-//! replaces the Medium/Large tier tints of `AN41a`, BG-175): the rules' push (`sf_combat::Outcome::push`, the
+//! Every landed blow as a push on the defender's body (`scrib/docs/specs/delirium-reactions.md` "Every hit";
+//! replaces the Medium/Large tier tints of `AN41a`, BG-175): the rules' push (`ol_combat::Outcome::push`, the
 //! formula in [`crate::push`]) goes to Delirium's partial ragdoll at the hit point, times [`SCALE`]. The request
 //! itself (a landed hit -> one `TintRequested`) is `mw_player_bevy::hit_tint`.
 //!
 //! [`SCALE`] 0 sends no request: the reaction clip alone, the look before Delirium took hits (the owner's A/B arm).
 //! The clip stays the move either way (owner 2026-11-26: the clip, its root motion and its windows are the game).
 
-use sf_combat::Tier;
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_combat::Tier;
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 /// The share of the rules' push that reaches the body (1 = the formula's push; 0 = no physical reaction, the clip
 /// alone: the A/B arm).

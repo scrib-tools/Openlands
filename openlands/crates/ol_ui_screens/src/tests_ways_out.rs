@@ -1,6 +1,6 @@
 //! No dead end: from every stock screen, and from a question asked on top of it, the way back by keyboard and by pad.
 
-use sf_ui_bevy::{MessageBoxConfig, MessageBoxes};
+use ol_ui_bevy::{MessageBoxConfig, MessageBoxes};
 
 use super::tests_legend::STOCK;
 use super::*;
@@ -28,7 +28,7 @@ fn ui() -> Ui {
     })
 }
 
-fn target(ui: &Ui) -> Option<sf_ui::ScreenId> {
+fn target(ui: &Ui) -> Option<ol_ui::ScreenId> {
     ui.world().resource::<ScreenStackRes>().0.input_target().map(|s| s.id.clone())
 }
 
@@ -89,7 +89,7 @@ fn a_question_over_any_screen_is_answered_and_gives_the_screen_back() {
             let config = ui.world().resource::<MessageBoxConfig>().clone();
             ui.world_mut().resource_mut::<MessageBoxes>().show("Sure?", vec!["Yes".into(), "No".into()], &config);
             ui.frames(3);
-            assert_eq!(target(&ui).as_ref().map(sf_ui::ScreenId::as_str), Some("confirm"), "{name}, {by:?}: the question has the input");
+            assert_eq!(target(&ui).as_ref().map(ol_ui::ScreenId::as_str), Some("confirm"), "{name}, {by:?}: the question has the input");
             by.back(&mut ui);
             assert!(!ui.world().resource::<MessageBoxes>().0.is_empty(), "{name}, {by:?}: Back answers nothing it was not told to");
             by.confirm(&mut ui);
@@ -111,7 +111,7 @@ fn a_question_outlives_the_screen_below_and_still_ends() {
             let config = ui.world().resource::<MessageBoxConfig>().clone();
             ui.world_mut().resource_mut::<MessageBoxes>().show("Sure?", vec!["Yes".into()], &config);
             ui.frames(3);
-            ui.world_mut().resource_mut::<ScreenStackRes>().0.clear(sf_ui::Layer::Menu);
+            ui.world_mut().resource_mut::<ScreenStackRes>().0.clear(ol_ui::Layer::Menu);
             ui.frames(3);
             by.confirm(&mut ui);
             assert!(ui.world().resource::<MessageBoxes>().0.is_empty(), "{name}, {by:?}: answered");

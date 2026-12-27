@@ -1,5 +1,5 @@
 //! The keyboard on the screen, for typing with a pad (`docs/specs/pad-typing.md`): opened over any screen when the player confirms on a text
-//! field ([`UiTypeText`]). It has its own copy of the text ([`sf_ui::typing::Typist`]); Done writes it into the field, which the screen
+//! field ([`UiTypeText`]). It has its own copy of the text ([`ol_ui::typing::Typist`]); Done writes it into the field, which the screen
 //! below reads like typing, Back leaves the field alone. The letters are `ui.type_keys` records ([`TypeKeys`]).
 //!
 //! Parts: `sf-type` (the root), `-window`, `-text`, `-row`, `-key` (`.letter`; a verb's is `.selected` while its page is on).
@@ -15,11 +15,11 @@ use bevy_math::CompassOctant;
 use bevy_text::EditableText;
 use bevy_ui::prelude::*;
 use bevy_ui_widgets::Activate;
-use sf_records::RecordDb;
-use sf_tunables_bevy::Tunables;
-use sf_ui::typing::{ENABLED, KEYS, TYPE_KEYS_OPTIONS, TypeKeysDef, TypePage, TypeSpot, TypeVerb, Typist, type_keys};
-use sf_ui::{SettingOption, SettingValue};
-use sf_ui_bevy::{
+use ol_records::RecordDb;
+use ol_tunables_bevy::Tunables;
+use ol_ui::typing::{ENABLED, KEYS, TYPE_KEYS_OPTIONS, TypeKeysDef, TypePage, TypeSpot, TypeVerb, Typist, type_keys};
+use ol_ui::{SettingOption, SettingValue};
+use ol_ui_bevy::{
     ScreenStackRes, UiAction, UiActionEvent, UiHandlesBack, UiLocalizer, UiNavEvent, UiOwnsFocus, UiPadTyping, UiRegistryRes, UiScreenRoot, UiSettingsStore, UiTypeText,
 };
 

@@ -4,9 +4,9 @@
 
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
-use sf_action::{CharacterId, RuleKey, TagId};
-use sf_coords::WorldPos;
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_action::{CharacterId, RuleKey, TagId};
+use ol_coords::WorldPos;
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 use crate::HurtShape;
 use crate::fighter::Fighter;
@@ -125,7 +125,7 @@ pub struct AimBody {
     pub hurt: HurtShape,
 }
 
-/// The point the ray from `eye` along the unit `dir` covers ([`sf_action::Command::aim`]): the nearest of the `world` (the distance
+/// The point the ray from `eye` along the unit `dir` covers ([`ol_action::Command::aim`]): the nearest of the `world` (the distance
 /// from a point along a direction within a length) and the `bodies`, not counting what is nearer to the eye than the
 /// `muzzle` is deep; within `max` m of there, else that far.
 #[must_use]
@@ -145,7 +145,7 @@ pub fn aim_point(
     from.offset(dir * struck.chain(world(from, dir, max)).fold(max, f32::min))
 }
 
-/// The unit direction of a shot from `muzzle`: at `aim` ([`sf_action::Command::aim`]), else along the unit `view`; also when
+/// The unit direction of a shot from `muzzle`: at `aim` ([`ol_action::Command::aim`]), else along the unit `view`; also when
 /// the point is nearer than `min` or behind the muzzle.
 #[must_use]
 pub fn shot_direction(muzzle: WorldPos, aim: Option<WorldPos>, view: Vec3, min: f32) -> Vec3 {

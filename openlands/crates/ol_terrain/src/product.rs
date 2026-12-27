@@ -6,7 +6,7 @@
 //! store's LZ4 pass.
 
 use serde::{Deserialize, Serialize};
-use sf_tunables::{Def, Lifetime, Source, Unit, def};
+use ol_tunables::{Def, Lifetime, Source, Unit, def};
 
 use crate::layers::{LayerId, LayerMap, TintMap};
 use crate::pyramid::{BlockBounds, EncodedHeights};

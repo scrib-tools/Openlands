@@ -1,4 +1,4 @@
-// Bevyrrowind's activities (builtin mod `mw`; superfargoth interaction-activities.md): what an NPC does with its
+// Scrib's activities (builtin mod `mw`; openlands interaction-activities.md): what an NPC does with its
 // surroundings, in activity model 2 (`docs/roadmaps/life.md` section 3): the bases it rides on, roles, a goal read off the things,
 // weighted moves. Roles are found around the actor when it starts (a slot by its tags, a resting prop by its class near
 // that slot); a move names what it wants, the game finds the way there and back. Dev builds mount

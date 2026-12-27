@@ -1,9 +1,9 @@
 # WG-X1: the "same map at 10x" volcano. Morrowind's own heights x10 (target/worldgen/x10, guide v1) keep their
 # relief; an apron and a smooth cone are ADDED on top so Red Mountain stands higher and more prominent, with a gentle
-# slope leading to its base (owner 2026-11-19). Spec: bevyrrowind/docs/specs/worldgen-adapter.md "Same map at 10x (WG-X)".
+# slope leading to its base (owner 2026-11-19). Spec: scrib/docs/specs/worldgen-adapter.md "Same map at 10x (WG-X)".
 # Run from the repo root:
-#   target/release/scrib-worldgen stamp-volcano --base target/worldgen/x10 --params bevyrrowind/worldgen/x10-volcano.toml --out target/worldgen/x10v
-# Code: superfargoth/crates/sf_worldgen/src/stratovolcano.rs ("Additive mode" in its module docs).
+#   target/release/scrib-worldgen stamp-volcano --base target/worldgen/x10 --params scrib/worldgen/x10-volcano.toml --out target/worldgen/x10v
+# Code: openlands/crates/ol_worldgen/src/stratovolcano.rs ("Additive mode" in its module docs).
 # Every value: { v, unit, min, max, source }. `Guess` = not measured yet; the owner's look settles them. Arms change
 # values with `set`. Caldera, secondary, sub-peaks, collapse, rifts and ravines stay declared (switchable per arm) but
 # no arm uses them: Morrowind already has its crater.

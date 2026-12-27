@@ -10,7 +10,7 @@ use bevy_math::{DVec3, Mat3, Vec3};
 use bevy_pbr::MeshMaterial3d;
 use bevy_pbr::gpu_instance_batch::GpuBatchedMesh3d;
 use bevy_render::storage::ShaderBuffer;
-use sf_bigworld::{Instance, PackedInstance, PackedTile, TileKey, canopy_math};
+use ol_bigworld::{Instance, PackedInstance, PackedTile, TileKey, canopy_math};
 
 use crate::impostor::{CLUSTER_CARDS, SpeciesCard, TreeCards, TreeImpostorMaterial};
 use crate::upload;

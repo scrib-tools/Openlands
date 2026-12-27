@@ -1,4 +1,4 @@
-//! The sheet's two meshes, in the frame of [`crate::sf_interaction::held_page`]: the page (+Y, its top edge towards +Z), and the
+//! The sheet's two meshes, in the frame of [`crate::ol_interaction::held_page`]: the page (+Y, its top edge towards +Z), and the
 //! paper round it.
 
 use std::f32::consts::{FRAC_PI_2, PI};
@@ -6,7 +6,7 @@ use std::f32::consts::{FRAC_PI_2, PI};
 use bevy_asset::RenderAssetUsages;
 use bevy_math::{Isometry3d, Quat, Vec2, Vec3};
 use bevy_mesh::{Indices, Mesh, PrimitiveTopology};
-use sf_ui_bevy::page::Page;
+use ol_ui_bevy::page::Page;
 
 /// How far the page lies over the paper, metres: more than the depth of a pixel at reading distance.
 const OVER_M: f32 = 0.0003; // tunables: const (two faces that must not share a plane)

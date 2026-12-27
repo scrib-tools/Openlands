@@ -1,28 +1,28 @@
 # Performance measurement
 
 Measure, don't guess. Framework side (reports, hitch table, counters, suite helpers):
-`../superfargoth/docs/specs/diag.md`. Adapted from the Ovid project's proven workflow, without Python.
+`../openlands/docs/specs/diag.md`. Adapted from the Ovid project's proven workflow, without Python.
 
 ## Build
 
 Measure a release-optimized build, never `cargo dev` (dynamic linking, dev profile):
 
 ```sh
-cargo build --profile profiling -p bevyrrowind      # release + line tables -> target/profiling/
-cargo build --release -p bevyrrowind                # same codegen, no symbols -> target/release/
-cargo build --release -p bevyrrowind --features solari,dlss   # ray tracing + DLSS ("ultra")
+cargo build --profile profiling -p scrib      # release + line tables -> target/profiling/
+cargo build --release -p scrib                # same codegen, no symbols -> target/release/
+cargo build --release -p scrib --features solari,dlss   # ray tracing + DLSS ("ultra")
 ```
 
 `dlss` builds need no NVIDIA SDK (since 2026-10-25): DLSS runs from the separately built plugin
-package (`bash ../superfargoth/plugins/sf_dlss/build-package.sh`, needs `../sdk`), which `build.rs`
-copies to `target/<profile>/dlss/` (superfargoth `sky-lighting.md`, "DLSS plugin package"). `dlss`
+package (`bash ../openlands/plugins/ol_dlss/build-package.sh`, needs `../sdk`), which `build.rs`
+copies to `target/<profile>/dlss/` (openlands `sky-lighting.md`, "DLSS plugin package"). `dlss`
 alone (without `solari`) is enough for Super Resolution on raster.
 
 ## Frame budget (ROADMAP section 2)
 
-Targets, shares per system and what is measured: [frame-budget.md](../../superfargoth/docs/specs/frame-budget.md). The bench gates
+Targets, shares per system and what is measured: [frame-budget.md](../../openlands/docs/specs/frame-budget.md). The bench gates
 (`benchmarks/exterior_*.json`, `max_frame_stat` median 16.7 ms) assume its setup: `perf suite <tag> --resolution 2560x1440 --env
-BEVYRROWIND_DLSS=quality` with a `dlss` build. The 11 ms budget and its table of 2026-11-10:
+SCRIB_DLSS=quality` with a `dlss` build. The 11 ms budget and its table of 2026-11-10:
 [archive](archive/perf-log-2026-10.md#frame-budget-2026-11-10).
 
 ### Render-thread baseline, A/B and trace
@@ -38,17 +38,17 @@ balmora_walk (eye height, 4 m/s, 254 m) is the worst case. Moved with its A/B ta
 **Audit 2026-11-10** (lanes, code findings, options, MSAA vs DLSS): [research/perf-audit-2026-11-10.md](research/perf-audit-2026-11-10.md).
 
 **Lead (not yet tested):** Bevy runs the GPU frustum + `VisibilityRange` test only in views with GPU culling; a view
-with `NoIndirectDrawing` (`PreprocessingOnly`, e.g. our extra sun views in `sf_sky_bevy` `sun_view.rs`) culls a
+with `NoIndirectDrawing` (`PreprocessingOnly`, e.g. our extra sun views in `ol_sky_bevy` `sun_view.rs`) culls a
 `NoCpuCulling` mesh nowhere, so every part at every LOD draws there. Retry once every view supports GPU culling. Reverted the same day: the animation budget (1 ms; it "saved" ~1 ms by freezing poses: characters slid) and the
 caster size rule (its cascades refit with the view, so small casters lost and regained shadows as the camera turned).
 So the lever is the number of static mesh entities in the near ring and the views they're queued in: merge statics
 per cell at bake time (OpenMW active-grid paging, MGE XE: a cell in one or two draws;
 `docs/research/perf-morrowind-engines.md`) and cut shadow views; the big_space propagation patch and skinned
-bounds next (`superfargoth/docs/research/perf/README.md`).
+bounds next (`openlands/docs/research/perf/README.md`).
 
 ### Character shapes (body proxies, S0 baseline)
 
-2026-11-05 (headless `cargo test -p sf_physics_bevy --features controller proxy_bench -- --ignored --nocapture`, dev
+2026-11-05 (headless `cargo test -p ol_physics_bevy --features controller proxy_bench -- --ignored --nocapture`, dev
 profile, 2 runs; sets of 21 swaying proxies, "+ balls" = a 3 kg ball per set every 0.5 s):
 
 | sets | sync µs/tick | step µs | step + balls µs | activation (all at once) |
@@ -62,7 +62,7 @@ High budget (≤ 0.3 ms, 16 sets) holds; the step dominates (~0.3 µs per moving
 
 ### Static scene baseline (S0)
 
-Per-view render counters (static-scene.md S0; superfargoth `diag.md` "Render views"): gauges `views/<kind>/...`
+Per-view render counters (static-scene.md S0; openlands `diag.md` "Render views"): gauges `views/<kind>/...`
 (`main`, `cascade`, `lamp_face`, `other`, `all`), `phases/<phase>/...`, `preprocess/bind_groups` in each run's `.md`
 gauges table and `.csv`, a per-view breakdown under `views` in the `.json`, and five summary columns.
 
@@ -78,15 +78,15 @@ read only `self.batch_sets` and reported 0 extra draws for all statics.
 Scenarios: the five daytime benches **plus `balmora_night` and `balmora_walk_night`**. Lamp cube-face views exist
 only in the night scenarios (`perf/cli.rs`: both set `--hour 22`), so a daytime-only suite returns empty
 `views/lamp_face/*` columns — the kind the S0 baseline most needs. Owner, `dlss` build
-(`cargo build --profile profiling -p bevyrrowind --features dlss`), then:
+(`cargo build --profile profiling -p scrib --features dlss`), then:
 
 ```sh
-target/profiling/bevyrrowind.exe perf suite s0_baseline \
+target/profiling/scrib.exe perf suite s0_baseline \
     balmora seyda_neen red_mountain run balmora_walk flight balmora_night balmora_walk_night \
-    --repeat 3 --resolution 2560x1440 --env BEVYRROWIND_DLSS=quality --save benchmarks/runs/s0_baseline
-target/profiling/bevyrrowind.exe perf suite s0_baseline_noprecombine \
+    --repeat 3 --resolution 2560x1440 --env SCRIB_DLSS=quality --save benchmarks/runs/s0_baseline
+target/profiling/scrib.exe perf suite s0_baseline_noprecombine \
     balmora seyda_neen red_mountain run balmora_walk flight balmora_night balmora_walk_night \
-    --repeat 3 --resolution 2560x1440 --env BEVYRROWIND_DLSS=quality --off precombine --save benchmarks/runs/s0_baseline_noprecombine
+    --repeat 3 --resolution 2560x1440 --env SCRIB_DLSS=quality --off precombine --save benchmarks/runs/s0_baseline_noprecombine
 ```
 
 **What to paste back, and where.** From `benchmarks/runs/s0_baseline/summary.md` (median of the 3 runs), copy per
@@ -129,13 +129,13 @@ Read the baseline with these in mind. All five are measurement defects already s
 design intent; none of them is a reason to re-plan the slices.
 
 - **Skipped views read far too cheap.** A view carrying `SkipRootViewRendering` (the lamp shadow-cache LRU leaves
-  most cube faces unrendered each frame, `sf_shadow_cache_bevy`) still reports `items` and `bins` but near-zero
+  most cube faces unrendered each frame, `ol_shadow_cache_bevy`) still reports `items` and `bins` but near-zero
   `batch_sets` and `work_items`, so lamp-face cost is understated.
 - **Not comparable with the pre-S0 figures** recorded earlier in this file: the counters run inside the measured
   render frame and there is no `--off views` switch to subtract them (`mw_game_core::perf` has no `views` part).
-- **`cascade0` is overloaded.** Three non-cascade depth views — precipitation occlusion (`sf_precip_bevy`), shelter
-  and canopy (`sf_surface_bevy`) — are tagged `LightEntity::Directional { cascade_index: 0 }` by
-  `sf_sky_bevy::sun_view`, so they are labelled `cascade0` and summed into the real first sun cascade:
+- **`cascade0` is overloaded.** Three non-cascade depth views — precipitation occlusion (`ol_precip_bevy`), shelter
+  and canopy (`ol_surface_bevy`) — are tagged `LightEntity::Directional { cascade_index: 0 }` by
+  `ol_sky_bevy::sun_view`, so they are labelled `cascade0` and summed into the real first sun cascade:
   `views/cascade/count` reads 7 for a 4-cascade sun. Shadow-cache capture views likewise appear as `lamp.face6` to
   `lamp.face11` (`CAPTURE_SUBVIEW = 6`), not as faces 0-5.
 - **`views/main/batch_sets` sums all four phases** (opaque, alpha mask, and the two prepass phases), while
@@ -151,7 +151,7 @@ design intent; none of them is a reason to re-plan the slices.
 ### Static material classes (S2)
 
 Static template materials fold into their material class and images share equal samplers (static-scene.md S2,
-`sf_world_bevy::matclass`; default on, `--off matclass` restores the old materials). Extra gauges in the same
+`ol_world_bevy::matclass`; default on, `--off matclass` restores the old materials). Extra gauges in the same
 runs: `statics/materials`, `statics/material_classes`, `statics/material_keys` (distinct `StandardMaterialKey`s),
 `statics/material_pipelines`, `statics/materials_unclassed`, `statics/material_bind_groups`,
 `statics/materials_bound`, `statics/bindless` (1 = bindless slabs). The A/B, same build and the same eight
@@ -160,12 +160,12 @@ scenarios as S0 — the night pair matters here too, since lamp faces are where 
 gauges; ms per preset). The S0 caveats above apply unchanged to these runs.
 
 ```sh
-target/profiling/bevyrrowind.exe perf suite s2_matclass \
+target/profiling/scrib.exe perf suite s2_matclass \
     balmora seyda_neen red_mountain run balmora_walk flight balmora_night balmora_walk_night \
-    --repeat 3 --resolution 2560x1440 --env BEVYRROWIND_DLSS=quality --save benchmarks/runs/s2_matclass
-target/profiling/bevyrrowind.exe perf suite s2_matclass_off \
+    --repeat 3 --resolution 2560x1440 --env SCRIB_DLSS=quality --save benchmarks/runs/s2_matclass
+target/profiling/scrib.exe perf suite s2_matclass_off \
     balmora seyda_neen red_mountain run balmora_walk flight balmora_night balmora_walk_night \
-    --repeat 3 --resolution 2560x1440 --env BEVYRROWIND_DLSS=quality --off matclass --save benchmarks/runs/s2_matclass_off
+    --repeat 3 --resolution 2560x1440 --env SCRIB_DLSS=quality --off matclass --save benchmarks/runs/s2_matclass_off
 ```
 
 Expected: `statics/material_keys` ≤ 4 (cull back / none, ± leaf transmission) in both runs (today's mapper already
@@ -187,33 +187,33 @@ Older measurement blocks moved verbatim to [archive/perf-log-2026-10.md](archive
 ## Dev loop
 
 Compile and bake times are gated like frame times (owner 2026-10-11: "must be super fast for the dev
-cycle"). Gates and rules: `../superfargoth/docs/ARCHITECTURE.md` §8b (now `../superfargoth/docs/build-perf.md`). Measure on an idle machine (no other
-`cargo`/`rustc`/`bevyrrowind` in `tasklist`), Ryzen 7 7435HS 16 threads, target on C: (junction).
+cycle"). Gates and rules: `../openlands/docs/ARCHITECTURE.md` §8b (now `../openlands/docs/build-perf.md`). Measure on an idle machine (no other
+`cargo`/`rustc`/`scrib` in `tasklist`), Ryzen 7 7435HS 16 threads, target on C: (junction).
 
 | What (2026-10-12, health) | Command | Measured | Gate |
 |---|---|---|---|
-| No-op `cargo dev` build | `cargo build -p bevyrrowind --features dev` | 0.83 s | ≤ 1 s |
-| Touch the app (rustc ~2 s + rust-lld 0.73 s) | `touch apps/bevyrrowind/src/main.rs` | 3.3-3.6 s | ≤ 5 s |
-| Touch a leaf plugin crate (`mw_assets`, `sf_terrain_bevy`, `sf_lod_bevy`) | 2 crates rebuild | 4.5-4.7 s | ≤ 5 s |
-| Touch `sf_world_bevy` / `mw_nif` / `sf_model_bevy` | 3 / 6 / 5 crates | 5.2 / 5.7 / 5.8 s | ≤ 8 s |
-| Touch `sf_model` | 13 crates | 7.7-8.1 s | ≤ 8 s (at the limit) |
-| Edit a function body (`sf_world_bevy`, `sf_model`, `mw_nif`) | one `black_box` line | 6.5-8.4 / 8.2-10.3 / 6.2-6.6 s | ≤ 10 s |
+| No-op `cargo dev` build | `cargo build -p scrib --features dev` | 0.83 s | ≤ 1 s |
+| Touch the app (rustc ~2 s + rust-lld 0.73 s) | `touch apps/scrib/src/main.rs` | 3.3-3.6 s | ≤ 5 s |
+| Touch a leaf plugin crate (`mw_assets`, `ol_terrain_bevy`, `ol_lod_bevy`) | 2 crates rebuild | 4.5-4.7 s | ≤ 5 s |
+| Touch `ol_world_bevy` / `mw_nif` / `ol_model_bevy` | 3 / 6 / 5 crates | 5.2 / 5.7 / 5.8 s | ≤ 8 s |
+| Touch `ol_model` | 13 crates | 7.7-8.1 s | ≤ 8 s (at the limit) |
+| Edit a function body (`ol_world_bevy`, `ol_model`, `mw_nif`) | one `black_box` line | 6.5-8.4 / 8.2-10.3 / 6.2-6.6 s | ≤ 10 s |
 **2026-10-26, after the app split (15 game crates, binary 2.3k lines; idle machine, default jobs):** no-op 1.19-1.29 s
 (gate 1 s: miss); touch the app `main.rs` 5.6-6.8 s (gate 5 s: miss); touch `mw_exterior_bevy` / `mw_viewers_bevy` /
 `mw_audio_bevy` 6.8 / 6.7 / 7.5 s; touch `mw_doors_bevy` 10.4-11.4 s and `mw_game_core` 11.8 s (doors rebuilds player,
 audio, scripts, rpg, devtools, saves, exterior, viewers and the app: a deep chain, not a leaf). Clean build not
 measured (owner's call: ~10 min of full CPU). Logged, not chased: options are fewer link units (merge thin L5-L7 crates)
 or moving doors' widely used types into `mw_game_core` so the chain is shallower.
-| Clean `cargo dev` build | `cargo build -p bevyrrowind --features dev --timings` (fresh `CARGO_TARGET_DIR`) | 8 min 38 s (579 units) | ≤ 12 min |
-| Cold bake (fresh `--cache`) | `target/release/bevyrrowind.exe bake --cache <empty dir>` | 47.7 s | ≤ 2 min |
-| No-op bake (all hits) | `target/release/bevyrrowind.exe bake` | 1.75 s | ≤ 2.5 s |
+| Clean `cargo dev` build | `cargo build -p scrib --features dev --timings` (fresh `CARGO_TARGET_DIR`) | 8 min 38 s (579 units) | ≤ 12 min |
+| Cold bake (fresh `--cache`) | `target/release/scrib.exe bake --cache <empty dir>` | 47.7 s | ≤ 2 min |
+| No-op bake (all hits) | `target/release/scrib.exe bake` | 1.75 s | ≤ 2.5 s |
 
 Where the time goes:
 
 - Incremental: cargo's freshness check ~0.8 s, the app crate ~2 s of rustc (Bevy metadata and
   monomorphized systems), the link 0.73 s (`-Clink-arg=/time`; `/OPT:NOICF` saves nothing). Each crate
-  between the edited one and the app adds 0.5-1 s (`sf_world_bevy` 0.85 s, `sf_lod_bevy` 1.1 s in a
-  `--timings` run). `sf_model` has the widest fan-out (13 dependents): ARCHITECTURE §8b (now build-perf.md) rule 5 applies.
+  between the edited one and the app adds 0.5-1 s (`ol_world_bevy` 0.85 s, `ol_lod_bevy` 1.1 s in a
+  `--timings` run). `ol_model` has the widest fan-out (13 dependents): ARCHITECTURE §8b (now build-perf.md) rule 5 applies.
 - Clean: Bevy is the critical path. `bevy_ecs` (103 s) → `bevy_render` (226 s) → `bevy_pbr` (221 s) →
   `bevy_dylib` starts at 493 s of 518 s; all our crates are done by ~470 s. Biggest units by CPU:
   `bevy_render`, `bevy_pbr`, `bevy_ui` 186 s, `bevy_sprite_render` 173 s, `bevy_picking` 142 s,
@@ -223,12 +223,12 @@ Where the time goes:
   the 4.1 GB scratch target it came from was deleted).
 - Bake: per-step numbers in `docs/specs/bake-adapter.md` ("Dev-loop health check").
 
-Tried and not adopted (no measurable gain): superfargoth crates at opt-level 1 in this workspace
+Tried and not adopted (no measurable gain): openlands crates at opt-level 1 in this workspace
 (they are path dependencies, so `[profile.dev.package."*"]` builds them at opt-level 3 without line
 tables; touch and body-edit times were within noise either way, and O3 keeps framework hot paths fast in
 `cargo dev`), and the app crate at opt-level 0 (3.34 vs 3.37 s).
 
-Benchmark scripts (re-runnable): touch each hot crate twice and time `cargo build -p bevyrrowind
+Benchmark scripts (re-runnable): touch each hot crate twice and time `cargo build -p scrib
 --features dev`; for body edits insert `std::hint::black_box(N);` as the first line of a hot function and
 restore the file afterwards.
 
@@ -236,7 +236,7 @@ restore the file afterwards.
 
 Numbers from a busy machine are noise. One bench chain at a time holds `.sessions/bench.lock` (bench-lock
 2026-11-16, details in "Suite runner"). The suite waits, before every run, until no `cargo`, `rustc`,
-`bevyrrowind` or `ovid` process runs and no other exe runs from the cargo target folder or `%TEMP%` (renamed bench
+`scrib` or `ovid` process runs and no other exe runs from the cargo target folder or `%TEMP%` (renamed bench
 copies; `cargo\bin`/`rustup` tools exempt), GPU load <= 15 % and CPU load <= 20 %
 (`--wait-for name,...` adds names; `--max-wait-min`, then the run starts and is flagged, or with `--stop-when-busy` the suite ends
 without a window; `--no-wait`). GPU samples below 600 MHz graphics clock
@@ -250,8 +250,8 @@ process CPU (Bevy's `SystemInformationDiagnosticsPlugin`): other processes above
 Run from the repo root:
 
 ```sh
-target/profiling/bevyrrowind.exe perf list                       # named scenarios and their arguments
-target/profiling/bevyrrowind.exe perf suite <tag> [scenario...] --repeat 3 \
+target/profiling/scrib.exe perf list                       # named scenarios and their arguments
+target/profiling/scrib.exe perf suite <tag> [scenario...] --repeat 3 \
     --resolution 2560x1440 --resolution 1280x720 --floor [--off terrain] [--hitch-ms 25] \
     [--save benchmarks/runs/<tag>]
 ```
@@ -270,7 +270,7 @@ of M" with one **dropped** line per run left out, and "machine: quiet" only when
 (no busy note, CPU and focus recorded). Dirty runs (busy or unfocused during the run, or the quiet wait gave up)
 and outliers (median > 1.3x the median of the arm's other runs, or measured hitches > 3x the arm's + 10) are retried
 up to `--retries`, then dropped, never averaged in; a last pass re-checks each arm leave-one-out (a garbage first
-run). A run that asks for DLSS (`BEVYRROWIND_DLSS` or `--dlss`, not taa/off) but times no `dlss_*` pass fails. The
+run). A run that asks for DLSS (`SCRIB_DLSS` or `--dlss`, not taa/off) but times no `dlss_*` pass fails. The
 tables start with per-thread means: main busy, render busy, render graph, GPU timed (`stat unit`-style: the frame is
 ~max of them, so a main-thread win can hide behind a render-bound frame). `--save` refuses a folder that already
 holds files (pick a new tag; old controls are never overwritten).
@@ -281,11 +281,11 @@ Bevy only asks at creation on macOS, and Windows activates a window from a backg
 One request per run: alt-tabbing away later is not fought and marks the run unfocused as before.
 
 **One bench at a time, real busy detection, power plan** (audit §5 fixes 2 and 6; `perf/chain.rs`, `perf/power.rs`,
-`sf_diag::lock`, `sf_diag::suite::{BusyRules, PmonSampler}`). A `perf suite` / `perf sweep` holds
+`ol_diag::lock`, `ol_diag::suite::{BusyRules, PmonSampler}`). A `perf suite` / `perf sweep` holds
 `<repo>/.sessions/bench.lock` for its whole chain (every arm, warm-up and repeat); a second bench waits and prints the
 holder (pid, exe, since, command line). A lock whose pid is gone (or reused by another program) is taken over, and the
 taker first undoes the dead chain's power-plan switch. `--dry-run` takes no lock; `--no-lock` skips it and the summary
-says so. "Busy" (before each run, and as a snapshot at its end) is now any `cargo`/`rustc`/`bevyrrowind`/`ovid` or
+says so. "Busy" (before each run, and as a snapshot at its end) is now any `cargo`/`rustc`/`scrib`/`ovid` or
 `--wait-for` name **or any exe under the cargo target dir or `%TEMP%`** (junctions and 8.3 names resolved), whatever it
 is called (`orch-a.exe`, `h1gpucull.exe`, `%TEMP%\bw-owner-*`); installed tools under `cargo\bin` / `rustup` there (the
 `bevy_brp_mcp` MCP servers) are exempt, as are the runner's own parents and children. GPU: `nvidia-smi pmon -s u` is
@@ -303,10 +303,10 @@ line. `powercfg /powerthrottling disable /path <exe>` needs an elevated prompt: 
 Arms in one invocation, same exe, counterbalanced order, never AAA then BBB:
 
 ```sh
-cp target/profiling/bevyrrowind.exe target/profiling/bench-ab.exe   # a private copy no build overwrites
+cp target/profiling/scrib.exe target/profiling/bench-ab.exe   # a private copy no build overwrites
 target/profiling/bench-ab.exe perf suite statics_ab balmora_walk balmora --resolution 2560x1440 --repeat 6 \
-    --env BEVYRROWIND_DLSS=quality \
-    --arm base: --arm "scene:--arg=--scene" --arm "h1:--env BEVYRROWIND_GPU_CULL_STATICS=1" \
+    --env SCRIB_DLSS=quality \
+    --arm base: --arm "scene:--arg=--scene" --arm "h1:--env SCRIB_GPU_CULL_STATICS=1" \
     --exe target/profiling/bench-ab.exe --save benchmarks/runs/statics_ab
 ```
 
@@ -338,7 +338,7 @@ target/profiling/bench-ab.exe perf suite statics_ab balmora_walk balmora --resol
 A single benchmark without the runner: `view <cell> --bench benchmarks/<file>.json [--resolution WxH]
 [--bench-out dir] [--bench-baseline path|none] [--bench-seconds N] [--hitch-ms N] [--off ...] [--set name=value]`.
 
-**Tunables in runs** (tunables.md slice T3; names: `bevyrrowind tunables --md`). `--set name=value` is a run setting
+**Tunables in runs** (tunables.md slice T3; names: `scrib tunables --md`). `--set name=value` is a run setting
 like `--off` and `--env`: `perf suite <tag> balmora --set select.gate=on`, an arm `--arm "b:--set select.gate=on"`, or
 a sweep `perf sweep <tag> balmora --var set:stream.select.move_m --values 2,4,8` (one `--set` per step; a pair value
 `a,b` can't be swept, the values list is comma-split). A refused name or value fails the run (exit 2, reason in
@@ -349,8 +349,8 @@ meta `tunables`): every value not at its default, with its layer and note.
 ## Frame pacing (measurement setup)
 
 Streaming benchmarks are judged on presented *stutters* (frames over 1.5x the moving median of the
-previous 60, per minute), not on worst/median (superfargoth `diag.md` "Frame pacing": counters, PresentMon
-mapping, the setup matrix and why). The app adds `sf_diag_bevy::FramePhasePlugin`
+previous 60, per minute), not on worst/median (openlands `diag.md` "Frame pacing": counters, PresentMon
+mapping, the setup matrix and why). The app adds `ol_diag_bevy::FramePhasePlugin`
 in perf runs, so every CSV has `main/busy/ms`, `render/{thread,acquire,graph,present,busy}/ms`,
 `gpu/timed/ms` and `frame/work/ms`. `benchmarks/exterior_run.json` and `exterior_flight.json` gate on
 `max_stutters` (presented, <= 1 per minute) and presented frames <= 33 ms. Run them uncapped
@@ -360,16 +360,16 @@ of them, and fifo at 60 Hz hides all of them).
 
 Env switches (A/B, pass with `perf suite ... --env NAME=value`):
 
-- `BEVYRROWIND_WINDOW=borderless`: borderless fullscreen on the primary monitor at its resolution. Use
+- `SCRIB_WINDOW=borderless`: borderless fullscreen on the primary monitor at its resolution. Use
   it for pacing runs. A window larger than the display (2560x1440 on a 1080p panel) measured the same as
   a fitting window rendering 2560x1440 offscreen (2026-10-12): its problem is the pixel count (GPU-bound
   waits hide render-thread spikes), not the window path. The OS may also shrink an oversized window (one
   spikes3 run got 1920x1009 and was invalid).
-- `BEVYRROWIND_RENDER_SIZE=WxH`: render the exterior camera into an offscreen WxH image shown scaled
+- `SCRIB_RENDER_SIZE=WxH`: render the exterior camera into an offscreen WxH image shown scaled
   in the window (a `Camera2d` + full-window `ImageNode`), so pixel count and window path vary
   independently (e.g. borderless 1080p window, 1440p pixels).
-- `BEVYRROWIND_PRESENT=immediate|mailbox|fifo` (default `auto-novsync`).
-- `BEVYRROWIND_LOADING_MESHES=<n>`: `StreamingConfig::max_loading_meshes` (default 64, 0 = unpaced).
+- `SCRIB_PRESENT=immediate|mailbox|fifo` (default `auto-novsync`).
+- `SCRIB_LOADING_MESHES=<n>`: `StreamingConfig::max_loading_meshes` (default 64, 0 = unpaced).
 
 Classify a run's spikes: `gawk -F, -v verbose=1 -f tools/pacing.awk target/perf/<tag>/<run>/exterior_flight.csv`
 (per spike frame: present, acquire, render thread, work, main/render busy, meshes added, spawns, origin
@@ -379,7 +379,7 @@ power.draw --format=csv -l 5`): a laptop GPU throttling from ~2.6 to ~2.3 GHz mo
 
 ## Hitch table
 
-Every frame over the threshold (`--hitch-ms` / `BEVYRROWIND_HITCH_MS`; default 2.5 x median, >= 25 ms),
+Every frame over the threshold (`--hitch-ms` / `SCRIB_HITCH_MS`; default 2.5 x median, >= 25 ms),
 warm-up (loading) included, with what changed in that frame and the one before: entities
 (`ecs/entities_delta`), asset events per type (`assets/<Type>/added|modified|removed`), pipelines created
 (`pipelines/created`), streaming stage items and times (`stream/*`), terrain, origin shifts
@@ -388,14 +388,14 @@ warm-up (loading) included, with what changed in that frame and the one before: 
 ## Live perf panel (F3, CW-17)
 
 For judging by playing (DECISIONS 2026-11-16: no long bench chains): F3 in any interactive run, release build included,
-shows frame ms (mean, p99, max over 1 s), main/render busy, GPU (timed passes; `BEVYRROWIND_PANEL_GPU_TIMERS=1` at
+shows frame ms (mean, p99, max over 1 s), main/render busy, GPU (timed passes; `SCRIB_PANEL_GPU_TIMERS=1` at
 start, else n/a), what the frame is bound by, and in full mode GPU passes, views, lights, encoders/submits and every
 non-default tunable. The same gauges as a bench report, live and smoothed: a reading, not a measurement; A/B verdicts
 still come from `perf suite --arm` (ledger). Lines and sources: `docs/wiki/engine/app-and-dev-tools.md` "Perf panel".
 
 ## A/B switches
 
-`view ... --off a,b` (env `BEVYRROWIND_OFF`): `terrain` (no terrain camera: no selection, no draw),
+`view ... --off a,b` (env `SCRIB_OFF`): `terrain` (no terrain camera: no selection, no draw),
 `near`/`statics` (R1 placements not spawned), `far` (R2 placements), `farfield`/`lod` (no far-field
 proxies), `sky` (no atmosphere: also the sun and its shadows), `envmap` (sky environment light only),
 `shadows`, `lights`, `particles`, `nif` (models on the runtime NIF path), `denoiser` (DLSS Ray
@@ -407,15 +407,15 @@ shadows back on the camera's filter instead of 2x2 hardware PCF, shadow reset B2
 
 Render options (not `--off` parts):
 
-- `--quality <low|medium|high|ultra>` (env `BEVYRROWIND_QUALITY`, default high): one view-distance bias
+- `--quality <low|medium|high|ultra>` (env `SCRIB_QUALITY`, default high): one view-distance bias
   (0.75 / 0.875 / 1 / 1) for LOD selection, size culling and the far-field handoff (400 m × bias, rings
   follow), plus the size-culling cutoff (4 / 3 / 2 / 1 reference px, floor 16 / 20 / 24 / 32 m).
-- `--dlss <off|auto|native|quality|balanced|performance|ultra-performance>` (env `BEVYRROWIND_DLSS`,
+- `--dlss <off|auto|native|quality|balanced|performance|ultra-performance>` (env `SCRIB_DLSS`,
   default **auto** in `dlss` builds since 2026-10-12, off otherwise; `native` = DLAA): Super Resolution on
   raster, the Ray Reconstruction quality with `--rt`.
   Needs a `dlss` build and an NVIDIA RTX GPU (native elsewhere). Baselines comparable with older runs need
-  `--env BEVYRROWIND_DLSS=off` (or `--dlss off`); DLSS runs use their own tag, e.g. `perf suite dlssq ... --env
-  BEVYRROWIND_DLSS=quality`.
+  `--env SCRIB_DLSS=off` (or `--dlss off`); DLSS runs use their own tag, e.g. `perf suite dlssq ... --env
+  SCRIB_DLSS=quality`.
 - `--prepass` (exteriors): depth + motion-vector prepass with occlusion culling, an A/B experiment.
   Measured slower in Balmora (13.9 vs 11.9 ms at 1440p: prepass 0.96 ms + depth downsample 0.72 ms).
   `--dlss` adds the same prepass on its own.
@@ -442,20 +442,20 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/perf_nsys.ps1 -Name ba
 
 One UAC prompt (nsys registers its Vulkan layer); someone must be at the machine. Writes
 `target/perf/nsys/<Name>-passes.md` (per-frame GPU ms per pass), the CSV, the `.nsys-rep`, and the run's
-own sf_diag report. `bevyrrowind perf nsys <csv>` re-summarizes any `vulkan_gpu_marker_sum` CSV.
+own ol_diag report. `scrib perf nsys <csv>` re-summarizes any `vulkan_gpu_marker_sum` CSV.
 
 ## CPU per system (trace)
 
 ```sh
-cargo build --profile profiling-trace -p bevyrrowind --features trace   # own target dir
-target/profiling-trace/bevyrrowind.exe perf suite trace1 balmora --trace   # TRACE_CHROME per run
-target/profiling-trace/bevyrrowind.exe perf trace target/perf/trace1/<run>/trace.json   # measured window by default
-target/profiling-trace/bevyrrowind.exe perf spikes <trace.json> --min-ms 3
+cargo build --profile profiling-trace -p scrib --features trace   # own target dir
+target/profiling-trace/scrib.exe perf suite trace1 balmora --trace   # TRACE_CHROME per run
+target/profiling-trace/scrib.exe perf trace target/perf/trace1/<run>/trace.json   # measured window by default
+target/profiling-trace/scrib.exe perf spikes <trace.json> --min-ms 3
 ```
 
 Which systems fill a schedule, without a trace file (a walk's trace is 14 GB): build with `--features system-times`
-(`bevy/trace`, no Chrome writer) into `profiling-trace` and set `BEVYRROWIND_SYSTEM_TIMES=<file.tsv>`. It appends one
-block of rows every 600 frames (`sf_diag_bevy/src/system_times.rs`: schedule, system, runs, ms per frame). Put the
+(`bevy/trace`, no Chrome writer) into `profiling-trace` and set `SCRIB_SYSTEM_TIMES=<file.tsv>`. It appends one
+block of rows every 600 frames (`ol_diag_bevy/src/system_times.rs`: schedule, system, runs, ms per frame). Put the
 schedule on one thread (`--set app.executor.single.post_update=true`): then its rows sum to its wall time.
 
 Delete the multi-GB traces afterwards. `--features tracy` is the GUI alternative (Tracy).

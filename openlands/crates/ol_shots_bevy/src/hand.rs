@@ -3,16 +3,16 @@
 //! - **In the air** ([`draw_arrows`]): the model the game names for it along its flight, facing as every flight's does
 //!   ([`crate::look::face`]). No light. None, or one that does not load: what the game says stands in for it, else a thin stick.
 //! - **The hand** ([`LeftHand`]): a thrown weapon is not shown in the hand from its release until the throw's move has ended; then
-//!   the next piece of the stack is. The first-person arms' copy follows (`sf_character_bevy::view_arms`).
+//!   the next piece of the stack is. The first-person arms' copy follows (`ol_character_bevy::view_arms`).
 
 use bevy_app::prelude::*;
 use bevy_camera::visibility::Visibility;
 use bevy_ecs::prelude::*;
-use sf_action::RuleKey;
-use sf_action_bevy::ActionCharacter;
-use sf_character::{Hand, Readiness};
-use sf_character_bevy::{CharacterReadiness, CharacterSystems, HeldProps};
-use sf_records::RecordId;
+use ol_action::RuleKey;
+use ol_action_bevy::ActionCharacter;
+use ol_character::{Hand, Readiness};
+use ol_character_bevy::{CharacterReadiness, CharacterSystems, HeldProps};
+use ol_records::RecordId;
 
 use crate::body::STICK;
 use crate::flight::ShotsInFlight;
@@ -29,7 +29,7 @@ pub struct LeftHand {
     pub by: RuleKey,
 }
 
-/// Registers the look ([`crate::SfShotsPlugin`] calls it).
+/// Registers the look ([`crate::OlShotsPlugin`] calls it).
 pub(crate) fn add(app: &mut App) {
     app.add_systems(FixedUpdate, draw_arrows.in_set(NewLooks)).add_systems(Update, empty_hands.after(CharacterSystems));
 }

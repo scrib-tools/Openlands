@@ -13,29 +13,29 @@ use bevy_ecs::prelude::*;
 use bevy_math::{Quat, Vec3};
 use bevy_time::TimeUpdateStrategy;
 use bevy_transform::components::Transform;
-use sf_ai::errand::ErrandResult;
-use sf_controller_bevy::Mover;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction_bevy::sf_interaction::data::{Vocabulary, register_kinds};
-use sf_interaction_bevy::sf_interaction::{Frame, TagFilter};
-use sf_interaction_bevy::{HeldProp, HolderBones, InteractionPlugin, ObjectUseSystems, rebuild_interaction_data, rebuild_object_use_data};
-use sf_nav_bevy::NavCorridor;
-use sf_physics_bevy::sf_physics::{BodyDesc, BodyKind, Layer, ShapeRef};
-use sf_physics_bevy::{Holder, ItemBase, ItemPivot, Physics, PhysicsPlugin, PhysicsStreaming};
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_world::{PlacementId, RecordRef};
-use sf_ids::GameInstant;
-use sf_interaction_bevy::ActiveUse;
-use sf_physics_bevy::CarryInput;
-use sf_sky_bevy::GameClock;
-use sf_world_bevy::ActiveWorldspace;
-use sf_world_bevy::big_space::prelude::CellCoord;
+use ol_ai::errand::ErrandResult;
+use ol_controller_bevy::Mover;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction_bevy::ol_interaction::data::{Vocabulary, register_kinds};
+use ol_interaction_bevy::ol_interaction::{Frame, TagFilter};
+use ol_interaction_bevy::{HeldProp, HolderBones, InteractionPlugin, ObjectUseSystems, rebuild_interaction_data, rebuild_object_use_data};
+use ol_nav_bevy::NavCorridor;
+use ol_physics_bevy::ol_physics::{BodyDesc, BodyKind, Layer, ShapeRef};
+use ol_physics_bevy::{Holder, ItemBase, ItemPivot, Physics, PhysicsPlugin, PhysicsStreaming};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_world::{PlacementId, RecordRef};
+use ol_ids::GameInstant;
+use ol_interaction_bevy::ActiveUse;
+use ol_physics_bevy::CarryInput;
+use ol_sky_bevy::GameClock;
+use ol_world_bevy::ActiveWorldspace;
+use ol_world_bevy::big_space::prelude::CellCoord;
 
 use super::directive_drive_tests::{HZ, spawn};
 use super::drive_tests::{SPEED, app_with, home, nav_ws};
-use sf_people_bevy::errand::{ErrandDone, ErrandTarget, StartErrand, WalkerErrand};
-use sf_people_bevy::npc_hold::{GiveProp, HoldProp};
+use ol_people_bevy::errand::{ErrandDone, ErrandTarget, StartErrand, WalkerErrand};
+use ol_people_bevy::npc_hold::{GiveProp, HoldProp};
 
 static OBJECT_USE: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| mw_base::GAME.text("records/object_use.ron"));
 const KEY: u128 = 0x31;
@@ -75,7 +75,7 @@ fn setup(record: &str, offset: Vec3, reach_m: Option<&str>) -> (App, Entity, Ent
             .init_resource::<Ended>()
             .add_systems(Update, gather);
         crate::walkers::add_held(app);
-        app.add_systems(Update, bones.after(sf_people_bevy::npc_hold::link).before(ObjectUseSystems::Step));
+        app.add_systems(Update, bones.after(ol_people_bevy::npc_hold::link).before(ObjectUseSystems::Step));
     });
     let mut db = RecordDb::new();
     register_kinds(&mut db).expect("kinds");
@@ -140,7 +140,7 @@ fn run(app: &mut App, walker: Entity, item: Entity, secs: usize) -> (Option<Erra
             if picked_at.is_none() {
                 picked_at = before.map(|p| p.delta_f32(feet(app, walker)).with_y(0.0).length());
             }
-            if app.world().get::<WalkerErrand>(walker).is_some_and(|e| e.errand().stage() == sf_ai::errand::ErrandStage::Carry) {
+            if app.world().get::<WalkerErrand>(walker).is_some_and(|e| e.errand().stage() == ol_ai::errand::ErrandStage::Carry) {
                 speeds.push(app.world().get::<NavCorridor>(walker).expect("corridor").follower.speed);
             }
         }
@@ -177,7 +177,7 @@ fn a_walker_fetches_a_bucket_carries_it_slower_and_puts_it_down_near_the_anchor(
 #[test]
 fn the_stand_is_looked_for_once_per_target() {
     let (mut app, walker, bucket) = setup("misc_com_bucket_01", Vec3::new(4.0, 0.0, 0.0), None);
-    let body = app.world_mut().spawn(sf_anim_bevy::Animator::new(super::lead_in_tests::asset(&[]))).id();
+    let body = app.world_mut().spawn(ol_anim_bevy::Animator::new(super::lead_in_tests::asset(&[]))).id();
     app.world_mut().get_mut::<Mover>(walker).unwrap().animator = Some(body);
     app.world_mut().write_message(place_errand(walker, bucket, Vec3::new(-4.0, 0.0, 3.0)));
     let (mut looked, mut ticks) = (0, 0);
@@ -219,7 +219,7 @@ fn spawn_body(app: &mut App, offset: Vec3) -> Entity {
     let at = home().offset(offset);
     app.world_mut()
         .spawn((
-            Mover::new(at, 0.0, sf_controller_bevy::MoverParams::default(), WorldPos::ORIGIN),
+            Mover::new(at, 0.0, ol_controller_bevy::MoverParams::default(), WorldPos::ORIGIN),
             Holder::new(crate::walkers::walker_limits()),
             CellCoord::default(),
             Transform::from_translation(at.to_f64().as_vec3() + Vec3::Y * 1.6),
@@ -339,7 +339,7 @@ fn an_errand_survives_a_loan_and_its_prop_falls_when_a_fight_keeps_the_body() {
     for fight in [false, true] {
         let (mut app, walker, bucket) = setup("misc_com_bucket_01", Vec3::new(3.0, 0.0, 0.0), None);
         app.world_mut().write_message(place_errand(walker, bucket, Vec3::new(-4.0, 0.0, 3.0)));
-        let carries = |app: &App| app.world().get::<WalkerErrand>(walker).is_some_and(|e| e.errand().stage() == sf_ai::errand::ErrandStage::Carry);
+        let carries = |app: &App| app.world().get::<WalkerErrand>(walker).is_some_and(|e| e.errand().stage() == ol_ai::errand::ErrandStage::Carry);
         assert!((0..30 * HZ).any(|_| {
             step(&mut app, 1);
             carries(&app)
@@ -347,18 +347,18 @@ fn an_errand_survives_a_loan_and_its_prop_falls_when_a_fight_keeps_the_body() {
         step(&mut app, HZ / 2);
         lend(&mut app, walker);
         for _ in 0..HZ {
-            let mut body = app.world_mut().get_mut::<sf_action_bevy::ActionBody>(walker).unwrap();
+            let mut body = app.world_mut().get_mut::<ol_action_bevy::ActionBody>(walker).unwrap();
             let to = body.loco.position.offset(Vec3::new(-2.0, 1.0, 0.0) / 60.0);
             let yaw = body.loco.motion.yaw;
             body.teleport(to, yaw);
             step(&mut app, 1);
         }
         assert!(holds(&app, walker) && carries(&app), "fight {fight}: still carried on the lent body");
-        let hand = app.world().get::<sf_action_bevy::ActionBody>(walker).unwrap().loco.position;
+        let hand = app.world().get::<ol_action_bevy::ActionBody>(walker).unwrap().loco.position;
         let off = item_at(&app, bucket).unwrap().delta_f32(hand);
         assert!(off.with_y(0.0).length() < 1.2 && off.y < -1.4, "the bucket came along, up too: {off:?}");
         if fight {
-            app.world_mut().entity_mut(walker).remove::<sf_ai_bevy::link_cross::LentBody>();
+            app.world_mut().entity_mut(walker).remove::<ol_ai_bevy::link_cross::LentBody>();
             step(&mut app, HZ);
             assert!(!holds(&app, walker), "dropped");
         } else {

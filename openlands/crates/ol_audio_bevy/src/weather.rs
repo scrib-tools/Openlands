@@ -1,14 +1,14 @@
-//! The weather bridge (`weather` feature): `sf_weather_bevy`'s [`WeatherSound`] messages become
+//! The weather bridge (`weather` feature): `ol_weather_bevy`'s [`WeatherSound`] messages become
 //! [`BusSound`]s on the Weather bus, and the frame's region one-shot sets become [`OneShotSets`].
 //! Behind a feature so the audio plugin builds and tests without the render crates
-//! `sf_weather_bevy` depends on; the app turns it on and adds [`WeatherAudioPlugin`] next to the
+//! `ol_weather_bevy` depends on; the app turns it on and adds [`WeatherAudioPlugin`] next to the
 //! weather plugin.
 
 use bevy_app::{App, Plugin, Update};
 use bevy_ecs::prelude::*;
-use sf_audio::Bus;
-use sf_weather_bevy::sf_weather::OneShotSet as WeatherSet;
-use sf_weather_bevy::{CurrentWeather, WeatherRecords, WeatherSound};
+use ol_audio::Bus;
+use ol_weather_bevy::ol_weather::OneShotSet as WeatherSet;
+use ol_weather_bevy::{CurrentWeather, WeatherRecords, WeatherSound};
 
 use crate::{AudioSystems, BusSound, OneShotSet, OneShotSets};
 
@@ -68,8 +68,8 @@ mod tests {
     use std::sync::Arc;
 
     use bevy_ecs::system::RunSystemOnce;
-    use sf_records::RecordId;
-    use sf_weather_bevy::sf_weather::{Climate, ClimateIx, OneShotFrame, OneShotSet as Set, WeatherBook};
+    use ol_records::RecordId;
+    use ol_weather_bevy::ol_weather::{Climate, ClimateIx, OneShotFrame, OneShotSet as Set, WeatherBook};
 
     use super::*;
 

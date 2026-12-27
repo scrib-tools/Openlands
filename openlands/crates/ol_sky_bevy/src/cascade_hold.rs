@@ -1,14 +1,14 @@
 //! Far sun-cascade hold (ROADMAP 1.22 F3): cascades from
 //! [`CascadeHoldConfig::hold_from`] on keep last frame's fit and shadow map
 //! until the camera moves or turns, the light turns, or the map gets old. The
-//! decision and the padded fit are Bevy-free (`sf_sky::cascade_hold`, which
+//! decision and the padded fit are Bevy-free (`ol_sky::cascade_hold`, which
 //! has the why); this module applies them, with public Bevy API only:
 //!
 //! - **Main world**, [`hold_far_cascades`]: in Bevy's
 //!   `SimulationLightSystems::UpdateDirectionalLightCascades` set, after
 //!   `build_directional_light_cascades` and so before the light frusta and the
 //!   shadow caster visibility. Each held-index cascade of every directional
-//!   light with shadow maps is replaced by `sf_sky`'s padded fit: a fresh one
+//!   light with shadow maps is replaced by `ol_sky`'s padded fit: a fresh one
 //!   on a redraw, the stored one on a hold. Culling, shading (the cascade's
 //!   `clip_from_world` reaches the GPU light) and the map all use the same
 //!   matrices. The held views are listed in [`HeldSunCascades`].
@@ -24,7 +24,7 @@
 //!   its descriptor (size, layer count) is unchanged.
 //!
 //! Movers in a held cascade (NPCs past the nearest cascade) update every
-//! `max_age` frames, unless the hold's mover rule (F7, BG-78, `sf_sky::cascade_hold`) redraws
+//! `max_age` frames, unless the hold's mover rule (F7, BG-78, `ol_sky::cascade_hold`) redraws
 //! a fine held cascade on every frame a skinned, morphed or moved caster ([`MovingCasters`]) can
 //! shadow its slice. Switch: [`SunCascadeHold`] (the game's `--off cascadehold`); the mover rule is
 //! `shadow.sun.hold.movers`, `.mover_texel_m` and `.spread` ([`bind_tunables`]).
@@ -49,10 +49,10 @@ use bevy_light::NotShadowCaster;
 use bevy_mesh::morph::MeshMorphWeights;
 use bevy_mesh::skinning::SkinnedMesh;
 use bevy_mesh::Mesh3d;
-use sf_sky::cascade_hold::{
+use ol_sky::cascade_hold::{
     movers_shadow_slice, postponed, refit, step, CascadeHoldConfig, HoldCapture, HoldDecision, HoldView, MoverSphere, Redraw, SliceShape,
 };
-use sf_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::TunablesAppExt;
 
 /// The hold's settings (on by default; the game turns it off with `--off cascadehold`).
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
@@ -92,11 +92,11 @@ type MovingCasters<'w, 's> = Query<
 /// Binds `shadow.sun.hold.movers` and `.mover_texel_m` live into [`SunCascadeHold`]
 /// (`quality::ShadowQualityPlugin` calls it; a lab or test without that plugin may too).
 pub fn bind_tunables(app: &mut App) {
-    app.register_tunables(sf_sky::cascade_hold::TUNABLES);
-    let _bound = app.add_tunable(&sf_sky::cascade_hold::MOVERS).bind_resource(|h: &mut SunCascadeHold, v| h.0.movers = v);
-    let _bound = app.add_tunable(&sf_sky::cascade_hold::MOVER_TEXEL).bind_resource(|h: &mut SunCascadeHold, v| h.0.mover_max_texel_m = v);
-    let _bound = app.add_tunable(&sf_sky::cascade_hold::SPREAD).bind_resource(|h: &mut SunCascadeHold, v| h.0.spread = v);
-    let _bound = app.add_tunable(&sf_sky::cascade_hold::ANCHOR).bind_resource(|h: &mut SunCascadeHold, v| h.0.anchor = v);
+    app.register_tunables(ol_sky::cascade_hold::TUNABLES);
+    let _bound = app.add_tunable(&ol_sky::cascade_hold::MOVERS).bind_resource(|h: &mut SunCascadeHold, v| h.0.movers = v);
+    let _bound = app.add_tunable(&ol_sky::cascade_hold::MOVER_TEXEL).bind_resource(|h: &mut SunCascadeHold, v| h.0.mover_max_texel_m = v);
+    let _bound = app.add_tunable(&ol_sky::cascade_hold::SPREAD).bind_resource(|h: &mut SunCascadeHold, v| h.0.spread = v);
+    let _bound = app.add_tunable(&ol_sky::cascade_hold::ANCHOR).bind_resource(|h: &mut SunCascadeHold, v| h.0.anchor = v);
 }
 
 pub(crate) fn build(app: &mut App) {
@@ -122,7 +122,7 @@ pub(crate) fn finish(app: &mut App) {
     );
 }
 
-/// Replaces held-index cascades with `sf_sky`'s padded fit, held or fresh, and with the texel grid anchored at the camera
+/// Replaces held-index cascades with `ol_sky`'s padded fit, held or fresh, and with the texel grid anchored at the camera
 /// (`shadow.sun.anchor`) every other one with its own fit on that grid.
 pub fn hold_far_cascades(
     config: Res<SunCascadeHold>,

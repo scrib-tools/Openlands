@@ -2,7 +2,7 @@
 //! FSR, which is off in the game, its panel binds, and the readout says what runs. How it looks is the owner's.
 
 use bevy::prelude::*;
-use sf_scenekit_bevy::sf_scenekit::Kit;
+use ol_scenekit_bevy::ol_scenekit::Kit;
 
 const LEVEL: &str = "upscale-lab";
 
@@ -14,7 +14,7 @@ fn the_scene_asks_for_fsr_and_the_panel_binds() {
     for part in ["level: \"upscale-lab\"", "\"render.upscaler=fsr\"", "\"render.upscaling=quality\"", "\"UP-1\""] {
         assert!(scene.contains(part), "{part}");
     }
-    assert_eq!(sf_sky_bevy::quality::UPSCALER.default_value(), "dlss", "off in the game");
+    assert_eq!(ol_sky_bevy::quality::UPSCALER.default_value(), "dlss", "off in the game");
     let kit: Kit = super::kit::find(LEVEL).expect("the kit parses").expect("the level has a kit");
     let catalog = mw_devtools_bevy::perf::tunables::catalog_store().expect("the catalog");
     for name in kit.tunables() {
@@ -22,7 +22,7 @@ fn the_scene_asks_for_fsr_and_the_panel_binds() {
     }
     let mut app = App::new();
     super::kit::upscaler_row(&mut app, &kit);
-    assert!(app.world().resource::<sf_scenekit_bevy::KitActions>().has("upscaler"));
+    assert!(app.world().resource::<ol_scenekit_bevy::KitActions>().has("upscaler"));
     let level = super::find(LEVEL).expect("the level loads").1;
     assert!(level.effects.is_some());
     // The runner passes behind the near fence, in front of the wires.

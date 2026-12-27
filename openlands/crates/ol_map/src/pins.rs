@@ -3,7 +3,7 @@
 
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 use crate::model::MapLayerId;
 use crate::params::MapParams;

@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
-use sf_action::RuleKey;
+use ol_action::RuleKey;
 
 /// How hard a hit staggers, lowest first (ER's four tiers plus SK's additive minimum).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -67,7 +67,7 @@ impl Side {
         }
     }
 
-    /// Stable index for [`sf_action::Forced::side`].
+    /// Stable index for [`ol_action::Forced::side`].
     pub const fn index(self) -> u8 {
         self as u8
     }

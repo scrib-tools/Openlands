@@ -1,6 +1,6 @@
 //! The light exposure system (slice `AI8d2`; `docs/specs/ai.md` "Light exposure (from game state,
 //! never the GPU)"): each [`Perceivable`] target's light level from the host's [`AiLightInputs`],
-//! sampled on the fixed tick with [`sf_ai::light_exposure`] and kept in its [`AiLightExposure`],
+//! sampled on the fixed tick with [`ol_ai::light_exposure`] and kept in its [`AiLightExposure`],
 //! which `queue_sight` turns into the check's visibility (through crime's rules, [`crate::detection`]).
 //! Rendered light never enters (net rule 3), so the result is the same at 30 and 144 Hz.
 //!
@@ -8,7 +8,7 @@
 //!   without it no target is sampled, every [`AiLightExposure`] is removed and sight keeps the
 //!   identity visibility. Its `Default` (sky 1, outdoors, no source) is "broad daylight".
 //! - **Cadence.** A [`PerceptTarget::Player`] is sampled every tick; any other target on its
-//!   staggered sight-period phase ([`sf_ai::due`] over `sight_period_s`, by its `ActorKey`), and at
+//!   staggered sight-period phase ([`ol_ai::due`] over `sight_period_s`, by its `ActorKey`), and at
 //!   once when it has no sample yet. Observers check on that same period, so a check reads a
 //!   sample at most one period old.
 //! - **Sample point.** The target's chest (what sight rays aim at); outdoors (`interior` false)
@@ -17,7 +17,7 @@
 //! - **Prefilter.** A linear distance cut: per sampled target, the sources on and within
 //!   `light_search_m` of its chest are copied to a scratch list (the host is expected to list the
 //!   loaded cells' lights, tens to a few hundred; a grid when a measurement asks for one).
-//! - **Line of sight.** Not the [`sf_ai::RayQueue`]: its results arrive a tick or more later
+//! - **Line of sight.** Not the [`ol_ai::RayQueue`]: its results arrive a tick or more later
 //!   (deferred under the cap) and merge by (observer key, kind, subject), while `light_exposure`
 //!   takes a synchronous callback and a player has no observer key. Instead, the same
 //!   [`ProbeLos`] batch: pass 1 runs `light_exposure` with a recording callback (its choice of
@@ -27,10 +27,10 @@
 
 use bevy_ecs::prelude::*;
 use glam::Vec3;
-use sf_ai::{ActorKey, LineOfSight, LightSource, LosRay, PerceptTarget, RayKind, RaySubject, due, light_exposure};
-use sf_controller::GroundProbe;
-use sf_controller_bevy::Mover;
-use sf_coords::WorldPos;
+use ol_ai::{ActorKey, LineOfSight, LightSource, LosRay, PerceptTarget, RayKind, RaySubject, due, light_exposure};
+use ol_controller::GroundProbe;
+use ol_controller_bevy::Mover;
+use ol_coords::WorldPos;
 
 use crate::perception::{AiPerceptionSettings, Perceivable, PerceivablePose};
 use crate::sight::{AiPerceptClock, AiRays, LosScratch, ProbeLos};

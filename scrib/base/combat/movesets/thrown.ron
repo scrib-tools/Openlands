@@ -1,4 +1,4 @@
-// The sheet of throwing weapons (C8b; superfargoth combat-delivery.md "Ranged sheet"): hold an attack to draw back, let go to throw
+// The sheet of throwing weapons (C8b; openlands combat-delivery.md "Ranged sheet"): hold an attack to draw back, let go to throw
 // the weapon in the hand; the next piece of the stack is in it when the throw has ended. The row `thrown` in `weapon_classes.ron`
 // plays it while `combat.ranged.enabled` is on.
 // Times are the `ThrowWeapon` keys (Min / Max Attack 0.133 / 0.200 s, Release 0.333 s, so 0.133 s into the loose), re-cooked at load

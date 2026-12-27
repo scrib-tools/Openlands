@@ -1014,7 +1014,7 @@ impl crate::Device for super::Device {
                 .max(self.shared.private_caps.scratch_buffer_alignment as u64);
         }
 
-        // superfargoth patch (gfx-rs/wgpu#11416)
+        // openlands patch (gfx-rs/wgpu#11416)
         let (location, primary_memory_type_bits, fallback_memory_type_bits) =
             buffer_memory_selection(
                 desc.usage,
@@ -3125,7 +3125,7 @@ struct ImageWithoutMemory {
     requirements: vk::MemoryRequirements,
 }
 
-// superfargoth patch (gfx-rs/wgpu#11416).
+// openlands patch (gfx-rs/wgpu#11416).
 /// The `gpu-allocator` location of a buffer, the memory types it may use, and the wider set to try once
 /// when those are full. A staging buffer (written by the CPU, read once as a copy source) goes to host
 /// memory: with Resizable BAR `CpuToGpu` alone means the graphics card's own memory.

@@ -1,12 +1,12 @@
 [package]
-name = "sf_death_bevy"
+name = "ol_death_bevy"
 description = "The player death cycle (player-death.md): a dead local player's input lock, third-person death view, beat and fade, the save refusal, the load of the most recent save, and revive; the death screen's life"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
-# Minimal Bevy (ARCHITECTURE §8b rule 6): no rendering; the death screen is `sf_ui_screens`', `src/screen.rs` opens and
+# Minimal Bevy (ARCHITECTURE §8b rule 6): no rendering; the death screen is `ol_ui_screens`', `src/screen.rs` opens and
 # closes it.
 [lib]
 doctest = false
@@ -20,31 +20,31 @@ bevy_enhanced_input.workspace = true
 bevy_time = { workspace = true, features = ["std"] }
 log.workspace = true
 # `PlayerControls`, the player's input context.
-sf_action_bevy.workspace = true
+ol_action_bevy.workspace = true
 # `ViewChoice`: the death view is third person.
-sf_camera.workspace = true
-sf_camera_bevy.workspace = true
+ol_camera.workspace = true
+ol_camera_bevy.workspace = true
 # `CombatantDied` and the fighter's health.
-sf_combat_bevy.workspace = true
+ol_combat_bevy.workspace = true
 # The newest save's meta (`SlotDir::latest`) for the screen's first entry.
-sf_save.workspace = true
+ol_save.workspace = true
 # `SaveGate::refuse`, `LoadRequest::latest`, `LoadDone`.
-sf_save_bevy.workspace = true
+ol_save_bevy.workspace = true
 # `death.beat_s`, `death.fade_s`.
-sf_tunables.workspace = true
-sf_tunables_bevy.workspace = true
+ol_tunables.workspace = true
+ol_tunables_bevy.workspace = true
 # The death screen's place on the stack, its model and its choices (`src/screen.rs`).
-sf_ui_bevy.workspace = true
-sf_ui_screens.workspace = true
+ol_ui_bevy.workspace = true
+ol_ui_screens.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]
 bevy_math = { workspace = true, features = ["std"] }
-sf_action.workspace = true
-sf_combat.workspace = true
-sf_controller.workspace = true
-sf_coords.workspace = true
-sf_ui.workspace = true
+ol_action.workspace = true
+ol_combat.workspace = true
+ol_controller.workspace = true
+ol_coords.workspace = true
+ol_ui.workspace = true
 tempfile.workspace = true
 
 [lints]

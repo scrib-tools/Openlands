@@ -1,4 +1,4 @@
-# What the ground of the Redstep Tableland is made of (made up). Format: sf_worldgen::world::materials (spec worldgen-ground.md). The first row that
+# What the ground of the Redstep Tableland is made of (made up). Format: ol_worldgen::world::materials (spec worldgen-ground.md). The first row that
 # fits a point counts. One more material needs its [material.<name>] and a [[ground]] row. Every number and colour is a Guess: nobody has
 # judged the look. A game's own textures: its `worldgen/ground_materials.toml`.
 format = 1

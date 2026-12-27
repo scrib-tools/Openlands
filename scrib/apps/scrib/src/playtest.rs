@@ -1,4 +1,4 @@
-//! `bevyrrowind playtest <name> [--window [--stay]]`: a file of `base/playtests/`, or every file of a folder there (`quests`), played by the test player (`superfargoth/docs/specs/playtest.md`).
+//! `scrib playtest <name> [--window [--stay]]`: a file of `base/playtests/`, or every file of a folder there (`quests`), played by the test player (`openlands/docs/specs/playtest.md`).
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -9,12 +9,12 @@ use bevy::window::{PresentMode, PrimaryWindow};
 use bevy::winit::{UpdateMode, WinitSettings};
 use mw_game_core::exterior::Settled;
 use mw_install::MorrowindInstall;
-use sf_app_bevy::AppPhase;
-use sf_diag_bevy::sf_diag::crash;
-use sf_playtest::{About, Playthrough, Skill, Start, State as Played, Target, Travel};
-use sf_playtest_bevy::sf_ui_bevy::ScreenStackRes;
-use sf_playtest_bevy::{Host, LOADS_MOST, Listed, Outcome, Play, Playtest, batch, begin, leave_unsaved};
-use sf_world_bevy::{ActiveWorldspace, FadeTransition, RevealGate, Streaming};
+use ol_app_bevy::AppPhase;
+use ol_diag_bevy::ol_diag::crash;
+use ol_playtest::{About, Playthrough, Skill, Start, State as Played, Target, Travel};
+use ol_playtest_bevy::ol_ui_bevy::ScreenStackRes;
+use ol_playtest_bevy::{Host, LOADS_MOST, Listed, Outcome, Play, Playtest, batch, begin, leave_unsaved};
+use ol_world_bevy::{ActiveWorldspace, FadeTransition, RevealGate, Streaming};
 
 /// Pages about failed steps, crash reports, and each playthrough's own user folder.
 pub(crate) const FOLDER: &str = "target/playtest";
@@ -33,7 +33,7 @@ pub(crate) struct How {
 
 pub(crate) fn run(morrowind: Option<&Path>, profile: &str, name: &str, how: How) -> crate::Result {
     let How { window, alone, cache } = how;
-    sf_playtest::plain_name(name)?;
+    ol_playtest::plain_name(name)?;
     let user = Path::new(FOLDER).join("user").join(name);
     mw_boot_bevy::mods::select(mw_boot_bevy::mods::Selection { user_data: Some(user.clone()), profile: profile.to_owned() });
     let (install, _) = MorrowindInstall::detect(morrowind)?;
@@ -61,7 +61,7 @@ pub(crate) fn run(morrowind: Option<&Path>, profile: &str, name: &str, how: How)
 }
 
 /// Every playthrough of a folder, one line each: in one life of the game while they pass ([`Game::back`]) unless each is to be `alone`, all as one user.
-fn folder(install: Baked, vfs: &sf_vfs::Vfs, name: &str, files: &[String], user: &Path, alone: bool) -> crate::Result {
+fn folder(install: Baked, vfs: &ol_vfs::Vfs, name: &str, files: &[String], user: &Path, alone: bool) -> crate::Result {
     let read = |file: &String| {
         let play = Playthrough::read(vfs, file).map_err(|e| e.to_string())?;
         let skill = Skill::read(vfs, &play.skill).map_err(|e| e.to_string())?;
@@ -98,7 +98,7 @@ fn empty(user: &Path) -> std::io::Result<()> {
 type Baked<'a> = (&'a MorrowindInstall, Option<&'a Path>);
 
 /// The game where a playthrough starts: its main menu, or a test level (`base/levels/`) with the player in it.
-fn options((install, cache): Baked, start: &Start) -> crate::Result<(Arc<sf_vfs::Vfs>, mw_exterior_bevy::exterior::ExteriorOptions)> {
+fn options((install, cache): Baked, start: &Start) -> crate::Result<(Arc<ol_vfs::Vfs>, mw_exterior_bevy::exterior::ExteriorOptions)> {
     match start {
         Start::MainMenu => crate::play_options(install, None, cache.map(Path::to_owned)),
         Start::Level(level) => crate::level::options(install, level, crate::default_flags(cache.map(Path::to_owned))),
@@ -189,7 +189,7 @@ fn waits_for(world: &World) -> String {
     let gate = world.get_resource::<RevealGate>().map(|g| (g.is_holding(), g.cpu_ready(), g.progress()));
     format!(
         "{phase:?} in {:?}, its directory in: {}, burst {}, idle {}, reveal (holds, cells and textures in, progress) {gate:?}; held: {}; {} loads, the oldest: {}",
-        here.as_ref().map(sf_world::WorldspaceId::as_str),
+        here.as_ref().map(ol_world::WorldspaceId::as_str),
         here.as_ref().is_some_and(|w| streaming.has_directory(w)),
         streaming.in_burst(),
         streaming.is_idle(),
@@ -363,7 +363,7 @@ fn watched(install: Baked, todo: Play, window: Window) -> crate::Result {
 
 #[cfg(test)]
 mod tests {
-    use sf_playtest::Failure;
+    use ol_playtest::Failure;
 
     use super::*;
 
@@ -409,7 +409,7 @@ mod tests {
         let mode = |app: &App| app.world().get::<bevy::window::Window>(window).expect("a window").present_mode;
         app.update();
         assert_eq!(mode(&app), PresentMode::Fifo, "not without a playthrough");
-        let vfs = sf_vfs::Vfs::builder().mount(sf_vfs::DirSource::scan("base", concat!(env!("CARGO_MANIFEST_DIR"), "/../../base")).expect("the base")).build();
+        let vfs = ol_vfs::Vfs::builder().mount(ol_vfs::DirSource::scan("base", concat!(env!("CARGO_MANIFEST_DIR"), "/../../base")).expect("the base")).build();
         app.add_plugins(mw_playtest_bevy::PlaytestGamePlugin);
         let play = Playthrough::read(&vfs, "bench-fight").expect("the file");
         let skill = Skill::read(&vfs, &play.skill).expect("the skill");
@@ -425,7 +425,7 @@ mod tests {
         assert!(at(None, 0, false).is_err());
         let e = at(Some(Played::Running), 4, false).expect_err("not at its end");
         assert!(e.contains("step 4 of 9"), "{e}");
-        let failure = Failure { step: 4, verb: "use".to_owned(), tick: sf_playtest::Sight::default().tick, why: "why".to_owned() };
+        let failure = Failure { step: 4, verb: "use".to_owned(), tick: ol_playtest::Sight::default().tick, why: "why".to_owned() };
         assert!(at(Some(Played::Failed(failure)), 4, false).expect_err("a red step").contains("why"));
         assert_eq!(at(Some(Played::Passed), 10, false), Ok("passed".to_owned()));
         let end = at(Some(Played::Running), 5, true).expect("as far as a window goes");

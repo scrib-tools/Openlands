@@ -24,9 +24,9 @@
 //! No sheet (no stats loaded, an unknown player or speaker) is neutral too, never a default
 //! character.
 
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{ActorKey, ConversationCtx, PlayerId};
-use sf_stats::{Rules, Sheet, SheetRead, StatIdx};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{ActorKey, ConversationCtx, PlayerId};
+use ol_stats::{Rules, Sheet, SheetRead, StatIdx};
 use tes3::esp::{Faction, FilterFunction};
 
 use mw_stats::{FactionRanks, MwTable};

@@ -32,18 +32,18 @@ use mw_crafting::brewing::{Brewing, POTION};
 use mw_effects::{effect_label, flag};
 use mw_game_core::player::{HOST_KEY, PlayerCharacter};
 use mw_stats::attr;
-use sf_audio_bevy::{PlaySound, SoundAt};
-use sf_crafting::{Refusal as NotStaged, Staged, Way};
-use sf_effects_bevy::sf_effects::{RollSeed, roll};
-use sf_records::RecordId;
-use sf_rpg::{Attrs, Inventory, PlayerId, StackId};
-use sf_stats_bevy::sf_stats::{CauseKind, StatOp, StatOwner};
-use sf_stats_bevy::{StatCommand, StatTick, Stats};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
-use sf_ui::Localizer;
-use sf_ui_bevy::{ScreenStackRes, UiLocalizer};
-use sf_ui_screens::{CraftScreenEvent, InventoryOutcome, ListPicture, ScreenSystems};
+use ol_audio_bevy::{PlaySound, SoundAt};
+use ol_crafting::{Refusal as NotStaged, Staged, Way};
+use ol_effects_bevy::ol_effects::{RollSeed, roll};
+use ol_records::RecordId;
+use ol_rpg::{Attrs, Inventory, PlayerId, StackId};
+use ol_stats_bevy::ol_stats::{CauseKind, StatOp, StatOwner};
+use ol_stats_bevy::{StatCommand, StatTick, Stats};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
+use ol_ui::Localizer;
+use ol_ui_bevy::{ScreenStackRes, UiLocalizer};
+use ol_ui_screens::{CraftScreenEvent, InventoryOutcome, ListPicture, ScreenSystems};
 use tes3::esp::{Apparatus, Ingredient};
 
 use crate::alchemy_screen;
@@ -259,7 +259,7 @@ impl Brewer<'_, '_> {
         self.localizer.as_deref().map(|l| &l.0)
     }
 
-    pub(crate) fn db(&self) -> &sf_records::RecordDb {
+    pub(crate) fn db(&self) -> &ol_records::RecordDb {
         self.records.db()
     }
 

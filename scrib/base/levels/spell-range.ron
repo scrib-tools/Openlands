@@ -1,7 +1,7 @@
-// Synthetic test level (docs/specs/test-levels.md): spells in flight (superfargoth combat-delivery.md C8a; visual check
+// Synthetic test level (docs/specs/test-levels.md): spells in flight (openlands combat-delivery.md C8a; visual check
 // CB-25). Meters, y up, x east, z south; spawn yaw in degrees, 0 faces -z. The player drops under the camera (spawn
 // `start`) looking level down the range: the target stands 10 m ahead, straight in line, a wall beside it 3 m to the right
-// of that line. Open with `bevyrrowind scene level-spell-range`.
+// of that line. Open with `scrib scene level-spell-range`.
 (
     name: "spell-range",
     description: "24 m floor; the player with a target spell readied, one living target 10 m ahead, one wall beside it",

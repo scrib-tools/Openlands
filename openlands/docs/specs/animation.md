@@ -1,19 +1,19 @@
 # Animation: clips, pose runtime, graph, IK, LOD
 
-Status: draft (2026-10-11); `sf_anim` and `sf_anim_graph` built; next-gen
+Status: draft (2026-10-11); `ol_anim` and `ol_anim_graph` built; next-gen
 roadmap (warping, full-body IK, context probes, physical animation, pose
 search, creatures) drafted, not built; R11b (2026-10-19): the decider moved to
 [action.md](action.md), see "Next-gen roadmap: Decided shape (R11b)" for what changes here
 Slice plan and execution order (2026-10-22): [animation-plan.md](animation-plan.md).
-Crates: `sf_anim` (new, Bevy-free: skeletons, cooked clips, sampling, pose
+Crates: `ol_anim` (new, Bevy-free: skeletons, cooked clips, sampling, pose
 ops, root motion, events and curves, IK solvers, retarget math, bake steps),
-`sf_anim_graph` (new, Bevy-free: graph assets, layers, state machines, blend
-spaces, sync, inertialization, procedural op stack), `sf_anim_bevy` (new:
+`ol_anim_graph` (new, Bevy-free: graph assets, layers, state machines, blend
+spaces, sync, inertialization, procedural op stack), `ol_anim_bevy` (new:
 plugin, scheduling, LOD and budget, bone write-back, events, debug draw)
 
 <!-- agent-summary -->
-> **Agent summary (2026-10-26).** Status: draft; `sf_anim` and `sf_anim_graph` built, `sf_anim_bevy` plugin runs R0 write-back (ROADMAP 3.1/3.2; AN-1..21 fixed, PH-2 awaiting owner). Designed, not built: next-gen layers (warping, full-body IK, context probes, physical animation), pose search, creatures.
-> Crates / key types: `sf_anim` (skeletons, clips, sampling, pose ops, IK), `sf_anim_graph` (graphs, layers, blend spaces, inertialization), `sf_anim_bevy` (plugin, LOD and budget, write-back).
+> **Agent summary (2026-10-26).** Status: draft; `ol_anim` and `ol_anim_graph` built, `ol_anim_bevy` plugin runs R0 write-back (ROADMAP 3.1/3.2; AN-1..21 fixed, PH-2 awaiting owner). Designed, not built: next-gen layers (warping, full-body IK, context probes, physical animation), pose search, creatures.
+> Crates / key types: `ol_anim` (skeletons, clips, sampling, pose ops, IK), `ol_anim_graph` (graphs, layers, blend spaces, inertialization), `ol_anim_bevy` (plugin, LOD and budget, write-back).
 > Decisions: own pose runtime, not `bevy_animation` ("Why not Bevy's animation system"); everything precomputed is a bake product ("Bake steps"); tiers by projected height ("LOD and budget"); the decider lives in action.md (R11b).
 > Read next: "Evaluation" or "Bevy integration" for runtime work; animation-layers.md "Decided shape (R11b)" for design; animation-plan.md for slice order and AN-* issues.
 <!-- /agent-summary -->
@@ -160,7 +160,7 @@ that keeps virtual-vertex error under 0.1 mm at 1 m. Additive clips are
 stored as deltas from their declared base pose (first frame, a pose, or a
 reference clip), computed at bake.
 
-**As implemented in `sf_anim` (2026-10-11).** These points differ from the
+**As implemented in `ol_anim` (2026-10-11).** These points differ from the
 sketch above on purpose:
 - Bit widths are per track, not fixed. Each animated rotation, translation
   or scale track gets the fewest bits (1–24 per component) that meet its
@@ -177,7 +177,7 @@ sketch above on purpose:
 - Joint LOD masks: three masks (LOD0–2; A3 evaluates none), derived from
   joint tags (fingers, face, eyes, jaw, twist and end joints drop at LOD1,
   toes at LOD2) plus an adapter `keep` list. Skin-weight coverage isn't
-  used yet: `sf_model` has no skin data until its M3 item lands.
+  used yet: `ol_model` has no skin data until its M3 item lands.
 - `LocalPose` is SoA four joints wide from the start (open question 2): a
   pose op is a few 4-wide multiply-adds per joint group.
 
@@ -208,7 +208,7 @@ That's about 5 KB for a 60-joint skeleton.
   `FootPlacement`, `LookAt`, `HandIk`, `AimOffset`, `SpringBones` (later).
 
 **Short notation** (2026-12-08). A graph is a file a person writes, so the file has words the compiled graph has not;
-`sf_anim_graph::expand` writes them out first, and the compiled form and the runtime are the same either way.
+`ol_anim_graph::expand` writes them out first, and the compiled form and the runtime are the same either way.
 - `groups` of a `StateMachine`: names for several states or groups; a transition's `from` and `to` may be one, and it
   then stands for one transition per pair of states (Unreal's state alias). `restart: true` also takes a state to itself, from `"*"` too.
 - `enter` of a state: conditions that every transition into it adds to its own (`enter: false` on the transition leaves
@@ -236,7 +236,7 @@ That's about 5 KB for a 60-joint skeleton.
 
 Why not a crate, and what other engines do: `docs/research/anim-graph-text-and-hot-reload-2026-12-08.md`.
 
-**As implemented in `sf_anim_graph` (2026-10-11).** Authoring types live in
+**As implemented in `ol_anim_graph` (2026-10-11).** Authoring types live in
 `asset` (RON, parsed with `IMPLICIT_SOME`, so optional fields need no
 `Some(..)`; numbers or parameter names are interchangeable wherever a value
 is read). `compile` (feature `bake`) produces a `CompiledGraph` (`SFAG`,
@@ -285,7 +285,7 @@ change the sketch above:
   decay on at the same rate (`inertialize_transition`,
   theorangeduck.com/page/spring-roll-call, read 2026-12-08). Dead blending (Holden
   2023, in UE 5.3+) is the alternative if large offsets look floaty.
-- **Joins** (`sf_anim_graph::join`, BG-257): how a switch blends is data by its
+- **Joins** (`ol_anim_graph::join`, BG-257): how a switch blends is data by its
   kind. A graph's `joins` table names the kinds (`time`, `settle`) and a
   transition refers to one (`Join("stand")`); the host graph's entry wins over a
   subgraph's, and the kinds every game has need none (`join::default_join`).
@@ -357,7 +357,7 @@ change the sketch above:
   machine and all ops is 4.4 µs on the 17-joint test rig (5.0 µs on
   2026-10-12 after the creature ops, with another session active;
   the 31-joint quadruped with `Fit` foot placement 5.4 µs). Re-measure on a
-  real ~60-joint skeleton against the 25 µs gate in `sf_anim_bevy`.
+  real ~60-joint skeleton against the 25 µs gate in `ol_anim_bevy`.
 
 **Crates checked for the graph (2026-10-11).** `bevy_animation_graph` (above)
 ties nodes to Bevy reflection. `animgraph` 0.1.0 (MIT/Apache, hierarchical
@@ -481,7 +481,7 @@ combat ×2).
   A2 and play ambient idles. Crowds beyond that (vertex-animation-texture
   crowds, as in UE's City Sample) are a later tier.
 
-**Targets** (reference machine, raster path; these become `sf_diag` gates):
+**Targets** (reference machine, raster path; these become `ol_diag` gates):
 
 | Measure | Target |
 |---|---|
@@ -515,7 +515,7 @@ Short ragdoll-shaped motion over the clip (stagger, stumble, sway, sag): A0/A1 o
 takeovers, additive fallback over the cap and in Classic; physics never moves the root:
 [physics-tint.md](physics-tint.md) (AN39).
 
-## Bevy integration (`sf_anim_bevy`)
+## Bevy integration (`ol_anim_bevy`)
 
 - Components: `Animator { graph, instance, params }` on the character root,
   `SkeletonBinding { joints: Vec<Entity> }` (skeleton index → bone entity),
@@ -531,7 +531,7 @@ takeovers, additive fallback over the cap and in Classic; physics never moves th
 - Pause (P-IK2, 2026-11-11): while `Time<Virtual>` is paused, `Probe` doesn't run, no character
   is due, and `Evaluate`/`Apply` are skipped unless an `AnimateWhilePaused` character exists (UE
   `bTickEvenWhenPaused`, Unity unscaled-time Animator: menu previews, on real time). Hosts gate
-  feeds outside `Probe` on `not(sf_anim_bevy::world_paused)`.
+  feeds outside `Probe` on `not(ol_anim_bevy::world_paused)`.
 - Bone write-back, as built (perf P6, 2026-11-12): `write_bones` loops characters, not bones (UE URO,
   Unity `CullUpdateTransforms`): only posed ones or those with a `PhysicsPose`, via `SkeletonBinding`
   (`iter_many_mut`, serial: ~20 posed on the Balmora walk; `get_unchecked` is barred by `forbid(unsafe)`).
@@ -542,9 +542,9 @@ takeovers, additive fallback over the cap and in Classic; physics never moves th
   after propagation (we already have the model-space pose), without
   touching Bevy's renderer.
 - Debug: skeleton and IK gizmos, pose and graph state overlay, an LOD tint.
-  `sf_diag` counters for characters per tier, µs per tier, and events per
+  `ol_diag` counters for characters per tier, µs per tier, and events per
   frame.
-- **Mesh side, as built (skinloader, 2026-10-12)** in `sf_model_bevy`
+- **Mesh side, as built (skinloader, 2026-10-12)** in `ol_model_bevy`
   (bake.md "Bevy mapping"): `spawn_skinned` gives each mesh `SkinnedMesh`
   (joints resolved by name, `resolve_joints`) and `DynamicSkinnedMeshBounds`
   (Bevy refits the `Aabb` from joint transforms each frame, as `bevy_gltf`
@@ -573,7 +573,7 @@ Moved to [archive/animation-history.md](archive/animation-history.md#morph-curve
 | `ragdoll.cook` (planned, M4) | skeleton | skeleton, rig profile, skin extents | ragdoll bodies, joints, limits, masses |
 | `posesearch.cook` (planned, later) | (graph, skeleton) | clips of a pose-search database | normalized feature matrix + acceleration boxes |
 
-**BVH and FBX importers (built 2026-10-12, `sf_anim` features `bvh` and
+**BVH and FBX importers (built 2026-10-12, `ol_anim` features `bvh` and
 `fbx`, bake only, both in `AnimImporters::framework()` when enabled).**
 Bevy has no BVH or FBX loader (bevy_gltf only), so rule 8 goes to crates:
 
@@ -627,14 +627,14 @@ Bevy has no BVH or FBX loader (bevy_gltf only), so rule 8 goes to crates:
   that joint to the ground as before.
 - **Tests**: BVH fixtures written in the tests (hierarchy, channel order,
   rate, malformed files, spaces vs hand-computed model positions); a 129 KB
-  CC0 FBX made by us with Blender (`sf_anim/tests/data`, generator script
+  CC0 FBX made by us with Blender (`ol_anim/tests/data`, generator script
   included: Z up, facing −Y source → hips at 1.0 m Y up, left +X, travel
-  +Z, 24 fps); and `sf_character/tests/bvh_retarget.rs`: a mocap-named
+  +Z, 24 fps); and `ol_character/tests/bvh_retarget.rs`: a mocap-named
   BVH (cm, Y up, 60 fps) → auto-map + auto-align → retarget onto a
   `Bip01`-named Biped skeleton (Z up facing −Y, meters, arbitrary joint
   frames): worst 0.000 cm and 0.034° over 31 frames, 21 joints (gate
   1 cm / 1°). Real BVH and Quaternius FBX files are checked when the
-  BYO bake runs (bevyrrowind animation-sources.md).
+  BYO bake runs (scrib animation-sources.md).
 
 Contacts come from foot height and speed thresholds on the source clip
 (with adapter overrides). Sync markers come from contact onsets.
@@ -663,7 +663,7 @@ its joint's mask weight, so an upper-body or arm overlay never replaces
 the legs' contacts (it used to: the torch arm and the crossbow/spell
 stance idles froze the walk's contacts at their idle's values).
 
-**Implementation (`sf_anim::steps`).** The three `sf_anim` steps share one
+**Implementation (`ol_anim::steps`).** The three `ol_anim` steps share one
 `AnimBake`: importers by extension (`AnimImporter`; glTF, BVH, FBX by feature), the
 adapter's `AnimRules`, and the `CookSettings`. Subjects:
 `skeleton.cook` takes the skeleton source path; `anim.cook` takes
@@ -688,13 +688,13 @@ hips; root meta re-measured. Tests: `root_from_target_pelvis_*` (off-origin
 lying rest hips, 90° start: ≤ 1 mm / 0.5°; a turning take stays over its root),
 `bake_steps_generate_root_motion_from_the_target_pelvis`.
 
-The glTF importer (the `gltf` crate, as in `sf_model`) builds the skeleton
+The glTF importer (the `gltf` crate, as in `ol_model`) builds the skeleton
 from every skin joint and animated node plus their ancestors, so an
 `Armature` node's transform is kept. Each animation becomes a source clip
 with step, linear and cubic-spline channels as authored. Morph-weight
 channels become curves named `<node>.morph<k>`. glTF has no events.
 
-**`animgraph.compile` (`sf_anim_graph::steps`, feature `bake`).** Subject
+**`animgraph.compile` (`ol_anim_graph::steps`, feature `bake`).** Subject
 `<graph file>|<skeleton>` (a `skeleton.cook` subject). Planned inputs: the
 graph file and the skeleton product. Clip products and subgraph files are
 read during the run, so they are dynamic inputs and re-cooking a clip
@@ -751,11 +751,11 @@ run time (3,987 clips; ≈3.4 s at 16 threads, under the 5 s gate), cold
 A dedicated 16-thread timing run on a quiet machine is still owed. The
 summed run time includes waits on the shared import (`AnimBake` memo) and
 on dependencies, so it overstates CPU. Two hangs seen in ~6 runs (one
-`sf_anim` `bake_steps_cook_retarget_and_cache`, one real-install bake),
-idle CPU, not reproducible on rerun: blocking `OnceLock` slots (`sf_bake`
+`ol_anim` `bake_steps_cook_retarget_and_cache`, one real-install bake),
+idle CPU, not reproducible on rerun: blocking `OnceLock` slots (`ol_bake`
 products, `AnimBake` imports) initialized inside rayon tasks can deadlock
 when a waiting thread steals work that needs the same slot. Pre-existing;
-needs an `sf_bake` fix (no blocking inside the pool, or `rayon`-aware
+needs an `ol_bake` fix (no blocking inside the pool, or `rayon`-aware
 waits).
 
 **Why ~20% of the Morrowind clips can't reach 0.1 mm** (survey
@@ -782,7 +782,7 @@ and a root arc, cooked once into an ordinary [`Clip`] that every slot, graph and
 "An Indie Approach to Procedural Animation" (Overgrowth, GDC 2014, [vault](https://gdcvault.com/play/1020049/)): few keyed
 poses, eased interpolation, procedural root (research `docs/research/gameplay-2026-11-25/anim.md` §1). **Reuse check.**
 Bevy 0.20's eases (`bevy_curve` 0.20.1 `src/easing.rs` `EaseFunction`) need `bevy_reflect`, which a Bevy-free core
-can't take (compile-time rule); `sf_anim` keeps its own five, the same formulas (`cubic_in/out/in_out`, `smoothstep`,
+can't take (compile-time rule); `ol_anim` keeps its own five, the same formulas (`cubic_in/out/in_out`, `smoothstep`,
 `back_out`, lines 1113-1271). No crate carries skeletal key-pose authoring; UE's Control Rig / Sequencer keys and Unity's
 Animation window do it in-editor, never as a runtime format: we cook at bake like any source.
 
@@ -800,17 +800,17 @@ Animation window do it in-editor, never as a runtime format: we cook at bake lik
   number. **Tests:** exact at keys (joint rotations, root), eases at fixed fractions, `Step`, root zero velocity at the
   ends, the cooked clip within the cook's error at the keys.
 
-**As built (AN36, 2026-12-01).** `sf_anim::pose_seq` (`PoseSeq`, `PoseKey`, `KeyPose`, `PoseBase`, `RootKey`, `SeqEvent`,
+**As built (AN36, 2026-12-01).** `ol_anim::pose_seq` (`PoseSeq`, `PoseKey`, `KeyPose`, `PoseBase`, `RootKey`, `SeqEvent`,
 `Ease`, `PoseSeqError`); `PoseSeq::frames` → `FrameClip` (meta `Drive` with root keys, else `Ignore`). Tests
 `pose_seq_tests` (6): bit-exact key poses, eases at fixed fractions, `Step`, quadratic root start/stop, the cooked clip within
 1e-3 rad / 0.1 mm at a key, a `Clip` base and the five errors. Content: AN37's nine combat moves, cooked per skeleton by the
-game's bake (`bevyrrowind/docs/specs/combat-clips.md` "Missing moves").
+game's bake (`scrib/docs/specs/combat-clips.md` "Missing moves").
 
 ### Pose matching (`ClipRules::pose_match`, 2026-12-08)
 
 A clip made on its own ends a few centimetres from the clip that follows. A cross-fade then carries a body at rest over
 that gap, and the eye sees it however smooth the fade is. The bake closes the gap inside the clip instead. Code:
-`sf_anim/src/pose_match.rs` (the steps are in its module docs), last step of `anim.retarget`.
+`ol_anim/src/pose_match.rs` (the steps are in its module docs), last step of `anim.retarget`.
 
 - **Reference.** A rule names the clip before and the clip after. `AnimRules::pose_products(name, skeleton)` lists the
   products the name may be on that skeleton, best first, and the first that builds is used. None builds: that end stays
@@ -852,7 +852,7 @@ feature extraction. No shippable dataset exists today (owner 2026-11-25: 100STYL
 Universal Animation Library, CC0, is too small alone), so it stays parked. LAFAN1
 (CC BY-NC-ND 4.0) and the Bandai Namco sets (CC BY-NC 4.0) are usable only
 as bring-your-own sources baked privately on the user's machine, never
-shipped (data plan and license table: `bevyrrowind/docs/specs/animation-sources.md`).
+shipped (data plan and license table: `scrib/docs/specs/animation-sources.md`).
 
 ## Next-gen roadmap (anim-plan, 2026-10-11; shape replaced by R11b, 2026-10-19)
 
@@ -868,7 +868,7 @@ Moved to [archive/animation-history.md](archive/animation-history.md#audit-of-th
 
 ## Verification
 
-- Unit tests (`sf_anim`, `sf_anim_graph`): the cook round-trips within the
+- Unit tests (`ol_anim`, `ol_anim_graph`): the cook round-trips within the
   error bound, sampling matches the source curves, and additive bases
   cancel. Masks, sync phase alignment, and inertialization are continuous
   in position and velocity at the switch. Events fire exactly once across
@@ -877,7 +877,7 @@ Moved to [archive/animation-history.md](archive/animation-history.md#audit-of-th
   evaluation is identical across thread counts.
 - Viewer: `anim` mode with skeleton gizmos, a graph state overlay, and
   parameter sliders. Screenshot sequences of a walk on stairs and a slope.
-- `sf_diag` scenario "crowd street" with the gates above, plus foot-slide
+- `ol_diag` scenario "crowd street" with the gates above, plus foot-slide
   and penetration metrics computed from contact curves and ground probes.
 
 ## Industry comparison
@@ -888,8 +888,8 @@ Moved to [archive/animation-history.md](archive/animation-history.md#industry-co
 
 1. Whether the procedural op stack belongs per graph asset or per
    character archetype (shared by several graphs). Per graph asset for
-   now (`sf_anim_graph`); subgraphs share node logic but not ops.
-2. SoA (4-wide) pose math as in ozz: adopted in `sf_anim` from the start
+   now (`ol_anim_graph`); subgraphs share node logic but not ops.
+2. SoA (4-wide) pose math as in ozz: adopted in `ol_anim` from the start
    (see Data model). Measure against the A0 target once the graph exists.
 3. A compute "skin cache" (skin once per frame, reuse in every pass, feed
    ray-tracing BLAS refits) like UE's: needed for Solari, whose
@@ -903,7 +903,7 @@ Moved to [archive/animation-history.md](archive/animation-history.md#industry-co
    distance, and a stop/pivot point predicted from the trajectory springs
    (locomotion.md open question 4). Worth it once library start/stop clips
    are baked; nothing to gain on cycle-only legacy sets. **Curve built 2026-11-26 (B1)**: `ClipRules::distance`
-   (`sf_anim/src/distance.rs`, tunable `anim.cook.distance.rest_speed_mps`); retarget re-derivation built (B1b), seek mode built (B2a: `Clip.distance`), stop predictor built (B2b, `sf_controller::stop_offset`); states B4 (what they need: locomotion.md "Turns, starts, stops and pivots").
+   (`ol_anim/src/distance.rs`, tunable `anim.cook.distance.rest_speed_mps`); retarget re-derivation built (B1b), seek mode built (B2a: `Clip.distance`), stop predictor built (B2b, `ol_controller::stop_offset`); states B4 (what they need: locomotion.md "Turns, starts, stops and pivots").
 6. Foot placement pelvis modes (UE's `AllPlantedFeet` and uphill/downhill
    variants) and a heel-lift ratio before the pelvis drops: fold into the
    per-girdle `FootPlacement` rewrite (audit row 2) and pick by visual check.
@@ -915,8 +915,8 @@ Moved to [archive/animation-history.md](archive/animation-history.md#industry-co
 8. Crowd pose sharing (gap, P2): A2 characters on the same skeleton and
    clip, bucketed by quantized phase, copy one evaluated pose (UE Animation
    Sharing). Still open. **Variety half built 2026-10-22 (animation-plan
-   slice 3):** `sf_anim_graph::variety`: `Variety::from_seed(seed, 0.05)` (splitmix64
-   hash of a stable id; `AnimSeed::from_id(placement id)` in `sf_character_bevy`, else spawn
+   slice 3):** `ol_anim_graph::variety`: `Variety::from_seed(seed, 0.05)` (splitmix64
+   hash of a stable id; `AnimSeed::from_id(placement id)` in `ol_character_bevy`, else spawn
    position) gives a start phase in [0,1) and a rate in 1±5 %. `GraphInstance::set_variety`
    applies the phase at every looping player (re)start and the rate to looping players that are
    not root-motion `Drive` (locomotion's speed match divides it back out: no foot slide).

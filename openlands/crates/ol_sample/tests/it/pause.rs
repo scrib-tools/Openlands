@@ -1,11 +1,11 @@
-//! The engine's pause menu (`sf_menu_bevy`) over the sample's files: a mod's entries, and every way out of a game.
+//! The engine's pause menu (`ol_menu_bevy`) over the sample's files: a mod's entries, and every way out of a game.
 
 use bevy::app::AppExit;
 use bevy::window::WindowCloseRequested;
-use sf_app_bevy::AppPhase;
-use sf_save_bevy::{SaveConfig, SaveGate};
-use sf_ui_bevy::Toasts;
-use sf_ui_screens::{PauseChoice, PauseMenuEvent, PauseMenuScreen};
+use ol_app_bevy::AppPhase;
+use ol_save_bevy::{SaveConfig, SaveGate};
+use ol_ui_bevy::Toasts;
+use ol_ui_screens::{PauseChoice, PauseMenuEvent, PauseMenuScreen};
 
 use super::save::{files, yard};
 use super::*;
@@ -90,9 +90,9 @@ fn a_window_closes_without_a_save_where_there_is_no_game() {
     for loading in [false, true] {
         let folder = tempfile::tempdir().expect("a folder");
         let held = |app: &mut App| {
-            let pending = sf_diag_bevy::PendingDraws::default();
-            pending.store(sf_diag_bevy::PendingSample { waiting: 8, ..default() });
-            app.insert_resource(pending).init_resource::<sf_world_bevy::RevealGate>();
+            let pending = ol_diag_bevy::PendingDraws::default();
+            pending.store(ol_diag_bevy::PendingSample { waiting: 8, ..default() });
+            app.insert_resource(pending).init_resource::<ol_world_bevy::RevealGate>();
         };
         let mut run = Run::made(yard(&[]), Some(folder.path()), true, held, |game| if loading { game.with_loading() } else { game });
         run.app.world_mut().resource_mut::<SaveConfig>().background = false;

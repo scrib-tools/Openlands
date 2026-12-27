@@ -7,23 +7,23 @@
 //! targets densely, 48 bytes per vertex of the *whole mesh* per target, and
 //! loops over every target per vertex in every pass, and UE's mesh merge
 //! drops morphs for the same reason. So:
-//! - [`MorphKind::Shape`](sf_model::MorphKind::Shape) targets (per-character sliders that never animate)
+//! - [`MorphKind::Shape`](ol_model::MorphKind::Shape) targets (per-character sliders that never animate)
 //!   are baked into the vertices here, at the recipe's [`ShapeWeights`]
 //!   (else their default weight), as UE Mutable and `FaceGen` bake them;
-//! - a submesh that still carries [`MorphKind::Expression`](sf_model::MorphKind::Expression) targets (blink,
+//! - a submesh that still carries [`MorphKind::Expression`](ol_model::MorphKind::Expression) targets (blink,
 //!   mouth) is never merged: it becomes its own mesh with only its own
 //!   targets, on the same palette (one extra draw and palette copy);
 //! - everything else merges per material (and [`AssemblyPart::group`]) and
 //!   carries no morph data.
 //!
-//! `sf_character_bevy` turns the result into `Mesh` assets and one
+//! `ol_character_bevy` turns the result into `Mesh` assets and one
 //! `SkinnedMesh` entity per mesh, sharing the joint entities.
 
 use std::collections::HashMap;
 use std::ops::Range;
 
 use serde::{Deserialize, Serialize};
-use sf_model::{CookedJoint, CookedSkinned, DecodedSubmesh, FormatError, Material, MorphDelta, MorphTargetInfo, SkinVertex, Vertex};
+use ol_model::{CookedJoint, CookedSkinned, DecodedSubmesh, FormatError, Material, MorphDelta, MorphTargetInfo, SkinVertex, Vertex};
 
 use crate::records::BodyPart;
 
@@ -34,7 +34,7 @@ pub const BEVY_MORPH_BYTES: usize = 48;
 /// palette copy per skinned mesh entity).
 pub const BEVY_JOINT_BYTES: usize = 64;
 
-/// Per-character weights of [`MorphKind::Shape`](sf_model::MorphKind::Shape) targets, by target name
+/// Per-character weights of [`MorphKind::Shape`](ol_model::MorphKind::Shape) targets, by target name
 /// (face or body sliders). A shape target not named here is baked at its
 /// default weight. Part of the merged-mesh cache key ([`Self::key`]).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -108,7 +108,7 @@ pub struct AssemblyPart<'a> {
     pub decoded: Option<&'a DecodedPart>,
     /// Merge group: parts merge per material only within one group, so a
     /// caller that draws groups apart (first-person roles,
-    /// `sf_character_bevy::RoleLayers`) gets one mesh per (material, group).
+    /// `ol_character_bevy::RoleLayers`) gets one mesh per (material, group).
     /// 0 for all parts merges per material.
     pub group: u8,
 }

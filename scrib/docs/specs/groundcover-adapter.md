@@ -1,7 +1,7 @@
 # Groundcover adapter (Morrowind)
 
-Status: **spec (G0, 2026-11-22)**, nothing built. Framework spec: `../../../superfargoth/docs/specs/groundcover.md`.
-Research: `../../../superfargoth/docs/research/groundcover-2026-11-22.md`.
+Status: **spec (G0, 2026-11-22)**, nothing built. Framework spec: `../../../openlands/docs/specs/groundcover.md`.
+Research: `../../../openlands/docs/research/groundcover-2026-11-22.md`.
 
 ## What Morrowind gives us
 
@@ -39,5 +39,5 @@ Bitter Coast south of Seyda Neen, 10:00.
 
 ## Units
 
-Morrowind units convert through the existing world scale (`sf_coords`); the framework sees metres only. OpenMW's
+Morrowind units convert through the existing world scale (`ol_coords`); the framework sees metres only. OpenMW's
 groundcover default distance (6144 units, ~88 m) is a reference point, not our value.

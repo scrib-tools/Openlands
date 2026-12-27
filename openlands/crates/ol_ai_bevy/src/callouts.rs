@@ -1,4 +1,4 @@
-//! Call-outs of a fight and a search (call-outs.md): feeds [`sf_ai::callout`] from awareness, hostility, blows and deaths, and sends
+//! Call-outs of a fight and a search (call-outs.md): feeds [`ol_ai::callout`] from awareness, hostility, blows and deaths, and sends
 //! a [`BarkCue`] for each that is due. Which there are is the host's list of `sf.ai.callout` records ([`AiCallouts`]).
 //!
 //! Off (`ai.callouts.enabled`), or with no record, nothing runs. Nobody speaks who is dead, asleep, dormant or running away; about a target only who is
@@ -8,14 +8,14 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
-use sf_ai::{CallOn, CalloutDef, PerceptTarget, Watch};
-use sf_combat_bevy::{Combatant, CombatantDied};
-use sf_controller_bevy::Dormant;
-use sf_ids::ActorKey;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::rules::DialogueTick;
-use sf_tunables::{AnyDef, Category, Def, FeatureSwitch, Lifetime, Net, Scope, Source, def};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_ai::{CallOn, CalloutDef, PerceptTarget, Watch};
+use ol_combat_bevy::{Combatant, CombatantDied};
+use ol_controller_bevy::Dormant;
+use ol_ids::ActorKey;
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::rules::DialogueTick;
+use ol_tunables::{AnyDef, Category, Def, FeatureSwitch, Lifetime, Net, Scope, Source, def};
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::barks::{BarkCue, cue};
 use crate::body::{AiBody, loco};
@@ -34,7 +34,7 @@ pub const ENABLED: Def<bool> = def!(bool "ai.callouts.enabled" = false)
 pub const CALLOUT_TUNABLES: &[&dyn AnyDef] = &[&ENABLED];
 
 /// The feature switch on [`ENABLED`].
-// spec: superfargoth/docs/specs/call-outs.md
+// spec: openlands/docs/specs/call-outs.md
 pub const CALLOUTS: FeatureSwitch = FeatureSwitch::new(&ENABLED).label("Shouts in fights and searches").category(Category::Characters).at(file!(), line!());
 
 /// The call-outs the host's records say, and the switch.
@@ -178,7 +178,7 @@ pub fn call_out(
         let key = actor.0;
         let foe = on_sight.map(|s| s.0).into_iter().chain(book.get(key).into_iter().flat_map(|h| h.iter().map(|h| h.target)));
         // Whom it knows best, else whom it was on about already.
-        let best = foe.map(|t| (meter.0.band(t), t)).max_by(|a, b| a.0.cmp(&b.0).then(b.1.cmp(&a.1))).filter(|(band, _)| *band != sf_ai::AwarenessBand::Unaware);
+        let best = foe.map(|t| (meter.0.band(t), t)).max_by(|a, b| a.0.cmp(&b.0).then(b.1.cmp(&a.1))).filter(|(band, _)| *band != ol_ai::AwarenessBand::Unaware);
         let target = best.map(|b| b.1).or_else(|| watches.get(&key).map(|w| w.0.target));
         let Some(target) = target.filter(|_| speaks(combatant, meter, flight)) else { continue };
         present.insert(key);

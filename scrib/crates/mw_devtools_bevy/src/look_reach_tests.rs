@@ -6,10 +6,10 @@
 use bevy_app::App;
 use bevy_post_process::bloom::Bloom;
 use bevy_render::view::{ColorGrading, Tonemapping};
-use sf_scenekit_bevy::sf_scenekit::{Kit, KitValue};
-use sf_scenekit_bevy::{ActiveKit, ScenekitPlugin, press};
-use sf_sky_bevy::ViewQualityCamera;
-use sf_tunables_bevy::{Tunables, TunablesAppExt, TunablesPlugin};
+use ol_scenekit_bevy::ol_scenekit::{Kit, KitValue};
+use ol_scenekit_bevy::{ActiveKit, ScenekitPlugin, press};
+use ol_sky_bevy::ViewQualityCamera;
+use ol_tunables_bevy::{Tunables, TunablesAppExt, TunablesPlugin};
 
 fn kit() -> Kit {
     Kit::parse(&mw_base::GAME.text("levels/sky-light.kit.ron")).expect("the sky light kit parses")
@@ -57,8 +57,8 @@ fn every_row_binds_a_catalog_tunable_and_the_keys_are_the_briefs() {
 fn the_look_rows_change_the_view() {
     let mut app = App::new();
     app.add_plugins((TunablesPlugin, bevy_time::TimePlugin)).init_resource::<bevy_input::ButtonInput<bevy_input::keyboard::KeyCode>>();
-    app.register_tunables(sf_surface_bevy::TUNABLES);
-    app.register_tunables(sf_sky_bevy::sf_sky::exposure::TUNABLES);
+    app.register_tunables(ol_surface_bevy::TUNABLES);
+    app.register_tunables(ol_sky_bevy::ol_sky::exposure::TUNABLES);
     app.add_plugins((mw_environment_bevy::quality_tunables::BloomPlugin, mw_environment_bevy::look::LookPlugin));
     app.insert_resource(ActiveKit { scene: "balmora-sky-light".into(), kit: kit() });
     app.add_plugins(ScenekitPlugin);
@@ -111,7 +111,7 @@ fn the_emitter_scenes_carry_the_kit_and_start_classic() {
 }
 
 fn start_on_classic(app: &mut App) {
-    app.world_mut().write_message(sf_tunables_bevy::SetTunable::new("render.emitters", "classic", sf_tunables_bevy::SetBy::Console));
+    app.world_mut().write_message(ol_tunables_bevy::SetTunable::new("render.emitters", "classic", ol_tunables_bevy::SetBy::Console));
     app.update();
     app.update();
 }
@@ -154,7 +154,7 @@ fn the_emitter_switch_changes_a_glow_material() {
     // already exist then (owner run 2026-12-14: "kit error: row glow-nits: no tunable").
     // The kit names its first unbound row; this app has no Look tunables (the game's catalog has), so after the fix
     // that is a Look row, never one of the Emitters section above it.
-    let toast = app.world().resource::<sf_scenekit_bevy::KitToast>().text.clone();
+    let toast = app.world().resource::<ol_scenekit_bevy::KitToast>().text.clone();
     assert!(!toast.contains("render.emitter."), "{toast}");
 
     // The classic arm first (the default is `classes`), so the press below shows the change.
@@ -249,7 +249,7 @@ fn the_emitter_switch_changes_a_glow_material() {
 /// the volume off (the owner's `sky.froxels.enabled off`).
 #[test]
 fn the_ghostfence_scene_forces_the_froxel_fog_on_over_a_saved_off() {
-    use sf_tunables_bevy::sf_tunables::{SetBy, Value};
+    use ol_tunables_bevy::ol_tunables::{SetBy, Value};
     let s = scene("ghostfence-far");
     for want in ["\"--set\", \"sky.froxels.enabled=true\"", "\"--set\", \"render.emitters=classes\"", "\"GF-4\""] {
         assert!(s.contains(want), "ghostfence-far lacks {want}");

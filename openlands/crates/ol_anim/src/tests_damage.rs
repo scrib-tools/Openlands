@@ -1,6 +1,6 @@
-//! Broken animation files (`sf_damage`): an error with the file's name, whatever is wrong with them.
+//! Broken animation files (`ol_damage`): an error with the file's name, whatever is wrong with them.
 
-use sf_damage::Broken;
+use ol_damage::Broken;
 
 use crate::{AnimImporter, BvhAnimImporter, GltfAnimImporter};
 
@@ -29,9 +29,9 @@ fn read(importer: &dyn AnimImporter, path: &str, bytes: &[u8]) -> Result<(), Str
 fn run(cases: u64, seed: u64) {
     let broken = |name| Broken::new(name).seed(seed).cases(cases);
     let clips = |bytes: &[u8]| read(&GltfAnimImporter, "clips/x.glb", bytes);
-    broken("sf_anim: glb").bytes(&glb(JSON.as_bytes()), clips);
-    broken("sf_anim: glTF text").text(JSON, |json| clips(&glb(json)));
-    broken("sf_anim: bvh").text(BVH, |b| read(&BvhAnimImporter::default(), "clips/x.bvh", b));
+    broken("ol_anim: glb").bytes(&glb(JSON.as_bytes()), clips);
+    broken("ol_anim: glTF text").text(JSON, |json| clips(&glb(json)));
+    broken("ol_anim: bvh").text(BVH, |b| read(&BvhAnimImporter::default(), "clips/x.bvh", b));
 }
 
 #[test]

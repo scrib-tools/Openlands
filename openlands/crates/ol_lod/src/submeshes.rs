@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use sf_model::{CookedSubmesh, FormatError, Tangent, Vertex};
+use ol_model::{CookedSubmesh, FormatError, Tangent, Vertex};
 
 /// What one node keeps decoded at most: about 500,000 vertices. More decodes once per placement.
 // tunables: const (a memory bound of the build tool; a smaller one only costs second decodes)

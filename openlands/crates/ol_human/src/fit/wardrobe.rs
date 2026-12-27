@@ -51,7 +51,7 @@ pub enum WardrobeError {
 }
 
 impl Wardrobe {
-    /// In the VFS and in [`sf_base::FRAMEWORK`].
+    /// In the VFS and in [`ol_base::FRAMEWORK`].
     pub const PATH: &str = "framework/human/wardrobe.ron";
 
     pub fn parse(text: &str) -> Result<Self, WardrobeError> {
@@ -76,7 +76,7 @@ impl Wardrobe {
 
     /// The framework's own file from disk. A game reads [`Self::PATH`] through its VFS.
     pub fn framework() -> Result<Self, WardrobeError> {
-        Self::parse(&sf_base::FRAMEWORK.read(Self::PATH)?)
+        Self::parse(&ol_base::FRAMEWORK.read(Self::PATH)?)
     }
 
     /// The garments called `name` for this model, made. None: there is no such row.

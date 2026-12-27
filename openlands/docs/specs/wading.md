@@ -22,11 +22,11 @@ Code opened on 2026-12-25. Pages of makers (Unreal's on Still Wakes the Deep, Ir
 | Put elsewhere | over 40 m/s: nothing | as Crest; keep |
 
 ## Reuse check
-Bevy has no wading, and no crate for it was looked for beyond what the engine has: effects (`sf_fx`), the water's height, drawn feet. All four sources are read for behaviour; nothing is ported.
+Bevy has no wading, and no crate for it was looked for beyond what the engine has: effects (`ol_fx`), the water's height, drawn feet. All four sources are read for behaviour; nothing is ported.
 TIDAL 07, the method the old row names, has no licence and was not opened.
 
 ## Owner
-Row WH-1 (`bevyrrowind/docs/archive/ROADMAP-to-2026-12-21.md`:164): "droplets on entry, push-through and exit, then draining; strength from the limb's own speed, never the wave's".
+Row WH-1 (`scrib/docs/archive/ROADMAP-to-2026-12-21.md`:164): "droplets on entry, push-through and exit, then draining; strength from the limb's own speed, never the wave's".
 Page: `docs/reviews/sheet-wading-2026-12-25.html`. Answer, 2026-12-25 (`OWNER-1800.md` 24 on `claude/orders`): "B (rings when slow, water thrown when fast) PLUS the spray of C; a fast river foams
 round standing legs: yes."
 

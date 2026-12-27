@@ -48,11 +48,11 @@ use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time};
 use glam::{Vec2, Vec3};
-use sf_interaction::{
+use ol_interaction::{
     BURNING, CHARRED, DAMAGE_FIRE, Fire, FireBody, FireEnv, FireEvent, FireOutput, RuleOutput, TagId, Tick, Ttl,
     UserKey, WET, fire_region, from_fire, step_fire,
 };
-use sf_world::PlacementId;
+use ol_world::PlacementId;
 
 use crate::{
     ChangeInbox, ChangeOwners, Destructibles, FireSystems, GameplayLight, GameplayLights, IndexChange,
@@ -74,7 +74,7 @@ pub struct FireWeather {
     pub indoors: bool,
 }
 
-/// Surface wetness at a point (`sf_surface`'s wet channel); unset = dry.
+/// Surface wetness at a point (`ol_surface`'s wet channel); unset = dry.
 #[derive(Resource, Clone, Default)]
 pub struct FireWetness(pub Option<Arc<SampleAt>>);
 

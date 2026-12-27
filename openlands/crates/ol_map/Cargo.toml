@@ -1,10 +1,10 @@
 [package]
-name = "sf_map"
+name = "ol_map"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Bevy-free world map core for superfargoth: layers, places and kinds as records, fog reveal grids, discovery, pins, the map view-model and the `sf/map` save section"
+description = "Bevy-free world map core for openlands: layers, places and kinds as records, fog reveal grids, discovery, pins, the map view-model and the `sf/map` save section"
 
 # map.md "Data model". Bevy-free and in hakari `final-excludes`: builds cold in seconds.
 [lib]
@@ -14,9 +14,9 @@ doctest = false
 fixedbitset.workspace = true
 glam = { workspace = true, features = ["serde"] }
 serde.workspace = true
-sf_ids.workspace = true
-sf_records.workspace = true
-sf_tunables.workspace = true
+ol_ids.workspace = true
+ol_records.workspace = true
+ol_tunables.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]

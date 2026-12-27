@@ -9,14 +9,14 @@ use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
 use bevy_transform::components::Transform;
-use sf_action::{ActionClass, ActionState, CharacterId, CharacterParams, RuleKey};
-use sf_action_bevy::ActionCharacter;
-use sf_coords::WorldTransform;
-use sf_physics::{BodyDesc, BodyKind, HolderLimits, Layer, ShapeRef};
-use sf_physics_bevy::{CarryFeedback, CarryInput, CarryOutcome, Holder, Physics, PhysicsBody, PhysicsPlugin};
-use sf_world::WorldspaceId;
-use sf_world_bevy::big_space::prelude::CellCoord;
-use sf_world_bevy::{ActiveWorldspace, from_grid};
+use ol_action::{ActionClass, ActionState, CharacterId, CharacterParams, RuleKey};
+use ol_action_bevy::ActionCharacter;
+use ol_coords::WorldTransform;
+use ol_physics::{BodyDesc, BodyKind, HolderLimits, Layer, ShapeRef};
+use ol_physics_bevy::{CarryFeedback, CarryInput, CarryOutcome, Holder, Physics, PhysicsBody, PhysicsPlugin};
+use ol_world::WorldspaceId;
+use ol_world_bevy::big_space::prelude::CellCoord;
+use ol_world_bevy::{ActiveWorldspace, from_grid};
 
 use super::carry_commands;
 
@@ -96,8 +96,8 @@ fn guard_puts_down_and_heavy_does_nothing_while_carrying() {
 /// command (the moves never start) and scales every mode profile's speed; letting go restores them.
 #[test]
 fn a_carry_class_gates_sprint_roll_and_speed_until_put_down() {
-    use sf_interaction_bevy::HeldProp;
-    use sf_interaction_bevy::sf_interaction::object_use::CarryGates;
+    use ol_interaction_bevy::HeldProp;
+    use ol_interaction_bevy::ol_interaction::object_use::CarryGates;
 
     let (mut app, body) = holding();
     let base = app.world().get::<ActionCharacter>(body).unwrap().params;
@@ -126,8 +126,8 @@ fn a_carry_class_gates_sprint_roll_and_speed_until_put_down() {
 /// gives the pace back.
 #[test]
 fn a_drag_slows_the_body_by_weight_and_class() {
-    use sf_interaction_bevy::HeldProp;
-    use sf_interaction_bevy::sf_interaction::object_use::CarryGates;
+    use ol_interaction_bevy::HeldProp;
+    use ol_interaction_bevy::ol_interaction::object_use::CarryGates;
 
     let (mut app, body) = holding();
     let base = app.world().get::<ActionCharacter>(body).unwrap().params.normal;

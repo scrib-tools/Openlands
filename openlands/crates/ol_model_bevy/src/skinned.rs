@@ -9,7 +9,7 @@ use bevy_math::{Mat4, Vec3};
 use bevy_mesh::morph::{MAX_MORPH_WEIGHTS, MorphAttributes};
 use bevy_mesh::skinning::SkinnedMeshInverseBindposes;
 use bevy_mesh::{Indices, Mesh, PrimitiveTopology};
-use sf_model::{CookedPart, CookedSkinned, DecodedSubmesh, MorphTargetInfo};
+use ol_model::{CookedPart, CookedSkinned, DecodedSubmesh, MorphTargetInfo};
 
 use crate::loader::{SfMeshLoadError, compression_args};
 

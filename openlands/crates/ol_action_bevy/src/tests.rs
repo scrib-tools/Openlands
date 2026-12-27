@@ -7,9 +7,9 @@ use bevy_ecs::prelude::*;
 use bevy_math::{Vec2, Vec3};
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
 use bevy_transform::components::Transform;
-use sf_action::{ActionClass, ActionState, BASE_RULES, CharacterId, CharacterParams, Command, RuleKey, RuleSet, SlotInfo, SlotTable, Tick};
-use sf_controller::{GroundHit, GroundProbe, HeightSurface, Locomotion, MoverParams, ProbeQuery, TerrainProbe};
-use sf_coords::WorldPos;
+use ol_action::{ActionClass, ActionState, BASE_RULES, CharacterId, CharacterParams, Command, RuleKey, RuleSet, SlotInfo, SlotTable, Tick};
+use ol_controller::{GroundHit, GroundProbe, HeightSurface, Locomotion, MoverParams, ProbeQuery, TerrainProbe};
+use ol_coords::WorldPos;
 
 use crate::*;
 
@@ -50,7 +50,7 @@ fn rules() -> ActionRules {
 
 fn app(fps: u32) -> App {
     let mut app = App::new();
-    app.add_plugins((TimePlugin, SfActionPlugin::<Flat>::default()))
+    app.add_plugins((TimePlugin, OlActionPlugin::<Flat>::default()))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / f64::from(fps))))
         .insert_resource(Flat(TerrainProbe(Plane)))
         .insert_resource(rules());
@@ -403,20 +403,20 @@ fn a_held_dodge_sprint_key_sprints_and_a_tap_rolls() {
 /// A sit-down stand-in for the headless seat test: half a metre forward while turning round.
 struct SitDown;
 
-impl sf_action::RootPath for SitDown {
+impl ol_action::RootPath for SitDown {
     fn duration(&self) -> f32 {
         0.5
     }
 
-    fn root_at(&self, t: f32) -> sf_anim::RootPose {
+    fn root_at(&self, t: f32) -> ol_anim::RootPose {
         let u = (t / 0.5).clamp(0.0, 1.0);
-        sf_anim::RootPose::new(Vec3::new(0.0, 0.0, 0.5) * u, std::f32::consts::PI * u)
+        ol_anim::RootPose::new(Vec3::new(0.0, 0.0, 0.5) * u, std::f32::consts::PI * u)
     }
 }
 
 /// Every seat event the character sent, by tick.
 #[derive(Resource, Default)]
-struct SeatEvents(Vec<sf_action::ActionEvent>, Vec<RuleKey>);
+struct SeatEvents(Vec<ol_action::ActionEvent>, Vec<RuleKey>);
 
 fn write_idle(tick: Res<ActionTick>, mut characters: Query<&mut ActionCharacter>) {
     for mut c in &mut characters {
@@ -445,8 +445,8 @@ fn a_seat_aim_sits_with_no_press() {
         .with("interact.sit.loop", SlotInfo::looping())
         .with("interact.sit.exit", SlotInfo::once(0.5))
         .with_root("interact.sit.enter", std::sync::Arc::new(SitDown));
-    let mut b = sf_action::RuleSetBuilder::new();
-    b.add_ron(&sf_action::Origin::Framework, &BASE_RULES).add_ron(&sf_action::Origin::Framework, &sf_action::SEAT_RULES);
+    let mut b = ol_action::RuleSetBuilder::new();
+    b.add_ron(&ol_action::Origin::Framework, &BASE_RULES).add_ron(&ol_action::Origin::Framework, &ol_action::SEAT_RULES);
     let rules = ActionRules { rules: b.build().expect("base and seat rules"), slots: Box::new(slots) };
     let mut app = app(60);
     app.insert_resource(rules)
@@ -456,10 +456,10 @@ fn a_seat_aim_sits_with_no_press() {
     let e = spawn(&mut app);
     let pi = std::f32::consts::PI;
     let seat = SeatSense {
-        target: sf_action::TargetId(9),
+        target: ol_action::TargetId(9),
         slot: 2,
-        enter: sf_anim::RootPose::new(Vec3::new(0.0, 0.0, 0.5), pi),
-        exit: sf_anim::RootPose::new(Vec3::ZERO, pi),
+        enter: ol_anim::RootPose::new(Vec3::new(0.0, 0.0, 0.5), pi),
+        exit: ol_anim::RootPose::new(Vec3::ZERO, pi),
         blend_s: 0.0,
     };
     // The claim lands once the body stands on the ground (the shell's pipeline runs after a press).
@@ -487,7 +487,7 @@ fn a_seat_aim_sits_with_no_press() {
 /// `AN26c`: a slot table with only seat clip slots (no `interact.sit.*`); offers the same claimed
 /// slot as [`a_seat_aim_sits_with_no_press`] to a character with or without `aliases`, and returns
 /// its seat events, rules by tick and the output slots seen during the enter.
-fn sit_through_aliases(aliases: Option<ActionAliases>) -> (SeatEvents, Vec<Option<sf_action::SlotKey>>) {
+fn sit_through_aliases(aliases: Option<ActionAliases>) -> (SeatEvents, Vec<Option<ol_action::SlotKey>>) {
     let slots = SlotTable::new()
         .with("loco.move", SlotInfo::looping())
         .with("air.fall", SlotInfo::looping())
@@ -498,8 +498,8 @@ fn sit_through_aliases(aliases: Option<ActionAliases>) -> (SeatEvents, Vec<Optio
         .with("seat.chair.b48.loop", SlotInfo::looping())
         .with("seat.chair.b48.exit.front", SlotInfo::once(0.5))
         .with_root("seat.chair.b48.enter.front", std::sync::Arc::new(SitDown));
-    let mut b = sf_action::RuleSetBuilder::new();
-    b.add_ron(&sf_action::Origin::Framework, &BASE_RULES).add_ron(&sf_action::Origin::Framework, &sf_action::SEAT_RULES);
+    let mut b = ol_action::RuleSetBuilder::new();
+    b.add_ron(&ol_action::Origin::Framework, &BASE_RULES).add_ron(&ol_action::Origin::Framework, &ol_action::SEAT_RULES);
     let rules = ActionRules { rules: b.build().expect("base and seat rules"), slots: Box::new(slots) };
     let mut app = app(60);
     app.insert_resource(rules)
@@ -512,10 +512,10 @@ fn sit_through_aliases(aliases: Option<ActionAliases>) -> (SeatEvents, Vec<Optio
     }
     let pi = std::f32::consts::PI;
     let seat = SeatSense {
-        target: sf_action::TargetId(9),
+        target: ol_action::TargetId(9),
         slot: 2,
-        enter: sf_anim::RootPose::new(Vec3::new(0.0, 0.0, 0.5), pi),
-        exit: sf_anim::RootPose::new(Vec3::ZERO, pi),
+        enter: ol_anim::RootPose::new(Vec3::new(0.0, 0.0, 0.5), pi),
+        exit: ol_anim::RootPose::new(Vec3::ZERO, pi),
         blend_s: 0.0,
     };
     while app.world().resource::<SeatEvents>().1.len() < 10 {
@@ -548,7 +548,7 @@ fn seat_aliases_sit_on_clip_slots() {
         ("interact.sit.loop", "seat.chair.b48.loop"),
         ("interact.sit.exit", "seat.chair.b48.exit.front"),
     ] {
-        assert!(aliases.bind(sf_action::SlotKey::of(rule), sf_action::SlotKey::of(clip)));
+        assert!(aliases.bind(ol_action::SlotKey::of(rule), ol_action::SlotKey::of(clip)));
     }
     let (seen, enter_slots) = sit_through_aliases(Some(ActionAliases(aliases)));
     let (sit, enter) = (RuleKey::of("interact.sit.loop"), RuleKey::of("interact.sit.enter"));
@@ -557,10 +557,10 @@ fn seat_aliases_sit_on_clip_slots() {
     assert!(loop_at <= 10 + 40, "sat after {loop_at} ticks");
     let entered: Vec<_> = seen.0.iter().filter(|e| e.kind == EventKind::SeatEntered(2)).collect();
     assert_eq!(entered.len(), 1, "{:?}", seen.0);
-    assert_eq!(entered[0].target, Some(sf_action::TargetId(9)));
+    assert_eq!(entered[0].target, Some(ol_action::TargetId(9)));
     assert!(!seen.0.iter().any(|e| matches!(e.kind, EventKind::SeatRefused(_))), "{:?}", seen.0);
     assert!(!enter_slots.is_empty(), "no enter tick sampled");
-    assert!(enter_slots.iter().all(|&s| s == Some(sf_action::SlotKey::of("interact.sit.enter"))), "{enter_slots:?}");
+    assert!(enter_slots.iter().all(|&s| s == Some(ol_action::SlotKey::of("interact.sit.enter"))), "{enter_slots:?}");
 }
 
 /// `AN26c`: the same seat clip slots with no aliases: the enter has no root path, so the offer is

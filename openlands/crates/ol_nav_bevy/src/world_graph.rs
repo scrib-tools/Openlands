@@ -5,8 +5,8 @@
 //!   skipped)` once per rebuild; [`NavWorldGraphStats`] keeps that rebuild's counts and the exits
 //!   leaving each worldspace for `nav.links`.
 //! - The links come from any host resource through [`NavWorldGraphPlugin`]'s accessor, e.g.
-//!   `NavWorldGraphPlugin::new(|l: &DoorLinks| &l.0)` for `sf_world_bevy::DoorLinks`. No edge to
-//!   `sf_world_bevy`: it carries the render, PBR and UI stack, and this shell stays thin and shallow
+//!   `NavWorldGraphPlugin::new(|l: &DoorLinks| &l.0)` for `ol_world_bevy::DoorLinks`. No edge to
+//!   `ol_world_bevy`: it carries the render, PBR and UI stack, and this shell stays thin and shallow
 //!   (build-perf.md rules 2, 3 and 6); the accessor reads the host's resource in place, so there is
 //!   no copy and change detection is the source's own.
 //! - [`NavLinkRules`]: the adapter hook for each end's approach point and each link's flags (the
@@ -25,8 +25,8 @@ use std::marker::PhantomData;
 use bevy_app::{App, Plugin, Update};
 use bevy_ecs::prelude::*;
 use bevy_log::info;
-use sf_nav::{DoorState, LinkFlags, LinkSide, WorldGraph};
-use sf_world::{DoorLink, LinkEnd, LinkId, Location, WorldspaceId};
+use ol_nav::{DoorState, LinkFlags, LinkSide, WorldGraph};
+use ol_world::{DoorLink, LinkEnd, LinkId, Location, WorldspaceId};
 
 use crate::NavSystems;
 

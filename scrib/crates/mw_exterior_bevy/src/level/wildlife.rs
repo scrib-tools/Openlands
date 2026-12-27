@@ -1,13 +1,13 @@
-//! A level's wild animals: the file beside it (`levels/<name>.wildlife.toml`, `sf_wildlife::kinds`) over the level's own land and
+//! A level's wild animals: the file beside it (`levels/<name>.wildlife.toml`, `ol_wildlife::kinds`) over the level's own land and
 //! water. They are there while `wildlife.enabled` is on, and notice the player's body as a `person`. **Kit value** `wildlife-load`.
 
 use bevy::prelude::*;
 use mw_game_core::player::PlayerBody;
-use sf_level::Level;
-use sf_scenekit_bevy::KitAppExt;
-use sf_scenekit_bevy::sf_scenekit::KitValue;
-use sf_wildlife_bevy::{Noticed, Wildlife, WildlifeStats, level as animals};
-use sf_world::WorldspaceId;
+use ol_level::Level;
+use ol_scenekit_bevy::KitAppExt;
+use ol_scenekit_bevy::ol_scenekit::KitValue;
+use ol_wildlife_bevy::{Noticed, Wildlife, WildlifeStats, level as animals};
+use ol_world::WorldspaceId;
 
 /// What animals know the player as.
 const PERSON: &str = "person"; // content: code (the engine's word for a player's body; a wildlife file says who fears it)
@@ -20,7 +20,7 @@ fn of(level: &Level, worldspace: &WorldspaceId, day_ms: u64) -> Option<Result<Wi
 
 /// Adds the animals to a run of `level`; nothing for a level without the file.
 pub fn add(app: &mut App, level: &Level, worldspace: &WorldspaceId) {
-    let day_ms = app.world().get_resource::<sf_sky_bevy::SkyConfig>().map_or_else(|| animals::day_ms(24.0), sf_sky_bevy::SkyConfig::day_ms);
+    let day_ms = app.world().get_resource::<ol_sky_bevy::SkyConfig>().map_or_else(|| animals::day_ms(24.0), ol_sky_bevy::SkyConfig::day_ms);
     let wildlife = match of(level, worldspace, day_ms) {
         None => return,
         Some(Err(e)) => return error!("level: {e}"),

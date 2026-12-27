@@ -5,7 +5,7 @@
 use std::time::Instant;
 
 use mw_world::groundcover::GroundcoverData;
-use sf_groundcover::{
+use ol_groundcover::{
     GroundSample, GroundSampler, Groundcover, OverrideSet, Overrides, ScatterSettings, Scatterer, SpeciesIndex, TileKey,
 };
 

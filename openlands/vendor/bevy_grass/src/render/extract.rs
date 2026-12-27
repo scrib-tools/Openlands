@@ -18,7 +18,7 @@ use crate::api::{
 };
 use crate::clock::GrassClock;
 use crate::edit::{MaskPatches, PatchList};
-use crate::fields::{CHUNK_SIZE, FieldTables, GrassWorldOffset}; // superfargoth patch (own: world offset): `GrassWorldOffset`
+use crate::fields::{CHUNK_SIZE, FieldTables, GrassWorldOffset}; // openlands patch (own: world offset): `GrassWorldOffset`
 use crate::sun::GrassLightFrame;
 use crate::trample::{self, Stamp, Tracked};
 use crate::wind::GrassWindFrame;
@@ -26,7 +26,7 @@ use crate::wind::GrassWindFrame;
 /// What the main world handed over this frame.
 #[derive(Resource, Debug, Default)]
 pub(crate) struct ExtractedGrass {
-    // superfargoth patch (own: partial upload): masks and heightmaps dropped
+    // openlands patch (own: partial upload): masks and heightmaps dropped
     // once uploaded.
     /// The latest tables; once uploaded, without their masks and heightmaps
     /// (`prepare_shared`), which nothing here reads after that.
@@ -69,7 +69,7 @@ pub(crate) fn extract_grass(
     light: Extract<Res<GrassLightFrame>>,
     interactors: Extract<Query<Interactor>>,
     (settings, patches): (Extract<Res<GrassSettings>>, Extract<Res<MaskPatches>>),
-    world_offset: Extract<Option<Res<GrassWorldOffset>>>, // superfargoth patch (own: world offset)
+    world_offset: Extract<Option<Res<GrassWorldOffset>>>, // openlands patch (own: world offset)
 ) {
     extracted.settings = settings.sanitized();
     let rows = extracted.settings.blade_rows;
@@ -86,7 +86,7 @@ pub(crate) fn extract_grass(
     };
     // The renderer clamps the wind to non-negative values, as it does the
     // settings, so a custom source cannot make the blades misbehave.
-    // superfargoth patch (own: world offset): the uniform also carries the
+    // openlands patch (own: world offset): the uniform also carries the
     // world XZ of the render-space origin, for the gust and patch lookups.
     extracted.wind = WindUniform::with_world_offset(
         GrassWindFrame {

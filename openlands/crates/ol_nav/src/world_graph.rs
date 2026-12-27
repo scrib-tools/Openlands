@@ -23,8 +23,8 @@ use std::cmp::Ordering;
 use std::collections::{BTreeMap, BinaryHeap, HashMap};
 
 use serde::{Deserialize, Serialize};
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Tunables, Unit, def};
-use sf_world::{DoorLink, LinkEnd, LinkId, Location, WorldspaceId};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Tunables, Unit, def};
+use ol_world::{DoorLink, LinkEnd, LinkId, Location, WorldspaceId};
 
 /// `ai.nav.traverse.seamless_s`: [`TraverseTimes::seamless_s`]. Guess: open a hinged door, step
 /// through the gate, close it.

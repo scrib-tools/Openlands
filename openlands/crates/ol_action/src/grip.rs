@@ -2,7 +2,7 @@
 //! IK pulls them there over the move, fixed when the warp is planned ([`crate::WarpState::grip`]).
 //! The host feeds the targets and weights to its animation graph's hand IK.
 //!
-//! From the slot clip's baked hand contacts ([`sf_anim::RootPath::contacts`]): each hand holds
+//! From the slot clip's baked hand contacts ([`ol_anim::RootPath::contacts`]): each hand holds
 //! from its contact's start to its end (clip seconds, the warp progress). The target sits on the
 //! lip line at the hand's baked lateral offset (clamped to [`GRIP_LATERAL`]) along the edge,
 //! [`GRIP_INSET`] in from the face and [`GRIP_RISE`] above the top (the wrist joint over the
@@ -15,7 +15,7 @@
 
 use glam::{Quat, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_anim::{ContactKind, RootPath, Side, WarpPlan};
+use ol_anim::{ContactKind, RootPath, Side, WarpPlan};
 
 /// Lateral offset of a hand from the lip point along the edge, m (min, max).
 pub const GRIP_LATERAL: (f32, f32) = (0.18, 0.32);

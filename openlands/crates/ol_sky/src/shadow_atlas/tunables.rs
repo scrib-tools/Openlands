@@ -1,6 +1,6 @@
 //! Tunables (`shadow.lamp.atlas.*` and `shadow.lamp.contact_max`) and [`ShadowAtlasConfig`].
 
-use sf_tunables::{
+use ol_tunables::{
     AnyDef, Cost, Def, Effect, FeatureSwitch, Group, RegisterError, Source, Tunables, Unit, def,
 };
 
@@ -28,7 +28,7 @@ pub const ENABLED: Def<bool> = def!(bool "shadow.lamp.atlas.enabled" = true)
     ))
     .group(Group::Shadows);
 
-/// The feature switch on [`ENABLED`] (slice FS-2b; registered by `sf_sky_bevy`'s shadow atlas,
+/// The feature switch on [`ENABLED`] (slice FS-2b; registered by `ol_sky_bevy`'s shadow atlas,
 /// which binds the tunable). Off skips the atlas packing and its pass: lamp shadows fall back to
 /// the fixed cube-map arrays (they keep drawing).
 pub const ATLAS: FeatureSwitch = FeatureSwitch::new(&ENABLED)
@@ -209,7 +209,7 @@ pub const MERGE_PASSES: Def<bool> = def!(bool "shadow.lamp.atlas.merge_passes" =
 /// bias in meters (BG-79: the spawn near plane, 0.25 m, erased every caster that close). Also on
 /// under `shadow.lamp.bias.texel`. Off: the spawn near plane, fixture casting.
 pub const FIXTURE_OUT: Def<bool> = def!(bool "shadow.lamp.fixture_out" = false)
-    .help("Lamp's own model out of its own shadow, near plane shadow.lamp.near_m (off: the spawn near plane, 0.25 m in Bevyrrowind)")
+    .help("Lamp's own model out of its own shadow, near plane shadow.lamp.near_m (off: the spawn near plane, 0.25 m in Scrib)")
     .source(Source::Industry(
         "per-light caster exclusion: Godot Light3D shadow_caster_mask, HDRP custom shadow layers; near plane HDRP default 0.1 m, Bevy PointLight 0.1 m (bevy_light 0.20.1 point_light.rs:150-154)",
     ))

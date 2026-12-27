@@ -1,4 +1,4 @@
-//! Runs a [`TravelPlan`] in the world (travel.md "Instant travel"): the Bevy shell of `sf_travel`.
+//! Runs a [`TravelPlan`] in the world (travel.md "Instant travel"): the Bevy shell of `ol_travel`.
 //!
 //! One trip per player ([`ActiveTrips`]). A host starts it with [`TripStarter::start`], which refuses while that player
 //! travels or while any fade runs, asks the world's fade for the move, and reserves the trip. [`run_trips`] then walks the
@@ -23,10 +23,10 @@ use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
 use bevy_log::{info, warn};
 use bevy_math::{Quat, Vec3};
-use sf_ids::PlayerId;
-use sf_travel::{RideId, TravelEffect, TravelEvent, TravelEventKind, TravelPlan};
-use sf_world::Location;
-use sf_world_bevy::{FadeTransition, StartBlackout, StartTravel, StreamingSystems, TravelArrived};
+use ol_ids::PlayerId;
+use ol_travel::{RideId, TravelEffect, TravelEvent, TravelEventKind, TravelPlan};
+use ol_world::Location;
+use ol_world_bevy::{FadeTransition, StartBlackout, StartTravel, StreamingSystems, TravelArrived};
 
 #[cfg(test)]
 mod tests;
@@ -257,9 +257,9 @@ fn tell(out: &mut MessageWriter<TripMsg>, player: PlayerId, ride: RideId, effect
 }
 
 /// [`ActiveTrips`], [`TripMsg`] and [`run_trips`]. The world's streaming plugin brings the fade and its messages.
-pub struct SfTravelPlugin;
+pub struct OlTravelPlugin;
 
-impl Plugin for SfTravelPlugin {
+impl Plugin for OlTravelPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ActiveTrips>()
             .add_message::<TripMsg>()

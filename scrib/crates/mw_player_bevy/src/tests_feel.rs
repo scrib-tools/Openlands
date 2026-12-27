@@ -6,8 +6,8 @@
 use std::f32::consts::PI;
 
 use bevy_math::Vec3;
-use sf_action::CharacterParams;
-use sf_controller::{Gait, MotionState, MoverParams, SpringParams, forward, wrap_angle};
+use ol_action::CharacterParams;
+use ol_controller::{Gait, MotionState, MoverParams, SpringParams, forward, wrap_angle};
 
 use crate::feel;
 
@@ -15,7 +15,7 @@ const DT: f32 = 1.0 / 60.0;
 const RUN: f32 = 4.5;
 
 /// The stick's goal velocity toward `dir_yaw` at `gait` for a body facing `yaw`: before the
-/// feel change `sf_action` scaled it by the gait's direction table against the current
+/// feel change `ol_action` scaled it by the gait's direction table against the current
 /// facing (`legacy`), now it asks for the forward speed.
 fn goal(gait: Gait, dir_yaw: f32, yaw: f32, legacy: bool) -> Vec3 {
     let speeds = *CharacterParams::default().gaits.get(gait);

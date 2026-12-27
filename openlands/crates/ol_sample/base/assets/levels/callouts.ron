@@ -1,5 +1,5 @@
-// spec: superfargoth/docs/specs/call-outs.md
-// Two brutes in a yard and a wall to hide behind: `cargo run -p sf_sample callouts`. Walk up until they shout, run behind the wall and wait:
+// spec: openlands/docs/specs/call-outs.md
+// Two brutes in a yard and a wall to hide behind: `cargo run -p ol_sample callouts`. Walk up until they shout, run behind the wall and wait:
 // one says it lost you. Step out again: found. Strike one until it is badly hurt, and dead: the other says something. Without the shouts:
 // `ai.callouts.enabled` in records/tunables.ron, or as a switch in the game (Ctrl+F3).
 (

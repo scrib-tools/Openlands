@@ -1,5 +1,5 @@
 //! Static collision for `StaticProbe`: the Morrowind rules of the
-//! framework's `collision.cook` step (`superfargoth/docs/specs/locomotion.md`,
+//! framework's `collision.cook` step (`openlands/docs/specs/locomotion.md`,
 //! "Ground probes"; spec: `docs/specs/actors-adapter.md`, "Static collision").
 //!
 //! Per model, in this order (`OpenMW`'s `BulletNifLoader` semantics, ported
@@ -37,9 +37,9 @@ use std::time::Duration;
 use mw_nif::NodeKind;
 use mw_nif::anim::Target;
 use rayon::prelude::*;
-use sf_bake::{BakeError, Baker, Decoded, Manifest, PlanCx, ProductKey, ProductSource, RunCx, StepStats, Store};
-use sf_controller::steps::{COLLISION_COOK, COLLISION_SURFACE, CollisionCookStep, CollisionRules, CollisionSettings, RENDER_ORIGIN};
-use sf_controller::{CollisionBuilder, CollisionMesh, SurfaceNames, SurfaceSheet, texture_stem};
+use ol_bake::{BakeError, Baker, Decoded, Manifest, PlanCx, ProductKey, ProductSource, RunCx, StepStats, Store};
+use ol_controller::steps::{COLLISION_COOK, COLLISION_SURFACE, CollisionCookStep, CollisionRules, CollisionSettings, RENDER_ORIGIN};
+use ol_controller::{CollisionBuilder, CollisionMesh, SurfaceNames, SurfaceSheet, texture_stem};
 
 use crate::ModelUse;
 use crate::importer::dynamic_parts;

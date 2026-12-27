@@ -13,18 +13,18 @@ use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use glam::{DVec2, Vec3};
 use mw_actors::{CREATURE_KIND, NPC_KIND};
-use sf_action_bevy::ActionBody;
-use sf_character_bevy::Character;
-use sf_controller_bevy::{Locomotion, MoverParams};
-use sf_coords::WorldPos;
-use sf_effects_bevy::sf_effects::{EffectEntry, EffectOp, EffectTable, InstanceFlags, Range, RollSeed, SourceClass, SourceRef};
-use sf_effects_bevy::{EffectCommand, EffectTableRes, Effects, SfEffectsPlugin};
-use sf_records::RecordId;
-use sf_stats_bevy::sf_stats::{ActorKey, ApplyCtx, Cause, CauseKind, Inputs, Rebase, Role, Settle, Sheet, StatDef, StatIdx, StatKind, StatOp, StatOwner, StatTable, TestModel};
-use sf_stats_bevy::{SfStatsPlugin, StatRules, StatTableRes, Stats};
-use sf_tunables_bevy::{SetBy, Tunables, TunablesPlugin};
-use sf_water::{WaterBody, WaterKind, WaterShape, WaterWorld, WaveTerms, WorldspaceWater};
-use sf_world_bevy::ActiveWorldspace;
+use ol_action_bevy::ActionBody;
+use ol_character_bevy::Character;
+use ol_controller_bevy::{Locomotion, MoverParams};
+use ol_coords::WorldPos;
+use ol_effects_bevy::ol_effects::{EffectEntry, EffectOp, EffectTable, InstanceFlags, Range, RollSeed, SourceClass, SourceRef};
+use ol_effects_bevy::{EffectCommand, EffectTableRes, Effects, OlEffectsPlugin};
+use ol_records::RecordId;
+use ol_stats_bevy::ol_stats::{ActorKey, ApplyCtx, Cause, CauseKind, Inputs, Rebase, Role, Settle, Sheet, StatDef, StatIdx, StatKind, StatOp, StatOwner, StatTable, TestModel};
+use ol_stats_bevy::{OlStatsPlugin, StatRules, StatTableRes, Stats};
+use ol_tunables_bevy::{SetBy, Tunables, TunablesPlugin};
+use ol_water::{WaterBody, WaterKind, WaterShape, WaterWorld, WaveTerms, WorldspaceWater};
+use ol_world_bevy::ActiveWorldspace;
 
 use super::{Breath, BreathGmsts, BreathSettings, add};
 use crate::water::Water;
@@ -85,7 +85,7 @@ fn effect_table() -> EffectTable {
 fn app(gmsts: BreathGmsts) -> App {
     let frame = Duration::from_secs_f64(1.0 / HZ);
     let mut app = App::new();
-    app.add_plugins((TimePlugin, TunablesPlugin, SfStatsPlugin, SfEffectsPlugin))
+    app.add_plugins((TimePlugin, TunablesPlugin, OlStatsPlugin, OlEffectsPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(frame))
         .insert_resource(Time::<Fixed>::from_duration(frame))
         .insert_resource(StatTableRes(Arc::new(stat_table())))
@@ -107,7 +107,7 @@ fn sheet(app: &App, owner: StatOwner) -> Stats {
     let mut s = Sheet::new(table);
     let ctx = ApplyCtx { owner, cause: Cause { kind: CauseKind::Rules, source: None, tick: 0 }, inputs: &inputs };
     let ops = [StatOp::SetBase { stat: HEALTH, value: 100.0 }];
-    assert_eq!(sf_stats_bevy::sf_stats::apply(table, rules, &mut s, &ops, &ctx, &mut Vec::new()), 0);
+    assert_eq!(ol_stats_bevy::ol_stats::apply(table, rules, &mut s, &ops, &ctx, &mut Vec::new()), 0);
     s.settle(table, rules, &inputs, Settle::NewCharacter);
     Stats::new(owner, s, inputs)
 }
@@ -233,5 +233,5 @@ fn game_settings_land_on_the_content_layer() {
     }
     let mut none = app(BreathGmsts::default());
     none.update();
-    assert_eq!(none.world().resource::<BreathSettings>().params, sf_water::BreathParams::default());
+    assert_eq!(none.world().resource::<BreathSettings>().params, ol_water::BreathParams::default());
 }

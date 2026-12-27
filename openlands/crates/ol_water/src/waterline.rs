@@ -1,5 +1,5 @@
 //! The waterline across the lens, the CPU reference of the waterline grid (`water-underwater.md`
-//! "U4a: waterline in the post", slice U4a1). `sf_water_bevy`'s grid compute does the same per texel.
+//! "U4a: waterline in the post", slice U4a1). `ol_water_bevy`'s grid compute does the same per texel.
 //!
 //! When the near plane straddles the surface (`MediumState::Split`), each pixel needs to know which
 //! side it is on. A coarse grid over the near plane stores, per texel, the signed height of its
@@ -19,7 +19,7 @@
 //! "Canonical technique"); the grid's `s` is what HDRP's water line texture holds per column.
 
 use glam::{Vec2, Vec3};
-use sf_tunables::{Def, Group, Lifetime, Scope, Source, Unit, def};
+use ol_tunables::{Def, Group, Lifetime, Scope, Source, Unit, def};
 
 /// `water.waterline.grid`: texels across the waterline grid (its height follows the aspect).
 pub const WATERLINE_GRID: Def<u32> = def!("water.waterline.grid" = 64_u32)
@@ -144,7 +144,7 @@ pub const MARGIN_M: Def<f32> = def!(float "water.waterline.margin_m" = 0.1)
 
 /// The waterline tunables (the host registers and binds them with the grid pass, slice U4a3, the
 /// meniscus, U4c, the soft line, U4e, and the drive band, U4d).
-pub const TUNABLES: &[&dyn sf_tunables::AnyDef] =
+pub const TUNABLES: &[&dyn ol_tunables::AnyDef] =
     &[&WATERLINE_GRID, &WATERLINE_ITERATIONS, &MENISCUS_PX, &FILM_STRENGTH, &FILM_TINT, &REFRACT_PX, &REFRACT_BAND_PX, &SOFT_BAND, &SOFT_DARK, &SOFT_SKY, &CREST_HS, &MARGIN_M];
 
 /// What the picture does for one camera this frame (U4d "Drive"): the GPU's waterline test is the

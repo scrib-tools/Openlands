@@ -36,8 +36,8 @@
 //! content-only disposition.
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::PlayerId;
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::PlayerId;
 use tes3::esp::Faction;
 
 use mw_stats::MwGmst;

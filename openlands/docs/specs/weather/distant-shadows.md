@@ -49,7 +49,7 @@ color += (mix(s_csm, s_far, f) − s_csm) · sun          // = replace the sun's
 This is exact for the shadowing light, because Bevy's sun contribution there is `s_csm · sun`
 (cloud texture and atmosphere transmittance are inside `directional_light`). It costs a few ALU
 outside the band and one extra light evaluation inside it. It needs the `LightingInput` that
-`apply_pbr_lighting` builds internally: `sf_far_shadow.wesl` rebuilds it in ~25 lines mirroring Bevy
+`apply_pbr_lighting` builds internally: `ol_far_shadow.wesl` rebuilds it in ~25 lines mirroring Bevy
 0.20 (named scaffold `FAR_SHADOW_LIGHTING_INPUT`, re-checked on every Bevy upgrade). The removal path is
 an upstream Bevy hook (a directional-light "far shadow" texture or a cascade end fade; candidate
 contribution, like the Solari transmittance patch in sky-lighting.md).
@@ -64,17 +64,17 @@ takes the far term, and for those our materials move the lighting position just 
 view axis, so Bevy's cascade lookup returns 1.0 (directional lighting doesn't depend on the position;
 the material restores it before fog). Object shadows fade out instead of ending on a line at 504 m.
 Applies wherever a pixel past `0.85·s_max` can be: terrain, proxies, impostors (L0 objects end at 440 m).
-- Terrain (`sf_terrain_bevy/src/shaders/far_shadow.wesl`): per-pixel horizon march over the height
+- Terrain (`ol_terrain_bevy/src/shaders/far_shadow.wesl`): per-pixel horizon march over the height
   clipmap (14 steps to 5 km, stops above the highest resident height, skipped where `N·L ≤ 0`) out to
   700 m view distance, then the SHM (one fetch), dithered over 560-700 m.
-- SHM (`sf_terrain::shadow::far_shadow_map`, `sf_terrain_bevy::FarShadowMap`): CPU, on the async pool,
+- SHM (`ol_terrain::shadow::far_shadow_map`, `ol_terrain_bevy::FarShadowMap`): CPU, on the async pool,
   384² × 24 m (9.2 km) around the camera, `Rg16Float` (h_s − base, d_occ), from the resident heights
   resampled at 24 m; refreshed when the light turns 0.25°, the camera moves 1 km, or every 8 s. One
   level instead of the 2 planned: the near range is the march's. Unoccluded texels are floored to
   ground − 2 texels so bilinear filtering stays sane.
 - Proxies become `ProxyMaterial = ExtendedMaterial<StandardMaterial, FarShadowExt>` (`proxy.wesl`,
   forward); impostors bind the map too (`far_shadow_map.wesl`). The app copies `FarShadowMap` into
-  `sf_lod_bevy::FarShadowInput` (no crate dependency between the two).
+  `ol_lod_bevy::FarShadowInput` (no crate dependency between the two).
 - Cost (release, 1440p, AC, RTX 4060 Laptop, 2 × 12 s runs each, frame median; sunset 18:30):
   CSM 504 m / 2048² vs the old 600 m / 2048²: **−0.1 to −0.3 ms**; 4096² was +1.4 ms and is dropped.
   Far term (all materials): Red Mountain view ≈ **+0.0-0.4 ms**, north vista over the Foyada
@@ -96,7 +96,7 @@ Research: `docs/research/shadows/README.md` (fixes F1, F2). Rule 8: all Bevy 0.2
 
 - **Contact shadows (F1):** Bevy's `ContactShadows` on the exterior camera (screen-space march of the depth
   prepass toward the light, `bevy_pbr` `calculate_contact_shadow`) plus `contact_shadows_enabled` on the sun
-  (`sf_sky_bevy::SunShadow::contact_shadows`) and on the budgeted shadowed point lights only
+  (`ol_sky_bevy::SunShadow::contact_shadows`) and on the budgeted shadowed point lights only
   (`PointShadowBudget::contact_shadows`; never the fade twins: one march per lit pixel per light). Bevy multiplies
   it into the shadow-map term, so it only darkens, and only where the map says lit. Presets: Low off; Medium
   8 steps; High/Ultra 16 steps; length 0.5 m, thickness 0.1 m. The moon gets none (it has no shadow map and
@@ -118,7 +118,7 @@ Research: `docs/research/shadows/README.md` (fixes F1, F2). Rule 8: all Bevy 0.2
 Research: `docs/research/shadows/README.md` (F3, owner decision 2026-10-19: drop the 504 m rule). **Supersedes
 "Why `s_max` ≥ `d1 + w`"** and A1's range: the CSM no longer has to contain every L0 object.
 
-- **Splits:** `sf_sky_bevy::CascadeSplits`, the practical split (PSSM, GPU Gems 3 ch. 10): each bound is
+- **Splits:** `ol_sky_bevy::CascadeSplits`, the practical split (PSSM, GPU Gems 3 ch. 10): each bound is
   `λ·n·(f/n)^(i/N) + (1−λ)·(n + (f−n)·i/N)` with a 1 m split near (the 0.1 m camera near would give a 0.7 m first
   cascade). It builds a plain Bevy `CascadeShadowConfig` (`SkyRenderOptions::cascades` is now the built component),
   so Bevy 0.20 still does the rest: bounding-sphere fit per slice + snapping to whole texels (`bevy_light`
@@ -126,7 +126,7 @@ Research: `docs/research/shadows/README.md` (F3, owner decision 2026-10-19: drop
   blend between cascades. Rule 8: Bevy's builder can only do "first bound + geometric", so the split is ours (12 lines).
 - **Presets** (`exterior.rs` `Quality::sun_cascades`): Low 3 cascades to 200 m (λ 0.85); Medium/High/Ultra 4 to
   250 m (λ 0.9). Maps stay 2048² (4096² was +1.4 ms).
-- **Texels** (70° vertical FOV, 16:9, 2048²; `sf_sky_bevy` test `practical_split_cascades_and_texel_sizes`, Bevy's
+- **Texels** (70° vertical FOV, 16:9, 2048²; `ol_sky_bevy` test `practical_split_cascades_and_texel_sizes`, Bevy's
   sizing): High bounds 9.9 / 26.8 / 75.4 / 250 m, texels **1.4 / 3.8 / 10.5 / 35 cm**; A1 (10 / 36.9 / 136 / 504 m):
   1.4 / 5.2 / 19 / 70 cm. Cascade 3 is 2× sharper, cascades 1-2 1.4-1.8×; with the 0.8-texel normal bias the
   lift in the last cascade falls from 56 to 28 cm.
@@ -172,7 +172,7 @@ cascade 0, +1.4 ms measured 2026-10-19 for all) or a 4th cascade (the table's al
 
 **Step b (cached far static shadow map, shf3b-d, never on by default): deleted in shadow reset A2 (2026-10-21).**
 
-**Shared sun-view mechanism (intpanic 2026-10-19):** extra sun shadow views (now only the precipitation occlusion map) go through `sf_sky_bevy::sun_view` (`SunViewRequest`, `SunViewSource`, `add_sun_view::<S>`): extract the request, inject its casters as a light subview, spawn the view after `prepare_lights`. Invariant from `bevy_pbr` (`get_shadow_map_visible_entities` panics otherwise): a `LightEntity::Directional` view in `ViewLightEntities` needs the light's `RenderShadowMapVisibleEntities` with its subview key, which Bevy extracts only for a visible light with shadow maps on. The main-world request (PreUpdate) can be stale (the sky turns sun shadows off in Update, e.g. interiors), which panicked the render thread in interiors; `view_allowed` now gates the spawn and the request is dropped (unit test `view_needs_shadows_and_its_entry`).
+**Shared sun-view mechanism (intpanic 2026-10-19):** extra sun shadow views (now only the precipitation occlusion map) go through `ol_sky_bevy::sun_view` (`SunViewRequest`, `SunViewSource`, `add_sun_view::<S>`): extract the request, inject its casters as a light subview, spawn the view after `prepare_lights`. Invariant from `bevy_pbr` (`get_shadow_map_visible_entities` panics otherwise): a `LightEntity::Directional` view in `ViewLightEntities` needs the light's `RenderShadowMapVisibleEntities` with its subview key, which Bevy extracts only for a visible light with shadow maps on. The main-world request (PreUpdate) can be stale (the sky turns sun shadows off in Update, e.g. interiors), which panicked the render thread in interiors; `view_allowed` now gates the spawn and the request is dropped (unit test `view_needs_shadows_and_its_entry`).
 
 ## Near-term visual fixes (before M6)
 
@@ -180,7 +180,7 @@ cascade 0, +1.4 ms measured 2026-10-19 for all) or a 4th cascade (the table's al
 
 **Cause** (verified in source):
 1. `SkyRenderOptions::cascades` = 4 cascades, `first_cascade_far_bound` 12 m, `maximum_distance`
-   **300 m** (`sf_sky_bevy/src/lib.rs`).
+   **300 m** (`ol_sky_bevy/src/lib.rs`).
 2. Bevy 0.20 `fetch_directional_shadow`: when the fragment's view depth is past the last cascade's
    far bound it returns **1.0**, which is lit, with no fade (`bevy_pbr/src/render/shadows.wesl`).
    So everything past 300 m view depth is unshadowed, and the boundary is a hard line that moves with
@@ -193,7 +193,7 @@ cascade 0, +1.4 ms measured 2026-10-19 for all) or a 4th cascade (the table's al
 
 **Fix, in order** (each step verified by screenshots before the next one starts):
 
-- **A1. Retune the CSM** (config only). This is in `sf_sky_bevy`, owned by the dlss session, so
+- **A1. Retune the CSM** (config only). This is in `ol_sky_bevy`, owned by the dlss session, so
   coordinate or apply the change after it finishes. `maximum_distance = d1·1.1 + margin` (default
   500 m), derived in the app from `FarFieldSettings` so the two can't drift, `first_cascade_far_bound`
   10 m, `overlap_proportion` 0.2, `DirectionalLightShadowMap` 4096 on high and 2048 on low. Keep
@@ -202,9 +202,9 @@ cascade 0, +1.4 ms measured 2026-10-19 for all) or a 4th cascade (the table's al
   Verify: `perf suite` balmora 1440p, A/B on the shadow pass GPU time (expect +0.3-0.8 ms). A
   screenshot sequence flying from 700 m to 100 m at a Balmora building: shadow present at every
   distance below 440 m. `balmora_a` re-shot.
-- **A2. Shadow-height map** in `sf_atmos_bevy` (or first inside `sf_terrain_bevy`, moved later),
+- **A2. Shadow-height map** in `ol_atmos_bevy` (or first inside `ol_terrain_bevy`, moved later),
   computed from the height clipmap (above). It needs only the terrain clipmap and the sun direction.
-  Verify: CPU test against `sf_atmos`'s reference march on a synthetic ridge, and a GPU readback test.
+  Verify: CPU test against `ol_atmos`'s reference march on a synthetic ridge, and a GPU readback test.
 - **A3. Far-shadow correction** in the terrain material first (it already calls
   `apply_pbr_lighting`), then impostors, then proxies (proxies become an `ExtendedMaterial`, which
   far-field.md's phase-2 far textures need anyway).
@@ -226,11 +226,11 @@ cascade 0, +1.4 ms measured 2026-10-19 for all) or a 4th cascade (the table's al
    (the energy field's material is animated). The pylons and plain fence pieces (`ex_gg_pylon_*`,
    `ex_gg_fence_0*`) are cooked. 736 of 6,619 models are skipped this way (bake-adapter.md), covering
    ~6% of placements; the viewer's "112 uncooked" counts placements spawned through that path so far.
-2. `lod.policy`/`lod.l1` read `mesh.cook` and drop `Skipped` models (`sf_lod/src/bake.rs`:
+2. `lod.policy`/`lod.l1` read `mesh.cook` and drop `Skipped` models (`ol_lod/src/bake.rs`:
    `Cooked::Skipped { .. } => Ok(None)`). So uncooked models have **no far-field representation**.
 3. With a far field, every placement spawns at R1 (520-648 m) and none in R2. So an uncooked object
    exists only while its cell is in R1.
-4. The runtime NIF spawner (`bevyrrowind/crates/mw_exterior_bevy/src/exterior.rs`, `NifSpawner`, also `LightSpawner` for
+4. The runtime NIF spawner (`scrib/crates/mw_exterior_bevy/src/exterior.rs`, `NifSpawner`, also `LightSpawner` for
    every light placement) **ignores `SpawnCx::max_distance` and `end_band`**: no `VisibilityRange`, so
    no dither-in. And the NIF loads through the `AssetServer` only when spawned, so it appears some
    frames **after** its cell's group is revealed.
@@ -246,7 +246,7 @@ cascade 0, +1.4 ms measured 2026-10-19 for all) or a 4th cascade (the table's al
   the extra offset guarantees no node fades before the proxy is fully drawn (the lead-band invariant,
   far-field.md). Verify: `--far-tint` at 380-460 m from a lamp shows a clean handoff, and the dither
   appears on NIF meshes.
-- **B2. Rest-pose cook for far use** (`sf_model` + `mw_bake`): a new product `mesh.rest` for models
+- **B2. Rest-pose cook for far use** (`ol_model` + `mw_bake`): a new product `mesh.rest` for models
   `mesh.cook` skips **only** for animated nodes, particles, billboards or switches (never skinned). It
   is the model at t = 0: material/UV animation is irrelevant to geometry, transform keyframes at
   frame 0, switch → first child, billboards as static quads, particle systems dropped. `lod.policy`
@@ -255,7 +255,7 @@ cascade 0, +1.4 ms measured 2026-10-19 for all) or a 4th cascade (the table's al
   proxies support emissive/additive parts (open question 7). Its pylons and frame appear.
   Verify: the bake summary prints the rest-cooked count, `--far-tint` at Red Mountain shows the
   Ghostfence green (L1), and flying at it from 1.5 km shows no pop.
-- **B3. Preload uncooked models before reveal** (`sf_world_bevy`): a `PlacementSpawner::prepare(model)
+- **B3. Preload uncooked models before reveal** (`ol_world_bevy`): a `PlacementSpawner::prepare(model)
   -> Option<UntypedHandle>` hook that the assets stage calls and waits on, like cooked models. The
   group then reveals with its NIFs loaded. Verify: a fly-through toward Ghostgate shows no late
   appearance after the cell group reveals.
@@ -269,15 +269,15 @@ The Ghostfence's white energy field (the farfield-exterior session's "look bug")
 material issue in the NIF material mapping (additive/emissive blend), not part of the pop.
 
 **Status (nifpop session, 2026-10-12): B1-B3 built, B4 planned.**
-- **B1 built** as a framework component, not an `mw_assets` one: `sf_world_bevy::SubtreeRange { end, band }`
+- **B1 built** as a framework component, not an `mw_assets` one: `ol_world_bevy::SubtreeRange { end, band }`
   (`SubtreeRange::of(cx)`) on the scene root, and `apply_subtree_ranges` (PostUpdate, before
   `CalculateBounds`) gives every new `Mesh3d` below it `VisibilityRange` with the fade `[e, e + band]`,
   `e = end + |node origin − root origin|` (scaled). The app's `NifSpawner` and `LightSpawner` insert it.
   Unit test `subtree_ranges_reach_late_meshes`.
-- **B2 built**: `sf_model::cook_rest` + step `mesh.rest` (`MeshRestStep`, registered next to
+- **B2 built**: `ol_model::cook_rest` + step `mesh.rest` (`MeshRestStep`, registered next to
   `mesh.cook` in `mw_bake::model_baker`). It cooks with the `animated` flags ignored (rest transforms as
   imported; particle nodes carry no mesh, inactive switch children are hidden by the importer); skinned
-  stays `Skipped`. `sf_lod`'s `cooked()` reads `mesh.rest` only when `mesh.cook` is `Skipped`, so it is
+  stays `Skipped`. `ol_lod`'s `cooked()` reads `mesh.rest` only when `mesh.cook` is `Skipped`, so it is
   baked lazily for exterior far-eligible models only. Versions: `lod.policy` 3, `lod.impostor` 3,
   `lod.l1-3` 4. Bake: **21 models rest-cooked** (lamps and fires: `light_tikitorch00` 1,457 placements,
   `light_torch10`, `light_dae_brazier00`, candles, lanterns, `furn_mist256`, lava sparks; 4,037
@@ -304,7 +304,7 @@ material issue in the NIF material mapping (additive/emissive blend), not part o
   comes from the vertex color, while we multiply material alpha × vertex alpha; (b) NIF lighting is
   clamped to 1 (texture × min(1, emissive + ambient + diffuse)), Bevy's PBR lighting isn't; (c) the
   environment-map specular on large blended planes. Visual check GF-2 carries the A/B.
-- **B4 plan (split cook, M6/M7):** the importer already marks animated nodes per node. (1) `sf_model`
+- **B4 plan (split cook, M6/M7):** the importer already marks animated nodes per node. (1) `ol_model`
   cooks the static subset (nodes not animated and with no animated ancestor) into the normal LOD chain
   plus a *dynamic remainder* model (the animated subtrees with their parent chain) written as a second
   product, `mesh.dynamic`; `Cooked::Static` gains an optional `dynamic` reference. (2) Material UV/color
@@ -318,13 +318,13 @@ material issue in the NIF material mapping (additive/emissive blend), not part o
 #### B5 as planned (b5-spec, 2026-11-16; design only, not built)
 
 **Cause, in code.** Two independent gaps. (1) *Eligibility:* `Placement::far_eligible` accepts only classes
-`Static | Door | Light` (`sf_world/src/placement.rs:132-138`); the adapter gives every `ACTI` class `Custom(2)`
+`Static | Door | Light` (`ol_world/src/placement.rs:132-138`); the adapter gives every `ACTI` class `Custom(2)`
 (`mw_world/src/source.rs:27,54`), scripted or not, so no fence segment enters the far bake or ends its own chain at
 the handoff. (2) *L1 content:* `build_l1` skips every submesh whose material alpha is not `Opaque`
-(`sf_lod/src/build.rs:150-156`, "phase 1"); `ClusterBuilder` makes one opaque mesh with vertex-colour albedo
+(`ol_lod/src/build.rs:150-156`, "phase 1"); `ClusterBuilder` makes one opaque mesh with vertex-colour albedo
 (`cluster.rs:64-83`, `proxy_material()` `:224`); `ProxyMaterial` is `StandardMaterial` + far-shadow extension, one
-handle per level, applied to every node mesh (`sf_lod_bevy/src/materials.rs:97`, `runtime.rs:66,333`). Emissive and
-alpha are in the cooked `Material` (`sf_model/src/lib.rs:196-206`) but the far path drops both. The owner's guess
+handle per level, applied to every node mesh (`ol_lod_bevy/src/materials.rs:97`, `runtime.rs:66,333`). Emissive and
+alpha are in the cooked `Material` (`ol_model/src/lib.rs:196-206`) but the far path drops both. The owner's guess
 ("emissive has no far version") is half right: the whole blended class has none. `ImpostorMaterial` is
 `Mask` only (`materials.rs:148`); light sprites are separate point batches (`build.rs:123-133`).
 
@@ -340,13 +340,13 @@ geometry and keeps blend state per batch (guess). So the standard is "separate b
 class", not "bake into the opaque proxy".
 
 **Design (general, framework stays game-agnostic).**
-- **a. L1 keeps blended parts** (`sf_lod`): in `build_l1`, `AlphaMode::Blend` submeshes go to a second
+- **a. L1 keeps blended parts** (`ol_lod`): in `build_l1`, `AlphaMode::Blend` submeshes go to a second
   `ClusterBuilder` (the same simplify budget), per-vertex albedo * alpha from the existing `albedo` path, grouped by
   quantised emissive (one group in practice). `build_parent` carries the blended mesh through L2 and drops it at L3.
   The node mesh stays `Cooked::Static` with one more submesh whose `Material` is `{alpha: Blend, emissive, unlit
   false}` (the blob already stores materials; no format change, bump `lod.l1` and `lod.l2` versions). `Mask` parts stay
   out (needs far textures, open question).
-- **b. Blended proxy material** (`sf_lod_bevy`): `FarMaterials.blend[level]`, a `ProxyMaterial` twin with
+- **b. Blended proxy material** (`ol_lod_bevy`): `FarMaterials.blend[level]`, a `ProxyMaterial` twin with
   `AlphaMode::Blend`, depth write off, emissive from the submesh, no shadow cast, fog via `TranslucentFog`
   like `LightSpriteMaterial` (`runtime.rs:73`); `spawn_parts` picks it when the submesh material is `Blend`. Same
   `VisibilityRange` lead bands, so the invariant (no node fades before its proxy is drawn) holds.
@@ -374,8 +374,8 @@ emissive and vertex alpha 0.5, no opaque submesh; mixed model keeps both. (4) `b
 submesh at L2, drops it at L3. (5) fade weights of near and far ranges sum to 1 across the lead band (existing
 invariant test, extended with a blended case). Rendering is not asserted (no automated visual checks).
 
-**Slices.** **B5a** (`sf_lod` + `sf_lod_bevy`): a + b, tests 3-4, bake versions; verify with a synthetic model.
-**B5b** (`sf_world` + `mw_world` + `mw_bake`): c + d, tests 1, 2, 5, rebake, print fence count/triangles in the
+**Slices.** **B5a** (`ol_lod` + `ol_lod_bevy`): a + b, tests 3-4, bake versions; verify with a synthetic model.
+**B5b** (`ol_world` + `mw_world` + `mw_bake`): c + d, tests 1, 2, 5, rebake, print fence count/triangles in the
 bake summary; ledger line in `docs/ledger/statics.md`; update wiki `statics-and-lod.md`.
 
 **Owner check GF-1** (scene `ghostfence-far`, camera ~1.9 km SW, 120 m up, day and night, awaiting owner): the
@@ -389,8 +389,8 @@ the same wall; the look fix (near wall reads as opaque white) stays in GF-2 and 
 
 #### B5 as built (ghostfence-b5, 2026-11-19)
 
-- **B5a (`sf_lod`, `sf_lod_bevy`):** `ClusterBuilder::build_submesh` simplifies with 4-channel RGBA attribute weights; `build_l1` routes `AlphaMode::Blend` submeshes into per-`(quantised_emissive, double_sided)` blended builders (with alpha-weighted `TextureImage::average_blended` and texture-tinted emissive) packed alongside opaque submeshes in the node's `CookedModel`; `build_parent` carries blended submeshes through L2 and drops them at L3. `ModelSummary::of` counts `AlphaMode::Mask` only (not `Blend`), so tall blended walls merge instead of turning into impostors. Step versions: `lod.policy` 4, `lod.l1..l3` 5. Runtime: `FarNodeAsset::surfaces`, `BlendProxyMaterial` (`ExtendedMaterial<StandardMaterial, BlendProxyExt>`, `proxy_blend.wesl`: forward `AlphaMode::Blend`, `enable_shadows() -> false`, `NotShadowCaster`, `far_map_shadow` + `TranslucentFog` `FOG_BLEND`, shared per `(level, quantised_emissive, double_sided)` in `FarMaterials::blend`, synced by `update_materials` for F5 tint/fog and `update_far_shadow`). `FarFieldSettings::emissive_nits` / `emissive_exposure_weight` keep the framework game-agnostic (`mw_exterior_bevy` sets `mw_assets::emissive_nits()` and `1.0` to match near NIFs).
-- **B5b (`sf_world`, `mw_world`, `mw_bake`, `mw_boot_bevy`):** `PlacementFlags::FAR_PROXY` (`1 << 6`) opts custom classes into `Placement::far_eligible`. Real-data finding on `Morrowind.esm`: all 41 exterior `ex_gg_fence_s_01..04` segments carry `SCRI = GhostfenceScript` (loops the hum and calls `Disable` only when `C3_DestroyDagoth >= 20`; none appear in `script_tokens`). `mw_world::source::activator_far_proxy` therefore sets `FAR_PROXY` on non-`EditorMarker` `ACTI` placements not named in `script_tokens` whose `script` is empty or `GhostfenceScript` (keeping `Strong1/2/3` and all other scripted activators near-only; post-endgame far-fence hide is a known follow-up once main quest endgame runs).
+- **B5a (`ol_lod`, `ol_lod_bevy`):** `ClusterBuilder::build_submesh` simplifies with 4-channel RGBA attribute weights; `build_l1` routes `AlphaMode::Blend` submeshes into per-`(quantised_emissive, double_sided)` blended builders (with alpha-weighted `TextureImage::average_blended` and texture-tinted emissive) packed alongside opaque submeshes in the node's `CookedModel`; `build_parent` carries blended submeshes through L2 and drops them at L3. `ModelSummary::of` counts `AlphaMode::Mask` only (not `Blend`), so tall blended walls merge instead of turning into impostors. Step versions: `lod.policy` 4, `lod.l1..l3` 5. Runtime: `FarNodeAsset::surfaces`, `BlendProxyMaterial` (`ExtendedMaterial<StandardMaterial, BlendProxyExt>`, `proxy_blend.wesl`: forward `AlphaMode::Blend`, `enable_shadows() -> false`, `NotShadowCaster`, `far_map_shadow` + `TranslucentFog` `FOG_BLEND`, shared per `(level, quantised_emissive, double_sided)` in `FarMaterials::blend`, synced by `update_materials` for F5 tint/fog and `update_far_shadow`). `FarFieldSettings::emissive_nits` / `emissive_exposure_weight` keep the framework game-agnostic (`mw_exterior_bevy` sets `mw_assets::emissive_nits()` and `1.0` to match near NIFs).
+- **B5b (`ol_world`, `mw_world`, `mw_bake`, `mw_boot_bevy`):** `PlacementFlags::FAR_PROXY` (`1 << 6`) opts custom classes into `Placement::far_eligible`. Real-data finding on `Morrowind.esm`: all 41 exterior `ex_gg_fence_s_01..04` segments carry `SCRI = GhostfenceScript` (loops the hum and calls `Disable` only when `C3_DestroyDagoth >= 20`; none appear in `script_tokens`). `mw_world::source::activator_far_proxy` therefore sets `FAR_PROXY` on non-`EditorMarker` `ACTI` placements not named in `script_tokens` whose `script` is empty or `GhostfenceScript` (keeping `Strong1/2/3` and all other scripted activators near-only; post-endgame far-fence hide is a known follow-up once main quest endgame runs).
 - **Fix after owner run 1 (ghostfence-diag, 2026-11-19):** the first GF-1 run showed no far fence: the panels are back-to-back triangle pairs, and the proxy weld (normals dropped) turned each into a zero-volume shell meshopt erased at any budget; `cluster::fold_back_faces` drops the back face of each pair and the batch draws double-sided. The 1/100 emissive key rounded the texture-tinted glow (0.07 x 0.04 = 0.003) to 0; keys are now bfloat16 (`quantise_emissive`, bake and runtime). Particle-only `FAR_PROXY` activators (`ex_gg_particles_01`, policy `Drop`) ended at the 400 m handoff with nothing taking over (the owner's "objects in the sky"); L1 headers list `unrepresented` models (Drop, no cook, nothing drawable, or boundless) and streaming keeps those to their ring (`CellProxies::unrepresented`, UE HLOD: only represented actors hand off). Rebake: fence in all 31 fence cells, L1 663 / L2 25 blended nodes (24,507 / 6,214 tris), 26 unrepresented models.
 - **Bake numbers (2026-11-19):** 2,594 `FAR_PROXY` activators indexed (incl. all 41 `ex_gg_fence_s_01..04` via `mesh.rest`); blended far proxies in 489 L1 nodes (15,260 tris) and 22 L2 nodes (3,164 tris); far field bake 29.82 s, 0 failures. Owner check GF-1 awaiting owner.
 
@@ -398,8 +398,8 @@ the same wall; the look fix (near wall reads as opaque white) stays in GF-2 and 
 
 Bevy's atmosphere already fogs every opaque pixel with the aerial-view LUT. The shots look clear
 because the medium is a clean Earth sky and Vvardenfell views are ≤ 10 km.
-- **N1.** Drive `sf_sky::Weather::haze` (already wired: Mie density multiplier, medium rebuilt at
-  ≥ 0.02 change) from a temporary per-time-of-day curve in the app (`--haze`) until `sf_weather`
+- **N1.** Drive `ol_sky::Weather::haze` (already wired: Mie density multiplier, medium rebuilt at
+  ≥ 0.02 change) from a temporary per-time-of-day curve in the app (`--haze`) until `ol_weather`
   exists: 2-3 on clear days, 4-8 on Bitter Coast mornings. Verify: `summit_vivec` and `redmtn_view` at
   several values. The owner picks the default.
 - **N2.** Add an absorbing dust term to `AtmosphereModel` (a brown-grey Mie-like term with absorption,

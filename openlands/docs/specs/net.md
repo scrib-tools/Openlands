@@ -1,14 +1,14 @@
 # Co-op networking: host-authoritative 2-4 player co-op
 
-Status: **N1 and N2 built (2026-12-25): two copies of `sf_sample` (feature `net`, off by default) walk in one level**; tested headless, seen by nobody. Of N3 the shift of the
+Status: **N1 and N2 built (2026-12-25): two copies of `ol_sample` (feature `net`, off by default) walk in one level**; tested headless, seen by nobody. Of N3 the shift of the
 own body stands, the replay does not. "First build". The rest is spec only.
-Crates: `sf_net` (no Bevy), `sf_net_bevy` (sockets, session, systems). Steam transport: an opt-in feature in the game repo (N8).
+Crates: `ol_net` (no Bevy), `ol_net_bevy` (sockets, session, systems). Steam transport: an opt-in feature in the game repo (N8).
 Sources: the R12 co-op research (`../research/coop/README.md`, crate survey, prior art, "Owner
 decisions (2026-10-19)"), [action.md](action.md) "Co-op readiness" (R11b), [camera.md](camera.md),
 ARCHITECTURE.md §10.
 
 <!-- agent-summary -->
-> **Agent summary (2026-10-26).** Status: N1 and N2 built: `sf_net`, `sf_net_bevy`, `sf_sample --features net`; only people are shared. Timing: N1-N5 after the current phase, N6-N8 after M7 (ROADMAP "[p] Co-op N1-N8"); design-only until after Phase 3. Net-ready rules bind every spec.
+> **Agent summary (2026-10-26).** Status: N1 and N2 built: `ol_net`, `ol_net_bevy`, `ol_sample --features net`; only people are shared. Timing: N1-N5 after the current phase, N6-N8 after M7 (ROADMAP "[p] Co-op N1-N8"); design-only until after Phase 3. Net-ready rules bind every spec.
 > `renet` carries it ("Crate decision"). Decisions: 2-4 players, host-authoritative with client prediction, no lockstep; shared world, own characters; direct IP/LAN first, Steam later as opt-in ("Owner decisions", "Topology and transport", "Quest model").
 > Read next: "Net-ready rules" before writing any system spec; "Ownership per system" and "Replication model" for state; "Prediction" for own character; "Crate decision (N1 spike)"; "Open questions (owner)".
 <!-- /agent-summary -->
@@ -91,7 +91,7 @@ rate everywhere.
   address; LAN discovery by broadcast on the local subnet. A relay only if NAT blocks testers
   (N2 decides). **Steam** (lobbies, relay, invites) is N8, an opt-in feature of the game repo:
   the networking crates are MIT/Apache, the Steamworks SDK is proprietary, so it never enters
-  superfargoth.
+  openlands.
 - **Channels.** Unreliable for snapshots and commands (commands sent redundantly: each packet
   carries the last several unacknowledged ticks); reliable ordered for gameplay events, requests
   and replies; reliable for the join snapshot.
@@ -253,7 +253,7 @@ Industry comparison (FromSoft, Destiny/Warframe, Overwatch, Source): [archive](a
 **Reuse.** Bevy 0.20: nothing for hits. `lightyear` 0.31.0 (2026-10-21, Bevy 0.20): lag compensation only in
 `lightyear_avian3d` (`LagCompensationHistory`, `LagCompensationSpatialQuery` over Avian colliders), unusable with our
 Rapier-direct mover and baked-track hit shapes. `bevy_replicon` 0.45.8 (2026-11-24, Bevy 0.20): replication only, no
-rewind. So `HitClaim` and a pure `check_claim(history, claim, slacks) -> Result<(), Refusal>` in `sf_combat` are ours.
+rewind. So `HitClaim` and a pure `check_claim(history, claim, slacks) -> Result<(), Refusal>` in `ol_combat` are ours.
 
 **Tests (C7).** `check_claim` exact cases: on time accepts; late tick (`Late`), wrong move id or swing
 (`NotRunning`), row closed (`Window`), defender beyond the range slack (`Range`), bearing off (`Angle`), a second claim of
@@ -273,7 +273,7 @@ serde round trip of `HitClaim` and `ClaimRefused`.
 - **Physics regions.** One Rapier world with its own anchor and rebase per **cluster** of players:
   players whose R0 areas overlap (same worldspace, within about 1 km) share a region; clusters merge
   and split with hysteresis (merge under 1 km, split over 1.5 km). Each interior a player is in is
-  its own region. `sf_physics` already hides Rapier types and Rapier supports independent worlds;
+  its own region. `ol_physics` already hides Rapier types and Rapier supports independent worlds;
   a Rapier f64 build is the fallback if region handover proves worse (N5 measures both).
 - **Script-active region**: the union of each player's MWScript active cells (3×3 around each
   player's exterior cell, or each player's interior).
@@ -342,7 +342,7 @@ serde round trip of `HitClaim` and `ClaimRefused`.
 
 ## Saves
 
-- **Host world save** (`sf_save`, M7): placement overlay, entities, script state, quests, journal,
+- **Host world save** (`ol_save`, M7): placement overlay, entities, script state, quests, journal,
   topics, globals, clock, weather seed and overrides, NPC states, containers, and the **last known
   character state of every guest** (keyed by player key) for reconnects.
 - **Per-player character save**: the character state above plus position (worldspace + `WorldPos`)
@@ -383,13 +383,13 @@ answered [the page](../../../docs/reviews/sheet-together-2026-12-25.html): "reco
 
 ### As built
 
-**`sf_net`** (no Bevy): all rules, tested without sockets.
+**`ol_net`** (no Bevy): all rules, tested without sockets.
 - *Handshake* (`wire.rs`). `Hello { stage: Stage { build, content: [Module { name, version, hash }], level: { name, hash } }, name, key }`.
   `Stage::admit` answers with a `PlayerId` or `Refusal(Protocol | Build | Content(differences by name) | Level | Full | AlreadyHere | Garbled)`; the host makes a
   `Welcome { player, start, others }` of it. `encode_first` puts the protocol number in front in two plain bytes that never move, on both sides, so an
   old build still gets an answer. The transport's own `protocol_id` stays constant for the same reason.
 - *Channels.* Reliable ordered: hello, answer, `News` (came, left). Unreliable: commands (each packet repeats the newest ones), `Poses`.
-- *`HostFeed`*, around `sf_action::CommandFeed`: a queue, not a cursor. It starts when `net.host.reserve_ticks` wait and gives one command each host tick; an
+- *`HostFeed`*, around `ol_action::CommandFeed`: a queue, not a cursor. It starts when `net.host.reserve_ticks` wait and gives one command each host tick; an
   empty queue repeats the last and then presses nothing (the feed's rule), and fills to the reserve again. After a burst two commands become one, with the presses of
   both, first as many as were made up in the break, so that the way stays the same length; later only when the queue stays too long.
 - *`Pose`*: feet as drawn (`ActionBody::poses`, steps smoothed), yaw, velocity in all three axes (from the last two poses), on the ground, swimming, move key and its start
@@ -400,7 +400,7 @@ answered [the page](../../../docs/reviews/sheet-together-2026-12-25.html): "reco
 - *`OwnPath`*, for one's own body: feet by own tick. A pose with `ack` is compared with the path; a gap over `net.own.tolerance_m` that lasts
   `net.own.patience_ms` shifts body and path (`ActionBody::reconcile` lets the drawn body glide); without the patience every late packet would pull twice.
   **Shift, not replay:** a replay needs the step and the mover callable for one body (code-audit 1, "Can one character run N ticks in one frame?"); that is N3.
-- *Coming back.* The host keeps the last place of each player key; the same key gets it at the next `Welcome` (`sf_net_bevy`).
+- *Coming back.* The host keeps the last place of each player key; the same key gets it at the next `Welcome` (`ol_net_bevy`).
 - *From the wire.* `sound` leaves out commands no machine makes; a `WorldPos` outside the grid is a read error now (it was a panic: any guest could have ended the
   host's game).
 
@@ -409,13 +409,13 @@ answered [the page](../../../docs/reviews/sheet-together-2026-12-25.html): "reco
   longer than the 512-byte question and carries its number, so a host cannot be used to flood somebody and stray answers are not taken. The layout has a mark of its own: a game of another
   protocol is still listed, and its refusal says why. Asking, not announcing: the asker needs no fixed port, so two players on one computer both see the list.
 
-**`sf_net_bevy`** (built 2026-12-25; tested with two and three `App`s over 127.0.0.1): `host` / `join` / `leave` on the `World`, a `Session` (alone, hosting,
+**`ol_net_bevy`** (built 2026-12-25; tested with two and three `App`s over 127.0.0.1): `host` / `join` / `leave` on the `World`, a `Session` (alone, hosting,
 joining, joined), `Happened` for what a player should hear of. Every system has a run condition, so alone nothing runs.
 - Before the fixed loop, on `Time<Real>`: the transport and its messages; a guest's corrections. In `Last`: packets out. At `AppExit` and on drop: disconnect.
 - `ActionSystems::Command`, host: `HostFeed::take` into each guest's `ActionCharacter::command`. Guest, between `Command` and `Step`: its own command, tick `ActionTick`,
   with the newest repeats; not before the welcome has put its body down (`ActionBody::teleport`, by the plugin).
 - After `ActionSystems::Move`: host sends `Poses` at `net.send.poses_hz`; guest calls `OwnPath::walked` with the drawn feet. After `Interpolate`: `ViewClock` and `PoseTrack`.
-- Others block one's way on a guest through `OtherBodies`: added after the public set `ListOthers` (`sf_action_bevy`; `list_movers` is in it), taken out again after `Move`.
+- Others block one's way on a guest through `OtherBodies`: added after the public set `ListOthers` (`ol_action_bevy`; `list_movers` is in it), taken out again after `Move`.
 - Everybody else is an entity with `Person { player, name }`. On the host it has an `Arrival` (its place) and the game gives it `ActionCharacter` and `ActionBody` (no
   `PlayerInput`). On a guest it has `Shown` (the `Seen` a game picks its clip by), comes with its first pose, and the plugin moves its `Transform`, beside the own body. The
   game marks its own body `OwnBody`; another entity (a respawn) clears `OwnPath`.
@@ -425,7 +425,7 @@ joining, joined), `Happened` for what a player should hear of. Every system has 
   networks asks only in the one its system picks; a network that keeps its computers apart shows nothing, there one types the address.
 - IPv4 when hosting. Somebody whose program died hears `AlreadyHere` until the host's silence is over.
 
-**`sf_sample`**, feature `net` (not default; `src/net.rs`, `Together`): `--host [port]` (24650), `--join <address>[:port]`, `--name <name>`, level `together` unless another
+**`ol_sample`**, feature `net` (not default; `src/net.rs`, `Together`): `--host [port]` (24650), `--join <address>[:port]`, `--name <name>`, level `together` unless another
 is named (its spawns `start`, `start-2` .. are the places of newcomers). Hosting and joining begin with `AppPhase::InGame`: a loading screen longer than the line's silence
 would end the connection. A player's key is a random number in `players/` of the user folder, one per name: it finds the place again. `Stage`: the crate's version, each
 mod with a hash of its files in `records/`, `combat/`, `tactics/`, `animation/`, the level's text, all without `\r`; not seen: other code of the same version, `--set`.
@@ -433,7 +433,7 @@ A guest's body on the host has `fight::arm`'s fighter, so that sprinting tires i
 only (N4). No pause while in a session; a screen still takes the keys. A generated world cannot be played together yet. Others wear the `sample.body`
 records marked `others: true`, in turn and in a colour each (`bodies.rs`); their clips follow `ActionBody` on the host and `Shown` on a guest. Without such a body: a capsule.
 
-**Tunables** (`net.*`, all `Guess`, `sf_net/src/tunables.rs`): send rate, command repeats; view delay, run-on, snap distance, speed-up, settling; host reserve and shortening; own tolerance and patience; the line's silence.
+**Tunables** (`net.*`, all `Guess`, `ol_net/src/tunables.rs`): send rate, command repeats; view delay, run-on, snap distance, speed-up, settling; host reserve and shortening; own tolerance and patience; the line's silence.
 
 ### Industry comparison
 
@@ -454,14 +454,14 @@ for a time after (`crosshairdistance_time`); fades in a quarter of a second, als
 
 ### Names over heads
 
-Answer 3 A, built 2026-12-25 (`sf_ui_screens/src/name_tags.rs`): `NameTag { text, height }` on whoever has a name, `NameTagsPlugin<C>` for the camera with a `C`. The engine's part knows nothing
+Answer 3 A, built 2026-12-25 (`ol_ui_screens/src/name_tags.rs`): `NameTag { text, height }` on whoever has a name, `NameTagsPlugin<C>` for the camera with a `C`. The engine's part knows nothing
 of a session. Shown while the look passes within `ui.names.look_deg` of the body, anywhere from feet to head, and `ui.names.hold_s` longer; or while the body is further than `ui.names.far_m`.
 No upper distance: a friend is found again however far (decided by the agents after Veloren's group range, owner to confirm). Walls do not hide a name, as in all three games read. It fades over
 `ui.names.fade_s`, stands under every screen, and has a node only while it is seen. A sheet styles `.sf-name-tag`. Known gap: two names in one line of sight cover each other (Xonotic fades the further one).
 
 ### Reuse check
 
-Names: Bevy's `Camera::world_to_viewport` and UI text; the enemy bars' way of fading under a theme's colours (`sf_combat_bevy/src/bar_nodes.rs`). Ours already: `CommandFeed`, `ActionBody::reconcile`, `Carried`, `OtherBodies`. Taken: `renet`, `renet_netcode`. Written: the four types above;
+Names: Bevy's `Camera::world_to_viewport` and UI text; the enemy bars' way of fading under a theme's colours (`ol_combat_bevy/src/bar_nodes.rs`). Ours already: `CommandFeed`, `ActionBody::reconcile`, `Carried`, `OtherBodies`. Taken: `renet`, `renet_netcode`. Written: the four types above;
 no crate offers them without its whole stack (prior art, section 2). Netahoy has no licence: described, not copied.
 
 ### Not shared yet (N4 and later)
@@ -472,8 +472,8 @@ stops the clock for everyone on that machine; each run of the sample draws its c
 
 Moved to [history](archive/net-history.md#industry-comparison).
 
-**The menus (as built, 2026-12-25).** The main menu's "Join a game" and the pause menu's "Play together" are the engine's window of rows (`sf_ui_screens` `SheetScreen`, with a line to type into: `SheetField`);
-the sample fills them (`sf_sample/src/net/screens.rs`). A meeting is done once: "New game" later joins nobody. Refused or unanswered, the player is back at the window, which says why. A visit is refused by the save gate
+**The menus (as built, 2026-12-25).** The main menu's "Join a game" and the pause menu's "Play together" are the engine's window of rows (`ol_ui_screens` `SheetScreen`, with a line to type into: `SheetField`);
+the sample fills them (`ol_sample/src/net/screens.rs`). A meeting is done once: "New game" later joins nobody. Refused or unanswered, the player is back at the window, which says why. A visit is refused by the save gate
 until that game ends or a save of one's own is loaded: it would be the newest save, and "Continue" would lead into it. If the usual port is taken, any free one is opened; the list knows it.
 
 ## Milestone (co-op N slices)
@@ -484,7 +484,7 @@ Each slice is 1-2 steps, verified and committed before the next (R12 §4 outline
 |---|---|---|---|
 | **N0** | now | this spec and the audit; physics.md "Controller" on the fixed tick | audit committed; §10 entry |
 | **N1** | 2026-12-25 | crate spike (above) | crate picked |
-| N2 | after M6 | `sf_net`: host/join over UDP (direct IP, LAN discovery), handshake, `PlayerId`, remote players interpolated, net counters | 2 players walk Balmora together |
+| N2 | after M6 | `ol_net`: host/join over UDP (direct IP, LAN discovery), handshake, `PlayerId`, remote players interpolated, net counters | 2 players walk Balmora together |
 | N3 | after M6 | predicted locomotion, jump, swim; reconciliation; net debug overlay | no visible correction at 100 ms RTT |
 | N4 | after M6 | predicted actions (attacks, dodge, traversal with warps); attacker-claimed hits with host checks, projectile fast-forward (combat C7); host spawn ids | two players fight one NPC; mantles stay correct |
 | N5 | after M6 | multi-region host, physics regions, interest management, overlay per cell, props, carry and throw, ragdolls | players 5 km apart, host frame within budget |

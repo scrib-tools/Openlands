@@ -15,7 +15,7 @@
 //! No positions here: who is reached is the host's.
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordId};
+use ol_records::{RecordDb, RecordId};
 
 use crate::data::{MagicIssue, issue};
 use crate::def::Tag;

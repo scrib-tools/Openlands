@@ -1,5 +1,5 @@
 # Build settings shared by everyone working in this repo.
-# See superfargoth/docs/ARCHITECTURE.md "Build performance".
+# See openlands/docs/ARCHITECTURE.md "Build performance".
 
 # rust-lld ships with the MSVC toolchain and links several times faster
 # than link.exe (Bevy's fast-builds recommendation). Nothing to install.
@@ -9,7 +9,7 @@ rustdocflags = ["-Clinker=rust-lld.exe"]
 
 [alias]
 # Iterate with Bevy dynamically linked: `cargo dev view "Balmora, Guild of Mages"`
-dev = "run -p bevyrrowind --features dev --"
+dev = "run -p scrib --features dev --"
 
-# DLSS: the game builds without NVIDIA's SDK (superfargoth/vendor/dlss_wgpu facade). The SDK env for the
-# separately shipped plugin lives in superfargoth/plugins/sf_dlss/.cargo/config.toml.
+# DLSS: the game builds without NVIDIA's SDK (openlands/vendor/dlss_wgpu facade). The SDK env for the
+# separately shipped plugin lives in openlands/plugins/ol_dlss/.cargo/config.toml.

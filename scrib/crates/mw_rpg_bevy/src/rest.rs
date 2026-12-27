@@ -1,5 +1,5 @@
-//! Rest and wait, the game's host (`superfargoth/docs/specs/rest.md`): the rest key or a bed's Sleep opens
-//! `sf_ui_screens::rest_screen`, the framework's rule (`sf_rpg::rest`) decides refusals and Rest vs Wait, and a
+//! Rest and wait, the game's host (`openlands/docs/specs/rest.md`): the rest key or a bed's Sleep opens
+//! `ol_ui_screens::rest_screen`, the framework's rule (`ol_rpg::rest`) decides refusals and Rest vs Wait, and a
 //! chosen rest passes the hours behind a fade.
 //!
 //! - **Ask** ([`RestOpen`]): the pause menu's "Rest or wait" entry (`mw_exterior_bevy::pause_menu`, no dedicated
@@ -29,22 +29,22 @@ use bevy_log::info;
 use bevy_transform::components::GlobalTransform;
 use mw_game_core::player::{HOST_KEY, PlayerBody};
 use mw_walkers_bevy::physics::Dead;
-use sf_action_bevy::ActionBody;
-use sf_ai::PerceptTarget;
-use sf_ai_bevy::{AiActor, AiHostilities, AiTimeSkips};
-use sf_controller::MoverMode;
-use sf_interaction_bevy::RestRequested;
-use sf_rpg::rest::{RestConditions, RestKind, RestPlan, RestRefusal, rest_offer};
-use sf_sky_bevy::GameClock;
-use sf_sky_bevy::sf_ids::clock::{MS_PER_HOUR, MS_PER_MINUTE};
-use sf_stats_bevy::StatCommand;
-use sf_stats_bevy::sf_stats::{CauseKind, StatOp, StatOwner};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_ui::{FluentArgs, FluentValue, Localizer};
-use sf_ui_bevy::{ScreenStackRes, UiLocalizer, UiRegistryRes, UiScreenRoot};
-use sf_ui_screens::{RestChoice, RestScreen, RestScreenEvent, RestScreenModel, ScreenSystems};
-use sf_world_bevy::{FadeCutHooks, FadeTransition, StartBlackout};
+use ol_action_bevy::ActionBody;
+use ol_ai::PerceptTarget;
+use ol_ai_bevy::{AiActor, AiHostilities, AiTimeSkips};
+use ol_controller::MoverMode;
+use ol_interaction_bevy::RestRequested;
+use ol_rpg::rest::{RestConditions, RestKind, RestPlan, RestRefusal, rest_offer};
+use ol_sky_bevy::GameClock;
+use ol_sky_bevy::ol_ids::clock::{MS_PER_HOUR, MS_PER_MINUTE};
+use ol_stats_bevy::StatCommand;
+use ol_stats_bevy::ol_stats::{CauseKind, StatOp, StatOwner};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_ui::{FluentArgs, FluentValue, Localizer};
+use ol_ui_bevy::{ScreenStackRes, UiLocalizer, UiRegistryRes, UiScreenRoot};
+use ol_ui_screens::{RestChoice, RestScreen, RestScreenEvent, RestScreenModel, ScreenSystems};
+use ol_world_bevy::{FadeCutHooks, FadeTransition, StartBlackout};
 
 use crate::dialogue::Rpg;
 use crate::use_outcome::{UseScreenAsked, add_screen};
@@ -237,7 +237,7 @@ fn time_in(clock: &GameClock, hours: u32) -> String {
 }
 
 /// The screen's model for an offer or a refusal; the time and the hours come from [`hours_line`].
-fn model(l: Option<&Localizer>, offer: &Result<sf_rpg::rest::RestOffer, Vec<RestRefusal>>, max_hours: u32) -> RestScreenModel {
+fn model(l: Option<&Localizer>, offer: &Result<ol_rpg::rest::RestOffer, Vec<RestRefusal>>, max_hours: u32) -> RestScreenModel {
     let (note, can_sleep, refused) = match offer {
         Ok(o) if o.can_sleep => (tr(l, "rest-note-sleep", &[]), true, false),
         Ok(_) => (tr(l, "rest-note-wait-only", &[]), false, false),

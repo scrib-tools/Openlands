@@ -4,13 +4,13 @@
 //! cell's NPCs. [`LevelActorSpawner`] dresses them in their outfit and tags
 //! them [`LevelActor`]; `walkers.rs` gives them their `Mover` (and drops the
 //! `AI_W` scaffold here: [`script`]); [`drive`] steers them along their
-//! scripted path (`sf_controller::PathFollower`: loop, back-and-forth or
+//! scripted path (`ol_controller::PathFollower`: loop, back-and-forth or
 //! once, walk or run) and fires their periodic action while they stand.
 //! The script is the actor's routine: perception reactions (`mw_walkers_bevy::reaction`, `AI8i`:
 //! a search, then the walk back to where it left its script) pre-empt it, and [`drive`] runs
 //! after them and after the navmesh corridor's idle write, skipping while a reaction owns the actor.
 
-use sf_people_bevy::Scripted;
+use ol_people_bevy::Scripted;
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -19,20 +19,20 @@ use mw_graphs::names::params as gp;
 use mw_rpg_bevy::stats::MwStats;
 use mw_walkers_bevy::fight_sight::FightSetting;
 use mw_walkers_bevy::walkers::{Walker};
-use sf_anim_bevy::Animator;
-use sf_anim_graph::FidgetPicker;
-use sf_character::{CharacterState, WearableRef};
-use sf_character_bevy::{Character, CharacterPlacement, CharacterSpawner, Characters};
-use sf_controller::{Gait, PathFollower, PathMode, PathNode};
-use sf_controller_bevy::{Avoider, ControllerSystems, Dormant, MoveIntent, Mover};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_level::Level;
-use sf_physics_bevy::ImpactOnCharacter;
-use sf_records::{RecordDb, RecordId};
-use sf_stats_bevy::sf_stats::{Cause, CauseKind, StatOp};
-use sf_stats_bevy::{PendingStatEvents, StatRules, Stats};
-use sf_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef};
-use sf_world_bevy::{PlacementSpawner, PlacementSpawners, SpawnCx};
+use ol_anim_bevy::Animator;
+use ol_anim_graph::FidgetPicker;
+use ol_character::{CharacterState, WearableRef};
+use ol_character_bevy::{Character, CharacterPlacement, CharacterSpawner, Characters};
+use ol_controller::{Gait, PathFollower, PathMode, PathNode};
+use ol_controller_bevy::{Avoider, ControllerSystems, Dormant, MoveIntent, Mover};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_level::Level;
+use ol_physics_bevy::ImpactOnCharacter;
+use ol_records::{RecordDb, RecordId};
+use ol_stats_bevy::ol_stats::{Cause, CauseKind, StatOp};
+use ol_stats_bevy::{PendingStatEvents, StatRules, Stats};
+use ol_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef};
+use ol_world_bevy::{PlacementSpawner, PlacementSpawners, SpawnCx};
 use tes3::esp::{Creature, Npc};
 
 /// Streaming cells are 128 m: one marker per 64 m keeps every cell under the
@@ -43,7 +43,7 @@ const MARKER_SPACING: f32 = 64.0;
 /// One actor resolved against the records.
 #[derive(Clone)]
 pub struct ActorSetup {
-    pub def: sf_level::Actor,
+    pub def: ol_level::Actor,
     /// Record kind (`NPC_`, `CREA`) of `def.id`.
     pub kind: &'static str,
     pub placement: PlacementId,
@@ -90,7 +90,7 @@ pub fn resolve_placed(level: &Level, db: &RecordDb) -> Vec<Placement> {
             Some(Placement {
                 id: placed_id(&level.name, i),
                 base: RecordRef::new(base.tag, def.id.as_str()),
-                model: base.model.and_then(|m| sf_vfs::VfsPath::new(&m).ok()),
+                model: base.model.and_then(|m| ol_vfs::VfsPath::new(&m).ok()),
                 transform: placed_transform(def),
                 class: base.class,
                 flags: PlacementFlags::empty(),
@@ -107,7 +107,7 @@ pub fn placed_id(level: &str, i: usize) -> PlacementId {
 
 /// Where a `placed` entry stands.
 #[must_use]
-pub fn placed_transform(def: &sf_level::Placed) -> WorldTransform {
+pub fn placed_transform(def: &ol_level::Placed) -> WorldTransform {
     WorldTransform {
         pos: WorldPos::from_f64(def.at.as_dvec3()),
         // Engine yaw (0 faces -z), as `mw_nif::coords::reference_rotation` turns a reference.
@@ -176,7 +176,7 @@ impl PlacementSpawner for LevelActorSpawner {
     fn spawn(&self, world: &mut World, cx: &SpawnCx<'_>, placement: &IndexedPlacement) -> u32 {
         let p = &placement.placement;
         let Some((index, state)) = self.actors.get(&p.id) else { return CharacterSpawner.spawn(world, cx, placement) };
-        if cx.level == sf_world::Level::Far {
+        if cx.level == ol_world::Level::Far {
             return 0;
         }
         let Some(turn) = world.get_resource::<Characters>().map(|c| c.content().placement_rotation()) else { return 0 };
@@ -195,7 +195,7 @@ impl PlacementSpawner for LevelActorSpawner {
             cx.layers.clone(),
             LevelActor { index: *index },
             name,
-            sf_character_bevy::AnimSeed::from_id(p.id.0),
+            ol_character_bevy::AnimSeed::from_id(p.id.0),
         ));
         1
     }
@@ -221,7 +221,7 @@ pub fn add(app: &mut App, actors: Arc<[ActorSetup]>) {
             FixedUpdate,
             drive
                 .in_set(ControllerSystems::Drive)
-                .after(sf_nav_bevy::NavSystems::Corridor)
+                .after(ol_nav_bevy::NavSystems::Corridor)
                 .after(mw_walkers_bevy::reaction::ReactionSystems::Apply),
         );
 }
@@ -245,7 +245,7 @@ fn install(actors: Res<LevelActors>, spawners: Option<ResMut<PlacementSpawners>>
 #[derive(Component)]
 pub struct ActorScript {
     follower: Option<PathFollower>,
-    action: Option<(sf_level::Action, f32)>,
+    action: Option<(ol_level::Action, f32)>,
     /// `@fidget` actions: which idle to play and when (idle and crowd variety).
     fidgets: Option<FidgetPicker>,
 }
@@ -289,7 +289,7 @@ fn script(mut commands: Commands, actors: Res<LevelActors>, mut fresh: Query<(En
     for (entity, actor, mover, fight) in &mut fresh {
         // A sentry on watch (`MA4g`): its sight of any target climbs the stealth ladder.
         if actors.0.get(actor.index).is_some_and(|s| s.def.watchful) {
-            commands.entity(entity).try_insert(sf_ai_bevy::AiWatchful);
+            commands.entity(entity).try_insert(ol_ai_bevy::AiWatchful);
         }
         if let Some(t) = actors.0.get(actor.index).and_then(|s| s.def.temperament.clone()) {
             commands.entity(entity).try_insert(mw_walkers_bevy::relations::GivenTemperament(t));
@@ -318,17 +318,17 @@ fn script(mut commands: Commands, actors: Res<LevelActors>, mut fresh: Query<(En
                 .enumerate()
                 .map(|(i, v)| {
                     let stop = match p.mode {
-                        sf_level::PathMode::Loop => i == 0,
-                        sf_level::PathMode::PingPong => i == 0 || i + 1 == n,
-                        sf_level::PathMode::Once => i + 1 == n,
+                        ol_level::PathMode::Loop => i == 0,
+                        ol_level::PathMode::PingPong => i == 0 || i + 1 == n,
+                        ol_level::PathMode::Once => i + 1 == n,
                     };
                     PathNode { wait: if stop { p.wait } else { 0.0 }, ..PathNode::at(WorldPos::from_f64(v.as_dvec3())) }
                 })
                 .collect();
             let mode = match p.mode {
-                sf_level::PathMode::Loop => PathMode::Loop,
-                sf_level::PathMode::PingPong => PathMode::PingPong,
-                sf_level::PathMode::Once => PathMode::Once,
+                ol_level::PathMode::Loop => PathMode::Loop,
+                ol_level::PathMode::PingPong => PathMode::PingPong,
+                ol_level::PathMode::Once => PathMode::Once,
             };
             // Brakes into stops like this mover (arrival deceleration, velocity spring).
             let mut f = PathFollower::new(nodes, mode, p.speed).for_mover(&mover.params);
@@ -355,10 +355,10 @@ const IMPACT_TRIGGER: &str = "@impact";
 const FIDGET_TRIGGER: &str = "@fidget";
 
 /// The picker an `@fidget` action describes; `index` seeds it, so level actors fidget out of step.
-fn fidget_picker(action: &sf_level::Action, index: usize) -> FidgetPicker {
+fn fidget_picker(action: &ol_level::Action, index: usize) -> FidgetPicker {
     let param = |n: &str, d: f32| action.params.iter().find(|p| p.0 == n).map_or(d, |p| p.1);
     let weights: Vec<f32> = (2..=9).map(|v| param(&format!("idle{v}"), 0.0)).collect();
-    FidgetPicker::new(&weights, action.every, param("max", action.every * 2.0), sf_anim_graph::variety::mix64(index as u64))
+    FidgetPicker::new(&weights, action.every, param("max", action.every * 2.0), ol_anim_graph::variety::mix64(index as u64))
 }
 
 /// Paths write the intent; actions fire while standing (`FixedUpdate`: `dt` is the tick). Paused
@@ -367,7 +367,7 @@ fn fidget_picker(action: &sf_level::Action, index: usize) -> FidgetPicker {
 fn drive(
     time: Res<Time>,
     mut actors: Query<
-        (Entity, &Mover, &mut MoveIntent, &mut ActorScript, Option<&sf_people_bevy::performer::WalkerBody>),
+        (Entity, &Mover, &mut MoveIntent, &mut ActorScript, Option<&ol_people_bevy::performer::WalkerBody>),
         Without<Dormant>,
     >,
     mut animators: Query<&mut Animator>,
@@ -375,7 +375,7 @@ fn drive(
 ) {
     let dt = time.delta_secs().min(0.1);
     for (entity, mover, mut intent, mut script, body) in &mut actors {
-        if body.is_some_and(sf_people_bevy::performer::WalkerBody::aborted) {
+        if body.is_some_and(ol_people_bevy::performer::WalkerBody::aborted) {
             continue;
         }
         let script = &mut *script;
@@ -432,13 +432,13 @@ mod tests {
 
     use bevy::app::TaskPoolPlugin;
     use bevy::time::{TimePlugin, TimeUpdateStrategy};
-    use sf_controller::{GroundHit, GroundProbe, HeightSurface, ProbeQuery, TerrainProbe};
-    use sf_controller_bevy::{MoverParams, SfControllerPlugin};
-    // `sf_ids` through a dependency that re-exports it (no new dev-dependency for one key).
-    use sf_sky_bevy::sf_ids::ActorKey;
-    use sf_nav::{AgentClassId, GridBackend, GridConfig};
-    use sf_nav_bevy::{NavCorridor, NavCorridorPlugin, NavMeshes, NavPlugin, NavQueryPlugin};
-    use sf_world::WorldspaceId;
+    use ol_controller::{GroundHit, GroundProbe, HeightSurface, ProbeQuery, TerrainProbe};
+    use ol_controller_bevy::{MoverParams, OlControllerPlugin};
+    // `ol_ids` through a dependency that re-exports it (no new dev-dependency for one key).
+    use ol_sky_bevy::ol_ids::ActorKey;
+    use ol_nav::{AgentClassId, GridBackend, GridConfig};
+    use ol_nav_bevy::{NavCorridor, NavCorridorPlugin, NavMeshes, NavPlugin, NavQueryPlugin};
+    use ol_world::WorldspaceId;
 
     use super::*;
 
@@ -475,7 +475,7 @@ mod tests {
         app.add_plugins((
             TaskPoolPlugin::default(),
             TimePlugin,
-            SfControllerPlugin::<Floor>::default(),
+            OlControllerPlugin::<Floor>::default(),
             NavPlugin,
             NavQueryPlugin,
             NavCorridorPlugin,
@@ -530,7 +530,7 @@ mod tests {
     }
 
     fn setup(id: &str, ai: bool, i: usize) -> ActorSetup {
-        let def = sf_level::Actor { id: id.into(), spawn: "s".into(), outfit: None, path: None, action: None, ai, watchful: false, hostile: false, temperament: None, cover: None, steps: None, feet: false };
+        let def = ol_level::Actor { id: id.into(), spawn: "s".into(), outfit: None, path: None, action: None, ai, watchful: false, hostile: false, temperament: None, cover: None, steps: None, feet: false };
         ActorSetup { def, kind: "NPC_", placement: PlacementId(i as u128 + 1) }
     }
 
@@ -565,8 +565,8 @@ mod tests {
         };
         let (guard, villager) = (spawn(&mut app, 0), spawn(&mut app, 1));
         app.update();
-        assert!(app.world().get::<sf_ai_bevy::AiWatchful>(guard).is_some());
-        assert!(app.world().get::<sf_ai_bevy::AiWatchful>(villager).is_none());
+        assert!(app.world().get::<ol_ai_bevy::AiWatchful>(guard).is_some());
+        assert!(app.world().get::<ol_ai_bevy::AiWatchful>(villager).is_none());
 
         let read = |name: &str| Level::parse(&mw_base::GAME.text(&format!("levels/{name}"))).unwrap();
         let guards = read("perception-lab.ron").actors;
@@ -582,7 +582,7 @@ mod tests {
     fn hostile_level_actors_attack_on_sight() {
         use mw_stats::{MwGmst, MwTable, SkillInfo, openmw_rules};
         use mw_walkers_bevy::fight_sight::hostile_on_sight_of;
-        use sf_stats_bevy::sf_stats::{Inputs, StatOwner};
+        use ol_stats_bevy::ol_stats::{Inputs, StatOwner};
         let mut db = RecordDb::new();
         mw_records::register_kinds(&mut db).unwrap();
         let db = Arc::new(db);
@@ -590,7 +590,7 @@ mod tests {
         let rules = openmw_rules(&table, &MwGmst::vanilla());
 
         let mut app = App::new();
-        app.add_plugins((TimePlugin, sf_stats_bevy::SfStatsPlugin));
+        app.add_plugins((TimePlugin, ol_stats_bevy::OlStatsPlugin));
         let mut raider = setup("raider", true, 0);
         raider.def.hostile = true;
         add(&mut app, Arc::from(vec![raider, setup("villager", true, 1)]));
@@ -609,7 +609,7 @@ mod tests {
             e
         };
         let all = [(0, true), (0, false), (1, true), (1, false)].map(|(i, sheet)| (i, sheet, spawn(&mut app, i, sheet)));
-        app.insert_resource(sf_stats_bevy::StatTableRes(Arc::new(table.table.clone())))
+        app.insert_resource(ol_stats_bevy::StatTableRes(Arc::new(table.table.clone())))
             .insert_resource(StatRules(Arc::new(rules)))
             .insert_resource(MwStats { table, gmst: MwGmst::vanilla(), db: Arc::clone(&db) })
             .insert_resource(mw_rpg_bevy::dialogue::Rpg::new(db).unwrap());

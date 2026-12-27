@@ -1,10 +1,10 @@
 //! A text over the whole screen, on open paper: a book of two leaves or one sheet, a share of the screen's height, on a dark ground.
-//! `sf_ui_bevy`'s reader ([`RichReader`]) cuts and turns the pages; what one does with the text (take it, close it) stands in the
+//! `ol_ui_bevy`'s reader ([`RichReader`]) cuts and turns the pages; what one does with the text (take it, close it) stands in the
 //! line of keys (`legend.rs`), so the paper has only the way back, the number and the way on.
 
 use bevy_ecs::prelude::*;
 use bevy_ui::prelude::*;
-use sf_ui_bevy::{RichReader, UiScreenRoot};
+use ol_ui_bevy::{RichReader, UiScreenRoot};
 
 use crate::widgets::{ScreenColors, part, text_px};
 

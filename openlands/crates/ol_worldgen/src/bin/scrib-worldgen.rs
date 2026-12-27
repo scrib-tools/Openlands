@@ -1,4 +1,4 @@
-//! `scrib-worldgen`: runs a world recipe (spec `superfargoth/docs/specs/worldgen.md`).
+//! `scrib-worldgen`: runs a world recipe (spec `openlands/docs/specs/worldgen.md`).
 //!
 //! ```text
 //! scrib-worldgen run <recipe.toml> [--arms A0,A1] [--macro-spacing 25] [--iterations N] [--out DIR] [--no-images]
@@ -18,16 +18,16 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
-use sf_worldgen::cliffs::{CliffRequest, run_cliffs};
-use sf_worldgen::dem::{ImportParams, ImportRequest, run_import};
-use sf_worldgen::filter::{DetailRequest, apply_overrides_toml, declared_defaults, run_detail, set};
-use sf_worldgen::run::{Overrides, run};
-use sf_worldgen::stratovolcano::{StampRequest, run_stamp};
+use ol_worldgen::cliffs::{CliffRequest, run_cliffs};
+use ol_worldgen::dem::{ImportParams, ImportRequest, run_import};
+use ol_worldgen::filter::{DetailRequest, apply_overrides_toml, declared_defaults, run_detail, set};
+use ol_worldgen::run::{Overrides, run};
+use ol_worldgen::stratovolcano::{StampRequest, run_stamp};
 
 #[derive(Parser)]
 #[command(
     name = "scrib-worldgen",
-    about = "Runs Scrib world recipes (sf_worldgen)"
+    about = "Runs Scrib world recipes (ol_worldgen)"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -90,7 +90,7 @@ enum Cmd {
         licence: Option<String>,
     },
     /// Runtime-detail preview: resamples a guide to a finer spacing over a crop and applies the erosion filter
-    /// (`sf_worldgen::filter`); writes a guide v1 folder.
+    /// (`ol_worldgen::filter`); writes a guide v1 folder.
     Detail {
         /// Base guide folder (v1).
         #[arg(long = "in")]
@@ -111,7 +111,7 @@ enum Cmd {
         #[arg(long = "set")]
         sets: Vec<String>,
     },
-    /// Stamps a composable stratovolcano (`sf_worldgen::stratovolcano`) on a base guide, one guide v1 folder per
+    /// Stamps a composable stratovolcano (`ol_worldgen::stratovolcano`) on a base guide, one guide v1 folder per
     /// arm of the params file, plus README.md with timings and the radial-profile fits.
     StampVolcano {
         /// Base guide folder (v1).
@@ -127,13 +127,13 @@ enum Cmd {
         #[arg(long, value_delimiter = ',')]
         arms: Option<Vec<String>>,
     },
-    /// Land-only terrain statistics of guide folders at one spacing (`sf_worldgen::measure`): hypsometry, slope,
+    /// Land-only terrain statistics of guide folders at one spacing (`ol_worldgen::measure`): hypsometry, slope,
     /// band roughness, spectrum, drainage density, channel structure, local relief; Markdown + JSON report.
     Measure(Box<MeasureArgs>),
-    /// Landform census (`sf_worldgen::landforms`): craters, basins, lakes, lagoons, trenches, gorges, valleys,
+    /// Landform census (`ol_worldgen::landforms`): craters, basins, lakes, lagoons, trenches, gorges, valleys,
     /// peaks, plateaus, bays, headlands, islands; writes features.json, overlay.png and README.md.
     Landforms(LandformsArgs),
-    /// Geology map (`sf_worldgen::geology`, LF-1): rock unit, hardness and strata datum per guide sample, written to
+    /// Geology map (`ol_worldgen::geology`, LF-1): rock unit, hardness and strata datum per guide sample, written to
     /// `<out>/geology/`.
     Geology {
         /// Base guide folder (v1).
@@ -149,7 +149,7 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
-    /// A whole world from one recipe (`sf_worldgen::world`, WG-G1): a guide folder with rock, climate and a preview.
+    /// A whole world from one recipe (`ol_worldgen::world`, WG-G1): a guide folder with rock, climate and a preview.
     World {
         recipe: PathBuf,
         /// Replaces the recipe's seed.
@@ -168,24 +168,24 @@ enum Cmd {
         #[arg(long)]
         bare: bool,
     },
-    /// River beds and lake shores in the shown ground, from `water.json` (`sf_worldgen::water_beds`); before `site-pads`.
+    /// River beds and lake shores in the shown ground, from `water.json` (`ol_worldgen::water_beds`); before `site-pads`.
     WaterBeds {
         dir: PathBuf,
         /// Overrides one value by full name (`bed.bank_m=4`). Repeatable.
         #[arg(long = "set", value_name = "NAME=V")]
         sets: Vec<String>,
     },
-    /// Whether the water of a world folder holds together (`sf_worldgen::water_check`); fails on a fault.
+    /// Whether the water of a world folder holds together (`ol_worldgen::water_check`); fails on a fault.
     WaterCheck {
         dir: PathBuf,
         /// The folder the water tool read: finds rivers through hills.
         #[arg(long)]
         before: Option<PathBuf>,
     },
-    /// What the ground of a world folder is made of (`sf_worldgen::world::materials`), from its `materials.toml`; after
+    /// What the ground of a world folder is made of (`ol_worldgen::world::materials`), from its `materials.toml`; after
     /// water, roads, houses and fields, before `world-scatter`.
     WorldGround { dir: PathBuf },
-    /// The heights of a world folder as a 16-bit grey picture to shape in another program (`sf_worldgen::world::sculpt`); with
+    /// The heights of a world folder as a 16-bit grey picture to shape in another program (`ol_worldgen::world::sculpt`); with
     /// `--from`, takes the changed picture back. Then bake the world into the same folder again: what was shaped stays.
     WorldHeights {
         dir: PathBuf,
@@ -193,9 +193,9 @@ enum Cmd {
         #[arg(long)]
         from: Option<PathBuf>,
     },
-    /// Rocks and plants of a finished world folder again (`sf_worldgen::world::scatter`), after water or roads came in.
+    /// Rocks and plants of a finished world folder again (`ol_worldgen::world::scatter`), after water or roads came in.
     WorldScatter { dir: PathBuf },
-    /// Climate product (`sf_worldgen::climate_map`, WG-E1): temperature, precipitation, moisture and climate class
+    /// Climate product (`ol_worldgen::climate_map`, WG-E1): temperature, precipitation, moisture and climate class
     /// per guide sample, written to `<out>/climate/`.
     Climate {
         /// Base guide folder (v1).
@@ -215,7 +215,7 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
-    /// Placed landforms (`sf_worldgen::placed`, LF-2): fault scarps with talus fans on unit boundaries, thermal
+    /// Placed landforms (`ol_worldgen::placed`, LF-2): fault scarps with talus fans on unit boundaries, thermal
     /// settle, walkability repair ramps; writes a full guide folder (base files copied) + `geology/` +
     /// `features.json` + README.md.
     Place {
@@ -238,7 +238,7 @@ enum Cmd {
         #[arg(long)]
         world_filter: Option<PathBuf>,
     },
-    /// Reachability verdicts (`sf_worldgen::reach`, WG-V1): floods the guide's final ground from towns and road
+    /// Reachability verdicts (`ol_worldgen::reach`, WG-V1): floods the guide's final ground from towns and road
     /// lines, judges every site (placed, re-seated, dropped), writes the site list as format 2 and prints a census.
     /// Every site that is not kept needs its row in the site table (`--table`).
     Reach {
@@ -261,7 +261,7 @@ enum Cmd {
         #[arg(long = "set")]
         sets: Vec<String>,
     },
-    /// Site pads (`sf_worldgen::sites::pads`, WG-P2): flattens the footprint of every judged site with `pad = true`
+    /// Site pads (`ol_worldgen::sites::pads`, WG-P2): flattens the footprint of every judged site with `pad = true`
     /// to its median ground, fading across `pad.blend_m`; refuses pads that cut too deep, touch water, overlap a
     /// stamp or make a steep band. The pads replace the guide's old ones at the end of its `stamps.json`.
     SitePads {
@@ -275,7 +275,7 @@ enum Cmd {
         #[arg(long = "set")]
         sets: Vec<String>,
     },
-    /// Fast steerable macro sharp-landform pass (`sf_worldgen::cliffs`): asymmetric fault scarps, stepped rock
+    /// Fast steerable macro sharp-landform pass (`ol_worldgen::cliffs`): asymmetric fault scarps, stepped rock
     /// shelves, slope oversteepening, coastal headlands, explicit strokes and hardness-aware thermal talus.
     Cliffs {
         /// Base guide folder (v1).
@@ -317,8 +317,8 @@ struct LandformsArgs {
     out: PathBuf,
 }
 
-fn landforms(a: LandformsArgs) -> sf_worldgen::Result<()> {
-    use sf_worldgen::landforms::{LandformsRequest, declared_defaults, run_landforms, set};
+fn landforms(a: LandformsArgs) -> ol_worldgen::Result<()> {
+    use ol_worldgen::landforms::{LandformsRequest, declared_defaults, run_landforms, set};
     let mut declared = declared_defaults();
     if let Some(s) = a.scale {
         set(&mut declared, "scale", s, Some("Input(--scale)".into()))?;
@@ -326,17 +326,17 @@ fn landforms(a: LandformsArgs) -> sf_worldgen::Result<()> {
     for kv in &a.sets {
         let (k, v) = kv
             .split_once('=')
-            .ok_or_else(|| sf_worldgen::Error::Invalid(format!("--set {kv}: name=value expected")))?;
+            .ok_or_else(|| ol_worldgen::Error::Invalid(format!("--set {kv}: name=value expected")))?;
         let v: f64 = v
             .trim()
             .parse()
-            .map_err(|_| sf_worldgen::Error::Invalid(format!("--set {kv}: not a number")))?;
+            .map_err(|_| ol_worldgen::Error::Invalid(format!("--set {kv}: not a number")))?;
         set(&mut declared, k.trim(), v, None)?;
     }
     let origin_m = match a.origin.as_deref() {
         None => None,
         Some([x, y]) => Some([*x, *y]),
-        Some(_) => return Err(sf_worldgen::Error::Invalid("--origin takes X,Y".into())),
+        Some(_) => return Err(ol_worldgen::Error::Invalid("--origin takes X,Y".into())),
     };
     let command = std::env::args().collect::<Vec<_>>().join(" ").replace('\\', "/");
     let c = run_landforms(&LandformsRequest {
@@ -405,16 +405,16 @@ struct MeasureArgs {
     out: PathBuf,
 }
 
-fn parse_sets(sets: &[String]) -> sf_worldgen::Result<Vec<(String, f64)>> {
+fn parse_sets(sets: &[String]) -> ol_worldgen::Result<Vec<(String, f64)>> {
     sets.iter()
         .map(|kv| {
             let (k, v) = kv
                 .split_once('=')
-                .ok_or_else(|| sf_worldgen::Error::Invalid(format!("--set {kv}: expected name=value")))?;
+                .ok_or_else(|| ol_worldgen::Error::Invalid(format!("--set {kv}: expected name=value")))?;
             let v: f64 = v
                 .trim()
                 .parse()
-                .map_err(|_| sf_worldgen::Error::Invalid(format!("--set {kv}: not a number")))?;
+                .map_err(|_| ol_worldgen::Error::Invalid(format!("--set {kv}: not a number")))?;
             Ok((k.trim().to_string(), v))
         })
         .collect()
@@ -427,8 +427,8 @@ fn place(
     sets: &[String],
     out: PathBuf,
     world_filter: Option<PathBuf>,
-) -> sf_worldgen::Result<()> {
-    use sf_worldgen::placed::{PlaceRequest, run_place};
+) -> ol_worldgen::Result<()> {
+    use ol_worldgen::placed::{PlaceRequest, run_place};
     let req = PlaceRequest {
         base,
         geology,
@@ -482,8 +482,8 @@ fn place(
     Ok(())
 }
 
-fn geology(base: PathBuf, table: PathBuf, sets: &[String], out: PathBuf) -> sf_worldgen::Result<()> {
-    use sf_worldgen::geology::{GeologyRequest, run_geology};
+fn geology(base: PathBuf, table: PathBuf, sets: &[String], out: PathBuf) -> ol_worldgen::Result<()> {
+    use ol_worldgen::geology::{GeologyRequest, run_geology};
     let sets = parse_sets(sets)?;
     run_geology(&GeologyRequest {
         base,
@@ -500,8 +500,8 @@ fn climate(
     classes: Option<PathBuf>,
     sets: &[String],
     out: PathBuf,
-) -> sf_worldgen::Result<()> {
-    use sf_worldgen::climate_map::{ClimateRequest, run_climate};
+) -> ol_worldgen::Result<()> {
+    use ol_worldgen::climate_map::{ClimateRequest, run_climate};
     let sets = parse_sets(sets)?;
     run_climate(&ClimateRequest {
         base,
@@ -523,9 +523,9 @@ struct ReachArgs {
     sets: Vec<String>,
 }
 
-fn reach(a: ReachArgs) -> sf_worldgen::Result<()> {
-    use sf_worldgen::reach::VALID_FILE;
-    use sf_worldgen::reach::run::{ReachRequest, read_rules, run_reach};
+fn reach(a: ReachArgs) -> ol_worldgen::Result<()> {
+    use ol_worldgen::reach::VALID_FILE;
+    use ol_worldgen::reach::run::{ReachRequest, read_rules, run_reach};
     let out = a.out.unwrap_or_else(|| a.guide.join(VALID_FILE));
     let rules = a.table.as_deref().map(read_rules).transpose()?.unwrap_or_default();
     let req = ReachRequest { guide: a.guide, sites: a.sites, roads: a.roads, out, sets: parse_sets(&a.sets)?, rules };
@@ -541,9 +541,9 @@ fn reach(a: ReachArgs) -> sf_worldgen::Result<()> {
     Ok(())
 }
 
-fn site_pads(guide: PathBuf, sites: Option<PathBuf>, sets: &[String]) -> sf_worldgen::Result<()> {
-    use sf_worldgen::reach::VALID_FILE;
-    use sf_worldgen::sites::pads::{PadRequest, run_pads};
+fn site_pads(guide: PathBuf, sites: Option<PathBuf>, sets: &[String]) -> ol_worldgen::Result<()> {
+    use ol_worldgen::reach::VALID_FILE;
+    use ol_worldgen::sites::pads::{PadRequest, run_pads};
     let sites = sites.unwrap_or_else(|| guide.join(VALID_FILE));
     let req = PadRequest { guide, sites, sets: parse_sets(sets)? };
     let rep = run_pads(&req)?;
@@ -552,9 +552,9 @@ fn site_pads(guide: PathBuf, sites: Option<PathBuf>, sets: &[String]) -> sf_worl
     Ok(())
 }
 
-fn measure(a: MeasureArgs) -> sf_worldgen::Result<()> {
-    use sf_worldgen::measure::{MeasureParams, MeasureRequest, Summit, run_measure};
-    let bad = |m: &str| sf_worldgen::Error::Invalid(m.into());
+fn measure(a: MeasureArgs) -> ol_worldgen::Result<()> {
+    use ol_worldgen::measure::{MeasureParams, MeasureRequest, Summit, run_measure};
+    let bad = |m: &str| ol_worldgen::Error::Invalid(m.into());
     let mut p = MeasureParams::standard(a.spacing);
     p.mask_sea = a.mask_sea;
     p.coast_m = a.coast_m;
@@ -563,7 +563,7 @@ fn measure(a: MeasureArgs) -> sf_worldgen::Result<()> {
     p.lowland_m = a.lowland_km * 1000.0;
     p.patch = a.patch;
     if let Some(v) = a.max_walk_deg {
-        let d = &sf_worldgen::measure::declared_walk()[0];
+        let d = &ol_worldgen::measure::declared_walk()[0];
         if !(d.min..=d.max).contains(&v) {
             return Err(bad(&format!("--max-walk-deg {v} outside [{}, {}]", d.min, d.max)));
         }
@@ -608,12 +608,12 @@ fn detail(
     crop: Option<Vec<f64>>,
     params: Option<PathBuf>,
     sets: &[String],
-) -> sf_worldgen::Result<()> {
+) -> ol_worldgen::Result<()> {
     let crop_m = match crop.as_deref() {
         None => None,
         Some(&[x0, y0, x1, y1]) => Some([x0, y0, x1, y1]),
         Some(_) => {
-            return Err(sf_worldgen::Error::Invalid(
+            return Err(ol_worldgen::Error::Invalid(
                 "--crop takes x0,y0,x1,y1".into(),
             ));
         }
@@ -625,11 +625,11 @@ fn detail(
     for kv in sets {
         let (k, v) = kv
             .split_once('=')
-            .ok_or_else(|| sf_worldgen::Error::Invalid(format!("--set {kv}: name=value expected")))?;
+            .ok_or_else(|| ol_worldgen::Error::Invalid(format!("--set {kv}: name=value expected")))?;
         let v: f64 = v
             .trim()
             .parse()
-            .map_err(|_| sf_worldgen::Error::Invalid(format!("--set {kv}: not a number")))?;
+            .map_err(|_| ol_worldgen::Error::Invalid(format!("--set {kv}: not a number")))?;
         set(&mut declared, k.trim(), v, None)?;
     }
     let req = DetailRequest {
@@ -682,15 +682,15 @@ fn stamp_volcano(req: StampRequest) -> ExitCode {
 }
 
 /// `scrib-worldgen world`.
-fn world(recipe: PathBuf, seed: Option<u64>, out: Option<PathBuf>, threads: Option<usize>, sets: &[String], bare: bool) -> sf_worldgen::Result<()> {
-    let bad = |e: String| sf_worldgen::Error::Invalid(e);
+fn world(recipe: PathBuf, seed: Option<u64>, out: Option<PathBuf>, threads: Option<usize>, sets: &[String], bare: bool) -> ol_worldgen::Result<()> {
+    let bad = |e: String| ol_worldgen::Error::Invalid(e);
     if let Some(n) = threads {
         rayon::ThreadPoolBuilder::new().num_threads(n).build_global().map_err(|e| bad(e.to_string()))?;
     }
     let sets = parse_sets(sets)?;
     let stem = recipe.file_stem().map(PathBuf::from).unwrap_or_default();
     let out = out.unwrap_or_else(|| PathBuf::from("target/worldgen").join(stem));
-    let rep = sf_worldgen::world::run_world(&sf_worldgen::world::WorldRequest { recipe, seed, out: out.clone(), sets, bare })?;
+    let rep = ol_worldgen::world::run_world(&ol_worldgen::world::WorldRequest { recipe, seed, out: out.clone(), sets, bare })?;
     println!("{} seed {} -> {} hash {}", rep.name, rep.seed, out.display(), &rep.hash[..12]);
     for (name, s) in &rep.times_s {
         println!("  {name:<8} {s:.2} s");
@@ -699,13 +699,13 @@ fn world(recipe: PathBuf, seed: Option<u64>, out: Option<PathBuf>, threads: Opti
     let scatter = stats.scatter.take();
     println!("{}", serde_json::to_string(&stats)?);
     if let Some(s) = scatter {
-        print!("{}", sf_worldgen::world::scatter::summary(&s));
+        print!("{}", ol_worldgen::world::scatter::summary(&s));
     }
     Ok(())
 }
 
-fn world_heights(dir: &Path, from: Option<&Path>) -> sf_worldgen::Result<()> {
-    use sf_worldgen::world::sculpt::{picture_in, picture_out};
+fn world_heights(dir: &Path, from: Option<&Path>) -> ol_worldgen::Result<()> {
+    use ol_worldgen::world::sculpt::{picture_in, picture_out};
     if let Some(picture) = from {
         println!("{} samples changed. Bake the world into {} again.", picture_in(dir, picture)?, dir.display());
     } else {
@@ -726,14 +726,14 @@ fn main() -> ExitCode {
                 ExitCode::FAILURE
             }
         },
-        Cmd::WorldGround { dir } => match sf_worldgen::world::materials::rebake(&dir) {
+        Cmd::WorldGround { dir } => match ol_worldgen::world::materials::rebake(&dir) {
             Ok(Some(r)) => {
                 println!("world-ground: {} x {} cells", r.dims[0], r.dims[1]);
                 r.shares.iter().for_each(|(name, share)| println!("  {:5.1} % {name}", share * 100.0));
                 ExitCode::SUCCESS
             }
             Ok(None) => {
-                println!("world-ground: no {} in {}; the ground keeps one look", sf_worldgen::world::materials::FILE, dir.display());
+                println!("world-ground: no {} in {}; the ground keeps one look", ol_worldgen::world::materials::FILE, dir.display());
                 ExitCode::SUCCESS
             }
             Err(e) => {
@@ -748,10 +748,10 @@ fn main() -> ExitCode {
                 ExitCode::FAILURE
             }
         },
-        Cmd::WorldScatter { dir } => match sf_worldgen::world::scatter::rebake(&dir, None) {
+        Cmd::WorldScatter { dir } => match ol_worldgen::world::scatter::rebake(&dir, None) {
             Ok(b) => {
                 println!("{} {:?}", if b.reused { "read" } else { "placed" }, b.times_s);
-                print!("{}", sf_worldgen::world::scatter::summary(&b.stats));
+                print!("{}", ol_worldgen::world::scatter::summary(&b.stats));
                 ExitCode::SUCCESS
             }
             Err(e) => {
@@ -759,7 +759,7 @@ fn main() -> ExitCode {
                 ExitCode::FAILURE
             }
         },
-        Cmd::WaterBeds { dir, sets } => match parse_sets(&sets).and_then(|s| sf_worldgen::water_beds::run(&dir, &s)) {
+        Cmd::WaterBeds { dir, sets } => match parse_sets(&sets).and_then(|s| ol_worldgen::water_beds::run(&dir, &s)) {
             Ok(r) => {
                 println!("water-beds: {} tiles, {} samples, cut at most {:.2} m, filled at most {:.2} m", r.tiles, r.samples, r.cut_max_m, r.fill_max_m);
                 ExitCode::SUCCESS
@@ -769,7 +769,7 @@ fn main() -> ExitCode {
                 ExitCode::FAILURE
             }
         },
-        Cmd::WaterCheck { dir, before } => match sf_worldgen::water_check::check(&dir, before.as_deref(), &sf_worldgen::water_check::Limits::default()) {
+        Cmd::WaterCheck { dir, before } => match ol_worldgen::water_check::check(&dir, before.as_deref(), &ol_worldgen::water_check::Limits::default()) {
             Ok(r) => {
                 println!("{}", serde_json::to_string_pretty(&r).unwrap_or_default());
                 if r.faults.is_empty() { ExitCode::SUCCESS } else { ExitCode::FAILURE }

@@ -1,8 +1,8 @@
 //! Operations, events and the step's context and output (effects.md "Operations", "Events").
 
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
-use sf_stats::{Cause, StatOp, StatOwner};
+use ol_records::RecordId;
+use ol_stats::{Cause, StatOp, StatOwner};
 use smallvec::SmallVec;
 
 use crate::active::{ActorRef, EffectIdAlloc, InstanceFlags, InstanceId, ItemKey, SourceClass, SourceRef};
@@ -228,7 +228,7 @@ pub enum EffectEvent {
     BookRejected { owner: ActorRef, source: RecordId, reason: BookRejection, tick: u32 },
 }
 
-/// What one step produced: stat ops for the host to run through `sf_stats::apply` in the same
+/// What one step produced: stat ops for the host to run through `ol_stats::apply` in the same
 /// tick, in order, each on its owner's sheet with its cause; and events.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct EffectOut {

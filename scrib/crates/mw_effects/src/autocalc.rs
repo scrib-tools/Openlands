@@ -15,7 +15,7 @@
 //! limits.
 
 use mw_stats::{ATTRIBUTES, MwGmst, SKILLS, attr};
-use sf_records::{RecordDb, RecordId};
+use ol_records::{RecordDb, RecordId};
 use tes3::esp::{EffectRange, GameSetting, GameSettingValue, Spell, SpellFlags, SpellType};
 
 use crate::mgef::{MwEffects, SCHOOLS, flag};

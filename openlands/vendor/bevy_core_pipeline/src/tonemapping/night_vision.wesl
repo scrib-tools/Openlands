@@ -1,11 +1,11 @@
-// superfargoth patch (own, PA-14: night vision)
+// openlands patch (own, PA-14: night vision)
 //! How the eye sees in the dark (the Purkinje shift): in little light the rods, which see no colour, answer too, and the
 //! brain takes their answer for a blue-grey light. So the night looks bluer, and a red thing dark beside the rest.
 //!
 //! The model is Kirk and O'Brien 2011, "Perceptually Based Tone Mapping for Low-Light Conditions", in the form of Patry
 //! 2021, "Real-Time Samurai Cinema" (SIGGRAPH, Advances in Real-Time Rendering), pp. 160-172: the rods' share is added to
 //! the light before the tone curve. The two matrices are OpenGothic's `shader/lighting/purkinje_shift.glsl` @ 4e8de8717019
-//! (MIT, THIRD_PARTY_NOTICES.md). Rust twin and its numbers: `sf_sky_bevy` `view_patch_tests.rs`.
+//! (MIT, THIRD_PARTY_NOTICES.md). Rust twin and its numbers: `ol_sky_bevy` `view_patch_tests.rs`.
 //!
 //! `how` is `ColorGradingGlobal::night_vision`: strength, the model's unit of light in cd/m2, the exposure values (EV100)
 //! of full effect and of none.

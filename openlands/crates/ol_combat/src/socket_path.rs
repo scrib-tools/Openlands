@@ -1,5 +1,5 @@
 //! Socket tracks from text, for a game (or a rig) without clips: per slot, a short list of timed points instead of the
-//! track a bake samples from the skeleton (`sf_anim::sample_socket_track`).
+//! track a bake samples from the skeleton (`ol_anim::sample_socket_track`).
 //!
 //! ```ron
 //! { "attack.poke": [(t: 0.0, at: (-0.3, 1.2, 0.0)), (t: 0.2, at: (-0.3, 1.2, 0.8), turn: (30.0, 0.0, 0.0))] }
@@ -13,8 +13,8 @@ use std::collections::BTreeMap;
 
 use glam::{EulerRot, Quat, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_action::{SlotKey, TICK_HZ};
-use sf_anim::{SocketTrack, Trs};
+use ol_action::{SlotKey, TICK_HZ};
+use ol_anim::{SocketTrack, Trs};
 
 use crate::step::SocketTracks;
 

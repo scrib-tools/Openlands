@@ -3,9 +3,9 @@
 //!
 //! - **One sheet per skeleton**, built off the frame ([`start_rig_builds`], an `AsyncComputeTaskPool` task) as soon as a
 //!   creature walker of it is in the world with its animation asset, never inside the fixed tick: from the walker's own
-//!   [`AnimAsset`], the template `combat/movesets/creature.ron` cut to the rig's graph clips (`sf_combat::rig::for_rig`),
+//!   [`AnimAsset`], the template `combat/movesets/creature.ron` cut to the rig's graph clips (`ol_combat::rig::for_rig`),
 //!   each attack cooked from its clip's own `Start`/`Hit`/`Stop` keys (`mw_combat::creature::build_rig_sheet`), the
-//!   strike volume on the joint that moves most ahead of the body to the hit (`sf_combat_bevy::strike::measure_strike`), the tactics
+//!   strike volume on the joint that moves most ahead of the body to the hit (`ol_combat_bevy::strike::measure_strike`), the tactics
 //!   from the species file or generated from the clips' root travel. Content is data: the template, a species'
 //!   `combat/creatures/<skeleton>.ron`.
 //! - **Registered** when its task ends ([`finish_rig_builds`], `Update`): the moveset and socket tracks in `CombatData`,
@@ -34,18 +34,18 @@ use mw_actors::{CREATURE_KIND, LEVELED_CREATURE_KIND};
 use mw_walkers_bevy::physics::Dead;
 use mw_combat::creature::{AttackClip, CreatureRig, CreatureSheet, RigMove, build_rig_sheet, cook_attack_clip, route, tactics_for};
 use mw_combat::windows::{CreatureKeys, WindowParams};
-use sf_action::SlotKey;
-use sf_action_bevy::ActionRules;
-use sf_anim::{JointTracks, SocketTrack};
-use sf_anim_bevy::{AnimAsset, Animator};
-use sf_character_bevy::{Character, CharacterBody};
-use sf_combat::{CompiledSheet, HurtSet};
-use sf_combat::npc::Tactics;
-use sf_combat_bevy::CombatData;
-use sf_combat_bevy::npc::TacticsBook;
-use sf_controller_bevy::Mover;
-use sf_physics_bevy::RagdollSource;
-use sf_physics_bevy::sf_ragdoll::RagdollDef;
+use ol_action::SlotKey;
+use ol_action_bevy::ActionRules;
+use ol_anim::{JointTracks, SocketTrack};
+use ol_anim_bevy::{AnimAsset, Animator};
+use ol_character_bevy::{Character, CharacterBody};
+use ol_combat::{CompiledSheet, HurtSet};
+use ol_combat::npc::Tactics;
+use ol_combat_bevy::CombatData;
+use ol_combat_bevy::npc::TacticsBook;
+use ol_controller_bevy::Mover;
+use ol_physics_bevy::RagdollSource;
+use ol_physics_bevy::ol_ragdoll::RagdollDef;
 
 use crate::avatar::AvatarSlots;
 use crate::combat::{CombatTuning, PlayerCombat, SheetClips};
@@ -123,8 +123,8 @@ pub fn build_rig(skeleton_name: &str, asset: &AnimAsset, files: &PlayerFiles, ra
         other => return Err(format!("route {other:?}: not built yet")),
     };
     let id = skeleton_name.to_ascii_lowercase();
-    let template = sf_combat::SheetDef::from_ron(&files.creature_sheet).map_err(|e| format!("creature template: {e}"))?;
-    let hit_s = |c: &sf_anim::Clip| c.events.iter().find(|e| e.name == mw_anim::events::ATTACK_HIT).map(|e| e.time);
+    let template = ol_combat::SheetDef::from_ron(&files.creature_sheet).map_err(|e| format!("creature template: {e}"))?;
+    let hit_s = |c: &ol_anim::Clip| c.events.iter().find(|e| e.name == mw_anim::events::ATTACK_HIT).map(|e| e.time);
     let attack = |name: &str, turn: f32| -> Option<AttackClip> {
         let clip = clip_of(name)?;
         let keys = CreatureKeys { start: 0.0, stop: clip.duration, hit: hit_s(clip) };
@@ -137,7 +137,7 @@ pub fn build_rig(skeleton_name: &str, asset: &AnimAsset, files: &PlayerFiles, ra
         return Err(format!("no attack move survives ({:?})", rs.notes));
     }
     let len = |slot: &str| rs.bound.iter().find(|(s, _)| s == slot).and_then(|(_, c)| clip_of(c)).map(|c| c.duration);
-    let sheet = sf_combat::compile(&rs.def, &len).map_err(|e| format!("{:?}", e.iter().map(|e| e.message.clone()).collect::<Vec<_>>()))?;
+    let sheet = ol_combat::compile(&rs.def, &len).map_err(|e| format!("{:?}", e.iter().map(|e| e.message.clone()).collect::<Vec<_>>()))?;
     let mut notes = rs.notes.clone();
     notes.extend(sheet.warnings.iter().cloned());
     let mut clips = Vec::new();
@@ -149,7 +149,7 @@ pub fn build_rig(skeleton_name: &str, asset: &AnimAsset, files: &PlayerFiles, ra
     }
     // The strike joint of each kept attack, sampled at the tick rate.
     #[allow(clippy::cast_precision_loss)]
-    let hz = sf_action::TICK_HZ as f32;
+    let hz = ol_action::TICK_HZ as f32;
     let mut sockets = Vec::new();
     let mut moves: Vec<RigMove> = rs.moves.clone();
     for mv in &mut moves {
@@ -162,7 +162,7 @@ pub fn build_rig(skeleton_name: &str, asset: &AnimAsset, files: &PlayerFiles, ra
             Some((a.secs(), b.secs().max(a.secs())))
         });
         let w = &sheet.weapon;
-        let Some(strike) = sf_combat_bevy::strike::measure_strike(&asset.skeleton, clip, &sf_combat_bevy::strike::StrikeSpec { hit_s: at, window, segment: (w.a, w.b), radius_m: w.radius, target_m: sf_controller::MoverParams::default().radius, travel_m: mv.travel_m, turn_deg_per_s: template.defaults.turn, hz }) else {
+        let Some(strike) = ol_combat_bevy::strike::measure_strike(&asset.skeleton, clip, &ol_combat_bevy::strike::StrikeSpec { hit_s: at, window, segment: (w.a, w.b), radius_m: w.radius, target_m: ol_controller::MoverParams::default().radius, travel_m: mv.travel_m, turn_deg_per_s: template.defaults.turn, hz }) else {
             notes.push(format!("{id}: {slot} has no strike joint"));
             continue;
         };
@@ -184,7 +184,7 @@ pub fn build_rig(skeleton_name: &str, asset: &AnimAsset, files: &PlayerFiles, ra
         let stance = rs.moves.first().and_then(|m| rs.def.moves.get(&m.key)?.slots.first()).and_then(|s| clips.iter().find(|c| c.slot == *s)).or(clips.first());
         let set = crate::combat::rig_limbs(&asset.skeleton, ragdoll, stance.map(|c| &*c.clip));
         let joints: Vec<usize> = set.joints.iter().map(|&j| usize::from(j)).collect();
-        let tracks = clips.iter().map(|c| (SlotKey::of(&c.slot), sf_anim::sample_joint_tracks(&asset.skeleton, &c.clip, &joints, hz))).collect();
+        let tracks = clips.iter().map(|c| (SlotKey::of(&c.slot), ol_anim::sample_joint_tracks(&asset.skeleton, &c.clip, &joints, hz))).collect();
         (set, tracks)
     });
     Ok(RigBuild { sheet, clips, tactics, sockets, limbs, names, notes })

@@ -14,9 +14,9 @@ use bevy_log::info;
 use mw_actors::equip::EquipRules;
 use mw_actors::held;
 use mw_world::item_surfaces::ItemSurface;
-use sf_controller::SurfaceId;
-use sf_controller_bevy::Surfaces;
-use sf_records::{RecordDb, RecordId};
+use ol_controller::SurfaceId;
+use ol_controller_bevy::Surfaces;
+use ol_records::{RecordDb, RecordId};
 use tes3::esp::{
     Alchemy, Apparatus, Armor, Book, Clothing, Ingredient, Light, Lockpick, MiscItem, Probe, RepairItem, Weapon,
 };
@@ -75,9 +75,9 @@ fn surfaces(db: &RecordDb, mut id: impl FnMut(&str) -> SurfaceId) -> HashMap<Rec
 #[cfg(test)]
 mod tests {
     use mw_world::item_surfaces::register_kinds;
-    use sf_coords::WorldTransform;
-    use sf_records::RecordFormat;
-    use sf_world::{Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
+    use ol_coords::WorldTransform;
+    use ol_records::RecordFormat;
+    use ol_world::{Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
     use tes3::esp::{ArmorType, WeaponType};
 
     use super::*;
@@ -87,7 +87,7 @@ mod tests {
         mw_records::register_kinds(&mut db).unwrap();
         register_kinds(&mut db).unwrap();
         let src = db.add_source("test", &[]);
-        let outcome = sf_records::apply_record_file(&mut db, src, text, RecordFormat::Ron).unwrap();
+        let outcome = ol_records::apply_record_file(&mut db, src, text, RecordFormat::Ron).unwrap();
         assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
         for (item, weapon_type) in [("a sword", WeaponType::LongBladeTwoClose), ("a bow", WeaponType::MarksmanBow), ("an oar", WeaponType::BluntTwoWide)] {
             let mut w = Weapon::default();
@@ -130,8 +130,8 @@ mod tests {
         let db = game(r#"[define(kind: "mw.item.surface", id: "potion", value: (surface: "tin"))]"#);
         let dir = std::env::temp_dir().join(format!("scrib-item-surfaces-{}", std::process::id()));
         let mut app = bevy_app::App::new();
-        let store = sf_bake::Store::open(&dir).unwrap();
-        crate::physics::add(&mut app, store, sf_bake::Manifest::default(), false, Some(Arc::new(db)));
+        let store = ol_bake::Store::open(&dir).unwrap();
+        crate::physics::add(&mut app, store, ol_bake::Manifest::default(), false, Some(Arc::new(db)));
         let flask = Placement {
             id: PlacementId(1),
             base: RecordRef::new("ALCH", RecordId::new("a flask")),
@@ -140,7 +140,7 @@ mod tests {
             class: PlacementClass::Dynamic,
             flags: PlacementFlags::default(),
         };
-        let id = app.world().resource::<sf_physics_bevy::PhysicsBodySource>().items.surface(&WorldspaceId::new("room"), &flask);
+        let id = app.world().resource::<ol_physics_bevy::PhysicsBodySource>().items.surface(&WorldspaceId::new("room"), &flask);
         assert_eq!(app.world().resource::<Surfaces>().0.name(id), "tin");
         let _ = std::fs::remove_dir_all(dir);
     }

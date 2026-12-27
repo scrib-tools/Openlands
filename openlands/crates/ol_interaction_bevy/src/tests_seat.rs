@@ -1,4 +1,4 @@
-//! `IN2b2` headless tests: the pose-slot default with the action layer (`SfActionPlugin` on flat
+//! `IN2b2` headless tests: the pose-slot default with the action layer (`OlActionPlugin` on flat
 //! ground, `SEAT_RULES` with stand-in clips): approval → claim → seat offer → occupy → release.
 //! Exact on claim events, answers and seat events.
 
@@ -8,23 +8,23 @@ use std::time::Duration;
 
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
 use glam::{Quat, Vec2, Vec3};
-use sf_action::{
+use ol_action::{
     ActionClass, ActionEvent, ActionState, BASE_RULES, CharacterId, CharacterParams, Command, Origin, RootPath, RuleKey,
     RuleSetBuilder, SEAT_RULES, SlotInfo, SlotTable,
 };
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionRules, ActionSystems, ActionTick, SeatAim, SfActionPlugin};
-use sf_anim::RootPose;
-use sf_controller::{GroundHit, GroundProbe, HeightSurface, Locomotion, MoverParams, ProbeQuery, TerrainProbe};
-use sf_coords::WorldPos;
-use sf_ids::{ActorKey, PlayerKey};
-use sf_interaction::{
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionRules, ActionSystems, ActionTick, SeatAim, OlActionPlugin};
+use ol_anim::RootPose;
+use ol_controller::{GroundHit, GroundProbe, HeightSurface, Locomotion, MoverParams, ProbeQuery, TerrainProbe};
+use ol_coords::WorldPos;
+use ol_ids::{ActorKey, PlayerKey};
+use ol_interaction::{
     ClipFamily, Entrance, EventKind, IkTargets, InteractionEvent, InvalidReason, Occupancy, Phase, Refusal, Side, SlotDef,
     SlotKind, SlotRef, TagFilter, TagId, UserKey, VerbDef,
 };
-use sf_records::RecordId;
-use sf_script_bevy::sf_script::Handle;
-use sf_script_bevy::{PLAYER, ScriptsPlugin};
-use sf_tunables_bevy::TunablesPlugin;
+use ol_records::RecordId;
+use ol_script_bevy::ol_script::Handle;
+use ol_script_bevy::{PLAYER, ScriptsPlugin};
+use ol_tunables_bevy::TunablesPlugin;
 use smallvec::{SmallVec, smallvec};
 
 use super::*;
@@ -201,7 +201,7 @@ fn record(
         let seat = c.output.events.iter().filter(|ev| {
             matches!(
                 ev.kind,
-                sf_action::EventKind::SeatEntered(_) | sf_action::EventKind::SeatExited(_) | sf_action::EventKind::SeatRefused(_)
+                ol_action::EventKind::SeatEntered(_) | ol_action::EventKind::SeatExited(_) | ol_action::EventKind::SeatRefused(_)
             )
         });
         let seen: Vec<(Entity, ActionEvent)> = seat.map(|ev| (e, *ev)).collect();
@@ -217,7 +217,7 @@ fn record_reports(mut log: ResMut<Log>, mut reports: MessageReader<SeatReport>) 
 
 fn app() -> App {
     let mut app = App::new();
-    app.add_plugins((TimePlugin, TunablesPlugin, ScriptsPlugin, InteractionPlugin, SfActionPlugin::<Flat>::default()))
+    app.add_plugins((TimePlugin, TunablesPlugin, ScriptsPlugin, InteractionPlugin, OlActionPlugin::<Flat>::default()))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .insert_resource(Flat(TerrainProbe(Plane)))
         .insert_resource(rules())
@@ -244,7 +244,7 @@ fn spawn(app: &mut App, id: u64, at: Vec3, user: UserKey, actor: Handle, priorit
     spawn_facing(app, id, at, 0.0, user, actor, priority)
 }
 
-/// [`spawn`] with the body's yaw (`sf_controller::forward`: 0 faces +Z, pi/2 faces +X).
+/// [`spawn`] with the body's yaw (`ol_controller::forward`: 0 faces +Z, pi/2 faces +X).
 fn spawn_facing(app: &mut App, id: u64, at: Vec3, yaw: f32, user: UserKey, actor: Handle, priority: u8) -> Entity {
     let character = ActionCharacter::new(CharacterId(id), ActionState::new(RuleKey::of("loco")), CharacterParams::default());
     let body = ActionBody::new(Locomotion::new(WorldPos::from_f64(at.as_dvec3()), yaw), MoverParams::default(), WorldPos::ORIGIN);
@@ -273,7 +273,7 @@ fn mov(app: &App, e: Entity) -> RuleKey {
     app.world().get::<ActionCharacter>(e).unwrap().state.mov
 }
 
-fn aim(app: &App, e: Entity) -> Option<sf_action::SeatSense> {
+fn aim(app: &App, e: Entity) -> Option<ol_action::SeatSense> {
     app.world().get::<SeatAim>(e).unwrap().0
 }
 
@@ -294,7 +294,7 @@ fn kinds(app: &App) -> Vec<(UserKey, EventKind)> {
     app.world().resource::<Log>().changed.iter().filter(|e| e.slot == SLOT).map(|e| (e.user, e.kind)).collect()
 }
 
-fn seat_kinds(app: &App, e: Entity) -> Vec<sf_action::EventKind> {
+fn seat_kinds(app: &App, e: Entity) -> Vec<ol_action::EventKind> {
     app.world().resource::<Log>().seat_events.iter().filter(|(x, _)| *x == e).map(|(_, ev)| ev.kind).collect()
 }
 
@@ -376,7 +376,7 @@ fn an_approved_sit_claims_then_the_body_sits_and_the_claim_is_occupied() {
     assert!(ever(&app, p, ENTER));
     assert_eq!(claim(&app), Some((player(), Phase::Occupied)));
     assert_eq!(kinds(&app), vec![(player(), EventKind::Claimed), (player(), EventKind::Entered)]);
-    assert_eq!(seat_kinds(&app, p), vec![sf_action::EventKind::SeatEntered(0)]);
+    assert_eq!(seat_kinds(&app, p), vec![ol_action::EventKind::SeatEntered(0)]);
     assert_eq!(clips(&app, p), Some(chair_clips()), "seated: unchanged");
     assert_eq!(app.world().resource::<SeatUses>().get(player()).map(|u| u.phase), Some(SeatPhase::Seated));
     assert_eq!(app.world().resource::<SeatUses>().get(player()).and_then(|u| u.entry), Some(Side::Front));
@@ -405,7 +405,7 @@ fn a_jump_stands_up_and_releases_the_claim() {
         kinds(&app),
         vec![(player(), EventKind::Claimed), (player(), EventKind::Entered), (player(), EventKind::Released)]
     );
-    assert_eq!(seat_kinds(&app, p), vec![sf_action::EventKind::SeatEntered(0), sf_action::EventKind::SeatExited(0)]);
+    assert_eq!(seat_kinds(&app, p), vec![ol_action::EventKind::SeatEntered(0), ol_action::EventKind::SeatExited(0)]);
     assert_eq!(aim(&app, p), None);
     assert_eq!(clips(&app, p), None, "gone after the exit");
     assert!(app.world().resource::<SeatUses>().get(player()).is_none());
@@ -431,7 +431,7 @@ fn removing_the_seat_while_seated_stands_the_body_up_and_frees_the_slot() {
             (player(), EventKind::Invalidated(InvalidReason::OwnerDestroyed)),
         ]
     );
-    assert_eq!(seat_kinds(&app, p), vec![sf_action::EventKind::SeatEntered(0), sf_action::EventKind::SeatExited(0)]);
+    assert_eq!(seat_kinds(&app, p), vec![ol_action::EventKind::SeatEntered(0), ol_action::EventKind::SeatExited(0)]);
     assert!(app.world().resource::<SeatUses>().get(player()).is_none());
     assert_eq!(clips(&app, p), None, "gone once the lost seat's stand-up ended");
     // No release follows the exit: the hold ended with the object.
@@ -474,7 +474,7 @@ fn an_enter_refused_in_the_air_releases_the_claim_and_clears_the_aim() {
     app.world_mut().write_message(sit_command());
     frames(&mut app, 4);
     assert!(app.world().get::<ActionBody>(p).unwrap().loco.grounded.is_none(), "still falling");
-    assert_eq!(seat_kinds(&app, p), vec![sf_action::EventKind::SeatRefused(0)]);
+    assert_eq!(seat_kinds(&app, p), vec![ol_action::EventKind::SeatRefused(0)]);
     assert_eq!(kinds(&app), vec![(player(), EventKind::Claimed), (player(), EventKind::Released)]);
     assert_eq!(claim(&app), None);
     assert_eq!(aim(&app, p), None);
@@ -488,7 +488,7 @@ fn an_enter_refused_in_the_air_releases_the_claim_and_clears_the_aim() {
     assert!(matches!(got[1], SeatStep::Offered { entry: Some(Side::Front), .. }), "{got:?}");
     let SeatStep::EnterRefused(refusals) = &got[2] else { panic!("{got:?}") };
     assert!(
-        refusals.contains(&sf_action::Refusal { rule: RuleKey::of(ENTER), reason: sf_action::Refused::State }),
+        refusals.contains(&ol_action::Refusal { rule: RuleKey::of(ENTER), reason: ol_action::Refused::State }),
         "{refusals:?}"
     );
 }
@@ -545,7 +545,7 @@ fn an_approval_on_a_slot_already_held_reports_held_then_sits() {
     let mut app = app();
     let p = spawn(&mut app, 1, Vec3::ZERO, player(), PLAYER, 30);
     frames(&mut app, 10);
-    let mut terms = sf_interaction::SlotTerms::of(&chair().slots[0], app.world().resource::<InteractionClaims>().0.params());
+    let mut terms = ol_interaction::SlotTerms::of(&chair().slots[0], app.world().resource::<InteractionClaims>().0.params());
     terms.enabled = true;
     let op = Op::Claim { slot: SLOT, terms, tags: SmallVec::new() };
     app.world_mut().write_message(ClaimRequest(Request { user: player(), priority: 30, op }));
@@ -687,15 +687,15 @@ fn aliased_app() -> App {
     app
 }
 
-fn alias_of(app: &App, e: Entity, rule: &str) -> Option<sf_action::SlotKey> {
-    app.world().get::<sf_action_bevy::ActionAliases>(e).unwrap().0.get(sf_action::SlotKey::of(rule))
+fn alias_of(app: &App, e: Entity, rule: &str) -> Option<ol_action::SlotKey> {
+    app.world().get::<ol_action_bevy::ActionAliases>(e).unwrap().0.get(ol_action::SlotKey::of(rule))
 }
 
 fn no_aliases(app: &App, e: Entity) -> bool {
-    app.world().get::<sf_action_bevy::ActionAliases>(e).unwrap().0.is_empty()
+    app.world().get::<ol_action_bevy::ActionAliases>(e).unwrap().0.is_empty()
 }
 
-fn playing(app: &App, e: Entity) -> Option<sf_action::SlotKey> {
+fn playing(app: &App, e: Entity) -> Option<ol_action::SlotKey> {
     app.world().get::<ActionCharacter>(e).unwrap().output.slot
 }
 
@@ -710,7 +710,7 @@ fn seated_aliased() -> (App, Entity) {
     frames(&mut app, 2);
     assert_eq!(claim(&app), Some((player(), Phase::Reserved)));
     assert_eq!(clips(&app, p), Some(chair_clips()));
-    assert_eq!(alias_of(&app, p, ENTER), Some(sf_action::SlotKey::of(CHAIR_ENTER)), "bound on the offer's tick");
+    assert_eq!(alias_of(&app, p, ENTER), Some(ol_action::SlotKey::of(CHAIR_ENTER)), "bound on the offer's tick");
     assert!(until(&mut app, 120, |a| mov(a, p) == RuleKey::of(LOOP)), "sat: {:?}", mov(&app, p));
     frames(&mut app, 2);
     (app, p)
@@ -722,13 +722,13 @@ fn an_aliased_sit_claims_then_the_body_sits_and_the_claim_is_occupied() {
     assert!(ever(&app, p, ENTER));
     assert_eq!(claim(&app), Some((player(), Phase::Occupied)));
     assert_eq!(kinds(&app), vec![(player(), EventKind::Claimed), (player(), EventKind::Entered)]);
-    assert_eq!(seat_kinds(&app, p), vec![sf_action::EventKind::SeatEntered(0)]);
+    assert_eq!(seat_kinds(&app, p), vec![ol_action::EventKind::SeatEntered(0)]);
     assert_eq!(app.world().resource::<SeatUses>().get(player()).map(|u| u.phase), Some(SeatPhase::Seated));
     let feet = app.world().get::<ActionBody>(p).unwrap().loco.position.to_f64().as_vec3();
     assert!(feet.distance(Vec3::new(0.1, 0.0, 0.6)) < 1e-3, "{feet:?}");
-    assert_eq!(alias_of(&app, p, ENTER), Some(sf_action::SlotKey::of(CHAIR_ENTER)));
-    assert_eq!(alias_of(&app, p, LOOP), Some(sf_action::SlotKey::of(CHAIR_LOOP)));
-    assert_eq!(alias_of(&app, p, EXIT), Some(sf_action::SlotKey::of(CHAIR_EXIT)));
+    assert_eq!(alias_of(&app, p, ENTER), Some(ol_action::SlotKey::of(CHAIR_ENTER)));
+    assert_eq!(alias_of(&app, p, LOOP), Some(ol_action::SlotKey::of(CHAIR_LOOP)));
+    assert_eq!(alias_of(&app, p, EXIT), Some(ol_action::SlotKey::of(CHAIR_EXIT)));
 }
 
 #[test]
@@ -736,21 +736,21 @@ fn the_aliases_are_gone_the_tick_after_the_stand_up() {
     let (mut app, p) = seated_aliased();
     app.world_mut().resource_mut::<Presses>().0.push((p, ActionClass::Jump));
     assert!(
-        until(&mut app, 120, |a| seat_kinds(a, p).contains(&sf_action::EventKind::SeatExited(0))),
+        until(&mut app, 120, |a| seat_kinds(a, p).contains(&ol_action::EventKind::SeatExited(0))),
         "stood: {:?}",
         mov(&app, p)
     );
     assert!(ever(&app, p, EXIT));
     frames(&mut app, 1);
     assert_eq!(clips(&app, p), None);
-    assert!(no_aliases(&app, p), "{:?}", app.world().get::<sf_action_bevy::ActionAliases>(p));
+    assert!(no_aliases(&app, p), "{:?}", app.world().get::<ol_action_bevy::ActionAliases>(p));
     assert_eq!(claim(&app), None);
 }
 
 #[test]
 fn the_exit_alias_is_latched_while_the_stand_up_plays() {
     let (mut app, p) = seated_aliased();
-    let (front, left) = (Some(sf_action::SlotKey::of(CHAIR_EXIT)), Some(sf_action::SlotKey::of(CHAIR_EXIT_LEFT)));
+    let (front, left) = (Some(ol_action::SlotKey::of(CHAIR_EXIT)), Some(ol_action::SlotKey::of(CHAIR_EXIT_LEFT)));
     // Seated (the loop plays): a new exit side rebinds at once, and back.
     app.world_mut().resource_mut::<ForceExit>().0 = Some(Side::Left);
     frames(&mut app, 1);
@@ -760,7 +760,7 @@ fn the_exit_alias_is_latched_while_the_stand_up_plays() {
     assert_eq!(alias_of(&app, p, EXIT), front);
     // Stand up; once the exit plays, the side changes under it: the alias keeps the front exit.
     app.world_mut().resource_mut::<Presses>().0.push((p, ActionClass::Jump));
-    let exit = sf_action::SlotKey::of(EXIT);
+    let exit = ol_action::SlotKey::of(EXIT);
     assert!(until(&mut app, 60, |a| playing(a, p) == Some(exit)), "stand-up: {:?}", mov(&app, p));
     app.world_mut().resource_mut::<ForceExit>().0 = Some(Side::Left);
     let mut ticks = 0;
@@ -864,7 +864,7 @@ fn sits_after(name: &str, at: Vec3, yaw: f32, offered: impl Fn(&SeatStep) -> boo
     assert_eq!(mov(&app, p), RuleKey::of(LOOP), "{name}");
     assert_eq!(claim(&app), Some((player(), Phase::Occupied)), "{name}");
     assert!(err < 1e-3, "{name}: {feet:?}");
-    assert_eq!(seat_kinds(&app, p), vec![sf_action::EventKind::SeatEntered(0)], "{name}");
+    assert_eq!(seat_kinds(&app, p), vec![ol_action::EventKind::SeatEntered(0)], "{name}");
 }
 
 #[test]
@@ -932,7 +932,7 @@ fn the_stick_during_the_approach_gives_the_seat_back() {
     assert_eq!(trail.iter().filter(|s| **s == SeatStep::Approaching).count(), 1, "{trail:?}");
     let [.., approaching, SeatStep::EnterRefused(r)] = trail.as_slice() else { panic!("{trail:?}") };
     assert_eq!(*approaching, SeatStep::Approaching, "{trail:?}");
-    let cancelled = sf_action::Refusal { rule: RuleKey::of(SIT_APPROACH), reason: sf_action::Refused::ApproachCancelled };
+    let cancelled = ol_action::Refusal { rule: RuleKey::of(SIT_APPROACH), reason: ol_action::Refused::ApproachCancelled };
     assert!(r.contains(&cancelled), "{r:?}");
     assert_eq!(claim(&app), None);
     assert_eq!(aim(&app, p), None);
@@ -945,9 +945,9 @@ fn the_stick_during_the_approach_gives_the_seat_back() {
 /// played by the test (it writes `done`): exact on the phases, the aim, the claim and the reports.
 #[cfg(feature = "physics")]
 mod lead {
-    use sf_interaction::data::{Vocabulary, register_kinds};
-    use sf_records::{RecordDb, RecordFormat, apply_record_file};
-    use sf_world::{Placement, PlacementClass, PlacementFlags, RecordRef, WorldspaceId};
+    use ol_interaction::data::{Vocabulary, register_kinds};
+    use ol_records::{RecordDb, RecordFormat, apply_record_file};
+    use ol_world::{Placement, PlacementClass, PlacementFlags, RecordRef, WorldspaceId};
 
     use super::*;
     use crate::furniture::Furniture;
@@ -990,7 +990,7 @@ mod lead {
             id: CHAIR,
             base: RecordRef::new("stat", "chair_01"),
             model: None,
-            transform: sf_coords::WorldTransform::IDENTITY,
+            transform: ol_coords::WorldTransform::IDENTITY,
             class: PlacementClass::Static,
             flags: PlacementFlags::empty(),
         };
@@ -1069,8 +1069,8 @@ mod lead {
     #[test]
     fn a_chair_already_out_is_not_pulled_and_still_pushed_home() {
         let mut app = lead_app();
-        let was = sf_coords::WorldTransform { pos: WorldPos::ORIGIN.offset(Vec3::new(0.0, 0.0, -0.4)), ..sf_coords::WorldTransform::IDENTITY };
-        home::store(app.world().resource::<sf_world_bevy::WorldOverlay>(), CHAIR, &was);
+        let was = ol_coords::WorldTransform { pos: WorldPos::ORIGIN.offset(Vec3::new(0.0, 0.0, -0.4)), ..ol_coords::WorldTransform::IDENTITY };
+        home::store(app.world().resource::<ol_world_bevy::WorldOverlay>(), CHAIR, &was);
         let p = spawn(&mut app, 1, Vec3::ZERO, player(), PLAYER, 30);
         frames(&mut app, 10);
         app.world_mut().write_message(sit_command());
@@ -1123,7 +1123,7 @@ fn pose_def(id: &str, verb: TagId, family: &str, sleep: bool) -> Arc<Interactabl
     def.slots[0].verb.verb = verb;
     def.slots[0].clips = ClipFamily(family.into());
     if sleep {
-        def.verbs.push(VerbDef { verb: sf_interaction::VERB_SLEEP, priority: 1, requires: TagFilter::default() });
+        def.verbs.push(VerbDef { verb: ol_interaction::VERB_SLEEP, priority: 1, requires: TagFilter::default() });
     }
     Arc::new(def)
 }
@@ -1184,11 +1184,11 @@ fn a_pose_verb_the_host_cannot_play_is_not_offered() {
 fn sleep_lies_down_first_then_asks_for_rest() {
     let mut app = aliased_app();
     app.init_resource::<Rests>().add_systems(bevy_app::Last, gather_rests);
-    let lie = sf_interaction::VERB_LIE;
+    let lie = ol_interaction::VERB_LIE;
     insert(&mut app, BED, pose_def("bed", lie, "seat.chair", true), 0.0);
     let p = spawn(&mut app, 1, Vec3::new(0.0, 0.0, -1.0), player(), PLAYER, 30);
     frames(&mut app, 10);
-    let sleep = ActivateCommand { target: BED, verb: Some(sf_interaction::VERB_SLEEP), slot: None, ..sit_command() };
+    let sleep = ActivateCommand { target: BED, verb: Some(ol_interaction::VERB_SLEEP), slot: None, ..sit_command() };
     app.world_mut().write_message(sleep.clone());
     frames(&mut app, 2);
     assert!(app.world().resource::<Rests>().0.is_empty(), "no rest on the press");
@@ -1215,8 +1215,8 @@ fn sleep_lies_down_first_then_asks_for_rest() {
 fn bed_app() -> (App, ActivateCommand) {
     let mut app = aliased_app();
     app.init_resource::<Rests>().add_systems(bevy_app::Last, gather_rests);
-    insert(&mut app, BED, pose_def("bed", sf_interaction::VERB_LIE, "seat.chair", true), 0.0);
-    let sleep = ActivateCommand { target: BED, verb: Some(sf_interaction::VERB_SLEEP), slot: None, ..sit_command() };
+    insert(&mut app, BED, pose_def("bed", ol_interaction::VERB_LIE, "seat.chair", true), 0.0);
+    let sleep = ActivateCommand { target: BED, verb: Some(ol_interaction::VERB_SLEEP), slot: None, ..sit_command() };
     (app, sleep)
 }
 
@@ -1241,8 +1241,8 @@ fn a_sleep_that_cannot_lie_down_still_asks_for_rest() {
     let p = spawn(&mut app, 1, Vec3::new(0.0, 0.0, -1.0), player(), PLAYER, 30);
     let _n = spawn(&mut app, 2, Vec3::new(1.0, 0.0, 0.0), npc(), NPC_HANDLE, 90);
     frames(&mut app, 10);
-    app.world_mut().write_message(ScriptActivate { target: Handle(BED.0), actor: NPC_HANDLE, verb: Some(sf_interaction::VERB_LIE) });
-    app.world_mut().write_message(ScriptActivate { target: Handle(BED.0), actor: PLAYER, verb: Some(sf_interaction::VERB_SLEEP) });
+    app.world_mut().write_message(ScriptActivate { target: Handle(BED.0), actor: NPC_HANDLE, verb: Some(ol_interaction::VERB_LIE) });
+    app.world_mut().write_message(ScriptActivate { target: Handle(BED.0), actor: PLAYER, verb: Some(ol_interaction::VERB_SLEEP) });
     frames(&mut app, 6);
     assert_eq!(bed_claim(&app).map(|c| c.0), Some(npc()));
     let got = bed_steps(&app, player(), p);
@@ -1302,8 +1302,8 @@ fn a_sleep_cancelled_with_the_stick_asks_for_no_rest_and_the_next_one_works() {
 fn the_pose_blend_tunable_reaches_the_sense_down_to_zero() {
     for secs in [1.5_f32, 0.0] {
         let mut app = app();
-        let id = app.world().resource::<sf_tunables_bevy::Tunables>().id("interact.pose.blend_s").expect("registered");
-        app.world_mut().resource_mut::<sf_tunables_bevy::Tunables>().set(id, sf_tunables::Value::Float(f64::from(secs))).expect("0 is in range");
+        let id = app.world().resource::<ol_tunables_bevy::Tunables>().id("interact.pose.blend_s").expect("registered");
+        app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>().set(id, ol_tunables::Value::Float(f64::from(secs))).expect("0 is in range");
         frames(&mut app, 2);
         let p = spawn(&mut app, 1, Vec3::ZERO, player(), PLAYER, 30);
         frames(&mut app, 10);

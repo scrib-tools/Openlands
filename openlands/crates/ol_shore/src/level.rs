@@ -5,7 +5,7 @@
 
 use glam::{DVec2, Vec2};
 use rayon::prelude::*;
-use sf_level::Level;
+use ol_level::Level;
 
 use crate::frame::{ShoreFrame, ShorePlacement};
 use crate::sand;

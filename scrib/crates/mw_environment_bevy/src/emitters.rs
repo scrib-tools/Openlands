@@ -11,9 +11,9 @@ use bevy_log::warn;
 use mw_assets::emitters::EmitterClasses;
 use mw_assets::gpu_particles::Modern;
 use mw_boot_bevy::hot_reload::{LiveRecords, RecordsChanged};
-use sf_emitters::Classes;
-use sf_fx::StandIns;
-use sf_records::RecordDb;
+use ol_emitters::Classes;
+use ol_fx::StandIns;
+use ol_records::RecordDb;
 
 /// Sets [`EmitterClasses`] from these records (`None`: the builtin mod's) and keeps it after a records reload.
 /// After `mw_assets::MwAssetsPlugin`.
@@ -30,7 +30,7 @@ impl Plugin for EmitterRecords {
 }
 
 /// Registers the live tunables of `db`'s classes in `tunables`, as a start with `db` does, without an app.
-pub fn register_classes(tunables: &mut sf_tunables_bevy::Tunables, db: &RecordDb) {
+pub fn register_classes(tunables: &mut ol_tunables_bevy::Tunables, db: &RecordDb) {
     mw_assets::emitters::register_classes(tunables, &Classes::from_db(db).0);
 }
 

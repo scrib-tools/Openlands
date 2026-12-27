@@ -1,6 +1,6 @@
 //! What the host binds: the particle effects' tunables.
 
-use sf_tunables::{AnyDef, Def, Group, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Group, Source, Unit, def};
 
 /// `fx.enabled`.
 pub const FX_ENABLED: Def<bool> = def!(bool "fx.enabled" = true)
@@ -32,7 +32,7 @@ pub const FX_WADING: Def<bool> = def!(bool "fx.wading.enabled" = false)
     .source(Source::Guess)
     .group(Group::Effects);
 
-// spec: superfargoth/docs/specs/water-below-life.md
+// spec: openlands/docs/specs/water-below-life.md
 /// `fx.below.enabled`.
 pub const FX_BELOW: Def<bool> = def!(bool "fx.below.enabled" = false)
     .help("Particle effects: specks and bubbles under water (off until the owner passed their look and their cost)")
@@ -101,7 +101,7 @@ pub const FX_SHARE_M: Def<f32> = def!(float "fx.share_m" = 12.0)
     .source(Source::Guess)
     .group(Group::Effects);
 
-// spec: superfargoth/docs/specs/particles.md
+// spec: openlands/docs/specs/particles.md
 /// `fx.flame.volume`.
 pub const FX_FLAME_VOLUME: Def<bool> = def!(bool "fx.flame.volume" = false)
     .help("Standing flames with depth: each looked through step by step, no two alike (off: the sheet of pictures; off until the owner passed their look and their cost)")
@@ -140,7 +140,7 @@ pub const FX_CORONET_OPACITY: Def<f32> = def!(float "fx.coronet.opacity" = 1.0)
     .source(Source::Guess)
     .group(Group::Effects);
 
-// spec: superfargoth/docs/specs/fall-leaves.md
+// spec: openlands/docs/specs/fall-leaves.md
 /// `fx.leaves.enabled`.
 pub const FX_LEAVES: Def<bool> = def!(bool "fx.leaves.enabled" = false)
     .help("Leaves and needles come loose from the trees near you, more in a gust; needs fx.enabled")

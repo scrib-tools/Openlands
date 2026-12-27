@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 use crate::challenge::{
     ChallengeEnd, ChallengeEvent, ChallengeInput, ChallengeKindDef, ChallengeMode, ChallengeSolver, ChallengeStart, Params, SolverState,

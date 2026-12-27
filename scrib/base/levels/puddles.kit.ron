@@ -1,4 +1,4 @@
-// Puddle water level check (scene `puddles`, its `kit:`; test-scene-kit.md; superfargoth surface-weather.md "Puddle water level").
+// Puddle water level check (scene `puddles`, its `kit:`; test-scene-kit.md; openlands surface-weather.md "Puddle water level").
 // No keys: Insert (pad L3+R3) opens the panel. The old look = the switch on "old" and the water level at 1.5.
 Kit(
   title: "Puddles on cobbles",

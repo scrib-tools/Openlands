@@ -371,10 +371,10 @@ fn batched_point_shadows_run_after_copies_and_before_camera_driver() {
 /// binds live to the Bevy resource.
 #[test]
 fn batched_pass_tunable_binds_live() {
-    use sf_tunables_bevy::{SetBy, SetTunable};
+    use ol_tunables_bevy::{SetBy, SetTunable};
 
     let mut app = bevy_app::App::new();
-    app.add_plugins((sf_tunables_bevy::TunablesPlugin, crate::ShadowQualityPlugin))
+    app.add_plugins((ol_tunables_bevy::TunablesPlugin, crate::ShadowQualityPlugin))
         .init_resource::<bevy_pbr::PointShadowBatchedPass>();
     app.update();
     assert!(!app.world().resource::<bevy_pbr::PointShadowBatchedPass>().0, "default off until A/B confirms win");
@@ -546,7 +546,7 @@ fn atlas_tile_packing_round_trip() {
         assert!((packed.uv_scale - f32::from(rect[2]) / f32::from(atlas_size)).abs() < 1e-6);
     }
     // F4: each tile's radius from the reference tile, the same rule as the policy's.
-    let cfg = sf_sky::shadow_atlas::ShadowAtlasConfig::default();
+    let cfg = ol_sky::shadow_atlas::ShadowAtlasConfig::default();
     for tile in [128_u16, 256, 512, 1024] {
         let gpu = bevy_pbr::atlas_tile_pcf_radius(u32::from(tile), cfg.soft_pcf_radius, cfg.pcf_ref_tile_px);
         assert!((gpu - cfg.pcf_radius_texels(tile)).abs() < 1e-6, "tile {tile}: {gpu}");
@@ -568,10 +568,10 @@ fn atlas_live_toggle_contact_cap_and_moving_lamp() {
     use bevy_pbr::{AtlasPointShadowMap, AtlasPointShadowReport, PointShadowAtlasConfig};
     use bevy_time::Time;
     use bevy_transform::components::GlobalTransform;
-    use sf_tunables_bevy::{SetBy, SetTunable};
+    use ol_tunables_bevy::{SetBy, SetTunable};
 
     let mut app = bevy_app::App::new();
-    app.add_plugins((sf_tunables_bevy::TunablesPlugin, crate::ShadowQualityPlugin, crate::PointShadowPlugin))
+    app.add_plugins((ol_tunables_bevy::TunablesPlugin, crate::ShadowQualityPlugin, crate::PointShadowPlugin))
         .init_resource::<Time>()
         .init_resource::<PointLightShadowMap>();
 
@@ -681,10 +681,10 @@ fn atlas_tier_resize_keeps_statics_baked_and_hands_over_on_confirm() {
     use bevy_pbr::{AtlasPointShadowMap, AtlasPointShadowReport};
     use bevy_time::TimeUpdateStrategy;
     use bevy_transform::components::GlobalTransform;
-    use sf_tunables_bevy::{SetBy, SetTunable};
+    use ol_tunables_bevy::{SetBy, SetTunable};
 
     let mut app = bevy_app::App::new();
-    app.add_plugins((bevy::MinimalPlugins, sf_tunables_bevy::TunablesPlugin, crate::ShadowQualityPlugin, crate::PointShadowPlugin))
+    app.add_plugins((bevy::MinimalPlugins, ol_tunables_bevy::TunablesPlugin, crate::ShadowQualityPlugin, crate::PointShadowPlugin))
         .init_resource::<PointLightShadowMap>()
         .insert_resource(TimeUpdateStrategy::ManualDuration(std::time::Duration::from_secs(1)));
     app.world_mut()
@@ -798,10 +798,10 @@ fn atlas_moving_torch_publishes_only_drawn_faces() {
     use bevy_shape::ViewFrustum;
     use bevy_time::TimeUpdateStrategy;
     use bevy_transform::components::GlobalTransform;
-    use sf_tunables_bevy::{SetBy, SetTunable};
+    use ol_tunables_bevy::{SetBy, SetTunable};
 
     let mut app = bevy_app::App::new();
-    app.add_plugins((bevy::MinimalPlugins, sf_tunables_bevy::TunablesPlugin, crate::ShadowQualityPlugin, crate::PointShadowPlugin))
+    app.add_plugins((bevy::MinimalPlugins, ol_tunables_bevy::TunablesPlugin, crate::ShadowQualityPlugin, crate::PointShadowPlugin))
         .init_resource::<PointLightShadowMap>()
         .insert_resource(TimeUpdateStrategy::ManualDuration(std::time::Duration::from_millis(50)));
 
@@ -978,10 +978,10 @@ fn atlas_blit_guard_ratio_aligns_cube_seam_across_tile_sizes() {
 #[test]
 fn shadow_stack_soft_pcf_contact_and_far_contracts() {
     use bevy_pbr::PointShadowAtlasConfig;
-    use sf_tunables_bevy::{SetBy, SetTunable};
+    use ol_tunables_bevy::{SetBy, SetTunable};
 
     let mut app = bevy_app::App::new();
-    app.add_plugins((sf_tunables_bevy::TunablesPlugin, crate::ShadowQualityPlugin, crate::PointShadowPlugin))
+    app.add_plugins((ol_tunables_bevy::TunablesPlugin, crate::ShadowQualityPlugin, crate::PointShadowPlugin))
         .init_resource::<bevy_time::Time>()
         .init_resource::<PointLightShadowMap>();
     app.update();
@@ -1012,7 +1012,7 @@ fn shadow_stack_soft_pcf_contact_and_far_contracts() {
     assert!(pbr.contains("ray_fade * thick_fade * edge_fade"), "pbr_functions.wesl applies smooth triple feathering (SH-14)");
     assert!(pbr.contains("min(world_len, max(0.03, view_dist * 0.05))"), "pbr_functions.wesl clamps contact ray length in screen space");
 
-    let far_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../sf_terrain_bevy/src/shaders/far_shadow.wesl");
+    let far_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ol_terrain_bevy/src/shaders/far_shadow.wesl");
     let far = std::fs::read_to_string(&far_path).expect("read far_shadow.wesl");
     assert!(far.contains("const FAR_FIRST_M: f32 = 4.0;"), "far_shadow.wesl uses camera-independent first step (RO-20)");
     assert!(!far.contains("FAR_FIRST_PER_M"), "far_shadow.wesl must not shift raymarch steps with camera distance");

@@ -8,11 +8,11 @@ use bevy_app::App;
 use bevy_ecs::prelude::*;
 use bevy_math::{Affine3A, IVec3, Vec3};
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
-use sf_controller::{CollisionBuilder, StaticShape, SurfaceId};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_physics::{BodyId, BodyKind};
-use sf_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
-use sf_world_bevy::{ActivateCx, ActiveWorldspace, PlacementSpawner, SpawnCx};
+use ol_controller::{CollisionBuilder, StaticShape, SurfaceId};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_physics::{BodyId, BodyKind};
+use ol_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
+use ol_world_bevy::{ActivateCx, ActiveWorldspace, PlacementSpawner, SpawnCx};
 
 use crate::{KinematicPlacements, Physics, PhysicsHook, PhysicsPlugin, PhysicsShapeSource, PhysicsStreaming};
 
@@ -45,7 +45,7 @@ fn leaf() -> IndexedPlacement {
         placement: Placement {
             id: ID,
             base: RecordRef::new("DOOR", "leaf"),
-            model: Some(sf_vfs::VfsPath::new("leaf.nif").unwrap()),
+            model: Some(ol_vfs::VfsPath::new("leaf.nif").unwrap()),
             transform: WorldTransform { pos: WorldPos::new(IVec3::new(1, 0, 1), Vec3::new(5.0, 0.0, 5.0)), ..WorldTransform::IDENTITY },
             class: PlacementClass::Static,
             flags: PlacementFlags::empty(),

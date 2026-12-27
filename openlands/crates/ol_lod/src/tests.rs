@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
 use glam::{DVec3, IVec3, Quat, Vec3};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_model::{CookSettings, Cooked, CookedModel, Material, MeshData, Model, Node};
-use sf_vfs::VfsPath;
-use sf_world::{IndexedPlacement, Partition, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_model::{CookSettings, Cooked, CookedModel, Material, MeshData, Model, Node};
+use ol_vfs::VfsPath;
+use ol_world::{IndexedPlacement, Partition, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef};
 
 use crate::build::{FarBakeSettings, FarModel, build_l1, build_parent, node_center};
 use crate::levels::{Drawn, FadeRange, FarLevels, coverage};
@@ -220,7 +220,7 @@ fn sphere_model() -> CookedModel {
 
 /// `model` cooked with a tangent basis on every material (the every-lit-material rule, B2).
 fn cook_static(model: &Model) -> CookedModel {
-    match sf_model::cook_with(model, &CookSettings::default(), &vec![true; model.materials.len()]).expect("cooks") {
+    match ol_model::cook_with(model, &CookSettings::default(), &vec![true; model.materials.len()]).expect("cooks") {
         Cooked::Static(m) => m,
         Cooked::Skipped { .. } | Cooked::Skinned(_) => panic!("static"),
     }
@@ -324,7 +324,7 @@ mod shared;
 fn faceted_sources_simplify_and_keep_hard_edges() {
     use crate::cluster::{ClusterBuilder, SimplifySettings, crease_normals};
     use glam::Affine3A;
-    use sf_model::Vertex;
+    use ol_model::Vertex;
     // The sphere, expanded to one vertex triple per face (flat shading).
     let model = sphere_model();
     let (v, i) = crate::cluster::decode_level(&model, 0).expect("decodes");
@@ -401,7 +401,7 @@ fn near_precombine_merges_statics_per_level() {
     assert_eq!(NearCombine::from_bytes(&near.to_bytes()).expect("decodes"), near);
     // Blended materials keep a placement out entirely.
     let mut glass = (*model).clone();
-    glass.materials[0].alpha = sf_model::AlphaMode::Blend;
+    glass.materials[0].alpha = ol_model::AlphaMode::Blend;
     let glass = Arc::new(glass);
     let none = build_near(Partition::STREAMING, cell, &placements[..2], &|_: &VfsPath| Some(glass.clone()), &|_| false).expect("builds");
     assert!(none.is_none());
@@ -490,7 +490,7 @@ fn wall_mesh(material: u32) -> MeshData {
 /// carries blended submeshes through L2 and drops them at L3.
 #[test]
 fn blended_proxies_build_at_l1_carry_to_l2_and_drop_at_l3() {
-    use sf_model::AlphaMode;
+    use ol_model::AlphaMode;
 
     // Tall pure-blended panel (alpha 0.5, emissive 0.3, double-sided): default policy must still be Merge.
     let blend_mat = Material {
@@ -637,7 +637,7 @@ fn a_light_without_a_visible_source_is_not_baked() {
 /// texture average), through the node bytes and into L2; the unclassed one is the plain B5a material.
 #[test]
 fn an_emitter_class_splits_blended_groups_and_survives_the_proxy_material() {
-    use sf_model::AlphaMode;
+    use ol_model::AlphaMode;
 
     use crate::cluster::{BlendEmitter, blend_emitter};
     use crate::policy::FarSource;
@@ -747,7 +747,7 @@ fn blended_far_proxy_handoff_covers_lead_bands() {
 /// the node can't draw are listed in `unrepresented` (no handoff for them).
 #[test]
 fn back_to_back_blended_sheet_survives_and_drops_are_unrepresented() {
-    use sf_model::AlphaMode;
+    use ol_model::AlphaMode;
 
     let mut sheet = wall_mesh(0);
     sheet.positions.extend(sheet.positions.clone());

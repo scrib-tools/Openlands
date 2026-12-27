@@ -1,5 +1,5 @@
 //! The exterior's world index and terrain products (specs:
-//! `superfargoth/docs/specs/streaming.md` "Index building",
+//! `openlands/docs/specs/streaming.md` "Index building",
 //! `terrain.md`, `docs/specs/world-adapter.md`).
 //!
 //! The model steps run first (the index reads `model.info`); then
@@ -20,18 +20,18 @@ use std::time::{Duration, Instant};
 
 use glam::Vec3;
 use mw_world::{MwTerrainSource, MwWorldSource, SourceOptions, TerrainLayerDef, ids, terrain};
-use sf_bake::{BakeError, Baker, Digest, ProductKey};
-use sf_model::steps::ModelInfoStep;
-use sf_records::{RecordDb, RecordId};
-use sf_terrain::bake::{
+use ol_bake::{BakeError, Baker, Digest, ProductKey};
+use ol_model::steps::ModelInfoStep;
+use ol_records::{RecordDb, RecordId};
+use ol_terrain::bake::{
     LAYER_KIND, LayerFile, LayerImage, LayerSource, PlacementFootprints, SOURCE_TILE_KIND, TerrainBake,
     TerrainBakeConfig, TerrainLayer, source_tile_record,
 };
-use sf_terrain::{FOOTPRINT_FEATHER, LAYER_ARRAY_MAX_EDGE, LAYERS_BAKE_FLOOR_PX, LayerCap, TerrainSource};
-use sf_tunables::Tunables;
-use sf_vfs::Vfs;
-use sf_world::bake::WorldBake;
-use sf_world::{IndexParams, WorldspaceId};
+use ol_terrain::{FOOTPRINT_FEATHER, LAYER_ARRAY_MAX_EDGE, LAYERS_BAKE_FLOOR_PX, LayerCap, TerrainSource};
+use ol_tunables::Tunables;
+use ol_vfs::Vfs;
+use ol_world::bake::WorldBake;
+use ol_world::{IndexParams, WorldspaceId};
 
 use crate::texture_profiles::TextureSources;
 use crate::textures::decode_rgba;
@@ -47,7 +47,7 @@ pub fn ground_cap(texture_cap: Option<u32>, tunables: &Tunables) -> LayerCap {
     LayerCap::preset(texture_cap).at_least(floor)
 }
 
-/// The exterior's terrain layers as an `sf_terrain` [`LayerSource`].
+/// The exterior's terrain layers as an `ol_terrain` [`LayerSource`].
 pub struct MwLayers {
     layers: BTreeMap<RecordId, TerrainLayer>,
     /// Companion file and map → its conversion to the canonical layout (T5, [`layer_maps`]).
@@ -267,13 +267,13 @@ pub fn bake_exterior(
 
     let t = Instant::now();
     let mut footprints = PlacementFootprints::new();
-    let bounds_of = |p: &sf_world::Placement| {
+    let bounds_of = |p: &ol_world::Placement| {
         let (min, max) = bounds.get(p.model.as_ref()?.as_str())?;
         Some((Vec3::from_array(*min), Vec3::from_array(*max)))
     };
     footprints.set_worldspace(&ext, source.all_placements(&ext), &bounds_of, FOOTPRINT_FEATHER);
     // Riverbeds and other shapes the files cut into the ground (`sf.terrain.ground_shape`, terrain.md).
-    let shapes = sf_terrain::GroundShapes::from_db(db);
+    let shapes = ol_terrain::GroundShapes::from_db(db);
     for problem in &shapes.problems {
         eprintln!("{problem}");
     }

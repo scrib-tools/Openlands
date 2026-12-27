@@ -1,4 +1,4 @@
-//! A held body's shapes for the physics world (superfargoth character-shapes.md slice S3, PH-15): Delirium's own
+//! A held body's shapes for the physics world (openlands character-shapes.md slice S3, PH-15): Delirium's own
 //! parts as the framework's [`ShapeSet`], so balls and props thrown at a body Delirium holds hit its limbs (kinematic
 //! body proxies) and every contact start pushes the struck part again.
 //!
@@ -11,8 +11,8 @@
 use delirium::prelude::Transform;
 use delirium::ragdoll::Build;
 use glam::{Affine3A, Quat, Vec3};
-use sf_anim::Skeleton;
-use sf_ragdoll::{BoneShape, Capsule, ShapeSet};
+use ol_anim::Skeleton;
+use ol_ragdoll::{BoneShape, Capsule, ShapeSet};
 
 use crate::PartTable;
 

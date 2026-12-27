@@ -7,7 +7,7 @@ use bevy_ecs::prelude::*;
 use bevy_ui::UiScale;
 use bevy_ui_widgets::SliderDragState;
 use bevy_window::{PrimaryWindow, Window};
-use sf_tunables_bevy::TunableSystems;
+use ol_tunables_bevy::TunableSystems;
 
 use crate::UiSettings;
 
@@ -20,11 +20,11 @@ pub struct InterfaceLimits {
 
 impl Default for InterfaceLimits {
     fn default() -> Self {
-        Self { min_width: sf_ui::INTERFACE_MIN_WIDTH.default_value(), min_height: sf_ui::INTERFACE_MIN_HEIGHT.default_value() }
+        Self { min_width: ol_ui::INTERFACE_MIN_WIDTH.default_value(), min_height: ol_ui::INTERFACE_MIN_HEIGHT.default_value() }
     }
 }
 
-/// The part of [`UiScale`] that comes from the window's size ([`sf_ui::window_growth`]). A font in `vh` grows with the window by itself and gets
+/// The part of [`UiScale`] that comes from the window's size ([`ol_ui::window_growth`]). A font in `vh` grows with the window by itself and gets
 /// only the rest.
 #[derive(Resource, Clone, Copy, Debug, PartialEq)]
 pub(crate) struct WindowGrowth(pub f32);
@@ -79,7 +79,7 @@ fn scale_interface(
     let (now, grown) = match windows.single().map(|w| (w.width(), w.height())) {
         // Minimised: the window that comes back is the one before.
         Ok((width, height)) if width <= 0.0 || height <= 0.0 => return,
-        Ok(window) => (sf_ui::interface_scale(choice, window, (limits.min_width, limits.min_height)), sf_ui::window_growth(window)),
+        Ok(window) => (ol_ui::interface_scale(choice, window, (limits.min_width, limits.min_height)), ol_ui::window_growth(window)),
         Err(_) => (choice, 1.0),
     };
     growth.set_if_neq(WindowGrowth(grown));

@@ -1,5 +1,5 @@
 [package]
-name = "sf_shore"
+name = "ol_shore"
 description = "Bevy-free core of the simulated shore (a port of Swash, MIT): its settings and tunables, the square's placement on a level, the swell components and the CPU twins of the sea and time step functions (shore-sim.md)"
 version.workspace = true
 edition.workspace = true
@@ -11,14 +11,14 @@ doctest = false
 [dependencies]
 glam.workspace = true
 rayon.workspace = true
-sf_level.workspace = true
-sf_tunables.workspace = true
-sf_water = { path = "../sf_water", version = "0.1.0" }
+ol_level.workspace = true
+ol_tunables.workspace = true
+ol_water = { path = "../ol_water", version = "0.1.0" }
 
 [dev-dependencies]
 # The sea around the square as the water query answers it.
-sf_coords.workspace = true
-sf_world.workspace = true
+ol_coords.workspace = true
+ol_world.workspace = true
 
 [lints]
 workspace = true

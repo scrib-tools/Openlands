@@ -2,12 +2,12 @@
 //! counters (far-field.md, "Runtime").
 //!
 //! - L1 nodes ride the streaming far ring through [`FarHook`] (an
-//!   `sf_world_bevy::CellProxies`): loaded in the assets stage, spawned in
+//!   `ol_world_bevy::CellProxies`): loaded in the assets stage, spawned in
 //!   the spawn stage under the cell's level group, revealed with it,
 //!   despawned with it.
 //! - L2/L3 nodes are resident for the whole worldspace (their bytes are in
 //!   the far directory), each under its own `Stationary` grid entity.
-//! - Every part carries a `VisibilityRange` from `sf_lod`'s lead bands;
+//! - Every part carries a `VisibilityRange` from `ol_lod`'s lead bands;
 //!   Bevy does the switching and dithering. [`residency_pass`] only forces
 //!   a node fully visible while children it covers aren't resident.
 
@@ -29,14 +29,14 @@ use bevy_pbr::{MeshMaterial3d, StandardMaterial};
 use bevy_platform::time::Instant;
 use bevy_transform::components::{GlobalTransform, Transform};
 use big_space::prelude::Stationary;
-use sf_coords::WorldPos;
-use sf_diag_bevy::DiagCounters;
-use sf_diag_bevy::sf_diag::unit;
-use sf_lod::products::{DIR_STEP, IMPOSTOR_STEP, directory_subject, level_step, node_subject};
-use sf_lod::{FadeRange, FarDirectory, FarLevels, NodeKey, OctaMode};
-use sf_model_bevy::baked_path;
-use sf_world::{GateSource, Level, SelectGate, WorldspaceId};
-use sf_world_bevy::{CellProxies, ProxySpawnCx, Streaming, WorldspaceRegistry, to_grid};
+use ol_coords::WorldPos;
+use ol_diag_bevy::DiagCounters;
+use ol_diag_bevy::ol_diag::unit;
+use ol_lod::products::{DIR_STEP, IMPOSTOR_STEP, directory_subject, level_step, node_subject};
+use ol_lod::{FadeRange, FarDirectory, FarLevels, NodeKey, OctaMode};
+use ol_model_bevy::baked_path;
+use ol_world::{GateSource, Level, SelectGate, WorldspaceId};
+use ol_world_bevy::{CellProxies, ProxySpawnCx, Streaming, WorldspaceRegistry, to_grid};
 
 use crate::atlas::atlas_arrays;
 use crate::assets::{FarDirectoryAsset, FarNodeAsset, ImpostorAtlasAsset, ProxySurface};
@@ -54,7 +54,7 @@ pub const LEVEL_TINT: [[f32; 3]; 3] = [[0.25, 0.9, 0.3], [0.25, 0.45, 1.0], [0.7
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct BlendProxyKey {
     pub level: u8,
-    /// Quantised linear emissive RGB (`sf_lod::cluster::quantise_emissive`, bfloat16).
+    /// Quantised linear emissive RGB (`ol_lod::cluster::quantise_emissive`, bfloat16).
     pub emissive: [u16; 3],
     pub double_sided: bool,
     /// Emitter class and quantised full-strength colour (emitters.md E1c).
@@ -65,20 +65,20 @@ impl BlendProxyKey {
     fn of(level: u8, surface: ProxySurface) -> Self {
         Self {
             level: level.clamp(1, 3),
-            emissive: sf_lod::cluster::quantise_emissive(surface.emissive),
+            emissive: ol_lod::cluster::quantise_emissive(surface.emissive),
             double_sided: surface.double_sided,
-            emitter: surface.emitter.map(|e| (e.class, sf_lod::cluster::quantise_emissive(e.colour))),
+            emitter: surface.emitter.map(|e| (e.class, ol_lod::cluster::quantise_emissive(e.colour))),
         }
     }
 
     fn emissive_linear(self) -> [f32; 3] {
-        sf_lod::cluster::unquantise_emissive(self.emissive)
+        ol_lod::cluster::unquantise_emissive(self.emissive)
     }
 
     /// The full-strength colour and the class's live terms, when the host set terms for the class.
-    pub fn emitter_terms(self, terms: &FarEmitterTerms) -> Option<([f32; 3], sf_emitters::Terms)> {
+    pub fn emitter_terms(self, terms: &FarEmitterTerms) -> Option<([f32; 3], ol_emitters::Terms)> {
         let (class, colour) = self.emitter?;
-        Some((sf_lod::cluster::unquantise_emissive(colour), terms.of(class)?))
+        Some((ol_lod::cluster::unquantise_emissive(colour), terms.of(class)?))
     }
 }
 
@@ -116,10 +116,10 @@ impl FarMaterials {
             |i| (if i.image.is_some() { i.params } else { Vec4::ZERO }, i.image.clone().unwrap_or_default()),
         );
         let fog = world
-            .get_resource::<sf_render_order_bevy::TranslucentFog>()
+            .get_resource::<ol_render_order_bevy::TranslucentFog>()
             .cloned()
-            .unwrap_or_else(|| sf_render_order_bevy::TranslucentFog { volume: Handle::default(), params: Vec4::ZERO });
-        let medium = world.get_resource::<sf_render_order_bevy::TranslucentMedium>().map(|m| m.texels.clone()).unwrap_or_default();
+            .unwrap_or_else(|| ol_render_order_bevy::TranslucentFog { volume: Handle::default(), params: Vec4::ZERO });
+        let medium = world.get_resource::<ol_render_order_bevy::TranslucentMedium>().map(|m| m.texels.clone()).unwrap_or_default();
         let emitter = world.get_resource::<FarEmitterTerms>().and_then(|t| key.emitter_terms(t));
         let mat = blend_proxy_material(key.level, key.emissive_linear(), key.double_sided, emitter, debug_tint, settings, far_shadow, (&fog, &medium));
         let handle = world.resource_mut::<Assets<BlendProxyMaterial>>().add(mat);
@@ -132,7 +132,7 @@ pub(crate) fn create_materials(
     mut proxies: ResMut<Assets<ProxyMaterial>>,
     mut sprites: ResMut<Assets<LightSpriteMaterial>>,
     settings: Res<FarFieldSettings>,
-    (fog, medium): (Res<sf_render_order_bevy::TranslucentFog>, Res<sf_render_order_bevy::TranslucentMedium>),
+    (fog, medium): (Res<ol_render_order_bevy::TranslucentFog>, Res<ol_render_order_bevy::TranslucentMedium>),
 ) {
     let proxy = [1u8, 2, 3].map(|level| {
         proxies.add(ProxyMaterial {
@@ -187,7 +187,7 @@ struct NodeStats {
 }
 
 impl NodeStats {
-    fn of(h: &sf_lod::NodeHeader, bytes: u64) -> Self {
+    fn of(h: &ol_lod::NodeHeader, bytes: u64) -> Self {
         Self { triangles: h.triangles.into(), instances: h.instances.into(), lights: h.lights.into(), bytes }
     }
 
@@ -259,8 +259,8 @@ fn node_path(ws: &WorldspaceId, key: NodeKey) -> String {
 }
 
 fn visibility(r: &FadeRange) -> VisibilityRange {
-    // Shared slots: Bevy keeps one GPU slot per distinct range (sf_world_bevy::shared_range).
-    sf_world_bevy::shared_range(VisibilityRange { start_margin: r.start.clone(), end_margin: r.end.clone(), use_aabb: false })
+    // Shared slots: Bevy keeps one GPU slot per distinct range (ol_world_bevy::shared_range).
+    ol_world_bevy::shared_range(VisibilityRange { start_margin: r.start.clone(), end_margin: r.end.clone(), use_aabb: false })
 }
 
 /// Runtime levels: the baked handoffs (from the directory) on the
@@ -381,11 +381,11 @@ impl CellProxies for FarHook {
 /// What spawning needs from a node asset (a cheap copy, so the asset
 /// storage isn't borrowed while spawning).
 struct NodeCopy {
-    header: sf_lod::NodeHeader,
+    header: ol_lod::NodeHeader,
     meshes: Vec<Handle<Mesh>>,
     surfaces: Vec<ProxySurface>,
-    impostors: Vec<sf_lod::ImpostorInstance>,
-    lights: Vec<sf_lod::LightPoint>,
+    impostors: Vec<ol_lod::ImpostorInstance>,
+    lights: Vec<ol_lod::LightPoint>,
     bytes: u64,
 }
 
@@ -515,7 +515,7 @@ pub(crate) fn load_directories(
             continue;
         }
         if let Some(RecursiveDependencyLoadState::Failed(e)) = assets.get_recursive_dependency_load_state(&w.dir_handle) {
-            log::warn!("sf_lod_bevy: no far field for {ws}: {e}");
+            log::warn!("ol_lod_bevy: no far field for {ws}: {e}");
             w.failed = true;
             continue;
         }
@@ -523,7 +523,7 @@ pub(crate) fn load_directories(
         let dir = Arc::new(dir.0.clone());
         let l2_l3: u64 = dir.level_bytes(2) + dir.level_bytes(3);
         log::info!(
-            "sf_lod_bevy: far field of {ws}: {} L1, {} L2, {} L3 nodes; L2+L3 {:.1} MiB resident; {} impostor models",
+            "ol_lod_bevy: far field of {ws}: {} L1, {} L2, {} L3 nodes; L2+L3 {:.1} MiB resident; {} impostor models",
             dir.level(1).count(),
             dir.level(2).count(),
             dir.level(3).count(),
@@ -581,7 +581,7 @@ pub(crate) fn build_impostor_arrays(
             match assets.get_load_state(h) {
                 Some(bevy_asset::LoadState::Loaded) => {}
                 Some(bevy_asset::LoadState::Failed(e)) => {
-                    log::warn!("sf_lod_bevy: impostor atlas {model} of {ws} failed: {e}");
+                    log::warn!("ol_lod_bevy: impostor atlas {model} of {ws} failed: {e}");
                 }
                 _ => ready = false,
             }
@@ -589,16 +589,16 @@ pub(crate) fn build_impostor_arrays(
         if !ready {
             continue;
         }
-        let loaded: Vec<(&str, &sf_lod::ImpostorAtlas)> =
+        let loaded: Vec<(&str, &ol_lod::ImpostorAtlas)> =
             w.atlases.iter().filter_map(|(m, h)| atlases.get(h).map(|a| (m.as_str(), &a.0))).collect();
         let Some((_, first)) = loaded.first() else {
             w.impostors_failed = true;
             continue;
         };
         let s = first.settings;
-        let same: Vec<(&str, &sf_lod::ImpostorAtlas)> = loaded.iter().copied().filter(|(_, a)| a.settings == s).collect();
+        let same: Vec<(&str, &ol_lod::ImpostorAtlas)> = loaded.iter().copied().filter(|(_, a)| a.settings == s).collect();
         let layers = (0..).zip(&same).map(|(i, (model, _))| ((*model).to_owned(), i)).collect();
-        let atlases: Vec<&sf_lod::ImpostorAtlas> = same.iter().map(|(_, a)| *a).collect();
+        let atlases: Vec<&ol_lod::ImpostorAtlas> = same.iter().map(|(_, a)| *a).collect();
         let [albedo, normal_depth] = atlas_arrays(&atlases, None).map(|image| images.add(image));
         let materials = [0usize, 1, 2].map(|i| {
             let tint = if debug.level_tint { Vec4::from((Vec3::from_array(LEVEL_TINT[i]), 0.5)) } else { Vec4::new(1.0, 1.0, 1.0, 0.5) };
@@ -623,7 +623,7 @@ pub(crate) fn spawn_upper_nodes(world: &mut World) {
     let mut spawned = false;
     for (ws, w) in &mut state.worlds {
         let Some(layer) = world.resource::<WorldspaceRegistry>().get(ws).map(|e| e.layer) else { continue };
-        let layers = sf_world_bevy::dynamic_layer(layer);
+        let layers = ol_world_bevy::dynamic_layer(layer);
         let levels = levels_for(&settings, w.dir.as_deref());
         let impostors = w.impostors.as_ref().map(|s| (s.materials.clone(), s.layers.clone()));
         let impostors_settled = w.impostors.is_some() || w.impostors_failed;
@@ -668,7 +668,7 @@ pub(crate) fn residency_pass(
     shared: Res<FarShared>,
     settings: Res<FarFieldSettings>,
     streaming: Res<Streaming>,
-    cameras: Query<(&Camera, &GlobalTransform), Without<sf_view_bevy::Offscreen>>,
+    cameras: Query<(&Camera, &GlobalTransform), Without<ol_view_bevy::Offscreen>>,
     transforms: Query<&GlobalTransform>,
     mut ranges: Query<&mut VisibilityRange>,
     mut stats: ResMut<FarFieldStats>,
@@ -816,7 +816,7 @@ pub(crate) fn update_materials(
     mut impostors: ResMut<Assets<ImpostorMaterial>>,
     mut sprites: ResMut<Assets<LightSpriteMaterial>>,
     night: Res<crate::FarLightsNight>,
-    fog: Res<sf_render_order_bevy::TranslucentFog>,
+    fog: Res<ol_render_order_bevy::TranslucentFog>,
     emitters: Res<FarEmitterTerms>,
     mut applied: Local<Option<AppliedLook>>,
 ) {
@@ -946,7 +946,7 @@ pub(crate) fn update_far_shadow(
 mod gate_tests {
     use super::*;
     use crate::{FarFieldSettings, FarFieldStats};
-    use sf_world_bevy::StreamingConfig;
+    use ol_world_bevy::StreamingConfig;
 
     /// One L1 node at the origin whose children (cell 0) are never resident: forced while the camera is
     /// where they should draw.
@@ -1059,7 +1059,7 @@ mod gate_tests {
 #[cfg(test)]
 mod emitter_tests {
     use super::*;
-    use sf_emitters::Terms;
+    use ol_emitters::Terms;
 
     fn look(m: &BlendProxyMaterial) -> (Color, f32, LinearRgba, f32) {
         (m.base.base_color, m.base.reflectance, m.base.emissive, m.base.emissive_exposure_weight)
@@ -1074,7 +1074,7 @@ mod emitter_tests {
         let surface = |emitter| ProxySurface { blend: true, emissive, double_sided: true, emitter };
         let classed = BlendProxyKey::of(1, surface(Some(crate::FarEmitter { class, colour })));
         let plain = BlendProxyKey::of(1, surface(None));
-        let fog = sf_render_order_bevy::TranslucentFog { volume: Handle::default(), params: Vec4::ZERO };
+        let fog = ol_render_order_bevy::TranslucentFog { volume: Handle::default(), params: Vec4::ZERO };
         let medium = Handle::default();
         let make = |key: BlendProxyKey| {
             blend_proxy_material(key.level, key.emissive_linear(), key.double_sided, None, false, &settings, (Vec4::ZERO, Handle::default()), (&fog, &medium))

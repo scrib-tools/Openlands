@@ -1,7 +1,7 @@
-# Visual checks: global illumination (`superfargoth/docs/specs/gi.md`)
+# Visual checks: global illumination (`openlands/docs/specs/gi.md`)
 
 ### GI-1: Dynamic probe GI, Census office (slices 1-2)
-- Kind: game location, High preset, raster. Run: `.\bevyrrowind view "Seyda Neen, Census and Excise Office"`;
+- Kind: game location, High preset, raster. Run: `.\scrib view "Seyda Neen, Census and Excise Office"`;
   A/B live with the console (backquote) `flip gi` (or start with `--off gi`). Log: `gi: volume AxBxC probes at S m (worldspace ...)`,
   then `gi: probe_update N ms, ...; lights 21 (0 changed), sun no` once per second.
 - Look for: warm bounce on walls, ceiling and under tables near the candles and lamps (stronger than `--off gi`);
@@ -11,7 +11,7 @@
 - Status: partial (owner 2026-11-02): toggling GI barely changes the room; with `--ambient 0 --range 1.5` the difference exists but is mild (a bit more in dark areas). Diagnosis: `.sessions/gi-weak.md` (cell ambient + unshadowed long-range lamps swamp a physically small bounce). Exterior fps drop is not the GI (SH-22).
 
 ### GI-2: DDGI visibility sampling, Census office (slice 3)
-- Kind: game location, High preset, raster. Run (dev exe): `powershell -File bevyrrowind/tools/run_dev.ps1 view "Seyda Neen, Census and Excise Office" --resolution 1280x720`;
+- Kind: game location, High preset, raster. Run (dev exe): `powershell -File scrib/tools/run_dev.ps1 view "Seyda Neen, Census and Excise Office" --resolution 1280x720`;
   A/B with `flip gi` in the console or a second run with `--off gi`. Log: `gi: volume traced, sampled by the PBR shader (DDGI probes)`,
   then `gi: probe_update N ms, 512 probes, 32768 rays, atlas 105x21 tiles; ...` once per second; no `naga`/`wgsl`/validation error.
 - Look for: no light leaking through the floor or walls of the office (no glow under walls, no bright patches in the
@@ -21,7 +21,7 @@
 
 
 ### GI-lampbody: lamp bodies don't light twice at GI hits, ambient floor 0.1, Census office
-- Kind: game location, High preset, raster. Run (dev exe): `powershell -File bevyrrowind/tools/run_dev.ps1 view "Seyda Neen, Census and Excise Office"`;
+- Kind: game location, High preset, raster. Run (dev exe): `powershell -File scrib/tools/run_dev.ps1 view "Seyda Neen, Census and Excise Office"`;
   stand with the chandelier (or a lantern) in view and A/B with `flip gi` in the console. Log: no `naga`/`wgsl`/validation error.
 - Look for, GI on: the warm bounce on the ceiling and walls right around a lamp is less hot than before (the flame mesh
   no longer adds to its own point light in the probes), while the room fill elsewhere stays; the lamps themselves still
@@ -30,7 +30,7 @@
 - Status: awaiting owner.
 
 ### GI-sky-1: outdoor sky light blocked in enclosed places (gi.md O1, with the undersides)
-- Kind: test scene, dev build. Run: `bash bevyrrowind/tools/owner_launch.sh scene level-sky-light` (brief first: `--brief scene level-sky-light`).
+- Kind: test scene, dev build. Run: `bash scrib/tools/owner_launch.sh scene level-sky-light` (brief first: `--brief scene level-sky-light`).
   Grey ground at clear noon, clock stopped, no NPCs. Second look: a hall 24 m deep, open at one end, on the left of the start; eye adaptation on
   (`exposure.mode auto`, `exposure.expected.day` 2.4 for open ground), `gi.sky.floor` 0.1 (default 0.25). Also an alley, an eave, a bridge, a roof on four posts.
 - Keys: Alt+5 sky light, Alt+6 eye adaptation (both start on); Insert opens the panel: strength, floor, how far the eye opens.

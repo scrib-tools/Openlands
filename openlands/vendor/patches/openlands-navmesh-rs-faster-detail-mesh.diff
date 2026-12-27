@@ -117,7 +117,7 @@
 -        let e = &edges[i * 4..];
 -        if (e[0] == s && e[1] == t) || (e[0] == t && e[1] == s) {
 -            return i as i32;
-+// superfargoth patch (own: faster detail mesh, same bytes): upstream re-triangulates a polygon
++// openlands patch (own: faster detail mesh, same bytes): upstream re-triangulates a polygon
 +// from nothing and measures every sample against every triangle for each point it adds. Points
 +// are only ever appended, so both keep their work here instead: an edge's best point is carried
 +// on from the points already looked at, an edge is found by its two points, and a sample is

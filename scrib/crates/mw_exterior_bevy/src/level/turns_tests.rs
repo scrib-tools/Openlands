@@ -5,9 +5,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use mw_graphs::names::{LOCOMOTION, gaits};
-use sf_anim_bevy::Animator;
-use sf_controller::wrap_angle;
-use sf_controller_bevy::Mover;
+use ol_anim_bevy::Animator;
+use ol_controller::wrap_angle;
+use ol_controller_bevy::Mover;
 
 use super::live::{HZ, LiveLevel};
 
@@ -119,7 +119,7 @@ fn the_clips_switched_on_in_the_middle_of_a_half_turn_play_no_quarter(who: &str)
         });
         assert!(waited.count() < 10 * HZ as usize, "{who} turns again");
         watch(&mut level, frames);
-        let said = sf_scenekit_bevy::press(level.app.world_mut(), "clips", None).expect("the toggle");
+        let said = ol_scenekit_bevy::press(level.app.world_mut(), "clips", None).expect("the toggle");
         assert!(said.contains("OFF -> ON"), "{said}");
         let (played, _) = &watch(&mut level, 2 * HZ)[who];
         assert!(played.iter().all(|s| s.ends_with("_180")), "{who}, {frames} frames into its turn: {played:?}");
@@ -139,7 +139,7 @@ fn the_clips_switched_on_in_the_middle_of_the_wide_npcs_turn_play_no_quarter() {
 /// One control, on Alt+5: the clips' own switch.
 #[test]
 fn the_kit_is_the_one_toggle() {
-    use sf_scenekit_bevy::sf_scenekit::Row;
+    use ol_scenekit_bevy::ol_scenekit::Row;
     let kit = crate::level::kit::find(LEVEL).expect("parses").expect("the level has a kit");
     let rows: Vec<&Row> = kit.rows().collect();
     assert!(matches!(rows[..], [Row::Toggle { .. }]), "{rows:?}");

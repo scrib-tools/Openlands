@@ -1,9 +1,9 @@
 //! What is born where falling things land (`Shape::Landing`), from a made-up map: a roof of 4 m by 4 m, 3 m over the ground.
 
-use sf_fx::{EmitterDef, On, Shape, Spawn};
-use sf_render_order_bevy::{Landing, LandingMap};
-use sf_wind_bevy::WindOrigin;
-use sf_world_bevy::to_grid;
+use ol_fx::{EmitterDef, On, Shape, Spawn};
+use ol_render_order_bevy::{Landing, LandingMap};
+use ol_wind_bevy::WindOrigin;
+use ol_world_bevy::to_grid;
 
 use super::*;
 
@@ -184,7 +184,7 @@ fn an_amount_scales_what_runs() {
 #[ignore = "needs a GPU adapter"]
 fn real_rain_lands_on_a_real_roof() {
     let mut stage = Stage::with(vec![("it".into(), lands(On::Ground, GREEN))], |app| {
-        app.add_plugins(sf_precip_bevy::PrecipPlugin).insert_resource(WindOrigin(origin()));
+        app.add_plugins(ol_precip_bevy::PrecipPlugin).insert_resource(WindOrigin(origin()));
     });
     let black = StandardMaterial { base_color: Color::BLACK, unlit: true, ..default() };
     let world = stage.app.world_mut();
@@ -199,9 +199,9 @@ fn real_rain_lands_on_a_real_roof() {
     world.spawn((DirectionalLight { shadow_maps_enabled: true, ..default() }, sun, ChildOf(stage.root)));
     // The level stands before it rains: nothing has a place yet.
     stage.run(5);
-    let mut precip = stage.app.world_mut().resource_mut::<sf_precip_bevy::Precip>();
+    let mut precip = stage.app.world_mut().resource_mut::<ol_precip_bevy::Precip>();
     // Rain nobody sees: no opacity.
-    precip.slots[0] = Some(sf_precip_bevy::PrecipSlot { intensity: 1.0, color: Vec4::ZERO, ..default() });
+    precip.slots[0] = Some(ol_precip_bevy::PrecipSlot { intensity: 1.0, color: Vec4::ZERO, ..default() });
     stage.play("it", FxPlace::World(there(0.0, 0.0)), Some(1));
     stage.wait(100);
     // Until the map's own pipelines are there and it was drawn again.
@@ -211,6 +211,6 @@ fn real_rain_lands_on_a_real_roof() {
     }
     let seen = bands(&stage.shoot());
     let (on_roof, on_ground, all) = (sum(&seen, -1.0..0.0, -3.0..3.0), sum(&seen, -4.0..-1.0, -6.0..6.0), sum(&seen, -4.0..4.0, -6.0..6.0));
-    eprintln!("real rain: roof {on_roof}, ground {on_ground}, all {all}, {:?}", stage.app.world().resource::<sf_precip_bevy::PrecipOcclusionStats>());
+    eprintln!("real rain: roof {on_roof}, ground {on_ground}, all {all}, {:?}", stage.app.world().resource::<ol_precip_bevy::PrecipOcclusionStats>());
     assert!(on_roof > 50 && on_ground > 50 && on_roof + on_ground == all, "{seen:?}");
 }

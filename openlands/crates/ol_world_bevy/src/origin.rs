@@ -8,7 +8,7 @@
 //! in integers on the CPU. `rel_pos + phase_P` is then the world position
 //! modulo `P`: continuous across origin moves, and precise near the camera.
 //! Periods that divide 256 m need no phase. The WESL module
-//! `sf_world_bevy::world_origin` declares the struct and helpers; render
+//! `ol_world_bevy::world_origin` declares the struct and helpers; render
 //! code binds [`WorldOriginBuffer`].
 
 use bevy_app::{App, Plugin, PostUpdate};
@@ -20,8 +20,8 @@ use bevy_render::{Extract, ExtractSchedule, Render, RenderApp, RenderSystems};
 use bevy_shader::load_shader_library;
 use bevy_transform::TransformSystems;
 use big_space::prelude::Grid;
-use sf_coords::GRID_CELL;
-use sf_world::WorldspaceId;
+use ol_coords::GRID_CELL;
+use ol_world::WorldspaceId;
 
 use crate::{ActiveWorldspace, WorldspaceRoot};
 use crate::coords::cell_ivec;
@@ -69,7 +69,7 @@ impl WorldOrigin {
     }
 }
 
-/// GPU layout of [`WorldOrigin`] (`sf_world_bevy::world_origin::WorldOrigin`).
+/// GPU layout of [`WorldOrigin`] (`ol_world_bevy::world_origin::WorldOrigin`).
 #[derive(Resource, Clone, Copy, Debug, Default, ShaderType)]
 pub struct WorldOriginUniform {
     pub cell: IVec3,

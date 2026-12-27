@@ -1,9 +1,9 @@
 //! The loading screen at the start: it stands until the level can be drawn, and its picture comes from a mod's folder.
 
-use sf_app_bevy::AppPhase;
-use sf_diag_bevy::{PendingDraws, PendingSample};
-use sf_ui_screens::LoadingScreen;
-use sf_world_bevy::RevealGate;
+use ol_app_bevy::AppPhase;
+use ol_diag_bevy::{PendingDraws, PendingSample};
+use ol_ui_screens::LoadingScreen;
+use ol_world_bevy::RevealGate;
 
 use super::*;
 
@@ -68,5 +68,5 @@ fn a_mod_brings_its_picture_as_a_file() {
     let mut run = Run::loading(content, None);
     run.frames(2);
     let image = run.screen().expect("the loading screen").model.image.expect("a picture");
-    assert_eq!(image.path().expect("from a file").to_string(), "sf_ui_content://loading/hill.png");
+    assert_eq!(image.path().expect("from a file").to_string(), "ol_ui_content://loading/hill.png");
 }

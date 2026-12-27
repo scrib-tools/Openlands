@@ -16,7 +16,7 @@ milestone, and measurable criteria.
 The generic "authored backbone" shape written here from READMEs (2026-10-11) is replaced by the
 animation study (`../research/animation/`, notes R1-R10) and the owner's decisions
 (`11-tradeoffs.md` "Decisions"). **Read [action.md](action.md) and [camera.md](camera.md) first.**
-In one line: a Rust **action layer** (`sf_action`) decides every move from data rules on the fixed
+In one line: a Rust **action layer** (`ol_action`) decides every move from data rules on the fixed
 tick; the graph only plays and blends; typed clip windows gate when a choice is allowed (the
 FromSoftware split, R5 §1). Gameplay reads baked clip data on the action clock, never the evaluated
 pose, so the graph, IK, first-person bodies and camera are presentation (net-ready for co-op).
@@ -36,9 +36,9 @@ What changes in this spec (each is built in the action.md phase named):
    / root distance) the action layer checks before starting, variant mixing before warping, an
    `arc` mode (ballistic flight with a clip-given arrival time, R5 adopt 8), and `mode=scale` with
    min/max clamps and a stand-off for attack lunges (exempt from the 2 cm check; R6 adapt). The warp
-   function stays Bevy-free in `sf_anim_graph` and is called by both the graph (presentation) and
-   `sf_action` (gameplay root). **Built (B1, 2026-10-26)** as `sf_anim::WarpPlan` / `RootChain`
-   (moved to `sf_anim` so `sf_action` needs no `sf_anim_graph` edge) with `Linear`/`Late` and the
+   function stays Bevy-free in `ol_anim_graph` and is called by both the graph (presentation) and
+   `ol_action` (gameplay root). **Built (B1, 2026-10-26)** as `ol_anim::WarpPlan` / `RootChain`
+   (moved to `ol_anim` so `ol_action` needs no `ol_anim_graph` edge) with `Linear`/`Late` and the
    refusal ratio; items 1 and 2 as built: action.md "As built (B1)". Not yet: variant mixing,
    `arc`, `mode=scale` lunges.
 3. **Typed windows and window-gated interruption** (phases B2, E1; R5 adopt 1, R6 adopt 2).
@@ -78,9 +78,9 @@ weight goal (hosts bind a grounded flag or their own IK switch); the weight also
 `StrideWarp` resets too), and no new foot lock is planted while a hand-back
 (`inertialize_from`) still inertializes. Ramps, latching and proximity weights remain.
 
-**Kept: our ozz-model core and `sf_anim_graph`.** Re-checked 2026-10-11:
+**Kept: our ozz-model core and `ol_anim_graph`.** Re-checked 2026-10-11:
 `ozz-animation-rs` 0.11.0 (2025-10) is MPL-2.0 and nightly-only, and would
-duplicate `sf_anim` (unchanged on 2026-10-18; see "Prior art" under Layer 3). `bevy_animation_graph` 0.11 is still on Bevy 0.19.
+duplicate `ol_anim` (unchanged on 2026-10-18; see "Prior art" under Layer 3). `bevy_animation_graph` 0.11 is still on Bevy 0.19.
 NVIDIA **MotionBricks** (in `NVlabs/GR00T-WholeBodyControl`, "preview
 release"): code is Apache-2.0 and weights are under the NVIDIA Open Model
 License, but the released checkpoints drive a Unitree G1 robot from SMPL
@@ -121,7 +121,7 @@ grabs, sitting, door and lever interactions.
   `warp(delta, clip.root_delta(t, end), target)`; `GraphOutput` gains
   `warp: Option<ActiveWarp { target, remaining, error }>` for gameplay.
 - Mover: today vertical root motion is dropped while grounded
-  (`sf_controller/src/mover.rs:251`). A window with `y=warp` sets a
+  (`ol_controller/src/mover.rs:251`). A window with `y=warp` sets a
   `Traversal` flag on `MoveInput` that suspends ground snap and gravity for
   its duration (UE puts the character in flying mode during a mantle
   montage), then re-grounds with the normal probe.
@@ -134,7 +134,7 @@ around the window's start. Cost ≤ 0.5 µs per warping character.
 ### Layer 2: IK, from limbs to full body (M3)
 
 **Technique.** We have two-bone (analytic), aim chains, FABRIK and CCD
-(`sf_anim::ik`). Missing for "react to the environment": solving several
+(`ol_anim::ik`). Missing for "react to the environment": solving several
 effectors at once while the pelvis and spine give way (a hand on a ledge
 while the feet stay planted; four feet and a head on a quadruped). UE5's
 **Full Body IK** is a position-based solver (`PBIK`): one particle per
@@ -149,7 +149,7 @@ CGF 2018. Bereznyak's *IK Rig* (GDC 2016) is the model for driving it from
 a few goals.
 
 **Interface.**
-- `sf_anim::ik::FullBody` (Bevy-free): built once per (skeleton, profile)
+- `ol_anim::ik::FullBody` (Bevy-free): built once per (skeleton, profile)
   from the rig profile: particles for the girdles, spine, neck, head and
   limb joints; distance constraints; hinge limits for knees and elbows,
   cone-twist for hips and shoulders. `solve(&mut LocalPose, &mut ModelPose,
@@ -189,22 +189,22 @@ Montreal, *AI Postmortems: Assassin's Creed III…*, GDC 2013). Authored
 **interaction points** (UE Smart Objects: slots with a transform, an
 animation tag and a claim) cover benches, doors, levers and counters.
 
-**Interface** (`sf_controller`, locomotion.md "Context probes"):
+**Interface** (`ol_controller`, locomotion.md "Context probes"):
 batched queries on the same `GroundProbe`/`StaticWorld` path as ground
 probes: obstacle ahead along the trajectory (height, depth, top point,
 normal), ledge (edge point, normal, clearance above), drop ahead, wall
 beside (for a hand on the wall), ceiling (crouch). Results become graph
 parameters (`obstacle_height`…) and warp or IK targets. Interaction points
-are `sf_interaction` data (M4). Look-at targets come from a cheap
+are `ol_interaction` data (M4). Look-at targets come from a cheap
 "points of interest" scan (nearest characters and interaction points in a
-cone) until `sf_ai` perception (M10) provides them.
+cone) until `ol_ai` perception (M10) provides them.
 
 **Verification.** Batched results equal single queries; classification
 table tests on boxes 0.3–2.5 m high; probes stay inside the 0.2 ms probe
 budget for the 150-NPC scenario (context probes only at A0, at most 4 per
 character per update, and only when the trajectory is blocked).
 
-**As built** (probes, 2026-10-12): `sf_controller::ContextProbes` answers all five queries in ≤ 4
+**As built** (probes, 2026-10-12): `ol_controller::ContextProbes` answers all five queries in ≤ 4
 batched probe stages and returns `ContextHit` data (affordance, lip, face normal, height, depth,
 clearance, landing) with `warp_target`/`hang_point` for warp windows; vault/mantle actions stay M4.
 Classification and timing: locomotion.md "Context probes as built" (150 all-blocked: 0.79 ms
@@ -220,7 +220,7 @@ tables; R4: AC1's IK policy is worth adopting; R5: sekiro-rs is the best open de
 FromSoftware split). The traversal layer is now [action.md](action.md); the clip question is
 answered there ("Clip gaps") and in R9. The README-level summary that stood here was removed (git history
 before 2026-10-19). Still true from it: ozz-animation (C++, MIT) and `ozz-animation-rs` 0.11 (MPL-2.0,
-nightly SIMD) are not adopted; they would duplicate `sf_anim` and have no graphs or traversal.
+nightly SIMD) are not adopted; they would duplicate `ol_anim` and have no graphs or traversal.
 
 ### Layer 4: physical animation (M4)
 
@@ -241,7 +241,7 @@ gains don't explode at our fixed step. Learned physics controllers
 - `ragdoll.cook` (bake): bodies and joints from the rig profile (capsules
   sized from bone length and skin-weight extents, masses by volume,
   limits by limb kind); adapter or mod override files.
-- `sf_ragdoll` (Bevy-free core, M4): drive targets from the graph's model
+- `ol_ragdoll` (Bevy-free core, M4): drive targets from the graph's model
   pose; per-region strength profiles (`Kinematic`, `Powered(strength)`,
   `Limp`); hit impulse + strength dip + recovery curve; balance check
   (center of mass against the support polygon of `support` limbs) that
@@ -254,11 +254,11 @@ gains don't explode at our fixed step. Learned physics controllers
   generic joints. Decided 2026-10-12: rapier3d, whose implicit joint motors are used directly (physics.md "Ragdolls and the animation blend").
 - Kinematic hit reactions before physics (M3/M4): additive directional hit
   clips (the graph's additive layer) plus a `HitReact` op that kicks
-  critically damped springs on the hit region's joints (`sf_anim::spring`).
+  critically damped springs on the hit region's joints (`ol_anim::spring`).
 - Secondary motion: `SpringBones` (Verlet chains with spring constraints)
   for tails, ears, antennae and hair; cloth stays WISHLIST §7.
 
-**As built (P9, 2026-10-13; `sf_anim_graph::secondary`).** Reuse check
+**As built (P9, 2026-10-13; `ol_anim_graph::secondary`).** Reuse check
 (rule 8): Bevy 0.20 has no spring bones; `bevy_skeleton_modifiers` 0.1.1
 works on entities after Bevy's animation, outside our pose-buffer op stack
 (no op order with foot placement, no LOD, no graph state), and nothing else
@@ -313,7 +313,7 @@ al., *Learned Motion Matching*, SIGGRAPH 2020, for memory; Holden's
 **Interface.** `NodeKind::PoseSearch { database: u16, interval, bias }`:
 a `posesearch.cook` bake product per (graph, skeleton) with normalized
 features (trajectory positions and facings at +0.33/0.67/1.0 s from
-`sf_controller`'s trajectory, which gains history samples; foot positions
+`ol_controller`'s trajectory, which gains history samples; foot positions
 and velocities; hip velocity), searched with Holden's bounding-box
 acceleration every 0.1 s or when the trajectory changes; switching uses
 the existing inertialization. It sits in a state machine like any node, so

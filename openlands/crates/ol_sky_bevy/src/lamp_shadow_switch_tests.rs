@@ -10,8 +10,8 @@ use bevy_math::Vec3;
 use bevy_mesh::Mesh3d;
 use bevy_pbr::AtlasPointShadowReport;
 use bevy_transform::components::GlobalTransform;
-use sf_tunables::Type;
-use sf_tunables_bevy::Tunables;
+use ol_tunables::Type;
+use ol_tunables_bevy::Tunables;
 
 use super::*;
 use crate::lamp_cache::LampShadowMobility;

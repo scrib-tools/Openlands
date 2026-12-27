@@ -1,6 +1,6 @@
 [package]
-name = "sf_ui_css"
-description = "CSS styling for sf_ui through bevy_flair: one composed root sheet per mod set with each mod in its own cascade layer (load order), per-mod error attribution, hot reload (ui.md)"
+name = "ol_ui_css"
+description = "CSS styling for ol_ui through bevy_flair: one composed root sheet per mod set with each mod in its own cascade layer (load order), per-mod error attribution, hot reload (ui.md)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -19,8 +19,8 @@ bevy_picking.workspace = true
 bevy_text.workspace = true
 bevy_ui.workspace = true
 bevy_ui_widgets.workspace = true
-sf_mods.workspace = true
-sf_ui_bevy.workspace = true
+ol_mods.workspace = true
+ol_ui_bevy.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]
@@ -28,8 +28,8 @@ workspace-hack.workspace = true
 # watch its assets). The example asks for it on the command line: `--features bevy/file_watcher`.
 bevy = { workspace = true, features = ["ui"] }
 bevy_enhanced_input.workspace = true
-sf_records.workspace = true
-sf_ui.workspace = true
+ol_records.workspace = true
+ol_ui.workspace = true
 tempfile.workspace = true
 
 [lints]

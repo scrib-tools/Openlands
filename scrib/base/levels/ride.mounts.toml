@@ -1,5 +1,5 @@
-# Who stands in the level `ride` (sf_mount::places). One more: another [[stands]]. `at` is (x, z) in meters, `yaw` in degrees (0: it
-# looks south, 180: north), colours are red, green, blue from 0 to 1. The kinds: superfargoth/base/framework/mounts/mounts.toml.
+# Who stands in the level `ride` (ol_mount::places). One more: another [[stands]]. `at` is (x, z) in meters, `yaw` in degrees (0: it
+# looks south, 180: north), colours are red, green, blue from 0 to 1. The kinds: openlands/base/framework/mounts/mounts.toml.
 [[stands]]
 kind = "strider"
 at = [2.0, 34.0]

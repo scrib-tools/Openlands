@@ -23,9 +23,9 @@ import bevy_pbr::render::{
 import bevy_pbr::render::{mesh_functions, pbr_functions::visibility_range_dither};
 // Surface weather (surface-weather.md): class FAR, wetness darkening and gloss only.
 @if(SURFACE_WEATHER)
-import sf_surface_bevy::view::{apply_surface_weather, surface_input_of};
+import ol_surface_bevy::view::{apply_surface_weather, surface_input_of};
 @if(SURFACE_WEATHER)
-import sf_surface_bevy::layer::CLASS_FAR;
+import ol_surface_bevy::layer::CLASS_FAR;
 
 struct VertexOutput {
     @builtin(position) @invariant position: vec4<f32>,

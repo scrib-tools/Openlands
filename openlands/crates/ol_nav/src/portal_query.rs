@@ -30,8 +30,8 @@ use std::cmp::Ordering;
 use std::collections::BinaryHeap;
 
 use glam::{Vec2, Vec3};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_world::{DoorLink, LinkEnd, LinkId, Location};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_world::{DoorLink, LinkEnd, LinkId, Location};
 use smallvec::SmallVec;
 
 use crate::world_graph::{DoorState, LinkKind, LinkSide, WorldGraph};

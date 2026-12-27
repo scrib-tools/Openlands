@@ -1,7 +1,7 @@
 //! The `AI_W` wander package: idle rolls and wander goals.
 //!
 //! Ported from `OpenMW` (GPL-3.0, fine in this repo) `apps/openmw/mwmechanics/aiwander.cpp` at
-//! commit `b8285cc95d19e080fe0532f9f5154b0c3f727735` (`bevyrrowind/docs/specs/ai-adapter.md`):
+//! commit `b8285cc95d19e080fe0532f9f5154b0c3f727735` (`scrib/docs/specs/ai-adapter.md`):
 //! - [`roll_idle_with`] is `AiWander::getRandomIdle` exactly: one closed-probability draw against
 //!   `fIdleChanceMultiplier` gates any idle, then each of Idle2..Idle9 draws `roll` in `[0, 100]`
 //!   and wins when `roll <= chance` and `roll` beats the best draw so far (which starts at 0).
@@ -18,9 +18,9 @@ use std::f32::consts::{FRAC_1_SQRT_2, TAU};
 
 use glam::Vec3;
 use mw_world::convert::meters;
-use sf_controller::PathNode;
-use sf_coords::WorldPos;
-use sf_records::{RecordDb, RecordId};
+use ol_controller::PathNode;
+use ol_coords::WorldPos;
+use ol_records::{RecordDb, RecordId};
 use tes3::esp::{AiPackage, AiWanderPackage, Creature, GameSetting, GameSettingValue, Npc};
 
 use crate::pathgrid::PathGraph;

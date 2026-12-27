@@ -4,8 +4,8 @@
 
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
-use sf_anim::spring::{critical_spring, damper};
-use sf_coords::WorldPos;
+use ol_anim::spring::{critical_spring, damper};
+use ol_coords::WorldPos;
 
 use crate::{AimRig, Look, ease_factor, wrap_angle};
 

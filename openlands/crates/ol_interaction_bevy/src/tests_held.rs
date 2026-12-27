@@ -3,11 +3,11 @@
 
 use bevy_app::Last;
 use glam::Vec2;
-use sf_action::{ActionClass, Forced, RuleKey};
-use sf_action_bevy::ActionCharacter;
-use sf_interaction::{TagId, Ttl, UserKey};
-use sf_script_bevy::PLAYER;
-use sf_script_bevy::sf_script::Handle;
+use ol_action::{ActionClass, Forced, RuleKey};
+use ol_action_bevy::ActionCharacter;
+use ol_interaction::{TagId, Ttl, UserKey};
+use ol_script_bevy::PLAYER;
+use ol_script_bevy::ol_script::Handle;
 
 use super::tests_ladder::{Keys, ME, feet as feet_at, frames, rig};
 use super::*;
@@ -74,7 +74,7 @@ fn using(verb: &str) -> (App, Entity) {
 fn offers(app: &App) -> Vec<TagId> {
     let w = app.world();
     let def = w.resource::<InteractionDefs>().get(BOX).expect("indexed");
-    sf_interaction::rank_verbs(def, BOX, w.resource::<InteractionStateTags>().tags(BOX), |_| true).iter().map(|v| v.verb).collect()
+    ol_interaction::rank_verbs(def, BOX, w.resource::<InteractionStateTags>().tags(BOX), |_| true).iter().map(|v| v.verb).collect()
 }
 
 fn goes_on(app: &App) -> bool {
@@ -194,7 +194,7 @@ fn its_time_its_object_its_user_and_the_world_end_it() {
 fn a_new_one_takes_the_place_of_the_old() {
     let (mut app, _) = using("hum");
     let other = Handle(77);
-    app.world_mut().spawn(InteractionUser { user: UserKey::Player(sf_ids::PlayerKey(2)), actor: other, priority: 1, tags: SmallVec::new() });
+    app.world_mut().spawn(InteractionUser { user: UserKey::Player(ol_ids::PlayerKey(2)), actor: other, priority: 1, tags: SmallVec::new() });
     // Stopped and begun again within one frame, before the end was noticed.
     for (actor, verb) in [(PLAYER, "hush"), (other, "hum")] {
         app.world_mut().write_message(ScriptActivate { target: Handle(BOX.0), actor, verb: Some(tag(verb)) });
@@ -221,7 +221,7 @@ fn a_save_knows_nothing_of_it() {
     frames(&mut app, 3);
     let saved = std::mem::take(&mut app.world_mut().resource_mut::<Seen>().saved);
     assert_eq!(saved.len(), 1);
-    let (mut states, mut fire) = (sf_interaction::ObjectStates::new(), sf_interaction::Fire::new());
+    let (mut states, mut fire) = (ol_interaction::ObjectStates::new(), ol_interaction::Fire::new());
     assert!(restore_blob(BOX, &saved[0].bytes, &mut states, &mut fire, Tick(0)));
     assert_eq!(states.tags(BOX).as_slice(), [tag("wet")]);
     assert_eq!(blob(&app), saved[0].bytes);

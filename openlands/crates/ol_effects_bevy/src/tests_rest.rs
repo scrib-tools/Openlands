@@ -4,8 +4,8 @@ use std::sync::Arc;
 
 use bevy_ecs::entity_disabling::Disabled;
 use bevy_ecs::schedule::InternedSystemSet;
-use sf_effects::{BrokenBy, CastInput, CastStep, EffectList, EffectOp, EffectsSave, ItemKey, SourceClass, SourceDef, Toward, Trigger, TriggerFact, When};
-use sf_stats_bevy::sf_stats::{ActorKey, CauseKind, StatIdx};
+use ol_effects::{BrokenBy, CastInput, CastStep, EffectList, EffectOp, EffectsSave, ItemKey, SourceClass, SourceDef, Toward, Trigger, TriggerFact, When};
+use ol_stats_bevy::ol_stats::{ActorKey, CauseKind, StatIdx};
 
 use crate::counts::{of, runs};
 use crate::tests::{HERO, RAT, entry, inflict, spawn};
@@ -348,7 +348,7 @@ fn commands_triggers_and_output_wait_for_something_to_do() {
     app.insert_resource(tables);
     assert_eq!(run(&mut app), [0; 4]);
     // A source that fires by time alone may do so on any tick.
-    let every = Trigger { on: When::Every(1.0), while_running: None, when: sf_effects::Conditions::default(), chance: 1.0, cooldown: 0, to: Toward::Me, then: "x".into() };
+    let every = Trigger { on: When::Every(1.0), while_running: None, when: ol_effects::Conditions::default(), chance: 1.0, cooldown: 0, to: Toward::Me, then: "x".into() };
     let effects = [entry("ward", None, 0.0, 1.0)].into_iter().collect();
     let sources = [("x", vec![]), ("clock", vec![every])].map(|(id, triggers)| SourceDef { triggers, ..SourceDef::new(id, SourceClass::Cast, EffectList::clone(&effects)) });
     app.insert_resource(SourceTableRes(Arc::new(SourceTable::new(sources.into()).unwrap())));

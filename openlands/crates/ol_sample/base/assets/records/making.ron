@@ -1,5 +1,5 @@
 // Making things: tables, ways, what each thing is, what comes out and what that can do. One more kind of making is records like
-// these in a file of its own. All fields: superfargoth/docs/specs/crafting.md "Record formats"; words: l10n/en/sample.ftl.
+// these in a file of its own. All fields: openlands/docs/specs/crafting.md "Record formats"; words: l10n/en/sample.ftl.
 [
   // Where one stands. `way`: an `sf.craft.way` below. `factor`: how much stronger things get here (1 if left out).
   // `near`: what lies closer than this to the foot of its middle can be thrown in with one press; meters (0 if left out: nothing).

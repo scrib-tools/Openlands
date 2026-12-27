@@ -1,7 +1,7 @@
 #![allow(clippy::float_cmp)]
 
 use glam::{DVec2, IVec2};
-use sf_weather::{ClimateIx, ClimateRaster};
+use ol_weather::{ClimateIx, ClimateRaster};
 
 use super::*;
 use crate::cover::{CoverChannel, DrawnLook, SurfaceLayer};

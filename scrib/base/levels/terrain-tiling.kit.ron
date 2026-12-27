@@ -1,7 +1,7 @@
-// Terrain anti-tiling check (scene `tx2-west-gash`, its `kit:`; test-scene-kit.md; superfargoth terrain.md "Layer shading").
+// Terrain anti-tiling check (scene `tx2-west-gash`, its `kit:`; test-scene-kit.md; openlands terrain.md "Layer shading").
 // Ground relief row: `terrain.detail.enabled` and `terrain.detail.displacement_m` (check TR-REL1).
 // No keys: Insert (pad L3+R3) opens the panel. Row 1: every ground layer plain (one tap) against today's per-layer choice
-// (`bevyrrowind/base/records/terrain_layers.ron`, all hex until the owner lists a layer as `none`). Row 2: the side
+// (`scrib/base/records/terrain_layers.ron`, all hex until the owner lists a layer as `none`). Row 2: the side
 // projections of cliff rock and steep triplanar ground, hex-tiled (today) or plain; their top projection keeps its layer's choice.
 Kit(
   title: "Terrain tiling",

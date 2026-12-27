@@ -4,9 +4,9 @@ Status: first slice built (2026-10-26): manifest, library folder, retarget
 bake, slots `traverse.mantle.waist` (LAFAN1 mocap, then UAL2) and `traverse.climb.up` (UAL1); see "As built".
 Licenses checked 2026-10-11 (BONES-SEED 2026-12-12)
 Crates: `mw_bake` (source manifest, clip selection, `GraphRules`), on top of
-superfargoth `sf_anim` (importers, `anim.cook`, `anim.retarget`,
-`rig.profile`), `sf_character` (rig auto-map), `sf_anim_graph` (optional
-clips). Framework design: `../../../superfargoth/docs/specs/animation.md`
+openlands `ol_anim` (importers, `anim.cook`, `anim.retarget`,
+`rig.profile`), `ol_character` (rig auto-map), `ol_anim_graph` (optional
+clips). Framework design: `../../../openlands/docs/specs/animation.md`
 ("Next-gen roadmap", "Optional clips"), `rig-profile.md`, `character.md`.
 
 ## Goal
@@ -27,7 +27,7 @@ before M4 (the pose-search database uses the same sources later).
    our manifest (which clip from which file goes in which slot), rig-map
    overrides and our own authored data. Releases hold code.
 2. **Downloads are manual.** The manifest lists, per source, the official
-   page, the expected files and their SHA-256. `bevyrrowind anim-sources
+   page, the expected files and their SHA-256. `scrib anim-sources
    check` reports what is present. No automated downloading from
    sites whose terms forbid it (CMU's home page says "please don't crawl";
    Mixamo's FAQ forbids bulk downloading for machine learning) and none
@@ -43,7 +43,7 @@ before M4 (the pose-search database uses the same sources later).
 | Source | Content | Format | License (verified where) | Local use | Redistribute derivatives? | Role |
 |---|---|---|---|---|---|---|
 | Morrowind KF (user's install) | all vanilla NPC and creature clips | NIF/KF | Bethesda EULA | yes | no | baseline, fallback for every slot |
-| Quaternius Universal Animation Library 1 and 2 | 45 free + 120+ (Pro, paid) humanoid clips; UAL2 adds melee/armed combos, parkour, zombie locomotion | glTF/GLB, FBX | CC0 1.0 (itch.io page, OpenGameArt) | yes | yes (CC0) | primary humanoid source; framework test rigs already in `sf_character/tests/data` |
+| Quaternius Universal Animation Library 1 and 2 | 45 free + 120+ (Pro, paid) humanoid clips; UAL2 adds melee/armed combos, parkour, zombie locomotion | glTF/GLB, FBX | CC0 1.0 (itch.io page, OpenGameArt) | yes | yes (CC0) | primary humanoid source; framework test rigs already in `ol_character/tests/data` |
 | mesh2motion | CC0 rigs and clips incl. non-human rigs (spider and snake added; others to check) | GLB/glTF | assets CC0, app MIT (repo README, `LICENSE-CC0.MD`) | yes | yes | creature reference and test rigs |
 | 100STYLE (Ian Mason) | 100 locomotion styles: walk/run fwd/back/side, idles, transitions; 4M+ frames, 28-bone skeleton | BVH, 60 fps | CC BY 4.0 (ianxmason.com/100style) | yes | yes, with attribution | **not a source** (owner 2026-11-25: rejected, the styles read as cartoony; generated clips are the locomotion base, `docs/roadmaps/anim.md` decision 1) |
 | CMU Graphics Lab Motion Capture Database | ~2,600 takes, broad everyday and sports motion | ASF/AMC, C3D (BVH conversions exist) | "may include in commercially sold products, may not resell directly, even converted"; FAQ: "may be copied, modified, or redistributed"; "please don't crawl" (mocap.cs.cmu.edu) | yes | yes inside a product, never as a data pack | gap filler (idles, gestures, interactions) |
@@ -102,12 +102,12 @@ matching ahead of the "after M4" non-goal above.
 
 ## Import profile
 
-**Formats.** glTF/GLB (built in), BVH and FBX (`sf_anim` importer
+**Formats.** glTF/GLB (built in), BVH and FBX (`ol_anim` importer
 features `bvh` and `fbx`, built 2026-10-12, animation.md "BVH and FBX
 importers": our own BVH parser, FBX via `ufbx` 0.11.5, MIT OR Unlicense,
 which needs a C compiler at bake time). `mw_bake` enables both features and
 registers a `BvhAnimImporter` whose path-prefix overrides come from the
-manifest's `unit_scale`/`up` (an `sf_anim::SourceSpace` per source
+manifest's `unit_scale`/`up` (an `ol_anim::SourceSpace` per source
 directory). CMU's native ASF/AMC is read through a BVH conversion the user
 makes or downloads; an ASF/AMC importer is a later option.
 
@@ -120,7 +120,7 @@ runtime):
    and axes come from ufbx). `SkeletonRules::detect_root_motion` picks the
    root-motion joint the importer detected (a moving `root`, else the
    hips / BVH `ROOT`) unless the source names one.
-2. `rig.profile` + the humanoid auto-map (`sf_character`), saved for
+2. `rig.profile` + the humanoid auto-map (`ol_character`), saved for
    review; an override in `data/animation/rigs/<source>.ron` only if the
    auto-map fails (Mixamo `mixamorig:*`, CMU/LaFAN1/100STYLE `Hips,
    LeftUpLeg…`, Quaternius' own names are the expected cases).
@@ -152,7 +152,7 @@ The user's priority order of sources lives in their local settings, not
 the manifest. `GraphRules` (animgraph.compile) picks, per slot, the first
 candidate whose files are present; else the Morrowind fallback; else the
 slot's `fallback` (`drop` uses the framework's optional-clip rules).
-`bevyrrowind anim-sources report` prints which slot came from where.
+`scrib anim-sources report` prints which slot came from where.
 
 **Framework side (built 2026-10-12, animation.md "Optional clips as
 built").** A slot maps onto graph clip syntax directly: each candidate
@@ -181,14 +181,14 @@ as opaque strings).
 
 ### Clips that join (2026-12-08)
 
-A slot of `bevyrrowind/base/animation/sources.ron` may name the slot it starts from and the slot it ends on:
+A slot of `scrib/base/animation/sources.ron` may name the slot it starts from and the slot it ends on:
 
 ```ron
 "loco.turn.left.90": (starts_from: "loco.stand.cycle", ends_on: "loco.stand.cycle", graph: "humanoid", candidates: [..]),
 ```
 
 Either may be left out. The limits are the file's `pose_match` block (needed once a slot joins a clip, every field; Rust has no values of its own); `max_gap_m` raises or lowers this slot's. The bake then closes the gap on each body or
-refuses the take (framework: `superfargoth/docs/specs/animation.md` "Pose matching").
+refuses the take (framework: `openlands/docs/specs/animation.md` "Pose matching").
 
 - A name is a slot of the same graph. On a body it is the clip that slot would play there: its candidates in order,
   then its fallback (another slot or a Morrowind clip). On a body whose idle is Morrowind's, a take is matched to that one, or
@@ -203,20 +203,20 @@ refuses the take (framework: `superfargoth/docs/specs/animation.md` "Pose matchi
 
 ## As built (2026-10-26)
 
-- Manifest: `bevyrrowind/base/animation/sources.ron` (next to the graphs; types `mw_graphs::sources`). Candidates are
+- Manifest: `scrib/base/animation/sources.ron` (next to the graphs; types `mw_graphs::sources`). Candidates are
   `(source, clip, file?, range? in seconds)`; slot cook rules `looping`, `root` (mode, default `Drive`), `vertical`,
   `fallback`. Files carry `sha256` (recorded, not verified: no SHA-256 crate in the tree; `sha2` in the crate batch).
 - Graph: the builder chains a slot's candidates as optional clips `slot` → `slot.alt<i>` → fallback (reference
   `source:clip`) and lists the slot in `slot_clips`; no move plays it yet. User-side source priority: not built.
-- Folder: `BEVYRROWIND_ANIM_SOURCES`, else `<repo>/animation packs` (compile-time default); `<dir>/<file>` or
-  `<dir>/<source>/<file>`, then the bundled `bevyrrowind/assets/animation/quaternius/<file>` (2026-10-27: the full CC0
+- Folder: `SCRIB_ANIM_SOURCES`, else `<repo>/animation packs` (compile-time default); `<dir>/<file>` or
+  `<dir>/<source>/<file>`, then the bundled `scrib/assets/animation/quaternius/<file>` (2026-10-27: the full CC0
   UAL1 + UAL2 `_RM` exports, `UAL1_RM.glb`/`UAL2_RM.glb`, Git LFS; clip names lose the old `_RM` suffix). The bake names files `animsrc/<source>/<file>` (`VfsInputs::with_anim_sources`, stat-keyed).
 - `mw_bake`: phase 1 cooks a present file's skeleton and lists its clips (`mw.anim.source_clips`); source rig =
-  `sf_character::auto_map` + auto-align (UAL1: 52 bones, clean); targets use the humanoid map, legs IK. `GraphRules` v2:
+  `ol_character::auto_map` + auto-align (UAL1: 52 bones, clean); targets use the humanoid map, legs IK. `GraphRules` v2:
   `source:clip` → `anim.retarget` of an `anim.cook` on the library skeleton, `clip_files` = the library file,
   `provenance` = source id, SPDX tag, redistributable. Missing file → drop; present file without the clip → drop
   (folded into the rules version). `base_anim`, `base_anim_female`, `base_animkna` share the path (no beast-leg fix).
-- Report: `bevyrrowind bake` prints a line per slot (source, or fallback and why); `bevyrrowind anim-sources` prints the
+- Report: `scrib bake` prints a line per slot (source, or fallback and why); `scrib anim-sources` prints the
   folder, files present/missing and per-slot choice. Tests: `mw_bake/tests/it/anim_sources_real_install.rs`.
 - UAL1 `ClimbLedge_RM` is a 0.63 s top-out: root straight up 2.47 m (2.94 m on `base_anim`), no forward travel.
 - LAFAN1 (2026-10-26): BVH importer in `anim_importers()` (per-source `unit_scale`/`up` from the manifest as path
@@ -239,7 +239,7 @@ mover mode: `Walks` → `Ground`, `Flies` → `Fly`, `Swims` → `Swim`;
 (and so retargeted humanoid clips where their proportions allow). The
 original creature models were built with 3ds Max Biped, so many quadrupeds
 likely carry Bip01-style names with extra leg joints: verify every
-skeleton with `bevyrrowind nif` before writing hints.
+skeleton with `scrib nif` before writing hints.
 
 | Template | Creatures (verify IDs and skeletons in data) | Notes |
 |---|---|---|
@@ -269,7 +269,7 @@ chain names of rig-profile.md.
   steps), right side `fallAndGetUp1_subject4` 122.47-127.40 (sits up first). Rejected: flat prone `fallAndGetUp2_subject2`
   29.0-34.6 (pauses on hands and knees, 5.6 s), pop-up-and-run takes, a kip-up. Picked with scan scripts (lying = hips
   under 0.3 m, belly/side from the hip and spine axes, still = every joint under 0.3 m/s).
-- `bevyrrowind anim-sources check` on a folder with Quaternius UAL1 free
+- `scrib anim-sources check` on a folder with Quaternius UAL1 free
   and nothing else: reports present/missing per source and per
   slot; the bake succeeds; missing slots resolve to Morrowind clips.
 - With no sources at all, the humanoid graph compiles and plays (pure KF).
@@ -281,11 +281,11 @@ chain names of rig-profile.md.
 
 ## Industry comparison
 
-J9 (superfargoth `industry-audit.md`), 2026-10-12, docs only (`.sessions/j9rest.md`).
+J9 (openlands `industry-audit.md`), 2026-10-12, docs only (`.sessions/j9rest.md`).
 Retargeting external libraries onto a game rig is standard: UE IK Rig +
 IK Retargeter (chains, root and pelvis handling, batch retarget), Unity
 Humanoid avatars (muscle space), Mixamo auto-rigging. Ours: bake-time
-retargeting through the rig profile (superfargoth `character.md`,
+retargeting through the rig profile (openlands `character.md`,
 `rig-profile.md`, compared there) with license classes carried in
 provenance (**match**; the license gating is ours, engines leave it to the
 user). No gap.
@@ -301,7 +301,7 @@ user). No gap.
    actors-adapter.md's open question on `Bip01` vs `Bip01 NonAccum`).
 - LAFAN1 retarget (2026-10-27): the BVH zero pose is degenerate (every bone along +X, legs folded up the spine), so
   auto-align left each limb's twist arbitrary (arms twisted, feet flipped on the body). Every take starts in the actor's
-  T-pose at frame 0: manifest `Source.rest_frame: Some(0)` → `sf_anim::BvhAnimImporter::with_rest_frame` makes that frame
+  T-pose at frame 0: manifest `Source.rest_frame: Some(0)` → `ol_anim::BvhAnimImporter::with_rest_frame` makes that frame
   the skeleton rest (clips unchanged). 4 get-ups on `base_anim`: mean twist error 121-125 → 3-4 deg, wrong-side
   knee/elbow bends 0, soles up at the end; UAL2 unchanged (0.8 deg). Measurements: `mw_bake/tests/it/lafan1_retarget_real_install.rs`.
   Get-up slots: `getup.supine` UAL2 `LayToIdle`, `getup.prone` UAL1 `Crawl_Exit` (LaFAN1 second), `getup.side_right`
@@ -310,7 +310,7 @@ user). No gap.
 ## Gait set (modern preset)
 
 Owner 2026-11-12: the modern preset drops Morrowind's walk/run (they stay for Classic) and uses one set for free movement,
-play rate clamped 0.8-1.25. Gaits 1.6 / 4.5 / 7.0 m/s. Dance card: `superfargoth/docs/research/animation/16-gait-card-2026-11-12.md`.
+play rate clamped 0.8-1.25. Gaits 1.6 / 4.5 / 7.0 m/s. Dance card: `openlands/docs/research/animation/16-gait-card-2026-11-12.md`.
 - UAL root travel (authored, A1 to confirm): `Jog_Fwd_Loop` 5.36 m/s (rate 0.84 at 4.5), `Sprint_Loop` 8.25 (0.85 at 7.0),
   `Walk_Loop` 0.97 (rate 1.65 at 1.6: no UAL or Morrowind walk fits the clamp, so the walk is generated).
 - Slot chain per gait: generated `loco.<gait>.cycle`, then UAL jog/sprint, then Morrowind. Starts, stops, pivots, turns in
@@ -319,9 +319,9 @@ play rate clamped 0.8-1.25. Gaits 1.6 / 4.5 / 7.0 m/s. Dance card: `superfargoth
 
 ### Speed gait set (A3, as built 2026-11-12)
 
-- **Reuse check.** Ours first: `sf_anim_graph` already had `BlendSpace1D`, sync groups and markers (`sync.rs`) and
+- **Reuse check.** Ours first: `ol_anim_graph` already had `BlendSpace1D`, sync groups and markers (`sync.rs`) and
   `SpeedMatch`; missing were a per-player rate clamp and sync across an inertialized state switch (the old state
-  stops at once, so the new one led alone from its clip start: A1's ±0.5 cycle jump). Both added in `sf_anim_graph`
+  stops at once, so the new one led alone from its clip start: A1's ±0.5 cycle jump). Both added in `ol_anim_graph`
   (`BlendSpace1D.rate_clamp`, sync-group join; GRAPH_FORMAT 11). Bevy 0.20's `AnimationGraph` has blend nodes but no
   sync groups, markers or speed matching (`docs/wiki/bevy/`); no maintained crate offers them on 0.20.
 - **Industry comparison.** UE5: a 1D blendspace on speed with walk/jog samples at their authored speeds, sync groups
@@ -334,16 +334,16 @@ play rate clamped 0.8-1.25. Gaits 1.6 / 4.5 / 7.0 m/s. Dance card: `superfargoth
   take 04, `loco.sprint.cycle` = `loco.sprint.cycle.1` take 05 (owner "maybe"; next slice: A/B a retimed
   `sprint.cycle.free` take 05 at a lower sprint speed), each `loop_cut: Some(())`, `root: Match`, fallback `Drop`. UAL
   candidates not added (the gait card's last fallback; their loops would need a loop-cut opt-out).
-- **Graph** (`bevyrrowind/base/animation/graphs/mw_humanoid.animgraph.ron`, `walk.none.gait`): walk and run of the base-set stances blend the gait set over `speed`
+- **Graph** (`scrib/base/animation/graphs/mw_humanoid.animgraph.ron`, `walk.none.gait`): walk and run of the base-set stances blend the gait set over `speed`
   with the Morrowind directional set by `strafing` (locked on keeps backpedals/sidesteps).
 - **Measured** (`mw_graphs/tests/it/slope_walk.rs player_gaits`, retargeted onto `base_anim`): natural speeds walk 1.61,
   jog 5.32, sprint 7.85 m/s; rates walk 1.00, jog 0.92, sprint 0.94, walk stick 0.3 0.80 (clamp; stride 0.62); walk<->run
   switch +0.02/+0.03 cycle (one frame) at all 5 points. Heading drift per loop is not applied (`Match`: capsule-driven).
 
-### Gait classes (AN12, 3.4d; framework: `superfargoth/docs/specs/animation-style.md`)
+### Gait classes (AN12, 3.4d; framework: `openlands/docs/specs/animation-style.md`)
 
 How Morrowind fills the framework's classes (spec, not built). Modern preset only.
-- **Class rows:** `bevyrrowind/base/animation/styles.ron` (launch: `neutral`, `old`, `heavy`,
+- **Class rows:** `scrib/base/animation/styles.ron` (launch: `neutral`, `old`, `heavy`,
   `drunk`, `limp_l`, `limp_r`; fatigue and load are modifiers, not classes; more in batches, owner 2026-11-25).
 - **Slot rows** (`sources.ron`): `loco.<class>.<gait>.<part>` beside the base `loco.<gait>.<part>`, e.g.
   `loco.old.walk.cycle`, `loco.drunk.jog.cycle`, idles `loco.<class>.idle.cycle` over a base `loco.idle.cycle` whose

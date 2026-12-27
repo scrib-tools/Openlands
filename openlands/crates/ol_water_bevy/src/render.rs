@@ -1,6 +1,6 @@
 //! Render world: the FFT compute chain (before the main pass), the snapshot of the opaque scene
 //! (after the opaque pass, before the water draws in the transmissive pass, W-ORDER), the SSPR
-//! compute of that snapshot (W-SSPR, between the two: `sf_water::sspr`), and the velocity redraw
+//! compute of that snapshot (W-SSPR, between the two: `ol_water::sspr`), and the velocity redraw
 //! (after the transparent pass, before post-processing); and the underwater post (U3, water.md
 //! "Underwater"): on a view fully under the water, after the cloud/fog composite
 //! (`PassStage::Medium`, render-order.md step 8b); on a view split by the surface, below the
@@ -40,7 +40,7 @@ use bevy_render::renderer::{RenderContext, RenderDevice, RenderGraph, RenderGrap
 use bevy_render::sync_world::{MainEntity, RenderEntity};
 use bevy_render::texture::GpuImage;
 use bevy_render::view::{ExtractedView, Msaa, ViewDepthStencilTexture, ViewTarget, ViewUniform, ViewUniformOffset, ViewUniforms};
-use sf_render_order_bevy::PassStage;
+use ol_render_order_bevy::PassStage;
 use bevy_render::{Extract, ExtractSchedule, Render, RenderApp, RenderStartup, RenderSystems};
 use bevy_shader::{Shader, ShaderDefVal};
 
@@ -477,15 +477,15 @@ pub(crate) fn build(app: &mut App) {
 /// run after the water (render-order.md "Frame graph", W-ORDER).
 pub(crate) fn finish(app: &mut App) {
     let mine = [fft_pass.into_system_set().intern(), velocity_pass.into_system_set().intern(), crate::caustics::caustics_pass.into_system_set().intern()];
-    sf_render_order_bevy::add_pass(app, PassStage::Snapshot, snapshot_pass.into_system_set().intern(), &mine, snapshot_pass);
+    ol_render_order_bevy::add_pass(app, PassStage::Snapshot, snapshot_pass.into_system_set().intern(), &mine, snapshot_pass);
     // SSPR (W-SSPR): after the snapshot it reads, before the water samples it.
-    sf_render_order_bevy::add_pass(app, PassStage::Reflection, sspr_pass.into_system_set().intern(), &mine, sspr_pass);
+    ol_render_order_bevy::add_pass(app, PassStage::Reflection, sspr_pass.into_system_set().intern(), &mine, sspr_pass);
     // The underwater post (U3): after the composite (which skips an underwater view), so it fogs
     // the finished opaque + water image; before the transparent pass (render-order.md step 8b).
     // The shafts volume (U6b1) first: the post applies it (U6c).
     let shafts = crate::shafts::shafts_pass;
-    sf_render_order_bevy::add_pass(app, PassStage::Medium, shafts.into_system_set().intern(), &mine, shafts.before(underwater_pass));
-    sf_render_order_bevy::add_pass(app, PassStage::Medium, underwater_pass.into_system_set().intern(), &mine, underwater_pass);
+    ol_render_order_bevy::add_pass(app, PassStage::Medium, shafts.into_system_set().intern(), &mine, shafts.before(underwater_pass));
+    ol_render_order_bevy::add_pass(app, PassStage::Medium, underwater_pass.into_system_set().intern(), &mine, underwater_pass);
 }
 
 /// Reports each water view's main pass size to the main world ([`crate::MainPassReport`]): the
@@ -898,7 +898,7 @@ fn sspr_pass(view: ViewQuery<(&WaterViewBindings, &ViewUniformOffset)>, gpu: Res
     }) else {
         return;
     };
-    // 0 = empty (keys are inverted heights, `sf_water::sspr::height_key`).
+    // 0 = empty (keys are inverted heights, `ol_water::sspr::height_key`).
     ctx.command_encoder().clear_buffer(hash, 0, None);
     let diagnostics = ctx.diagnostic_recorder();
     let diagnostics = diagnostics.as_deref();

@@ -3,8 +3,8 @@
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
 use serde::{Deserialize, Serialize};
-use sf_action::{TICK_HZ, ViewDir};
-use sf_vfs::Vfs;
+use ol_action::{TICK_HZ, ViewDir};
+use ol_vfs::Vfs;
 
 use crate::Doing;
 use crate::file::{FileError, read};

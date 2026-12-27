@@ -1,5 +1,5 @@
 //! The sight system (slice `AI8b2`; `docs/specs/ai.md` "Awareness" → "Sight gain", "Cost and
-//! budget", "Perception profile" → "Hook"): [`AiSightPlugin`] runs the `sf_ai::sight` core on the
+//! budget", "Perception profile" → "Hook"): [`AiSightPlugin`] runs the `ol_ai::sight` core on the
 //! host's fixed tick. Host only: add it on the host (single player is the host); clients get
 //! `PlayerDetection` replicated (ai.md "Net").
 //!
@@ -31,7 +31,7 @@
 //!    forces its [`AiSightTimer`] (a check next tick, `MA15a`).
 //!
 //! Not modelled yet: the target's and observer's stat views and `StealthState` in the `DetectIn`
-//! (`sf_crime_bevy`; `MA18` fills [`AiVisibilityFactors`] from sneak mode), worldspace and interior spaces (every spawned mover is taken to share the active worldspace,
+//! (`ol_crime_bevy`; `MA18` fills [`AiVisibilityFactors`] from sneak mode), worldspace and interior spaces (every spawned mover is taken to share the active worldspace,
 //! as the ground probe does), `sim.cpu_tier` groups for `max_rays_per_tick` (the Floor value).
 
 use std::collections::{HashMap, HashSet};
@@ -41,15 +41,15 @@ use bevy_app::{App, FixedUpdate, Plugin};
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time};
 use glam::Vec3;
-use sf_ai::{
+use ol_ai::{
     ActorKey, AwarenessMeter, EffectivePerception, LineOfSight, LosRay, PerceptClock, PerceptTarget,
     PerceptionProfile, PerceptionStates, RayKind, RayQueue, RayRequest, RayResult, RaySubject, RayTickStats,
     SightCache, SightCheck, SightTimer, Stimulus, StimulusOutcome, Tier, VisibilityFactors, resolve, sight_gain,
 };
-use sf_controller::{GroundHit, GroundProbe, ProbeQuery, forward};
-use sf_action_bevy::ActionBody;
-use sf_controller_bevy::{ControllerSystems, Dormant, Mover};
-use sf_coords::WorldPos;
+use ol_controller::{GroundHit, GroundProbe, ProbeQuery, forward};
+use ol_action_bevy::ActionBody;
+use ol_controller_bevy::{ControllerSystems, Dormant, Mover};
+use ol_coords::WorldPos;
 
 use crate::body::AiBody;
 use crate::AiActor;
@@ -96,7 +96,7 @@ pub struct AiPerceptClock {
 }
 
 impl AiPerceptClock {
-    /// As the `sf_ai` clock (pass it to `PerceptionState::until` when pushing a state).
+    /// As the `ol_ai` clock (pass it to `PerceptionState::until` when pushing a state).
     pub fn clock(&self) -> PerceptClock {
         PerceptClock::new(self.tick, self.tick_s)
     }
@@ -244,7 +244,7 @@ pub struct LosScratch {
     hits: Vec<Option<GroundHit>>,
 }
 
-/// [`LineOfSight`] on the app's ground probe (`sf_physics_bevy::Physics` in game: statics, props
+/// [`LineOfSight`] on the app's ground probe (`ol_physics_bevy::Physics` in game: statics, props
 /// and terrain; characters avoid each other through ORCA and never block sight). A segment is
 /// clear when the probe finds no hit within its length. One batched `probe` call per batch.
 pub struct ProbeLos<'a, G: ?Sized> {
@@ -274,7 +274,7 @@ impl<G: GroundProbe + ?Sized> LineOfSight for ProbeLos<'_, G> {
 // --- Plugin -----------------------------------------------------------------------------------
 
 /// The sight system over ground probe `G` (the same resource the app gives
-/// `SfControllerPlugin::<G>`; until it exists, requests wait in the queue). Adds
+/// `OlControllerPlugin::<G>`; until it exists, requests wait in the queue). Adds
 /// [`AiPerceptionSettings`] (bound to the perception tunables), [`AiPerceptClock`], [`AiRays`],
 /// [`AiSightCache`], [`AiPerceptionStateDefs`] and the chain (light exposure included; the host
 /// turns it on by inserting [`crate::AiLightInputs`]) in [`AiPerceptionSystems::Sight`].

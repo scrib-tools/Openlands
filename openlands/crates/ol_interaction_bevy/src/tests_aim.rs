@@ -1,11 +1,11 @@
 //! What a player aims at (`aim`): the nearest hit on the eye's line, past the player's own depth, and the facing score.
 
 use glam::{Quat, Vec3};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction::Frame;
-use sf_physics_bevy::Physics;
-use sf_physics_bevy::sf_physics::{BodyDesc, BodyId, Layer, ShapeRef};
-use sf_world::WorldspaceId;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction::Frame;
+use ol_physics_bevy::Physics;
+use ol_physics_bevy::ol_physics::{BodyDesc, BodyId, Layer, ShapeRef};
+use ol_world::WorldspaceId;
 
 use crate::aim::{AimBody, Facing, by_eye, by_facing};
 

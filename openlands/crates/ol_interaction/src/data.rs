@@ -1,6 +1,6 @@
 //! Interactions as data (interaction-data.md, IN48a): the `sf.interact.def` / `.bind` / `.verb` record
 //! kinds, their named file form, validation into [`DataIssue`]s, and the overlay of a data layer onto
-//! the def the code builds. Bevy-free; the shell (`sf_interaction_bevy`) rebuilds and caches.
+//! the def the code builds. Bevy-free; the shell (`ol_interaction_bevy`) rebuilds and caches.
 //!
 //! Names, never hashes: verbs, tags, families and clip families are strings in the files, turned into
 //! [`TagId`] / [`ClipFamily`] by [`compile`] once per rebuild, which also validates them against the
@@ -10,7 +10,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError, RecordId};
+use ol_records::{RecordDb, RecordError, RecordId};
 
 use crate::def::{
     CarryDef, ClipFamily, Control, DestructibleDef, DoorDef, Entrance, Frame, Grip, IkTargets, InteractableDef,
@@ -460,7 +460,7 @@ pub enum Problem {
     UnknownMaterial,
     UnknownFamily,
     UnknownClipFamily,
-    /// A verb, slot or need key with a `.` (`sf_records` field paths split on it).
+    /// A verb, slot or need key with a `.` (`ol_records` field paths split on it).
     DottedKey,
     /// A binding names a def layer nobody defined.
     MissingDef,

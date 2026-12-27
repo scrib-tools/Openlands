@@ -1,4 +1,4 @@
-// Moss (scene `level-moss`; superfargoth moss.md): the same stones, wall and posts twice, damp ground in the east, dry in the west
+// Moss (scene `level-moss`; openlands moss.md): the same stones, wall and posts twice, damp ground in the east, dry in the west
 // (`moss.climates.ron`). North, away from the sun, is -z, and the cameras look from there, so the damp ones are on the left. A crate and
 // a stone that rolls when the panel sends it stand on the damp side too: what moves stays bare. All made up, no file of the game needed.
 // Meters, y up, x east, z south.

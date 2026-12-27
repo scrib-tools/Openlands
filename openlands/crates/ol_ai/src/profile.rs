@@ -15,15 +15,15 @@
 //! the profile, `AI0g`).
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError, RecordId};
+use ol_records::{RecordDb, RecordError, RecordId};
 
 use crate::perception::{AwarenessConfig, PerceptClock};
 
-/// `sf_records` kind of perception profile presets (a race, creature type or role; the adapter
+/// `ol_records` kind of perception profile presets (a race, creature type or role; the adapter
 /// picks one and writes the actor's profile).
 pub const PERCEPTION_PROFILE_KIND: &str = "sf.ai.perception_profile";
 
-/// `sf_records` kind of perception states (drunk, tired, on duty: game-named records).
+/// `ol_records` kind of perception states (drunk, tired, on duty: game-named records).
 pub const PERCEPTION_STATE_KIND: &str = "sf.ai.perception_state";
 
 /// Registers [`PERCEPTION_PROFILE_KIND`] and [`PERCEPTION_STATE_KIND`]. Call once before loading mods
@@ -419,7 +419,7 @@ impl PerceptionStates {
     }
 }
 
-/// Base sight tunables (`ai.perception.*`, bound in `sf_ai_bevy`; ai.md "Tunables" table).
+/// Base sight tunables (`ai.perception.*`, bound in `ol_ai_bevy`; ai.md "Tunables" table).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SightConfig {
     /// Sight range (UE `SightRadius`), meters (range 1-200).
@@ -457,31 +457,31 @@ impl SightConfig {
 impl Default for SightConfig {
     fn default() -> Self {
         Self {
-            // tunables: const (bound from ai.perception.sight_range_m in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.perception.sight_range_m in ol_ai_bevy; Guess)
             sight_range_m: 30.0,
-            // tunables: const (bound from ai.perception.lose_sight_range_m in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.perception.lose_sight_range_m in ol_ai_bevy; Guess)
             lose_sight_range_m: 36.0,
-            // tunables: const (bound from ai.perception.near_m in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.perception.near_m in ol_ai_bevy; Guess)
             near_m: 3.0,
-            // tunables: const (bound from ai.perception.keep_m in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.perception.keep_m in ol_ai_bevy; Guess)
             keep_m: 5.0,
-            // tunables: const (bound from ai.perception.central_half_deg in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.perception.central_half_deg in ol_ai_bevy; Guess)
             central_half_deg: 30.0,
-            // tunables: const (bound from ai.perception.peripheral_half_deg in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.perception.peripheral_half_deg in ol_ai_bevy; Guess)
             peripheral_half_deg: 80.0,
-            // tunables: const (bound from ai.perception.peripheral_mul in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.perception.peripheral_mul in ol_ai_bevy; Guess)
             peripheral_mul: 0.35,
-            // tunables: const (bound from ai.perception.rate in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.perception.rate in ol_ai_bevy; Guess)
             rate: 2.0,
-            // tunables: const (bound from ai.perception.partial_m in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.perception.partial_m in ol_ai_bevy; Guess)
             partial_m: 12.0,
-            // tunables: const (bound from ai.perception.partial_gain in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.perception.partial_gain in ol_ai_bevy; Guess)
             partial_gain: 0.5,
         }
     }
 }
 
-/// Base search tunables (`ai.perception.*`, `AI8f`'s globals the profile scales; bound in `sf_ai_bevy`).
+/// Base search tunables (`ai.perception.*`, `AI8f`'s globals the profile scales; bound in `ol_ai_bevy`).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SearchConfig {
     /// How long a search persists, seconds (range 0-300).
@@ -495,11 +495,11 @@ pub struct SearchConfig {
 impl Default for SearchConfig {
     fn default() -> Self {
         Self {
-            // tunables: const (bound from ai.perception.search_ttl_s in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.perception.search_ttl_s in ol_ai_bevy; Guess)
             search_ttl_s: 30.0,
-            // tunables: const (bound from ai.perception.search_error_m in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.perception.search_error_m in ol_ai_bevy; Guess)
             search_error_m: 3.0,
-            // tunables: const (bound from ai.perception.search_widen_mps in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.perception.search_widen_mps in ol_ai_bevy; Guess)
             search_widen_mps: 0.5,
         }
     }

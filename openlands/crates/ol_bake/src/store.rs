@@ -139,7 +139,7 @@ impl Store {
         // Listed outside the cell, never inside `get_or_init`: `list_objects` runs on rayon, and a
         // worker waiting in it may run another bake task that reads this cell. Inside an initializer
         // that is a re-entrant `get_or_init` on the same thread, which deadlocks (an idle hung bake,
-        // seen 2026-11-23 in `sf_nav_bake`'s tests). Two first callers may both list; the first `set`
+        // seen 2026-11-23 in `ol_nav_bake`'s tests). Two first callers may both list; the first `set`
         // wins and every caller then uses that set (a missing entry only costs a rewrite of the same
         // bytes).
         if let Some(set) = self.shared.objects.get() {

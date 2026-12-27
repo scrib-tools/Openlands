@@ -1,4 +1,4 @@
-//! The exposure pack (SW-5/SW-6; `sf_surface::view` "Exposure pack" has the model and the CPU
+//! The exposure pack (SW-5/SW-6; `ol_surface::view` "Exposure pack" has the model and the CPU
 //! twin): the shelter and canopy maps' result eased over time, so cover and prints under trees
 //! and roofs fade when the maps change instead of popping with the camera.
 //!
@@ -17,7 +17,7 @@
 //!   instead of the tent, `test.x`), into two more packs (mesh-view binding 49, which held the
 //!   raw canopy map until SW-5 moved the leaves into the pack's G). It runs first: a near take-in
 //!   reads the far pack (`outer`) for what its band and the texels it newly covers showed, so the
-//!   hand-over between the levels eases like the rest (`sf_surface::view::exposure_texel_in`).
+//!   hand-over between the levels eases like the rest (`ol_surface::view::exposure_texel_in`).
 //!
 //! - **Undersides** (gi.md O1): the sky visibility also needs where a column starts. The near level's
 //!   capture from below is copied by the same take-in into one `R32Float` texture in the pack's texels
@@ -60,8 +60,8 @@ use bevy_render::texture::GpuImage;
 use bevy_render::view::RenderViewLodDistances;
 use bevy_render::{Extract, Render, RenderApp, RenderStartup, RenderSystems};
 use bevy_shader::Shader;
-use sf_diag_bevy::texview::{DebugTexture, DebugTextureAppExt, DebugTextures};
-use sf_surface::view::{ExposureMode, ExposurePass, NEAR_LEVEL, SHELTER_LEAF_PASS, SHELTER_SIZE, ShelterLevel};
+use ol_diag_bevy::texview::{DebugTexture, DebugTextureAppExt, DebugTextures};
+use ol_surface::view::{ExposureMode, ExposurePass, NEAR_LEVEL, SHELTER_LEAF_PASS, SHELTER_SIZE, ShelterLevel};
 
 use crate::shelter::{CanopyFrame, FarCanopyFrame, FarShelterFrame, ShelterFrame, ShelterPending, UndersideFrame};
 use crate::{SurfaceGpu, SurfaceUniform};
@@ -85,7 +85,7 @@ pub(crate) struct ExposureFrame {
     pub far: Option<ShelterLevel>,
     /// The far views' LOD distance (`RenderViewLodDistances`).
     pub far_lod_distance: f32,
-    /// A near take-in pass's uv mapping into the far pack (`sf_surface::view::outer_uv_map`):
+    /// A near take-in pass's uv mapping into the far pack (`ol_surface::view::outer_uv_map`):
     /// `None` without a far map.
     pub outer: Option<(f32, Vec2)>,
     /// The near map the uniform names was also drawn from below.
@@ -342,7 +342,7 @@ pub(crate) fn build(app: &mut App) {
         .add_systems(bevy_app::Startup, register_debug_textures.after(crate::setup));
     if let Some(mut shaders) = app.world_mut().get_resource_mut::<Assets<Shader>>() {
         shaders
-            .insert(&EXPOSURE_SHADER, Shader::from_wgsl(include_str!("exposure.wgsl"), "embedded://sf_surface_bevy/exposure.wgsl"))
+            .insert(&EXPOSURE_SHADER, Shader::from_wgsl(include_str!("exposure.wgsl"), "embedded://ol_surface_bevy/exposure.wgsl"))
             .expect("uuid handles always insert");
     }
     let Some(render_app) = app.get_sub_app_mut(RenderApp) else { return };
@@ -353,7 +353,7 @@ pub(crate) fn build(app: &mut App) {
         .add_systems(Core3d, exposure_pass.before(Core3dSystems::Prepass));
 }
 
-/// The maps the packs are made from, for the `tex` viewer (`sf_texview_bevy`; read before the
+/// The maps the packs are made from, for the `tex` viewer (`ol_texview_bevy`; read before the
 /// render world takes their `RENDER_WORLD`-only data).
 #[allow(clippy::needless_pass_by_value)]
 fn register_debug_textures(gpu: Res<SurfaceGpu>, images: Res<Assets<Image>>, mut textures: ResMut<DebugTextures>) {

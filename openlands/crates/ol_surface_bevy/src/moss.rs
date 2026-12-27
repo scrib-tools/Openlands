@@ -1,20 +1,20 @@
 //! Moss (moss.md): the live values, the look's slots in the uniform and the side of the sky the sun never reaches.
-//! The mask is `surface_moss_*` in `layer.wesl` (twin `sf_surface::moss`); how mossy a cell is goes into the cells
+//! The mask is `surface_moss_*` in `layer.wesl` (twin `ol_surface::moss`); how mossy a cell is goes into the cells
 //! texture's second layer ([`crate::cells`]). Every slot is zero while it is off or no moss look is loaded.
 
 use bevy_app::App;
 use bevy_ecs::prelude::*;
 use bevy_math::{DVec3, Vec3, Vec4};
-use sf_sky_bevy::SkyConfig;
-use sf_surface::cover::CoverChannel;
-use sf_surface::moss::{MOSS_AGE_SCALE, MOSS_PATCH_CELLS, MossLook};
-use sf_tunables::{Def, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_sky_bevy::SkyConfig;
+use ol_surface::cover::CoverChannel;
+use ol_surface::moss::{MOSS_AGE_SCALE, MOSS_PATCH_CELLS, MossLook};
+use ol_tunables::{Def, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::{CoverLayers, SurfaceOrigin, SurfaceUniform};
 
 /// `surface.moss.enabled`: [`MossSettings::on`].
-// spec: superfargoth/docs/specs/moss.md
+// spec: openlands/docs/specs/moss.md
 pub const MOSS_ENABLED: Def<bool> = def!(bool "surface.moss.enabled" = false)
     .help("Moss on the top and the shady side of stones, walls and trunks in damp places")
     .source(Source::Owner("2026-12-25"));

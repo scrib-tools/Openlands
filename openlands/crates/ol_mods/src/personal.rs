@@ -1,6 +1,6 @@
 //! A person's own tunables as a mod folder the game writes for them (spec tunables.md "The generated
 //! folder"): a `mod.toml` and one `tunables/my/<system>.toml` per system of a registry, holding every
-//! tunable commented out ([`sf_tunables::place::render`]). They uncomment a line and change it.
+//! tunable commented out ([`ol_tunables::place::render`]). They uncomment a line and change it.
 //!
 //! The host names the folder, the id and its namespaces, and loads the mod as the profile's
 //! [`personal`](crate::Profile::personal) one. The systems come from the registry.
@@ -10,8 +10,8 @@ use std::fs;
 use std::io::{self, Write as _};
 use std::path::{Path, PathBuf};
 
-use sf_tunables::Tunables;
-use sf_tunables::place::{render, system_of};
+use ol_tunables::Tunables;
+use ol_tunables::place::{render, system_of};
 
 use crate::native::TUNABLES_FOLDER;
 use crate::{MANIFEST_FILE, ModId};

@@ -13,13 +13,13 @@ use bevy_pbr::{ExtendedMaterial, Material, MaterialExtension, MaterialPipeline, 
 use bevy_reflect::TypePath;
 use bevy_render::render_resource::{AsBindGroup, Face, RenderPipelineDescriptor, ShaderType, SpecializedMeshPipelineError};
 use bevy_shader::ShaderRef;
-use sf_lod::{ImpostorInstance, LightPoint};
+use ol_lod::{ImpostorInstance, LightPoint};
 
-pub const IMPOSTOR_SHADER: &str = "embedded://sf_lod_bevy/shaders/impostor.wesl";
-pub const IMPOSTOR_PREPASS_SHADER: &str = "embedded://sf_lod_bevy/shaders/impostor_prepass.wesl";
-pub const LIGHT_SPRITE_SHADER: &str = "embedded://sf_lod_bevy/shaders/light_sprite.wesl";
-pub const PROXY_SHADER: &str = "embedded://sf_lod_bevy/shaders/proxy.wesl";
-pub const BLEND_PROXY_SHADER: &str = "embedded://sf_lod_bevy/shaders/proxy_blend.wesl";
+pub const IMPOSTOR_SHADER: &str = "embedded://ol_lod_bevy/shaders/impostor.wesl";
+pub const IMPOSTOR_PREPASS_SHADER: &str = "embedded://ol_lod_bevy/shaders/impostor_prepass.wesl";
+pub const LIGHT_SPRITE_SHADER: &str = "embedded://ol_lod_bevy/shaders/light_sprite.wesl";
+pub const PROXY_SHADER: &str = "embedded://ol_lod_bevy/shaders/proxy.wesl";
+pub const BLEND_PROXY_SHADER: &str = "embedded://ol_lod_bevy/shaders/proxy_blend.wesl";
 
 /// Per impostor vertex: (radius × scale, yaw, atlas layer, 0).
 pub const ATTRIBUTE_IMPOSTOR: MeshVertexAttribute = MeshVertexAttribute::new("Impostor_Data", 988_540_917, VertexFormat::Float32x4);
@@ -151,14 +151,14 @@ pub struct BlendProxyExt {
     #[texture(101)]
     #[sampler(102)]
     pub map: Handle<Image>,
-    /// [`sf_render_order_bevy::TranslucentFog::params`].
+    /// [`ol_render_order_bevy::TranslucentFog::params`].
     #[uniform(103)]
     pub fog_params: Vec4,
-    /// [`sf_render_order_bevy::TranslucentFog::volume`].
+    /// [`ol_render_order_bevy::TranslucentFog::volume`].
     #[texture(104, dimension = "3d")]
     #[sampler(105)]
     pub fog_volume: Handle<Image>,
-    /// [`sf_render_order_bevy::TranslucentMedium::texels`]: the water's fog under water (WT-4a).
+    /// [`ol_render_order_bevy::TranslucentMedium::texels`]: the water's fog under water (WT-4a).
     #[texture(106, sample_type = "float", filterable = false)]
     pub fog_medium: Handle<Image>,
 }
@@ -193,9 +193,9 @@ pub struct BlendLook {
 /// colours keep the opacity; no reflectance) and glows `colour × scale`; another class glows `emissive × scale`;
 /// both at the class's weight, and both times the class's `tint` (white: untouched). No terms: the classic
 /// `emissive × emissive_nits`.
-pub fn blend_proxy_look(emissive: [f32; 3], emitter: Option<([f32; 3], sf_emitters::Terms)>, settings: &crate::FarFieldSettings) -> BlendLook {
+pub fn blend_proxy_look(emissive: [f32; 3], emitter: Option<([f32; 3], ol_emitters::Terms)>, settings: &crate::FarFieldSettings) -> BlendLook {
     let rgb = |c: [f32; 3], s: f32| LinearRgba::rgb(c[0] * s, c[1] * s, c[2] * s);
-    let tinted = |c: [f32; 3], t: sf_emitters::Terms| LinearRgba::rgb(c[0] * t.tint[0] * t.scale, c[1] * t.tint[1] * t.scale, c[2] * t.tint[2] * t.scale);
+    let tinted = |c: [f32; 3], t: ol_emitters::Terms| LinearRgba::rgb(c[0] * t.tint[0] * t.scale, c[1] * t.tint[1] * t.scale, c[2] * t.tint[2] * t.scale);
     match emitter {
         Some((colour, t)) if t.self_lit => {
             BlendLook { base_color: Color::BLACK, reflectance: 0.0, emissive: tinted(colour, t), emissive_exposure_weight: t.weight }
@@ -219,11 +219,11 @@ pub fn blend_proxy_material(
     level: u8,
     emissive: [f32; 3],
     double_sided: bool,
-    emitter: Option<([f32; 3], sf_emitters::Terms)>,
+    emitter: Option<([f32; 3], ol_emitters::Terms)>,
     debug_tint: bool,
     settings: &crate::FarFieldSettings,
     far_shadow: (Vec4, Handle<Image>),
-    (fog, medium): (&sf_render_order_bevy::TranslucentFog, &Handle<Image>),
+    (fog, medium): (&ol_render_order_bevy::TranslucentFog, &Handle<Image>),
 ) -> BlendProxyMaterial {
     let [r, g, b] = crate::LEVEL_TINT[usize::from(level.clamp(1, 3) - 1)];
     let look = if debug_tint {
@@ -275,15 +275,15 @@ pub struct SpriteParams {
 pub struct LightSpriteMaterial {
     #[uniform(0)]
     pub params: SpriteParams,
-    /// [`sf_render_order_bevy::TranslucentFog::params`]: the glows fade with the
+    /// [`ol_render_order_bevy::TranslucentFog::params`]: the glows fade with the
     /// fog's transmittance (render-order.md rule 1, RO-2; additive: no in-scatter).
     #[uniform(1)]
     pub fog_params: Vec4,
-    /// [`sf_render_order_bevy::TranslucentFog::volume`].
+    /// [`ol_render_order_bevy::TranslucentFog::volume`].
     #[texture(2, dimension = "3d")]
     #[sampler(3)]
     pub fog_volume: Handle<Image>,
-    /// [`sf_render_order_bevy::TranslucentMedium::texels`]: the water's fog under water (WT-4a).
+    /// [`ol_render_order_bevy::TranslucentMedium::texels`]: the water's fog under water (WT-4a).
     #[texture(4, sample_type = "float", filterable = false)]
     pub fog_medium: Handle<Image>,
 }

@@ -1,15 +1,15 @@
 # Locomotion: intent, trajectory, ground probes, kinematic mover
 
-Status: `sf_controller` built (2026-10-11; ORCA local avoidance 2026-10-12); `sf_controller_bevy` built (player and walker movers in game, ROADMAP 2.1)
-Crates: `sf_controller` (Bevy-free: intent, spring motion, trajectory,
+Status: `ol_controller` built (2026-10-11; ORCA local avoidance 2026-10-12); `ol_controller_bevy` built (player and walker movers in game, ROADMAP 2.1)
+Crates: `ol_controller` (Bevy-free: intent, spring motion, trajectory,
 `GroundProbe` with terrain and static probes, the kinematic mover's logic, ORCA local avoidance,
-path follower, `collision.cook`), `sf_controller_bevy` (to build: schedule,
+path follower, `collision.cook`), `ol_controller_bevy` (to build: schedule,
 batching, gizmos, counters in M3; physics controller in M4)
 
 <!-- agent-summary -->
-> **Agent summary (2026-10-26).** Status: `sf_controller` built (2026-10-11; ORCA 2026-10-12; traversal, creature modes and context probes 2026-10-12). Player controller works in game (ROADMAP 2.1; PL-1 awaiting owner); 3.1 traversal per R11 open.
-> Crates / key types: `sf_controller` (Bevy-free: `GroundProbe`, kinematic mover, ORCA avoidance, path follower, `collision.cook`), `sf_controller_bevy` (`Mover`, `MoveIntent`, `Avoider`).
-> Decisions: spring-damped velocity/facing predicts trajectory ("Canonical technique"); animation follows the capsule except `Drive` actions; kinematic ground snap with foot IK on real steps; ORCA lives in `sf_controller` ("Open questions" 4); action layer decides moves ("Action-layer changes").
+> **Agent summary (2026-10-26).** Status: `ol_controller` built (2026-10-11; ORCA 2026-10-12; traversal, creature modes and context probes 2026-10-12). Player controller works in game (ROADMAP 2.1; PL-1 awaiting owner); 3.1 traversal per R11 open.
+> Crates / key types: `ol_controller` (Bevy-free: `GroundProbe`, kinematic mover, ORCA avoidance, path follower, `collision.cook`), `ol_controller_bevy` (`Mover`, `MoveIntent`, `Avoider`).
+> Decisions: spring-damped velocity/facing predicts trajectory ("Canonical technique"); animation follows the capsule except `Drive` actions; kinematic ground snap with foot IK on real steps; ORCA lives in `ol_controller` ("Open questions" 4); action layer decides moves ("Action-layer changes").
 > Read next: "Ground probes"; "Movers"; "Context probes, traversal and creature modes"; `action.md`.
 <!-- /agent-summary -->
 
@@ -20,7 +20,7 @@ believably: smooth accelerations and turns that the animation graph can
 read ahead of time, ground contact on terrain, stairs and ramps, and
 ground probes for foot placement. M3 needs this for NPCs walking the
 streets before physics exists (avian3d 0.7 is on Bevy 0.19 as of
-2026-10-11). This spec is the first slice of `sf_controller`
+2026-10-11). This spec is the first slice of `ol_controller`
 (ARCHITECTURE §5.3). M4 replaces only the mover, not the model.
 
 Non-goals: navigation and AI (M7; M3 drives NPCs with an adapter
@@ -80,7 +80,7 @@ pub struct GroundHit { pub point: WorldPos, pub normal: Vec3, pub surface: Surfa
 ```
 
 Implementations, composed by taking the nearest hit:
-- `TerrainProbe` over `sf_terrain::TerrainHeights` (terrain.md: `raycast`,
+- `TerrainProbe` over `ol_terrain::TerrainHeights` (terrain.md: `raycast`,
   `height`, `normal`).
 - `StaticProbe` over a **static query world**: a BVH of the R0 ring's
   static collision shapes, built on the task pool as cells activate
@@ -94,7 +94,7 @@ Implementations, composed by taking the nearest hit:
 Surface ids give foot-placement and footstep sounds their material
 (stone, wood, sand).
 
-**Foot probes (as built; shared 2026-11-11, P-IK1).** `sf_controller_bevy::FootProbes` batches every animated
+**Foot probes (as built; shared 2026-11-11, P-IK1).** `ol_controller_bevy::FootProbes` batches every animated
 character's per-leg rays (from `foot_probe_up` above the graph's last `probe_origins` to `foot_probe_down` below,
 scaled by the body, in the frame the character is drawn in) into one `GroundProbe` call and writes the samples back
 in unscaled character space. The walkers' `feed_animators` and hosts' own feeds (the game's player, a fixed-tick
@@ -110,7 +110,7 @@ body at its interpolated root) both use it; a host drops the samples while a scr
   on the highest walkable hit within step-down, with height smoothed
   (half-life 0.08 s) when stepping up. Unwalkable hits block, sliding along
   the contact. There is no actor-to-actor collision (an action body, the
-  player's or a fighter's, is stopped by the others: `sf_action_bevy::OtherBodies`), but a cheap separation
+  player's or a fighter's, is stopped by the others: `ol_action_bevy::OtherBodies`), but a cheap separation
   (radius push) between nearby characters, after ORCA avoidance has steered
   the intents ("Local avoidance (ORCA)"). Named as a stage of the
   controller, not a scaffold: its state and inputs are the M4 controller's.
@@ -121,9 +121,9 @@ body at its interpolated root) both use it; a host drops the samples while a scr
   **Required change (R11b + R12 co-op rule 1, 2026-10-19):** movers step on the fixed tick; see
   "Action-layer changes (R11b)" below.
 
-**NPC drivers.** Until `sf_ai` (M7; AI1-AI5 built, AI6 pending), NPC intents come from an adapter
+**NPC drivers.** Until `ol_ai` (M7; AI1-AI5 built, AI6 pending), NPC intents come from an adapter
 system that follows authored paths. This is the named scaffold
-`PathWalkScaffold`, removed when `sf_ai` takes over the intent. The
+`PathWalkScaffold`, removed when `ol_ai` takes over the intent. The
 framework provides the follower: path polyline, arrival radius, wait at
 nodes with an idle-variant parameter for the graph. Adapters provide the
 paths.
@@ -139,7 +139,7 @@ and holds the horizontal velocity as a speed (1D spring, accel or brake half-lif
 heading that turns toward the goal direction at the same rate; from rest the heading starts on
 the facing when the facing goal is the travel direction (no `desired_facing`). Prediction then
 sub-steps at 60 Hz (no closed form). A 0 half-life and an infinite rate snap (a future classic
-preset). `sf_action` asks for the gait's forward speed whatever the current facing (the body
+preset). `ol_action` asks for the gait's forward speed whatever the current facing (the body
 turns to face the stick). Player numbers: `mw_player_bevy::feel` (visual check PL-4).
 
 **Collide and slide, wall stop (as built 2026-11-05, owner AL-11).** Plain collide-and-slide (Fauerby
@@ -158,14 +158,14 @@ wall is often 15-25° off its normal. Test `head_on_walls_stop_and_grazing_walls
 - Unit tests: spring convergence and no overshoot; trajectory prediction
   matches simulated motion within 1 cm at +1 s for constant intent; step-up
   and step-down; slope limit; batched probe results identical to single
-  queries. Done: `cargo test -p sf_controller --all-features` (18 unit
-  tests, plus `tests/graph_drive.rs` driving a real `sf_anim_graph` graph:
+  queries. Done: `cargo test -p ol_controller --all-features` (18 unit
+  tests, plus `tests/graph_drive.rs` driving a real `ol_anim_graph` graph:
   SpeedMatch from the controller's velocity, FootPlacement on probed
   ground with the character turned 1 rad, `Drive` root motion fed back
   into the mover).
 - Viewer: a walking NPC on stairs, a ramp, and terrain, with trajectory
   gizmos. Screenshot sequence plus the foot metrics in animation.md.
-- `sf_diag`: probes per frame and probe time (budget ≤ 0.2 ms for the
+- `ol_diag`: probes per frame and probe time (budget ≤ 0.2 ms for the
   150-NPC crowd scenario, about 3 probes per A0/A1 character).
 
 Moved to [history](archive/locomotion-history.md#as-implemented-in-sf_controller-2026-10-11).
@@ -203,7 +203,7 @@ vault for a scrib), following GASP's traversal checks (traces, then height
 and depth classified, then a chooser picks the clip and motion warping
 aligns it).
 
-**Context probes as built** (probes, 2026-10-12; `sf_controller/src/context.rs`). As designed above,
+**Context probes as built** (probes, 2026-10-12; `ol_controller/src/context.rs`). As designed above,
 with these specifics:
 
 - `ContextProbes::run(&[ContextRequest { feet, dir, params, query }], probe, out)`: each request
@@ -256,7 +256,7 @@ water height). Long-bodied creatures use an upright capsule of half their
 body length in M3; M4's physics controller adds a horizontal capsule
 (rig-profile.md "Mover by template").
 
-**Interaction points** (M4, `sf_interaction`): authored or generated slots
+**Interaction points** (M4, `ol_interaction`): authored or generated slots
 `{ transform, tag, approach: WarpTarget, claim }` on objects (benches,
 doors, levers, counters), as UE Smart Objects. The path follower walks to
 the approach point, the graph plays the tag's clip, warping aligns it.
@@ -280,7 +280,7 @@ this spec stands.
 **Fixed tick.** Movers step on the fixed tick (60 Hz, the physics rate) with transform
 interpolation for rendering, not in `Update` at frame rate. Reason: the chooser runs on the fixed
 tick, and co-op prediction replays gameplay ticks from commands (action.md "Co-op readiness"). For
-action moves the root delta comes from `sf_action` (baked root track at the action clock) on the
+action moves the root delta comes from `ol_action` (baked root track at the action clock) on the
 same tick, which removes today's one-frame root-motion handoff. Far tiers (A2/A3) may step every
 second or fourth tick. This is required by the co-op net-ready rules (`../research/coop/README.md` §4 rule 1)
 and supersedes physics.md "Controller" on this point; physics.md itself is a follow-up (not edited here).
@@ -291,7 +291,7 @@ horizontal speed (R5 adopt 9). Landing classes by fall speed (normal, roll, hard
 rules. Coyote time and jump buffer are action-layer timers in ticks.
 
 **Launch** (as built 2026-10-21). `Locomotion::launch(speed)` sets the vertical speed and clears
-`grounded`; `sf_action`'s `ActionOutput::launch` maps onto it one to one. While an airborne body
+`grounded`; `ol_action`'s `ActionOutput::launch` maps onto it one to one. While an airborne body
 rises (`vertical_speed > 0`) the mover never snaps it to the ground (`rise_ballistic` in
 `mover.rs`): gravity integrates exactly, a capsule sweep up stops the head and zeroes the upward
 speed, and ground the step's own cast finds above the feet only keeps them out of it (a ledge met on
@@ -313,11 +313,11 @@ capsule is the truth; the render body's root may sit off it while the clip catch
 decays toward zero with a halflife (position ~0.1 s, rotation slower), is **velocity-limited** (at
 most ~0.5× the character's own speed, so feet don't skate at plants, starts and stops) and
 **clamped** (a maximum distance and angle). Separate position and rotation dials. The same spring
-hides co-op reconciliation corrections. Bevy-free math in `sf_controller`; applied to the render
+hides co-op reconciliation corrections. Bevy-free math in `ol_controller`; applied to the render
 transform by the Bevy shell, never fed back.
 
 **Docked mover mode** (R5 adopt 5; ledges and ladders). `MoverMode::Docked { edge, s, side, offset }`:
-- the character is on an `sf_interaction` edge chain (a ledge, or a ladder's vertical chain) at
+- the character is on an `ol_interaction` edge chain (a ledge, or a ladder's vertical chain) at
   parameter `s`;
 - gravity, ground snap and pushes are off; collision stays on;
 - input inside a side cone moves `s` at the docked speed (from the clip's root distance, scaled by
@@ -332,7 +332,7 @@ tick. NPC gating (A0, blocked only) stays.
 
 ## Turns, starts, stops and pivots: what the wiring needs (2026-12-07; turns in place built 2026-12-08, awaiting owner ANIM-22, the rest design only)
 
-**As built, turns in place** (`sf_controller` `body_turn.rs`, `BodyTurn`; played by `sf_controller_bevy` `interpolate`): when a standing
+**As built, turns in place** (`ol_controller` `body_turn.rs`, `BodyTurn`; played by `ol_controller_bevy` `interpolate`): when a standing
 mover's facing goal is `anim.turn.min_deg` (60) or more from the drawn yaw, the graph state whose clip's root yaw is nearest plays once
 and the drawn yaw follows that clip, scaled to the angle. The offset is in `Mover::drawn` only (so in the root `Transform`, the foot
 probes, the look and hand targets), never in the tick state. It is given up, and settles with a half-life of
@@ -354,7 +354,7 @@ past its search, a held prop or a use): a clip takes longer than the mover, so t
 turn from before settles first: the reach, the lead use and the seat entry wait for `!Mover::turning`.
 *Angles between the clips.* The clip nearest by ratio plays, up to `anim.turn.max_stretch` (1.55 either way); further off (a body with
 only the 90s asked for a half turn) the body turns without a clip to the end. With a 90 and a 180, every angle from 60 to 180 has one.
-*Planted feet.* What the clip doesn't cover goes into the planted leg, and the next step takes it out (`sf_anim_graph` `FootPlacement`,
+*Planted feet.* What the clip doesn't cover goes into the planted leg, and the next step takes it out (`ol_anim_graph` `FootPlacement`,
 the one owner of the feet). The controller tells the feet two things, only while a turn clip plays:
 - `UpdateInputs::clip_yaw`, the clip's own turn: a planted foot pivots as the clip has it, and only the turn beyond it counts against the
   lock, up to `FootGuards::hold_angle` (35 degrees; at the worst angle, 127 degrees, the clips need 32).
@@ -410,7 +410,7 @@ never steps, and the foot that leads along the motion lifts first. Recommendatio
 | Turn under about 60 degrees, shuffles and small alignments, the 12 cm player stop | the step rule, with a yaw trigger added; it works from any phase of the walk |
 
 *Sharing the feet:* one owner, `FootPlacement`. Today a lock past its unplant distance or angle is let go, and the foot
-glides to the animated spot over `release` (`LegState::offset`, `sf_anim_graph/src/procedural.rs`). The step rule would be
+glides to the animated spot over `release` (`LegState::offset`, `ol_anim_graph/src/procedural.rs`). The step rule would be
 another way to let go: the lock travels on a low arc to the animated foot's spot and plants again, one foot at a time. It is on only in idle
 and stance states; a start, stop, turn or pivot clip switches it off and its contact curves decide, as now. The `Lean` op has lateral
 acceleration and ground grade; it needs a forward / back acceleration term to sell a short stop. *Its biggest risk:* feet that step
@@ -431,7 +431,7 @@ Sources (opened 2026-12-07): [1] https://dev.epicgames.com/documentation/en-us/u
 
 Three ideas from Overgrowth (`docs/research/overgrowth-2026-12-08.md`; commit 245fe48, Apache-2.0), checked against our ops. All of it
 runs on the drawn pose, after the graph: no capsule, intent, speed, camera or hit shape changes. Read in the code unless marked *guess*
-or *computed* (arithmetic on the springs, not run in the game). Files: `procedural.rs`, `instance.rs` = `sf_anim_graph/src/`.
+or *computed* (arithmetic on the springs, not run in the game). Files: `procedural.rs`, `instance.rs` = `ol_anim_graph/src/`.
 
 | Idea | Verdict | Why |
 |---|---|---|
@@ -451,7 +451,7 @@ and the upper one folds for both. Measured before the gait set (`ik-feel-diagnos
 **Theirs** (`mo.cpp:2726-2801`): hip height = mean over both legs of "where this leg has its animated length", x and z kept, 113 ms
 smoothing; a hip tilt of at most 0.2 rad that is gone at 1 m/s, with the chest kept upright.
 
-**As built** (2026-12-08, `sf_anim_graph/src/body.rs`, `procedural.rs` `foot_placement`): the design below, behind `anim.body.hips` (**on** since the owner's check, ANIM-23, 2026-12-08), with three changes the measurements forced.
+**As built** (2026-12-08, `ol_anim_graph/src/body.rs`, `procedural.rs` `foot_placement`): the design below, behind `anim.body.hips` (**on** since the owner's check, ANIM-23, 2026-12-08), with three changes the measurements forced.
 - `land` (leg lengths, default 0.15, humanoid 0.3): a cap from the planted legs only made the hips jump 13-26 cm in the frame a foot landed downhill. A swinging leg's limit now
   comes back over the last `land` of its way down (the contact curve and the plant still count it in full).
 - `rise_halflife` (s, default 0 = `pelvis_halflife`, humanoid 0.3): the mean of the legs moves with every step, so the hips rise slowly and drop as fast as before.
@@ -490,7 +490,7 @@ counter for a biped, and its 0.6 rad limit is a literal (`:1047`) that becomes a
 
 ### 2. Lean
 
-**As built** (2026-12-08, `sf_anim_graph/src/body.rs` `body_sway`, `AnimDrive::sway` in `sf_anim_bevy`): the design below, behind `anim.body.lean` (**on** since the owner's check, ANIM-23, 2026-12-08), strength `anim.body.lean_scale`. Changes:
+**As built** (2026-12-08, `ol_anim_graph/src/body.rs` `body_sway`, `AnimDrive::sway` in `ol_anim_bevy`): the design below, behind `anim.body.lean` (**on** since the owner's check, ANIM-23, 2026-12-08), strength `anim.body.lean_scale`. Changes:
 - An NPC's graph is never told `on_ground`, so its mover takes the lean away (`AnimDrive::sway` 0) while it falls, swims or flies.
 - Only **standing** feet are kept. A foot in mid-swing goes with the body and comes back to its place over the last `land` (share of the leg, default 0.15) of its way down, or by its contact curve:
   keeping all of them pulled the hips down 4.0 / 6.9 cm at a jog / sprint start (now 0.7 / 0.5).
@@ -520,7 +520,7 @@ looks at forward or back acceleration. The gain went to 0 with the slope lean: t
 (`mw_graphs/src/build.rs:1239` before 19daf5c6; now `gain: 0.0` in `mw_humanoid.animgraph.ron:570`), and no ledger line says it was tried and refused. What was refused is the *slope* pitch, too strong and with the head hanging
 (PL-7), now small and confirmed (PL-10): it stays as it is. The op runs after the feet and may not turn the hips, as the thighs hang off them.
 
-**A clean acceleration.** Both hosts feed the mover's spring state (`avatar.rs:347`, `sf_controller_bevy/src/lib.rs:1146`): a value per tick, with
+**A clean acceleration.** Both hosts feed the mover's spring state (`avatar.rs:347`, `ol_controller_bevy/src/lib.rs:1146`): a value per tick, with
 peaks over 30 m/s² at a jog start (*computed*), read once per frame, so part of a push is missed at 30 fps. The op ignores it and uses
 the drawn velocity it already gets: `a = k (v - v_slow)`, with `v_slow` a low-pass of `v` at rate `k`, turned by `moved.yaw` each update. That is exactly
 the low-passed acceleration Overgrowth computes, without a difference of two frames, the same at any frame rate, and the same for
@@ -539,14 +539,14 @@ upper slot keeps the lean. In first person the host feeds `AnimDrive::sway` 0: t
 ### 3. Spring
 
 **Landing today.** `jump` / `fall` go to `land` (Morrowind's `Jump@tail`) over 0.1 s on any touchdown, a run leaves it at once and other states when it ends
-(`mw_humanoid.animgraph.ron:475-480`). The rules have impact bands (`sf_action/src/base_rules.ron:38-55`) but no look per band. So a 1 m hop and a 4 m drop
+(`mw_humanoid.animgraph.ron:475-480`). The rules have impact bands (`ol_action/src/base_rules.ron:38-55`) but no look per band. So a 1 m hop and a 4 m drop
 look the same, and a running landing shows nothing. Overgrowth snaps to a full crouch whatever the fall; ALS keeps the fall speed "for the landing strength" [5].
 **Design.** A `springs` table in the graph, next to `params` and `joins`: one damped value each, with a `goal` (number or parameter), `frequency`, `damping` and an
 optional `impact` kick. Its value reads like a Float parameter of that name anywhere a `ValueSpec` goes (a blend space, a layer weight, an op). `BodySway` takes
 one as `drop`: hips down by that share of the leg, feet kept, plus `bend` radians of trunk per unit. It works over any clip, the run included, so
 it adds to the landing clip instead of replacing it. Below 0 (the rebound) the hips rise only as far as the legs reach.
 The impact is a new one-shot input, `AnimDrive::impact` (m/s, kept until an update takes it). The player's feed sets it when its debounced `on_ground` comes back, from
-`ActionState::body.air_vspeed` (`sf_action/src/state.rs:75`): no second landing rule, none in water, none for a step-down miss. Fighters promoted from NPCs share that feed. Plain
+`ActionState::body.air_vspeed` (`ol_action/src/state.rs:75`): no second landing rule, none in water, none for a step-down miss. Fighters promoted from NPCs share that feed. Plain
 walkers never leave the ground in their graph (nobody feeds them `on_ground`), so they have no landing to soften.
 *Computed*, 0.88 m leg: drop from 1 m (6 m/s) 7 cm, at 9 m/s 12, at 12 m/s 14, deepest after 0.10 s, gone in about half a second.
 
@@ -556,7 +556,7 @@ first reaches the crouch after about 0.27 s, *computed*). The game's crouch itse
 
 ### Data
 
-Everything is in the body's graph file (`bevyrrowind/base/animation/graphs/mw_humanoid.animgraph.ron`); a dev build reloads it on save (the animation restarts), a mod
+Everything is in the body's graph file (`scrib/base/animation/graphs/mw_humanoid.animgraph.ron`); a dev build reloads it on save (the animation restarts), a mod
 replaces the file. All numbers are *guesses* for the owner to judge, except frequency (Overgrowth's 1.74 Hz).
 
 ```ron
@@ -627,7 +627,7 @@ J9 (industry-audit.md), 2026-10-12, docs research only (`.sessions/j9m3.md`).
 | Animation-aware trajectory | Clavet (*For Honor*), UE GASP and Pose Search trajectories, Holden's spring-damper prediction | five predicted points from the same springs | **match** |
 | Root motion handoff | UE: the movement component consumes the montage's root motion next tick; Unity `OnAnimatorMove` | the mover consumes last frame's `Drive` delta | **match** (one frame latency, the norm) |
 | Turn toward movement | OpenMW "turn to movement direction" (lower body turns on side and diagonal moves, head follows the view) and "smooth movement"; UE orientation warping | `desired_facing` + `OrientationWarp` (animation.md) | **match** |
-| **Local avoidance between characters** | UE: **RVO** avoidance inside the Character Movement Component (agents only, no navmesh) or the **Detour Crowd** manager (adaptive RVO sampling plus path-corridor optimization, navmesh-aware, slower); use one, not both. Unity: `NavMeshAgent` avoidance with quality levels (`obstacleAvoidanceType`) and `avoidancePriority` 0–99 (default 50; an avoiding agent ignores lower-priority agents). OpenMW: "NPCs avoid collisions" (evasion maneuvers, default off) and "NPCs give way" (standing NPCs step aside for moving ones, default on) | ORCA on the intent's desired velocity before the springs (`sf_controller::avoid`, from the paper), player non-reactive, idle NPCs give way, opposing pairs yield by priority or a heading rule, keep-right bias, per-frame spatial hash; the radius push stays as the overlap fallback | **match (G2 resolved 2026-10-12, M3-b)**: head-on passes with a 4.3 cm gap; 4 + 4 agents swap through a 1.5 m doorway in 13.2 s; 150 agents 0.054 ms (street) to 0.087 ms (dense square) single-thread. `dodgy_2d` 0.5.5 evaluated, not taken (glam 0.29 + rand 0.9 duplicates, random tie-break, per-call allocation, slack split by responsibility): "Local avoidance (ORCA)". Not built: Detour-Crowd-style path-corridor optimization and wall segments in the solver (navmesh, M7). `landmass` stays an M7 candidate |
+| **Local avoidance between characters** | UE: **RVO** avoidance inside the Character Movement Component (agents only, no navmesh) or the **Detour Crowd** manager (adaptive RVO sampling plus path-corridor optimization, navmesh-aware, slower); use one, not both. Unity: `NavMeshAgent` avoidance with quality levels (`obstacleAvoidanceType`) and `avoidancePriority` 0–99 (default 50; an avoiding agent ignores lower-priority agents). OpenMW: "NPCs avoid collisions" (evasion maneuvers, default off) and "NPCs give way" (standing NPCs step aside for moving ones, default on) | ORCA on the intent's desired velocity before the springs (`ol_controller::avoid`, from the paper), player non-reactive, idle NPCs give way, opposing pairs yield by priority or a heading rule, keep-right bias, per-frame spatial hash; the radius push stays as the overlap fallback | **match (G2 resolved 2026-10-12, M3-b)**: head-on passes with a 4.3 cm gap; 4 + 4 agents swap through a 1.5 m doorway in 13.2 s; 150 agents 0.054 ms (street) to 0.087 ms (dense square) single-thread. `dodgy_2d` 0.5.5 evaluated, not taken (glam 0.29 + rand 0.9 duplicates, random tie-break, per-call allocation, slack split by responsibility): "Local avoidance (ORCA)". Not built: Detour-Crowd-style path-corridor optimization and wall segments in the solver (navmesh, M7). `landmass` stays an M7 candidate |
 | Movement LOD | UE: distant AI can walk on the navmesh instead of sweeping collision (`NavWalking`, unverified detail); Creation Engine process levels; OpenMW stops AI, animation and physics past "actors processing range" | open question 1 (A3 walkers on terrain height only) | **match** in plan |
 | Stop and pivot prediction | UE's locomotion library predicts the ground-movement stop location from the movement component's braking (feeds distance matching; unverified function name) | trajectory points only | **GAP (P2)**: the springs give the stop point in closed form (a critically damped spring's remaining displacement; `PathFollower` arrival uses it since R3-2); the animation side needs it only with distance matching (animation.md open question 5). Open question 4 |
 | Batched ground probes | UE sweeps per character on the game thread; Mass batches by processor | one batched probe stage per frame for every consumer | **match**, ahead of per-character sweeps |
@@ -653,7 +653,7 @@ Havok character proxy in Creation Engine games.
 3. Sliding down steep slopes and pushing between characters: M4's physics
    controller, or the kinematic mover if M3's crowd shows the need.
 4. Local avoidance: **resolved** 2026-10-12 (M3-b, "Local avoidance (ORCA)" above): it lives
-   in `sf_controller` (UE puts RVO in the movement component), on the intent's desired
+   in `ol_controller` (UE puts RVO in the movement component), on the intent's desired
    velocity, with a per-frame spatial hash of the characters. Stop and pivot points: **built 2026-11-26 (B2b)**,
-   `sf_controller/src/stop.rs` (`stop_offset` = a/y² + 2v/y with the brake half-life, `stop_time`, `pivot`; the
+   `ol_controller/src/stop.rs` (`stop_offset` = a/y² + 2v/y with the brake half-life, `stop_time`, `pivot`; the
    rate-capped mode has no pivot: it turns at speed).

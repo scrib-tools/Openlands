@@ -4,14 +4,14 @@
 // Exact assertions on purpose (values from the data file come back bit for bit).
 #![allow(clippy::float_cmp)]
 
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
 
 use crate::*;
 
 fn db_with_defaults() -> RecordDb {
     let mut db = RecordDb::new();
     register_concern_kinds(&mut db).unwrap();
-    let base = db.add_source("sf_ai", &[]);
+    let base = db.add_source("ol_ai", &[]);
     let out = apply_default_concerns(&mut db, base).unwrap();
     assert!(out.errors.is_empty(), "{:?}", out.errors);
     db

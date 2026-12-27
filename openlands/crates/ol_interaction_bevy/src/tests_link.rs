@@ -1,13 +1,13 @@
 //! `IN34` headless tests: made-up cranks, a hatch and a lamp from record files alone, through the real plugin (a command,
 //! the gates, the defaults of door and light): what a use of one does to another.
 
-use sf_ids::PlayerKey;
-use sf_interaction::data::{ObjectFacts, Vocabulary, register_kinds};
-use sf_interaction::{LIT, PendingLinks, TagId, UserKey};
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_script_bevy::sf_script::Handle;
-use sf_script_bevy::{PLAYER, ScriptsPlugin};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_ids::PlayerKey;
+use ol_interaction::data::{ObjectFacts, Vocabulary, register_kinds};
+use ol_interaction::{LIT, PendingLinks, TagId, UserKey};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_script_bevy::ol_script::Handle;
+use ol_script_bevy::{PLAYER, ScriptsPlugin};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use super::*;
 
@@ -275,7 +275,7 @@ fn a_name_or_a_verb_that_does_not_exist_is_reported_once() {
 
 #[test]
 fn a_loaded_target_without_uses_is_reported_and_nothing_waits() {
-    use sf_script_bevy::{Placed, ScriptPlacements};
+    use ol_script_bevy::{Placed, ScriptPlacements};
     let mut app = yard("[]");
     let there = Placed { record: "stone".into(), worldspace: "yard".into(), position: [0.0; 3], radius: 1.0 };
     app.world_mut().resource_mut::<ScriptPlacements>().loaded.insert(Handle(HATCH.0), there);

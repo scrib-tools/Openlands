@@ -7,7 +7,7 @@ use bevy_light::cascade::build_directional_light_cascades;
 use bevy_light::{CascadeShadowConfig, Cascades, DirectionalLight, DirectionalLightShadowMap};
 use bevy_math::{Mat4, Quat, Vec2, Vec3};
 use bevy_transform::components::{GlobalTransform, Transform};
-use sf_sky::cascade_hold::{fit_cascade, CascadeHoldConfig, Redraw};
+use ol_sky::cascade_hold::{fit_cascade, CascadeHoldConfig, Redraw};
 
 use super::{hold_far_cascades, CascadeHoldStats, HeldSunCascades, SunCascadeHold};
 use crate::CascadeSplits;

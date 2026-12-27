@@ -1,5 +1,5 @@
 //! A schedule starts activities (LF-3, ai-schedules.md "Doing something at a place"): the brain's part of a `Do` window in
-//! the game. What there is to do and choosing among it is the framework's ([`sf_ai::step_do`], [`sf_ai::place`]); what the
+//! the game. What there is to do and choosing among it is the framework's ([`ol_ai::step_do`], [`ol_ai::place`]); what the
 //! body does is the activity host's ([`crate::activity`], which performs the served directive's `doing`). This module
 //! joins them.
 //!
@@ -33,22 +33,22 @@ use bevy_ecs::system::{StaticSystemParam, SystemParam};
 use bevy_log::info;
 use bevy_math::Vec3;
 use bevy_time::prelude::*;
-use sf_ai::place::{Area, Areas, Crowd, GroupSwitches, Here, No, OfferWorld, PlaceKinds, Want, survey};
-use sf_ai::{DirectiveId, DirectiveKind, DirectiveStack, DoReport, DoSays, Doing, doing_of, step_do};
-use sf_ai_bevy::{AiActor, AiDirectives, AiLogicalBody, AiScheduleSystems, AiSchedules, AiSlotSettings};
-use sf_anim_bevy::{AnimAsset, Animator};
-use sf_controller_bevy::{Dormant, Mover};
-use sf_ids::clock::MS_PER_HOUR;
-use sf_ids::{ActorKey, GameClock, GameInstant};
-use sf_interaction_bevy::sf_interaction::life::{
+use ol_ai::place::{Area, Areas, Crowd, GroupSwitches, Here, No, OfferWorld, PlaceKinds, Want, survey};
+use ol_ai::{DirectiveId, DirectiveKind, DirectiveStack, DoReport, DoSays, Doing, doing_of, step_do};
+use ol_ai_bevy::{AiActor, AiDirectives, AiLogicalBody, AiScheduleSystems, AiSchedules, AiSlotSettings};
+use ol_anim_bevy::{AnimAsset, Animator};
+use ol_controller_bevy::{Dormant, Mover};
+use ol_ids::clock::MS_PER_HOUR;
+use ol_ids::{ActorKey, GameClock, GameInstant};
+use ol_interaction_bevy::ol_interaction::life::{
     Activity, BaseAt, ClipAsk, FactKey, FactValue, Find, LifeTable, OfferTable, Props, SLOT_CLIPS, Playable, Stock, Thing, fillable, playable,
 };
-use sf_interaction_bevy::sf_interaction::object_use::{ObjectUseTable, UseLayer};
-use sf_interaction_bevy::sf_interaction::{SlotUser, TagFilter, TagId, UserKey};
-use sf_interaction_bevy::{InteractionClaims, InteractionDefs, InteractionFrames, InteractionSettings, PICK_UP_USE, PUT_DOWN_USE};
-use sf_physics_bevy::body_block::BodySpace;
-use sf_records::RecordId;
-use sf_world_bevy::WorldOverlay;
+use ol_interaction_bevy::ol_interaction::object_use::{ObjectUseTable, UseLayer};
+use ol_interaction_bevy::ol_interaction::{SlotUser, TagFilter, TagId, UserKey};
+use ol_interaction_bevy::{InteractionClaims, InteractionDefs, InteractionFrames, InteractionSettings, PICK_UP_USE, PUT_DOWN_USE};
+use ol_physics_bevy::body_block::BodySpace;
+use ol_records::RecordId;
+use ol_world_bevy::WorldOverlay;
 
 use crate::activity::{ActivityInPlace, ActivityOver, Filled, LifeProps, Loose, Outcome, WalkerActivity, loose_props, same_choice};
 use crate::errand::{ErrandWorld, WalkerErrand};
@@ -108,7 +108,7 @@ pub fn add<F: PersonFacts>(app: &mut App) {
         .add_systems(
             FixedUpdate,
             decide::<F>
-                .in_set(sf_ai_bevy::AiThinkSystems)
+                .in_set(ol_ai_bevy::AiThinkSystems)
                 .run_if(resource_exists::<InteractionClaims>)
                 .run_if(resource_exists::<AiDirectives>)
                 .run_if(resource_exists::<GameClock>)

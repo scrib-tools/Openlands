@@ -6,14 +6,14 @@
 //! visibility history, the two DDGI atlases (storage textures) and our light list. One workgroup
 //! per probe of this frame's window, one ray per lane.
 //!
-//! The atlases (`sf_gi::AtlasLayout`) are render-world textures owned here. Once every probe has
+//! The atlases (`ol_gi::AtlasLayout`) are render-world textures owned here. Once every probe has
 //! been traced ([`GiTraced`]), `extract` gives the render-path cameras' views a
-//! `bevy_pbr::GiProbeVolumeView` (our vendored `bevy_pbr` hunk, `superfargoth/vendor/README.md`):
+//! `bevy_pbr::GiProbeVolumeView` (our vendored `bevy_pbr` hunk, `openlands/vendor/README.md`):
 //! the atlases, a linear clamp sampler and the volume uniform, which the PBR shader samples with
 //! DDGI's visibility weights. Without a volume, the views lose it.
 //!
 //! The scene bind group exists whenever the TLAS has instances, lights or not (our `bevy_solari`
-//! patch, `superfargoth/vendor/README.md`): Solari 0.20 has no point lights, and interiors no sun.
+//! patch, `openlands/vendor/README.md`): Solari 0.20 has no point lights, and interiors no sun.
 //! Direct light at hits comes from our list instead (`extract`: the active worldspace's point and
 //! spot lights nearest the volume, and its sun), never from Solari's `directional_lights`. A
 //! missing environment map is Solari's fallback cube at intensity 0 (black).
@@ -48,8 +48,8 @@ use bevy_render::{Extract, ExtractSchedule, Render, RenderApp, RenderStartup, Re
 use bevy_shader::Shader;
 use bevy_solari::scene::{RaytracingMesh3d, RaytracingSceneBindings};
 use bevy_transform::components::GlobalTransform;
-use sf_gi::{AtlasLayout, GiLight, GiSettings, LightTracker};
-use sf_sky_bevy::RenderPathCamera;
+use ol_gi::{AtlasLayout, GiLight, GiSettings, LightTracker};
+use ol_sky_bevy::RenderPathCamera;
 
 use crate::{solari_verdict, GiFailed, GiSceneStats, GiTraced, GiVolume, GiVoxels, SceneCounts, Verdict};
 
@@ -153,7 +153,7 @@ struct VolumeExtract {
 #[derive(Resource, Default)]
 struct ExtractedGi {
     volume: Option<VolumeExtract>,
-    /// The nearest lights reaching the volume (`sf_gi::select_nearest`), plus lights gone since
+    /// The nearest lights reaching the volume (`ol_gi::select_nearest`), plus lights gone since
     /// last frame (dark, changed) so their probes update fast.
     lights: Vec<GiLight>,
     /// Lights of `lights` that changed this frame (the gone ones included).
@@ -180,13 +180,13 @@ type SpotQuery<'w, 's> = Extract<
         'static,
         'static,
         (Entity, &'static SpotLight, &'static GlobalTransform, &'static InheritedVisibility, Option<&'static RenderLayers>),
-        Without<sf_sky_bevy::face_light::FaceKey>,
+        Without<ol_sky_bevy::face_light::FaceKey>,
     >,
 >;
 
 /// The volume, plus the lights of the worldspace the render-path cameras see: point and spot
 /// lights and the brightest directional light whose `RenderLayers` (none: layer 0) intersect the
-/// cameras' (as `sf_sky_bevy` `mirror_meshes` filters meshes) and that are visible in the
+/// cameras' (as `ol_sky_bevy` `mirror_meshes` filters meshes) and that are visible in the
 /// hierarchy. `InheritedVisibility`, not `ViewVisibility`: Bevy culls a light whose range misses
 /// the frustum, so lights behind the camera would drop out of a world-space volume as it turns.
 #[allow(clippy::too_many_arguments)] // a system's parameters
@@ -199,12 +199,12 @@ fn extract(
     points: LightQuery<PointLight>,
     // The near plane a lamp spawned with: shadow fix F8 lowers the shadow map's (the lamp's own
     // model is left out of its shadow views there) but the probe rays still see the fixture.
-    spawn_near: Extract<Query<&'static sf_sky_bevy::SpawnShadowBias>>,
+    spawn_near: Extract<Query<&'static ol_sky_bevy::SpawnShadowBias>>,
     spots: SpotQuery,
     suns: LightQuery<DirectionalLight>,
-    // What a storm's deck leaves of the sun (`sf_sky::SkyLight::deck_share`): the probes' sun ray does not read the cloud
+    // What a storm's deck leaves of the sun (`ol_sky::SkyLight::deck_share`): the probes' sun ray does not read the cloud
     // shadow map, so its gaps are not the probes'.
-    decks: Extract<Query<&'static bevy_pbr::DirectionalLightAtmosphereScatter, With<sf_sky_bevy::SunLight>>>,
+    decks: Extract<Query<&'static bevy_pbr::DirectionalLightAtmosphereScatter, With<ol_sky_bevy::SunLight>>>,
     mut tracker: ResMut<GiLightTracker>,
     mut out: ResMut<ExtractedGi>,
 ) {
@@ -271,7 +271,7 @@ fn extract(
     lights.extend(tracker.end_frame());
     let half = volume.settings.grid().extent() * 0.5;
     let max = usize::try_from(volume.settings.max_lights).unwrap_or(usize::MAX);
-    sf_gi::select_nearest(&mut lights, volume.centre - half, volume.centre + half, max);
+    ol_gi::select_nearest(&mut lights, volume.centre - half, volume.centre + half, max);
     out.changed = u32::try_from(lights.iter().filter(|l| l.changed).count()).unwrap_or(u32::MAX);
     out.lights = lights;
     out.sun = suns
@@ -364,12 +364,12 @@ fn volume_uniform(volume: &VolumeExtract) -> GiProbeVolumeUniform {
     let grid = volume.settings.grid();
     GiProbeVolumeUniform {
         origin_spacing: (volume.centre - grid.extent() * 0.5).extend(grid.spacing),
-        dims: UVec4::new(grid.dims.x, grid.dims.y, grid.dims.z, sf_gi::IRRADIANCE_TEXELS),
+        dims: UVec4::new(grid.dims.x, grid.dims.y, grid.dims.z, ol_gi::IRRADIANCE_TEXELS),
         #[allow(clippy::cast_precision_loss)] // 14
         bias_intensity: Vec4::new(
-            sf_gi::self_shadow_bias(grid.spacing),
+            ol_gi::self_shadow_bias(grid.spacing),
             volume.intensity,
-            sf_gi::VISIBILITY_TEXELS as f32,
+            ol_gi::VISIBILITY_TEXELS as f32,
             volume.ambient_scale,
         ),
     }
@@ -434,8 +434,8 @@ fn make_atlases(device: &RenderDevice, volume: &VolumeExtract) -> Atlases {
     let view = |t: &bevy_render::render_resource::Texture| t.create_view(&TextureViewDescriptor::default());
     Atlases {
         key: AtlasKey::of(volume),
-        irradiance_history: history("gi_irradiance_history", total * texels(sf_gi::IRRADIANCE_TEXELS) * 16),
-        visibility_history: history("gi_visibility_history", total * texels(sf_gi::VISIBILITY_TEXELS) * 8),
+        irradiance_history: history("gi_irradiance_history", total * texels(ol_gi::IRRADIANCE_TEXELS) * 16),
+        visibility_history: history("gi_visibility_history", total * texels(ol_gi::VISIBILITY_TEXELS) * 8),
         irradiance_storage: view(&irradiance_texture),
         visibility_storage: view(&visibility_texture),
         bindings: GiProbeBindings { irradiance: view(&irradiance_texture), visibility: view(&visibility_texture), sampler, uniform },
@@ -485,7 +485,7 @@ fn prepare(
         }
     }
     if gi.directions.as_ref().is_none_or(|d| d.0 != rays) {
-        let dirs: Vec<f32> = sf_gi::fibonacci_sphere(rays).iter().flat_map(|d| [d.x, d.y, d.z, 0.0]).collect();
+        let dirs: Vec<f32> = ol_gi::fibonacci_sphere(rays).iter().flat_map(|d| [d.x, d.y, d.z, 0.0]).collect();
         let buffer = device.create_buffer_with_data(&BufferInitDescriptor {
             label: Some("gi_directions"),
             contents: &floats(&dirs),
@@ -494,8 +494,8 @@ fn prepare(
         gi.directions = Some((rays, buffer));
     }
     gi.frame = gi.frame.wrapping_add(1);
-    let (first, count) = sf_gi::frame_window(gi.frame, volume.settings.probes_per_frame, total);
-    let rotation: Mat3 = sf_gi::frame_rotation(gi.frame);
+    let (first, count) = ol_gi::frame_window(gi.frame, volume.settings.probes_per_frame, total);
+    let rotation: Mat3 = ol_gi::frame_rotation(gi.frame);
     let origin = volume.centre - grid.extent() * 0.5;
     let (sun_dir, sun_e, sun_flag) = extracted.sun.map_or((Vec3::Y, Vec3::ZERO, 0), |(d, e)| (d, e, FLAG_SUN));
     let flags = sun_flag | if volume.bounce { FLAG_BOUNCE } else { 0 };
@@ -511,7 +511,7 @@ fn prepare(
         bytes.extend(floats(&[c.x, c.y, c.z, 0.0]));
     }
     bytes.extend([light_count, 0, 0, 0].iter().flat_map(|v| v.to_le_bytes()));
-    bytes.extend(floats(&[sf_gi::max_ray_distance(grid.spacing), sf_gi::self_shadow_bias(grid.spacing), 0.0, 0.0]));
+    bytes.extend(floats(&[ol_gi::max_ray_distance(grid.spacing), ol_gi::self_shadow_bias(grid.spacing), 0.0, 0.0]));
     debug_assert_eq!(bytes.len() as u64, UNIFORM_BYTES);
     let uniforms = device.create_buffer_with_data(&BufferInitDescriptor {
         label: Some("gi_uniforms"),
@@ -521,7 +521,7 @@ fn prepare(
     // At least one record: a storage binding can't be empty (the count says how many are real).
     let mut words: Vec<u32> = extracted.lights.iter().flat_map(GiLight::to_gpu).collect();
     if words.is_empty() {
-        words.resize(sf_gi::GPU_LIGHT_WORDS, 0);
+        words.resize(ol_gi::GPU_LIGHT_WORDS, 0);
     }
     let light_buffer = device.create_buffer_with_data(&BufferInitDescriptor {
         label: Some("gi_lights"),

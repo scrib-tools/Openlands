@@ -2594,7 +2594,7 @@ impl super::Adapter {
                 u
             }
         });
-        // superfargoth patch (gfx-rs/wgpu#11416)
+        // openlands patch (gfx-rs/wgpu#11416)
         let host_only_memory_types =
             compute_host_only_memory_types(memory_types, self.known_memory_flags);
 
@@ -2978,7 +2978,7 @@ impl super::Adapter {
             mem_allocator: Mutex::new(mem_allocator),
             desc_allocator: Mutex::new(desc_allocator),
             valid_ash_memory_types,
-            host_only_memory_types, // superfargoth patch (gfx-rs/wgpu#11416)
+            host_only_memory_types, // openlands patch (gfx-rs/wgpu#11416)
             naga_options,
             #[cfg(feature = "renderdoc")]
             render_doc: Default::default(),
@@ -3554,7 +3554,7 @@ fn query_cooperative_matrix_properties(
     result
 }
 
-// superfargoth patch (gfx-rs/wgpu#11416): the memory types a staging buffer goes to.
+// openlands patch (gfx-rs/wgpu#11416): the memory types a staging buffer goes to.
 fn compute_host_only_memory_types(
     memory_types: &[vk::MemoryType],
     known_memory_flags: vk::MemoryPropertyFlags,

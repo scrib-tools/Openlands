@@ -24,8 +24,8 @@ use std::sync::Arc;
 
 use bevy_ecs::prelude::*;
 use bevy_mesh::morph::MeshMorphWeights;
-use sf_anim::Curve;
-use sf_anim_bevy::Animator;
+use ol_anim::Curve;
+use ol_anim_bevy::Animator;
 
 use crate::{CharacterBody, OutfitAssets};
 

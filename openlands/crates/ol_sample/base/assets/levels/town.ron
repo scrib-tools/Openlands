@@ -1,5 +1,5 @@
 // The level of benchmarks/town.ron: about as many things as a small place in an open world has (a guess). Nobody designed it: each
-// `repeat` lays out its parts `count` times, in columns and rows round `at` (format: superfargoth/docs/specs/test-levels.md, "Repeats").
+// `repeat` lays out its parts `count` times, in columns and rows round `at` (format: openlands/docs/specs/test-levels.md, "Repeats").
 (
     name: "town",
     description: "Streets of houses with doors, lamps and chests, lanterns, boxes, pillars, ramps and stairs, items, people and creatures, to be measured",

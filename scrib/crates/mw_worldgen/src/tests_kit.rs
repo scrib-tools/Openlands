@@ -7,7 +7,7 @@
 use std::f32::consts::{FRAC_PI_2, PI};
 
 use glam::{DVec3, Quat, Vec3};
-use sf_coords::{WorldPos, WorldTransform};
+use ol_coords::{WorldPos, WorldTransform};
 
 use crate::kit::{self, KitDoor, KitKind, KitMesh, KitParams, KitRef, KitTable, Obb};
 

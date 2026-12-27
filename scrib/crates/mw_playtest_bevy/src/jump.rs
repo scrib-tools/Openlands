@@ -14,13 +14,13 @@ use bevy_ecs::prelude::*;
 use bevy_transform::components::GlobalTransform;
 use glam::{DVec3, EulerRot, Quat, Vec3};
 use mw_game_core::doors::{ARRIVAL_EYE_M, DoorUser};
-use sf_action_bevy::{ActionBody, PlayerControls};
-use sf_coords::WorldPos;
-use sf_physics_bevy::PhysicsStreaming;
-use sf_playtest::Spot;
-use sf_playtest_bevy::Jumps;
-use sf_world::{CellDirectory, IndexPage, Location, PlacementClass, PlacementId, WorldspaceId};
-use sf_world_bevy::{ActiveWorldspace, DoorLinks, FadeTransition, StartTravel, Streaming, WorldIndexSource, WorldOverlay, WorldspaceRecords, WorldspaceRegistry};
+use ol_action_bevy::{ActionBody, PlayerControls};
+use ol_coords::WorldPos;
+use ol_physics_bevy::PhysicsStreaming;
+use ol_playtest::Spot;
+use ol_playtest_bevy::Jumps;
+use ol_world::{CellDirectory, IndexPage, Location, PlacementClass, PlacementId, WorldspaceId};
+use ol_world_bevy::{ActiveWorldspace, DoorLinks, FadeTransition, StartTravel, Streaming, WorldIndexSource, WorldOverlay, WorldspaceRecords, WorldspaceRegistry};
 
 use crate::{DOOR, FRONT, locked};
 use crate::rule::fell;
@@ -80,9 +80,9 @@ pub(crate) fn find(world: &World, name: &str) -> Option<Spot> {
     if let Some(to) = front.or_else(|| name.strip_prefix(DOOR)) {
         // From here the nearest door there, a locked one last; else any, the first of the content.
         let links = &world.get_resource::<DoorLinks>()?.0;
-        let doors = || links.iter().flat_map(sf_world::DoorLink::exits);
-        let far = |from: &sf_world::LinkEnd| if Some(&from.worldspace) == active(world) { from.frame.pos.to_f64().distance(me) } else { f64::INFINITY };
-        let key = |from: &sf_world::LinkEnd| (far(from) == f64::INFINITY, locked(world, from), far(from));
+        let doors = || links.iter().flat_map(ol_world::DoorLink::exits);
+        let far = |from: &ol_world::LinkEnd| if Some(&from.worldspace) == active(world) { from.frame.pos.to_f64().distance(me) } else { f64::INFINITY };
+        let key = |from: &ol_world::LinkEnd| (far(from) == f64::INFINITY, locked(world, from), far(from));
         let (from, end) = doors().filter(|(_, end)| end.worldspace.as_str() == to).min_by(|a, b| key(a.0).partial_cmp(&key(b.0)).unwrap_or(Ordering::Equal))?;
         if front.is_some() {
             // Where one stands who comes out of it, turned round to it: the door's own place is in the wall, and either side of that is as near.

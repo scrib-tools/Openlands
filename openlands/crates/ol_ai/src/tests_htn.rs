@@ -1,7 +1,7 @@
 //! ai.md "Tests" for AI2: exact decompositions of a small synthetic library loaded from record
 //! text, partial plans, MTR replans, load reports, and tracing on = tracing off.
 
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
 
 use crate::htn::Task;
 use crate::*;

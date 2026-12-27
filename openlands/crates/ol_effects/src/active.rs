@@ -2,8 +2,8 @@
 //! each a copy of its rolled effects, keyed by host-allocated [`InstanceId`]s (net rule 7).
 
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
-use sf_stats::{Layer, SourceId, SourceKind, StatOwner};
+use ol_records::RecordId;
+use ol_stats::{Layer, SourceId, SourceKind, StatOwner};
 use smallvec::SmallVec;
 
 use crate::def::{ArgRef, EffectKey, StackPolicy};

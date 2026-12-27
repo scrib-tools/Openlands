@@ -1,7 +1,7 @@
 //! Fighters, vitals and the per-character fight state (combat.md "Fighter and vitals").
 
 use serde::{Deserialize, Serialize};
-use sf_action::{CharacterId, ClassSet, ClockTime, MovesetKey, RuleKey, TargetId, Tick};
+use ol_action::{CharacterId, ClassSet, ClockTime, MovesetKey, RuleKey, TargetId, Tick};
 use smallvec::SmallVec;
 
 use crate::hitstop::HitStop;

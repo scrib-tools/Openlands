@@ -1,12 +1,12 @@
 //! A generated world's own climates under the weather (`view world:<folder>`): the folder's climate classes and heights
-//! instead of the game's regions (`sf_weather::ClassClimates`; superfargoth `weather/patches.md` "Every world").
+//! instead of the game's regions (`ol_weather::ClassClimates`; openlands `weather/patches.md` "Every world").
 
 use std::path::Path;
 
-use sf_records::RecordId;
-use sf_weather::{ClassClimates, ClassGrid};
-use sf_worldgen::climate_map::ClimateMap;
-use sf_worldgen::guide::Guide;
+use ol_records::RecordId;
+use ol_weather::{ClassClimates, ClassGrid};
+use ol_worldgen::climate_map::ClimateMap;
+use ol_worldgen::guide::Guide;
 
 use crate::weather::WeatherSetup;
 

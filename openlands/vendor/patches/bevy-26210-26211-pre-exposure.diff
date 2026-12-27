@@ -16,7 +16,7 @@ index 4bc796c..23ddf96 100644
              dlss.as_mut().unwrap().reset = false;
          } else if cleanup_query.get(entity) == Ok(true) {
 -            entity_commands.remove::<(Dlss<F>, DlssRenderContext<F>, MainPassResolutionOverride)>();
-+            // superfargoth patch (bevyengine/bevy#26211): `DlssExposure`.
++            // openlands patch (bevyengine/bevy#26211): `DlssExposure`.
 +            entity_commands.remove::<(
 +                Dlss<F>,
 +                DlssRenderContext<F>,
@@ -41,7 +41,7 @@ index d1d9f81..e69c200 100644
 +                        prepare::prepare_dlss::<DlssRayReconstructionFeature>,
 +                    )
 +                        .before(prepare_view_targets),
-+                    // superfargoth patch (bevyengine/bevy#26211)
++                    // openlands patch (bevyengine/bevy#26211)
 +                    prepare::prepare_dlss_exposure,
                  )
 -                    .in_set(RenderSystems::PrepareViews)
@@ -67,7 +67,7 @@ index d1d9f81..e69c200 100644
              upscaled_resolution.to_array(),
              perf_quality_mode,
 -            // Not supported by ray reconstruction
-+            // Not supported by ray reconstruction (superfargoth patch (own: DLSS exposure opt-in): kept, upstream
++            // Not supported by ray reconstruction (openlands patch (own: DLSS exposure opt-in): kept, upstream
 +            // no longer sets the flag at all)
              feature_flags - dlss_wgpu::DlssFeatureFlags::AutoExposure,
              DlssRayReconstructionRoughnessMode::Packed,
@@ -134,7 +134,7 @@ index 877025f..8db99ad 100644
      let view_target = view_target.post_process_write();
  
      let render_resolution = resolution_override.0;
-+    // superfargoth patch (bevyengine/bevy#26211), superfargoth patch (own: DLSS exposure opt-in):
++    // openlands patch (bevyengine/bevy#26211), openlands patch (own: DLSS exposure opt-in):
 +    // manual exposure exactly when the feature was created without DLSS's own auto exposure
 +    // (`prepare::exposure_flag`).
 +    let exposure_texture = view_exposure
@@ -201,7 +201,7 @@ index a8e88f5..3831fb3 100644
              &mut TemporalJitter,
              &mut MipBias,
              Option<&mut DlssRenderContext<F>>,
-+            // superfargoth patch (own: DLSS exposure opt-in)
++            // openlands patch (own: DLSS exposure opt-in)
 +            Has<AdaptedExposureView>,
          ),
          (
@@ -219,7 +219,7 @@ index a8e88f5..3831fb3 100644
              | DlssFeatureFlags::InvertedDepth
              | DlssFeatureFlags::HighDynamicRange
 -            | DlssFeatureFlags::AutoExposure; // TODO
-+            // superfargoth patch (own: DLSS exposure opt-in): upstream drops the flag for every view.
++            // openlands patch (own: DLSS exposure opt-in): upstream drops the flag for every view.
 +            | exposure_flag(adapted_exposure);
  
          match dlss_context.as_deref_mut() {
@@ -229,7 +229,7 @@ index a8e88f5..3831fb3 100644
      }
  }
 +
-+// superfargoth patch (own: DLSS exposure opt-in)
++// openlands patch (own: DLSS exposure opt-in)
 +/// DLSS's own exposure estimate stays on for a view with a fixed or scripted exposure, as before
 +/// #26211. On a view with an adapted exposure it would fight the pre-exposure changes, so the
 +/// renderer hands DLSS the exposure (`dlss_super_resolution`).
@@ -241,7 +241,7 @@ index a8e88f5..3831fb3 100644
 +    }
 +}
 +
-+// superfargoth patch (bevyengine/bevy#26211)
++// openlands patch (bevyengine/bevy#26211)
 +/// The exposure DLSS Super Resolution is given for a view without a
 +/// [`ViewExposureTexture`](bevy_core_pipeline::tonemapping::ViewExposureTexture): the view's
 +/// exposure times the color grading exposure.
@@ -289,7 +289,7 @@ index a8e88f5..3831fb3 100644
 +        ),
 +        (
 +            With<Dlss<DlssSuperResolutionFeature>>,
-+            // superfargoth patch (own: DLSS exposure opt-in)
++            // openlands patch (own: DLSS exposure opt-in)
 +            With<AdaptedExposureView>,
 +        ),
 +    >,
@@ -441,7 +441,7 @@ index dec0bdb..e79fb3e 100644
  pub struct TemporalAntiAliasHistoryTextures {
      write: CachedTexture,
      read: CachedTexture,
-+    // superfargoth patch (bevyengine/bevy#26211), with `TaaUniform` and its upload.
++    // openlands patch (bevyengine/bevy#26211), with `TaaUniform` and its upload.
 +    /// The exposure the view renders with this frame, which `write` stores the history at.
 +    exposure: f32,
 +}
@@ -451,7 +451,7 @@ index dec0bdb..e79fb3e 100644
 +pub struct TaaUniform {
 +    /// The view's exposure divided by the exposure the history was stored at, which rescales the
 +    /// history to this frame's exposure.
-+    // superfargoth patch (own: `pub`, for `sf_sky_bevy`'s `auto_exposure_tests.rs`)
++    // openlands patch (own: `pub`, for `ol_sky_bevy`'s `auto_exposure_tests.rs`)
 +    pub history_exposure_correction: f32,
 +}
 +
@@ -558,7 +558,7 @@ index 8eb0758..ac54965 100644
      history_color += sample_history(texel_position_3.x, texel_position_12.y) * w3.x * w12.y;
      history_color += sample_history(texel_position_12.x, texel_position_3.y) * w12.x * w3.y;
  
-+    // superfargoth patch (bevyengine/bevy#26211):
++    // openlands patch (bevyengine/bevy#26211):
 +    // Rescale the history to this frame's exposure before clipping it to the current
 +    // neighborhood. Without `TONEMAP`, TAA's input is already tonemapped and has no exposure to
 +    // correct.
@@ -594,7 +594,7 @@ index 123b743..98118d5 100644
 +    for (entity, skybox) in &query {
          let uniforms = SkyboxUniforms {
 -            brightness: skybox.brightness * exposure,
-+            // superfargoth patch (bevyengine/bevy#26211): `skybox.wesl` multiplies by `view.exposure`, which
++            // openlands patch (bevyengine/bevy#26211): `skybox.wesl` multiplies by `view.exposure`, which
 +            // follows pre-exposure.
 +            brightness: skybox.brightness,
              transform: Transform::from_rotation(skybox.rotation.inverse()).to_matrix(),
@@ -615,7 +615,7 @@ index 363ab5c..ab360cf 100644
      // Cube maps are left-handed so we negate the z coordinate.
      let out = textureSample(skybox, skybox_sampler, ray_direction * vec3(1.0, 1.0, -1.0));
 -    return vec4(out.rgb * uniforms.brightness, out.a);
-+    // superfargoth patch (bevyengine/bevy#26211): exposed here, not on the CPU.
++    // openlands patch (bevyengine/bevy#26211): exposed here, not on the CPU.
 +    return vec4(apply_hdr_ceiling(out.rgb * uniforms.brightness * view.exposure), out.a);
  }
 diff --git a/crates/bevy_core_pipeline/src/tonemapping/mod.rs b/crates/bevy_core_pipeline/src/tonemapping/mod.rs
@@ -626,7 +626,7 @@ index c34ab68..35912b0 100644
      });
  }
  
-+// superfargoth patch (bevyengine/bevy#26211)
++// openlands patch (bevyengine/bevy#26211)
 +/// A view's 1x1 `R32Float` texture holding the factor from absolute scene luminance to the
 +/// tonemapping input: the view's exposure times the color grading exposure.
 +///
@@ -635,7 +635,7 @@ index c34ab68..35912b0 100644
 +#[derive(Component)]
 +pub struct ViewExposureTexture(pub TextureView);
 +
-+// superfargoth patch (own: DLSS exposure opt-in)
++// openlands patch (own: DLSS exposure opt-in)
 +/// Marks a view whose exposure a GPU pass adapts (`AutoExposure`), from its first frame on.
 +///
 +/// [`ViewExposureTexture`] only exists once such a pass has run, too late to create a DLSS feature
@@ -664,7 +664,7 @@ index 744e6d4..aed0967 100644
      // exposure compensation
 -    inscattering *= view.exposure;
 -    
-+    // superfargoth patch (bevyengine/bevy#26211): HDR ceiling.
++    // openlands patch (bevyengine/bevy#26211): HDR ceiling.
 +    inscattering = apply_hdr_ceiling(inscattering * view.exposure);
 +
      @if(DUAL_SOURCE_BLENDING)
@@ -678,7 +678,7 @@ index 31a0b99..48c6300 100644
  import package::render::mesh_view_bindings::globals;
  import package::render::view_transformations::{position_world_to_ndc};
  import bevy_render::maths::{E, powsafe};
-+import bevy_render::view::apply_hdr_ceiling; // superfargoth patch (bevyengine/bevy#26211)
++import bevy_render::view::apply_hdr_ceiling; // openlands patch (bevyengine/bevy#26211)
  
  @if(STANDARD_MATERIAL_SPECULAR_TRANSMISSION) import package::transmission;
  
@@ -687,7 +687,7 @@ index 31a0b99..48c6300 100644
  }
  
 -    var emissive_light = emissive.rgb * output_color.a;
-+    // superfargoth patch (bevyengine/bevy#26211): HDR ceiling, here and on the total below.
++    // openlands patch (bevyengine/bevy#26211): HDR ceiling, here and on the total below.
 +    // Emission is capped before alpha scales it, so a premultiplied layer stays under the ceiling
 +    // when alpha-blended over others.
 +    var emissive_light =
@@ -720,7 +720,7 @@ index 31a0b99..48c6300 100644
              view_bindings::view.world_position.xyz,
              pbr_input.frag_coord.xy,
          );
-+        // superfargoth patch (bevyengine/bevy#26211)
++        // openlands patch (bevyengine/bevy#26211)
 +        // Fog adds exposed light scattered from directional lights.
 +        output_color = vec4(apply_hdr_ceiling(output_color.rgb), output_color.a);
      }
@@ -745,7 +745,7 @@ index b502fcf..6927bc6 100644
  
 -    // Write the results.
 -    return vec4(fragment.rgb + indirect_light, fragment.a);
-+    // Write the results (superfargoth patch (bevyengine/bevy#26211): HDR ceiling).
++    // Write the results (openlands patch (bevyengine/bevy#26211): HDR ceiling).
 +    return vec4(apply_hdr_ceiling(fragment.rgb + indirect_light), fragment.a);
  }
 diff --git a/crates/bevy_pbr/src/volumetric_fog/volumetric_fog.wesl b/crates/bevy_pbr/src/volumetric_fog/volumetric_fog.wesl
@@ -765,7 +765,7 @@ index 9598399..3c13239 100644
      // We're done! Return the color with alpha so it can be blended onto the
      // render target.
 -    return vec4(accumulated_color, 1.0 - background_alpha);
-+    // superfargoth patch (bevyengine/bevy#26211): HDR ceiling.
++    // openlands patch (bevyengine/bevy#26211): HDR ceiling.
 +    return vec4(apply_hdr_ceiling(accumulated_color), 1.0 - background_alpha);
  }
  
@@ -778,7 +778,7 @@ index 384d2ad..6dd23bc 100644
  [dependencies.bevy_shader]
  version = "0.20.1"
  
-+# superfargoth patch (bevyengine/bevy#26210): adaptation runs on real time.
++# openlands patch (bevyengine/bevy#26210): adaptation runs on real time.
 +[dependencies.bevy_time]
 +version = "0.20.1"
 +
@@ -790,7 +790,7 @@ index 00900a8..ceffe71 100644
 --- a/crates/bevy_post_process/src/auto_exposure/auto_exposure.wesl
 +++ b/crates/bevy_post_process/src/auto_exposure/auto_exposure.wesl
 @@ -1,10 +1,14 @@
-+// superfargoth patch (bevyengine/bevy#26211): the file as of the PR head `e69d2bd7`
++// openlands patch (bevyengine/bevy#26211): the file as of the PR head `e69d2bd7`
 +// (with #26210 and the `correction_range` work merged before it); own hunks are marked `(own: ...)`.
 +
  //! Auto exposure
@@ -1120,7 +1120,7 @@ index ee0d795..b7e39b5 100644
 @@ -1,13 +1,42 @@
 -use bevy_ecs::{entity::EntityHashMap, prelude::*};
 -use bevy_platform::collections::hash_map::Entry;
-+// superfargoth patch (bevyengine/bevy#26211): the file as of the PR head `e69d2bd7`
++// openlands patch (bevyengine/bevy#26211): the file as of the PR head `e69d2bd7`
 +// (with #26210 and the `correction_range` work merged before it); own hunks are marked `(own: ...)`.
 +
 +use bevy_camera::Exposure;
@@ -1197,11 +1197,11 @@ index ee0d795..b7e39b5 100644
 +    pre_exposure_ev100: Option<f32>,
 +    /// Whether the adapted exposure restarts at this frame's target.
 +    reset: bool,
-+    // superfargoth patch (own: test hook)
++    // openlands patch (own: test hook)
 +    pre_exposure: bool,
 +}
 +
-+// superfargoth patch (own: test hook)
++// openlands patch (own: test hook)
 +impl ExtractedAutoExposure {
 +    /// As `extract_auto_exposure` sets it from a readback; a view with `pre_exposure` off ignores it.
 +    pub(super) fn set_read_back(&mut self, ev100: Option<f32>) {
@@ -1222,7 +1222,7 @@ index ee0d795..b7e39b5 100644
 +/// Extracts every camera with auto exposure, clears its [`AutoExposure::reset`], and sets its
 +/// [`AutoExposureState`] from the readback.
 +pub(super) fn extract_auto_exposure(
-+    // superfargoth patch (own: DLSS exposure opt-in)
++    // openlands patch (own: DLSS exposure opt-in)
      mut commands: Commands,
 -    changed: Extract<Query<(RenderEntity, &AutoExposure), Changed<AutoExposure>>>,
 -    mut removed: Extract<RemovedComponents<AutoExposure>>,
@@ -1257,7 +1257,7 @@ index ee0d795..b7e39b5 100644
 +        let ev100 = readback.and_then(StateReadback::ev100);
 +        state.set_if_neq(AutoExposureState { ev100 });
 +
-+        // superfargoth patch (own: DLSS exposure opt-in): from the first frame, before DLSS creates its
++        // openlands patch (own: DLSS exposure opt-in): from the first frame, before DLSS creates its
 +        // feature in `PrepareViews`.
 +        commands.entity(entity).insert(AdaptedExposureView);
 +
@@ -1351,7 +1351,7 @@ index ee0d795..b7e39b5 100644
 +    buffers.buffers.retain(|entity, _| {
 +        let kept = extracted.views.iter().any(|view| view.entity == *entity);
 +        if !kept && let Ok(mut view) = commands.get_entity(*entity) {
-+            // superfargoth patch (own: DLSS exposure opt-in): the marker.
++            // openlands patch (own: DLSS exposure opt-in): the marker.
 +            view.try_remove::<(ViewExposureTexture, AdaptedExposureView)>();
 +        }
 +        kept
@@ -1386,7 +1386,7 @@ index ee0d795..b7e39b5 100644
 +                .entity(view.entity)
 +                .insert(ViewExposureTexture(buffer.exposure.clone()));
 +        } else if view.reset {
-+            // superfargoth patch (own: no stale exposure after a reset): the texture still holds the
++            // openlands patch (own: no stale exposure after a reset): the texture still holds the
 +            // exposure from before the reset, and passes that run before metering (DLSS) read it.
 +            commands
 +                .entity(view.entity)
@@ -1458,7 +1458,7 @@ index d294640..a96e555 100644
 --- a/crates/bevy_post_process/src/auto_exposure/compensation_curve.rs
 +++ b/crates/bevy_post_process/src/auto_exposure/compensation_curve.rs
 @@ -1,3 +1,6 @@
-+// superfargoth patch (bevyengine/bevy#26211): the file as of the PR head `e69d2bd7`
++// openlands patch (bevyengine/bevy#26211): the file as of the PR head `e69d2bd7`
 +// (with #26210 and the `correction_range` work merged before it); own hunks are marked `(own: ...)`.
 +
  use bevy_asset::{prelude::*, RenderAssetUsages};
@@ -1599,7 +1599,7 @@ index 7566f48..07aee70 100644
 --- a/crates/bevy_post_process/src/auto_exposure/mod.rs
 +++ b/crates/bevy_post_process/src/auto_exposure/mod.rs
 @@ -1,16 +1,18 @@
-+// superfargoth patch (bevyengine/bevy#26211): the file as of the PR head `e69d2bd7`
++// openlands patch (bevyengine/bevy#26211): the file as of the PR head `e69d2bd7`
 +// (with #26210 and the `correction_range` work merged before it); own hunks are marked `(own: ...)`.
 +
  use bevy_app::prelude::*;
@@ -1725,10 +1725,10 @@ index 7566f48..07aee70 100644
 +    }
 +}
 +
-+// superfargoth patch (own: test hook), used by `sf_sky_bevy`'s `auto_exposure_tests.rs` (cargo can't
++// openlands patch (own: test hook), used by `ol_sky_bevy`'s `auto_exposure_tests.rs` (cargo can't
 +// run a patched dependency's own tests).
 +#[doc(hidden)]
-+pub mod superfargoth_test {
++pub mod openlands_test {
 +    use super::*;
 +    use bevy_ecs::system::RunSystemOnce;
 +    use bevy_render::MainWorld;
@@ -1753,7 +1753,7 @@ index bda9f55..ce3f288 100644
 --- a/crates/bevy_post_process/src/auto_exposure/pipeline.rs
 +++ b/crates/bevy_post_process/src/auto_exposure/pipeline.rs
 @@ -1,3 +1,6 @@
-+// superfargoth patch (bevyengine/bevy#26211): the file as of the PR head `e69d2bd7`
++// openlands patch (bevyengine/bevy#26211): the file as of the PR head `e69d2bd7`
 +// (with #26210 and the `correction_range` work merged before it); own hunks are marked `(own: ...)`.
 +
  use super::compensation_curve::{
@@ -1898,7 +1898,7 @@ index 0000000..08626f4
 --- /dev/null
 +++ b/crates/bevy_post_process/src/auto_exposure/readback.rs
 @@ -0,0 +1,159 @@
-+// superfargoth patch (bevyengine/bevy#26211): the file as of the PR head `e69d2bd7`
++// openlands patch (bevyengine/bevy#26211): the file as of the PR head `e69d2bd7`
 +// (with #26210 and the `correction_range` work merged before it); own hunks are marked `(own: ...)`.
 +
 +use bevy_platform::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -1956,7 +1956,7 @@ index 0000000..08626f4
 +            return;
 +        }
 +        if let Some(state) = state
-+            // superfargoth patch (own: finite exposure only): a NaN here would poison every shader
++            // openlands patch (own: finite exposure only): a NaN here would poison every shader
 +            // that reads `view.exposure`, and every history it writes.
 +            .filter(|state| state.initialized != 0 && state.ev100.is_finite())
 +        {
@@ -2062,7 +2062,7 @@ index 6169031..341c227 100644
 --- a/crates/bevy_post_process/src/auto_exposure/settings.rs
 +++ b/crates/bevy_post_process/src/auto_exposure/settings.rs
 @@ -1,3 +1,6 @@
-+// superfargoth patch (bevyengine/bevy#26211): the file as of the PR head `e69d2bd7`
++// openlands patch (bevyengine/bevy#26211): the file as of the PR head `e69d2bd7`
 +// (with #26210 and the `correction_range` work merged before it); own hunks are marked `(own: ...)`.
 +
  use core::ops::RangeInclusive;
@@ -2228,12 +2228,12 @@ index d6f3edc..fa6c4e6 100644
      lod_fixed_distance: f32,
  };
  
-+// superfargoth patch (bevyengine/bevy#26211)
++// openlands patch (bevyengine/bevy#26211)
 +/// The largest exposed value shaders write to a view's HDR main texture.
 +///
 +/// One stop under the largest finite `Rgba16Float` value (65504), leaving headroom for light that
 +/// later passes add on top. Light many stops brighter than the view's exposure reaches it.
-+// superfargoth patch (own: HDR ceiling one stop higher): upstream's 16384 is under our low sun's
++// openlands patch (own: HDR ceiling one stop higher): upstream's 16384 is under our low sun's
 +// disk (~22 700 at 1 deg elevation with `SunDiskLook`'s 2 deg disk, ~15 900 with the game's 2.5),
 +// so it would dim the disk and its bloom at sunset without any auto exposure.
 +const HDR_CEILING: f32 = 32768.0;
@@ -2271,7 +2271,7 @@ index c41d6ef..846402e 100644
 -    radiance *= view.exposure;
 -
 -    // Accumulation over time via running average
-+    // superfargoth patch (bevyengine/bevy#26211): the history no longer stores exposed values.
++    // openlands patch (bevyengine/bevy#26211): the history no longer stores exposed values.
 +    // Accumulation over time via running average, in absolute radiance so it doesn't depend on
 +    // the exposure of earlier frames
      let new_color = mix(old_color.rgb, radiance, 1.0 / (old_color.a + 1.0));
@@ -2284,7 +2284,7 @@ index f15fcd0..0fc9617 100644
 --- a/crates/bevy_solari/src/realtime/no_restir.wesl
 +++ b/crates/bevy_solari/src/realtime/no_restir.wesl
 @@ -1,3 +1,4 @@
-+import bevy_render::view::apply_hdr_ceiling; // superfargoth patch (bevyengine/bevy#26211)
++import bevy_render::view::apply_hdr_ceiling; // openlands patch (bevyengine/bevy#26211)
  import package::realtime::gbuffer_utils::gpixel_resolve;
  import package::realtime::initial_path::generate_initial_path;
  import package::realtime::bindings::{constants, depth_buffer, gbuffer, view, view_output};
@@ -2293,7 +2293,7 @@ index f15fcd0..0fc9617 100644
      pixel_color += surface.material.emissive;
      pixel_color *= view.exposure;
 -    textureStore(view_output, global_id.xy, vec4(pixel_color, 1.0));
-+    // superfargoth patch (bevyengine/bevy#26211): HDR ceiling.
++    // openlands patch (bevyengine/bevy#26211): HDR ceiling.
 +    textureStore(view_output, global_id.xy, vec4(apply_hdr_ceiling(pixel_color), 1.0));
  
      @if(VISUALIZE_WORLD_CACHE)
@@ -2308,7 +2308,7 @@ index 8211b29..7db2dfb 100644
  import bevy_core_pipeline::tonemapping::tonemapping_luminance as luminance;
  import bevy_pbr::render::utils::{rand_f, rand_u, sample_disk};
  import bevy_render::utils::octahedral_decode;
-+import bevy_render::view::apply_hdr_ceiling; // superfargoth patch (bevyengine/bevy#26211)
++import bevy_render::view::apply_hdr_ceiling; // openlands patch (bevyengine/bevy#26211)
  import package::scene::brdf::{brdf_pdf, evaluate_brdf, F_AB};
  import package::realtime::gbuffer_utils::{gpixel_resolve, permute_pixel, pixel_dissimilar};
  import package::realtime::initial_path::{generate_initial_path, InitialSamplingResult};
@@ -2317,7 +2317,7 @@ index 8211b29..7db2dfb 100644
  
      let initial = generate_initial_path(surface.world_position, surface.world_normal, surface.material, workgroup_id.xy, global_id.xy, &rng);
 -    textureStore(view_output, global_id.xy, vec4(initial.radiance, 0.0));
-+    // superfargoth patch (bevyengine/bevy#26211): pre-exposed like the rest of the output; `spatial_and_shade` adds it.
++    // openlands patch (bevyengine/bevy#26211): pre-exposed like the rest of the output; `spatial_and_shade` adds it.
 +    textureStore(view_output, global_id.xy, vec4(apply_hdr_ceiling(initial.radiance * view.exposure), 0.0));
  
      let temporal = load_temporal_reservoir(global_id.xy, depth, surface.world_position, surface.world_normal);
@@ -2327,7 +2327,7 @@ index 8211b29..7db2dfb 100644
      var pixel_color = merge_result.selected_sample_brdf_radiance * merge_result.merged_reservoir.unbiased_contribution_weight;
      pixel_color += surface.material.emissive;
 -    pixel_color += textureLoad(view_output, global_id.xy).rgb;
-+    // superfargoth patch (bevyengine/bevy#26211): `view_output` holds the initial radiance already exposed.
++    // openlands patch (bevyengine/bevy#26211): `view_output` holds the initial radiance already exposed.
      pixel_color *= view.exposure;
 -    textureStore(view_output, global_id.xy, vec4(pixel_color, 1.0));
 +    pixel_color += textureLoad(view_output, global_id.xy).rgb;

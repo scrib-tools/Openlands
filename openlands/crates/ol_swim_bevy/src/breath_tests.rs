@@ -6,16 +6,16 @@ use std::sync::Arc;
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
-use sf_action_bevy::ActionBody;
-use sf_controller_bevy::{Locomotion, Mover, MoverMode, MoverParams};
-use sf_coords::WorldPos;
-use sf_effects_bevy::Effects;
-use sf_effects_bevy::sf_effects::{EffectEntry, EffectOp, InstanceFlags, Range, RollSeed, SourceClass, SourceRef};
-use sf_effects_bevy::{EffectCommand, EffectTableRes, SfEffectsPlugin};
-use sf_stats_bevy::sf_stats::{ActorKey, Rebase, Role, StatDef, StatKind, StatOp, StatOwner, StatTable};
-use sf_stats_bevy::{StatTableRes, Stats};
-use sf_tunables_bevy::TunablesPlugin;
-use sf_world_bevy::ActiveWorldspace;
+use ol_action_bevy::ActionBody;
+use ol_controller_bevy::{Locomotion, Mover, MoverMode, MoverParams};
+use ol_coords::WorldPos;
+use ol_effects_bevy::Effects;
+use ol_effects_bevy::ol_effects::{EffectEntry, EffectOp, InstanceFlags, Range, RollSeed, SourceClass, SourceRef};
+use ol_effects_bevy::{EffectCommand, EffectTableRes, OlEffectsPlugin};
+use ol_stats_bevy::ol_stats::{ActorKey, Rebase, Role, StatDef, StatKind, StatOp, StatOwner, StatTable};
+use ol_stats_bevy::{StatTableRes, Stats};
+use ol_tunables_bevy::TunablesPlugin;
+use ol_world_bevy::ActiveWorldspace;
 
 use super::crowd_tests::{Hurt, app, at, body, spawn};
 use super::{Breath, BreathPlugin, Drowning, Drowns, harm};
@@ -122,7 +122,7 @@ fn the_named_effect_breathes_water() {
         let health = StatDef { kind: StatKind::Pool { depleted_below: 1.0, rebase: Rebase::KeepCurrent }, ..value("health") };
         let stats = [health, value("fins"), value("pond_skater"), value("warm_socks"), value("gills")];
         let table = StatTable::new(stats.into(), &[(Role::Health, "health".into())]).expect("table builds");
-        app.add_plugins(SfEffectsPlugin).insert_resource(EffectTableRes(Arc::new(effect_table()))).insert_resource(StatTableRes(Arc::new(table)));
+        app.add_plugins(OlEffectsPlugin).insert_resource(EffectTableRes(Arc::new(effect_table()))).insert_resource(StatTableRes(Arc::new(table)));
         if named {
             app.insert_resource(keys());
         }

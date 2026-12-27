@@ -1,8 +1,8 @@
 #![allow(clippy::float_cmp)] // exact values are the point in these tests
 
 use glam::{DVec3, Quat, Vec3};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_vfs::VfsPath;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_vfs::VfsPath;
 
 use crate::*;
 

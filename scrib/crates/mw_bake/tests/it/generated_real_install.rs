@@ -7,7 +7,7 @@
 //! (`-- --ignored --nocapture`).
 //! Skips (passes) without a Morrowind install or the sample files, written
 //! with `kimodo_gen ... --bvh --bvh_standard_tpose` into
-//! `<library>/generated/samples/` (`BEVYRROWIND_ANIM_SOURCES`, default
+//! `<library>/generated/samples/` (`SCRIB_ANIM_SOURCES`, default
 //! `<repo>/animation packs`): `stand_still.bvh` ("A person stands still.",
 //! seed 1, 3 s), `sweep.bvh`, `lean_wall.bvh`, `fold_cloth.bvh` (6 s); the
 //! `*_seedrest.bvh` twins are Kimodo's default (BONES-SEED rest) export.
@@ -23,12 +23,12 @@ use mw_bake::sources::AnimSources;
 use mw_graphs::sources::{Candidate, Slot, SourceFile};
 use mw_graphs::{HUMANOID_SETS, Template};
 use mw_install::MorrowindInstall;
-use sf_anim::steps::{ANIM_RETARGET, anim_subject, retarget_subject};
-use sf_anim::{Clip, ClipRules, LocalPose, RootMotionMode, Skeleton};
-use sf_anim_graph::asset::ClipFallback;
-use sf_bake::{Baker, ProductKey, Store};
-use sf_character::HumanoidBone as B;
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim::steps::{ANIM_RETARGET, anim_subject, retarget_subject};
+use ol_anim::{Clip, ClipRules, LocalPose, RootMotionMode, Skeleton};
+use ol_anim_graph::asset::ClipFallback;
+use ol_bake::{Baker, ProductKey, Store};
+use ol_character::HumanoidBone as B;
+use ol_vfs::{Vfs, VfsPath};
 
 const SOURCE: &str = "generated";
 /// Kimodo T-pose-rest exports (the shipped choice).
@@ -73,7 +73,7 @@ fn slot(file: &str) -> Slot {
     Slot {
         graph: "humanoid".to_owned(),
         candidates: vec![Candidate { source: SOURCE.to_owned(), clip, file: Some(file.to_owned()), range: None, mirror: None }],
-        looping: sf_anim::Looping::default(),
+        looping: ol_anim::Looping::default(),
         root: RootMotionMode::Drive,
         vertical: false,
         in_place: false,
@@ -99,7 +99,7 @@ fn rules() -> ClipRules {
     mw_graphs::sources::SourcesManifest::builtin().candidate_rules(&s, &s.candidates[0])
 }
 
-fn model_of(skeleton: &Skeleton, local: &[sf_anim::Trs]) -> Vec<Affine3A> {
+fn model_of(skeleton: &Skeleton, local: &[ol_anim::Trs]) -> Vec<Affine3A> {
     let mut out: Vec<Affine3A> = Vec::with_capacity(local.len());
     for (j, t) in local.iter().enumerate() {
         let m = t.to_affine();
@@ -136,7 +136,7 @@ fn soma77_skeleton_auto_maps_cleanly() {
     let src = importers.for_path(&virtual_path).unwrap().import(&virtual_path, &std::fs::read(&path).unwrap()).unwrap();
     let (skeleton, _) = Skeleton::new(src.skeleton.as_ref().unwrap()).unwrap();
     assert_eq!(skeleton.len(), 78, "SOMA-77 plus Kimodo's Root wrapper");
-    let (mut map, report) = sf_character::auto_map(&skeleton);
+    let (mut map, report) = ol_character::auto_map(&skeleton);
     assert!(report.is_clean(), "{report:#?}");
     for (bone, joint) in [(B::LeftUpperLeg, "LeftLeg"), (B::LeftLowerLeg, "LeftShin"), (B::UpperChest, "Chest"), (B::LeftIndexProximal, "LeftHandIndex2")] {
         assert_eq!(map.joint(bone), Some(joint), "{bone:?}");

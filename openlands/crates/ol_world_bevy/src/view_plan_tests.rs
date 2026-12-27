@@ -56,7 +56,7 @@ fn the_light_shaft_switch_is_off_until_set() {
 }
 
 /// The render world's `plan_view_targets` takes a `Camera3d`'s MSAA and main texture format. Needs a
-/// GPU adapter (a `ViewTarget` is made from real textures): `cargo test -p sf_world_bevy --lib
+/// GPU adapter (a `ViewTarget` is made from real textures): `cargo test -p ol_world_bevy --lib
 /// view_plan_tests -- --ignored`.
 #[test]
 #[ignore = "needs a GPU adapter"]

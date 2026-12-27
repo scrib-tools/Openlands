@@ -4,8 +4,8 @@
 //! a 1/64 s tick and a 1/30 s tick all end at the same instant: `arrive_at`.
 
 use serde::{Deserialize, Serialize};
-use sf_ids::GameInstant;
-use sf_records::RecordId;
+use ol_ids::GameInstant;
+use ol_records::RecordId;
 
 use crate::model::{Passenger, RideId, RidePhase, StopKey, TravelCost};
 

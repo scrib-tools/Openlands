@@ -6,8 +6,8 @@
 #![allow(clippy::float_cmp)]
 
 use glam::Vec3;
-use sf_ai::{AwarenessBand, LightConfig, LightSource, PerceptTarget, PerceptionProfile, is_dark, source_contribution};
-use sf_ids::ActorKey;
+use ol_ai::{AwarenessBand, LightConfig, LightSource, PerceptTarget, PerceptionProfile, is_dark, source_contribution};
+use ol_ids::ActorKey;
 
 use super::*;
 use crate::sight_tests::{CHEST, HEAD, PLAYER, Walls, app, every_tick, level, mover, observer, step, target, wpos};

@@ -1,11 +1,11 @@
 //! ai.md "Build plan" AI5 (Bevy-free half): the `sf/ai` shape round-trips byte-identically and
 //! carries on identically; a loaded section that breaks a stack's invariants is refused, naming
-//! the actor. The section codec, the shape golden and old saves are tested in `sf_save_bevy`.
+//! the actor. The section codec, the shape golden and old saves are tested in `ol_save_bevy`.
 
-use sf_coords::WorldPos;
-use sf_records::RecordId;
-use sf_rpg::GameTime;
-use sf_world::{Location, PlacementId, WorldspaceId};
+use ol_coords::WorldPos;
+use ol_records::RecordId;
+use ol_rpg::GameTime;
+use ol_world::{Location, PlacementId, WorldspaceId};
 
 use crate::*;
 
@@ -141,7 +141,7 @@ fn a_stack_that_breaks_its_invariants_is_refused_naming_the_actor() {
 
 /// A walker mid-route (woken: due before its `until`) and a standing actor without a stack yet.
 fn states() -> Vec<(ActorKey, SavedLogical)> {
-    use sf_ids::GameInstant;
+    use ol_ids::GameInstant;
     let mut walking = LogicalState::new(place("town"), GameInstant::from_minutes(70));
     walking.route = Some(RouteRef { from: place("town"), to: place("cave"), length_m: 120.5, speed_mps: 1.75 });
     walking.progress_m = 33.25;
@@ -288,7 +288,7 @@ fn a_v4_section_migrates_unchanged_and_its_bytes_are_v5s() {
 #[test]
 fn a_v6_section_migrates_unchanged_and_v7_keeps_what_an_actor_is_at() {
     use crate::save::legacy::v6;
-    use sf_ids::GameInstant;
+    use ol_ids::GameInstant;
     let live = world();
     let current = AiSave::from_parts(&live, states());
     let bytes = postcard::to_stdvec(&current).unwrap();
@@ -313,8 +313,8 @@ fn a_v6_section_migrates_unchanged_and_v7_keeps_what_an_actor_is_at() {
 #[test]
 fn a_directive_timer_advances_across_a_load_on_the_world_clock() {
     use core::time::Duration;
-    use sf_ids::clock::MS_PER_MINUTE;
-    use sf_ids::{GameClock, GameInstant};
+    use ol_ids::clock::MS_PER_MINUTE;
+    use ol_ids::{GameClock, GameInstant};
     let policy = ModernPolicy;
     let mut events = Vec::new();
     // 10:00 plus 30 game seconds: rounds down to minute 600.

@@ -1,6 +1,6 @@
 //! `mw.travel.*` tunables (travel-adapter.md "Tunables"); the speeds of the vehicles are the kind rows' own field.
 
-use sf_tunables::{AnyDef, Def, Lifetime, Net, RegisterError, Scope, Source, Tunables, Unit, def};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, RegisterError, Scope, Source, Tunables, Unit, def};
 
 /// `mw.travel.stop_merge_m`: [`MwTravelParams::stop_merge_m`].
 pub const STOP_MERGE_M: Def<f32> = def!(float "mw.travel.stop_merge_m" = 40.0)

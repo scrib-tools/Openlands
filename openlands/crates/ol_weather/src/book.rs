@@ -5,7 +5,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use sf_records::{RecordDb, RecordId};
+use ol_records::{RecordDb, RecordId};
 
 use crate::hash;
 use crate::moving::PatchScale;
@@ -32,7 +32,7 @@ pub(crate) struct BookPreset {
     /// `record.precipitation` resolved (unknown kinds dropped).
     pub precip: Vec<(PrecipIx, f32)>,
     /// `record.clouds.forms` resolved.
-    pub own_forms: Option<sf_atmos::OwnForms>,
+    pub own_forms: Option<ol_atmos::OwnForms>,
 }
 
 #[derive(Clone)]
@@ -82,18 +82,18 @@ impl BookClimate {
 
 /// The cloud forms in the order the atlas holds them.
 struct FormOrder<'a> {
-    known: &'a [(RecordId, sf_atmos::FormRecipe)],
+    known: &'a [(RecordId, ol_atmos::FormRecipe)],
     placed: Vec<RecordId>,
 }
 
 impl FormOrder<'_> {
-    fn recipe(&self, id: &RecordId) -> Option<&sf_atmos::FormRecipe> {
+    fn recipe(&self, id: &RecordId) -> Option<&ol_atmos::FormRecipe> {
         self.known.iter().find(|(f, _)| f == id).map(|(_, r)| r)
     }
 
     /// The slots of the forms `names`, put at the end unless they stand there already.
-    fn place(&mut self, owner: &str, names: &[RecordId], warnings: &mut Vec<String>) -> sf_atmos::FormSet {
-        use sf_atmos::forms::{FORM_SEEDS, MAX_FORM_SLOTS};
+    fn place(&mut self, owner: &str, names: &[RecordId], warnings: &mut Vec<String>) -> ol_atmos::FormSet {
+        use ol_atmos::forms::{FORM_SEEDS, MAX_FORM_SLOTS};
         let mut wanted = Vec::new();
         for name in names {
             if self.recipe(name).is_some() {
@@ -103,7 +103,7 @@ impl FormOrder<'_> {
             }
         }
         if wanted.is_empty() {
-            return sf_atmos::FormSet::default();
+            return ol_atmos::FormSet::default();
         }
         let at = self.placed.windows(wanted.len()).position(|w| w == wanted.as_slice());
         let first = at.unwrap_or(self.placed.len());
@@ -114,7 +114,7 @@ impl FormOrder<'_> {
             }
             self.placed.extend(wanted.iter().cloned());
         }
-        sf_atmos::FormSet { first: ix(first) * FORM_SEEDS, count: ix(wanted.len()) * FORM_SEEDS }
+        ol_atmos::FormSet { first: ix(first) * FORM_SEEDS, count: ix(wanted.len()) * FORM_SEEDS }
     }
 }
 
@@ -125,12 +125,12 @@ pub struct WeatherBook {
     pub(crate) climates: Vec<BookClimate>,
     pub(crate) precip: Vec<(RecordId, PrecipKind)>,
     /// The genus table, resampled from the genus records ([`WeatherBook::set_genera`]); default: cloudscape's.
-    genus_table: sf_atmos::GenusTable,
+    genus_table: ol_atmos::GenusTable,
     /// The genus records as last resolved: id and position on the type axis.
     genera: Vec<(RecordId, f32)>,
     /// The sculpted cloud forms as records, and the recipes the genera use, in atlas order.
-    forms: Vec<(RecordId, sf_atmos::FormRecipe)>,
-    form_recipes: Arc<Vec<sf_atmos::FormRecipe>>,
+    forms: Vec<(RecordId, ol_atmos::FormRecipe)>,
+    form_recipes: Arc<Vec<ol_atmos::FormRecipe>>,
     preset_index: HashMap<RecordId, PresetIx>,
     climate_index: HashMap<RecordId, ClimateIx>,
     /// Unresolved references and bad values, for the mod report.
@@ -172,12 +172,12 @@ impl WeatherBook {
         self.genera = genera.iter().map(|(id, g)| (id.clone(), g.position.clamp(0.0, 1.0))).collect();
         let mut warnings = Vec::new();
         let sets = self.resolve_forms(&genera, &mut warnings);
-        let entries: Vec<(f32, sf_atmos::GenusEntry)> = genera
+        let entries: Vec<(f32, ol_atmos::GenusEntry)> = genera
             .iter()
             .zip(sets)
-            .map(|((_, g), forms)| (g.position, sf_atmos::GenusEntry { forms, form_share: if forms.count > 0 { 1.0 } else { 0.0 }, ..g.entry() }))
+            .map(|((_, g), forms)| (g.position, ol_atmos::GenusEntry { forms, form_share: if forms.count > 0 { 1.0 } else { 0.0 }, ..g.entry() }))
             .collect();
-        self.genus_table = sf_atmos::GenusTable::resample(&entries);
+        self.genus_table = ol_atmos::GenusTable::resample(&entries);
         for preset in &mut self.presets {
             let Some(id) = preset.record.clouds.genus.clone() else { continue };
             match genera.iter().find(|(gid, _)| *gid == id) {
@@ -190,7 +190,7 @@ impl WeatherBook {
 
     /// Each genus's and each weather's own place in the form atlas, and [`WeatherBook::form_recipes`]: whoever names forms that
     /// already stand side by side shares them.
-    fn resolve_forms(&mut self, genera: &[(RecordId, CloudGenus)], warnings: &mut Vec<String>) -> Vec<sf_atmos::FormSet> {
+    fn resolve_forms(&mut self, genera: &[(RecordId, CloudGenus)], warnings: &mut Vec<String>) -> Vec<ol_atmos::FormSet> {
         let mut atlas = FormOrder { known: &self.forms, placed: Vec::new() };
         let sets = genera.iter().map(|(id, genus)| atlas.place(&format!("genus {id}"), &genus.forms, warnings)).collect();
         for preset in &mut self.presets {
@@ -202,7 +202,7 @@ impl WeatherBook {
                     warnings.push(format!("{owner}: cloud forms that are sheets and forms that are not can't share a sky"));
                     return None;
                 }
-                (set.count > 0).then_some(sf_atmos::OwnForms {
+                (set.count > 0).then_some(ol_atmos::OwnForms {
                     set,
                     size: f.size.max(0.05),
                     sheet: sheets > 0,
@@ -218,17 +218,17 @@ impl WeatherBook {
     }
 
     /// The sculpted clouds preset `p` brings itself ([`CloudTerms::forms`]), with their place in the atlas.
-    pub fn own_forms(&self, p: PresetIx) -> Option<sf_atmos::OwnForms> {
+    pub fn own_forms(&self, p: PresetIx) -> Option<ol_atmos::OwnForms> {
         self.presets[p.0 as usize].own_forms
     }
 
-    /// The sculpted cloud forms the genera and the weathers use, in the atlas order their [`sf_atmos::FormSet`]s count in.
-    pub fn form_recipes(&self) -> &Arc<Vec<sf_atmos::FormRecipe>> {
+    /// The sculpted cloud forms the genera and the weathers use, in the atlas order their [`ol_atmos::FormSet`]s count in.
+    pub fn form_recipes(&self) -> &Arc<Vec<ol_atmos::FormRecipe>> {
         &self.form_recipes
     }
 
     /// The genus table (CL-7), resampled from the genus records.
-    pub fn genus_table(&self) -> &sf_atmos::GenusTable {
+    pub fn genus_table(&self) -> &ol_atmos::GenusTable {
         &self.genus_table
     }
 

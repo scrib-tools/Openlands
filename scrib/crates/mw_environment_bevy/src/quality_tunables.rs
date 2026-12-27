@@ -1,13 +1,13 @@
 //! Quality values the `Quality` preset decides, as live tunables (tunables slice T5a, spec
-//! `superfargoth/docs/specs/tunables.md` "Migration"), declared here because their framework crates
-//! don't take `sf_tunables` yet (`sf_sky_bevy` has no `bevy_post_process`; `sf_atmos`, `sf_water_bevy`,
-//! `sf_surface_bevy`, `sf_texture_bevy` none) or are the game's start-time choices:
+//! `openlands/docs/specs/tunables.md` "Migration"), declared here because their framework crates
+//! don't take `ol_tunables` yet (`ol_sky_bevy` has no `bevy_post_process`; `ol_atmos`, `ol_water_bevy`,
+//! `ol_surface_bevy`, `ol_texture_bevy` none) or are the game's start-time choices:
 //!
 //! - `render.bloom`, `render.bloom.intensity`: Bevy's `Bloom` on the managed views
-//!   (`sf_sky_bevy::ViewQualityCamera`), inserted, retuned and removed live ([`BloomPlugin`]);
+//!   (`ol_sky_bevy::ViewQualityCamera`), inserted, retuned and removed live ([`BloomPlugin`]);
 //! - `sky.clouds.map_per_sample`, `surface.puddles`, `surface.shelter` (live, bound by the exterior),
 //!   `render.gi.probes` and `texture.max_size_px` (read at start);
-//! - `water.quality`: the water's FFT tier (`sf_water_bevy::WaterQuality`, which re-sizes its wave
+//! - `water.quality`: the water's FFT tier (`ol_water_bevy::WaterQuality`, which re-sizes its wave
 //!   images when it changes), bound by `water::add`.
 //!
 //! The exterior's quality table (`mw_exterior_bevy::quality_presets`) writes their `Preset` layer.
@@ -15,9 +15,9 @@
 use bevy_app::{App, Plugin, Update};
 use bevy_ecs::prelude::*;
 use bevy_post_process::bloom::Bloom;
-use sf_sky_bevy::ViewQualityCamera;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Cost, Def, Effect, FeatureSwitch, Group, Id, Lifetime, Source, Unit, def};
-use sf_tunables_bevy::{Tunables, TunablesAppExt};
+use ol_sky_bevy::ViewQualityCamera;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Cost, Def, Effect, FeatureSwitch, Group, Id, Lifetime, Source, Unit, def};
+use ol_tunables_bevy::{Tunables, TunablesAppExt};
 
 /// `render.bloom`: Bevy's `Bloom` (`Bloom::NATURAL`: COD-AW dual filter, energy-conserving, no
 /// threshold) on the managed views; a post-process node, live.
@@ -46,22 +46,22 @@ pub const BLOOM_INTENSITY: Def<f32> = def!(float "render.bloom.intensity" = 0.15
 pub const WATER_QUALITY: Def<&'static str> = def!(choice "water.quality" = "high")
     .choices(&["low", "medium", "high", "ultra"])
     .help("Water FFT tier: wave grid, cascades, the amortised longest cascade and the reflection scale")
-    .source(Source::BevyDefault("sf_water_bevy::WaterQuality::default (High)"))
+    .source(Source::BevyDefault("ol_water_bevy::WaterQuality::default (High)"))
     .group(Group::Water);
 
 /// `sky.clouds.map_per_sample`: the clouds read the world weather map's layer at every density
-/// sample (`sf_atmos::CloudQuality::map_per_sample`; with the distant precipitation shafts) or 3
-/// times per ray, lerped. A per-frame uniform, live. Declared game-side until `sf_atmos` takes
-/// `sf_tunables` (T8a).
+/// sample (`ol_atmos::CloudQuality::map_per_sample`; with the distant precipitation shafts) or 3
+/// times per ray, lerped. A per-frame uniform, live. Declared game-side until `ol_atmos` takes
+/// `ol_tunables` (T8a).
 pub const CLOUD_MAP_PER_SAMPLE: Def<bool> = def!(bool "sky.clouds.map_per_sample" = true)
     .help("Clouds sample the world weather map at every density sample (sharp region edges, far shafts) or 3 times per ray")
-    .source(Source::BevyDefault("sf_atmos::CloudQuality::HIGH.map_per_sample"))
+    .source(Source::BevyDefault("ol_atmos::CloudQuality::HIGH.map_per_sample"))
     .group(Group::Sky);
 
-/// `surface.puddles`: standing water and rain rings (`sf_surface_bevy::SurfaceSettings::puddles`), live.
+/// `surface.puddles`: standing water and rain rings (`ol_surface_bevy::SurfaceSettings::puddles`), live.
 pub const PUDDLES: Def<bool> = def!(bool "surface.puddles" = true)
     .help("Puddles: standing water and rain rings on wet ground")
-    .source(Source::BevyDefault("sf_surface_bevy::SurfaceSettings::default (on)"))
+    .source(Source::BevyDefault("ol_surface_bevy::SurfaceSettings::default (on)"))
     .group(Group::Effects);
 
 /// The feature switch on [`PUDDLES`] (slice FS-2b, registered where the exterior binds the tunable).
@@ -75,15 +75,15 @@ pub const PUDDLES_SWITCH: FeatureSwitch = FeatureSwitch::new(&PUDDLES)
 /// `surface.shelter`: the shelter map (roofs and canopies keep the ground under them dry), live.
 pub const SHELTER: Def<bool> = def!(bool "surface.shelter" = true)
     .help("Shelter map: roofs, arches and canopies keep the ground under them dry")
-    .source(Source::BevyDefault("sf_surface_bevy::SurfaceSettings::default (on)"))
+    .source(Source::BevyDefault("ol_surface_bevy::SurfaceSettings::default (on)"))
     .group(Group::Effects);
 
 /// The feature switch on [`SHELTER`] (slice FS-2b, registered where the exterior binds the tunable).
-/// Off stops the shelter map's redraws (`sf_surface_bevy::shelter::update_shelter`) and its exposure pass.
+/// Off stops the shelter map's redraws (`ol_surface_bevy::shelter::update_shelter`) and its exposure pass.
 pub const SHELTER_SWITCH: FeatureSwitch = FeatureSwitch::new(&SHELTER)
     .label("Shelter (dry ground under roofs)")
     .effect(Effect::Skips)
-    .cost(&[Cost::Cpu("sf_surface_bevy::shelter::update_shelter"), Cost::Gpu("surface_exposure")])
+    .cost(&[Cost::Cpu("ol_surface_bevy::shelter::update_shelter"), Cost::Gpu("surface_exposure")])
     .at(file!(), line!());
 
 /// `render.gi.probes`: the dynamic probe GI plugin in this run (interiors, raster path). The plugin is
@@ -95,7 +95,7 @@ pub const GI_PROBES: Def<bool> = def!(bool "render.gi.probes" = false)
     .lifetime(Lifetime::Restart);
 
 /// `texture.max_size_px`: the load-time texture size cap, largest side of level 0 in texels
-/// (`sf_texture_bevy::TextureCapPlugin`, and the terrain layer arrays); 0: none. Read at start: the
+/// (`ol_texture_bevy::TextureCapPlugin`, and the terrain layer arrays); 0: none. Read at start: the
 /// loader is built with it, and a live change would reload every texture.
 pub const TEXTURE_MAX_SIZE: Def<u32> = def!(count "texture.max_size_px" = 0)
     .range(0, 16384)
@@ -188,7 +188,7 @@ pub const TUNABLES: &[&dyn AnyDef] = &[
     &KEEP_GPU_CLUSTER_BUFFERS,
 ];
 
-pub use sf_water_bevy::WaterQuality;
+pub use ol_water_bevy::WaterQuality;
 
 /// `water.quality` text to the tier.
 pub fn water_quality(name: &str) -> WaterQuality {
@@ -261,7 +261,7 @@ fn sync_bloom(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+    use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
     fn set(app: &mut App, name: &str, value: &str) {
         app.world_mut().write_message(SetTunable::new(name, value, SetBy::Console));
@@ -291,7 +291,7 @@ mod tests {
         app.add_plugins((TunablesPlugin, BloomPlugin));
         app.update();
         let running = |app: &App| {
-            let switches = app.world().resource::<sf_tunables_bevy::FeatureSwitches>();
+            let switches = app.world().resource::<ol_tunables_bevy::FeatureSwitches>();
             assert_eq!(switches.get("render.bloom"), Some(&BLOOM_SWITCH), "registered");
             switches.running(&app.world().resource::<Tunables>().0, "render.bloom")
         };

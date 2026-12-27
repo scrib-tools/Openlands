@@ -13,7 +13,7 @@
 //!   as the look rolls them, the worn and held items equipped), as a merchant's is when somebody barters with it
 //!   (`dialogue/services.rs`); a store that already exists is kept. `OpenMW`: a corpse's search shows its `ContainerStore` (apps/openmw/mwclass/npc.cpp 798-845,
 //!   creature.cpp 441-458, commit 4e718b50).
-//! - **No crime**: the crime host reads dead bodies as `ActorTargetState::Dead` (`mw_crime_bevy`), and `sf_crime`'s
+//! - **No crime**: the crime host reads dead bodies as `ActorTargetState::Dead` (`mw_crime_bevy`), and `ol_crime`'s
 //!   `StandardUse` lets a dead actor's things go free (`OpenMW` containeritemmodel.cpp 256-258).
 //! - **The look follows the store** ([`dress_bodies`]): once searched ([`Searched`]), the body wears
 //!   `mw_rpg::worn_items` of its store and holds what its hands still hold (`EquippedHeld`), written only when
@@ -37,13 +37,13 @@ use mw_actors_bevy::held::EquippedHeld;
 use mw_interaction::{DefaultAction, runs_default};
 use mw_rpg::{MwEquipRules, MwSlot, gold_as_001, is_restocking, record_entry_stack, worn_items};
 use mw_walkers_bevy::physics::Dead;
-use sf_character_bevy::{Character, CharacterPlacement};
-use sf_interaction_bevy::{ActivationSystems, UseApproved};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{ActorKey, CharacterRpg, Loadout, PlayerId};
-use sf_script_bevy::{PLAYER, ScriptSlot};
-use sf_world::PlacementId;
-use sf_world_bevy::WorldOverlay;
+use ol_character_bevy::{Character, CharacterPlacement};
+use ol_interaction_bevy::{ActivationSystems, UseApproved};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{ActorKey, CharacterRpg, Loadout, PlayerId};
+use ol_script_bevy::{PLAYER, ScriptSlot};
+use ol_world::PlacementId;
+use ol_world_bevy::WorldOverlay;
 
 use crate::cast::strikes::StrikeCharge;
 use crate::dialogue::{Rpg, RpgState};

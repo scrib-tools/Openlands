@@ -6,7 +6,7 @@
 
 use glam::Vec3;
 use mw_install::MorrowindInstall;
-use sf_vfs::VfsPath;
+use ol_vfs::VfsPath;
 
 /// BG-79 census: where every lamp model of the game puts its light. A model with an `AttachLight`
 /// node lights from it; without one the light stays at the model root (as `OpenMW`), which for a

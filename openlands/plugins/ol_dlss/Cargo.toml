@@ -1,8 +1,8 @@
 [package]
-name = "sf_dlss"
+name = "ol_dlss"
 version = "0.1.0"
 edition = "2024"
-description = "NVIDIA DLSS (NGX) plugin for superfargoth's dlss_wgpu facade; links NVIDIA's NGX SDK, shipped separately"
+description = "NVIDIA DLSS (NGX) plugin for openlands's dlss_wgpu facade; links NVIDIA's NGX SDK, shipped separately"
 license = "MIT OR Apache-2.0"
 publish = false
 

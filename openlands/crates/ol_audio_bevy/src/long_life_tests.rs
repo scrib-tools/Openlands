@@ -10,9 +10,9 @@ use bevy_app::PostUpdate;
 use bevy_asset::{AssetApp, AssetLoadFailedEvent, Assets};
 use bevy_audio::PlaybackMode;
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
-use sf_audio::{ContactSample, SoundFile, SoundGroup, Space};
-use sf_diag_bevy::Levels;
-use sf_vfs::MemSource;
+use ol_audio::{ContactSample, SoundFile, SoundGroup, Space};
+use ol_diag_bevy::Levels;
+use ol_vfs::MemSource;
 
 use super::sound::tests::{asset_app, run_until, wav};
 use super::*;
@@ -80,7 +80,7 @@ fn app(card: Device) -> App {
     cues.insert(id(REFUSED), SoundGroup::of([id(REFUSED)]));
     app.add_plugins(TimePlugin)
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(500)))
-        .add_plugins(SfAudioPlugin { bank, playback: true, vfs: Some(vfs) })
+        .add_plugins(OlAudioPlugin { bank, playback: true, vfs: Some(vfs) })
         .insert_resource(AudioCues(cues))
         .init_resource::<Failures>()
         .add_systems(PostUpdate, count_failures);
@@ -120,14 +120,14 @@ fn settle(app: &mut App) {
 fn sounds_play_when_the_asset_plugins_come_after() {
     #[derive(Resource, Default)]
     struct Started(usize);
-    let vfs = std::sync::Arc::new(sf_vfs::Vfs::builder().mount(MemSource::new("Loud Mod").with("sound/bell.wav", wav(64))).build());
+    let vfs = std::sync::Arc::new(ol_vfs::Vfs::builder().mount(MemSource::new("Loud Mod").with("sound/bell.wav", wav(64))).build());
     let mut bank = SoundBank::default();
     bank.0.insert(id(GOOD), SoundFile { path: "sound/bell.wav".into(), volume: 1.0 });
     let mut cues = CueBank::default();
     cues.insert(id(GOOD), SoundGroup::of([id(GOOD)]));
     let mut app = App::new();
-    app.register_asset_source(bevy_asset::io::AssetSourceId::Default, sf_vfs::bevy::asset_source(vfs.clone()))
-        .add_plugins(SfAudioPlugin { bank, playback: true, vfs: Some(SharedVfs::new(vfs)) })
+    app.register_asset_source(bevy_asset::io::AssetSourceId::Default, ol_vfs::bevy::asset_source(vfs.clone()))
+        .add_plugins(OlAudioPlugin { bank, playback: true, vfs: Some(SharedVfs::new(vfs)) })
         .insert_resource(AudioCues(cues))
         .init_resource::<Started>()
         .add_plugins((bevy_app::TaskPoolPlugin::default(), TimePlugin, bevy_asset::AssetPlugin::default(), bevy_audio::AudioPlugin::default()))
@@ -258,7 +258,7 @@ fn long_life(card: Device) {
     let mut app = app(card);
     app.world_mut().resource_mut::<Music>().0.set_playlist("camp", vec!["music/day.mp3".into(), "music/broken.mp3".into()]);
     app.world_mut().resource_mut::<Music>().0.set_playlist("cave", vec!["music/night.mp3".into(), "music/gone.mp3".into()]);
-    let hit = sf_audio::ImpactCues::impact(0.0, id("stone")).with_slide(id("rain"));
+    let hit = ol_audio::ImpactCues::impact(0.0, id("stone")).with_slide(id("rain"));
     app.world_mut().resource_mut::<ContactAudio>().0.map.insert(Some(1), None, hit);
     let mut levels = Levels::default()
         .name::<Voice>()

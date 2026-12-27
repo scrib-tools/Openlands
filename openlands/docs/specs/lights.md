@@ -1,11 +1,11 @@
 # Local lights: culling, budget, cost (ROADMAP 1.4, lights first)
 
 Status: **researched and measured (lights1, 2026-10-20): no light budget needed now**; the cost was the lamp shadow. Shadows of local lights
-are in [shadows.md](shadows.md); calibration (lumens per radius², range scale, exposure) in bevyrrowind
+are in [shadows.md](shadows.md); calibration (lumens per radius², range scale, exposure) in scrib
 `mw_assets::lights::LightCalibration` and [sky-lighting.md](sky-lighting.md).
 
 Problem: the Balmora walk spawns **~290 point lights** (Balmora standing: 210), every light of the near ring, each
-with `range = 4 × record radius`. The feature ladder (bevyrrowind perf.md) puts them at **+2.0 ms frame, +2.0 ms
+with `range = 4 × record radius`. The feature ladder (scrib perf.md) puts them at **+2.0 ms frame, +2.0 ms
 render thread, +1.7 ms GPU** at 1440p. Target: High 1440p ≤ 11 ms, and the CPU frame must fit too.
 
 <!-- agent-summary -->
@@ -67,11 +67,11 @@ None found for light budgeting, light LOD or light culling on Bevy 0.20 (web sea
   clusters only"), with caps on lights visible per frame (Unity URP Forward+, HDRP "max punctual lights on
   screen") and a separate, much smaller cap on shadow-casting lights (HDRP max shadows on screen; shadows.md).
 - **Far lights are sprites:** past the light's draw distance, glow cards/emissive (we have this: far-field light
-  sprites, `sf_lod_bevy::FarLightsNight`); UE plugins swap far lights for decals.
+  sprites, `ol_lod_bevy::FarLightsNight`); UE plugins swap far lights for decals.
 - **Flicker is intensity only** (no re-culling, no re-selection); a flickering light should not cost more on the
   CPU than a steady one.
 
-## Measured (lights1, 2026-10-20; bevyrrowind perf.md "Lights")
+## Measured (lights1, 2026-10-20; scrib perf.md "Lights")
 
 - **Unshadowed lights are cheap now:** ~290 lights on the walk cost nothing measurable on the frame; standing in
   Balmora (210 lights, GPU bound) they cost ~0.5 ms GPU (`--off lights` vs `--point-shadows 0`). GPU clustering
@@ -95,7 +95,7 @@ None found for light budgeting, light LOD or light culling on Bevy 0.20 (web sea
 
 **Reach follows shadow state (2026-11-05, ROADMAP "Light rules" L-A).** A lamp without a shadow map lit ~4x its
 radius straight through walls (only 8 of ~26 Census-office lamps hold a map) and swamped the probe GI. Now a
-`BudgetedShadow` light with `sf_sky_bevy::ShadowReach { unshadowed, shadowed }` gets
+`BudgetedShadow` light with `ol_sky_bevy::ShadowReach { unshadowed, shadowed }` gets
 `PointLight::range = lerp(unshadowed, shadowed, fade)`, written by the budget each frame with the same fade it
 gives `PointLightShadowFade` (time fade `fade_time` and distance band), so nothing pops; ranking scores the
 `shadowed` reach, so a light's own state never feeds its importance. Lights without `ShadowReach` keep their

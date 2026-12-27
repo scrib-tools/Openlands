@@ -2,12 +2,12 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use bevy::time::TimeUpdateStrategy;
-use sf_controller::MoverParams;
-use sf_effects_bevy::{EffectTableRes, Effects, SfEffectsPlugin};
-use sf_level::{Level, Object, Shape};
-use sf_stats_bevy::sf_stats::{Inputs, Settle, Sheet, StatDef, StatKind, StatOwner, StatTable, TestModel};
-use sf_stats_bevy::{SfStatsPlugin, StatRules, StatTableRes, Stats};
-use sf_tunables_bevy::TunablesPlugin;
+use ol_controller::MoverParams;
+use ol_effects_bevy::{EffectTableRes, Effects, OlEffectsPlugin};
+use ol_level::{Level, Object, Shape};
+use ol_stats_bevy::ol_stats::{Inputs, Settle, Sheet, StatDef, StatKind, StatOwner, StatTable, TestModel};
+use ol_stats_bevy::{OlStatsPlugin, StatRules, StatTableRes, Stats};
+use ol_tunables_bevy::TunablesPlugin;
 
 use super::*;
 
@@ -98,7 +98,7 @@ fn text(app: &mut App) -> String {
 fn the_lab_key_toggles_water_walking() {
     let frame = Duration::from_secs_f64(1.0 / 60.0);
     let mut app = App::new();
-    app.add_plugins((MinimalPlugins, TunablesPlugin, SfStatsPlugin, SfEffectsPlugin))
+    app.add_plugins((MinimalPlugins, TunablesPlugin, OlStatsPlugin, OlEffectsPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(frame))
         .insert_resource(Time::<Fixed>::from_duration(frame))
         .init_resource::<ButtonInput<KeyCode>>()

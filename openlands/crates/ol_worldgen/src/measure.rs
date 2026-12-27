@@ -110,7 +110,7 @@ pub fn declared_walk() -> Vec<Declared> {
         unit: "deg",
         min: 20.0,
         max: 80.0,
-        source: "Reference(sf_controller MoverParams::max_slope_deg default 46)".into(),
+        source: "Reference(ol_controller MoverParams::max_slope_deg default 46)".into(),
         help: "steepest slope a character walks up; steeper land counts as unwalkable",
     }]
 }

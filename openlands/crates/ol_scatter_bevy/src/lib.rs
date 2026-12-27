@@ -28,8 +28,8 @@ use bevy_app::{App, Plugin, PostUpdate, PreStartup, Update};
 use bevy_pbr::gpu_instance_batch::GpuInstanceBatchPlugin;
 use bevy_ecs::schedule::IntoScheduleConfigs;
 use bevy_transform::TransformSystems;
-use sf_bigworld_bevy::upload::{self, SlotUploads};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_bigworld_bevy::upload::{self, SlotUploads};
+use ol_tunables_bevy::TunablesAppExt;
 
 /// Registers the `scatter.show.*`, `scatter.density` and `scatter.draw.*` tunables and applies their live changes.
 pub struct ScatterPlugin;

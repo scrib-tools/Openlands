@@ -3,7 +3,7 @@ mod node;
 mod prepare;
 
 use crate::{
-    scene::prepare_raytracing_scene_resources, // superfargoth patch (own, BG-230): `RaytracingSceneBindings` unused
+    scene::prepare_raytracing_scene_resources, // openlands patch (own, BG-230): `RaytracingSceneBindings` unused
     SolariPlugins,
 };
 use bevy_app::{App, Plugin, PostUpdate};
@@ -22,19 +22,19 @@ use bevy_ecs::{
     entity::Entity,
     query::Has,
     reflect::ReflectComponent,
-    prelude::{any_with_component, not, resource_exists}, // superfargoth patch (own, BG-230)
+    prelude::{any_with_component, not, resource_exists}, // openlands patch (own, BG-230)
     schedule::IntoScheduleConfigs,
     system::{Commands, Query},
 };
 use bevy_pbr::DefaultOpaqueRendererMethod;
 use bevy_reflect::{std_traits::ReflectDefault, Reflect};
 use bevy_render::{
-    renderer::RenderDevice, ExtractSchedule, Render, RenderApp, // superfargoth patch (own, BG-230): no `RenderStartup`
+    renderer::RenderDevice, ExtractSchedule, Render, RenderApp, // openlands patch (own, BG-230): no `RenderStartup`
     RenderSystems,
 };
 use bevy_shader::load_shader_library;
 use extract::extract_solari_lighting;
-use node::{init_solari_lighting_pipelines, solari_lighting, SolariLightingPipelines}; // superfargoth patch (own, BG-230)
+use node::{init_solari_lighting_pipelines, solari_lighting, SolariLightingPipelines}; // openlands patch (own, BG-230)
 use prepare::{
     prepare_solari_lighting_resources, setup_raytracing_scene_needs_previous_frame_data,
 };
@@ -80,7 +80,7 @@ impl Plugin for SolariLightingPlugin {
         app.add_systems(PostUpdate, manage_prepass_double_buffers);
 
         app.sub_app_mut(RenderApp)
-            // superfargoth patch (own, BG-230: lazy Solari pipelines): the lighting pipelines are
+            // openlands patch (own, BG-230: lazy Solari pipelines): the lighting pipelines are
             // queued the first frame a view has `SolariLighting`, not at render startup, so an app
             // that adds the plugin for a later switch to ray tracing compiles none of them while it
             // rasterises (they cost seconds each on a cold driver cache). `solari_lighting` already
@@ -92,7 +92,7 @@ impl Plugin for SolariLightingPlugin {
                     .run_if(any_with_component::<SolariLighting>)
                     .in_set(RenderSystems::PrepareResources),
             )
-            // end superfargoth patch (own, BG-230)
+            // end openlands patch (own, BG-230)
             .add_systems(ExtractSchedule, extract_solari_lighting)
             .add_systems(
                 Render,

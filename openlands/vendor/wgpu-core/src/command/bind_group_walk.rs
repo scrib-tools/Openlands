@@ -1,4 +1,4 @@
-//! superfargoth patch (own: bind group walk once), superfargoth `vendor/README.md` and
+//! openlands patch (own: bind group walk once), openlands `vendor/README.md` and
 //! `docs/research/wgpu-pass-rewalk-2026-11-17.md`.
 //!
 //! A render pass walks every texture of a bind group each time the group is set

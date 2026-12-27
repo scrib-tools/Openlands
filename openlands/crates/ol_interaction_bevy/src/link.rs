@@ -20,11 +20,11 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use bevy_app::{App, FixedUpdate, Update};
 use bevy_ecs::prelude::*;
-use sf_interaction::{Link, PendingLink, PendingLinks, TagId, Tick};
-use sf_records::RecordId;
-use sf_script_bevy::ScriptPlacements;
-use sf_script_bevy::sf_script::Handle;
-use sf_world::PlacementId;
+use ol_interaction::{Link, PendingLink, PendingLinks, TagId, Tick};
+use ol_records::RecordId;
+use ol_script_bevy::ScriptPlacements;
+use ol_script_bevy::ol_script::Handle;
+use ol_world::PlacementId;
 use smallvec::SmallVec;
 
 use crate::outcome::{UsesTaken, offered};

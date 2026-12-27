@@ -5,8 +5,8 @@ use std::collections::HashMap;
 
 use glam::{Mat3, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_character::{HumanoidBone, Side};
-use sf_model::SkinVertex;
+use ol_character::{HumanoidBone, Side};
+use ol_model::SkinVertex;
 
 use super::bind::points;
 use super::{FitError, Garment, Paint};

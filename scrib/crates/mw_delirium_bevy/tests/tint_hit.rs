@@ -1,6 +1,6 @@
-//! Reachability over the real path (`bevyrrowind/docs/specs/delirium-reactions.md` D3): a landed blow with the rules'
+//! Reachability over the real path (`scrib/docs/specs/delirium-reactions.md` D3): a landed blow with the rules'
 //! push on a fighter's body becomes one `Stagger` through combat's trigger (`mw_player_bevy::hit_tint`), the framework's seam
-//! (`sf_anim_bevy::tint`) and this crate's provider on the real `base_anim.nif` skeleton: the body is marked capable,
+//! (`ol_anim_bevy::tint`) and this crate's provider on the real `base_anim.nif` skeleton: the body is marked capable,
 //! the pool builds off the frame, the tint takes a pooled agent (none built at the start), the partial ragdoll steps
 //! (`Ready`), its parts are shown as the body's physics pose (the upper body gives along the blow, legs and pelvis on
 //! the clip), the envelope ends and the body is the clip again. At scale 0 nothing is asked (the A/B arm). A push past
@@ -22,23 +22,23 @@ use mw_delirium_bevy::DeliriumPlugin;
 use mw_delirium_bevy::tint::{LiveTints, TintPool};
 use mw_install::MorrowindInstall;
 use mw_player_bevy::combat::CombatTuning;
-use sf_action::TagId;
-use sf_action_bevy::ActionBody;
-use sf_anim::{Clip, ClipRules, CookSettings, Skeleton, SourceClip, cook_clip};
-use sf_anim_bevy::tint::{ActiveTint, TintCapable, TintEnded, TintFeedback, TintRequested, TintTarget};
-use sf_anim_bevy::{AnimAsset, AnimLod, AnimTier, Animator, PhysicsPose, SfAnimPlugin};
-use sf_anim_graph::{CompileSource, compile_str};
-use sf_bake::ProductKey;
-use sf_character::OutfitKey;
-use sf_character_bevy::{CharacterBody, OutfitCacheKey, SmoothBodies};
-use sf_combat::{Dealt, GuardResult, Side, Tier};
-use sf_combat_bevy::HitLanded;
-use sf_controller::{Locomotion, MoverParams};
-use sf_coords::WorldPos;
-use sf_tunables_bevy::{SetBy, Tunables, TunablesPlugin};
-use sf_vfs::{Vfs, VfsPath};
-use sf_world::WorldspaceId;
-use sf_world_bevy::{WorldspaceRoot, to_grid};
+use ol_action::TagId;
+use ol_action_bevy::ActionBody;
+use ol_anim::{Clip, ClipRules, CookSettings, Skeleton, SourceClip, cook_clip};
+use ol_anim_bevy::tint::{ActiveTint, TintCapable, TintEnded, TintFeedback, TintRequested, TintTarget};
+use ol_anim_bevy::{AnimAsset, AnimLod, AnimTier, Animator, PhysicsPose, OlAnimPlugin};
+use ol_anim_graph::{CompileSource, compile_str};
+use ol_bake::ProductKey;
+use ol_character::OutfitKey;
+use ol_character_bevy::{CharacterBody, OutfitCacheKey, SmoothBodies};
+use ol_combat::{Dealt, GuardResult, Side, Tier};
+use ol_combat_bevy::HitLanded;
+use ol_controller::{Locomotion, MoverParams};
+use ol_coords::WorldPos;
+use ol_tunables_bevy::{SetBy, Tunables, TunablesPlugin};
+use ol_vfs::{Vfs, VfsPath};
+use ol_world::WorldspaceId;
+use ol_world_bevy::{WorldspaceRoot, to_grid};
 
 const SKELETON: &str = "meshes/base_anim.nif";
 
@@ -48,7 +48,7 @@ impl CompileSource for Idle {
     fn clip(&mut self, reference: &str) -> Result<(ProductKey, Clip), String> {
         Ok((ProductKey::new("anim.cook", reference), self.0.clone()))
     }
-    fn subgraph(&mut self, _: &str) -> Result<sf_anim_graph::asset::GraphAsset, String> {
+    fn subgraph(&mut self, _: &str) -> Result<ol_anim_graph::asset::GraphAsset, String> {
         Err("none".into())
     }
 }
@@ -90,7 +90,7 @@ struct Scene {
 /// tint seam, the provider and combat's trigger.
 fn scene(asset: &Arc<AnimAsset>) -> Scene {
     let mut app = App::new();
-    app.add_plugins((TaskPoolPlugin::default(), TimePlugin, TransformPlugin, TunablesPlugin, SfAnimPlugin, DeliriumPlugin::default()))
+    app.add_plugins((TaskPoolPlugin::default(), TimePlugin, TransformPlugin, TunablesPlugin, OlAnimPlugin, DeliriumPlugin::default()))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f32(1.0 / 60.0)))
         .insert_resource(Time::<Fixed>::from_hz(60.0))
         .init_resource::<CombatTuning>()
@@ -122,7 +122,7 @@ fn scene(asset: &Arc<AnimAsset>) -> Scene {
     let attacker = world.spawn(ActionBody::new(Locomotion::new(from, 0.5), MoverParams::default(), WorldPos::ORIGIN)).id();
     // The game's base mod applies a blow's push whole (`mw_mods` `records/tunables.ron`: `anim.tint.stagger.impulse_gain`
     // 1 over the framework's 0.5; delirium-reactions.md D3).
-    let gain = app.world().resource::<Tunables>().id_of(&sf_anim::tint::KIND_DEFS[0].impulse_gain).expect("registered");
+    let gain = app.world().resource::<Tunables>().id_of(&ol_anim::tint::KIND_DEFS[0].impulse_gain).expect("registered");
     app.world_mut().resource_mut::<Tunables>().write(gain, 1.0, SetBy::Mod).expect("the base mod's value");
     Scene { app, root, body, attacker, at }
 }
@@ -200,7 +200,7 @@ fn a_large_hit_staggers_a_fighter_through_the_real_provider() {
     assert!(peak_weight > 0.5, "shown at the envelope's weight (0.8 x intensity 1): {peak_weight}");
     assert!(peak_give > 1.0, "the upper body gives along the blow: {peak_give} deg");
     assert!(w.get::<ActiveTint>(s.body).is_none() && w.get::<PhysicsPose>(s.body).is_none(), "ended: the body is the clip again");
-    assert_eq!(log.ended.iter().map(|e| (e.root, e.why)).collect::<Vec<_>>(), vec![(s.body, sf_anim::tint::TintEnd::Time)]);
+    assert_eq!(log.ended.iter().map(|e| (e.root, e.why)).collect::<Vec<_>>(), vec![(s.body, ol_anim::tint::TintEnd::Time)]);
 
     // Scale 0 (the A/B arm): the same hit asks for nothing.
     s.app.world_mut().resource_mut::<CombatTuning>().tint.scale = 0.0;
@@ -232,7 +232,7 @@ fn a_hard_hit_never_takes_a_fighter_over() {
     let mut held = None;
     for i in 0..60 {
         s.app.update();
-        if s.app.world().get::<sf_action_bevy::PhysicsHeld>(s.root).is_some() {
+        if s.app.world().get::<ol_action_bevy::PhysicsHeld>(s.root).is_some() {
             held = Some(i);
             break;
         }
@@ -290,11 +290,11 @@ struct Handed(Vec<mw_delirium::HandBack>);
 /// The step of the D4 tests as fixed boxes in the active physics world: the upper level (top at y 0) for z > 4.7, the
 /// lower one (top at -0.5) for z < 4.7; the fighter at z 5 faces the attacker at z 6, a blow pushes it along -Z.
 fn step_world(s: &mut Scene) {
-    use sf_physics_bevy::Physics;
-    use sf_physics_bevy::sf_physics::{BodyDesc, Layer, ShapeRef};
+    use ol_physics_bevy::Physics;
+    use ol_physics_bevy::ol_physics::{BodyDesc, Layer, ShapeRef};
     let ws = WorldspaceId::new("test");
     let mut physics = Physics::default();
-    let block = |centre: Vec3, half: Vec3| BodyDesc::fixed(sf_coords::WorldTransform::from_pos(WorldPos::ORIGIN.offset(centre)), ShapeRef::Box(half), Layer::STATIC);
+    let block = |centre: Vec3, half: Vec3| BodyDesc::fixed(ol_coords::WorldTransform::from_pos(WorldPos::ORIGIN.offset(centre)), ShapeRef::Box(half), Layer::STATIC);
     physics.insert(&ws, &block(Vec3::new(10.0, -0.5, 9.7), Vec3::new(5.0, 0.5, 5.0)));
     physics.insert(&ws, &block(Vec3::new(10.0, -1.0, -0.3), Vec3::new(5.0, 0.5, 5.0)));
     physics.worlds.set_active(Some(ws));

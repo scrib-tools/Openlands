@@ -14,11 +14,11 @@ use bevy_mesh::{Mesh, Mesh3d};
 use bevy_pbr::{MeshMaterial3d, StandardMaterial};
 use bevy_time::{Fixed, Time};
 use bevy_transform::components::Transform;
-use sf_coords::WorldPos;
-use sf_wildlife::kinds::Kind;
-use sf_wildlife::mind::Act;
-use sf_world_bevy::big_space::prelude::CellCoord;
-use sf_world_bevy::{WorldspaceEntry, to_grid};
+use ol_coords::WorldPos;
+use ol_wildlife::kinds::Kind;
+use ol_wildlife::mind::Act;
+use ol_world_bevy::big_space::prelude::CellCoord;
+use ol_world_bevy::{WorldspaceEntry, to_grid};
 
 use crate::{Herds, Stood, WildlifeSettings};
 

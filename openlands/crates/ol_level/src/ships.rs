@@ -2,7 +2,7 @@
 
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
-use sf_ship::{Controls, ShipDef};
+use ol_ship::{Controls, ShipDef};
 
 /// One ship.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

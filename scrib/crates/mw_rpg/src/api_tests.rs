@@ -3,12 +3,12 @@
 use std::collections::HashMap;
 
 use mw_ui::message::MessageArg;
-use sf_records::RecordId;
-use sf_rpg::{
+use ol_records::RecordId;
+use ol_rpg::{
     ActorKey, Attrs, CharacterRpg, Choice, ConversationCtx, PlayerId, RpgCommand, StageFlags,
     WorldRpg,
 };
-use sf_stats::StatOp;
+use ol_stats::StatOp;
 
 use crate::api::{
     GameOp, GameRun, GameView, MwWorld, ScriptVar, Target, add_count, disposition, journal_stage,

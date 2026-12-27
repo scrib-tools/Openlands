@@ -7,13 +7,13 @@ use std::time::Instant;
 use bevy::time::{Fixed, Time};
 use bevy_app::FixedUpdate;
 use glam::Vec3;
-use sf_ai::{CpuTier, PerceptTarget, Pin, Tier, TierCaps};
-use sf_controller_bevy::Dormant;
-use sf_ids::{ActorKey, PlayerKey};
+use ol_ai::{CpuTier, PerceptTarget, Pin, Tier, TierCaps};
+use ol_controller_bevy::Dormant;
+use ol_ids::{ActorKey, PlayerKey};
 
 use super::*;
 use bevy::MinimalPlugins;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use crate::alloc::{CPU_TIER, CPU_TIER_CHOICES, CpuHost, auto_cpu_tier, cpu_tier_from_name};
 use crate::sight_tests::{mover, wpos};
@@ -75,7 +75,7 @@ const SMALL: TierCaps = TierCaps { full: 3, reduced: 4 };
 #[test]
 fn defaults_match_the_core() {
     let s = AiAllocSettings::default();
-    assert_eq!(s.config, sf_ai::AllocConfig::default());
+    assert_eq!(s.config, ol_ai::AllocConfig::default());
     assert_eq!(CPU_TIER_CHOICES[0], "auto");
     assert_eq!(cpu_tier_from_name("auto"), None);
     for (i, t) in CpuTier::ALL.into_iter().enumerate() {

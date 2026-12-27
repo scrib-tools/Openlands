@@ -1,4 +1,4 @@
-// The AI side of the village (levels/village.ron; bevyrrowind/docs/specs/test-levels.md "Village"; parsed by mw_ai::lab, fed by
+// The AI side of the village (levels/village.ron; scrib/docs/specs/test-levels.md "Village"; parsed by mw_ai::lab, fed by
 // mw_exterior_bevy::level::ai_lab): who keeps which hours, the places, and the kit's hours and day speeds. One more person, place
 // or hour is a line here (and in the level or the kit).
 (

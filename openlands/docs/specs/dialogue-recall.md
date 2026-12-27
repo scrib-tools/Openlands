@@ -8,7 +8,7 @@ Related: [ai-memory.md](ai-memory.md) (facts, `Known`, gossip, bands; its "Dialo
 [dialogue-checks.md](dialogue-checks.md) (options, checks, effects), [dialogue-exchanges.md](dialogue-exchanges.md) (gossip
 exchanges, `event.fact`, heard memory), [quests.md](quests.md) "Quest facts".
 
-> **Agent summary.** What an NPC knows about the player comes to dialogue through one seam, `RecallSource` (sf_ai's
+> **Agent summary.** What an NPC knows about the player comes to dialogue through one seam, `RecallSource` (ol_ai's
 > memory implements it, DQ-49a), as `KnownView`s: fact ref, kind, hops, confidence, age, value, teller, place. Recall is
 > ordinary rules on `talk.recall.<kind>` (greeting) and `bark.recall.<kind>` (first sight), queried once per candidate
 > fact with `event.fact` set; `speaker.knows.<kind>.<detail>` reads that fact. A rule's `once` may be **per fact**, so each
@@ -16,7 +16,7 @@ exchanges, `event.fact`, heard memory), [quests.md](quests.md) "Quest facts".
 > `hops >= 1` (the builder adds the criterion: an NPC never claims to have seen what it heard). Line text may use `{place}`,
 > `{when}`, `{teller}`, `{value}`, expanded from the picked fact. Greeting order: quest greeting > recall > generic, one
 > recall per meeting (`dialogue.recall.gap_s` per speaker and player). Band variants are data (`player.rep.here`).
-> `Tell` (boast a true deed) and `Silence` (one holder drops one fact) are dialogue effects applied by sf_ai.
+> `Tell` (boast a true deed) and `Silence` (one holder drops one fact) are dialogue effects applied by ol_ai.
 
 ## Goal (what the player sees)
 
@@ -30,31 +30,31 @@ picked line), recall in Classic (Morrowind has fame only, MA13).
 ## Today (verified in code 2026-12-01)
 
 - **Keys:** `speaker.knows.theft.hops` parses as `FactSpec::Speaker(FactPath { head: knows, arg: "theft", tail: hops })`
-  (`sf_rpg/src/rules/facts.rs:429` `path`), so every detail key below is already a valid key; the host's `Facts` answers
+  (`ol_rpg/src/rules/facts.rs:429` `path`), so every detail key below is already a valid key; the host's `Facts` answers
   them. Event keys `event.fact` (14), `event.teller` (15), `event.hops` (16) are pre-interned (`facts.rs:288-292`, DQ-45a).
 - **Once** is per rule: `RuleDef.once: Option<MemScopeKind>` (`rules/rule.rs:246`, data field at `:346`);
   `DialogueMemory::fire` inserts `(scope key, rule.id)` (`rules/memory.rs:185`); `MemoryView::once_spent(rule, scope)`
   (`rules/mod.rs:47`, checked at `:555`); `RuleFired { rule, ctx, tick }` (`memory.rs:93`) carries no event value and is
   built as a struct literal at 6 sites plus tests (`barks/mod.rs:514`, `exchange.rs:566`, `replies.rs:340,372`, `walk.rs:405`,
   `mw_rpg_bevy/src/dialogue/checks.rs:170`, tests). Saved as `DialogueMemorySave.once: Vec<(MemScopeKey, RecordId)>`
-  (`sf/dialogue` v1); `RecordId` is any string folded to lowercase (`sf_records/src/id.rs:14`).
-- **Players have actor keys:** `ActorKey::player(PlayerKey)` (`sf_ids/src/lib.rs:54`); `DialogueMemory::player_key(PlayerId)`
+  (`sf/dialogue` v1); `RecordId` is any string folded to lowercase (`ol_records/src/id.rs:14`).
+- **Players have actor keys:** `ActorKey::player(PlayerKey)` (`ol_ids/src/lib.rs:54`); `DialogueMemory::player_key(PlayerId)`
   (`memory.rs:164`) maps the session id to the persistent key. Memory facts expire (`MemFact.expires`, `memory.rs:66`);
   code-written facts exist beside rule writes (`record_heard`, `memory.rs:271`).
 - **Bark budget:** `TickBudget { max_queries, deadline }` (`barks/mod.rs:128`, `barks.max_queries_per_tick` 8,
   `barks.tick_budget_ms` 0.2); a cue over budget waits a tick.
-- **Dependencies:** `sf_ai` already depends on `sf_rpg` (its `Cargo.toml`), so the trait lives in `sf_rpg` and the impl in
-  `sf_ai` with no new edge.
+- **Dependencies:** `ol_ai` already depends on `ol_rpg` (its `Cargo.toml`), so the trait lives in `ol_rpg` and the impl in
+  `ol_ai` with no new edge.
 - **Text:** `DialogueRules::render(ctx, topic, response)` (`dialogue.rs:138`) is the adapter's; it sees no query facts.
   `BarkLine` (`barks/mod.rs:74`) carries no arguments. `DialogueSession::say` (`dialogue.rs:360`) shows a host-chosen line.
 - **Greetings:** Morrowind compiles `Greeting 0..9` to one `Concept::Greeting` with a unique priority per INFO (rpg-adapter
   "Rule compilation"); a `Journal` filter compiles to `quest.<id>.stage` (`mw_rpg/src/rules.rs:253`).
-- **sf_ai has no fact store on this branch** (no `Fact`, `Known`, `Memory` types: AI13 not built). `player.rep.*` reads
+- **ol_ai has no fact store on this branch** (no `Fact`, `Known`, `Memory` types: AI13 not built). `player.rep.*` reads
   `Missing` until AI44.
 
 ## Reuse check (CONTRIBUTING rule 0)
 
-- **Bevy 0.20:** nothing for dialogue or knowledge; the whole design is Bevy-free logic in `sf_rpg` with a trait seam.
+- **Bevy 0.20:** nothing for dialogue or knowledge; the whole design is Bevy-free logic in `ol_rpg` with a trait seam.
 - **Crates:** none model "who knows what about the player" for dialogue (ai-memory.md "Reuse check": gossip crates solve
   cluster membership). Template expansion is four fixed `{name}` tokens over a `&str`: a crate (`tinytemplate`,
   `handlebars`) would add parsing and escaping we do not need, so a 30-line scanner.
@@ -78,11 +78,11 @@ is a non-goal, not an audit gap.
 
 ## Design
 
-### The seam: `RecallSource` and `KnownView` (DQ-49a implements it in `sf_ai`)
+### The seam: `RecallSource` and `KnownView` (DQ-49a implements it in `ol_ai`)
 
 ```rust
-// sf_rpg::recall (Bevy-free). Illustrative.
-pub struct FactRef(pub u64);                 // the owner's fact id (sf_ai FactId); `event.fact` = FactValue::Int
+// ol_rpg::recall (Bevy-free). Illustrative.
+pub struct FactRef(pub u64);                 // the owner's fact id (ol_ai FactId); `event.fact` = FactValue::Int
 pub enum RecallVoice { Saw, Heard, Any }
 pub struct KnownView {                       // one holder's view of one fact about the player, data, replicated with a line
     pub fact: FactRef, pub kind: RecordId,   // `sf.ai.fact_kind` id
@@ -104,7 +104,7 @@ pub trait RecallSource {
 - **Player key, not session id (DQ-48-REV):** facts are about `Agent::Player(PlayerKey)` (ai-memory "Fact store") and
   survive rejoin; the host maps `QueryCtx.player` with `DialogueMemory::player_key` before calling the source.
 
-- **DQ-49a builds the impl** in a new `sf_ai` file over AI13's `Memory` (decay and retraction applied on read, as ai-memory
+- **DQ-49a builds the impl** in a new `ol_ai` file over AI13's `Memory` (decay and retraction applied on read, as ai-memory
   "Decay" says); until AI13 exists nothing implements it and every recall reads `Missing` (generic greetings). Correction
   of the roadmap row: this is not a `FactResolver` (that resolves adapter namespaces, `facts.rs:117`); `speaker.knows.*`
   is a framework key answered through the host's `Facts` with the helper below.
@@ -120,7 +120,7 @@ pub trait RecallSource {
 
 ### Recall concepts and the candidate loop
 
-- Concepts (`sf_rpg::rules::concepts`): `talk.recall.<kind>` (said as the greeting), `bark.recall.<kind>` (said on first
+- Concepts (`ol_rpg::rules::concepts`): `talk.recall.<kind>` (said as the greeting), `bark.recall.<kind>` (said on first
   sight). `<kind>` is the fact kind id. Rules on them are ordinary rules (criteria, priority, cooldown, effects).
 - **`recall::pick(concept_prefix, ctx, source, db, facts, mem, params) -> Option<RecallPick>`**: gets the speaker's
   candidates (`known_about`, at most `dialogue.recall.max_candidates`), and for each, in order, runs `Best` on
@@ -147,7 +147,7 @@ pub trait RecallSource {
   concept).
 - **Save:** the mark is a `RecordId` like any other (`DialogueMemorySave.once`), so `sf/dialogue` keeps shape and version:
   old saves hold plain rule ids, which mean `per: Rule` exactly as before. The `sf/dialogue` shape golden must stay
-  unchanged (DQ-49b runs `test -p sf_save_bevy`).
+  unchanged (DQ-49b runs `test -p ol_save_bevy`).
 
 ### Honest voice: saw vs heard (DQ-49b)
 
@@ -198,7 +198,7 @@ pub trait RecallSource {
 
 - New `DialogueEffect` variants (the game's exhaustive effect map gets its arms in the same slice, as DQ-45b did):
   - **`Tell { kind }`** (boast): the host takes the player's best live deed of `kind` (`deeds_of`); none: the effect is
-    refused (a new `TellRefused::NoSuchDeed` returned by the sf_ai command and logged by the host; nothing told: "telling an
+    refused (a new `TellRefused::NoSuchDeed` returned by the ol_ai command and logged by the host; nothing told: "telling an
     unheld fact is refused"). Otherwise the AI side adds to the **speaker** a `Known { fact, hops: 1, heard_from:
     Some(ActorKey::player(key)), confidence: dialogue.tell.confidence }` unless
     it already holds it at a higher confidence. Gated in content by an option whose `requires` test `player.did.<kind>`
@@ -207,7 +207,7 @@ pub trait RecallSource {
   - **`Silence { kind }`**: the speaker drops its own copy of the fact named by the query's `event.fact`, or its best fact
     of `kind` about the player; other holders keep theirs; the fact itself is not retracted (ai-memory "Retraction" stays
     the owning system's). Gated by a check (bribe, intimidate) in content.
-- Both are applied by sf_ai commands (`Memory::learn`, `Memory::forget_one`), so DQ-51 needs AI13 and AI43 on this branch:
+- Both are applied by ol_ai commands (`Memory::learn`, `Memory::forget_one`), so DQ-51 needs AI13 and AI43 on this branch:
   until then it is parked. No type change is asked of AI13: `heard_from: Option<ActorKey>` already names a player through
   `ActorKey::player` (DQ-48-REV); the next swap spreads a told fact like any other.
 
@@ -246,16 +246,16 @@ Prefix `dialogue.recall.` / `dialogue.tell.`; Net G (gameplay, host). Defaults b
 
 ## Tests (exact unless marked)
 
-- **DQ-49a** (`sf_ai`, fixture memory): witnessed -> `hops` 0, `conf` 255; second-hand -> `hops` 2 and `teller` set;
+- **DQ-49a** (`ol_ai`, fixture memory): witnessed -> `hops` 0, `conf` 255; second-hand -> `hops` 2 and `teller` set;
   retracted, or decayed below `ai.memory.forget_below` -> not listed, `speaker.knows.<kind>` `Missing`; `known_about` order =
   salience x confidence, then fact id.
-- **DQ-49b** (`sf_rpg/src/tests_recall.rs`, fake `RecallSource`; no `pick` yet, so direct `Best` queries with `event.fact`
+- **DQ-49b** (`ol_rpg/src/tests_recall.rs`, fake `RecallSource`; no `pick` yet, so direct `Best` queries with `event.fact`
   set): a `once_per: fact` rule queried twice for each of 3 facts fires once per fact (each second query `Empty`), and the
   marks are `<rule>@<fact hex>`; without `event.fact` it never matches; `once_per` absent keeps today's behaviour (one mark
   per rule); `knows_fact` reads the `event.fact` fact when its kind matches, else the best one, and each detail; a `saw` rule never wins for `hops` 2, a `heard` rule never for `hops` 0, so the text differs for hops 0 vs 2;
   `expand` fills `{place}`, `{when}`, `{teller}`, `{value}` and `someone()` for an unknown teller; `check_text` refuses
   `{bogus}`, an unclosed `{`, `{teller}` in a `saw` line; a recall rule without `voice` fails the load; the `sf/dialogue` shape
-  golden unchanged (`test -p sf_save_bevy`).
+  golden unchanged (`test -p ol_save_bevy`).
 - **DQ-50** (`tests_recall.rs`, fixture town of 3 speakers): a speaker with 3 facts mentions each exactly once over 5
   meetings past `gap_s` (the 4th and 5th fall to the generic greeting); Hated vs Admired pick different lines for the same
   fact; a quest greeting, and a greeting with effects or a `player.crime` criterion (the arrest shape), beat a recall;
@@ -263,7 +263,7 @@ Prefix `dialogue.recall.` / `dialogue.tell.`; Net G (gameplay, host). Defaults b
   recall again after it); `speaker.knows` `Missing` -> generic greeting with 0 recall queries; `max_candidates` bounds the
   queries; `recall.on = false` -> no recall query at all; `validate` reports a shareable kind without rules and passes it
   when listed silent.
-- **DQ-51** (`sf_rpg` + `sf_ai`, after AI43): telling a held deed adds it to the listener (`hops` 1, `dialogue.tell.confidence`)
+- **DQ-51** (`ol_rpg` + `ol_ai`, after AI43): telling a held deed adds it to the listener (`hops` 1, `dialogue.tell.confidence`)
   and the next swap spreads it; telling a deed the player never did is refused and changes nothing; silence drops exactly
   one holder's copy, others keep theirs, the fact is not retracted.
 - **DQ-53** (real install, after MA13): Classic greeting selection unchanged (DQ-24a equivalence); the showcase pack
@@ -279,11 +279,11 @@ Prefix `dialogue.recall.` / `dialogue.tell.`; Net G (gameplay, host). Defaults b
 
 | ID | Deliverable + test | Crates | Depends | Verify |
 |---|---|---|---|---|
-| DQ-49a | `impl RecallSource` over AI13 memory (new file), host `Facts` arm via `knows_fact` | `sf_ai` (new file), `sf_rpg` (`recall::knows_fact`) | AI13 | `test -p sf_ai -p sf_rpg` |
-| DQ-49b | `sf_rpg::recall` types, `knows_fact` (fake source), `once_per`, `Pick.fact` + `RuleFired.fact`, `voice` + implied criterion, `expand`, `check_text`, `RecallNames`. Tests DQ-49b | `sf_rpg`, one line of `mw_rpg_bevy/src/dialogue/checks.rs` (`RuleFired` literal) (+ `sf_save_bevy` golden check) | DQ-23b | `test -p sf_rpg -p sf_save_bevy`; clippy `sf_rpg` dependents |
-| DQ-50 | `recall::pick`, meeting cap (`mark_recall`, `recall_live`), `RuleDb::yields_to_recall`, `recall::greeting`, `open_recall`, `BarkLine.recall` + bark-host recall try in `TickBudget`, `recall.on`, `validate`. Tests DQ-50 | `sf_rpg` | DQ-49b, DQ-25a | `test -p sf_rpg -p sf_save_bevy`; clippy dependents |
-| DQ-51 | `Tell`/`Silence` effects + game arms + sf_ai commands | `sf_rpg`, `sf_ai`, `mw_rpg_bevy` (arms) | DQ-41c, AI13, AI43 | parked until AI43 |
-| DQ-52 | Journal "What they say" | `sf_rpg_ui`, `sf_ui_screens` | DQ-49a, AI44, DQ-45b | parked until AI44 |
+| DQ-49a | `impl RecallSource` over AI13 memory (new file), host `Facts` arm via `knows_fact` | `ol_ai` (new file), `ol_rpg` (`recall::knows_fact`) | AI13 | `test -p ol_ai -p ol_rpg` |
+| DQ-49b | `ol_rpg::recall` types, `knows_fact` (fake source), `once_per`, `Pick.fact` + `RuleFired.fact`, `voice` + implied criterion, `expand`, `check_text`, `RecallNames`. Tests DQ-49b | `ol_rpg`, one line of `mw_rpg_bevy/src/dialogue/checks.rs` (`RuleFired` literal) (+ `ol_save_bevy` golden check) | DQ-23b | `test -p ol_rpg -p ol_save_bevy`; clippy `ol_rpg` dependents |
+| DQ-50 | `recall::pick`, meeting cap (`mark_recall`, `recall_live`), `RuleDb::yields_to_recall`, `recall::greeting`, `open_recall`, `BarkLine.recall` + bark-host recall try in `TickBudget`, `recall.on`, `validate`. Tests DQ-50 | `ol_rpg` | DQ-49b, DQ-25a | `test -p ol_rpg -p ol_save_bevy`; clippy dependents |
+| DQ-51 | `Tell`/`Silence` effects + game arms + ol_ai commands | `ol_rpg`, `ol_ai`, `mw_rpg_bevy` (arms) | DQ-41c, AI13, AI43 | parked until AI43 |
+| DQ-52 | Journal "What they say" | `ol_rpg_ui`, `ol_ui_screens` | DQ-49a, AI44, DQ-45b | parked until AI44 |
 | DQ-53 | Morrowind deeds, showcase recall lines, DJ-17 | `mw_ai`, `mw_rpg` | DQ-50, MA13 | parked until MA13 |
 
 DQ-49b and DQ-50 build against the trait with a fake source, so they do not wait for AI13 (roadmap order adjusted: DQ-49a is
@@ -291,10 +291,10 @@ the AI-backed impl and may land last).
 
 ## As built
 
-- **DQ-48-REV (2026-12-01, docs):** checked against `sf_rpg` and `sf_ids` code: `PlayerKey` source, no AI13 type ask
+- **DQ-48-REV (2026-12-01, docs):** checked against `ol_rpg` and `ol_ids` code: `PlayerKey` source, no AI13 type ask
   (`ActorKey::player`), `once_per` sibling field, `Pick.fact`/`RuleFired.fact` sites, `mark_recall`/`recall_live`, recall
   inside the bark `TickBudget`, plain-greeting rule (`yields_to_recall`) so arrest greetings are never replaced.
-- **DQ-49b (2026-12-01):** `sf_rpg/src/recall.rs` (types, `knows_fact`, `KnowsKey`, `expand`, `check_text`, `RecallNames`),
+- **DQ-49b (2026-12-01):** `ol_rpg/src/recall.rs` (types, `knows_fact`, `KnowsKey`, `expand`, `check_text`, `RecallNames`),
   `RuleDef/Rule.once_per` + `voice`, `Rule::once_mark`, `Pick.fact` -> `RuleFired.fact`; tests `tests_recall.rs`. Deviations:
   `Facts::get` never sees the query's events, so `RuleDb::read` routes `speaker.knows.*` to a new default method
   `Facts::knows(ctx, &KnowsKey, event fact)`; `MemoryView::once_spent` keeps its signature (eval passes the composed mark);

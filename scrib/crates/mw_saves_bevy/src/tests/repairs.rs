@@ -2,7 +2,7 @@
 
 use mw_rpg_bevy::effects::test_records;
 use mw_rpg_bevy::self_repair::{self, RepairEvent, RepairOpen, RepairRequest, RepairSession};
-use sf_rpg::{AttrValue, Attrs};
+use ol_rpg::{AttrValue, Attrs};
 use tes3::esp::{RepairItem, Weapon, WeaponType};
 
 use super::*;
@@ -31,7 +31,7 @@ fn a_half_used_hammer_comes_back_half_used() {
     }
     let start = |root: PathBuf| {
         let mut app = drop_app(root, &db);
-        if !app.world().contains_resource::<sf_stats_bevy::StatTableRes>() {
+        if !app.world().contains_resource::<ol_stats_bevy::StatTableRes>() {
             mw_rpg_bevy::stats::add(&mut app, Some(db.clone()));
         }
         self_repair::add(&mut app);

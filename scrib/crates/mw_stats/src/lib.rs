@@ -1,4 +1,4 @@
-//! Morrowind's character stats on `sf_stats` (`docs/specs/stats-adapter.md`): the stat table
+//! Morrowind's character stats on `ol_stats` (`docs/specs/stats-adapter.md`): the stat table
 //! from the format's attributes and the SKIL records ([`MwTable`]), the GMST snapshot
 //! ([`MwGmst`]), sheet init for NPCs (record or autocalc), creatures and chargen ([`npc_ops`],
 //! [`creature_ops`], [`chargen_ops`], [`new_sheet`]), the first rule set ([`openmw_rules`]:

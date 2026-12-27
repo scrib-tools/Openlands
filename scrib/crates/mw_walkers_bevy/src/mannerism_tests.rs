@@ -8,24 +8,24 @@ use bevy_ecs::prelude::*;
 use bevy_math::{Quat, Vec3};
 use mw_game_core::player::PlayerBody;
 use mw_interaction::{LightFacts, light_interactable};
-use sf_action_bevy::ActionBody;
-use sf_ai::{ActorKey, AwarenessBand};
-use sf_ai::alloc::Pin;
-use sf_ai_bevy::{AiActor, AiAwareness, AiLogicalBody, AiPerceptClock, AiPerceptionSettings, AiPin};
-use sf_anim_bevy::Animator;
-use sf_character::{Hand, HeldItem, HeldLight, Mount, Readiness};
-use sf_character_bevy::{CharacterReadiness, HeldProp, HeldProps};
-use sf_controller::{Locomotion, MoverParams};
-use sf_controller_bevy::{Dormant, Held, Mover};
-use sf_coords::WorldPos;
-use sf_interaction_bevy::sf_interaction::Frame;
-use sf_interaction_bevy::{IndexChange, ObjectUseData};
-use sf_interaction_bevy::sf_interaction::data::Vocabulary;
-use sf_interaction_bevy::sf_interaction::mannerism::MannerismTable;
-use sf_interaction_bevy::sf_interaction::performer::{Ask, Channel, Channels, Strength};
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_world::PlacementId;
+use ol_action_bevy::ActionBody;
+use ol_ai::{ActorKey, AwarenessBand};
+use ol_ai::alloc::Pin;
+use ol_ai_bevy::{AiActor, AiAwareness, AiLogicalBody, AiPerceptClock, AiPerceptionSettings, AiPin};
+use ol_anim_bevy::Animator;
+use ol_character::{Hand, HeldItem, HeldLight, Mount, Readiness};
+use ol_character_bevy::{CharacterReadiness, HeldProp, HeldProps};
+use ol_controller::{Locomotion, MoverParams};
+use ol_controller_bevy::{Dormant, Held, Mover};
+use ol_coords::WorldPos;
+use ol_interaction_bevy::ol_interaction::Frame;
+use ol_interaction_bevy::{IndexChange, ObjectUseData};
+use ol_interaction_bevy::ol_interaction::data::Vocabulary;
+use ol_interaction_bevy::ol_interaction::mannerism::MannerismTable;
+use ol_interaction_bevy::ol_interaction::performer::{Ask, Channel, Channels, Strength};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_world::PlacementId;
 
 use super::activity_tests::{NPC, demote, mortal, promote, room, slay, spawn_npc};
 use super::drive_tests::{app_with, home, nav_ws, spawn_wanderer};
@@ -33,16 +33,16 @@ use super::performer_tests::meet;
 use super::search_tests::raise;
 use super::slot_use_tests::{asset, chair, chairs_app};
 use crate::ambient::AmbientShelters;
-use sf_people_bevy::in_view::{AiViewer, View};
+use ol_people_bevy::in_view::{AiViewer, View};
 use crate::mannerism::{Falling, MannerismRun, Mannerisms};
-use sf_people_bevy::performer::{Part, WalkerBody, displace};
+use ol_people_bevy::performer::{Part, WalkerBody, displace};
 
 const HZ: usize = 60;
 static SHIPPED: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| mw_base::GAME.text("records/mannerisms.ron"));
 
 fn db(text: &str) -> RecordDb {
     let mut db = RecordDb::new();
-    sf_interaction_bevy::sf_interaction::data::register_kinds(&mut db).unwrap();
+    ol_interaction_bevy::ol_interaction::data::register_kinds(&mut db).unwrap();
     let source = db.add_source("test", &[]);
     let out = apply_record_file(&mut db, source, text, RecordFormat::Ron).unwrap();
     assert!(out.errors.is_empty(), "{:?}", out.errors);
@@ -105,7 +105,7 @@ pub(super) fn replaced(app: &App, e: Entity) -> bool {
 /// A torch in the off hand, put away while a weapon is drawn.
 pub(super) fn give_torch(app: &mut App, e: Entity) {
     let light = HeldLight { attach_node: None, color: Vec3::ONE, radius: 3.0 };
-    let model = sf_vfs::VfsPath::new("meshes/l/torch.nif").unwrap();
+    let model = ol_vfs::VfsPath::new("meshes/l/torch.nif").unwrap();
     let torch = HeldItem { drawn: None, light: Some(light), ..HeldItem::always(RecordId::new("torch"), model, Hand::Off, Mount::at("Shield Bone")) };
     let prop = app.world_mut().spawn_empty().id();
     let mut held = HeldProps::default();
@@ -326,7 +326,7 @@ fn somebody_noticed_is_waved_at_once_not_again_and_again() {
     assert!(!waves(&mut app, Vec3::X * 25.0, 5), "too far to wave at");
     app.world_mut().entity_mut(player).insert(super::script_fights_tests::corpse());
     assert!(!waves(&mut app, Vec3::X * 10.0, 5), "a corpse");
-    app.world_mut().entity_mut(player).remove::<sf_combat_bevy::Combatant>();
+    app.world_mut().entity_mut(player).remove::<ol_combat_bevy::Combatant>();
     raise(&mut app, e, AwarenessBand::Alerted);
     assert!(!waves(&mut app, Vec3::X * 10.0, 5), "somebody it is at odds with");
     app.world_mut().entity_mut(e).insert(AiAwareness::default());

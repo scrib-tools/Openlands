@@ -17,10 +17,10 @@
 //! Directives the free-time pick pushes carry [`DirectiveSource::Ambient`](crate::DirectiveSource),
 //! ranked above schedules and below memory goals, scripts and quests.
 
-use sf_calendar::CalendarView;
-use sf_ids::clock::MS_PER_MINUTE;
-use sf_ids::{ActorKey, GameInstant};
-use sf_world::PlacementId;
+use ol_calendar::CalendarView;
+use ol_ids::clock::MS_PER_MINUTE;
+use ol_ids::{ActorKey, GameInstant};
+use ol_world::PlacementId;
 
 /// The host's reading of the ambient world, one per exterior worldspace.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -49,13 +49,13 @@ pub struct AmbientConfig {
 impl Default for AmbientConfig {
     fn default() -> Self {
         Self {
-            // tunables: const (bound from ai.ambient.storm_on in sf_ai_bevy, AI27c; Guess: half-way into a storm)
+            // tunables: const (bound from ai.ambient.storm_on in ol_ai_bevy, AI27c; Guess: half-way into a storm)
             storm_on: 0.5,
-            // tunables: const (bound from ai.ambient.storm_off in sf_ai_bevy, AI27c; Guess)
+            // tunables: const (bound from ai.ambient.storm_off in ol_ai_bevy, AI27c; Guess)
             storm_off: 0.3,
-            // tunables: const (bound from ai.ambient.rain_on in sf_ai_bevy, AI27c; Guess)
+            // tunables: const (bound from ai.ambient.rain_on in ol_ai_bevy, AI27c; Guess)
             rain_on: 0.6,
-            // tunables: const (bound from ai.ambient.rain_off in sf_ai_bevy, AI27c; Guess)
+            // tunables: const (bound from ai.ambient.rain_off in ol_ai_bevy, AI27c; Guess)
             rain_off: 0.4,
         }
     }

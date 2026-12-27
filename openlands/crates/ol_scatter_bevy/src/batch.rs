@@ -13,7 +13,7 @@ use bevy_mesh::Mesh;
 use bevy_pbr::gpu_instance_batch::{GpuBatchInstanceFade, GpuBatchedMesh3d, instance_fade_tag};
 use bevy_pbr::{MeshMaterial3d, StandardMaterial};
 use bevy_transform::components::{GlobalTransform, Transform};
-use sf_bigworld_bevy::upload::{SLOT_BYTES, SlotUploads, SlotWrite, WriteTarget, push_slot};
+use ol_bigworld_bevy::upload::{SLOT_BYTES, SlotUploads, SlotWrite, WriteTarget, push_slot};
 
 /// Smallest batch, slots; it doubles as needed.
 // tunables: const (layout: how a buffer grows)

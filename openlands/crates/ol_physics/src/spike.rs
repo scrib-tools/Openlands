@@ -9,8 +9,8 @@
 use std::time::Instant;
 
 use glam::{IVec3, Quat, Vec3};
-use sf_controller::{CollisionBuilder, SurfaceId};
-use sf_coords::{WorldPos, WorldTransform};
+use ol_controller::{CollisionBuilder, SurfaceId};
+use ol_coords::{WorldPos, WorldTransform};
 
 use crate::tests::{at, ragdoll};
 use crate::{BodyDesc, BodyKind, Drive, HeightShape, JointSolver, Layer, MeshShape, PhysicsParams, PhysicsWorld, ShapeRef};
@@ -32,7 +32,7 @@ fn terrain_height(x: f32, z: f32) -> f32 {
 }
 
 /// A box of half extents `h` with each face split k × k (12·k² triangles).
-fn box_mesh(h: Vec3, k: usize) -> sf_controller::CollisionMesh {
+fn box_mesh(h: Vec3, k: usize) -> ol_controller::CollisionMesh {
     let mut b = CollisionBuilder::new(1e-4);
     for axis in 0..3 {
         for sign in [-1.0f32, 1.0] {
@@ -145,7 +145,7 @@ fn time_steps(w: &mut PhysicsWorld, n: usize) -> Stats {
 
 pub(crate) fn run() {
     let anchor = WorldPos::new(IVec3::new(-3, 0, 12), Vec3::ZERO);
-    println!("sf_physics P1 spike (rapier3d 0.36.1, serial solver, 60 Hz). Gates: idle <= 0.3 ms, active <= 2 ms, rebase <= 2 ms.");
+    println!("ol_physics P1 spike (rapier3d 0.36.1, serial solver, 60 Hz). Gates: idle <= 0.3 ms, active <= 2 ms, rebase <= 2 ms.");
 
     let mut r0 = build_r0(anchor);
     let t = Instant::now();
@@ -228,10 +228,10 @@ pub(crate) fn run() {
 /// sweep, a downward sphere cast, two feet rays) over the same R0 statics as
 /// a `StaticWorld` + analytic terrain (the physics-off path) and through
 /// `PhysicsProbe` with and without the terrain heightfields.
-/// `cargo test -p sf_physics --release -- --ignored --nocapture probe_bench`.
+/// `cargo test -p ol_physics --release -- --ignored --nocapture probe_bench`.
 #[allow(clippy::too_many_lines)]
 pub(crate) fn probe_bench() {
-    use sf_controller::{GroundProbe, HeightSurface, Nearest, ProbeQuery, StaticShape, StaticWorld, TerrainProbe};
+    use ol_controller::{GroundProbe, HeightSurface, Nearest, ProbeQuery, StaticShape, StaticWorld, TerrainProbe};
 
     struct Analytic(WorldPos);
     impl HeightSurface for Analytic {

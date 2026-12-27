@@ -13,8 +13,8 @@
 
 use std::fmt;
 
-use sf_action::ActionClass;
-use sf_tunables::{Def, Net, Source, Unit, def};
+use ol_action::ActionClass;
+use ol_tunables::{Def, Net, Source, Unit, def};
 
 use crate::npc::Tactics;
 use crate::sheet::CompiledSheet;

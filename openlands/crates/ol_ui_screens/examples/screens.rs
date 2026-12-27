@@ -1,6 +1,6 @@
 //! Every stock screen over synthetic data, unthemed (the fallback look).
 //!
-//! `cargo run -p sf_ui_screens --example screens` opens a window with the HUD.
+//! `cargo run -p ol_ui_screens --example screens` opens a window with the HUD.
 //! F1 dialogue, F2 journal, F3 inventory (1,000 stacks), F4 keybinds, F5 pause menu (Save
 //! disabled, to show a disabled entry), F6 options (the demo settings and the audio page;
 //! changes are only shown), F7 main menu (Continue disabled; choices are logged, Quit or
@@ -17,17 +17,17 @@ use bevy::input_focus::{InputFocus, InputFocusVisible};
 use bevy::prelude::*;
 use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy_enhanced_input::prelude::EnhancedInputPlugin;
-use sf_rpg_ui::{Alphabet, JournalScreen, JournalSeen};
-use sf_ui::Layer;
-use sf_ui_bevy::{
-    ScreenStackRes, SfUiPlugin, UiAction, UiActionEvent, UiKeymap, UiRegistryRes, UiScreenRoot,
+use ol_rpg_ui::{Alphabet, JournalScreen, JournalSeen};
+use ol_ui::Layer;
+use ol_ui_bevy::{
+    ScreenStackRes, OlUiPlugin, UiAction, UiActionEvent, UiKeymap, UiRegistryRes, UiScreenRoot,
     UiTextPlugin,
 };
-use sf_ui_screens::demo::{self, DemoContainer, DemoInventory, DemoWorld};
-use sf_ui_screens::{
+use ol_ui_screens::demo::{self, DemoContainer, DemoInventory, DemoWorld};
+use ol_ui_screens::{
     DialogueScreen, HudScreen, HudView, InventoryScreen, JournalUi, JournalUiPlugin,
     KeybindsScreen, MainMenuEvent, MainMenuScreen, OptionsModel, OptionsScreen, PauseChoice,
-    PauseMenuModel, PauseMenuScreen, ScreenSystems, SfScreensPlugin,
+    PauseMenuModel, PauseMenuScreen, ScreenSystems, OlScreensPlugin,
 };
 
 const MENUS: [&str; 8] = [
@@ -57,15 +57,15 @@ fn main() -> AppExit {
     app.add_plugins((
         DefaultPlugins.set(WindowPlugin {
             primary_window: Some(Window {
-                title: "sf_ui_screens: screens".into(),
+                title: "ol_ui_screens: screens".into(),
                 ..default()
             }),
             ..default()
         }),
         EnhancedInputPlugin,
-        SfUiPlugin,
+        OlUiPlugin,
         UiTextPlugin,
-        SfScreensPlugin,
+        OlScreensPlugin,
         JournalUiPlugin::<DemoWorld>::default(),
     ))
     .insert_resource(UiRegistryRes(registry))

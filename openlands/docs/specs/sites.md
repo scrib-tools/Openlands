@@ -6,8 +6,8 @@ result, validates reachability on the final ground, clears flora around sites an
 content like an anchor.
 
 - **Crates.** `scrib-worldgen` (AGPL, files only): `vendor/magna-urbis` (patch 04), new `crates/sites`
-  (`worldgen-sites`), `crates/roads`, `crates/settle`. Scrib (GPL): `sf_worldgen::sites`, `sf_worldgen::reach`
-  (Bevy-free); game `mw_worldgen` (`town.rs`, flora exclusion), data `bevyrrowind/worldgen/sites.toml`.
+  (`worldgen-sites`), `crates/roads`, `crates/settle`. Scrib (GPL): `ol_worldgen::sites`, `ol_worldgen::reach`
+  (Bevy-free); game `mw_worldgen` (`town.rs`, flora exclusion), data `scrib/worldgen/sites.toml`.
 - **Research:** `../research/worldgen-suite-2026-11-26.md` §4-§6, §8-§9; MU capabilities
   `scrib-worldgen/docs/research/magna-urbis-capabilities-2026-11-24.md` rows 11-14, C-10, C-11, C-14.
 - **Status:** specced 2026-11-26 (WG-P0). Framework stage 9 of `worldgen.md` (pointer). Caves and dungeon entrances:
@@ -54,14 +54,14 @@ bytes.
   (`crates/roads/src/sites.rs:7-33`, V); `activity_access: false`, `network_nodes: false` ("no farms or activity
   sites yet", `crates/roads/src/run.rs:147-159`, V). `crates/settle` uses no MU activity or remote data (grep, V). No
   tool writes `sites.json` today; the S-2 runs used a hand-made file (U).
-- Scrib: `sf_worldgen::roads` reads `roads.json` v1 (`roads.rs:1-11`, V); `sf_worldgen::measure::walk_slope_deg`
+- Scrib: `ol_worldgen::roads` reads `roads.json` v1 (`roads.rs:1-11`, V); `ol_worldgen::measure::walk_slope_deg`
   and `walkability` (`measure.rs:778`, `:800`, V); scatter asks `Terrain::excluded` (`scatter.rs:346`, V), which the
   game answers with "stamp weight > 0" only (`mw_worldgen/src/flora.rs:335-337`, V); anchor footprints have
-  `distance` (`anchors.rs:44`, V). Walk limit `MoverParams::max_slope_deg` 46 (`sf_controller/src/mover.rs:91`, V).
+  `distance` (`anchors.rs:44`, V). Walk limit `MoverParams::max_slope_deg` 46 (`ol_controller/src/mover.rs:91`, V).
 - Content path: `worldgen-town` turns a `placements.json` into a native mod with one `sf.placement_group`
-  (`mw_worldgen/src/town.rs:1-3`, `apps/bevyrrowind/src/main.rs:162`, V); `worldgen-kit` builds `kit.json` from
+  (`mw_worldgen/src/town.rs:1-3`, `apps/scrib/src/main.rs:162`, V); `worldgen-kit` builds `kit.json` from
   named authored anchors in one style (`kit.rs:1-3`, V). Map places: `MapPlace { discover: DiscoverRule::Near }`
-  (`superfargoth/docs/specs/map.md:92-96`, specced).
+  (`openlands/docs/specs/map.md:92-96`, specced).
 
 ## Canonical technique
 
@@ -75,7 +75,7 @@ falloff pad.
 ## Reuse check
 
 - **Bevy 0.20:** not applicable, offline tools. At runtime sites are ordinary static content (`sf.placement_group`
-  native mod, static scene, far field), map places (`sf_map`), and navmesh tiles baked once by `sf_bake` (missing
+  native mod, static scene, far field), map places (`ol_map`), and navmesh tiles baked once by `ol_bake` (missing
   or changed tiles rebuilt off the frame and cached, CONTRIBUTING 2026-11-26). No new runtime system.
 - **Crates:** no maintained crate places POIs on terrain (research §3). `ghx_proc_gen` 0.10.0 (MIT/Apache, Bevy
   0.20) is WFC for kit and tile layouts: not needed while MU lays out site buildings; kept for ruin footprints later.
@@ -93,7 +93,7 @@ falloff pad.
 | Rule graphs with density, exclusion and difference | UE5 PCG (Epic docs, V search, research §4); Horizon placement (GDC 2017, U) | MU scoring + row predicates; clearing mask in scatter | match |
 | Authored content first, prefab kits between | Wildlands, Far Cry 5; Bethesda pack-ins, UE Level Instances (U) | anchors kept; `kit.json` from anchors fitted to MU rings by `settle` | match |
 | Same tile kit everywhere, no identity | Skyrim radiant dungeons (anti-example, memory) | rows keyed to situation and climate, names per culture | avoided |
-| Reachability by cost-distance | GIS cost-distance; Tobler 1993 | `sf_worldgen::reach`, Tobler time, 46 deg wall | match |
+| Reachability by cost-distance | GIS cost-distance; Tobler 1993 | `ol_worldgen::reach`, Tobler time, 46 deg wall | match |
 | Flatten ground under a POI with falloff | Valheim location flatten (U), UE Landscape Patch | pad stamps in stamp format v1 | match |
 | Local stability: a retune far away keeps ids | Horizon tooling goals (research §7, V slides) | ids from MU keys; MU placement is global | gap: pinned sites via override layer WG-T2 |
 
@@ -149,12 +149,12 @@ generated: `site:<row>:<MU id>`, stable while MU's inputs are), `name`, `name_ke
 `approach` (MU's access kind string, `cliff-stair`, `causeway`..; its line is an installation, `activities.rs:57`),
 `situation`, `kit`, `clearing_m`, `pad`, `reach`, `buildings[]` and `installations[]` (MU serde, passed through),
 plus format 1's `anchor` and header `producer`. V1 adds `status` (`placed | reseated | dropped`), `moved_m`,
-`travel_s`, `via` (`foot | swim`), `reason` (why dropped). Readers check `format` first and reject unknown fields (settle convention). `sf_worldgen::sites`
+`travel_s`, `via` (`foot | swim`), `reason` (why dropped). Readers check `format` first and reject unknown fields (settle convention). `ol_worldgen::sites`
 is the generic Scrib reader; it names no game.
 
 **WG-V1 reachability.** Grid at `reach.cell_m` over the final ground (guide heights, stamps, the runtime filter's CPU
 twin), slope and water rebuilt from that field (stage rule: no stale masks). Sources: every town and hamlet
-footprint cell and every road ribbon cell (`sf_worldgen::roads`). Cost per step = distance / Tobler speed,
+footprint cell and every road ribbon cell (`ol_worldgen::roads`). Cost per step = distance / Tobler speed,
 `v = 6 exp(-3.5 |tan(theta) + 0.05|)` km/h; a step steeper than `MoverParams::max_slope_deg` (46) is a wall; water
 cells cost `reach.swim_factor` times flat walking and count as `swim`. Multi-source Dijkstra, costs in integer
 microseconds, ties broken by cell index: same result on any thread count. Per site: the best cell inside its
@@ -182,9 +182,9 @@ row) so names appear on the map only once discovered (map.md MAP1).
 
 **Co-op:** an offline product, the same files on every peer; discovery stays per player in `MapReveal` (host).
 
-## Adapter data (Bevyrrowind)
+## Adapter data (Scrib)
 
-`bevyrrowind/worldgen/sites.toml` ships the rows; `bevyrrowind/worldgen/mu-packs/sites.json` the MU pack (Morrowind
+`scrib/worldgen/sites.toml` ships the rows; `scrib/worldgen/mu-packs/sites.json` the MU pack (Morrowind
 templates, remote block `count_law = "linear"`, `most` raised). Classes: WG-E1b names when built, else region ids
 (Ashlands, Bitter Coast, West Gash, Grazelands, Ascadian Isles, Molag Amur, Azura's Coast, Sheogorad, Red Mountain).
 First rows (densities `Guess`): `camp.ashlander` (nomad camp, Ashlands/Grazelands/Molag Amur, slope <= 12, town >= 3
@@ -208,10 +208,10 @@ back to the region map.
 | WG-P1a | MU patch 04: class plane + `site_rules` + `remote.count_law` | SW `vendor/magna-urbis/rust/crates/core` (settlements/*), `VENDOR.md` | V-1 | a forbidden class gets no site; slope, altitude, gaps, cap respected; empty rules = byte-identical; 59 tests pass | settle gate unchanged |
 | WG-P1b | `worldgen-sites`: table + packs → `Terrain::place` list mode → `sites.json` v2 | SW new `crates/sites` | P1a | same bytes twice and at 1 vs N threads; kept towns bit-exact; all sites dry, slope <= row max | census on `x10s` |
 | WG-P1c | roads read v2, route activity access | SW `crates/roads` (`sites.rs`, `run.rs`) | P1b | v1 file gives byte-identical `roads.json` on the S-2 gate; v2 access tracks end at `access` | `roads.json` counts |
-| WG-P1d | `sf_worldgen::sites` reader v2 | Scrib `sf_worldgen` (`sites.rs`) | spec | fixture round-trip; wrong format and unknown field rejected | `test -p sf_worldgen` |
-| WG-V1 | `sf_worldgen::reach` + `scrib-worldgen reach` | Scrib `sf_worldgen` (`reach.rs`, bin) | P1c, P1d | island + bridge fixture: exact reached/dropped sets; 47 deg ridge is a wall; swim rule; reseat exact; same result 1 vs N threads | census print |
-| WG-P2 | site pads into `stamps.json` | Scrib `sf_worldgen` (`sites.rs` pads, bin) | V1 | anchor interiors bit-exact; wet/dry audit 0; band slope <= 46 | stamp count |
-| WG-V1b | clearing query + game scatter exclusion | Scrib `sf_worldgen` (`sites.rs`), `mw_worldgen` (`flora.rs`, `flora_towns.rs`) | V1 | no flora or rock inside a clearing; tile alone == whole run | flora census delta |
+| WG-P1d | `ol_worldgen::sites` reader v2 | Scrib `ol_worldgen` (`sites.rs`) | spec | fixture round-trip; wrong format and unknown field rejected | `test -p ol_worldgen` |
+| WG-V1 | `ol_worldgen::reach` + `scrib-worldgen reach` | Scrib `ol_worldgen` (`reach.rs`, bin) | P1c, P1d | island + bridge fixture: exact reached/dropped sets; 47 deg ridge is a wall; swim rule; reseat exact; same result 1 vs N threads | census print |
+| WG-P2 | site pads into `stamps.json` | Scrib `ol_worldgen` (`sites.rs` pads, bin) | V1 | anchor interiors bit-exact; wet/dry audit 0; band slope <= 46 | stamp count |
+| WG-V1b | clearing query + game scatter exclusion | Scrib `ol_worldgen` (`sites.rs`), `mw_worldgen` (`flora.rs`, `flora_towns.rs`) | V1 | no flora or rock inside a clearing; tile alone == whole run | flora census delta |
 | WG-P3a | `settle --activity`: kit fit of MU rings + installations | SW `crates/settle` | P1c, kits | every building ring gets an instance or a counted skip; same bytes twice | stats per row |
 | WG-P3b | site mod: one `sf.placement_group` per site | `mw_worldgen` (`town.rs`), app `main.rs` | P3a, P2 | groups == kept sites; instance count exact; same bytes twice | owner check WG-P-look |
 | WG-P1e | road network nodes (waystations) as sites | SW `crates/roads`, `crates/sites` | P1c | nodes every 15-25 km of trunk, deterministic | census |
@@ -220,12 +220,12 @@ back to the region map.
 
 ## As built
 
-- **WG-P1d (2026-11-27)** `sf_worldgen::sites` (`sites.rs`, tests `tests_sites.rs`): `SitesFile::read/from_reader`
+- **WG-P1d (2026-11-27)** `ol_worldgen::sites` (`sites.rs`, tests `tests_sites.rs`): `SitesFile::read/from_reader`
   checks `format` first (1 or 2), `deny_unknown_fields` on every object (a format-2 field in a format-1 file is
   unknown), duplicate keys refused; format 1 reads as kept `town`s, reach `any`, no access class; `to_json/write`
   always write format 2, empty fields skipped, so read(write(x)) == x. Required in format 2: header `seed` + three
   hashes, per site `key, centre_m, kind, kept`.
-- **WG-V1.1 (2026-11-27)** `sf_worldgen::reach` (`reach.rs`, tests `tests_reach.rs`): `ReachGround::sample` (pure
+- **WG-V1.1 (2026-11-27)** `ol_worldgen::reach` (`reach.rs`, tests `tests_reach.rs`): `ReachGround::sample` (pure
   per-cell map; height = water surface over water), `ReachMap::flood` runs two serial Dijkstra floods, `foot` (water
   never entered) and `swim`; µs costs, lowest `(cost, swam)` kept, heap pops ties by cell index. Wall = the ground
   gradient under the step (2 x 2 cells for a diagonal, rise + cross gradient for a straight step) above
@@ -246,13 +246,13 @@ back to the region map.
   `[[row]]`'s `slope_max_deg`, `distance_m.road` `[min, max]`, `distance_m.water` min, `distance_m.anchor` into a
   `SiteRule` (omitted key = `SiteRule::NONE`'s value); placer keys ignored (SW checks the schema); no id, repeated id,
   negative or reversed range refused. No `--table` = no rules (kept-only lists).
-- **WG-P2 (2026-11-27)** `sf_worldgen::sites::pads` (`site_pads.rs`, tests `tests_site_pads.rs`) + `scrib-worldgen
+- **WG-P2 (2026-11-27)** `ol_worldgen::sites::pads` (`site_pads.rs`, tests `tests_site_pads.rs`) + `scrib-worldgen
   site-pads --guide [--sites] [--set pad.*]`: per `pad` site not dropped, a `pad:<key>` stamp on `pad.spacing_m`
   multiples (ring, else disc; weight smootherstep across `pad.blend_m`; height = lower-middle median inside). Refusals in
   order anchor (weight overlap with any guide stamp, both ways), overlap (earlier pad), water (was wet, within the margin
   of a shore/bank, or below sea + margin), cut, band (slope at 0 < w < 1 over `pad.max_band_deg`, new). Pads go last;
   a run drops the old ones first (same bytes twice). Refused sites keep their V1 verdict (judged unpadded).
-- **WG-V1b.1 (2026-11-27)** `sf_worldgen::sites::clearings::Clearings` (`site_clearings.rs`, tests
+- **WG-V1b.1 (2026-11-27)** `ol_worldgen::sites::clearings::Clearings` (`site_clearings.rs`, tests
   `tests_site_clearings.rs`): sites not dropped and not kept towns (their anchor stamps and WG-X5 built-up mask already
   clear them; a format-1 `radius_m` is a town extent) give ring + `clearing_m` (else disc + `clearing_m`); roads give
   capsules of `width_m / 2 + clearing.road_m` round chords every `clearing.road_step_m` (new, 2 m) of the ribbon spline.
@@ -315,7 +315,7 @@ census"]`): per row placed, re-seated, dropped, travel-time p50/p95 on `x10s`. N
 
 ## Verification (owner checks)
 
-**WG-P-look** (after P3b): `bash bevyrrowind/tools/owner_launch.sh view "world:target/worldgen/x10s"` with the site
+**WG-P-look** (after P3b): `bash scrib/tools/owner_launch.sh view "world:target/worldgen/x10s"` with the site
 mod, camera at three sites from the census (a crag ruin, an ash-plain camp, a roadside shrine), noon, clear weather.
 Questions: (1) Do sites sit on ground that suits them (ruins on crags and islets, camps on open plains)? (2) Is
 anything floating, buried or cut by a pad edge? (3) Is there enough to find between two towns on foot? (4) Do the

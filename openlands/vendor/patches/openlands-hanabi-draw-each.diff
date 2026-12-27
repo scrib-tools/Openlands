@@ -9,7 +9,7 @@ diff -ru --strip-trailing-cr a/src/render/batch.rs b/src/render/batch.rs
 -    /// batch.
 +    /// Note: a merged effect batch has one draw batch for each of its effects.
      pub effect_batch_index: EffectBatchIndex,
-+    // superfargoth patch (own: a draw of its own for each merged effect): which of the batch's
++    // openlands patch (own: a draw of its own for each merged effect): which of the batch's
 +    // `effect_data` this one draws, so that each is sorted by its own place.
 +    pub effect_index: usize,
      /// Position of the emitter so we can compute distance to camera.
@@ -23,7 +23,7 @@ diff -ru --strip-trailing-cr a/src/render/mod.rs b/src/render/mod.rs
          let (new_effect_batch_index, sort_prefix_sum_index) =
              batcher.push(effect_batch, instance_spawn_count);
 -        if let Some(new_effect_batch_index) = new_effect_batch_index {
-+        // superfargoth patch (own: a draw of its own for each merged effect): upstream spawns a draw batch only
++        // openlands patch (own: a draw of its own for each merged effect): upstream spawns a draw batch only
 +        // for a new effect batch, so all effects merged into it are drawn at the first one's depth.
 +        let effect_batch_index = new_effect_batch_index
 +            .unwrap_or_else(|| batch::EffectBatchIndex(batcher.len() as u32 - 1));
@@ -52,7 +52,7 @@ diff -ru --strip-trailing-cr a/src/render/mod.rs b/src/render/mod.rs
              // TODO - Profile to confirm.
              #[cfg(feature = "trace")]
              let _span_check_vis = bevy::log::info_span!("check_visibility").entered();
-+            // superfargoth patch (own: a draw of its own for each merged effect)
++            // openlands patch (own: a draw of its own for each merged effect)
              let has_visible_entity = effect_batch
                  .effect_data
 -                .iter()
@@ -66,7 +66,7 @@ diff -ru --strip-trailing-cr a/src/render/mod.rs b/src/render/mod.rs
              // TODO - Profile to confirm.
              #[cfg(feature = "trace")]
              let _span_check_vis = bevy::log::info_span!("check_visibility").entered();
-+            // superfargoth patch (own: a draw of its own for each merged effect)
++            // openlands patch (own: a draw of its own for each merged effect)
              let has_visible_entity = effect_batch
                  .effect_data
 -                .iter()
@@ -81,7 +81,7 @@ diff -ru --strip-trailing-cr a/src/render/mod.rs b/src/render/mod.rs
                  effect_batch.effect_data.len()
              );
 -            for effect_data in &effect_batch.effect_data {
-+            // superfargoth patch (own: a draw of its own for each merged effect)
++            // openlands patch (own: a draw of its own for each merged effect)
 +            for effect_data in effect_batch.effect_data.iter().skip(effect_draw_batch.effect_index).take(1) {
                  pass.set_bind_group(
                      2,
@@ -91,7 +91,7 @@ diff -ru --strip-trailing-cr a/src/render/mod.rs b/src/render/mod.rs
                  effect_batch.effect_data.len()
              );
 -            for effect_data in &effect_batch.effect_data {
-+            // superfargoth patch (own: a draw of its own for each merged effect)
++            // openlands patch (own: a draw of its own for each merged effect)
 +            for effect_data in effect_batch.effect_data.iter().skip(effect_draw_batch.effect_index).take(1) {
                  pass.set_bind_group(
                      2,

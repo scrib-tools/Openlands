@@ -1,8 +1,8 @@
 //! Thin Bevy shell for the player camera (`docs/specs/camera.md`, slice D1). The rig math lives
-//! in `sf_camera`; this crate schedules it and moves the Bevy camera.
+//! in `ol_camera`; this crate schedules it and moves the Bevy camera.
 //!
 //! A player camera is a camera entity with a [`PlayerCamera`] naming the character it follows
-//! (an `sf_action_bevy::ActionBody`). Per frame:
+//! (an `ol_action_bevy::ActionBody`). Per frame:
 //! 1. `PreUpdate`: `bevy_enhanced_input` evaluates the [`CameraAction`]s on the player's
 //!    `PlayerControls` context.
 //! 2. `RunFixedMainLoop`, [`CameraSystems::Look`] (before the fixed loop, after
@@ -46,28 +46,28 @@ use bevy_time::{Time, Virtual};
 use bevy_transform::TransformSystems;
 use bevy_transform::components::Transform;
 use big_space::prelude::{BigSpaceSystems, CellCoord};
-use sf_action::{Mode, ViewDir};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionRules, ActionSystems, PlayerAction, PlayerControls, PlayerInput};
-use sf_camera::{
+use ol_action::{Mode, ViewDir};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionRules, ActionSystems, PlayerAction, PlayerControls, PlayerInput};
+use ol_camera::{
     AimParams, AimRig, AimStage, ArmCollision, BodyPart, CollisionParams, ComfortSettings, EyeParams, EyeRig, FeelEvents, FeelInput, FeelOffset, FeelParams, FeelRig, FirstPersonLook, FrameRect, FrameRig, LockParams, Look, LookLimits, OrbitParams, OrbitRig,
     RecentreParams, RigMode, ShakeParams, Shoulder, TalkParams, TalkRig, TraumaShake, ViewChoice, ViewKick, NearDisc, clear_depth, clear_of_body, enters_body, frame_distance, frame_pose, locked_look, look_point, recentre_behind,
 };
-use sf_controller::{Gait, GroundHit, GroundProbe, ProbeQuery};
-use sf_coords::WorldPos;
+use ol_controller::{Gait, GroundHit, GroundProbe, ProbeQuery};
+use ol_coords::WorldPos;
 
 /// The aiming camera's tunables (`camera.aim.*`), for the host to register.
-pub use sf_camera::aim::TUNABLES as AIM_TUNABLES;
+pub use ol_camera::aim::TUNABLES as AIM_TUNABLES;
 /// The edge cues' tunables (`camera.edges.*`), for the host to register.
-pub use sf_camera::edges::TUNABLES as EDGE_TUNABLES;
+pub use ol_camera::edges::TUNABLES as EDGE_TUNABLES;
 /// The first-person eye rig's tunables (`camera.fp.*`), for the host to register.
-pub use sf_camera::eye::TUNABLES as EYE_TUNABLES;
+pub use ol_camera::eye::TUNABLES as EYE_TUNABLES;
 /// The first-person feel layers' tunables (`camera.fp.feel.*`), for the host to register.
-pub use sf_camera::feel::TUNABLES as FEEL_TUNABLES;
+pub use ol_camera::feel::TUNABLES as FEEL_TUNABLES;
 /// The player's own view settings (`camera.look.*`, `camera.fov_deg`), for the host to register.
-pub use sf_camera::player::TUNABLES as PLAYER_VIEW_TUNABLES;
-pub use sf_camera::frame;
+pub use ol_camera::player::TUNABLES as PLAYER_VIEW_TUNABLES;
+pub use ol_camera::frame;
 /// The talk camera's tunables (`camera.talk.*`), for the host to register.
-pub use sf_camera::talk::TUNABLES as TALK_TUNABLES;
+pub use ol_camera::talk::TUNABLES as TALK_TUNABLES;
 pub use input::{CameraAction, CameraLook, CameraSwapShoulder, CameraToggleView, CameraZoom, CameraZoomHold, CameraZoomStick, LookDevice, LookInput, spawn_camera_actions};
 
 /// The shell's sets (see the crate docs).
@@ -86,19 +86,19 @@ pub enum CameraSystems {
 }
 
 /// The player camera. `G` is the ground probe resource the arm is cast against (the same one
-/// `sf_action_bevy::SfActionPlugin<G>` moves characters on). Needs `SfActionPlugin`; with
+/// `ol_action_bevy::OlActionPlugin<G>` moves characters on). Needs `OlActionPlugin`; with
 /// `EnhancedInputPlugin` and `ActionInputPlugin`, look input comes from [`CameraAction`]s.
-pub struct SfCameraPlugin<G> {
+pub struct OlCameraPlugin<G> {
     _ground: PhantomData<fn() -> G>,
 }
 
-impl<G> Default for SfCameraPlugin<G> {
+impl<G> Default for OlCameraPlugin<G> {
     fn default() -> Self {
         Self { _ground: PhantomData }
     }
 }
 
-impl<G: GroundProbe + Resource> Plugin for SfCameraPlugin<G> {
+impl<G: GroundProbe + Resource> Plugin for OlCameraPlugin<G> {
     fn build(&self, app: &mut App) {
         app.add_message::<CameraShake>()
             .init_resource::<LookInput>()
@@ -126,7 +126,7 @@ pub struct CameraShake {
 }
 
 /// The locked target of a character (on the follower, e.g. the player). Its owner writes it: the
-/// combat shell's lock-on (`sf_combat_bevy::lock`, mirroring `ActionState::lock`), or the host.
+/// combat shell's lock-on (`ol_combat_bevy::lock`, mirroring `ActionState::lock`), or the host.
 /// The target needs [`Lockable`].
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct LockOn(pub Entity);
@@ -171,7 +171,7 @@ pub struct CameraFrame {
     pub aspect: f32,
 }
 
-/// The player talks to someone, beside [`PlayerCamera`]: the camera shows them ([`sf_camera::talk`]). The host adds it when the
+/// The player talks to someone, beside [`PlayerCamera`]: the camera shows them ([`ol_camera::talk`]). The host adds it when the
 /// talk begins, keeps both pairs of eyes current, and removes it: the camera eases back to the rig. Look, zoom and view input
 /// wait meanwhile. A [`CameraFrame`] goes before it.
 #[derive(Component, Clone, Copy, Debug, PartialEq)]
@@ -241,7 +241,7 @@ pub struct ZoomParams {
 
 impl Default for ZoomParams {
     fn default() -> Self {
-        use sf_camera::player::{ZOOM_STICK_RATE, ZOOM_TAP_S};
+        use ol_camera::player::{ZOOM_STICK_RATE, ZOOM_TAP_S};
         Self { min: 0.5, max: 1.5, step: 0.1, stick_rate: ZOOM_STICK_RATE.default_value(), tap_s: ZOOM_TAP_S.default_value() }
     }
 }
@@ -583,7 +583,7 @@ fn stick_to_world(stick: Vec2, yaw: f32) -> Vec2 {
 }
 
 /// Frame rate, first in [`CameraSystems::Look`]: each player camera takes its followed
-/// character's look limits from the move it plays (`sf_action::CompiledRule::look_at`: the rule's
+/// character's look limits from the move it plays (`ol_action::CompiledRule::look_at`: the rule's
 /// `look` until a `Cancel(Move)` window opens), centred on the body's gameplay yaw, which is where
 /// its arms and weapon are: a first-person attack squares up to the view and then turns only in
 /// its `Turn` windows (combat.md "C4b"). Presentation reads gameplay here; nothing flows back
@@ -668,7 +668,7 @@ fn update_look(
                 if cam.recentring {
                     let goal = Look { yaw: body.loco.motion.yaw, pitch: p.lock.pitch_bias };
                     let eased = look.eased(goal, p.lock.framing_halflife, dt);
-                    cam.recentring = sf_camera::wrap_angle(goal.yaw - eased.yaw).abs() > 1f32.to_radians();
+                    cam.recentring = ol_camera::wrap_angle(goal.yaw - eased.yaw).abs() > 1f32.to_radians();
                     eased
                 } else if cam.settings.auto_camera && cam.aim == AimStage::Off {
                     recentre_behind(look, body.loco.motion.velocity, cam.idle_look, &p.recentre, dt)
@@ -848,13 +848,13 @@ fn update_rig<G: GroundProbe + Resource>(
         let by = cam.settings.shake_scale();
         let rotation = if (pitch, roll) == (0.0, 0.0) { rotation } else { rotation * Quat::from_rotation_x(pitch * by) * Quat::from_rotation_z(roll * by) };
         let wanted = frame.map(|f| {
-            let fov = sf_camera::feel::widened(cam.settings.fov_world.to_radians(), cam.fov_widening());
+            let fov = ol_camera::feel::widened(cam.settings.fov_world.to_radians(), cam.fov_widening());
             let (eye, rotation) = frame_pose(&f.rect, frame_distance(&f.rect, f.fill, fov, f.aspect));
             cam.frame_near = f.near;
             (eye, rotation, f.ease_s)
         });
         let talk = talk.filter(|t| wanted.is_none() && p.talk.frames(t.mine, t.theirs));
-        let fov = sf_camera::feel::widened(cam.settings.fov_world.to_radians(), cam.fov_widening());
+        let fov = ol_camera::feel::widened(cam.settings.fov_world.to_radians(), cam.fov_widening());
         let turn = talk.map_or(0.0, |t| aside(t.at, fov, cam.aspect));
         let shot = talk.filter(|_| cam.settings.view == ViewChoice::ThirdPerson).map(|t| {
             let pose = cam.talk.get_or_insert_default().update(&probe, t.mine, t.theirs, t.facing, &p.talk, &p.collision, dt);
@@ -915,7 +915,7 @@ fn update_rig<G: GroundProbe + Resource>(
 #[cfg(feature = "projection")]
 fn apply_fov(mut cameras: Query<(&PlayerCamera, &mut bevy_camera::Projection)>) {
     for (cam, mut projection) in &mut cameras {
-        set_fov(&mut projection, sf_camera::feel::widened(cam.settings.fov_world.to_radians(), cam.fov_widening()));
+        set_fov(&mut projection, ol_camera::feel::widened(cam.settings.fov_world.to_radians(), cam.fov_widening()));
     }
 }
 

@@ -1,10 +1,10 @@
-# AI adapter: Morrowind's packages, AI settings, crime and schedules on `sf_ai` / `sf_nav`
+# AI adapter: Morrowind's packages, AI settings, crime and schedules on `ol_ai` / `ol_nav`
 
-Status: **draft (2026-11-08); MA1 (NV4b) and MA3 built (2026-11-18, awaiting owner check AI-2)**. Framework design: `../../../superfargoth/docs/specs/ai.md`
-(directives, drives, HTN, tiers) and `../../../superfargoth/docs/specs/nav.md` (navmesh, links, worldspace graph).
-Research: `../../../superfargoth/docs/research/npc-ai-2026-11-08.md` §4, §7.2-7.3. Proposed ROADMAP 3.9 / 3.10.
+Status: **draft (2026-11-08); MA1 (NV4b) and MA3 built (2026-11-18, awaiting owner check AI-2)**. Framework design: `../../../openlands/docs/specs/ai.md`
+(directives, drives, HTN, tiers) and `../../../openlands/docs/specs/nav.md` (navmesh, links, worldspace graph).
+Research: `../../../openlands/docs/research/npc-ai-2026-11-08.md` §4, §7.2-7.3. Proposed ROADMAP 3.9 / 3.10.
 OpenMW source for every port: `gitlab.com/OpenMW/openmw` at **`b8285cc95d19e080fe0532f9f5154b0c3f727735`** (GPL-3.0);
-ported code cites file + commit in its module docs, gets a `superfargoth/THIRD_PARTY_NOTICES.md` entry and lives
+ported code cites file + commit in its module docs, gets a `openlands/THIRD_PARTY_NOTICES.md` entry and lives
 **only in `mw_*`**.
 
 ## Crates
@@ -13,14 +13,14 @@ ported code cites file + commit in its module docs, gets a `superfargoth/THIRD_P
   `WanderDriver`, `wander_library`; `PathWalkScaffold` removed in MA3). Gains: `packages` (AI_W/T/E/F/A → directives), `policy` (the OpenMW `StackPolicy`), `settings`
   (Hello/Fight/Flee/Alarm considerations), `awareness` (the `DetectionModel`), `perception` (profile, AI0g),
   `fast_forward`, `schedules` (loader, anchors, quest-safety validator), `nav` (agent classes, area table, pathgrid links, door approach points), and the
-  Morrowind HTN method set as data (`bevyrrowind/base/ai/methods/*.ron`).
+  Morrowind HTN method set as data (`scrib/base/ai/methods/*.ron`).
 - **`mw_rpg::crime`** (Bevy-free; crime is a content mechanic): offences, witnesses, bounty, guards, arrest. Not a new
-  `mw_crime` crate (decided 2026-11-08, `superfargoth/docs/research/ai-nav-decisions-2026-11-08.md` (h)): OpenMW keeps
+  `mw_crime` crate (decided 2026-11-08, `openlands/docs/research/ai-nav-decisions-2026-11-08.md` (h)): OpenMW keeps
   crime beside disposition and persuasion (`mechanicsmanagerimp.cpp`), which `mw_rpg` already holds, with the bounty
-  functions. No `sf_ai` dependency: witnesses in, effects out (bounty, Fight, reporters, pursuers, crime fact); the Bevy
-  glue pushes *Pursue* and appends the fact. Split out only if it ever needs `sf_ai`/`sf_nav` types.
+  functions. No `ol_ai` dependency: witnesses in, effects out (bounty, Fight, reporters, pursuers, crime fact); the Bevy
+  glue pushes *Pursue* and appends the fact. Split out only if it ever needs `ol_ai`/`ol_nav` types.
 - **`mw_bake`**: the `NavGeometrySource` over cooked collision (`collision.cook` products), LAND heights and water.
-- **Glue**: `mw_walkers_bevy` (owns NPC walkers; installs `sf_ai_bevy` for them), `mw_script` (AI functions),
+- **Glue**: `mw_walkers_bevy` (owns NPC walkers; installs `ol_ai_bevy` for them), `mw_script` (AI functions),
   `mw_doors_bevy` (door activation rules for the `Traverse` operator).
 - **`mw_rules`** (later, never early): classic executors (`AiWander` etc.) and classic combat AI behind the seams.
 
@@ -33,16 +33,16 @@ ported code cites file + commit in its module docs, gets a `superfargoth/THIRD_P
 | Crime, witnesses, bounty, guards | content (listed as a content mechanic) | **port** `mechanicsmanagerimp.cpp` |
 | Awareness (sneak detection) | content formula | **port** `awarenessCheck` |
 | `fastForward` on rest/wait | content | **port** |
-| How packages are walked (paths, wander movement, follow spacing) | feel | **modern** on `sf_nav`/`sf_ai` |
+| How packages are walked (paths, wander movement, follow spacing) | feel | **modern** on `ol_nav`/`ol_ai` |
 | Combat AI | feel | **modern** (combat.md C6); classic `aicombataction.cpp` ratings later in `mw_rules` |
 | Schedules | modern addition (owner 2026-11-08) | data pack, `ScheduleRules` seam |
 
-## Navigation (`sf_nav` data)
+## Navigation (`ol_nav` data)
 
 Rewritten for the nav lane roadmap (`../../../docs/roadmaps/nav.md`, NV0d 2026-11-26); the earlier text and the NV4b
 as-built paragraph are in [archive/ai-adapter-history.md](archive/ai-adapter-history.md).
 
-- **Agent classes** (`sf.nav.agent` records, `bevyrrowind/base/records/nav_agents.ron`; nav.md "Data model"): `humanoid`
+- **Agent classes** (`sf.nav.agent` records, `scrib/base/records/nav_agents.ron`; nav.md "Data model"): `humanoid`
   only (radius and height from the human capsule at race scale 1.0; every creature uses it too). One more is one more
   record and a bake. A `large` one (creature collision bounds above a size threshold) was baked until 2026-12-23 and no
   actor used it: it comes back as a record when one does. **No `small`** (decisions (a)): no vanilla passage admits only
@@ -84,7 +84,7 @@ as-built paragraph are in [archive/ai-adapter-history.md](archive/ai-adapter-his
   (baked terrain heights + cooked collision), so no second source; a column with neither (open sea past the last
   cell) has no bed (depth rule: NV0b). Vanilla and Morrowind-format mods have no lakes or rivers at their own heights
   (the Odai is the sea), so one body per space; generated worlds' lakes and rivers come from world10x water bodies
-  (NV9e, `sf_worldgen`). The navmesh swim quad (OpenMW `getSwimLevel`) stays for ground classes; the volume serves
+  (NV9e, `ol_worldgen`). The navmesh swim quad (OpenMW `getSwimLevel`) stays for ground classes; the volume serves
   swimmers. Dependencies: CELL flags and WHGT, the tiles' terrain and collision products.
 - **Route source (NV12c, `mw_bake`, input of `nav.routes`; nav.md "Route graph").** `RouteSource::route_input` gives
   one `RouteInput` for the exterior worldspace (`ids::exterior()`); interiors, "behave like exterior" ones included,
@@ -112,7 +112,7 @@ as-built paragraph are in [archive/ai-adapter-history.md](archive/ai-adapter-his
   5. **Door ends**: each end of a `DoorLink` (`WorldRecords::door_links`) in the exterior is `add_door(link.id(), side,
      approach)` with MA21's approach (PGRD node of the arrival's square + 8 neighbours, not behind the door plane, ≤
      `mw.nav.door_approach_m`, else the arrival). NV12c moves `approach_point` (with the yaw of
-     `mw_doors_bevy::arrival_rotation`) from `mw_exterior_bevy/src/nav_links.rs` into Bevy-free `mw_ai::nav` (new module, no new dependency: `glam`, `sf_world`, `mw_world` are there); the bake
+     `mw_doors_bevy::arrival_rotation`) from `mw_exterior_bevy/src/nav_links.rs` into Bevy-free `mw_ai::nav` (new module, no new dependency: `glam`, `ol_world`, `mw_world` are there); the bake
      and MA21 call that one function, so door nodes equal `WorldGraph` approaches bit for bit. Node id = `RouteNodeId`
      over (`LinkId`, side) (nav.md), the key NV12e joins on; the builder connects doors (`door_connect_m`). The bake's
      own approach (`mw.nav.links`, ≤ 6 m from the door volume's floor centre, NV4b) has no reader (`nav.coarse` is gone) and goes
@@ -141,9 +141,9 @@ as-built paragraph are in [archive/ai-adapter-history.md](archive/ai-adapter-his
   - **As built (NV12c2, 2026-11-26):** `mw_bake::nav::routes` (`MwRouteSource`, `exterior_route_input`, `bake_routes`
     called from `bake_nav`, `NavReport::routes`). The input is built once from the records; its postcard bytes plus
     both tunables are plan params (rule 7, as `mw.nav.cell`), `route_input` reads nothing. `mw_ai::nav` holds
-    `approach_point` + `DOOR_APPROACH_M` (+ `sf_tunables` dep on mw_ai and mw_bake); door ends dedup by (`LinkId`, side).
+    `approach_point` + `DOOR_APPROACH_M` (+ `ol_tunables` dep on mw_ai and mw_bake); door ends dedup by (`LinkId`, side).
 - **Reuse check**: Bevy has no navigation (nav roadmap decision 1); no crate builds road graphs from waypoint grids;
-  `mw_ai::pathgrid` (PGRD → `petgraph`, exists) reads, `sf_nav::route_graph` (NV12a) merges, folds and simplifies.
+  `mw_ai::pathgrid` (PGRD → `petgraph`, exists) reads, `ol_nav::route_graph` (NV12a) merges, folds and simplifies.
   OpenMW is the behaviour reference above (per-cell graphs, pathgrid off-mesh links), not a design to copy.
 
 ## Packages → directives
@@ -155,12 +155,12 @@ Records' AI_W/AI_T/AI_E/AI_F/AI_A (with CNDT cells) and the MWScript functions p
 | `AI_W` / `AIWander d, h, t, idles` | `StayNear { home, radius: d }` + idle table | slot activities when present, else pathgrid-node wander + Idle2-9 chances × `fIdleChanceMultiplier` (today's `mw_ai::wander` rules); `t` (time of day) stays inert as in OpenMW | `h` game hours; repeat |
 | `AI_T` / `AITravel x y z` | `GoTo(Location)` | `WorldGraph` + nav, `Traverse` through doors | within tolerance (`aitravel.cpp`) |
 | `AI_E` / `AIEscort(Cell)` | `Escort { who, to }` | lead; wait when the escorted falls behind; resume | arrival or duration (`aiescort.cpp`) |
-| `AI_F` / `AIFollow(Cell)` | `Follow(who)` (`PlayerId` resolved to `PlayerKey`) | spacing at distance (as built: `sf_people_bevy/src/follow.rs`), through doors (`followTargetThroughDoors`, as built: `mw_walkers_bevy/src/follow_doors.rs`) | duration, or near the end point: in the named cell, outside when none is named (`aifollow.cpp`); a script's end point lives in `FollowEnds` and saves as `mw/follow_ends` v1 |
+| `AI_F` / `AIFollow(Cell)` | `Follow(who)` (`PlayerId` resolved to `PlayerKey`) | spacing at distance (as built: `ol_people_bevy/src/follow.rs`), through doors (`followTargetThroughDoors`, as built: `mw_walkers_bevy/src/follow_doors.rs`) | duration, or near the end point: in the named cell, outside when none is named (`aifollow.cpp`); a script's end point lives in `FollowEnds` and saves as `mw/follow_ends` v1 |
 | `AI_A` / `AIActivate obj` | `Use(PlacementId)` | approach (slot if any), fire activation | activated (`aiactivate.cpp`) |
 | `StartCombat` / Fight | *Combat* drive target (as built: `AiHostilities` entry, `mw_walkers_bevy/src/script_fights.rs`) | C6 operators | `StopCombat`, death, target lost |
 | Pursue (guards), AvoidDoor, Face, Cast, Breathe | operators or drives (`aipursue.cpp`, `aiavoiddoor.cpp`, `aiface.cpp`, `aicast.cpp`, `aibreathe.cpp`) | modern | as OpenMW |
 
-AI_E/AI_F framework side (slots, catch-up, commands, Classic `FollowRules` with `commandable: false`): [followers.md](../../../superfargoth/docs/specs/followers.md).
+AI_E/AI_F framework side (slots, catch-up, commands, Classic `FollowRules` with `commandable: false`): [followers.md](../../../openlands/docs/specs/followers.md).
 
 As built (MA2a, 2026-11-26): `mw_ai::packages::directives(&[AiPackage], &PackageCtx) -> PackageDirectives`
 (`RecordDirective { index, spec, extra }` in record order + `skipped` with reasons). `PackageCtx` = origin record id,
@@ -193,8 +193,8 @@ As built (MA2d1, 2026-11-26): `mw_walkers_bevy/src/directives.rs` `seed_directiv
 record order through `MorrowindPolicy`; a stack already in `AiDirectives` (save, earlier spawn) is never replaced;
 every actor gets one (empty = seeded, no packages). Resolver: `actor(id)` = lowest spawned placement of that base;
 the player and AI_A objects resolve to `None` (skipped, `info!` count per batch; no retry) -> MA2d3. Extras
-(`AiPackageExtras`, wander idles, follow end) re-mapped by kind order for kept stacks. Clock: `sf_sky_bevy::GameClock`.
-As built (MA2d3, 2026-11-26): `player` = `ActorKey::player(HOST_KEY)` (`sf_ids`: tag `sfplayer` in the high 64 bits, PlayerKey in the low 64; placement hashes land there with p = 2^-64); AI_A = lowest R0 placement of the record in `PlacedObjects` (index of the content's AI_A targets, kept by `PlacedObjectsHook` on activate/deactivate, enabled only); an unresolved AI_E/AI_F/AI_A waits in `PendingPackages` (by actor, not saved) and `retry_pending` (on `Added<CharacterPlacement>` or `PlacedObjects` change) inserts it before the first directive of a later record package, through `Renewing`. Script pushes still resolve without `PlacedObjects`.
+(`AiPackageExtras`, wander idles, follow end) re-mapped by kind order for kept stacks. Clock: `ol_sky_bevy::GameClock`.
+As built (MA2d3, 2026-11-26): `player` = `ActorKey::player(HOST_KEY)` (`ol_ids`: tag `sfplayer` in the high 64 bits, PlayerKey in the low 64; placement hashes land there with p = 2^-64); AI_A = lowest R0 placement of the record in `PlacedObjects` (index of the content's AI_A targets, kept by `PlacedObjectsHook` on activate/deactivate, enabled only); an unresolved AI_E/AI_F/AI_A waits in `PendingPackages` (by actor, not saved) and `retry_pending` (on `Added<CharacterPlacement>` or `PlacedObjects` change) inserts it before the first directive of a later record package, through `Renewing`. Script pushes still resolve without `PlacedObjects`.
 
 **MWScript** (`mw_script/src/functions.txt`: "AI, combat" block, `Get/Set/Mod{$AISTATS}` 188-190, `GetLineOfSight`
 90; "later" or "stub" today): `AIWander`, `AITravel`, `AIEscort(Cell)`, `AIFollow(Cell)`, `AIActivate` push
@@ -204,7 +204,7 @@ directives; `GetAIPackageDone`, `GetCurrentAIPackage` read the stack (MA2); `Sta
 this actor's base only, not the record as OpenMW's `setBaseAISetting` does; a negative base reads 0;
 as built 2026-12-22: the on-sight check reads the modified Fight, NPC or creature: `fight_disposition.rs` -> `FightSetting`); crime's `PayFine`, `PayFineThief`, `GoToJail` (crime-adapter A3; MA6 only routes guards).
 
-As built (MA2d2, 2026-11-26): `sf_people_bevy/src/directive_drive.rs` `drive_directives` (the game fills `Routines` in `mw_walkers_bevy/src/directive_drive.rs`) (FixedUpdate, after
+As built (MA2d2, 2026-11-26): `ol_people_bevy/src/directive_drive.rs` `drive_directives` (the game fills `Routines` in `mw_walkers_bevy/src/directive_drive.rs`) (FixedUpdate, after
 `ReactionSystems::React`, before `walkers::drive` and `NavSystems::Corridor`): `advance(now, &MorrowindPolicy)` on
 `GameClock`, then the serving directive. `walkers::drive` skips while any part has the pose (`WalkerBody::moved`);
 a reaction keeps priority (the stack still advances; a GoTo restarts from where the reaction left the actor).
@@ -277,7 +277,7 @@ flag on an emptied stack now survives a load. `mw_saves_bevy` depends on `mw_wal
 
 ## AI settings (stats + considerations)
 
-Hello, Fight, Flee, Alarm (`aisetting.hpp`) are magnitude stats on the sheet (`sf_stats`, stats-adapter naming),
+Hello, Fight, Flee, Alarm (`aisetting.hpp`) are magnitude stats on the sheet (`ol_stats`, stats-adapter naming),
 initialised from the NPC/creature AIDT. As built (MA4a, 2026-11-26): `mw_stats` defs `hello`/`fight`/`flee`/`alarm`
 (indices 140-143, `MwIdx::ai_settings`, appended after the magnitudes), AIDT read unsigned, floor 0 and no cap (OpenMW
 `stat.cpp` 22-28: Hello is a distance and may pass 100). As built (MA4e, 2026-11-26): persuasion reads the speaker's
@@ -316,10 +316,10 @@ a `StatCommand` on the speaker); the unsaved `ai_settings` overlay and `Actor.ai
   is the Classic rule; the modern response (flee by temperament and danger) is AI49. Intimidation already lives in
   `mw_rpg::persuasion`.
   Wired 2026-12-22 (`mw_walkers_bevy/src/flee_rating.rs`): whoever has no temperament (creatures, a class without a row,
-  all of Classic) and is hostile to someone runs once the rating reaches 100 (`sf_ai_bevy::flight`), only with `ai.flight.enabled` (off by default). Health is the sheet's,
+  all of Classic) and is hostile to someone runs once the rating reaches 100 (`ol_ai_bevy::flight`), only with `ai.flight.enabled` (off by default). Health is the sheet's,
   Flee the sheet's modified value (`mw_rpg_bevy` `fight_disposition.rs`), the record's without a sheet; the best action's rating counts as 0 (fists).
-- **Temperament** (AI49, Modern; `superfargoth/docs/specs/ai.md` "Temperament"): every class of the shipped content
-  has an `sf.ai.temperament_of` row `class:<class>` (`bevyrrowind/base/records/temperaments.ron`): fight for guards,
+- **Temperament** (AI49, Modern; `openlands/docs/specs/ai.md` "Temperament"): every class of the shipped content
+  has an `sf.ai.temperament_of` row `class:<class>` (`scrib/base/records/temperaments.ron`): fight for guards,
   Ordinators, Armigers and combat classes (and their service variants), test for rogues, thieves, agents, acrobats,
   smugglers, monks, hunters and Dreamers, flee for savants, bards, pilgrims, healers, priests, alchemists, enchanters,
   wise women, freeze for paupers and slaves, confront for the rest (merchants, nobles, casters, townsfolk). An
@@ -333,7 +333,7 @@ a `StatCommand` on the speaker); the unsaved `ai_settings` overlay and `Actor.ai
   90 degrees), `classic_concealment` (x - y), `awareness_check(roll)` (dead or disabled never). Pure: the Classic
   preset's `AiDetectionRules` wiring (observer stats from crime's views) is a later row.
 - **Perception profile** (`mw_ai::perception`, AI0g; ai.md "Perception profile"): presets and state records in
-  `bevyrrowind/base/ai/perception.ron`, curves as `mw.perception.*` tunables (source `Guess` unless OpenMW gives the
+  `scrib/base/ai/perception.ron`, curves as `mw.perception.*` tunables (source `Guess` unless OpenMW gives the
   number; OpenMW lines below checked on a local checkout at `4e718b50`, `awarenessCheck` at 1603 as at `b8285cc9`).
   Split for **Meter**: `awarenessCheck`'s observer half becomes the profile, its target half (sneak term, chameleon,
   invisibility) stays in `DetectionRules::concealment`, its facing test is `f_cone`.
@@ -366,7 +366,7 @@ a `StatCommand` on the speaker); the unsaved `ai_settings` overlay and `Actor.ai
 ## Reactions (MWR1a)
 
 - **Rows**: Morrowind's answers to the framework's concern kinds are base-mod overrides of `sf.ai.concern_rule`
-  (`bevyrrowind/base/records/reactions.ron`, applied after `sf_ai`'s concerns.ron). Morrowind records no households or
+  (`scrib/base/records/reactions.ron`, applied after `ol_ai`'s concerns.ron). Morrowind records no households or
   employers (the hook answers owner, guard, faction, stranger) and a faction owns property as often as a person
   (`CNAM`); a faction-owned ref is owned only against actors outside the faction or below its rank (OpenMW
   mechanicsmanagerimp.cpp `isAllowedToUse`, 80-105 @ b6bd7832), so members are its household: the faction relation
@@ -391,12 +391,12 @@ a `StatCommand` on the speaker); the unsaved `ai_settings` overlay and `Actor.ai
   `iFightTrespass/Pickpocket/Attack/Killing`; Alarm decides who reports; **guards** (`Alarm ≥ 100` and class Guard)
   get a *Pursue* directive (OpenMW `AiPursue`), across doors; arrest dialogue on contact (pay, jail, resist);
   `iCrimeThreshold`, faction expulsion.
-- Crime records are world facts in the `sf_ai` fact store (per faction, with witnesses), so they save once.
+- Crime records are world facts in the `ol_ai` fact store (per faction, with witnesses), so they save once.
 
 ## Fast-forward (rest, wait)
 
 `fastForward` (`aipackage.hpp` 89, `actors.cpp` `fastForwardAi` 2413): wanderers to a random pathgrid point within
-their radius, travellers to their destination. Implemented as the adapter half of `sf_ai::fast_forward`, also used by
+their radius, travellers to their destination. Implemented as the adapter half of `ol_ai::fast_forward`, also used by
 tier-0 actors when a player rests.
 
 As built (MA7a, `mw_ai/src/fast_forward.rs`, port of `aiwander.cpp` :770-922 at `b8285cc9`): `allowed_positions(graph,
@@ -412,7 +412,7 @@ paralysed actors not moved (seam; caller, MA7b), travellers not teleported (tier
 `WanderPlanner`'s allowed set differs (no connectivity, no closest removal, no single-node extension).
 
 As built (MA7b, `OpenMW` `Actors::fastForwardAi` 2413 at `b8285cc9`): `advance_sky` (`mw_rpg_bevy` services) records each
-clock skip in `sf_ai_bevy::AiTimeSkips` (merged spans; a resource, since a frame may run no fixed tick). Next tick
+clock skip in `ol_ai_bevy::AiTimeSkips` (merged spans; a resource, since a frame may run no fixed tick). Next tick
 (`mw_walkers_bevy/src/logical.rs`): Enter demotes every awake body with a stack, not dead, held (knocked down) or
 paralysed (`paralyze` > 0), at the span start; Step runs `AiTierZero::fast_forward` (whole store, not only due states)
 with `MorrowindFastForward` plus live occupancy (every state, other bodies, the player; each actor's entry moved as it
@@ -421,7 +421,7 @@ a pure swimmer (bodiless: never); tier 0 does not know paralysis (a dormant para
 
 ## Schedules for vanilla NPCs (owner 2026-11-08, modern addition)
 
-Checked 2026-11-29 (MA8-S) against today's code: AI11a-f built the framework (`sf_ai/src/schedule.rs`: `ScheduleDef`,
+Checked 2026-11-29 (MA8-S) against today's code: AI11a-f built the framework (`ol_ai/src/schedule.rs`: `ScheduleDef`,
 `resolve`, `ScheduleRules`, `reconcile`, `ScheduledEnv`; `AiSchedules` inserted by the game; `MorrowindPolicy` stacks a
 `Schedule` push above the top `Record`/`Schedule` entry, AI11f), AI14 the beds (`WindowAct::Use { tags: ["bed.lie"] }`,
 asleep while lying, AI14e), AI27 free time (ranks above `Schedule`). Nothing implements `ScheduleRules` for Morrowind
@@ -435,7 +435,7 @@ yet and no schedule record ships: MA8 is that.
   Nexus mod stops barter/services 22:00-07:00 except healers [NX-56629] (U). KCD2: shops keep hours, a keeper may be
   absent at night (player reports only, no source read in full, so not used).
 - **Records (moddable).** The three patterns are `sf.ai.schedule` records in the builtin mod
-  (`bevyrrowind/base/records/schedules.ron`, kind registered in `register_kinds`); who gets which is a Morrowind record kind
+  (`scrib/base/records/schedules.ron`, kind registered in `register_kinds`); who gets which is a Morrowind record kind
   `mw.ai.schedule_rule { schedule, who, order }` (`who`: `Serves` = barter or any service flag but travel, `Class(name)`,
   `Wanderer` = exterior placement with an `AI_W` distance; AIX-1: `Npc(id)` one NPC, `Cell(name)` every NPC placed in
   that cell, so a mod gives one business its own pattern with a lower `order`). The first rule by `order` whose `who` matches and whose
@@ -444,7 +444,7 @@ yet and no schedule record ships: MA8 is that.
   rebuilds the index from `LiveRecords` (`ai_schedules::reload_schedules`, `ScheduleSwitch::rebuild`; extenders re-feed
   NPCs placed outside the cells, the AI lab's cast) and replaces `AiSchedules` (a rules change: windows re-picked, no
   teleport); a reload with record errors keeps the old index. Lamp rounds (`ai/lamp_rounds.ron`, a data file the builtin
-  mod serves, `bevyrrowind/base/`) reload on the new `mw_boot_bevy::DataChanged` (non-record files changed, with the
+  mod serves, `scrib/base/`) reload on the new `mw_boot_bevy::DataChanged` (non-record files changed, with the
   new VFS) and on `RecordsChanged` (AIX-3b, `ai_ambient::reload_lamp_rounds`): town rounds re-resolved over the live
   records, placed rounds kept (`AmbientBuild::placed_rounds`), a file that does not parse keeps the last good one.
 - **Anchors** (`mw_ai::schedules`, resolved once at load): `post` = the NPC's placement (cell, position); a `Stay` at
@@ -485,8 +485,8 @@ yet and no schedule record ships: MA8 is that.
 
 **As built (MA8a, 2026-11-29):** `mw_ai::schedules` holds `ScheduleRule { schedule, who, order }` (`Who::Serves |
 Class(id) | Wanderer`), `ANCHOR_POST`/`ANCHOR_BED`, `register_schedule_kinds` (both kinds; `mw_mods` calls it in
-`register_kinds` and `base_record_db`) and `ordered_rules` (order, then id). `bevyrrowind/base/records/schedules.ron`
-(4th `bevyrrowind/base/records/` file): `mw.shop`, `mw.tavern`, `mw.commoner` patterns and rules (orders 10 tavern, 20 shop, 30
+`register_kinds` and `base_record_db`) and `ordered_rules` (order, then id). `scrib/base/records/schedules.ron`
+(4th `scrib/base/records/` file): `mw.shop`, `mw.tavern`, `mw.commoner` patterns and rules (orders 10 tavern, 20 shop, 30
 commoner); post caps 16 / 16 / 32 m, bed `Use(3 m, ["bed.lie"])` (Guess). Test `mw_mods` builtin schedules: 3 + 3, order,
 every minute of a Tamrielic day in exactly one window.
 **As built (MA8b):** `ScheduleIndex::build(db, cal)` over every placed NPC: `quest_veto` first (`shelter_veto` minus the
@@ -509,7 +509,7 @@ Darvel, Todwendy, Meldor, Milie Hastien, Ra'Virr, Thorek), 2 commoners; guards s
 **As built (MA8d):** `mw_exterior_bevy/src/ai_schedules.rs`, added with the walkers beside `ai_ambient::add`: the
 index built once at load on the AI calendar (`ai_ambient::ai_calendar`), its report logged; `mw.rules.ai.schedules`
 (`mw_ai::schedules::SCHEDULES`, bool, on, live; Classic off) decides whether `AiSchedules` exists (`sync_schedules`,
-`FixedUpdate` before `AiLogicalSystems::Step`, on change): off = no rules (`NoSchedules`), so a flip is an `sf_ai_bevy`
+`FixedUpdate` before `AiLogicalSystems::Step`, on change): off = no rules (`NoSchedules`), so a flip is an `ol_ai_bevy`
 rules change. Real install: Meldor (Balmora armorer) seeded at 07:59 is still in the shop's 20-08 bed window (bed pair
 over its record wander), post pair at 08:00, bed pair at 20:00; off = its record wander alone at all three times.
 
@@ -527,7 +527,7 @@ lists the links whose every refused end is one, someone opening each (vanilla: 8
 doors through it, the opener looked up lazily the first time a door asks in a tick: the `GoTo` route and the
 `Traverse`'s door feed. The console's `ai.sendto` still opens no lock.
 
-**As built (MA8g2):** `sf_ai::LogicalEnv::point_on` and `LogicalState::position_at` take the actor's key (the step
+**As built (MA8g2):** `ol_ai::LogicalEnv::point_on` and `LogicalState::position_at` take the actor's key (the step
 and promotion pass it), so a route is placed as it was planned for that actor. `WorldGraphEnv::with_actor_doors`
 gives each actor its own door states (route cache keyed by actor); the tier-0 step and promotion feed it
 `TierZeroOpeners`: the body's `Opener` read once a tick, only when a locked link in `DoorOpeners` asks.
@@ -569,9 +569,9 @@ AI12-R 2026-11-27 against the code and OpenMW @ 5f3aafb, every cited line read):
 |---|---|---|
 | AI12c | `nav_links::locked_doors` becomes `refused_doors` (counts per reason): a load-door reference (either end of a link) is refused when locked (as now), trapped (`tes3` `Reference::trap` set and non-empty) or its `Door::script` names a `Script` whose `text` holds the token `onactivate` (ASCII case-insensitive; a comment match over-refuses, the safe side). OpenMW `openDoors` refuses trapped and locked doors (`aipackage.cpp` 302-308). Log line gains `T trapped, S scripted` | exact on fixture records: plain door absent, locked / trapped / scripted each `Locked`, counts exact; vanilla counts printed by the existing measurement test |
 | AI12d | `drive_directives` `GoTo` whose goal is in another worldspace (today: stands, logged once, `directive_drive.rs:347-350`): `NavWorldGraph::route` (walk speed, `NavDoorStates::state`, `unlock` never, as tier 0's `WorldGraphEnv`) → `leg_operators(&route.legs[0])` into the `GoTo`'s `OpRunner`; `max_range_m` measures to the leg's `depart`, not the goal. The game feeds a running Traverse `seen = true` until AI12e2 (it walks to the door and holds: no cross without a host). A cross is `GoToStep::Crossed`, never `Done` (the directive is not fulfilled). No route: stands as today. Creatures without OpenMW's `canOpenDoors` (Bipedal or Weapon flag, `aipackage.cpp` 45-48, `creature.cpp` 476-479, 657-660) take no links: same-space goals only | headless: exterior → interior goal gives exactly `[MoveTo(depart), Traverse]`, the NPC stands at `depart` holding; a mudcrab with the same goal gets none; a locked-only route gets none; the stack keeps the `GoTo` |
-| AI12e1 | `Streaming::despawn_from(world, ws, cell, id) -> Option<Entity>` in `sf_world_bevy` (exclusive, outside `StreamingSystems::Drive`, as `spawn_into`): the placement leaves the cell's Active list, its class spawner's `deactivate` runs with the cell's `ActivateCx` (not discarding: the game's `ActorPoseHook::deactivate` keeps it in `ResidentActors`' away map), the entity despawns. Refuses as `spawn_into` does (cell not resident, stage in flight, id not listed, static scene covers it) | headless `sf_world_bevy`: a listed placement leaves the list, `deactivate` ran once, entity gone, the cell's unload runs no second `deactivate`; each refusal changes nothing |
+| AI12e1 | `Streaming::despawn_from(world, ws, cell, id) -> Option<Entity>` in `ol_world_bevy` (exclusive, outside `StreamingSystems::Drive`, as `spawn_into`): the placement leaves the cell's Active list, its class spawner's `deactivate` runs with the cell's `ActivateCx` (not discarding: the game's `ActorPoseHook::deactivate` keeps it in `ResidentActors`' away map), the entity despawns. Refuses as `spawn_into` does (cell not resident, stage in flight, id not listed, static scene covers it) | headless `ol_world_bevy`: a listed placement leaves the list, `deactivate` ran once, entity gone, the cell's unload runs no second `deactivate`; each refusal changes nothing |
 | AI12e2 | host of the crossing: before the runner step, a running Traverse is fed `seen` = any player's gameplay view (`in_view::seen_by_any`, body radius) holds either end, and `NavDoorStates::state`; on `AiLinkCrossed` the body leaves through `despawn_from`, the kept entry moves to `arrive` (`PlacementOverlay::move_to` + the away map, as `bodiless::follow` writes it; the old cell's next fetch spawns no twin) and `AiLogical::demote` stores it there, so an Active arrival cell gets its body through AI10c3c2b1 at an unseen spot | headless, real `Streaming` (as `crossing_wiring_tests.rs`): unloaded interior → no body, tier-0 state at `arrive`, exterior reload no twin; Active arrival → exactly one body after the cross; a seen end → no cross until unseen |
-| AI12f | `PromoteEnv::approaches` on `ViewsEnv` (given `Option<&NavWorldGraph>`): the `depart` points of `WorldGraph::exits_from(at.worldspace)` (each door's front in that space, the reverse crossing's `arrive`) within `mw.ai.promote_door_radius_m` of `at` (m, 5-100, default 30, Guess; game-owned: the `ai.tier.*` `Def`s are `sf_ai_bevy`'s), nearest first. Gap (named): one-way links into the space have no exit there and are left out | headless: seen spot + unseen door front 10 m away → placed there (`EnteredFrom::Approach`); both seen → waits; door 40 m away → waits |
+| AI12f | `PromoteEnv::approaches` on `ViewsEnv` (given `Option<&NavWorldGraph>`): the `depart` points of `WorldGraph::exits_from(at.worldspace)` (each door's front in that space, the reverse crossing's `arrive`) within `mw.ai.promote_door_radius_m` of `at` (m, 5-100, default 30, Guess; game-owned: the `ai.tier.*` `Def`s are `ol_ai_bevy`'s), nearest first. Gap (named): one-way links into the space have no exit there and are left out | headless: seen spot + unseen door front 10 m away → placed there (`EnteredFrom::Approach`); both seen → waits; door 40 m away → waits |
 | AI12g | proof line `ai.links: N crossed, M held seen, K refused` (once a second when non-zero, counters on the `ai.stats` console) | headless counter test on the AI12e2 scenario |
 | AI12h | the owner's way to send an NPC through a door (no content source of a cross-worldspace `GoTo` exists: `AiTravel` stays in the actor's worldspace, `packages.rs` `at(ctx.home.worldspace, ..)`) + owner scene in `visual-checks/ai.md` (status awaiting owner: an NPC sent by console into a Balmora interior leaves out of view, no vanish in view, arrives inside once, no twin) | headless reachability test over the real record db (the verb routes a Balmora NPC to the door) |
 
@@ -587,7 +587,7 @@ the runner's `Done`). `walkers::record_opens_doors` = OpenMW `canOpenDoors` (lev
 records open). New stat `goto_crossings`. Tests: `cross_goto_tests.rs` (3).
 
 **As built (AI12e1, 2026-11-27):** `Streaming::despawn_from(world, spawners, ws, cell, id, entity) -> Option<IndexedPlacement>`
-(`sf_world_bevy` stream.rs): the caller passes the body root (the runtime keeps no id-to-entity map; it must sit under the
+(`ol_world_bevy` stream.rs): the caller passes the body root (the runtime keeps no id-to-entity map; it must sit under the
 cell's near group or one of its batches) and gets back the entry that left the Active list; a batch the body leaves empty
 despawns with it. Refuses also for a Near-only cell (no list). Tests: `tests.rs` `despawn_from_*` (3); the covered-id
 refusal is checked in code, not by a test (needs a scene fixture with an Active cell).
@@ -604,7 +604,7 @@ unchanged (gap). Tests: `link_cross_tests.rs` (2, real `Streaming`), `cross_goto
 (`logical::PROMOTE_DOOR_RADIUS_M`, `PromoteDoorSettings`, in `walkers::TUNABLES`); both `promote_tier0` and `follow_bodiless`
 pass it. Test: `logical_tests::a_seen_spot_walks_in_through_an_unseen_door_front` (grid navmesh, real `resolve_promotion`).
 
-**As built (AI12g, 2026-11-27):** `sf_ai_bevy::AiLinkStats { crossed, held_seen, refused }` (since start; `ai.stats` prints
+**As built (AI12g, 2026-11-27):** `ol_ai_bevy::AiLinkStats { crossed, held_seen, refused }` (since start; `ai.stats` prints
 `links: ...` when the game inserts it). The `GoTo` drive counts a hold on its first seen tick (`GoTo::held`, reset when the walk
 restarts or the Traverse ends), a refusal on the tick a `Locked` state reaches the Traverse, a crossing per `AiLinkCrossed`.
 `link_cross::report_links` logs `ai.links: ...` on change, at most 1/s. Test: `cross_goto_tests::link_counters_count_each_hold_refusal_and_crossing_once`.
@@ -620,7 +620,7 @@ Owner check AI-18.
 Followers keep vanilla's teleport with the player (`actionteleport.cpp` 82-108: within 800 units, not in combat with
 them, `stayoutside` respected) until AI38 walks them through. As built for load doors: `mw_walkers_bevy/src/follow_doors.rs`
 (module docs: who comes, who stays, how one body is kept); paid trips are the same move, and `travel_company` counts the
-fares (travel-adapter.md "Followers"). Escorts as built: `sf_people_bevy/src/directive_drive.rs` (module docs); they stay at a
+fares (travel-adapter.md "Followers"). Escorts as built: `ol_people_bevy/src/directive_drive.rs` (module docs); they stay at a
 door, as in OpenMW. Open: pursuit through doors, a follower's own walk through one.
 
 ## Memory (Nemesis-style) for Morrowind
@@ -647,7 +647,7 @@ filters through a new function family; named enemies remembering and returning a
 |---|---|---|---|
 | **MA1** nav data | two agent classes, area table, `NavGeometrySource` (door leaves out, doorway areas), pathgrid links, door approach points | real install: tile and link counts, bake time per class, creature-radius histogram printed | NV4 |
 | **MA2** packages | AI_* records and MWScript functions → directives, OpenMW `StackPolicy`, `GetAIPackageDone` | exact stack orders vs OpenMW cases; script tests per function | AI4 |
-| **MA3** wander methods (**built 2026-11-18**) | Morrowind wander/idle method set on `sf_ai`; `PathWalkScaffold` removed | headless: wanderers stay within radius; idle chances exact (`roll_idle_with` vs OpenMW `getRandomIdle` at b8285cc; `drive_tests.rs` runs the real Bevy `drive`) | AI6 |
+| **MA3** wander methods (**built 2026-11-18**) | Morrowind wander/idle method set on `ol_ai`; `PathWalkScaffold` removed | headless: wanderers stay within radius; idle chances exact (`roll_idle_with` vs OpenMW `getRandomIdle` at b8285cc; `drive_tests.rs` runs the real Bevy `drive`) | AI6 |
 | **MA4** settings | Hello/Fight/Flee stats + considerations | exact ratings vs OpenMW formulas | AI7 |
 | **MA5** awareness | `awarenessCheck` port as `DetectionModel` Classic; Meter profile split (AI0g) | exact vs formula cases; Classic ignores profile sight fields; **port done 2026-12-01** (`mw_ai::awareness`, 4 + 1 real-install tests), game wiring with the Classic preset | AI8 |
 | **MA6** crime | glue only: a guard's crime `Stance` (crime.md ladder) -> directives (`Warn` approach, `Arrest` talk, `Pursue`, `Attack`); witnesses, reports and bounty are `mw_crime`'s (crime lane decision 14) | scripted stance changes give the expected directive | MA5 |
@@ -670,7 +670,7 @@ As built (MA14, 2026-11-25): `mw_walkers_bevy/src/sight.rs` adds `AiSightPlugin`
 player body gets `Perceivable { Player(HOST_KEY) }` + `PerceivablePose` (fed each tick, survives F11 re-spawn).
 Eye 0.936 x, chest 0.720 x standing height (Drillis-Contini 1966; NPC height = 1.8 m capsule x race `body_scale.y`,
 creatures their fitted capsule, player `ActionBody.params.height`). Perception record kinds registered in `mw_mods`
-(`sf_ai::register_perception_kinds`, moved from `sf_ai_bevy`). Not yet: profile/state adapter, NPCs as targets,
+(`ol_ai::register_perception_kinds`, moved from `ol_ai_bevy`). Not yet: profile/state adapter, NPCs as targets,
 player race height, record reload, explicit worldspace filter (dormant observers skip checks).
 
 As built (MA16, 2026-11-25): `mw_walkers_bevy/src/light_inputs.rs` writes `AiLightInputs` each fixed tick (after
@@ -723,16 +723,16 @@ no `Avoider` (a scripted level actor; until 2026-12-08 also AI_W distance 0) get
 keeps it through the reaction's stands; at the hand-back it is removed (`Reaction::lent_avoider`; a `Walker`'s own
 `Avoider` is never taken), so stands on post and scripted paths stay non-reactive.
 
-As built (AI8h2, 2026-11-25): `Phase::React` in the same layer. `Reaction` keeps a `sf_ai::ReactState` (+ the revision its
+As built (AI8h2, 2026-11-25): `Phase::React` in the same layer. `Reaction` keeps a `ol_ai::ReactState` (+ the revision its
 `OpRunner` started with); `ReactState::update` runs every tick for every actor with awareness and a perception setup, even
 during a search or off the navmesh (double take and no-re-react need every band change). Order per tick: Search (`Run`),
 a search that ended starts the Return, React (any phase but Search; pre-empts Routine or Return, records the anchor,
 restarts the operators on a new revision, Walk gait), then the Return steps. An idle goal (band dropped, hold over)
 returns to the anchor. Curious = face the stimulus; Suspicious walks one `react_step_m` toward the LKP and stands facing
 it (no creep). Tunables `ai.perception.react_{step_m,retarget_m,hold_s,face_delay_s}` bound into
-`AiPerceptionSettings.react` (`sf_ai_bevy/src/perception.rs`). A Curious wanderer now stops to look.
+`AiPerceptionSettings.react` (`ol_ai_bevy/src/perception.rs`). A Curious wanderer now stops to look.
 
-As built (MA20a, 2026-11-26): `sf_people_bevy/src/in_view.rs` writes the allocator's `AiInView` (FixedUpdate, before
+As built (MA20a, 2026-11-26): `ol_people_bevy/src/in_view.rs` writes the allocator's `AiInView` (FixedUpdate, before
 `AiAllocSystems::Allocate`, insert/remove on change) on every awake `AiActor` + `Mover` whose bounding sphere is inside
 any `AiViewer`'s frustum widened by `ai.view.margin_m` (2 m) and within `ai.view.max_m` (60 m, past sight's lose
 range; Guess). `AiViewer` (eye, rotation, vertical FOV, aspect: MassLOD viewer info) is gameplay data on the player's
@@ -747,6 +747,6 @@ it set: an actor already pinned (combat, scripted) keeps its pin and is not re-p
 
 ## Open questions
 
-None open. Decided 2026-11-08 (owner-delegated; `superfargoth/docs/research/ai-nav-decisions-2026-11-08.md` (e), (f),
+None open. Decided 2026-11-08 (owner-delegated; `openlands/docs/research/ai-nav-decisions-2026-11-08.md` (e), (f),
 (h)): three first patterns with guards unscheduled; merchants never refuse service; crime in `mw_rpg::crime`. Shop
 hours and pattern choice are taste calls the owner may overturn cheaply (data and one setting).

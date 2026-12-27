@@ -5,15 +5,15 @@
 #![allow(clippy::many_single_char_names, clippy::similar_names)]
 
 use glam::Vec3;
-use sf_world::{PlacementClass, PlacementFlags, RecordRef};
-use sf_worldgen::filter::FilterParams;
-use sf_worldgen::guide::Guide;
-use sf_worldgen::scatter::{CanopyTargets, Params, WaterMask};
-use sf_worldgen::scatter_calib::Calibration;
-use sf_worldgen::scatter_fields::{FieldSample, GridFields};
-use sf_worldgen::scatter_product;
-use sf_worldgen::scatter_species::{Layer, SpeciesFile};
-use sf_worldgen::tiles::{GuideTiles, TileSettings};
+use ol_world::{PlacementClass, PlacementFlags, RecordRef};
+use ol_worldgen::filter::FilterParams;
+use ol_worldgen::guide::Guide;
+use ol_worldgen::scatter::{CanopyTargets, Params, WaterMask};
+use ol_worldgen::scatter_calib::Calibration;
+use ol_worldgen::scatter_fields::{FieldSample, GridFields};
+use ol_worldgen::scatter_product;
+use ol_worldgen::scatter_species::{Layer, SpeciesFile};
+use ol_worldgen::tiles::{GuideTiles, TileSettings};
 
 use crate::flora::towns::TownMask;
 use crate::flora::{self, FloraRun, GROUP_FLORA, GROUP_ROCKS, Learned, SourceRef, World};
@@ -57,7 +57,7 @@ fn sref(key: &str, group: u8, m: &Mosaic, c: f64, r: f64, up: [f32; 3], scale: f
     SourceRef {
         key: key.into(),
         base: RecordRef::new("STAT", key),
-        model: sf_vfs::VfsPath::new(&format!("meshes/f/{key}.nif")).ok(),
+        model: ol_vfs::VfsPath::new(&format!("meshes/f/{key}.nif")).ok(),
         class: PlacementClass::Static,
         flags: PlacementFlags::empty(),
         group,
@@ -145,7 +145,7 @@ fn learning_fills_the_rows_models_sizes_pose_and_slope() {
     assert!((l.rock_density[1] - 5.0 / land).abs() < 1e-12 && l.rock_density[0].abs() < f64::EPSILON);
 }
 
-fn geology_table() -> sf_worldgen::geology::GeologyTable {
+fn geology_table() -> ol_worldgen::geology::GeologyTable {
     crate::geology::AdapterGeology::from_toml(&mw_base::GAME.text("worldgen/geology.toml")).unwrap().table
 }
 
@@ -153,7 +153,7 @@ fn geology_table() -> sf_worldgen::geology::GeologyTable {
 /// context exactly when their geology unit has outcrops.
 #[test]
 fn shipped_rock_units_are_the_geology_units_with_built_classes() {
-    use sf_worldgen::scatter_species::{RockContext, RockEntry};
+    use ol_worldgen::scatter_species::{RockContext, RockEntry};
     let f = shipped();
     let geo = geology_table();
     let units: Vec<&str> = f.rock_units.keys().map(String::as_str).collect();
@@ -167,7 +167,7 @@ fn shipped_rock_units_are_the_geology_units_with_built_classes() {
         assert!(!ru.entries(RockContext::Talus).is_empty() && !ru.entries(RockContext::Field).is_empty(), "{}", u.name);
         for e in ru.entries.values().flatten() {
             let RockEntry::Class { class, .. } = e else { panic!("{}: the shipped file names no model", u.name) };
-            assert!(sf_rockgen::ClassTable::builtin().get(class).is_some(), "{}: class {class:?} is not built", u.name);
+            assert!(ol_rockgen::ClassTable::builtin().get(class).is_some(), "{}: class {class:?} is not built", u.name);
         }
     }
 }
@@ -177,7 +177,7 @@ fn shipped_rock_units_are_the_geology_units_with_built_classes() {
 /// override changes something (a density or a list unlike the unit's).
 #[test]
 fn shipped_rock_regimes_cover_the_class_table_with_built_classes() {
-    use sf_worldgen::scatter_species::{RockContext, RockEntry, default_rock_regimes};
+    use ol_worldgen::scatter_species::{RockContext, RockEntry, default_rock_regimes};
     let f = shipped();
     assert_eq!(f.rock_regimes, default_rock_regimes(), "the framework map, copied");
     assert_eq!(f.rock_regime_names, ["arid", "frost", "semi-arid", "temperate", "wet"]);
@@ -195,7 +195,7 @@ fn shipped_rock_regimes_cover_the_class_table_with_built_classes() {
             assert!(changed, "{} {r}: the override changes nothing", u.name);
             for e in o.entries.values().flatten() {
                 let RockEntry::Class { class, .. } = e else { panic!("{} {r}: the shipped file names no model", u.name) };
-                assert!(sf_rockgen::ClassTable::builtin().get(class).is_some(), "{} {r}: class {class:?} is not built", u.name);
+                assert!(ol_rockgen::ClassTable::builtin().get(class).is_some(), "{} {r}: class {class:?} is not built", u.name);
             }
         }
     }
@@ -207,7 +207,7 @@ fn shipped_rock_regimes_cover_the_class_table_with_built_classes() {
 /// every context its units list, weighted by its count x the region's geology unit share; the file stays valid.
 #[test]
 fn learned_rock_models_become_entries_weighted_by_unit_share() {
-    use sf_worldgen::scatter_species::{EntryPlace, RockContext, RockEntry};
+    use ol_worldgen::scatter_species::{EntryPlace, RockContext, RockEntry};
     let m = mosaic();
     let geo = geology_table();
     let models = |l: &Learned, unit: &str| -> Vec<(RockContext, RockEntry)> {
@@ -432,8 +432,8 @@ fn scatter_v2_on_the_ten_times_guide_tile_alone_and_placements() {
 fn scatter_v2_keeps_out_of_towns_and_clearings() {
     use flora::towns::{TownParams, footprint};
     use glam::{DVec3, Quat};
-    use sf_coords::{WorldPos, WorldTransform};
-    use sf_world::{Placement, PlacementId};
+    use ol_coords::{WorldPos, WorldTransform};
+    use ol_world::{Placement, PlacementId};
 
     let m = mosaic();
     let regions = regions();
@@ -445,7 +445,7 @@ fn scatter_v2_keeps_out_of_towns_and_clearings() {
     let wall = |key: &str, x: f64, y: f64, yaw: f32| Placement {
         id: PlacementId::from_key("test.town", key.as_bytes()),
         base: RecordRef::new("STAT", "wall"),
-        model: sf_vfs::VfsPath::new("meshes/x/wall.nif").ok(),
+        model: ol_vfs::VfsPath::new("meshes/x/wall.nif").ok(),
         transform: WorldTransform {
             pos: WorldPos::from_f64(DVec3::new(x, 5.0, -y)),
             rotation: Quat::from_rotation_y(yaw),
@@ -616,10 +616,10 @@ fn the_full_radius_places_everything_round_the_focus_at_load() {
 #[test]
 fn the_calibration_is_the_guide_census_and_sits_beside_the_product() {
     use flora::ProductUse;
-    use sf_worldgen::scatter::CandidateRules;
-    use sf_worldgen::scatter_calib;
-    use sf_worldgen::scatter_fields::{Fields, Suitability};
-    use sf_worldgen::scatter_stand::{StandClass, StandRules};
+    use ol_worldgen::scatter::CandidateRules;
+    use ol_worldgen::scatter_calib;
+    use ol_worldgen::scatter_fields::{Fields, Suitability};
+    use ol_worldgen::scatter_stand::{StandClass, StandRules};
     let m = mosaic();
     let regions = regions();
     let l = learned(&m);
@@ -709,8 +709,8 @@ fn the_calibration_is_the_guide_census_and_sits_beside_the_product() {
 /// only classes of the shipped class table (the x10 climate run's).
 #[test]
 fn shipped_species_file_parses_and_names_only_table_classes() {
-    use sf_worldgen::climate_classes::ClassTable;
-    use sf_worldgen::scatter_species::{Layer, SpeciesFile};
+    use ol_worldgen::climate_classes::ClassTable;
+    use ol_worldgen::scatter_species::{Layer, SpeciesFile};
     assert_eq!(flora::SPECIES_FILE, "scatter_species.toml");
     let f = SpeciesFile::parse_toml(&mw_base::GAME.text("worldgen/scatter_species.toml")).unwrap();
     let layer = |l: Layer| f.species.iter().filter(|s| s.layer == l).count();
@@ -752,7 +752,7 @@ fn scatter_v2_counts_and_seconds_on_x10s() {
     let (climate, climate_s) = x10s_copy(&src, dir);
 
     let t = Instant::now();
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).unwrap().vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).unwrap().vfs;
     let content = mw_records::load(&vfs, &install.game_files()).unwrap();
     let load_s = t.elapsed().as_secs_f64();
     let cache = std::cell::RefCell::new(HashMap::<String, Option<([f32; 3], [f32; 3])>>::new());
@@ -760,7 +760,7 @@ fn scatter_v2_counts_and_seconds_on_x10s() {
         if let Some(b) = cache.borrow().get(model) {
             return *b;
         }
-        let b = sf_vfs::VfsPath::new(model)
+        let b = ol_vfs::VfsPath::new(model)
             .ok()
             .and_then(|path| vfs.read(&path).ok())
             .and_then(|bytes| mw_nif::load(&bytes).ok())
@@ -819,7 +819,7 @@ fn scatter_v2_counts_and_seconds_on_x10s() {
 /// Copies the guide files of `src` into `dir`, with its climate product when it has one, else makes it there;
 /// returns how and the seconds it took.
 pub(crate) fn x10s_copy(src: &std::path::Path, dir: &std::path::Path) -> (&'static str, f64) {
-    use sf_worldgen::climate_map::{ClimateRequest, run_climate};
+    use ol_worldgen::climate_map::{ClimateRequest, run_climate};
     use std::time::Instant;
     for e in std::fs::read_dir(src).unwrap() {
         let e = e.unwrap();
@@ -846,7 +846,7 @@ pub(crate) fn x10s_copy(src: &std::path::Path, dir: &std::path::Path) -> (&'stat
 
 /// Prints the per-class table of a run: land, stems/ha per layer against the class's canopy target, crown cover.
 fn class_table(first: &FloraRun, f: &GridFields) {
-    use sf_worldgen::scatter_fields::Fields;
+    use ol_worldgen::scatter_fields::Fields;
     let names = f.class_names().to_vec();
     let n = names.len();
     let mut land = vec![0u64; n + 1];
@@ -901,9 +901,9 @@ fn canopy_density_trace_on_x10s() {
     use std::collections::HashMap;
     use std::path::{Path, PathBuf};
 
-    use sf_worldgen::scatter::{CandidateRules, Cover, compete};
-    use sf_worldgen::scatter_fields::{Fields, Suitability};
-    use sf_worldgen::scatter_stand::{StandClass, StandMap, StandRules};
+    use ol_worldgen::scatter::{CandidateRules, Cover, compete};
+    use ol_worldgen::scatter_fields::{Fields, Suitability};
+    use ol_worldgen::scatter_stand::{StandClass, StandMap, StandRules};
 
     let Ok((install, _)) = mw_install::MorrowindInstall::detect(None) else {
         eprintln!("no Morrowind install detected; skipping");
@@ -918,14 +918,14 @@ fn canopy_density_trace_on_x10s() {
     let tmp = tempfile::tempdir().unwrap();
     let dir = tmp.path();
     x10s_copy(&src, dir);
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).unwrap().vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).unwrap().vfs;
     let content = mw_records::load(&vfs, &install.game_files()).unwrap();
     let cache = std::cell::RefCell::new(HashMap::<String, Option<([f32; 3], [f32; 3])>>::new());
     let bounds = |model: &str| {
         if let Some(b) = cache.borrow().get(model) {
             return *b;
         }
-        let b = sf_vfs::VfsPath::new(model)
+        let b = ol_vfs::VfsPath::new(model)
             .ok()
             .and_then(|path| vfs.read(&path).ok())
             .and_then(|bytes| mw_nif::load(&bytes).ok())
@@ -1121,16 +1121,16 @@ fn calibration_gap(
     world: &World<'_>,
     f: &GridFields,
     water: &WaterMask,
-    rules: &sf_worldgen::scatter::CandidateRules<'_>,
-    canopy: &[sf_worldgen::scatter_fields::Suitability],
+    rules: &ol_worldgen::scatter::CandidateRules<'_>,
+    canopy: &[ol_worldgen::scatter_fields::Suitability],
     excluded: &(dyn Fn(f64, f64) -> bool + Sync),
     guide_land: &[u64],
 ) {
     use std::collections::{BTreeMap, BTreeSet};
 
-    use sf_worldgen::scatter_calib;
-    use sf_worldgen::scatter_fields::Fields;
-    use sf_worldgen::scatter_stand::StandRules;
+    use ol_worldgen::scatter_calib;
+    use ol_worldgen::scatter_fields::Fields;
+    use ol_worldgen::scatter_stand::StandRules;
 
     let lf = &run.learned.file;
     let cal = run.calibration.as_ref().expect("the passes' calibration");
@@ -1279,7 +1279,7 @@ fn rock_scratch(name: &str) -> std::path::PathBuf {
 
 /// Writes the fixture's geology product for `world` into `dir`.
 fn write_geology(world: &World<'_>, dir: &std::path::Path) {
-    use sf_worldgen::geology::{GeologyMap, GeologyParams, declared_defaults, f16_bits};
+    use ol_worldgen::geology::{GeologyMap, GeologyParams, declared_defaults, f16_bits};
     let table = geology_table();
     let idx = |n: &str| u8::try_from(table.units.iter().position(|u| u.name == n).unwrap()).unwrap();
     let g = &world.guide;
@@ -1308,7 +1308,7 @@ fn write_geology(world: &World<'_>, dir: &std::path::Path) {
 #[test]
 fn rock_ground_reads_the_geology_product_unit_and_cliff() {
     use flora::rocks::{Ground, guide_geology};
-    use sf_worldgen::scatter_rocks::RockGround;
+    use ol_worldgen::scatter_rocks::RockGround;
     let (m, regions) = (mosaic(), regions());
     let t = tiles(&m);
     let towns = TownMask::default();
@@ -1357,8 +1357,8 @@ fn rock_ground_reads_the_geology_product_unit_and_cliff() {
 #[test]
 fn rock_ground_without_a_product_takes_the_region_default_unit() {
     use flora::rocks::Ground;
-    use sf_worldgen::geology::{GeologyTable, RegionShares};
-    use sf_worldgen::scatter_rocks::RockGround;
+    use ol_worldgen::geology::{GeologyTable, RegionShares};
+    use ol_worldgen::scatter_rocks::RockGround;
     let m = mosaic();
     let t = tiles(&m);
     let towns = TownMask::default();
@@ -1401,7 +1401,7 @@ fn rock_ground_without_a_product_takes_the_region_default_unit() {
 #[test]
 fn rock_ground_candidates_tile_alone() {
     use flora::rocks::{Ground, guide_geology};
-    use sf_worldgen::scatter_rocks::{RockCandidate, RockRules, RockValues};
+    use ol_worldgen::scatter_rocks::{RockCandidate, RockRules, RockValues};
     let (m, regions) = (mosaic(), regions());
     let t = tiles(&m);
     let towns = TownMask::default();
@@ -1446,8 +1446,8 @@ fn rock_ground_candidates_tile_alone() {
 #[test]
 fn rock_layer_in_the_passes_tile_alone_share_zero_and_groups() {
     use flora::rocks::{Ground, RockMesh, Rocks, guide_geology, pass_prior, rock_placements, values_of};
-    use sf_worldgen::scatter::LayerWinners;
-    use sf_worldgen::scatter_species::RockContext;
+    use ol_worldgen::scatter::LayerWinners;
+    use ol_worldgen::scatter_species::RockContext;
     let (m, regions) = (mosaic(), regions());
     let mut l = learned(&m);
     l.rocks[0].scale = [0.05, 0.4];
@@ -1554,10 +1554,10 @@ fn rock_layer_in_the_passes_tile_alone_share_zero_and_groups() {
 fn library_placements_on_the_run(run: &FloraRun) {
     let lib_rocks = flora::rocks::library_rocks(run);
     assert!(!lib_rocks.is_empty(), "the fixture run has library rocks");
-    let none = flora::rocks::library_placements(run, &sf_rockgen::Libraries::default());
+    let none = flora::rocks::library_placements(run, &ol_rockgen::Libraries::default());
     assert_eq!((none.placements.len(), none.dropped), (0, lib_rocks.len()), "no library: all dropped");
     let classes: std::collections::BTreeSet<_> = lib_rocks.iter().map(|r| r.class.clone()).collect();
-    let libs = sf_rockgen::Libraries::new(classes.into_iter().map(|c| (c, rock_library(1.0, &[[1.0, 0.8, 0.5]]))));
+    let libs = ol_rockgen::Libraries::new(classes.into_iter().map(|c| (c, rock_library(1.0, &[[1.0, 0.8, 0.5]]))));
     let all = flora::rocks::library_placements(run, &libs);
     assert_eq!(all.dropped, 0);
     assert_eq!(all.placements.iter().map(|p| p.id).collect::<Vec<_>>(), lib_rocks.iter().map(|r| r.id).collect::<Vec<_>>());
@@ -1565,21 +1565,21 @@ fn library_placements_on_the_run(run: &FloraRun) {
 
 /// A rock library of size mark `size_m` whose variants have LOD0 boxes from the origin to each `max` shifted by -0.25
 /// on y (off-centre, so the axis conversion is visible in the bounds).
-fn rock_library(size_m: f32, maxes: &[[f32; 3]]) -> sf_rockgen::Library {
+fn rock_library(size_m: f32, maxes: &[[f32; 3]]) -> ol_rockgen::Library {
     let variants = maxes
         .iter()
         .zip(1u64..)
-        .map(|(m, seed)| sf_rockgen::Variant {
+        .map(|(m, seed)| ol_rockgen::Variant {
             seed,
-            lods: sf_rockgen::RockLods {
+            lods: ol_rockgen::RockLods {
                 lods: Vec::new(),
-                bounds: sf_rockgen::Aabb { min: [-m[0] * 0.5, -0.25, -m[2] * 0.5], max: [m[0] * 0.5, m[1] - 0.25, m[2] * 0.5] },
+                bounds: ol_rockgen::Aabb { min: [-m[0] * 0.5, -0.25, -m[2] * 0.5], max: [m[0] * 0.5, m[1] - 0.25, m[2] * 0.5] },
                 hash: seed,
             },
             hull: None,
         })
         .collect();
-    sf_rockgen::Library { key: 7, size_m, variants }
+    ol_rockgen::Library { key: 7, size_m, variants }
 }
 
 /// RG-P2: library rocks become `ROCK_LIBRARY` placements with their own ids, the variant `hash mod n` as model id,
@@ -1590,13 +1590,13 @@ fn rock_library(size_m: f32, maxes: &[[f32; 3]]) -> sf_rockgen::Library {
 fn library_rocks_become_placements_with_model_infos() {
     use flora::rocks::{LIBRARY_BASE_KIND, RockPlacement, engine_bounds, resolve_library_rocks};
     use mw_world::source::ROCK_LIBRARY;
-    use sf_coords::{WorldPos, WorldTransform};
-    use sf_rockgen::placed::parse_model_id;
-    use sf_world::PlacementId;
+    use ol_coords::{WorldPos, WorldTransform};
+    use ol_rockgen::placed::parse_model_id;
+    use ol_world::PlacementId;
     let maxes = [[2.0, 1.5, 0.8], [2.0, 1.2, 1.0], [1.6, 2.0, 0.5]];
-    let libs = sf_rockgen::Libraries::new([
+    let libs = ol_rockgen::Libraries::new([
         ("talus".to_owned(), rock_library(2.0, &maxes)),
-        ("slab".to_owned(), sf_rockgen::Library { key: 8, size_m: 1.0, variants: Vec::new() }),
+        ("slab".to_owned(), ol_rockgen::Library { key: 8, size_m: 1.0, variants: Vec::new() }),
     ]);
     let rotation = glam::Quat::from_rotation_x(0.3) * glam::Quat::from_rotation_y(1.1);
     let rock = |n: u8, class: &str, variant: u64, mark: f32, sink: f32| RockPlacement {

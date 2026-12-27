@@ -1,7 +1,7 @@
 # Combat hit feel (C29): hit-stop, shake, first-person kick, sound, VFX and rumble as data
 
 Status: spec 2026-12-01 (loop-combat, C29-S). Build row: C29 in the [combat roadmap](../../../docs/roadmaps/combat.md). Parent spec:
-[combat.md](combat.md) "The per-tick pipeline" step 8 (Apply). Morrowind mapping: [combat-adapter.md](../../../bevyrrowind/docs/specs/combat-adapter.md)
+[combat.md](combat.md) "The per-tick pipeline" step 8 (Apply). Morrowind mapping: [combat-adapter.md](../../../scrib/docs/specs/combat-adapter.md)
 "Hit feel (C29)".
 
 ## Goal
@@ -14,16 +14,16 @@ combat.md "Hit-stop"); everything else is presentation and never feeds gameplay.
 
 ## What exists (V = read in code 2026-12-01)
 
-- Hit-stop (V): `sf_combat::HitStop` (`hitstop.rs`), clock rate 0 for `hold` then `1 - (1 - u)^2` over `ease`, both sides;
+- Hit-stop (V): `ol_combat::HitStop` (`hitstop.rs`), clock rate 0 for `hold` then `1 - (1 - u)^2` over `ease`, both sides;
   started in `step.rs:421-422` from the hit row's `stop` (`HitDef.stop`, default the sheet's `defaults.hit_stop.hold` 0.06 s (before C29),
   `ease` 0.10 s, `sheet.rs:176-199`). Owner-confirmed on the light chain (CB-1, combat.md "Owner checks").
-- Presentation event (V): `sf_combat_bevy::HitLanded { attacker, defender, hit, point, kind, tier, side, guard }`
+- Presentation event (V): `ol_combat_bevy::HitLanded { attacker, defender, hit, point, kind, tier, side, guard }`
   (`lib.rs:126-140`), written in `CombatSystems::Apply`. No reader plays a sound, a shake or a VFX for it today.
-- Camera shake (V): `sf_camera::comfort` trauma shake (trauma decays linearly, shake = trauma² x smooth noise, rotation
-  only, scaled by the comfort switch) fed by `sf_camera_bevy::CameraShake { trauma }` messages (camera.md "Comfort"); no
+- Camera shake (V): `ol_camera::comfort` trauma shake (trauma decays linearly, shake = trauma² x smooth noise, rotation
+  only, scaled by the comfort switch) fed by `ol_camera_bevy::CameraShake { trauma }` messages (camera.md "Comfort"); no
   combat writer yet. The defender's flinch kick (Source `ViewPunch`) is specced in camera.md "Hit reactions", not built.
-- Sound (V): `sf_audio_bevy::PlaySound { cue: RecordId, at: SoundAt }` plays any sound record once, any caller.
-- VFX (V): no hit-effect player exists (`sf_effects` is magic effects). Rumble: nothing yet.
+- Sound (V): `ol_audio_bevy::PlaySound { cue: RecordId, at: SoundAt }` plays any sound record once, any caller.
+- VFX (V): no hit-effect player exists (`ol_effects` is magic effects). Rumble: nothing yet.
 
 ## Canonical technique and sources
 
@@ -46,11 +46,11 @@ combat.md "Hit-stop"); everything else is presentation and never feeds gameplay.
 
 ## Reuse check
 
-1. **Bevy**: the trauma shake is the Bevy example's model (already ported into `sf_camera`); rumble is
-   `GamepadRumbleRequest`; sound goes through our `sf_audio_bevy` on Bevy audio. No hit-feel or hit-stop feature in Bevy.
+1. **Bevy**: the trauma shake is the Bevy example's model (already ported into `ol_camera`); rumble is
+   `GamepadRumbleRequest`; sound goes through our `ol_audio_bevy` on Bevy audio. No hit-feel or hit-stop feature in Bevy.
 2. **Crates**: `bevy_trauma_shake` is 2D-only (docs.rs 0.6, Bevy 0.17); `bevy_camera_shake` supports 3D but its table stops at
    Bevy 0.15 (docs.rs 6.0.0). Neither adds a table or hit-stop; our shake already exists. Nothing to adopt.
-3. **Own**: the lookup table (a few dozen rows, Bevy-free in `sf_combat`) and the cue writer (thin, `sf_combat_bevy`).
+3. **Own**: the lookup table (a few dozen rows, Bevy-free in `ol_combat`) and the cue writer (thin, `ol_combat_bevy`).
 
 ## Industry comparison
 
@@ -64,7 +64,7 @@ combat.md "Hit-stop"); everything else is presentation and never feeds gameplay.
 
 ## Data model
 
-`sf_combat::HitFeelTable` (Bevy-free, serde RON, content-loaded like sheets): rows `HitFeelRow { class, tier, material }`
+`ol_combat::HitFeelTable` (Bevy-free, serde RON, content-loaded like sheets): rows `HitFeelRow { class, tier, material }`
 -> `HitFeel`, each key a `TagId` or `*`. **Lookup order** (first match wins): `(class, tier, material)`, `(class, tier, *)`,
 `(*, tier, material)`, `(*, tier, *)`, then the built-in default row of the tier. Tiers: `combat.md` "Poise" (`Additive`,
 `Small`, `Medium`, `Large`). Inputs:
@@ -93,7 +93,7 @@ presentation component). `stop = row.stop.unwrap_or(table.stop(class, tier)) x (
 `.stop_max_s`, in `step.rs` where `HitStop::new` runs: integer ticks, identical on every peer. A sheet row's explicit `stop`
 still wins (authored moves keep their beat).
 
-**Presentation half**: `sf_combat_bevy` reads the frame's `HitLanded`, looks up the row and writes `HitFeelCue { attacker,
+**Presentation half**: `ol_combat_bevy` reads the frame's `HitLanded`, looks up the row and writes `HitFeelCue { attacker,
 defender, point, feel: HitFeel, material }`; readers: the player camera (`CameraShake { trauma }` for the player as attacker or
 defender; in first person the attacker's kick, a new deterministic `kick` on the shake path, after the look, never into
 `Command.view`, camera.md "Hit reactions"), audio (adapter: `PlaySound`), rumble (`GamepadRumbleRequest::Add` for the
@@ -142,20 +142,20 @@ light one; does the camera shake support the hit without blurring the target.
 
 ## As built (C29, 2026-12-01)
 
-- `sf_combat::feel` (`feel.rs`): `HitFeelTable` (RON `HitFeelDef { tuning, rows }`, lives in `Movesets::feel`), the lookup
+- `ol_combat::feel` (`feel.rs`): `HitFeelTable` (RON `HitFeelDef { tuning, rows }`, lives in `Movesets::feel`), the lookup
   above, `hit_stop(row_stop, class, tier, guarded)`; every value a `combat.feel.*` `Def` (`ENABLED` too). `HitRow.stop` is
   `Option`; `HitStopDef` keeps only `ease` (the dead `hold` was removed from every sheet); `Defaults.feel` (default
   `"medium"`); `Outcome.feel`; `CombatEvent::HitLanded.feel`. A material row may not set `stop_s` (compile error).
-- `sf_combat_bevy::feel`: `HitFeelSettings`, `HitMaterial { body: Vec, guard }` (one component instead of a separate
-  `GuardFeel`; C29m: one material per covered part, one picked per hit by `sf_combat::roll` over (tick, attacker, hit row,
+- `ol_combat_bevy::feel`: `HitFeelSettings`, `HitMaterial { body: Vec, guard }` (one component instead of a separate
+  `GuardFeel`; C29m: one material per covered part, one picked per hit by `ol_combat::roll` over (tick, attacker, hit row,
   defender)),
   `HitFeelCue`; trauma and kick go per camera through `PlayerCamera::add_trauma` / `add_kick` (not the global
   `CameraShake`, so an NPC-vs-NPC hit touches no camera); the kick only for a first-person attacker; rumble
   (`GamepadRumbleRequest::Add`) on every connected gamepad when a player camera follows either side.
-- `sf_camera::ViewKick` (`(1 - u)^2` return, a weaker kick never cuts a stronger one, muted by the shake switch), composed
+- `ol_camera::ViewKick` (`(1 - u)^2` return, a weaker kick never cuts a stronger one, muted by the shake switch), composed
   after the shake in first person only. Tests: the four above (`feel.rs` units, `combat.rs`
-  `unauthored_stop_comes_from_the_hit_feel_table_by_weight_class`, `sf_combat_bevy` `hit_feel_on_or_off_never_changes_the_fight`
-  and `hit_feel_cues_route_to_the_player_camera_and_gamepad`), plus `sf_camera` `view_kick_returns_on_its_curve...`.
+  `unauthored_stop_comes_from_the_hit_feel_table_by_weight_class`, `ol_combat_bevy` `hit_feel_on_or_off_never_changes_the_fight`
+  and `hit_feel_cues_route_to_the_player_camera_and_gamepad`), plus `ol_camera` `view_kick_returns_on_its_curve...`.
 - Not yet: the Morrowind half (weight class from the weapon record, `HitMaterial` from armour, cue -> `PlaySound`) is row
   C29m; the game sheet authors every row's `stop`, so its owner-confirmed beats are unchanged.
 
@@ -164,11 +164,11 @@ light one; does the camera shake support the hit without blurring the target.
 Owner: a player must know when a blow hit. Layers, as shipped audio middleware does an impact (the surface, the weapon):
 
 - **Struck**: `sound` of a `sf.combat.hit_feel` row is a list of cues, all played on the struck body (`HitFeelTable::sound_names`).
-- **Weapon**: `sf.combat.weapon_sound` (`sf_combat/src/sounds.rs`), a row per word the host has for a weapon: `swing`, and `hit` on top of
+- **Weapon**: `sf.combat.weapon_sound` (`ol_combat/src/sounds.rs`), a row per word the host has for a weapon: `swing`, and `hit` on top of
   what was struck. A field left out is the row's without a weapon.
-- **Swing**: `SwingCue` (`sf_combat_bevy/src/sounds.rs`), one per blade, `combat.sound.swing.lead_s` before it can hit, landing or not. A miss
+- **Swing**: `SwingCue` (`ol_combat_bevy/src/sounds.rs`), one per blade, `combat.sound.swing.lead_s` before it can hit, landing or not. A miss
   is the swing alone. A shot has no `SwingCue` (its clip sounds).
-- **Repeats differ**: `sf.audio.cue` (`sf_audio/src/cue_records.rs`): sounds, a range of pitch and of volume.
+- **Repeats differ**: `sf.audio.cue` (`ol_audio/src/cue_records.rs`): sounds, a range of pitch and of volume.
 
 `combat.sound.enabled`, `combat.sound.swing.enabled` (both on). The game: `mw_player_bevy/src/blow_sounds.rs`, rows in
 `base/records/{hit_feel,blow_sounds}.ron`; a guarded blow plays the row of the weapon it met, bare hands `guard`, never the wound. Ranges and

@@ -1,18 +1,18 @@
-//! A level's `prints` (superfargoth test-levels.md "Part 2"): lines of steps already in the snow or ash when the level opens. They
+//! A level's `prints` (openlands test-levels.md "Part 2"): lines of steps already in the snow or ash when the level opens. They
 //! go the way of any foot that comes down (`crate::trails::foot_stamps`): an oval ([`TrailStamp`]) and the shape near the camera
 //! ([`PrintMark`]), each as soon as there is snow or ash to press and the camera is near. While shaped prints are off only the
 //! ovals lie there; the shapes follow when they are switched on. A panel's button `level.prints.again` presses them once more.
 
 use bevy::math::DVec3;
 use bevy::prelude::*;
-use sf_app_bevy::WorldAlive;
-use sf_app_bevy::bevy_state::prelude::OnEnter;
-use sf_coords::WorldPos;
-use sf_level::Level;
-use sf_records::RecordId;
-use sf_scenekit_bevy::KitAppExt;
-use sf_surface_bevy::sf_surface::trail::{FOOT_HALF_M, MAX_STAMPS, STAMP_RANGE_M};
-use sf_surface_bevy::{PrintMark, PrintSettings, PrintShapes, SurfaceOrigin, SurfaceSystems, SurfaceWeatherCamera, TrailFrame, TrailStamp};
+use ol_app_bevy::WorldAlive;
+use ol_app_bevy::bevy_state::prelude::OnEnter;
+use ol_coords::WorldPos;
+use ol_level::Level;
+use ol_records::RecordId;
+use ol_scenekit_bevy::KitAppExt;
+use ol_surface_bevy::ol_surface::trail::{FOOT_HALF_M, MAX_STAMPS, STAMP_RANGE_M};
+use ol_surface_bevy::{PrintMark, PrintSettings, PrintShapes, SurfaceOrigin, SurfaceSystems, SurfaceWeatherCamera, TrailFrame, TrailStamp};
 
 /// The most prints pressed in one frame: the ring takes [`MAX_STAMPS`], and people walk too.
 const PER_FRAME: usize = MAX_STAMPS / 2;

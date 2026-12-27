@@ -8,7 +8,7 @@ import package::{
         },
     }
 };
-// superfargoth patch (own, LSO: light shaft occlusion, A3 key split): only the key variant
+// openlands patch (own, LSO: light shaft occlusion, A3 key split): only the key variant
 // imports these (the stock link stays byte-identical).
 @if(ATMOSPHERE_KEY_SINGLE)
 import package::atmosphere::{
@@ -20,7 +20,7 @@ import package::atmosphere::{
 
 @group(0) @binding(13) var aerial_view_lut_out: texture_storage_3d<rgba16float, write>;
 
-// superfargoth patch (own, AS: aerial shadow), `superfargoth/docs/specs/aerial-shadow.md`: a
+// openlands patch (own, AS: aerial shadow), `openlands/docs/specs/aerial-shadow.md`: a
 // top-down height-field shadow for one directional light (`bevy_pbr::AtmosphereHeightShadow`;
 // field order is the layout of `GpuAtmosphereHeightShadow`).
 @if(ATMOSPHERE_HEIGHT_SHADOW)
@@ -46,7 +46,7 @@ struct AtmosphereHeightShadow {
 
 // The light's visibility at render-space `p`, `dist` meters from the camera: a penumbra widening
 // with occluder distance, a bias growing with distance, a fade to lit toward the map's border
-// (the rule of the froxels' `far_visibility`, sf_atmos_bevy `froxel_inject.wesl`).
+// (the rule of the froxels' `far_visibility`, ol_atmos_bevy `froxel_inject.wesl`).
 @if(ATMOSPHERE_HEIGHT_SHADOW)
 fn height_shadow_visibility(p: vec3<f32>, dist: f32) -> f32 {
     let hs_params = height_shadow.params;
@@ -65,8 +65,8 @@ fn height_shadow_visibility(p: vec3<f32>, dist: f32) -> f32 {
     return mix(smoothstep(hs - w, hs + w, y), 1.0, smoothstep(height_shadow.fade_start, 1.0, edge));
 }
 
-// superfargoth patch (own, LSO: light shaft occlusion, A3 key split),
-// `superfargoth/docs/specs/aerial-shadow.md` "Architecture review": the view's light shafts
+// openlands patch (own, LSO: light shaft occlusion, A3 key split),
+// `openlands/docs/specs/aerial-shadow.md` "Architecture review": the view's light shafts
 // (`bevy_pbr::AtmosphereLightShafts`; field order is the layout of `GpuAtmosphereLightShafts`) and
 // a second LUT of the same size and log encoding holding only the single scattering of the light
 // toward `light_shafts.light_dir`, so `render_sky` can mask that light alone (the Rayleigh fill,
@@ -127,7 +127,7 @@ fn main(@builtin(global_invocation_id) idx: vec3<u32>) {
 
     let r = length(world_pos);
     let t_max = settings.aerial_view_lut_max_distance;
-    // superfargoth patch (own, AS: aerial shadow): `world_pos` is in atmosphere space (the
+    // openlands patch (own, AS: aerial shadow): `world_pos` is in atmosphere space (the
     // atmosphere entity's frame: world translated and scaled, never rotated, `get_view_position`)
     // and `ray_dir` in world space, so a sample at atmosphere distance `t` sits at render-space
     // `view.world_position + ray_dir * t / atmo_per_world` (camera-relative: exact in f32, where
@@ -138,7 +138,7 @@ fn main(@builtin(global_invocation_id) idx: vec3<u32>) {
     var prev_t = 0.0;
     var total_inscattering = vec3(0.0);
     var throughput = vec3(1.0);
-    // superfargoth patch (own, LSO: light shaft occlusion, A3 key split)
+    // openlands patch (own, LSO: light shaft occlusion, A3 key split)
     @if(ATMOSPHERE_KEY_SINGLE)
     var key_inscattering = vec3(0.0);
 
@@ -162,7 +162,7 @@ fn main(@builtin(global_invocation_id) idx: vec3<u32>) {
             // evaluate one segment of the integral
             @if(!ATMOSPHERE_HEIGHT_SHADOW)
             var inscattering = sample_local_inscattering(scattering, ray_dir, sample_pos);
-            // superfargoth patch (own, AS: aerial shadow): the shadowed light's single scattering
+            // openlands patch (own, AS: aerial shadow): the shadowed light's single scattering
             // times the height field's visibility at the sample.
             @if(ATMOSPHERE_HEIGHT_SHADOW)
             let world_t = t_i / atmo_per_world;
@@ -174,7 +174,7 @@ fn main(@builtin(global_invocation_id) idx: vec3<u32>) {
             // Analytical integration of the single scattering term in the radiance transfer equation
             let s_int = (inscattering - inscattering * sample_transmittance) / max(extinction, MIN_EXTINCTION);
             total_inscattering += throughput * s_int;
-            // superfargoth patch (own, LSO: light shaft occlusion, A3 key split): the key light's
+            // openlands patch (own, LSO: light shaft occlusion, A3 key split): the key light's
             // single scattering, integrated and attenuated exactly like the total.
             @if(ATMOSPHERE_KEY_SINGLE && !ATMOSPHERE_HEIGHT_SHADOW)
             let key_single = sample_key_single_scattering(ray_dir, sample_pos, vec3(0.0), 1.0);
@@ -192,7 +192,7 @@ fn main(@builtin(global_invocation_id) idx: vec3<u32>) {
         // Store in log space to allow linear interpolation of exponential values between slices
         let log_inscattering = log(max(total_inscattering, vec3(1e-6)));
         textureStore(aerial_view_lut_out, vec3(vec2<u32>(idx.xy), slice_i), vec4(log_inscattering, 0.0));
-        // superfargoth patch (own, LSO: light shaft occlusion, A3 key split): same log encoding.
+        // openlands patch (own, LSO: light shaft occlusion, A3 key split): same log encoding.
         @if(ATMOSPHERE_KEY_SINGLE)
         textureStore(aerial_view_key_lut_out, vec3(vec2<u32>(idx.xy), slice_i), vec4(log(max(key_inscattering, vec3(1e-6))), 0.0));
     }

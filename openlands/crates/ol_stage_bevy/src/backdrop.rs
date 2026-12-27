@@ -9,7 +9,7 @@ use bevy_image::Image;
 use bevy_time::{Real, Time};
 use bevy_ui::BackgroundColor;
 use bevy_ui::prelude::ImageNode;
-use sf_tunables_bevy::Tunables;
+use ol_tunables_bevy::Tunables;
 
 use crate::stage::StageView;
 use crate::tunables::Rules;

@@ -4,11 +4,11 @@ use std::collections::BTreeMap;
 use std::f32::consts::{FRAC_PI_2, PI};
 
 use glam::{Quat, Vec3};
-use sf_interaction::{
+use ol_interaction::{
     ClipFamily, DOOR_OPEN, DoorDef, Frame, IkTargets, InteractableDef, Occupancy, Side, SlotDef, SlotKind, SlotRef,
     TagFilter, TagId, VERB_CLOSE, VERB_OPEN, VERB_SLEEP, VerbDef, VerbTarget, rank_verbs,
 };
-use sf_records::RecordId;
+use ol_records::RecordId;
 use smallvec::{SmallVec, smallvec};
 
 use crate::activation::{RecordClass, verb};
@@ -396,7 +396,7 @@ fn params_default_to_the_declarations() {
         ]
     );
     // Every number has a range: the shell's registration accepts the whole list.
-    let mut registry = sf_tunables::Tunables::default();
+    let mut registry = ol_tunables::Tunables::default();
     registry.register_all(crate::TUNABLES).expect("registers");
 }
 
@@ -464,7 +464,7 @@ fn containers_and_activators_keep_their_primary_verb_above_the_pose_verbs() {
     assert!(def(Kind::Table, &measured([1.2, 0.8], 0.84, Facing::PosZ)).verbs.is_empty(), "def_for adds no class verb");
 }
 
-/// A placement id for `rank_verbs` (the crate has no `sf_world` dependency to name the type: its
+/// A placement id for `rank_verbs` (the crate has no `ol_world` dependency to name the type: its
 /// text form, a hex `u128`, read back through serde).
 fn placement<P: serde::de::DeserializeOwned>() -> P {
     use serde::de::IntoDeserializer as _;
@@ -576,13 +576,13 @@ fn static_beds_get_sleep_above_their_pose_verbs() {
     assert!(ranked[1..].iter().all(|v| *v == TagId::of(verb::LIE) || *v == TagId::of(verb::SIT)), "{ranked:?}");
 }
 
-/// The base data's shapes -> clip families (`bevyrrowind/base/records/interaction.ron`, `measured`).
+/// The base data's shapes -> clip families (`scrib/base/records/interaction.ron`, `measured`).
 pub(crate) fn families() -> BTreeMap<String, String> {
-    let mut db = sf_records::RecordDb::new();
-    sf_interaction::data::register_kinds(&mut db).unwrap();
+    let mut db = ol_records::RecordDb::new();
+    ol_interaction::data::register_kinds(&mut db).unwrap();
     let source = db.add_source("mw", &[]);
     let text = mw_base::GAME.text("records/interaction.ron");
-    sf_records::apply_record_file(&mut db, source, &text, sf_records::RecordFormat::Ron).unwrap();
+    ol_records::apply_record_file(&mut db, source, &text, ol_records::RecordFormat::Ron).unwrap();
     crate::data::measured_families(&db)
 }
 

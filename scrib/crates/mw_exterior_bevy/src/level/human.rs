@@ -1,4 +1,4 @@
-//! A level's `humans` (superfargoth test-levels.md "Part 2"; parametric-human.md): a [`Human`] at each place it names, under the level's
+//! A level's `humans` (openlands test-levels.md "Part 2"; parametric-human.md): a [`Human`] at each place it names, under the level's
 //! worldspace. Drawn while `character.human.enabled` is on.
 //!
 //! The rows of the level's kit name the actions, so one more slider is one more row: `human.shape.<name>` sets the weight of that shape,
@@ -8,16 +8,16 @@
 use bevy::camera::visibility::RenderLayers;
 use bevy::prelude::*;
 use mw_assets::SharedVfs;
-use sf_app_bevy::WorldAlive;
-use sf_coords::WorldPos;
-use sf_human_bevy::sf_human::HumanShape;
-use sf_human_bevy::sf_human::races::RaceMember;
-use sf_human_bevy::{Human, HumanLibrary};
-use sf_level::{HumanPlace, Level};
-use sf_scenekit_bevy::sf_scenekit::{Bind, KitValue, Row};
-use sf_scenekit_bevy::{ActiveKit, KitAppExt};
-use sf_world::WorldspaceId;
-use sf_world_bevy::{WorldspaceRegistry, to_grid};
+use ol_app_bevy::WorldAlive;
+use ol_coords::WorldPos;
+use ol_human_bevy::ol_human::HumanShape;
+use ol_human_bevy::ol_human::races::RaceMember;
+use ol_human_bevy::{Human, HumanLibrary};
+use ol_level::{HumanPlace, Level};
+use ol_scenekit_bevy::ol_scenekit::{Bind, KitValue, Row};
+use ol_scenekit_bevy::{ActiveKit, KitAppExt};
+use ol_world::WorldspaceId;
+use ol_world_bevy::{WorldspaceRegistry, to_grid};
 
 #[path = "human_moves.rs"]
 mod moves;

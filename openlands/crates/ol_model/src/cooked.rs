@@ -132,7 +132,7 @@ impl CookedSubmesh {
 
     /// A submesh from raw buffers, meshopt-encoded, without tangents. Public for the bake steps
     /// that build a cooked model from decoded geometry rather than from a source import
-    /// (`sf_scene`'s `scene.chains` concatenates one material's submeshes per LOD level).
+    /// (`ol_scene`'s `scene.chains` concatenates one material's submeshes per LOD level).
     pub fn encode(material: u32, vertices: &[Vertex], indices: &[u32]) -> Result<Self, FormatError> {
         Self::encode_with_tangents(material, vertices, &[], indices)
     }
@@ -174,7 +174,7 @@ impl CookedModel {
     pub fn to_obj(&self) -> Result<String, FormatError> {
         use std::fmt::Write;
         let width = if self.bounds.is_empty() { 0.0 } else { (self.bounds.max[0] - self.bounds.min[0]) * 1.2 };
-        let mut out = String::from("# superfargoth .sfmesh export\n");
+        let mut out = String::from("# openlands .sfmesh export\n");
         let mut base = 1u64;
         for (level, lod) in self.lods.iter().enumerate() {
             #[allow(clippy::cast_precision_loss)]

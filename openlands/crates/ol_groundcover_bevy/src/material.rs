@@ -1,7 +1,7 @@
 //! [`GroundcoverMaterial`]: the model's `StandardMaterial` (alpha mask, forward) extended by the groundcover vertex
 //! stages (`shaders/groundcover.wesl`, `shaders/groundcover_prepass.wesl`) and a tinting fragment stage.
 //!
-//! - **Bend**: height-weighted (quadratic in height over the species' bend height), driven by `sf_wind_bevy`'s
+//! - **Bend**: height-weighted (quadratic in height over the species' bend height), driven by `ol_wind_bevy`'s
 //!   field at the instance root (`wind_sample_gusty`, its gustiness raised to `groundcover.render.gust_contrast`), the
 //!   UE `SimpleGrassWind` / `OpenMW` groundcover pattern; each instance samples it offset along the wind by its tag's
 //!   wind phase. On top, detail bending per instance (Crysis vegetation, GPU Gems 3 ch. 16; Ghost of Tsushima's
@@ -9,16 +9,16 @@
 //!   flutter with a per-vertex phase, all scaled by the wind speed, phased by the tag, timed by `globals.time`.
 //!   Frequencies are whole cycles per hour ([`quantise_hz`]), so the hourly wrap of `globals.time` is seamless.
 //! - **Motion vectors**: the prepass evaluates the bend twice, with this frame's field and with last frame's
-//!   (`wind_sample_prev_gusty`, re-expressed around the current origin by `sf_wind_bevy`) at last frame's time
+//!   (`wind_sample_prev_gusty`, re-expressed around the current origin by `ol_wind_bevy`) at last frame's time
 //!   (`globals.time - globals.delta_time`), so `previous_world_position`
 //!   carries the plant's own motion (the `bevy_feronia` pattern; the previous wind state lives in the wind buffer).
-//! - **Tag** (`sf_groundcover::Tag`): wind phase, tint position between the species' two tints, fade seed, batch
+//! - **Tag** (`ol_groundcover::Tag`): wind phase, tint position between the species' two tints, fade seed, batch
 //!   slot (the species' row in this material's `species` table).
 //! - **Fade**: each instance shrinks out at its own seeded distance in the band before the range end, by the
 //!   camera view's position. The casting batch turns it off (its tiles are inside the shadow range, short of the
 //!   band), so shadow views never fade a caster by the light's position.
 //!
-//! Non-bindless (one bind group per material, as `sf_rockgen_bevy`): a groundcover set has a handful of models.
+//! Non-bindless (one bind group per material, as `ol_rockgen_bevy`): a groundcover set has a handful of models.
 
 use bevy_asset::{Asset, Handle};
 use bevy_math::Vec4;
@@ -33,13 +33,13 @@ use crate::residency::MAX_SPECIES_PER_BATCH;
 use crate::tunables as t;
 
 /// The main-pass stages (vertex + tinting fragment).
-pub const MAIN_SHADER: &str = "embedded://sf_groundcover_bevy/shaders/groundcover.wesl";
+pub const MAIN_SHADER: &str = "embedded://ol_groundcover_bevy/shaders/groundcover.wesl";
 /// The prepass / shadow vertex stage.
-pub const PREPASS_SHADER: &str = "embedded://sf_groundcover_bevy/shaders/groundcover_prepass.wesl";
+pub const PREPASS_SHADER: &str = "embedded://ol_groundcover_bevy/shaders/groundcover_prepass.wesl";
 
 /// Material binding of [`GroundcoverWind::params`].
 pub const PARAMS_BINDING: u32 = 100;
-/// Material binding of [`GroundcoverWind::wind`] (`SF_WIND_BINDING`).
+/// Material binding of [`GroundcoverWind::wind`] (`OL_WIND_BINDING`).
 pub const WIND_BINDING: u32 = 101;
 
 /// One species row of [`GroundcoverParams::species`] (`groundcover_common.wesl` `GroundcoverSpecies`).
@@ -146,7 +146,7 @@ impl WindSettings {
 pub struct GroundcoverWind {
     #[uniform(100)]
     pub params: GroundcoverParams,
-    /// `sf_wind_bevy::WindBuffer` (or a zeroed stand-in without a wind plugin: no bend).
+    /// `ol_wind_bevy::WindBuffer` (or a zeroed stand-in without a wind plugin: no bend).
     #[storage(101, read_only)]
     pub wind: Handle<ShaderBuffer>,
 }
@@ -177,7 +177,7 @@ impl MaterialExtension for GroundcoverWind {
     ) -> Result<(), SpecializedMeshPipelineError> {
         // The material group index is 3.
         #[allow(clippy::cast_possible_truncation)]
-        let defs = sf_wind_bevy::wind_shader_defs(MATERIAL_BIND_GROUP_INDEX as u32, WIND_BINDING);
+        let defs = ol_wind_bevy::wind_shader_defs(MATERIAL_BIND_GROUP_INDEX as u32, WIND_BINDING);
         descriptor.vertex.shader_defs.extend(defs.iter().cloned());
         if let Some(fragment) = descriptor.fragment.as_mut() {
             fragment.shader_defs.extend(defs);

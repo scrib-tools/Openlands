@@ -4,9 +4,9 @@ Status: **2026-11-23: mesh path sized to demand (GC-M1: fault and +1.0 ms floor 
 with sway (GC-M2); blade carpet through the vendored `bevy_grass` built up to the wind bridge (GC-3a to GC-3c), off by
 default (`groundcover.blades.enabled`), first GPU run +0.36 ms; awaiting owner look 1 (scene `gc-blades`).** Next:
 GC-3b4 (rebuild spike), the trail-ring trampling (GC-T1, GC-T2, GC-M3, GC-3d), "Build plan".
-Crates: `sf_groundcover` (Bevy-free core),
-`sf_groundcover_bevy` (thin plugin: both renderers, wind and trample bridges). Adapter:
-`../../../bevyrrowind/docs/specs/groundcover-adapter.md`. Research: `../research/groundcover-2026-11-22.md` (industry
+Crates: `ol_groundcover` (Bevy-free core),
+`ol_groundcover_bevy` (thin plugin: both renderers, wind and trample bridges). Adapter:
+`../../../scrib/docs/specs/groundcover-adapter.md`. Research: `../research/groundcover-2026-11-22.md` (industry
 read + source read of `bevy_grass`, `bevy_feronia`, `bevy_meadow`, `bevy_foliage_tool`). ROADMAP: Phase 4
 "Groundcover" (owner go 2026-11-22). Worldgen hook: `worldgen.md` WG-N3.
 
@@ -67,14 +67,14 @@ Sources and per-claim confidence: `../research/groundcover-2026-11-22.md` §1.
 
 ## Design
 
-### Data model (core, `sf_groundcover`)
+### Data model (core, `ol_groundcover`)
 
-**Species** (a record, loaded through `sf_records`, so mods add and override them):
+**Species** (a record, loaded through `ol_records`, so mods add and override them):
 
 | Field | Meaning |
 |---|---|
 | `id` | record id |
-| `render` | `Blade { style }` (a `bevy_grass` style, `.grass.ron`) or `Mesh { model, lods }` (a model through `sf_model`) |
+| `render` | `Blade { style }` (a `bevy_grass` style, `.grass.ron`) or `Mesh { model, lods }` (a model through `ol_model`) |
 | `footprint_m` | spacing between instances of this species (Horizon footprint); bounds the scatter grid |
 | `density` | instances per m² at weight 1 |
 | `slope_deg`, `altitude`, `water` | allowed ranges; `water` = min/max distance to the water surface (negative = submerged, for later reeds/lilies) |
@@ -107,7 +107,7 @@ the same on every client and across floating-origin shifts (net-ready: presentat
 CPU twin of the density function answers gameplay queries such as stealth or footsteps later). The core holds the
 density function and its CPU twin; tests pin the twin to the GPU path.
 
-### Renderers (`sf_groundcover_bevy`)
+### Renderers (`ol_groundcover_bevy`)
 
 - **Blades: `bevy_grass`.** One `GrassField` per blade species per streamed tile block, density from the rule
   function (`with_density_from_fn` or a baked mask per block), ground from our terrain heights, wind parameters from the
@@ -117,7 +117,7 @@ density function and its CPU twin; tests pin the twin to the GPU path.
   per-blade colour source, that is an upstream PR or a vendored patch (rule 4), checked in GC-3.
 - **Meshes: our instanced path.** Mesh species are authored plant models (alpha-tested cards). Instances per tile
   near the camera, GPU-culled and LODed, drawn instanced with prepass, motion vectors and near shadows, wind in the
-  vertex shader (height-weighted bend from `sf_wind::sample`, the OpenMW groundcover and UE SimpleGrassWind pattern).
+  vertex shader (height-weighted bend from `ol_wind::sample`, the OpenMW groundcover and UE SimpleGrassWind pattern).
   **Decided (GC-R, 2026-11-22): CPU scatter per tile on a task, written into retained `GpuBatchedMesh3d` batches**
   (the vendored `GpuInstanceBatchPlugin`, bevy#25978 port, that the static scene uses). Why:
   - UE Landscape Grass does the same: an async task per landscape component builds instances into a HISM
@@ -144,7 +144,7 @@ density function and its CPU twin; tests pin the twin to the GPU path.
   - No per-instance visibility range: batch flags set the range index to `u16::MAX` (`mod.rs:581`). Distance comes
     from CPU tile rings plus a dithered fade in the vertex shader. A small vendored patch carrying the batch's
     `VisibilityRange` index follows later (per-view range cull, shadow range in cascades and lamp faces).
-  - Origin shift rewrites every live slot (`sf_scene_bevy/src/shift.rs`). Groundcover uses the same path; the planned
+  - Origin shift rewrites every live slot (`ol_scene_bevy/src/shift.rs`). Groundcover uses the same path; the planned
     per-batch origin delta fixes both.
   - Nothing is drawn without GPU culling (`mod.rs:119-133`); that's an accepted hardware floor.
   - Slot pool: fixed tile blocks of `max_per_tile` slots, so there's no fragmentation, one write run per tile, and
@@ -177,7 +177,7 @@ caster selection is the reference if the owner wants it later.
 One deliverable plus its test per slice.
 
 - **GC-R** done 2026-11-22: mesh path = CPU tile scatter into `GpuBatchedMesh3d` ("Renderers").
-- **GC-1** done 2026-11-22: `sf_groundcover` (Bevy-free, hakari excluded, 18 tests). As built:
+- **GC-1** done 2026-11-22: `ol_groundcover` (Bevy-free, hakari excluded, 18 tests). As built:
   - API: `Groundcover::new(species, &RuleTable)`, `Overrides::new(&cover, &OverrideSet)`, `Scatterer::scatter_tile(&ground,
     TileKey, SpeciesIndex, batch_slot, &mut Vec<Instance>) -> TileStats`, `density_at` (the CPU twin), `GroundSampler` trait.
   - Instances: 36 B, tile-local f32 x/z from the tile's min corner + world height; the caller keeps the `TileKey`, so an
@@ -189,26 +189,26 @@ One deliverable plus its test per slice.
     regions suppress their range class only. Exclusion under statics is left to the adapter/GC-2 as regions or masks.
   - Tunables: `groundcover.tile_size_m` 16, `groundcover.max_instances_per_tile` 16384, `groundcover.density_scale` 1.0 (Guess).
   - Cost: one ground sample per candidate per species; GC-2 should share samples across species with equal grids.
-- **GC-2a** done 2026-11-22 (`sf_groundcover_bevy`, 17 tests, headless; not run on a GPU). As built:
+- **GC-2a** done 2026-11-22 (`ol_groundcover_bevy`, 17 tests, headless; not run on a GPU). As built:
   - Game API: insert `GroundcoverSource { cover, overrides, ground: Arc<dyn GroundSource> }` (`GroundSource` = `GroundSampler`
     + `ready(rect)`: a tile scatters only once its terrain is loaded; `FnGround` closure helper; absolute world metres),
     `GroundcoverModels` (model key -> mesh + `StandardMaterial` + `bend_height_m`, may arrive late), `GroundcoverViewer` on
     the camera, `GroundcoverPlugin` after `DefaultPlugins` and the wind plugin.
   - Batches: one plain + one casting batch per model, capacity sized from the ring's worst case, capped by
     `groundcover.render.max_blocks_per_batch` (256; overflow shows as `groundcover/tiles/unplaced`). Writer mirrors
-    `sf_scene_bevy/src/upload.rs`; origin shifts follow `sf_world_bevy::WorldOrigin`, live slots rewritten from per-tile CPU copies.
+    `ol_scene_bevy/src/upload.rs`; origin shifts follow `ol_world_bevy::WorldOrigin`, live slots rewritten from per-tile CPU copies.
   - Material: `ExtendedMaterial<StandardMaterial, GroundcoverWind>`, forced forward (the tint needs a fragment override);
     sway comes from the moving gust field only (no time binding in the prepass), motion vectors from wind at t and t-dt.
   - Optional per-tile ground cache shared across species (pays only when the real terrain query is expensive: 42 us direct
     vs 124 us cached on flat synthetic ground). Measured (synthetic, 4 species): ~303 instances, 19 KB GPU, 11 KB CPU, ~42 us per tile.
   - Gauges `groundcover/*`; shadow split (near species inside the shadow range cast, the rest `NotShadowCaster`).
-- **GC-2b1** done 2026-11-22: `TerrainGround` (`sf_groundcover_bevy/src/terrain_ground.rs`), a `GroundSource` over
-  level-0 terrain: heights/normals from `TerrainHeightsMap`, channels from the new `sf_terrain_bevy::TerrainLayersMap`
+- **GC-2b1** done 2026-11-22: `TerrainGround` (`ol_groundcover_bevy/src/terrain_ground.rs`), a `GroundSource` over
+  level-0 terrain: heights/normals from `TerrainHeightsMap`, channels from the new `ol_terrain_bevy::TerrainLayersMap`
   (resident level-0 `Arc<LayerMap>` per tile, synced at the end of `TerrainSystems::Update`, written only on change) through a
   caller-supplied `LayerChannels` remap (`LayerId.0` -> rule channel), nearest 1 m sample, weight/255. Snapshot of `Arc`s
   refreshed by `TerrainGroundPlugin` (PostUpdate); `water_distance` = height - the worldspace sea level given at construction
   (lakes and rivers not read yet). Gaps: no rescatter under terrain edits; a GPU world without layer maps gets no groundcover.
-- **GC-2b2** done 2026-11-22: Morrowind data `bevyrrowind/data/groundcover.ron` (13 species from the vanilla flora meshes,
+- **GC-2b2** done 2026-11-22: Morrowind data `scrib/data/groundcover.ron` (13 species from the vanilla flora meshes,
   7 rules, 7 named channels keyed by LTEX ids, every number `Guess`) + resolver `mw_world::groundcover` (`GroundcoverData::builtin`,
   `build`, `resolve(&LayerTable) -> ChannelMap { pairs, unmatched }`, `model_keys`, keys like `meshes/f/flora_grass_01.nif`).
   `LayerId` is a 32-bit name hash, so `LayerChannels` is sparse (`from_pairs`, binary search; fixed by the orchestrator).
@@ -224,7 +224,7 @@ One deliverable plus its test per slice.
   in Tsushima. The plan below replaces the old GC-3; the original GC-2 plan is in `archive/groundcover-history.md`.
 
 Rules for every slice below: one deliverable plus its test; one build agent at a time in this lane (the slices share
-`sf_groundcover_bevy`); sub-agents never launch the game; every new value is a tunable; one ledger line per slice.
+`ol_groundcover_bevy`); sub-agents never launch the game; every new value is a tunable; one ledger line per slice.
 
 **Measure first**
 - **GC-P0** (orchestrator; one exe, ~15 min of bench): `gc-ascadian`, three arms interleaved ×3: groundcover off / on /
@@ -238,14 +238,14 @@ Rules for every slice below: one deliverable plus its test; one build agent at a
   Bevy features vs `bevy_variants.sh` group [1], render path and motion vectors, floating origin, ground and density
   sources, field tiling over a streamed world, blade colour, wind frame, trample, live off, tiers, shadows.
 - **GC-3a1** the dependency: `bevy_grass` 0.20.6 in the workspace (hakari, `bevy_variants.sh` group [1] kept), `GrassPlugins`
-  (minus `FarGrassPlugin`, `GrassStyleFilePlugin`) added by a blade plugin in `sf_groundcover_bevy` behind
+  (minus `FarGrassPlugin`, `GrassStyleFilePlugin`) added by a blade plugin in `ol_groundcover_bevy` behind
   `groundcover.blades.enabled`, `GrassShadows::Off`. Test: the plugin builds in a headless app (proves it compiles
   against our vendored Bevy, unverified so far).
-  **Done 2026-11-23:** `sf_groundcover_bevy/src/blades.rs` `BladesPlugin`; builds on the vendored Bevy unpatched; a headless app registers `Shader`, `Image` and `Mesh` before it.
+  **Done 2026-11-23:** `ol_groundcover_bevy/src/blades.rs` `BladesPlugin`; builds on the vendored Bevy unpatched; a headless app registers `Shader`, `Image` and `Mesh` before it.
 - **GC-3a2** one blade style drawn on `gc-ascadian`: the 64 m grid blocks around the viewer at startup, ground sampled at
   0.5 m from `TerrainGround` once ready, mask = `density_at` / peak. Test: headless block plan (blocks, mask = CPU twin).
   **Done 2026-11-23** (GC-3a2a-c, headless): `blades.rs` `blocks_around`, `sample_block`, `BladeStyles`, `BladeBlock`; game species `ascadian_meadow_blades` (style "meadow"), scene `gc-blades`; off by default (`groundcover.blades.enabled`).
-- **GC-3b1** the crate vendored in `superfargoth/vendor/bevy_grass` with the world-offset patch (origin XZ in the field
+- **GC-3b1** the crate vendored in `openlands/vendor/bevy_grass` with the world-offset patch (origin XZ in the field
   seed, the noise and the trample cell: today every origin shift reshuffles every blade and wipes the trails) and the
   adapter that feeds it and shifts the gust offsets. Test: the same blades before and after a shift. DECISIONS line.
   **Done 2026-11-23** (GC-3b1a-c): vendored; `GrassWorldOffset` + `field_seed` (world corner, whole cm), `world_offset` in the wind uniform for the gust and patch lookups; our `write_grass_offset`. Also own: surface-weather prepass view layout (`bevy_glue.rs`), found by the first GPU run.
@@ -256,12 +256,12 @@ Rules for every slice below: one deliverable plus its test; one build agent at a
   frames fix before the lane goes on. Entry cap: 256 = blocks × (1 + species), so ≤ 9 species per style at High.
   **Done 2026-11-23:** ring follows the viewer, one batch per move, `groundcover.blades.hysteresis_blocks` 1. Measured headless: table rebuild 5.2 ms per one-block move, 17.6 ms first plan: **GC-3b4** (incremental or spread rebuild in the vendored crate) is next.
 - **GC-3b4** the table rebuild made incremental in the vendored crate. **Done 2026-11-23** (GC-3b4a diagnosis, b-d2,
-  own patches listed in `superfargoth/vendor/README.md`): no echo rebuild on `AssetEvent::Added` (`changed_id`), raw byte
+  own patches listed in `openlands/vendor/README.md`): no echo rebuild on `AssetEvent::Added` (`changed_id`), raw byte
   image reads, slot-stable tables (best-fit free list, unchanged fields untouched, freed chunks skipped in `cull`, writes
   recorded per table), partial upload (`upload_plan` + `write_buffer`, Arcs released after upload). Headless: a move
   5.5 ms twice -> 0.08-0.43 ms once; in game `grass/rebuild_time` max 0.94 ms; `gc_walk` hitches equal with and
   without blades (`docs/ledger/perf.md` `gc_b4`). Tests: `grass_reads_tests.rs`, `grass_stable_tests.rs` (the vendored
-  crate's own tests cannot run in the workspace; `bevy_grass::superfargoth_test` exposes the hooks).
+  crate's own tests cannot run in the workspace; `bevy_grass::openlands_test` exposes the hooks).
 - **GC-3g** blade density from the owner's look 1 ("could be denser"): `ascadian_meadow_blades` 60 -> 150 per m²
   (coverage 3 at 2 cm blades; no shipped game publishes a figure, `docs/research/grass-blade-density-2026-11-23.md`).
   The species density already sets the field style's density (`blades.rs` `style.density = grids.peak`). A blade-only
@@ -273,7 +273,7 @@ Rules for every slice below: one deliverable plus its test; one build agent at a
 - **GC-3d** blades trampled by our trail ring (owner 2026-11-23: one source from the start, no interim on the crate's
   own interactor window): vendor patch, the blade shaders read the ring's press channel and the crate's own trample
   pass is off. After GC-T1 and GC-T2. Test: shader + the sampled press at a known texel.
-  **Done 2026-11-24 (3d1 + 3d2):** vendor hook "trample source" (`GrassTrampleSource`, torus placement, `generate` def `TRAMPLE_TEXTURE`, built-in trample passes skipped); `trail_pass` moved to the root RenderGraph before `camera_driver` so blades, meshes and terrain read one ring; glue `blade_press.rs` via `sf_surface_bevy::TrailViews`.
+  **Done 2026-11-24 (3d1 + 3d2):** vendor hook "trample source" (`GrassTrampleSource`, torus placement, `generate` def `TRAMPLE_TEXTURE`, built-in trample passes skipped); `trail_pass` moved to the root RenderGraph before `camera_driver` so blades, meshes and terrain read one ring; glue `blade_press.rs` via `ol_surface_bevy::TrailViews`.
 - **GC-3s** vendor patch: blades cast only into the `GrassSun` cascades (today also the moon's and our `sun_view` rain,
   shelter and canopy maps); then `GrassShadows::Near`. Test: view filter.
 - **GC-3e** Morrowind blade styles and rules for every grass channel (one field per style, two where regions meet); mesh
@@ -282,9 +282,9 @@ Rules for every slice below: one deliverable plus its test; one build agent at a
   **GC-3e2a done 2026-11-24:** a blade species + style per grass channel (7), `BladeStyleDef.ground_from` = the channel whose land textures' baked `mean_albedo` (linear mean) sets `ground_tint.color`. Next GC-3e2b live colour tunables, GC-3e3 per-pixel ground colour (vendor patch). Cost to watch: each block is sampled once per blade species.
 - **GC-3f** preset tiers and the live switch (`NoGrass` on the camera when `groundcover.enabled` is off). Test: switch.
 - **Patch policy:** every vendor patch is written to be sent upstream (github.com/GEMI/bevy-grass) and listed in
-  `superfargoth/vendor/README.md`.
+  `openlands/vendor/README.md`.
 
-**Mesh lane (accents; `sf_groundcover_bevy` mesh renderer)**
+**Mesh lane (accents; `ol_groundcover_bevy` mesh renderer)**
 - **GC-M1** batches sized to demand (GC-P0: +1.0 ms everywhere for 658k reserved slots; GC-D1: the reserve likely pushes
   the 8 GB card over its VRAM budget, the bistable +25 to +80 ms). A batch opens when a resident tile first has instances
   of its model, starts small and doubles (the reservation resizes with a copy), closes when its last block frees; block
@@ -295,15 +295,15 @@ Rules for every slice below: one deliverable plus its test; one build agent at a
 - **GC-M2** wind layers (below): per-instance sway and tip flutter scaled by the local wind, lull-to-front contrast from
   the gust envelope (`wind_gust`), live tunables, motion vectors still exact. Test: shader tests + naga compile.
   **Done 2026-11-23** (headless; awaiting owner, check GC-M2). As built: `wind_sample_gusty` / `wind_sample_prev_gusty`
-  (`sf_wind_bevy/src/wind.wesl`, a gustiness floor; the plain functions call them with 0); sway, cross sway (0.63 × the
+  (`ol_wind_bevy/src/wind.wesl`, a gustiness floor; the plain functions call them with 0); sway, cross sway (0.63 × the
   sway Hz, uniform `sway_cross.x`) and tip flutter in `groundcover_common.wesl`; time is Bevy's `globals` (the prepass
   declares it itself, group 0 binding 1), each frequency quantised to whole cycles per hour so the hourly wrap is
   seamless (`quantise_hz`). Tunables `groundcover.render.gust_contrast` 0.7, `sway_amount` 0.35, `sway_hz` 0.9,
   `flutter_amount` 0.12, `flutter_hz` 3.5 (Guess, live).
 - **One trample source** (owner 2026-11-23): snow, ash, mesh plants and blades all read `surface.trail` (mesh-view
   binding 52: 64 m, 6.25 cm texels, world-anchored, whole bodies through the deformer capture,
-  `sf_surface_bevy/src/{trail,deform}.rs`). Two additions to the ring first, each its own slice:
-  - **GC-T1** a press channel that springs back in seconds (snow prints stay): CPU twin in `sf_surface::trail` + the
+  `ol_surface_bevy/src/{trail,deform}.rs`). Two additions to the ring first, each its own slice:
+  - **GC-T1** a press channel that springs back in seconds (snow prints stay): CPU twin in `ol_surface::trail` + the
     compute pass. Test: exact decay and stamp values against the twin.
     Design (2026-11-24, facts `docs/research/gc-trample-facts-2026-11-24.md`): the ring's free A channel holds a
     press strength 0-1, independent of the cover depth (so groundcover-only ground needs no cover look); foot stamps
@@ -332,7 +332,7 @@ Rules for every slice below: one deliverable plus its test; one build agent at a
   only / both (the player's case), median + p99 + hitches per minute, against the 0.8 ms budget.
 - **GC-4** streaming over the walk (tile blocks with the terrain rings), hitch check on the Seyda Neen → Balmora walk.
 - **GC-5** explicit placements from mods (adapter), priority vs procedural.
-- **GC-6** worldgen hook (WG-N3): rule table reads material fields on a generated world. Built 2026-12-25, unseen: `sf_worldgen::world::cover` (one file per world), `TerrainGround::with_fields`; rocks are no exclusions yet.
+- **GC-6** worldgen hook (WG-N3): rule table reads material fields on a generated world. Built 2026-12-25, unseen: `ol_worldgen::world::cover` (one file per world), `TerrainGround::with_fields`; rocks are no exclusions yet.
 - **GC-W1** (owner 2026-11-24: on the plan, much later) groundcover reads the snow/ash cover: plants shrink and hide
   by how far they stick out of the cover (it raises the terrain up to ~0.45 m, `surface-weather.md` SW-5c), the part
   above it frosted (snow) or greyed (ash), live as the weather changes; where a snow print exists the readers hold
@@ -352,7 +352,7 @@ Rules for every slice below: one deliverable plus its test; one build agent at a
   60 m), gustiness 0.3 gives a lean of 0.7-1.3×, the log profile leaves a 0.4 m plant ~35 % of the wind, and nothing
   moves faster than the gust field drifts.
 - **Two gust fields (accepted for v1):** `GrassWindFrame` is parametric (direction, strength, gust scale and scroll); the
-  blades draw the crate's own gust texture, not `sf_wind`'s field, and ignore its local sources. The bridge keeps
+  blades draw the crate's own gust texture, not `ol_wind`'s field, and ignore its local sources. The bridge keeps
   direction, strength and drift speed equal, so fronts move together but do not coincide with the accents' and trees'.
   If the owner sees the mismatch: an upstream PR for an external gust texture (rule 4), never a fork of the shader here.
 
@@ -363,7 +363,7 @@ Read from `bevy_grass` 0.20.6 source (`bg/` = the crate root in the cargo regist
 | # | Fact | Verdict |
 |---|---|---|
 | 1 | `bevy` 0.20 with only `std, bevy_asset, bevy_log, bevy_render, bevy_core_pipeline, bevy_pbr` (`bg/Cargo.toml:171-181`), all inside our `3d` profile (`bevy-0.20.0/Cargo.toml:2725-2753`): no new Bevy, group [1] kept (run `bevy_variants.sh` in GC-3a). `bytemuck`, `ron` 0.12, `serde` already in tree. MIT. Builds on our vendored Bevy crates: unverified | as-is |
-| 2 | One NonMesh item per camera in `Opaque3d`, `Opaque3dPrepass`, `Opaque3dDeferred`, `Shadow` (`render/mod.rs:54-57`, `render/bevy_glue.rs:572-830`), from per-camera compute before `camera_driver` (`render/mod.rs:90-95`). Our raster camera (forward + depth and motion prepass, `exterior.rs:1047`) gets prepass + forward; Solari gets the G-buffer (`bevy_glue.rs:682-714`). Motion vectors written (`grass_prepass.wesl:71-81`). `RenderLayers` 0-31 honoured (`fields.rs:352-360`); lamp faces untouched. Casts into **every** directional view with `cascade_index` < 1/2 (`bevy_glue.rs:792-830`): moon cascades and our `sun_view` maps (cascade 0, `sf_sky_bevy/src/sun_view.rs:282`: rain, shelter, canopy) | as-is; **patch**: shadows for the `GrassSun` cascades only |
+| 2 | One NonMesh item per camera in `Opaque3d`, `Opaque3dPrepass`, `Opaque3dDeferred`, `Shadow` (`render/mod.rs:54-57`, `render/bevy_glue.rs:572-830`), from per-camera compute before `camera_driver` (`render/mod.rs:90-95`). Our raster camera (forward + depth and motion prepass, `exterior.rs:1047`) gets prepass + forward; Solari gets the G-buffer (`bevy_glue.rs:682-714`). Motion vectors written (`grass_prepass.wesl:71-81`). `RenderLayers` 0-31 honoured (`fields.rs:352-360`); lamp faces untouched. Casts into **every** directional view with `cascade_index` < 1/2 (`bevy_glue.rs:792-830`): moon cascades and our `sun_view` maps (cascade 0, `ol_sky_bevy/src/sun_view.rs:282`: rain, shelter, canopy) | as-is; **patch**: shadows for the `GrassSun` cascades only |
 | 2b | Previous blade ignores our `View::origin_rebase` (`vendor/bevy_render/src/view.wesl:97-100`): false motion on shift frames | **patch** (vendor-only): add it at `grass_prepass.wesl:81` |
 | 3 | Fields follow `GlobalTransform` (`fields.rs:391-399`), so blades stay on the ground across a shift, but the seed hashes the corner's f32 bits (`fields.rs:1179-1182`): every shift reshuffles all blades. Clumps repeat at 64 m (`generate.wesl:211-215`, seamless); tufts at 64 × spacing (`:219-225`, seamless if it divides 4 m); bare and colour patches jump (`:228-234`, `look.wesl:40-42`). Gusts: `uv = root/gust_scale - gust_offset` (`wind.wesl:54`). Trails are cleared (`trample.wesl:31-38`). A shift rebuilds all tables (`fields.rs:328-334`). f32 precision fine | **adapter**: add `shift/gust_scale` to both offsets. **Patch**: world-offset resource (origin XZ mod 16384 m) in seed, noise and trample cell |
 | 4 | `with_ground_from_fn` samples `f` once per cell centre at spawn (field-local, height above field Y, NaN = hole) into R32Float ≤ 4096² (`api.rs:154-180`, `ground.rs:28-30, 193-202`), on the calling thread. Changing the image rebuilds (`lib.rs:133-137`) | **adapter**: after `TerrainGround::ready`, sample 0.5 m in a task, pass a grid lookup |
@@ -383,7 +383,7 @@ Read from `bevy_grass` 0.20.6 source (`bg/` = the crate root in the cargo regist
 `Transform` and the exterior `RenderLayers`; `GrassSun` (`api.rs:428`); `GrassStats` to check.
 
 **Blockers.** None for one static block, with `GrassShadows::Off` until the shadow patch. Before GC-3b: the
-world-offset and `origin_rebase` patches (crate vendored in `superfargoth/vendor/`). Unverified: build against our
+world-offset and `origin_rebase` patches (crate vendored in `openlands/vendor/`). Unverified: build against our
 vendored Bevy, rebuild hitches, whether `NoGrass` frees the buffers.
 ## Open questions
 

@@ -8,12 +8,12 @@
 use bevy_math::{DVec2, DVec3, IVec3, Vec4};
 use bevy_render::render_resource::encase::UniformBuffer;
 use bevy_render::render_resource::ShaderType;
-use sf_water::level_map::{Axis, LevelMapLayout, Strip};
-use sf_water::network::{Area, Inflow, Network, NetworkInput, NetworkSettings, Outlet};
-use sf_water::query::WorldspaceWater;
-use sf_water::records::{RiverPoint, WaterBody, WaterKind, WaterShape, WaveTerms};
-use sf_coords::WorldPos;
-use sf_water::{NetworkRest, RecordId, ShapeRest, WorldspaceId};
+use ol_water::level_map::{Axis, LevelMapLayout, Strip};
+use ol_water::network::{Area, Inflow, Network, NetworkInput, NetworkSettings, Outlet};
+use ol_water::query::WorldspaceWater;
+use ol_water::records::{RiverPoint, WaterBody, WaterKind, WaterShape, WaveTerms};
+use ol_coords::WorldPos;
+use ol_water::{NetworkRest, RecordId, ShapeRest, WorldspaceId};
 use wgpu::util::DeviceExt as _;
 
 use crate::level_map::{still_strips, strip_dispatch, strip_job, uniform_for};

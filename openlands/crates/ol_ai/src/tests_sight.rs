@@ -1,9 +1,9 @@
 //! `AI8b1` sight maths: gain factors, profile scaling, darkness, stagger, ray queue, cache.
 
 use glam::Vec3;
-use sf_coords::WorldPos;
-use sf_ids::PlayerKey;
-use sf_records::RecordId;
+use ol_coords::WorldPos;
+use ol_ids::PlayerKey;
+use ol_records::RecordId;
 
 use crate::*;
 

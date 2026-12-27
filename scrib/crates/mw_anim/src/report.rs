@@ -1,10 +1,10 @@
 //! A text listing of an animation file's groups, sections and events: the
-//! body of `bevyrrowind anim <kf>` (and of the `anim_report` example).
+//! body of `scrib anim <kf>` (and of the `anim_report` example).
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 
-use sf_anim::{Looping, SourceClip};
+use ol_anim::{Looping, SourceClip};
 
 use crate::Animation;
 

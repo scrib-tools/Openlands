@@ -1,6 +1,6 @@
-//! `bevyrrowind perf ...`: the suite runner and the trace / Nsight
+//! `scrib perf ...`: the suite runner and the trace / Nsight
 //! summaries. No Python: everything the Ovid scripts did lives here, on
-//! `sf_diag`'s Bevy-free helpers.
+//! `ol_diag`'s Bevy-free helpers.
 
 use std::fmt::Write as _;
 use std::fs::File;
@@ -12,11 +12,11 @@ use std::time::{Duration, Instant};
 use super::ab::{self as arms, Arm, ArmRun, RunSettings};
 use super::sweep::SweepArgs;
 use mw_devtools_bevy::perf::FocusTally;
-use sf_diag_bevy::sf_diag::suite::{self, GaugeColumn, GpuSampler, GpuSummary, SuiteRun};
-use sf_diag_bevy::sf_diag::ab::{RunPoint, interleaved_orders, outlier_reason, outliers};
-use sf_diag_bevy::sf_diag::{Report, Scenario, nsys, trace};
+use ol_diag_bevy::ol_diag::suite::{self, GaugeColumn, GpuSampler, GpuSummary, SuiteRun};
+use ol_diag_bevy::ol_diag::ab::{RunPoint, interleaved_orders, outlier_reason, outliers};
+use ol_diag_bevy::ol_diag::{Report, Scenario, nsys, trace};
 
-/// A named benchmark: `bevyrrowind` arguments (run from the repo root).
+/// A named benchmark: `scrib` arguments (run from the repo root).
 pub struct SuiteScenario {
     pub name: &'static str,
     pub about: &'static str,
@@ -136,7 +136,7 @@ const FLOOR_RESOLUTION: &str = "960x600";
 
 /// Processes that make numbers noise by name: builds, other game instances. Renamed copies are caught by
 /// where they live ([`busy_rules`]).
-pub(super) const BUSY: &[&str] = &["cargo", "rustc", "bevyrrowind", "ovid"];
+pub(super) const BUSY: &[&str] = &["cargo", "rustc", "scrib", "ovid"];
 
 /// Another process at or above this SM share (`nvidia-smi pmon`) is GPU work competing with the run: the
 /// same 15 % the quiet check allows for the whole GPU before a run. On this laptop's driver (WDDM) every
@@ -170,7 +170,7 @@ pub(super) fn start_chain(args: &SuiteArgs, exe: &Path) -> Result<super::chain::
 pub enum PerfCommand {
     /// List the suite's named scenarios.
     List,
-    /// Print a scenario's `bevyrrowind` arguments, one per line (for scripts).
+    /// Print a scenario's `scrib` arguments, one per line (for scripts).
     Args { scenario: String },
     /// Step one variable per run over a scenario (the light lab, docs/perf.md "Light lab"):
     /// `perf sweep <tag> light_lab --var point-shadows --values 0,1,2,4,8 --repeat 3`; writes
@@ -183,7 +183,7 @@ pub enum PerfCommand {
     Ab(Box<super::flip_ab::AbArgs>),
     /// Run named scenarios (all by default) and summarize them. Run from
     /// the repo root with the profiling build:
-    /// `target/profiling/bevyrrowind.exe perf suite <tag> balmora --repeat 3`.
+    /// `target/profiling/scrib.exe perf suite <tag> balmora --repeat 3`.
     Suite(Box<SuiteArgs>),
     /// CPU time per span (system) from a `trace_chrome` trace over a window.
     Trace {
@@ -299,7 +299,7 @@ pub fn run(command: PerfCommand) -> Result<(), Box<dyn std::error::Error>> {
     match command {
         PerfCommand::List => {
             for s in SCENARIOS {
-                println!("{:<14} {}\n{:<14} bevyrrowind {}", s.name, s.about, "", quoted(s.args));
+                println!("{:<14} {}\n{:<14} scrib {}", s.name, s.about, "", quoted(s.args));
             }
             Ok(())
         }
@@ -485,7 +485,7 @@ fn run_suite(args: &SuiteArgs) -> Result<(), Box<dyn std::error::Error>> {
         None => std::env::current_exe()?,
     };
     if !Path::new("benchmarks").is_dir() {
-        return Err("run from the bevyrrowind repo root (scenario paths are relative to it)".into());
+        return Err("run from the scrib repo root (scenario paths are relative to it)".into());
     }
     arms::check_save(args.save.as_deref())?;
     args.run.env_pairs()?;
@@ -514,7 +514,7 @@ fn run_suite(args: &SuiteArgs) -> Result<(), Box<dyn std::error::Error>> {
     let busy = busy_rules(args);
     let profile = exe.parent().and_then(Path::file_name).map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     if profile != "profiling" && profile != "release" {
-        eprintln!("warning: {} is a `{profile}` build; measure the profiling build (cargo build --profile profiling -p bevyrrowind)", exe.display());
+        eprintln!("warning: {} is a `{profile}` build; measure the profiling build (cargo build --profile profiling -p scrib)", exe.display());
     }
     println!("{} runs → {}", plan.len(), dir.display());
 
@@ -784,23 +784,23 @@ pub(super) fn write_summary(
 ) -> Result<(), Box<dyn std::error::Error>> {
     let mut gauges: Vec<GaugeColumn> = arms::thread_gauges().into();
     gauges.extend([
-        GaugeColumn::median("entities", sf_diag_bevy::ENTITIES),
+        GaugeColumn::median("entities", ol_diag_bevy::ENTITIES),
         GaugeColumn::median("meshes", "world/meshes"),
         GaugeColumn::median("point lights", "world/point_lights"),
         GaugeColumn::median("process CPU %", "process/cpu_usage"),
         GaugeColumn::median("system CPU %", "system/cpu_usage"),
-        // Static-scene S0 (sf_diag::views): render-thread work per view, all views summed.
+        // Static-scene S0 (ol_diag::views): render-thread work per view, all views summed.
         GaugeColumn::median("views", "views/all/count"),
         GaugeColumn::median("phase items", "views/all/items"),
         GaugeColumn::median("batch sets", "views/all/batch_sets"),
         GaugeColumn::median("work items", "views/all/work_items"),
         GaugeColumn::median("preprocess bind groups", "preprocess/bind_groups"),
-        // Static scene (sf_scene_bevy::gauges): "—" in a run without `--scene`.
+        // Static scene (ol_scene_bevy::gauges): "—" in a run without `--scene`.
         GaugeColumn::median("scene cells", "scene/cells/resident"),
         GaugeColumn::median("scene batches", "scene/batches/count"),
         GaugeColumn::median("scene live slots", "scene/slots/batch_live"),
         GaugeColumn::median("scene slot bytes", "scene/slots/batch_capacity_bytes"),
-        // Groundcover (sf_groundcover_bevy::publish_gauges): "—" with `--off groundcover`.
+        // Groundcover (ol_groundcover_bevy::publish_gauges): "—" with `--off groundcover`.
         GaugeColumn::median("groundcover tiles", "groundcover/tiles/resident"),
         GaugeColumn::median("groundcover live slots", "groundcover/slots/live"),
     ]);
@@ -1231,12 +1231,12 @@ fn tunables_section(report: &Report) -> String {
 }
 
 /// DLSS asked for but silently absent (an exe without its `dlss/` folder) measures another renderer: fail the run.
-/// Not checkable in a run without GPU timers (`BEVYRROWIND_NO_GPU_TIMERS`, meta `gpu_timers: off`): passes.
+/// Not checkable in a run without GPU timers (`SCRIB_NO_GPU_TIMERS`, meta `gpu_timers: off`): passes.
 fn check_dlss(envs: &[(String, String)], cmd_args: &[String], report: &Report, run_dir: &Path) -> Result<(), String> {
     if report.meta.get(mw_devtools_bevy::perf::GPU_TIMERS_META).is_some_and(|v| v == "off") {
         return Ok(());
     }
-    match arms::dlss_requested(envs, std::env::var("BEVYRROWIND_DLSS").ok().as_deref(), cmd_args) {
+    match arms::dlss_requested(envs, std::env::var("SCRIB_DLSS").ok().as_deref(), cmd_args) {
         Some(mode) if !arms::dlss_timed(report.counters.keys()) => Err(format!(
             "DLSS `{mode}` requested but no DLSS pass was timed (no `*dlss_*/elapsed_gpu` counter): the exe ran without DLSS; see {}",
             run_dir.join("log.txt").display()
@@ -1245,7 +1245,7 @@ fn check_dlss(envs: &[(String, String)], cmd_args: &[String], report: &Report, r
     }
 }
 
-/// As `sf_diag_bevy` names report files.
+/// As `ol_diag_bevy` names report files.
 fn file_stem(name: &str) -> String {
     name.chars().map(|c| if c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-') { c } else { '_' }).collect()
 }
@@ -1377,16 +1377,16 @@ mod ab_tests {
             suite: SuiteArgs,
         }
         let cli = <Cli as clap::Parser>::try_parse_from([
-            "perf", "t", "balmora_walk", "--repeat", "6", "--seed", "7", "--arm", "base:", "--arm", "scene:--arg=--scene", "--arm=h1:--env BEVYRROWIND_GPU_CULL_STATICS=1",
+            "perf", "t", "balmora_walk", "--repeat", "6", "--seed", "7", "--arm", "base:", "--arm", "scene:--arg=--scene", "--arm=h1:--env SCRIB_GPU_CULL_STATICS=1",
         ])
         .unwrap();
-        assert_eq!(cli.suite.arms, ["base:", "scene:--arg=--scene", "h1:--env BEVYRROWIND_GPU_CULL_STATICS=1"]);
+        assert_eq!(cli.suite.arms, ["base:", "scene:--arg=--scene", "h1:--env SCRIB_GPU_CULL_STATICS=1"]);
         assert_eq!(cli.suite.seed, Some(7));
-        assert_eq!(arms::parse_arms(&cli.suite.arms).unwrap()[2].settings.envs, ["BEVYRROWIND_GPU_CULL_STATICS=1"]);
+        assert_eq!(arms::parse_arms(&cli.suite.arms).unwrap()[2].settings.envs, ["SCRIB_GPU_CULL_STATICS=1"]);
     }
 
     fn measured(note: Option<&str>, retry: Option<&'static str>) -> Measured {
-        let report = Report::build("x", &sf_diag_bevy::sf_diag::Recorder::new(), &[], 1.5, std::collections::BTreeMap::new());
+        let report = Report::build("x", &ol_diag_bevy::ol_diag::Recorder::new(), &[], 1.5, std::collections::BTreeMap::new());
         Measured { run: SuiteRun { scenario: "s".into(), variant: "v".into(), repeat: 1, report, gpu: None }, note: note.map(str::to_owned), retry, checked: true }
     }
 

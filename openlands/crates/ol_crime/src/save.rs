@@ -1,6 +1,6 @@
 //! The `sf/crime` section's shape and version (`docs/specs/crime.md` "Saves", crime-locks.md
-//! "Saves"). Slice `LW7`. The section constructor is `sf_save_bevy::sections::crime`; the host
-//! (`sf_crime_bevy`) fills and applies it.
+//! "Saves"). Slice `LW7`. The section constructor is `ol_save_bevy::sections::crime`; the host
+//! (`ol_crime_bevy`) fills and applies it.
 //!
 //! - `players`: per player (by [`PlayerKey`]: saves name players by profile), the stolen ledger,
 //!   the crime ledgers per jurisdiction, the open reports and a sentence being served. Bounty is a
@@ -13,9 +13,9 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_ids::{ActorKey, PlayerKey};
-use sf_records::RecordId;
-use sf_world::PlacementId;
+use ol_ids::{ActorKey, PlayerKey};
+use ol_records::RecordId;
+use ol_world::PlacementId;
 
 use crate::law::Sentence;
 use crate::lock::{LockState, ObjectLaw};
@@ -146,7 +146,7 @@ pub mod legacy {
         use std::collections::BTreeMap;
 
         use serde::{Deserialize, Serialize};
-        use sf_ids::PlayerKey;
+        use ol_ids::PlayerKey;
 
         use crate::law::Sentence;
         use crate::offence::{CrimeLedger, JurisdictionId};

@@ -1,11 +1,11 @@
 //! Errand settings (`AI31`, `docs/specs/ai.md` "Errands, operators and links"): the `ai.errand.*` tunables the
-//! host's [`sf_ai::errand::Errand`] steps read (the walker host, `mw_walkers_bevy::errand`). Host only, at tick
+//! host's [`ol_ai::errand::Errand`] steps read (the walker host, `mw_walkers_bevy::errand`). Host only, at tick
 //! boundaries.
 
 use bevy_app::App;
 use bevy_ecs::prelude::*;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
 
 /// `ai.errand.spot_radius_m`: [`AiErrandSettings::spot_radius_m`].
 pub const ERRAND_SPOT_RADIUS_M: Def<f32> = def!(float "ai.errand.spot_radius_m" = 5.0)

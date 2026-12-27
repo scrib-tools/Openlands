@@ -6,7 +6,7 @@
 //!   `Knockdown`, or `Death` for a terminal blow on a fighter still dead (one that refilled on the blow's tick, the
 //!   sparring bout and the dummies, goes down as a `Knockdown` and gets up), the impulse = the blow's direction x its
 //!   motion value x `mw.combat.knockdown.impulse_per_mv` (N·s), at the blow's point. The request is `placed`: the
-//!   layer holds the action body (`sf_action_bevy::PhysicsHeld`) and places it where it leaves the body at its
+//!   layer holds the action body (`ol_action_bevy::PhysicsHeld`) and places it where it leaves the body at its
 //!   hand-back.
 //! - **Hand-back.** A taken knockdown gets up on the walkers' [`HandedBack`] for its root (the powered ragdoll's get-up,
 //!   or Delirium's `Fallen` / `Balanced` hand-back forwarded by the host): [`PhysicsHandBack`] is set and the next
@@ -25,13 +25,13 @@ use bevy_log::prelude::*;
 use bevy_math::{Affine3A, prelude::*};
 use bevy_transform::components::{GlobalTransform, Transform};
 use mw_walkers_bevy::physics::{HandedBack, PhysicsTakeover, RagdollTakeover, TakeoverKind};
-use sf_action::{ActionState, Push};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionSystems, ActionTick, PhysicsHandBack};
-use sf_character_bevy::CharacterBody;
-use sf_anim_bevy::{Animator, PhysicsPose};
-use sf_combat::SocketSource;
-use sf_combat_bevy::{CombatData, CombatSystems, Combatant};
-use sf_controller_bevy::Held;
+use ol_action::{ActionState, Push};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionSystems, ActionTick, PhysicsHandBack};
+use ol_character_bevy::CharacterBody;
+use ol_anim_bevy::{Animator, PhysicsPose};
+use ol_combat::SocketSource;
+use ol_combat_bevy::{CombatData, CombatSystems, Combatant};
+use ol_controller_bevy::Held;
 
 use crate::combat::CombatTuning;
 
@@ -143,7 +143,7 @@ pub(crate) fn lay(
             let joints = model(&animator.asset.skeleton, &pose.pose);
             let limbs = limbs(data.sockets.limbs(combatant.fighter.moveset), &joints, combatant.fighter.hurt.radius / scale.y.max(1e-3));
             let facing = rotation * Vec3::Z;
-            Some(sf_combat::Lying { feet, yaw: facing.x.atan2(facing.z), limbs: limbs.into_iter().map(|(a, b, r)| (a * scale.y, b * scale.y, r * scale.y)).collect() })
+            Some(ol_combat::Lying { feet, yaw: facing.x.atan2(facing.z), limbs: limbs.into_iter().map(|(a, b, r)| (a * scale.y, b * scale.y, r * scale.y)).collect() })
         });
         if combatant.lying != lying {
             combatant.lying = lying;
@@ -152,7 +152,7 @@ pub(crate) fn lay(
 }
 
 /// The joints of a local `pose` in the skeleton's own space.
-fn model(skeleton: &sf_anim::Skeleton, pose: &[sf_anim::Trs]) -> Vec<Affine3A> {
+fn model(skeleton: &ol_anim::Skeleton, pose: &[ol_anim::Trs]) -> Vec<Affine3A> {
     let mut out: Vec<Affine3A> = Vec::with_capacity(pose.len());
     for (j, t) in pose.iter().enumerate() {
         out.push(skeleton.parent(j).map_or(t.to_affine(), |p| out[p] * t.to_affine()));
@@ -161,10 +161,10 @@ fn model(skeleton: &sf_anim::Skeleton, pose: &[sf_anim::Trs]) -> Vec<Affine3A> {
 }
 
 /// The rig's limbs on `joints`; a rig without any: one, as thick as `radius`, between the joints furthest apart.
-fn limbs(set: Option<&sf_combat::HurtSet>, joints: &[Affine3A], radius: f32) -> Vec<(Vec3, Vec3, f32)> {
+fn limbs(set: Option<&ol_combat::HurtSet>, joints: &[Affine3A], radius: f32) -> Vec<(Vec3, Vec3, f32)> {
     let Some(set) = set else {
         let at: Vec<Vec3> = joints.iter().map(|m| Vec3::from(m.translation)).collect();
-        return sf_combat::down::furthest(&at).map(|(a, b)| (a, b, radius)).into_iter().collect();
+        return ol_combat::down::furthest(&at).map(|(a, b)| (a, b, radius)).into_iter().collect();
     };
     let on = |j: u16| joints.get(usize::from(j)).copied().unwrap_or(Affine3A::IDENTITY);
     set.limbs.iter().map(|l| (l, on(set.joints[usize::from(l.joint)]))).map(|(l, m)| (m.transform_point3(l.a), m.transform_point3(l.b), l.radius)).collect()
@@ -178,15 +178,15 @@ pub(crate) fn impulse(push: &Push, per_mv: f32) -> Vec3 {
 /// Ticks the current move's down clip plays once (its spec's length, rounded up); 0 without one.
 fn down_ticks(data: Option<&CombatData>, state: &ActionState) -> u32 {
     data.and_then(|d| d.movesets.sheets.values().find_map(|s| s.moves.moves.get(&state.mov)))
-        .map_or(0, |m| m.length.0.div_ceil(sf_action::ClockTime::from_ticks(1).0))
+        .map_or(0, |m| m.length.0.div_ceil(ol_action::ClockTime::from_ticks(1).0))
 }
 
 #[cfg(test)]
 mod tests {
     use bevy_ecs::system::RunSystemOnce;
-    use sf_action::CharacterId;
-    use sf_controller::{Locomotion, MoverParams};
-    use sf_coords::WorldPos;
+    use ol_action::CharacterId;
+    use ol_controller::{Locomotion, MoverParams};
+    use ol_coords::WorldPos;
 
     use super::*;
 
@@ -194,7 +194,7 @@ mod tests {
     /// or it is dead.
     #[test]
     fn combat_is_told_where_a_body_lies() {
-        let sheet = sf_combat::load(&mw_combat::SWORD_1H, &crate::tests_combat::slot_len).unwrap();
+        let sheet = ol_combat::load(&mw_combat::SWORD_1H, &crate::tests_combat::slot_len).unwrap();
         let mut world = World::new();
         world.init_resource::<CombatData>();
         let asset = crate::tests_avatar::asset();

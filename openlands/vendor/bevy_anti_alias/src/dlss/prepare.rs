@@ -29,7 +29,7 @@ pub struct DlssRenderContext<F: DlssFeature> {
     pub context: Mutex<F::Context>,
     pub perf_quality_mode: DlssPerfQualityMode,
     pub feature_flags: DlssFeatureFlags,
-    // superfargoth patch (own: DLSS model)
+    // openlands patch (own: DLSS model)
     pub model: u32,
 }
 
@@ -44,7 +44,7 @@ pub fn prepare_dlss<F: DlssFeature>(
             &mut TemporalJitter,
             &mut MipBias,
             Option<&mut DlssRenderContext<F>>,
-            // superfargoth patch (own: DLSS exposure opt-in)
+            // openlands patch (own: DLSS exposure opt-in)
             Has<AdaptedExposureView>,
         ),
         (
@@ -83,7 +83,7 @@ pub fn prepare_dlss<F: DlssFeature>(
         let dlss_feature_flags = DlssFeatureFlags::LowResolutionMotionVectors
             | DlssFeatureFlags::InvertedDepth
             | DlssFeatureFlags::HighDynamicRange
-            // superfargoth patch (own: DLSS exposure opt-in): upstream drops the flag for every view.
+            // openlands patch (own: DLSS exposure opt-in): upstream drops the flag for every view.
             | exposure_flag(adapted_exposure);
 
         match dlss_context.as_deref_mut() {
@@ -130,7 +130,7 @@ pub fn prepare_dlss<F: DlssFeature>(
     }
 }
 
-// superfargoth patch (own: DLSS exposure opt-in)
+// openlands patch (own: DLSS exposure opt-in)
 /// DLSS's own exposure estimate stays on for a view with a fixed or scripted exposure, as before
 /// #26211. On a view with an adapted exposure it would fight the pre-exposure changes, so the
 /// renderer hands DLSS the exposure (`dlss_super_resolution`).
@@ -142,7 +142,7 @@ fn exposure_flag(adapted_exposure: bool) -> DlssFeatureFlags {
     }
 }
 
-// superfargoth patch (bevyengine/bevy#26211)
+// openlands patch (bevyengine/bevy#26211)
 /// The exposure DLSS Super Resolution is given for a view without a
 /// [`ViewExposureTexture`](bevy_core_pipeline::tonemapping::ViewExposureTexture): the view's
 /// exposure times the color grading exposure.
@@ -190,7 +190,7 @@ pub fn prepare_dlss_exposure(
         ),
         (
             With<Dlss<DlssSuperResolutionFeature>>,
-            // superfargoth patch (own: DLSS exposure opt-in)
+            // openlands patch (own: DLSS exposure opt-in)
             With<AdaptedExposureView>,
         ),
     >,

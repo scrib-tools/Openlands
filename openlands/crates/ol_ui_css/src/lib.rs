@@ -1,4 +1,4 @@
-//! CSS styling for `sf_ui` screens through `bevy_flair` (ui.md "Data model and moddability", R2b).
+//! CSS styling for `ol_ui` screens through `bevy_flair` (ui.md "Data model and moddability", R2b).
 //!
 //! The composer serves one generated root sheet per (theme, preset, mod set): framework, preset,
 //! theme, one layer per mod in load order, then the player's sheet, each `@import`ed into its own
@@ -14,7 +14,7 @@
 //!
 //! ```ignore
 //! app.add_plugins(UiCssSourcePlugin::new(content_source_builder)) // before DefaultPlugins
-//!     .add_plugins((DefaultPlugins, EnhancedInputPlugin, SfUiPlugin, UiCssPlugin));
+//!     .add_plugins((DefaultPlugins, EnhancedInputPlugin, OlUiPlugin, UiCssPlugin));
 //! app.insert_resource(UiCssSheets { mods: mods_from_profile(&loaded), ..default() });
 //! ```
 

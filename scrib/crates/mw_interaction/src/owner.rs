@@ -17,9 +17,9 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use sf_ids::ActorKey;
-use sf_interaction::{ChangeOwner, TagId};
-use sf_world::PlacementId;
+use ol_ids::ActorKey;
+use ol_interaction::{ChangeOwner, TagId};
+use ol_world::PlacementId;
 
 /// The owner id that means "the player's own" (Morrowind's `player` ref id): no owner for a change.
 const PLAYER_ID: &str = "player";

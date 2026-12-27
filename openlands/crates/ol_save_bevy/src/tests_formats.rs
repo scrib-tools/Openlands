@@ -14,23 +14,23 @@
 //!   at the current versions, must also re-save to the same raw section bytes. Released goldens
 //!   are never re-blessed.
 //!
-//! Bless (write missing or changed goldens) with `SF_SAVE_BLESS=1`.
+//! Bless (write missing or changed goldens) with `OL_SAVE_BLESS=1`.
 
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_reflection::{Samples, Tracer, TracerConfig};
-use sf_save::{SaveFile, SaveMeta};
+use ol_save::{SaveFile, SaveMeta};
 
 use crate::sections::{self, CharacterSave, ClockSave, OverlaySave, RecordOverlay, WeatherSave};
-use sf_rpg::WorldRpg;
+use ol_rpg::WorldRpg;
 
 use crate::tests::{Overlay, app, load, new_game, play, state, wire, yard};
 use crate::{LoadRequest, SaveReason, SaveRequest};
 
 fn blessing() -> bool {
-    std::env::var_os("SF_SAVE_BLESS").is_some()
+    std::env::var_os("OL_SAVE_BLESS").is_some()
 }
 
 fn data_dir(sub: &str) -> PathBuf {
@@ -71,10 +71,10 @@ fn check_golden(name: &str, text: &str) {
             std::fs::write(&path, text).unwrap();
         }
         Ok(_) => panic!(
-            "the saved shape of {name} changed. Bump the section version, freeze the old type, add a migration step, then bless with SF_SAVE_BLESS=1. Diff: {} vs the new shape:\n{text}",
+            "the saved shape of {name} changed. Bump the section version, freeze the old type, add a migration step, then bless with OL_SAVE_BLESS=1. Diff: {} vs the new shape:\n{text}",
             path.display()
         ),
-        Err(e) => panic!("no shape golden {} ({e}): bless it with SF_SAVE_BLESS=1", path.display()),
+        Err(e) => panic!("no shape golden {} ({e}): bless it with OL_SAVE_BLESS=1", path.display()),
     }
 }
 
@@ -85,11 +85,11 @@ fn saved_shapes_match_their_goldens() {
     play(&mut a, &y);
     let v = |name: &str, version: u32| format!("sf.{name}.v{version}");
 
-    check_golden(&format!("sf.meta.v{}", sf_save::META_VERSION), &shape::<SaveMeta>(None, &[&traced::<SaveReason>]));
+    check_golden(&format!("sf.meta.v{}", ol_save::META_VERSION), &shape::<SaveMeta>(None, &[&traced::<SaveReason>]));
     check_golden(&v(sections::CLOCK, sections::CLOCK_VERSION), &shape::<ClockSave>(None, &[]));
     check_golden(
         &v(sections::WEATHER, sections::WEATHER_VERSION),
-        &shape::<WeatherSave>(None, &[&traced::<sf_weather::Override>, &traced::<sf_wind::WindSourceKind>]),
+        &shape::<WeatherSave>(None, &[&traced::<ol_weather::Override>, &traced::<ol_wind::WindSourceKind>]),
     );
     check_golden(
         &v(sections::RECORDS, sections::RECORDS_VERSION),
@@ -98,50 +98,50 @@ fn saved_shapes_match_their_goldens() {
     let overlay = OverlaySave { overlay: a.world().resource::<Overlay>().0.clone(), blob_versions: [("actor".to_owned(), 1)].into() };
     check_golden(&v(sections::OVERLAY, sections::OVERLAY_VERSION), &shape(Some(&overlay), &[]));
     check_golden(&v(sections::RPG, sections::RPG_VERSION), &shape::<WorldRpg>(None, &[]));
-    check_golden("sf.aimemory.v1", &shape::<sf_ai::memory::MemoryStore>(None, &[]));
+    check_golden("sf.aimemory.v1", &shape::<ol_ai::memory::MemoryStore>(None, &[]));
     check_golden(
         &v(sections::AI, sections::AI_VERSION),
-        &shape::<sf_ai::AiSave>(
+        &shape::<ol_ai::AiSave>(
             None,
             &[
-                &traced::<sf_ai::DirectiveKind>,
-                &traced::<sf_ai::DirectiveSource>,
-                &traced::<sf_ai::Limit>,
-                &traced::<sf_ai::Serving>,
-                &traced::<sf_ai::ActivityRef>,
-                &traced::<sf_ai::Arrival>,
-                &traced::<sf_ai::PerceptTarget>,
-                &traced::<sf_ai::HostileReason>,
+                &traced::<ol_ai::DirectiveKind>,
+                &traced::<ol_ai::DirectiveSource>,
+                &traced::<ol_ai::Limit>,
+                &traced::<ol_ai::Serving>,
+                &traced::<ol_ai::ActivityRef>,
+                &traced::<ol_ai::Arrival>,
+                &traced::<ol_ai::PerceptTarget>,
+                &traced::<ol_ai::HostileReason>,
             ],
         ),
     );
     check_golden(
         &v(sections::CRIME, sections::CRIME_VERSION),
-        &shape::<sf_crime::CrimeSave>(
+        &shape::<ol_crime::CrimeSave>(
             None,
             &[
-                &traced::<sf_crime::Owner>,
-                &traced::<sf_crime::OwnerKey>,
-                &traced::<sf_crime::Recognition>,
-                &traced::<sf_crime::ReportTarget>,
-                &traced::<sf_crime::ReportState>,
-                &traced::<sf_crime::CancelCause>,
-                &traced::<sf_crime::JailClock>,
+                &traced::<ol_crime::Owner>,
+                &traced::<ol_crime::OwnerKey>,
+                &traced::<ol_crime::Recognition>,
+                &traced::<ol_crime::ReportTarget>,
+                &traced::<ol_crime::ReportState>,
+                &traced::<ol_crime::CancelCause>,
+                &traced::<ol_crime::JailClock>,
             ],
         ),
     );
-    check_golden(&v(sections::SERVICES, sections::SERVICES_VERSION), &shape::<sf_rpg::service::WorldServices>(None, &[]));
+    check_golden(&v(sections::SERVICES, sections::SERVICES_VERSION), &shape::<ol_rpg::service::WorldServices>(None, &[]));
     check_golden(
         &v(sections::QUESTS, sections::QUESTS_VERSION),
-        &shape::<std::collections::BTreeMap<sf_rpg::PlayerKey, sf_rpg::tracked::PlayerQuests>>(None, &[]),
+        &shape::<std::collections::BTreeMap<ol_rpg::PlayerKey, ol_rpg::tracked::PlayerQuests>>(None, &[]),
     );
     check_golden(
         &v(sections::DIALOGUE, sections::DIALOGUE_VERSION),
-        &shape::<sf_rpg::rules::DialogueMemorySave>(None, &[&traced::<sf_rpg::rules::MemScopeKey>]),
+        &shape::<ol_rpg::rules::DialogueMemorySave>(None, &[&traced::<ol_rpg::rules::MemScopeKey>]),
     );
     check_golden(
         &v(sections::WALKTALK, sections::WALKTALK_VERSION),
-        &shape::<sf_rpg::walk::WalkTalksSave>(None, &[&traced::<sf_rpg::rules::FollowWho>]),
+        &shape::<ol_rpg::walk::WalkTalksSave>(None, &[&traced::<ol_rpg::rules::FollowWho>]),
     );
     check_golden(&v(sections::EFFECTS, sections::EFFECTS_VERSION), &shape::<sections::EffectsWorldSave>(None, &[]));
     check_golden(
@@ -149,20 +149,20 @@ fn saved_shapes_match_their_goldens() {
         &shape::<CharacterSave>(
             None,
             &[
-                &traced::<sf_rpg::AttrValue>,
-                &traced::<sf_controller::MoverMode>,
-                &traced::<sf_action::Mode>,
-                &traced::<sf_stats::StatOwner>,
-                &traced::<sf_effects::SourceClass>,
-                &traced::<sf_effects::ArgRef>,
-                &traced::<sf_effects::Phase>,
+                &traced::<ol_rpg::AttrValue>,
+                &traced::<ol_controller::MoverMode>,
+                &traced::<ol_action::Mode>,
+                &traced::<ol_stats::StatOwner>,
+                &traced::<ol_effects::SourceClass>,
+                &traced::<ol_effects::ArgRef>,
+                &traced::<ol_effects::Phase>,
             ],
         ),
     );
     // `<mod id>/script`: the runtime's snapshot bytes are `ContextSnapshot` (any owner).
     #[cfg(feature = "script")]
     {
-        use sf_script_bevy::sf_script::{ContextSnapshot, StateKey, StateValue};
+        use ol_script_bevy::ol_script::{ContextSnapshot, StateKey, StateValue};
         check_golden(
             &format!("any.{}.v{}", sections::SCRIPT, sections::SCRIPT_VERSION),
             &shape::<ContextSnapshot>(None, &[&traced::<StateValue>, &traced::<StateKey>]),
@@ -174,16 +174,16 @@ fn saved_shapes_match_their_goldens() {
 fn the_crime_v1_shape_matches_its_golden() {
     check_golden(
         &format!("sf.{}.v1", sections::CRIME),
-        &shape::<sf_crime::save::legacy::v1::CrimeSave>(
+        &shape::<ol_crime::save::legacy::v1::CrimeSave>(
             None,
             &[
-                &traced::<sf_crime::Owner>,
-                &traced::<sf_crime::OwnerKey>,
-                &traced::<sf_crime::Recognition>,
-                &traced::<sf_crime::ReportTarget>,
-                &traced::<sf_crime::ReportState>,
-                &traced::<sf_crime::CancelCause>,
-                &traced::<sf_crime::JailClock>,
+                &traced::<ol_crime::Owner>,
+                &traced::<ol_crime::OwnerKey>,
+                &traced::<ol_crime::Recognition>,
+                &traced::<ol_crime::ReportTarget>,
+                &traced::<ol_crime::ReportState>,
+                &traced::<ol_crime::CancelCause>,
+                &traced::<ol_crime::JailClock>,
             ],
         ),
     );
@@ -196,77 +196,77 @@ fn legacy_shapes_match_their_goldens() {
     check_golden(&format!("sf.{}.v1", sections::CLOCK), &shape::<sections::clock_legacy::v1::ClockSave>(None, &[]));
     check_golden(
         &format!("sf.{}.v1", sections::WEATHER),
-        &shape::<sections::weather_legacy::v1::WeatherSave>(None, &[&traced::<sections::weather_legacy::v2::Override>, &traced::<sf_wind::WindSourceKind>]),
+        &shape::<sections::weather_legacy::v1::WeatherSave>(None, &[&traced::<sections::weather_legacy::v2::Override>, &traced::<ol_wind::WindSourceKind>]),
     );
     check_golden(
         &format!("sf.{}.v2", sections::WEATHER),
-        &shape::<sections::weather_legacy::v2::WeatherSave>(None, &[&traced::<sections::weather_legacy::v2::Override>, &traced::<sf_wind::WindSourceKind>]),
+        &shape::<sections::weather_legacy::v2::WeatherSave>(None, &[&traced::<sections::weather_legacy::v2::Override>, &traced::<ol_wind::WindSourceKind>]),
     );
     check_golden(
         &format!("sf.{}.v1", sections::AI),
-        &shape::<sf_ai::save::legacy::v1::AiSave>(
+        &shape::<ol_ai::save::legacy::v1::AiSave>(
             None,
             &[
-                &traced::<sf_ai::save::legacy::v2::DirectiveKind>,
-                &traced::<sf_ai::save::legacy::v3::DirectiveSource>,
-                &traced::<sf_ai::Limit>,
-                &traced::<sf_ai::Serving>,
+                &traced::<ol_ai::save::legacy::v2::DirectiveKind>,
+                &traced::<ol_ai::save::legacy::v3::DirectiveSource>,
+                &traced::<ol_ai::Limit>,
+                &traced::<ol_ai::Serving>,
             ],
         ),
     );
     check_golden(
         &format!("sf.{}.v2", sections::AI),
-        &shape::<sf_ai::save::legacy::v2::AiSave>(
+        &shape::<ol_ai::save::legacy::v2::AiSave>(
             None,
             &[
-                &traced::<sf_ai::save::legacy::v2::DirectiveKind>,
-                &traced::<sf_ai::save::legacy::v3::DirectiveSource>,
-                &traced::<sf_ai::Limit>,
-                &traced::<sf_ai::Serving>,
-                &traced::<sf_ai::ActivityRef>,
-                &traced::<sf_ai::Arrival>,
+                &traced::<ol_ai::save::legacy::v2::DirectiveKind>,
+                &traced::<ol_ai::save::legacy::v3::DirectiveSource>,
+                &traced::<ol_ai::Limit>,
+                &traced::<ol_ai::Serving>,
+                &traced::<ol_ai::ActivityRef>,
+                &traced::<ol_ai::Arrival>,
             ],
         ),
     );
     check_golden(
         &format!("sf.{}.v3", sections::AI),
-        &shape::<sf_ai::save::legacy::v3::AiSave>(
+        &shape::<ol_ai::save::legacy::v3::AiSave>(
             None,
             &[
-                &traced::<sf_ai::save::legacy::v4::DirectiveKind>,
-                &traced::<sf_ai::save::legacy::v3::DirectiveSource>,
-                &traced::<sf_ai::Limit>,
-                &traced::<sf_ai::Serving>,
-                &traced::<sf_ai::ActivityRef>,
-                &traced::<sf_ai::Arrival>,
+                &traced::<ol_ai::save::legacy::v4::DirectiveKind>,
+                &traced::<ol_ai::save::legacy::v3::DirectiveSource>,
+                &traced::<ol_ai::Limit>,
+                &traced::<ol_ai::Serving>,
+                &traced::<ol_ai::ActivityRef>,
+                &traced::<ol_ai::Arrival>,
             ],
         ),
     );
     check_golden(
         &format!("sf.{}.v4", sections::AI),
-        &shape::<sf_ai::save::legacy::v4::AiSave>(
+        &shape::<ol_ai::save::legacy::v4::AiSave>(
             None,
             &[
-                &traced::<sf_ai::save::legacy::v4::DirectiveKind>,
-                &traced::<sf_ai::save::legacy::v4::DirectiveSource>,
-                &traced::<sf_ai::Limit>,
-                &traced::<sf_ai::Serving>,
-                &traced::<sf_ai::ActivityRef>,
-                &traced::<sf_ai::Arrival>,
+                &traced::<ol_ai::save::legacy::v4::DirectiveKind>,
+                &traced::<ol_ai::save::legacy::v4::DirectiveSource>,
+                &traced::<ol_ai::Limit>,
+                &traced::<ol_ai::Serving>,
+                &traced::<ol_ai::ActivityRef>,
+                &traced::<ol_ai::Arrival>,
             ],
         ),
     );
     check_golden(
         &format!("sf.{}.v5", sections::AI),
-        &shape::<sf_ai::save::legacy::v5::AiSave>(
+        &shape::<ol_ai::save::legacy::v5::AiSave>(
             None,
             &[
-                &traced::<sf_ai::save::legacy::v6::DirectiveKind>,
-                &traced::<sf_ai::DirectiveSource>,
-                &traced::<sf_ai::Limit>,
-                &traced::<sf_ai::Serving>,
-                &traced::<sf_ai::ActivityRef>,
-                &traced::<sf_ai::Arrival>,
+                &traced::<ol_ai::save::legacy::v6::DirectiveKind>,
+                &traced::<ol_ai::DirectiveSource>,
+                &traced::<ol_ai::Limit>,
+                &traced::<ol_ai::Serving>,
+                &traced::<ol_ai::ActivityRef>,
+                &traced::<ol_ai::Arrival>,
             ],
         ),
     );
@@ -274,21 +274,21 @@ fn legacy_shapes_match_their_goldens() {
         &format!("sf.{}.v1", sections::CHARACTER),
         &shape::<sections::character::legacy::v1::CharacterSave>(
             None,
-            &[&traced::<sf_rpg::AttrValue>, &traced::<sf_controller::MoverMode>, &traced::<sf_action::Mode>],
+            &[&traced::<ol_rpg::AttrValue>, &traced::<ol_controller::MoverMode>, &traced::<ol_action::Mode>],
         ),
     );
     check_golden(
         &format!("sf.{}.v2", sections::CHARACTER),
         &shape::<sections::character::legacy::v2::CharacterSave>(
             None,
-            &[&traced::<sf_rpg::AttrValue>, &traced::<sf_controller::MoverMode>, &traced::<sf_action::Mode>],
+            &[&traced::<ol_rpg::AttrValue>, &traced::<ol_controller::MoverMode>, &traced::<ol_action::Mode>],
         ),
     );
     check_golden(
         &format!("sf.{}.v3", sections::CHARACTER),
         &shape::<sections::character::legacy::v3::CharacterSave>(
             None,
-            &[&traced::<sf_rpg::AttrValue>, &traced::<sf_controller::MoverMode>, &traced::<sf_action::Mode>],
+            &[&traced::<ol_rpg::AttrValue>, &traced::<ol_controller::MoverMode>, &traced::<ol_action::Mode>],
         ),
     );
 }
@@ -297,17 +297,17 @@ fn legacy_shapes_match_their_goldens() {
 fn the_ai_shape_before_do_matches_its_golden() {
     check_golden(
         &format!("sf.{}.v6", sections::AI),
-        &shape::<sf_ai::save::legacy::v6::AiSave>(
+        &shape::<ol_ai::save::legacy::v6::AiSave>(
             None,
             &[
-                &traced::<sf_ai::save::legacy::v6::DirectiveKind>,
-                &traced::<sf_ai::DirectiveSource>,
-                &traced::<sf_ai::Limit>,
-                &traced::<sf_ai::Serving>,
-                &traced::<sf_ai::ActivityRef>,
-                &traced::<sf_ai::Arrival>,
-                &traced::<sf_ai::PerceptTarget>,
-                &traced::<sf_ai::HostileReason>,
+                &traced::<ol_ai::save::legacy::v6::DirectiveKind>,
+                &traced::<ol_ai::DirectiveSource>,
+                &traced::<ol_ai::Limit>,
+                &traced::<ol_ai::Serving>,
+                &traced::<ol_ai::ActivityRef>,
+                &traced::<ol_ai::Arrival>,
+                &traced::<ol_ai::PerceptTarget>,
+                &traced::<ol_ai::HostileReason>,
             ],
         ),
     );
@@ -317,7 +317,7 @@ fn the_ai_shape_before_do_matches_its_golden() {
 fn golden_save(name: &str, dir: &Path) -> PathBuf {
     let path = data_dir("golden").join(name);
     if !path.exists() {
-        assert!(blessing(), "no golden save {}: bless it with SF_SAVE_BLESS=1", path.display());
+        assert!(blessing(), "no golden save {}: bless it with OL_SAVE_BLESS=1", path.display());
         let (mut a, y) = new_game(dir);
         play(&mut a, &y);
         let r = crate::tests::save(&mut a, SaveRequest::to_path(&path));
@@ -333,7 +333,7 @@ fn raw_sections(path: &Path) -> Vec<(String, u32, Vec<u8>)> {
 
 /// Loads `golden` into a fresh app: it must give the played yard's state and migrate exactly
 /// `migrated`. Returns the raw sections of a re-save.
-fn load_golden(golden: &Path, dir: &Path, migrated: &[(sf_save::SectionKey, u32, u32)]) -> Vec<(String, u32, Vec<u8>)> {
+fn load_golden(golden: &Path, dir: &Path, migrated: &[(ol_save::SectionKey, u32, u32)]) -> Vec<(String, u32, Vec<u8>)> {
     // The state the golden was written from.
     let (mut played, y) = new_game(dir);
     play(&mut played, &y);
@@ -350,23 +350,23 @@ fn load_golden(golden: &Path, dir: &Path, migrated: &[(sf_save::SectionKey, u32,
 /// The golden save at the current versions (the yard re-written when `sf/weather` went to v3).
 const CURRENT: &str = "weather-v3.sfsave";
 
-fn overlay_step() -> (sf_save::SectionKey, u32, u32) {
+fn overlay_step() -> (ol_save::SectionKey, u32, u32) {
     overlay_step_from(1)
 }
 
-fn overlay_step_from(from: u32) -> (sf_save::SectionKey, u32, u32) {
+fn overlay_step_from(from: u32) -> (ol_save::SectionKey, u32, u32) {
     (sections::key(sections::OVERLAY), from, sections::OVERLAY_VERSION)
 }
 
-fn weather_step(from: u32) -> (sf_save::SectionKey, u32, u32) {
+fn weather_step(from: u32) -> (ol_save::SectionKey, u32, u32) {
     (sections::key(sections::WEATHER), from, sections::WEATHER_VERSION)
 }
 
-fn character_step(from: u32) -> (sf_save::SectionKey, u32, u32) {
+fn character_step(from: u32) -> (ol_save::SectionKey, u32, u32) {
     (sections::character_key(crate::tests::HERO), from, sections::CHARACTER_VERSION)
 }
 
-fn clock_step() -> (sf_save::SectionKey, u32, u32) {
+fn clock_step() -> (ol_save::SectionKey, u32, u32) {
     (sections::key(sections::CLOCK), 1, sections::CLOCK_VERSION)
 }
 
@@ -433,7 +433,7 @@ fn a_v1_clock_migrates_to_the_exact_instant() {
     use sections::clock_legacy::v1;
     let old = v1::ClockSave { clock: v1::SkyClock { days: 3.75, time_scale: 12.5, paused: true }, sim_tick: 77 };
     let new = old.migrate();
-    assert_eq!(new.clock.now, sf_ids::GameInstant(3 * 86_400_000 + 64_800_000));
+    assert_eq!(new.clock.now, ol_ids::GameInstant(3 * 86_400_000 + 64_800_000));
     assert_eq!(new.clock.time_scale.to_bits(), 12.5_f32.to_bits());
     assert!(!new.clock.paused);
     assert_eq!(new.sim_tick, 77);
@@ -460,7 +460,7 @@ fn the_overlay_v2_golden_save_loads_with_nothing_hidden() {
     let current = golden_save(CURRENT, dir.path());
     assert_eq!(load_golden(&old, dir.path(), &[overlay_step_from(2), weather_step(2)]), raw_sections(&current));
     let f = SaveFile::open(std::fs::read(&old).unwrap()).unwrap();
-    let was: OverlaySave = sf_save::decode(&f.raw(&sections::key(sections::OVERLAY)).unwrap()).unwrap();
+    let was: OverlaySave = ol_save::decode(&f.raw(&sections::key(sections::OVERLAY)).unwrap()).unwrap();
     assert_eq!(was.overlay.disabled().count(), 0);
 }
 

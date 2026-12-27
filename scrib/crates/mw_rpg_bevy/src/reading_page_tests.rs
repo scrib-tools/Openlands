@@ -4,16 +4,16 @@
 use std::sync::Arc;
 
 use bevy::prelude::*;
-use sf_held_page_bevy::{HolderStruck, PageInHands};
-use sf_interaction_bevy::UseApproved;
-use sf_physics_bevy::ItemPivot;
-use sf_records::{RecordDb, RecordId};
-use sf_script_bevy::sf_script::Handle;
-use sf_script_bevy::{PLAYER, Placed, ScriptPlacements};
-use sf_tunables_bevy::{SetBy, SetTunable};
-use sf_ui::PageView;
-use sf_ui_bevy::{ReaderAction, ReaderButton, ReaderLayout, ReaderState, RichReader, ScreenStackRes};
-use sf_world::PlacementId;
+use ol_held_page_bevy::{HolderStruck, PageInHands};
+use ol_interaction_bevy::UseApproved;
+use ol_physics_bevy::ItemPivot;
+use ol_records::{RecordDb, RecordId};
+use ol_script_bevy::ol_script::Handle;
+use ol_script_bevy::{PLAYER, Placed, ScriptPlacements};
+use ol_tunables_bevy::{SetBy, SetTunable};
+use ol_ui::PageView;
+use ol_ui_bevy::{ReaderAction, ReaderButton, ReaderLayout, ReaderState, RichReader, ScreenStackRes};
+use ol_world::PlacementId;
 use tes3::esp::{Book, BookData, BookType};
 
 use crate::dialogue::journal_open::page_tests::Game;
@@ -51,7 +51,7 @@ impl Reading {
             told.0.extend(opened.read().cloned());
             told.1.extend(takes.read().map(|t| t.target));
         });
-        let pivot = ItemPivot { worldspace: "test".into(), id: COPY, origin: sf_coords::WorldPos::ORIGIN };
+        let pivot = ItemPivot { worldspace: "test".into(), id: COPY, origin: ol_coords::WorldPos::ORIGIN };
         let copy = app.world_mut().spawn((pivot, DRAWN, Transform::default())).id();
         app.world_mut().write_message(SetTunable::new("reading.hand.enabled", if in_hand { "true" } else { "false" }, SetBy::Console));
         game.frames(4);
@@ -63,7 +63,7 @@ impl Reading {
         let placed = Placed { record: record.into(), worldspace: "test".into(), position: [0.0; 3], radius: 0.5 };
         let world = self.game.app.world_mut();
         world.resource_mut::<ScriptPlacements>().loaded.insert(Handle(COPY.0), placed);
-        let activation = sf_script_bevy::Activated { target: Handle(COPY.0), actor: PLAYER, verb: None };
+        let activation = ol_script_bevy::Activated { target: Handle(COPY.0), actor: PLAYER, verb: None };
         world.write_message(UseApproved { activation, verb: None, slot: None });
         self.game.frames(8);
     }

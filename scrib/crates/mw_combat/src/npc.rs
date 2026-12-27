@@ -1,7 +1,7 @@
-//! NPC fighters (C17a; `bevyrrowind/docs/specs/combat-adapter.md` "NPC fighters (C17a)"): when a world NPC becomes a
+//! NPC fighters (C17a; `scrib/docs/specs/combat-adapter.md` "NPC fighters (C17a)"): when a world NPC becomes a
 //! fighter (near a drawn weapon) and when it is a walker again. The promotion itself is `mw_player_bevy::npc_fighters`.
 
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 /// A walker within this distance of a drawn (or drawing) weapon becomes a fighter. 6 m: sword reach + step-in + a
 /// roll, so the fighter exists before a swing can reach it.

@@ -1,7 +1,7 @@
 //! Where a body can stand, and whether a level way leads there: the tests behind putting a body somewhere else than it is.
 
 use glam::Vec3;
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 use crate::{GroundProbe, MoverParams, ProbeQuery};
 

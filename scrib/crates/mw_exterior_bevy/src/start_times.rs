@@ -1,4 +1,4 @@
-//! One log line on entering the game: what the player waited for (`superfargoth/docs/specs/menu-scene.md`, "What the time goes
+//! One log line on entering the game: what the player waited for (`openlands/docs/specs/menu-scene.md`, "What the time goes
 //! into"): the app's start to the window, the window to a menu that can be used, the time in the menu with what the shader
 //! warm-up did in it and to its frames, and from the choice to play, with the save's part.
 //!
@@ -12,11 +12,11 @@ use std::time::Instant;
 
 use bevy::prelude::*;
 use bevy::window::WindowCreated;
-use sf_app_bevy::AppPhase;
-use sf_app_bevy::bevy_state::prelude::{OnEnter, OnExit, in_state};
-use sf_save_bevy::LoadDone;
-use sf_ui_screens::MainMenuScreen;
-use sf_world_bevy::CatalogWarmup;
+use ol_app_bevy::AppPhase;
+use ol_app_bevy::bevy_state::prelude::{OnEnter, OnExit, in_state};
+use ol_save_bevy::LoadDone;
+use ol_ui_screens::MainMenuScreen;
+use ol_world_bevy::CatalogWarmup;
 
 /// The moments of one way into the game.
 #[derive(Resource)]

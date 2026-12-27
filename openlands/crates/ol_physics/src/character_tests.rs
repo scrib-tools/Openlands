@@ -3,8 +3,8 @@
 #![allow(clippy::cast_precision_loss)]
 
 use glam::{Affine3A, IVec3, Vec3};
-use sf_controller::{CollisionBuilder, KinematicMover, Locomotion, LocomotionIntent, MoveInput, MoverParams, RootMotion, SurfaceId};
-use sf_coords::WorldPos;
+use ol_controller::{CollisionBuilder, KinematicMover, Locomotion, LocomotionIntent, MoveInput, MoverParams, RootMotion, SurfaceId};
+use ol_coords::WorldPos;
 
 use crate::tests::{at, ground};
 use crate::{BodyDesc, BodyId, BodyKind, CharacterShape, Layer, MeshShape, PhysicsEvent, PhysicsParams, PhysicsWorld, PushParams, ShapeRef};

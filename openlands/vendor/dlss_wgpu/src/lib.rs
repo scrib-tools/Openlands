@@ -1,9 +1,9 @@
-//! # dlss_wgpu (superfargoth facade)
+//! # dlss_wgpu (openlands facade)
 //!
-//! superfargoth patch: same public API as crates.io `dlss_wgpu` 6.0.0, but this crate contains
-//! no NVIDIA code and links no NVIDIA library. Every NGX call goes through the `sf_dlss`
-//! plugin DLL (`superfargoth/plugins/sf_dlss`), loaded at runtime from `<exe dir>/dlss/`
-//! (or `$SF_DLSS_PLUGIN_DIR`) through the versioned C ABI in `abi.rs`. Without the plugin,
+//! openlands patch: same public API as crates.io `dlss_wgpu` 6.0.0, but this crate contains
+//! no NVIDIA code and links no NVIDIA library. Every NGX call goes through the `ol_dlss`
+//! plugin DLL (`openlands/plugins/ol_dlss`), loaded at runtime from `<exe dir>/dlss/`
+//! (or `$OL_DLSS_PLUGIN_DIR`) through the versioned C ABI in `abi.rs`. Without the plugin,
 //! [`FeatureSupport`] reports nothing supported and instance/device creation is unchanged.
 //!
 //! This crate only works with wgpu's Vulkan backend. Other backends are not supported.
@@ -80,7 +80,7 @@ pub use types::{DlssError, DlssFeatureFlags, DlssPerfQualityMode};
 #[cfg(not(feature = "mock"))]
 pub use sdk::DlssSdk;
 
-/// superfargoth addition (not in crates.io `dlss_wgpu`): whether the `sf_dlss` plugin package was
+/// openlands addition (not in crates.io `dlss_wgpu`): whether the `ol_dlss` plugin package was
 /// found and loaded (loads it on the first call). `false` means DLSS is off because the package is
 /// missing or unusable, whatever the GPU supports.
 #[cfg(not(feature = "mock"))]
@@ -89,7 +89,7 @@ pub fn plugin_available() -> bool {
     plugin::get().is_some()
 }
 
-/// superfargoth addition: the mock never has a plugin.
+/// openlands addition: the mock never has a plugin.
 #[cfg(feature = "mock")]
 #[must_use]
 pub fn plugin_available() -> bool {

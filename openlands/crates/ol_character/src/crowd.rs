@@ -1,4 +1,4 @@
-//! Crowd tiers by projected size (superfargoth `docs/specs/crowd-lod.md`): the band a character
+//! Crowd tiers by projected size (openlands `docs/specs/crowd-lod.md`): the band a character
 //! would take, and the CROWD-1 far-hide rule (`C0` threshold with the spec's hysteresis). Bevy-free;
 //! the tier machinery (dwell, swap budget, proxies) is CROWD-2.
 

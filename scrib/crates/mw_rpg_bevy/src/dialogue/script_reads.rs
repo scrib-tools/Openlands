@@ -4,11 +4,11 @@
 
 use mw_rpg::{ActorFacts, MwView, Target};
 use mw_script::{AskCall, AskFn};
-use sf_effects_bevy::EffectCommand;
-use sf_effects_bevy::sf_effects::EffectOp;
-use sf_records::RecordId;
-use sf_rpg::{ConversationCtx, Loadout};
-use sf_stats_bevy::sf_stats::StatOwner;
+use ol_effects_bevy::EffectCommand;
+use ol_effects_bevy::ol_effects::EffectOp;
+use ol_records::RecordId;
+use ol_rpg::{ConversationCtx, Loadout};
+use ol_stats_bevy::ol_stats::StatOwner;
 use tes3::esp::{EffectId2, FilterFunction, Spell, SpellType};
 
 use super::{Rpg, View, player_key};
@@ -142,9 +142,9 @@ mod tests {
     use std::sync::Arc;
 
     use mw_rpg::MwSheets;
-    use sf_records::RecordDb;
-    use sf_rpg::{ActorKey, Attrs, PlayerId};
-    use sf_stats_bevy::sf_stats::Sheet;
+    use ol_records::RecordDb;
+    use ol_rpg::{ActorKey, Attrs, PlayerId};
+    use ol_stats_bevy::ol_stats::Sheet;
     use tes3::esp::{Effect, Faction, Npc, SpellData};
 
     use super::super::id;
@@ -230,7 +230,7 @@ mod tests {
     /// and `world.*` read the same sky. Before the host tells of any weather the filter has no answer.
     #[test]
     fn people_greet_by_the_weather() {
-        use sf_rpg::rules::{FactPath, FactValue, Outside, sym};
+        use ol_rpg::rules::{FactPath, FactValue, Outside, sym};
         use tes3::esp::{Dialogue, DialogueInfo, DialogueType2, Filter, FilterComparison, FilterType, FilterValue};
         let mut db = RecordDb::new();
         mw_records::register_kinds(&mut db).unwrap();

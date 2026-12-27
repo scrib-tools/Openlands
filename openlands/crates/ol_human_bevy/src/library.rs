@@ -7,11 +7,11 @@ use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use bevy_ecs::prelude::*;
 use bevy_log::warn;
-use sf_human::faces::Likeness;
-use sf_human::fit::{BoundGarment, Garment, GarmentFile, Wardrobe, bind};
-use sf_human::measures::Sliders;
-use sf_human::races::Races;
-use sf_human::{HumanLook, HumanModel, JointMap, ModelError, Parts, sample};
+use ol_human::faces::Likeness;
+use ol_human::fit::{BoundGarment, Garment, GarmentFile, Wardrobe, bind};
+use ol_human::measures::Sliders;
+use ol_human::races::Races;
+use ol_human::{HumanLook, HumanModel, JointMap, ModelError, Parts, sample};
 
 /// The model that is always there ([`sample::made_up`]).
 pub const MADE_UP: &str = "made-up";

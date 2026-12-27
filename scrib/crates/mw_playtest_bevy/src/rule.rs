@@ -10,14 +10,14 @@ use bevy_transform::components::GlobalTransform;
 use glam::Vec3;
 use mw_rpg_bevy::dialogue::Rpg;
 use mw_walkers_bevy::physics::{Dead, Kill};
-use sf_action_bevy::{ActionBody, PlayerControls};
-use sf_combat_bevy::CombatantDied;
-use sf_coords::WorldPos;
-use sf_ids::GameClock;
-use sf_playtest_bevy::{Rule, Tally};
-use sf_records::RecordId;
-use sf_save_bevy::SaveDone;
-use sf_save_bevy::sf_save::SaveReason;
+use ol_action_bevy::{ActionBody, PlayerControls};
+use ol_combat_bevy::CombatantDied;
+use ol_coords::WorldPos;
+use ol_ids::GameClock;
+use ol_playtest_bevy::{Rule, Tally};
+use ol_records::RecordId;
+use ol_save_bevy::SaveDone;
+use ol_save_bevy::ol_save::SaveReason;
 
 use crate::jump;
 

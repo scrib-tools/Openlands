@@ -17,8 +17,8 @@ fn creature_strikes() {
         for (slot, clip, _) in b.names.iter().filter(|(_, clip, _)| clip.to_ascii_lowercase().starts_with("attack")) {
             let Some(c) = b.clips.iter().find(|c| &c.slot == slot).map(|c| &c.clip) else { continue };
             let hit = c.events.iter().find(|e| e.name == mw_anim::events::ATTACK_HIT).map_or(c.duration * params.creature_hit_frac, |e| e.time);
-            if let Some(j) = sf_combat_bevy::strike::strike_joint(&asset.skeleton, c, hit) {
-                let at = sf_anim::sample_socket_track(&asset.skeleton, c, j, 30.0).point(hit, bevy_math::Vec3::ZERO);
+            if let Some(j) = ol_combat_bevy::strike::strike_joint(&asset.skeleton, c, hit) {
+                let at = ol_anim::sample_socket_track(&asset.skeleton, c, j, 30.0).point(hit, bevy_math::Vec3::ZERO);
                 println!("    {clip}: {} at x {:.2} y {:.2} z {:.2}, {hit:.2} s of {:.2}", asset.skeleton.name(j), at.x, at.y, at.z, c.duration);
             }
         }

@@ -11,14 +11,14 @@
 use bevy_app::{App, FixedPreUpdate, FixedUpdate};
 use bevy_ecs::prelude::*;
 use glam::Vec3;
-use sf_action::{Command, Tick};
-use sf_action_bevy::{ActionCharacter, ActionTick, Operated};
-use sf_combat::tokens::{ReleaseReason, TokenRelease};
-use sf_combat_bevy::npc::{FighterIntent, NpcBrain, NpcFightSystems, TokenLedger};
-use sf_console_bevy::ConsoleAppExt;
-use sf_console_bevy::sf_console::{ArgKind, CommandSpec, Param};
-use sf_controller_bevy::{Avoider, MoveIntent};
-use sf_nav_bevy::NavSystems;
+use ol_action::{Command, Tick};
+use ol_action_bevy::{ActionCharacter, ActionTick, Operated};
+use ol_combat::tokens::{ReleaseReason, TokenRelease};
+use ol_combat_bevy::npc::{FighterIntent, NpcBrain, NpcFightSystems, TokenLedger};
+use ol_console_bevy::ConsoleAppExt;
+use ol_console_bevy::ol_console::{ArgKind, CommandSpec, Param};
+use ol_controller_bevy::{Avoider, MoveIntent};
+use ol_nav_bevy::NavSystems;
 
 use crate::{AiActor, AiConcernInbox, AiDamaged, AiFleeRequest, AiNoticed, NoiseEvent};
 

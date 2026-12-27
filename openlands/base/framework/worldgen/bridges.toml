@@ -1,4 +1,4 @@
-# What carries a generated world's roads over water (sf_worldgen::bridges; spec superfargoth/docs/specs/worldgen-bridges.md).
+# What carries a generated world's roads over water (ol_worldgen::bridges; spec openlands/docs/specs/worldgen-bridges.md).
 # The first kind that fits a crossing is taken: `classes` (highway, main, local, track, trail; none: every road), `min_road_m` to `max_road_m`, how wide the road is, and
 # `min_water_m` to `max_water_m`, the stretch of water under it. A kind with an `arch` table is of stone: arches of at most
 # `span_m` on piers in place of posts, a wall in place of the railing. `rail_from_m`: a railing only where a fall is that deep. Metres. Every number is a Guess: nobody has judged the look yet.

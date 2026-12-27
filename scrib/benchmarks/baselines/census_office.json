@@ -3,7 +3,7 @@
   "scenario": "census_office",
   "meta": {
     "build": "release",
-    "cell": "Bevyrrowind - Seyda Neen, Census and Excise Office",
+    "cell": "Scrib - Seyda Neen, Census and Excise Office",
     "models": "cooked",
     "resolution": "1280x720"
   },

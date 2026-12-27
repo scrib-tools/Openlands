@@ -11,12 +11,12 @@ use bevy::mesh::MeshPlugin;
 use bevy::prelude::*;
 use big_space::prelude::FloatingOrigin;
 use glam::DVec3;
-use sf_bake::{Manifest, ProductKey, Store};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_model::{CookSettings, cook};
-use sf_model_bevy::{BAKED_SOURCE, BakedManifest, baked_source};
-use sf_vfs::VfsPath;
-use sf_world::{
+use ol_bake::{Manifest, ProductKey, Store};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_model::{CookSettings, cook};
+use ol_model_bevy::{BAKED_SOURCE, BakedManifest, baked_source};
+use ol_vfs::VfsPath;
+use ol_world::{
     IndexParams, IndexedPlacement, Level, MemoryIndex, ModelInfo, Partition, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef,
 };
 
@@ -94,15 +94,15 @@ pub(crate) fn cell_of(
     }
     let models = |_: &VfsPath| Some(ModelInfo { min: Vec3::splat(-0.3), max: Vec3::splat(0.3), bytes: 50_000, lod_distance: 0.0 });
     let params = IndexParams { far_min_radius: f32::MAX, ..IndexParams::default() };
-    let (pages, _) = sf_world::build_pages(&params, placements, &models);
-    let directory = sf_world::build_directory(ws(), &params, &pages);
+    let (pages, _) = ol_world::build_pages(&params, placements, &models);
+    let directory = ol_world::build_directory(ws(), &params, &pages);
     let mut index = MemoryIndex::new();
-    index.insert(&sf_world::WorldIndex { directory, pages, stats: sf_world::IndexStats::default() });
+    index.insert(&ol_world::WorldIndex { directory, pages, stats: ol_world::IndexStats::default() });
 
-    let ring = sf_world::RingRadii::new(20.0, 30.0);
+    let ring = ol_world::RingRadii::new(20.0, 30.0);
     let rings =
-        sf_world::RingConfig { active: ring, near: ring, far: sf_world::RingRadii::new(100.0, 120.0), ..sf_world::RingConfig::default() };
-    let config = StreamingConfig { scheduler: sf_world::SchedulerConfig { rings, ..config.scheduler }, ..config };
+        ol_world::RingConfig { active: ring, near: ring, far: ol_world::RingRadii::new(100.0, 120.0), ..ol_world::RingConfig::default() };
+    let config = StreamingConfig { scheduler: ol_world::SchedulerConfig { rings, ..config.scheduler }, ..config };
     let mut spawners = PlacementSpawners::default();
     spawners.set(PlacementClass::Dynamic, Arc::new(ModelSpawner));
 

@@ -13,7 +13,7 @@ use std::sync::Arc;
 
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
-use sf_tunables::{AnyDef, Def, Group, Net, Scope, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Group, Net, Scope, Source, Unit, def};
 
 use crate::celestial::{Orbit, SkyPosition};
 use crate::clock::{Calendar, SkyClock};

@@ -16,13 +16,13 @@ use mw_game_core::player::HOST_KEY;
 use mw_rpg::{NoSheets, UseVerb};
 use mw_stats::{MwGmst, MwTable, SkillInfo, openmw_rules};
 use mw_walkers_bevy::script_ai::{AiPackageKind, AiRun};
-use sf_diag_bevy::DiagCounters;
-use sf_records::RecordDb;
-use sf_rpg::{ActorKey, Attrs, PlayerId};
-use sf_stats_bevy::sf_stats::{Inputs, StatOp, StatOwner};
-use sf_stats_bevy::{SfStatsPlugin, Stats};
-use sf_tunables_bevy::Tunables;
-use sf_world::PlacementId;
+use ol_diag_bevy::DiagCounters;
+use ol_records::RecordDb;
+use ol_rpg::{ActorKey, Attrs, PlayerId};
+use ol_stats_bevy::ol_stats::{Inputs, StatOp, StatOwner};
+use ol_stats_bevy::{OlStatsPlugin, Stats};
+use ol_tunables_bevy::Tunables;
+use ol_world::PlacementId;
 use tes3::esp::{
     Activator, Cell, Dialogue, DialogueInfo, DialogueType2, GlobalValue, GlobalVariable, MiscItem, Npc, Reference, Script,
     StartScript,
@@ -328,7 +328,7 @@ fn resting_scripts_play_like_scripts_that_run_in_every_tick() {
 fn what_changes_without_a_word_lets_no_reader_sleep() {
     let start = |rest| {
         let mut app = app(records(UNSAID, &[]), rest);
-        app.add_plugins(SfStatsPlugin);
+        app.add_plugins(OlStatsPlugin);
         app
     };
     let mut values = vec![BTreeSet::new(); UNSAID.len()];
@@ -422,10 +422,10 @@ fn a_timer_wakes_nobody() {
 /// game's own questions do.
 #[test]
 fn a_question_of_a_left_game_never_stands_over_the_main_menu() {
-    use sf_app_bevy::AppPhase;
-    use sf_app_bevy::bevy_state::prelude::State;
-    use sf_ui_bevy::MessageBoxes;
-    use sf_world_bevy::FadeTransition;
+    use ol_app_bevy::AppPhase;
+    use ol_app_bevy::bevy_state::prelude::State;
+    use ol_ui_bevy::MessageBoxes;
+    use ol_world_bevy::FadeTransition;
 
     let mut app = app(RecordDb::new(), false);
     let ask = |app: &mut App, text: &str| {

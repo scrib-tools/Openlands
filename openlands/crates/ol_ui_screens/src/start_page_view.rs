@@ -16,8 +16,8 @@ use bevy_text::{DEFAULT_REM_SIZE_PX, RemSize};
 use bevy_ui::prelude::*;
 use bevy_ui::{ComputedNode, ScrollPosition};
 use bevy_ui_widgets::{Activate, ScrollArea, ScrollIntoView};
-use sf_ui::setup_parts::{PartNow, PartState};
-use sf_ui_bevy::{ScreenStackRes, UiAction, UiActionEvent, UiNavEvent, UiScreenRoot};
+use ol_ui::setup_parts::{PartNow, PartState};
+use ol_ui_bevy::{ScreenStackRes, UiAction, UiActionEvent, UiNavEvent, UiScreenRoot};
 
 use crate::keyed::KeyedChildren;
 use crate::kit::{self, GAP};

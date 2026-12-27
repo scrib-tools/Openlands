@@ -1,10 +1,10 @@
 //! The default for pose slots (`IN2b2`, `docs/specs/interaction.md` "Using a slot", steps 1-4): an
 //! approved use of a seat, bench end or bed becomes a claim, the claimed slot is offered to the
-//! action layer (`sf_action_bevy::SeatAim`), entering occupies it and standing up, a refused enter
+//! action layer (`ol_action_bevy::SeatAim`), entering occupies it and standing up, a refused enter
 //! or a lost claim releases it. One path for the player and NPCs.
 //!
 //! - **Users.** The host puts an [`InteractionUser`] on every character entity that uses slots
-//!   (an `sf_action_bevy` character: [`ActionCharacter`] + [`ActionBody`]): its claim key, its
+//!   (an `ol_action_bevy` character: [`ActionCharacter`] + [`ActionBody`]): its claim key, its
 //!   script handle (what `Activated.actor` names), its claim priority and its tags.
 //! - **Targets.** The action layer names a seat by [`seat_target`]: the placement id's low 64 bits
 //!   as a `TargetId` (no other placement-to-target convention exists; the shell only compares it
@@ -81,18 +81,18 @@ use std::sync::Arc;
 
 use bevy_ecs::prelude::*;
 use glam::{Quat, Vec2, Vec3};
-use sf_action::{EventKind as ActionEventKind, RuleKey, TargetId};
-use sf_action_bevy::{ActionBody, ActionCharacter, SeatAim, SeatSense};
-use sf_anim::RootPose;
-use sf_coords::WorldPos;
-use sf_interaction::{
+use ol_action::{EventKind as ActionEventKind, RuleKey, TargetId};
+use ol_action_bevy::{ActionBody, ActionCharacter, SeatAim, SeatSense};
+use ol_anim::RootPose;
+use ol_coords::WorldPos;
+use ol_interaction::{
     ClipFamily, Entrance, Frame, InteractableDef, Op, Request, Side, SlotDef, SlotKind, SlotRef, SlotTerms, TagId, UserKey, VERB_LIE, VERB_SLEEP, VerbTarget, compose,
     pick_entrance,
     pick_exit, to_local,
 };
-use sf_records::RecordId;
-use sf_script_bevy::sf_script::Handle;
-use sf_world::PlacementId;
+use ol_records::RecordId;
+use ol_script_bevy::ol_script::Handle;
+use ol_world::PlacementId;
 use smallvec::SmallVec;
 
 use crate::activate::offered_verbs;
@@ -103,13 +103,13 @@ use crate::{
 
 // --- Components and resources -------------------------------------------------------------------
 
-/// A character that uses slots (host-inserted, beside its `sf_action_bevy` character): who it is
+/// A character that uses slots (host-inserted, beside its `ol_action_bevy` character): who it is
 /// to the claims and to the scripts.
 #[derive(Component, Clone, Debug, PartialEq, Eq)]
-#[require(SeatAim, sf_action_bevy::ActionAliases)]
+#[require(SeatAim, ol_action_bevy::ActionAliases)]
 pub struct InteractionUser {
     pub user: UserKey,
-    /// What `Activated.actor` names for this character (`sf_script_bevy::PLAYER` for the player).
+    /// What `Activated.actor` names for this character (`ol_script_bevy::PLAYER` for the player).
     pub actor: Handle,
     /// Claim priority (`InteractParams::priority_*`).
     pub priority: u8,
@@ -313,7 +313,7 @@ pub enum SeatStep {
     /// in this phase.
     Busy(SeatPhase),
     /// The claim refused the use.
-    ClaimRefused(sf_interaction::Refusal),
+    ClaimRefused(ol_interaction::Refusal),
     /// The character is gone (or no longer this user): the slot is let go.
     UserGone,
     /// The use lost what it needs (a claim still held is released): dropped, or (seated) the stand-up starts.
@@ -343,7 +343,7 @@ pub enum SeatStep {
     Exited,
     /// The action layer refused the enter, or the approach ended without sitting (`SeatRefused`),
     /// with that tick's refusals.
-    EnterRefused(SmallVec<[sf_action::Refusal; 2]>),
+    EnterRefused(SmallVec<[ol_action::Refusal; 2]>),
 }
 
 /// One seat-use transition of `user` (entity `entity`) on `slot` (module docs "Reports").
@@ -772,7 +772,7 @@ pub(crate) fn seat_events(
                     clear_clips(&mut commands, seat.entity, true);
                     reports.write(report(*key, seat, SeatStep::EnterRefused(c.output.refusals.iter().copied().collect())));
                     // The body never lay down: the rest is asked now, unless the player took the approach back.
-                    let cancelled = c.output.refusals.iter().any(|r| r.reason == sf_action::Refused::ApproachCancelled);
+                    let cancelled = c.output.refusals.iter().any(|r| r.reason == ol_action::Refused::ApproachCancelled);
                     if seat.rest && !cancelled {
                         let placement = seat.slot.placement;
                         rests.write(RestRequested { tick: tick.0, user: *key, actor: user.actor, placement, slot: Some(seat.slot.slot) });

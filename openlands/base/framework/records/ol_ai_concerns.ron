@@ -1,13 +1,13 @@
 // The framework's neutral concern data (world-reactions.md "Data records", slice AI19c): every row a mod or the
-// game's base mod may patch or replace. Loaded by `sf_ai::concern_feed`; a host applies it below its mods
-// (Bevyrrowind: a `BASE_RECORDS` file of the builtin mod).
+// game's base mod may patch or replace. Loaded by `ol_ai::concern_feed`; a host applies it below its mods
+// (Scrib: a `BASE_RECORDS` file of the builtin mod).
 //
 // `sf.ai.concern_kind`: what an NPC may be concerned about; `merge_by_room` merges a room's concerns of the kind
 // into one (a blaze is one `fire`); `say` the bark concept an NPC whose rung is Bark says about it (AI30,
 // dialogue-rules.md "Barks" standard concepts: trespass and loitering are `bark.intruder`); none: the generic
 // `bark.notice` with the kind as `event.reason`, so a rule pack answers any kind by that fact.
 //
-// `sf.ai.concern_feed`: id = a `WorldChange` kind (`change.*`, sf_interaction's vocabulary); `raise` the concern
+// `sf.ai.concern_feed`: id = a `WorldChange` kind (`change.*`, ol_interaction's vocabulary); `raise` the concern
 // it feeds with its `severity` (0..1) and `ttl_s` (seconds unrefreshed before it is forgotten), or `resolve` the
 // concern of that kind on the same object (a relit lamp ends `darkened`). `owned_only`: only when the object has an
 // owner other than the culprit (an owner opening their own door is no concern). `witnessed_only`: only when a
@@ -17,19 +17,19 @@
 // an hour, an open door or a dark lamp 0.3-0.4 and minutes, fire 0.9, a death 1.0. `change.switched` and
 // `change.locked` feed nothing (the linked targets emit their own kinds).
 //
-// `actor.*` feeds (AI28b, `sf_ai_bevy::actor_concerns`): an actor's lasting state (a drawn weapon, a sneaking stance)
+// `actor.*` feeds (AI28b, `ol_ai_bevy::actor_concerns`): an actor's lasting state (a drawn weapon, a sneaking stance)
 // raises one concern about the actor that follows it while the state holds and ends with it; the ttl only matters if
 // the host stops reporting. Severities are Guess: a drawn weapon 0.5 and sneaking 0.4, both above the notice drive's
 // directive floor (~0.38), so a guard leaves its routine to confront or investigate; townsfolk only look (RDR2: holding
 // a gun is enough for the townsfolk to change demeanour and keep away, mein-mmo.de "In Red Dead Redemption 2, NPCs
 // respond directly to your actions").
 //
-// `actor.loitering` (AI28c, `sf_ai_bevy::loiter`): an actor staying near a place someone else owns past
+// `actor.loitering` (AI28c, `ol_ai_bevy::loiter`): an actor staying near a place someone else owns past
 // `ai.concern.loiter_s`; the concern carries the place's owner, so the owner's relation picks the rung. Severity 0.25
 // (Guess) stays under the directive floor: nobody leaves their routine over it; the owner who sees you barks (asks what
 // you want), kin, employer and guards glance, strangers ignore it.
 //
-// `actor.crowding` / `actor.tailing` (AI50, `sf_ai_bevy::personal_space`; GTA 6 via IGN: standing too close draws "can
+// `actor.crowding` / `actor.tailing` (AI50, `ol_ai_bevy::personal_space`; GTA 6 via IGN: standing too close draws "can
 // I help you?", following someone too closely draws "oh, hey", then aggression or leaving): an actor staying within
 // `ai.concern.personal_r_m` of an NPC past `ai.concern.crowd_s`, or within `ai.concern.tail_r_m` of an NPC who walked
 // `ai.concern.tail_travel_m` past `ai.concern.tail_s`; the concern carries that NPC as its owner, so only it answers.
@@ -148,12 +148,12 @@
   define(kind: "sf.ai.concern_rule", id: "tailing.owner.any", value: (rung: Bark)),
   define(kind: "sf.ai.concern_rule", id: "tailing_pressed.owner.any", value: (rung: Confront)),
 
-  // `attacked` (AI15a, ai-combat.md "Hostility"): the victim of a hit owns it and answers it (`sf_ai::combat`):
+  // `attacked` (AI15a, ai-combat.md "Hostility"): the victim of a hit owns it and answers it (`ol_ai::combat`):
   // Confront = fight back, Flee or Report = get away, anything else = cower. Guess: stand up by default; the
   // temperaments below bend it (`flee` runs, `freeze` cowers).
   define(kind: "sf.ai.concern_rule", id: "attacked.owner.any", value: (rung: Confront)),
 
-  // `sf.ai.temperament` (AI49, `sf_ai::temperament`, ai.md "Temperament"): how one NPC bends the rung above; a rung a
+  // `sf.ai.temperament` (AI49, `ol_ai::temperament`, ai.md "Temperament"): how one NPC bends the rung above; a rung a
   // temperament does not list is kept. Who has which is the game's `sf.ai.temperament_of` rows. Remaps are Guess,
   // from the owner's 2026-11-25 answer (guards and fighters always stand up, merchants rarely, scholars never):
   // `confront` keeps the table, `fight` walks up instead of calling out (the combat drive AI15 turns its Confront into

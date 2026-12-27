@@ -1,4 +1,4 @@
-//! Bashing (`superfargoth/docs/specs/interaction-destruction.md` "Bashing (IN37)", row IN37a): one blow on a
+//! Bashing (`openlands/docs/specs/interaction-destruction.md` "Bashing (IN37)", row IN37a): one blow on a
 //! lock or a door, by strength, with a weapon or fists.
 //!
 //! - [`bash`]: what one [`Blow`] does under the adapter's [`BashRules`] (BG3-style: a damage threshold by the
@@ -14,7 +14,7 @@ use std::collections::BTreeMap;
 
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
-use sf_world::PlacementId;
+use ol_world::PlacementId;
 
 use crate::claims::{Tick, UserKey};
 use crate::def::TagId;

@@ -32,20 +32,20 @@ use std::f32::consts::TAU;
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time};
-use sf_ai::{AttackAnswer, AwarenessBand, DirectiveId, DirectiveKind, DirectiveSource, DirectiveSpec, HostileReason, ModernPolicy, PerceptTarget};
-use sf_ai_bevy::{
+use ol_ai::{AttackAnswer, AwarenessBand, DirectiveId, DirectiveKind, DirectiveSource, DirectiveSpec, HostileReason, ModernPolicy, PerceptTarget};
+use ol_ai_bevy::{
     AiActor, AiAwareness, AiCannotReport, AiCombatConfig, AiDirectives, AiFleeRequest, AiFlightConfig, AiHostilities, AiPerceptClock,
     AiPerceptionSettings, AiSeeks, AttackAnswers,
 };
-use sf_ai_bevy::body::{AiHurry, AiStandBefore};
-use sf_controller_bevy::{Dormant, Mover};
-use sf_coords::WorldPos;
-use sf_crime::{CrimeEffect, JurisdictionId, LawStance, Reaction, ReportEvent, ReportTarget};
-use sf_ids::{ActorKey, PlayerId};
-use sf_interaction_bevy::InteractionTick;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world::Location;
+use ol_ai_bevy::body::{AiHurry, AiStandBefore};
+use ol_controller_bevy::{Dormant, Mover};
+use ol_coords::WorldPos;
+use ol_crime::{CrimeEffect, JurisdictionId, LawStance, Reaction, ReportEvent, ReportTarget};
+use ol_ids::{ActorKey, PlayerId};
+use ol_interaction_bevy::InteractionTick;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world::Location;
 
 use crate::arrest::{ArrestRequest, CrimeArrests, LawQuery, ticks_of};
 use crate::host::{CrimeHostSystems, CrimePlayer, CrimeView};
@@ -56,7 +56,7 @@ use crate::walk_report::{drop_saved, reports_walked};
 /// The origin of a chase's directive.
 pub const ORIGIN: &str = "crime.pursuit";
 
-const fn gp<T: sf_tunables::Type>(d: Def<T>) -> Def<T> {
+const fn gp<T: ol_tunables::Type>(d: Def<T>) -> Def<T> {
     d.source(Source::Guess).scope(Scope::Dev).net(Net::Gameplay).lifetime(Lifetime::Live)
 }
 
@@ -458,7 +458,7 @@ pub fn pursue(
             }
             let reach = q.settings.reach_m + if chase.stands { q.settings.slack_m } else { 0.0 };
             chase.stands = wanted && off <= reach && (sees || (chase.stands && band >= AwarenessBand::Searching));
-            let faces = sf_ai::yaw_toward(mover.loco.position, p.place.pos)
+            let faces = ol_ai::yaw_toward(mover.loco.position, p.place.pos)
                 .is_none_or(|to| {
                     let off = (to - mover.loco.motion.yaw).rem_euclid(TAU);
                     off.min(TAU - off) <= q.settings.face_deg.to_radians()

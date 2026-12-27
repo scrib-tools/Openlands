@@ -7,9 +7,9 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::UNIX_EPOCH;
 
 use mw_install::MorrowindInstall;
-use sf_bake::{BakeError, Digest, FileHashMemo, HashedFile, Inputs, StatKey};
-use sf_records::{RecordDb, RecordError, RecordId};
-use sf_vfs::{Vfs, VfsPath};
+use ol_bake::{BakeError, Digest, FileHashMemo, HashedFile, Inputs, StatKey};
+use ol_records::{RecordDb, RecordError, RecordId};
+use ol_vfs::{Vfs, VfsPath};
 
 use crate::sources::{AnimSources, VIRTUAL_ROOT};
 
@@ -163,7 +163,7 @@ impl Inputs for VfsInputs {
 
 #[cfg(test)]
 mod tests {
-    use sf_vfs::{DirSource, MemSource};
+    use ol_vfs::{DirSource, MemSource};
 
     use super::*;
 

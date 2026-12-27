@@ -1,12 +1,12 @@
 //! Dying and coming back: by a creature's blows, with the keys and the pad, and over the edge of the level.
 
-use sf_action_bevy::PhysicsHeld;
-use sf_combat_bevy::Combatant;
-use sf_sample::{Belongings, Creature, Held, Story, StorySave};
-use sf_ui_screens::{DeathScreen, SheetScreen};
-use sf_ui_bevy::ScreenStackRes;
-use sf_rpg::rules::DialogueTick;
-use sf_world_bevy::WorldOverlay;
+use ol_action_bevy::PhysicsHeld;
+use ol_combat_bevy::Combatant;
+use ol_sample::{Belongings, Creature, Held, Story, StorySave};
+use ol_ui_screens::{DeathScreen, SheetScreen};
+use ol_ui_bevy::ScreenStackRes;
+use ol_rpg::rules::DialogueTick;
+use ol_world_bevy::WorldOverlay;
 
 use super::*;
 
@@ -87,7 +87,7 @@ fn one_dies_comes_back_with_what_one_had_and_is_hurt_again() {
 
     run.tap(KeyCode::Enter);
     assert!(run.player != old && !run.dead_and_asked() && run.whole());
-    let camera = { let world = run.app.world_mut(); world.query_filtered::<&Transform, With<sf_camera_bevy::PlayerCamera>>().single(world).expect("one camera").translation };
+    let camera = { let world = run.app.world_mut(); world.query_filtered::<&Transform, With<ol_camera_bevy::PlayerCamera>>().single(world).expect("one camera").translation };
     assert!((run.feet() - start).with_y(0.0).length() < 0.1 && camera.distance(start) < 6.0, "at {}, seen from {camera}", run.feet());
     assert!(run.kept() == kept, "they have {:?}", run.kept().0);
     assert_eq!(run.held_seen(), Some(true));

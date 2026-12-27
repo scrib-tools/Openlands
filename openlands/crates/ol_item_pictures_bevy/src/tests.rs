@@ -1,6 +1,6 @@
 use bevy::prelude::*;
-use sf_picture_bevy::PicturePlugin;
-use sf_ui_inventory::PictureSubject;
+use ol_picture_bevy::PicturePlugin;
+use ol_ui_inventory::PictureSubject;
 
 use super::*;
 
@@ -122,10 +122,10 @@ fn a_saved_rule_changes_the_pictures_on_the_screen() {
     assert_eq!(t.shown(cell), drawn);
 
     let mut rules = |rows: &str| {
-        let mut db = sf_records::RecordDb::new();
-        sf_ui_inventory::register_kinds(&mut db).unwrap();
+        let mut db = ol_records::RecordDb::new();
+        ol_ui_inventory::register_kinds(&mut db).unwrap();
         let source = db.add_source("made-up", &[]);
-        assert!(sf_records::apply_record_file(&mut db, source, rows, sf_records::RecordFormat::Ron).unwrap().errors.is_empty());
+        assert!(ol_records::apply_record_file(&mut db, source, rows, ol_records::RecordFormat::Ron).unwrap().errors.is_empty());
         t.app.insert_resource(ItemPictureRules(PictureRules::from_db(&db)));
         t.step();
     };
@@ -141,11 +141,11 @@ fn a_saved_rule_changes_the_pictures_on_the_screen() {
 
     // An icon that is large enough for the rule is shown instead.
     t.app.insert_resource(ItemPictureRules(PictureRules::default()));
-    let mut db = sf_records::RecordDb::new();
-    sf_ui_inventory::register_kinds(&mut db).unwrap();
+    let mut db = ol_records::RecordDb::new();
+    ol_ui_inventory::register_kinds(&mut db).unwrap();
     let source = db.add_source("made-up", &[]);
     let row = r#"[define(kind: "inv.icon_rule", id: "toys", value: (min_px: Some(32)))]"#;
-    sf_records::apply_record_file(&mut db, source, row, sf_records::RecordFormat::Ron).unwrap();
+    ol_records::apply_record_file(&mut db, source, row, ol_records::RecordFormat::Ron).unwrap();
     t.app.insert_resource(ItemPictureRules(PictureRules::from_db(&db)));
     t.step();
     assert_eq!(t.shown(cell), t.icon);

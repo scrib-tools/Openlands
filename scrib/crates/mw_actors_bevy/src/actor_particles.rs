@@ -34,9 +34,9 @@ use bevy_transform::prelude::*;
 use bevy_transform::TransformSystems;
 use mw_anim::effects::Effect;
 use mw_assets::{ActorEmitter, LiveEmitter, LiveNode, LiveSystem, NifAnimation, ParticleEmitter, ParticleRange};
-use sf_anim_bevy::{AnimSystems, Animator, SkeletonBinding};
-use sf_character_bevy::{CharacterBody, CharacterSystems, HeldProps};
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim_bevy::{AnimSystems, Animator, SkeletonBinding};
+use ol_character_bevy::{CharacterBody, CharacterSystems, HeldProps};
+use ol_vfs::{Vfs, VfsPath};
 
 /// Beyond this camera distance actor particles hide and pause: a torch
 /// flame is a few pixels there, and every simulated emitter re-uploads its

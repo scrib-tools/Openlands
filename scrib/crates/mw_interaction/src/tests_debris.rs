@@ -2,7 +2,7 @@
 //! thickness), a pot (5, no lid), a sack (whole faces), masses, determinism and the set's name.
 
 use glam::Vec3;
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 use crate::break_class::tests::class;
 use crate::breakable::{Breakable, destructible_def};

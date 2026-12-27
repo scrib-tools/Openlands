@@ -1,4 +1,4 @@
-//! The game's app phases (menus.md "### 1. App phases", slices F1, F3) on `sf_app_bevy`.
+//! The game's app phases (menus.md "### 1. App phases", slices F1, F3) on `ol_app_bevy`.
 //!
 //! - **Boot** leaves for `Frontend` on the release start (`ExteriorOptions::start_in_main_menu`)
 //!   and for `Loading` on dev runs (`view`, `scene`: no menu, owner 2026-10-26).
@@ -8,8 +8,8 @@
 //!   surface weather) only run while [`WorldAlive`] holds.
 //! - `Loading` → `InGame` once streaming has the active worldspace's directory and, on the
 //!   release start, a load burst ([`Streaming::begin_burst`]) armed after it has ended: R0 and R1
-//!   resident (`sf_world` scheduler). Dev runs keep today's budgets (no burst), so they enter
-//!   `InGame` as soon as the directory is in. Both then wait on `sf_world_bevy::RevealGate` (W1).
+//!   resident (`ol_world` scheduler). Dev runs keep today's budgets (no burst), so they enter
+//!   `InGame` as soon as the directory is in. Both then wait on `ol_world_bevy::RevealGate` (W1).
 //! - **Loading a save** (Continue, or Load from the front end: a [`LoadingSave`]): the world's
 //!   setup runs as for New game, but streaming holds (the `Drive` set doesn't run) and the
 //!   `LoadRequest` goes out on entering `Loading`. The load applies through the game's own path
@@ -30,13 +30,13 @@ use std::path::{Path, PathBuf};
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use mw_player_bevy::ArrivalSpot;
-use sf_app_bevy::bevy_state::prelude::{NextState, OnEnter, OnExit, in_state};
-use sf_app_bevy::{AppPhase, AppPhasePlugin, WorldAlive};
-use sf_ui::Layer;
-use sf_ui_bevy::{ScreenStackRes, Toasts, UiLocalizer};
-use sf_save_bevy::{LoadDone, LoadRequest};
-use sf_world::WorldspaceId;
-use sf_world_bevy::{ActiveWorldspace, FadeTransition, RevealAsk, RevealCheck, Streaming, StreamingSystems, TravelArrived};
+use ol_app_bevy::bevy_state::prelude::{NextState, OnEnter, OnExit, in_state};
+use ol_app_bevy::{AppPhase, AppPhasePlugin, WorldAlive};
+use ol_ui::Layer;
+use ol_ui_bevy::{ScreenStackRes, Toasts, UiLocalizer};
+use ol_save_bevy::{LoadDone, LoadRequest};
+use ol_world::WorldspaceId;
+use ol_world_bevy::{ActiveWorldspace, FadeTransition, RevealAsk, RevealCheck, Streaming, StreamingSystems, TravelArrived};
 
 /// The front end's UI camera (despawned when the front end exits).
 #[derive(Component)]
@@ -79,9 +79,9 @@ pub fn add(app: &mut App, release: bool) {
         .add_message::<TravelArrived>()
         .configure_sets(Update, (StreamingSystems::Drive, StreamingSystems::Transition).run_if(in_state(WorldAlive)))
         .configure_sets(Update, StreamingSystems::Drive.run_if(not(resource_exists::<LoadingSave>)))
-        .configure_sets(PostUpdate, sf_terrain_bevy::TerrainSystems::Update.run_if(in_state(WorldAlive)))
-        .configure_sets(PostUpdate, sf_lod_bevy::FarFieldSystems::FarShadow.run_if(in_state(WorldAlive)))
-        .configure_sets(PostUpdate, sf_surface_bevy::SurfaceSystems.run_if(in_state(WorldAlive)))
+        .configure_sets(PostUpdate, ol_terrain_bevy::TerrainSystems::Update.run_if(in_state(WorldAlive)))
+        .configure_sets(PostUpdate, ol_lod_bevy::FarFieldSystems::FarShadow.run_if(in_state(WorldAlive)))
+        .configure_sets(PostUpdate, ol_surface_bevy::SurfaceSystems.run_if(in_state(WorldAlive)))
         .add_systems(OnEnter(AppPhase::Loading), request_save_load)
         .add_systems(
             Update,
@@ -181,7 +181,7 @@ impl TellGone<'_> {
 
 /// In play, in a place the content does not have (BG-561): there is no ground, so the game goes back to the main menu
 /// now, under the arrival's black. Not while the player can be brought back to where they stood before a door or a trip
-/// ([`ArrivalSpot::has_way_back`], then the travel there): what they played since the last save would be lost. No [`sf_save_bevy::LeaveRequest`]: there is nothing worth an exit save.
+/// ([`ArrivalSpot::has_way_back`], then the travel there): what they played since the last save would be lost. No [`ol_save_bevy::LeaveRequest`]: there is nothing worth an exit save.
 fn place_gone(
     streaming: Res<Streaming>,
     active: Res<ActiveWorldspace>,

@@ -6,9 +6,9 @@ use bevy_asset::RenderAssetUsages;
 use bevy_image::{Image, ImageAddressMode, ImageFilterMode, ImageSampler, ImageSamplerDescriptor};
 use bevy_render::render_resource::{Extent3d, TextureDimension, TextureFormat, TextureViewDescriptor, TextureViewDimension};
 use bevy_shader::load_shader_library;
-use sf_lod::{ImpostorAtlas, ShadeAtlas};
+use ol_lod::{ImpostorAtlas, ShadeAtlas};
 
-/// Loads `sf_lod_bevy::shaders::octa`, the shader twin of `sf_lod::octa`: no bindings, no other plugin needed. Add it
+/// Loads `ol_lod_bevy::shaders::octa`, the shader twin of `ol_lod::octa`: no bindings, no other plugin needed. Add it
 /// unless it is there already.
 #[derive(Default)]
 pub struct OctaShaderPlugin;
@@ -65,7 +65,7 @@ fn atlas_array(px: u32, mips: u32, layers: usize, format: TextureFormat, data: V
 #[cfg(test)]
 mod tests {
     use glam::{Vec2, Vec3, Vec4};
-    use sf_lod::impostor::{CaptureMesh, ImpostorSettings, capture};
+    use ol_lod::impostor::{CaptureMesh, ImpostorSettings, capture};
 
     use super::*;
 

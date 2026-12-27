@@ -1,6 +1,6 @@
 """Critical-path analysis of main-app schedules in a slice of a Chrome trace (one JSON event per line).
 
-usage: python bevyrrowind/tools/trace_critpath.py trace.json offset_bytes length_bytes schedule [schedule...]
+usage: python scrib/tools/trace_critpath.py trace.json offset_bytes length_bytes schedule [schedule...]
 Per schedule instance on the main thread (tid 0): wall time with 0 / 1 / 2+ systems running; per system its share of
 the wall (each instant split between the systems running then), the time it ran alone (on the critical path), its total
 and its mean start offset in the schedule (order); sync points

@@ -6,9 +6,9 @@ use bevy::camera::visibility::{NoCpuCulling, VisibilityRange};
 use bevy::prelude::*;
 use big_space::prelude::FloatingOrigin;
 use glam::DVec3;
-use sf_coords::WorldPos;
-use sf_model::LodScreen;
-use sf_world::{IndexParams, SchedulerConfig};
+use ol_coords::WorldPos;
+use ol_model::LodScreen;
+use ol_world::{IndexParams, SchedulerConfig};
 
 use super::tests::{settle, streaming_app_config, ws};
 use super::*;
@@ -141,8 +141,8 @@ fn a_live_screen_change_re_ranges_resident_chains_as_a_fresh_spawn_would() {
 #[test]
 fn levels_open_and_collapse_with_the_screen() {
     use bevy::ecs::system::RunSystemOnce;
-    use sf_vfs::VfsPath;
-    use sf_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef};
+    use ol_vfs::VfsPath;
+    use ol_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef};
 
     // Switches at High (1028 px focal): 103 m, 411 m, 2056 m: the last level is past the 500 m ring.
     let lod = |error: f32| TemplateLod { error, parts: vec![(Handle::default(), Handle::default())] };
@@ -157,7 +157,7 @@ fn levels_open_and_collapse_with_the_screen() {
             id: PlacementId::from_key("test", b"p"),
             base: RecordRef::new("thing", "p"),
             model: Some(VfsPath::new("plate.mdl").unwrap()),
-            transform: sf_coords::WorldTransform::from_pos(WorldPos::ORIGIN),
+            transform: ol_coords::WorldTransform::from_pos(WorldPos::ORIGIN),
             class: PlacementClass::Static,
             flags: PlacementFlags::empty(),
         },
@@ -183,7 +183,7 @@ fn levels_open_and_collapse_with_the_screen() {
         let cx = SpawnCx {
             worldspace: &ws(),
             cell: IVec3::ZERO,
-            level: sf_world::Level::Near,
+            level: ol_world::Level::Near,
             parent,
             layers: &layers,
             local: Transform::IDENTITY,
@@ -241,7 +241,7 @@ fn bucket_ends_follow_the_screen() {
 #[test]
 fn terrain_blend_marks_and_unmarks_the_resident_parts() {
     use bevy::pbr::TerrainBlendReceiver;
-    use sf_world::terrain_blend::BlendRule;
+    use ol_world::terrain_blend::BlendRule;
     let (mut app, _dir) = streamed(StreamingConfig::default());
     let marked = |app: &mut App| {
         // The statics stand on a 40 m grid; the two dynamic items at z = 5 m never blend.

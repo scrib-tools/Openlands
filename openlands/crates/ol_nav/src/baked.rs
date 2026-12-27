@@ -1,9 +1,9 @@
 //! The navmesh bake's products as the runtime reads them (nav.md "Bake"): one [`BakedTile`] per
 //! `nav.tiles` subject and one [`NavLinks`] per worldspace (`nav.links`). Serde (postcard in the
-//! store); the steps that make them live in `sf_nav_bake`, so the runtime never links the bake.
+//! store); the steps that make them live in `ol_nav_bake`, so the runtime never links the bake.
 
 use serde::{Deserialize, Serialize};
-use sf_world::Location;
+use ol_world::Location;
 
 use crate::{NavDoorId, OffMeshLink};
 

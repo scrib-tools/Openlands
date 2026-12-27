@@ -2,8 +2,8 @@
 
 use std::path::Path;
 
-use sf_save::{SaveMode, SlotDir};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_save::{SaveMode, SlotDir};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use super::*;
 use crate::picture::{encode, picture_key};

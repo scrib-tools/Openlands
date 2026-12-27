@@ -6,7 +6,7 @@ The owner accepts that it may stay unused if it costs too much. Status: built 20
 
 ## Why
 
-Today's base is a 2-D coverage times one height profile, carved by tiling noise (`sf_atmos/src/density2.rs` `cloud_base_profile`).
+Today's base is a 2-D coverage times one height profile, carved by tiling noise (`ol_atmos/src/density2.rs` `cloud_base_profile`).
 Noise gives small overhangs, but nothing designs the large form: an anvil is only a coverage exponent above h 0.7.
 
 ## Reuse check and industry
@@ -37,7 +37,7 @@ their cell's wall. Counted as footprint seen from straight below, before erosion
    By genus: fair weather (Clear), cumulus (Cloudy, Windy, Rain), towers (cumulus congestus, no weather yet), and for Thunderstorm a
    cumulonimbus, a supercell and storm towers, picked per cloud. The other closed decks (Overcast, Foggy, Snow, the ash and blight
    storms) keep their height profile. A weather can also name forms itself ("All eight shapes").
-2. **Bake.** `sf_atmos::forms` (no Bevy): seeded, off-thread at load and on hot reload, like `noise2`. Output is an R8 depth profile: 0 at
+2. **Bake.** `ol_atmos::forms` (no Bevy): seeded, off-thread at load and on hot reload, like `noise2`. Output is an R8 depth profile: 0 at
    the surface and outside, rising to 1 inside. 96x64x96 (0.6 MB) each, 4 seeds per form, in one atlas three slots wide (11 forms: 27 MB; room for
    15) with an empty border per slot so filtering never bleeds.
 3. **Placement.** Two staggered grids; a sample reads only its own cell in each (2 fetches). Hash of the cell: seed, rotation, scale, offset
@@ -63,7 +63,7 @@ their cell's wall. Counted as footprint seen from straight below, before erosion
 
 ## All eight shapes (owner, 2026-12-17: "ALL the cloud shapes", new weathers welcome)
 
-- **A weather's own forms** (`clouds.forms`: shapes, size, aligned, carve, detail, stretch; `sf_weather::WeatherForms`). New kinds of cloud
+- **A weather's own forms** (`clouds.forms`: shapes, size, aligned, carve, detail, stretch; `ol_weather::WeatherForms`). New kinds of cloud
   do not go on the type axis: a genus added there changes the clouds of its neighbours. The share of the weather that has its own forms
   travels in the weather map's layer E, last channel (`own_share`); the slots and the finish are one uniform, so one such weather is drawn at
   a time (the camera's, else the first region's that has any). No fetch while no weather around has any.

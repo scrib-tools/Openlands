@@ -11,9 +11,9 @@ use glam::Vec3;
 use mw_install::MorrowindInstall;
 use mw_world::portal::{self, DoorPortal, Facing, PortalClass, PortalReport};
 use mw_world::{WorldRecords, ids, worldspaces};
-use sf_coords::WorldTransform;
-use sf_vfs::Vfs;
-use sf_world::{DoorLink, LinkEnd};
+use ol_coords::WorldTransform;
+use ol_vfs::Vfs;
+use ol_world::{DoorLink, LinkEnd};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let explicit = std::env::args().nth(1).map(std::path::PathBuf::from);

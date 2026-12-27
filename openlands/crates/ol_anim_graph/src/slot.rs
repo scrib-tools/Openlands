@@ -25,7 +25,7 @@
 use std::collections::VecDeque;
 use std::sync::Arc;
 
-use sf_anim::{Clip, FiredEvent, RootDelta, RootMotionMode, Skeleton};
+use ol_anim::{Clip, FiredEvent, RootDelta, RootMotionMode, Skeleton};
 
 use crate::compiled::{CompiledGraph, WarpWindow, parse_warp_window};
 

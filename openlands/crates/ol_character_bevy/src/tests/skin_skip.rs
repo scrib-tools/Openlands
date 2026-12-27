@@ -309,7 +309,7 @@ fn frozen_character_is_not_walked_and_any_transform_change_is_seen() {
     let root = app.world_mut().spawn(npc(CharacterState::default())).id();
     run_until(&mut app, |w| w.get::<CharacterBody>(root).is_some());
     let body = app.world().get::<CharacterBody>(root).unwrap().body;
-    app.world_mut().get_mut::<sf_anim_bevy::AnimLod>(body).unwrap().forced = Some(sf_anim_bevy::AnimTier::A3);
+    app.world_mut().get_mut::<ol_anim_bevy::AnimLod>(body).unwrap().forced = Some(ol_anim_bevy::AnimTier::A3);
     app.init_resource::<Probe>().add_systems(Last, probe);
     for _ in 0..6 {
         app.update();

@@ -3,8 +3,8 @@
 //! provider's layer maps and macro look.
 
 use super::*;
-use sf_terrain::{LayerInfo, TerrainTiles};
-use sf_world::WorldspaceId;
+use ol_terrain::{LayerInfo, TerrainTiles};
+use ol_world::WorldspaceId;
 
 use crate::filter::FilterParams;
 use crate::guide::Guide;
@@ -99,7 +99,7 @@ fn g_of(m: f64) -> i64 {
 
 #[test]
 fn files_round_trip() {
-    let dir = std::env::temp_dir().join(format!("sf_worldgen_layers_rt_{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ol_worldgen_layers_rt_{}", std::process::id()));
     let l = layers();
     l.write(&dir).unwrap();
     let back = GuideLayers::read(&dir).unwrap().unwrap();
@@ -143,8 +143,8 @@ fn stamp_grid_only_where_its_weight_is_over_one_half() {
         .layer_map(c, None)
         .unwrap();
     let (mut inside, mut outside) = (0, 0);
-    for j in 0..sf_terrain::LAYER_SAMPLES {
-        for i in 0..sf_terrain::LAYER_SAMPLES {
+    for j in 0..ol_terrain::LAYER_SAMPLES {
+        for i in 0..ol_terrain::LAYER_SAMPLES {
             let (gx, gz) = c.global_sample(2 * i, 2 * j);
             let w = set.sample(sample_meters(gx), -sample_meters(gz)).map_or(0.0, |s| s.1);
             if w > STAMP_LAYER_WEIGHT {
@@ -178,8 +178,8 @@ fn layer_maps_are_bitwise_across_threads_and_levels_agree_on_edges() {
         assert_eq!(&t.join().unwrap(), s);
     }
     let (a, b) = (&serial[1], &serial[0]);
-    for n in 0..sf_terrain::LAYER_SAMPLES {
-        assert_eq!(a.sample(sf_terrain::LAYER_SAMPLES - 1, n), b.sample(0, n), "shared edge {n}");
+    for n in 0..ol_terrain::LAYER_SAMPLES {
+        assert_eq!(a.sample(ol_terrain::LAYER_SAMPLES - 1, n), b.sample(0, n), "shared edge {n}");
     }
 }
 
@@ -226,7 +226,7 @@ fn provider_layer_maps_and_macro_look() {
     let map = t.layer_map(c).unwrap().unwrap();
     assert_eq!(map, field().layer_map(c, Some(&stamps())).unwrap());
     assert!(t.product(c).layers.is_none(), "height tiles carry no layers");
-    assert!(t.layers_capped(None, &sf_terrain::LayerCap::default()).is_none(), "no arrays handed in");
+    assert!(t.layers_capped(None, &ol_terrain::LayerCap::default()).is_none(), "no arrays handed in");
     let fallback = t.macro_rgba(c);
     let arrays: crate::tiles::LayerArraysFn = std::sync::Arc::new(|_, _| None);
     let (t, missing) = t.with_layer_arrays(&table(), arrays).unwrap();
@@ -297,7 +297,7 @@ fn measure_layers_on_x10s() {
     assert!(t.gpu_data_bytes() <= 128 << 20, "one storage binding");
 }
 
-/// The level-`level` tile holding engine (x, z) metres (`TileCoord::containing` without `sf_coords`).
+/// The level-`level` tile holding engine (x, z) metres (`TileCoord::containing` without `ol_coords`).
 fn tile_at(x: f64, z: f64, level: u8) -> TileCoord {
     let t = |v: f64| g_of(v).div_euclid(512 << level) as i32;
     TileCoord::new(level, t(x), t(z))

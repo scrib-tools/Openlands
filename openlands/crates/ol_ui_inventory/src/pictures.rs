@@ -4,8 +4,8 @@
 //! ones before it. So a general row ("weapons lie along the diagonal") comes first and a special one ("but not bows") after.
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, glob};
-use sf_rpg::RecordId;
+use ol_records::{RecordDb, glob};
+use ol_rpg::RecordId;
 
 use crate::ItemInfo;
 use crate::records::ordered;
@@ -156,7 +156,7 @@ mod tests {
         let mut db = RecordDb::new();
         crate::register_kinds(&mut db).unwrap();
         let source = db.add_source("made-up", &[]);
-        let outcome = sf_records::apply_record_file(&mut db, source, rows, sf_records::RecordFormat::Ron).unwrap();
+        let outcome = ol_records::apply_record_file(&mut db, source, rows, ol_records::RecordFormat::Ron).unwrap();
         assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
         PictureRules::from_db(&db)
     }

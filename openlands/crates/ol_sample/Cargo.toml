@@ -1,5 +1,5 @@
 [package]
-name = "sf_sample"
+name = "ol_sample"
 description = "The engine's plain starter sample (sample.md): grey boxes, ground, sky and one walking, running, jumping character behind a third-person camera, on the framework crates alone; the level, speeds and keys are text files under base/"
 version.workspace = true
 edition.workspace = true
@@ -9,12 +9,12 @@ license.workspace = true
 doctest = false
 
 [[bin]]
-name = "sf_sample"
+name = "ol_sample"
 path = "src/main.rs"
 
 [features]
 # Playing together (`--host`, `--join`): `src/net.rs`.
-net = ["dep:blake3", "dep:sf_net", "dep:sf_net_bevy"]
+net = ["dep:blake3", "dep:ol_net", "dep:ol_net_bevy"]
 
 [dependencies]
 bevy = { workspace = true, features = ["3d", "ui"] }
@@ -24,93 +24,93 @@ blake3 = { workspace = true, optional = true }
 ron.workspace = true
 semver.workspace = true
 serde.workspace = true
-sf_action.workspace = true
-sf_action_bevy.workspace = true
-sf_ai.workspace = true
-sf_ai_bevy.workspace = true
+ol_action.workspace = true
+ol_action_bevy.workspace = true
+ol_ai.workspace = true
+ol_ai_bevy.workspace = true
 # People as models (`src/bodies.rs`): the figure's import, its clips, the graph that picks them.
-sf_anim.workspace = true
-sf_anim_bevy.workspace = true
-sf_anim_graph.workspace = true
-sf_app_bevy.workspace = true
-sf_bake.workspace = true
-sf_base.workspace = true
-sf_camera.workspace = true
-sf_camera_bevy.workspace = true
-sf_combat.workspace = true
-sf_combat_bevy.workspace = true
+ol_anim.workspace = true
+ol_anim_bevy.workspace = true
+ol_anim_graph.workspace = true
+ol_app_bevy.workspace = true
+ol_bake.workspace = true
+ol_base.workspace = true
+ol_camera.workspace = true
+ol_camera_bevy.workspace = true
+ol_combat.workspace = true
+ol_combat_bevy.workspace = true
 # The developer tools (`src/dev.rs`): the console and the panels.
-sf_console_bevy.workspace = true
-sf_controller.workspace = true
-sf_controller_bevy.workspace = true
-sf_coords.workspace = true
-sf_crafting.workspace = true
-sf_death_bevy.workspace = true
+ol_console_bevy.workspace = true
+ol_controller.workspace = true
+ol_controller_bevy.workspace = true
+ol_coords.workspace = true
+ol_crafting.workspace = true
+ol_death_bevy.workspace = true
 # The benchmark (`--bench`).
-sf_devpanel_bevy.workspace = true
-sf_diag.workspace = true
-sf_diag_bevy.workspace = true
-sf_effects.workspace = true
+ol_devpanel_bevy.workspace = true
+ol_diag.workspace = true
+ol_diag_bevy.workspace = true
+ol_effects.workspace = true
 # Fire and smoke from text files (`src/flames.rs`).
-sf_fx_bevy.workspace = true
-sf_ids.workspace = true
-sf_interaction_bevy.workspace = true
-sf_level.workspace = true
-sf_level_bevy.workspace = true
+ol_fx_bevy.workspace = true
+ol_ids.workspace = true
+ol_interaction_bevy.workspace = true
+ol_level.workspace = true
+ol_level_bevy.workspace = true
 # The console's `level.` commands.
-sf_level_edit_bevy.workspace = true
-sf_mods.workspace = true
-sf_net = { workspace = true, optional = true }
-sf_net_bevy = { workspace = true, optional = true }
-sf_physics.workspace = true
+ol_level_edit_bevy.workspace = true
+ol_mods.workspace = true
+ol_net = { workspace = true, optional = true }
+ol_net_bevy = { workspace = true, optional = true }
+ol_physics.workspace = true
 # `CharacterCapsule`: doors stop for the character.
-sf_physics_bevy = { workspace = true, features = ["controller", "ragdoll"] }
-sf_menu_bevy.workspace = true
-sf_model.workspace = true
-sf_model_bevy.workspace = true
-sf_player_bevy.workspace = true
-sf_records.workspace = true
-sf_rpg.workspace = true
-sf_rpg_ui.workspace = true
-sf_save_bevy.workspace = true
-sf_scenekit_bevy.workspace = true
-sf_ship_bevy.workspace = true
-sf_buoyancy_bevy.workspace = true
-sf_script_bevy.workspace = true
+ol_physics_bevy = { workspace = true, features = ["controller", "ragdoll"] }
+ol_menu_bevy.workspace = true
+ol_model.workspace = true
+ol_model_bevy.workspace = true
+ol_player_bevy.workspace = true
+ol_records.workspace = true
+ol_rpg.workspace = true
+ol_rpg_ui.workspace = true
+ol_save_bevy.workspace = true
+ol_scenekit_bevy.workspace = true
+ol_ship_bevy.workspace = true
+ol_buoyancy_bevy.workspace = true
+ol_script_bevy.workspace = true
 # The simulated shore of a level with a sea.
-sf_shore.workspace = true
-sf_shore_host_bevy.workspace = true
-sf_shots_bevy.workspace = true
-sf_sky_bevy.workspace = true
+ol_shore.workspace = true
+ol_shore_host_bevy.workspace = true
+ol_shots_bevy.workspace = true
+ol_sky_bevy.workspace = true
 # Swimming and breath, where a level has water.
-sf_swim_bevy.workspace = true
-sf_terrain_bevy.workspace = true
-sf_tunables.workspace = true
-sf_tunables_bevy.workspace = true
-sf_ui.workspace = true
-sf_ui_bevy.workspace = true
-sf_ui_css.workspace = true
-sf_ui_screens.workspace = true
-sf_vfs = { workspace = true, features = ["bevy"] }
-sf_water.workspace = true
+ol_swim_bevy.workspace = true
+ol_terrain_bevy.workspace = true
+ol_tunables.workspace = true
+ol_tunables_bevy.workspace = true
+ol_ui.workspace = true
+ol_ui_bevy.workspace = true
+ol_ui_css.workspace = true
+ol_ui_screens.workspace = true
+ol_vfs = { workspace = true, features = ["bevy"] }
+ol_water.workspace = true
 # A level's water: the query and the drawn pool.
-sf_water_bevy.workspace = true
-sf_water_host_bevy.workspace = true
-sf_world.workspace = true
-sf_world_bevy.workspace = true
+ol_water_bevy.workspace = true
+ol_water_host_bevy.workspace = true
+ol_world.workspace = true
+ol_world_bevy.workspace = true
 # A generated world's folder instead of a level.
-sf_world_host_bevy.workspace = true
+ol_world_host_bevy.workspace = true
 smallvec.workspace = true
 toml.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]
 # The test player (playtest.md): only the tests play by it so far.
-sf_playtest.workspace = true
-sf_playtest_bevy.workspace = true
-sf_save.workspace = true
+ol_playtest.workspace = true
+ol_playtest_bevy.workspace = true
+ol_save.workspace = true
 # Makes the small world the tests open.
-sf_worldgen.workspace = true
+ol_worldgen.workspace = true
 tempfile.workspace = true
 
 [lints]

@@ -6,7 +6,7 @@ use std::borrow::Cow;
 
 use bevy_math::Vec4;
 use bevy_render::render_resource::encase::{private::WriteInto, ShaderType, UniformBuffer};
-use sf_water::{Cascades, SpectrumParams, WindInput, H0, REPEAT_PERIOD};
+use ol_water::{Cascades, SpectrumParams, WindInput, H0, REPEAT_PERIOD};
 use wesl::syntax::{ModulePath, PathOrigin};
 use wgpu::util::DeviceExt;
 
@@ -101,7 +101,7 @@ fn drawn((sea, cascades): &(SpectrumParams, Cascades), points: &[[f32; 4]], leve
     let fft = FftUniform { sizes, n: N, log_n: N.trailing_zeros(), skip: u32::MAX, count, cycles_t: (T / REPEAT_PERIOD) as f32, choppiness: sea.choppiness, blend: 1.0 };
     let fft = buffer(&bytes(&fft), B::UNIFORM);
     let pipeline = |path: &str, entry| {
-        let path = ModulePath { origin: PathOrigin::Package("sf_water_bevy".into()), components: vec!["shaders".into(), path.into()] };
+        let path = ModulePath { origin: PathOrigin::Package("ol_water_bevy".into()), components: vec!["shaders".into(), path.into()] };
         let options = wesl::CompileOptions { imports: true, condcomp: true, visibility: false, strip: true, ..Default::default() };
         let wgsl = wesl::compile(&path, &options, &Harness).unwrap_or_else(|e| panic!("{}", e.diagnostic().render_plain())).to_string();
         let module = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: None, source: wgpu::ShaderSource::Wgsl(Cow::Owned(wgsl)) });

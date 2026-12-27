@@ -1,6 +1,6 @@
 //! Gamepad-only navigation across a HUD, a menu and a modal (ROADMAP M5 U1 Verify).
 //!
-//! `cargo run -p sf_ui_bevy --example ui_nav` opens a window: Start (Esc) opens the menu, the d-pad,
+//! `cargo run -p ol_ui_bevy --example ui_nav` opens a window: Start (Esc) opens the menu, the d-pad,
 //! left stick or arrows move focus (held directions repeat), A (Enter) activates, B (Esc) goes back,
 //! LB/RB (Q/E) tab, View (M) "map". "Quit" opens a confirm modal; navigation stays inside it.
 //! The HUD shows the last-used device and the glyphs of the bound buttons.
@@ -15,10 +15,10 @@ use bevy::prelude::*;
 use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy::ui_widgets::{Activate, Button};
 use bevy_enhanced_input::prelude::EnhancedInputPlugin;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_ui::{Layer, UiRegistry, register_kinds};
-use sf_ui_bevy::{
-    Device, GamepadFamily, InputMode, ScreenStackRes, SfUiPlugin, UiAction, UiActionEvent,
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_ui::{Layer, UiRegistry, register_kinds};
+use ol_ui_bevy::{
+    Device, GamepadFamily, InputMode, ScreenStackRes, OlUiPlugin, UiAction, UiActionEvent,
     UiDefaultFocus, UiFocusable, UiKeymap, UiRegistryRes, UiScreenRoot, glyph,
 };
 
@@ -60,13 +60,13 @@ fn main() -> AppExit {
     app.add_plugins((
         DefaultPlugins.set(WindowPlugin {
             primary_window: Some(Window {
-                title: "sf_ui_bevy: ui_nav".into(),
+                title: "ol_ui_bevy: ui_nav".into(),
                 ..default()
             }),
             ..default()
         }),
         EnhancedInputPlugin,
-        SfUiPlugin,
+        OlUiPlugin,
     ))
     .insert_resource(UiRegistryRes(registry))
     .insert_resource(stack)
@@ -78,11 +78,11 @@ fn main() -> AppExit {
         Update,
         (game_reacts, spawn_screens, highlight_focus, hud_text)
             .chain()
-            .after(sf_ui_bevy::UiSystems::Dispatch),
+            .after(ol_ui_bevy::UiSystems::Dispatch),
     );
     if let Some(shot) = autotest {
         app.insert_resource(Script { shot, ..default() })
-            .add_systems(Update, run_script.before(sf_ui_bevy::UiSystems::Dispatch));
+            .add_systems(Update, run_script.before(ol_ui_bevy::UiSystems::Dispatch));
     }
     app.run()
 }

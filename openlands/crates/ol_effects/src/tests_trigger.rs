@@ -1,6 +1,6 @@
 //! Triggers (magic.md "Triggers"): what fires them, on whom, how often, and what ends a chain.
 
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 use crate::tests_lab::{FOE, Lab, ME, inflict};
 use crate::tests_words::{CONTENT, built};

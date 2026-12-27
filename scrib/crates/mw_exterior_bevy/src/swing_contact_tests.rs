@@ -6,7 +6,7 @@
 //!
 //! Per swing it records the geometric truth beside the sweep's verdict: the blade (the socket track at the clip time
 //! the move plays, on the attacker's interpolated root) sampled densely over the whole swing against the defender's
-//! hurt capsule and head (`sf_combat::HurtShape`) and against its posed limbs (the drawn one-hand idle's bones), the
+//! hurt capsule and head (`ol_combat::HurtShape`) and against its posed limbs (the drawn one-hand idle's bones), the
 //! hit window's ticks, and whether a contact landed. Skips (passes) without a Morrowind install or its bake.
 //! `every_in_window_overlap_lands_both_ways` asserts the fix; the `bg124_*` tests are ignored measurements.
 #![allow(
@@ -29,15 +29,15 @@ use bevy::time::{TimePlugin, TimeUpdateStrategy};
 use glam::{Affine3A, Quat, Vec3};
 use mw_player_bevy::PlayerClips;
 use mw_player_bevy::combat::ModernRules;
-use sf_action::{ActionClass, ActionState, CharacterId, CharacterParams, ClockTime, Command, RuleKey, SlotKey, ViewDir};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionSystems, ActionTick, SfActionPlugin};
-use sf_anim::{Clip, LocalPose, ModelPose, Skeleton, local_to_model};
-use sf_combat::{CombatEvent, CompiledSheet, HurtShape, SocketSource, segment_distance};
-use sf_combat_bevy::lock::{LockConfig, LockOwner, Lockable};
-use sf_combat_bevy::{CombatData, CombatSystems, Combatant, SfCombatPlugin, SfLockOnPlugin};
-use sf_controller::{GroundHit, GroundProbe, HeightSurface, Locomotion, ProbeQuery, TerrainProbe};
-use sf_coords::WorldPos;
-use sf_tunables_bevy::TunablesPlugin;
+use ol_action::{ActionClass, ActionState, CharacterId, CharacterParams, ClockTime, Command, RuleKey, SlotKey, ViewDir};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionSystems, ActionTick, OlActionPlugin};
+use ol_anim::{Clip, LocalPose, ModelPose, Skeleton, local_to_model};
+use ol_combat::{CombatEvent, CompiledSheet, HurtShape, SocketSource, segment_distance};
+use ol_combat_bevy::lock::{LockConfig, LockOwner, Lockable};
+use ol_combat_bevy::{CombatData, CombatSystems, Combatant, OlCombatPlugin, OlLockOnPlugin};
+use ol_controller::{GroundHit, GroundProbe, HeightSurface, Locomotion, ProbeQuery, TerrainProbe};
+use ol_coords::WorldPos;
+use ol_tunables_bevy::TunablesPlugin;
 
 // --- Flat ground (as `sit_repro_tests.rs`) ------------------------------------------------------
 
@@ -109,7 +109,7 @@ fn load() -> Option<Real> {
 
 /// The weapon socket tracks of the sheet's slots and the rig's hurt limbs with their tracks, as the game builds them
 /// (`mw_player_bevy::combat::sockets`).
-fn sockets(real: &Real) -> sf_combat::SocketTracks {
+fn sockets(real: &Real) -> ol_combat::SocketTracks {
     mw_player_bevy::combat::sockets(&real.clips, &real.sheet)
 }
 
@@ -219,7 +219,7 @@ fn hurt_gap(hurt: &HurtShape, pos: Vec3, yaw: f32, p: Vec3, q: Vec3, r: f32) -> 
     let rot = Quat::from_rotation_y(yaw);
     let body = segment_distance(p, q, pos + rot * hurt.bottom, pos + rot * hurt.top) - r - hurt.radius;
     let h = pos + rot * hurt.head;
-    let head = sf_combat::closest_on_segment(p, q, h).distance(h) - r - hurt.head_radius;
+    let head = ol_combat::closest_on_segment(p, q, h).distance(h) - r - hurt.head_radius;
     body.min(head)
 }
 
@@ -230,13 +230,13 @@ fn truth_gap(data: &CombatData, k: &Combatant, c: &ActionCharacter, f: f32, (pos
     let (t0, t1) = c.output.clock;
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let t = ClockTime(t0.0 + (t1.0.saturating_sub(t0.0) as f32 * f).round() as u32);
-    let mut pose = sf_combat::HurtPose::new();
-    let Some(set) = sf_combat::hurt_pose(&data.movesets, &data.sockets, k.fighter.moveset, c.state.mov, t, &mut pose) else {
+    let mut pose = ol_combat::HurtPose::new();
+    let Some(set) = ol_combat::hurt_pose(&data.movesets, &data.sockets, k.fighter.moveset, c.state.mov, t, &mut pose) else {
         return hurt_gap(&k.fighter.hurt, pos, yaw, p, q, r);
     };
-    let mut limbs = sf_combat::PosedLimbs::new();
+    let mut limbs = ol_combat::PosedLimbs::new();
     set.pose(&pose, pos, yaw, &mut limbs);
-    sf_combat::HurtSet::nearest(&limbs, p, q, r).map_or(f32::INFINITY, |(g, ..)| g)
+    ol_combat::HurtSet::nearest(&limbs, p, q, r).map_or(f32::INFINITY, |(g, ..)| g)
 }
 
 /// Sub-samples per tick of the dense truth.
@@ -343,7 +343,7 @@ fn record(
 /// (soft aim, so the step-in has its target).
 fn app(real: &Real) -> App {
     let mut app = App::new();
-    app.add_plugins((TimePlugin, TunablesPlugin, SfActionPlugin::<Flat>::default(), SfCombatPlugin::<ModernRules>::default(), SfLockOnPlugin::<Flat>::default()))
+    app.add_plugins((TimePlugin, TunablesPlugin, OlActionPlugin::<Flat>::default(), OlCombatPlugin::<ModernRules>::default(), OlLockOnPlugin::<Flat>::default()))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .insert_resource(Flat(TerrainProbe(Plane::default())))
         .insert_resource(mw_player_bevy::rules(&real.clips.slots, Some(&real.sheet)))
@@ -449,7 +449,7 @@ fn swings(samples: &[Sample], names: &HashMap<RuleKey, String>) -> Vec<Swing> {
         w.dist.1 = flat(s.other - s.feet).length();
         w.travel += flat(s.delta).length();
         #[allow(clippy::cast_precision_loss)]
-        let speed = flat(s.delta).length() * sf_action::TICK_HZ as f32;
+        let speed = flat(s.delta).length() * ol_action::TICK_HZ as f32;
         w.peak = w.peak.max(speed);
         let moved = prev_feet.map_or(0.0, |p| flat(s.feet - p).length());
         if flat(s.delta).length() > 0.0 || moved > 1e-4 {
@@ -482,13 +482,13 @@ fn run_on(real: &Real, on: Option<&Target>, class: ActionClass, dist: f32, first
     let defender = spawn(&mut app, real, d_id, Vec3::new(0.0, stand.up, dist), std::f32::consts::PI, !attacker_is_player);
     if let Some(target) = on {
         let mut sheet = real.sheet.clone();
-        sheet.key = sf_action::MovesetKey::of("test.target");
+        sheet.key = ol_action::MovesetKey::of("test.target");
         let mut data = app.world_mut().resource_mut::<CombatData>();
         if let Some(limbs) = &target.limbs {
             data.sockets.insert_rig(sheet.key, limbs.clone(), []);
         }
         if let Some(def) = target.lean {
-            data.lean = sf_combat::LeanRules { rate: sf_combat::lean::RATE.default_value().to_radians(), to_target: true, by_view: false };
+            data.lean = ol_combat::LeanRules { rate: ol_combat::lean::RATE.default_value().to_radians(), to_target: true, by_view: false };
             let mut own = real.sheet.clone();
             own.lean = Some(def);
             data.movesets.insert(own);
@@ -518,8 +518,8 @@ fn run_on(real: &Real, on: Option<&Target>, class: ActionClass, dist: f32, first
 struct Target {
     capsule: HurtShape,
     /// How the attacker leans to it (`combat.lean.enabled`); `None`: it does not.
-    lean: Option<sf_combat::LeanDef>,
-    limbs: Option<sf_combat::HurtSet>,
+    lean: Option<ol_combat::LeanDef>,
+    limbs: Option<ol_combat::HurtSet>,
     stand: Stand,
 }
 
@@ -536,21 +536,21 @@ struct Stand {
 
 /// A baked creature standing (its attack's first frame) as its fighter is built: its limbs, and the capsule around them.
 fn creature(model: &str) -> Option<Target> {
-    use sf_physics_bevy::sf_ragdoll::{RAGDOLL_COOK, RagdollDef};
+    use ol_physics_bevy::ol_ragdoll::{RAGDOLL_COOK, RagdollDef};
     let baked = mw_testkit::bake()?;
     let ragdoll = RagdollDef::from_bytes(&baked.store.get(&baked.manifest.get(RAGDOLL_COOK, model)?).ok()?).ok()?;
     let (_, asset) = mw_testkit::last_creatures().into_iter().find(|(m, _)| m == model)?;
     let files = mw_player_bevy::PlayerFiles::from_base();
     let rig = mw_player_bevy::creature_fighters::build_rig(model, &asset, &files, Some(&ragdoll), &mw_combat::windows::WindowParams::default(), 0.0).ok()?;
     let (limbs, _) = rig.limbs?;
-    let mut posed = sf_combat::PosedLimbs::new();
+    let mut posed = ol_combat::PosedLimbs::new();
     limbs.pose(&limbs.rest, Vec3::ZERO, 0.0, &mut posed);
     let (mut lo, mut hi) = (Vec3::INFINITY, Vec3::NEG_INFINITY);
     for (a, b, r) in posed {
         lo = lo.min(a.min(b) - r);
         hi = hi.max(a.max(b) + r);
     }
-    let p = sf_controller::MoverParams::from_bounds(lo, hi);
+    let p = ol_controller::MoverParams::from_bounds(lo, hi);
     println!("{model}: limbs from {lo:.2} to {hi:.2}, capsule {:.2} m radius x {:.2} m high", p.radius, p.height);
     Some(Target { capsule: HurtShape::from_capsule(p.radius, p.height), lean: None, limbs: Some(limbs), stand: Stand::default() })
 }
@@ -586,7 +586,7 @@ fn swings_at_a_rat() {
 }
 
 /// The light chain at a person of the player's size who stands as `stand` says, from each distance (prints).
-fn at_a_person(real: &Real, name: &str, lean: Option<sf_combat::LeanDef>, stand: Stand, dists: &[f32]) {
+fn at_a_person(real: &Real, name: &str, lean: Option<ol_combat::LeanDef>, stand: Stand, dists: &[f32]) {
     let params = mw_player_bevy::feel::mover_params();
     let limbs = sockets(real).limbs(real.sheet.key).cloned();
     let target = Target { capsule: HurtShape::from_capsule(params.radius, params.height), lean, limbs, stand };
@@ -668,7 +668,7 @@ fn bg124_swings_against_the_geometric_truth() {
     println!("BG-124 sheet: {lens:?}");
     scenarios(&real, "sheet blade");
     // The blade before the BG-124 fix (along `Weapon Bone` +Y, the UAL socket's axis), for comparison.
-    real.sheet.weapon = sf_combat::WeaponShape { a: Vec3::new(0.0, 0.08, 0.0), b: Vec3::new(0.0, 0.95, 0.0), radius: real.sheet.weapon.radius };
+    real.sheet.weapon = ol_combat::WeaponShape { a: Vec3::new(0.0, 0.08, 0.0), b: Vec3::new(0.0, 0.95, 0.0), radius: real.sheet.weapon.radius };
     scenarios(&real, "old +Y blade");
 }
 
@@ -757,7 +757,7 @@ fn every_in_window_overlap_lands_both_ways() {
 
 /// The one-handed swords the sword sheet carries, each with its blade refitted to its mesh (BG-136); `None` (skip)
 /// without the install's records.
-fn one_handed_blades(real: &Real) -> Option<Vec<(&'static str, sf_combat::WeaponShape)>> {
+fn one_handed_blades(real: &Real) -> Option<Vec<(&'static str, ol_combat::WeaponShape)>> {
     let content = mw_testkit::vanilla()?;
     let (vfs, db) = (&content.vfs, &content.db);
     let out: Vec<_> = ["iron shortsword", "iron saber", "iron longsword", "iron broadsword"]
@@ -777,7 +777,7 @@ fn one_handed_blades(real: &Real) -> Option<Vec<(&'static str, sf_combat::Weapon
 #[test]
 fn the_step_in_closes_only_the_gap_beyond_the_blade() {
     use mw_combat::windows::{STEP_MAX, STEP_STOP_CHOP, STEP_STOP_SLASH};
-    use sf_action::WindowKind;
+    use ol_action::WindowKind;
     let Some(real) = load() else { return };
     let max = STEP_MAX.default_value();
     for (class, name, stop) in [(ActionClass::Light, "light1", STEP_STOP_SLASH.default_value()), (ActionClass::Heavy, "heavy1", STEP_STOP_CHOP.default_value())] {
@@ -823,8 +823,8 @@ fn held_stop(real: &Real, mov: &str) -> Option<f32> {
     let params = mw_player_bevy::feel::mover_params();
     let tracks = sockets(real);
     let spec = &real.sheet.moves.moves[&real.sheet.rule_key(mov)];
-    let reach = sf_combat::npc::blade_reach(spec, &tracks, &real.sheet.weapon, &HurtShape::from_capsule(params.radius, params.height), tracks.limbs(real.sheet.key))?;
-    Some(reach - sf_combat::lock::STEP_INSET_M.default_value())
+    let reach = ol_combat::npc::blade_reach(spec, &tracks, &real.sheet.weapon, &HurtShape::from_capsule(params.radius, params.height), tracks.limbs(real.sheet.key))?;
+    Some(reach - ol_combat::lock::STEP_INSET_M.default_value())
 }
 
 /// BG-455: the player's opening swings land with a short blade too, from where the step can carry it (0.05 m less than
@@ -872,7 +872,7 @@ fn bg123_landing_reach_without_step() {
 }
 
 /// BG-454: from how far each held blade lands on a standing body, per attack, beside the reach a fighter counts on
-/// (`sf_combat::npc::blade_reach` less `combat.npc.pick.reach_inset_m`): a move is chosen up to that
+/// (`ol_combat::npc::blade_reach` less `combat.npc.pick.reach_inset_m`): a move is chosen up to that
 /// distance, so it must land there.
 #[test]
 #[ignore = "measurement: BG-454 where swings land against the measured reach, dagger to longsword (prints)"]
@@ -880,7 +880,7 @@ fn bg454_where_each_blade_lands() {
     let (Some(mut real), Some(content)) = (load(), mw_testkit::vanilla()) else { return };
     let params = mw_player_bevy::feel::mover_params();
     let hurt = HurtShape::from_capsule(params.radius, params.height);
-    let inset = sf_combat::npc::REACH_INSET_M.default_value();
+    let inset = ol_combat::npc::REACH_INSET_M.default_value();
     let sheet = real.sheet.weapon;
     for id in ["chitin dagger", "iron shortsword", "iron longsword"] {
         let Some((_, blade)) = sword_blade(&content.vfs, &content.db, id, sheet) else {
@@ -902,7 +902,7 @@ fn bg454_where_each_blade_lands() {
         let tracks = sockets(&real);
         for (mov, (landed, missed)) in &table {
             let spec = &real.sheet.moves.moves[&real.sheet.rule_key(mov)];
-            let reach = sf_combat::npc::blade_reach(spec, &tracks, &blade, &hurt, tracks.limbs(real.sheet.key));
+            let reach = ol_combat::npc::blade_reach(spec, &tracks, &blade, &hurt, tracks.limbs(real.sheet.key));
             println!("BG-454 {id} (tip {:.2}) {mov}: counts on {:?} m (measured {reach:?}); landed from {landed:?}, missed from {missed:?} cm", blade.tip(), reach.map(|r| r - inset));
         }
     }
@@ -951,11 +951,11 @@ fn trajectories(real: &Real) {
 #[test]
 #[ignore = "measurement: BG-124 the sword mesh's blade axis (prints)"]
 fn bg124_the_sword_mesh_against_the_sheet_segment() {
-    use sf_records::RecordId;
+    use ol_records::RecordId;
     let Some(content) = mw_testkit::vanilla() else { return };
     let (vfs, db) = (&content.vfs, &content.db);
     let weapon = db.get::<tes3::esp::Weapon>(&RecordId::new("iron longsword")).expect("the sparring sword");
-    let path = sf_vfs::VfsPath::new(&format!("meshes\\{}", weapon.mesh)).unwrap();
+    let path = ol_vfs::VfsPath::new(&format!("meshes\\{}", weapon.mesh)).unwrap();
     let model = mw_nif::load(&vfs.read(&path).expect("the mesh reads")).expect("the mesh parses");
     let world = mw_nif::world_transforms(&model);
     let mut tip = (Vec3::ZERO, 0.0f32);
@@ -982,21 +982,21 @@ fn bg124_the_sword_mesh_against_the_sheet_segment() {
 
 /// A one-handed sword record's held item (the game's `held_items` path: model and drawn mount offset) and its blade
 /// refitted from the sheet's (BG-136). `None` without the record or its model.
-fn sword_blade(vfs: &sf_vfs::Vfs, db: &sf_records::RecordDb, id: &str, sheet: sf_combat::WeaponShape) -> Option<(sf_character::HeldItem, sf_combat::WeaponShape)> {
-    let weapon = db.get::<tes3::esp::Weapon>(&sf_records::RecordId::new(id))?;
-    let path = sf_vfs::VfsPath::new(&format!("meshes\\{}", weapon.mesh)).ok()?;
+fn sword_blade(vfs: &ol_vfs::Vfs, db: &ol_records::RecordDb, id: &str, sheet: ol_combat::WeaponShape) -> Option<(ol_character::HeldItem, ol_combat::WeaponShape)> {
+    let weapon = db.get::<tes3::esp::Weapon>(&ol_records::RecordId::new(id))?;
+    let path = ol_vfs::VfsPath::new(&format!("meshes\\{}", weapon.mesh)).ok()?;
     let model = mw_nif::load(&vfs.read(&path).ok()?).ok()?;
     let probed = mw_actors::PartModel::of(&model);
     let offset = mw_actors::held::mount_offset(probed.root, probed.bone_offset);
-    let item = sf_character::HeldItem {
-        item: sf_records::RecordId::new(id),
+    let item = ol_character::HeldItem {
+        item: ol_records::RecordId::new(id),
         model: path,
-        hand: sf_character::Hand::Main,
-        drawn: Some(sf_character::Mount { socket: "Weapon Bone".into(), offset }),
+        hand: ol_character::Hand::Main,
+        drawn: Some(ol_character::Mount { socket: "Weapon Bone".into(), offset }),
         sheathed: None,
         light: None,
     };
-    let points = |h: &sf_character::HeldItem| -> Option<Vec<Vec3>> {
+    let points = |h: &ol_character::HeldItem| -> Option<Vec<Vec3>> {
         let mount = h.drawn.as_ref()?.offset;
         Some(mw_actors::held::model_points(&model).into_iter().map(|p| mount.transform_point3(p)).collect())
     };
@@ -1013,7 +1013,7 @@ fn held_swords_fit_their_own_blades() {
     let Some(content) = mw_testkit::vanilla() else { return };
     let (vfs, db) = (&content.vfs, &content.db);
     let sheet = mw_combat::parse_sheet(&mw_combat::SWORD_1H).expect("sword sheet").weapon;
-    let sheet = sf_combat::WeaponShape { a: Vec3::from(sheet.segment.0), b: Vec3::from(sheet.segment.1), radius: sheet.radius };
+    let sheet = ol_combat::WeaponShape { a: Vec3::from(sheet.segment.0), b: Vec3::from(sheet.segment.1), radius: sheet.radius };
     let mut tips = Vec::new();
     for id in ["iron shortsword", "iron saber", "iron longsword", "iron broadsword", "iron claymore"] {
         let (item, blade) = sword_blade(vfs, db, id, sheet).unwrap_or_else(|| panic!("{id}: no blade fit"));
@@ -1056,7 +1056,7 @@ fn measure_limb_sweep_cost() {
         if !limbs {
             let bone = mw_combat::WEAPON_BONES.iter().find_map(|b| real.skeleton.find(b)).expect("a weapon joint");
             let slots = real.clips.slots.iter().filter(|c| real.sheet.slots.iter().any(|(s, _)| *s == c.slot));
-            app.world_mut().resource_mut::<CombatData>().sockets = sf_combat_bevy::socket_tracks(&real.skeleton, bone, slots.map(|c| (SlotKey::of(&c.slot), &*c.clip)));
+            app.world_mut().resource_mut::<CombatData>().sockets = ol_combat_bevy::socket_tracks(&real.skeleton, bone, slots.map(|c| (SlotKey::of(&c.slot), &*c.clip)));
         }
         app.init_resource::<StepClock>()
             .add_systems(FixedUpdate, step_clock_start.in_set(CombatSystems::Stats))

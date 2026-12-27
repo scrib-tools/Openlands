@@ -1,9 +1,9 @@
-// sf_water_bevy: the water level map's compose passes (`water-seams.md` "1. The map", M2). The map is a
-// camera-centred toroidal clipmap of `levels` levels of `texels`^2 texels (`sf_water::LevelMapLayout`, M1).
+// ol_water_bevy: the water level map's compose passes (`water-seams.md` "1. The map", M2). The map is a
+// camera-centred toroidal clipmap of `levels` levels of `texels`^2 texels (`ol_water::LevelMapLayout`, M1).
 // Channel A (Rgba32Float) is (level, ground, weight, mesh share) relative to the sea level uniform
 // (`LevelMapUniform::shape.w`); channel B (Rgba16Float) is (flow x, flow z, foam, sea share S). Weight 0
 // is the sea's analytic function (the default texel: level 0, ground from the sea's shore field, sea
-// share 1, mesh share 0); weight 1 is the map's water. Inputs (`sf_water_bevy::LevelMapInput`, M3 the shore
+// share 1, mesh share 0); weight 1 is the map's water. Inputs (`ol_water_bevy::LevelMapInput`, M3 the shore
 // window) overwrite whole texels in ascending priority after the default.
 //
 // A world texel keeps its texture address while it is in a level's window (`map_address`), so a move of the eye

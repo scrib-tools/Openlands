@@ -5,13 +5,13 @@
 
 use std::collections::HashMap;
 
-use sf_interaction::{
+use ol_interaction::{
     ClipFamily, IkTargets, Occupancy, SlotDef, SlotKind, TagFilter, TagId, Tick, UserKey, VERB_SLEEP, VerbDef,
 };
-use sf_records::RecordId;
-use sf_script_bevy::sf_script::{ContextConfig, Handle, ScriptRuntime, ScriptSource};
-use sf_script_bevy::{PLAYER, Placed, ScriptPlacements, Scripts, ScriptsPlugin};
-use sf_tunables_bevy::TunablesPlugin;
+use ol_records::RecordId;
+use ol_script_bevy::ol_script::{ContextConfig, Handle, ScriptRuntime, ScriptSource};
+use ol_script_bevy::{PLAYER, Placed, ScriptPlacements, Scripts, ScriptsPlugin};
+use ol_tunables_bevy::TunablesPlugin;
 use smallvec::{SmallVec, smallvec};
 
 use super::*;
@@ -45,7 +45,7 @@ fn lie() -> TagId {
 }
 
 fn player() -> UserKey {
-    UserKey::Player(sf_ids::PlayerKey(1))
+    UserKey::Player(ol_ids::PlayerKey(1))
 }
 
 fn handle(p: PlacementId) -> Handle {

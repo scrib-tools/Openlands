@@ -7,8 +7,8 @@
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{ActorKey, ConversationCtx, DialogueRules, PlayerId, TopicKind};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{ActorKey, ConversationCtx, DialogueRules, PlayerId, TopicKind};
 use tes3::esp::{
     Creature, Dialogue, DialogueInfo, DialogueType2, Filter, FilterComparison, FilterFunction, FilterType,
     FilterValue, GlobalValue, GlobalVariable, Npc, Sex,
@@ -392,7 +392,7 @@ fn real_install_equivalence() {
         eprintln!("no Morrowind install detected; skipping");
         return;
     };
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).expect("mount").vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).expect("mount").vfs;
     let content = mw_records::load(&vfs, &install.game_files()).expect("records");
     let records: &RecordDb = &content.db;
     let built = Instant::now();

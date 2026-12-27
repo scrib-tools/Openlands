@@ -1,9 +1,9 @@
 //! Scrolling by stick where a screen moves its content itself: the item grids window their rows by hand, the map moves
-//! its camera. Plain lists and texts scroll in `sf_ui_bevy::scroll`.
+//! its camera. Plain lists and texts scroll in `ol_ui_bevy::scroll`.
 
 use bevy_ecs::prelude::*;
 use bevy_math::Vec2;
-use sf_ui_bevy::{UiScreenRoot, UiScrollEvent};
+use ol_ui_bevy::{UiScreenRoot, UiScrollEvent};
 
 use crate::container::ContainerScreen;
 use crate::inventory::{InventoryLayout, InventoryScreen};

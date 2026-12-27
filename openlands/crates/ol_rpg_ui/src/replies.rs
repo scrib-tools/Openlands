@@ -3,12 +3,12 @@
 //! A press sends the host a [`ReplyCommand`] and highlights its row for [`CONFIRM_S`] before the
 //! panel closes (the visible confirmation every action needs); an ignored offer fades over the same
 //! time; a cancelled one closes at once. The player keeps control: the panel never takes the cursor,
-//! the camera or the clock. Bevy-free: the widget (`sf_ui_screens`) only reads it.
+//! the camera or the clock. Bevy-free: the widget (`ol_ui_screens`) only reads it.
 
-use sf_rpg::replies::{MAX_OPTIONS, ReplyCommand, ReplyEnd, ReplyOffer, ReplyResolved};
-use sf_rpg::rules::{DialogueTick, LineRef};
-use sf_rpg::{ActorKey, PlayerId, RecordId};
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_rpg::replies::{MAX_OPTIONS, ReplyCommand, ReplyEnd, ReplyOffer, ReplyResolved};
+use ol_rpg::rules::{DialogueTick, LineRef};
+use ol_rpg::{ActorKey, PlayerId, RecordId};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 /// The keymap actions of the rows, in order (rebindable; quick-replies.md "Presentation").
 pub const REPLY_ACTIONS: [&str; MAX_OPTIONS] = ["reply_1", "reply_2", "reply_3", "reply_4"];

@@ -1,16 +1,16 @@
-# Stats adapter: Morrowind's attributes, skills, pools, factions on `sf_stats`
+# Stats adapter: Morrowind's attributes, skills, pools, factions on `ol_stats`
 
 Status (2026-11-05): S5 built (`mw_stats`: table, `MwGmst`, NPC/creature/chargen/dev-start init, `MwDerived`,
 `OpenMwSkillUse`, `OpenMwLeveling`, `openmw_rules`, `FactionRanks`; `mw_rpg_bevy::stats`: sheets on the player, NPCs and
-creatures, saved with the character and the overlay; as built: `../../../superfargoth/docs/specs/stats-as-built.md`
-"S2"-"S6"; S5: `mw_player_bevy::vitals`, HUD bars from roles; S6: `mw_rpg::stats`, dialogue filters from the sheets); S7 (2026-11-08, written, UNTESTED in game (owner test pass 2026-11-10)): `mw_script::statfn` + `mw_rpg::script_stats`, "Consumers" MWScript. Framework: `../../../superfargoth/docs/specs/stats.md` (build plan S0-S9).
+creatures, saved with the character and the overlay; as built: `../../../openlands/docs/specs/stats-as-built.md`
+"S2"-"S6"; S5: `mw_player_bevy::vitals`, HUD bars from roles; S6: `mw_rpg::stats`, dialogue filters from the sheets); S7 (2026-11-08, written, UNTESTED in game (owner test pass 2026-11-10)): `mw_script::statfn` + `mw_rpg::script_stats`, "Consumers" MWScript. Framework: `../../../openlands/docs/specs/stats.md` (build plan S0-S9).
 Ported from OpenMW `ca5e2576bfeb8fa64b53fdc8a31fefc360decc2f` (paths under `apps/openmw/` unless noted; line numbers
 approximate). Content mechanics port 1:1; growth and recovery formulas are the first implementations of the rules seams
 (owner 2026-11-05: `SkillUseModel` starts with OpenMW's values).
 
 ## Crates
 
-- **`mw_stats`** (new, Bevy-free; deps `sf_stats`, `sf_records`, `mw_records`/`tes3`; hakari `final-excludes`): table,
+- **`mw_stats`** (new, Bevy-free; deps `ol_stats`, `ol_records`, `mw_records`/`tes3`; hakari `final-excludes`): table,
   `MwGmst` (typed GMST snapshot), init, `MwDerived`, `OpenMwSkillUse`, `OpenMwLeveling`, rank requirements.
 - Glue (no new Bevy crate): `mw_rpg_bevy` (`stats`: table and rules setup, the player's sheet on its
   `PlayerCharacter` entity, NPC/creature sheets at spawn, save hooks; dialogue `MwView`), `mw_scripts_bevy` (MWScript),
@@ -151,7 +151,7 @@ Health-Magicka-Fatigue = `PoolAdjust { below_zero: true }`, inverted on end; For
   252-300). `functions.txt` statuses move to `live`.
   **As built S7 (2026-11-08, compiled + unit-tested 2026-11-09: UNTESTED in game (owner test pass 2026-11-10)):** `mw_script::statfn` decodes the 140 names into `StatFn` (value and
   faction argument positions) and the interpreter calls `Host::stat` (default `None` → `unhandled`, so other hosts are
-  unchanged). `mw_rpg::script_stats` holds the semantics: reads from the run's copy of a sheet, writes as `sf_stats` ops
+  unchanged). `mw_rpg::script_stats` holds the semantics: reads from the run's copy of a sheet, writes as `ol_stats` ops
   applied to that copy (stepped with `MwSheets::rules` and the sheet's `last_inputs`) and emitted as one
   `ResultEffect::Stats { target, ops }`; `mw_rpg_bevy` turns it into a `StatCommand` (cause `Script`). Mapping: Set
   attribute/skill = `SetBase` + `Restore` (damage cleared); Mod = `SetBase(modStat)`; `ModDyn` = `PoolModMax` (base
@@ -166,7 +166,7 @@ Health-Magicka-Fatigue = `PoolAdjust { below_zero: true }`, inverted on end; For
   knockdown at ≤ 0, `recordCrimeId`, unknown faction ids accepted, `SetMagicka`/`SetFatigue` bases are re-derived by
   `MwDerived` on the next recompute (OpenMW recalculates them too). Tests: `mw_script` `interp_tests`
   (`stat_functions_reach_the_host_typed`, `every_stat_function_is_a_live_table_function`), `mw_rpg`
-  `tests_script_stats` (9 exact), `sf_stats` `leave_drops_rank_and_expulsion_keeps_reputation`.
+  `tests_script_stats` (9 exact), `ol_stats` `leave_drops_rank_and_expulsion_keeps_reputation`.
 
 ## Use sources (S9)
 

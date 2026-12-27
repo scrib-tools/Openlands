@@ -1,4 +1,4 @@
-// The sun's glare over what stands before it (sf_sky_bevy `sun_glare.rs`). Ported from the Renzora engine
+// The sun's glare over what stands before it (ol_sky_bevy `sun_glare.rs`). Ported from the Renzora engine
 // (https://github.com/renzora/engine, commit b16ad202f, crates/renzora_atmosphere/src/glare.wesl; MIT OR Apache-2.0). Changed here:
 // - What is sky is read from the depth, for the disk and for the sky beside it; only the sky above the sun counts, so neither land
 //   nor the sun's glitter on water is taken for it.

@@ -1,4 +1,4 @@
-// Making things, to try by hand: `cargo run -p sf_sample making`. The crate ahead holds what goes in; the pot is west, the bench east.
+// Making things, to try by hand: `cargo run -p ol_sample making`. The crate ahead holds what goes in; the pot is west, the bench east.
 (
     name: "making",
     description: "A crate of things to throw together, a pot and a bench",

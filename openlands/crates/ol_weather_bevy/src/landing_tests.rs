@@ -5,15 +5,15 @@ use std::collections::BTreeMap;
 
 use bevy_camera::{Camera, Camera3d};
 use bevy_transform::components::Transform;
-use sf_fx::{FxKey, FxPlace, FxRequest};
-use sf_precip_bevy::{Precip, PrecipSystems};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_weather::{Climate, PrecipFrame, PrecipIx, PrecipKind, WeatherPreset};
+use ol_fx::{FxKey, FxPlace, FxRequest};
+use ol_precip_bevy::{Precip, PrecipSystems};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_weather::{Climate, PrecipFrame, PrecipIx, PrecipKind, WeatherPreset};
 
 use super::*;
 
-fn id(s: &str) -> sf_records::RecordId {
-    sf_records::RecordId::new(s)
+fn id(s: &str) -> ol_records::RecordId {
+    ol_records::RecordId::new(s)
 }
 
 /// What falls, in place of the weather's.
@@ -51,7 +51,7 @@ impl Stage {
         let mut app = App::new();
         app.insert_resource(GameClock::default())
             .init_resource::<SkyConfig>()
-            .init_resource::<sf_sky_bevy::WeatherState>()
+            .init_resource::<ol_sky_bevy::WeatherState>()
             .init_resource::<Precip>()
             .init_resource::<Falls>()
             .init_resource::<UnderWater>()
@@ -74,7 +74,7 @@ impl Stage {
                     .in_set(PrecipSystems),
                 ),
             );
-        app.add_tunable(&sf_fx::FX_ENABLED);
+        app.add_tunable(&ol_fx::FX_ENABLED);
         let land = app.world().resource::<WeatherRecords>().0.climate(&id("land")).unwrap();
         app.world_mut().resource_mut::<WeatherSite>().climates.push((land, 1.0));
         let eye = Self::eye(&mut app);

@@ -1,4 +1,4 @@
-//! The inventory's pictures of items, drawn from their models (`sf_item_pictures_bevy`): which picture is the
+//! The inventory's pictures of items, drawn from their models (`ol_item_pictures_bevy`): which picture is the
 //! `inv.icon_rule` rows of `base/records/inventory.ron`; this module names the models, reads the rows and fingerprints
 //! the textures, so a mod that replaces only a texture gives new pictures.
 
@@ -10,11 +10,11 @@ use bevy_ecs::prelude::*;
 use bevy_log::warn;
 use bevy_tasks::{AsyncComputeTaskPool, Task, block_on};
 use mw_boot_bevy::hot_reload::{DataChanged, LiveRecords};
-use sf_item_pictures_bevy::{ItemPictureRules, ItemPicturesPlugin, ModelStamp};
-use sf_picture_bevy::PicturePlugin;
-use sf_records::{RecordDb, RecordId};
-use sf_ui_inventory::PictureRules;
-use sf_vfs::Vfs;
+use ol_item_pictures_bevy::{ItemPictureRules, ItemPicturesPlugin, ModelStamp};
+use ol_picture_bevy::PicturePlugin;
+use ol_records::{RecordDb, RecordId};
+use ol_ui_inventory::PictureRules;
+use ol_vfs::Vfs;
 
 use crate::inventory::ItemRecords;
 
@@ -29,7 +29,7 @@ struct Fingerprint(Option<Task<u64>>);
 
 /// The studio, the rules and the stamp. `cache`: the folder of the game's caches; `None` keeps pictures in memory only.
 pub fn add(app: &mut App, vfs: &Arc<Vfs>, cache: Option<PathBuf>) {
-    app.add_plugins((PicturePlugin { folder: cache.map(|c| c.join(FOLDER)) }, ItemPicturesPlugin, sf_stage_bevy::StagePlugin))
+    app.add_plugins((PicturePlugin { folder: cache.map(|c| c.join(FOLDER)) }, ItemPicturesPlugin, ol_stage_bevy::StagePlugin))
         .insert_resource(Fingerprint(Some(fingerprint(vfs.clone()))))
         .add_message::<DataChanged>()
         .add_systems(Update, (read_rules, stamp));
@@ -68,7 +68,7 @@ fn read_rules(records: Option<Res<ItemRecords>>, live: Option<Res<LiveRecords>>,
 
 /// Draws every picture again (the test scene's button); what it says on the panel.
 pub fn redraw(world: &mut World) -> String {
-    let Some(mut pictures) = world.get_resource_mut::<sf_picture_bevy::Pictures>() else { return "no pictures here".to_owned() };
+    let Some(mut pictures) = world.get_resource_mut::<ol_picture_bevy::Pictures>() else { return "no pictures here".to_owned() };
     pictures.redraw();
     "every picture is drawn again".to_owned()
 }

@@ -3,8 +3,8 @@
 //! final damage stage a `Destroyed`, `Doused` no change, and the shipped kinds distinct.
 
 use glam::Vec3;
-use sf_ids::{ActorKey, PlayerKey};
-use sf_world::PlacementId;
+use ol_ids::{ActorKey, PlayerKey};
+use ol_world::PlacementId;
 
 use crate::*;
 

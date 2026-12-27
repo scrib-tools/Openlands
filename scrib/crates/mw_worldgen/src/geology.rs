@@ -1,5 +1,5 @@
 //! LF-A1 (`docs/specs/worldgen-adapter.md` "Landforms (LF-A)"): the game's rock-unit table for the framework's
-//! geology map (`sf_worldgen::geology`), `bevyrrowind/worldgen/geology.toml`.
+//! geology map (`ol_worldgen::geology`), `scrib/worldgen/geology.toml`.
 //!
 //! The table is the framework's [`GeologyTable`] TOML plus one adapter section, `[layer_names.<unit>]`
 //! (`top`, `face`, `scree` as LTEX record ids), which the framework ignores. This module:
@@ -18,11 +18,11 @@
 use std::collections::BTreeMap;
 
 use serde::Deserialize;
-use sf_worldgen::geology::{GeologyTable, UnitLayers};
-use sf_worldgen::guide::Guide;
-use sf_worldgen::{Error, Result};
+use ol_worldgen::geology::{GeologyTable, UnitLayers};
+use ol_worldgen::guide::Guide;
+use ol_worldgen::{Error, Result};
 
-/// The adapter-file name of the table (`bevyrrowind/worldgen/`).
+/// The adapter-file name of the table (`scrib/worldgen/`).
 // tunables: const (file name)
 pub const TABLE_FILE: &str = "geology.toml";
 

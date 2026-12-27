@@ -1,9 +1,9 @@
 //! A character's gameplay action state: saved, replicated, plain serde (action.md "Character
-//! action state"). With `sf_controller::Locomotion` it is the whole gameplay body.
+//! action state"). With `ol_controller::Locomotion` it is the whole gameplay body.
 
 use serde::{Deserialize, Serialize};
-use sf_controller::{ArrivalParams, Gait, GaitSpeeds, SpringParams};
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_controller::{ArrivalParams, Gait, GaitSpeeds, SpringParams};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
 
 use crate::command::ClassSet;
 use crate::ids::{ClockTime, MovesetKey, RuleKey, TargetId, Tick};
@@ -113,7 +113,7 @@ pub struct ActionState {
     pub timers: Timers,
     pub body: BodyMemory,
     /// The Warp owner's plan while a Warp move plays (B2a); `None` otherwise. Not serialized yet:
-    /// the save section's postcard shape is versioned (`sf_save_bevy` `CHARACTER_VERSION`), and a
+    /// the save section's postcard shape is versioned (`ol_save_bevy` `CHARACTER_VERSION`), and a
     /// save mid-mantle (under a second) loads with no plan, so the shell treats the move as Sim
     /// until it ends. Serialize it with a version bump when co-op (F) replicates moves.
     #[serde(skip)]
@@ -159,11 +159,11 @@ pub struct ActionState {
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SeatState {
     pub target: TargetId,
-    /// The slot index on the target (`sf_interaction::SlotRef::slot`).
+    /// The slot index on the target (`ol_interaction::SlotRef::slot`).
     pub slot: u8,
     /// The pose the user entered from, relative to the seated feet (world axes, world yaw): the
     /// exit lands here when the slot sense is gone ([`crate::WarpTarget::SlotExit`]).
-    pub back: sf_anim::RootPose,
+    pub back: ol_anim::RootPose,
     /// The seated yaw (the enter pose's), radians: the [`crate::Owner::Seated`] hold faces it.
     pub yaw: f32,
     /// The enter warp landed ([`crate::EventKind::SeatEntered`] sent): leaving sends
@@ -172,7 +172,7 @@ pub struct SeatState {
     /// The stand pose in the slot frame ([`crate::stand_in_slot`]) and the procedural blend
     /// seconds, from the sense at the enter: a procedural exit still knows them once the sense is gone.
     #[serde(default)]
-    pub stand: sf_anim::RootPose,
+    pub stand: ol_anim::RootPose,
     #[serde(default)]
     pub blend_s: f32,
 }
@@ -204,7 +204,7 @@ pub struct Push {
 /// shell keeps that world anchor), axes are world axes.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct WarpState {
-    pub plan: sf_anim::WarpPlan,
+    pub plan: ol_anim::WarpPlan,
     /// Hands on the lip (B2b): `None` when the slot clip has no hand contacts.
     pub grip: Option<crate::LedgeGrip>,
 }
@@ -355,7 +355,7 @@ pub struct CharacterParams {
     /// A Jump pressed in the air up to this many ticks before the landing tick fires on it.
     pub jump_buffer_ticks: u8,
     /// A press up to this many ticks before its `accept` window opens latches when it opens
-    /// (C28b2, the early-buffer assist: `sf_combat::difficulty::buffer_early_ticks`). 0 = the
+    /// (C28b2, the early-buffer assist: `ol_combat::difficulty::buffer_early_ticks`). 0 = the
     /// two-stage model as is: a press before `accept` is dropped.
     pub accept_early_ticks: u8,
     /// Stick length below which there is no move input.
@@ -370,7 +370,7 @@ pub struct CharacterParams {
     pub normal: ModeProfile,
     pub sneak: ModeProfile,
     pub free_run: ModeProfile,
-    /// The body mover's braking into a stop (`sf_controller::MoverParams::arrival`): an
+    /// The body mover's braking into a stop (`ol_controller::MoverParams::arrival`): an
     /// [`crate::Owner::Approach`] walk brakes onto its target with it.
     pub arrival: ArrivalParams,
     /// The body mover's velocity half-life (`MoverParams::springs.halflife_velocity`), s: the

@@ -1,4 +1,4 @@
-// superfargoth patch (bevyengine/bevy#26211): the file as of the PR head `e69d2bd7`
+// openlands patch (bevyengine/bevy#26211): the file as of the PR head `e69d2bd7`
 // (with #26210 and the `correction_range` work merged before it); own hunks are marked `(own: ...)`.
 
 use super::compensation_curve::{
@@ -45,7 +45,7 @@ pub struct AutoExposureUniform {
     pub(super) camera_ev100: f32,
     /// Real time since the previous frame, in seconds.
     pub(super) delta_time: f32,
-    // superfargoth patch (own: anchored adaptation)
+    // openlands patch (own: anchored adaptation)
     /// Nonzero when the adaptation is anchored; the fields after it are the anchor's.
     pub(super) anchored: u32,
     pub(super) expected_ev100: f32,
@@ -67,7 +67,7 @@ pub struct GpuAutoExposureState {
     /// Zero until the first fully drawn frame with luminance above the bottom of the metering
     /// range sets `ev100` to its target.
     pub(super) initialized: u32,
-    // superfargoth patch (own: anchored adaptation)
+    // openlands patch (own: anchored adaptation)
     /// The metered average of the last frame, in EV100.
     pub(super) metered_ev100: f32,
 }

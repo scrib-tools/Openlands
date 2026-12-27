@@ -57,14 +57,14 @@ use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time};
 use bevy_transform::components::Transform;
 use glam::{IVec3, Quat, Vec3};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction::object_use::{Bounds, ObjectUse, ObjectUseTable, Then};
-use sf_interaction::{Frame, TagId};
-use sf_records::RecordId;
-use sf_physics_bevy::sf_physics::{BodyId, BodyKind, Layer, PhysicsWorld};
-use sf_physics_bevy::{Physics, PhysicsStreaming, PhysicsSystems};
-use sf_world::{Level, Location, Placement, PlacementId, PlacementOverlay, WorldspaceId};
-use sf_world_bevy::{PromoteToEntity, Streaming, WorldOverlay};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction::object_use::{Bounds, ObjectUse, ObjectUseTable, Then};
+use ol_interaction::{Frame, TagId};
+use ol_records::RecordId;
+use ol_physics_bevy::ol_physics::{BodyId, BodyKind, Layer, PhysicsWorld};
+use ol_physics_bevy::{Physics, PhysicsStreaming, PhysicsSystems};
+use ol_world::{Level, Location, Placement, PlacementId, PlacementOverlay, WorldspaceId};
+use ol_world_bevy::{PromoteToEntity, Streaming, WorldOverlay};
 
 use crate::{IndexChange, InteractionFrames, ObjectUseData, UseProp};
 
@@ -206,7 +206,7 @@ impl Furniture {
 
 /// The visual root of a movable piece: the game's spawner hook spawns the placement's visuals under
 /// it, and it follows the piece's body while the piece is promoted. Its transform is relative to
-/// `origin` (the spawn parent's origin), as `sf_physics_bevy::ItemPivot`'s.
+/// `origin` (the spawn parent's origin), as `ol_physics_bevy::ItemPivot`'s.
 #[derive(Component, Clone, Debug)]
 pub struct FurniturePivot {
     pub worldspace: WorldspaceId,
@@ -337,7 +337,7 @@ fn put_down(world: &PhysicsWorld, body: BodyId, stood: Quat) -> Option<WorldTran
     let bottom = |r| bounds_in(min, max, r, Quat::IDENTITY).min.y;
     let up = (bottom(pose.rotation) - bottom(rotation)).max(0.0);
     let from = WorldTransform { pos: pose.pos.offset(Vec3::Y * up), rotation, ..pose };
-    Some(sf_physics_bevy::stream::put_down(world, body, from).unwrap_or(from))
+    Some(ol_physics_bevy::stream::put_down(world, body, from).unwrap_or(from))
 }
 
 /// Saving: writes every piece that moved and is not at rest into `overlay` (a copy of the live one, for the snapshot) as

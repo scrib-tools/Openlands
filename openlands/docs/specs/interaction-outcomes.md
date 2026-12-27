@@ -24,7 +24,7 @@ confirm.)
 
 | Step | Finding | Verdict |
 |---|---|---|
-| Our pipeline | `sf_records` record files, the bindings' matching and `Vocabulary` validation (`sf_interaction/src/data.rs`, IN48), states with a time to live and their save blob (`states.rs`, IN17a, IN39d), the noise inbox (`noise.rs`, IN18b), the gates and refusal reasons (`sf_interaction_bevy/src/activate.rs`). | **Used**: an outcome is one more record kind over them; the matching is shared (`MatchIndex`), not copied. |
+| Our pipeline | `ol_records` record files, the bindings' matching and `Vocabulary` validation (`ol_interaction/src/data.rs`, IN48), states with a time to live and their save blob (`states.rs`, IN17a, IN39d), the noise inbox (`noise.rs`, IN18b), the gates and refusal reasons (`ol_interaction_bevy/src/activate.rs`). | **Used**: an outcome is one more record kind over them; the matching is shared (`MatchIndex`), not copied. |
 | World rules (`sf.interact.rule`) | A cause's tags on a material and states give states, damage, noise (`rules.rs`). No verb, no user, no refusal, first match in record order. | Not used: a use needs a user, a refusal with a text and the bindings' "most specific wins". Both write the same state table. |
 | Ours | The record, its validation, the gate and the message to the host. | Built here. |
 
@@ -69,7 +69,7 @@ A chain of links ends after a tunable number of steps.
 | IN34 | links: levers, buttons, switches acting on doors, lights and any verb |
 | IN42 (player part) | stations through `opens`, water, bells and instruments as records |
 
-**As built (IN49a, 2026-12-22).** Core `sf_interaction::outcome`, shell `sf_interaction_bevy::outcome`.
+**As built (IN49a, 2026-12-22).** Core `ol_interaction::outcome`, shell `ol_interaction_bevy::outcome`.
 - **Adding a state declares it**: `Vocabulary::add_records` makes every `adds` name a known tag, so a verb's `requires`
   can name it and a typo there is an issue. `adds` is a map, `{ "ringing": Secs(4.0), "marked": UntilRemoved }`, so a mod
   patches one state. `lit`, `door.open`, `burning`, `charred` and the host's `Vocabulary::owned` tags can be tested, never set.
@@ -91,7 +91,7 @@ A chain of links ends after a tunable number of steps.
   toast, `sound` at the object (anyone's use); each refusal's text; states saved to the overlay and restored once per stay; lock
   and user tags in `Vocabulary::owned`; the lock gate before `OutcomeSystems::Gate`.
 - `opens`: "As built (screens)" below. `effect` and `clip`: "As built (gesture)" below.
-- **Test level `touch-lab`**: nine objects (four of them IN34's), all of it in `bevyrrowind/base/records/touch.ron`; headless from the key press to the
+- **Test level `touch-lab`**: nine objects (four of them IN34's), all of it in `scrib/base/records/touch.ron`; headless from the key press to the
   exchange (`mw_exterior_bevy` `level::touch_lab_tests`). A price the player cannot pay has no text of its own in the record:
   the game's general one is told.
 - A timed state saved and loaded has the time left at its last change, not at the unload: the unload's blob is not
@@ -125,7 +125,7 @@ A chain of links ends after a tunable number of steps.
 - **Record**: `verb: "play_on", adds: { "played": UntilRemoved }, held: (until: [Move, Jump, Hit])`. The state says that it goes on:
   "Stop" is an ordinary second verb that `requires` it and `removes` it; a `Secs` state is a longest time. `held` without
   `adds` drops the record.
-- **Shell** (`sf_interaction_bevy::held`): `HeldUses`, one per actor and per target (a new one ends the old). Between the choice of
+- **Shell** (`ol_interaction_bevy::held`): `HeldUses`, one per actor and per target (a new one ends the old). Between the choice of
   a tick's move and the move it ends when a state is gone, the object is unloaded, the user is gone or down, or by `until` (a hit:
   any forced move, as for a ladder). Its states always go with it; `HeldUseEnded` says why, once.
 - **The stick** counts only once it was at rest since the start (`CharacterParams::deadzone`). Until then the user is held still:
@@ -138,7 +138,7 @@ A chain of links ends after a tunable number of steps.
 - **Shown in `touch-lab`**: a drumble; only records. Stand-in: its sound (an item sound). No clip of an instrument is known.
 - Not built: characters who play, others who listen (its `noise` is made once, at the start), a camera or body pose of its own.
 
-**As built (IN34, core and shell, 2026-12-22).** Core `sf_interaction::link`, shell `sf_interaction_bevy::link`.
+**As built (IN34, core and shell, 2026-12-22).** Core `ol_interaction::link`, shell `ol_interaction_bevy::link`.
 - **Record**: `define(kind: "sf.interact.link", id: "mill_gate", value: (from: "level:mill/crank", to: ["level:mill/gate"],
   runs: { "pull": "open", "push_back": "close" }))`. The lever is an ordinary object: its position is a state its own outcome
   sets (`adds: { "thrown": UntilRemoved }`; a button `Secs(1.0)`), so `SlotKind::Lever` stays unused.
@@ -166,11 +166,11 @@ A chain of links ends after a tunable number of steps.
 - **Leaving a world** (2026-12-22): "Main menu" unloads nothing object by object, so `forget_world` (shell, then the adapter's own
   tables, called by `teardown.rs`) drops every table and unread message at once; a level's objects are indexed anew with the next
   world. A save loaded in place: `forget_restored` stops saving what still stands, the cells and the level's objects
-  (`sf_level_bevy::points::reload`) go out and in again, and the unload's blob says so (`ObjectStatesChanged::unload`).
+  (`ol_level_bevy::points::reload`) go out and in again, and the unload's blob says so (`ObjectStatesChanged::unload`).
 - Not built: a delay, `WorldChange` `Switched`; no link in the real game's data yet.
 
-**As built (motion, 2026-12-23).** A used object moves with its states. Core `sf_interaction::motion`, shell
-`sf_interaction_bevy::motion` (`physics`). (decided by the agents, owner to confirm)
+**As built (motion, 2026-12-23).** A used object moves with its states. Core `ol_interaction::motion`, shell
+`ol_interaction_bevy::motion` (`physics`). (decided by the agents, owner to confirm)
 - **Data**: `motions` of an `sf.interact.def`, by name: `"tilt": Some((while: (all: ["thrown"]), turn: Some((axis: (1.0, 0.0, 0.0),
   degrees: 40.0)), about: (0.0, 0.0, 0.0), in_s: Some(0.3)))`; also `move: Some((x, y, z))` and `swing: Some((axis, degrees, hz,
   fade_s))`. A field, not a record kind: bindings, layers and patches of the def apply as they are. One bad motion is one issue.

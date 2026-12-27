@@ -5,10 +5,10 @@ use bevy_app::App;
 use bevy_core_pipeline::prepass::DepthPrepass;
 use bevy_light::{CascadeShadowConfig, DirectionalLight, ShadowFilteringMethod};
 use bevy_pbr::{ContactShadows, ScreenSpaceAmbientOcclusion, ScreenSpaceAmbientOcclusionQualityLevel};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use crate::{ShadowQualityPlugin, SkyRenderOptions, SunLight, SunShadowQuality, UpscalingSetting, ViewQualityCamera};
-use sf_sky::Upscaling;
+use ol_sky::Upscaling;
 
 fn app() -> App {
     let mut app = App::new();
@@ -86,7 +86,7 @@ fn prepasses_follow_contact_shadows_gtao_and_the_temporal_resolve() {
     use bevy_render::view::Msaa;
 
     let mut app = app();
-    app.insert_resource(crate::ActiveRenderPath(sf_sky::RenderPath::Raster))
+    app.insert_resource(crate::ActiveRenderPath(ol_sky::RenderPath::Raster))
         .configure_sets(bevy_app::Update, (crate::SkySystems::RenderPath, crate::path::PathSystems));
     crate::upscale::init(&mut app);
     let camera = app.world_mut().spawn((crate::RenderPathCamera, ViewQualityCamera)).id();
@@ -120,7 +120,7 @@ fn prepasses_follow_contact_shadows_gtao_and_the_temporal_resolve() {
     // Which upscaler, and how sharp, by their tunables.
     set(&mut app, "render.upscaler", "auto");
     set(&mut app, "render.fsr.sharpness", "0.4");
-    assert_eq!(*app.world().resource::<crate::UpscalerChoice>(), crate::UpscalerChoice(sf_sky::Upscaler::Auto));
+    assert_eq!(*app.world().resource::<crate::UpscalerChoice>(), crate::UpscalerChoice(ol_sky::Upscaler::Auto));
     assert_eq!(*app.world().resource::<crate::FsrSharpness>(), crate::FsrSharpness(0.4));
     set(&mut app, "render.upscaling", "off");
     assert!(app.world().get::<TemporalAntiAliasing>(camera).is_none());
@@ -154,9 +154,9 @@ fn feature_switches_registered() {
         .insert_resource(UpscalingSetting(Upscaling::Off));
     app.update();
     let running = |app: &App, name: &str| {
-        let switches = app.world().resource::<sf_tunables_bevy::FeatureSwitches>();
+        let switches = app.world().resource::<ol_tunables_bevy::FeatureSwitches>();
         assert!(switches.get(name).is_some(), "{name} registered");
-        switches.running(&app.world().resource::<sf_tunables_bevy::Tunables>().0, name)
+        switches.running(&app.world().resource::<ol_tunables_bevy::Tunables>().0, name)
     };
     let names = ["shadow.sun.soft", "shadow.contact", "render.ssao.quality", "render.upscaling", "shadow.lamp.atlas.enabled"];
     let defaults: Vec<bool> = names.iter().map(|n| running(&app, n)).collect();

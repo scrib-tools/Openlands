@@ -1,5 +1,5 @@
-//! Bevy glue for the Bevy-free locomotion core (`sf_controller`).
-//! Spec: `docs/specs/locomotion.md` "Bevy integration: `sf_controller_bevy` as built".
+//! Bevy glue for the Bevy-free locomotion core (`ol_controller`).
+//! Spec: `docs/specs/locomotion.md` "Bevy integration: `ol_controller_bevy` as built".
 //!
 //! A moving character is an entity with a [`Mover`] (its saved
 //! [`Locomotion`] state and [`MoverParams`]), a [`MoveIntent`] that a driver
@@ -10,7 +10,7 @@
 //!
 //! Gameplay runs on the fixed tick (nav.md `NV7a`; the net-ready rule: a fixed
 //! tick, presentation never feeds gameplay), drawing is interpolated, the
-//! same pattern as the action layer's player (`sf_action_bevy`, Bevy 0.20's
+//! same pattern as the action layer's player (`ol_action_bevy`, Bevy 0.20's
 //! `physics_in_fixed_timestep`). The tick rate is the app's `Time<Fixed>`
 //! (the action layer and physics set it); this crate adds none.
 //!
@@ -24,7 +24,7 @@
 //!    every character with one batched probe call per stage against the
 //!    ground resource `G`; each mover's pose before and after the tick is
 //!    kept ([`Mover::poses`]). It runs after the physics step of the same tick
-//!    (`sf_physics_bevy` orders it, `IN11b`): a character on a moving base reads
+//!    (`ol_physics_bevy` orders it, `IN11b`): a character on a moving base reads
 //!    the world the base has just moved to (UE based movement, Jolt
 //!    `CharacterVirtual`).
 //! 3. [`ControllerSystems::Interpolate`] (`RunFixedMainLoop`, after the
@@ -61,18 +61,18 @@ use bevy_ecs::prelude::*;
 use bevy_math::{Quat, Vec2, Vec3};
 use bevy_time::{Fixed, Time};
 use bevy_transform::components::Transform;
-use sf_anim_bevy::{AnimSystems, Animator};
-use sf_anim_graph::{CompiledGraph, GroundSample, NodeKind, ParamId, Params, SlotId};
-use sf_controller::{
+use ol_anim_bevy::{AnimSystems, Animator};
+use ol_anim_graph::{CompiledGraph, GroundSample, NodeKind, ParamId, Params, SlotId};
+use ol_controller::{
     AvoidAgent, Avoidance, CharacterFrame, Gait, GroundHit, KinematicMover, MoveInput, ProbeQuery,
     RootDelta, TurnClip, TurnInput, TurnSteps,
 };
-pub use sf_controller::{
+pub use ol_controller::{
     AvoidParams, AvoidRole, BodyTurn, BodyTurnParams, GroundProbe, Locomotion, LocomotionIntent, MoverMode, MoverParams,
     RootMotion, SWIM_SPEED_SCALE, SurfaceId, SurfaceNames, TickPose, WaterFloor,
 };
-use sf_coords::WorldPos;
-use sf_diag_bevy::DiagCounters;
+use ol_coords::WorldPos;
+use ol_diag_bevy::DiagCounters;
 
 mod way;
 pub use way::{WAY_FAR, Way, WayMeter};
@@ -98,7 +98,7 @@ pub enum ControllerSystems {
 }
 
 /// Standing or walking bodies another system moves (action-driven ones: the player, fighters): a [`Mover`] that walks into
-/// one stops there or slides round, however narrow the way ([`sf_controller::block_by`]); avoidance only steers it round
+/// one stops there or slides round, however narrow the way ([`ol_controller::block_by`]); avoidance only steers it round
 /// where there is room. The host fills the list each tick before [`ControllerSystems::Step`], with the bodies of the space
 /// the awake movers are in. Nobody in it is ever moved.
 #[derive(Resource, Clone, Debug, Default)]
@@ -113,11 +113,11 @@ pub struct BlockingBody {
 }
 
 /// Registers the stage over the ground resource `G`. Gizmos: feature `debug`.
-pub struct SfControllerPlugin<G> {
+pub struct OlControllerPlugin<G> {
     ground: PhantomData<fn() -> G>,
 }
 
-impl<G> Default for SfControllerPlugin<G> {
+impl<G> Default for OlControllerPlugin<G> {
     fn default() -> Self {
         Self {
             ground: PhantomData,
@@ -125,7 +125,7 @@ impl<G> Default for SfControllerPlugin<G> {
     }
 }
 
-impl<G: GroundProbe + Resource> Plugin for SfControllerPlugin<G> {
+impl<G: GroundProbe + Resource> Plugin for OlControllerPlugin<G> {
     fn build(&self, app: &mut App) {
         app.init_resource::<ControllerSettings>()
             .init_resource::<ControllerStats>()
@@ -188,7 +188,7 @@ pub struct Mover {
     /// the body up with something its hands or its seat need (a clip takes longer than the mover, and the hands would reach
     /// from a body still turned away).
     pub turns_at_once: bool,
-    /// Nobody steers this body: between standing animations it takes the time it needs ([`sf_anim_graph::join`], the joins
+    /// Nobody steers this body: between standing animations it takes the time it needs ([`ol_anim_graph::join`], the joins
     /// that settle). The host says so; `false` at first: every blend on time.
     pub settles: bool,
     /// Measured horizontal velocity, character space, m/s: the last step's
@@ -378,7 +378,7 @@ pub struct Dormant;
 pub struct Held;
 
 /// A dead character, for good: its mover stays [`Held`] (so [`Dormant`]). Whoever lets one die inserts it. The played character's
-/// own death is a cycle that ends (`sf_death_bevy::Dead`), not this.
+/// own death is a cycle that ends (`ol_death_bevy::Dead`), not this.
 #[derive(Component)]
 #[require(Held)]
 pub struct Dead;
@@ -503,7 +503,7 @@ impl Default for ControllerSettings {
 }
 
 /// Last tick's step (`avoid_us`, `move_us`, counts) and last frame's `write_us` (interpolation)
-/// and `feed_us` (also counters `controller/...` with `SfDiagPlugin`; the step's add up per frame).
+/// and `feed_us` (also counters `controller/...` with `OlDiagPlugin`; the step's add up per frame).
 #[derive(Resource, Clone, Debug, Default)]
 pub struct ControllerStats {
     pub movers: usize,
@@ -694,13 +694,13 @@ fn step<G: GroundProbe + Resource>(
         foot_probes: stats.foot_probes,
     };
     if let Some(c) = counters {
-        let ms = sf_diag_bevy::sf_diag::unit::MS;
+        let ms = ol_diag_bevy::ol_diag::unit::MS;
         c.add_named("controller/avoid/ms", ms, f64::from(avoid_us) / 1000.0);
         c.add_named("controller/move/ms", ms, f64::from(move_us) / 1000.0);
         #[allow(clippy::cast_precision_loss)]
         c.set_named(
             "controller/movers/count",
-            sf_diag_bevy::sf_diag::unit::COUNT,
+            ol_diag_bevy::ol_diag::unit::COUNT,
             items.len() as f64,
         );
     }
@@ -711,7 +711,7 @@ fn block(m: &mut Mover, bodies: &[BlockingBody]) {
     let before = m.prev;
     for other in bodies {
         let moved = before.position.delta_f32(m.loco.position);
-        let fix = sf_controller::block_by(m.loco.position, m.params.radius, moved, other.position, other.radius);
+        let fix = ol_controller::block_by(m.loco.position, m.params.radius, moved, other.position, other.radius);
         let len = fix.length();
         if len < 1e-6 {
             continue;
@@ -780,7 +780,7 @@ fn interpolate(
     if let Some(c) = counters {
         c.add_named(
             "controller/write/ms",
-            sf_diag_bevy::sf_diag::unit::MS,
+            ol_diag_bevy::ol_diag::unit::MS,
             f64::from(stats.write_us) / 1000.0,
         );
     }
@@ -1297,7 +1297,7 @@ fn feed_animators<G: GroundProbe + Resource>(
     if let Some(c) = counters {
         c.add_named(
             "controller/feed/ms",
-            sf_diag_bevy::sf_diag::unit::MS,
+            ol_diag_bevy::ol_diag::unit::MS,
             f64::from(stats.feed_us) / 1000.0,
         );
     }

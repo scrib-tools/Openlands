@@ -12,7 +12,7 @@
 
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
-use sf_ai::{AwarenessBand, HostileReason, PerceptTarget};
+use ol_ai::{AwarenessBand, HostileReason, PerceptTarget};
 
 use crate::combat::{AiCombatConfig, AiCombatSystems, AiHostilities, Fallen};
 use crate::flight::AiFlight;

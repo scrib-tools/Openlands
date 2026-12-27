@@ -4,9 +4,9 @@
 
 use mw_install::MorrowindInstall;
 use mw_world::{MwTerrainSource, MwWorldSource, SourceOptions, WorldRecords, ids, terrain};
-use sf_terrain::TerrainSource;
-use sf_vfs::Vfs;
-use sf_world::{IndexParams, PlacementFlags, build_index};
+use ol_terrain::TerrainSource;
+use ol_vfs::Vfs;
+use ol_world::{IndexParams, PlacementFlags, build_index};
 
 #[test]
 fn morrowind_world_adapts() {
@@ -71,7 +71,7 @@ fn every_interior_indexes_and_every_door_resolves() {
     let source = MwWorldSource::build(db, &SourceOptions::default());
     let mut indexed = 0;
     for (id, ws) in records.worldspaces.iter().filter(|(id, _)| *id != ids::exterior()) {
-        assert_eq!(ws.partition, sf_world::Partition::Single, "{id:?}");
+        assert_eq!(ws.partition, ol_world::Partition::Single, "{id:?}");
         let params = IndexParams { partition: ws.partition, ..IndexParams::default() };
         let index = build_index(id, &params, &source, &|_| None);
         assert!(index.stats.cells <= 1, "{id:?} loads whole: {} cells", index.stats.cells);

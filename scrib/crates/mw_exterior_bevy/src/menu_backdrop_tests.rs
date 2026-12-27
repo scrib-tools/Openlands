@@ -2,12 +2,12 @@
 
 use std::io::Read;
 
-use sf_app_bevy::AppPhasePlugin;
-use sf_records::RecordFormat;
-use sf_tunables_bevy::{SetBy, Tunables, Value};
-use sf_vfs::MemSource;
-use sf_video_bevy::VideoPlugin;
-use sf_video_bevy::sf_video::{self, Frame, Plane, Pts, VideoError, VideoFormat, VideoInfo, VideoReader, VideoSource};
+use ol_app_bevy::AppPhasePlugin;
+use ol_records::RecordFormat;
+use ol_tunables_bevy::{SetBy, Tunables, Value};
+use ol_vfs::MemSource;
+use ol_video_bevy::VideoPlugin;
+use ol_video_bevy::ol_video::{self, Frame, Plane, Pts, VideoError, VideoFormat, VideoInfo, VideoReader, VideoSource};
 
 use super::{BackdropMedia, MenuBackdrop, MenuBackdrops, ReadingVideo, live_rows};
 use crate::main_menu::MenuMovies;
@@ -15,12 +15,12 @@ use crate::main_menu::tests::choose;
 use crate::main_menu::{MAIN_MENU, NEW_GAME};
 use crate::pause_menu::tests::{app_with, frames, open};
 use bevy::prelude::*;
-use sf_records::RecordDb;
-use sf_ui_bevy::UiLocalizer;
-use sf_ui_screens::MainMenuParts;
-use sf_vfs::Vfs;
-use sf_video_bevy::sf_video::VideoDecoders;
-use sf_video_bevy::{VideoDecoderRegistry, VideoPlayer};
+use ol_records::RecordDb;
+use ol_ui_bevy::UiLocalizer;
+use ol_ui_screens::MainMenuParts;
+use ol_vfs::Vfs;
+use ol_video_bevy::ol_video::VideoDecoders;
+use ol_video_bevy::{VideoDecoderRegistry, VideoPlayer};
 use std::sync::Arc;
 
 /// A picture of `width` x `height` as far as its header goes.
@@ -54,7 +54,7 @@ impl VideoFormat for MadeUpFormat {
         header.starts_with(b"MADE")
     }
 
-    fn open(&self, mut reader: Box<dyn VideoReader>) -> sf_video::Result<Box<dyn VideoSource>> {
+    fn open(&self, mut reader: Box<dyn VideoReader>) -> ol_video::Result<Box<dyn VideoSource>> {
         let mut file = [0; 7];
         reader.read_exact(&mut file)?;
         Ok(Box::new(MadeUpVideo { size: (file[4].into(), file[5].into()), plays: file[6] != 0, next: 0 }))
@@ -66,7 +66,7 @@ impl VideoSource for MadeUpVideo {
         VideoInfo { width: self.size.0, height: self.size.1, fps_num: 30, fps_den: 1, frames: 4, audio: None, alpha: false, full_range: true }
     }
 
-    fn next_frame(&mut self, out: &mut Frame) -> sf_video::Result<Option<Pts>> {
+    fn next_frame(&mut self, out: &mut Frame) -> ol_video::Result<Option<Pts>> {
         if !self.plays {
             return Err(VideoError::Decode("made to fail".into()));
         }
@@ -81,11 +81,11 @@ impl VideoSource for MadeUpVideo {
         Ok(Some(Pts { index, time_us: self.info().frame_time_us(index) }))
     }
 
-    fn next_audio(&mut self, _out: &mut Vec<i16>) -> sf_video::Result<usize> {
+    fn next_audio(&mut self, _out: &mut Vec<i16>) -> ol_video::Result<usize> {
         Ok(0)
     }
 
-    fn seek_start(&mut self) -> sf_video::Result<()> {
+    fn seek_start(&mut self) -> ol_video::Result<()> {
         self.next = 0;
         Ok(())
     }
@@ -116,10 +116,10 @@ fn menu(files: &[(&str, Vec<u8>)], rows: &[&str]) -> App {
 
 fn menu_as(look: &str, files: &[(&str, Vec<u8>)], rows: &[&str]) -> App {
     let mut db = RecordDb::new();
-    sf_ui::register_kinds(&mut db).expect("UI kinds");
+    ol_ui::register_kinds(&mut db).expect("UI kinds");
     for (i, text) in rows.iter().enumerate() {
         let source = db.add_source(format!("mod{i}"), &[]);
-        let out = sf_records::apply_record_file(&mut db, source, text, RecordFormat::Ron).expect("rows");
+        let out = ol_records::apply_record_file(&mut db, source, text, RecordFormat::Ron).expect("rows");
         assert!(out.errors.is_empty(), "{:?}", out.errors);
     }
     let source = files.iter().fold(MemSource::new("test"), |s, (path, bytes)| s.with(path, bytes.clone()));
@@ -366,10 +366,10 @@ fn a_candidate_saved_during_play_is_there_when_the_menu_is_back() {
     app.world_mut().despawn(menu);
     app.update();
     let mut db = RecordDb::new();
-    sf_ui::register_kinds(&mut db).expect("UI kinds");
+    ol_ui::register_kinds(&mut db).expect("UI kinds");
     let source = db.add_source("mod", &[]);
     let text = r#"[define(kind: "ui.backdrop", id: "night", value: (kind: Picture, path: "other/night.dds"))]"#;
-    assert!(sf_records::apply_record_file(&mut db, source, text, RecordFormat::Ron).expect("rows").errors.is_empty());
+    assert!(ol_records::apply_record_file(&mut db, source, text, RecordFormat::Ron).expect("rows").errors.is_empty());
     app.insert_resource(mw_boot_bevy::hot_reload::LiveRecords(Arc::new(db)));
     for _ in 0..100 {
         app.update();

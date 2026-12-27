@@ -1,11 +1,11 @@
 [package]
-name = "sf_weathermap_bevy"
+name = "ol_weathermap_bevy"
 description = "The weather map in a running game (weather/patches.md): a developer's panel with the world from above, its weather now or some hours ahead, and what comes next where the player stands; off by default"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
-# Minimal Bevy (ARCHITECTURE §8b rule 6), as sf_texview_bevy. The host adds it beside the weather.
+# Minimal Bevy (ARCHITECTURE §8b rule 6), as ol_texview_bevy. The host adds it beside the weather.
 [lib]
 doctest = false
 
@@ -23,13 +23,13 @@ bevy_text.workspace = true
 # Real time between two pictures.
 bevy_time = { workspace = true, features = ["std"] }
 bevy_ui.workspace = true
-sf_records.workspace = true
+ol_records.workspace = true
 # GameClock, SkyConfig (the calendar).
-sf_sky_bevy.workspace = true
-sf_tunables.workspace = true
-sf_tunables_bevy.workspace = true
-sf_weather.workspace = true
-sf_weather_bevy.workspace = true
+ol_sky_bevy.workspace = true
+ol_tunables.workspace = true
+ol_tunables_bevy.workspace = true
+ol_weather.workspace = true
+ol_weather_bevy.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]

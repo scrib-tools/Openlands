@@ -55,7 +55,7 @@ if (process.env.GITHUB_STEP_SUMMARY) {
 // (main runs coalesce, so one red run may cover several pushes). Needs GH_TOKEN with actions: read.
 function suspectCommits(names) {
   const sh = (...a) => execFileSync('gh', a, { encoding: 'utf8' }).trim();
-  const dirs = names.flatMap((n) => ['superfargoth/crates', 'bevyrrowind/crates', 'bevyrrowind/apps']
+  const dirs = names.flatMap((n) => ['openlands/crates', 'scrib/crates', 'scrib/apps']
     .map((p) => `${p}/${n}/`).filter((d) => fs.existsSync(d)));
   const repo = process.env.GITHUB_REPOSITORY;
   const head = process.env.GITHUB_SHA;

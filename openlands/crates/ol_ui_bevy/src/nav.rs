@@ -40,7 +40,7 @@ pub struct UiOwnsFocus;
 #[derive(Message, Clone, Debug, PartialEq, Eq)]
 pub struct UiNavEvent {
     pub direction: CompassOctant,
-    pub screen: sf_ui::ScreenId,
+    pub screen: ol_ui::ScreenId,
     /// The direction is held, and this is not its first step.
     pub repeated: bool,
 }

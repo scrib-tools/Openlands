@@ -1,8 +1,8 @@
 # Lane roadmap: Navigation (ground navmesh, links, routes, fliers and swimmers, streaming)
 
-Specs: `superfargoth/docs/specs/{nav,orca}.md`, `bevyrrowind/docs/specs/ai-adapter.md` "Navigation". Research:
+Specs: `openlands/docs/specs/{nav,orca}.md`, `scrib/docs/specs/ai-adapter.md` "Navigation". Research:
 `docs/research/gameplay-2026-11-25/nav.md` (cited §n). Ledger `docs/ledger/nav.md`; wiki `docs/wiki/engine/nav-and-ai.md`;
-checks NV- in `bevyrrowind/docs/visual-checks/ai.md`. Kept IDs: NV0-NV12, NVM (spec build plan), NV13 (named by ai.md);
+checks NV- in `scrib/docs/visual-checks/ai.md`. Kept IDs: NV0-NV12, NVM (spec build plan), NV13 (named by ai.md);
 new slices take NV14 on. Nav is a service lane: its players are the AI, travel, interaction and combat lanes.
 
 ## 1. Player-facing goal
@@ -18,7 +18,7 @@ Vvardenfell [5]. **Classic** uses the same navigation (OpenMW navigates by navme
 
 - **Owner-verified:** NV-1 baked tiles stream around the player and follow the terrain (Balmora, 2026-11-18); NV-2 NPCs
   walk smoothly on the fixed tick at any fps (NV7a); MA3 wander on the navmesh (AI-2).
-- **Built, headless:** `sf_nav` core + `navmesh-rs` 0.2.6 backend (vendored, one patch); bake `nav.tiles` (humanoid
+- **Built, headless:** `ol_nav` core + `navmesh-rs` 0.2.6 backend (vendored, one patch); bake `nav.tiles` (humanoid
   57,516 tiles 215.8 s, `large` 69 s, 304.5 MiB; warm re-bake 2.2 s); NV4c ring (one anchor, humanoid only, scaffold
   `NavRingScaffold`; 517 tiles resident at Seyda Neen); NV6 sliced query service; NV8 corridor (Detour parity);
   **NV11a-d1** (2026-11-26): stable `LinkId`, `WorldGraph` door routes, `portal_query` (distance, LOS through seamless
@@ -41,7 +41,7 @@ Vvardenfell [5]. **Classic** uses the same navigation (OpenMW navigates by navme
    flat polys lose depth). Replaces the spec non-goal "fliers steer with probes". Levitation = class swap to the field.
 3. **Coarse routing = a road/route graph, not tile-border HPA*** (RDR2 road network, UE ZoneGraph lanes, §2; no shipped
    open world plans whole-world on navmesh): nodes are junctions, settlements and door approach points; edges carry a
-   walk time measured at bake. Sources are adapter data: the generated world's `roads.json` (`sf_worldgen::roads`,
+   walk time measured at bake. Sources are adapter data: the generated world's `roads.json` (`ol_worldgen::roads`,
    Magna Urbis via scrib-worldgen), Morrowind's exterior pathgrid chains between towns. Off-road legs: a short Detour
    query once the actor is in the ring. Tile-border HPA* only if a measured need appears (creature migrations).
 4. **Off-screen actors never touch tiles** (Skyrim/Starfield packages, Witcher 3 tiers): tier 0 advances by time along
@@ -51,7 +51,7 @@ Vvardenfell [5]. **Classic** uses the same navigation (OpenMW navigates by navme
    `TraverseKind`; on arrival nav hands the mover to a traversal operator (AI33) that drives the player's own mantle,
    vault, drop or ladder states and releases it at the far end, or fails and raises that link's cost for repath. No
    NPC-only climb code (owner 2026-11-11). Drops and jump-downs are generated at bake from each class's envelope
-   (`max_climb`, `max_drop`; UE Navigation Link Generation); ladders and ledges come from `sf_interaction` slots (IN43).
+   (`max_climb`, `max_drop`; UE Navigation Link Generation); ladders and ledges come from `ol_interaction` slots (IN43).
 6. **Pathgrids are bake input only** (§0.5): extra links the mesh misses, wander hints, road chains; never runtime nav.
 7. **Runtime tile rebuild instead of TileCache carving** (UE navigation invokers, §1): a tile whose walkable inputs
    changed (destroyed wall, opened barricade) re-runs the same pure `nav.tiles` step on a worker and swaps atomically at
@@ -100,10 +100,10 @@ through walls; a stuck NPC recovers and the counter shows it.
 
 | ID | Deliverable | Crate | Depends | Verify |
 |---|---|---|---|---|
-| NV5a | Multi-anchor ring: every gameplay anchor, per class on demand; `NavRingScaffold` removed | `sf_nav`, `sf_nav_bevy`, `mw_walkers_bevy` | - | residency set exact; `large` absent with no large actor |
-| NV5b | Open-portal anchors (mapped anchor of each open portal) | `sf_nav_bevy` | NV5a, seamless SI3 | exact set through a portal |
-| NV7b | ORCA navmesh wall lines | `sf_controller` (avoid) | - | never crosses a wall; batch = single |
-| NV14 | Stuck monitor + escalation + `nav.stuck/min` | `sf_nav`, `sf_nav_bevy` | - | headless pinned agent escalates in order |
+| NV5a | Multi-anchor ring: every gameplay anchor, per class on demand; `NavRingScaffold` removed | `ol_nav`, `ol_nav_bevy`, `mw_walkers_bevy` | - | residency set exact; `large` absent with no large actor |
+| NV5b | Open-portal anchors (mapped anchor of each open portal) | `ol_nav_bevy` | NV5a, seamless SI3 | exact set through a portal |
+| NV7b | ORCA navmesh wall lines | `ol_controller` (avoid) | - | never crosses a wall; batch = single |
+| NV14 | Stuck monitor + escalation + `nav.stuck/min` | `ol_nav`, `ol_nav_bevy` | - | headless pinned agent escalates in order |
 | NVM | Measurement: query, corridor+ORCA ms, bake MiB/class, stuck counts (Balmora, Vivec canton, Census Office) | tests, game | NV5a, NV14 | one run per scene; ledger + "Budgets" |
 
 ### Stage 2: over walls, off ledges, into water (with AI Stage 5)
@@ -112,11 +112,11 @@ Ends with: a guard follows you over a 1.2 m wall, drops off a ledge, swims a can
 
 | ID | Deliverable | Crate | Depends | Verify |
 |---|---|---|---|---|
-| NV9a | [~] framework side merged 2026-12-23, no walker uses it. Link contract: `TraverseKind` on arrival → handoff event, release, failure cost; an actor reaching a link at tier 1 is pinned to tier 2 for the traversal (ai.md AI0f `TraverseLink`) | `sf_nav`, `sf_nav_bevy` | NV0c | link events in order; failed link avoided |
-| NV9b | [~] built, off (`ai.nav.link.enabled`). Bake-time auto drop/jump-down links per class envelope | `sf_nav_bake` | NV9a | exact links on a synthetic ledge level |
-| NV9c | Interaction links: ladders, ledges, vault edges from `sf_interaction` slots | `sf_nav_bake`, `mw_bake` | NV9a, IN43 | exact; owner with AI33 (AI-7) |
-| NV9d | Pathgrid links the mesh misses; area costs per class (water, hazard, path) | `mw_bake`, `sf_nav` | NV9a | path takes the cheaper area |
-| NV9e | Per-water-body swim polygons (lakes and rivers at their own heights) | `sf_nav_bake`, `mw_bake` | NV9d, world10x water bodies | shore join without links |
+| NV9a | [~] framework side merged 2026-12-23, no walker uses it. Link contract: `TraverseKind` on arrival → handoff event, release, failure cost; an actor reaching a link at tier 1 is pinned to tier 2 for the traversal (ai.md AI0f `TraverseLink`) | `ol_nav`, `ol_nav_bevy` | NV0c | link events in order; failed link avoided |
+| NV9b | [~] built, off (`ai.nav.link.enabled`). Bake-time auto drop/jump-down links per class envelope | `ol_nav_bake` | NV9a | exact links on a synthetic ledge level |
+| NV9c | Interaction links: ladders, ledges, vault edges from `ol_interaction` slots | `ol_nav_bake`, `mw_bake` | NV9a, IN43 | exact; owner with AI33 (AI-7) |
+| NV9d | Pathgrid links the mesh misses; area costs per class (water, hazard, path) | `mw_bake`, `ol_nav` | NV9a | path takes the cheaper area |
+| NV9e | Per-water-body swim polygons (lakes and rivers at their own heights) | `ol_nav_bake`, `mw_bake` | NV9d, world10x water bodies | shore join without links |
 
 ### Stage 3: fliers and swimmers (with AI34, AI35, MA12)
 
@@ -124,9 +124,9 @@ Ends with: cliff racers circle Balmora's towers without clipping; slaughterfish 
 
 | ID | Deliverable | Crate | Depends | Verify |
 |---|---|---|---|---|
-| NV13a | Clearance field bake: `min_safe_height`, `max_height`, mips, in `nav.tiles` | `sf_nav_bake`, `sf_nav` | NV0b | exact on synthetic towers; KB/tile printed |
-| NV13b | Flight query: 2D A* on the field, vertical profile, ray-clear shortcuts, in the query service | `sf_nav`, `sf_nav_bevy` | NV13a | never under clearance |
-| NV13c | Water-body volume: surface + bed per body, depth-filtered cells, swim band query | `sf_nav`, `mw_bake` | NV0d | stays in band; exact cell set |
+| NV13a | Clearance field bake: `min_safe_height`, `max_height`, mips, in `nav.tiles` | `ol_nav_bake`, `ol_nav` | NV0b | exact on synthetic towers; KB/tile printed |
+| NV13b | Flight query: 2D A* on the field, vertical profile, ray-clear shortcuts, in the query service | `ol_nav`, `ol_nav_bevy` | NV13a | never under clearance |
+| NV13c | Water-body volume: surface + bed per body, depth-filtered cells, swim band query | `ol_nav`, `mw_bake` | NV0d | stays in band; exact cell set |
 | NV13d | Measurement: field bake s and MiB for Vvardenfell, query µs | tests | NV13b, NV13c | ledger |
 
 ### Stage 4: roads and long journeys (with AI10, AI46, travel TV19-TV21)
@@ -138,23 +138,23 @@ Ends with: a pilgrim walks Balmora to Caldera; leave and come back, and she's fu
 
 | ID | Deliverable | Crate | Depends | Verify |
 |---|---|---|---|---|
-| NV12a | `RouteGraph` core + builder: nodes, polyline edges with walk-metre cost, A*, position-at-time, nearest road point (nav.md "Route graph") (**done 2026-11-26**: 14 exact tests; 50k grid route 3.8 ms avg, 15 ms worst) | `sf_nav` | NV0b1 | the spec's "Tests (NV12a)" list, all exact |
-| NV12b | Generated-world source: `roads.json` → `RouteInput` (field layout confirmed here) | `sf_nav_bake`, `sf_worldgen` reader | NV12a | exact node/edge/kind set from a fixture; postcard bytes stable |
-| NV12c1 | `nav.routes` step + `RouteSource` seam (`sf_nav_bake`) (**done 2026-11-26**: `RouteBake`, `RouteInput`, bake tunables `ai.nav.route.simplify_m`/`door_connect_m`; 6 exact tests, sf_nav_bake 11 pass) | `sf_nav_bake` | NV12a | baked = builder output, shuffled input same bytes, reads/params re-bake, `None` = zero bytes, format prefix |
+| NV12a | `RouteGraph` core + builder: nodes, polyline edges with walk-metre cost, A*, position-at-time, nearest road point (nav.md "Route graph") (**done 2026-11-26**: 14 exact tests; 50k grid route 3.8 ms avg, 15 ms worst) | `ol_nav` | NV0b1 | the spec's "Tests (NV12a)" list, all exact |
+| NV12b | Generated-world source: `roads.json` → `RouteInput` (field layout confirmed here) | `ol_nav_bake`, `ol_worldgen` reader | NV12a | exact node/edge/kind set from a fixture; postcard bytes stable |
+| NV12c1 | `nav.routes` step + `RouteSource` seam (`ol_nav_bake`) (**done 2026-11-26**: `RouteBake`, `RouteInput`, bake tunables `ai.nav.route.simplify_m`/`door_connect_m`; 6 exact tests, ol_nav_bake 11 pass) | `ol_nav_bake` | NV12a | baked = builder output, shuffled input same bytes, reads/params re-bake, `None` = zero bytes, format prefix |
 | NV12c2 | Morrowind `RouteSource` (`mw_bake`): ai-adapter.md "Route source" rules 1-8; `approach_point` moved to Bevy-free `mw_ai::nav`, MA21 calls it (**done 2026-11-26**: 10 exact tests; real install 8794 nodes / 17712 edges / 1.31 MiB, 220 components; **Balmora → Caldera `Unreachable`**: vanilla has 148 exterior PGRDs, settlements only, so no inter-town roads; open question for NV12d) | `mw_bake`, `mw_ai`, `mw_exterior_bevy` | NV12c1, MA21, NV0d | Balmora → Caldera anchor route is `Graph`; door nodes = `WorldGraph` approaches; component histogram printed |
-| NV12c3 | Inter-town edges for the Morrowind route graph: vanilla exterior PGRDs cover settlements only (NV12c2: 220 components), so components are bridged by Detour walks on the baked humanoid navmesh between the nearest anchor/door nodes of neighbouring components (kind `Path`, measured cost; NV12d's walk machinery); road LTEX under a walk may later mark it `Road` | `mw_bake`, `sf_nav_bake` | NV12c2, NV12d | Balmora → Caldera anchor route is `Graph` (measurement assert); bridged-component histogram printed; worst route time on the joined graph |
-| NV12d | Bake-measured edge costs (Detour walk per edge into `cost_m`, class bit cleared on failure; edge times include link traversal time, ai.md AI0f), `nav.coarse` + `CoarseGraph` deleted | `sf_nav_bake` | NV12b or NV12c | every `cost_m` ≥ `length_m`; failing class cleared on a synthetic wall; clamp count printed |
-| NV12e | `journey`: one A* over route graphs + `WorldGraph` door hops (interiors = straight clique) | `sf_nav` | NV12a | exact 3-space journey; locked door reroutes; ties by id |
-| NV12f | `NavRouteGraphs` resource from `nav.routes` products, `nav.routes` console | `sf_nav_bevy` | NV12a | headless load, counts logged |
+| NV12c3 | Inter-town edges for the Morrowind route graph: vanilla exterior PGRDs cover settlements only (NV12c2: 220 components), so components are bridged by Detour walks on the baked humanoid navmesh between the nearest anchor/door nodes of neighbouring components (kind `Path`, measured cost; NV12d's walk machinery); road LTEX under a walk may later mark it `Road` | `mw_bake`, `ol_nav_bake` | NV12c2, NV12d | Balmora → Caldera anchor route is `Graph` (measurement assert); bridged-component histogram printed; worst route time on the joined graph |
+| NV12d | Bake-measured edge costs (Detour walk per edge into `cost_m`, class bit cleared on failure; edge times include link traversal time, ai.md AI0f), `nav.coarse` + `CoarseGraph` deleted | `ol_nav_bake` | NV12b or NV12c | every `cost_m` ≥ `length_m`; failing class cleared on a synthetic wall; clamp count printed |
+| NV12e | `journey`: one A* over route graphs + `WorldGraph` door hops (interiors = straight clique) | `ol_nav` | NV12a | exact 3-space journey; locked door reroutes; ties by id |
+| NV12f | `NavRouteGraphs` resource from `nav.routes` products, `nav.routes` console | `ol_nav_bevy` | NV12a | headless load, counts logged |
 
 ### Stage 5: a world that changes (with interaction IN1, worldgen)
 
 | ID | Deliverable | Crate | Depends | Verify |
 |---|---|---|---|---|
-| NV10a | Door polys: closed = cost, locked = filtered unless admitted; zero rebuilds | `sf_nav`, `sf_nav_bevy` | MA21 | exact filter cases |
-| NV10b | Dirty-tile runtime rebuild: worker, budget, coalesced, atomic swap at tick boundary; `replace_tile` / `replace_tile_budgeted` is the swap (navmesh-rs 0.2.6 since UP-4 2026-11-30: patch rebased, tile blobs byte-identical to 0.2.2) | `sf_nav_bevy`, `sf_nav_bake` | NV0b | rebuilt tile = offline bake bit for bit; ≤ budget |
-| NV10c | Missing-tile generation with disk cache, off the frame (loading screen or workers ahead of streaming; owner Q1, yes) | `sf_nav_bevy` | NV10b | generated = baked; second load reads cache |
-| NV15 | Destruction feed: `Destroyed` on walkable geometry marks tiles dirty | `sf_interaction_bevy` → `sf_nav_bevy` | NV10b, IN1 | broken barricade opens a path; owner NV-4 |
+| NV10a | Door polys: closed = cost, locked = filtered unless admitted; zero rebuilds | `ol_nav`, `ol_nav_bevy` | MA21 | exact filter cases |
+| NV10b | Dirty-tile runtime rebuild: worker, budget, coalesced, atomic swap at tick boundary; `replace_tile` / `replace_tile_budgeted` is the swap (navmesh-rs 0.2.6 since UP-4 2026-11-30: patch rebased, tile blobs byte-identical to 0.2.2) | `ol_nav_bevy`, `ol_nav_bake` | NV0b | rebuilt tile = offline bake bit for bit; ≤ budget |
+| NV10c | Missing-tile generation with disk cache, off the frame (loading screen or workers ahead of streaming; owner Q1, yes) | `ol_nav_bevy` | NV10b | generated = baked; second load reads cache |
+| NV15 | Destruction feed: `Destroyed` on walkable geometry marks tiles dirty | `ol_interaction_bevy` → `ol_nav_bevy` | NV10b, IN1 | broken barricade opens a path; owner NV-4 |
 | NV16 | Activators and containers are navmesh obstacles (the mover's solid set; IN32d dc64d84b) | `mw_bake` | – | **done 2026-11-26** (`is_solid` = `mw_world::source::MOVER_SOLID`, shared with the physics hook; `RULES_VERSION` 2; 2 tests) |
 
 **Parked:** lane graph for ambient traffic (UE Mass; revisit with ambient flows), tile-border HPA*, `huge` class,

@@ -1,4 +1,4 @@
-// What locks, traps, chests and a raised skill sound like (superfargoth docs/specs/event-sounds.md). `sf.audio.event`, the id is the event:
+// What locks, traps, chests and a raised skill sound like (openlands docs/specs/event-sounds.md). `sf.audio.event`, the id is the event:
 // `cue` on anything, `on: { "<thing>": "<cue>" }` on one of them: `door`, `container`, the id of its record, or for a door its opening sound (so doors of one make sound alike); "none" is silent. Events:
 // locked, opened, lock.opened, lock.failed, lock.tool_broken, lock.impossible, lock.jammed, lock.forced, lock.struck, trap.disarmed,
 // trap.sprung, skill.raised. One more sound is one more line here. Heard while `audio.event.enabled` is on.

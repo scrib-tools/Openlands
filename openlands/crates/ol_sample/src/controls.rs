@@ -3,13 +3,13 @@
 use std::collections::BTreeMap;
 
 use bevy::prelude::*;
-use sf_action::ActionClass;
-use sf_action_bevy::PlayerAction;
-use sf_camera::LookSpeed;
-use sf_camera_bevy::{CameraAction, LookInput};
-use sf_player_bevy::{InteractKeys, ListControl, MoveInputs, Rebind, RebindInteract, add_interact_controls, spawn_camera_controls, spawn_interact_controls, spawn_player_controls};
-use sf_ui::{ActionDef, ActionRef, Keymap};
-use sf_ui_bevy::{HUD_SCOPE, UiKeymap};
+use ol_action::ActionClass;
+use ol_action_bevy::PlayerAction;
+use ol_camera::LookSpeed;
+use ol_camera_bevy::{CameraAction, LookInput};
+use ol_player_bevy::{InteractKeys, ListControl, MoveInputs, Rebind, RebindInteract, add_interact_controls, spawn_camera_controls, spawn_interact_controls, spawn_player_controls};
+use ol_ui::{ActionDef, ActionRef, Keymap};
+use ol_ui_bevy::{HUD_SCOPE, UiKeymap};
 
 use crate::{Feel, Player};
 

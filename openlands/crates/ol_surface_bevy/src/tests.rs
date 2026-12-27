@@ -12,15 +12,15 @@ use bevy_math::{DVec2, IVec2, IVec3, Vec3, Vec4};
 use bevy_mesh::Mesh3d;
 use bevy_mesh::skinning::SkinnedMesh;
 use bevy_transform::components::GlobalTransform;
-use sf_coords::WorldPos;
-use sf_sky_bevy::{GameClock, SkyConfig};
-use sf_surface::view::DebugView;
-use sf_surface::{Channel, Worldspace};
-use sf_weather_bevy::sf_weather::{
+use ol_coords::WorldPos;
+use ol_sky_bevy::{GameClock, SkyConfig};
+use ol_surface::view::DebugView;
+use ol_surface::{Channel, Worldspace};
+use ol_weather_bevy::ol_weather::{
     Climate, ClimateRaster, WeatherBook, WeatherPreset, WeatherState,
 };
-use sf_weather_bevy::{SurfaceDebug, WeatherPlugin, WeatherRecords, WorldSurface, WorldWeatherMap};
-use sf_wind_bevy::WindField;
+use ol_weather_bevy::{SurfaceDebug, WeatherPlugin, WeatherRecords, WorldSurface, WorldWeatherMap};
+use ol_wind_bevy::WindField;
 
 use crate::shelter::{CanopyFrame, ShelterAnchor, ShelterFrame};
 use crate::uniform::*;
@@ -181,9 +181,9 @@ fn book() -> WeatherBook {
 
 /// Overrides `surface.shelter.casters_per_frame`, as a preset or the panel does.
 fn casters_per_frame(app: &mut App, count: i64) {
-    let mut tunables = app.world_mut().resource_mut::<sf_tunables_bevy::Tunables>();
+    let mut tunables = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
     let id = tunables.id(SHELTER_CASTERS_PER_FRAME.name()).expect("registered by the plugin");
-    tunables.set(id, sf_tunables::Value::Int(count)).expect("in range");
+    tunables.set(id, ol_tunables::Value::Int(count)).expect("in range");
 }
 
 /// A headless app (no render app): weather, the surface state over a 256 m raster, the plugin,
@@ -193,10 +193,10 @@ pub(crate) fn app() -> App {
     app.insert_resource(Assets::<Image>::default())
         .insert_resource(GameClock::default())
         .init_resource::<SkyConfig>()
-        .init_resource::<sf_sky_bevy::WeatherState>()
+        .init_resource::<ol_sky_bevy::WeatherState>()
         .insert_resource(WindField::new(
-            sf_wind_bevy::sf_wind::Wind::default(),
-            sf_wind_bevy::sf_wind::WindSettings::default(),
+            ol_wind_bevy::ol_wind::Wind::default(),
+            ol_wind_bevy::ol_wind::WindSettings::default(),
         ))
         .add_plugins(WeatherPlugin {
             book: Arc::new(book()),
@@ -311,7 +311,7 @@ fn headless_plugin_keeps_window_shelter_and_uniform_sane() {
     assert!(full >= 1);
 
     // Rain-soaked land: the window is rewritten, the layer turns on, the shelter map is drawn.
-    sf_weather_bevy::surface_set(app.world_mut(), Channel::Wet, 0.5, "land").unwrap();
+    ol_weather_bevy::surface_set(app.world_mut(), Channel::Wet, 0.5, "land").unwrap();
     app.world_mut().resource_mut::<CellWrites>().0.clear();
     app.update();
     assert_eq!(stats(&app).full_uploads, full + 1);
@@ -366,14 +366,14 @@ fn headless_plugin_keeps_window_shelter_and_uniform_sane() {
     assert!(app.world().resource::<ShelterFrame>().0.is_none(), "steady");
     assert_eq!(
         app.world().resource::<exposure::ExposureFrame>().pass.map(|p| p.mode),
-        Some(sf_surface::view::ExposureMode::Fresh)
+        Some(ol_surface::view::ExposureMode::Fresh)
     );
     let u = uniform(&app);
     assert_eq!(u.shelter, Vec4::new(1.0, 350.0, 0.125, 64.0));
     assert_eq!(u.shelter_clip_from_world, req.clip_from_world);
     assert_eq!(
         u.canopy,
-        Vec4::new(1.0, sf_surface::view::SHELTER_LEAF_PASS, sf_surface::view::SHELTER_DOWN_M, 0.0)
+        Vec4::new(1.0, ol_surface::view::SHELTER_LEAF_PASS, ol_surface::view::SHELTER_DOWN_M, 0.0)
     );
     // The roof sits over the camera's ground in the map, higher.
     let ground = u
@@ -431,7 +431,7 @@ fn headless_plugin_keeps_window_shelter_and_uniform_sane() {
 
     // A/B switches: wet again; `--off shelter` (Low) keeps the flag but draws no map,
     // `--off wet` and `--off surface` clear the flags (the hook stays compiled in).
-    sf_weather_bevy::surface_set(app.world_mut(), Channel::Wet, 0.5, "land").unwrap();
+    ol_weather_bevy::surface_set(app.world_mut(), Channel::Wet, 0.5, "land").unwrap();
     app.update();
     assert_eq!((uniform(&app).flags, uniform(&app).shelter.x), (FLAG_WET, 0.0), "redrawn, not yet taken in");
     app.update();
@@ -616,7 +616,7 @@ fn cover_derives_height_normal_and_uv() {
 #[test]
 fn trails_take_stamps_and_place_the_ring() {
     use bevy_math::Vec2;
-    use sf_surface::trail::{FOOT_HALF_M, RING_SIZE, window_min};
+    use ol_surface::trail::{FOOT_HALF_M, RING_SIZE, window_min};
     let frame = |app: &App| app.world().resource::<TrailFrame>().clone();
     let mut app = app();
     app.world_mut().spawn((Camera::default(), SurfaceWeatherCamera, GlobalTransform::from_translation(Vec3::new(10.0, 0.0, -3.0))));
@@ -662,7 +662,7 @@ fn trails_take_stamps_and_place_the_ring() {
 #[test]
 fn a_press_demand_runs_the_ring_without_a_cover_look() {
     use bevy_math::Vec2;
-    use sf_surface::trail::{FOOT_HALF_M, RING_SIZE, RING_TEXEL_M, TrailPass, window_min};
+    use ol_surface::trail::{FOOT_HALF_M, RING_SIZE, RING_TEXEL_M, TrailPass, window_min};
     let frame = |app: &App| app.world().resource::<TrailFrame>().clone();
     let mut app = app();
     app.world_mut().spawn((Camera::default(), SurfaceWeatherCamera, GlobalTransform::from_translation(Vec3::new(10.0, 0.0, -3.0))));
@@ -734,7 +734,7 @@ fn a_press_demand_runs_the_ring_without_a_cover_look() {
 #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation, clippy::many_single_char_names)]
 fn the_press_reads_on_the_press_only_ring() {
     use bevy_math::{IVec4, Vec2};
-    use sf_surface::trail::{FOOT_HALF_M, RING_SIZE, RING_TEXEL_M, TrailPass};
+    use ol_surface::trail::{FOOT_HALF_M, RING_SIZE, RING_TEXEL_M, TrailPass};
     /// `surface_ring_lookup`: torus UV and edge fade (0: not placed).
     fn lookup(place: Vec4, cells: IVec4, xz: Vec2) -> (Vec2, f32) {
         let n = cells.z as f32;
@@ -824,7 +824,7 @@ fn shelter_redraw_makes_its_casters_visible() {
     let visible = |app: &App, e| app.world().get::<ViewVisibility>(e).unwrap().get();
     app.update();
     assert!(!visible(&app, roof), "dry: no shelter map, nothing marked");
-    sf_weather_bevy::surface_set(app.world_mut(), Channel::Snow, 1.0, "land").unwrap();
+    ol_weather_bevy::surface_set(app.world_mut(), Channel::Snow, 1.0, "land").unwrap();
     app.update();
     let req = app.world().resource::<ShelterFrame>().0.clone().expect("shelter redraw");
     let casters: Vec<_> = req.casters.iter().map(|c| c.1.id()).collect();
@@ -841,15 +841,15 @@ fn shelter_redraw_makes_its_casters_visible() {
 /// SW-5/SW-6 "resets": a floating-origin shift with the camera at the same world point moves
 /// nothing the layer samples in the world: the cell window's world corner and texel, the trail
 /// ring's world corner and texel, no full rewrite, and the origin grid the shader's hash grids
-/// wrap to is the host's (`sf_coords::GRID_CELL`).
+/// wrap to is the host's (`ol_coords::GRID_CELL`).
 #[test]
 fn origin_shift_keeps_the_world_anchored_inputs() {
-    assert_eq!(sf_surface::layer::ORIGIN_GRID_M, sf_coords::GRID_CELL);
+    assert_eq!(ol_surface::layer::ORIGIN_GRID_M, ol_coords::GRID_CELL);
     let mut app = app();
     let cam = app.world_mut().spawn((Camera::default(), SurfaceWeatherCamera, GlobalTransform::from_translation(Vec3::new(10.0, 0.0, -3.0)))).id();
     app.world_mut().resource_mut::<SurfaceUniform>().cover[0] = Vec4::new(0.25, 0.15, 1.0, 1.0);
     app.update();
-    sf_weather_bevy::surface_set(app.world_mut(), Channel::Snow, 1.0, "land").unwrap();
+    ol_weather_bevy::surface_set(app.world_mut(), Channel::Snow, 1.0, "land").unwrap();
     app.update();
     let world_of = |app: &App| {
         let u = uniform(app);
@@ -899,8 +899,8 @@ fn shelter_casters_are_the_finest_levels_for_any_centre() {
     }
     finest.sort_unstable();
     app.update();
-    sf_weather_bevy::surface_set(app.world_mut(), Channel::Snow, 1.0, "land").unwrap();
-    let ids = |req: &sf_sky_bevy::sun_view::SunViewRequest| {
+    ol_weather_bevy::surface_set(app.world_mut(), Channel::Snow, 1.0, "land").unwrap();
+    let ids = |req: &ol_sky_bevy::sun_view::SunViewRequest| {
         let mut v: Vec<_> = req.casters.iter().map(|c| c.1.id()).collect();
         v.sort_unstable();
         v
@@ -969,12 +969,12 @@ fn fixed_lod_distance_views_draw_whole_levels() {
 /// the pack by the centres' world-texel difference (20 m = 160 texels), then easing passes run.
 #[test]
 fn shelter_redraws_carry_the_exposure_pack() {
-    use sf_surface::view::ExposureMode;
+    use ol_surface::view::ExposureMode;
     let mut app = app();
     let cam = app.world_mut().spawn((Camera::default(), SurfaceWeatherCamera, GlobalTransform::from_translation(Vec3::new(-240.0, 5.0, 20.0)))).id();
     let pass = |app: &App| app.world().resource::<exposure::ExposureFrame>().pass.map(|p| p.mode);
     app.update();
-    sf_weather_bevy::surface_set(app.world_mut(), Channel::Snow, 1.0, "land").unwrap();
+    ol_weather_bevy::surface_set(app.world_mut(), Channel::Snow, 1.0, "land").unwrap();
     app.update();
     assert_eq!(pass(&app), None, "requested this frame");
     app.update();
@@ -992,7 +992,7 @@ fn shelter_redraws_carry_the_exposure_pack() {
     app.update();
     assert_eq!(pass(&app), Some(ExposureMode::Ease));
     let outer = Some((0.125, bevy_math::Vec2::new(0.4375, 0.25)));
-    let p = exposure::params(sf_surface::view::ExposurePass { mode: ExposureMode::Carry(IVec2::new(160, -3)), decay: 0.5 }, &sf_surface::view::NEAR_LEVEL, false, exposure::Undersides::Map, outer);
+    let p = exposure::params(ol_surface::view::ExposurePass { mode: ExposureMode::Carry(IVec2::new(160, -3)), decay: 0.5 }, &ol_surface::view::NEAR_LEVEL, false, exposure::Undersides::Map, outer);
     let word = |i: usize| [p[4 * i], p[4 * i + 1], p[4 * i + 2], p[4 * i + 3]];
     assert_eq!(
         (i32::from_le_bytes(word(0)), i32::from_le_bytes(word(1)), i32::from_le_bytes(word(2)), i32::from_le_bytes(word(3))),
@@ -1009,11 +1009,11 @@ fn shelter_redraws_carry_the_exposure_pack() {
 /// zero texels (the camera stayed put in the world).
 #[test]
 fn origin_shift_keeps_the_held_shelter_map() {
-    use sf_surface::view::ExposureMode;
+    use ol_surface::view::ExposureMode;
     let mut app = app();
     let cam = app.world_mut().spawn((Camera::default(), SurfaceWeatherCamera, GlobalTransform::from_translation(Vec3::new(10.0, 0.0, -3.0)))).id();
     app.update();
-    sf_weather_bevy::surface_set(app.world_mut(), Channel::Snow, 1.0, "land").unwrap();
+    ol_weather_bevy::surface_set(app.world_mut(), Channel::Snow, 1.0, "land").unwrap();
     app.update();
     app.update();
     let before = uniform(&app);
@@ -1041,7 +1041,7 @@ fn origin_shift_keeps_the_held_shelter_map() {
 #[test]
 fn far_level_casters_are_fixed_for_any_camera_in_a_step() {
     use bevy_camera::visibility::{RenderLayers, ViewVisibility, VisibilityRange};
-    use sf_surface::view::ShelterLevel;
+    use ol_surface::view::ShelterLevel;
     let far_settings = ShelterFarSettings::default();
     let level = far_settings.level();
     let d = far_settings.lod_distance_m;
@@ -1076,7 +1076,7 @@ fn far_level_casters_are_fixed_for_any_camera_in_a_step() {
         Option<&RenderLayers>,
         Has<ShelterFoliage>,
         Option<&VisibilityRange>,
-        Has<sf_sky_bevy::sun_view::IndexedCasterBatch>,
+        Has<ol_sky_bevy::sun_view::IndexedCasterBatch>,
     )>();
     let ids = |v: Vec<(Entity, bevy_render::sync_world::MainEntity)>| v.into_iter().map(|p| p.1.id()).collect::<Vec<_>>();
     for center in [Vec3::ZERO, Vec3::new(40.0, 3.0, -30.0), Vec3::new(-63.0, 0.0, 10.0)] {
@@ -1086,8 +1086,8 @@ fn far_level_casters_are_fixed_for_any_camera_in_a_step() {
         assert_eq!(ids(leaves), expected, "centre {center}: the 120-400 m levels only");
     }
     // The near level at the same centres keeps the finest ones, and never reaches 300 m.
-    let (view, _) = sf_surface::view::NEAR_LEVEL.view(Vec3::ZERO);
-    let (_, near_leaves) = shelter::split_casters(q.iter(&world), view, shelter::SHELTER_LOD_DISTANCE_M, &RenderLayers::default(), &sf_surface::view::NEAR_LEVEL);
+    let (view, _) = ol_surface::view::NEAR_LEVEL.view(Vec3::ZERO);
+    let (_, near_leaves) = shelter::split_casters(q.iter(&world), view, shelter::SHELTER_LOD_DISTANCE_M, &RenderLayers::default(), &ol_surface::view::NEAR_LEVEL);
     assert_eq!(near_leaves.len(), 2, "the 0-30 m levels of the trees at -10 and 40 m");
     assert_ne!(level, ShelterLevel::far(1024.0, 64.0));
 
@@ -1112,7 +1112,7 @@ fn far_level_casters_are_fixed_for_any_camera_in_a_step() {
     }
     far_expected.sort_unstable();
     app.update();
-    sf_weather_bevy::surface_set(app.world_mut(), Channel::Snow, 1.0, "land").unwrap();
+    ol_weather_bevy::surface_set(app.world_mut(), Channel::Snow, 1.0, "land").unwrap();
     app.update();
     let far_req = app.world().resource::<shelter::FarShelterFrame>().0.clone().expect("far redraw with the first");
     assert_eq!((far_req.subview, far_req.size, far_req.image), (FAR_SHELTER_SUBVIEW, 1024, app.world().resource::<SurfaceGpu>().far_shelter.id()));
@@ -1144,12 +1144,12 @@ fn far_level_casters_are_fixed_for_any_camera_in_a_step() {
 /// near level's 40 m without, none with the shelter off).
 #[test]
 fn far_level_feeds_the_uniform_the_near_pass_and_the_reach() {
-    use sf_surface::view::{ExposureMode, NEAR_LEVEL, outer_uv_map};
+    use ol_surface::view::{ExposureMode, NEAR_LEVEL, outer_uv_map};
     let mut app = app();
     let cam = app.world_mut().spawn((Camera::default(), SurfaceWeatherCamera, GlobalTransform::from_translation(Vec3::new(-240.0, 5.0, 20.0)))).id();
     app.update();
     assert_eq!(*app.world().resource::<ShelterReach>(), ShelterReach(Some(384.0)));
-    sf_weather_bevy::surface_set(app.world_mut(), Channel::Snow, 1.0, "land").unwrap();
+    ol_weather_bevy::surface_set(app.world_mut(), Channel::Snow, 1.0, "land").unwrap();
     app.update();
     let far_req = app.world().resource::<shelter::FarShelterFrame>().0.clone().expect("far redraw");
     assert_eq!(uniform(&app).far_shelter.x, 0.0, "taken in next frame");
@@ -1182,7 +1182,7 @@ fn far_level_feeds_the_uniform_the_near_pass_and_the_reach() {
     assert_eq!(*app.world().resource::<ShelterReach>(), ShelterReach(None));
 }
 
-/// SW-5e raise domain: on every preset's near-field handoff (`sf_lod::FarLevels::default`: 400 m,
+/// SW-5e raise domain: on every preset's near-field handoff (`ol_lod::FarLevels::default`: 400 m,
 /// a 10 % band, times `far.handoff_scale`: 0.5 Extremely low, 0.75 Low, 0.875 Medium, 1 High and
 /// Ultra) the raise fades to exactly 0 no farther than the far level knows shelter (its half
 /// extent less the band and a recentre step) and than casters exist (the handoff less its band),
@@ -1190,8 +1190,8 @@ fn far_level_feeds_the_uniform_the_near_pass_and_the_reach() {
 /// with the shelter off (exposure 1 everywhere) the terrain keeps its own sub-pixel end.
 #[test]
 fn raise_fade_ends_where_shelter_and_casters_are_known() {
-    use sf_terrain::cdlod::{CdlodSettings, RAISE_MAX_LOD};
-    // sf_lod::FarLevels::default (fixture: the handoff into the proxies and its band).
+    use ol_terrain::cdlod::{CdlodSettings, RAISE_MAX_LOD};
+    // ol_lod::FarLevels::default (fixture: the handoff into the proxies and its band).
     const HANDOFF_M: f32 = 400.0;
     const BAND: f32 = 0.1;
     let cdlod = CdlodSettings::default();
@@ -1200,7 +1200,7 @@ fn raise_fade_ends_where_shelter_and_casters_are_known() {
     for bias in [0.5, 0.75, 0.875, 1.0] {
         let casters = HANDOFF_M * bias * (1.0 - BAND);
         let known = ShelterReach::of(&surface, &far).0;
-        let reach = sf_surface::view::raise_reach_m(known, casters);
+        let reach = ol_surface::view::raise_reach_m(known, casters);
         let (start, end) = cdlod.raise_fade_range(reach);
         assert!(end <= far.half_m.min(casters), "bias {bias}: {end}");
         assert!(end <= far.level().known_m(), "bias {bias}: {end}");
@@ -1209,9 +1209,9 @@ fn raise_fade_ends_where_shelter_and_casters_are_known() {
         assert_eq!(cdlod.raise_fade_within(start, reach), 1.0);
     }
     let near_only = ShelterReach::of(&surface, &ShelterFarSettings { on: false, ..far }).0;
-    assert_eq!(cdlod.raise_fade_range(sf_surface::view::raise_reach_m(near_only, 360.0)).1, 40.0);
+    assert_eq!(cdlod.raise_fade_range(ol_surface::view::raise_reach_m(near_only, 360.0)).1, 40.0);
     let off = ShelterReach::of(&SurfaceSettings { shelter: false, ..surface }, &far).0;
-    assert_eq!(cdlod.raise_fade_range(sf_surface::view::raise_reach_m(off, 360.0)), cdlod.raise_fade_range(f32::INFINITY));
+    assert_eq!(cdlod.raise_fade_range(ol_surface::view::raise_reach_m(off, 360.0)), cdlod.raise_fade_range(f32::INFINITY));
 }
 
 /// BG-276: the static scene's batches (`GpuBatchedMesh3d`, no `Mesh3d`) cast into the shelter maps,
@@ -1220,7 +1220,7 @@ fn raise_fade_ends_where_shelter_and_casters_are_known() {
 #[test]
 fn static_scene_batches_shelter_and_redraw_on_a_cell_change() {
     use bevy_pbr::gpu_instance_batch::GpuBatchedMesh3d;
-    use sf_sky_bevy::sun_view::{IndexedCasterBatch, StaticCastersChanged};
+    use ol_sky_bevy::sun_view::{IndexedCasterBatch, StaticCastersChanged};
     let mut app = app();
     let eye = Vec3::new(-240.0, 5.0, 20.0);
     app.world_mut().spawn((Camera::default(), SurfaceWeatherCamera, GlobalTransform::from_translation(eye)));
@@ -1230,9 +1230,9 @@ fn static_scene_batches_shelter_and_redraw_on_a_cell_change() {
     let leaves = app.world_mut().spawn((batch(), IndexedCasterBatch, ShelterFoliage)).id();
     app.world_mut().spawn(batch());
     app.update();
-    sf_weather_bevy::surface_set(app.world_mut(), Channel::Wet, 0.5, "land").unwrap();
+    ol_weather_bevy::surface_set(app.world_mut(), Channel::Wet, 0.5, "land").unwrap();
     app.update();
-    let ids = |r: &Option<sf_sky_bevy::sun_view::SunViewRequest>| r.as_ref().expect("a redraw").casters.iter().map(|c| c.1.id()).collect::<Vec<_>>();
+    let ids = |r: &Option<ol_sky_bevy::sun_view::SunViewRequest>| r.as_ref().expect("a redraw").casters.iter().map(|c| c.1.id()).collect::<Vec<_>>();
     assert_eq!(ids(&app.world().resource::<ShelterFrame>().0), vec![roofs]);
     assert_eq!(ids(&app.world().resource::<CanopyFrame>().0), vec![leaves]);
     assert_eq!(ids(&app.world().resource::<shelter::FarShelterFrame>().0), vec![roofs]);
@@ -1257,7 +1257,7 @@ fn static_scene_batches_shelter_and_redraw_on_a_cell_change() {
 /// after the last part; an origin shift starts it again from the first part.
 #[test]
 fn a_redraw_in_parts_takes_one_view_a_frame_and_the_same_casters() {
-    use sf_sky_bevy::sun_view::{Capture, SunViewReport};
+    use ol_sky_bevy::sun_view::{Capture, SunViewReport};
     let mut app = app();
     casters_per_frame(&mut app, 4);
     // The test answers for the renderer.
@@ -1274,7 +1274,7 @@ fn a_redraw_in_parts_takes_one_view_a_frame_and_the_same_casters() {
         .collect();
     want.sort_unstable();
     app.update();
-    sf_weather_bevy::surface_set(app.world_mut(), Channel::Wet, 0.5, "land").unwrap();
+    ol_weather_bevy::surface_set(app.world_mut(), Channel::Wet, 0.5, "land").unwrap();
     // This frame's views: the near solid map's part, and how many views there are.
     let views = |app: &App| {
         let w = app.world();
@@ -1327,7 +1327,7 @@ fn an_arrival_redraws_only_the_maps_it_casts_into() {
     let eye = Vec3::new(-240.0, 5.0, 20.0);
     app.world_mut().spawn((Camera::default(), SurfaceWeatherCamera, GlobalTransform::from_translation(eye)));
     app.update();
-    sf_weather_bevy::surface_set(app.world_mut(), Channel::Wet, 0.5, "land").unwrap();
+    ol_weather_bevy::surface_set(app.world_mut(), Channel::Wet, 0.5, "land").unwrap();
     let bounds = Aabb { center: Vec3::ZERO.into(), half_extents: Vec3::ONE.into() };
     let run = |app: &mut App, x: f32, range: Option<VisibilityRange>| {
         for _ in 0..130 {

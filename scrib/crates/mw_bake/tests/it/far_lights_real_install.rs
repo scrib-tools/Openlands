@@ -6,8 +6,8 @@ use std::collections::BTreeMap;
 
 use mw_bake::far::MwFarSource;
 use mw_install::MorrowindInstall;
-use sf_records::RecordId;
-use sf_vfs::Vfs;
+use ol_records::RecordId;
+use ol_vfs::Vfs;
 use tes3::esp::{Cell, CellFlags, Light};
 
 #[test]

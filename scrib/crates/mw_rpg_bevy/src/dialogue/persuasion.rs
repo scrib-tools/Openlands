@@ -23,12 +23,12 @@ use mw_rpg::{
     MwSheets, PersuasionInput, PersuasionKind, PersuasionOutcome, Target, persuasion_ai_ops, persuasion_change,
     persuasion_input, persuasion_odds, persuasion_roll, speechcraft_use,
 };
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{ActorKey, Attrs, PlayerId, RpgCommand, SessionState};
-use sf_rpg_ui::{ActionId, ActionOption, DialogueAction, DialogueRequest, DialogueView, Standing, fill};
-use sf_stats_bevy::StatCommand;
-use sf_stats_bevy::sf_stats::{CauseKind, StatOwner};
-use sf_tunables_bevy::sf_tunables::{Def, Lifetime, Net, Scope, Source, def};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{ActorKey, Attrs, PlayerId, RpgCommand, SessionState};
+use ol_rpg_ui::{ActionId, ActionOption, DialogueAction, DialogueRequest, DialogueView, Standing, fill};
+use ol_stats_bevy::StatCommand;
+use ol_stats_bevy::ol_stats::{CauseKind, StatOwner};
+use ol_tunables_bevy::ol_tunables::{Def, Lifetime, Net, Scope, Source, def};
 use tes3::esp::{GameSetting, GameSettingValue};
 
 use super::{Rpg, Talk, id, player_key};
@@ -316,7 +316,7 @@ mod tests {
         derived_disposition_unclamped, disposition_input, session_perm_change,
     };
     use mw_stats::{MwGmst, MwTable};
-    use sf_stats_bevy::sf_stats::{Inputs, Sheet};
+    use ol_stats_bevy::ol_stats::{Inputs, Sheet};
     use tes3::esp::Npc;
 
     use super::super::{ContentDisposition, DerivedDisposition, DispositionCtx, DispositionModel, View};
@@ -484,7 +484,7 @@ mod tests {
             eprintln!("no Morrowind install detected; skipping");
             return None;
         };
-        let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).unwrap().vfs;
+        let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).unwrap().vfs;
         let content = mw_records::load(&vfs, &install.game_files()).unwrap();
         let db = Arc::new(content.db);
         let sheets = test_sheets(&db);

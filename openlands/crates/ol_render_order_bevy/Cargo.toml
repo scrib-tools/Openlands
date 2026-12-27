@@ -1,5 +1,5 @@
 [package]
-name = "sf_render_order_bevy"
+name = "ol_render_order_bevy"
 description = "Transparent draw-order policy for Bevy: refractive surfaces first, sorted translucents, camera-local overlays (precipitation, particles) last (water.md \"Render order\")"
 version.workspace = true
 edition.workspace = true

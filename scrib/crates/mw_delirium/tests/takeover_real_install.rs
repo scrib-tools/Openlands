@@ -23,10 +23,10 @@ use mw_bake::sources::AnimSources;
 use mw_graphs::names::GET_UPS;
 use mw_graphs::{HUMANOID_SETS, Template};
 use mw_install::MorrowindInstall;
-use sf_anim::steps::{ANIM_RETARGET, anim_subject, retarget_subject};
-use sf_bake::{Baker, ProductKey, Store};
-use sf_anim::Skeleton;
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim::steps::{ANIM_RETARGET, anim_subject, retarget_subject};
+use ol_bake::{Baker, ProductKey, Store};
+use ol_anim::Skeleton;
+use ol_vfs::{Vfs, VfsPath};
 
 struct Fixture {
     skeleton: Skeleton,
@@ -355,25 +355,25 @@ fn ramp_takeover_floor_at_the_ground_root_takes_the_height() {
 
 /// The get-up clip's first frame, local pose: `Knockout@tail` (the `Knockout` group at its `Loop Stop`), cooked in
 /// place like the graph's (no root-motion extraction, anchored on the last frame: `mw_anim::root_motion_rules`).
-fn get_up_pose(f: &Fixture) -> (Vec<sf_anim::Trs>, f32, sf_anim::Clip, f32) {
+fn get_up_pose(f: &Fixture) -> (Vec<ol_anim::Trs>, f32, ol_anim::Clip, f32) {
     let (install, _) = MorrowindInstall::detect(None).unwrap();
     let vfs: Vfs = mw_vfs::mount_install(&install, Vfs::builder()).unwrap().vfs;
     let anim = mw_anim::Animation::from_kf(&vfs.read(&VfsPath::new("meshes/xbase_anim.kf").unwrap()).unwrap()).unwrap();
     let group = anim.groups().into_iter().find(|g| g.name.eq_ignore_ascii_case("Knockout")).expect("Knockout");
     let (_, tail) = group.loop_range.expect("Knockout loops");
-    let rules = sf_anim::ClipRules {
-        looping: sf_anim::Looping::Once,
-        root_motion: sf_anim::RootMotionRules { extract: false, anchor_end: true, ..Default::default() },
+    let rules = ol_anim::ClipRules {
+        looping: ol_anim::Looping::Once,
+        root_motion: ol_anim::RootMotionRules { extract: false, anchor_end: true, ..Default::default() },
         ..Default::default()
     };
-    let clip = sf_anim::cook_clip(&f.skeleton, &anim.source_clip(&group), &rules, &sf_anim::CookSettings::default()).unwrap();
-    let mut local = sf_anim::LocalPose::rest(&f.skeleton);
+    let clip = ol_anim::cook_clip(&f.skeleton, &anim.source_clip(&group), &rules, &ol_anim::CookSettings::default()).unwrap();
+    let mut local = ol_anim::LocalPose::rest(&f.skeleton);
     clip.sample(tail, &mut local, None);
     (local.to_vec(), clip.duration - tail, clip, tail)
 }
 
 /// A pack get-up: slot, first frame, duration s, clip.
-type PackGetUp = (&'static str, Vec<sf_anim::Trs>, f32, sf_anim::Clip);
+type PackGetUp = (&'static str, Vec<ol_anim::Trs>, f32, ol_anim::Clip);
 
 /// The packs' get-ups on `base_anim` (the sources manifest's `getup.*` slots, retargeted by the animation bake as the
 /// game's graph gets them): (slot, first frame, duration s, clip); slots the manifest does not list are skipped.
@@ -422,8 +422,8 @@ fn pack_get_ups(f: &Fixture) -> Option<Vec<PackGetUp>> {
         .map(|(slot, file, reference)| {
             let key = ProductKey::new(ANIM_RETARGET, retarget_subject(set.skeleton, &anim_subject(&file, &file, &reference)));
             let digest = baker.product(&key).unwrap_or_else(|e| panic!("{key}: {e}"));
-            let clip = sf_anim::Clip::from_bytes(&baker.store().get(&digest).unwrap()).unwrap();
-            let mut local = sf_anim::LocalPose::rest(&f.skeleton);
+            let clip = ol_anim::Clip::from_bytes(&baker.store().get(&digest).unwrap()).unwrap();
+            let mut local = ol_anim::LocalPose::rest(&f.skeleton);
             clip.sample(0.0, &mut local, None);
             (slot, local.to_vec(), clip.duration, clip)
         })
@@ -458,11 +458,11 @@ fn rules_before() -> Rules {
 }
 
 /// The pelvis (Delirium's pelvis part joint) of `clip` at `t`, model space, m.
-fn pelvis_at(f: &Fixture, clip: &sf_anim::Clip, t: f32) -> Vec3 {
-    let mut local = sf_anim::LocalPose::rest(&f.skeleton);
+fn pelvis_at(f: &Fixture, clip: &ol_anim::Clip, t: f32) -> Vec3 {
+    let mut local = ol_anim::LocalPose::rest(&f.skeleton);
     clip.sample(t, &mut local, None);
-    let mut model = sf_anim::ModelPose::new(f.skeleton.len());
-    sf_anim::local_to_model(&f.skeleton, &local, &mut model, &Affine3A::IDENTITY);
+    let mut model = ol_anim::ModelPose::new(f.skeleton.len());
+    ol_anim::local_to_model(&f.skeleton, &local, &mut model, &Affine3A::IDENTITY);
     Vec3::from(model.mats[f.body.table.parts[0].joint].translation)
 }
 
@@ -471,7 +471,7 @@ fn pelvis_at(f: &Fixture, clip: &sf_anim::Clip, t: f32) -> Vec3 {
 /// 90% of its final height): how long the clip runs on, the pelvis' horizontal travel and peak speed then (steps after
 /// standing read as walking); how far it ends off the frame (the idle's pop or slide) and the root's drift over the
 /// clip: (up s before the end, travel m, peak m/s, off m, root m).
-fn after_get_up(f: &Fixture, clip: &sf_anim::Clip, start: f32) -> [f32; 5] {
+fn after_get_up(f: &Fixture, clip: &ol_anim::Clip, start: f32) -> [f32; 5] {
     const RATE: f32 = 30.0;
     let end = clip.duration;
     let n = ((end - start) * RATE).ceil().max(1.0) as u32;
@@ -816,14 +816,14 @@ fn hit_reactions_vs_impulse() {
 
 /// Morrowind's own `group` (`meshes/xbase_anim.kf`) at `at` of its length, as local bone transforms (no root motion
 /// taken out).
-fn group_pose(f: &Fixture, group: &str, at: f32) -> Vec<sf_anim::Trs> {
+fn group_pose(f: &Fixture, group: &str, at: f32) -> Vec<ol_anim::Trs> {
     let (install, _) = MorrowindInstall::detect(None).unwrap();
     let vfs: Vfs = mw_vfs::mount_install(&install, Vfs::builder()).unwrap().vfs;
     let anim = mw_anim::Animation::from_kf(&vfs.read(&VfsPath::new("meshes/xbase_anim.kf").unwrap()).unwrap()).unwrap();
     let g = anim.groups().into_iter().find(|g| g.name.eq_ignore_ascii_case(group)).unwrap_or_else(|| panic!("{group}"));
-    let rules = sf_anim::ClipRules { root_motion: sf_anim::RootMotionRules { extract: false, ..Default::default() }, ..Default::default() };
-    let clip = sf_anim::cook_clip(&f.skeleton, &anim.source_clip(&g), &rules, &sf_anim::CookSettings::default()).unwrap();
-    let mut local = sf_anim::LocalPose::rest(&f.skeleton);
+    let rules = ol_anim::ClipRules { root_motion: ol_anim::RootMotionRules { extract: false, ..Default::default() }, ..Default::default() };
+    let clip = ol_anim::cook_clip(&f.skeleton, &anim.source_clip(&g), &rules, &ol_anim::CookSettings::default()).unwrap();
+    let mut local = ol_anim::LocalPose::rest(&f.skeleton);
     clip.sample(clip.duration * at, &mut local, None);
     local.to_vec()
 }

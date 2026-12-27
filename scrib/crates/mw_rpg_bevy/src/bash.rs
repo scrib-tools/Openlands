@@ -1,5 +1,5 @@
 //! The game's bash inputs (`IN37c3`; interaction-adapter.md "Bashing (IN37c)"): the shell
-//! (`sf_interaction_bevy` `bash.rs`) queues and lands blows; this module fills its two host inputs.
+//! (`ol_interaction_bevy` `bash.rs`) queues and lands blows; this module fills its two host inputs.
 //!
 //! - **Rules** ([`BashSettings`] -> `InteractionBashRules`): every `mw.rules.interaction.bash*`
 //!   tunable bound live, turned into the shell's rules by `mw_interaction::bash_rules` with GMST
@@ -32,14 +32,14 @@ use mw_interaction::{BashParams, BreakClasses, BlowFacts, HeldWeapon, RecordClas
 use mw_rpg::{MwSlot, item_health};
 use mw_scripts_bevy::ActivePlacements;
 use mw_stats::{MwGmst, attr};
-use sf_character::Readiness;
-use sf_character_bevy::CharacterReadiness;
-use sf_interaction_bevy::sf_interaction::{self, Blow, UserKey};
-use sf_interaction_bevy::{BashBlows, BashSystems, Bashed, InteractionBashRules};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{ActorKey, CharacterRpg, Holder, RpgCommand};
-use sf_stats_bevy::sf_stats::{Cause, CauseKind, StatOp};
-use sf_stats_bevy::{PendingStatEvents, StatRules, StatTick, Stats};
+use ol_character::Readiness;
+use ol_character_bevy::CharacterReadiness;
+use ol_interaction_bevy::ol_interaction::{self, Blow, UserKey};
+use ol_interaction_bevy::{BashBlows, BashSystems, Bashed, InteractionBashRules};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{ActorKey, CharacterRpg, Holder, RpgCommand};
+use ol_stats_bevy::ol_stats::{Cause, CauseKind, StatOp};
+use ol_stats_bevy::{PendingStatEvents, StatRules, StatTick, Stats};
 use tes3::esp::{Alchemy, Container, MiscItem, Weapon};
 
 use crate::dialogue::{Rpg, WorldSheets};
@@ -54,7 +54,7 @@ pub const PLAYER_USER: UserKey = UserKey::Player(HOST_KEY);
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
 pub struct BashSettings(pub BashParams);
 
-type FloatDef = sf_tunables_bevy::Def<f32>;
+type FloatDef = ol_tunables_bevy::Def<f32>;
 /// The [`BashParams`] field a float tunable sets.
 type FieldOf = fn(&mut BashParams) -> &mut f32;
 
@@ -71,7 +71,7 @@ pub fn add(app: &mut App) {
 /// Binds every `mw.rules.interaction.bash*` tunable to [`BashSettings`].
 fn bind_settings(app: &mut App) {
     use mw_interaction::tunables as t;
-    use sf_tunables_bevy::TunablesAppExt;
+    use ol_tunables_bevy::TunablesAppExt;
     app.init_resource::<BashSettings>();
     let _ = app.add_tunable(&t::BASH).bind_resource(|s: &mut BashSettings, v| s.0.enabled = v);
     let floats: [(&FloatDef, FieldOf); 9] = [
@@ -198,7 +198,7 @@ fn apply_bashed(world: &mut World, reader: &mut SystemState<MessageReader<'stati
 }
 
 /// The host player's health loss for blow `b`: `self_damage`, down to 0, which is a death like any other. Returns it.
-fn hurt_player(world: &mut World, b: &sf_interaction::Bashed) -> f32 {
+fn hurt_player(world: &mut World, b: &ol_interaction::Bashed) -> f32 {
     let want = b.result.self_damage;
     if !want.is_finite() || want <= 0.0 {
         return 0.0;
@@ -254,7 +254,7 @@ fn is_fragile(db: &RecordDb, classes: &BreakClasses, item: &RecordId) -> bool {
 
 /// The fragile pieces blow `b` breaks in its container's store (seeded first when a live `CONT`
 /// was never opened; a door, or a placement with no store and no live record, has none).
-fn break_contents(world: &mut World, b: &sf_interaction::Bashed) -> Vec<(RecordId, u32)> {
+fn break_contents(world: &mut World, b: &ol_interaction::Bashed) -> Vec<(RecordId, u32)> {
     let risk = b.result.contents_risk;
     if !risk.is_finite() || risk <= 0.0 {
         return Vec::new();
@@ -287,7 +287,7 @@ fn break_contents(world: &mut World, b: &sf_interaction::Bashed) -> Vec<(RecordI
 /// The pieces of each fragile stack of `stacks` that break at `risk` (store order; stacks that
 /// lose none are left out): `count - kept_count(count, risk, spill_draw(seed, index, 0))`.
 #[must_use]
-pub fn fragile_losses(db: &RecordDb, stacks: &[sf_rpg::ItemStack], risk: f32, seed: u64) -> Vec<(RecordId, u32)> {
+pub fn fragile_losses(db: &RecordDb, stacks: &[ol_rpg::ItemStack], risk: f32, seed: u64) -> Vec<(RecordId, u32)> {
     let (classes, _) = BreakClasses::from_db(db);
     (0u64..)
         .zip(stacks)

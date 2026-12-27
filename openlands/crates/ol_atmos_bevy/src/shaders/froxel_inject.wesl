@@ -56,7 +56,7 @@ fn froxel_shadow_maps() -> SunShadowMaps {
 }
 
 // A froxel's fixed offset, 0..1 per axis: pcg3d (Jarzynski and Olano 2020).
-// CPU twin: `sf_atmos::froxel::froxel_hash` (keep in step).
+// CPU twin: `ol_atmos::froxel::froxel_hash` (keep in step).
 fn froxel_hash(cell: vec3<u32>) -> vec3<f32> {
     var v = cell * 1664525u + 1013904223u;
     v.x += v.y * v.z;
@@ -75,7 +75,7 @@ const FLAG_PER_FROXEL: u32 = 1u;
 // Clip the history to this frame's 3×3 neighbourhood (FOG-CLAMP, `FroxelSettings::clamp`).
 const FLAG_CLAMP: u32 = 2u;
 
-// Threads per workgroup along x and y: `sf_atmos::froxel::INJECT_GROUP` (keep
+// Threads per workgroup along x and y: `ol_atmos::froxel::INJECT_GROUP` (keep
 // in step). Each group samples a GROUP² block of one slice into `current` and
 // writes its inner TILE², so every written froxel has its 3×3 at hand.
 const GROUP: u32 = 16u;
@@ -83,7 +83,7 @@ const TILE: u32 = GROUP - 2u;
 var<workgroup> current: array<vec4<f32>, 256>;
 
 // Clips `prev` to the box `lo..hi` along the line to its centre (Karis 2014).
-// CPU twin: `sf_atmos::froxel::clip_history` (keep in step).
+// CPU twin: `ol_atmos::froxel::clip_history` (keep in step).
 fn clip_history(prev: vec4<f32>, lo: vec4<f32>, hi: vec4<f32>) -> vec4<f32> {
     let c = 0.5 * (hi + lo);
     let a = abs(prev - c) / (0.5 * (hi - lo) + 1e-7);
@@ -95,7 +95,7 @@ fn clip_history(prev: vec4<f32>, lo: vec4<f32>, hi: vec4<f32>) -> vec4<f32> {
 fn inject(@builtin(workgroup_id) group: vec3<u32>, @builtin(local_invocation_id) local: vec3<u32>) {
     let size = vec3<u32>(fx.size);
     // This thread's froxel: the tile plus a one-froxel apron, clamped into the
-    // grid (edge froxels repeat). CPU twin: `sf_atmos::froxel::inject_cell`.
+    // grid (edge froxels repeat). CPU twin: `ol_atmos::froxel::inject_cell`.
     let raw = vec2<i32>(group.xy * TILE + local.xy) - 1;
     let id = vec3(vec2<u32>(clamp(raw, vec2(0), vec2<i32>(size.xy) - 1)), group.z);
     var value = sample_froxel(id);

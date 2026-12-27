@@ -3,10 +3,10 @@
 use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
-use sf_action::{ActionClass, CharacterId, TagId};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionSystems};
-use sf_camera_bevy::PlayerCamera;
-use sf_combat::{Dealt, FlinchTuning, GuardResult, Pool, Side, Tier};
+use ol_action::{ActionClass, CharacterId, TagId};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionSystems};
+use ol_camera_bevy::PlayerCamera;
+use ol_combat::{Dealt, FlinchTuning, GuardResult, Pool, Side, Tier};
 
 use crate::tests::{app, spawn};
 use crate::{CombatSystems, Combatant, FlinchFeel, Flinching, HitLanded};
@@ -77,7 +77,7 @@ fn a_guarded_hit_does_not_flinch_and_a_flinch_ends() {
     let (mut app, [attacker, defender]) = duel(true, false);
     let mut blow = |guard, frames| {
         app.world_mut().write_message(HitLanded {
-            attacker, defender, guard, hit: 0, point: sf_coords::WorldPos::ORIGIN, kind: TagId::of("zorp"), tier: Tier::Additive, side: Side::Left, feel: TagId::of("zorp"),
+            attacker, defender, guard, hit: 0, point: ol_coords::WorldPos::ORIGIN, kind: TagId::of("zorp"), tier: Tier::Additive, side: Side::Left, feel: TagId::of("zorp"),
             credit: None, damage: Dealt::default(), buildup: Dealt::default(), push: 0.0, note: None, token: None, raw: 0.0, absorbed: 0.0,
         });
         (0..frames).for_each(|_| app.update());

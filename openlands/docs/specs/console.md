@@ -1,27 +1,27 @@
 # Dev console
 
 Status: core (2026-10-22); front end, set-by priority, click-select and inspector built 2026-10-23
-("As built"); registering the app's switches is a bevyrrowind slice (ROADMAP 1.13)
-Crates: `sf_console` (Bevy-free: registry, variables, binding, completion, history, log, input line),
-`sf_console_bevy` (thin: resource, messages, run conditions, `App` extension; `overlay` feature:
+("As built"); registering the app's switches is a scrib slice (ROADMAP 1.13)
+Crates: `ol_console` (Bevy-free: registry, variables, binding, completion, history, log, input line),
+`ol_console_bevy` (thin: resource, messages, run conditions, `App` extension; `overlay` feature:
 the bevy_ui front end, click-select, inspector)
 
 <!-- agent-summary -->
 > **Agent summary (2026-10-26).** Status: core, bevy_ui overlay, click-select/inspector and MWScript fallback built; ROADMAP 1.13 [~]; CO-1 partial (COC interiors only, no paste, suggestion keys). `set x to y` built 2026-12-24. Left: exterior `coc`, other `--off` switches as variables. Not built: saved variables/config file, Luau command, cheat policy ("Open questions").
-> Crates: `sf_console` (Bevy-free: registry, vars, `Prompt`, history), `sf_console_bevy` (`overlay` feature). Decisions: one namespace, names lowercase ("Design"); `SetBy` priority, a lower source cannot override ("As built"); own `Prompt`, not Bevy `TextInput`, so paste/IME is gap P3; unclaimed lines go to a fallback (MWScript).
+> Crates: `ol_console` (Bevy-free: registry, vars, `Prompt`, history), `ol_console_bevy` (`overlay` feature). Decisions: one namespace, names lowercase ("Design"); `SetBy` priority, a lower source cannot override ("As built"); own `Prompt`, not Bevy `TextInput`, so paste/IME is gap P3; unclaimed lines go to a fallback (MWScript).
 > Read next: "As built" first (newest); "Design" to register a variable or command; "Open questions" for policy.
 <!-- /agent-summary -->
 
 ## Goal
 
 One place to flip any engine switch live, and to run debug commands, without a rebuild or a
-restart. First user: every `--off` switch of the Bevyrrowind app becomes a console variable
+restart. First user: every `--off` switch of the Scrib app becomes a console variable
 (`render.shadows off`), so A/B checks happen in one session: SSAO, contact shadows, lamp filter,
 fog history/jitter/froxels and the rest (owner 2026-10-21; owner checks SH-16 and SH-19 wait on it). Later users: the in-game overlay
-(`sf_devui`), Luau snippets, config files, the command line, test scripts.
+(`ol_devui`), Luau snippets, config files, the command line, test scripts.
 
 Non-goals here: saving variables, and cheat or network policy (below). The front end only draws the
-`Log`, edits a `Prompt` and calls `complete`/`History`: another one (egui in `sf_devui`) can reuse all of it.
+`Log`, edits a `Prompt` and calls `complete`/`History`: another one (egui in `ol_devui`) can reuse all of it.
 
 ## Reuse check (CONTRIBUTING.md "How we decide what to build" 2)
 
@@ -40,7 +40,7 @@ Non-goals here: saving variables, and cheat or network policy (below). The front
 3. **Projects**: Mudcrab's console (MIT, `docs/research/animation/10-mudcrab-borrow.md` item 9)
    has the right shape: a native registry filled by each plugin through an `App` extension,
    case-insensitive names, completion, "did you mean", and parsing as pure functions tested
-   without UI. We keep that shape and add typed variables. `sf_script` has
+   without UI. We keep that shape and add typed variables. `ol_script` has
    `ScriptContext::eval` (`=console:<id>` chunks), which becomes one command source (`lua <code>`).
 
 So we write our own core (about 1,600 lines, plus tests), and Bevy only in the thin plugin.
@@ -121,14 +121,14 @@ client once a policy exists (open question 3).
 | Priority of who set a value ("set by") | UE `ECVF_SetBy*` (… < ini < command line < code < console) | **match**: default < config < command line < code < console |
 | Click-select an object, commands on the selection | Morrowind/Bethesda console (`prid`, `getpos`, `setpos`, `disable`) | **match** |
 | Selection highlight | CS/CK selection box; UE editor outline | **partial**: gizmo box, no silhouette (As built) |
-| Entity inspector | UE `displayall`/Details, `bevy-inspector-egui` | **match** read-only; editing is `sf_devui`'s |
+| Entity inspector | UE `displayall`/Details, `bevy-inspector-egui` | **match** read-only; editing is `ol_devui`'s |
 | Flags: cheat, saved to config, replicated, read-only | Source `FCVAR_CHEAT`/`ARCHIVE`/`REPLICATED`, UE `ECVF_Cheat`/`ReadOnly` | **gap (P2)**: open questions 2-3 |
 | Run a file of lines, command-line `+set` | Quake `exec`, `+set`; UE `ConsoleVariables.ini`, `-ExecCmds` | **gap (P2)**: the core has `exec(line)`; files and argv parsing are app wiring |
 | Saved history | UE (saved per project), shells | **partial**: `entries`/`load`; the app writes the file |
 
 ## Open questions
 
-1. ~~Front end~~: a bevy_ui overlay (2026-10-23, As built); `sf_devui` (egui) can add a second one.
+1. ~~Front end~~: a bevy_ui overlay (2026-10-23, As built); `ol_devui` (egui) can add a second one.
 2. Saved variables (`archive` flag) and a config file read at start.
 3. Cheat and co-op policy: which commands a client may run, and whether gameplay-changing
    commands need a `cheat` flag.
@@ -145,12 +145,12 @@ cursor), driven by key-agnostic `Edit`s, so editing is tested without Bevy.
 
 **Fallback (2026-10-25).** `Console::set_fallback(label, |Unclaimed { ctx, text, vars, log }| ..)` runs a
 command whose first word no command or variable claims (registered names always win; errors log as
-`label: message`); `set_fallback_completion(|first_word| ..)` adds first-word completions. Bevyrrowind
+`label: message`); `set_fallback_completion(|first_word| ..)` adds first-word completions. Scrib
 runs MWScript through it, as Bethesda consoles run script lines (`player->AddItem gold_001 5`).
 
 **Plugin.** `ConsoleSubmit::from(source, line)`; `app.set_console_var(id, value, source)`;
 `console_var_changed(id)` (true on first run, so the starting value applies once) and
-`console_closed` run conditions; `ConsoleOpen` resource. bevyrrowind's `--off` switches:
+`console_closed` run conditions; `ConsoleOpen` resource. scrib's `--off` switches:
 
 ```rust
 let ssao = app.add_console_var(VarSpec::bool("render.ssao", true).help("Screen-space AO"));
@@ -164,7 +164,7 @@ takes Up/Down for caret moves (history needs them), and needs focus dispatch, a1
 can't run in the headless tests. It has IME, clipboard, selection and a blinking caret: **gap (P3)**,
 use it as the view over `Prompt` when someone needs paste or IME in the console.
 
-**Overlay** (`overlay` feature, `ConsoleOverlayPlugin`; bevy_ui only, no `sf_ui_css`): `ConsoleKeys`
+**Overlay** (`overlay` feature, `ConsoleOverlayPlugin`; bevy_ui only, no `ol_ui_css`): `ConsoleKeys`
 (Backquote, F1; physical keys), `ConsoleStyle` (font, height, colors). Enter, Tab (+ popup of
 candidates), Up/Down, Ctrl+arrows/Backspace/W/L, PageUp/PageDown and wheel, Escape clears then
 closes. Input runs in `PreUpdate` `ConsoleInputSystems` (after `InputSystems`, before
@@ -196,7 +196,7 @@ root, miss). `examples/console_overlay.rs --autotest` renders under Xvfb + lavap
 scripted session (screenshot checked by eye, 2026-10-23). Limits: one window; no caret blink, IME
 or mouse selection (P3 above); `find`/`prid` match `Name` only (record ids come with the game's hook).
 
-**No-clip (2026-10-25, `sf_action_bevy::NoClip`):** a body with it steps in `MoverMode::Fly` against a never-hitting probe,
+**No-clip (2026-10-25, `ol_action_bevy::NoClip`):** a body with it steps in `MoverMode::Fly` against a never-hitting probe,
 climbing along the host-fed `look`; the game wires it to `TCL` / `ToggleCollision` and `COC` / `CenterOnCell` (door travel).
 
 **Popup keys and paste (2026-10-26, slice 3).** `Prompt::popup` owns when the popup shows (after a text edit; history
@@ -205,7 +205,7 @@ accepts it as Tab does a single match, `Edit::Cancel` (Escape) closes the popup 
 become `; ` (a pasted block runs line by line after one Enter; nothing runs on paste). Overlay: Ctrl+V, Shift+Insert from
 Bevy's `bevy_clipboard::Clipboard` (feature `system_clipboard`, arboard: the OS clipboard); no resource, no paste.
 
-**Feature switches (2026-11-23, FS-2a).** `sf_console_bevy/src/features.rs`, registered by `ConsolePlugin`: `toggle <name>`
+**Feature switches (2026-11-23, FS-2a).** `ol_console_bevy/src/features.rs`, registered by `ConsolePlugin`: `toggle <name>`
 replaces the built-in bool `toggle` (`Console::replace_command`; a plain bool variable still flips) and flips a feature
 switch at `SetBy::Console` through a `SetTunable` ("froxels: off (console; skips)", "; applies on restart", "; blocked by x";
 a not-built or startup-only switch is refused and unchanged). `features [filter]` lists switches by category. The game's
@@ -233,27 +233,27 @@ taken, nothing or several commands to run, no such command with "did you mean");
 another. Looked up after commands and variables, before the fallback language; offered by completion, explained by `help <name>`.
 The game applies the loaded profile's at `PostStartup`, when every command is registered, and again when a record file is saved
 (dev builds; a file that can't be read changes nothing): `mw_exterior_bevy/src/console_names.rs`. Morrowind's names:
-`bevyrrowind/base/records/console_aliases.ron` (`tcl`, `coc`, `coe`, `centeronexterior`, `twf`, `togglewireframe`,
+`scrib/base/records/console_aliases.ron` (`tcl`, `coc`, `coe`, `centeronexterior`, `twf`, `togglewireframe`,
 `tfow`, `togglefogofwar`: `toggle map.cover.enabled`, the map's cover over unexplored land; what was explored is not changed).
 `CommandSpec::alias` stays for short forms that belong to a command in every game. The plan of the row:
 `docs/briefs/lane-tools/ROW4-PLAN.md`.
 
 **God mode (2026-12-24, ROADMAP 1.13).** `god [on|off]` (without a word it flips) answers `god mode: on (your health does not
-fall)` or `god mode: off`. A command, not a variable ("Co-op" above): it writes `sf_stats_bevy::KeepHealth { owner, on }`, and the
-next fixed tick turns it before that tick's `StatCommand`s (`sf_stats_bevy/src/keep_health.rs`). Held by `StatOwner`
+fall)` or `god mode: off`. A command, not a variable ("Co-op" above): it writes `ol_stats_bevy::KeepHealth { owner, on }`, and the
+next fixed tick turns it before that tick's `StatCommand`s (`ol_stats_bevy/src/keep_health.rs`). Held by `StatOwner`
 (`HealthKeepers`), so a loaded or rebuilt character keeps it; never saved. The game says who is its own player
 (`add_god_command(app, owner)`). Two places enforce it, one bool each while off:
-- `Sheet::keeps_health` in `sf_stats::apply_within` and `tick`: a loss of health is taken back before it is judged, whatever its
+- `Sheet::keeps_health` in `ol_stats::apply_within` and `tick`: a loss of health is taken back before it is judged, whatever its
   op, unless its cause is `Load` or `Debug`. A maximum that falls still takes the current along (else a fortify that ends would
   leave its share), down to `depleted_below`, never under it. Health only: magicka and stamina fall as ever.
-- `FightState::keeps_health` in `sf_combat`'s `land`: combat works on a copy and declares its own deaths. The game copies the
+- `FightState::keeps_health` in `ol_combat`'s `land`: combat works on a copy and declares its own deaths. The game copies the
   flag where it copies the vitals. The hit still lands: stagger, sound, damage number and the AI's reading of it stay.
 A new game starts with it off (`mw_exterior_bevy/src/main_menu.rs` `lift_console_switches`, AI off too); a load keeps both.
 A game whose fighters have no sheet sets the second flag itself. Morrowind's names: `tgm`, `togglegodmode`.
 
 **AI off (2026-12-24, ROADMAP 1.13).** `ai.run [on|off]` (without a word it flips) answers `AI: on` or `AI: off (nobody thinks, walks or
-attacks)`. It writes `sf_ai_bevy::RunAi`; the next fixed tick turns the resource `AiThinking` (host state, not saved) before any AI system
-(`sf_ai_bevy/src/think.rs`). One set, `AiThinkSystems`, has the one run condition; every set that senses, decides or steers is in it, the
+attacks)`. It writes `ol_ai_bevy::RunAi`; the next fixed tick turns the resource `AiThinking` (host state, not saved) before any AI system
+(`ol_ai_bevy/src/think.rs`). One set, `AiThinkSystems`, has the one run condition; every set that senses, decides or steers is in it, the
 corridors (`NavSystems::Corridor`) and the fighters' buttons (`NpcFightSystems`) too, and a game puts its own drives there. Order nothing
 against that set.
 - Off, once: move intents idle, fighters' commands empty, their tokens back, who lines up at a link lets go. Goals, fights and paths stay,

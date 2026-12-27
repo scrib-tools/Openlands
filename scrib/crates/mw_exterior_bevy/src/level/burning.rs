@@ -1,4 +1,4 @@
-//! A level's `standing` effects (superfargoth test-levels.md "Effects"): what burns on in its places.
+//! A level's `standing` effects (openlands test-levels.md "Effects"): what burns on in its places.
 //!
 //! - One of the loaded effects is a [`StandingFx`] of that name.
 //! - `as_model`: an emitter of the file beside the level (`levels/<name>.emitters.ron`, a map from name to effect), made into a model's
@@ -13,15 +13,15 @@ use bevy::asset::embedded_asset;
 use bevy::camera::visibility::RenderLayers;
 use bevy::prelude::*;
 use mw_assets::{NifAnimation, ParticleEmitter};
-use sf_coords::WorldPos;
-use sf_fx_bevy::sf_fx::{Blend, EffectDef, FxSource, StandingFx};
-use sf_fx_bevy::StandingStats;
-use sf_level::{Level, StandingEffect};
-use sf_records::RecordId;
-use sf_scenekit_bevy::KitAppExt;
-use sf_scenekit_bevy::sf_scenekit::KitValue;
-use sf_world::WorldspaceId;
-use sf_world_bevy::{WorldspaceRegistry, to_grid};
+use ol_coords::WorldPos;
+use ol_fx_bevy::ol_fx::{Blend, EffectDef, FxSource, StandingFx};
+use ol_fx_bevy::StandingStats;
+use ol_level::{Level, StandingEffect};
+use ol_records::RecordId;
+use ol_scenekit_bevy::KitAppExt;
+use ol_scenekit_bevy::ol_scenekit::KitValue;
+use ol_world::WorldspaceId;
+use ol_world_bevy::{WorldspaceRegistry, to_grid};
 
 /// The picture on the made-up models' cards.
 const CARD: &str = "embedded://mw_exterior_bevy/level/soft_card.png";

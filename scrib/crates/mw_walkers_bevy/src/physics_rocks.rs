@@ -1,15 +1,15 @@
-//! RG-P5b (`superfargoth/docs/specs/rockgen.md` "(f) Placement in the game" 8): generated library rocks are solid.
+//! RG-P5b (`openlands/docs/specs/rockgen.md` "(f) Placement in the game" 8): generated library rocks are solid.
 //! Their placements (class `mw_world::source::ROCK_LIBRARY`, in `MOVER_SOLID`) name the variant id
-//! `rockgen/<class>/<index>` (`sf_rockgen::placed::model_id`), which no `collision.cook` product carries: the shape
+//! `rockgen/<class>/<index>` (`ol_rockgen::placed::model_id`), which no `collision.cook` product carries: the shape
 //! loader answers those ids with the variant's convex hull as a collision mesh, every other id as before.
 
 use std::sync::Arc;
 
 use bevy_app::App;
-use sf_controller::{CollisionMesh, StaticShape, SurfaceId};
-use sf_physics_bevy::{PhysicsShapeSource, ShapeLoader};
-use sf_rockgen::Libraries;
-use sf_rockgen::placed::parse_model_id;
+use ol_controller::{CollisionMesh, StaticShape, SurfaceId};
+use ol_physics_bevy::{PhysicsShapeSource, ShapeLoader};
+use ol_rockgen::Libraries;
+use ol_rockgen::placed::parse_model_id;
 
 /// A shape loader that answers library-rock ids from `libs` and passes every other id to `inner`.
 pub fn rock_shapes(inner: ShapeLoader, libs: Arc<Libraries>) -> ShapeLoader {
@@ -20,9 +20,9 @@ pub fn rock_shapes(inner: ShapeLoader, libs: Arc<Libraries>) -> ShapeLoader {
 }
 
 /// Variant `index` of `class` as a static shape: its hull's points in the frame the rock spawner draws the mesh in
-/// (`sf_rockgen_bevy::rock_mesh`: `sf_rockgen`'s +Z-up (x, y, z) -> (x, z, -y), a rotation, so the hull's outward
+/// (`ol_rockgen_bevy::rock_mesh`: `ol_rockgen`'s +Z-up (x, y, z) -> (x, z, -y), a rotation, so the hull's outward
 /// winding holds), every triangle `SurfaceId::DEFAULT` until the adapter names a stone surface. `None` for an
-/// unknown class or variant, or a variant without a hull (built without `sf_rockgen`'s `collision`, or degenerate).
+/// unknown class or variant, or a variant without a hull (built without `ol_rockgen`'s `collision`, or degenerate).
 pub fn rock_shape(libs: &Libraries, class: &str, index: u32) -> Option<Arc<StaticShape>> {
     let hull = libs.variant(class, index)?.hull.as_ref()?;
     let mesh = CollisionMesh {
@@ -45,14 +45,14 @@ mod tests {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    use sf_controller::StaticShape;
-    use sf_physics_bevy::ShapeLoader;
-    use sf_rockgen::Hull;
-    use sf_rockgen::{Aabb, Libraries, Library, RockLods, Variant};
+    use ol_controller::StaticShape;
+    use ol_physics_bevy::ShapeLoader;
+    use ol_rockgen::Hull;
+    use ol_rockgen::{Aabb, Libraries, Library, RockLods, Variant};
 
     use super::{rock_shape, rock_shapes};
 
-    /// A tetrahedron hull in `sf_rockgen`'s frame (+Z up), outward counter-clockwise.
+    /// A tetrahedron hull in `ol_rockgen`'s frame (+Z up), outward counter-clockwise.
     fn hull() -> Hull {
         let points = vec![[0.0, 0.0, 0.0], [2.0, 0.0, 0.0], [0.0, 1.5, 0.0], [0.0, 0.0, 0.8]];
         let triangles = vec![[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]];

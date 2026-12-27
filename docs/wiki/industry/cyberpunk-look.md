@@ -19,7 +19,7 @@ and soft probe GI.** Cyberpunk and Decima are the look the owner wants to reach 
 ## Reference runs on the owner's laptop
 
 Built-in benchmark, game 2.5, 2560x1440, RTX 4060 Laptop, no frame generation (2026-12-07). The first run set our frame
-target (`superfargoth/docs/DECISIONS.md`, 2026-12-07).
+target (`openlands/docs/DECISIONS.md`, 2026-12-07).
 
 | Settings | Average | Minimum |
 |---|---|---|
@@ -37,7 +37,7 @@ The two differ in preset and DLSS mode, so they say nothing about the cost of ra
 
 Cost per pass for GI, AO, SSR, fog or tone mapping; skin, hair and wetness shaders; the tone curve. The lighting talk
 (GDC 2022, "Bringing Light to Night City") is members-only. Full notes and the sources searched:
-`superfargoth/docs/research/look-cyberpunk-decima-2026-12-07.md`.
+`openlands/docs/research/look-cyberpunk-decima-2026-12-07.md`.
 
 [area]: https://history.siggraph.org/wp-content/uploads/2022/06/2021-Talks-Sikachev_Area-Light-Sources-in-Cyberpunk-2077.pdf
 [transp]: https://history.siggraph.org/wp-content/uploads/2022/06/2021-Talks-Sikachev_Transparency-Rendering-in-Cyberpunk-2077.pdf

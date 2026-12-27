@@ -1,4 +1,4 @@
-# Made-up mounts (`sf_mount::kinds`; spec: superfargoth/docs/specs/mounts.md). One more: another [[mount]] here.
+# Made-up mounts (`ol_mount::kinds`; spec: openlands/docs/specs/mounts.md). One more: another [[mount]] here.
 # `sits`: the clip the rider sits in, by the name the game's body has it under.
 # Meters, seconds, degrees; the mount's own frame: y up, z forward, x to its left. Every number is a guess until ridden.
 [[mount]]

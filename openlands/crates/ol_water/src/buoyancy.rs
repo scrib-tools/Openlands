@@ -1,7 +1,7 @@
 //! Buoyancy maths (BY-1, `buoyancy.md` "Model"): the per-pontoon impulse of one fixed tick
 //! (Archimedes on a spherical cap, vertical heave damping, linear + quadratic drag relative to
 //! the water) and the per-body angular drag factor. Pure and Bevy-free; the floaters system
-//! (`sf_buoyancy_bevy`, BY-4) samples the water, calls [`pontoon_impulse`] per pontoon and
+//! (`ol_buoyancy_bevy`, BY-4) samples the water, calls [`pontoon_impulse`] per pontoon and
 //! applies the result at the pontoon's world point.
 //!
 //! Industry: UE5 Water `BuoyancyComponent` (spherical pontoons, `FBuoyancyData`:
@@ -12,7 +12,7 @@
 use std::f32::consts::PI;
 
 use glam::Vec3;
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 /// Gameplay metadata shared by every buoyancy tunable (host-authoritative, dev scope, live).
 const fn gp(d: Def<f32>) -> Def<f32> {
@@ -63,8 +63,8 @@ pub const MIN_RADIUS_M: Def<f32> = gp(def!("buoyancy.pontoon.min_radius_m" = 0.0
         "buoyancy research 2026-11-27 §5.3: omega dt 0.72 at 1 cm and 400 kg/m3, stable below 2",
     )));
 
-/// The maths tunables, bound and listed with the system's by `sf_buoyancy_bevy::TUNABLES` (BY-4).
-pub const TUNABLES: &[&dyn sf_tunables::AnyDef] = &[
+/// The maths tunables, bound and listed with the system's by `ol_buoyancy_bevy::TUNABLES` (BY-4).
+pub const TUNABLES: &[&dyn ol_tunables::AnyDef] = &[
     &WATER_DENSITY,
     &HEAVE_DAMPING_RATIO,
     &LINEAR_DRAG_PER_S,

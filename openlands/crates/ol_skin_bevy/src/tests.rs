@@ -1,5 +1,5 @@
 use bevy::prelude::*;
-use sf_tunables_bevy::TunablesPlugin;
+use ol_tunables_bevy::TunablesPlugin;
 
 use crate::*;
 
@@ -54,7 +54,7 @@ fn the_style_is_a_row_of_a_file_and_changes_live() {
     let uniform = |app: &App, e| drawn(app, e).expect("dressed").extension.uniform;
     let natural = (uniform(&app, skin), uniform(&app, eye));
     let mut pick = |style: &str| {
-        app.world_mut().write_message(sf_tunables_bevy::SetTunable::new(STYLE.name(), style, sf_tunables_bevy::SetBy::User));
+        app.world_mut().write_message(ol_tunables_bevy::SetTunable::new(STYLE.name(), style, ol_tunables_bevy::SetBy::User));
         app.update();
         app.update();
         (uniform(&app, skin), uniform(&app, eye))

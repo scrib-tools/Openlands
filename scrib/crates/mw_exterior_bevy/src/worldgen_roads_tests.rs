@@ -8,11 +8,11 @@ use std::sync::Arc;
 use bevy::camera::primitives::Aabb;
 use bevy::mesh::VertexAttributeValues;
 use bevy::prelude::*;
-use sf_coords::WorldPos;
-use sf_world::WorldspaceId;
-use sf_world_bevy::WorldspaceRegistry;
-use sf_world_bevy::big_space::prelude::CellCoord;
-use sf_worldgen::roads::{RibbonParams, RoadNetwork, ribbon};
+use ol_coords::WorldPos;
+use ol_world::WorldspaceId;
+use ol_world_bevy::WorldspaceRegistry;
+use ol_world_bevy::big_space::prelude::CellCoord;
+use ol_worldgen::roads::{RibbonParams, RoadNetwork, ribbon};
 
 use super::{GUIDE_SOURCE, RoadTextures, WorldgenRoad, WorldgenRoads, add, networks};
 
@@ -49,10 +49,10 @@ const MOD_DIR: &str = "worldgen/roads";
 fn app_with(dir: &Path, vfs: Option<&[(&str, &str)]>) -> App {
     let mut app = App::new();
     if let Some(files) = vfs {
-        let source = files.iter().fold(sf_vfs::MemSource::new("test-mod"), |s, (path, text)| s.with(path, text.as_bytes().to_vec()));
-        app.insert_resource(mw_assets::SharedVfs(Arc::new(sf_vfs::Vfs::builder().mount(source).build())));
+        let source = files.iter().fold(ol_vfs::MemSource::new("test-mod"), |s, (path, text)| s.with(path, text.as_bytes().to_vec()));
+        app.insert_resource(mw_assets::SharedVfs(Arc::new(ol_vfs::Vfs::builder().mount(source).build())));
     }
-    app.add_plugins((MinimalPlugins, AssetPlugin::default(), sf_tunables_bevy::TunablesPlugin))
+    app.add_plugins((MinimalPlugins, AssetPlugin::default(), ol_tunables_bevy::TunablesPlugin))
         .init_asset::<Mesh>()
         .init_asset::<Image>()
         .init_asset::<StandardMaterial>()

@@ -1,7 +1,7 @@
 // The GPU twin of `tiles.rs` (worldgen.md "Pipeline" stage 7, slice G2): `field_height` is
 // `GuideTiles::height` (the guide's Catmull-Rom surface plus `filter::detail_offset_banded`, band-limited for
 // the height level), `field_albedo` the macro look: the ground layers' mean albedos (`layers::LayerField`, slice
-// WG-X3) or, without them, the fallback look. The host (`sf_terrain_bevy` gpu fill, or the twin test) declares
+// WG-X3) or, without them, the fallback look. The host (`ol_terrain_bevy` gpu fill, or the twin test) declares
 // `field_data: array<u32>`, filled with `GuideTiles::gpu_data`; `tiles.rs` prepends the header slot constants
 // (`FH_*`) and the guide's first word (`FH_HEIGHTS`); the stamps follow the heights (`FH_STAMPS` holds their
 // first word, 0 = none), then the layer pyramids (`FH_LAYERS`, 0 = none).

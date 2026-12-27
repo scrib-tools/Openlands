@@ -4,7 +4,7 @@
 //! :438, :725-760 `FS_IRR`, :1066-1080 `lightOD`, :1132-1150). Its km are our metres x 1000.
 //!
 //! CPU twin of `light2_*` / `in_scatter` / `powder_v2` / `phase_v2` in
-//! `sf_atmos_bevy/src/shaders/cloud_common.wesl` and of `cloud_irradiance.wesl`: change both together.
+//! `ol_atmos_bevy/src/shaders/cloud_common.wesl` and of `cloud_irradiance.wesl`: change both together.
 
 use std::f32::consts::PI;
 
@@ -22,7 +22,7 @@ pub const IRRADIANCE_HEIGHTS_M: [f32; 2] = [200.0, 3_000.0];
 pub const IRRADIANCE_DIRECTIONS: u32 = 48;
 
 /// The v2 lighting knobs (`sky.clouds.light.*`, `crease`, `ambient.*`, `powder.depth_m`,
-/// `silver_lining`, `phase.*`; defaults are the tunables', `sf_atmos_bevy::light2`).
+/// `silver_lining`, `phase.*`; defaults are the tunables', `ol_atmos_bevy::light2`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Light2 {
     /// Light march samples (cloudscape quality presets: Low 4, Medium 5, High 6, Ultra 6).

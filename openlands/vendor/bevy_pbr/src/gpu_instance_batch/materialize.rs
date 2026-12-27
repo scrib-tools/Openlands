@@ -1,8 +1,8 @@
-// superfargoth patch (bevyengine/bevy#25978): new file.
+// openlands patch (bevyengine/bevy#25978): new file.
 use bevy_app::App;
 use bevy_asset::{embedded_asset, load_embedded_asset};
 use bevy_ecs::prelude::*;
-// superfargoth patch (own, GS: ranges): `Vec3` and `Pod` for the range record.
+// openlands patch (own, GS: ranges): `Vec3` and `Pod` for the range record.
 use bevy_math::Vec3;
 use bytemuck::{Pod, Zeroable};
 use bevy_render::{
@@ -25,11 +25,11 @@ use super::{
 };
 use crate::{
     MeshCullingData, MeshCullingDataBuffer, MeshInputUniform, MeshUniform,
-    // superfargoth patch (own, GS: counters)
+    // openlands patch (own, GS: counters)
     PreprocessBindGroupCount,
 };
 
-// superfargoth patch (own, GS: ranges)
+// openlands patch (own, GS: ranges)
 /// One geometry range of a batch, as `materialize.wesl` reads it: the
 /// `MeshInput` geometry fields that every instance in the slot span
 /// `first_slot..` (up to the next range's `first_slot`) draws, plus that
@@ -37,7 +37,7 @@ use crate::{
 ///
 /// 64 bytes, 16-aligned, identical in Rust and WGSL: the `vec3<f32>` align-16
 /// rule puts `aabb_center` at 32 and `aabb_half_extents` at 48 with no
-/// implicit padding. Asserted by `sf_world_bevy`'s `gpu_batch_tests`.
+/// implicit padding. Asserted by `ol_world_bevy`'s `gpu_batch_tests`.
 #[derive(Clone, Copy, Default, Pod, Zeroable, ShaderType, Debug, PartialEq)]
 #[repr(C)]
 pub struct GpuBatchGeometryRange {
@@ -65,7 +65,7 @@ struct MaterializationMetadata {
     bounds: MeshCullingData,
     input_base: u32,
     capacity: u32,
-    // superfargoth patch (own, GS: ranges): in place of one `pad` word, so the
+    // openlands patch (own, GS: ranges): in place of one `pad` word, so the
     // struct stays 16-aligned. 0 = no range table: the shader then takes
     // exactly the path it took before this patch.
     range_count: u32,
@@ -75,11 +75,11 @@ struct MaterializationMetadata {
 pub(super) struct MaterializationJob {
     metadata: UniformBuffer<MaterializationMetadata>,
     bind_group: Option<BindGroup>,
-    // superfargoth patch (own, GS: ranges): four ids now - the range buffer's
+    // openlands patch (own, GS: ranges): four ids now - the range buffer's
     // identity changes when it grows, and a stale bind group would then point
     // at the freed buffer.
     bound_buffers: Option<[BufferId; 4]>,
-    // superfargoth patch (own, GS: ranges)
+    // openlands patch (own, GS: ranges)
     /// This batch's geometry ranges, in slot order. Always holds at least one
     /// record (a storage binding cannot be empty); `range_count` says how many
     /// of them the shader may read.
@@ -92,7 +92,7 @@ pub(super) struct MaterializationJob {
     pub(super) active: bool,
 }
 
-// superfargoth patch (own, GS: ranges): `RawBufferVec` has no `Default`.
+// openlands patch (own, GS: ranges): `RawBufferVec` has no `Default`.
 impl Default for MaterializationJob {
     fn default() -> Self {
         Self {
@@ -114,10 +114,10 @@ impl MaterializationJob {
         bounds: MeshCullingData,
         input_base: u32,
         capacity: u32,
-        // superfargoth patch (own, GS: ranges): empty = draw the batch's own
+        // openlands patch (own, GS: ranges): empty = draw the batch's own
         // mesh over every slot, which is upstream #25978.
         ranges: &[GpuBatchGeometryRange],
-        // superfargoth patch (own, GS: change detection): `false` when `ranges`
+        // openlands patch (own, GS: change detection): `false` when `ranges`
         // is the same cached table as at the last update (`GpuBatchRangeCache`
         // hit), which skips the O(ranges) comparison below.
         ranges_resolved: bool,
@@ -130,13 +130,13 @@ impl MaterializationJob {
             range_count: ranges.len() as u32,
             pad: 0,
         });
-        // superfargoth patch (own, GS: ranges): compare the records rather
+        // openlands patch (own, GS: ranges): compare the records rather
         // than hash them - the table is short, the comparison is exact, and
         // `ranges` empty on the first update must still upload the one record
         // that keeps the binding non-empty.
         let unchanged = !self.ranges.is_empty()
             && self.range_count == ranges.len() as u32
-            // superfargoth patch (own, GS: change detection)
+            // openlands patch (own, GS: change detection)
             && (!ranges_resolved || self.ranges.values()[..ranges.len()] == *ranges);
         debug_assert!(
             !unchanged || self.ranges.values()[..ranges.len()] == *ranges,
@@ -207,7 +207,7 @@ fn init_pipeline(
                 storage_buffer_read_only::<GpuMeshInstance>(false),
                 storage_buffer::<MeshInputUniform>(false),
                 storage_buffer::<MeshCullingData>(false),
-                // superfargoth patch (own, GS: ranges): the range table.
+                // openlands patch (own, GS: ranges): the range table.
                 storage_buffer_read_only::<GpuBatchGeometryRange>(false),
             ),
         ),
@@ -239,10 +239,10 @@ fn prepare_bind_groups(
     cache: Res<PipelineCache>,
     device: Res<RenderDevice>,
     queue: Res<RenderQueue>,
-    // superfargoth patch (own, GS: counters)
+    // openlands patch (own, GS: counters)
     mut bind_group_count: ResMut<PreprocessBindGroupCount>,
 ) {
-    // superfargoth patch (own, GS: counters): assigned, not accumulated, so
+    // openlands patch (own, GS: counters): assigned, not accumulated, so
     // the ordering against the other `RenderSystems::PrepareBindGroups`
     // systems that write their own field does not matter.
     bind_group_count.materialize = 0;
@@ -263,7 +263,7 @@ fn prepare_bind_groups(
             continue;
         };
         job.metadata.write_buffer(&device, &queue);
-        // superfargoth patch (own, GS: ranges): upload the range table before
+        // openlands patch (own, GS: ranges): upload the range table before
         // anything can bind it. `write_buffer` reserves, so the buffer's
         // identity can change here, which is why it joins `bound_buffers`.
         if job.ranges_dirty {
@@ -278,7 +278,7 @@ fn prepare_bind_groups(
             continue;
         }
         job.bound_buffers = Some(buffers);
-        // superfargoth patch (own, GS: counters)
+        // openlands patch (own, GS: counters)
         bind_group_count.materialize = bind_group_count.materialize.saturating_add(1);
         job.bind_group = Some(device.create_bind_group(
             "GPU instance materialization",
@@ -288,7 +288,7 @@ fn prepare_bind_groups(
                 output.as_entire_binding(),
                 input.as_entire_binding(),
                 culling.as_entire_binding(),
-                // superfargoth patch (own, GS: ranges)
+                // openlands patch (own, GS: ranges)
                 ranges.as_entire_binding(),
             )),
         ));

@@ -22,12 +22,12 @@ use mw_rpg::{
     ActorFacts, GlobalNumber, MwDialogue, MwDialogueRules, MwRuleDialogue, MwResults, MwView, MwWorld, NpcStates,
     ResultCall, ResultEffect, ResultRunner, ResultState, ScriptVar, Target, VarType, rank_name,
 };
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{
     ActorKey, Attrs, CharacterRpg, ConversationCtx, DialogueOutput, DialogueRules, DialogueSession,
     GameTime, Holder, PlayerId, RpgCommand, SessionState, TopicKind, WorldRpg,
 };
-use sf_vfs::Vfs;
+use ol_vfs::Vfs;
 use tes3::esp::{
     Cell, Creature, Dialogue, DialogueInfo, DialogueType2, Filter, FilterComparison,
     FilterFunction, FilterType, FilterValue, GlobalValue, GlobalVariable, Npc, Region, Script, Sex,

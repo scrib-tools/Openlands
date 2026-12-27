@@ -2,11 +2,11 @@
 
 Status: design (2026-11-11), owner answers at the end. Builds on [ui.md](ui.md) (screen stack, layers, CSS
 themes, `ui.setting` records, `MainMenuScreen`, `PauseMenuScreen`, `OptionsScreen`, all built) and
-[video.md](video.md) (menu and intro videos). Game side: `bevyrrowind/docs/specs/ui-adapter.md` "Menus and
+[video.md](video.md) (menu and intro videos). Game side: `scrib/docs/specs/ui-adapter.md` "Menus and
 front end". ROADMAP 2.2 (main menu over title art/video, MM-1 follow-up) and 2.2b (Options screen).
 Research: [menus-settings-industry-2026-11-11](../research/menus-settings-industry-2026-11-11.md),
 [video-playback-2026-11-11](../research/video-playback-2026-11-11.md),
-[menus-video-art-2026-11-11](../../../bevyrrowind/docs/research/menus-video-art-2026-11-11.md).
+[menus-video-art-2026-11-11](../../../scrib/docs/research/menus-video-art-2026-11-11.md).
 
 <!-- agent-summary -->
 > **Agent summary (2026-11-11).** Status: design, not built. Adds a top-level `AppPhase` state (Boot, Frontend,
@@ -50,19 +50,19 @@ button and VRAM estimates (nice-to-have, later), subtitles (ui.md open question 
 | Phases | Bevy `States`, `SubStates`, `ComputedStates`, `DespawnOnExit` | stock, exactly the job |
 | Widgets | `bevy_ui_widgets` 0.20 `Slider`, `Checkbox`, `RadioGroup`, `TabList`/`Tab`, `TextInput`, `Dialog`, scrollbars (checked in the 0.20 source) | headless, styleable by our CSS; replaces our hand-made option rows |
 | Focus, navigation | `bevy_input_focus` + `AutoDirectionalNavigation` | already used |
-| Styling | `bevy_flair` 0.9 (`sf_ui_css`) | stack decision |
-| Settings persistence | our `sf_mods` profile (`[settings.<owner>]`), plus our machine file `<user dir>/machine.toml` (S1c) | Bevy 0.20's `bevy-settings` (evaluated S1c): same TOML layout and per-user folder, but each group is a compile-time reflected `SettingsGroup` resource; our settings are records that mods add at load, so it doesn't fit a key → value store |
+| Styling | `bevy_flair` 0.9 (`ol_ui_css`) | stack decision |
+| Settings persistence | our `ol_mods` profile (`[settings.<owner>]`), plus our machine file `<user dir>/machine.toml` (S1c) | Bevy 0.20's `bevy-settings` (evaluated S1c): same TOML layout and per-user folder, but each group is a compile-time reflected `SettingsGroup` resource; our settings are records that mods add at load, so it doesn't fit a key → value store |
 | Video | [video.md](video.md) | |
 | Menu crates | none | haalka, cobweb_ui, alt-ui-navigation, bevy_pkv, bevy-settings (3rd party) are stale or replace bevy_ui (research §4) |
 
-Ours (no crate does it on 0.20): the setting registry v2 (extends `sf_ui` records), presets, conditions, the
+Ours (no crate does it on 0.20): the setting registry v2 (extends `ol_ui` records), presets, conditions, the
 options screen layout, the backdrop resolver. BSN files have not shipped: screens stay Rust templates.
 
 ## Design
 
 ### 1. App phases
 
-`AppPhase` (framework state, `sf_app_bevy`):
+`AppPhase` (framework state, `ol_app_bevy`):
 
 | Phase | What runs | Enters on |
 |---|---|---|
@@ -75,7 +75,7 @@ options screen layout, the backdrop resolver. BSN files have not shipped: screen
   kept into `InGame`, so use a `ComputedStates` `WorldAlive` = Loading | InGame). The app gates world plugins'
   public system sets with `configure_sets(.., run_if(in_state(WorldAlive)))`, so no framework crate needs to
   know the phase; `Startup` world setup moves to `OnEnter(WorldAlive)`; the front end has its own UI camera.
-- `AppPhase` lives in a new thin framework crate `sf_app_bevy` (`bevy_app`, `bevy_ecs`, `bevy_state` only).
+- `AppPhase` lives in a new thin framework crate `ol_app_bevy` (`bevy_app`, `bevy_ecs`, `bevy_state` only).
 - Pause stays as built (`ScreenStack::pauses_game` drives `Time<Virtual>`); no `Paused` sub-state needed.
 - **Dev runs** (`view`, `scene`, `cargo dev`) go Boot → Loading → InGame directly (owner 2026-10-26: dev runs
   skip the menu). Only the release start shows the front end.
@@ -85,7 +85,7 @@ options screen layout, the backdrop resolver. BSN files have not shipped: screen
 - Teardown must leave nothing behind (a test: InGame → Frontend → InGame twice, entity and asset counts back to
   the first frontend's, no panics).
 
-**As built (F1, 2026-11-11).** `sf_app_bevy`: `AppPhase`, `WorldAlive` (no same-state transitions, so Loading →
+**As built (F1, 2026-11-11).** `ol_app_bevy`: `AppPhase`, `WorldAlive` (no same-state transitions, so Loading →
 InGame doesn't re-run `OnEnter`), `AppPhasePlugin { after_boot }` (leaves Boot after `PostStartup`). Game wiring in
 `mw_exterior_bevy/src/phase.rs`: gates `StreamingSystems`, `TerrainSystems`, `FarFieldSystems`, `SurfaceSystems`
 and the viewer's own world systems on `WorldAlive`; `setup` (camera, player anchor, roots) and test levels run on
@@ -96,7 +96,7 @@ until F3: Continue/Load build the world at the new-game start, then load or open
 
 **As built (F2-F3, 2026-11-11).** Teardown on `OnExit(WorldAlive)` (`mw_exterior_bevy/src/teardown.rs`): worldspace
 roots despawned recursively, `Streaming`/registry/overlay/fade/start resources replaced. New game applies a
-`NewGameBaseline` captured on the first Frontend (`sf_save_bevy/src/baseline.rs`; session reset to default, the
+`NewGameBaseline` captured on the first Frontend (`ol_save_bevy/src/baseline.rs`; session reset to default, the
 first save picks the world id). Pause menu "Main menu" asks Yes/No, then Frontend. Continue/Load from the front end:
 `LoadingSave` holds streaming's `Drive` set, the `LoadRequest` goes out on entering Loading with a zero fade-out, the
 character section's `StartTravel { reload }` moves the player at the cut, streaming starts there; a failed load returns
@@ -104,7 +104,7 @@ to Frontend. The save screen opens over the main menu (`DeferLoads` → `LoadCho
 
 ### 2. Backdrop and title
 
-- The candidates are `ui.backdrop` records (`sf_ui/src/backdrop.rs` `BackdropDef`: kind, path, order, `sharp_px`,
+- The candidates are `ui.backdrop` records (`ol_ui/src/backdrop.rs` `BackdropDef`: kind, path, order, `sharp_px`,
   `only_when_chosen`, `shown_at`, `named`); a mod adds one by a record file. The option `ui.backdrop.mode` chooses: *Automatic*
   the first that exists and is sharp by its real width, else the background the theme draws; *Drawn* always that; *Original* the
   `only_when_chosen` ones first, of any size. One that fails to open, decode or load falls to the next.
@@ -151,16 +151,16 @@ right above the version text, only while Continue is focused and `save.thumbnail
   The black between places (`FadeTransition::z`) lies under it while it stands, and over every UI otherwise (BG-536); no
   menu opens behind it.
 
-*As built (I1):* `sf_app_bevy::BootHolds` (named holds; none: Boot ends after `PostStartup` as before, else in the
-`PostUpdate` the last is released). `sf.intro_videos` is a framework built-in (`sf_ui::IntroVideos`, page
+*As built (I1):* `ol_app_bevy::BootHolds` (named holds; none: Boot ends after `PostStartup` as before, else in the
+`PostUpdate` the last is released). `sf.intro_videos` is a framework built-in (`ol_ui::IntroVideos`, page
 `interface`). Playback is the game's `mw_exterior_bevy/src/intro.rs` (adapter list `IntroVideos`, letterboxed with
-`sf_ui::contain_size`, own UI camera). Rule 0: Bevy has no movie player (`sf_video_bevy`); UE Startup Movies and
+`ol_ui::contain_size`, own UI camera). Rule 0: Bevy has no movie player (`ol_video_bevy`); UE Startup Movies and
 Bethesda play logos skippable, one by one. First-run flag: a marker file `<user dir>/intro_seen` written after the
 first played sequence (UE/Unity keep such flags in the user config; a file of its own is not a fake setting).
 
 ### 4. Settings v2
 
-`SettingDef` (`sf_ui/src/records.rs:224`) gains, all optional with today's behaviour as default:
+`SettingDef` (`ol_ui/src/records.rs:224`) gains, all optional with today's behaviour as default:
 
 | Field | Values | Default |
 |---|---|---|
@@ -180,14 +180,14 @@ first played sequence (UE/Unity keep such flags in the user config; a file of it
   (the Choice setting showing the levels, e.g. `sf.graphics_preset`), `levels` (`low = { "sf.shadows" = "low",
   ... }`). Picking a level writes its values; the driver reads **Custom** whenever current values match no
   level (derived each change, never stored as truth). Mods add keys to a level in load order. *As built (S1b):*
-  a mod ships its own `ui.setting_preset` with the same `driver` (sf_records patch keys can't contain the dots of
+  a mod ships its own `ui.setting_preset` with the same `driver` (ol_records patch keys can't contain the dots of
   setting keys); records sharing a driver merge into the first in load order, last writer of a key wins (as slot
   contributions). `derived_level` checks levels in level-id byte order, first match wins; "custom" is reserved.
-- **Change contract**: the store emits `SettingChanged { key, old, new }` (a Bevy message in `sf_ui_bevy`);
+- **Change contract**: the store emits `SettingChanged { key, old, new }` (a Bevy message in `ol_ui_bevy`);
   consumers are ordinary systems, one per setting family, registered by the owning crate. `Restart` settings
   are read once from the store at app build (before plugins are added), which is how the game's start-time
   switches become settings without making each one live on day one. *As built (S1c):* `SettingsStore` logs
-  every effective write (set, reset, loads, presets) per key with its first old value; `sf_ui_bevy::emit_setting_changes`
+  every effective write (set, reset, loads, presets) per key with its first old value; `ol_ui_bevy::emit_setting_changes`
   drains it in `PostUpdate` (changed-and-back reports nothing). `Machine` keys skip the profile; `load_machine_settings(world,
   <user dir>/machine.toml)` right after the store is inserted at app build, saved on the profile's rule; a corrupt file
   loads defaults and returns the error. `Save` keys stay in the profile until saves carry settings.
@@ -197,7 +197,7 @@ first played sequence (UE/Unity keep such flags in the user config; a file of it
 
 ### 5. Options screen v2
 
-`OptionsScreen` (`sf_ui_screens/src/options.rs`) keeps its model/event split; changes:
+`OptionsScreen` (`ol_ui_screens/src/options.rs`) keeps its model/event split; changes:
 
 - Rows on `bevy_ui_widgets`: `Slider` (mouse drag and click, pad left/right; PM-1 follow-up), `Checkbox`,
   choices as a left/right stepper (pad) that also opens a dropdown on click (`menu`/`popover` widgets); pages
@@ -212,7 +212,7 @@ first played sequence (UE/Unity keep such flags in the user config; a file of it
   Interface (UI and text scale, theme, layout preset), Accessibility, then one page per mod with settings.
   Search box: later (keywords are in the data now). A content pack may supply a second **page layout** (which
   pages, their order, which settings sit on each) selected by its classic option; the settings and the screen
-  are the same, only the grouping differs (Bevyrrowind: OpenMW's categories, ui-adapter.md).
+  are the same, only the grouping differs (Scrib: OpenMW's categories, ui-adapter.md).
 - **Two entry points, one screen**: conditions (`phase`) hide or disable what doesn't apply (e.g. language only
   in the front end). In game the panel is translucent over the paused world, so `Live` graphics settings
   preview; in the front end it sits over the backdrop.
@@ -239,7 +239,7 @@ Graphics page (adapter) because what a feature is and costs is game-specific.
 
 Diagnosis `../research/menu-flow-diagnosis-2026-11-23.md` (path:line there). The causes are structural:
 
-- **Lower screens are never covered.** The stack sets only z-order and the input context (`sf_ui_bevy/src/router.rs`);
+- **Lower screens are never covered.** The stack sets only z-order and the input context (`ol_ui_bevy/src/router.rs`);
   every sub-menu is pushed on the same Menu layer and stays drawn, and it is translucent (`theme.css` rgba 0.78), so
   pause shows through options. Their click handlers don't check that they are on top
   (`options.rs:1304`, `pause_menu.rs:497`, `main_menu.rs:779`), so they light up and click behind options.
@@ -272,10 +272,10 @@ The standard (UE CommonUI activatable stacks, Lyra's settings screen, Xbox XAG 1
 Test rule (headless): after any push/pop sequence exactly one non-modal Menu screen is visible and pickable; a
 window's layout rect is the same before and after hover, value change and tab switch.
 
-*As built (2026-11-23, MF-1a..MF-6, owner check MF-1 confirmed):* `sf_ui` `Covers` (Menu `Below`, others `Nothing`),
-`ScreenStack::is_covered/visible`; `sf_ui_bevy` PostUpdate chain `despawn_closed_roots` (`UiSeenOpen`, opt-out
+*As built (2026-11-23, MF-1a..MF-6, owner check MF-1 confirmed):* `ol_ui` `Covers` (Menu `Below`, others `Nothing`),
+`ScreenStack::is_covered/visible`; `ol_ui_bevy` PostUpdate chain `despawn_closed_roots` (`UiSeenOpen`, opt-out
 `UiKeepWhenClosed`) -> `order_screen_roots` -> `hide_covered_roots` (`UiCovered`; Bevy picking already skips hidden nodes),
-before bevy_ui layout; handlers gated by `sf_ui_screens::on_target`. Frame: `widgets::WindowFrame`/`framed_window`,
+before bevy_ui layout; handlers gated by `ol_ui_screens::on_target`. Frame: `widgets::WindowFrame`/`framed_window`,
 `OPTIONS_FRAME` 60% x 70% clamped 640x420..1280x900 (gone: options and key bindings are full screens since 2026-12-25, `ui-style.md`; game spawns bare roots, the screen owns the
 `Node`), pane 280 px, value column 160 px, rows `Overflow::scroll_y` + `ScrollArea`. Options already had tabs (Q/E).
 Footer [Key bindings][Reset page]..[Back], Reset asks with `widgets::Question`, `OptionsChange::Reset` -> store reset.
@@ -292,10 +292,10 @@ write is held back, `CVAR_ARCHIVE` cleared until accepted; a 20 s real-time dial
 (`gui/options/options.js`: per-option `timeout`, "Changes will be reverted in N seconds", Revert and Save in the footer only
 enabled with changes, one yes/no question on closing with unsaved ones).
 - **Staged in the screen, on trial in the store.** A `Confirm` row keeps `OptionRow::in_force` beside the shown value;
-  `sf_ui_screens/src/options/apply.rs` puts the staged ones in the store itself (`SettingsStore::begin_trial`), so a game writes no
+  `ol_ui_screens/src/options/apply.rs` puts the staged ones in the store itself (`SettingsStore::begin_trial`), so a game writes no
   code: it hears of an apply and a revert as `SettingChanged`; a keep changes no value and sends nothing.
 - **One Apply, one answer:** everything applied together goes on trial for the longest `keep_seconds` and is kept or reverted together.
-- **The store owns the countdown** (`sf_ui_bevy` `tick_setting_trial`, `Time<Real>`), so it ends on the old values with the screen closed
+- **The store owns the countdown** (`ol_ui_bevy` `tick_setting_trial`, `Time<Real>`), so it ends on the old values with the screen closed
   too. `to_machine` / `to_profile` give the old value until Keep, which makes a crash or a quit during the trial safe.
 - **Leaving** (Back, Esc, a tab) with staged rows asks "Leave without them?", No focused: Yes drops them, No goes to Apply. Two
   answers as in 0 A.D.; applying is not offered there, since it would start a countdown on the way out. Key bindings opens on top
@@ -363,7 +363,7 @@ Each is one slice with its test; F and V lines can run in parallel (different cr
 - **F4** Loading screen (splash, progress). Test: shows in Loading, gone in InGame.
 - **B1** Backdrop resolver + image backdrop + title image + menu music hook. Test: candidate order resolution.
 - **V1-V3** video.md build plan; **B2** video backdrop once V2 lands; **I1** intro videos in Boot.
-- **S1** `SettingDef` v2 fields, presets + derived Custom, conditions, machine scope (Bevy-free `sf_ui`, exact
+- **S1** `SettingDef` v2 fields, presets + derived Custom, conditions, machine scope (Bevy-free `ol_ui`, exact
   tests). Includes the `bevy-settings` evaluation.
 - **S2** Options screen v2 (widgets, description pane, footer, apply/revert, keep dialog, reset page).
 - **S3** Display settings live (window mode, monitor, resolution, vsync, frame cap) with the countdown.

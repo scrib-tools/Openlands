@@ -1,4 +1,4 @@
-//! The world index as `sf_bake` steps (feature `bake`).
+//! The world index as `ol_bake` steps (feature `bake`).
 //!
 //! Four steps, keyed so that only pages touching a changed source region
 //! rebuild (streaming.md, "Index building"):
@@ -11,7 +11,7 @@
 //! | `world.dir` | `<ws>` | the layout; *dynamic*: every page | [`CellDirectory`](crate::CellDirectory) bytes |
 //!
 //! An unchanged region fingerprint is a trace hit for `world.region`, and
-//! unchanged product bytes stop propagation (`sf_bake`'s early cutoff), so a
+//! unchanged product bytes stop propagation (`ol_bake`'s early cutoff), so a
 //! changed region rebuilds its bucket, the layout (cheap), and only the
 //! pages it touches; `world.dir` then re-reads every page (decoding is
 //! fast) but most come from the cache.
@@ -23,9 +23,9 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use glam::{IVec3, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_bake::{BakeError, Manifest, PlanCx, ProductKey, RunCx, Step, Store};
-use sf_model::steps::ModelInfoStep;
-use sf_vfs::VfsPath;
+use ol_bake::{BakeError, Manifest, PlanCx, ProductKey, RunCx, Step, Store};
+use ol_model::steps::ModelInfoStep;
+use ol_vfs::VfsPath;
 
 use crate::codec::{CodecError, Header, PlacementRepr, Strings};
 use crate::{
@@ -78,12 +78,12 @@ pub(crate) fn parse_page(subject: &str) -> Option<(WorldspaceId, IVec3)> {
 
 /// The resident-size estimate of a model from its `model.info`: decoded
 /// vertex and index data, plus half again for its LOD chain.
-pub fn model_bytes(info: &sf_model::ModelInfo) -> u64 {
+pub fn model_bytes(info: &ol_model::ModelInfo) -> u64 {
     (u64::from(info.vertices) * 36 + u64::from(info.triangles) * 12) * 3 / 2
 }
 
 /// `model.info` as the index sees it (`None` for a model without geometry).
-pub fn index_model_info(info: &sf_model::ModelInfo) -> Option<ModelInfo> {
+pub fn index_model_info(info: &ol_model::ModelInfo) -> Option<ModelInfo> {
     if info.bounds.is_empty() {
         return None;
     }
@@ -131,7 +131,7 @@ impl WorldBake {
 
     /// Registers the four `world.*` steps on a baker (which also needs
     /// `model.info`).
-    pub fn register(self: &Arc<Self>, baker: &mut sf_bake::Baker) {
+    pub fn register(self: &Arc<Self>, baker: &mut ol_bake::Baker) {
         baker
             .register(RegionStep(self.clone()))
             .register(LayoutStep(self.clone()))
@@ -148,7 +148,7 @@ impl WorldBake {
     /// layout, then every page and directory in one `Baker::bake` call.
     /// (Baking only the directory works too, but its page reads are
     /// dynamic, so they would run one after another.)
-    pub fn bake_worldspaces(baker: &sf_bake::Baker, worldspaces: &[WorldspaceId]) -> sf_bake::BakeReport {
+    pub fn bake_worldspaces(baker: &ol_bake::Baker, worldspaces: &[WorldspaceId]) -> ol_bake::BakeReport {
         // Every layout first, in one parallel call: a world with many small
         // worldspaces (interiors) would otherwise resolve them one by one.
         let layouts: Vec<ProductKey> =

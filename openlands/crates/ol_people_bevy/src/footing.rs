@@ -1,4 +1,4 @@
-//! Where a walker's body can stand beside a slot: the spec's `EndPoseFree` capsule test for NPCs (superfargoth
+//! Where a walker's body can stand beside a slot: the spec's `EndPoseFree` capsule test for NPCs (openlands
 //! `interaction.md` "Using a slot", 1 and 4). The slot host asks it before it sends a body to an entrance and before
 //! it puts one down at an exit.
 //!
@@ -18,10 +18,10 @@
 //!   out: the corridor then goes to a place of the navmesh round the slot ([`ring`]) with a clear way on.
 
 use bevy_math::{Quat, Vec3};
-use sf_controller::{GroundProbe, MoverParams, ProbeQuery};
-use sf_coords::WorldPos;
-use sf_physics::{BodyId, PhysicsWorld};
-use sf_physics_bevy::{GROUND_LAYERS, Physics};
+use ol_controller::{GroundProbe, MoverParams, ProbeQuery};
+use ol_coords::WorldPos;
+use ol_physics::{BodyId, PhysicsWorld};
+use ol_physics_bevy::{GROUND_LAYERS, Physics};
 
 use crate::npc_hold::{stands_free, swept};
 

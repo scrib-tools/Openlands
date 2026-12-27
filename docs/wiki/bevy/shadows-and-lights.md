@@ -1,7 +1,7 @@
 # Bevy 0.20: shadow maps, light views, clustering, probes
 
 Facts only, from the stock 0.20.0 source (`~/.cargo/registry/src/*/<crate>-0.20.0/`); paths are
-`<crate>/src/...:line`. Patch rows from `superfargoth/vendor/README.md`. Main-world caster lists per light:
+`<crate>/src/...:line`. Patch rows from `openlands/vendor/README.md`. Main-world caster lists per light:
 [render-and-visibility.md](render-and-visibility.md) section 3.
 
 ## 1. Cascaded (directional) shadows
@@ -46,7 +46,7 @@ Facts only, from the stock 0.20.0 source (`~/.cargo/registry/src/*/<crate>-0.20.
 
 ## 4. Vendored per-face shadow cache patch
 
-- Own fork of #26149 + #26161 (`superfargoth/vendor/README.md:11,40-55`): `Core3dShadows` runs a slim schedule
+- Own fork of #26149 + #26161 (`openlands/vendor/README.md:11,40-55`): `Core3dShadows` runs a slim schedule
   (GPU mesh preprocessing + shadow passes) per point/spot shadow view instead of the whole `Core3d` camera schedule;
   `SkipRootViewRendering` hashes, per point/spot light, its visible casters, view/projection and queued entity count,
   and a view with unchanged inputs is skipped and keeps last frame's map. Directional lights are not covered.

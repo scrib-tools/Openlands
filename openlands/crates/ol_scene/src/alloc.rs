@@ -255,7 +255,7 @@ struct Block {
     class: u8,
     /// Slots the caller asked for (`<=` the block's size: the rest is this design's only waste).
     len: u32,
-    /// The caller's label for what the block holds (`sf_scene_bevy`: the chain and level whose
+    /// The caller's label for what the block holds (`ol_scene_bevy`: the chain and level whose
     /// geometry this span draws).
     tag: u64,
 }

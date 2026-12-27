@@ -1,5 +1,5 @@
 // Placements of the content files left out of the world or moved (record kind `mw.world.placement`; world-adapter.md "Changes
-// to placements"). The original data is never edited. A change needs `bevyrrowind bake`.
+// to placements"). The original data is never edited. A change needs `scrib bake`.
 //
 // One more = one more `define`, here or in a mod's own file; a mod patches or deletes these by id.
 //   file: the content file that first placed it; reference: its number there (FRMR). remove: true leaves it out;

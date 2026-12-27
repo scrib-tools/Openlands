@@ -1,5 +1,5 @@
 //! Local players' input: `bevy_enhanced_input` actions → [`InputSampler`] at frame rate → one
-//! [`sf_action::Command`] per player and fixed tick. Bindings are the host's (keybind settings);
+//! [`ol_action::Command`] per player and fixed tick. Bindings are the host's (keybind settings);
 //! this module defines the actions and the context only.
 
 use bevy_app::{App, Plugin, RunFixedMainLoop};
@@ -7,7 +7,7 @@ use bevy_ecs::prelude::*;
 use bevy_ecs::relationship::RelationshipTarget;
 use bevy_enhanced_input::prelude::*;
 use bevy_math::Vec2;
-use sf_action::{ActionClass, InputSampler, PlayerId, TapHold};
+use ol_action::{ActionClass, InputSampler, PlayerId, TapHold};
 
 use crate::{ActionCharacter, ActionSystems, ActionTick};
 
@@ -53,7 +53,7 @@ pub enum PlayerAction {
     /// sprints. A host binds either this or the separate Dodge and Sprint buttons.
     DodgeSprint,
     /// Walk while held (keys have no half-way): the stick is capped just under
-    /// [`sf_action::CharacterParams::run_threshold`], so it is the same walk a light analog stick asks for.
+    /// [`ol_action::CharacterParams::run_threshold`], so it is the same walk a light analog stick asks for.
     /// Sprint and sneak keep their own gait.
     Walk,
 }
@@ -128,7 +128,7 @@ pub fn spawn_player_actions(commands: &mut Commands, context: Entity) -> Vec<(Pl
 }
 
 /// Registers the [`PlayerControls`] context and gathers its actions every frame. Needs
-/// `EnhancedInputPlugin` and [`crate::SfActionPlugin`].
+/// `EnhancedInputPlugin` and [`crate::OlActionPlugin`].
 pub struct ActionInputPlugin;
 
 impl Plugin for ActionInputPlugin {
@@ -179,7 +179,7 @@ pub(crate) fn sample(mut tick: ResMut<ActionTick>, mut players: Query<(&mut Play
         // The last step's buffer: mid-move, the shared Dodge/Sprint button rolls on press.
         input.sampler.set_buffering(character.output.buffering);
         // Sneaking, the press waits: a tap must roll from the crouch, not stand the body up first.
-        let early = character.output.steers && character.state.mode.mode != sf_action::Mode::Sneak;
+        let early = character.output.steers && character.state.mode.mode != ol_action::Mode::Sneak;
         input.sampler.set_free(early, character.params.deadzone);
         let mut command = input.sampler.sample(tick.0, Some(player));
         if input.walk {
@@ -196,15 +196,15 @@ mod sneak_tests {
     /// The walk button on a full stick (keys): just under the run threshold, so the full walk; off, untouched.
     #[test]
     fn the_walk_button_caps_the_stick_under_the_run_threshold() {
-        let params = sf_action::CharacterParams::default();
+        let params = ol_action::CharacterParams::default();
         for walk in [false, true] {
             let mut world = World::new();
             world.init_resource::<ActionTick>();
             let mut input = PlayerInput::new(PlayerId::new(1).expect("a player"));
             input.sampler.set_stick(Vec2::Y);
             input.walk = walk;
-            let state = sf_action::ActionState::new(sf_action::RuleKey::of("loco"));
-            let e = world.spawn((input, ActionCharacter::new(sf_action::CharacterId(1), state, params))).id();
+            let state = ol_action::ActionState::new(ol_action::RuleKey::of("loco"));
+            let e = world.spawn((input, ActionCharacter::new(ol_action::CharacterId(1), state, params))).id();
             let id = world.register_system(sample);
             world.run_system(id).unwrap();
             let stick = world.get::<ActionCharacter>(e).unwrap().command.stick.length();
@@ -219,14 +219,14 @@ mod sneak_tests {
     /// On the move a press sprints at once; sneaking it waits, and a quick release is still the dodge.
     #[test]
     fn a_press_while_sneaking_waits_for_the_tap() {
-        for (mode, at_once) in [(sf_action::Mode::Normal, true), (sf_action::Mode::Sneak, false)] {
+        for (mode, at_once) in [(ol_action::Mode::Normal, true), (ol_action::Mode::Sneak, false)] {
             let mut world = World::new();
             world.init_resource::<ActionTick>();
             let mut input = PlayerInput::new(PlayerId::new(1).expect("a player"));
             input.sampler.set_stick(Vec2::Y);
             let button = input.dodge_sprint;
             input.sampler.press_shared(button);
-            let mut c = ActionCharacter::new(sf_action::CharacterId(1), sf_action::ActionState::new(sf_action::RuleKey::of("loco")), sf_action::CharacterParams::default());
+            let mut c = ActionCharacter::new(ol_action::CharacterId(1), ol_action::ActionState::new(ol_action::RuleKey::of("loco")), ol_action::CharacterParams::default());
             c.output.steers = true;
             c.state.mode.mode = mode;
             let e = world.spawn((input, c)).id();

@@ -1,6 +1,6 @@
 // Kick-up (surface-weather.md W7): puffs of snow and ash where a foot plants. One draw of a
 // fixed mesh of BURSTS × SPRITES quads; the CPU writes only the bursts (position, age, facing,
-// strength, kind, seed). A sprite's flight is closed-form, the twin of `sf_surface::kickup`
+// strength, kind, seed). A sprite's flight is closed-form, the twin of `ol_surface::kickup`
 // (`sprite_at`: seeds, timing, launch, arc, floor clamp, fade, size).
 //
 // Mesh: four vertices per sprite. @location(0) the sprite's seeds in [0, 1)³, @location(1) the
@@ -14,7 +14,7 @@
 // probes all count, × the view's exposure.
 // Soft against the depth prepass where there is one; fogged like any translucent (RO-3).
 
-import sf_render_order_bevy::translucent_fog::{view_fog, view_fog_apply, FOG_BLEND};
+import ol_render_order_bevy::translucent_fog::{view_fog, view_fog_apply, FOG_BLEND};
 import bevy_pbr::render::{
     mesh_view_bindings::view,
     mesh_types::MESH_FLAGS_SHADOW_RECEIVER_BIT,
@@ -26,16 +26,16 @@ import bevy_pbr::render::{
 const TAU: f32 = 6.2831853;
 // Powder: fully rough, a faint dielectric sheen (F0 = 0.16 · 0.2² ≈ 0.6 %).
 const PUFF_REFLECTANCE: f32 = 0.2;
-// `sf_surface::kickup::SEED_STEP`.
+// `ol_surface::kickup::SEED_STEP`.
 const SEED_STEP: vec3<f32> = vec3<f32>(0.618034, 0.7548777, 0.5698403);
-// `sf_surface::kickup::FLOOR_BELOW_M`.
+// `ol_surface::kickup::FLOOR_BELOW_M`.
 const FLOOR_BELOW_M: f32 = 0.05;
-// Bursts fade out over the last metres of `sf_surface::kickup::RANGE_M`.
+// Bursts fade out over the last metres of `ol_surface::kickup::RANGE_M`.
 const RANGE_M: f32 = 30.0;
 // Soft-particle depth range (m).
 const SOFT_M: f32 = 0.12;
 
-// `sf_surface::kickup::KickLook`.
+// `ol_surface::kickup::KickLook`.
 struct KickKind {
     // life s, drag 1/s, gravity m/s², wind follow
     motion: vec4<f32>,
@@ -86,14 +86,14 @@ struct VertexOutput {
     @location(3) dist: f32,
 }
 
-// `sf_surface::kickup::arc`: linear drag toward the wind under gravity, exact.
+// `ol_surface::kickup::arc`: linear drag toward the wind under gravity, exact.
 fn arc(p0: vec3<f32>, v0: vec3<f32>, wind: vec3<f32>, k_in: f32, g: f32, t: f32) -> vec3<f32> {
     let k = max(k_in, 1e-3);
     let v_inf = wind - vec3<f32>(0.0, g / k, 0.0);
     return p0 + v_inf * t + (v0 - v_inf) * ((1.0 - exp(-k * t)) / k);
 }
 
-// `sf_surface::kickup::launch`.
+// `ol_surface::kickup::launch`.
 fn launch(kind: KickKind, forward: vec2<f32>, strength: f32, s: vec3<f32>) -> vec3<f32> {
     let az = TAU * s.x;
     let h = vec2<f32>(cos(az), sin(az)) + forward * kind.launch.z;
@@ -102,7 +102,7 @@ fn launch(kind: KickKind, forward: vec2<f32>, strength: f32, s: vec3<f32>) -> ve
     return vec3<f32>(h.x * hs, vs, h.y * hs);
 }
 
-// `sf_surface::kickup::fade`.
+// `ol_surface::kickup::fade`.
 fn fade(u: f32) -> f32 {
     if u < 0.0 || u > 1.0 {
         return 0.0;
@@ -110,7 +110,7 @@ fn fade(u: f32) -> f32 {
     return smoothstep(0.0, 0.06, u) * (1.0 - smoothstep(0.35, 1.0, u));
 }
 
-// `sf_surface::kickup::size`.
+// `ol_surface::kickup::size`.
 fn sprite_size(kind: KickKind, u: f32, s: vec3<f32>) -> f32 {
     let uc = clamp(u, 0.0, 1.0);
     return (kind.size.x + (kind.size.y - kind.size.x) * sqrt(uc)) * (0.7 + 0.6 * s.y);

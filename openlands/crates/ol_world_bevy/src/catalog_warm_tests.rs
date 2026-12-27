@@ -15,16 +15,16 @@ use bevy::mesh::{MeshPlugin, PrimitiveTopology};
 use bevy::camera::visibility::VisibilityRange;
 use bevy::light::NotShadowCaster;
 use bevy::prelude::*;
-use sf_model::catalog::{Catalog, CatalogEntry, EntityFlags, MaterialSignature, Representative, VertexLayout};
-use sf_model_bevy::{CookedLodMeshes, CookedModelAsset, CookedSkin};
+use ol_model::catalog::{Catalog, CatalogEntry, EntityFlags, MaterialSignature, Representative, VertexLayout};
+use ol_model_bevy::{CookedLodMeshes, CookedModelAsset, CookedSkin};
 
 use crate::{
     BuiltinOutcome, BuiltinSpecimens, CATALOG_TAG, CatalogWarmup, ModelMaterials, Precache, PrecacheStatus, RESIDENT_TAG, ResidentWarmup, RevealAsk, RevealCheck,
     RevealGate, RevealStatus, SETTLE_FRAMES, Specimen, SpecimenFlags, Streaming, StreamingConfig, WarmSpecimen, standard_material,
 };
 
-fn desc(name: &str) -> sf_model::Material {
-    sf_model::Material { name: name.to_owned(), ..sf_model::Material::default() }
+fn desc(name: &str) -> ol_model::Material {
+    ol_model::Material { name: name.to_owned(), ..ol_model::Material::default() }
 }
 
 fn entry(model: &str, layout: VertexLayout, flags: EntityFlags, submesh: u32, material: u32) -> CatalogEntry {
@@ -71,7 +71,7 @@ fn model(meshes: &mut Assets<Mesh>, name: &str, parts: usize, skinned: bool) -> 
         meshes: handles.clone(),
         lods: vec![CookedLodMeshes { error: 0.0, parts: (0..parts).map(|i| (i, u32::try_from(i).expect("small"))).collect() }],
         materials: (0..parts).map(|i| desc(&format!("{name}/{i}"))).collect(),
-        bounds: sf_model::Aabb { min: [0.0; 3], max: [1.0; 3] },
+        bounds: ol_model::Aabb { min: [0.0; 3], max: [1.0; 3] },
         skipped: None,
         ray_tracing: None,
         skin,

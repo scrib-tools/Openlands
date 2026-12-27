@@ -1,5 +1,5 @@
 //! What the whole game does while nothing happens: `exterior::build` over a made-up level and made-up records, no window,
-//! no GPU, no install, every system watched for a hundred frames of one fixed step each (`sf_diag_bevy::still`).
+//! no GPU, no install, every system watched for a hundred frames of one fixed step each (`ol_diag_bevy::still`).
 //!
 //! `cargo test -p mw_exterior_bevy --features bevy/debug --lib still_world -- --ignored --nocapture`, with
 //! `STILL_CRATE=<crate>` for the systems behind that crate's numbers.
@@ -18,9 +18,9 @@ use mw_devtools_bevy::perf::{Perf, PerfFlags};
 use mw_environment_bevy::render::RenderSettings;
 use mw_game_core::exterior::Quality;
 use mw_rpg_bevy::effects::test_records::{NPC, spell_db};
-use sf_app_bevy::AppPhase;
-use sf_bake::{Manifest, ProductKey, Store};
-use sf_diag_bevy::still::Still;
+use ol_app_bevy::AppPhase;
+use ol_bake::{Manifest, ProductKey, Store};
+use ol_diag_bevy::still::Still;
 
 use crate::exterior::{ExteriorOptions, IniQuestions, build};
 use crate::level::{LevelSetup, actors, worldspace};
@@ -30,7 +30,7 @@ const SETTLE: u32 = 300;
 const PEOPLE: usize = 20;
 
 /// Flat ground with [`PEOPLE`] standing on it.
-fn level() -> sf_level::Level {
+fn level() -> ol_level::Level {
     use std::fmt::Write as _;
     let (mut spawns, mut people) = (String::new(), String::new());
     for i in 0..PEOPLE {
@@ -43,14 +43,14 @@ fn level() -> sf_level::Level {
           spawns: [(name: \"start\", at: (0.0, 0.0, -4.0)),{spawns}],
           objects: [(name: \"floor\", shape: Ground(size: (60.0, 60.0)))], actors: [{people}])"
     );
-    sf_level::Level::parse(&text).expect("the made-up level")
+    ol_level::Level::parse(&text).expect("the made-up level")
 }
 
 fn options(store: Store) -> ExteriorOptions {
     let db = spell_db(&[("rat", 20)]);
     let mut manifest = Manifest::default();
     let nothing = store.put(&[], false).expect("an empty product");
-    manifest.products.insert(ProductKey::new(sf_world::bake::DIR_STEP, mw_world::ids::exterior().as_str()), nothing);
+    manifest.products.insert(ProductKey::new(ol_world::bake::DIR_STEP, mw_world::ids::exterior().as_str()), nothing);
     let level = level();
     let (ws, people) = (worldspace(&level.name), actors::resolve(&level, &db));
     assert_eq!(people.len(), PEOPLE);
@@ -110,7 +110,7 @@ fn options(store: Store) -> ExteriorOptions {
         open_ui: None,
         actors: Some(db.clone()),
         anim_hot: None,
-        bodies: sf_character_bevy::SmoothBodies::default(),
+        bodies: ol_character_bevy::SmoothBodies::default(),
         cloth: mw_physics::ClothMode::default(),
         worldspace: ws,
         water: mw_environment_bevy::water::WaterInputs::build(&db),
@@ -126,9 +126,9 @@ fn options(store: Store) -> ExteriorOptions {
 #[ignore = "measurement: systems per schedule and crate, and how many ran and changed nothing in 100 still frames"]
 fn still_world() {
     let dir = tempfile::tempdir().unwrap();
-    let base = sf_vfs::DirSource::scan("base", concat!(env!("CARGO_MANIFEST_DIR"), "/../../base")).expect("the game's base folder");
-    let framework = sf_vfs::DirSource::scan("framework", concat!(env!("CARGO_MANIFEST_DIR"), "/../../../superfargoth/base")).expect("the framework's");
-    let vfs = Arc::new(sf_vfs::Vfs::builder().mount(framework).mount(base).build());
+    let base = ol_vfs::DirSource::scan("base", concat!(env!("CARGO_MANIFEST_DIR"), "/../../base")).expect("the game's base folder");
+    let framework = ol_vfs::DirSource::scan("framework", concat!(env!("CARGO_MANIFEST_DIR"), "/../../../openlands/base")).expect("the framework's");
+    let vfs = Arc::new(ol_vfs::Vfs::builder().mount(framework).mount(base).build());
     let mut app = build(vfs, options(Store::open(dir.path()).unwrap()), true).expect("the game builds");
     // What needs a GPU or a window fails quietly here; the table counts it.
     app.insert_resource(FallbackErrorHandler(|_, _| {}));
@@ -139,7 +139,7 @@ fn still_world() {
     let still = Still::watch(&mut app);
     app.insert_resource(mw_game_core::exterior::Settled);
     // No model, clip or pipeline ever comes here: the loading screen does not wait for them.
-    let mut gate = app.world_mut().resource_mut::<sf_world_bevy::RevealGate>();
+    let mut gate = app.world_mut().resource_mut::<ol_world_bevy::RevealGate>();
     (gate.max_secs, gate.gates_max_secs, gate.precompile_max_secs) = (0.0, 0.0, 0.0);
     let in_game = |app: &App| *app.world().resource::<State<AppPhase>>().get() == AppPhase::InGame;
     for _ in 0..2000 {
@@ -155,7 +155,7 @@ fn still_world() {
         app.update();
     }
     let world = app.world_mut();
-    let people = world.query::<&sf_character_bevy::CharacterPlacement>().iter(world).count();
+    let people = world.query::<&ol_character_bevy::CharacterPlacement>().iter(world).count();
     println!("phase {:?}, {people} people, {} entities", world.resource::<State<AppPhase>>().get(), world.entities().count_spawned());
     still.start();
     let began = std::time::Instant::now();

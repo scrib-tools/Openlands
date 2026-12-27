@@ -1,4 +1,4 @@
-//! UI state in the player profile (`sf_mods::Profile`): built once from a
+//! UI state in the player profile (`ol_mods::Profile`): built once from a
 //! loaded profile, saved back when the player changes settings or bindings.
 //!
 //! - [`insert_from_profile`] resolves the registry from the profile's records,
@@ -7,7 +7,7 @@
 //!   resources and a [`UiProfile`] that remembers where to save.
 //! - Rebound actions go to `[bindings.<context>]` as input names (`key:Enter`,
 //!   `key:Ctrl+KeyS`, `pad:South`, `stick:Left`, `mouse:Left`), through
-//!   [`UiKeymap`] (`sf_ui::Keymap::save_to`): only actions and devices that
+//!   [`UiKeymap`] (`ol_ui::Keymap::save_to`): only actions and devices that
 //!   differ from the defaults are written (`confirm = { kbm = ["key:Space"] }`).
 //! - Saving follows console and PC convention: changes are written when the
 //!   player leaves the menus (no Menu or Modal screen takes input), or on exit,
@@ -23,8 +23,8 @@ use bevy_input::keyboard::KeyCode;
 use bevy_input::mouse::MouseButton;
 use bevy_reflect::enums::{DynamicEnum, DynamicVariant, Enum, VariantInfo, VariantType};
 use bevy_reflect::{FromReflect, TypeInfo, Typed};
-use sf_mods::{LoadedProfile, Profile};
-use sf_ui::{
+use ol_mods::{LoadedProfile, Profile};
+use ol_ui::{
     KeymapIssue, L10nIssue, LanguageIdentifier, Layer, Localizer, SettingError, SettingsStore,
     UiConflict, UiRegistry,
 };
@@ -159,7 +159,7 @@ pub fn parse_inputs(name: &str) -> Result<Vec<Binding>, String> {
     })
 }
 
-/// The keymap's engine check ([`sf_ui::Keymap::set_validator`]): the name maps
+/// The keymap's engine check ([`ol_ui::Keymap::set_validator`]): the name maps
 /// to Bevy inputs.
 pub fn validate_input(name: &str) -> Result<(), String> {
     parse_inputs(name).map(drop)

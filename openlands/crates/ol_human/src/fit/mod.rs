@@ -25,7 +25,7 @@ pub use wardrobe::{GarmentRow, Wardrobe, WardrobeError};
 pub use wear::{Worn, WornGarment, wear};
 
 use serde::{Deserialize, Serialize};
-use sf_model::AlphaMode;
+use ol_model::AlphaMode;
 
 use crate::SurfaceLook;
 
@@ -57,7 +57,7 @@ pub struct Garment {
     pub painted: Vec<Option<u16>>,
 }
 
-/// A picture on a garment, as a model's [`Material`](sf_model::Material) names it.
+/// A picture on a garment, as a model's [`Material`](ol_model::Material) names it.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Paint {
     /// VFS path: a mod's picture of that path takes its place.

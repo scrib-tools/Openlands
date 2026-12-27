@@ -1,5 +1,5 @@
 //! The static scene's occupancy gauges (`scene/*`, scene-runtime-plan.md §9):
-//! [`SceneSpace::stats`](sf_scene::SceneSpace::stats) summed over every space,
+//! [`SceneSpace::stats`](ol_scene::SceneSpace::stats) summed over every space,
 //! set every frame in `Last`, zeros included (a gauge that stops being set
 //! reads stale).
 //!
@@ -29,8 +29,8 @@
 use std::sync::LazyLock;
 
 use bevy_ecs::prelude::*;
-use sf_diag_bevy::{DiagCounters, sf_diag::unit};
-use sf_scene::{BatchGroupStats, BatchKey, MaterialClass};
+use ol_diag_bevy::{DiagCounters, ol_diag::unit};
+use ol_scene::{BatchGroupStats, BatchKey, MaterialClass};
 
 use crate::residency::SceneSpaces;
 use crate::upload::SLOT_BYTES;

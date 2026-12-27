@@ -12,9 +12,9 @@
 //!   over a [`SaveFs`] trait so tests can fail each step.
 //! - [`SlotDir`]: per-world folders, `<sequence>-<reason>.sfsave` names, rotation of automatic
 //!   saves.
-//! - [`cli`]: `sf_save info|verify|dump`.
+//! - [`cli`]: `ol_save info|verify|dump`.
 //!
-//! Owners of saved state keep their own types and versions; `sf_save_bevy` snapshots and
+//! Owners of saved state keep their own types and versions; `ol_save_bevy` snapshots and
 //! applies them in an app.
 
 pub mod cli;

@@ -2,13 +2,13 @@
 //! moves every instance, so it applies on restart; the tier switch sizes and the crossfade band are read each frame
 //! by the band maths (`crate::Bands`) and apply live, as does the ring planner's hysteresis (`crate::Ring`).
 
-use sf_tunables::{AnyDef, Def, Group, Lifetime, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Group, Lifetime, Source, Unit, def};
 
 pub const TILE_M: Def<f32> = def!(float "bigworld.tile_m" = 256.0)
     .range(64.0, 1024.0)
     .unit(Unit::Meters)
     .help("Edge of a square world tile on the ground: one instance block, one aggregate; changing it moves every instance")
-    .source(Source::Reference("sf_worldgen scatter.tile_m"))
+    .source(Source::Reference("ol_worldgen scatter.tile_m"))
     .lifetime(Lifetime::Restart)
     .group(Group::Foliage);
 

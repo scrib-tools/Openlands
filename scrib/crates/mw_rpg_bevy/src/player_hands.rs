@@ -1,12 +1,12 @@
-//! The host player's own hands for a page to read (`sf_held_page_bevy`): the journal, a book or note of the world.
+//! The host player's own hands for a page to read (`ol_held_page_bevy`): the journal, a book or note of the world.
 
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
 use mw_game_core::player::{PlayerBody, PlayerMode};
-use sf_camera_bevy::PlayerCamera;
-use sf_held_page_bevy::HeldPages;
-use sf_records::RecordId;
-use sf_ui_bevy::page::PageSurface;
+use ol_camera_bevy::PlayerCamera;
+use ol_held_page_bevy::HeldPages;
+use ol_records::RecordId;
+use ol_ui_bevy::page::PageSurface;
 
 #[derive(SystemParam)]
 pub(crate) struct PlayerHands<'w, 's> {

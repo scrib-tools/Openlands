@@ -3,7 +3,7 @@
 use bevy_color::Color;
 use bevy_math::Vec2;
 use bevy_grass::{GrassBlade, GrassSpecies, GrassStyle};
-use sf_groundcover::styles::{BladeOverrides, BladeStyleDef, SubSpeciesDef};
+use ol_groundcover::styles::{BladeOverrides, BladeStyleDef, SubSpeciesDef};
 
 /// Most sub-species a style lists: `bevy_grass` mixes at most 16 species, the style's own blades included.
 // tunables: const (a capacity: bevy_grass mixes at most 16 species per field)

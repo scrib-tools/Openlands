@@ -7,7 +7,7 @@ is replaced by the plan below. **C1 (Carry) is built** (2026-12-15, awaiting the
 and desaturation of the world (it is only dimmed), search, *More* and large pictures. Not built: C2 and after.
 Research: `docs/research/inventory-ui-games-2026-12-15.md`, `inventory-ui-skyrim-mods-2026-12-15.md`,
 `skyrim-mods-second-pass-2026-12-15.md`, `inventory-ui-mods-2026-12-14.md`. Builds on [ui.md](ui.md) "Inventory logic (U5)".
-Game side: [ui-adapter.md](../../../bevyrrowind/docs/specs/ui-adapter.md) "Inventory (Morrowind)". Ledger: `docs/ledger/ui.md`.
+Game side: [ui-adapter.md](../../../scrib/docs/specs/ui-adapter.md) "Inventory (Morrowind)". Ledger: `docs/ledger/ui.md`.
 Wiki: `docs/wiki/engine/ui-and-menus.md`.
 
 ## Goal
@@ -28,15 +28,15 @@ them in a fight; loot containers and barter on the same screen.
 |---|---|---|
 | Open/close with I or pad North; Esc/B closes | `mw_rpg_bevy/src/inventory_ui.rs:245` `toggle_inventory` | works; a centred fixed window (`:315`), not full screen |
 | World pauses while open | `inventory_ui.rs:55-65` screen records, `pause = "WhileOpen"` | works (U-P4) |
-| Browse a virtual icon grid, tabs, tooltips | `sf_ui_screens/src/inventory.rs:1-16`; tabs `inventory_ui.rs:193` | works; tabs and categories are lists in Rust (content-as-data breach) |
+| Browse a virtual icon grid, tabs, tooltips | `ol_ui_screens/src/inventory.rs:1-16`; tabs `inventory_ui.rs:193` | works; tabs and categories are lists in Rust (content-as-data breach) |
 | Drink a potion | `mw_rpg_bevy/src/item_use.rs:111` request, `:131` host | works |
 | Equip / take off (toggle on Use); held weapon follows | `item_use.rs:1-11`, `:224` `hold_equipped`; `mw_rpg/src/equip.rs:41` slot names, `:89` kind to slot | works (UI-2 awaiting owner); slot names and the kind-to-slot table are Rust |
-| Compare with what is worn | `sf_ui_inventory/src/compare.rs:57` | built, not called by the game; the catalog gives no stats (`inventory_ui.rs:144`) |
-| Split / merge stacks | `sf_ui_screens/src/inventory.rs:68-84` intents | screen sends them, the game ignores them (`inventory_ui.rs:21-25`) |
-| Weight | `sf_ui_inventory/src/view.rs:20` `Encumbrance`, `:153` `set_capacity` | carried total only; the game never sets a capacity |
+| Compare with what is worn | `ol_ui_inventory/src/compare.rs:57` | built, not called by the game; the catalog gives no stats (`inventory_ui.rs:144`) |
+| Split / merge stacks | `ol_ui_screens/src/inventory.rs:68-84` intents | screen sends them, the game ignores them (`inventory_ui.rs:21-25`) |
+| Weight | `ol_ui_inventory/src/view.rs:20` `Encumbrance`, `:153` `set_capacity` | carried total only; the game never sets a capacity |
 | Drop, eat, read, sort control, search box | - | missing (BG-45) |
 | Quick slots | `mw_player_bevy/src/combat.rs:702` `QuickItem` | combat seam only; fed by the test scaffold `mw_exterior_bevy/src/level/sparring_drinks.rs` |
-| Container (two panes, move, take all) and trade | `sf_ui_screens` `container.rs`, `trade.rs`; `inventory_ui.rs:334` | work as centred windows |
+| Container (two panes, move, take all) and trade | `ol_ui_screens` `container.rs`, `trade.rs`; `inventory_ui.rs:334` | work as centred windows |
 
 Free pad inputs on foot: d-pad Up toggles the view, d-pad Right is the secondary use (`mw_controls_bevy/src/lib.rs:190-192`).
 
@@ -103,10 +103,10 @@ Gaps to log in `industry-audit.md` when built: none beyond the open items of ui.
   adopting it means replacing our UI stack, and its cursor-carry model is mouse-first. Taken as reference only: screens
   drivable headless by semantic role (we already test through intents). Daggerfall Unity (MIT): trade window extends
   the inventory window (ui.md 2026-12-09 reuse check). OpenMW (GPL-3.0): item rules for the Morrowind adapter.
-- **Ours, kept:** `sf_ui_inventory` (keyed list model, tabs, search, sort chains, 1,000 stacks re-sort in 0.30 ms,
-  virtual grid, split/merge commands, `Encumbrance` with `after`, `Comparison`), `sf_rpg` `Loadout` and `EquipRules`
-  (rpg.md "Equipment"), the screen stack, router, pause policy and keymap (ui.md), `sf_ui_screens` grid, tooltip and
-  count dialog, the container and trade screens, `sf_rpg_ui` `seen.rs` (per-player "new" markers, journal), the combat
+- **Ours, kept:** `ol_ui_inventory` (keyed list model, tabs, search, sort chains, 1,000 stacks re-sort in 0.30 ms,
+  virtual grid, split/merge commands, `Encumbrance` with `after`, `Comparison`), `ol_rpg` `Loadout` and `EquipRules`
+  (rpg.md "Equipment"), the screen stack, router, pause policy and keymap (ui.md), `ol_ui_screens` grid, tooltip and
+  count dialog, the container and trade screens, `ol_rpg_ui` `seen.rs` (per-player "new" markers, journal), the combat
   `ItemUse` seam (combat.md "Consumables mid-fight"). New: the character screen layout, the verb request, the slot
   ring, the camera framing, belts, data kinds below.
 
@@ -128,7 +128,7 @@ share one model, one focus rule, one footer. A view is never a window; nothing o
   colour, and the arrow alone carries it for colour-blind players), one line of text, then a small facts line: weight, value,
   the owner when there is one, and the stats whose row asks for it. No key opens more (owner 2026-12-20: the arrow already
   compares; a held *More* key was built and removed the same day).
-  As built (INV3, 2026-12-20): `inv.stat` rows carry `facts: Never | Always | Below(n)` (default never; `sf_ui_inventory::Facts`);
+  As built (INV3, 2026-12-20): `inv.stat` rows carry `facts: Never | Always | Below(n)` (default never; `ol_ui_inventory::Facts`);
   `carry::facts_line` writes the shown stats in `order`, then weight, value and `ItemInfo::owner` (`sf-carry-facts`, Carry and Wear
   share it). Morrowind: condition is a stat fed by the adapter (`CarryCatalog::describe`, percent of the record's health) with
   `facts: Below(100)`, so it shows only on worn-down items; damage and armour stay the headline only.
@@ -160,24 +160,24 @@ its 3D models), drawn once off screen at the cell's and the focus size and cache
 rules in a file (`inv.icon_rule`: match category, keywords or model, give picture and colour; the shape of Skyrim's I4, MIT).
 As built (P1b, 2026-12-16): every `inv.icon_rule` that matches applies, lowest `order` first, a later one overriding what it names:
 `min_px` (the content's icon wins from this size up), `yaw`/`pitch`/`roll`/`margin`, `lights` (an `inv.light_set`; the rest is
-`picture.light.*`). The screens put an `ItemPicture` on each picture node of the Carry and Wear views; `sf_item_pictures_bevy` asks for
+`picture.light.*`). The screens put an `ItemPicture` on each picture node of the Carry and Wear views; `ol_item_pictures_bevy` asks for
 it after the layout, focused item first, keeps the icon until it is there, drops what left the screen. The host fills `ItemPictureRules`
 and `ModelStamp` (a fingerprint of the textures: one replaced texture draws every picture again, on demand).
-The studio (P1a): `sf_picture_bevy`. `Pictures::ask(picture, priority)` gives
+The studio (P1a): `ol_picture_bevy`. `Pictures::ask(picture, priority)` gives
 `Waiting`, `Ready(image)` or `Failed` (one log line; the caller keeps its icon). A picture = model (path or scene), stamp, view
 (yaw, pitch, roll, margin, lights; what is unset comes from `picture.*`) and size. The studio (one camera, key, fill and rim light on
-`sf_view_bevy::OFFSCREEN_LAYER`, far below the world) exists only while there is work and draws one model at a time, on real time.
+`ol_view_bevy::OFFSCREEN_LAYER`, far below the world) exists only while there is work and draws one model at a time, on real time.
 It copies only the shown meshes of the nearest level out of the scene asset, so lights, emitters and animation never exist; scales
 the model to radius 1 and frames its parts' bounds exactly; waits for meshes, textures and pipelines; draws 3x larger, averages in
 linear light. Files: `<folder>/<digest of model bytes, path, stamp, view, lights, size, format version>.png`. Not drawn: models with
 morph targets. The folder is held to `picture.folder_mb`, the files used longest ago first; `picture.kept` finished ones stay in memory.
 
-**As built (W2a, W2b, 2026-12-16).** The Wear view draws the body on a stage of its own (`sf_stage_bevy`: own camera, three lamps,
+**As built (W2a, W2b, 2026-12-16).** The Wear view draws the body on a stage of its own (`ol_stage_bevy`: own camera, three lamps,
 a dimmed place behind; the game's camera never moves, so a tight corner does not matter). Clothes change at once: the stage draws
 live, and other parts go into a second image that replaces the first on the frame it is whole (known pipelines: 1 drawn frame, 3-6
 ms; a first piece with vertex colours: 120-380 ms, its outfit's pipelines, the old picture staying). Not built: the blur of the
 place, backdrops as rows, the stage's view in the pipeline warm-up. The two views are one place with two
-tabs: a header (`sf_ui_screens/src/slide.rs` `ViewHeader`: Character | Bag, with the key's glyph) that stays still while the pages
+tabs: a header (`ol_ui_screens/src/slide.rs` `ViewHeader`: Character | Bag, with the key's glyph) that stays still while the pages
 under it slide (`ViewSlide`; the old page is disarmed and leaves in the `inventory.switch_view` row's time, the new one glides in
 with no overshoot; turning round mid-slide brings the returning page back from where it was; reduced motion fades). The switch plays
 two cues in turn (`FeelDef.sounds`: "book page", "book page2" in Morrowind's rows). The Wear view opens on the whole body and goes
@@ -186,7 +186,7 @@ wide (`ui.inventory.scroll_glide_s`, 0.1 s). **See all:** R (pad Y) on a slot of
 (`InventoryView::set_fit`, row field `fits.<slot>`); a chip "Only what fits: Head - Show all" (click) and R take the cut off; the
 Character tab returns to that slot, aimed. **"All" (C):** the Character view's first entry, an `inv.slot_layout` row with `all: true`: whole body, and a scrolling grid of every wearable of bag and body (wiki: ui-and-menus). Drops of one pause lie beside each other (`items.drop.spacing_m`).
 **As built (W3-A, 2026-12-16).** One dim for the whole screen: `sf-inventory-dim`, a child of the root behind both pages 
-(`ViewSlide::dim`); it never moves, and `StageBackdrop` (`sf_stage_bevy` `backdrop.rs`) blends it between its `rest` colour (the bag's scrim) and
+(`ViewSlide::dim`); it never moves, and `StageBackdrop` (`ol_stage_bevy` `backdrop.rs`) blends it between its `rest` colour (the bag's scrim) and
 the row's colour at `stage.backdrop.dim` x the row's `dim`, never through clear, so a slide or a turn-round never shows the place undimmed.
 The leaving page is placed one width from the arriving page after the motions (`slide::advance_leaving`) and goes when that motion ends;
 the body (`StageView`) stays until its page is gone. **Background = `inv.backdrop` rows** (`BackdropDef`: `label`, `colour`, `image`, `dim` factor,
@@ -194,7 +194,7 @@ the body (`StageView`) stays until its page is gone. **Background = `inv.backdro
 `BackdropChoice` (the lab's Stage > Background row, live); one more is one more row in any records file. **Slot mark:** one node
 `sf-wear-mark` that glides to the focused slot (`ui.feel` row `inventory.mark`); its look is theme only: `--quiet-mark-color`,
 `--quiet-mark-width` and the rule `.sf-wear-mark` (`border-left-width` = bar; `border-width` = box; `border-bottom-width` = underline;
-`var()` works in per-side widths, tested in `sf_ui_css`). **Click on a slot** only selects it; right click or X (pad left stick click,
+`var()` works in per-side widths, tested in `ol_ui_css`). **Click on a slot** only selects it; right click or X (pad left stick click,
 `Context3`, hint only when something is worn there) takes off what the slot wears; Enter and a click on an item of the row still wear it.
 
 ### Feel
@@ -260,10 +260,10 @@ Capacity and load come from the stats roles `CarryCapacity` and `Encumbrance` (s
 play is graded (KCD2): above `inventory.load.heavy_ratio` running costs more; above 1 no sprint and a speed scale that
 falls with the overload. The game's rule is the adapter's; the classic arm is the adapter's hard stop.
 
-As built (INV7, 2026-12-20): the framework knob is `sf_action::MoveLimit { speed_scale, sprint, stamina_scale }`, the
+As built (INV7, 2026-12-20): the framework knob is `ol_action::MoveLimit { speed_scale, sprint, stamina_scale }`, the
 shell's `ActionMoveLimit` component into `Sense::limit` (no gait cap existed: combat's overburden tier only filters moves
 through `ActionLoad`). The step refuses Sprint like the gate, scales the steered velocity of every gait and hands the limit
-on in `ActionOutput::limit`; `sf_combat` multiplies the sprint and jump stamina costs by it (this engine charges no stamina
+on in `ActionOutput::limit`; `ol_combat` multiplies the sprint and jump stamina costs by it (this engine charges no stamina
 for running, so "running costs more" is the sprint and the jump). The game's graded rule is `mw_combat::load::LoadParams::
 move_limit`: up to the heavy ratio nothing, to the limit the cost rises to `inventory.load.heavy_stamina_scale`, over it no
 sprint and speed `2 - ratio` down to the floor. Carried = every piece in the bag, worn included (`mw_rpg_bevy::stats::
@@ -306,20 +306,20 @@ texture (ui.md "World-space UI").
 | `ui.feel` | action, motion verb, sound cue | the table in "Feel" | cues, optional patch |
 | `ui.column` | (exists) | name, weight, value | stat columns |
 
-Framework defaults live in `superfargoth/base/framework/records/inventory.ron`; a game's in its base mod's
+Framework defaults live in `openlands/base/framework/records/inventory.ron`; a game's in its base mod's
 `records/inventory.ron`; strings in `l10n/<locale>/*.ftl`; look in the theme's CSS (tokens only). One more tab,
 category, stat, slot or belt needs a file.
 
 ### Idle on the stage (W3-B, built 2026-12-16)
 
-While the stage is up and the game paused, the stage's copies follow a double of the body (`sf_character_bevy` `StageDouble`:
+While the stage is up and the game paused, the stage's copies follow a double of the body (`ol_character_bevy` `StageDouble`:
 its own rig, `Animator` and cloth, marked `AnimPreview`), so the body in the world, its shadow and its graph never change and
 nothing is restored on closing. **How it stands = `inv.stage_idle` rows** (`StageIdleDef`): the first by `order` whose `when`
 (graph parameters, by name or number) fits; `follow` copies parameters of the body every frame (stance, torch), `set`,
 `gestures` (parameters and a trigger), `every_s` (shortest and longest wait). A wrong word is a warning at load and the row is
 left out; no fitting row, or a graph without the parameters, is the still body and one log line. No gesture starts while a slot
 is aimed; a shot on a bone follows only past `shot_slack_m`. **Held things** have a readiness of the stage's own
-(`sf_character_bevy` `StageReadiness`; the world's when none is set): the host sets drawn while a main-hand weapon is equipped,
+(`ol_character_bevy` `StageReadiness`; the world's when none is set): the host sets drawn while a main-hand weapon is equipped,
 so a weapon put away in the world is in the hand here with its stance, and at ease with empty hands. Which things show, and
 where, stays the record's two mounts. Later (not built): a tired or hurt idle is one more condition.
 
@@ -366,7 +366,7 @@ Owner 2026-12-16: C2, W1, P1, then INV4 and INV5 (drop, eat, read) are built bef
 | INV14 | Batch: mark several items, then move, drop or sell them together (owner 2026-12-16, later; survey shipped games first) | mark ten, drop them in one go |
 
 Each slice is proven reachable first (the kit gives the items, the verb is offered with its binding, the system runs
-in the scene) and registered in `bevyrrowind/docs/visual-checks/player-ui.md`. INV2 before any slice that adds
+in the scene) and registered in `scrib/docs/visual-checks/player-ui.md`. INV2 before any slice that adds
 content.
 
 ## From the UI mods (2026-12-14, `docs/research/inventory-ui-mods-2026-12-14.md`; sources and licences there)

@@ -12,8 +12,8 @@ use std::time::{Duration, Instant};
 use mw_install::MorrowindInstall;
 use mw_nif::glam::Vec3;
 use rayon::prelude::*;
-use sf_model::{CookSettings, Cooked};
-use sf_vfs::Vfs;
+use ol_model::{CookSettings, Cooked};
+use ol_vfs::Vfs;
 
 #[derive(Default)]
 struct Totals {
@@ -44,7 +44,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let explicit = std::env::args().nth(1).map(std::path::PathBuf::from);
     let (install, _) = MorrowindInstall::detect(explicit.as_deref())?;
     let vfs = mw_vfs::mount_install(&install, Vfs::builder())?.vfs;
-    let is_nif = |p: &&sf_vfs::VfsPath| std::path::Path::new(p.as_str()).extension().is_some_and(|e| e.eq_ignore_ascii_case("nif"));
+    let is_nif = |p: &&ol_vfs::VfsPath| std::path::Path::new(p.as_str()).extension().is_some_and(|e| e.eq_ignore_ascii_case("nif"));
     let paths: Vec<_> = vfs.paths().filter(is_nif).cloned().collect();
     let totals = Mutex::new(Totals::default());
     let started = Instant::now();
@@ -104,7 +104,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         if t.skinned_models + t.morph_models > 0 {
             let cook_start = Instant::now();
             let model = mw_bake::to_model(&nif);
-            let cooked = sf_model::cook(&model, &CookSettings::default());
+            let cooked = ol_model::cook(&model, &CookSettings::default());
             t.cook_cpu = cook_start.elapsed();
             let kind = match &cooked {
                 Ok(Cooked::Skinned(_)) => "skinned".to_owned(),

@@ -1,13 +1,13 @@
-//! A level's `cover` (superfargoth test-levels.md "Part 2"): snow or ash that lies from the start and stays. It lies on the
+//! A level's `cover` (openlands test-levels.md "Part 2"): snow or ash that lies from the start and stays. It lies on the
 //! surface weather's own cells ([`WorldSurface`]), which the level's `climates` give it, so everything that reads the game's snow
 //! reads this. A panel changes it while the level runs: `level.cover.snow` and `level.cover.ash`, sliders from 0 to 1.
 
 use bevy::prelude::*;
-use sf_level::{Level, LevelCover};
-use sf_scenekit_bevy::KitAppExt;
-use sf_scenekit_bevy::sf_scenekit::KitValue;
-use sf_surface_bevy::sf_surface::Channel;
-use sf_weather_bevy::{WeatherSystems, WorldSurface, surface_set};
+use ol_level::{Level, LevelCover};
+use ol_scenekit_bevy::KitAppExt;
+use ol_scenekit_bevy::ol_scenekit::KitValue;
+use ol_surface_bevy::ol_surface::Channel;
+use ol_weather_bevy::{WeatherSystems, WorldSurface, surface_set};
 
 /// What lies on the level now.
 #[derive(Resource, Clone, Copy, Debug, PartialEq)]

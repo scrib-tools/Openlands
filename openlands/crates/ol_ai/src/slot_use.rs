@@ -4,8 +4,8 @@
 //! [`SlotOutputs`]: at most one claim request and the body's goal.
 //!
 //! **Canonical technique:** UE5 Smart Objects' order (find, claim, move, mark occupied, use,
-//! release; a lost claim ends the use) over our claim table (`sf_interaction::Claims`). `S` is the
-//! host's slot handle (`sf_interaction::SlotRef` in the game); `sf_ai` names no interaction type.
+//! release; a lost claim ends the use) over our claim table (`ol_interaction::Claims`). `S` is the
+//! host's slot handle (`ol_interaction::SlotRef` in the game); `ol_ai` names no interaction type.
 //!
 //! - **Seeking** (the start): the host's `pick` is asked when `retry_at` is due; a pick asks
 //!   `Claim` or `Enqueue` and waits for the answer (**Claiming**: the claim table answers on a
@@ -47,7 +47,7 @@ pub enum PickKind {
     Enqueue,
 }
 
-/// The host's pick (`sf_interaction::npc::pick_slot` in the game).
+/// The host's pick (`ol_interaction::npc::pick_slot` in the game).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SlotPick<S> {
     pub slot: S,

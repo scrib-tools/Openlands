@@ -1,5 +1,5 @@
-//! The texture cook (`superfargoth/docs/specs/textures.md` §5 "Part A"; adapter
-//! `bevyrrowind/docs/specs/textures-adapter.md` §4 "T3 cook"): every texture a referenced model
+//! The texture cook (`openlands/docs/specs/textures.md` §5 "Part A"; adapter
+//! `scrib/docs/specs/textures-adapter.md` §4 "T3 cook"): every texture a referenced model
 //! uses, except those the de-light index serves, as `BCn` KTX2 for its role.
 //!
 //! Products:
@@ -36,14 +36,14 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
-use sf_bake::{BakeError, Baker, Digest, Inputs, Manifest, ObjectTail, PlanCx, ProductKey, RunCx, Step, Store};
-use sf_texture::ktx2_out::is_block_aligned;
-use sf_texture::{
+use ol_bake::{BakeError, Baker, Digest, Inputs, Manifest, ObjectTail, PlanCx, ProductKey, RunCx, Step, Store};
+use ol_texture::ktx2_out::is_block_aligned;
+use ol_texture::{
     AlphaUse, Bc7Quality, BlockFormat, Channel, ChannelMap, PackProfile, PackRole, Rewrap, Role as TexRole, SkipReason, SourceY, SuffixRule,
     cook_levels, encode_level, fill_empty_level0, linear_mip_chain, specular_to_orm,
     format_for, level_len, read_source, rewrap_mapped, write_ktx2,
 };
-use sf_vfs::{SourceIndex, Vfs, VfsPath, VfsSource};
+use ol_vfs::{SourceIndex, Vfs, VfsPath, VfsSource};
 
 use crate::delight::{DelightIndex, DelightReport, Role, TextureUse, is_sky_or_ui, sole_variant, stem};
 use crate::texture_profiles::TextureSources;
@@ -83,7 +83,7 @@ pub const DEPTHS_PATH: &str = "cooked/texture_depths.postcard";
 pub const DEPTH_MAX_SIZE: u32 = 1024;
 /// What a depth map's served path adds to its companion's stem ([`depth_path`]).
 pub const DEPTH_SUFFIX: &str = "_depth";
-/// Bump when the cook's decisions or `sf_texture`'s rewrap, mips or encoders change.
+/// Bump when the cook's decisions or `ol_texture`'s rewrap, mips or encoders change.
 pub const VERSION: u32 = 3;
 /// The BC7 profile the cook encodes with (textures.md §5: `quality: Basic | Fast`).
 pub const QUALITY: Bc7Quality = Bc7Quality::Basic;
@@ -100,7 +100,7 @@ pub enum CookAlpha {
 }
 
 impl CookAlpha {
-    /// The `sf_texture` role it cooks as.
+    /// The `ol_texture` role it cooks as.
     pub const fn role(self) -> TexRole {
         TexRole::Color {
             alpha: match self {
@@ -198,7 +198,7 @@ pub struct CookMeta {
     /// An ORM-slot companion, cooked linear glTF ORM ([`OrmJob`], [`cook_orm`]).
     pub orm: bool,
     /// Level 0's empty channel was rebuilt from level 1 (the profile's
-    /// [`sf_texture::Quirk::FillEmptyLevel0`]).
+    /// [`ol_texture::Quirk::FillEmptyLevel0`]).
     pub level0_rebuilt: bool,
 }
 
@@ -358,7 +358,7 @@ pub struct OrmJob {
     /// A legacy specular map ([`PackRole::SpecularShininess`]): decoded and converted
     /// ([`specular_to_orm`]), never rewrapped.
     pub specular: bool,
-    /// The canonical channel the profile's [`sf_texture::Quirk::FillEmptyLevel0`] rebuilds at
+    /// The canonical channel the profile's [`ol_texture::Quirk::FillEmptyLevel0`] rebuilds at
     /// level 0 when it is empty there and not at level 1; `None`: as shipped.
     pub fill_level0: Option<Channel>,
 }
@@ -440,17 +440,17 @@ pub fn normal_companion<'s>(
     })
 }
 
-/// `mesh.cook`'s tangent rule ([`sf_model::steps::TangentRule`], textures-adapter.md §2): **every**
+/// `mesh.cook`'s tangent rule ([`ol_model::steps::TangentRule`], textures-adapter.md §2): **every**
 /// material gets `MikkTSpace` tangents, normal-mapped or not, lit or unlit (B2, the UE convention:
 /// a tangent basis on every static mesh). `VERTEX_TANGENTS` is part of Bevy's mesh pipeline key,
 /// so a static without tangents splits pipelines and depth batch sets from one with them, and
-/// unlit surfaces fold into the lit material classes (`sf_world_bevy` `matclass.rs`: `unlit` is
+/// unlit surfaces fold into the lit material classes (`ol_world_bevy` `matclass.rs`: `unlit` is
 /// per-material data), so they must carry them too. Costs 16 bytes a vertex; asks no file, so a
 /// pack that adds or removes a normal-map companion re-cooks no model. Version 3: the rule before
 /// it asked for companions under [`TextureSources::normal_suffixes`] (versions 1, and 2+ per
 /// suffix union).
-pub fn tangent_rule() -> sf_model::steps::TangentRule {
-    sf_model::steps::TangentRule { version: 3, wants: Arc::new(|_: &sf_model::Material, _: &mut RunCx<'_>| Ok(true)) }
+pub fn tangent_rule() -> ol_model::steps::TangentRule {
+    ol_model::steps::TangentRule { version: 3, wants: Arc::new(|_: &ol_model::Material, _: &mut RunCx<'_>| Ok(true)) }
 }
 
 /// Adds the normal-map companions of every base-colour reference in `uses` to `plan`: a
@@ -530,8 +530,8 @@ pub fn cook_orm(path: &str, bytes: &[u8], orm: &OrmJob, quality: Bc7Quality) -> 
 
 /// One height-normal companion's `texture.cook.depth` output (tx-pom, textures-adapter.md §7): its
 /// height channel as Bevy's linear depth map (`1 − height`, BC4). A DXT5 `_nh` splits block-exactly
-/// (its alpha block *is* a BC4 block, complemented: `sf_texture::remap`); an uncompressed or BC7
-/// one is decoded and its height cooked (`sf_texture::cook`, BC4). Then capped to
+/// (its alpha block *is* a BC4 block, complemented: `ol_texture::remap`); an uncompressed or BC7
+/// one is decoded and its height cooked (`ol_texture::cook`, BC4). Then capped to
 /// [`DEPTH_MAX_SIZE`] by dropping top levels. Always a served file (never in place: the shipped
 /// file is the normal). `shipped_vram` is 0: the height ships inside the normal companion.
 pub fn cook_depth(path: &str, bytes: &[u8], depth: &DepthJob, quality: Bc7Quality) -> (Vec<u8>, CookMeta) {
@@ -561,7 +561,7 @@ pub fn cook_depth(path: &str, bytes: &[u8], depth: &DepthJob, quality: Bc7Qualit
             (write_ktx2(format_for(role), w, h, &levels), CookPath::Encoded)
         }
     };
-    let ktx2 = match sf_texture::level_cap::cap_ktx2(&ktx2, Some(DEPTH_MAX_SIZE)) {
+    let ktx2 = match ol_texture::level_cap::cap_ktx2(&ktx2, Some(DEPTH_MAX_SIZE)) {
         Ok((capped, plan)) if plan.skip > 0 => capped.into_owned(),
         _ => ktx2,
     };
@@ -588,7 +588,7 @@ fn cook_with(path: &str, bytes: &[u8], job: &CookJob, orm_job: Option<&OrmJob>, 
     let normal = job.normal.is_some();
     let orm = orm_job.is_some();
     // A normal or ORM companion is remapped to the canonical layout (+Y, linear:
-    // `sf_texture::rewrap::canonical`); colour rewraps keep every shipped channel: the alpha use
+    // `ol_texture::rewrap::canonical`); colour rewraps keep every shipped channel: the alpha use
     // only matters to an encode.
     let (layout, role) = match (job.normal, orm_job) {
         (Some(n), _) => (n.layout, TexRole::Normal { source_y: n.source_y }),
@@ -671,7 +671,7 @@ fn cook_with(path: &str, bytes: &[u8], job: &CookJob, orm_job: Option<&OrmJob>, 
 
 /// Rebuilds a rewrapped ORM's empty level-0 `channel` from level 1 ([`fill_empty_level0`], the
 /// profile's quirk), rewriting its KTX2. False (unchanged) when the rule doesn't apply.
-fn rebuild_level0(r: &mut sf_texture::Rewrapped, channel: Channel) -> bool {
+fn rebuild_level0(r: &mut ol_texture::Rewrapped, channel: Channel) -> bool {
     let Ok(Some(source)) = read_source(&r.ktx2) else { return false };
     let mut levels: Vec<Vec<u8>> = source.levels.iter().map(|l| l.to_vec()).collect();
     if !fill_empty_level0(r.format, &mut levels, r.width, r.height, channel) {
@@ -1353,23 +1353,23 @@ impl VfsSource for CookedTextureLayer {
     /// A served cook product read in place when its object is stored raw (they all are:
     /// `texture.cook` does not compress), so a texture loaded at its floor or a streamed level
     /// reads only the prefix it needs (BG-117); index files and LZ4 objects come from memory.
-    fn open(&self, path: &VfsPath) -> std::io::Result<sf_vfs::VfsReader> {
+    fn open(&self, path: &VfsPath) -> std::io::Result<ol_vfs::VfsReader> {
         let Some(served) = self.files.get(path) else { return Ok(Box::new(std::io::Cursor::new(self.read(path)?))) };
         let Some((file, start, len)) = self.store.open_raw(&served.object)? else {
             return Ok(Box::new(std::io::Cursor::new(self.read(path)?)));
         };
-        let mut window = sf_vfs::FileWindow::new(file, start, len)?;
+        let mut window = ol_vfs::FileWindow::new(file, start, len)?;
         if served.trailer {
             let len = product_len(&mut window)
                 .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::InvalidData, format!("{path}: cook product has no meta")))?;
-            window = sf_vfs::FileWindow::new(window.into_file(), start, len)?;
+            window = ol_vfs::FileWindow::new(window.into_file(), start, len)?;
         }
         Ok(Box::new(window))
     }
 }
 
 /// The length of a product before its meta trailer ([`meta_start`]), read from the end of `product` without reading the rest.
-fn product_len(product: &mut sf_vfs::FileWindow) -> Option<u64> {
+fn product_len(product: &mut ol_vfs::FileWindow) -> Option<u64> {
     use std::io::{Read as _, Seek as _, SeekFrom};
     let total = product.len();
     product.seek(SeekFrom::Start(total.checked_sub(4)?)).ok()?;

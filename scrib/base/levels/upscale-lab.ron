@@ -1,6 +1,6 @@
-// Synthetic test level (docs/specs/test-levels.md): what an upscaler finds hard, in one view (superfargoth upscaler.md U5; visual
+// Synthetic test level (docs/specs/test-levels.md): what an upscaler finds hard, in one view (openlands upscaler.md U5; visual
 // check UP-1): thin lines at 5, 16 and 40 m, wires and cables, leaves, somebody running past behind a fence, particles.
-// Meters, y up, x east, z south. Open with `bevyrrowind scene level-upscale`.
+// Meters, y up, x east, z south. Open with `scrib scene level-upscale`.
 (
     name: "upscale-lab",
     description: "fences at 5, 16 and 40 m, wires, cables and thin steps, two trees, a runner behind the near fence, every particle effect on its stand at the right",

@@ -8,10 +8,10 @@ use std::time::{Duration, Instant, SystemTime};
 
 use bevy::ecs::message::Messages;
 use bevy::prelude::*;
-use sf_save_bevy::sf_save::{Limits, ReadSeek, SaveFile, SaveFs, SaveReason, SectionFlags, StdFs, read_meta, verifies};
-use sf_save_bevy::{Picture, SaveConfig, SaveDisplay, SaveDone, SavePictures, SaveRequest, SaveSession, SaveStorage, SfSavePlugin};
-use sf_tunables_bevy::{SetBy, Tunables, Value};
-use sf_ui_screens::{MainMenuEntry, MainMenuFocus, MainMenuParts, SaveLoadChoice, SaveLoadEvent, SaveLoadScreen};
+use ol_save_bevy::ol_save::{Limits, ReadSeek, SaveFile, SaveFs, SaveReason, SectionFlags, StdFs, read_meta, verifies};
+use ol_save_bevy::{Picture, SaveConfig, SaveDisplay, SaveDone, SavePictures, SaveRequest, SaveSession, SaveStorage, OlSavePlugin};
+use ol_tunables_bevy::{SetBy, Tunables, Value};
+use ol_ui_screens::{MainMenuEntry, MainMenuFocus, MainMenuParts, SaveLoadChoice, SaveLoadEvent, SaveLoadScreen};
 
 use crate::main_menu::tests::{choose, menu, release_with, temp_root};
 use crate::main_menu::{CONTINUE, LOAD, MAIN_MENU, NEW_GAME, OPTIONS, QUIT};
@@ -26,9 +26,9 @@ struct Made(&'static str, f64, Option<u8>);
 /// Manual saves of one playthrough, oldest first, written into `root` by an earlier run.
 fn play(root: &Path, saves: &[Made]) -> Vec<PathBuf> {
     let mut app = App::new();
-    app.add_plugins(SfSavePlugin { config: SaveConfig { root: root.to_path_buf(), background: false, ..default() } })
-        .insert_resource(sf_world_bevy::WorldOverlay::default())
-        .insert_resource(sf_sky_bevy::GameClock::default());
+    app.add_plugins(OlSavePlugin { config: SaveConfig { root: root.to_path_buf(), background: false, ..default() } })
+        .insert_resource(ol_world_bevy::WorldOverlay::default())
+        .insert_resource(ol_sky_bevy::GameClock::default());
     mw_saves_bevy::register(&mut app);
     // The tunables' values are in after the first update.
     app.update();

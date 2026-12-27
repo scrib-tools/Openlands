@@ -1,4 +1,4 @@
-//! **Site preparation: river-valley terraces** (`valley_terrace`, spec `superfargoth/docs/specs/site-prep.md`, slice
+//! **Site preparation: river-valley terraces** (`valley_terrace`, spec `openlands/docs/specs/site-prep.md`, slice
 //! SP-1a): reshapes the dry banks of a channel into a terraced valley (a quay at the water, treads stepping up to the
 //! bank top, risers between them) and writes the result as one height stamp (format v1, [`crate::stamps`]) plus a
 //! `valley.json` report. Generic: a guide sampler, a sea level and a town extent in; nothing here names a game.

@@ -1,6 +1,6 @@
 // Screen-space light shaft occlusion (aerial-shadow.md "S3", FG-12; Mitchell, GPU Gems 3 ch. 13;
 // UE "Light Shaft Occlusion" / "Light Shaft Bloom"): the passes' uniforms, the open-sky test, the
-// bloom's source colour and falloff, and the occlusion the composite applies to the fog's sun term. CPU twin: `sf_atmos::shafts` (change both together). The vendored `render_sky`
+// bloom's source colour and falloff, and the occlusion the composite applies to the fog's sun term. CPU twin: `ol_atmos::shafts` (change both together). The vendored `render_sky`
 // (patch "own, LSO") carries its own copy of `shaft_occlusion` (it cannot import this crate).
 
 // One pass (mask or one radial blur); field order is the layout: `ShaftsPassUniform` (shafts.rs).
@@ -20,11 +20,11 @@ struct ShaftsPass {
 struct ShaftsBloom {
     // Added colour per unit of blurred bloom: tint x scale x the off-screen fade x the night gate.
     tint: vec3<f32>,
-    // Pre-exposed luminance that must be exceeded to bloom (`sf_atmos::shafts::bloom_color`).
+    // Pre-exposed luminance that must be exceeded to bloom (`ol_atmos::shafts::bloom_color`).
     threshold: f32,
     // Pre-exposed luminance a scene colour is rescaled down to before the threshold.
     max_luminance: f32,
-    // Falloff radius around the sun, screen heights (`sf_atmos::shafts::bloom_falloff`).
+    // Falloff radius around the sun, screen heights (`ol_atmos::shafts::bloom_falloff`).
     radius: f32,
     // The view's width / height.
     aspect: f32,
@@ -42,7 +42,7 @@ fn open_depth(depth: f32, uv: vec2<f32>, view_from_clip: mat4x4<f32>, depth_m: f
 }
 
 // Light shaft bloom's source colour of one pre-exposed scene colour: luminance rescaled down to
-// `max_luminance`, then only its excess over `threshold`, hue kept (`sf_atmos::shafts::bloom_color`).
+// `max_luminance`, then only its excess over `threshold`, hue kept (`ol_atmos::shafts::bloom_color`).
 fn bloom_color(rgb_in: vec3<f32>, threshold: f32, max_luminance: f32) -> vec3<f32> {
     let rgb = max(rgb_in, vec3(0.0));
     let l = dot(rgb, vec3(0.2126, 0.7152, 0.0722));
@@ -53,7 +53,7 @@ fn bloom_color(rgb_in: vec3<f32>, threshold: f32, max_luminance: f32) -> vec3<f3
     return rgb * (kept / l);
 }
 
-// `(1 - d / radius)^2` around the sun, `d` in screen heights (`sf_atmos::shafts::bloom_falloff`).
+// `(1 - d / radius)^2` around the sun, `d` in screen heights (`ol_atmos::shafts::bloom_falloff`).
 fn bloom_falloff(uv: vec2<f32>, sun: vec2<f32>, aspect: f32, radius: f32) -> f32 {
     if radius <= 0.0 {
         return 0.0;
@@ -75,7 +75,7 @@ struct LightShafts {
 
 // The multiplier on the in-scattering of the light toward `light_dir` seen along `ray_dir`:
 // `1 - darkness * (1 - o) * lobe`, `o` the blurred mask at `uv` (open sky toward the sun), `lobe`
-// Henyey-Greenstein normalised to 1 at the sun (`sf_atmos::shafts::{lobe, occlusion}`).
+// Henyey-Greenstein normalised to 1 at the sun (`ol_atmos::shafts::{lobe, occlusion}`).
 fn shaft_occlusion(ls: LightShafts, occlusion: texture_2d<f32>, s: sampler, uv: vec2<f32>, ray_dir: vec3<f32>) -> f32 {
     if ls.darkness <= 0.0 {
         return 1.0;

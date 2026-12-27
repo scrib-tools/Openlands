@@ -2,7 +2,7 @@
 //!
 //! - **Options.** After each step the open conversation's options are evaluated on the host
 //!   (`DialogueSession::options` over the pack rules, [`MwFacts`] and the shared
-//!   [`DialogueMemory`]) and fed to the window as rows (`sf_rpg_ui::option_rows`): locked gates
+//!   [`DialogueMemory`]) and fed to the window as rows (`ol_rpg_ui::option_rows`): locked gates
 //!   with have/need, checks with their odds, failed checks greyed until their retry rule reopens.
 //! - **A pick** ([`Rpg::pick_option`], the window's `DialogueRequest::PickOption`): an open option
 //!   answers through its `then`; a check option is tried ([`checks::resolve`] with
@@ -22,17 +22,17 @@ use bevy_log::{debug, info, warn};
 use mw_game_core::player::HOST_KEY;
 use mw_rpg::checks::stat_id;
 use mw_rpg::{MwRuleDialogue, MwSheets, MwSkillCheckRules, ResultEffect, Target};
-use sf_records::RecordId;
-use sf_rpg::checks::{self, CheckError, CheckMode, CheckTry};
-use sf_rpg::options::{self, OptionEnv, OptionRow};
-use sf_rpg::rules::{Concept, DialogueEffect, DialogueMemory, DialogueTick, MemoryView, Query, QueryCtx, Req, RuleIdx};
-use sf_rpg::{ConversationCtx, DialogueOutput, RpgEvent};
-use sf_rpg_ui::{CheckShown, DialogueView, option_rows};
-use sf_stats_bevy::StatCommand;
-use sf_stats_bevy::sf_stats::{CauseKind, StatOp, StatOwner};
-use sf_ui_screens::talk_host;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{Def, Net, Scope, Source, Unit, def};
+use ol_records::RecordId;
+use ol_rpg::checks::{self, CheckError, CheckMode, CheckTry};
+use ol_rpg::options::{self, OptionEnv, OptionRow};
+use ol_rpg::rules::{Concept, DialogueEffect, DialogueMemory, DialogueTick, MemoryView, Query, QueryCtx, Req, RuleIdx};
+use ol_rpg::{ConversationCtx, DialogueOutput, RpgEvent};
+use ol_rpg_ui::{CheckShown, DialogueView, option_rows};
+use ol_stats_bevy::StatCommand;
+use ol_stats_bevy::ol_stats::{CauseKind, StatOp, StatOwner};
+use ol_ui_screens::talk_host;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{Def, Net, Scope, Source, Unit, def};
 
 use super::{Rpg, Talk, View};
 use crate::stats::MwStats;

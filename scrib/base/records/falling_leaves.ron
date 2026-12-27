@@ -1,4 +1,4 @@
-// What a kind of tree sheds (`sf.fx.shed`; superfargoth/docs/specs/fall-leaves.md). One more kind is one more entry; a tree names it (`sheds` of a
+// What a kind of tree sheds (`sf.fx.shed`; openlands/docs/specs/fall-leaves.md). One more kind is one more entry; a tree names it (`sheds` of a
 // level's `scatter` species). Off in the game: `fx.leaves.enabled`. The owner chose "lively" (2026-12-25): always a few in the air, a clear
 // flurry in a gust. The numbers are Guesses until the owner looked.
 [

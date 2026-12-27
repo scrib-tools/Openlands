@@ -32,7 +32,7 @@ use std::collections::BTreeMap;
 use std::fmt;
 use std::path::PathBuf;
 
-use sf_world::WorldspaceId;
+use ol_world::WorldspaceId;
 
 use super::{SitesFile, Status};
 use crate::filter::{Declared, set};
@@ -66,7 +66,7 @@ pub fn declared() -> Vec<Declared> {
         d("pad.water_margin_m", 1.0, "m", 0.0, 5.0, "Guess", "a pad keeps this far from water, in height and from shores"),
         d("pad.spacing_m", 2.0, "m", 0.5, 10.0, "Guess(4 samples across the default blend; quality against cost)",
           "sample spacing of a pad stamp"),
-        d("pad.max_band_deg", 46.0, "deg", 20.0, 70.0, "Reference(sf_controller MoverParams::max_slope_deg default 46)",
+        d("pad.max_band_deg", 46.0, "deg", 20.0, 70.0, "Reference(ol_controller MoverParams::max_slope_deg default 46)",
           "a pad whose fade band is steeper than this is refused"),
     ]
 }

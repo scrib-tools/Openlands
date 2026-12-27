@@ -8,7 +8,7 @@
 //! `crates/renderer/src/texture_registry/upload.rs` (`flush_pending_promotions`: changes in queue
 //! order under the byte and count caps, a new image of the new level range, the shared levels
 //! copied on the GPU, only the new levels uploaded; [`crate::stream_gpu`]). The rules are
-//! `sf_texture::stream` (the Bevy-free port).
+//! `ol_texture::stream` (the Bevy-free port).
 //!
 //! Bevy side, ours:
 //! - The floor is a load: [`crate::CappedKtx2Loader`] loads a streamable file only down to the
@@ -44,12 +44,12 @@ use bevy_tasks::IoTaskPool;
 use bevy_time::{Real, Time};
 use bevy_transform::components::GlobalTransform;
 use futures_lite::{AsyncReadExt, FutureExt};
-use sf_texture::stream::{
+use ol_texture::stream::{
     self, BudgetInputs, BudgetPolicy, LevelUpload, PendingChange, PromotionLanding, Residency, SettleClock, StreamLine,
     StreamPolicy, StreamRegistry, StreamSource, TextureHandle, WantedCase, WantedDraw, WantedMip, WantedStats,
 };
 
-use sf_view_bevy::Offscreen;
+use ol_view_bevy::Offscreen;
 
 use crate::rebind::ImageUsers;
 use crate::stream_gpu::{GpuLevelJob, StreamGpuJobs};

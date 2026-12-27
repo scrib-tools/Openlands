@@ -4,8 +4,8 @@
 use std::collections::HashMap;
 
 use glam::{IVec3, Quat};
-use sf_bake::{Digest, Inputs, Store};
-use sf_world::{Aabb, IndexCell, IndexedPlacement, Partition, PlacementId, RecordRef};
+use ol_bake::{Digest, Inputs, Store};
+use ol_world::{Aabb, IndexCell, IndexedPlacement, Partition, PlacementId, RecordRef};
 
 use super::*;
 
@@ -33,7 +33,7 @@ impl Inputs for NoInputs {
         Ok(None)
     }
     fn read_file(&self, path: &str) -> Result<Vec<u8>, BakeError> {
-        Err(BakeError::MissingInput(sf_bake::Input::File(path.into())))
+        Err(BakeError::MissingInput(ol_bake::Input::File(path.into())))
     }
     fn record_fingerprint(&self, _: &str, _: &str) -> Result<Option<Digest>, BakeError> {
         Ok(None)

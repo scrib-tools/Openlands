@@ -2,7 +2,7 @@
 //! and what a landed hit sounds like. Presentation only: nothing here feeds the fight.
 //!
 //! - **Materials** ([`dress_materials`], `Update`): a combatant whose avatar is an `NPC_` record
-//!   gets a `sf_combat_bevy::HitMaterial` with one material per armour slot ([`ARMOUR_SLOTS`]) of
+//!   gets a `ol_combat_bevy::HitMaterial` with one material per armour slot ([`ARMOUR_SLOTS`]) of
 //!   the outfit the record wears (`mw_actors::equip::auto_equip`, levelled lists by record, as the
 //!   footsteps read it): the piece's weight class (`mw_combat::feel::LIGHT_ARMOR` ...) or `flesh`
 //!   for an empty slot. The framework picks one per hit, `OpenMW`'s random armour slot (`local.lua`
@@ -11,7 +11,7 @@
 //! - **Sounds**: [`crate::blow_sounds`].
 //! - **Rows** ([`load_rows`], `Update`): the `sf.combat.hit_feel` records (`base/records/hit_feel.ron`) become the table of
 //!   `Movesets::feel`, again after a saved file. A row that cannot be is one error in the log, the others count.
-//! - **Particles** ([`show_hits`], `FixedUpdate` after `CombatSystems::Apply`; superfargoth `particles.md` "Who asks"): each
+//! - **Particles** ([`show_hits`], `FixedUpdate` after `CombatSystems::Apply`; openlands `particles.md` "Who asks"): each
 //!   `HitLanded` asks once for the effect its row names (`vfx`), at the contact, along attacker to defender. Hit feel off
 //!   changes nothing here; `fx.hits.enabled` off: nobody asks. A guarded hit meets the weapon the defender has in hand, given or its record's own
 //!   ([`crate::defense::weapon_in_hand`]): its type's word ([`crate::defense::type_word`]) is the row's material; bare hands: the body's.
@@ -30,16 +30,16 @@ use bevy_log::{error, warn};
 use crate::blow_sounds::WeaponRows;
 use mw_boot_bevy::hot_reload::LiveRecords;
 use mw_combat::feel::{HEAVY_ARMOR, LIGHT_ARMOR, MEDIUM_ARMOR};
-use sf_action::TagId;
-use sf_action_bevy::ActionBody;
-use sf_character_bevy::Character;
-use sf_combat::feel::FLESH;
-use sf_combat::sounds::{WeaponSoundDef, WeaponSounds};
-use sf_combat::{GuardResult, HitFeelRowDef, HitFeelTable};
-use sf_combat_bevy::{CombatData, CombatSystems, Combatant, HitFeelCue, HitLanded, HitMaterial, StruckMaterial};
-use sf_console_bevy::sf_tunables_bevy::TunablesAppExt;
-use sf_fx::{EffectDef, FX_HITS, FxPlace, FxRequest, NOTHING, PlayFx};
-use sf_records::{RecordDb, RecordId};
+use ol_action::TagId;
+use ol_action_bevy::ActionBody;
+use ol_character_bevy::Character;
+use ol_combat::feel::FLESH;
+use ol_combat::sounds::{WeaponSoundDef, WeaponSounds};
+use ol_combat::{GuardResult, HitFeelRowDef, HitFeelTable};
+use ol_combat_bevy::{CombatData, CombatSystems, Combatant, HitFeelCue, HitLanded, HitMaterial, StruckMaterial};
+use ol_console_bevy::ol_tunables_bevy::TunablesAppExt;
+use ol_fx::{EffectDef, FX_HITS, FxPlace, FxRequest, NOTHING, PlayFx};
+use ol_records::{RecordDb, RecordId};
 
 /// The armour slots a hit may meet (the shield answers a block instead).
 pub const ARMOUR_SLOTS: [EquipSlot; 8] = [
@@ -137,7 +137,7 @@ pub fn with_worn_now<T>(db: &RecordDb, rules: &EquipRules, character: &Character
 }
 
 /// The armour among what a character was given to hold (a shield; `CharacterState::held`).
-pub(crate) fn held_armour(db: &RecordDb, state: &sf_character::CharacterState) -> Vec<RecordId> {
+pub(crate) fn held_armour(db: &RecordDb, state: &ol_character::CharacterState) -> Vec<RecordId> {
     let held = state.held.iter().flatten().map(|h| &h.item);
     held.filter(|id| matches!(Item::find(db, id), Some(Item::Armor(_)))).cloned().collect()
 }
@@ -209,7 +209,7 @@ fn load_rows(records: Res<HitFeelRecords>, live: Option<Res<LiveRecords>>, mut d
 }
 
 /// The type word of the weapon the body `who` has in hand, given or its record's own.
-pub(crate) fn held_word(db: &RecordDb, dressed: &crate::npc_fighters::Dressed, shown: &Query<&sf_character_bevy::HeldProps>, who: Entity) -> Option<&'static str> {
+pub(crate) fn held_word(db: &RecordDb, dressed: &crate::npc_fighters::Dressed, shown: &Query<&ol_character_bevy::HeldProps>, who: Entity) -> Option<&'static str> {
     let (root, character) = dressed.of(who)?;
     crate::defense::weapon_in_hand(db, character, shown.get(root).ok()).map(|w| crate::defense::type_word(w.data.weapon_type))
 }
@@ -221,7 +221,7 @@ pub(crate) fn show_hits(
     (records, live): (Res<HitFeelRecords>, Option<Res<LiveRecords>>),
     data: Res<CombatData>,
     struck: StruckMaterial,
-    (dressed, shown): (crate::npc_fighters::Dressed, Query<&sf_character_bevy::HeldProps>),
+    (dressed, shown): (crate::npc_fighters::Dressed, Query<&ol_character_bevy::HeldProps>),
     bodies: Query<&ActionBody>,
     mut out: MessageWriter<FxRequest>,
 ) {

@@ -3,9 +3,9 @@
 use std::f32::consts::FRAC_PI_2;
 
 use bevy_math::Vec3;
-use sf_controller::CharacterFrame;
-use sf_coords::WorldPos;
-use sf_records::{RecordDb, RecordId};
+use ol_controller::CharacterFrame;
+use ol_coords::WorldPos;
+use ol_records::{RecordDb, RecordId};
 use tes3::esp::{GameSetting, GameSettingValue};
 
 use super::*;
@@ -160,7 +160,7 @@ fn rotated_npc_sees_the_player_on_its_forward_axis() {
     assert!((side - Vec3::new(2.0, 0.0, 0.0)).length() < 1e-4, "{side:?}");
 }
 
-fn gmst(db: &mut RecordDb, src: sf_records::SourceId, id: &str, value: f32) {
+fn gmst(db: &mut RecordDb, src: ol_records::SourceId, id: &str, value: f32) {
     db.define(src, RecordId::new(id), GameSetting { id: id.into(), value: GameSettingValue::Float(value), ..Default::default() })
         .unwrap();
 }

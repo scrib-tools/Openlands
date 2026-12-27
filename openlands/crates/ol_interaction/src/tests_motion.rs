@@ -1,7 +1,7 @@
 //! Motions of a def: the pose over time, a pose found at a load, what a bad entry costs.
 
 use glam::Vec3;
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
 
 use crate::data::{DataIssue, DefData, Vocabulary, compile, register_kinds};
 use crate::motion::{Motion, MotionState, offset};

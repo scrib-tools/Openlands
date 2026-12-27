@@ -1,6 +1,6 @@
 //! What a use does, as data (interaction-outcomes.md, IN49a): the `sf.interact.outcome` record kind, its
 //! validation into [`DataIssue`]s, and which outcome answers a verb on an object. Bevy-free; the shell
-//! (`sf_interaction_bevy::outcome`) runs it.
+//! (`ol_interaction_bevy::outcome`) runs it.
 //!
 //! - [`Outcomes::from_db`] turns names into tags once per rebuild. A bad entry is skipped with one issue, the rest
 //!   of the record applies. A bad `verb`, `match`, `def`, need, price or change of state skips the whole record
@@ -17,7 +17,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordId};
+use ol_records::{RecordDb, RecordId};
 
 use crate::data::{
     Bound, Checker, DEF_KIND, DataIssue, DefData, FilterData, MatchData, MatchIndex, Matcher, ObjectFacts, Problem,

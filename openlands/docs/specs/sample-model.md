@@ -21,10 +21,10 @@ the clip's pace follows the speed (OpenMW, Kenney), which the engine's `SpeedMat
 
 ## Reuse check
 
-All of it exists in the engine and no crate is needed: `sf_model` `GltfImporter` and `cook` (figure), `sf_anim` `GltfAnimImporter` and `cook_clip` (skeleton, clips),
-`sf_anim_graph` `compile_str` (which clip when), `sf_anim_bevy` `Animator`, `spawn_rig`, `sf_model_bevy` `spawn_skinned`. `sf_anim_bevy/examples/blendspace.rs` shows them together.
+All of it exists in the engine and no crate is needed: `ol_model` `GltfImporter` and `cook` (figure), `ol_anim` `GltfAnimImporter` and `cook_clip` (skeleton, clips),
+`ol_anim_graph` `compile_str` (which clip when), `ol_anim_bevy` `Animator`, `spawn_rig`, `ol_model_bevy` `spawn_skinned`. `ol_anim_bevy/examples/blendspace.rs` shows them together.
 Bevy's own glTF scenes and graphs are not used: the engine has its own, and two ways of animating would be two to look after.
-`sf_character_bevy` (outfits, held items, many alike) wants an adapter with baked products; for a figure of one piece it is too much.
+`ol_character_bevy` (outfits, held items, many alike) wants an adapter with baked products; for a figure of one piece it is too much.
 Figure and clips: Quaternius' Universal Animation Library, CC0 1.0, which this repository has already for the other game.
 
 ## Owner

@@ -1,4 +1,4 @@
-// Looks of the surface weather that no plugin of the game brings (`surface.layer`; superfargoth/docs/specs/moss.md). Snow and ash are made
+// Looks of the surface weather that no plugin of the game brings (`surface.layer`; openlands/docs/specs/moss.md). Snow and ash are made
 // from the game's own ground pictures (`mw_weather::cover`). A dev build takes a saved change at once.
 [
   // Moss on stones, walls and trunks (`surface.moss.enabled`). `drawn`: a picture made from noise, from the colour of the gaps to the colour of

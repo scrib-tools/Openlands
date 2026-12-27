@@ -2,7 +2,7 @@
 //! "Commands and events"). The host applies requests on its tick; screens only send them.
 
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
+use ol_records::RecordId;
 use thiserror::Error;
 
 use super::purse::WorldServices;

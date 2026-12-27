@@ -1,4 +1,4 @@
-//! A benchmark (`benchmarks/<name>.ron`): the camera flies a fixed way through a level while `sf_diag` measures, writes its report
+//! A benchmark (`benchmarks/<name>.ron`): the camera flies a fixed way through a level while `ol_diag` measures, writes its report
 //! and ends the game. The game itself runs as always, but knows nothing of who plays it: no saves, no kept options, one seed.
 //! One without a way can compare two values of a number in one run ([`Benchmark::compare`]).
 
@@ -11,16 +11,16 @@ use bevy::render::renderer::RenderAdapterInfo;
 use bevy::window::{ExitCondition, PresentMode, PrimaryWindow, WindowResolution};
 use bevy::winit::{UpdateMode, WinitSettings};
 use serde::Deserialize;
-use sf_camera_bevy::{CameraSystems, PlayerCamera};
-use sf_coords::WorldPos;
-use sf_devpanel_bevy::flip_ab;
-use sf_diag::flip_ab::AbSchedule;
-use sf_diag::{Gate, Measure, Scenario, ScenarioRun, Tolerance, Warmup};
-use sf_diag_bevy::{DiagReport, DiagSettings, DiagSystems, FlyThroughPose, FramePhasePlugin, SfDiagPlugin};
-use sf_mods::ModId;
-use sf_vfs::{Vfs, VfsPath};
-use sf_world_bevy::big_space::prelude::CellCoord;
-use sf_world_bevy::to_grid;
+use ol_camera_bevy::{CameraSystems, PlayerCamera};
+use ol_coords::WorldPos;
+use ol_devpanel_bevy::flip_ab;
+use ol_diag::flip_ab::AbSchedule;
+use ol_diag::{Gate, Measure, Scenario, ScenarioRun, Tolerance, Warmup};
+use ol_diag_bevy::{DiagReport, DiagSettings, DiagSystems, FlyThroughPose, FramePhasePlugin, OlDiagPlugin};
+use ol_mods::ModId;
+use ol_vfs::{Vfs, VfsPath};
+use ol_world_bevy::big_space::prelude::CellCoord;
+use ol_world_bevy::to_grid;
 
 /// Every file here is a benchmark.
 const FOLDER: &str = "benchmarks/";
@@ -48,7 +48,7 @@ struct File {
 }
 
 fn spike() -> f64 {
-    1.5 // tunables: const (`sf_diag`'s own default; the file can say another)
+    1.5 // tunables: const (`ol_diag`'s own default; the file can say another)
 }
 
 /// A benchmark that was read and checked.
@@ -152,7 +152,7 @@ pub(crate) fn add(app: &mut App, benchmark: Benchmark, folder: Option<&Path>, ga
         settings.meta.insert("ab".to_owned(), benchmark.ab.iter().map(AbSchedule::describe).collect::<Vec<_>>().join("; "));
     }
     settings.ab = benchmark.ab;
-    let diag = SfDiagPlugin::new(settings).with_scenario(benchmark.scenario).expect("checked when it was read");
+    let diag = OlDiagPlugin::new(settings).with_scenario(benchmark.scenario).expect("checked when it was read");
     app.add_plugins((diag, FramePhasePlugin))
         .add_systems(PostUpdate, follow.in_set(DiagSystems::ApplyPose).after(CameraSystems::Rig).before(TransformSystems::Propagate))
         .add_systems(Update, (tell.run_if(resource_added::<DiagReport>), given_up));

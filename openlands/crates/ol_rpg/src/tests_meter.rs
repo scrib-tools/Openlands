@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 use crate::meter::{AtZero, MeterChange, MeterData, Span, change, number};
 use crate::{AttrValue, Attrs, EquipPlacement, EquipRules, InventoryError, ItemStack, Loadout, SlotId, StackId};

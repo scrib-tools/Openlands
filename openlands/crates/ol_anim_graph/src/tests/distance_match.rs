@@ -2,7 +2,7 @@
 //! `distance` curve to a parameter (UE5 Distance Matching), within its rate clamp.
 
 use super::*;
-use sf_anim::DISTANCE_CURVE;
+use ol_anim::DISTANCE_CURVE;
 
 const DT: f32 = 1.0 / 60.0;
 const STOP_REST: f32 = 1.0;

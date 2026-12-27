@@ -1,4 +1,4 @@
-//! The vendored `bevy_camera` keeps the visibility ranges in a dense table (`superfargoth/vendor/README.md`, "dense
+//! The vendored `bevy_camera` keeps the visibility ranges in a dense table (`openlands/vendor/README.md`, "dense
 //! range table"): every answer must be the one the distance gives, over frames in which entities come, go and reuse
 //! an index.
 

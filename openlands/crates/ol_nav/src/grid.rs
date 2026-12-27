@@ -1,5 +1,5 @@
 //! [`GridBackend`]: the test double behind [`NavBackend`] (nav.md "Interfaces"), so the core,
-//! `sf_ai` and the adapter test without Recast.
+//! `ol_ai` and the adapter test without Recast.
 //!
 //! A 2.5D heightfield of square cells on the XZ plane (Y up), one walkable surface per column (no
 //! overhangs, no second floor, no clearance check: those are the real backend's, NV2). Each cell is
@@ -22,8 +22,8 @@ use std::collections::{BinaryHeap, HashMap};
 
 use glam::{IVec2, Vec2, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_coords::WorldPos;
-use sf_world::{Location, WorldspaceId};
+use ol_coords::WorldPos;
+use ol_world::{Location, WorldspaceId};
 
 use crate::{
     AgentClassId, AreaId, AreaTable, BuildConfig, CORNER_PRUNE_DIST_M, Goal, JobState, NavBackend,

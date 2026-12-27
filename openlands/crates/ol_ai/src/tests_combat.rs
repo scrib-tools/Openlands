@@ -1,7 +1,7 @@
 //! `AI15a` combat core (ai-combat.md "Hostility", "Target choice"): exact hostility, forgetting, decay, eviction,
 //! the answer to a hit per temperament, target scores and switching, and the v6 save shape.
 
-use sf_ids::{ActorKey, PlayerKey};
+use ol_ids::{ActorKey, PlayerKey};
 
 use crate::combat::{AttackAnswer, CombatConfig, CombatTarget, HostileReason, Hostilities, TargetCandidate, answer_attack, choose_target, target_score};
 use crate::concern_feed::ConcernFeeds;
@@ -174,7 +174,7 @@ fn hostilities_are_stored_per_actor_and_a_v5_section_migrates_with_none() {
 /// directive and the heaviest notice; no target leaves the directive serving.
 #[test]
 fn the_shipped_combat_drive_beats_a_directive_and_a_notice_whenever_it_has_a_target() {
-    use sf_records::RecordDb;
+    use ol_records::RecordDb;
     use crate::combat::{COMBAT_DRIVE, CombatInputs, FLEE_DRIVE};
     use crate::drive::{ArbiterState, Drives, Inputs, arbitrate, register_drive_kinds};
     use crate::notice::{NoticeInputs, apply_default_drives};
@@ -183,7 +183,7 @@ fn the_shipped_combat_drive_beats_a_directive_and_a_notice_whenever_it_has_a_tar
     let combat = CombatInputs::register(&mut vocab);
     let mut db = RecordDb::new();
     register_drive_kinds(&mut db).unwrap();
-    let source = db.add_source("sf_ai", &[]);
+    let source = db.add_source("ol_ai", &[]);
     let out = apply_default_drives(&mut db, source).unwrap();
     assert!(out.errors.is_empty(), "{:?}", out.errors);
     let drives = Drives::build(&db, &vocab).unwrap();

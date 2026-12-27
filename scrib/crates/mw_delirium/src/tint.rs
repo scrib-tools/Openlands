@@ -1,4 +1,4 @@
-//! A physics tint on Delirium's partial ragdoll (`superfargoth/docs/specs/physics-tint.md`, `AN40b`): the legs and
+//! A physics tint on Delirium's partial ragdoll (`openlands/docs/specs/physics-tint.md`, `AN40b`): the legs and
 //! pelvis play the clip exactly (keyframed, root motion and all), the upper body is Delirium's, held toward the clip
 //! and pushed by hits; strength 1 is upstream's partial hold (`Hold ub=14`, `Follow ub=1`), the tint's dip lowers it.
 //! Built on `delirium::partial::Partial` (`Mode::Legs`, upstream 0.7.0 "Partial ragdolls", our vendored copy, open
@@ -23,7 +23,7 @@ use delirium::nm::Agent;
 use delirium::partial::{Event, Mode, Partial};
 use delirium::prelude::*;
 use delirium::ragdoll::{Build, Ragdoll};
-use sf_anim::tint::TintRegions;
+use ol_anim::tint::TintRegions;
 
 use crate::Body;
 use crate::ground::{Ground, Patch};

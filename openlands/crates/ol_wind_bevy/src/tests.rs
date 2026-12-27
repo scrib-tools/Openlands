@@ -1,6 +1,6 @@
 use bevy::asset::AssetPlugin;
 use bevy::prelude::*;
-use sf_wind::WindSource;
+use ol_wind::WindSource;
 
 use super::*;
 

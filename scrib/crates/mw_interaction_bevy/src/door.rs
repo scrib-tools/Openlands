@@ -7,7 +7,7 @@
 //! the doorway comes from the model), listed in `KinematicPlacements` (its body is
 //! kinematic) and, when the overlay holds a decodable door state, put back at that rest with a
 //! `DoorRest`. It is also listed in `DoorBodies`, so the shell's `door_body` moves its body and its
-//! pivot. Deactivation undoes all of that; the shell (`sf_interaction_bevy::Doors`) registers and
+//! pivot. Deactivation undoes all of that; the shell (`ol_interaction_bevy::Doors`) registers and
 //! swings the door from the index changes.
 //!
 //! Outside R0 (spawned in the Near ring, or left R0 mid-swing) the pivot stands at the door's rest
@@ -34,13 +34,13 @@ use bevy_log::info;
 use bevy_math::{Quat, Vec3};
 use bevy_transform::components::Transform;
 use mw_interaction::door_def;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction::{DOOR_STATE_OWNER, DoorDef, DoorState, InteractableDef, InvalidReason};
-use sf_interaction_bevy::door_body::leaf_pose;
-use sf_interaction_bevy::{DoorBodies, DoorBody, DoorChanged, DoorPivot, DoorPivots, DoorRest, Doors, IndexChange};
-use sf_physics_bevy::KinematicPlacements;
-use sf_world::{DoorLink, IndexedPlacement, Placement, PlacementClass, PlacementId, ResetClass, WorldspaceId};
-use sf_world_bevy::{ActivateCx, DoorLinks, LoadedModel, OverlayReset, PlacementSpawner, PlacementSpawners, SpawnCx, WorldOverlay};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction::{DOOR_STATE_OWNER, DoorDef, DoorState, InteractableDef, InvalidReason};
+use ol_interaction_bevy::door_body::leaf_pose;
+use ol_interaction_bevy::{DoorBodies, DoorBody, DoorChanged, DoorPivot, DoorPivots, DoorRest, Doors, IndexChange};
+use ol_physics_bevy::KinematicPlacements;
+use ol_world::{DoorLink, IndexedPlacement, Placement, PlacementClass, PlacementId, ResetClass, WorldspaceId};
+use ol_world_bevy::{ActivateCx, DoorLinks, LoadedModel, OverlayReset, PlacementSpawner, PlacementSpawners, SpawnCx, WorldOverlay};
 use smallvec::SmallVec;
 
 use crate::data::{Change, Picked, change, keys_of};

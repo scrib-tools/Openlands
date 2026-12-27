@@ -1,11 +1,11 @@
-# Quests: status, objectives, aliases, facts, tracking (`sf_rpg`, `sf_rpg_ui`)
+# Quests: status, objectives, aliases, facts, tracking (`ol_rpg`, `ol_rpg_ui`)
 
 Status: **spec (DQ-16, 2026-11-26)**; built: the flat quest store (rpg.md "Quests": `QuestLog` of stage + finished,
-`superfargoth/crates/sf_rpg/src/quest.rs:55`) and, over it, the tracked quest's rules and steps ("As built" below). Lane roadmap:
+`openlands/crates/ol_rpg/src/quest.rs:55`) and, over it, the tracked quest's rules and steps ("As built" below). Lane roadmap:
 `docs/roadmaps/dialogue-quests.md` Stage 3 (DQ-17..DQ-21), decisions 4, 7, 9. Related: [rpg.md](rpg.md) (journal,
 commands, `WorldRpg`), [journal-ui.md](journal-ui.md) "Quest log and tracked quest" (view-models),
 [map.md](map.md) "Compass (MAP4)" and "Guidance" (the one compass and the one route), [save.md](save.md),
-[tunables.md](tunables.md). Game side: `bevyrrowind/docs/specs/rpg-adapter.md` "Quests (DQ-18)".
+[tunables.md](tunables.md). Game side: `scrib/docs/specs/rpg-adapter.md` "Quests (DQ-18)".
 
 > **Agent summary.** The flat stage store stays (the simplest form, it is free) and gains a generic layer in data:
 > a quest has a **status** (`Active | Done | Failed`; absent = not started), **objectives** (`Hidden | Active | Done
@@ -30,7 +30,7 @@ routes (map.md "Guidance").
 Checked 2026-11-26.
 
 1. **Bevy 0.20** has no quest, objective or journal feature. Its parts we use: messages for `RpgEvent` delivery and
-   the UI widgets (in `sf_ui_screens`); the core stays Bevy-free (rpg.md "Reuse").
+   the UI widgets (in `ol_ui_screens`); the core stays Bevy-free (rpg.md "Reuse").
 2. **Crates** (crates.io API, 2026-11-26):
    - `bevy_quests` 0.1.0 (MIT, KBVE monorepo, 2026-07, 48 downloads): typed structs generated from a protobuf schema
      plus a searchable registry; Bevy ^0.19, prost build step, no runtime state machine, objectives, aliases or saves.
@@ -39,9 +39,9 @@ Checked 2026-11-26.
    - `bevy_fact_rule_event` 0.4.1 (MIT/Apache, Bevy ^0.18): a fact-rule-event loop; relevant to the rule database
      (DQ-22 reuse check), not to quest state; stuck on 0.18.
    - Engine-agnostic quest crates: none maintained with objectives + aliases + serde state.
-   - **Used:** what `sf_rpg` already has (`serde`, `smallvec`, `thiserror`, `sf_records::RecordId`, `sf_ids`).
-3. **Own:** ~400 lines in `sf_rpg::quest` (status, objectives, aliases, facts, `QuestDb` expansion) and ~300 in
-   `sf_rpg_ui` (quest log rows, tracked view, marker list). Projects: OpenMW (Morrowind quests, behaviour reference
+   - **Used:** what `ol_rpg` already has (`serde`, `smallvec`, `thiserror`, `ol_records::RecordId`, `ol_ids`).
+3. **Own:** ~400 lines in `ol_rpg::quest` (status, objectives, aliases, facts, `QuestDb` expansion) and ~300 in
+   `ol_rpg_ui` (quest log rows, tracked view, marker list). Projects: OpenMW (Morrowind quests, behaviour reference
    for the adapter only); Mudcrab has no quest system.
 
 ## Industry comparison
@@ -64,7 +64,7 @@ Checked 2026-11-26.
 | Co-op: shared quest progress, per-player UI | BG3, Divinity: Original Sin 2 (shared journal, memory) | `WorldRpg` shared, `PlayerQuests` per player | **match** |
 | Morrowind status from QSTF / QSTR, restart reopens same-name quests | OpenMW `mwdialogue/quest.cpp:69-95`, `journalimp.cpp:81-115` (4e718b50) | rpg-adapter "Quests (DQ-18)" | **match** |
 
-## Data model (`sf_rpg::quest`, Bevy-free)
+## Data model (`ol_rpg::quest`, Bevy-free)
 
 Definitions (records `sf.quest`, built into a `QuestDb` at load like `DialogueDb`; not saved):
 
@@ -125,7 +125,7 @@ pub struct StageFlags { status: Option<QuestStatus> }      // replaces { finish,
 
 ## Commands and events
 
-Extends rpg.md "Commands and events" (`sf_rpg/src/state.rs:28`, `:72`). Host-applied on its tick (net rules 2, 5).
+Extends rpg.md "Commands and events" (`ol_rpg/src/state.rs:28`, `:72`). Host-applied on its tick (net rules 2, 5).
 
 | Command | Effect | Events (`QuestChanged` delta, in order) |
 |---|---|---|
@@ -187,7 +187,7 @@ pub enum TrackCommand { Track(RecordId), Untrack(RecordId), Clear }
   and sends it to the host only so the save carries it; the host never reads it for gameplay. Saved in the
   save as `sf/quests` (Saves).
 
-### As built (2026-12-22, `sf_rpg/src/tracked.rs`)
+### As built (2026-12-22, `ol_rpg/src/tracked.rs`)
 
 Over the flat store, before DQ-17's statuses and objectives.
 
@@ -208,10 +208,10 @@ Over the flat store, before DQ-17's statuses and objectives.
   on a load, never saved; `Rpg` itself is marked changed by every fixed tick of the scripts), on a copy, written back only
   when it moved. Morrowind's `QuestNames`
   is the journal table (`mw_rpg/src/db.rs`): the `QSTN` name, case-folded; an empty or missing one is bookkeeping.
-- **Journal** (`sf_ui_screens/src/journal.rs`): the button under the list, while an unfinished listed quest is open: "Track
+- **Journal** (`ol_ui_screens/src/journal.rs`): the button under the list, while an unfinished listed quest is open: "Track
   this quest" or "Stop tracking" (`TrackAsked`); the followed quest's rows say "(tracked)", every row of that name. No
   key: it is reached by mouse, the arrow keys or the pad's directions (Tab moves no focus in our menus).
-- **HUD line** (`sf_ui_screens/src/quest_line.rs`, `QuestLinePlugin`): name and step in an own node under the HUD root, slot
+- **HUD line** (`ol_ui_screens/src/quest_line.rs`, `QuestLinePlugin`): name and step in an own node under the HUD root, slot
   `hud.quest`, top right below two quiet marks, no clicks; `QuestLineStyle` places it once at spawn, a sheet or a layout may
   move it. A step over `quests.hud.lines` ends in an ellipsis. `quests.hud.tracked_line`: `off`, `on_change` (shown for
   `flash_s` after a change, then faded over `fade_s`), `always` (highlighted for `flash_s`). The time stands still while the
@@ -228,13 +228,13 @@ Over the flat store, before DQ-17's statuses and objectives.
 
 - `None`: no objective markers; directions are the journal text (Morrowind both presets).
 - `Compass` (framework default): `objective_markers(world, db, players, &dyn TargetPositions, settings) ->
-  Vec<ObjectiveMarker { player, quest, objective, layer, pos, tracked }>` in `sf_rpg_ui`: `Active` objectives with
+  Vec<ObjectiveMarker { player, quest, objective, layer, pos, tracked }>` in `ol_rpg_ui`: `Active` objectives with
   a target of the player's tracked quests (all `Active` quests when `quests.markers.tracked_only` is false), capped
   at `quests.markers.max`. map.md's compass (MAP4) draws them as one more marker kind next to places, pins and
   party; this spec adds no strip, no bearing maths and no fade rules of its own.
 - `Guidance`: as `Compass`, plus map.md "Guidance" routes to the tracked objective's target (TV20 owns the route).
 - `TargetPositions` (adapter/shell hook, client side): `resolve(&TargetRef, player) -> Option<(layer, pos)>`: a
-  `Ref` from its live transform or its placement (overlay) position when not streamed, a `Place` from `sf_map`, a
+  `Ref` from its live transform or its placement (overlay) position when not streamed, a `Place` from `ol_map`, a
   `Point` as is, an `Alias` through `QuestDb::alias_target`. A target on another layer returns `None` until a
   portal query exists (gap above); the objective still shows in the journal and on the HUD line.
 - Cost: resolution once per tick for <= `quests.markers.max` targets per player, under 0.01 ms (inside the HUD
@@ -244,11 +244,11 @@ Over the flat store, before DQ-17's statuses and objectives.
 
 - **Shared:** `WorldRpg.quests` (status, objectives, aliases) is host world state, replicated as `QuestChanged`
   deltas to every client (BG3 shared journal). **Per player:** `PlayerQuests` (tracked), `JournalSeen` (profile,
-  journal-ui.md), markers (computed client-locally from replicated state). No clock or RNG in `sf_rpg`; `updated`
+  journal-ui.md), markers (computed client-locally from replicated state). No clock or RNG in `ol_rpg`; `updated`
   is a change counter, not time.
-- **`sf/rpg` v2** (`sf_save_bevy/src/sections/mod.rs:54`, `RPG_VERSION` 1 -> 2): `QuestState` above. v1 -> v2:
+- **`sf/rpg` v2** (`ol_save_bevy/src/sections/mod.rs:54`, `RPG_VERSION` 1 -> 2): `QuestState` above. v1 -> v2:
   `finished: true` -> `Done`, else `Active`; no objectives, no aliases; `updated` = the quest's last journal seq,
-  else 0. Golden shape test updated (`sf_save_bevy/src/tests_formats.rs:99`). Load: an objective or alias id the
+  else 0. Golden shape test updated (`ol_save_bevy/src/tests_formats.rs:99`). Load: an objective or alias id the
   def no longer has is dropped with one log line (a mod changed the quest); an unknown quest id is kept (dormant
   mod data, save.md).
 - **`sf/quests` v1** (as built 2026-12-22, `sections::quests`; instead of a field of `CharacterSave`, whose version then
@@ -294,7 +294,7 @@ postcard round trip of every saved type; `sf/rpg` v1 -> v2 migration.
 
 ## Slices
 
-DQ-17 core (`sf_rpg`: types, commands, events, facts, `QuestDb`, `PlayerQuests`, `sf/rpg` v2 and `CharacterSave`
-v5, caller updates in `mw_rpg`/`mw_rpg_bevy`/`sf_rpg_ui` for the renamed fields), DQ-18 Morrowind mapping
+DQ-17 core (`ol_rpg`: types, commands, events, facts, `QuestDb`, `PlayerQuests`, `sf/rpg` v2 and `CharacterSave`
+v5, caller updates in `mw_rpg`/`mw_rpg_bevy`/`ol_rpg_ui` for the renamed fields), DQ-18 Morrowind mapping
 (rpg-adapter.md), DQ-19 view-models (journal-ui.md), DQ-20 screens, DQ-21a marker source, DQ-21b compass hookup
 (needs map.md MAP4). Rows in `docs/roadmaps/dialogue-quests.md` Stage 3.

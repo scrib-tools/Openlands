@@ -4,7 +4,7 @@
 //! trees, cloth, particles, clouds, fog, water, audio):
 //!
 //! - [`Wind`]: what weather sets and blends (mean velocity, gustiness, gust
-//!   size). `sf_sky` re-exports it.
+//!   size). `ol_sky` re-exports it.
 //! - [`WindState`]: the live wind: the gust field advected downwind
 //!   (integrated, wrapped to [`PERIOD`]), local [`WindSource`]s (directional,
 //!   radial, vortex; at most [`MAX_SOURCES`]) with lifetimes. Saveable.
@@ -55,4 +55,4 @@ pub const PERIOD: f64 = 1024.0;
 /// `WindShelter`, `WindGust`, `wind_gust`, `wind_profile`, `wind_global`,
 /// `wind_global_gusty` (a minimum gustiness on top), `wind_source_count`, `wind_source`,
 /// `wind_shelter_count`, `wind_shelter`. Pure functions, no bindings.
-pub const WESL: &str = include_str!("shaders/sf_wind.wesl");
+pub const WESL: &str = include_str!("shaders/ol_wind.wesl");

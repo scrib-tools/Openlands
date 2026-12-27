@@ -1,21 +1,21 @@
 # Stumble: a pushed body catches itself, or falls
 
-Row `bodies-stumble` (physics.md "Behaviours", Balance: the stumble step, designed there and never built). Engine: `sf_controller/src/balance.rs`
-(rule), `sf_physics_bevy/src/stumble.rs` (host), `mw_walkers_bevy/src/catch.rs` (the game's physics layer takes the steps). Off in the game (`body.stumble.enabled`), on in the scene `level-stumble-lab`.
+Row `bodies-stumble` (physics.md "Behaviours", Balance: the stumble step, designed there and never built). Engine: `ol_controller/src/balance.rs`
+(rule), `ol_physics_bevy/src/stumble.rs` (host), `mw_walkers_bevy/src/catch.rs` (the game's physics layer takes the steps). Off in the game (`body.stumble.enabled`), on in the scene `level-stumble-lab`.
 
 ## Industry comparison (opened 2026-12-25)
 | Who | What it does | Ours |
 |---|---|---|
 | GTA V, Euphoria's balancer, its message fields read as code: https://gist.github.com/alexguirre/915f90002f44622e09dc5c793c18b3ef `configureBalance` | Steps to where the body will be (`predictionTime` 0.2 s ahead; larger: fewer, bigger steps), clamps the step (`stepClampScale`), gives up after `maxSteps` or `maxBalanceTime`, or when it leans too far (`balanceAbortThreshold` 0.6, `giveUpHeight`) | Same parts: foot to where the balance goes, longest step, step limit, a lean nobody can catch |
 | Overgrowth (Wolfire), the makers' script: https://github.com/WolfireGames/overgrowth `Data/Scripts/aschar.as` (`HandleRagdollRecovery`, l. 5002) | A hit is a state of its own (`_hit_reaction_state`); a ragdoll lasts at least 1 s (`_ragdoll_recovery_time`), and one gets up only when the body has come to rest; a roll out of it is allowed after 0.2 s | For `bodies-knockdown`: least time down, then rest, then up |
-| Delirium in our tree, `bevyrrowind/vendor/delirium/src/partial.rs` | Upper body physical, legs from the clip; a hard hit (50 N s) ends it in a full takeover, whose balancer takes catch steps of its own (`mw_delirium_bevy` `HitRules`: up to 120 N s, falls alone from about 160) | The full takeover makes the steps (owner, below); this rule says who stands, who steps, who falls |
+| Delirium in our tree, `scrib/vendor/delirium/src/partial.rs` | Upper body physical, legs from the clip; a hard hit (50 N s) ends it in a full takeover, whose balancer takes catch steps of its own (`mw_delirium_bevy` `HitRules`: up to 120 N s, falls alone from about 160) | The full takeover makes the steps (owner, below); this rule says who stands, who steps, who falls |
 | Robotics, the instantaneous capture point (paper on its extension to a moving height, section I): https://arxiv.org/abs/2106.14741 | For a stick with its weight at a fixed height: with the foot's pressure at that point the point stands still and the body comes to rest; one that lies outside the feet can't be caught without a step | The same point and the same law (`p' = w (p - c)` below). It holds for a fixed height only: a body that ducks or jumps while pushed is outside it, as is ours |
 
 **Not opened:** Unreal's pages.
 
 ## Reuse check
 Bevy, Rapier: no balance. Delirium: GPL-3.0-only, simulates a whole body: the steps of the few who stumble now (owner), never of a street: about 0.5 ms a body and tick
-(`docs/ledger/physics.md` AN38a), so a limit is declared. `sf_ragdoll::balance` (static: centre of mass against the
+(`docs/ledger/physics.md` AN38a), so a limit is declared. `ol_ragdoll::balance` (static: centre of mass against the
 feet) knows no speed, so it cannot tell a shove from a stand. Ours: about 150 lines, no allocation, runs only for bodies that stumble.
 
 ## Design

@@ -1,7 +1,7 @@
 //! `in_water`: which shader takes it, what the water does to a colour, and where nothing is drawn, counted (llvmpipe will do).
 
 use bevy::camera::Exposure;
-use sf_render_order_bevy::EyeMedium;
+use ol_render_order_bevy::EyeMedium;
 
 use super::*;
 

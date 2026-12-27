@@ -57,7 +57,7 @@
     "src/names.rs (\"turn_left_90\", \"loco.turn.left.90\"),",
     "src/names.rs (\"turn_right_180\", \"loco.turn.right.180\"),",
     "src/names.rs (\"turn_right_90\", \"loco.turn.right.90\"),",
-    "src/sources.rs sf_anim_graph::steps::DataClips { clips, slot_clips: slots.into_iter().filter(|s| !s.starts_with(\"loco.\")).collect(), names: crate::names::s"
+    "src/sources.rs ol_anim_graph::steps::DataClips { clips, slot_clips: slots.into_iter().filter(|s| !s.starts_with(\"loco.\")).collect(), names: crate::names::s"
    ]
   },
   "mw_interaction": {
@@ -121,17 +121,17 @@
     "src/walkers.rs stop_speed: 0.45,"
    ]
   },
-  "sf_ai_bevy": {
+  "ol_ai_bevy": {
    "names": [
     "src/alloc.rs pub const CPU_TIER_CHOICES: &[&str] = &[\"auto\", \"floor\", \"medium\", \"high\", \"ultra\", \"dedicated\"];"
    ]
   },
-  "sf_anim": {
+  "ol_anim": {
    "field": [
     "src/import.rs Self { unit_scale: 0.01, ..Self::default() }"
    ]
   },
-  "sf_anim_graph": {
+  "ol_anim_graph": {
    "blend": [
     "src/asset.rs BlendMode::Inertialize(0.2)"
    ],
@@ -140,17 +140,17 @@
     "src/slot.rs blend_out: 0.2,"
    ]
   },
-  "sf_character": {
+  "ol_character": {
    "names": [
     "src/names.rs const NOISE: &[&str] ="
    ]
   },
-  "sf_character_bevy": {
+  "ol_character_bevy": {
    "names": [
     "src/crowd.rs const BAND_GAUGES: [[&str; 3]; 3] = ["
    ]
   },
-  "sf_controller": {
+  "ol_controller": {
    "field": [
     "src/context.rs climb_max: 2.5 * h,",
     "src/context.rs mantle_max: 1.5 * h,",
@@ -159,7 +159,7 @@
     "src/path.rs stop_radius: 0.15,"
    ]
   },
-  "sf_script": {
+  "ol_script": {
    "ron": [
     "src/handle.rs Ok(format!(\"Handle({:032x})\", h.0))"
    ]

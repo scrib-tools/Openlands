@@ -13,18 +13,18 @@
 //! largest step of the drawn height from one 1 cm sample to the next, the sea share `S`, flow and foam on both sides,
 //! and the square's river depth against the network's inside the square.
 //!
-//! `cargo test -p sf_shore_bevy --lib seam_probe_tests -- --ignored --nocapture` (a GPU adapter; ~2 min per placement).
+//! `cargo test -p ol_shore_bevy --lib seam_probe_tests -- --ignored --nocapture` (a GPU adapter; ~2 min per placement).
 
 #![allow(clippy::too_many_lines, clippy::similar_names, clippy::many_single_char_names)]
 
 use std::borrow::Cow;
 
 use glam::{DVec2, IVec3, Vec2};
-use sf_shore::{RimTargets, ShoreSettings, ShoreSetup};
-use sf_tunables::Tunables;
-use sf_water::network::Network;
-use sf_water::{LevelMapLayout, film_cover, film_shows};
-use sf_water_bevy::{LevelMapFrame, uniform_for};
+use ol_shore::{RimTargets, ShoreSettings, ShoreSetup};
+use ol_tunables::Tunables;
+use ol_water::network::Network;
+use ol_water::{LevelMapLayout, film_cover, film_shows};
+use ol_water_bevy::{LevelMapFrame, uniform_for};
 
 use crate::gpu_tests::Sim;
 use crate::join_tests::{WINDOW_AT, bytes, coast_grid_at, river_network, uniform_buf};
@@ -73,7 +73,7 @@ fn compose_game_map(sim: &Sim, setup: &ShoreSetup, network: &Network, layout: Le
     let map_uniform = uniform_for(layout, eye, IVec3::ZERO, 0.0);
     let window = crate::level_map::ShoreMapWindow { at: setup.frame.at, ex: setup.frame.ex, ez: setup.frame.ez, domain: setup.frame.size, sea_level: 0.0, fade: 1.0 };
     let window_uniform = crate::level_map::shore_level_uniform(&window, &map_frame);
-    let wgsl = crate::shader_tests::compile("sf_shore_bevy::shaders::shore_level_map", &[]).expect("shore_level_map links");
+    let wgsl = crate::shader_tests::compile("ol_shore_bevy::shaders::shore_level_map", &[]).expect("shore_level_map links");
     let device = &sim.device;
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("shore_level_map"), source: wgpu::ShaderSource::Wgsl(Cow::Owned(wgsl)) });
     let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
@@ -104,7 +104,7 @@ fn compose_game_map(sim: &Sim, setup: &ShoreSetup, network: &Network, layout: Le
     // Sentinel A.w = -1: the kernel writes A.w = 0 wherever it writes, so an untouched texel keeps -1.
     let texels = (n * n * levels) as usize;
     let default_a: Vec<u8> = [0.0f32, -2.0, 0.0, -1.0].iter().flat_map(|v| v.to_le_bytes()).cycle().take(texels * 16).collect();
-    let default_b: Vec<u8> = [0.0f32, 0.0, 0.0, 1.0].iter().flat_map(|v| sf_shore::solids::f16_bits(*v).to_le_bytes()).cycle().take(texels * 8).collect();
+    let default_b: Vec<u8> = [0.0f32, 0.0, 0.0, 1.0].iter().flat_map(|v| ol_shore::solids::f16_bits(*v).to_le_bytes()).cycle().take(texels * 8).collect();
     for (texture, data, bpt) in [(&map_a, &default_a, 16), (&map_b, &default_b, 8)] {
         sim.queue.write_texture(
             wgpu::TexelCopyTextureInfo { texture, mip_level: 0, origin: wgpu::Origin3d::ZERO, aspect: wgpu::TextureAspect::All },
@@ -179,7 +179,7 @@ fn compose_game_map(sim: &Sim, setup: &ShoreSetup, network: &Network, layout: Le
             let o = (l * per + k) * 16;
             let ta: [f32; 4] = std::array::from_fn(|c| f32::from_le_bytes(a_bytes[o + 4 * c..o + 4 * c + 4].try_into().expect("4")));
             let o = (l * per + k) * 8;
-            let tb: [f32; 4] = std::array::from_fn(|c| sf_shore::f16_to_f32(u16::from_le_bytes(b_bytes[o + 2 * c..o + 2 * c + 2].try_into().expect("2"))));
+            let tb: [f32; 4] = std::array::from_fn(|c| ol_shore::f16_to_f32(u16::from_le_bytes(b_bytes[o + 2 * c..o + 2 * c + 2].try_into().expect("2"))));
             if ta[3] >= -0.5 {
                 // The square wrote it.
                 a[l][k] = ta;

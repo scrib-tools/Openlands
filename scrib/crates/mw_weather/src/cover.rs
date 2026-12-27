@@ -1,5 +1,5 @@
 //! Snow and ash cover looks (surface-weather.md "Records", slice W5a): one
-//! `sf_surface::cover::SurfaceLayer` record per channel, [`SNOW_LAYER`] and [`ASH_LAYER`], made
+//! `ol_surface::cover::SurfaceLayer` record per channel, [`SNOW_LAYER`] and [`ASH_LAYER`], made
 //! from the install's own land textures (`LTEX`), and the adapter's pick ([`active_layers`]):
 //! those two for every worldspace. Mods patch the records (another texture, tiling, roughness)
 //! or define their own and patch the pick's ids in.
@@ -15,8 +15,8 @@
 //! record. A derived height (luminance) and normal is a logged gap (surface-weather-as-built.md
 //! W5a), not built here.
 
-use sf_records::{RecordDb, RecordId};
-use sf_surface::cover::{ActiveLayers, CoverChannel, SurfaceLayer};
+use ol_records::{RecordDb, RecordId};
+use ol_surface::cover::{ActiveLayers, CoverChannel, SurfaceLayer};
 use tes3::esp::LandscapeTexture;
 
 use crate::UNIT_METERS;

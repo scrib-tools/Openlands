@@ -10,10 +10,10 @@ use bevy::prelude::MinimalPlugins;
 use bevy::time::{Fixed, Time};
 use bevy_app::App;
 use glam::Vec3;
-use sf_ai::{AwarenessBand, NoiseKindId, PerceptTarget};
-use sf_console_bevy::ConsolePlugin;
-use sf_ids::ActorKey;
-use sf_tunables_bevy::{SetBy, SetTunable};
+use ol_ai::{AwarenessBand, NoiseKindId, PerceptTarget};
+use ol_console_bevy::ConsolePlugin;
+use ol_ids::ActorKey;
+use ol_tunables_bevy::{SetBy, SetTunable};
 
 use super::*;
 use crate::sight_tests::{EYE, PLAYER, Walls, app, every_tick, level, mover, step, target, wpos};

@@ -9,12 +9,12 @@
 //! hit much harder, and at most [`ImpactParams::max_per_tick`] hits play per tick, loudest first
 //! (a collapsing pile is a handful of voices, not dozens).
 //!
-//! Surfaces are the host's surface ids (`sf_controller::SurfaceId` values: 0 is the default
+//! Surfaces are the host's surface ids (`ol_controller::SurfaceId` values: 0 is the default
 //! surface); which cue a pair plays is content ([`ImpactMap`]).
 
 use std::collections::HashMap;
 
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 use crate::{fade_toward, settings};
 

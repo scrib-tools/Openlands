@@ -19,8 +19,8 @@ use std::time::Duration;
 use bevy_ecs::prelude::*;
 use image::codecs::png::{CompressionType, FilterType, PngEncoder};
 use image::{ExtendedColorType, ImageEncoder, ImageFormat, ImageReader, RgbaImage, imageops};
-use sf_save::{ContainerError, Limits, SaveFs, SectionKey, read_section};
-use sf_tunables::{Def, Source, Unit, def};
+use ol_save::{ContainerError, Limits, SaveFs, SectionKey, read_section};
+use ol_tunables::{Def, Source, Unit, def};
 
 /// `save.thumbnail.on`: saves ask for a picture, and the save list shows them.
 pub const ON: Def<bool> = def!(bool "save.thumbnail.on" = false)
@@ -153,7 +153,7 @@ impl SavePictures {
     pub fn answer(&mut self, id: u64, picture: Option<Picture>) {
         match self.asked.as_mut().filter(|a| a.ask.id == id) {
             Some(asked) => asked.answer = Poll::Ready(picture),
-            None => log::debug!("sf_save_bevy: a picture came too late for its save"),
+            None => log::debug!("ol_save_bevy: a picture came too late for its save"),
         }
     }
 
@@ -182,7 +182,7 @@ impl SavePictures {
             _ => None,
         };
         if answer.is_none() {
-            log::debug!("sf_save_bevy: no picture came, saving without one");
+            log::debug!("ol_save_bevy: no picture came, saving without one");
         }
         Poll::Ready(answer)
     }
@@ -226,11 +226,11 @@ pub(crate) fn encode(picture: &Picture, stored: Stored) -> Result<Vec<u8>, Strin
 }
 
 /// Adds it to a save being encoded. Never an error: the save matters more.
-pub(crate) fn add(writer: &mut sf_save::SaveWriter, picture: &Picture, stored: Stored) {
+pub(crate) fn add(writer: &mut ol_save::SaveWriter, picture: &Picture, stored: Stored) {
     let added = encode(picture, stored)
-        .and_then(|png| writer.add(picture_key(), VERSION, sf_save::SectionFlags::OPTIONAL, &png).map_err(|e| e.to_string()));
+        .and_then(|png| writer.add(picture_key(), VERSION, ol_save::SectionFlags::OPTIONAL, &png).map_err(|e| e.to_string()));
     if let Err(e) = added {
-        log::warn!("sf_save_bevy: saving without its picture: {e}");
+        log::warn!("ol_save_bevy: saving without its picture: {e}");
     }
 }
 
@@ -254,5 +254,5 @@ pub fn read_picture(fs: &dyn SaveFs, path: &Path, limits: &Limits) -> Option<Pic
         Ok((VERSION, png)) => decode(png),
         Ok((version, _)) => Err(format!("version {version}")),
     };
-    decoded.inspect_err(|e| log::info!("sf_save_bevy: no picture for {}: {e}", path.display())).ok()
+    decoded.inspect_err(|e| log::info!("ol_save_bevy: no picture for {}: {e}", path.display())).ok()
 }

@@ -1,11 +1,11 @@
 [package]
-name = "sf_weather_bevy"
-description = "Bevy plugin for sf_weather: game clock -> evaluate at the camera's climate -> CurrentWeather (WeatherFrame), driving the sky medium (haze, dust, tint, cloud cover), clouds, fog and the wind field (weather.md \"Canonical technique\", \"WE3 as built\")"
+name = "ol_weather_bevy"
+description = "Bevy plugin for ol_weather: game clock -> evaluate at the camera's climate -> CurrentWeather (WeatherFrame), driving the sky medium (haze, dust, tint, cloud cover), clouds, fog and the wind field (weather.md \"Canonical technique\", \"WE3 as built\")"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
-# Thin (ARCHITECTURE §8b rule 6): the weather logic is Bevy-free (sf_weather).
+# Thin (ARCHITECTURE §8b rule 6): the weather logic is Bevy-free (ol_weather).
 [lib]
 doctest = false
 
@@ -16,17 +16,17 @@ bevy_ecs = { workspace = true, features = ["std"] }
 bevy_log.workspace = true
 # Instant for the evaluate timer.
 bevy_platform = { workspace = true, features = ["std"] }
-# Counters (`weather/...`) when the app runs `SfDiagPlugin`.
-sf_diag_bevy.workspace = true
+# Counters (`weather/...`) when the app runs `OlDiagPlugin`.
+ol_diag_bevy.workspace = true
 # Clouds and Fog (the settings the frame drives).
-sf_atmos_bevy = { path = "../sf_atmos_bevy", version = "0.1.0" }
+ol_atmos_bevy = { path = "../ol_atmos_bevy", version = "0.1.0" }
 # GameClock (the game clock), SkyConfig (calendar), WeatherState (the sky medium).
-sf_sky_bevy.workspace = true
-sf_weather.workspace = true
+ol_sky_bevy.workspace = true
+ol_weather.workspace = true
 # Surface weather state (W1): stepped on game time with the weather; console `surface`.
-sf_surface.workspace = true
-sf_console_bevy.workspace = true
-sf_wind_bevy = { path = "../sf_wind_bevy", version = "0.1.0" }
+ol_surface.workspace = true
+ol_console_bevy.workspace = true
+ol_wind_bevy = { path = "../ol_wind_bevy", version = "0.1.0" }
 smallvec.workspace = true
 # Part 2b: the precipitation it drives, the lightning light, real time for
 # flashes and thunder delays, sound ids.
@@ -41,18 +41,18 @@ bevy_light.workspace = true
 bevy_math = { workspace = true, features = ["std"] }
 bevy_time = { workspace = true, features = ["std"] }
 bevy_transform = { workspace = true, features = ["std", "bevy-support"] }
-sf_precip_bevy.workspace = true
-# What falls plays effects where it lands: asked by message, no renderer behind it (never sf_fx_bevy).
-sf_fx = { workspace = true, features = ["bevy"] }
-sf_view_bevy.workspace = true
+ol_precip_bevy.workspace = true
+# What falls plays effects where it lands: asked by message, no renderer behind it (never ol_fx_bevy).
+ol_fx = { workspace = true, features = ["bevy"] }
+ol_view_bevy.workspace = true
 # The season (`CalendarView`), for the leaves.
-sf_calendar = { workspace = true, features = ["bevy"] }
+ol_calendar = { workspace = true, features = ["bevy"] }
 # The bolts' place among the translucents (`DrawBand`).
-sf_render_order_bevy = { path = "../sf_render_order_bevy", version = "0.1.0" }
-sf_records.workspace = true
+ol_render_order_bevy = { path = "../ol_render_order_bevy", version = "0.1.0" }
+ol_records.workspace = true
 # The look scales on the weather's haze and fog (`sky.haze.scale`, `sky.fog.scale`).
-sf_tunables.workspace = true
-sf_tunables_bevy.workspace = true
+ol_tunables.workspace = true
+ol_tunables_bevy.workspace = true
 workspace-hack.workspace = true
 
 [lints]
@@ -60,4 +60,4 @@ workspace = true
 
 [dev-dependencies]
 glam.workspace = true
-sf_coords.workspace = true
+ol_coords.workspace = true

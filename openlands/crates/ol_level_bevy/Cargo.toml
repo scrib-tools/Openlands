@@ -1,6 +1,6 @@
 [package]
-name = "sf_level_bevy"
-description = "Bevy host of sf_level levels (test-levels.md): meshes, colliders, doors and dynamic props under a worldspace root, and objects that name an interaction def in the interaction index"
+name = "ol_level_bevy"
+description = "Bevy host of ol_level levels (test-levels.md): meshes, colliders, doors and dynamic props under a worldspace root, and objects that name an interaction def in the interaction index"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -23,19 +23,19 @@ bevy_render.workspace = true
 bevy_transform = { workspace = true, features = ["std", "bevy-support"] }
 glam.workspace = true
 log.workspace = true
-sf_camera.workspace = true
-sf_camera_bevy.workspace = true
-sf_controller.workspace = true
+ol_camera.workspace = true
+ol_camera_bevy.workspace = true
+ol_controller.workspace = true
 # `Surfaces`: what the names in `surface` mean.
-sf_controller_bevy.workspace = true
-sf_coords.workspace = true
-sf_interaction_bevy.workspace = true
-sf_level.workspace = true
-sf_physics.workspace = true
-sf_physics_bevy.workspace = true
-sf_records.workspace = true
-sf_world.workspace = true
-sf_world_bevy.workspace = true
+ol_controller_bevy.workspace = true
+ol_coords.workspace = true
+ol_interaction_bevy.workspace = true
+ol_level.workspace = true
+ol_physics.workspace = true
+ol_physics_bevy.workspace = true
+ol_records.workspace = true
+ol_world.workspace = true
+ol_world_bevy.workspace = true
 workspace-hack.workspace = true
 
 [lints]

@@ -3,20 +3,20 @@ use std::time::Duration;
 use bevy::math::DVec3;
 use bevy::time::{TimePlugin, TimeUpdateStrategy};
 use mw_world::foot_prints::PrintRule;
-use sf_anim::fixtures::{biped, gait, quadruped};
-use sf_anim::{
+use ol_anim::fixtures::{biped, gait, quadruped};
+use ol_anim::{
     Clip, ClipRules, CookSettings, Looping, RigHints, RigProfile, RootMotionMode, RootMotionRules, Skeleton, cook_clip, detect_profile,
 };
-use sf_anim_bevy::{AnimAsset, AnimLod, AnimTier, Animator, SfAnimPlugin};
-use sf_anim_graph::{CompileSource, compile_str};
-use sf_character::{CharacterState, OutfitKey};
-use sf_character_bevy::{OutfitCacheKey, SmoothBodies};
-use sf_coords::WorldPos;
-use sf_surface_bevy::sf_surface::print::Picture;
-use sf_surface_bevy::{KickupSettings, PrintMark, PrintSettings, SurfaceOrigin, SurfaceSettings, TrailStamp};
-use sf_terrain_bevy::TerrainHeightsMap;
-use sf_terrain_bevy::sf_terrain::{HeightTile, ResidentTile, TerrainHeights, TileCoord};
-use sf_world_bevy::ActiveWorldspace;
+use ol_anim_bevy::{AnimAsset, AnimLod, AnimTier, Animator, OlAnimPlugin};
+use ol_anim_graph::{CompileSource, compile_str};
+use ol_character::{CharacterState, OutfitKey};
+use ol_character_bevy::{OutfitCacheKey, SmoothBodies};
+use ol_coords::WorldPos;
+use ol_surface_bevy::ol_surface::print::Picture;
+use ol_surface_bevy::{KickupSettings, PrintMark, PrintSettings, SurfaceOrigin, SurfaceSettings, TrailStamp};
+use ol_terrain_bevy::TerrainHeightsMap;
+use ol_terrain_bevy::ol_terrain::{HeightTile, ResidentTile, TerrainHeights, TileCoord};
+use ol_world_bevy::ActiveWorldspace;
 
 use super::*;
 
@@ -39,10 +39,10 @@ fn every_rule_names_a_shape_that_draws() {
 struct Walk(Clip, Skeleton);
 
 impl CompileSource for Walk {
-    fn clip(&mut self, reference: &str) -> Result<(sf_bake::ProductKey, Clip), String> {
-        Ok((sf_bake::ProductKey::new("anim.cook", reference), self.0.clone()))
+    fn clip(&mut self, reference: &str) -> Result<(ol_bake::ProductKey, Clip), String> {
+        Ok((ol_bake::ProductKey::new("anim.cook", reference), self.0.clone()))
     }
-    fn subgraph(&mut self, _: &str) -> Result<sf_anim_graph::asset::GraphAsset, String> {
+    fn subgraph(&mut self, _: &str) -> Result<ol_anim_graph::asset::GraphAsset, String> {
         Err("none".into())
     }
     fn profile(&mut self) -> Result<Option<RigProfile>, String> {
@@ -69,14 +69,14 @@ fn marks_of(asset: Arc<AnimAsset>, on: bool) -> (Vec<PrintMark>, usize) {
     db.define(src, RecordId::new("ann"), tes3::esp::Npc { id: "ann".into(), race: "zorp".into(), ..Default::default() }).unwrap();
     db.define(src, RecordId::new("race.zorp"), PrintRule { shape: "flipper".into(), size: 1.5 }).unwrap();
 
-    let ws = sf_world::WorldspaceId::new("made up");
+    let ws = ol_world::WorldspaceId::new("made up");
     let mut heights = TerrainHeights::new();
     heights.insert(Arc::new(ResidentTile::new(HeightTile::flat(TileCoord::new(0, 0, 0), 0.0))));
     let mut ground = TerrainHeightsMap::default();
     ground.0.insert(ws.clone(), heights);
 
     let mut app = App::new();
-    app.add_plugins((TimePlugin, SfAnimPlugin))
+    app.add_plugins((TimePlugin, OlAnimPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .insert_resource(ActiveWorldspace(Some(ws)))
         .insert_resource(ground)
@@ -86,7 +86,7 @@ fn marks_of(asset: Arc<AnimAsset>, on: bool) -> (Vec<PrintMark>, usize) {
         .insert_resource(PrintSettings { on, ..PrintSettings::default() })
         .add_message::<TrailStamp>()
         .add_message::<PrintMark>()
-        .add_systems(PostUpdate, crate::trails::foot_stamps.after(sf_anim_bevy::AnimSystems::Apply));
+        .add_systems(PostUpdate, crate::trails::foot_stamps.after(ol_anim_bevy::AnimSystems::Apply));
     add(&mut app, &Arc::new(db));
     let body = app.world_mut().spawn((Transform::IDENTITY, GlobalTransform::IDENTITY, Animator::new(asset), AnimLod::forced(AnimTier::A0))).id();
     let key = OutfitCacheKey { skeleton: "made_up".into(), outfit: OutfitKey(0), lod: 0, shape: 0, bodies: SmoothBodies::default(), roles: false };

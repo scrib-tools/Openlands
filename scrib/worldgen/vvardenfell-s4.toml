@@ -1,6 +1,6 @@
-# WG-S4 landform-first macro: Vvardenfell at S = 10 (specs: superfargoth/docs/specs/worldgen.md, bevyrrowind/docs/specs/worldgen-adapter.md).
-# Run from the repo root:  target/release/scrib-worldgen run bevyrrowind/worldgen/vvardenfell-s4.toml
-# Input: the WG-S1 guide (`bevyrrowind worldgen-dump --out target/worldgen/vvardenfell`), derived from the player's
+# WG-S4 landform-first macro: Vvardenfell at S = 10 (specs: openlands/docs/specs/worldgen.md, scrib/docs/specs/worldgen-adapter.md).
+# Run from the repo root:  target/release/scrib-worldgen run scrib/worldgen/vvardenfell-s4.toml
+# Input: the WG-S1 guide (`scrib worldgen-dump --out target/worldgen/vvardenfell`), derived from the player's
 # install, never shipped. Output: target/worldgen/s4/ (README.md there has the numbers). Same crops and light as S2.
 # Question: does a landscape that emerges from uplift (vanilla = layout only, low-passed) read as true terrain, and
 # does a parametric or exemplar stratovolcano read as Red Mountain? (S2/S2b: vanilla x10 eroded = spikes, grooves.)

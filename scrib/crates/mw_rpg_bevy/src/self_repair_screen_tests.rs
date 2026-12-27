@@ -6,9 +6,9 @@ use bevy::input::gamepad::{Gamepad, GamepadButton};
 use bevy::input_focus::InputFocus;
 use bevy_app::App;
 use bevy_time::TimeUpdateStrategy;
-use sf_rpg::{AttrValue, Attrs};
-use sf_ui_bevy::ScreenStackRes;
-use sf_ui_screens::{ListRow, ListScreen, ListScreenParts};
+use ol_rpg::{AttrValue, Attrs};
+use ol_ui_bevy::ScreenStackRes;
+use ol_ui_screens::{ListRow, ListScreen, ListScreenParts};
 
 use crate::alchemy_screen_tests::{real_ui, tap, taps};
 use crate::alchemy_tests::use_item;

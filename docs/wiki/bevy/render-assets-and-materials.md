@@ -59,14 +59,14 @@ visibility: [render-and-visibility.md](render-and-visibility.md).
   per pipeline; tell the two apart by the `PREPASS_PIPELINE` def or the label, not by the key (prepass, shadow and
   main keys can all carry `DEPTH_PREPASS`). Stock main pass: `GreaterEqual` with depth write, and a `Mask` material
   discards again (`render/mesh.rs:4116-4117`). An equal-depth main pass needs `@invariant` positions in both vertex
-  stages and no `frag_depth` (`superfargoth/docs/research/far-vegetation-fill-2026-11-26.md` part 3).
+  stages and no `frag_depth` (`openlands/docs/research/far-vegetation-fill-2026-11-26.md` part 3).
 - Pipeline keys: shadow views (`specialize_shadows`, `render/light.rs:3405`) and the prepass
   (`specialize_prepass_material_meshes`, `prepass/mod.rs:1317`) both call `properties.prepass_specialize`; the
   key is `ErasedMaterialPipelineKey { mesh_key, material_key, type_id }`, the material key being the whole
   `bind_group_data` (`StandardMaterialKey`, `pbr_material.rs:1263-1293`). `SpecializedMeshPipelines` dedupes only
   on (final vertex layout, key) (`bevy_render/src/render_resource/pipeline_specializer.rs:239-252`). Stock, a
   normal-mapped or relief material therefore got its own shadow pipeline and batch set. Vendored
-  `superfargoth patch (own: depth-only material key)`: `Material::prepass_bind_group_data` (`material.rs:295-310`) is
+  `openlands patch (own: depth-only material key)`: `Material::prepass_bind_group_data` (`material.rs:295-310`) is
   applied in `prepass_specialize::<M>` (:1614-1674); `StandardMaterial` (`pbr_material.rs:1638-1662`) clears
   `RELIEF_MAPPING` unless deferred and `NORMAL_MAP`/`NORMAL_MAP_UV` unless normal or deferred prepass. Same shaders;
   walk batch sets 133 -> 118 (`docs/ledger/textures.md`). Meshes with and without tangents still sit in

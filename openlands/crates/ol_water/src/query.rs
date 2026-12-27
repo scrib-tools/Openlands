@@ -7,10 +7,10 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, PoisonError, RwLock, RwLockReadGuard};
 
 use glam::{DVec2, Vec3};
-use sf_coords::WorldPos;
-use sf_records::RecordId;
-use sf_terrain::TerrainHeights;
-use sf_world::WorldspaceId;
+use ol_coords::WorldPos;
+use ol_records::RecordId;
+use ol_terrain::TerrainHeights;
+use ol_world::WorldspaceId;
 
 use crate::records::{WaterBody, WaterKind, WaterShape};
 use crate::twin::WaveTwin;
@@ -46,7 +46,7 @@ pub struct SimSample {
 
 /// A simulated water surface over its own cut (`shore-sim.md` S3c): where it covers a point [`WaterQuery`] answers
 /// from it first, before the networks and the bodies. E.g. a live shore square's GPU readback
-/// (`sf_shore::ShoreSurface`).
+/// (`ol_shore::ShoreSurface`).
 pub trait SimSurface: Send + Sync {
     /// The simulated surface at world XZ `p`; `None` outside its cut.
     fn sample(&self, p: DVec2) -> Option<SimSample>;

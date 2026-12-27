@@ -8,10 +8,10 @@ use std::sync::Arc;
 
 use bevy_ecs::prelude::*;
 use bevy_math::{Vec3, Vec3Swizzles};
-use sf_bigworld::{CanopySpecies, Instance, RingSettings, TileKey};
-use sf_coords::WorldPos;
-use sf_fx::{Crown, SheddingCrowns};
-use sf_records::RecordId;
+use ol_bigworld::{CanopySpecies, Instance, RingSettings, TileKey};
+use ol_coords::WorldPos;
+use ol_fx::{Crown, SheddingCrowns};
+use ol_records::RecordId;
 
 use crate::tiles::TreeTiles;
 use crate::{CanopyForest, NearTreesSettings};
@@ -84,7 +84,7 @@ pub(crate) fn list(
     crowns.list(LISTER, near);
 }
 
-/// The crown of `tree` in tile `key`; its size is the stand-in's (`sf_bigworld::stand_in`), which a model's numbers
+/// The crown of `tree` in tile `key`; its size is the stand-in's (`ol_bigworld::stand_in`), which a model's numbers
 /// are measured for too.
 fn crown(key: TileKey, tree: &Instance, tile_m: f32, species: &CanopySpecies, sheds: &RecordId, ground: &GroundHeight) -> Option<Crown> {
     let wide = 0.5 * species.dims.crown_m * tree.scale;

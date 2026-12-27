@@ -23,10 +23,10 @@
 //! Bevy-free, never names a game.
 
 use serde::{Deserialize, Serialize};
-use sf_ids::ActorKey;
-use sf_records::{FileError, FileOutcome, RecordDb, RecordFormat, SourceId, apply_record_file};
-use sf_rpg::GameTime;
-use sf_world::Location;
+use ol_ids::ActorKey;
+use ol_records::{FileError, FileOutcome, RecordDb, RecordFormat, SourceId, apply_record_file};
+use ol_rpg::GameTime;
+use ol_world::Location;
 
 use crate::concern::{Concern, ConcernBoard, ConcernId};
 use crate::concern_rules::{ConcernRules, RelationOf, Rung};
@@ -36,8 +36,8 @@ use crate::ids::{ConcernKindId, DirectiveId, InputId};
 use crate::perception::PerceptClock;
 
 /// The framework's default drives (`directive`, `notice`): a record file of the framework's base folder
-/// ([`sf_base::FRAMEWORK`]), by its path there and in the VFS.
-pub const DEFAULT_DRIVES: &str = "framework/records/sf_ai_drives.ron";
+/// ([`ol_base::FRAMEWORK`]), by its path there and in the VFS.
+pub const DEFAULT_DRIVES: &str = "framework/records/ol_ai_drives.ron";
 /// Input: the directive stack has something to serve (0 or 1).
 pub const DIRECTIVE_HAS_INPUT: &str = "directive.has";
 /// Input: the noticed concern's severity, 0..1 (0 when nothing was noticed).
@@ -52,11 +52,11 @@ pub const NOTICE_DRIVE: &str = "notice";
 /// # Errors
 /// The file is missing or does not parse.
 pub fn apply_default_drives(db: &mut RecordDb, source: SourceId) -> Result<FileOutcome, FileError> {
-    let text = sf_base::FRAMEWORK.read(DEFAULT_DRIVES).map_err(|e| FileError { message: e.to_string(), line: 0, column: 0 })?;
+    let text = ol_base::FRAMEWORK.read(DEFAULT_DRIVES).map_err(|e| FileError { message: e.to_string(), line: 0, column: 0 })?;
     apply_record_file(db, source, &text, RecordFormat::Ron)
 }
 
-/// Notice tunables (`ai.notice.*`, bound in `sf_ai_bevy`).
+/// Notice tunables (`ai.notice.*`, bound in `ol_ai_bevy`).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct NoticeConfig {
     /// Seconds before an actor notices the same concern again.
@@ -68,9 +68,9 @@ pub struct NoticeConfig {
 impl Default for NoticeConfig {
     fn default() -> Self {
         Self {
-            // tunables: const (bound from ai.notice.repeat_s in sf_ai_bevy, AI20b)
+            // tunables: const (bound from ai.notice.repeat_s in ol_ai_bevy, AI20b)
             repeat_s: 30.0,
-            // tunables: const (bound from ai.notice.investigate_min in sf_ai_bevy, AI20b)
+            // tunables: const (bound from ai.notice.investigate_min in ol_ai_bevy, AI20b)
             investigate_min: 10,
         }
     }

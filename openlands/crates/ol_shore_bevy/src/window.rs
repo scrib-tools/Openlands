@@ -1,6 +1,6 @@
 //! The GPU side of the moving shore window (`shore-sim.md` "The window", D2): copy-shift and strip fill.
 //!
-//! When the window's grid moves by `m` water cells (`sf_shore::window::plan_move`), its centre moves `m * dx` metres
+//! When the window's grid moves by `m` water cells (`ol_shore::window::plan_move`), its centre moves `m * dx` metres
 //! along the anchored local axes: cell `i` of the new grid holds what cell `i + m` held, so the carried textures are
 //! copied at that offset and their read side flips (a ping-pong pair into its partner with `copy_texture_to_texture`,
 //! a single texture through a [`ShiftScratch`] twin), then the entering strips the copy left empty are filled.
@@ -33,16 +33,16 @@ use bevy_render::render_resource::binding_types::{sampler, texture_2d, texture_s
 use bevy_render::render_resource::{
     BindGroupLayoutDescriptor, BindGroupLayoutEntries, SamplerBindingType, ShaderStages, StorageTextureAccess, TextureFormat, TextureSampleType,
 };
-use sf_shore::params::{SWELL_PARAMS_SIZE, WATER_PARAMS_SIZE, SwellParams, WaterParams};
-use sf_shore::sand::{GROUND, ORIGIN, SAND_PARAMS_SIZE, SEEP, SandParams};
+use ol_shore::params::{SWELL_PARAMS_SIZE, WATER_PARAMS_SIZE, SwellParams, WaterParams};
+use ol_shore::sand::{GROUND, ORIGIN, SAND_PARAMS_SIZE, SEEP, SandParams};
 
 use crate::bed::BedTextures;
 use crate::gpu::{SolverGpu, make_bind_group, raw_layout, tex_bind};
 use crate::sand::SandGpu;
 
-pub(crate) use sf_shore::window::{Shift, entering_rects};
+pub(crate) use ol_shore::window::{Shift, entering_rects};
 #[cfg(test)]
-pub(crate) use sf_shore::window::entering_axis;
+pub(crate) use ol_shore::window::entering_axis;
 
 /// Where the overlapping copy from `src` to `dst` of a `side` square goes along one axis: `(src, dst, len)`.
 fn overlap_axis(side: u32, m: i32) -> Option<(u32, u32, u32)> {
@@ -566,7 +566,7 @@ mod tests {
 
     #[test]
     fn shifts_scale_exactly_for_the_quantum() {
-        // High preset: 1536 water cells, 2048 sand, quantum 24 (`sf_shore::window::shift_quantum`).
+        // High preset: 1536 water cells, 2048 sand, quantum 24 (`ol_shore::window::shift_quantum`).
         let s = Shift::new(24, -48);
         assert_eq!(s.scaled(1536, 2048), Shift::new(32, -64));
         assert_eq!(s.scaled(1536, 1024), Shift::new(16, -32));

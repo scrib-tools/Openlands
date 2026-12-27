@@ -28,13 +28,13 @@ fn far_weather_passes_build_and_run() {
             .disable::<WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
             .disable::<PipelinedRenderingPlugin>(),
     )
-    .add_plugins((sf_tunables_bevy::TunablesPlugin, sf_sky_bevy::SkyPlugin::default(), CloudsPlugin::default()));
+    .add_plugins((ol_tunables_bevy::TunablesPlugin, ol_sky_bevy::SkyPlugin::default(), CloudsPlugin::default()));
     let target = app.world_mut().resource_mut::<Assets<Image>>().add(Image::new_target_texture(640, 360, TextureFormat::Rgba8UnormSrgb, None));
     app.sub_app_mut(RenderApp).add_systems(Render, wet_map.in_set(RenderSystems::PrepareResources));
     app.finish();
     app.cleanup();
     app.world_mut().resource_mut::<Fog>().settings.height.density = 1e-4;
-    app.world_mut().spawn((sf_sky_bevy::SkyCamera::default(), CloudCamera, RenderTarget::Image(target.into()), Msaa::Off, Transform::from_xyz(0.0, 30.0, 0.0)));
+    app.world_mut().spawn((ol_sky_bevy::SkyCamera::default(), CloudCamera, RenderTarget::Image(target.into()), Msaa::Off, Transform::from_xyz(0.0, 30.0, 0.0)));
     let wanted = ["atmos_far_weather", "atmos_translucent_media", "atmos_fog_map", "atmos_valley_fog", "atmos_froxel_inject", "clouds_trace_1", "clouds_composite_1"];
     let (mut ran, mut last) = (0, Vec::new());
     for _ in 0..3_000 {

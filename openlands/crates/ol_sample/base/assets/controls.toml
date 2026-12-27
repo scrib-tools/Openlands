@@ -1,4 +1,4 @@
-# Keys and pad buttons per action (names: superfargoth/crates/sf_ui_bevy/src/profile.rs `parse_inputs`).
+# Keys and pad buttons per action (names: openlands/crates/ol_ui_bevy/src/profile.rs `parse_inputs`).
 [gameplay]
 move_forward = { kbm = ["key:KeyW"] }
 move_back = { kbm = ["key:KeyS"] }
@@ -26,7 +26,7 @@ previous = { kbm = ["key:ArrowUp"], gamepad = ["pad:DPadUp"] }
 back = { kbm = ["key:Escape"], gamepad = ["pad:East"] }
 point = { kbm = ["mouse_motion"], gamepad = ["stick:Right"] }
 
-# The engine's own keys, for its windows (names: superfargoth/crates/sf_ui_bevy/src/actions.rs `UiAction`). There is no map here,
+# The engine's own keys, for its windows (names: openlands/crates/ol_ui_bevy/src/actions.rs `UiAction`). There is no map here,
 # so its key is free.
 [ui]
 open_map = { kbm = [], gamepad = [] }

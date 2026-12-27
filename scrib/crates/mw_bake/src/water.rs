@@ -1,5 +1,5 @@
-//! What stands in the running waters (`superfargoth/docs/specs/water-river-flow.md` "Solids in the simulation"): the host side of
-//! the framework's `water.solids` step ([`sf_water::solids`]).
+//! What stands in the running waters (`openlands/docs/specs/water-river-flow.md` "Solids in the simulation"): the host side of
+//! the framework's `water.solids` step ([`ol_water::solids`]).
 //!
 //! A tile of it is a nav cell ([`crate::nav::CELL_STEP`]): the same squares, and the same shapes as the mover meets. Two things
 //! of that list are left out, since a solved water stays: doors, and items a hand can take away. Reading the list through the
@@ -8,14 +8,14 @@
 use std::sync::Arc;
 
 use glam::Vec3;
-use sf_bake::{BakeError, Baker, RunCx};
-use sf_records::RecordDb;
-use sf_water::solids::{Solid, SolidSource, SolidsStep, Standing};
-use sf_world::WorldspaceId;
+use ol_bake::{BakeError, Baker, RunCx};
+use ol_records::RecordDb;
+use ol_water::solids::{Solid, SolidSource, SolidsStep, Standing};
+use ol_world::WorldspaceId;
 
 use crate::nav::{GeometryCache, NavObject, NavWorld, cell_subject};
 
-const _: () = assert!(sf_water::solids::TILE_M == crate::nav::NAV_CELL as f64, "a tile is a nav cell");
+const _: () = assert!(ol_water::solids::TILE_M == crate::nav::NAV_CELL as f64, "a tile is a nav cell");
 
 struct PlacedSolids {
     world: Arc<NavWorld>,
@@ -24,7 +24,7 @@ struct PlacedSolids {
 
 /// `mesh` at the place of `object`.
 #[must_use]
-pub fn placed(object: &NavObject, mesh: &sf_controller::CollisionMesh) -> Solid {
+pub fn placed(object: &NavObject, mesh: &ol_controller::CollisionMesh) -> Solid {
     Solid { vertices: mesh.positions.iter().map(|v| object.apply(Vec3::from(*v)).as_dvec3()).collect(), triangles: mesh.triangles.clone() }
 }
 
@@ -53,5 +53,5 @@ impl SolidSource for PlacedSolids {
 /// Registers `water.solids` on `baker`, which has the steps of [`crate::nav::bake_nav`]; `world` is what that pass was made
 /// from ([`crate::nav::NavReport::world`]).
 pub fn register(baker: &mut Baker, db: &RecordDb, world: Arc<NavWorld>) {
-    baker.register(SolidsStep { source: PlacedSolids { world, cache: GeometryCache::default() }, gap: sf_water::solids::gap(db) });
+    baker.register(SolidsStep { source: PlacedSolids { world, cache: GeometryCache::default() }, gap: ol_water::solids::gap(db) });
 }

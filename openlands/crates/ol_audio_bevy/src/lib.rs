@@ -1,17 +1,17 @@
-//! Thin Bevy plugin for `sf_audio` (audio.md): bus loops and one-shots ([`BusSound`]: weather
+//! Thin Bevy plugin for `ol_audio` (audio.md): bus loops and one-shots ([`BusSound`]: weather
 //! beds, thunder), random one-shot sets ([`OneShotSets`]: region ambience), cue one-shots (2D or
 //! positional), physics impacts and slide loops ([`ContactSound`]; the `physics` feature's
 //! [`physics::PhysicsAudioPlugin`] feeds them), looping emitters, ambience beds and the music player, all
 //! played through `bevy_audio` at the mixer's bus gains. The weather glue is the `weather`
 //! feature's [`weather::WeatherAudioPlugin`], so this crate builds without the render stack. Positional voices take their distance
-//! curve from `sf_audio::Attenuation`; Bevy's `SpatialListener` (the host puts it on the camera)
+//! curve from `ol_audio::Attenuation`; Bevy's `SpatialListener` (the host puts it on the camera)
 //! only pans them. Every start and stop is an [`AudioEvent`] message and an `info!` line (agents
 //! cannot hear; the log is the headless check).
 //!
 //! The player's volume mixer: [`AudioVolumes`] (per-bus slider levels and mutes through
-//! `sf_audio`'s perceptual curve) and [`AudioDucking`] (rules and host holds) write the mixer
+//! `ol_audio`'s perceptual curve) and [`AudioDucking`] (rules and host holds) write the mixer
 //! each frame. The `settings` feature's `settings::SettingsAudioPlugin` feeds the volumes from
-//! the settings store (`sf_ui_bevy`), which persists them in the profile.
+//! the settings store (`ol_ui_bevy`), which persists them in the profile.
 
 use std::collections::{BTreeMap, HashMap};
 
@@ -27,14 +27,14 @@ use bevy_log::{info, warn};
 use bevy_math::Vec3;
 use bevy_time::{Real, Time};
 use bevy_transform::components::{GlobalTransform, Transform};
-pub use sf_audio;
-use sf_audio::{
+pub use ol_audio;
+use ol_audio::{
     AmbienceLayers, Attenuation, Bus, Cue, CueBank, Ducker, FADE_S, LoopChange, Mixer, MusicCommand, MusicPlayer,
     MusicVoiceId, OUTDOOR_FADE_S, OneShotScheduler, SoundBank, VolumeSettings, equal_power, fade_toward,
     reconcile_loops,
 };
-use sf_records::RecordId;
-use sf_vfs::SharedVfs;
+use ol_records::RecordId;
+use ol_vfs::SharedVfs;
 
 mod contacts;
 #[cfg(feature = "projectiles")]
@@ -220,7 +220,7 @@ struct EmitterStarted;
 
 /// Adds the audio systems. `playback: false` runs the voices and events without touching the
 /// asset server or an output device (tests, headless logs); `true` needs `AssetPlugin`, before or after.
-pub struct SfAudioPlugin {
+pub struct OlAudioPlugin {
     pub bank: SoundBank,
     pub playback: bool,
     /// The files the sounds come from: a broken one is reported with its mod's name.
@@ -255,7 +255,7 @@ impl Player<'_> {
 #[derive(Component)]
 struct Due;
 
-impl Plugin for SfAudioPlugin {
+impl Plugin for OlAudioPlugin {
     fn build(&self, app: &mut App) {
         mood::add(app);
         contacts::add(app);
@@ -720,10 +720,10 @@ fn duck_buses(
 
 /// The buses a rule waits for that sound now. Whether a voice `(bus, level, place)` is `near` is asked only on such a bus,
 /// and only until one is.
-fn triggers_playing<T>(rules: &[sf_audio::DuckRule], voices: impl Iterator<Item = (Bus, f32, T)>, near: impl Fn(T) -> bool) -> [bool; Bus::COUNT] {
+fn triggers_playing<T>(rules: &[ol_audio::DuckRule], voices: impl Iterator<Item = (Bus, f32, T)>, near: impl Fn(T) -> bool) -> [bool; Bus::COUNT] {
     let mut waits = [false; Bus::COUNT];
     for rule in rules {
-        if let sf_audio::DuckTrigger::Bus(bus) = rule.trigger {
+        if let ol_audio::DuckTrigger::Bus(bus) = rule.trigger {
             waits[bus as usize] = true;
         }
     }

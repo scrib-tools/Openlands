@@ -10,8 +10,8 @@ use std::sync::mpsc::{RecvTimeoutError, channel};
 use std::thread;
 use std::time::Duration;
 
-use sf_bake::{BakeError, Baker, Chain, ChainTimes, Digest, Inputs, ProductKey, run_chains};
-use sf_ui::progress::{Progress, StageNews};
+use ol_bake::{BakeError, Baker, Chain, ChainTimes, Digest, Inputs, ProductKey, run_chains};
+use ol_ui::progress::{Progress, StageNews};
 
 /// How often a phase's products are counted.
 const LOOK_EVERY: Duration = Duration::from_millis(100); // tunables: const (how often a count is read)
@@ -125,7 +125,7 @@ mod tests {
     use std::sync::OnceLock;
     use std::sync::atomic::AtomicU32;
 
-    use sf_bake::{RunCx, Step, Store};
+    use ol_bake::{RunCx, Step, Store};
 
     use super::*;
 

@@ -4,15 +4,15 @@
 //! A `Confirm` row's change is only staged: shown, its value in the "new" colour, nothing sent.
 //! While a row is staged Apply and Revert stand below the rows, and leaving the page or the screen
 //! asks. Apply hands the staged values to the settings store
-//! ([`sf_ui::SettingsStore::begin_trial`]), so a game gets this for its own settings from their
-//! records alone; it hears of an apply and of a revert as `sf_ui_bevy::SettingChanged`. The
+//! ([`ol_ui::SettingsStore::begin_trial`]), so a game gets this for its own settings from their
+//! records alone; it hears of an apply and of a revert as `ol_ui_bevy::SettingChanged`. The
 //! countdown belongs to the store, not to this screen: a screen closed or opened during a trial
 //! changes nothing about it, and shows the question again.
 
 use super::{
     OptionKind, OptionRow, OptionsChange, OptionsFocus, OptionsModel, OptionsScreen, ScreenLabels,
 };
-use sf_ui::{SettingOption, SettingValue, SettingsStore};
+use ol_ui::{SettingOption, SettingValue, SettingsStore};
 
 /// The question over the window.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

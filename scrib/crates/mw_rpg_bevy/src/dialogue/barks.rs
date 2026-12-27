@@ -1,5 +1,5 @@
 //! Morrowind voice barks on the rule database (DQ-25b; rpg-adapter.md "Voice barks",
-//! dialogue-rules.md "Barks"). The RPG host runs `sf_rpg::barks` beside the dialogue, because the
+//! dialogue-rules.md "Barks"). The RPG host runs `ol_rpg::barks` beside the dialogue, because the
 //! picks read the host's own world ([`super::View`]: quests, locals, disposition, the sheets):
 //!
 //! - **In.** [`BarkCue`] messages from whoever noticed something (the voices' idle chatter and
@@ -31,17 +31,17 @@ use bevy_transform::components::GlobalTransform;
 use mw_game_core::player::{PlayerAvatar, PlayerBody};
 use mw_rpg::{MwFacts, MwRuleDialogue, ResultCall, ResultRunner, ResultState};
 use mw_walkers_bevy::greeting::{GreetSystems, Greeting, HelloAsk};
-use sf_character_bevy::{Character, CharacterPlacement};
-use sf_records::RecordId;
-use sf_rpg::barks::{
+use ol_character_bevy::{Character, CharacterPlacement};
+use ol_records::RecordId;
+use ol_rpg::barks::{
     BarkBudget, BarkCue, BarkCut, BarkHost, BarkLine, BarkPresenter, BarkQueue, BarkTick, BarkUrgency,
 };
-use sf_rpg::exchange::ExchangeRunner;
-use sf_rpg::rules::{DialogueMemory, DialogueTick, FactValue, event};
-use sf_rpg::{ActorKey, ConversationCtx, PlayerId};
-use sf_ui_bevy::Subtitles;
-pub use sf_ui_screens::talk_host::BarkSettings;
-use sf_ui_screens::talk_host::{MemorySettings, bind_barks, bind_memory};
+use ol_rpg::exchange::ExchangeRunner;
+use ol_rpg::rules::{DialogueMemory, DialogueTick, FactValue, event};
+use ol_rpg::{ActorKey, ConversationCtx, PlayerId};
+use ol_ui_bevy::Subtitles;
+pub use ol_ui_screens::talk_host::BarkSettings;
+use ol_ui_screens::talk_host::{MemorySettings, bind_barks, bind_memory};
 
 use super::exchanges::{EAR_HEIGHT_M, EarHeight, Ears, HearingWorld};
 use super::{DEFAULT_TICK_HZ, DialogueSheets, Rpg, View, key};

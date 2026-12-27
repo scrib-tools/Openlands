@@ -1,5 +1,5 @@
 //! Named test scenes for visual checks (CONTRIBUTING.md "Tests and visual checks",
-//! `docs/visual-checks.md`): `bevyrrowind scene <name>` opens the
+//! `docs/visual-checks.md`): `scrib scene <name>` opens the
 //! interactive viewer at a scene from `scenes.ron`, `scene --list` lists them.
 //!
 //! A scene is a saved `view` command line (cell, camera, hour, flags) plus
@@ -8,7 +8,7 @@
 //! Runtime A/B keys come from [`mw_devtools_bevy::live_ab`].
 //!
 //! The registry is read from `--file`, else `scenes.ron` of the game's base folder (`mw_base::GAME`:
-//! `bevyrrowind/base/` in a checkout, `base/game` beside the exe). Nothing is compiled in.
+//! `scrib/base/` in a checkout, `base/game` beside the exe). Nothing is compiled in.
 
 use std::path::{Path, PathBuf};
 
@@ -26,7 +26,7 @@ struct SceneFile {
     scenes: Vec<SceneDef>,
 }
 
-/// `bevyrrowind scene [<name>] [--list] [--file f] [view flags...]`.
+/// `scrib scene [<name>] [--list] [--file f] [view flags...]`.
 pub fn run(
     morrowind: Option<PathBuf>,
     name: Option<&str>,
@@ -41,14 +41,14 @@ pub fn run(
     };
     let scene = find(&scenes, name)?.clone();
     let args = view_args(&scene, extra);
-    println!("scene {} ({source}):\n  bevyrrowind {}", scene.name, quoted(&args));
+    println!("scene {} ({source}):\n  scrib {}", scene.name, quoted(&args));
     if let Some(features) = &scene.build {
         println!("  needs an exe built with `--features {features}`");
     }
     if !scene.look_for.is_empty() {
         println!("  look for: {}", scene.look_for);
     }
-    let mut command_line = vec!["bevyrrowind".to_owned()];
+    let mut command_line = vec!["scrib".to_owned()];
     if let Some(m) = morrowind {
         command_line.push("--morrowind".to_owned());
         command_line.push(m.display().to_string());
@@ -89,7 +89,7 @@ fn find<'a>(scenes: &'a [SceneDef], name: &str) -> crate::Result<&'a SceneDef> {
     let matches: Vec<&SceneDef> = scenes.iter().filter(|s| s.name.to_ascii_lowercase().starts_with(&lower)).collect();
     match matches[..] {
         [one] => Ok(one),
-        [] => Err(format!("no scene {name:?}; `bevyrrowind scene --list` lists them").into()),
+        [] => Err(format!("no scene {name:?}; `scrib scene --list` lists them").into()),
         _ => Err(format!(
             "scene {name:?} is ambiguous: {}",
             matches.iter().map(|s| s.name.as_str()).collect::<Vec<_>>().join(", ")
@@ -140,7 +140,7 @@ fn parse(text: &str, source: &str) -> crate::Result<Vec<SceneDef>> {
 }
 
 fn print_list(source: &str, scenes: &[SceneDef]) {
-    println!("{} scenes ({source}); run one with `bevyrrowind scene <name> [view flags]`:\n", scenes.len());
+    println!("{} scenes ({source}); run one with `scrib scene <name> [view flags]`:\n", scenes.len());
     let width = scenes.iter().map(|s| s.name.len()).max().unwrap_or(0);
     for s in scenes {
         let checks = if s.checks.is_empty() { String::new() } else { format!(" [{}]", s.checks.join(", ")) };
@@ -187,7 +187,7 @@ mod tests {
         assert!(!scenes.is_empty());
         for s in &scenes {
             let args = view_args(s, vec![]);
-            assert!(crate::Cli::try_parse_from(std::iter::once("bevyrrowind".to_owned()).chain(args)).is_ok(), "scene {} parses", s.name);
+            assert!(crate::Cli::try_parse_from(std::iter::once("scrib".to_owned()).chain(args)).is_ok(), "scene {} parses", s.name);
             if let Some(level) = &s.level {
                 assert!(mw_exterior_bevy::level::find(level).is_ok(), "scene {}: level {level} loads", s.name);
             }
@@ -265,7 +265,7 @@ mod tests {
         let scenes = parse(&mw_base::GAME.text(FILE_NAME), "built-in").expect("scenes.ron parses");
         let camera_of = |s: &SceneDef, extra: &[&str]| {
             let args = view_args(s, extra.iter().map(|&a| a.to_owned()).collect());
-            match crate::Cli::try_parse_from(std::iter::once("bevyrrowind".to_owned()).chain(args)).expect("parses").command {
+            match crate::Cli::try_parse_from(std::iter::once("scrib".to_owned()).chain(args)).expect("parses").command {
                 Some(crate::Command::View { flags, .. }) => flags.camera,
                 _ => panic!("a scene runs `view`"),
             }

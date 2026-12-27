@@ -388,7 +388,7 @@ impl<A: RenderAsset> Default for PrepareNextFrameAssets<A> {
     }
 }
 
-// superfargoth patch (own: pipeline compile timing), pipeline-warmup.md W0: read-only count.
+// openlands patch (own: pipeline compile timing), pipeline-warmup.md W0: read-only count.
 impl<A: RenderAsset> PrepareNextFrameAssets<A> {
     /// Assets waiting for a later frame (dependencies not prepared, or over the upload budget).
     pub fn len(&self) -> usize {

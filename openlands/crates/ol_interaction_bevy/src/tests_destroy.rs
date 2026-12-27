@@ -7,13 +7,13 @@
 //! object releases without a removal; one [`DestructChanged`] per object per tick.
 
 use glam::Vec3;
-use sf_ids::PlayerKey;
-use sf_interaction::{
+use ol_ids::PlayerKey;
+use ol_interaction::{
     BreakAction, ClipFamily, DAMAGE_SCRIPT, DestructState, DestructibleDef, IkTargets, Occupancy, SlotDef, SlotKind,
     SlotTerms, Stage, TagFilter, TagId, UserKey, VerbDef, break_seed,
 };
-use sf_records::RecordId;
-use sf_tunables_bevy::TunablesPlugin;
+use ol_records::RecordId;
+use ol_tunables_bevy::TunablesPlugin;
 use smallvec::{SmallVec, smallvec};
 
 use super::*;
@@ -25,7 +25,7 @@ const WOOD: TagId = TagId::of("wood");
 /// What the fixed tick wrote, gathered after [`DestroySystems::Release`].
 #[derive(Resource, Default)]
 struct Seen {
-    breaks: Vec<sf_interaction::Destroyed>,
+    breaks: Vec<ol_interaction::Destroyed>,
     changed: Vec<DestructChanged>,
     /// `IndexChange::Remove { reason: OwnerDestroyed }` placements, in send order.
     destroyed_removes: Vec<PlacementId>,

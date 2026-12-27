@@ -1,14 +1,14 @@
 //! A witness says what it saw (`docs/specs/crime.md` "Reactions, arrest, jail"): each witness of an [`OffenceAssessed`]
-//! whose response names a bark concept ([`sf_crime::Response::say`], the game's rules pick it) sends one [`BarkCue`] at
-//! `Reaction`, with the offence as `event.offence`. `sf_rpg::barks` finds the line and keeps a crowd from shouting it at
+//! whose response names a bark concept ([`ol_crime::Response::say`], the game's rules pick it) sends one [`BarkCue`] at
+//! `Reaction`, with the offence as `event.offence`. `ol_rpg::barks` finds the line and keeps a crowd from shouting it at
 //! once (dedupe, gaps, caps), so nothing is capped here.
 //!
 //! Off with `crime.witness.enabled`.
 
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
-use sf_ai_bevy::barks::{BarkCue, BarkUrgency};
-use sf_rpg::rules::{DialogueTick, FactValue, event};
+use ol_ai_bevy::barks::{BarkCue, BarkUrgency};
+use ol_rpg::rules::{DialogueTick, FactValue, event};
 
 use crate::host::CrimeHostSystems;
 use crate::pursuit::witnesses_on;
@@ -35,10 +35,10 @@ pub fn say_reactions(mut assessed: MessageReader<OffenceAssessed>, tick: Option<
 
 #[cfg(test)]
 mod tests {
-    use sf_crime::{Response, WitnessReaction};
-    use sf_ids::ActorKey;
-    use sf_records::RecordId;
-    use sf_tunables_bevy::{SetBy, SetTunable};
+    use ol_crime::{Response, WitnessReaction};
+    use ol_ids::ActorKey;
+    use ol_records::RecordId;
+    use ol_tunables_bevy::{SetBy, SetTunable};
 
     use super::*;
     use crate::OffenceAttempted;
@@ -52,11 +52,11 @@ mod tests {
     fn words(mut attempted: MessageReader<OffenceAttempted>, mut out: MessageWriter<OffenceAssessed>) {
         for OffenceAttempted(attempt) in attempted.read() {
             let answer = |witness: ActorKey, say: Option<&str>| WitnessReaction { witness, response: Response { say: say.map(RecordId::new), ..Response::default() } };
-            let assessment = sf_crime::Assessment {
+            let assessment = ol_crime::Assessment {
                 jurisdiction: crate::tests_reports::jur("a"),
                 seen: true,
                 per_witness: vec![answer(GUARD, None), answer(PASSER, Some("bark.zorp"))],
-                reports: sf_crime::ReportPlan::default(),
+                reports: ol_crime::ReportPlan::default(),
             };
             out.write(OffenceAssessed { attempt: attempt.clone(), assessment });
         }
@@ -75,7 +75,7 @@ mod tests {
     #[test]
     fn a_witness_with_words_cues_them_once_and_a_silent_one_does_not() {
         let mut app = theatre();
-        steal_by(&mut app, &[sf_ids::PlayerId::HOST], "a");
+        steal_by(&mut app, &[ol_ids::PlayerId::HOST], "a");
         (0..5).for_each(|_| tick(&mut app));
         let want = BarkCue::new(PASSER, "bark.zorp", BarkUrgency::Reaction, DialogueTick(7)).with(event::OFFENCE, FactValue::Id(RecordId::new("theft")));
         assert_eq!(app.world().resource::<Cues>().0, [want]);
@@ -86,7 +86,7 @@ mod tests {
         let mut app = theatre();
         app.world_mut().write_message(SetTunable::new("crime.witness.enabled", "false", SetBy::Console));
         app.update();
-        steal_by(&mut app, &[sf_ids::PlayerId::HOST], "a");
+        steal_by(&mut app, &[ol_ids::PlayerId::HOST], "a");
         (0..5).for_each(|_| tick(&mut app));
         assert!(app.world().resource::<Cues>().0.is_empty());
     }

@@ -1,5 +1,5 @@
-//! Shows a flinch (`sf_combat_bevy::Flinching`) on the struck character's drawn body: the weights of its graph's offset poses
-//! (`sf_combat::flinch::PARAMS`; which clip each side shows is the graph file's). The first-person arms take them from the body.
+//! Shows a flinch (`ol_combat_bevy::Flinching`) on the struck character's drawn body: the weights of its graph's offset poses
+//! (`ol_combat::flinch::PARAMS`; which clip each side shows is the graph file's). The first-person arms take them from the body.
 //! A graph without those poses (creatures) gets the blow on its `HitReact` springs, unless the tint seam already asks for one
 //! (`crate::hit_tint`).
 
@@ -7,19 +7,19 @@ use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use bevy_math::prelude::*;
 use bevy_transform::prelude::GlobalTransform;
-use sf_action_bevy::ActionBody;
-use sf_anim_bevy::Animator;
-use sf_anim_graph::Hit;
-use sf_anim_bevy::tint::TintRequested;
-use sf_character_bevy::CharacterBody;
-use sf_combat::flinch::{PARAMS, flinches};
-use sf_combat_bevy::{CombatSystems, FlinchFeel, Flinching, HitLanded};
-use sf_world_bevy::WorldPosOf;
+use ol_action_bevy::ActionBody;
+use ol_anim_bevy::Animator;
+use ol_anim_graph::Hit;
+use ol_anim_bevy::tint::TintRequested;
+use ol_character_bevy::CharacterBody;
+use ol_combat::flinch::{PARAMS, flinches};
+use ol_combat_bevy::{CombatSystems, FlinchFeel, Flinching, HitLanded};
+use ol_world_bevy::WorldPosOf;
 
 use crate::hit_feel::HitSystems;
 
 pub(crate) fn add(app: &mut App) {
-    app.add_systems(PostUpdate, show.in_set(sf_anim_bevy::AnimSystems::Probe).run_if(any_with_component::<Flinching>))
+    app.add_systems(PostUpdate, show.in_set(ol_anim_bevy::AnimSystems::Probe).run_if(any_with_component::<Flinching>))
         .add_systems(
             FixedUpdate,
             kick.in_set(HitSystems).after(CombatSystems::Apply).run_if(resource_exists::<FlinchFeel>).run_if(resource_exists::<Messages<HitLanded>>).run_if(not(resource_exists::<Messages<TintRequested>>)),

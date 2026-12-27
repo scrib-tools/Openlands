@@ -1,5 +1,5 @@
 [package]
-name = "sf_net_bevy"
+name = "ol_net_bevy"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -18,12 +18,12 @@ bevy_time = { workspace = true, features = ["std"] }
 bevy_transform = { workspace = true, features = ["std", "bevy-support"] }
 renet.workspace = true
 renet_netcode.workspace = true
-sf_action.workspace = true
-sf_action_bevy.workspace = true
-sf_controller.workspace = true
-sf_coords.workspace = true
-sf_net.workspace = true
-sf_tunables_bevy.workspace = true
+ol_action.workspace = true
+ol_action_bevy.workspace = true
+ol_controller.workspace = true
+ol_coords.workspace = true
+ol_net.workspace = true
+ol_tunables_bevy.workspace = true
 workspace-hack.workspace = true
 
 [lints]

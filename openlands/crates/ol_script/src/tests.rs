@@ -4,7 +4,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use mlua::Value;
-use sf_vfs::{MemSource, Vfs};
+use ol_vfs::{MemSource, Vfs};
 
 use crate::*;
 

@@ -4,7 +4,7 @@
 //! content's graph ([`PARAMS`] weigh them).
 
 use serde::{Deserialize, Serialize};
-use sf_tunables::{Def, Net, Source, Unit, def};
+use ol_tunables::{Def, Net, Source, Unit, def};
 
 use crate::react::{Side, Tier};
 use crate::step::GuardResult;

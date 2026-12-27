@@ -15,8 +15,8 @@ use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet};
 
 use glam::{DVec3, IVec3, Vec3};
-use sf_coords::WorldPos;
-use sf_tunables::{Def, Group, Source, Unit, def};
+use ol_coords::WorldPos;
+use ol_tunables::{Def, Group, Source, Unit, def};
 
 use crate::products::{GridProduct, ProductAnchor, ProductConfig, ProductCounts, ProductEvents, ProductGrids, ProductId, ProductTile, TilePhase};
 use crate::rings::{Level, RingConfig, RingRadii};
@@ -267,7 +267,7 @@ pub const STREAM_SELECT_TURN_DEG: Def<f32> = def!(float "stream.select.turn_deg"
     .group(Group::ViewDistance);
 
 /// `stream.scene.load_ms`: main-thread time a frame may spend moving static-scene cells through their
-/// load (chain assets, materials, planning; `sf_scene_bevy::residency::poll_cell_loads`). At least one
+/// load (chain assets, materials, planning; `ol_scene_bevy::residency::poll_cell_loads`). At least one
 /// cell steps every frame; the rest wait for the next. Scaled by [`Budgets::burst_factor`] in burst mode.
 /// Off by default (50 ms: every pending cell steps, as before): its 2026-11-22 A/B on the night walk was
 /// inconclusive, and it never cut in there once cutout classes came from the bake (`docs/ledger/streaming.md`).
@@ -280,7 +280,7 @@ pub const STREAM_SCENE_LOAD_MS: Def<f32> = def!(float "stream.scene.load_ms" = 5
     .group(Group::ViewDistance);
 
 /// `stream.arrivals.paced`: finished texture and model loads reach the renderer under a byte budget a frame
-/// (`sf_arrivals_bevy::ArrivalGate`) instead of all in the frame they finish. Never behind a loading screen or fade.
+/// (`ol_arrivals_bevy::ArrivalGate`) instead of all in the frame they finish. Never behind a loading screen or fade.
 pub const STREAM_ARRIVALS_PACED: Def<bool> = def!(bool "stream.arrivals.paced" = false)
     .help("Loaded textures and models arrive under a byte budget per frame; off: all that finished arrive at once")
     .source(Source::Guess)
@@ -311,7 +311,7 @@ pub const STREAM_REVEAL_BATCHES: Def<u32> = def!(count "stream.reveal.batches_pe
     .source(Source::Guess)
     .group(Group::ViewDistance);
 
-/// `stream.pending_spawns_per_frame`: placements a frame `sf_world_bevy`'s queued spawn
+/// `stream.pending_spawns_per_frame`: placements a frame `ol_world_bevy`'s queued spawn
 /// (`Streaming::spawn_when_ready`, `IN38b3a`: a broken crate's spilled items) spawns once their models are
 /// in. Spawn work is time-sliced per frame in every streaming engine (UE `s.LevelStreamingActorsUpdateTimeLimit`;
 /// engine numbers for item spawns U), so a burst of late spawns spreads over frames.

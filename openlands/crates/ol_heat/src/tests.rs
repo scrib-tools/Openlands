@@ -1,6 +1,6 @@
 #![allow(clippy::cast_precision_loss, clippy::float_cmp)] // small counts; exact on purpose
 use glam::{DVec3, Quat, Vec2, Vec3, Vec4};
-use sf_records::{RecordDb, RecordId};
+use ol_records::{RecordDb, RecordId};
 
 use super::*;
 

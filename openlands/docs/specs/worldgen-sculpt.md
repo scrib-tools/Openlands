@@ -1,7 +1,7 @@
 # Ground shaped by hand, kept over a new bake
 
 A maker lets a recipe make a world, then moves a hill or digs a bay in another program. A change of the recipe bakes the world again, and the hill stays.
-Status 2026-12-25: built (`sf_worldgen::world::sculpt`), a tool for makers; nothing of it runs in a game. Proven on made-up worlds; no real one was shaped yet.
+Status 2026-12-25: built (`ol_worldgen::world::sculpt`), a tool for makers; nothing of it runs in a game. Proven on made-up worlds; no real one was shaped yet.
 
 ## Owner
 - 2026-12-25, 11:55, on a survey of the Renzora engine: "all the good ideas from renzora should be included yes". Row `keep-sculpting`: "what was changed is stored as the difference per tile and

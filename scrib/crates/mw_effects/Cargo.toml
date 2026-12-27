@@ -1,6 +1,6 @@
 [package]
 name = "mw_effects"
-description = "Morrowind's magic effects on sf_effects: the MGEF table as EffectDefs (OpenMW hardcoded flags, resistances), the magnitude stats, and SPEL/ALCH records as effect sources (effects-adapter.md)"
+description = "Morrowind's magic effects on ol_effects: the MGEF table as EffectDefs (OpenMW hardcoded flags, resistances), the magnitude stats, and SPEL/ALCH records as effect sources (effects-adapter.md)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -12,9 +12,9 @@ doctest = false
 
 [dependencies]
 mw_stats.workspace = true
-sf_effects.workspace = true
-sf_records.workspace = true
-sf_stats.workspace = true
+ol_effects.workspace = true
+ol_records.workspace = true
+ol_stats.workspace = true
 smallvec.workspace = true
 tes3 = { workspace = true, features = ["esp"] }
 

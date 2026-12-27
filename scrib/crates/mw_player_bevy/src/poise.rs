@@ -25,10 +25,10 @@ use mw_actors::equip::{EquipRules, EquipSlot, Item, WeightClass};
 use mw_game_core::player::PlayerBody;
 use mw_combat::feel::{HEAVY_ARMOR, LIGHT_ARMOR, MEDIUM_ARMOR};
 use mw_combat::poise::ArmourPart;
-use sf_action::TagId;
-use sf_character_bevy::Character;
-use sf_combat_bevy::Combatant;
-use sf_records::{RecordDb, RecordId};
+use ol_action::TagId;
+use ol_character_bevy::Character;
+use ol_combat_bevy::Combatant;
+use ol_records::{RecordDb, RecordId};
 use tes3::esp::{Armor, ArmorType};
 
 /// The pool formula and Morrowind poise numbers (for callers without `mw_combat`).
@@ -237,13 +237,13 @@ impl Default for PoiseOverride {
 /// The player's worn weight and load class, for a test scene's overlay (CB-19).
 #[derive(bevy_ecs::system::SystemParam)]
 pub struct PlayerLoad<'w, 's> {
-    players: Query<'w, 's, (&'static WornWeight, &'static sf_action_bevy::ActionLoad), With<PlayerBody>>,
+    players: Query<'w, 's, (&'static WornWeight, &'static ol_action_bevy::ActionLoad), With<PlayerBody>>,
 }
 
 impl PlayerLoad<'_, '_> {
     /// (worn weight, load class); `None` before the player is dressed.
     #[must_use]
-    pub fn load(&self) -> Option<(f32, sf_action::LoadClass)> {
+    pub fn load(&self) -> Option<(f32, ol_action::LoadClass)> {
         self.players.iter().next().map(|(w, l)| (w.0, l.0))
     }
 }
@@ -351,7 +351,7 @@ fn dress_poise(
                 crate::hit_feel::with_worn_now(&r.db, &r.rules, character, |worn| (outfit_pieces(&r.rules, worn), outfit_weight(worn))).unwrap_or_default()
             }
         };
-        commands.entity(body).insert((PoiseOutfit(pieces), WornWeight(weight), sf_combat_bevy::EquipLoad::default()));
+        commands.entity(body).insert((PoiseOutfit(pieces), WornWeight(weight), ol_combat_bevy::EquipLoad::default()));
     }
 }
 

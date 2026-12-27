@@ -1,29 +1,29 @@
 //! The game's relation hook (`AI21c`; `mw_ai::relations`): who is owner, guard, faction-mate or stranger
 //! to a concern, for the concern rules the notice step reads.
 //!
-//! - **Install**: [`add`] puts [`MwRelations`] in `sf_ai_bevy`'s [`AiRelations`] (replacing the framework's
+//! - **Install**: [`add`] puts [`MwRelations`] in `ol_ai_bevy`'s [`AiRelations`] (replacing the framework's
 //!   owner-or-stranger default).
 //! - **Snapshot**: [`record_ties`], `FixedUpdate` before [`AiDiscoverySystems`], reads each newly spawned AI
 //!   actor's NPC record (the leveled pick it shows, as `crate::door_openers::Opener::of`) into the hook:
 //!   its class (guard) and faction. A creature or a recipe character has no tie (a stranger to everything
 //!   it does not own).
 //! - **Temperament** (`AI49`): with `mw.rules.ai.temperament` on (Modern), the tie also carries the NPC's pick from
-//!   the loaded concern rules' temperaments (`sf_ai_bevy::AiConcernRules`; the rows `sf.ai.temperament_of` of
-//!   `bevyrrowind/base/records/temperaments.ron`: its record's row, else its class's); off (Classic) picks none, so
+//!   the loaded concern rules' temperaments (`ol_ai_bevy::AiConcernRules`; the rows `sf.ai.temperament_of` of
+//!   `scrib/base/records/temperaments.ron`: its record's row, else its class's); off (Classic) picks none, so
 //!   Morrowind's own Fight/Flee stays the only temperament. The rules reloading or the switch changing re-ties every
 //!   actor (temperament ids are table indices). An actor that carries [`GivenTemperament`] (a test level's word) has that one.
-//! - **Cover** ([`name_covers`]; superfargoth ranged-cover.md): the same keys pick the NPC's cover style out of the rows
-//!   `sf.ai.cover_of` (`bevyrrowind/base/records/cover.ron`), unless the actor carries a [`GivenCover`]. No row, or a creature: none.
+//! - **Cover** ([`name_covers`]; openlands ranged-cover.md): the same keys pick the NPC's cover style out of the rows
+//!   `sf.ai.cover_of` (`scrib/base/records/cover.ron`), unless the actor carries a [`GivenCover`]. No row, or a creature: none.
 
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use mw_ai::relations::{ActorTie, MwRelations, temperament_keys};
-use sf_ai::Temperaments;
-use sf_ai_bevy::{AiActor, AiConcernRules, AiCoverStyles, AiDiscoverySystems, AiRelations, AiUsesCover};
-use sf_character_bevy::Character;
-use sf_records::{RecordDb, RecordId};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
+use ol_ai::Temperaments;
+use ol_ai_bevy::{AiActor, AiConcernRules, AiCoverStyles, AiDiscoverySystems, AiRelations, AiUsesCover};
+use ol_character_bevy::Character;
+use ol_records::{RecordDb, RecordId};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
 use tes3::esp::Npc;
 
 use crate::walkers::WalkerContent;
@@ -137,7 +137,7 @@ pub(crate) fn name_covers(
         let named = given.and_then(|g| {
             let id = styles.0.id(&g.0);
             if id.is_none() {
-                bevy_log::error!("{}: no cover style {:?} (records of kind {})", entity, g.0, sf_ai::COVER_KIND);
+                bevy_log::error!("{}: no cover style {:?} (records of kind {})", entity, g.0, ol_ai::COVER_KIND);
             }
             id
         });

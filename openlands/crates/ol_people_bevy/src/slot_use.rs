@@ -1,8 +1,8 @@
 //! An NPC uses a chair (`AI14d`, `docs/specs/ai-slots.md` section 4): the walker host of the
-//! `sf_ai::slot_use` steps under a serving [`DirectiveKind::UseNear`], or of the slot an activity wants
+//! `ol_ai::slot_use` steps under a serving [`DirectiveKind::UseNear`], or of the slot an activity wants
 //! ([`SlotOrder`]). Walkers are not action
 //! characters, so this host carries out the steps' goals on the walker's own body: the claim table
-//! and slot index are the interaction shell's (`sf_interaction_bevy`), the pose plays on the
+//! and slot index are the interaction shell's (`ol_interaction_bevy`), the pose plays on the
 //! humanoid graph's full-body montage slot as the player avatar plays its action clips
 //! (on its own full-body slot).
 //!
@@ -12,7 +12,7 @@
 //! - **User.** Each walker serving a `UseNear` gets an `InteractionUser` (`UserKey::Actor`, its
 //!   script handle, the NPC user tag [`NPC_USER_TAG`]); its claim priority follows the serving
 //!   directive's source ([`ClaimTier::of`]: record ambient, schedule, script and quest).
-//! - **Pick.** `sf_interaction::npc::pick_slot` around the directive's place and radius, only
+//! - **Pick.** `ol_interaction::npc::pick_slot` around the directive's place and radius, only
 //!   slots whose **own** clip family the body's graph can loop (`SeatClipSets` with no fallback
 //!   family: a bed is never "used" with chair clips; `AI14c` counts them on the real content). The
 //!   check sits in the `terms` lookup, which sees the slot's reference: the index entry the
@@ -40,7 +40,7 @@
 //!   up, and when the use is removed. Woken by a stimulus it stays awake in the bed until the use
 //!   ends or a reaction pre-empts it; it does not fall asleep again in the same use.
 //!
-//! - **Settle** (LF-2 C2b; the chair scoot, superfargoth `interaction-activities.md` "The chair scoot"). A base record may
+//! - **Settle** (LF-2 C2b; the chair scoot, openlands `interaction-activities.md` "The chair scoot"). A base record may
 //!   say how the body settles once in and unsettles before it leaves (`settle_in`, `settle_out`: uses of the slot's own
 //!   object by name, `scoot_in` → `chair.scoot_in`). Once the enter is over, the first alternative the piece's class has
 //!   and the body runs (its clip, else a stand-in while `perform.stand_ins` is on: [`crate::stand_in`], `Reach::Track`)
@@ -71,39 +71,39 @@ use bevy_ecs::prelude::*;
 use bevy_log::info;
 use bevy_math::{Quat, Vec3};
 use bevy_time::prelude::*;
-use sf_action::SlotKey;
-use sf_ai::slot_use::{BodyEvent, ClaimAnswer, ClaimAsk, PickKind, SlotFail, SlotGoal, SlotInput, SlotPhase, SlotPick, SlotStop, SlotUse};
-use sf_ai::{DirectiveId, DirectiveKind, DirectiveSource, ExecConfig, SlotWant};
-use sf_ai_bevy::{AiActor, AiAwareness, AiDirectives, AiExecSettings, AiLogicalBody, AiPerceptClock, AiSlotSettings, AiThinking, ClaimTier, clear_corridor_goal};
-use sf_anim::{RootPose, WarpPlan, WarpProfile};
-use sf_anim_bevy::Animator;
-use sf_anim_graph::join::JoinSpec;
-use sf_anim_graph::slot::LOOP_FOREVER;
-use sf_anim_graph::{MontageClip, SlotRequest};
-use sf_controller::{LocomotionIntent, MoverParams, PathFollower, PathMode, PathNode};
-use sf_controller_bevy::{Dormant, MoveIntent, Mover};
-use sf_coords::WorldPos;
-use sf_interaction_bevy::sf_interaction::data::PoseSettle;
-use sf_interaction_bevy::sf_interaction::data::clip_kind;
-use sf_interaction_bevy::sf_interaction::life::{Base, BaseAt, FactValue, LifeTable, Part as BasePart, Settle, slot_clip};
-use sf_interaction_bevy::sf_interaction::npc::{PickOp, PickQuery, pick_slot};
-use sf_interaction_bevy::sf_interaction::performer::{Ask, Channels};
-use sf_interaction_bevy::sf_interaction::{
+use ol_action::SlotKey;
+use ol_ai::slot_use::{BodyEvent, ClaimAnswer, ClaimAsk, PickKind, SlotFail, SlotGoal, SlotInput, SlotPhase, SlotPick, SlotStop, SlotUse};
+use ol_ai::{DirectiveId, DirectiveKind, DirectiveSource, ExecConfig, SlotWant};
+use ol_ai_bevy::{AiActor, AiAwareness, AiDirectives, AiExecSettings, AiLogicalBody, AiPerceptClock, AiSlotSettings, AiThinking, ClaimTier, clear_corridor_goal};
+use ol_anim::{RootPose, WarpPlan, WarpProfile};
+use ol_anim_bevy::Animator;
+use ol_anim_graph::join::JoinSpec;
+use ol_anim_graph::slot::LOOP_FOREVER;
+use ol_anim_graph::{MontageClip, SlotRequest};
+use ol_controller::{LocomotionIntent, MoverParams, PathFollower, PathMode, PathNode};
+use ol_controller_bevy::{Dormant, MoveIntent, Mover};
+use ol_coords::WorldPos;
+use ol_interaction_bevy::ol_interaction::data::PoseSettle;
+use ol_interaction_bevy::ol_interaction::data::clip_kind;
+use ol_interaction_bevy::ol_interaction::life::{Base, BaseAt, FactValue, LifeTable, Part as BasePart, Settle, slot_clip};
+use ol_interaction_bevy::ol_interaction::npc::{PickOp, PickQuery, pick_slot};
+use ol_interaction_bevy::ol_interaction::performer::{Ask, Channels};
+use ol_interaction_bevy::ol_interaction::{
     Entrance, Frame, Granted, Hold, Op, Request, Side, SlotDef, SlotRef, SlotTerms, SlotUser, TagFilter, TagId, UserKey,
     pick_entrance, pick_exit, to_local,
 };
-use sf_interaction_bevy::{
+use ol_interaction_bevy::{
     ActiveUse, ClaimAnswered, ClaimRequest, InteractionClaims, InteractionDefs, InteractionFrames, InteractionIndex, InteractionSettings,
     InteractionUser, SeatClipSets, StopUse,
 };
-use sf_ids::GameClock;
-use sf_nav::DEFAULT_EXTENT;
-use sf_nav_bevy::{NavCorridor, NavMeshes, NavQueries};
-use sf_physics_bevy::body_block::BodySpace;
-use sf_physics_bevy::brush::Rooted;
-use sf_records::RecordId;
-use sf_script::Handle;
-use sf_world::{Location, PlacementId};
+use ol_ids::GameClock;
+use ol_nav::DEFAULT_EXTENT;
+use ol_nav_bevy::{NavCorridor, NavMeshes, NavQueries};
+use ol_physics_bevy::body_block::BodySpace;
+use ol_physics_bevy::brush::Rooted;
+use ol_records::RecordId;
+use ol_script::Handle;
+use ol_world::{Location, PlacementId};
 
 use crate::footing::{Footing, ring};
 use crate::lead_in::{Lead, LeadIns, LeadPlan};
@@ -227,7 +227,7 @@ impl SlotOrder for NoOrder {
 /// interaction shell's claim table is there; what each has of its body right after; and their end. `W`: the body's
 /// [`Routine`], `A`: what orders one slot.
 pub fn add<W: Routine, A: SlotOrder>(app: &mut App) {
-    sf_ai_bevy::add_slot_tunables(app);
+    ol_ai_bevy::add_slot_tunables(app);
     app.init_resource::<SeatListsRead>().add_observer(release_on_remove).add_systems(
         FixedUpdate,
         (drive_slot_uses::<W, A>, ask_slots.run_if(any_with_component::<WalkerSlotUse>))
@@ -473,15 +473,15 @@ struct Pose {
 }
 
 /// The hip joint's height above the feet at the start of `clip` (character space, unscaled): the skeleton's joint
-/// tagged hips (`sf_anim::tag::HIPS`, the rig's own data).
+/// tagged hips (`ol_anim::tag::HIPS`, the rig's own data).
 fn hips_height(animator: &Animator, clip: u16) -> Option<f32> {
     let skeleton = &animator.asset.skeleton;
-    let joint = skeleton.joints_with_tag(sf_anim::tag::HIPS).next()?;
+    let joint = skeleton.joints_with_tag(ol_anim::tag::HIPS).next()?;
     let clip = animator.asset.clips.get(usize::from(clip))?;
-    let mut local = sf_anim::LocalPose::rest(skeleton);
+    let mut local = ol_anim::LocalPose::rest(skeleton);
     clip.sample(0.0, &mut local, None);
-    let mut model = sf_anim::ModelPose::new(skeleton.len());
-    sf_anim::local_to_model(skeleton, &local, &mut model, &bevy_math::Affine3A::IDENTITY);
+    let mut model = ol_anim::ModelPose::new(skeleton.len());
+    ol_anim::local_to_model(skeleton, &local, &mut model, &bevy_math::Affine3A::IDENTITY);
     Some(model.translation(joint).y)
 }
 
@@ -616,7 +616,7 @@ fn roll_of(entity: Entity, slot: SlotRef) -> f64 {
 
 /// The seat lists of the bodies' graphs, built once per animation asset (not per actor and tick).
 #[derive(Default)]
-pub struct SeatLists(Vec<(std::sync::Weak<sf_anim_bevy::AnimAsset>, std::sync::Arc<BodySeats>)>);
+pub struct SeatLists(Vec<(std::sync::Weak<ol_anim_bevy::AnimAsset>, std::sync::Arc<BodySeats>)>);
 
 impl SeatLists {
     pub fn of(&mut self, animator: &Animator) -> std::sync::Arc<BodySeats> {
@@ -633,7 +633,7 @@ impl SeatLists {
 /// No family carries this name: `resolve` answers from the slot's own family only.
 const NO_FALLBACK: &str = "";
 
-/// `sf_interaction_bevy/src/seat.rs` `band_cm` (private there): a band in metres as whole cm.
+/// `ol_interaction_bevy/src/seat.rs` `band_cm` (private there): a band in metres as whole cm.
 pub fn band_cm(band: f32) -> u16 {
     let cm = (band * 100.0).round();
     if cm.is_nan() || cm <= 0.0 {
@@ -647,7 +647,7 @@ pub fn band_cm(band: f32) -> u16 {
     }
 }
 
-/// `sf_interaction_bevy/src/seat.rs` `yaw_of`: facing of a world rotation (yaw 0 faces +Z).
+/// `ol_interaction_bevy/src/seat.rs` `yaw_of`: facing of a world rotation (yaw 0 faces +Z).
 fn yaw_of(rotation: Quat) -> f32 {
     let f = rotation * Vec3::Z;
     f.x.atan2(f.z)

@@ -1,4 +1,4 @@
-/* The theme `golden` (records/ui_themes.ron; bevyrrowind/docs/specs/ui-golden.md): the screens of `quiet` in Morrowind's colours, the focus a gold strip with
+/* The theme `golden` (records/ui_themes.ron; scrib/docs/specs/ui-golden.md): the screens of `quiet` in Morrowind's colours, the focus a gold strip with
    dark ink. Only colours and the frames' room are here; the frames come after it from ui/themes/golden/frames/, a sheet per set, made at start. */
 
 :root {

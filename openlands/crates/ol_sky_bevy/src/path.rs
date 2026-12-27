@@ -29,13 +29,13 @@ use crate::{ActiveRenderPath, RenderPathSetting};
 pub struct RayTracingSupport(pub bool);
 
 /// Another system needs the ray-traced scene (BLAS/TLAS) on the raster path:
-/// dynamic probe GI (`sf_gi_bevy` sets it while a GI volume exists). With it
+/// dynamic probe GI (`ol_gi_bevy` sets it while a GI volume exists). With it
 /// the visible meshes are mirrored into `RaytracingMesh3d` as on the
 /// ray-traced path (feature `solari`; without it nothing is mirrored).
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct GiActive(pub bool);
 
-/// The live switch of the dynamic probe GI (`sf_gi_bevy`; a console's `render.gi`). Present
+/// The live switch of the dynamic probe GI (`ol_gi_bevy`; a console's `render.gi`). Present
 /// only while the GI can run (its plugin is added and the GPU has the ray-tracing features).
 /// False: volumes stay (and with them [`GiActive`]: the ray-traced scene is kept for a quick
 /// return) but are neither traced nor shown; true again re-traces them from scratch.
@@ -49,9 +49,9 @@ impl Default for GiEnabled {
 }
 
 /// The per-entity ray-tracing markers live with the loader that builds the
-/// variants (`sf_model_bevy`), so spawners that don't depend on this crate
+/// variants (`ol_model_bevy`), so spawners that don't depend on this crate
 /// (world streaming) can attach them.
-pub use sf_model_bevy::{GiSkipEmissive, NoRayTracing, RayTracingMesh};
+pub use ol_model_bevy::{GiSkipEmissive, NoRayTracing, RayTracingMesh};
 
 /// A 3D camera whose render path this plugin manages (G-buffer, MSAA,
 /// prepasses, Solari settings). [`crate::SkyCamera`] requires it; interior
@@ -149,7 +149,7 @@ mod solari {
 
     use super::{GiActive, GiSkipEmissive, NoRayTracing, RayTracingMesh, RayTracingSupport, RenderPathCamera};
     use crate::{ActiveRenderPath, RenderPathSetting, SkyRenderOptions, SkySystems, UpscalingSetting};
-    use sf_sky::RenderPath;
+    use ol_sky::RenderPath;
 
     /// Camera state before the ray-traced path changed it.
     #[derive(Component, Clone)]
@@ -450,7 +450,7 @@ mod solari {
             &self,
             camera: &mut EntityCommands,
             options: &SkyRenderOptions,
-            upscaling: sf_sky::Upscaling,
+            upscaling: ol_sky::Upscaling,
         ) -> bool {
             #[cfg(feature = "dlss")]
             if options.ray_tracing_denoiser && self.supported.is_some() {

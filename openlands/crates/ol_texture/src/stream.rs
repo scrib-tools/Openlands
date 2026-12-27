@@ -44,9 +44,9 @@ pub use residency::{LevelCopy, Residency, ResidencyChange, WantedCase, WantedMip
 pub use settle::{SettleClock, SettleReading, StreamLine, StreamPose, bench_line};
 pub use wanted::{WantedDraw, bounding_sphere, merge_wanted, px_per_unit_at_unit_depth, uv_texel_density, wanted_level};
 
-use sf_tunables::{AnyDef, Def, Group, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Group, Lifetime, Net, Scope, Source, Unit, def};
 
-/// The streamer in this run: floor loads and promotions by distance (`sf_texture_bevy`
+/// The streamer in this run: floor loads and promotions by distance (`ol_texture_bevy`
 /// `TextureStreamPlugin`). Off: every texture loads whole under `texture.max_size_px`. Read at
 /// start (the loader is built with the floor). Off by default until the owner has seen the lab
 /// (`texture-stream-lab`): the GPU level copy has not run on a GPU yet (CONTRIBUTING "Verdicts").

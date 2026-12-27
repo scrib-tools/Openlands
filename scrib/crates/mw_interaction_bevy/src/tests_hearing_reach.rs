@@ -6,17 +6,17 @@
 //! (the furniture hook attaches the crate's breakable def from the table `insert_records` builds; the
 //! door hook indexes the door with `door_def`) → the shell makes its noise (a drop's physics contact,
 //! a break from `PropDamage`, a door toggle) → `noise::report_noises` writes a perception
-//! `NoiseEvent` → `sf_ai_bevy` hearing (`AiSightPlugin`, straight line: no nav graph here) puts it on
+//! `NoiseEvent` → `ol_ai_bevy` hearing (`AiSightPlugin`, straight line: no nav graph here) puts it on
 //! the listener's `AiAwareness`. The listener is an observer at the NPC reference's position.
 //!
-//! What a heard noise does is the AI's (`sf_ai` `AwarenessMeter::hear`): the door names and reveals
+//! What a heard noise does is the AI's (`ol_ai` `AwarenessMeter::hear`): the door names and reveals
 //! the player, so it makes the player's entry, but raises it only when the listener has a concern
 //! about them (`MA4g`: wanted, trespassing, a watch; else the cap is `ai.awareness.unconcerned_cap`);
 //! the band (Curious from 0.1) is what the game's band reactions (`AI8h2`, `mw_walkers_bevy`) turn
 //! into "turn and look"; a drop or a break reveals
 //! nobody, so it fills the NPC's distraction slot ("investigate the spot", ai.md "Noise"). The door
 //! toggle itself (`DoorChanged`) and the contact are written here: their producers are tested in
-//! `sf_interaction_bevy` (`tests_door`, `tests_impact`). Skips without an install.
+//! `ol_interaction_bevy` (`tests_door`, `tests_impact`). Skips without an install.
 
 use std::sync::Arc;
 
@@ -26,18 +26,18 @@ use bevy_time::{Fixed, Time};
 use glam::{DVec3, Quat, Vec3};
 use mw_game_core::player::HOST_KEY;
 use mw_records::keys;
-use sf_ai::{ActorKey, AwarenessBand, PerceptTarget};
-use sf_ai_bevy::{AiAwareness, AiConcerning, AiObserver, AiSightPlugin, Perceivable};
-use sf_controller::{GroundHit, GroundProbe, MoverParams, ProbeQuery};
-use sf_controller_bevy::Mover;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction::UserKey;
-use sf_interaction_bevy::{DoorChanged, InteractionNoise, InteractionSettings, InteractionTick, NoiseSystems, PropDamage};
-use sf_physics_bevy::sf_physics::{BodyDesc, BodyKind, Layer, PhysicsEvent, ShapeRef, SurfaceId};
-use sf_physics_bevy::{Physics, PhysicsEvents, PhysicsFocus, PhysicsStreaming};
-use sf_records::{RecordDb, SourceId};
-use sf_world::{IndexedPlacement, Placement, PlacementClass, PlacementId};
-use sf_world_bevy::{ActivateCx, PlacementSpawner};
+use ol_ai::{ActorKey, AwarenessBand, PerceptTarget};
+use ol_ai_bevy::{AiAwareness, AiConcerning, AiObserver, AiSightPlugin, Perceivable};
+use ol_controller::{GroundHit, GroundProbe, MoverParams, ProbeQuery};
+use ol_controller_bevy::Mover;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction::UserKey;
+use ol_interaction_bevy::{DoorChanged, InteractionNoise, InteractionSettings, InteractionTick, NoiseSystems, PropDamage};
+use ol_physics_bevy::ol_physics::{BodyDesc, BodyKind, Layer, PhysicsEvent, ShapeRef, SurfaceId};
+use ol_physics_bevy::{Physics, PhysicsEvents, PhysicsFocus, PhysicsStreaming};
+use ol_records::{RecordDb, SourceId};
+use ol_world::{IndexedPlacement, Placement, PlacementClass, PlacementId};
+use ol_world_bevy::{ActivateCx, PlacementSpawner};
 use tes3::esp::{Cell, Door, Npc};
 
 use crate::door::DoorHook;
@@ -85,12 +85,12 @@ fn install_db() -> Option<Arc<RecordDb>> {
         eprintln!("no Morrowind install detected; skipping");
         return None;
     };
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).expect("the install mounts").vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).expect("the install mounts").vfs;
     let mut db = mw_records::load(&vfs, &install.game_files()).expect("the records load").db;
     mw_interaction::break_class::register_kinds(&mut db).expect("kinds");
     let source = db.add_source("breakables", &[]);
     let shipped = mw_base::GAME.text("records/breakables.ron");
-    sf_records::apply_record_file(&mut db, source, &shipped, sf_records::RecordFormat::Ron).expect("the breakables");
+    ol_records::apply_record_file(&mut db, source, &shipped, ol_records::RecordFormat::Ron).expect("the breakables");
     Some(Arc::new(db))
 }
 
@@ -155,7 +155,7 @@ fn activate(app: &mut App, hook: &dyn PlacementSpawner, p: &Placement) {
 /// An NPC's ears at its reference.
 fn listener(app: &mut App, npc: &Placement) -> Entity {
     let mover = Mover::new(npc.transform.pos, 0.0, MoverParams::default(), WorldPos::ORIGIN);
-    app.world_mut().spawn((sf_ai_bevy::AiActor(ActorKey(1)), AiObserver { eye_m: EYE_M }, mover)).id()
+    app.world_mut().spawn((ol_ai_bevy::AiActor(ActorKey(1)), AiObserver { eye_m: EYE_M }, mover)).id()
 }
 
 /// Two fixed ticks (the bridge reports after hearing: heard on the next perception tick); the
@@ -166,7 +166,7 @@ fn settle(app: &mut App) -> Vec<InteractionNoise> {
     std::mem::take(&mut app.world_mut().resource_mut::<Made>().0)
 }
 
-fn awareness(app: &App, e: Entity) -> &sf_ai::AwarenessMeter {
+fn awareness(app: &App, e: Entity) -> &ol_ai::AwarenessMeter {
     &app.world().get::<AiAwareness>(e).expect("an observer has a meter").0
 }
 
@@ -220,7 +220,7 @@ fn a_dropped_or_broken_dock_crate_and_a_slammed_door_reach_the_nearest_seyda_nee
     let drop = settle(&mut app);
     eprintln!("drop: {:?}", drop.iter().map(|n| (n.case, n.loudness_m)).collect::<Vec<_>>());
     assert_eq!(drop.len(), 1, "one noise for the landing: {drop:?}");
-    assert_eq!(drop[0].case, sf_interaction::NoiseCase::Impact, "it landed whole");
+    assert_eq!(drop[0].case, ol_interaction::NoiseCase::Impact, "it landed whole");
     assert!(drop[0].loudness_m >= d, "the drop ({} m) reaches {} m away", drop[0].loudness_m, d);
     let heard = awareness(&app, ears).distraction().copied().expect("the NPC heard the drop");
     assert!(heard.at.delta_f32(object.transform.pos).length() < 0.01, "the distraction is the crate's spot");
@@ -237,7 +237,7 @@ fn a_dropped_or_broken_dock_crate_and_a_slammed_door_reach_the_nearest_seyda_nee
     });
     let broke = settle(&mut app);
     eprintln!("break: {:?}", broke.iter().map(|n| (n.case, n.loudness_m)).collect::<Vec<_>>());
-    let brk = broke.iter().find(|n| n.case == sf_interaction::NoiseCase::Break).expect("the crate broke with a noise");
+    let brk = broke.iter().find(|n| n.case == ol_interaction::NoiseCase::Break).expect("the crate broke with a noise");
     assert!(brk.loudness_m >= d, "the break ({} m) reaches {} m away", brk.loudness_m, d);
     let heard_break = awareness(&app, ears).distraction().copied().expect("the NPC heard the break");
     assert!(heard_break.tick > heard.tick && heard_break.loudness_m >= heard.loudness_m, "{heard_break:?} after {heard:?}");
@@ -281,7 +281,7 @@ fn slam_beside(app: &mut App, door: &Placement, npc: &Placement, concerning: boo
     }
     tick(app, 1);
     let now = app.world().resource::<InteractionTick>().0;
-    app.world_mut().write_message(DoorChanged(sf_interaction::DoorChanged { placement: door.id, open: true, user: Some(PLAYER), tick: now }));
+    app.world_mut().write_message(DoorChanged(ol_interaction::DoorChanged { placement: door.id, open: true, user: Some(PLAYER), tick: now }));
     let slam = settle(app);
     assert_eq!(slam.len(), 1, "one noise for the toggle: {slam:?}");
     assert!(slam[0].reveals_maker);

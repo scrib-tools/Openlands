@@ -94,8 +94,8 @@ mod tests {
             0.5
         }
 
-        fn root_at(&self, _t: f32) -> sf_anim::RootPose {
-            sf_anim::RootPose::default()
+        fn root_at(&self, _t: f32) -> ol_anim::RootPose {
+            ol_anim::RootPose::default()
         }
     }
 

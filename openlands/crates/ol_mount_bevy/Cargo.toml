@@ -1,5 +1,5 @@
 [package]
-name = "sf_mount_bevy"
+name = "ol_mount_bevy"
 description = "Mounts in the running world: the body of an animal one rides, on the fixed tick, getting on and off, the rider carried on its back, and a plain stand-in"
 version.workspace = true
 edition.workspace = true
@@ -22,29 +22,29 @@ bevy_pbr.workspace = true
 bevy_shape.workspace = true
 bevy_time = { workspace = true, features = ["std"] }
 bevy_transform = { workspace = true, features = ["std", "bevy-support"] }
-sf_action.workspace = true
+ol_action.workspace = true
 # The rider: its command, its body carried on the mount's back.
-sf_action_bevy.workspace = true
-sf_controller.workspace = true
-sf_controller_bevy.workspace = true
-sf_coords.workspace = true
-sf_ids.workspace = true
-sf_interaction.workspace = true
+ol_action_bevy.workspace = true
+ol_controller.workspace = true
+ol_controller_bevy.workspace = true
+ol_coords.workspace = true
+ol_ids.workspace = true
+ol_interaction.workspace = true
 # Getting on is an approved use of the mount.
-sf_interaction_bevy.workspace = true
-sf_mount.workspace = true
+ol_interaction_bevy.workspace = true
+ol_mount.workspace = true
 # A called mount goes round what stands in its way.
-sf_nav.workspace = true
-sf_nav_bevy.workspace = true
-sf_records.workspace = true
-sf_tunables_bevy.workspace = true
-sf_world.workspace = true
-sf_world_bevy.workspace = true
+ol_nav.workspace = true
+ol_nav_bevy.workspace = true
+ol_records.workspace = true
+ol_tunables_bevy.workspace = true
+ol_world.workspace = true
+ol_world_bevy.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]
 bevy = { workspace = true, features = ["3d"] }
-sf_script_bevy.workspace = true
+ol_script_bevy.workspace = true
 smallvec.workspace = true
 
 [lints]

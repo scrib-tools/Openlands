@@ -1,12 +1,12 @@
 // The wind field's bindings (weather.md "Wind"): one read-only storage
-// buffer (`sf_wind_bevy::WindBuffer`) with this frame's and last frame's
+// buffer (`ol_wind_bevy::WindBuffer`) with this frame's and last frame's
 // field, and the samplers every consumer calls.
 //
 // The consumer picks the slot with two shader defs (UInt), e.g. in a
-// material's `specialize`: `sf_wind_bevy::wind_shader_defs(group, binding)`
-// (`SF_WIND_GROUP`, `SF_WIND_BINDING`). Then:
+// material's `specialize`: `ol_wind_bevy::wind_shader_defs(group, binding)`
+// (`OL_WIND_GROUP`, `OL_WIND_BINDING`). Then:
 //
-//     import sf_wind_bevy::wind::{wind_sample, wind_sample_prev};
+//     import ol_wind_bevy::wind::{wind_sample, wind_sample_prev};
 //     let v = wind_sample(rel, above_ground);           // m/s, this frame
 //     let v_prev = wind_sample_prev(rel, above_ground); // last frame (motion vectors)
 //
@@ -17,9 +17,9 @@
 // in Bevy's frame). Both frames are expressed around the *current* floating
 // origin, so a consumer passes the same kind of position to both: last
 // frame's rendering, re-expressed after an origin shift. The pure field
-// functions are `sf_wind::field` (`sf_wind::WESL`, CPU twin `WindFrame`).
+// functions are `ol_wind::field` (`ol_wind::WESL`, CPU twin `WindFrame`).
 
-import sf_wind::field::{
+import ol_wind::field::{
     WindParams, WindShelter, WindSource, wind_global_gusty, wind_shelter, wind_shelter_count, wind_source, wind_source_count,
 };
 
@@ -35,7 +35,7 @@ struct WindData {
     prev_shelters: array<WindShelter, 16>,
 }
 
-@group(constants::SF_WIND_GROUP) @binding(constants::SF_WIND_BINDING)
+@group(constants::OL_WIND_GROUP) @binding(constants::OL_WIND_BINDING)
 var<storage, read> wind: WindData;
 
 // How much of the weather's wind reaches a point: 1 in the open, the calmest
@@ -66,7 +66,7 @@ fn wind_sample(rel: vec3<f32>, above_ground: f32) -> vec3<f32> {
 }
 
 // `wind_sample` with the weather's gustiness raised to at least
-// `min_gustiness` (`sf_wind::field::wind_global_gusty`); 0 = `wind_sample`.
+// `min_gustiness` (`ol_wind::field::wind_global_gusty`); 0 = `wind_sample`.
 fn wind_sample_gusty(rel: vec3<f32>, above_ground: f32, min_gustiness: f32) -> vec3<f32> {
     var v = wind_global_gusty(wind.params, rel, above_ground, min_gustiness) * wind_open(rel);
     let n = min(wind_source_count(wind.params), WIND_MAX_SOURCES);

@@ -1,7 +1,7 @@
-//! Smooth bodies prototype on real Morrowind data (superfargoth
+//! Smooth bodies prototype on real Morrowind data (openlands
 //! `docs/specs/smooth-bodies.md`): one race's naked body (skin parts plus
 //! rigid limb parts on `base_anim.nif`) welded and re-weighted with
-//! `sf_character::smooth_body`, then an armor set re-weighted from it with
+//! `ol_character::smooth_body`, then an armor set re-weighted from it with
 //! `transfer_weights`. Measures seam gaps and armor penetration in a few
 //! poses, before and after, and writes posed OBJs.
 //!
@@ -16,14 +16,14 @@ use std::time::Instant;
 use glam::{Affine3A, Quat, Vec3};
 use mw_actors::MwActors;
 use mw_install::MorrowindInstall;
-use sf_anim::{BoundSource, Skeleton, Trs};
-use sf_character::{
+use ol_anim::{BoundSource, Skeleton, Trs};
+use ol_character::{
     CharacterSource, CharacterState, PartKind, PartLookup, SkinSurface, SmoothSettings, TransferSettings, View, find_seams, penetration,
     resolve_recipe, skinning_matrices, smooth_body, transfer_weights,
 };
-use sf_model::{CookSettings, Cooked, CookedSkinned, ModelImporter};
-use sf_records::RecordId;
-use sf_vfs::{Vfs, VfsPath};
+use ol_model::{CookSettings, Cooked, CookedSkinned, ModelImporter};
+use ol_records::RecordId;
+use ol_vfs::{Vfs, VfsPath};
 
 /// The armor set (item ids): iron cuirass, greaves and both pauldrons.
 const ARMOR: [&str; 4] = ["iron_cuirass", "iron_greaves", "iron_pauldron_left", "iron_pauldron_right"];
@@ -61,14 +61,14 @@ fn main() {
     let joint = |n: &str| skeleton.find(n).and_then(|j| u16::try_from(j).ok());
 
     let mut cooked: HashMap<String, Cooked> = HashMap::new();
-    let mut load = |outfit: &sf_character::Outfit| -> Vec<Part> {
+    let mut load = |outfit: &ol_character::Outfit| -> Vec<Part> {
         let mut out = Vec::new();
         for (_, p) in &outfit.parts {
             let part = a.part(p).unwrap();
             let path = part.model.as_str().to_owned();
             let c = cooked.entry(path.clone()).or_insert_with(|| {
                 let model = mw_bake::NifImporter.import(&path, &vfs.read(&part.model).unwrap()).unwrap();
-                sf_model::cook(&model, &CookSettings::default()).unwrap()
+                ol_model::cook(&model, &CookSettings::default()).unwrap()
             });
             let skinned = match (&part.kind, &*c) {
                 (PartKind::Rigid { joint, offset }, c) => CookedSkinned::rigid(c, joint, *offset).unwrap(),
@@ -253,7 +253,7 @@ fn main() {
             }
         }
     }
-    let size: usize = body_smooth.iter().chain(&armor_smooth).map(|s| s.positions.len()).sum::<usize>() * size_of::<sf_model::SkinVertex>();
+    let size: usize = body_smooth.iter().chain(&armor_smooth).map(|s| s.positions.len()).sum::<usize>() * size_of::<ol_model::SkinVertex>();
     writeln!(
         summary,
         "timing (indicative, owner on machine): smooth_body {:.0} ms, transfer {:.0} ms; weight data {size} B (body + armor)",
@@ -372,6 +372,6 @@ fn write_obj(path: &std::path::Path, set: &[SkinSurface], skinning: &[Affine3A])
 
 
 /// How much each seam pair moved apart from its rest distance (0 if closer).
-fn openings(seams: &[sf_character::SeamLink], rest: &[Vec<Vec3>], posed: &[Vec<Vec3>]) -> Vec<f32> {
+fn openings(seams: &[ol_character::SeamLink], rest: &[Vec<Vec3>], posed: &[Vec<Vec3>]) -> Vec<f32> {
     seams.iter().map(|l| (pos2(posed, l.a).distance(pos2(posed, l.b)) - pos2(rest, l.a).distance(pos2(rest, l.b))).max(0.0)).collect()
 }

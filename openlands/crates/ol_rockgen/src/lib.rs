@@ -7,7 +7,7 @@
 //! scoria, slab beside the eroded ones), vertices snapped onto the analytic planes ([`sdf`], [`mesher`]) and
 //! crease-split normals ([`RockMesh::split_creases`]). Slice RG-2: [`library`] (per-class variant libraries, one
 //! convex collision hull per variant with the `collision` feature). Output is plain arrays, no Bevy types:
-//! `sf_rockgen_bevy` (RG-3) wraps them. Nothing here names a game.
+//! `ol_rockgen_bevy` (RG-3) wraps them. Nothing here names a game.
 
 #[cfg(feature = "bake")]
 pub mod bake;

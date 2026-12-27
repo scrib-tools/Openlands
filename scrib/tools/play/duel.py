@@ -1,5 +1,5 @@
 # duel.py: only the last fight of m3.py, from the save a run of it left at the cave's way in (a copy: the run's own stays). About a minute.
-#   python bevyrrowind/tools/play/duel.py <target/play/m3-...> [--guarded] [console line ...]
+#   python scrib/tools/play/duel.py <target/play/m3-...> [--guarded] [console line ...]
 # `--guarded`: the spell of m3.py --guarded comes first; without it this fight has no cast.
 import re, shutil, sys, time
 from pathlib import Path

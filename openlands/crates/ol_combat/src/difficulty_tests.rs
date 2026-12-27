@@ -4,7 +4,7 @@
 // Exact values: the shipped table's decimals as parsed, compared to the same literals.
 #![allow(clippy::float_cmp)]
 
-use sf_action::{CharacterId, Tick};
+use ol_action::{CharacterId, Tick};
 
 use super::*;
 use crate::tokens::{ReleaseReason, TokenBook, TokenEventKind, TokenKind, TokenRelease, TokenRequest, step};

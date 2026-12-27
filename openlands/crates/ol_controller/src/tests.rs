@@ -5,8 +5,8 @@ use std::f32::consts::{FRAC_PI_2, FRAC_PI_6, PI};
 use std::sync::Arc;
 
 use glam::{Affine3A, IVec3, Quat, Vec3};
-use sf_anim::RootDelta;
-use sf_coords::{WorldPos, WorldTransform};
+use ol_anim::RootDelta;
+use ol_coords::{WorldPos, WorldTransform};
 
 use crate::*;
 
@@ -865,8 +865,8 @@ mod bake {
     use std::collections::HashMap;
     use std::sync::{Arc, RwLock};
 
-    use sf_bake::{BakeError, Baker, Digest, Input, Inputs, ProductKey, RunCx, Step, Store};
-    use sf_model::{CookSettings, LodPolicy, MeshData, Model, Node};
+    use ol_bake::{BakeError, Baker, Digest, Input, Inputs, ProductKey, RunCx, Step, Store};
+    use ol_model::{CookSettings, LodPolicy, MeshData, Model, Node};
 
     use crate::steps::{COLLISION_COOK, COLLISION_SURFACE, CollisionCookStep, CollisionRules, CollisionSettings};
     use crate::*;
@@ -891,12 +891,12 @@ mod bake {
 
     impl Step for MeshStub {
         fn id(&self) -> &'static str {
-            sf_model::steps::MeshCookStep::ID
+            ol_model::steps::MeshCookStep::ID
         }
         fn version(&self) -> u32 {
             1
         }
-        fn plan(&self, subject: &str, cx: &mut sf_bake::PlanCx) -> Result<(), BakeError> {
+        fn plan(&self, subject: &str, cx: &mut ol_bake::PlanCx) -> Result<(), BakeError> {
             let bytes = self.0.read().unwrap().get(subject).cloned().unwrap_or_default();
             cx.param("bytes", Digest::of(&bytes).0.to_vec());
             Ok(())
@@ -934,14 +934,14 @@ mod bake {
         let mut node = Node::new("slab");
         node.mesh = Some(0);
         node.lod = LodPolicy::Simplify;
-        let material = sf_model::Material { name: "stone".into(), base_color_texture: Some("textures/tx_zorp.dds".into()), ..sf_model::Material::default() };
+        let material = ol_model::Material { name: "stone".into(), base_color_texture: Some("textures/tx_zorp.dds".into()), ..ol_model::Material::default() };
         Model { nodes: vec![node], meshes: vec![mesh], materials: vec![material] }
     }
 
     struct Stone;
 
     impl CollisionRules for Stone {
-        fn surface(&self, m: &sf_model::Material) -> SurfaceId {
+        fn surface(&self, m: &ol_model::Material) -> SurfaceId {
             if m.name == "stone" { SurfaceId(5) } else { SurfaceId::DEFAULT }
         }
     }
@@ -949,9 +949,9 @@ mod bake {
     #[test]
     fn collision_cook_step_bakes_caches_and_honors_overrides() {
         let meshes: Arc<RwLock<HashMap<String, Vec<u8>>>> = Arc::default();
-        let cooked = sf_model::cook(&slab(), &CookSettings::default()).unwrap();
+        let cooked = ol_model::cook(&slab(), &CookSettings::default()).unwrap();
         meshes.write().unwrap().insert("props/slab.glb".into(), cooked.to_bytes());
-        meshes.write().unwrap().insert("props/anim.glb".into(), sf_model::Cooked::Skipped { reason: "animated".into() }.to_bytes());
+        meshes.write().unwrap().insert("props/anim.glb".into(), ol_model::Cooked::Skipped { reason: "animated".into() }.to_bytes());
         let files = Arc::new(Files::default());
         let dir = tempfile::tempdir().unwrap();
         let session = || {
@@ -968,9 +968,9 @@ mod bake {
         assert!(!mesh.is_empty());
         assert!(mesh.surfaces.iter().all(|&s| s == SurfaceId(5)));
         // The collision works: a ray lands on the slab's top.
-        let mut w = StaticWorld::new(sf_coords::WorldPos::ORIGIN);
-        w.insert(&Arc::new(StaticShape::new(&mesh).unwrap()), sf_coords::WorldTransform::IDENTITY);
-        let hit = w.probe_one(ProbeQuery::down(sf_coords::WorldPos::ORIGIN.offset(glam::Vec3::new(0.3, 2.0, -0.2)), 5.0)).unwrap();
+        let mut w = StaticWorld::new(ol_coords::WorldPos::ORIGIN);
+        w.insert(&Arc::new(StaticShape::new(&mesh).unwrap()), ol_coords::WorldTransform::IDENTITY);
+        let hit = w.probe_one(ProbeQuery::down(ol_coords::WorldPos::ORIGIN.offset(glam::Vec3::new(0.3, 2.0, -0.2)), 5.0)).unwrap();
         assert!((hit.distance - 1.5).abs() < 0.01, "{hit:?}");
 
         // Its sheet, a product of its own: the texture of every triangle.
@@ -1004,7 +1004,7 @@ mod bake {
 
 /// The crowd budget (locomotion.md): 150 characters on terrain plus a town
 /// of statics, one mover step each.
-/// `cargo test --release -p sf_controller -- --ignored --nocapture crowd_step`
+/// `cargo test --release -p ol_controller -- --ignored --nocapture crowd_step`
 #[test]
 #[ignore = "timing; run in release"]
 fn crowd_step_timing() {
@@ -1037,8 +1037,8 @@ fn crowd_step_timing() {
 
 #[cfg(feature = "terrain")]
 #[test]
-fn terrain_probe_runs_on_sf_terrain_heights() {
-    use sf_terrain::{HeightTile, ResidentTile, TerrainHeights, TileCoord};
+fn terrain_probe_runs_on_ol_terrain_heights() {
+    use ol_terrain::{HeightTile, ResidentTile, TerrainHeights, TileCoord};
     let mut heights = TerrainHeights::new();
     heights.insert(Arc::new(ResidentTile::new(HeightTile::flat(TileCoord::new(0, 0, 0), 12.5))));
     let terrain = TerrainProbe(&heights);
@@ -1273,8 +1273,8 @@ fn attitude_follows_driven_tilt_and_levels_on_the_ground() {
 
 #[test]
 fn mover_shapes_come_from_rig_profiles() {
-    use sf_anim::fixtures::{biped, hexapod, quadruped};
-    use sf_anim::{RigHints, detect_profile};
+    use ol_anim::fixtures::{biped, hexapod, quadruped};
+    use ol_anim::{RigHints, detect_profile};
     let profile = |s| detect_profile(&s, &RigHints::default()).unwrap();
     let b = profile(biped());
     let pb = MoverParams::from_profile(&b);
@@ -1288,7 +1288,7 @@ fn mover_shapes_come_from_rig_profiles() {
     assert!(h.step_up < pb.step_up && h.radius > 0.05, "{h:?}");
     // Without measures: the defaults.
     let mut none = q.clone();
-    none.measures = sf_anim::Measures::default();
+    none.measures = ol_anim::Measures::default();
     assert_eq!(MoverParams::from_profile(&none), MoverParams::default());
 }
 

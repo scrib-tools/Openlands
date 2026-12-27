@@ -12,7 +12,7 @@ use std::sync::{Arc, PoisonError, RwLock};
 use bevy_asset::io::{
     AssetReader, AssetReaderError, AssetSourceBuilder, PathStream, Reader, VecReader,
 };
-use sf_bake::{Manifest, Store};
+use ol_bake::{Manifest, Store};
 
 /// Name of the asset source (`baked://`).
 pub const BAKED_SOURCE: &str = "baked";
@@ -31,7 +31,7 @@ impl BakedManifest {
         *self.0.write().unwrap_or_else(PoisonError::into_inner) = manifest;
     }
 
-    pub fn get(&self, step: &str, subject: &str) -> Option<sf_bake::Digest> {
+    pub fn get(&self, step: &str, subject: &str) -> Option<ol_bake::Digest> {
         self.0
             .read()
             .unwrap_or_else(PoisonError::into_inner)

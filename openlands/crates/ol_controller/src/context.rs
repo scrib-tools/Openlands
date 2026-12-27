@@ -17,7 +17,7 @@
 //! queries unchanged.
 
 use glam::Vec3;
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 use crate::mover::MoverParams;
 use crate::probe::{GroundHit, GroundProbe, ProbeQuery};

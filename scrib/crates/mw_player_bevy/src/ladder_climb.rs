@@ -1,4 +1,4 @@
-//! What the player's body shows on a ladder (superfargoth `interaction-ladders.md`, "The climb"): the clip family its
+//! What the player's body shows on a ladder (openlands `interaction-ladders.md`, "The climb"): the clip family its
 //! record names, in the graph's `full` slot.
 //!
 //! - **Loops** follow the metres climbed ([`climb_share`]), a loop's metres being what its clip's root rises, times the
@@ -14,16 +14,16 @@ use bevy_ecs::prelude::*;
 use bevy_time::prelude::*;
 use bevy_transform::prelude::*;
 use mw_game_core::player::PlayerBody;
-use sf_action_bevy::Carried;
-use sf_anim::RootMotionMode;
-use sf_anim_bevy::Animator;
-use sf_anim_graph::slot::LOOP_FOREVER;
-use sf_anim_graph::{MontageClip, MontageId, SlotId, SlotRequest};
-use sf_console_bevy::sf_tunables_bevy::TunablesAppExt;
-use sf_console_bevy::sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_interaction_bevy::sf_interaction::SlotKind;
-use sf_interaction_bevy::sf_interaction::ladder::{ClimbClip, climb_clip, climb_share};
-use sf_interaction_bevy::{InteractionDefs, LadderPhase, LadderUses, LetGoOfLadder};
+use ol_action_bevy::Carried;
+use ol_anim::RootMotionMode;
+use ol_anim_bevy::Animator;
+use ol_anim_graph::slot::LOOP_FOREVER;
+use ol_anim_graph::{MontageClip, MontageId, SlotId, SlotRequest};
+use ol_console_bevy::ol_tunables_bevy::TunablesAppExt;
+use ol_console_bevy::ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_interaction_bevy::ol_interaction::SlotKind;
+use ol_interaction_bevy::ol_interaction::ladder::{ClimbClip, climb_clip, climb_share};
+use ol_interaction_bevy::{InteractionDefs, LadderPhase, LadderUses, LetGoOfLadder};
 
 use crate::avatar::PlayerFeed;
 
@@ -180,7 +180,7 @@ pub(crate) fn run(
     }
 }
 
-type DeadClimber = (With<PlayerBody>, With<Carried>, With<sf_death_bevy::Dead>);
+type DeadClimber = (With<PlayerBody>, With<Carried>, With<ol_death_bevy::Dead>);
 
 /// A dead climber lets go (module docs).
 fn dead_lets_go(dead: Query<Entity, DeadClimber>, mut out: MessageWriter<LetGoOfLadder>) {
@@ -193,7 +193,7 @@ pub(crate) fn add(app: &mut App) {
     add_parts(app);
     app.add_systems(
         PostUpdate,
-        run.after(crate::avatar::feed::<sf_physics_bevy::Physics>).before(crate::grip::feed).in_set(sf_anim_bevy::AnimSystems::Probe),
+        run.after(crate::avatar::feed::<ol_physics_bevy::Physics>).before(crate::grip::feed).in_set(ol_anim_bevy::AnimSystems::Probe),
     );
 }
 

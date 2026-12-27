@@ -14,8 +14,8 @@ workspace-hack-line-style = "workspace-dotted"
 # `dlss`, `solari`, `remote`, `trace`, `tracy`) would otherwise reach every build through the
 # `--all-features` simulation. Excluded from traversal, it gets no hack line either; its build still
 # gets the hack's features through its library dependencies, plus its own.
-workspace-members = ["bevyrrowind"]
-# The app's default build must add nothing the hack lacks, or `cargo build -p bevyrrowind` compiles its
+workspace-members = ["scrib"]
+# The app's default build must add nothing the hack lacks, or `cargo build -p scrib` compiles its
 # own Bevy (build-speed BS1, 2026-11-11): every Bevy feature it needs is asked for by the library crate
 # that uses it (audio by mw_exterior_bevy's DefaultPlugins, codecs by mw_audio_bevy, PCSS by
 # mw_exterior_bevy), and the app's own lines stay a subset. Check: build-perf.md "Feature unification".
@@ -25,7 +25,7 @@ third-party = [
     # async-io's reactor: a shipped hot-path change) would reach every build. So `dev` keeps its own Bevy (BS1b).
     { name = "bevy_brp_extras" },
     { name = "bevy_remote" },
-    # The human converter's readers (`sf_human` `convert`, a tool nobody else builds): simulated, they would add hashes and
+    # The human converter's readers (`ol_human` `convert`, a tool nobody else builds): simulated, they would add hashes and
     # big numbers to every build and rebuild Bevy.
     { name = "npyz" },
     { name = "sha2" },
@@ -35,83 +35,83 @@ third-party = [
 [final-excludes]
 # Bevy-free cores (ARCHITECTURE section 8b rule 1) don't depend on the hack: it carries the whole
 # Bevy stack, and a core must still build cold in seconds. Their feature needs still count toward
-# the hack. A new crate whose graph has no Bevy, even with `--all-features`, goes here; `sf_vfs` is
-# here too (Bevy only behind its `bevy` feature), as is `sf_ids` (the clock resource).
+# the hack. A new crate whose graph has no Bevy, even with `--all-features`, goes here; `ol_vfs` is
+# here too (Bevy only behind its `bevy` feature), as is `ol_ids` (the clock resource).
 workspace-members = [
-    "sf_action",
-    "sf_ai",
-    "sf_anim",
-    "sf_anim_graph",
-    "sf_atmos",
-    "sf_audio",
-    "sf_bake",
-    "sf_base",
-    "sf_bigworld",
-    "sf_calendar",
-    "sf_emitters",
-    "sf_camera",
-    "sf_character",
-    "sf_combat",
-    "sf_ship",
-    "sf_shore",
-    "sf_cloth",
-    "sf_console",
-    "sf_controller",
-    "sf_coords",
-    "sf_crafting",
-    "sf_crime",
-    "sf_damage",
-    "sf_interaction",
-    "sf_diag",
-    "sf_effects",
-    "sf_fx",
-    "sf_ids",
-    "sf_gi",
-    "sf_gltf",
-    "sf_groundcover",
-    "sf_heat",
-    "sf_human",
-    "sf_level",
-    "sf_lod",
-    "sf_map",
-    "sf_map_bake",
-    "sf_model",
-    "sf_mods",
-    "sf_nav",
-    "sf_nav_bake",
-    "sf_nav_recast",
-    "sf_net",
-    "sf_physics",
-    "sf_playtest",
-    "sf_ragdoll",
-    "sf_records",
-    "sf_rockgen",
-    "sf_rpg",
-    "sf_rpg_ui",
-    "sf_save",
-    "sf_scene",
-    "sf_scenekit",
-    "sf_script",
-    "sf_sky",
-    "sf_stats",
-    "sf_surface",
-    "sf_terrain",
-    "sf_texture",
-    "sf_tunables",
-    "sf_travel",
-    "sf_ui",
-    "sf_upscale",
-    "sf_ui_inventory",
-    "sf_video",
-    "sf_water",
-    "sf_weather",
-    "sf_wind",
-    "sf_world",
-    "sf_mount",
-    "sf_wildlife",
-    "sf_worldgen",
-    "sf_vfs",
-    # Game cores (bevyrrowind/crates): all but `mw_assets` (the Bevy asset loaders) are Bevy-free.
+    "ol_action",
+    "ol_ai",
+    "ol_anim",
+    "ol_anim_graph",
+    "ol_atmos",
+    "ol_audio",
+    "ol_bake",
+    "ol_base",
+    "ol_bigworld",
+    "ol_calendar",
+    "ol_emitters",
+    "ol_camera",
+    "ol_character",
+    "ol_combat",
+    "ol_ship",
+    "ol_shore",
+    "ol_cloth",
+    "ol_console",
+    "ol_controller",
+    "ol_coords",
+    "ol_crafting",
+    "ol_crime",
+    "ol_damage",
+    "ol_interaction",
+    "ol_diag",
+    "ol_effects",
+    "ol_fx",
+    "ol_ids",
+    "ol_gi",
+    "ol_gltf",
+    "ol_groundcover",
+    "ol_heat",
+    "ol_human",
+    "ol_level",
+    "ol_lod",
+    "ol_map",
+    "ol_map_bake",
+    "ol_model",
+    "ol_mods",
+    "ol_nav",
+    "ol_nav_bake",
+    "ol_nav_recast",
+    "ol_net",
+    "ol_physics",
+    "ol_playtest",
+    "ol_ragdoll",
+    "ol_records",
+    "ol_rockgen",
+    "ol_rpg",
+    "ol_rpg_ui",
+    "ol_save",
+    "ol_scene",
+    "ol_scenekit",
+    "ol_script",
+    "ol_sky",
+    "ol_stats",
+    "ol_surface",
+    "ol_terrain",
+    "ol_texture",
+    "ol_tunables",
+    "ol_travel",
+    "ol_ui",
+    "ol_upscale",
+    "ol_ui_inventory",
+    "ol_video",
+    "ol_water",
+    "ol_weather",
+    "ol_wind",
+    "ol_world",
+    "ol_mount",
+    "ol_wildlife",
+    "ol_worldgen",
+    "ol_vfs",
+    # Game cores (scrib/crates): all but `mw_assets` (the Bevy asset loaders) are Bevy-free.
     "mw_actors",
     "mw_ai",
     "mw_anim",
@@ -142,23 +142,23 @@ workspace-members = [
     "mw_worldgen",
 ]
 # Unified features would be every crate's `--all-features`, so opt-ins that must not leak into
-# default builds stay per crate: DLSS (its build needs the DLSS SDK), the Luau JIT (`sf_script/jit`)
-# and rayon-parallel physics (`sf_physics/parallel`: off by spec, physics.md "Determinism"). Cost:
+# default builds stay per crate: DLSS (its build needs the DLSS SDK), the Luau JIT (`ol_script/jit`)
+# and rayon-parallel physics (`ol_physics/parallel`: off by spec, physics.md "Determinism"). Cost:
 # Bevy crates that don't use physics build their own nalgebra/glamx (one extra variant, no Bevy).
 #
 # Game-only TES3 format crates (one git repo): traversed, so what they turn on in Bevy's own
 # dependencies (`half/nightly`, `hashbrown/rayon`, `slotmap/default`) is in the hack and every
 # selection builds one Bevy, but never named in it (CONTRIBUTING.md "Framework/game split": the hack lives
-# in superfargoth). Until 2026-11-11 they were traversal-excluded on the belief that only Bevy-free
-# cores use them; ten mw_*_bevy crates do, so `-p mw_exterior_bevy` and `-p sf_ui_bevy` built two Bevys.
+# in openlands). Until 2026-11-11 they were traversal-excluded on the belief that only Bevy-free
+# cores use them; ten mw_*_bevy crates do, so `-p mw_exterior_bevy` and `-p ol_ui_bevy` built two Bevys.
 third-party = [
     { name = "tes3", git = "https://github.com/Greatness7/tes3", rev = "e61ad140b51d889ae5aa30914ba2a20fd51bf2e0" },
     { name = "bytes_io", git = "https://github.com/Greatness7/tes3", rev = "e61ad140b51d889ae5aa30914ba2a20fd51bf2e0" },
     { name = "esp", git = "https://github.com/Greatness7/tes3", rev = "e61ad140b51d889ae5aa30914ba2a20fd51bf2e0" },
     { name = "esp_macros", git = "https://github.com/Greatness7/tes3", rev = "e61ad140b51d889ae5aa30914ba2a20fd51bf2e0" },
     { name = "nif", git = "https://github.com/Greatness7/tes3", rev = "e61ad140b51d889ae5aa30914ba2a20fd51bf2e0" },
-    { name = "bevy_anti_alias", path = "superfargoth/vendor/bevy_anti_alias" },
-    { name = "bevy_solari", path = "superfargoth/vendor/bevy_solari" },
+    { name = "bevy_anti_alias", path = "openlands/vendor/bevy_anti_alias" },
+    { name = "bevy_solari", path = "openlands/vendor/bevy_solari" },
     { name = "mlua" },
     { name = "mlua-sys" },
     { name = "parry3d" },

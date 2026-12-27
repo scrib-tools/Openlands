@@ -9,11 +9,11 @@ use bevy_image::Image;
 use bevy_light::atmosphere::ScatteringMedium;
 use bevy_pbr::StandardMaterial;
 use bevy_post_process::auto_exposure::{AutoExposure, AutoExposureState};
-use sf_sky::{ExposureMode, ExposurePlace};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_world_bevy::big_space::plugin::BigSpaceMinimalPlugins;
-use sf_world::{Location, WorldspaceId};
-use sf_world_bevy::{FadeTransition, StartTravel, WorldStreamingPlugin, WorldspaceRegistry, to_grid};
+use ol_sky::{ExposureMode, ExposurePlace};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_world_bevy::big_space::plugin::BigSpaceMinimalPlugins;
+use ol_world::{Location, WorldspaceId};
+use ol_world_bevy::{FadeTransition, StartTravel, WorldStreamingPlugin, WorldspaceRegistry, to_grid};
 
 use crate::*;
 
@@ -29,7 +29,7 @@ fn lab(metering: bool) -> (App, Entity) {
         .init_asset::<Image>()
         .add_plugins(WorldStreamingPlugin::default())
         .add_plugins(SkyPlugin { settings, clock, render_path: RenderPath::Raster });
-    if !app.is_plugin_added::<sf_world_bevy::big_space::plugin::BigSpaceCorePlugin>() {
+    if !app.is_plugin_added::<ol_world_bevy::big_space::plugin::BigSpaceCorePlugin>() {
         app.add_plugins(BigSpaceMinimalPlugins);
     }
     app.finish();
@@ -160,11 +160,11 @@ fn a_travel_resets_while_the_screen_is_black() {
     }
     let ws = WorldspaceId::new("somewhere");
     let entry = WorldspaceRegistry::ensure_in(app.world_mut(), &ws);
-    let (cell, transform) = to_grid(sf_coords::WorldPos::ORIGIN);
+    let (cell, transform) = to_grid(ol_coords::WorldPos::ORIGIN);
     app.world_mut().entity_mut(camera).insert((cell, transform, ChildOf(entry.root)));
     app.update();
     took_reset(&mut app, camera);
-    let to = Location::new(ws, sf_coords::WorldPos::ORIGIN);
+    let to = Location::new(ws, ol_coords::WorldPos::ORIGIN);
     app.world_mut().write_message(StartTravel { traveler: camera, to, rotation: bevy_math::Quat::IDENTITY, reload: false, party: false });
     let (mut black, mut started) = (0, false);
     for _ in 0..2000 {

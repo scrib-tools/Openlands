@@ -9,7 +9,7 @@
 //! impostors and proxies) read this map: one fetch per fragment.
 
 use glam::{Vec2, Vec3};
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 use crate::query::{TerrainHeights, WorldRect};
 

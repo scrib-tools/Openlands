@@ -15,7 +15,7 @@
 //!   no health left ([`crate::head_track::fallen`]); magically hidden: Invisibility or Chameleon on its sheet
 //!   ([`crate::head_track::HeadTrackRules::magically_hidden`], the head tracking's rule and threshold).
 //! - `getLOS` and `awarenessCheck`: both are the head tracking's "seen" (sight contact within the
-//!   last two sight periods, `sf_ai_bevy::seen_recently`). Our sight check casts the LOS ray and
+//!   last two sight periods, `ol_ai_bevy::seen_recently`). Our sight check casts the LOS ray and
 //!   already applies the crime stealth rules (sneak, light, facing) that `OpenMW`'s
 //!   `awarenessCheck` rolls, so no second roll is made.
 //! - In combat (`OpenMW` `isInCombat`: the actor actually fights): a `Fight` directive serving.
@@ -46,7 +46,7 @@
 //!
 //! Crate edge (`MA4c2` brief option 2): `mw_audio_bevy` depends on this crate under its `dev`
 //! feature and reads and writes [`Greeting`]. Option 1 (no new edge) needs a generic bark
-//! request/answer type in a crate both already see (`sf_character_bevy` or `sf_controller_bevy`),
+//! request/answer type in a crate both already see (`ol_character_bevy` or `ol_controller_bevy`),
 //! outside this slice's crates, or the app wiring the order: both cost more than one optional edge.
 //!
 //! **Voices off, no greeting.** The voice plugin is dev-only until the owner hears it
@@ -101,20 +101,20 @@ use mw_ai::settings::{GreetGmst, GreetInput, HelloTimer, greet_geometry, greetin
 pub use mw_ai::settings::{GreetAction, GreetState, GreetingState};
 use mw_game_core::player::{PlayerBody, PlayerCharacter};
 use mw_graphs::names::params as gp;
-use sf_action_bevy::ActionBody;
-use sf_ai::{DirectiveKind, Pin};
-use sf_ai_bevy::{AiActor, AiAwareness, AiDirectives, AiPerceptClock, AiPerceptionSettings, AiPin};
-use sf_anim_bevy::Animator;
-use sf_controller::LocomotionIntent;
-use sf_controller_bevy::{Avoider, ControllerSystems, Dormant, Held, MoveIntent, Mover, MoverMode};
-use sf_interaction_bevy::sf_interaction::performer::{Ask, Channels, Strength};
-use sf_records::RecordDb;
-use sf_stats_bevy::{StatTableRes, Stats};
+use ol_action_bevy::ActionBody;
+use ol_ai::{DirectiveKind, Pin};
+use ol_ai_bevy::{AiActor, AiAwareness, AiDirectives, AiPerceptClock, AiPerceptionSettings, AiPin};
+use ol_anim_bevy::Animator;
+use ol_controller::LocomotionIntent;
+use ol_controller_bevy::{Avoider, ControllerSystems, Dormant, Held, MoveIntent, Mover, MoverMode};
+use ol_interaction_bevy::ol_interaction::performer::{Ask, Channels, Strength};
+use ol_records::RecordDb;
+use ol_stats_bevy::{StatTableRes, Stats};
 
 use crate::head_track::{HeadTrackRules, HeadTrackSettings, fallen, host_hidden_magnitudes, seen_player, sight_window};
-use sf_people_bevy::performer::{Part, WalkerBody, ask_for};
+use ol_people_bevy::performer::{Part, WalkerBody, ask_for};
 use crate::physics::{Dead, KnockedDown};
-use sf_combat_bevy::Combatant;
+use ol_combat_bevy::Combatant;
 use crate::reaction::ReactionSystems;
 
 /// The stat table key of the actor's AI Hello (`mw_stats::table::AI_SETTINGS[0]`).
@@ -319,14 +319,14 @@ pub fn insert_records(app: &mut App, db: &Arc<RecordDb>) {
 /// Registers the greeting's sets and systems (called by the walkers' drive setup).
 pub(crate) fn add(app: &mut App) {
     app.init_resource::<GreetSettings>().init_resource::<GreetClock>().init_resource::<GreetingsRead>();
-    app.configure_sets(FixedUpdate, (GreetSystems::Decide, GreetSystems::Apply, GreetSystems::Hold).in_set(sf_ai_bevy::AiThinkSystems)).configure_sets(
+    app.configure_sets(FixedUpdate, (GreetSystems::Decide, GreetSystems::Apply, GreetSystems::Hold).in_set(ol_ai_bevy::AiThinkSystems)).configure_sets(
         FixedUpdate,
         (
             GreetSystems::Decide.in_set(ControllerSystems::Drive).after(ReactionSystems::React),
             GreetSystems::Apply
                 .in_set(ControllerSystems::Drive)
                 .after(GreetSystems::Decide)
-                .before(sf_people_bevy::directive_drive::DirectiveSystems),
+                .before(ol_people_bevy::directive_drive::DirectiveSystems),
             GreetSystems::Hold.in_set(ControllerSystems::Drive).after(ReactionSystems::Apply),
         ),
     )
@@ -350,7 +350,7 @@ pub(crate) fn attach(mut commands: Commands, fresh: Query<Entity, (With<AiActor>
 
 /// The host player's body facts the greeting reads.
 struct HostBody {
-    feet: sf_coords::WorldPos,
+    feet: ol_coords::WorldPos,
     dead: bool,
     hidden: bool,
 }
@@ -406,7 +406,7 @@ fn decide(
         let held_still = greeting.action.hold_still;
         greeting.clear();
         let read = table.as_deref().zip(sheet).map(|(t, s)| s.view(&t.0));
-        let stat = |idx: Option<sf_stats_bevy::sf_stats::StatIdx>| read.as_ref().zip(idx).map_or(0.0, |(r, i)| r.modified(i));
+        let stat = |idx: Option<ol_stats_bevy::ol_stats::StatIdx>| read.as_ref().zip(idx).map_or(0.0, |(r, i)| r.modified(i));
         let (hello_idx, paralyze_idx) = keys.unwrap_or((None, None));
         let serving = directives.as_deref().and_then(|d| d.get(actor.0)).and_then(|s| s.serving()).map(|d| &d.spec.kind);
         let (distance_units, angle_to_player) = greet_geometry(Vec3::ZERO, mover.loco.position.delta_f32(p.feet));
@@ -471,7 +471,7 @@ fn decide(
 #[allow(clippy::needless_pass_by_value)] // system parameters
 fn apply(
     settings: Res<GreetSettings>,
-    controller: Option<Res<sf_controller_bevy::ControllerSettings>>,
+    controller: Option<Res<ol_controller_bevy::ControllerSettings>>,
     mut log: Local<GreetLog>,
     mut actors: Query<(&Mover, &mut Greeting, &mut WalkerBody)>,
     mut animators: Query<&mut Animator>,
@@ -513,9 +513,9 @@ fn apply(
 }
 
 /// No turn clip is due or playing toward whom it greets: the gesture waits for it, never under it.
-fn faces(mover: &Mover, controller: Option<&sf_controller_bevy::ControllerSettings>, turn_to: Option<f32>) -> bool {
+fn faces(mover: &Mover, controller: Option<&ol_controller_bevy::ControllerSettings>, turn_to: Option<f32>) -> bool {
     let due = controller.is_some_and(|c| {
-        c.turns.on && turn_to.is_some_and(|h| sf_controller::wrap_angle(yaw_of_heading(h) - mover.loco.motion.yaw).abs() >= c.turns.min_angle)
+        c.turns.on && turn_to.is_some_and(|h| ol_controller::wrap_angle(yaw_of_heading(h) - mover.loco.motion.yaw).abs() >= c.turns.min_angle)
     });
     !due && !mover.turning()
 }

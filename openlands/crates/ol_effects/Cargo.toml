@@ -1,6 +1,6 @@
 [package]
-name = "sf_effects"
-description = "Bevy-free magic effects for superfargoth: effect definitions and archetypes, active instances per target, stacking, and the pure apply/tick step that writes stats only through sf_stats ops (effects.md)"
+name = "ol_effects"
+description = "Bevy-free magic effects for openlands: effect definitions and archetypes, active instances per target, stacking, and the pure apply/tick step that writes stats only through ol_stats ops (effects.md)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,12 +12,12 @@ doctest = false
 
 [dependencies]
 serde.workspace = true
-sf_ids.workspace = true
-sf_records.workspace = true
+ol_ids.workspace = true
+ol_records.workspace = true
 # The condition language of `needs` and `when` (magic.md "Conditions").
-sf_rpg.workspace = true
-sf_stats.workspace = true
-sf_tunables.workspace = true
+ol_rpg.workspace = true
+ol_stats.workspace = true
+ol_tunables.workspace = true
 smallvec = { workspace = true, features = ["serde"] }
 thiserror.workspace = true
 

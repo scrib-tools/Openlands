@@ -4,10 +4,10 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
+use ol_records::RecordId;
 use thiserror::Error;
 
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 use crate::ids::{ActorKey, PlayerId};
 use crate::link::{LinkError, LinkRules, TopicLinker};
 use crate::quest::{HeardLine, Topics};

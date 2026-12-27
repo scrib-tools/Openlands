@@ -1,6 +1,6 @@
 [package]
-name = "sf_nav_bevy"
-description = "Bevy shell for sf_nav (nav.md): the resident navmesh backend as a resource, the nav.stats / nav.draw console commands, a BRP-shaped stats handler and (feature debug) navmesh gizmos"
+name = "ol_nav_bevy"
+description = "Bevy shell for ol_nav (nav.md): the resident navmesh backend as a resource, the nav.stats / nav.draw console commands, a BRP-shaped stats handler and (feature debug) navmesh gizmos"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -14,7 +14,7 @@ doctest = false
 # off until `nav.draw` turns a layer on. Needs the app's gizmo plugin; dev builds only.
 debug = ["dep:bevy_color", "dep:bevy_gizmos", "dep:bevy_math"]
 
-# Minimal Bevy (build-perf.md rules 1, 2 and 6: a thin shell over the Bevy-free sf_nav; the
+# Minimal Bevy (build-perf.md rules 1, 2 and 6: a thin shell over the Bevy-free ol_nav; the
 # backend is a `dyn NavBackend`, so no navmesh code compiles here).
 [dependencies]
 # App, Plugin, schedules.
@@ -29,30 +29,30 @@ bevy_tasks.workspace = true
 # Fixed timestep delta for the corridor driver (NV8).
 bevy_time = { workspace = true, features = ["std"] }
 serde.workspace = true
-# The BRP answer (`sf_nav/stats`).
+# The BRP answer (`ol_nav/stats`).
 serde_json.workspace = true
 # The baked ring (NV4c): `nav.tiles` products from the bake store and manifest.
-sf_bake.workspace = true
-sf_nav_bake.workspace = true
-sf_console_bevy.workspace = true
+ol_bake.workspace = true
+ol_nav_bake.workspace = true
+ol_console_bevy.workspace = true
 # PathFollower and Mover/MoveIntent for the corridor driver (NV8).
-sf_controller.workspace = true
-sf_controller_bevy.workspace = true
+ol_controller.workspace = true
+ol_controller_bevy.workspace = true
 # WorldPos: the draw frame's origin.
-sf_coords.workspace = true
+ol_coords.workspace = true
 # ActorKey in the query service's request ids.
-sf_ids.workspace = true
-sf_nav.workspace = true
+ol_ids.workspace = true
+ol_nav.workspace = true
 # The ring radii and read cap as tunables, bound live.
-sf_tunables.workspace = true
-sf_tunables_bevy.workspace = true
+ol_tunables.workspace = true
+ol_tunables_bevy.workspace = true
 # Vec3 (the same glam Bevy re-exports).
 glam.workspace = true
 # Location, WorldspaceId; the scheduler's grid products (nav tile residency, NV5).
-sf_world.workspace = true
+ol_world.workspace = true
 # The streaming scheduler the tiles ride (`Streaming`, `StreamingSystems::Drive`) and the active
-# worldspace for the settled-ring log line; like sf_physics_bevy, the other R0 product.
-sf_world_bevy.workspace = true
+# worldspace for the settled-ring log line; like ol_physics_bevy, the other R0 product.
+ol_world_bevy.workspace = true
 # debug: colours; immediate-mode gizmos (tiles stream and polygon state changes, so nothing is
 # retained).
 bevy_color = { workspace = true, features = ["std"], optional = true }
@@ -66,7 +66,7 @@ workspace-hack.workspace = true
 # other framework shells, so hakari keeps one Bevy build).
 bevy = { workspace = true, features = ["3d", "ui", "tonemapping_luts"] }
 # The test bake: synthetic boxes and ramps through the real backend.
-sf_nav_recast.workspace = true
+ol_nav_recast.workspace = true
 # The ring test's temporary bake store.
 tempfile.workspace = true
 

@@ -1,8 +1,8 @@
 //! The console `ab` / `sweep` (frame-budget spec §5), pure part: the run fed one frame at a time
 //! ([`Run`]), its outcome ([`Outcome`]: a measurement, or why there is none), the console lines and
 //! the ledger line ([`Measured::ledger_line`]), the ledger file ([`insert_ledger_line`]). The
-//! schedule, the per-phase stats and the deltas are `sf_diag::flip_ab` (the A/B) and
-//! `sf_diag::sweep` (the sweep); the Bevy side is [`super::console_ab`].
+//! schedule, the per-phase stats and the deltas are `ol_diag::flip_ab` (the A/B) and
+//! `ol_diag::sweep` (the sweep); the Bevy side is [`super::console_ab`].
 //!
 //! Rules: a frame of an unfocused window or a camera that moved past the still limits ends the run
 //! with no number ([`Abort`]), unless the camera is free (`diag.ab.moving`: a fight, a walk), then the
@@ -12,9 +12,9 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use sf_diag_bevy::sf_diag::ab::median;
-use sf_diag_bevy::sf_diag::flip_ab::{AbSchedule, Arm, Columns, Delta, Metric, PhaseStats, deltas, phase_stats};
-use sf_diag_bevy::sf_diag::sweep::{SweepSchedule, ValueDelta, ValueStats, deltas_vs_first, value_stats};
+use ol_diag_bevy::ol_diag::ab::median;
+use ol_diag_bevy::ol_diag::flip_ab::{AbSchedule, Arm, Columns, Delta, Metric, PhaseStats, deltas, phase_stats};
+use ol_diag_bevy::ol_diag::sweep::{SweepSchedule, ValueDelta, ValueStats, deltas_vs_first, value_stats};
 
 pub use crate::switch_probe_model::Pose;
 
@@ -401,7 +401,7 @@ impl Measured {
                 )
             }
         };
-        format!("{} | {tried} | {measured} | {} | console `ab` / `sweep`, sf_devpanel_bevy console_ab.rs", meta.date, verdict)
+        format!("{} | {tried} | {measured} | {} | console `ab` / `sweep`, ol_devpanel_bevy console_ab.rs", meta.date, verdict)
     }
 }
 

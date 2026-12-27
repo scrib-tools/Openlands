@@ -29,15 +29,15 @@ use bevy_log::{info, warn};
 use mw_effects::{EnchantTrigger, MwEnchantment};
 use mw_game_core::player::HOST_KEY;
 use mw_rpg::ATTR_CHARGE;
-use sf_effects_bevy::sf_effects::{EffectEvent, EffectOp, GameMinutes, ItemKey, RollSeed};
-use sf_effects_bevy::{EffectClock, EffectCommand, EffectMessage, EffectSystems};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{AttrValue, Attrs, EquipRules, InventoryError, ItemStack, Loadout, PlayerId, StackId};
-use sf_stats_bevy::sf_stats::{CauseKind, StatOp, StatOwner};
-use sf_stats_bevy::{StatCommand, StatIndex, StatTableRes, StatTick, Stats};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
-use sf_tunables_bevy::rest::when;
+use ol_effects_bevy::ol_effects::{EffectEvent, EffectOp, GameMinutes, ItemKey, RollSeed};
+use ol_effects_bevy::{EffectClock, EffectCommand, EffectMessage, EffectSystems};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{AttrValue, Attrs, EquipRules, InventoryError, ItemStack, Loadout, PlayerId, StackId};
+use ol_stats_bevy::ol_stats::{CauseKind, StatOp, StatOwner};
+use ol_stats_bevy::{StatCommand, StatIndex, StatTableRes, StatTick, Stats};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
+use ol_tunables_bevy::rest::when;
 use tes3::esp::{Armor, Book, Clothing, Weapon};
 
 use super::readied::{Readied, keep_ready, leaves_by};
@@ -340,7 +340,7 @@ fn refill(
     (items, strikes): (Res<ItemSettings>, Res<StrikeSettings>),
     content: (Option<Res<Enchantments>>, Option<Res<ItemRecords>>),
     clock: Res<EffectClock>,
-    game: Option<Res<sf_sky_bevy::GameClock>>,
+    game: Option<Res<ol_sky_bevy::GameClock>>,
     rpg: Option<ResMut<Rpg>>,
     mut refill: ResMut<Refill>,
     mut readied: ResMut<Readied>,
@@ -352,7 +352,7 @@ fn refill(
     }
     let since = std::mem::replace(&mut refill.since, now);
     let (Some(since), Some(now), Some(mut rpg)) = (since, now, rpg) else { return };
-    let scale = game.map_or_else(|| sf_sky_bevy::GameClock::default().time_scale, |g| g.time_scale);
+    let scale = game.map_or_else(|| ol_sky_bevy::GameClock::default().time_scale, |g| g.time_scale);
     let gain = refill.per_second * play_seconds(now.0.saturating_sub(since.0), scale);
     let short: Vec<(StackId, f32, f32)> = (rpg.state.pc.loadout.inventory().stacks().iter())
         .filter_map(|s| Some((s.id, charge_left(&s.attrs)?, magic_of(&records.0, &table.0, &s.item)?.max_charge)))

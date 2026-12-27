@@ -4,12 +4,12 @@ use bevy_ecs::prelude::*;
 use bevy_input::gamepad::{Gamepad, GamepadButton};
 use bevy_input::keyboard::KeyCode;
 use bevy_input::ButtonInput;
-use sf_scenekit::Chord;
-use sf_tunables_bevy::Tunables;
+use ol_scenekit::Chord;
+use ol_tunables_bevy::Tunables;
 
 use crate::{ActiveKit, KitPanel, press, set_open};
 
-/// A chord's key name (`sf_scenekit::Chord::key`) as a key code: the keys a dev chord may use.
+/// A chord's key name (`ol_scenekit::Chord::key`) as a key code: the keys a dev chord may use.
 pub fn key_code(name: &str) -> Option<KeyCode> {
     Some(match name {
         "backspace" => KeyCode::Backspace,
@@ -37,8 +37,8 @@ pub fn key_code(name: &str) -> Option<KeyCode> {
 
 /// The open chord now (`scenekit.open_key`; its default when the text does not parse).
 pub fn chord(world: &World) -> (Chord, KeyCode) {
-    let default = || Chord::parse(sf_scenekit::OPEN_KEY.default_value()).expect("the default chord parses");
-    let text = world.get_resource::<Tunables>().and_then(|t| t.id_of(&sf_scenekit::OPEN_KEY).ok().map(|id| t.read(id).to_owned()));
+    let default = || Chord::parse(ol_scenekit::OPEN_KEY.default_value()).expect("the default chord parses");
+    let text = world.get_resource::<Tunables>().and_then(|t| t.id_of(&ol_scenekit::OPEN_KEY).ok().map(|id| t.read(id).to_owned()));
     let parsed = text.as_deref().and_then(Chord::parse).and_then(|c| key_code(&c.key).map(|k| (c, k)));
     parsed.unwrap_or_else(|| {
         let c = default();

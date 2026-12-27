@@ -1,5 +1,5 @@
 use crate::*;
-// superfargoth patch (own, CW-4: lamp shadow cache)
+// openlands patch (own, CW-4: lamp shadow cache)
 use super::point_shadow_cache::{
     point_shadow_lists_cover, CachedLightInputs,
 };
@@ -14,7 +14,7 @@ use bevy_camera::visibility::{
 };
 use bevy_camera::{Camera, Camera3d, RenderTarget, ShadowLodOrigin};
 use bevy_color::ColorToComponents;
-// superfargoth patch (#26161, CW-13a: batched point shadow pass)
+// openlands patch (#26161, CW-13a: batched point shadow pass)
 use bevy_core_pipeline::schedule::{Core3dShadows, RootNonCameraView, SkipRootViewRendering};
 use bevy_derive::{Deref, DerefMut};
 use bevy_ecs::schedule::ScheduleLabel;
@@ -34,7 +34,7 @@ use bevy_light::{
 };
 use bevy_log::warn_once;
 use bevy_material::{
-    // superfargoth patch (own, W3): the key types moved to `precache`
+    // openlands patch (own, W3): the key types moved to `precache`
     MaterialProperties,
 };
 use bevy_math::{ops, proj, Mat4, UVec4, Vec3, Vec3Swizzles, Vec4, Vec4Swizzles};
@@ -86,7 +86,7 @@ use tracing::{error, warn};
 ///
 /// Used by shadow-budget systems to fade point-light shadows in and out in the
 /// fragment shader without spawning duplicate light entities.
-// superfargoth patch: native point-light shadow fade
+// openlands patch: native point-light shadow fade
 #[derive(Component, Clone, Copy, Debug, PartialEq)]
 pub struct PointLightShadowFade(pub f32);
 
@@ -100,7 +100,7 @@ impl Default for PointLightShadowFade {
 /// shadow (cascades, the material's own `directional_shadow_factor` and contact shadows)
 /// toward unshadowed by `1 - strength`. Absent = 1 (stock). Unity's `Light.shadowStrength`,
 /// UE's `ShadowAmount`; Bevy 0.20 has none.
-// superfargoth patch (own, CW-8: directional shadow fade)
+// openlands patch (own, CW-8: directional shadow fade)
 #[derive(Component, Clone, Copy, Debug, PartialEq)]
 pub struct DirectionalLightShadowFade(pub f32);
 
@@ -115,7 +115,7 @@ impl Default for DirectionalLightShadowFade {
 /// bounce); its disk, its transmittance and the light it casts on surfaces stay. Absent = 1
 /// (stock). UE's per-light `Atmosphere Sun Light` opt-in (here a ratio, 0 = opt out); Bevy 0.20
 /// scatters every directional light fully.
-// superfargoth patch (own, E1b: directional atmosphere scatter)
+// openlands patch (own, E1b: directional atmosphere scatter)
 #[derive(Component, Clone, Copy, Debug, PartialEq)]
 pub struct DirectionalLightAtmosphereScatter(pub f32);
 
@@ -127,7 +127,7 @@ impl Default for DirectionalLightAtmosphereScatter {
 
 /// The scale [`extract_lights`] puts on the GPU light: the component clamped to `0..=1`, 1 when
 /// absent or not a number (stock).
-// superfargoth patch (own, E1b: directional atmosphere scatter)
+// openlands patch (own, E1b: directional atmosphere scatter)
 pub fn atmosphere_scatter_ratio(scatter: Option<&DirectionalLightAtmosphereScatter>) -> f32 {
     match scatter {
         Some(scatter) if !scatter.0.is_nan() => scatter.0.clamp(0.0, 1.0),
@@ -155,7 +155,7 @@ pub struct ExtractedPointLight {
     /// whether this point light contributes diffuse light to lightmapped meshes
     pub affects_lightmapped_mesh_diffuse: bool,
     /// Smooth shadow fade factor in `0.0..=1.0` for point lights.
-    // superfargoth patch: native point-light shadow fade
+    // openlands patch: native point-light shadow fade
     pub shadow_fade: f32,
 }
 
@@ -192,10 +192,10 @@ pub struct ExtractedDirectionalLight {
     pub sun_disk_angular_size: f32,
     pub sun_disk_intensity: f32,
     /// [`DirectionalLightShadowFade`], 1 without one.
-    // superfargoth patch (own, CW-8: directional shadow fade)
+    // openlands patch (own, CW-8: directional shadow fade)
     pub shadow_fade: f32,
     /// [`DirectionalLightAtmosphereScatter`], 1 without one.
-    // superfargoth patch (own, E1b: directional atmosphere scatter)
+    // openlands patch (own, E1b: directional atmosphere scatter)
     pub atmosphere_scatter: f32,
 }
 
@@ -237,9 +237,9 @@ pub struct GpuDirectionalLight {
     decal_index: u32,
     sun_disk_angular_size: f32,
     sun_disk_intensity: f32,
-    // superfargoth patch (own, CW-8: directional shadow fade)
+    // openlands patch (own, CW-8: directional shadow fade)
     shadow_fade: f32,
-    // superfargoth patch (own, E1b: directional atmosphere scatter)
+    // openlands patch (own, E1b: directional atmosphere scatter)
     atmosphere_scatter: f32,
 }
 
@@ -272,7 +272,7 @@ bitflags::bitflags! {
     #[repr(transparent)]
     struct AmbientLightFlags: u32 {
         const AFFECTS_LIGHTMAPPED_MESHES        = 1 << 0;
-        // superfargoth patch (own, N1: ambient specular toggle)
+        // openlands patch (own, N1: ambient specular toggle)
         const DIFFUSE_ONLY                      = 1 << 1;
         const NONE                              = 0;
         const UNINITIALIZED                     = 0xFFFF;
@@ -371,7 +371,7 @@ pub fn extract_shadow_filtering_method(
     commands.try_insert_batch(values);
 }
 
-// superfargoth patch (own, N1: ambient specular toggle)
+// openlands patch (own, N1: ambient specular toggle)
 /// Whether the flat ambient light ([`GlobalAmbientLight`] or a camera's [`AmbientLight`]) adds a
 /// specular term. `true` (the default) is stock Bevy: `pbr_ambient.wesl` lights both the diffuse
 /// and the specular lobe (`F0 * A + B`) from the uniform colour. `false` lights the diffuse lobe
@@ -384,7 +384,7 @@ pub fn extract_shadow_filtering_method(
 #[extract_app(RenderApp)]
 pub struct AmbientLightSpecular(pub bool);
 
-// superfargoth patch (own, N1: ambient specular toggle)
+// openlands patch (own, N1: ambient specular toggle)
 impl Default for AmbientLightSpecular {
     fn default() -> Self {
         Self(true)
@@ -428,7 +428,7 @@ pub fn extract_lights(
     mut commands: Commands,
     (point_light_shadow_map, atlas_config): (
         Extract<Res<PointLightShadowMap>>,
-        // superfargoth patch (own, CW-13b: 2D point shadow atlas)
+        // openlands patch (own, CW-13b: 2D point shadow atlas)
         Extract<Option<Res<PointShadowAtlasConfig>>>,
     ),
     directional_light_shadow_map: Extract<Res<DirectionalLightShadowMap>>,
@@ -438,7 +438,7 @@ pub fn extract_lights(
                 Entity,
                 RenderEntity,
                 Ref<PointLight>,
-                // superfargoth patch (own, CW-4: lamp shadow cache): `Ref` (was `&`)
+                // openlands patch (own, CW-4: lamp shadow cache): `Ref` (was `&`)
                 Ref<CubemapVisibleEntities>,
                 Ref<GlobalTransform>,
                 Ref<ViewVisibility>,
@@ -446,11 +446,11 @@ pub fn extract_lights(
                 Option<Ref<RenderLayers>>,
                 Option<Ref<VolumetricLight>>,
                 Option<Ref<PointLightShadowFade>>,
-                // superfargoth patch (own, CW-4: lamp shadow cache; own, CW-13b: 2D atlas)
+                // openlands patch (own, CW-4: lamp shadow cache; own, CW-13b: 2D atlas)
                 (Option<Ref<CachedPointShadowMap>>, Option<Ref<AtlasPointShadowMap>>),
             ),
             Or<(
-                // superfargoth patch (own, CW-4: lamp shadow cache; own, CW-13b: 2D atlas)
+                // openlands patch (own, CW-4: lamp shadow cache; own, CW-13b: 2D atlas)
                 Changed<CachedPointShadowMap>,
                 Changed<AtlasPointShadowMap>,
                 Changed<PointLight>,
@@ -504,17 +504,17 @@ pub fn extract_lights(
                 Option<&VolumetricLight>,
                 Has<OcclusionCulling>,
                 Option<&SunDisk>,
-                // superfargoth patch (own, CW-8: directional shadow fade)
+                // openlands patch (own, CW-8: directional shadow fade)
                 Option<&DirectionalLightShadowFade>,
-                // superfargoth patch (own, E1b: directional atmosphere scatter)
+                // openlands patch (own, E1b: directional atmosphere scatter)
                 Option<&DirectionalLightAtmosphereScatter>,
             ),
             (
                 Without<SpotLight>,
                 Or<(
-                    // superfargoth patch (own, CW-8: directional shadow fade)
+                    // openlands patch (own, CW-8: directional shadow fade)
                     Changed<DirectionalLightShadowFade>,
-                    // superfargoth patch (own, E1b: directional atmosphere scatter)
+                    // openlands patch (own, E1b: directional atmosphere scatter)
                     Changed<DirectionalLightAtmosphereScatter>,
                     Changed<DirectionalLight>,
                     Changed<CascadesVisibleEntities>,
@@ -555,13 +555,13 @@ pub fn extract_lights(
         &mut RenderExtractedShadowMapVisibleEntities,
         &mut RenderShadowMapVisibleEntities,
     )>,
-    // superfargoth patch: skip redundant extraction when CubemapVisibleEntities is mutated in-place
+    // openlands patch: skip redundant extraction when CubemapVisibleEntities is mutated in-place
     (changes, existing_extracted_point_lights, mut prev_light_entities): (
         Res<ShadowCasterChanges>,
         Query<(), With<ExtractedPointLight>>,
         Local<EntityHashMap<u64>>,
     ),
-    // superfargoth patch (own, CW-4: lamp shadow cache; own, CW-13b: 2D atlas): every visible
+    // openlands patch (own, CW-4: lamp shadow cache; own, CW-13b: 2D atlas): every visible
     // cached/atlas lamp, and the view faces its lists were last extracted for.
     (cached_lamps, mut cached_list_faces): (
         Extract<
@@ -590,14 +590,14 @@ pub fn extract_lights(
         commands.insert_resource(directional_light_shadow_map.clone());
     }
 
-    // superfargoth patch (own, CW-13b: 2D point shadow atlas): keep `ExtractedPointLight::shadow_normal_bias`
+    // openlands patch (own, CW-13b: 2D point shadow atlas): keep `ExtractedPointLight::shadow_normal_bias`
     // independent of atlas/map_size so live toggles of `shadow.lamp.atlas.enabled` or
     // `PointLightShadowMap::size` take effect immediately for all lights in `prepare_lights`
     // without requiring every unchanged light to re-extract.
     let _ = &atlas_config;
 
     all_lights_found.clear();
-    // superfargoth patch (own, CW-4: lamp shadow cache): a cached lamp keeps its lists on frames it
+    // openlands patch (own, CW-4: lamp shadow cache): a cached lamp keeps its lists on frames it
     // is not re-extracted (its host fills `CubemapVisibleEntities` only when they change).
     for (render_entity, view_visibility) in &cached_lamps {
         if view_visibility.get() {
@@ -617,7 +617,7 @@ pub fn extract_lights(
         maybe_render_layers,
         volumetric_light,
         shadow_fade,
-        // superfargoth patch (own, CW-4: lamp shadow cache; own, CW-13b: 2D atlas)
+        // openlands patch (own, CW-4: lamp shadow cache; own, CW-13b: 2D atlas)
         (cached, atlas),
     ) in point_lights.iter()
     {
@@ -628,7 +628,7 @@ pub fn extract_lights(
             continue;
         }
 
-        // superfargoth patch (own, CW-4: lamp shadow cache; own, CW-13b: 2D atlas): a cached or
+        // openlands patch (own, CW-4: lamp shadow cache; own, CW-13b: 2D atlas): a cached or
         // atlas lamp is shaded as shadowed; its lists are extracted for its view faces only.
         let cached_view_faces: Option<u8> = atlas
             .as_ref()
@@ -637,14 +637,14 @@ pub fn extract_lights(
         if point_light.shadow_maps_enabled || cached_view_faces.is_some() {
             all_lights_found.insert(render_entity);
 
-            // superfargoth patch: only rebuild RenderExtractedShadowMapVisibleEntities when the
+            // openlands patch: only rebuild RenderExtractedShadowMapVisibleEntities when the
             // visible entity list actually changed, since check_light_mesh_visibility derefs
             // &mut CubemapVisibleEntities every frame.
             let current_entities_hash = changes
                 .light_entities
                 .get(&MainEntity::from(main_entity))
                 .copied();
-            // superfargoth patch (own, CW-4: lamp shadow cache): cached lamps are not hashed; their
+            // openlands patch (own, CW-4: lamp shadow cache): cached lamps are not hashed; their
             // lists change when the host writes them or the view faces change. Either path keeps
             // its lists only if they cover every face `prepare_lights` gives a view (six stock, the
             // view faces cached): a view never exists without its list.
@@ -689,7 +689,7 @@ pub fn extract_lights(
                 };
 
                 for face_index in 0..6 {
-                    // superfargoth patch (own, CW-4 / CW-13b)
+                    // openlands patch (own, CW-4 / CW-13b)
                     if cached_view_faces.is_some_and(|mask| mask & (1 << face_index) == 0) {
                         continue;
                     }
@@ -733,7 +733,7 @@ pub fn extract_lights(
                         view_entity.main_entity.entity() == main_entity
                             && view_entity.auxiliary_entity.is_none()
                             && view_entity.subview_index < 6
-                            // superfargoth patch (own, CW-4 / CW-13b)
+                            // openlands patch (own, CW-4 / CW-13b)
                             && atlas_face_listed(cached_view_faces, view_entity.subview_index)
                     });
                 render_shadow_map_visible_entities
@@ -742,7 +742,7 @@ pub fn extract_lights(
                         view_entity.main_entity.entity() == main_entity
                             && view_entity.auxiliary_entity.is_none()
                             && view_entity.subview_index < 6
-                            // superfargoth patch (own, CW-4 / CW-13b)
+                            // openlands patch (own, CW-4 / CW-13b)
                             && atlas_face_listed(cached_view_faces, view_entity.subview_index)
                     });
 
@@ -751,7 +751,7 @@ pub fn extract_lights(
                     render_extracted_shadow_map_visible_entities,
                     render_shadow_map_visible_entities,
                 ));
-                // superfargoth patch (own, CW-4 / CW-13b): the lists are keyed by the path that
+                // openlands patch (own, CW-4 / CW-13b): the lists are keyed by the path that
                 // extracted them.
                 match (cached_view_faces, current_entities_hash) {
                     (Some(view_mask), _) => {
@@ -770,7 +770,7 @@ pub fn extract_lights(
             }
         }
 
-        // superfargoth patch: avoid re-inserting ExtractedPointLight on frames where only
+        // openlands patch: avoid re-inserting ExtractedPointLight on frames where only
         // CubemapVisibleEntities was touched in-place.
         let light_changed = !existing_extracted_point_lights.contains(render_entity)
             || point_light.is_changed()
@@ -784,7 +784,7 @@ pub fn extract_lights(
                 .as_ref()
                 .is_some_and(DetectChanges::is_changed)
             || shadow_fade.as_ref().is_some_and(DetectChanges::is_changed)
-            // superfargoth patch (own, CW-4 / CW-13b): its shadow flag comes from cache/atlas.
+            // openlands patch (own, CW-4 / CW-13b): its shadow flag comes from cache/atlas.
             || cached.as_ref().is_some_and(DetectChanges::is_added)
             || atlas.as_ref().is_some_and(DetectChanges::is_added);
 
@@ -799,7 +799,7 @@ pub fn extract_lights(
                 range: point_light.range,
                 radius: point_light.radius,
                 transform: *transform,
-                // superfargoth patch (own, CW-4 / CW-13b): `|| cached || atlas`
+                // openlands patch (own, CW-4 / CW-13b): `|| cached || atlas`
                 shadow_maps_enabled: point_light.shadow_maps_enabled || cached_view_faces.is_some(),
                 contact_shadows_enabled: point_light.contact_shadows_enabled,
                 shadow_depth_bias: point_light.shadow_depth_bias,
@@ -1114,9 +1114,9 @@ pub fn extract_lights(
             occlusion_culling,
             sun_disk_angular_size: sun_disk.unwrap_or_default().angular_size,
             sun_disk_intensity: sun_disk.unwrap_or_default().intensity,
-            // superfargoth patch (own, CW-8: directional shadow fade)
+            // openlands patch (own, CW-8: directional shadow fade)
             shadow_fade: shadow_fade.map_or(1.0, |fade| fade.0.clamp(0.0, 1.0)),
-            // superfargoth patch (own, E1b: directional atmosphere scatter)
+            // openlands patch (own, E1b: directional atmosphere scatter)
             atmosphere_scatter: atmosphere_scatter_ratio(atmosphere_scatter),
         };
 
@@ -1283,7 +1283,7 @@ pub enum LightEntity {
     },
 }
 
-// superfargoth patch (#26161)
+// openlands patch (#26161)
 /// Per-subview (`(MainEntity, subview_index)`) shadow caster state hashes,
 /// plus a combined per-light visible-entity hash used by `extract_lights` to skip
 /// redundant `RenderExtractedShadowMapVisibleEntities` rebuilds.
@@ -1297,21 +1297,21 @@ pub struct ShadowCasterChanges {
     pub light_entities: MainEntityHashMap<u64>,
     /// [`ShadowMoverRefresh::per_frame`] this frame.
     pub per_frame_movers: bool,
-    // superfargoth patch (own, SH-20b)
+    // openlands patch (own, SH-20b)
     /// Shadowed point/spot lights that moved this frame relative to the static
     /// (rigid) geometry they see: their `GlobalTransform` changed and so did the
     /// light-relative placement of their rigid casters. A floating-origin shift moves
     /// lights and casters together, so it changes the first and not the second.
     /// [`skip_unchanged_shadow_views`] redraws these lights whole, every frame.
     pub moved_lights: MainEntityHashSet,
-    // superfargoth patch (own, SH-21b)
+    // openlands patch (own, SH-21b)
     /// Shadowed point/spot lights whose range sphere is in no active 3D camera's
     /// frustum this frame, so nothing they light is on screen (a light kept
     /// `ViewVisibility`-visible off screen with `NoFrustumCulling` to keep its cached
     /// shadow map). [`skip_unchanged_shadow_views`] redraws none of their faces, first
     /// captures excepted: they keep their map and catch up when back in view.
     pub out_of_view_lights: MainEntityHashSet,
-    // superfargoth patch (own: point shadow face culling)
+    // openlands patch (own: point shadow face culling)
     /// Shadowed point lights with cube faces no camera can see a receiver of
     /// ([`point_shadow_faces_seen`]), bit `i` set = face `i` culled; only while
     /// [`PointShadowFaceCull`] is on. Culled faces are not hashed into
@@ -1319,7 +1319,7 @@ pub struct ShadowCasterChanges {
     pub culled_faces: MainEntityHashMap<u8>,
 }
 
-// superfargoth patch (own, SH-20)
+// openlands patch (own, SH-20)
 /// How point/spot shadow faces follow moving and deforming casters (main world;
 /// default: per frame).
 ///
@@ -1341,7 +1341,7 @@ impl Default for ShadowMoverRefresh {
     }
 }
 
-// superfargoth patch (own, SH-20b): refresh budgets count whole lights, never faces.
+// openlands patch (own, SH-20b): refresh budgets count whole lights, never faces.
 // One light's cube is never split across frames (faces of one cube drawn on different
 // frames show a shadow cut at the face seam): when a light is refreshed, all its dirty
 // faces are drawn that frame, as cached-shadow engines refresh per light (HDRP
@@ -1394,16 +1394,16 @@ pub fn extract_shadow_caster_changes(
             Option<Ref<bevy_mesh::morph::MeshMorphWeights>>,
         )>,
     >,
-    // superfargoth patch (own, SH-20): joint poses, active cameras, and the A/B switch.
+    // openlands patch (own, SH-20): joint poses, active cameras, and the A/B switch.
     joints: Extract<Query<Ref<GlobalTransform>>>,
-    // superfargoth patch (own, SH-21b): and their frusta.
+    // openlands patch (own, SH-21b): and their frusta.
     cameras: Extract<Query<(&Camera, &GlobalTransform, &Frustum), With<Camera3d>>>,
     refresh: Extract<Option<Res<ShadowMoverRefresh>>>,
-    // superfargoth patch (own: point shadow face culling)
+    // openlands patch (own: point shadow face culling)
     face_cull: Extract<Option<Res<PointShadowFaceCull>>>,
     mut frame: Local<u32>,
-    // superfargoth patch (own, SH-20b): last frame's rigid-caster placement hash per light.
-    // superfargoth patch (own: point shadow face culling): with the cull mask it was taken under.
+    // openlands patch (own, SH-20b): last frame's rigid-caster placement hash per light.
+    // openlands patch (own: point shadow face culling): with the cull mask it was taken under.
     mut prev_rigid: Local<MainEntityHashMap<(u64, u8)>>,
 ) {
     use core::hash::{BuildHasher, Hash, Hasher};
@@ -1426,13 +1426,13 @@ pub fn extract_shadow_caster_changes(
     } else {
         Vec::new()
     };
-    // superfargoth patch (own, SH-21b)
+    // openlands patch (own, SH-21b)
     let cam_frusta: Vec<Frustum> = cameras
         .iter()
         .filter(|(c, _, _)| c.is_active)
         .map(|(_, _, frustum)| *frustum)
         .collect();
-    // superfargoth patch (own: point shadow face culling)
+    // openlands patch (own: point shadow face culling)
     let face_cull = face_cull.as_deref().copied().filter(|c| c.enabled);
     let cull_frusta: Vec<ViewFrustum> = if face_cull.is_some() {
         cam_frusta.iter().map(|frustum| frustum.0).collect()
@@ -1450,7 +1450,7 @@ pub fn extract_shadow_caster_changes(
 
         let main_light = MainEntity::from(light);
         let light_pos = light_transform.translation();
-        // superfargoth patch (own, SH-21b): what the light can reach is off screen.
+        // openlands patch (own, SH-21b): what the light can reach is off screen.
         let light_sphere = bevy_camera::primitives::Sphere {
             center: light_pos.into(),
             radius: point_light
@@ -1465,11 +1465,11 @@ pub fn extract_shadow_caster_changes(
             changes.out_of_view_lights.insert(main_light);
         }
         let mut light_entities_hasher = FixedHasher.build_hasher();
-        // superfargoth patch (own, SH-20b): rigid casters' light-relative placement over all faces.
+        // openlands patch (own, SH-20b): rigid casters' light-relative placement over all faces.
         let mut rigid_hasher = FixedHasher.build_hasher();
 
         let face_count = if point_visible.is_some() { 6u32 } else { 1u32 };
-        // superfargoth patch (own: point shadow face culling): faces no camera sees a
+        // openlands patch (own: point shadow face culling): faces no camera sees a
         // receiver of are not hashed; the mask goes into the light's entity hash so that
         // `extract_lights` re-extracts every face's casters when a face comes back.
         let culled = match (face_cull, point_light, point_visible) {
@@ -1521,7 +1521,7 @@ pub fn extract_shadow_caster_changes(
                     let affine = caster_transform.affine();
                     let caster_pos = Vec3::from(affine.translation);
                     let rel = caster_pos - light_pos;
-                    // superfargoth patch (own, SH-20): only close-up characters (within 16 m
+                    // openlands patch (own, SH-20): only close-up characters (within 16 m
                     // of an active camera) need unbudgeted per-frame pose shadow updates;
                     // distant street walkers use the coarse root grid + LRU refresh so they
                     // never re-render town streetlamp cubemaps every frame from 30-100 m away.
@@ -1557,7 +1557,7 @@ pub fn extract_shadow_caster_changes(
                         // `big_space` floating-origin cell shifts.
                         let rel_pos = (rel * 1000.0).round().as_ivec3();
                         rel_pos.hash(&mut motion_hasher);
-                        // superfargoth patch (own, SH-20b)
+                        // openlands patch (own, SH-20b)
                         rigid_hasher.write_u64(entity_bits);
                         rel_pos.hash(&mut rigid_hasher);
                         for v in affine.matrix3.to_cols_array() {
@@ -1577,13 +1577,13 @@ pub fn extract_shadow_caster_changes(
             .light_entities
             .insert(main_light, light_entities_hasher.finish());
 
-        // superfargoth patch (own, SH-20b): the light moved (a carried torch, idle bob
+        // openlands patch (own, SH-20b): the light moved (a carried torch, idle bob
         // included) when its transform changed and its rigid casters' light-relative
         // placement changed with it. Either alone is not a move: a floating-origin shift
         // changes the transform only; a door swinging past a still lamp, the placement only.
         let rigid = rigid_hasher.finish();
         let transform_changed = joints.get(light).is_ok_and(|t| t.is_changed());
-        // superfargoth patch (own: point shadow face culling): only comparable under the
+        // openlands patch (own: point shadow face culling): only comparable under the
         // same cull mask (culled faces' casters are not in the hash).
         if transform_changed
             && prev_rigid
@@ -1598,7 +1598,7 @@ pub fn extract_shadow_caster_changes(
     prev_rigid.retain(|light, _| seen_lights.contains(light));
 }
 
-// superfargoth patch (own, SH-20b): per-face state, grouped per light before deciding.
+// openlands patch (own, SH-20b): per-face state, grouped per light before deciding.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum ShadowFaceState {
     /// The view and its casters are unchanged since the face was last drawn.
@@ -1620,7 +1620,7 @@ struct ShadowFace {
     /// `(view_key, members_key, motion_key)` recorded once drawn; `None` forgets the face.
     keys: Option<(u64, u64, u64)>,
     has_casters: bool,
-    // superfargoth patch (own: point shadow face culling)
+    // openlands patch (own: point shadow face culling)
     /// Culled last frame, not now ([`PointShadowFaceCullTracker`]).
     revealed: bool,
 }
@@ -1637,10 +1637,10 @@ pub struct ShadowRefreshStats {
     lru: u32,
     deferred: u32,
     clean: u32,
-    // superfargoth patch (own, SH-21b)
+    // openlands patch (own, SH-21b)
     out_of_view: u32,
     faces_drawn: u32,
-    // superfargoth patch (own: point shadow face culling)
+    // openlands patch (own: point shadow face culling)
     faces_culled: u32,
     revealed: u32,
 }
@@ -1650,15 +1650,15 @@ pub struct ShadowRefreshStats {
 /// and projection as when last rendered, and the same shadow casters on that face,
 /// none of them changed relative to the light.
 ///
-/// superfargoth patch (own, SH-20b): decisions are per light, never per face. A light
+/// openlands patch (own, SH-20b): decisions are per light, never per face. A light
 /// drawn this frame draws all its dirty faces. Lights that moved
 /// ([`ShadowCasterChanges::moved_lights`]) redraw whole every frame; first captures
 /// always draw; lights whose casters moved take [`MAX_MOVER_LIGHT_REFRESHES_PER_FRAME`];
 /// the rest are refreshed [`MAX_LRU_LIGHT_REFRESHES_PER_FRAME`] at a time in
 /// least-recently-updated (LRU) order across frames to prevent hitches.
-/// superfargoth patch (own, SH-21b): lights out of every camera's view
+/// openlands patch (own, SH-21b): lights out of every camera's view
 /// ([`ShadowCasterChanges::out_of_view_lights`]) are drawn only for a first capture.
-/// superfargoth patch (own: point shadow face culling): with [`PointShadowFaceCull`] on,
+/// openlands patch (own: point shadow face culling): with [`PointShadowFaceCull`] on,
 /// culled faces ([`ShadowCasterChanges::culled_faces`]) are never drawn and keep their map
 /// and keys; a face back in view that is dirty draws its light that frame, outside the
 /// budgets ([`revealed_face_must_draw`]). Counts: [`PointShadowFaceStats`].
@@ -1672,7 +1672,7 @@ pub fn skip_unchanged_shadow_views(
             &ShadowView,
             &LightEntity,
             Has<SkipRootViewRendering>,
-            // superfargoth patch (own, CW-13a: batched point shadow pass)
+            // openlands patch (own, CW-13a: batched point shadow pass)
             Has<RootNonCameraView>,
             Has<BatchedShadowView>,
         ),
@@ -1685,12 +1685,12 @@ pub fn skip_unchanged_shadow_views(
     mut rendered: Local<HashMap<RetainedViewEntity, (u64, u64, u64, u32)>>,
     mut frame_counter: Local<u32>,
     mut stats: Local<ShadowRefreshStats>,
-    // superfargoth patch (own: point shadow face culling)
+    // openlands patch (own: point shadow face culling)
     mut face_tracker: Local<PointShadowFaceCullTracker>,
     mut face_stats: ResMut<PointShadowFaceStats>,
-    // superfargoth patch (own, CW-4: lamp shadow cache)
+    // openlands patch (own, CW-4: lamp shadow cache)
     mut cache: PointShadowCacheSkip,
-    // superfargoth patch (own, CW-13a: batched point shadow pass)
+    // openlands patch (own, CW-13a: batched point shadow pass)
     batched_pass: Option<Res<PointShadowBatchedPass>>,
 ) {
     use core::hash::{BuildHasher, Hash, Hasher};
@@ -1698,9 +1698,9 @@ pub fn skip_unchanged_shadow_views(
 
     *frame_counter = frame_counter.wrapping_add(1);
     let current_frame = *frame_counter;
-    // superfargoth patch (own: point shadow face culling)
+    // openlands patch (own: point shadow face culling)
     *face_stats = PointShadowFaceStats::default();
-    // superfargoth patch (own, CW-13a: batched point shadow pass)
+    // openlands patch (own, CW-13a: batched point shadow pass)
     let use_batched = batched_pass.is_some_and(|b| b.0);
 
     // The shadow map textures this frame (shared by all cameras); without them,
@@ -1722,7 +1722,7 @@ pub fn skip_unchanged_shadow_views(
             LightEntity::Spot { light_entity } => (light_entity, textures.map(|t| t.1)),
             LightEntity::Directional { .. } => continue,
         };
-        // superfargoth patch (own, CW-13a: batched point shadow pass): route point/spot shadow
+        // openlands patch (own, CW-13a: batched point shadow pass): route point/spot shadow
         // views either through `record_batched_point_shadows` (`BatchedShadowView`, 1 encoder for
         // all active views) or through stock `camera_driver` (`RootNonCameraView(Core3dShadows)`).
         sync_batched_shadow_view_marker(
@@ -1736,7 +1736,7 @@ pub fn skip_unchanged_shadow_views(
         live.insert(retained);
         face_stats.faces += 1;
 
-        // superfargoth patch (own, CW-4: lamp shadow cache): a cached lamp's mask decides; its
+        // openlands patch (own, CW-4: lamp shadow cache): a cached lamp's mask decides; its
         // faces are never hashed, budgeted or culled here.
         if let Some(draw) = cache.draws(
             light_entity,
@@ -1756,7 +1756,7 @@ pub fn skip_unchanged_shadow_views(
             continue;
         }
 
-        // superfargoth patch (own: point shadow face culling): no camera sees a receiver
+        // openlands patch (own: point shadow face culling): no camera sees a receiver
         // of this face. Not drawn; its map and its keys in `rendered` stay as they are, so
         // it is compared against what it was last drawn from when it comes back.
         let culled = matches!(*light, LightEntity::Point { .. })
@@ -1879,14 +1879,14 @@ pub fn skip_unchanged_shadow_views(
             .iter()
             .any(|f| revealed_face_must_draw(f.revealed, f.state != Clean))
         {
-            // superfargoth patch (own: point shadow face culling): a dirty face back in
+            // openlands patch (own: point shadow face culling): a dirty face back in
             // view may hold a map from long ago; the light draws now, like a first capture
             // (out-of-view and refresh budgets never defer it).
             first_captures += 1;
             draw[idx] = true;
             stats.revealed += 1;
         } else if main_light.is_some_and(|m| changes.out_of_view_lights.contains(&m)) {
-            // superfargoth patch (own, SH-21b): nothing it lights is on screen. Its dirty
+            // openlands patch (own, SH-21b): nothing it lights is on screen. Its dirty
             // faces keep their old keys, so they are still dirty when it comes back.
             stats.out_of_view += 1;
         } else if moved {
@@ -1947,7 +1947,7 @@ pub fn skip_unchanged_shadow_views(
                     }
                 }
                 stats.faces_drawn += 1;
-                // superfargoth patch (own: point shadow face culling)
+                // openlands patch (own: point shadow face culling)
                 face_stats.drawn += 1;
                 if revealed_face_must_draw(face.revealed, face.state != Clean) {
                     face_stats.revealed += 1;
@@ -1961,7 +1961,7 @@ pub fn skip_unchanged_shadow_views(
     }
 
     rendered.retain(|retained, _| live.contains(retained));
-    // superfargoth patch (own: point shadow face culling)
+    // openlands patch (own: point shadow face culling)
     face_tracker.end_frame();
     stats.faces_culled += face_stats.culled;
 
@@ -1980,7 +1980,7 @@ pub fn skip_unchanged_shadow_views(
             stats.deferred,
             stats.clean,
             stats.out_of_view,
-            // superfargoth patch (own: point shadow face culling)
+            // openlands patch (own: point shadow face culling)
             stats.revealed,
             stats.faces_drawn,
             stats.faces_culled,
@@ -2010,7 +2010,7 @@ pub fn prepare_lights(
         ),
         With<Camera3d>,
     >,
-    // superfargoth patch (own, N1: ambient specular toggle): `AmbientLightSpecular` paired in.
+    // openlands patch (own, N1: ambient specular toggle): `AmbientLightSpecular` paired in.
     (ambient_light, ambient_specular): (Res<GlobalAmbientLight>, Option<Res<AmbientLightSpecular>>),
     point_light_shadow_map: Res<PointLightShadowMap>,
     directional_light_shadow_map: Res<DirectionalLightShadowMap>,
@@ -2067,7 +2067,7 @@ pub fn prepare_lights(
     (gpu_preprocessing_support, decals, batched_pass): (
         Res<GpuPreprocessingSupport>,
         Option<Res<RenderClusteredDecals>>,
-        // superfargoth patch (own, CW-13a: batched point shadow pass)
+        // openlands patch (own, CW-13a: batched point shadow pass)
         Option<Res<PointShadowBatchedPass>>,
     ),
     (existing_shadow_views, mut light_key_cache, mut specialized_shadow_material_pipeline_cache): (
@@ -2075,7 +2075,7 @@ pub fn prepare_lights(
         ResMut<LightKeyCache>,
         ResMut<SpecializedShadowMaterialPipelineCache>,
     ),
-    // superfargoth patch (own, CW-4: lamp shadow cache; own, CW-13b: 2D point shadow atlas)
+    // openlands patch (own, CW-4: lamp shadow cache; own, CW-13b: 2D point shadow atlas)
     (mut cache, mut atlas, mut lod_origins): (
         PointShadowCachePrepare,
         PointShadowAtlasPrepare,
@@ -2084,9 +2084,9 @@ pub fn prepare_lights(
 ) {
     let views_iter = views.iter();
     let views_count = views_iter.len();
-    // superfargoth patch (own, CW-13a: batched point shadow pass)
+    // openlands patch (own, CW-13a: batched point shadow pass)
     let use_batched = batched_pass.is_some_and(|b| b.0);
-    // superfargoth patch (own, CW-13b: 2D point shadow atlas)
+    // openlands patch (own, CW-13b: 2D point shadow atlas)
     let atlas_enabled = atlas.is_enabled();
     let Some(mut view_gpu_lights_writer) =
         light_meta
@@ -2187,7 +2187,7 @@ pub fn prepare_lights(
         .count()
         .min(max_texture_cubes);
 
-    // superfargoth patch (own, CW-13b: 2D point shadow atlas): lift the 42-cube array-layer cap
+    // openlands patch (own, CW-13b: 2D point shadow atlas): lift the 42-cube array-layer cap
     // when the 2D shadow atlas is active.
     let max_point_shadow_lights = if atlas_enabled {
         atlas.max_lamps()
@@ -2247,7 +2247,7 @@ pub fn prepare_lights(
         )
     });
 
-    // superfargoth patch: keep each shadowed point light in a persistent cubemap slot
+    // openlands patch: keep each shadowed point light in a persistent cubemap slot
     // index `0..N` across frames. Without this, whenever a lower-Entity-ID point light
     // disables shadows, all higher-Entity-ID shadowed point lights shift their `light_index`
     // by -1 and must re-render all 6 cubemap faces into their shifted array layers at once.
@@ -2330,7 +2330,7 @@ pub fn prepare_lights(
 
     global_clusterable_object_meta.gpu_clustered_lights.clear();
 
-    // superfargoth patch (own, CW-13b: 2D point shadow atlas): scale point-light normal bias here
+    // openlands patch (own, CW-13b: 2D point shadow atlas): scale point-light normal bias here
     // so live toggles of `shadow.lamp.atlas.enabled` or `PointLightShadowMap::size` apply
     // immediately to every point light (including unchanged ones).
     let point_light_texel_size = if atlas_enabled {
@@ -2403,7 +2403,7 @@ pub fn prepare_lights(
                         cube_face_projection.w_axis.z,
                         cube_face_projection.w_axis.w,
                     ),
-                    // superfargoth patch: store point-light shadow fade in spot_light_tan_angle
+                    // openlands patch: store point-light shadow fade in spot_light_tan_angle
                     light.shadow_fade,
                 )
             }
@@ -2525,7 +2525,7 @@ pub fn prepare_lights(
     let mut directional_light_depth_attachments =
         HashMap::<u32, DepthStencilViewAttachment>::default();
 
-    // superfargoth patch (own, CW-13b: 2D point shadow atlas): shrink unused cube-array depth
+    // openlands patch (own, CW-13b: 2D point shadow atlas): shrink unused cube-array depth
     // texture to 1x1x6 when the 2D atlas is active so it does not waste 48+ MiB VRAM alongside
     // the Static + Live atlases.
     let (cube_tex_size, cube_tex_layers) = if atlas_enabled {
@@ -2542,7 +2542,7 @@ pub fn prepare_lights(
             size: Extent3d {
                 width: cube_tex_size,
                 height: cube_tex_size,
-                // superfargoth patch: use high-water-mark cube count so momentary slot
+                // openlands patch: use high-water-mark cube count so momentary slot
                 // handoffs (e.g. 12 -> 11 -> 12) do not reallocate the cubemap array texture
                 // and invalidate all cached shadow cubemaps.
                 depth_or_array_layers: cube_tex_layers,
@@ -2552,7 +2552,7 @@ pub fn prepare_lights(
             dimension: TextureDimension::D2,
             format: CORE_3D_SHADOW_MAP_FORMAT,
             label: Some("point_light_shadow_map_texture"),
-            // superfargoth patch (own, CW-4: lamp shadow cache): `| copy usages` once a cached lamp exists
+            // openlands patch (own, CW-4: lamp shadow cache): `| copy usages` once a cached lamp exists
             usage: TextureUsages::RENDER_ATTACHMENT
                 | TextureUsages::TEXTURE_BINDING
                 | cache.live_texture_usage(),
@@ -2560,13 +2560,13 @@ pub fn prepare_lights(
         },
     );
 
-    // superfargoth patch (own, CW-4: lamp shadow cache)
+    // openlands patch (own, CW-4: lamp shadow cache)
     cache.begin_frame(
         &render_device,
         &point_light_depth_texture,
         point_light_shadow_map.size as u32,
     );
-    // superfargoth patch (own, CW-13b: 2D point shadow atlas)
+    // openlands patch (own, CW-13b: 2D point shadow atlas)
     atlas.begin_frame(&render_device, &render_queue, point_light_shadow_bound);
 
     let point_light_depth_texture_view =
@@ -2660,7 +2660,7 @@ pub fn prepare_lights(
             (point_light_frusta, _),
         ) = point_lights.get_mut(*light_entity).unwrap();
 
-        // superfargoth patch (own, CW-13b: 2D point shadow atlas): an atlas-managed lamp has views
+        // openlands patch (own, CW-13b: 2D point shadow atlas): an atlas-managed lamp has views
         // only for its active draw/linger faces; stock/CW-4 cube path skips it.
         if light.shadow_maps_enabled
             && atlas.prepare_light(
@@ -2695,7 +2695,7 @@ pub fn prepare_lights(
             continue;
         }
 
-        // superfargoth patch (own, CW-4: lamp shadow cache): a cached lamp has views for its view
+        // openlands patch (own, CW-4: lamp shadow cache): a cached lamp has views for its view
         // faces only; a lamp no longer cached loses them before the stock path spawns six.
         if light.shadow_maps_enabled
             && cache.prepare_light(
@@ -2786,7 +2786,7 @@ pub fn prepare_lights(
             live_shadow_mapping_lights.insert(retained_view_entity);
         }
     }
-    // superfargoth patch (own, CW-4: lamp shadow cache; own, CW-13b: 2D point shadow atlas)
+    // openlands patch (own, CW-4: lamp shadow cache; own, CW-13b: 2D point shadow atlas)
     cache.end_frame(lod_origins.as_deref_mut());
     atlas.end_frame(&render_device, &render_queue, lod_origins.as_deref_mut());
 
@@ -2971,9 +2971,9 @@ pub fn prepare_lights(
                 depth_texture_base_index: num_directional_cascades_enabled_for_this_view as u32,
                 sun_disk_angular_size: light.sun_disk_angular_size,
                 sun_disk_intensity: light.sun_disk_intensity,
-                // superfargoth patch (own, CW-8: directional shadow fade)
+                // openlands patch (own, CW-8: directional shadow fade)
                 shadow_fade: light.shadow_fade,
-                // superfargoth patch (own, E1b: directional atmosphere scatter)
+                // openlands patch (own, E1b: directional atmosphere scatter)
                 atmosphere_scatter: light.atmosphere_scatter,
                 decal_index: decals
                     .as_ref()
@@ -2989,7 +2989,7 @@ pub fn prepare_lights(
         if ambient_light.affects_lightmapped_meshes {
             ambient_light_flags |= AmbientLightFlags::AFFECTS_LIGHTMAPPED_MESHES;
         }
-        // superfargoth patch (own, N1: ambient specular toggle)
+        // openlands patch (own, N1: ambient specular toggle)
         if ambient_specular.as_ref().is_some_and(|s| !s.0) {
             ambient_light_flags |= AmbientLightFlags::DIFFUSE_ONLY;
         }
@@ -3281,7 +3281,7 @@ pub fn prepare_lights(
 
 /// Cached state for a point-light cubemap face view so we can avoid recreating
 /// `wgpu::TextureView`s and re-inserting `ShadowView`/`ExtractedView` when nothing changed.
-// superfargoth patch
+// openlands patch
 #[derive(Component, Clone, PartialEq)]
 pub struct CachedShadowViewState {
     pub texture_id: TextureId,
@@ -3316,7 +3316,7 @@ fn create_point_shadow_maps(
     ),
     point_light_shadow_map_size: u32,
     gpu_preprocessing_support_max_supported_mode: GpuPreprocessingMode,
-    // superfargoth patch (own, CW-13a: batched point shadow pass)
+    // openlands patch (own, CW-13a: batched point shadow pass)
     use_batched: bool,
 ) {
     let light_index = *global_clusterable_object_meta
@@ -3434,7 +3434,7 @@ fn create_point_shadow_maps(
             (*light_render_layers).clone(),
             new_state,
         ));
-        // superfargoth patch (#26149, own CW-13a: batched point shadow pass)
+        // openlands patch (#26149, own CW-13a: batched point shadow pass)
         if use_batched {
             commands.entity(view_light_entity).insert(BatchedShadowView);
         } else {
@@ -3469,7 +3469,7 @@ fn create_spot_shadow_map(
     spot_light_frustum: Option<&Frustum>,
     directional_light_shadow_map_size: u32,
     gpu_preprocessing_support_max_supported_mode: GpuPreprocessingMode,
-    // superfargoth patch (own, CW-13a: batched point shadow pass)
+    // openlands patch (own, CW-13a: batched point shadow pass)
     use_batched: bool,
 ) {
     let spot_world_from_view = spot_light_world_from_view(&light.transform);
@@ -3536,7 +3536,7 @@ fn create_spot_shadow_map(
         },
         (*light_render_layers).clone(),
     ));
-    // superfargoth patch (#26149, own CW-13a: batched point shadow pass)
+    // openlands patch (#26149, own CW-13a: batched point shadow pass)
     if use_batched {
         commands.entity(view_light_entity).insert(BatchedShadowView);
     } else {
@@ -3592,7 +3592,7 @@ pub fn check_views_lights_need_specialization(
         }
 
         let is_directional_light = matches!(light_entity, LightEntity::Directional { .. });
-        // superfargoth patch (own, W3): shared with the precache's shadow templates.
+        // openlands patch (own, W3): shared with the precache's shadow templates.
         let light_key = precache::shadow_view_key(is_directional_light);
         if let Some(current_key) =
             light_key_cache.get_mut(&extracted_view_light.retained_view_entity)
@@ -3631,7 +3631,7 @@ pub struct PendingShadowQueues(pub PendingQueues);
 #[derive(SystemParam)]
 pub(crate) struct SpecializeShadowsSystemParam<'w, 's> {
     render_meshes: Res<'w, RenderAssets<RenderMesh>>,
-    // superfargoth patch (bevyengine/bevy#25978)
+    // openlands patch (bevyengine/bevy#25978)
     mesh_draws: RenderMeshDraws<'w>,
     render_materials: Res<'w, ErasedRenderAssets<PreparedMaterial>>,
     render_material_instances: Res<'w, RenderMaterialInstances>,
@@ -3657,7 +3657,7 @@ pub(crate) fn specialize_shadows(
     {
         let SpecializeShadowsSystemParam {
             render_meshes,
-            // superfargoth patch (bevyengine/bevy#25978)
+            // openlands patch (bevyengine/bevy#25978)
             mesh_draws,
             render_materials,
             render_material_instances,
@@ -3682,7 +3682,7 @@ pub(crate) fn specialize_shadows(
                 continue;
             };
 
-            // superfargoth patch (own, CW-4: lamp shadow cache): an `Option`; a face without a
+            // openlands patch (own, CW-4: lamp shadow cache): an `Option`; a face without a
             // list gets its pending queues and nothing queued, like a list without `Mesh3d`.
             let visible_entities = get_shadow_map_visible_entities(
                 &shadow_map_visible_entities_query,
@@ -3717,7 +3717,7 @@ pub(crate) fn specialize_shadows(
             // NOTE: Lights with shadow mapping disabled will have no visible entities
             // so no meshes will be queued
 
-            // superfargoth patch (own, CW-4: lamp shadow cache): `and_then`
+            // openlands patch (own, CW-4: lamp shadow cache): `and_then`
             let Some(visible_entities) = visible_entities.and_then(|v| v.get::<Mesh3d>()) else {
                 continue;
             };
@@ -3749,7 +3749,7 @@ pub(crate) fn specialize_shadows(
                         .insert((*render_entity, *visible_entity));
                     continue;
                 };
-                // superfargoth patch (bevyengine/bevy#25978)
+                // openlands patch (bevyengine/bevy#25978)
                 let Some(draw) = mesh_draws.get(*visible_entity) else {
                     view_pending_shadow_queues
                         .current_frame
@@ -3767,14 +3767,14 @@ pub(crate) fn specialize_shadows(
                     // If the material is not a shadow caster, we don't need to specialize it.
                     continue;
                 }
-                // superfargoth patch (bevyengine/bevy#25978)
+                // openlands patch (bevyengine/bevy#25978)
                 if !draw
                     .flags()
                     .contains(RenderMeshInstanceFlags::SHADOW_CASTER)
                 {
                     continue;
                 }
-                // superfargoth patch (own, SH-44: truthful shadow completeness): a mesh not
+                // openlands patch (own, SH-44: truthful shadow completeness): a mesh not
                 // uploaded yet (the per-frame upload budget) is pending like a material that
                 // hasn't loaded, not dropped: a dropped caster was never retried and the face
                 // counted as complete without it (lamp atlas faces drawn at load kept no shadow).
@@ -3785,7 +3785,7 @@ pub(crate) fn specialize_shadows(
                     continue;
                 };
 
-                // superfargoth patch (own, W3): the key comes from the function the precache uses
+                // openlands patch (own, W3): the key comes from the function the precache uses
                 // (`precache.rs`; same bits as before: lightmapped, may-discard, reads-material).
                 let entity_flags = precache::entity_key_flags(
                     &draw,
@@ -3825,7 +3825,7 @@ pub(crate) fn specialize_shadows(
             continue;
         };
 
-        // superfargoth patch (own, W3)
+        // openlands patch (own, W3)
         let key = precache::material_pipeline_key(
             item.material_type_id,
             item.mesh_key,
@@ -3853,7 +3853,7 @@ pub(crate) fn specialize_shadows(
 
         match prepass_specialize(world, &key, &item.layout, &item.properties) {
             Ok(pipeline_id) => {
-                // superfargoth patch (own, W3): precache hit/miss accounting.
+                // openlands patch (own, W3): precache hit/miss accounting.
                 precache::note_draw_pipeline(world, pipeline_id);
                 world
                     .resource_mut::<SpecializedShadowMaterialPipelineCache>()
@@ -3878,7 +3878,7 @@ pub(crate) fn specialize_shadows(
 /// adds them to [`BinnedRenderPhase`]s or [`SortedRenderPhase`]s as
 /// appropriate.
 pub fn queue_shadows(
-    // superfargoth patch (bevyengine/bevy#25978)
+    // openlands patch (bevyengine/bevy#25978)
     mesh_draws: RenderMeshDraws,
     render_materials: Res<ErasedRenderAssets<PreparedMaterial>>,
     render_material_instances: Res<RenderMaterialInstances>,
@@ -3916,7 +3916,7 @@ pub fn queue_shadows(
             extracted_view_light,
         );
 
-        // superfargoth patch (own, CW-4: lamp shadow cache): `and_then`
+        // openlands patch (own, CW-4: lamp shadow cache): `and_then`
         let Some(visible_entities) = visible_entities.and_then(|v| v.get::<Mesh3d>()) else {
             continue;
         };
@@ -3941,7 +3941,7 @@ pub fn queue_shadows(
                 continue;
             };
 
-            // superfargoth patch (bevyengine/bevy#25978)
+            // openlands patch (bevyengine/bevy#25978)
             let Some(draw) = mesh_draws.get(*main_entity) else {
                 // We couldn't fetch the mesh, probably because it hasn't
                 // loaded yet. Add the entity to the list of pending shadows
@@ -3951,7 +3951,7 @@ pub fn queue_shadows(
                     .insert((*render_entity, *main_entity));
                 continue;
             };
-            // superfargoth patch (bevyengine/bevy#25978)
+            // openlands patch (bevyengine/bevy#25978)
             if !draw
                 .flags()
                 .contains(RenderMeshInstanceFlags::SHADOW_CASTER)
@@ -3982,9 +3982,9 @@ pub fn queue_shadows(
                 Some(material.binding.group.0)
             };
 
-            // superfargoth patch (bevyengine/bevy#25978)
+            // openlands patch (bevyengine/bevy#25978)
             let Some(mesh_slabs) = mesh_allocator.mesh_slabs(&mesh_asset_id) else {
-                // superfargoth patch (own, SH-44: truthful shadow completeness): not allocated
+                // openlands patch (own, SH-44: truthful shadow completeness): not allocated
                 // yet: pending (retried next frame, and the face's draw is incomplete).
                 view_pending_shadow_queues
                     .current_frame
@@ -4002,7 +4002,7 @@ pub fn queue_shadows(
             shadow_phase.add(
                 batch_set_key,
                 ShadowBinKey {
-                    // superfargoth patch (bevyengine/bevy#25978)
+                    // openlands patch (bevyengine/bevy#25978)
                     asset_id: mesh_asset_id.into(),
                 },
                 (*render_entity, *main_entity),
@@ -4156,7 +4156,7 @@ pub fn shared_shadow_pass<const IS_LATE: bool>(
     );
 }
 
-// superfargoth patch (own, CW-13a: batched point shadow pass)
+// openlands patch (own, CW-13a: batched point shadow pass)
 /// Whether active point and spot shadow views are batched into one single command encoder
 /// ([`record_batched_point_shadows`]) instead of running one `Core3dShadows` schedule and 5
 /// separate command encoders per drawn face. Off by default until A/B confirms the win.
@@ -4175,13 +4175,13 @@ pub fn shared_shadow_pass<const IS_LATE: bool>(
 #[extract_app(RenderApp)]
 pub struct PointShadowBatchedPass(pub bool);
 
-// superfargoth patch (own, CW-13a: batched point shadow pass)
+// openlands patch (own, CW-13a: batched point shadow pass)
 /// Render-world marker on point/spot shadow views routed through [`record_batched_point_shadows`]
 /// instead of `RootNonCameraView(Core3dShadows)`.
 #[derive(Component, Clone, Copy, Debug, Default)]
 pub struct BatchedShadowView;
 
-// superfargoth patch (own, CW-13a: batched point shadow pass)
+// openlands patch (own, CW-13a: batched point shadow pass)
 /// Swaps a point/spot shadow view entity between [`RootNonCameraView`] (`Core3dShadows`) and
 /// [`BatchedShadowView`] only when its current marker disagrees with `use_batched`.
 pub fn sync_batched_shadow_view_marker(
@@ -4210,7 +4210,7 @@ pub fn sync_batched_shadow_view_marker(
     }
 }
 
-// superfargoth patch (own, CW-13a: batched point shadow pass)
+// openlands patch (own, CW-13a: batched point shadow pass)
 #[derive(SystemParam)]
 pub struct BatchedPointShadowParams<'w, 's> {
     world: &'w World,
@@ -4252,7 +4252,7 @@ pub struct BatchedPointShadowParams<'w, 's> {
     build_indirect_parameters_metadata: Option<Res<'w, BuildIndirectParametersMetadata>>,
 }
 
-// superfargoth patch (own, CW-13a: batched point shadow pass)
+// openlands patch (own, CW-13a: batched point shadow pass)
 /// Records GPU preprocessing and shadow passes for all active [`BatchedShadowView`] point/spot
 /// shadow views inside a single [`RenderContext`] command encoder.
 ///
@@ -4366,7 +4366,7 @@ pub fn record_batched_point_shadows(params: BatchedPointShadowParams, mut ctx: R
     time_span.end(ctx.command_encoder());
 }
 
-// superfargoth patch (own, F1): one command encoder per sun cascade.
+// openlands patch (own, F1): one command encoder per sun cascade.
 /// Whether the directional-light shadow views of a camera (the sun's cascades) record into one
 /// command encoder each. wgpu-core defers the real encode to `CommandEncoder::finish`, and Bevy
 /// finishes each system's encoder as its own parallel task (`PendingCommandBuffers::finish`), so
@@ -4381,20 +4381,20 @@ pub fn record_batched_point_shadows(params: BatchedPointShadowParams, mut ctx: R
 #[extract_app(RenderApp)]
 pub struct ShadowCascadeEncoders(pub bool);
 
-// superfargoth patch (own, F1)
+// openlands patch (own, F1)
 impl Default for ShadowCascadeEncoders {
     fn default() -> Self {
         Self(true)
     }
 }
 
-// superfargoth patch (own, F1)
+// openlands patch (own, F1)
 /// How many per-view shadow pass systems (and so encoders) a camera's directional shadow views
 /// spread over: [`per_view_shadow_pass`] and `per_view_shadow_pass_cascade{1,2,3}`, one per
 /// cascade of `MAX_CASCADES_PER_LIGHT` (4).
 pub const PER_VIEW_SHADOW_ENCODERS: usize = 4;
 
-// superfargoth patch (own, F1): the diagnostics span (and encoder gauge) name of each system.
+// openlands patch (own, F1): the diagnostics span (and encoder gauge) name of each system.
 const PER_VIEW_SHADOW_PASS_NAMES: [&str; PER_VIEW_SHADOW_ENCODERS] = [
     "per_view_shadow_pass",
     "per_view_shadow_pass_cascade1",
@@ -4402,7 +4402,7 @@ const PER_VIEW_SHADOW_PASS_NAMES: [&str; PER_VIEW_SHADOW_ENCODERS] = [
     "per_view_shadow_pass_cascade3",
 ];
 
-// superfargoth patch (own, F1)
+// openlands patch (own, F1)
 /// The per-view shadow pass system (`0` = [`per_view_shadow_pass`], `n` =
 /// `per_view_shadow_pass_cascade{n}`) that records entry `index` of a camera's
 /// [`ViewLightEntities::lights`] (directional lights' cascades, in order). Split, cascade `i` of
@@ -4416,7 +4416,7 @@ pub fn per_view_shadow_encoder_slot(index: usize, split: bool) -> usize {
     }
 }
 
-// superfargoth patch (own, F1): the stock system's parameters, shared by the four systems.
+// openlands patch (own, F1): the stock system's parameters, shared by the four systems.
 #[derive(SystemParam)]
 pub struct PerViewShadowPassParams<'w, 's> {
     world: &'w World,
@@ -4446,7 +4446,7 @@ pub struct PerViewShadowPassParams<'w, 's> {
 ///
 /// At present, these consist of the directional light shadows.
 ///
-/// superfargoth patch (own, F1): with [`ShadowCascadeEncoders`] on, this records the cascades
+/// openlands patch (own, F1): with [`ShadowCascadeEncoders`] on, this records the cascades
 /// [`per_view_shadow_encoder_slot`] gives system 0, and `per_view_shadow_pass_cascade{1,2,3}`
 /// (each its own encoder) the others.
 pub fn per_view_shadow_pass<const IS_LATE: bool>(
@@ -4456,7 +4456,7 @@ pub fn per_view_shadow_pass<const IS_LATE: bool>(
     record_per_view_shadow_pass::<IS_LATE>(0, params, ctx);
 }
 
-// superfargoth patch (own, F1)
+// openlands patch (own, F1)
 /// The second cascade's encoder ([`per_view_shadow_pass`]).
 pub fn per_view_shadow_pass_cascade1<const IS_LATE: bool>(
     params: PerViewShadowPassParams,
@@ -4465,7 +4465,7 @@ pub fn per_view_shadow_pass_cascade1<const IS_LATE: bool>(
     record_per_view_shadow_pass::<IS_LATE>(1, params, ctx);
 }
 
-// superfargoth patch (own, F1)
+// openlands patch (own, F1)
 /// The third cascade's encoder ([`per_view_shadow_pass`]).
 pub fn per_view_shadow_pass_cascade2<const IS_LATE: bool>(
     params: PerViewShadowPassParams,
@@ -4474,7 +4474,7 @@ pub fn per_view_shadow_pass_cascade2<const IS_LATE: bool>(
     record_per_view_shadow_pass::<IS_LATE>(2, params, ctx);
 }
 
-// superfargoth patch (own, F1)
+// openlands patch (own, F1)
 /// The fourth cascade's encoder ([`per_view_shadow_pass`]).
 pub fn per_view_shadow_pass_cascade3<const IS_LATE: bool>(
     params: PerViewShadowPassParams,
@@ -4483,7 +4483,7 @@ pub fn per_view_shadow_pass_cascade3<const IS_LATE: bool>(
     record_per_view_shadow_pass::<IS_LATE>(3, params, ctx);
 }
 
-// superfargoth patch (own, F1): the stock body, over the cascades of one slot.
+// openlands patch (own, F1): the stock body, over the cascades of one slot.
 fn record_per_view_shadow_pass<const IS_LATE: bool>(
     slot: usize,
     params: PerViewShadowPassParams,
@@ -4640,7 +4640,7 @@ fn point_or_spot_light_to_clusterable(point_light: &ExtractedPointLight) -> Clus
 /// Returns the [`RenderShadowMapVisibleEntities`] table corresponding to the
 /// given [`LightEntity`].
 ///
-/// superfargoth patch (own, CW-4: lamp shadow cache): `Option` (was a panic for every light
+/// openlands patch (own, CW-4: lamp shadow cache): `Option` (was a panic for every light
 /// type). A point light face without a list is skipped this frame with a warning (guard only:
 /// `extract_lights` keeps the lists covering every face view, `point_shadow_lists_cover`).
 fn get_shadow_map_visible_entities<'w, 's: 'w>(
@@ -4673,7 +4673,7 @@ fn get_shadow_map_visible_entities<'w, 's: 'w>(
                 auxiliary_entity: None,
                 subview_index: *face_index as u32,
             };
-            // superfargoth patch (own, CW-4: lamp shadow cache): skip the face, warn once (was
+            // openlands patch (own, CW-4: lamp shadow cache): skip the face, warn once (was
             // `expect("Failed to get point light visible entit{ies, y for face}")`).
             let list = shadow_map_visible_entities_query
                 .get(*light_entity)

@@ -2,15 +2,15 @@
 
 use mw_ai::schedules::{ScheduleIndex, register_schedule_kinds, town_of};
 use mw_walkers_bevy::doing::ActorFacts;
-use sf_ai::place::{Area, Crowd, GroupSwitches, Here, No, OfferWorld, Want, survey};
-use sf_ai::{ActorKey, WindowAct};
-use sf_interaction_bevy::sf_interaction::data::{Vocabulary, register_kinds};
-use sf_interaction_bevy::sf_interaction::life::{FactKey, FactValue, Find, LifeTable};
-use sf_interaction_bevy::{ObjectUseChanged, ObjectUseData, rebuild_object_use_data};
-use sf_records::{RecordFormat, SourceId, apply_record_file};
-use sf_sky_bevy::GameInstant;
-use sf_vfs::Vfs;
-use sf_world::Location;
+use ol_ai::place::{Area, Crowd, GroupSwitches, Here, No, OfferWorld, Want, survey};
+use ol_ai::{ActorKey, WindowAct};
+use ol_interaction_bevy::ol_interaction::data::{Vocabulary, register_kinds};
+use ol_interaction_bevy::ol_interaction::life::{FactKey, FactValue, Find, LifeTable};
+use ol_interaction_bevy::{ObjectUseChanged, ObjectUseData, rebuild_object_use_data};
+use ol_records::{RecordFormat, SourceId, apply_record_file};
+use ol_sky_bevy::GameInstant;
+use ol_vfs::Vfs;
+use ol_world::Location;
 use tes3::esp::{Cell, Npc};
 
 use super::*;
@@ -44,7 +44,7 @@ impl OfferWorld for Bare<'_> {
 }
 
 /// The chance that a choice of a Balmora NPC outdoors is each activity, through its `Do` windows, hour by hour (the most
-/// `life.about` can be: no furniture and no things count), with the weights as [`sf_ai::place::choose`] has them and, as
+/// `life.about` can be: no furniture and no things count), with the weights as [`ol_ai::place::choose`] has them and, as
 /// before 2026-12-08, added up over the overlapping areas.
 #[test]
 #[ignore = "measurement: what Balmora's street offers, real install"]
@@ -86,7 +86,7 @@ fn balmora_street_shares() {
         }
     }
     eprintln!("{} landmarks in Balmora; the areas with one: {with:?}", marks.len());
-    let cal = sf_calendar::CalendarView::new(&sf_calendar::Calendar::default()).unwrap();
+    let cal = ol_calendar::CalendarView::new(&ol_calendar::Calendar::default()).unwrap();
     let index = ScheduleIndex::build(&db, &cal);
     let here = Here { kinds: &places.kinds, areas: &places.areas, switches: &GroupSwitches::default(), cal: &cal };
     let mut shares: BTreeMap<(String, RecordId), [f64; 2]> = BTreeMap::new();

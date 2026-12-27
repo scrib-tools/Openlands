@@ -1,4 +1,4 @@
-//! A level's `player_known` (superfargoth test-levels.md): spells and powers the player knows there, the first one readied.
+//! A level's `player_known` (openlands test-levels.md): spells and powers the player knows there, the first one readied.
 //!
 //! - **Once**, when the player's book is there ([`teach`]): each is learned as in play (`EffectOp::Learn`), then the first
 //!   that is a source of the records is selected. An id the records lack is warned and left out.
@@ -8,13 +8,13 @@
 
 use bevy::prelude::*;
 use mw_game_core::player::HOST_KEY;
-use sf_effects_bevy::sf_effects::EffectOp;
-use sf_effects_bevy::{EffectCommand, EffectIndex, SourceTableRes};
-use sf_level::Level;
-use sf_records::RecordId;
-use sf_scenekit_bevy::KitAppExt;
-use sf_stats_bevy::sf_stats::{CauseKind, Role, StatOp, StatOwner};
-use sf_stats_bevy::{StatCommand, StatTableRes, Stats};
+use ol_effects_bevy::ol_effects::EffectOp;
+use ol_effects_bevy::{EffectCommand, EffectIndex, SourceTableRes};
+use ol_level::Level;
+use ol_records::RecordId;
+use ol_scenekit_bevy::KitAppExt;
+use ol_stats_bevy::ol_stats::{CauseKind, Role, StatOp, StatOwner};
+use ol_stats_bevy::{StatCommand, StatTableRes, Stats};
 
 /// The level's `player_known`, until the player has learned them.
 #[derive(Resource, Clone, Debug)]

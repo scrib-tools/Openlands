@@ -3,7 +3,7 @@
 //! grid at the origin; load 16 m, unload 24 m.
 
 use glam::{DVec3, Vec2, Vec3};
-use sf_coords::{WorldPos, WorldTransform};
+use ol_coords::{WorldPos, WorldTransform};
 
 use super::ws;
 use crate::*;

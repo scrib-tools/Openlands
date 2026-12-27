@@ -1,7 +1,7 @@
-# Magic: an open effect layer, spells as sentences of words (`sf_effects`)
+# Magic: an open effect layer, spells as sentences of words (`ol_effects`)
 
-Status 2026-12-23: M1 steps 1 to 3 built (tags, `needs`, records, words, `compile`; `sf_effects`); steps 4 to 8 open. Extends [effects.md](effects.md) (definitions, active instances, saves: unchanged unless said here);
-flight and areas: [combat-delivery.md](combat-delivery.md). There is **one** effect system, `sf_effects`. Research:
+Status 2026-12-23: M1 steps 1 to 3 built (tags, `needs`, records, words, `compile`; `ol_effects`); steps 4 to 8 open. Extends [effects.md](effects.md) (definitions, active instances, saves: unchanged unless said here);
+flight and areas: [combat-delivery.md](combat-delivery.md). There is **one** effect system, `ol_effects`. Research:
 [design survey](../research/magic-design-survey-2026-12-20.md), [architecture](../research/magic-moddable-architecture-2026-12-20.md).
 "(agents)" below means: decided by the agents, owner to confirm.
 
@@ -25,29 +25,29 @@ Pages: `docs/reviews/magic-brainstorm-2026-12-20.html` (answered), `docs/reviews
 
 ## Reuse check
 
-**The engine, read in the code** (paths under `superfargoth/crates/`):
+**The engine, read in the code** (paths under `openlands/crates/`):
 
 | What | Where | Use |
 |---|---|---|
-| Definitions, active instances, stacking, seeded rolls, events | `sf_effects/src/{def,active,step,op}.rs` | kept; the target of every sentence |
-| `Tag` (folded string) | `sf_effects/src/def.rs:64` | becomes the tag of everything; today only a cure group and a request kind |
-| `Archetype::Request`, `EffectRequest` | `def.rs:197`, `op.rs` | kept: where a verb that is no stat change leaves `sf_effects`. One kind is mapped today (soul trap) |
+| Definitions, active instances, stacking, seeded rolls, events | `ol_effects/src/{def,active,step,op}.rs` | kept; the target of every sentence |
+| `Tag` (folded string) | `ol_effects/src/def.rs:64` | becomes the tag of everything; today only a cure group and a request kind |
+| `Archetype::Request`, `EffectRequest` | `def.rs:197`, `op.rs` | kept: where a verb that is no stat change leaves `ol_effects`. One kind is mapped today (soul trap) |
 | `SourceDef`, `SourceTable`, `SpellBook` | `book.rs` | a sentence compiles **into** a `SourceDef`; the book holds it by id |
 | `worn_ops`, `EffectOp::UseItem` | `worn.rs`, `op.rs` | kept: "while worn" and "used" |
-| **Condition language** `sf_rpg::rules::Condition` over facts | `sf_rpg/src/rules/condition.rs:14` | reused as it is. Its module calls itself "the one condition language of every `when`"; `sf_interaction/src/life` and `sf_ai/src/place.rs` add their own fact namespaces through `FactResolver`, and so do we |
-| Projectiles, bursts | `sf_combat/src/{projectile,area}.rs` | the travel shapes stand on them |
-| Cast moves (`cast: (release: s)`), `CastCue`, `DrawDef` (held button) | `sf_combat/src/sheet.rs`, `sf_combat_bevy/src/lib.rs:311` | the body of a cast |
-| Records: `define`, `copy`, `patch`, `delete`, errors with line and column | `sf_records/src/file.rs` | the file format, nothing new |
+| **Condition language** `ol_rpg::rules::Condition` over facts | `ol_rpg/src/rules/condition.rs:14` | reused as it is. Its module calls itself "the one condition language of every `when`"; `ol_interaction/src/life` and `ol_ai/src/place.rs` add their own fact namespaces through `FactResolver`, and so do we |
+| Projectiles, bursts | `ol_combat/src/{projectile,area}.rs` | the travel shapes stand on them |
+| Cast moves (`cast: (release: s)`), `CastCue`, `DrawDef` (held button) | `ol_combat/src/sheet.rs`, `ol_combat_bevy/src/lib.rs:311` | the body of a cast |
+| Records: `define`, `copy`, `patch`, `delete`, errors with line and column | `ol_records/src/file.rs` | the file format, nothing new |
 
-`sf_ui`'s and `sf_ai`'s own `Condition`/`Predicate` (settings rows, planner bits) are other things and stay out. `sf_effects` gains the dependency
-`sf_rpg` (Bevy-free; it does not depend on `sf_effects`, so no ring).
+`ol_ui`'s and `ol_ai`'s own `Condition`/`Predicate` (settings rows, planner bits) are other things and stay out. `ol_effects` gains the dependency
+`ol_rpg` (Bevy-free; it does not depend on `ol_effects`, so no ring).
 
 **Bevy** has no ability system. **Crates and projects** (manifests and sources opened 2026-12-23):
 
 | Project | Version, Bevy, licence | Verdict |
 |---|---|---|
 | [bevy-magic](https://crates.io/crates/bevy-magic) | 0.18.0 (2026-03-21), Bevy 0.18, MIT | A spell is a RON file with a list of runes, the closest in idea. A rune is a Rust trait object (`Vec<Box<dyn Rune>>`), so a new word is code; no records or patches; two Bevy versions behind. Not used |
-| [bevy_diesel](https://github.com/DEMIURGE-studio/bevy_diesel) | 0.3.0, Bevy 0.20.1, MIT OR Apache-2.0 | Abilities written in Rust; brings `bevy_gauge` and `bevy_gearbox`, which double `sf_stats` and `sf_effects`. An idea source for targeting |
+| [bevy_diesel](https://github.com/DEMIURGE-studio/bevy_diesel) | 0.3.0, Bevy 0.20.1, MIT OR Apache-2.0 | Abilities written in Rust; brings `bevy_gauge` and `bevy_gearbox`, which double `ol_stats` and `ol_effects`. An idea source for targeting |
 | [bevy_gameplay_ability_system](https://github.com/SuitedRioter/bevy_gameplay_ability_system) | 0.1.0, Bevy 0.18.1 | Same overlap, old Bevy |
 | [bevy_gameplay_tag](https://crates.io/crates/bevy_gameplay_tag) | 0.3.0 | Hierarchical tags. Ours is one existing type plus a prefix test, needed in a Bevy-free crate. Not used |
 | [leafwing_abilities](https://crates.io/crates/leafwing_abilities) | 0.13.0 | Cooldowns and charges on the input side; no effect model |
@@ -132,7 +132,7 @@ depth), so rule 1 counts it. A trigger that did not fire (chance, conditions, a 
 |---|---|---|
 | `OnSelf`, `Touch` | the caster; whoever stands in front | `Range` (`op.rs`) |
 | `Bolt(projectile)` | the body it hits, and by an entry's area whoever is near | an `sf.combat.projectile` record |
-| `Around(radius_m)` | everybody round the caster's middle | `sf_combat::field` |
+| `Around(radius_m)` | everybody round the caster's middle | `ol_combat::field` |
 | `Cone(angle_deg, length_m)` | everybody in front, as far as it goes | the same |
 | `Beam(length_m, radius_m)` | everybody along a line, up to the first wall | the same |
 | `AtPoint(range_m, radius_m)` | everybody round the point aimed at: the first body or wall, else the ground under the end of the range | the same |
@@ -152,14 +152,14 @@ depth), so rule 1 counts it. A trigger that did not fire (chance, conditions, a 
 | Ars Nouveau, [`EffectBurst.java`](https://github.com/baileyholl/Ars-Nouveau/blob/main/src/main/java/com/hollingsworth/arsnouveau/common/spell/effect/EffectBurst.java) | What follows happens in a sphere around the target; the augment "AOE" adds to its radius | **Match**: a word adds metres to the shape. **Differ**: no sphere through walls |
 | OpenMW, [`spellcasting.cpp`](https://github.com/OpenMW/openmw/blob/master/apps/openmw/mwmechanics/spellcasting.cpp) `explodeSpell` | Every effect of a spell has its own area; the caster is spared | **Match**: per entry. The caster: see above |
 
-**Reuse check:** `sf_combat::area` has the reach, the wall test and the cap, `projectile::entry` the first body on a line, `sf_combat_bevy::projectile` the bodies and the probe of the tick. No new crate.
+**Reuse check:** `ol_combat::area` has the reach, the wall test and the cap, `projectile::entry` the first body on a line, `ol_combat_bevy::projectile` the bodies and the probe of the tick. No new crate.
 
 **Owner:** the sheet's answer of 2026-12-23 ("a spell is a sentence of words: how it travels, what it does, modifiers") and the lane's goal of 2026-12-25 ("touch, bolt, area, ward: one flight
 system, hit and splash"). Which shapes, and their numbers: decided by the agents, owner to confirm in the scene `level-spell-shapes`.
 
 ### Record formats
 
-Kinds registered by `sf_effects::register_kinds`; ids are record ids; every struct is `deny_unknown_fields` with defaults, so a file says only what differs.
+Kinds registered by `ol_effects::register_kinds`; ids are record ids; every struct is `deny_unknown_fields` with defaults, so a file says only what differs.
 
 **`sf.effects.effect`** = `EffectDef` in file form: `does: Archetype` (required), `tags`, `grants`, `needs`, `flags`, `arg`, `base_cost`, `resisted_by`, `weakened_by`,
 `stack`, `title` (`EffectFlags` gets `#[serde(default)]`, so a file names only the flags it sets). The archetypes stay as they are plus **`Mark`**: does nothing itself, carries tags and triggers while it runs.
@@ -292,15 +292,15 @@ pub enum Breaks { Hit, Stagger, Never }
 
 ## The owner's examples
 
-Checked in the code 2026-12-23. General verbs are `Archetype::Request` kinds with a handler outside `sf_effects`; each is generic and gets a test under a made-up name.
+Checked in the code 2026-12-23. General verbs are `Archetype::Request` kinds with a handler outside `ol_effects`; each is generic and gets a test under a made-up name.
 
 | Spell | Verbs | Exists | Missing |
 |---|---|---|---|
 | Turn someone into a goat | `body.wear` (argument: a creature record) for a duration | effect lifetime, start and end requests, record arguments | wearing another record's body, moves and AI and coming back: nothing found; belongs to characters |
-| A tornado | `thing.spawn` (a record with lifetime and path) + `field.force` (lift, swirl in a volume) | impulses and velocities on bodies (`sf_physics/src/world.rs`), launching a mover (`sf_controller/src/mover.rs`), particles by record | things with a lifetime, force volumes, the same push on characters |
-| Gravity turned over | `field.gravity` in a volume | gravity is a number per mover (`mover.rs:90`) | bodies have one gravity for the world (`sf_physics/src/body.rs:197`), it only points down for movers, no volumes |
-| Blink | `body.move` (to the aimed point) with `AtPoint` | `ActionCharacter::teleport` (`sf_action_bevy/src/lib.rs:304`) | aim point in the cast command, valid-ground rule, marker while held |
-| Reading thoughts | an effect that grants `sense.thoughts`; a HUD view that shows for tag carriers | tags after slice 1; what a character is doing as data (`sf_ai/src/doing.rs:59`) | the HUD view and its texts |
+| A tornado | `thing.spawn` (a record with lifetime and path) + `field.force` (lift, swirl in a volume) | impulses and velocities on bodies (`ol_physics/src/world.rs`), launching a mover (`ol_controller/src/mover.rs`), particles by record | things with a lifetime, force volumes, the same push on characters |
+| Gravity turned over | `field.gravity` in a volume | gravity is a number per mover (`mover.rs:90`) | bodies have one gravity for the world (`ol_physics/src/body.rs:197`), it only points down for movers, no volumes |
+| Blink | `body.move` (to the aimed point) with `AtPoint` | `ActionCharacter::teleport` (`ol_action_bevy/src/lib.rs:304`) | aim point in the cast command, valid-ground rule, marker while held |
+| Reading thoughts | an effect that grants `sense.thoughts`; a HUD view that shows for tag carriers | tags after slice 1; what a character is doing as data (`ol_ai/src/doing.rs:59`) | the HUD view and its texts |
 
 So: blink and reading thoughts are near; force and gravity volumes are one verb family for physics; the goat is a character feature. None starts before the owner picks it.
 
@@ -316,7 +316,7 @@ holders with a step that sets it empty. `Archetype`, `SourceClass` and `EndReaso
 
 ## Tunables
 
-Declared in `sf_effects`, registered by `SfEffectsPlugin`, listed in the game's catalog. Source of all: `Guess`.
+Declared in `ol_effects`, registered by `OlEffectsPlugin`, listed in the game's catalog. Source of all: `Guess`.
 
 | Id | Default (range) | Unit |
 |---|---|---|
@@ -328,17 +328,17 @@ Declared in `sf_effects`, registered by `SfEffectsPlugin`, listed in the game's 
 | `magic.trigger.max_depth` | 3 (0 to 8) | releases |
 | `magic.trigger.max_per_tick` | 64 (1 to 1024) | releases |
 
-`magic.words.enabled` is bound to `WordsEnabled` (`sf_effects_bevy`); the game half reads it. Times, costs and strengths of a word or spell are content.
+`magic.words.enabled` is bound to `WordsEnabled` (`ol_effects_bevy`); the game half reads it. Times, costs and strengths of a word or spell are content.
 
 ## Build plan
 
 | Slice | What | Who |
 |---|---|---|
 | **M1** | Tags, triggers, words, casting as data, four spells in a level (below) | items |
-| **M2** | Row 5: an item's meters; its triggers are M1's; the three made-up items in `sf_sample` (which has no `sf_effects` today, only its own item code) | items |
+| **M2** | Row 5: an item's meters; its triggers are M1's; the three made-up items in `ol_sample` (which has no `ol_effects` today, only its own item code) | items |
 | **M3** | The body follows the spell's clock: the cast move scaled, a looping held pose from the existing clips, what a broken cast looks like. **Then `claude/lane-combat`: enemies that cast**, i.e. AI presses `CastCommand` for spells of its creature's record, by range, cost and `Casting` | items, combat |
 | **M4** | Shapes `Around`, `Cone`, `Beam`, `AtPoint` (built, "Travel shapes"); `spares` is open | magic |
-| **M5** | Knowing words, trainers' and found words, made spells saved, `compile`'s readout. **Then `claude/lane-screens`: the window where words are put together**: known words by kind, the sentence, the readout with cost and errors. It calls `compile` and `Learn` and owns no rule. Its spellmaking screen (`sf_ui_screens::compose_screen`, a session, model and refusals) can carry it with another model; the crate `mw_crafting::spellmaking` stays the classic rules | items, screens |
+| **M5** | Knowing words, trainers' and found words, made spells saved, `compile`'s readout. **Then `claude/lane-screens`: the window where words are put together**: known words by kind, the sentence, the readout with cost and errors. It calls `compile` and `Learn` and owns no rule. Its spellmaking screen (`ol_ui_screens::compose_screen`, a session, model and refusals) can carry it with another model; the crate `mw_crafting::spellmaking` stays the classic rules | items, screens |
 | **M6** | The first content pack's magic as one data set: its adapter makes the same `SourceDef`s from its records, its spellmaking is numbers on words (a word spoken with its own magnitude, duration, area). **All its existing tests pass unchanged** | items |
 | **world** | World state on things, patches and bodies: "The world reacts" below. Built, awaiting the owner (scene `level-world-reacts`) | items |
 | **later** | Verbs of "The owner's examples"; charge casting | owner picks |
@@ -347,7 +347,7 @@ Declared in `sf_effects`, registered by `SfEffectsPlugin`, listed in the game's 
 
 **No new crate.** Order of work; each step compiles and has its test.
 
-1. `sf_effects/Cargo.toml`: add `sf_rpg`, `sf_tunables`. `src/tags.rs`: `Tag::covers(&self, other: &Tag) -> bool` (prefix up to a dot), `trait Tagged`, `ActiveSet::has_tag(&self, &EffectTable, &Tag)`.
+1. `ol_effects/Cargo.toml`: add `ol_rpg`, `ol_tunables`. `src/tags.rs`: `Tag::covers(&self, other: &Tag) -> bool` (prefix up to a dot), `trait Tagged`, `ActiveSet::has_tag(&self, &EffectTable, &Tag)`.
    `def.rs`: `EffectDef` gains `tags`, `grants: SmallVec<[Tag; 2]>`, `needs: Vec<String>`; `Archetype::Mark` (`stat_target` = `None`, no ops, like `Request` without a request). Fill the new fields
    where `EffectDef` is built by hand (`mw_effects`: empty).
 2. `src/facts.rs`: `MagicNamespaces: FactResolver` (`caster`, `target`, `self`) and a reader over two `SheetRead`s and two `&dyn Tagged`. `needs` is parsed once into `EffectTable` (private, by index); a landing whose
@@ -358,14 +358,14 @@ Declared in `sf_effects`, registered by `SfEffectsPlugin`, listed in the game's 
    are in saves whose format names no fields: no field was added to an older op. M1 runs `Lands`, `Struck`, `Strikes`, `Every`; the other `When`s parse and give the issue "not built yet".
 5. **Built.** `src/casting.rs`: `CastClock`, `CastInput { Press | LetGo | Harmed { staggered, guarded } | Gone }`, `run_cast(&mut Option<CastClock>, input, &CastEnv) -> CastSteps`,
    `CastStep { Started | Release { pulse } | Done | Broke(BrokenBy) | Refused(reason) }`; after `Started` exactly one of the last three ends it. A source without `casting` is refused.
-6. **Built.** `sf_effects_bevy/src/magic.rs`: in `CastCommand { caster, input, target }` and `TriggerFactMessage`, out `CastStepMessage`; components `Casts { clock, contact }` and `TriggerClocks`, required by `Effects`.
+6. **Built.** `ol_effects_bevy/src/magic.rs`: in `CastCommand { caster, input, target }` and `TriggerFactMessage`, out `CastStepMessage`; components `Casts { clock, contact }` and `TriggerClocks`, required by `Effects`.
    In `EffectSystems::Commands`: `run_casts` **before** `run_commands` (a release becomes `EffectOp::Pulse` in the same tick; above 0 it skips the cooldown check), after it
    `end_failed_holds` and `run_triggers`. The tunables. A touch strikes `Casts::contact`, which the press that starts the cast sets and the host may keep current. The dead start nothing.
-7. **Built** (`cast/words.rs`, `effects.rs` `read_words`: again when the records or the limits change). Game: `mw_mods` registers the kinds (`base_record_db` and `register_kinds`, beside `sf_effects::page`); `mw_rpg_bevy/src/effects.rs` appends `MagicTables` to the table and sources it builds (an id already taken by the
+7. **Built** (`cast/words.rs`, `effects.rs` `read_words`: again when the records or the limits change). Game: `mw_mods` registers the kinds (`base_record_db` and `register_kinds`, beside `ol_effects::page`); `mw_rpg_bevy/src/effects.rs` appends `MagicTables` to the table and sources it builds (an id already taken by the
    game: issue, the game's stays) and logs the issues. `cast/bolts.rs` flies `SourceDef::travel` when set. `cast/readied.rs`: for a source that has words, `CastCue::Start` sends `Press`, the button's release `LetGo`, `Cancelled` sends
    `Harmed { staggered: true }`, and the `Release` cue does nothing; other sources go the old way. `HitLanded` on a character sends `Harmed` and the facts `Struck` and `Strikes`. With `magic.words.enabled` off such a source is not offered or cast.
-8. **Built**, awaiting the owner. The attacker is a sparring partner. Level `bevyrrowind/base/levels/spell-words.ron` + `.kit.ron` (switch `magic.words.enabled`), scene `level-spell-words`: `spell-range`'s floor, one target 10 m ahead, one attacker 3 m to the side who strikes the player (for the
-   ward and to break casts), `player_known` the four spells. Content in `bevyrrowind/base/records/magic_words.ron`, stat keys of that game's table:
+8. **Built**, awaiting the owner. The attacker is a sparring partner. Level `scrib/base/levels/spell-words.ron` + `.kit.ron` (switch `magic.words.enabled`), scene `level-spell-words`: `spell-range`'s floor, one target 10 m ahead, one attacker 3 m to the side who strikes the player (for the
+   ward and to break casts), `player_known` the four spells. Content in `scrib/base/records/magic_words.ron`, stat keys of that game's table:
 
 ```ron
 [
@@ -415,7 +415,7 @@ The owner's look: is each way of casting clear, does the ward answer, is a broke
 | Morrowind, in OpenMW ([`spellcreationdialog.cpp`](https://github.com/OpenMW/openmw/blob/master/apps/openmw/mwgui/spellcreationdialog.cpp)) | Effects, a name, a price in gold; Buy tells one refusal at a time (no effect, no name, no cost, too little gold) | **Match**: name, one reason at a time. Its numbers per effect stay in the classic window |
 | Spell Engine ([`Spell.java`](https://github.com/ZsoltMolnarrr/SpellEngine/blob/1.21.1/common/src/main/java/net/spell_engine/api/spell/Spell.java)) | The way of casting is part of the spell's data | **Match**: and here the player picks it, as a word |
 
-**Reuse check:** `compile` judges, `sf_ui_screens::compose_screen` shows, the save's created records keep the sentence. Ars Nouveau's Java is read for the design only. No new crate.
+**Reuse check:** `compile` judges, `ol_ui_screens::compose_screen` shows, the save's created records keep the sentence. Ars Nouveau's Java is read for the design only. No new crate.
 
 **Owner:** 2026-12-23, "Casting is instant, a wind-up, or held until the caster is hit, depending on the spell"; the lane's goal, 2026-12-25: "A player builds a spell from words (what, how it
 travels, on whom, how strong), chooses how it is cast". The page `docs/reviews/sheet-spell-words-2026-12-25.html` is answered (2026-12-25): "A (one window); anywhere outside a fight; free to make".
@@ -423,13 +423,13 @@ travels, on whom, how strong), chooses how it is cast". The page `docs/reviews/s
 - **`Word::Casts { casting, what }`** is the way of casting as a word: directly behind the first word, once in a spell, never in a released sentence. Its changes and price count for every part, so a
   spell that is gathered can hit harder. One more way = a record. A spell with its own `casting` has no such word: both together are an error.
 - **`SentenceError`** says what is wrong with a sentence as data: the log prints it, a window gives its own text. `is_unfinished`: more words can still cure it.
-- **`SpellDraft`** (`sf_effects/src/draft.rs`, no Bevy) is the sentence under construction: `add`, `remove`, `offer` (each known word with the reason it does not fit now), `prices` (what
+- **`SpellDraft`** (`ol_effects/src/draft.rs`, no Bevy) is the sentence under construction: `add`, `remove`, `offer` (each known word with the reason it does not fit now), `prices` (what
   each word added to the cost), `spell` (the record to keep). It never keeps a sentence that no further word can cure. Added words that travel or say the way of casting take the place of the one there.
 
 **The window (as built, 2026-12-25; the first row of the magic window opens it while `magic.words.enabled` is on, and the panel of `level-spell-words`):**
 
-- `sf_ui_screens::compose_screen`: options stand under headings (`group`), one that does not go in now (`refused`) is quiet, stays in reach and says why in the note.
-- The host (`bevyrrowind`, `mw_rpg_bevy/src/cast/make.rs`): words by kind, a line per word with what it added to the cost, the way of casting and every effect at the right. Each `SentenceError` has a player's text.
+- `ol_ui_screens::compose_screen`: options stand under headings (`group`), one that does not go in now (`refused`) is quiet, stays in reach and says why in the note.
+- The host (`scrib`, `mw_rpg_bevy/src/cast/make.rs`): words by kind, a line per word with what it added to the cost, the way of casting and every effect at the right. Each `SentenceError` has a player's text.
 - A made spell is a `sf.effects.spell` record of the save, its `title` the typed name. It is compiled whenever the sources are built, so a changed word changes it; one whose words no longer fit stays in the book
   as a source without effects.
 - Not in a fight (`mw_rpg_bevy` `FightGate`, as brewing and repairing): the row is quiet and says why, and a window that is open already makes nothing. Making is free.

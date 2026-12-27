@@ -1,4 +1,4 @@
-//! CPU twin of `shaders/sf_wind.wesl`: the same operations in the same
+//! CPU twin of `shaders/ol_wind.wesl`: the same operations in the same
 //! order, so the two agree to float rounding (`tests/wgsl_twin.rs`, 1e-4).
 //!
 //! Gust field after the owner's Megalophobia `grass_wind.wgsl` (MIT OR

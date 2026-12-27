@@ -1,8 +1,8 @@
 //! Measurement: decode every `.bik` of a Morrowind install (video.md "Build plan" V1 gate: all files
 //! decode, at most ~4 ms/frame at 640x480 on the owner's laptop, release build).
 //!
-//! `cargo test -p sf_video --release --test bik_corpus -- --ignored --nocapture`
-//! Directory override: env `SF_VIDEO_BIK_DIR`.
+//! `cargo test -p ol_video --release --test bik_corpus -- --ignored --nocapture`
+//! Directory override: env `OL_VIDEO_BIK_DIR`.
 
 use std::fs::File;
 use std::io::BufReader;
@@ -10,7 +10,7 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::PathBuf;
 use std::time::Instant;
 
-use sf_video::{Frame, VideoDecoders};
+use ol_video::{Frame, VideoDecoders};
 
 const DEFAULT_DIR: &str =
     "C:/Program Files (x86)/Steam/steamapps/common/Morrowind/Data Files/Video/";
@@ -58,7 +58,7 @@ fn decode(path: &std::path::Path, decoders: &VideoDecoders) -> Result<Row, Strin
 #[test]
 #[ignore = "measurement: decode every Morrowind .bik"]
 fn decode_every_morrowind_bik() {
-    let dir = std::env::var("SF_VIDEO_BIK_DIR").map_or_else(|_| PathBuf::from(DEFAULT_DIR), PathBuf::from);
+    let dir = std::env::var("OL_VIDEO_BIK_DIR").map_or_else(|_| PathBuf::from(DEFAULT_DIR), PathBuf::from);
     let mut paths: Vec<PathBuf> = std::fs::read_dir(&dir)
         .unwrap_or_else(|e| panic!("{}: {e}", dir.display()))
         .filter_map(|e| e.ok().map(|e| e.path()))

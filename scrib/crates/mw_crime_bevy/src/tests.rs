@@ -4,15 +4,15 @@
 
 use bevy_app::{App, FixedUpdate};
 use bevy_time::{Fixed, Time};
-use sf_crime::{ObjectLaw, OffenceAttempt, Ownership, CONFISCATE_LABEL, REFUSE_LABEL};
-use sf_crime_bevy::OffenceAttempted;
-use sf_ids::PlayerKey;
-use sf_interaction_bevy::InteractionPlugin;
-use sf_rpg::service::Side;
-use sf_rpg::{Attrs, CharacterRpg, StackId};
-use sf_script_bevy::sf_script::ScriptRuntime;
-use sf_script_bevy::{Scripts, ScriptsPlugin};
-use sf_tunables_bevy::TunablesPlugin;
+use ol_crime::{ObjectLaw, OffenceAttempt, Ownership, CONFISCATE_LABEL, REFUSE_LABEL};
+use ol_crime_bevy::OffenceAttempted;
+use ol_ids::PlayerKey;
+use ol_interaction_bevy::InteractionPlugin;
+use ol_rpg::service::Side;
+use ol_rpg::{Attrs, CharacterRpg, StackId};
+use ol_script_bevy::ol_script::ScriptRuntime;
+use ol_script_bevy::{Scripts, ScriptsPlugin};
+use ol_tunables_bevy::TunablesPlugin;
 
 use super::*;
 
@@ -205,7 +205,7 @@ fn classic_keeps_the_ledger_after_a_sale() {
     assert_eq!(stolen(&app, "apple"), 1, "Classic: stolen forever, as OpenMW");
 }
 
-fn lock_edge(app: &mut App, command: sf_crime_bevy::CrimeCommand) {
+fn lock_edge(app: &mut App, command: ol_crime_bevy::CrimeCommand) {
     app.world_mut().write_message(command);
     app.world_mut().run_schedule(FixedUpdate);
 }
@@ -215,8 +215,8 @@ fn lock_of(app: &App, object: PlacementId) -> Option<(i32, bool)> {
 }
 
 fn tagged_locked(app: &App, object: PlacementId) -> bool {
-    let tags = app.world().resource::<sf_interaction_bevy::InteractionStateTags>();
-    tags.tags(object).contains(&TagId::of(sf_crime::TAG_LOCKED))
+    let tags = app.world().resource::<ol_interaction_bevy::InteractionStateTags>();
+    tags.tags(object).contains(&TagId::of(ol_crime::TAG_LOCKED))
 }
 
 /// LW-AI2: a scheduled lock (a shop's street door at closing) is a `CrimeCommand` edge: a level-less
@@ -224,7 +224,7 @@ fn tagged_locked(app: &App, object: PlacementId) -> bool {
 /// follows, the morning `Unlock` opens it keeping the level; a content lock keeps its own level.
 #[test]
 fn scheduled_lock_edges_lock_a_shop_door_at_the_script_default_and_open_it_at_morning() {
-    use sf_crime_bevy::CrimeCommand::{Lock, Unlock};
+    use ol_crime_bevy::CrimeCommand::{Lock, Unlock};
     const SHOP_DOOR: PlacementId = PlacementId(40);
     const VAULT: PlacementId = PlacementId(41);
     let mut app = app(Arc::new(RecordDb::default()));
@@ -239,7 +239,7 @@ fn scheduled_lock_edges_lock_a_shop_door_at_the_script_default_and_open_it_at_mo
     app.world_mut().resource_mut::<ObjectLaws>().insert_base(
         VAULT,
         ObjectLaw {
-            lock: Some(sf_crime::LockState { level: 30, locked: false, ..sf_crime::LockState::default() }),
+            lock: Some(ol_crime::LockState { level: 30, locked: false, ..ol_crime::LockState::default() }),
             ..ObjectLaw::default()
         },
     );
@@ -255,7 +255,7 @@ pub(crate) fn install_db() -> Option<RecordDb> {
         eprintln!("no Morrowind install detected; skipping");
         return None;
     };
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).unwrap().vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).unwrap().vfs;
     Some(mw_records::load(&vfs, &install.game_files()).unwrap().db)
 }
 
@@ -340,8 +340,8 @@ fn a_broken_dropped_piece_takes_its_stolen_mark_only_when_all_pieces_are_stolen(
 /// kind of the attempt (pick 1, probe 0); another player's does nothing here.
 #[test]
 fn a_successful_pick_or_probe_trains_security() {
-    use sf_crime::{AttemptKind, SkillUse};
-    use sf_stats_bevy::sf_stats::{StatIdx, StatOp, StatOwner};
+    use ol_crime::{AttemptKind, SkillUse};
+    use ol_stats_bevy::ol_stats::{StatIdx, StatOp, StatOwner};
 
     #[derive(Resource, Default)]
     struct Sent(Vec<(StatOwner, StatOp)>);
@@ -355,7 +355,7 @@ fn a_successful_pick_or_probe_trains_security() {
         .add_message::<StatCommand>()
         .init_resource::<Sent>()
         .add_systems(Update, (security_uses, collect).chain());
-    let security = sf_crime::StatId(7);
+    let security = ol_crime::StatId(7);
     for (player, attempt) in [(PlayerId::HOST, AttemptKind::Pick), (PlayerId::HOST, AttemptKind::Probe), (PlayerId::new(1).unwrap(), AttemptKind::Pick)] {
         app.world_mut().write_message(LockSkillUsed { player, skill: SkillUse { skill: security, attempt }, tick: 0 });
     }

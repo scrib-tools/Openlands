@@ -117,7 +117,7 @@ define(kind: "sf.interact.activity", id: "t.peer", value: (
   long. Of several, one is drawn by weight, never the same twice in a row; one this body has is enough for the activity to be
   playable. Over any other base it fails. `length_s`: how long a stand-in of it lasts.
 - **A base's own loop** (`parts.loop`) plays while the body stands at its spot, the `play`s in its place; its `enter` and `exit` do not.
-- **One path with the everyday gestures** (`sf_people_bevy/src/standing.rs`): the graph's full-body slot, the person's pace, the gestures'
+- **One path with the everyday gestures** (`ol_people_bevy/src/standing.rs`): the graph's full-body slot, the person's pace, the gestures'
   blend, the feet kept. A greeting ends the clip, then the body turns back. While a hand holds a light up no clip plays, the body stands.
 - **`landmark`**: the nearest lit one (today only lights are landmarks), around the actor or in the area of a `Do`. Several people have
   the same one, `interact.activity.apart_m` between them, each with a clear line to it (no hearth through a wall).
@@ -128,7 +128,7 @@ define(kind: "sf.interact.activity", id: "t.peer", value: (
 
 **As built 2026-12-07 (row L1 of [animated life](../../../docs/research/ai-animated-life-2026-12-07.md), ACT3 widened).** A body has five
 channels: `pose` (root and legs), `hand_l`, `hand_r`, `mouth`, `gaze`. Whatever moves an NPC asks its one performer
-(`sf_interaction::performer`; component `WalkerBody`, `mw_walkers_bevy/src/performer.rs`). An ask has:
+(`ol_interaction::performer`; component `WalkerBody`, `mw_walkers_bevy/src/performer.rs`). An ask has:
 
 - **needs**: the channels it moves. The highest part that needs a channel has it.
 - **keeps**: what no other part, above or below, may borrow meanwhile, whether or not it moves it itself. A hand on a cup keeps the
@@ -172,7 +172,7 @@ The stay is still inside the activity (L2).
 
 **As built 2026-12-08 (row L1 part B). Not seen in the game.** What somebody who stands about does with itself: shiver, yawn, warm the
 hands. Not an activity (no roles, steps or undo): one clip, the lowest part, a `Borrow`. Rules and choice are Bevy-free
-(`sf_interaction::mannerism`), the numbers `interact.mannerism.*` (`sf_interaction_bevy::mannerism`, all Guess), the host
+(`ol_interaction::mannerism`), the numbers `interact.mannerism.*` (`ol_interaction_bevy::mannerism`, all Guess), the host
 `mw_walkers_bevy::mannerism`.
 
 ```ron
@@ -222,7 +222,7 @@ Every row ends with no claim, no held prop and no channel of the body. That is t
 
 ### Home poses
 
-**As built 2026-12-08** (`sf_interaction_bevy/src/home.rs`; the "returns to where it stood before" part of ACT4, pulled forward). Not seen in
+**As built 2026-12-08** (`ol_interaction_bevy/src/home.rs`; the "returns to where it stood before" part of ACT4, pulled forward). Not seen in
 the game. A chair or a prop has a home: where it belongs, whatever an interrupted use left behind.
 
 - **Where it is kept.** The `home` state blob of its placement in the world overlay: saved, loaded and reset with the placement. The
@@ -286,10 +286,10 @@ the game. A chair or a prop has a home: where it belongs, whatever an interrupte
 | Measured slide | `PropMotion::Slide { axis, distance }`, `track_offset` | **done**: `StartUse::travel`, default the data's; the scoot's measuring is left |
 | Seated hand use | `pick_up` / `put_down` are `layer: full`, the seat's own montage slot; `npc_hold` aligns the feet | seated variants on `UPPER`; no align while `has_body()` |
 | Hand claims | `Op::HandClaim` built, no host | the activity host asks and releases (ACT5) |
-| Directive | **done (ACT2)**, `sf_people_bevy/src/activity.rs` | serves `Custom(id)` when the record is an activity; no new saved kind. The directive's end is the normal end; a pre-empted one stays on the stack and starts afresh; a role nobody fills is looked for again for `find_wait_s` (a prop still loading or settling), then the directive is cancelled |
+| Directive | **done (ACT2)**, `ol_people_bevy/src/activity.rs` | serves `Custom(id)` when the record is an activity; no new saved kind. The directive's end is the normal end; a pre-empted one stays on the stack and starts afresh; a role nobody fills is looked for again for `find_wait_s` (a prop still loading or settling), then the directive is cancelled |
 | Roles claimed at the start | the claim table gives a body one slot, when it goes there | **done (ACT2)**: `in` claims the slot; until then roles are reserved among activities only. `Custom` has no place: the slot is sought around the actor, `interact.activity.find_m` (Guess 8 m) |
 | `take` and `put_back` in a slot, uses of the slot, undos | no path yet | refused with the reason until ACT4 / ACT5; a prop still held in a slot when the activity ends is dropped, not put back |
-| Generic | `slot_use`, `npc_hold`, `held_host`, `lead_in` are in the game crate | the runner and the record are framework (`sf_interaction`); the hosts move with the one-path slice, not here |
+| Generic | `slot_use`, `npc_hold`, `held_host`, `lead_in` are in the game crate | the runner and the record are framework (`ol_interaction`); the hosts move with the one-path slice, not here |
 
 ## Tunables
 
@@ -304,7 +304,7 @@ into the performer (L1), the `repeat` / `wait` model replaced by goals (L2), ACT
 
 | Row | What | Check |
 |---|---|---|
-| ACT1 | **done 2026-12-07** (`sf_interaction/src/activity.rs`). The record, its validation and the runner (Bevy-free): steps, undo stack, ends | exact: the drinker's order; an end at every step leaves nothing held or claimed |
+| ACT1 | **done 2026-12-07** (`ol_interaction/src/activity.rs`). The record, its validation and the runner (Bevy-free): steps, undo stack, ends | exact: the drinker's order; an end at every step leaves nothing held or claimed |
 | ACT2 | **done 2026-12-07** (live: 2 full rounds, `is over: done`; owner: "everything is exactly as before"). Walker host under `Custom`; the standing tankard round and the chair are the record `tavern.drink_and_sit`; the lab's Rust round is deleted | `level-object-use` runs the record; **the real scene is run and its log read before anyone is asked to look** |
 | ACT3 | **done 2026-12-07** as the performer ("The performer" above): channels and strengths, the ownership flags and the greeting's and head's special cases gone | `tests_performer.rs`; the greeting, gaze, slot, errand, lamp and activity tests pass unchanged |
 | ACT4 | Chair scoot: live frame, measured slide, undo by what was done (home poses **done 2026-12-08**) | headless on the real chair and table; then the live scene |

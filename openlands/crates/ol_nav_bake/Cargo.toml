@@ -1,13 +1,13 @@
 [package]
-name = "sf_nav_bake"
-description = "Bevy-free navmesh bake steps for superfargoth (nav.md \"Bake\"): nav.tiles and nav.links on sf_bake, over the adapter's NavGeometrySource, and nav.routes over its RouteSource"
+name = "ol_nav_bake"
+description = "Bevy-free navmesh bake steps for openlands (nav.md \"Bake\"): nav.tiles and nav.links on ol_bake, over the adapter's NavGeometrySource, and nav.routes over its RouteSource"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
 # Bevy-free bake-side crate (build-perf.md rule 1): in hakari's final-excludes. Backend-agnostic: the
-# host passes a `NavBackend` (sf_nav_recast in the game), so the runtime core `sf_nav` never links
+# host passes a `NavBackend` (ol_nav_recast in the game), so the runtime core `ol_nav` never links
 # the bake and the bake never names a backend.
 [lib]
 doctest = false
@@ -17,16 +17,16 @@ glam = { workspace = true, features = ["serde"] }
 postcard.workspace = true
 serde.workspace = true
 # `links`: a class's link envelope from the move rules and the context probe's thresholds.
-sf_action.workspace = true
-sf_bake.workspace = true
-sf_controller.workspace = true
-sf_coords.workspace = true
-sf_nav.workspace = true
-sf_tunables.workspace = true
-sf_world.workspace = true
+ol_action.workspace = true
+ol_bake.workspace = true
+ol_controller.workspace = true
+ol_coords.workspace = true
+ol_nav.workspace = true
+ol_tunables.workspace = true
+ol_world.workspace = true
 
 [dev-dependencies]
-sf_nav_recast.workspace = true
+ol_nav_recast.workspace = true
 tempfile.workspace = true
 
 [lints]

@@ -3,7 +3,7 @@
 
 use super::*;
 use bevy_math::Vec3;
-use sf_sky::{MoonGlow, SkyPosition};
+use ol_sky::{MoonGlow, SkyPosition};
 
 /// A full, visible moon high in the sky.
 fn state(direction: Vec3, illuminance: f32) -> MoonState {
@@ -68,7 +68,7 @@ fn the_glow_follows_the_phase_and_the_opacity() {
     let lit = look(0.04, 0.5);
     let full = state(Vec3::Y, 2.0);
     // A quarter moon: the Lambert brightness 1/π of full (phase_light), full illuminance kept.
-    let (_, brightness) = sf_sky::phase_light(0.25);
+    let (_, brightness) = ol_sky::phase_light(0.25);
     let quarter = MoonState { phase: 0.25, illuminance: 2.0 * brightness, ..full };
     let g_full = gpu_moon(&full, Some(&lit), true).glow_radiance;
     let g_quarter = gpu_moon(&quarter, Some(&lit), true).glow_radiance;

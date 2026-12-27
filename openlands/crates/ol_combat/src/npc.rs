@@ -29,8 +29,8 @@ use std::collections::BTreeMap;
 
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
-use sf_action::{CharacterId, ClockTime, TICK_HZ, TagId, Tick};
-use sf_tunables::{Def, Net, Source, Unit, def};
+use ol_action::{CharacterId, ClockTime, TICK_HZ, TagId, Tick};
+use ol_tunables::{Def, Net, Source, Unit, def};
 
 use crate::npc_react::{ReactOdds, Reaction};
 use crate::react::Tier;

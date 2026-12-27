@@ -1,15 +1,15 @@
-//! **Runtime terrain from a guide** (worldgen.md "Pipeline" stage 7, slice G1): canonical `sf_terrain` tiles
+//! **Runtime terrain from a guide** (worldgen.md "Pipeline" stage 7, slice G1): canonical `ol_terrain` tiles
 //! generated on demand, so a game shows a guide at its final resolution (level 0 = 0.5 m) without baking it
 //! (a 50 km island at 0.5 m would be ~58 GB). [`GuideTiles`] implements [`TerrainTiles`]: the runtime calls it
 //! from its async tile loads, and GPU clipmaps and CPU height queries read the same tiles, so physics and
 //! rendering see bitwise the same surface.
 //!
 //! **Sample.** Tile sample (i, j) of level `L` sits at the absolute engine position of its level-0 global
-//! indices (`sf_terrain::sample_meters`). Its height is the guide's Catmull-Rom surface plus
+//! indices (`ol_terrain::sample_meters`). Its height is the guide's Catmull-Rom surface plus
 //! [`filter::detail_offset_banded`] there, with the level's band limit. A pure function of the global indices:
 //! the same tile on any thread, and neighbours on their shared edge, agree bit for bit.
 //!
-//! **Frames.** Guide: x east, y north, metres, row 0 = north (`guide.rs`). Engine (`sf_coords`): Y up, X east,
+//! **Frames.** Guide: x east, y north, metres, row 0 = north (`guide.rs`). Engine (`ol_coords`): Y up, X east,
 //! −Z north, so engine (X, Z) = guide (x, −y) and the guide's sample (col, row) sits at
 //! `X = origin.x + col·s`, `Z = row·s − origin.y`. The guide's metres are the engine's: no offset.
 //!
@@ -27,7 +27,7 @@
 //! ([`TerrainTiles::layer_map`], any level; the runtime asks for its near layer levels) and, once the app hands
 //! in the layer arrays and their table ([`GuideTiles::with_layer_arrays`]), the macro albedo from the layers' mean
 //! albedos, on the CPU and in `tiles.wgsl` alike. Without layers: a macro albedo by height and slope
-//! (`FALLBACK_LOOK`, a named scaffold kept only for guides without layers), which `sf_terrain_bevy` also shows
+//! (`FALLBACK_LOOK`, a named scaffold kept only for guides without layers), which `ol_terrain_bevy` also shows
 //! near the camera through its default layer.
 //!
 //! **GPU twin** (slice G2): [`GuideTiles::gpu_field`] hands the runtime `tiles.wgsl` ([`wgsl`]) and the guide
@@ -49,11 +49,11 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Instant;
 
 use rayon::prelude::*;
-use sf_terrain::{
+use ol_terrain::{
     BLOCK_QUADS, BLOCKS, BlockBounds, EncodedHeights, GpuField, HeightTile, LAYER_SAMPLES, LayerArrays, LayerCap,
     LayerMap, LayerTable, MacroProduct, TILE_SAMPLES, TerrainTiles, TileCoord, TileProduct, sample_meters,
 };
-use sf_world::WorldspaceId;
+use ol_world::WorldspaceId;
 
 use crate::filter::{self, BaseField, Declared, FilterParams};
 use crate::guide::Guide;
@@ -660,7 +660,7 @@ impl TerrainTiles for GuideTiles {
     }
 
     fn gpu_field(&self) -> Option<GpuField> {
-        Some(GpuField { wgsl: wgsl().into(), data: self.gpu_data().into(), label: "sf_worldgen guide tiles".into() })
+        Some(GpuField { wgsl: wgsl().into(), data: self.gpu_data().into(), label: "ol_worldgen guide tiles".into() })
     }
 
     fn block_bounds(&self, c: TileCoord) -> Option<BlockBounds> {
@@ -785,7 +785,7 @@ pub mod slot {
 /// `field_data: array<u32>` holding [`GuideTiles::gpu_data`].
 pub fn wgsl() -> String {
     use std::fmt::Write as _;
-    let mut out = String::from("// sf_worldgen tiles.rs: header slots of GuideTiles::gpu_data.\n");
+    let mut out = String::from("// ol_worldgen tiles.rs: header slots of GuideTiles::gpu_data.\n");
     for (name, v) in slot::ALL {
         let _ = writeln!(out, "const FH_{name}: u32 = {v}u;");
     }

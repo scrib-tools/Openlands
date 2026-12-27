@@ -18,10 +18,10 @@
 //!
 //! The plugin also holds [`TranslucentFog`], the fog every translucent applies
 //! to itself (render-order.md rule 1), and its shader module
-//! `sf_render_order_bevy::translucent_fog`, the medium the view is in for them
+//! `ol_render_order_bevy::translucent_fog`, the medium the view is in for them
 //! ([`TranslucentMedium`], [`ViewMedium`]: water fog on translucents,
 //! water-translucents.md), and the shared rain rings
-//! `sf_render_order_bevy::rain_rings` (rain on puddles and on water bodies, R1:
+//! `ol_render_order_bevy::rain_rings` (rain on puddles and on water bodies, R1:
 //! both import this crate's modules, neither depends on the other). On the CPU, the light that reaches what no lighting pass shades
 //! ([`light_pairs`], [`view_ambient`], [`light_of`]).
 //!
@@ -78,12 +78,12 @@ pub struct RefractivePlane {
 /// The level surfaces of the refractive draws shown this frame (water bodies), render space. They are
 /// drawn after the opaque pass and are in no depth prepass, so a pass that works from the prepass depth
 /// (sky visibility, gi.md O1) finds their points by crossing these planes. The crate that draws them
-/// writes it every frame (`sf_water_bevy`); readers never assume it is complete beyond the shown bodies.
+/// writes it every frame (`ol_water_bevy`); readers never assume it is complete beyond the shown bodies.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub struct RefractivePlanes(pub Vec<RefractivePlane>);
 
 /// The fragment shader def of a refractive draw's pipelines: view-level maps that keep a layer for
-/// the [`RefractivePlanes`] (sky visibility, `sf_surface_bevy::view`) give such a draw that layer, not
+/// the [`RefractivePlanes`] (sky visibility, `ol_surface_bevy::view`) give such a draw that layer, not
 /// the one of the opaque scene behind it.
 pub const REFRACTIVE_DEF: &str = "REFRACTIVE_LAYER";
 

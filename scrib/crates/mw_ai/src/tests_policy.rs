@@ -1,12 +1,12 @@
 //! `MA2b`: `OpenMW`'s `AiSequence::stack` / `execute` orders under [`MorrowindPolicy`] (`policy.rs`).
 
-use sf_ai::{
+use ol_ai::{
     ActorKey, DirectiveDone, DirectiveEnd, DirectiveId, DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack,
     GameTime, Limit, ModernPolicy, StackPolicy,
 };
-use sf_coords::WorldPos;
-use sf_records::RecordId;
-use sf_world::{Location, PlacementId, WorldspaceId};
+use ol_coords::WorldPos;
+use ol_records::RecordId;
+use ol_world::{Location, PlacementId, WorldspaceId};
 
 use crate::policy::{MorrowindPolicy, Options, is_actual_package, options};
 

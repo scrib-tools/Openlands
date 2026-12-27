@@ -36,14 +36,14 @@ use bevy_math::EulerRot;
 use bevy_time::{Real, Time};
 use bevy_transform::components::GlobalTransform;
 use bevy_window::{PrimaryWindow, Window};
-use sf_console_bevy::sf_console::{ArgKind, CommandSpec, Param};
-use sf_console_bevy::{ConsoleAppExt, ConsoleOpen, DevConsole};
-use sf_diag_bevy::DiagScenario;
-use sf_diag_bevy::sf_diag::flip_ab::{AbDefaults, AbSchedule, AbSpec};
-use sf_diag_bevy::sf_diag::sweep::SweepSchedule;
-use sf_tunables_bevy::sf_tunables::{self, Def, Source, Unit, def};
-use sf_tunables_bevy::{AnyDef, SetBy, TunableId, TunableSystems, Tunables, TunablesAppExt, Value};
-use sf_tunables_bevy::rest::when;
+use ol_console_bevy::ol_console::{ArgKind, CommandSpec, Param};
+use ol_console_bevy::{ConsoleAppExt, ConsoleOpen, DevConsole};
+use ol_diag_bevy::DiagScenario;
+use ol_diag_bevy::ol_diag::flip_ab::{AbDefaults, AbSchedule, AbSpec};
+use ol_diag_bevy::ol_diag::sweep::SweepSchedule;
+use ol_tunables_bevy::ol_tunables::{self, Def, Source, Unit, def};
+use ol_tunables_bevy::{AnyDef, SetBy, TunableId, TunableSystems, Tunables, TunablesAppExt, Value};
+use ol_tunables_bevy::rest::when;
 
 use crate::console_ab_model::{Abort, Frame, Meta, Outcome, Plan, Pose, Run, Still, civil_date, find_ledger, insert_ledger_line, split_values};
 use crate::flip_ab::{check_live, layer_refusal};
@@ -182,7 +182,7 @@ impl Kind {
 
 /// The console line of `ab` / `sweep`: `stop`, or a start (the answer line, or why not). `vars` is
 /// the tunable store: the console holds it while a command runs, so it is not in `world`.
-pub fn command(world: &mut World, vars: &mut sf_tunables::Tunables, kind: Kind, tunable: &str, values: &str, pairs: &str) -> Result<String, String> {
+pub fn command(world: &mut World, vars: &mut ol_tunables::Tunables, kind: Kind, tunable: &str, values: &str, pairs: &str) -> Result<String, String> {
     let who = kind.who();
     if tunable == "stop" {
         return Ok(stop(world, vars));
@@ -202,7 +202,7 @@ pub fn command(world: &mut World, vars: &mut sf_tunables::Tunables, kind: Kind, 
 }
 
 /// Cancels a queued or running run: the value goes back.
-pub fn stop(world: &mut World, vars: &mut sf_tunables::Tunables) -> String {
+pub fn stop(world: &mut World, vars: &mut ol_tunables::Tunables) -> String {
     let Some(active) = world.resource_mut::<ConsoleAb>().active.take() else {
         return "no ab or sweep is running".to_owned();
     };
@@ -214,7 +214,7 @@ pub fn stop(world: &mut World, vars: &mut sf_tunables::Tunables) -> String {
 }
 
 /// Checks everything and queues the run; it starts when the console is closed.
-pub fn begin(world: &mut World, tunables: &sf_tunables::Tunables, kind: Kind, name: &str, values: &[String], pairs: Option<u32>) -> Result<String, String> {
+pub fn begin(world: &mut World, tunables: &ol_tunables::Tunables, kind: Kind, name: &str, values: &[String], pairs: Option<u32>) -> Result<String, String> {
     let who = kind.who();
     let Some(ab) = world.get_resource::<ConsoleAb>() else { return Err(format!("{who}: not available in this run")) };
     if let Some((busy, _)) = ab.running() {
@@ -265,7 +265,7 @@ pub fn begin(world: &mut World, tunables: &sf_tunables::Tunables, kind: Kind, na
 }
 
 /// Puts the console layer back as it was before the run.
-pub fn restore_layer(tunables: &mut sf_tunables::Tunables, id: TunableId, previous: Option<Value>) {
+pub fn restore_layer(tunables: &mut ol_tunables::Tunables, id: TunableId, previous: Option<Value>) {
     match previous {
         Some(value) => {
             if let Err(e) = tunables.set_noted(id, value, SetBy::Console, Some("ab restore".to_owned())) {

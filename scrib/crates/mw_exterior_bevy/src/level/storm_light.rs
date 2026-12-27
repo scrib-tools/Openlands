@@ -6,10 +6,10 @@ use std::sync::Arc;
 
 use bevy::prelude::*;
 use mw_weather::WeatherType;
-use sf_scenekit_bevy::KitAppExt;
-use sf_scenekit_bevy::sf_scenekit::{Kit, KitValue, Row as KitRow};
-use sf_weather_bevy::WeatherRecords;
-use sf_weather_bevy::sf_weather::WeatherPreset;
+use ol_scenekit_bevy::KitAppExt;
+use ol_scenekit_bevy::ol_scenekit::{Kit, KitValue, Row as KitRow};
+use ol_weather_bevy::WeatherRecords;
+use ol_weather_bevy::ol_weather::WeatherPreset;
 
 /// The kit's name.
 #[cfg(test)]

@@ -3,10 +3,10 @@
 //! the one before so coarse levels nest finer ones. Each level is snapped to its own texel grid
 //! around the eye. This module is the CPU layout only: snapped origins, world <-> texel maths,
 //! toroidal addressing, the strips to rewrite after a move and the level for a pixel footprint.
-//! The GPU textures and the compose pass are `sf_water_bevy` (M2).
+//! The GPU textures and the compose pass are `ol_water_bevy` (M2).
 
 use glam::DVec2;
-use sf_tunables::{AnyDef, Def, Group, Lifetime, Scope, Source, Tunables, Unit, def};
+use ol_tunables::{AnyDef, Def, Group, Lifetime, Scope, Source, Tunables, Unit, def};
 
 /// `water.level_map.levels`: the number of nested levels of the water level map.
 pub const LEVELS: Def<u32> = def!(count "water.level_map.levels" = 10)
@@ -85,7 +85,7 @@ fn corner_f64(corner: [i64; 2]) -> DVec2 {
 impl LevelMapLayout {
     /// The layout from the `water.level_map.*` tunables, registering them first if the store does
     /// not know them yet.
-    pub fn from_tunables(store: &mut Tunables) -> Result<Self, sf_tunables::RegisterError> {
+    pub fn from_tunables(store: &mut Tunables) -> Result<Self, ol_tunables::RegisterError> {
         for d in TUNABLES {
             if store.id(d.name()).is_none() {
                 store.register_any(*d)?;

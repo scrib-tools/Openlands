@@ -1,6 +1,6 @@
 //! Bevy integration for the 2D Point Shadow Atlas (`CW-13b`, ROADMAP 1.25 CW-13).
 //!
-//! Policy and buddy allocator live Bevy-free in [`sf_sky::shadow_atlas`]; the render-world atlas
+//! Policy and buddy allocator live Bevy-free in [`ol_sky::shadow_atlas`]; the render-world atlas
 //! pass and shader live in vendored `bevy_pbr::point_shadow_atlas`. This module declares the Bevy
 //! resources, live tunable bindings (`shadow.lamp.atlas.*` and `shadow.lamp.contact_max`), and
 //! diagnostics gauges (`shadow_atlas/*`, `shadow_atlas/render/*`). The per-lamp caster tracking
@@ -14,9 +14,9 @@ use bevy_pbr::{
     PointShadowAtlasStats,
 };
 use bevy_render::{Render, RenderApp, RenderSystems};
-use sf_diag_bevy::DiagCounters;
-use sf_sky::shadow_atlas::{self as policy, AtlasStats, ShadowAtlasConfig};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_diag_bevy::DiagCounters;
+use ol_sky::shadow_atlas::{self as policy, AtlasStats, ShadowAtlasConfig};
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::shadow_budget::{PointShadowBudget, budget_shadows};
 
@@ -95,9 +95,9 @@ pub(crate) fn finish(app: &mut App) {
     }
 }
 
-fn bind<T: sf_tunables::Type + Sync + Send>(
+fn bind<T: ol_tunables::Type + Sync + Send>(
     app: &mut App,
-    def: &sf_tunables::Def<T>,
+    def: &ol_tunables::Def<T>,
     apply: impl for<'v> Fn(&mut LampShadowAtlas, T::Read<'v>) + Send + Sync + 'static,
 ) {
     let _bound = app.add_tunable(def).bind_resource(apply);
@@ -126,7 +126,7 @@ fn sync_atlas_render_config(
 }
 
 pub(crate) fn publish_atlas_gauges(counters: &DiagCounters, s: &LampShadowAtlasStats) {
-    let count = sf_diag_bevy::sf_diag::unit::COUNT;
+    let count = ol_diag_bevy::ol_diag::unit::COUNT;
     let pct = "%";
     for (name, value) in [
         ("lamps", s.atlas.lamps),
@@ -166,7 +166,7 @@ fn render_atlas_gauges(
         return;
     }
     *active = !idle;
-    let count = sf_diag_bevy::sf_diag::unit::COUNT;
+    let count = ol_diag_bevy::ol_diag::unit::COUNT;
     for (name, value) in [
         ("lamps", s.lamps),
         ("views", s.views),

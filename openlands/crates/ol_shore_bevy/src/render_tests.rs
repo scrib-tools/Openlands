@@ -1,4 +1,4 @@
-//! The shore in a real Bevy app without a window (as `sf_water_bevy`'s foam field app test): the plugin, the three
+//! The shore in a real Bevy app without a window (as `ol_water_bevy`'s foam field app test): the plugin, the three
 //! pipelines compiled in Bevy's `PipelineCache`, the pass run in the `RenderGraph`, and the ledger readback arriving in
 //! the main world and feeding the planner.
 
@@ -11,9 +11,9 @@ use bevy::render::settings::WgpuSettings;
 use bevy::render::{RenderApp, RenderPlugin};
 use bevy::window::ExitCondition;
 use glam::Vec2;
-use sf_shore::{ShoreFrame, ShorePlacement, ShoreSetup, SolidMap};
-use sf_tunables::SetBy;
-use sf_tunables_bevy::Tunables;
+use ol_shore::{ShoreFrame, ShorePlacement, ShoreSetup, SolidMap};
+use ol_tunables::SetBy;
+use ol_tunables_bevy::Tunables;
 
 use crate::{ShoreLevel, ShoreMeasured, ShorePlugin, ShoreSectors, ShoreSpray, ShoreSquare};
 
@@ -32,7 +32,7 @@ fn setup() -> ShoreSetup {
             bed[j * n + i] = -2.4 + (z + 0.5 * DOMAIN) / 20.0;
         }
     }
-    let clear: Vec<u16> = sf_shore::CLEAR.iter().map(|v| sf_shore::solids::f16_bits(*v)).collect();
+    let clear: Vec<u16> = ol_shore::CLEAR.iter().map(|v| ol_shore::solids::f16_bits(*v)).collect();
     let solids = SolidMap { cells: CELLS, pixels: clear.iter().copied().cycle().take(n * n * 4).collect() };
     let mut setup = ShoreSetup {
         frame,
@@ -77,7 +77,7 @@ fn the_shore_runs_in_the_renderer_and_its_ledger_comes_back() {
     // The warm-up frames are their own test; here the reset frame's ledger is measured directly.
     {
         let mut store = app.world_mut().resource_mut::<Tunables>();
-        let id = store.id_of(&sf_shore::tunables::WARMUP).expect("registered");
+        let id = store.id_of(&ol_shore::tunables::WARMUP).expect("registered");
         store.write(id, 0.0_f32, SetBy::User).expect("in range");
     }
     app.finish();
@@ -85,7 +85,7 @@ fn the_shore_runs_in_the_renderer_and_its_ledger_comes_back() {
     // M3: the shore window is registered as a water level map input in the render world.
     {
         let render = app.sub_app(RenderApp).world();
-        let inputs = render.resource::<sf_water_bevy::LevelMapInputs>();
+        let inputs = render.resource::<ol_water_bevy::LevelMapInputs>();
         assert!(inputs.inputs.iter().any(|i| i.name == "shore" && i.entry_point == "compose_shore"), "the shore window is not a map input");
     }
 
@@ -151,7 +151,7 @@ fn the_shore_runs_in_the_renderer_and_its_ledger_comes_back() {
     // The `shore.readback_texels` override resizes the readback: 32 texels reads mip 1 of 64 cells (side 32).
     {
         let mut store = app.world_mut().resource_mut::<Tunables>();
-        let id = store.id_of(&sf_shore::tunables::READBACK_TEXELS).expect("registered");
+        let id = store.id_of(&ol_shore::tunables::READBACK_TEXELS).expect("registered");
         store.write(id, 32_u32, SetBy::User).expect("in range");
     }
     let mut resized = false;
@@ -169,7 +169,7 @@ fn the_shore_runs_in_the_renderer_and_its_ledger_comes_back() {
     // Wiring: an override of `shore.rim` changes the next frame's plan.
     {
         let mut store = app.world_mut().resource_mut::<Tunables>();
-        let id = store.id_of(&sf_shore::tunables::RIM).expect("registered");
+        let id = store.id_of(&ol_shore::tunables::RIM).expect("registered");
         store.write(id, 2.0_f32, SetBy::User).expect("in range");
     }
     app.update();
@@ -181,7 +181,7 @@ fn the_shore_runs_in_the_renderer_and_its_ledger_comes_back() {
     for (on, label) in [(false, "off"), (true, "on")] {
         {
             let mut store = app.world_mut().resource_mut::<Tunables>();
-            let id = store.id_of(&sf_shore::tunables::SAND).expect("registered");
+            let id = store.id_of(&ol_shore::tunables::SAND).expect("registered");
             store.write(id, on, SetBy::User).expect("in range");
         }
         for _ in 0..4 {
@@ -232,9 +232,9 @@ fn shore_warmup_runs_on_the_gpu_spread_over_frames() {
     // 1 s of warm-up in 0.25 s chunks: 4 frames of 15 steps each.
     {
         let mut store = app.world_mut().resource_mut::<Tunables>();
-        let id = store.id_of(&sf_shore::tunables::WARMUP).expect("registered");
+        let id = store.id_of(&ol_shore::tunables::WARMUP).expect("registered");
         store.write(id, 1.0_f32, SetBy::User).expect("in range");
-        let id = store.id_of(&sf_shore::tunables::WINDOW_WARMUP_PER_FRAME).expect("registered");
+        let id = store.id_of(&ol_shore::tunables::WINDOW_WARMUP_PER_FRAME).expect("registered");
         store.write(id, 0.25_f32, SetBy::User).expect("in range");
     }
     app.finish();
@@ -281,12 +281,12 @@ fn the_spray_pipelines_compile_in_the_renderer() {
     app.insert_resource(ShoreSquare::new(setup()));
     {
         let mut store = app.world_mut().resource_mut::<Tunables>();
-        let id = store.id_of(&sf_shore::tunables::WARMUP).expect("registered");
+        let id = store.id_of(&ol_shore::tunables::WARMUP).expect("registered");
         store.write(id, 0.0_f32, SetBy::User).expect("in range");
     }
     {
         let mut spray = app.world_mut().resource_mut::<ShoreSpray>();
-        spray.burst(sf_shore::splash::SprayBurst::new(sf_shore::splash::BurstKind::Heap, [0.0, 0.2, 0.0], [0.0, 1.0, 0.0], 0.0, 0.0, 16.0, 0.05, 0.05));
+        spray.burst(ol_shore::splash::SprayBurst::new(ol_shore::splash::BurstKind::Heap, [0.0, 0.2, 0.0], [0.0, 1.0, 0.0], 0.0, 0.0, 16.0, 0.05, 0.05));
     }
     app.finish();
     app.cleanup();
@@ -336,12 +336,12 @@ fn the_spray_pipelines_compile_in_the_renderer() {
 #[test]
 fn the_shore_publishes_the_local_swell_and_removes_it_with_the_square() {
     use std::sync::Arc;
-    use sf_shore::ShoreSettings;
-    use sf_tunables::Tunables as Store;
-    use sf_water_bevy::WaterLocalSwell;
+    use ol_shore::ShoreSettings;
+    use ol_tunables::Tunables as Store;
+    use ol_water_bevy::WaterLocalSwell;
     let setup = Arc::new(crate::gpu_tests::beach_setup());
     let mut store = Tunables(Store::default());
-    for d in sf_shore::TUNABLES {
+    for d in ol_shore::TUNABLES {
         store.0.register_any(*d).expect("registers");
     }
     let mut app = App::new();
@@ -365,7 +365,7 @@ fn the_shore_publishes_the_local_swell_and_removes_it_with_the_square() {
         let mut s = Store::default();
         ShoreSettings::read(&mut s).expect("registers")
     };
-    let sw = sf_shore::swell_for(&swell_settings, &setup.frame, setup.toward);
+    let sw = ol_shore::swell_for(&swell_settings, &setup.frame, setup.toward);
     let base_amp = (sw.height / 4.0 * (2.0 * sw.regular).sqrt()) as f32;
     let phase_before;
     {
@@ -421,22 +421,22 @@ pub(crate) const COAST_LEVEL: &str = r#"
 
 /// A main-world app with only `drive_shore` and a moving window hosted by `COAST_LEVEL`.
 pub(crate) fn moving_window_app() -> (App, Entity) {
-    use sf_level::Level;
-    use sf_shore::{LevelCoast, ShoreSettings};
-    use sf_tunables::Tunables as Store;
+    use ol_level::Level;
+    use ol_shore::{LevelCoast, ShoreSettings};
+    use ol_tunables::Tunables as Store;
     let level = Level::parse(COAST_LEVEL).expect("the synthetic coast parses");
     let host = LevelCoast::from_level(&level).expect("it has a sea");
     let mut store = Tunables(Store::default());
-    for d in sf_shore::TUNABLES {
+    for d in ol_shore::TUNABLES {
         store.0.register_any(*d).expect("registers");
     }
     let _ = ShoreSettings::read(&mut Store::default()).expect("registers");
     {
-        let id = store.id_of(&sf_shore::tunables::WARMUP).expect("registered");
+        let id = store.id_of(&ol_shore::tunables::WARMUP).expect("registered");
         store.write(id, 0.5_f32, SetBy::User).expect("in range");
-        let id = store.id_of(&sf_shore::tunables::WINDOW_WARMUP_PER_FRAME).expect("registered");
+        let id = store.id_of(&ol_shore::tunables::WINDOW_WARMUP_PER_FRAME).expect("registered");
         store.write(id, 0.25_f32, SetBy::User).expect("in range");
-        let id = store.id_of(&sf_shore::tunables::WINDOW_FADE_S).expect("registered");
+        let id = store.id_of(&ol_shore::tunables::WINDOW_FADE_S).expect("registered");
         store.write(id, 1.0_f32, SetBy::User).expect("in range");
     }
     let mut app = App::new();
@@ -468,7 +468,7 @@ fn the_moving_window_warms_up_fades_follows_and_releases() {
     // The work inside the frame: every step below is one frame's (`window_work_tests` has the work beside it).
     {
         let mut store = app.world_mut().resource_mut::<Tunables>();
-        let id = store.id_of(&sf_shore::tunables::WINDOW_BACKGROUND).expect("registered");
+        let id = store.id_of(&ol_shore::tunables::WINDOW_BACKGROUND).expect("registered");
         store.write(id, false, SetBy::User).expect("in range");
     }
     app.world_mut().insert_resource(ShoreMeasured { measured: 2.0, fastest: 0.0, reads: 1 });
@@ -550,8 +550,8 @@ fn the_moving_window_warms_up_fades_follows_and_releases() {
 #[test]
 #[allow(clippy::too_many_lines)]
 fn the_moving_window_moves_the_gpu_grid_and_frees_it_on_release() {
-    use sf_level::Level;
-    use sf_shore::LevelCoast;
+    use ol_level::Level;
+    use ol_shore::LevelCoast;
     let Some(adapter) = crate::gpu_tests::real_gpu("the moving window GPU test") else { return };
     let info = adapter.get_info();
     let level = Level::parse(COAST_LEVEL).expect("the synthetic coast parses");
@@ -568,13 +568,13 @@ fn the_moving_window_moves_the_gpu_grid_and_frees_it_on_release() {
     app.insert_resource(crate::ShoreCoast::new(host));
     {
         let mut store = app.world_mut().resource_mut::<Tunables>();
-        let id = store.id_of(&sf_shore::tunables::WARMUP).expect("registered");
+        let id = store.id_of(&ol_shore::tunables::WARMUP).expect("registered");
         store.write(id, 0.5_f32, SetBy::User).expect("in range");
-        let id = store.id_of(&sf_shore::tunables::WINDOW_WARMUP_PER_FRAME).expect("registered");
+        let id = store.id_of(&ol_shore::tunables::WINDOW_WARMUP_PER_FRAME).expect("registered");
         store.write(id, 0.25_f32, SetBy::User).expect("in range");
-        let id = store.id_of(&sf_shore::tunables::WINDOW_FADE_S).expect("registered");
+        let id = store.id_of(&ol_shore::tunables::WINDOW_FADE_S).expect("registered");
         store.write(id, 0.2_f32, SetBy::User).expect("in range");
-        let id = store.id_of(&sf_shore::tunables::SAND).expect("registered");
+        let id = store.id_of(&ol_shore::tunables::SAND).expect("registered");
         store.write(id, false, SetBy::User).expect("in range");
     }
     let cam = app

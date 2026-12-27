@@ -1,7 +1,7 @@
 //! `MA8a`: vanilla NPCs' day patterns as records (`docs/specs/ai-adapter.md` "Schedules for vanilla NPCs").
 //!
-//! - The patterns are framework `sf.ai.schedule` records ([`sf_ai::ScheduleDef`]) in the builtin mod
-//!   (`bevyrrowind/base/records/schedules.ron`); their places are the anchors [`ANCHOR_POST`] and [`ANCHOR_BED`],
+//! - The patterns are framework `sf.ai.schedule` records ([`ol_ai::ScheduleDef`]) in the builtin mod
+//!   (`scrib/base/records/schedules.ron`); their places are the anchors [`ANCHOR_POST`] and [`ANCHOR_BED`],
 //!   resolved per NPC by the adapter (`MA8b`).
 //! - Who gets which pattern is a Morrowind record kind, [`SCHEDULE_RULE_KIND`] ([`ScheduleRule`]): the first
 //!   rule by [`ScheduleRule::order`] (ties by id) whose [`Who`] matches the NPC and whose anchors resolve.
@@ -25,17 +25,17 @@ use mw_interaction::{Kind, classify};
 use mw_world::convert::world_pos;
 use mw_world::ids::{placement_id, worldspace_of};
 use serde::{Deserialize, Serialize};
-use sf_ai::{ActorKey, PlaceRef, ResolvedSchedule, ScheduleDef, ScheduleRules, WindowAct};
-use sf_calendar::CalendarView;
-use sf_records::{RecordDb, RecordError, RecordId, SourceId};
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, def};
-use sf_world::{Location, PlacementId, WorldspaceId};
+use ol_ai::{ActorKey, PlaceRef, ResolvedSchedule, ScheduleDef, ScheduleRules, WindowAct};
+use ol_calendar::CalendarView;
+use ol_records::{RecordDb, RecordError, RecordId, SourceId};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, def};
+use ol_world::{Location, PlacementId, WorldspaceId};
 use tes3::esp::{Activator, Cell, Container, DialogueInfo, Npc, Script, Static};
 
 use crate::ambient::{NoShelter, quest_veto};
 use crate::wander::Wander;
 
-/// `sf_records` kind of [`ScheduleRule`].
+/// `ol_records` kind of [`ScheduleRule`].
 pub const SCHEDULE_RULE_KIND: &str = "mw.ai.schedule_rule";
 
 /// Anchor: the NPC's own placement (cell, position).
@@ -45,7 +45,7 @@ pub const ANCHOR_BED: &str = "bed";
 
 /// `mw.rules.ai.schedules` (`MA8d`): vanilla NPCs run the day patterns of their rules. Off = no
 /// schedules, businesses always open as in vanilla (the Classic preset turns it off); switching it
-/// live cancels or reconciles every schedule directive at once (`sf_ai_bevy` rules change).
+/// live cancels or reconciles every schedule directive at once (`ol_ai_bevy` rules change).
 pub const SCHEDULES: Def<bool> = def!(bool "mw.rules.ai.schedules" = true)
     .help("Shopkeepers and commoners keep hours (open by day, home to bed at night); off = always at their post as in vanilla (Classic)")
     .source(Source::Owner("modern first, classic behind a seam (CONTRIBUTING \"Design constraints\"); ai-adapter.md \"Schedules for vanilla NPCs\""))
@@ -113,7 +113,7 @@ pub struct ShopKeeper {
 /// # Errors
 /// A kind already registered with another type.
 pub fn register_schedule_kinds(db: &mut RecordDb) -> Result<(), RecordError> {
-    sf_ai::register_schedule_kinds(db)?;
+    ol_ai::register_schedule_kinds(db)?;
     crate::places::register_kind(db)?;
     db.register_serde::<ScheduleRule>(SCHEDULE_RULE_KIND)
 }
@@ -376,7 +376,7 @@ impl ScheduleIndex {
             .min_by_key(|b| b.placement);
         let place = |p: &PlaceRef| anchor_place(p, &post, bed.map(|b| &b.at));
         let found = candidates.find_map(|(rule, def)| {
-            let sched = sf_ai::schedule::resolve(rule.schedule.clone(), def, cal, place).ok().flatten()?;
+            let sched = ol_ai::schedule::resolve(rule.schedule.clone(), def, cal, place).ok().flatten()?;
             Some((rule, def, with_post_radius(sched, def, Wander::of_npc(npc).map_or(0.0, |w| w.distance))))
         });
         let Some((rule, def, sched)) = found else {
@@ -442,7 +442,7 @@ impl ScheduleIndex {
             return Err(PlacedSkip::Vetoed(why));
         }
         let place = |p: &PlaceRef| anchor_place(p, post, bed);
-        let sched = match sf_ai::schedule::resolve(schedule.clone(), def, cal, place) {
+        let sched = match ol_ai::schedule::resolve(schedule.clone(), def, cal, place) {
             Ok(Some(sched)) => sched,
             Ok(None) => {
                 self.report.entry(schedule.clone()).or_default().no_bed += 1;
@@ -466,8 +466,8 @@ impl ScheduleIndex {
                 continue;
             };
             // The calendar checks come before the places: any place passes.
-            let anywhere = |_: &PlaceRef| Some(Location::new(WorldspaceId::new(""), sf_coords::WorldPos::default()));
-            match sf_ai::schedule::resolve(rule.schedule.clone(), def, cal, anywhere) {
+            let anywhere = |_: &PlaceRef| Some(Location::new(WorldspaceId::new(""), ol_coords::WorldPos::default()));
+            match ol_ai::schedule::resolve(rule.schedule.clone(), def, cal, anywhere) {
                 Ok(_) => rules.push((rule, def)),
                 Err(e) => self.bad_rules.push((id.clone(), e.to_string())),
             }
@@ -556,7 +556,7 @@ fn owned_beds(db: &RecordDb) -> HashMap<String, Vec<Bed>> {
 }
 
 /// Morrowind's Modern [`ScheduleRules`]: the [`ScheduleIndex`]'s answers, each NPC's hours moved by its own
-/// seeded offset (AIX-1, [`sf_ai::stagger_minutes`]; the patterns' minutes stay in the index).
+/// seeded offset (AIX-1, [`ol_ai::stagger_minutes`]; the patterns' minutes stay in the index).
 #[derive(Clone, Debug, Default)]
 pub struct MorrowindSchedules {
     index: ScheduleIndex,
@@ -578,7 +578,7 @@ impl MorrowindSchedules {
         let staggered = if max_min == 0 {
             BTreeMap::new()
         } else {
-            index.schedules.iter().map(|(k, s)| (*k, s.shifted(sf_ai::stagger_minutes(*k, max_min), cal))).collect()
+            index.schedules.iter().map(|(k, s)| (*k, s.shifted(ol_ai::stagger_minutes(*k, max_min), cal))).collect()
         };
         Self { index, stagger_max_min: max_min, staggered }
     }

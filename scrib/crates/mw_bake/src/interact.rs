@@ -1,4 +1,4 @@
-//! Furniture interactable defs (`mw.interact.defs`, `IN32b2`; `bevyrrowind/docs/specs/interaction-adapter.md`
+//! Furniture interactable defs (`mw.interact.defs`, `IN32b2`; `scrib/docs/specs/interaction-adapter.md`
 //! "Defs from the census", "As built (`IN32b2`)").
 //!
 //! One product (subject [`SUBJECT`]): every census furniture base record ([`census::furniture_records`]) with
@@ -31,8 +31,8 @@ use mw_interaction::{
 };
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
-use sf_bake::{BakeError, Baker, PlanCx, ProductKey, RunCx, Step};
-use sf_records::{RecordDb, RecordId};
+use ol_bake::{BakeError, Baker, PlanCx, ProductKey, RunCx, Step};
+use ol_records::{RecordDb, RecordId};
 
 use crate::census::{self, FurnitureRecord, Soups};
 
@@ -182,7 +182,7 @@ pub struct InteractDefsStep {
     records: Vec<FurnitureRecord>,
     furniture: FurnitureParams,
     measuring: MeasureParams,
-    /// Each measured shape's clip family (`sf_interaction::data::measured_families`; [`Self::with_families`]).
+    /// Each measured shape's clip family (`ol_interaction::data::measured_families`; [`Self::with_families`]).
     families: BTreeMap<String, String>,
 }
 

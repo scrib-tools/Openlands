@@ -5,14 +5,14 @@ use std::sync::Arc;
 
 use mw_fx_bevy::GameHeatPlugin;
 use mw_mods::base_record_db;
-use sf_heat_bevy::HeatStats;
-use sf_heat_bevy::sf_heat::{HEAT_ENABLED, HeatDef, Library};
-use sf_scenekit_bevy::sf_scenekit::Kit;
-use sf_scenekit_bevy::{KitActions, ScenekitPlugin};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_world_bevy::WorldPosOf;
-use sf_world_bevy::big_space::plugin::BigSpaceMinimalPlugins;
-use sf_world_bevy::big_space::prelude::FloatingOrigin;
+use ol_heat_bevy::HeatStats;
+use ol_heat_bevy::ol_heat::{HEAT_ENABLED, HeatDef, Library};
+use ol_scenekit_bevy::ol_scenekit::Kit;
+use ol_scenekit_bevy::{KitActions, ScenekitPlugin};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_world_bevy::WorldPosOf;
+use ol_world_bevy::big_space::plugin::BigSpaceMinimalPlugins;
+use ol_world_bevy::big_space::prelude::FloatingOrigin;
 
 use super::*;
 

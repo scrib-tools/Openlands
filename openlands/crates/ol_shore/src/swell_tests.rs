@@ -5,8 +5,8 @@
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
 use glam::Vec2;
-use sf_tunables::Tunables;
-use sf_water::{Cascades, SpectrumParams, WindInput};
+use ol_tunables::Tunables;
+use ol_water::{Cascades, SpectrumParams, WindInput};
 
 use crate::swell::{LongWaves, SeaDrive, group_velocity, shoal, wavenumber};
 use crate::{GRAVITY, PlanInput, SeaShape, ShoreFrame, ShorePlanner, ShoreSettings, swell_from_sea};

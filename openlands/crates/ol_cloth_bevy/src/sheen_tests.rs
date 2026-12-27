@@ -1,5 +1,5 @@
 //! The soft edge of cloth (`StandardMaterial::sheen_color`, vendored `render/pbr_sheen.wesl`) as numbers: its CPU twin, and drawn by the
-//! real renderer against it (ignored without an adapter: `test -p sf_cloth_bevy --lib -- --ignored sheen`).
+//! real renderer against it (ignored without an adapter: `test -p ol_cloth_bevy --lib -- --ignored sheen`).
 #![expect(clippy::many_single_char_names, reason = "the paper's letters")]
 
 use std::f32::consts::{PI, TAU};

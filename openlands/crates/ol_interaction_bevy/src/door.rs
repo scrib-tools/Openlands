@@ -3,7 +3,7 @@
 //! core's [`DoorState`].
 //!
 //! - **Registry** ([`Doors`], `FixedUpdate`, in `InteractionSystems::Apply` after the claim step):
-//!   every [`IndexChange::Insert`] whose def has a [`sf_interaction::SlotKind::Door`] slot registers
+//!   every [`IndexChange::Insert`] whose def has a [`ol_interaction::SlotKind::Door`] slot registers
 //!   the placement with its def, world frame and doorway (the door slot's `local.translation`, the
 //!   closed leaf's centre, in the object's frame). A re-insert keeps the door's state; a re-insert
 //!   without a door slot, or a removal, drops it and clears its [`DOOR_OPEN`] tag. A move refreshes
@@ -48,11 +48,11 @@ use std::sync::Arc;
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time};
 use glam::Vec3;
-use sf_action_bevy::ActionBody;
-use sf_interaction::{
+use ol_action_bevy::ActionBody;
+use ol_interaction::{
     DOOR_OPEN, DoorState, EventKind, Frame, InteractParams, InteractableDef, VERB_CLOSE, VERB_OPEN, to_local,
 };
-use sf_world::PlacementId;
+use ol_world::PlacementId;
 
 use crate::seat::feet_of;
 use crate::{
@@ -166,7 +166,7 @@ impl DoorSweeps {
 
 /// One toggle of one door (the core's event): sound, nav links and scripts read it.
 #[derive(Message, Clone, Copy, Debug, PartialEq, Eq)]
-pub struct DoorChanged(pub sf_interaction::DoorChanged);
+pub struct DoorChanged(pub ol_interaction::DoorChanged);
 
 /// One committed step of one door's leaf: its new world frame (the host moves the leaf's body and
 /// mesh). One per door per moving tick, none at rest or while blocked, and one per [`DoorRest`].
@@ -249,7 +249,7 @@ pub(crate) fn register(
 }
 
 /// Whether an approved `verb` acts on a door whose target is `open`.
-fn verb_acts(verb: Option<sf_interaction::TagId>, open: bool) -> bool {
+fn verb_acts(verb: Option<ol_interaction::TagId>, open: bool) -> bool {
     match verb {
         None => true,
         Some(v) if v == VERB_OPEN => !open,

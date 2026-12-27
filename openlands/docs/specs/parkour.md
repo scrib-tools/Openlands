@@ -36,14 +36,14 @@ The two makers' interviews above were read on 2026-12-17; their host is closed t
 ## Reuse check
 
 Nothing to take over whole: `bevy_ahoy` is a complete controller of its own, without slide or wall run, and would replace our mover. The probes are ours already
-(`sf_controller` `ContextQuery::WallBeside`, `Ceiling`). New is one field on a move rule, `drive`, with two kinds (`Glide`, `WallRun`), in `sf_action/src/drive.rs`.
+(`ol_controller` `ContextQuery::WallBeside`, `Ceiling`). New is one field on a move rule, `drive`, with two kinds (`Glide`, `WallRun`), in `ol_action/src/drive.rs`.
 
 ## Owner
 
 2026-12-17: "It would be nice to also have the movements of mirror's edge etc", and the two decisions at the end of this file. No page: his words fix which moves, his
 row `parkour` fixes the keys (none new). The numbers are guesses for him to tune (decided by the agents, owner to confirm).
 
-## Clips we have (names read from the two bundled packs, `bevyrrowind/assets/animation/quaternius/UAL{1,2}_RM.glb`)
+## Clips we have (names read from the two bundled packs, `scrib/assets/animation/quaternius/UAL{1,2}_RM.glb`)
 
 | Move | Clips | Missing |
 |---|---|---|

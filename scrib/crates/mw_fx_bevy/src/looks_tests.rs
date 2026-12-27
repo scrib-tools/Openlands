@@ -5,15 +5,15 @@ use std::path::Path;
 use bevy_app::TaskPoolPlugin;
 use bevy_asset::{AssetApp, AssetPlugin};
 use bevy_time::TimePlugin;
-use sf_skin_bevy::BodySettings;
-use sf_tunables_bevy::TunablesPlugin;
+use ol_skin_bevy::BodySettings;
+use ol_tunables_bevy::TunablesPlugin;
 
 use super::*;
 
 /// The framework's folder, and over it a mod's file of this text.
 fn vfs(folder: &Path, text: Option<&str>) -> Arc<Vfs> {
-    let layer = |id: &str, dir: &Path| sf_vfs::DirSource::scan(id, dir).expect("the folder reads");
-    let mut all = Vfs::builder().mount(layer("framework", &mw_base::GAME.dir().unwrap().join("../../superfargoth/base")));
+    let layer = |id: &str, dir: &Path| ol_vfs::DirSource::scan(id, dir).expect("the folder reads");
+    let mut all = Vfs::builder().mount(layer("framework", &mw_base::GAME.dir().unwrap().join("../../openlands/base")));
     if let Some(text) = text {
         let file = folder.join(Looks::PATH);
         std::fs::create_dir_all(file.parent().unwrap()).unwrap();

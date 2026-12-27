@@ -7,11 +7,11 @@ use bevy_ecs::message::Messages;
 use bevy_ecs::system::RunSystemOnce;
 use mw_boot_bevy::hot_reload::LiveRecords;
 use mw_game_core::player::HOST_KEY;
-use sf_effects_bevy::sf_effects::{EffectEvent, EffectOp, SourceClass, SourceTable};
-use sf_effects_bevy::{EffectCommand, EffectMessage, Effects, SourceTableRes};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::Attrs;
-use sf_stats_bevy::sf_stats::StatOwner;
+use ol_effects_bevy::ol_effects::{EffectEvent, EffectOp, SourceClass, SourceTable};
+use ol_effects_bevy::{EffectCommand, EffectMessage, Effects, SourceTableRes};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::Attrs;
+use ol_stats_bevy::ol_stats::StatOwner;
 use tes3::esp::{Alchemy, AlchemyData, AttributeId2, Effect, EffectId2, EffectRange, SkillId2, Spell, SpellData};
 
 use crate::created::{CreateError, CreatedRecords, SPELL, get_or_create};
@@ -85,7 +85,7 @@ fn a_created_potion_shows_its_name_weight_value_and_picture() {
     let records = app.world().resource::<ItemRecords>();
     let info = item_info(&records.0, &id);
     assert_eq!((info.name.as_str(), info.weight, info.value), ("Tonic", 0.5, 9));
-    assert_eq!(info.icon.as_deref(), Some("sf_ui_content://icons/m/flask.dds"));
+    assert_eq!(info.icon.as_deref(), Some("ol_ui_content://icons/m/flask.dds"));
     assert_eq!(crate::item_pictures::model(&records.0, &id).as_deref(), mw_world::source::resolve_base(&records.0, id.as_str()).unwrap().model.as_deref());
     assert_eq!(records.kind(&id), Some(TakeKind::Item), "it can be picked up");
     assert!(app.world().resource::<Rpg>().records().get::<Alchemy>(&id).is_some(), "the trade's records have it");
@@ -116,7 +116,7 @@ fn a_made_sword_in_the_hand_is_in_the_fight_until_a_load_takes_it() {
         (fight, crate::bash::held_weapon(&rpg.state.pc, rpg.records()).map(|w| w.best_max))
     };
     assert_eq!(seen(&app), (Some(21.0), Some(21.0)));
-    crate::created::replace(app.world_mut(), sf_save_bevy::sections::RecordOverlay::default());
+    crate::created::replace(app.world_mut(), ol_save_bevy::sections::RecordOverlay::default());
     assert_eq!(seen(&app), (None, None));
 }
 
@@ -170,7 +170,7 @@ fn a_record_made_right_after_a_reload_keeps_the_new_content() {
 /// The saved layout of a potion is the `tes3` crate's `Alchemy`. Saves hold it, so it may not change unseen: a field the
 /// crate adds has no default there, and every potion of an older save would be left out
 /// ([`a_potion_without_a_field_of_today_is_left_out`]). When this fails after an update of the crate: raise
-/// `RECORDS_VERSION`, give `sf_save_bevy::sections::records` a migration step that brings the old layout over, and
+/// `RECORDS_VERSION`, give `ol_save_bevy::sections::records` a migration step that brings the old layout over, and
 /// only then change the text here.
 #[test]
 fn the_saved_layout_of_a_potion_is_pinned() {
@@ -193,7 +193,7 @@ const POTION_LAYOUT: &str = concat!(
 /// What the pinned layout is there for: no field of the record has a default, and one too many is ignored.
 #[test]
 fn a_potion_without_a_field_of_today_is_left_out() {
-    use sf_save_bevy::sections::SavedValue;
+    use ol_save_bevy::sections::SavedValue;
     type Fields = Vec<(String, SavedValue)>;
     let (mut app, _) = app();
     let id = make(&mut app, &brew("Tonic", 9));
@@ -306,7 +306,7 @@ fn a_made_spell_can_be_learned_and_cast() {
     let id = make_spell(&mut app, &mercy("Small Mercy", 4));
     assert!(learn(&mut app, &id));
     let mut seen = app.world_mut().resource_mut::<Messages<EffectMessage>>().get_cursor_current();
-    app.world_mut().write_message(crate::cast::CastRequest { player: sf_rpg::PlayerId::HOST, source: id.clone(), target: None });
+    app.world_mut().write_message(crate::cast::CastRequest { player: ol_rpg::PlayerId::HOST, source: id.clone(), target: None });
     let mut cast = false;
     for _ in 0..3 {
         app.update();
@@ -320,9 +320,9 @@ fn a_made_spell_can_be_learned_and_cast() {
 #[test]
 fn a_made_spell_is_called_by_its_name() {
     let mut app = magic_app();
-    let en: sf_ui::LanguageIdentifier = "en".parse().unwrap();
-    let words = sf_ui::L10nSource { mod_id: "made-up".into(), locale: en.clone(), path: "words.ftl".into(), text: "spell-readied = Ready: { $name }".into() };
-    app.insert_resource(sf_ui_bevy::UiLocalizer(sf_ui::Localizer::build(&[en], &[words], false).0));
+    let en: ol_ui::LanguageIdentifier = "en".parse().unwrap();
+    let words = ol_ui::L10nSource { mod_id: "made-up".into(), locale: en.clone(), path: "words.ftl".into(), text: "spell-readied = Ready: { $name }".into() };
+    app.insert_resource(ol_ui_bevy::UiLocalizer(ol_ui::Localizer::build(&[en], &[words], false).0));
     let id = make_spell(&mut app, &mercy("Small Mercy", 4));
     learn(&mut app, &id);
     app.world_mut().write_message(crate::cast::readied::PickSpell(id.clone()));
@@ -330,7 +330,7 @@ fn a_made_spell_is_called_by_its_name() {
     let spell = id.clone();
     let name = move |texts: crate::magic_window::SpellTexts| texts.page().unwrap().name(&spell);
     assert_eq!(app.world_mut().run_system_once(name).unwrap(), "Small Mercy");
-    let marks = &app.world().resource::<sf_ui_screens::HudMarks>().0;
+    let marks = &app.world().resource::<ol_ui_screens::HudMarks>().0;
     assert!(marks.values().any(|m| m.contains("Small Mercy")) && marks.values().all(|m| !m.contains("save:")), "{marks:?}");
 }
 
@@ -340,7 +340,7 @@ fn loading_a_game_without_it_forgets_the_source() {
     let content = sources(&app);
     let id = make_spell(&mut app, &mercy("Small Mercy", 4));
     let saved = app.world().resource::<CreatedRecords>().overlay().clone();
-    crate::created::replace(app.world_mut(), sf_save_bevy::sections::RecordOverlay::default());
+    crate::created::replace(app.world_mut(), ol_save_bevy::sections::RecordOverlay::default());
     assert_eq!(sources(&app).get(&id), None);
     assert!(Arc::ptr_eq(&sources(&app), &content));
     assert!(!learn(&mut app, &id));
@@ -400,8 +400,8 @@ fn a_class_made_in_play_reads_back_as_it_was_made() {
     let shown = app.world().resource::<Rpg>().records().get::<Class>(&id).cloned();
     assert_eq!(shown, Some(Class { id: id.as_str().into(), ..class.clone() }));
     // The bytes of a save, in a game started again.
-    let bytes = sf_save_bevy::sf_save::encode(app.world().resource::<CreatedRecords>().overlay());
-    let overlay = sf_save_bevy::sf_save::decode(&bytes).expect("reads");
+    let bytes = ol_save_bevy::ol_save::encode(app.world().resource::<CreatedRecords>().overlay());
+    let overlay = ol_save_bevy::ol_save::decode(&bytes).expect("reads");
     let mut later = App::new();
     later.insert_resource(Rpg::new(db.clone()).unwrap());
     crate::inventory::add(&mut later, Some(db));
@@ -466,7 +466,7 @@ fn the_talk_knows_the_class_of_this_game() {
     let who = PlayerIdentity { name: "Made Up".into(), race: RecordId::new(test_records::CASTER_RACE), class: RecordId::new(DRAFT), ..PlayerIdentity::default() };
     let mut play = |class: &str| {
         // As a new game's baseline: no made records, and the quick start's identity until the character is taken.
-        crate::created::replace(app.world_mut(), sf_save_bevy::sections::RecordOverlay::default());
+        crate::created::replace(app.world_mut(), ol_save_bevy::sections::RecordOverlay::default());
         app.insert_resource(PlayerIdentity { name: "Quick".into(), ..who.clone() });
         become_new(app.world_mut(), HOST_KEY, who.clone(), Some(&Class { name: class.into(), ..Class::default() })).unwrap();
         app.update();

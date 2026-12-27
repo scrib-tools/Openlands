@@ -1,10 +1,10 @@
 //! The sample's tunables: declared here, given their values by `base/assets/records/tunables.ron`, live in [`Feel`].
 
 use bevy::prelude::*;
-use sf_action::CharacterParams;
-use sf_controller::MoverParams;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_action::CharacterParams;
+use ol_controller::MoverParams;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
 
 macro_rules! tunable {
     ($name:literal = $value:literal, $min:literal..$max:literal, $unit:expr, $net:expr, $help:literal) => {
@@ -108,7 +108,7 @@ impl Feel {
 pub(crate) fn add(app: &mut App) {
     app.init_resource::<Feel>();
     #[cfg(feature = "net")]
-    app.register_tunables(sf_net::TUNABLES);
+    app.register_tunables(ol_net::TUNABLES);
     let _ = app.add_tunable(&HEIGHT).bind_resource(|f: &mut Feel, v| f.height = v);
     let _ = app.add_tunable(&RADIUS).bind_resource(|f: &mut Feel, v| f.radius = v);
     let _ = app.add_tunable(&WALK).bind_resource(|f: &mut Feel, v| f.walk = v);

@@ -10,7 +10,7 @@
 //!   Bevy draws a node again only when a component of it changed, and then reads the faded colours; so the two passes
 //!   report no change, but for the frame the opacity itself changes.
 //! - A part that never shows has the opacity 0: `Display` and `Visibility` stay with the part's own code.
-//! - **The player's file** ([`sf_ui::hud_file`]) lies beside the profile of [`UiProfile`]: read when the profile is loaded,
+//! - **The player's file** ([`ol_ui::hud_file`]) lies beside the profile of [`UiProfile`]: read when the profile is loaded,
 //!   written only by [`HudLayout::keep`]. The arrangement under it is the setting `ui.hud.layout`.
 
 use std::borrow::Cow;
@@ -29,10 +29,10 @@ use bevy_text::{EmSize, RemSize, StrikethroughColor, TextBackgroundColor, TextCo
 use bevy_ui::prelude::*;
 use bevy_ui::widget::{InlineImage, TextShadow};
 use bevy_ui::{BorderGradient, OuterColor, UiSystems, Val2};
-use sf_records::RecordDb;
-use sf_tunables_bevy::{SetBy, Tunables, TunablesAppExt};
-use sf_ui::hud_layout::{Anchor9, HUD_LAYOUT_ACTIVE, HUD_SAFE_PCT, HudScreenSize, Side, hud_layouts, hud_parts, place_of};
-use sf_ui::{HudFileError, HudLayoutDef, HudPartDef, HudPlace, hud_layout_path, read_hud_layout, write_hud_layout};
+use ol_records::RecordDb;
+use ol_tunables_bevy::{SetBy, Tunables, TunablesAppExt};
+use ol_ui::hud_layout::{Anchor9, HUD_LAYOUT_ACTIVE, HUD_SAFE_PCT, HudScreenSize, Side, hud_layouts, hud_parts, place_of};
+use ol_ui::{HudFileError, HudLayoutDef, HudPartDef, HudPlace, hud_layout_path, read_hud_layout, write_hud_layout};
 
 use crate::UiProfile;
 

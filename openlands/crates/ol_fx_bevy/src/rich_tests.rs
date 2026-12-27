@@ -2,9 +2,9 @@
 #![allow(clippy::cast_possible_truncation, clippy::cast_sign_loss, clippy::cast_precision_loss)] // places and pixels
 
 use bevy_hanabi::EffectAsset;
-use sf_fx::Erode;
-use sf_wind::{Wind, WindSettings};
-use sf_wind_bevy::{WindField, WindOrigin};
+use ol_fx::Erode;
+use ol_wind::{Wind, WindSettings};
+use ol_wind_bevy::{WindField, WindOrigin};
 
 use super::*;
 use crate::{FxSource, StandingFx};

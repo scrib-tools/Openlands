@@ -1,6 +1,6 @@
 # Crate splits: the big game crates and their tests (ROADMAP 1.14)
 
-Design only (2026-12-13), nothing built. Measurement and method: `bevyrrowind/docs/research/build-speed-2026-12-13.md`
+Design only (2026-12-13), nothing built. Measurement and method: `scrib/docs/research/build-speed-2026-12-13.md`
 "Where test time goes". Split rules: `crate-graph.md` (no `pub use` shims across a new boundary, split by change frequency,
 tests move with their module, `git mv`, CATALOG and census updates, hakari `final-excludes` for Bevy-free crates) and
 CONTRIBUTING "Integration tests: one binary per crate".
@@ -70,7 +70,7 @@ until the levels crate takes it) calls them in today's order, core first; the pl
 
 **Depth** (`node tools/crate-graph.mjs simulate`, plan with the four crates plus §2's): `mw_walkers_bevy` depth 6 -> 8, above
 10 -> 15; `mw_held_bevy` 7; `mw_activities_bevy` 4 (above 5: exterior, devtools, levels, app); `mw_expression_bevy` 5;
-`sf_ai_bevy` 8 -> 10, `sf_interaction_bevy` 8 -> 10, `sf_world_bevy` 11 -> 12. Without held (activities under the player)
+`ol_ai_bevy` 8 -> 10, `ol_interaction_bevy` 8 -> 10, `ol_world_bevy` 11 -> 12. Without held (activities under the player)
 activities sits at depth 6 with 10 crates above, so a hot activities edit would rebuild the player, scripts, rpg and crime as
 well. Depth grows but the code on the critical path does not: an edit below walkers compiles the same lines in four units
 instead of one (plus ~1-2 s of fixed cost each), and activities and expression build in parallel. Core's longest path runs
@@ -98,7 +98,7 @@ Couplings read from the code:
   `:452` `ai_lab::LabParts::of`, `:454` `level::add`, `:800` `water_worldspaces`, `:819` `ai_lab::wire`. **Cut:** `ExteriorOptions.level`
   becomes `Option<Box<dyn ExteriorLevel>>`, a trait in core with `wet()` (the pool's worldspace) and `add(app, store)`, which
   returns the late wiring run after the doors (the AI lab's). `water_worldspaces` is pure data and moves to core. The app
-  (`apps/bevyrrowind/src/level.rs`, already the only user of `mw_exterior_bevy::level` outside the crate) builds it from
+  (`apps/scrib/src/level.rs`, already the only user of `mw_exterior_bevy::level` outside the crate) builds it from
   `mw_levels_bevy`. This is `crate-graph.md` D4's "registration moves to the app".
 - `rock_materials.rs:43,82 -> level::texture_lab::{texture_path, swatch_source}`: both move to `rock_materials`.
 - Frontend uses nothing of core except `phase`, which moves with it. One composition test (`pause_menu.rs:~510-560`: New
@@ -147,7 +147,7 @@ test prints SKIPPED and returns, as today):
   skeleton. `baked_humanoid`, `current_body` and `turning_body` become thin calls to it.
 
 **What is not shared:** the `App` and its `World` (mutable, not `Sync`, one per test), streaming results, spawned NPCs, and
-navmeshes built into a temp directory. `RecordDb` is not `Clone` (`sf_records/src/lib.rs:89`), so a test that mutates the
+navmeshes built into a temp directory. `RecordDb` is not `Clone` (`ol_records/src/lib.rs:89`), so a test that mutates the
 records (`ai_places_tests.rs:57` `let mut db`) keeps a private load; anything that patches the bake's inputs
 (`joins_measure_tests`, a mod's patch) keeps its own uncached bake.
 
@@ -172,19 +172,19 @@ Score = thousands of lines x test commands a week x commits since 2026-11-15 / 1
 | Crate | Lines (test files) | Test cmds/week (alone) | Commits / file-commits | Score | Proposed split |
 |---|---:|---:|---:|---:|---|
 | `mw_bake` | 26.5k (11.3k) | 96 (84) | 54 / 151 | 1376 | `crate-graph.md` D3: `mw_baked` (readers) / `mw_bake` (steps) / `mw_bake_bevy`; then `nav` (2.7k, 8) and `anim` (1.3k, 9) bake steps as their own crates |
-| `sf_interaction` | 16.4k | 75 (15) | 71 / 245 | 872 | `life` + `activity` records and rules (life 2.2k + tests, 23) apart from object use, claims, fire; `params` (29) is the hot shared file: map it first |
-| `sf_interaction_bevy` | 15.4k | 69 (13) | 75 / 228 | 798 | seat (`seat`, `seat_clips`, `tests_seat`: 2.6k, 31) apart; `lib.rs` (1.2k, 60 commits) is registration: split it per plugin first |
-| `sf_sky_bevy` | 15.7k (5.1k) | 38 (16) | 55 / 161 | 328 | local lights and shadows (`lamp_cache*`, `local_shadows`, `shadow_budget`: 6.4k, 61) apart from sky and quality; the `local-shadows` lane owns it |
+| `ol_interaction` | 16.4k | 75 (15) | 71 / 245 | 872 | `life` + `activity` records and rules (life 2.2k + tests, 23) apart from object use, claims, fire; `params` (29) is the hot shared file: map it first |
+| `ol_interaction_bevy` | 15.4k | 69 (13) | 75 / 228 | 798 | seat (`seat`, `seat_clips`, `tests_seat`: 2.6k, 31) apart; `lib.rs` (1.2k, 60 commits) is registration: split it per plugin first |
+| `ol_sky_bevy` | 15.7k (5.1k) | 38 (16) | 55 / 161 | 328 | local lights and shadows (`lamp_cache*`, `local_shadows`, `shadow_budget`: 6.4k, 61) apart from sky and quality; the `local-shadows` lane owns it |
 | `mw_player_bevy` | 10.6k | 50 (13) | 59 / 162 | 312 | combat and sparring (`combat`, `tests_combat`, `tests_sparring`: 2.8k, 41) apart; after §1 |
-| `sf_ai` | 24.5k | 19 (2) | 51 / 218 | 237 | leave for now (65 modules, mostly cold; `schedule` 10); revisit with `htn` + `exec` (2.1k) as a planner crate |
-| `sf_world_bevy` | 15.7k (4.6k) | 43 (29) | 34 / 117 | 229 | warm-up (`precache`, `reveal`, `catalog_warm`, `resident_warm`: 4.4k, 39) apart from streaming; `crate-graph.md` D5 first |
-| `sf_anim_graph` | 17.2k (4.8k) | 53 (18) | 25 / 103 | 227 | creature and style templates (`creature`, `style`: 2.2k, 4) are cold, so move them down or out; the instance runtime stays |
-| `sf_anim` | 20.4k (4.1k) | 42 (25) | 19 / 67 | 162 | leave (cold); if needed `cook` + `retarget` (2.6k) as a bake-side crate (D3 pattern) |
-| `sf_worldgen` | 47.5k (0.5k) | 4 (2) | 54 / 263 | 103 | leave for test time (4 cmds); for dev builds, landforms (stratovolcano, landform(s), cliffs, valley: 10k, 14) apart from scatter (3k, 30) |
-| `sf_ai_bevy` | 15.3k (6.0k) | 11 (3) | 57 / 195 | 96 | leave; `logical` (1.7k, 20) is the hot part |
+| `ol_ai` | 24.5k | 19 (2) | 51 / 218 | 237 | leave for now (65 modules, mostly cold; `schedule` 10); revisit with `htn` + `exec` (2.1k) as a planner crate |
+| `ol_world_bevy` | 15.7k (4.6k) | 43 (29) | 34 / 117 | 229 | warm-up (`precache`, `reveal`, `catalog_warm`, `resident_warm`: 4.4k, 39) apart from streaming; `crate-graph.md` D5 first |
+| `ol_anim_graph` | 17.2k (4.8k) | 53 (18) | 25 / 103 | 227 | creature and style templates (`creature`, `style`: 2.2k, 4) are cold, so move them down or out; the instance runtime stays |
+| `ol_anim` | 20.4k (4.1k) | 42 (25) | 19 / 67 | 162 | leave (cold); if needed `cook` + `retarget` (2.6k) as a bake-side crate (D3 pattern) |
+| `ol_worldgen` | 47.5k (0.5k) | 4 (2) | 54 / 263 | 103 | leave for test time (4 cmds); for dev builds, landforms (stratovolcano, landform(s), cliffs, valley: 10k, 14) apart from scatter (3k, 30) |
+| `ol_ai_bevy` | 15.3k (6.0k) | 11 (3) | 57 / 195 | 96 | leave; `logical` (1.7k, 20) is the hot part |
 | `mw_rpg_bevy` | 17.7k (1.1k) | 2 (1) | 49 / 132 | 17 | `dialogue` (12.7k, 97) as `mw_dialogue_bevy`: few tests, but every edit rebuilds 5k more and the dependents |
-| `sf_rpg` | 14.7k | 2 (2) | 22 / 130 | 6 | leave (`rules` 3.1k, 45 is hot; tests rare) |
-| `sf_ui_screens` | 19.0k | 0 | 12 / 35 | 0 | leave |
+| `ol_rpg` | 14.7k | 2 (2) | 22 / 130 | 6 | leave (`rules` 3.1k, 45 is hot; tests rare) |
+| `ol_ui_screens` | 19.0k | 0 | 12 / 35 | 0 | leave |
 
 Each row gets its own module map (as in §1) before its slice: the one-line proposals check sizes and churn, not coupling.
 
@@ -193,7 +193,7 @@ Each row gets its own module map (as in §1) before its slice: the one-line prop
 One commit each, through `cargo_turn.sh`, every dependent switched in the same commit, tests moved with `git mv`. **Proof for
 every slice:** (a) edit-then-test seconds before and after with the build-speed method (warm target, quiet machine, a
 `black_box` line inserted, `--timings`, the edit reverted and timed again); (b) every moved test passes **by name** (the
-`--list` before and after is diffed, and nothing is lost); (c) `build -p bevyrrowind` succeeds (on CI for a manifest slice:
+`--list` before and after is diffed, and nothing is lost); (c) `build -p scrib` succeeds (on CI for a manifest slice:
 `ci_push.sh`); (d) manifest slices also pass `cargo deny check`, `cargo hakari generate --diff`, `bash tools/bevy_variants.sh`,
 `node tools/crate-graph.mjs variants -p <new crates>` (no new differing crate) and `simulate`'s depths above. Minutes are per week.
 
@@ -237,8 +237,8 @@ timed one-line edit of the measuring agent, reverted.
 - **S3a is the real work.** About 12 cuts, two of them behaviour-shaped (`BodyLost` observers in place of one cleanup system,
   the performer's asks written by hosts). Their order inside a frame must stay the same: the suite by name, plus one owner
   look at a busy street scene before S3d merges.
-- **Depth rises by one or two on paper.** Serial seconds should not, but a low-crate edit before and after (`touch sf_ai_bevy`,
-  `cargo build -p bevyrrowind`) checks it. If it rises by more than ~2 s, merge held back into core.
+- **Depth rises by one or two on paper.** Serial seconds should not, but a low-crate edit before and after (`touch ol_ai_bevy`,
+  `cargo build -p scrib`) checks it. If it rises by more than ~2 s, merge held back into core.
 - **Moved files lose `git log` continuity** unless `git mv` is used alone in a commit (history follows with `--follow`).
 - **Fixture sharing hides order effects:** a test that mutated shared data would leak into others. The data is behind `Arc`
   with no interior mutability; review that no `get_mut`/`Arc::make_mut` is used on it.

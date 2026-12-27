@@ -15,7 +15,7 @@
 use bevy_asset::RenderAssetUsages;
 use bevy_math::Vec3;
 use bevy_mesh::{Indices, Mesh, PrimitiveTopology, VertexAttributeValues};
-use sf_model::{CookSettings, Cooked, Material, MeshData, Model, Node, Tangent, Vertex, cook_with};
+use ol_model::{CookSettings, Cooked, Material, MeshData, Model, Node, Tangent, Vertex, cook_with};
 
 /// A unit quad in the XZ plane facing +Y, U along +X (or −X when
 /// `mirrored`), V along +Z.

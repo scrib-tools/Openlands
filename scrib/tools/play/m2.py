@@ -3,7 +3,7 @@
 # One cheat, the owner's order of 2026-12-22 for the test: the player gets HEALTH through the console after New Game, because a new
 # character does not survive the rats (BG-433, open). A PASS here says nothing about the fight being fair.
 # (The Nerano key of the Thieves Guild needs a trader's tongue: a new character's bribes only make Sovor angrier.)
-#   python bevyrrowind/tools/play/m2.py [fair] [console line ...]   fair: no extra health, and the guard is used between swings. A line e.g. "combat.lean.enabled true": run after New Game, said in the log
+#   python scrib/tools/play/m2.py [fair] [console line ...]   fair: no extra health, and the guard is used between swings. A line e.g. "combat.lean.enabled true": run after New Game, said in the log
 import re, sys, time
 from drive import *
 from m1 import carry_on, facts, new_game, same_world, save_and_quit, to_menu
@@ -64,13 +64,13 @@ def ask(topic, expect, choice=None):
 
 def dead(record):
     """How many of `record` have died, as the game's log counts them."""
-    log = (ROOT / 'bevyrrowind/target/run_dev.err.log').read_text('utf8', 'replace')
+    log = (ROOT / 'scrib/target/run_dev.err.log').read_text('utf8', 'replace')
     return max((int(n) for n in re.findall(re.escape(record) + r' dead: (\d+)', log)), default=0)
 
 
 def bodies():
     """The entities that have died, by the game's log ("combat: 77589v2 died"; BRP counts an entity's index down from the top)."""
-    log = (ROOT / 'bevyrrowind/target/run_dev.err.log').read_text('utf8', 'replace')
+    log = (ROOT / 'scrib/target/run_dev.err.log').read_text('utf8', 'replace')
     return {(int(v) << 32) + 0xFFFFFFFF - int(i) for i, v in re.findall(r'combat: (\d+)v(\d+) died', log)}
 
 
@@ -83,7 +83,7 @@ def locked():
 
 def blows():
     """How many blows the game's log has landed so far, on anybody."""
-    return (ROOT / 'bevyrrowind/target/run_dev.err.log').read_text('utf8', 'replace').count('combat hit: ')
+    return (ROOT / 'scrib/target/run_dev.err.log').read_text('utf8', 'replace').count('combat hit: ')
 
 
 def guard_a_blow(holds=2, hold=1.0):

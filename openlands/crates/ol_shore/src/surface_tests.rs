@@ -2,7 +2,7 @@
 //! for the CPU water query.
 
 use glam::{DVec2, Vec2, Vec3};
-use sf_tunables::{SetBy, Tunables};
+use ol_tunables::{SetBy, Tunables};
 
 use crate::ShoreFrame;
 use crate::surface::{
@@ -215,8 +215,8 @@ fn the_surface_samples_bilinearly_and_clamps_at_the_rim() {
     // Outside the square (either axis): no sample, also through the trait.
     assert!(s.at(world(-4.1, 0.0)).is_none());
     assert!(s.at(world(0.0, 4.1)).is_none());
-    assert!(sf_water::SimSurface::sample(&s, world(0.0, 4.1)).is_none());
-    assert!(sf_water::SimSurface::sample(&s, world(0.5, 0.5)).is_some());
+    assert!(ol_water::SimSurface::sample(&s, world(0.0, 4.1)).is_none());
+    assert!(ol_water::SimSurface::sample(&s, world(0.5, 0.5)).is_some());
 }
 
 #[test]
@@ -272,7 +272,7 @@ fn the_surface_weight_is_swashs_domain_mask_times_the_fade() {
         let w = frame.to_world(local);
         DVec2::new(f64::from(w.x), f64::from(w.y))
     };
-    let weight = |local: Vec2| sf_water::SimSurface::weight(&s, at(local));
+    let weight = |local: Vec2| ol_water::SimSurface::weight(&s, at(local));
     assert_eq!(weight(Vec2::ZERO), 1.0, "the interior is all sim");
     let e = |d: f32| -> f32 {
         let t = ((d - 0.1) / 2.9).clamp(0.0, 1.0);
@@ -289,6 +289,6 @@ fn the_surface_weight_is_swashs_domain_mask_times_the_fade() {
     // The fade scales it (the moving window's ramp).
     let mut half = s.clone();
     half.fade = 0.5;
-    assert!((sf_water::SimSurface::weight(&half, at(Vec2::new(0.0, 3.0))) - 0.5 * e(1.0)).abs() < 1e-6);
-    assert_eq!(sf_water::SimSurface::weight(&half, at(Vec2::ZERO)), 0.5);
+    assert!((ol_water::SimSurface::weight(&half, at(Vec2::new(0.0, 3.0))) - 0.5 * e(1.0)).abs() < 1e-6);
+    assert_eq!(ol_water::SimSurface::weight(&half, at(Vec2::ZERO)), 0.5);
 }

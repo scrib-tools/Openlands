@@ -1,6 +1,6 @@
 //! Concern discovery and noticing on the host (`AI21`; world-reactions.md "Pipeline" 4-5, ai.md "Tiers and
-//! budget"): each simulated actor finds the board's concerns at its own tier's precision ([`sf_ai::discover`]),
-//! [`sf_ai::notice`] chooses what it does about them, and a heavy rung that wins the drive arbiter pushes a
+//! budget"): each simulated actor finds the board's concerns at its own tier's precision ([`ol_ai::discover`]),
+//! [`ol_ai::notice`] chooses what it does about them, and a heavy rung that wins the drive arbiter pushes a
 //! `Reaction` investigation on its stack.
 //!
 //! - **The game's system** calls [`AiDiscovery::step`] once per fixed tick in [`AiDiscoverySystems`] (after the
@@ -18,14 +18,14 @@
 //!   first; the rest wait in [`AiEdgeBacklog`] for the next ticks (BG-143: 512 edges in one step cost 2.3 ms, a
 //!   hitch when a city changes shift on the hour). A waiting actor is served from its state at that tick: one that
 //!   left (a route) or was promoted is dropped, one with two edges waiting is served once.
-//! - **Choose**: [`sf_ai::notice`] over the found concerns with the loaded [`AiConcernRules`], the host's
-//!   [`AiRelations`] and the actor's [`sf_ai::NoticeMemory`] (kept per actor in [`AiNoticers`] whatever its tier, so
+//! - **Choose**: [`ol_ai::notice`] over the found concerns with the loaded [`AiConcernRules`], the host's
+//!   [`AiRelations`] and the actor's [`ol_ai::NoticeMemory`] (kept per actor in [`AiNoticers`] whatever its tier, so
 //!   the rate limit carries across tier changes). A heavy rung fills the `Notice` drive's inputs and runs
-//!   [`sf_ai::arbitrate`] over [`AiDrives`] (actors with a directive stack only); when the `notice` drive wins,
-//!   [`sf_ai::push_investigation`]. Every notice is written as an [`AiNoticed`] message (the Glance and Bark
+//!   [`ol_ai::arbitrate`] over [`AiDrives`] (actors with a directive stack only); when the `notice` drive wins,
+//!   [`ol_ai::push_investigation`]. Every notice is written as an [`AiNoticed`] message (the Glance and Bark
 //!   overlays' consumers read it: the look-at, `AI30`'s bark cue).
 //!
-//! Not here: who owns what beyond [`sf_ai::Concern::owner`] (the game's [`AiRelations`]), Confront/Report
+//! Not here: who owns what beyond [`ol_ai::Concern::owner`] (the game's [`AiRelations`]), Confront/Report
 //! (`AI22`), actor-state concerns (`AI28b`). Nothing is saved: the memory and pending sightings are
 //! per-tick state, the investigation is on the saved stack.
 
@@ -36,16 +36,16 @@ use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
 use glam::Vec3;
-use sf_ai::{
+use ol_ai::{
     ActorKey, AllocConfig, ArbiterState, CombatInputs, Concern, ConcernId, ConcernRelation, DirectiveDone, DirectiveId, DiscoverConfig, DriveId,
     DriveLoadReport, Drives, GameTime, Inputs, NoticeInputs, NoticeMemory, Noticed, OwnerOrStranger, RelationOf,
     StackPolicy, Tier, arbitrate, concern_ray, concern_seen, notice, push_investigation, room_pass, schedule_edge, sight_checks,
 };
-use sf_controller_bevy::{Dormant, Mover};
-use sf_ids::GameInstant;
-use sf_records::RecordDb;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_controller_bevy::{Dormant, Mover};
+use ol_ids::GameInstant;
+use ol_records::RecordDb;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::alloc::{AiAllocSettings, AiAllocStats, AiTier};
 use crate::concerns::{AiConcernBoard, AiConcernFeeds, AiConcernRules, AiConcernSystems, AiNoticeConfig};
@@ -157,7 +157,7 @@ impl RelationOf for Relations<'_> {
         self.0.relation(observer, concern)
     }
 
-    fn temperament(&self, observer: ActorKey) -> Option<sf_ai::TemperamentId> {
+    fn temperament(&self, observer: ActorKey) -> Option<ol_ai::TemperamentId> {
         self.0.temperament(observer)
     }
 }
@@ -184,8 +184,8 @@ impl AiDrives {
         let inputs = NoticeInputs::register(&mut vocab);
         let combat_inputs = CombatInputs::register(&mut vocab);
         let drives = Drives::build(db, &vocab)?;
-        let notice = drives.drive_id(sf_ai::NOTICE_DRIVE);
-        let combat = drives.drive_id(sf_ai::COMBAT_DRIVE);
+        let notice = drives.drive_id(ol_ai::NOTICE_DRIVE);
+        let combat = drives.drive_id(ol_ai::COMBAT_DRIVE);
         Ok(Self { drives: Some(drives), inputs, combat_inputs, notice, combat })
     }
 
@@ -203,15 +203,15 @@ impl AiDrives {
 }
 
 impl Default for AiDrives {
-    /// The framework's drives ([`sf_ai::DEFAULT_DRIVES`]).
+    /// The framework's drives ([`ol_ai::DEFAULT_DRIVES`]).
     fn default() -> Self {
         let mut db = RecordDb::new();
-        let source = db.add_source("sf_ai", &[]);
-        let built = sf_ai::register_drive_kinds(&mut db)
+        let source = db.add_source("ol_ai", &[]);
+        let built = ol_ai::register_drive_kinds(&mut db)
             .ok()
-            .and_then(|()| sf_ai::apply_default_drives(&mut db, source).ok())
+            .and_then(|()| ol_ai::apply_default_drives(&mut db, source).ok())
             .and_then(|_| Self::build(&db).ok());
-        // The shipped file is parsed by sf_ai's tests: an empty set only if it were broken.
+        // The shipped file is parsed by ol_ai's tests: an empty set only if it were broken.
         built.unwrap_or_else(|| {
             let mut vocab = Inputs::new();
             let inputs = NoticeInputs::register(&mut vocab);
@@ -220,9 +220,9 @@ impl Default for AiDrives {
     }
 }
 
-/// Reads `db`'s drives into [`AiDrives`]; on refused records logs them (target `sf_ai`) and keeps the drives it
+/// Reads `db`'s drives into [`AiDrives`]; on refused records logs them (target `ol_ai`) and keeps the drives it
 /// had, and a db that defines no drive keeps them too (an app without the host's base records). Returns whether
-/// it loaded. The host applies [`sf_ai::DEFAULT_DRIVES`] below its mods first.
+/// it loaded. The host applies [`ol_ai::DEFAULT_DRIVES`] below its mods first.
 pub fn load_drives(world: &mut World, db: &RecordDb) -> bool {
     match AiDrives::build(db) {
         Ok(d) if d.drives.as_ref().is_none_or(Drives::is_empty) => false,
@@ -231,7 +231,7 @@ pub fn load_drives(world: &mut World, db: &RecordDb) -> bool {
             true
         }
         Err(report) => {
-            log::error!(target: "sf_ai", "drives refused: {report:?}");
+            log::error!(target: "ol_ai", "drives refused: {report:?}");
             false
         }
     }
@@ -401,7 +401,7 @@ impl AiDiscovery<'_, '_> {
             }
             let (t, due) = match tier {
                 Some(at) => (at.tier, at.decides_at(alloc_tick, &alloc_cfg, clock.tick_s)),
-                None => (Tier::Full, sf_ai::due(key, clock.tick, full_period)),
+                None => (Tier::Full, ol_ai::due(key, clock.tick, full_period)),
             };
             if !due || t == Tier::Logical {
                 continue;

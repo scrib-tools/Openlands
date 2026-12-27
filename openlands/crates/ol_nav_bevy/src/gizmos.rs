@@ -17,7 +17,7 @@ use bevy_gizmos::config::GizmoConfigStore;
 use bevy_gizmos::gizmos::Gizmos;
 use bevy_math::Isometry3d;
 use glam::{Vec2, Vec3};
-use sf_nav::{AreaId, LinkRefusal, LinkReport, PolyFlags, TileGeometry, TraverseKind};
+use ol_nav::{AreaId, LinkRefusal, LinkReport, PolyFlags, TileGeometry, TraverseKind};
 
 use crate::link_view::refusal_name;
 use crate::{
@@ -126,7 +126,7 @@ fn draw(
     mut gizmos: Gizmos,
 ) {
     let mut count = NavDrawn::default();
-    let shown = |ws: &sf_world::WorldspaceId| frame.worldspace.as_ref().is_none_or(|w| w == ws);
+    let shown = |ws: &ol_world::WorldspaceId| frame.worldspace.as_ref().is_none_or(|w| w == ws);
     if layers.tiles
         && let Some(meshes) = &meshes
     {

@@ -1,12 +1,12 @@
-//! Actor placements of `sf_world_bevy` streaming as characters, and the
+//! Actor placements of `ol_world_bevy` streaming as characters, and the
 //! worldspace render layers of every character ([`follow_worldspace_layers`]).
 
 use bevy_camera::visibility::{RenderLayers, Visibility, VisibilityClass};
 use bevy_ecs::prelude::*;
 use bevy_mesh::Mesh3d;
-use sf_character::CharacterState;
-use sf_world::{IndexedPlacement, Level, PlacementFlags, PlacementId};
-use sf_world_bevy::{PlacementSpawner, SpawnCx, WorldspaceRoot};
+use ol_character::CharacterState;
+use ol_world::{IndexedPlacement, Level, PlacementFlags, PlacementId};
+use ol_world_bevy::{PlacementSpawner, SpawnCx, WorldspaceRoot};
 
 use crate::{Character, Characters, HeldLightSlot, ShadowLayers};
 

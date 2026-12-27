@@ -2,8 +2,8 @@
 
 use glam::DVec2;
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
-use sf_world::{RecordRef, Worldspace, WorldspaceId};
+use ol_records::RecordId;
+use ol_world::{RecordRef, Worldspace, WorldspaceId};
 
 /// What kind of water a body is: decides its mesh, waves and defaults.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -189,10 +189,10 @@ impl WaterOptics {
     }
 }
 
-/// `RecordId` as a plain string (`sf_records` keeps ids serde-free).
+/// `RecordId` as a plain string (`ol_records` keeps ids serde-free).
 mod record_id {
     use serde::{Deserialize, Deserializer, Serializer};
-    use sf_records::RecordId;
+    use ol_records::RecordId;
 
     pub(super) fn serialize<S: Serializer>(id: &RecordId, s: S) -> Result<S::Ok, S::Error> {
         s.serialize_str(id.as_str())

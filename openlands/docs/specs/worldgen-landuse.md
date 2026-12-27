@@ -5,8 +5,8 @@ made by the vendored Magna Urbis (MU) land-use module through its own data, read
 
 - **Crates.** `scrib-worldgen` (AGPL, files only): `vendor/magna-urbis` (patches 06, 07), new `crates/landuse`
   (`worldgen-landuse`), reusing `crates/roads` (frame, sites, water readers) and `crates/settle` (wall-run filler,
-  `placements.json`). Scrib (GPL): new `sf_worldgen::landuse` (Bevy-free reader + queries); game `mw_worldgen`
-  (`layers.rs`, `flora.rs`, `town.rs`); data `bevyrrowind/worldgen/landuse.toml`, `landuse-x10.toml`,
+  `placements.json`). Scrib (GPL): new `ol_worldgen::landuse` (Bevy-free reader + queries); game `mw_worldgen`
+  (`layers.rs`, `flora.rs`, `town.rs`); data `scrib/worldgen/landuse.toml`, `landuse-x10.toml`,
   `mu-packs/landuse.json`.
 - **Research:** the MU source at rev 21e2217 (`vendor/magna-urbis/VENDOR.md:8-9`); capability row 11 and plan C-9 of
   `scrib-worldgen/docs/research/magna-urbis-capabilities-2026-11-24.md:65`, `:182-183` (verified below, not copied).
@@ -78,7 +78,7 @@ same bytes.
 **Neighbours (V).** `site::choose_site` returns `dWater`, `dSea`, `hab` (height above water level), `cost`
 (`core/src/site.rs:692-703`, `:806`, `:1547`) at a fixed position (`:1383`; exact seat U). `Terrain::resources()`
 gives `arable` (`S/mod.rs:454`, `resources/potentials.rs:63`). Patches 04, 05 are `sites.md`'s (`:136`, `:177`).
-SW calls no land use today (grep: comments only). Scrib: `sf_worldgen::layers` (`layers.rs:1-44`) is written by
+SW calls no land use today (grep: comments only). Scrib: `ol_worldgen::layers` (`layers.rs:1-44`) is written by
 `mw_worldgen/src/layers.rs`; scatter's `excluded` = stamp weight > 0 (`flora.rs:335-337`); groundcover maps layer
 weights to species (`groundcover.md:87`).
 
@@ -122,10 +122,10 @@ furlongs, strips, closes, headlands, ways (`L/rural.rs:926-1611`).
 
 - **Bevy 0.20:** not applicable, offline tool. At runtime land use is ground layers, groundcover, scatter instances,
   road ribbons and static placements through existing systems: 0 new runtime systems.
-- **Crates:** MU is the owner's choice. Scrib's reader needs only `serde`/`serde_json` (already in `sf_worldgen`).
+- **Crates:** MU is the owner's choice. Scrib's reader needs only `serde`/`serde_json` (already in `ol_worldgen`).
   No new dependency on either side.
 - **Ours:** `crates/roads` (`raster.rs:21-52` frame, sites and water readers), `crates/settle/src/filler.rs` (kit
-  pieces end to end along a line, gates), `placements.json` + `worldgen-town`, `sf_worldgen::roads` ribbons, the
+  pieces end to end along a line, gates), `placements.json` + `worldgen-town`, `ol_worldgen::roads` ribbons, the
   groundcover rule table.
 
 ## Industry comparison
@@ -195,7 +195,7 @@ ring with `settle`'s filler (whole pieces, a gate piece where a way, headland or
 shared with a road ribbon or an anchor band, and writes `landuse/placements.json` (format 1, `instances` only, one
 group key per parish). `worldgen-town` turns it into a native mod, one `sf.placement_group` per parish.
 
-**Scrib consumers (generic reader `sf_worldgen::landuse`, names no game).**
+**Scrib consumers (generic reader `ol_worldgen::landuse`, names no game).**
 - `LandUse::read(dir)`; `kind_at(x, y)` (bucket grid, pure point query); `ways()` as `roads::Segment`s of class
   `track`, merged at read (`roads.json` stays the router's product).
 - Layers: the adapter's layer writer paints each kind into the global layer grid by its table, headlands as pasture;
@@ -204,16 +204,16 @@ group key per parish). `worldgen-town` turns it into a native mod, one `sf.place
   commons scale tree intensity by `tree_scale`. Orchards: `rows(area, spacing, row_gap, jitter)` along `strip_angle`,
   a scatter species rank-cut by the scatter budget. Field ways: the existing road ribbon path. Map: Later.
 
-## Adapter data (Bevyrrowind)
+## Adapter data (Scrib)
 
-- `bevyrrowind/worldgen/landuse-x10.toml` (recipe for `worldgen-landuse`): `cell_m`, margins, `farm_population`, per
+- `scrib/worldgen/landuse-x10.toml` (recipe for `worldgen-landuse`): `cell_m`, margins, `farm_population`, per
   MU culture `cropSurplus` (`Guess`), climate class -> MU `biome` (Ascadian Isles, West Gash: `temperate`; Bitter
   Coast: `tropical`; Grazelands: `steppe`; Ashlands, Molag Amur, Red Mountain: `desert`; Sheogorad, Azura's Coast:
   `temperate`; all `Guess`), region names until WG-E1b classes exist.
-- `bevyrrowind/worldgen/mu-packs/landuse.json` (MU pack): `enclosures.cultures.hlaalu = {field 0.5, fieldMaterial
+- `scrib/worldgen/mu-packs/landuse.json` (MU pack): `enclosures.cultures.hlaalu = {field 0.5, fieldMaterial
   "fence"}`, `imperial` `wall`, `redoran` `wall`; farmstead types reuse `hlaalu.toml:118-119`. Ashlander places farm
   nothing (`cropSurplus` 0, population counted as herders: pasture only). All `Guess`.
-- `bevyrrowind/worldgen/landuse.toml` (Scrib adapter): kind (+ cultivation, class) -> layer record id (resolved
+- `scrib/worldgen/landuse.toml` (Scrib adapter): kind (+ cultivation, class) -> layer record id (resolved
   against the guide palette like `geology.rs:85`; unknown = error); groundcover crop rows (saltrice on wet fields,
   wickwheat, ash yam on the Ashlands fringe, marshmerrow on the Bitter Coast: names checked against the pack's records
   at bake); orchard species; kit style per boundary material (`worldgen-kit` on plantation fences, Imperial walls).
@@ -233,13 +233,13 @@ each other) -> LU2f -> LU3 -> owner check WG-LU-look. Depends on `sites.md` WG-P
 | WG-LU1c | parish map + request builder (port of upstream host glue) | SW new `crates/landuse` (`parish.rs`, `request.rs`) | LU1a, LU1b, P1c, V1 | parish cells exact on a 3-place fixture; frame round trip exact; request passes `Input::validate(true)`; anchor footprint blocked | `cargo test -p worldgen-landuse` |
 | WG-LU1d | `worldgen-landuse` run, clip, `landuse.json` v1 | SW `crates/landuse` (`run.rs`, `product.rs`, `main.rs`) | LU1c | same bytes twice and at 1 vs N threads; parish alone == whole run; no area on water, anchor band or road band; `farmsteads` empty; every field within reach (MU invariant); every way end on a road, way or drive | census on `x10s` |
 | WG-LU1e | boundary runs -> `landuse/placements.json` | SW `crates/landuse` (`bounds.rs`), `crates/settle` (`filler.rs` made line-generic) | LU1d, kits | every enclosed ring gets pieces or a counted skip; gates at every way crossing; settle gate byte-identical | instance census |
-| WG-LU2a | `sf_worldgen::landuse` reader + `kind_at` + `ways()` | Scrib `sf_worldgen` (`landuse.rs`) | spec | fixture round trip; wrong format and unknown field rejected; `kind_at` exact on a hole; tile alone == whole | `test -p sf_worldgen` |
+| WG-LU2a | `ol_worldgen::landuse` reader + `kind_at` + `ways()` | Scrib `ol_worldgen` (`landuse.rs`) | spec | fixture round trip; wrong format and unknown field rejected; `kind_at` exact on a hole; tile alone == whole | `test -p ol_worldgen` |
 | WG-LU2b | land-use kinds in the layer writer | `mw_worldgen` (`layers.rs`), `landuse.toml` | LU2a | every field texel = its table layer; stamp grids untouched; unknown layer id is an error | layer census |
-| WG-LU2c | scatter exclusion and tree scale by kind | `sf_worldgen` (`scatter.rs` hook), `mw_worldgen` (`flora.rs`) | LU2a, E2g | no tree or rock in a `clear` kind; tile alone == whole | flora census delta |
-| WG-LU2d | orchard rows as a scatter species | `sf_worldgen` (`landuse.rs` `rows`), `mw_worldgen` (`flora.rs`) | LU2a | rows parallel to `strip_angle`, spacing exact on a rectangle; all inside the area | instance count |
+| WG-LU2c | scatter exclusion and tree scale by kind | `ol_worldgen` (`scatter.rs` hook), `mw_worldgen` (`flora.rs`) | LU2a, E2g | no tree or rock in a `clear` kind; tile alone == whole | flora census delta |
+| WG-LU2d | orchard rows as a scatter species | `ol_worldgen` (`landuse.rs` `rows`), `mw_worldgen` (`flora.rs`) | LU2a | rows parallel to `strip_angle`, spacing exact on a rectangle; all inside the area | instance count |
 | WG-LU2e | field ways drawn as track ribbons | `mw_worldgen` (road drawing input) | LU2a | segment count = ways; ribbons draped (no NaN); none on water | log line |
 | WG-LU2f | boundary mod: one placement group per parish | `mw_worldgen` (`town.rs`), app `main.rs` | LU1e | groups == parishes with walls; instance count exact; same bytes twice | owner check |
-| WG-LU3 | adapter data: recipe, MU pack, `landuse.toml`, groundcover crop rows | `bevyrrowind/worldgen/*` | LU1d, LU2b | every table entry resolves; census per culture printed | owner check WG-LU-look |
+| WG-LU3 | adapter data: recipe, MU pack, `landuse.toml`, groundcover crop rows | `scrib/worldgen/*` | LU1d, LU2b | every table entry resolves; census per culture printed | owner check WG-LU-look |
 
 ## As built (2026-12-25, for made-up worlds)
 
@@ -248,7 +248,7 @@ each other) -> LU2f -> LU3 -> owner check WG-LU-look. Depends on `sites.md` WG-P
   transform above). Differs from the design: `hab`, `dWater`, `dSea` are measured here (distance to water, height over the
   nearest one) instead of `site::choose_site`; soil is Magna Urbis's own noise (no `arable` plane); no climate per parish.
 - `landuse.json` also carries `covers` (rows of crops, share of wild trees left) and `boundaries` from the recipe.
-- **LU2a, LU2c, LU2d** `sf_worldgen::landuse`: `cover_at`, `rows` (crops and orchards), `pieces` (one wall between two
+- **LU2a, LU2c, LU2d** `ol_worldgen::landuse`: `cover_at`, `rows` (crops and orchards), `pieces` (one wall between two
   closes, a gate at the nearest road). The scatter keeps out of `clear` kinds and thins trees on pasture. Skerry Sound:
   40 ha of fields, 64 ha of pasture, 113 k crop plants, 2.5 k wall pieces.
 - **LU2b** for made-up worlds: a row of `<world>.materials.toml` (`worldgen-ground.md`), not a table of its own.

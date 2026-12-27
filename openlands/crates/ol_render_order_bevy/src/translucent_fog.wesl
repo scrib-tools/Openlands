@@ -1,17 +1,17 @@
 // Fog for translucent materials (render-order.md rule 1; weather.md "Fog", F3
 // step 4). Every translucent shader imports this module
-// (`sf_render_order_bevy::translucent_fog`) and binds `TranslucentFog`: the fog
-// owner's translucent media volume (`sf_atmos_bevy::FroxelVolume`: rgb
+// (`ol_render_order_bevy::translucent_fog`) and binds `TranslucentFog`: the fog
+// owner's translucent media volume (`ol_atmos_bevy::FroxelVolume`: rgb
 // in-scattered light, pre-exposed; a transmittance) with a filtering sampler
 // and its params (near, reach, slices, written; written 0 = no fog). CPU twin of
-// the lookup: `sf_atmos::translucent::lookup`.
+// the lookup: `ol_atmos::translucent::lookup`.
 
 // The medium between the camera and distance `d` through screen `uv` (0,0 top left): one fetch of
 // the fog owner's translucent media volume, whose exponential slices run from `near` to `reach`
 // (`params` = near, reach, slices, written) and hold what an opaque pixel at that distance gets:
 // the froxel fog, the analytic fog layers past it and the aerial perspective (BG-16;
-// `sf_atmos_bevy` `translucent_media.wesl`; Hillaire 2020, EGSR, section 5.4). Past `reach` the
-// last slice holds. CPU twin: `sf_atmos::translucent::lookup`.
+// `ol_atmos_bevy` `translucent_media.wesl`; Hillaire 2020, EGSR, section 5.4). Past `reach` the
+// last slice holds. CPU twin: `ol_atmos::translucent::lookup`.
 fn froxel_fog_lookup(volume: texture_3d<f32>, samp: sampler, params: vec4<f32>, uv: vec2<f32>, d: f32) -> vec4<f32> {
     if params.w == 0.0 || d <= 0.0 {
         return vec4(0.0, 0.0, 0.0, 1.0);
@@ -41,7 +41,7 @@ const FOG_MULTIPLY: u32 = 3u;
 const MEDIUM_NONE: u32 = 0u;
 const MEDIUM_WHOLE: u32 = 1u;
 const MEDIUM_PLANE: u32 = 2u;
-// A ray climbing slower than this never reaches the plane (twin of sf_water::underwater::EXIT_MIN_RISE).
+// A ray climbing slower than this never reaches the plane (twin of ol_water::underwater::EXIT_MIN_RISE).
 const MEDIUM_EXIT_MIN_RISE: f32 = 1e-6;
 // An infinite distance (WGSL has no infinity literal).
 const MEDIUM_FAR: f32 = 1e30; // tunables: const (maths: stands for infinity)
@@ -83,7 +83,7 @@ fn view_medium_length(medium: texture_2d<f32>, world_from_clip: mat4x4<f32>, uv:
 }
 
 // The medium's fog over `w` metres: T = exp(-sigma_t w), in-scatter L_inf (1 - T) x exposure (the
-// post's analytic in-scatter, `sf_water::underwater_colour`).
+// post's analytic in-scatter, `ol_water::underwater_colour`).
 fn view_medium_fog(medium: texture_2d<f32>, w: f32, exposure: f32) -> ViewFog {
     let sigma_t = textureLoad(medium, vec2<i32>(0, 0), 0).rgb;
     let light = textureLoad(medium, vec2<i32>(1, 0), 0).rgb;

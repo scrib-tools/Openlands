@@ -1,5 +1,5 @@
-//! The inventory screen (ui.md U5) over `sf_ui_inventory`: tabs, a virtual icon grid
-//! ([`sf_ui_inventory::InventoryGrid`]), drag and drop with a focus equivalent, the split
+//! The inventory screen (ui.md U5) over `ol_ui_inventory`: tabs, a virtual icon grid
+//! ([`ol_ui_inventory::InventoryGrid`]), drag and drop with a focus equivalent, the split
 //! dialog, tooltips with compare-with-equipped, and the encumbrance bar.
 //!
 //! The grid keeps a pool of row widgets (a few more than fit the viewport) and rebinds a cell
@@ -37,16 +37,16 @@ use bevy_ui::{ComputedNode, ComputedUiRenderTargetInfo, UiGlobalTransform, UiSca
 use bevy_enhanced_input::prelude::ActionValue;
 use bevy_ui::Pressed;
 use bevy_ui_widgets::{Activate, ActivateOnPress};
-use sf_rpg::{RecordId, StackId};
-use sf_ui_bevy::{
+use ol_rpg::{RecordId, StackId};
+use ol_ui_bevy::{
     RichImages, ScreenStackRes, UiAction, UiActionEvent, UiActionTag, UiHandlesBack, UiLocalizer, UiNavEvent, UiOwnsFocus, UiScreenRoot,
     WHEEL_LINE,
 };
-use sf_ui_inventory::{
+use ol_ui_inventory::{
     Comparison, Encumbrance, GridFrame, InventoryData, InventoryGrid, InventoryView, ItemInfo, Marker, PictureSubject, QuantityPicker, SideVerb, VerbRow, Verdict,
 };
 
-use sf_ui_bevy::motion::{FeelFrom, UiFeel, UiFeelEvent, UiMotion};
+use ol_ui_bevy::motion::{FeelFrom, UiFeel, UiFeelEvent, UiMotion};
 
 use crate::carry::{self, CarryParts, CarryView};
 use crate::slide::{self, ViewSlide};
@@ -92,7 +92,7 @@ pub struct InventoryGridStyle {
 }
 
 /// The windows' cells follow the player's text size.
-pub(crate) fn follow_text_size(settings: Res<sf_ui_bevy::UiSettings>, mut style: ResMut<InventoryGridStyle>) {
+pub(crate) fn follow_text_size(settings: Res<ol_ui_bevy::UiSettings>, mut style: ResMut<InventoryGridStyle>) {
     if style.text.to_bits() != settings.text_scale.to_bits() {
         style.text = settings.text_scale;
     }
@@ -129,13 +129,13 @@ impl Default for InventoryGridStyle {
         Self {
             cell: Vec2::new(64.0, 64.0),
             gap: 4.0,
-            quiet_cell: sf_ui_inventory::CELL_PX.default_value(),
-            scroll_ease: sf_ui_inventory::SCROLL_EASE_S.default_value(),
-            repeat: [sf_ui_inventory::REPEAT_DELAY_S.default_value(), sf_ui_inventory::REPEAT_INTERVAL_S.default_value()],
-            slot_hover: sf_ui_inventory::SLOT_HOVER_S.default_value(),
-            scroll_glide: sf_ui_inventory::SCROLL_GLIDE_S.default_value(),
-            drag_start: sf_ui_inventory::DRAG_START_PX.default_value(),
-            body_slack: sf_ui_inventory::BODY_SLACK_PX.default_value(),
+            quiet_cell: ol_ui_inventory::CELL_PX.default_value(),
+            scroll_ease: ol_ui_inventory::SCROLL_EASE_S.default_value(),
+            repeat: [ol_ui_inventory::REPEAT_DELAY_S.default_value(), ol_ui_inventory::REPEAT_INTERVAL_S.default_value()],
+            slot_hover: ol_ui_inventory::SLOT_HOVER_S.default_value(),
+            scroll_glide: ol_ui_inventory::SCROLL_GLIDE_S.default_value(),
+            drag_start: ol_ui_inventory::DRAG_START_PX.default_value(),
+            body_slack: ol_ui_inventory::BODY_SLACK_PX.default_value(),
             text: 1.0,
         }
     }
@@ -382,7 +382,7 @@ impl InventoryScreen {
 pub struct InventoryCell(pub Option<StackId>);
 
 /// On a picture node of the Carry and Wear views (cell, slot, focused item): the item it shows now. The screen puts the
-/// item's icon on the node; a host with something better to show replaces the node's image (`sf_item_pictures_bevy`).
+/// item's icon on the node; a host with something better to show replaces the node's image (`ol_item_pictures_bevy`).
 #[derive(Component, Clone, Debug, PartialEq)]
 pub struct ItemPicture {
     /// `None`: no item (an empty slot), so the image is not the host's.
@@ -1058,7 +1058,7 @@ pub(crate) fn spawn_ghost(commands: &mut Commands, colors: &ScreenColors) -> Ent
                 ..Node::default()
             },
             BackgroundColor(colors.cell),
-            GlobalZIndex(sf_ui_bevy::MESSAGE_BOX_Z - 1),
+            GlobalZIndex(ol_ui_bevy::MESSAGE_BOX_Z - 1),
             Pickable::IGNORE,
             children![(Text::new(""), colors.font(0.9), TextColor(colors.text))],
         ))
@@ -1395,7 +1395,7 @@ fn fit_cells(
                 },
                 BackgroundColor(if quiet { colors.plate } else { colors.cell }),
                 bevy_ui_widgets::Button,
-                sf_ui_bevy::UiFocusable,
+                ol_ui_bevy::UiFocusable,
                 InventoryCell(None),
                 ChildOf(row.entity),
             ))

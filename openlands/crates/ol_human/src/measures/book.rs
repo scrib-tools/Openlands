@@ -3,13 +3,13 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_records::{
+use ol_records::{
     FileError, FileOutcome, RecordDb, RecordError, RecordFormat, SourceId, apply_record_file,
 };
 
 use crate::HumanShape;
 
-/// The framework's records, by their path in the VFS and in [`sf_base::FRAMEWORK`].
+/// The framework's records, by their path in the VFS and in [`ol_base::FRAMEWORK`].
 pub const HUMAN_RECORDS: &str = "framework/records/human.ron";
 
 /// A named place on the body. A joint needs none: its own name does.
@@ -165,7 +165,7 @@ pub fn apply_default_records(
     db: &mut RecordDb,
     source: SourceId,
 ) -> Result<FileOutcome, FileError> {
-    let text = sf_base::FRAMEWORK
+    let text = ol_base::FRAMEWORK
         .read(HUMAN_RECORDS)
         .map_err(|e| FileError {
             message: e.to_string(),

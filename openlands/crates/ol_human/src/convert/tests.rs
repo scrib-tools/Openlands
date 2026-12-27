@@ -5,7 +5,7 @@ use std::io::{Cursor, Write as _};
 use std::time::Instant;
 
 use glam::{Mat3, Quat, Vec3};
-use sf_model::SkinVertex;
+use ol_model::SkinVertex;
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipWriter};
 

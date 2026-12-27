@@ -4,14 +4,14 @@ Four ranges, one look:
 
 | Range | Technique | Where |
 |---|---|---|
-| 0 to ~384 m (High) | **Froxel volumetric fog**: 160×90×64 at 1440p (16 px tiles, exponential slices), RGBA16F scattering/extinction | `sf_atmos_bevy` compute |
+| 0 to ~384 m (High) | **Froxel volumetric fog**: 160×90×64 at 1440p (16 px tiles, exponential slices), RGBA16F scattering/extinction | `ol_atmos_bevy` compute |
 | froxel end to ~8 km | **Far fog raymarch** at ¼ res, 16 steps, in the cloud node | same node as clouds |
 | analytic, all distances | **Exponential height fog** (UE formula: closed-form integral of `ρ0·e^(−(h−h0)/H)` along the ray, with sun in-scattering lobe), used for the far fog density and as the Low preset | shared WESL |
 | 1 km+ | **Aerial perspective** (Bevy `Atmosphere`), haze driven by weather | Bevy |
 
 **Froxel pass** (Wronski 2014, Hillaire 2015):
 1. Density per froxel = height fog (preset) + ground fog banks (Megalophobia bank function: warped
-   value noise advected by `sf_wind`, thresholded, over an exponential profile, origin-phased) +
+   value noise advected by `ol_wind`, thresholded, over an exponential profile, origin-phased) +
    precipitation mist (intensity-scaled extinction, e.g. rain haze, ash) + local `FogVolume`-like
    records (boxes/ellipsoids with density + noise: swamps, caves, the Ghostfence, spell clouds).
 2. Lighting per froxel: sun/moon × atmosphere transmittance × **CSM shadow** (near) ×
@@ -22,7 +22,7 @@ Four ranges, one look:
    an in-scatter/transmittance volume.
 4. Apply: a full-screen pass on opaque pixels (main depth) after `render_sky` and before the
    transparent pass. The transparent world materials sample the volume in their fragment shader
-   (a `sf_atmos::fog` WESL function the water and glass materials call).
+   (a `ol_atmos::fog` WESL function the water and glass materials call).
 
 **God rays** come from the froxels near and the far fog farther out: shafts between buildings at
 sunrise (CSM), shafts from ridges (shadow-height map) and shafts under cloud gaps (cloud shadow map).
@@ -32,7 +32,7 @@ No screen-space radial blur.
 × climate. Banks drift with the wind. The far fog continues them past the froxels, so a valley of fog
 reads from a ridge.
 
-**Bevy `DistanceFog`**: off on the exterior camera when `sf_atmos` runs, or both would fog surfaces.
+**Bevy `DistanceFog`**: off on the exterior camera when `ol_atmos` runs, or both would fog surfaces.
 Kept for interiors until the environment volumes of M8.
 
 **Solari path:** froxel lighting uses the raster CSM. On the ray-traced path the sun's shadow maps are
@@ -46,7 +46,7 @@ the sky twice with the atmosphere) and `VolumetricFog`/`FogVolume` (box volumes;
 and dim at our scales, and it is the froxel tier's job, F3). Neither does height or bank fog over km views, and no
 maintained crate targets 0.20, so the fog is ours, in the cloud node as planned.
 
-- **Model** (`sf_atmos::fog`, CPU twin + tests): two exponential layers over sea level, `FogSettings { height,
+- **Model** (`ol_atmos::fog`, CPU twin + tests): two exponential layers over sea level, `FogSettings { height,
   banks, albedo, phase_g, ambient, far, sky_distance, wind }`. Height fog = UE's exponential height fog
   (`FogLayer::optical_depth`, closed form written as a difference of end densities so steep rays never overflow;
   density capped at e² × below the base). Banks = a second, thin layer (12 m falloff in the app) × the Megalophobia
@@ -55,7 +55,7 @@ maintained crate targets 0.20, so the fog is ours, in the cloud node as planned.
   is 0.29-0.43) and thresholded (coverage 0.42 + 0.18 ramp: ~half the ground in banks, a third in clear gaps,
   test `banks_cover_part_of_the_ground`). `FogDrift` advects banks with the ground wind (warp at 0.35×, wisps at
   1.35×), wrapped at 16 384 m with the origin phase like the clouds' scroll.
-- **Render** (`sf_atmos_bevy`, same node as the clouds; runs with the clouds off too):
+- **Render** (`ol_atmos_bevy`, same node as the clouds; runs with the clouds off too):
   1. *Far fog* in `clouds_trace`: per traced pixel, 16 quadratic steps over the ray's part inside the bank layer,
      out to `far` (6 km) or the depth buffer, store the bank **modulation** = the noise's share of the layer's
      optical depth, weighted by what the eye still sees (G channel of the distance target, now `Rg32Float`).
@@ -66,7 +66,7 @@ maintained crate targets 0.20, so the fog is ours, in the cloud node as planned.
      (Hillaire 2015) light their fog): 64 sky-view LUT taps on a Fibonacci spiral over the upper hemisphere (uniform
      in solid angle), turned with the key light's azimuth so the aureole's share is the same toward any sun azimuth
      and changes smoothly as the sun rises (≤ 3 % from the true dome mean for a sharp g 0.8 aureole; CPU twin and
-     tests `sf_atmos::fog::sky_fill`). It was the sky at 0.05 rad elevation per *view azimuth* (+ zenith, halved):
+     tests `ol_atmos::fog::sky_fill`). It was the sky at 0.05 rad elevation per *view azimuth* (+ zenith, halved):
      a low sun's aureole lit a vertical column of fog toward the sun at every pitch. The sun's own forward lobe is
      the key light's HG term. Not modelled: the ground's bounce (lower hemisphere; `ambient` scales the fill) and a
      direction-dependent far-fog tint (UE's inscattering cubemap), a follow-up if the fog/horizon colour match is missed.
@@ -78,13 +78,13 @@ maintained crate targets 0.20, so the fog is ours, in the cloud node as planned.
      pixel); the reduced-resolution part only shapes the banks.
 - Bevy `DistanceFog` was already off on the exterior camera; interiors keep their look. The sea scaffold became
   opaque (the composite runs before transparents and fogs by depth). **Transparents (particles, glass) are not
-  fogged yet:** F3's `sf_atmos::fog` function for materials.
+  fogged yet:** F3's `ol_atmos::fog` function for materials.
 - Weather: `exterior.rs` `SkyLook::fog` per weather + `ground_fog(hour)` (weather-adapter.md "Fog"); `--fog <x>`
-  scales, `--off fog` drops it. `sf_sky::Weather` stays the medium's input; the fog lives beside the clouds'
-  settings because the node that draws it reads `sf_atmos` only (WE3's `WeatherPlugin` drives both).
+  scales, `--off fog` drops it. `ol_sky::Weather` stays the medium's input; the fog lives beside the clouds'
+  settings because the node that draws it reads `ol_atmos` only (WE3's `WeatherPlugin` drives both).
 - Also: Bevy's `sky_view_lut_samples` 16 → 32 on sky cameras (the F1 sea-horizon seam; a few µs).
 - **Cost** (release, 2560×1440, RTX 4060 Laptop, `fg-balmora-foggy-noon`, `--off fog` A/B; shared machine: another
-  `bevyrrowind.exe` used the GPU in every run): `clouds_fog_light` 0.004 ms; bank march +0.05-0.17 ms in
+  `scrib.exe` used the GPU in every run): `clouds_fog_light` 0.004 ms; bank march +0.05-0.17 ms in
   `clouds_trace`; composite +0.36 ms when it walked the lights and sampled the LUTs per pixel, within noise once they
   moved to the fog-light texture. The 0.1 ms far-fog gate needs a quiet re-measure. Levers if over: fewer bank steps
   (8), skip the march where the bank layer's analytic depth is negligible, half-rate modulation.
@@ -99,18 +99,18 @@ materials can't sample it, it has no height-fog or bank density and no terrain o
 volumes show the artifacts of #22574. Our froxels reuse F2's density terms and the shadow maps we already have.
 Revisit `FogVolume` only for small local volumes in interiors (M9 environment volumes), where its box shape fits.
 
-- **Model** (`sf_atmos::froxel`, CPU twin + tests): `FroxelSettings { size, near, far, history, max_lights, jitter }`,
+- **Model** (`ol_atmos::froxel`, CPU twin + tests): `FroxelSettings { size, near, far, history, max_lights, jitter }`,
   presets Medium 128×72×48 to 256 m, **High 160×90×64 to 384 m (default)**, Ultra 160×90×128 to 512 m. Slices are
   exponential in distance along the view ray (not view z), `near` 0.5 m, so a pixel's slice depends only on its
   own distance (~10 % of the distance per slice at High: 38 m deep at the far end). `integrate_step` = Hillaire
   2015's energy-conserving slab integral (test against the homogeneous closed form).
-- **Render** (`sf_atmos_bevy`, compute, in the cloud node after `clouds_fog_light`, before the trace):
+- **Render** (`ol_atmos_bevy`, compute, in the cloud node after `clouds_fog_light`, before the trace):
   1. `atmos_froxel_inject` (8×8×1 groups, one thread per froxel): a Halton (2,3,5) jittered point inside the
      froxel; density = F2's height layer + bank layer × the bank mask (`fog_bank.wesl`, now a shared library with
      its own weather-map binding; the cloud trace calls the same function). Light = the key light seen at the
      camera (`clouds_fog_light`) × HG phase × **CSM** (Bevy's cascades and comparison sampler, one hard tap: a
      froxel is far coarser than a texel) × **terrain shadow-height map** (`FogShadowHeights`, the same rule as
-     `sf_lod_bevy`'s far shadow: penumbra, distance bias, border fade) × **cloud shadow map**, + the isotropic sky
+     `ol_lod_bevy`'s far shadow: penumbra, distance bias, border fade) × **cloud shadow map**, + the isotropic sky
      fill × ambient (the composite's far fog uses the same texel: no seam at `far`), + **point lights**: the 32 nearest visible `PointLight`s whose range reaches the froxels (CPU pick
      per frame, unshadowed: Bevy's cube maps aren't sampled; a named limit), with Bevy's range falloff. Temporal:
      the point is reprojected into last frame's volume (origin shifts applied), history weight 0.9 inside the
@@ -136,8 +136,8 @@ Revisit `FogVolume` only for small local volumes in interiors (M9 environment vo
   translucency path). `froxel_fog_apply` handles blend, premultiplied (in-scatter × alpha), additive and
   multiplicative (transmittance only: the fog light isn't added twice). `FroxelFogMaterial` =
   `ExtendedMaterial<StandardMaterial, FroxelFogExt>`; the plugin keeps every such material's volume and params
-  current. Past the froxel range the ray's medium carries on as the froxels saw it (`froxel_fog_lookup`: `T_far^(d/far)`, in-scatter × `(1 − T)/(1 − T_far)`; fogfix 2026-10-19), the stand-in for the composite's analytic far layers (exact for level rays through height fog, over looking up, under looking down; W2's water draws its own far fog). **As built in the app (fogfix):** `transparent_fog.rs` swaps every blended/additive/premultiplied/multiply `StandardMaterial` (NIF leaves without an alpha-test ref, the Ghostfence field, glows, glass, particles) for one fogged `FroxelFogMaterial` copy per source and copies NIF controller changes over; `--off transfog` is the A/B. Audit: the order (prepass → opaque + alpha-mask incl. impostors → composite → transparent → TAA/post) is the canonical split; the bug was the unwired translucent half. Open: Morrowind leaves (blend + test GREATER 0) are blended, so they skip depth, shadows and motion vectors; mapping them to alpha-test (UE "Masked" foliage) needs a re-bake and an owner look call. Light sprites (`sf_lod_bevy`, additive, night) are not fogged yet. Cost: one trilinear 3D fetch per translucent fragment (not benchmarked).
-- Synthetic scene: `cargo run --release -p sf_atmos_bevy --example clouds -- --view glass --fog 400 [--time 23]`
+  current. Past the froxel range the ray's medium carries on as the froxels saw it (`froxel_fog_lookup`: `T_far^(d/far)`, in-scatter × `(1 − T)/(1 − T_far)`; fogfix 2026-10-19), the stand-in for the composite's analytic far layers (exact for level rays through height fog, over looking up, under looking down; W2's water draws its own far fog). **As built in the app (fogfix):** `transparent_fog.rs` swaps every blended/additive/premultiplied/multiply `StandardMaterial` (NIF leaves without an alpha-test ref, the Ghostfence field, glows, glass, particles) for one fogged `FroxelFogMaterial` copy per source and copies NIF controller changes over; `--off transfog` is the A/B. Audit: the order (prepass → opaque + alpha-mask incl. impostors → composite → transparent → TAA/post) is the canonical split; the bug was the unwired translucent half. Open: Morrowind leaves (blend + test GREATER 0) are blended, so they skip depth, shadows and motion vectors; mapping them to alpha-test (UE "Masked" foliage) needs a re-bake and an owner look call. Light sprites (`ol_lod_bevy`, additive, night) are not fogged yet. Cost: one trilinear 3D fetch per translucent fragment (not benchmarked).
+- Synthetic scene: `cargo run --release -p ol_atmos_bevy --example clouds -- --view glass --fog 400 [--time 23]`
   (glass panes beside stone panes at 20/60/150/300 m, a lantern by each).
 - Weather (app): clear and fair keep a thin valley haze (40 km / 30 km visibility at sea level, ×1.5 at dawn by
   the ground-fog curve) so dawn shafts have a medium; `--off froxels` (alias `godrays`) is the Low-preset A/B.
@@ -153,16 +153,16 @@ Revisit `FogVolume` only for small local volumes in interiors (M9 environment vo
 ### Night fill as built (WE-9 cause 2, night-fog, 2026-11-06): fog lit by the surfaces' ambient
 
 - **Bug**: the fog's isotropic fill was the sky dome's mean radiance only (`fog_light.wesl`), while surfaces also get
-  the host's flat ambient floor (`AmbientLight`; Bevyrrowind's night floor, 4 nits below sun -12°) under the opened
+  the host's flat ambient floor (`AmbientLight`; Scrib's night floor, 4 nits below sun -12°) under the opened
   night exposure. At night the fog in-scattered almost nothing: a black absorber you saw far through.
 - **Technique** (industry): fog in-scatter lit by the same ambient/sky light as the surfaces. UE: volumetric fog lit by
   the Sky Light, exponential height fog's non-directional term by the Sky Atmosphere
   (`SkyAtmosphereAmbientContributionColorScale`); Frostbite (Hillaire 2015, "Towards Unified and Physically-Based
   Volumetric Lighting") lights its media with the scene's ambient probes. OpenMW (`weather.cpp`, ca5e2576) blends to a
   per-weather `Fog Night Color` (`TimeOfDayInterpolator`, unscaled at night): a dark veil, never see-through.
-- **Built**: `Fog::view_ambient` (default `sf_atmos::VIEW_AMBIENT_IN_FOG` = 1) × `view_ambient(camera AmbientLight,
+- **Built**: `Fog::view_ambient` (default `ol_atmos::VIEW_AMBIENT_IN_FOG` = 1) × `view_ambient(camera AmbientLight,
   else GlobalAmbientLight)` (Bevy's rule; `color × brightness`, the radiance Bevy's PBR shades) → `CloudFrame::fog_ambient`
-  → `Fog.view_ambient` in the uniform; `fog_light.wesl` texel 0 = sky fill + it (CPU twin `sf_atmos::fog_fill`), so
+  → `Fog.view_ambient` in the uniform; `fog_light.wesl` texel 0 = sky fill + it (CPU twin `ol_atmos::fog_fill`), so
   the froxels and the far composite share it; the cloud trace's far-weather fog adds it too. Scale 1 = an isotropic,
   albedo-1 medium in uniform radiance `L` scatters `L` (a white Lambert surface reflects `L`); the water's analytic
   fog (`mw_environment_bevy::water::fog_input`) already used the camera ambient the same way. 0 = the old sky-only fill.
@@ -170,7 +170,7 @@ Revisit `FogVolume` only for small local volumes in interiors (M9 environment vo
   carries the weather's `Ambient * Color` hue (RO-16 fix 2); a Classic-preset candidate. Physically, half the sphere
   around the fog is ground (albedo ~0.3), so ~0.65 is the "correct" scale; 1 is kept for the lit look (owner rule).
 - Measured (`mw_weather` `print_night_fog_inscatter`, Foggy): thick-fog ambient radiance 0 / 2.0 / 2.6 nits at
-  12:00 / 21:00 / 23:30, exposed 0.15-0.19 (grey stone under the same floor 0.06-0.08). Tests: `sf_atmos_bevy`
+  12:00 / 21:00 / 23:30, exposed 0.15-0.19 (grey stone under the same floor 0.06-0.08). Tests: `ol_atmos_bevy`
   `fog_ambient_is_the_surfaces_ambient` (exact), `fog_passes_compile_and_read_the_view_ambient` (wesl + naga).
   A/B: console `flip fog_night_light`. Visual check WE-9.
 
@@ -181,13 +181,13 @@ Revisit `FogVolume` only for small local volumes in interiors (M9 environment vo
 - Fix (UE5 volumetric clouds / Nubis min-max depth upsample, Hillaire 2020): the trace also takes the window's
   **nearest** depth and records the bank ratio to both in one march (each sample counts toward the near ratio by
   its interval's share before the near depth). The `dist` target's G and A hold (distance, bank) pairs packed as
-  `2k + bank` (k = log2 distance in 1/32 octave; `sf_atmos::bank_edges`, `bank_edges.wesl`). The resolve keeps the
+  `2k + bank` (k = log2 distance in 1/32 octave; `ol_atmos::bank_edges`, `bank_edges.wesl`). The resolve keeps the
   far pair's history by population, the near pair's by matching near distance (stable across open/cut flips).
   The composite blends each tap's pairs by the pixel's own log-depth and weighs the taps bilaterally (Gaussian in
   octaves outside the tap's [near, far], σ 0.25, floor 1e-4 → bilinear fallback). Cloud colour and the far
   weather keep the population pick (separating far weather from the cloud colour needs another target).
-- Switch: `sf_atmos_bevy::FogBankEdges` (default on); game `--off fogbank` = old path. Expected cost ~0.05 ms
-  (one more depth max, the near accumulation, decode/encode), not measured. Tests: `sf_atmos::bank_edges` (CPU
+- Switch: `ol_atmos_bevy::FogBankEdges` (default on); game `--off fogbank` = old path. Expected cost ~0.05 ms
+  (one more depth max, the near accumulation, decode/encode), not measured. Tests: `ol_atmos::bank_edges` (CPU
   twin, exact), `fog_bank_edges_compile_and_keep_the_layout` (wesl + naga, `Fog`/`Clouds` sizes unchanged),
   `fog_bank_edges_reach_the_frame`. Visual check FG-7.
 
@@ -201,11 +201,11 @@ Revisit `FogVolume` only for small local volumes in interiors (M9 environment vo
   0.95 (`HISTORY_CLAMPED`). Inject workgroups are 16x16, sample the tile plus a one-froxel apron (clamped at the
   grid edge) into workgroup memory and write the inner 14x14 (`inject_groups`, `inject_cell`; ~1.31x froxels
   sampled). No uniform growth: `Froxels::jitter_mode` became `flags` (bit 0 per-froxel jitter, bit 1 clip).
-- Model (`sf_atmos::froxel` estimator test, 32x32 slice, slanted shadow edge + depth ramp, light off at frame 300):
+- Model (`ol_atmos::froxel` estimator test, 32x32 slice, slanted shadow edge + depth ramp, light off at frame 300):
   temporal std 0.0085 unclipped 0.9 -> 0.0050 clipped 0.95 (0.0086 clipped 0.9); light gone in 1 frame vs 40.
 - Switch: `FroxelSettings::clamp` (default on); game `--off fogclamp` = unclipped 0.9 (`without_clamp`).
   Expected cost ≤ 0.05 ms (inject ≈ 0.1 ms of the froxels' 0.13 ms, x1.31), not measured. Not done: UE5's
-  history-miss supersampling. Tests: `froxel_clamp_compiles_and_keeps_the_layout`, the `sf_atmos::froxel` tile,
+  history-miss supersampling. Tests: `froxel_clamp_compiles_and_keeps_the_layout`, the `ol_atmos::froxel` tile,
   clip and estimator tests. Visual check FG-11.
 
 ### Fog split at the clouds' depth as built (WE12-FIX, WE-12, 2026-11-12)
@@ -227,10 +227,10 @@ Revisit `FogVolume` only for small local volumes in interiors (M9 environment vo
   the cloud already seen through the front, `T_f·L_back`). At `tc ≥ d` the old path runs, so pixels with no cloud in
   front of their depth are unchanged. The trace composes the far weather behind the cloud when its weighted distance
   exceeds the cloud's (`color += T·fw`), else in front as before (one split by mean distance, not per sample).
-- CPU twin `sf_atmos::fog::{compose_fog_split, compose_fog_in_front, FogSegment}`; tests: reduces to the old order
+- CPU twin `ol_atmos::fog::{compose_fog_split, compose_fog_in_front, FogSegment}`; tests: reduces to the old order
   at `front == full`, opaque fog behind the cloud keeps `L_f + T_f·C`, equals three explicitly layered segments,
   finite and never negative. Shader test `cloud_fog_split_compiles`; switch test `fog_cloud_split_reaches_the_frame`.
-- Switch: `sf_atmos_bevy::FogCloudSplit` (default on) → `Clouds::cloud_fog`; game `--off cloudfog` = old order.
+- Switch: `ol_atmos_bevy::FogCloudSplit` (default on) → `Clouds::cloud_fog`; game `--off cloudfog` = old order.
 - Expected: horizon clouds closer than `sky_distance` (20 km) get less fog than before (physically right: the fog
   past them was hiding them); silhouettes use tap distances (taps behind the pixel were already dropped); the far
   weather's reorder re-converges the history in ~16 frames; FOG-BANK and the froxel history are untouched.
@@ -245,7 +245,7 @@ weather already marches rain curtains under the clouds' rain cores (distant-weat
 precipitation, so a storm region drew none of them. As built:
 - Data: `FogTerms::precip_share` (0..1, default 0) is the share of a weather's height fog that is the rain's; blended weighted by each
   weather's fog. Morrowind: Rain 0.625, Thunderstorm 0.75 (their dry share = Overcast's 8 km), `weather/extra-presets.ron`.
-- `sf_atmos::FogLocal { share, reach }`: the share fades as `e^(-s / reach)`, `s` the horizontal distance from the camera, in closed
+- `ol_atmos::FogLocal { share, reach }`: the share fades as `e^(-s / reach)`, `s` the horizontal distance from the camera, in closed
   form (`FogLayer::optical_depth_local`, WGSL `layer_depth_local`, rate `k mu + sqrt(1 - mu^2) / reach`) in the composite, the sun
   visibility and the froxels (per point). At the camera the player stands in the whole layer; gameplay `visibility_m` unchanged.
 - Far curtains (`storm_point`): the camera's precipitation is subtracted times the same weight, so past the reach the camera's
@@ -267,7 +267,7 @@ precipitation, so a storm region drew none of them. As built:
 - Can look different: curtain edges a little softer (one fog tile is ~11 rendered px); curtains and clouds sort by distance per
   pixel instead of one order per texel; curtains no longer pass the cloud history.
 - Cost (estimate, not measured): 14400 rays x 17 points plus 2-4 fetches per pixel and per slice, about 0.1 ms.
-- Guards: `sf_atmos::far_weather_tests` (silhouette), `blended_and_solid_get_the_same_medium_inside_a_curtain`,
+- Guards: `ol_atmos::far_weather_tests` (silhouette), `blended_and_solid_get_the_same_medium_inside_a_curtain`,
   `every_weather_fogs_blended_and_solid_surfaces_alike`, `far_weather_has_one_reader_and_leaves_the_cloud_colour`, ignored GPU test
   `far_weather_passes_build_and_run`.
 
@@ -282,9 +282,9 @@ Why: Foggy was a cloud deck at 40 m (a flat white sheet from afar), and height f
   spheres. None follows terrain: ours, on the far weather volume's pattern.
 - **Built:** `ValleyFogTerms` (`fog.valley` in a weather: density, falloff, lift, `height_share`, `deck`), hour curve = `banks_by_hour`; switched
   by `WeatherBook::valley_fog` (a bare book: off; `sky.fog.valley`, on, sets it in the game). Weather map layer E = (density per km, falloff, lift), so density always
-  comes from the weather at the place. `sf_atmos::valley_fog` = the CPU twin: `low_ground`, `spread` (the sideways fade), `column`, `read`.
+  comes from the weather at the place. `ol_atmos::valley_fog` = the CPU twin: `low_ground`, `spread` (the sideways fade), `column`, `read`.
 - **Foggy's sky with it on:** the same cover as a sheet at 1500 m, thickness x density kept, so the daylight model's inputs do not change.
-- **As built, drawing (`sf_atmos_bevy/src/fog_map.rs`):** `FogGround` (low ground, 256 x 64 m, from the game, off the frame; none: flat at sea
+- **As built, drawing (`ol_atmos_bevy/src/fog_map.rs`):** `FogGround` (low ground, 256 x 64 m, from the game, off the frame; none: flat at sea
   level) -> `atmos_fog_map` (ground + layer E spread over `sky.fog.valley_fade_m`; runs when an input changed) -> `atmos_valley_fog` (per view and
   frame, 64 quadratic slices of optical depth, no scene depth, reach 8.2 km). Independent of `map_per_sample` and the far weather term.
 - **Two rows per fog tile:** the top of the fog is a thin edge at a grazing angle; blending between rows errs by 0.18 in transmittance with one row,

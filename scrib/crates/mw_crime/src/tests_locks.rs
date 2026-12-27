@@ -2,11 +2,11 @@
 //! `mwmechanics/security.cpp` (`pickLock` 41-72, `probeTrap` 89-123) and `creaturestats.cpp`
 //! `getFatigueTerm` 39-54.
 
-use sf_crime::{
+use ol_crime::{
     AttemptKind, Chance, LockConfig, LockOutcome, LockRules, LockState, LockTier, ObjectLaw, PickIn, ProbeIn, RollMode,
     SkillUse, StatId, StatView, Tool, pick, probe,
 };
-use sf_records::{RecordDb, RecordId};
+use ol_records::{RecordDb, RecordId};
 use tes3::esp::{GameSetting, GameSettingValue};
 
 use crate::{MwCrimeGmst, MwLockRules, MwSecurityStats};
@@ -122,7 +122,7 @@ fn classic_roll_settles_with_the_ported_odds_and_skill_uses() {
     assert_eq!(pick(&hard, &i, &r, RollMode::Classic, 0.0).outcome, LockOutcome::Impossible);
     // A probe that disarms trains Security_DisarmTrap.
     let trap = RecordId::new("trap_fire");
-    let trapped = ObjectLaw { trap: sf_crime::TrapState { source: Some(trap.clone()) }, ..ObjectLaw::default() };
+    let trapped = ObjectLaw { trap: ol_crime::TrapState { source: Some(trap.clone()) }, ..ObjectLaw::default() };
     let p = ProbeIn { trap: &trap, difficulty: 10.0, tool: &t, prober: picker(200.0, 200.0) };
     let done = probe(&trapped, &p, &r, RollMode::Classic, 0.0);
     assert_eq!(done.outcome, LockOutcome::Disarmed);

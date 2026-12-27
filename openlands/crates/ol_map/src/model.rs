@@ -6,7 +6,7 @@
 
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError, RecordId};
+use ol_records::{RecordDb, RecordError, RecordId};
 
 /// Record kind of a [`MapLayer`].
 pub const LAYER_KIND: &str = "sf.map.layer";

@@ -2,7 +2,7 @@
 //! array of `vec4<u32>` slots (f32/i32 bit-cast), so the layout can't drift
 //! between Rust and WGSL padding rules. Slot indices match `common.wesl`.
 
-use sf_terrain::cdlod::{CdlodSettings, MIN_LOD, NodeKey};
+use ol_terrain::cdlod::{CdlodSettings, MIN_LOD, NodeKey};
 
 pub const P_CAMERA: usize = 0;
 pub const P_ORIGIN: usize = 1;
@@ -53,7 +53,7 @@ pub const SLOTS: usize = P_CANOPY + crate::CANOPY_SLOTS;
 /// Bits of a layer's flag word (`P_LAYERS + 2n`, `.z`; `common.wesl` `layer_triplanar`, `layer_plain`).
 /// The layer has triplanar side projections (`LayerInfo::triplanar`).
 pub const LAYER_TRIPLANAR: u32 = 1;
-/// The layer samples plain, without hex-tiling (`sf_terrain::AntiTiling::None`).
+/// The layer samples plain, without hex-tiling (`ol_terrain::AntiTiling::None`).
 pub const LAYER_PLAIN: u32 = 2;
 /// The layer's surface type is sand (`LayerShading::surface`): it takes the Swash sand look (`shore-sim.md` C4).
 pub const LAYER_SAND: u32 = 4;
@@ -63,7 +63,7 @@ pub const LAYER_LEVELS: usize = 3;
 pub const MACRO_LEVELS: usize = 10;
 /// One morph slot per CDLOD LOD, `MIN_LOD..=MAX_LOD`.
 #[allow(clippy::cast_sign_loss)]
-pub const MORPH_LODS: usize = (sf_terrain::cdlod::MAX_LOD - MIN_LOD + 1) as usize;
+pub const MORPH_LODS: usize = (ol_terrain::cdlod::MAX_LOD - MIN_LOD + 1) as usize;
 
 pub const DEBUG_LOD: u32 = 1;
 pub const DEBUG_WIREFRAME: u32 = 2;
@@ -142,9 +142,9 @@ impl Params {
     /// Layer `n`'s two slots (`common.wesl` `layer_tiling` .. `layer_top`): (tiling, displacement,
     /// flags [`LAYER_TRIPLANAR`] | [`LAYER_PLAIN`], p90 height) and (mean albedo, mean height).
     /// `displacement_m`: the layer's resolved amplitude ([`crate::layer_displacement_m`]), not the baked one.
-    pub fn set_layer(&mut self, n: usize, l: &sf_terrain::LayerInfo, shading: sf_terrain::LayerShading, displacement_m: f32) {
-        let plain = shading.anti_tiling == sf_terrain::AntiTiling::None;
-        let sand = shading.surface == Some(sf_terrain::SurfaceLook::Sand);
+    pub fn set_layer(&mut self, n: usize, l: &ol_terrain::LayerInfo, shading: ol_terrain::LayerShading, displacement_m: f32) {
+        let plain = shading.anti_tiling == ol_terrain::AntiTiling::None;
+        let sand = shading.surface == Some(ol_terrain::SurfaceLook::Sand);
         let flags =
             (u32::from(l.triplanar) * LAYER_TRIPLANAR) | (u32::from(plain) * LAYER_PLAIN) | (u32::from(sand) * LAYER_SAND);
         self.0[P_LAYERS + 2 * n] = [f(l.tiling_m), f(displacement_m), flags, f(l.p90_height)];
@@ -159,9 +159,9 @@ mod tests {
     /// W6b: a layer's slots carry its p90 height (the bury raise's high point) beside its mean.
     #[test]
     fn layer_slots_carry_mean_and_p90_height() {
-        let l = sf_terrain::LayerInfo {
+        let l = ol_terrain::LayerInfo {
             record: "l".into(),
-            id: sf_terrain::layer_id("l"),
+            id: ol_terrain::layer_id("l"),
             tiling_m: 4.0,
             triplanar: true,
             displacement_m: 0.05,
@@ -171,7 +171,7 @@ mod tests {
             source_edge: 512,
         };
         let mut p = Params::default();
-        p.set_layer(3, &l, sf_terrain::LayerShading::default(), l.displacement_m);
+        p.set_layer(3, &l, ol_terrain::LayerShading::default(), l.displacement_m);
         assert_eq!(p.0[P_LAYERS + 6], [4.0f32.to_bits(), 0.05f32.to_bits(), LAYER_TRIPLANAR, 0.8f32.to_bits()]);
         assert_eq!(p.0[P_LAYERS + 7], [0.1f32, 0.2, 0.3, 0.45].map(f32::to_bits));
     }
@@ -179,9 +179,9 @@ mod tests {
     /// A layer's anti-tiling record rides in its flag word beside the triplanar bit.
     #[test]
     fn layer_flags_carry_triplanar_and_plain_sampling() {
-        let l = |triplanar| sf_terrain::LayerInfo {
+        let l = |triplanar| ol_terrain::LayerInfo {
             record: "made_up".into(),
-            id: sf_terrain::layer_id("made_up"),
+            id: ol_terrain::layer_id("made_up"),
             tiling_m: 4.0,
             triplanar,
             displacement_m: 0.0,
@@ -190,10 +190,10 @@ mod tests {
             p90_height: 0.5,
             source_edge: 4,
         };
-        let plain = sf_terrain::LayerShading { anti_tiling: sf_terrain::AntiTiling::None, ..Default::default() };
+        let plain = ol_terrain::LayerShading { anti_tiling: ol_terrain::AntiTiling::None, ..Default::default() };
         let mut p = Params::default();
         for (n, (triplanar, shading, want)) in [
-            (false, sf_terrain::LayerShading::default(), 0),
+            (false, ol_terrain::LayerShading::default(), 0),
             (false, plain, LAYER_PLAIN),
             (true, plain, LAYER_TRIPLANAR | LAYER_PLAIN),
         ]
@@ -208,9 +208,9 @@ mod tests {
     /// The layer's surface type `sand` rides in its flag word for the sand look (C4); other types do not.
     #[test]
     fn layer_flags_carry_the_sand_surface() {
-        let l = sf_terrain::LayerInfo {
+        let l = ol_terrain::LayerInfo {
             record: "made_up".into(),
-            id: sf_terrain::layer_id("made_up"),
+            id: ol_terrain::layer_id("made_up"),
             tiling_m: 4.0,
             triplanar: false,
             displacement_m: 0.0,
@@ -222,10 +222,10 @@ mod tests {
         let mut p = Params::default();
         for (n, surface, want) in [
             (0, None, 0),
-            (1, Some(sf_terrain::SurfaceLook::Default), 0),
-            (2, Some(sf_terrain::SurfaceLook::Sand), LAYER_SAND),
+            (1, Some(ol_terrain::SurfaceLook::Default), 0),
+            (2, Some(ol_terrain::SurfaceLook::Sand), LAYER_SAND),
         ] {
-            let shading = sf_terrain::LayerShading { surface, ..Default::default() };
+            let shading = ol_terrain::LayerShading { surface, ..Default::default() };
             p.set_layer(n, &l, shading, 0.0);
             assert_eq!(p.0[P_LAYERS + 2 * n][2], want, "layer {n} {surface:?}");
         }

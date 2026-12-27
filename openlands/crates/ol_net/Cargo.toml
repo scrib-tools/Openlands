@@ -1,5 +1,5 @@
 [package]
-name = "sf_net"
+name = "ol_net"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -14,10 +14,10 @@ glam = { workspace = true, features = ["serde"] }
 postcard.workspace = true
 serde.workspace = true
 # `Command`, `CommandFeed`, `Tick`, `RuleKey`.
-sf_action.workspace = true
-sf_coords.workspace = true
-sf_ids.workspace = true
-sf_tunables.workspace = true
+ol_action.workspace = true
+ol_coords.workspace = true
+ol_ids.workspace = true
+ol_tunables.workspace = true
 
 [lints]
 workspace = true

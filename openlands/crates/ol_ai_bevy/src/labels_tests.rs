@@ -4,13 +4,13 @@
 
 use bevy::MinimalPlugins;
 use glam::{DVec3, Vec2};
-use sf_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, Limit, ModernPolicy, Serving, SlotWant};
-use sf_console_bevy::{ConsolePlugin, Tunables};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_records::RecordId;
-use sf_tunables_bevy::{SetBy, SetTunable};
-use sf_world::{Location, PlacementId, WorldspaceId};
+use ol_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, Limit, ModernPolicy, Serving, SlotWant};
+use ol_console_bevy::{ConsolePlugin, Tunables};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_records::RecordId;
+use ol_tunables_bevy::{SetBy, SetTunable};
+use ol_world::{Location, PlacementId, WorldspaceId};
 
 use super::*;
 use crate::labels::{ascii, labelled, pick_actor, world_height};

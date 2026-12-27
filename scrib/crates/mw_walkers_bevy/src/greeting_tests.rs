@@ -12,24 +12,24 @@ use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemChangeTick;
 use bevy_math::Vec3;
 use mw_game_core::player::{HOST_KEY, PlayerBody};
-use sf_action_bevy::ActionBody;
-use sf_ai::{AwarenessBand, DirectiveKind, LastSeen, PerceptClock, PerceptTarget, Pin, Stimulus};
-use sf_ai_bevy::{AiAwareness, AiPerceptClock, AiPerceptionSettings, AiPin};
-use sf_controller::Locomotion;
-use sf_controller_bevy::{MoveIntent, Mover, MoverMode, MoverParams};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_stats_bevy::sf_stats::{
+use ol_action_bevy::ActionBody;
+use ol_ai::{AwarenessBand, DirectiveKind, LastSeen, PerceptClock, PerceptTarget, Pin, Stimulus};
+use ol_ai_bevy::{AiAwareness, AiPerceptClock, AiPerceptionSettings, AiPin};
+use ol_controller::Locomotion;
+use ol_controller_bevy::{MoveIntent, Mover, MoverMode, MoverParams};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_stats_bevy::ol_stats::{
     ApplyCtx, Cause, CauseKind, Inputs, Settle, Sheet, StatDef, StatIdx, StatKind, StatOp, StatOwner, StatTable, TestModel,
 };
-use sf_stats_bevy::{StatTableRes, Stats};
-use sf_world::Location;
+use ol_stats_bevy::{StatTableRes, Stats};
+use ol_world::Location;
 
 use super::Walker;
 use super::directive_drive_tests::{HZ, spawn};
 use super::drive_tests::{app_with, home, nav_ws};
 use crate::greeting::{GreetSystems, Greeting, GreetingState, GreetingsRead, HELLO, HelloAsk};
-use sf_people_bevy::performer::WalkerBody;
+use ol_people_bevy::performer::WalkerBody;
 
 const PLAYER: PerceptTarget = PerceptTarget::Player(HOST_KEY);
 /// The sight clock's (frozen) tick: nothing advances it on this harness.
@@ -97,7 +97,7 @@ pub(super) fn hello_sheet(app: &App, key: u128, hello: f32) -> Stats {
     let mut sheet = Sheet::new(&table);
     let ctx = ApplyCtx { owner, cause: Cause { kind: CauseKind::Rules, source: None, tick: 0 }, inputs: &inputs };
     let ops = [StatOp::SetBase { stat: StatIdx(0), value: hello }];
-    assert_eq!(sf_stats_bevy::sf_stats::apply(&table, &rules, &mut sheet, &ops, &ctx, &mut Vec::new()), 0);
+    assert_eq!(ol_stats_bevy::ol_stats::apply(&table, &rules, &mut sheet, &ops, &ctx, &mut Vec::new()), 0);
     sheet.settle(&table, &rules, &inputs, Settle::NewCharacter);
     Stats::new(owner, sheet, inputs)
 }
@@ -361,7 +361,7 @@ fn who_greets_nobody_is_read_on_full_updates_only() {
                 w.2 += bodies;
             })
             .after(GreetSystems::Apply)
-            .before(sf_people_bevy::directive_drive::DirectiveSystems),
+            .before(ol_people_bevy::directive_drive::DirectiveSystems),
         ),
     );
     let all = [1, 2, 3].map(|key| npc(&mut app, key, 30.0, vec![]));

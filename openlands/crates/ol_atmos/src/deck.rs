@@ -1,5 +1,5 @@
 //! How a weather's deck meets the light (weather/clouds.md "Storm light"): the light on the clouds themselves and the mean
-//! of the cloud shadow map, for a weather whose beam comes through its gaps (`sf_sky::Weather::sun_breaks`).
+//! of the cloud shadow map, for a weather whose beam comes through its gaps (`ol_sky::Weather::sun_breaks`).
 
 use crate::CloudSettings;
 

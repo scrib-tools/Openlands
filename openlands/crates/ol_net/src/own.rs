@@ -7,8 +7,8 @@
 use std::collections::VecDeque;
 
 use glam::Vec3;
-use sf_action::Tick;
-use sf_coords::WorldPos;
+use ol_action::Tick;
+use ol_coords::WorldPos;
 
 use crate::feed::after;
 use crate::tunables::Settings;
@@ -56,7 +56,7 @@ impl OwnPath {
         let jump = far > settings.snap;
         let since = *self.apart.get_or_insert(tick);
         #[allow(clippy::cast_precision_loss)] // a moment
-        let apart = tick.since(since) as f32 / sf_action::TICK_HZ as f32;
+        let apart = tick.since(since) as f32 / ol_action::TICK_HZ as f32;
         if !jump && apart < settings.patience {
             return None;
         }

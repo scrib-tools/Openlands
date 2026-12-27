@@ -1,15 +1,15 @@
-//! Vanilla NPCs' day patterns in the game (slice `MA8d`, `bevyrrowind/docs/specs/ai-adapter.md`
+//! Vanilla NPCs' day patterns in the game (slice `MA8d`, `scrib/docs/specs/ai-adapter.md`
 //! "Schedules for vanilla NPCs").
 //!
 //! - **At load** ([`add`], with the walkers, beside `ai_ambient::add`): `mw_ai::schedules::ScheduleIndex::build`
 //!   over the record db on the AI calendar ([`crate::ai_ambient::ai_calendar`]) gives
 //!   `MorrowindSchedules`; its report goes to the log, one line per pattern, a warning per bad rule.
 //! - **The switch** `mw.rules.ai.schedules` (`mw_ai::schedules::SCHEDULES`, on; the Classic preset turns it
-//!   off) decides whether `sf_ai_bevy::AiSchedules` exists ([`sync_schedules`], `FixedUpdate` before the tier-0
+//!   off) decides whether `ol_ai_bevy::AiSchedules` exists ([`sync_schedules`], `FixedUpdate` before the tier-0
 //!   step, when the switch changes). Absent, nobody is scheduled (`NoSchedules`): the walkers seed and keep the
-//!   record packages alone. Flipping it live is a rules change for `sf_ai_bevy`: removed, every `Schedule`
+//!   record packages alone. Flipping it live is a rules change for `ol_ai_bevy`: removed, every `Schedule`
 //!   directive is cancelled; inserted, every stack is reconciled at once.
-//! - **Stagger** (AIX-1, ai-schedules.md "Stagger"): `ai.schedule.offset_max_s` (`sf_ai_bevy::schedule`,
+//! - **Stagger** (AIX-1, ai-schedules.md "Stagger"): `ai.schedule.offset_max_s` (`ol_ai_bevy::schedule`,
 //!   registered here) moves each NPC's hours by its own seeded offset ([`MorrowindSchedules::staggered`]);
 //!   [`sync_stagger`] rebuilds the rules when it changes (before the switch's sync) and, with schedules on,
 //!   replaces `AiSchedules`: a rules change, every stack reconciled at once.
@@ -25,11 +25,11 @@ use std::sync::Arc;
 use bevy::prelude::*;
 use mw_ai::schedules::{MorrowindSchedules, SCHEDULES, ScheduleIndex};
 use mw_boot_bevy::hot_reload::{LiveRecords, RecordsChanged};
-use sf_ai_bevy::schedule::{OFFSET_MAX_S, offset_max_min};
-use sf_ai_bevy::{AiLogicalSystems, AiSchedules};
-use sf_calendar::CalendarView;
-use sf_records::RecordDb;
-use sf_tunables_bevy::{Id, Tunables, TunablesAppExt, tunable_changed};
+use ol_ai_bevy::schedule::{OFFSET_MAX_S, offset_max_min};
+use ol_ai_bevy::{AiLogicalSystems, AiSchedules};
+use ol_calendar::CalendarView;
+use ol_records::RecordDb;
+use ol_tunables_bevy::{Id, Tunables, TunablesAppExt, tunable_changed};
 
 /// The stagger's tunable (`ai.schedule.offset_max_s`), registered by [`add`].
 #[derive(Resource, Clone, Copy, Debug)]

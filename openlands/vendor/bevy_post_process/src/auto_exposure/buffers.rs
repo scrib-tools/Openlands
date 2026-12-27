@@ -1,4 +1,4 @@
-// superfargoth patch (bevyengine/bevy#26211): the file as of the PR head `e69d2bd7`
+// openlands patch (bevyengine/bevy#26211): the file as of the PR head `e69d2bd7`
 // (with #26210 and the `correction_range` work merged before it); own hunks are marked `(own: ...)`.
 
 use bevy_camera::Exposure;
@@ -67,11 +67,11 @@ pub(super) struct ExtractedAutoExposureView {
     pre_exposure_ev100: Option<f32>,
     /// Whether the adapted exposure restarts at this frame's target.
     reset: bool,
-    // superfargoth patch (own: test hook)
+    // openlands patch (own: test hook)
     pre_exposure: bool,
 }
 
-// superfargoth patch (own: test hook)
+// openlands patch (own: test hook)
 impl ExtractedAutoExposure {
     /// As `extract_auto_exposure` sets it from a readback; a view with `pre_exposure` off ignores it.
     pub(super) fn set_read_back(&mut self, ev100: Option<f32>) {
@@ -91,7 +91,7 @@ type AutoExposureCameras = QueryState<(
 /// Extracts every camera with auto exposure, clears its [`AutoExposure::reset`], and sets its
 /// [`AutoExposureState`] from the readback.
 pub(super) fn extract_auto_exposure(
-    // superfargoth patch (own: DLSS exposure opt-in)
+    // openlands patch (own: DLSS exposure opt-in)
     mut commands: Commands,
     mut main_world: ResMut<MainWorld>,
     mut extracted: ResMut<ExtractedAutoExposure>,
@@ -115,14 +115,14 @@ pub(super) fn extract_auto_exposure(
             readback.reset();
         }
         let ev100 = readback.and_then(StateReadback::ev100);
-        // superfargoth patch (own: anchored adaptation): the metered average.
+        // openlands patch (own: anchored adaptation): the metered average.
         let metered_ev100 = readback.and_then(StateReadback::metered_ev100);
         state.set_if_neq(AutoExposureState {
             ev100,
             metered_ev100,
         });
 
-        // superfargoth patch (own: DLSS exposure opt-in): from the first frame, before DLSS creates its
+        // openlands patch (own: DLSS exposure opt-in): from the first frame, before DLSS creates its
         // feature in `PrepareViews`.
         commands.entity(entity).insert(AdaptedExposureView);
 
@@ -140,7 +140,7 @@ pub(super) fn extract_auto_exposure(
 fn uniform(settings: &AutoExposure, camera_ev100: f32, delta_time: f32) -> AutoExposureUniform {
     let (correction_min, correction_max) = correction_bounds(settings);
     let (min_ev100, max_ev100) = (*settings.range.start(), *settings.range.end());
-    // superfargoth patch (own: anchored adaptation)
+    // openlands patch (own: anchored adaptation)
     let anchor = settings.anchor.unwrap_or_default();
     AutoExposureUniform {
         min_ev100,
@@ -155,7 +155,7 @@ fn uniform(settings: &AutoExposure, camera_ev100: f32, delta_time: f32) -> AutoE
         correction_max,
         camera_ev100,
         delta_time,
-        // superfargoth patch (own: anchored adaptation)
+        // openlands patch (own: anchored adaptation)
         anchored: u32::from(settings.anchor.is_some()),
         expected_ev100: anchor.expected_ev100,
         dark_near: anchor.dark[0],
@@ -193,7 +193,7 @@ pub(super) fn prepare_buffers(
     buffers.buffers.retain(|entity, _| {
         let kept = extracted.views.iter().any(|view| view.entity == *entity);
         if !kept && let Ok(mut view) = commands.get_entity(*entity) {
-            // superfargoth patch (own: DLSS exposure opt-in): the marker.
+            // openlands patch (own: DLSS exposure opt-in): the marker.
             view.try_remove::<(ViewExposureTexture, AdaptedExposureView)>();
         }
         kept
@@ -228,7 +228,7 @@ pub(super) fn prepare_buffers(
                 .entity(view.entity)
                 .insert(ViewExposureTexture(buffer.exposure.clone()));
         } else if view.reset {
-            // superfargoth patch (own: no stale exposure after a reset): the texture still holds the
+            // openlands patch (own: no stale exposure after a reset): the texture still holds the
             // exposure from before the reset, and passes that run before metering (DLSS) read it.
             commands
                 .entity(view.entity)

@@ -1,9 +1,9 @@
 //! Pipeline warm-up W7 (`docs/specs/pipeline-warmup.md` §5.7, BG-230): the first load compiles the
 //! known pipeline set (the catalog, both view looks) behind its loading screen, as UE5's PSO
 //! precaching and Godot 4.4 do; after the reveal, background precache compiles stay few so they never
-//! compete with the frame. `sf_world_bevy`'s reveal gate and compile pool read these.
+//! compete with the frame. `ol_world_bevy`'s reveal gate and compile pool read these.
 
-use sf_tunables::{Def, Source, Unit, def};
+use ol_tunables::{Def, Source, Unit, def};
 
 /// `stream.warmup.precompile`: the first loading screen also waits for the pipeline catalog.
 pub const PRECOMPILE: Def<bool> = def!(bool "stream.warmup.precompile" = true)

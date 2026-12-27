@@ -1,15 +1,15 @@
 //! clock.md "Calendar (C3)" tests (exact) on the builtin mod's Tamrielic calendar: the instant <->
 //! date round trip at every month edge, and [`globals`] equal to [`advance_calendar`]'s roll.
 
-use sf_calendar::{CalendarView, DateTime};
-use sf_ids::GameInstant;
-use sf_ids::clock::hours_ms;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_calendar::{CalendarView, DateTime};
+use ol_ids::GameInstant;
+use ol_ids::clock::hours_ms;
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
 
 use crate::calendar::{apply_written, globals};
 use crate::{Calendar, advance_calendar};
 
-/// The builtin mod's record file (`bevyrrowind/base/records/`; no dev-dependency on `mw_mods`).
+/// The builtin mod's record file (`scrib/base/records/`; no dev-dependency on `mw_mods`).
 static CALENDAR_RON: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| mw_base::GAME.text("records/calendar.ron"));
 
 /// `DaysPassed` on the start day: Morrowind.esm's start global (`mw_weather::moons`: day 1 is
@@ -18,11 +18,11 @@ const START_DAYS_PASSED: i32 = 1;
 
 fn tamrielic() -> CalendarView {
     let mut db = RecordDb::new();
-    sf_calendar::register_kinds(&mut db).unwrap();
+    ol_calendar::register_kinds(&mut db).unwrap();
     let src = db.add_source("mw", &[]);
     let outcome = apply_record_file(&mut db, src, &CALENDAR_RON, RecordFormat::Ron).unwrap();
     assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
-    CalendarView::new(&sf_calendar::main_calendar(&db)).unwrap()
+    CalendarView::new(&ol_calendar::main_calendar(&db)).unwrap()
 }
 
 const fn at(year: i64, month: u32, day: u32, hour: u32, minute: u32, ms: u32) -> DateTime {

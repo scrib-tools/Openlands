@@ -9,7 +9,7 @@ use std::f32::consts::{PI, TAU};
 
 use glam::{Quat, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_anim::spring::{critical_spring, halflife_to_damping};
+use ol_anim::spring::{critical_spring, halflife_to_damping};
 
 use crate::intent::{Gait, LocomotionIntent};
 use crate::trajectory::{TRAJECTORY_TIMES, Trajectory, TrajectoryPoint};

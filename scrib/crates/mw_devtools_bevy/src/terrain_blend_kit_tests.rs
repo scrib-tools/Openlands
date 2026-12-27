@@ -2,7 +2,7 @@
 //! kit parses, and every row binds a tunable of the game's catalog (a typo would show a dead row): the one switch and the five
 //! sliders, nothing else. No window, no GPU, no install: the kit and the scene are read from the base folder.
 
-use sf_scenekit_bevy::sf_scenekit::Kit;
+use ol_scenekit_bevy::ol_scenekit::Kit;
 
 fn kit() -> Kit {
     Kit::parse(&mw_base::GAME.text("levels/terrain-blend.kit.ron")).expect("the terrain blend kit parses")

@@ -1,11 +1,11 @@
 # Sky and lighting (M2 slice)
 
 Status: implemented (2026-10-11)
-Crates: `sf_sky` (Bevy-free core), `sf_sky_bevy` (plugin; cargo feature `solari`)
+Crates: `ol_sky` (Bevy-free core), `ol_sky_bevy` (plugin; cargo feature `solari`)
 
 <!-- agent-summary -->
 > **Agent summary (2026-10-26).** Status: implemented (2026-10-11); ROADMAP 1.3 (TAA/DLSS), 1.5 (GTAO), 1.7 (night checks SK-2, NS-2..4) in progress. Built: Bevy atmosphere sky, sun and moon from clock/season/latitude, scheduled exposure, night sky, raster or Solari render path with raster fallback, DLSS Ray Reconstruction.
-> Crates / key types: `sf_sky` (Bevy-free: `SkySettings`, `SkyClock`, `SkyState`), `sf_sky_bevy` (`SkyPlugin`, `SkyCamera`, `RenderPath`; feature `solari`).
+> Crates / key types: `ol_sky` (Bevy-free: `SkySettings`, `SkyClock`, `SkyState`), `ol_sky_bevy` (`SkyPlugin`, `SkyCamera`, `RenderPath`; feature `solari`).
 > Decisions: own `AtmosphereModel` medium, not Bevy's `ScatteringMedium::earth` ("Canonical technique"); sun 130 000 lux, per-pixel transmittance; EV100 schedule, not `AutoExposure`. Open: Solari sky double attenuation needs a `bevy_solari` patch ("Open questions" 1).
 > Read next: "Interfaces" for plugin use; "Night sky and drawn bodies"; "Data model".
 <!-- /agent-summary -->
@@ -58,13 +58,13 @@ precipitation, stars, moon phases on the disk, surface wetness.
   `SkySettings::exposure_range` (`ExposureRange { min_ev100, max_ev100 }`,
   UE's auto-exposure Min/Max EV100) clamps the camera EV100 whatever
   drives it: the schedule clamps its sample, eye adaptation clamps on the GPU
-  (`AutoExposure::correction_range`, `sf_sky_bevy/src/exposure.rs`). The framework default
+  (`AutoExposure::correction_range`, `ol_sky_bevy/src/exposure.rs`). The framework default
   is wide (-10..20, no clamp). Why a floor: local lights are calibrated
   once for the interior EV100 (7); a night exterior opening to EV 0.5-2
   showed them 30-90x brighter than calibrated and blew out walls near
   lamps. Scaling lights by exposure (the alternative) was rejected: lights
   stay physical and the camera stops opening. The game sets the floor
-  (Bevyrrowind: `LightCalibration::exposure_floor_ev100`, 3.5, so lights
+  (Scrib: `LightCalibration::exposure_floor_ev100`, 3.5, so lights
   read at most 2^3.5 = 11x their calibration) and pays for night
   readability with a brighter night ambient floor (`ambient` curve, 4
   nits below -12°) instead of a wide-open camera, as games do (an
@@ -96,7 +96,7 @@ precipitation, stars, moon phases on the disk, surface wetness.
   (comparisons from engine docs as remembered, not re-read). Casters
   nearer a light than its `shadow_map_near_z` don't shadow it (the game
   uses 0.25 m so a lantern's cage doesn't stripe the room). Costs are in
-  the game's presets (Bevyrrowind `Quality::point_shadows`).
+  the game's presets (Scrib `Quality::point_shadows`).
 - **Ray-traced path** (Bevy Solari 0.20, verified in source and on an RTX
   4060): lights from `DirectionalLight`, emissive `StandardMaterial` meshes
   and the camera's environment map (including `AtmosphereEnvironmentMapLight`).
@@ -165,7 +165,7 @@ What is *lit* stays physical; what is *drawn* is artistic where games are.
   saturates, blooms and is hidden by cloud transmittance in the composite.
   Glare (`glare`, share of the sun's light in an exponential halo of
   `glare_size`) is drawn in the night pass, before the clouds, so clouds
-  Built (sunglare 2026-10-19): the weather scales the glare with `sf_sky::Weather::sun_glare` (`[0, 1]`, default 1; `SkyTerms::sun_glare` per preset, blended on the SKY channel with its lead/lag like haze, `WeatherFrame.sky`, applied by `sf_weather_bevy::apply_sky`); the night pass multiplies `glare` by it (no `SkySettings` rebuild, nothing pops). The disk itself dims through cloud transmittance and `direct_light_factor`.
+  Built (sunglare 2026-10-19): the weather scales the glare with `ol_sky::Weather::sun_glare` (`[0, 1]`, default 1; `SkyTerms::sun_glare` per preset, blended on the SKY channel with its lead/lag like haze, `WeatherFrame.sky`, applied by `ol_weather_bevy::apply_sky`); the night pass multiplies `glare` by it (no `SkySettings` rebuild, nothing pops). The disk itself dims through cloud transmittance and `direct_light_factor`.
   hide it. Industry: UE's `SkyAtmosphere` draws the light's source angle
   (physical by default, artists raise it) plus bloom/lens flare; Frostbite
   (Hillaire 2016/2020) keeps a physical disk and relies on bloom; RDR2 and
@@ -186,7 +186,7 @@ What is *lit* stays physical; what is *drawn* is artistic where games are.
 - **Moon glow** (NS-3c as built, 2026-11-17): each moon draws its own small aureole in the night
   pass, under its disk: `L(θ) = L₀ · hue · exp(-max(θ - edge, 0) / falloff)` with
   `L₀ = tint · transmittance · glow · alpha · texture_blend · E / (2π falloff (edge + falloff))`
-  (`sf_sky::Moon::glow`; `E` the moon's illuminance at its phase after weather; edge = `occluder`
+  (`ol_sky::Moon::glow`; `E` the moon's illuminance at its phase after weather; edge = `occluder`
   times the drawn radius; falloff = `glow_size` disk radii). So it dims at crescent, reddens and
   fades low down, and vanishes below the horizon or while the moon is hidden. Hue: the bound phase
   texture's alpha-weighted average colour, luminance 1, read on the GPU from 16 bilinear taps of
@@ -208,7 +208,7 @@ What is *lit* stays physical; what is *drawn* is artistic where games are.
   and the atmosphere's extinction (per-elevation transmittance table), plus
   an artistic `visibility` curve over sun elevation (−4° → −14°).
 - **Night sky glow** (`NightGlow`, N2): the sky's own radiance (airglow, starlight, scattered moonlight), a named ratio of the night ambient floor in the weather's night sky hue, brighter toward the horizon (van Rhijn); added to the atmosphere's sky-view LUT (vendored patch) so the env map, clouds and fog see it. As built: `sky-lighting-as-built.md`.
-- **Render** (`sf_sky_bevy::night`): one fullscreen pass at the far plane,
+- **Render** (`ol_sky_bevy::night`): one fullscreen pass at the far plane,
   depth-tested (`GreaterEqual` in reverse Z) so only sky pixels run, additive
   onto Bevy's sky after `render_sky` and before the transparent pass; the
   cloud composite (ordered after it by the same `SkyOrderScaffold`
@@ -228,7 +228,7 @@ Moved to [history](archive/sky-lighting-history.md#environment-map-refresh-light
 ### Glare over silhouettes (off: `sky.sun_glare.enabled`)
 The glow round the sun goes over what stands before it: its own spec, `sun-glare.md`.
 
-## Data model (`sf_sky`)
+## Data model (`ol_sky`)
 
 - `Calendar { hours_per_day, days_per_year }`; `SkyClock { days: f64,
   time_scale, paused }`. Saves store `days`.
@@ -254,7 +254,7 @@ The glow round the sun goes over what stands before it: its own spec, `sun-glare
 - `RenderPath { Raster, RayTraced }` with `resolve(supported)`;
   `sphere_light_luminance(lumens, radius)`.
 
-## Interfaces (`sf_sky_bevy`)
+## Interfaces (`ol_sky_bevy`)
 
 - `SkyPlugin { settings, clock, render_path }`. Resources: `SkyConfig`,
   `SkyTime`, `WeatherState` (inputs); `CurrentSky` (output);
@@ -273,7 +273,7 @@ The glow round the sun goes over what stands before it: its own spec, `sun-glare
   `Mesh3d` + `StandardMaterial` entities into `RaytracingMesh3d` unless
   `NoRayTracing`; proxies every `PointLight` unless `NoLightProxy`.
 - Upscaling (`upscale.rs`; feature `dlss` for DLSS, which no longer
-  implies `solari`): `UpscalingSetting(sf_sky::Upscaling)` (requested:
+  implies `solari`): `UpscalingSetting(ol_sky::Upscaling)` (requested:
   `Off` (MSAA), `Taa` or `Dlss(UpscaleQuality)` (falls back to `Taa`), quality `auto`, `native` (DLAA),
   `quality`, `balanced`, `performance`, `ultra-performance`; serde, so a
   settings file holds it), `ActiveUpscaling` (running), `UpscalingSupport`
@@ -291,14 +291,14 @@ The glow round the sun goes over what stands before it: its own spec, `sun-glare
   our code, so the game binary holds no NVIDIA code. `dlss_wgpu` is replaced
   (`[patch.crates-io]` in both workspaces) by `vendor/dlss_wgpu`, a facade
   with the 6.0.0 API and no NVIDIA headers or libraries, so `dlss` builds
-  need no SDK env. It loads `sf_dlss.dll` (`plugins/sf_dlss`, own workspace,
+  need no SDK env. It loads `ol_dlss.dll` (`plugins/ol_dlss`, own workspace,
   links NGX; versioned C ABI in `vendor/dlss_wgpu/src/abi.rs`) at runtime from
-  `$SF_DLSS_PLUGIN_DIR`, else `<exe dir>/dlss/`. Package layout: `dlss/` =
-  `sf_dlss.dll`, `nvngx_dlss.dll` (SR), `nvngx_dlssd.dll` (RR),
+  `$OL_DLSS_PLUGIN_DIR`, else `<exe dir>/dlss/`. Package layout: `dlss/` =
+  `ol_dlss.dll`, `nvngx_dlss.dll` (SR), `nvngx_dlssd.dll` (RR),
   `NVIDIA-DLSS-LICENSE.txt`, `README.txt`; shipped separately, never in a
-  game release. Build it with `bash plugins/sf_dlss/build-package.sh`
+  game release. Build it with `bash plugins/ol_dlss/build-package.sh`
   (needs `../sdk`: `bash ../sdk/fetch.sh`, the ~140 MB non-redistributable
-  subset; output `target/sf_dlss/package/dlss/`); Bevyrrowind's `build.rs`
+  subset; output `target/ol_dlss/package/dlss/`); Scrib's `build.rs`
   copies it to `target/<profile>/dlss/` for dev runs. Fallback: no package
   or ABI mismatch logs one info line, `UpscalingSupport` is all false and
   `upscale.rs` warns "DLSS plugin package missing" and runs TAA;
@@ -306,24 +306,24 @@ The glow round the sun goes over what stands before it: its own spec, `sun-glare
   Parity (2026-10-25): see Verification.
 - Systems run in `Update` in `SkySystems::{Clock, RenderPath, Apply}`.
   `SkyRenderOptions::sea_level` is the hook for the floating origin
-  (`sf_world_bevy` sets it when the origin cell moves vertically).
+  (`ol_world_bevy` sets it when the origin cell moves vertically).
 
 ## Verification
 
-- `cargo test -p sf_sky`: equinox and solstice noon elevations at several
+- `cargo test -p ol_sky`: equinox and solstice noon elevations at several
   latitudes, polar day and night, sunrise east at 6:00, monotonic and
   symmetric day curve, longer summer days, moon phase geometry and
   brightness, transmittance (reddening, monotonic, zero below the horizon),
   disk visibility, curves, wind, serde round-trip.
-- `cargo run -p sf_sky_bevy --features solari --example sky -- --screenshot
+- `cargo run -p ol_sky_bevy --features solari --example sky -- --screenshot
   <png> --time <h> [--path rt] [--day d] [--switch-at n]`: test scene with
   lamps. Checked 2026-10-11 on an RTX 4060 Laptop (Vulkan): raster 6:00,
   noon, 19:30 sunset, 20:12 and 21:00 twilight, midnight (new and full
   moon); ray-traced noon, sunset and midnight (proxies light the scene,
   brightness matches raster); runtime switch both ways.
-- DLSS (2026-10-12, RTX 4060 Laptop, AC): `cargo test -p sf_sky` (upscaling
-  parse/fallback/serde), `cargo test -p sf_sky_bevy` (reports `Off` without
-  the feature); Bevyrrowind `view ... --rt [--off denoiser] [--dlss q]` and
+- DLSS (2026-10-12, RTX 4060 Laptop, AC): `cargo test -p ol_sky` (upscaling
+  parse/fallback/serde), `cargo test -p ol_sky_bevy` (reports `Off` without
+  the feature); Scrib `view ... --rt [--off denoiser] [--dlss q]` and
   `view Balmora --dlss quality|performance|native [--prepass]`, screenshots
   in `D:/Gamedev/Bevyrrowind/shots/dlss/`. Balmora 1440p medians: native
   11.9 ms, DLSS quality 8.9 (SR pass 2.1 ms), performance 9.2 (SR 2.8 ms),
@@ -333,7 +333,7 @@ The glow round the sun goes over what stands before it: its own spec, `sun-glare
   5.45-5.60 ms (Census Office `--rt`; 5.2 on 10-12); the facade passes the same NGX create/eval
   parameters, the extra FFI call is CPU-side (pass CPU 0.20 / 0.24 ms). Release exe: 0
   `NVSDK_NGX`/`nvsdk_ngx` strings. Screenshots `shots/dlss2/`. `--rt --off denoiser` in interiors
-  quits on a `sky_motion` validation error (Bevyrrowind visual check DL-5; not the plugin).
+  quits on a `sky_motion` validation error (Scrib visual check DL-5; not the plugin).
 
 ## Open questions
 
@@ -359,16 +359,16 @@ The glow round the sun goes over what stands before it: its own spec, `sun-glare
    ignores visibility. Resolved for cooked models in interiors
    (2026-10-11): an entity's `RayTracingMesh` replaces its `Mesh3d` for
    the ray tracer, the mirror registers visible entities only, and
-   `sf_model_bevy` builds the variants at load time from one LOD
+   `ol_model_bevy` builds the variants at load time from one LOD
    (`ray_tracing_lod`), with the other levels marked `NoRayTracing`.
    Exteriors (checked 2026-10-12): `--rt` runs with RR, but the streamed
    world has no ray-tracing content yet, so it renders flat without
    shadows (`shots/dlss/balmora_rt_rr_untraced.png`). Needed, in order:
-   `sf_world_bevy` templates loading with `ray_tracing_lod` and tagging
+   `ol_world_bevy` templates loading with `ray_tracing_lod` and tagging
    one LOD per placement; `NoRayTracing` on far-field proxies
-   (`sf_lod_bevy`); a terrain RT proxy (RT-only `StandardMaterial` meshes
+   (`ol_lod_bevy`); a terrain RT proxy (RT-only `StandardMaterial` meshes
    from `TerrainHeights` around the camera with macro albedo, like the
-   light proxies; `sf_terrain_bevy`); then measure TLAS size and frame time
+   light proxies; `ol_terrain_bevy`); then measure TLAS size and frame time
    in Balmora. Still open everywhere: NIF-path models, skinned meshes,
    alpha-masked and blended surfaces. Census Office RT shows black floor
    bands at rug edges with and without the denoiser (content, not DLSS).

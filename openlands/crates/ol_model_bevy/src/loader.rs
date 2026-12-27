@@ -6,7 +6,7 @@ use bevy_mesh::{
 };
 use bevy_reflect::TypePath;
 use serde::{Deserialize, Serialize};
-use sf_model::{Aabb, Cooked, CookedModel, CookedSkinned, CookedSubmesh, FormatError, Material};
+use ol_model::{Aabb, Cooked, CookedModel, CookedSkinned, CookedSubmesh, FormatError, Material};
 
 use crate::skinned::{CookedSkin, inverse_bindposes, skinned_submesh_to_mesh};
 
@@ -111,7 +111,7 @@ pub enum SfMeshLoadError {
 #[derive(Default, TypePath)]
 pub struct SfMeshLoader {
     /// Where a finished model waits for its frame (open unless a host paces it).
-    pub gate: sf_arrivals_bevy::ArrivalGate,
+    pub gate: ol_arrivals_bevy::ArrivalGate,
 }
 
 impl AssetLoader for SfMeshLoader {

@@ -3,10 +3,10 @@
 
 use bevy_ecs::prelude::*;
 use bevy_math::Vec4;
-use sf_tunables::{def, Def, Group, Source, Unit};
+use ol_tunables::{def, Def, Group, Source, Unit};
 
 /// `water.crest_light`.
-// spec: superfargoth/docs/specs/storm-sea.md
+// spec: openlands/docs/specs/storm-sea.md
 pub const WATER_CREST_LIGHT: Def<bool> = def!(bool "water.crest_light" = true)
     .help("Wave crests glow where the sun shines through them; off: every wave top is a little brighter, sun or not")
     .source(Source::Owner("2026-12-25: storm sea, look B, lit crests"))

@@ -1,7 +1,7 @@
 //! A bake for headless proofs on the real install (pose lab, `docs/specs/test-levels.md` "Pose lab"): the first
 //! humanoid set's animation (Morrowind's groups and the library clips, `AnimSources::local`) and the furniture defs
 //! of a few base records, baked with this checkout's code into a store of the caller's own. A proof then neither
-//! depends on the game's last bake (made by whichever checkout ran `bevyrrowind bake`) nor rewrites it. The store is
+//! depends on the game's last bake (made by whichever checkout ran `scrib bake`) nor rewrites it. The store is
 //! kept between runs: a re-run is all hits.
 
 use std::collections::BTreeSet;
@@ -11,9 +11,9 @@ use std::sync::Arc;
 use mw_graphs::{HUMANOID_SETS, Template};
 use mw_install::MorrowindInstall;
 use mw_interaction::{FurnitureParams, MeasureParams};
-use sf_bake::{Baker, ProductKey, Store};
-use sf_records::RecordDb;
-use sf_vfs::Vfs;
+use ol_bake::{Baker, ProductKey, Store};
+use ol_records::RecordDb;
+use ol_vfs::Vfs;
 
 use crate::anim::{self, ActorAnimSet, ActorSets, AnimLibrary};
 use crate::interact::{INTERACT_DEFS, InteractDefs, InteractDefsStep, SUBJECT, decode_interact_defs};

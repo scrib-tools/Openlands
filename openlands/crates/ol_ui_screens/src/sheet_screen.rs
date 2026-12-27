@@ -1,4 +1,4 @@
-//! A window of rows, full screen and quiet (superfargoth/docs/specs/ui-style.md): at the left columns of sections of rows (name,
+//! A window of rows, full screen and quiet (openlands/docs/specs/ui-style.md): at the left columns of sections of rows (name,
 //! value, a thin progress line), at the right everything about the focused row. The app fills [`SheetScreenModel`] and rewrites it
 //! when what it shows changes; the screen knows no stat, no spell and no rule. Up and down move in a column, left and right between
 //! columns, the mouse focuses the row under it. A click or confirm on a row with a `key` sends [`SheetRowChosen`]; the app answers
@@ -20,8 +20,8 @@ use bevy_picking::pointer::{PointerId, PointerLocation};
 use bevy_text::{EditableText, TextEdit, TextLayout};
 use bevy_ui::prelude::*;
 use bevy_ui_widgets::Activate;
-use sf_ui::ScreenId;
-use sf_ui_bevy::{RichImages, ScreenStackRes, UiNavEvent, UiOwnsFocus, UiScreenRoot};
+use ol_ui::ScreenId;
+use ol_ui_bevy::{RichImages, ScreenStackRes, UiNavEvent, UiOwnsFocus, UiScreenRoot};
 
 use crate::kit::{self, GAP, Row};
 use crate::list_screen::{DetailBlock, ListDetail, Painter, SHARES, write_detail};

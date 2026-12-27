@@ -6,7 +6,7 @@
 //! Switches: `mw.rules.interaction.sit`, `.snuff`, `.break` and `.bash` so far; the other `mw.rules.interaction.*` switches
 //! (interaction-adapter.md "Morrowind has none of this") land with their slices.
 
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
 
 /// A gameplay length (net `Gameplay`, scope `Dev`, source `Guess`, metres): defs are built when
 /// cells load, so a change applies to defs built after it.

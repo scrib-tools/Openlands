@@ -7,7 +7,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 
-use sf_vfs::VfsPath;
+use ol_vfs::VfsPath;
 
 use crate::repo::is_mod;
 use crate::archive::{is_archive, unpack};

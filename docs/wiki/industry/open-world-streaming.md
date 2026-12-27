@@ -35,7 +35,7 @@ Older engines (Bethesda, OpenMW) appear only as footnotes, never as the goal.
 ## Key numbers
 - No default World Partition cell size is stated in the UE docs we found, so none is quoted here; read it from the runtime grid settings.
 - Bevy re-collects every instance on an origin shift (3-4 ms), the spike class a camera-relative GPU path avoids
-  (`superfargoth/docs/specs/industry-audit.md` row 29).
+  (`openlands/docs/specs/industry-audit.md` row 29).
 - Scrib's own rings and budgets: `engine/streaming.md`.
 
 ## Where Scrib stands
@@ -46,6 +46,6 @@ Interiors stay separate worldspaces because Morrowind interiors overlap exterior
 [engine/statics-and-lod](../engine/statics-and-lod.md) and [ledger/streaming](../../ledger/streaming.md).
 
 ## Sources
-- `superfargoth/docs/specs/industry-audit.md` rows 1-3, 18-21, 29-30, 34; `superfargoth/docs/specs/streaming.md`
+- `openlands/docs/specs/industry-audit.md` rows 1-3, 18-21, 29-30, 34; `openlands/docs/specs/streaming.md`
   "Industry comparison".
 - UE, OpenMW, CDPR, Guerrilla and Courrèges links in the table above. Web research done 2026-11-12; Decima streaming numbers and RDR2 streaming details were not found.

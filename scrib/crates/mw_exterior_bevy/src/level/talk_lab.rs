@@ -23,7 +23,7 @@
 use bevy::prelude::*;
 use mw_rpg_bevy::dialogue::Rpg;
 use mw_rpg_bevy::dialogue::checks::{LAB_RAISE, LabCommand};
-use sf_scenekit_bevy::KitAppExt;
+use ol_scenekit_bevy::KitAppExt;
 
 /// The level's name: the lab's actions run in it.
 pub const LEVEL: &str = "talk-lab";
@@ -70,7 +70,7 @@ fn capitalised(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sf_scenekit_bevy::{ActiveKit, ScenekitPlugin, press};
+    use ol_scenekit_bevy::{ActiveKit, ScenekitPlugin, press};
 
     /// TK-9: the talk lab's kit loads, every button is a registered action, each press sends its lab command
     /// and answers its confirmation; the quick keys are Alt+5..9 (Alt+1..4 would also pick a reply); the panel
@@ -85,11 +85,11 @@ mod tests {
         add(&mut app);
         app.update();
         let kit = app.world().resource::<ActiveKit>().kit.clone();
-        let actions = app.world().resource::<sf_scenekit_bevy::KitActions>();
+        let actions = app.world().resource::<ol_scenekit_bevy::KitActions>();
         let standing = mw_rpg_bevy::dialogue::RPG_UI_TUNABLES.iter().map(|d| d.name()).find(|n| *n == "ui.dialogue.standing");
-        let light: Vec<&str> = sf_sky_bevy::sf_sky::face_light::TUNABLES.iter().map(|d| d.name()).collect();
-        let camera = sf_camera_bevy::TALK_TUNABLES.iter().map(|d| d.name()).find(|n| *n == "camera.talk.on");
-        let mouth: Vec<&str> = sf_audio_bevy::sf_audio::TUNABLES.iter().map(|d| d.name()).filter(|n| n.starts_with("audio.mouth.")).collect();
+        let light: Vec<&str> = ol_sky_bevy::ol_sky::face_light::TUNABLES.iter().map(|d| d.name()).collect();
+        let camera = ol_camera_bevy::TALK_TUNABLES.iter().map(|d| d.name()).find(|n| *n == "camera.talk.on");
+        let mouth: Vec<&str> = ol_audio_bevy::ol_audio::TUNABLES.iter().map(|d| d.name()).filter(|n| n.starts_with("audio.mouth.")).collect();
         kit.check_bindings(|t| Some(t) == standing || Some(t) == camera || light.contains(&t) || mouth.contains(&t), |a| actions.has(a)).expect("every row is an action, or a tunable");
         assert_eq!(kit.tunables().collect::<Vec<_>>(), ["ui.dialogue.standing", "audio.mouth.enabled", "audio.mouth.gain", "camera.talk.on", "light.face.enabled", "light.face.level"]);
         let keys: Vec<u8> = kit.quick_keys().iter().map(|(k, _)| k.digit()).collect();
@@ -105,8 +105,8 @@ mod tests {
             assert_eq!(press(app.world_mut(), id, None), Ok(confirmation(cmd, &[])));
             assert_eq!(sent(&mut app), [cmd]);
         }
-        sf_scenekit_bevy::set_open(app.world_mut(), true);
+        ol_scenekit_bevy::set_open(app.world_mut(), true);
         app.update();
-        assert_eq!(app.world_mut().query::<&sf_scenekit_bevy::KitRowNode>().iter(app.world()).count(), 11, "the panel opens on the lab's five buttons and the six settings");
+        assert_eq!(app.world_mut().query::<&ol_scenekit_bevy::KitRowNode>().iter(app.world()).count(), 11, "the panel opens on the lab's five buttons and the six settings");
     }
 }

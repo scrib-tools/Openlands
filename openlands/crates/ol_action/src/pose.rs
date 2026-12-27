@@ -14,7 +14,7 @@
 
 use glam::Quat;
 use serde::{Deserialize, Serialize};
-use sf_anim::{RootPath, RootPose};
+use ol_anim::{RootPath, RootPose};
 
 use crate::ids::SlotKey;
 use crate::rule::{Owner, RuleSet, WarpTarget};

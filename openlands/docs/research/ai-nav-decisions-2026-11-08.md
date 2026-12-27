@@ -1,7 +1,7 @@
 # AI and navigation: decisions on the open questions (research, 2026-11-08)
 
 The owner delegated the open technical questions of [nav.md](../specs/nav.md), [ai.md](../specs/ai.md),
-[ai-adapter](../../../bevyrrowind/docs/specs/ai-adapter.md) and the seamless research
+[ai-adapter](../../../scrib/docs/specs/ai-adapter.md) and the seamless research
 ([seamless-interiors-2026-11-08.md](seamless-interiors-2026-11-08.md) §7): "decide based on the industry-standard way,
 and really think this through." Each section below gives the question, the options, what shipped engines do, how the
 options fit our hard constraints, the decision with a confidence level, and what would make us revisit it. The specs
@@ -556,12 +556,12 @@ Not applied here (other sessions may be editing these files). Each block is exac
 ### SYSTEMS.md
 
 - AI row: `| AI | - no spec yet (see action: NPCs) | - | mw_ai | 3.5 | - | - | - |` →
-  `| AI | [ai](../superfargoth/docs/specs/ai.md) Architecture, Tiers and budget, Build plan | [ai-adapter](../bevyrrowind/docs/specs/ai-adapter.md) | sf_ai(_bevy, planned) mw_ai | 3.10 | AI- | [npc-ai-2026-11-08](../superfargoth/docs/research/npc-ai-2026-11-08.md); [ai-nav-decisions-2026-11-08](../superfargoth/docs/research/ai-nav-decisions-2026-11-08.md) | - |`
+  `| AI | [ai](../openlands/docs/specs/ai.md) Architecture, Tiers and budget, Build plan | [ai-adapter](../scrib/docs/specs/ai-adapter.md) | sf_ai(_bevy, planned) mw_ai | 3.10 | AI- | [npc-ai-2026-11-08](../openlands/docs/research/npc-ai-2026-11-08.md); [ai-nav-decisions-2026-11-08](../openlands/docs/research/ai-nav-decisions-2026-11-08.md) | - |`
 - New rows after it:
-  `| Navigation | [nav](../superfargoth/docs/specs/nav.md) Data model, Routing, Streaming, Build plan | [ai-adapter](../bevyrrowind/docs/specs/ai-adapter.md) Navigation | sf_nav(_bevy) sf_nav_recast (planned) mw_ai mw_bake | 3.9 | NV- | [npc-ai-2026-11-08](../superfargoth/docs/research/npc-ai-2026-11-08.md) | - |`
+  `| Navigation | [nav](../openlands/docs/specs/nav.md) Data model, Routing, Streaming, Build plan | [ai-adapter](../scrib/docs/specs/ai-adapter.md) Navigation | sf_nav(_bevy) sf_nav_recast (planned) mw_ai mw_bake | 3.9 | NV- | [npc-ai-2026-11-08](../openlands/docs/research/npc-ai-2026-11-08.md) | - |`
   `| Interaction, smart objects | - no spec yet (ai.md "Smart objects") | - | sf_interaction (planned) | - | - | - | - |`
-- Portals row: `| Portals, interiors | [portals](../superfargoth/docs/specs/portals.md) Goal; [streaming](../superfargoth/docs/specs/streaming.md) Portal crossing | [world-adapter](../bevyrrowind/docs/specs/world-adapter.md) | sf_world_bevy | - | DR- | - | - |` →
-  `| Portals, interiors | [portals](../superfargoth/docs/specs/portals.md) Goal; [streaming](../superfargoth/docs/specs/streaming.md) Portal crossing | [world-adapter](../bevyrrowind/docs/specs/world-adapter.md) | sf_world_bevy sf_portal(_bevy, planned) | Phase 4 seamless | DR- PT- | [seamless-interiors-2026-11-08](../superfargoth/docs/research/seamless-interiors-2026-11-08.md) | - |`
+- Portals row: `| Portals, interiors | [portals](../openlands/docs/specs/portals.md) Goal; [streaming](../openlands/docs/specs/streaming.md) Portal crossing | [world-adapter](../scrib/docs/specs/world-adapter.md) | sf_world_bevy | - | DR- | - | - |` →
+  `| Portals, interiors | [portals](../openlands/docs/specs/portals.md) Goal; [streaming](../openlands/docs/specs/streaming.md) Portal crossing | [world-adapter](../scrib/docs/specs/world-adapter.md) | sf_world_bevy sf_portal(_bevy, planned) | Phase 4 seamless | DR- PT- | [seamless-interiors-2026-11-08](../openlands/docs/research/seamless-interiors-2026-11-08.md) | - |`
 
 ### Other drift (no exact text needed; one-word fixes)
 

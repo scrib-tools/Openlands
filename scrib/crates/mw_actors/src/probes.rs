@@ -1,11 +1,11 @@
-//! Probe poses for smooth bodies on the `Bip01` skeletons (superfargoth
+//! Probe poses for smooth bodies on the `Bip01` skeletons (openlands
 //! `docs/specs/smooth-bodies.md`, "Survey rerun and guard"): the poses the
 //! seam guard checks every smoothed seam in. Elbows and knees bent 90°,
 //! shoulders raised 57°, and the `WalkForward` / `RunForward` clips at 25% and
 //! 75% (root motion removed), as in `examples/smooth_survey.rs`.
 
 use glam::{Affine3A, Quat, Vec3};
-use sf_anim::{Clip, LocalPose, Skeleton};
+use ol_anim::{Clip, LocalPose, Skeleton};
 
 /// Model-space joint transforms per probe pose, in `skeleton`'s joint
 /// order. `clips`: the skeleton's cooked clips (locomotion groups are found

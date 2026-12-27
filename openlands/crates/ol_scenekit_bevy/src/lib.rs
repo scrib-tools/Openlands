@@ -1,4 +1,4 @@
-//! Bevy plugin for the test scene kit (`sf_scenekit`). Spec: `superfargoth/docs/specs/test-scene-kit.md`.
+//! Bevy plugin for the test scene kit (`ol_scenekit`). Spec: `openlands/docs/specs/test-scene-kit.md`.
 //!
 //! - **[`ActiveKit`]**: the running scene's controls (the game inserts it from the scene's
 //!   `.kit.ron`); its rows bind tunables by name or actions the scene's code registers
@@ -16,7 +16,7 @@
 //!   (`<label>: <old> -> <new>`, or the action's own message) for `scenekit.toast_s` and logs
 //!   `[kit] ...`.
 //! - **The scene line** (top-left, one line): title, the open chord, the quick keys, the last
-//!   confirmation ([`sf_scenekit::scene_line`]).
+//!   confirmation ([`ol_scenekit::scene_line`]).
 
 mod checks;
 mod input;
@@ -38,13 +38,13 @@ use bevy_text::{TextColor, TextFont, TextLayout};
 use bevy_time::{Real, Time, Virtual};
 use bevy_ui::prelude::*;
 use bevy_window::{CursorGrabMode, CursorOptions, PrimaryWindow, Window};
-use sf_scenekit::{Bind, Kit, KitValue, Row, format_change, scene_line};
-use sf_tunables_bevy::{SetBy, Tunables, TunablesAppExt};
+use ol_scenekit::{Bind, Kit, KitValue, Row, format_change, scene_line};
+use ol_tunables_bevy::{SetBy, Tunables, TunablesAppExt};
 
 pub use checks::{KitNoteText, VerdictFile, answer, save_note};
 pub use panel::{KitOptionsLine, KitButton, KitPanelRoot, KitRowNode, KitSlider, KitValueText};
 pub use input::{chord, key_code};
-pub use sf_scenekit;
+pub use ol_scenekit;
 
 /// The running scene's controls and name.
 #[derive(Resource, Clone, Debug)]
@@ -216,19 +216,19 @@ impl Look {
 
     #[allow(clippy::many_single_char_names)]
     pub fn from_tunables(t: Option<&Tunables>) -> Self {
-        let f = |d: &sf_tunables_bevy::Def<f32>| t.and_then(|t| t.id_of(d).ok().map(|id| t.read(id))).unwrap_or(d.default_value());
-        let c = |d: &sf_tunables_bevy::Def<[f32; 3]>| {
+        let f = |d: &ol_tunables_bevy::Def<f32>| t.and_then(|t| t.id_of(d).ok().map(|id| t.read(id))).unwrap_or(d.default_value());
+        let c = |d: &ol_tunables_bevy::Def<[f32; 3]>| {
             let [r, g, b] = t.and_then(|t| t.id_of(d).ok().map(|id| t.read(id))).unwrap_or(d.default_value());
             Color::Srgba(Srgba::new(r, g, b, 1.0))
         };
         Self {
-            font: f(&sf_scenekit::FONT_PX),
-            width: f(&sf_scenekit::PANEL_WIDTH_PX),
-            bg: c(&sf_scenekit::BG).with_alpha(f(&sf_scenekit::BG_ALPHA)),
-            text: c(&sf_scenekit::TEXT),
-            dim: c(&sf_scenekit::DIM),
-            accent: c(&sf_scenekit::ACCENT),
-            button: c(&sf_scenekit::BUTTON),
+            font: f(&ol_scenekit::FONT_PX),
+            width: f(&ol_scenekit::PANEL_WIDTH_PX),
+            bg: c(&ol_scenekit::BG).with_alpha(f(&ol_scenekit::BG_ALPHA)),
+            text: c(&ol_scenekit::TEXT),
+            dim: c(&ol_scenekit::DIM),
+            accent: c(&ol_scenekit::ACCENT),
+            button: c(&ol_scenekit::BUTTON),
         }
     }
 }
@@ -247,7 +247,7 @@ pub struct ScenekitPlugin;
 
 impl Plugin for ScenekitPlugin {
     fn build(&self, app: &mut App) {
-        app.register_tunables(sf_scenekit::TUNABLES);
+        app.register_tunables(ol_scenekit::TUNABLES);
         if !app.is_plugin_added::<bevy_ui_widgets::SliderPlugin>() {
             app.add_plugins(bevy_ui_widgets::SliderPlugin);
         }
@@ -521,13 +521,13 @@ fn line_and_toast(
     mut spawned: Local<bool>,
 ) {
     let Some(kit) = kit else { return };
-    let tunable = |d: &sf_tunables_bevy::Def<f32>| tunables.as_ref().and_then(|t| t.id_of(d).ok().map(|id| t.read(id))).unwrap_or(d.default_value());
-    let (font, toast_s, glyph) = (tunable(&sf_scenekit::FONT_PX), tunable(&sf_scenekit::TOAST_S), tunable(&sf_scenekit::GLYPH_RATIO));
+    let tunable = |d: &ol_tunables_bevy::Def<f32>| tunables.as_ref().and_then(|t| t.id_of(d).ok().map(|id| t.read(id))).unwrap_or(d.default_value());
+    let (font, toast_s, glyph) = (tunable(&ol_scenekit::FONT_PX), tunable(&ol_scenekit::TOAST_S), tunable(&ol_scenekit::GLYPH_RATIO));
     if !*spawned {
         *spawned = true;
         let bg = tunables.as_ref().map_or(Color::srgba(0.0, 0.0, 0.0, 0.72), |t| {
-            let [r, g, b] = t.id_of(&sf_scenekit::BG).map_or(sf_scenekit::BG.default_value(), |id| t.read(id));
-            Color::srgba(r, g, b, tunable(&sf_scenekit::BG_ALPHA))
+            let [r, g, b] = t.id_of(&ol_scenekit::BG).map_or(ol_scenekit::BG.default_value(), |id| t.read(id));
+            Color::srgba(r, g, b, tunable(&ol_scenekit::BG_ALPHA))
         });
         let text = Color::srgb(0.95, 0.95, 0.85);
         commands.spawn((
@@ -555,10 +555,10 @@ fn line_and_toast(
     let width = windows.single().map_or(2560.0, Window::width);
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let max_chars = (width / (font * glyph).max(1.0)) as usize;
-    let quick: Vec<(sf_scenekit::QuickKey, String)> = kit.kit.quick_keys().into_iter().map(|(k, r)| (k, live_label(r, tunables.as_deref()))).collect();
-    let quick: Vec<(sf_scenekit::QuickKey, &str)> = quick.iter().map(|(k, l)| (*k, l.as_str())).collect();
-    let open = tunables.as_ref().and_then(|t| t.id_of(&sf_scenekit::OPEN_KEY).ok().map(|id| t.read(id).to_owned())).unwrap_or_else(|| sf_scenekit::OPEN_KEY.default_value().to_owned());
-    let open = sf_scenekit::Chord::parse(&open).map_or(open, |c| c.label());
+    let quick: Vec<(ol_scenekit::QuickKey, String)> = kit.kit.quick_keys().into_iter().map(|(k, r)| (k, live_label(r, tunables.as_deref()))).collect();
+    let quick: Vec<(ol_scenekit::QuickKey, &str)> = quick.iter().map(|(k, l)| (*k, l.as_str())).collect();
+    let open = tunables.as_ref().and_then(|t| t.id_of(&ol_scenekit::OPEN_KEY).ok().map(|id| t.read(id).to_owned())).unwrap_or_else(|| ol_scenekit::OPEN_KEY.default_value().to_owned());
+    let open = ol_scenekit::Chord::parse(&open).map_or(open, |c| c.label());
     let s = scene_line(&kit.kit.title, &open, &quick, showing.then_some(toast.text.as_str()), max_chars);
     for mut t in &mut line {
         if t.0 != s {

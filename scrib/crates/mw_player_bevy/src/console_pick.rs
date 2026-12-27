@@ -1,4 +1,4 @@
-//! What a click with the dev console open selects in the game (BG-107; `superfargoth/docs/specs/console.md` "Pick and
+//! What a click with the dev console open selects in the game (BG-107; `openlands/docs/specs/console.md` "Pick and
 //! inspect"). Outfits and cooked models are uploaded for rendering only, so the console's own mesh cast cannot see them:
 //! this picker sends the click's ray through what the player's focus meets ([`Aimable`]), far and through the cursor, and
 //! names the entity that stands for it. Unlike the focus, the ground blocks it: what is behind a hill is not clicked.
@@ -14,14 +14,14 @@ use bevy_log::warn;
 use bevy_shape::Ray3d;
 use bevy_transform::components::GlobalTransform;
 use mw_walkers_bevy::hidden::HiddenClasses;
-use sf_console_bevy::sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_console_bevy::sf_tunables_bevy::{Tunables, TunablesAppExt};
-use sf_console_bevy::{ConsoleAppExt, PickHit};
-use sf_interaction_bevy::aim::{self, AIM_LAYERS, Met};
-use sf_physics::{BodyId, Layer};
-use sf_physics_bevy::PhysicsBody;
-use sf_world::{PlacementId, WorldspaceId};
-use sf_world_bevy::WorldPosOf;
+use ol_console_bevy::ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_console_bevy::ol_tunables_bevy::{Tunables, TunablesAppExt};
+use ol_console_bevy::{ConsoleAppExt, PickHit};
+use ol_interaction_bevy::aim::{self, AIM_LAYERS, Met};
+use ol_physics::{BodyId, Layer};
+use ol_physics_bevy::PhysicsBody;
+use ol_world::{PlacementId, WorldspaceId};
+use ol_world_bevy::WorldPosOf;
 
 use crate::{Aimable, LastOwner};
 

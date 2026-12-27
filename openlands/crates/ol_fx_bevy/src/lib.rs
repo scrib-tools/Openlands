@@ -1,6 +1,6 @@
-//! Particle effects from text files, drawn on the GPU (`docs/specs/particles.md`): what [`sf_fx`] reads, [`bevy_hanabi`] simulates.
+//! Particle effects from text files, drawn on the GPU (`docs/specs/particles.md`): what [`ol_fx`] reads, [`bevy_hanabi`] simulates.
 //!
-//! The host fills [`FxLibrary`] from its records; whoever wants an effect writes an [`FxRequest`] (it is `sf_fx`'s, so asking links no
+//! The host fills [`FxLibrary`] from its records; whoever wants an effect writes an [`FxRequest`] (it is `ol_fx`'s, so asking links no
 //! renderer). Each emitter of an effect gets an instance from
 //! a pool, in the worldspace the eye is in; what does not fit the budget gives way. Presentation only: gameplay never reads it.
 //!
@@ -10,7 +10,7 @@
 //! Particles count from a still anchor in the world, so the origin of the render space may move under them; the instance itself stands
 //! where the emitter is now, which is what it is sorted by among the other translucents.
 //!
-//! Lit on the CPU, an emitter at a time, with what [`sf_render_order_bevy`] shares with the other surfaces no lighting pass shades;
+//! Lit on the CPU, an emitter at a time, with what [`ol_render_order_bevy`] shares with the other surfaces no lighting pass shades;
 //! nothing casts a shadow on them. Fogged like every translucent.
 
 mod effects;
@@ -33,15 +33,15 @@ use bevy_ecs::prelude::*;
 use bevy_hanabi::{EffectSystems, HanabiPlugin};
 use bevy_render::RenderApp;
 use bevy_transform::TransformSystems;
-use sf_fx::Library;
-use sf_render_order_bevy::RenderOrderPlugin;
-use sf_world_bevy::big_space::plugin::BigSpaceSystems;
+use ol_fx::Library;
+use ol_render_order_bevy::RenderOrderPlugin;
+use ol_world_bevy::big_space::plugin::BigSpaceSystems;
 
 pub use pool::FxStats;
 pub use settings::FxSettings;
 pub use standing::StandingStats;
-pub use sf_fx;
-pub use sf_fx::{FxKey, FxPlace, FxRequest, FxSource, PlayFx, StandingFx, StandingFxRuns};
+pub use ol_fx;
+pub use ol_fx::{FxKey, FxPlace, FxRequest, FxSource, PlayFx, StandingFx, StandingFxRuns};
 
 /// The effects that can be asked for. The host refills it ([`Library::refill`]) when its records change: what runs then takes the
 /// new numbers, what is no longer there stops.

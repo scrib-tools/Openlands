@@ -1,5 +1,5 @@
 //! `worldgen-view <dir> [<dir> ...]` (worldgen.md, slices WG-V, WG-V2): generated terrain in 3D, to judge guide
-//! grids (`sf_worldgen::guide`, format v1) at scale where hillshades are hard to read. Each folder is an arm on a
+//! grids (`ol_worldgen::guide`, format v1) at scale where hillshades are hard to read. Each folder is an arm on a
 //! number key; switching keeps the camera, so arms are compared from one viewpoint.
 //!
 //! Terrain: chunked meshes at the guide's native spacing ([`mesh`]), three LODs picked by camera distance with
@@ -157,7 +157,7 @@ pub struct WorldgenViewSettings {
     /// Vertex-colour variation wavelength, metres (a second octave at a quarter of it).
     #[arg(long, default_value_t = 600.0)]
     pub tint_wavelength_m: f32,
-    /// Town markers: a `markers.json` from `bevyrrowind worldgen-dump` (source metres).
+    /// Town markers: a `markers.json` from `scrib worldgen-dump` (source metres).
     #[arg(long)]
     pub markers: Option<PathBuf>,
     /// Arm frame per source metre: where a marker goes (S2/S2b arms: the guide frame x 10). The marker's own
@@ -281,7 +281,7 @@ pub fn run(arms: Vec<Arm>, settings: WorldgenViewSettings) -> bool {
         info!("worldgen-view: [{}] {} = {}", i + 1, arm.name, arm.dir.display());
     }
     let rx = spawn_loader(arms, &settings);
-    let mut window = Window { title: "Bevyrrowind - worldgen view".into(), ..default() };
+    let mut window = Window { title: "Scrib - worldgen view".into(), ..default() };
     if let Some((w, h)) = settings.resolution {
         window.resolution = WindowResolution::new(w, h).with_scale_factor_override(1.0);
         window.position = WindowPosition::Centered(MonitorSelection::Primary);
@@ -507,7 +507,7 @@ fn load_all(arms: &[Arm], build: Build, tx: &SyncSender<Msg>) {
     let mut reference: Option<[f64; 2]> = None;
     for (arm, a) in arms.iter().enumerate() {
         let started = Instant::now();
-        let guide = match sf_worldgen::guide::Guide::read(&a.dir) {
+        let guide = match ol_worldgen::guide::Guide::read(&a.dir) {
             Ok(g) => g,
             Err(e) => {
                 if tx.send(Msg::Failed { arm, error: e.to_string() }).is_err() {

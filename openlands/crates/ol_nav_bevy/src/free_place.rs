@@ -5,12 +5,12 @@
 use bevy_app::App;
 use bevy_ecs::prelude::Resource;
 use glam::Vec3;
-use sf_controller::{GroundProbe, MoverParams, ground_at, open_way, stands_on};
-use sf_coords::WorldPos;
-use sf_nav::{AgentClassId, NavBackend, QueryFilter};
-use sf_tunables::{AnyDef, Def, Lifetime, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world::{Location, WorldspaceId};
+use ol_controller::{GroundProbe, MoverParams, ground_at, open_way, stands_on};
+use ol_coords::WorldPos;
+use ol_nav::{AgentClassId, NavBackend, QueryFilter};
+use ol_tunables::{AnyDef, Def, Lifetime, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world::{Location, WorldspaceId};
 
 /// `nav.free_place.least_m`: [`FreePlaceSettings::least_m`].
 pub const FREE_PLACE_LEAST_M: Def<f32> = def!(float "nav.free_place.least_m" = 1.5)

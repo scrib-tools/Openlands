@@ -4,12 +4,12 @@
 //! cloud cover dims direct sun and moon light, haze scales aerosol density,
 //! dust scales the absorbing dust/ash term (weather.md N1/N2).
 //! M6 adds presets with blending, clouds, fog and precipitation on top of
-//! the same [`Weather`] values. [`Wind`] lives in `sf_wind` (the shared
+//! the same [`Weather`] values. [`Wind`] lives in `ol_wind` (the shared
 //! wind field, weather.md "Wind") and is re-exported here.
 
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
-pub use sf_wind::Wind;
+pub use ol_wind::Wind;
 
 use crate::atmosphere::MediumScales;
 use crate::exposure::DAY_DEG;
@@ -17,8 +17,8 @@ use crate::exposure::DAY_DEG;
 /// Sun elevation from which [`Weather::deck_light`]'s second value holds, degrees.
 pub const DECK_HIGH_DEG: f32 = 45.0; // tunables: const (definition: the elevation the weather data is given at)
 
-/// [`Weather::deck_shadow`] of a weather that says nothing: the cloud renderer's own (`sf_atmos::CloudLook`).
-pub const DECK_SHADOW: f32 = 0.9; // tunables: const (the renderer's default, held equal by a test in sf_weather_bevy)
+/// [`Weather::deck_shadow`] of a weather that says nothing: the cloud renderer's own (`ol_atmos::CloudLook`).
+pub const DECK_SHADOW: f32 = 0.9; // tunables: const (the renderer's default, held equal by a test in ol_weather_bevy)
 
 /// What a weather with breaks does to the light at one instant, its terms faded to every other weather's with the sun
 /// on the horizon and by night, when nothing comes through the gaps.

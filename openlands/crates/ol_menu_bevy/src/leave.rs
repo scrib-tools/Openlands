@@ -1,5 +1,5 @@
 //! Leaving a game (`save.md` "Save on quit"): the pause menu's Quit and Main menu and the window's close button ask
-//! `sf_save_bevy` to save first. A run that is no game of the player's (a test level, a benchmark) leaves at once and never
+//! `ol_save_bevy` to save first. A run that is no game of the player's (a test level, a benchmark) leaves at once and never
 //! saves by itself ([`Autosave::enabled`]): its world is not the one Continue should offer.
 //!
 //! Its words are Fluent `leave-saving`, `leave-not-saved`, `leave-went-unsaved`, and `pause-confirm-quit` and
@@ -10,12 +10,12 @@ use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
 use bevy_log::{info, warn};
 use bevy_window::WindowCloseRequested;
-use sf_app_bevy::AppPhase;
-use sf_app_bevy::bevy_state::prelude::NextState;
-use sf_save_bevy::{Autosave, LeaveEvent, LeaveRequest, LeaveSave, LeaveTo, SaveOnExit, leaving_saves};
-use sf_ui::Layer;
-use sf_ui_bevy::{ScreenStackRes, Toasts, UiLocalizer};
-use sf_ui_screens::{PauseMenuScreen, ScreenLabels, ScreenSystems};
+use ol_app_bevy::AppPhase;
+use ol_app_bevy::bevy_state::prelude::NextState;
+use ol_save_bevy::{Autosave, LeaveEvent, LeaveRequest, LeaveSave, LeaveTo, SaveOnExit, leaving_saves};
+use ol_ui::Layer;
+use ol_ui_bevy::{ScreenStackRes, Toasts, UiLocalizer};
+use ol_ui_screens::{PauseMenuScreen, ScreenLabels, ScreenSystems};
 
 /// A game of the player's: leaving saves first.
 #[derive(Resource)]

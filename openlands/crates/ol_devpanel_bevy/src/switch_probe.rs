@@ -1,4 +1,4 @@
-//! The flip delta probe (spec `superfargoth/docs/specs/feature-switches.md` "Cost beside the
+//! The flip delta probe (spec `openlands/docs/specs/feature-switches.md` "Cost beside the
 //! switch", slice FS-C1a): on [`FeatureToggled`], the mean frame, main, render and GPU ms of
 //! `diag.switch.window_s` before the flip against the same window after `diag.switch.settle_s`,
 //! stored per switch in [`SwitchProbe`] ([`SwitchDelta`]: deltas, frame counts, `noise`, `moved`,
@@ -23,8 +23,8 @@ use bevy_ecs::prelude::*;
 use bevy_time::{Real, Time};
 use bevy_transform::components::GlobalTransform;
 use bevy_log::info;
-use sf_tunables_bevy::sf_tunables::{Availability, Def, Lifetime, Source, Unit, def};
-use sf_tunables_bevy::{
+use ol_tunables_bevy::ol_tunables::{Availability, Def, Lifetime, Source, Unit, def};
+use ol_tunables_bevy::{
     AnyDef, FeatureSwitches, FeatureToggled, Id, PeelTunable, SetBy, SetTunable, TunableSystems, Tunables,
     TunablesAppExt,
 };
@@ -410,7 +410,7 @@ fn drive_ab(
 fn flip(world: &mut World, name: &'static str, on: bool) {
     let answer = if world.contains_resource::<Tunables>() {
         world.resource_scope(|world, tunables: Mut<Tunables>| {
-            sf_console_bevy::features::set_feature(world, &tunables.0, name, Some(on))
+            ol_console_bevy::features::set_feature(world, &tunables.0, name, Some(on))
         })
     } else {
         None

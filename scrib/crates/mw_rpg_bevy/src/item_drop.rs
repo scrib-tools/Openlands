@@ -1,4 +1,4 @@
-//! Dropping an item of the player's on the ground (superfargoth `inventory.md` "Verbs", INV4), the host's part: the
+//! Dropping an item of the player's on the ground (openlands `inventory.md` "Verbs", INV4), the host's part: the
 //! pieces leave the bag and lie in the world as one loose placement, the kind a broken crate spills
 //! ([`place_loose`]), in one step, so no save ever sees them in both places or in neither. The normal take
 //! (`inventory::apply_takes`) brings them back with their count, condition and charge, and whose soul a gem holds.
@@ -21,16 +21,16 @@ use bevy_math::Quat;
 use mw_game_core::player::{FocusUpdate, PlayerBody};
 use mw_interaction::{LOOSE_STATE_OWNER, LooseItem};
 use mw_player_bevy::{Focus, FocusRay};
-use sf_action_bevy::ActionBody;
-use sf_coords::WorldTransform;
-use sf_physics_bevy::Physics;
-pub use sf_player_bevy::drop::TUNABLES;
-use sf_player_bevy::{DropSettings, DropSpots, add_drop_places, drop_place_beside, put_down};
-use sf_records::RecordId;
-use sf_rpg::{Holder, PlayerId, StackId};
-use sf_ui_screens::{InventoryEvent, InventoryIntent, InventoryOutcome, InventoryScreen};
-use sf_world::{PlacementId, WorldspaceId};
-use sf_world_bevy::{ActiveWorldspace, WorldOverlay};
+use ol_action_bevy::ActionBody;
+use ol_coords::WorldTransform;
+use ol_physics_bevy::Physics;
+pub use ol_player_bevy::drop::TUNABLES;
+use ol_player_bevy::{DropSettings, DropSpots, add_drop_places, drop_place_beside, put_down};
+use ol_records::RecordId;
+use ol_rpg::{Holder, PlayerId, StackId};
+use ol_ui_screens::{InventoryEvent, InventoryIntent, InventoryOutcome, InventoryScreen};
+use ol_world::{PlacementId, WorldspaceId};
+use ol_world_bevy::{ActiveWorldspace, WorldOverlay};
 
 use crate::window_work::came;
 use crate::breakable::{loose_of, place_loose, spawn_live};

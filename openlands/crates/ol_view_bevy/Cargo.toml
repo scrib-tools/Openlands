@@ -1,5 +1,5 @@
 [package]
-name = "sf_view_bevy"
+name = "ol_view_bevy"
 description = "Which camera shows the game: the one marker for cameras, lights and meshes that draw a picture off screen, and the query filters that leave them out"
 version.workspace = true
 edition.workspace = true

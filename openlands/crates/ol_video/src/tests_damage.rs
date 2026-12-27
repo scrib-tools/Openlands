@@ -1,9 +1,9 @@
-//! Damaged Bink files (`sf_damage`). No good one may be in the repo, so the small one here is written by hand, from what
+//! Damaged Bink files (`ol_damage`). No good one may be in the repo, so the small one here is written by hand, from what
 //! the decoder reads: a header, the tables of the tracks and the frames, and frames of blocks that need no pixels.
 
 use std::io::Cursor;
 
-use sf_damage::Broken;
+use ol_damage::Broken;
 
 use super::BinkFormat;
 use crate::{Frame, VideoFormat};
@@ -148,7 +148,7 @@ fn counts_and_sizes_are_held_against_the_file() {
 fn run(cases: u64, seed: u64) {
     for version in *b"ibfk" {
         // A picture within the limit takes its room however short the file is.
-        Broken::new("sf_video.bink").seed(seed).cases(cases).memory(2 << 30, 256).bytes(&good(version), |bytes| play(bytes).map(drop));
+        Broken::new("ol_video.bink").seed(seed).cases(cases).memory(2 << 30, 256).bytes(&good(version), |bytes| play(bytes).map(drop));
     }
 }
 

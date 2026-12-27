@@ -1,16 +1,16 @@
 //! Headless: a witness walks to a guard ([`crate::walk_report`]), and the clock while that is switched off. Bodies are moved by hand; one tick is half a second.
 
 use bevy_app::{App, FixedUpdate};
-use sf_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, HostileReason, ModernPolicy, PerceptTarget};
-use sf_ai_bevy::body::AiHurry;
-use sf_ai_bevy::{AiActor, AiCannotReport, AiDirectives, AiFlight, AiHostilities, AiPerceptClock};
-use sf_controller_bevy::{Dormant, Held, Mover};
-use sf_coords::WorldPos;
-use sf_crime::{Recognition, Report, ReportId, ReportState, ReportTarget};
-use sf_ids::{ActorKey, PlayerKey};
-use sf_records::RecordId;
-use sf_tunables_bevy::{SetBy, SetTunable};
-use sf_world::WorldspaceId;
+use ol_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, HostileReason, ModernPolicy, PerceptTarget};
+use ol_ai_bevy::body::AiHurry;
+use ol_ai_bevy::{AiActor, AiCannotReport, AiDirectives, AiFlight, AiHostilities, AiPerceptClock};
+use ol_controller_bevy::{Dormant, Held, Mover};
+use ol_coords::WorldPos;
+use ol_crime::{Recognition, Report, ReportId, ReportState, ReportTarget};
+use ol_ids::{ActorKey, PlayerKey};
+use ol_records::RecordId;
+use ol_tunables_bevy::{SetBy, SetTunable};
+use ol_world::WorldspaceId;
 
 use super::*;
 use crate::tests_arrest::{P, app, jur, origin};
@@ -132,7 +132,7 @@ fn a_killed_witness_reports_nothing_and_the_next_one_goes() {
     run(&mut app, 2);
     app.world_mut().entity_mut(near).insert(AiCannotReport);
     run(&mut app, 3);
-    assert_eq!(ends(&mut app), [(1, ReportState::Cancelled(sf_crime::CancelCause::Dead))]);
+    assert_eq!(ends(&mut app), [(1, ReportState::Cancelled(ol_crime::CancelCause::Dead))]);
     assert_eq!((walk(&app, NEAR), guard_of(&app, FAR)), (vec![], Some(GUARD)));
     put(&mut app, far, 1.0);
     run(&mut app, 2);
@@ -149,7 +149,7 @@ fn someone_busy_does_not_walk_until_that_is_over() {
     // A fight.
     let quarrel = PerceptTarget::Player(PlayerKey(1));
     let clock = AiPerceptClock::default().clock();
-    let _ = app.world_mut().resource_mut::<AiHostilities>().entry(NEAR).add(quarrel, HostileReason::Host, clock, &sf_ai::CombatConfig::default());
+    let _ = app.world_mut().resource_mut::<AiHostilities>().entry(NEAR).add(quarrel, HostileReason::Host, clock, &ol_ai::CombatConfig::default());
     run(&mut app, 2);
     assert!(walk(&app, NEAR).is_empty(), "it fights");
     app.world_mut().resource_mut::<AiHostilities>().entry(NEAR).drop_target(quarrel);
@@ -279,7 +279,7 @@ fn a_witness_who_fights_the_offender_tells_once_the_offender_is_gone() {
     body(&mut app, GUARD, 0.0, true);
     let clock = AiPerceptClock::default().clock();
     let thief = PerceptTarget::Player(PlayerKey(1));
-    let _ = app.world_mut().resource_mut::<AiHostilities>().entry(NEAR).add(thief, HostileReason::Host, clock, &sf_ai::CombatConfig::default());
+    let _ = app.world_mut().resource_mut::<AiHostilities>().entry(NEAR).add(thief, HostileReason::Host, clock, &ol_ai::CombatConfig::default());
     run(&mut app, 60);
     assert!(open(&app, 1) && walk(&app, NEAR).is_empty(), "half a minute of fighting");
     let _ = ends(&mut app);
@@ -337,7 +337,7 @@ fn switched_off_the_report_arrives_by_the_clock_and_never_from_the_dead() {
     body(&mut app, GUARD, 0.0, true);
     app.world_mut().entity_mut(far).insert(AiCannotReport);
     run(&mut app, 38);
-    assert_eq!(ends(&mut app), [(2, ReportState::Cancelled(sf_crime::CancelCause::Dead))]);
+    assert_eq!(ends(&mut app), [(2, ReportState::Cancelled(ol_crime::CancelCause::Dead))]);
     assert!(open(&app, 1) && walk(&app, NEAR).is_empty() && guard_of(&app, NEAR).is_none(), "nobody moves");
     run(&mut app, 4);
     assert_eq!(ends(&mut app), [(1, ReportState::Delivered)]);

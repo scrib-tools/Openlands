@@ -8,7 +8,7 @@
 //! [`follow_bodiless`] runs [`follow`] over those kept placements:
 //!
 //! - a key with a body (an `AiActor` entity) is skipped: `AI10c3a` and `AI10c3b2` own bodies;
-//! - a key with neither a body nor a stored state (`sf_ai_bevy::AiLogical`) is pruned, so the map
+//! - a key with neither a body nor a stored state (`ol_ai_bevy::AiLogical`) is pruned, so the map
 //!   does not grow with every NPC the player walked past;
 //! - a stored state on a route (not following) gives its position now
 //!   (`AiLogical::position_at`, analytic); when its `(worldspace, partition cell)` differs from
@@ -30,7 +30,7 @@
 //! **Into an Active cell (`AI10c3c2b1`).** Right after the follow, [`pick`] takes each kept
 //! placement of a bodiless stored actor (not a follower) whose `(worldspace, partition cell)` is
 //! Active, in placement-id order, at most `ai.tier.promote_per_tick` tries a tick, and resolves
-//! where its body appears with the promotion rules (`sf_ai::resolve_promotion` against the same
+//! where its body appears with the promotion rules (`ol_ai::resolve_promotion` against the same
 //! `ViewsEnv` the promotion uses: its spot at this tick, else back along its route, snapped to
 //! the navmesh, unseen by every player). A spot in an Active cell becomes a [`Pending`] spawn; a
 //! wait (every candidate seen or off the mesh, or the picked spot's cell not Active) is not tried
@@ -47,7 +47,7 @@
 //! (`apps/openmw/mwworld/worldimp.cpp` `moveObject`, commit b8285cc9). No new tunable.
 //!
 //! **Proof (`AI10c3c2b2`).** The follow's writes and the spawns count into
-//! `sf_ai_bevy::AiBodilessStats` (since start; `ai.stats` prints them), and [`report_bodiless`]
+//! `ol_ai_bevy::AiBodilessStats` (since start; `ai.stats` prints them), and [`report_bodiless`]
 //! logs [`proof_line`] when they changed, at most once a second.
 
 use std::collections::HashMap;
@@ -58,17 +58,17 @@ use bevy_ecs::system::SystemParam;
 use bevy_log::info;
 use bevy_math::{IVec3, Quat};
 use bevy_time::Time;
-use sf_ai::{LogicalState, PromoteConfig, Resolve, resolve_promotion};
-use sf_ai_bevy::{AiActor, AiBodilessStats, AiLogical, AiPromoteSettings};
-use sf_coords::WorldPos;
-use sf_ids::{ActorKey, GameInstant};
-use sf_nav::QueryFilter;
-use sf_nav_bevy::NavMeshes;
-use sf_world::{IndexedPlacement, Level, Location, Partition, Placement, PlacementId, WorldspaceId};
-use sf_world_bevy::{ActiveWorldspace, PlacementSpawners, Streaming, WorldOverlay};
+use ol_ai::{LogicalState, PromoteConfig, Resolve, resolve_promotion};
+use ol_ai_bevy::{AiActor, AiBodilessStats, AiLogical, AiPromoteSettings};
+use ol_coords::WorldPos;
+use ol_ids::{ActorKey, GameInstant};
+use ol_nav::QueryFilter;
+use ol_nav_bevy::NavMeshes;
+use ol_world::{IndexedPlacement, Level, Location, Partition, Placement, PlacementId, WorldspaceId};
+use ol_world_bevy::{ActiveWorldspace, PlacementSpawners, Streaming, WorldOverlay};
 
 use crate::actor_index::ActorIndex;
-use sf_people_bevy::in_view::{AiViewer, InViewSettings, ViewRules};
+use ol_people_bevy::in_view::{AiViewer, InViewSettings, ViewRules};
 use crate::logical::{PromoteDoorSettings, Tier0World, ViewsEnv, WorldGraphEnv, default_radius_m, view_snapshot};
 use crate::poses::ResidentActors;
 

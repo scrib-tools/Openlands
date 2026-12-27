@@ -1,7 +1,7 @@
 //! The daily bounty decay on the host (`docs/specs/crime.md` "Jurisdictions, bounty and heat";
 //! slice `LW5d`). A bounty cools with time (RDR2): each game day passed lowers it by the
 //! jurisdiction's `decay_per_day`, never below its `murder_floor` while a murder is on that
-//! jurisdiction's ledger ([`sf_crime::decay`]; Classic jurisdictions have no decay).
+//! jurisdiction's ledger ([`ol_crime::decay`]; Classic jurisdictions have no decay).
 //!
 //! - **Clock** ([`CrimeDecayClock`]): the last [`CrimeView::day`] seen. The first day seen only
 //!   starts it; a later day decays `day - last` days at once (a rest, a wait, a jail stay); an
@@ -17,8 +17,8 @@ use std::collections::BTreeMap;
 
 use bevy_ecs::message::{MessageCursor, Messages};
 use bevy_ecs::prelude::*;
-use sf_crime::{CrimeEffect, JurisdictionId, decay};
-use sf_ids::PlayerId;
+use ol_crime::{CrimeEffect, JurisdictionId, decay};
+use ol_ids::PlayerId;
 
 use crate::arrest::{CrimeArrestSettings, CrimeJurisdictions};
 use crate::host::CrimeView;

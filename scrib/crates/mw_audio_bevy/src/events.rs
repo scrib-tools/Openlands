@@ -1,4 +1,4 @@
-//! What locks, traps, chests and raised skills sound like (superfargoth `docs/specs/event-sounds.md`): the game's messages looked up in
+//! What locks, traps, chests and raised skills sound like (openlands `docs/specs/event-sounds.md`): the game's messages looked up in
 //! the `sf.audio.event` records, again when a dev build reloads them. `audio.event.enabled` (off): nothing of it is heard.
 //!
 //! The words of an event are this file's, one per message and outcome ([`outcome_word`]); those of a thing are its record's id, then
@@ -12,18 +12,18 @@ use bevy_log::{info, warn};
 use bevy_transform::components::GlobalTransform;
 use mw_boot_bevy::hot_reload::LiveRecords;
 use mw_rpg_bevy::inventory::ContainerOpened;
-use sf_audio::{EVENT_ENABLED, EventSounds};
-use sf_audio_bevy::{AudioBank, AudioCues, AudioSystems, PlaySound, SoundAt};
-use sf_crime::{LockOutcome, REASON_LOCKED};
-use sf_crime_bevy::LockAttempted;
-use sf_interaction_bevy::UseRefused;
-use sf_interaction_bevy::sf_interaction::TagId;
-use sf_records::{RecordDb, RecordId};
-use sf_script_bevy::ScriptPlacements;
-use sf_stats_bevy::StatMessage;
-use sf_stats_bevy::sf_stats::{IncreaseSource, StatEvent, StatOwner};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world::PlacementId;
+use ol_audio::{EVENT_ENABLED, EventSounds};
+use ol_audio_bevy::{AudioBank, AudioCues, AudioSystems, PlaySound, SoundAt};
+use ol_crime::{LockOutcome, REASON_LOCKED};
+use ol_crime_bevy::LockAttempted;
+use ol_interaction_bevy::UseRefused;
+use ol_interaction_bevy::ol_interaction::TagId;
+use ol_records::{RecordDb, RecordId};
+use ol_script_bevy::ScriptPlacements;
+use ol_stats_bevy::StatMessage;
+use ol_stats_bevy::ol_stats::{IncreaseSource, StatEvent, StatOwner};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world::PlacementId;
 
 /// The records and whether they are heard.
 #[derive(Resource, Clone)]
@@ -90,7 +90,7 @@ pub(crate) fn things(
     let shown = opened.read().map(|o| ("opened", o.target)); // content: code (event word)
     for (event, thing) in locked.chain(tried).chain(shown).collect::<Vec<_>>() {
         let Some(placements) = &placements else { continue };
-        let Some(record) = placements.get(sf_script::Handle(thing.0)).map(|p| RecordId::new(&p.record)) else { continue };
+        let Some(record) = placements.get(ol_script::Handle(thing.0)).map(|p| RecordId::new(&p.record)) else { continue };
         let words = [Some(record.as_str()), mw_audio::door_opens_with(&audio.db, &record), mw_audio::thing_word(&audio.db, &record)];
         let words: Vec<&str> = words.into_iter().flatten().collect();
         let Some(cue) = audio.sounds.cue(event, &words) else { continue };

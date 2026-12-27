@@ -2,13 +2,13 @@
 //! (`mw_exterior_bevy::nav_links`) and the route bake (`mw_bake::nav::routes`) call the one
 //! [`approach_point`], so a route graph's door nodes sit exactly on the `WorldGraph` approaches.
 //!
-//! Spec: `bevyrrowind/docs/specs/ai-adapter.md` (MA21, "Route source" rule 5).
+//! Spec: `scrib/docs/specs/ai-adapter.md` (MA21, "Route source" rule 5).
 
 use glam::{EulerRot, Quat, Vec3};
 use mw_world::ids;
-use sf_coords::WorldPos;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_world::LinkEnd;
+use ol_coords::WorldPos;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_world::LinkEnd;
 
 use crate::pathgrid::{CellKey, PathGraph, PathGrids};
 

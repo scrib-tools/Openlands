@@ -1,7 +1,7 @@
 use glam::{Quat, Vec3};
-use sf_anim::{AnimImporter, GltfAnimImporter, Retargeter, Skeleton, SourceJoint, Trs};
-use sf_records::{RecordDb, RecordId};
-use sf_vfs::VfsPath;
+use ol_anim::{AnimImporter, GltfAnimImporter, Retargeter, Skeleton, SourceJoint, Trs};
+use ol_records::{RecordDb, RecordId};
+use ol_vfs::VfsPath;
 
 use crate::rig::model_of;
 use crate::*;
@@ -728,7 +728,7 @@ fn zero_pose_offsets_leave_the_retarget_output_identical() {
         let a = 0.1 + 0.03 * (k % 7) as f32;
         p.rotation = (Quat::from_rotation_x(a) * Quat::from_rotation_z(-a * 0.5) * p.rotation).normalize();
     }
-    let run = |sr: &sf_anim::RetargetRig, tr: &sf_anim::RetargetRig| {
+    let run = |sr: &ol_anim::RetargetRig, tr: &ol_anim::RetargetRig| {
         let mut out = vec![Trs::IDENTITY; t.len()];
         Retargeter::new(&s, sr, &t, tr).unwrap().pose(&pose, &[1.0, 1.0], &mut out);
         out.iter().flat_map(|x| x.translation.to_array().into_iter().chain(x.rotation.to_array())).map(f32::to_bits).collect::<Vec<u32>>()
@@ -993,11 +993,11 @@ fn rig_maps_produce_profiles_and_creatures_need_none() {
     let (mut map, _) = auto_map(&s);
     map.auto_align(&s);
     let p = map.profile(&s).unwrap();
-    assert_eq!(p.template, sf_anim::RigTemplate::Biped);
+    assert_eq!(p.template, ol_anim::RigTemplate::Biped);
     let leg = p.limb("leftLeg").unwrap();
     let names: Vec<&str> = leg.joints.iter().map(|&j| s.name(usize::from(j))).collect();
     assert_eq!(names, ["Bip01 L Thigh", "Bip01 L Calf", "Bip01 L Foot"]);
-    assert_eq!((leg.solver, leg.support), (sf_anim::LimbSolver::TwoBone, true));
+    assert_eq!((leg.solver, leg.support), (ol_anim::LimbSolver::TwoBone, true));
     assert_eq!(s.name(usize::from(leg.foot.as_ref().unwrap().toe.unwrap())), "Bip01 L Toe0");
     let arm = p.limb("rightArm").unwrap();
     assert_eq!(s.name(usize::from(arm.joints[0])), "Bip01 R Clavicle");
@@ -1024,9 +1024,9 @@ fn digitigrade_legs_keep_foot_contacts_through_retarget() {
     let rig = tm.retarget_rig(&t, RetargetOptions::default()).unwrap();
     let leg = rig.chains.iter().find(|c| c.name == "left_leg").unwrap();
     assert_eq!(leg.joints, ["Bip01 L Thigh", "Bip01 L Calf", "Bip01 L HorseLink", "Bip01 L Foot"]);
-    assert_eq!(leg.solver, Some(sf_anim::LimbSolver::TwoBoneAnkle));
+    assert_eq!(leg.solver, Some(ol_anim::LimbSolver::TwoBoneAnkle));
     let p = tm.profile(&t).unwrap();
-    assert_eq!(p.limb("leftLeg").unwrap().kind, sf_anim::LimbKind::Leg(sf_anim::LegKind::Digitigrade));
+    assert_eq!(p.limb("leftLeg").unwrap().kind, ol_anim::LimbKind::Leg(ol_anim::LegKind::Digitigrade));
 
     let r = Retargeter::new(&s, &sm.retarget_rig(&s, RetargetOptions { ik_legs: false }).unwrap(), &t, &rig).unwrap();
     // Walk-like source poses: legs swung, knees bent, hips bobbing.
@@ -1069,7 +1069,7 @@ struct Content {
     slots: SlotRegistry,
 }
 
-fn part(db: &mut RecordDb, src: sf_records::SourceId, id: &str, slot: SlotId) -> PartRef {
+fn part(db: &mut RecordDb, src: ol_records::SourceId, id: &str, slot: SlotId) -> PartRef {
     let model = VfsPath::new(&format!("meshes/{id}.glb")).unwrap();
     db.define(src, RecordId::new(id), BodyPart { model, slot, kind: PartKind::Skinned, node_filter: None }).unwrap();
     RecordId::new(id)

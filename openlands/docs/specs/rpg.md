@@ -1,16 +1,16 @@
-# RPG core: items, equipment, quests, journal, dialogue (`sf_rpg`)
+# RPG core: items, equipment, quests, journal, dialogue (`ol_rpg`)
 
 Status: **spec + core implemented** (rpg-core slice 1, 2026-10-21: modules `ids`, `item`, `equip`,
 `quest`, `link`, `dialogue`, `state`; 19 unit tests incl. postcard round trips; stack split/merge
 commands 2026-10-22 for the inventory screen, ui.md U5, 21 tests).
 **Challenges ARCHITECTURE §5.3** ("dialogue graph"): dialogue is a rule database (facts, criteria, most specific
 wins; [dialogue-rules.md](dialogue-rules.md), DQ-22) plus authored scenes later (DQ-34), with a session state
-machine, not one graph (Research below). Adapter: Bevyrrowind
+machine, not one graph (Research below). Adapter: Scrib
 `docs/specs/rpg-adapter.md` (`mw_rpg`). Roadmap: Phase 2.4.
 
 <!-- agent-summary -->
-> **Agent summary (2026-10-26).** Status: spec plus core built (`sf_rpg` modules `ids`, `item`, `equip`, `quest`, `link`, `dialogue`, `state`; stack split/merge). ROADMAP 2.4 [~] (next: HUD). Visual checks: DJ-1 confirmed with follow-up, IV-1 partial. Designed, not built: see "Open questions" (journal snapshot vs re-render).
-> Crates / key types: `sf_rpg` (Bevy-free), `sf_ids` (`PlayerId`), adapter `mw_rpg` (bevyrrowind `docs/specs/rpg-adapter.md`). Decisions that matter: dialogue lines are picked by a rule database (dialogue-rules.md: highest priority, then most specific, then least recent, then seeded; Morrowind INFO order compiles to priority so classic picks are unchanged), not a graph ("Dialogue", "Research"); state changes only via `RpgCommand` returning `RpgEvent`s ("Commands and events"); no clock or RNG inside `sf_rpg`, no `Entity` ("Co-op").
+> **Agent summary (2026-10-26).** Status: spec plus core built (`ol_rpg` modules `ids`, `item`, `equip`, `quest`, `link`, `dialogue`, `state`; stack split/merge). ROADMAP 2.4 [~] (next: HUD). Visual checks: DJ-1 confirmed with follow-up, IV-1 partial. Designed, not built: see "Open questions" (journal snapshot vs re-render).
+> Crates / key types: `ol_rpg` (Bevy-free), `ol_ids` (`PlayerId`), adapter `mw_rpg` (scrib `docs/specs/rpg-adapter.md`). Decisions that matter: dialogue lines are picked by a rule database (dialogue-rules.md: highest priority, then most specific, then least recent, then seeded; Morrowind INFO order compiles to priority so classic picks are unchanged), not a graph ("Dialogue", "Research"); state changes only via `RpgCommand` returning `RpgEvent`s ("Commands and events"); no clock or RNG inside `ol_rpg`, no `Entity` ("Co-op").
 > Read next: "Data model" for types; "Dialogue" for the session machine; "Adapter hooks" for content packs.
 <!-- /agent-summary -->
 
@@ -20,11 +20,11 @@ The generic, Bevy-free data and state machines a content pack needs to run a que
 dialogue: item stacks and inventories, equipment, a quest store, a journal, known topics and a
 dialogue session. **No rules and no content format**: formulas (disposition, persuasion,
 prices, weight), filter semantics, text macros and scripting live in the adapter (ARCHITECTURE
-§5.3: `sf_rpg` primitives, the content pack's rules plugin). Everything is plain serde data so the
-same values are saved (`sf_save`, M7) and replicated (net.md).
+§5.3: `ol_rpg` primitives, the content pack's rules plugin). Everything is plain serde data so the
+same values are saved (`ol_save`, M7) and replicated (net.md).
 
 Out of scope here: stats/skills/magic/factions (M7, separate spec), barter, containers' UI
-(ui.md; the dialogue window's view-model is `sf_rpg_ui`, ui.md "Dialogue window view-model"; the journal screen's is `journal-ui.md`), the Bevy plugin (`sf_rpg_bevy`, when the UI slice needs it), the script runtime.
+(ui.md; the dialogue window's view-model is `ol_rpg_ui`, ui.md "Dialogue window view-model"; the journal screen's is `journal-ui.md`), the Bevy plugin (`ol_rpg_bevy`, when the UI slice needs it), the script runtime.
 
 ## Research (2026-10-21)
 
@@ -70,7 +70,7 @@ One conversation per NPC (a claim).
    - Inventory/quest crates on crates.io are small, Bevy-coupled or abandoned; none has per-instance
      stack identity or data-driven slots.
    - **Used:** `aho-corasick` 1.1 (MIT/Unlicense; already in the lock through `regex`) for topic
-     linking; `serde`, `smallvec`, `thiserror`, `sf_records::RecordId`.
+     linking; `serde`, `smallvec`, `thiserror`, `ol_records::RecordId`.
 3. **Own:** the data model and session state machine (~1k lines), Bevy-free so it compiles
    in seconds and is unit-testable without an app.
 
@@ -86,8 +86,8 @@ All ids are `RecordId` (case-folded strings) unless noted. All types derive
 
 - `PlayerId(u8)`, 0..`MAX_PLAYERS` (4): the wire/session id (net.md "Players"). `PlayerKey(u128)`:
   the persistent profile key used in saves.
-- `ActorKey(u128)`: a stable actor id (the world's `PlacementId` or spawn id; `sf_rpg` does not
-  depend on `sf_world`). Never a Bevy `Entity`.
+- `ActorKey(u128)`: a stable actor id (the world's `PlacementId` or spawn id; `ol_rpg` does not
+  depend on `ol_world`). Never a Bevy `Entity`.
 - `Holder`: `Player(PlayerId)` or `Actor(ActorKey)`; who an inventory command targets.
 
 ### Items, stacks, inventories
@@ -108,8 +108,8 @@ All ids are `RecordId` (case-folded strings) unless noted. All types derive
 
 ### Loot lists
 
-`sf_rpg/src/loot.rs`, record kind `sf.rpg.loot`: what a chest, a body or a trader holds, from text files. Built 2026-12-24;
-the sample's chest and dead creatures are filled from it (`sf_sample/src/search.rs`), the adapter's not yet.
+`ol_rpg/src/loot.rs`, record kind `sf.rpg.loot`: what a chest, a body or a trader holds, from text files. Built 2026-12-24;
+the sample's chest and dead creatures are filled from it (`ol_sample/src/search.rs`), the adapter's not yet.
 
 ```ron
 define(kind: "sf.rpg.loot", id: "cave-chest", value: (pick: All, entries: {
@@ -139,8 +139,8 @@ define(kind: "sf.rpg.loot", id: "cave-chest", value: (pick: All, entries: {
 
 ### Meters
 
-`sf_rpg/src/meter.rs` (the number), `sf_effects/src/item.rs` (what moves it): fuel, an edge, a charge, growth. Built 2026-12-24; the
-sample's blade and lamp use it (`sf_sample/src/meters.rs`), the adapter's wear and charge not yet.
+`ol_rpg/src/meter.rs` (the number), `ol_effects/src/item.rs` (what moves it): fuel, an edge, a charge, growth. Built 2026-12-24; the
+sample's blade and lamp use it (`ol_sample/src/meters.rs`), the adapter's wear and charge not yet.
 
 ```ron
 define(kind: "sf.effects.item", id: "lantern", value: (   // the id is the item's
@@ -152,7 +152,7 @@ define(kind: "sf.effects.item", id: "lantern", value: (   // the id is the item'
 - **Meter:** `max`, `starts` (not named: full), `warn_below`, `at_zero: Stay | TakeOff | UseUp`, `gives`: numbers of the host, from empty to
   full, even in between; several meters that give one number multiply. Care is a meter whose empty end gives 1.0, so use never makes
   an item worse than normal; growth is one that `starts: 0.0` and that blows fill.
-- **Change:** `on` is a moment of the triggers (`sf_effects::When`, magic.md), `by` below 0 empties. The host says which moments it answers;
+- **Change:** `on` is a moment of the triggers (`ol_effects::When`, magic.md), `by` below 0 empties. The host says which moments it answers;
   another one, an unknown meter, two meters whose names differ only in capitals or a number that makes no sense is refused at load, with
   who wrote it.
 - **Where a piece stands** is a `Float` attribute of its stack under the meter's name (an `Int` is read too), so saves and stacking know it. At
@@ -269,7 +269,7 @@ trait DialogueRules: Facts {                       // Facts: dialogue-rules.md "
 
 `ConversationCtx { player: PlayerId, speaker: ActorKey, speaker_base: RecordId, choice:
 Option<i32> }` becomes the query's `QueryCtx` plus `event.choice` and `event.topic`. The adapter's facts
-read world and character state (quests, inventories, globals, its own NPC state); `sf_rpg` ranks. `render`
+read world and character state (quests, inventories, globals, its own NPC state); `ol_rpg` ranks. `render`
 expands text macros. Selection: `ask(topic)` = `Best` on `Concept::Topic(topic)`; `open` = `Best` on
 `Concept::Greeting`; `available_topics` = `Exists` per known topic (or a near miss with a fallback). Session
 steps take `SelectEnv { tick, memory: &DialogueMemory }` and emit `DialogueOutput::Fired(rule)` when the
@@ -318,7 +318,7 @@ and the viseme bake: [dialogue-presentation.md](dialogue-presentation.md) (DQ-26
 
 ### Authoring
 
-New content writes Yarn Spinner 3 subset files, imported by our own parser (`sf_dialogue_yarn`) into a serde
+New content writes Yarn Spinner 3 subset files, imported by our own parser (`ol_dialogue_yarn`) into a serde
 `DialogueScene` that a `SceneCursor` in this session steps; node and line groups select through the rule DB. Stable
 `LineId`s key per-locale CSV string tables (lock hash, voice), overridden per mod; the `LineProvider` seam is off:
 [dialogue-authoring.md](dialogue-authoring.md) (DQ-34). Morrowind's DIAL/INFO keeps its own path.
@@ -337,11 +337,11 @@ New content writes Yarn Spinner 3 subset files, imported by our own parser (`sf_
 
 ## Co-op (net-ready rules)
 
-1, 4: no clock or RNG inside `sf_rpg`; `GameTime` comes from the caller. 2, 5: commands and
+1, 4: no clock or RNG inside `ol_rpg`; `GameTime` comes from the caller. 2, 5: commands and
 host-applied requests only. 3: plain serde data, no presentation. 6: `PlayerId` in every context;
 no singleton player. 7: `ActorKey`, `StackId`, `RecordId`, never `Entity`. 8: `RpgEvent` is data.
-`PlayerId` lives in the serde-only `sf_ids` crate (2026-10-21); `sf_rpg` and `sf_action` re-export
-it, and `sf_net` (N2) will re-export it rather than own it. Quests (quests.md "Co-op and saves"): progress, objectives and aliases are shared world
+`PlayerId` lives in the serde-only `ol_ids` crate (2026-10-21); `ol_rpg` and `ol_action` re-export
+it, and `ol_net` (N2) will re-export it rather than own it. Quests (quests.md "Co-op and saves"): progress, objectives and aliases are shared world
 state; the tracked quest and `JournalSeen` are per player and never feed gameplay. Conversations: the claimant
 drives, nearby players receive its lines as listeners (dialogue-presentation.md "Co-op, saves, accessibility").
 
@@ -354,6 +354,6 @@ greeting order/selection/choice re-ask/goodbye/claim (rule selection tests: dial
 
 ## Open questions
 
-1. (Resolved 2026-10-21: `PlayerId` lives in `sf_ids`.)
+1. (Resolved 2026-10-21: `PlayerId` lives in `ol_ids`.)
 2. (Resolved 2026-11-26, DQ-34: entries re-render from `source` when it names a line ID in the active string tables;
    the snapshot stays the fallback (unknown ID, removed mod, slotted line). dialogue-authoring.md "Journal re-render".)

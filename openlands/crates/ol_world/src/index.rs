@@ -18,8 +18,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use glam::{DVec2, DVec3, IVec3, Mat3, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_coords::WorldPos;
-use sf_vfs::VfsPath;
+use ol_coords::WorldPos;
+use ol_vfs::VfsPath;
 
 use crate::{Partition, Placement, PlacementFlags, PlacementId, WorldSource, WorldspaceId};
 

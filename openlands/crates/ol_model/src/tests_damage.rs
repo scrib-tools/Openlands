@@ -1,6 +1,6 @@
-//! Broken glTF files (`sf_damage`): an error with the file's name, whatever is wrong with them.
+//! Broken glTF files (`ol_damage`): an error with the file's name, whatever is wrong with them.
 
-use sf_damage::Broken;
+use ol_damage::Broken;
 
 use super::tests::{glb, quantised_cube_glb, skinned_glb, triangle_glb};
 use super::*;
@@ -12,7 +12,7 @@ fn read(bytes: &[u8]) -> Result<(), String> {
 }
 
 fn run(cases: u64, seed: u64) {
-    for (name, file) in [("sf_model: triangle", triangle_glb()), ("sf_model: skin", skinned_glb()), ("sf_model: packed cube", quantised_cube_glb(None, None))] {
+    for (name, file) in [("ol_model: triangle", triangle_glb()), ("ol_model: skin", skinned_glb()), ("ol_model: packed cube", quantised_cube_glb(None, None))] {
         let (cases, good) = (Broken::new(name).seed(seed).cases(cases).memory(64 << 20, 256), gltf::binary::Glb::from_slice(&file).unwrap());
         let (json, bin) = (String::from_utf8(good.json.to_vec()).unwrap(), good.bin.unwrap().to_vec());
         cases.bytes(&file, read);

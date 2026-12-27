@@ -1,4 +1,4 @@
-//! Tells the lens which rain falls at the camera (superfargoth screen-rain.md): the kinds that wet the ground, where the sky's
+//! Tells the lens which rain falls at the camera (openlands screen-rain.md): the kinds that wet the ground, where the sky's
 //! precipitation is on (never indoors), the way the drops fall, the roof over the camera and whether the player aims or fights.
 //! With `water.lens.rain.enabled` off, or in the dry, it asks nothing of the physics and writes nothing.
 
@@ -6,18 +6,18 @@ use bevy::prelude::*;
 use mw_game_core::exterior::ExteriorCamera;
 use mw_player_bevy::aiming::PlayerAim;
 use mw_rpg_bevy::fight_gate::FightGate;
-use sf_controller::ProbeQuery;
-use sf_coords::WorldPos;
-use sf_physics::Layer;
-use sf_physics_bevy::Physics;
-use sf_precip_bevy::{Precip, velocity};
-use sf_terrain_bevy::TerrainOrigin;
-use sf_water::lens_rain::{LensSky, ROOF_REACH_M, SkyCheck};
-use sf_water_bevy::{WaterLensSettings, WaterLensSky, WaterSystems};
-use sf_weather_bevy::precip_slot;
-use sf_weather_bevy::sf_precip_bevy;
-use sf_weather_bevy::sf_weather::SurfaceChannel;
-use sf_weather_bevy::{CurrentWeather, WeatherRecords, WeatherSystems};
+use ol_controller::ProbeQuery;
+use ol_coords::WorldPos;
+use ol_physics::Layer;
+use ol_physics_bevy::Physics;
+use ol_precip_bevy::{Precip, velocity};
+use ol_terrain_bevy::TerrainOrigin;
+use ol_water::lens_rain::{LensSky, ROOF_REACH_M, SkyCheck};
+use ol_water_bevy::{WaterLensSettings, WaterLensSky, WaterSystems};
+use ol_weather_bevy::precip_slot;
+use ol_weather_bevy::ol_precip_bevy;
+use ol_weather_bevy::ol_weather::SurfaceChannel;
+use ol_weather_bevy::{CurrentWeather, WeatherRecords, WeatherSystems};
 
 pub fn add(app: &mut App) {
     app.init_resource::<WaterLensSky>().add_systems(Update, tell.after(WeatherSystems::Apply).before(WaterSystems::Drive));

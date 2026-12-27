@@ -1,8 +1,8 @@
 //! `LW3` lock and trap tests (crime-locks.md "Tests": gate, roll, force, trespass, tool wear,
 //! scripts; exact and seeded).
 
-use sf_ai::StatId;
-use sf_records::RecordId;
+use ol_ai::StatId;
+use ol_records::RecordId;
 
 use crate::{
     ActorView, AttemptKind, Chance, Gate, LockConfig, LockOutcome, LockRules, LockState, LockTier, ObjectLaw, PickIn,

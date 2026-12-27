@@ -8,17 +8,17 @@
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use glam::DVec3;
-use sf_ai::schedule::resolve;
-use sf_ai::{
+use ol_ai::schedule::resolve;
+use ol_ai::{
     ActorKey, DayMinute, DirectiveDone, DirectiveEnd, DirectiveId, DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack,
     GameTime, Limit, LogicalState, ModernPolicy, NoSchedules, PlaceRef, ResolvedSchedule, ScheduleDef, ScheduleRules, WindowAct,
     WindowDef,
 };
-use sf_calendar::{Calendar, CalendarView};
-use sf_coords::WorldPos;
-use sf_ids::GameInstant;
-use sf_records::RecordId;
-use sf_world::{Location, WorldspaceId};
+use ol_calendar::{Calendar, CalendarView};
+use ol_coords::WorldPos;
+use ol_ids::GameInstant;
+use ol_records::RecordId;
+use ol_world::{Location, WorldspaceId};
 
 use crate::schedule::apply_schedule_edges_noting;
 use crate::{AiDirectives, AiLogical, AiScheduleEdges, AiScheduleSystems, AiScheduleTick, AiSchedules, ScheduleEdgeStats};

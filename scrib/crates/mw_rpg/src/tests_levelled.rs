@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 
-use sf_records::{RecordDb, RecordId};
+use ol_records::{RecordDb, RecordId};
 use tes3::esp::{LeveledItem, LeveledItemFlags, MiscItem};
 
 use crate::{LevelledRoll, initial_items, levelled_item};

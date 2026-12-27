@@ -4,15 +4,15 @@
 use bevy::prelude::*;
 use mw_game_core::player::PlayerBody;
 use mw_rpg_bevy::dialogue::Rpg;
-use sf_records::{RecordDb, RecordFormat, RecordId};
-use sf_tunables_bevy::overrides::{apply_overrides, parse_set};
-use sf_tunables_bevy::{SetBy, Value};
+use ol_records::{RecordDb, RecordFormat, RecordId};
+use ol_tunables_bevy::overrides::{apply_overrides, parse_set};
+use ol_tunables_bevy::{SetBy, Value};
 use tes3::esp::{Apparatus, ApparatusType, Ingredient};
 
 const LEVEL: &str = "alchemy";
 const SWITCH: &str = "alchemy.enabled";
 
-fn level() -> sf_level::Level {
+fn level() -> ol_level::Level {
     crate::level::find(LEVEL).expect("the brewing room loads").1
 }
 
@@ -26,7 +26,7 @@ pub(super) fn on_in_the_scene(scene: &str, level: &str, check: &str, switch: &st
     let set = entry.split_once("\"--set\", \"").expect("a set").1;
     let set = parse_set(&set[..set.find('"').expect("its end")]).expect("a set");
     let mut store = mw_devtools_bevy::perf::tunables::catalog_store().expect("the catalog");
-    let value = |store: &sf_tunables_bevy::sf_tunables::Tunables| store.get(store.id(switch).expect("in the catalog")).clone();
+    let value = |store: &ol_tunables_bevy::ol_tunables::Tunables| store.get(store.id(switch).expect("in the catalog")).clone();
     assert_eq!(value(&store), Value::Bool(false), "off in the game until the owner has seen it");
     let refused = apply_overrides(&mut store, &[set], SetBy::CommandLine, Some("--set"));
     assert!(refused.is_empty(), "{refused:?}");
@@ -43,11 +43,11 @@ fn the_brewing_room_loads_and_its_mortar_offers_mix() {
     assert_eq!(kit.checks.iter().map(|c| c.id.as_str()).collect::<Vec<_>>(), ["AL-1"]);
 
     let mut db = RecordDb::new();
-    sf_ui_inventory::register_kinds(&mut db).unwrap();
+    ol_ui_inventory::register_kinds(&mut db).unwrap();
     let src = db.add_source("base", &[]);
     // Its patches of the framework's rows find nothing here; the rows it defines are read.
-    let _ = sf_records::apply_record_file(&mut db, src, &mw_base::GAME.text("records/inventory.ron"), RecordFormat::Ron).unwrap();
-    let mut data = sf_ui_inventory::InventoryData::from_db(&db);
+    let _ = ol_records::apply_record_file(&mut db, src, &mw_base::GAME.text("records/inventory.ron"), RecordFormat::Ron).unwrap();
+    let mut data = ol_ui_inventory::InventoryData::from_db(&db);
     let on = on_in_the_scene("level-alchemy", LEVEL, "AL-1", SWITCH);
     data.offer(|name| on && name == SWITCH);
     let tools = &data.categories.iter().find(|(id, _)| id.as_str() == "apparatus").expect("the tools' row").1;

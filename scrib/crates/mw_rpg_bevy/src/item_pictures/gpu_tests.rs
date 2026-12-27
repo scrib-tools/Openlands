@@ -9,9 +9,9 @@ use bevy::prelude::*;
 use bevy::render::diagnostic::RenderDiagnosticsPlugin;
 use bevy::render::pipelined_rendering::PipelinedRenderingPlugin;
 use bevy::window::ExitCondition;
-use sf_picture_bevy::{Picture, PictureState, Pictures};
-use sf_records::{RecordDb, RecordId};
-use sf_ui_inventory::{InventoryData, PictureRules, PictureSubject};
+use ol_picture_bevy::{Picture, PictureState, Pictures};
+use ol_records::{RecordDb, RecordId};
+use ol_ui_inventory::{InventoryData, PictureRules, PictureSubject};
 
 use super::*;
 use crate::inventory_ui::carry_info;
@@ -37,7 +37,7 @@ fn keep(mut asked: ResMut<Asked>, mut pictures: ResMut<Pictures>, images: Res<As
 
 fn app(vfs: Arc<Vfs>) -> App {
     let mut app = App::new();
-    app.register_asset_source(bevy::asset::io::AssetSourceId::Default, sf_vfs::bevy::asset_source(vfs.clone()));
+    app.register_asset_source(bevy::asset::io::AssetSourceId::Default, ol_vfs::bevy::asset_source(vfs.clone()));
     app.add_plugins(
         DefaultPlugins
             .set(WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() })
@@ -92,7 +92,7 @@ fn draw(app: &mut App, db: &RecordDb, data: &InventoryData, rules: &PictureRules
     let info = carry_info(db, data, item);
     let model = info.model.clone().ok_or("no model")?;
     let choice = rules.choose(&PictureSubject::of(&info));
-    let picture = sf_item_pictures_bevy::picture(model.into(), &choice, None, 0, UVec2::splat(side));
+    let picture = ol_item_pictures_bevy::picture(model.into(), &choice, None, 0, UVec2::splat(side));
     // Items that share a model share its picture: each is drawn again here.
     app.world_mut().resource_mut::<Pictures>().redraw();
     app.insert_resource(Asked(Some(picture.clone()), None));

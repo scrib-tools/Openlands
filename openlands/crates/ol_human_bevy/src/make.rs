@@ -8,12 +8,12 @@ use bevy_ecs::entity::Entity;
 use bevy_math::Vec3;
 use bevy_mesh::Mesh;
 use bevy_mesh::skinning::SkinnedMeshInverseBindposes;
-use sf_anim::{Proportions, Skeleton, TwistShare};
-use sf_character::RigMap;
-use sf_character_bevy::{assembled_mesh_to_mesh, outfit_inverse_bindposes};
-use sf_human::fit::wear;
-use sf_human::races::{RaceMember, SkinTones, tint};
-use sf_human::{HumanModel, HumanShape, SurfaceLook, evaluate, figure_rigged, figure_wearing, rig};
+use ol_anim::{Proportions, Skeleton, TwistShare};
+use ol_character::RigMap;
+use ol_character_bevy::{assembled_mesh_to_mesh, outfit_inverse_bindposes};
+use ol_human::fit::wear;
+use ol_human::races::{RaceMember, SkinTones, tint};
+use ol_human::{HumanModel, HumanShape, SurfaceLook, evaluate, figure_rigged, figure_wearing, rig};
 
 use crate::HumanLibrary;
 use crate::library::ReadyModel;
@@ -47,7 +47,7 @@ impl PartialEq for Bones {
     }
 }
 
-/// How a person hangs on a skeleton ([`sf_human::HumanRig`]).
+/// How a person hangs on a skeleton ([`ol_human::HumanRig`]).
 pub(crate) struct Hung {
     pub scale: f32,
     pub proportions: Arc<Proportions>,
@@ -76,7 +76,7 @@ pub(crate) struct MadePart {
     pub surface: String,
     pub look: SurfaceLook,
     /// It has a picture: the number of its paint, and what the host makes a material of.
-    pub painted: Option<(usize, sf_model::Material)>,
+    pub painted: Option<(usize, ol_model::Material)>,
     /// Its colour is this person's, not the file's.
     pub own: bool,
     /// The live expressions it carries, in the order of the mesh's morph targets.

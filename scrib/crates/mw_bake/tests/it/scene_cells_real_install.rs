@@ -1,7 +1,7 @@
 //! `scene.cells` over Vvardenfell (static-scene.md S1b, table format v2 since S1c): bakes models, the exterior index and
-//! terrain (as `bevyrrowind bake` does), then one static scene table per exterior cell, and
+//! terrain (as `scrib bake` does), then one static scene table per exterior cell, and
 //! prints counts, sizes and time. Uses the default bake cache (a warm cache makes the first
-//! stages hits) or `SF_SCENE_CACHE=<dir>`; `MORROWIND_DIR` or the detected install.
+//! stages hits) or `OL_SCENE_CACHE=<dir>`; `MORROWIND_DIR` or the detected install.
 //!
 //! `cargo test --release -p mw_bake --test it scene_cells_real_install:: -- --ignored --nocapture`
 #![allow(clippy::cast_precision_loss)]
@@ -13,10 +13,10 @@ use std::time::Instant;
 use mw_bake::{VfsInputs, scene, world};
 use mw_install::MorrowindInstall;
 use mw_world::MwTerrainSource;
-use sf_bake::Store;
-use sf_scene::StaticCellTableView;
-use sf_scene::bake::CELLS_STEP;
-use sf_vfs::Vfs;
+use ol_bake::Store;
+use ol_scene::StaticCellTableView;
+use ol_scene::bake::CELLS_STEP;
+use ol_vfs::Vfs;
 
 #[test]
 #[ignore = "measurement: needs a Morrowind install; bakes the whole exterior"]
@@ -26,7 +26,7 @@ fn scene_cells_over_vvardenfell() {
     let (install, _) = MorrowindInstall::detect(explicit.as_deref()).expect("Morrowind install");
     let vfs = mw_vfs::mount_install(&install, Vfs::builder()).expect("vfs").vfs;
     let content = mw_records::load(&vfs, &install.game_files()).expect("records");
-    let root = std::env::var_os("SF_SCENE_CACHE")
+    let root = std::env::var_os("OL_SCENE_CACHE")
         .map_or_else(|| mw_bake::default_cache_root().expect("cache root"), std::path::PathBuf::from);
     let mut models = mw_bake::referenced_models(&content.db);
     let importers = mw_bake::importers();
@@ -45,7 +45,7 @@ fn scene_cells_over_vvardenfell() {
     let mut baker = mw_bake::model_baker(store.clone(), inputs.clone());
     let t = Instant::now();
     baker.bake(&mw_bake::model_keys(&paths));
-    world::bake_exterior(&mut baker, &db, terrain, layers, &paths, sf_terrain::LayerCap::preset(None));
+    world::bake_exterior(&mut baker, &db, terrain, layers, &paths, ol_terrain::LayerCap::preset(None));
     // The texture bake too: its per-texture alpha classes are what tell a cutout candidate
     // (foliage, fences) from a translucent blend, and `bake_scene` requires them (`scene.rs`).
     let delight = mw_bake::delight::bake_delight(&mut baker, &mw_bake::importers(), &vfs, &paths, mw_bake::delight::DEFAULT_STRENGTH, &mw_bake::texture_profiles::TextureSources::default());

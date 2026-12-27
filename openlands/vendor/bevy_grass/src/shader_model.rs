@@ -110,7 +110,7 @@ impl ChunkLayout {
     }
 }
 
-// superfargoth patch (own: near tier): a denser ring around a perspective
+// openlands patch (own: near tier): a denser ring around a perspective
 // camera. A chunk the ring reaches evaluates extra layers of candidates: copies
 // of its tile layout with their own per-cell offsets, after the first layer in
 // the candidate order. Every layer keeps a rank prefix, so the blades only

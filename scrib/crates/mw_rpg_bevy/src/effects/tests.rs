@@ -9,14 +9,14 @@ use bevy_app::App;
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use mw_game_core::player::PlayerCharacter;
-use sf_character_bevy::Character;
-use sf_effects_bevy::sf_effects::{
+use ol_character_bevy::Character;
+use ol_effects_bevy::ol_effects::{
     ArgRef, EffectEntry, EffectOp, InstanceFlags, Range, RollSeed, SourceClass, SourceRef,
 };
-use sf_effects_bevy::{EffectCommand, EffectTableRes, Effects};
-use sf_records::RecordId;
-use sf_stats_bevy::sf_stats::{CauseKind, StatIdx, StatOp, StatOwner};
-use sf_stats_bevy::{StatCommand, StatTableRes, Stats};
+use ol_effects_bevy::{EffectCommand, EffectTableRes, Effects};
+use ol_records::RecordId;
+use ol_stats_bevy::ol_stats::{CauseKind, StatIdx, StatOp, StatOwner};
+use ol_stats_bevy::{StatCommand, StatTableRes, Stats};
 
 fn app() -> App {
     let mut app = App::new();
@@ -219,7 +219,7 @@ fn an_npc_learns_its_race_powers_then_its_record_spells_on_spawn() {
 /// An autocalc caster: what its skills can cast, then its race's power, then its record's own spell.
 #[test]
 fn an_autocalc_npc_knows_the_spells_its_skills_can_cast() {
-    let mut db = sf_records::RecordDb::new();
+    let mut db = ol_records::RecordDb::new();
     mw_records::register_kinds(&mut db).unwrap();
     let src = db.add_source("test", &[]);
     super::test_records::add_caster(&mut db, src);

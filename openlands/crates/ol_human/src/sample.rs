@@ -1,7 +1,7 @@
 //! A made-up human of a few dozen vertices: square tubes for trunk, head, arms and legs. For tests, and for a scene on a machine that
 //! has no real model. Its joints carry the names of a real one's, so that a map of joints works on both.
 
-use sf_model::SkinVertex;
+use ol_model::SkinVertex;
 
 use crate::{Corner, Deltas, HumanModel, Joint, Mix, Shape, ShapeKind, Surface, VertexGroup};
 

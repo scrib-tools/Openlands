@@ -10,29 +10,29 @@ use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
 use bevy_transform::components::{GlobalTransform, Transform};
-use sf_anim::fixtures::{biped, gait};
-use sf_anim::{ClipRules, CookSettings, cook_clip};
-use sf_anim_bevy::{AnimAsset, Animator};
-use sf_anim_graph::{CompileSource, compile_str};
-use sf_bake::ProductKey;
-use sf_character::OutfitKey;
-use sf_character_bevy::{CharacterBody, OutfitCacheKey, SmoothBodies};
-use sf_controller_bevy::{Held, Mover, MoverParams};
-use sf_coords::WorldPos;
-use sf_physics_bevy::{ImpactOnCharacter, Ragdoll, RagdollMode, RagdollSource};
+use ol_anim::fixtures::{biped, gait};
+use ol_anim::{ClipRules, CookSettings, cook_clip};
+use ol_anim_bevy::{AnimAsset, Animator};
+use ol_anim_graph::{CompileSource, compile_str};
+use ol_bake::ProductKey;
+use ol_character::OutfitKey;
+use ol_character_bevy::{CharacterBody, OutfitCacheKey, SmoothBodies};
+use ol_controller_bevy::{Held, Mover, MoverParams};
+use ol_coords::WorldPos;
+use ol_physics_bevy::{ImpactOnCharacter, Ragdoll, RagdollMode, RagdollSource};
 
 use super::{Dead, KNOCKDOWN_IMPULSE, KnockedDown, PhysicsTakeover, RagdollTakeover, TakeoverKind, Victim, Victims, kill, knockdown};
 
 const HUMAN: &str = "meshes/base_anim.nif";
 const CREATURE: &str = "meshes/r/guar.nif";
 
-struct OneClip(sf_anim::Clip);
+struct OneClip(ol_anim::Clip);
 
 impl CompileSource for OneClip {
-    fn clip(&mut self, reference: &str) -> Result<(ProductKey, sf_anim::Clip), String> {
+    fn clip(&mut self, reference: &str) -> Result<(ProductKey, ol_anim::Clip), String> {
         Ok((ProductKey::new("anim.cook", reference), self.0.clone()))
     }
-    fn subgraph(&mut self, _: &str) -> Result<sf_anim_graph::asset::GraphAsset, String> {
+    fn subgraph(&mut self, _: &str) -> Result<ol_anim_graph::asset::GraphAsset, String> {
         Err("none".into())
     }
 }
@@ -141,8 +141,8 @@ fn a_held_body_takes_further_hits_through_the_hook() {
 /// included (no per-frame dedup for held bodies), with the struck proxy's joint; a capsule impact has none.
 #[test]
 fn proxy_hits_on_a_held_body_each_reach_the_hook_with_their_joint() {
-    use sf_physics_bevy::{BodyProxies, ProxyHolder};
-    use sf_ragdoll::{BoneShape, Capsule, ShapeSet};
+    use ol_physics_bevy::{BodyProxies, ProxyHolder};
+    use ol_ragdoll::{BoneShape, Capsule, ShapeSet};
 
     #[derive(Resource, Default)]
     struct Got(Vec<(Option<u16>, f32)>);
@@ -158,8 +158,8 @@ fn proxy_hits_on_a_held_body_each_reach_the_hook_with_their_joint() {
     let character = CharacterBody { body, skeleton: HUMAN.to_owned(), key, outfit: Arc::default(), meshes: Vec::new(), cloth_joints: Vec::new() };
     let mover = Mover::new(WorldPos::ORIGIN, 0.0, MoverParams::default(), WorldPos::ORIGIN);
     let shape = |joint| BoneShape { joint, capsule: Capsule { radius: 0.1, half: 0.2 }, local: (Vec3::ZERO, bevy_math::Quat::IDENTITY), region: 0, hurt_scale: 1.0 };
-    let set = Arc::new(ShapeSet { skeleton: sf_anim::SkeletonId(0), shapes: vec![shape(3), shape(17)], bound: (0.5, 0.5) });
-    let poses = vec![sf_coords::WorldTransform::from_pos(WorldPos::ORIGIN); 2];
+    let set = Arc::new(ShapeSet { skeleton: ol_anim::SkeletonId(0), shapes: vec![shape(3), shape(17)], bound: (0.5, 0.5) });
+    let poses = vec![ol_coords::WorldTransform::from_pos(WorldPos::ORIGIN); 2];
     let proxies = BodyProxies { set, poses, velocities: vec![Vec3::ZERO; 2], at: 0.0, holder: ProxyHolder::Layer };
     let root = app.world_mut().spawn((character, mover, Transform::IDENTITY, Held, proxies)).id();
     let point = WorldPos::ORIGIN.offset(Vec3::Y);
@@ -250,10 +250,10 @@ fn death_of_a_powered_knockdown_stays_in_the_ragdoll() {
 #[test]
 fn activators_and_containers_queue_a_static_body() {
     use bevy_app::PostStartup;
-    use sf_coords::WorldTransform;
-    use sf_physics_bevy::PhysicsStreaming;
-    use sf_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
-    use sf_world_bevy::{ActivateCx, PlacementSpawners};
+    use ol_coords::WorldTransform;
+    use ol_physics_bevy::PhysicsStreaming;
+    use ol_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
+    use ol_world_bevy::{ActivateCx, PlacementSpawners};
 
     let mut app = App::new();
     app.init_resource::<PlacementSpawners>().init_resource::<PhysicsStreaming>().add_systems(PostStartup, super::hook);
@@ -293,14 +293,14 @@ fn action_bodies_get_the_movers_capsule() {
 
     use bevy_app::FixedUpdate;
     use bevy_time::{TimePlugin, TimeUpdateStrategy};
-    use sf_action::{ActionState, CharacterId, CharacterParams, RuleKey};
-    use sf_action_bevy::{ActionBody, ActionCharacter, NoClip};
-    use sf_controller::Locomotion;
-    use sf_coords::WorldTransform;
-    use sf_physics::{BodyDesc, HolderLimits, Layer, ShapeRef};
-    use sf_physics_bevy::{CharacterStats, Holder, Physics, PhysicsPlugin, PhysicsSystems};
-    use sf_world::WorldspaceId;
-    use sf_world_bevy::ActiveWorldspace;
+    use ol_action::{ActionState, CharacterId, CharacterParams, RuleKey};
+    use ol_action_bevy::{ActionBody, ActionCharacter, NoClip};
+    use ol_controller::Locomotion;
+    use ol_coords::WorldTransform;
+    use ol_physics::{BodyDesc, HolderLimits, Layer, ShapeRef};
+    use ol_physics_bevy::{CharacterStats, Holder, Physics, PhysicsPlugin, PhysicsSystems};
+    use ol_world::WorldspaceId;
+    use ol_world_bevy::ActiveWorldspace;
 
     let ws = WorldspaceId::new("test");
     let mut app = App::new();
@@ -326,8 +326,8 @@ fn action_bodies_get_the_movers_capsule() {
 
 /// A dressed root driven by the action layer (no `Mover`); returns (root, body).
 fn action_root(app: &mut App, skeleton: &str) -> (Entity, Entity) {
-    use sf_action_bevy::ActionBody;
-    use sf_controller::Locomotion;
+    use ol_action_bevy::ActionBody;
+    use ol_controller::Locomotion;
     let body = app.world_mut().spawn((Transform::IDENTITY, GlobalTransform::IDENTITY, Animator::new(asset()))).id();
     let key = OutfitCacheKey { skeleton: skeleton.to_owned(), outfit: OutfitKey(0), lod: 0, shape: 0, bodies: SmoothBodies::default(), roles: false };
     let character = CharacterBody { body, skeleton: skeleton.to_owned(), key, outfit: Arc::default(), meshes: Vec::new(), cloth_joints: Vec::new() };
@@ -379,7 +379,7 @@ fn a_kill_request_on_an_action_root_dies_limp() {
 /// A potion made in play is not in the weights read at the start; it still falls with its own weight.
 #[test]
 fn an_item_made_in_play_has_its_own_mass() {
-    use sf_records::{RecordDb, RecordId};
+    use ol_records::{RecordDb, RecordId};
     use tes3::esp::{Alchemy, AlchemyData};
     let id = RecordId::new("save:potion.0");
     let mut db = RecordDb::new();
@@ -399,16 +399,16 @@ fn an_item_made_in_play_has_its_own_mass() {
 /// goes the old way, and so does everything with the switch off. Who runs out of steps goes down.
 #[test]
 fn a_push_the_feet_can_take_is_no_knockdown() {
-    use sf_physics_bevy::stumble::{LostBalance, Shove};
-    use sf_tunables_bevy::TunablesAppExt;
+    use ol_physics_bevy::stumble::{LostBalance, Shove};
+    use ol_tunables_bevy::TunablesAppExt;
     #[derive(Resource, Default)]
     struct Shoves(usize);
     let run = |on: bool, impulse: f32, lost: bool| {
         let mut app = App::new();
-        app.init_resource::<sf_tunables_bevy::Tunables>().register_tunables(sf_controller::balance::TUNABLES);
-        let mut t = app.world_mut().resource_mut::<sf_tunables_bevy::Tunables>();
-        let id = t.id_of(&sf_controller::balance::ENABLED).expect("registered").untyped();
-        t.0.set_by(id, sf_controller::sf_tunables::Value::Bool(on), sf_controller::sf_tunables::SetBy::Console).expect("a switch");
+        app.init_resource::<ol_tunables_bevy::Tunables>().register_tunables(ol_controller::balance::TUNABLES);
+        let mut t = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
+        let id = t.id_of(&ol_controller::balance::ENABLED).expect("registered").untyped();
+        t.0.set_by(id, ol_controller::ol_tunables::Value::Bool(on), ol_controller::ol_tunables::SetBy::Console).expect("a switch");
         app.add_message::<ImpactOnCharacter>().add_message::<Shove>().add_message::<LostBalance>().init_resource::<Shoves>();
         app.insert_resource(RagdollSource(Arc::new(|_| None))).insert_resource(delirium_like());
         app.add_systems(Update, (knockdown, |mut r: MessageReader<Shove>, mut n: ResMut<Shoves>| n.0 += r.read().count()).chain());
@@ -416,7 +416,7 @@ fn a_push_the_feet_can_take_is_no_knockdown() {
         let key = OutfitCacheKey { skeleton: HUMAN.to_owned(), outfit: OutfitKey(0), lod: 0, shape: 0, bodies: SmoothBodies::default(), roles: false };
         let character = CharacterBody { body, skeleton: HUMAN.to_owned(), key, outfit: Arc::default(), meshes: Vec::new(), cloth_joints: Vec::new() };
         let mut mover = Mover::new(WorldPos::ORIGIN, 0.0, MoverParams::default(), WorldPos::ORIGIN);
-        mover.loco.grounded = Some(sf_controller::GroundHit::new(WorldPos::ORIGIN, Vec3::Y, 0.0, sf_controller::SurfaceId::default()));
+        mover.loco.grounded = Some(ol_controller::GroundHit::new(WorldPos::ORIGIN, Vec3::Y, 0.0, ol_controller::SurfaceId::default()));
         let root = app.world_mut().spawn((character, mover, Transform::IDENTITY)).id();
         if lost {
             app.world_mut().write_message(LostBalance { entity: root, push: Vec3::X * impulse });

@@ -1,10 +1,10 @@
 use bevy_camera::Camera;
 use bevy_math::{Vec3, Vec4};
 use bevy_transform::components::GlobalTransform;
-use sf_surface::cover::{CoverChannel, SurfaceLayer};
-use sf_tunables::Value;
-use sf_weather_bevy::WeatherRecords;
-use sf_weather_bevy::sf_weather::{Climate, WeatherBook, WeatherPreset};
+use ol_surface::cover::{CoverChannel, SurfaceLayer};
+use ol_tunables::Value;
+use ol_weather_bevy::WeatherRecords;
+use ol_weather_bevy::ol_weather::{Climate, WeatherBook, WeatherPreset};
 
 use crate::cover::{CoverLayers, CoverSource, LayerImage};
 use crate::shader_tests::{HIGH, LOW, compile, with};
@@ -16,7 +16,7 @@ use crate::*;
 #[test]
 fn the_mask_matches_its_twin() {
     let wgsl = include_str!("layer.wesl");
-    for (name, value) in sf_surface::moss::SHADER_CONSTANTS {
+    for (name, value) in ol_surface::moss::SHADER_CONSTANTS {
         let line = wgsl.lines().find(|l| l.starts_with(&format!("const {name}: f32 = "))).unwrap_or_else(|| panic!("{name}"));
         let v: f32 = line.split('=').nth(1).unwrap().trim().trim_end_matches(';').parse().unwrap();
         assert!((v - value).abs() < 1e-6, "{name}: wgsl {v}, rust {value}");
@@ -27,7 +27,7 @@ fn the_mask_matches_its_twin() {
 #[test]
 fn moss_links_everywhere_and_never_on_a_body() {
     for base in [LOW, HIGH] {
-        for (module, extra) in [("bevy_pbr::render::pbr", &[][..]), ("bevy_pbr::render::pbr", &["SKINNED"][..]), ("sf_terrain_bevy::shaders::terrain", &[][..]), ("sf_lod_bevy::shaders::proxy", &[][..])] {
+        for (module, extra) in [("bevy_pbr::render::pbr", &[][..]), ("bevy_pbr::render::pbr", &["SKINNED"][..]), ("ol_terrain_bevy::shaders::terrain", &[][..]), ("ol_lod_bevy::shaders::proxy", &[][..])] {
             let wgsl = compile(module, &with(&with(base, extra), &["SURFACE_WEATHER"])).unwrap_or_else(|e| panic!("{e}"));
             assert!(wgsl.contains("surface_apply_moss"), "{module} {extra:?}");
         }
@@ -47,7 +47,7 @@ fn the_switch_and_the_sliders_reach_the_uniform() {
     app.insert_resource(CoverLayers([None, None, Some(CoverSource { layer, albedo_height: grey, normal: None, arm: None })]));
     app.world_mut().spawn((Camera::default(), SurfaceWeatherCamera, GlobalTransform::from_translation(Vec3::new(-240.0, 5.0, 20.0))));
     let set = |app: &mut App, name: &str, v: Value| {
-        let mut t = app.world_mut().resource_mut::<sf_tunables_bevy::Tunables>();
+        let mut t = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
         let id = t.id(name).expect("registered by the plugin");
         t.set(id, v).expect("in range");
         app.world_mut().resource_mut::<CellWrites>().0.clear();

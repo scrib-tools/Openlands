@@ -7,7 +7,7 @@
 #![allow(clippy::float_cmp, clippy::cast_precision_loss, clippy::cast_possible_wrap)]
 
 use bevy::math::{IVec4, UVec2, Vec2, Vec4};
-use bevy_grass::superfargoth_test::{built_in_trample_passes, trample_source_uniform, trample_texture_push};
+use bevy_grass::openlands_test::{built_in_trample_passes, trample_source_uniform, trample_texture_push};
 use bevy_grass::{GrassTrampleLookup, GrassTramplePlacement};
 
 /// Texels per side of the test window.

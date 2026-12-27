@@ -16,14 +16,14 @@ use glam::{DVec3, Quat};
 use mw_interaction::breakable::{kind, material};
 use mw_interaction::{Breakable, Refusal};
 use mw_player_bevy::{Focus, FocusHit};
-use sf_interaction::{DESTRUCT_STATE_OWNER, DestructState, InvalidReason};
-use sf_interaction_bevy::{Destructibles, DestructionRules, IndexChange, PropDamage};
-use sf_records::{RecordDb, RecordId};
-use sf_script_bevy::sf_script::Handle;
-use sf_tunables_bevy::{SetBy, Tunables};
-use sf_ids::{GameClock, GameInstant};
-use sf_world::{Delta, IndexedPlacement, Partition, PlaceKind, PlacementClass, PlacementId, ResetClass};
-use sf_world_bevy::{ActivateCx, OverlayReset, PlacementSpawner, WorldOverlay};
+use ol_interaction::{DESTRUCT_STATE_OWNER, DestructState, InvalidReason};
+use ol_interaction_bevy::{Destructibles, DestructionRules, IndexChange, PropDamage};
+use ol_records::{RecordDb, RecordId};
+use ol_script_bevy::ol_script::Handle;
+use ol_tunables_bevy::{SetBy, Tunables};
+use ol_ids::{GameClock, GameInstant};
+use ol_world::{Delta, IndexedPlacement, Partition, PlaceKind, PlacementClass, PlacementId, ResetClass};
+use ol_world_bevy::{ActivateCx, OverlayReset, PlacementSpawner, WorldOverlay};
 use tes3::esp::{Cell, Container, ContainerFlags, DialogueInfo, Filter, FilterType, MiscItem, Reference, Script, Static};
 
 use crate::breakable::{BreakCounts, BreakablesTable, DEV_BREAK_KEY, NamedByContent, dev_break, is_named, named_tokens};
@@ -87,7 +87,7 @@ fn table_lists_breakables_and_refuses_scripted_ones() {
 
     mw_interaction::break_class::register_kinds(&mut db).unwrap();
     let shipped = mw_base::GAME.text("records/breakables.ron");
-    sf_records::apply_record_file(&mut db, src, &shipped, sf_records::RecordFormat::Ron).unwrap();
+    ol_records::apply_record_file(&mut db, src, &shipped, ol_records::RecordFormat::Ron).unwrap();
     // What a broken box never destroys: named by a script, or asked for by a dialogue line.
     let filters = vec![Filter { filter_type: FilterType::Item, id: "Lost_Letter".into(), ..Default::default() }];
     db.define(src, id("asks"), DialogueInfo { id: "asks".into(), filters, ..Default::default() }).unwrap();
@@ -181,7 +181,7 @@ fn breakables_register_with_rules_and_stay_indexed_with_sitting_off() {
     // No furniture: a slotless def; a container's class verb and `bash` (IN37c2).
     let verbs: Vec<_> = crate_.def.verbs.iter().map(|v| v.verb).collect();
     assert!(crate_.def.slots.is_empty(), "no furniture: a slotless def");
-    assert_eq!(verbs, [sf_interaction::TagId::of("open"), sf_interaction::TagId::of("bash")]);
+    assert_eq!(verbs, [ol_interaction::TagId::of("open"), ol_interaction::TagId::of("bash")]);
     assert_eq!(health(&app, CRATE), Some(15.0));
     assert_eq!(health(&app, POT), Some(2.0));
     let rules = app.world().resource::<DestructionRules>();
@@ -266,7 +266,7 @@ fn damage_is_stamped_at_the_game_clock_and_an_override_shortens_its_reset() {
     assert!(reconcile(&app, 6 * HOUR).is_empty());
     assert_eq!(app.world().resource::<OverlayReset>().rules.window(ResetClass::Broken, PlaceKind::Wild), Some(240 * HOUR));
 
-    let id = app.world().resource::<Tunables>().id_of(&sf_world::reset::BROKEN_WILD_H).expect("registered");
+    let id = app.world().resource::<Tunables>().id_of(&ol_world::reset::BROKEN_WILD_H).expect("registered");
     app.world_mut().resource_mut::<Tunables>().write(id, 1.0, SetBy::Console).expect("a float");
     app.update();
     assert_eq!(app.world().resource::<OverlayReset>().rules.window(ResetClass::Broken, PlaceKind::Wild), Some(HOUR));
@@ -275,7 +275,7 @@ fn damage_is_stamped_at_the_game_clock_and_an_override_shortens_its_reset() {
 
     // `IN15c1`: the per-cell cap follows its tunable too.
     assert_eq!(app.world().resource::<OverlayReset>().rules.cell_cap, 256);
-    let cap = app.world().resource::<Tunables>().id_of(&sf_world::reset::CELL_CAP).expect("registered");
+    let cap = app.world().resource::<Tunables>().id_of(&ol_world::reset::CELL_CAP).expect("registered");
     app.world_mut().resource_mut::<Tunables>().write(cap, 16, SetBy::Console).expect("a count");
     app.update();
     assert_eq!(app.world().resource::<OverlayReset>().rules.cell_cap, 16);
@@ -288,7 +288,7 @@ fn dev_key_breaks_the_focused_placement() {
     residency(&mut app, &crate_placement(), true);
     app.world_mut().resource_mut::<Focus>().hit = Some(FocusHit { handle: Handle(CRATE.0), distance: 1.0 });
     tick(&mut app, 3);
-    let focused = app.world().resource::<sf_interaction_bevy::PlayerFocus>().get(crate::input::PLAYER_USER).and_then(sf_interaction_bevy::FocusState::target);
+    let focused = app.world().resource::<ol_interaction_bevy::PlayerFocus>().get(crate::input::PLAYER_USER).and_then(ol_interaction_bevy::FocusState::target);
     assert_eq!(focused, Some(CRATE));
     // No press: nothing.
     app.world_mut().run_schedule(Update);
@@ -312,7 +312,7 @@ fn a_saved_record_makes_a_standing_object_breakable() {
         let src = db.add_source("test", &[]);
         db.define(src, id("quux"), MiscItem { id: "quux".into(), ..Default::default() }).unwrap();
         for text in [mw_base::GAME.text("records/breakables.ron").as_str(), more] {
-            assert!(sf_records::apply_record_file(&mut db, src, text, sf_records::RecordFormat::Ron).unwrap().errors.is_empty());
+            assert!(ol_records::apply_record_file(&mut db, src, text, ol_records::RecordFormat::Ron).unwrap().errors.is_empty());
         }
         db
     };

@@ -6,7 +6,7 @@ index beb49645..e034f2d7 100644
              }
          }
  
-+        // superfargoth patch (own, CW-4: lamp shadow cache): render-world reports for the host.
++        // openlands patch (own, CW-4: lamp shadow cache): render-world reports for the host.
 +        let cache_feedback = app
 +            .world_mut()
 +            .get_resource_or_init::<PointShadowCacheFeedback>()
@@ -19,18 +19,18 @@ index beb49645..e034f2d7 100644
                      // extract_lights so extract_lights can skip unchanged visible-entity lists.
                      extract_shadow_caster_changes,
                      extract_lights.after(extract_shadow_caster_changes),
-+                    // superfargoth patch (own, CW-4: lamp shadow cache)
++                    // openlands patch (own, CW-4: lamp shadow cache)
 +                    extract_cached_point_shadow_maps,
                      extract_ambient_light_resource,
                      extract_ambient_light,
                      extract_shadow_filtering_method,
 @@ -430,7 +438,18 @@ impl Plugin for PbrPlugin {
-             // superfargoth patch (#26161)
+             // openlands patch (#26161)
              .init_resource::<ShadowCasterChanges>()
-             // superfargoth patch (own: point shadow face culling)
+             // openlands patch (own: point shadow face culling)
 -            .init_resource::<PointShadowFaceStats>();
 +            .init_resource::<PointShadowFaceStats>()
-+            // superfargoth patch (own, CW-4: lamp shadow cache)
++            // openlands patch (own, CW-4: lamp shadow cache)
 +            .init_resource::<PointShadowCacheGpu>()
 +            .init_resource::<PointShadowCacheStats>()
 +            .init_resource::<bevy_render::view::RenderViewLodOrigins>()
@@ -53,7 +53,7 @@ index beb49645..e034f2d7 100644
 +        Self,
 +        ExtractedPointLight,
 +        PointAndSpotLightViewEntities,
-+        // superfargoth patch (own, CW-4: lamp shadow cache)
++        // openlands patch (own, CW-4: lamp shadow cache)
 +        ExtractedCachedPointShadowMap,
 +    );
  }
@@ -65,7 +65,7 @@ index 6fd16a86..34959be2 100644
 +++ b/bevy_pbr/src/render/light.rs
 @@ -1,4 +1,8 @@
  use crate::*;
-+// superfargoth patch (own, CW-4: lamp shadow cache)
++// openlands patch (own, CW-4: lamp shadow cache)
 +use super::point_shadow_cache::{
 +    cached_face_listed, point_shadow_lists_cover, CachedLightInputs,
 +};
@@ -77,7 +77,7 @@ index 6fd16a86..34959be2 100644
                  RenderEntity,
                  Ref<PointLight>,
 -                &CubemapVisibleEntities,
-+                // superfargoth patch (own, CW-4: lamp shadow cache): `Ref` (was `&`)
++                // openlands patch (own, CW-4: lamp shadow cache): `Ref` (was `&`)
 +                Ref<CubemapVisibleEntities>,
                  Ref<GlobalTransform>,
                  Ref<ViewVisibility>,
@@ -85,11 +85,11 @@ index 6fd16a86..34959be2 100644
                  Option<Ref<RenderLayers>>,
                  Option<Ref<VolumetricLight>>,
                  Option<Ref<PointLightShadowFade>>,
-+                // superfargoth patch (own, CW-4: lamp shadow cache)
++                // openlands patch (own, CW-4: lamp shadow cache)
 +                Option<Ref<CachedPointShadowMap>>,
              ),
              Or<(
-+                // superfargoth patch (own, CW-4: lamp shadow cache)
++                // openlands patch (own, CW-4: lamp shadow cache)
 +                Changed<CachedPointShadowMap>,
                  Changed<PointLight>,
                  Changed<CubemapVisibleEntities>,
@@ -98,7 +98,7 @@ index 6fd16a86..34959be2 100644
          Query<(), With<ExtractedPointLight>>,
          Local<EntityHashMap<u64>>,
      ),
-+    // superfargoth patch (own, CW-4: lamp shadow cache): every visible cached lamp, and the
++    // openlands patch (own, CW-4: lamp shadow cache): every visible cached lamp, and the
 +    // view faces its lists were last extracted for.
 +    (cached_lamps, mut cached_list_faces): (
 +        Extract<Query<(RenderEntity, &ViewVisibility), (With<PointLight>, With<CachedPointShadowMap>)>>,
@@ -111,7 +111,7 @@ index 6fd16a86..34959be2 100644
      let point_light_texel_size = 2.0 / point_light_shadow_map.size as f32;
  
      all_lights_found.clear();
-+    // superfargoth patch (own, CW-4: lamp shadow cache): a cached lamp keeps its lists on frames it
++    // openlands patch (own, CW-4: lamp shadow cache): a cached lamp keeps its lists on frames it
 +    // is not re-extracted (its host fills `CubemapVisibleEntities` only when they change).
 +    for (render_entity, view_visibility) in &cached_lamps {
 +        if view_visibility.get() {
@@ -126,7 +126,7 @@ index 6fd16a86..34959be2 100644
          maybe_render_layers,
          volumetric_light,
          shadow_fade,
-+        // superfargoth patch (own, CW-4: lamp shadow cache)
++        // openlands patch (own, CW-4: lamp shadow cache)
 +        cached,
      ) in point_lights.iter()
      {
@@ -136,13 +136,13 @@ index 6fd16a86..34959be2 100644
          }
  
 -        if point_light.shadow_maps_enabled {
-+        // superfargoth patch (own, CW-4: lamp shadow cache): a cached lamp is shaded as shadowed;
++        // openlands patch (own, CW-4: lamp shadow cache): a cached lamp is shaded as shadowed;
 +        // its lists are extracted for its view faces only.
 +        let cached_faces = cached.as_ref().map(|cached| cached.faces());
 +        if point_light.shadow_maps_enabled || cached_faces.is_some() {
              all_lights_found.insert(render_entity);
  
-             // superfargoth patch: only rebuild RenderExtractedShadowMapVisibleEntities when the
+             // openlands patch: only rebuild RenderExtractedShadowMapVisibleEntities when the
 @@ -568,10 +596,29 @@ pub fn extract_lights(
                  .light_entities
                  .get(&MainEntity::from(main_entity))
@@ -151,7 +151,7 @@ index 6fd16a86..34959be2 100644
 -                .contains(render_entity)
 -                && current_entities_hash.is_some()
 -                && prev_light_entities.get(&render_entity).copied() == current_entities_hash;
-+            // superfargoth patch (own, CW-4: lamp shadow cache): cached lamps are not hashed; their
++            // openlands patch (own, CW-4: lamp shadow cache): cached lamps are not hashed; their
 +            // lists change when the host writes them or the view faces change. Either path keeps
 +            // its lists only if they cover every face `prepare_lights` gives a view (six stock, the
 +            // view faces cached): a view never exists without its list.
@@ -181,7 +181,7 @@ index 6fd16a86..34959be2 100644
                  };
  
                  for face_index in 0..6 {
-+                    // superfargoth patch (own, CW-4: lamp shadow cache)
++                    // openlands patch (own, CW-4: lamp shadow cache)
 +                    if cached_faces.is_some_and(|faces| faces.view & (1 << face_index) == 0) {
 +                        continue;
 +                    }
@@ -192,7 +192,7 @@ index 6fd16a86..34959be2 100644
                          view_entity.main_entity.entity() == main_entity
                              && view_entity.auxiliary_entity.is_none()
                              && view_entity.subview_index < 6
-+                            // superfargoth patch (own, CW-4: lamp shadow cache)
++                            // openlands patch (own, CW-4: lamp shadow cache)
 +                            && cached_face_listed(cached_faces, view_entity.subview_index)
                      });
                  render_shadow_map_visible_entities
@@ -201,7 +201,7 @@ index 6fd16a86..34959be2 100644
                          view_entity.main_entity.entity() == main_entity
                              && view_entity.auxiliary_entity.is_none()
                              && view_entity.subview_index < 6
-+                            // superfargoth patch (own, CW-4: lamp shadow cache)
++                            // openlands patch (own, CW-4: lamp shadow cache)
 +                            && cached_face_listed(cached_faces, view_entity.subview_index)
                      });
  
@@ -212,7 +212,7 @@ index 6fd16a86..34959be2 100644
                  ));
 -                if let Some(hash) = current_entities_hash {
 -                    prev_light_entities.insert(render_entity, hash);
-+                // superfargoth patch (own, CW-4: lamp shadow cache): the lists are keyed by the path
++                // openlands patch (own, CW-4: lamp shadow cache): the lists are keyed by the path
 +                // that extracted them: a cached extraction forgets the stock hash, a stock one the
 +                // view mask. (A stock hash kept through a cached spell matched again on the lamp's
 +                // return to the stock path, so its view-face lists stood in for six stock faces:
@@ -237,7 +237,7 @@ index 6fd16a86..34959be2 100644
                  .as_ref()
                  .is_some_and(DetectChanges::is_changed)
              || shadow_fade.as_ref().is_some_and(DetectChanges::is_changed)
-+            // superfargoth patch (own, CW-4: lamp shadow cache): its shadow flag comes from the cache.
++            // openlands patch (own, CW-4: lamp shadow cache): its shadow flag comes from the cache.
 +            || cached.as_ref().is_some_and(DetectChanges::is_added)
              || point_light_shadow_map.is_changed();
  
@@ -247,16 +247,16 @@ index 6fd16a86..34959be2 100644
                  radius: point_light.radius,
                  transform: *transform,
 -                shadow_maps_enabled: point_light.shadow_maps_enabled,
-+                // superfargoth patch (own, CW-4: lamp shadow cache): `|| cached`
++                // openlands patch (own, CW-4: lamp shadow cache): `|| cached`
 +                shadow_maps_enabled: point_light.shadow_maps_enabled || cached.is_some(),
                  contact_shadows_enabled: point_light.contact_shadows_enabled,
                  shadow_depth_bias: point_light.shadow_depth_bias,
                  // The factor of SQRT_2 is for the worst-case diagonal offset
 @@ -1563,6 +1637,8 @@ pub fn skip_unchanged_shadow_views(
-     // superfargoth patch (own: point shadow face culling)
+     // openlands patch (own: point shadow face culling)
      mut face_tracker: Local<PointShadowFaceCullTracker>,
      mut face_stats: ResMut<PointShadowFaceStats>,
-+    // superfargoth patch (own, CW-4: lamp shadow cache)
++    // openlands patch (own, CW-4: lamp shadow cache)
 +    mut cache: PointShadowCacheSkip,
  ) {
      use core::hash::{BuildHasher, Hash, Hasher};
@@ -265,7 +265,7 @@ index 6fd16a86..34959be2 100644
          live.insert(retained);
          face_stats.faces += 1;
  
-+        // superfargoth patch (own, CW-4: lamp shadow cache): a cached lamp's mask decides; its
++        // openlands patch (own, CW-4: lamp shadow cache): a cached lamp's mask decides; its
 +        // faces are never hashed, budgeted or culled here.
 +        if let Some(draw) = cache.draws(
 +            light_entity,
@@ -284,14 +284,14 @@ index 6fd16a86..34959be2 100644
 +            continue;
 +        }
 +
-         // superfargoth patch (own: point shadow face culling): no camera sees a receiver
+         // openlands patch (own: point shadow face culling): no camera sees a receiver
          // of this face. Not drawn; its map and its keys in `rendered` stay as they are, so
          // it is compared against what it was last drawn from when it comes back.
 @@ -1912,6 +2007,8 @@ pub fn prepare_lights(
          ResMut<LightKeyCache>,
          ResMut<SpecializedShadowMaterialPipelineCache>,
      ),
-+    // superfargoth patch (own, CW-4: lamp shadow cache)
++    // openlands patch (own, CW-4: lamp shadow cache)
 +    mut cache: PointShadowCachePrepare,
  ) {
      let views_iter = views.iter();
@@ -301,7 +301,7 @@ index 6fd16a86..34959be2 100644
              format: CORE_3D_SHADOW_MAP_FORMAT,
              label: Some("point_light_shadow_map_texture"),
 -            usage: TextureUsages::RENDER_ATTACHMENT | TextureUsages::TEXTURE_BINDING,
-+            // superfargoth patch (own, CW-4: lamp shadow cache): `| copy usages` once a cached lamp exists
++            // openlands patch (own, CW-4: lamp shadow cache): `| copy usages` once a cached lamp exists
 +            usage: TextureUsages::RENDER_ATTACHMENT
 +                | TextureUsages::TEXTURE_BINDING
 +                | cache.live_texture_usage(),
@@ -309,7 +309,7 @@ index 6fd16a86..34959be2 100644
          },
      );
  
-+    // superfargoth patch (own, CW-4: lamp shadow cache)
++    // openlands patch (own, CW-4: lamp shadow cache)
 +    cache.begin_frame(
 +        &render_device,
 +        &point_light_depth_texture,
@@ -323,7 +323,7 @@ index 6fd16a86..34959be2 100644
              (point_light_frusta, _),
          ) = point_lights.get_mut(*light_entity).unwrap();
  
-+        // superfargoth patch (own, CW-4: lamp shadow cache): a cached lamp has views for its view
++        // openlands patch (own, CW-4: lamp shadow cache): a cached lamp has views for its view
 +        // faces only; a lamp no longer cached loses them before the stock path spawns six.
 +        if light.shadow_maps_enabled
 +            && cache.prepare_light(
@@ -357,7 +357,7 @@ index 6fd16a86..34959be2 100644
              live_shadow_mapping_lights.insert(retained_view_entity);
          }
      }
-+    // superfargoth patch (own, CW-4: lamp shadow cache)
++    // openlands patch (own, CW-4: lamp shadow cache)
 +    cache.end_frame();
  
      // spot lights
@@ -366,7 +366,7 @@ index 6fd16a86..34959be2 100644
                  continue;
              };
  
-+            // superfargoth patch (own, CW-4: lamp shadow cache): an `Option`; a face without a
++            // openlands patch (own, CW-4: lamp shadow cache): an `Option`; a face without a
 +            // list gets its pending queues and nothing queued, like a list without `Mesh3d`.
              let visible_entities = get_shadow_map_visible_entities(
                  &shadow_map_visible_entities_query,
@@ -376,7 +376,7 @@ index 6fd16a86..34959be2 100644
              // so no meshes will be queued
  
 -            let Some(visible_entities) = visible_entities.get::<Mesh3d>() else {
-+            // superfargoth patch (own, CW-4: lamp shadow cache): `and_then`
++            // openlands patch (own, CW-4: lamp shadow cache): `and_then`
 +            let Some(visible_entities) = visible_entities.and_then(|v| v.get::<Mesh3d>()) else {
                  continue;
              };
@@ -386,7 +386,7 @@ index 6fd16a86..34959be2 100644
          );
  
 -        let Some(visible_entities) = visible_entities.get::<Mesh3d>() else {
-+        // superfargoth patch (own, CW-4: lamp shadow cache): `and_then`
++        // openlands patch (own, CW-4: lamp shadow cache): `and_then`
 +        let Some(visible_entities) = visible_entities.and_then(|v| v.get::<Mesh3d>()) else {
              continue;
          };
@@ -396,7 +396,7 @@ index 6fd16a86..34959be2 100644
  /// Returns the [`RenderShadowMapVisibleEntities`] table corresponding to the
  /// given [`LightEntity`].
 +///
-+/// superfargoth patch (own, CW-4: lamp shadow cache): `Option` (was a panic for every light
++/// openlands patch (own, CW-4: lamp shadow cache): `Option` (was a panic for every light
 +/// type). A point light face without a list is skipped this frame with a warning (guard only:
 +/// `extract_lights` keeps the lists covering every face view, `point_shadow_lists_cover`).
  fn get_shadow_map_visible_entities<'w, 's: 'w>(
@@ -432,7 +432,7 @@ index 6fd16a86..34959be2 100644
                  subview_index: *face_index as u32,
              };
 -            &shadow_map_visible_entities_query
-+            // superfargoth patch (own, CW-4: lamp shadow cache): skip the face, warn once (was
++            // openlands patch (own, CW-4: lamp shadow cache): skip the face, warn once (was
 +            // `expect("Failed to get point light visible entit{ies, y for face}")`).
 +            let list = shadow_map_visible_entities_query
                  .get(*light_entity)
@@ -484,27 +484,27 @@ index ed20fee2..45423fa3 100644
 @@ -8,6 +8,7 @@ mod mesh_bindings;
  mod mesh_view_bindings;
  mod morph;
- mod point_face_cull; // superfargoth patch (own: point shadow face culling)
-+mod point_shadow_cache; // superfargoth patch (own, CW-4: lamp shadow cache)
+ mod point_face_cull; // openlands patch (own: point shadow face culling)
++mod point_shadow_cache; // openlands patch (own, CW-4: lamp shadow cache)
  pub(crate) mod skin;
  
  pub use fog::*;
 @@ -20,6 +21,7 @@ pub use mesh_bindings::MeshLayouts;
  pub use mesh_view_bindings::*;
  pub use morph::*;
- pub use point_face_cull::*; // superfargoth patch (own: point shadow face culling)
-+pub use point_shadow_cache::*; // superfargoth patch (own, CW-4: lamp shadow cache)
+ pub use point_face_cull::*; // openlands patch (own: point shadow face culling)
++pub use point_shadow_cache::*; // openlands patch (own, CW-4: lamp shadow cache)
  pub use skin::{
      extract_skins, prepare_skins, skins_use_uniform_buffers, SkinJointBlocks, SkinUniforms, MAX_JOINTS,
-     // superfargoth patch (own, CW-7: skip unchanged skins).
+     // openlands patch (own, CW-7: skip unchanged skins).
 diff --git a/bevy_pbr/src/render/point_shadow_cache.rs b/bevy_pbr/src/render/point_shadow_cache.rs
 new file mode 100644
 index 00000000..e4a09180
 --- /dev/null
 +++ b/bevy_pbr/src/render/point_shadow_cache.rs
 @@ -0,0 +1,815 @@
-+//! superfargoth patch (own, CW-4: lamp shadow cache), ROADMAP 1.25 CW-4 slice S2.
-+//! Spec: `superfargoth/docs/specs/lamp-shadow-cache.md` ("Design" 3, "S2 as built").
++//! openlands patch (own, CW-4: lamp shadow cache), ROADMAP 1.25 CW-4 slice S2.
++//! Spec: `openlands/docs/specs/lamp-shadow-cache.md` ("Design" 3, "S2 as built").
 +//!
 +//! The mechanism that lets a host keep a point light's static shadow depth across frames and
 +//! draw only what changed. It separates "this lamp samples a shadow cube" from "these cube
@@ -592,7 +592,7 @@ index 00000000..e4a09180
 +}
 +
 +/// Main-world component on a `PointLight` entity: the lamp's shadow cube is managed by a host
-+/// cache (S3: `sf_sky_bevy::lamp_cache`). Keep `PointLight::shadow_maps_enabled = false` on such
++/// cache (S3: `ol_sky_bevy::lamp_cache`). Keep `PointLight::shadow_maps_enabled = false` on such
 +/// a lamp; it is shaded as shadowed while the component is present. Masks are over cube faces,
 +/// bit `i` = face `i` in [`CUBE_MAP_FACES`] order (the shadow views' `subview_index`).
 +///

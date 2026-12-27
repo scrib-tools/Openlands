@@ -1,11 +1,11 @@
 //! Generated links over synthetic ledges (nav.md "Links").
 
 use glam::Vec3;
-use sf_nav::{
+use ol_nav::{
     BuildConfig, Goal, LinkRefusal as No, LinkReport, LinkRules, NavBackend, PathQuery, PathResult,
     PathStatus, TraverseEnvelope, TraverseKind as Kind,
 };
-use sf_world::Location;
+use ol_world::Location;
 
 use crate::RecastBackend;
 
@@ -173,14 +173,14 @@ fn only_a_query_that_opts_in_routes_over_a_link() {
 fn a_query_pays_for_links_by_kind_and_for_single_ones() {
     let b = load_row(&ledge(1.0), &linked(), 1);
     let (low, high) = (loc(1.0, 0.0, 4.0), loc(7.0, 1.0, 4.0));
-    let run = |costs: sf_nav::LinkCosts| {
+    let run = |costs: ol_nav::LinkCosts| {
         let mut f = filter().with_links();
         f.links = costs;
         let r = b.find_path_now(PathQuery::new(H, low.clone(), Goal::Point(high.clone()), f)).unwrap();
         let id = r.polys.iter().find_map(|&p| b.poly_link(p)).map(|l| l.id);
         (r.cost, id)
     };
-    let free = sf_nav::LinkCosts::default();
+    let free = ol_nav::LinkCosts::default();
     let (cost, first) = run(free.clone());
     let (dear, same) = run(free.clone().with_kind(Kind::Mantle, 7.0));
     assert!((dear - cost - 7.0).abs() < 1e-3 && same == first, "{cost} {dear}");
@@ -194,7 +194,7 @@ fn a_query_pays_for_links_by_kind_and_for_single_ones() {
 
 #[test]
 fn a_mover_crosses_only_what_its_limits_reach() {
-    use sf_nav::LinkLimits;
+    use ol_nav::LinkLimits;
     let all = LinkLimits { mantle_m: 9.0, drop_m: 9.0, jump_m: 9.0, vault: true };
     let crosses = |s: &Soup, kind: Kind, (from, to): (Location, Location), limits: LinkLimits| {
         let b = load_row(s, &only(kind), 1);
@@ -406,7 +406,7 @@ fn triangle_order_never_changes_the_links() {
     s.block(Vec3::new(1.0, 0.0, 5.0), Vec3::new(7.0, 1.0, 5.3));
     let one = s.input(0, 0);
     let b = backend();
-    let bake = |i: &sf_nav::TileInput| b.build_tile(i, &linked(), &table()).unwrap();
+    let bake = |i: &ol_nav::TileInput| b.build_tile(i, &linked(), &table()).unwrap();
     let blob = bake(&one);
     assert!(b.read_tile_blob(&blob).unwrap().links.len() > 8);
     let n = one.tris.len();

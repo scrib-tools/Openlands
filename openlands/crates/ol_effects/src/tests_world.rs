@@ -1,6 +1,6 @@
 //! States and reactions (magic.md "The world reacts") under made-up names.
 
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
 
 use crate::*;
 

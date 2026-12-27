@@ -1,5 +1,5 @@
 //! Deformer capture (surface-weather.md "S1 deformer capture"; slice S1a): the CPU twin of what
-//! the trail ring pass does with the capture (`sf_surface_bevy` `trail.wgsl`), and the capture's
+//! the trail ring pass does with the capture (`ol_surface_bevy` `trail.wgsl`), and the capture's
 //! placement, so the GPU math is tested exactly here.
 //!
 //! - **Capture** ([`Capture`]): an orthographic depth view looking *up* at the deformers' meshes
@@ -207,7 +207,7 @@ pub struct Capture {
     pub range_m: f32,
     pub ground: GroundGrid,
     /// The press height (m, GC-T2b; [`press_of`]): `surface.trail.press_height_m` while a reader
-    /// demands the press (`sf_surface_bevy::TrailDemand`), else 0 (the capture presses nothing).
+    /// demands the press (`ol_surface_bevy::TrailDemand`), else 0 (the capture presses nothing).
     pub press_m: f32,
     /// The press spread (m, GC-T3; [`Capture::spread_press_at`]): `surface.trail.press_spread_m`
     /// (0 = the press stays under the body).

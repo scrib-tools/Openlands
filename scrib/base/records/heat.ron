@@ -1,4 +1,4 @@
-// Hot air that bends the picture behind it (`sf.heat.source`, superfargoth/docs/specs/heat-haze.md): one record per kind of hot air. One
+// Hot air that bends the picture behind it (`sf.heat.source`, openlands/docs/specs/heat-haze.md): one record per kind of hot air. One
 // more kind is one more record. A dev build shows a saved file at once. Drawn while `heat.enabled` is on; every number is a Guess until the
 // owner looked (visual check HAZE-1).
 //

@@ -1,9 +1,9 @@
 //! DQ-39b unit tests (quick-replies.md "Tests"): rows, keys, bar fraction, confirmation then close.
 
-use sf_rpg::barks::BarkUrgency;
-use sf_rpg::replies::{REPLY_IGNORE, ReplyCommand, ReplyEnd, ReplyOffer, ReplyOption, ReplyResolved};
-use sf_rpg::rules::{DialogueTick, LineRef};
-use sf_rpg::{ActorKey, Deadline, PlayerId, RecordId};
+use ol_rpg::barks::BarkUrgency;
+use ol_rpg::replies::{REPLY_IGNORE, ReplyCommand, ReplyEnd, ReplyOffer, ReplyOption, ReplyResolved};
+use ol_rpg::rules::{DialogueTick, LineRef};
+use ol_rpg::{ActorKey, Deadline, PlayerId, RecordId};
 
 use crate::{REPLY_ACTIONS, ReplyPanel, ReplyPanelState};
 

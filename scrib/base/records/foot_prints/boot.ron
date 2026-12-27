@@ -1,4 +1,4 @@
-// The print of a boot or shoe: a heel, a sole, grooves across. A shape (`sf.surface.print`, superfargoth foot-shapes.md) is the right foot; the
+// The print of a boot or shoe: a heel, a sole, grooves across. A shape (`sf.surface.print`, openlands foot-shapes.md) is the right foot; the
 // left is its mirror picture. `half_m`: half length, half width (m) at body scale 1. Places and sizes of the parts are shares of these: along
 // (-1 heel, 1 toe), across (-1 inner, 1 outer side). `press` 1 goes to the ground, 0 only belongs to the outline; `relief_m` is the snow that
 // stays between. One more shape is one more file; a dev build takes a saved one at once. Who leaves which: `records/foot_rules.ron`.

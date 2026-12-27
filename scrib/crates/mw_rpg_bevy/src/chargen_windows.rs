@@ -1,9 +1,9 @@
-//! The creation screen's host, as windows one after another (`sf_ui_screens::chargen_windows`): the flow's `show: windows`
+//! The creation screen's host, as windows one after another (`ol_ui_screens::chargen_windows`): the flow's `show: windows`
 //! over the same picks as the tabs ([`crate::chargen_screen`]). The flow's file says the order, what each window asks and
 //! which of the player's game settings are its texts, those of the buttons and headings too ([`word`]; `base/records/chargen.ron`).
 //!
 //! Ported from `OpenMW` @ `00c983a732bc910914db6693f82f9d4a0664ba89` (GPL-3.0), `apps/openmw/mwgui/`: the order and what
-//! Back and OK do (`charactercreation.cpp`, in [`sf_rpg::chargen::walk`]), an empty name (`textinput.cpp` `onOkClicked`),
+//! Back and OK do (`charactercreation.cpp`, in [`ol_rpg::chargen::walk`]), an empty name (`textinput.cpp` `onOkClicked`),
 //! what a window says about a pick (`race.cpp` `updateSkills` and `updateSpellPowers`, `class.cpp` `PickClassDialog::updateStats`,
 //! `birth.cpp` `updateSpells`), the race window (`race.cpp`: the figure and where it is turned on opening, sex, face and hair by arrows,
 //! another race or sex takes the first face and hair, `recountParts`), the buttons `sNext`, `sOK`, `sBack`.
@@ -14,12 +14,12 @@
 
 use bevy_ecs::prelude::*;
 use bevy_log::{info, warn};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::chargen::{ChargenFlow, ChargenWalk, StepKind, StepSource, WalkStep, WindowLayout, WindowText};
-use sf_ui::Localizer;
-use sf_ui_bevy::{ScreenStackRes, UiLocalizer};
-use sf_ui_screens::chargen_screen::ChargenFacts;
-use sf_ui_screens::{ChargenFigure, ChargenLink, ChargenWindowPart, ChargenWindowsEvent, ChargenWindowsIntent, ChargenWindowsModel};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::chargen::{ChargenFlow, ChargenWalk, StepKind, StepSource, WalkStep, WindowLayout, WindowText};
+use ol_ui::Localizer;
+use ol_ui_bevy::{ScreenStackRes, UiLocalizer};
+use ol_ui_screens::chargen_screen::ChargenFacts;
+use ol_ui_screens::{ChargenFigure, ChargenLink, ChargenWindowPart, ChargenWindowsEvent, ChargenWindowsIntent, ChargenWindowsModel};
 use tes3::esp::{Birthsign, Class, Race, Spell, SpellType};
 
 use crate::chargen_screen::{
@@ -168,7 +168,7 @@ pub(crate) fn model(world: &mut World, stats: &MwStats, host: &ChargenHost, wind
     let steps: Vec<usize> = shown.steps.iter().filter_map(|s| host.flow.step(&s.id)).collect();
     let reviews = steps.iter().any(|i| host.flow.steps[*i].kind == StepKind::Review);
     let sheet = if reviews { preview_of(world, stats, host) } else { None };
-    let bodies = world.contains_resource::<sf_character_bevy::Characters>();
+    let bodies = world.contains_resource::<ol_character_bevy::Characters>();
     let l = world.get_resource::<UiLocalizer>().map(|l| &l.0);
     if let Some(model) = crate::chargen_ways::model(host, stats, l, window) {
         return model;
@@ -224,7 +224,7 @@ pub(crate) fn model(world: &mut World, stats: &MwStats, host: &ChargenHost, wind
 
 /// A review's lines: every window before it, with the pick of its first step.
 fn links(db: &RecordDb, l: Option<&Localizer>, host: &ChargenHost, window: usize) -> Vec<ChargenLink> {
-    let line = |w: &sf_rpg::chargen::ChargenWindow| {
+    let line = |w: &ol_rpg::chargen::ChargenWindow| {
         let step = w.steps.first().and_then(|s| host.flow.step(&s.id));
         let fallback = step.map(|i| tr(l, &host.flow.steps[i].title)).unwrap_or_default();
         ChargenLink { label: text(db, l, &w.title, &fallback), value: step.and_then(|i| host.picked_name(db, i)).unwrap_or_default() }

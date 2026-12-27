@@ -1365,7 +1365,7 @@ mod gltf {
     use std::f32::consts::FRAC_PI_2;
     use std::sync::{Arc, RwLock};
 
-    use sf_bake::{BakeError, Baker, Digest, Input, Inputs, ProductKey, Store};
+    use ol_bake::{BakeError, Baker, Digest, Input, Inputs, ProductKey, Store};
 
     use super::*;
     use crate::steps::{AnimBake, AnimImporters, AnimRules, ClipSpec};

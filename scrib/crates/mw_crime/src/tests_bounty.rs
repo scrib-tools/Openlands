@@ -2,8 +2,8 @@
 
 use std::collections::BTreeMap;
 
-use sf_crime::JurisdictionId;
-use sf_stats::{StatKey, StatKind};
+use ol_crime::JurisdictionId;
+use ol_stats::{StatKey, StatKind};
 
 use crate::{MirrorStep, MwBountyMirror, MwJurisdictionRows, bounty_stat_defs, bounty_stat_of, jurisdiction_id};
 

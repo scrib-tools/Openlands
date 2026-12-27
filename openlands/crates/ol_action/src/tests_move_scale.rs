@@ -3,7 +3,7 @@
 //! move without it keeps the normal gaits.
 
 use glam::{Vec2, Vec3};
-use sf_controller::Gait;
+use ol_controller::Gait;
 
 use super::*;
 
@@ -14,7 +14,7 @@ const RULES: &str = r#"[
 
 /// The intent on the tick after `class` started the move (the move still plays), with `stick`
 /// held from the press and `mode_class` (Sprint / Sneak) held throughout.
-fn intent_in(class: ActionClass, stick: Vec2, mode_class: Option<ActionClass>) -> (RuleKey, sf_controller::LocomotionIntent) {
+fn intent_in(class: ActionClass, stick: Vec2, mode_class: Option<ActionClass>) -> (RuleKey, ol_controller::LocomotionIntent) {
     let rules = RuleSetBuilder::new().add_ron(&Origin::Framework, &BASE_RULES).add_ron(&Origin::Mod("C".into()), RULES).build().unwrap();
     let slots = SlotTable::new().with("loco.move", SlotInfo::looping()).with("air.fall", SlotInfo::looping()).with("drink", SlotInfo::once(1.4));
     let params = CharacterParams::default();
@@ -74,7 +74,7 @@ fn a_zero_scale_roots_and_a_bad_scale_is_refused() {
 }
 
 /// Free locomotion's intent on the third tick, the stick forward, Sprint held or not, under `limit`.
-fn free_intent(limit: MoveLimit, sprint: bool) -> sf_controller::LocomotionIntent {
+fn free_intent(limit: MoveLimit, sprint: bool) -> ol_controller::LocomotionIntent {
     let rules = RuleSetBuilder::new().add_ron(&Origin::Framework, &BASE_RULES).build().unwrap();
     let slots = SlotTable::new().with("loco.move", SlotInfo::looping()).with("air.fall", SlotInfo::looping());
     let params = CharacterParams::default();

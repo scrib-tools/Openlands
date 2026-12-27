@@ -1,6 +1,6 @@
 //! Shapes bodies are made of. Cooked shapes are built once per model and
 //! shared by every placement through an `Arc` (one parry `TriMesh` per model,
-//! like `sf_controller::StaticShape`).
+//! like `ol_controller::StaticShape`).
 
 use std::sync::{Arc, Mutex};
 
@@ -9,7 +9,7 @@ use parry3d::utils::Array2;
 use rapier3d::geometry::SharedShape;
 use parry3d::query::{Ray, RayCast, RayCullingMode};
 use parry3d::shape::{TriMesh, TriMeshFlags};
-use sf_controller::{CollisionMesh, StaticShape, SurfaceId, TriangleSurfaces};
+use ol_controller::{CollisionMesh, StaticShape, SurfaceId, TriangleSurfaces};
 
 /// Static triangle meshes are one-sided (outward normals) with internal-edge
 /// fixes: an item that starts sunk into a shelf or table deeper than half its

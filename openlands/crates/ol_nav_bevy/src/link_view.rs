@@ -1,6 +1,6 @@
 //! `nav.draw links` (nav.md "Debug draw"): the links the generator made in the resident tiles, and
 //! where it looked and made none, with why. A tile keeps only its links, so the reasons come from
-//! running its generation again ([`sf_nav::NavBackend::link_report`]) over its geometry. Only a host
+//! running its generation again ([`ol_nav::NavBackend::link_report`]) over its geometry. Only a host
 //! that still has the geometry can: it gives [`NavLinkReports`], and a run without one says so.
 //!
 //! The switch is the console variable [`LINK_VIEW`]. Reports run on the async pool, a few at a time,
@@ -14,12 +14,12 @@ use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
 use bevy_log::{info, warn};
 use bevy_tasks::{AsyncComputeTaskPool, Task, futures::check_ready};
-use sf_console_bevy::ConsoleAppExt;
-use sf_console_bevy::sf_console::{VarSpec, Vars};
-use sf_coords::WorldPos;
-use sf_nav::{LinkRefusal, LinkReport, NavError, TileKey, TraverseKind};
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::{SetBy, TunableId, Tunables, TunablesAppExt};
+use ol_console_bevy::ConsoleAppExt;
+use ol_console_bevy::ol_console::{VarSpec, Vars};
+use ol_coords::WorldPos;
+use ol_nav::{LinkRefusal, LinkReport, NavError, TileKey, TraverseKind};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::{SetBy, TunableId, Tunables, TunablesAppExt};
 
 use crate::console::NO_GIZMOS;
 use crate::{NavDrawFrame, NavMeshes, NavSystems};

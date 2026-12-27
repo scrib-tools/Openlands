@@ -10,7 +10,7 @@
 //! prop rides the carrying hand's bone at the grip's offset ([`UseProp`]), turned about the wrist by the `keep`
 //! rules; a prop track (`slide`, `hinge`, `none`) moves the prop and every hand reaches its grip on it; the other
 //! hand's IK target and each hand's finger pose ([`UseHands`], which the host feeds to its graph). [`InterruptUse`]
-//! applies `on_interrupt`. Bevy-free maths: `sf_interaction::use_run`.
+//! applies `on_interrupt`. Bevy-free maths: `ol_interaction::use_run`.
 //!
 //! **Reach and place** (interaction-object-use.md "Reach and place"): the clip is never trusted to reach. Every
 //! hand's IK target is its grip on the prop, its weight rising to 1 over `interact.use.reach_s` by the hand's grasp
@@ -30,21 +30,21 @@ use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
 use bevy_time::Time;
 use glam::{Quat, Vec3};
-use sf_interaction::activity::ActivityData;
-use sf_interaction::life::LifeTable;
-use sf_interaction::data::{DataIssue, Vocabulary};
-use sf_interaction::data::PoseFamilies;
-use sf_interaction::held_page::{self, HeldPage};
-use sf_interaction::mannerism::MannerismTable;
-use sf_interaction::object_use::{
+use ol_interaction::activity::ActivityData;
+use ol_interaction::life::LifeTable;
+use ol_interaction::data::{DataIssue, Vocabulary};
+use ol_interaction::data::PoseFamilies;
+use ol_interaction::held_page::{self, HeldPage};
+use ol_interaction::mannerism::MannerismTable;
+use ol_interaction::object_use::{
     Bounds, CarryGates, GripHand, Hands, KeepRule, ObjectUse, ObjectUseTable, OnInterrupt, PropClass, PropMotion, Then, Toward, UseGrip,
 };
-use sf_interaction::use_run::{
+use ol_interaction::use_run::{
     ClipMark, MARK_ATTACH, MARK_RELEASE, UsePhase, UseRun, UseTimeline, compose, faced_grip, grasp_time, hand_on_grip, inverse,
     keep_correction, keep_subject, lerp_frame, prop_in_hand, reach_weight, track_offset, track_progress,
 };
-use sf_interaction::{Frame, TagId};
-use sf_records::{RecordDb, RecordId};
+use ol_interaction::{Frame, TagId};
+use ol_records::{RecordDb, RecordId};
 use smallvec::SmallVec;
 
 use crate::InteractionSettings;
@@ -406,9 +406,9 @@ pub const PUT_DOWN_USE: &str = "put_down";
 /// its stand pose and reach ("Reach and place"); a class without one, or a body with no clip for it, is carried at once.
 pub const PICK_UP_USE: &str = "pick_up";
 
-/// The marks of a use clip from its cooked events (`sf_anim::Clip::events`: points and windows) and its length.
+/// The marks of a use clip from its cooked events (`ol_anim::Clip::events`: points and windows) and its length.
 #[must_use]
-pub fn use_timeline(duration: f32, events: &[sf_anim::Event]) -> UseTimeline {
+pub fn use_timeline(duration: f32, events: &[ol_anim::Event]) -> UseTimeline {
     UseTimeline { duration, marks: events.iter().map(|e| ClipMark { name: e.name.clone(), time: e.time, end: e.end }).collect() }
 }
 
@@ -426,7 +426,7 @@ pub enum HandPoseMiss {
 /// The local rotation targets of hand pose `pose` on `side`'s hand ([`LEFT`] / [`RIGHT`]) of a `family`
 /// skeleton: per joint, `rest local × pose delta` (hand poses are joint rotations relative to the bind pose,
 /// authored for the right hand; the left takes the same deltas on the joints the family's `mirror` map names).
-/// The host blends them in by the grip's weight after the graph's pose (`sf_anim_bevy::PoseOverride`).
+/// The host blends them in by the grip's weight after the graph's pose (`ol_anim_bevy::PoseOverride`).
 ///
 /// # Errors
 /// The pose is unknown for the family, a clip, or names a joint the skeleton lacks.
@@ -435,7 +435,7 @@ pub fn hand_pose_rotations(
     family: &str,
     pose: &str,
     side: usize,
-    skeleton: &sf_anim::Skeleton,
+    skeleton: &ol_anim::Skeleton,
 ) -> Result<Vec<(u16, Quat)>, HandPoseMiss> {
     let src = table.pose(pose, family).ok_or(HandPoseMiss::UnknownPose)?;
     if src.joints.is_empty()

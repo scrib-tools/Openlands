@@ -3,8 +3,8 @@
 //! `OpenMW`'s `RefId` names. The format fixes the attribute and skill sets (ESM indices); the SKIL
 //! records supply each skill's governing attribute, specialization and use values.
 
-use sf_records::RecordDb;
-use sf_stats::{Rebase, Role, StatDef, StatIdx, StatKey, StatKind, StatTable, TableError};
+use ol_records::RecordDb;
+use ol_stats::{Rebase, Role, StatDef, StatIdx, StatKey, StatKind, StatTable, TableError};
 use tes3::esp::Skill;
 
 /// Attribute keys in ESM index order (`ESM::Attribute`).

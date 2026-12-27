@@ -1,9 +1,9 @@
-//! The first-person body file (`bevyrrowind/base/animation/first-person.ron`; superfargoth
+//! The first-person body file (`scrib/base/animation/first-person.ron`; openlands
 //! `docs/specs/first-person-eye.md`): the joint the eye rides and the parts of the drawn body it keeps clear of,
 //! and what the first-person arms play and when ([`ArmsMotion`]).
 
 use serde::Deserialize;
-use sf_anim::Clip;
+use ol_anim::Clip;
 
 use crate::names::Stance;
 

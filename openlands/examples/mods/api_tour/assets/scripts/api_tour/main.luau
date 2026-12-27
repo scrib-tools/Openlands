@@ -1,5 +1,5 @@
 --!strict
--- Script API v0.1 tour (superfargoth docs/specs/scripting.md "Curated API"): every @sf module once.
+-- Script API v0.1 tour (openlands docs/specs/scripting.md "Curated API"): every @sf module once.
 -- Activate something: it gets the "lamp" entity script, and a copy of it appears 1 m above it for
 -- three seconds.
 local core = require("@sf/core")

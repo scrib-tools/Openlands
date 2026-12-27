@@ -4,12 +4,12 @@
 use bevy_app::{App, FixedUpdate};
 use mw_rpg::NoSheets;
 use mw_rpg_bevy::dialogue::Talk;
-use sf_crime::{Cooling, Taken, VetoPolicy};
-use sf_records::RecordFormat;
-use sf_rpg::service::{ServiceEventKind, ServiceRequest, SessionId, Side, TradeRefusal};
-use sf_rpg::{Attrs, StackId};
-use sf_rpg_ui::DialogueView;
-use sf_tunables_bevy::{SetBy, SetTunable};
+use ol_crime::{Cooling, Taken, VetoPolicy};
+use ol_records::RecordFormat;
+use ol_rpg::service::{ServiceEventKind, ServiceRequest, SessionId, Side, TradeRefusal};
+use ol_rpg::{Attrs, StackId};
+use ol_rpg_ui::DialogueView;
+use ol_tunables_bevy::{SetBy, SetTunable};
 use tes3::esp::{MiscItem, MiscItemData, Npc, ServiceFlags};
 
 use super::*;
@@ -23,7 +23,7 @@ const VICTIM: ActorKey = ActorKey(900);
 fn records(rows: &str) -> Arc<RecordDb> {
     let mut db = RecordDb::default();
     mw_records::register_kinds(&mut db).expect("the TES3 kinds");
-    sf_crime::stolen::register_kinds(&mut db).expect("the fence kind");
+    ol_crime::stolen::register_kinds(&mut db).expect("the fence kind");
     let src = db.add_source("made up", &[]);
     for who in ["mara", "olek"] {
         let mut npc = Npc { id: who.into(), name: who.into(), class: "Ragman".into(), faction: "Night Market".into(), ..Npc::default() };
@@ -35,7 +35,7 @@ fn records(rows: &str) -> Arc<RecordDb> {
         let item = MiscItem { id: what.into(), data: MiscItemData { value, ..MiscItemData::default() }, ..MiscItem::default() };
         db.define(src, RecordId::new(what), item).expect("an item");
     }
-    let read = sf_records::apply_record_file(&mut db, src, &format!("[{rows}]"), RecordFormat::Ron).expect("the rows parse");
+    let read = ol_records::apply_record_file(&mut db, src, &format!("[{rows}]"), RecordFormat::Ron).expect("the rows parse");
     assert!(read.errors.is_empty(), "{:?}", read.errors);
     Arc::new(db)
 }
@@ -66,7 +66,7 @@ impl Shop {
         assert!(rpg.add_actor(MARA, &RecordId::new("mara"), "a cellar") && rpg.add_actor(OLEK, &RecordId::new("olek"), "a cellar"));
         for (i, n) in held.iter().enumerate() {
             // A mark of its own keeps each a stack.
-            let mark = Attrs::new().with("mark", sf_rpg::AttrValue::Int(i64::try_from(i).expect("few")));
+            let mark = Attrs::new().with("mark", ol_rpg::AttrValue::Int(i64::try_from(i).expect("few")));
             rpg.state.pc.loadout.add(RecordId::new("bell"), *n, mark).expect("bells");
         }
         app.insert_resource(rpg);
@@ -275,7 +275,7 @@ fn one_record_makes_a_fence_and_one_unmakes_it() {
     assert_eq!(shop.have(), (0, 1, 1, Some(1000)));
 }
 
-const REFUSED: &str = sf_crime::REFUSE_LABEL;
+const REFUSED: &str = ol_crime::REFUSE_LABEL;
 
 #[test]
 fn with_the_switch_off_everybody_refuses_at_the_plain_price() {
@@ -309,9 +309,9 @@ fn classic_sells_anywhere_at_the_plain_price_though_there_are_fences() {
 fn the_shipped_fences_wait_behind_the_switch() {
     let text = mw_base::GAME.text("records/fences.ron");
     let mut db = RecordDb::default();
-    sf_crime::stolen::register_kinds(&mut db).expect("the fence kind");
+    ol_crime::stolen::register_kinds(&mut db).expect("the fence kind");
     let src = db.add_source("mw", &[]);
-    let read = sf_records::apply_record_file(&mut db, src, &text, RecordFormat::Ron).expect("fences.ron parses");
+    let read = ol_records::apply_record_file(&mut db, src, &text, RecordFormat::Ron).expect("fences.ron parses");
     assert!(read.errors.is_empty(), "{:?}", read.errors);
     let mut app = tests::app(Arc::new(db));
     let fences = app.world().resource::<CrimeFences>().0.clone();

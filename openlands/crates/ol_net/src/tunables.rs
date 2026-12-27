@@ -1,6 +1,6 @@
 //! The numbers of `net.*`. Nobody has tuned them against a real line yet.
 
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
 
 macro_rules! float {
     ($name:literal = $value:literal, $min:literal..$max:literal, $unit:expr, $help:literal) => {

@@ -16,7 +16,7 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 use smallvec::SmallVec;
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 use crate::ids::{ActorKey, PlayerId, PlayerKey};
 use crate::rules::{
@@ -24,7 +24,7 @@ use crate::rules::{
     MemoryChanged, MemoryView, Query, QueryCtx, RuleDb, fnv1a64, splitmix64,
 };
 
-/// The record kind of [`CheckDef`] (RON through `sf_records` / `sf_mods`, mod-patchable by id).
+/// The record kind of [`CheckDef`] (RON through `ol_records` / `ol_mods`, mod-patchable by id).
 pub const CHECK_RECORD: &str = "sf.dialogue.check";
 
 /// Check memory stores numbers as `round(v * FIXED_SCALE)`.

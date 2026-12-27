@@ -1,8 +1,8 @@
-# Character stats: data-defined values, pools, modifiers, progression seams (`sf_stats`)
+# Character stats: data-defined values, pools, modifiers, progression seams (`ol_stats`)
 
-Status (2026-11-08): S0-S6 built (`sf_stats`, `mw_stats`, `sf_stats_bevy` + game glue, saves, combat vitals and HUD, dialogue filters; as-built detail: `stats-as-built.md`); S7 written 2026-11-08 on a machine that cannot compile, UNTESTED in game (owner test pass 2026-11-10) (adapter "MWScript"; framework: `StatOp::Leave`, `Sheet::last_inputs`). Game side:
-`../../../bevyrrowind/docs/specs/stats-adapter.md` (Morrowind's 8 attributes, 27 skills, GMSTs, OpenMW formulas).
-Unblocks ROADMAP 2.7 (every OpenMW content mechanic needs stats: `../../../bevyrrowind/docs/research/openmw-mechanics-2026-11-05.md`
+Status (2026-11-08): S0-S6 built (`ol_stats`, `mw_stats`, `ol_stats_bevy` + game glue, saves, combat vitals and HUD, dialogue filters; as-built detail: `stats-as-built.md`); S7 written 2026-11-08 on a machine that cannot compile, UNTESTED in game (owner test pass 2026-11-10) (adapter "MWScript"; framework: `StatOp::Leave`, `Sheet::last_inputs`). Game side:
+`../../../scrib/docs/specs/stats-adapter.md` (Morrowind's 8 attributes, 27 skills, GMSTs, OpenMW formulas).
+Unblocks ROADMAP 2.7 (every OpenMW content mechanic needs stats: `../../../scrib/docs/research/openmw-mechanics-2026-11-05.md`
 "Finding zero"). The spell/effect runtime is the **next** spec: this one defines only the seam it writes through
 ("The effect seam").
 
@@ -15,7 +15,7 @@ reputation, bounty, faction memberships, progression counters. Game-agnostic: th
 runtime, later character creation and the stats screen.
 
 Non-goals (first cuts): the effect engine (next spec), conditional/tagged modifiers, perks, chargen/level-up UI, stats
-screen (UI slices after S9), AI settings (`sf_ai`).
+screen (UI slices after S9), AI settings (`ol_ai`).
 
 ## Canonical technique
 
@@ -45,14 +45,14 @@ step), **rules models** (traits the content implements: derivation, regeneration
 
 ### Crates
 
-- **`sf_stats`** (Bevy-free; deps `sf_ids`, serde, smallvec, thiserror; in hakari `final-excludes`): `StatTable`,
+- **`ol_stats`** (Bevy-free; deps `ol_ids`, serde, smallvec, thiserror; in hakari `final-excludes`): `StatTable`,
   `Sheet`, `Modifier`, `StatOp`, `apply`, `StatEvent`, the model traits, a `TestModel` for tests. No Morrowind names.
-- **`sf_stats_bevy`** (thin): `Stats` component (owner, sheet, inputs), `StatTableRes`, `StatRules`, `StatSystems` sets
+- **`ol_stats_bevy`** (thin): `Stats` component (owner, sheet, inputs), `StatTableRes`, `StatRules`, `StatSystems` sets
   in `FixedUpdate`, `StatCommand` messages in, `StatMessage` (a `StatEvent`) out, `StatIndex` (owner to entity). Plugin
-  `SfStatsPlugin`. Stat definitions come from the adapter (record kind `stat` for mods: later).
+  `OlStatsPlugin`. Stat definitions come from the adapter (record kind `stat` for mods: later).
 - Game side: `mw_stats` (Bevy-free: table from records, GMST snapshot, init, the OpenMW models) and glue in
   `mw_rpg_bevy` / `mw_player_bevy` (stats-adapter.md "Crates").
-- `sf_combat` does **not** depend on `sf_stats` (combat.md "The rules seam": the framework's combat never reads stats);
+- `ol_combat` does **not** depend on `ol_stats` (combat.md "The rules seam": the framework's combat never reads stats);
   the game's glue maps vitals both ways ("Consumers").
 
 ## Data model
@@ -63,7 +63,7 @@ All types derive `Clone, Debug, PartialEq, Serialize, Deserialize` (sheet types 
 
 `StatDef { key: StatKey, kind: StatKind, group: TagId, public: bool, label: LocKey }`. `StatKey` is a case-folded
 string (`"strength"`, `"longblade"`, `"health"`), the **save and wire key**; at load the table assigns dense
-`StatIdx(u16)` for runtime arrays. Definitions arrive as `sf_records` records (kind `stat`, RON) so a mod can add a stat;
+`StatIdx(u16)` for runtime arrays. Definitions arrive as `ol_records` records (kind `stat`, RON) so a mod can add a stat;
 an adapter may synthesise them from its format (Morrowind: SKIL records). `group` is the content's grouping
 (attribute, skill, hidden counter) for UI and queries.
 
@@ -143,7 +143,7 @@ pub fn tick(table: &StatTable, rules: &Rules, sheet: &mut Sheet, ctx: &TickCtx, 
   derived caches, and appends events.
 - `ApplyCtx { owner: StatOwner, cause: Cause /* carries the tick */, inputs: &Inputs }`; `Inputs` are external
   numbers the content's models need (carried weight, is-player, in combat), supplied by the caller. No clock, no RNG
-  inside `sf_stats` (net rule 4); a model that needs randomness gets a seed in `Inputs` (hash of owner, tick).
+  inside `ol_stats` (net rule 4); a model that needs randomness gets a seed in `Inputs` (hash of owner, tick).
 - **An effect brings nobody back**: ops with cause `Effect` never raise a depleted `Health` role pool (a heal running on or
   landing on the dead, an absorb's caster side, a drain that ends, a fortified maximum); their other ops still run, so
   timers, ends and requests go on. A revival (load, script, rules, debug) has another cause. `OpenMW` keeps a separate
@@ -164,7 +164,7 @@ pub fn tick(table: &StatTable, rules: &Rules, sheet: &mut Sheet, ctx: &TickCtx, 
 mechanic reports use, a modern progression or a quest can listen), `SkillRaised { owner, skill, base, source }`,
 `LevelReady { owner }`, `LevelChanged { owner, level }`, `RankChanged { owner, group, old, new }`, `Expelled { owner, group }`.
 `Cause { kind: CauseKind /* Combat, Effect, Script, Dialogue, Rules, Regen, Rest, Load, Debug */, source: Option<SourceId>, tick }`.
-`StatOwner = Player(PlayerKey) | Actor(ActorKey)`; both keys move to `sf_ids` first (save.md "Co-op" already plans
+`StatOwner = Player(PlayerKey) | Actor(ActorKey)`; both keys move to `ol_ids` first (save.md "Co-op" already plans
 `PlayerKey`'s move; slice S0).
 
 ## The rules seam
@@ -234,7 +234,7 @@ What the effect runtime gets from stats, and nothing more:
 
 | Consumer | Reads | Writes |
 |---|---|---|
-| Combat vitals (`sf_combat::Vitals`) | game glue refreshes `Combatant` vitals from the roles before `CombatSystems::Stats` (health 1:1, stamina by a content scale) | after the combat step, each pool's per-tick difference goes back as `PoolAdjust`, `Cause::Combat` (exactly what combat applied, its clamping included) |
+| Combat vitals (`ol_combat::Vitals`) | game glue refreshes `Combatant` vitals from the roles before `CombatSystems::Stats` (health 1:1, stamina by a content scale) | after the combat step, each pool's per-tick difference goes back as `PoolAdjust`, `Cause::Combat` (exactly what combat applied, its clamping included) |
 | Combat regen | `CombatRules::regen` stays the stamina regen of `Combatant`s (it knows when regen is open); `DerivedModel::regen` skips the stamina role for them (`Inputs::combatant`) | via the vitals difference |
 | HUD bars | roles `Health`, `Mana`, `Stamina`: `current/max` of the local player's sheet | none |
 | Dialogue filters | values by key, groups (rank, expelled, reputation), counters (bounty, reputation, level) via the adapter's `MwView` | result scripts write through MWScript |
@@ -245,7 +245,7 @@ What the effect runtime gets from stats, and nothing more:
 
 ## Level-up offer
 
-As built (BG-340, owner 2026-12-20). The rule set (`LevelingModel`: `ready`, `offer`, `level_up`) says when a level is ready and what it offers; the framework offer rule (`sf_rpg::level_up`) says where the player takes it, one bool tunable per way in: `level.offer.menu` (pause-menu entry, default on), `level.offer.sleep`, `level.offer.wait` (after a rest, default off), `level.cue` (quiet HUD mark + one message, on). Any system opens it with `OfferTrigger::Asked`; one more kind of trigger is a Rust verb plus its row. Host: `mw_rpg_bevy::level_up` (ready polled from the sheet, so a loaded full tally is ready at once). Screen: generic `sf_ui_screens::level_up_screen` (rows app-worded, pick count, Confirm; a pick past the count replaces the last); the cue is `HudMarks`. Confirm sends the picks as `StatOp::LevelUp`; the rule set refuses bad picks. Classic Morrowind = sleep on, menu off. Owner check LV-1 (scene `level-sparring`, panel tab Level up).
+As built (BG-340, owner 2026-12-20). The rule set (`LevelingModel`: `ready`, `offer`, `level_up`) says when a level is ready and what it offers; the framework offer rule (`ol_rpg::level_up`) says where the player takes it, one bool tunable per way in: `level.offer.menu` (pause-menu entry, default on), `level.offer.sleep`, `level.offer.wait` (after a rest, default off), `level.cue` (quiet HUD mark + one message, on). Any system opens it with `OfferTrigger::Asked`; one more kind of trigger is a Rust verb plus its row. Host: `mw_rpg_bevy::level_up` (ready polled from the sheet, so a loaded full tally is ready at once). Screen: generic `ol_ui_screens::level_up_screen` (rows app-worded, pick count, Confirm; a pick past the count replaces the last); the cue is `HudMarks`. Confirm sends the picks as `StatOp::LevelUp`; the rule set refuses bad picks. Classic Morrowind = sleep on, menu off. Owner check LV-1 (scene `level-sparring`, panel tab Level up).
 
 ## Per-tick pipeline (fixed tick, 60 Hz)
 
@@ -302,11 +302,11 @@ One deliverable plus its test per slice; S1-S3 are Bevy-free and need no game ru
 
 | Slice | Deliverable | Test |
 |---|---|---|
-| **S0** ids [x] 2026-11-05 | `ActorKey`, `PlayerKey` move to `sf_ids` (re-exported by `sf_rpg`) | workspace builds; save goldens unchanged |
-| **S1** core [x] 2026-11-05 | `sf_stats`: table, sheet, modifiers, ops, `apply`/`tick`, events, model traits, `TestModel` | "Tests" list above (23 + measurement 0.040 ms) |
+| **S0** ids [x] 2026-11-05 | `ActorKey`, `PlayerKey` move to `ol_ids` (re-exported by `ol_rpg`) | workspace builds; save goldens unchanged |
+| **S1** core [x] 2026-11-05 | `ol_stats`: table, sheet, modifiers, ops, `apply`/`tick`, events, model traits, `TestModel` | "Tests" list above (23 + measurement 0.040 ms) |
 | **S2** Morrowind table + init [x] 2026-11-05 | `mw_stats`: defs from attributes + SKIL, roles, GMST snapshot, record / autocalc / chargen init; `MwDerived` maxima and derived stats (init needs them) | formula tests against OpenMW (14); real install (NPCs, creatures, chargen) |
 | **S3** Morrowind models [x] 2026-11-05 | `mw_stats`: `MwDerived` regen + rest, `OpenMwSkillUse`, `OpenMwLeveling`, faction rank requirements | exact formula tests with vanilla GMSTs (13) |
-| **S4** Bevy plugin [x] 2026-11-05 | `sf_stats_bevy` + game glue: `Stats` on the player, NPCs and creatures at spawn; fixed-tick sets; events; the save half of S8 (v3, blob) | headless app (3 + measurement 0.035 ms); game save round trip; old goldens load |
+| **S4** Bevy plugin [x] 2026-11-05 | `ol_stats_bevy` + game glue: `Stats` on the player, NPCs and creatures at spawn; fixed-tick sets; events; the save half of S8 (v3, blob) | headless app (3 + measurement 0.035 ms); game save round trip; old goldens load |
 | **S5** combat + HUD [x] 2026-11-05 | vitals refresh/difference wiring; `PlayerVitals` and `PlayerCombat` health/fatigue removed; HUD bars from roles | a hit on the dummy lowers its sheet's health; roll cost lowers the player's fatigue; HUD view-model reads the sheet. Visual check HD-2 "bars follow damage and regen" (awaiting owner) |
 | **S6** dialogue [x] 2026-11-06 | `MwView::function` and `player_rank` from the sheet; `PlayerStatsPlaceholder` removed | existing filter tests plus PC stat and rank filters (5); real-data dialogue tests on the new-game sheet |
 | **S7** MWScript | stats, faction and crime families `live` (functions.txt) with OpenMW semantics | interp tests per op (adapter "MWScript") |

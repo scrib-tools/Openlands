@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 use smallvec::SmallVec;
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 use super::facts::{FactKey, FactResolver, FactSpec, FactTable, KeyError, MemScopeKind, sym};
 use crate::recall::{FactRef, RecallVoice};
@@ -375,7 +375,7 @@ pub struct FollowUpDef {
 /// The record kind of a [`RuleDef`].
 pub const RULE_RECORD: &str = "sf.dialogue.rule";
 
-/// The `sf.dialogue.rule` record (RON through `sf_records` / `sf_mods`, mod-patchable by id):
+/// The `sf.dialogue.rule` record (RON through `ol_records` / `ol_mods`, mod-patchable by id):
 /// criteria in text form, times in seconds.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RuleDef {

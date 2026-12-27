@@ -1,5 +1,5 @@
-//! Morrowind equipment load (C27; `bevyrrowind/docs/specs/combat-adapter.md` "Roll by load (C27)"): the
-//! fighter's equip-load ratio for the framework's roll tiers (`sf_combat::load`).
+//! Morrowind equipment load (C27; `scrib/docs/specs/combat-adapter.md` "Roll by load (C27)"): the
+//! fighter's equip-load ratio for the framework's roll tiers (`ol_combat::load`).
 //!
 //! - **Ratio** = worn armour and shield weight / (carry capacity × [`EQUIP_SHARE`]). Capacity is
 //!   Morrowind's own (Strength × `fEncumbranceStrMult`, the sheet's `capacity` stat; `OpenMW`
@@ -9,8 +9,8 @@
 //!   `388d36c`: move speed and jump 0 when the normalized encumbrance is over 1; zero capacity with
 //!   any load is over, `getNormalizedEncumbrance`).
 
-use sf_action::MoveLimit;
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_action::MoveLimit;
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 /// Share of the carry capacity that is the equip-load capacity. At 0.85 and Strength 50 a full glass
 /// set rolls light, bonemold and steel medium, ebony heavy, daedric not at all (spec table).
@@ -129,8 +129,8 @@ impl LoadParams {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sf_action::LoadClass;
-    use sf_combat::LoadTiers;
+    use ol_action::LoadClass;
+    use ol_combat::LoadTiers;
 
     /// Full vanilla sets (helm, cuirass, two pauldrons, greaves, boots, two gauntlets or bracers;
     /// UESP "Morrowind:Base Armor"), worn weight.

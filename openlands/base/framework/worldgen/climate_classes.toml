@@ -1,4 +1,4 @@
-# Default climate class table for sf_worldgen::climate_classes (stage 6 (d)): a Whittaker-style rectilinear grid
+# Default climate class table for ol_worldgen::climate_classes (stage 6 (d)): a Whittaker-style rectilinear grid
 # of (temperature, precipitation) bands, one class name per cell. Games ship their own table in this format; a value
 # exactly on an edge belongs to the band above it.
 source = "Industry(Whittaker 1975 biome diagram, band edges read off the figure)"

@@ -1,15 +1,15 @@
 //! effects-adapter.md "Tests" for A1: MGEF flags, keys, resistances, the A1 archetypes and their
-//! stats, SPEL / ALCH mapping and cost, and the first ops through `sf_effects::apply` with
+//! stats, SPEL / ALCH mapping and cost, and the first ops through `ol_effects::apply` with
 //! `TestRules`. Exact assertions on synthetic records.
 
 // Exact float assertions are the point (CONTRIBUTING "Tests": logic and data are exact).
 #![allow(clippy::float_cmp)]
 
-use sf_effects::{
+use ol_effects::{
     ActiveSet, ArgKind, ArgRef, Archetype, EffectCtx, EffectIdAlloc, EffectKey, EffectOut, LayerRule, PoolMode, Range,
     RollSeed, SourceClass, StatTarget, Tag, TestRules, apply, tick,
 };
-use sf_stats::{ActorKey, Layer, ModOp, StatKey, StatOp, StatOwner, StatTable};
+use ol_stats::{ActorKey, Layer, ModOp, StatKey, StatOp, StatOwner, StatTable};
 use tes3::esp::{
     Alchemy, AttributeId2, Effect, EffectId, EffectId2, EffectRange, EffectSchool, MagicEffect, MagicEffectData,
     MagicEffectFlags, SkillId2, Spell, SpellData, SpellFlags, SpellType,
@@ -334,7 +334,7 @@ fn spell_maps_with_autocalc_cost() {
     );
     let (src, notes) = map_spell(&fx, &MwEffectGmst::vanilla(), &s);
     assert!(notes.is_empty());
-    assert_eq!(src.id, sf_records::RecordId::new("fire_and_might"));
+    assert_eq!(src.id, ol_records::RecordId::new("fire_and_might"));
     assert_eq!(src.class, SourceClass::Cast);
     assert_eq!((src.recharge, src.affliction), (None, None));
     assert_eq!(src.flags, SourceFlags { always_succeeds: false, auto_cost: true, starts_known: false });
@@ -423,7 +423,7 @@ fn potion_maps_to_self_without_area() {
 }
 
 /// Lands `ops` on [`TARGET`] at tick 0 and returns the output.
-fn land(fx: &MwEffects, stats: &StatTable, set: &mut ActiveSet, ids: &mut EffectIdAlloc, ops: &[sf_effects::EffectOp]) -> EffectOut {
+fn land(fx: &MwEffects, stats: &StatTable, set: &mut ActiveSet, ids: &mut EffectIdAlloc, ops: &[ol_effects::EffectOp]) -> EffectOut {
     let mut out = EffectOut::default();
     let mut ctx = EffectCtx { target: TARGET, tick: 0, dt: DT, ids };
     apply(fx.table(), stats, &TestRules::default(), set, ops, &mut ctx, &mut out);

@@ -1,7 +1,7 @@
 //! C2 (`shore-sim.md`): `fill_bed` evaluates the terrain's base height on the GPU into the solver's bed and the sand
 //! solver's scene map. On a synthetic level slope drawn through the terrain (`LevelTiles`-style provider over a
-//! `sf_level::Land`), the GPU bed equals the CPU `Land::ground` twin within 1 mm at 64 random cells; the sand scene
-//! heights match too and its signed shore distance matches the CPU chamfer (`sf_shore::sand::signed_shore_distance`).
+//! `ol_level::Land`), the GPU bed equals the CPU `Land::ground` twin within 1 mm at 64 random cells; the sand scene
+//! heights match too and its signed shore distance matches the CPU chamfer (`ol_shore::sand::signed_shore_distance`).
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -12,16 +12,16 @@ use bevy::render::pipelined_rendering::PipelinedRenderingPlugin;
 use bevy::render::settings::WgpuSettings;
 use bevy::render::{RenderApp, RenderPlugin};
 use bevy::window::ExitCondition;
-use sf_level::{Land, Level};
-use sf_shore::sand::{empty_body_map, sand_cells_for, signed_shore_distance};
-use sf_shore::{ShoreFrame, ShorePlacement, ShoreSetup, SolidMap};
-use sf_terrain_bevy::sf_terrain::{
+use ol_level::{Land, Level};
+use ol_shore::sand::{empty_body_map, sand_cells_for, signed_shore_distance};
+use ol_shore::{ShoreFrame, ShorePlacement, ShoreSetup, SolidMap};
+use ol_terrain_bevy::ol_terrain::{
     BlockBounds, EncodedHeights, HeightTile, LayerArrays, LayerCap, MacroProduct, TILE_SAMPLES, TerrainTiles, TileCoord, TileProduct, sample_meters,
 };
-use sf_terrain_bevy::{TerrainCamera, TerrainHeightWindows, TerrainPlugin, TerrainWorld};
-use sf_tunables::SetBy;
-use sf_tunables_bevy::Tunables;
-use sf_world::WorldspaceId;
+use ol_terrain_bevy::{TerrainCamera, TerrainHeightWindows, TerrainPlugin, TerrainWorld};
+use ol_tunables::SetBy;
+use ol_tunables_bevy::Tunables;
+use ol_world::WorldspaceId;
 
 use crate::render::{test_bed_pending, test_read_bed};
 use crate::{ShorePlugin, ShoreSquare};
@@ -109,7 +109,7 @@ fn setup() -> ShoreSetup {
     let cells = CELLS;
     let dx = DOMAIN / cells as f32;
     let n = cells as usize;
-    let clear: Vec<u16> = sf_shore::CLEAR.iter().map(|v| sf_shore::solids::f16_bits(*v)).collect();
+    let clear: Vec<u16> = ol_shore::CLEAR.iter().map(|v| ol_shore::solids::f16_bits(*v)).collect();
     let solids = SolidMap { cells, pixels: clear.iter().copied().cycle().take(n * n * 4).collect() };
     let sand_cells = sand_cells_for(cells);
     let sn = sand_cells as usize;
@@ -164,7 +164,7 @@ fn fill_bed_matches_the_lands_ground_and_the_signed_shore_distance() {
     .insert_resource(TerrainWorld::new(Arc::new(LandTiles { ws, land: land.clone() })));
     {
         let mut store = app.world_mut().resource_mut::<Tunables>();
-        let id = store.id_of(&sf_shore::tunables::WARMUP).expect("registered");
+        let id = store.id_of(&ol_shore::tunables::WARMUP).expect("registered");
         store.write(id, 0.0_f32, SetBy::User).expect("in range");
     }
     app.world_mut().spawn((TerrainCamera, Transform::from_xyz(0.0, 5.0, 0.0)));
@@ -212,7 +212,7 @@ fn fill_bed_matches_the_lands_ground_and_the_signed_shore_distance() {
     let known = |world: Vec2| land.ground(DVec2::new(f64::from(world.x), f64::from(world.y))).expect("inside the plain");
     for _ in 0..64 {
         let (i, j) = (rng.next() % CELLS, rng.next() % CELLS);
-        let (lx, lz) = sf_shore::solids::cell_position(i, j, DOMAIN / CELLS as f32, CELLS);
+        let (lx, lz) = ol_shore::solids::cell_position(i, j, DOMAIN / CELLS as f32, CELLS);
         let world = frame.to_world(Vec2::new(lx, lz));
         let want = known(world) as f32;
         let got = read.bed[(j * CELLS + i) as usize];
@@ -230,7 +230,7 @@ fn fill_bed_matches_the_lands_ground_and_the_signed_shore_distance() {
     }
     for j in 0..sand_cells {
         for i in 0..sand_cells {
-            let (lx, lz) = sf_shore::solids::cell_position(i, j, sdx, sand_cells);
+            let (lx, lz) = ol_shore::solids::cell_position(i, j, sdx, sand_cells);
             let world = frame.to_world(Vec2::new(lx, lz));
             heights[(j * sand_cells + i) as usize] = known(world) as f32;
         }
@@ -264,8 +264,8 @@ fn fill_bed_matches_the_lands_ground_and_the_signed_shore_distance() {
 #[test]
 #[allow(clippy::too_many_lines, clippy::cast_precision_loss, clippy::cast_possible_truncation)]
 fn a_far_square_steps_on_the_host_bed_and_shows_only_after_its_first_step() {
-    use sf_terrain_bevy::GroundWindow;
-    use sf_water_bevy::foam_swash::WaterFoamLook;
+    use ol_terrain_bevy::GroundWindow;
+    use ol_water_bevy::foam_swash::WaterFoamLook;
 
     let Some(adapter) = crate::gpu_tests::real_gpu("the far square test") else { return };
     let info = adapter.get_info();
@@ -289,7 +289,7 @@ fn a_far_square_steps_on_the_host_bed_and_shows_only_after_its_first_step() {
     .insert_resource(TerrainWorld::new(Arc::new(LandTiles { ws, land: land.clone() })));
     {
         let mut store = app.world_mut().resource_mut::<Tunables>();
-        let id = store.id_of(&sf_shore::tunables::WARMUP).expect("registered");
+        let id = store.id_of(&ol_shore::tunables::WARMUP).expect("registered");
         store.write(id, 0.0_f32, SetBy::User).expect("in range");
     }
     let eye = app.world_mut().spawn((TerrainCamera, Transform::from_xyz(5000.0, 5.0, 0.0))).id();
@@ -301,7 +301,7 @@ fn a_far_square_steps_on_the_host_bed_and_shows_only_after_its_first_step() {
     let n = CELLS as usize;
     for j in 0..n {
         for i in 0..n {
-            let (lx, lz) = sf_shore::solids::cell_position(i as u32, j as u32, host.dx, CELLS);
+            let (lx, lz) = ol_shore::solids::cell_position(i as u32, j as u32, host.dx, CELLS);
             let w = host.frame.to_world(Vec2::new(lx, lz));
             host.bed[j * n + i] = land.ground(DVec2::new(f64::from(w.x), f64::from(w.y))).expect("inside the plain") as f32;
         }
@@ -386,7 +386,7 @@ fn a_far_square_steps_on_the_host_bed_and_shows_only_after_its_first_step() {
     let mut rng = Rng(0x0f00_d5ea);
     for _ in 0..32 {
         let (i, j) = (rng.next() % CELLS, rng.next() % CELLS);
-        let (lx, lz) = sf_shore::solids::cell_position(i, j, DOMAIN / CELLS as f32, CELLS);
+        let (lx, lz) = ol_shore::solids::cell_position(i, j, DOMAIN / CELLS as f32, CELLS);
         let world = frame.to_world(Vec2::new(lx, lz));
         let want = land.ground(DVec2::new(f64::from(world.x), f64::from(world.y))).expect("inside the plain") as f32;
         let got = read.bed[(j * CELLS + i) as usize];

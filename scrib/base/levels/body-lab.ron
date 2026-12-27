@@ -1,4 +1,4 @@
-// The player's body over its feet (docs/specs/test-levels.md "Body lab", visual-checks anim.md ANIM-23; superfargoth
+// The player's body over its feet (docs/specs/test-levels.md "Body lab", visual-checks anim.md ANIM-23; openlands
 // locomotion.md "Hips, lean and spring"): a flat floor to start, stop and turn on, a 20 degree ramp, comfortable stairs, and a
 // stair tower with platforms 1, 2 and 4 m up, open to the sides, to jump from. Meters, y up, x east, z south; `at` = footprint
 // center at the bottom; ramps and stairs climb north (-z). The scene names no camera, so it starts as the player, third person.

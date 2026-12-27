@@ -3,7 +3,7 @@
 // Exact float assertions are the point (CONTRIBUTING "Tests": logic and data are exact).
 #![allow(clippy::float_cmp)]
 
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 use super::{Grammar, SpellDraft};
 use crate::tests_words::{CONTENT, built, source};

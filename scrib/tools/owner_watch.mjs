@@ -4,10 +4,10 @@
 // the kit, game events (hits, pushes, Delirium, combat, AI, animation...), warnings and errors; drops the noise (audio
 // one-shots, pipeline compiles, texture rebinds, tunables catalog warnings, joint dumps, kit sliders that didn't move).
 //
-//   node bevyrrowind/tools/owner_watch.mjs                 # timeline of the latest launch so far, then exit
-//   node bevyrrowind/tools/owner_watch.mjs --follow        # stream it until the owner closes the game, then exit
-//   node bevyrrowind/tools/owner_watch.mjs --grep "delirium|hit push"   # narrow further (regex, case-insensitive)
-//   node bevyrrowind/tools/owner_watch.mjs <path/to/last.log | owner dir>
+//   node scrib/tools/owner_watch.mjs                 # timeline of the latest launch so far, then exit
+//   node scrib/tools/owner_watch.mjs --follow        # stream it until the owner closes the game, then exit
+//   node scrib/tools/owner_watch.mjs --grep "delirium|hit push"   # narrow further (regex, case-insensitive)
+//   node scrib/tools/owner_watch.mjs <path/to/last.log | owner dir>
 //
 // The session talking to the owner starts `--follow` in the background right after the launch: its end is the signal
 // that the window closed, and its output is the run's timeline. The full timeline is also written next to the log
@@ -47,8 +47,8 @@ const dir = dirname(log);
 
 // Modules whose INFO lines are noise for a check. Their WARN/ERROR lines still show.
 const NOISE = [
-    /^sf_audio_bevy/, /pipeline_watch$/, /^bevy_pbr::precache/, /^sf_texture_bevy/, /^sf_world_bevy::(catalog_warm|mesh_slabs|compile_pool)/,
-    /^sf_diag_bevy::textures/, /^delirium::nmrs/, /^bevy_winit/, /^bevy_render::renderer/, /^wgpu/, /^naga/,
+    /^ol_audio_bevy/, /pipeline_watch$/, /^bevy_pbr::precache/, /^ol_texture_bevy/, /^ol_world_bevy::(catalog_warm|mesh_slabs|compile_pool)/,
+    /^ol_diag_bevy::textures/, /^delirium::nmrs/, /^bevy_winit/, /^bevy_render::renderer/, /^wgpu/, /^naga/,
 ];
 // Periodic gauges (printed every few seconds whatever happens): kept out of the timeline, their last value is
 // printed at the end. Key = the line's words before its first number.
@@ -133,7 +133,7 @@ function gameRunning() {
     // The owner's exe lives in its own %TEMP% folder: match on the path, so an agent's headless `bake` doesn't count.
     try {
         const out = execFileSync("powershell", ["-NoProfile", "-Command",
-            "Get-CimInstance Win32_Process -Filter \"Name='bevyrrowind.exe'\" | ForEach-Object { $_.ExecutablePath }"], { encoding: "utf8" });
+            "Get-CimInstance Win32_Process -Filter \"Name='scrib.exe'\" | ForEach-Object { $_.ExecutablePath }"], { encoding: "utf8" });
         const want = dir.replace(/\//g, "\\").toLowerCase();
         return out.split(/\r?\n/).some((p) => p.trim() && p.toLowerCase().startsWith(want));
     } catch {

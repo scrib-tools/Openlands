@@ -11,7 +11,7 @@ import bevy_pbr::render::mesh_view_types::{DirectionalLight, DIRECTIONAL_LIGHT_F
 struct SunShadowMaps {
     // The terrain's shadow-height map: (min x, min z, 1 / extent, base y); z 0: none.
     far_map: vec4<f32>,
-    // The far shadow's rule (`sf_atmos_bevy::FarShadowShape`, the `sky.far_shadow.*` tunables):
+    // The far shadow's rule (`ol_atmos_bevy::FarShadowShape`, the `sky.far_shadow.*` tunables):
     // penumbra per meter of occluder distance, its floor (m), bias (m), bias per meter of view
     // distance.
     far_vis: vec4<f32>,
@@ -48,7 +48,7 @@ fn csm_visibility(light: DirectionalLight, shadow_maps: texture_depth_2d_array, 
     return 1.0;
 }
 
-// The terrain's shadow-height map (sf_lod_bevy `map_visibility`'s rule: a penumbra widening with
+// The terrain's shadow-height map (ol_lod_bevy `map_visibility`'s rule: a penumbra widening with
 // occluder distance, a bias growing with view distance, a fade toward the map's border). The
 // values are the `sky.far_shadow.*` tunables, shared with the aerial view LUT's height shadow
 // (vendored bevy_pbr patch "own, AS").

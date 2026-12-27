@@ -8,15 +8,15 @@
 
 use bevy::MinimalPlugins;
 use glam::Vec3;
-use sf_ai::{ConcernObject, PerceptTarget};
-use sf_console_bevy::ConsolePlugin;
-use sf_ids::{ActorKey, PlayerKey};
-use sf_interaction::{
+use ol_ai::{ConcernObject, PerceptTarget};
+use ol_console_bevy::ConsolePlugin;
+use ol_ids::{ActorKey, PlayerKey};
+use ol_interaction::{
     CHANGE_DESTROYED, CHANGE_LANDED, CHANGE_OPENED, CHANGE_RELIT, CHANGE_SNUFFED, ChangeDetail, ChangeOwner, TagId, UserKey,
     WorldChange,
 };
-use sf_tunables_bevy::{SetBy, SetTunable};
-use sf_world::PlacementId;
+use ol_tunables_bevy::{SetBy, SetTunable};
+use ol_world::PlacementId;
 
 use super::*;
 use crate::sight_tests::{PLAYER, Walls, app, observer, step, target};
@@ -37,7 +37,7 @@ fn scene() -> App {
 
 fn change(kind: TagId, object: u128, culprit: Option<UserKey>, owner: Option<ChangeOwner>) -> WorldChange {
     WorldChange {
-        tick: sf_interaction::Tick(0),
+        tick: ol_interaction::Tick(0),
         kind,
         object: PlacementId(object),
         at: PLAYER_AT + Vec3::X,
@@ -150,7 +150,7 @@ fn the_tunables_reach_the_board_through_the_store() {
     app.init_resource::<Walls>();
     app.add_plugins((AiSightPlugin::<Walls>::default(), AiConcernPlugin::<Walls>::default()));
     app.update();
-    assert_eq!(app.world().resource::<AiConcernBoard>().board.config(), sf_ai::ConcernConfig::default());
+    assert_eq!(app.world().resource::<AiConcernBoard>().board.config(), ol_ai::ConcernConfig::default());
     for (name, value) in [("ai.concern.cap_per_cell", "2"), ("ai.concern.cell_shift", "0"), ("ai.concern.known_cap", "4")] {
         app.world_mut().write_message(SetTunable::new(name, value, SetBy::Console));
     }
@@ -158,7 +158,7 @@ fn the_tunables_reach_the_board_through_the_store() {
     let cfg = app.world().resource::<AiConcernBoard>().board.config();
     assert_eq!((cfg.cap_per_cell, cfg.cell_shift, cfg.known_cap), (2, 0, 4));
     // AI20b: the notice rate limit and investigation length.
-    assert_eq!(app.world().resource::<AiNoticeConfig>().0, sf_ai::NoticeConfig::default());
+    assert_eq!(app.world().resource::<AiNoticeConfig>().0, ol_ai::NoticeConfig::default());
     for (name, value) in [("ai.notice.repeat_s", "12.5"), ("ai.notice.investigate_min", "3")] {
         app.world_mut().write_message(SetTunable::new(name, value, SetBy::Console));
     }
@@ -169,14 +169,14 @@ fn the_tunables_reach_the_board_through_the_store() {
 
 #[test]
 fn the_loader_reads_the_rules_beside_the_feeds_and_a_mod_row_wins() {
-    use sf_ai::{ConcernRelation, Rung};
-    use sf_records::{RecordDb, RecordFormat, apply_record_file};
+    use ol_ai::{ConcernRelation, Rung};
+    use ol_records::{RecordDb, RecordFormat, apply_record_file};
     let mut app = scene();
-    assert_eq!(app.world().resource::<AiConcernRules>().0, sf_ai::ConcernRules::defaults(), "the plugin's defaults");
+    assert_eq!(app.world().resource::<AiConcernRules>().0, ol_ai::ConcernRules::defaults(), "the plugin's defaults");
     let mut db = RecordDb::new();
-    sf_ai::register_concern_kinds(&mut db).unwrap();
-    let base = db.add_source("sf_ai", &[]);
-    assert!(sf_ai::apply_default_concerns(&mut db, base).unwrap().errors.is_empty());
+    ol_ai::register_concern_kinds(&mut db).unwrap();
+    let base = db.add_source("ol_ai", &[]);
+    assert!(ol_ai::apply_default_concerns(&mut db, base).unwrap().errors.is_empty());
     let m = db.add_source("a mod", &[]);
     let text = r#"[
         define(kind: "sf.ai.concern_rule", id: "harm.stranger.unknown", value: (rung: Flee)),
@@ -207,12 +207,12 @@ fn kind_of(app: &App, object: u128) -> Option<(String, f32, f32, u32)> {
 }
 
 /// `AI28a`: the world-change kinds of the shipped table, one concern per trigger with its exact kind, severity and
-/// ttl (`superfargoth/base/framework/records/sf_ai_concerns.ron`): a snuffed lamp is `darkened`, a fire `fire` (one per room), an opened or
+/// ttl (`openlands/base/framework/records/ol_ai_concerns.ron`): a snuffed lamp is `darkened`, a fire `fire` (one per room), an opened or
 /// unlocked owned door `trespass` (a faction's door too; its owner opening it raises none), a bashed object
 /// `nuisance`.
 #[test]
 fn world_change_kinds_raise_their_concern_with_the_shipped_severity() {
-    use sf_interaction::{CHANGE_BASHED, CHANGE_IGNITED, CHANGE_UNLOCKED};
+    use ol_interaction::{CHANGE_BASHED, CHANGE_IGNITED, CHANGE_UNLOCKED};
     let mut app = scene();
     let faction = Some(ChangeOwner::Group(TagId::of("a guild")));
     let own = Some(ChangeOwner::Actor(OWNER));

@@ -177,7 +177,7 @@ fn occlusion_centre_snaps_to_its_texels() {
     }
 }
 
-/// SW-6 (twin of `sf_surface_bevy`'s shelter test): an occlusion redraw makes its casters visible
+/// SW-6 (twin of `ol_surface_bevy`'s shelter test): an occlusion redraw makes its casters visible
 /// (Bevy extracts only meshes some view sees: a roof behind the camera dropped out of the map),
 /// only on redraw frames, and only a caster's finest LOD level casts (SW-5d).
 #[test]
@@ -218,7 +218,7 @@ fn occlusion_redraw_makes_its_casters_visible() {
         let mesh = bevy_pbr::gpu_instance_batch::GpuBatchedMesh3d { mesh: Handle::default(), max_capacity: 1, ranges: Vec::new() };
         (mesh, GlobalTransform::from_translation(Vec3::X * 900.0), InheritedVisibility::VISIBLE, ViewVisibility::HIDDEN)
     };
-    let scene = app.world_mut().spawn((batch(), sf_sky_bevy::sun_view::IndexedCasterBatch)).id();
+    let scene = app.world_mut().spawn((batch(), ol_sky_bevy::sun_view::IndexedCasterBatch)).id();
     app.world_mut().spawn(batch());
     let visible = |app: &App, e| app.world().get::<ViewVisibility>(e).unwrap().get();
     app.update();
@@ -241,7 +241,7 @@ fn occlusion_redraw_makes_its_casters_visible() {
     assert_eq!(app.world().resource::<PrecipOcclusionStats>().redraws, 1);
     // A cell that commits into the batch redraws the map, once, if it is near it.
     for (at, redraws) in [(Vec3::X * 5000.0, 1), (eye, 2)] {
-        app.world_mut().write_message(sf_sky_bevy::sun_view::StaticCastersChanged { min: at - 4.0, max: at + 4.0 });
+        app.world_mut().write_message(ol_sky_bevy::sun_view::StaticCastersChanged { min: at - 4.0, max: at + 4.0 });
         for _ in 0..200 {
             app.update();
         }
@@ -336,7 +336,7 @@ fn shader_kills_drops_below_the_floor() {
 /// WT-4a (`water-translucents.md`): the streaks bind the view medium at the material's binding 7
 /// (`PrecipMaterial::fog_medium`, `textureLoad`: not filterable) and fog through `view_fog` at
 /// their world position (the water's fog while the view is in it, else the froxel fog). The shared
-/// include itself links and validates in `sf_lod_bevy` and `sf_surface_bevy`'s shader tests.
+/// include itself links and validates in `ol_lod_bevy` and `ol_surface_bevy`'s shader tests.
 #[test]
 fn shader_fogs_through_the_view_medium() {
     let wesl = include_str!("shaders/precip.wesl");
@@ -355,7 +355,7 @@ fn an_empty_redraw_is_asked_for_again() {
     use bevy_camera::{Camera, Camera3d};
     use bevy_light::DirectionalLight;
     use bevy_transform::components::GlobalTransform;
-    use sf_sky_bevy::sun_view::{Capture, SunViewReport};
+    use ol_sky_bevy::sun_view::{Capture, SunViewReport};
     let mut app = App::new();
     app.insert_resource(Assets::<bevy_image::Image>::default());
     let rain = PrecipSlot { intensity: 0.5, wind_follow: 0.0, ..PrecipSlot::default() };
@@ -387,7 +387,7 @@ fn switched_off_nothing_of_it_runs() {
     use bevy_camera::Camera;
     use bevy_light::DirectionalLight;
     use bevy_transform::components::GlobalTransform;
-    use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+    use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
     #[derive(Resource, Default)]
     struct Asked(u32);
@@ -410,7 +410,7 @@ fn switched_off_nothing_of_it_runs() {
         .init_resource::<Time>()
         .init_resource::<PrecipStats>()
         .init_resource::<Asked>()
-        .insert_resource(sf_sky_bevy::sun_view::SunViewReport::<occlusion::Frame>::new(false))
+        .insert_resource(ol_sky_bevy::sun_view::SunViewReport::<occlusion::Frame>::new(false))
         .insert_resource(TranslucentFog { volume: Handle::default(), params: Vec4::ZERO })
         .insert_resource(PrecipOcclusion { image: Handle::default(), clip_from_world: bevy_math::Mat4::IDENTITY, params: Vec4::ZERO });
     add_switch(&mut app);

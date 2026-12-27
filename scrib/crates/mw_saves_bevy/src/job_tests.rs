@@ -7,7 +7,7 @@ mod questions;
 
 use game::{Content, Game, If, Records};
 use mw_rpg_bevy::inventory::GOLD;
-use sf_ui_bevy::ReaderAction;
+use ol_ui_bevy::ReaderAction;
 
 const FERRYMAN: &str = "zq_ferryman";
 const NOTE: &str = "zq_note";

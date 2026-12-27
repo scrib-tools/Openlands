@@ -2,13 +2,13 @@
 
 Open visual checks: physics, ragdolls, carry/drag (PH-*). Index and how-to: [`../visual-checks.md`](../visual-checks.md).
 
-## Physics (superfargoth `physics.md`, bevyrrowind `physics-adapter.md`; `.sessions/physics-p2.md`)
+## Physics (openlands `physics.md`, scrib `physics-adapter.md`; `.sessions/physics-p2.md`)
 
 PH-3 is specified in `docs/specs/physics-adapter.md` and lands with task P10; PH-2 (first half, P7) and PH-4 (carry) are below.
 
 
 ### PH-7: Item body shapes (`body.cook`)
-- Kind: game location. Run: `.\bevyrrowind scene ph-tradehouse-items` (Arrille's Tradehouse with `--physics-debug`;
+- Kind: game location. Run: `.\scrib scene ph-tradehouse-items` (Arrille's Tradehouse with `--physics-debug`;
   `G` toggles). Placed items (MISC, WEAP, ARMO, CLOT, BOOK, ...) draw orange: their `body.cook` shape (a box, capsule,
   cylinder or sphere when one fits within 15 % of the hull, else one hull of at most 32 vertices, or up to 8 hulls for
   concave closed models). Statics stay cyan. Since P4 items are sleeping dynamic bodies (held ones `Fixed`).
@@ -18,7 +18,7 @@ PH-3 is specified in `docs/specs/physics-adapter.md` and lands with task P10; PH
   Bookshelves and cabinets that hold items draw their render mesh in cyan (`support.cook`), not a box.
 - Status: partial, owner 2026-10-19 (round 11): shapes very good almost everywhere; some items have none (the ceiling candle holder, a small box on Arrille's desk: lights/containers not cooked?). Phase 3.
   clutter in front, Arrille behind his counter at the right; sanity screenshot `shots/physics/ph7_tradehouse_a.png`
-  shows orange shapes on the book, staff and shelf items, lined up. `SF_ITEMS_CELL="<cell>"` (+ `SF_ITEMS_NEAR="x,y,z"`
+  shows orange shapes on the book, staff and shelf items, lined up. `OL_ITEMS_CELL="<cell>"` (+ `OL_ITEMS_NEAR="x,y,z"`
   for the statics around a point) on `cargo run --release -p mw_bake --example body_report` lists a cell's items with
   their `items.check` result.
 - Source: physics-p3, physics-p4b.
@@ -29,7 +29,7 @@ Since 2026-11-05 human walkers go to Delirium instead (PH-15); this check covers
 Status: **partial, owner 2026-10-19 (round 10): walkers fall and stand back up, but the fall animation is terrible (basically none). Phase 3.** Earlier: agent-run 2026-10-18 (p9fin): impacts ≥ 15 N·s (`KNOCKDOWN_IMPULSE`) knock a walker
 down; the get-up root comes from the `Knockout@tail` clip's first frame (`clip_root_body`; the `LYING_REST_GET_UP`
 scaffold only for skeletons without that clip, which logs a line).
-Agent run (release, no keyboard): `$env:BEVYRROWIND_AUTO="ball_at_nearest@3,shot:shots/p9/knock.png@4.3,shot:shots/p9/getup.png@8,exit@10"; .\bevyrrowind scene wk-balmora`.
+Agent run (release, no keyboard): `$env:SCRIB_AUTO="ball_at_nearest@3,shot:shots/p9/knock.png@4.3,shot:shots/p9/getup.png@8,exit@10"; .\scrib scene wk-balmora`.
 Log: `ragdoll: knocked down ... (25–36 N·s)` for the 12 m/s ball, `got up (heading ...)` 2.2–2.5 s later, no
 scaffold line. Sanity shots `shots/p9/knock.png` (lying on the street, ball beside), `shots/p9/getup.png` (standing,
 feet under it). A second knockdown right after a get-up logged a 5.6 cm joint stretch peak (open, P8b).
@@ -46,40 +46,40 @@ fly, but the first 2 m/s ball knocked its walker down at **72 N·s** ~1.9 s afte
 walking into the ball on the street), and neither soft ball logged a `hit react`. Bug, back to physics (P9).
 
 Fix 2026-10-18 (p9soft): impacts are now the incoming body's momentum at first contact (`PhysicsEvent::Hit`,
-`sf_physics::impact_impulse`: `m · min(v_by·n, closing speed)` from rapier's pre-solve `CollisionEvent::Started`),
+`ol_physics::impact_impulse`: `m · min(v_by·n, closing speed)` from rapier's pre-solve `CollisionEvent::Started`),
 not the solver's contact force (a walker pressing a resting 3 kg ball into a wall measured 423 N·s that way; now no
 hit). Second cause, found by test: the character push zone (wider than the capsule) batted incoming soft balls away
 before they touched (no hit at all) and braked balls from behind; pushes now skip trailing-side and incoming
-(> 0.25 m/s) bodies. `impact_threshold` 5 → 1 N·s. Tests: sf_physics `character_tests` (soft hit 6.0 N·s, chasing
+(> 0.25 m/s) bodies. `impact_threshold` 5 → 1 N·s. Tests: ol_physics `character_tests` (soft hit 6.0 N·s, chasing
 ball = closing speed, approaching walker, walking into a resting ball = no hit). Agent re-run (release, the
 orchestrator's `ball_at_nearest:2@4,...,ball_at_nearest@16` run): `hit react: 3915v0 (6.4 N·s, strength 0.43)`
 (second soft ball), `knocked down 3915v0 (35 N·s)` (12 m/s), `got up`; no knockdown from a ball on the street.
 Open: the first soft throw at a newly framed walker fell short of the chest (sanity shot: ball in the air at knee
-height in front, no contact; an aim issue in the `BEVYRROWIND_AUTO` throw, not detection; it hit in the previous
+height in front, no contact; an aim issue in the `SCRIB_AUTO` throw, not detection; it hit in the previous
 run, 2.6 N·s); the knocked-down ragdoll tumbling into a neighbour gave it ~10 small `hit react`s (1–5 N·s) in
 1.5 s (real contacts; no per-character cooldown yet); hit strength tuning not done (owner: don't polish).
 Awaiting owner.
 
 Status: deferred 2026-10-19 (phase0): characters/animation/physics rework in Phase 3; recheck there.
 strength 0.40)`, sanity shot `shots/p9/hit.png` at the hit; the flinch itself needs eyes on the live run; tails not run).
-- Kind: game location. Run (release): `$env:BEVYRROWIND_AUTO="ball_at_nearest:2@3,shot:shots/p9/hit.png@3.88,ball_at_nearest:2@6,exit@9"; .\bevyrrowind scene wk-balmora`
+- Kind: game location. Run (release): `$env:SCRIB_AUTO="ball_at_nearest:2@3,shot:shots/p9/hit.png@3.88,ball_at_nearest:2@6,exit@9"; .\scrib scene wk-balmora`
   (a new target is framed first and the ball leaves 0.5 s later; a 3 kg ball at 2 m/s released 0.6 m from the
   chest, about 6 N·s, under the 15 N·s knockdown; lobbed from 4 m any ball lands at ≥ 6 m/s, 18 N·s, a knockdown;
   the `V` key always throws at 12 m/s, a knockdown). Hits under 1 N·s (`CharacterPhysics::impact_threshold`) don't
-  reach the graph at all. Tails: `.\bevyrrowind view "Seyda Neen"` near the guars
+  reach the graph at all. Tails: `.\scrib view "Seyda Neen"` near the guars
   south of the lighthouse road, or `character --walk` on an Argonian/Khajiit.
 - What to look for: the hit walker's torso and head flinch away from the ball (peak ~0.09 s after the hit, back on
   the animation within ~0.5 s; no pop, no lasting offset, feet stay planted); log `hit react: ... strength`. A guar's
   or beast race's tail trails a little when it starts, stops or turns and settles without jitter or drift; at
-  `BEVYRROWIND_FPS_CAP=30` and uncapped it looks the same.
+  `SCRIB_FPS_CAP=30` and uncapped it looks the same.
 - Known: hit strength is impulse / 15 N·s (`HIT_REACT_IMPULSE` 1 N·s minimum); no additive directional hit clips yet.
 
 ### PH-4: Carry, drag and throw (dev camera; corpse drag waits for P7)
-- Kind: game location. Run: `.\bevyrrowind scene ph-tradehouse-items` (Arrille's Tradehouse; or any `view`). The
-  free camera is the holder (no player yet), Strength 50 (`--env BEVYRROWIND_STRENGTH=30` / `=100` to compare). Keys:
+- Kind: game location. Run: `.\scrib scene ph-tradehouse-items` (Arrille's Tradehouse; or any `view`). The
+  free camera is the holder (no player yet), Strength 50 (`--env SCRIB_STRENGTH=30` / `=100` to compare). Keys:
   **hold the left mouse button** on an item under the screen center (within 2.5 m) to grab it, release to drop; while
   holding, **`V`** throws it (instead of a ball), **`[` / `]`** turn it 15°. Frame rate:
-  `--env BEVYRROWIND_FPS_CAP=30` (or 60, 144; for 144 add `--env BEVYRROWIND_PRESENT=mailbox`). The log prints
+  `--env SCRIB_FPS_CAP=30` (or 60, 144; for 144 add `--env SCRIB_PRESENT=mailbox`). The log prints
   `carry: Grabbed { mode, mass }`, `TooHeavy`, `Thrown { speed }`, `Broke`.
 - Look for: a bottle, bowl or book lifts into view and stays put relative to the view while you fly and turn, at 30,
   60 and 144 fps (no vibration or shimmer; it may lag a little on fast turns and settle); it pushes other clutter
@@ -88,7 +88,7 @@ strength 0.40)`, sanity shot `shots/p9/hit.png` at the hit; the flinch itself ne
   toward you, the camera slows (`1 − m / (2·drag mass)`); a dragged object is released by `V`, not thrown. Over
   120 kg (S 50; 88 kg at S 30) the log says `TooHeavy` and nothing moves. At S 30 a 12 kg item drags where S 50
   carries it. Pulling a held item through a wall for 0.3 s drops it (`Broke`). Dead bodies by a limb: P7.
-- Automated (sf_physics `carry_tests`): view-space spread of a carried item while walking a 1.4 m circle at 1 rad/s:
+- Automated (ol_physics `carry_tests`): view-space spread of a carried item while walking a 1.4 m circle at 1 rad/s:
   0.008 / 0.010 / 0.044 mm at 30 / 60 / 144 fps (gate 1 mm); a 0.3 kg throw leaves at 15.00 m/s (cap, within 1 %);
   a 6 m/s throw from 1.5 m lands 3.320 m out (ballistic 3.333); carry / drag / too heavy at the S 30 and S 100
   limits; a 40 kg crate dragged 2.3 m in 3 s; an 11 kg item on a 40 N grip breaks away; the holder's capsule never
@@ -126,7 +126,7 @@ strength 0.40)`, sanity shot `shots/p9/hit.png` at the hit; the flinch itself ne
 
 
 ### PH-16: A killed human NPC falls and stays dead under Delirium (owner 2026-10-30: replaces clip + limp ragdoll)
-- Kind: level, default build (`delirium` on). `cargo build -p bevyrrowind --features dev`, then
+- Kind: level, default build (`delirium` on). `cargo build -p scrib --features dev`, then
   `powershell -File tools/run_dev.ps1 scene level-anim-idles` (or `level-anim-drop`). Aim at an NPC, open the console
   (`` ` ``) and type `kill` (crosshair NPC, else the nearest within 30 deg). Also `kill` one lying after a `V` ball.
 - Look for: a human (Fargoth, Llathyno) drops on the spot (`catchFall`, then limp), no death clip, never gets up, then
@@ -162,17 +162,17 @@ strength 0.40)`, sanity shot `shots/p9/hit.png` at the hit; the flinch itself ne
   you never pushed or sunk into the floor (if you sink: first or third person, view or body)?
 - Status: awaiting owner (physics-pass, 2026-11-29).
 
-### PH-STUMBLE: pushed people catch themselves (`owner_launch.sh scene level-stumble-lab`; superfargoth/docs/specs/stumble.md)
+### PH-STUMBLE: pushed people catch themselves (`owner_launch.sh scene level-stumble-lab`; openlands/docs/specs/stumble.md)
 - Kind: test scene `level-stumble-lab`, noon. The switch "People catch themselves with steps" is on; it is on the panel (Insert).
 - Look for: left to right 15, 50, 80, 125, 200 N s: gives way, steps, more steps, stumbles, falls and gets up. Off: as before.
-- Reachable: `sf_physics_bevy` `stumble::tests`; `mw_walkers_bevy` `physics_tests` for the game's side.
+- Reachable: `ol_physics_bevy` `stumble::tests`; `mw_walkers_bevy` `physics_tests` for the game's side.
 
-### PH-BRUSH: people brush past each other (`owner_launch.sh scene level-brush-lab`; superfargoth/docs/specs/brush.md)
+### PH-BRUSH: people brush past each other (`owner_launch.sh scene level-brush-lab`; openlands/docs/specs/brush.md)
 - Kind: test scene `level-brush-lab`, noon. The switches "People give way when touched" and "People catch themselves with steps" are on; both on the panel (Insert).
 - Look for: left to right a walk, a run, a sprint into somebody who stands: shoulder and a step, a stumble, a fall. Right: two pass. Behind: one through a crowd.
-- Reachable: `sf_physics_bevy` `brush::tests` (touch, step, fall, the player's side); the level's walks have not been run in the game.
+- Reachable: `ol_physics_bevy` `brush::tests` (touch, step, fall, the player's side); the level's walks have not been run in the game.
 
-### PH-DOWN: how long people stay down (`owner_launch.sh scene level-knockdown-lab`; superfargoth/docs/specs/knockdown.md)
+### PH-DOWN: how long people stay down (`owner_launch.sh scene level-knockdown-lab`; openlands/docs/specs/knockdown.md)
 - Kind: test scene `level-knockdown-lab`, noon. The switch "People get up at once, from the side they lie on" is on; it is on the panel (Insert).
 - Look for: front row, blows from four sides: up from the side they lie on. Middle row, 180 to 540 N s from left to right: down longer. Back: two animals.
-- Reachable: `sf_ragdoll` `rise::`, `sf_anim_graph` `exits::`, `sf_physics_bevy` `ragdoll::tests::a_harder_blow_keeps_it_down_longer`.
+- Reachable: `ol_ragdoll` `rise::`, `ol_anim_graph` `exits::`, `ol_physics_bevy` `ragdoll::tests::a_harder_blow_keeps_it_down_longer`.

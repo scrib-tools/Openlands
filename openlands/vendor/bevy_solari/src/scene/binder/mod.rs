@@ -61,7 +61,7 @@ impl RaytracingSceneBindings {
         self.lights.note_translations_consumed();
     }
 
-    // superfargoth patch: read-only scene counts and the lit bind group.
+    // openlands patch: read-only scene counts and the lit bind group.
     /// Instances in the TLAS (a `RaytracingMesh3d` whose mesh got a BLAS).
     pub fn instance_count(&self) -> u32 {
         self.instances.live_count

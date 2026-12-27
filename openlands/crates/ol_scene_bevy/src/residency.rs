@@ -11,7 +11,7 @@
 //! it, and a cell whose chain failed answers `None`: either way their models
 //! are gathered and they spawn as entities like any uncovered placement. This
 //! is asset-gated stage completion (UE World Partition, Bethesda cell attach),
-//! the shape the near precombine already uses in `sf_world_bevy`.
+//! the shape the near precombine already uses in `ol_world_bevy`.
 //!
 //! ## The three-deep gate (B3 brief §1.2), as [`LoadPhase`]
 //!
@@ -46,17 +46,17 @@ use bevy_mesh::Mesh;
 use bevy_pbr::gpu_instance_batch::{GpuBatchedMesh3d, GpuBatchedMeshRange};
 use bevy_pbr::{MeshFlags, MeshMaterial3d, StandardMaterial};
 use bevy_render::sync_world::MainEntity;
-use sf_coords::WorldPos;
-use sf_diag_bevy::DiagCounters;
-use sf_diag_bevy::sf_diag::{Counters, unit};
-use sf_model_bevy::{CookedModelAsset, baked_path};
-use sf_scene::{
+use ol_coords::WorldPos;
+use ol_diag_bevy::DiagCounters;
+use ol_diag_bevy::ol_diag::{Counters, unit};
+use ol_model_bevy::{CookedModelAsset, baked_path};
+use ol_scene::{
     BatchId, BatchKey, CELLS_EXT, CELLS_STEP, CellPlan, ChainEntry, ChainKey, ChainSlot, NO_SLOT, SceneError, SceneSpace, SlotRange,
     SlotWrite, SpaceConfig, SpaceId, cell_subject,
 };
-use sf_world::{PlacementId, WorldspaceId};
-use sf_world_bevy::matclass::FoldRules;
-use sf_world_bevy::{CellScene, ModelMaterials, SceneCellCx, Streaming, WorldOrigin, WorldOverlay, WorldspaceRegistry};
+use ol_world::{PlacementId, WorldspaceId};
+use ol_world_bevy::matclass::FoldRules;
+use ol_world_bevy::{CellScene, ModelMaterials, SceneCellCx, Streaming, WorldOrigin, WorldOverlay, WorldspaceRegistry};
 
 use crate::chains::{
     ChainAssets, ChainMaterials, MaterialMaker, ProductState, chain_assets, load_product, product_state,
@@ -78,7 +78,7 @@ pub const SLAB_WAIT_FRAMES: u64 = 120;
 pub struct SceneFrame(pub u64);
 
 /// Main-thread milliseconds a frame may spend stepping cell loads ([`poll_cell_loads`]; tunable
-/// `stream.scene.load_ms`, [`sf_world::STREAM_SCENE_LOAD_MS`], the host binds it). At least one
+/// `stream.scene.load_ms`, [`ol_world::STREAM_SCENE_LOAD_MS`], the host binds it). At least one
 /// cell steps every frame; in burst mode the budget is scaled by the scheduler's burst factor.
 #[derive(Resource, Clone, Copy, Debug, PartialEq)]
 pub struct SceneLoadBudget {
@@ -87,7 +87,7 @@ pub struct SceneLoadBudget {
 
 impl Default for SceneLoadBudget {
     fn default() -> Self {
-        Self { ms: sf_world::STREAM_SCENE_LOAD_MS.default_value() }
+        Self { ms: ol_world::STREAM_SCENE_LOAD_MS.default_value() }
     }
 }
 
@@ -112,9 +112,9 @@ pub struct SpaceState {
     /// Next to `tables`, each resident cell's covered placements, global → the
     /// table's cell-local id (`plan.covered` through `SceneCellCx::indexed`): how
     /// [`PromotePlacement`] reaches `SceneSpace::promote`. Dropped with the table.
-    pub covered: HashMap<IVec3, HashMap<PlacementId, sf_scene::PlacementId>>,
+    pub covered: HashMap<IVec3, HashMap<PlacementId, ol_scene::PlacementId>>,
     /// The floating-origin cell every slot of this space is placed relative to
-    /// (render space: `GlobalTransform` is relative to `sf_world_bevy::WorldOrigin`'s cell
+    /// (render space: `GlobalTransform` is relative to `ol_world_bevy::WorldOrigin`'s cell
     /// while this worldspace is the active one). **Invariant:** every slot write of the space
     /// (commit, promotion, origin-shift rewrite) goes through [`queue_slot_writes`] in this
     /// frame, never in `WorldOrigin` directly, so the space's slots never mix two frames, even
@@ -408,7 +408,7 @@ fn ensure_batches(
                 MeshMaterial3d::<StandardMaterial>(Handle::default()),
                 SceneBatch { space: config.space, batch },
                 // Its instances are listed in `BatchedStaticCasters` (`shadows.rs`, shadow fix F4).
-                sf_world_bevy::IndexedCasterBatch,
+                ol_world_bevy::IndexedCasterBatch,
                 layers.clone(),
             ))
             .id();
@@ -435,7 +435,7 @@ fn ensure_batches(
 fn map_ranges(
     state: &SpaceState,
     batch: BatchId,
-    blend: Option<&sf_world_bevy::TerrainBlend>,
+    blend: Option<&ol_world_bevy::TerrainBlend>,
 ) -> Option<(Vec<GpuBatchedMeshRange>, Option<Handle<StandardMaterial>>)> {
     let specs = state.space.batch_ranges(batch);
     let own = match specs.first() {
@@ -473,7 +473,7 @@ fn rebuild_ranges(world: &mut World, state: &mut SpaceState, batches: impl IntoI
     for batch in batches {
         let Some(Some(slot)) = state.batches.get(batch as usize).copied() else { continue };
         let (ranges, own) = map_ranges(state, batch, world.get_resource()).unwrap_or_else(|| {
-            log::error!("sf_scene_bevy: batch {batch} names a chain level that is not resident; it draws nothing");
+            log::error!("ol_scene_bevy: batch {batch} names a chain level that is not resident; it draws nothing");
             (Vec::new(), None)
         });
         // An empty list keeps the last material, as it keeps the last mesh.
@@ -497,7 +497,7 @@ fn rebuild_ranges(world: &mut World, state: &mut SpaceState, batches: impl IntoI
     }
 }
 
-/// `Update`, on a change of [`sf_world_bevy::TerrainBlend`]: rebuilds every batch's ranges, whose flags it decides.
+/// `Update`, on a change of [`ol_world_bevy::TerrainBlend`]: rebuilds every batch's ranges, whose flags it decides.
 pub fn apply_terrain_blend(world: &mut World) {
     world.resource_scope(|world, mut spaces: Mut<SceneSpaces>| {
         for state in spaces.0.values_mut() {
@@ -664,7 +664,7 @@ fn step(
                         return;
                     }
                     log::warn!(
-                        "sf_scene_bevy: cell {cell} of {worldspace}: the render world has not allocated every chain mesh and prepared every chain material after {SLAB_WAIT_FRAMES} frames; planning without them (their chains batch alone)"
+                        "ol_scene_bevy: cell {cell} of {worldspace}: the render world has not allocated every chain mesh and prepared every chain material after {SLAB_WAIT_FRAMES} frames; planning without them (their chains batch alone)"
                     );
                 }
                 slabs.dirty = true;
@@ -698,12 +698,12 @@ fn table_step(cx: &Cx<'_>, worldspace: &WorldspaceId, cell: IVec3, table: &Handl
         // §4.4 rows 1-2: no product (not baked, a mod added the cell), or a table the loader
         // rejected. Both end at the entity path; only the corrupt one is worth an error.
         LoadState::Failed(e) if is_not_found(&e) => {
-            log::debug!("sf_scene_bevy: cell {cell} of {worldspace} has no scene table; its statics spawn as entities");
+            log::debug!("ol_scene_bevy: cell {cell} of {worldspace} has no scene table; its statics spawn as entities");
             count(cx.counters, "scene/cells/missing", 1.0);
             return Some(LoadPhase::Fallback);
         }
         LoadState::Failed(e) => {
-            log::error!("sf_scene_bevy: the scene table of cell {cell} of {worldspace} failed to load: {e}");
+            log::error!("ol_scene_bevy: the scene table of cell {cell} of {worldspace} failed to load: {e}");
             count(cx.counters, "scene/cells/failed", 1.0);
             return Some(LoadPhase::Fallback);
         }
@@ -715,7 +715,7 @@ fn table_step(cx: &Cx<'_>, worldspace: &WorldspaceId, cell: IVec3, table: &Handl
         (0..n).map(|i| ChainEntry::from_table(&view, i)).collect::<Option<Vec<_>>>()
     });
     let Some(entries) = entries else {
-        log::error!("sf_scene_bevy: the scene table of cell {cell} of {worldspace} loaded but cannot be read");
+        log::error!("ol_scene_bevy: the scene table of cell {cell} of {worldspace} loaded but cannot be read");
         count(cx.counters, "scene/cells/failed", 1.0);
         return Some(LoadPhase::Fallback);
     };
@@ -738,7 +738,7 @@ fn chains_step(
 ) -> Option<LoadPhase> {
     let chain_failed = |entry: &ChainEntry, why: &str| {
         log::error!(
-            "sf_scene_bevy: chain {:#018x} ({}) of cell {cell} of {worldspace}: {why}; the whole cell spawns as entities",
+            "ol_scene_bevy: chain {:#018x} ({}) of cell {cell} of {worldspace}: {why}; the whole cell spawns as entities",
             entry.key,
             entry.source.subject()
         );
@@ -780,7 +780,7 @@ fn plan(
     slabs: &ChainSlabTable,
 ) -> LoadPhase {
     let Some(view) = cx.tables.get(table).and_then(|a| a.view().ok()) else {
-        log::error!("sf_scene_bevy: the scene table of cell {cell} of {worldspace} went away before planning");
+        log::error!("ol_scene_bevy: the scene table of cell {cell} of {worldspace} went away before planning");
         count(cx.counters, "scene/cells/failed", 1.0);
         return LoadPhase::Fallback;
     };
@@ -794,7 +794,7 @@ fn plan(
             }
             if !plan.overflowed.is_empty() {
                 let left = plan.batch_slots.iter().filter(|&&s| s == NO_SLOT).count();
-                log::debug!("sf_scene_bevy: cell {cell} of {worldspace}: {left} instances overflowed their batch; their placements spawn as entities");
+                log::debug!("ol_scene_bevy: cell {cell} of {worldspace}: {left} instances overflowed their batch; their placements spawn as entities");
                 #[allow(clippy::cast_precision_loss)] // a count, far below 2^52
                 count(cx.counters, "scene/slots/overflow", left as f64);
                 count(cx.counters, "scene/overflow/cells", 1.0);
@@ -802,7 +802,7 @@ fn plan(
             LoadPhase::Planned { plan: Box::new(plan) }
         }
         Err(e) => {
-            log::error!("sf_scene_bevy: cell {cell} of {worldspace} cannot stream in: {e}; its statics spawn as entities");
+            log::error!("ol_scene_bevy: cell {cell} of {worldspace} cannot stream in: {e}; its statics spawn as entities");
             let name = if matches!(e, SceneError::Chain(_)) { "scene/chains/failed" } else { "scene/cells/failed" };
             count(cx.counters, name, 1.0);
             LoadPhase::Fallback
@@ -813,7 +813,7 @@ fn plan(
 /// A committed cell's `plan_writes` resolved for the render world (B4a): each
 /// batch's entity, and the instance's table row placed in render space, in the
 /// space's own frame ([`SpaceState::frame`]: the floating origin's cell it was
-/// last drawn from, `sf_world_bevy::WorldOrigin`; `GlobalTransform` is relative
+/// last drawn from, `ol_world_bevy::WorldOrigin`; `GlobalTransform` is relative
 /// to it). The only way a table row is written: commit, promotion and the origin
 /// shift's rewrite (`shift` module, after moving the frame) all go through here;
 /// stream-out's inactive writes need no row ([`queue_release_writes`]).
@@ -826,15 +826,15 @@ pub(crate) fn queue_slot_writes(
 ) -> Vec<BatchSlotWrite> {
     let view = state.tables.get(&cell).and_then(|t| tables.get(t)).and_then(|a| a.view().ok());
     let Some(view) = view else {
-        log::error!("sf_scene_bevy: cell {cell}'s table went away before its batch slots were written");
+        log::error!("ol_scene_bevy: cell {cell}'s table went away before its batch slots were written");
         return Vec::new();
     };
-    let offset = sf_scene::cell_offset(view.origin_cell(), WorldPos::new(state.frame, Vec3::ZERO));
+    let offset = ol_scene::cell_offset(view.origin_cell(), WorldPos::new(state.frame, Vec3::ZERO));
     let mut out = Vec::with_capacity(plan_writes.len());
     for w in plan_writes {
         let entity = state.batches.get(w.batch as usize).copied().flatten().map(|b| b.entity);
         let (Some(entity), Some(row)) = (entity, view.instance(w.index as usize)) else {
-            log::error!("sf_scene_bevy: cell {cell}: slot write {w:?} has no batch entity or table row; not written");
+            log::error!("ol_scene_bevy: cell {cell}: slot write {w:?} has no batch entity or table row; not written");
             continue;
         };
         out.push(BatchSlotWrite {
@@ -859,7 +859,7 @@ pub(crate) fn queue_release_writes(state: &SpaceState, cell: IVec3, freed: &[(Ba
     let mut out = Vec::with_capacity(freed.iter().map(|(_, r)| r.len as usize).sum());
     for &(batch, range) in freed {
         let Some(entity) = state.batches.get(batch as usize).copied().flatten().map(|b| b.entity) else {
-            log::error!("sf_scene_bevy: cell {cell}: freed block {range:?} of batch {batch} has no batch entity; not cleared");
+            log::error!("ol_scene_bevy: cell {cell}: freed block {range:?} of batch {batch} has no batch entity; not cleared");
             continue;
         };
         let entity = MainEntity::from(entity);
@@ -876,7 +876,7 @@ pub(crate) fn queue_release_writes(state: &SpaceState, cell: IVec3, freed: &[(Ba
 pub struct PromotePlacement {
     pub worldspace: WorldspaceId,
     pub cell: IVec3,
-    /// The global id (`sf_world::PlacementId`), not the table's cell-local one.
+    /// The global id (`ol_world::PlacementId`), not the table's cell-local one.
     pub placement: PlacementId,
 }
 
@@ -893,12 +893,12 @@ pub fn apply_promotions(
 ) {
     for m in promotions.read() {
         let Some(state) = spaces.0.get_mut(&m.worldspace) else {
-            log::debug!("sf_scene_bevy: promotion of {:?} in {}: no scene there", m.placement, m.worldspace);
+            log::debug!("ol_scene_bevy: promotion of {:?} in {}: no scene there", m.placement, m.worldspace);
             continue;
         };
         let Some(&local) = state.covered.get(&m.cell).and_then(|c| c.get(&m.placement)) else {
             log::debug!(
-                "sf_scene_bevy: promotion of {:?} in cell {} of {}: the cell is not resident or does not draw it",
+                "ol_scene_bevy: promotion of {:?} in cell {} of {}: the cell is not resident or does not draw it",
                 m.placement,
                 m.cell,
                 m.worldspace
@@ -906,13 +906,13 @@ pub fn apply_promotions(
             continue;
         };
         let Some(view) = state.tables.get(&m.cell).and_then(|t| tables.get(t)).and_then(|a| a.view().ok()) else {
-            log::error!("sf_scene_bevy: cell {}'s table went away while it was resident; promotion dropped", m.cell);
+            log::error!("ol_scene_bevy: cell {}'s table went away while it was resident; promotion dropped", m.cell);
             continue;
         };
         let writes = match state.space.promote(m.cell, local, &view) {
             Ok(writes) => writes,
             Err(e) => {
-                log::debug!("sf_scene_bevy: promotion of {:?} in cell {}: {e}", m.placement, m.cell);
+                log::debug!("ol_scene_bevy: promotion of {:?} in cell {}: {e}", m.placement, m.cell);
                 continue;
             }
         };
@@ -925,7 +925,7 @@ pub fn apply_promotions(
 /// Whether the world overlay removed `id`, hides it or placed it anywhere (a mod or a save moved it):
 /// the scene does not draw such a placement and streaming handles it like any other (a moved one
 /// spawns from the overlay-applied list, a removed or hidden one spawns nothing). The precombine's test
-/// (`sf_world_bevy` `valid_members`). No [`WorldOverlay`] resource: nothing is touched.
+/// (`ol_world_bevy` `valid_members`). No [`WorldOverlay`] resource: nothing is touched.
 fn overlay_touched(world: &World, id: PlacementId) -> bool {
     world.get_resource::<WorldOverlay>().is_some_and(|o| {
         let o = o.0.read().unwrap_or_else(PoisonError::into_inner);
@@ -1010,7 +1010,7 @@ impl CellScene for SceneHook {
         }
         if stale > 0 {
             log::error!(
-                "sf_scene_bevy: cell {cell} of {worldspace}: {stale} table placements are past the cell's {} indexed placements (a stale scene.cells product)",
+                "ol_scene_bevy: cell {cell} of {worldspace}: {stale} table placements are past the cell's {} indexed placements (a stale scene.cells product)",
                 indexed.len()
             );
         }
@@ -1058,12 +1058,12 @@ impl CellScene for SceneHook {
                         continue;
                     }
                     let Some(view) = &view else {
-                        log::error!("sf_scene_bevy: cell {}'s table went away at upload; {id:?} stays drawn", cx.cell);
+                        log::error!("ol_scene_bevy: cell {}'s table went away at upload; {id:?} stays drawn", cx.cell);
                         continue;
                     };
                     match state.space.promote(cx.cell, local, view) {
                         Ok(writes) => slot_writes.extend(writes),
-                        Err(e) => log::error!("sf_scene_bevy: cell {}: {id:?} cannot leave the scene: {e}", cx.cell),
+                        Err(e) => log::error!("ol_scene_bevy: cell {}: {id:?} cannot leave the scene: {e}", cx.cell),
                     }
                 }
             }
@@ -1073,7 +1073,7 @@ impl CellScene for SceneHook {
             // Once per material class (and once for the single-chain batches) for the run.
             while let Some(key) = state.space.take_overflow_warning() {
                 log::warn!(
-                    "sf_scene_bevy: batch {key:?} of {} is full ({} slots): what overflows spawns as entities (scene/batch/{}/overflow counts it; this warns once per class)",
+                    "ol_scene_bevy: batch {key:?} of {} is full ({} slots): what overflows spawns as entities (scene/batch/{}/overflow counts it; this warns once per class)",
                     cx.worldspace,
                     state.space.config().capacity_of_key(&key),
                     crate::gauges::group_name(&key)
@@ -1144,13 +1144,13 @@ impl CellScene for SceneHook {
         }
     }
 
-    /// Streaming spawned the placement's entity (`sf_world_bevy::PromoteToEntity`): queue the
+    /// Streaming spawned the placement's entity (`ol_world_bevy::PromoteToEntity`): queue the
     /// [`PromotePlacement`] that [`apply_promotions`] turns into inactive slot writes.
     fn promoted(&self, world: &mut World, worldspace: &WorldspaceId, cell: IVec3, placement: PlacementId) {
         world.write_message(PromotePlacement { worldspace: worldspace.clone(), cell, placement });
     }
 
-    /// Streaming hid the placement (`sf_world_bevy::Streaming::hide_covered`, `IN38c1`): the same
+    /// Streaming hid the placement (`ol_world_bevy::Streaming::hide_covered`, `IN38c1`): the same
     /// inactive slot writes as a promotion, with no entity to replace it.
     fn hidden(&self, world: &mut World, worldspace: &WorldspaceId, cell: IVec3, placement: PlacementId) {
         self.promoted(world, worldspace, cell, placement);

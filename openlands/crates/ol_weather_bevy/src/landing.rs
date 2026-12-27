@@ -1,6 +1,6 @@
 //! Splashes, drips, mist (particles.md "Rain on the ground"): what falls plays the effects its kind names
-//! ([`PrecipKind::effects`](sf_weather::PrecipKind)) around the eye, as much as it falls. Presentation only: it asks
-//! (`sf_fx::FxRequest`) and nothing reads it back. Where things land the effect's own shape knows (`Shape::Landing`).
+//! ([`PrecipKind::effects`](ol_weather::PrecipKind)) around the eye, as much as it falls. Presentation only: it asks
+//! (`ol_fx::FxRequest`) and nothing reads it back. Where things land the effect's own shape knows (`Shape::Landing`).
 //!
 //! An effect runs once, however many kinds name it, so nothing dips while one weather gives way to another. A steady rain asks for
 //! nothing. Whoever draws the effects drops them all when the eye or its world is another, when they are switched off, and may when
@@ -11,13 +11,13 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use bevy_camera::Camera;
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
-use sf_fx::{FX_ENABLED, FxKey, FxPlace, FxRequest, PlayFx};
-use sf_precip_bevy::Precip;
-use sf_records::RecordId;
-use sf_tunables::Def;
-use sf_tunables_bevy::Tunables;
-use sf_view_bevy::GameView;
-use sf_weather::{PrecipFrame, WeatherBook};
+use ol_fx::{FX_ENABLED, FxKey, FxPlace, FxRequest, PlayFx};
+use ol_precip_bevy::Precip;
+use ol_records::RecordId;
+use ol_tunables::Def;
+use ol_tunables_bevy::Tunables;
+use ol_view_bevy::GameView;
+use ol_weather::{PrecipFrame, WeatherBook};
 
 use crate::{CUE_STEP, CurrentWeather, PRECIP_LANDING, WeatherRecords};
 
@@ -60,7 +60,7 @@ pub(crate) fn amounts(book: &WeatherBook, falling: &[PrecipFrame]) -> Vec<(Recor
         .collect()
 }
 
-/// Asks for what falls now. After [`sf_precip_bevy::PrecipSystems`]: before it, `Precip::enabled` may still say yes under water.
+/// Asks for what falls now. After [`ol_precip_bevy::PrecipSystems`]: before it, `Precip::enabled` may still say yes under water.
 #[allow(clippy::needless_pass_by_value, clippy::too_many_arguments)] // system parameters
 pub(crate) fn play(
     current: Res<CurrentWeather>,

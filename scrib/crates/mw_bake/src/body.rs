@@ -1,5 +1,5 @@
 //! Item bodies: the Morrowind rules of the framework's `body.cook` and
-//! `items.check` steps (`superfargoth/docs/specs/physics.md`, "Bake products";
+//! `items.check` steps (`openlands/docs/specs/physics.md`, "Bake products";
 //! spec: `docs/specs/physics-adapter.md`, "Items").
 //!
 //! - [`MwBodyRules`]: a model's `RootCollisionNode` triangles, hulled per
@@ -19,12 +19,12 @@ use std::time::Duration;
 use glam::Vec3;
 use mw_nif::NodeKind;
 use rayon::prelude::*;
-use sf_bake::{BakeError, Baker, Manifest, PlanCx, ProductKey, RunCx, StepStats, Store};
-use sf_physics::cook::{BodyShape, BodySource, FitSettings, PartShape};
-pub use sf_physics::steps::{BODY_COOK, ITEMS_CHECK};
-use sf_physics::steps::{BodyCookStep, BodyRules, CheckSettings, Hold, ItemChecks, ItemsCheckStep, ItemsRules};
-use sf_records::{RecordDb, RecordId};
-use sf_world::{IndexPage, Placement, WorldspaceId};
+use ol_bake::{BakeError, Baker, Manifest, PlanCx, ProductKey, RunCx, StepStats, Store};
+use ol_physics::cook::{BodyShape, BodySource, FitSettings, PartShape};
+pub use ol_physics::steps::{BODY_COOK, ITEMS_CHECK};
+use ol_physics::steps::{BodyCookStep, BodyRules, CheckSettings, Hold, ItemChecks, ItemsCheckStep, ItemsRules};
+use ol_records::{RecordDb, RecordId};
+use ol_world::{IndexPage, Placement, WorldspaceId};
 pub use mw_physics::{KG_PER_WEIGHT, MASS_RANGE, WEIGHTLESS_DENSITY, item_mass};
 use tes3::esp::{
     Alchemy, Apparatus, Armor, Book, Clothing, Ingredient, Light, LightFlags, Lockpick, MiscItem, Probe, RepairItem, Weapon,
@@ -102,7 +102,7 @@ impl MwItemsRules {
     pub fn new(db: &RecordDb) -> Self {
         let ids = mw_physics::carryable_lights(db);
         let joined = ids.iter().map(RecordId::as_str).collect::<Vec<_>>().join("\n");
-        let digest = sf_bake::Digest::of(joined.as_bytes()).hex().into_bytes();
+        let digest = ol_bake::Digest::of(joined.as_bytes()).hex().into_bytes();
         Self { carryable: ids.into_iter().collect(), digest }
     }
 }
@@ -182,7 +182,7 @@ pub fn items_keys(manifest: &Manifest) -> Vec<ProductKey> {
     manifest
         .products
         .keys()
-        .filter(|k| k.step == sf_world::bake::PAGE_STEP)
+        .filter(|k| k.step == ol_world::bake::PAGE_STEP)
         .map(|k| ProductKey::new(ITEMS_CHECK, k.subject.as_str()))
         .collect()
 }
@@ -216,7 +216,7 @@ pub fn check_items(baker: &mut Baker, db: &RecordDb) -> ItemsReport {
     let wall = t.elapsed();
     let mut out = items_report(baker.store(), &baker.manifest(), &keys);
     out.step = report.steps.get(ITEMS_CHECK).map(|s| (*s, wall));
-    let shared = baker.shared::<sf_physics::steps::CheckShapes>();
+    let shared = baker.shared::<ol_physics::steps::CheckShapes>();
     let t = &shared.times;
     out.times = (t.ticks() > 0).then(|| {
         format!(
@@ -393,7 +393,7 @@ fn unsupported_samples(store: &Store, manifest: &Manifest, pages: &[(String, u32
     let read = |step: &str, subject: &str| manifest.get(step, subject).and_then(|d| store.get(&d).ok());
     let mut out = Vec::new();
     for (subject, _) in pages.iter().take(6) {
-        let (Some(checks), Some(page)) = (read(ITEMS_CHECK, subject), read(sf_world::bake::PAGE_STEP, subject)) else { continue };
+        let (Some(checks), Some(page)) = (read(ITEMS_CHECK, subject), read(ol_world::bake::PAGE_STEP, subject)) else { continue };
         let (Ok(checks), Ok(page)) = (ItemChecks::from_bytes(&checks), IndexPage::from_bytes(&page)) else { continue };
         let placements: BTreeMap<u128, &Placement> =
             page.cells.iter().flat_map(|c| c.placements.iter().map(|p| (p.placement.id.0, &p.placement))).collect();
@@ -446,7 +446,7 @@ pub struct CellItem {
     pub model: String,
     /// Absolute position, meters.
     pub pos: [f64; 3],
-    pub check: sf_physics::steps::ItemCheck,
+    pub check: ol_physics::steps::ItemCheck,
 }
 
 /// Every checked item of `ws` (all its pages), from a baked manifest.
@@ -455,7 +455,7 @@ pub fn worldspace_items(store: &Store, manifest: &Manifest, ws: &WorldspaceId) -
     let read = |step: &str, subject: &str| manifest.get(step, subject).and_then(|d| store.get(&d).ok());
     let mut out = Vec::new();
     for key in manifest.products.keys().filter(|k| k.step == ITEMS_CHECK && k.subject.starts_with(&prefix)) {
-        let (Some(checks), Some(page)) = (read(ITEMS_CHECK, &key.subject), read(sf_world::bake::PAGE_STEP, &key.subject)) else { continue };
+        let (Some(checks), Some(page)) = (read(ITEMS_CHECK, &key.subject), read(ol_world::bake::PAGE_STEP, &key.subject)) else { continue };
         let (Ok(checks), Ok(page)) = (ItemChecks::from_bytes(&checks), IndexPage::from_bytes(&page)) else { continue };
         let placements: BTreeMap<u128, &Placement> =
             page.cells.iter().flat_map(|c| c.placements.iter().map(|p| (p.placement.id.0, &p.placement))).collect();

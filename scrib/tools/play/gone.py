@@ -1,6 +1,6 @@
 # gone.py: a save whose place no loaded content has costs the player nothing (BG-561). The place is a test level: a plain game does
 # not know it, as it would not know the cell of a mod that was removed. Fresh user data. PASS or FAIL per step, about three minutes.
-#   python bevyrrowind/tools/play/gone.py
+#   python scrib/tools/play/gone.py
 import hashlib, re, time
 from drive import *
 import m1
@@ -56,7 +56,7 @@ if __name__ == '__main__':
         print('a box of the old game stands over the menu', flush=True)
         boxes()
     step('and it does', click('Continue', True) and until(in_world, 120))
-    log = re.sub(r'\x1b\[[0-9;]*m', '', (ROOT / 'bevyrrowind/target/run_dev.err.log').read_text('utf8', 'replace'))
+    log = re.sub(r'\x1b\[[0-9;]*m', '', (ROOT / 'scrib/target/run_dev.err.log').read_text('utf8', 'replace'))
     bad = [line[:260] for line in log.splitlines() if ' ERROR ' in line or 'panicked' in line]
     step('no error in the log', not bad, bad[:5], stop_on_fail=False)
     print('a place that is gone PASS' if not bad else 'played to the end, with errors in the log')

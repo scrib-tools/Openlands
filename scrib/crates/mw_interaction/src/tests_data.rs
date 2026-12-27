@@ -2,15 +2,15 @@
 //! mod's verb records), row prompts and priorities as the defs give them, tag names match the code's
 //! tags.
 
-use sf_interaction::data::{Vocabulary, register_kinds};
-use sf_interaction::{BURNING, CHARRED, DOOR_OPEN, LIT, TagId, WET};
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_interaction::data::{Vocabulary, register_kinds};
+use ol_interaction::{BURNING, CHARRED, DOOR_OPEN, LIT, TagId, WET};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
 
 use crate::activation::verb;
 use crate::data::{HAS_KEY, HOLDING_LOCKPICK, HOLDING_PROBE, TAGS, vocabulary};
 use crate::{BASH_PRIORITY, CLASS_VERB_PRIORITY, LOCKED, POSE_VERB_PRIORITY, TAKE_PRIORITY, USER_NPC};
 
-/// The builtin mod's verb records (`bevyrrowind/base/records/`).
+/// The builtin mod's verb records (`scrib/base/records/`).
 static BASE: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| mw_base::GAME.text("records/interaction.ron"));
 
 fn with_base() -> Vocabulary {
@@ -61,7 +61,7 @@ fn row_verbs_carry_their_prompt_and_the_defs_priority() {
 #[test]
 fn tag_names_are_the_codes_tags() {
     let tags: Vec<TagId> = TAGS.iter().map(|t| TagId::of(t)).collect();
-    // `trapped` is the crime host's (`sf_crime::TAG_TRAPPED`), `ridden` the mounts', the tools' are the lock verbs' user tags.
+    // `trapped` is the crime host's (`ol_crime::TAG_TRAPPED`), `ridden` the mounts', the tools' are the lock verbs' user tags.
     let [trapped, ridden, pick, probe, key] = ["trapped", "ridden", HOLDING_LOCKPICK, HOLDING_PROBE, HAS_KEY].map(TagId::of);
     assert_eq!(tags, [TagId::of(crate::data::MOVES_FURNITURE), LIT, LOCKED, trapped, BURNING, WET, CHARRED, DOOR_OPEN, ridden, TagId::of(USER_NPC), pick, probe, key]);
     let v = vocabulary();

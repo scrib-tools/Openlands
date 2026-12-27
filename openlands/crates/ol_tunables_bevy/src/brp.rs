@@ -7,7 +7,7 @@
 //! | `sf.tunables/set` | `{name, value}` (bool, number, text or `[a, b]`) | `{outcome, tunable: row}` |
 //! | `sf.tunables/reset` | `{name, all?: bool}` | row |
 //!
-//! A row is `sf_tunables::Row` (value, layer, every set layer, unit, range in `kind`, source,
+//! A row is `ol_tunables::Row` (value, layer, every set layer, unit, range in `kind`, source,
 //! lifetime). `set` writes the `Console` layer, validated by kind and range (a refused value
 //! changes nothing and is an invalid-params error); its outcome is `changed`, `unchanged` or
 //! `outranked` (stored under a stronger layer). `reset` peels the `Console` layer, or every layer
@@ -15,7 +15,7 @@
 //! without a server; the `remote` feature registers them with Bevy Remote.
 
 use serde_json::{Map, Value, json};
-use sf_tunables::{SetBy, SetOutcome, TunableId, Tunables};
+use ol_tunables::{SetBy, SetOutcome, TunableId, Tunables};
 
 pub const LIST: &str = "sf.tunables/list";
 pub const GET: &str = "sf.tunables/get";
@@ -74,7 +74,7 @@ fn row(tunables: &Tunables, id: TunableId) -> Result<Value, Failure> {
     })
 }
 
-/// Every tunable's dump row as pretty JSON, sorted by name (`bevyrrowind tunables --json`).
+/// Every tunable's dump row as pretty JSON, sorted by name (`scrib tunables --json`).
 pub fn rows_json(tunables: &Tunables) -> String {
     serde_json::to_string_pretty(&tunables.rows()).expect("dump rows are plain data")
 }

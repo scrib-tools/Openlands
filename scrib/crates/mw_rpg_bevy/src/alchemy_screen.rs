@@ -1,4 +1,4 @@
-//! The brewing screen (`docs/specs/crafting-adapter.md` "Alchemy"): `sf_ui_screens::craft_screen` over the session of
+//! The brewing screen (`docs/specs/crafting-adapter.md` "Alchemy"): `ol_ui_screens::craft_screen` over the session of
 //! `crate::alchemy`. The world waits while it is open (`records/screens.ron`).
 //!
 //! - **Opens** with a session, **closes** with it; leaving the screen by any way (Back, the stack cleared) ends the
@@ -15,11 +15,11 @@ use bevy_ecs::prelude::*;
 use bevy_log::warn;
 use mw_crafting::alchemy::EffectUse;
 use mw_effects::magnitude_unit;
-use sf_records::RecordId;
-use sf_rpg::StackId;
-use sf_ui_bevy::{ScreenStackRes, UiRegistryRes, UiScreenRoot};
-use sf_ui_inventory::InventoryData;
-use sf_ui_screens::{CraftIntent, CraftItemView, CraftScreen, CraftScreenEvent, CraftScreenModel, CraftSlotView, DetailBlock, DetailLine, ListDetail, ListPicture, ScreenSystems};
+use ol_records::RecordId;
+use ol_rpg::StackId;
+use ol_ui_bevy::{ScreenStackRes, UiRegistryRes, UiScreenRoot};
+use ol_ui_inventory::InventoryData;
+use ol_ui_screens::{CraftIntent, CraftItemView, CraftScreen, CraftScreenEvent, CraftScreenModel, CraftSlotView, DetailBlock, DetailLine, ListDetail, ListPicture, ScreenSystems};
 
 use crate::alchemy::{AlchemyEvent, AlchemyOpen, AlchemyRequest, AlchemySession, Brew, Brewer, Plan, Refusal};
 use crate::dialogue::{Rpg, gmst_text};

@@ -591,7 +591,7 @@ where
         );
     }
 
-    // superfargoth patch (bevyengine/bevy#25978)
+    // openlands patch (bevyengine/bevy#25978)
     /// Reserves at least `min_capacity` elements, rounded up with the growth
     /// policy that [`Self::write_buffers`] uses, so that repeated small
     /// increases don't reallocate the buffer every time.

@@ -1,5 +1,5 @@
 //! The point index (interaction.md "Point index and focus"): every indexed slot of the resident
-//! cells in a horizontal grid, queried by `sf_ai` (`find_slots`) and the player's focus. Points are
+//! cells in a horizontal grid, queried by `ol_ai` (`find_slots`) and the player's focus. Points are
 //! derived, never saved: the shell rebuilds them from placements on cell load and removes a cell's
 //! placements on unload. A moving owner (mount, vehicle, carried chair) calls
 //! [`PointIndex::move_placement`] each tick; a resting object once when it falls asleep.
@@ -10,7 +10,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use glam::Vec3;
-use sf_world::PlacementId;
+use ol_world::PlacementId;
 use smallvec::SmallVec;
 
 use crate::claims::SlotRef;

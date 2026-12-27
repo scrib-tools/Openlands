@@ -6,8 +6,8 @@ use std::time::Duration;
 use bevy_app::App;
 use bevy_asset::AssetApp;
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
-use sf_audio::{ContactSample, ImpactCues, SoundFile, SoundGroup, Space};
-use sf_vfs::MemSource;
+use ol_audio::{ContactSample, ImpactCues, SoundFile, SoundGroup, Space};
+use ol_vfs::MemSource;
 
 use super::*;
 use crate::counts::{of, runs};
@@ -24,7 +24,7 @@ fn app() -> App {
     let bank = SoundBank(["rain", "storm", "bell"].map(|n| (id(n), SoundFile { path: format!("{n}.wav"), volume: 0.5 })).into());
     app.add_plugins(TimePlugin)
         .insert_resource(TimeUpdateStrategy::ManualDuration(FRAME))
-        .add_plugins(SfAudioPlugin { bank, playback: false, vfs: None })
+        .add_plugins(OlAudioPlugin { bank, playback: false, vfs: None })
         .init_asset::<Sound>();
     let mut step = SoundGroup::of([id("rain"), id("bell")]);
     (step.max_instances, step.volume, step.attenuation) = (3, [0.5, 1.0], Some(Attenuation::new(1.0, 10.0)));
@@ -206,8 +206,8 @@ fn what_is_heard_is_the_same_as_when_everything_runs_every_frame() {
     let (mut rests, mut always) = (app(), app());
     for app in [&mut rests, &mut always] {
         app.world_mut().resource_mut::<Music>().0.set_playlist("calm", vec!["a.mp3".into(), "b.mp3".into()]);
-        app.world_mut().resource_mut::<AudioDucking>().0.add_rule(sf_audio::DuckRule {
-            trigger: sf_audio::DuckTrigger::Bus(Bus::Voice),
+        app.world_mut().resource_mut::<AudioDucking>().0.add_rule(ol_audio::DuckRule {
+            trigger: ol_audio::DuckTrigger::Bus(Bus::Voice),
             target: Bus::Music,
             depth_db: 8.0,
             attack_s: 0.1,

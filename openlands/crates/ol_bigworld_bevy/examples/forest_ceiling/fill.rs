@@ -1,6 +1,6 @@
 //! The bench's instances and slot bytes, filled once on the CPU: trees of a flat synthetic forest around a viewer at
 //! the world origin, each packed as one 64-byte `GpuMeshInstance` slot (the layout of
-//! `sf_groundcover_bevy::residency::slot_words`), and the arms (batch sets) the bench can run: sweeps (the `n`
+//! `ol_groundcover_bevy::residency::slot_words`), and the arms (batch sets) the bench can run: sweeps (the `n`
 //! nearest trees, one batch, all active) and `stand` (the renderer's cost model's worst case: a tree batch and a card
 //! batch at the tiers' fixed capacities, filled the way the GPU producer will fill them).
 
@@ -8,7 +8,7 @@ use std::cmp::Ordering;
 use std::f64::consts::PI;
 
 use bevy::math::{Mat3, Quat, Vec3};
-use sf_bigworld::{BandSettings, Bands, Instance, InstanceSource, SpeciesDims, SyntheticForest, TileKey, ViewScale};
+use ol_bigworld::{BandSettings, Bands, Instance, InstanceSource, SpeciesDims, SyntheticForest, TileKey, ViewScale};
 
 /// Fixture: tile edge in metres.
 pub const TILE_M: f32 = 256.0;

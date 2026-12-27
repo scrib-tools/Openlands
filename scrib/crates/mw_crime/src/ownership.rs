@@ -1,7 +1,7 @@
 //! Ownership, use and stolen goods (crime-adapter.md "Ownership (A1)", "Stolen items (A1)").
 //!
-//! The framework owns the rules' shape ([`sf_crime::StandardOwnership`], [`sf_crime::StolenLedger`],
-//! [`sf_crime::stolen_veto`]); this module supplies what is Morrowind's:
+//! The framework owns the rules' shape ([`ol_crime::StandardOwnership`], [`ol_crime::StolenLedger`],
+//! [`ol_crime::stolen_veto`]); this module supplies what is Morrowind's:
 //!
 //! - [`is_lifted`]: a `BNAM` global frees the object when its integer value is nonzero.
 //! - [`is_owned`]: `isOwned` (MM 78-106) over [`OwnerCtx`]; the taker's rank in the owning faction
@@ -20,23 +20,23 @@
 //! - [`confiscate_to_chest`]: `confiscateStolenItems` (MM 1048-1077), the chest locked at
 //!   [`CONFISCATED_LOCK_LEVEL`].
 //! - [`MwStolenRules`]: Classic is permanent and only the victim refuses (no reconcile, no cool-down,
-//!   no fences: `sf_crime::NoFences`); Modern cools lots and other merchants refuse hot ones (decision 11).
+//!   no fences: `ol_crime::NoFences`); Modern cools lots and other merchants refuse hot ones (decision 11).
 //!
 //! One deliberate divergence: `OpenMW` keys a take from an unowned never-free object (an evidence chest
 //! nobody owns) under an empty faction id; the framework records no lot for it (an offence with no
-//! lot, [`sf_crime::UseVerdict::Crime`] with no owner).
+//! lot, [`ol_crime::UseVerdict::Crime`] with no owner).
 //!
 //! MM = `apps/openmw/mwmechanics/mechanicsmanagerimp.cpp` at `OpenMW` commit `ca5e2576`; gold ids from
 //! `apps/openmw/mwclass/misc.cpp` 37-42 (`Miscellaneous::isGold`), same commit.
 
-use sf_crime::{
+use ol_crime::{
     ActorTargetState, Confiscated, Cooling, LockRules, LockState, MerchantView, OwnerCtx, OwnerKey, OwnerRules,
     Ownership, OwnershipVerdict, StandardOwnership, StandardUse, StolenLedger, Taken, UseCtx, UseRules, UseVerdict,
     VetoPolicy, script_lock,
 };
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_records::RecordId;
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_records::RecordId;
 
 use crate::refs::clean;
 
@@ -139,7 +139,7 @@ pub struct MwTake<'a> {
     /// The victim actor is alive and still in the world (`getCount() > 0`); ignored with no victim.
     pub victim_alive: bool,
     pub alarm: bool,
-    /// `sf_rpg::GameTime::day` and where (an interior's exterior entrance), for the lot.
+    /// `ol_rpg::GameTime::day` and where (an interior's exterior entrance), for the lot.
     pub day: u32,
     pub at: WorldPos,
 }

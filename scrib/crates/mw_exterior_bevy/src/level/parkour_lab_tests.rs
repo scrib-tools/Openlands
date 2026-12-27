@@ -7,13 +7,13 @@ use std::time::Duration;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use bevy::world_serialization::WorldAsset;
-use sf_action::{ActionClass, ActionState, CharacterId, CharacterParams, Command, RuleKey};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionSystems, ActionTick, SfActionPlugin};
-use sf_controller::Locomotion;
-use sf_coords::WorldPos;
-use sf_physics_bevy::Physics;
-use sf_scenekit_bevy::sf_scenekit::Kit;
-use sf_world_bevy::{ActiveWorldspace, WorldspaceRegistry};
+use ol_action::{ActionClass, ActionState, CharacterId, CharacterParams, Command, RuleKey};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionSystems, ActionTick, OlActionPlugin};
+use ol_controller::Locomotion;
+use ol_coords::WorldPos;
+use ol_physics_bevy::Physics;
+use ol_scenekit_bevy::ol_scenekit::Kit;
+use ol_world_bevy::{ActiveWorldspace, WorldspaceRegistry};
 
 use super::{ActiveLevel, LevelSetup, worldspace};
 
@@ -51,7 +51,7 @@ fn run(spawn: &str, class: ActionClass, z: f32, below: f32, on: bool) -> Vec<(Ve
     let ws = worldspace(LEVEL);
     let at = level.spawn(spawn).expect(spawn).at;
     let mut app = App::new();
-    app.add_plugins((MinimalPlugins, AssetPlugin::default(), SfActionPlugin::<Physics>::default()))
+    app.add_plugins((MinimalPlugins, AssetPlugin::default(), OlActionPlugin::<Physics>::default()))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .insert_resource(Time::<Fixed>::from_hz(60.0))
         .init_asset::<Mesh>()
@@ -60,7 +60,7 @@ fn run(spawn: &str, class: ActionClass, z: f32, below: f32, on: bool) -> Vec<(Ve
         .init_asset::<WorldAsset>()
         .init_resource::<WorldspaceRegistry>()
         .init_resource::<Physics>()
-        .init_resource::<sf_controller_bevy::Surfaces>()
+        .init_resource::<ol_controller_bevy::Surfaces>()
         .insert_resource(ActiveWorldspace(Some(ws.clone())))
         .insert_resource(mw_player_bevy::rules(&[], None))
         .insert_resource(Plan { class, z, below, pressed: None })

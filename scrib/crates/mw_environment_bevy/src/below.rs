@@ -1,4 +1,4 @@
-//! Whose bubbles the engine draws under water (`sf_water_fx_bevy::BelowPlugin`; superfargoth `docs/specs/water-below-life.md`): every
+//! Whose bubbles the engine draws under water (`ol_water_fx_bevy::BelowPlugin`; openlands `docs/specs/water-below-life.md`): every
 //! frame, after the poses, the drawn mouth, hands and feet of everybody near the eye who is in the water ([`InWater`]). The rules are
 //! the field `below` of the record `sf.fx.water` (`base/records/water_fx.ron`, a saved file from the next frame on). Presentation only.
 //!
@@ -12,22 +12,22 @@ use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
 use bevy_transform::components::Transform;
 use mw_boot_bevy::hot_reload::LiveRecords;
-use sf_action_bevy::ActionBody;
-use sf_anim::tag;
-use sf_anim_bevy::{AnimSystems, Animator};
-use sf_character_bevy::ViewArms;
-use sf_controller::CharacterFrame;
-use sf_controller_bevy::{Mover, MoverParams};
-use sf_fx::{Below, FX_BELOW, WaterFx};
-use sf_swim_bevy::Drowns;
-use sf_swim_bevy::breath::Breath;
-use sf_swim_bevy::swim::InWater;
-use sf_tunables_bevy::{Tunables, TunablesAppExt};
-use sf_water::WaterQuery;
-use sf_water_fx_bevy::{BelowPlugin, BelowSystems, DiverBody, Divers};
-use sf_world::WorldspaceId;
-use sf_world_bevy::big_space::prelude::{CellCoord, FloatingOrigin};
-use sf_world_bevy::{ActiveWorldspace, OriginProxy, from_grid};
+use ol_action_bevy::ActionBody;
+use ol_anim::tag;
+use ol_anim_bevy::{AnimSystems, Animator};
+use ol_character_bevy::ViewArms;
+use ol_controller::CharacterFrame;
+use ol_controller_bevy::{Mover, MoverParams};
+use ol_fx::{Below, FX_BELOW, WaterFx};
+use ol_swim_bevy::Drowns;
+use ol_swim_bevy::breath::Breath;
+use ol_swim_bevy::swim::InWater;
+use ol_tunables_bevy::{Tunables, TunablesAppExt};
+use ol_water::WaterQuery;
+use ol_water_fx_bevy::{BelowPlugin, BelowSystems, DiverBody, Divers};
+use ol_world::WorldspaceId;
+use ol_world_bevy::big_space::prelude::{CellCoord, FloatingOrigin};
+use ol_world_bevy::{ActiveWorldspace, OriginProxy, from_grid};
 
 use crate::wading::{body_of, girth, key};
 use crate::water::Water;

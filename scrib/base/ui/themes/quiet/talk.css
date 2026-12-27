@@ -1,5 +1,5 @@
 /* Theme `quiet`: the talk screen, persuasion, quick replies. Kept by lane `screens`. Applied after kit.css, so a rule here wins over one of the same weight there. Only
-   what the shared parts of kit.css do not give; colours, sizes and gaps are its tokens (superfargoth/docs/specs/ui-style.md). */
+   what the shared parts of kit.css do not give; colours, sizes and gaps are its tokens (openlands/docs/specs/ui-style.md). */
 
 /* The person stands behind the screen; the boxes of the layout have the ground (`ui.talk_layout` records). */
 .sf-dialogue {

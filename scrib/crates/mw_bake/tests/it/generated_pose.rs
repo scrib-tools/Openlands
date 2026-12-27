@@ -3,7 +3,7 @@
 //!
 //! Per take (Kimodo SOMA-77 loco1 BVH, and two UAL1 loops), the trunk's
 //! sagittal posture in the source and on the Morrowind humanoid it is
-//! retargeted onto ([`sf_anim::Retargeter`] with `HumanoidTarget::rig`, the
+//! retargeted onto ([`ol_anim::Retargeter`] with `HumanoidTarget::rig`, the
 //! bake's and `clip-preview`'s path): per segment of the hips + spine + neck
 //! chain, the pitch from vertical (forward positive, facing from the thighs),
 //! the head's look pitch (down positive) and the clavicle's elevation and
@@ -24,9 +24,9 @@ use mw_bake::anim::{HumanoidTarget, MwAnimRules, library_rig};
 use mw_bake::sources::AnimSources;
 use mw_graphs::HUMANOID_SETS;
 use mw_install::MorrowindInstall;
-use sf_anim::{Clip, ClipRules, CookSettings, LocalPose, Looping, RetargetRig, RigHints, RootMotionMode, RootMotionRules, Skeleton, Trs};
-use sf_character::{HumanoidBone as B, RigMap};
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim::{Clip, ClipRules, CookSettings, LocalPose, Looping, RetargetRig, RigHints, RootMotionMode, RootMotionRules, Skeleton, Trs};
+use ol_character::{HumanoidBone as B, RigMap};
+use ol_vfs::{Vfs, VfsPath};
 
 const RATE: f32 = 30.0;
 
@@ -213,7 +213,7 @@ fn frame_times(duration: f32) -> Vec<f32> {
     (0..=n).map(|i| (i as f32 / RATE).min(duration)).collect()
 }
 
-/// The retarget pose (local) of a skeleton (`sf_anim::retarget`'s private one).
+/// The retarget pose (local) of a skeleton (`ol_anim::retarget`'s private one).
 fn retarget_pose(skeleton: &Skeleton, rig: &RetargetRig) -> Vec<Trs> {
     let mut pose = skeleton.rest().to_vec();
     for (name, q) in &rig.retarget_pose {
@@ -260,7 +260,7 @@ fn measure(take: &Take, target: &HumanoidTarget, tpost: &Posture, first: &mut bo
     let (skeleton, _) = Skeleton::with_rules(joints_in, &skeleton_rules).map_err(|e| e.to_string())?;
     let (map, source_rig) = library_rig(&skeleton, take.source).ok_or("no humanoid rig")?;
     let hints = RigHints { profile: map.profile(&skeleton).ok(), ..RigHints::default() };
-    let profile = sf_anim::detect_profile(&skeleton, &hints).map_err(|e| e.to_string())?;
+    let profile = ol_anim::detect_profile(&skeleton, &hints).map_err(|e| e.to_string())?;
     let rules = rules();
     let mut cook_rules = rules.clone();
     if library.root_from_pelvis {
@@ -272,8 +272,8 @@ fn measure(take: &Take, target: &HumanoidTarget, tpost: &Posture, first: &mut bo
         None => imported.clips.first(),
     }
     .ok_or("no clip")?;
-    let cooked = sf_anim::cook_clip_for(&skeleton, Some(&profile), src, &cook_rules, &CookSettings::default()).map_err(|e| e.to_string())?;
-    let r = sf_anim::Retargeter::new(&skeleton, &source_rig, &target.skeleton, &target.rig).map_err(|e| e.to_string())?;
+    let cooked = ol_anim::cook_clip_for(&skeleton, Some(&profile), src, &cook_rules, &CookSettings::default()).map_err(|e| e.to_string())?;
+    let r = ol_anim::Retargeter::new(&skeleton, &source_rig, &target.skeleton, &target.rig).map_err(|e| e.to_string())?;
     let spost = Posture::new(&skeleton, &map, &source_rig);
 
     let first_of_source = take.label.starts_with("UAL1:Walk") || *first;

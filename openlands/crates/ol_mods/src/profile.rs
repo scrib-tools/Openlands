@@ -21,7 +21,7 @@ pub type SettingValues = BTreeMap<ModId, toml::Table>;
 /// Player input bindings that differ from the defaults: one table per input
 /// context (`ui`, a game's `gameplay`), action name to the changed devices'
 /// input names (`confirm = { kbm = ["key:Space"] }`; a flat list sets every
-/// device). The keymap (`sf_ui::Keymap`) owns the names and defaults.
+/// device). The keymap (`ol_ui::Keymap`) owns the names and defaults.
 pub type InputBindings = BTreeMap<String, toml::Table>;
 
 /// One player profile.
@@ -58,7 +58,7 @@ pub struct Profile {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PersonalMod {
     pub id: ModId,
-    /// The tunables a bake uses ([`sf_tunables::baked_names`]). No bake reads this mod, and a value that
+    /// The tunables a bake uses ([`ol_tunables::baked_names`]). No bake reads this mod, and a value that
     /// differs from the baked one can make the host refuse what was baked: a line for one of these in the
     /// mod's tunables files is not applied, with a warning at the line.
     pub baked: BTreeSet<String>,

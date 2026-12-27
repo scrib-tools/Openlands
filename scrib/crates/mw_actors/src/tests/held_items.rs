@@ -1,14 +1,14 @@
 //! Held items (`held`): weapon choice by skill and damage, ammunition,
 //! shields, torches at night, mounts and visibility.
 
-use sf_character::{Hand, Readiness};
-use sf_ids::ActorKey;
+use ol_character::{Hand, Readiness};
+use ol_ids::ActorKey;
 use tes3::esp::{AtmosphereData, Cell, CellData, CellFlags, LeveledItem, LeveledItemFlags, Light, LightData, LightFlags, Weapon, WeaponData, WeaponType as W};
 
 use super::*;
 use crate::held::{self, CarriedLeft, DayCycle, HeldContext, LevelledSeed, bone};
 
-fn weapon(db: &mut RecordDb, src: sf_records::SourceId, id: &str, weapon_type: W, damage: [u8; 3]) {
+fn weapon(db: &mut RecordDb, src: ol_records::SourceId, id: &str, weapon_type: W, damage: [u8; 3]) {
     let [chop_max, slash_max, thrust_max] = damage;
     let data = WeaponData { weapon_type, chop_max, slash_max, thrust_max, ..Default::default() };
     db.define(src, RecordId::new(id), Weapon { id: id.into(), mesh: format!("w\\{id}.nif"), data, ..Default::default() }).unwrap();

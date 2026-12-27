@@ -42,7 +42,7 @@
 //! Status: written 2026-11-08 without compiling: UNTESTED (owner test pass 2026-11-10).
 
 use serde::{Deserialize, Serialize};
-use sf_rpg::service::Side;
+use ol_rpg::service::Side;
 
 use mw_stats::{MwGmst, fatigue_term};
 

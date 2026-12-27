@@ -5,9 +5,9 @@
 use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
 use mw_actors_bevy::faces::Talking;
-use sf_audio::{MOUTH_ENABLED, MOUTH_GAIN};
-use sf_audio_bevy::AudioSystems;
-use sf_tunables_bevy::TunablesAppExt;
+use ol_audio::{MOUTH_ENABLED, MOUTH_GAIN};
+use ol_audio_bevy::AudioSystems;
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::voices::{LipSync, VoiceSystems};
 

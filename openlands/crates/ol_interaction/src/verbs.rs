@@ -1,7 +1,7 @@
 //! Verb ranking and stable focus (interaction.md "Point index and focus", decision 3: RDR2 and
 //! Cyberpunk prompts; GTA 6's prompt misfires, gta6.md §2).
 
-use sf_world::PlacementId;
+use ol_world::PlacementId;
 use smallvec::SmallVec;
 
 use crate::claims::SlotRef;

@@ -15,21 +15,21 @@ use bevy_app::{App, FixedUpdate, Update};
 use bevy_ecs::prelude::*;
 use bevy_math::{Quat, Vec3};
 use mw_ai::MorrowindPolicy;
-use sf_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime};
-use sf_ai_bevy::{AiActor, AiDirectives, AiSlotSettings};
-use sf_character_bevy::Character;
-use sf_controller_bevy::Mover;
-use sf_ids::{ActorKey, GameInstant};
-use sf_interaction_bevy::sf_interaction::{
+use ol_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime};
+use ol_ai_bevy::{AiActor, AiDirectives, AiSlotSettings};
+use ol_character_bevy::Character;
+use ol_controller_bevy::Mover;
+use ol_ids::{ActorKey, GameInstant};
+use ol_interaction_bevy::ol_interaction::{
     ClipFamily, DoorDef, Frame, IkTargets, InteractableDef, Occupancy, SlotDef, SlotKind, SlotRef, TagFilter, TagId, UserKey,
     VERB_OPEN, VerbDef,
 };
-use sf_interaction_bevy::{ActivateCommand, ActivationSystems, ClaimAnswered, Doors, IndexChange, InteractionClaims, InteractionPlugin, PendingUses};
-use sf_records::RecordId;
-use sf_script::Handle;
-use sf_script_bevy::{Activated, ActivationOutcome};
-use sf_sky_bevy::GameClock;
-use sf_world::{Location, PlacementId};
+use ol_interaction_bevy::{ActivateCommand, ActivationSystems, ClaimAnswered, Doors, IndexChange, InteractionClaims, InteractionPlugin, PendingUses};
+use ol_records::RecordId;
+use ol_script::Handle;
+use ol_script_bevy::{Activated, ActivationOutcome};
+use ol_sky_bevy::GameClock;
+use ol_world::{Location, PlacementId};
 
 use super::drive_tests::{app_with, home, nav_ws, run_ai, spawn_wanderer};
 use crate::directive_drive::DirectiveDrive;
@@ -166,7 +166,7 @@ fn phase(app: &App, e: Entity) -> Option<PassPhase> {
     app.world().get::<WalkerDoorPass>(e).map(WalkerDoorPass::phase)
 }
 
-fn door_state(app: &App) -> sf_interaction_bevy::sf_interaction::DoorState {
+fn door_state(app: &App) -> ol_interaction_bevy::ol_interaction::DoorState {
     app.world().resource::<Doors>().get(DOOR).unwrap().state
 }
 
@@ -325,13 +325,13 @@ fn a_walker_makes_way_for_a_door_somebody_else_opens() {
 /// BG-408, BG-428: a fighter (no `Mover`, combat moves it) in the arc is steered out of it, and let go once the leaf rests.
 #[test]
 fn a_fighter_is_steered_out_of_a_swinging_leafs_arc_and_let_go() {
-    use sf_combat_bevy::npc::{NpcEngage, NpcSteer};
+    use ol_combat_bevy::npc::{NpcEngage, NpcSteer};
     let mut app = app();
     let e = spawn_wanderer(&mut app, &nav_ws(), home().offset(Vec3::new(0.0, 0.0, -0.6)), KEY, 11);
     let m = app.world().get::<Mover>(e).unwrap();
-    let body = sf_action_bevy::ActionBody::new(m.loco.clone(), m.params, m.frame_origin);
-    let idle = sf_action::ActionState::new(sf_action::RuleKey::of("loco"));
-    let fighter = sf_action_bevy::ActionCharacter::new(sf_action::CharacterId(1), idle, sf_action::CharacterParams::default());
+    let body = ol_action_bevy::ActionBody::new(m.loco.clone(), m.params, m.frame_origin);
+    let idle = ol_action::ActionState::new(ol_action::RuleKey::of("loco"));
+    let fighter = ol_action_bevy::ActionCharacter::new(ol_action::CharacterId(1), idle, ol_action::CharacterParams::default());
     app.world_mut().entity_mut(e).remove::<Mover>().insert((AiActor(ActorKey(KEY)), body, fighter));
     app.world_mut().write_message(ActivateCommand {
         user: UserKey::Actor(ActorKey(77)),
@@ -358,7 +358,7 @@ fn a_fighter_is_steered_out_of_a_swinging_leafs_arc_and_let_go() {
 fn an_animal_never_opens_a_door() {
     let mut app = app();
     let id = RecordId::new("made_up_rat");
-    let mut db = sf_records::RecordDb::new();
+    let mut db = ol_records::RecordDb::new();
     db.register::<tes3::esp::Npc>(mw_actors::NPC_KIND).expect("npc kind");
     db.register::<tes3::esp::Creature>(mw_actors::CREATURE_KIND).expect("creature kind");
     let esm = db.add_source("made_up.esm", &[]);

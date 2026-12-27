@@ -1,9 +1,9 @@
 //! The crime record (crime.md "Jurisdictions, bounty and heat" fairness, "Prompt and HUD"; LW17):
 //! why each bounty was charged, for the stats screen and the journal.
 //!
-//! Built from one player's `sf_crime::PlayerLaw` (its per-jurisdiction `CrimeLedger`s) and the
+//! Built from one player's `ol_crime::PlayerLaw` (its per-jurisdiction `CrimeLedger`s) and the
 //! game's bounty per jurisdiction (counters are the game's stats, so the caller passes them in).
-//! Two `sf_ui` view-models:
+//! Two `ol_ui` view-models:
 //!
 //! - [`BountyRow`] (`crime.bounty`): every jurisdiction where the player has a bounty or a sum
 //!   held back by a described (not yet identified) report; the current one first.
@@ -18,9 +18,9 @@
 
 use std::collections::BTreeMap;
 
-use sf_crime::{BountyCause, CrimeId, CrimeLedger, JurisdictionId, PlaceView, PlayerLaw, Recognition};
-use sf_rpg::{ActorKey, RecordId};
-use sf_ui::{UiValue, ViewModel};
+use ol_crime::{BountyCause, CrimeId, CrimeLedger, JurisdictionId, PlaceView, PlayerLaw, Recognition};
+use ol_rpg::{ActorKey, RecordId};
+use ol_ui::{UiValue, ViewModel};
 
 /// Adapter hook: display text for the crime record.
 pub trait CrimeLabels {

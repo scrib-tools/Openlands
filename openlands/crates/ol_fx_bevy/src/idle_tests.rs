@@ -4,11 +4,11 @@ use std::time::Duration;
 
 use bevy::prelude::*;
 use bevy::time::{TimePlugin, TimeUpdateStrategy};
-use sf_coords::WorldPos;
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_world_bevy::big_space::prelude::*;
-use sf_world_bevy::{WorldspaceId, WorldspaceRoot, to_grid, world_grid};
+use ol_coords::WorldPos;
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_world_bevy::big_space::prelude::*;
+use ol_world_bevy::{WorldspaceId, WorldspaceRoot, to_grid, world_grid};
 
 use crate::pool::Pool;
 use crate::{FxLibrary, FxPlace, FxPlugin, FxRequest, FxStats, PlayFx};
@@ -19,7 +19,7 @@ struct Ran(usize);
 
 fn app() -> App {
     let mut app = App::new();
-    app.add_plugins((TaskPoolPlugin::default(), TimePlugin, AssetPlugin::default(), sf_world_bevy::big_space::plugin::BigSpaceMinimalPlugins, TunablesPlugin))
+    app.add_plugins((TaskPoolPlugin::default(), TimePlugin, AssetPlugin::default(), ol_world_bevy::big_space::plugin::BigSpaceMinimalPlugins, TunablesPlugin))
         .init_asset::<Image>()
         .init_asset::<Mesh>()
         .init_asset::<Shader>()
@@ -31,7 +31,7 @@ fn app() -> App {
     let root = world.spawn((BigSpaceRootBundle { grid: world_grid(), ..default() }, WorldspaceRoot { id: WorldspaceId::new("here"), layer: 1 })).id();
     world.spawn((FloatingOrigin, Camera3d::default(), to_grid(WorldPos::ORIGIN), ChildOf(root)));
     let mut db = RecordDb::new();
-    sf_fx::register_kinds(&mut db).unwrap();
+    ol_fx::register_kinds(&mut db).unwrap();
     let source = db.add_source("test", &[]);
     let puff = r#"[define(kind: "sf.fx.effect", id: "puff", value: (emitters: [(spawn: Burst(3), life_s: (0.1, 0.2), size_m: [(0.0, 0.1)], color: [(0.0, (1.0, 1.0, 1.0, 1.0))])]))]"#;
     assert!(apply_record_file(&mut db, source, puff, RecordFormat::Ron).unwrap().errors.is_empty());

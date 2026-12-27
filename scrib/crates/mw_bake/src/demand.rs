@@ -1,4 +1,4 @@
-//! Texture demand of the static scene (`superfargoth/docs/specs/textures.md` §6, slice S3b): the
+//! Texture demand of the static scene (`openlands/docs/specs/textures.md` §6, slice S3b): the
 //! framework's `mesh.uv_density` + `texture.demand` steps with Morrowind's texture list per
 //! material ([`MwDemandSource`]).
 //!
@@ -13,10 +13,10 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use sf_bake::{BakeError, Baker, Digest, ProductKey};
-use sf_model::Material;
-use sf_scene::demand::bake::{DemandBake, DemandReport, DemandSource};
-use sf_world::WorldspaceId;
+use ol_bake::{BakeError, Baker, Digest, ProductKey};
+use ol_model::Material;
+use ol_scene::demand::bake::{DemandBake, DemandReport, DemandSource};
+use ol_world::WorldspaceId;
 
 use crate::cook::{CookIndex, INDEX_STEP, INDEX_SUBJECT, OrmCompanion, companion_of, depth_of, orm_of};
 use crate::extras;
@@ -112,15 +112,15 @@ mod tests {
         std::fs::create_dir(dir.path().join("Data Files")).expect("folder");
         std::fs::write(dir.path().join("Data Files/Morrowind.esm"), "").expect("file");
         let inputs = Arc::new(crate::VfsInputs::new(
-            Arc::new(sf_vfs::Vfs::builder().build()),
+            Arc::new(ol_vfs::Vfs::builder().build()),
             &mw_install::MorrowindInstall::open(dir.path()).expect("install"),
             dir.path().join("filehash.memo"),
         ));
-        let mut baker = Baker::new(sf_bake::Store::open(dir.path()).expect("store"), inputs);
-        let held = baker.shared::<sf_model::steps::CookedModels>();
-        crate::far::bake_far(&mut baker, &sf_records::RecordDb::default(), &[]);
+        let mut baker = Baker::new(ol_bake::Store::open(dir.path()).expect("store"), inputs);
+        let held = baker.shared::<ol_model::steps::CookedModels>();
+        crate::far::bake_far(&mut baker, &ol_records::RecordDb::default(), &[]);
         assert_eq!(Arc::strong_count(&held), 1, "after the far field");
-        let held = baker.shared::<sf_model::steps::CookedModels>();
+        let held = baker.shared::<ol_model::steps::CookedModels>();
         assert!(bake_demand(&mut baker, &[]).is_err(), "no texture cook here");
         assert_eq!(Arc::strong_count(&held), 1, "after the demand, a failed one too");
     }

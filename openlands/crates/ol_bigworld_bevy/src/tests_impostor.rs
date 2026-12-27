@@ -1,5 +1,5 @@
 //! The impostors without a GPU: their shaders link against the vendored `bevy_pbr` and validate for every def set (as
-//! `sf_lod_bevy`'s `shader_tests.rs`), a species' pictures and blocks hold what the shaders expect, and every setting
+//! `ol_lod_bevy`'s `shader_tests.rs`), a species' pictures and blocks hold what the shaders expect, and every setting
 //! reaches the material.
 
 use std::borrow::Cow;
@@ -17,12 +17,12 @@ use bevy_render::storage::ShaderBuffer;
 use bevy_shader::Shader;
 use bevy_transform::components::GlobalTransform;
 use naga::ShaderStage::{Fragment, Vertex};
-use sf_bigworld::{CanopySpecies, InstanceSource, SpeciesDims, StandInShape, SyntheticForest, TileKey, canopy_math, stand_in};
-use sf_lod::ImpostorSettings;
-use sf_lod_bevy::DEPTH_EQUAL_MAIN_DEF;
-use sf_terrain_bevy::TerrainCamera;
-use sf_tunables_bevy::sf_tunables::SetBy;
-use sf_tunables_bevy::{SetTunable, TunablesPlugin};
+use ol_bigworld::{CanopySpecies, InstanceSource, SpeciesDims, StandInShape, SyntheticForest, TileKey, canopy_math, stand_in};
+use ol_lod::ImpostorSettings;
+use ol_lod_bevy::DEPTH_EQUAL_MAIN_DEF;
+use ol_terrain_bevy::TerrainCamera;
+use ol_tunables_bevy::ol_tunables::SetBy;
+use ol_tunables_bevy::{SetTunable, TunablesPlugin};
 use wesl::syntax::{ModulePath, PathOrigin};
 
 use crate::blocks::TreeBlock;
@@ -46,8 +46,8 @@ const SORTED_FRAGMENT_MAX_COUNT = 8;
 const SCREEN_SPACE_SPECULAR_TRANSMISSION_BLUR_TAPS = 8;
 const TONEMAPPING_LUT_TEXTURE_BINDING_INDEX = 20;
 const TONEMAPPING_LUT_SAMPLER_BINDING_INDEX = 21;
-const SF_WIND_GROUP = 3;
-const SF_WIND_BINDING = 101;
+const OL_WIND_GROUP = 3;
+const OL_WIND_BINDING = 101;
 ";
 
 /// Module paths to files: the vendored Bevy crates, the atlas library and this crate.
@@ -64,17 +64,17 @@ impl wesl::Resolver for Files {
         if package == "constants" && path.components.is_empty() {
             return Ok(Cow::Borrowed(CONSTANTS));
         }
-        if package == "sf_wind" {
-            return Ok(Cow::Borrowed(sf_wind_bevy::sf_wind::WESL));
+        if package == "ol_wind" {
+            return Ok(Cow::Borrowed(ol_wind_bevy::ol_wind::WESL));
         }
         let root = PathBuf::from(CRATE);
         let mut file = match package {
             "bevy_pbr" | "bevy_render" | "bevy_core_pipeline" => root.join("../../vendor").join(package).join("src"),
-            "sf_bigworld_bevy" => root.join("src"),
-            "sf_wind_bevy" => root.join("../sf_wind_bevy/src"),
-            "sf_lod_bevy" => root.join("../sf_lod_bevy/src"),
-            "sf_surface_bevy" => root.join("../sf_surface_bevy/src"),
-            "sf_render_order_bevy" => root.join("../sf_render_order_bevy/src"),
+            "ol_bigworld_bevy" => root.join("src"),
+            "ol_wind_bevy" => root.join("../ol_wind_bevy/src"),
+            "ol_lod_bevy" => root.join("../ol_lod_bevy/src"),
+            "ol_surface_bevy" => root.join("../ol_surface_bevy/src"),
+            "ol_render_order_bevy" => root.join("../ol_render_order_bevy/src"),
             _ => return Err(missing("unknown package")),
         };
         for c in &path.components {
@@ -121,8 +121,8 @@ fn compile(module: &str, defs: &[&str]) -> Result<naga::Module, String> {
     Ok(parsed)
 }
 
-const MAIN: &str = "sf_bigworld_bevy::shaders::tree_impostor";
-const PREPASS: &str = "sf_bigworld_bevy::shaders::tree_impostor_prepass";
+const MAIN: &str = "ol_bigworld_bevy::shaders::tree_impostor";
+const PREPASS: &str = "ol_bigworld_bevy::shaders::tree_impostor_prepass";
 
 /// The main-pass pipeline of an alpha-masked material (Bevy 0.20 `mesh.rs`).
 const BASE: &[&str] = &["MESH_PIPELINE", "MAY_DISCARD"];
@@ -223,11 +223,11 @@ fn the_near_trees_shaders_validate_in_the_wind() {
             Err(e) => failures.push(e),
         };
         for view in [&[][..], HIGH] {
-            check("sf_bigworld_bevy::shaders::near_tree", set(&[BASE, &["VERTEX_OUTPUT_INSTANCE_INDEX"], &mesh, view]));
+            check("ol_bigworld_bevy::shaders::near_tree", set(&[BASE, &["VERTEX_OUTPUT_INSTANCE_INDEX"], &mesh, view]));
         }
         for pass in PASSES.iter().copied().chain([&["DEPTH_PREPASS", "UNCLIPPED_DEPTH_ORTHO_EMULATION", "PREPASS_FRAGMENT"][..]]) {
             let normals: &[&str] = if pass.contains(&"NORMAL_PREPASS") { &["NORMAL_PREPASS_OR_DEFERRED_PREPASS"] } else { &[] };
-            check("sf_bigworld_bevy::shaders::near_tree_prepass", set(&[&["PREPASS_PIPELINE", "VERTEX_OUTPUT_INSTANCE_INDEX"], &mesh, pass, normals]));
+            check("ol_bigworld_bevy::shaders::near_tree_prepass", set(&[&["PREPASS_PIPELINE", "VERTEX_OUTPUT_INSTANCE_INDEX"], &mesh, pass, normals]));
         }
     }
     assert!(failures.is_empty(), "{} failed:\n{}", failures.len(), failures.iter().take(3).cloned().collect::<Vec<_>>().join("\n\n"));
@@ -239,7 +239,7 @@ fn species() -> Vec<CanopySpecies> {
         .into()
 }
 
-const SMALL: ImpostorSettings = ImpostorSettings { mode: sf_lod::OctaMode::Hemi, frames: 4, frame_px: 32, supersample: 2 };
+const SMALL: ImpostorSettings = ImpostorSettings { mode: ol_lod::OctaMode::Hemi, frames: 4, frame_px: 32, supersample: 2 };
 
 /// The pictured sphere holds the whole stand-in, and every picture shows a tree whose edge stays inside its frame.
 #[test]
@@ -418,7 +418,7 @@ fn every_setting_reaches_the_cards() {
     assert!(idle(&app), "off again: nothing is kept");
 }
 
-/// `cargo test -p sf_bigworld_bevy --lib picture_time -- --ignored --nocapture`
+/// `cargo test -p ol_bigworld_bevy --lib picture_time -- --ignored --nocapture`
 #[test]
 #[ignore = "measurement: time to picture one species at the default settings, one thread"]
 fn picture_time() {

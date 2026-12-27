@@ -1,10 +1,10 @@
 //! `fill_bed` (`shore-sim.md` C2): the solver's bed and the sand solver's scene map from the terrain's base height
-//! function (`sf_terrain_bevy` `shaders/base_height.wesl`), on the GPU. `fill_water` and `fill_scene` evaluate the
+//! function (`ol_terrain_bevy` `shaders/base_height.wesl`), on the GPU. `fill_water` and `fill_scene` evaluate the
 //! terrain height at the window's water-grid and sand-grid cell centres; the signed shore distance of the sand scene
-//! map comes from a GPU jump flood over the filled sand-grid heights (in place of `sf_shore::sand`'s CPU chamfer).
+//! map comes from a GPU jump flood over the filled sand-grid heights (in place of `ol_shore::sand`'s CPU chamfer).
 //!
 //! Bindings of the fill layout: 0 `BedParams`, 1 the height output (storage `r32float`), then the terrain clipmap
-//! bindings of `sf_terrain_bevy::shaders::common` in its group-0 form (`TERRAIN_BLEND`): 100 params, 101 heights,
+//! bindings of `ol_terrain_bevy::shaders::common` in its group-0 form (`TERRAIN_BLEND`): 100 params, 101 heights,
 //! 102 layer ids, 103 layer weights, 106 albedo/height, 107 layer sampler.
 
 use std::num::NonZeroU64;
@@ -15,7 +15,7 @@ use bevy_render::render_resource::binding_types::{
 use bevy_render::render_resource::{
     BindGroupLayoutDescriptor, BindGroupLayoutEntries, SamplerBindingType, ShaderStages, StorageTextureAccess, TextureFormat, TextureSampleType,
 };
-use sf_shore::ShoreFrame;
+use ol_shore::ShoreFrame;
 
 use crate::gpu::{make_texture, raw_layout};
 

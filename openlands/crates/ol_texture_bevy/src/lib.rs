@@ -1,4 +1,4 @@
-//! Bevy glue for `sf_texture`: the KTX2 loader with a load-time level-0 size cap (textures.md §6
+//! Bevy glue for `ol_texture`: the KTX2 loader with a load-time level-0 size cap (textures.md §6
 //! "Pool per preset", slice S1).
 //!
 //! [`TextureCapPlugin`] registers [`CappedKtx2Loader`] for `.ktx2` after Bevy's `ImageLoader`, so
@@ -6,7 +6,7 @@
 //! among the asset type's loaders (`bevy_asset` `server/loaders.rs` `find`). It takes the same
 //! settings type ([`ImageLoaderSettings`]), so callers' `with_settings` closures don't change.
 //!
-//! Per file it reads the header and level index, plans the cap ([`sf_texture::level_cap`]), reads
+//! Per file it reads the header and level index, plans the cap ([`ol_texture::level_cap`]), reads
 //! only the bytes the kept levels need (KTX2 stores the top levels last), rewrites the file without
 //! the top levels and hands it to Bevy's `ImageLoader`, which builds the [`Image`] exactly as it
 //! would have (sampler, sRGB from the settings, usages, Zstandard levels). Under no cap, or for a
@@ -33,8 +33,8 @@ use bevy_log::{info, warn};
 use bevy_reflect::TypePath;
 use bevy_time::{Real, Time};
 use futures_lite::AsyncReadExt;
-use sf_texture::level_cap::{CapError, CapPlan, HEADER_LEN, Layout, check_descriptor, level_index_len, level_size, trim};
-use sf_arrivals_bevy::ArrivalGate;
+use ol_texture::level_cap::{CapError, CapPlan, HEADER_LEN, Layout, check_descriptor, level_index_len, level_size, trim};
+use ol_arrivals_bevy::ArrivalGate;
 
 /// Loads KTX2 levels from the cap down (see the crate docs). `cap`: largest side of level 0 in
 /// texels, `None` for the full chain.
@@ -70,7 +70,7 @@ pub struct CapCounts {
     pub loaded: u64,
     /// Of those, started below level 0.
     pub capped: u64,
-    /// Over the cap but served whole (`sf_texture::level_cap::Uncappable`).
+    /// Over the cap but served whole (`ol_texture::level_cap::Uncappable`).
     pub uncappable: u64,
     pub bytes_loaded: u64,
     pub bytes_skipped: u64,
@@ -197,7 +197,7 @@ impl AssetLoader for CappedKtx2Loader {
 }
 
 /// Reads a KTX2 file under `cap`: header and level index first, then only the prefix the kept
-/// levels need, trimmed ([`sf_texture::level_cap::trim`]); the whole file when nothing is dropped.
+/// levels need, trimmed ([`ol_texture::level_cap::trim`]); the whole file when nothing is dropped.
 ///
 /// # Errors
 /// IO errors and files the cap can't parse ([`CapError`]).
@@ -254,7 +254,7 @@ pub fn streamable_file(layout: &Layout, finest: u32, floor_px: u32) -> Option<st
         return None;
     }
     let levels = u32::try_from(layout.levels.len()).ok()?;
-    let floor_first = sf_texture::stream::floor_first_level(h.pixel_width, h.pixel_height.max(1), levels, floor_px)?;
+    let floor_first = ol_texture::stream::floor_first_level(h.pixel_width, h.pixel_height.max(1), levels, floor_px)?;
     let aligned = |l: u32| {
         level_size(h.pixel_width, l).is_multiple_of(block.0) && level_size(h.pixel_height.max(1), l).is_multiple_of(block.1)
     };
@@ -346,5 +346,5 @@ mod rebind_tests;
 pub mod stream;
 pub mod stream_gpu;
 /// The Bevy-free core (its `stream` tunables and rules), for apps that bind them.
-pub use sf_texture;
+pub use ol_texture;
 pub use stream::{StreamCatalog, TextureStreamPlugin, TextureStreamSettings, TextureStreamSystems, TextureStreamer};

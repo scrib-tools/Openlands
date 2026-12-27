@@ -1,4 +1,4 @@
-//! The spellmaking screen (`docs/specs/crafting-adapter.md` "Spellmaking"): `sf_ui_screens::compose_screen` over the session
+//! The spellmaking screen (`docs/specs/crafting-adapter.md` "Spellmaking"): `ol_ui_screens::compose_screen` over the session
 //! of [`super::spellmaking`], on top of the conversation it was opened from. The world goes on, as in any conversation
 //! (`records/screens.ron`).
 //!
@@ -8,8 +8,8 @@
 use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use bevy_log::warn;
-use sf_ui_bevy::{ScreenStackRes, UiRegistryRes, UiScreenRoot};
-use sf_ui_screens::{ComposeScreen, ComposeScreenEvent, ScreenSystems};
+use ol_ui_bevy::{ScreenStackRes, UiRegistryRes, UiScreenRoot};
+use ol_ui_screens::{ComposeScreen, ComposeScreenEvent, ScreenSystems};
 
 use super::Rpg;
 use super::spellmaking::{Maker, SpellmakingRequest, apply_requests, asks, model, open};

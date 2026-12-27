@@ -1,29 +1,29 @@
 //! nav.md "Streaming" (`NV4c`, `NV5`): [`NavRingPlugin`] over a synthetic bake in a temporary
-//! `sf_bake` store, riding a streaming scheduler the test ticks by hand (as the streaming drive
-//! does). A flat 56 × 8 m floor baked into 8 m tiles `(0..7, 0)` through `sf_nav_recast`, tile
+//! `ol_bake` store, riding a streaming scheduler the test ticks by hand (as the streaming drive
+//! does). A flat 56 × 8 m floor baked into 8 m tiles `(0..7, 0)` through `ol_nav_recast`, tile
 //! `(7, 0)` stored empty, a gameplay anchor walked along it. Exact: which tiles are read and added
 //! per frame (2 reads in flight), the drops past the unload radius, a worldspace change after the
 //! linger, the counters; a `nearest` and a `find_path` query on the loaded tiles. Activate and
 //! deactivate budgets are lifted so debug-build timings never split a frame; the budgets
-//! themselves are `sf_world`'s grid product tests.
+//! themselves are `ol_world`'s grid product tests.
 
 use std::sync::Arc;
 
 use bevy::MinimalPlugins;
 use glam::{DVec3, Vec3};
-use sf_bake::{Manifest, ProductKey, Store};
-use sf_console_bevy::ConsolePlugin;
-use sf_coords::WorldPos;
-use sf_nav::{
+use ol_bake::{Manifest, ProductKey, Store};
+use ol_console_bevy::ConsolePlugin;
+use ol_coords::WorldPos;
+use ol_nav::{
     AgentClass, AgentClassId, AreaDef, AreaId, AreaTable, BakedTile, BuildConfig, ClassTiling,
     DEFAULT_EXTENT, Goal, MAX_CLASSES, NavBackend, NavError, PathQuery, PathStatus, PolyFlags,
     QueryFilter, RegionFrame, RingLayout, TileInput, TileKey,
 };
-use sf_nav_bake::{TILES, tile_subject};
-use sf_nav_recast::{RecastBackend, RecastConfig};
-use sf_tunables_bevy::{SetBy, Tunables};
-use sf_world::{Anchor, AnchorId, AnchorRole, Location, SchedulerConfig, TickInput, WorldspaceId};
-use sf_world_bevy::{Streaming, StreamingConfig};
+use ol_nav_bake::{TILES, tile_subject};
+use ol_nav_recast::{RecastBackend, RecastConfig};
+use ol_tunables_bevy::{SetBy, Tunables};
+use ol_world::{Anchor, AnchorId, AnchorRole, Location, SchedulerConfig, TickInput, WorldspaceId};
+use ol_world_bevy::{Streaming, StreamingConfig};
 
 use super::*;
 
@@ -69,7 +69,7 @@ fn cfg() -> BuildConfig {
             max_climb: 0.4,
             max_slope_deg: 45.0,
             can_swim: false,
-            links: sf_nav::LinkRules::NONE,
+            links: ol_nav::LinkRules::NONE,
         },
         cell_size: 0.2,
         cell_height: 0.1,
@@ -147,10 +147,10 @@ fn app(store: Store, manifest: Manifest) -> App {
     )));
     let mut config = StreamingConfig::default();
     config.scheduler = SchedulerConfig {
-        budgets: sf_world::Budgets {
+        budgets: ol_world::Budgets {
             activate_ms: 1e6,
             deactivate_ms: 1e6,
-            ..sf_world::Budgets::default()
+            ..ol_world::Budgets::default()
         },
         ..config.scheduler
     };

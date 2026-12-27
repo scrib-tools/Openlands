@@ -11,7 +11,7 @@ use std::borrow::Cow;
 use bevy_math::{DVec2, IVec3, UVec4, Vec2, Vec4};
 use bevy_render::render_resource::ShaderType;
 use bevy_render::render_resource::encase::UniformBuffer;
-use sf_water_bevy::{LevelMapFrame, LevelMapSettings, uniform_for};
+use ol_water_bevy::{LevelMapFrame, LevelMapSettings, uniform_for};
 use wgpu::util::DeviceExt as _;
 
 use crate::level_map::{ShoreLevelUniform, ShoreMapWindow, shore_level_uniform};
@@ -126,7 +126,7 @@ fn the_window_uniform_places_the_window_and_its_rects_under_the_floating_origin(
     let u = shore_level_uniform(&window, &frame);
     // Render-space centre: world minus origin_cell * GRID_CELL (256 m); sea offset: 0.3 world - 2*256 origin - (-0.2)
     // map sea level.
-    let cell = f64::from(sf_coords::GRID_CELL);
+    let cell = f64::from(ol_coords::GRID_CELL);
     let want_at = DVec2::new(13.0 - f64::from(origin_cell.x) * cell, -7.5 - f64::from(origin_cell.z) * cell);
     assert!((f64::from(u.window.x) - want_at.x).abs() < 1e-3, "at.x {} vs {}", u.window.x, want_at.x);
     assert!((f64::from(u.window.y) - want_at.y).abs() < 1e-3, "at.y {} vs {}", u.window.y, want_at.y);
@@ -152,10 +152,10 @@ fn the_window_uniform_places_the_window_and_its_rects_under_the_floating_origin(
 }
 
 /// The shader's uniforms match their Rust mirrors (`ShoreLevelUniform` is 48 B + 14 x 16 B = 272 B; the map
-/// uniform is `sf_water_bevy::LevelMapUniform`).
+/// uniform is `ol_water_bevy::LevelMapUniform`).
 #[test]
 fn the_level_map_input_uniform_layouts_match_the_shader() {
-    let wgsl = crate::shader_tests::compile("sf_shore_bevy::shaders::shore_level_map", &[]).expect("shore_level_map links");
+    let wgsl = crate::shader_tests::compile("ol_shore_bevy::shaders::shore_level_map", &[]).expect("shore_level_map links");
     let module = naga::front::wgsl::parse_str(&wgsl).expect("parses");
     let span_with = |member: &str| {
         module.types.iter().find_map(|(_, ty)| match &ty.inner {
@@ -164,7 +164,7 @@ fn the_level_map_input_uniform_layouts_match_the_shader() {
         })
     };
     assert_eq!(span_with("rects"), Some(ShoreLevelUniform::min_size().get()), "ShoreLevelUniform layout");
-    assert_eq!(span_with("origins"), Some(sf_water_bevy::LevelMapUniform::min_size().get()), "LevelMapUniform layout");
+    assert_eq!(span_with("origins"), Some(ol_water_bevy::LevelMapUniform::min_size().get()), "LevelMapUniform layout");
     assert_eq!(ShoreLevelUniform::min_size().get(), 272, "window 16 + axes 16 + params 16 + 14 rects 224");
 }
 
@@ -188,7 +188,7 @@ fn the_shore_input_picks_the_mip_by_texel_size_and_leaves_outside_alone() {
             return;
         }
     };
-    let wgsl = crate::shader_tests::compile("sf_shore_bevy::shaders::shore_level_map", &[]).expect("shore_level_map links");
+    let wgsl = crate::shader_tests::compile("ol_shore_bevy::shaders::shore_level_map", &[]).expect("shore_level_map links");
     let pipeline = compute_pipeline(&device, &wgsl, "compose_shore");
 
     let layout = LevelMapSettings { levels: LEVELS, texels: TEXELS, finest_m: 0.125 }.layout();
@@ -234,7 +234,7 @@ fn the_shore_input_picks_the_mip_by_texel_size_and_leaves_outside_alone() {
     let surface_view = surface.create_view(&wgpu::TextureViewDescriptor::default());
     let (flow, flow_view) = crate::gpu::make_texture(&device, "shore.flow.test", CELLS, CELLS, wgpu::TextureFormat::Rgba16Float, wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST);
     let (foam, foam_view) = crate::gpu::make_texture(&device, "shore.foam.test", CELLS, CELLS, wgpu::TextureFormat::Rgba16Float, wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST);
-    let f16 = sf_shore::solids::f16_bits;
+    let f16 = ol_shore::solids::f16_bits;
     let fill = |vals: [f32; 4]| -> Vec<u8> {
         let mut out = Vec::with_capacity(CELLS as usize * CELLS as usize * 8);
         for _ in 0..(CELLS * CELLS) {
@@ -374,8 +374,8 @@ fn the_shore_input_picks_the_mip_by_texel_size_and_leaves_outside_alone() {
 #[test]
 fn a_pinned_still_window_at_plus_0_3_reads_back_in_every_overlapping_level() {
     const LEVELS: u32 = 6;
-    let mut store = sf_tunables::Tunables::default();
-    let mut settings = sf_shore::ShoreSettings::read(&mut store).expect("registers");
+    let mut store = ol_tunables::Tunables::default();
+    let mut settings = ol_shore::ShoreSettings::read(&mut store).expect("registers");
     settings.swell.height = 0.0;
     let mut setup = crate::gpu_tests::beach_setup();
     setup.sea_level = 0.3;
@@ -383,7 +383,7 @@ fn a_pinned_still_window_at_plus_0_3_reads_back_in_every_overlapping_level() {
     sim.step();
     sim.step();
 
-    let wgsl = crate::shader_tests::compile("sf_shore_bevy::shaders::shore_level_map", &[]).expect("shore_level_map links");
+    let wgsl = crate::shader_tests::compile("ol_shore_bevy::shaders::shore_level_map", &[]).expect("shore_level_map links");
     let pipeline = compute_pipeline(&sim.device, &wgsl, "compose_shore");
     let layout = LevelMapSettings { levels: LEVELS, texels: TEXELS, finest_m: 0.25 }.layout();
     let frame = LevelMapFrame { layout, eye: DVec2::ZERO, origin_cell: IVec3::ZERO, sea_level: 0.0 };
@@ -395,7 +395,7 @@ fn a_pinned_still_window_at_plus_0_3_reads_back_in_every_overlapping_level() {
     let sampler = linear_sampler(&sim.device);
     let (map_a, map_a_view) = map_texture(&sim.device, wgpu::TextureFormat::Rgba32Float, TEXELS, LEVELS);
     let (map_b, map_b_view) = map_texture(&sim.device, wgpu::TextureFormat::Rgba16Float, TEXELS, LEVELS);
-    let f16 = sf_shore::solids::f16_bits;
+    let f16 = ol_shore::solids::f16_bits;
     let layers = (TEXELS * TEXELS) as usize * LEVELS as usize;
     let default_a: Vec<u8> = [0.0f32, -2.0, 0.0, -1.0].iter().flat_map(|v| v.to_le_bytes()).cycle().take(layers * 16).collect();
     sim.queue.write_texture(

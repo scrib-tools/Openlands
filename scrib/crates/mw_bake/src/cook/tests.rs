@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
 use ddsfile::{D3DFormat, Dds, NewD3dParams};
-use sf_bake::{BakeError, Baker, Digest, HashedFile, Input, Inputs, Store};
-use sf_mods::{NormalY, TextureSection};
-use sf_vfs::{MemSource, Vfs, VfsPath};
+use ol_bake::{BakeError, Baker, Digest, HashedFile, Input, Inputs, Store};
+use ol_mods::{NormalY, TextureSection};
+use ol_vfs::{MemSource, Vfs, VfsPath};
 
 use super::*;
 use crate::delight::{DelightIndex, IndexEntry};
@@ -330,7 +330,7 @@ fn normal_companions_cook_linear_with_the_profiles_y_flip() {
     // The levels the encode path writes, level 0 decoded (the cook's own call, so no KTX2 parsing).
     let rgba = decode_rgba("a.png", &normal_png(16, 16, [0.0, -0.6, 0.8])).unwrap().rgba;
     let levels = cook_levels(TexRole::Normal { source_y: SourceY::Down }, &rgba, 16, 16, Bc7Quality::Fast);
-    let texels = sf_texture::decode_level(BlockFormat::Bc5, &levels[0], 16, 16);
+    let texels = ol_texture::decode_level(BlockFormat::Bc5, &levels[0], 16, 16);
     let expected = (f32::midpoint(0.6f32, 1.0) * 255.0).round();
     for t in texels.as_chunks::<4>().0 {
         assert!((f32::from(t[1]) - expected).abs() <= 4.0, "G {} (expected about {expected})", t[1]);
@@ -497,7 +497,7 @@ fn pbr_pack() -> TextureSources {
 
 /// Shipped metal R ↔ canonical metal B (the wareya-pbr `_spec` layout).
 fn rb_swap() -> ChannelMap {
-    use sf_texture::Src;
+    use ol_texture::Src;
     ChannelMap([Src::Channel(Channel::B), Src::Channel(Channel::G), Src::Channel(Channel::R), Src::Unused])
 }
 
@@ -548,8 +548,8 @@ fn plan_orms_reads_each_spec_with_its_own_sources_profile() {
     assert!(!plan.jobs.contains_key("textures/a_spec.dds") && !plan.jobs.contains_key("textures/b_spec.dds"));
     assert!(plan.normals.is_empty());
     // The repair is data: off in the shipped profile, on when the profile lists the quirk.
-    let quirks: Vec<sf_texture::Quirk> = ron::from_str("[FillEmptyLevel0(role: Orm, channel: B)]").unwrap();
-    assert_eq!(quirks, [sf_texture::Quirk::FillEmptyLevel0 { role: PackRole::Orm, channel: Channel::B }]);
+    let quirks: Vec<ol_texture::Quirk> = ron::from_str("[FillEmptyLevel0(role: Orm, channel: B)]").unwrap();
+    assert_eq!(quirks, [ol_texture::Quirk::FillEmptyLevel0 { role: PackRole::Orm, channel: Channel::B }]);
 }
 
 /// TS-2 end to end: a wareya-pbr `_spec` (DXT1) cooks to linear BC1 through the block-exact R↔B
@@ -602,7 +602,7 @@ fn level0_metal_is_rebuilt_only_under_the_quirk() {
     let bytes = metal_in_mips_only_dds();
     let level0_metal = |ktx2: &[u8]| {
         let source = read_source(ktx2).unwrap().unwrap();
-        let texels = sf_texture::decode_level(source.format, source.levels[0], 16, 16);
+        let texels = ol_texture::decode_level(source.format, source.levels[0], 16, 16);
         texels.as_chunks::<4>().0.iter().map(|t| t[2]).collect::<BTreeSet<u8>>()
     };
     let off = OrmJob { layout: rb_swap(), specular: false, fill_level0: None };
@@ -644,7 +644,7 @@ fn depth_job() -> DepthJob {
 
 /// tx-pom: a DXT5 `_nh` splits block-exactly: every level of the depth map is BC4 UNORM (linear)
 /// and decodes as `255 - height`, the source's decoded alpha (within the in-tree decoder's 1/255
-/// interpolant rounding, as `sf_texture`'s split test). An uncompressed one is decoded and cooked.
+/// interpolant rounding, as `ol_texture`'s split test). An uncompressed one is decoded and cooked.
 #[test]
 fn dxt5_height_splits_into_a_complemented_bc4_depth_map() {
     let bytes = noise_dxt5(16, 16, 5, 7);
@@ -660,8 +660,8 @@ fn dxt5_height_splits_into_a_complemented_bc4_depth_map() {
     assert_eq!(depth.levels.len(), 5);
     for (level, (s, d)) in source.levels.iter().zip(&depth.levels).enumerate() {
         let size = 16u32 >> level;
-        let height = sf_texture::decode_level(BlockFormat::Bc3, s, size, size);
-        let got = sf_texture::decode_level(BlockFormat::Bc4, d, size, size);
+        let height = ol_texture::decode_level(BlockFormat::Bc3, s, size, size);
+        let got = ol_texture::decode_level(BlockFormat::Bc4, d, size, size);
         for (h, g) in height.as_chunks::<4>().0.iter().zip(got.as_chunks::<4>().0) {
             assert!((255 - h[3]).abs_diff(g[0]) <= 1, "level {level}: height {} -> depth {}", h[3], g[0]);
         }
@@ -671,7 +671,7 @@ fn dxt5_height_splits_into_a_complemented_bc4_depth_map() {
     let (ktx2, meta) = cook_depth("textures/b_nh.png", &png, &depth_job(), Bc7Quality::Fast);
     assert_eq!((meta.path, meta.format.as_str()), (CookPath::Encoded, "bc4"));
     let level0 = read_source(&ktx2).unwrap().unwrap().levels[0].to_vec();
-    assert!(sf_texture::decode_level(BlockFormat::Bc4, &level0, 16, 16).as_chunks::<4>().0.iter().all(|t| t[0] == 55));
+    assert!(ol_texture::decode_level(BlockFormat::Bc4, &level0, 16, 16).as_chunks::<4>().0.iter().all(|t| t[0] == 55));
 }
 
 /// tx-pom: a depth map larger than [`DEPTH_MAX_SIZE`] drops its top levels: a 2048² `_nh` gives the
@@ -763,24 +763,24 @@ fn layer_publishes_current_depth_companions() {
     assert!(vfs.read(&VfsPath::new("textures/a_nh_depth.ktx2").unwrap()).is_err());
 }
 
-/// Test importer for [`every_static_material_gets_tangents`]: the file is a postcard [`sf_model::Model`].
+/// Test importer for [`every_static_material_gets_tangents`]: the file is a postcard [`ol_model::Model`].
 struct PostcardModel;
 
-impl sf_model::ModelImporter for PostcardModel {
+impl ol_model::ModelImporter for PostcardModel {
     fn extensions(&self) -> &[&str] {
         &["pcm"]
     }
     fn version(&self) -> u32 {
         1
     }
-    fn import(&self, path: &str, bytes: &[u8]) -> Result<sf_model::Model, sf_model::ImportError> {
-        postcard::from_bytes(bytes).map_err(|e| sf_model::ImportError { path: path.into(), message: e.to_string() })
+    fn import(&self, path: &str, bytes: &[u8]) -> Result<ol_model::Model, ol_model::ImportError> {
+        postcard::from_bytes(bytes).map_err(|e| ol_model::ImportError { path: path.into(), message: e.to_string() })
     }
 }
 
 /// A flat `n` x `n` grid in XZ, normal +Y, UV `u` along +X and `v` along +Z (no mirroring).
-fn grid(n: u32, material: u32, uvs: bool) -> sf_model::MeshData {
-    let mut mesh = sf_model::MeshData { material, normals: Some(Vec::new()), uvs: uvs.then(Vec::new), ..sf_model::MeshData::default() };
+fn grid(n: u32, material: u32, uvs: bool) -> ol_model::MeshData {
+    let mut mesh = ol_model::MeshData { material, normals: Some(Vec::new()), uvs: uvs.then(Vec::new), ..ol_model::MeshData::default() };
     for z in 0..=n {
         for x in 0..=n {
             #[allow(clippy::cast_precision_loss)]
@@ -809,9 +809,9 @@ fn grid(n: u32, material: u32, uvs: bool) -> sf_model::MeshData {
 /// `w * cross(N, T)` is `-dP/dv` (the image's up, `tangent.rs`), so `w = 1` everywhere.
 #[test]
 fn every_static_material_gets_tangents() {
-    use sf_bake::ProductKey;
-    use sf_model::steps::{Importers, MeshCookStep};
-    use sf_model::{CookSettings, Cooked, Material, Model, Node};
+    use ol_bake::ProductKey;
+    use ol_model::steps::{Importers, MeshCookStep};
+    use ol_model::{CookSettings, Cooked, Material, Model, Node};
 
     let nodes = (0..3u32)
         .map(|i| {
@@ -867,7 +867,7 @@ fn every_static_material_gets_tangents() {
 }
 
 /// A mod folder that counts whole-file reads.
-struct Counted(sf_vfs::DirSource, Arc<std::sync::atomic::AtomicUsize>);
+struct Counted(ol_vfs::DirSource, Arc<std::sync::atomic::AtomicUsize>);
 
 impl VfsSource for Counted {
     fn label(&self) -> &str {
@@ -923,7 +923,7 @@ impl Folder {
             std::fs::write(data.join(path), bytes).unwrap();
         }
         let reads = Arc::default();
-        let source = Counted(sf_vfs::DirSource::scan("Data Files", &data).unwrap(), Arc::clone(&reads));
+        let source = Counted(ol_vfs::DirSource::scan("Data Files", &data).unwrap(), Arc::clone(&reads));
         Self { vfs: Arc::new(Vfs::builder().mount(source).build()), root, reads }
     }
 

@@ -5,12 +5,12 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use mw_mods::base_record_db;
-use sf_scenekit_bevy::KitActions;
-use sf_scenekit_bevy::sf_scenekit::Kit;
-use sf_surface_bevy::cover::{CoverChannel, CoverSource, LayerImage, SurfaceLayer};
-use sf_surface_bevy::{CoverLayers, PrintFrame, SurfaceWeatherPlugin};
-use sf_tunables_bevy::{SetBy, SetTunable, Tunables};
-use sf_wind_bevy::WindField;
+use ol_scenekit_bevy::KitActions;
+use ol_scenekit_bevy::ol_scenekit::Kit;
+use ol_surface_bevy::cover::{CoverChannel, CoverSource, LayerImage, SurfaceLayer};
+use ol_surface_bevy::{CoverLayers, PrintFrame, SurfaceWeatherPlugin};
+use ol_tunables_bevy::{SetBy, SetTunable, Tunables};
+use ol_wind_bevy::WindField;
 
 use super::*;
 use crate::level::cover::tests::{lying_at, weather_of};
@@ -24,8 +24,8 @@ fn scene(on: bool) -> (Level, App) {
     let snow = LayerImage { width: 4, height: 4, rgba: vec![230; 64] };
     let look = CoverSource { albedo_height: snow, normal: None, arm: None, layer: SurfaceLayer::new(CoverChannel::Snow, "made-up") };
     app.insert_resource(Assets::<Image>::default())
-        .insert_resource(WindField::new(sf_wind_bevy::sf_wind::Wind::default(), sf_wind_bevy::sf_wind::WindSettings::default()))
-        .init_resource::<sf_sky_bevy::WeatherState>()
+        .insert_resource(WindField::new(ol_wind_bevy::ol_wind::Wind::default(), ol_wind_bevy::ol_wind::WindSettings::default()))
+        .init_resource::<ol_sky_bevy::WeatherState>()
         .add_plugins(SurfaceWeatherPlugin)
         .insert_resource(CoverLayers([Some(look), None, None]));
     crate::foot_shapes::add(&mut app, &Arc::new(base_record_db()));

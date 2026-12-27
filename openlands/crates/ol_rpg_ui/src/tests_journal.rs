@@ -3,7 +3,7 @@
 
 use std::collections::HashMap;
 
-use sf_rpg::{EntryDraft, GameTime, HeardLine, RecordId, RpgCommand, StageFlags, WorldRpg};
+use ol_rpg::{EntryDraft, GameTime, HeardLine, RecordId, RpgCommand, StageFlags, WorldRpg};
 
 use super::*;
 
@@ -414,8 +414,8 @@ fn quests_split_active_and_finished_and_sort() {
         (2, 20, 3, true, false)
     );
     assert_eq!(
-        sf_ui::ViewModel::field(&b, "name"),
-        Some(sf_ui::UiValue::Text("bandits".into()))
+        ol_ui::ViewModel::field(&b, "name"),
+        Some(ol_ui::UiValue::Text("bandits".into()))
     );
 
     // A quest book: its title, then its dated entries.

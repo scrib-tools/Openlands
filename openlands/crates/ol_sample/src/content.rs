@@ -7,18 +7,18 @@ use std::path::Path;
 use std::sync::Arc;
 
 use bevy::window::WindowPlugin;
-use sf_base::BaseFolder;
-use sf_combat::projectile::{PROJECTILE_KIND, ProjectileSpec};
-use sf_level::Level;
-use sf_menu_bevy::loading::LoadingPictures;
-use sf_mods::{ContentAdapter, LoadedProfile, ModId, ModRepository, NativeRecords, Profile, Severity, load_profile};
-use sf_records::RecordDb;
-use sf_rpg::rules::{RULE_RECORD, RuleDef};
-use sf_tunables::presets::{Owner, TunableRecord};
-use sf_ui::{Localizer, UiRegistry};
-use sf_ui_css::{CONTENT_SOURCE, UiCssSourcePlugin};
-use sf_vfs::{Vfs, VfsPath};
-use sf_world_host_bevy::WorldFolder;
+use ol_base::BaseFolder;
+use ol_combat::projectile::{PROJECTILE_KIND, ProjectileSpec};
+use ol_level::Level;
+use ol_menu_bevy::loading::LoadingPictures;
+use ol_mods::{ContentAdapter, LoadedProfile, ModId, ModRepository, NativeRecords, Profile, Severity, load_profile};
+use ol_records::RecordDb;
+use ol_rpg::rules::{RULE_RECORD, RuleDef};
+use ol_tunables::presets::{Owner, TunableRecord};
+use ol_ui::{Localizer, UiRegistry};
+use ol_ui_css::{CONTENT_SOURCE, UiCssSourcePlugin};
+use ol_vfs::{Vfs, VfsPath};
+use ol_world_host_bevy::WorldFolder;
 
 use crate::bench::Benchmark;
 use crate::bodies::{BODY_KIND, Body};
@@ -60,7 +60,7 @@ pub struct Content {
     pub benchmark: Option<Benchmark>,
     /// `sf.tunable` records: name, record, the mod that wrote it.
     pub tunables: Vec<(String, TunableRecord, Owner)>,
-    /// Key bindings: context, action, devices (the profile tables of `sf_ui::Keymap`).
+    /// Key bindings: context, action, devices (the profile tables of `ol_ui::Keymap`).
     pub controls: BTreeMap<String, toml::Table>,
     /// What the moves are made from (`combat/`, `tactics/`, `animation/`).
     pub moves: MoveFiles,
@@ -74,7 +74,7 @@ pub struct Content {
     pub screens: UiRegistry,
     /// What everybody in one game must have the same; `None` for a generated world.
     #[cfg(feature = "net")]
-    pub(crate) stage: Option<sf_net::Stage>,
+    pub(crate) stage: Option<ol_net::Stage>,
     vfs: Arc<Vfs>,
 }
 
@@ -97,10 +97,10 @@ impl ContentAdapter for Kinds {
     }
 
     fn register_kinds(&self, db: &mut RecordDb) {
-        sf_tunables_bevy::presets::register_kinds(db).expect("no other adapter registers the tunable kinds");
-        sf_interaction_bevy::sf_interaction::data::register_kinds(db).expect("no other adapter registers the interaction kinds");
-        sf_ai::memory::FactKinds::register(db).expect("no other adapter registers the kinds of deed");
-        db.register_serde::<sf_ai::CalloutDef>(sf_ai::CALLOUT_KIND).expect("no other adapter registers the call-outs");
+        ol_tunables_bevy::presets::register_kinds(db).expect("no other adapter registers the tunable kinds");
+        ol_interaction_bevy::ol_interaction::data::register_kinds(db).expect("no other adapter registers the interaction kinds");
+        ol_ai::memory::FactKinds::register(db).expect("no other adapter registers the kinds of deed");
+        db.register_serde::<ol_ai::CalloutDef>(ol_ai::CALLOUT_KIND).expect("no other adapter registers the call-outs");
         db.register_serde::<Item>(ITEM_KIND).expect("no other adapter registers the item kind");
         db.register_serde::<Person>(PERSON_KIND).expect("no other adapter registers the person kind");
         db.register_serde::<Body>(BODY_KIND).expect("no other adapter registers the body kind");
@@ -109,15 +109,15 @@ impl ContentAdapter for Kinds {
         db.register_serde::<Container>(CONTAINER_KIND).expect("no other adapter registers the container kind");
         db.register_serde::<ProjectileSpec>(PROJECTILE_KIND).expect("no other adapter registers how things fly");
         db.register_serde::<Table>(TABLE_KIND).expect("no other adapter registers the table kind");
-        sf_fx_bevy::sf_fx::register_kinds(db).expect("no other adapter registers the effects");
+        ol_fx_bevy::ol_fx::register_kinds(db).expect("no other adapter registers the effects");
         db.register_serde::<Flame>(FLAME_KIND).expect("no other adapter registers the flame kind");
-        sf_crafting::register_kinds(db).expect("no other adapter registers the kinds of making");
-        sf_effects::item::register_kinds(db).expect("no other adapter registers what items do");
-        sf_rpg::loot::register_kinds(db).expect("no other adapter registers the loot lists");
+        ol_crafting::register_kinds(db).expect("no other adapter registers the kinds of making");
+        ol_effects::item::register_kinds(db).expect("no other adapter registers what items do");
+        ol_rpg::loot::register_kinds(db).expect("no other adapter registers the loot lists");
         db.register_serde::<PlayerFight>(PLAYER_KIND).expect("no other adapter registers the player kind");
         db.register_serde::<RuleDef>(RULE_RECORD).expect("no other adapter registers the dialogue rules");
-        sf_rpg::tracked::register_kinds(db).expect("no other adapter registers the quests' steps");
-        sf_ui::register_kinds(db).expect("no other adapter registers the UI kinds");
+        ol_rpg::tracked::register_kinds(db).expect("no other adapter registers the quests' steps");
+        ol_ui::register_kinds(db).expect("no other adapter registers the UI kinds");
     }
 }
 
@@ -257,7 +257,7 @@ impl Content {
             #[cfg(feature = "net")]
             stage,
             vfs: Arc::clone(&loaded.vfs),
-            tunables: sf_tunables_bevy::presets::mod_values(&loaded.records),
+            tunables: ol_tunables_bevy::presets::mod_values(&loaded.records),
             controls: toml::from_str(&text(&loaded.vfs, "controls.toml")?).map_err(|e| format!("controls.toml: {e}"))?,
             moves,
             items: items(&loaded.records),
@@ -272,7 +272,7 @@ impl Content {
     }
 
     /// The window the game opens in. Set it on Bevy's `DefaultPlugins`. Its close button is the game's, which saves first
-    /// (`sf_menu_bevy::leave`); a benchmark's window closes at once.
+    /// (`ol_menu_bevy::leave`); a benchmark's window closes at once.
     #[must_use]
     pub fn window(&self) -> WindowPlugin {
         self.benchmark.as_ref().map_or_else(|| WindowPlugin { close_when_requested: false, ..WindowPlugin::default() }, Benchmark::window)
@@ -286,7 +286,7 @@ impl Content {
     /// Where the HUD's stylesheet and the pictures of effects are read from. Add it before Bevy's asset plugin.
     #[must_use]
     pub fn styles(&self) -> (UiCssSourcePlugin, EnginePictures) {
-        (UiCssSourcePlugin::new(sf_vfs::bevy::asset_source(Arc::clone(&self.vfs))), EnginePictures)
+        (UiCssSourcePlugin::new(ol_vfs::bevy::asset_source(Arc::clone(&self.vfs))), EnginePictures)
     }
 }
 

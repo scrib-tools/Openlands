@@ -1,5 +1,5 @@
 //! Local light shadows, the Bevy host (spec `docs/specs/local-shadows.md` v2 §3.6, slice L2). The
-//! policy is [`sf_sky::local_shadows`] (L1); the render side is the vendored atlas (`bevy_pbr`
+//! policy is [`ol_sky::local_shadows`] (L1); the render side is the vendored atlas (`bevy_pbr`
 //! patches "own, CW-13b" and "own, local-shadows v2 L2": every drawn face reported).
 //!
 //! Active while `shadow.lamp.v2` and `shadow.lamp.atlas.enabled` are both on ([`v2_active`]); the
@@ -44,16 +44,16 @@ use bevy_pbr::gpu_instance_batch::{GpuBatchedLightVisibility, GpuBatchedMesh3d};
 use bevy_pbr::{point_shadow_faces_seen, AtlasPointShadowMap, PointShadowAtlasFeedback, PointShadowFaceCull};
 use bevy_shape::ViewFrustum;
 use bevy_transform::components::GlobalTransform;
-use sf_diag_bevy::DiagCounters;
-use sf_sky::local_shadows::{
+use ol_diag_bevy::DiagCounters;
+use ol_sky::local_shadows::{
     self as policy, mix, AtlasSizes, Fit, Draw, FrameStats, LightId, LightInput, LightPlan,
     LocalShadows, FACES,
 };
-use sf_sky::shadow_atlas::{guard_band_fov_y, pick_tile_size, sphere_faces, AtlasRect};
-use sf_tunables::{Cost, Effect, FeatureSwitch};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world_bevy::big_space::prelude::Grid;
-use sf_world_bevy::{
+use ol_sky::shadow_atlas::{guard_band_fov_y, pick_tile_size, sphere_faces, AtlasRect};
+use ol_tunables::{Cost, Effect, FeatureSwitch};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world_bevy::big_space::prelude::Grid;
+use ol_world_bevy::{
     BatchedStaticCasters, IndexedCasterBatch, NotLampShadowCaster, StaticCastersChanged, StaticCastersReport,
     WorldOrigin,
 };
@@ -244,7 +244,7 @@ impl Views {
     }
 }
 
-type CameraQuery<'w, 's> = Query<'w, 's, (&'static Camera, &'static GlobalTransform, Option<&'static Frustum>), sf_view_bevy::GameView>;
+type CameraQuery<'w, 's> = Query<'w, 's, (&'static Camera, &'static GlobalTransform, Option<&'static Frustum>), ol_view_bevy::GameView>;
 
 #[derive(Resource, Default)]
 struct HostState {
@@ -758,7 +758,7 @@ fn stand_down(
 
 fn publish(counters: &DiagCounters, s: &LocalShadowsStats) {
     let f = &s.frame;
-    let count = sf_diag_bevy::sf_diag::unit::COUNT;
+    let count = ol_diag_bevy::ol_diag::unit::COUNT;
     for (name, value) in [
         ("lights", f.lights),
         ("ready", f.ready_lights),

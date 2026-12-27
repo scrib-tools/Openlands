@@ -46,7 +46,7 @@ use crate::instances::{
     save_locals,
 };
 use crate::interp::{Interpreter, Locals, RunError, store};
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 /// `mw.script.active_radius`: the script-active region's radius around the player's exterior
 /// cell, in Morrowind cells (1 = the 3x3 block; an interior is always just its own cell). Local
@@ -66,7 +66,7 @@ pub const ACTIVE_RADIUS: Def<u32> = def!(count "mw.script.active_radius" = 1)
 /// stack, by holder then stack (the spec's tick order).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum LocalKey {
-    /// A placed (or spawned) reference: its `PlacementId` (128 bits, `sf_world::PlacementId`).
+    /// A placed (or spawned) reference: its `PlacementId` (128 bits, `ol_world::PlacementId`).
     Placement(u128),
     /// An item in an inventory: the holder's id and the item's `StackId`.
     Stack { holder: u128, stack: u64 },

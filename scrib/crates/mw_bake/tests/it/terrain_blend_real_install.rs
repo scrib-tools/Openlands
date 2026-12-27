@@ -1,4 +1,4 @@
-//! Which placed statics of the last bake blend into the ground (superfargoth terrain.md "Object-terrain blending"):
+//! Which placed statics of the last bake blend into the ground (openlands terrain.md "Object-terrain blending"):
 //! how many stand on either side of `terrain.blend.min_height_m`, with the commonest models near it.
 //!
 //! `cargo test -p mw_bake --test it terrain_blend_real_install:: -- --ignored --nocapture`
@@ -6,22 +6,22 @@
 use std::collections::BTreeMap;
 
 use mw_install::MorrowindInstall;
-use sf_bake::Store;
-use sf_model::Cooked;
-use sf_scene::bake::{CELLS_STEP, parse_cell_subject};
-use sf_scene::{CHAINS_STEP, StaticCellTableView};
-use sf_world::terrain_blend::{TERRAIN_BLEND_MIN_HEIGHT_M, TerrainBlendRules};
+use ol_bake::Store;
+use ol_model::Cooked;
+use ol_scene::bake::{CELLS_STEP, parse_cell_subject};
+use ol_scene::{CHAINS_STEP, StaticCellTableView};
+use ol_world::terrain_blend::{TERRAIN_BLEND_MIN_HEIGHT_M, TerrainBlendRules};
 
 #[test]
 #[ignore = "measurement: needs a Morrowind install and its bake"]
 fn placed_statics_either_side_of_the_minimum_height() {
     let (install, _) = MorrowindInstall::detect(None).expect("Morrowind install");
     let store = Store::open(mw_bake::default_cache_root().expect("cache root")).expect("store");
-    let manifest = store.load_manifest(&mw_bake::profile_name(&install)).expect("the last bake (run `bevyrrowind bake`)");
+    let manifest = store.load_manifest(&mw_bake::profile_name(&install)).expect("the last bake (run `scrib bake`)");
     // Per model: its low and high over every part, and how often it is placed.
     let mut models: BTreeMap<String, (f32, f32, usize)> = BTreeMap::new();
     for (key, digest) in manifest.products.iter().filter(|(k, _)| k.step == CHAINS_STEP) {
-        let Some((model, _)) = sf_scene::bake::parse_chain_subject(&key.subject) else { continue };
+        let Some((model, _)) = ol_scene::bake::parse_chain_subject(&key.subject) else { continue };
         let Ok(bytes) = store.get(digest) else { continue };
         let Ok(Cooked::Static(m)) = Cooked::from_bytes(&bytes) else { continue };
         let e = models.entry(model.to_owned()).or_insert((f32::INFINITY, f32::NEG_INFINITY, 0));

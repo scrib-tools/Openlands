@@ -6,11 +6,11 @@ use std::time::Duration;
 use bevy_app::Last;
 use bevy_time::{Fixed, TimePlugin, TimeUpdateStrategy};
 use glam::{DVec3, Vec3};
-use sf_controller_bevy::{SurfaceId, WaterFloor};
-use sf_records::{RecordFormat, apply_record_file};
-use sf_tunables_bevy::{SetBy, TunablesPlugin};
-use sf_water::{Cascades, SpectrumParams, WaterBody, WaterWorld, WaveTwin, WorldspaceWater};
-use sf_world::Worldspace;
+use ol_controller_bevy::{SurfaceId, WaterFloor};
+use ol_records::{RecordFormat, apply_record_file};
+use ol_tunables_bevy::{SetBy, TunablesPlugin};
+use ol_water::{Cascades, SpectrumParams, WaterBody, WaterWorld, WaveTwin, WorldspaceWater};
+use ol_world::Worldspace;
 
 use super::*;
 
@@ -23,7 +23,7 @@ struct Seen(Vec<(f32, WorldPos)>);
 
 fn records() -> Arc<RecordDb> {
     let mut db = RecordDb::new();
-    sf_fx::register_kinds(&mut db).unwrap();
+    ol_fx::register_kinds(&mut db).unwrap();
     let source = db.add_source("test", &[]);
     assert!(apply_record_file(&mut db, source, RECORDS, RecordFormat::Ron).unwrap().errors.is_empty());
     Arc::new(db)

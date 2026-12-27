@@ -10,14 +10,14 @@
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 
-use sf_records::RecordId;
-use sf_rpg::checks::CheckDb;
-use sf_rpg::rules::{
+use ol_records::RecordId;
+use ol_rpg::checks::CheckDb;
+use ol_rpg::rules::{
     CmpOp, Concept, Criterion, FactKey, FactPath, FactResolver, FactSpec, FactValue, Facts, KeyError, LineRef, MemoryView,
     MissingIs, Mode, NoMemory, NoResolver, PRIORITY_CONTENT, Query, QueryCtx, QuestField, Rule, RuleDb, RuleDbBuilder,
     RuleError, RuleIdx, Selection, Test, event, sym,
 };
-use sf_rpg::{ConversationCtx, DialogueDb, TopicKind};
+use ol_rpg::{ConversationCtx, DialogueDb, TopicKind};
 use tes3::esp::{DialogueInfo, Filter, FilterComparison, FilterFunction, FilterType, FilterValue, Sex};
 
 use crate::barter::SERVICE_REFUSAL_TOPIC;
@@ -405,7 +405,7 @@ impl MwRules {
     }
 
     fn best(&self, concept: Concept, ctx: &ConversationCtx, facts: &dyn Facts, mem: &dyn MemoryView) -> Selection {
-        let mut q = Query::new(concept, QueryCtx::from(ctx), sf_rpg::rules::DialogueTick(0)).mode(Mode::Best);
+        let mut q = Query::new(concept, QueryCtx::from(ctx), ol_rpg::rules::DialogueTick(0)).mode(Mode::Best);
         if let Some(choice) = ctx.choice {
             q = q.with(event::CHOICE, FactValue::Int(i64::from(choice)));
         }

@@ -1,5 +1,5 @@
 //! An actor's lasting states as concerns (`AI28b`; world-reactions.md "Pipeline" 3): a drawn weapon, a sneaking
-//! stance, anything the host reports, become one concern about the actor ([`sf_ai::ConcernObject::Actor`]) that
+//! stance, anything the host reports, become one concern about the actor ([`ol_ai::ConcernObject::Actor`]) that
 //! follows it while the state holds and is gone when it ends.
 //!
 //! - **In** ([`AiActorStates`]): the host writes, each fixed tick before [`crate::AiConcernSystems`], the states a
@@ -13,7 +13,7 @@
 //!   knows who it is (`known_by`), the culprit is the actor itself. The concern is in the board's active worldspace,
 //!   at the actor's feet (its `Mover`, else its [`PerceivablePose`]).
 //! - **Hold**: while the state holds, the concern follows the actor and is refreshed each tick
-//!   ([`sf_ai::ConcernBoard::follow`]: no rays, no merge count), so its ttl only matters if the host vanishes.
+//!   ([`ol_ai::ConcernBoard::follow`]: no rays, no merge count), so its ttl only matters if the host vanishes.
 //! - **End**: a state the actor no longer lists removes its concern (a sheathed weapon is no concern any more).
 //! - **Loitering** (`AI28c`, [`crate::loiter`]): an actor whose [`AiLoiter`] clock is due also shows
 //!   [`crate::ACTOR_LOITERING`]; that concern carries the clock's owner (actor or group), so the observers' relation
@@ -22,15 +22,15 @@
 //!   [`crate::ACTOR_CROWDING`] / [`crate::ACTOR_TAILING`] (or their pressed stage); that concern carries the NPC it is
 //!   about as its owner, so only that NPC answers.
 //!
-//! Not saved (as the board). Bevy glue over `sf_ai::concern`.
+//! Not saved (as the board). Bevy glue over `ol_ai::concern`.
 
 use std::collections::BTreeSet;
 
 use bevy_ecs::prelude::*;
-use sf_ai::{ConcernIn, ConcernKindId, ConcernObject, PerceptTarget};
-use sf_controller::GroundProbe;
-use sf_controller_bevy::Mover;
-use sf_interaction::TagId;
+use ol_ai::{ConcernIn, ConcernKindId, ConcernObject, PerceptTarget};
+use ol_controller::GroundProbe;
+use ol_controller_bevy::Mover;
+use ol_interaction::TagId;
 
 use crate::concerns::{AiConcernBoard, AiConcernFeeds};
 use crate::loiter::{ACTOR_LOITERING, AiLoiter, AiLoiterConfig};
@@ -115,7 +115,7 @@ pub(crate) fn raise_actor_concerns<G: GroundProbe + Resource>(
                     ttl_s: raise.ttl_s,
                     merge_by_room: false,
                 };
-                if !matches!(board.raise(&input, now), sf_ai::RaiseOutcome::New { .. } | sf_ai::RaiseOutcome::Merged(_)) {
+                if !matches!(board.raise(&input, now), ol_ai::RaiseOutcome::New { .. } | ol_ai::RaiseOutcome::Merged(_)) {
                     continue;
                 }
             }

@@ -1,4 +1,4 @@
-# Kit kinds and art style for `bevyrrowind worldgen-kit` (S1, scrib-worldgen
+# Kit kinds and art style for `scrib worldgen-kit` (S1, scrib-worldgen
 # `docs/research/settlements-m2-placement-2026-11-24.md` section 5a): each model of the anchors gets the `kind` of the
 # first rule below one of whose `patterns` is a substring of its lower-case model path (e.g.
 # `meshes/x/ex_hlaalu_b_01.nif`). A model matching no rule is `prop`. Doors (DOOR references) are not kit entries:

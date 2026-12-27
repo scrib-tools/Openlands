@@ -42,7 +42,7 @@ use bevy_pbr::{MeshMaterial3d, StandardMaterial};
 use bevy_time::{Real, Time};
 use bevy_transform::components::GlobalTransform;
 use bevy_ui::{BackgroundColor, GlobalZIndex, Node, PositionType, UiTargetCamera, Val};
-use sf_world::Location;
+use ol_world::Location;
 
 use crate::coords::to_grid;
 use crate::reveal::{RevealAsk, RevealCheck, RevealGate};
@@ -397,7 +397,7 @@ pub(crate) fn run_fade(
     if matches!(fade.phase, FadePhase::Cut) {
         // The hooks ran just before (`run_cut_hooks`): their travel moves the traveler now.
         if fade.queued_travel.take().is_some() {
-            log::info!("sf_world_bevy: fade: a travel requested before the blackout's cut is dropped");
+            log::info!("ol_world_bevy: fade: a travel requested before the blackout's cut is dropped");
         }
         fade.phase = match latest {
             Some(travel) => cut.travel(travel),

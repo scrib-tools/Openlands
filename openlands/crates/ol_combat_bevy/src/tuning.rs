@@ -11,9 +11,9 @@ use std::cell::Cell;
 use bevy_app::{App, Plugin, PreUpdate};
 use bevy_ecs::component::Mutable;
 use bevy_ecs::prelude::*;
-use sf_combat::sf_tunables::Def;
-use sf_combat::{DownTuning, FlinchTuning, LeanRules, ThudTuning, aim, difficulty, down, feel, flinch, lean, lock, sounds};
-use sf_tunables_bevy::{TunableSystems, Tunables};
+use ol_combat::ol_tunables::Def;
+use ol_combat::{DownTuning, FlinchTuning, LeanRules, ThudTuning, aim, difficulty, down, feel, flinch, lean, lock, sounds};
+use ol_tunables_bevy::{TunableSystems, Tunables};
 
 use crate::npc::NpcTuning;
 use crate::settings::CombatDifficulty;

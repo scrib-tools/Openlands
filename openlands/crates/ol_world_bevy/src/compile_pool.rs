@@ -17,7 +17,7 @@ use bevy_app::{App, Last, Plugin};
 use bevy_ecs::prelude::*;
 use bevy_render::render_resource::{install_pipeline_compile_pool, pipeline_compile_pool_installed, set_pipeline_compile_boost};
 use bevy_tasks::TaskPoolBuilder;
-use sf_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::{CatalogWarmup, Precache, PrecacheLimit, RevealGate};
 
@@ -41,23 +41,23 @@ impl Plugin for PipelineCompilePoolPlugin {
         let threads = self.threads.unwrap_or_else(|| compile_pool_threads(bevy_tasks::available_parallelism()));
         app.insert_resource(PipelineCompileThreads {
             pool: threads,
-            play_in_flight: usize::try_from(sf_world::warmup::PLAY_IN_FLIGHT.default_value()).unwrap_or(1),
-            ahead_share: sf_world::warmup::AHEAD_SHARE.default_value(),
+            play_in_flight: usize::try_from(ol_world::warmup::PLAY_IN_FLIGHT.default_value()).unwrap_or(1),
+            ahead_share: ol_world::warmup::AHEAD_SHARE.default_value(),
         })
         .add_systems(Last, limit_precache);
-        let _bound = app.add_tunable(&sf_world::warmup::AHEAD_SHARE).bind_resource(|t: &mut PipelineCompileThreads, v| t.ahead_share = v);
+        let _bound = app.add_tunable(&ol_world::warmup::AHEAD_SHARE).bind_resource(|t: &mut PipelineCompileThreads, v| t.ahead_share = v);
         let _bound = app
-            .add_tunable(&sf_world::warmup::PLAY_IN_FLIGHT)
+            .add_tunable(&ol_world::warmup::PLAY_IN_FLIGHT)
             .bind_resource(|t: &mut PipelineCompileThreads, v| t.play_in_flight = usize::try_from(v).unwrap_or(1));
         if threads == 0 {
-            log::info!("sf_world_bevy: pipeline compile pool off (stock: async-compute threads)");
+            log::info!("ol_world_bevy: pipeline compile pool off (stock: async-compute threads)");
             return;
         }
         // Process-wide: a second app (tests) reuses the first pool.
         if !pipeline_compile_pool_installed() {
             let pool = TaskPoolBuilder::new().num_threads(threads).thread_name("Pipeline Compile".into()).build();
             if install_pipeline_compile_pool(pool) {
-                log::info!("sf_world_bevy: pipeline compile pool {threads} threads while a reveal holds");
+                log::info!("ol_world_bevy: pipeline compile pool {threads} threads while a reveal holds");
             }
         }
         app.add_systems(Last, boost_the_pool);

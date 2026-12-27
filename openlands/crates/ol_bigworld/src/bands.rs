@@ -1,4 +1,4 @@
-//! Tier bands by screen size (spec `superfargoth/docs/specs/big-world-rendering.md` "Tiers"): which representation an
+//! Tier bands by screen size (spec `openlands/docs/specs/big-world-rendering.md` "Tiers"): which representation an
 //! instance gets from its size on screen at the internal render resolution.
 //!
 //! - T0 mesh while the tree's height is at least `bigworld.mesh.switch_px` pixels tall.

@@ -10,7 +10,7 @@ use std::sync::Arc;
 use std::thread::{Builder, JoinHandle};
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError};
+use ol_records::{RecordDb, RecordError};
 
 use crate::own_file::{self, OwnFileError};
 use crate::progress::{EstimateRules, Estimator, Progress, StageDone, WorkTime, minutes_shown};

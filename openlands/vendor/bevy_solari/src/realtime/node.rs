@@ -174,7 +174,7 @@ pub fn solari_lighting(
         pipeline_cache.get_compute_pipeline(pipelines.blend_new_world_cache_samples_pipeline),
         pipeline_cache.get_compute_pipeline(pipelines.presample_light_tiles_pipeline),
         pipeline_cache.get_compute_pipeline(initial_pipeline_id),
-        scene_bindings.lit_bind_group(), // superfargoth patch: skip lightless scenes, as before
+        scene_bindings.lit_bind_group(), // openlands patch: skip lightless scenes, as before
         view_prepass_textures.deferred_view(),
         view_prepass_textures.depth_only_view(),
         view_prepass_textures.motion_vectors_view(),

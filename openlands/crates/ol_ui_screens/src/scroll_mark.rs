@@ -11,7 +11,7 @@ use bevy_picking::Pickable;
 use bevy_ui::prelude::*;
 use bevy_ui::{ComputedNode, IgnoreScroll, ScrollPosition, UiGlobalTransform};
 use bevy_ui_widgets::ScrollArea;
-use sf_ui_bevy::{RichReader, UiScreenRoot};
+use ol_ui_bevy::{RichReader, UiScreenRoot};
 
 use crate::screen_of;
 use crate::widgets::{ScreenColors, part, show};

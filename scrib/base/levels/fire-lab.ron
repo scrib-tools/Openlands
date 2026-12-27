@@ -1,6 +1,6 @@
-// Synthetic test level (docs/specs/test-levels.md): fire and smoke that burn on (superfargoth particles.md; visual check FX-2).
+// Synthetic test level (docs/specs/test-levels.md): fire and smoke that burn on (openlands particles.md; visual check FX-2).
 // Meters, y up, x east, z south. The emitters are made up (`fire-lab.emitters.ron`), played as those inside the game's models are:
-// one switch moves them all between the processor and the graphics card. Open with `bevyrrowind scene level-fire`.
+// one switch moves them all between the processor and the graphics card. Open with `scrib scene level-fire`.
 (
     name: "fire-lab",
     description: "60 m floor at dusk: two torches, one close to a wall, a chimney, a fire, a hundred torches behind; for rain a roof on posts and a pool",

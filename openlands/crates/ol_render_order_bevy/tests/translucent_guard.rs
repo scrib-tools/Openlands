@@ -18,7 +18,7 @@
 //!    in their crate; `Host` and `Missing` sites name a violation id that
 //!    render-order.md lists;
 //! 4. shadows (rule 4, RO-1): a site's own `Material` and the host fog
-//!    material (`sf_atmos_bevy` `FroxelFogExt`) disable shadow casting.
+//!    material (`ol_atmos_bevy` `FroxelFogExt`) disable shadow casting.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -27,12 +27,12 @@ use std::path::{Path, PathBuf};
 #[allow(dead_code)] // `Missing`: no framework site is unfogged today.
 enum Fog {
     /// The material binds `TranslucentFog` and its shader imports
-    /// `sf_render_order_bevy::translucent_fog` (render-order.md rule 1).
+    /// `ol_render_order_bevy::translucent_fog` (render-order.md rule 1).
     Froxel,
     /// Drawn in the transmissive phase (before the sky and the fog composite) and depth-writing:
     /// fogged by the composite like opaque geometry (render-order.md "Frame graph", W-ORDER).
     Composite,
-    /// The crate fogs it its own way (documented in its spec), or draws it with `sf_atmos_bevy`'s `FroxelFogMaterial`.
+    /// The crate fogs it its own way (documented in its spec), or draws it with `ol_atmos_bevy`'s `FroxelFogMaterial`.
     Own,
     /// The host must fog it (e.g. swap to `FroxelFogMaterial`): a tracked gap.
     Host,
@@ -54,7 +54,7 @@ enum Placement {
 }
 
 struct Site {
-    /// Relative to `superfargoth/crates`.
+    /// Relative to `openlands/crates`.
     file: &'static str,
     what: &'static str,
     fog: Fog,
@@ -65,15 +65,15 @@ struct Site {
 
 /// The framework's translucent draws (render-order.md "Material inventory").
 const SITES: &[Site] = &[
-    Site { file: "sf_fx_bevy/src/effects.rs", what: "particle effects from text files (bevy_hanabi cards, blended or added; the same volume, `particle_fog_text`)", fog: Fog::Own, placement: Placement::World, violation: None },
-    Site { file: "sf_human_bevy/src/lib.rs", what: "a garment file's own picture that says Blend -> StandardMaterial", fog: Fog::Host, placement: Placement::World, violation: Some("RO-4") },
-    Site { file: "sf_lod_bevy/src/materials.rs", what: "LightSpriteMaterial (additive distant light glows) and BlendProxyMaterial (blended far-field proxies, B5a)", fog: Fog::Froxel, placement: Placement::World, violation: None },
-    Site { file: "sf_precip_bevy/src/lib.rs", what: "PrecipMaterial (camera-wrapped rain/snow boxes)", fog: Fog::Froxel, placement: Placement::ShaderPlaced, violation: None },
-    Site { file: "sf_surface_bevy/src/kickup.rs", what: "KickupMaterial (shader-flown snow/ash puffs, one fixed mesh)", fog: Fog::Froxel, placement: Placement::ShaderPlaced, violation: None },
-    Site { file: "sf_water_bevy/src/lib.rs", what: "WaterMaterial (clipmap, refractive)", fog: Fog::Composite, placement: Placement::ShaderPlaced, violation: None },
-    Site { file: "sf_water_fx_bevy/src/effects.rs", what: "a waterfall's droplets and mist (bevy_hanabi cards; the same volume and lookup, `froxel_fog_lookup_text`)", fog: Fog::Own, placement: Placement::World, violation: None },
-    Site { file: "sf_weather_bevy/src/lightning.rs", what: "lightning bolts (additive ribbons, pooled, FroxelFogMaterial)", fog: Fog::Own, placement: Placement::WorldOrigin, violation: None },
-    Site { file: "sf_world_bevy/src/spawn.rs", what: "generic model spawn, sf_model Blend -> StandardMaterial", fog: Fog::Host, placement: Placement::World, violation: Some("RO-4") },
+    Site { file: "ol_fx_bevy/src/effects.rs", what: "particle effects from text files (bevy_hanabi cards, blended or added; the same volume, `particle_fog_text`)", fog: Fog::Own, placement: Placement::World, violation: None },
+    Site { file: "ol_human_bevy/src/lib.rs", what: "a garment file's own picture that says Blend -> StandardMaterial", fog: Fog::Host, placement: Placement::World, violation: Some("RO-4") },
+    Site { file: "ol_lod_bevy/src/materials.rs", what: "LightSpriteMaterial (additive distant light glows) and BlendProxyMaterial (blended far-field proxies, B5a)", fog: Fog::Froxel, placement: Placement::World, violation: None },
+    Site { file: "ol_precip_bevy/src/lib.rs", what: "PrecipMaterial (camera-wrapped rain/snow boxes)", fog: Fog::Froxel, placement: Placement::ShaderPlaced, violation: None },
+    Site { file: "ol_surface_bevy/src/kickup.rs", what: "KickupMaterial (shader-flown snow/ash puffs, one fixed mesh)", fog: Fog::Froxel, placement: Placement::ShaderPlaced, violation: None },
+    Site { file: "ol_water_bevy/src/lib.rs", what: "WaterMaterial (clipmap, refractive)", fog: Fog::Composite, placement: Placement::ShaderPlaced, violation: None },
+    Site { file: "ol_water_fx_bevy/src/effects.rs", what: "a waterfall's droplets and mist (bevy_hanabi cards; the same volume and lookup, `froxel_fog_lookup_text`)", fog: Fog::Own, placement: Placement::World, violation: None },
+    Site { file: "ol_weather_bevy/src/lightning.rs", what: "lightning bolts (additive ribbons, pooled, FroxelFogMaterial)", fog: Fog::Own, placement: Placement::WorldOrigin, violation: None },
+    Site { file: "ol_world_bevy/src/spawn.rs", what: "generic model spawn, ol_model Blend -> StandardMaterial", fog: Fog::Host, placement: Placement::World, violation: Some("RO-4") },
 ];
 
 const TRANSLUCENT: [&str; 4] = ["AlphaMode::Blend", "AlphaMode::Add", "AlphaMode::Premultiplied", "AlphaMode::Multiply"];
@@ -102,7 +102,7 @@ fn code(text: &str) -> String {
     body.lines().filter(|l| !l.trim_start().starts_with("//")).collect::<Vec<_>>().join("\n")
 }
 
-/// `superfargoth/crates`-relative paths of files with a translucent site.
+/// `openlands/crates`-relative paths of files with a translucent site.
 fn discovered() -> Vec<(String, String)> {
     let root = crates_dir();
     let mut found = Vec::new();
@@ -188,14 +188,14 @@ fn every_translucent_is_fogged_or_a_tracked_violation() {
                 let binds = files.iter().any(|f| fs::read_to_string(f).is_ok_and(|t| t.contains("TranslucentFog")));
                 // WT-4a (water-translucents.md "Guard"): and the view medium, so it takes the water's fog under water.
                 let medium = files.iter().any(|f| fs::read_to_string(f).is_ok_and(|t| t.contains("TranslucentMedium") && t.contains("filterable = false")));
-                // Shaders sit in `src/shaders/` or beside the Rust files in `src/` (sf_surface_bevy).
+                // Shaders sit in `src/shaders/` or beside the Rust files in `src/` (ol_surface_bevy).
                 let shaders: Vec<PathBuf> = ["src/shaders", "src"]
                     .iter()
                     .filter_map(|d| fs::read_dir(root.join(krate).join(d)).ok())
                     .flat_map(|d| d.flatten().map(|e| e.path()))
                     .filter(|p| p.extension().is_some_and(|x| x == "wesl" || x == "wgsl"))
                     .collect();
-                let imports = shaders.iter().any(|f| fs::read_to_string(f).is_ok_and(|t| t.contains("import sf_render_order_bevy::translucent_fog::") && t.contains("view_fog(")));
+                let imports = shaders.iter().any(|f| fs::read_to_string(f).is_ok_and(|t| t.contains("import ol_render_order_bevy::translucent_fog::") && t.contains("view_fog(")));
                 // No shader of a Froxel crate fogs past the medium (the bare air lookup).
                 let bare: Vec<String> = shaders
                     .iter()
@@ -251,7 +251,7 @@ fn translucents_cast_no_shadows() {
     let no_shadows = |text: &str| code(text).replace(char::is_whitespace, "").contains("fnenable_shadows()->bool{false}");
     let mut errors = Vec::new();
     let mut files: Vec<&str> = SITES.iter().map(|s| s.file).collect();
-    files.push("sf_atmos_bevy/src/transparent.rs");
+    files.push("ol_atmos_bevy/src/transparent.rs");
     for file in files {
         let text = fs::read_to_string(root.join(file)).unwrap_or_default();
         let own = text.contains("impl Material for") || text.contains("impl MaterialExtension for FroxelFogExt");

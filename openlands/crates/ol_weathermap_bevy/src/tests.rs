@@ -3,10 +3,10 @@ use std::sync::Arc;
 use bevy_ecs::change_detection::Tick;
 use bevy_ecs::schedule::{IntoSystemSet, Schedules, SystemSet};
 use bevy_time::TimePlugin;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_weather::{ClimateDrawing, WeatherBook, WeatherState};
-use sf_weather_bevy::WeatherPlugin;
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_weather::{ClimateDrawing, WeatherBook, WeatherState};
+use ol_weather_bevy::WeatherPlugin;
 
 use super::*;
 
@@ -19,11 +19,11 @@ struct Island {
 
 /// A frame loop over the island, its weather travelling; the panel as it starts: off.
 fn app() -> App {
-    let here = concat!(env!("CARGO_MANIFEST_DIR"), "/../sf_weather/examples/weather_page/");
+    let here = concat!(env!("CARGO_MANIFEST_DIR"), "/../ol_weather/examples/weather_page/");
     let read = |file: &str| std::fs::read_to_string(format!("{here}{file}")).unwrap();
     let island: Island = ron::from_str(&read("island.ron")).unwrap();
     let mut db = RecordDb::new();
-    sf_weather::register_kinds(&mut db).unwrap();
+    ol_weather::register_kinds(&mut db).unwrap();
     let source = db.add_source("island", &[]);
     assert!(apply_record_file(&mut db, source, &read("records.ron"), RecordFormat::Ron).unwrap().errors.is_empty());
     let book = WeatherBook::from_db(&db);
@@ -159,7 +159,7 @@ fn it_follows_the_switch_and_the_world() {
     let root = app.world().resource::<Panel>().root;
     let book = Arc::clone(&app.world().resource::<WeatherRecords>().0);
     let land = app.world().resource::<WorldWeatherMap>().climates()[0];
-    let other = sf_weather::ClimateRaster::new(DVec2::ZERO, 500.0, 6, 3, &[Some(land); 18], sf_weather::BORDER_BAND_M).unwrap();
+    let other = ol_weather::ClimateRaster::new(DVec2::ZERO, 500.0, 6, 3, &[Some(land); 18], ol_weather::BORDER_BAND_M).unwrap();
     assert!(book.climate_count() > 0);
     app.insert_resource(WorldWeatherMap::new(other));
     for _ in 0..3 {

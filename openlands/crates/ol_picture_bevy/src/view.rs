@@ -5,7 +5,7 @@ use std::hash::{Hash, Hasher};
 use bevy_asset::{AssetPath, Handle};
 use bevy_math::UVec2;
 use bevy_world_serialization::WorldAsset;
-use sf_tunables::{Def, Tunables, Type};
+use ol_tunables::{Def, Tunables, Type};
 
 use crate::tunables as t;
 

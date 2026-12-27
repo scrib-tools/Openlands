@@ -1,10 +1,10 @@
 //! Layer 3 of the terrain: a generic ground window input (`shore-sim.md` C3). A writer (the shore's sand solver,
-//! `sf_shore_bevy`) publishes two textures over a square of the world: `delta` (`RG32F`: height minus the base ground,
+//! `ol_shore_bevy`) publishes two textures over a square of the world: `delta` (`RG32F`: height minus the base ground,
 //! and the depth of the water standing on it, metres) and `wet` (`RGBA16F`, the sand state: moisture, film, ripple strength, packing). The terrain vertex adds
 //! `delta` (main, prepass, shadow and motion vector passes) and the main fragment tilts its normal by its gradient; the
 //! state feeds the sand look (C4).
 //!
-//! The square is [`GroundWindowFrame`] (world XZ centre, side, local axes), as `sf_shore::ShoreFrame` uses; the
+//! The square is [`GroundWindowFrame`] (world XZ centre, side, local axes), as `ol_shore::ShoreFrame` uses; the
 //! shader's weight is Swash's `domain_mask` (`src/render/common.wgsl:7-10` at `339d120`: a smoothstep over the last
 //! 3 m of the square) times the window's `fade` (`0` off, the moving window's fade-in, D3). Outside the square, at its
 //! faded edge or with `fade` 0 the delta is 0: the shader (`common.wesl` `ground_window_at`) and its CPU twin
@@ -28,7 +28,7 @@ use bevy_math::Vec2;
 use bevy_render::render_resource::{Extent3d, TextureDimension, TextureFormat, TextureUsages};
 
 /// Side of the ground window's `delta` and `wet` textures, texels.
-// tunables: const (capacity: the largest sand grid, `sf_shore::sand::sand_cells_for` 1024 or 2048; the writer resamples)
+// tunables: const (capacity: the largest sand grid, `ol_shore::sand::sand_cells_for` 1024 or 2048; the writer resamples)
 pub const GROUND_WINDOW_TEXELS: u32 = 2048;
 
 /// Where the window lies: world XZ centre `at`, side `size` (m), local +X `ex` and +Z `ez` in world XZ (unit).

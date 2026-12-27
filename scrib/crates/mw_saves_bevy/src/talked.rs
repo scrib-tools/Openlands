@@ -2,8 +2,8 @@
 
 use bevy_ecs::prelude::*;
 use mw_rpg_bevy::dialogue::{Rpg, Talked};
-use sf_save_bevy::SaveSection;
-use sf_save_bevy::sf_save::SectionKey;
+use ol_save_bevy::SaveSection;
+use ol_save_bevy::ol_save::SectionKey;
 
 const KEY: &str = "talked";
 const VERSION: u32 = 1;
@@ -32,9 +32,9 @@ mod tests {
 
     use bevy_app::App;
     use bevy_ecs::message::Messages;
-    use sf_records::RecordDb;
-    use sf_rpg::ActorKey;
-    use sf_save_bevy::{LoadDone, LoadRequest, SaveConfig, SaveDone, SaveRequest, SaveSession, SfSavePlugin};
+    use ol_records::RecordDb;
+    use ol_rpg::ActorKey;
+    use ol_save_bevy::{LoadDone, LoadRequest, SaveConfig, SaveDone, SaveRequest, SaveSession, OlSavePlugin};
 
     use super::*;
 
@@ -46,11 +46,11 @@ mod tests {
         let mut db = RecordDb::new();
         mw_records::register_kinds(&mut db).unwrap();
         let mut app = App::new();
-        app.add_plugins(SfSavePlugin { config: SaveConfig { root: root.to_owned(), background: false, ..Default::default() } });
+        app.add_plugins(OlSavePlugin { config: SaveConfig { root: root.to_owned(), background: false, ..Default::default() } });
         crate::register(&mut app);
         let mut rpg = Rpg::new(Arc::new(db)).unwrap();
         rpg.state.talked.0.extend(met);
-        app.insert_resource(rpg).init_resource::<sf_world_bevy::WorldOverlay>().init_resource::<sf_sky_bevy::GameClock>();
+        app.insert_resource(rpg).init_resource::<ol_world_bevy::WorldOverlay>().init_resource::<ol_sky_bevy::GameClock>();
         app
     }
 

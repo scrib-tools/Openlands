@@ -1,6 +1,6 @@
-//! `sf_dlss`: the NVIDIA NGX (DLSS) side of superfargoth's `dlss_wgpu` facade.
+//! `ol_dlss`: the NVIDIA NGX (DLSS) side of openlands's `dlss_wgpu` facade.
 //!
-//! The game links only the facade (`superfargoth/vendor/dlss_wgpu`), which holds no NVIDIA code;
+//! The game links only the facade (`openlands/vendor/dlss_wgpu`), which holds no NVIDIA code;
 //! this DLL links NVIDIA's `nvsdk_ngx` static library and is shipped separately, with NVIDIA's
 //! `nvngx_dlss.dll` / `nvngx_dlssd.dll` and licence, in a `dlss/` folder next to the game exe.
 //! The two talk through the versioned C ABI in `abi.rs` (one file, shared by both sides).
@@ -63,7 +63,7 @@ use std::{
 // Exports
 
 #[unsafe(no_mangle)]
-pub extern "C" fn sf_dlss_abi_version() -> u32 {
+pub extern "C" fn ol_dlss_abi_version() -> u32 {
     abi::ABI_VERSION
 }
 
@@ -72,12 +72,12 @@ static MODEL: AtomicU32 = AtomicU32::new(0);
 
 /// See [`abi::SYMBOL_SET_MODEL`].
 #[unsafe(no_mangle)]
-pub extern "C" fn sf_dlss_set_model(preset: u32) {
+pub extern "C" fn ol_dlss_set_model(preset: u32) {
     MODEL.store(preset, Ordering::Relaxed);
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn sf_dlss_api_v1() -> *const abi::ApiV1 {
+pub extern "C" fn ol_dlss_api_v1() -> *const abi::ApiV1 {
     &API
 }
 

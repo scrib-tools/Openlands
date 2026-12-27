@@ -4,8 +4,8 @@
 // Exact equality on purpose: the expected values are `OpenMW`'s, computed in the same f32 order.
 #![allow(clippy::float_cmp)]
 
-use sf_records::{RecordDb, RecordId};
-use sf_stats::{
+use ol_records::{RecordDb, RecordId};
+use ol_stats::{
     ActorKey, ApplyCtx, Cause, CauseKind, Inputs, Layer, ModOp, Modifier, Role, Rules, SourceId, SourceKind, StatOp,
     StatOwner, TestModel,
 };
@@ -150,18 +150,18 @@ fn autocalc_npc(level: i16) -> Npc {
     }
 }
 
-fn sheet(t: &MwTable, ops: &[StatOp], player: bool) -> sf_stats::Sheet {
+fn sheet(t: &MwTable, ops: &[StatOp], player: bool) -> ol_stats::Sheet {
     let inputs = Inputs { is_player: player, ..Default::default() };
     let (s, rejected) = new_sheet(t, &rules(t), OWNER, &inputs, ops);
     assert_eq!(rejected, 0);
     s
 }
 
-fn attrs(t: &MwTable, s: &sf_stats::Sheet) -> [f32; 8] {
+fn attrs(t: &MwTable, s: &ol_stats::Sheet) -> [f32; 8] {
     t.idx.attributes.map(|i| s.view(&t.table).base(i))
 }
 
-fn skill(t: &MwTable, s: &sf_stats::Sheet, id: SkillId) -> f32 {
+fn skill(t: &MwTable, s: &ol_stats::Sheet, id: SkillId) -> f32 {
     s.view(&t.table).base(t.idx.skills[id as usize])
 }
 
@@ -189,7 +189,7 @@ fn table_has_the_format_stats_and_roles() {
 fn magnitude_stats_are_appended_after_the_older_indices() {
     let t = table();
     let i = &t.idx;
-    let pos = |s: sf_stats::StatIdx| usize::from(s.0);
+    let pos = |s: ol_stats::StatIdx| usize::from(s.0);
     assert_eq!((pos(i.attributes[0]), pos(i.skills[0]), pos(i.skills[26])), (0, 8, 34));
     assert_eq!((pos(i.fortify_max_magicka), pos(i.health), pos(i.magicka), pos(i.fatigue)), (35, 36, 37, 38));
     assert_eq!((pos(i.level), pos(i.reputation), pos(i.bounty), pos(i.level_progress)), (39, 40, 41, 42));
@@ -205,7 +205,7 @@ fn magnitude_stats_are_appended_after_the_older_indices() {
         assert_eq!(pos(s), 116 + n + after_ai, "{key}");
         let def = t.table.def(s);
         assert_eq!((def.group.as_str(), def.label.as_str(), def.public), ("magnitude", *label, false), "{key}");
-        assert!(matches!(def.kind, sf_stats::StatKind::Value { min, cap: None } if min == 0.0), "{key}");
+        assert!(matches!(def.kind, ol_stats::StatKind::Value { min, cap: None } if min == 0.0), "{key}");
     }
     assert_eq!(t.table.find("ResistFire"), Some(i.magnitudes[12]));
 }
@@ -216,7 +216,7 @@ fn magnitude_stats_are_appended_after_the_older_indices() {
 #[test]
 fn ai_settings_are_appended_after_the_magnitude_stats() {
     let t = table();
-    let pos = |s: sf_stats::StatIdx| usize::from(s.0);
+    let pos = |s: ol_stats::StatIdx| usize::from(s.0);
     assert_eq!((pos(t.idx.attributes[0]), pos(t.idx.fatigue_term)), (0, 115));
     assert_eq!((pos(t.idx.magnitudes[0]), pos(t.idx.magnitudes[23])), (116, 139));
     for (n, key) in AI_SETTINGS.iter().enumerate() {
@@ -224,7 +224,7 @@ fn ai_settings_are_appended_after_the_magnitude_stats() {
         assert_eq!((s, pos(s)), (t.idx.ai_settings[n], 140 + n), "{key}");
         let def = t.table.def(s);
         assert_eq!((def.group.as_str(), def.label.as_str(), def.public), ("ai", "", false), "{key}");
-        assert!(matches!(def.kind, sf_stats::StatKind::Value { min, cap: None } if min == 0.0), "{key}");
+        assert!(matches!(def.kind, ol_stats::StatKind::Value { min, cap: None } if min == 0.0), "{key}");
     }
     assert_eq!(t.table.find("Fight"), Some(t.idx.ai_settings[1]));
     // Water Breathing and Swift Swim (2026-11-28) come after the AI settings: 144, 145.
@@ -239,7 +239,7 @@ fn aidt() -> AiData {
     AiData { hello: 30, fight: 20, flee: 10, alarm: 90, ..Default::default() }
 }
 
-fn ai_bases(t: &MwTable, s: &sf_stats::Sheet) -> [f32; 4] {
+fn ai_bases(t: &MwTable, s: &ol_stats::Sheet) -> [f32; 4] {
     t.idx.ai_settings.map(|i| s.view(&t.table).base(i))
 }
 
@@ -390,10 +390,10 @@ fn record_pools_follow_attributes_by_delta() {
     let ctx = ApplyCtx { owner: OWNER, cause: Cause { kind: CauseKind::Effect, source: None, tick: 1 }, inputs: &inputs };
     let source = SourceId { kind: SourceKind::Effect, id: 9 };
     let fortify = |stat| StatOp::AddModifier(Modifier { stat, layer: Layer::Temporary, op: ModOp::Add, value: 10.0, source });
-    sf_stats::apply(&t.table, &r, &mut s, &[
+    ol_stats::apply(&t.table, &r, &mut s, &[
         StatOp::PoolAdjust { pool: t.idx.fatigue, delta: -225.0, below_zero: false, above_max: false },
     ], &ctx, &mut Vec::new());
-    sf_stats::apply(&t.table, &r, &mut s, &[fortify(t.idx.attributes[1]), fortify(t.idx.attributes[0])], &ctx, &mut Vec::new());
+    ol_stats::apply(&t.table, &r, &mut s, &[fortify(t.idx.attributes[1]), fortify(t.idx.attributes[0])], &ctx, &mut Vec::new());
     let v = s.view(&t.table);
     assert_eq!((v.max(t.idx.magicka), v.current(t.idx.magicka)), (120.0, 120.0));
     assert_eq!((v.max(t.idx.fatigue), v.current(t.idx.fatigue)), (310.0, 77.5));
@@ -560,7 +560,7 @@ fn twelve_byte_npdt_counts_as_autocalc() {
 fn ops_for_missing_keeps_only_missing_stats() {
     let t = table();
     let ops = npc_ops(&t, &MwGmst::vanilla(), &RecordDb::new(), &stored_npc()).unwrap();
-    let missing = [sf_stats::StatKey::new("luck"), sf_stats::StatKey::new("magicka.offset")];
+    let missing = [ol_stats::StatKey::new("luck"), ol_stats::StatKey::new("magicka.offset")];
     let got = ops_for_missing(&t, &ops, &missing);
     assert_eq!(got, vec![
         StatOp::SetBase { stat: t.idx.attributes[7], value: 40.0 },

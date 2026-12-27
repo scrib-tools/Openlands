@@ -31,7 +31,7 @@
   ([engine/shadows](../engine/shadows.md)).
 - Bevy `ContactShadows` default: 16 steps, 0.3 m ray.
 - Mudcrab (Bevy, Skyrim data): 4 cascades at 2048 squared, `maximum_distance` fitted to the streamed radius; its doc
-  names distance, then cascade count, then map size as the levers (`superfargoth/docs/research/perf/README.md` Q5).
+  names distance, then cascade count, then map size as the levers (`openlands/docs/research/perf/README.md` Q5).
 - Our local lights (local-shadows v2 presets, 2026-11-30): Medium and High 48 shadowed lamps in one 2D atlas, tiles
   128-1024 px by screen size. Godot's default atlas holds ~44 omni shadows (88 slots, 2 per omni); HDRP's code default
   is 128 shadow requests (`HDShadowManager.cs` `k_DefaultMaxShadowRequests`).
@@ -63,9 +63,9 @@ Contact shadows: sun and moon, lamps on High and Ultra. Screen-space shadows for
 [engine/shadows](../engine/shadows.md), [engine/lights](../engine/lights.md) and [ledger/shadows](../../ledger/shadows.md).
 
 ## Sources
-- `superfargoth/docs/specs/shadows.md` "Industry comparison"; `superfargoth/docs/research/shadows/README.md` s3;
-  `superfargoth/docs/specs/industry-audit.md` rows 13-14.
+- `openlands/docs/specs/shadows.md` "Industry comparison"; `openlands/docs/research/shadows/README.md` s3;
+  `openlands/docs/specs/industry-audit.md` rows 13-14.
 - Web research done 2026-11-12. Not found: RDR2 cached far-cascade detail, Decima shadow cascade and local-light detail, HDRP max shadowed lights.
-- Research 2026-11-29: [shadows-literature-2026-11-29](../../../superfargoth/docs/research/shadows-literature-2026-11-29.md) (HypeHype 2025 persistent atlas, static/dynamic maps, octahedral omni via cube-then-convert; Hitman atlas; Bo Li static cache 0.84 ms for 2,507 lights on PS4; RAGE: GTA V/RDR2 only, no Rockstar talk); [shadows-ecosystem-2026-11-29](../../../superfargoth/docs/research/shadows-ecosystem-2026-11-29.md) (Makepad local_shadows.rs policy, DynamicLighting-Bevy, Godot, Wicked redraws all, SPUD/Mudcrab 4 lights per frame, OpenMW sun only; Bevy #26161 closed). Gap: HPG/EGSR/JCGT blocked (403/404).
+- Research 2026-11-29: [shadows-literature-2026-11-29](../../../openlands/docs/research/shadows-literature-2026-11-29.md) (HypeHype 2025 persistent atlas, static/dynamic maps, octahedral omni via cube-then-convert; Hitman atlas; Bo Li static cache 0.84 ms for 2,507 lights on PS4; RAGE: GTA V/RDR2 only, no Rockstar talk); [shadows-ecosystem-2026-11-29](../../../openlands/docs/research/shadows-ecosystem-2026-11-29.md) (Makepad local_shadows.rs policy, DynamicLighting-Bevy, Godot, Wicked redraws all, SPUD/Mudcrab 4 lights per frame, OpenMW sun only; Bevy #26161 closed). Gap: HPG/EGSR/JCGT blocked (403/404).
 - Sourced review 2026-11-30 (UE, HDRP/URP source, Godot 4.3 source, S&box, Bevy 0.20.1): table above;
   `docs/reviews/local-shadows-audit-2026-11-30.html`. Not found: UE physics sleep and caching, HDRP per-quality max shadows.

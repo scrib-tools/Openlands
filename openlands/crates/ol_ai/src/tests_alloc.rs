@@ -2,7 +2,7 @@
 
 use crate::alloc::{AllocConfig, AllocInput, Allocator, CpuTier, Pin, Tier, TierCaps, decide_due, first_decide_after};
 use crate::sight::stagger_phase;
-use sf_ids::ActorKey;
+use ol_ids::ActorKey;
 
 const TICK_S: f32 = 1.0 / 60.0;
 

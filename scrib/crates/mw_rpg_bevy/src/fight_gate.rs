@@ -4,8 +4,8 @@ use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
 use mw_game_core::player::HOST_KEY;
 use mw_walkers_bevy::physics::Dead;
-use sf_ai::PerceptTarget;
-use sf_ai_bevy::{AiActor, AiHostilities};
+use ol_ai::PerceptTarget;
+use ol_ai_bevy::{AiActor, AiHostilities};
 
 #[derive(SystemParam)]
 pub struct FightGate<'w, 's> {

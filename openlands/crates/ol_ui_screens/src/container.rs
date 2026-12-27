@@ -29,12 +29,12 @@ use bevy_ui::prelude::*;
 use bevy_time::{Real, Time};
 use bevy_ui::{ComputedNode, ComputedUiRenderTargetInfo, UiScale};
 use bevy_ui_widgets::Activate;
-use sf_rpg::{Holder, StackId};
-use sf_ui_bevy::{
+use ol_rpg::{Holder, StackId};
+use ol_ui_bevy::{
     RichImages, ScreenStackRes, UiAction, UiActionEvent, UiHandlesBack, UiLocalizer,
     UiNavEvent, UiOwnsFocus, UiScreenRoot, WHEEL_LINE,
 };
-use sf_ui_inventory::{Comparison, Encumbrance, InventoryData, InventoryGrid, InventoryView, QuantityPicker};
+use ol_ui_inventory::{Comparison, Encumbrance, InventoryData, InventoryGrid, InventoryView, QuantityPicker};
 
 use crate::carry::{self, Detail, Shown};
 use crate::inventory::{

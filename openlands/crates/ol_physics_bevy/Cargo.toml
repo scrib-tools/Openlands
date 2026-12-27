@@ -1,6 +1,6 @@
 [package]
-name = "sf_physics_bevy"
-description = "Bevy glue for sf_physics: the fixed 60 Hz step of the active worldspace's world, whole-cell rebases around the streaming anchor, interpolated write-back to grid transforms, R0 statics and terrain heightfield chunks inserted from the streaming hooks under a per-frame budget, counters and collider gizmos"
+name = "ol_physics_bevy"
+description = "Bevy glue for ol_physics: the fixed 60 Hz step of the active worldspace's world, whole-cell rebases around the streaming anchor, interpolated write-back to grid transforms, R0 statics and terrain heightfield chunks inserted from the streaming hooks under a per-frame budget, counters and collider gizmos"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -12,12 +12,12 @@ doctest = false
 default = []
 # Collider wireframes (`PhysicsDebug`). Needs the app to add Bevy's gizmo plugin.
 debug = ["dep:bevy_gizmos", "dep:bevy_color"]
-# Character capsules, pushes and impacts for `sf_controller_bevy` movers (P5); body proxies (character-shapes S3).
-controller = ["dep:sf_action_bevy", "dep:sf_controller_bevy", "dep:sf_ragdoll"]
-# Limp ragdolls on characters: `sf_ragdoll` instances, the death handoff, `PhysicsPose` to `sf_anim_bevy` (P7).
-ragdoll = ["dep:sf_ragdoll", "dep:sf_anim", "dep:sf_anim_bevy"]
+# Character capsules, pushes and impacts for `ol_controller_bevy` movers (P5); body proxies (character-shapes S3).
+controller = ["dep:ol_action_bevy", "dep:ol_controller_bevy", "dep:ol_ragdoll"]
+# Limp ragdolls on characters: `ol_ragdoll` instances, the death handoff, `PhysicsPose` to `ol_anim_bevy` (P7).
+ragdoll = ["dep:ol_ragdoll", "dep:ol_anim", "dep:ol_anim_bevy"]
 
-# Minimal Bevy (ARCHITECTURE Â§8b rule 6): the physics itself is Bevy-free (sf_physics).
+# Minimal Bevy (ARCHITECTURE Â§8b rule 6): the physics itself is Bevy-free (ol_physics).
 [dependencies]
 bevy_app = { workspace = true, features = ["std"] }
 # `PlacementSpawner::prepare` (wrapped spawners).
@@ -33,37 +33,37 @@ bevy_tasks = { workspace = true, features = ["futures-lite"] }
 bevy_time = { workspace = true, features = ["std"] }
 bevy_transform = { workspace = true, features = ["std", "bevy-support"] }
 # `TerrainProbe` over the active worldspace's heights (the walkers' ground).
-sf_controller = { workspace = true }
-sf_controller_bevy = { workspace = true, optional = true }
+ol_controller = { workspace = true }
+ol_controller_bevy = { workspace = true, optional = true }
 # Action bodies and movers block each other (`body_block`).
-sf_action_bevy = { workspace = true, optional = true }
-sf_anim = { workspace = true, optional = true }
-sf_anim_bevy = { workspace = true, optional = true }
-sf_coords.workspace = true
-sf_ragdoll = { workspace = true, optional = true }
-# Counters (`physics/...`) when the app runs `SfDiagPlugin`.
-sf_diag_bevy.workspace = true
-sf_physics.workspace = true
+ol_action_bevy = { workspace = true, optional = true }
+ol_anim = { workspace = true, optional = true }
+ol_anim_bevy = { workspace = true, optional = true }
+ol_coords.workspace = true
+ol_ragdoll = { workspace = true, optional = true }
+# Counters (`physics/...`) when the app runs `OlDiagPlugin`.
+ol_diag_bevy.workspace = true
+ol_physics.workspace = true
 # The live switches of `body_block`.
-sf_tunables.workspace = true
-sf_tunables_bevy.workspace = true
+ol_tunables.workspace = true
+ol_tunables_bevy.workspace = true
 # `TerrainHeightsMap`: the heights terrain chunks are built from.
-sf_terrain_bevy.workspace = true
-sf_world.workspace = true
+ol_terrain_bevy.workspace = true
+ol_world.workspace = true
 # Activation hooks, the scheduler's R0 cells, grid coordinates.
-sf_world_bevy.workspace = true
+ol_world_bevy.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]
 # The moving-platform test (IN11b): an action-driven body next to a mover.
-sf_action.workspace = true
-sf_action_bevy.workspace = true
+ol_action.workspace = true
+ol_action_bevy.workspace = true
 # The R0 write-back test: fixture biped, a compiled walk graph.
-sf_anim.workspace = true
-sf_anim_graph = { workspace = true }
-sf_bake.workspace = true
+ol_anim.workspace = true
+ol_anim_graph = { workspace = true }
+ol_bake.workspace = true
 # Item placements in the persistence test.
-sf_vfs.workspace = true
+ol_vfs.workspace = true
 bevy_ecs = { workspace = true, features = ["std", "multi_threaded"] }
 
 [lints]

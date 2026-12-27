@@ -234,7 +234,7 @@ fn calibration_meets_reachable_targets_and_flags_the_ceiling() {
     assert!(!pc.classes[0].ceiling, "the sparse class is unchanged");
 
     // The file round-trips (no warnings written).
-    let dir = std::env::temp_dir().join(format!("sf_worldgen_calib_{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ol_worldgen_calib_{}", std::process::id()));
     cal.write(&dir).expect("write");
     let back = Calibration::read(&dir).expect("read");
     let _ = std::fs::remove_dir_all(&dir);

@@ -9,23 +9,23 @@ use bevy_app::App;
 use bevy_math::{Quat, Vec3};
 use mw_bake::nav::live::{AGENTS_STEP, AGENTS_SUBJECT, CannotBuild, LIVE_DIR, SPACE_STEP, other_tiles};
 use mw_bake::nav::{CELL_STEP, HUMANOID, NavSetup, NavSpace, NavWorld, SpaceInput, bake_nav_of, build_configs};
-use sf_bake::{BakeError, Baker, Manifest, NoInputs, ProductKey, RunCx, Step, Store};
-use sf_controller::steps::COLLISION_COOK;
-use sf_controller::{CollisionMesh, SurfaceId};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_nav::agents::AgentDef;
-use sf_nav::{BuildConfig, TileKey, TileState};
-use sf_nav_bake::{TILES, route_build_rules, tile_subject};
-use sf_nav_bevy::rebuild::{LiveTiles, NoTile};
-use sf_nav_bevy::residency::RING_LOAD_M;
-use sf_nav_bevy::{BakedNavRing, NavMeshes, RingStats};
-use sf_records::{RecordDb, RecordId};
-use sf_tunables_bevy::{SetBy, Tunables};
-use sf_vfs::VfsPath;
-use sf_world::{
+use ol_bake::{BakeError, Baker, Manifest, NoInputs, ProductKey, RunCx, Step, Store};
+use ol_controller::steps::COLLISION_COOK;
+use ol_controller::{CollisionMesh, SurfaceId};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_nav::agents::AgentDef;
+use ol_nav::{BuildConfig, TileKey, TileState};
+use ol_nav_bake::{TILES, route_build_rules, tile_subject};
+use ol_nav_bevy::rebuild::{LiveTiles, NoTile};
+use ol_nav_bevy::residency::RING_LOAD_M;
+use ol_nav_bevy::{BakedNavRing, NavMeshes, RingStats};
+use ol_records::{RecordDb, RecordId};
+use ol_tunables_bevy::{SetBy, Tunables};
+use ol_vfs::VfsPath;
+use ol_world::{
     Anchor, AnchorId, AnchorRole, Budgets, Location, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, TickInput, WorldspaceId,
 };
-use sf_world_bevy::{Streaming, StreamingConfig};
+use ol_world_bevy::{Streaming, StreamingConfig};
 
 use crate::nav_tiles::GameTiles;
 
@@ -83,13 +83,13 @@ fn records_with(tile_cells: u16) -> RecordDb {
 }
 
 /// One agent each, with its cells to a tile.
-fn records_of(agents: &[(sf_nav::AgentClassId, u16)]) -> RecordDb {
+fn records_of(agents: &[(ol_nav::AgentClassId, u16)]) -> RecordDb {
     let mut db = RecordDb::new();
-    sf_nav::agents::register_kinds(&mut db).unwrap();
+    ol_nav::agents::register_kinds(&mut db).unwrap();
     let source = db.add_source("made up", &[]);
     let (radius, height, max_climb) = (0.3, 1.8, 0.4);
     let (cell_size, cell_height) = (0.3, 0.1);
-    for &(sf_nav::AgentClassId(class), tile_cells) in agents {
+    for &(ol_nav::AgentClassId(class), tile_cells) in agents {
         let def = AgentDef { class, radius, height, max_climb, max_slope_deg: None, can_swim: false, links: false, cell_size, cell_height, tile_cells, detail_spacing: 1.8, detail_error: 0.1 };
         db.define(source, RecordId::new(&format!("walker{class}")), def).unwrap();
     }
@@ -115,7 +115,7 @@ impl Bake {
         let mut baker = Baker::new(Store::open(dir.path()).unwrap(), Arc::new(NoInputs));
         baker.register(Slab);
         let world = NavWorld::new(BTreeMap::from([(room(), space(&room())), (yard(), space(&yard()))]), 0.9);
-        let routes = route_build_rules(&sf_tunables_bevy::sf_tunables::Tunables::default());
+        let routes = route_build_rules(&ol_tunables_bevy::ol_tunables::Tunables::default());
         let setup = NavSetup { moves: None, routes, start_radius: None };
         let report = bake_nav_of(&mut baker, records, Arc::new(world), setup, Instant::now());
         assert!(report.failures.is_empty(), "{:?}", report.failures);
@@ -160,8 +160,8 @@ impl Game {
         app.add_plugins((
             bevy_app::TaskPoolPlugin::default(),
             bevy_time::TimePlugin,
-            sf_tunables_bevy::TunablesPlugin,
-            sf_console_bevy::ConsolePlugin,
+            ol_tunables_bevy::TunablesPlugin,
+            ol_console_bevy::ConsolePlugin,
         ));
         crate::nav::add(&mut app, bake.store(), products.clone(), Some(now));
         let mut config = StreamingConfig::default();
@@ -237,7 +237,7 @@ fn over_a_whole_bake_nothing_is_built_and_nothing_opened() {
             assert!(!tiles.exists(&at(&WorldspaceId::new("Nowhere"), x, z)));
         }
     }
-    assert!(!tiles.exists(&TileKey { class: sf_nav::AgentClassId(6), ..at(&room(), 0, 0) }), "an agent the bake never had");
+    assert!(!tiles.exists(&TileKey { class: ol_nav::AgentClassId(6), ..at(&room(), 0, 0) }), "an agent the bake never had");
     assert!(!tiles.opened());
 }
 
@@ -358,7 +358,7 @@ fn agents_with_other_tiles_than_the_bake_build_nothing() {
 /// Two agents, one of them cut otherwise since the bake: the other keeps its navmesh, tiles built later included.
 #[test]
 fn an_agent_with_other_tiles_loses_its_own_navmesh_only() {
-    let small = sf_nav::AgentClassId(HUMANOID.0 + 1);
+    let small = ol_nav::AgentClassId(HUMANOID.0 + 1);
     let bake = Bake::of(&records_of(&[(HUMANOID, 40), (small, 40)]));
     for products in [bake.whole.clone(), bake.without(is_tile)] {
         let classes = |now: &RecordDb| {
@@ -382,7 +382,7 @@ fn a_bake_of_another_navmesh_version_is_refused_and_its_own_tiles_are_read() {
     // The product as it is stored, but for the version's name.
     let agents = ProductKey::new(AGENTS_STEP, AGENTS_SUBJECT);
     let mut stored = bake.store().get(&m.products[&agents]).unwrap();
-    let version = sf_nav_recast::BAKE_TAG.as_bytes();
+    let version = ol_nav_recast::BAKE_TAG.as_bytes();
     let at = stored.windows(version.len()).position(|w| w == version).expect("the version is in it");
     stored[at] = b'X';
     m.products.insert(agents, bake.store().put(&stored, true).unwrap());

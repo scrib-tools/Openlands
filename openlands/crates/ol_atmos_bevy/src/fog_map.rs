@@ -1,9 +1,9 @@
 //! Valley fog on the GPU (weather/fog.md "Valley fog"): fog that lies in the low ground, per place.
 //!
-//! - The game gives the low ground around the camera ([`FogGround`], `sf_atmos::valley_fog::low_ground`
+//! - The game gives the low ground around the camera ([`FogGround`], `ol_atmos::valley_fog::low_ground`
 //!   over its terrain); none: flat ground at sea level.
 //! - `atmos_fog_map` (`fog_map.wesl`) adds the weather at each place (the world weather map's layer E,
-//!   spread over [`ValleyFogLook::fade_m`]; [`sf_atmos::FogSettings::valley`] while one weather covers
+//!   spread over [`ValleyFogLook::fade_m`]; [`ol_atmos::FogSettings::valley`] while one weather covers
 //!   everything): start altitude, density, falloff. Run when an input changed.
 //! - `atmos_valley_fog` (`valley_march.wesl`) marches every fog tile's ray through it into a volume of
 //!   optical depth, per view and frame. Every reader of the fog takes it at its own distance
@@ -44,7 +44,7 @@ const FLAT: (u32, f64) = (256, 64.0); // tunables: const (the weather map's layo
 /// The low ground around the camera, meters of altitude (main world; the game writes it).
 #[derive(Resource, Clone, Debug, Default)]
 pub struct FogGround {
-    /// `size²` altitudes, rows along z (`sf_atmos::valley_fog::low_ground`); empty: flat, at sea level.
+    /// `size²` altitudes, rows along z (`ol_atmos::valley_fog::low_ground`); empty: flat, at sea level.
     pub low: Arc<Vec<f32>>,
     pub size: u32,
     /// Absolute position of the grid's minimum corner, on the texel lattice.
@@ -70,25 +70,25 @@ impl Default for ValleyFogLook {
 }
 
 /// `sky.fog.valley_fade_m`: the distance over which a region's valley fog thins out across its border.
-pub const VALLEY_FADE: sf_tunables::Def<f32> = sf_tunables::def!(float "sky.fog.valley_fade_m" = 1_000.0)
+pub const VALLEY_FADE: ol_tunables::Def<f32> = ol_tunables::def!(float "sky.fog.valley_fade_m" = 1_000.0)
     .range(100.0, 4_000.0)
-    .unit(sf_tunables::Unit::Meters)
+    .unit(ol_tunables::Unit::Meters)
     .help("Over how far a foggy region's fog thins out sideways at its border")
-    .source(sf_tunables::Source::Owner("2026-12-15"))
-    .group(sf_tunables::Group::Sky)
-    .lifetime(sf_tunables::Lifetime::Live);
+    .source(ol_tunables::Source::Owner("2026-12-15"))
+    .group(ol_tunables::Group::Sky)
+    .lifetime(ol_tunables::Lifetime::Live);
 
 /// `sky.fog.valley_ground_radius_m`: how far around a place the low ground it is measured from is sought.
-pub const VALLEY_GROUND_RADIUS: sf_tunables::Def<f32> = sf_tunables::def!(float "sky.fog.valley_ground_radius_m" = 512.0)
+pub const VALLEY_GROUND_RADIUS: ol_tunables::Def<f32> = ol_tunables::def!(float "sky.fog.valley_ground_radius_m" = 512.0)
     .range(64.0, 2_000.0)
-    .unit(sf_tunables::Unit::Meters)
+    .unit(ol_tunables::Unit::Meters)
     .help("Valley fog lies on the lowest ground within this distance: larger = ridges and hills stand clear of it, smaller = it climbs the slopes")
-    .source(sf_tunables::Source::Guess)
-    .group(sf_tunables::Group::Sky)
-    .lifetime(sf_tunables::Lifetime::Live);
+    .source(ol_tunables::Source::Guess)
+    .group(ol_tunables::Group::Sky)
+    .lifetime(ol_tunables::Lifetime::Live);
 
 pub(crate) fn build(app: &mut App) {
-    use sf_tunables_bevy::TunablesAppExt;
+    use ol_tunables_bevy::TunablesAppExt;
     app.init_resource::<FogGround>().init_resource::<ValleyFogLook>();
     let _bound = app.add_tunable(&VALLEY_FADE).bind_resource(|l: &mut ValleyFogLook, v| l.fade_m = v);
     let _bound = app.add_tunable(&VALLEY_GROUND_RADIUS).bind_resource(|l: &mut ValleyFogLook, v| l.ground_radius_m = v);
@@ -312,7 +312,7 @@ pub(crate) fn prepare(
     let (Some(mut gpu), Some(weather)) = (gpu, weather) else { return };
     let gpu = &mut *gpu;
     let map = weather.active;
-    let valley = frame.fog.filter(|_| frame.active).map_or(sf_atmos::ValleyFog::default(), |f| f.valley);
+    let valley = frame.fog.filter(|_| frame.active).map_or(ol_atmos::ValleyFog::default(), |f| f.valley);
     // With a weather map each place has its own; the camera's own weather may have none.
     let most = map.map_or(valley.density, |m| m.valley);
     let camera = views.iter().find(|v| v.3).map(|(_, v, ..)| v.world_from_view.translation());
@@ -421,7 +421,7 @@ pub(crate) fn valley_runs(world: &mut World) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+    use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
     use super::*;
 
@@ -431,7 +431,7 @@ mod tests {
         let look = *app.world().resource::<ValleyFogLook>();
         let map = crate::weather_map::MapView { window: bevy_math::IVec2::ZERO, size: 256, texel_m: 64.0, band_m: 256.0, envelope: [0.0; 4], valley: 0.01 };
         let fade = weather_place(&map, DVec2::ZERO, 64.0, look.fade_m).fade;
-        let density = |x: f32| sf_atmos::valley_fog::spread(fade, |dx, _| f32::from(u8::from(x + dx > 0.0)));
+        let density = |x: f32| ol_atmos::valley_fog::spread(fade, |dx, _| f32::from(u8::from(x + dx > 0.0)));
         (0_u8..100).map(|i| -0.5 * f32::from(i)).take_while(|x| density(*x) > 0.0).last().expect("fog at the border").abs() * 64.0
     }
 

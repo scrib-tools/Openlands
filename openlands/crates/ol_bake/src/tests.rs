@@ -815,23 +815,23 @@ mod hit_cost {
     }
 
     /// Reads a sample of the real store's `nav.tiles` traces: per-file read cost (first read in
-    /// this process, then again) and dynamic inputs per tile by step. `SF_BAKE_STORE` is the bake
-    /// root (e.g. `%LOCALAPPDATA%/bevyrrowind/bake`); `SF_BAKE_SAMPLE` files (default 3000).
+    /// this process, then again) and dynamic inputs per tile by step. `OL_BAKE_STORE` is the bake
+    /// root (e.g. `%LOCALAPPDATA%/scrib/bake`); `OL_BAKE_SAMPLE` files (default 3000).
     #[test]
     #[ignore = "measurement: real nav.tiles traces"]
     #[allow(clippy::cast_precision_loss, reason = "printed measurements")]
     fn real_nav_tile_traces() {
-        let Ok(root) = std::env::var("SF_BAKE_STORE") else {
-            println!("SF_BAKE_STORE not set");
+        let Ok(root) = std::env::var("OL_BAKE_STORE") else {
+            println!("OL_BAKE_STORE not set");
             return;
         };
-        let sample: usize = std::env::var("SF_BAKE_SAMPLE").ok().and_then(|s| s.parse().ok()).unwrap_or(3000);
+        let sample: usize = std::env::var("OL_BAKE_SAMPLE").ok().and_then(|s| s.parse().ok()).unwrap_or(3000);
         let root = std::path::PathBuf::from(root);
         let store = Store::open(&root).unwrap();
         let mut paths: Vec<_> =
             std::fs::read_dir(root.join("traces/nav.tiles")).unwrap().map(|e| e.unwrap().path()).collect();
         paths.sort();
-        if std::env::var("SF_BAKE_FULL").is_ok() {
+        if std::env::var("OL_BAKE_FULL").is_ok() {
             // The whole warm hit path's file work for every tile, at the scheduler's parallelism.
             let t = Instant::now();
             let traces: Vec<Trace> =
@@ -900,7 +900,7 @@ mod hit_cost {
 /// A store's first object lookups from inside rayon tasks must not deadlock: the object listing
 /// runs on rayon, and it used to run inside the cell's `get_or_init`, so a worker waiting in it
 /// could pick up another task reading the same cell and wait on itself. Seen 2026-11-23 as an
-/// idle hang of `sf_nav_bake`'s tests (11 of 300 runs; 0 of 300 with the fix): several bakes on
+/// idle hang of `ol_nav_bake`'s tests (11 of 300 runs; 0 of 300 with the fix): several bakes on
 /// one pool at once, each with a fresh store. This mirrors that: concurrent scopes over fresh
 /// stores, repeated; a round must end well within the timeout.
 #[test]

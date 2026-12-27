@@ -12,8 +12,8 @@ use std::collections::BTreeSet;
 use std::time::Instant;
 
 use glam::{Vec2, Vec3};
-use sf_coords::WorldPos;
-use sf_nav::{BuildConfig, Goal, LinkReport, NavBackend, PathQuery, PathStatus, TileInput};
+use ol_coords::WorldPos;
+use ol_nav::{BuildConfig, Goal, LinkReport, NavBackend, PathQuery, PathStatus, TileInput};
 
 use crate::build::{STAGES, build_tile, build_tile_marked};
 use crate::tests::{GROUND, H, WATER, class, filter, key, loc, table};
@@ -230,7 +230,7 @@ fn tile_bytes_are_the_ones_the_tag_names() {
     assert_eq!(
         (BAKE_TAG, format!("{hash:016x}").as_str()),
         (
-            "navmesh-rs 0.2.6 dnav7 poly64; sf_nav_recast build 3",
+            "navmesh-rs 0.2.6 dnav7 poly64; ol_nav_recast build 3",
             "c318e3330ef9506e"
         ),
         "tiles hold other bytes than before: raise the tag, then write both here"

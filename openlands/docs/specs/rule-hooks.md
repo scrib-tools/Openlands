@@ -1,13 +1,13 @@
-# Rule hooks: Luau overrides for game formulas (`sf_rules`)
+# Rule hooks: Luau overrides for game formulas (`ol_rules`)
 
 Status: draft 2026-11-08 (rule-hooks spec session, docs only; owner: "Yes, spec the hooks"). Nothing built.
 **Owner 2026-11-08, later: everything starts in Rust; the Luau part comes later.** In force now: the house rule that
 every event-rate formula is a pure Rust `fn(&In) -> Out` over one input struct holding every number it reads ("Declaring
-a rule", minus the registry). Deferred until the owner unparks Luau: `sf_rules` as a crate, `@sf/rules`, R1-R3. Because
+a rule", minus the registry). Deferred until the owner unparks Luau: `ol_rules` as a crate, `@sf/rules`, R1-R3. Because
 the formulas already have this shape, wrapping them later changes no caller.
 Builds on [scripting.md](scripting.md) (contexts, watchdog, `@sf/interfaces`), [stats.md](stats.md) "The rules seam",
 [combat.md](combat.md) "The rules seam" and ARCHITECTURE §1b (feel systems behind seams). First consumer outside the
-framework: Bevyrrowind's ROADMAP 2.7 mechanics (barter, persuasion, services, crafting).
+framework: Scrib's ROADMAP 2.7 mechanics (barter, persuasion, services, crafting).
 
 <!-- agent-summary -->
 > **Agent summary.** Every *event-rate* formula behind a feel-system seam is a **rule**: a pure Rust function of one
@@ -70,7 +70,7 @@ load order around a native default.** Sources (research brief 2026-11-08):
 | **Rules** (this spec) | skill gain, level-up gains, hit damage, move costs, barter price, haggle, persuasion, service prices, spell chance, crafting output | Rust default, Luau wrap | numbers: record/GMST patches; logic: `rules.wrap` |
 | Content | quests, dialogue results, scripted events, UI mods | Luau, data (MWScript translated) | scripts, records |
 
-Rule of the house: **if a mod only needs different numbers, it patches records** (sf_records field patches, GMSTs);
+Rule of the house: **if a mod only needs different numbers, it patches records** (ol_records field patches, GMSTs);
 a hook is for changing the logic. A rule's default reads its constants from records, so both routes stay open.
 
 **Rate test** for "is this a rule?": evaluated per *event* (an attack lands, a skill is used, an offer is made, a potion
@@ -79,7 +79,7 @@ and stay `DerivedModel`/`CombatRules::regen`-style Rust, tunable by data only.
 
 ## Design
 
-### Declaring a rule (Rust, Bevy-free `sf_rules`, no mlua)
+### Declaring a rule (Rust, Bevy-free `ol_rules`, no mlua)
 
 ```rust
 /// A rule's stable name: `<owner>.<system>.<what>` (`sf.stats.skill_gain`, `mw.barter.price`).
@@ -98,7 +98,7 @@ pub trait Rule: Send + Sync + 'static {
 pub trait RuleType { fn luau_type() -> &'static str; }
 ```
 
-- The **crate that owns the seam declares the rule** next to the seam (`sf_stats` declares `sf.stats.skill_gain`;
+- The **crate that owns the seam declares the rule** next to the seam (`ol_stats` declares `sf.stats.skill_gain`;
   `mw_rpg` declares `mw.barter.price`). Rules from different owners never share a prefix.
 - **The input is the formula's whole input.** If the default reads a GMST, the GMST's value is a field of the input
   (or of a config struct the default captured at registration, also passed to Luau as `input.config`). A mod sees
@@ -121,7 +121,7 @@ impl Rules {
 - Seams receive `&Rules` beside their model (stats: in `ApplyCtx`/`TickCtx`; combat: a `CombatRules` impl holds an
   `Arc<Rules>`). Models stay testable without scripts: `Rules::none()` always takes the default.
 - `Rules` holds, per declared rule, `Option<Arc<dyn RuleChain>>`. `RuleChain` is the trait the script runtime
-  implements (`sf_script::rules`), so cores depend on `sf_rules` only, never on mlua (build-perf.md rule 1).
+  implements (`ol_script::rules`), so cores depend on `ol_rules` only, never on mlua (build-perf.md rule 1).
 - Calls are **synchronous** and may come from any system on any thread (fixed tick, UI, dialogue). That is safe
   because rules are pure: an override never touches the world, so it needs no script slot or world guard
   (scripting.md "Execution model"). Calls into one mod's state serialise on mlua's state lock (`send` feature); two
@@ -165,8 +165,8 @@ While a rule function runs, its context is in **rule mode** (a flag in the conte
 | `@sf/core` `storage()` **read-only** (state the mod's own handlers wrote) | `math.random`, `sf.random` (use `input.seed` when a rule needs chance) |
 
 Randomness: a rule that rolls (hit chance, persuasion success, alchemy failure) gets `seed: u64` in its input,
-derived by the caller from (owner, tick, call kind) as `sf_stats` `Inputs::seed` already is (net rule 4), and the
-default and overrides draw from `sf_rules::Rng::new(input.seed)` (Rust) / `rules.rng(input.seed)` (Luau, same PCG).
+derived by the caller from (owner, tick, call kind) as `ol_stats` `Inputs::seed` already is (net rule 4), and the
+default and overrides draw from `ol_rules::Rng::new(input.seed)` (Rust) / `rules.rng(input.seed)` (Luau, same PCG).
 
 ### Failure and limits
 
@@ -174,7 +174,7 @@ default and overrides draw from `sf_rules::Rng::new(input.seed)` (Rust) / `rules
   rule in its declaration for heavier ones such as an alchemy preview over many ingredients).
 - On an error, a timeout or an invalid output, **that call falls back to what the failing link's `next(input)` returns
   with the unmodified input** (the chain inward of it), so one broken mod costs its own change only. Logged once per
-  mod and rule with the traceback, counted in `sf_diag`.
+  mod and rule with the traceback, counted in `ol_diag`.
 - 3 faults within 60 s disable **that link** for the session (the mod's other wraps and scripts keep running); the
   player is told as for a suspended context. A context suspended or failed for other reasons drops all its links.
 
@@ -187,7 +187,7 @@ default and overrides draw from `sf_rules::Rng::new(input.seed)` (Rust) / `rules
 
 ### Types and docs
 
-`sf_rules` collects every declaration and emits `rules.d.luau`: one overload of `wrap` per rule, so `luau-lsp` checks
+`ol_rules` collects every declaration and emits `rules.d.luau`: one overload of `wrap` per rule, so `luau-lsp` checks
 `input.buying` and the returned table, plus a generated page listing each rule (owner, version, inputs with their
 meaning, output, rate, default formula source). Owners document each field once, on the Rust struct.
 
@@ -239,11 +239,11 @@ Declared by their seam owners when each seam is (re)built; the 2.7 mechanics are
 
 | Id | Owner (seam) | Event | Input (summary) | Output |
 |---|---|---|---|---|
-| `sf.stats.skill_gain` | `sf_stats` (`SkillUseModel::use_skill`) | a skill use | skill key, use kind, scale, base, progress, class use, specialization match, use value, config | `gain` |
-| `sf.stats.level_up_offer` | `sf_stats` (`LevelingModel::offer`) | level-up screen | level, tallies per attribute, picks | gain per attribute, pick count |
-| `sf.stats.rest` | `sf_stats` (`DerivedModel::rest`) | rest or wait | hours, sleep, attributes it reads, pools | restored per pool |
-| `sf.combat.damage` | `sf_combat` (`CombatRules::resolve_contact`) | a contact | attack, move value, strength, absorb, guarded, poise inputs, profile | health and stamina damage (reaction stays Rust) |
-| `sf.combat.cost` | `sf_combat` (`CombatRules::cost`) | a move start, a hit window | base, strength, class | pool deltas |
+| `sf.stats.skill_gain` | `ol_stats` (`SkillUseModel::use_skill`) | a skill use | skill key, use kind, scale, base, progress, class use, specialization match, use value, config | `gain` |
+| `sf.stats.level_up_offer` | `ol_stats` (`LevelingModel::offer`) | level-up screen | level, tallies per attribute, picks | gain per attribute, pick count |
+| `sf.stats.rest` | `ol_stats` (`DerivedModel::rest`) | rest or wait | hours, sleep, attributes it reads, pools | restored per pool |
+| `sf.combat.damage` | `ol_combat` (`CombatRules::resolve_contact`) | a contact | attack, move value, strength, absorb, guarded, poise inputs, profile | health and stamina damage (reaction stays Rust) |
+| `sf.combat.cost` | `ol_combat` (`CombatRules::cost`) | a move start, a hit window | base, strength, class | pool deltas |
 | `mw.barter.price` | `mw_rpg` (`PriceModel`, 2.7) | an offer row | base value, buying, mercantile and personality and luck (both sides), disposition, fatigue terms, GMSTs | price |
 | `mw.barter.haggle` | `mw_rpg` (2.7) | an offer | offered vs asked, both sides' terms, seed | accepted, disposition change |
 | `mw.persuasion` | `mw_rpg` (2.7) | admire, intimidate, taunt, bribe | kind, amount, both sides' terms, disposition, seed | success, disposition change |
@@ -252,7 +252,7 @@ Declared by their seam owners when each seam is (re)built; the 2.7 mechanics are
 | `mw.alchemy.potion` | crafting (2.7, planned crate) | brew, preview | ingredients' effects, alchemy skill, apparatus quality, attributes, seed | effects with magnitude and duration, success |
 | `mw.enchant.result` | crafting (2.7, planned crate) | enchant, preview | effects, soul, item capacity, enchant skill, seed | charge, cost, chance |
 
-`sf.*` rows are framework seams any pack gets; `mw.*` rows are Bevyrrowind's and follow its adapter specs once
+`sf.*` rows are framework seams any pack gets; `mw.*` rows are Scrib's and follow its adapter specs once
 written. Not rules (per-tick, data only): `DerivedModel::pool_base`/`derived`/`regen`, `CombatRules::regen` and
 `can_start`, disposition while filtering dialogue (evaluated per INFO; a cached `mw.disposition` per conversation is
 an open question).
@@ -286,9 +286,9 @@ reload rebuilds the chain. Each declared rule: its default against the ported fo
 | Slice | Deliverable | Verify |
 |---|---|---|
 | **R0** | This spec, owner answers | owner |
-| **R1** | `sf_rules` (Bevy-free, no mlua): `RuleId`, `Rule`, `RuleType` (+ derive or macro), `Rules::eval` fast path, `RuleChain` trait, `Rng`, counters | unit tests with a fake chain |
-| **R2** | `sf_script::rules` + `@sf/rules` (`wrap`, `rng`), chain build in load order, rule mode, per-link limits and fallback, `rules.d.luau` | tests in `sf_script` (Luau, no Bevy) |
-| **R3** | Bevy wiring (`Rules` resource built after script start, rebuilt on reload), console `rules`, `sf_diag` | headless app test |
+| **R1** | `ol_rules` (Bevy-free, no mlua): `RuleId`, `Rule`, `RuleType` (+ derive or macro), `Rules::eval` fast path, `RuleChain` trait, `Rng`, counters | unit tests with a fake chain |
+| **R2** | `ol_script::rules` + `@sf/rules` (`wrap`, `rng`), chain build in load order, rule mode, per-link limits and fallback, `rules.d.luau` | tests in `ol_script` (Luau, no Bevy) |
+| **R3** | Bevy wiring (`Rules` resource built after script start, rebuilt on reload), console `rules`, `ol_diag` | headless app test |
 | **R4** | First seam: `sf.stats.skill_gain` through `SkillUseModel`, plus an example mod (`mods/examples/fast_learner`) | exact stat tests unchanged without the mod; with it, gain × 2 |
 | **R5** | `sf.combat.damage` / `cost` | combat tests unchanged; an example wrap |
 | **R6+** | Each 2.7 mechanic declares its rule in its own slice (house rule from R1 on) | per mechanic |

@@ -6,12 +6,12 @@
 use std::collections::BTreeMap;
 
 use mw_stats::MwGmst;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::service::{
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::service::{
     Currency, DealTotals, Holdings, LabelRef, MerchantMoney, PurseRule, QuoteLine, ServiceCtx, ServiceEffect,
     ServiceKind, ServiceRules, ServiceShape, SessionId, Side, TradeConfig, TradeEnv, TradeSession, WorldServices,
 };
-use sf_rpg::{
+use ol_rpg::{
     ActorKey, AttrValue, Attrs, CharacterRpg, ConversationCtx, GameTime, Holder, ItemStack, Loadout, PlayerId,
     RpgCommand, StackId,
 };

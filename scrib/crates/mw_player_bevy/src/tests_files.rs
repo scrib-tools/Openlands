@@ -1,14 +1,14 @@
-//! Base content slice 4 (`bevyrrowind/docs/specs/base-content.md`): the sword sheet, its NPC tactics and the move rules
+//! Base content slice 4 (`scrib/docs/specs/base-content.md`): the sword sheet, its NPC tactics and the move rules
 //! are read through the VFS, so a mod's layer over the base folders changes the sheet, the tactics and the rule set.
 
-use sf_action::RuleKey;
-use sf_vfs::{DirSource, MemSource, Vfs};
+use ol_action::RuleKey;
+use ol_vfs::{DirSource, MemSource, Vfs};
 
 use crate::{PlayerFiles, rules_with};
 
 /// The base folders as the builtin mod mounts them, then a made-up mod's layer `with` over them.
 fn vfs_with(mod_layer: MemSource) -> Vfs {
-    let (framework, game) = (sf_base::FRAMEWORK.dir().unwrap(), mw_base::GAME.dir().unwrap());
+    let (framework, game) = (ol_base::FRAMEWORK.dir().unwrap(), mw_base::GAME.dir().unwrap());
     Vfs::builder()
         .mount(DirSource::scan("base:framework", framework).unwrap())
         .mount(DirSource::scan("base:game", game).unwrap())
@@ -40,7 +40,7 @@ fn a_mod_layer_changes_one_attacks_field_and_the_compiled_sheet() {
     assert_eq!(base.iter().zip(&layered).filter(|(a, b)| (**a - **b).abs() > 1e-6).count(), 1, "exactly the one field changed");
     assert!(layered.contains(&77.0));
     let len = |_: &str| Some(1.0);
-    assert!(sf_combat::load(&files.sword_1h, &len).is_ok(), "the layered sheet compiles");
+    assert!(ol_combat::load(&files.sword_1h, &len).is_ok(), "the layered sheet compiles");
 }
 
 /// A mod's tactics file wins, and the game's combat plugin loads it into the fighters' book (C6e).
@@ -51,19 +51,19 @@ fn a_mod_layer_changes_the_sword_tactics() {
     let modded = shipped.replacen(line, "    skill: 0.9,", 1);
     let vfs = vfs_with(MemSource::new("made-up-mod").with(mw_combat::SWORD_1H_TACTICS_PATH, modded));
     let files = PlayerFiles::from_vfs(&vfs);
-    let sheet = sf_combat::load(&files.sword_1h, &|_: &str| Some(1.0)).unwrap();
+    let sheet = ol_combat::load(&files.sword_1h, &|_: &str| Some(1.0)).unwrap();
     let mut app = bevy_app::App::new();
     crate::combat::load_npc_tactics(&mut app, &sheet, mw_combat::SWORD_1H_TACTICS_PATH, &files.tactics);
-    let book = app.world().resource::<sf_combat_bevy::npc::TacticsBook>();
+    let book = app.world().resource::<ol_combat_bevy::npc::TacticsBook>();
     assert_eq!(book.tables.get(&sheet.key).map(|t| t.tactics.skill), Some(Some(0.9)));
 }
 
 #[test]
 fn a_mod_layer_changes_one_rule_of_the_rule_set() {
-    let shipped = sf_action::BASE_RULES.as_str();
+    let shipped = ol_action::BASE_RULES.as_str();
     assert!(shipped.contains("slots: [\"loco.move\"]"));
     let modded = shipped.replacen("slots: [\"loco.move\"]", "slots: [\"loco.made_up\"]", 1);
-    let vfs = vfs_with(MemSource::new("made-up-mod").with(sf_action::BASE_RULES_PATH, modded));
+    let vfs = vfs_with(MemSource::new("made-up-mod").with(ol_action::BASE_RULES_PATH, modded));
     let slots_of = |files: &PlayerFiles| rules_with(files, &[], None).rules.get(RuleKey::of("loco")).unwrap().rule.slots.clone();
     assert_eq!(slots_of(&PlayerFiles::from_base()), ["loco.move"]);
     assert_eq!(slots_of(&PlayerFiles::from_vfs(&vfs)), ["loco.made_up"]);
@@ -75,14 +75,14 @@ fn a_mods_broken_files_fall_back_one_by_one() {
     let shipped = PlayerFiles::from_base();
     let good = shipped.tactics.clone() + "\n// made up";
     // Parses, but the set cannot be built from it.
-    let id = sf_action::SEAT_RULES.split("id: \"").nth(1).and_then(|t| t.split('"').next()).expect("a rule id");
-    let wrong_rule = sf_action::SEAT_RULES.replacen(&format!("id: \"{id}\""), "id: \"\"", 1);
-    assert_ne!(wrong_rule, *sf_action::SEAT_RULES);
+    let id = ol_action::SEAT_RULES.split("id: \"").nth(1).and_then(|t| t.split('"').next()).expect("a rule id");
+    let wrong_rule = ol_action::SEAT_RULES.replacen(&format!("id: \"{id}\""), "id: \"\"", 1);
+    assert_ne!(wrong_rule, *ol_action::SEAT_RULES);
     let vfs = vfs_with(
         MemSource::new("made-up-mod")
-            .with(sf_action::BASE_RULES_PATH, "(")
-            .with(sf_action::TRAVERSAL_RULES_PATH, vec![0xff_u8, 0xfe, 0x00])
-            .with(sf_action::SEAT_RULES_PATH, wrong_rule)
+            .with(ol_action::BASE_RULES_PATH, "(")
+            .with(ol_action::TRAVERSAL_RULES_PATH, vec![0xff_u8, 0xfe, 0x00])
+            .with(ol_action::SEAT_RULES_PATH, wrong_rule)
             .with(mw_combat::SWORD_1H_PATH, "cut o")
             .with(mw_combat::CREATURE_SHEET_PATH, "")
             .with(mw_graphs::first_person::FIRST_PERSON_PATH, "(")
@@ -109,8 +109,8 @@ fn rules_that_do_not_build_give_the_shipped_ones() {
 /// its numbers reach what the fight reads; a broken one falls back.
 #[test]
 fn the_difficulty_steps_come_from_the_games_file() {
-    use sf_combat::difficulty::{BUILTIN_PATH, DifficultyTable};
-    use sf_combat_bevy::settings::CombatDifficulty;
+    use ol_combat::difficulty::{BUILTIN_PATH, DifficultyTable};
+    use ol_combat_bevy::settings::CombatDifficulty;
     let shipped = PlayerFiles::from_vfs(&vfs_with(MemSource::new("empty-mod"))).difficulty;
     assert_eq!(shipped, mw_base::GAME.text(BUILTIN_PATH), "the game's file, not the framework's");
     let table = DifficultyTable::from_ron(&shipped).unwrap();
@@ -133,8 +133,8 @@ fn the_difficulty_steps_come_from_the_games_file() {
 /// Wired, not only declared: a live `combat.assist.windup_rate` reaches what the options hand the fight.
 #[test]
 fn an_override_of_the_slower_windups_reaches_the_options_bridge() {
-    use sf_combat_bevy::settings::{CombatDifficulty, CombatSettingsPlugin};
-    use sf_console_bevy::sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+    use ol_combat_bevy::settings::{CombatDifficulty, CombatSettingsPlugin};
+    use ol_console_bevy::ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
     let mut app = bevy_app::App::new();
     app.add_plugins((TunablesPlugin, CombatSettingsPlugin));
     crate::combat::register_tunables(&mut app);

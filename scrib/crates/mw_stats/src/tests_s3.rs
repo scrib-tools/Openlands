@@ -4,8 +4,8 @@
 
 #![allow(clippy::float_cmp)]
 
-use sf_records::RecordId;
-use sf_stats::{
+use ol_records::RecordId;
+use ol_stats::{
     ActorKey, ApplyCtx, Cause, CauseKind, IncreaseSource, Inputs, Refused, Rules, Sheet, StatEvent, StatIdx, StatOp,
     StatOwner, TickCtx,
 };
@@ -41,7 +41,7 @@ fn player(t: &MwTable, rules: &Rules) -> Sheet {
 fn run(t: &MwTable, rules: &Rules, sheet: &mut Sheet, ops: &[StatOp], inputs: &Inputs) -> (usize, Vec<StatEvent>) {
     let mut events = Vec::new();
     let ctx = ApplyCtx { owner: OWNER, cause: cause(CauseKind::Rules), inputs };
-    let rejected = sf_stats::apply(&t.table, rules, sheet, ops, &ctx, &mut events);
+    let rejected = ol_stats::apply(&t.table, rules, sheet, ops, &ctx, &mut events);
     (rejected, events)
 }
 
@@ -259,7 +259,7 @@ fn fatigue_regenerates_per_second_awake() {
     let start = s.view(&t.table).current(fatigue);
     let tick = |s: &mut Sheet, inputs: &Inputs| {
         let ctx = TickCtx { owner: OWNER, tick: 1, dt: 0.25, inputs };
-        sf_stats::tick(&t.table, &rules, s, &ctx, &mut Vec::new());
+        ol_stats::tick(&t.table, &rules, s, &ctx, &mut Vec::new());
     };
     for _ in 0..4 {
         tick(&mut s, &player_inputs());
@@ -340,7 +340,7 @@ fn the_same_ops_give_the_same_sheet_and_events() {
         all.extend(run(&t, &rules, &mut s, &[StatOp::LevelUp { picks: SmallVec::from_slice(&picks) }], &player_inputs()).1);
         for n in 0..30 {
             let ctx = TickCtx { owner: OWNER, tick: n, dt: 1.0 / 60.0, inputs: &player_inputs() };
-            sf_stats::tick(&t.table, &rules, &mut s, &ctx, &mut all);
+            ol_stats::tick(&t.table, &rules, &mut s, &ctx, &mut all);
         }
         all.extend(run(&t, &rules, &mut s, &[StatOp::Rest { hours: 1.0, sleep: true }], &player_inputs()).1);
         (s, all)

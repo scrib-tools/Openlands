@@ -1,7 +1,7 @@
 //! The start page's own words ([`StartLabels`]). The time left and "Stopping" are [`crate::SetupLabels`]'s.
 
 use bevy_ecs::prelude::Resource;
-use sf_ui::setup_parts::{PartNow, PartState, Stock};
+use ol_ui::setup_parts::{PartNow, PartState, Stock};
 
 /// Fixed words of the start page ([`crate::StartPage`]): English here, their Fluent ids in `stock_words.rs`. A part's name and what
 /// is missing without it are its record's.

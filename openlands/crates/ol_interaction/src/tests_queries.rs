@@ -4,9 +4,9 @@
 #![allow(clippy::many_single_char_names)] // a, b, s: targets and slots in short scenarios
 
 use glam::{Quat, Vec3};
-use sf_ids::ActorKey;
-use sf_records::RecordId;
-use sf_world::PlacementId;
+use ol_ids::ActorKey;
+use ol_records::RecordId;
+use ol_world::PlacementId;
 use smallvec::{SmallVec, smallvec};
 
 use crate::*;

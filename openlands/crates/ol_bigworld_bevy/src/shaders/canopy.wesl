@@ -1,6 +1,6 @@
 // The far forest on the ground's surface (big-world-rendering.md "T2 in the terrain"): the two calls the terrain makes
 // under `CANOPY`. The bindings and the parameter slots are the terrain's (`CanopyLayer`); what is in them is ours
-// (`sf_bigworld_bevy`'s `CanopyPlugin`, `slots`).
+// (`ol_bigworld_bevy`'s `CanopyPlugin`, `slots`).
 //
 // Cover: two array layers a clipmap level, (cover, cover * height m, cover * rho, valid) and (cover * albedo, -). A cell
 // not measured yet is all zeros, so linear filtering stays weighted by `valid`.
@@ -10,13 +10,13 @@ import super::canopy_math::{
     canopy_crown_weight, canopy_edge_weight, canopy_footprint_weight, canopy_keep, canopy_light, canopy_mask, canopy_raise,
     canopy_tau, canopy_view_cover,
 };
-import sf_terrain_bevy::shaders::common::{
+import ol_terrain_bevy::shaders::common::{
     MIN_LOD, P_CANOPY, P_MORPH, camera_position, canopy_cover, canopy_crowns, layer_sampler, pf,
 };
-import sf_terrain_bevy::shaders::surface::TerrainSurface;
+import ol_terrain_bevy::shaders::surface::TerrainSurface;
 import bevy_pbr::render::mesh_view_bindings::{lights, view};
 
-// Slots, from P_CANOPY (`sf_bigworld_bevy` `slots`).
+// Slots, from P_CANOPY (`ol_bigworld_bevy` `slots`).
 const S_LEVELS: u32 = 0u; // x levels, y 1 / cells a side, z edge fade (cells), w lift scale
 const S_CROWN: u32 = 1u;  // x keep start (m), y keep end (m), z mean crown (m), w 1 / crown texture's edge (1/m)
 const S_LOOK: u32 = 2u;   // xy crown texture's offset, z roughness, w tint

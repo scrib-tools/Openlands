@@ -11,14 +11,14 @@ use bevy_image::Image;
 use bevy_math::{DVec3, UVec2, Vec3};
 use bevy_shader::Shader;
 use bevy_transform::components::{GlobalTransform, Transform};
-use sf_bigworld::{
+use ol_bigworld::{
     CanopySpecies, CanopyTile, ClipSettings, Instance, InstanceSource, SpeciesDims, SyntheticForest, TileKey, ViewScale,
     tunables,
 };
-use sf_coords::WorldPos;
-use sf_terrain_bevy::{CanopyLayer, ClipmapWrites, TerrainCamera, TerrainOrigin};
-use sf_tunables_bevy::sf_tunables::SetBy;
-use sf_tunables_bevy::{SetTunable, TunablesPlugin};
+use ol_coords::WorldPos;
+use ol_terrain_bevy::{CanopyLayer, ClipmapWrites, TerrainCamera, TerrainOrigin};
+use ol_tunables_bevy::ol_tunables::SetBy;
+use ol_tunables_bevy::{SetTunable, TunablesPlugin};
 
 use crate::canopy::cover_texels;
 use crate::{CanopyForest, CanopyPlugin, CanopySettings, CanopyStats, canopy_slots};
@@ -147,7 +147,7 @@ fn a_fill_uploads_the_measured_cells() {
             let want = cover_texels(Some(measured(&clip, level, world))).map(|t| {
                 let mut bytes = [0; 8];
                 for (b, v) in bytes.as_chunks_mut::<2>().0.iter_mut().zip(t) {
-                    *b = sf_terrain_bevy::f16_bits(v).to_le_bytes();
+                    *b = ol_terrain_bevy::f16_bits(v).to_le_bytes();
                 }
                 bytes
             });
@@ -161,7 +161,7 @@ fn a_fill_uploads_the_measured_cells() {
 
 /// The cell of `level` over world point `at`, measured on its own.
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-fn measured(clip: &ClipSettings, level: u32, at: DVec3) -> sf_bigworld::CanopyCell {
+fn measured(clip: &ClipSettings, level: u32, at: DVec3) -> ol_bigworld::CanopyCell {
     let tile_m = f64::from(clip.tile_m);
     let key = TileKey::new((at.x / tile_m).floor() as i32, (at.z / tile_m).floor() as i32);
     let tile = CanopyTile::measure(&*edge(), &[SPECIES], key, clip.tile_m, clip.cells_per_tile, &mut Vec::new()).pyramid();
@@ -195,7 +195,7 @@ fn an_override_of_every_tunable_changes_the_layer() {
     ];
     for (name, value, texture) in cases {
         let before = layer(&app);
-        let old = app.world().resource::<sf_tunables_bevy::Tunables>();
+        let old = app.world().resource::<ol_tunables_bevy::Tunables>();
         let old = old.var(old.id(name).expect("registered")).value().to_string();
         set(&mut app, name, value);
         let after = layer(&app);

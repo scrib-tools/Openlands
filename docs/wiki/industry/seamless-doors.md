@@ -2,14 +2,14 @@
 
 How to see through an open door into another space (interior/exterior) and walk through it with no fade, what
 the OpenMW seamless-doors fork does, and what fits Scrib (Bevy 0.20, DLSS/TAA, separate worldspaces). Status:
-the feature is parked (ROADMAP "Seamless portals", M9a/M9b); design spec `superfargoth/docs/specs/portals.md`.
+the feature is parked (ROADMAP "Seamless portals", M9a/M9b); design spec `openlands/docs/specs/portals.md`.
 
 ## Who said what
 
 | Who, when | Position |
 |---|---|
 | Our spike + owner, 2026-10-12 | Render to texture: a second camera draws the far side into an image shown on a box at the door. Worked, then parked (opt-in, fades stay default) with open faults: DLSS/TAA smear the opening (no motion vectors), ~1.3 EV step looking in, sky light map rebuilt on walking out, a dark band just past the plane, unmeasured cost. Spike deleted 2026-10-19. |
-| Research doc, 2026-11-08 (`superfargoth/docs/research/seamless-interiors-2026-11-08.md` 4.4) | Keep render to texture over "OpenMW's stencil pass", judged flat-lit from an older fork (duron27/openmw-seamless); fix temporal faults with a material whose prepass samples the portal camera's prepass. |
+| Research doc, 2026-11-08 (`openlands/docs/research/seamless-interiors-2026-11-08.md` 4.4) | Keep render to texture over "OpenMW's stencil pass", judged flat-lit from an older fork (duron27/openmw-seamless); fix temporal faults with a material whose prepass samples the portal camera's prepass. |
 | Fork author, 2026-12-17 ([Geckostya/openmw-seamlessdoors](https://github.com/Geckostya/openmw-seamlessdoors), head `f99b35a16`) | Stencil portal in the main camera pass: the far cell is a subgraph moved by the door link and drawn where a stencil marks the doorway, with its own lights, sun, fog and sky (uniform override per subgraph). |
 | Opus session, 2026-12-18 | The fork's same-pass drawing sidesteps every parked fault; it is not flat-lit, so the research doc's reason for render to texture is weakened. Bevy would need a stencil patch or a shader clip. Leaned to same-pass. |
 | Fable 5.2 agent, 2026-12-18 (code reading, nothing run) | Keep render to texture, but composite it into the main view **before** DLSS/TAA, depth and motion vectors included. Same-pass loses in Bevy. Verdict on the fork below. |
@@ -28,7 +28,7 @@ its same-pass lean.
   transparents, the doorway mask (depth-tested, unclipped depth) copies far colour into the main HDR target and
   writes a depth cap so near water and particles stay behind it. Before DLSS/TAA, the far view's motion vectors
   and depth go into the main view's `ViewPrepassTextures`, which are public
-  (`superfargoth/vendor/bevy_core_pipeline/src/prepass/mod.rs:126-143`) and are what DLSS reads
+  (`openlands/vendor/bevy_core_pipeline/src/prepass/mod.rs:126-143`) and are what DLSS reads
   (`vendor/bevy_anti_alias/src/dlss/node.rs:50-51,79-80`). The far camera is the main camera times a rigid link,
   so its screen motion vectors are valid main-view vectors. **No Bevy patch.**
 - **Exposure, bloom, tonemapping** run once on the merged frame: exposure is the viewer's.
@@ -66,7 +66,7 @@ Good for doorway geometry on real Morrowind data, poor for architecture (one 2,1
   README's "Tried and dropped" list.
 - **Avoid:** per-subgraph uniform overrides (no Bevy equivalent); all player collision off near the door
   (`mwphysics/mtphysics.cpp`); far side built synchronously, actors frozen; door swap table and colours in code.
-  GPL-3: the bake heuristics may be ported into `bevyrrowind/` with file and commit cited.
+  GPL-3: the bake heuristics may be ported into `scrib/` with file and commit cited.
 
 ## Open for the owner
 

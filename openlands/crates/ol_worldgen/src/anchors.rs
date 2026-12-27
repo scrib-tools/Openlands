@@ -1,5 +1,5 @@
 //! Anchors of a scaled world: authored patches that move rigidly instead of scaling (spec
-//! `bevyrrowind/docs/specs/worldgen-adapter.md` "Same map at 10×", step 3; framework spec `worldgen.md`).
+//! `scrib/docs/specs/worldgen-adapter.md` "Same map at 10×", step 3; framework spec `worldgen.md`).
 //!
 //! A scaled world maps a source point `p` (metres, x east, y north) to `S·p`. An anchor keeps its authored
 //! content at 1:1: every point inside its footprint moves rigidly with the anchor's centre `c`,
@@ -187,7 +187,7 @@ mod tests {
 
     #[test]
     fn anchors_json_round_trip() {
-        let dir = std::env::temp_dir().join(format!("sf_worldgen_anchors_{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ol_worldgen_anchors_{}", std::process::id()));
         let t = AnchorTransform::new(10.0, vec![place()]);
         t.write(&dir).unwrap();
         let back = AnchorTransform::read(&dir).unwrap().unwrap();

@@ -4,13 +4,13 @@
 
 use glam::{Quat, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
-use sf_world::PlacementId;
+use ol_records::RecordId;
+use ol_world::PlacementId;
 use smallvec::SmallVec;
 
 use crate::light::LightDef;
 
-/// 32-bit FNV-1a, the same hash `sf_action` keys its tags with, so a tag hashed here and there
+/// 32-bit FNV-1a, the same hash `ol_action` keys its tags with, so a tag hashed here and there
 /// is the same value on every peer.
 #[must_use]
 pub const fn fnv1a32(bytes: &[u8]) -> u32 {

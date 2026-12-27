@@ -1,10 +1,10 @@
 //! `LW5` law tests (crime.md "Tests": Law flow, Jurisdictions; fake clock = explicit ticks and days).
 
 use glam::{IVec3, Vec3};
-use sf_coords::WorldPos;
-use sf_ids::{ActorKey, PlayerId};
-use sf_records::RecordId;
-use sf_stats::StatKey;
+use ol_coords::WorldPos;
+use ol_ids::{ActorKey, PlayerId};
+use ol_records::RecordId;
+use ol_stats::StatKey;
 
 use crate::{
     ArrestIn, ArrestKind, ArrestOptionDef, ArrestRefusal, ArrestSession, BountyCause, CrimeEffect, CrimeId, CrimeLedger,

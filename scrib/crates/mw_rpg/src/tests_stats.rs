@@ -1,9 +1,9 @@
 //! The PC stat filter functions against a test sheet (stats.md S6): exact thresholds on either
 //! side, faction rank, and neutral without a sheet (no default character).
 
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{ActorKey, ConversationCtx, DialogueRules, PlayerId};
-use sf_stats::{ApplyCtx, Cause, CauseKind, Inputs, Sheet, StatOp, StatOwner};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{ActorKey, ConversationCtx, DialogueRules, PlayerId};
+use ol_stats::{ApplyCtx, Cause, CauseKind, Inputs, Sheet, StatOp, StatOwner};
 use tes3::esp::{
     Dialogue, DialogueInfo, DialogueType2, Filter, FilterComparison, FilterFunction, FilterType,
     FilterValue,
@@ -36,7 +36,7 @@ fn table() -> MwTable {
 fn player_sheet(t: &MwTable) -> Sheet {
     let idx = &t.idx;
     let rules = openmw_rules(t, &MwGmst::vanilla());
-    let owner = StatOwner::Player(sf_stats::PlayerKey(1));
+    let owner = StatOwner::Player(ol_stats::PlayerKey(1));
     let inputs = Inputs { is_player: true, ..Inputs::default() };
     let ops = [
         StatOp::SetBase { stat: idx.attributes[0], value: 50.0 },
@@ -49,7 +49,7 @@ fn player_sheet(t: &MwTable) -> Sheet {
     assert_eq!(rejected, 0);
     let hurt = [StatOp::PoolAdjust { pool: idx.health, delta: -20.0, below_zero: false, above_max: false }];
     let ctx = ApplyCtx { owner, cause: Cause { kind: CauseKind::Combat, source: None, tick: 0 }, inputs: &inputs };
-    assert_eq!(sf_stats::apply(&t.table, &rules, &mut sheet, &hurt, &ctx, &mut Vec::new()), 0);
+    assert_eq!(ol_stats::apply(&t.table, &rules, &mut sheet, &hurt, &ctx, &mut Vec::new()), 0);
     sheet
 }
 

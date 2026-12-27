@@ -37,11 +37,11 @@ use std::sync::Arc;
 
 use bevy_ecs::prelude::*;
 use glam::Vec3;
-use sf_interaction::{
+use ol_interaction::{
     BreakQueue, DAMAGE_SCRIPT, DestructState, DestructibleDef, Frame, Hit, InteractableDef, InvalidReason, TagId,
     Tick, UserKey, apply_damage, break_seed, force_stage,
 };
-use sf_world::PlacementId;
+use ol_world::PlacementId;
 
 use crate::{IndexChange, InteractionSettings, InteractionTick};
 
@@ -153,11 +153,11 @@ pub struct DestructChanged {
 
 /// One released break (the core's event): the host's stage hook, debris, crime and noise read it.
 #[derive(Message, Clone, Copy, Debug, PartialEq)]
-pub struct Destroyed(pub sf_interaction::Destroyed);
+pub struct Destroyed(pub ol_interaction::Destroyed);
 
 /// The breaks waiting for their release (`interact.debris.breaks_per_tick` per tick).
 #[derive(Resource, Clone, Debug)]
-pub struct PendingBreaks(pub BreakQueue<sf_interaction::Destroyed>);
+pub struct PendingBreaks(pub BreakQueue<ol_interaction::Destroyed>);
 
 impl Default for PendingBreaks {
     fn default() -> Self {
@@ -273,7 +273,7 @@ fn land(
     for stage in hit.crossed.clone() {
         let removes = def.stages[usize::from(stage)].model.is_none();
         d.gone |= removes;
-        pending.0.push(sf_interaction::Destroyed {
+        pending.0.push(ol_interaction::Destroyed {
             tick: now,
             placement,
             stage,

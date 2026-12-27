@@ -1,5 +1,5 @@
 //! The player makes noise NPCs can hear (`AI8c2`; ai.md "Stimuli" → "Noise"): footsteps by gait and
-//! landings, written as `sf_ai_bevy` [`NoiseEvent`]s from gameplay state on the fixed tick, after
+//! landings, written as `ol_ai_bevy` [`NoiseEvent`]s from gameplay state on the fixed tick, after
 //! the player moves ([`ActionSystems::Move`]) and after the sight chain advanced the perception clock
 //! ([`AiPerceptionSystems::Sight`]), before [`AiPerceptionSystems::Hearing`]: heard the same tick,
 //! stamped with this tick. Nothing here reads audio or animation (`mw_audio_bevy` plays footsteps
@@ -17,7 +17,7 @@
 //!   emits nothing. Airborne, flying, swimming or no-clip: no steps.
 //! - **Landing.** Airborne → grounded on foot emits one landing noise at the feet, its reach from the
 //!   drop height the impact speed is worth (`v² / 2g`, the impact energy per unit weight; `v` the
-//!   last airborne tick's vertical speed, as `sf_action`'s `BodyMemory::air_vspeed`): none below
+//!   last airborne tick's vertical speed, as `ol_action`'s `BodyMemory::air_vspeed`): none below
 //!   [`LAND_MIN_DROP_M`], else [`LAND_BASE_M`] plus [`LAND_PER_DROP`] per meter of drop above it,
 //!   capped at [`LAND_MAX_M`]. The stride restarts on landing.
 //! - **Reveal.** Footsteps and landings reveal their source: `source` the host player
@@ -36,13 +36,13 @@
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use mw_game_core::player::{HOST_KEY, PlayerBody};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionSystems};
-use sf_ai::{NoiseKindId, PerceptTarget};
-use sf_ai_bevy::{AiPerceptClock, AiPerceptionSystems, NoiseEvent};
-use sf_controller::{Gait, Locomotion, MoverMode, SurfaceId};
-use sf_coords::WorldPos;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionSystems};
+use ol_ai::{NoiseKindId, PerceptTarget};
+use ol_ai_bevy::{AiPerceptClock, AiPerceptionSystems, NoiseEvent};
+use ol_controller::{Gait, Locomotion, MoverMode, SurfaceId};
+use ol_coords::WorldPos;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
 
 // --- Tunables ---------------------------------------------------------------------------------
 

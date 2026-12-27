@@ -1,5 +1,5 @@
 //! `AI8f1` search core (`docs/specs/ai.md` "Perception": the Searching band runs the HTN `search`
-//! at the last known position: look, widen, give up on ttl). Bevy-free; `sf_ai_bevy` (`AI8f2`) runs
+//! at the last known position: look, widen, give up on ttl). Bevy-free; `ol_ai_bevy` (`AI8f2`) runs
 //! the goals through the existing `MoveTo` / `Face` executors and filters points by nav.
 //!
 //! **Pattern** (the industry's searched-area model: TLOU2's search at the last known position,
@@ -35,9 +35,9 @@ use std::f32::consts::TAU;
 
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_world::{Location, WorldspaceId};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_world::{Location, WorldspaceId};
 use thiserror::Error;
 
 use crate::exec::{ExecGait, FaceTarget, OperatorKind, wrap_angle, yaw_toward};
@@ -55,7 +55,7 @@ pub fn register_search_operator(ops: &mut Operators) -> OperatorId {
     ops.add(OP_SEARCH)
 }
 
-/// The search pattern's tunables (`ai.perception.*`, bound in `sf_ai_bevy`).
+/// The search pattern's tunables (`ai.perception.*`, bound in `ol_ai_bevy`).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SearchPatternConfig {
     /// Points per ring (range 1-16).
@@ -71,13 +71,13 @@ pub struct SearchPatternConfig {
 impl Default for SearchPatternConfig {
     fn default() -> Self {
         Self {
-            // tunables: const (bound from ai.perception.search_ring_points in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.perception.search_ring_points in ol_ai_bevy; Guess)
             ring_points: 6,
-            // tunables: const (bound from ai.perception.search_look_half_deg in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.perception.search_look_half_deg in ol_ai_bevy; Guess)
             look_half_deg: 60.0,
-            // tunables: const (bound from ai.perception.search_uncertain_mul in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.perception.search_uncertain_mul in ol_ai_bevy; Guess)
             uncertain_mul: 2.0,
-            // tunables: const (bound from ai.perception.search_inner_frac in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.perception.search_inner_frac in ol_ai_bevy; Guess)
             inner_frac: 0.5,
         }
     }

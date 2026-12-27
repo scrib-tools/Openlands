@@ -15,17 +15,17 @@ mw_nif.workspace = true
 mw_records.workspace = true
 ron.workspace = true
 serde.workspace = true
-sf_coords.workspace = true
-sf_groundcover.workspace = true
+ol_coords.workspace = true
+ol_groundcover.workspace = true
 # `map`: the map data model the exterior's records derive (places, regions).
-sf_map.workspace = true
-sf_records.workspace = true
-sf_terrain.workspace = true
-sf_vfs.workspace = true
-sf_world.workspace = true
+ol_map.workspace = true
+ol_records.workspace = true
+ol_terrain.workspace = true
+ol_vfs.workspace = true
+ol_world.workspace = true
 tes3 = { workspace = true, features = ["esp"] }
 thiserror.workspace = true
-# The shipped groundcover data (`bevyrrowind/base/data/groundcover.ron`), read at run time.
+# The shipped groundcover data (`scrib/base/data/groundcover.ron`), read at run time.
 mw_base.workspace = true
 
 [dev-dependencies]

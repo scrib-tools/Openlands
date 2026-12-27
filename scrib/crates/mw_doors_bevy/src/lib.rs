@@ -25,12 +25,12 @@ use mw_game_core::perf::{Off, Part};
 use mw_game_core::player::{PlayerBody, UsePressed};
 use mw_interaction::{DefaultAction, runs_default};
 use mw_world::CellEnvironment;
-use sf_interaction_bevy::{ActivationSystems, UseApproved};
-use sf_sky_bevy::sf_sky::ExposurePlace;
-use sf_sky_bevy::{CameraPlace, ExposedBackground, SkyCamera};
-use sf_terrain_bevy::{TerrainCamera, TerrainPatch, TerrainWorld};
-use sf_world::{DoorLink, LinkEnd, Location, Worldspace, WorldspaceId};
-use sf_world_bevy::{
+use ol_interaction_bevy::{ActivationSystems, UseApproved};
+use ol_sky_bevy::ol_sky::ExposurePlace;
+use ol_sky_bevy::{CameraPlace, ExposedBackground, SkyCamera};
+use ol_terrain_bevy::{TerrainCamera, TerrainPatch, TerrainWorld};
+use ol_world::{DoorLink, LinkEnd, Location, Worldspace, WorldspaceId};
+use ol_world_bevy::{
     ActiveWorldspace, DoorLinks, FadeTransition, StartTravel, StreamingSystems, TravelArrived, WorldPosOf,
     WorldspaceRecords, WorldspaceRegistry,
 };
@@ -56,7 +56,7 @@ pub struct WorldLinks {
 }
 
 impl WorldLinks {
-    pub fn build(db: &sf_records::RecordDb) -> Self {
+    pub fn build(db: &ol_records::RecordDb) -> Self {
         let records = mw_world::WorldRecords::build(db);
         let by_cell: HashMap<_, _> = records.environments.into_iter().collect();
         let environments = records
@@ -79,12 +79,12 @@ impl WorldLinks {
 #[must_use]
 pub fn placed_door_link(
     from: WorldspaceId,
-    door: sf_world::PlacementId,
-    door_pose: sf_coords::WorldTransform,
+    door: ol_world::PlacementId,
+    door_pose: ol_coords::WorldTransform,
     to: &Location,
     to_yaw_deg: f32,
 ) -> DoorLink {
-    let arrival = sf_coords::WorldTransform {
+    let arrival = ol_coords::WorldTransform {
         pos: to.pos,
         rotation: Quat::from_rotation_y(to_yaw_deg.to_radians()),
         scale: Vec3::ONE,
@@ -148,7 +148,7 @@ pub fn add(app: &mut App, world: WorldLinks, use_door: u32) {
         .add_systems(
             Update,
             activate
-                .after(sf_script_bevy::ScriptSlot::Update)
+                .after(ol_script_bevy::ScriptSlot::Update)
                 .after(ActivationSystems::Default)
                 .before(StreamingSystems::Transition),
         )
@@ -156,12 +156,12 @@ pub fn add(app: &mut App, world: WorldLinks, use_door: u32) {
         // `SkyCamera` insert/remove, or a portal crossing renders one frame
         // with the other side's atmosphere and environment light (the
         // crossing flash, portal3: luma 21 -> 177 -> 38 walking in at noon).
-        .add_systems(Update, (worldspace_look, camera_place, sync_free_camera).after(StreamingSystems::Transition).before(sf_sky_bevy::SkySystems::Apply))
+        .add_systems(Update, (worldspace_look, camera_place, sync_free_camera).after(StreamingSystems::Transition).before(ol_sky_bevy::SkySystems::Apply))
         // After the terrain spawns its patches, before visibility: never a frame on a stale layer.
         .add_systems(
             PostUpdate,
             terrain_layers
-                .after(sf_terrain_bevy::TerrainSystems::Update)
+                .after(ol_terrain_bevy::TerrainSystems::Update)
                 .before(bevy_camera::visibility::VisibilitySystems::CheckVisibility),
         );
 }
@@ -225,7 +225,7 @@ pub fn arrival_rotation(rotation: Quat) -> Quat {
 pub fn sync_free_camera(
     mut arrived: MessageReader<TravelArrived>,
     mut cams: Query<&mut FreeCameraState>,
-    mut history: Option<ResMut<sf_sky_bevy::TemporalHistory>>,
+    mut history: Option<ResMut<ol_sky_bevy::TemporalHistory>>,
 ) {
     for travel in arrived.read() {
         if let Some(h) = history.as_mut() {
@@ -256,14 +256,14 @@ fn activate(
     settled: Option<Res<Settled>>,
     positions: WorldPosOf,
     cams: Query<(Entity, &GlobalTransform), With<DoorUser>>,
-    bodies: Query<&sf_action_bevy::ActionBody, With<PlayerBody>>,
+    bodies: Query<&ol_action_bevy::ActionBody, With<PlayerBody>>,
     mut approved: MessageReader<UseApproved>,
     mut travel: MessageWriter<StartTravel>,
 ) {
     let opened: Vec<_> = approved
         .read()
-        .filter(|a| a.activation.actor == sf_script_bevy::PLAYER && runs_default(DefaultAction::TravelDoor, a.verb))
-        .map(|a| sf_world::PlacementId(a.activation.target.0))
+        .filter(|a| a.activation.actor == ol_script_bevy::PLAYER && runs_default(DefaultAction::TravelDoor, a.verb))
+        .map(|a| ol_world::PlacementId(a.activation.target.0))
         .collect();
     if fade.is_active() {
         return;
@@ -362,7 +362,7 @@ pub fn worldspace_look(
     calibration: Res<LightCalibration>,
     off: Res<Off>,
     mut ambient: ResMut<GlobalAmbientLight>,
-    outdoors: Option<ResMut<sf_audio_bevy::ListenerOutdoors>>,
+    outdoors: Option<ResMut<ol_audio_bevy::ListenerOutdoors>>,
     cams: Query<(Entity, Has<SkyCamera>, Has<TerrainCamera>), With<DoorUser>>,
     terrain: Option<Res<TerrainWorld>>,
     mut seen: Local<Option<(Entity, WorldspaceId)>>,
@@ -392,7 +392,7 @@ pub fn worldspace_look(
         *ambient = GlobalAmbientLight { color: amb.color, brightness: amb.brightness, ..GlobalAmbientLight::default() };
         // The sky camera left its `AmbientLight` override on the camera,
         // which wins over the global resource: the cell's replaces it.
-        e.remove::<(SkyCamera, TerrainCamera, sf_atmos_bevy::CloudCamera)>().insert((amb, background));
+        e.remove::<(SkyCamera, TerrainCamera, ol_atmos_bevy::CloudCamera)>().insert((amb, background));
         info!("worldspace look: interior {}", ws.as_str());
         return;
     }
@@ -404,7 +404,7 @@ pub fn worldspace_look(
     if sky && !has_sky && !off.has(Part::Sky) {
         e.insert(SkyCamera { environment_light: !off.has(Part::Envmap), ..SkyCamera::default() });
         if !off.has(Part::Clouds) || !off.has(Part::Fog) {
-            e.insert(sf_atmos_bevy::CloudCamera);
+            e.insert(ol_atmos_bevy::CloudCamera);
         }
     }
     // The land is the active terrain provider's: the exterior's, or a level with `land_draw: Terrain` (whose
@@ -479,7 +479,7 @@ fn terrain_layers(
 mod tests {
     use super::*;
     use bevy_math::Vec2;
-    use sf_coords::{WorldPos, WorldTransform};
+    use ol_coords::{WorldPos, WorldTransform};
 
     fn end(ws: &str, at: Vec3) -> LinkEnd {
         let frame = WorldTransform::from_pos(WorldPos::from_f64(at.as_dvec3()));
@@ -542,7 +542,7 @@ mod tests {
     /// AIL-2a: a placed door's link leaves from the door, lands where asked, and leads back nowhere.
     #[test]
     fn a_placed_door_link_is_one_way_from_the_door() {
-        let door = sf_world::PlacementId(42);
+        let door = ol_world::PlacementId(42);
         let pose = WorldTransform::from_pos(WorldPos::from_f64(glam::DVec3::new(0.0, 0.0, -2.0)));
         let to = Location::new(WorldspaceId::new("Balmora, Eight Plates"), WorldPos::from_f64(glam::DVec3::new(5.0, 1.0, 5.0)));
         let link = placed_door_link(WorldspaceId::new("level ai"), door, pose, &to, 90.0);
@@ -561,7 +561,7 @@ mod tests {
     #[test]
     fn use_action_opens_a_doorless_link_end_not_raw_e() {
         use bevy_input::{ButtonInput, keyboard::KeyCode};
-        use sf_world_bevy::WorldspaceRoot;
+        use ol_world_bevy::WorldspaceRoot;
         let mut app = App::new();
         app.add_message::<UseApproved>()
             .add_message::<StartTravel>()
@@ -576,7 +576,7 @@ mod tests {
             .init_resource::<ButtonInput<KeyCode>>()
             .add_systems(Update, activate);
         let root = app.world_mut().spawn(WorldspaceRoot { id: WorldspaceId::new("ext"), layer: 0 }).id();
-        let (cell, transform) = sf_world_bevy::to_grid(WorldPos::ORIGIN);
+        let (cell, transform) = ol_world_bevy::to_grid(WorldPos::ORIGIN);
         app.world_mut().spawn((DoorUser, cell, transform, ChildOf(root), GlobalTransform::IDENTITY));
         let travels = |app: &mut App| -> Vec<WorldspaceId> {
             app.update();
@@ -593,7 +593,7 @@ mod tests {
     #[derive(Resource, Default)]
     struct Locked(bool);
 
-    fn lock_gate(locked: Res<Locked>, mut pending: ResMut<sf_interaction_bevy::PendingUses>) {
+    fn lock_gate(locked: Res<Locked>, mut pending: ResMut<ol_interaction_bevy::PendingUses>) {
         if locked.0 {
             for u in pending.uses_mut() {
                 u.refuse(mw_interaction::TagId::of("locked"));
@@ -606,12 +606,12 @@ mod tests {
     #[test]
     fn an_approved_use_of_a_door_travels_and_a_refused_one_does_not() {
         use mw_interaction::{TagId, activation::verb};
-        use sf_script_bevy::sf_script::Handle;
-        use sf_script_bevy::{Activated, ActivationOutcome, PLAYER};
-        use sf_world_bevy::WorldspaceRoot;
-        const DOOR: sf_world::PlacementId = sf_world::PlacementId(5);
+        use ol_script_bevy::ol_script::Handle;
+        use ol_script_bevy::{Activated, ActivationOutcome, PLAYER};
+        use ol_world_bevy::WorldspaceRoot;
+        const DOOR: ol_world::PlacementId = ol_world::PlacementId(5);
         let mut app = App::new();
-        app.add_plugins(sf_interaction_bevy::InteractionPlugin)
+        app.add_plugins(ol_interaction_bevy::InteractionPlugin)
             .add_message::<StartTravel>()
             .insert_resource(DoorLinks(vec![DoorLink {
                 a: LinkEnd { door: Some(DOOR), ..end("ext", Vec3::new(0.0, 0.0, -2.0)) },
@@ -624,7 +624,7 @@ mod tests {
             .add_systems(Update, lock_gate.in_set(ActivationSystems::Gates))
             .add_systems(Update, activate.after(ActivationSystems::Default));
         let root = app.world_mut().spawn(WorldspaceRoot { id: WorldspaceId::new("ext"), layer: 0 }).id();
-        let (cell, transform) = sf_world_bevy::to_grid(WorldPos::ORIGIN);
+        let (cell, transform) = ol_world_bevy::to_grid(WorldPos::ORIGIN);
         app.world_mut().spawn((DoorUser, cell, transform, ChildOf(root), GlobalTransform::IDENTITY));
         let uses = |app: &mut App, verb: Option<&str>| -> Vec<WorldspaceId> {
             let activation = Activated { target: Handle(DOOR.0), actor: PLAYER, verb: verb.map(|v| TagId::of(v).0) };
@@ -672,7 +672,7 @@ mod tests {
     /// registering it again brings them back; a patch spawned later takes the current layer.
     #[test]
     fn terrain_patches_follow_the_exteriors_layer() {
-        use sf_terrain_bevy::sf_terrain::cdlod::NodeKey;
+        use ol_terrain_bevy::ol_terrain::cdlod::NodeKey;
         let patch = |x: i64| TerrainPatch(NodeKey { lod: 0, x, z: 0, quadrant: None });
         let registry = |others: &[&str]| {
             let mut world = World::new();
@@ -722,24 +722,24 @@ mod tests {
     /// A provider that only names its worldspace (no tiles): what `terrain_layers` reads.
     struct Named(WorldspaceId);
 
-    impl sf_terrain_bevy::sf_terrain::TerrainTiles for Named {
+    impl ol_terrain_bevy::ol_terrain::TerrainTiles for Named {
         fn worldspace(&self) -> &WorldspaceId {
             &self.0
         }
-        fn has_tile(&self, _: sf_terrain_bevy::sf_terrain::TileCoord) -> bool {
+        fn has_tile(&self, _: ol_terrain_bevy::ol_terrain::TileCoord) -> bool {
             false
         }
-        fn tile(&self, _: sf_terrain_bevy::sf_terrain::TileCoord) -> Option<Result<sf_terrain_bevy::sf_terrain::TileProduct, String>> {
+        fn tile(&self, _: ol_terrain_bevy::ol_terrain::TileCoord) -> Option<Result<ol_terrain_bevy::ol_terrain::TileProduct, String>> {
             None
         }
-        fn macro_albedo(&self, _: sf_terrain_bevy::sf_terrain::TileCoord) -> Option<Result<sf_terrain_bevy::sf_terrain::MacroProduct, String>> {
+        fn macro_albedo(&self, _: ol_terrain_bevy::ol_terrain::TileCoord) -> Option<Result<ol_terrain_bevy::ol_terrain::MacroProduct, String>> {
             None
         }
         fn layers_capped(
             &self,
             _: Option<u32>,
-            _: &sf_terrain_bevy::sf_terrain::LayerCap,
-        ) -> Option<Result<sf_terrain_bevy::sf_terrain::LayerArrays, String>> {
+            _: &ol_terrain_bevy::ol_terrain::LayerCap,
+        ) -> Option<Result<ol_terrain_bevy::ol_terrain::LayerArrays, String>> {
             None
         }
     }
@@ -748,7 +748,7 @@ mod tests {
     /// the one its camera sees, never the exterior's (owner 2026-12-20: no terrain in `level-coast`).
     #[test]
     fn terrain_patches_follow_the_shown_worldspace() {
-        use sf_terrain_bevy::sf_terrain::cdlod::NodeKey;
+        use ol_terrain_bevy::ol_terrain::cdlod::NodeKey;
         let level = WorldspaceId::new("level/test");
         let mut world = World::new();
         world.init_resource::<WorldspaceRegistry>();

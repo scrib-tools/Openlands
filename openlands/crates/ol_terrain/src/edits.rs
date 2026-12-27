@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 use crate::tile::{TileCoord, sample_meters};
 
@@ -19,7 +19,7 @@ use crate::tile::{TileCoord, sample_meters};
 pub const BRICK_SAMPLES: usize = 64;
 const BRICK_I64: i64 = 64;
 
-/// A brick's index in the 32 m grid (`sf_coords` partition shift −3).
+/// A brick's index in the 32 m grid (`ol_coords` partition shift −3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct BrickCoord {
     pub x: i32,

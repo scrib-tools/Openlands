@@ -18,13 +18,13 @@ use bevy_input::ButtonInput;
 use bevy_input::keyboard::KeyCode;
 use bevy_ui::widget::ImageNode;
 use bevy_window::{PrimaryWindow, Window};
-use sf_audio::DuckTrigger;
-use sf_audio_bevy::AudioDucking;
-use sf_video::{
+use ol_audio::DuckTrigger;
+use ol_audio_bevy::AudioDucking;
+use ol_video::{
     AudioInfo, Frame, Plane, Pts, Result, VideoDecoders, VideoFormat, VideoInfo, VideoReader,
     VideoSource,
 };
-use sf_video_bevy::{
+use ol_video_bevy::{
     DUCKED_BUSES, VIDEO_DUCK_HOLD, VideoAudioStream, VideoDecoderRegistry, VideoFinished,
     VideoPauseWhenHidden, VideoPlayer, VideoPlugin, VideoSkipped, VideoSystems,
 };
@@ -419,7 +419,7 @@ fn a_video_that_is_not_skippable_ignores_input() {
 fn a_sounded_video_holds_the_duck_until_it_ends() {
     let (mut app, _) = app();
     // The track's asset store (normally registered with `bevy_audio`'s plugin; no device here, so the
-    // clock stays real time) and `sf_audio_bevy`'s ducking resource.
+    // clock stays real time) and `ol_audio_bevy`'s ducking resource.
     app.init_asset::<VideoAudioStream>()
         .init_resource::<AudioDucking>();
     let entity = app

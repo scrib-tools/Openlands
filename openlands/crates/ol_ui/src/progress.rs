@@ -14,7 +14,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 /// The stage in which a worker looks over what was made earlier ([`Progress::to_look_over`]).
 pub const LOOK_STAGE: &str = "look";
@@ -60,7 +60,7 @@ pub const WEIGHT_S: Def<f32> = def!(float "ui.setup.weight_s" = 1.0)
     .lifetime(Lifetime::Live);
 
 /// Every tunable of the estimate.
-pub const PROGRESS_TUNABLES: &[&dyn sf_tunables::AnyDef] = &[&KNOWN_AFTER_S, &KNOWN_AFTER_SHARE, &UNKNOWN_MOST, &WEIGHT_S];
+pub const PROGRESS_TUNABLES: &[&dyn ol_tunables::AnyDef] = &[&KNOWN_AFTER_S, &KNOWN_AFTER_SHARE, &UNKNOWN_MOST, &WEIGHT_S];
 
 /// A stage that ended.
 #[derive(Clone, Debug, Default, PartialEq)]

@@ -115,7 +115,7 @@ impl Step for AllAtOnceStep {
 struct Arrays {
     dir: tempfile::TempDir,
     baked: Baked,
-    manifest: sf_bake::Manifest,
+    manifest: ol_bake::Manifest,
     seconds: f64,
 }
 
@@ -241,7 +241,7 @@ fn a_smaller_bake_is_sharper_where_a_map_was_enlarged_first() {
     }
 }
 
-/// `cargo test -p sf_terrain --features bake --lib -- --ignored --nocapture layer_arrays_time`
+/// `cargo test -p ol_terrain --features bake --lib -- --ignored --nocapture layer_arrays_time`
 #[test]
 #[ignore = "measurement: terrain.layers seconds at 2048² and at 1024² on made-up 2048² layers"]
 fn layer_arrays_time() {

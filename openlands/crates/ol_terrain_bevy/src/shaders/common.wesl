@@ -1,5 +1,5 @@
 // Terrain bindings and the CDLOD vertex logic shared by the main and
-// prepass shaders. Spec: superfargoth/docs/specs/terrain.md.
+// prepass shaders. Spec: openlands/docs/specs/terrain.md.
 //
 // Bindings start at 100, clear of Bevy's material bindings 0..30.
 //
@@ -14,7 +14,7 @@ import bevy_pbr::render::mesh_functions;
 // Raised cover (surface weather W6b): the view's surface weather bindings (vendored bevy_pbr patch
 // "SW"), in the main pass and, for the same views, the prepass.
 @if(SURFACE_WEATHER || SURFACE_WEATHER_PREPASS)
-import sf_surface_bevy::view::{surface_raise_at, surface_raise_filter, surface_raise_on};
+import ol_surface_bevy::view::{surface_raise_at, surface_raise_filter, surface_raise_on};
 
 @if(TERRAIN_BLEND) @group(0) @binding(100) var<storage, read> params: array<vec4<u32>>;
 @else @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<storage, read> params: array<vec4<u32>>;
@@ -92,12 +92,12 @@ const P_GROUND_SAND: u32 = 567u; // ground window sand look (C4): sea level (wor
 @if(CANOPY) @group(constants::MATERIAL_BIND_GROUP) @binding(124) var canopy_cover: texture_2d_array<f32>;
 @if(CANOPY) @group(constants::MATERIAL_BIND_GROUP) @binding(125) var canopy_crowns: texture_2d<f32>;
 const LAYER_TRIPLANAR: u32 = 1u; // a layer's flag bits (P_LAYERS + 2 id, z)
-const LAYER_PLAIN: u32 = 2u;     // the layer samples plain, no hex-tiling (sf_terrain::AntiTiling::None)
+const LAYER_PLAIN: u32 = 2u;     // the layer samples plain, no hex-tiling (ol_terrain::AntiTiling::None)
 const LAYER_SAND: u32 = 4u;      // the layer's surface type is sand: the Swash sand look (C4)
 
 const MIN_LOD: i32 = -5;
 /// The detail displacement is full on LODs up to this one and fades across the next one's morph
-/// (twin `sf_terrain::cdlod::DETAIL_FULL_LOD`).
+/// (twin `ol_terrain::cdlod::DETAIL_FULL_LOD`).
 const DETAIL_FULL_LOD: i32 = -2;
 const HEIGHT_LEVELS: u32 = 10u;
 const LAYER_LEVELS: u32 = 3u;
@@ -545,7 +545,7 @@ fn raise_top_texel_m() -> f32 {
     return 0.5 * exp2(f32(LAYER_LEVELS));
 }
 
-//// Raised-cover fade (W6b, SW-5c, SW-5e; twin `sf_terrain::cdlod::CdlodSettings::raise_fade_within`):
+//// Raised-cover fade (W6b, SW-5c, SW-5e; twin `ol_terrain::cdlod::CdlodSettings::raise_fade_within`):
 /// 1 out to `P_RAISE.z`, a smoothstep down to exactly 0 at `P_RAISE.w` and beyond, by the vertex's
 /// 3D distance `d` from the camera. The CPU sets the range (`raise_fade_range`): it ends at 12 x LOD
 /// 0's range (576 m, where the 0.45 m cover is sub-pixel) or at the host's reach limit
@@ -640,7 +640,7 @@ fn terrain_vertex(grid: vec2<f32>, instance_index: u32, detail: bool) -> Terrain
     return out;
 }
 
-/// Raised cover over a terrain vertex (surface weather W6b, `sf_surface_bevy::view::surface_raise_at`):
+/// Raised cover over a terrain vertex (surface weather W6b, `ol_surface_bevy::view::surface_raise_at`):
 /// x now, y now without prints, z last frame (motion vectors), in meters, weighted by `raise_w`
 /// (LOD <= `RAISE_MAX_LOD`, 1 to the fade start, 0 by its end, `raise_fade`); w is y unweighted (the fragment
 /// tilts its normal by w's slope times the weight, so the fade's own ramp never shades).

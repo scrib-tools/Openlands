@@ -1,5 +1,5 @@
 use glam::{Quat, Vec3};
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 use crate::frame::{FrameRect, FrameRig, frame_distance, frame_pose};
 

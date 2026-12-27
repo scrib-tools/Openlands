@@ -1,7 +1,7 @@
 //! A procedural world for terrain examples and benchmarks: fBm mountains,
 //! valleys and a coast as a `TerrainSource`, five procedural layers, and an
-//! in-memory bake host. Shared by `sf_terrain`'s `bake_synthetic` example
-//! and `sf_terrain_bevy`'s `terrain` example (included by path).
+//! in-memory bake host. Shared by `ol_terrain`'s `bake_synthetic` example
+//! and `ol_terrain_bevy`'s `terrain` example (included by path).
 #![allow(
     dead_code,
     clippy::cast_precision_loss,
@@ -17,17 +17,17 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use glam::{DVec3, UVec2, Vec3};
-use sf_bake::{BakeError, Baker, Digest, Inputs, Store};
-use sf_coords::WorldPos;
-use sf_records::RecordId;
-use sf_terrain::bake::{
+use ol_bake::{BakeError, Baker, Digest, Inputs, Store};
+use ol_coords::WorldPos;
+use ol_records::RecordId;
+use ol_terrain::bake::{
     BakedTerrain, LAYER_KIND, LayerFile, LayerImage, LayerSource, NoFootprints, SOURCE_TILE_KIND, TerrainBake, TerrainBakeConfig,
     TerrainLayer,
 };
-use sf_terrain::{
+use ol_terrain::{
     Diagonal, SourceLayers, SourceTile, SourceTileId, SourceTileInfo, SourceTint, TerrainSource, Triangulation,
 };
-use sf_world::{Fingerprint, WorldspaceId};
+use ol_world::{Fingerprint, WorldspaceId};
 
 // ---------------------------------------------------------------- noise
 
@@ -405,14 +405,14 @@ impl Inputs for Host {
 
 pub fn bake(size_km: f64, rebake: bool) -> (Arc<BakedTerrain>, f64) {
     let source = Arc::new(Synthetic::new(size_km));
-    let dir = std::env::temp_dir().join(format!("sf_terrain_example_{}km", size_km as u32));
+    let dir = std::env::temp_dir().join(format!("ol_terrain_example_{}km", size_km as u32));
     if rebake {
         let _ = std::fs::remove_dir_all(&dir);
     }
     let store = Store::open(&dir).expect("bake store");
     let ws = WorldspaceId::new("synthetic");
     let config = TerrainBakeConfig { fill_height: -60.0, default_layer: "sand".into(), ..TerrainBakeConfig::default() };
-    let bake = TerrainBake::new(source.clone(), Arc::new(NoFootprints), Arc::new(Layers), sf_terrain::GroundShapes::default(), config);
+    let bake = TerrainBake::new(source.clone(), Arc::new(NoFootprints), Arc::new(Layers), ol_terrain::GroundShapes::default(), config);
     let mut baker = Baker::new(store.clone(), Arc::new(Host { files: std::sync::Mutex::new(HashMap::new()) }));
     bake.register(&mut baker);
     let t = Instant::now();

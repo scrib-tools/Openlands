@@ -1,6 +1,6 @@
 [package]
-name = "sf_interaction"
-description = "Bevy-free interaction core for superfargoth (interaction.md): smart-object definitions (slots, verbs, carry and destruction data) and the `Claims` table (priority, queue tickets, leases, exclusion groups, hand claims); the point index, verb ranking and entrances follow in IN0b"
+name = "ol_interaction"
+description = "Bevy-free interaction core for openlands (interaction.md): smart-object definitions (slots, verbs, carry and destruction data) and the `Claims` table (priority, queue tickets, leases, exclusion groups, hand claims); the point index, verb ranking and entrances follow in IN0b"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -16,13 +16,13 @@ glam = { workspace = true, features = ["serde"] }
 serde.workspace = true
 smallvec = { workspace = true, features = ["serde"] }
 # `ActorKey`, `PlayerKey`: who claims (`UserKey`).
-sf_ids.workspace = true
+ol_ids.workspace = true
 # `RecordId`: def, carry class, loot and model references.
-sf_records.workspace = true
+ol_records.workspace = true
 # `PlacementId`: what a slot and a hand claim belong to (`SlotRef`).
-sf_world.workspace = true
+ol_world.workspace = true
 # `Condition`: the one condition language of every `when` and goal (activity model 2, `life`).
-sf_rpg.workspace = true
+ol_rpg.workspace = true
 
 [dev-dependencies]
 ron.workspace = true

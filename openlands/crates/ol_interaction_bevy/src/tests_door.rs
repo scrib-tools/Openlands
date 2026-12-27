@@ -10,18 +10,18 @@
 use std::f32::consts::FRAC_PI_2;
 
 use glam::{Quat, Vec3};
-use sf_action_bevy::ActionBody;
-use sf_controller::{Locomotion, MoverParams};
-use sf_coords::WorldPos;
-use sf_ids::{ActorKey, PlayerKey};
-use sf_interaction::{
+use ol_action_bevy::ActionBody;
+use ol_controller::{Locomotion, MoverParams};
+use ol_coords::WorldPos;
+use ol_ids::{ActorKey, PlayerKey};
+use ol_interaction::{
     ClipFamily, DOOR_OPEN, DoorDef, IkTargets, Occupancy, SlotDef, SlotKind, SlotTerms, TagFilter, TagId, Tick,
     UserKey, VERB_CLOSE, VERB_OPEN, VerbDef,
 };
-use sf_records::RecordId;
-use sf_script_bevy::PLAYER;
-use sf_script_bevy::sf_script::Handle;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_records::RecordId;
+use ol_script_bevy::PLAYER;
+use ol_script_bevy::ol_script::Handle;
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 use smallvec::{SmallVec, smallvec};
 
 use super::*;
@@ -90,7 +90,7 @@ fn chair() -> Arc<InteractableDef> {
 }
 
 #[derive(Resource, Default)]
-struct Log(Vec<sf_interaction::DoorChanged>);
+struct Log(Vec<ol_interaction::DoorChanged>);
 
 fn gather(mut log: ResMut<Log>, mut changed: MessageReader<DoorChanged>) {
     log.0.extend(changed.read().map(|c| c.0));
@@ -126,7 +126,7 @@ fn spawn_player(app: &mut App) {
 }
 
 /// One approved use by the player, then one frame; this frame's `DoorChanged`s.
-fn approve(app: &mut App, target: PlacementId, verb: Option<TagId>) -> Vec<sf_interaction::DoorChanged> {
+fn approve(app: &mut App, target: PlacementId, verb: Option<TagId>) -> Vec<ol_interaction::DoorChanged> {
     let activation = Activated { target: Handle(target.0), actor: PLAYER, verb: verb.map(|v| v.0) };
     app.world_mut().write_message(UseApproved { activation, verb, slot: None });
     app.world_mut().resource_mut::<Log>().0.clear();
@@ -134,7 +134,7 @@ fn approve(app: &mut App, target: PlacementId, verb: Option<TagId>) -> Vec<sf_in
     app.world().resource::<Log>().0.clone()
 }
 
-fn state(app: &App) -> Option<sf_interaction::DoorState> {
+fn state(app: &App) -> Option<ol_interaction::DoorState> {
     app.world().resource::<Doors>().get(DOOR).map(|d| d.state)
 }
 
@@ -142,8 +142,8 @@ fn tagged(app: &App) -> bool {
     app.world().resource::<InteractionStateTags>().tags(DOOR).contains(&DOOR_OPEN)
 }
 
-fn changed(open: bool, user: Option<UserKey>) -> sf_interaction::DoorChanged {
-    sf_interaction::DoorChanged { placement: DOOR, open, user, tick: Tick(2) }
+fn changed(open: bool, user: Option<UserKey>) -> ol_interaction::DoorChanged {
+    ol_interaction::DoorChanged { placement: DOOR, open, user, tick: Tick(2) }
 }
 
 // --- Tests --------------------------------------------------------------------------------------
@@ -193,7 +193,7 @@ fn another_verb_does_nothing() {
     let mut app = app();
     spawn_player(&mut app);
     assert_eq!(approve(&mut app, DOOR, Some(TagId::of("sit"))), vec![]);
-    assert_eq!(state(&app), Some(sf_interaction::DoorState::default()));
+    assert_eq!(state(&app), Some(ol_interaction::DoorState::default()));
     assert!(!tagged(&app));
 }
 
@@ -203,7 +203,7 @@ fn a_use_on_a_non_door_writes_nothing() {
     spawn_player(&mut app);
     assert_eq!(approve(&mut app, CHAIR, None), vec![]);
     assert_eq!(approve(&mut app, PlacementId(99), None), vec![], "not resident at all");
-    assert_eq!(state(&app), Some(sf_interaction::DoorState::default()));
+    assert_eq!(state(&app), Some(ol_interaction::DoorState::default()));
 }
 
 #[test]
@@ -240,7 +240,7 @@ fn removal_drops_the_door_and_its_tag_and_a_reinsert_keeps_the_state() {
     assert!(!tagged(&app));
 
     insert(&mut app, DOOR, door(false), Frame::default());
-    assert_eq!(state(&app), Some(sf_interaction::DoorState::default()), "a new door starts closed");
+    assert_eq!(state(&app), Some(ol_interaction::DoorState::default()), "a new door starts closed");
 }
 
 #[test]
@@ -286,7 +286,7 @@ fn a_both_ways_door_swings_away_from_a_user_with_a_body() {
 #[derive(Resource, Default)]
 struct Swing {
     moved: Vec<DoorMoved>,
-    changed: Vec<sf_interaction::DoorChanged>,
+    changed: Vec<ol_interaction::DoorChanged>,
 }
 
 /// Ticks left to block every sweep, between Plan and Commit (the host's test).
@@ -407,7 +407,7 @@ fn a_toggle_mid_swing_reverses_and_arrives_at_zero() {
     let mut app = opened(door(false));
     fixed(&mut app, 20);
     let mut last = t(&app);
-    let reversed = sf_interaction::DoorChanged { placement: DOOR, open: false, user: Some(player()), tick: Tick(22) };
+    let reversed = ol_interaction::DoorChanged { placement: DOOR, open: false, user: Some(player()), tick: Tick(22) };
     assert_eq!(approve(&mut app, DOOR, None), vec![reversed]);
     for _ in 0..20 {
         assert_eq!(fixed(&mut app, 1).len(), 1);
@@ -442,7 +442,7 @@ fn the_openers_release_closes_the_door_behind_after_the_delay() {
     assert!(tagged(&app));
 
     let moved = fixed(&mut app, 1);
-    let closed = sf_interaction::DoorChanged { placement: DOOR, open: false, user: None, tick: released.plus(k) };
+    let closed = ol_interaction::DoorChanged { placement: DOOR, open: false, user: None, tick: released.plus(k) };
     assert_eq!(app.world().resource::<Swing>().changed, vec![closed]);
     assert!(!tagged(&app));
     assert_eq!(moved.len(), 1, "the swing starts on the closing tick");
@@ -484,7 +484,7 @@ fn insert_and_rest(rest_first: bool) {
     }
     let moved = fixed(&mut app, 1);
     let door = app.world().resource::<Doors>().get(NEW).unwrap().clone();
-    assert_eq!(door.state, sf_interaction::DoorState::resting(true, -1), "rest first: {rest_first}");
+    assert_eq!(door.state, ol_interaction::DoorState::resting(true, -1), "rest first: {rest_first}");
     assert_eq!(door.state.t.to_bits(), 1.0_f32.to_bits());
     assert!(!door.state.is_moving());
     assert!(tagged_at(&app, NEW));
@@ -508,7 +508,7 @@ fn a_closed_rest_state_stops_a_swinging_door_closed() {
     app.world_mut().resource_mut::<Swing>().changed.clear();
     app.world_mut().write_message(DoorRest { placement: DOOR, open: false, sign: 0 });
     let moved = fixed(&mut app, 1);
-    assert_eq!(state(&app), Some(sf_interaction::DoorState::resting(false, 1)), "a sign of 0 is +1");
+    assert_eq!(state(&app), Some(ol_interaction::DoorState::resting(false, 1)), "a sign of 0 is +1");
     assert!(!tagged(&app));
     assert_eq!(moved, vec![DoorMoved { placement: DOOR, leaf: Frame::default(), snap: true }]);
     assert!(app.world().resource::<Swing>().changed.is_empty());
@@ -525,7 +525,7 @@ fn a_rest_state_for_no_registered_door_is_dropped() {
     assert_eq!(app.world().resource::<Doors>().len(), 1);
     assert!(!tagged_at(&app, CHAIR));
     assert!(!tagged_at(&app, PlacementId(99)));
-    assert_eq!(state(&app), Some(sf_interaction::DoorState::default()));
+    assert_eq!(state(&app), Some(ol_interaction::DoorState::default()));
     assert!(app.world().resource::<Swing>().changed.is_empty());
 }
 

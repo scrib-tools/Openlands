@@ -3,7 +3,7 @@
 //! freeze together while input still latches. Integer ticks: identical on every peer.
 
 use serde::{Deserialize, Serialize};
-use sf_action::{RATE_ONE, TICK_HZ};
+use ol_action::{RATE_ONE, TICK_HZ};
 
 /// A running hit-stop.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

@@ -12,7 +12,7 @@
 //! [`PLAIN_REFLECTANCE`]); no `depth_map` and Bevy's default parallax fields (scale, method,
 //! layers: the method is a pipeline-key bit, so the stripped material keys as one without a depth
 //! companion). Only texture slots and these factors change, never a `*_channel`, so
-//! material-class folding (`sf_world_bevy::matclass`) sees what it saw. Images stay loaded while
+//! material-class folding (`ol_world_bevy::matclass`) sees what it saw. Images stay loaded while
 //! off (an A/B, not a memory saving).
 //!
 //! The parallax a depth-mapped material gets is the quality preset's, live: `texture.parallax.layers`
@@ -28,8 +28,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use bevy::pbr::ParallaxMappingMethod;
 use bevy::prelude::*;
-use sf_tunables_bevy::sf_tunables::{Def, Group, Lifetime, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{Def, Group, Lifetime, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
 
 /// Metallic factor of a material without an ORM map (2002 assets carry no PBR data).
 pub const PLAIN_METALLIC: f32 = 0.0;

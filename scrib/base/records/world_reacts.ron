@@ -1,7 +1,7 @@
-// What magic does to the world (superfargoth magic.md "The world reacts"): states that last on things, on patches of ground and on
+// What magic does to the world (openlands magic.md "The world reacts"): states that last on things, on patches of ground and on
 // bodies (`sf.effects.state`), and what sets them off or ends them (`sf.effects.reaction`). Off in the game until the owner passed
 // it (`magic.world.enabled`); level `world-reacts`. One more state, reaction or bolt is a line here or in a mod. Every number is a
-// Guess until the owner looked. Every field: `superfargoth/crates/sf_effects/src/world.rs`.
+// Guess until the owner looked. Every field: `openlands/crates/ol_effects/src/world.rs`.
 //
 // What arrives: the tags of the effects of a bolt that strikes (`element.*`), what a state gives off, `weather.rain`,
 // and `place.water` for whoever wades or swims.

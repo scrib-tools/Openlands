@@ -36,15 +36,15 @@ use bevy_math::{DVec3, IVec2, IVec3, Vec2, Vec3};
 use bevy_tasks::{AsyncComputeTaskPool, Task, block_on};
 use bevy_time::{Fixed, Time};
 use bevy_transform::components::Transform;
-use sf_controller::StaticShape;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_physics::{BodyDesc, BodyId, BodyKind, BodyShape, HeightShape, Layer, MeshShape, PhysicsWorld, ShapeRef, SurfaceId};
-use sf_terrain_bevy::TerrainHeightsMap;
-use sf_terrain_bevy::sf_terrain::{TerrainHeights, WorldRect};
-use sf_tunables::{AnyDef, Def, Lifetime, Scope, Source, Unit, def};
-use sf_tunables_bevy::Tunables;
-use sf_world::{IndexedPlacement, Level, Location, Partition, Placement, PlacementId, PlacementOverlay, RecordRef, ResetClass, Scheduler, WorldspaceId};
-use sf_world_bevy::{ActivateCx, ActiveWorldspace, LoadedModel, OverlayReset, PlacementSpawner, PlacementSpawners, Rehomed, SpawnCx, Streaming, WorldOverlay};
+use ol_controller::StaticShape;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_physics::{BodyDesc, BodyId, BodyKind, BodyShape, HeightShape, Layer, MeshShape, PhysicsWorld, ShapeRef, SurfaceId};
+use ol_terrain_bevy::TerrainHeightsMap;
+use ol_terrain_bevy::ol_terrain::{TerrainHeights, WorldRect};
+use ol_tunables::{AnyDef, Def, Lifetime, Scope, Source, Unit, def};
+use ol_tunables_bevy::Tunables;
+use ol_world::{IndexedPlacement, Level, Location, Partition, Placement, PlacementId, PlacementOverlay, RecordRef, ResetClass, Scheduler, WorldspaceId};
+use ol_world_bevy::{ActivateCx, ActiveWorldspace, LoadedModel, OverlayReset, PlacementSpawner, PlacementSpawners, Rehomed, SpawnCx, Streaming, WorldOverlay};
 
 use crate::rides::{RIDES_STATE_OWNER, Ride, Rides};
 use crate::{Physics, PhysicsSettings, PhysicsStats};
@@ -832,17 +832,17 @@ fn remove_placed(world: &mut World, key: &Key) {
 
 /// Wraps `classes`' spawners with [`PhysicsHook`]: static collision, or an
 /// item body for items (call once the spawners are final).
-pub fn hook_physics(spawners: &mut PlacementSpawners, classes: &[sf_world::PlacementClass]) {
+pub fn hook_physics(spawners: &mut PlacementSpawners, classes: &[ol_world::PlacementClass]) {
     hook(spawners, classes, true);
 }
 
 /// Wraps `classes`' spawners so that only their items get bodies (e.g.
 /// carryable lights among the lights).
-pub fn hook_items(spawners: &mut PlacementSpawners, classes: &[sf_world::PlacementClass]) {
+pub fn hook_items(spawners: &mut PlacementSpawners, classes: &[ol_world::PlacementClass]) {
     hook(spawners, classes, false);
 }
 
-fn hook(spawners: &mut PlacementSpawners, classes: &[sf_world::PlacementClass], statics: bool) {
+fn hook(spawners: &mut PlacementSpawners, classes: &[ol_world::PlacementClass], statics: bool) {
     for &class in classes {
         spawners.wrap(class, |inner| Arc::new(PhysicsHook { inner, statics }));
     }
@@ -1308,7 +1308,7 @@ fn build_chunks(field: &TerrainHeights, chunks: &[IVec2], size: f32, spacing: f3
 
 #[cfg(test)]
 mod pinned_tests {
-    use sf_world::{PlacementClass, PlacementFlags, RecordRef};
+    use ol_world::{PlacementClass, PlacementFlags, RecordRef};
 
     use super::*;
 

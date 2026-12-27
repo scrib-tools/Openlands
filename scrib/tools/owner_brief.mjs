@@ -2,10 +2,10 @@
 // The brief for an owner check, generated from the files the scene really runs (owner 2026-12-03: a hand-written
 // brief sent the owner to "I", the inventory, for a kit toggle on Alt+6). CONTRIBUTING.md "Tests and visual checks".
 //
-//   node bevyrrowind/tools/owner_brief.mjs level-sparring            # the scene's checks still awaiting the owner
-//   node bevyrrowind/tools/owner_brief.mjs level-sparring CB-22 CB-23 # these checks only
-//   node bevyrrowind/tools/owner_brief.mjs level-sparring --all       # every check the scene or its kit names
-//   node bevyrrowind/tools/owner_brief.mjs --lint                     # every scene: only keys that point at game keys
+//   node scrib/tools/owner_brief.mjs level-sparring            # the scene's checks still awaiting the owner
+//   node scrib/tools/owner_brief.mjs level-sparring CB-22 CB-23 # these checks only
+//   node scrib/tools/owner_brief.mjs level-sparring --all       # every check the scene or its kit names
+//   node scrib/tools/owner_brief.mjs --lint                     # every scene: only keys that point at game keys
 //
 // Reads: `base/scenes.ron` (the scene: level, hour, camera, flags, description, look_for, checks), `base/levels/<level>.kit.ron`
 // (the kit's keys and its check questions), `docs/visual-checks.md` (status per check) and `docs/visual-checks/*.md`

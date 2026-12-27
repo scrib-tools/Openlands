@@ -12,7 +12,7 @@ pub struct Billboard;
 /// propagation; parents' global transforms are last frame's, which is
 /// exact for the static props billboards sit on.
 pub(crate) fn face_camera(
-    camera: Query<&Transform, (sf_view_bevy::GameView, Without<Billboard>)>,
+    camera: Query<&Transform, (ol_view_bevy::GameView, Without<Billboard>)>,
     parents: Query<&GlobalTransform>,
     mut billboards: Query<(&mut Transform, &ChildOf), With<Billboard>>,
 ) {
@@ -55,7 +55,7 @@ mod tests {
         app.add_systems(Update, face_camera);
         let view = Quat::from_rotation_y(0.7);
         app.world_mut().spawn((Camera3d::default(), Transform::from_rotation(view)));
-        let studio = app.world_mut().spawn((Camera3d::default(), sf_view_bevy::Offscreen, Transform::from_rotation(Quat::from_rotation_y(-2.0)))).id();
+        let studio = app.world_mut().spawn((Camera3d::default(), ol_view_bevy::Offscreen, Transform::from_rotation(Quat::from_rotation_y(-2.0)))).id();
         let node = app.world_mut().spawn((GlobalTransform::IDENTITY, Transform::default())).id();
         let board = app.world_mut().spawn((Billboard, Transform::default(), ChildOf(node))).id();
         for active in [true, false] {

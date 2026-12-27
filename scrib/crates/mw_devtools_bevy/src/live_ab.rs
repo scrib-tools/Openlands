@@ -40,19 +40,19 @@ use bevy_time::prelude::*;
 use bevy_input::prelude::*;
 use bevy_color::prelude::*;
 use bevy_render::view::screenshot::{Screenshot, save_to_disk};
-use sf_coords::WorldPos;
-use sf_sky_bevy::sf_sky::{UpscaleQuality, Upscaling};
-use sf_sky_bevy::{ActiveUpscaling, GameClock, SkyConfig, UpscalingSetting};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def};
-use sf_world_bevy::big_space::prelude::CellCoord;
+use ol_coords::WorldPos;
+use ol_sky_bevy::ol_sky::{UpscaleQuality, Upscaling};
+use ol_sky_bevy::{ActiveUpscaling, GameClock, SkyConfig, UpscalingSetting};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def};
+use ol_world_bevy::big_space::prelude::CellCoord;
 
 /// Adds the keys and overlay (and BRP, with the `remote` feature) when the run is interactive.
 pub fn add(app: &mut App, interactive: bool) {
     if interactive {
-        app.add_plugins(sf_scenekit_bevy::ScenekitPlugin);
+        app.add_plugins(ol_scenekit_bevy::ScenekitPlugin);
         host_panels(app);
-        app.add_plugins((LiveAbPlugin, crate::perf_panel::PerfPanelPlugin, crate::features_panel::FeaturesPanelPlugin, crate::switch_probe::SwitchProbePlugin, crate::console::ConsoleWiring, sf_devpanel_bevy::console_ab::ConsoleAbPlugin, crate::live_switches::LiveSwitchesPlugin));
+        app.add_plugins((LiveAbPlugin, crate::perf_panel::PerfPanelPlugin, crate::features_panel::FeaturesPanelPlugin, crate::switch_probe::SwitchProbePlugin, crate::console::ConsoleWiring, ol_devpanel_bevy::console_ab::ConsoleAbPlugin, crate::live_switches::LiveSwitchesPlugin));
         #[cfg(feature = "remote")]
         crate::remote::add(app);
     }
@@ -60,18 +60,18 @@ pub fn add(app: &mut App, interactive: bool) {
 
 /// The panels' environment variable under this game's name, registered before the engine's list.
 pub const PANEL_ALIASES: &[&dyn AnyDef] = &[&GPU_TIMERS];
-const GPU_TIMERS: Def<bool> = sf_devpanel_bevy::perf_panel::GPU_TIMERS.env_alias("BEVYRROWIND_PANEL_GPU_TIMERS");
+const GPU_TIMERS: Def<bool> = ol_devpanel_bevy::perf_panel::GPU_TIMERS.env_alias("SCRIB_PANEL_GPU_TIMERS");
 
-/// What the engine's panels ask of this game (`sf_devpanel_bevy`, `sf_scenekit_bevy`; test-scene-kit.md).
+/// What the engine's panels ask of this game (`ol_devpanel_bevy`, `ol_scenekit_bevy`; test-scene-kit.md).
 pub(crate) fn host_panels(app: &mut App) {
     app.register_tunables(PANEL_ALIASES);
-    app.register_required_components::<mw_game_core::exterior::ExteriorCamera, sf_devpanel_bevy::MeasuredCamera>();
-    app.insert_resource(sf_devpanel_bevy::RunPlace {
+    app.register_required_components::<mw_game_core::exterior::ExteriorCamera, ol_devpanel_bevy::MeasuredCamera>();
+    app.insert_resource(ol_devpanel_bevy::RunPlace {
         scene: |_| mw_game_core::scenes::active().map(|s| s.name.clone()),
         upscaler: |w| w.get_resource::<ActiveUpscaling>().map(|a| a.0.to_string()),
     });
     // An open panel pauses the player's controls through `PlayerMode::paused`.
-    app.insert_resource(sf_scenekit_bevy::ControlsPause {
+    app.insert_resource(ol_scenekit_bevy::ControlsPause {
         get: |w| w.get_resource::<mw_game_core::player::PlayerMode>().map(|m| m.paused),
         set: |w, p| {
             if let Some(mut m) = w.get_resource_mut::<mw_game_core::player::PlayerMode>() {
@@ -81,11 +81,11 @@ pub(crate) fn host_panels(app: &mut App) {
         menu: mw_rpg_bevy::dialogue::menu_is_open,
     });
     // Open over a page in the hands, a panel has the mouse where it is; the open console has all of it (a click selects).
-    app.add_observer(covers::<sf_console_bevy::overlay::OverlayRoot>)
-        .add_observer(covers::<sf_scenekit_bevy::KitPanelRoot>)
+    app.add_observer(covers::<ol_console_bevy::overlay::OverlayRoot>)
+        .add_observer(covers::<ol_scenekit_bevy::KitPanelRoot>)
         .add_observer(covers::<crate::features_panel::FeaturesPanelRoot>)
-        .add_observer(|panel: On<Add<sf_scenekit_bevy::KitPanelRoot>>, mut commands: Commands| {
-            commands.entity(panel.entity).insert(sf_console_bevy::overlay::BlocksPick);
+        .add_observer(|panel: On<Add<ol_scenekit_bevy::KitPanelRoot>>, mut commands: Commands| {
+            commands.entity(panel.entity).insert(ol_console_bevy::overlay::BlocksPick);
         });
 }
 
@@ -112,7 +112,7 @@ impl Plugin for LiveAbPlugin {
             app.add_plugins(crate::scene_ab::SceneAbPlugin(ab));
         }
         app.add_systems(Startup, (spawn_overlay, pause_scene_clock))
-            .add_message::<sf_tunables_bevy::PresetApplied>()
+            .add_message::<ol_tunables_bevy::PresetApplied>()
             .add_systems(Update, (keys, letter_keys.in_set(mw_game_core::dev_keys::DevLetterKeys), preset_notes, overlay, skinned_wireframe).chain())
             .add_systems(PostUpdate, sun_shadows_off);
     }
@@ -187,30 +187,30 @@ fn pause_scene_clock(time: Option<ResMut<GameClock>>) {
 /// The debug resources the keys flip (each optional: interiors have fewer).
 #[derive(bevy_ecs::system::SystemParam)]
 pub struct Switches<'w> {
-    terrain: Option<ResMut<'w, sf_terrain_bevy::TerrainDebug>>,
-    far: Option<ResMut<'w, sf_lod_bevy::FarFieldDebug>>,
-    rings: Option<ResMut<'w, sf_world_bevy::StreamingDebug>>,
+    terrain: Option<ResMut<'w, ol_terrain_bevy::TerrainDebug>>,
+    far: Option<ResMut<'w, ol_lod_bevy::FarFieldDebug>>,
+    rings: Option<ResMut<'w, ol_world_bevy::StreamingDebug>>,
     upscaling: Option<ResMut<'w, UpscalingSetting>>,
     pub time: Option<ResMut<'w, GameClock>>,
     pub config: Option<ResMut<'w, SkyConfig>>,
-    clouds: Option<ResMut<'w, sf_atmos_bevy::Clouds>>,
+    clouds: Option<ResMut<'w, ol_atmos_bevy::Clouds>>,
     /// The live weather (C key, BRP `weather`): the world state, records, the grid's
     /// climates, the camera's site and the pins.
-    weather: Option<ResMut<'w, sf_weather_bevy::WorldWeather>>,
-    weather_records: Option<Res<'w, sf_weather_bevy::WeatherRecords>>,
-    climates: Option<Res<'w, sf_weather_bevy::WorldWeatherMap>>,
-    #[cfg_attr(not(feature = "remote"), allow(dead_code, reason = "read by BRP `bevyrrowind/status` only"))]
-    site: Option<Res<'w, sf_weather_bevy::WeatherSite>>,
+    weather: Option<ResMut<'w, ol_weather_bevy::WorldWeather>>,
+    weather_records: Option<Res<'w, ol_weather_bevy::WeatherRecords>>,
+    climates: Option<Res<'w, ol_weather_bevy::WorldWeatherMap>>,
+    #[cfg_attr(not(feature = "remote"), allow(dead_code, reason = "read by BRP `scrib/status` only"))]
+    site: Option<Res<'w, ol_weather_bevy::WeatherSite>>,
     #[cfg_attr(not(feature = "remote"), allow(dead_code, reason = "BRP `clouds` only"))]
-    weather_overrides: Option<ResMut<'w, sf_weather_bevy::WeatherOverrides>>,
+    weather_overrides: Option<ResMut<'w, ol_weather_bevy::WeatherOverrides>>,
     /// Characters: smooth or vanilla bodies (B, `actors.rs`).
-    bodies: Option<Res<'w, sf_character_bevy::CharacterSettings>>,
+    bodies: Option<Res<'w, ol_character_bevy::CharacterSettings>>,
     /// Surface weather's A/B switches (`surface`: the whole layer, live).
-    surface: Option<ResMut<'w, sf_surface_bevy::SurfaceSettings>>,
+    surface: Option<ResMut<'w, ol_surface_bevy::SurfaceSettings>>,
     /// The fog (`fog`: height fog, banks and froxels, live).
-    fog: Option<ResMut<'w, sf_atmos_bevy::Fog>>,
+    fog: Option<ResMut<'w, ol_atmos_bevy::Fog>>,
     /// The sky's render options (`weather_ambient`: the weather's ambient tint, RO-16 fix 2).
-    sky_options: Option<ResMut<'w, sf_sky_bevy::SkyRenderOptions>>,
+    sky_options: Option<ResMut<'w, ol_sky_bevy::SkyRenderOptions>>,
     /// N1: the flat ambient's specular (vendored `bevy_pbr` patch; `ambient_specular`).
     ambient_specular: Option<ResMut<'w, bevy_pbr::AmbientLightSpecular>>,
     /// TX-lab: normal, ORM and depth maps on every material (`normalmaps`, `orm`, `parallax`; `--off` sets the start).
@@ -240,12 +240,12 @@ pub enum Switch {
     TerrainIndirect,
     /// RO-16: the terrain's land-colour tint and macro variation (off: raw splat layers).
     TerrainTint,
-    /// Surface weather (`sf_surface_bevy`): the whole layer, as `--off surface` but live.
+    /// Surface weather (`ol_surface_bevy`): the whole layer, as `--off surface` but live.
     Surface,
-    /// The fog (`sf_atmos_bevy`): height fog, banks and froxels, as `--off fog` but live.
+    /// The fog (`ol_atmos_bevy`): height fog, banks and froxels, as `--off fog` but live.
     Fog,
     /// WE-9: the fog in-scatters the surfaces' ambient light (the night floor) on top of the
-    /// sky fill (`sf_atmos::VIEW_AMBIENT_IN_FOG`); off: the sky-only fill (a black night fog).
+    /// sky fill (`ol_atmos::VIEW_AMBIENT_IN_FOG`); off: the sky-only fill (a black night fog).
     FogNightLight,
     /// RO-16 fix 2: the sky's ambient floor takes the weather's tint (`Morrowind.ini` ambient
     /// colours by time of day); off: the old fixed blue (`SkyRenderOptions::ambient_color`).
@@ -254,12 +254,12 @@ pub enum Switch {
     /// off (the default): diffuse only, no sheen of nothing under a black sky.
     AmbientSpecular,
     /// WE-10 fix 1: the cloud history accumulates ~16 samples with a variance clip and blue-noise
-    /// jitter (`sf_atmos::CloudTemporal::ACCUMULATE`); off: the old 50/50 min/max resolve.
+    /// jitter (`ol_atmos::CloudTemporal::ACCUMULATE`); off: the old 50/50 min/max resolve.
     CloudHistory,
-    /// N2: the night sky glows (`sf_sky::NightGlow` in the atmosphere: sky, env map, fog, clouds),
+    /// N2: the night sky glows (`ol_sky::NightGlow` in the atmosphere: sky, env map, fog, clouds),
     /// its hue from the weather's `Sky Night Color`; off: a black night sky behind the stars.
     NightSkyGlow,
-    /// N3: the moons light the world at `sf_sky::Moonlight::full_lux` (phase-scaled, the
+    /// N3: the moons light the world at `ol_sky::Moonlight::full_lux` (phase-scaled, the
     /// weather's `Sun Night Color`); off: their disks' own dim illuminance (the old weak moon).
     Moonlight,
     /// W5b: snow and ash cover (`SurfaceSettings::cover`; off: no cover look, no raised snow).
@@ -417,7 +417,7 @@ impl Switch {
             Self::NightSkyGlow => s.sky_options.as_ref().map(|o| o.night_sky_glow),
             Self::Moonlight => s.config.as_ref().map(|c| c.0.moonlight.artistic),
             Self::AmbientSpecular => s.ambient_specular.as_ref().map(|a| a.0),
-            Self::CloudHistory => s.clouds.as_ref().map(|c| c.temporal != sf_atmos_bevy::sf_atmos::CloudTemporal::LEGACY),
+            Self::CloudHistory => s.clouds.as_ref().map(|c| c.temporal != ol_atmos_bevy::ol_atmos::CloudTemporal::LEGACY),
         }
     }
 
@@ -480,7 +480,7 @@ impl Switch {
             }
             Self::FogNightLight => {
                 if let Some(f) = s.fog.as_mut() {
-                    f.view_ambient = if v { sf_atmos_bevy::sf_atmos::VIEW_AMBIENT_IN_FOG } else { 0.0 };
+                    f.view_ambient = if v { ol_atmos_bevy::ol_atmos::VIEW_AMBIENT_IN_FOG } else { 0.0 };
                 }
             }
             Self::WeatherAmbient => {
@@ -530,7 +530,7 @@ impl Switch {
             }
             Self::CloudHistory => {
                 if let Some(c) = s.clouds.as_mut() {
-                    c.temporal = if v { sf_atmos_bevy::sf_atmos::CloudTemporal::ACCUMULATE } else { sf_atmos_bevy::sf_atmos::CloudTemporal::LEGACY };
+                    c.temporal = if v { ol_atmos_bevy::ol_atmos::CloudTemporal::ACCUMULATE } else { ol_atmos_bevy::ol_atmos::CloudTemporal::LEGACY };
                 }
             }
             Self::TerrainFarShadows
@@ -557,7 +557,7 @@ impl Switch {
 
 /// Pins a cloud genus over the weather's clouds (`None`: the weather's).
 #[cfg(feature = "remote")]
-pub fn set_clouds(s: &mut Switches, genus: Option<sf_atmos_bevy::sf_atmos::CloudPreset>) -> String {
+pub fn set_clouds(s: &mut Switches, genus: Option<ol_atmos_bevy::ol_atmos::CloudPreset>) -> String {
     let Some(o) = s.weather_overrides.as_mut() else {
         return "clouds: no weather in this run (interior)".to_owned();
     };
@@ -574,7 +574,7 @@ fn weather_now(s: &Switches) -> Option<f64> {
 /// Forces a weather from now over `transition_hours` (`None`: the climate's;
 /// 0 skips), or with `None` glides back to the forecast: every climate, or
 /// only `region`'s (a `REGN` id or name, e.g. "Ashlands Region"), for distant weather.
-pub fn set_weather(s: &mut Switches, ty: Option<&sf_records::RecordId>, transition_hours: Option<f32>, region: Option<&str>) -> String {
+pub fn set_weather(s: &mut Switches, ty: Option<&ol_records::RecordId>, transition_hours: Option<f32>, region: Option<&str>) -> String {
     let Some(now) = weather_now(s) else {
         return "weather: no clock in this run".to_owned();
     };
@@ -809,13 +809,13 @@ fn overlay(
     s: Switches,
     active: Option<Res<ActiveUpscaling>>,
     off: Option<Res<mw_game_core::perf::Off>>,
-    colliders: Option<Res<sf_physics_bevy::PhysicsDebug>>,
+    colliders: Option<Res<ol_physics_bevy::PhysicsDebug>>,
     mut text: Query<(&mut Text, &mut Node), With<OverlayText>>,
     mut last: Local<String>,
     (diagnostics, mut fps): (Option<Res<DiagnosticsStore>>, Local<(f32, String)>),
-    (cameras, mut exposure): (Query<&sf_sky_bevy::ExposureReadout>, Local<String>),
-    tunables: Option<Res<sf_tunables_bevy::Tunables>>,
-    (kit, mut toast, mut forwarded): (Option<Res<sf_scenekit_bevy::ActiveKit>>, Option<ResMut<sf_scenekit_bevy::KitToast>>, Local<Option<f32>>),
+    (cameras, mut exposure): (Query<&ol_sky_bevy::ExposureReadout>, Local<String>),
+    tunables: Option<Res<ol_tunables_bevy::Tunables>>,
+    (kit, mut toast, mut forwarded): (Option<Res<ol_scenekit_bevy::ActiveKit>>, Option<ResMut<ol_scenekit_bevy::KitToast>>, Local<Option<f32>>),
 ) {
     let Ok((mut text, mut node)) = text.single_mut() else { return };
     // A scene with a kit: the kit's line is the scene line (test-scene-kit.md); this overlay shows only
@@ -876,7 +876,7 @@ fn overlay(
     let panel = s.panel.as_ref().map_or("n/a", |p| p.mode.label());
     let preset = tunables
         .as_ref()
-        .and_then(|t| t.id(sf_tunables_bevy::sf_tunables::presets::GRAPHICS_PRESET.name()).map(|id| t.text(id).to_owned()))
+        .and_then(|t| t.id(ol_tunables_bevy::ol_tunables::presets::GRAPHICS_PRESET.name()).map(|id| t.text(id).to_owned()))
         .unwrap_or_else(|| "n/a".to_owned());
     let _ = write!(
         out,
@@ -936,7 +936,7 @@ pub fn scene_line(scene: &str, note: Option<&str>) -> String {
 /// Shows each applied preset level in the overlay (from the options menu's Graphics page, the
 /// console `preset`, BRP): what changed, what applies on restart or to new spawns, what stays above
 /// the preset (the same line the log gets).
-fn preset_notes(mut applied: MessageReader<sf_tunables_bevy::PresetApplied>, real: Res<Time<Real>>, mut state: ResMut<LiveAb>) {
+fn preset_notes(mut applied: MessageReader<ol_tunables_bevy::PresetApplied>, real: Res<Time<Real>>, mut state: ResMut<LiveAb>) {
     for a in applied.read() {
         let text = match &a.summary {
             Ok(s) => format!("{} {}: {s}", a.driver, a.level),
@@ -954,10 +954,10 @@ fn preset_notes(mut applied: MessageReader<sf_tunables_bevy::PresetApplied>, rea
 /// F4: the temporal resolve through its tunable `render.upscaling` (console layer), so the key and
 /// the console agree; without the tunable (no `ShadowQualityPlugin`), the setting itself.
 fn request_upscaling(world: &mut World, upscaling: Upscaling) {
-    if let Some(mut tunables) = world.get_resource_mut::<sf_tunables_bevy::Tunables>()
-        && let Some(id) = tunables.id(sf_sky_bevy::quality::UPSCALING.name())
+    if let Some(mut tunables) = world.get_resource_mut::<ol_tunables_bevy::Tunables>()
+        && let Some(id) = tunables.id(ol_sky_bevy::quality::UPSCALING.name())
     {
-        let _ = tunables.set_by(id, sf_tunables_bevy::Value::Str(upscaling.label().to_owned()), sf_tunables_bevy::SetBy::Console);
+        let _ = tunables.set_by(id, ol_tunables_bevy::Value::Str(upscaling.label().to_owned()), ol_tunables_bevy::SetBy::Console);
         return;
     }
     if let Some(mut setting) = world.get_resource_mut::<UpscalingSetting>() {
@@ -968,7 +968,7 @@ fn request_upscaling(world: &mut World, upscaling: Upscaling) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sf_tunables_bevy::{SetBy, TunablesAppExt};
+    use ol_tunables_bevy::{SetBy, TunablesAppExt};
 
     /// TK-1 (BG-125): a run starts with the key sheet hidden, and a scene's overlay is one line with
     /// no global switch state.
@@ -1017,7 +1017,7 @@ mod tests {
     /// The F1 sheet shows the camera's exposure, the same line as the console's `exposure`; hidden, it doesn't.
     #[test]
     fn the_key_sheet_shows_the_exposure() {
-        use sf_sky_bevy::ExposureReadout;
+        use ol_sky_bevy::ExposureReadout;
         let readout = ExposureReadout { metered_ev100: Some(5.5), camera_ev100: 6.25, ..ExposureReadout::default() };
         for help in [true, false] {
             let mut app = App::new();
@@ -1038,15 +1038,15 @@ mod tests {
         app.init_resource::<ButtonInput<KeyCode>>()
             .init_resource::<Time<Real>>()
             .init_resource::<LiveAb>()
-            .insert_resource(sf_tunables_bevy::Presets::default())
-            .register_tunables(sf_tunables_bevy::sf_tunables::presets::TUNABLES)
+            .insert_resource(ol_tunables_bevy::Presets::default())
+            .register_tunables(ol_tunables_bevy::ol_tunables::presets::TUNABLES)
             .add_systems(Update, keys);
         let mut input = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
         input.press(KeyCode::ShiftLeft);
         input.press(KeyCode::F4);
         app.update();
         app.update();
-        let t = app.world().resource::<sf_tunables_bevy::Tunables>();
+        let t = app.world().resource::<ol_tunables_bevy::Tunables>();
         let var = t.var(t.id("sf.graphics_preset").expect("driver"));
         assert_eq!((var.value().as_str(), var.set_by()), (Some("custom"), SetBy::Default));
         assert!(app.world().resource::<LiveAb>().note.is_none(), "no key note");

@@ -10,20 +10,20 @@ use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use mw_walkers_bevy::physics::Dead;
 use mw_walkers_bevy::walkers::{ActorSpace, MwGround};
 use mw_rpg_bevy::dialogue::crime_hooks::{JailDue, JailStatus, MwCrimeScript, MwCrimeScriptCall};
-use sf_ai::{DirectiveStack, GameTime, PerceptTarget};
-use sf_ai_bevy::{AiActor, AiConcernPlugin, AiConcerning, AiDamaged, AiDirectives, AiObserver, AiSightPlugin, Perceivable};
-use sf_character_bevy::Character;
-use sf_controller::{Locomotion, MoverParams};
-use sf_controller_bevy::Mover;
-use sf_crime::{CrimeEffect, JailClock, JurisdictionId, ObjectLaw, Ownership, Sentence};
-use sf_crime_bevy::{CrimeSentences, CrimeSpace, LawEffect, LawEnforcer, OffenceAssessed};
-use sf_interaction_bevy::InteractionPlugin;
-use sf_rpg::rules::DialogueTick;
-use sf_script_bevy::sf_script::ScriptRuntime;
-use sf_script_bevy::{Scripts, ScriptsPlugin};
-use sf_stats_bevy::sf_stats::{CauseKind, StatOp, StatOwner};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_ui_bevy::{ScreenStackRes, UiRegistryRes};
+use ol_ai::{DirectiveStack, GameTime, PerceptTarget};
+use ol_ai_bevy::{AiActor, AiConcernPlugin, AiConcerning, AiDamaged, AiDirectives, AiObserver, AiSightPlugin, Perceivable};
+use ol_character_bevy::Character;
+use ol_controller::{Locomotion, MoverParams};
+use ol_controller_bevy::Mover;
+use ol_crime::{CrimeEffect, JailClock, JurisdictionId, ObjectLaw, Ownership, Sentence};
+use ol_crime_bevy::{CrimeSentences, CrimeSpace, LawEffect, LawEnforcer, OffenceAssessed};
+use ol_interaction_bevy::InteractionPlugin;
+use ol_rpg::rules::DialogueTick;
+use ol_script_bevy::ol_script::ScriptRuntime;
+use ol_script_bevy::{Scripts, ScriptsPlugin};
+use ol_stats_bevy::ol_stats::{CauseKind, StatOp, StatOwner};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_ui_bevy::{ScreenStackRes, UiRegistryRes};
 use tes3::esp::{Npc, Skill, SkillId};
 
 use super::*;
@@ -75,7 +75,7 @@ fn update() -> Known {
 
 /// The framework's host, one or more systems of each of its stages.
 fn host() -> Known {
-    use sf_crime_bevy as host;
+    use ol_crime_bevy as host;
     known![
         host::adopt_held_law, host::say_reactions, host::walk_reports, host::file_assessed, host::advance_reports, host::advance_arrests,
         host::decay_bounties, host::update_concerns, host::advance_jail, host::mirror_lock_tags, host::mirror_key_tags,
@@ -97,7 +97,7 @@ fn ran(app: &mut App, frames: usize) -> [Vec<&'static str>; 3] {
     [0, 1, 2].map(|i| after[i].iter().filter(|(n, t)| before[i][*n] != **t).map(|(n, _)| *n).collect())
 }
 
-fn exterior() -> sf_world::WorldspaceId {
+fn exterior() -> ol_world::WorldspaceId {
     mw_world::ids::exterior()
 }
 
@@ -126,15 +126,15 @@ fn town() -> (App, Entity) {
     db.define(src, RecordId::new(PICK), pick).unwrap();
     let db = Arc::new(db);
     let mut ui = RecordDb::new();
-    sf_ui::register_kinds(&mut ui).unwrap();
+    ol_ui::register_kinds(&mut ui).unwrap();
     let mut app = App::new();
     app.insert_resource(Scripts::new(ScriptRuntime::default()))
         .add_plugins((TimePlugin, TunablesPlugin, ScriptsPlugin, InteractionPlugin))
         .insert_resource(Time::<Fixed>::from_hz(60.0))
         .insert_resource(TimeUpdateStrategy::FixedTimesteps(1))
         .insert_resource(ActiveWorldspace(Some(exterior())))
-        .insert_resource(UiRegistryRes(sf_ui::UiRegistry::build(&ui).0))
-        .insert_resource(sf_nav_bevy::NavWorldGraph(sf_nav::WorldGraph::build(&[], |_| None, |_| sf_nav::LinkFlags::empty())))
+        .insert_resource(UiRegistryRes(ol_ui::UiRegistry::build(&ui).0))
+        .insert_resource(ol_nav_bevy::NavWorldGraph(ol_nav::WorldGraph::build(&[], |_| None, |_| ol_nav::LinkFlags::empty())))
         .insert_resource(Rpg::new(db.clone()).unwrap())
         .init_resource::<ScreenStackRes>()
         .init_resource::<MwGround>()
@@ -213,7 +213,7 @@ fn a_hundred_quiet_frames_run_only_the_view() {
         let [f, u, host] = seen;
         println!("walks {walks}: FixedUpdate {} of {} ran: {f:?}", f.len(), fixed().len());
         println!("walks {walks}: Update {} of {} ran: {u:?}", u.len(), update().len());
-        println!("walks {walks}: sf_crime_bevy, FixedUpdate: {host:?}");
+        println!("walks {walks}: ol_crime_bevy, FixedUpdate: {host:?}");
         assert_eq!(f.into_iter().collect::<Vec<_>>(), ["sync_view"]);
         assert!(u.is_empty() && host.is_empty());
     }
@@ -250,7 +250,7 @@ fn a_break_and_a_sale_after_a_rest_are_heard_on_their_tick() {
 
     rest(&mut app);
     let item = RecordId::new("bread");
-    app.world_mut().resource_mut::<Rpg>().state.pc.loadout.add(item.clone(), 1, sf_rpg::Attrs::new()).unwrap();
+    app.world_mut().resource_mut::<Rpg>().state.pc.loadout.add(item.clone(), 1, ol_rpg::Attrs::new()).unwrap();
     app.world_mut().write_message(ItemsTaken { player: PlayerId::HOST, from: TakenSource::Placement(SHELF), item: item.clone(), count: 1 });
     app.update();
     let stolen = |app: &App| app.world().resource::<StolenLedgers>().get(PlayerId::HOST).map_or(0, |l| l.stolen_count(&item));
@@ -267,7 +267,7 @@ fn a_blow_and_a_death_after_a_rest_are_filed_on_their_tick() {
     // An old corpse nobody was charged for.
     app.world_mut().entity_mut(old).insert(Dead);
     app.update();
-    assert!(app.world().get::<sf_ai_bevy::AiCannotReport>(old).is_some(), "the dead are silent on the tick");
+    assert!(app.world().get::<ol_ai_bevy::AiCannotReport>(old).is_some(), "the dead are silent on the tick");
     rest(&mut app);
     hit(&mut app, old, me);
     assert_eq!(filed(&app), [MwOffence::Assault.id()], "no murder of somebody long dead");
@@ -402,8 +402,8 @@ fn a_save_from_jail_loaded_in_jail_is_served() {
     told(&mut app);
     jail(&mut app);
     for _ in 0..2 {
-        let save = sf_crime_bevy::crime_save(app.world()).expect("the sentence is saved");
-        sf_crime_bevy::crime_load(app.world_mut(), save);
+        let save = ol_crime_bevy::crime_save(app.world()).expect("the sentence is saved");
+        ol_crime_bevy::crime_load(app.world_mut(), save);
         (0..3).for_each(|_| app.update());
         assert_eq!(stay(&app), Stay::InTheCell, "it began again");
         assert_eq!(app.world().resource::<Told>().0, Some(true));
@@ -422,7 +422,7 @@ fn a_save_from_before_the_arrest_loaded_in_jail_ends_the_stay() {
     told(&mut app);
     jail(&mut app);
     app.world_mut().resource_mut::<Told>().0 = Some(true);
-    sf_crime_bevy::crime_load(app.world_mut(), sf_crime::CrimeSave::default());
+    ol_crime_bevy::crime_load(app.world_mut(), ol_crime::CrimeSave::default());
     (0..3).for_each(|_| app.update());
     assert_eq!(stay(&app), Stay::Free);
     assert_eq!(app.world().resource::<Told>().0, Some(false), "`GetPCInJail` reads 0 again");
@@ -473,7 +473,7 @@ fn the_walk_of_a_report_finds_everybodys_place_when_it_is_turned_on() {
     rest(&mut app);
     set(&mut app, "crime.report.walk", "true");
     app.update();
-    if !app.world().resource::<sf_crime_bevy::CrimeWalkSettings>().walk {
+    if !app.world().resource::<ol_crime_bevy::CrimeWalkSettings>().walk {
         app.update();
     }
     assert_eq!(app.world().get::<CrimeSpace>(baker), Some(&CrimeSpace(hall)));
@@ -483,22 +483,22 @@ fn the_walk_of_a_report_finds_everybodys_place_when_it_is_turned_on() {
 /// then by a wound.
 #[test]
 fn a_lock_screen_opens_and_closes_on_its_frame_after_a_rest() {
-    use sf_crime_bevy::ChallengeSessions;
-    use sf_ui_screens::SweetSpotEvent;
+    use ol_crime_bevy::ChallengeSessions;
+    use ol_ui_screens::SweetSpotEvent;
 
     let (mut app, _) = town();
-    let file = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../superfargoth/base/framework/records/challenges.ron");
+    let file = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../openlands/base/framework/records/challenges.ron");
     let mut kinds = RecordDb::new();
-    sf_crime::challenge::register_kinds(&mut kinds).unwrap();
+    ol_crime::challenge::register_kinds(&mut kinds).unwrap();
     let source = kinds.add_source("framework", &[]);
-    let read = sf_records::apply_record_file(&mut kinds, source, &std::fs::read_to_string(file).unwrap(), sf_records::RecordFormat::Ron).unwrap();
+    let read = ol_records::apply_record_file(&mut kinds, source, &std::fs::read_to_string(file).unwrap(), ol_records::RecordFormat::Ron).unwrap();
     assert!(read.errors.is_empty(), "{:?}", read.errors);
     app.insert_resource(locks::challenge_kinds(&kinds));
-    let lock = sf_crime::LockState { level: 1, locked: true, key: None, hp: 1, broken: false, impossible: false };
+    let lock = ol_crime::LockState { level: 1, locked: true, key: None, hp: 1, broken: false, impossible: false };
     app.world_mut().resource_mut::<ObjectLaws>().insert_base(CHEST, ObjectLaw { lock: Some(lock), ..ObjectLaw::default() });
     let db = app.world().resource::<MwCrimeRecords>().0.clone();
     let loadout = &mut app.world_mut().resource_mut::<Rpg>().state.pc.loadout;
-    let stack = loadout.add(RecordId::new(PICK), 1, sf_rpg::Attrs::new()).unwrap();
+    let stack = loadout.add(RecordId::new(PICK), 1, ol_rpg::Attrs::new()).unwrap();
     mw_rpg::MwEquipRules::from_records(&db).equip(loadout, stack).expect("in the right hand");
     set(&mut app, "lock.by_hand", "true");
     let shown = |app: &App| {
@@ -508,8 +508,8 @@ fn a_lock_screen_opens_and_closes_on_its_frame_after_a_rest() {
     for wound in [false, true] {
         rest(&mut app);
         let verb = Some(TagId::of(mw_interaction::data::VERB_PICK));
-        let activation = sf_script_bevy::Activated { target: sf_script_bevy::sf_script::Handle(CHEST.0), actor: PLAYER, verb: verb.map(|v| v.0) };
-        app.world_mut().write_message(sf_interaction_bevy::UseApproved { activation, verb, slot: None });
+        let activation = ol_script_bevy::Activated { target: ol_script_bevy::ol_script::Handle(CHEST.0), actor: PLAYER, verb: verb.map(|v| v.0) };
+        app.world_mut().write_message(ol_interaction_bevy::UseApproved { activation, verb, slot: None });
         let opened: Vec<_> = (0..3).map(|_| (app.update(), shown(&app)).1).collect();
         assert_eq!(opened, [(false, false), (true, true), (true, true)]);
         if wound {

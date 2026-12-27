@@ -73,7 +73,7 @@ pub fn mask_words(texels: u32) -> u32 {
 /// Whatever the image's colour space, the red and green are the values
 /// stored. (An sRGB image read as a colour would be gamma-curved.)
 pub fn pack_mask(image: &Image) -> Vec<u32> {
-    // superfargoth patch (own: raw image reads): the 8-bit unorm formats read
+    // openlands patch (own: raw image reads): the 8-bit unorm formats read
     // their bytes straight, which is what `get_color_at` rounds back to (a
     // byte b is b / 255, and b / 255 * 255 rounds to b). Every other format,
     // or an image whose data is missing or short, reads texel by texel.
@@ -103,7 +103,7 @@ pub fn pack_mask(image: &Image) -> Vec<u32> {
     fast.unwrap_or_else(|| pack_mask_per_texel(image))
 }
 
-// superfargoth patch (own: raw image reads): the bytes of every texel of a 2D
+// openlands patch (own: raw image reads): the bytes of every texel of a 2D
 // image, row by row, when its data holds them all; `None` sends the read down
 // the per-texel path.
 fn texel_bytes(image: &Image, bytes_per_texel: usize) -> Option<&[u8]> {
@@ -115,7 +115,7 @@ fn texel_bytes(image: &Image, bytes_per_texel: usize) -> Option<&[u8]> {
     image.data.as_deref().and_then(|data| data.get(..len))
 }
 
-// superfargoth patch (own: raw image reads): `texels` mask texels as words,
+// openlands patch (own: raw image reads): `texels` mask texels as words,
 // two per word, low half first, the last word padded.
 fn pack_texels(texels: usize, texels_iter: impl Iterator<Item = u32>) -> Vec<u32> {
     let mut words = Vec::with_capacity(texels.div_ceil(2));
@@ -132,7 +132,7 @@ fn pack_texels(texels: usize, texels_iter: impl Iterator<Item = u32>) -> Vec<u32
     words
 }
 
-// superfargoth patch (own: raw image reads): the original per-texel read, kept
+// openlands patch (own: raw image reads): the original per-texel read, kept
 // for the formats the fast path does not cover.
 /// The per-texel read (`Image::get_color_at`), for formats the raw path does not cover.
 pub fn pack_mask_per_texel(image: &Image) -> Vec<u32> {
@@ -176,7 +176,7 @@ pub(crate) fn density_image(densities: &[f32], texels: UVec2) -> Image {
 
 /// A heightmap's red channel, normalized.
 pub fn read_heights(image: &Image) -> Vec<f32> {
-    // superfargoth patch (own: raw image reads): R32Float heights are their
+    // openlands patch (own: raw image reads): R32Float heights are their
     // little-endian floats as stored, which is all `get_color_at` returns for
     // red. Every other format, or missing or short data, reads texel by texel.
     if image.texture_descriptor.format == TextureFormat::R32Float
@@ -190,7 +190,7 @@ pub fn read_heights(image: &Image) -> Vec<f32> {
     read_heights_per_texel(image)
 }
 
-// superfargoth patch (own: raw image reads): the original per-texel read, kept
+// openlands patch (own: raw image reads): the original per-texel read, kept
 // for the formats the fast path does not cover.
 /// The per-texel read (`Image::get_color_at`), for formats the raw path does not cover.
 pub fn read_heights_per_texel(image: &Image) -> Vec<f32> {
@@ -208,7 +208,7 @@ pub fn read_heights_per_texel(image: &Image) -> Vec<f32> {
     heights
 }
 
-// superfargoth patch (own: stable tables): the tables write each image in
+// openlands patch (own: stable tables): the tables write each image in
 // place now (`fields::rebuild`); only the tests still join.
 #[cfg(test)]
 /// Joins packed images end to end. One image needs no copy at all.

@@ -1,4 +1,4 @@
-//! Species with several models (spec `superfargoth/docs/specs/big-world-rendering.md` "Species and assets"): every model of
+//! Species with several models (spec `openlands/docs/specs/big-world-rendering.md` "Species and assets"): every model of
 //! every species is a **kind** of its own, and an [`Instance::species`](crate::Instance::species) of a forest names the
 //! kind. So all tiers show one tree as the same variant without knowing of variants.
 

@@ -1,13 +1,13 @@
 [package]
 name = "mw_crime_bevy"
-description = "Morrowind's crime host wiring (crime LW-WIRE): sf_crime_bevy's host with Morrowind's rules, object laws from the CELL refs, the game's view, takes into theft and the barter stolen-goods veto"
+description = "Morrowind's crime host wiring (crime LW-WIRE): ol_crime_bevy's host with Morrowind's rules, object laws from the CELL refs, the game's view, takes into theft and the barter stolen-goods veto"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 publish = false
 
-# A thin Bevy shell (build-perf.md rule 1): the rules are `mw_crime` (Bevy-free) and `sf_crime_bevy`.
+# A thin Bevy shell (build-perf.md rule 1): the rules are `mw_crime` (Bevy-free) and `ol_crime_bevy`.
 [lib]
 doctest = false
 
@@ -34,47 +34,47 @@ mw_world.workspace = true
 # The stolen lots on a dropped item (`STOLEN_MARK`).
 postcard.workspace = true
 # `ActionBody`: the player's position.
-sf_action_bevy.workspace = true
+ol_action_bevy.workspace = true
 # The witness query, hostilities and people of the running game (`witness.rs`).
 glam.workspace = true
 bevy_time = { workspace = true, features = ["std"] }
 mw_ai.workspace = true
 mw_walkers_bevy.workspace = true
-sf_ai.workspace = true
-sf_ai_bevy.workspace = true
-sf_character_bevy.workspace = true
-sf_controller.workspace = true
-sf_controller_bevy.workspace = true
-sf_coords.workspace = true
-sf_crime.workspace = true
+ol_ai.workspace = true
+ol_ai_bevy.workspace = true
+ol_character_bevy.workspace = true
+ol_controller.workspace = true
+ol_controller_bevy.workspace = true
+ol_coords.workspace = true
+ol_crime.workspace = true
 # `PlayerDeath`: a dead player is out of the law's reach.
-sf_death_bevy.workspace = true
+ol_death_bevy.workspace = true
 # The host this crate configures and feeds.
-sf_crime_bevy.workspace = true
-sf_ids.workspace = true
+ol_crime_bevy.workspace = true
+ol_ids.workspace = true
 # `NavWorldGraph`: the doors a witness leaves by to find a guard (`witness.rs`).
-sf_nav_bevy.workspace = true
+ol_nav_bevy.workspace = true
 # `VERB_OPEN`.
-sf_interaction.workspace = true
-sf_interaction_bevy.workspace = true
-sf_records.workspace = true
-sf_rpg.workspace = true
-sf_script_bevy.workspace = true
+ol_interaction.workspace = true
+ol_interaction_bevy.workspace = true
+ol_records.workspace = true
+ol_rpg.workspace = true
+ol_script_bevy.workspace = true
 # `Stats`, `StatCommand`: the player's bounty counters (LW9b).
-sf_stats_bevy.workspace = true
+ol_stats_bevy.workspace = true
 # The lockpicking screen: its record, the stack, the view (`LW11b`).
-sf_ui.workspace = true
-sf_ui_bevy.workspace = true
-sf_ui_screens.workspace = true
-sf_world.workspace = true
+ol_ui.workspace = true
+ol_ui_bevy.workspace = true
+ol_ui_screens.workspace = true
+ol_world.workspace = true
 # `ActiveWorldspace`: where the player is.
-sf_world_bevy.workspace = true
+ol_world_bevy.workspace = true
 tes3 = { workspace = true, features = ["esp"] }
 workspace-hack.workspace = true
 
 [dev-dependencies]
 # The door graph of a made-up shop (`tests_witness.rs`).
-sf_nav.workspace = true
+ol_nav.workspace = true
 # The reach test (`tests_lock_reach.rs`): the prompt and the E key over real locks, as the game wires them.
 bevy_asset.workspace = true
 # Where a speaker and the player stand (`tests_witness.rs`: a theft to its spoken line).
@@ -82,18 +82,18 @@ bevy_transform.workspace = true
 mw_base.workspace = true
 mw_interaction_bevy.workspace = true
 # `InventoryView`: the open container window (`tests_takes.rs`).
-sf_ui_inventory.workspace = true
+ol_ui_inventory.workspace = true
 mw_player_bevy.workspace = true
 # Real guards and owned goods (`tests_witness.rs`).
 mw_testkit.workspace = true
-sf_tunables_bevy.workspace = true
+ol_tunables_bevy.workspace = true
 # `DialogueRequest`: the owner check LW-8 test picks a guard's arrest choices.
-sf_rpg_ui.workspace = true
+ol_rpg_ui.workspace = true
 # The Arrille's Tradehouse test over the real install (skipped without one).
 mw_install.workspace = true
 mw_records.workspace = true
 mw_vfs.workspace = true
-sf_vfs.workspace = true
+ol_vfs.workspace = true
 
 [lints]
 workspace = true

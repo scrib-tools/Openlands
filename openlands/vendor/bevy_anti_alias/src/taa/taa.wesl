@@ -150,7 +150,7 @@ fn taa(@location(0) uv: vec2<f32>) -> Output {
     history_color += sample_history(texel_position_3.x, texel_position_12.y) * w3.x * w12.y;
     history_color += sample_history(texel_position_12.x, texel_position_3.y) * w12.x * w3.y;
 
-    // superfargoth patch (bevyengine/bevy#26211):
+    // openlands patch (bevyengine/bevy#26211):
     // Rescale the history to this frame's exposure before clipping it to the current
     // neighborhood. Without `TONEMAP`, TAA's input is already tonemapped and has no exposure to
     // correct.

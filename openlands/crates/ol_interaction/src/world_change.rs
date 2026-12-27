@@ -13,13 +13,13 @@
 //! - [`fold_tick`] keeps one event per transition: a paired kind (open/close, snuff/relight,
 //!   lock/unlock) toggled back within one tick is no change, the same kind twice one event.
 //!
-//! Noise is separate (`InteractionNoise`, [`crate::noise`]). Never names a game, `sf_ai` or `sf_crime`:
+//! Noise is separate (`InteractionNoise`, [`crate::noise`]). Never names a game, `ol_ai` or `ol_crime`:
 //! the culprit is a [`UserKey`], the owner a [`ChangeOwner`] the host maps.
 
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
-use sf_ids::ActorKey;
-use sf_world::PlacementId;
+use ol_ids::ActorKey;
+use ol_world::PlacementId;
 
 use crate::bash::Bashed;
 use crate::claims::{Tick, UserKey};

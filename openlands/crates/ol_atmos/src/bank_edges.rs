@@ -1,5 +1,5 @@
 //! The depth-aware ground-fog bank (FOG-BANK; weather.md "Fog", F2), the CPU twin of
-//! `sf_atmos_bevy`'s `bank_edges.wesl` (change both together).
+//! `ol_atmos_bevy`'s `bank_edges.wesl` (change both together).
 //!
 //! The cloud trace runs at half resolution (a quarter of it per frame under the checkerboard)
 //! and marches the bank noise to the FURTHEST scene depth of a 6x6 full-resolution window. At a

@@ -1,4 +1,4 @@
-//! The music's moods (superfargoth `docs/specs/audio.md` "Moods"): `sf.audio.music` records with their tracks out of the VFS,
+//! The music's moods (openlands `docs/specs/audio.md` "Moods"): `sf.audio.music` records with their tracks out of the VFS,
 //! again when a dev build reloads its records, and each frame what the moods ask: does somebody fight the player, is the
 //! player dead. `OpenMW` (`files/data/scripts/omw/music/actor.lua` at 4e718b50) counts the same actors: those with a
 //! combat target, until they are dead or out of the range they are processed in.
@@ -10,13 +10,13 @@ use bevy_ecs::prelude::*;
 use bevy_log::info;
 use mw_boot_bevy::hot_reload::LiveRecords;
 use mw_game_core::player::HOST_KEY;
-use sf_ai::PerceptTarget;
-use sf_ai_bevy::combat::AiCombat;
-use sf_audio_bevy::{AudioSystems, Moods, Music, MusicFacts};
-use sf_combat_bevy::Combatant;
-use sf_controller_bevy::Dormant;
-use sf_records::RecordDb;
-use sf_vfs::Vfs;
+use ol_ai::PerceptTarget;
+use ol_ai_bevy::combat::AiCombat;
+use ol_audio_bevy::{AudioSystems, Moods, Music, MusicFacts};
+use ol_combat_bevy::Combatant;
+use ol_controller_bevy::Dormant;
+use ol_records::RecordDb;
+use ol_vfs::Vfs;
 
 /// Where the tracks are.
 #[derive(Resource)]
@@ -47,8 +47,8 @@ fn reload(live: Res<LiveRecords>, tracks: Res<Tracks>, mut moods: ResMut<Moods>,
 type Fighters<'w, 's> = Query<'w, 's, (&'static AiCombat, Option<&'static Combatant>), Without<Dormant>>;
 
 #[allow(clippy::needless_pass_by_value)] // system parameters
-fn facts(fighters: Fighters, dead: Query<(), With<sf_death_bevy::Dead>>, mut facts: ResMut<MusicFacts>) {
+fn facts(fighters: Fighters, dead: Query<(), With<ol_death_bevy::Dead>>, mut facts: ResMut<MusicFacts>) {
     let on_player = |f: &AiCombat| f.target.target == PerceptTarget::Player(HOST_KEY);
     let fighting = fighters.iter().any(|(f, body)| on_player(f) && !body.is_some_and(|b| b.fighter.dead()));
-    facts.set_if_neq(MusicFacts(sf_audio::MusicFacts { fighting, dead: !dead.is_empty() }));
+    facts.set_if_neq(MusicFacts(ol_audio::MusicFacts { fighting, dead: !dead.is_empty() }));
 }

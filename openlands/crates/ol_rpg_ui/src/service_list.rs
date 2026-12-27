@@ -9,12 +9,12 @@
 //! re-lists the rows (`EntriesListed`). While a purchase waits for that answer, further
 //! purchases are ignored (no double buy over the network).
 
-use sf_rpg::ActorKey;
-use sf_rpg::service::{
+use ol_rpg::ActorKey;
+use ol_rpg::service::{
     EntryDetail, EntryId, EntryRefusal, EntryState, LabelRef, ServiceEntry, ServiceEventKind,
     ServiceKind, ServiceRequest,
 };
-use sf_ui::{ListFrame, ListModel, UiValue, ViewModel, VirtualList};
+use ol_ui::{ListFrame, ListModel, UiValue, ViewModel, VirtualList};
 
 /// Whether buying a row asks "are you sure?" first.
 pub type ConfirmRule = fn(&ServiceEntry) -> bool;

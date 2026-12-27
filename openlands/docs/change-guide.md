@@ -28,7 +28,7 @@ Take any of the changes below, in any order. Files are read when the game starts
 from the repo's folder:
 
 ```sh
-cargo run -p sf_sample -- --mod ../my-changes start
+cargo run -p ol_sample -- --mod ../my-changes start
 ```
 
 `patch` means: take what is there and set only this. `kind` and `id` say what is changed, `set` says which of its values.
@@ -152,7 +152,7 @@ olga-hello = I am new here. One file, and there I was.
 olga-key = Is that the key to the yard? Finn is looking for it.
 ```
 
-Now she needs a place. Copy the sample's level, `superfargoth/crates/sf_sample/base/assets/levels/start.ron`, to
+Now she needs a place. Copy the sample's level, `openlands/crates/ol_sample/base/assets/levels/start.ron`, to
 `my-changes/assets/levels/start.ron`: yours is played instead of the sample's. In your copy, put this line under `placed: [`:
 
 ```ron
@@ -196,4 +196,4 @@ level start: no item, container, table, person or creature `my/olgo`
 
 ## Every file and what it is for
 
-The table "What a modder edits" in [sample.md](specs/sample.md) has all of them. The folder they are in is `superfargoth/crates/sf_sample/base/assets/`.
+The table "What a modder edits" in [sample.md](specs/sample.md) has all of them. The folder they are in is `openlands/crates/ol_sample/base/assets/`.

@@ -983,7 +983,7 @@ fn write_guide(
         "origin_m": rep.origin_m,
         "orientation": "row-major, row 0 = north edge, column 0 = west edge; sample (col, row) at \
                         x = origin_m.x + spacing col (east), y = origin_m.y - spacing row (north)",
-        "producer": "sf_worldgen scrib-worldgen detail (runtime-detail erosion filter preview)",
+        "producer": "ol_worldgen scrib-worldgen detail (runtime-detail erosion filter preview)",
         "detail": {
             "base_guide": req.input.display().to_string(),
             "base_spacing_m": src.spacing_m,

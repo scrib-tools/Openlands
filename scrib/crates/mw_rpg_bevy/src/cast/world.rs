@@ -1,5 +1,5 @@
-//! The game's half of the world that reacts (superfargoth `docs/specs/magic.md` "The world reacts"; the framework's:
-//! [`sf_reactions_bevy`], off in the game: `magic.world.enabled`).
+//! The game's half of the world that reacts (openlands `docs/specs/magic.md` "The world reacts"; the framework's:
+//! [`ol_reactions_bevy`], off in the game: `magic.world.enabled`).
 //!
 //! - **What arrives** ([`strike`]): where a bolt strikes a body or the world, the tags of its effects' definitions, as wide as its
 //!   area. A bolt that runs out in the air tells nobody.
@@ -13,13 +13,13 @@ use bevy_math::Vec3;
 use mw_game_core::player::PlayerBody;
 use mw_player_bevy::vitals::CombatSheet;
 use mw_walkers_bevy::physics::Dead;
-use sf_action_bevy::ActionBody;
-use sf_controller_bevy::Mover;
-use sf_coords::WorldPos;
-use sf_effects_bevy::sf_effects::{Delivery, EffectTable, Tag};
-use sf_physics_bevy::Physics;
-use sf_reactions_bevy::{Awake, ReactionSettings, ReactionSystems, Reacts, SfReactionsPlugin, Stimulus};
-use sf_stats_bevy::Stats;
+use ol_action_bevy::ActionBody;
+use ol_controller_bevy::Mover;
+use ol_coords::WorldPos;
+use ol_effects_bevy::ol_effects::{Delivery, EffectTable, Tag};
+use ol_physics_bevy::Physics;
+use ol_reactions_bevy::{Awake, ReactionSettings, ReactionSystems, Reacts, OlReactionsPlugin, Stimulus};
+use ol_stats_bevy::Stats;
 
 use super::bolts::{land, land_fields, owner_of};
 
@@ -29,7 +29,7 @@ pub const BODY: &str = "body.living";
 pub(super) fn add(app: &mut App) {
     // A run over another ground probe has added its own before.
     if !app.world().contains_resource::<Awake>() {
-        app.add_plugins(SfReactionsPlugin::<Physics>::default());
+        app.add_plugins(OlReactionsPlugin::<Physics>::default());
     }
     app.configure_sets(FixedUpdate, ReactionSystems.after(land).after(land_fields))
         .add_systems(FixedUpdate, bodies.before(ReactionSystems).run_if(|s: Res<ReactionSettings>| s.enabled));

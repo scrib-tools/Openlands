@@ -1,21 +1,21 @@
 //! Headless: whom an enforcer looks for ([`crate::pursuit::seek_wanted`]), and a chase over a load ([`crate::pursuit::pursue`]).
 
 use bevy_app::{App, FixedUpdate};
-use sf_ai::{
+use ol_ai::{
     AwarenessBand, AwarenessConfig, DirectiveId, DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, ModernPolicy,
     PerceptClock, PerceptTarget, Stimulus,
 };
-use sf_ai_bevy::{
+use ol_ai_bevy::{
     AiActor, AiAwareness, AiCombatConfig, AiConcernFeeds, AiConcernRules, AiDirectives, AiFleeRequest, AiFlightConfig, AiHostilities,
     AiPerceptClock, AiPerceptionSettings, AiRelations, AiSeeks,
 };
-use sf_controller_bevy::Mover;
-use sf_coords::WorldPos;
-use sf_crime::CrimeEffect;
-use sf_ids::{ActorKey, PlayerKey};
-use sf_records::RecordId;
-use sf_tunables_bevy::{SetBy, SetTunable};
-use sf_world::{Location, WorldspaceId};
+use ol_controller_bevy::Mover;
+use ol_coords::WorldPos;
+use ol_crime::CrimeEffect;
+use ol_ids::{ActorKey, PlayerKey};
+use ol_records::RecordId;
+use ol_tunables_bevy::{SetBy, SetTunable};
+use ol_world::{Location, WorldspaceId};
 
 use super::*;
 use crate::tests_arrest::{GUARD, P, app, jur};
@@ -148,7 +148,7 @@ fn a_guard_in_reach_stands_before_the_player_and_speaks_once_it_faces_them() {
     let put = |app: &mut App, x: f32| {
         app.world_mut().get_mut::<Mover>(guard).expect("its mover").loco.position = WorldPos::ORIGIN.offset(glam::Vec3::X * x);
         run(app, 1);
-        app.world().get::<sf_ai_bevy::body::AiStandBefore>(guard).map(|s| s.0)
+        app.world().get::<ol_ai_bevy::body::AiStandBefore>(guard).map(|s| s.0)
     };
     let talks = |app: &App| app.world().resource::<CrimeArrests>().session(P).is_some();
     assert_eq!(put(&mut app, 2.5), None, "out of reach: it walks");
@@ -168,7 +168,7 @@ fn a_guard_in_reach_stands_before_the_player_and_speaks_once_it_faces_them() {
 /// game that was left is not taken for one who does in the loaded one.
 #[test]
 fn a_pardon_after_a_load_ends_the_fight_the_law_had_begun() {
-    let pardon = || LawEffect(CrimeEffect::Pardon(sf_crime::Pardon { player: P, jurisdiction: jur("a"), through: sf_crime::CrimeId(0), tick: 0 }));
+    let pardon = || LawEffect(CrimeEffect::Pardon(ol_crime::Pardon { player: P, jurisdiction: jur("a"), through: ol_crime::CrimeId(0), tick: 0 }));
     let fighting = |app: &App| app.world().resource::<AiHostilities>().hostile(GUARD, WANTED);
     let mut old = watch(None, false);
     old.world_mut().write_message(LawEffect(CrimeEffect::GuardFights { guard: GUARD, player: P }));
@@ -188,6 +188,6 @@ fn a_pardon_after_a_load_ends_the_fight_the_law_had_begun() {
     run(&mut app, 1);
     assert!(!fighting(&app), "paid");
 
-    crime_load(old.world_mut(), sf_crime::CrimeSave::default());
+    crime_load(old.world_mut(), ol_crime::CrimeSave::default());
     assert!(!old.world().resource::<CrimePursuits>().fights(GUARD, P), "the last game's");
 }

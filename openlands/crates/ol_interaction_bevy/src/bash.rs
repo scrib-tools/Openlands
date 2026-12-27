@@ -35,12 +35,12 @@ use bevy_app::{App, FixedUpdate, Update};
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time};
 use glam::Vec3;
-use sf_action_bevy::ActionBody;
-use sf_interaction::{
+use ol_action_bevy::ActionBody;
+use ol_interaction::{
     BashRules, Blow, DAMAGE_IMPACT, InteractableDef, Noise, NoiseCase, TagId, Tick, UserKey, VERB_BASH, bash,
     bash_seed, from_bashed,
 };
-use sf_world::PlacementId;
+use ol_world::PlacementId;
 
 use crate::seat::feet_of;
 use crate::{
@@ -96,9 +96,9 @@ impl BashPending {
     }
 }
 
-/// One landed blow (the core's [`sf_interaction::Bashed`]): crime, the game's costs, presentation.
+/// One landed blow (the core's [`ol_interaction::Bashed`]): crime, the game's costs, presentation.
 #[derive(Message, Clone, Copy, Debug, PartialEq)]
-pub struct Bashed(pub sf_interaction::Bashed);
+pub struct Bashed(pub ol_interaction::Bashed);
 
 /// Where blows are queued (`Update`) and landed (`FixedUpdate`).
 #[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -239,7 +239,7 @@ fn land(
             continue;
         }
         let result = bash(&rules.0, &b.blow, def.material);
-        let event = sf_interaction::Bashed {
+        let event = ol_interaction::Bashed {
             tick: now,
             placement: b.placement,
             culprit: b.user,

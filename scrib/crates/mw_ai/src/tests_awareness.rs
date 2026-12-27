@@ -96,7 +96,7 @@ fn the_vanilla_settings_are_openmw_defaults() {
         (1.0, -1.0, 0.5, 0.002, 1.5, 0.5, 1.25, 0.5)
     );
     // An empty db reads every fallback.
-    let mut db = sf_records::RecordDb::new();
+    let mut db = ol_records::RecordDb::new();
     mw_records::register_kinds(&mut db).unwrap();
     assert_eq!(AwarenessGmst::from_db(&db), d);
 }

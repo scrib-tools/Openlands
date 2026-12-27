@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex};
 use bevy_camera::{MainPassResolutionOverride, Viewport};
 use bevy_ecs::prelude::*;
 use bevy_math::UVec2;
-use sf_tunables::{def, Def, Group, Lifetime, Scope, Source};
+use ol_tunables::{def, Def, Group, Lifetime, Scope, Source};
 
 /// `water.velocity.depth_test`: [`WaterPassSettings::velocity_depth_test`].
 pub const WATER_VELOCITY_DEPTH_TEST: Def<bool> = def!(bool "water.velocity.depth_test" = true)

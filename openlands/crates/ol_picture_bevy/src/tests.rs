@@ -9,9 +9,9 @@ use bevy::light::NotShadowCaster;
 use bevy::prelude::*;
 use bevy::render::gpu_readback::{Readback, ReadbackComplete};
 use bevy::time::TimeUpdateStrategy;
-use sf_tunables_bevy::Tunables;
-use sf_tunables_bevy::sf_tunables::{Def, Value};
-use sf_view_bevy::Offscreen;
+use ol_tunables_bevy::Tunables;
+use ol_tunables_bevy::ol_tunables::{Def, Value};
+use ol_view_bevy::Offscreen;
 
 use crate::{DrawProbe, Picture, PicturePlugin, PictureState, Pictures, tunables};
 

@@ -16,7 +16,7 @@
 use glam::{Vec2, Vec3};
 use navmesh_rs::Workspace;
 use navmesh_rs::recast::{Heightfield, MESH_NULL_IDX, PolyMesh};
-use sf_nav::{
+use ol_nav::{
     AreaId, BakedLink, BuildConfig, LinkRefusal as No, LinkReport, NavError, TileInput,
     TraverseKind as Kind,
 };

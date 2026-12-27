@@ -1,6 +1,6 @@
 ## Wind
 
-**Field** (`sf_wind`; the CPU and WGSL twins agree to 1e-4, checked by a test that runs the WGSL on
+**Field** (`ol_wind`; the CPU and WGSL twins agree to 1e-4, checked by a test that runs the WGSL on
 the GPU headless and compares; see "Wind as built" below):
 - **Global**: direction + mean speed from `WindState` (weather). Speed eases with `WindTerms`.
 - **Gusts**: Megalophobia's two-octave curl-noise field advected downwind. It produces discrete gust
@@ -18,7 +18,7 @@ the GPU headless and compares; see "Wind as built" below):
 - **Later (open question 2)**: a Tsushima-style low-resolution 3D wind texture around the camera with
   advection/injection, if the analytic field + sources looks too uniform in practice.
 
-**Consumers.** All read either `sf_wind::sample(rel_pos, t)` in WGSL or `velocity_at` on the CPU:
+**Consumers.** All read either `ol_wind::sample(rel_pos, t)` in WGSL or `velocity_at` on the CPU:
 
 | Consumer | Use |
 |---|---|
@@ -31,7 +31,7 @@ the GPU headless and compares; see "Wind as built" below):
 | Water (M6 water spec) | wind speed/direction for FFT wave spectra |
 | Audio | wind loudness/gust cues |
 
-**Bake-time wind data** (`wind.paint`, a bake step in `sf_wind` (feature `bake`) over `mesh.cook`,
+**Bake-time wind data** (`wind.paint`, a bake step in `ol_wind` (feature `bake`) over `mesh.cook`,
 guided by an adapter hook in the style of `FarSource`:
 `fn wind_profile(&self, model, summary) -> Option<WindProfile>`):
 - For models the adapter marks as foliage (Morrowind: `flora_*`, like the impostor rule): per vertex
@@ -42,23 +42,23 @@ guided by an adapter hook in the style of `FarSource`:
   = the component's vertex nearest the trunk axis. Alpha-masked materials → leaf level. Stiffness from
   the component's size and height (Pivot Painter conventions). Deterministic; keyed by `mesh.cook`
   and the profile's version.
-- Stored as a separate product (one vertex stream per cooked LOD) that `sf_model_bevy` appends as two
+- Stored as a separate product (one vertex stream per cooked LOD) that `ol_model_bevy` appends as two
   optional attributes at load, so `mesh.cook` stays unchanged. **The ray-tracing variant keeps the exact
   position/normal/uv/tangent layout** (Solari rejects other layouts, sky-lighting.md open question
-  3): `sf_model_bevy` drops wind attributes from the RT LOD, so ray-traced trees are static.
+  3): `ol_model_bevy` drops wind attributes from the RT LOD, so ray-traced trees are static.
 - Merged far-field meshes (L1-L3) carry no wind. At 400 m+ sway is sub-pixel. Impostors use the
   per-instance bend above.
 
-### Wind as built (WD1 part 1, wd1a, 2026-10-18): `sf_wind`
+### Wind as built (WD1 part 1, wd1a, 2026-10-18): `ol_wind`
 
 **Reuse check (rule 8).** Bevy 0.20 has no wind. `bevy_feronia` 0.8 (Bevy 0.18) is grass-only shader
 wind with no CPU twin. Noise crates (`noise`, `fastnoise-lite`) are CPU-only and their float hashes
 can't be mirrored bit for bit in WGSL. So: our own, porting Megalophobia's `grass_wind.wgsl` (MIT OR
-Apache-2.0 by the owner, ARCHITECTURE §10 2026-10-12; provenance in `sf_wind`'s crate docs and the
+Apache-2.0 by the owner, ARCHITECTURE §10 2026-10-12; provenance in `ol_wind`'s crate docs and the
 shader header).
 
-**API** (Bevy-free; deps `glam`, `serde`, `sf_coords`):
-- `Wind` (moved from `sf_sky`, re-exported there unchanged: `velocity` at the reference height,
+**API** (Bevy-free; deps `glam`, `serde`, `ol_coords`):
+- `Wind` (moved from `ol_sky`, re-exported there unchanged: `velocity` at the reference height,
   `gustiness`, `gust_length`, `lerp`, plus a stateless `velocity_at(pos, t)` for constant wind).
 - `WindSettings` (swirl 0.9, gust bias 0.42, band 0.3 (Megalophobia's), gust travel 1.0 × mean speed,
   roughness z0 0.1 m, reference height 10 m (WMO; weather-adapter.md maps `Wind Speed` at 10 m), profile
@@ -74,7 +74,7 @@ shader header).
   `sample(rel, above_ground)`, `shelter(rel)`, `global` (unsheltered), `gust`, `profile`.
   `state.velocity_at(&settings, WorldPos, h)` builds
   a frame around the point's cell.
-- `sf_wind::WESL`: `src/shaders/sf_wind.wesl`, pure functions, no imports, no bindings: `wind_global(params,
+- `ol_wind::WESL`: `src/shaders/ol_wind.wesl`, pure functions, no imports, no bindings: `wind_global(params,
   rel, above_ground)`, `wind_gust(params, rel_xz) -> WindGust { dir, curl, gust }`, `wind_profile`,
   `wind_source_count`, `wind_source(source, rel)`, `wind_shelter_count`, `wind_shelter(shelter, rel)`.
   Consumers bind the buffers, scale the global wind by the least shelter and sum the sources.
@@ -109,20 +109,20 @@ GPUs contract `rel·inv + frac` into an FMA, a 1-ulp difference that the steep g
 Measured (RTX 4060 Laptop): worst 1.1e-5 relative (2.4e-4 m/s absolute at a 39 m/s peak), gust envelope
 4.3e-6.
 
-**Other tests** (`cargo test -p sf_wind`): never upwind (swirl 0.99, gustiness 1, three directions,
+**Other tests** (`cargo test -p ol_wind`): never upwind (swirl 0.99, gustiness 1, three directions,
 20 steps × 500 points, also the turn angle ≤ asin(swirl)); phase-exact across a ~390 m origin recenter
 330 km out (≤ 5e-5 m/s, measured 2.9e-5: the rounding of `rel`); tiles the period; a speed change keeps
 the gust pattern; log profile; sources (radial burst envelope and expiry, vortex handedness, directional,
-capacity 32); patchiness; `Wind::velocity_at` stays within `mean·(1 ± gustiness)` (the old `sf_sky` test,
+capacity 32); patchiness; `Wind::velocity_at` stays within `mean·(1 ± gustiness)` (the old `ol_sky` test,
 still passing through the re-export).
 
 **Open (logged, not built).** Changing `gust_length` across a snap step (`n` changes) swaps the lattice:
 crossfade two frames if a weather blend shows it. No eviction when 32 sources are live. Vortex falloff is
 spherical (no tornado height). Motion vectors need last frame's `WindParams` (wd1b: upload a `prev` copy or
 let consumers pass it). Cloud wind keeps its own altitude speed (clouds read only the direction).
-`WindTerms` easing belongs to `sf_weather` (WE1).
+`WindTerms` easing belongs to `ol_weather` (WE1).
 
-### Wind as built (WD1 part 2, wd1b, 2026-10-18): `sf_wind_bevy`
+### Wind as built (WD1 part 2, wd1b, 2026-10-18): `ol_wind_bevy`
 
 **Reuse check (rule 8).** Bevy 0.20's `ShaderBuffer` asset (`bevy_render::storage`) is the upload: a
 same-size rewrite is a `queue.write_buffer` into the existing GPU buffer, so bind groups (and every
@@ -130,8 +130,8 @@ material that binds it with `#[storage(n, read_only)]`) stay valid. WESL modules
 `bevy_shader` as usual. Nothing to build but the glue.
 
 **Plugin** (`WindPlugin { wind, settings }`; deps `bevy_app/asset/ecs/math/platform/render/shader/time`,
-`sf_coords`, `sf_wind`; **not** `sf_world_bevy` as planned above: the app writes the origin, like
-`sf_atmos_bevy::CloudsOrigin`, which keeps big_space and the streaming graph out of the crate):
+`ol_coords`, `ol_wind`; **not** `ol_world_bevy` as planned above: the app writes the origin, like
+`ol_atmos_bevy::CloudsOrigin`, which keeps big_space and the streaming graph out of the crate):
 - `WindField` resource: `state: WindState` (weather writes `state.wind`, gameplay `add_source`),
   `settings`, and after `WindSystems::Advance` (`PostUpdate`) `frame()` / `prev_frame()` / `sample(rel, h)`
   (the CPU twin for cloth, particles, audio). `WindOrigin(WorldPos)`: written by the app before
@@ -148,10 +148,10 @@ material that binds it with `#[storage(n, read_only)]`) stay valid. WESL modules
   binding slot per consumer, and materials get it through `AsBindGroup` with no custom bind group.
 - Without rendering (`Assets<Shader>`/`Assets<ShaderBuffer>` absent, a server) only the CPU field runs.
 
-**WESL.** `sf_wind::WESL` is inserted as a UUID-handle `Shader` at path `embedded://sf_wind/field.wesl`;
-bevy_shader turns `embedded://a/b.wesl` into module `a::b`, so consumers `import sf_wind::field::...`.
-`sf_wind_bevy::wind` (`src/wind.wesl`, `load_shader_library!`) declares
-`@group(constants::SF_WIND_GROUP) @binding(constants::SF_WIND_BINDING) var<storage, read> wind: WindData`
+**WESL.** `ol_wind::WESL` is inserted as a UUID-handle `Shader` at path `embedded://ol_wind/field.wesl`;
+bevy_shader turns `embedded://a/b.wesl` into module `a::b`, so consumers `import ol_wind::field::...`.
+`ol_wind_bevy::wind` (`src/wind.wesl`, `load_shader_library!`) declares
+`@group(constants::OL_WIND_GROUP) @binding(constants::OL_WIND_BINDING) var<storage, read> wind: WindData`
 and `wind_sample(rel, above_ground)` / `wind_sample_prev(...)` (global × least shelter
 + loop over the live sources).
 The slot comes from two UInt shader defs (`wind_shader_defs(group, binding)`), which bevy_shader exposes
@@ -165,15 +165,15 @@ recomputed from a time). Last frame is re-framed at the current origin, so a con
 origin-relative position to both and an origin shift adds no false motion.
 
 **Upload cost.** Advance + two `frame()` + pack + buffer write, 32 live sources (worst case), measured
-by `cargo test -p sf_wind_bevy upload_cost` (the dev/test profile here is optimized): **0.0025 ms** mean over
+by `cargo test -p ol_wind_bevy upload_cost` (the dev/test profile here is optimized): **0.0025 ms** mean over
 2 000 frames (gate 0.02 ms); the `wind` example logs 0.003-0.007 ms per frame live (RTX 4060 laptop).
 
-**Example** `cargo run -p sf_wind_bevy --example wind`: 21×21 CPU-twin arrows (gizmos, 2 m) over a
+**Example** `cargo run -p ol_wind_bevy --example wind`: 21×21 CPU-twin arrows (gizmos, 2 m) over a
 ground shaded by the GPU `wind_sample` (calm dark blue, mean green, 2× mean yellow); Space radial burst,
 V vortex, Up/Down speed, G gustiness; `--screenshot out.png --frames N --burst F`.
 
-**App** (bevyrrowind `exterior.rs`): the weather's `Wind` feeds `WindField.state.wind` (until WE1's
-`sf_weather` writes it), the terrain origin feeds `WindOrigin`; fog drift reads the field's mean
+**App** (scrib `exterior.rs`): the weather's `Wind` feeds `WindField.state.wind` (until WE1's
+`ol_weather` writes it), the terrain origin feeds `WindOrigin`; fog drift reads the field's mean
 velocity; clouds take the field's direction at their own altitude speed (Morrowind `Cloud Speed`).
 
 **Open.** No consumer samples the GPU field in game yet (grass, trees, precipitation: their lanes). Cloud
@@ -192,8 +192,8 @@ transition (each preset wanders on its own phase). Trees and rain already share 
 Canonical technique: physical lean `atan(u / v_t)` (u = wind at drop height, v_t ≈ 8-9 m/s rain,
 0.5-2 m/s snow; AMS Glossary "terminal fall velocity"), but games keep rain near vertical (OpenMW
 `sky.cpp` `updateRainParameters` d0c0fc0: `atan(wind / 50)`, a few degrees) and drive effects from one
-slowly turning global wind (Ghost of Tsushima, PlayStation Blog 2020). Built (`sf_weather::precip_wind`,
-`sf_weather_bevy::fx` `PrecipWind`, `capped_slot`):
+slowly turning global wind (Ghost of Tsushima, PlayStation Blog 2020). Built (`ol_weather::precip_wind`,
+`ol_weather_bevy::fx` `PrecipWind`, `capped_slot`):
 - Wind at drop height: the field's log profile at `DROP_HEIGHT_M` 3 m (0.74 at z0 0.1).
 - Drift = `k · tanh(d / k)`, `d = u² / (u + CALM_MPS 1.5)` (light air stays vertical), `k = v_t · tan(cap)`;
   cap = preset data `WindTerms::precip_tilt_max_deg`, blended into `WeatherFrame::precip_tilt_max_deg`

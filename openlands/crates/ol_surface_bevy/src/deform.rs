@@ -4,9 +4,9 @@
 //! roots near the camera's player; per texel the lowest point; the ring pass (`trail.wgsl`)
 //! converts it to a ceiling over the ground and merges it (Min) into the ring's B channel, and
 //! the raised cover stands under that ceiling (`layer.wesl` `surface_raise_of`; the CPU twins and
-//! the composition rule are in `sf_surface::deform`).
+//! the composition rule are in `ol_surface::deform`).
 //!
-//! - **View**: one more view of Bevy's own shadow pass (`sf_sky_bevy::sun_view`, as the shelter
+//! - **View**: one more view of Bevy's own shadow pass (`ol_sky_bevy::sun_view`, as the shelter
 //!   maps), owned by an anchor of its own, redrawn **every frame** while a deformer is in range
 //!   (the shelter redraws rarely): `sun_view` spawns the view per request, so a per-frame redraw
 //!   needs no knob. Shadow-pass state checked for a view looking up (Bevy 0.20, vendored
@@ -26,15 +26,15 @@
 //!   `queue_shadows`, the GPU path draws them. [`NoDeform`] meshes are left out (S1b: a
 //!   first-person view-model copy, drawn with the camera's projection).
 //! - **Gate** ([`capture_wanted`]; [`cover_under`], S1b): no capture and no gaps unless snow or
-//!   ash lies on a cover cell under the window (`sf_weather_bevy::WorldSurface`) or a reader
+//!   ash lies on a cover cell under the window (`ol_weather_bevy::WorldSurface`) or a reader
 //!   demands the press (GC-T2b, `TrailDemand`: the capture then also presses the ring's A,
-//!   `sf_surface::deform::press_of`, over grass too); without a `SurfaceWeatherCamera` (a host's
+//!   `ol_surface::deform::press_of`, over grass too); without a `SurfaceWeatherCamera` (a host's
 //!   indoor view) nothing runs at all.
 //! - **Window**: [`DeformSettings::window_m`] around the [`Deformer`] root nearest the camera
-//!   (the player), world-snapped to whole texels (`sf_surface::deform::capture_min`); the target
+//!   (the player), world-snapped to whole texels (`ol_surface::deform::capture_min`); the target
 //!   is [`MAX_CAPTURE_SIZE`]² `Depth32Float`, the window in its first texels. The view's
 //!   projection and the request's `size` span the whole target: Bevy's shadow pass sets no
-//!   viewport (`sf_surface::deform::Capture::view`; trail-offset 2026-11-17).
+//!   viewport (`ol_surface::deform::Capture::view`; trail-offset 2026-11-17).
 //! - **Diagnostics**: the target is `tex show surface.deform` (reverse Z: 1 at the slab's
 //!   bottom), the ring `tex show surface.trail b -0.5 0` for its ceiling channel; every
 //!   [`DeformSettings::log_s`] while a capture runs, one `surface deform:` info line (focus,
@@ -52,7 +52,7 @@
 //!   plus [`DeformSettings::gap_texels`] since the last capture is listed with its segment; the
 //!   host stamps feet along it (S1b). Counter `surface/deform_gaps`.
 //!
-//! Counters (`SfDiagPlugin`): `surface/deform_captures`, `surface/deform_casters`,
+//! Counters (`OlDiagPlugin`): `surface/deform_captures`, `surface/deform_casters`,
 //! `surface/deform_gaps`. Presentation only (net rule): nothing here feeds gameplay.
 
 use std::collections::HashMap;
@@ -69,13 +69,13 @@ use bevy_render::render_resource::{Extent3d, TextureDimension, TextureFormat, Te
 use bevy_render::sync_world::{MainEntity, RenderEntity};
 use bevy_time::{Real, Time};
 use bevy_transform::components::GlobalTransform;
-use sf_coords::WorldPos;
-use sf_diag_bevy::DiagCounters;
-use sf_diag_bevy::texview::{DebugTexture, DebugTextures};
-use sf_sky_bevy::sun_view::{SunViewRequest, SunViewSource, ViewPart};
-use sf_surface::deform::{Capture, GroundGrid, MAX_CAPTURE_SIZE, capture_min, capture_size, slab, sweep_gap};
-use sf_tunables::{Def, Lifetime, Source, Unit, def};
-use sf_weather_bevy::WorldSurface;
+use ol_coords::WorldPos;
+use ol_diag_bevy::DiagCounters;
+use ol_diag_bevy::texview::{DebugTexture, DebugTextures};
+use ol_sky_bevy::sun_view::{SunViewRequest, SunViewSource, ViewPart};
+use ol_surface::deform::{Capture, GroundGrid, MAX_CAPTURE_SIZE, capture_min, capture_size, slab, sweep_gap};
+use ol_tunables::{Def, Lifetime, Source, Unit, def};
+use ol_weather_bevy::WorldSurface;
 
 use crate::shelter::lod_casts;
 use crate::trail::TrailFrame;
@@ -268,7 +268,7 @@ fn target_image() -> Image {
 
 /// Creates the target and the anchor (`Startup`), and lists the target in the `tex` viewer.
 pub(crate) fn setup(mut commands: Commands, mut images: ResMut<Assets<Image>>, textures: Option<ResMut<DebugTextures>>) {
-    let anchor = commands.spawn(sf_sky_bevy::sun_view::depth_view_anchor()).id();
+    let anchor = commands.spawn(ol_sky_bevy::sun_view::depth_view_anchor()).id();
     let image = target_image();
     let handle = images.add(image.clone());
     if let Some(mut textures) = textures {
@@ -391,7 +391,7 @@ pub(crate) fn cover_under(surface: Option<&WorldSurface>, uniform: &SurfaceUnifo
     let Some((surface, grid)) = surface.and_then(|s| s.grid().map(|g| (s, g))) else { return true };
     let looked = [uniform.cover[0].x > 0.0, uniform.cover[1].x > 0.0];
     [(-1.0, -1.0), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0)].into_iter().any(|(sx, sz)| {
-        let cell = surface.state.cell(grid.worldspace(), sf_surface::cell_of(center + DVec2::new(sx, sz) * half_m));
+        let cell = surface.state.cell(grid.worldspace(), ol_surface::cell_of(center + DVec2::new(sx, sz) * half_m));
         (looked[0] && cell.snow > 0.0) || (looked[1] && cell.ash > 0.0)
     })
 }

@@ -1,5 +1,5 @@
 use core::mem::{self, size_of};
-// superfargoth patch (own, CW-7: skip unchanged skins): upload ranges.
+// openlands patch (own, CW-7: skip unchanged skins): upload ranges.
 use core::ops::Range;
 
 use bevy_asset::{prelude::AssetChanged, AssetId, Assets};
@@ -7,7 +7,7 @@ use bevy_camera::visibility::ViewVisibility;
 use bevy_ecs::prelude::*;
 use bevy_math::{Affine3A, Mat4};
 use bevy_mesh::skinning::{SkinnedMesh, SkinnedMeshInverseBindposes};
-// superfargoth patch (own, P5: shared skin joint blocks): block lookup by binding.
+// openlands patch (own, P5: shared skin joint blocks): block lookup by binding.
 use bevy_platform::collections::HashMap;
 use bevy_render::render_resource::{Buffer, BufferDescriptor};
 use bevy_render::settings::WgpuLimits;
@@ -19,7 +19,7 @@ use bevy_render::{
     Extract,
 };
 use bevy_transform::prelude::GlobalTransform;
-// superfargoth patch (own, CW-7: skip unchanged skins): the changed-tree gate.
+// openlands patch (own, CW-7: skip unchanged skins): the changed-tree gate.
 use bevy_transform::{components::TransformTreeChanged, systems::StaticTransformOptimizations};
 use offset_allocator::{Allocation, Allocator};
 use tracing::error;
@@ -79,7 +79,7 @@ impl SkinByteOffset {
 ///
 /// Notes on implementation: see comment on top of the `extract_skins` system.
 ///
-/// superfargoth patch (own, P5: shared skin joint blocks): the CPU side (staging
+/// openlands patch (own, P5: shared skin joint blocks): the CPU side (staging
 /// buffer, allocator, per-skin info) moved into [`SkinJointBlocks`], where
 /// skinned meshes with the same skeleton binding share one joint block.
 #[derive(Resource)]
@@ -90,7 +90,7 @@ pub struct SkinUniforms {
     /// The GPU-side buffer that stores the joint matrices for skinned meshes in
     /// the previous frame.
     pub prev_buffer: Buffer,
-    /// superfargoth patch (own, P5: shared skin joint blocks): joint blocks,
+    /// openlands patch (own, P5: shared skin joint blocks): joint blocks,
     /// their placement in [`Self::current_buffer`] and the CPU staging copy.
     pub blocks: SkinJointBlocks,
 }
@@ -146,7 +146,7 @@ impl SkinUniforms {
     }
 }
 
-// superfargoth patch (own, P5: shared skin joint blocks) begin.
+// openlands patch (own, P5: shared skin joint blocks) begin.
 //
 // Stock Bevy 0.20 (and main as of bevyengine/bevy#23283) keeps one joint block
 // per skinned-mesh entity. A character split into several meshes (one per
@@ -177,23 +177,23 @@ struct SkinBlock {
     /// Filled from the full joint transforms this frame, so the changed-joint
     /// pass can skip it.
     fresh: bool,
-    /// superfargoth patch (own, CW-7: skip unchanged skins): how many of the
+    /// openlands patch (own, CW-7: skip unchanged skins): how many of the
     /// two GPU buffers do not hold this block's staging matrices yet (2 after
     /// a change: this frame's `current` and, after the swap, next frame's).
     pending: u8,
-    /// superfargoth patch (own, CW-7): allocated this frame, so the previous
+    /// openlands patch (own, CW-7): allocated this frame, so the previous
     /// buffer holds another skin's (or no) data at its offset: with the skip
     /// on, both buffers are written (zero motion on its first frame instead
     /// of a motion vector from stale data).
     new_alloc: bool,
-    /// superfargoth patch (own, CW-7): listed in `SkinJointBlocks::dirty`.
+    /// openlands patch (own, CW-7): listed in `SkinJointBlocks::dirty`.
     queued: bool,
-    /// superfargoth patch (own, CW-7): where the joints hang, for the
+    /// openlands patch (own, CW-7): where the joints hang, for the
     /// changed-tree gate.
     root: BlockRoot,
 }
 
-// superfargoth patch (own, CW-7: skip unchanged skins) begin.
+// openlands patch (own, CW-7: skip unchanged skins) begin.
 
 /// Main-world switch, read by [`extract_skins`] every frame (absent = off).
 ///
@@ -300,7 +300,7 @@ fn merge_ranges(ranges: &mut Vec<Range<usize>>) {
     *ranges = merged;
 }
 
-// superfargoth patch (own, CW-7: skip unchanged skins) end.
+// openlands patch (own, CW-7: skip unchanged skins) end.
 
 impl SkinBlock {
     /// The offset in joints within the staging buffer.
@@ -308,7 +308,7 @@ impl SkinBlock {
         self.allocation.offset * JOINTS_PER_ALLOCATION_UNIT
     }
 
-    /// superfargoth patch (own, CW-7): the block's whole allocation in the
+    /// openlands patch (own, CW-7): the block's whole allocation in the
     /// staging buffer, in joints (padding included, so neighbours merge),
     /// clipped to the staging length.
     fn range(&self, staging_len: usize) -> Range<usize> {
@@ -348,12 +348,12 @@ pub struct SkinJointBlocks {
     total_joints: usize,
     /// Joints visited (matrix lookups) since [`Self::begin_extract`].
     joints_visited: usize,
-    /// superfargoth patch (own, CW-7: skip unchanged skins): the switch
+    /// openlands patch (own, CW-7: skip unchanged skins): the switch
     /// ([`SkinUploadSettings::skip_unchanged`]).
     skip_unchanged: bool,
-    /// superfargoth patch (own, CW-7): blocks with `pending > 0`.
+    /// openlands patch (own, CW-7): blocks with `pending > 0`.
     dirty: Vec<u32>,
-    /// superfargoth patch (own, CW-7): per-frame counters (since
+    /// openlands patch (own, CW-7): per-frame counters (since
     /// [`Self::begin_extract`]) and the last upload.
     blocks_walked: usize,
     blocks_gated: usize,
@@ -422,13 +422,13 @@ impl SkinJointBlocks {
     /// Starts a frame's extraction (resets [`Self::joints_visited`]).
     pub fn begin_extract(&mut self) {
         self.joints_visited = 0;
-        // superfargoth patch (own, CW-7): per-frame counters.
+        // openlands patch (own, CW-7): per-frame counters.
         self.blocks_walked = 0;
         self.blocks_gated = 0;
         self.blocks_changed = 0;
     }
 
-    // superfargoth patch (own, CW-7: skip unchanged skins) begin.
+    // openlands patch (own, CW-7: skip unchanged skins) begin.
 
     /// Turns the skip of unchanged blocks on or off (see [`SkinUploadSettings`]).
     pub fn set_skip_unchanged(&mut self, on: bool) {
@@ -538,7 +538,7 @@ impl SkinJointBlocks {
         plan
     }
 
-    // superfargoth patch (own, CW-7: skip unchanged skins) end.
+    // openlands patch (own, CW-7: skip unchanged skins) end.
 
     /// Gives `skin` the block of its binding, creating it if needed, and
     /// (re)fills that block from `joint_transform` (the joint's current global
@@ -556,7 +556,7 @@ impl SkinJointBlocks {
             inverse_bindposes: skinned_mesh.inverse_bindposes.id(),
             joints: skinned_mesh.joints.as_slice().into(),
         };
-        // superfargoth patch (own, CW-7): whether the block is new this frame.
+        // openlands patch (own, CW-7): whether the block is new this frame.
         let mut new_alloc = false;
         let block_index = if let Some(&index) = self.block_by_key.get(&key) {
             index
@@ -581,7 +581,7 @@ impl SkinJointBlocks {
                 key: key.clone(),
                 users: 0,
                 fresh: false,
-                // superfargoth patch (own, CW-7): set by `touch` below.
+                // openlands patch (own, CW-7): set by `touch` below.
                 pending: 0,
                 new_alloc: false,
                 queued: false,
@@ -626,7 +626,7 @@ impl SkinJointBlocks {
             self.staging[buffer_index] = joint_matrix;
         }
         self.joints_visited += block.key.joints.len();
-        // superfargoth patch (own, CW-7): refilled, so uploaded again.
+        // openlands patch (own, CW-7): refilled, so uploaded again.
         self.blocks_changed += 1;
         Self::touch(&mut self.blocks, &mut self.dirty, block_index, new_alloc);
 
@@ -674,7 +674,7 @@ impl SkinJointBlocks {
         self.extract_changed_joints_inner(inverse_bindposes, changed_transform, None);
     }
 
-    /// superfargoth patch (own, CW-7: skip unchanged skins): as
+    /// openlands patch (own, CW-7: skip unchanged skins): as
     /// [`Self::extract_changed_joints`]; with the skip on, a block whose
     /// joints' common ancestor reports no change in its subtree is not walked.
     pub fn extract_changed_joints_gated(
@@ -693,7 +693,7 @@ impl SkinJointBlocks {
         changed_transform: impl Fn(Entity) -> Option<Affine3A>,
         gate: Option<&dyn SkinTree>,
     ) {
-        // superfargoth patch (own, CW-7): split borrows for the dirty list.
+        // openlands patch (own, CW-7): split borrows for the dirty list.
         let Self {
             blocks,
             staging,
@@ -713,7 +713,7 @@ impl SkinJointBlocks {
             if mem::take(&mut block.fresh) {
                 continue;
             }
-            // superfargoth patch (own, CW-7): the changed-tree gate.
+            // openlands patch (own, CW-7): the changed-tree gate.
             if let Some(tree) = gate {
                 if matches!(block.root, BlockRoot::Unknown) {
                     block.root = common_root(&block.key.joints, tree)
@@ -745,7 +745,7 @@ impl SkinJointBlocks {
                 let Some(transform) = changed_transform(joint) else {
                     continue;
                 };
-                // superfargoth patch (own, CW-7): a rewrite with an equal
+                // openlands patch (own, CW-7): a rewrite with an equal
                 // value (propagation marks whole subtrees) is no change.
                 let matrix = transform * *inverse_bindpose;
                 let slot = &mut staging[offset + joint_index];
@@ -763,7 +763,7 @@ impl SkinJointBlocks {
         }
     }
 }
-// superfargoth patch (own, P5: shared skin joint blocks) end.
+// openlands patch (own, P5: shared skin joint blocks) end.
 
 /// Returns true if skinning must use uniforms (and dynamic offsets) because
 /// storage buffers aren't supported on the current platform.
@@ -778,7 +778,7 @@ pub fn prepare_skins(
     uniform: ResMut<SkinUniforms>,
 ) {
     let uniform = uniform.into_inner();
-    // superfargoth patch (own, P5: shared skin joint blocks): the staging buffer
+    // openlands patch (own, P5: shared skin joint blocks): the staging buffer
     // lives in `SkinJointBlocks`.
 
     if uniform.blocks.staging.is_empty() {
@@ -793,7 +793,7 @@ pub fn prepare_skins(
     // if skins use uniform buffers on this platform.
     let needed_size = (uniform.blocks.staging.len() as u64 + MAX_JOINTS as u64)
         * size_of::<Mat4>() as u64;
-    // superfargoth patch (own, CW-7: skip unchanged skins): remembered for the plan.
+    // openlands patch (own, CW-7: skip unchanged skins): remembered for the plan.
     let resized = uniform.current_buffer.size() < needed_size;
     if resized {
         let mut new_size = uniform.current_buffer.size();
@@ -828,11 +828,11 @@ pub fn prepare_skins(
         // TODO: This is a bug - will cause motion blur to ignore joint movement
         // for one frame.
         //
-        // superfargoth patch (own, CW-7: skip unchanged skins): the plan below
+        // openlands patch (own, CW-7: skip unchanged skins): the plan below
         // writes the whole staging buffer into both buffers after a resize.
     }
 
-    // superfargoth patch (own, CW-7: skip unchanged skins): write the planned
+    // openlands patch (own, CW-7: skip unchanged skins): write the planned
     // ranges of `uniform.blocks.staging`. Skip off (stock): all of it into
     // `current_buffer`; we don't need to write `prev_buffer` because we already
     // wrote it last frame, and the data should still be on the GPU. Skip on:
@@ -879,7 +879,7 @@ pub fn prepare_skins(
 // which normally only support fixed size arrays. You just have to make sure
 // in the shader that you only read the values that are valid for that binding.
 //
-// superfargoth patch (own, P5: shared skin joint blocks): joints are extracted
+// openlands patch (own, P5: shared skin joint blocks): joints are extracted
 // per shared block (`SkinJointBlocks`), not per skinned-mesh entity, so the
 // all-skinned-meshes query is gone.
 pub fn extract_skins(
@@ -898,7 +898,7 @@ pub fn extract_skins(
     changed_transforms: Extract<Query<(Entity, &GlobalTransform), Changed<GlobalTransform>>>,
     joints: Extract<Query<&GlobalTransform>>,
     mut removed_skinned_meshes_query: Extract<RemovedComponents<SkinnedMesh>>,
-    // superfargoth patch (own, CW-7: skip unchanged skins): the switch and
+    // openlands patch (own, CW-7: skip unchanged skins): the switch and
     // the changed-tree gate.
     gate: Extract<(
         Option<Res<SkinUploadSettings>>,
@@ -966,7 +966,7 @@ pub fn extract_skins(
     }
 }
 
-/// superfargoth patch (own, CW-7: skip unchanged skins): the main world's
+/// openlands patch (own, CW-7: skip unchanged skins): the main world's
 /// hierarchy and change ticks as seen from [`extract_skins`]. An entity that
 /// cannot be read counts as changed (the gate only ever skips proven-clean
 /// subtrees).

@@ -1,5 +1,5 @@
 /* The look of the engine's screens. A part's `#name` and `.class` are the ones its screen gives it
-   (the HUD: superfargoth/crates/sf_ui_screens/src/hud.rs). */
+   (the HUD: openlands/crates/ol_ui_screens/src/hud.rs). */
 :root {
     --text: rgb(245, 245, 245);
     --muted: rgb(150, 150, 150);

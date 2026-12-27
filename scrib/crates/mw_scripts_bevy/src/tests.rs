@@ -10,11 +10,11 @@ use bevy_camera::visibility::RenderLayers;
 use bevy_ecs::prelude::*;
 use bevy_math::{IVec3, Quat, Vec3};
 use bevy_transform::components::Transform;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_script::Handle;
-use sf_script_bevy::ScriptPlacements;
-use sf_world::{IndexedPlacement, Level, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
-use sf_world_bevy::{ActivateCx, EndInputs, LoadedModel, PlacementSpawner, PlacementSpawners, SpawnCx, StreamingConfig, WorldOverlay};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_script::Handle;
+use ol_script_bevy::ScriptPlacements;
+use ol_world::{IndexedPlacement, Level, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
+use ol_world_bevy::{ActivateCx, EndInputs, LoadedModel, PlacementSpawner, PlacementSpawners, SpawnCx, StreamingConfig, WorldOverlay};
 
 use crate::{ActivePlacements, HANDLE_CLASSES, LiveRoot, LiveStatics, hook_placements};
 

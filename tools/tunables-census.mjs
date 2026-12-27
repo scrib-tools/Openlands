@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // tunables-census.mjs: census of candidate tunables (values that should be declared tunables, CONTRIBUTING
-// "No hardcoded tunables"; spec superfargoth/docs/specs/tunables.md) with a per-crate ratchet. Slice T0.
+// "No hardcoded tunables"; spec openlands/docs/specs/tunables.md) with a per-crate ratchet. Slice T0.
 // Node >= 18, no dependencies. Run from anywhere:
 //
-//   node tools/tunables-census.mjs                    regenerate superfargoth/docs/specs/tunables-census.md
+//   node tools/tunables-census.mjs                    regenerate openlands/docs/specs/tunables-census.md
 //                                                     (from "## Generated tables" to the end; the hand-written
 //                                                     part above it is kept) and print the totals
 //   node tools/tunables-census.mjs --check            fail (exit 1) if any crate has more T-class candidates
@@ -14,12 +14,12 @@
 //
 // Deterministic: same tree, same output (files sorted by '/' path, no timestamps).
 //
-// What it scans: `.rs`, `.wesl`, `.wgsl` under superfargoth/crates, bevyrrowind/crates, bevyrrowind/apps.
+// What it scans: `.rs`, `.wesl`, `.wgsl` under openlands/crates, scrib/crates, scrib/apps.
 // Rows: (1) Rust `const NAME: <number | bool | tuple | array | Duration | VecN>`; (2) every literal field of an
 // `impl Default for X` (one per line, or inside a one-line `Self { .. }`), container defaults (`Vec::new()` ...)
 // dropped; (3) WESL/WGSL `const` (not matrices/arrays).
-// What it excludes: everything outside those roots (target/, sdk/, superfargoth/vendor/ = vendored Bevy,
-// superfargoth/plugins/ = sf_dlss's own workspace, superfargoth/examples/, tools/); directories named target,
+// What it excludes: everything outside those roots (target/, sdk/, openlands/vendor/ = vendored Bevy,
+// openlands/plugins/ = ol_dlss's own workspace, openlands/examples/, tools/); directories named target,
 // vendor, tests, examples, benches, workspace-hack, node_modules; test files (`tests.rs`, `test_*.rs`,
 // `tests_*.rs`, `*_test.rs`, `*_tests.rs`); `#[cfg(test)]` items: an inline `mod x { .. }` block (skipped by
 // braces, code after it is still scanned), any other single item, and the file of an out-of-line
@@ -77,10 +77,10 @@ const OPT_OUT = /\/\/\s*tunables:\s*const\b\s*(?:\(([^)]*)\))?/;
 // ---------------------------------------------------------------------------------------------------------------
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const ROOTS = ["superfargoth/crates", "bevyrrowind/crates", "bevyrrowind/apps"];
+const ROOTS = ["openlands/crates", "scrib/crates", "scrib/apps"];
 const SKIP_DIR = new Set(["target", "vendor", "tests", "examples", "benches", "workspace-hack", "node_modules"]);
 const TEST_FILE = /^(tests?\.rs|tests?_.*\.rs|test_.*\.rs|.*_tests?\.rs)$/;
-const CENSUS = "superfargoth/docs/specs/tunables-census.md";
+const CENSUS = "openlands/docs/specs/tunables-census.md";
 const BASELINE = "tools/tunables-baseline.json";
 const GENERATED = "## Generated tables";
 
@@ -206,20 +206,20 @@ const crateName = (file) => file.split("/")[2];
 function system(file) {
   const c = crateName(file);
   const m = [
-    [/^(sf_gi)/, "shadows-lights-gi"],
-    [/^(sf_world|mw_exterior_bevy|mw_doors_bevy|mw_world)/, "streaming-exterior"],
-    [/^(sf_scene|sf_lod|sf_render_order_bevy|sf_model)/, "statics-lod-farfield"],
-    [/^(sf_anim|sf_character|mw_anim|mw_actors|mw_walkers)/, "animation-characters"],
-    [/^(sf_weather|sf_surface|sf_precip|sf_atmos|sf_sky|sf_wind|mw_weather|mw_environment)/, "sky-weather-surface"],
-    [/^(sf_terrain|sf_water|mw_water)/, "terrain-water"],
-    [/^(sf_texture|sf_texview)/, "textures"],
-    [/^(sf_action|sf_controller|sf_camera|sf_combat|mw_player|mw_combat|mw_controls)/, "feel-camera-combat"],
-    [/^(sf_physics|sf_ragdoll|mw_physics|mw_delirium)/, "physics"],
-    [/^(sf_ai|sf_nav|mw_ai)/, "ai-nav"],
-    [/^(sf_audio|mw_audio)/, "audio"],
-    [/^(sf_ui|sf_rpg_ui|mw_ui|sf_console)/, "ui"],
-    [/^(sf_diag|bevyrrowind$|mw_devtools|mw_game_core|mw_boot)/, "app-diag"],
-    [/^(sf_effects|mw_effects)/, "effects"],
+    [/^(ol_gi)/, "shadows-lights-gi"],
+    [/^(ol_world|mw_exterior_bevy|mw_doors_bevy|mw_world)/, "streaming-exterior"],
+    [/^(ol_scene|ol_lod|ol_render_order_bevy|ol_model)/, "statics-lod-farfield"],
+    [/^(ol_anim|ol_character|mw_anim|mw_actors|mw_walkers)/, "animation-characters"],
+    [/^(ol_weather|ol_surface|ol_precip|ol_atmos|ol_sky|ol_wind|mw_weather|mw_environment)/, "sky-weather-surface"],
+    [/^(ol_terrain|ol_water|mw_water)/, "terrain-water"],
+    [/^(ol_texture|ol_texview)/, "textures"],
+    [/^(ol_action|ol_controller|ol_camera|ol_combat|mw_player|mw_combat|mw_controls)/, "feel-camera-combat"],
+    [/^(ol_physics|ol_ragdoll|mw_physics|mw_delirium)/, "physics"],
+    [/^(ol_ai|ol_nav|mw_ai)/, "ai-nav"],
+    [/^(ol_audio|mw_audio)/, "audio"],
+    [/^(ol_ui|ol_rpg_ui|mw_ui|ol_console)/, "ui"],
+    [/^(ol_diag|scrib$|mw_devtools|mw_game_core|mw_boot)/, "app-diag"],
+    [/^(ol_effects|mw_effects)/, "effects"],
   ].find(([re]) => re.test(c));
   return m ? m[1] : "other";
 }
@@ -292,7 +292,7 @@ if (args.includes("--check")) {
   }
   if (unsureUp.length) console.log(`note: unsure (?) candidates rose (not gated): ${unsureUp.join(", ")}`);
   if (fail) {
-    console.error("Declare these as tunables (superfargoth/docs/specs/tunables.md), or mark a true constant with "
+    console.error("Declare these as tunables (openlands/docs/specs/tunables.md), or mark a true constant with "
       + "`// tunables: const (reason)` (\"What stays a `const`\").");
     process.exit(1);
   }

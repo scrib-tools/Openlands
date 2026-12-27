@@ -1,4 +1,4 @@
-// When people say something in a fight and on a search (`sf.ai.callout`; superfargoth call-outs.md), talkative (owner, 2026-12-25, option C):
+// When people say something in a fight and on a search (`sf.ai.callout`; openlands call-outs.md), talkative (owner, 2026-12-25, option C):
 // a word on every suspicion and a cry at blows, the same one again after 8 s at the earliest. Off until the owner heard it: `ai.callouts.enabled`.
 // `bark.hit` and `bark.attack` are Morrowind's own voices; the words of the others are in `dialogue/callouts.ron`. `bark.attack` at first sight and
 // `bark.flee` come without a row. One more call-out is one more row here and, without a voice, a rule there.

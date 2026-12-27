@@ -1,6 +1,6 @@
 [package]
 name = "mw_stats"
-description = "Morrowind's character stats on sf_stats: the stat table from attributes and SKIL records, the GMST snapshot, NPC/creature/chargen init (OpenMW autocalc), the OpenMW rule set (MwDerived, skill use, levelling) and faction rank requirements"
+description = "Morrowind's character stats on ol_stats: the stat table from attributes and SKIL records, the GMST snapshot, NPC/creature/chargen init (OpenMW autocalc), the OpenMW rule set (MwDerived, skill use, levelling) and faction rank requirements"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -11,8 +11,8 @@ publish = false
 doctest = false
 
 [dependencies]
-sf_records.workspace = true
-sf_stats.workspace = true
+ol_records.workspace = true
+ol_stats.workspace = true
 smallvec.workspace = true
 tes3 = { workspace = true, features = ["esp"] }
 thiserror.workspace = true
@@ -21,7 +21,7 @@ thiserror.workspace = true
 mw_install.workspace = true
 mw_records.workspace = true
 mw_vfs.workspace = true
-sf_vfs.workspace = true
+ol_vfs.workspace = true
 
 [lints]
 workspace = true

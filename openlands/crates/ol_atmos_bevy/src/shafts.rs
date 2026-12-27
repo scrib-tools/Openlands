@@ -7,7 +7,7 @@
 //!    [`SHAFTS_OCCLUSION_DEPTH`], else 0, averaged over each 2×2 block.
 //! 2. `shafts_blur`, [`SHAFTS_PASSES`] times: [`SHAFTS_TAPS`] taps toward the sun's screen
 //!    position, each pass stepping `taps` times further than the last
-//!    ([`sf_atmos::shafts::pass_step`]): together one long march of `taps^passes` samples, no noise,
+//!    ([`ol_atmos::shafts::pass_step`]): together one long march of `taps^passes` samples, no noise,
 //!    reaching [`SHAFTS_LENGTH`] of the way to the sun. Output o = how much of the way to the sun
 //!    is open sky.
 //! 3. The occlusion `1 − darkness · (1 − o) · lobe` (lobe: the haze's forward lobe toward the sun,
@@ -19,11 +19,11 @@
 //!    cloud gaps make rays and clouds block them), before the transparents and Bevy's
 //!    post-processing: `shafts_bloom` takes the pre-exposed scene colour of the open-sky texels
 //!    (the mask's depth test) at half resolution, rescaled down to [`SHAFTS_BLOOM_MAX`] and
-//!    thresholded ([`SHAFTS_BLOOM_THRESHOLD`], [`sf_atmos::shafts::bloom_color`]), weighted by the
+//!    thresholded ([`SHAFTS_BLOOM_THRESHOLD`], [`ol_atmos::shafts::bloom_color`]), weighted by the
 //!    falloff around the sun ([`SHAFTS_BLOOM_RADIUS`]); the same `shafts_blur` passes blur it toward
 //!    the sun; `shafts_apply` adds it over the scene × [`SHAFTS_BLOOM_SCALE`] ×
 //!    [`SHAFTS_BLOOM_TINT`]. Off at night: gated by the planet's shadow on the sun as seen from the
-//!    camera ([`sf_atmos::shafts::sun_seen`], the twin of the composite's key light).
+//!    camera ([`ol_atmos::shafts::sun_seen`], the twin of the composite's key light).
 //!
 //! Off with the sun behind the camera; the strength fades as the sun's screen position leaves the
 //! screen ([`SHAFTS_OFFSCREEN_FADE`]). The sun is the [`CloudShadowLight`] (the light the far
@@ -57,9 +57,9 @@ use bevy_render::{Extract, ExtractSchedule, Render, RenderApp, RenderStartup, Re
 use bevy_shader::Shader;
 use bevy_transform::components::GlobalTransform;
 use bevy_transform::TransformSystems;
-use sf_atmos::shafts as core;
-use sf_tunables::{Cost, Def, Effect, FeatureSwitch, Group, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_atmos::shafts as core;
+use ol_tunables::{Cost, Def, Effect, FeatureSwitch, Group, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::CloudShadowLight;
 
@@ -135,7 +135,7 @@ pub const SHAFTS_LOBE_G: Def<f32> = def!(float "sky.shafts.lobe_g" = 0.8)
     .range(0.0, 0.99)
     .unit(Unit::Ratio)
     .help("Forward-lobe asymmetry of the haze the light shaft occlusion masks (Henyey-Greenstein g)")
-    .source(Source::Reference("sf_sky AtmosphereModel::earth haze Mie asymmetry 0.8 (Bevy's earth medium)"))
+    .source(Source::Reference("ol_sky AtmosphereModel::earth haze Mie asymmetry 0.8 (Bevy's earth medium)"))
     .group(Group::Sky);
 
 /// `sky.shafts.bloom`: the light shaft bloom, the visible rays (S3b). Needs `sky.shafts.enabled`.
@@ -186,7 +186,7 @@ pub const SHAFTS_BLOOM_TINT: Def<[f32; 3]> = def!(float3 "sky.shafts.bloom_tint"
     .group(Group::Sky);
 
 /// `sky.shafts.bloom_radius`: the bloom source's falloff around the sun's screen position, in
-/// screen heights (`(1 − d / radius)²`, [`sf_atmos::shafts::bloom_falloff`]).
+/// screen heights (`(1 − d / radius)²`, [`ol_atmos::shafts::bloom_falloff`]).
 pub const SHAFTS_BLOOM_RADIUS: Def<f32> = def!(float "sky.shafts.bloom_radius" = 0.5)
     .range(0.0, 4.0)
     .unit(Unit::Ratio)
@@ -319,7 +319,7 @@ pub struct ShaftsViewParams {
 impl ShaftsViewParams {
     /// From the settings, the view's projection and rotation (`view_from_world` of a direction),
     /// the direction toward the sun and how much of the sun the camera sees past the planet's
-    /// shadow (`sun_seen`, [`sf_atmos::shafts::sun_seen`]: the bloom's night gate).
+    /// shadow (`sun_seen`, [`ol_atmos::shafts::sun_seen`]: the bloom's night gate).
     #[must_use]
     pub fn new(settings: &LightShafts, clip_from_view: bevy_math::Mat4, toward_sun_view: Vec3, sun_seen: f32) -> Self {
         let sun_uv = core::sun_uv(clip_from_view, toward_sun_view);

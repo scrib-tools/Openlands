@@ -1,10 +1,10 @@
-//! WA-11 and WA-12 reachability (`superfargoth/docs/specs/water-underwater.md` U4d, U2, W-LENS): at
+//! WA-11 and WA-12 reachability (`openlands/docs/specs/water-underwater.md` U4d, U2, W-LENS): at
 //! the `wa-waterline` scene's camera on the real Seyda Neen coast, the CPU waterline drive
-//! (`sf_water::waterline::drive`, as `sf_water_bevy::WaterMediums::update` runs it) says Waterline
+//! (`ol_water::waterline::drive`, as `ol_water_bevy::WaterMediums::update` runs it) says Waterline
 //! for the calm (clear) and the thunderstorm sea, so the owner check sees the split picture and not
 //! the plain or the deep post (WA-11); and a camera dived from there and brought back up gets the
-//! medium's `underwater` cues that wet the lens (`sf_water::lens::LensWetness`, as
-//! `sf_water_bevy::WaterLens` steps it), fully after 2 s under, `min_wet` after a short dip, dry
+//! medium's `underwater` cues that wet the lens (`ol_water::lens::LensWetness`, as
+//! `ol_water_bevy::WaterLens` steps it), fully after 2 s under, `min_wet` after a short dip, dry
 //! again after `duration_s` (WA-12).
 //!
 //! Over the installed game: the scene's camera string from the built-in registry, its "+h" height
@@ -21,11 +21,11 @@
 use glam::{DVec3, Quat, Vec2, Vec3};
 use mw_environment_bevy::quality_tunables::WaterQuality;
 use mw_weather::WeatherType;
-use sf_coords::WorldPos;
-use sf_water::lens::{LensSettings, LensWetness};
-use sf_water::waterline::{CREST_HS, Drive, MARGIN_M, band, drive, significant_height};
-use sf_water::{CameraMedium, H0, MediumState, NearPlane, ShoreWaves, WaterKind, WaterQuery, WaterSource, WaterWorld, WaveTwin, WindInput, WorldspaceWater};
-use sf_world::WorldspaceId;
+use ol_coords::WorldPos;
+use ol_water::lens::{LensSettings, LensWetness};
+use ol_water::waterline::{CREST_HS, Drive, MARGIN_M, band, drive, significant_height};
+use ol_water::{CameraMedium, H0, MediumState, NearPlane, ShoreWaves, WaterKind, WaterQuery, WaterSource, WaterWorld, WaveTwin, WindInput, WorldspaceWater};
+use ol_world::WorldspaceId;
 
 const SCENE: &str = "wa-waterline";
 /// The exterior camera's projection (`mw_exterior_bevy/src/exterior.rs`, `fov`, `near`) and the
@@ -46,7 +46,7 @@ const LENS_OFFSET_M: f64 = 1.5;
 
 /// The scene, its eye and view rotation ("+h" resolved on the installed terrain or the sea as
 /// `view` does), after checking it names `check` and floats over open water.
-fn scene_camera(db: &sf_records::RecordDb, check: &str) -> (DVec3, Quat) {
+fn scene_camera(db: &ol_records::RecordDb, check: &str) -> (DVec3, Quat) {
     let scenes = super::parse(&mw_base::GAME.text("scenes.ron"), "built-in").expect("scenes.ron parses");
     let scene = scenes.iter().find(|s| s.name == SCENE).expect("the scene is registered");
     assert!(scene.checks.iter().any(|c| c == check), "{SCENE} names {check}");
@@ -69,15 +69,15 @@ pub(super) fn near_plane(eye: DVec3, rotation: Quat) -> NearPlane {
 
 /// The sea as the game builds it (`mw_environment_bevy` water.rs `add`) under weather `ty`, with
 /// the drive's band (`upload_spectrum`: Hs of every uploaded cascade's h0, plus the shore term).
-pub(super) fn sea(db: &sf_records::RecordDb, install: &mw_install::MorrowindInstall, ty: WeatherType) -> (WorldspaceId, WaterWorld, f32, f32) {
+pub(super) fn sea(db: &ol_records::RecordDb, install: &mw_install::MorrowindInstall, ty: WeatherType) -> (WorldspaceId, WaterWorld, f32, f32) {
     let exterior = mw_world::ids::exterior();
-    let mut ws = sf_world::Worldspace::new("exterior");
+    let mut ws = ol_world::Worldspace::new("exterior");
     ws.has_terrain = true;
     ws.sea_level = Some(0.0);
     let source = mw_water::MwWaterSource;
     let mut bodies = Vec::new();
     source.bodies(&exterior, &ws, &mut bodies);
-    let cascades = sf_water::Cascades::default();
+    let cascades = ol_water::Cascades::default();
     let quality = WaterQuality::High;
     let weather = mw_weather::MwWeather::build(db, install.ini.as_ref());
     let curve = mw_water::SeaStateCurve::default();
@@ -97,7 +97,7 @@ pub(super) fn sea(db: &sf_records::RecordDb, install: &mw_install::MorrowindInst
     eprintln!("{ty:?}: weather wind {mid:.1} m/s -> sea {sea:.1} m/s, Hs {hs:.2} m, shore {shore_amp:.2} m, band {band:.2} m");
 
     let mut water = WorldspaceWater::new(bodies);
-    water.set_waves(Some(WaveTwin::new(&params, &cascades, mw_environment_bevy::water::SEED, 1, sf_water::TWIN_RESOLUTION)));
+    water.set_waves(Some(WaveTwin::new(&params, &cascades, mw_environment_bevy::water::SEED, 1, ol_water::TWIN_RESOLUTION)));
     let mut world = WaterWorld::new();
     world.insert(exterior.clone(), water);
     (exterior, world, hs, band)
@@ -142,7 +142,7 @@ fn wa_waterline_camera_drives_the_waterline_in_calm_and_storm() {
 /// moving clear sea, the medium (game hysteresis) feeding its `underwater` cue to the lens as
 /// `WaterLens` does. Returns the cues seen and the wetness on every frame after surfacing.
 fn dive(eye: DVec3, rotation: Quat, exterior: &WorldspaceId, world: &mut WaterWorld, dive_s: f64, settings: &LensSettings) -> (Vec<bool>, MediumState, Vec<f32>) {
-    let hysteresis = sf_water_bevy::WATER_MEDIUM_HYSTERESIS_M.default_value();
+    let hysteresis = ol_water_bevy::WATER_MEDIUM_HYSTERESIS_M.default_value();
     let above = near_plane(eye + DVec3::Y * LENS_OFFSET_M, rotation);
     let under = near_plane(eye - DVec3::Y * LENS_OFFSET_M, rotation);
     let mut medium = CameraMedium::default();

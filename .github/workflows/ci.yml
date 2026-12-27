@@ -4,18 +4,18 @@
 # only (branches restore them; cargo_cache.mjs prunes each to its run's units), which keeps the repo under GitHub's
 # 10 GB cache limit.
 #
-# Agents: `bash bevyrrowind/tools/ci_push.sh <name> <paths>` (or push a wt/** worktree branch, or open a PR)
+# Agents: `bash scrib/tools/ci_push.sh <name> <paths>` (or push a wt/** worktree branch, or open a PR)
 # instead of running the full gate locally, then
-# `gh run watch --interval 120` (never tighter: one shared API quota) / `gh run view --log-failed`. superfargoth/docs/build-perf.md "CI".
+# `gh run watch --interval 120` (never tighter: one shared API quota) / `gh run view --log-failed`. openlands/docs/build-perf.md "CI".
 name: ci
 
 # Docs-only pushes skip CI (later patterns win; vendored crates embed their README in tests and docs).
 on:
   push:
     branches: [main, "ci/**", "wt/**"]
-    paths: ["**", "!**/*.md", "!docs/**", "superfargoth/vendor/**"]
+    paths: ["**", "!**/*.md", "!docs/**", "openlands/vendor/**"]
   pull_request:
-    paths: ["**", "!**/*.md", "!docs/**", "superfargoth/vendor/**"]
+    paths: ["**", "!**/*.md", "!docs/**", "openlands/vendor/**"]
   workflow_dispatch:
 
 # ci/wt branches and PRs: one run per branch, a newer push cancels the running one. Main: one group as well, but a
@@ -43,7 +43,7 @@ env:
 jobs:
   # Three shards by crate group, each on its own runner with its own cache (test_groups.mjs: crates ordered by how
   # many workspace libs they need, cut where the slowest shard is shortest; every crate in exactly one shard, with
-  # the features the whole workspace gives it). After a change low in the graph (sf_ids) the slowest shard built in
+  # the features the whole workspace gives it). After a change low in the graph (ol_ids) the slowest shard built in
   # 13 min where one job took 23 (2026-11-26, docs/ledger/build.md). The floor is the shard that holds the app: it
   # compiles every lib.
   test:
@@ -163,7 +163,7 @@ jobs:
       - name: clippy --workspace, dev-only code
         if: always()
         shell: bash
-        run: '{ cargo clippy --workspace --all-targets --features bevyrrowind/dev --message-format=json-render-diagnostics -- -D warnings > "$RUNNER_TEMP/clippy-dev.jsonl"; } 2>&1 | tee "$RUNNER_TEMP/clippy-dev.log"'
+        run: '{ cargo clippy --workspace --all-targets --features scrib/dev --message-format=json-render-diagnostics -- -D warnings > "$RUNNER_TEMP/clippy-dev.jsonl"; } 2>&1 | tee "$RUNNER_TEMP/clippy-dev.log"'
       - name: Name the failing crates
         if: failure()
         shell: bash
@@ -220,7 +220,7 @@ jobs:
       # The rules of the nightly bench, on a made-up launcher; the bench itself needs the laptop.
       - name: nightly bench rules
         if: always()
-        run: node bevyrrowind/tools/nightly_bench.mjs --self-test
+        run: node scrib/tools/nightly_bench.mjs --self-test
       # A query of "the" camera must say which one: the picture studio has its own beside the game's.
       - name: camera census
         if: always()

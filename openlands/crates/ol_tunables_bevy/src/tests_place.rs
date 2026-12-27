@@ -7,9 +7,9 @@ use std::sync::Arc;
 use bevy::MinimalPlugins;
 use bevy_app::App;
 use bevy_ecs::prelude::*;
-use sf_mods::{ContentAdapter, LoadedProfile, ModId, ModRepository, NativeRecords, Profile, load_profile};
-use sf_records::RecordDb;
-use sf_tunables::{Def, Lifetime, Value, def};
+use ol_mods::{ContentAdapter, LoadedProfile, ModId, ModRepository, NativeRecords, Profile, load_profile};
+use ol_records::RecordDb;
+use ol_tunables::{Def, Lifetime, Value, def};
 
 use crate::presets::{mod_values, register_kinds, reload_mod_values};
 use crate::{SetBy, Tunables, TunablesAppExt, TunablesPlugin};
@@ -75,7 +75,7 @@ fn an_edited_file_reaches_the_bound_resource() {
     {
         let mut t = app.world_mut().resource_mut::<Tunables>();
         let values = mod_values(&loaded.records);
-        let refused = sf_tunables::presets::apply_mod_values(&mut t, values.iter().map(|(n, r, m)| (n.as_str(), r, m)));
+        let refused = ol_tunables::presets::apply_mod_values(&mut t, values.iter().map(|(n, r, m)| (n.as_str(), r, m)));
         assert_eq!(refused, Vec::<String>::new());
         // Another system's value on the same layer.
         let turns = t.id("spool.turns").unwrap();

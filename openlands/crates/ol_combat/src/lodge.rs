@@ -10,7 +10,7 @@
 //! - **The parts** ([`limbs`]): the rig's hurt capsules, else a capsule between each pair of skinned joints.
 
 use glam::{Affine3A, Vec3};
-use sf_tunables::{Def, Net, Source, Unit, def};
+use ol_tunables::{Def, Net, Source, Unit, def};
 
 use crate::projectile::{Touch, first_touch};
 use crate::shape::HurtSet;

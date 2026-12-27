@@ -5,7 +5,7 @@
 use bevy_math::{DVec2, IVec3, Vec4};
 use bevy_render::render_resource::binding_types::uniform_buffer;
 use bevy_render::render_resource::{BindGroupLayoutDescriptor, BindGroupLayoutEntries, ShaderStages};
-use sf_water::level_map::{Axis, LevelMapLayout, Strip};
+use ol_water::level_map::{Axis, LevelMapLayout, Strip};
 
 use crate::level_map::{LevelMapInput, LevelMapInputs, LevelMapRefresh, LevelMapSettings, LevelMapUniform, MAX_LEVELS, StillKey, run_order, still_strips, uniform_for};
 
@@ -22,7 +22,7 @@ fn the_uniform_puts_every_levels_origin_under_the_floating_origin() {
     let cell = IVec3::new(2, 1, -1);
     let u = uniform_for(l, eye, cell, 12.5);
     assert_eq!(u.shape, Vec4::new(4.0, 16.0, 0.5, 12.5));
-    let o = DVec2::new(2.0 * f64::from(sf_coords::GRID_CELL), -f64::from(sf_coords::GRID_CELL));
+    let o = DVec2::new(2.0 * f64::from(ol_coords::GRID_CELL), -f64::from(ol_coords::GRID_CELL));
     for level in 0..l.levels {
         let t = l.texel_size(level);
         let origin = l.origin(level, eye);

@@ -1,5 +1,5 @@
 //! The game feeds NPC light perception (`MA16`; ai.md "Light exposure (from game state, never the
-//! GPU)"): [`write_light_inputs`] writes `sf_ai_bevy`'s [`AiLightInputs`] every fixed tick, after
+//! GPU)"): [`write_light_inputs`] writes `ol_ai_bevy`'s [`AiLightInputs`] every fixed tick, after
 //! the player moves ([`ActionSystems::Move`]) and before the sight checks
 //! ([`AiPerceptionSystems::Sight`], whose light sampler reads it). Nothing here reads the renderer:
 //! no `PointLight`, no exposure, no rendered ambient.
@@ -61,20 +61,20 @@ use bevy_ecs::prelude::*;
 use bevy_log::info;
 use bevy_math::Vec3;
 use mw_world::CellEnvironment;
-use sf_action_bevy::{ActionBody, ActionSystems};
-use sf_ai::LightSource;
-use sf_ai_bevy::{AiLightInputs, AiPerceptionSystems};
-use sf_character::Readiness;
-use sf_character_bevy::{CharacterReadiness, HeldProps};
-use sf_controller_bevy::Mover;
-use sf_coords::WorldPos;
-use sf_records::RecordDb;
-use sf_sky_bevy::sf_sky::{SkyLight, SkySettings, SkyState, luminance};
-use sf_sky_bevy::{CurrentSky, SkyConfig};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_world::{IndexedPlacement, PlacementClass, PlacementFlags, PlacementId, WorldspaceId};
-use sf_world_bevy::{ActivateCx, ActiveWorldspace, LoadedModel, PlacementSpawner, PlacementSpawners, SpawnCx};
+use ol_action_bevy::{ActionBody, ActionSystems};
+use ol_ai::LightSource;
+use ol_ai_bevy::{AiLightInputs, AiPerceptionSystems};
+use ol_character::Readiness;
+use ol_character_bevy::{CharacterReadiness, HeldProps};
+use ol_controller_bevy::Mover;
+use ol_coords::WorldPos;
+use ol_records::RecordDb;
+use ol_sky_bevy::ol_sky::{SkyLight, SkySettings, SkyState, luminance};
+use ol_sky_bevy::{CurrentSky, SkyConfig};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_world::{IndexedPlacement, PlacementClass, PlacementFlags, PlacementId, WorldspaceId};
+use ol_world_bevy::{ActivateCx, ActiveWorldspace, LoadedModel, PlacementSpawner, PlacementSpawners, SpawnCx};
 use tes3::esp::{Cell, Light, LightFlags};
 
 use crate::walkers::ActorSpace;

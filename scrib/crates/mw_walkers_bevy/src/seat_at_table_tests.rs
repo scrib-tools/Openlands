@@ -10,16 +10,16 @@
 use std::collections::BTreeMap;
 
 use bevy_math::Quat;
-use sf_controller::{CollisionBuilder, SurfaceId};
-use sf_interaction_bevy::sf_interaction::{Frame, InteractableDef};
-use sf_interaction_bevy::{Furniture, IndexChange, InteractionPlugin};
-use sf_nav::{GridBackend, GridCell, GridConfig, NavBackend, PolyFlags, TileKey};
-use sf_nav_recast::{RecastBackend, RecastConfig};
-use sf_physics::{BodyDesc, BodyKind, Layer, MeshShape, ShapeRef};
-use sf_physics_bevy::PhysicsPlugin;
-use sf_tunables_bevy::TunablesPlugin;
-use sf_world::{Placement, PlacementClass, PlacementFlags, RecordRef, WorldspaceId};
-use sf_world_bevy::ActiveWorldspace;
+use ol_controller::{CollisionBuilder, SurfaceId};
+use ol_interaction_bevy::ol_interaction::{Frame, InteractableDef};
+use ol_interaction_bevy::{Furniture, IndexChange, InteractionPlugin};
+use ol_nav::{GridBackend, GridCell, GridConfig, NavBackend, PolyFlags, TileKey};
+use ol_nav_recast::{RecastBackend, RecastConfig};
+use ol_physics::{BodyDesc, BodyKind, Layer, MeshShape, ShapeRef};
+use ol_physics_bevy::PhysicsPlugin;
+use ol_tunables_bevy::TunablesPlugin;
+use ol_world::{Placement, PlacementClass, PlacementFlags, RecordRef, WorldspaceId};
+use ol_world_bevy::ActiveWorldspace;
 
 use super::super::drive_tests::{HOME, app_over};
 use super::*;
@@ -54,8 +54,8 @@ fn balmora() -> Option<Place> {
     let source = mw_world::source::MwWorldSource::build(&content.db, &mw_world::source::SourceOptions::default());
     let near = |p: &Placement, m: f32| (p.transform.pos.to_f64().as_vec3() - TABLE_AT).with_y(0.0).length() < m;
     let shape = |p: &Placement| {
-        let mesh = sf_controller::CollisionMesh::from_bytes(&baked(sf_controller::steps::COLLISION_COOK, p.model.as_ref()?.as_str())?).ok()?;
-        Some(MeshShape::from_static(&sf_controller::StaticShape::new(&mesh)?))
+        let mesh = ol_controller::CollisionMesh::from_bytes(&baked(ol_controller::steps::COLLISION_COOK, p.model.as_ref()?.as_str())?).ok()?;
+        Some(MeshShape::from_static(&ol_controller::StaticShape::new(&mesh)?))
     };
     let solid = source.all_placements(&ws).filter(|p| near(p, AROUND) && mw_bake::nav::is_solid(p));
     let placed: Vec<_> = solid.filter_map(|p| Some((p.clone(), shape(p)?))).collect();
@@ -69,8 +69,8 @@ fn balmora() -> Option<Place> {
     let (x, z) = ((TABLE_AT.x / size).floor() as i32, (TABLE_AT.z / size).floor() as i32);
     for (x, z) in (x - 1..=x + 1).flat_map(|x| (z - 1..=z + 1).map(move |z| (x, z))) {
         let key = TileKey { ws: ws.clone(), class: mw_bake::nav::HUMANOID, region: mw_bake::nav::REGION, x, z };
-        let tile = baked(sf_nav_bake::TILES, &sf_nav_bake::tile_subject(&key))?;
-        if let Some(t) = sf_nav::BakedTile::decode(&tile).expect("a baked tile") {
+        let tile = baked(ol_nav_bake::TILES, &ol_nav_bake::tile_subject(&key))?;
+        if let Some(t) = ol_nav::BakedTile::decode(&tile).expect("a baked tile") {
             nav.add_tile(key, &t.blob).expect("a tile");
         }
     }
@@ -147,7 +147,7 @@ impl Scene {
             app.add_plugins(PhysicsPlugin::default()).insert_resource(ActiveWorldspace(Some(ws.clone())));
             crate::walkers::add_held(app);
         });
-        app.add_plugins((AiSightPlugin::<Physics>::default(), SfAnimPlugin)).init_resource::<Over>().add_systems(Update, gather);
+        app.add_plugins((AiSightPlugin::<Physics>::default(), OlAnimPlugin)).init_resource::<Over>().add_systems(Update, gather);
         load(&mut app, &sit("t.sit", 2.0));
         let at = |p: Vec3| WorldTransform { pos: WorldPos::from_f64(p.as_dvec3()), ..WorldTransform::IDENTITY };
         let floor = BodyDesc::new(BodyKind::Fixed, at(table - Vec3::Y * 0.5), ShapeRef::Box(Vec3::new(30.0, 0.5, 30.0)), Layer::STATIC);
@@ -197,14 +197,14 @@ impl Scene {
     /// Whether a body can stand at `feet`.
     fn free(&self, feet: Vec3) -> bool {
         let m = self.app.world().get::<Mover>(self.npc).unwrap();
-        sf_people_bevy::npc_hold::stands_free(self.app.world().resource::<Physics>().world(&self.ws).unwrap(), feet, &m.params, None)
+        ol_people_bevy::npc_hold::stands_free(self.app.world().resource::<Physics>().world(&self.ws).unwrap(), feet, &m.params, None)
     }
 
     /// Whether there is room to push `chair` in from where its use says.
     fn room_behind(&self, chair: PlacementId) -> bool {
         let data = self.app.world().resource::<ObjectUseData>();
         let stand = data.table().get(&RecordId::new("chair.push_in")).and_then(|u| u.approach).expect("a stand spot");
-        let seat = sf_interaction_bevy::sf_interaction::compose(&self.chair(chair), &self.defs[&chair].0.slots[0].local);
+        let seat = ol_interaction_bevy::ol_interaction::compose(&self.chair(chair), &self.defs[&chair].0.slots[0].local);
         self.free(stand.in_frame(&seat).0)
     }
 

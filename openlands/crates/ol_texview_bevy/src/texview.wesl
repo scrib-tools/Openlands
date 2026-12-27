@@ -1,4 +1,4 @@
-// `tex show` (sf_texview_bevy): draws the shown texture into the viewer's target. Nearest texels
+// `tex show` (ol_texview_bevy): draws the shown texture into the viewer's target. Nearest texels
 // (`textureLoad`, so depth, unfilterable float and integer formats all read the same way), one
 // channel as grey or RGB, remapped from [min, max] to [0, 1]; NaN and infinities in magenta.
 // Defs: SAMPLE_UINT, SAMPLE_SINT (integer formats); none for float and depth.

@@ -1,4 +1,4 @@
-// sf_water_bevy: whitecaps of the open sea (`whitecaps.rs`; CPU twin `sf_water::whitecaps`), after the FFT. The fold is the
+// ol_water_bevy: whitecaps of the open sea (`whitecaps.rs`; CPU twin `ol_water::whitecaps`), after the FFT. The fold is the
 // determinant of the displacement's Jacobian over the long cascades summed (each alone hardly folds; as Crest's `UpdateFoam.compute`
 // at 03cad68, MIT, read, not copied), over one tile of the longest cascade (every tile size divides it). A fold under the threshold
 // is foam, which fades (Dupuy and Bruneton 2012).

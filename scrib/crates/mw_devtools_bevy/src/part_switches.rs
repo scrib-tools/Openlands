@@ -1,5 +1,5 @@
 //! Startup `--off` parts in the feature-switch list (slice FS-2c; spec
-//! `superfargoth/docs/specs/feature-switches.md`).
+//! `openlands/docs/specs/feature-switches.md`).
 //!
 //! `--off <part>` stays a true startup removal (bench ceilings and ledger lines stay
 //! reproducible). Every part shows up in `features` and the Features panel, honestly:
@@ -20,8 +20,8 @@
 use bevy_app::prelude::*;
 
 use mw_game_core::perf::{Off, Part};
-use sf_tunables_bevy::sf_tunables::{Category, Def, Effect, FeatureSwitch, Lifetime, OffValue, Scope, Source};
-use sf_tunables_bevy::{FeatureSwitches, SetBy, Tunables, TunablesAppExt};
+use ol_tunables_bevy::ol_tunables::{Category, Def, Effect, FeatureSwitch, Lifetime, OffValue, Scope, Source};
+use ol_tunables_bevy::{FeatureSwitches, SetBy, Tunables, TunablesAppExt};
 
 /// How a mapped part relates to its switch.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

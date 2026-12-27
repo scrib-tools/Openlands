@@ -1,4 +1,4 @@
-//! The player and mounts (superfargoth `mounts.md`; the ride: `sf_mount_bevy`): who may not get on, with a reason (the words:
+//! The player and mounts (openlands `mounts.md`; the ride: `ol_mount_bevy`): who may not get on, with a reason (the words:
 //! `mw_rpg_bevy` `use_outcome`), that a rider uses nothing (its use key gets it off) and sees no prompt, its own mount's
 //! neither, that its weapon goes away as it gets on, and what it is told of its mount ([`RideWord`]).
 
@@ -8,11 +8,11 @@ use mw_game_core::player::PlayerBody;
 use mw_player_bevy::combat::PutAway;
 use mw_player_bevy::whistle::RideWord;
 use mw_player_bevy::{Focus, FocusRay, FocusUpdate};
-use sf_interaction::TagId;
-use sf_interaction_bevy::{ActivationSystems, LadderUses, PendingUses, SeatUses};
-use sf_mount_bevy::{Answer, Answered, RIDE, RideReport, RideStep, Riding};
-use sf_physics_bevy::Holder;
-use sf_script_bevy::PLAYER;
+use ol_interaction::TagId;
+use ol_interaction_bevy::{ActivationSystems, LadderUses, PendingUses, SeatUses};
+use ol_mount_bevy::{Answer, Answered, RIDE, RideReport, RideStep, Riding};
+use ol_physics_bevy::Holder;
+use ol_script_bevy::PLAYER;
 
 use crate::input::PLAYER_USER;
 

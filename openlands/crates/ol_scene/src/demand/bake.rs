@@ -2,7 +2,7 @@
 //!
 //! | Step | Subject | Reads | Output |
 //! |---|---|---|---|
-//! | `mesh.uv_density` | model path | `mesh.cook` (static) | `sf_model::uv_density::UvDensity` |
+//! | `mesh.uv_density` | model path | `mesh.cook` (static) | `ol_model::uv_density::UvDensity` |
 //! | `texture.demand` | `<ws>/<x>,<y>,<z>` (cell, as `scene.cells`) | `world.page`; *dynamic*: `mesh.cook`, `mesh.uv_density` | [`CellDemand`] bytes |
 //!
 //! **Placements.** Every placement of the cell's index page with a model, except actors and
@@ -17,7 +17,7 @@
 //!
 //! **Per placement.** Sphere: the model bounds' circumsphere, placed by the transform, its radius
 //! grown by the largest axis scale. ρ: the model's divided by the smallest axis scale (the densest
-//! direction; `sf_model::uv_density` "Scale").
+//! direction; `ol_model::uv_density` "Scale").
 //!
 //! Keyed by the cell's index page, the adapter's fingerprint, the product format and the
 //! clustering rule; the cooked models and their densities are dynamic inputs, so a changed model
@@ -29,13 +29,13 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use glam::{Affine3A, Vec3};
-use sf_bake::{BakeError, Baker, PlanCx, ProductKey, RunCx, Step};
-use sf_coords::WorldPos;
-use sf_model::steps::{MeshCookStep, read_cooked};
-use sf_model::uv_density::{MeshUvDensityStep, UvDensity};
-use sf_model::{CookedModel, Material};
-use sf_world::bake::{DIR_STEP, PAGE_STEP, page_subject, worldspace_subject};
-use sf_world::{CellDirectory, IndexPage, Partition, Placement, PlacementClass, PlacementFlags, WorldspaceId};
+use ol_bake::{BakeError, Baker, PlanCx, ProductKey, RunCx, Step};
+use ol_coords::WorldPos;
+use ol_model::steps::{MeshCookStep, read_cooked};
+use ol_model::uv_density::{MeshUvDensityStep, UvDensity};
+use ol_model::{CookedModel, Material};
+use ol_world::bake::{DIR_STEP, PAGE_STEP, page_subject, worldspace_subject};
+use ol_world::{CellDirectory, IndexPage, Partition, Placement, PlacementClass, PlacementFlags, WorldspaceId};
 
 use super::{CLUSTER_RULE, CellDemand, DEMAND_FORMAT, DEMAND_STEP, DemandCluster, DemandTexture, MAX_CLUSTER_RADIUS, cluster, merge_textures, texture_id};
 use crate::bake::{cell_subject, parse_cell_subject};

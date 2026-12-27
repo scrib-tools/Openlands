@@ -1,9 +1,9 @@
 //! Which of the game's terrain layers stands for a material of a made-up world's ground (`base/worldgen/ground_materials.toml`;
-//! `superfargoth/docs/specs/worldgen-ground.md`). Read at load: the baked world is the same with and without it.
+//! `openlands/docs/specs/worldgen-ground.md`). Read at load: the baked world is the same with and without it.
 
 use std::collections::BTreeMap;
 
-use sf_terrain::LayerTable;
+use ol_terrain::LayerTable;
 
 /// The file, in the VFS and in the game's base folder.
 pub const PATH: &str = "worldgen/ground_materials.toml";
@@ -41,7 +41,7 @@ impl GroundMaterials {
 
 #[cfg(test)]
 mod tests {
-    use sf_terrain::{LayerInfo, layer_id};
+    use ol_terrain::{LayerInfo, layer_id};
 
     use super::*;
 
@@ -75,14 +75,14 @@ mod tests {
     #[test]
     fn every_name_in_the_games_file_is_a_material_of_a_world() {
         let m = parse(&mw_base::GAME.text(PATH)).unwrap();
-        let worlds = sf_base::FRAMEWORK.dir().unwrap().join("framework/worldgen/worlds");
+        let worlds = ol_base::FRAMEWORK.dir().unwrap().join("framework/worldgen/worlds");
         let mut known: BTreeMap<String, Vec<String>> = BTreeMap::new();
         for f in std::fs::read_dir(worlds).unwrap().map(|e| e.unwrap().path()) {
             if f.to_string_lossy().ends_with(".world.toml") {
-                let r = sf_worldgen::world::recipe::WorldRecipe::parse_toml(&std::fs::read_to_string(&f).unwrap()).unwrap();
+                let r = ol_worldgen::world::recipe::WorldRecipe::parse_toml(&std::fs::read_to_string(&f).unwrap()).unwrap();
                 let Some(name) = r.materials else { continue };
                 let text = std::fs::read_to_string(f.with_file_name(name)).unwrap();
-                let file = sf_worldgen::world::materials::MaterialsFile::parse_toml(&text).unwrap();
+                let file = ol_worldgen::world::materials::MaterialsFile::parse_toml(&text).unwrap();
                 known.insert(r.name, file.material.into_keys().collect());
             }
         }

@@ -12,7 +12,7 @@ import package::shaders::body_light::{body, body_here};
 @if(VISIBILITY_RANGE_DITHER)
 import bevy_pbr::render::pbr_functions::visibility_range_dither;
 @if(SURFACE_WEATHER)
-import sf_surface_bevy::view::apply_surface_weather_standard;
+import ol_surface_bevy::view::apply_surface_weather_standard;
 
 /// Metres along the surface for one step of `u` and of `v`: the texture's own directions, on a skinned mesh too.
 struct Frame {

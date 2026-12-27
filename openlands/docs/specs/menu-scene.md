@@ -70,12 +70,12 @@ No platform rule with a number for start times was found. Cold shaders: the pict
 
 ## Reuse check
 
-- **Level file** (`sf_level`): cameras, spawns, `placed` content records, land, water, lights, wind, cloth, hour, weather. It is the scene format.
-  Not a second format. `level.` console commands and `level.save` edit one while standing in it (`sf_level_edit_bevy`).
+- **Level file** (`ol_level`): cameras, spawns, `placed` content records, land, water, lights, wind, cloth, hour, weather. It is the scene format.
+  Not a second format. `level.` console commands and `level.save` edit one while standing in it (`ol_level_edit_bevy`).
 - **The body without a world:** `mw_rpg_bevy/src/chargen_figure.rs`: a `Character::Recipe` with an `AnimPreview` (real time, no events).
 - **Save:** Continue's own check, `VerifyRequest(Newest)`, already reads and decodes the save when the menu opens (`menu_saves.rs`);
-  `sf_save::read_section` reads one part.
-- **Shaders:** `Precache` tags, `CatalogWarmup`, `RevealGate` (`sf_world_bevy`).
+  `ol_save::read_section` reads one part.
+- **Shaders:** `Precache` tags, `CatalogWarmup`, `RevealGate` (`ol_world_bevy`).
 - **First picture, fall-back:** `ui.backdrop` and its host `menu_backdrop.rs`.
 - Bevy has states, not a front-end scene; no crate does this. A Bevy scene file (BSN) has not shipped.
 
@@ -114,7 +114,7 @@ Missing words in the format, added generic: `land.heights: "<file>"` (a height g
 
 - `MenuStage { Off, Up }`, a state beside `AppPhase`. `Frontend` stays a phase without a world: no streaming, player, saves, scripts, clock.
 - A computed state `SceneDrawn` = `WorldAlive`, or `Frontend` with `MenuStage::Up`. Only what draws moves to it: sky, weather look, terrain, water,
-  surface, wind, cloth. What plays stays on `WorldAlive`. `sf_app_bevy` owns both.
+  surface, wind, cloth. What plays stays on `WorldAlive`. `ol_app_bevy` owns both.
 - Order in `Frontend`: menu and first picture, then the save check, then the scene, then the catalog. Each starts when the one before no longer needs the disk.
 - Leaving for `Loading`: the scene goes away completely before the world is built, never both. Test: entity and asset counts after
   menu, play, menu, play as after the first round (as F2's).
@@ -138,7 +138,7 @@ which shows the character's back somewhere else; the last picture the menu showe
 ### 6. After Continue
 
 What still loads: the save applied, the cells around it, the shaders not yet done. Until then a loading picture of the game, as today, with a **tip**
-on it. The tips are a content file: one more is one line, a mod adds its own. `LoadingModel` (`sf_ui_screens/src/loading.rs`) has a line for
+on it. The tips are a content file: one more is one line, a mod adds its own. `LoadingModel` (`ol_ui_screens/src/loading.rs`) has a line for
 it; whether a list of tips exists is not checked (MS-5).
 
 ### 7. Prepared while the menu stands
@@ -176,4 +176,4 @@ Order: MS-1, MS-1b, MS-2, MS-3, MS-4, MS-5, MS-6. MS-7 can go at any time and is
 - Drawing plugins that quietly expect a player or a streaming world: MS-2 finds them on the synthetic level, before any town.
 - Compiling while the menu stands costs heat and may stutter: MS-1 looks at the menu's frame times in its log line.
 - Some mix of place, hour and weather will look bad: the owner looks at three (day, dusk, rain), not at all.
-- Shared files, to be claimed first: `sf_app_bevy`, `phase.rs`, `catalog_warm.rs`, `sf_level`.
+- Shared files, to be claimed first: `ol_app_bevy`, `phase.rs`, `catalog_warm.rs`, `ol_level`.

@@ -2,7 +2,7 @@
 //! off by default). Two terms, both exact for the frame they gate:
 //!
 //! - **Frustum (CPU, this frame):** per [`WaterCamera`], the boxes where water can be drawn (the
-//!   shore field's wet leaves, [`sf_water::WetTiles`], plus the open sea around it, bounded and
+//!   shore field's wet leaves, [`ol_water::WetTiles`], plus the open sea around it, bounded and
 //!   unbounded [`WaterSurface`]s, mesh bodies' boxes, [`crate::WaterMeshSurface`]), grown by [`WaterGateSettings::margin_m`], culled against the
 //!   camera's frustum. None left: the camera's snapshot, SSPR, velocity and the probe are not
 //!   queued at all, and the FFT runs at [`WaterGateSettings::idle_fft_s`] only while no camera
@@ -21,8 +21,8 @@ use bevy_camera::primitives::{Aabb, Frustum};
 use bevy_ecs::prelude::*;
 use bevy_math::{Affine3A, Vec3};
 use bevy_transform::components::GlobalTransform;
-use sf_tunables::{def, Def, Group, Source, Unit};
-use sf_water::WetTiles;
+use ol_tunables::{def, Def, Group, Source, Unit};
+use ol_water::WetTiles;
 
 use crate::{render_xz, BodyMesh, ClipmapSettings, OceanSurface, WaterBody, WaterCamera, WaterFrame, WaterMeshSurface, WaterShoreInput, WaterSurface};
 
@@ -92,7 +92,7 @@ pub(crate) struct WetTilesCache {
 }
 
 /// Rebuilds the tree when the field or the margin changes (the land margin threshold is `-margin`).
-/// Also with the gate off: the mirror plane asks how far the sea is (`sf_water::sea_distance`).
+/// Also with the gate off: the mirror plane asks how far the sea is (`ol_water::sea_distance`).
 pub(crate) fn update_tiles(settings: Res<WaterGateSettings>, shore: Res<WaterShoreInput>, mut cache: ResMut<WetTilesCache>) {
     let key = shore.field.as_ref().map(|f| (Arc::as_ptr(f) as usize, settings.margin_m.to_bits()));
     if cache.key == key {

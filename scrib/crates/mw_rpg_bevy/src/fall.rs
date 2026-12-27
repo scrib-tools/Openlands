@@ -1,7 +1,7 @@
 //! Fall damage and the Acrobatics fall use (stats S9, `docs/bugs.md` BG-341): the player's landing
 //! after a long fall costs health and, when the fall was not too hard, trains Acrobatics.
 //!
-//! - **Height**: the action layer's fall height on the landing tick (`sf_action`
+//! - **Height**: the action layer's fall height on the landing tick (`ol_action`
 //!   `BodyMemory::fall_height`, metres: the descent of the airtime, reset by leaving the ground or
 //!   swimming, so a fall into water never lands) in game units (`mw_world::convert::UNIT_METERS_F64`).
 //! - **Rule** (`mw_stats::fall_outcome`, `OpenMW` `ca5e2576` `character.cpp:282-312` and 2244-2276):
@@ -16,10 +16,10 @@ use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use bevy_log::debug;
 use mw_game_core::player::{HOST_KEY, PlayerBody, PlayerCharacter};
-use sf_action_bevy::{ActionCharacter, ActionSystems, EventKind};
-use sf_effects_bevy::Effects;
-use sf_stats_bevy::sf_stats::{CauseKind, StatOp, StatOwner};
-use sf_stats_bevy::{StatCommand, StatSystems, Stats};
+use ol_action_bevy::{ActionCharacter, ActionSystems, EventKind};
+use ol_effects_bevy::Effects;
+use ol_stats_bevy::ol_stats::{CauseKind, StatOp, StatOwner};
+use ol_stats_bevy::{StatCommand, StatSystems, Stats};
 
 use crate::stats::MwStats;
 

@@ -1,4 +1,4 @@
-//! The game's part of links between objects (`sf_interaction_bevy::link`, `IN34`): the names of the world's own
+//! The game's part of links between objects (`ol_interaction_bevy::link`, `IN34`): the names of the world's own
 //! references, and the uses that wait for an object which is not loaded, in the game's save.
 //!
 //! - **Names** ([`name_refs`]): `ref:<content file>#<index>` in a link is that file's reference, wherever its cell is
@@ -14,14 +14,14 @@ use std::sync::PoisonError;
 use bevy_app::{App, FixedUpdate, Update};
 use bevy_ecs::prelude::*;
 use bevy_log::warn;
-use sf_interaction::{PENDING_LINKS_OWNER, PendingLinks};
-use sf_interaction_bevy::{
+use ol_interaction::{PENDING_LINKS_OWNER, PendingLinks};
+use ol_interaction_bevy::{
     IndexChange, InteractionData, InteractionSystems, LinkNames, LinkPended, LinkPendingRest, LinkProblem,
     LinkReport, LinkSettled, LinkSystems,
 };
-use sf_records::RecordDb;
-use sf_world::{PlacementId, ResetClass};
-use sf_world_bevy::{OverlayReset, WorldOverlay};
+use ol_records::RecordDb;
+use ol_world::{PlacementId, ResetClass};
+use ol_world_bevy::{OverlayReset, WorldOverlay};
 use tes3::esp::Cell;
 
 pub(crate) fn add(app: &mut App) {
@@ -152,9 +152,9 @@ fn report(mut reports: MessageReader<LinkReport>) {
 mod tests {
     use std::sync::Arc;
 
-    use sf_interaction::data::register_kinds;
-    use sf_interaction::{Frame, PendingLink, TagId};
-    use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+    use ol_interaction::data::register_kinds;
+    use ol_interaction::{Frame, PendingLink, TagId};
+    use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
     use smallvec::SmallVec;
 
     use super::*;
@@ -252,9 +252,9 @@ mod tests {
 
     /// A game over a made-up content file with two references, and the world state `saved` left.
     fn game(saved: Option<&[u8]>) -> App {
-        use sf_interaction_bevy::UseApproved;
+        use ol_interaction_bevy::UseApproved;
         let mut app = App::new();
-        app.add_plugins((sf_tunables_bevy::TunablesPlugin, sf_script_bevy::ScriptsPlugin, sf_interaction_bevy::InteractionPlugin));
+        app.add_plugins((ol_tunables_bevy::TunablesPlugin, ol_script_bevy::ScriptsPlugin, ol_interaction_bevy::InteractionPlugin));
         app.init_resource::<WorldOverlay>().init_resource::<OverlayReset>().init_resource::<Seen>();
         crate::object_states::add(&mut app);
         add(&mut app);
@@ -263,7 +263,7 @@ mod tests {
             seen.reports.extend(reports.read().cloned());
         });
         if let Some(bytes) = saved {
-            *app.world().resource::<WorldOverlay>().0.write().unwrap() = sf_world::PlacementOverlay::from_bytes(bytes).expect("reads");
+            *app.world().resource::<WorldOverlay>().0.write().unwrap() = ol_world::PlacementOverlay::from_bytes(bytes).expect("reads");
         }
         let mut db = RecordDb::new();
         register_kinds(&mut db).expect("kinds");
@@ -286,8 +286,8 @@ mod tests {
 
     fn enter(app: &mut App, index: u32, record: &str) -> PlacementId {
         let placement = mw_world::ids::placement_id("mill.esp", index);
-        let facts = sf_interaction::data::ObjectFacts { record: RecordId::new(record), model: None, class: TagId::default() };
-        let sf_interaction_bevy::Resolved::Data(def) = app.world_mut().resource_mut::<InteractionData>().resolve(&facts, None) else {
+        let facts = ol_interaction::data::ObjectFacts { record: RecordId::new(record), model: None, class: TagId::default() };
+        let ol_interaction_bevy::Resolved::Data(def) = app.world_mut().resource_mut::<InteractionData>().resolve(&facts, None) else {
             panic!("{record} has a def")
         };
         let owner = app.world_mut().spawn_empty().id();
@@ -309,9 +309,9 @@ mod tests {
     fn a_use_saved_for_an_absent_target_runs_once_after_the_load() {
         let mut app = game(None);
         let crank = enter(&mut app, 1, "crank");
-        app.world_mut().write_message(sf_interaction_bevy::ActivateCommand {
-            user: sf_interaction::UserKey::Player(sf_ids::PlayerKey(1)),
-            actor: sf_script_bevy::PLAYER,
+        app.world_mut().write_message(ol_interaction_bevy::ActivateCommand {
+            user: ol_interaction::UserKey::Player(ol_ids::PlayerKey(1)),
+            actor: ol_script_bevy::PLAYER,
             target: crank,
             verb: Some(TagId::of("heave")),
             slot: None,
@@ -328,7 +328,7 @@ mod tests {
         assert_eq!(app.world().resource::<Seen>().used, [], "nothing yet");
         let sluice = enter(&mut app, 2, "sluice");
         assert_eq!(app.world().resource::<Seen>().used, [sluice]);
-        let raised = |app: &App| app.world().resource::<sf_interaction_bevy::InteractionObjectStates>().0.has(sluice, TagId::of("raised"));
+        let raised = |app: &App| app.world().resource::<ol_interaction_bevy::InteractionObjectStates>().0.has(sluice, TagId::of("raised"));
         assert!(raised(&app));
         assert!(app.world().resource::<WorldOverlay>().0.read().unwrap().state(sluice, PENDING_LINKS_OWNER).is_none());
         let saved = save_file(&app);

@@ -1,7 +1,7 @@
-//! The kit's own look and timing (registered by `sf_scenekit_bevy`'s plugin, listed in a game's
+//! The kit's own look and timing (registered by `ol_scenekit_bevy`'s plugin, listed in a game's
 //! tunables catalog). Colours are linear-ish sRGB triples, alpha apart.
 
-use sf_tunables::{AnyDef, Def, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Source, Unit, def};
 
 /// `scenekit.toast_s`: how long a confirmation stays on screen.
 pub const TOAST_S: Def<f32> = def!(float "scenekit.toast_s" = 3.0)

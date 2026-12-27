@@ -1,4 +1,4 @@
-# Rock units of Ashmother Isle (made up; format sf_worldgen::geology). Hardness and k: Guess; repose angles as the usual
+# Rock units of Ashmother Isle (made up; format ol_worldgen::geology). Hardness and k: Guess; repose angles as the usual
 # rock face (60-75 deg) and loose ash or scree (32-36 deg) ranges.
 shares = { basalt = 0.55, tuff = 0.45 }
 values = { unit_cell_m = 800, unit_warp_m = 280 }

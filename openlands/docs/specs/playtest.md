@@ -1,12 +1,12 @@
 # Playtest: a test player inside the game
 
-Status: **PT-1 and PT-5 built, PT-3 and PT-4 begun (never run with an install), 2026-12-23: the sample plays its job from the main menu to the medal, headless, and repeats.** Crates: `sf_playtest` (no Bevy: files, runner, log, `fight`), `sf_playtest_bevy`
-(the test player on the fixed tick), an adapter in `bevyrrowind/`. Replaces `bevyrrowind/tools/play/*.py` once PT-4 stands.
+Status: **PT-1 and PT-5 built, PT-3 and PT-4 begun (never run with an install), 2026-12-23: the sample plays its job from the main menu to the medal, headless, and repeats.** Crates: `ol_playtest` (no Bevy: files, runner, log, `fight`), `ol_playtest_bevy`
+(the test player on the fixed tick), an adapter in `scrib/`. Replaces `scrib/tools/play/*.py` once PT-4 stands.
 
 ## Why
 
 The Python scripts drive the real window from outside: keys over HTTP, `time.sleep`, and a log file read with regular
-expressions (`bevyrrowind/tools/play/drive.py`, `m3.py` `duel`). They react late, at the speed of the machine, so one script on one
+expressions (`scrib/tools/play/drive.py`, `m3.py` `duel`). They react late, at the speed of the machine, so one script on one
 save won the cave fight once and lost it four times (BG-456). A red run does not say whether the game or the script is at fault. They
 also mix two questions that need different tests:
 
@@ -32,8 +32,8 @@ All of them put the player inside the game and wait for conditions, never for se
 
 - **Bevy 0.20**: `TimeUpdateStrategy::FixedTimesteps(1)` gives one fixed tick per update. Used.
 - **Ours**: `mw_exterior_bevy::exterior::build(.., headless: true)` is the whole game without window or GPU (proven by
-  `travel_reach_tests.rs`); `long_life_tests.rs` plays rounds of new game, save, rest, death and load; `sf_action::Command` is input
-  per tick; `sf_nav` answers paths. Used.
+  `travel_reach_tests.rs`); `long_life_tests.rs` plays rounds of new game, save, rest, death and load; `ol_action::Command` is input
+  per tick; `ol_nav` answers paths. Used.
 - [bevy_playtest](https://github.com/mcanevet/bevy_playtest) 0.52 (Bevy 0.20.1, MIT/Apache): in-process and headless, with a seeded bot that looks for panics, errors and
   NaN. Its scripted input is timed by frame number, so it cannot react to anything. Not the base; try it later as a crash
   hunter (PT-6).
@@ -49,13 +49,13 @@ So the player and its step format are ours; everything under them exists.
   no health; the two exceptions are the jump ("Travel") and a death by rule ("Quests"). A step that needs that is marked `setup` and printed as such.
 - **It knows what a person could see:** screens and their words, the focus prompt, characters in view and what they do. A script
   that needs hidden state for a decision is a fault of the script.
-- **A playthrough is a file** (`playtests/<name>.ron`, read through `sf_vfs`): start (new game, save, level), seed, steps. A step has one verb,
+- **A playthrough is a file** (`playtests/<name>.ron`, read through `ol_vfs`): start (new game, save, level), seed, steps. A step has one verb,
   its arguments, `expect` and a limit in ticks. Verbs are Rust, kinds of condition are Rust, everything else is the file.
   - Engine verbs: `go_to`, `look_at`, `use`, `press`, `choose` (a row or button by its text key), `wait_for`, `fight`, `save`, `load`.
   - The game adapter adds its own (`talk`, `buy`, `rest`) by registration. The engine names no game.
 - **`fight` is a skill profile, also data:** reaction time in ticks, how often it guards, when it swings, how far it stands. A profile that never misses says
   nothing about players, so a win rate always names its profile.
-- **Three ways to run one file:** a test (headless, as fast as it goes), `bevyrrowind playtest <name>` (headless, printed), and with `--window` in the
+- **Three ways to run one file:** a test (headless, as fast as it goes), `scrib playtest <name>` (headless, printed), and with `--window` in the
   real game at normal speed, to be watched.
 - **A failure explains itself:** step, tick, position, screen words, and the last seconds of combat and AI log lines, in one
   report under `target/playtest/`. With `--window`, a picture.
@@ -70,7 +70,7 @@ The bar is the same events in the same order (hits, deaths, screens), not the sa
 simulation (`net.md`). The log also compares tick and damage, which is stricter.
 
 **Measured 2026-12-23: in the sample, runs with one seed agree**, event for event, with the same ticks and damage
-(`cargo test -p sf_sample --test it playtest::`, 4-core Linux, one binary). Varied: twice in one process (`careful` and `careless`), beside 8
+(`cargo test -p ol_sample --test it playtest::`, 4-core Linux, one binary). Varied: twice in one process (`careful` and `careless`), beside 8
 spinning threads (twice the cores) and the other tests, and in two further processes. Another seed gives another log, so the comparison can fail.
 Not covered: another machine, compiler or OS; a navmesh; streaming; any game but the sample. Suspects there, from reading only: streaming and
 assets finish in real time; budgets by `Instant::now` (`mw_rpg_bevy` `barks.rs:328`, `exchanges.rs:348`); unordered systems. If streaming is the
@@ -93,10 +93,10 @@ to 2 taken. So the sample's brute is no test of skill: swinging without pause ke
 - `App::add_verb(name, make)` registers a verb; it gets the `Sight` and a read-only `&World`, and moves only the `Hands`.
 - Seen: characters in the view's cone and range (from the skill), nothing solid between the heads. Where they are is known at once, what they do after the
   reaction time.
-- `InputTaken` (`sf_action_bevy`) keeps the devices off the player's sampler, else an idle mouse lets go every button each frame. While the player's
+- `InputTaken` (`ol_action_bevy`) keeps the devices off the player's sampler, else an idle mouse lets go every button each frame. While the player's
   controls are off (dead, a talk), the hands do nothing.
 - Defences: `StepBack` and `Guard`. The sample's player has no guard, so `Guard` is only unit-tested, as is the lock-on. No dodge yet (PT-2).
-- Who casts is seen to cast (`Doing::Casting`) until the spell leaves the hand, and the defence answers it as a blow. `phase_of` (`sf_combat_bevy`) has no word for it and
+- Who casts is seen to cast (`Doing::Casting`) until the spell leaves the hand, and the defence answers it as a blow. `phase_of` (`ol_combat_bevy`) has no word for it and
   reads it as idle, so foes do not react to a cast.
 - Waiting, the player gives no ground: the first version backed off from the brute until both fell off the level.
 
@@ -106,9 +106,9 @@ Walking says nothing about a quest's logic (owner 2026-12-23), so a playthrough 
 `m3`, the benches, `job`, `duel`) say `travel: Walk`. The steps are the same either way; `by` is for who walks.
 
 - **The jump is one of two deliberate exceptions** to "never writes game state". A verb still only reads the world: it puts the wish into `Hands::jump`, and one system
-  (`deeds`, `sf_playtest_bevy`) hands it to the game's `Jumps`: where a name is, whether its ground is loaded, what an arrival waits for, and the travel. A game without
+  (`deeds`, `ol_playtest_bevy`) hands it to the game's `Jumps`: where a name is, whether its ground is loaded, what an arrival waits for, and the travel. A game without
   `Jumps` refuses such a file before the first tick.
-- `go_to` (`sf_playtest::JumpTo`): a goal whose ground is not loaded is travelled to first; then a free floor is looked for around it by the ground probe (within `near`,
+- `go_to` (`ol_playtest::JumpTo`): a goal whose ground is not loaded is travelled to first; then a free floor is looked for around it by the ground probe (within `near`,
   on its level first, nothing solid between) and taken, facing it. None: the step fails and says so. A goal that walked off meanwhile is followed. `At(x, z)` has no
   height: its floor is looked for up and down from the player's own, storey by storey, the nearest first (under a roof that may be the wrong one). A body the game put aside, because the
   goal had no floor yet, goes on from there.
@@ -133,7 +133,7 @@ Walking says nothing about a quest's logic (owner 2026-12-23), so a playthrough 
 
 ## Quests: a folder of them
 
-- `playtests/quests/`: one file per quest, one more needs one more file. `batch` (`sf_playtest_bevy::play`) plays a folder in order of name, a line each: passed (by jumps, if nobody
+- `playtests/quests/`: one file per quest, one more needs one more file. `batch` (`ol_playtest_bevy::play`) plays a folder in order of name, a line each: passed (by jumps, if nobody
   walked), the step that failed, or why it was not played. A red or unreadable one does not stop the others.
 - A quest with a real fight gets a fresh game (a fight's dice come from the clock and the fighters' ids, which go on in a shared one), and so does each with `--alone`. A panic is a red line of its own, also on the way back to the menu (the line of the quest whose world it was); one on another thread makes the run red whenever it comes, from the building of the game to the updates after the last step, and is told with the step that was on, or the last one. Crash reports of a playtest go to `target/playtest/crashes`, never to the player's folder. While a game loads, a line every 10 s says for what (`Host::waits_for`), and so does the page of a run that ends there. Folders within the folder count.
 - **One start of the game for all that pass:** between two the host takes the game back to its start (`Host::back`). `leave_unsaved` does it as the pause menu's way to the main menu, without a save,
@@ -142,7 +142,7 @@ Walking says nothing about a quest's logic (owner 2026-12-23), so a playthrough 
 - `talk`, `ask` and `take` are the engine's now (`phrases.rs`). `ask` is a whole conversation in one step: the person, the rows, words of the last reply (`hears`), the leave. Words that stood there
   from an earlier reply count too: where that matters, hold a number (`Gained`) against it.
 - A jump through a door skips its lock and its script. `go_in` with `opens: true` jumps only to the near side, also of a door in another place (the store's is outdoors, the player still in the house), and opens it by hand: `m2` does so at the store, so a missing key is red.
-- In the sample, in CI: `quests/job.ron` and after it `quests/stone.ron`, which looks for what the first might have left (medal, save, dead brute). In the game: `bevyrrowind playtest quests`; `m2` is
+- In the sample, in CI: `quests/job.ron` and after it `quests/stone.ron`, which looks for what the first might have left (medal, save, dead brute). In the game: `scrib playtest quests`; `m2` is
   `quests/m2` now. The game's way back to the menu has not run with an install.
 
 ## As built (PT-5)
@@ -180,7 +180,7 @@ Continue in a second app on the same folder. Two runs in about 20 s alone (4-cor
 
 ## As built (the report and the second run)
 
-- `Play::run(host)` (`sf_playtest_bevy::play`) is the one way to play a file without a window. The host is a closure that builds the app, or a `Host` that
+- `Play::run(host)` (`ol_playtest_bevy::play`) is the one way to play a file without a window. The host is a closure that builds the app, or a `Host` that
   can also say that it waits for the disk (`loads`): the player's clock stands still meanwhile, the game's goes on.
 - Outcomes: `Passed`; `Fails` (red twice with one seed: same step, tick and reason); `NotRepeatable` (red, then anything else, a pass too), with the
   place where the two logs part. A run can hang on nothing: past the sum of its limits it fails with "the player's clock stands still".
@@ -193,7 +193,7 @@ Continue in a second app on the same folder. Two runs in about 20 s alone (4-cor
 ## As built (what the frames cost)
 
 - Every run also writes `<reports>/<name>-<seed>-frames.md`: a row for the whole run, one for its loading, one per step, with median, p99, max, stutters (and a minute),
-  and the medians of the main, render and GPU time and of the main thread's six stages. The counting is the benchmarks' (`sf_diag`).
+  and the medians of the main, render and GPU time and of the main thread's six stages. The counting is the benchmarks' (`ol_diag`).
 - Frame time is wall time from one `First` to the next: without a window `Time` is set by hand. Loading (the player waits) is no step's.
 - Without a window nothing is drawn: the page is the CPU's cost, one fixed tick a frame, and says so. With `--window` it is the game's frame rate without vsync and without
   Bevy's 60 Hz for a window nobody is in (the page names pixels, present mode and start preset; the GPU column needs `diag.panel.gpu_timers`), held against
@@ -208,8 +208,8 @@ as `view level:<name>` does, with the player in it. Neither has run with an inst
 
 ## As built (the game's side)
 
-**Without an install the game itself plays here too:** `apps/bevyrrowind/tests/made_up_install.rs` writes a content file and box models (one village, two rooms), bakes
-them and runs `bevyrrowind playtest` on them: main menu, character creation, the bag, a door opened by hand, a save, quit, Continue, in under a minute. Found by it: the loading
+**Without an install the game itself plays here too:** `apps/scrib/tests/made_up_install.rs` writes a content file and box models (one village, two rooms), bakes
+them and runs `scrib playtest` on them: main menu, character creation, the bag, a door opened by hand, a save, quit, Continue, in under a minute. Found by it: the loading
 screen waited 120 s of game time for pipelines nobody compiles; a Save chosen beside the door's autosave only asked to write over it, and the run was green all the same (review of ad1a230b0; the step makes a new save now); `use` looks down at what lies low (`Use::search`), and takes a step back, as far as there is room, when that is lower than the game lets one look (the cup on the made-up shop's floor: the camera ends at 70 degrees, the player stood 0.27 m from it). A second quest there, `errand`,
 talks, takes money, rides, opens a door by hand, kills by rule, is paid and waits two hours: `ask`, `talk`, `buy`, `go_in`, `kill` and `rest` against the game's own screens. Its people have
 bones and clips of standing still (without clips the bake makes no graph, and nobody gets a body), no mesh. Found by the cup there: whatever `breakables.ron` lets break had no Take and no Carry on the prompt, as its def offers no use (now `InteractableDef::has_uses`).
@@ -226,7 +226,7 @@ met the screens on the made-up install only.
   for a wall, so the player turned aside below any goal that lies higher (likely BG-547; test `it_walks_up_a_ramp_and_stairs`).
 - `HeardAsKeys`: the game reads Use from the keymap's action, not from the player's sampler, so the test player presses its key as well.
 - `dismiss: ["Ok"]` closes message boxes whenever they come up; the step waits meanwhile. A picture in a button in place of its label says the label.
-- `bevyrrowind playtest <name>`: while the world first streams in, the player's clock stands still. Its saves and settings are its own, in
+- `scrib playtest <name>`: while the world first streams in, the player's clock stands still. Its saves and settings are its own, in
   `target/playtest/user/<name>/`, emptied before each run; so a name is letters, digits, `_` and `-` only (`plain_name`). Without a window it saves in the foreground, with one
   as the game does.
 - `--window` ends with the file; with `--stay` the window stays and the keys are the person's. Closed before the last step it is red and says at which step of how many. It
@@ -242,7 +242,7 @@ met the screens on the made-up install only.
 - **PT-2** The cave duel of `m3.py` on PT-1, and with it the cause of BG-456.
 - **PT-3** (its verbs are built with PT-5) Milestone 1 (new game, save, quit, continue) as a file.
 - **PT-4** `talk`, `buy`; milestone 2 (first job) and the rest of milestone 3. The Python scripts go; the BRP smoke test stays.
-- **PT-5** (built) The sample (`sf_sample`) plays its own file without Morrowind: the one
+- **PT-5** (built) The sample (`ol_sample`) plays its own file without Morrowind: the one
   that can run on CI. Files that need the install run on the owner's machine.
 - **PT-6** Trial of `bevy_playtest` as a crash hunter on the sample.
 

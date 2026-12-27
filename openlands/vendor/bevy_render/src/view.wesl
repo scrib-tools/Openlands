@@ -35,7 +35,7 @@ struct ColorGrading {
     exposure: f32,
     hue: f32,
     post_saturation: f32,
-    // superfargoth patch (own, PA-14: night vision): `ColorGradingGlobal::night_vision`.
+    // openlands patch (own, PA-14: night vision): `ColorGradingGlobal::night_vision`.
     night_vision: vec4<f32>,
 }
 
@@ -96,26 +96,26 @@ struct View {
     color_grading: ColorGrading,
     mip_bias: f32,
     frame_count: u32,
-    // superfargoth patch (own, FLICKER-1: origin rebase): `OriginRebase` (view/mod.rs). Adding it
+    // openlands patch (own, FLICKER-1: origin rebase): `OriginRebase` (view/mod.rs). Adding it
     // to a "previous = current" render-space position gives last frame's render-space position
     // across a floating-origin shift; zero on every other frame and for views without one.
     origin_rebase: vec3<f32>,
-    // superfargoth patch (own, SW-5d: fixed per-view LOD distance): `RenderViewLodDistances`
+    // openlands patch (own, SW-5d: fixed per-view LOD distance): `RenderViewLodDistances`
     // (view/mod.rs). >= 0: every mesh resolves its visibility range at this distance,
     // undithered (culling in `mesh_preprocess`, `get_visibility_range_dither_level`);
     // negative: off, ranges resolve from `lod_view_world_position` (stock).
     lod_fixed_distance: f32,
-    // superfargoth patch (own, PA-7: specular anti-aliasing): `SpecularAntialiasing` (view/mod.rs):
+    // openlands patch (own, PA-7: specular anti-aliasing): `SpecularAntialiasing` (view/mod.rs):
     // variance, threshold. Variance 0: off.
     specular_aa: vec2<f32>,
 };
 
-// superfargoth patch (bevyengine/bevy#26211)
+// openlands patch (bevyengine/bevy#26211)
 /// The largest exposed value shaders write to a view's HDR main texture.
 ///
 /// One stop under the largest finite `Rgba16Float` value (65504), leaving headroom for light that
 /// later passes add on top. Light many stops brighter than the view's exposure reaches it.
-// superfargoth patch (own: HDR ceiling one stop higher): upstream's 16384 is under our low sun's
+// openlands patch (own: HDR ceiling one stop higher): upstream's 16384 is under our low sun's
 // disk (~22 700 at 1 deg elevation with `SunDiskLook`'s 2 deg disk, ~15 900 with the game's 2.5),
 // so it would dim the disk and its bloom at sunset without any auto exposure.
 const HDR_CEILING: f32 = 32768.0;

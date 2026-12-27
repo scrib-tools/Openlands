@@ -1,7 +1,7 @@
 # Plants and rocks of Skerry Sound (made up).
-# Format: sf_worldgen::scatter_species. One more plant needs: one more [[species]] table. A hat is
+# Format: ol_worldgen::scatter_species. One more plant needs: one more [[species]] table. A hat is
 # [none below, full from, full to, none above]. `look` is the plain stand-in drawn until the plant has a model
-# (sf_worldgen::standin: cone, ellipsoid or tuft); a row without one takes its layer's. Every number without a source is a Guess: nobody has judged the look.
+# (ol_worldgen::standin: cone, ellipsoid or tuft); a row without one takes its layer's. Every number without a source is a Guess: nobody has judged the look.
 
 [params]
 # A smaller calibration sample than the declared one: a map this size has about a thousand tiles in all.

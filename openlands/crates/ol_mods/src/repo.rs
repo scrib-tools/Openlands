@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use sf_vfs::{DirSource, VfsPath, VfsSource};
+use ol_vfs::{DirSource, VfsPath, VfsSource};
 
 use crate::adapter::record_folder;
 use crate::{ContentAdapter, IssueKind, MANIFEST_FILE, ManifestError, ModId, ModIssue, ModManifest};
@@ -309,7 +309,7 @@ pub(crate) fn declared_files(manifest: &ModManifest) -> impl Iterator<Item = (&S
     records.chain(scripts).chain(styles)
 }
 
-/// `scripts/<mod id>/...` (`sf_script`'s per-mod namespace; ids are lowercase like VFS paths).
+/// `scripts/<mod id>/...` (`ol_script`'s per-mod namespace; ids are lowercase like VFS paths).
 fn in_script_namespace(id: &ModId, path: &VfsPath) -> bool {
     path.as_str().strip_prefix("scripts/").and_then(|rest| rest.strip_prefix(id.as_str())).is_some_and(|rest| {
         rest.starts_with('/')

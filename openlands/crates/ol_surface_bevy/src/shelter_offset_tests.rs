@@ -23,13 +23,13 @@
 use std::collections::HashMap;
 
 use bevy_math::{IVec2, IVec3, Mat4, Vec2, Vec3, Vec4};
-use sf_coords::WorldPos;
-use sf_surface::view::{
+use ol_coords::WorldPos;
+use ol_surface::view::{
     ExposureMode, ExposurePass, NEAR_LEVEL, SHELTER_SIZE, ShelterLevel, exposure_texel_in, level_fade, outer_uv_map,
 };
 
 use crate::ShelterFarSettings;
-use sf_sky_bevy::sun_view::Capture;
+use ol_sky_bevy::sun_view::Capture;
 
 use crate::shelter::{LevelState, LevelUniform, level_frame};
 

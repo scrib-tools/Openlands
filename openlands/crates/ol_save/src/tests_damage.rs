@@ -1,8 +1,8 @@
-//! Broken saves (`sf_damage`): as they come from a disk, and with a table of contents that lies under a right hash.
+//! Broken saves (`ol_damage`): as they come from a disk, and with a table of contents that lies under a right hash.
 
 use std::io::Cursor;
 
-use sf_damage::Broken;
+use ol_damage::Broken;
 
 use super::*;
 
@@ -42,8 +42,8 @@ fn sealed(good: &[u8], toc: &[u8]) -> Vec<u8> {
 fn run(cases: u64, seed: u64) {
     let good = good();
     let toc = PREAMBLE_LEN..to_usize(Preamble::decode(&good, good.len() as u64, &Limits::default()).unwrap().area_start());
-    Broken::new("sf_save: file").seed(seed).cases(cases).bytes(&good, read);
-    Broken::new("sf_save: table of contents").seed(seed).cases(cases).bytes(&good[toc], |toc| read(&sealed(&good, toc)));
+    Broken::new("ol_save: file").seed(seed).cases(cases).bytes(&good, read);
+    Broken::new("ol_save: table of contents").seed(seed).cases(cases).bytes(&good[toc], |toc| read(&sealed(&good, toc)));
 }
 
 #[test]

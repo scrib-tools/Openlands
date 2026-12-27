@@ -1,8 +1,8 @@
 //! How much the speaker likes the player, as the window shows it ([`Rpg::standing`]). Made-up records and sheets.
 use mw_rpg::{MwSheets, MwView, NoSheets};
-use sf_rpg::ActorKey;
-use sf_rpg::service::{ServiceRequest, Side};
-use sf_rpg_ui::{ActionId, DialogueRequest, DialogueView, Standing};
+use ol_rpg::ActorKey;
+use ol_rpg::service::{ServiceRequest, Side};
+use ol_rpg_ui::{ActionId, DialogueRequest, DialogueView, Standing};
 
 use super::services::tests::{MERCHANT, SELLER, host, open_barter, request, stack_of, test_sheets};
 use super::{PERSUASION_ACTION, Rpg, Talk, View};

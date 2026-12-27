@@ -12,9 +12,9 @@
 //! [`TalkParams::grace_s`]. Presentation only; the player's look in third person is untouched.
 
 use glam::{Quat, Vec3};
-use sf_controller::GroundProbe;
-use sf_controller::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_coords::WorldPos;
+use ol_controller::GroundProbe;
+use ol_controller::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_coords::WorldPos;
 
 use crate::eye::knob;
 use crate::{ArmCollision, CollisionParams, Look, smoothstep};

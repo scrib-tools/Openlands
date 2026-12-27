@@ -1,7 +1,7 @@
 //! Settlements S2 (`worldgen-derive`): a guide folder derived from another one. The guide is copied; named
 //! anchors are dropped from `anchors.json` and their stamps' weights set to 0 (every stamp keeps its index, since
 //! other anchors and `layers.json` key stamps by index); stamps from other folders (format v1,
-//! `sf_worldgen::stamps`) are appended after the existing ones, refused where they overlap one at weight > 0.
+//! `ol_worldgen::stamps`) are appended after the existing ones, refused where they overlap one at weight > 0.
 //! `derive.json` (format 1) records the source and what changed:
 //!
 //! ```json
@@ -16,7 +16,7 @@
 //!
 //! SP-1b (`--valley <site dir>`, spec `site-prep.md`): after the drops and appends, the guide's heights as the game
 //! shows them (the derived stamps, dropped ones at weight 0; [`crate::site::guide_tiles`]) feed
-//! `sf_worldgen::valley_terrace` around the site's centre at the guide's sea level (refused when it differs from the
+//! `ol_worldgen::valley_terrace` around the site's centre at the guide's sea level (refused when it differs from the
 //! site's `water_level_m` by over [`SEA_MATCH_M`]). The stamp's weights are then clipped to 0 wherever a stamp
 //! already in the set samples a weight > 0 (one sample wider, so bilinear lookups never meet either), rising back
 //! over the operator's `blend_m` (smootherstep), so no anchor is reshaped and the no-overlap rule holds; the stamp is
@@ -24,7 +24,7 @@
 //! written next to it and `derive.json` gains `"valley": { "name", "stamp", "site", "clipped", ... }` (the clip's
 //! counts and the cut, fill and grade shares after it).
 
-// Grid maths: sample counts stay far below 2^31 and coordinates within a few hundred km (as in sf_worldgen).
+// Grid maths: sample counts stay far below 2^31 and coordinates within a few hundred km (as in ol_worldgen).
 #![allow(
     clippy::cast_precision_loss,
     clippy::cast_possible_truncation,
@@ -36,10 +36,10 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
-use sf_worldgen::anchors::{ANCHORS_FILE, AnchorTransform};
-use sf_worldgen::filter::Declared;
-use sf_worldgen::stamps::{Stamp, StampSet};
-use sf_worldgen::valley_terrace::{self, ValleyInput, ValleyParams, ValleyTerrace};
+use ol_worldgen::anchors::{ANCHORS_FILE, AnchorTransform};
+use ol_worldgen::filter::Declared;
+use ol_worldgen::stamps::{Stamp, StampSet};
+use ol_worldgen::valley_terrace::{self, ValleyInput, ValleyParams, ValleyTerrace};
 
 use crate::DumpError;
 use crate::site::{self, SiteJson};
@@ -216,7 +216,7 @@ pub fn drops(drop: &str, name: &str) -> bool {
             .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
 }
 
-fn inv(what: &str) -> impl Fn(sf_worldgen::Error) -> DumpError + '_ {
+fn inv(what: &str) -> impl Fn(ol_worldgen::Error) -> DumpError + '_ {
     move |e| DumpError::Invalid(format!("{what}: {e}"))
 }
 
@@ -525,7 +525,7 @@ pub fn clip(v: &mut Stamp, existing: &[Stamp], blend_m: f64) -> (usize, usize) {
             }
         }
     }
-    let dist = sf_worldgen::measure::distance_transform(&zero, w, h);
+    let dist = ol_worldgen::measure::distance_transform(&zero, w, h);
     let (mut clipped, mut tapered) = (0, 0);
     for (k, wt) in v.weights.iter_mut().enumerate() {
         if *wt <= 0.0 {
@@ -536,7 +536,7 @@ pub fn clip(v: &mut Stamp, existing: &[Stamp], blend_m: f64) -> (usize, usize) {
             clipped += 1;
             continue;
         }
-        let f = sf_worldgen::volcano::smootherstep(dist[k] * sp / blend_m);
+        let f = ol_worldgen::volcano::smootherstep(dist[k] * sp / blend_m);
         if f < 1.0 {
             *wt = (f64::from(*wt) * f) as f32;
             tapered += 1;

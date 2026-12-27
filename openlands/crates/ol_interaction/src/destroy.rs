@@ -23,7 +23,7 @@ use std::ops::Range;
 
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
-use sf_world::PlacementId;
+use ol_world::PlacementId;
 
 use crate::claims::{Tick, UserKey};
 use crate::def::{DestructibleDef, TagId};

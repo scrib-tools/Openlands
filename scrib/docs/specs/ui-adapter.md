@@ -1,11 +1,11 @@
-# UI adapter (Morrowind → sf_ui)
+# UI adapter (Morrowind → ol_ui)
 
 Status: draft (2026-10-11), design only; built at M5 with the framework UI. Names of data files
 were read from the installed BSAs; formats marked "verify" must be checked on data first.
 Crates (proposed; `mw_ui` exists since 2026-11-08 with `book` and `message` (MessageBox formatting), not compiled yet): `mw_ui` (Bevy-free: book markup, MessageBox formatting, topic linking,
-`.fnt` reader), a `ui.frames` step in `mw_bake`, the classic theme as files in Bevyrrowind's
+`.fnt` reader), a `ui.frames` step in `mw_bake`, the classic theme as files in Scrib's
 built-in mod, `mw_script` (MessageBox lowering), `mw_openmw_lua` (later). Framework spec:
-`../../../superfargoth/docs/specs/ui.md`.
+`../../../openlands/docs/specs/ui.md`.
 
 ## Goal
 
@@ -18,7 +18,7 @@ is allowed here; the framework never sees Morrowind names.
 
 ## Themes
 
-- `mw_classic` (default for Bevyrrowind) and the framework's modern minimal theme, both in the
+- `mw_classic` (default for Scrib) and the framework's modern minimal theme, both in the
   theme picker; both presets (PC-dense, controller-first) for each.
 - `mw_classic` = a `ui.theme` record + `ui/themes/mw_classic/theme.css` (tokens as CSS
   variables: parchment and dark-wood surfaces, bronze borders, the vanilla text colors from
@@ -71,13 +71,13 @@ From `Morrowind.bsa` (checked by listing the archive):
   packs pieces (bevy_flair parses `sliced`); MyGUI composes 8 sub-widgets at runtime, Unity/UE atlas 9-slices.
 - **Frames by role (as built, L1b):** `FrameSet.roles` adds selectors to each generated rule: thick =
   `.sf-window` + `#sf-message-box-panel`, thin = `.sf-box`, button = `.sf-framed` + `#sf-message-box-button` (the
-  message box lives in `sf_ui_bevy`, no `UiClass`). theme.css styles the inside: windows `--mw-panel` (Bevy draws
+  message box lives in `ol_ui_bevy`, no `UiClass`). theme.css styles the inside: windows `--mw-panel` (Bevy draws
   `BackgroundColor` at z 0.00 under `ImageNode` at 0.04, so both show), padding 8; boxes clear, 4; framed 136x24 min.
   Bronze CSS borders gone except the HUD bars (their class is rewritten by the bar sync: follow-up). No captions yet.
 - **Main menu image entries (as built, L2):** title order Continue (only with a save; ours, text), New game, Load (only
   with a save: hidden, not disabled, as OpenMW), Options, Quit; no Credits (no screen). New/Load/Options/Quit take
   `textures/menu_<newgame|loadgame|options|exitgame>{,_over,_pressed}.dds` only when all three exist (else the label);
-  theme.css: no window, 128x64 entries, -16 px overlap, column centred 24 px off the bottom, version `Bevyrrowind <ver>`
+  theme.css: no window, 128x64 entries, -16 px overlap, column centred 24 px off the bottom, version `Scrib <ver>`
   bottom-right 280x50. Focus starts on the first entry (OpenMW: loadgame). Reuse check: bevy_flair 0.9 can swap
   `background-image`/`-bevy-image` per `:hover`/`:active`/`:focus-visible`, but CSS can't know which files exist, so
   label fallback would need a generated per-id sheet; the framework slot keeps art and fallback in one place.
@@ -88,7 +88,7 @@ From `Morrowind.bsa` (checked by listing the archive):
 
 ## Menus and front end
 
-Framework: `superfargoth/docs/specs/menus.md` and `video.md`; research
+Framework: `openlands/docs/specs/menus.md` and `video.md`; research
 `docs/research/menus-video-art-2026-11-11.md`. The adapter fills the framework hooks:
 
 - **Backdrop** (`base/records/backdrops.ron`; the first that is sharp, else drawn, menus.md section 2): `video/menu_background.bik` (OpenMW's name, what menu
@@ -118,7 +118,7 @@ Framework: `superfargoth/docs/specs/menus.md` and `video.md`; research
 
 ### Map (MAP5)
 
-Framework: `superfargoth/docs/specs/map.md` ("Adapter contract"). Built 2026-12-22: the plain screen with tiles, arrow and one target
+Framework: `openlands/docs/specs/map.md` ("Adapter contract"). Built 2026-12-22: the plain screen with tiles, arrow and one target
 (`map_ui.rs`, wiki `engine/map.md`); places and their names are wired, cover and save not yet. Decided by the agents, owner to confirm: it opens
 centred on the player, 2 km wide; the arrow shows the camera's heading, as the compass; indoors it stays where the player went in;
 no map (test level, generated world) = a toast, no bake = the map opens and says what to run; Q / E and LB / RB zoom.
@@ -168,7 +168,7 @@ no map (test level, generated world) = a toast, no bake = the map opens and says
     is mostly not shown (Steam discussion 6045572598933100318). Nothing found on Kingdom Come 2 or Bannerlord.
   - Choice: the number stays, since the original gives it and Persuasion asks the player to act on it; it sits by the name, whom it
     is about, not over the topics.
-  - As built: `sf_rpg_ui` `Standing`, `DialogueView::set_standing`; `Rpg::standing` (the disposition the lines, the odds and the
+  - As built: `ol_rpg_ui` `Standing`, `DialogueView::set_standing`; `Rpg::standing` (the disposition the lines, the odds and the
     barter terms read), set by `Rpg::refresh_actions`: after each step, each trade request and every frame. Only another value
     redraws. Switch `ui.dialogue.standing`, off in the game until the owner's look, on in `level-talk-lab` (DJ-19).
     Not here: OpenMW also ends a paid-off witness's crime modifier at this place.
@@ -314,7 +314,7 @@ the test `every_play_action_has_a_pad_way` holds the rule, `no_two_pad_defaults_
   had guessed the same button: it needs another one. `OpenMW` readies the weapon on X
   ([bindingsmanager.cpp:367-386](https://github.com/OpenMW/openmw/blob/4e718b5/apps/openmw/mwinput/bindingsmanager.cpp#L367-L386)),
   which is Use here.
-- **D-pad up** (`Control::ZoomHold`, engine `sf_camera_bevy` `CameraZoomHold`): let go within `camera.zoom.tap_s` (0.25 s, OpenMW's
+- **D-pad up** (`Control::ZoomHold`, engine `ol_camera_bevy` `CameraZoomHold`): let go within `camera.zoom.tap_s` (0.25 s, OpenMW's
   `camera.lua` at 4e718b50) it switches the view, on the release; held longer the right stick up and down zooms the third-person
   camera, `camera.zoom.stick_rate` wheel notches a second. The look holds still from the press on, so a push meant for the zoom
   never turns the view; a short press always switches, whatever the stick does. In first person nothing zooms and the look goes on.
@@ -350,12 +350,12 @@ magnitude reads "points"). Under Sound a refused spell shows its cost without th
 
 ## Inventory (Morrowind)
 
-Framework design: superfargoth [inventory.md](../../../superfargoth/docs/specs/inventory.md) (2026-12-14, not built). It
+Framework design: openlands [inventory.md](../../../openlands/docs/specs/inventory.md) (2026-12-14, not built). It
 supersedes the Parity audit's build order for the inventory (U-P3, the inventory part of U-P5); the classic look
 "OpenMW exactly" is not the aim (owner 2026-12-09: full screen or in the world). OpenMW rules read at `4fd7f014`
 (paths under `apps/openmw/`).
 
-**Data files** (`bevyrrowind/base/records/inventory.ron`, labels from GMSTs where they exist, else Fluent):
+**Data files** (`scrib/base/records/inventory.ron`, labels from GMSTs where they exist, else Fluent):
 - `inv.category` + a game mapping `mw.item_class` (record type, optional subtype -> category). Defaults follow OpenMW's
   filter (`mwgui/sortfilteritemmodel.cpp:200-232`: armour and clothing = apparel, potions and ingredients = magic,
   enchanted items also magic, misc/repair/lockpick/light/apparatus/book/probe = misc) and its type order for sorting
@@ -384,8 +384,8 @@ Drop: a loose placement through the spill path (`mw_interaction/src/breakable.rs
 
 ## Industry comparison
 
-J9 (superfargoth `industry-audit.md`), 2026-10-12, docs only (`.sessions/j9rest.md`).
-The UI stack is compared in superfargoth `ui.md`. Adapter-level: remasters
+J9 (openlands `industry-audit.md`), 2026-10-12, docs only (`.sessions/j9rest.md`).
+The UI stack is compared in openlands `ui.md`. Adapter-level: remasters
 and source ports replace bitmap fonts with vector fonts (OpenMW recommends
 TrueType replacements; the Skyrim/Fallout Scaleform era already used vector
 fonts) and keep a "classic" skin next to a modern one (OpenMW's vanilla-like

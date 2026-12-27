@@ -4,7 +4,7 @@ Moved verbatim out of [locomotion.md](locomotion.md) on 2026-10-26 (doc budget, 
 
 ## Local avoidance (ORCA; orca, 2026-10-12)
 
-Industry-audit gap G2, job M3-b. `sf_controller::avoid` (`Avoidance`, `AvoidAgent`, `AvoidParams`,
+Industry-audit gap G2, job M3-b. `ol_controller::avoid` (`Avoidance`, `AvoidAgent`, `AvoidParams`,
 `AvoidRole`), Bevy-free, about 500 lines with docs.
 
 **Canonical technique.** Optimal reciprocal collision avoidance (ORCA: van den Berg, Guy, Lin,
@@ -76,7 +76,7 @@ cells of half `neighbour_dist`, searched ring by ring with an exact early-out on
 closest is nearer than the next ring: dense crowds look at 3 × 3 cells, sparse ones at 5 × 5.
 The static query world isn't used (it holds no dynamic agents).
 
-**Measured** (`cargo test -p sf_controller --all-features avoid`, real mover on flat ground,
+**Measured** (`cargo test -p ol_controller --all-features avoid`, real mover on flat ground,
 60 Hz, radius 0.3 m, walk 1.5 m/s):
 - Head-on, two agents 10 m apart: pass with a 4.3 cm minimum gap, arrive in 7.15 s; without
   avoidance they overlap (gap < −0.5 m). Offsets and crossing angles (0–1.2 rad) pass too.
@@ -87,7 +87,7 @@ The static query world isn't used (it holds no dynamic agents).
   door frame. Without yielding, or with interleaved per-character priorities: no finish in 20 s.
   Without the keep-right bias: 12.0 s (yielding, not the bias, clears doorways).
 - Batched = single on 150 scattered agents (sparse, dense, a 3 m cluster).
-- Time (`avoidance_timing_150_agents`, ignored; `cargo test -p sf_controller --release
+- Time (`avoidance_timing_150_agents`, ignored; `cargo test -p ol_controller --release
   avoidance_timing -- --ignored --nocapture`; one thread, battery, three quiet runs): 150 agents over 40 × 40 m
   0.054–0.056 ms median (≤ 0.068 p95); 150 in a 12 × 12 m square 0.087–0.089 ms median (≤ 0.112
   p95). Budget 0.1 ms; the test asserts the median, so it fails while another build loads the machine.
@@ -104,7 +104,7 @@ avoidance through dodgy) stays an M10 candidate. So: our own, from the paper, ab
 dodgy's agent part. No new dependency.
 
 **Plugging in.**
-- `sf_controller_bevy` (to build): one system between "intents written" and the mover, gathering
+- `ol_controller_bevy` (to build): one system between "intents written" and the mover, gathering
   `AvoidAgent`s from the active ring's characters (`Locomotion`, `MoverParams`, intent); the
   player's controller marks itself `NonReactive`. One `Avoidance` per thread if it is ever
   chunked (0.05–0.09 ms single-threaded for 150, so not yet). Counters: agents, neighbours per
@@ -113,6 +113,6 @@ dodgy's agent part. No new dependency.
   toward the steering point), `priority` 0 for ordinary NPCs, `max_speed` the gait's speed.
   Waiting at nodes makes an NPC idle, so it gives way; it doesn't walk back to its spot
   afterwards (the follower's next stop does). The scaffold's stuck timeout stays the last
-  resort. When `sf_ai` (M10) owns intents, it fills the same fields.
+  resort. When `ol_ai` (M10) owns intents, it fills the same fields.
 - M4: the physics controller keeps this stage unchanged. ORCA obstacle lines for walls (the
   paper's static obstacles) are not planned: navmesh paths (M10) keep agents off walls.

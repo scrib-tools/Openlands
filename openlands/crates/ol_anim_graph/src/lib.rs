@@ -33,7 +33,7 @@ pub mod expand;
 mod inertial;
 mod instance;
 pub mod join;
-use sf_anim::mirror;
+use ol_anim::mirror;
 mod procedural;
 mod secondary;
 pub mod slot;
@@ -55,8 +55,8 @@ pub use compiled::{
 };
 pub use exits::WayOut;
 pub use inertial::Inertializer;
-/// Chain warping (B1) lives in `sf_anim` so `sf_action` reaches it without this crate.
-pub use sf_anim::{RootChain, RootMotionMode, RootPath, RootPose, WarpPlan, WarpProfile, WarpRefused};
+/// Chain warping (B1) lives in `ol_anim` so `ol_action` reaches it without this crate.
+pub use ol_anim::{RootChain, RootMotionMode, RootPath, RootPose, WarpPlan, WarpProfile, WarpRefused};
 pub use variety::{FidgetPicker, Variety};
 pub use secondary::{CLOTH_LEG_FOLLOW, CLOTH_MAX_LOD, ClothBinding, ClothRun, Hit, SPRING_MAX_SUBSTEPS, SPRING_SUBSTEP};
 pub use instance::{

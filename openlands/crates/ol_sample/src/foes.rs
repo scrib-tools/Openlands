@@ -1,21 +1,21 @@
-//! A creature with `senses` attacks the player: it notices by the engine's sight (`sf_ai_bevy`: how far, in front of it, nothing
+//! A creature with `senses` attacks the player: it notices by the engine's sight (`ol_ai_bevy`: how far, in front of it, nothing
 //! solid between), hunts and searches by the engine's combat drive, and picks its moves from its table (`tactics/*.ron`,
-//! `sf_combat_bevy::npc`); a blow is noticed (`sf_ai_bevy::damage`). The sample's own part: it would fight the player whenever it
+//! `ol_combat_bevy::npc`); a blow is noticed (`ol_ai_bevy::damage`). The sample's own part: it would fight the player whenever it
 //! notices them (`AiFightsOnSight`), and with nobody left to look for it goes back to its place. There is no navmesh: it walks straight.
 
 use bevy::prelude::*;
-use sf_action_bevy::ActionBody;
-use sf_ai::PerceptTarget;
-use sf_ai_bevy::{
+use ol_action_bevy::ActionBody;
+use ol_ai::PerceptTarget;
+use ol_ai_bevy::{
     AiActor, AiAwareness, AiCombat, AiConcernPlugin, AiFighterConfig, AiFighterSystems, AiFightsOnSight, AiHostilities, AiObserver, AiPerceptionProfile,
     AiPerceptionSystems, AiSightPlugin, AiWatchful, Perceivable, damage, fighter::arrive,
 };
-use sf_combat_bevy::npc::{NpcEngage, NpcFightPlugin, NpcLook, NpcSteer, NpcTuning, TacticsBook};
-use sf_combat_bevy::CombatSystems;
-use sf_coords::WorldPos;
-use sf_ids::{ActorKey, PlayerKey};
-use sf_physics_bevy::Physics;
-use sf_ui_bevy::WordsOverHead;
+use ol_combat_bevy::npc::{NpcEngage, NpcFightPlugin, NpcLook, NpcSteer, NpcTuning, TacticsBook};
+use ol_combat_bevy::CombatSystems;
+use ol_coords::WorldPos;
+use ol_ids::{ActorKey, PlayerKey};
+use ol_physics_bevy::Physics;
+use ol_ui_bevy::WordsOverHead;
 
 use crate::Creature;
 
@@ -67,13 +67,13 @@ type Idle = (Entity, &'static Post, &'static ActionBody, &'static AiAwareness, H
 
 /// Back to its place, then turned as it stood.
 ///
-/// The sample's own: one with a navmesh is walked home by its routine (`sf_ai` directives), this only stands in for that.
+/// The sample's own: one with a navmesh is walked home by its routine (`ol_ai` directives), this only stands in for that.
 fn go_back(mut commands: Commands, near: Res<AiFighterConfig>, tuning: Res<NpcTuning>, idle: Query<Idle, Without<AiCombat>>) {
     for (entity, post, body, noticed, moves) in &idle {
         if noticed.0.strongest().is_some() {
             continue;
         }
-        let (at, facing, ahead) = (body.loco.position, sf_controller::forward(body.loco.motion.yaw), sf_controller::forward(post.yaw));
+        let (at, facing, ahead) = (body.loco.position, ol_controller::forward(body.loco.motion.yaw), ol_controller::forward(post.yaw));
         let mut creature = commands.entity(entity);
         if at.delta_f32(post.at).with_y(0.0).length() > near.arrive_m {
             creature.insert((NpcEngage::default(), arrive(at, post.at, near.arrive_m))).remove::<NpcLook>();

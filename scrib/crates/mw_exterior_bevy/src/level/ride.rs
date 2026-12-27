@@ -1,4 +1,4 @@
-//! A level's mounts (superfargoth `mounts.md`): the file beside it (`levels/<name>.mounts.toml`, `sf_mount::places`) says which
+//! A level's mounts (openlands `mounts.md`): the file beside it (`levels/<name>.mounts.toml`, `ol_mount::places`) says which
 //! kind stands where on the level's land. Ridden while `mounts.enabled` is on. **Kit value** `ride-now`, **action** `ride-whistle`.
 
 use std::sync::Arc;
@@ -6,19 +6,19 @@ use std::sync::Arc;
 use bevy::prelude::*;
 use mw_game_core::player::PlayerBody;
 use mw_player_bevy::{FocusBodies, FocusBody};
-use sf_app_bevy::WorldAlive;
-use sf_coords::WorldPos;
-use sf_level::Level;
-use sf_mount_bevy::sf_mount::{MountFile, PlacesFile, Stands};
-use sf_mount_bevy::{Coat, Mount, Riding, Whistle};
-use sf_scenekit_bevy::KitAppExt;
-use sf_scenekit_bevy::sf_scenekit::KitValue;
-use sf_world::{PlacementId, WorldspaceId};
-use sf_world_bevy::WorldspaceRegistry;
+use ol_app_bevy::WorldAlive;
+use ol_coords::WorldPos;
+use ol_level::Level;
+use ol_mount_bevy::ol_mount::{MountFile, PlacesFile, Stands};
+use ol_mount_bevy::{Coat, Mount, Riding, Whistle};
+use ol_scenekit_bevy::KitAppExt;
+use ol_scenekit_bevy::ol_scenekit::KitValue;
+use ol_world::{PlacementId, WorldspaceId};
+use ol_world_bevy::WorldspaceRegistry;
 
 /// The level's mounts, each on the ground, and where they are.
 #[derive(Resource)]
-struct Mounts(Vec<(Stands, Arc<sf_mount_bevy::sf_mount::Mount>, WorldPos, PlacementId)>, WorldspaceId);
+struct Mounts(Vec<(Stands, Arc<ol_mount_bevy::ol_mount::Mount>, WorldPos, PlacementId)>, WorldspaceId);
 
 fn read(level: &Level, worldspace: &WorldspaceId, text: &str) -> Result<Mounts, String> {
     let kinds = MountFile::shipped()?;
@@ -60,7 +60,7 @@ fn spawn(world: &mut World) {
         let entry = WorldspaceRegistry::ensure_in(world, &mounts.1);
         for (stands, kind, at, placement) in &mounts.0 {
             let mount = Mount::new(kind.clone(), *placement, mounts.1.clone(), *at, stands.yaw.to_radians());
-            sf_mount_bevy::spawn(world, entry, mount, Coat(stands.coat, stands.saddle));
+            ol_mount_bevy::spawn(world, entry, mount, Coat(stands.coat, stands.saddle));
             let what = FocusBody { placement: *placement, record: format!("mount/{}", kind.name), fallback: kind.name.clone() };
             world.get_resource_or_init::<FocusBodies>().insert_loose(&mounts.1, what);
         }

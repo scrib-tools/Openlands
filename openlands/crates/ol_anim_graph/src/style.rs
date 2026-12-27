@@ -11,8 +11,8 @@ use std::fmt;
 use std::sync::Arc;
 
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
-pub use sf_anim::rig::Side;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
+pub use ol_anim::rig::Side;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
 
 // ---------------------------------------------------------------- tunables
 
@@ -632,7 +632,7 @@ impl StyleTable {
         canon.digest = 0;
         // A table of strings, floats and enums always serialises.
         let bytes = postcard::to_stdvec(&canon).unwrap_or_default();
-        let d = sf_bake::Digest::of(&bytes);
+        let d = ol_bake::Digest::of(&bytes);
         let mut first = [0u8; 8];
         first.copy_from_slice(&d.0[..8]);
         u64::from_le_bytes(first)

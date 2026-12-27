@@ -1,4 +1,4 @@
-//! Exterior terrain: `LAND` records as an `sf_terrain::TerrainSource`, and
+//! Exterior terrain: `LAND` records as an `ol_terrain::TerrainSource`, and
 //! `LTEX` records as terrain layers.
 //!
 //! Spec: `docs/specs/world-adapter.md` ("Terrain"). The format facts come
@@ -30,13 +30,13 @@ use std::ops::Deref;
 
 use glam::{DVec3, UVec2};
 use mw_records::{LandTextureSlot, keys};
-use sf_coords::WorldPos;
-use sf_records::{RecordDb, RecordId};
-use sf_terrain::{
+use ol_coords::WorldPos;
+use ol_records::{RecordDb, RecordId};
+use ol_terrain::{
     Diagonal, SourceLayers, SourceTile, SourceTileId, SourceTileInfo, SourceTint, TerrainSource, Triangulation,
 };
-use sf_vfs::{Vfs, VfsPath};
-use sf_world::{Fingerprint, RecordRef, WorldspaceId};
+use ol_vfs::{Vfs, VfsPath};
+use ol_world::{Fingerprint, RecordRef, WorldspaceId};
 use tes3::esp::{Landscape, LandscapeFlags, LandscapeTexture};
 
 use crate::convert::{CELL_UNITS, UNIT_METERS_F64, grid_corner};
@@ -172,8 +172,8 @@ pub fn layer_for(db: &RecordDb, file: &str, vtex: u16) -> Option<RecordId> {
 
 /// A terrain layer as `terrain.md` defines `TerrainLayer`.
 ///
-/// Scaffold (`TerrainLayerDef`): `sf_terrain::bake::TerrainLayer` (record
-/// kind `terrain.layer`) is still being written behind `sf_terrain`'s `bake`
+/// Scaffold (`TerrainLayerDef`): `ol_terrain::bake::TerrainLayer` (record
+/// kind `terrain.layer`) is still being written behind `ol_terrain`'s `bake`
 /// feature, so the adapter keeps its own copy; the bake host converts field
 /// by field (paths as strings, `surface.id` as the surface record id).
 /// Removal path: once that type settles, `terrain_layers` returns it.
@@ -300,7 +300,7 @@ pub fn source_tile(db: &RecordDb, land: &Landscape, unresolved: &mut usize) -> S
     let data = LandData::decode(land);
     let file = db
         .entry::<Landscape>(&keys::landscape(land))
-        .and_then(sf_records::Entry::defined_by)
+        .and_then(ol_records::Entry::defined_by)
         .map(|s| db.source(s).name.clone())
         .unwrap_or_default();
     source_tile_from(&data, &mut |vtex| {

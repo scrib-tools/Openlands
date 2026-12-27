@@ -3,8 +3,8 @@
 use std::collections::HashSet;
 use std::ops::Range;
 
-use sf_rpg::{JournalEntry, RecordId, WorldRpg};
-use sf_ui::{ListFilter, ListModel, SortSpec, UiValue};
+use ol_rpg::{JournalEntry, RecordId, WorldRpg};
+use ol_ui::{ListFilter, ListModel, SortSpec, UiValue};
 
 use crate::book::{Block, BlockKey, BlockStyle, Page, Paginator};
 use crate::labels::{self, JournalLabels};
@@ -565,7 +565,7 @@ impl JournalScreen {
 }
 
 /// Upserts `rows` into `model` and removes the keys of `old` that are gone; returns the new keys.
-fn sync<T: sf_ui::ViewModel + PartialEq>(
+fn sync<T: ol_ui::ViewModel + PartialEq>(
     model: &mut ListModel<RecordId, T>,
     old: &[RecordId],
     rows: impl Iterator<Item = (RecordId, T)>,

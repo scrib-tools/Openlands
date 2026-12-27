@@ -12,8 +12,8 @@ use std::cell::RefCell;
 use std::f32::consts::FRAC_PI_2;
 
 use glam::{IVec3, Quat, Vec2, Vec3};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_world::{DoorLink, LinkEnd, LinkId, Location, WorldspaceId};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_world::{DoorLink, LinkEnd, LinkId, Location, WorldspaceId};
 
 use crate::{DoorState, LinkFlags, LinkSide, Los, LosProvider, PathRules, WorldGraph, map, map_direction};
 

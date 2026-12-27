@@ -5,11 +5,11 @@ use std::time::Duration;
 use bevy_app::{App, TaskPoolPlugin};
 use bevy_diagnostic::{DiagnosticsPlugin, FrameCountPlugin};
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
-use sf_diag::Counters;
+use ol_diag::Counters;
 
 use crate::encode::{EncodeFrame, QueueTraffic, encoder_name};
 use crate::stages::{MAIN_STAGES, completion_deltas};
-use crate::{DiagCounters, DiagSettings, FramePhasePlugin, SfDiagPlugin};
+use crate::{DiagCounters, DiagSettings, FramePhasePlugin, OlDiagPlugin};
 
 fn drain(counters: &Counters) -> Vec<(String, Option<f64>)> {
     let mut seen = Vec::new();
@@ -26,12 +26,12 @@ fn frame_phases_report_main_stage_walls() {
     let mut app = App::new();
     app.add_plugins((TaskPoolPlugin::default(), FrameCountPlugin, TimePlugin, DiagnosticsPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_micros(15_625)))
-        .add_plugins((SfDiagPlugin::new(DiagSettings::default()), FramePhasePlugin));
+        .add_plugins((OlDiagPlugin::new(DiagSettings::default()), FramePhasePlugin));
     for _ in 0..4 {
         app.update();
     }
     let seen = drain(&app.world().resource::<DiagCounters>().0);
-    for name in MAIN_STAGES.iter().chain(&[sf_diag::pacing::MAIN_BUSY]) {
+    for name in MAIN_STAGES.iter().chain(&[ol_diag::pacing::MAIN_BUSY]) {
         let v = value(&seen, name).unwrap_or_else(|| panic!("{name} missing: {seen:?}"));
         assert!(v.is_finite() && v >= 0.0, "{name} = {v}");
     }

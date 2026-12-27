@@ -52,7 +52,7 @@ fn fragment(in: Card) -> PrepassFragmentOutput {
 @if(TREE_WIND)
     last += in.moved;
     // But for the wind static: last frame's position is this one, moved into last frame's render space on a floating-origin shift frame
-    // (`origin_rebase`, vendored bevy_render), as `sf_lod_bevy`'s impostor_prepass.wesl.
+    // (`origin_rebase`, vendored bevy_render), as `ol_lod_bevy`'s impostor_prepass.wesl.
     let previous = previous_view_uniforms.unjittered_clip_from_world * vec4<f32>(last + view.origin_rebase, 1.0);
     out.motion_vector = (clip.xy / clip.w - previous.xy / previous.w) * vec2<f32>(0.5, -0.5);
 }

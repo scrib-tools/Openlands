@@ -1,4 +1,4 @@
-//! Character creation as one page after another (`superfargoth/docs/specs/character-creation.md`), each a full screen whose title is
+//! Character creation as one page after another (`openlands/docs/specs/character-creation.md`), each a full screen whose title is
 //! what it asks; "window" is the name of a page here and in the flow's file. It is also what a way to a pick shows when it is opened
 //! from the other screen (`chargen_screen.rs`). It knows no order, no rules and no words: the app fills [`ChargenWindowsModel`] with the window that is open and
 //! answers each [`ChargenWindowsEvent`] with the next model (or closes the screen).
@@ -30,7 +30,7 @@ use bevy_picking::events::PointerPress;
 use bevy_text::{EditableText, TextLayout};
 use bevy_ui::prelude::*;
 use bevy_ui_widgets::{Activate, ScrollArea};
-use sf_ui_bevy::{ScreenStackRes, UiAction, UiActionEvent, UiHandlesBack, UiNavEvent, UiOwnsFocus, UiScreenRoot};
+use ol_ui_bevy::{ScreenStackRes, UiAction, UiActionEvent, UiHandlesBack, UiNavEvent, UiOwnsFocus, UiScreenRoot};
 
 use crate::chargen_figure::{ChargenTurnPace, ChargenFigureParts, StepperParts, spawn_figure, spawn_stepper};
 use crate::chargen_screen::{ChargenScreenParts, entry_row, set_classes};
@@ -86,7 +86,7 @@ pub struct ChargenFigure {
     pub title: String,
     /// The app has a picture to show ([`ChargenWindowsParts::picture`]); without one only the title and the steppers are there.
     pub shown: bool,
-    /// Where the slider stands when the window opens ([`sf_ui::turn`]); from then on [`ChargenWindowsScreen::turned`].
+    /// Where the slider stands when the window opens ([`ol_ui::turn`]); from then on [`ChargenWindowsScreen::turned`].
     pub turned: u16,
 }
 
@@ -219,7 +219,7 @@ impl ChargenWindowsScreen {
         self.focus
     }
 
-    /// Where the slider that turns the picture stands ([`sf_ui::turn::angle`]); `None`: the window has no picture.
+    /// Where the slider that turns the picture stands ([`ol_ui::turn::angle`]); `None`: the window has no picture.
     #[must_use]
     pub fn turned(&self) -> Option<f32> {
         self.model.figure.as_ref().filter(|f| f.shown).map(|_| self.turned)
@@ -227,7 +227,7 @@ impl ChargenWindowsScreen {
 
     /// Turns the picture to this place of the slider, or as near as it goes.
     pub fn turn(&mut self, to: f32) {
-        self.turned = to.clamp(0.0, sf_ui::turn::LAST);
+        self.turned = to.clamp(0.0, ol_ui::turn::LAST);
     }
 
     pub(crate) fn turn_with_focus(&mut self, to: f32) {

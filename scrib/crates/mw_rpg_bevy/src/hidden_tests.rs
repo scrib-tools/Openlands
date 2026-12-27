@@ -14,21 +14,21 @@ use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use mw_interaction::LightFacts;
 use mw_interaction_bevy::{DoorHook, LightAnchor, LightFactsTable, LightHook, TravelDoors};
 use mw_scripts_bevy::{ActivePlacements, LiveStatics, hook_placements};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction_bevy::sf_interaction::{DOOR_STATE_OWNER, DoorState};
-use sf_interaction_bevy::{DoorPivot, DoorRest, IndexChange, LightRest};
-use sf_physics_bevy::sf_physics::HolderLimits;
-use sf_physics_bevy::sf_physics::cook::{BodyShape, FitSettings, fit_render};
-use sf_physics_bevy::{
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction_bevy::ol_interaction::{DOOR_STATE_OWNER, DoorState};
+use ol_interaction_bevy::{DoorPivot, DoorRest, IndexChange, LightRest};
+use ol_physics_bevy::ol_physics::HolderLimits;
+use ol_physics_bevy::ol_physics::cook::{BodyShape, FitSettings, fit_render};
+use ol_physics_bevy::{
     CarryInput, Holder, ItemBody, ItemContent, ItemMotion, Physics, PhysicsBodySource, PhysicsPlugin, PhysicsShapeSource, PhysicsStreaming,
     STATE_OWNER, TickView, hook_items, hook_physics,
 };
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{ActorKey, Attrs};
-use sf_script_bevy::ScriptPlacements;
-use sf_world::{DoorLink, IndexParams, LinkEnd, Location, MemoryIndex, Partition, Placement, PlacementFlags, RecordRef, WorldspaceId};
-use sf_world_bevy::big_space::prelude::FloatingOrigin;
-use sf_world_bevy::{
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{ActorKey, Attrs};
+use ol_script_bevy::ScriptPlacements;
+use ol_world::{DoorLink, IndexParams, LinkEnd, Location, MemoryIndex, Partition, Placement, PlacementFlags, RecordRef, WorldspaceId};
+use ol_world_bevy::big_space::prelude::FloatingOrigin;
+use ol_world_bevy::{
     ActiveWorldspace, DoorLinks, StreamCell, Streaming, StreamingAnchor, StreamingConfig, WorldIndexSource, WorldOverlay, WorldStreamingPlugin,
     WorldspaceRegistry, to_grid,
 };
@@ -114,7 +114,7 @@ fn thing(id: PlacementId, class: PlacementClass, record: &str, x: f64, model: bo
     Placement {
         id,
         base: RecordRef::new("STAT", record),
-        model: model.then(|| sf_vfs::VfsPath::new("cube.nif").unwrap()),
+        model: model.then(|| ol_vfs::VfsPath::new("cube.nif").unwrap()),
         transform: WorldTransform { pos: at(x), rotation: Quat::from_rotation_y(0.7), scale: Vec3::splat(2.0) },
         class,
         flags: PlacementFlags::empty(),
@@ -136,10 +136,10 @@ fn place_with(solid: bool) -> App {
         thing(FAR_CUP, PlacementClass::Dynamic, "h_cup", next_cell_x() + 1.0, false),
     ];
     let params = IndexParams { far_min_radius: f32::MAX, ..IndexParams::default() };
-    let (pages, _) = sf_world::build_pages(&params, things, &|_| None);
-    let directory = sf_world::build_directory(ws(), &params, &pages);
+    let (pages, _) = ol_world::build_pages(&params, things, &|_| None);
+    let directory = ol_world::build_directory(ws(), &params, &pages);
     let mut index = MemoryIndex::new();
-    index.insert(&sf_world::WorldIndex { directory, pages, stats: sf_world::IndexStats::default() });
+    index.insert(&ol_world::WorldIndex { directory, pages, stats: ol_world::IndexStats::default() });
     let end = |door| LinkEnd { worldspace: ws(), frame: WorldTransform::IDENTITY, arrival: WorldTransform::IDENTITY, door, extent: Vec2::ZERO };
     let candle = LightFacts { radius_m: 2.0, fire: true, carryable: false, negative: false, off_by_default: false };
     let shape = cube();
@@ -210,7 +210,7 @@ fn drawn(app: &mut App, id: PlacementId) -> Vec<Entity> {
 
 /// Scripts and the player reach it: its cell's activation ran, and no deactivation since.
 fn in_reach(app: &App, id: PlacementId) -> bool {
-    app.world().resource::<ScriptPlacements>().loaded.contains_key(&sf_script_bevy::sf_script::Handle(id.0))
+    app.world().resource::<ScriptPlacements>().loaded.contains_key(&ol_script_bevy::ol_script::Handle(id.0))
 }
 
 /// What everything but `id` is drawn with.
@@ -230,7 +230,7 @@ fn pose(app: &mut App, id: PlacementId) -> Affine3A {
     pose
 }
 
-fn overlay<T>(app: &App, with: impl FnOnce(&mut sf_world::PlacementOverlay) -> T) -> T {
+fn overlay<T>(app: &App, with: impl FnOnce(&mut ol_world::PlacementOverlay) -> T) -> T {
     with(&mut app.world().resource::<WorldOverlay>().0.write().unwrap_or_else(PoisonError::into_inner))
 }
 
@@ -356,7 +356,7 @@ fn a_lamp_carried_into_another_cell_goes_and_comes_there() {
     assert_eq!((others(&mut app, LAMP), drawn(&mut app, FAR_CUP)), (beside, far));
 }
 
-fn body(app: &App, id: PlacementId) -> Option<sf_physics_bevy::sf_physics::BodyId> {
+fn body(app: &App, id: PlacementId) -> Option<ol_physics_bevy::ol_physics::BodyId> {
     app.world().resource::<PhysicsStreaming>().body(&ws(), id)
 }
 

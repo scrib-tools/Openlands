@@ -6,7 +6,7 @@
 //! Writes `<folder>/<theme>/<screen>/<state>.png` and `<folder>/<theme>/<screen>/findings.tsv`: what a program can say of them (a text cut, a text over
 //! another, a list that stands still with half a line at its edge, a part that changes its place or size under the mouse). Whether a screen is beautiful it does not say.
 //!
-//! The screens and their made-up content are `sf_ui_screens::demo::sizes`; a screen added there is in the pictures too. The original's art is not
+//! The screens and their made-up content are `ol_ui_screens::demo::sizes`; a screen added there is in the pictures too. The original's art is not
 //! here: frames, book pages and item icons are drawn stand-ins.
 
 use std::collections::BTreeMap;
@@ -40,15 +40,15 @@ use bevy_enhanced_input::prelude::EnhancedInputPlugin;
 use mw_bake::textures::Rgba8;
 use mw_bake::ui_frames::{PIECE_SUFFIXES, encode_png};
 use mw_boot_bevy::{ui_frames, ui_theme};
-use sf_records::RecordDb;
-use sf_tunables_bevy::{SetBy, Tunables, TunablesPlugin, Value};
-use sf_ui_bevy::{RichImages, SfUiPlugin, UiRegistryRes, UiScreenRoot, UiSettings, UiTextPlugin};
-use sf_ui_screens::demo::DemoWorld;
-use sf_ui_screens::demo::clip::{ClipKind, clip_faults, drawn_lines, places, shown_texts};
-use sf_ui_screens::demo::sizes::amounts::AMOUNTS;
-use sf_ui_screens::demo::sizes::{self, MENUS, SMALL, SizeCase, VIEWS, WINDOWS};
-use sf_ui_screens::{JournalUiPlugin, LegendShown, QuestLinePlugin, SfScreensPlugin};
-use sf_vfs::{DirSource, MemSource, Vfs};
+use ol_records::RecordDb;
+use ol_tunables_bevy::{SetBy, Tunables, TunablesPlugin, Value};
+use ol_ui_bevy::{RichImages, OlUiPlugin, UiRegistryRes, UiScreenRoot, UiSettings, UiTextPlugin};
+use ol_ui_screens::demo::DemoWorld;
+use ol_ui_screens::demo::clip::{ClipKind, clip_faults, drawn_lines, places, shown_texts};
+use ol_ui_screens::demo::sizes::amounts::AMOUNTS;
+use ol_ui_screens::demo::sizes::{self, MENUS, SMALL, SizeCase, VIEWS, WINDOWS};
+use ol_ui_screens::{JournalUiPlugin, LegendShown, QuestLinePlugin, OlScreensPlugin};
+use ol_vfs::{DirSource, MemSource, Vfs};
 
 const FULL_HD: UVec2 = UVec2::new(1920, 1080);
 
@@ -131,10 +131,10 @@ static FILES: LazyLock<Arc<Vfs>> = LazyLock::new(|| {
     art.insert("textures/tx_menubook.png", drawn(512, 256, paper)).expect("a plain path");
     art.insert("textures/scroll.png", drawn(512, 256, |_, _| [214, 196, 156, 255])).expect("a plain path");
     art.insert("textures/menu_icon_equip.png", drawn(44, 44, |x, y| if x.min(y) < 3 || x.max(y) > 40 { [190, 160, 96, 255] } else { [0; 4] })).expect("a plain path");
-    let folder = |name: &str, base: &sf_base::BaseFolder| DirSource::scan(name, base.dir().expect("a base folder")).expect("the base folder is read");
-    let files = ui_frames::mount(Vfs::builder().mount(folder("framework", &sf_base::FRAMEWORK)).mount(ui_theme::source(None)).mount(folder("game", &mw_base::GAME)).mount(art).build(), &ui_frames::sets(&RECORDS));
+    let folder = |name: &str, base: &ol_base::BaseFolder| DirSource::scan(name, base.dir().expect("a base folder")).expect("the base folder is read");
+    let files = ui_frames::mount(Vfs::builder().mount(folder("framework", &ol_base::FRAMEWORK)).mount(ui_theme::source(None)).mount(folder("game", &mw_base::GAME)).mount(art).build(), &ui_frames::sets(&RECORDS));
     // This build of Bevy reads no .dds.
-    let sheet = files.read(&sf_vfs::VfsPath::new(ui_theme::STYLESHEET).expect("a plain path")).expect("the sheet");
+    let sheet = files.read(&ol_vfs::VfsPath::new(ui_theme::STYLESHEET).expect("a plain path")).expect("the sheet");
     let sheet = String::from_utf8_lossy(&sheet).replace(".dds\"", ".png\"");
     Arc::new(files.with_top_layer(Arc::new(MemSource::new("sheet").with(ui_theme::STYLESHEET, sheet))))
 });
@@ -191,7 +191,7 @@ impl Stage {
         }
         app.add_plugins(plugins)
             .add_plugins(ScheduleRunnerPlugin::default())
-            .add_plugins((EnhancedInputPlugin, TunablesPlugin, SfUiPlugin, UiTextPlugin, SfScreensPlugin))
+            .add_plugins((EnhancedInputPlugin, TunablesPlugin, OlUiPlugin, UiTextPlugin, OlScreensPlugin))
             .add_plugins((JournalUiPlugin::<DemoWorld>::default(), QuestLinePlugin))
             .insert_resource(UiRegistryRes(sizes::registry()))
             .insert_resource(LegendShown(true))

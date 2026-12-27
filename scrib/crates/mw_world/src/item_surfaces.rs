@@ -2,7 +2,7 @@
 //! items (`weapon.longblade`, `potion`) or one item names its surface, and any mod adds, patches or deletes one.
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError};
+use ol_records::{RecordDb, RecordError};
 
 /// Record kind of an [`ItemSurface`]; the record id is an item's id, or a class of items.
 // content: code (the id of a record format, not of a record)

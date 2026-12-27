@@ -70,7 +70,7 @@ Rules of the model:
 5. **An effect happens at a mark,** through one path that takes its cause. Out of view it happens at the same time,
    logically, and the body is placed mid-activity when it comes into view.
 6. **One condition language.** Every `when` (offers, alternatives, responses, schedule rules) is a list of criteria
-   over facts, the form dialogue rules already use (`sf_rpg::rules`: `"<key> <op> <value>"`, with namespaces for self,
+   over facts, the form dialogue rules already use (`ol_rpg::rules`: `"<key> <op> <value>"`, with namespaces for self,
    other, place, prop, world, event). No new fixed `when` struct; the gestures' one is moved over.
    Criteria combine with all, any and not.
 7. **Stand-ins.** A move without a clip plays a generic stand-in: the base's loop, a reach to the grip or the mark by
@@ -90,7 +90,7 @@ Each row: mechanism in the framework, a made-up-name test for every new word of 
 ### Stage 1: the spine (a town that works, on stand-ins)
 | Row | What | Agent |
 |---|---|---|
-| LF-1 | **Done 2026-12-08 (ab87e318, 470e6121; `sf_interaction/src/life/`, `sf_rpg::rules::Condition`; a base is a `clip_family` with `base`, a move a `use` with new optional fields, no new record kind).** Activity model 2 in the core: base + riders (`Wanted` / `Report`), goal, weighted moves, prop state, own props, criteria as the condition language. Old records migrated. (was L2, ACT2b) | engineer |
+| LF-1 | **Done 2026-12-08 (ab87e318, 470e6121; `ol_interaction/src/life/`, `ol_rpg::rules::Condition`; a base is a `clip_family` with `base`, a move a `use` with new optional fields, no new record kind).** Activity model 2 in the core: base + riders (`Wanted` / `Report`), goal, weighted moves, prop state, own props, criteria as the condition language. Old records migrated. (was L2, ACT2b) | engineer |
 | LF-2 | **Stopped 2026-12-09 (A e8e93ab0, B d20f5214, C1 fae5db2a, C2a f9c737ae, settle of a base 5c497321, standing base dd500de5, clipless base a04fbdea done; left: own props drawn and stowed, host facts, moving bases).** The walker host on that contract: sitting, lying, leaning, standing at a counter are **base** records (no family names in Rust); hand uses are riders; stand-ins (rule 7). (ACT3 follow-up, ACT5) | engineer |
 | LF-3 | **Built, `level-village` (01de2d96) awaits the owner's look; left: the wanted list.** The chain closed: schedule occasion kind and `Do`; place records with offers; `can_perform` and the offer table; the wanted list (rule 8). `level-village`. (was L3) | engineer |
 | LF-4 | **Parked (owner 2026-12-09: the towns lack the props the catalogue assumes; check the game data first).** Breadth as data, against stand-ins: about 40 activities and their moves across the families of section 1, schedules by class, place offers for the Morrowind towns. | builder |
@@ -107,7 +107,7 @@ Each row: mechanism in the framework, a made-up-name test for every new word of 
 |---|---|---|
 | LF-7 | Borrow at safe marks, polite unwind, fast exit with an animated put-down; resume from world state. Covers the three interruption failures as a class. | engineer |
 | LF-8 | Response records: a concern level maps to a performance per kind of person. The notice rungs in Rust (glance, bark, investigate) become records. Reactions to the player from section 1. | engineer |
-| LF-8b | The rungs that were never built (today they stand in as Investigate, `sf_ai/src/notice.rs`): confront; report = a witness walks to a guard on crime's `ReportState`, and a stopped one files nothing (AI22); tidy = put a moved thing back (AI24), on `Relocate` (IN9c). | engineer |
+| LF-8b | The rungs that were never built (today they stand in as Investigate, `ol_ai/src/notice.rs`): confront; report = a witness walks to a guard on crime's `ReportState`, and a stopped one files nothing (AI22); tidy = put a moved thing back (AI24), on `Relocate` (IN9c). | engineer |
 **Seen:** draw a weapon in a busy room; walk through a workshop; take a tool and give it back.
 
 ### Stage 4: together

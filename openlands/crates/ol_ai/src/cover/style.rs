@@ -5,11 +5,11 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError};
+use ol_records::{RecordDb, RecordError};
 
-/// `sf_records` kind of the styles.
+/// `ol_records` kind of the styles.
 pub const COVER_KIND: &str = "sf.ai.cover";
-/// `sf_records` kind of the host key -> style rows.
+/// `ol_records` kind of the host key -> style rows.
 pub const COVER_OF_KIND: &str = "sf.ai.cover_of";
 
 /// An `sf.ai.cover` record.

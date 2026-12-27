@@ -13,15 +13,15 @@
 
 use bevy_app::First;
 use glam::Vec3;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_ids::PlayerKey;
-use sf_interaction::{BreakAction, DAMAGE_IMPACT, DestructibleDef, Stage, UserKey, impact_damage};
-use sf_physics_bevy::sf_physics::{BodyDesc, BodyId, BodyKind, Carrier, GrabResult, HolderLimits, Layer, PhysicsEvent, PhysicsWorld, ShapeRef};
-use sf_physics_bevy::{CarryFeedback, CarryOutcome, Physics, PhysicsBody, PhysicsEvents, PhysicsStreaming, PhysicsSystems};
-use sf_script_bevy::PLAYER;
-use sf_records::RecordId;
-use sf_tunables_bevy::TunablesPlugin;
-use sf_world::WorldspaceId;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_ids::PlayerKey;
+use ol_interaction::{BreakAction, DAMAGE_IMPACT, DestructibleDef, Stage, UserKey, impact_damage};
+use ol_physics_bevy::ol_physics::{BodyDesc, BodyId, BodyKind, Carrier, GrabResult, HolderLimits, Layer, PhysicsEvent, PhysicsWorld, ShapeRef};
+use ol_physics_bevy::{CarryFeedback, CarryOutcome, Physics, PhysicsBody, PhysicsEvents, PhysicsStreaming, PhysicsSystems};
+use ol_script_bevy::PLAYER;
+use ol_records::RecordId;
+use ol_tunables_bevy::TunablesPlugin;
+use ol_world::WorldspaceId;
 use smallvec::{SmallVec, smallvec};
 
 use super::*;
@@ -80,7 +80,7 @@ fn register(app: &mut App, placement: PlacementId, health: f32) {
 }
 
 /// As [`register`], of `material`.
-pub(crate) fn register_of(app: &mut App, placement: PlacementId, health: f32, material: Option<sf_interaction::TagId>) {
+pub(crate) fn register_of(app: &mut App, placement: PlacementId, health: f32, material: Option<ol_interaction::TagId>) {
     let stage =
         Stage { at: 0.0, model: None, debris: smallvec![], chunks: None, effect: None, on_break: BreakAction::None };
     let def = Arc::new(InteractableDef {

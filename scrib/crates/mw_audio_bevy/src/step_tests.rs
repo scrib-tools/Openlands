@@ -8,17 +8,17 @@ use bevy_ecs::message::Messages;
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
 use bevy_transform::components::GlobalTransform;
-use sf_action_bevy::{ActionBody, ActionCharacter};
-use sf_anim::EventEdge;
-use sf_anim_bevy::AnimEvent;
-use sf_audio::StepRows;
-use sf_audio_bevy::{PlaySound, PlaySoundScaled, SoundAt};
-use sf_character_bevy::ViewArms;
-use sf_controller::GroundHit;
-use sf_controller_bevy::{Locomotion, Mover, MoverMode, MoverParams, SurfaceId, Surfaces};
-use sf_coords::WorldPos;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_swim_bevy::swim::InWater;
+use ol_action_bevy::{ActionBody, ActionCharacter};
+use ol_anim::EventEdge;
+use ol_anim_bevy::AnimEvent;
+use ol_audio::StepRows;
+use ol_audio_bevy::{PlaySound, PlaySoundScaled, SoundAt};
+use ol_character_bevy::ViewArms;
+use ol_controller::GroundHit;
+use ol_controller_bevy::{Locomotion, Mover, MoverMode, MoverParams, SurfaceId, Surfaces};
+use ol_coords::WorldPos;
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_swim_bevy::swim::InWater;
 
 use crate::steps::{Footsteps, StepAudio, add_footsteps, anim_footsteps, landings};
 use crate::SpatialListener;
@@ -27,7 +27,7 @@ const ROOT: Vec3 = Vec3::new(1.0, 0.0, 0.0);
 
 fn app() -> App {
     let mut db = RecordDb::new();
-    sf_audio::register_kinds(&mut db).unwrap();
+    ol_audio::register_kinds(&mut db).unwrap();
     let source = db.add_source("base", &[]);
     let done = apply_record_file(&mut db, source, &mw_base::GAME.text("records/step_sounds.ron"), RecordFormat::Ron).unwrap();
     assert!(done.errors.is_empty(), "{:?}", done.errors);
@@ -137,11 +137,11 @@ fn sneaking_is_silent() {
     let mut app = app();
     app.world_mut().resource_mut::<StepAudio>().on = true;
     let mut sneaker = ActionCharacter::new(
-        sf_action::CharacterId(1),
-        sf_action::ActionState::new(sf_action::RuleKey::of("loco")),
-        sf_action::CharacterParams::default(),
+        ol_action::CharacterId(1),
+        ol_action::ActionState::new(ol_action::RuleKey::of("loco")),
+        ol_action::CharacterParams::default(),
     );
-    sneaker.state.mode.mode = sf_action::Mode::Sneak;
+    sneaker.state.mode.mode = ol_action::Mode::Sneak;
     let e = app.world_mut().spawn((standing(true), sneaker, GlobalTransform::from_translation(ROOT))).id();
     app.update();
     event(&mut app, e, "left");
@@ -156,7 +156,7 @@ fn sneaking_is_silent() {
 fn a_file_can_name_a_sound_the_game_never_used() {
     let mut db = RecordDb::new();
     mw_records::register_kinds(&mut db).unwrap();
-    sf_audio::register_kinds(&mut db).unwrap();
+    ol_audio::register_kinds(&mut db).unwrap();
     let source = db.add_source("zorp", &[]);
     let text = r#"[
         define(kind: "SOUN", id: "zorp_gurgle", value: (flags: "", id: "zorp_gurgle", sound_path: "Fx\\zorp\\gurgle.wav", data: (volume: 51, range: (0, 0)))),
@@ -168,10 +168,10 @@ fn a_file_can_name_a_sound_the_game_never_used() {
         assert!(done.errors.is_empty(), "{:?}", done.errors);
     }
     let mut sounds = mw_audio::build(&db, |raw| Some(raw.to_owned()));
-    let gurgle = sounds.bank.get(&sf_records::RecordId::new("zorp_gurgle")).unwrap();
+    let gurgle = sounds.bank.get(&ol_records::RecordId::new("zorp_gurgle")).unwrap();
     assert_eq!((gurgle.path.as_str(), gurgle.volume), ("Sound/Fx/zorp/gurgle.wav", 0.2));
     assert!(sounds.cues.load(&db, &sounds.bank).is_empty());
-    assert!(sounds.cues.groups[&sf_records::RecordId::new("zorp_talks")].attenuation.is_some(), "it carries like the game's sounds");
+    assert!(sounds.cues.groups[&ol_records::RecordId::new("zorp_talks")].attenuation.is_some(), "it carries like the game's sounds");
     assert_eq!(sounds.bank.0.len(), 1 + shipped.matches("kind: \"SOUN\"").count());
 }
 

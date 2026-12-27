@@ -15,9 +15,9 @@
 //! [`events`]); the framework treats them as opaque strings. Group and key
 //! matching ignores case, as the original engine does.
 
-use sf_anim::{Event, Looping};
+use ol_anim::{Event, Looping};
 
-/// Event names this adapter emits (`sf_anim` [`Event::name`]).
+/// Event names this adapter emits (`ol_anim` [`Event::name`]).
 pub mod events {
     /// `SoundGen: Left/Right/SwimLeft/SwimRight`; payload `left`, `right`,
     /// `swim_left`, `swim_right`.

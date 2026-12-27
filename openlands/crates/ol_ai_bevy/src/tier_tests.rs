@@ -7,10 +7,10 @@
 use bevy::time::{Fixed, Time};
 use bevy_app::App;
 use glam::Vec3;
-use sf_ai::{NoiseKindId, SightTimer, Tier, due};
-use sf_controller_bevy::{MoveIntent, Mover};
-use sf_ids::ActorKey;
-use sf_world::{Location, WorldspaceId};
+use ol_ai::{NoiseKindId, SightTimer, Tier, due};
+use ol_controller_bevy::{MoveIntent, Mover};
+use ol_ids::ActorKey;
+use ol_world::{Location, WorldspaceId};
 
 use super::*;
 use crate::exec::AiExecTick;
@@ -188,7 +188,7 @@ fn the_executor_trace_tier_mirrors_ai_tier() {
     let at = wpos(Vec3::ZERO);
     let exec = |app: &mut App, tier: Option<Tier>| {
         let mut e = app.world_mut().spawn((
-            Mover::new(at, 0.0, sf_controller::MoverParams::default(), at),
+            Mover::new(at, 0.0, ol_controller::MoverParams::default(), at),
             MoveIntent::default(),
             AiExecutor::new(WorldspaceId::new("tier_test")),
         ));

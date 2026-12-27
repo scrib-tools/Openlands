@@ -1,6 +1,6 @@
 # all_screens.py: opens every screen of the real game once, by the keys and buttons a player has. For each: does it come, does it go, what
 # stays behind, which words are no words (a message's key, a record's id), and a picture. For breakage only; the look is the owner's.
-#   python bevyrrowind/tools/play/all_screens.py <part>...      menu play rows settings things talk services lock box level death (about a minute each, the start of the game with it)
+#   python scrib/tools/play/all_screens.py <part>...      menu play rows settings things talk services lock box level death (about a minute each, the start of the game with it)
 #   SCRIB_DEV_EXE=<exe>  another build.  SCREENS_OPEN=1  leaves the game open; a part then goes on in the game that is open.
 # Not opened: recharging. `level` takes ten lessons first (half a minute). `death` comes last: it ends the character.
 # Things and places come from the console, so this proves the screens, not the way to them. Exit code 1 when one did not open or close.
@@ -9,7 +9,7 @@ from drive import *
 import m1, m45, places
 
 DATA = OUT / 'all-screens'
-LOG = ROOT / 'bevyrrowind/target/run_dev.err.log'
+LOG = ROOT / 'scrib/target/run_dev.err.log'
 PROFILE = OUT / 'owner-profile.toml'  # the mods to play with, a profile of the game; without it the game's own defaults
 SETTINGS = {'ui.theme.active': 'quiet', 'ui.main_menu.look': 'modern'}
 HUD = re.compile(r'^(Health|Magicka|Fatigue|[NSEW]{1,2} \d{3}|\d+(/\d+)?)$')
@@ -82,7 +82,7 @@ def begin(saves=None):
     mods = PROFILE.read_text('utf8').split('[settings')[0] if PROFILE.exists() else ''
     rows = '\n'.join(f'"{k}" = "{v}"' for k, v in SETTINGS.items())
     if mods:
-        (DATA / 'profiles/default.toml').write_text(f'{mods}[settings.bevyrrowind]\n{rows}\n', 'utf8', newline='\n')
+        (DATA / 'profiles/default.toml').write_text(f'{mods}[settings.scrib]\n{rows}\n', 'utf8', newline='\n')
     t = time.time()
     step('the game starts', start(DATA, '--setup', 'skip') and until(lambda: find('New Game', True), 20, .2), f'{time.time() - t:.0f} s')
 

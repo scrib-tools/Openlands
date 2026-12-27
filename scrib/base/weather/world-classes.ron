@@ -1,5 +1,5 @@
 // Which climate (weather/world-climates.ron) each class of land in a generated world has. The classes come with the world
-// (superfargoth base/framework/worldgen/climate_classes.toml); one more class is one more line.
+// (openlands base/framework/worldgen/climate_classes.toml); one more class is one more line.
 (
   cell_m: 250.0,
   most_squares: 128,

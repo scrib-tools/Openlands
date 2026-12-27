@@ -3,7 +3,7 @@
 /// `Option<VfsPath>` as an optional normalized string.
 pub(crate) mod opt_path {
     use serde::{Deserialize, Deserializer, Serializer};
-    use sf_vfs::VfsPath;
+    use ol_vfs::VfsPath;
 
     // Serde's `with` hands the field by reference.
     #[allow(clippy::ref_option)]

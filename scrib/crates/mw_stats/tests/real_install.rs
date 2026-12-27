@@ -6,8 +6,8 @@ use mw_stats::{
     ATTRIBUTES, Chargen, MwDerived, MwGmst, MwTable, SKILLS, SPECIALIZATIONS, chargen_ops, creature_ops, is_autocalc,
     new_sheet, npc_ops,
 };
-use sf_stats::{ActorKey, Inputs, Rules, Sheet, StatOwner, TestModel};
-use sf_vfs::Vfs;
+use ol_stats::{ActorKey, Inputs, Rules, Sheet, StatOwner, TestModel};
+use ol_vfs::Vfs;
 use tes3::esp::{Class, ClassFlags, Creature, Npc, Race, RaceFlags};
 
 const OWNER: StatOwner = StatOwner::Actor(ActorKey(1));
@@ -108,7 +108,7 @@ fn every_npc_and_creature_initialises() {
     eprintln!("creatures: {creatures:?}");
 
     // Chargen: every playable race (both sexes) x playable class from the `player` record.
-    let player = db.get::<Npc>(&sf_records::RecordId::new("player")).expect("player record");
+    let player = db.get::<Npc>(&ol_records::RecordId::new("player")).expect("player record");
     let player_inputs = Inputs { is_player: true, ..Default::default() };
     let mut chargen = Counts::default();
     let races: Vec<&Race> = db.iter::<Race>().map(|(_, r)| r).filter(|r| r.data.flags.contains(RaceFlags::PLAYABLE)).collect();

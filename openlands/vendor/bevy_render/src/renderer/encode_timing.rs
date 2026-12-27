@@ -1,8 +1,8 @@
-//! superfargoth patch (own, M3 encode timers): an opt-in wall-clock hook around command-encoder `finish()` and
-//! `queue.submit`, for untraced encode costs (`sf_diag_bevy` installs it; superfargoth
+//! openlands patch (own, M3 encode timers): an opt-in wall-clock hook around command-encoder `finish()` and
+//! `queue.submit`, for untraced encode costs (`ol_diag_bevy` installs it; openlands
 //! `vendor/README.md`). Not installed = one atomic load per finish/submit, nothing timed.
 //!
-//! superfargoth patch (own, CW-5b submit counters): queue traffic counters ([`QueueCounts`], counted by the
+//! openlands patch (own, CW-5b submit counters): queue traffic counters ([`QueueCounts`], counted by the
 //! [`RenderQueue`](super::RenderQueue) methods that shadow `wgpu::Queue`'s while a hook is installed) and an
 //! opt-in device poll before the main submit ([`set_poll_before_submit`], timed as [`EncodeEvent::Poll`]).
 
@@ -21,7 +21,7 @@ pub enum EncodeEvent<'a> {
     FinishWall(Duration),
     /// One `queue.submit`.
     Submit(Duration),
-    /// superfargoth patch (own, CW-5b submit counters): one `device.poll(Poll)` just before the main submit
+    /// openlands patch (own, CW-5b submit counters): one `device.poll(Poll)` just before the main submit
     /// (only with [`set_poll_before_submit`]).
     Poll(Duration),
 }
@@ -48,7 +48,7 @@ pub fn start() -> Option<(EncodeTimingHook, Instant)> {
     hook().map(|hook| (hook, Instant::now()))
 }
 
-// superfargoth patch (own, CW-5b submit counters)
+// openlands patch (own, CW-5b submit counters)
 
 /// Queue traffic since the last [`take_queue_counts`]: every call through [`RenderQueue`](super::RenderQueue)
 /// (timed or not), counted only while a hook is installed. Each `write_*` creates one wgpu staging buffer,
@@ -139,8 +139,8 @@ pub fn poll_if_enabled(device: &super::RenderDevice) {
     }
 }
 
-// superfargoth patch (own: bind group walk once): forwards to the vendored wgpu-core
-// (`wgpu_core::command::bind_group_walk`, superfargoth `vendor/README.md`), so callers need no wgpu-core
+// openlands patch (own: bind group walk once): forwards to the vendored wgpu-core
+// (`wgpu_core::command::bind_group_walk`, openlands `vendor/README.md`), so callers need no wgpu-core
 // dependency of their own. On wasm (no wgpu-core in reach) the switch does nothing and the counts are zero.
 
 /// Render-pass bind group walks since the last [`take_bind_group_walk_counts`] (wgpu-core's
@@ -167,7 +167,7 @@ pub fn set_bind_group_walk_once(on: bool) {
     let _ = on;
 }
 
-// superfargoth patch (gfx-rs/wgpu#11416): forwards to the vendored wgpu-hal.
+// openlands patch (gfx-rs/wgpu#11416): forwards to the vendored wgpu-hal.
 /// Process-wide: Vulkan staging buffers live in host memory; default `false` = stock wgpu-hal 30.
 pub fn set_staging_in_host_memory(on: bool) {
     #[cfg(not(target_arch = "wasm32"))]

@@ -1,6 +1,6 @@
 //! Pelvis bob measurement (pose audit S1): the hips' model-space height with the leg ops on minus
 //! off, on flat ground, split by op. Prints numbers; asserts sanity only. Run with
-//! `cargo test -p sf_anim_graph --all-features --lib pelvis -- --ignored --nocapture`.
+//! `cargo test -p ol_anim_graph --all-features --lib pelvis -- --ignored --nocapture`.
 
 use std::f32::consts::PI;
 

@@ -1,5 +1,5 @@
 //! The host side of `sf/crime` (`docs/specs/crime.md` "Saves"). Slice `LW7`; `LW9a` adds the
-//! crime ledgers and open reports. The game wires `sf_save_bevy::sections::crime(crime_save,
+//! crime ledgers and open reports. The game wires `ol_save_bevy::sections::crime(crime_save,
 //! crime_load)`.
 //!
 //! - [`crime_save`]: the objects' overlay ([`ObjectLaws::overlay`]) and, per player key, the
@@ -15,9 +15,9 @@
 use std::collections::BTreeMap;
 
 use bevy_ecs::prelude::*;
-use sf_crime::{CrimeSave, PlayerLaw};
-use sf_ids::{PlayerId, PlayerKey};
-use sf_interaction_bevy::InteractionTick;
+use ol_crime::{CrimeSave, PlayerLaw};
+use ol_ids::{PlayerId, PlayerKey};
+use ol_interaction_bevy::InteractionTick;
 
 use crate::host::{CrimeView, ObjectLaws, StolenLedgers};
 use crate::jail::CrimeSentences;

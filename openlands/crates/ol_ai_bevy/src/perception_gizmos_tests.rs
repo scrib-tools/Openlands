@@ -13,8 +13,8 @@ use bevy_color::Color;
 use bevy_gizmos::config::GizmoConfigStore;
 use bevy_transform::components::GlobalTransform;
 use glam::Vec3;
-use sf_ai::{AwarenessBand, AwarenessConfig, AwarenessMeter, NoiseKindId, PerceptClock, Stimulus};
-use sf_console_bevy::{ConsolePlugin, ConsoleSubmit};
+use ol_ai::{AwarenessBand, AwarenessConfig, AwarenessMeter, NoiseKindId, PerceptClock, Stimulus};
+use ol_console_bevy::{ConsolePlugin, ConsoleSubmit};
 
 use super::*;
 use crate::perception_gizmos::{

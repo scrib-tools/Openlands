@@ -3,14 +3,14 @@ use std::sync::Arc;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use mw_environment_bevy::weather::WeatherSetup;
-use sf_records::{RecordFormat, RecordId, apply_record_file};
-use sf_scenekit_bevy::sf_scenekit::{Kit, KitValue};
-use sf_scenekit_bevy::{ActiveKit, KitActions, KitToast, press};
-use sf_sky_bevy::{GameClock, SkyConfig};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_weather_bevy::sf_weather::{Override, row};
-use sf_weather_bevy::{CurrentWeather, WeatherPlugin, WeatherRecords, WeatherSite, WorldWeather, WorldWeatherMap};
-use sf_world::WorldspaceId;
+use ol_records::{RecordFormat, RecordId, apply_record_file};
+use ol_scenekit_bevy::ol_scenekit::{Kit, KitValue};
+use ol_scenekit_bevy::{ActiveKit, KitActions, KitToast, press};
+use ol_sky_bevy::{GameClock, SkyConfig};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_weather_bevy::ol_weather::{Override, row};
+use ol_weather_bevy::{CurrentWeather, WeatherPlugin, WeatherRecords, WeatherSite, WorldWeather, WorldWeatherMap};
+use ol_world::WorldspaceId;
 
 use super::super::cloud_lab::tests::{db_with, shipped};
 
@@ -39,10 +39,10 @@ fn lab() -> App {
         .init_resource::<SkyConfig>()
         .insert_resource(GameClock::at(0.0, hour, 24 * super::MS_PER_HOUR))
         .add_plugins(WeatherPlugin { book: Arc::clone(&setup.book), state: setup.state.clone() })
-        .add_plugins(sf_weathermap_bevy::WeatherMapPlugin)
+        .add_plugins(ol_weathermap_bevy::WeatherMapPlugin)
         .insert_resource(WeatherSite { climates: map.site_at(at), altitude: 0.0 })
         .insert_resource(map)
-        .init_resource::<sf_atmos_bevy::CloudWeatherMap>()
+        .init_resource::<ol_atmos_bevy::CloudWeatherMap>()
         .init_resource::<KitToast>()
         .insert_resource(ActiveKit { scene: format!("level-{LEVEL}"), kit: Kit::parse(&mw_base::GAME.text("levels/weather-lab.kit.ron")).expect("the kit parses") });
     super::add(&mut app);
@@ -60,7 +60,7 @@ fn every_travelling_weather_comes_over_the_start_camera() {
     let mut app = lab();
     let actions = app.world().resource::<KitActions>().clone();
     let kit = app.world().resource::<ActiveKit>().kit.clone();
-    let tunables = app.world().resource::<sf_tunables_bevy::Tunables>();
+    let tunables = app.world().resource::<ol_tunables_bevy::Tunables>();
     kit.check_bindings(|n| tunables.id(n).is_some(), |a| actions.has(a)).expect("every row binds something that exists");
     kit.check_options(|o| actions.has_options(o)).expect("the choice has its provider");
     let kinds = super::kinds(app.world());
@@ -112,9 +112,9 @@ fn every_travelling_weather_comes_over_the_start_camera() {
 #[test]
 fn an_answer_in_a_talk_brings_weather() {
     use mw_rpg_bevy::dialogue::checks::WorldEffect;
-    use sf_rpg::rules::DialogueEffect;
+    use ol_rpg::rules::DialogueEffect;
     let mut app = lab();
-    app.add_message::<WorldEffect>().add_systems(Update, crate::weather_effects::ask_weather.before(sf_weather_bevy::WeatherSystems::Evaluate));
+    app.add_message::<WorldEffect>().add_systems(Update, crate::weather_effects::ask_weather.before(ol_weather_bevy::WeatherSystems::Evaluate));
     let kinds = super::kinds(app.world());
     let kind = app.world().resource::<WeatherRecords>().0.climate_id(kinds[0].0).clone();
     let standing = |app: &App| {

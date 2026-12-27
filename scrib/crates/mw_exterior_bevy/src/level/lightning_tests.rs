@@ -5,12 +5,12 @@ use std::sync::Arc;
 use bevy::ecs::message::Messages;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
-use sf_atmos_bevy::CloudCamera;
-use sf_scenekit_bevy::sf_scenekit::Kit;
-use sf_scenekit_bevy::{ActiveKit, KitActions, press};
-use sf_weather_bevy::CallLightning;
-use sf_weather_bevy::sf_weather::{StrikeLand, StrikeSeek, strike::pick};
-use sf_world::bake::BakedIndex;
+use ol_atmos_bevy::CloudCamera;
+use ol_scenekit_bevy::ol_scenekit::Kit;
+use ol_scenekit_bevy::{ActiveKit, KitActions, press};
+use ol_weather_bevy::CallLightning;
+use ol_weather_bevy::ol_weather::{StrikeLand, StrikeSeek, strike::pick};
+use ol_world::bake::BakedIndex;
 
 use super::lightning::{KIT, STRIKES, add};
 use crate::strike_land::Land;
@@ -23,7 +23,7 @@ fn calls() -> Vec<CallLightning> {
     let kit = Kit::parse(&mw_base::GAME.text(&format!("levels/{KIT}.kit.ron"))).expect("the kit parses");
     assert!(kit.quick_keys().is_empty());
     let mut app = App::new();
-    app.init_resource::<KitActions>().init_resource::<sf_scenekit_bevy::KitToast>().add_message::<CallLightning>().insert_resource(ActiveKit { scene: KIT.to_owned(), kit });
+    app.init_resource::<KitActions>().init_resource::<ol_scenekit_bevy::KitToast>().add_message::<CallLightning>().insert_resource(ActiveKit { scene: KIT.to_owned(), kit });
     let camera = Transform::from_translation(EYE.as_vec3()).looking_at(AT.as_vec3(), Vec3::Y);
     app.world_mut().spawn((GlobalTransform::from(camera), CloudCamera));
     add(&mut app);

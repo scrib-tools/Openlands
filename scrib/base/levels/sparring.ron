@@ -11,7 +11,7 @@
 // struck from the west, a hard blow throws the one off the ledge onto the floor below and the other into the wall.
 // Ahead to the right a 0.75 m deck with stairs on its near side: `dummy-high` stands on its west edge, struck from the floor;
 // `dummy-low` stands on the floor behind its far edge, struck from the deck (CB-29).
-// Open with `bevyrrowind scene level-sparring`.
+// Open with `scrib scene level-sparring`.
 (
     name: "sparring",
     description: "40 m floor; a sparring dummy 3 m ahead of the start that duels the player, a standing dummy 6 m off, two townspeople 4 m east to strike (one on a 0.4 m ledge, one before a wall), a 0.75 m deck ahead to the right with a standing dummy on it and one below its far edge, and an 8 m deck up a stair flight at the west edge to jump from (fall damage)",

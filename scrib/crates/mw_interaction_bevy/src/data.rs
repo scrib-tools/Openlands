@@ -1,4 +1,4 @@
-//! Interactions as data, game hooks (`IN48c`; adapter spec "Defs from data (IN48)", superfargoth
+//! Interactions as data, game hooks (`IN48c`; adapter spec "Defs from data (IN48)", openlands
 //! `interaction-data.md` "Resolve" and "Reload, saves, net").
 //!
 //! - **Facts** ([`facts`]): a placement's base record id, model path and class tag (its lowercased
@@ -22,11 +22,11 @@ use std::sync::Arc;
 use bevy_app::App;
 use bevy_ecs::prelude::*;
 use bevy_log::{info, warn};
-use sf_interaction::data::{ObjectFacts, Vocabulary, slot_keys};
-use sf_interaction::{InteractableDef, SlotKind, TagId};
-use sf_interaction_bevy::{InteractionData, ObjectUseData, Resolved, rebuild_interaction_data, rebuild_object_use_data};
-use sf_records::RecordDb;
-use sf_world::Placement;
+use ol_interaction::data::{ObjectFacts, Vocabulary, slot_keys};
+use ol_interaction::{InteractableDef, SlotKind, TagId};
+use ol_interaction_bevy::{InteractionData, ObjectUseData, Resolved, rebuild_interaction_data, rebuild_object_use_data};
+use ol_records::RecordDb;
+use ol_world::Placement;
 use smallvec::SmallVec;
 
 /// The pack's base vocabulary the data layers validate against (its code verbs, tags and
@@ -161,8 +161,8 @@ pub(crate) fn vocabulary(world: &World) -> Vocabulary {
 /// same vocabulary, and logs its own skipped rows when it changed (`ObjectUseChanged`).
 pub fn rebuild(world: &mut World, db: &RecordDb) -> bool {
     let mut base = world.get_resource::<PackVocabulary>().map(|v| v.0.clone()).unwrap_or_default();
-    // What an object carries in the world that reacts is a tag of it (`sf_burning_things_bevy`): to ask for, not to set.
-    for (_, state) in db.iter::<sf_effects::StateData>() {
+    // What an object carries in the world that reacts is a tag of it (`ol_burning_things_bevy`): to ask for, not to set.
+    for (_, state) in db.iter::<ol_effects::StateData>() {
         base.owned.insert(TagId::of(state.tag.as_str()));
         base.tags.insert(state.tag.as_str().to_owned());
     }
@@ -192,7 +192,7 @@ pub fn rebuild(world: &mut World, db: &RecordDb) -> bool {
     changed
 }
 
-fn log_issues(issues: &[sf_interaction::data::DataIssue]) {
+fn log_issues(issues: &[ol_interaction::data::DataIssue]) {
     for issue in issues {
         let source = issue.source.as_deref().unwrap_or("?");
         warn!("interact: {source}: {} {} `{}`: {} (entry skipped)", issue.record_kind, issue.record, issue.field, issue.message);

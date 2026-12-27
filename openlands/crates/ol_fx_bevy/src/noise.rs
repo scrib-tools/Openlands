@@ -1,4 +1,4 @@
-//! What flames with depth are made of ([`sf_fx::Volume`]): one small picture with depth, smooth noise that goes on over its sides.
+//! What flames with depth are made of ([`ol_fx::Volume`]): one small picture with depth, smooth noise that goes on over its sides.
 
 use bevy_asset::{Assets, RenderAssetUsages};
 use bevy_ecs::prelude::*;

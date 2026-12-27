@@ -12,10 +12,10 @@ doctest = false
 [dependencies]
 encoding_rs.workspace = true
 glam.workspace = true
-sf_coords.workspace = true
-sf_tunables.workspace = true
-sf_water.workspace = true
-sf_world.workspace = true
+ol_coords.workspace = true
+ol_tunables.workspace = true
+ol_water.workspace = true
+ol_world.workspace = true
 
 [lints]
 workspace = true

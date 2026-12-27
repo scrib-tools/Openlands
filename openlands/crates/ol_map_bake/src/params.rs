@@ -1,6 +1,6 @@
 //! The `map.bake.*` tunables (map.md "Budgets and tunables") and the values the steps read.
 
-use sf_tunables::{AnyDef, Def, Lifetime, Net, RegisterError, Scope, Source, Tunables, Unit, def};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, RegisterError, Scope, Source, Tunables, Unit, def};
 
 /// `map.bake.m_per_px`: the finest resolution of a layer that sets none.
 pub const M_PER_PX: Def<f32> = def!(float "map.bake.m_per_px" = 8.0)
@@ -50,7 +50,7 @@ impl Default for BakeParams {
             m_per_px: M_PER_PX.default_value(),
             max_mib: MAX_MIB.default_value(),
             relief_exaggeration: RELIEF_EXAGGERATION.default_value(),
-            reveal_cell_m: sf_map::REVEAL_CELL_M.default_value(),
+            reveal_cell_m: ol_map::REVEAL_CELL_M.default_value(),
         }
     }
 }
@@ -62,14 +62,14 @@ impl BakeParams {
     }
 
     /// Reads the effective values; an unregistered name is an error (`map.reveal.cell_m` comes from
-    /// `sf_map::MapParams::register`).
+    /// `ol_map::MapParams::register`).
     pub fn from_store(store: &Tunables) -> Result<Self, RegisterError> {
         let f = |d: &Def<f32>| -> Result<f32, RegisterError> { Ok(store.read(store.id_of(d)?)) };
         Ok(Self {
             m_per_px: f(&M_PER_PX)?,
             max_mib: f(&MAX_MIB)?,
             relief_exaggeration: f(&RELIEF_EXAGGERATION)?,
-            reveal_cell_m: f(&sf_map::REVEAL_CELL_M)?,
+            reveal_cell_m: f(&ol_map::REVEAL_CELL_M)?,
         })
     }
 

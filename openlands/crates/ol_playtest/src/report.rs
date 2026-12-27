@@ -2,7 +2,7 @@
 
 use std::fmt;
 
-use sf_action::TICK_HZ;
+use ol_action::TICK_HZ;
 
 use crate::{EventLog, Failure, Sight, Step};
 

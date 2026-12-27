@@ -15,17 +15,17 @@ use bevy_pbr::StandardMaterial;
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
 use bevy_transform::components::{GlobalTransform, Transform};
 use glam::{DVec3, Quat};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction::SlotRef;
-use sf_interaction_bevy::{Furniture, FurniturePivot, InteractionIndex, LoosenFurniture, PieceState, home};
-use sf_physics_bevy::sf_physics::{BodyDesc, BodyId, HolderLimits, Layer, ShapeRef};
-use sf_physics_bevy::{CarryInput, Holder, Physics, PhysicsPlugin, PhysicsStreaming};
-use sf_records::{RecordDb, RecordId};
-use sf_world::{
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction::SlotRef;
+use ol_interaction_bevy::{Furniture, FurniturePivot, InteractionIndex, LoosenFurniture, PieceState, home};
+use ol_physics_bevy::ol_physics::{BodyDesc, BodyId, HolderLimits, Layer, ShapeRef};
+use ol_physics_bevy::{CarryInput, Holder, Physics, PhysicsPlugin, PhysicsStreaming};
+use ol_records::{RecordDb, RecordId};
+use ol_world::{
     IndexParams, IndexedPlacement, Level, MemoryIndex, Partition, PlacementClass, PlacementId, RingConfig, RingRadii, SchedulerConfig, WorldspaceId,
 };
-use sf_world_bevy::big_space::prelude::FloatingOrigin;
-use sf_world_bevy::{
+use ol_world_bevy::big_space::prelude::FloatingOrigin;
+use ol_world_bevy::{
     ActivateCx, ActiveWorldspace, CellScene, PlacementSpawner, PlacementSpawners, SceneCellCx, SceneCells, SpawnCx, StreamCell, Streaming,
     StreamingAnchor, StreamingConfig, WorldIndexSource, WorldOverlay, WorldStreamingPlugin, WorldspaceRegistry, to_grid,
 };
@@ -119,10 +119,10 @@ fn lab(scene: bool, x: f64) -> Lab {
     let params = IndexParams { far_min_radius: f32::MAX, ..IndexParams::default() };
     let placed = |id, record: &str, x| placement(id, record, at(x, 0.45).to_f64(), Quat::IDENTITY).placement;
     let all = std::iter::once(placed(CHAIR, CHAIR_RECORD, HOME_X)).chain(FILLERS.iter().map(|(id, x)| placed(*id, "filler", *x)));
-    let (pages, _) = sf_world::build_pages(&params, all, &|_| None);
-    let directory = sf_world::build_directory(ws(), &params, &pages);
+    let (pages, _) = ol_world::build_pages(&params, all, &|_| None);
+    let directory = ol_world::build_directory(ws(), &params, &pages);
     let mut index = MemoryIndex::new();
-    index.insert(&sf_world::WorldIndex { directory, pages, stats: sf_world::IndexStats::default() });
+    index.insert(&ol_world::WorldIndex { directory, pages, stats: ol_world::IndexStats::default() });
     let ring = RingRadii::new(20.0, 30.0);
     let rings = RingConfig { active: ring, near: ring, far: RingRadii::new(100.0, 120.0), ..RingConfig::default() };
     let config = StreamingConfig { scheduler: SchedulerConfig { rings, ..SchedulerConfig::default() }, ..StreamingConfig::default() };

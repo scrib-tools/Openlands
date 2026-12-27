@@ -1,10 +1,10 @@
 # Phase 3b: Fast steerable macro sharp-landform pass for Vvardenfell 10x (base: target/worldgen/x10v/s55).
 # Owner 2026-11-20: aggressive dramatic cliffs and escarpments are welcome; keep generation fast for quick tests.
 # Run (~3-5 s per arm):
-#   scrib-worldgen cliffs --base target/worldgen/x10v/s55 --params bevyrrowind/worldgen/x10-cliffs.toml --out target/worldgen/x10c
+#   scrib-worldgen cliffs --base target/worldgen/x10v/s55 --params scrib/worldgen/x10-cliffs.toml --out target/worldgen/x10c
 # Then re-stamp settlements and layers (~3.7 s):
-#   bevyrrowind worldgen-x10 --heights target/worldgen/x10c/dramatic --out target/worldgen/x10cs
-#   bevyrrowind worldgen-layers --guide target/worldgen/x10cs
+#   scrib worldgen-x10 --heights target/worldgen/x10c/dramatic --out target/worldgen/x10cs
+#   scrib worldgen-layers --guide target/worldgen/x10cs
 
 [params]
 seed = { v = 77, unit = "id", min = 0, max = 4294967295, source = "Guess" }

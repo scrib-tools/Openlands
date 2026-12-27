@@ -1,15 +1,15 @@
-//! An archer whose arrows are gone, or whose target stands on top of it (superfargoth combat-delivery.md "Ranged fighters (C8e)", "Hand
+//! An archer whose arrows are gone, or whose target stands on top of it (openlands combat-delivery.md "Ranged fighters (C8e)", "Hand
 //! to hand"), through the game's own chain: the record's roll, the arming, `mw_actors_bevy::held` that shows it, the rules' numbers, the AI.
 
 use mw_actors_bevy::actors::MwCharacters;
 use mw_actors_bevy::held::EquippedHeld;
 use mw_player_bevy::combat::ModernRules;
 use mw_player_bevy::fighter_arms::{Crowd, PutAway};
-use sf_action_bevy::{ActionBody, ActionCharacter};
-use sf_character_bevy::Character;
-use sf_combat_bevy::CombatantDied;
-use sf_stats_bevy::StatCommand;
-use sf_stats_bevy::sf_stats::{CauseKind, StatOp, StatOwner};
+use ol_action_bevy::{ActionBody, ActionCharacter};
+use ol_character_bevy::Character;
+use ol_combat_bevy::CombatantDied;
+use ol_stats_bevy::StatCommand;
+use ol_stats_bevy::ol_stats::{CauseKind, StatOp, StatOwner};
 
 use super::*;
 
@@ -24,12 +24,12 @@ impl Rig {
     fn with_hands(on: bool) -> (Self, tempfile::TempDir) {
         let dir = tempfile::tempdir().unwrap();
         let mut rig = Self::with_minds(on);
-        let mut models = sf_vfs::MemSource::new("models");
+        let mut models = ol_vfs::MemSource::new("models");
         models.insert(&mw_world::model_path(MODEL).unwrap(), b"no model".to_vec()).unwrap();
-        let vfs = std::sync::Arc::new(sf_vfs::Vfs::builder().mount(models).build());
+        let vfs = std::sync::Arc::new(ol_vfs::Vfs::builder().mount(models).build());
         let db = rig.app.world().resource::<ItemRecords>().0.clone();
-        let store = sf_bake::Store::open(dir.path()).unwrap();
-        let content = MwCharacters::new(db, vfs, store, sf_bake::Manifest::default(), mw_physics::ClothMode::default());
+        let store = ol_bake::Store::open(dir.path()).unwrap();
+        let content = MwCharacters::new(db, vfs, store, ol_bake::Manifest::default(), mw_physics::ClothMode::default());
         rig.app.init_resource::<bevy_asset::Assets<bevy_pbr::StandardMaterial>>();
         mw_actors_bevy::held::add(&mut rig.app, std::sync::Arc::new(content));
         rig.set("combat.npc.aim.base_deg", 0.0);
@@ -74,7 +74,7 @@ impl Rig {
             let drew = self.draws(who);
             self.stand_off(who, m(tick));
             let world = self.app.world_mut();
-            let pool = world.resource::<sf_stats_bevy::StatTableRes>().0.idx(&sf_stats_bevy::sf_stats::StatKey::new("health")).unwrap();
+            let pool = world.resource::<ol_stats_bevy::StatTableRes>().0.idx(&ol_stats_bevy::ol_stats::StatKey::new("health")).unwrap();
             let heal = StatOp::PoolAdjust { pool, delta: 1000.0, below_zero: false, above_max: false };
             world.write_message(StatCommand::new(StatOwner::Player(mw_game_core::player::HOST_KEY), CauseKind::Script, vec![heal]));
             self.ticks(1);

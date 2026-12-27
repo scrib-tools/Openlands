@@ -1,11 +1,11 @@
 //! When one in a fight or on a search says something (call-outs.md): suspects, loses, finds again, gives up, is hurt, sees a friend
 //! fall, brings a foe down. Each call-out is a record ([`CalloutDef`]); [`Watch`] turns one person's awareness of one target into the
-//! states the records name. Words, gaps between speakers and the cap are the bark queue's (`sf_rpg::barks`). Bevy-free.
+//! states the records name. Words, gaps between speakers and the cap are the bark queue's (`ol_rpg::barks`). Bevy-free.
 
 use serde::{Deserialize, Serialize};
-use sf_ids::ActorKey;
-use sf_records::RecordId;
-use sf_rpg::barks::BarkUrgency;
+use ol_ids::ActorKey;
+use ol_records::RecordId;
+use ol_rpg::barks::BarkUrgency;
 
 use crate::perception::{AwarenessBand, PerceptTarget};
 use crate::sight::{actor_hash, mix64};

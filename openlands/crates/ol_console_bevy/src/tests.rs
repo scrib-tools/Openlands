@@ -1,5 +1,5 @@
 use bevy_app::{App, Update};
-use sf_console::{ArgKind, CommandSpec, Level, Param, SetBy, Value, VarSpec};
+use ol_console::{ArgKind, CommandSpec, Level, Param, SetBy, Value, VarSpec};
 
 use super::*;
 
@@ -191,8 +191,8 @@ fn console_closed_without_overlay() {
 
 mod feature_commands {
     use bevy::MinimalPlugins;
-    use sf_tunables_bevy::sf_tunables::{Group, Lifetime, def};
-    use sf_tunables_bevy::{Def, FeatureSwitch, FeatureSwitches, TunablesAppExt};
+    use ol_tunables_bevy::ol_tunables::{Group, Lifetime, def};
+    use ol_tunables_bevy::{Def, FeatureSwitch, FeatureSwitches, TunablesAppExt};
 
     use super::*;
 

@@ -4,13 +4,13 @@ As-built detail per slice, so `stats.md` stays the design. Read the spec first.
 
 ## S0 ids (2026-11-05)
 
-`PlayerKey` and `ActorKey` moved from `sf_rpg/src/ids.rs` to `sf_ids` (unchanged shape and serde names), re-exported by
-`sf_rpg` (`pub use sf_ids::{ActorKey, MAX_PLAYERS, PlayerId, PlayerKey}`). Save goldens unchanged (`sf_save_bevy` tests
+`PlayerKey` and `ActorKey` moved from `ol_rpg/src/ids.rs` to `ol_ids` (unchanged shape and serde names), re-exported by
+`ol_rpg` (`pub use ol_ids::{ActorKey, MAX_PLAYERS, PlayerId, PlayerKey}`). Save goldens unchanged (`ol_save_bevy` tests
 green, no re-bless).
 
-## S1 core (2026-11-05): `superfargoth/crates/sf_stats`
+## S1 core (2026-11-05): `openlands/crates/ol_stats`
 
-Bevy-free (hakari `final-excludes`); deps `sf_ids`, `sf_records` (`RecordId` for groups), serde, smallvec, thiserror.
+Bevy-free (hakari `final-excludes`); deps `ol_ids`, `ol_records` (`RecordId` for groups), serde, smallvec, thiserror.
 Modules: `table` (`StatKey`, `StatIdx`, `StatKind`, `Rebase`, `StatDef`, `Role`, `StatTable`), `sheet` (`Sheet`,
 `SheetRead`, modifiers, `Membership`, `Settle`), `ops` (`StatOp`, `apply`, `tick`, `StatEvent`, `Cause`, `StatOwner`,
 `set_current`), `rules` (`Inputs`, the three traits, `Rules`, `LevelOffer`, `Refused`, `IncreaseSource`), `save`
@@ -62,13 +62,13 @@ Decisions taken while building (the spec text is the design; these are the detai
 - **`Inputs`**: `seed`, `is_player`, `in_combat`, `combatant`, `carried`, `extra: SmallVec<[f32; 4]>` (content's own
   numbers by convention).
 - **Saves**: `SheetSave { values, pools, counters: Vec<{key, ..}>, groups }`, shape golden
-  `sf_stats/tests/shapes/sf_stats.SheetSave.v1.json` (bless with `SF_SAVE_BLESS=1`); `from_save` reports `dropped`
+  `ol_stats/tests/shapes/ol_stats.SheetSave.v1.json` (bless with `OL_SAVE_BLESS=1`); `from_save` reports `dropped`
   (unknown key or another kind now) and `missing` (in the table, not in the save: the adapter's init fills them).
   Wiring into `sf.character` v3 and the overlay blob is S8.
 - **Measurement** (release, owner laptop, other builds idle-ish): 500 sheets × 77 stats, 10 % applying one op per tick,
   all 500 regenerating: **0.040 ms per tick** (budget 0.05 ms). Snapshots are inline `SmallVec`s (no heap per step).
 
-## Tests (`sf_stats`, moved from the spec)
+## Tests (`ol_stats`, moved from the spec)
 
 Logic and data, exact: layers (the modified formula; Restore stops at 0 damage; capped damage; Mul sums); sources (add
 then remove = byte-identical sheet; unknown remove = no-op; two sources on one stat remove independently); pools
@@ -77,9 +77,9 @@ then remove = byte-identical sheet; unknown remove = no-op; two sources on one s
 groups (join, rank, expel, clear, reputation); determinism (one op stream twice = identical postcard bytes; `SheetSave`
 shape golden); measurement (`#[ignore = "measurement: ..."]`): 500 sheets, 10 % dirty, tick cost. 24 tests after S2.
 
-## S2 Morrowind table + init (2026-11-05): `bevyrrowind/crates/mw_stats`
+## S2 Morrowind table + init (2026-11-05): `scrib/crates/mw_stats`
 
-Bevy-free (hakari `final-excludes`); deps `sf_stats`, `sf_records`, `tes3`, smallvec, thiserror. Ported from OpenMW
+Bevy-free (hakari `final-excludes`); deps `ol_stats`, `ol_records`, `tes3`, smallvec, thiserror. Ported from OpenMW
 `ca5e2576bfeb8fa64b53fdc8a31fefc360decc2f` (`THIRD_PARTY_NOTICES.md` "OpenMW (character stats)"). Modules: `table`
 (`MwTable { table, idx: MwIdx, skills: [SkillInfo; 27] }`, `defs()`, `roles()`), `gmst` (`MwGmst`: 23 named GMSTs +
 `iLevelUp01-10Mult`, `vanilla()`, `from_db` → (snapshot, missing names), `entries()`), `init` (`npc_ops`,
@@ -122,7 +122,7 @@ Bevy-free (hakari `final-excludes`); deps `sf_stats`, `sf_records`, `tes3`, smal
   100, 84 placed with 0 health), 396 creatures (82 values over 100, 21 at 0 health), chargen 10 races x 21 classes x 2
   sexes; all finite, values in 0..=255, pools full; prints the GMST snapshot and SKIL table.
 
-## S3 Morrowind models (2026-11-05): `bevyrrowind/crates/mw_stats`
+## S3 Morrowind models (2026-11-05): `scrib/crates/mw_stats`
 
 New modules `progression` (`OpenMwSkillUse`, `OpenMwLeveling`, `openmw_rules`, `skill_progress_requirement`,
 `levelup_attribute_multiplier`) and `faction` (`FactionRanks`, `RankRequirement`); `MwDerived` gained `regen` and `rest`
@@ -135,7 +135,7 @@ Ported from OpenMW `ca5e2576` (NOTICES "OpenMW (character stats)"; files in each
   `class.<skill>` (misc 0, minor 1, major 2) and `class.specialization` (specialization + 1, 0 = none), set by
   `class_ops` from `npc_ops` (autocalc, and stored NPCs whose class exists), `chargen_ops` (when a class is chosen).
   Saved and replicated with the sheet, deterministic, no framework change; an old save missing them gets them from
-  `ops_for_missing`. Table: 88 → 116 stats. Nothing class-named in `superfargoth/`.
+  `ops_for_missing`. Table: 88 → 116 stats. Nothing class-named in `openlands/`.
 - **Regen** (`calculateRestoration`): fatigue only, `dt` x (`fFatigueReturnBase` + `fFatigueReturnMult` x End modified)
   while current < max; nothing for a `Combatant` (`Inputs::combatant`) or the dead (health < 1, `isDead`).
 - **Rest** (`restoreDynamicStats`): one call for `hours` (OpenMW loops 1 h at a time; every term is constant over the
@@ -168,20 +168,20 @@ Ported from OpenMW `ca5e2576` (NOTICES "OpenMW (character stats)"; files in each
   (18144 / 18000 per hour); sleep vs wait restoration; determinism (an op stream twice: equal sheets and events, no
   clock or RNG); faction rank edge cases. Real install: every chargen class sets 5 majors + 5 minors.
 
-## S4 Bevy plugin + game glue (2026-11-05): `superfargoth/crates/sf_stats_bevy`, `mw_rpg_bevy/src/stats.rs`
+## S4 Bevy plugin + game glue (2026-11-05): `openlands/crates/ol_stats_bevy`, `mw_rpg_bevy/src/stats.rs`
 
-Before S4 (moved from the spec): `sf_combat::Vitals` seeded from the `player` record (`mw_player_bevy/src/combat.rs`),
+Before S4 (moved from the spec): `ol_combat::Vitals` seeded from the `player` record (`mw_player_bevy/src/combat.rs`),
 HUD `PlayerVitals` a scaffold, dialogue reads `PlayerStatsPlaceholder` (`mw_rpg_bevy/src/dialogue.rs`), MWScript stat
 functions stubs. S5 and S6 remove these; S4 adds sheets beside them.
 
-- **`sf_stats_bevy`** (thin; deps `bevy_app`, `bevy_ecs`, `bevy_log`, `bevy_time`, `sf_stats`, workspace-hack):
+- **`ol_stats_bevy`** (thin; deps `bevy_app`, `bevy_ecs`, `bevy_log`, `bevy_time`, `ol_stats`, workspace-hack):
   `Stats { owner, sheet, inputs }` (+ `Stats::apply`, the synchronous host path), `StatTableRes(Arc<StatTable>)`,
   `StatRules(Arc<Rules>)`, `StatTick` (advanced in `FixedFirst`; the `Cause::tick`), `StatCommand { owner, cause,
   source, ops }` (a `Message`, applied next fixed tick in write order, one atomic `apply_within` per command, death judged after all of them; an unknown owner
   is dropped with a warning), `StatMessage(StatEvent)` out, `PendingStatEvents` (synchronous steps append theirs),
   `StatIndex` (owner → entity, kept by `Insert`/`Discard` observers). Sets `Apply → Combat → Tick → Events` chained in
   `FixedUpdate`; `Combat` is empty (S5). Event order: commands' events in command order, then the tick's sorted by
-  owner (stable), so query order never shows. `sf_stats` gained `StatEvent::owner()`. No record kind `stat` yet: the
+  owner (stable), so query order never shows. `ol_stats` gained `StatEvent::owner()`. No record kind `stat` yet: the
   adapter builds the table.
 - **Game glue** (`mw_rpg_bevy::stats`, added by `mw_exterior_bevy` after dialogue): `MwStats { table, gmst, db }`;
   the player's sheet on its own entity `PlayerCharacter { key: HOST_KEY }` (`mw_game_core::player`; `HOST_KEY` moved
@@ -200,10 +200,10 @@ functions stubs. S5 and S6 remove these; S4 adds sheets beside them.
   `Load`), no sources yet, `Settle::Loaded`. A v2 save (no sheet) rebuilds the player's from the record.
 - **`mw_stats`**: `progress.<skill>` counters have no lower clamp (min `f32::MIN`, OpenMW handlers may push progress
   negative; coordinator); `level.progress` keeps 0.
-- **Tests**: `sf_stats_bevy` 3 (spawn + apply + regen + events in order, cause ticks, Depleted; combatant stamina regen
+- **Tests**: `ol_stats_bevy` 3 (spawn + apply + regen + events in order, cause ticks, Depleted; combatant stamina regen
   skipped + unknown owner dropped; index follows replace/despawn + synchronous apply publishes) + measurement
-  (`cargo test -p sf_stats_bevy --release -- --ignored --nocapture`: 500 sheets, 4 + 110 stats, 125 regenerating, a
-  whole `FixedUpdate`: median 0.035 ms, p95 0.063 ms on the dev machine); `sf_save_bevy` goldens (s2, character-v2,
+  (`cargo test -p ol_stats_bevy --release -- --ignored --nocapture`: 500 sheets, 4 + 110 stats, 125 regenerating, a
+  whole `FixedUpdate`: median 0.035 ms, p95 0.063 ms on the dev machine); `ol_save_bevy` goldens (s2, character-v2,
   weather-v2 load through steps; current re-saves byte for byte; legacy v2 shape); `mw_saves_bevy`
   `player_and_npc_sheets_round_trip` (real install, skips without: player sheet in `CharacterSave`, touched Fargoth in
   the overlay and back on respawn, untouched guard writes nothing, `stats: None` rebuilds); `mw_stats` 2 (no progress
@@ -272,7 +272,7 @@ Spec text moved here to keep `stats.md` under budget:
   `FactionRankDifference` on both sides of each threshold; an unknown co-op player and a run without stats are
   neutral); the real-data dialogue tests (`mw_rpg_bevy` dialogue) run on `NewGameSheets`.
 
-## Pool fortifies (2026-11-10): `sf_stats` `ops.rs`, `sheet.rs`
+## Pool fortifies (2026-11-10): `ol_stats` `ops.rs`, `sheet.rs`
 
 - `StatOp::AddModifierShift(Modifier)` / `RemoveSourceShift(SourceId)` (last variants): recompute first (earlier ops
   rebase as usual), change the modifiers, then `Sheet::recompute_shifting`: a pool whose max moved gets

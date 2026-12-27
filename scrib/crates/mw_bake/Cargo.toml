@@ -1,6 +1,6 @@
 [package]
 name = "mw_bake"
-description = "Morrowind adapter for the superfargoth bake: NIF importer, VFS and record inputs, model, world index and terrain bake"
+description = "Morrowind adapter for the openlands bake: NIF importer, VFS and record inputs, model, world index and terrain bake"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -13,7 +13,6 @@ doctest = false
 # DDS and KTX2 container parsing for CPU texture decodes (`textures`; both already in the tree via bevy_image).
 ddsfile = "0.6"
 ktx2.workspace = true
-dirs.workspace = true
 glam.workspace = true
 # TGA/BMP/PNG decoding (already in the tree via bevy_image).
 image = { version = "0.25", default-features = false, features = ["tga", "bmp", "png"] }
@@ -39,67 +38,67 @@ mw_world.workspace = true
 # `mw.anim.groups` products.
 postcard = { version = "1", default-features = false, features = ["use-std"] }
 rayon.workspace = true
-# `texture_profiles`: pack profiles as data (`bevyrrowind/base/bake/texture_profiles.ron`).
+# `texture_profiles`: pack profiles as data (`scrib/base/bake/texture_profiles.ron`).
 ron.workspace = true
 serde = { version = "1", features = ["derive"] }
 # `census`: `bands.json` for the motion-generation planner (MG4).
 serde_json.workspace = true
 # `gltf`: the user's clip libraries (GLB) in the animation bake (`sources`).
-sf_anim = { workspace = true }
-sf_anim_graph = { workspace = true }
-sf_bake.workspace = true
-sf_character.workspace = true
+ol_anim = { workspace = true }
+ol_anim_graph = { workspace = true }
+ol_bake.workspace = true
+ol_character.workspace = true
 # `collision.cook`: static collision for `StaticProbe` (actors-adapter.md).
-sf_controller = { workspace = true }
+ol_controller = { workspace = true }
 # `nav`: region-local positions.
-sf_coords.workspace = true
+ol_coords.workspace = true
 # `far`: emitter classes of blended far proxies (emitters.md E1c).
-sf_emitters.workspace = true
-sf_lod = { workspace = true }
+ol_emitters.workspace = true
+ol_lod = { workspace = true }
 # `map`: the world map bake (map.md "Map bake").
-sf_map.workspace = true
-sf_map_bake.workspace = true
-sf_model.workspace = true
+ol_map.workspace = true
+ol_map_bake.workspace = true
+ol_model.workspace = true
 # `texture_profiles`: a mod manifest's `[texture]` section picks its pack profile.
-sf_mods.workspace = true
-# `nav`: the navmesh adapter (nav.md "Bake"): sf_nav_bake steps on the Recast backend; the links' limits come from the
+ol_mods.workspace = true
+# `nav`: the navmesh adapter (nav.md "Bake"): ol_nav_bake steps on the Recast backend; the links' limits come from the
 # move rules (`linked_classes`).
-sf_action.workspace = true
-sf_nav.workspace = true
-sf_nav_bake.workspace = true
-sf_nav_recast.workspace = true
+ol_action.workspace = true
+ol_nav.workspace = true
+ol_nav_bake.workspace = true
+ol_nav_recast.workspace = true
 # `nav::routes`: `mw.nav.route.join_m` (Bevy-free, already in the closure).
-sf_tunables.workspace = true
+ol_tunables.workspace = true
 # `body.cook` and `items.check` (physics-adapter.md "Items").
-sf_physics = { workspace = true }
+ol_physics = { workspace = true }
 # `ragdoll.cook` (physics-adapter.md "Ragdolls").
-sf_ragdoll = { workspace = true }
-sf_records.workspace = true
+ol_ragdoll = { workspace = true }
+ol_records.workspace = true
 # `scene.cells`: per-cell static scene tables (static-scene.md S1b).
-sf_scene = { workspace = true }
+ol_scene = { workspace = true }
 # Luau `Compiler` for translated scripts (re-exported mlua).
-sf_script.workspace = true
-sf_terrain = { workspace = true }
+ol_script.workspace = true
+ol_terrain = { workspace = true }
 # `texture.delight`: de-lighting, mips and BC7 KTX2 (bake.md "De-lighting").
-sf_texture.workspace = true
-sf_vfs.workspace = true
+ol_texture.workspace = true
+ol_vfs.workspace = true
 # `water`: what stands in the running waters.
-sf_water.workspace = true
-sf_world = { workspace = true }
+ol_water.workspace = true
+ol_world = { workspace = true }
 tes3 = { workspace = true, features = ["esp"] }
 
 [dev-dependencies]
 # examples/old_faces.rs, old_bodies.rs: old heads and bodies to the ready-made human.
-sf_human.workspace = true
+ol_human.workspace = true
 # `textures/tests_damage.rs`: broken files.
-sf_damage.workspace = true
-sf_base.workspace = true
+ol_damage.workspace = true
+ol_base.workspace = true
 # `textures` tests: the old BC1-BC3 decoder the framework decode is checked against (pure Rust, MIT).
 texpresso = "2"
 tempfile.workspace = true
 # `attack_windows_real_install`: attack text keys -> sheet windows (AN33).
 mw_combat.workspace = true
-sf_combat.workspace = true
+ol_combat.workspace = true
 
 [lints]
 workspace = true

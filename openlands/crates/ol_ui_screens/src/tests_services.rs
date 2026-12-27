@@ -14,14 +14,14 @@ use bevy::time::TimeUpdateStrategy;
 use bevy::ui::UiPlugin;
 use bevy_enhanced_input::prelude::*;
 use bevy_input_focus::InputFocus;
-use sf_rpg::service::{
+use ol_rpg::service::{
     Currency, EntryDetail, EntryId, EntryState, LabelRef, MerchantMoney, ServiceEntry,
     ServiceEventKind, ServiceKind, ServiceRequest, SessionId, Side, TradeConfig, TradeLine,
     TradeRefusal,
 };
-use sf_rpg::{ActorKey, Attrs, RecordId, StackId};
-use sf_rpg_ui::{ServiceListView, TradePane, TradeView};
-use sf_ui_bevy::{ScreenStackRes, SfUiPlugin, UiRegistryRes, UiScreenRoot, UiTextPlugin};
+use ol_rpg::{ActorKey, Attrs, RecordId, StackId};
+use ol_rpg_ui::{ServiceListView, TradePane, TradeView};
+use ol_ui_bevy::{ScreenStackRes, OlUiPlugin, UiRegistryRes, UiScreenRoot, UiTextPlugin};
 
 use crate::demo::{self, DemoContainer, DemoInventory};
 use crate::*;
@@ -56,10 +56,10 @@ impl Ui {
             PickingPlugin,
             InteractionPlugin,
             EnhancedInputPlugin,
-            SfUiPlugin,
+            OlUiPlugin,
             UiTextPlugin,
         ))
-        .add_plugins(SfScreensPlugin)
+        .add_plugins(OlScreensPlugin)
         .insert_resource(UiRegistryRes(demo::registry()))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
             16,
@@ -159,7 +159,7 @@ impl Ui {
 
     fn class_of(&self, entity: Entity) -> String {
         self.world()
-            .get::<sf_ui_css::UiClass>(entity)
+            .get::<ol_ui_css::UiClass>(entity)
             .map(|c| c.0.clone())
             .unwrap_or_default()
     }
@@ -231,7 +231,7 @@ fn trade_screen_roles() {
     ui.frames(2);
     let parts: Vec<(&str, String)> = ui
         .world_mut()
-        .query::<(&sf_ui_bevy::UiPart, &sf_ui_css::UiClass)>()
+        .query::<(&ol_ui_bevy::UiPart, &ol_ui_css::UiClass)>()
         .iter(ui.world())
         .map(|(p, c)| (p.0, c.0.clone()))
         .collect();
@@ -385,8 +385,8 @@ fn an_empty_trade_can_be_left_by_pad_and_key() {
     for pad in [true, false] {
         let mut ui = Ui::new();
         let mut inventory = DemoInventory::new(8);
-        inventory.loadout = sf_rpg::Loadout::new();
-        let chest = DemoContainer { loadout: sf_rpg::Loadout::new() };
+        inventory.loadout = ol_rpg::Loadout::new();
+        let chest = DemoContainer { loadout: ol_rpg::Loadout::new() };
         let config = TradeConfig { currency: Currency { item: RecordId::new("gold") }, haggle: true };
         let view = TradeView::new(SESSION, chest.view(&inventory), inventory.view(), &config, MerchantMoney::Unlimited);
         let root = ui.open("container", TradeScreen::new(view));

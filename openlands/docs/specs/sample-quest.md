@@ -16,8 +16,8 @@ Pages of the makers of The Witcher 3 on quests could not be opened from the clou
 ## Reuse check
 
 Quest, steps, dialogue, loot, fight, door, and states of an object by a use (`sf.interact.outcome` `adds`) are there. `requires` of a verb reads the object's states and its
-user's tags as one set (`sf_interaction_bevy/src/activate.rs` `offered_verbs`). Missing in the sample: the user had no tags. New: **what one carries is a tag, `has.<item>`** (`src/usable.rs`).
-`sf_crime`'s locks (levels, picks, bashing, offences) are not used: a key and a door need none of it.
+user's tags as one set (`ol_interaction_bevy/src/activate.rs` `offered_verbs`). Missing in the sample: the user had no tags. New: **what one carries is a tag, `has.<item>`** (`src/usable.rs`).
+`ol_crime`'s locks (levels, picks, bashing, offences) are not used: a key and a door need none of it.
 
 ## Owner
 

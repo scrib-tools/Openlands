@@ -27,8 +27,8 @@
 //! [`MaterialDef`] and [`Flammable`] are the material records fire reads (`IN17c`); `step_rules` reads
 //! only the cause's material tag.
 
-use sf_records::RecordId;
-use sf_world::PlacementId;
+use ol_records::RecordId;
+use ol_world::PlacementId;
 use smallvec::SmallVec;
 
 use crate::claims::{Tick, UserKey};
@@ -62,7 +62,7 @@ pub struct RuleResult {
     pub damage: Option<(TagId, f32)>,
     /// A destruction stage forced on the target (`Charred`).
     pub stage: Option<u8>,
-    /// An `sf_effects` id, seeded per client.
+    /// An `ol_effects` id, seeded per client.
     pub effect: Option<TagId>,
     /// A world change kind (world-reactions.md, `WorldChange` vocabulary).
     pub change: Option<TagId>,

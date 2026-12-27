@@ -337,7 +337,7 @@ impl Source for VideoAudioSource {
     }
 }
 
-/// Marks a video's audio entity (an `AudioPlayer<VideoAudioStream>` on [`sf_audio::Bus::Movie`]);
+/// Marks a video's audio entity (an `AudioPlayer<VideoAudioStream>` on [`ol_audio::Bus::Movie`]);
 /// `owner` is the [`VideoPlayer`](crate::VideoPlayer) entity it belongs to.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct VideoAudio {

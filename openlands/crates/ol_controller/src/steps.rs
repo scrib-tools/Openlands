@@ -1,5 +1,5 @@
 //! The `collision.cook` bake step (locomotion.md "Ground probes"), on the
-//! conventions of `sf_model::steps` and `sf_anim::steps`.
+//! conventions of `ol_model::steps` and `ol_anim::steps`.
 //!
 //! Subject: a model path (the same subject as `mesh.cook`). Output: a
 //! [`CollisionMesh`] (`SFCL`). The geometry is the model's authored
@@ -21,9 +21,9 @@ use std::sync::Arc;
 
 use glam::Affine3A;
 use serde::{Deserialize, Serialize};
-use sf_bake::{BakeError, Baker, PlanCx, ProductKey, RunCx, Step};
-use sf_model::steps::MeshCookStep;
-use sf_model::{Cooked, Material};
+use ol_bake::{BakeError, Baker, PlanCx, ProductKey, RunCx, Step};
+use ol_model::steps::MeshCookStep;
+use ol_model::{Cooked, Material};
 
 use crate::probe::{SurfaceId, SurfaceNames};
 use crate::statics::{COLLISION_FORMAT, CollisionBuilder, CollisionMesh};

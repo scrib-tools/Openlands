@@ -19,10 +19,10 @@ they are ([physics](physics.md) "Cloth").
   from the pole; length, stiffness and stretch are per flag. **0 A.D.** sways by height from one map wind, out of step per
   object. Both react to nobody: our far half. Sources in the sheet. Nothing is ported.
 - **Skyrim's cloth mods** simulate up to a distance: our near half. Sources in the sheet.
-- **Our robe solver** (`sf_anim/src/cloth.rs`): the method is right (XPBD in small steps, tethers), the rest is made for a walking body: only
+- **Our robe solver** (`ol_anim/src/cloth.rs`): the method is right (XPBD in small steps, tethers), the rest is made for a walking body: only
   row 0 can be pinned, and wind is one push for all particles, so a flag leans and never flutters. A solver of its own; robes untouched.
 - **Crates:** see [physics](physics.md) "Cloth" (none fits; `bevy_silk` is tied to its own meshes and has no far half).
-- **In the repository:** `sf_groundcover_bevy/src/material.rs` for a wind-reading `ExtendedMaterial` with prepass, shadow and motion vectors.
+- **In the repository:** `ol_groundcover_bevy/src/material.rs` for a wind-reading `ExtendedMaterial` with prepass, shadow and motion vectors.
 
 ## Model
 
@@ -92,7 +92,7 @@ too little to see. The tint takes the cloth's colour, not its picture: a banner 
 ### Reuse check for the soft edge
 
 Bevy 0.20 has no sheen (no hit in its material or its lights) and no crate adds one. The formulas are MaterialX's, which takes them from `github.com/tizian/ltc-sheen` (both Apache-2.0,
-`THIRD_PARTY_NOTICES.md`). It goes where our skin already changes the answer to one light (`pbr_lighting.wesl`). Proof: `sf_cloth_bevy/src/sheen_tests.rs`, a CPU twin and a
+`THIRD_PARTY_NOTICES.md`). It goes where our skin already changes the answer to one light (`pbr_lighting.wesl`). Proof: `ol_cloth_bevy/src/sheen_tests.rs`, a CPU twin and a
 drawn sheet against it. Scene `level-cloth-lab`, check CLO-2.
 
 ## Lights seen through cloth (BG-634, 2026-12-26; built, off, awaiting the look)
@@ -139,7 +139,7 @@ No shipped game was found that documents the disc.
 
 Bevy 0.20 has the even part (`diffuse_transmission`) and see-through glass (`specular_transmission`: another pass, blur for all of it), no lobe. Of the crates found (crates.io,
 2026-12-26), `bevy_feronia` 0.10.1 has a glow for leaves (`src/extension/fragment.wesl` `calc_sss_lighting`, after a GDC talk of 2011): a second loop over the lights and their shadows beside Bevy's, not
-measured, no disc. Ours adds to the loop that is there. The formulas are the sources' above; no code is taken. It goes where the soft edge went (`pbr_lighting.wesl`). Proof: `sf_cloth_bevy/src/through_tests.rs`, a CPU twin and a drawn sheet against it. Scene `level-cloth-lab`, check CLO-3.
+measured, no disc. Ours adds to the loop that is there. The formulas are the sources' above; no code is taken. It goes where the soft edge went (`pbr_lighting.wesl`). Proof: `ol_cloth_bevy/src/through_tests.rs`, a CPU twin and a drawn sheet against it. Scene `level-cloth-lab`, check CLO-3.
 
 ## Owner
 
@@ -156,12 +156,12 @@ measured, no disc. Ours adds to the loop that is there. The formulas are the sou
 
 ## Slices
 
-1. Shelter in the wind field. 2. `sf_cloth`: record, bend, its WESL twin, a made mesh. 3. `sf_cloth_bevy`: material and plugin, wind only. 4. Test level
-`cloth-lab`: flag, banner, tent wall, sail, lamp behind cloth, sheltered corner (1-4 built; the level awaits the owner, CLO-1). 5. The solver in `sf_cloth`, with pushers (built). 6. The near half in
-`sf_cloth_bevy` (built). 6b. Thrown things, an arrow and a walking body in the level (built, awaits the owner, CLO-1). 7a. What pushes in a running game (built, off with the rest). 7b. A data file
-that names which model parts are cloth: 7b-1 the record and the geometry (built, `sf_cloth`); 7b-2 hanging them in the streamed world (built, off with the rest).
+1. Shelter in the wind field. 2. `ol_cloth`: record, bend, its WESL twin, a made mesh. 3. `ol_cloth_bevy`: material and plugin, wind only. 4. Test level
+`cloth-lab`: flag, banner, tent wall, sail, lamp behind cloth, sheltered corner (1-4 built; the level awaits the owner, CLO-1). 5. The solver in `ol_cloth`, with pushers (built). 6. The near half in
+`ol_cloth_bevy` (built). 6b. Thrown things, an arrow and a walking body in the level (built, awaits the owner, CLO-1). 7a. What pushes in a running game (built, off with the rest). 7b. A data file
+that names which model parts are cloth: 7b-1 the record and the geometry (built, `ol_cloth`); 7b-2 hanging them in the streamed world (built, off with the rest).
 
-## As built (slice 2: `sf_cloth`)
+## As built (slice 2: `ol_cloth`)
 
 **API.** `ClothKind` with `check()`, `Held::hold() -> Hold` (`Left`, `Right`, `Top`, `Tight`), `register_kinds`, `Library::refill`.
 `ClothParams::new(kind, size_m, &BendSettings)` packs one kind in one size (twelve `vec4`, `to_array()` to upload); `BendSettings::read(&Tunables)` is
@@ -169,7 +169,7 @@ that names which model parts are cloth: 7b-1 the record and the geometry (built,
 `surface(params, (u, v, offset), ..) -> (position, normal)`, in the shader (`WESL`) `cloth_bend` and `cloth_surface`: metres from the corner
 (0, 0), world axes, +Y up. `ClothFrame` = the flat sheet's axes; `ClothAir` = wind, strength, time, seed 0-1. `ClothMesh::new(kind, ..)`, `reach(..)`.
 
-**Example** (four kinds in `sf_cloth/src/tests.rs`; none is shipped before slice 4):
+**Example** (four kinds in `ol_cloth/src/tests.rs`; none is shipped before slice 4):
 
 ```ron
 [define(kind: "sf.cloth.kind", id: "pennon", value: (
@@ -208,7 +208,7 @@ distance from the pole, with `sin(sway_speed · wind speed)`; ours turns with th
 **Known.** Strong wind makes a banner that hangs edge-on swing from one side to the other within about ten degrees of turn (the balance says so; no
 jump). The free end's sway is widest near 3 m/s and gets quicker, not wider, above it. A surface costs three bends (48 samples along the thread).
 
-## As built (slice 3: `sf_cloth_bevy`)
+## As built (slice 3: `ol_cloth_bevy`)
 
 **Use.** `ClothPlugin`; the host fills `ClothLibrary` and puts a `Cloth { kind, look: (color, texture), piece }` on an entity whose transform is the
 upper left corner (+X width, -Y drop, +Z front). `Hung::drawn()` says whether it hangs; a refused one says why in the log. Records and tunables
@@ -220,9 +220,9 @@ reach what hangs in place. Off: no system runs, no mesh or material is left.
   holds the sheet's corner and axes in the mesh's space, so a made mesh and a model's piece go the same way.
 - **Wind:** once per cloth, at the middle of what holds it (tight cloth: its own middle), at `wind_height_m`. Motion vectors: last frame's wind, time and transform.
 - **Scale:** a uniform one is a cloth of that size (new `ClothParams`); one that stretches, shears or mirrors is refused.
-- **A piece of a model:** `fit_mesh(mesh, top, front)` (`sf_cloth::fit`: the thinnest direction, then the smallest rectangle, turned so that its top is
+- **A piece of a model:** `fit_mesh(mesh, top, front)` (`ol_cloth::fit`: the thinnest direction, then the smallest rectangle, turned so that its top is
   nearest to `top`). For what is modelled flat and roughly rectangular. The host hides the model's own piece, and shows it when cloth is off (slice 7).
-- **Lamp shadow cache** (`sf_sky_bevy`): it would freeze cloth as still scenery. The game adapter must put `LampShadowMobility::Movable` on every `Cloth`.
+- **Lamp shadow cache** (`ol_sky_bevy`): it would freeze cloth as still scenery. The game adapter must put `LampShadowMobility::Movable` on every `Cloth`.
 - **Known:** a texture's holes are drawn filled (no alpha mask). Colour and texture belong to the cloth, not to the kind.
 
 ## As built (slice 4: the game side and `cloth-lab`)
@@ -233,11 +233,11 @@ twin on a software driver, still and carried: at most 0.06 pixels off at 1.0-1.3
 
 ## As built (slice 5: the solver)
 
-**API** (`sf_cloth/src/sim.rs`). `ClothSim::new(kind, size_m, &BendSettings, &SimSettings)`; `seed(&frame, &air)` starts from the bend's place and speed;
+**API** (`ol_cloth/src/sim.rs`). `ClothSim::new(kind, size_m, &BendSettings, &SimSettings)`; `seed(&frame, &air)` starts from the bend's place and speed;
 `update(dt, &frame, &air, &[Pusher])`; `positions()` (metres from the corner (0, 0), world axes, row by row from the top), `points()` across and down,
 `at(uv)` between them. `Pusher { was, now, radius_m, firmness }`: the two ends of a middle line (alike for a ball) at the last update and now, from the
 same corner. At most `MAX_PARTICLES` (256) points. A changed kind or tunable: a new `ClothSim`, seeded again. `cloth.sim.*` = `SIM_TUNABLES`, read by
-`SimSettings::read`, bound by `sf_cloth_bevy`. `remake(..)`: other settings or another kind, going on from where it is.
+`SimSettings::read`, bound by `ol_cloth_bevy`. `remake(..)`: other settings or another kind, going on from where it is.
 
 **Method.**
 
@@ -292,7 +292,7 @@ The banner edge-on was 1.3 m off at 25 m/s before the bend got its grip along th
 **Cost** (`what_it_costs`, one cloth of 176 or 189 points, 1/60 s, test profile (opt-level 1, debug assertions), a cloud machine): 93 µs, with four
 pushers at it 97-118. Not measured in a release build.
 
-## As built (slice 6: the near half, `sf_cloth_bevy/src/near.rs`)
+## As built (slice 6: the near half, `ol_cloth_bevy/src/near.rs`)
 
 **Use.** A host puts `ClothPusher { ends, radius, firmness }` (`ball`, `capsule`) on an entity. `NearCloths::count()` and `of(entity) -> (&ClothSim, weight)`.
 
@@ -323,7 +323,7 @@ frame. The seam's look and the cost in the game: not measured, not seen.
 - **The banner hangs 0.8 m lower** (2.6 m): at 3.4 m the level's gusts held it over a walker's head. 28 starts, 5 s apart: ball and arrow met it 28 times, the
   walker 26, the ball at the flag 25. One start each, farthest a point got from where it is without them: ball 0.97 m, arrow 0.20 m, walker 1.39 m, flag 0.56 m.
 
-## As built (slice 7a: what pushes in a running game, `sf_cloth_push_bevy`)
+## As built (slice 7a: what pushes in a running game, `ol_cloth_push_bevy`)
 
 `ClothPushPlugin` reads what the engine itself moves, so any game on it has this without a line of its own. No system of it runs while `NearCloths::count()` is 0.
 
@@ -338,7 +338,7 @@ frame. The seam's look and the cost in the game: not measured, not seen.
   0.11 m, a thrown ball 0.40 m, a body 1.75 m.
 - **Known:** a carried thing pushes only through its holder; a flight that was in the air before a cloth swung begins to push from there on. Cost in the game: not measured.
 
-## As built (slice 7b-1: which parts of a model are cloth, `sf_cloth`)
+## As built (slice 7b-1: which parts of a model are cloth, `ol_cloth`)
 
 Bevy-free; 7b-2 below reads it.
 
@@ -351,9 +351,9 @@ Bevy-free; 7b-2 below reads it.
   cloth looks where its largest triangle does.
 - **Known:** two sheets a little apart, not joined, are two cloths.
 
-## As built (slice 7b-2: cloth in the streamed world, `sf_cloth_world_bevy`)
+## As built (slice 7b-2: cloth in the streamed world, `ol_cloth_world_bevy`)
 
-`ClothWorldPlugin`; the host fills `ClothRules` as it fills `ClothLibrary`. In the game `GameClothPlugin` does both; rules: `bevyrrowind/base/records/cloth/parts.ron`, all guesses.
+`ClothWorldPlugin`; the host fills `ClothRules` as it fills `ClothLibrary`. In the game `GameClothPlugin` does both; rules: `scrib/base/records/cloth/parts.ron`, all guesses.
 
 - **Geometry** (`model.rs`): the drawn mesh keeps no vertices in main memory, so an own loader reads the cooked model again (Bevy picks a loader by the type asked for). `sheets` runs in a task.
 - **Which placements** (`world.rs`): `LodChain::of` names placement, worldspace and model. An observer notes new parts, only while cloth is on. A stretched or mirrored placement keeps its part.

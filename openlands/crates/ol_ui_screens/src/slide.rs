@@ -8,8 +8,8 @@ use bevy_text::{TextColor, TextLayout};
 use bevy_time::{Real, Time};
 use bevy_ui::prelude::*;
 use bevy_ui_widgets::{Activate, ActivateOnPress};
-use sf_ui_bevy::motion::{UiFeel, UiMotion};
-use sf_ui_bevy::{GamepadFamily, InputMode, UiAction, UiFocusable, UiKeymap};
+use ol_ui_bevy::motion::{UiFeel, UiMotion};
+use ol_ui_bevy::{GamepadFamily, InputMode, UiAction, UiFocusable, UiKeymap};
 
 use crate::carry;
 use crate::inventory::{InventoryLayout, InventoryScreen, weight_text};
@@ -140,7 +140,7 @@ pub(crate) fn seconds_of(feel: Option<&UiFeel>) -> (f32, bool) {
     let Some(feel) = feel else { return (0.0, false) };
     let row = feel.table.resolve(SWITCH_ACTION, None);
     let seconds = row.motion.and(row.time).and_then(|t| feel.times.get(&t)).copied().unwrap_or(0.0);
-    // Without a row that moves nothing fades either ([`sf_ui_bevy::motion`]).
+    // Without a row that moves nothing fades either ([`ol_ui_bevy::motion`]).
     if feel.style.reduce && seconds > 0.0 { (feel.style.reduced_fade_s, true) } else { (seconds, false) }
 }
 

@@ -1,6 +1,6 @@
 //! Memory per cached outfit on real NPCs (character.md "Morph-bearing
 //! parts"): every visible part cooked as the bake does, then assembled with
-//! `sf_character::assemble`, against the old layout (morphing parts merged
+//! `ol_character::assemble`, against the old layout (morphing parts merged
 //! per material, every model target dense over the merged mesh). Skips
 //! (passes) when no Morrowind install is detected. Prints the numbers.
 
@@ -9,13 +9,13 @@ use std::sync::Arc;
 
 use mw_actors::MwActors;
 use mw_install::MorrowindInstall;
-use sf_character::{
+use ol_character::{
     AssembledOutfit, AssemblyPart, BEVY_JOINT_BYTES, BEVY_MORPH_BYTES, CharacterSource, CharacterState, PartKind, PartLookup, ShapeWeights, View,
     assemble, resolve_recipe,
 };
-use sf_model::{CookSettings, Cooked, CookedSkinned, ModelImporter};
-use sf_records::RecordId;
-use sf_vfs::Vfs;
+use ol_model::{CookSettings, Cooked, CookedSkinned, ModelImporter};
+use ol_records::RecordId;
+use ol_vfs::Vfs;
 
 /// The old layout's bytes: one mesh per material (morphing parts merged in),
 /// carrying the most targets any of its parts had, densely.
@@ -43,13 +43,13 @@ fn outfit_memory_before_and_after_on_real_npcs() {
     for id in ["fargoth", "ajira", "caius cosades", "sellus gravius", "hasphat antabolis"] {
         let Ok(recipe) = a.recipe("NPC_", &RecordId::new(id), &CharacterState::default()) else { continue };
         let outfit = resolve_recipe(&a, a.slots(), &recipe, View::ThirdPerson).unwrap();
-        let mut owned: Vec<(CookedSkinned, &sf_character::BodyPart)> = Vec::new();
+        let mut owned: Vec<(CookedSkinned, &ol_character::BodyPart)> = Vec::new();
         for (_, p) in &outfit.parts {
             let part = a.part(p).unwrap();
             let path = part.model.as_str().to_owned();
             let cooked = cache.entry(path.clone()).or_insert_with(|| {
                 let model = mw_bake::NifImporter.import(&path, &vfs.read(&part.model).unwrap()).unwrap();
-                sf_model::cook(&model, &CookSettings::default()).unwrap()
+                ol_model::cook(&model, &CookSettings::default()).unwrap()
             });
             let skinned = match (&part.kind, &*cooked) {
                 (PartKind::Rigid { joint, offset }, c) => CookedSkinned::rigid(c, joint, *offset).unwrap(),
@@ -88,7 +88,7 @@ fn outfit_memory_before_and_after_on_real_npcs() {
                 if lod == 0 { format!(", before {before} B") } else { String::new() }
             );
             assert!(assembled.merged.iter().all(|m| m.morph_targets.is_empty()));
-            if lod >= sf_model::RUNTIME_MORPH_LODS {
+            if lod >= ol_model::RUNTIME_MORPH_LODS {
                 assert!(assembled.morphed.is_empty(), "{id}: expression morphs past LOD 1");
             }
         }

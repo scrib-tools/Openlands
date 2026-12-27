@@ -1,4 +1,4 @@
-//! A near tree without a model (spec `superfargoth/docs/specs/big-world-rendering.md`, tier T0): a trunk and a low-poly
+//! A near tree without a model (spec `openlands/docs/specs/big-world-rendering.md`, tier T0): a trunk and a low-poly
 //! crown made from the numbers the far forest is measured with, so a tree keeps its height, width, side area and colour
 //! from one tier to the next. A plain triangle mesh, opaque, coloured by its vertices.
 

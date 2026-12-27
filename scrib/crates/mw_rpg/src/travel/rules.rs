@@ -1,11 +1,11 @@
-//! The fare and hours formula as `sf_travel` rules (travel-adapter.md "Rules by id"): `mw.services.travel`'s
+//! The fare and hours formula as `ol_travel` rules (travel-adapter.md "Rules by id"): `mw.services.travel`'s
 //! [`travel_price`] over the distances the framework measured, registered by id. The kinds say which id each route uses
 //! (`mw.travel.kind` rows); nothing here names a kind.
 //!
 //! A rule is a plain function, so its inputs come from the buyer view by the stat ids of [`stat`] (the adapter's buyer
 //! fills them: the barter terms of the provider and the buyer, the three GMSTs, the follower pricing option).
 
-use sf_travel::{BuyerView, PriceCtx, TimeCtx, TravelRoute, TravelRules};
+use ol_travel::{BuyerView, PriceCtx, TimeCtx, TravelRoute, TravelRules};
 
 use crate::services::{BarterTerms, FollowerPricing, PartyTerms, TravelIn, travel_price};
 use super::TAG_PROVIDER_INTERIOR;

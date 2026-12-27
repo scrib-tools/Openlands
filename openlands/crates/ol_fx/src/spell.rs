@@ -2,7 +2,7 @@
 //! field a magic effect has nothing of its own for.
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordId};
+use ol_records::{RecordDb, RecordId};
 
 /// Record kind of a magic effect's looks; the record id is the magic effect's key.
 pub const SPELL_KIND: &str = "sf.fx.spell";

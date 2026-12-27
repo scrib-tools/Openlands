@@ -6,7 +6,7 @@
 //! directions and the hysteresis blend integrates the whole sphere. Each probe stores
 //! DDGI's octahedral irradiance and visibility tiles ([`AtlasLayout`], module `ddgi`).
 //!
-//! The compute shader (`sf_gi_bevy`, `probe_update.wesl`) mirrors [`GridDesc::coord`],
+//! The compute shader (`ol_gi_bevy`, `probe_update.wesl`) mirrors [`GridDesc::coord`],
 //! [`irradiance_texel`], [`hysteresis_blend`] and the atlas maths; the directions and
 //! rotation come from here.
 

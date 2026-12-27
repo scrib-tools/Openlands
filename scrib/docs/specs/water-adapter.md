@@ -1,12 +1,12 @@
-# Water adapter (Morrowind → sf_water)
+# Water adapter (Morrowind → ol_water)
 
 Status: draft (2026-10-13, m6-spec). W0 census done and W1 `mw_water` skeleton built (2026-10-13, m6-w1):
 see "Census results" and "As built (W1)".
 Crates: `mw_water` (new, Bevy-free: `WaterSource`, `WaterOpticsSource`, optics/cue records from
-`Morrowind.ini [Water]`, water-mesh census, boat rules), app wiring in `apps/bevyrrowind`
+`Morrowind.ini [Water]`, water-mesh census, boat rules), app wiring in `apps/scrib`
 (`exterior.rs`: the `SeaPlaneScaffold` goes; interiors gain water); touches `mw_world` (worldspace
 water levels, already parsed), `mw_physics` (moored floaters), `mw_assets` (water-mesh material).
-Framework spec: `../../../superfargoth/docs/specs/water.md`. Related: `weather-adapter.md` (wind per
+Framework spec: `../../../openlands/docs/specs/water.md`. Related: `weather-adapter.md` (wind per
 weather, rain), `physics-adapter.md` (item mass), `world-adapter.md` ("Worldspaces").
 
 ## Goal
@@ -25,7 +25,7 @@ Express Morrowind's water in the framework's terms so the original data drives t
 
 Not a 1:1 port (rule 6): Morrowind draws one flat animated water plane with an environment
 reflection and a fog switch underwater. We keep its *facts* (where water is, at what level, its
-underwater colour and visibility, its sounds) and render them with `sf_water`.
+underwater colour and visibility, its sounds) and render them with `ol_water`.
 
 ## Morrowind water facts
 
@@ -59,8 +59,8 @@ underwater colour and visibility, its sounds) and render them with `sf_water`.
 - **Swimming**: GMST `fSwimHeightScale` sets the immersion at which an actor swims; swim speeds from
   `fSwimRunBase`/`fSwimWalkBase` and athletics (rules, M7). Water breathing / water walking effects,
   drowning (breath) and slaughterfish behaviour are M7.
-- **Water Walking** (WW-2, spec `superfargoth/docs/specs/swimming.md` "Water Walking"): a non-flying body with a
-  running `WaterWalking` effect (any magnitude) gets `Locomotion::water_floor` from `sf_water::swim::walk_floor` over the
+- **Water Walking** (WW-2, spec `openlands/docs/specs/swimming.md` "Water Walking"): a non-flying body with a
+  running `WaterWalking` effect (any magnitude) gets `Locomotion::water_floor` from `ol_water::swim::walk_floor` over the
   immersion `swim.rs` already takes (refusal depth `(fSwimHeightScale + 1) x height`); a `Ground` body with a floor
   is never switched to `Swim`; the effect ending drops the floor and the swim rule takes over.
 
@@ -132,11 +132,11 @@ On by default, its own switch; the original data is never edited, all of it is a
 Isles: drainage alone puts water in the wrong regions. Hollows at least 0.3 m deep with nothing built within 4 m and no path point, filled to the brim: 660 of 15-400 m2 (97 West
 Gash, 87 Ascadian Isles, 56 Grazelands), 128 of 400-2000 m2, 30 larger. The gully that drains into the Odai's head is the Caldera road, so the course runs east of it: `odai-spring.md` in the same folder.
 
-1. **Files, patchable by mods** (`base/`, through `sf_mods`): *region rules* (which kinds of water, how many, how large, optics); *named waters* (a pin, what it is meant to be, how far
+1. **Files, patchable by mods** (`base/`, through `ol_mods`): *region rules* (which kinds of water, how many, how large, optics); *named waters* (a pin, what it is meant to be, how far
    it may move, flow); *bans* (an area without added water: for a mod that brings its own). One more pond, spring or ban = one more entry.
 2. **The site step runs on the world as installed:** the merged heights and every placed object and path of the whole load order, never on stored courses. Each water is checked
    against buildings, doors, paths and other water, and is kept, moved within its reach, shrunk, or left out, in that order. The report says which and why, by name.
-3. **Again after mods change.** It is a bake step (`sf_bake`): its inputs are the heights and objects it read, so a changed mod list runs it again behind the start
+3. **Again after mods change.** It is a bake step (`ol_bake`): its inputs are the heights and objects it read, so a changed mod list runs it again behind the start
    screen before the menu (bake.md, "Incremental at start"), only for what the mod touched. The owner asked to *offer* it: a player can also keep the water as it was, or ask for a fresh pass, in Options. Choices are seeded by place, not by order: a mod in one town never moves a pond elsewhere.
 4. **Sizes from a puddle up.** A hollow without a spring is a still pool: a level and an outline, no simulation. Only water that runs is solved, and its result is saved per network.
 5. **Ground and things:** beds cut over LAND by `sf.terrain.ground_shape` records (built 2026-12-17: terrain.md "Ground shapes", `base/records/ground_shapes.ron`, first the Odai's spring course; courses, not the 10x stamps); plants in the water left out, small rocks kept; a ford where a path crosses (no deeper than people wade); nav tiles that changed are built again.
@@ -147,7 +147,7 @@ Gash, 87 Ascadian Isles, 56 Grazelands), 128 of 400-2000 m2, 30 larger. The gull
 
 ### Generated water (guide worlds, FL-1..FL-7)
 
-Framework design: superfargoth `water-bodies.md`. Classic Vvardenfell: decision 3 as changed 2026-12-16 (above):
+Framework design: openlands `water-bodies.md`. Classic Vvardenfell: decision 3 as changed 2026-12-16 (above):
 FL-1/FL-2/FL-3 reach it only through `water.flow` bodies once built (the Odai); FL-4, FL-5a and FL-6 run only on `world:`
 guide worlds (10x Vvardenfell; x10s-b2w: Odai 2.0 at Balmora, 95 MU rivers, 186 lakes). The Bitter Coast stays a
 sea-level swamp in the classic map (still water, WA-2); in a guide world its MU rivers get the coastal optics like all
@@ -254,7 +254,7 @@ layer and moved by `sync_origin` under the camera (snapped to 256 m) at `sea_lev
 256 m`. Interiors have no water.
 
 Replacement (task W2 in ROADMAP "M6"):
-1. The app adds `sf_water_bevy::WaterPlugin` with `mw_water`'s `WaterSource`/`WaterOpticsSource`; the
+1. The app adds `ol_water_bevy::WaterPlugin` with `mw_water`'s `WaterSource`/`WaterOpticsSource`; the
    exterior's `Ocean` body comes from `Worldspace::sea_level` (already `Some(0.0)` from `mw_world`).
 2. The scaffold stays behind `--water scaffold` until WA-1 passes (A/B), then the component, its spawn
    and the sea branch of `sync_origin` are deleted. `SkyRenderOptions::sea_level` (the atmosphere's
@@ -289,7 +289,7 @@ Moved to [history](archive/water-adapter-history.md#census-task-m-w0-real-instal
 
 ## Industry comparison
 
-The rendering and simulation techniques are compared in superfargoth `water.md`. Data semantics:
+The rendering and simulation techniques are compared in openlands `water.md`. Data semantics:
 Bethesda's engines (Morrowind's single water plane plus per-interior levels; Oblivion/Skyrim add
 per-cell water heights, water types with fog/colour records and placed water planes) and OpenMW
 (reimplements the single plane, interior levels and the `[Water]` fallback keys; its shader water adds
@@ -300,11 +300,11 @@ Ours: the same levels mapped to bodies, the look as physical optics per region (
 
 ## Owner decisions (recommendations; also in ROADMAP "M6")
 
-1. **Water approach**: own `sf_water`, porting bevy-aqua's wave/foam/optics code (MIT/Apache), not
+1. **Water approach**: own `ol_water`, porting bevy-aqua's wave/foam/optics code (MIT/Apache), not
    bevy-aqua as a dependency or fork. Recommend: yes.
 2. **Moored boats**: placed rowboats, longboats and gondolas in water bob on a soft mooring; ships stay
    static. Recommend: yes.
-3. **No generated rivers above sea level** for Bevyrrowind (`FlowOnly`): flow on existing sea-level
+3. **No generated rivers above sea level** for Scrib (`FlowOnly`): flow on existing sea-level
    channels only. Recommend: yes (a "rivers of Vvardenfell" mod could switch to `Generate { carve }`).
    **Changed by the owner 2026-12-16:** the few rivers the original has (the Odai first) become real flowing rivers, not optional;
    extra rivers are optional. See "Rivers of the original map".

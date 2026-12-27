@@ -1,10 +1,10 @@
-//! TUN-W: every tunable of the water lane's lists (`sf_water`, `sf_water_bevy`, `sf_buoyancy_bevy`,
+//! TUN-W: every tunable of the water lane's lists (`ol_water`, `ol_water_bevy`, `ol_buoyancy_bevy`,
 //! `mw_water`, this crate's swim, breath and generated water) is registered by the functions the
 //! water setup ([`crate::water::add`]) calls, so the console and `--set` reach it. The full `add`
 //! is not run here: it builds `WaterPlugin`'s material and shaders, which need the render plugins.
 
 use bevy_app::App;
-use sf_tunables_bevy::{Tunables, TunablesPlugin};
+use ol_tunables_bevy::{Tunables, TunablesPlugin};
 
 use crate::{breath, swim, water, water_network, worldgen_water};
 
@@ -26,14 +26,14 @@ fn every_lane_tunable_is_registered_by_the_water_setup() {
     water::bind_medium(&mut app);
     water::bind_flow(&mut app);
     water::bind_spray(&mut app);
-    sf_water_host_bevy::volumes::bind(&mut app);
+    ol_water_host_bevy::volumes::bind(&mut app);
     water::add_sea_state(&mut app, true);
     water::bind_sea_wind(&mut app, bevy_math::Vec2::X, None, None);
     water::add_rain(&mut app);
     swim::add(&mut app, None);
     breath::add(&mut app, breath::BreathGmsts::default());
     // `float::add` adds the plugin only beside the physics world; the plugin is what registers.
-    app.add_plugins(sf_buoyancy_bevy::BuoyancyPlugin::<water::Water>::default());
+    app.add_plugins(ol_buoyancy_bevy::BuoyancyPlugin::<water::Water>::default());
     app.add_plugins(crate::water_fx::WaterFxPlugin(None));
     let tunables = app.world().resource::<Tunables>();
     let missing: Vec<String> = water::LANE_TUNABLES
@@ -49,8 +49,8 @@ fn every_lane_tunable_is_registered_by_the_water_setup() {
 /// is what `--set` and the user file give).
 #[test]
 fn the_shore_settings_read_the_store() {
-    use sf_tunables_bevy::SetBy;
-    use sf_water::shore::{SHORE_FOAM_FULL_BREAKING, SURF_FOAM_BUMP_M, SURF_HEIGHT_GAIN};
+    use ol_tunables_bevy::SetBy;
+    use ol_water::shore::{SHORE_FOAM_FULL_BREAKING, SURF_FOAM_BUMP_M, SURF_HEIGHT_GAIN};
     let mut app = App::new();
     app.add_plugins(TunablesPlugin);
     {
@@ -68,9 +68,9 @@ fn the_shore_settings_read_the_store() {
 /// M2: an override of the water level map's layout lands in `LevelMapSettings` and changes its layout.
 #[test]
 fn an_override_of_the_level_map_layout_changes_the_settings() {
-    use sf_tunables_bevy::SetBy;
-    use sf_water::level_map::{FINEST_M, LEVELS, TEXELS};
-    use sf_water_bevy::LevelMapSettings;
+    use ol_tunables_bevy::SetBy;
+    use ol_water::level_map::{FINEST_M, LEVELS, TEXELS};
+    use ol_water_bevy::LevelMapSettings;
     let mut app = App::new();
     app.add_plugins(TunablesPlugin);
     app.init_resource::<LevelMapSettings>();
@@ -97,8 +97,8 @@ fn an_override_of_the_level_map_layout_changes_the_settings() {
 /// 10 rings by default; the finest ring reaches the window's cells).
 #[test]
 fn an_override_of_the_clipmap_reaches_the_settings() {
-    use sf_tunables_bevy::SetBy;
-    use sf_water_bevy::{ClipmapSettings, WATER_CLIPMAP_BASE_SPACING, WATER_CLIPMAP_RINGS};
+    use ol_tunables_bevy::SetBy;
+    use ol_water_bevy::{ClipmapSettings, WATER_CLIPMAP_BASE_SPACING, WATER_CLIPMAP_RINGS};
     let mut app = App::new();
     app.add_plugins(TunablesPlugin);
     app.init_resource::<ClipmapSettings>();
@@ -121,8 +121,8 @@ fn an_override_of_the_clipmap_reaches_the_settings() {
 /// BG-523: `water.cascades` overrides the quality tier's cascade count, 0 gives it back.
 #[test]
 fn an_override_of_the_cascades_changes_the_count() {
-    use sf_tunables_bevy::SetBy;
-    use sf_water_bevy::{WaterCascades, WaterQuality, WATER_CASCADES};
+    use ol_tunables_bevy::SetBy;
+    use ol_water_bevy::{WaterCascades, WaterQuality, WATER_CASCADES};
     let mut app = App::new();
     app.add_plugins(TunablesPlugin);
     app.init_resource::<WaterCascades>();

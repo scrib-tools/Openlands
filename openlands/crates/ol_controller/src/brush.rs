@@ -4,9 +4,9 @@
 //! between them, times what a body doesn't soften. A body's feet take what its own way toward the other leaves of it.
 
 use glam::Vec3;
-use sf_tunables::{AnyDef, Def, Net, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Net, Source, Unit, def};
 
-// spec: superfargoth/docs/specs/brush.md
+// spec: openlands/docs/specs/brush.md
 pub const ENABLED: Def<bool> = def!(bool "body.brush.enabled" = false)
     .help("People who touch give way with the shoulder, and with steps when the stumble is on; off: they only stop")
     .source(Source::Guess)

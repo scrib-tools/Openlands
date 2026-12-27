@@ -1,4 +1,4 @@
-//! Dev hot re-bake of animation during play (MQ21, `bevyrrowind/docs/specs/motion-quality.md`; dev
+//! Dev hot re-bake of animation during play (MQ21, `scrib/docs/specs/motion-quality.md`; dev
 //! builds only: [`mw_boot_bevy::hot_reload::ENABLED`]).
 //!
 //! - **Trigger**: a [`DataChanged`] naming the clip slot manifest (`animation/sources.ron`, a VFS file:
@@ -26,13 +26,13 @@ use mw_bake::anim::AnimLibrary;
 use mw_bake::anim_hot::{HotAnimBake, HotBakeOutcome, HotBakeSetup};
 use mw_boot_bevy::hot_reload::DataChanged;
 use mw_graphs::sources::SourcesManifest;
-use sf_anim_bevy::{AnimAsset, Animator};
-use sf_character_bevy::Characters;
-use sf_scenekit_bevy::{ActiveKit, KitToast, Look};
-use sf_tunables_bevy::Tunables;
-use sf_vfs::Vfs;
+use ol_anim_bevy::{AnimAsset, Animator};
+use ol_character_bevy::Characters;
+use ol_scenekit_bevy::{ActiveKit, KitToast, Look};
+use ol_tunables_bevy::Tunables;
+use ol_vfs::Vfs;
 
-// The confirmation line's place and size: the scene kit's toast layout (`sf_scenekit_bevy`), so both
+// The confirmation line's place and size: the scene kit's toast layout (`ol_scenekit_bevy`), so both
 // read the same; its font, colours and time are the kit's tunables.
 // tunables: const (layout: dev-only confirmation line, the scene kit toast's own layout)
 const TOAST_BOTTOM_PX: f32 = 48.0;
@@ -71,7 +71,7 @@ struct HotToast {
 }
 
 /// Adds the hot re-bake (dev builds; a no-op otherwise).
-pub fn add(app: &mut App, setup: HotBakeSetup, db: Arc<sf_records::RecordDb>) {
+pub fn add(app: &mut App, setup: HotBakeSetup, db: Arc<ol_records::RecordDb>) {
     if !mw_boot_bevy::hot_reload::ENABLED {
         return;
     }
@@ -217,8 +217,8 @@ fn show_toast(mut commands: Commands, mut toast: ResMut<HotToast>, real: Res<Tim
     let Some(at) = toast.at else { return };
     let seconds = tunables
         .as_deref()
-        .and_then(|t| t.id_of(&sf_scenekit_bevy::sf_scenekit::TOAST_S).ok().map(|id| t.read(id)))
-        .unwrap_or_else(|| sf_scenekit_bevy::sf_scenekit::TOAST_S.default_value());
+        .and_then(|t| t.id_of(&ol_scenekit_bevy::ol_scenekit::TOAST_S).ok().map(|id| t.read(id)))
+        .unwrap_or_else(|| ol_scenekit_bevy::ol_scenekit::TOAST_S.default_value());
     let showing = real.elapsed_secs() - at < seconds;
     let Some(node) = toast.node else {
         let look = Look::from_tunables(tunables.as_deref());

@@ -1,5 +1,5 @@
 //! The surf audio bridge (`shore-sim.md` S9; Swash `src/audio/bridge.ts` at `3ff9796`, MIT): what the simulated shore
-//! and the listener mean for the ears. Each frame the act of listening is written into [`sf_audio_bevy::surf::SurfAudio`]:
+//! and the listener mean for the ears. Each frame the act of listening is written into [`ol_audio_bevy::surf::SurfAudio`]:
 //! the listener's position, heading and submersion in the shore's local frame (the frame `SurfSense`'s sectors are in),
 //! the eight sector energies from the GPU readback (`ShoreSectors`), the swell height as the sea state, the wind and the
 //! signed distance to the waterline (a [`ShoreMap`] built once per square from the level's bed; Swash reads the sand
@@ -12,16 +12,16 @@ use bevy_camera::Camera;
 use bevy_ecs::prelude::*;
 use bevy_math::{Vec2, Vec3};
 use bevy_transform::components::GlobalTransform;
-use sf_audio::surf::{AudioFrame, ShoreMap, SurfSector, SurfTuning};
-use sf_audio_bevy::surf::SurfAudio;
-use sf_shore::tunables as t;
-use sf_shore::{ShoreFrame, ShoreSettings, ShoreSetup};
-use sf_tunables_bevy::Tunables;
+use ol_audio::surf::{AudioFrame, ShoreMap, SurfSector, SurfTuning};
+use ol_audio_bevy::surf::SurfAudio;
+use ol_shore::tunables as t;
+use ol_shore::{ShoreFrame, ShoreSettings, ShoreSetup};
+use ol_tunables_bevy::Tunables;
 
 use crate::render::{ShoreRuntime, ShoreSectors};
 
 /// Cells per side of the shore map built from the bed (Swash's `ShoreMap` `SIZE`, `bridge.ts:12`).
-const MAP_SIZE: usize = 256; // tunables: const (layout: cells per side, matches sf_audio shore_map SIZE)
+const MAP_SIZE: usize = 256; // tunables: const (layout: cells per side, matches ol_audio shore_map SIZE)
 /// Ears this far below the calm sea count as fully under when nobody says better (`bridge.ts:15`).
 const UNDER: f64 = 0.25;
 
@@ -47,7 +47,7 @@ pub(crate) fn shore_map_from_bed(bed: &[f32], cells: u32, frame: &ShoreFrame, dx
             }
         }
     }
-    let dist = sf_shore::sand::signed_shore_distance(&h, MAP_SIZE as u32, size);
+    let dist = ol_shore::sand::signed_shore_distance(&h, MAP_SIZE as u32, size);
     let mut origin = Vec::with_capacity(MAP_SIZE * MAP_SIZE * 2);
     for k in 0..MAP_SIZE * MAP_SIZE {
         origin.push(h[k]);
@@ -108,7 +108,7 @@ pub(crate) fn hearing(
 /// The synth's values from the `shore.audio.*` tunables (registered by `ShoreSettings::read`, called first).
 pub(crate) fn surf_tuning(store: &Tunables) -> Option<SurfTuning> {
     // Through the shortest decimal, so a default of 0.39 reaches the synth as 0.39, not as the f32's 0.38999998.
-    let f = |d: &sf_tunables::Def<f32>| store.id_of(d).ok().map(|id| {
+    let f = |d: &ol_tunables::Def<f32>| store.id_of(d).ok().map(|id| {
         let v = store.read(id);
         v.to_string().parse::<f64>().unwrap_or_else(|_| f64::from(v))
     });
@@ -136,10 +136,10 @@ pub(crate) fn drive_shore_audio(
     audio: Option<ResMut<SurfAudio>>,
     runtime: Option<Res<ShoreRuntime>>,
     sectors: Option<Res<ShoreSectors>>,
-    cameras: Query<(&GlobalTransform, &Camera), sf_view_bevy::GameView>,
+    cameras: Query<(&GlobalTransform, &Camera), ol_view_bevy::GameView>,
     mut tunables: ResMut<Tunables>,
     mut maps: Local<Option<(Arc<ShoreSetup>, u64, ShoreMap)>>,
-    water_frame: Option<Res<sf_water_bevy::WaterFrame>>,
+    water_frame: Option<Res<ol_water_bevy::WaterFrame>>,
 ) {
     let Some(mut audio) = audio else { return };
     // The runtime's setup: the pinned square's or the moving window's (D3: both are heard).
@@ -192,10 +192,10 @@ mod tests {
     use bevy_app::{App, Update};
     use bevy_camera::Camera;
     use bevy_transform::components::GlobalTransform;
-    use sf_shore::ShoreSettings;
-    use sf_tunables::SetBy;
-    use sf_tunables::Tunables as Store;
-    use sf_tunables_bevy::Tunables;
+    use ol_shore::ShoreSettings;
+    use ol_tunables::SetBy;
+    use ol_tunables::Tunables as Store;
+    use ol_tunables_bevy::Tunables;
 
     fn settings() -> ShoreSettings {
         let mut store = Store::default();
@@ -269,9 +269,9 @@ mod tests {
         let swim = hearing(frame, 0.0, eye_w, forward_w, &mut map, &sectors, Some(0.4), &s);
         assert_eq!(swim.submersion, 0.4);
         // The packed frame fits the synth's wire format.
-        let mut packed = [0.0f32; sf_audio::surf::FRAME_SIZE];
-        sf_audio::surf::pack_frame(&f, &mut packed);
-        assert_eq!(packed[sf_audio::surf::FRAME_SECTORS + 3 * 4], 0.7);
+        let mut packed = [0.0f32; ol_audio::surf::FRAME_SIZE];
+        ol_audio::surf::pack_frame(&f, &mut packed);
+        assert_eq!(packed[ol_audio::surf::FRAME_SECTORS + 3 * 4], 0.7);
     }
 
     /// The `shore.audio.*` values equal Swash's (what the synth ran on before they were declared) and an override reaches
@@ -279,7 +279,7 @@ mod tests {
     #[test]
     fn the_surf_tunables_default_to_swash_and_an_override_reaches_the_synth() {
         let mut store = Tunables(Store::default());
-        for d in sf_shore::TUNABLES {
+        for d in ol_shore::TUNABLES {
             store.0.register_any(*d).expect("registers");
         }
         assert_eq!(surf_tuning(&store), Some(SurfTuning::SWASH), "defaults are the old constants");
@@ -289,11 +289,11 @@ mod tests {
         assert_eq!(tuned.output_gain, 0.5);
         // The same wind blows quieter through the synth at half the output gain.
         let level = |tuning: &SurfTuning| {
-            let mut synth = sf_audio::surf::SurfSynth::new(sf_audio::surf::SAMPLE_RATE, 1);
+            let mut synth = ol_audio::surf::SurfSynth::new(ol_audio::surf::SAMPLE_RATE, 1);
             synth.set_tuning(tuning);
-            let mut frame = [0.0f32; sf_audio::surf::FRAME_SIZE];
-            sf_audio::surf::pack_frame(&AudioFrame { wind: 12.0, dt: 0.01, ..AudioFrame::default() }, &mut frame);
-            let (mut l, mut r) = ([0.0f32; sf_audio::surf::BLOCK], [0.0f32; sf_audio::surf::BLOCK]);
+            let mut frame = [0.0f32; ol_audio::surf::FRAME_SIZE];
+            ol_audio::surf::pack_frame(&AudioFrame { wind: 12.0, dt: 0.01, ..AudioFrame::default() }, &mut frame);
+            let (mut l, mut r) = ([0.0f32; ol_audio::surf::BLOCK], [0.0f32; ol_audio::surf::BLOCK]);
             let mut peak = 0.0f32;
             for _ in 0..400 {
                 synth.set_frame(&frame, 0);
@@ -311,7 +311,7 @@ mod tests {
     fn the_audio_switch_override_reaches_the_bridge() {
         let setup = Arc::new(crate::gpu_tests::beach_setup());
         let mut store = Tunables(Store::default());
-        for d in sf_shore::TUNABLES {
+        for d in ol_shore::TUNABLES {
             store.0.register_any(*d).expect("registers");
         }
         let mut app = App::new();
@@ -329,14 +329,14 @@ mod tests {
         assert!((frame.position[1] - 1.7).abs() < 1e-4 && frame.position[0].abs() < 1e-4, "{:?}", frame.position);
         {
             let mut t = app.world_mut().resource_mut::<Tunables>();
-            let id = t.id_of(&sf_shore::tunables::AUDIO).expect("registered");
+            let id = t.id_of(&ol_shore::tunables::AUDIO).expect("registered");
             t.write(id, false, SetBy::User).expect("in range");
         }
         app.update();
         assert!(!app.world().resource::<SurfAudio>().enabled, "off silences the bridge");
         {
             let mut t = app.world_mut().resource_mut::<Tunables>();
-            let id = t.id_of(&sf_shore::tunables::AUDIO).expect("registered");
+            let id = t.id_of(&ol_shore::tunables::AUDIO).expect("registered");
             t.write(id, true, SetBy::User).expect("in range");
         }
         app.update();

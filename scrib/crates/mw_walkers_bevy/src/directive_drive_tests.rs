@@ -14,28 +14,28 @@ use bevy_math::Vec3;
 use mw_ai::MorrowindPolicy;
 use mw_ai::packages::PackageExtra;
 use mw_world::convert::UNIT_METERS_F64;
-use sf_ai::{
+use ol_ai::{
     DirectiveId, DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, DirectiveStatus, GameTime, Limit,
     ModernPolicy,
 };
-use sf_ai_bevy::body::AiHurry;
-use sf_ai_bevy::{AiActor, AiDirectives};
-use sf_controller_bevy::{MoveIntent, Mover, MoverParams};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_nav::{ClassTiling, QueryFilter, RegionFrame, RingLayout, TileKey, TileState};
-use sf_nav_bevy::{BakedNavRing, NavCorridor, NavMeshes};
-use sf_sky_bevy::GameClock;
-use sf_world::Location;
+use ol_ai_bevy::body::AiHurry;
+use ol_ai_bevy::{AiActor, AiDirectives};
+use ol_controller_bevy::{MoveIntent, Mover, MoverParams};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_nav::{ClassTiling, QueryFilter, RegionFrame, RingLayout, TileKey, TileState};
+use ol_nav_bevy::{BakedNavRing, NavCorridor, NavMeshes};
+use ol_sky_bevy::GameClock;
+use ol_world::Location;
 use tes3::esp::{AiPackage, AiTravelPackage, AiWanderPackage};
 
 use super::drive_tests::{SPEED, app_with, home, nav_ws, spawn_wanderer};
 use super::{ActorSpace, Walker};
 use crate::directive_drive::{DirectiveDrive, TravelSettings};
-use sf_people_bevy::directive_drive::{TRAVEL_END_TOLERANCE_M, drive_directives};
+use ol_people_bevy::directive_drive::{TRAVEL_END_TOLERANCE_M, drive_directives};
 use crate::directives::AiPackageExtras;
 use crate::greeting::GreetSystems;
-use sf_people_bevy::performer::HostSystems;
+use ol_people_bevy::performer::HostSystems;
 use crate::reaction::Reaction;
 use crate::script_ai::{AiRuns, ScriptAiPush};
 
@@ -111,7 +111,7 @@ fn a_go_to_walks_to_its_point_finishes_then_the_wander_resumes_around_it() {
             break;
         }
         assert_eq!(stack(&app, 1).status(go_to), DirectiveStatus::Serving);
-        assert!(world.get::<sf_people_bevy::performer::WalkerBody>(e).unwrap().moved(), "tick {tick}: the go_to does not own the actor");
+        assert!(world.get::<ol_people_bevy::performer::WalkerBody>(e).unwrap().moved(), "tick {tick}: the go_to does not own the actor");
         let walker = world.get::<Walker>(e).unwrap();
         assert_eq!(walker.driver.arrival_count(), 0, "tick {tick}: the wander ran during the go_to");
     }
@@ -122,7 +122,7 @@ fn a_go_to_walks_to_its_point_finishes_then_the_wander_resumes_around_it() {
     assert_eq!(s.len(), 1, "the finished go_to left the stack");
     assert_eq!(s.status(stay), DirectiveStatus::Serving, "the wander is the next top");
     let drive = app.world().get::<DirectiveDrive>(e).unwrap();
-    assert!(!app.world().get::<sf_people_bevy::performer::WalkerBody>(e).unwrap().moved());
+    assert!(!app.world().get::<ol_people_bevy::performer::WalkerBody>(e).unwrap().moved());
     assert_eq!((drive.stats.goto_started, drive.stats.goto_finished, drive.stats.goto_failed_walks), (1, 1, 0));
 
     // The wander's home is where it first served: the arrival point.
@@ -156,7 +156,7 @@ fn a_record_wander_alone_runs_unchanged() {
     for tick in 0..(60 * HZ) {
         app.update();
         let world = app.world();
-        assert!(!world.get::<sf_people_bevy::performer::WalkerBody>(e).unwrap().moved(), "tick {tick}: the wander was paused");
+        assert!(!world.get::<ol_people_bevy::performer::WalkerBody>(e).unwrap().moved(), "tick {tick}: the wander was paused");
         farthest = farthest.max(planar(world.get::<Mover>(e).unwrap().loco.position, home()));
     }
     assert_eq!(stack(&app, 1).status(ids[0]), DirectiveStatus::Serving);
@@ -357,17 +357,17 @@ fn a_stay_near_gives_an_actor_without_a_walker_one() {
 /// BG-582: how far a script's walk goes is Morrowind's rule, so the game's file says it; the framework sets no limit of its own.
 #[test]
 fn the_games_file_gives_a_walk_morrowinds_distances() {
-    use sf_tunables_bevy::sf_tunables::presets;
+    use ol_tunables_bevy::ol_tunables::presets;
     let framework = TravelSettings::default();
     assert!(framework.max_range_m > 1000.0, "{framework:?}");
     let mut app = app_with(|_| {});
-    let mut db = sf_records::RecordDb::default();
+    let mut db = ol_records::RecordDb::default();
     db.register_serde::<presets::TunableRecord>(presets::TUNABLE_KIND).expect("the kind");
     let src = db.add_source("mw", &[]);
-    let read = sf_records::apply_record_file(&mut db, src, &mw_base::GAME.text("records/tunables.ron"), sf_records::RecordFormat::Ron);
+    let read = ol_records::apply_record_file(&mut db, src, &mw_base::GAME.text("records/tunables.ron"), ol_records::RecordFormat::Ron);
     assert!(read.expect("tunables.ron parses").errors.is_empty());
-    let values = sf_tunables_bevy::presets::mod_values(&db);
-    let mut store = app.world_mut().resource_mut::<sf_tunables_bevy::Tunables>();
+    let values = ol_tunables_bevy::presets::mod_values(&db);
+    let mut store = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
     let refused = presets::apply_mod_values(&mut store, values.iter().map(|(n, r, m)| (n.as_str(), r, m.clone())));
     assert!(!refused.iter().any(|r| r.contains("ai.travel.")), "{refused:?}");
     app.update();
@@ -425,11 +425,11 @@ fn an_investigation_walks_to_its_place_and_stands_there() {
     assert_eq!(stack(&app, 1).status(look), DirectiveStatus::Serving, "arriving does not finish an investigation");
     let drive = app.world().get::<DirectiveDrive>(e).unwrap();
     assert_eq!((drive.stats.goto_started, drive.stats.goto_finished), (1, 0));
-    assert!(app.world().get::<sf_people_bevy::performer::WalkerBody>(e).unwrap().moved(), "the investigation owns the actor");
+    assert!(app.world().get::<ol_people_bevy::performer::WalkerBody>(e).unwrap().moved(), "the investigation owns the actor");
     assert_eq!(app.world().get::<Walker>(e).unwrap().driver.arrival_count(), 0, "the wander stayed paused");
 }
 
-/// A witness's walk to a guard as `sf_crime_bevy::walk_report` gives it (an `Investigate` of source `Reaction` and origin
+/// A witness's walk to a guard as `ol_crime_bevy::walk_report` gives it (an `Investigate` of source `Reaction` and origin
 /// `crime.report`, and an [`AiHurry`]), in the middle of the actor's wander: its body gets within reach faster than it
 /// walks and stands there; taken back, it wanders on around its old home.
 #[test]
@@ -512,7 +512,7 @@ pub(super) fn count_body_writes<A, B, C>(app: &mut App, from: impl IntoSystemSet
         FixedUpdate,
         (
             (|now: SystemChangeTick, mut seen: ResMut<BodyWrites>| seen.before = now.this_run()).after(from).before(system),
-            (|now: SystemChangeTick, bodies: Query<Ref<sf_people_bevy::performer::WalkerBody>>, mut seen: ResMut<BodyWrites>| {
+            (|now: SystemChangeTick, bodies: Query<Ref<ol_people_bevy::performer::WalkerBody>>, mut seen: ResMut<BodyWrites>| {
                 let written = bodies.iter().filter(|b| b.last_changed().is_newer_than(seen.before, now.this_run())).count();
                 seen.writes += written;
             })
@@ -561,7 +561,7 @@ fn tiles_east(app: &mut App, east: TileState) {
             regions: std::collections::BTreeMap::new(),
             default_regions: vec![RegionFrame { region: 0, origin: WorldPos::ORIGIN }],
         };
-        let store = sf_bake::Store::open(dir.path()).unwrap();
+        let store = ol_bake::Store::open(dir.path()).unwrap();
         app.insert_resource(BakedNavRing::new(store, std::sync::Arc::default(), layout, None));
     }
     let mut ring = app.world_mut().resource_mut::<BakedNavRing>();
@@ -616,9 +616,9 @@ fn a_go_to_and_a_wander_stand_at_a_tile_being_built_and_walk_on() {
 fn people_at_a_tile_being_built(queue_m: f32) -> (App, Vec<(u128, DirectiveId)>, Vec<u128>) {
     let mut app = app_with(|_| {});
     {
-        let mut t = app.world_mut().resource_mut::<sf_tunables_bevy::Tunables>();
-        let id = t.0.id_of(&sf_nav_bevy::corridor::CORRIDOR_WAIT_QUEUE_M).expect("registered");
-        t.0.write(id, queue_m, sf_tunables_bevy::SetBy::Console).expect("in range");
+        let mut t = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
+        let id = t.0.id_of(&ol_nav_bevy::corridor::CORRIDOR_WAIT_QUEUE_M).expect("registered");
+        t.0.write(id, queue_m, ol_tunables_bevy::SetBy::Console).expect("in range");
     }
     tiles_east(&mut app, TileState::Building);
     let to = Location::new(nav_ws(), home().offset(TRAVEL));
@@ -658,7 +658,7 @@ fn people_behind_the_first_at_a_tile_being_built_wait_too() {
 /// served without a floor, and is served again on the new one.
 #[test]
 fn a_tile_that_goes_and_comes_back_under_a_stander_is_asked_for() {
-    use sf_nav::{AgentClass, BuildConfig, LinkRules, TileInput};
+    use ol_nav::{AgentClass, BuildConfig, LinkRules, TileInput};
 
     let mut app = app_with(|_| {});
     let (e, _) = spawn(&mut app, 1, vec![DirectiveKind::Investigate(Location::new(nav_ws(), home().offset(TRAVEL)))]);
@@ -666,7 +666,7 @@ fn a_tile_that_goes_and_comes_back_under_a_stander_is_asked_for() {
         app.update();
     }
     let asked = |app: &App| app.world().get::<DirectiveDrive>(e).unwrap().stats.navmesh_asked;
-    let walks = |app: &App| app.world().get::<sf_people_bevy::performer::WalkerBody>(e).unwrap().asked(sf_people_bevy::performer::Part::Walk).is_some();
+    let walks = |app: &App| app.world().get::<ol_people_bevy::performer::WalkerBody>(e).unwrap().asked(ol_people_bevy::performer::Part::Walk).is_some();
     let before = asked(&app);
     app.update();
     assert_eq!((asked(&app), walks(&app)), (before, true), "it stands");

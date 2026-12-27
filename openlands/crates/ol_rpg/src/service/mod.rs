@@ -10,7 +10,7 @@ mod purse;
 mod trade;
 
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
+use ol_records::RecordId;
 use smallvec::SmallVec;
 
 use crate::equip::Loadout;
@@ -175,7 +175,7 @@ pub enum EntryRefusal {
 }
 
 /// A position in a worldspace: `WorldPos`'s canonical form (cell plus offset), kept as plain
-/// arrays because this crate does not depend on `sf_coords`.
+/// arrays because this crate does not depend on `ol_coords`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct TravelPos {
     pub cell: [i32; 3],

@@ -18,8 +18,8 @@ fn texture_ids_follow_the_canonical_stem() {
     // Only the last segment's extension goes; a dotted folder stays, and a dotfile keeps its name.
     assert_ne!(texture_id("textures/a.b/c.dds"), texture_id("textures/a/c.dds"));
     assert_ne!(texture_id("textures/.x"), texture_id("textures/"));
-    // The canonical form is `sf_vfs::VfsPath`'s.
-    let canon = sf_vfs::VfsPath::new("Textures\\Sub\\TX_A.dds").unwrap();
+    // The canonical form is `ol_vfs::VfsPath`'s.
+    let canon = ol_vfs::VfsPath::new("Textures\\Sub\\TX_A.dds").unwrap();
     assert_eq!(texture_id(canon.as_str()), texture_id("Textures\\Sub\\TX_A.dds"));
     // Pinned: ids are stored in products and must not drift. FNV-1a 64 reference vectors.
     assert_eq!(texture_id("a"), 0xaf63_dc4c_8601_ec8c);

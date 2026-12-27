@@ -1,4 +1,4 @@
-//! Creature tactics and the sheet of one rig (C6f; `superfargoth/docs/specs/combat-npc.md` "Creatures (C6f)").
+//! Creature tactics and the sheet of one rig (C6f; `openlands/docs/specs/combat-npc.md` "Creatures (C6f)").
 //!
 //! Game-agnostic: a rig's attack clips become one sheet move each; the longest lunge at or above [`LUNGE_M`] is the one
 //! `Charged` + `WallStagger` row; a species file wins over the generated default. The host passes clip knowledge in as
@@ -8,7 +8,7 @@
 
 use crate::npc::{MoveGeometry, TacticRow, Tactics, Whiff};
 use crate::tokens::TokenKind;
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 /// A creature move whose baked root travel (`Start` to `Hit`) is at least this is a lunge: the one `Charged` row of
 /// the generated sheet. 0.75 m marks 12 rigs of 75 (`combat-npc.md` "Creatures (C6f)").
@@ -161,7 +161,7 @@ pub fn build_rig_sheet(template: &SheetDef, id: &str, has_clip: &dyn Fn(&str) ->
     let turn = template.defaults.turn;
     let mut dropped = Vec::new();
     for (key, m) in &mut def.moves {
-        if m.category != sf_action::Category::Attack {
+        if m.category != ol_action::Category::Attack {
             continue;
         }
         let Some(clip) = m.slots.first().and_then(|s| clip_of(s)) else { continue };

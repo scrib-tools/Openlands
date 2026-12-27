@@ -1,10 +1,10 @@
 //! Pick and probe sessions on the host (crime-locks.md "The pick seam", "Host, client, co-op";
 //! slice `LW11a` part 2). A `Pick` or `Probe` [`LockRequest`] opens a session that runs one
-//! challenge kind (`sf_crime::challenge`); the lock rules settle its results without knowing which
+//! challenge kind (`ol_crime::challenge`); the lock rules settle its results without knowing which
 //! kind ran.
 //!
 //! - **Registry** ([`ChallengeSolvers`]): solver id to `Arc<dyn ChallengeSolver>`, filled by plugins
-//!   (the host registers `roll` and `sweet_spot`). [`ChallengeViews`]: the views this client has (`sf_rpg_ui` adds
+//!   (the host registers `roll` and `sweet_spot`). [`ChallengeViews`]: the views this client has (`ol_rpg_ui` adds
 //!   its own); [`ChallengeKinds`]: the merged kind and slot records (the game builds it from its
 //!   records; empty = every slot runs `roll`).
 //! - **Open** ([`open_sessions`], fixed tick, after `apply_locks`): the player's held tool and stats
@@ -38,18 +38,18 @@ use std::sync::Arc;
 
 use bevy_app::App;
 use bevy_ecs::prelude::*;
-use sf_crime::challenge::{
+use ol_crime::challenge::{
     ChallengeCatalog, ChallengeEnd, ChallengeEvent, ChallengeInput, ChallengeKindDef, ChallengeMode, ChallengeSolver,
     ChallengeStart, Params, ROLL, RollSolver, SLOT_PICK, SLOT_PROBE, SolverState, resolve_params, rules_version, session_seed,
 };
-use sf_crime::sweet_spot::{SWEET_SPOT, SweetSpotSolver};
-use sf_crime::{AttemptKind, LockOutcome, LockRules, LockTier, ObjectLaw, PickIn, ProbeIn, RollMode, Tool, VerbClass, effective_chance};
-use sf_ids::PlayerId;
-use sf_interaction_bevy::{InteractionTick, UseApproved};
-use sf_records::RecordId;
-use sf_tunables::{AnyDef, Def, def};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world::PlacementId;
+use ol_crime::sweet_spot::{SWEET_SPOT, SweetSpotSolver};
+use ol_crime::{AttemptKind, LockOutcome, LockRules, LockTier, ObjectLaw, PickIn, ProbeIn, RollMode, Tool, VerbClass, effective_chance};
+use ol_ids::PlayerId;
+use ol_interaction_bevy::{InteractionTick, UseApproved};
+use ol_records::RecordId;
+use ol_tunables::{AnyDef, Def, def};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world::PlacementId;
 
 use crate::host::{
     CrimeHostRules, CrimeHostSettings, CrimeView, LockAction, LockAttempted, LockChanged, LockRequest, LockSkillUsed, LockTools,
@@ -58,11 +58,11 @@ use crate::host::{
 
 // --- Tunables ---------------------------------------------------------------------------------
 
-const fn gp<T: sf_tunables::Type>(d: Def<T>) -> Def<T> {
-    d.source(sf_tunables::Source::Guess)
-        .scope(sf_tunables::Scope::Dev)
-        .net(sf_tunables::Net::Gameplay)
-        .lifetime(sf_tunables::Lifetime::Live)
+const fn gp<T: ol_tunables::Type>(d: Def<T>) -> Def<T> {
+    d.source(ol_tunables::Source::Guess)
+        .scope(ol_tunables::Scope::Dev)
+        .net(ol_tunables::Net::Gameplay)
+        .lifetime(ol_tunables::Lifetime::Live)
 }
 
 pub const TERM_FULL: Def<f32> = gp(def!(float "lock.term_full" = 100.0)
@@ -87,8 +87,8 @@ pub const SNAP_MASTER: Def<f32> = gp(def!(float "lock.snap_chance.master" = 0.4)
     .range(0.0, 1.0)
     .help("Chance a jam snaps the pick on a Master lock"));
 
-const fn view<T: sf_tunables::Type>(d: Def<T>) -> Def<T> {
-    d.source(sf_tunables::Source::Guess).scope(sf_tunables::Scope::Dev).lifetime(sf_tunables::Lifetime::Live)
+const fn view<T: ol_tunables::Type>(d: Def<T>) -> Def<T> {
+    d.source(ol_tunables::Source::Guess).scope(ol_tunables::Scope::Dev).lifetime(ol_tunables::Lifetime::Live)
 }
 
 pub const BY_HAND: Def<bool> = view(def!(bool "lock.by_hand" = false)
@@ -156,7 +156,7 @@ impl ChallengeSolvers {
     }
 }
 
-/// The challenge views this client can show (`sf_rpg_ui` adds its own ids).
+/// The challenge views this client can show (`ol_rpg_ui` adds its own ids).
 #[derive(Resource, Clone, Debug, Default)]
 pub struct ChallengeViews(pub BTreeSet<String>);
 

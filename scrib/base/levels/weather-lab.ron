@@ -1,4 +1,4 @@
-// Synthetic test level (docs/specs/test-levels.md, "Weather lab"; superfargoth weather/patches.md, visual check WE-27): weather
+// Synthetic test level (docs/specs/test-levels.md, "Weather lab"; openlands weather/patches.md, visual check WE-27): weather
 // that travels. An 8 km grey plate with a 50 m white tower every 1.5 km, a 300 m ridge in the east, a roof on four posts beside the start, and climates of its
 // own (`climates`: weather-lab.climates.ron). No weather is pinned. Meters, y up, x east, z south.
 (

@@ -4,7 +4,7 @@
 
 use bevy_ecs::prelude::*;
 use bevy_math::{IVec4, Mat4, Vec4};
-use sf_surface::view::DebugView;
+use ol_surface::view::DebugView;
 
 /// Slots: the shelter matrix (4 columns), window, cells, shelter, misc, time, canopy, cover (snow,
 /// ash), cover UV at the origin, the trail ring's placement (W6a), the far shelter level (SW-5e:
@@ -61,7 +61,7 @@ pub struct SurfaceUniform {
     pub debug: DebugView,
     /// The puddle water level's cap (`misc.z`; `surface.puddle.level_cap`, `crate::puddle`).
     pub puddle_level_cap: f32,
-    /// x: animation seconds (wrapped at `sf_surface::layer::RIPPLE_TIME_WRAP_S`, still while no
+    /// x: animation seconds (wrapped at `ol_surface::layer::RIPPLE_TIME_WRAP_S`, still while no
     /// rings show), y: rain at the camera (0..1; puddle rings, W4).
     pub time: Vec4,
     /// x: 1 when the canopy map is valid; y: share of the rain a full leaf canopy lets through;
@@ -112,7 +112,7 @@ impl Default for SurfaceUniform {
             shelter: Vec4::ZERO,
             flags: 0,
             debug: DebugView::Off,
-            puddle_level_cap: sf_surface::layer::PUDDLE_LEVEL_CAP,
+            puddle_level_cap: ol_surface::layer::PUDDLE_LEVEL_CAP,
             time: Vec4::ZERO,
             canopy: Vec4::ZERO,
             cover: [Vec4::ZERO; 2],

@@ -1,6 +1,6 @@
 //! A long life for the streaming: two places in one worldspace and a hall behind a door, walked, travelled and loaded
 //! again hundreds of times, over the real stages, the real fade and cooked models from a store. After the warm-up
-//! nothing may be held more of than before (`sf_diag_bevy::Levels` names what is).
+//! nothing may be held more of than before (`ol_diag_bevy::Levels` names what is).
 //!
 //! Stood in for: the player (the camera is put where a step, a door or a load takes it), the save file (a load is the
 //! blackout, a replaced overlay and the travel with a reload its hook asks for), the fade's seconds (none) and the
@@ -13,10 +13,10 @@ use std::time::Duration;
 use bevy::prelude::*;
 use big_space::prelude::FloatingOrigin;
 use glam::DVec3;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_diag_bevy::Levels;
-use sf_vfs::VfsPath;
-use sf_world::{IndexParams, IndexedPlacement, Location, MemoryIndex, ModelInfo, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_diag_bevy::Levels;
+use ol_vfs::VfsPath;
+use ol_world::{IndexParams, IndexedPlacement, Location, MemoryIndex, ModelInfo, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
 
 use super::tests::{settle, streaming_app_config, ws};
 use super::*;
@@ -55,9 +55,9 @@ fn index() -> MemoryIndex {
     let mut index = MemoryIndex::new();
     let outside = [row("village", 0.0, 12), row(FARM, FARM_X, 6)].concat();
     for (space, placements) in [(ws(), outside), (hall(), row("hall", 0.0, 3))] {
-        let (pages, _) = sf_world::build_pages(&params, placements, &model);
-        let directory = sf_world::build_directory(space, &params, &pages);
-        index.insert(&sf_world::WorldIndex { directory, pages, stats: sf_world::IndexStats::default() });
+        let (pages, _) = ol_world::build_pages(&params, placements, &model);
+        let directory = ol_world::build_directory(space, &params, &pages);
+        index.insert(&ol_world::WorldIndex { directory, pages, stats: ol_world::IndexStats::default() });
     }
     index
 }
@@ -154,7 +154,7 @@ fn levels() -> Levels {
         .name::<StreamCell>()
         .hold("Assets<Mesh>", assets::<Mesh>)
         .hold("Assets<StandardMaterial>", assets::<StandardMaterial>)
-        .hold("Assets<CookedModelAsset>", assets::<sf_model_bevy::CookedModelAsset>)
+        .hold("Assets<CookedModelAsset>", assets::<ol_model_bevy::CookedModelAsset>)
         .hold("things in processing range", |w| w.resource::<Processed>().0.len())
         .hold("worldspaces registered", |w| w.resource::<WorldspaceRegistry>().len())
         .hold("layer pairs", |w| w.resource::<WorldspaceRegistry>().pairs_allocated());
@@ -213,7 +213,7 @@ fn long_life_names_what_a_door_leaves_behind() {
 /// A disk that fails the first read of the hall's index.
 struct Stumbles(MemoryIndex, std::sync::atomic::AtomicBool);
 
-impl sf_world::IndexReader for Stumbles {
+impl ol_world::IndexReader for Stumbles {
     fn directory(&self, space: &WorldspaceId) -> Result<Option<Vec<u8>>, String> {
         if *space == hall() && !self.1.swap(true, std::sync::atomic::Ordering::SeqCst) {
             return Err("the disk stumbled".into());

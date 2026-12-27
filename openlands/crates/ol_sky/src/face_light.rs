@@ -4,10 +4,10 @@
 use std::f32::consts::PI;
 
 use glam::{Quat, Vec3};
-use sf_tunables::{AnyDef, Cost, Def, Effect, FeatureSwitch, Group, Source, Unit, def};
+use ol_tunables::{AnyDef, Cost, Def, Effect, FeatureSwitch, Group, Source, Unit, def};
 
 /// `light.face.enabled`.
-// spec: superfargoth/docs/specs/talk-layout.md
+// spec: openlands/docs/specs/talk-layout.md
 pub const ENABLED: Def<bool> = def!(bool "light.face.enabled" = false)
     .help("A soft light on the person talked to, in dark places (off until the owner passed its look and its cost)")
     .source(Source::Guess)
@@ -79,11 +79,11 @@ pub const FADE: Def<f32> = def!(float "light.face.fade_s" = 0.6)
 pub const TUNABLES: &[&dyn AnyDef] = &[&ENABLED, &LEVEL, &SIDE, &UP, &DISTANCE, &CONE, &DARK, &BRIGHT, &FADE];
 
 /// The feature switch on [`ENABLED`].
-// spec: superfargoth/docs/specs/talk-layout.md
+// spec: openlands/docs/specs/talk-layout.md
 pub const SWITCH: FeatureSwitch = FeatureSwitch::new(&ENABLED)
     .label("Light on the person talked to")
     .effect(Effect::Skips)
-    .cost(&[Cost::Cpu("sf_sky_bevy::face_light")])
+    .cost(&[Cost::Cpu("ol_sky_bevy::face_light")])
     .at(file!(), line!());
 
 /// The light's reach, times its distance: what is behind the person stays dark.

@@ -22,25 +22,25 @@ use mw_player_bevy::defense::{self, DefenseRecords};
 use mw_player_bevy::fighter_arms::Quiver;
 use mw_player_bevy::npc_fighters::{NpcFighter, StruckByShot};
 use mw_player_bevy::{PLAYER_CHARACTER, PlayerClips, rules_with_rigs};
-use sf_action::{ActionClass, LockRequest, ActionState, CharacterId, CharacterParams, PlayerId as InputPlayer, RuleKey};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionInputPlugin, PlayerInput, SfActionPlugin};
-use sf_camera::{Look, ViewChoice};
-use sf_camera_bevy::{Lockable, PlayerCamera, SfCameraPlugin};
-use sf_ai_bevy::{AiDamaged, AiPerceptionSystems};
-use sf_character::{Hand, HeldItem, OutfitKey};
-use sf_character_bevy::{Character, CharacterBody, OutfitCacheKey, SmoothBodies};
-use sf_combat::projectile::{PROJECTILE_KIND, ProjectileSpec};
-use sf_combat_bevy::npc::{DuelistSteer, NpcEngage};
-use sf_combat_bevy::projectile::{ClearProjectiles, Projectiles, SfProjectilePlugin};
-use sf_combat_bevy::{CombatData, Combatant, HitLanded};
-use sf_controller::{GroundHit, GroundProbe, Locomotion, MoverParams, ProbeQuery, SurfaceId};
-use sf_controller_bevy::Mover;
-use sf_coords::WorldPos;
-use sf_records::{RecordDb, RecordFormat, RecordId};
-use sf_rpg::{Attrs, Holder, PlayerId, RpgCommand};
-use sf_stats_bevy::Stats;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_ui_bevy::Toasts;
+use ol_action::{ActionClass, LockRequest, ActionState, CharacterId, CharacterParams, PlayerId as InputPlayer, RuleKey};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionInputPlugin, PlayerInput, OlActionPlugin};
+use ol_camera::{Look, ViewChoice};
+use ol_camera_bevy::{Lockable, PlayerCamera, OlCameraPlugin};
+use ol_ai_bevy::{AiDamaged, AiPerceptionSystems};
+use ol_character::{Hand, HeldItem, OutfitKey};
+use ol_character_bevy::{Character, CharacterBody, OutfitCacheKey, SmoothBodies};
+use ol_combat::projectile::{PROJECTILE_KIND, ProjectileSpec};
+use ol_combat_bevy::npc::{DuelistSteer, NpcEngage};
+use ol_combat_bevy::projectile::{ClearProjectiles, Projectiles, OlProjectilePlugin};
+use ol_combat_bevy::{CombatData, Combatant, HitLanded};
+use ol_controller::{GroundHit, GroundProbe, Locomotion, MoverParams, ProbeQuery, SurfaceId};
+use ol_controller_bevy::Mover;
+use ol_coords::WorldPos;
+use ol_records::{RecordDb, RecordFormat, RecordId};
+use ol_rpg::{Attrs, Holder, PlayerId, RpgCommand};
+use ol_stats_bevy::Stats;
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_ui_bevy::Toasts;
 use tes3::esp::{Npc, Weapon, WeaponData, WeaponType};
 
 use crate::dialogue::Rpg;
@@ -79,7 +79,7 @@ impl GroundProbe for Yard {
 
 fn records() -> Arc<RecordDb> {
     let mut db = Arc::try_unwrap(crate::effects::test_records::spell_db(&[("rat", 20)])).unwrap_or_else(|_| panic!("one owner"));
-    sf_audio_bevy::sf_audio::register_kinds(&mut db).unwrap();
+    ol_audio_bevy::ol_audio::register_kinds(&mut db).unwrap();
     let src = db.add_source("arrows", &[]);
     for (id, weapon_type, chop_min, chop_max) in [
         ("bent_stick", WeaponType::MarksmanBow, 2, 10),
@@ -104,7 +104,7 @@ fn records() -> Arc<RecordDb> {
     }
     props::define(&mut db, src);
     let shipped = mw_base::GAME.text("records/projectiles.ron");
-    let outcome = sf_records::apply_record_file(&mut db, src, &shipped, RecordFormat::Ron).unwrap();
+    let outcome = ol_records::apply_record_file(&mut db, src, &shipped, RecordFormat::Ron).unwrap();
     assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
     assert!(db.get::<ProjectileSpec>(&RecordId::new("arrow")).is_some(), "{PROJECTILE_KIND}");
     Arc::new(db)
@@ -143,7 +143,7 @@ impl Rig {
         let mut rig = Self::with(true, "blunt_twig", |app, db| {
             crate::stats::add(app, Some(db.clone()));
             app.init_resource::<Heard>().add_message::<AiDamaged>();
-            sf_ai_bevy::damage::add_hits(app);
+            ol_ai_bevy::damage::add_hits(app);
             app.add_systems(FixedUpdate, hear.after(AiPerceptionSystems::Damage));
         });
         rig.app.world_mut().despawn(rig.target);
@@ -161,10 +161,10 @@ impl Rig {
 
     fn armed(weapon: &str, on: bool, ammo: &str, more: impl FnOnce(&mut App, &Arc<RecordDb>)) -> Self {
         let db = records();
-        let sheet = sf_combat::load(&mw_combat::SWORD_1H, &|_: &str| Some(0.8)).unwrap();
+        let sheet = ol_combat::load(&mw_combat::SWORD_1H, &|_: &str| Some(0.8)).unwrap();
         let clips = PlayerClips::default();
         // Every row with the sheet its clips would give.
-        let own = |row: &WeaponClass| sf_combat::compile(&clips.files.sheet(&clips.files.movesets[&row.sheet]).unwrap(), &|_| Some(1.4)).unwrap();
+        let own = |row: &WeaponClass| ol_combat::compile(&clips.files.sheet(&clips.files.movesets[&row.sheet]).unwrap(), &|_| Some(1.4)).unwrap();
         let classes: Vec<ArmedClass> =
             clips.files.classes.rows().map(|row| ArmedClass { row: row.clone(), sheet: if row.launcher() { own(row) } else { sheet.clone() }, clips: StanceClips::default() }).collect();
         let launchers: Vec<_> = classes.iter().filter(|c| c.row.launcher()).map(|c| c.sheet.clone()).collect();
@@ -173,9 +173,9 @@ impl Rig {
             .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
             .init_resource::<Yard>()
             .init_resource::<Toasts>()
-            .add_plugins((SfActionPlugin::<Yard>::default(), ActionInputPlugin))
+            .add_plugins((OlActionPlugin::<Yard>::default(), ActionInputPlugin))
             .insert_resource(rules_with_rigs(&clips.files, &[], Some(&sheet), &launchers));
-        app.add_plugins(sf_combat_bevy::SfCombatPlugin::<combat::ModernRules>::default()).add_plugins((SfProjectilePlugin::<Yard>::default(), SfCameraPlugin::<Yard>::default()));
+        app.add_plugins(ol_combat_bevy::OlCombatPlugin::<combat::ModernRules>::default()).add_plugins((OlProjectilePlugin::<Yard>::default(), OlCameraPlugin::<Yard>::default()));
         mw_player_bevy::shot_aim::add::<Yard>(&mut app);
         combat::add(&mut app, Some(sheet.clone()), &clips);
         for s in launchers {
@@ -198,7 +198,7 @@ impl Rig {
         let body = app.world_mut().spawn((PlayerBody, who(PLAYER_CHARACTER), stand(0.0), PlayerInput::new(InputPlayer::new(0).unwrap()))).id();
         let mut avatar = Character::record("NPC_", RecordId::new("player"));
         let Character::Record { state, .. } = &mut avatar else { unreachable!() };
-        let model = sf_vfs::VfsPath::new("a.nif").unwrap();
+        let model = ol_vfs::VfsPath::new("a.nif").unwrap();
         state.held = Some(vec![HeldItem { item: RecordId::new(weapon), model, hand: Hand::Main, drawn: None, sheathed: None, light: None }]);
         app.world_mut().spawn((avatar, ChildOf(body)));
         let dummy = CharacterId(7);
@@ -210,7 +210,7 @@ impl Rig {
         rig.app.world_mut().write_message(UseItemRequest { player: PlayerId::HOST, stack, slot: None });
         rig.ticks(3);
         *rig.app.world_mut().get_mut::<Stance>(body).unwrap() = Stance::Drawn;
-        rig.app.world_mut().get_mut::<Combatant>(body).unwrap().withheld = sf_action::ClassSet::EMPTY;
+        rig.app.world_mut().get_mut::<Combatant>(body).unwrap().withheld = ol_action::ClassSet::EMPTY;
         rig.ticks(2);
         rig
     }
@@ -272,7 +272,7 @@ impl Rig {
     }
 
     /// The sheet the player's weapon plays.
-    fn moveset(&self) -> sf_action::MovesetKey {
+    fn moveset(&self) -> ol_action::MovesetKey {
         self.app.world().get::<Combatant>(self.body).unwrap().fighter.moveset
     }
 
@@ -327,7 +327,7 @@ fn an_early_release_keeps_the_arrow() {
 #[test]
 fn a_menu_over_a_drawn_bow_keeps_the_arrow() {
     use bevy_enhanced_input::prelude::{ActionMock, ContextActivity, MockSpan, TriggerState};
-    use sf_action_bevy::{PlayerAction, PlayerControls, spawn_player_actions};
+    use ol_action_bevy::{PlayerAction, PlayerControls, spawn_player_actions};
     for held_on in [false, true] {
         let mut rig = Rig::new(true, "blunt_twig");
         let body = rig.body;
@@ -363,7 +363,7 @@ fn a_game_saved_with_the_bow_drawn_loads_without_a_shot() {
     let fresh = Rig::new(true, "blunt_twig");
     let loco = fresh.app.world().get::<ActionCharacter>(fresh.body).unwrap().state.mov;
     assert_ne!(saved.mov, loco);
-    rig.app.world_mut().get_mut::<PlayerInput>(rig.body).unwrap().sampler = sf_action::InputSampler::new();
+    rig.app.world_mut().get_mut::<PlayerInput>(rig.body).unwrap().sampler = ol_action::InputSampler::new();
     for mut rig in [fresh, rig] {
         rig.app.world_mut().get_mut::<ActionCharacter>(rig.body).unwrap().state = saved.clone();
         rig.ticks(1);
@@ -675,7 +675,7 @@ fn the_gravity_multiple_scales_what_the_next_arrow_drops() {
 }
 
 use mw_player_bevy::aiming::PlayerAim;
-use sf_camera::AimStage;
+use ol_camera::AimStage;
 
 impl Rig {
     fn guard(&mut self, held: bool) {
@@ -807,7 +807,7 @@ fn the_aiming_cameras_numbers_are_live() {
         rig.app.world_mut().write_message(SetTunable::new(format!("camera.aim.{name}"), value, SetBy::Console));
     }
     rig.ticks(3);
-    let want = sf_camera::AimParams { shoulder: 0.9, draw_arm: 0.6, aim_arm: 0.3, halflife: 0.2, narrow: 0.4 };
+    let want = ol_camera::AimParams { shoulder: 0.9, draw_arm: 0.6, aim_arm: 0.3, halflife: 0.2, narrow: 0.4 };
     assert_eq!(rig.cam().params.aim, want);
 }
 
@@ -817,7 +817,7 @@ impl Rig {
         self.app.world_mut().write_message(SetTunable::new("mw.combat.ranged.npc.enabled", "true".to_owned(), SetBy::Console));
         let who = self.walker(mw_actors::NPC_KIND, NPC, 12.0);
         let world = self.app.world_mut();
-        let model = sf_vfs::VfsPath::new("a.nif").unwrap();
+        let model = ol_vfs::VfsPath::new("a.nif").unwrap();
         let held = HeldItem { item: RecordId::new(weapon), model, hand: Hand::Main, drawn: None, sheathed: None, light: None };
         let mut character = world.get_mut::<Character>(who).unwrap();
         let Character::Record { state, .. } = &mut *character else { unreachable!() };
@@ -850,7 +850,7 @@ fn an_enemys_shot_is_its_own() {
     let world = rig.app.world();
     assert_eq!(world.get::<Quiver>(who).unwrap().left, 2);
     let (records, params) = (world.resource::<DefenseRecords>(), &world.resource::<combat::ModernRules>().0.params);
-    let table = &world.resource::<sf_stats_bevy::StatTableRes>().0;
+    let table = &world.resource::<ol_stats_bevy::StatTableRes>().0;
     let weapon = |id: &str| records.db().get::<Weapon>(&RecordId::new(id)).unwrap();
     let worth = |stats: &Stats| {
         let bow = defense::attack_stats(records, (weapon("bent_stick"), None), Some((stats, table)));

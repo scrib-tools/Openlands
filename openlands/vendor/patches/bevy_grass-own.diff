@@ -1,12 +1,12 @@
-diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/far.rs superfargoth/vendor/bevy_grass/src/far.rs
+diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/far.rs openlands/vendor/bevy_grass/src/far.rs
 --- C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/far.rs	2006-07-24 08:21:28.000000000 +0700
-+++ superfargoth/vendor/bevy_grass/src/far.rs	2026-11-23 18:06:09.541657300 +0700
++++ openlands/vendor/bevy_grass/src/far.rs	2026-11-23 18:06:09.541657300 +0700
 @@ -6,7 +6,7 @@
  use bevy::color::{Color, ColorToComponents, LinearRgba};
  use bevy::ecs::prelude::*;
  use bevy::image::{Image, ImageAddressMode, ImageFilterMode, ImageSampler, ImageSamplerDescriptor};
 -use bevy::math::{Rect, Vec2, Vec4};
-+use bevy::math::{DVec2, Rect, Vec2, Vec4}; // superfargoth patch (own: world offset): `DVec2`
++use bevy::math::{DVec2, Rect, Vec2, Vec4}; // openlands patch (own: world offset): `DVec2`
  use bevy::pbr::{ExtendedMaterial, MaterialExtension, StandardMaterial};
  use bevy::reflect::Reflect;
  use bevy::render::render_asset::RenderAssets;
@@ -14,7 +14,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      /// [`GrassSettings::radius`], kept equal to the resource by the plugin.
      #[reflect(ignore)]
      radius: f32,
-+    // superfargoth patch (own: world offset)
++    // openlands patch (own: world offset)
 +    /// [`GrassWorldOffset`](crate::GrassWorldOffset), kept equal to the
 +    /// resource by the plugin, so the far gusts sit where the blades' do.
 +    #[reflect(ignore)]
@@ -26,7 +26,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
              area: None,
              wind: GrassWindFrame::default(),
              radius: GrassQuality::default().radius(),
-+            world_offset: DVec2::ZERO, // superfargoth patch (own: world offset)
++            world_offset: DVec2::ZERO, // openlands patch (own: world offset)
              gusts: GUST_TEXTURE,
          }
      }
@@ -35,7 +35,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      /// Put the system after `GrassWindSystems::Sample`, so the far grass and
      /// the blades read the same wind.
 +    ///
-+    /// superfargoth patch (own: world offset): the gusts use the world offset
++    /// openlands patch (own: world offset): the gusts use the world offset
 +    /// this far grass holds, zero unless `FarGrassMaterial` keeps it synced.
      #[must_use]
      pub fn uniform(&self, wind: &GrassWindFrame, settings: &GrassSettings) -> FarGrassUniform {
@@ -45,7 +45,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
              ),
              area: Vec4::new(area.min.x, area.min.y, area.max.x, area.max.y),
 -            wind: self.wind.into(),
-+            wind: WindUniform::with_world_offset(self.wind, self.world_offset), // superfargoth patch (own: world offset)
++            wind: WindUniform::with_world_offset(self.wind, self.world_offset), // openlands patch (own: world offset)
          }
      }
  }
@@ -53,10 +53,10 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      wind: Res<GrassWindFrame>,
      settings: Res<GrassSettings>,
      mut materials: ResMut<Assets<FarGrassMaterial>>,
-+    world_offset: Option<Res<crate::GrassWorldOffset>>, // superfargoth patch (own: world offset)
++    world_offset: Option<Res<crate::GrassWorldOffset>>, // openlands patch (own: world offset)
  ) {
      let radius = settings.sanitized().radius;
-+    // superfargoth patch (own: world offset)
++    // openlands patch (own: world offset)
 +    let world_offset = world_offset.map_or(DVec2::ZERO, |offset| offset.0);
      let stale: Vec<_> = materials
          .iter()
@@ -71,20 +71,20 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
          if let Some(mut material) = materials.get_mut(id) {
              material.extension.wind = *wind;
              material.extension.radius = radius;
-+            material.extension.world_offset = world_offset; // superfargoth patch (own: world offset)
++            material.extension.world_offset = world_offset; // openlands patch (own: world offset)
          }
      }
  }
-diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/fields.rs superfargoth/vendor/bevy_grass/src/fields.rs
+diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/fields.rs openlands/vendor/bevy_grass/src/fields.rs
 --- C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/fields.rs	2006-07-24 08:21:28.000000000 +0700
-+++ superfargoth/vendor/bevy_grass/src/fields.rs	2026-11-23 21:33:02.283798100 +0700
++++ openlands/vendor/bevy_grass/src/fields.rs	2026-11-23 21:33:02.283798100 +0700
 @@ -6,7 +6,9 @@
  //! GPU decides which blades exist (`shaders/generate.wesl`).
  
  use std::collections::{HashMap, HashSet};
-+use std::ops::Range; // superfargoth patch (own: stable tables)
++use std::ops::Range; // openlands patch (own: stable tables)
  use std::sync::Arc;
-+use std::time::Duration; // superfargoth patch (own: rebuild phases)
++use std::time::Duration; // openlands patch (own: rebuild phases)
  
  use bevy::app::{App, PostUpdate};
  use bevy::asset::{Asset, AssetEvent, AssetEventSystems, AssetId, Assets};
@@ -93,7 +93,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
  use bevy::image::Image;
  use bevy::log::warn;
 -use bevy::math::{EulerRot, Quat, UVec2, UVec4, Vec2, Vec3, Vec4};
-+use bevy::math::{DVec2, EulerRot, Quat, UVec2, UVec4, Vec2, Vec3, Vec4}; // superfargoth patch (own: world offset): DVec2
++use bevy::math::{DVec2, EulerRot, Quat, UVec2, UVec4, Vec2, Vec3, Vec4}; // openlands patch (own: world offset): DVec2
  use bevy::platform::time::Instant;
  use bevy::transform::TransformSystems;
  use bevy::transform::components::GlobalTransform;
@@ -102,7 +102,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
  use crate::packed::{self, PackedImages};
  use crate::shader_model::{self, ChunkLayout};
 -use crate::stats::TableStats;
-+use crate::stats::{RebuildPhases, TableStats}; // superfargoth patch (own: rebuild phases): `RebuildPhases`
++use crate::stats::{RebuildPhases, TableStats}; // openlands patch (own: rebuild phases): `RebuildPhases`
  use crate::style::MAX_SPECIES;
  use crate::{GrassStats, GrassSystems};
  
@@ -110,7 +110,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      pub heights: Arc<Vec<f32>>,
      /// The optional shading terms some field uses (`LookFeatures`).
      pub features: LookFeatures,
-+    // superfargoth patch (own: stable tables): where each table has room, so
++    // openlands patch (own: stable tables): where each table has room, so
 +    // a field keeps its place in every table while it is unchanged, and what
 +    // the latest rebuild wrote.
 +    /// The free ranges of each table. A field's ranges are in its slot.
@@ -119,7 +119,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 +    pub writes: TableWrites,
 +}
 +
-+// superfargoth patch (own: stable tables)
++// openlands patch (own: stable tables)
 +/// The free ranges of one table, so a field keeps its place while it is
 +/// unchanged and a removed field's place goes to the next field that fits.
 +///
@@ -191,7 +191,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 +    }
 +}
 +
-+// superfargoth patch (own: stable tables)
++// openlands patch (own: stable tables)
 +/// The free ranges of the four tables, in their own units: entries, chunks,
 +/// mask words and height texels.
 +#[derive(Debug, Default, Clone, PartialEq)]
@@ -202,7 +202,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 +    pub heights: FreeList,
 +}
 +
-+// superfargoth patch (own: stable tables)
++// openlands patch (own: stable tables)
 +/// What one table's latest change wrote, in its units.
 +#[derive(Debug, Default, Clone, PartialEq)]
 +pub(crate) struct Written {
@@ -238,7 +238,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 +    }
 +}
 +
-+// superfargoth patch (own: stable tables)
++// openlands patch (own: stable tables)
 +/// What changed in each table from version `since` to this one, for an upload
 +/// of only those ranges. A gap of versions means: upload everything.
 +#[derive(Debug, Default, Clone, PartialEq)]
@@ -250,14 +250,14 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 +    pub heights: Written,
 +}
 +
-+// superfargoth patch (own: stable tables)
++// openlands patch (own: stable tables)
 +/// A chunk no field owns: a hole in the chunk table, skipped by `cull`.
 +const UNUSED_CHUNK: ChunkGpu = ChunkGpu {
 +    bounds: Vec4::ZERO,
 +    ids: UVec4::new(NO_MAP, 0, 0, 0),
 +};
 +
-+// superfargoth patch (own: stable tables)
++// openlands patch (own: stable tables)
 +/// One table being rebuilt: the old one, copied on its first write.
 +struct Table<T> {
 +    data: Arc<Vec<T>>,
@@ -314,7 +314,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
                  let cell = (local / CHUNK_SIZE).as_uvec2().min(counts - UVec2::ONE);
 -                let index = first_chunk + (cell.y * counts.x + cell.x) as usize;
 -                return self.chunks.get(index).map(|chunk| chunk.bounds.w);
-+                // superfargoth patch (own: stable tables): the field's chunks
++                // openlands patch (own: stable tables): the field's chunks
 +                // start where its slot says, not after the previous field's.
 +                let index = slot.chunks.start + cell.y * counts.x + cell.x;
 +                return slot
@@ -332,7 +332,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      ///
      /// [`highest_ground_at`]: FieldTables::highest_ground_at
      pub(crate) fn ground_below(&self, point: Vec2) -> f32 {
-+        // superfargoth patch (own: stable tables): the first field's entry,
++        // openlands patch (own: stable tables): the first field's entry,
 +        // which a hole may have pushed off index 0.
          self.highest_ground_at(point)
 -            .or_else(|| self.fields.first().map(|field| field.min_corner.y))
@@ -347,7 +347,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      pub entity: Entity,
      pub first: usize,
      pub entries: usize,
-+    // superfargoth patch (own: stable tables): the field's ranges in the
++    // openlands patch (own: stable tables): the field's ranges in the
 +    // chunk, mask (words) and height (texels) tables.
 +    pub chunks: Range<u32>,
 +    pub mask: Option<Range<u32>>,
@@ -359,7 +359,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      height: Option<(AssetId<Image>, u32, f32)>,
      species: usize,
      overrides: GrassFieldOverrides,
-+    // superfargoth patch (own: world offset): the seed hangs on the world
++    // openlands patch (own: world offset): the seed hangs on the world
 +    // offset too, so a change of the offset alone rewrites the entries.
 +    seed: u32,
  }
@@ -371,7 +371,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      height: Option<(AssetId<Image>, f32)>,
 -    /// The index of the field's first entry, which its chunks point at.
 -    first: usize,
-+    // superfargoth patch (own: stable tables): no `first` (the index of the
++    // openlands patch (own: stable tables): no `first` (the index of the
 +    // field's first entry): a moved entry only repoints the chunks, which
 +    // `rebuild` does without scanning the heightmap again.
  }
@@ -381,7 +381,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
          .init_resource::<MeshGrounds>()
          .init_resource::<GrassStats>()
          .init_resource::<PackedImages>()
-+        // superfargoth patch (own: world offset)
++        // openlands patch (own: world offset)
 +        .init_resource::<GrassWorldOffset>()
          .configure_sets(
              PostUpdate,
@@ -390,7 +390,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      edit::plugin(app);
  }
  
-+// superfargoth patch (own: world offset): `GrassWorldOffset` and `field_seed`.
++// openlands patch (own: world offset): `GrassWorldOffset` and `field_seed`.
 +/// The world XZ position of the render-space origin, in metres.
 +///
 +/// An app with a floating origin writes it whenever its origin moves, so a
@@ -426,7 +426,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
  
 -/// The asset an event is about.
 -fn event_id<A: Asset>(event: &AssetEvent<A>) -> AssetId<A> {
-+/// superfargoth patch (own: no echo rebuild): the asset whose content changed,
++/// openlands patch (own: no echo rebuild): the asset whose content changed,
 +/// `None` for an asset that only appeared or went unused. `gather` already
 +/// waits until every image and style a field uses has loaded (the tables stay
 +/// dirty until then), so `Added` and `LoadedWithDependencies` carry nothing new;
@@ -450,7 +450,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      fields: Query<&GrassField>,
  ) {
      // Only styles and images some field uses matter.
-+    // superfargoth patch (own: no echo rebuild): `changed_id`, was `event_id`.
++    // openlands patch (own: no echo rebuild): `changed_id`, was `event_id`.
      for event in styles.read() {
 -        let id = event_id(event);
 +        let Some(id) = changed_id(event) else { continue };
@@ -468,7 +468,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      /// The field's X axis in world XZ.
      axis: Vec2,
      access: u32,
-+    // superfargoth patch (own: world offset): the layout seed, from the
++    // openlands patch (own: world offset): the layout seed, from the
 +    // corner's world position (`field_seed`).
 +    seed: u32,
  }
@@ -478,7 +478,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
          transform: &GlobalTransform,
          visibility: InheritedVisibility,
          layers: Option<&RenderLayers>,
-+        world_offset: DVec2, // superfargoth patch (own: world offset)
++        world_offset: DVec2, // openlands patch (own: world offset)
      ) -> Self {
          let frame = FieldFrame::of(field, transform);
          Self {
@@ -486,7 +486,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
              corner: Vec3::new(frame.corner.x, transform.translation().y, frame.corner.y),
              axis: frame.axis,
              access: access(visibility.get(), layers),
-+            seed: field_seed(frame.corner, world_offset), // superfargoth patch (own: world offset)
++            seed: field_seed(frame.corner, world_offset), // openlands patch (own: world offset)
          }
      }
  }
@@ -494,7 +494,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
  fn patch_access(tables: &mut FieldTables, fields: &Query<FieldInputs>) {
      let mut entries = tables.fields.as_ref().clone();
      let mut slots = tables.slots.as_ref().clone();
-+    let mut written = Written::default(); // superfargoth patch (own: stable tables)
++    let mut written = Written::default(); // openlands patch (own: stable tables)
      for slot in &mut slots {
          let Ok((_, _, _, visibility, layers, _)) = fields.get(slot.entity) else {
              continue;
@@ -502,7 +502,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
          let bits = access(visibility.get(), layers);
          slot.entry.access = bits;
 -        for entry in &mut entries[slot.first..slot.first + slot.entries] {
-+        // superfargoth patch (own: stable tables): the entries that changed.
++        // openlands patch (own: stable tables): the entries that changed.
 +        let range = slot.first..slot.first + slot.entries;
 +        if entries[range.clone()].iter().any(|entry| entry.access.x != bits) {
 +            written.add(range.start as u32..range.end as u32);
@@ -513,7 +513,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      }
      tables.fields = Arc::new(entries);
      tables.slots = Arc::new(slots);
-+    // superfargoth patch (own: stable tables)
++    // openlands patch (own: stable tables)
 +    tables.writes = TableWrites {
 +        since: tables.version,
 +        fields: written.merged(),
@@ -527,7 +527,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      mask_offset: u32,
      height_offset: u32,
 -}
-+    // superfargoth patch (own: stable tables)
++    // openlands patch (own: stable tables)
 +    /// Its slot in the old tables, if it was in them (and they are kept).
 +    old: Option<usize>,
 +    /// Its ranges in the chunk, mask (words) and height (texels) tables.
@@ -538,7 +538,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 +    placed: [bool; 4],
 +}
 +
-+// superfargoth patch (own: stable tables): indices into `Plan::placed`.
++// openlands patch (own: stable tables): indices into `Plan::placed`.
 +const ENTRIES: usize = 0;
 +const CHUNKS: usize = 1;
 +const MASK: usize = 2;
@@ -550,7 +550,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
                  .map(|(id, _, scale)| (id, self.height_offset, scale)),
              species: self.species.len(),
              overrides: input.overrides,
-+            seed: input.placement.seed, // superfargoth patch (own: world offset)
++            seed: input.placement.seed, // openlands patch (own: world offset)
          }
      }
  
@@ -562,7 +562,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
          }
      }
  
-+    // superfargoth patch (own: stable tables): what each table needs.
++    // openlands patch (own: stable tables): what each table needs.
 +    /// Its entries, chunks, mask words and height texels.
 +    fn needs(&self) -> [u32; 4] {
 +        let counts = (self.input.placement.size / CHUNK_SIZE).ceil().as_uvec2();
@@ -585,7 +585,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      images: &'a Assets<Image>,
      grounds: &MeshGrounds,
      edits: &'a EditLayers,
-+    world_offset: DVec2, // superfargoth patch (own: world offset)
++    world_offset: DVec2, // openlands patch (own: world offset)
  ) -> Option<Vec<Input<'a>>> {
      let mut inputs = Vec::with_capacity(sorted.len());
      for (entity, field, transform, visibility, layers, overrides) in sorted {
@@ -594,7 +594,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
          inputs.push(Input {
              entity: *entity,
 -            placement: Placement::of(field, transform, **visibility, *layers),
-+            // superfargoth patch (own: world offset)
++            // openlands patch (own: world offset)
 +            placement: Placement::of(field, transform, **visibility, *layers, world_offset),
              overrides: overrides.copied().unwrap_or_default(),
              style_id: field.style.id(),
@@ -604,7 +604,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      let mut plans = Vec::with_capacity(inputs.len());
      let mut dropped = Dropped::default();
 -    let (mut entry_cursor, mut mask_words, mut height_texels) = (0usize, 0u32, 0u32);
-+    let mut entry_cursor = 0usize; // superfargoth patch (own: stable tables): no image offsets
++    let mut entry_cursor = 0usize; // openlands patch (own: stable tables): no image offsets
      for (index, input) in inputs.iter().enumerate() {
          let species = &input.style.species[..input.style.species.len().min(MAX_SPECIES - 1)];
          dropped.species += input.style.species.len() - species.len();
@@ -612,7 +612,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
              dropped.fields = inputs.len() - index;
              break;
          }
-+        // superfargoth patch (own: stable tables): `place` sets the offsets;
++        // openlands patch (own: stable tables): `place` sets the offsets;
 +        // this only counts the entries against the limit.
          plans.push(Plan {
              input,
@@ -680,7 +680,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 -    let heights_same = *old.height_ids == height_ids && untouched(&height_ids);
 -    let refresh = edits_ahead && !(chunks_same && heights_same);
 -    let masks_same = *old.mask_ids == mask_ids && untouched(&mask_images) && !refresh;
-+// superfargoth patch (own: stable tables)
++// openlands patch (own: stable tables)
 +/// Where `place` put the fields.
 +struct Placed {
 +    layout: TableLayout,
@@ -693,7 +693,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 +    freed_chunks: Vec<Range<u32>>,
 +}
 +
-+// superfargoth patch (own: stable tables)
++// openlands patch (own: stable tables)
 +/// Gives each field its ranges in the four tables: the ones it had while their
 +/// sizes are the same, otherwise the best free range, the tables growing (by
 +/// half at least) when none fits. Removed and resized fields give theirs back
@@ -859,7 +859,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 +    Some(placed)
 +}
 +
-+// superfargoth patch (own: stable tables): the tables are written in place,
++// openlands patch (own: stable tables): the tables are written in place,
 +// field by field, instead of joined afresh: a field that did not change keeps
 +// its bytes at the same offsets, and only what changed is written (and
 +// recorded in `Written`).
@@ -1071,7 +1071,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
  ///   alone, a colour changing every frame for a season or the time of day,
  ///   rewrites the entries of the fields using it and nothing else.
  /// - A pass that finds the tables unchanged changes nothing.
-+/// - superfargoth patch (own: stable tables): every field keeps its ranges in
++/// - openlands patch (own: stable tables): every field keeps its ranges in
 +///   the four tables while their sizes hold (`place`), so adding or removing
 +///   a field writes that field's ranges only (`FieldTables::writes`).
  pub(crate) fn rebuild(
@@ -1081,9 +1081,9 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      ),
      (mut cache, mut edits): (ResMut<PackedImages>, ResMut<EditLayers>),
      mut stats: ResMut<GrassStats>,
-+    world_offset: Res<GrassWorldOffset>, // superfargoth patch (own: world offset)
++    world_offset: Res<GrassWorldOffset>, // openlands patch (own: world offset)
  ) {
-+    // superfargoth patch (own: world offset): a new offset alone re-derives
++    // openlands patch (own: world offset): a new offset alone re-derives
 +    // every field's seed (`EntryKey::seed` rewrites the entries it changed).
 +    if world_offset.is_changed() {
 +        dirty.fields = true;
@@ -1095,16 +1095,16 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
          }
          return;
      }
-+    let gathering = Instant::now(); // superfargoth patch (own: rebuild phases)
++    let gathering = Instant::now(); // openlands patch (own: rebuild phases)
      let mut sorted: Vec<_> = fields.iter().collect();
      sorted.sort_by_key(|(entity, ..)| *entity);
      let edits_ahead = edits.ahead;
 -    let Some(inputs) = gather(&sorted, &styles, &images, &grounds, &edits) else {
-+    // superfargoth patch (own: world offset): `world_offset.0`
++    // openlands patch (own: world offset): `world_offset.0`
 +    let Some(inputs) = gather(&sorted, &styles, &images, &grounds, &edits, world_offset.0) else {
          return;
      };
-+    // superfargoth patch (own: rebuild phases): each phase's time.
++    // openlands patch (own: rebuild phases): each phase's time.
 +    let mut phases = RebuildPhases {
 +        gather: gathering.elapsed(),
 +        ..RebuildPhases::default()
@@ -1126,18 +1126,18 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 -    let (plans, dropped) = plan(&inputs);
 -    let (chunks, chunks_same) = chunks_for(&plans, &old, &changed_images, &mut cache);
 -    let images = images_for(
-+    // superfargoth patch (own: stable tables): taken, not cloned, so the
++    // openlands patch (own: stable tables): taken, not cloned, so the
 +    // tables are written in place when nothing else (the render world) still
 +    // holds them; put back unchanged when nothing changed.
 +    let mut old = std::mem::take(tables.bypass_change_detection());
-+    split(&mut phases.clone); // superfargoth patch (own: rebuild phases)
-+    // superfargoth patch (own: stable tables): each field placed (`place`),
++    split(&mut phases.clone); // openlands patch (own: rebuild phases)
++    // openlands patch (own: stable tables): each field placed (`place`),
 +    // then only what changed written in place.
 +    let (mut plans, dropped) = plan(&inputs);
 +    let placed = place(&mut plans, &old);
-+    split(&mut phases.plan); // superfargoth patch (own: rebuild phases)
++    split(&mut phases.plan); // openlands patch (own: rebuild phases)
 +    let chunks = write_chunks(&plans, &mut old, &placed, &changed_images, &mut cache);
-+    split(&mut phases.chunks); // superfargoth patch (own: rebuild phases)
++    split(&mut phases.chunks); // openlands patch (own: rebuild phases)
 +    let heights = write_heights(&plans, &mut old, &placed, &changed_images, &mut cache);
 +    // The masks go to the GPU with the chunks and heightmaps, so the edits
 +    // that reached it as patches are written here first.
@@ -1169,9 +1169,9 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 +        .filter_map(|plan| plan.input.mask.as_ref().and_then(MaskInput::image_id))
 +        .collect();
 +    cache.retain(&mask_images, &height_ids);
-+    split(&mut phases.images); // superfargoth patch (own: rebuild phases)
++    split(&mut phases.images); // openlands patch (own: rebuild phases)
 +    let built = write_entries(&plans, &mut old, &placed, &changed_styles, &changed_images);
-+    split(&mut phases.entries); // superfargoth patch (own: rebuild phases)
++    split(&mut phases.entries); // openlands patch (own: rebuild phases)
      drop(plans);
      drop(inputs);
 -    if !images.masks_same {
@@ -1198,7 +1198,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
          if counted != stats.tables {
              stats.tables = counted;
          }
-+        // superfargoth patch (own: stable tables): the same tables back.
++        // openlands patch (own: stable tables): the same tables back.
 +        *tables.bypass_change_detection() = FieldTables {
 +            fields: built.entries.data,
 +            chunks: chunks.data,
@@ -1249,7 +1249,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 +            heights: heights.written.merged(),
 +        },
      };
-+    split(&mut phases.finish); // superfargoth patch (own: rebuild phases)
++    split(&mut phases.finish); // openlands patch (own: rebuild phases)
      stats.tables = TableStats {
          fields: fields_len,
          chunks: chunks_len,
@@ -1257,7 +1257,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
          rebuilds: counted.rebuilds + 1,
          layout_rebuilds: counted.layout_rebuilds + u64::from(layout_changed),
          last_rebuild: started.elapsed(),
-+        last_rebuild_phases: phases, // superfargoth patch (own: rebuild phases)
++        last_rebuild_phases: phases, // openlands patch (own: rebuild phases)
          ..counted
      };
  }
@@ -1265,7 +1265,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
          corner,
          axis,
          access,
-+        seed, // superfargoth patch (own: world offset)
++        seed, // openlands patch (own: world offset)
      } = *placement;
      let overrides = &plan.input.overrides;
      let layout =
@@ -1273,7 +1273,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
          extent: Vec4::new(size.x, size.y, height_scale, layout.tile_size),
          // The seed comes from where the field is, not from its entity, so
          // the same field looks the same however the scene was spawned.
-+        // superfargoth patch (own: world offset): from the corner's world
++        // openlands patch (own: world offset): from the corner's world
 +        // position (`field_seed`), not its render-space f32 bits.
          placement: UVec4::new(
 -            shader_model::hash2(corner.x.to_bits(), corner.z.to_bits()),
@@ -1285,8 +1285,8 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      if range.0 > range.1 { (0.0, 0.0) } else { range }
  }
  
-+// superfargoth patch (own: stable tables): what the tests of the crate that
-+// vendors this one read of the tables (`superfargoth_test`); cargo cannot run
++// openlands patch (own: stable tables): what the tests of the crate that
++// vendors this one read of the tables (`openlands_test`); cargo cannot run
 +// this crate's own tests there.
 +/// One field in the tables: its ranges, in each table's units (entries,
 +/// chunks, mask words, height texels), and the words the GPU reads for it.
@@ -1428,23 +1428,23 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 +
  #[cfg(test)]
  mod tests;
-diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/lib.rs superfargoth/vendor/bevy_grass/src/lib.rs
+diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/lib.rs openlands/vendor/bevy_grass/src/lib.rs
 --- C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/lib.rs	2006-07-24 08:21:28.000000000 +0700
-+++ superfargoth/vendor/bevy_grass/src/lib.rs	2026-11-24 10:42:20.261565600 +0700
++++ openlands/vendor/bevy_grass/src/lib.rs	2026-11-24 10:42:20.261565600 +0700
 @@ -56,6 +56,87 @@
  #[cfg(test)]
  mod mirror;
  mod packed;
-+/// superfargoth patch (own: raw image reads): the mask and height reads, so the
++/// openlands patch (own: raw image reads): the mask and height reads, so the
 +/// workspace can test them (cargo cannot test a vendored, non-member crate).
 +#[doc(hidden)]
-+pub mod superfargoth_test {
++pub mod openlands_test {
 +    pub use crate::packed::{
 +        mask_words, pack_mask, pack_mask_per_texel, read_heights, read_heights_per_texel,
 +    };
-+    // superfargoth patch (own: stable tables): the tables' offsets and writes.
++    // openlands patch (own: stable tables): the tables' offsets and writes.
 +    pub use crate::fields::{FieldView, TablesView, WrittenView, tables_view};
-+    // superfargoth patch (own: partial upload): what the render world uploads.
++    // openlands patch (own: partial upload): what the render world uploads.
 +    pub use crate::render::resources::{
 +        BufferPlan, CHUNK_BYTES, FIELD_BYTES, UploadPlan, UploadedState,
 +    };
@@ -1466,7 +1466,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 +        )
 +    }
 +
-+    // superfargoth patch (own: near tier): the Rust twins of the cull's
++    // openlands patch (own: near tier): the Rust twins of the cull's
 +    // candidate count and the near ring's keep.
 +    /// Tiles per side and candidate density of a 16 m chunk of a style
 +    /// `density` (blades per m²).
@@ -1495,7 +1495,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 +    /// Candidates per tile copy, per layer.
 +    pub const TILE_POINTS: u32 = crate::shader_model::TILE_POINTS;
 +
-+    // superfargoth patch (own: trample source): the CPU twin of the press
++    // openlands patch (own: trample source): the CPU twin of the press
 +    // lookup, which passes run, and the uniform the shader reads.
 +    pub use crate::trample_source::{built_in_trample_passes, trample_texture_push};
 +
@@ -1523,7 +1523,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
  mod style_file;
  mod sun;
  mod trample;
-+mod trample_source; // superfargoth patch (own: trample source)
++mod trample_source; // openlands patch (own: trample source)
  pub mod wind;
  
  pub use api::{
@@ -1531,18 +1531,18 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      GrassRegrowth, GrassSample, GrassSampler,
  };
  pub use far::{FarGrass, FarGrassMaterial, FarGrassPlugin, FarGrassUniform};
-+// superfargoth patch (own: world offset)
++// openlands patch (own: world offset)
 +pub use fields::{GrassWorldOffset, field_seed};
  pub use physics::{GrassColliderBounds, GrassColliderSystems, GrassInteractorFromCollider};
  pub use render::platform::GrassSupport;
-+// superfargoth patch (own: trample source)
++// openlands patch (own: trample source)
 +pub use render::trample_source::GrassTrampleSource;
 +pub use trample_source::{
 +    GrassGenerateSystems, GrassTrampleLookup, GrassTramplePlacement, GrassTrampleTexture,
 +};
  pub use settings::{GrassQuality, GrassSettings, GrassShadows};
 -pub use stats::{GpuStats, GrassDiagnostics, GrassStats, TableStats};
-+pub use stats::{GpuStats, GrassDiagnostics, GrassStats, RebuildPhases, TableStats}; // superfargoth patch (own: rebuild phases): `RebuildPhases`
++pub use stats::{GpuStats, GrassDiagnostics, GrassStats, RebuildPhases, TableStats}; // openlands patch (own: rebuild phases): `RebuildPhases`
  pub use style_file::{GrassStyleFileError, GrassStyleFilePlugin, GrassStyleLoader};
  pub use sun::{GrassLightFrame, GrassLightPlugin, GrassLightSystems};
  pub use wind::{GrassWind, GrassWindFrame, GrassWindPlugin, GrassWindSystems};
@@ -1552,14 +1552,14 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
          .register_type::<GrassShadows>()
 -        .register_type::<GrassSupport>();
 +        .register_type::<GrassSupport>()
-+        // superfargoth patch (own: trample source)
++        // openlands patch (own: trample source)
 +        .register_type::<GrassTrampleTexture>();
  }
  
  /// Says which settings were out of range, once per change. The render world
-diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/packed.rs superfargoth/vendor/bevy_grass/src/packed.rs
+diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/packed.rs openlands/vendor/bevy_grass/src/packed.rs
 --- C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/packed.rs	2006-07-24 08:21:28.000000000 +0700
-+++ superfargoth/vendor/bevy_grass/src/packed.rs	2026-11-23 21:28:22.818415100 +0700
++++ openlands/vendor/bevy_grass/src/packed.rs	2026-11-23 21:28:22.818415100 +0700
 @@ -64,7 +64,7 @@
  }
  
@@ -1575,7 +1575,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
  /// stored. (An sRGB image read as a colour would be gamma-curved.)
 -fn pack_mask(image: &Image) -> Vec<u32> {
 +pub fn pack_mask(image: &Image) -> Vec<u32> {
-+    // superfargoth patch (own: raw image reads): the 8-bit unorm formats read
++    // openlands patch (own: raw image reads): the 8-bit unorm formats read
 +    // their bytes straight, which is what `get_color_at` rounds back to (a
 +    // byte b is b / 255, and b / 255 * 255 rounds to b). Every other format,
 +    // or an image whose data is missing or short, reads texel by texel.
@@ -1605,7 +1605,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 +    fast.unwrap_or_else(|| pack_mask_per_texel(image))
 +}
 +
-+// superfargoth patch (own: raw image reads): the bytes of every texel of a 2D
++// openlands patch (own: raw image reads): the bytes of every texel of a 2D
 +// image, row by row, when its data holds them all; `None` sends the read down
 +// the per-texel path.
 +fn texel_bytes(image: &Image, bytes_per_texel: usize) -> Option<&[u8]> {
@@ -1618,7 +1618,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 +    image.data.as_deref().and_then(|data| data.get(..len))
 +}
 +
-+// superfargoth patch (own: raw image reads): `texels` mask texels as words,
++// openlands patch (own: raw image reads): `texels` mask texels as words,
 +// two per word, low half first, the last word padded.
 +fn pack_texels(texels: usize, texels_iter: impl Iterator<Item = u32>) -> Vec<u32> {
 +    let mut words = Vec::with_capacity(texels.div_ceil(2));
@@ -1646,7 +1646,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      words
  }
  
-+// superfargoth patch (own: raw image reads): the original per-texel read, kept
++// openlands patch (own: raw image reads): the original per-texel read, kept
 +// for the formats the fast path does not cover.
 +/// The per-texel read (`Image::get_color_at`), for formats the raw path does not cover.
 +pub fn pack_mask_per_texel(image: &Image) -> Vec<u32> {
@@ -1673,7 +1673,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
  /// A heightmap's red channel, normalized.
 -fn read_heights(image: &Image) -> Vec<f32> {
 +pub fn read_heights(image: &Image) -> Vec<f32> {
-+    // superfargoth patch (own: raw image reads): R32Float heights are their
++    // openlands patch (own: raw image reads): R32Float heights are their
 +    // little-endian floats as stored, which is all `get_color_at` returns for
 +    // red. Every other format, or missing or short data, reads texel by texel.
 +    if image.texture_descriptor.format == TextureFormat::R32Float
@@ -1687,7 +1687,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 +    read_heights_per_texel(image)
 +}
 +
-+// superfargoth patch (own: raw image reads): the original per-texel read, kept
++// openlands patch (own: raw image reads): the original per-texel read, kept
 +// for the formats the fast path does not cover.
 +/// The per-texel read (`Image::get_color_at`), for formats the raw path does not cover.
 +pub fn read_heights_per_texel(image: &Image) -> Vec<f32> {
@@ -1698,20 +1698,20 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      heights
  }
  
-+// superfargoth patch (own: stable tables): the tables write each image in
++// openlands patch (own: stable tables): the tables write each image in
 +// place now (`fields::rebuild`); only the tests still join.
 +#[cfg(test)]
  /// Joins packed images end to end. One image needs no copy at all.
  pub(crate) fn join<T: Copy>(parts: &[Arc<Vec<T>>]) -> Arc<Vec<T>> {
      match parts {
-diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/render/bevy_glue.rs superfargoth/vendor/bevy_grass/src/render/bevy_glue.rs
+diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/render/bevy_glue.rs openlands/vendor/bevy_grass/src/render/bevy_glue.rs
 --- C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/render/bevy_glue.rs	2006-07-24 08:21:28.000000000 +0700
-+++ superfargoth/vendor/bevy_grass/src/render/bevy_glue.rs	2026-11-23 17:55:25.053026400 +0700
++++ openlands/vendor/bevy_grass/src/render/bevy_glue.rs	2026-11-23 17:55:25.053026400 +0700
 @@ -164,6 +164,11 @@
  pub(crate) struct GrassPrepassPipeline {
      view_layout_motion_vectors: BindGroupLayoutDescriptor,
      view_layout_no_motion_vectors: BindGroupLayoutDescriptor,
-+    // superfargoth patch (own: surface-weather prepass layout): our vendored
++    // openlands patch (own: surface-weather prepass layout): our vendored
 +    // `bevy_pbr` binds a wider prepass view group (bindings 43-53) on views
 +    // with surface weather; the grass pipeline must name the same layout.
 +    view_layout_motion_vectors_sw: BindGroupLayoutDescriptor,
@@ -1727,7 +1727,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 -                    self.view_layout_motion_vectors.clone()
 -                } else {
 -                    self.view_layout_no_motion_vectors.clone()
-+                // superfargoth patch (own: surface-weather prepass layout):
++                // openlands patch (own: surface-weather prepass layout):
 +                // the same choice as `PrepassPipeline::specialize`.
 +                match (motion, key.contains(MeshPipelineKey::SURFACE_WEATHER)) {
 +                    (true, false) => self.view_layout_motion_vectors.clone(),
@@ -1741,23 +1741,23 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      commands.insert_resource(GrassPrepassPipeline {
          view_layout_motion_vectors: prepass_pipeline.view_layout_motion_vectors.clone(),
          view_layout_no_motion_vectors: prepass_pipeline.view_layout_no_motion_vectors.clone(),
-+        // superfargoth patch (own: surface-weather prepass layout)
++        // openlands patch (own: surface-weather prepass layout)
 +        view_layout_motion_vectors_sw: prepass_pipeline.view_layout_motion_vectors_sw.clone(),
 +        view_layout_no_motion_vectors_sw: prepass_pipeline.view_layout_no_motion_vectors_sw.clone(),
          empty_layout: prepass_pipeline.empty_layout.clone(),
          grass_layout: layouts.draw.clone(),
          shader: shaders.prepass.clone(),
-diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/render/compute.rs superfargoth/vendor/bevy_grass/src/render/compute.rs
+diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/render/compute.rs openlands/vendor/bevy_grass/src/render/compute.rs
 --- C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/render/compute.rs	2006-07-24 08:21:28.000000000 +0700
-+++ superfargoth/vendor/bevy_grass/src/render/compute.rs	2026-11-24 10:29:41.497145800 +0700
++++ openlands/vendor/bevy_grass/src/render/compute.rs	2026-11-24 10:29:41.497145800 +0700
 @@ -11,8 +11,10 @@
      CachedComputePipelineId, ComputePassDescriptor, ComputePipelineDescriptor, PipelineCache,
  };
  use bevy::render::renderer::RenderContext;
-+use bevy::shader::ShaderDefVal; // superfargoth patch (own: trample source)
++use bevy::shader::ShaderDefVal; // openlands patch (own: trample source)
  
  use super::resources::{GrassLayouts, GrassShaders, GrassShared, GrassSharedBindGroups};
-+use super::trample_source::GrassTrampleSourceGroup; // superfargoth patch (own: trample source)
++use super::trample_source::GrassTrampleSourceGroup; // openlands patch (own: trample source)
  use super::view::{GrassViewBindGroups, GrassViewBuffers};
  use crate::trample;
  
@@ -1765,7 +1765,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      SizeDispatch,
      Generate,
      WriteDrawArgs,
-+    // superfargoth patch (own: trample source)
++    // openlands patch (own: trample source)
 +    /// `generate` reading an external trample texture (`TRAMPLE_TEXTURE`).
 +    GenerateTrampleTexture,
  }
@@ -1780,7 +1780,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
          Self::SizeDispatch,
          Self::Generate,
          Self::WriteDrawArgs,
-+        Self::GenerateTrampleTexture, // superfargoth patch (own: trample source)
++        Self::GenerateTrampleTexture, // openlands patch (own: trample source)
      ];
  
      /// The entry point's name in the shader.
@@ -1788,7 +1788,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
              Self::SizeDispatch => "size_dispatch",
              Self::Generate => "generate",
              Self::WriteDrawArgs => "write_draw_args",
-+            Self::GenerateTrampleTexture => "generate", // superfargoth patch (own: trample source)
++            Self::GenerateTrampleTexture => "generate", // openlands patch (own: trample source)
          }
      }
  
@@ -1805,7 +1805,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 +        }
 +    }
 +
-+    // superfargoth patch (own: trample source)
++    // openlands patch (own: trample source)
 +    /// The shader defs the pass is built with.
 +    fn shader_defs(self) -> Vec<ShaderDefVal> {
 +        if self == Self::GenerateTrampleTexture {
@@ -1819,7 +1819,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
                  shaders.generate.clone()
              },
              entry_point: Some(entry.into()),
-+            shader_defs: pass.shader_defs(), // superfargoth patch (own: trample source)
++            shader_defs: pass.shader_defs(), // openlands patch (own: trample source)
              ..Default::default()
          })
      };
@@ -1827,7 +1827,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      shared: Res<GrassShared>,
      shared_groups: Res<GrassSharedBindGroups>,
      mut views: Query<(&mut GrassViewBuffers, &GrassViewBindGroups)>,
-+    trample_source: Res<GrassTrampleSourceGroup>, // superfargoth patch (own: trample source)
++    trample_source: Res<GrassTrampleSourceGroup>, // openlands patch (own: trample source)
  ) {
      let get = |pass: ComputePass| pipeline_cache.get_compute_pipeline(pipelines.0[pass as usize]);
      let (
@@ -1835,7 +1835,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      else {
          return;
      };
-+    // superfargoth patch (own: trample source): with an external trample
++    // openlands patch (own: trample source): with an external trample
 +    // texture, `generate` reads it (group 3) and the built-in trample passes
 +    // are skipped. Until its pipeline is ready the built-in path runs.
 +    let external = trample_source
@@ -1863,7 +1863,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 -            if buffers.interactor_count > 0 {
 -                pass.set_pipeline(trample_stamp);
 -                pass.dispatch_workgroups(buffers.interactor_count, 1, 1);
-+        // superfargoth patch (own: trample source): `built_in_trample_passes`.
++        // openlands patch (own: trample source): `built_in_trample_passes`.
 +        let (decay, stamp) = crate::trample_source::built_in_trample_passes(
 +            external.is_some(),
 +            buffers.interactor_count,
@@ -1897,7 +1897,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
              pass.set_bind_group(0, shared_group, &[]);
              pass.set_bind_group(1, generate_group, &[]);
 -            pass.set_pipeline(generate);
-+            // superfargoth patch (own: trample source)
++            // openlands patch (own: trample source)
 +            if let Some(((source_group, generate_texture), empty)) = external {
 +                pass.set_bind_group(2, empty, &[]);
 +                pass.set_bind_group(3, source_group, &[]);
@@ -1908,15 +1908,15 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
              pass.dispatch_workgroups_indirect(&buffers.dispatch, 0);
              pass.set_pipeline(write_draw_args);
              pass.set_bind_group(1, args_group, &[]);
-diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/render/extract.rs superfargoth/vendor/bevy_grass/src/render/extract.rs
+diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/render/extract.rs openlands/vendor/bevy_grass/src/render/extract.rs
 --- C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/render/extract.rs	2006-07-24 08:21:28.000000000 +0700
-+++ superfargoth/vendor/bevy_grass/src/render/extract.rs	2026-11-23 21:40:32.485602700 +0700
++++ openlands/vendor/bevy_grass/src/render/extract.rs	2026-11-23 21:40:32.485602700 +0700
 @@ -18,7 +18,7 @@
  };
  use crate::clock::GrassClock;
  use crate::edit::{MaskPatches, PatchList};
 -use crate::fields::{CHUNK_SIZE, FieldTables};
-+use crate::fields::{CHUNK_SIZE, FieldTables, GrassWorldOffset}; // superfargoth patch (own: world offset): `GrassWorldOffset`
++use crate::fields::{CHUNK_SIZE, FieldTables, GrassWorldOffset}; // openlands patch (own: world offset): `GrassWorldOffset`
  use crate::sun::GrassLightFrame;
  use crate::trample::{self, Stamp, Tracked};
  use crate::wind::GrassWindFrame;
@@ -1924,7 +1924,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
  /// What the main world handed over this frame.
  #[derive(Resource, Debug, Default)]
  pub(crate) struct ExtractedGrass {
-+    // superfargoth patch (own: partial upload): masks and heightmaps dropped
++    // openlands patch (own: partial upload): masks and heightmaps dropped
 +    // once uploaded.
 +    /// The latest tables; once uploaded, without their masks and heightmaps
 +    /// (`prepare_shared`), which nothing here reads after that.
@@ -1935,7 +1935,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      light: Extract<Res<GrassLightFrame>>,
      interactors: Extract<Query<Interactor>>,
      (settings, patches): (Extract<Res<GrassSettings>>, Extract<Res<MaskPatches>>),
-+    world_offset: Extract<Option<Res<GrassWorldOffset>>>, // superfargoth patch (own: world offset)
++    world_offset: Extract<Option<Res<GrassWorldOffset>>>, // openlands patch (own: world offset)
  ) {
      extracted.settings = settings.sanitized();
      let rows = extracted.settings.blade_rows;
@@ -1951,7 +1951,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 -        ..**wind
 -    }
 -    .into();
-+    // superfargoth patch (own: world offset): the uniform also carries the
++    // openlands patch (own: world offset): the uniform also carries the
 +    // world XZ of the render-space origin, for the gust and patch lookups.
 +    extracted.wind = WindUniform::with_world_offset(
 +        GrassWindFrame {
@@ -1966,14 +1966,14 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      // The light grass follows, from the built-in adapter or the game. A
      // direction of no length means no light.
      extracted.shadow_light = light.shadow_direction.and_then(Vec3::try_normalize);
-diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/render/gpu_test.rs superfargoth/vendor/bevy_grass/src/render/gpu_test.rs
+diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/render/gpu_test.rs openlands/vendor/bevy_grass/src/render/gpu_test.rs
 --- C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/render/gpu_test.rs	2006-07-24 08:21:28.000000000 +0700
-+++ superfargoth/vendor/bevy_grass/src/render/gpu_test.rs	2026-11-23 21:28:35.319973800 +0700
++++ openlands/vendor/bevy_grass/src/render/gpu_test.rs	2026-11-23 21:28:35.319973800 +0700
 @@ -32,6 +32,7 @@
  use crate::GrassWind;
  use crate::api::{GrassField, GrassGround, GrassInteractor, GrassInteractorFootprint, GrassStyle};
  use crate::fields::{CHUNK_SIZE, FieldTables};
-+use crate::gpu_layout::NO_MAP; // superfargoth patch (own: stable tables)
++use crate::gpu_layout::NO_MAP; // openlands patch (own: stable tables)
  use crate::mirror;
  use crate::shader_model::{self, ChunkLayout, DistanceLod, TILE_POINTS};
  
@@ -1982,19 +1982,19 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      let origin = view.instance_origin;
      let mut out = Vec::new();
 -    for chunk in tables.chunks.iter() {
-+    // superfargoth patch (own: stable tables): holes belong to no field.
++    // openlands patch (own: stable tables): holes belong to no field.
 +    for chunk in tables.chunks.iter().filter(|chunk| chunk.ids.x != NO_MAP) {
          let field = tables.fields[chunk.ids.x as usize];
          let tallest = field.shape.y;
          // The box around the chunk's square, turned with its field.
-diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/render/mod.rs superfargoth/vendor/bevy_grass/src/render/mod.rs
+diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/render/mod.rs openlands/vendor/bevy_grass/src/render/mod.rs
 --- C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/render/mod.rs	2006-07-24 08:21:28.000000000 +0700
-+++ superfargoth/vendor/bevy_grass/src/render/mod.rs	2026-11-24 10:42:20.262564500 +0700
++++ openlands/vendor/bevy_grass/src/render/mod.rs	2026-11-24 10:42:20.262564500 +0700
 @@ -10,6 +10,7 @@
  pub(crate) mod platform;
  pub(crate) mod resources;
  mod shadows;
-+pub(crate) mod trample_source; // superfargoth patch (own: trample source)
++pub(crate) mod trample_source; // openlands patch (own: trample source)
  pub(crate) mod view;
  
  use bevy::app::{App, Plugin, PostUpdate};
@@ -2002,7 +2002,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
              .insert_resource(self.shaders.clone())
              .init_resource::<resources::ExtractedGrass>()
              .init_resource::<resources::GrassSharedBindGroups>()
-+            // superfargoth patch (own: trample source)
++            // openlands patch (own: trample source)
 +            .init_resource::<trample_source::ExtractedTrampleTexture>()
 +            .init_resource::<trample_source::GrassTrampleSourceGroup>()
              .init_resource::<SpecializedRenderPipelines<bevy_glue::GrassMainPipeline>>()
@@ -2016,7 +2016,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 +                (
 +                    resources::extract_grass,
 +                    resources::extract_cameras,
-+                    trample_source::extract_trample_texture, // superfargoth patch (own: trample source)
++                    trample_source::extract_trample_texture, // openlands patch (own: trample source)
 +                )
 +                    .run_if(platform::supported),
              )
@@ -2028,13 +2028,13 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 +                    (
 +                        resources::prepare_shared,
 +                        view::prepare_views,
-+                        trample_source::resolve_trample_texture, // superfargoth patch (own: trample source)
++                        trample_source::resolve_trample_texture, // openlands patch (own: trample source)
 +                    )
                          .in_set(RenderSystems::PrepareResources),
                      (
                          resources::prepare_shared_bind_groups,
                          view::prepare_view_bind_groups,
-+                        trample_source::prepare_trample_source_group, // superfargoth patch (own: trample source)
++                        trample_source::prepare_trample_source_group, // openlands patch (own: trample source)
                      )
                          .in_set(RenderSystems::PrepareBindGroups),
                  )
@@ -2042,18 +2042,18 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
              .add_systems(
                  RenderGraph,
                  compute::run_generate
-+                    .in_set(crate::GrassGenerateSystems) // superfargoth patch (own: trample source)
++                    .in_set(crate::GrassGenerateSystems) // openlands patch (own: trample source)
                      .before(camera_driver)
                      .run_if(platform::supported),
              );
-diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/render/resources.rs superfargoth/vendor/bevy_grass/src/render/resources.rs
+diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/render/resources.rs openlands/vendor/bevy_grass/src/render/resources.rs
 --- C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/render/resources.rs	2006-07-24 08:21:28.000000000 +0700
-+++ superfargoth/vendor/bevy_grass/src/render/resources.rs	2026-11-24 10:29:41.497145800 +0700
++++ openlands/vendor/bevy_grass/src/render/resources.rs	2026-11-24 10:29:41.497145800 +0700
 @@ -2,6 +2,7 @@
  //! buffer (masks, then heightmaps), the blue-noise tile, the gust texture, the shared index
  //! buffer and the per-frame uniform. Uploaded only when the fields change.
  
-+use std::ops::Range; // superfargoth patch (own: partial upload)
++use std::ops::Range; // openlands patch (own: partial upload)
  use std::sync::Arc;
  
  use bevy::asset::Handle;
@@ -2061,7 +2061,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
  use bevy::render::renderer::{RenderDevice, RenderQueue};
  use bevy::render::view::{ViewUniform, ViewUniforms};
  use bevy::shader::Shader;
-+// superfargoth patch (own: partial upload)
++// openlands patch (own: partial upload)
 +use bevy::render::render_resource::encase::{self, ShaderSize, internal::WriteInto};
  
  use super::compute::ComputePass;
@@ -2071,7 +2071,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
  use crate::GrassSettings;
  use crate::edit::PatchList;
 -use crate::fields::FieldTables;
-+use crate::fields::{FieldTables, Written}; // superfargoth patch (own: partial upload): `Written`
++use crate::fields::{FieldTables, Written}; // openlands patch (own: partial upload): `Written`
  use crate::gpu_layout::{ChunkGpu, FieldGpu, NO_MAP};
  use crate::shader_model::{self, GUST_SIZE, gust_noise};
  use crate::wind::GrassWindFrame;
@@ -2079,7 +2079,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      pub sway_speed: f32,
      pub flutter: f32,
      pub gust_contrast: f32,
-+    // superfargoth patch (own: world offset): the world XZ of the render-space
++    // openlands patch (own: world offset): the world XZ of the render-space
 +    // origin (`GrassWorldOffset`), added to the blade root only where the gust
 +    // and patch textures are looked up, so they stay put when a floating
 +    // origin moves. The offset is a whole multiple of the origin step (256 m),
@@ -2089,7 +2089,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 +}
 +
 +impl WindUniform {
-+    // superfargoth patch (own: world offset)
++    // openlands patch (own: world offset)
 +    /// This frame of wind with the render-space origin at world XZ `world_offset`.
 +    pub(crate) fn with_world_offset(wind: GrassWindFrame, world_offset: bevy::math::DVec2) -> Self {
 +        Self {
@@ -2102,7 +2102,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
  impl From<GrassWindFrame> for WindUniform {
      fn from(wind: GrassWindFrame) -> Self {
          Self {
-+            world_offset: Vec2::ZERO, // superfargoth patch (own: world offset)
++            world_offset: Vec2::ZERO, // openlands patch (own: world offset)
              direction: wind.direction,
              strength: wind.strength,
              gust_scale: wind.gust_scale,
@@ -2110,7 +2110,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      pub shadow_view: BindGroupLayoutDescriptor,
      /// Group 1 of the shadow pass, empty so the grass group stays at 2.
      pub empty: BindGroupLayoutDescriptor,
-+    // superfargoth patch (own: trample source)
++    // openlands patch (own: trample source)
 +    /// Group 3 of `generate` with an external trample texture (group 2 is
 +    /// `empty` there).
 +    pub trample_source: BindGroupLayoutDescriptor,
@@ -2121,7 +2121,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
              draw,
              shadow_view,
              empty,
-+            trample_source: super::trample_source::layout(), // superfargoth patch (own: trample source)
++            trample_source: super::trample_source::layout(), // openlands patch (own: trample source)
          }
      }
  
@@ -2129,14 +2129,14 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
              ComputePass::TrampleDecay | ComputePass::TrampleStamp => &self.trample_view,
              ComputePass::SizeDispatch | ComputePass::WriteDrawArgs => &self.args_view,
              ComputePass::Cull | ComputePass::Generate => &self.generate_view,
-+            // superfargoth patch (own: trample source)
++            // openlands patch (own: trample source)
 +            ComputePass::GenerateTrampleTexture => &self.generate_view,
          };
          let mut layout = vec![self.shared.clone(), view.clone()];
          if pass == ComputePass::SizeDispatch {
              layout.push(self.dispatch.clone());
          }
-+        // superfargoth patch (own: trample source)
++        // openlands patch (own: trample source)
 +        if pass == ComputePass::GenerateTrampleTexture {
 +            layout.push(self.empty.clone());
 +            layout.push(self.trample_source.clone());
@@ -2149,7 +2149,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      pub gust_sampler: Sampler,
      uploaded_version: u64,
 -    uploaded_structure: u64,
-+    // superfargoth patch (own: partial upload): what the buffers hold, so the
++    // openlands patch (own: partial upload): what the buffers hold, so the
 +    // next version writes only the ranges it changed.
 +    /// The tables the buffers hold; `None` before the first upload and after
 +    /// a scene too large to draw.
@@ -2162,7 +2162,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
          gust_sampler,
          uploaded_version: u64::MAX,
 -        uploaded_structure: u64::MAX,
-+        uploaded: None, // superfargoth patch (own: partial upload)
++        uploaded: None, // openlands patch (own: partial upload)
          mask_words: 0,
          chunk_count: 0,
      };
@@ -2170,7 +2170,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      }
  }
  
-+// superfargoth patch (own: partial upload)
++// openlands patch (own: partial upload)
 +/// Bytes of one entry in the fields buffer: its stride as a storage array
 +/// (every member is 16 bytes, so the size is the stride; so for a chunk).
 +pub const FIELD_BYTES: u64 = <FieldGpu as ShaderSize>::SHADER_SIZE.get();
@@ -2178,7 +2178,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 +pub const CHUNK_BYTES: u64 = <ChunkGpu as ShaderSize>::SHADER_SIZE.get();
 +const _: () = assert!(FIELD_BYTES % 16 == 0 && CHUNK_BYTES % 16 == 0);
 +
-+// superfargoth patch (own: partial upload)
++// openlands patch (own: partial upload)
 +/// What the buffers hold: the tables' version and structure version and each
 +/// table's length (entries, chunks, mask words, height texels).
 +#[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -2204,7 +2204,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 +    }
 +}
 +
-+// superfargoth patch (own: partial upload)
++// openlands patch (own: partial upload)
 +/// How one buffer is brought up to date.
 +#[derive(Debug, Clone, PartialEq, Eq)]
 +pub enum BufferPlan {
@@ -2215,7 +2215,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 +    Ranges(Vec<Range<u64>>),
 +}
 +
-+// superfargoth patch (own: partial upload)
++// openlands patch (own: partial upload)
 +/// How each buffer is brought up to date with a new version of the tables.
 +#[derive(Debug, Clone, PartialEq, Eq)]
 +pub struct UploadPlan {
@@ -2241,7 +2241,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 +    merged
 +}
 +
-+// superfargoth patch (own: partial upload)
++// openlands patch (own: partial upload)
 +/// How to upload `tables` over buffers holding `uploaded`.
 +///
 +/// A buffer takes only the ranges the latest rebuild wrote when the writes
@@ -2343,7 +2343,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      shared.uploaded_version = tables.version;
 -    // The heightmaps follow the masks in the scene buffer, so on the GPU a
 -    // heightmap's offset counts the mask words before it too.
-+    // superfargoth patch (own: partial upload): each buffer whole or only the
++    // openlands patch (own: partial upload): each buffer whole or only the
 +    // ranges the latest rebuild wrote (`upload_plan`).
 +    let plan = upload_plan(tables, shared.uploaded.as_ref());
 +    shared.uploaded = None;
@@ -2476,13 +2476,13 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
  pub(crate) fn prepare_shared(
      mut shared: ResMut<GrassShared>,
 -    extracted: Res<ExtractedGrass>,
-+    mut extracted: ResMut<ExtractedGrass>, // superfargoth patch (own: partial upload): `mut`
++    mut extracted: ResMut<ExtractedGrass>, // openlands patch (own: partial upload): `mut`
      device: Res<RenderDevice>,
      queue: Res<RenderQueue>,
  ) {
      if extracted.tables.version != shared.uploaded_version {
          upload_tables(&mut shared, &extracted.tables, &device, &queue);
-+        // superfargoth patch (own: partial upload): nothing in the render
++        // openlands patch (own: partial upload): nothing in the render
 +        // world reads the masks or heightmaps after the upload (the ground
 +        // lookups read the entries and chunks), so let go of them: the main
 +        // world is then their only owner and its next rebuild writes them in
@@ -2492,11 +2492,11 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      }
      write_mask_patches(&shared, &extracted.mask_patches, &queue);
      // A game that changes the blades' rows gets new meshes, once.
-diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/render/trample_source.rs superfargoth/vendor/bevy_grass/src/render/trample_source.rs
+diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/render/trample_source.rs openlands/vendor/bevy_grass/src/render/trample_source.rs
 --- C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/render/trample_source.rs	1970-01-01 07:00:00.000000000 +0700
-+++ superfargoth/vendor/bevy_grass/src/render/trample_source.rs	2026-11-24 10:35:55.301385800 +0700
++++ openlands/vendor/bevy_grass/src/render/trample_source.rs	2026-11-24 10:35:55.301385800 +0700
 @@ -0,0 +1,196 @@
-+// superfargoth patch (own: trample source): the whole file.
++// openlands patch (own: trample source): the whole file.
 +//! The render side of an external trample texture (`crate::trample_source`):
 +//! the source the generator reads, its uniform and its bind group (group 3 of
 +//! the `generate` pipeline built with `TRAMPLE_TEXTURE`).
@@ -2692,15 +2692,15 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
 +    );
 +    group.group = Some(bind_group);
 +}
-diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/render/view.rs superfargoth/vendor/bevy_grass/src/render/view.rs
+diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/render/view.rs openlands/vendor/bevy_grass/src/render/view.rs
 --- C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/render/view.rs	2006-07-24 08:21:28.000000000 +0700
-+++ superfargoth/vendor/bevy_grass/src/render/view.rs	2026-11-23 23:32:10.353933100 +0700
++++ openlands/vendor/bevy_grass/src/render/view.rs	2026-11-23 23:32:10.353933100 +0700
 @@ -21,7 +21,8 @@
  use crate::GrassSettings;
  use crate::api::{GrassCamera, NoGrass};
  use crate::fields::{has_unsupported_layer, layer_mask};
 -use crate::shader_model::DistanceLod;
-+// superfargoth patch (own: near tier): `NearTier`.
++// openlands patch (own: near tier): `NearTier`.
 +use crate::shader_model::{DistanceLod, NearTier};
  use crate::stats::GpuReadings;
  use crate::{reach, trample};
@@ -2709,7 +2709,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      /// far an edge-on blade turns toward the camera, and the vertical range
      /// of stored positions.
      pub limits: Vec4,
-+    // superfargoth patch (own: near tier)
++    // openlands patch (own: near tier)
 +    /// The near ring: its density multiplier, where it starts to taper and
 +    /// where it ends, in metres; w unused.
 +    pub near: Vec4,
@@ -2720,7 +2720,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
              settings.turn_to_camera,
              height_range,
          ),
-+        // superfargoth patch (own: near tier)
++        // openlands patch (own: near tier)
 +        near: {
 +            let near = NearTier::from_settings(settings);
 +            Vec4::new(near.density, near.start, near.end, 0.0)
@@ -2728,14 +2728,14 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      }
  }
  
-diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/settings.rs superfargoth/vendor/bevy_grass/src/settings.rs
+diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/settings.rs openlands/vendor/bevy_grass/src/settings.rs
 --- C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/settings.rs	2006-07-24 08:21:28.000000000 +0700
-+++ superfargoth/vendor/bevy_grass/src/settings.rs	2026-11-23 23:31:41.079006700 +0700
++++ openlands/vendor/bevy_grass/src/settings.rs	2026-11-23 23:31:41.079006700 +0700
 @@ -156,6 +156,20 @@
      /// 0 (never; blades thin out to lines when seen side-on) to 1 (it
      /// always faces the camera, which flattens the grass).
      pub turn_to_camera: f32,
-+    // superfargoth patch (own: near tier): a denser ring of blades around a
++    // openlands patch (own: near tier): a denser ring of blades around a
 +    // perspective camera.
 +    /// Density multiplier at the camera's feet, 1 (off) to
 +    /// [`GrassSettings::MAX_NEAR_DENSITY`]: blades are this many times as
@@ -2756,7 +2756,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      /// Largest `max_widening`: a blade's width is stored up to four times
      /// its style's, and varies by up to 25% on its own.
      pub const MAX_WIDENING: f32 = 3.2;
-+    // superfargoth patch (own: near tier)
++    // openlands patch (own: near tier)
 +    /// Largest `near_density`: a chunk evaluates at most this many layers of
 +    /// candidates.
 +    pub const MAX_NEAR_DENSITY: f32 = 4.0;
@@ -2767,7 +2767,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
          mid_range_density: 0.5,
          max_widening: 2.5,
          turn_to_camera: 0.4,
-+        // superfargoth patch (own: near tier): off, upstream's behaviour.
++        // openlands patch (own: near tier): off, upstream's behaviour.
 +        near_density: 1.0,
 +        near_start_m: 4.0,
 +        near_end_m: 7.0,
@@ -2778,7 +2778,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
          let lod1_start = finite(self.lod1_start, high.lod1_start).clamp(0.0, 1.0);
          let lod2_start = finite(self.lod2_start, high.lod2_start).clamp(lod1_start, 1.0);
          let fade_start = finite(self.fade_start, high.fade_start).clamp(lod2_start, 1.0);
-+        // superfargoth patch (own: near tier): the ring keeps its order too.
++        // openlands patch (own: near tier): the ring keeps its order too.
 +        let near_start_m = finite(self.near_start_m, high.near_start_m).max(0.0);
 +        let near_end_m = finite(self.near_end_m, high.near_end_m).max(near_start_m);
          Self {
@@ -2793,21 +2793,21 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
              mid_range_density,
              max_widening,
              turn_to_camera,
-+            // superfargoth patch (own: near tier)
++            // openlands patch (own: near tier)
 +            near_density,
 +            near_start_m,
 +            near_end_m,
              orthographic_extent,
              max_chunk_slices,
              trample_recovery,
-diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/shader_model.rs superfargoth/vendor/bevy_grass/src/shader_model.rs
+diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/shader_model.rs openlands/vendor/bevy_grass/src/shader_model.rs
 --- C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/shader_model.rs	2006-07-24 08:21:28.000000000 +0700
-+++ superfargoth/vendor/bevy_grass/src/shader_model.rs	2026-11-23 23:31:53.896298500 +0700
++++ openlands/vendor/bevy_grass/src/shader_model.rs	2026-11-23 23:31:53.896298500 +0700
 @@ -110,6 +110,59 @@
      }
  }
  
-+// superfargoth patch (own: near tier): a denser ring around a perspective
++// openlands patch (own: near tier): a denser ring around a perspective
 +// camera. A chunk the ring reaches evaluates extra layers of candidates: copies
 +// of its tile layout with their own per-cell offsets, after the first layer in
 +// the candidate order. Every layer keeps a rank prefix, so the blades only
@@ -2863,14 +2863,14 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
  /// Distance-based thinning and level of detail for perspective views, from a
  /// [`GrassSettings`]. The tier's own table is the architecture's: 100% to
  /// the start of LOD 1, 50% where LOD 2 starts, 15% where the fade starts.
-diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/shaders/bevy_bridge.wesl superfargoth/vendor/bevy_grass/src/shaders/bevy_bridge.wesl
+diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/shaders/bevy_bridge.wesl openlands/vendor/bevy_grass/src/shaders/bevy_bridge.wesl
 --- C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/shaders/bevy_bridge.wesl	2006-07-24 08:21:28.000000000 +0700
-+++ superfargoth/vendor/bevy_grass/src/shaders/bevy_bridge.wesl	2026-11-23 18:11:46.367566400 +0700
++++ openlands/vendor/bevy_grass/src/shaders/bevy_bridge.wesl	2026-11-23 18:11:46.367566400 +0700
 @@ -58,6 +58,14 @@
      return view.viewport.z;
  }
  
-+// superfargoth patch (own: origin rebase): our vendored `bevy_render` view carries the
++// openlands patch (own: origin rebase): our vendored `bevy_render` view carries the
 +// floating origin's shift since last frame (`View::origin_rebase`). Adding it to a
 +// "previous = current" render-space position gives last frame's render-space position; it
 +// is zero on every other frame. Not for upstream (the field is our own Bevy patch).
@@ -2881,14 +2881,14 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
  fn view_is_orthographic() -> bool {
      return view.clip_from_view[3].w == 1.0;
  }
-diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/shaders/common.wesl superfargoth/vendor/bevy_grass/src/shaders/common.wesl
+diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/shaders/common.wesl openlands/vendor/bevy_grass/src/shaders/common.wesl
 --- C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/shaders/common.wesl	2006-07-24 08:21:28.000000000 +0700
-+++ superfargoth/vendor/bevy_grass/src/shaders/common.wesl	2026-11-23 23:32:10.441229600 +0700
++++ openlands/vendor/bevy_grass/src/shaders/common.wesl	2026-11-23 23:32:10.441229600 +0700
 @@ -87,6 +87,10 @@
      /// range instance positions are stored over, in metres either side of
      /// the origin.
      limits: vec4<f32>,
-+    /// superfargoth patch (own: near tier): x: the density multiplier at the
++    /// openlands patch (own: near tier): x: the density multiplier at the
 +    /// camera; y: where it starts to taper and z: where it is back to 1, in
 +    /// metres.
 +    near: vec4<f32>,
@@ -2899,7 +2899,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      return distance_thinning(view, distance) * mix(1.0, view.lod_density.z, into_mid);
  }
  
-+/// superfargoth patch (own: near tier): the near ring's density multiplier at
++/// openlands patch (own: near tier): the near ring's density multiplier at
 +/// `distance`: `near.x` to `near.y` metres, linear to 1 at `near.z`. 1 when
 +/// the ring is off. It is not part of `density_falloff`, which also sets how
 +/// far thinned blades widen: denser near blades keep their width. Twin of
@@ -2912,18 +2912,18 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
  /// The distance table, before the mid-range thinning: 1 to the start of LOD 1,
  /// `lod_density.x` where LOD 2 starts, `lod_density.y` where the fade starts,
  /// 0 at the radius. A boundary that coincides with the next (an empty span)
-diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/shaders/generate.wesl superfargoth/vendor/bevy_grass/src/shaders/generate.wesl
+diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/shaders/generate.wesl openlands/vendor/bevy_grass/src/shaders/generate.wesl
 --- C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/shaders/generate.wesl	2006-07-24 08:21:28.000000000 +0700
-+++ superfargoth/vendor/bevy_grass/src/shaders/generate.wesl	2026-11-24 10:30:44.973835600 +0700
++++ openlands/vendor/bevy_grass/src/shaders/generate.wesl	2026-11-24 10:30:44.973835600 +0700
 @@ -18,8 +18,10 @@
      Frame, View, Field, Chunk, LodTable, BladeData, TILE_POINTS, NO_MAP, WIDTH_RANGE, TAU,
      LOD_VERTEX_STRIDE, hash, hash2, unit, density_falloff, height_thinning, select_lod, coverage_width, pack,
      trample_unpack, trample_slot, in_trample_window,
-+    // superfargoth patch (own: near tier)
++    // openlands patch (own: near tier)
 +    near_boost,
  };
 -import package::shaders::wind::{Wind, wind_bend};
-+import package::shaders::wind::{Wind, wind_bend, wind_world_xz}; // superfargoth patch (own: world offset): `wind_world_xz`
++import package::shaders::wind::{Wind, wind_bend, wind_world_xz}; // openlands patch (own: world offset): `wind_world_xz`
  
  /// The height a ground baked from a mesh has where the mesh does not reach:
  /// no blade grows there. Twin of `ground::HOLE`.
@@ -2931,7 +2931,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
  // use a buffer both ways.
  @group(2) @binding(0) var<storage, read_write> dispatch: DispatchArgs;
  
-+// superfargoth patch (own: trample source): an external trample texture
++// openlands patch (own: trample source): an external trample texture
 +// (`trample_source.rs`), read by `generate` instead of the trample cells when
 +// built with `TRAMPLE_TEXTURE`. Group 2 is empty in that pipeline.
 +/// Mirrors `TrampleSourceUniform` in `render/trample_source.rs`.
@@ -2957,7 +2957,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
  const WORKGROUP: u32 = 64u;
  /// Candidates per slice: one workgroup's share of a chunk.
  const SLICE: u32 = 512u;
-+/// superfargoth patch (own: near tier): most candidate layers a chunk has.
++/// openlands patch (own: near tier): most candidate layers a chunk has.
 +/// Twin of `GrassSettings::MAX_NEAR_DENSITY`.
 +const MAX_NEAR_LAYERS: f32 = 4.0;
  const FIXED_LOD_NONE: u32 = 3u;
@@ -2967,7 +2967,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
          return;
      }
      let chunk = chunks[index];
-+    // superfargoth patch (own: stable tables): a hole in the chunk table,
++    // openlands patch (own: stable tables): a hole in the chunk table,
 +    // left by a removed field, belongs to no field.
 +    if chunk.ids.x == NO_MAP {
 +        return;
@@ -2979,7 +2979,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      }
  
      var falloff = 1.0;
-+    // superfargoth patch (own: near tier): the ring's multiplier at the
++    // openlands patch (own: near tier): the ring's multiplier at the
 +    // chunk's nearest point, the largest anywhere in it.
 +    var boost = 1.0;
      if !is_orthographic() {
@@ -2997,7 +2997,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      let cells = field.placement.y * field.placement.y;
 -    // Twin of `ChunkLayout::candidates_needed`.
 -    let needed = u32(ceil(keep * f32(TILE_POINTS))) * cells;
-+    // Twin of `ChunkLayout::candidates_needed_near` (superfargoth patch, own:
++    // Twin of `ChunkLayout::candidates_needed_near` (openlands patch, own:
 +    // near tier): `keep * boost` layers of candidates, one layer when the
 +    // boost is 1, as upstream.
 +    let needed = u32(ceil(keep * clamp(boost, 1.0, MAX_NEAR_LAYERS) * f32(TILE_POINTS))) * cells;
@@ -3008,7 +3008,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      return trample_unpack(trample[trample_slot(cell)]);
  }
  
-+// superfargoth patch (own: trample source)
++// openlands patch (own: trample source)
 +/// The press `texture` holds at window texel `texel` (counted from the first
 +/// corner) of a window placed by `cells`: 0 outside the window. The first
 +/// texel is below the size, so one subtraction wraps the torus.
@@ -3075,7 +3075,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
  }
  
  /// The noise bare patches are cut from. Twin of `mirror::bare_noise`.
-+/// superfargoth patch (own: world offset): `at` is world XZ (`wind_world_xz`).
++/// openlands patch (own: world offset): `at` is world XZ (`wind_world_xz`).
  fn bare_noise(at: vec2<f32>, size: f32) -> f32 {
      let uv = at / (size * 8.0);
      let turned = vec2<f32>(uv.x * 0.8 - uv.y * 0.6, uv.x * 0.6 + uv.y * 0.8) * 1.37 + 0.5;
@@ -3084,7 +3084,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      let tiles = field.placement.y;
      let cells = tiles * tiles;
 -    let point = index / cells;
-+    // superfargoth patch (own: near tier): candidates past the first
++    // openlands patch (own: near tier): candidates past the first
 +    // TILE_POINTS per cell are the near ring's extra layers, each with its own
 +    // per-cell offsets. Layer 0 is upstream's.
 +    let layered = index / cells;
@@ -3103,7 +3103,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      if any(local >= field.extent.xy) || any(local < vec2<f32>(0.0)) {
          return out;
      }
-+    // superfargoth patch (own: near tier): an extra layer's candidate beyond
++    // openlands patch (own: near tier): an extra layer's candidate beyond
 +    // the ring, measured flat (never more than the true distance), is never
 +    // kept; skip the ground and mask reads.
 +    if layer > 0u {
@@ -3119,7 +3119,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
  
      var falloff = 1.0;
      var distance_to_eye = 0.0;
-+    // superfargoth patch (own: near tier)
++    // openlands patch (own: near tier)
 +    var boost = 1.0;
      if !is_orthographic() {
          distance_to_eye = distance(root, view.camera_position.xyz);
@@ -3139,7 +3139,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      let candidate_density = f32(TILE_POINTS) / (tile_size * tile_size);
 -    let keep = clamp(field.shape.w * mask.x * bare * view.density_scale * falloff / candidate_density, 0.0, 1.0);
 +    let base_keep = clamp(field.shape.w * mask.x * bare * view.density_scale * falloff / candidate_density, 0.0, 1.0);
-+    // superfargoth patch (own: near tier): twin of `NearTier::layer_keep`;
++    // openlands patch (own: near tier): twin of `NearTier::layer_keep`;
 +    // `base_keep` at layer 0 and a boost of 1, as upstream.
 +    let keep = clamp(base_keep * boost - f32(layer), 0.0, 1.0);
      if rank >= keep {
@@ -3150,7 +3150,7 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      // A trampled blade lies down away from what pushed it, and the wind moves
      // it less the flatter it lies.
 -    let push = trample_push(root.xz);
-+    // superfargoth patch (own: trample source): `blade_push`, this frame's
++    // openlands patch (own: trample source): `blade_push`, this frame's
 +    // push and last frame's (the same built in, as upstream).
 +    let push = blade_push(root.xz, blade.facing);
      // Flattened blades and sheltered fields move less.
@@ -3164,9 +3164,9 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
  
      out.keep = true;
      out.bucket = select(lod, 0u, view.fixed_lod != 3u);
-diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/shaders/grass_prepass.wesl superfargoth/vendor/bevy_grass/src/shaders/grass_prepass.wesl
+diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/shaders/grass_prepass.wesl openlands/vendor/bevy_grass/src/shaders/grass_prepass.wesl
 --- C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/shaders/grass_prepass.wesl	2006-07-24 08:21:28.000000000 +0700
-+++ superfargoth/vendor/bevy_grass/src/shaders/grass_prepass.wesl	2026-11-23 18:11:46.367566400 +0700
++++ openlands/vendor/bevy_grass/src/shaders/grass_prepass.wesl	2026-11-23 18:11:46.367566400 +0700
 @@ -9,7 +9,7 @@
  
  import package::shaders::bevy_bridge::{
@@ -3181,21 +3181,21 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
          ),
      );
 -    out.previous_world_position = vec4<f32>(previous.world_position, 1.0);
-+    // superfargoth patch (own: origin rebase): no false motion on a floating-origin shift.
++    // openlands patch (own: origin rebase): no false motion on a floating-origin shift.
 +    out.previous_world_position = vec4<f32>(previous.world_position + view_origin_rebase(), 1.0);
  }
  
  @if(DEFERRED_PREPASS) {
-diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/shaders/look.wesl superfargoth/vendor/bevy_grass/src/shaders/look.wesl
+diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/shaders/look.wesl openlands/vendor/bevy_grass/src/shaders/look.wesl
 --- C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/shaders/look.wesl	2006-07-24 08:21:28.000000000 +0700
-+++ superfargoth/vendor/bevy_grass/src/shaders/look.wesl	2026-11-23 18:10:12.980694500 +0700
++++ openlands/vendor/bevy_grass/src/shaders/look.wesl	2026-11-23 18:10:12.980694500 +0700
 @@ -21,7 +21,9 @@
  
  import package::shaders::bevy_bridge::GrassSurface;
  import package::shaders::common::{Field, Instance, instance_random, straw_of};
 -import package::shaders::blade::{noise_texture, noise_sampler};
 +import package::shaders::blade::{noise_texture, noise_sampler, wind};
-+// superfargoth patch (own: world offset)
++// openlands patch (own: world offset)
 +import package::shaders::wind::wind_world_xz;
  
  /// Base colour and translucency of a blade at height `t` (0 root, 1 tip).
@@ -3205,27 +3205,27 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
      // the patch colour: the noise, turned so its repeat is not along the
      // world's axes.
 -    let at = instance.root.xz / (field.variation.x * 8.0);
-+    // superfargoth patch (own: world offset): at the root's world XZ, so
++    // openlands patch (own: world offset): at the root's world XZ, so
 +    // the patches stay put when a floating origin moves.
 +    let at = wind_world_xz(wind, instance.root.xz) / (field.variation.x * 8.0);
      let uv = vec2<f32>(at.x * 0.83 - at.y * 0.56, at.x * 0.56 + at.y * 0.83);
      let noise = textureSampleLevel(noise_texture, noise_sampler, uv, 0.0).r;
      let in_patch = field.patches.w * smoothstep(0.3, 0.7, noise);
-diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/shaders/wind.wesl superfargoth/vendor/bevy_grass/src/shaders/wind.wesl
+diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/shaders/wind.wesl openlands/vendor/bevy_grass/src/shaders/wind.wesl
 --- C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/shaders/wind.wesl	2006-07-24 08:21:28.000000000 +0700
-+++ superfargoth/vendor/bevy_grass/src/shaders/wind.wesl	2026-11-23 18:05:00.154043500 +0700
++++ openlands/vendor/bevy_grass/src/shaders/wind.wesl	2026-11-23 18:05:00.154043500 +0700
 @@ -27,6 +27,17 @@
      flutter: f32,
      /// How much stronger gusts are than the wind between them.
      gust_contrast: f32,
-+    // superfargoth patch (own: world offset): the world XZ of the render-space
++    // openlands patch (own: world offset): the world XZ of the render-space
 +    // origin. Add it to a render-space root only for texture lookups that must
 +    // not jump when a floating origin moves (whole 256 m steps, exact in f32;
 +    // millimetre precision within +-64 km), never for a blade's position.
 +    world_offset: vec2<f32>,
 +}
 +
-+// superfargoth patch (own: world offset)
++// openlands patch (own: world offset)
 +/// The world XZ of render-space XZ `at`, for the gust and patch lookups.
 +fn wind_world_xz(wind: Wind, at: vec2<f32>) -> vec2<f32> {
 +    return at + wind.world_offset;
@@ -3237,25 +3237,25 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
  /// 0 to 1.
  fn wind_gust(wind: Wind, gusts: texture_2d<f32>, gust_sampler: sampler, at: vec2<f32>) -> f32 {
 -    let uv = at / max(wind.gust_scale, 0.01) - wind.gust_offset;
-+    // superfargoth patch (own: world offset): `at` is render space; the
++    // openlands patch (own: world offset): `at` is render space; the
 +    // gusts are looked up at its world XZ (the blades, their previous frame
 +    // and the far grass alike).
 +    let uv = wind_world_xz(wind, at) / max(wind.gust_scale, 0.01) - wind.gust_offset;
      let along = textureSampleLevel(gusts, gust_sampler, uv, 0.0).r;
      let turned = textureSampleLevel(gusts, gust_sampler, GUST_TURN * uv, 0.0).r;
      // The mean of two independent samples varies 1/sqrt(2) as much as one;
-diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/stats.rs superfargoth/vendor/bevy_grass/src/stats.rs
+diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/stats.rs openlands/vendor/bevy_grass/src/stats.rs
 --- C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/stats.rs	2006-07-24 08:21:28.000000000 +0700
-+++ superfargoth/vendor/bevy_grass/src/stats.rs	2026-11-23 21:04:44.318765000 +0700
++++ openlands/vendor/bevy_grass/src/stats.rs	2026-11-23 21:04:44.318765000 +0700
 @@ -81,6 +81,30 @@
      pub entries_rewritten: u64,
      /// How long the latest rebuild took on the CPU.
      pub last_rebuild: Duration,
-+    /// superfargoth patch (own: rebuild phases): where `last_rebuild` went.
++    /// openlands patch (own: rebuild phases): where `last_rebuild` went.
 +    pub last_rebuild_phases: RebuildPhases,
 +}
 +
-+/// superfargoth patch (own: rebuild phases): the CPU time of each phase of the
++/// openlands patch (own: rebuild phases): the CPU time of each phase of the
 +/// latest table rebuild. `gather` (sorting and reading the fields) comes before
 +/// the span `last_rebuild` measures; the others add up to it.
 +#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Reflect)]
@@ -3282,15 +3282,15 @@ diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crate
              .init_resource::<GpuReadings>()
              .register_type::<GrassStats>()
              .register_type::<TableStats>()
-+            .register_type::<RebuildPhases>() // superfargoth patch (own: rebuild phases)
++            .register_type::<RebuildPhases>() // openlands patch (own: rebuild phases)
              .register_type::<GpuStats>()
              .register_diagnostic(count(GrassDiagnostics::BLADES_NEAR))
              .register_diagnostic(count(GrassDiagnostics::BLADES_MID))
-diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/trample_source.rs superfargoth/vendor/bevy_grass/src/trample_source.rs
+diff -ruN --strip-trailing-cr C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/trample_source.rs openlands/vendor/bevy_grass/src/trample_source.rs
 --- C:/Users/leogloglo/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_grass-0.20.6/src/trample_source.rs	1970-01-01 07:00:00.000000000 +0700
-+++ superfargoth/vendor/bevy_grass/src/trample_source.rs	2026-11-24 10:42:20.261565600 +0700
++++ openlands/vendor/bevy_grass/src/trample_source.rs	2026-11-24 10:42:20.261565600 +0700
 @@ -0,0 +1,231 @@
-+// superfargoth patch (own: trample source): the whole file. Written to be
++// openlands patch (own: trample source): the whole file. Written to be
 +// sent upstream: it names no game.
 +//! An external trample texture: an app that already keeps where things pressed
 +//! the ground (footprints in snow, a deformation ring) hands it to the blade

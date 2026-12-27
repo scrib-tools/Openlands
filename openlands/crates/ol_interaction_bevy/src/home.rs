@@ -18,12 +18,12 @@ use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
 use glam::{IVec3, Quat, Vec3};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction::object_use::{ObjectUse, PropMotion, Then};
-use sf_physics_bevy::sf_physics::{BodyId, BodyKind};
-use sf_physics_bevy::{Holder, ItemPivot, Physics, PhysicsStreaming, PhysicsSystems};
-use sf_world::{Placement, PlacementId, PlacementOverlay, WorldspaceId};
-use sf_world_bevy::{AuthoredPoses, WorldOverlay};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction::object_use::{ObjectUse, PropMotion, Then};
+use ol_physics_bevy::ol_physics::{BodyId, BodyKind};
+use ol_physics_bevy::{Holder, ItemPivot, Physics, PhysicsStreaming, PhysicsSystems};
+use ol_world::{Placement, PlacementId, PlacementOverlay, WorldspaceId};
+use ol_world_bevy::{AuthoredPoses, WorldOverlay};
 
 use crate::InteractionSettings;
 

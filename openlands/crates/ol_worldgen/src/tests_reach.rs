@@ -289,7 +289,7 @@ fn verdict_anchor_gap_and_file_round_trip() {
     assert_eq!((wet.status, wet.centre_m, wet.moved_m), (Some(Status::Reseated), [40.0, -50.0], Some(50.0)));
     // Same verdicts twice; the product round-trips through `sites.valid.json`.
     assert_eq!(verdict_fixture(&[anchor]), out);
-    let dir = std::env::temp_dir().join(format!("sf_worldgen_reach_{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ol_worldgen_reach_{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join(VALID_FILE);
     out.write(&path).unwrap();

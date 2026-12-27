@@ -9,7 +9,7 @@ use std::sync::Arc;
 use bevy_math::{DVec2, DVec3};
 use bevy_render::render_resource::encase::{private::WriteInto, StorageBuffer, UniformBuffer};
 use bevy_render::render_resource::ShaderType;
-use sf_water::{CoverMap, Window};
+use ol_water::{CoverMap, Window};
 use wgpu::util::DeviceExt;
 
 use crate::foam_field::{FoamRates, FoamSource, FoamTick, TickPlace};
@@ -39,7 +39,7 @@ struct Field {
     displacement: Option<Vec<Vec<f32>>>,
     shore: Option<Vec<u8>>,
     slope: f32,
-    baked: Option<Arc<sf_water::ShoreField>>,
+    baked: Option<Arc<ol_water::ShoreField>>,
     rates: FoamRates,
 }
 
@@ -60,7 +60,7 @@ impl Field {
     fn new(map: CoverMap) -> Option<Self> {
         let adapter = crate::foam_gpu_tests::adapter()?;
         let (device, queue) = futures_lite::future::block_on(adapter.request_device(&wgpu::DeviceDescriptor::default())).ok()?;
-        let wgsl = crate::shader_tests::compile("sf_water_bevy::shaders::water_foam_field", &[]).expect("links");
+        let wgsl = crate::shader_tests::compile("ol_water_bevy::shaders::water_foam_field", &[]).expect("links");
         let module = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: None, source: wgpu::ShaderSource::Wgsl(Cow::Owned(wgsl)) });
         let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor { label: None, layout: None, module: &module, entry_point: Some("foam_tick"), compilation_options: wgpu::PipelineCompilationOptions::default(), cache: None });
         let texture = |usage| {
@@ -277,12 +277,12 @@ fn sea_map(size: u32, cell: impl Fn(DVec2) -> [f32; 5]) -> CoverMap {
 
 /// The water's uniform as the game fills it (`crate::params`): the default sea state, the surf settings, `shore` (a field) and the
 /// shore waves of it, at `time` seconds. `waves` false = the shore waves off (`--off shorewaves`).
-fn sea_params(time: f64, shore: Option<&Arc<sf_water::ShoreField>>, waves: bool) -> WaterParams {
+fn sea_params(time: f64, shore: Option<&Arc<ol_water::ShoreField>>, waves: bool) -> WaterParams {
     let spectrum = crate::OceanSpectrum::default();
     let input = WaterShoreInput { field: shore.cloned() };
-    let shore_waves = shore.filter(|_| waves).map(|f| sf_water::ShoreWaves::new(&spectrum.params, &spectrum.cascades, &f.settings));
+    let shore_waves = shore.filter(|_| waves).map(|f| ol_water::ShoreWaves::new(&spectrum.params, &spectrum.cascades, &f.settings));
     let frame = crate::WaterFrame { enabled: true, time, ..crate::WaterFrame::default() };
-    let surf = sf_water::SurfFoam::default();
+    let surf = ol_water::SurfFoam::default();
     let shared = crate::Shared {
         whitecaps: true,
         outer_surf: 0.0,
@@ -320,11 +320,11 @@ fn sea_params(time: f64, shore: Option<&Arc<sf_water::ShoreField>>, waves: bool)
 }
 
 /// A straight beach: water for x < 0 (distance to the shore = -x), open sea, the shore to the east (+X).
-fn beach_field() -> Arc<sf_water::ShoreField> {
+fn beach_field() -> Arc<ol_water::ShoreField> {
     let n = SHORE_PX as usize;
-    let range = sf_water::ShoreSettings::default().range;
+    let range = ol_water::ShoreSettings::default().range;
     let distance: Vec<f32> = (0..n * n).map(|i| (-((i % n) as f32 - 127.5)).clamp(-range, range)).collect();
-    Arc::new(sf_water::ShoreField {
+    Arc::new(ol_water::ShoreField {
         width: n,
         height: n,
         texel: 1.0,
@@ -333,8 +333,8 @@ fn beach_field() -> Arc<sf_water::ShoreField> {
         openness: vec![1.0; n * n],
         direction: vec![[1.0, 0.0]; n * n],
         bed_slope: None,
-        settings: sf_water::ShoreSettings::default(),
-        stats: sf_water::ShoreStats::default(),
+        settings: ol_water::ShoreSettings::default(),
+        stats: ol_water::ShoreStats::default(),
     })
 }
 
@@ -515,7 +515,7 @@ fn carry(points: &[[f32; 4]]) -> Option<Vec<[f32; 4]>> {
 fn run_points(harness: &'static str, points: &[[f32; 4]]) -> Option<Vec<[f32; 4]>> {
     let adapter = crate::foam_gpu_tests::adapter()?;
     let (device, queue) = futures_lite::future::block_on(adapter.request_device(&wgpu::DeviceDescriptor::default())).ok()?;
-    let path = wesl::syntax::ModulePath { origin: wesl::syntax::PathOrigin::Package("sf_water_bevy".into()), components: vec!["shaders".into(), "carry_twin".into()] };
+    let path = wesl::syntax::ModulePath { origin: wesl::syntax::PathOrigin::Package("ol_water_bevy".into()), components: vec!["shaders".into(), "carry_twin".into()] };
     let options = wesl::CompileOptions { imports: true, condcomp: true, visibility: false, strip: true, ..Default::default() };
     let wgsl = wesl::compile(&path, &options, &CarryFiles(harness)).unwrap_or_else(|e| panic!("{}", e.diagnostic().render_plain())).to_string();
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: None, source: wgpu::ShaderSource::Wgsl(Cow::Owned(wgsl)) });
@@ -625,7 +625,7 @@ fn the_contact_foam_is_still_there_in_the_carried_arm() {
 
 /// A fall's foot as the feed makes it: a line 2 m long at x = -3 on the water at Y 12 (2 over the map's base).
 fn fall_foot_foam() -> FoamSource {
-    let foot = sf_water::network::foot::Foot { from: DVec3::new(-3.0, 12.0, -1.0), to: DVec3::new(-3.0, 12.0, 1.0), width: 2.0, unit: 1.0, drop: 4.0, speed: 8.0, thickness: 0.12, depth: 1.0 };
+    let foot = ol_water::network::foot::Foot { from: DVec3::new(-3.0, 12.0, -1.0), to: DVec3::new(-3.0, 12.0, 1.0), width: 2.0, unit: 1.0, drop: 4.0, speed: 8.0, thickness: 0.12, depth: 1.0 };
     crate::fall_foot::foam_of(&foot, 1.0, 1.0).expect("a fall makes foam")
 }
 
@@ -660,7 +660,7 @@ fn a_falls_foot_makes_foam_that_drifts_off_with_the_current_and_none_on_dry_grou
     assert!(dry.patch().0 < 1e-9, "foam on dry ground");
 }
 
-/// Foam against a thing in the water (`sf_water::Cover::map`, the solid edge of a texel): a post in still water keeps a little, in a
+/// Foam against a thing in the water (`ol_water::Cover::map`, the solid edge of a texel): a post in still water keeps a little, in a
 /// current more, with a trail behind it and nothing before it; on the sea the swell counts. Each of its settings changes it.
 #[test]
 fn a_post_makes_foam_in_still_water_and_a_trail_in_a_current() {

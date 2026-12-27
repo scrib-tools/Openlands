@@ -7,11 +7,11 @@ use std::f32::consts::{FRAC_PI_2, PI};
 use bevy_app::{App, FixedUpdate};
 use bevy_math::{Quat, Vec3};
 use bevy_time::{Fixed, Time};
-use sf_ai::{Tier, TierCaps};
-use sf_ai_bevy::{AiActor, AiAllocPlugin, AiAllocSettings, AiInView, AiTier};
-use sf_controller_bevy::{Dormant, Mover, MoverParams};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
+use ol_ai::{Tier, TierCaps};
+use ol_ai_bevy::{AiActor, AiAllocPlugin, AiAllocSettings, AiInView, AiTier};
+use ol_controller_bevy::{Dormant, Mover, MoverParams};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
 
 use super::*;
 

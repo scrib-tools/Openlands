@@ -22,13 +22,13 @@ use std::sync::Arc;
 use bevy_app::{App, FixedUpdate, Update};
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time};
-use sf_interaction::{
+use ol_interaction::{
     DOOR_OPEN, HostEffects, InteractableDef, LIT, Noise, NoiseCase, SlotKind, TagId, Tick, UserKey, VERB_CLOSE, VERB_OPEN,
     VERB_RELIGHT, VERB_SNUFF, rank_verbs,
 };
-use sf_records::RecordId;
-use sf_script_bevy::sf_script::Handle;
-use sf_world::PlacementId;
+use ol_records::RecordId;
+use ol_script_bevy::ol_script::Handle;
+use ol_world::PlacementId;
 use smallvec::SmallVec;
 
 use crate::held::end_where;

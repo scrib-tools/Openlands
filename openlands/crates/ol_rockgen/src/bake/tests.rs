@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use sf_bake::{BakeError, Baker, Digest, Input, Inputs, ProductKey, Store};
+use ol_bake::{BakeError, Baker, Digest, Input, Inputs, ProductKey, Store};
 
 use super::{LIBRARY_SEED, LIBRARY_STEP, LibrarySpec, LibraryStep, class_seed, decode};
 use crate::{BoulderParams, ClassTable, LibrarySettings, build_library};
@@ -81,7 +81,7 @@ fn round_trip_reuse_and_one_class_rebake() {
     let (second, keys) = baker(dir.path(), specs(talus_chips));
     let again = second.bake(&keys);
     assert_eq!(stats(&second), (0, 2));
-    let digests = |r: &sf_bake::BakeReport| r.products.iter().map(|(_, d)| *d.as_ref().expect("baked")).collect::<Vec<_>>();
+    let digests = |r: &ol_bake::BakeReport| r.products.iter().map(|(_, d)| *d.as_ref().expect("baked")).collect::<Vec<_>>();
     assert_eq!(digests(&again), digests(&report));
 
     // One class parameter changes: only that class re-bakes.

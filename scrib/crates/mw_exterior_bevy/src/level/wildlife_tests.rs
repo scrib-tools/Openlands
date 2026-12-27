@@ -4,15 +4,15 @@ use std::time::Duration;
 
 use bevy::math::DVec3;
 use bevy::time::TimeUpdateStrategy;
-use sf_coords::WorldPos;
-use sf_scenekit_bevy::sf_scenekit::Kit;
-use sf_scenekit_bevy::{KitActions, ScenekitPlugin};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_wildlife_bevy::sf_wildlife::settings::WILDLIFE_ENABLED;
-use sf_wildlife_bevy::{WildAnimal, WildlifePlugin};
-use sf_world_bevy::big_space::plugin::BigSpaceMinimalPlugins;
-use sf_world_bevy::big_space::prelude::FloatingOrigin;
-use sf_world_bevy::{WorldPosOf, WorldspaceRegistry, to_grid};
+use ol_coords::WorldPos;
+use ol_scenekit_bevy::ol_scenekit::Kit;
+use ol_scenekit_bevy::{KitActions, ScenekitPlugin};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_wildlife_bevy::ol_wildlife::settings::WILDLIFE_ENABLED;
+use ol_wildlife_bevy::{WildAnimal, WildlifePlugin};
+use ol_world_bevy::big_space::plugin::BigSpaceMinimalPlugins;
+use ol_world_bevy::big_space::prelude::FloatingOrigin;
+use ol_world_bevy::{WorldPosOf, WorldspaceRegistry, to_grid};
 
 use super::*;
 

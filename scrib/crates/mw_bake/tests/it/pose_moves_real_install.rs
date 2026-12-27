@@ -16,10 +16,10 @@ use mw_graphs::poses::{builtin_pose, builtin_poses, parse_pose};
 use mw_graphs::sources::SourcesManifest;
 use mw_graphs::{HUMANOID_SETS, Template};
 use mw_install::MorrowindInstall;
-use sf_anim::{Clip, LocalPose, ModelPose, Skeleton, local_to_model};
-use sf_anim_graph::asset::ClipFallback;
-use sf_bake::{Baker, ProductKey, Store};
-use sf_vfs::Vfs;
+use ol_anim::{Clip, LocalPose, ModelPose, Skeleton, local_to_model};
+use ol_anim_graph::asset::ClipFallback;
+use ol_bake::{Baker, ProductKey, Store};
+use ol_vfs::Vfs;
 
 struct Baked {
     baker: Baker,
@@ -201,9 +201,9 @@ fn the_sword_knockdown_and_backstep_play_baked_clips() {
     for s in ["react.knockdown", "react.knockdown.get_up", "dodge.backstep"] {
         assert!(slots.iter().any(|x| x == s), "{s} is not a player slot: {slots:?}");
     }
-    let sheet = sf_combat::load(&mw_combat::SWORD_1H, &len).expect("the sword sheet compiles on the baked clips");
+    let sheet = ol_combat::load(&mw_combat::SWORD_1H, &len).expect("the sword sheet compiles on the baked clips");
     assert!(sheet.warnings.iter().all(|w| !w.contains("knockdown") && !w.contains("backstep")), "{:?}", sheet.warnings);
-    let down_key = sheet.reactions.lookup(sf_combat::Tier::Knockdown, sf_combat::Side::Front).expect("a knockdown");
+    let down_key = sheet.reactions.lookup(ol_combat::Tier::Knockdown, ol_combat::Side::Front).expect("a knockdown");
     assert_eq!(down_key, sheet.rule_key("react.knockdown.front"));
     assert!(sheet.moves.moves.contains_key(&sheet.rule_key("react.knockdown.front.get_up")));
     assert!(sheet.moves.moves.contains_key(&sheet.rule_key("backstep")));

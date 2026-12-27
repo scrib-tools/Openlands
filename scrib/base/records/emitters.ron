@@ -1,4 +1,4 @@
-// Emitter classes (`sf.render.emitter_class`, superfargoth/docs/specs/emitters.md): how bright the surfaces that are
+// Emitter classes (`sf.render.emitter_class`, openlands/docs/specs/emitters.md): how bright the surfaces that are
 // light sources read on screen with `render.emitters` on `classes`. On screen a class's texture reads
 // `min_on_screen + nits × exposure` (exposure = 1 / (1.2 × 2^EV100)): the nits are physical and follow the eye, the
 // floor keeps a light visible by day. `tint` (linear RGB, default white) multiplies a class's light by its hue. Each class gets

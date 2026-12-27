@@ -2,10 +2,10 @@
 
 use std::collections::BTreeMap;
 
-use sf_crime::{BountyCause, CrimeId, CrimeLedger, JurisdictionId, JurisdictionRules, LawActorView, PlaceView, Recognition};
-use sf_ids::ActorKey;
-use sf_records::RecordId;
-use sf_world::PlacementId;
+use ol_crime::{BountyCause, CrimeId, CrimeLedger, JurisdictionId, JurisdictionRules, LawActorView, PlaceView, Recognition};
+use ol_ids::ActorKey;
+use ol_records::RecordId;
+use ol_world::PlacementId;
 
 use crate::{
     MwCellKey, MwCellRow, MwCrimeScriptScope, MwDoor, MwJurisdictionMap, MwJurisdictionRows, MwPrisonMarker, MwResolvedBy,
@@ -134,7 +134,7 @@ fn at_is_a_lookup_by_grid_or_interior() {
     assert_eq!(m.at(&outside(-3.0 * 8192.0 - 1.0, -2.0 * 8192.0 + 10.0)), j("imperial"), "the grid next door has no cell");
     assert_eq!(m.at(&inside("BALMORA, Council Club")), j("hlaalu"), "interior names are case-insensitive");
     assert_eq!(m.at(&inside("Nowhere")), j("imperial"));
-    assert_eq!(m.at(&PlaceView { worldspace: None, pos: sf_coords::WorldPos::ORIGIN }), j("imperial"));
+    assert_eq!(m.at(&PlaceView { worldspace: None, pos: ol_coords::WorldPos::ORIGIN }), j("imperial"));
     let classic = map(true);
     assert_eq!(classic.at(&inside("Balmora, Council Club")), j("imperial"), "Classic: one bounty");
 }

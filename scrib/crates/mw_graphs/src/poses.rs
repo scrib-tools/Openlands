@@ -1,14 +1,14 @@
-//! Key-pose moves (AN37; `bevyrrowind/docs/specs/combat-clips.md` "Missing moves", `superfargoth/docs/specs/animation.md`
+//! Key-pose moves (AN37; `scrib/docs/specs/combat-clips.md` "Missing moves", `openlands/docs/specs/animation.md`
 //! "Key-pose sequences"): the moves Morrowind never recorded (backstep, parry, riposte, kick, held guards, the parried
-//! recoil, a jumping attack), authored as `sf_anim::PoseSeq` RON in the base folder
-//! (`bevyrrowind/base/animation/poses/`), so a mod file at the same path replaces one. A graph clip names one as
+//! recoil, a jumping attack), authored as `ol_anim::PoseSeq` RON in the base folder
+//! (`scrib/base/animation/poses/`), so a mod file at the same path replaces one. A graph clip names one as
 //! `pose:<name>` ([`POSE_PREFIX`]); its key poses start from Morrowind's own clips (`from: Clip(clip: "Idle1h", ..)`,
 //! resolved on the actor's skeleton), so the cooked move fits every humanoid set. The bake cooks them
 //! (`mw_bake::anim` step `mw.anim.pose`); [`crate::AnimSet`] does the same in memory.
 
 use std::sync::Arc;
 
-use sf_anim::{Clip, CookSettings, LocalPose, PoseBase, PoseSeq, Skeleton, Trs, cook_frames};
+use ol_anim::{Clip, CookSettings, LocalPose, PoseBase, PoseSeq, Skeleton, Trs, cook_frames};
 
 /// A graph clip reference to a key-pose move: `pose:<name>`.
 pub const POSE_PREFIX: &str = "pose:";

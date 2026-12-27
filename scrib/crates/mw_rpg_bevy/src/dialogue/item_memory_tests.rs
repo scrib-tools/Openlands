@@ -8,11 +8,11 @@ use bevy_app::{App, PreUpdate, Update};
 use bevy_ecs::prelude::*;
 use bevy_math::IVec3;
 use mw_scripts_bevy::{ActivePlacement, ActivePlacements};
-use sf_coords::WorldTransform;
-use sf_records::RecordDb;
-use sf_rpg::{Attrs, PlayerId, StackId};
-use sf_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, PlacementOverlay, RecordRef, WorldspaceId};
-use sf_world_bevy::WorldOverlay;
+use ol_coords::WorldTransform;
+use ol_records::RecordDb;
+use ol_rpg::{Attrs, PlayerId, StackId};
+use ol_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, PlacementOverlay, RecordRef, WorldspaceId};
+use ol_world_bevy::WorldOverlay;
 use tes3::esp::{Cell, Clothing, GlobalValue, GlobalVariable, MiscItem, Reference, Script};
 
 use super::item_memory::{ItemMemory, STATE_OWNER};
@@ -311,7 +311,7 @@ fn the_rest_of_a_broken_stack_remembers() {
     crate::breakable::remove_broken(app.world_mut(), lies);
     let overlay = app.world().resource::<WorldOverlay>().0.read().unwrap();
     assert!(overlay.placed(lies).is_none());
-    let rest = overlay.apply(&ws(), sf_world::Partition::Single, IVec3::default(), &[]);
+    let rest = overlay.apply(&ws(), ol_world::Partition::Single, IVec3::default(), &[]);
     let [rest] = &rest[..] else { panic!("one stack lies there: {}", rest.len()) };
     assert_eq!(overlay.state(rest.placement.id, STATE_OWNER).map(<[u8]>::to_vec), memory);
 }

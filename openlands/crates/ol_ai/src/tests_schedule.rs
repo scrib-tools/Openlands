@@ -4,11 +4,11 @@
 
 use glam::DVec3;
 use serde_json::json;
-use sf_calendar::{Calendar, CalendarView, Month};
-use sf_coords::WorldPos;
-use sf_ids::GameInstant;
-use sf_records::{RecordDb, RecordId};
-use sf_world::{Location, WorldspaceId};
+use ol_calendar::{Calendar, CalendarView, Month};
+use ol_coords::WorldPos;
+use ol_ids::GameInstant;
+use ol_records::{RecordDb, RecordId};
+use ol_world::{Location, WorldspaceId};
 
 use crate::schedule::resolve;
 use crate::*;
@@ -123,7 +123,7 @@ fn long_and_odd_days() {
 
     // A 24.01 h day (~86 436 s): day 1 starts at 1440.6 min, so its 00:00 edge rounds down to 1440.
     let cal = view(&Calendar { hours_per_day: 24.01, ..Calendar::default() });
-    assert_eq!(cal.day_ms(), 86_436_001, "f32 hours, rounded by sf_ids::clock::day_ms");
+    assert_eq!(cal.day_ms(), 86_436_001, "f32 hours, rounded by ol_ids::clock::day_ms");
     let s = resolved(&cal, vec![window(None, (0, 0), (1, 0))]);
     assert_eq!(s.next_edge(&cal, GameInstant(60 * MIN)), Some(GameInstant(DAY)), "day 1 00:00 at 1440.6 min -> 1440");
     assert_eq!(s.next_edge(&cal, GameInstant(DAY)), Some(GameInstant(1500 * MIN)), "day 1 01:00 at 1500.6 min -> 1500");
@@ -380,7 +380,7 @@ impl LogicalEnv for DoorEnv {
         Location::new(route.to.worldspace.clone(), WorldPos::from_f64(p))
     }
 
-    fn placement(&self, _id: sf_world::PlacementId) -> Option<Location> {
+    fn placement(&self, _id: ol_world::PlacementId) -> Option<Location> {
         None
     }
 
@@ -553,7 +553,7 @@ fn a_do_window_names_its_occasion_and_old_files_load_unchanged() {
         register_schedule_kinds(&mut db).unwrap();
         let src = db.add_source("test", &[]);
         let text = format!("[define(kind: \"sf.ai.schedule\", id: \"d\", value: (windows: [{windows}]))]");
-        let outcome = sf_records::apply_record_file(&mut db, src, &text, sf_records::RecordFormat::Ron).unwrap();
+        let outcome = ol_records::apply_record_file(&mut db, src, &text, ol_records::RecordFormat::Ron).unwrap();
         match outcome.errors.first() {
             Some(e) => Err(e.to_string()),
             None => Ok(db.get::<ScheduleDef>(&RecordId::new("d")).unwrap().windows.clone()),

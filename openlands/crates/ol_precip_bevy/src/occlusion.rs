@@ -7,7 +7,7 @@
 //! top-down view. The view is never shallower than [`MIN_ELEVATION`] (a lee
 //! shelter of about 3.7 obstacle heights, not a 15:1 line behind every bump).
 //!
-//! Render side: [`sf_sky_bevy::sun_view`] (no pass of our own): on a
+//! Render side: [`ol_sky_bevy::sun_view`] (no pass of our own): on a
 //! redraw frame the map becomes one more shadow view of a shadow-casting
 //! directional light, with our own view matrix, so Bevy's shadow pass draws
 //! the casters (alpha mask included). Redrawn when the camera moved
@@ -18,7 +18,7 @@
 //! rigid parts of what moves carry [`NoPrecipOcclusion`] (hosts add it);
 //! terrain must stay in (hills shelter their lee from a storm).
 //!
-//! Camera-independent (SW-5/SW-6, twin of `sf_surface_bevy::shelter`; no crate both depend on
+//! Camera-independent (SW-5/SW-6, twin of `ol_surface_bevy::shelter`; no crate both depend on
 //! fits, so the few lines are repeated here): the centre snaps to the map's texel grid in the
 //! view's own plane ([`snap_center`], a stable cascade's snap), so thin branches stop
 //! re-rasterising on every redraw; every caster draws its finest LOD level, the one visible at
@@ -49,9 +49,9 @@ use bevy_render::sync_world::{MainEntity, RenderEntity};
 use bevy_render::view::RenderViewLodDistances;
 use bevy_render::{Extract, ExtractSchedule, RenderApp};
 use bevy_transform::components::GlobalTransform;
-use sf_diag_bevy::texview::{DebugTexture, DebugTextures};
-use sf_render_order_bevy::{Landing, LandingMap};
-use sf_sky_bevy::sun_view::{add_sun_view, Capture, IndexedCasterBatch, StaticCastersChanged, SunViewReport, SunViewRequest, SunViewSource, ViewPart};
+use ol_diag_bevy::texview::{DebugTexture, DebugTextures};
+use ol_render_order_bevy::{Landing, LandingMap};
+use ol_sky_bevy::sun_view::{add_sun_view, Capture, IndexedCasterBatch, StaticCastersChanged, SunViewReport, SunViewRequest, SunViewSource, ViewPart};
 
 use crate::{velocity, Precip};
 
@@ -169,14 +169,14 @@ pub fn snap_center(pos: Vec3, dir: Vec3) -> Vec3 {
 
 /// The LOD distance the map resolves every caster's visibility range at
 /// (`RenderViewLodDistances`): 0 m, each caster's finest level. Twin of
-/// `sf_surface_bevy::shelter::SHELTER_LOD_DISTANCE_M`.
+/// `ol_surface_bevy::shelter::SHELTER_LOD_DISTANCE_M`.
 // tunables: const (a definition, not a trade-off: the finest level is the one visible at 0 m)
 pub const LOD_DISTANCE_M: f32 = 0.0;
 
 /// Whether a caster with `range` (a LOD level; `None`: always) draws into a map that resolves
 /// levels at the fixed `lod_distance`: Bevy's rule (`VisibilityRange::is_visible_at_all`) at that
 /// distance, wherever the caster, the camera or the map centre stand, as the GPU does for the
-/// view (`RenderViewLodDistances`). Twin of `sf_surface_bevy::shelter::lod_casts`.
+/// view (`RenderViewLodDistances`). Twin of `ol_surface_bevy::shelter::lod_casts`.
 pub fn lod_casts(range: Option<&VisibilityRange>, lod_distance: f32) -> bool {
     range.is_none_or(|r| r.is_visible_at_all(lod_distance))
 }
@@ -199,7 +199,7 @@ pub(crate) fn add_update(app: &mut App) {
         .init_resource::<PrecipOcclusionStats>()
         .init_resource::<Frame>()
         .add_message::<StaticCastersChanged>()
-        .add_systems(PreUpdate, (update.run_if(crate::drawn).after(sf_tunables_bevy::TunableSystems::Bind), tell_landing).chain());
+        .add_systems(PreUpdate, (update.run_if(crate::drawn).after(ol_tunables_bevy::TunableSystems::Bind), tell_landing).chain());
 }
 
 /// Splashes and drips read the map too ([`Landing`]). Goes on when nothing falls is drawn: it says that the map is gone.
@@ -215,7 +215,7 @@ fn tell_landing(precip: Res<Precip>, stats: Res<PrecipOcclusionStats>, occlusion
 
 /// `VisibilitySystems::CheckVisibility`: a redraw's casters are visible to a view (the map), so
 /// Bevy extracts them even when no camera or light frustum holds them (twin of
-/// `sf_surface_bevy::shelter::mark_casters_visible`). The list holds only each caster's finest
+/// `ol_surface_bevy::shelter::mark_casters_visible`). The list holds only each caster's finest
 /// level ([`lod_casts`]).
 #[allow(clippy::needless_pass_by_value)]
 fn mark_casters_visible(frame: Res<Frame>, mut casters: Query<&mut ViewVisibility>) {
@@ -248,7 +248,7 @@ fn map_image(size: u32) -> Image {
 
 pub(crate) fn setup(mut commands: Commands, mut images: ResMut<Assets<Image>>, mut textures: ResMut<DebugTextures>) {
     let image = images.add(map_image(MAP_SIZE));
-    // For the `tex` viewer (`sf_texview_bevy`).
+    // For the `tex` viewer (`ol_texview_bevy`).
     if let Some(map) = images.get(&image) {
         textures.register(DebugTexture::image(
             "precip.occlusion",
@@ -267,8 +267,8 @@ fn update(
     (mut frame, report): (ResMut<Frame>, Res<SunViewReport<Frame>>),
     mut stats: ResMut<PrecipOcclusionStats>,
     out: Option<ResMut<PrecipOcclusion>>,
-    lights: Query<(Entity, &DirectionalLight), Without<sf_view_bevy::Offscreen>>,
-    cameras: Query<(Entity, &Camera, &GlobalTransform), sf_view_bevy::GameView>,
+    lights: Query<(Entity, &DirectionalLight), Without<ol_view_bevy::Offscreen>>,
+    cameras: Query<(Entity, &Camera, &GlobalTransform), ol_view_bevy::GameView>,
     casters: Query<
         (Entity, &GlobalTransform, Option<&Aabb>, &InheritedVisibility, Option<&RenderEntity>, Option<&VisibilityRange>, Has<IndexedCasterBatch>),
         (Or<(With<Mesh3d>, With<IndexedCasterBatch>)>, Without<NotShadowCaster>, Without<NoPrecipOcclusion>, Without<SkinnedMesh>),

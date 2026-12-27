@@ -9,8 +9,8 @@ use bevy_ecs::prelude::*;
 use mw_rpg::{Asker, Question, UnreadAnswer};
 use mw_rpg_bevy::dialogue::GlobalScripts;
 use serde::{Deserialize, Serialize};
-use sf_save_bevy::SaveSection;
-use sf_save_bevy::sf_save::SectionKey;
+use ol_save_bevy::SaveSection;
+use ol_save_bevy::ol_save::SectionKey;
 
 pub const QUESTIONS: &str = "questions";
 pub const QUESTIONS_VERSION: u32 = 1;
@@ -47,7 +47,7 @@ pub(crate) fn section() -> SaveSection {
 #[cfg(test)]
 mod tests {
     use mw_rpg_bevy::dialogue::LocalKey;
-    use sf_save_bevy::sf_save::{decode, encode};
+    use ol_save_bevy::ol_save::{decode, encode};
 
     use super::*;
 

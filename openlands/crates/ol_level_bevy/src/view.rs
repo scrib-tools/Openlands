@@ -2,9 +2,9 @@
 
 use bevy_app::App;
 use bevy_ecs::prelude::*;
-use sf_camera::ViewChoice;
-use sf_camera_bevy::PlayerCamera;
-use sf_level::{Level, PlayerView};
+use ol_camera::ViewChoice;
+use ol_camera_bevy::PlayerCamera;
+use ol_level::{Level, PlayerView};
 
 /// Each player camera of a run of `level` starts in the level's view; without one in the host's own.
 pub fn add(app: &mut App, level: &Level) {

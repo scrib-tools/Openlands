@@ -1,7 +1,7 @@
 //! J2 (`water-seams.md` "Slices"): the rim targets of a square and the sea's share `S`, on the CPU.
 
 use glam::Vec2;
-use sf_tunables::{SetBy, Tunables};
+use ol_tunables::{SetBy, Tunables};
 
 use crate::rim::{DRY, HELD, Outside, RimTargets, SEA, SHARE_TEXELS};
 use crate::{ShoreFrame, ShorePlacement, ShoreSettings, ShoreSetup, SolidMap, tunables};

@@ -1,9 +1,9 @@
 //! Fire: a lamp with a flame burns while it is on; one more is a record.
 
-use sf_fx_bevy::sf_fx::EffectDef;
-use sf_fx_bevy::{FxSource, StandingFx};
-use sf_records::{RecordFormat, apply_record_file};
-use sf_sample::LampPlugin;
+use ol_fx_bevy::ol_fx::EffectDef;
+use ol_fx_bevy::{FxSource, StandingFx};
+use ol_records::{RecordFormat, apply_record_file};
+use ol_sample::LampPlugin;
 
 use super::*;
 
@@ -66,7 +66,7 @@ fn one_more_flame_is_a_record_and_a_wrong_one_is_named() {
 #[test]
 fn the_effects_pictures_are_there() {
     let content = Content::load("fire").expect("the level loads");
-    let engine = sf_base::FRAMEWORK.dir().expect("the engine's files");
+    let engine = ol_base::FRAMEWORK.dir().expect("the engine's files");
     let named: Vec<_> = content.records.iter::<EffectDef>().flat_map(|(_, e)| &e.emitters).filter_map(|e| e.texture.as_deref()).collect();
     assert!(!named.is_empty());
     for name in named {

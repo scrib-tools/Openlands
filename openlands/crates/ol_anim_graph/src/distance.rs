@@ -1,5 +1,5 @@
 //! Distance matching (UE5's): a player's playhead follows its clip's
-//! `sf_anim::DISTANCE_CURVE` to a distance parameter instead of the clock
+//! `ol_anim::DISTANCE_CURVE` to a distance parameter instead of the clock
 //! ([`crate::asset::DistanceMatchSpec`]; spec `docs/specs/animation.md` open
 //! question 5).
 

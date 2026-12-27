@@ -1,7 +1,7 @@
-//! Combat noise (C15; `bevyrrowind/docs/specs/combat-adapter.md` "Events and combat noise (C15)"): how far a landed
+//! Combat noise (C15; `scrib/docs/specs/combat-adapter.md` "Events and combat noise (C15)"): how far a landed
 //! hit is heard. The report itself (a landed hit → one perception noise) is `mw_player_bevy::combat_noise`.
 
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 /// Open-air reach of a landed, unguarded hit (flesh or armour struck). Above a sprinting footstep
 /// (`mw.ai.noise.sprint_step_m`, 18 m): a fight is heard further than the feet in it.

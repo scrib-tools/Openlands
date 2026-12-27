@@ -18,14 +18,14 @@
 use std::collections::BTreeMap;
 
 use serde::Deserialize;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::checks::{CheckDef, CheckMode, CheckRules, CheckSpec, D20Rules, Retry};
-use sf_rpg::rules::RuleDef;
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::checks::{CheckDef, CheckMode, CheckRules, CheckSpec, D20Rules, Retry};
+use ol_rpg::rules::RuleDef;
 use tes3::esp::{GameSetting, GameSettingValue};
 
 use crate::stats::stat_function;
 
-/// VFS paths of the pack's dialogue files (in the base folder, `bevyrrowind/base/`); a mod file at the same path
+/// VFS paths of the pack's dialogue files (in the base folder, `scrib/base/`); a mod file at the same path
 /// replaces one. `chat.ron` holds the showcase exchanges between two NPCs (dialogue-exchanges.md, DQ-45c).
 pub const REPLIES_PATH: &str = "dialogue/replies.ron";
 pub const CHECKS_PATH: &str = "dialogue/checks.ron";

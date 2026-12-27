@@ -1,22 +1,22 @@
-//! Bevy glue for `sf_character` (character.md "Assembly at runtime"):
+//! Bevy glue for `ol_character` (character.md "Assembly at runtime"):
 //! characters spawned from recipes, dressed with per-material merged
-//! outfits on an `sf_anim_bevy` rig.
+//! outfits on an `ol_anim_bevy` rig.
 //!
 //! A [`Character`] component (a base record plus its runtime state, or a
 //! ready recipe) is all a caller spawns. Then, per character:
 //!
 //! 1. **Off the main thread** (`AsyncComputeTaskPool`): the adapter's
 //!    [`CharacterContent`] resolves the recipe, the outfit (slots, layers,
-//!    hides: `sf_character::resolve_recipe`) and its key. If the outfit is
+//!    hides: `ol_character::resolve_recipe`) and its key. If the outfit is
 //!    resident in the [`OutfitCache`] the task stops there; otherwise it
 //!    loads each part's cooked model (rigid parts become one-joint skins,
 //!    mirrored ones already flipped in the data), smooths them as one
 //!    segmented set unless [`CharacterSettings::bodies`] is
-//!    [`SmoothBodies::Vanilla`] (`sf_character::smooth_outfit`: seams
+//!    [`SmoothBodies::Vanilla`] (`ol_character::smooth_outfit`: seams
 //!    welded, weights blended, a per-seam guard over the content's
 //!    [`CharacterContent::smooth_probes`]; heads with morphs and hair stay
 //!    as authored), and merges them per
-//!    material with `sf_character::assemble` (morph-bearing parts kept
+//!    material with `ol_character::assemble` (morph-bearing parts kept
 //!    apart, shape morphs baked). The animation asset (skeleton, compiled
 //!    graph, clips) loads there too.
 //! 2. **On the main thread**: a cache miss uploads the meshes (one `Mesh`
@@ -47,7 +47,7 @@
 //! Game-neutral: everything the adapter knows (records, cooked products,
 //! baked animation, materials, its facing convention) comes through
 //! [`CharacterContent`]. With feature `world`, [`CharacterSpawner`] spawns
-//! actor placements of `sf_world_bevy` streaming as characters, and every
+//! actor placements of `ol_world_bevy` streaming as characters, and every
 //! character follows its worldspace's render layer, parts and carried lights
 //! included (`world::follow_worldspace_layers`).
 //!
@@ -79,7 +79,7 @@ mod world;
 
 pub use cloth::{ClothJoint, ClothSettings, ClothStats};
 pub use crowd::{CrowdHidden, CrowdPin, CrowdSettings, CrowdStats};
-pub use sf_anim::cloth::ClothCollider;
+pub use ol_anim::cloth::ClothCollider;
 pub use held::{CharacterReadiness, HeldLightSlot, HeldModelAssets, HeldModelCache, HeldProp, HeldProps, HeldSkinAssets};
 pub use mesh::{OutfitMeshError, assembled_mesh_to_mesh, outfit_inverse_bindposes};
 #[cfg(feature = "world")]
@@ -89,8 +89,8 @@ pub use pick::{PickHit, PosedBody, StagePick, StagePicks};
 pub use stage::{OnStage, StageCopy, StageCopySystems, StageReadiness, sync_stage_copies};
 pub use stage_double::StageDouble;
 pub use roles::{CharacterLayerSystems, PartRole, RoleLayer, RoleLayers, ShadowLayers, ViewCopy};
-pub use sf_character::ViewRole;
-pub use sf_records::RecordId;
+pub use ol_character::ViewRole;
+pub use ol_records::RecordId;
 pub use arms_clips::{ArmChain, ArmsClips, ArmsPlay, ArmsPoser, StridePose, ViewReach};
 pub use view_arms::{ArmsBody, ArmsProp, ArmsReady, ArmsTrail, ViewArms, ViewArmsSystems, camera_layers, carry_pose, match_joints};
 pub use view_model::{ViewCopyMaterial, ViewModel, ViewModelMaterial, ViewModelMaterials, ViewModelPlugin, ViewModelSettings, ViewModelUniform};
@@ -99,10 +99,10 @@ pub use view_model::{ViewCopyMaterial, ViewModel, ViewModelMaterial, ViewModelMa
 /// own patch "skip unchanged skins", ROADMAP 1.25 CW-7): joint blocks whose matrices did not change
 /// are neither walked nor re-uploaded. Read by Bevy's skin extraction every frame, so live both ways
 /// (a block changed while off stays queued for both buffers). The host binds it.
-pub const SKIN_SKIP_UNCHANGED: sf_tunables::Def<bool> = sf_tunables::def!(bool "render.skin.skip_unchanged" = true)
+pub const SKIN_SKIP_UNCHANGED: ol_tunables::Def<bool> = ol_tunables::def!(bool "render.skin.skip_unchanged" = true)
     .help("Skinned meshes upload only the joint blocks whose matrices changed")
-    .source(sf_tunables::Source::Owner("2026-11-17: on by default after the owner's play session with every gate on; A/B docs/ledger/perf.md 2026-11-17"))
-    .group(sf_tunables::Group::Characters);
+    .source(ol_tunables::Source::Owner("2026-11-17: on by default after the owner's play session with every gate on; A/B docs/ledger/perf.md 2026-11-17"))
+    .group(ol_tunables::Group::Characters);
 
 /// `character.finish.per_frame`: characters whose build finished that become bodies in one frame
 /// ([`CharacterFinishBudget`]). Each costs its outfit upload, a few dozen entity spawns and their
@@ -110,15 +110,15 @@ pub const SKIN_SKIP_UNCHANGED: sf_tunables::Def<bool> = sf_tunables::def!(bool "
 /// The rest stay built and finish on the next frames. Swaps of already-uploaded outfits are not counted.
 /// Off by default (256: all finish at once, as before): 2 a frame was inconclusive in its 2026-11-22 A/B on
 /// the night walk (`docs/ledger/streaming.md`); 2 is the candidate value.
-pub const FINISH_PER_FRAME: sf_tunables::Def<u32> = sf_tunables::def!(count "character.finish.per_frame" = 256)
+pub const FINISH_PER_FRAME: ol_tunables::Def<u32> = ol_tunables::def!(count "character.finish.per_frame" = 256)
     .range(1, 256)
-    .unit(sf_tunables::Unit::Count)
+    .unit(ol_tunables::Unit::Count)
     .help("Characters that finish building and spawn their body per frame (the rest wait a frame; 256 = no limit)")
-    .source(sf_tunables::Source::Measured("2026-11-22 night walk A/B: 2 a frame inconclusive vs off, kept off (docs/ledger/streaming.md)"))
-    .group(sf_tunables::Group::Characters);
+    .source(ol_tunables::Source::Measured("2026-11-22 night walk A/B: 2 a frame inconclusive vs off, kept off (docs/ledger/streaming.md)"))
+    .group(ol_tunables::Group::Characters);
 
 /// This crate's tunables (the host binds them).
-pub const TUNABLES: &[&dyn sf_tunables::AnyDef] = &[&SKIN_SKIP_UNCHANGED, &FINISH_PER_FRAME];
+pub const TUNABLES: &[&dyn ol_tunables::AnyDef] = &[&SKIN_SKIP_UNCHANGED, &FINISH_PER_FRAME];
 
 /// How many finished builds become bodies per frame ([`FINISH_PER_FRAME`]; at least one).
 #[derive(Resource, Clone, Copy, Debug, PartialEq, Eq)]
@@ -149,14 +149,14 @@ use bevy_pbr::{MeshMaterial3d, StandardMaterial};
 use bevy_tasks::{AsyncComputeTaskPool, Task};
 use bevy_transform::components::Transform;
 use futures_lite::future;
-use sf_anim_graph::Variety;
-use sf_anim_bevy::{AnimAsset, AnimLod, AnimRootMotion, AnimSystems, Animator, SkeletonBinding, spawn_rig};
-use sf_character::{
+use ol_anim_graph::Variety;
+use ol_anim_bevy::{AnimAsset, AnimLod, AnimRootMotion, AnimSystems, Animator, SkeletonBinding, spawn_rig};
+use ol_character::{
     AssembledOutfit, AssemblyPart, BodyPart, CharacterRecipe, CharacterSource, CharacterState, OutfitKey, OutfitSmoothReport, OutfitSmoothing, PartKind,
     PartLookup, SlotId, SlotRegistry, SmoothRig, View, assemble, resolve_recipe, smooth_outfit,
 };
-use sf_model::{Cooked, CookedSkinned};
-use sf_vfs::VfsPath;
+use ol_model::{Cooked, CookedSkinned};
+use ol_vfs::VfsPath;
 
 /// What the content pack provides (Bevy-free data, plus the material
 /// mapping). Implemented by adapters next to their `CharacterSource`.
@@ -190,7 +190,7 @@ pub trait CharacterContent: Send + Sync + 'static {
         None
     }
     /// A cooked material as a Bevy material (textures through `assets`).
-    fn material(&self, material: &sf_model::Material, assets: &AssetServer) -> StandardMaterial {
+    fn material(&self, material: &ol_model::Material, assets: &AssetServer) -> StandardMaterial {
         let _ = (material, assets);
         StandardMaterial::default()
     }
@@ -211,7 +211,7 @@ pub trait CharacterContent: Send + Sync + 'static {
     /// Cloth (physics.md "Cloth"): the setup of an outfit part that hangs
     /// as cloth (robes, skirts; the adapter's `ClothRules`), `None` (the
     /// default) for the rest.
-    fn cloth_spec(&self, id: &RecordId, part: &BodyPart) -> Option<sf_character::ClothSpec> {
+    fn cloth_spec(&self, id: &RecordId, part: &BodyPart) -> Option<ol_character::ClothSpec> {
         let _ = (id, part);
         None
     }
@@ -223,9 +223,9 @@ pub trait CharacterContent: Send + Sync + 'static {
         Vec::new()
     }
     /// How far a cloth's hem follows the authored leg skin instead of
-    /// riding the girdle (`sf_anim_graph::ClothBinding::new`).
+    /// riding the girdle (`ol_anim_graph::ClothBinding::new`).
     fn cloth_leg_follow(&self) -> f32 {
-        sf_anim_bevy::CLOTH_LEG_FOLLOW
+        ol_anim_bevy::CLOTH_LEG_FOLLOW
     }
     /// The first-person role of a slot's parts (first-person.md "Roles"; read only for
     /// characters with [`RoleLayers`]). Default: by the slot's region
@@ -239,7 +239,7 @@ pub trait CharacterContent: Send + Sync + 'static {
 /// 2026-10-22: vanilla by default, smooth opt-in until it works; was smooth by default).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum SmoothBodies {
-    /// Seams welded and weights blended across joints (`sf_character::smooth_outfit`).
+    /// Seams welded and weights blended across joints (`ol_character::smooth_outfit`).
     Smooth,
     /// The parts as authored: rigid pieces, seams open when joints bend.
     #[default]
@@ -276,12 +276,12 @@ pub struct AnimVarietySettings {
 
 impl Default for AnimVarietySettings {
     fn default() -> Self {
-        Self { enabled: true, rate_jitter: sf_anim_graph::variety::DEFAULT_RATE_JITTER }
+        Self { enabled: true, rate_jitter: ol_anim_graph::variety::DEFAULT_RATE_JITTER }
     }
 }
 
 /// The seed of a character's animation variety: a stable id (a placement id
-/// through [`sf_anim_graph::variety::seed_from_u128`]), never an entity index.
+/// through [`ol_anim_graph::variety::seed_from_u128`]), never an entity index.
 /// Without it the spawn position seeds it.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct AnimSeed(pub u64);
@@ -290,7 +290,7 @@ impl AnimSeed {
     /// The seed of a stable 128-bit id (a placement id).
     #[must_use]
     pub fn from_id(id: u128) -> Self {
-        Self(sf_anim_graph::variety::seed_from_u128(id))
+        Self(ol_anim_graph::variety::seed_from_u128(id))
     }
 }
 
@@ -370,7 +370,7 @@ pub struct OutfitAssets {
     /// body scale, the character's size: capsule fit).
     pub bind_bounds: Option<(Vec3, Vec3)>,
     /// The outfit's cloth parts (lattice joints `cloth<k>#<i>` in `joints`).
-    pub cloth: Vec<Arc<sf_anim_bevy::ClothBinding>>,
+    pub cloth: Vec<Arc<ol_anim_bevy::ClothBinding>>,
     /// First frame the outfit may be shown (uploads settle first).
     ready_frame: u32,
 }
@@ -393,7 +393,7 @@ impl OutfitAssets {
 pub struct OutfitMesh {
     pub mesh: Handle<Mesh>,
     pub material: Handle<StandardMaterial>,
-    /// The cooked material's name (`sf_model::Material::name`): adapters
+    /// The cooked material's name (`ol_model::Material::name`): adapters
     /// find the meshes their material effects drive by it.
     pub material_name: String,
     /// The role of its parts when the outfit is split by role ([`OutfitCacheKey::roles`]).
@@ -516,19 +516,19 @@ impl Characters {
 
     /// Replaces the animation of `(skeleton, graph)` (a dev re-bake during play): bodies built from
     /// now on take `asset`. Returns the one it replaces, if one was loaded, so the caller can rebind
-    /// the [`sf_anim_bevy::Animator`]s that play it ([`sf_anim_bevy::Animator::rebind`]).
+    /// the [`ol_anim_bevy::Animator`]s that play it ([`ol_anim_bevy::Animator::rebind`]).
     pub fn replace_animation(&self, skeleton: &str, graph: &str, asset: Arc<AnimAsset>) -> Option<Arc<AnimAsset>> {
         lock(&self.shared.animations).insert((skeleton.to_owned(), graph.to_owned()), Ok(asset)).and_then(Result::ok)
     }
 }
 
-/// Adds the build and swap systems (and `SfAnimPlugin` when missing).
-pub struct SfCharacterPlugin;
+/// Adds the build and swap systems (and `OlAnimPlugin` when missing).
+pub struct OlCharacterPlugin;
 
-impl Plugin for SfCharacterPlugin {
+impl Plugin for OlCharacterPlugin {
     fn build(&self, app: &mut App) {
-        if !app.is_plugin_added::<sf_anim_bevy::SfAnimPlugin>() {
-            app.add_plugins(sf_anim_bevy::SfAnimPlugin);
+        if !app.is_plugin_added::<ol_anim_bevy::OlAnimPlugin>() {
+            app.add_plugins(ol_anim_bevy::OlAnimPlugin);
         }
         app.init_resource::<OutfitCache>()
             .init_resource::<CharacterStats>()
@@ -576,7 +576,7 @@ impl Plugin for SfCharacterPlugin {
             )
             .configure_sets(PostUpdate, CharacterLayerSystems.before(bevy_camera::visibility::VisibilitySystems::CheckVisibility))
             // A new copy wears its part's look in the frame it is first drawn.
-            .configure_sets(PostUpdate, sf_skin_bevy::SkinSystems.after(StageCopySystems).after(CharacterLayerSystems))
+            .configure_sets(PostUpdate, ol_skin_bevy::SkinSystems.after(StageCopySystems).after(CharacterLayerSystems))
             .add_systems(
                 PostUpdate,
                 (roles::sync_role_layers, roles::follow_view_copies.run_if(any_with_component::<ViewCopy>)).chain().in_set(CharacterLayerSystems),
@@ -638,7 +638,7 @@ struct Built {
     /// `recipe.held`'s models, loaded.
     held: Vec<Option<Arc<held::HeldCooked>>>,
     /// The outfit's cloth parts, in palette order (`cloth<k>#<i>`).
-    cloth: Vec<Arc<sf_anim_bevy::ClothBinding>>,
+    cloth: Vec<Arc<ol_anim_bevy::ClothBinding>>,
 }
 
 fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -668,7 +668,7 @@ impl Shared {
                 }),
                 (PartKind::Skinned, Cooked::Skinned(s)) => Some(s),
                 (PartKind::Skinned, other) => {
-                    // A body animated per node needs its rig cook (`sf_model::cook_rig`).
+                    // A body animated per node needs its rig cook (`ol_model::cook_rig`).
                     let why = match other {
                         Cooked::Skipped { reason } => format!("skipped by the cook: {reason}"),
                         _ => "cooked static (no skin; the adapter should hand over its `cook_rig` product)".to_owned(),
@@ -687,7 +687,7 @@ impl Shared {
     }
 
     /// A held item's model (cached by model and light node).
-    fn held(&self, item: &sf_character::HeldItem) -> Option<Arc<held::HeldCooked>> {
+    fn held(&self, item: &ol_character::HeldItem) -> Option<Arc<held::HeldCooked>> {
         let key = (item.model.clone(), item.light.as_ref().and_then(|l| l.attach_node.clone()));
         if let Some(found) = lock(&self.held).get(&key) {
             return found.clone();
@@ -932,9 +932,9 @@ fn finish_builds(
     mut roots: Query<(Option<&mut CharacterBody>, Option<&RenderLayers>, Option<&AnimSeed>, &Transform)>,
     variety: Res<AnimVarietySettings>,
     bindings: Query<&SkeletonBinding>,
-    ragdolls: Query<(), With<sf_anim_bevy::PhysicsPose>>,
+    ragdolls: Query<(), With<ol_anim_bevy::PhysicsPose>>,
     // One parameter: a system takes at most 16.
-    (budget, counters): (Res<CharacterFinishBudget>, Option<Res<sf_diag_bevy::DiagCounters>>),
+    (budget, counters): (Res<CharacterFinishBudget>, Option<Res<ol_diag_bevy::DiagCounters>>),
 ) {
     frame.0 = frame.0.wrapping_add(1);
     let Some(characters) = characters else { return };
@@ -1111,8 +1111,8 @@ fn finish_builds(
         c.0.add_duration_named("character/finish/ms", started.elapsed());
         #[allow(clippy::cast_precision_loss)] // counts
         {
-            c.0.add_named("character/finish/uploads", sf_diag_bevy::sf_diag::unit::COUNT, (stats.cache_misses - misses_before) as f64);
-            c.0.add_named("character/finish/count", sf_diag_bevy::sf_diag::unit::COUNT, finished as f64);
+            c.0.add_named("character/finish/uploads", ol_diag_bevy::ol_diag::unit::COUNT, (stats.cache_misses - misses_before) as f64);
+            c.0.add_named("character/finish/count", ol_diag_bevy::ol_diag::unit::COUNT, finished as f64);
         }
     }
 }
@@ -1120,8 +1120,8 @@ fn finish_builds(
 #[allow(clippy::needless_pass_by_value)]
 fn sync_ragdoll_bounds(
     mut commands: Commands,
-    added: Query<Entity, Added<sf_anim_bevy::PhysicsPose>>,
-    mut removed: RemovedComponents<sf_anim_bevy::PhysicsPose>,
+    added: Query<Entity, Added<ol_anim_bevy::PhysicsPose>>,
+    mut removed: RemovedComponents<ol_anim_bevy::PhysicsPose>,
     characters: Query<&CharacterBody>,
 ) {
     if added.is_empty() && removed.is_empty() {
@@ -1179,7 +1179,7 @@ fn seed_variety(settings: AnimVarietySettings, seed: Option<&AnimSeed>, at: &Tra
         return Variety::default();
     }
     let seed = seed.map_or_else(
-        || at.translation.to_array().iter().fold(0x57A7_E5ED, |h, c| sf_anim_graph::variety::mix64(h ^ u64::from(c.to_bits()))),
+        || at.translation.to_array().iter().fold(0x57A7_E5ED, |h, c| ol_anim_graph::variety::mix64(h ^ u64::from(c.to_bits()))),
         |s| s.0,
     );
     Variety::from_seed(seed, settings.rate_jitter)

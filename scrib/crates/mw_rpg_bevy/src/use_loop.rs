@@ -1,17 +1,17 @@
-//! The sound of a use that goes on (superfargoth `interaction-outcomes.md` "As built (held)"): a loop at the object for as
+//! The sound of a use that goes on (openlands `interaction-outcomes.md` "As built (held)"): a loop at the object for as
 //! long as [`HeldUses`] has the use, then it fades and goes. Whatever ended it, leaving the world too, it ends the same way.
 
 use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
 use bevy_math::IVec3;
 use bevy_transform::prelude::Transform;
-use sf_audio_bevy::{AudioSystems, LoopEmitter, Voice};
-use sf_coords::WorldPos;
-use sf_interaction_bevy::{HeldUses, HoldId, InteractionFrames, OutcomeSystems};
-use sf_records::RecordId;
-use sf_world::PlacementId;
-use sf_world_bevy::WorldOrigin;
-use sf_world_bevy::coords::origin_relative;
+use ol_audio_bevy::{AudioSystems, LoopEmitter, Voice};
+use ol_coords::WorldPos;
+use ol_interaction_bevy::{HeldUses, HoldId, InteractionFrames, OutcomeSystems};
+use ol_records::RecordId;
+use ol_world::PlacementId;
+use ol_world_bevy::WorldOrigin;
+use ol_world_bevy::coords::origin_relative;
 
 /// A loop that lasts as long as a held use.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]

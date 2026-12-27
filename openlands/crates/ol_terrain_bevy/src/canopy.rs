@@ -1,13 +1,13 @@
 //! The far forest drawn by the ground's own surface (big-world-rendering.md "T2 in the terrain"): a generic input, off
-//! until a writer (`sf_bigworld_bevy`) fills [`CanopyLayer`]. The terrain binds the writer's two textures, copies its
+//! until a writer (`ol_bigworld_bevy`) fills [`CanopyLayer`]. The terrain binds the writer's two textures, copies its
 //! shader parameters into its own buffer, compiles the `CANOPY` code into the ground's pipelines and grows the culling
-//! bounds by the lift. What the numbers mean is the writer's (`sf_bigworld_bevy::shaders::canopy`): the terrain never
+//! bounds by the lift. What the numbers mean is the writer's (`ol_bigworld_bevy::shaders::canopy`): the terrain never
 //! reads them. Heights read by physics, water, blending and the far shadow never include the lift.
 
 use bevy_asset::{Assets, Handle};
 use bevy_ecs::prelude::*;
 use bevy_image::Image;
-use sf_terrain::cdlod::{CdlodSettings, MAX_LOD, NodeKey};
+use ol_terrain::cdlod::{CdlodSettings, MAX_LOD, NodeKey};
 
 use crate::TerrainMaterial;
 
@@ -143,7 +143,7 @@ mod tests {
     fn bounds_hold_the_lift_wherever_it_can_start() {
         let cdlod = CdlodSettings::default();
         let reach = CanopyReach { lift_m: 20.0, start_m: 1000.0 };
-        for lod in sf_terrain::cdlod::MIN_LOD..=MAX_LOD {
+        for lod in ol_terrain::cdlod::MIN_LOD..=MAX_LOD {
             let side = NodeKey::node_samples(lod) as f32 * 0.5;
             // The far corner of a node whose near corner is just inside its level's range.
             let far = cdlod.range(lod) + side * 2f32.sqrt();

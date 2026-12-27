@@ -2,7 +2,7 @@
 //! pitch; one sound can be several cues (a light and a heavy swing).
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordId};
+use ol_records::{RecordDb, RecordId};
 
 use crate::{CueBank, SoundBank, SoundGroup, Variant};
 
@@ -59,7 +59,7 @@ impl CueBank {
 
 #[cfg(test)]
 mod tests {
-    use sf_records::{RecordFormat, apply_record_file};
+    use ol_records::{RecordFormat, apply_record_file};
 
     use super::*;
     use crate::{Attenuation, SoundFile};

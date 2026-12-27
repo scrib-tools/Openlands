@@ -1,8 +1,8 @@
 # Lane roadmap: Big-world rendering (millions of trees, dense scatter)
 
-Spec: [superfargoth/docs/specs/big-world-rendering.md](../../superfargoth/docs/specs/big-world-rendering.md) (`BW-`
+Spec: [openlands/docs/specs/big-world-rendering.md](../../openlands/docs/specs/big-world-rendering.md) (`BW-`
 slices). Ledger: [docs/ledger/bigworld.md](../ledger/bigworld.md). Visual checks: `BW-` entries in a new
-`bevyrrowind/docs/visual-checks/bigworld.md` (created with the first owner look). Owner brief 2026-11-26: on the side,
+`scrib/docs/visual-checks/bigworld.md` (created with the first owner look). Owner brief 2026-11-26: on the side,
 with no build time or crates taken from other lanes. **Owner go for Stage A (2026-11-26) and for Stages B and C (2026-12-22, cloud lane
 `claude/lane-forest`, the far tier first); Stage D stays `[p]`.**
 
@@ -19,15 +19,15 @@ with no build time or crates taken from other lanes. **Owner go for Stage A (202
 
 ## 2. Where we are (2026-11-26)
 
-- **Core built, nothing draws in game yet.** `sf_bigworld` (Bevy-free) plans tiles and tiers and packs instances;
-  `sf_bigworld_bevy` holds only the BW-2 bench example.
+- **Core built, nothing draws in game yet.** `ol_bigworld` (Bevy-free) plans tiles and tiers and packs instances;
+  `ol_bigworld_bevy` holds only the BW-2 bench example.
 - **The ceiling bench tripped the stop rule** (BW-2, 2026-11-26): the worst-case stand costs 13.97 ms GPU on the
   slot path with plain alpha-masked PBR trees and cards, against a 2.0 ms budget. BW-2b priced the standard fixes:
   the same slots cost 1.84 ms once nothing is alpha-tested or cast into the cascades. Those fixes are now the
   design (spec "Fill rules"; expected 2.5-3.3 ms at stand density). Stage B waits for the owner.
 - Generated worlds draw every scattered tree as an entity: 7.21 M flora ran at 26 fps (owner run, 2026-11-19). The
   static scene, precombine and far field are off there (scaffold `WorldgenPlacementStatics`).
-- Placement exists and is deterministic per 256 m tile (`sf_worldgen::scatter`).
+- Placement exists and is deterministic per 256 m tile (`ol_worldgen::scatter`).
 - The vendored `GpuBatchedMesh3d` draw path runs in game (static scene, groundcover).
 
 ## 3. Decisions (spec "Reuse check", "Industry comparison")
@@ -48,16 +48,16 @@ with no build time or crates taken from other lanes. **Owner go for Stage A (202
   below 40 px, so cascades stay cacheable (UE 5.7, Chlorophyll).
 - **The alpha test runs once,** in the camera prepass; the main pass tests depth-equal and never discards
   (`Material::specialize`, no Bevy patch).
-- **New crates only:** `sf_bigworld`, `sf_bigworld_bevy`, `mw_bigworld_bevy`. Other lanes' crates are read or hooked,
+- **New crates only:** `ol_bigworld`, `ol_bigworld_bevy`, `mw_bigworld_bevy`. Other lanes' crates are read or hooked,
   never edited ("Hooks" in the spec).
 
 ## 4. Stages
 
 **Stage A: ceiling and core.** Decides whether the slot path holds before anything else is built.
-- [x] **BW-1** `sf_bigworld` core (2026-11-26; 49b7ae15, 11b0cf8f, 1d134b3d): tiles, the 16 B instance format,
+- [x] **BW-1** `ol_bigworld` core (2026-11-26; 49b7ae15, 11b0cf8f, 1d134b3d): tiles, the 16 B instance format,
   `InstanceSource` plus a synthetic forest, tier bands, ring planner. 27 exact tests. Measured ring counts match the
   cost model within 5 % (High stand: 618 k trees in the impostor ring, 11 MB pool).
-- [x] **BW-2** (2026-11-26; e1b8c973, 0c9b0fab, 62d29ecc) ceiling bench `forest_ceiling` (`sf_bigworld_bevy`, example only), one run of all eight arms.
+- [x] **BW-2** (2026-11-26; e1b8c973, 0c9b0fab, 62d29ecc) ceiling bench `forest_ceiling` (`ol_bigworld_bevy`, example only), one run of all eight arms.
   **Stop rule tripped:** `stand` costs 13.97 ms GPU over the empty scene (limit 3.5; model 1.75): fill of alpha-masked
   PBR quads 12.4 ms, preprocess 1.04 ms (4.2×), materialize 0.33 ms (holds). BW-3 waits for the owner's decision
   (spec "Cost model", "As built" BW-2, "Risks").
@@ -66,7 +66,7 @@ with no build time or crates taken from other lanes. **Owner go for Stage A (202
   path: opaque content that casts nothing costs 1.84 ms (model 1.75). Recommended: keep the slot path, no standalone
   pass; impostors out of the cascades with an opaque shadow proxy, geometry leaves and a shadow LOD at T0, a
   depth-equal main pass for the impostor (spec "As built" BW-2b, "Risks").
-- [x] **BW-2c** (2026-11-26) depth-equal main pass for today's `ImpostorMaterial` (`sf_lod_bevy`): the far field's
+- [x] **BW-2c** (2026-11-26) depth-equal main pass for today's `ImpostorMaterial` (`ol_lod_bevy`): the far field's
   impostors are alpha-tested once, in the depth prepass. Switch `far.impostor.depth_equal` (default on, live).
   Counter `far/impostors/no_prepass`, expected 0. Not measured in game. Owner look `FF-7` awaiting.
 - [p] **BW-2d** bench arms for the shadow LOD, the trimmed hull and the depth-equal main pass. One run, on meta's go.

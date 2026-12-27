@@ -1,4 +1,4 @@
-// Bevyrrowind's kinds of transport (builtin mod `mw`; bevyrrowind/docs/specs/travel-adapter.md "Networks per provider kind"):
+// Scrib's kinds of transport (builtin mod `mw`; scrib/docs/specs/travel-adapter.md "Networks per provider kind"):
 // which providers (NPCs with a destination list) are which kind, and the mode, schedule, rules, cue and speed of the
 // network each kind makes. The game reads this file at load; `mw_rpg::travel::build` names no class, vehicle or kind.
 // A mod adds a kind with one more `define` of "mw.travel.kind" (a class, a vehicle id or a cell fallback is all it takes)

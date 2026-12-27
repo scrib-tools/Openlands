@@ -374,7 +374,7 @@ impl DepthStencilViewAttachment {
     /// Marks this depth attachment as unused this frame so that it'll be
     /// cleared at first use.
     ///
-    /// superfargoth patch (own, CW-4: load-only depth attachments): an aspect built without a
+    /// openlands patch (own, CW-4: load-only depth attachments): an aspect built without a
     /// clear value always loads (as `new` sets it up), so a frame reset only re-arms aspects that
     /// have one. Stock re-armed every aspect, and `get_attachment` then unwrapped a `None` clear
     /// value: the lamp shadow cache's load-only face views panicked once kept across frames.

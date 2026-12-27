@@ -1,6 +1,6 @@
-# Combat adapter: what Bevyrrowind adds to the framework's combat
+# Combat adapter: what Scrib adds to the framework's combat
 
-Status: spec (2026-10-27); built: C1b, C1c, C4, C2a (sparring dummy, below). Framework design: `../../../superfargoth/docs/specs/combat.md` (feel layer, sheets,
+Status: spec (2026-10-27); built: C1b, C1c, C4, C2a (sparring dummy, below). Framework design: `../../../openlands/docs/specs/combat.md` (feel layer, sheets,
 `CombatRules` seam, build plan C1-C7). Classic requirements: `../research/combat-classic-openmw.md`. ROADMAP 3.5.
 C0d (2026-11-26): Morrowind data onto the C0a-C0c fields (classes, poise, damage packet, ranged, skill, creatures, spells,
 allies, sneak, props); numbers `Guess` until their slices; sheet windows wait for the anim lane (AN32 measures, AN33 cooks).
@@ -13,12 +13,12 @@ allies, sneak, props); numbers `Guess` until their slices; sheet windows wait fo
   Morrowind clips, record stats to `Fighter` numbers; data `data/movesets/*.ron`. C1b.
 - **Bevy glue in existing crates**: the player in `mw_player_bevy`, NPC combatants and ragdoll routing in `mw_walkers_bevy`
   (it owns NPC walkers and their physics reactions), the test level in `mw_exterior_bevy` (`level/`), clip slots in
-  `bevyrrowind/base/animation/sources.ron`, bindings in `mw_controls_bevy`.
+  `scrib/base/animation/sources.ron`, bindings in `mw_controls_bevy`.
 - **`mw_rules`** (C5, not before): the classic `CombatRules`, ported from OpenMW (cite file + commit), behind the same seam.
 
 ## Weapon classes as data (C3d)
 
-**As built (S1, 2026-12-22; decided by the agents, owner to confirm).** `bevyrrowind/base/combat/weapon_classes.ron`
+**As built (S1, 2026-12-22; decided by the agents, owner to confirm).** `scrib/base/combat/weapon_classes.ron`
 (`mw_combat::weapon_classes`, read through the VFS): rows of weapon types → sheet, draw clip, sheathe clip, and a `default`
 row for every other type. Today every type, bows and bare hands included, plays `sword_1h`. A missing or broken file, a
 missing default row or a missing sheet warns and falls back (the shipped file; the sword sheet). The player's `Wielded`
@@ -84,7 +84,7 @@ refresh (equip, attribute change) for the rules wrapper. Keys `mw.combat.poise.*
   `.base` (poise, 0-200, 40), `.light` / `.medium` / `.heavy` (poise for a full set, 0-200, 15 / 35 / 60), `.per_attr`
   (poise per point, 0-1, 0.2). Unarmoured average 50, full heavy at 100 Strength/Endurance 120: Veloren's 100-pool
   scale (C-R1, `docs/research/gameplay-2026-11-25/combat-veloren.md` §4), heavy armour about twice a bare body (owner Q2).
-- **Hit poise**: rows carry `poise` on that scale; Bevyrrowind sets `combat.poise.per_mv` 20 (`Mod` layer) so a 1H light
+- **Hit poise**: rows carry `poise` on that scale; Scrib sets `combat.poise.per_mv` 20 (`Mod` layer) so a 1H light
   ≈ 20 (a bare body breaks on the third light, full heavy on the sixth). The rules multiply by weapon weight
   `(weight / .ref_weight)^.weight_exp` (`.ref_weight` 20 weight units, a longsword; `.weight_exp` 0-1, 0.5: dagger ≈
   0.45, warhammer ≈ 1.7), direction `.chop` / `.slash` / `.thrust` (×, 0.5-2, 1.2 / 1.0 / 0.8), blunt `.blunt_mult` (×,
@@ -106,7 +106,7 @@ refresh (equip, attribute change) for the rules wrapper. Keys `mw.combat.poise.*
   `mw_player_bevy::poise` (`PoiseOutfit` from the avatar's `NPC_` worn outfit; pool + `spec()` in the vitals refresh
   from the sheet's modified Strength/Endurance; `follow_tuning` copies `tuning()` into the movesets). BG-126: the
   framework values are `combat.poise.*` themselves, set by the builtin mod's `sf.tunable` records
-  (`bevyrrowind/base/records/tunables.ron`: per_mv 20, regen_delay_s 1, regen_per_s 0.1, broken_s 1.5); the combat plugin
+  (`scrib/base/records/tunables.ron`: per_mv 20, regen_delay_s 1, regen_per_s 0.1, broken_s 1.5); the combat plugin
   registers and reads them (`mw_player_bevy::combat::read_tunables`), no `mw.` copy. Not yet: weapon weight / direction / blunt / charge multipliers on hit poise (C13 rules wrapper), creatures,
   cast armour, the player's own equipment (a player avatar that is no `NPC_` record is bare).
 - As built 2026-12-01 (CB-10 scene): `mw_player_bevy::poise::PoiseOverride` (test scenes only): `on` false gives no
@@ -115,7 +115,7 @@ refresh (equip, attribute change) for the rules wrapper. Keys `mw.combat.poise.*
 
 ## Roll by load (C27)
 
-Framework: [combat-load.md](../../../superfargoth/docs/specs/combat-load.md) (spec + review 2026-12-01). Bevyrrowind
+Framework: [combat-load.md](../../../openlands/docs/specs/combat-load.md) (spec + review 2026-12-01). Scrib
 supplies each fighter's `EquipLoad` ratio at the same refresh that sets its poise pool (`mw_player_bevy::poise`): the
 same `hit_feel::with_npc_worn` lookup, summing `Armor.data.weight` of the worn pieces (`outfit_pieces` keeps only the
 weight class, so the build adds the weight sum beside it). The worn list holds armour and clothing only (`Item` enum),
@@ -170,7 +170,7 @@ so no weapon (below).
   `resistNormalWeapon`, `combat.cpp` 180-207); Resist/Weakness Fire, Frost, Shock, Poison, Magicka on typed entries.
   Silver on werewolves: `fWereWolfSilverWeaponDamageMult` (`combat.cpp` 209-222), both rule sets.
 - **On-strike enchantments** (`ItemCast::OnStrike`, instant, owner Q6): at a contact with `Outcome.deliver`, the weapon's
-  or ammo's WhenStrikes entries go to `sf_effects` as `Inflict`: Touch and Target entries on the struck target, Self on
+  or ammo's WhenStrikes entries go to `ol_effects` as `Inflict`: Touch and Target entries on the struck target, Self on
   the attacker (on the target for projectiles); never a bolt (OpenMW `spellcasting.cpp` 299-310 with
   `launchProjectile` false, `applyOnStrikeEnchantment` `combat.cpp` 49-69). Elemental shields (`applyElementalShields`,
   `combat.cpp` 352) hit melee attackers the same way. Poisons later, on this path; `Outcome.buildup` stays empty.
@@ -195,7 +195,7 @@ so no weapon (below).
 
 ## Hit feel (C29)
 
-Framework: [combat-hit-feel.md](../../../superfargoth/docs/specs/combat-hit-feel.md) (table keyed by weight class, tier and
+Framework: [combat-hit-feel.md](../../../openlands/docs/specs/combat-hit-feel.md) (table keyed by weight class, tier and
 material). Morrowind fills the two keys it owns, `mw.combat.feel.*`:
 
 - **Weight class** (`Outcome.feel`, from the attacker's equipped weapon record): `HandToHand` and creatures without a weapon
@@ -250,7 +250,7 @@ dummies; the 1H sheet's default `medium` holds, row C29w parked), the shield mat
   `CreatureCombat { tactics: Tactics, armor, poise_mult, hit_s, overrides }`): records on one rig share it.
 - **Generated default** (no file): each move a `Melee` row of weight 1. At most ONE move per sheet becomes `Charged`
   with `whiff: WallStagger`: the one with the longest baked `MoveReach.travel_m` (root travel `Start` to `Hit`), if that
-  is ≥ `combat.creature.lunge_m` (framework tunable in `sf_combat`; m, 0.25-2, 0.75, source AN32b, net `Gameplay`). One, because a creature whose
+  is ≥ `combat.creature.lunge_m` (framework tunable in `ol_combat`; m, 0.25-2, 0.75, source AN32b, net `Gameplay`). One, because a creature whose
   every bite is a telegraphed charge has no quick attack left (babelfish, slaughterfish, daedroth, hircine and the
   kagouti have two moves over the threshold).
 - **Why 0.75 m** (AN32b, 225 keyed moves of 75 rigs, ledger animation): 64 travel < 0.1 m, 48 < 0.25, 69 < 0.5, 27 <
@@ -358,14 +358,14 @@ A new game picks the rule set (ARCHITECTURE §1b).
 Design: the framework's `PhysicsTakeover { impulse, point }` goes to the Delirium takeover when the skeleton is human,
 else the walkers' powered-ragdoll knockdown (`mw_walkers_bevy/src/physics.rs`, get-up from `Knockout@tail`'s first
 frame). Death: the same hook (kind `Death`): Delirium's terminal mode for humans, else the graph's `dead` state, then
-limp ragdoll (`DEATH_HANDOFF`). Hand-back ends the forced move in `sf_action`. Cosmetic `HitReact` springs
+limp ragdoll (`DEATH_HANDOFF`). Hand-back ends the forced move in `ol_action`. Cosmetic `HitReact` springs
 stay on every landing (Additive tier).
 
 *As built C2c2 (2026-12-01):* the sword sheet's `(Knockdown, Front)` is `react.knockdown` (Morrowind `Knockdown`) with
 get-up `react.knockdown.get_up` (`Knockout@tail`, roll-out / free `mw.combat.clips.knockdown.{roll_out_s,free_s}`); a death
 falls back to it (terminal). `mw_player_bevy/src/takeover.rs` turns `ActionOutput::takeover` into the walkers' hook (kind
 `Knockdown`/`Death`, impulse = direction x mv x `mw.combat.knockdown.impulse_per_mv`, the root's or its avatar's body) and
-sets `sf_action_bevy::PhysicsHandBack` on `mw_walkers_bevy::physics::HandedBack` (the powered ragdoll's get-up, Delirium's
+sets `ol_action_bevy::PhysicsHandBack` on `mw_walkers_bevy::physics::HandedBack` (the powered ragdoll's get-up, Delirium's
 forwarded by the host). Nothing takes it (action characters today: the layers need a walker's mover): hand-back once the
 down clip played, a terminal one only if alive again (a refill). Gap: a taken action character isn't held or re-placed.
 The sheet's `backstep` (`still`, `pose:backstep`) answers a neutral dodge tap. Tests: `mw_player_bevy` `tests_sparring`
@@ -382,10 +382,10 @@ PH-15, PH-16): [archive/combat-adapter-history.md](archive/combat-adapter-histor
 
 ### Creature fighters: design (C6f second half, 2026-12-18; as built 2026-12-18, headless, not seen by the owner)
 
-**As built** (`mw_player_bevy/src/creature_fighters.rs`, `npc_fighters::promote`; the generator, the file-wins merge and the rig-sheet build live in the engine, `sf_combat/src/creature.rs`, and take clip knowledge as closures; `mw_combat/src/creature.rs` keeps the route, `tactics_path`, `shipped_tactics` and `cook_attack_clip`, Morrowind's text-key cook): as below, plus what the first run
+**As built** (`mw_player_bevy/src/creature_fighters.rs`, `npc_fighters::promote`; the generator, the file-wins merge and the rig-sheet build live in the engine, `ol_combat/src/creature.rs`, and take clip knowledge as closures; `mw_combat/src/creature.rs` keeps the route, `tactics_path`, `shipped_tactics` and `cook_attack_clip`, Morrowind's text-key cook): as below, plus what the first run
 found. The generated rows had no `sweep_m` / `arc_deg`, so no attack was ever legal (`|bearing| <= arc/2 = 0`): each kept
-attack's reach is now measured at promotion (combat-npc.md "Baked reach") by `sf_combat::npc::MoveGeometry::measure` from
-the strike joint's socket track (`sf_combat_bevy::strike::measure_strike`, engine) over the cooked hit window (sweep = farthest horizontal point + strike radius, arc = yaw
+attack's reach is now measured at promotion (combat-npc.md "Baked reach") by `ol_combat::npc::MoveGeometry::measure` from
+the strike joint's socket track (`ol_combat_bevy::strike::measure_strike`, engine) over the cooked hit window (sweep = farthest horizontal point + strike radius, arc = yaw
 span + `defaults.turn` x startup) and carried in `RigMove.sweep_m` / `arc_deg` (a species file replaces it). `Target`
 rigs get a reactions-only sheet (struck, react, die, never attack); a rig whose sheet fails (bad template or species
 file) stays a walker, logged once, never a panic. Tests: `tests_npc::a_struck_creature_fights_back_with_its_own_attacks_and_dies`,
@@ -399,16 +399,16 @@ Read in code the same day; the next builder builds against it. Facts it rests on
 `slot_clips`); a baked creature `Attack<n>` clip spans `Start`..`Stop` and carries `attack.hit` (payload `""`) at its `Hit`
 key (`mw_anim/src/text_keys.rs:232`); `windows::cook_creature_attack` exists with no game caller; rules are keyed
 `<sheet id>.<move>` so several sheets share one `ActionRules`, but `SlotTable`, `SocketTracks` and `AvatarSlots` are keyed by
-slot name alone, and `Aliased` resolves timing through aliases (`sf_action/src/alias.rs:73`): per-rig slots need their own names.
+slot name alone, and `Aliased` resolves timing through aliases (`ol_action/src/alias.rs:73`): per-rig slots need their own names.
 
 - **Template sheet as data:** `combat/movesets/creature.ron` (`mw_combat::CREATURE_SHEET_PATH`, in `PlayerFiles`): a normal
   `SheetDef` with moves `attack1..3` (slots `["Attack1"]`..; classes Light, Heavy, Offhand: the brain starts a move by
-  pressing its first class, `sf_combat_bevy/src/npc.rs:512`, so each needs its own entry class, `from: [Any]`), hit rows,
+  pressing its first class, `ol_combat_bevy/src/npc.rs:512`, so each needs its own entry class, `from: [Any]`), hit rows,
   `root_scale: 1` (the lunge travels), reactions on `Hit1`, `Knockdown` + get-up `Knockout@tail`, a strike `weapon`
   (zero-length segment, radius in metres: the bite or claw volume). Add `Hit1`, `Knockdown`, `Knockout@tail` to the creature
   graph's `slot_clips` (re-bake before CB-11).
-- **Engine, generic:** `sf_combat` `for_rig(template, id, has_clip) -> (SheetDef, Vec<(slot, clip)>)`: each slot becomes
-  `<id>/<clip>`, moves and reactions whose clip the rig lacks are dropped (and chain links to them). `sf_combat_bevy`
+- **Engine, generic:** `ol_combat` `for_rig(template, id, has_clip) -> (SheetDef, Vec<(slot, clip)>)`: each slot becomes
+  `<id>/<clip>`, moves and reactions whose clip the rig lacks are dropped (and chain links to them). `ol_combat_bevy`
   `strike_joint(skeleton, clip, hit_s)`: the joint (not the root) whose root-space position moves furthest from the clip's
   first frame to its hit (bite = head, claw = forelimb, sweep = tail); its `sample_socket_track` is the slot's socket.
 - **Travel (`RigMove.travel_m`):** read from the baked clip's root motion at run time (`RootPath::root_at(hit) - root_at(0)`,
@@ -430,7 +430,7 @@ slot name alone, and `Aliased` resolves timing through aliases (`sf_action/src/a
 ## NPC fighters (C17a)
 
 Design 2026-12-01, reviewed against the code the same day (C17a-R; build rows C17a1-C17a3). A world NPC is a walker: an
-`sf_controller_bevy::Mover` driven by the wander scaffold, with no `ActionBody`, so `sf_combat_bevy::step` (it queries
+`ol_controller_bevy::Mover` driven by the wander scaffold, with no `ActionBody`, so `ol_combat_bevy::step` (it queries
 `Combatant` + `ActionCharacter` + `ActionBody`) never sees it. C17a makes humanoid NPCs fighters without any AI: they take
 hits, react and die. MA15 (a hit turns the NPC's sight check due) and DQ-12 (`OnDeath`, `OnPCHitMe`) read the NPC's own
 entity, so it must keep it.
@@ -440,7 +440,7 @@ entity, so it must keep it.
   (same `Locomotion`, `MoverParams`, `frame_origin` as an `ActionBody`) is replaced by an `ActionBody` in **one command**
   with `walkers::ActionDriven` (`walkers::attach` rebuilds a walker for any dressed record without `Mover` or
   `ActionDriven`), plus `ActionCharacter`, `Combatant` and the marker `NpcFighter`. Every walker system that queries
-  `Mover` (wander, ORCA, doors, greetings, head-track, poses, processing range) then skips it; `sf_action_bevy`'s step,
+  `Mover` (wander, ORCA, doors, greetings, head-track, poses, processing range) then skips it; `ol_action_bevy`'s step,
   move and `interpolate` and the walkers' `action_capsules` take any `ActionBody` (its `CharacterCapsule` carries over).
   Demotion removes the action components and `ActionDriven`; `attach` then rebuilds the walker where it stands (a fresh
   `Mover`, `Dormant` until `processing_range`, a fresh `Walker`: the wander plan restarts rather than resumes).
@@ -457,7 +457,7 @@ entity, so it must keep it.
   `mw.combat.npc.demote_s` (s, Guess 5) with none within the radius + `mw.combat.npc.demote_margin_m` (m, Guess 2,
   hysteresis), alive, not `Downed`, in its idle move. Promotion order is by `AiActor` key (deterministic). Creatures: C17b.
 - **Fighter.** `mw_combat::fighter` with health and fatigue from its own sheet, **not hostile** (`Fighter::hostile` only
-  makes sprinting and jumping cost stamina within `sf_combat::step::HOSTILE_RANGE`; any living unit can be struck
+  makes sprinting and jumping cost stamina within `ol_combat::step::HOSTILE_RANGE`; any living unit can be struck
   whatever its flag; the AI sets it when the NPC fights back), capsule from its `MoverParams`. Moveset: the humanoid sheet
   the player's combat loaded (without AI only its reactions are used; per weapon and rig: C17b, C13d). `CharacterId`: a
   session counter from `NPC_FIGHTER_IDS` = `1 << 32` (above any level's dummies), never reused. Not saved as a fighter (a
@@ -495,13 +495,13 @@ entity, so it must keep it.
 `PhysicsTakeover::mover` became `placed` (a walker's `Mover` or an `ActionBody` the layer can hold and place again);
 `takeover::take_over` asks `placed` for every dressed fighter, and a killing blow on a fighter alive again by then (the
 sparring bout, the dummies: refilled on the blow's tick) asks a `Knockdown`, not a `Death`. `mw_delirium_bevy` finds the
-`ActionBody` on the root (promoted fighter) or its parent (the player's avatar), inserts `sf_action_bevy::PhysicsHeld` (the
+`ActionBody` on the root (promoted fighter) or its parent (the player's avatar), inserts `ol_action_bevy::PhysicsHeld` (the
 mover skips it like `AwaitingGround`: no gravity, input, root motion or actor blocking) and at the hand-back puts it where the
 body lies (`placement`: the yaw-only root that keeps the body, the avatar's local kept; `ActionBody::teleport`). Combat's
 get-up move plays the get-up, so an action body is offered `Knockout@tail` only and the graph's `knocked_out` flag stays
 off. A death needs no placement: `npc_fighters::bury` marks a taken death `Dead` and strips the action components without the
 walkers' `Kill`; the corpse is Delirium's (dying window, fall, frozen). Capsule impacts on a fighter still only kick
-`HitReact` (C17a1). Tests: `sf_action_bevy` `a_body_a_physics_layer_holds_keeps_its_pose_and_lands_where_it_is_placed`,
+`HitReact` (C17a1). Tests: `ol_action_bevy` `a_body_a_physics_layer_holds_keeps_its_pose_and_lands_where_it_is_placed`,
 `mw_delirium_bevy` `hand_back_places_the_action_body` (player avatar and fighter root), `mw_player_bevy` sparring
 `a_knocked_down_fighter_is_held_until_the_physics_layer_hands_it_back` (asked placed), `tests_npc`
 `a_fighter_death_taken_by_the_layer_leaves_no_limp_ragdoll`.
@@ -562,7 +562,7 @@ Host details (review C32-R, 2026-12-01, against the code):
 
 ## Weapon skills (C24)
 
-Framework: [combat-skills.md](../../../superfargoth/docs/specs/combat-skills.md) (spec 2026-12-01; build gated on CB-1r).
+Framework: [combat-skills.md](../../../openlands/docs/specs/combat-skills.md) (spec 2026-12-01; build gated on CB-1r).
 Morrowind has no weapon skills: they are a modern-rules addition, Classic refuses the class. The player's fighter gets
 `focus: Some(Pool { max: 100 })` (Guess), NPCs `None`. Each weapon sheet carries one `Skill` move; the sword's
 (`sword_1h.ron`) is a lunging thrust from Morrowind's own one-hand thrust clip, retimed with AN34 `phases`, forward root
@@ -580,13 +580,13 @@ one perception `NoiseEvent` at the hit point (`mw_player_bevy::combat_noise`), t
 sprinting step, 18 m); source = the credit (player body → the host player, a fighter with `AiActor` → that actor, a
 level dummy → none), revealed when known; kinds `noise.hit` / `noise.clash` from id 0x200 until `NoiseKind` records
 exist; heard on the next perception tick (the interaction noises' order). Swings that miss make no noise yet.
-*As built C15 (2026-12-01):* tests `mw_player_bevy` `combat_noise::tests`, `sf_combat` / `sf_combat_bevy`
+*As built C15 (2026-12-01):* tests `mw_player_bevy` `combat_noise::tests`, `ol_combat` / `ol_combat_bevy`
 `a_killing_hit_*`. `Downed`, `Spared`, `Finished` come with the state that makes them (C20, C21).
 
 ## Character shapes (Morrowind)
 
-Design 2026-11-05 (nothing built; framework spec `superfargoth/docs/specs/character-shapes.md`, slices S0-S7). Why
-balls pass through a Delirium-held body (PH-15): `Held` brings `Dormant`, `sf_physics_bevy` `capsules()` drops the
+Design 2026-11-05 (nothing built; framework spec `openlands/docs/specs/character-shapes.md`, slices S0-S7). Why
+balls pass through a Delirium-held body (PH-15): `Held` brings `Dormant`, `ol_physics_bevy` `capsules()` drops the
 mover capsule of a `Dormant` mover, and Delirium's parts live in delirium-physics, so no `PhysicsEvent::Hit` is ever
 made for it and the `live_only` routing above never runs. The same hole covers frozen corpses (and corpse drag).
 
@@ -604,7 +604,7 @@ made for it and the `live_only` routing above never runs. The same hole covers f
 - **Animated walkers** (S4): the walkers' `knockdown()` passes the shape's joint in `PhysicsTakeover { joint }`;
   `hit_reaction` uses it as `DeliriumHit::part` (mapped as above) instead of `nearest_part`; `HitReact` gets `joint`.
 - **Corpses** (S6, owner question 1 in the framework spec): `DeliriumCorpse` either becomes a sleeping limp
-  `sf_ragdoll` at rest (drag and wake as before 3.2b) or keeps static proxies over the frozen pose.
+  `ol_ragdoll` at rest (drag and wake as before 3.2b) or keeps static proxies over the frozen pose.
 - **Classic rules** (C5): OpenMW's melee hit is a reach and angle test with no per-bone shapes; the classic resolver
   keeps that (bound capsule only); hurt shapes serve the modern rules.
 

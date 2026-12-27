@@ -1,10 +1,10 @@
 //! A job with a reward: taken or declined, done before or after it was given, paid once, kept by a save; one more by text alone.
 
-use sf_combat_bevy::Combatant;
-use sf_sample::Story;
-use sf_tunables::SetBy;
-use sf_tunables_bevy::SetTunable;
-use sf_ui_screens::{QuestLineParts, QuestLineView};
+use ol_combat_bevy::Combatant;
+use ol_sample::Story;
+use ol_tunables::SetBy;
+use ol_tunables_bevy::SetTunable;
+use ol_ui_screens::{QuestLineParts, QuestLineView};
 
 use super::talk::with;
 use super::*;

@@ -2,19 +2,19 @@
 //! a made-up level, with the shipped records and rows of a saved file. Nothing is drawn here. And what it sounds like.
 
 use bevy_app::Last;
-use sf_audio_bevy::{PlaySound, SoundAt};
-use sf_combat_bevy::swing_world::SwingMetWorld;
-use sf_combat_bevy::swing_path::{BladeSwept, SwingPathPlugin, SwingPathSystems};
-use sf_combat_bevy::{Combatant, HitLanded};
-use sf_console_bevy::sf_tunables_bevy::{SetBy, SetTunable, TunablesAppExt, TunablesPlugin};
-use sf_fx::{FX_ENABLED, FxPlace, FxRequest, PlayFx};
-use sf_coords::WorldTransform;
-use sf_interaction_bevy::sf_interaction::{BreakAction, DestructibleDef, Frame, InteractableDef, Stage, TagId};
-use sf_interaction_bevy::{Blow, BlowId, BlowSystems, BlowWay, DestructionRules, Destructibles, IndexChange, InteractionPlugin};
-use sf_physics_bevy::sf_physics::{BodyDesc, Layer, ShapeRef};
-use sf_physics_bevy::{Physics, PhysicsStreaming};
-use sf_records::{RecordFormat, apply_record_file};
-use sf_world::{PlacementId, WorldspaceId};
+use ol_audio_bevy::{PlaySound, SoundAt};
+use ol_combat_bevy::swing_world::SwingMetWorld;
+use ol_combat_bevy::swing_path::{BladeSwept, SwingPathPlugin, SwingPathSystems};
+use ol_combat_bevy::{Combatant, HitLanded};
+use ol_console_bevy::ol_tunables_bevy::{SetBy, SetTunable, TunablesAppExt, TunablesPlugin};
+use ol_fx::{FX_ENABLED, FxPlace, FxRequest, PlayFx};
+use ol_coords::WorldTransform;
+use ol_interaction_bevy::ol_interaction::{BreakAction, DestructibleDef, Frame, InteractableDef, Stage, TagId};
+use ol_interaction_bevy::{Blow, BlowId, BlowSystems, BlowWay, DestructionRules, Destructibles, IndexChange, InteractionPlugin};
+use ol_physics_bevy::ol_physics::{BodyDesc, Layer, ShapeRef};
+use ol_physics_bevy::{Physics, PhysicsStreaming};
+use ol_records::{RecordFormat, apply_record_file};
+use ol_world::{PlacementId, WorldspaceId};
 
 use super::*;
 use crate::tests::Statics;
@@ -32,10 +32,10 @@ struct Heard(Vec<PlaySound>);
 /// The shipped effects and surfaces with `text` on top.
 fn records(text: &str) -> Arc<RecordDb> {
     let mut db = RecordDb::new();
-    sf_fx::register_kinds(&mut db).unwrap();
-    sf_audio_bevy::sf_audio::register_kinds(&mut db).unwrap();
-    db.register_serde::<sf_combat::sounds::WeaponSoundDef>(sf_combat::sounds::WEAPON_SOUND_KIND).unwrap();
-    db.register_serde::<sf_combat::sounds::SurfaceSoundDef>(sf_combat::sounds::SURFACE_SOUND_KIND).unwrap();
+    ol_fx::register_kinds(&mut db).unwrap();
+    ol_audio_bevy::ol_audio::register_kinds(&mut db).unwrap();
+    db.register_serde::<ol_combat::sounds::WeaponSoundDef>(ol_combat::sounds::WEAPON_SOUND_KIND).unwrap();
+    db.register_serde::<ol_combat::sounds::SurfaceSoundDef>(ol_combat::sounds::SURFACE_SOUND_KIND).unwrap();
     let source = db.add_source("base", &[]);
     for text in [&mw_base::GAME.text("records/surface_fx.ron"), &mw_base::GAME.text("records/blow_sounds.ron"), text] {
         assert!(apply_record_file(&mut db, source, text, RecordFormat::Ron).unwrap().errors.is_empty(), "{text}");
@@ -186,9 +186,9 @@ fn a_wall_sounds_like_its_surface_and_each_switch_is_its_own() {
 #[test]
 fn shipped_surfaces_name_shipped_cues() {
     let db = records("[]");
-    let named: Vec<_> = db.iter::<sf_combat::sounds::SurfaceSoundDef>().flat_map(|(_, r)| r.hit.clone()).collect();
+    let named: Vec<_> = db.iter::<ol_combat::sounds::SurfaceSoundDef>().flat_map(|(_, r)| r.hit.clone()).collect();
     assert!(named.len() >= 4);
-    assert!(named.iter().all(|c| db.get::<sf_audio_bevy::sf_audio::CueDef>(&RecordId::new(c)).is_some()), "{named:?}");
+    assert!(named.iter().all(|c| db.get::<ol_audio_bevy::ol_audio::CueDef>(&RecordId::new(c)).is_some()), "{named:?}");
 }
 
 #[test]

@@ -1,7 +1,7 @@
-//! A slot entered through an object use first, and left through its undo (`IN9b`, superfargoth
+//! A slot entered through an object use first, and left through its undo (`IN9b`, openlands
 //! `interaction-carry.md` "Chair pull-out", "As built (IN9b)"): the walker host's part (the slot host).
 //!
-//! - **Which use.** The slot's object is a listed movable piece (`sf_interaction_bevy::Furniture`, its prop class
+//! - **Which use.** The slot's object is a listed movable piece (`ol_interaction_bevy::Furniture`, its prop class
 //!   from the game's binding); the class's use whose `then` is the slot's verb leads in
 //!   (`furniture::lead_in`: `chair.pull_out` → `slot:sit`), its `on_leave` (`chair.push_in`) undoes it after the
 //!   exit. Nothing listed, no such use: the walker enters as before.
@@ -23,11 +23,11 @@
 //!   sits; after the exit it walks back to the spot (of the moved seat) for the undo. A spot off the navmesh: the lead-in
 //!   runs from where the walker stands; the undo is left out (as when the spot is not free, or there is no way to it), the
 //!   piece staying out: from elsewhere it would be pushed through the body. The clips are authored in place (no root motion).
-//! - **Home** (`sf_interaction_bevy::home`): a piece an earlier user left out is not pulled further ([`LeadPlan::out`]; one
+//! - **Home** (`ol_interaction_bevy::home`): a piece an earlier user left out is not pulled further ([`LeadPlan::out`]; one
 //!   left half-way only the rest), and the undo slides it home, not back by what this user pulled.
 //!
 //! **Seat users** (the player; `IN9b` player side): the framework's pose-slot default
-//! (`sf_interaction_bevy::seat`) does not offer a seat whose object leads in: it puts a [`SeatLead`] on the user
+//! (`ol_interaction_bevy::seat`) does not offer a seat whose object leads in: it puts a [`SeatLead`] on the user
 //! and waits for its `done`, and after the exit puts the undo in one and waits again before the release. A host
 //! runs those with [`seat_leads`] over its body's [`LeadBody`] (which animator draws it): the same start, poll and
 //! no-clip rule as the walker's. A use with a stand spot first aligns the body onto it (feet and facing, at
@@ -41,25 +41,25 @@ use std::f32::consts::{PI, TAU};
 
 use bevy_math::{Quat, Vec3};
 use bevy_time::prelude::*;
-use sf_action_bevy::ActionBody;
-use sf_controller::Locomotion;
-use sf_coords::WorldPos;
-use sf_anim_bevy::Animator;
-use sf_interaction_bevy::furniture::{bounds_in, frame_of, lead_in};
-use sf_interaction_bevy::home::{Homes, travel};
-use sf_interaction_bevy::sf_interaction::{SlotRef, TagId};
-use sf_interaction_bevy::{
+use ol_action_bevy::ActionBody;
+use ol_controller::Locomotion;
+use ol_coords::WorldPos;
+use ol_anim_bevy::Animator;
+use ol_interaction_bevy::furniture::{bounds_in, frame_of, lead_in};
+use ol_interaction_bevy::home::{Homes, travel};
+use ol_interaction_bevy::ol_interaction::{SlotRef, TagId};
+use ol_interaction_bevy::{
     ActiveUse, Furniture, FurnitureProp, HolderBones, InteractionFrames, ObjectUseData, ObjectUser, PieceState, SeatLead, StartUse,
     StopUse, UseClock, UseProblem, UseWarning,
 };
-use sf_interaction_bevy::sf_interaction::Frame;
-use sf_interaction_bevy::sf_interaction::data::PoseSettle;
-use sf_interaction_bevy::sf_interaction::object_use::Approach;
-use sf_interaction_bevy::{InteractionIndex, InteractionSettings};
-use sf_physics::{BodyId, PhysicsWorld};
-use sf_physics_bevy::{HeldAttach, Physics, PhysicsStreaming};
-use sf_records::RecordId;
-use sf_world::{PlacementId, WorldspaceId};
+use ol_interaction_bevy::ol_interaction::Frame;
+use ol_interaction_bevy::ol_interaction::data::PoseSettle;
+use ol_interaction_bevy::ol_interaction::object_use::Approach;
+use ol_interaction_bevy::{InteractionIndex, InteractionSettings};
+use ol_physics::{BodyId, PhysicsWorld};
+use ol_physics_bevy::{HeldAttach, Physics, PhysicsStreaming};
+use ol_records::RecordId;
+use ol_world::{PlacementId, WorldspaceId};
 
 use crate::held_host::{HUMANOID_FAMILY, HeldHost, UseSpace, use_clip};
 
@@ -166,7 +166,7 @@ impl LeadIns<'_, '_> {
 
     /// The bases and moves of the loaded records (`sf.interact.*`), when any are loaded.
     #[must_use]
-    pub fn life(&self) -> Option<std::sync::Arc<sf_interaction_bevy::sf_interaction::life::LifeTable>> {
+    pub fn life(&self) -> Option<std::sync::Arc<ol_interaction_bevy::ol_interaction::life::LifeTable>> {
         self.data.as_deref().map(|d| d.life().clone())
     }
 
@@ -379,7 +379,7 @@ pub trait LeadBody: Component<Mutability = bevy_ecs::component::Mutable> {
     }
 }
 
-impl LeadBody for sf_controller_bevy::Mover {
+impl LeadBody for ol_controller_bevy::Mover {
     fn animator(&self) -> Option<Entity> {
         self.animator
     }

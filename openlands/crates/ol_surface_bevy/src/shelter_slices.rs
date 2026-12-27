@@ -1,7 +1,7 @@
 //! A shelter redraw spread over frames (BG-356). A view that lives one frame makes Bevy specialise, queue and prepare every
 //! caster it lists in that frame: thousands for the far level, two frames' worth of work. A depth map keeps the nearest
 //! caster, so the same casters drawn in parts, in any order, over several frames give the same map: the first part clears
-//! the target, the others load it (`sf_sky_bevy::sun_view::ViewPart`). The level takes the map in once every part was drawn
+//! the target, the others load it (`ol_sky_bevy::sun_view::ViewPart`). The level takes the map in once every part was drawn
 //! (`SunViewReport` answers for the whole redraw), and holds its last one until then.
 //!
 //! One view a frame over all five maps, the near level's first. `casters_per_frame` 0: every map whole, in the frame that
@@ -11,9 +11,9 @@ use std::collections::VecDeque;
 
 use bevy_app::App;
 use bevy_ecs::prelude::*;
-use sf_sky_bevy::sun_view::{SunViewRequest, ViewPart};
-use sf_tunables::{Def, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_sky_bevy::sun_view::{SunViewRequest, ViewPart};
+use ol_tunables::{Def, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
 
 /// `surface.shelter.casters_per_frame`: [`ShelterSlicing::casters_per_frame`].
 pub const SHELTER_CASTERS_PER_FRAME: Def<u32> = def!(count "surface.shelter.casters_per_frame" = 700)

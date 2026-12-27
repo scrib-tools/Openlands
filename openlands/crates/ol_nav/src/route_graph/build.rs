@@ -10,8 +10,8 @@
 use std::collections::{BTreeMap, HashMap};
 
 use glam::{DVec3, Vec3};
-use sf_coords::WorldPos;
-use sf_world::{LinkId, WorldspaceId};
+use ol_coords::WorldPos;
+use ol_world::{LinkId, WorldspaceId};
 
 use super::{
     EdgeKind, MAX_EDGE_M, NodeKey, RouteEdge, RouteGraph, RouteNode, RouteNodeId,
@@ -32,9 +32,9 @@ pub struct RouteBuildRules {
 impl Default for RouteBuildRules {
     fn default() -> Self {
         Self {
-            // tunables: const (bound from ai.nav.route.simplify_m in sf_nav_bake, NV12f; Guess)
+            // tunables: const (bound from ai.nav.route.simplify_m in ol_nav_bake, NV12f; Guess)
             simplify_m: 0.25,
-            // tunables: const (bound from ai.nav.route.door_connect_m in sf_nav_bake, NV12f; Guess)
+            // tunables: const (bound from ai.nav.route.door_connect_m in ol_nav_bake, NV12f; Guess)
             door_connect_m: 60.0,
         }
     }

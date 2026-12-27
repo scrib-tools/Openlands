@@ -1,5 +1,5 @@
 //! `cloth.cook` (physics.md "Cloth lattice"): a cloth part (a robe or skirt
-//! hem) becomes a bone lattice for `sf_anim::cloth`. Columns go around the
+//! hem) becomes a bone lattice for `ol_anim::cloth`. Columns go around the
 //! body's vertical axis and rows from the attachment line down to the hem,
 //! each particle on the part's outermost rest surface (a horizontal ray from
 //! the axis, farthest hit, so linings and legs inside don't count). Row 0 is
@@ -9,15 +9,15 @@
 //!
 //! Which parts are cloth and how they're set up is the adapter's
 //! [`ClothRules`]; the colliders come from the rig's ragdoll capsules
-//! (`sf_ragdoll::RagdollDef::cloth_colliders`). The cook works in rest space
+//! (`ol_ragdoll::RagdollDef::cloth_colliders`). The cook works in rest space
 //! like the smooth bodies: positions are the skeleton's rest pose in model
 //! space (Y up), joints index the skeleton.
 
 #[cfg(feature = "smooth")]
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
-use sf_anim::cloth::{ClothParams, GridSpec};
-use sf_records::RecordId;
+use ol_anim::cloth::{ClothParams, GridSpec};
+use ol_records::RecordId;
 
 use crate::records::BodyPart;
 
@@ -62,8 +62,8 @@ pub use cook::{ClothCook, ClothCookError, SkinRebind, cloth_decoded, cook_cloth}
 mod cook {
     use glam::{Affine3A, Mat4, Vec3};
     use serde::{Deserialize, Serialize};
-    use sf_anim::cloth::{ClothCollider, ClothLattice};
-    use sf_model::{CookedJoint, FormatError, MAX_INFLUENCES, SkinVertex};
+    use ol_anim::cloth::{ClothCollider, ClothLattice};
+    use ol_model::{CookedJoint, FormatError, MAX_INFLUENCES, SkinVertex};
 
     use crate::assemble::DecodedPart;
     use crate::smooth::bind_palette;

@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use glam::Vec3;
-use sf_bake::{Digest, Inputs, Store};
+use ol_bake::{Digest, Inputs, Store};
 use mw_interaction::{Side, SlotDef, TagId};
 
 use super::*;
@@ -284,7 +284,7 @@ fn static_beds_sleep_and_scripted_beds_keep_use() {
     assert_eq!(out.activator_defs, 1);
 }
 
-/// The base data's shapes -> clip families (`bevyrrowind/base/records/interaction.ron`, `measured`).
+/// The base data's shapes -> clip families (`scrib/base/records/interaction.ron`, `measured`).
 fn families() -> BTreeMap<String, String> {
     [
         ("Floor", "seat.floor"),

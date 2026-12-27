@@ -1,4 +1,4 @@
-//! The shared parts of a full screen (superfargoth/docs/specs/ui-style.md): the frame with its title, body and the free line for the
+//! The shared parts of a full screen (openlands/docs/specs/ui-style.md): the frame with its title, body and the free line for the
 //! keys, lists, rows, tabs, cells, the place of a tooltip. Built on [`crate::widgets`]; every part carries a [`role`] class, and a theme
 //! styles the role, not the screen. A screen takes these and sets no colour, size or gap of its own.
 
@@ -8,8 +8,8 @@ use bevy_picking::Pickable;
 use bevy_text::TextColor;
 use bevy_ui::prelude::*;
 use bevy_ui_widgets::{Button, ScrollArea};
-use sf_ui_bevy::UiFocusable;
-use sf_ui_css::UiClass;
+use ol_ui_bevy::UiFocusable;
+use ol_ui_css::UiClass;
 
 use crate::scroll_mark::WholeLines;
 use crate::widgets::{ScreenColors, breaks_words, part, part_as, role, text_px};

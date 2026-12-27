@@ -1,11 +1,11 @@
 //! Follow settings (`docs/specs/followers.md` "Following as built"): the `ai.follow.*` and `ai.escort.*` tunables the host's
-//! [`sf_ai::follow`] steps read (the walker host, `mw_walkers_bevy::follow`). Host only, at tick boundaries.
+//! [`ol_ai::follow`] steps read (the walker host, `mw_walkers_bevy::follow`). Host only, at tick boundaries.
 
 use bevy_app::App;
 use bevy_ecs::prelude::*;
-use sf_ai::follow::{EscortTuning, FollowTuning};
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_ai::follow::{EscortTuning, FollowTuning};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
 
 /// `ai.follow.stand_m`: [`FollowTuning::stand_m`].
 pub const FOLLOW_STAND_M: Def<f32> = def!(float "ai.follow.stand_m" = 3.66)

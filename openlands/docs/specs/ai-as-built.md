@@ -1,17 +1,17 @@
-# NPC AI as built (`sf_ai`): history moved out of `ai.md`
+# NPC AI as built (`ol_ai`): history moved out of `ai.md`
 
 Moved here to keep [ai.md](ai.md) inside its size budget. Newest slice first; the module docs in
-`superfargoth/crates/sf_ai/src/` are the detailed reference.
+`openlands/crates/ol_ai/src/` are the detailed reference.
 
 ## AIM2: concern-check cost per tier (2026-12-01)
 
-`sf_ai_bevy` `measure_concern_checks_per_tier` (`#[ignore]`, release), 64 concerns in a 30 m square: tier 2 x128
+`ol_ai_bevy` `measure_concern_checks_per_tier` (`#[ignore]`, release), 64 concerns in a 30 m square: tier 2 x128
 0.064 ms/tick (whole tick +0.040 ms), tier 1 x400 0.022 ms/tick, tier 0 4.4 µs per schedule edge (512 at once =
 2.3 ms on one tick: BG-143, a per-tick edge budget is the standard answer). Numbers in `docs/ledger/ai.md`.
 
 ## AI30: barks from notices (2026-12-01)
 
-`sf_ai_bevy::barks` (`AiBarkSystems`, after discovery) turns each `AiNoticed` into at most one `sf_rpg::barks::BarkCue`:
+`ol_ai_bevy::barks` (`AiBarkSystems`, after discovery) turns each `AiNoticed` into at most one `ol_rpg::barks::BarkCue`:
 a Bark act says the kind's `sf.ai.concern_kind` `say` (new optional field; shipped trespass and loitering
 `bark.intruder`), else `bark.notice`, at `Reaction`; a Flee rung says `bark.flee` at `Alarm`; both carry the kind as
 `event.reason`; glances, heavy rungs and tier-0 actors say nothing; tick = `DialogueTick` when the rpg host runs.
@@ -20,8 +20,8 @@ from AI15/AI37. Morrowind has no Voice topic for `bark.notice`: those cues find 
 
 ## AI21c: the game's relation hook (2026-12-01)
 
-`sf_ai::Concern::owner_group` (opaque host key, first owner kept on merge) carries a `ChangeOwner::Group` as
-`sf_ai_bevy::group_key` (the tag's value); `AiRelations` holds a `RelationHook` the host finds again by type
+`ol_ai::Concern::owner_group` (opaque host key, first owner kept on merge) carries a `ChangeOwner::Group` as
+`ol_ai_bevy::group_key` (the tag's value); `AiRelations` holds a `RelationHook` the host finds again by type
 (`hook_mut`). The game's `mw_ai::relations::MwRelations` (`ActorKey -> ActorTie {guard, faction}`, filled from the NPC
 record of each spawned AI actor by `mw_walkers_bevy::relations`) answers owner, else guard (class Guard, the class
 crime's guards share), else faction (group owner, owning NPC's or the actor's faction), else stranger. Guard outranks
@@ -30,7 +30,7 @@ faction: a guard's duty is to the peace, not to its faction's doors. Kin and emp
 ## AI21b: the game runs discovery (2026-12-01)
 
 `mw_walkers_bevy::concerns::discover` (`AiDiscoverySystems`, game clock, `Renewing` policy, `follow_renewed` after);
-the builtin mod ships `sf_ai::DEFAULT_DRIVES` (in the base folder, drive kinds registered beside the concern
+the builtin mod ships `ol_ai::DEFAULT_DRIVES` (in the base folder, drive kinds registered beside the concern
 kinds) and `walkers::add` calls `load_drives` (a db with no drive rows keeps the framework's); `mw_exterior_bevy::
 ai_concerns` reloads concern rows and drives on `RecordsChanged` without errors. The directive drive walks an
 `Investigate` like a same-worldspace `GoTo` but stands at the place instead of finishing (`OnArrival::Stand`); its
@@ -38,14 +38,14 @@ ai_concerns` reloads concern rows and drives on `RecordsChanged` without errors.
 
 ## AI21: discovery by tier (2026-12-01)
 
-Core `sf_ai::discover`: tier 2 `sight_checks` (board `near` within `ai.discover.sight_radius_m` 15 m, nearest first,
+Core `ol_ai::discover`: tier 2 `sight_checks` (board `near` within `ai.discover.sight_radius_m` 15 m, nearest first,
 at most `max_checks` 4) + `concern_ray` (`RayKind::Concern`, eye to the concern +`ray_low_m` 0.3, fallback
 +`ray_high_m` 1.2 only if blocked: ≤ 2 rays per check) + `concern_seen`; tier 1 `room_pass` (`room_radius_m` 8 m, and
 the same room when both are known); tier 0 `schedule_edge` (`place_radius_m` 12 m of where it stands). No view cone
 (a concern is lasting). `Concern::owner` (actor owner from `ChangeOwner::Actor`) and the default hook
-`OwnerOrStranger`. Host `sf_ai_bevy::discovery`: `AiDiscovery::step(now, policy, events)` (a SystemParam the game's
+`OwnerOrStranger`. Host `ol_ai_bevy::discovery`: `AiDiscovery::step(now, policy, events)` (a SystemParam the game's
 system calls in `AiDiscoverySystems`, after `AiConcernSystems`): ray hits wait in `AiNoticers` for the owner's next
-decision (tier 2 decides on `AiTier::decides_at`, untiered on `sf_ai::due` over the full period), tier 0 reads
+decision (tier 2 decides on `AiTier::decides_at`, untiered on `ol_ai::due` over the full period), tier 0 reads
 `AiLogical::take_edges` (actors the last tier-0 step or fast-forward stepped) into `AiEdgeBacklog` (FIFO, one entry per actor, not saved), serving at most `ai.discover.edges_per_tick` 64 a tick (BG-143), each read at serving time (gone or on a route = dropped); `notice` with
 `AiRelations`, a heavy rung runs `arbitrate` over `AiDrives` (framework `DEFAULT_DRIVES` until the host's
 `load_drives`) for actors with a stack, the `notice` drive's win → `push_investigation` (tier 0: `wake`); every
@@ -55,51 +55,51 @@ game's relations are AI21b.
 
 ## AI20b: the Notice drive (2026-12-01)
 
-`sf_ai::notice`: `notice()` picks, of the concerns an actor discovered, the heaviest rung (`rung_for`), then
+`ol_ai::notice`: `notice()` picks, of the concerns an actor discovered, the heaviest rung (`rung_for`), then
 severity, then lowest id; skips `Ignore` and concerns inside the per-actor, per-concern rate limit (`NoticeMemory`,
 `ai.notice.repeat_s` 30 s Guess) whose due ticks chain (`due + repeat`), so every decision rate notices as often.
 `NoticeAct`: Glance/Bark overlays; Investigate heavy (Confront/Report/Tidy stand in as Investigate, Flee as Glance
-until AI22/AI24/AI37); a heavy rung on a concern another actor claimed glances. Default drives `superfargoth/base/framework/records/sf_ai_drives.ron`
+until AI22/AI24/AI37); a heavy rung on a concern another actor claimed glances. Default drives `openlands/base/framework/records/ol_ai_drives.ron`
 (`directive` weight 1 floor 1, `notice` weight 2 over `notice.severity` × `notice.heavy`: beats content above severity
 ~0.38). A won decision → `push_investigation`: board claim, earlier investigation cancelled, `DirectiveSource::Reaction`
 (appended; modern rank 3, above Ambient, below Memory) `DirectiveKind::Investigate(Location)` (appended; tier 0 walks
-there and waits) for `ai.notice.investigate_min` 10 game minutes, origin = concern kind. `sf_ai_bevy::AiNoticeConfig`
+there and waits) for `ai.notice.investigate_min` 10 game minutes, origin = concern kind. `ol_ai_bevy::AiNoticeConfig`
 bound by `AiConcernPlugin`. Save: `AI_VERSION` 4 → 5, v4's source and kind frozen in `legacy::v4` (v3 and v2 now
-step through it), step 4 registered in `sf_save_bevy::sections::ai`, shape golden `sf.ai.v5.json`. No host system calls
+step through it), step 4 registered in `ol_save_bevy::sections::ai`, shape golden `sf.ai.v5.json`. No host system calls
 it yet (AI21 discovery); the game's builtin mod ships no drive records until its host runs the arbiter.
 
 ## AI20a: concern rules as data (2026-12-01)
 
-`sf_ai::concern_rules`: record `sf.ai.concern_rule`, key in the id `<kind>.<relation>.<known|unknown|any>` (one row
+`ol_ai::concern_rules`: record `sf.ai.concern_rule`, key in the id `<kind>.<relation>.<known|unknown|any>` (one row
 per key, a mod overrides by id; the kind may hold dots, split from the right), value `(rung: Confront)`. `Rung` is the
 ladder, `Ord` cheapest first; `ConcernRelation` owner (the spec's "self") / kin / employer / faction / stranger / guard,
 answered by the host's `RelationOf` hook. Lookup: exact knowledge row, else `any`, else `Ignore`; `rung_for` takes the
-culprit as known only for the observer's own `known_by`. 40 Guess rows in `concerns.ron`; `sf_ai_bevy::AiConcernRules`
+culprit as known only for the observer's own `known_by`. 40 Guess rows in `concerns.ron`; `ol_ai_bevy::AiConcernRules`
 loads beside the feeds (`load_concern_feeds`). Nothing reads it yet (AI20b Notice drive).
 
 ## AI19c: the concern board fed by world changes (2026-12-01)
 
 Records `sf.ai.concern_kind` (name, `merge_by_room`) and `sf.ai.concern_feed` (id = `change.*` kind: `raise` +
-severity + ttl, or `resolve`; gates `owned_only`, `witnessed_only`); framework rows `superfargoth/base/framework/records/sf_ai_concerns.ron`
+severity + ttl, or `resolve`; gates `owned_only`, `witnessed_only`); framework rows `openlands/base/framework/records/ol_ai_concerns.ron`
 (Guess), shipped by the game's builtin mod so mods patch them; `ConcernFeeds` gives kind ids in name order, bad rows
-refused alone. `sf_ai_bevy::AiConcernPlugin<G>`: `AiConcernInbox` of `WorldChange`s → resolve / raise per row, the
+refused alone. `ol_ai_bevy::AiConcernPlugin<G>`: `AiConcernInbox` of `WorldChange`s → resolve / raise per row, the
 AI19b witnesses who saw = `known_by` (culprit kept only if one did), room = `home` folded, expiry each tick; tunables
 `ai.concern.cap_per_cell` 16 / `cell_shift` -1 / `known_cap` 32. Game: `mw_walkers_bevy::concerns` forwards
 `WorldChanged`. Choices: a group owner always counts as "someone else's"; no live reload yet (records load at boot).
 
 ## AI19b: event-time witness query (2026-12-01)
 
-Core `sf_ai::witness_check`: candidates with feet within the radius, nearest first (`ActorKey` on ties), capped at
+Core `ol_ai::witness_check`: candidates with feet within the radius, nearest first (`ActorKey` on ties), capped at
 `witness_max`; *saw* = `sight_rate` (range, cone, visibility × alertness ≥ `skip_gain`, never "seen before") then a
-chest ray, head on block, cast synchronously in two batches. Host `sf_ai_bevy::AiWitnesses<G>` (system param, every
+chest ray, head on block, cast synchronously in two batches. Host `ol_ai_bevy::AiWitnesses<G>` (system param, every
 non-`Dormant` `AiObserver`, any tier, culprit body skipped; no probe = nobody saw); `AiCannotReport` and players
 can't report. `CrimeWitnesses` = crime's `WitnessQuery` (`heard` = within the request radius: distance-only hearing,
-spaces unmodelled as in sight; `visibility` 0 unless seen). Tests `sf_ai/src/tests_witness.rs`, `sf_ai_bevy/src/witness_tests.rs`.
+spaces unmodelled as in sight; `visibility` 0 unless seen). Tests `ol_ai/src/tests_witness.rs`, `ol_ai_bevy/src/witness_tests.rs`.
 
-## AI19a: concern board core `sf_ai::concern` (2026-12-01)
+## AI19a: concern board core `ol_ai::concern` (2026-12-01)
 
 `ConcernBoard` per (worldspace, partition cell at `cell_shift` -1 = 128 m), `cap_per_cell` 16 (both Guess, bound in
-`sf_ai_bevy` with AI19c). `raise` merges same kind + same object, or same room for kinds the host marks
+`ol_ai_bevy` with AI19c). `raise` merges same kind + same object, or same room for kinds the host marks
 `merge_by_room` (count, max severity, latest position, longer remaining ttl, latest known culprit); a full cell evicts
 its lowest severity (oldest, then lowest id) or refuses a weaker newcomer. `resolve`, `remove`, `expire`, `claim` /
 `release`, `near` (nearest first). Kinds are `ConcernKindId` (data). Choices where the spec was silent: the merge
@@ -107,7 +107,7 @@ moves the concern (it may sit one over its new cell's cap until expiry); 3D cell
 
 ## MA15b: damage as a stimulus, forced sight check (2026-12-01)
 
-`sf_ai_bevy::damage`: the host writes `AiDamaged { victim, by, at }`; `apply_damage` (set `AiPerceptionSystems::Damage`,
+`ol_ai_bevy::damage`: the host writes `AiDamaged { victim, by, at }`; `apply_damage` (set `AiPerceptionSystems::Damage`,
 after Hearing, free of `Drive` so the host orders it after its damage source) applies `Stimulus::Damage` with `by`
 mapped through `Perceivable` or `AiActor` at the source's feet (pose, else mover or action body, else `at`), and forces
 the timer. Weapon hits (`add_hits`, the engine's since 2026-12-25): `HitLanded` (credit) after `CombatSystems::Apply`, so the hit tick alerts.
@@ -137,7 +137,7 @@ the decide period). Hearing skips Logical listeners. AI9f: Reduced listeners hea
 space and the listener's `AiExecutor.worldspace` are known and differ). `exec.tier` mirrors `AiTier`
 (2/1/0) for traces. Tests `tier_tests.rs` (5).
 
-## AI9b: allocator system `sf_ai_bevy::alloc` (2026-11-26)
+## AI9b: allocator system `ol_ai_bevy::alloc` (2026-11-26)
 
 `AiAllocPlugin` (added by `AiPlugin`), set `AiAllocSystems::Allocate` in `FixedUpdate` before sight and the
 controller drive; `allocate_tiers` ranks every `AiActor` with a `Mover` (not `Dormant`) against `Perceivable` players
@@ -151,7 +151,7 @@ allocate (release), over the Floor AI budget -> AI9c. AI9c (core only): key-sort
 allocate, 161 µs per tick for the whole system (~0.03 µs/actor); a differential test vs the old code (300 runs x 40
 ticks) matched exactly (removed after). No allocate period needed.
 
-## AI9a: tier allocator core `sf_ai::alloc` (2026-11-26)
+## AI9a: tier allocator core `ol_ai::alloc` (2026-11-26)
 
 `Allocator::allocate(inputs, caps, config, tick, tick_s) -> Allocation { tiers, changes, removed, stats }` (all in
 `ActorKey` order; pure, no clock). Rank: pin, then visible, then distance to the nearest player, then `ActorKey`; an
@@ -168,16 +168,16 @@ Reduced: when over cap, the lowest-ranked visible actors drop to Reduced (it onl
 small visible change). "Demotion only out of view" protects the step to Logical (tier 0 has no body): a visible actor
 never drops to Logical, so Reduced may exceed its cap by in-view holds (reported).
 
-## AI26: perception gizmos `sf_ai_bevy` (feature `debug`, 2026-11-25)
+## AI26: perception gizmos `ol_ai_bevy` (feature `debug`, 2026-11-25)
 
 `perception_gizmos.rs` + tests (7). Console var `ai.perception` (off by default). Every non-dormant observer within 50 m
 of the camera: ground arcs at sight and lose range, peripheral + central edges, band colour (grey, yellow, orange,
 red-orange, red), text "band N%", LKP line (conf, age), "search held"; LKP sphere (+ ring while held); `AiSelected`
 gets a white foot ring and every entry's LKP; targets show "light N%"; `RecentNoises` (2 s, cap 32) draws reach rings
 (blue revealing, magenta not). Seam `AiDebugGoal(WorldPos)` (always compiled) for the game's search goal. The app's
-`dev` now enables `sf_ai_bevy/debug` (direct dep), so AI3's `ai.gizmos` shows in the game too.
+`dev` now enables `ol_ai_bevy/debug` (direct dep), so AI3's `ai.gizmos` shows in the game too.
 
-## AI8h1: band reactions core `sf_ai::react` (2026-11-25)
+## AI8h1: band reactions core `ol_ai::react` (2026-11-25)
 
 `ReactState::update(cfg, Option<ReactInput>, actor_pos, PerceptClock) -> ReactGoal` from the actor's top awareness
 entry (`ReactInput: From<&Awareness>`, plain data). Unaware/Searching/Alerted = `None`; Curious = `Face { toward: LKP }`;
@@ -191,16 +191,16 @@ no RNG. Tunables `ai.perception.react_*` (4, Guess), bound by AI8h2. 11 exact te
 
 ## AI8c3: noise over portal paths (2026-11-26)
 
-- **As built (AI8c3, 2026-11-26):** `sf_ai_bevy` `PortalPaths` (default `NoisePropagation`) asks `path_distance` over
+- **As built (AI8c3, 2026-11-26):** `ol_ai_bevy` `PortalPaths` (default `NoisePropagation`) asks `path_distance` over
   `NavWorldGraph` (≤ `ai.perception.noise_max_hops` = 3 links; links not open in `NavDoorStates` are closed doors) for
   tier-2 listeners, other worldspaces included; the straight-line prefilter runs only in the same space; no graph: other
   spaces unheard. UE hearing is straight-line; this is room/portal propagation (Wwise rooms & portals, OpenMW `heard`).
   A Notify's delay reads the heard distance (path + `closed_door_m` per shut door): a shout behind a shut door lands later.
 
-## AI8c1: hearing system `sf_ai_bevy` (2026-11-25)
+## AI8c1: hearing system `ol_ai_bevy` (2026-11-25)
 
-`hearing.rs` + `hearing_tests.rs` (9 pass; sf_ai_bevy 37). `NoiseEvent` message (spec fields + `notify`; `space:
-Option<WorldspaceId>`, new `sf_ai::NoiseKindId(u16)`; `tick` = emitter stamp, heard at the perception tick).
+`hearing.rs` + `hearing_tests.rs` (9 pass; ol_ai_bevy 37). `NoiseEvent` message (spec fields + `notify`; `space:
+Option<WorldspaceId>`, new `ol_ai::NoiseKindId(u16)`; `tick` = emitter stamp, heard at the perception tick).
 Propagation seam `NoisePropagation(Box<dyn NoisePaths>)`, `NoisePath { path_m, closed_doors }`, default `StraightLine`
 (UE AIPerception). Host `AiWeatherMask` (absent = 1). `hear_noise` in `AiPerceptionSystems::Hearing` (after Sight,
 before `ControllerSystems::Drive`): listeners = non-dormant `AiObserver` + `AiAwareness` + `Mover`, ears at `eye_m`,
@@ -208,18 +208,18 @@ source skipped; reach = `loudness_m × hearing_mul × mask`, straight-line prefi
 (8 m) × doors; `Stimulus::Noise` then `Notify`; a heard noise forces a sight check. Events written before the set are
 heard the same tick. Linear scan (few events per tick). Notify relay not yet a behaviour.
 
-## AI8f1: search core `sf_ai::search` (2026-11-25)
+## AI8f1: search core `ol_ai::search` (2026-11-25)
 
-`search.rs` + `tests_search.rs` (12 exact; sf_ai 134). One primitive operator `OP_SEARCH` (`register_search_operator`):
+`search.rs` + `tests_search.rs` (12 exact; ol_ai 134). One primitive operator `OP_SEARCH` (`register_search_operator`):
 the executor (AI8f2) owns a serde `SearchState` and runs each `SearchGoal { GoTo | LookAround | Done }` through the AI6
 executors (`SearchGoal::operators`: MoveTo, two Face). First the LKP, then a look; then rings of `ring_points` seeded
 points (sight's splitmix, `search_seed(actor, tick)`) at `[inner_frac, 1] × r(t)`, `r = (error_m + widen_mps t) × (1 +
 (1 - c)(uncertain_mul - 1))`, looks facing outward; unreachable skipped (≤ 2N+1 queries, else look in place); `Done`
 sticky at `start + ttl_ticks`. Sources: TLOU2, Splinter Cell, The Dark Mod. NaN/negative params rejected.
 
-## AI8d2: light exposure system `sf_ai_bevy` (2026-11-25)
+## AI8d2: light exposure system `ol_ai_bevy` (2026-11-25)
 
-`light.rs` + `light_tests.rs` (9 pass; sf_ai_bevy 28 + 1 ignored). Host resource `AiLightInputs { sky, interior,
+`light.rs` + `light_tests.rs` (9 pass; ol_ai_bevy 28 + 1 ignored). Host resource `AiLightInputs { sky, interior,
 sources }` (absent = off: no samples, no rays, sight unchanged), target component `AiLightExposure`. `sample_light::<G>`
 runs between resolve_profiles and queue_sight: players every tick, actor targets on their staggered sight phase; at the
 chest, roof ray up from the head outdoors only; linear `light_search_m` prefilter. LOS = two passes over one batched
@@ -229,17 +229,17 @@ chest, roof ray up from the head outdoors only; linear `light_search_m` prefilte
 30 vs 144 Hz: exposure exact, bands equal, meter within 0.05 (3 vs 14 ticks per 0.1 s check). A source inside its
 fixture's collider reads occluded: the host places it just outside.
 
-## AI8d1: light exposure core `sf_ai::light` (2026-11-25)
+## AI8d1: light exposure core `ol_ai::light` (2026-11-25)
 
-`light.rs` + `tests_light.rs` (14 exact; sf_ai 122 pass). `VisibilityFactors` (Copy, serde; `Stance { Upright,
+`light.rs` + `tests_light.rs` (14 exact; ol_ai 122 pass). `VisibilityFactors` (Copy, serde; `Stance { Upright,
 Crouched, Prone }`, `disguise` 0..1, `modifiers` inline `[Option<(StatId, f32)>; 4]`, neutral default), new
-`StatId(u16)` (adapter maps `sf_stats::StatIdx`). `LightSource { pos, radius_m, intensity, on }`;
+`StatId(u16)` (adapter maps `ol_stats::StatIdx`). `LightSource { pos, radius_m, intensity, on }`;
 `light_exposure(at, sky, roof_covered, sources, los, &LightConfig)`: sky (× `roof_sky_mul` when covered; interiors pass
 ambient as `sky`) + top-`light_rays` sources (inline top-k, cap 4), each `intensity × saturate(1 - (d/r)^k)²` (Karis
 2013 window without 1/d²), LOS-checked strongest first, an occluded one not replaced; clamp 0..1, no allocation.
 Non-finite inputs add nothing; NaN light is dark (`is_dark`). `apply_darkness` stays in `sight.rs`.
 
-## AI8b2: sight system `sf_ai_bevy` (2026-11-25)
+## AI8b2: sight system `ol_ai_bevy` (2026-11-25)
 
 `perception.rs` (tunables, components, record kinds), `sight.rs` (resources, LOS adapter, plugin, systems),
 `sight_tests.rs` (19 pass + 1 measurement; clippy clean, census clean, no new dep). Components: `AiObserver { eye_m }`
@@ -249,14 +249,14 @@ Non-finite inputs add nothing; NaN light is dark (`is_dark`). `apply_darkness` s
 `AiPerceptionStateDefs`. `AiSightPlugin<G: GroundProbe>` in `FixedUpdate` (`AiPerceptionSystems::Sight`, before
 `ControllerSystems::Drive`): begin_tick → resolve_profiles → queue_sight (stagger, XZ grid cell = lose range, gain,
 cache or ray request; merged deferred requests sum their gain) → cast_rays (`ProbeLos`: one batched probe; game =
-`sf_physics_bevy::Physics`, characters never block) → apply_sight (`ActorKey` order) + meter update. Records
+`ol_physics_bevy::Physics`, characters never block) → apply_sight (`ActorKey` order) + meter update. Records
 `sf.ai.perception_profile` / `sf.ai.perception_state` (`register_perception_kinds`, `load_perception_states`). Choices:
 "already seen" (switches to `lose_m`) = contact within two check periods; visibility placeholder
 `VISIBILITY_UNMODELLED = 1.0` until AI8d; `max_rays_per_tick` bound to Floor 24 (no `sim.cpu_tier` groups yet).
 Measured 0.037 ms/tick for 48 observers × 4 static targets, fake LOS, 60 Hz (cache absorbs most rays). Not covered:
-worldspace/interior filtering, tier 1 (AI9), `ai.stats` ray counts. Game wiring (bevyrrowind) is its own slice.
+worldspace/interior filtering, tier 1 (AI9), `ai.stats` ray counts. Game wiring (scrib) is its own slice.
 
-## AI8b1: sight maths core `sf_ai::sight` (2026-11-25)
+## AI8b1: sight maths core `ol_ai::sight` (2026-11-25)
 
 Built to "Sight gain" and "Cost and budget". `sight.rs` + `tests_sight.rs` (14 tests; crate 108 pass, clippy clean,
 census unchanged). Types: `SightBudget` (tunables `skip_gain` 0.01, `sight_period_s` 0.1, `tier1_period_s` 1.0,
@@ -291,19 +291,19 @@ Moved from `ai.md` "Perception profile".
   on top. AI8c passes `HeardNoise.loudness_m` = reach × `eff.hearing_mul` × `weather_mask`, so `noise_gain` and the
   sleeper rule (`asleep_wake_m`) read it unchanged. AI8f reads `eff.search`.
 
-## AI8g: perception profile core `sf_ai::profile` (2026-11-25)
+## AI8g: perception profile core `ol_ai::profile` (2026-11-25)
 
 Built to "Perception profile (per individual)" (AI0g). `profile.rs` + `tests_profile.rs` (13 tests; crate 94 pass,
 clippy clean, census unchanged). Types: `PerceptionField` (9, `ALL`, `name`, `range`), `PerceptionProfile` (ratios,
 default 1.0, missing serde fields read 1.0, unknown fields rejected, `validate` → `PerceptionRangeError` naming every
 bad field), `PerceptionState` (optional fields + `duration_s`, `until(clock)`), `StateEntry`, `PushOutcome`
 (`Added`/`Refreshed`/`Replaced`/`Full`), `PerceptionStates` (inline 4, `push`/`clear`/`expire`/`next_expiry`),
-`SightConfig` / `SearchConfig` (10 base tunables, bound from `ai.perception.*` in sf_ai_bevy later; `skip_gain` left
+`SightConfig` / `SearchConfig` (10 base tunables, bound from `ai.perception.*` in ol_ai_bevy later; `skip_gain` left
 for AI8b), `SightParams`, `SearchParams`, `EffectivePerception` (`Copy`, `needs_rebuild`) and `resolve`. Choices where
 the spec was silent: a full array of conditions refuses the push (`Full`: conditions are never evicted; timed entries
 go earliest `until` first, lowest slot on ties); a condition counts as the latest expiry on refresh; unknown state ids
 count as 1; entries already due are ignored by `resolve` before `expire` runs; a NaN product falls back to 1.0;
-`duration_s` must be finite and ≥ 0. Not done: `sf_records` kind registration (AI8b2 / adapter). Groggy kept as built.
+`duration_s` must be finite and ≥ 0. Not done: `ol_records` kind registration (AI8b2 / adapter). Groggy kept as built.
 
 ## AI8e: shared knowledge `Notify` (2026-11-25)
 
@@ -321,12 +321,12 @@ still wake; one pending notify per target, at most `max_entries` targets (best c
 hops; a tie keeps the queued one), delivered in (due, target) order; the shout's own sound is a separate
 `Stimulus::Noise` the caller sends.
 
-## AI8a: awareness core `sf_ai::perception` (2026-11-25)
+## AI8a: awareness core `ol_ai::perception` (2026-11-25)
 
 Built to "Perception and stimuli" (AI0b). `perception.rs` + `tests_perception.rs` (12 tests; crate 72 pass, clippy
 clean, census unchanged). Types: `PerceptTarget`, `AwarenessBand`, `LastSeen`, `Awareness`, `Distraction`,
 `PerceptClock`, `HeardNoise`, `Stimulus` (Sight, Noise, Touch, Damage), `StimulusOutcome`, `AwarenessConfig` (spec
-defaults, bound from `ai.awareness.*` in sf_ai_bevy later), `AwarenessMeter`, `PlayerDetection` + `player_detection()`.
+defaults, bound from `ai.awareness.*` in ol_ai_bevy later), `AwarenessMeter`, `PlayerDetection` + `player_detection()`.
 Serde only on `PlayerDetection` and `AwarenessBand` (awareness is not saved). Choices where the spec was silent:
 `PerceptTarget::Actor` holds `ActorKey`; sight arrives with its gain from AI8b; "seen" = last sight/touch/damage and the
 Alerted hold counts from it; decay integrates across band changes, Unaware decays at the Curious rate and a 0-level
@@ -340,7 +340,7 @@ eviction drops lowest level, then oldest gain, then highest target, after settli
 
 ## AI6: move executors `MoveTo`, `Wait`, `Face` and HTN `PlanRunner` (2026-11-18)
 
-`sf_ai::exec` (Bevy-free; `sf_coords` + `glam` in `[dependencies]`, 0 Bevy crates): built-in operator vocabulary
+`ol_ai::exec` (Bevy-free; `ol_coords` + `glam` in `[dependencies]`, 0 Bevy crates): built-in operator vocabulary
 (`OP_MOVE_TO = "move_to"`, `OP_WAIT = "wait"`, `OP_FACE = "face"`, `register_move_operators -> MoveOperatorIds`),
 `ExecGait`, `FaceTarget { Yaw, Point }`, `OperatorKind` / `MoveAction`, `ExecConfig`, `NavMoveState`, `ExecContext`,
 `NavCommand`, `ExecOutput`, `OperatorExec`, and `PlanRunner` (`OperatorResolver`, `OperatorBindings`).
@@ -359,17 +359,17 @@ eviction drops lowest level, then oldest gain, then highest target, after settli
   per-step primitive task preconditions (`lib.holds(step.task, ws)` -> fresh `decompose` on `Trigger::Replan`), and
   partial plan continuations across `Pause` (`htn::resume` -> `PlanOutcome::Continued`, falling back to `decompose` on
   failure), recording `OperatorState` and `PathState` into `TraceEntry`.
-- **Bevy shell (`sf_ai_bevy::exec`)**: `AiExecutor` component, `AiExecPlugin`, `AiSystems::Execute` in `FixedUpdate`
+- **Bevy shell (`ol_ai_bevy::exec`)**: `AiExecutor` component, `AiExecPlugin`, `AiSystems::Execute` in `FixedUpdate`
   inside `ControllerSystems::Drive` ordered `.before(NavSystems::Corridor)` (replies are already published: `NavSystems::Publish` runs earlier, in `FixedFirst`; the `.after(Publish)` in code is a no-op) (plus
   `apply_idle_intent` `.after(NavSystems::Corridor)` so `Wait`/`Face` `desired_facing` is preserved when
   `NavCorridor::goal` is `None`); live tunables `ai.exec.{stuck_timeout_s 3.0, progress_min_m 0.25,
   face_tolerance_rad 0.05}` (Guess, Dev, Net::Gameplay, Live). `NavQueryPlugin` and `NavCorridorPlugin` added in
-  `mw_walkers_bevy::nav::add`. Tests: `sf_ai` `tests_exec.rs` (4), `sf_ai_bevy` `exec_tests.rs` (2 headless Recast room
+  `mw_walkers_bevy::nav::add`. Tests: `ol_ai` `tests_exec.rs` (4), `ol_ai_bevy` `exec_tests.rs` (2 headless Recast room
   integration tests).
 
 ## AI7: drives, utility arbitration (2026-11-17)
 
-`sf_ai::drive` (Bevy-free, no new deps). Records `sf.ai.consideration` (`ConsiderationDef { input, range: (at0,
+`ol_ai::drive` (Bevy-free, no new deps). Records `sf.ai.consideration` (`ConsiderationDef { input, range: (at0,
 at1), curve }`) and `sf.ai.drive` (`DriveDef { considerations, weight, momentum, commit_ticks, floor?, directive }`),
 registered by `register_drive_kinds`; every tunable is a required record field (units and ranges in the type docs),
 none has a code default. `Inputs` is the adapter's input vocabulary (`InputId`, case-folded, registration order);
@@ -387,7 +387,7 @@ decision past the same tick). `serving_for(drives, chosen, current)`: a reaction
 the directive drive or no drive serves the stack (`Top` after a suspension, a named `Directive(id)` kept).
 Trace (AI1, minimally extended): `ConsiderationScore.input` (raw input next to the curve value), `TraceEntry.
 drive_reason: Option<DriveReason>` (`best | tie | momentum | commit | floor | idle`, the first rule the winner
-needed; skipped in JSON when `None`, so older dumps and `sf_ai_bevy`'s BRP golden keep their shape);
+needed; skipped in JSON when `None`, so older dumps and `ol_ai_bevy`'s BRP golden keep their shape);
 `format_trace` prints `drive d0 (momentum)`. Tests: `tests_drive.rs` (14) + the AI1 goldens updated.
 
 Design, and why (Dave Mark's IAUS, GDC 2013/2015; Game AI Pro 3 ch. 13, Lewis; Guild Wars 2):
@@ -405,14 +405,14 @@ Design, and why (Dave Mark's IAUS, GDC 2013/2015; Game AI Pro 3 ch. 13, Lewis; G
 
 ## AI5: the `sf/ai` save section (2026-11-09)
 
-`sf_ai::save`: `AI_SECTION` = `sf/ai`, `AI_VERSION` 1, `AiSave { actors: BTreeMap<ActorKey, ActorSave> }`,
+`ol_ai::save`: `AI_SECTION` = `sf/ai`, `AI_VERSION` 1, `AiSave { actors: BTreeMap<ActorKey, ActorSave> }`,
 `ActorSave { directives: SavedStack }`, `legacy` (empty: v1 is the first). `SavedStack` (in `directive.rs`) is the
 stack minus its actor (the map keys it): entries with served minutes, `next_id`, clock, serving mode;
 `DirectiveStack::{to_saved, from_saved, next_id}`. `DirectiveStack` keeps `Serialize` (dumps) but lost
 `Deserialize`: the only way in is `from_saved`, which checks the invariants (`StackError`: an entry id the
-sequence never issued, a duplicate id, serving an unissued id). `sf_save_bevy::sections::ai(get, set)`: order 350
+sequence never issued, a duplicate id, serving an unissued id). `ol_save_bevy::sections::ai(get, set)`: order 350
 (after overlay, clock, RPG; before the adapter), `check` refuses a broken stack naming the actor before anything
-applies; shape golden `tests/shapes/sf.ai.v1.json`. `sf_ai_bevy`: `AiDirectives` is now a **resource** keyed by
+applies; shape golden `tests/shapes/sf.ai.v1.json`. `ol_ai_bevy`: `AiDirectives` is now a **resource** keyed by
 `ActorKey` (was a component on the `AiActor` entity), `ai_save` / `ai_load` are the section's accessors (`None`
 when empty, so a world without AI writes no section; load replaces the whole store). Wired into the game by
 MA22a (2026-11-27): `mw_saves_bevy::register` adds `sections::ai(ai_save, ai_load)`, so script and record
@@ -420,10 +420,10 @@ directive stacks ride every save; a save without the section clears the store (`
 MA22b (2026-11-27): `sf/ai` **v2**: `ActorSave { directives: Option<SavedStack>, logical: Option<SavedLogical> }`,
 `SavedLogical { state: LogicalState, due }` (the store's due instant as is: a woken state stays due at once, so a load
 steps the same actors in the same order); `ai_save` merges `AiDirectives` + `AiLogical::to_saved`, `ai_load` replaces
-both (`AiLogical::restore`); v1 frozen in `sf_ai::save::legacy::v1`, typed step = no states; goldens `sf.ai.v2.json` +
-frozen `sf.ai.v1.json`. Tests: `sf_ai` `tests_save.rs` (3), `sf_save_bevy` `tests_ai.rs` (3) + the shape
-golden, `sf_ai_bevy` accessor test; the four released save goldens now load with `sf/ai` wired. MA22b: `sf_ai` +2 (v2 round
-trip with states, v1 migrate), `sf_save_bevy` +1 (v1 section through the step), `sf_ai_bevy` +1 (store save/load then
+both (`AiLogical::restore`); v1 frozen in `ol_ai::save::legacy::v1`, typed step = no states; goldens `sf.ai.v2.json` +
+frozen `sf.ai.v1.json`. Tests: `ol_ai` `tests_save.rs` (3), `ol_save_bevy` `tests_ai.rs` (3) + the shape
+golden, `ol_ai_bevy` accessor test; the four released save goldens now load with `sf/ai` wired. MA22b: `ol_ai` +2 (v2 round
+trip with states, v1 migrate), `ol_save_bevy` +1 (v1 section through the step), `ol_ai_bevy` +1 (store save/load then
 3000 ticks: same ends, same instants, same order).
 
 Design, and why (research: `OpenMW` `esm3/aisequence.cpp` and `mwmechanics/aisequence.cpp` read for behaviour;
@@ -457,7 +457,7 @@ transient, games save a high-level AI state and re-run the tree):
 
 ## AI4: directives (2026-11-09)
 
-`sf_ai::directive` (Bevy-free; new deps `sf_rpg` for `GameTime`, `sf_world` for `Location`/`PlacementId`).
+`ol_ai::directive` (Bevy-free; new deps `ol_rpg` for `GameTime`, `ol_world` for `Location`/`PlacementId`).
 `DirectiveStack` per actor, top first, serde (what AI5 saves: entries, id sequence, clock, serving mode):
 `push(spec, now, policy, events) -> DirectiveId`, `finish`, `cancel`, `cancel_where` (a quest stopping: by
 `origin`), `serve(Serving)`, `advance(now)`; `status(id)` answers `done(id)` (`serving`/`waiting`/`ended`/`unknown`).
@@ -467,7 +467,7 @@ policy refuses ends `Cancelled` at once). `StackPolicy { push, on_end }` edits o
 (record < schedule < memory < script < quest), then priority, newest first among equals (OpenMW's tie rule too);
 `repeat` re-pushes a fresh instance on completion or `For` expiry, never on cancel or `Until`. `DirectiveKind`:
 `StayNear`, `GoTo`, `Follow`, `Escort`, `Use`, `Fight`, `Custom(RecordId)`. `format_directives`; in
-`sf_ai_bevy` the `AiDirectives(DirectiveStack)` component and `ai.directives [id]` (top first, `[serving]`).
+`ol_ai_bevy` the `AiDirectives(DirectiveStack)` component and `ai.directives [id]` (top first, `[serving]`).
 
 Deviations from the illustrative data model, and why (research: OpenMW `aisequence.cpp`/`aiwander.cpp` read for
 behaviour; Creation Kit "Package Stack"):
@@ -491,24 +491,24 @@ behaviour; Creation Kit "Package Stack"):
 - Not built: the systems that push/advance/finish stacks (AI6/AI7), the Bevy message for `DirectiveDone`,
   filling `TraceEntry::directive` (from `serving()`), `decide`.
 
-## AI3: debug overlay, `sf_ai_bevy` (2026-11-09)
+## AI3: debug overlay, `ol_ai_bevy` (2026-11-09)
 
-New thin Bevy crate `sf_ai_bevy` (bevy_app/bevy_ecs + `sf_console_bevy`; feature `debug` adds gizmos, camera,
+New thin Bevy crate `ol_ai_bevy` (bevy_app/bevy_ecs + `ol_console_bevy`; feature `debug` adds gizmos, camera,
 colour, transform and the console overlay). `AiPlugin { timings }` inserts `AiTraces` (the `TraceStore`, tier-2
 admission), `AiLibrary` (library + last `LoadReport`), `AiSelected`; `AiActor(ActorKey)` marks an entity the AI
-runs. `load_library(world, db, keys, operators)` logs one `error` line per bad record (target `sf_ai`,
+runs. `load_library(world, db, keys, operators)` logs one `error` line per bad record (target `ol_ai`,
 `HTN library: sf.ai.method `x`: unknown task `y``, then a count line) and keeps an empty library. Console:
 `ai.select [hex|off]` (no id: the console's click selection, `debug`), `ai.trace [n] [hex]` (names through the
 library, indices for unknown ids), `ai.tiers` (labelled provisional: last traced step per actor until AI9),
 `ai.stats`; `ai.gizmos` (`debug`): ring at the selected actor's feet coloured by the last plan outcome and
 `overlay_lines` above its head as Bevy 0.20 stroke-font `Gizmos::text`, facing the active camera. Tier colours,
 paths, cones and claims are not drawn (no data until AI6/AI8/AI9/AI14). Enum names print through serde, so
-variants `sf_ai` adds later need no change here. Owner check: example `ai_overlay` (AI-1, synthetic trace).
+variants `ol_ai` adds later need no change here. Owner check: example `ai_overlay` (AI-1, synthetic trace).
 
 Deviations, and why:
 - **BRP without `bevy_remote`:** one `RemotePlugin` per app (the game's `mw_devtools_bevy` owns it) and hakari keeps
   `bevy_remote` out of every other build, so the crate exports `brp_trace(world, params)` /
-  `brp_trace_system` for `with_method_main(BRP_TRACE_METHOD = "sf_ai/trace", ..)`.
+  `brp_trace_system` for `with_method_main(BRP_TRACE_METHOD = "ol_ai/trace", ..)`.
 - **Actor keys as 32-hex strings in BRP**, not `TraceStore::to_json`'s numbers: a 128-bit placement id doesn't fit
   a `serde_json::Value` number or a JavaScript client. The console prints and parses the same hex as `PlacementId`.
 - **Not wired into the game yet:** no NPC entity carries `AiActor` and the game app doesn't add `AiPlugin` (needs
@@ -516,7 +516,7 @@ Deviations, and why:
 
 ## AI2: HTN core (2026-11-09)
 
-`sf_ai::{state, htn}`. `StateKeys` (code-declared, case-folded; same name + kind shares a key, a kind clash
+`ol_ai::{state, htn}`. `StateKeys` (code-declared, case-folded; same name + kind shares a key, a kind clash
 is an error) types every key as `BitKey`/`IntKey`/`RefKey`; `WorldState` is three flat std arrays (no
 `SmallVec`/bitset crate: the planner clones the state once per search and undoes effects through a journal).
 Records `sf.ai.task` (`Compound` | `Primitive { operator, pre, effects }`) and `sf.ai.method`
@@ -548,7 +548,7 @@ Deviations from the spec's illustrative data model, and why:
 
 ## AI1: decision trace (2026-11-08)
 
-`sf_ai::{ids, trace}` (details in the module docs). Entries add a trigger, the served directive,
+`ol_ai::{ids, trace}` (details in the module docs). Entries add a trigger, the served directive,
 raw vs. final drive score and `SubtaskFailed` (backtrack) rejections. `TraceStore::record(actor, tick, tier) ->
 Option<&mut TraceEntry>` is the off switch, so `decide` takes `Option<&mut TraceEntry>`; the ring recycles entries.
 Cap: watched (newest first), then admission order; later actors never evict earlier ones. `budget_us` is `None` with
@@ -561,22 +561,22 @@ Moved from `ai.md` "Build plan"; the roadmap `docs/roadmaps/ai.md` holds the liv
 | Slice | Deliverable | Test |
 |---|---|---|
 | **AI0** docs | this spec, nav.md, ai-adapter.md; doc changes after the owner's go | doccheck |
-| **AI1** trace | `sf_ai::trace` ring buffer, JSON dump, `ai.trace` (debugger first) | synthetic trace dump exact |
+| **AI1** trace | `ol_ai::trace` ring buffer, JSON dump, `ai.trace` (debugger first) | synthetic trace dump exact |
 | **AI2** HTN core | records, typed state, decomposition, partial plans, rejections traced | exact decompositions |
-| **AI3** overlay | `sf_ai_bevy` gizmos, `ai.select`/`ai.tiers`, BRP | headless smoke; log line |
+| **AI3** overlay | `ol_ai_bevy` gizmos, `ai.select`/`ai.tiers`, BRP | headless smoke; log line |
 | **AI4** directives | stack, `StackPolicy`, completion events | exact orders, policy double |
 | **AI5** saves | `sf/ai` section | round trip; old saves load |
-| **AI6** move executors (**built 2026-11-18**) | `MoveTo`, `Wait`, `Face` over `sf_nav` (then MA3 drops `PathWalkScaffold`) | headless goals reached, no stuck |
+| **AI6** move executors (**built 2026-11-18**) | `MoveTo`, `Wait`, `Face` over `ol_nav` (then MA3 drops `PathWalkScaffold`) | headless goals reached, no stuck |
 | **AI7** drives (**built 2026-11-17**) | arbiter, considerations, curves, momentum | exact scores and switch ticks |
 | **AI8** perception | sight, hearing, stimuli, per-player awareness, batched LOS | exact on synthetic scenes |
 | **AI9** allocator | tiers 2/1, fixed `sim.cpu_tier` caps, pins; per-actor tier-2 cost in `ai.stats` | exact assignment + hysteresis; cost line logged |
 | **AI10** tier 0 | logical state, promotion resolve, `fast_forward` | tier invariance; no in-view promotion |
 | **AI11** schedules | records, `ScheduleRules`, quest-safety validator | exact pushes at window edges |
-| **AI12** doors | `Traverse` (open, cross, close behind), fade-only "unseen" rule (supersedes seamless SI14; seamless branch on the `sf_portal` core, SI2) | follower through both door modes (seamless on the core double) |
+| **AI12** doors | `Traverse` (open, cross, close behind), fade-only "unseen" rule (supersedes seamless SI14; seamless branch on the `ol_portal` core, SI2) | follower through both door modes (seamless on the core double) |
 | **AI13** memory | fact store, relations, decay, `MemoryRules`, bounded vendetta encounters, `sf/aimemory` | exact decay, eviction, round trip; vendetta pauses when its target is offline |
-| **AI14** smart objects | `UseSlot` + fragments (after the `sf_interaction` spec) | claim conflicts deterministic |
+| **AI14** smart objects | `UseSlot` + fragments (after the `ol_interaction` spec) | claim conflicts deterministic |
 | **AI15** combat | C6 operators, attack tokens, reactions | scripted duel, tokens respected |
-| **AI16** net | replicated AI state via `sf_net` (after N2) | loopback sees activity, barks |
+| **AI16** net | replicated AI state via `ol_net` (after N2) | loopback sees activity, barks |
 | **AI17** Luau | `@sf/ai` (when Lua is unparked) | push/done round trip |
 | **AI18** advisor seam | `Advisor`, protocol schema, null advisor, deadline | late answer ignored; saved |
 | AI19-AI25, AIM2 | world reactions: concerns, notice drive, discovery by tier, investigate/report, suspicion, tidy, consequences ([world-reactions.md](world-reactions.md)) | there |

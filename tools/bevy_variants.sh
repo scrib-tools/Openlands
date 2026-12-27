@@ -2,7 +2,7 @@
 # bevy_variants.sh: how many Bevy builds do these cargo selections need? (build-perf.md "Feature unification")
 #
 #   bash tools/bevy_variants.sh                       # the default selections below
-#   bash tools/bevy_variants.sh "-p sf_ui_bevy" "-p bevyrrowind" ...
+#   bash tools/bevy_variants.sh "-p ol_ui_bevy" "-p scrib" ...
 #
 # Cargo resolves features per command, so two selections that turn on different features of a crate in Bevy's
 # dependency closure compile that crate (and all of Bevy above it) twice. For each selection this takes
@@ -14,8 +14,8 @@
 set -u
 cd "$(dirname "$0")/.."
 if [ $# -eq 0 ]; then
-    set -- "-p sf_ui_bevy" "-p mw_exterior_bevy" "-p bevyrrowind" "--workspace" \
-           "-p bevyrrowind --features dev"
+    set -- "-p ol_ui_bevy" "-p mw_exterior_bevy" "-p scrib" "--workspace" \
+           "-p scrib --features dev"
 fi
 out="$(mktemp -d)"
 trap 'rm -rf "$out"' EXIT

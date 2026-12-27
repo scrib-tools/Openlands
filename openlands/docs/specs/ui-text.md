@@ -1,8 +1,8 @@
 # Rich text and pagination (books, scrolls, notes)
 
-Status: built (ROADMAP 2.3): core 2026-10-22 (slice 1, `sf_ui`), measurer, readers and notifications
-2026-10-23 (slice 2, `sf_ui_bevy`). Next: the first content pack's markup parser and MessageBox mapping
-(bevyrrowind `specs/ui-adapter.md` "Books and scrolls", "MWScript UI calls").
+Status: built (ROADMAP 2.3): core 2026-10-22 (slice 1, `ol_ui`), measurer, readers and notifications
+2026-10-23 (slice 2, `ol_ui_bevy`). Next: the first content pack's markup parser and MessageBox mapping
+(scrib `specs/ui-adapter.md` "Books and scrolls", "MWScript UI calls").
 Split from [ui.md](ui.md) (over the spec size budget); ui.md's stack, themes and presets apply.
 
 ## Goal
@@ -36,7 +36,7 @@ Non-goals: an HTML engine, editing, floats, tables, columns, hyphenation.
   (`<p align>`, `<font face size color>`, `<b> <i> <u>`, `<img>`, a page-break token; ck.uesp.net/wiki/Book,
   from memory, not re-read) both map onto the model below with an adapter only (litmus test, rule 1).
 
-## Model (`sf_ui::rich_text`)
+## Model (`ol_ui::rich_text`)
 
 - `RichDoc { blocks, background: Option<ImageRef> }`; `Block::{Paragraph, Image { image, align },
   PageBreak }`.
@@ -53,7 +53,7 @@ Non-goals: an HTML engine, editing, floats, tables, columns, hyphenation.
   fragment to draw (runs clipped, images kept when their placeholder starts inside).
   `RichDoc::plain_text()` is the text for screen readers (one line per paragraph, images dropped).
 
-## Paginator (`sf_ui::paginate`)
+## Paginator (`ol_ui::paginate`)
 
 - `trait TextMeasure { fn lines(&mut self, &Paragraph, width) -> Vec<LineMetrics { range, height }>;
   fn image_size(&mut self, &ImageRef) -> Size }`. Lines are contiguous and cover the flattened text; an
@@ -76,7 +76,7 @@ Non-goals: an HTML engine, editing, floats, tables, columns, hyphenation.
 - **Reading position** = `DocPos { block, offset }` (ordered). Keep the first page's `start` of the open
   view as the bookmark; after re-pagination `page_of(bookmark)` opens the page that draws it.
 
-## Bevy side (`sf_ui_bevy`, `UiTextPlugin`)
+## Bevy side (`ol_ui_bevy`, `UiTextPlugin`)
 
 - **Measurer** (`text_measure.rs`, `ParleyMeasure` from the `RichTextMeasure` system param): lays a
   paragraph out with `bevy_text::TextPipeline::update_buffer`, the call `bevy_ui` makes for every `Text`
@@ -90,9 +90,9 @@ Non-goals: an HTML engine, editing, floats, tables, columns, hyphenation.
   theme or font change. Bevy 0.20 has no cosmic-text: parley is the engine.
 - **Theme** (`RichTextTheme` resource): body face, theme font keys → `FontSource`, body size, line
   height, colour, block gap, image scale. Fonts and sizes live here, not in CSS on the text nodes: the
-  measurer must see what is drawn. CSS (`sf_ui_css`) styles the chrome: every part has a `Name`
+  measurer must see what is drawn. CSS (`ol_ui_css`) styles the chrome: every part has a `Name`
   (`#sf-reader-page`, `#sf-reader-page-body`, `#sf-reader-prev`, `#sf-message-box-button`, `#sf-toast`,
-  …) and a `UiPart` (mapping it to a class is a one-line `sf_ui_css` follow-up).
+  …) and a `UiPart` (mapping it to a class is a one-line `ol_ui_css` follow-up).
 - **Readers** (`RichReader { doc, layout: Book | Scroll, view, takeable, bookmark }` on a node): chrome
   = pages row (doc background) → page → page body; prev/next/(take)/close buttons. It paginates **at
   the laid-out page body's content size**, like a browser fragmentainer, so a theme sizes pages and
@@ -117,7 +117,7 @@ snackbars short/long/indefinite (developer.android.com, material-components-andr
 "Timing Adjustable" asks for user-extendable timing; subtitle rules of thumb give ~15-20 characters a
 second. Morrowind's script `MessageBox` is modal with buttons or timed without (ui-adapter.md). Reuse
 (rule 8): Bevy has neither; `bevy_toast` (Bevy 0.6), `bevy-notify` (egui, 2022), `bevy_ui_mod_alerts`
-(pre-0.15 bundles) are stale or egui. So our own, Bevy-free logic in `sf_ui::notify`, drawn by `sf_ui_bevy`.
+(pre-0.15 bundles) are stale or egui. So our own, Bevy-free logic in `ol_ui::notify`, drawn by `ol_ui_bevy`.
 
 - **Message boxes** (`MessageBoxQueue`, resource `MessageBoxes`): FIFO, one shown; buttons are
   localized labels (none → one OK label from `MessageBoxConfig`); `choose(index)` → `MessageBoxChoice
@@ -151,16 +151,16 @@ elsewhere.
 
 ## Verification
 
-`cargo test -p sf_ui` (`tests_text.rs`, fake monospace metrics with greedy word wrap, sizes, inline
+`cargo test -p ol_ui` (`tests_text.rs`, fake monospace metrics with greedy word wrap, sizes, inline
 images and a text scale): runs and slices, hex colours, scroll (one page, breaks ignored, gaps), page
 fill, orphans/widows cases, forced breaks without blank pages, block-image fit and move, inline-image
 and `em` line heights, a too-tall line alone, spreads and single views, bookmark across 100 % → 150 %,
 and 40 random books × 4 formats checking that fragments rebuild every paragraph exactly, pages start in
 reading order, and only a lone item overflows a page.
 
-Slice 2: `cargo test -p sf_ui` (`tests_notify.rs`: box order, fallback button, cancel, withdraw;
+Slice 2: `cargo test -p ol_ui` (`tests_notify.rs`: box order, fallback button, cancel, withdraw;
 toast durations, fades, the cap with early retirement, bounded queue, repeat merging, reduce motion) and
-`cargo test -p sf_ui_bevy` (`tests_text.rs`, headless `bevy_ui` with a dummy camera target and
+`cargo test -p ol_ui_bevy` (`tests_text.rs`, headless `bevy_ui` with a dummy camera target and
 bevy_text's built-in font): 12 synthetic books (prose in 0.8-1.7 em and bold, all alignments, hard
 breaks, blank paragraphs, 60-letter words, inline-image rows, block images, forced breaks) at UI × text
 scale 100-200 %, checked view by view against `bevy_ui`'s own layout: line count and heights equal
@@ -176,8 +176,8 @@ As above. 13 tests; clippy pedantic clean; no new dependencies.
 
 ## As built (slice 2, 2026-10-23)
 
-As above. `sf_ui` 7 tests, `sf_ui_bevy` 8 tests; clippy pedantic clean. New direct dependencies of
-`sf_ui_bevy`, already in the tree through `bevy_ui` (same versions, no compile cost): `bevy_text`,
+As above. `ol_ui` 7 tests, `ol_ui_bevy` 8 tests; clippy pedantic clean. New direct dependencies of
+`ol_ui_bevy`, already in the tree through `bevy_ui` (same versions, no compile cost): `bevy_text`,
 `parley` (to read line items), `bevy_asset`, `bevy_image`, `bevy_color`. Before landing, the matching
 check also passed 200 monospace and 100 proportional books. Known limits: complex scripts shape the
 first glyph of a fragment without left context; the right page's chrome is hidden, not removed, in

@@ -11,19 +11,19 @@
 use bevy_ecs::prelude::*;
 use mw_ai::placed::PlacedActors;
 use mw_game_core::player::{PlayerBody, PlayerCharacter};
-use sf_action_bevy::ActionBody;
-use sf_ai::alloc::Pin;
-use sf_ai_bevy::{AiAwareness, AiPerceptClock, AiPerceptionSettings, AiPin};
-use sf_controller::CharacterFrame;
-use sf_controller_bevy::{Dormant, Mover};
-use sf_ids::ActorKey;
-use sf_stats_bevy::{StatTableRes, Stats};
-use sf_world::Location;
+use ol_action_bevy::ActionBody;
+use ol_ai::alloc::Pin;
+use ol_ai_bevy::{AiAwareness, AiPerceptClock, AiPerceptionSettings, AiPin};
+use ol_controller::CharacterFrame;
+use ol_controller_bevy::{Dormant, Mover};
+use ol_ids::ActorKey;
+use ol_stats_bevy::{StatTableRes, Stats};
+use ol_world::Location;
 
 use crate::head_track::{HeadCandidate, HeadTrackSettings, Tracker, fallen, host_hidden_magnitudes, seen_player, sight_window, tracks};
-use sf_people_bevy::directive_drive::Spot;
+use ol_people_bevy::directive_drive::Spot;
 use crate::light_inputs::LightRecords;
-use sf_combat_bevy::Combatant;
+use ol_combat_bevy::Combatant;
 use crate::walkers::{ActorSpace, Walker};
 
 /// Where the content places who keeps a post.

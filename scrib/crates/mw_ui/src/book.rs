@@ -90,8 +90,8 @@
 use std::collections::BTreeMap;
 use std::mem;
 
-use sf_ui::{Align, Block, ImageRef, Inline, Paragraph, Rgba8, RichDoc, RunStyle};
-use sf_vfs::VfsPath;
+use ol_ui::{Align, Block, ImageRef, Inline, Paragraph, Rgba8, RichDoc, RunStyle};
+use ol_vfs::VfsPath;
 
 /// Theme font family key for `<FONT FACE="Daedric">`.
 pub const FAMILY_DAEDRIC: &str = "daedric";

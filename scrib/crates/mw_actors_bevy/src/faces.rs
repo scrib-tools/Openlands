@@ -24,8 +24,8 @@ use bevy_input::prelude::*;
 use bevy_log::prelude::*;
 use bevy_time::prelude::*;
 use mw_anim::Animation;
-use sf_character_bevy::{Character, CharacterMorphs, Characters, MorphCurvePlayer, MorphTrack, MorphTracks};
-use sf_vfs::{Vfs, VfsPath};
+use ol_character_bevy::{Character, CharacterMorphs, Characters, MorphCurvePlayer, MorphTrack, MorphTracks};
+use ol_vfs::{Vfs, VfsPath};
 
 /// A head's morph curves and its face segments.
 #[derive(Debug)]

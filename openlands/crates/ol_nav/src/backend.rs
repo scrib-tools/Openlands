@@ -1,11 +1,11 @@
 //! The backend seam (nav.md "Interfaces"): what a navmesh implementation provides. The core, the
-//! bake step and the query service use only this trait, so `sf_nav_recast` (navmesh-rs, NV2) and
+//! bake step and the query service use only this trait, so `ol_nav_recast` (navmesh-rs, NV2) and
 //! the [`GridBackend`](crate::GridBackend) test double are interchangeable.
 
 use glam::{Vec2, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_coords::WorldPos;
-use sf_world::{Location, WorldspaceId};
+use ol_coords::WorldPos;
+use ol_world::{Location, WorldspaceId};
 use thiserror::Error;
 
 use crate::{
@@ -527,7 +527,7 @@ pub trait NavBackend: Send + Sync {
         Vec::new()
     }
 
-    /// A resident tile's polygons for debug draw (`sf_nav_bevy`, nav.md "Debug draw"); `None`
+    /// A resident tile's polygons for debug draw (`ol_nav_bevy`, nav.md "Debug draw"); `None`
     /// when the tile isn't resident or the backend has no polygon geometry to show.
     fn tile_geometry(&self, key: &TileKey) -> Option<TileGeometry> {
         let _ = key;

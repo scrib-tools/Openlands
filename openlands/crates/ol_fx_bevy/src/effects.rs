@@ -12,8 +12,8 @@ use bevy_hanabi::{BoxedModifier, Modifier, RenderContext, RenderModifier, Shader
 use bevy_image::Image;
 use bevy_math::{Mat4, Quat, Vec2, Vec3, Vec4};
 use bevy_reflect::Reflect;
-use sf_render_order_bevy::{EyeMedium, NO_FOG};
-use sf_fx::{Blend, CoronetSettings, EmitterDef, Facing, Light, MAX_CAPACITY, MAX_COLOR_KEYS, MAX_KEYS, On, Shape, Spawn};
+use ol_render_order_bevy::{EyeMedium, NO_FOG};
+use ol_fx::{Blend, CoronetSettings, EmitterDef, Facing, Light, MAX_CAPACITY, MAX_COLOR_KEYS, MAX_KEYS, On, Shape, Spawn};
 
 /// The amounts of particles an instance can hold, smallest first.
 const CLASSES: [u32; 3] = [64, 512, MAX_CAPACITY]; // tunables: const (capacity: an instance's slab of GPU memory)
@@ -33,20 +33,20 @@ pub(crate) struct Variant {
     pub blend: Blend,
     pub facing: Facing,
     pub textured: bool,
-    /// Fades before what is solid: it reads the scene's depth ([`sf_render_order_bevy::SceneDepth`]).
+    /// Fades before what is solid: it reads the scene's depth ([`ol_render_order_bevy::SceneDepth`]).
     pub soft: bool,
     /// Says `erode`, `core` or `cover`: one shader draws all three, so files that mix them need no more of them. Always premultiplied,
     /// `blend` is then only the `cover` it stands for.
     pub rich: bool,
-    /// Its picture is a sheet of frames ([`sf_fx::Flipbook`]), always `rich`; `Some(true)`: with a page of light from the sides.
+    /// Its picture is a sheet of frames ([`ol_fx::Flipbook`]), always `rich`; `Some(true)`: with a page of light from the sides.
     pub book: Option<bool>,
-    /// One flame looked through step by step ([`sf_fx::Volume`]), always `rich` and `soft`: its noise is in the card's place.
+    /// One flame looked through step by step ([`ol_fx::Volume`]), always `rich` and `soft`: its noise is in the card's place.
     pub volume: bool,
-    /// One drop's splash, standing where it was born ([`sf_fx::Coronet`]), always `rich`.
+    /// One drop's splash, standing where it was born ([`ol_fx::Coronet`]), always `rich`.
     pub coronet: bool,
     /// Its particles are spread so wide that each takes the light of the lamps near it for itself ([`Lamps`]).
     pub lamps: bool,
-    /// Born where falling things land: it reads their map ([`sf_render_order_bevy::Landing`]).
+    /// Born where falling things land: it reads their map ([`ol_render_order_bevy::Landing`]).
     pub lands: bool,
     /// Turns any way, swings or lies down: it carries how it is turned ([`Loose`]).
     pub loose: bool,
@@ -239,7 +239,7 @@ impl Modifier for Motion {
         let landing = match self.landing {
             Some(slot) if self.init => {
                 let picture = format!("material_texture_{slot}");
-                to.extra_code += &sf_render_order_bevy::landing_depth_text(&picture);
+                to.extra_code += &ol_render_order_bevy::landing_depth_text(&picture);
                 to.extra_code += include_str!("shaders/landing_lib.wgsl");
                 include_str!("shaders/landing_init.wgsl").replace("LANDING_PICTURE", &picture)
             }
@@ -270,7 +270,7 @@ impl Modifier for Motion {
         let left = if self.landing.is_some() { "normal" } else { "fx_turn(turn, way)" };
         let rises = if self.coronet && self.init { include_str!("shaders/coronet_init.wgsl").replace("LEFT", left) } else { String::new() };
         let lamps = if self.lamps && !self.init {
-            to.extra_code += sf_render_order_bevy::lamp_light_text();
+            to.extra_code += ol_render_order_bevy::lamp_light_text();
             let lines = (0..LAMPS).map(|i| format!("        reaches += lamp_on(s.lamp_at_{i}, s.lamp_{i}.rgb, particle.position, to_eye);\n")).collect::<Vec<_>>().concat();
             include_str!("shaders/lamps_update.wgsl").replace("LAMP_LINES", &lines)
         } else {
@@ -344,7 +344,7 @@ impl Modifier for Look {
 impl RenderModifier for Look {
     fn apply_render(&self, _: &mut Module, to: &mut RenderContext) -> Result<(), ExprError> {
         to.set_needs_uv();
-        to.render_extra += &sf_render_order_bevy::particle_fog_text();
+        to.render_extra += &ol_render_order_bevy::particle_fog_text();
         to.render_extra += if self.add { include_str!("shaders/fogged_add.wgsl") } else { include_str!("shaders/fogged_blend.wgsl") };
         let streak = self.facing == Facing::Velocity;
         let facing = match (self.facing, self.rich) {
@@ -435,7 +435,7 @@ pub(crate) struct Numbers {
     /// How far a card is turned at birth from, to, radians; how fast it turns on, radians a second; where its instance is, as a number
     /// from 0 to 1 ([`Self::among`]).
     pub angle: Vec4,
-    /// [`sf_render_order_bevy::TranslucentFog::params`].
+    /// [`ol_render_order_bevy::TranslucentFog::params`].
     pub fog: Vec4,
     /// Of an upright card: how far its tip leans, metres ([`Self::in_wind`]).
     pub lean: Option<Vec3>,
@@ -519,7 +519,7 @@ pub(crate) struct Rich {
 impl Rich {
     #[allow(clippy::cast_precision_loss)] // frames, jets
     fn of(def: &EmitterDef, size: f32) -> Self {
-        let book = |f: sf_fx::Flipbook| Vec4::new(f.columns as f32, f.rows as f32, f.per_s, f.motion);
+        let book = |f: ol_fx::Flipbook| Vec4::new(f.columns as f32, f.rows as f32, f.per_s, f.motion);
         if let Some(v) = def.volume.filter(|_| def.spawn == Spawn::Stays) {
             return Self { erode: Vec4::new(v.steps, v.rise_per_s, v.calm, v.fat), core: Vec3::from_array(def.core.unwrap_or_default()).extend(v.thick) };
         }

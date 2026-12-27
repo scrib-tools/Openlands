@@ -1,11 +1,11 @@
-//! Surf audio: Swash's live-synthesised beach (`sf_audio::surf`, a port of `src/audio/*` at `3ff9796`) played through
+//! Surf audio: Swash's live-synthesised beach (`ol_audio::surf`, a port of `src/audio/*` at `3ff9796`) played through
 //! `bevy_audio` as one streaming voice on the Ambience bus (`shore-sim.md` S9). The main world hands the synth a packed
 //! frame (`shore-sector` energies, listener pose, sea state, wind, waterline distance) and one-shot events each update;
 //! a custom [`Decodable`] source pulls the synth on the audio thread, block by block (128 samples at 48 kHz), exactly as
 //! Swash's `AudioWorkletProcessor` does (`audio/worklet.ts`). Its sink gain follows `AudioMixer`'s Ambience bus each
 //! frame, so the player's volume sliders and mutes apply; the layers' balance is [`SurfAudio::mix`] (`AudioMix`).
 //!
-//! The host fills [`SurfAudio`] (the shore plugin does in `sf_shore_bevy::audio`); with `playback: false` or without
+//! The host fills [`SurfAudio`] (the shore plugin does in `ol_shore_bevy::audio`); with `playback: false` or without
 //! `bevy_audio`'s `AudioPlugin` the plugin still packs frames for the synth and plays nothing.
 
 use std::sync::{Arc, Mutex};
@@ -17,7 +17,7 @@ use bevy_ecs::prelude::*;
 use bevy_log::info;
 use bevy_reflect::TypePath;
 use bevy_time::{Real, Time};
-use sf_audio::surf::{
+use ol_audio::surf::{
     AudioEvent, AudioFrame, AudioMix, BLOCK, EVENT_FLOATS, FRAME_SIZE, SAMPLE_RATE, SurfSynth, SurfTuning, pack_event, pack_frame,
 };
 
@@ -201,7 +201,7 @@ pub struct SurfVoice;
 #[derive(Resource, Clone, Copy)]
 struct SurfPlayback(bool);
 
-/// Adds the surf audio voice: call it beside `SfAudioPlugin` and fill [`SurfAudio`] each frame. `playback: false`
+/// Adds the surf audio voice: call it beside `OlAudioPlugin` and fill [`SurfAudio`] each frame. `playback: false`
 /// plays nothing (tests, headless logs) while still packing frames for the synth.
 pub struct SurfAudioPlugin {
     pub playback: bool,
@@ -223,7 +223,7 @@ impl Plugin for SurfAudioPlugin {
     }
 }
 
-/// The gain the surf voice plays at: the Ambience bus of `sf_audio`'s mixer (its volumes, mutes and ducking).
+/// The gain the surf voice plays at: the Ambience bus of `ol_audio`'s mixer (its volumes, mutes and ducking).
 pub fn surf_bus_gain(mixer: &AudioMixer) -> f32 {
     mixer.0.bus_gain(Bus::Ambience)
 }
@@ -288,7 +288,7 @@ mod tests {
 
     use bevy_app::App;
     use bevy_time::{TimePlugin, TimeUpdateStrategy};
-    use sf_audio::surf::{AudioFrame, SAMPLE_RATE, SurfSector};
+    use ol_audio::surf::{AudioFrame, SAMPLE_RATE, SurfSector};
 
     use super::*;
 
@@ -296,7 +296,7 @@ mod tests {
         let mut app = App::new();
         app.add_plugins(TimePlugin)
             .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(16)))
-            .add_plugins(crate::SfAudioPlugin { bank: sf_audio::SoundBank::default(), playback: false, vfs: None })
+            .add_plugins(crate::OlAudioPlugin { bank: ol_audio::SoundBank::default(), playback: false, vfs: None })
             .add_plugins(SurfAudioPlugin { playback: false });
         app
     }
@@ -332,7 +332,7 @@ mod tests {
         {
             let mut audio = app.world_mut().resource_mut::<SurfAudio>();
             audio.trigger(AudioEvent {
-                kind: sf_audio::surf::SoundKind::RockWater,
+                kind: ol_audio::surf::SoundKind::RockWater,
                 position: [0.0, 0.0, 0.0],
                 energy: 0.8,
                 size: None,
@@ -366,7 +366,7 @@ mod tests {
         assert_eq!(surf_bus_gain(app.world().resource::<AudioMixer>()), 0.0);
     }
 
-    /// `AudioFrame` is the same struct the shore's hearing packs (`sf_audio::surf::AudioFrame`).
+    /// `AudioFrame` is the same struct the shore's hearing packs (`ol_audio::surf::AudioFrame`).
     #[test]
     fn the_default_frame_is_the_open_beach() {
         let f = AudioFrame::default();

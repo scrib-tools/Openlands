@@ -12,16 +12,16 @@ use bevy_time::{TimePlugin, TimeUpdateStrategy};
 use bevy_transform::components::Transform;
 use mw_game_core::player::PlayerBody;
 use mw_player_bevy::combat::PlayerView;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction::data::register_kinds;
-use sf_interaction_bevy::{ActiveUse, HeldProp, InteractionPlugin, ObjectUseSystems};
-use sf_physics_bevy::sf_physics::{BodyDesc, BodyKind, HolderLimits, Layer, ShapeRef};
-use sf_physics_bevy::{CarryInput, Holder, ItemBase, ItemPivot, Physics, PhysicsPlugin, PhysicsStreaming, PhysicsSystems};
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_tunables_bevy::TunablesPlugin;
-use sf_world::{PlacementId, RecordRef, WorldspaceId};
-use sf_world_bevy::big_space::prelude::CellCoord;
-use sf_world_bevy::{ActiveWorldspace, from_grid};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction::data::register_kinds;
+use ol_interaction_bevy::{ActiveUse, HeldProp, InteractionPlugin, ObjectUseSystems};
+use ol_physics_bevy::ol_physics::{BodyDesc, BodyKind, HolderLimits, Layer, ShapeRef};
+use ol_physics_bevy::{CarryInput, Holder, ItemBase, ItemPivot, Physics, PhysicsPlugin, PhysicsStreaming, PhysicsSystems};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_tunables_bevy::TunablesPlugin;
+use ol_world::{PlacementId, RecordRef, WorldspaceId};
+use ol_world_bevy::big_space::prelude::CellCoord;
+use ol_world_bevy::{ActiveWorldspace, from_grid};
 
 use crate::data::PackVocabulary;
 

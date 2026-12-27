@@ -1,4 +1,4 @@
-// What the adjustable human can do (superfargoth docs/specs/human-rig.md): clips on the skeleton they were made for. One more thing to do is a
+// What the adjustable human can do (openlands docs/specs/human-rig.md): clips on the skeleton they were made for. One more thing to do is a
 // name, a clip, a node and a case here; a level's `humans` name it (`does: "walk"`) and the panel of scene `level-human` lists it.
 (
   // The bones that carry people: a source of `animation/sources.ron`, its first file. This one ships with us (Git LFS), so no install is needed.

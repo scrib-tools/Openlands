@@ -1,5 +1,5 @@
-//! Thin Bevy shell for `sf_stats` (`docs/specs/stats.md` "Architecture", "Per-tick pipeline").
-//! The rules live in `sf_stats` (Bevy-free) and the content's models; this crate schedules them.
+//! Thin Bevy shell for `ol_stats` (`docs/specs/stats.md` "Architecture", "Per-tick pipeline").
+//! The rules live in `ol_stats` (Bevy-free) and the content's models; this crate schedules them.
 //!
 //! A character with stats carries a [`Stats`] component: its [`StatOwner`] (net rule 7: saves
 //! and messages name the owner, never the `Entity`), its [`Sheet`] and the [`Inputs`] the
@@ -9,13 +9,13 @@
 //! Per fixed tick ([`StatSystems`] in `FixedUpdate`, chained):
 //! 1. `FixedFirst`: [`StatTick`] advances (the tick events carry).
 //! 2. [`StatSystems::Apply`]: every [`StatCommand`] written since the last tick is applied in
-//!    write order, one `sf_stats::apply_within` call per command (atomic per command, stats.md
+//!    write order, one `ol_stats::apply_within` call per command (atomic per command, stats.md
 //!    "Operations"); an owner's death is judged after all of them. A command for an owner without a sheet is dropped
 //!    with a warning.
 //! 3. [`StatSystems::Combat`]: the content's combat glue (vitals differences back, stats.md
 //!    "Consumers"); empty here. The content orders it after its combat step and orders
 //!    `Apply` before its vitals refresh.
-//! 4. [`StatSystems::Tick`]: `sf_stats::tick` on every sheet (regen, recompute; a clean sheet
+//! 4. [`StatSystems::Tick`]: `ol_stats::tick` on every sheet (regen, recompute; a clean sheet
 //!    with full pools returns at once).
 //! 5. [`StatSystems::Events`]: the tick's events go out as [`StatMessage`]s: the commands'
 //!    events in command order, then the tick's events by owner (stable), so the order never
@@ -36,8 +36,8 @@ use bevy_ecs::prelude::*;
 use bevy_log::warn;
 use bevy_time::Time;
 pub use keep_health::{HealthKeepers, KeepHealth, add_god_command};
-pub use sf_stats;
-use sf_stats::{ApplyCtx, Cause, CauseKind, Inputs, Life, Rules, Sheet, SheetRead, SourceId, StatEvent, StatOp, StatOwner, StatTable, TickCtx};
+pub use ol_stats;
+use ol_stats::{ApplyCtx, Cause, CauseKind, Inputs, Life, Rules, Sheet, SheetRead, SourceId, StatEvent, StatOp, StatOwner, StatTable, TickCtx};
 
 #[cfg(test)]
 mod tests;
@@ -74,11 +74,11 @@ impl Stats {
         self.sheet.view(table)
     }
 
-    /// Applies `ops` now (one atomic `sf_stats::apply`) and appends the events to `out`.
+    /// Applies `ops` now (one atomic `ol_stats::apply`) and appends the events to `out`.
     /// Returns how many ops were rejected.
     pub fn apply(&mut self, table: &StatTable, rules: &Rules, ops: &[StatOp], cause: Cause, out: &mut Vec<StatEvent>) -> usize {
         let ctx = ApplyCtx { owner: self.owner, cause, inputs: &self.inputs };
-        sf_stats::apply(table, rules, &mut self.sheet, ops, &ctx, out)
+        ol_stats::apply(table, rules, &mut self.sheet, ops, &ctx, out)
     }
 }
 
@@ -151,9 +151,9 @@ pub enum StatSystems {
 }
 
 /// The stats layer. The content inserts [`StatTableRes`] and [`StatRules`].
-pub struct SfStatsPlugin;
+pub struct OlStatsPlugin;
 
-impl Plugin for SfStatsPlugin {
+impl Plugin for OlStatsPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<StatTick>()
             .init_resource::<StatIndex>()
@@ -224,7 +224,7 @@ fn apply_commands(
         let s = &mut *s;
         let life = lives.entry(s.owner).or_insert_with(|| Life::of(&table.0, &s.sheet));
         let ctx = ApplyCtx { owner: s.owner, cause, inputs: &s.inputs };
-        let rejected = sf_stats::apply_within(&table.0, &rules.0, &mut s.sheet, &c.ops, &ctx, life, &mut pending.0);
+        let rejected = ol_stats::apply_within(&table.0, &rules.0, &mut s.sheet, &c.ops, &ctx, life, &mut pending.0);
         if rejected > 0 {
             warn!("stats: {rejected} of {} ops for {:?} rejected", c.ops.len(), c.owner);
         }
@@ -258,7 +258,7 @@ fn tick_sheets(
     for mut s in &mut stats {
         let s = &mut *s;
         let ctx = TickCtx { owner: s.owner, tick: tick.0, dt, inputs: &s.inputs };
-        sf_stats::tick(&table.0, &rules.0, &mut s.sheet, &ctx, &mut out);
+        ol_stats::tick(&table.0, &rules.0, &mut s.sheet, &ctx, &mut out);
     }
     // Query order is not an owner order: sort (stable, so one owner's events keep theirs).
     out.sort_by_key(StatEvent::owner);

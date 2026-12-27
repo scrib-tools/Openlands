@@ -1,4 +1,4 @@
-//! Loads generated modules into a real `sf_script` context (sandboxed shared legacy context, as
+//! Loads generated modules into a real `ol_script` context (sandboxed shared legacy context, as
 //! the game will) with the `mw` runtime skeleton and no host: every non-own function answers its
 //! neutral value. Shared by the emitter fixtures and the real-install corpus test.
 
@@ -8,9 +8,9 @@ use std::sync::Arc;
 
 use mw_script::FunctionTable;
 use mw_script::emit::{RUNTIME, runtime_functions};
-use sf_script::mlua::chunk::ChunkMode;
-use sf_script::mlua::{Function, Lua, Table, Value};
-use sf_script::{ContextConfig, FaultPolicy, Limits, ScriptRuntime};
+use ol_script::mlua::chunk::ChunkMode;
+use ol_script::mlua::{Function, Lua, Table, Value};
+use ol_script::{ContextConfig, FaultPolicy, Limits, ScriptRuntime};
 
 pub const CONTEXT: &str = "mwlegacy";
 
@@ -32,8 +32,8 @@ pub struct Outcome {
 
 impl Harness {
     pub fn new(table: &FunctionTable) -> Self {
-        let vfs = sf_vfs::Vfs::builder()
-            .mount(sf_vfs::MemSource::new("mem").with(&format!("scripts/{CONTEXT}/main.luau"), ""))
+        let vfs = ol_vfs::Vfs::builder()
+            .mount(ol_vfs::MemSource::new("mem").with(&format!("scripts/{CONTEXT}/main.luau"), ""))
             .build();
         let mut rt = ScriptRuntime::default();
         let policy = FaultPolicy {
@@ -58,7 +58,7 @@ impl Harness {
         h
     }
 
-    fn ctx_guarded<R>(&mut self, label: &str, body: impl FnOnce(&Lua) -> sf_script::mlua::Result<R>) -> Result<R, String> {
+    fn ctx_guarded<R>(&mut self, label: &str, body: impl FnOnce(&Lua) -> ol_script::mlua::Result<R>) -> Result<R, String> {
         let policy = self.policy;
         let ctx = self.rt.context_mut(CONTEXT).unwrap();
         let errors_before = ctx.stats().errors + ctx.stats().aborts;
@@ -117,7 +117,7 @@ impl Harness {
 
     /// Reads a field of a registry table after `run_module`: `def:<label>` (the definition) or
     /// `vars:<label>` (a script instance's variables after its first tick).
-    pub fn field<R: sf_script::mlua::FromLua>(&mut self, key: &str, field: &str) -> R {
+    pub fn field<R: ol_script::mlua::FromLua>(&mut self, key: &str, field: &str) -> R {
         let key = key.to_owned();
         self.ctx_guarded("read", |lua| {
             let def: Table = lua.named_registry_value(&key)?;
@@ -132,7 +132,7 @@ impl Harness {
             .ctx_guarded("read", |lua| {
                 let mw: Table = lua.named_registry_value("mw")?;
                 let calls: Table = mw.get("fallback_calls")?;
-                calls.pairs::<String, u32>().collect::<sf_script::mlua::Result<Vec<_>>>()
+                calls.pairs::<String, u32>().collect::<ol_script::mlua::Result<Vec<_>>>()
             })
             .unwrap();
         v.sort();
@@ -140,6 +140,6 @@ impl Harness {
     }
 }
 
-fn load(lua: &Lua, source: &str, name: &str) -> sf_script::mlua::Result<Function> {
+fn load(lua: &Lua, source: &str, name: &str) -> ol_script::mlua::Result<Function> {
     lua.load(source).set_name(name).set_mode(ChunkMode::Text).into_function()
 }

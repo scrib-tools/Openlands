@@ -145,7 +145,7 @@ fn writes_and_reads_back() {
     let table = ClassTable::whittaker();
     let file = file_with(vec![pin_ash_plain()]);
     let map = build(&gd, &file, &table).unwrap();
-    let dir = std::env::temp_dir().join(format!("sf_worldgen_climate_map_{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ol_worldgen_climate_map_{}", std::process::id()));
     let hash = map.write(&dir, &file.declared).unwrap();
     assert_eq!(hash, map.hash());
     let out = dir.join("climate");
@@ -202,7 +202,7 @@ fn write_guide_folder(dir: &Path) -> Guide {
 
 #[test]
 fn runs_from_a_guide_folder_with_set_values() {
-    let dir = std::env::temp_dir().join(format!("sf_worldgen_climate_run_{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ol_worldgen_climate_run_{}", std::process::id()));
     let gd = write_guide_folder(&dir.join("guide"));
     let request = |sets: &[(&str, f64)]| ClimateRequest {
         base: dir.join("guide"),
@@ -254,9 +254,9 @@ fn stage_times_cover_the_build() {
 }
 
 #[test]
-#[ignore = "measurement: land drainage-area percentiles of the guide folder in SF_WORLDGEN_GUIDE (tuning of drain_area_min_m2 / drain_area_max_m2)"]
+#[ignore = "measurement: land drainage-area percentiles of the guide folder in OL_WORLDGEN_GUIDE (tuning of drain_area_min_m2 / drain_area_max_m2)"]
 fn measure_drainage_area_on_a_guide() {
-    let dir = std::env::var("SF_WORLDGEN_GUIDE").expect("set SF_WORLDGEN_GUIDE to a guide folder");
+    let dir = std::env::var("OL_WORLDGEN_GUIDE").expect("set OL_WORLDGEN_GUIDE to a guide folder");
     let gd = Guide::read(Path::new(&dir)).unwrap();
     let heights = Grid {
         w: gd.w,
@@ -291,7 +291,7 @@ fn reads_the_product_back_exactly_and_refuses_a_tampered_file() {
     let table = ClassTable::whittaker();
     let file = file_with(vec![pin_ash_plain()]);
     let map = build(&gd, &file, &table).unwrap();
-    let dir = std::env::temp_dir().join(format!("sf_worldgen_climate_read_{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ol_worldgen_climate_read_{}", std::process::id()));
     map.write(&dir, &file.declared).unwrap();
 
     let back = ClimateMap::read(&dir).unwrap();

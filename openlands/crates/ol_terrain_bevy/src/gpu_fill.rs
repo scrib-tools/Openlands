@@ -1,8 +1,8 @@
 //! GPU clipmap fill (worldgen.md "Pipeline" stage 7, slice G2): when the [`crate::TerrainWorld`]'s provider has a
 //! [`GpuField`] (and [`crate::TerrainSettings::gpu_fill`] is on), the exposed height, normal and macro strips are
 //! evaluated on the GPU instead of copied from CPU tiles. The main world queues [`FillRequest`]s (one per
-//! toroidal piece, `upload_level`); the render world plans them (`sf_terrain::gpu_fill::plan`), runs the two
-//! passes of the composed shader (`sf_terrain::gpu_fill::compose`) and copies the results into the clipmap
+//! toroidal piece, `upload_level`); the render world plans them (`ol_terrain::gpu_fill::plan`), runs the two
+//! passes of the composed shader (`ol_terrain::gpu_fill::compose`) and copies the results into the clipmap
 //! textures, in `RenderGraphSystems::Begin`, before any view draws (the pattern Bevy's Solari uses for its TLAS
 //! build). Public render API only: the pipeline cache, render device and queue, the render context.
 
@@ -25,7 +25,7 @@ use bevy_render::render_resource::{
 use bevy_render::renderer::{RenderContext, RenderDevice};
 use bevy_render::texture::GpuImage;
 use bevy_shader::Shader;
-use sf_terrain::gpu_fill::{self, FillPlan, FillRequest, FillTarget};
+use ol_terrain::gpu_fill::{self, FillPlan, FillRequest, FillTarget};
 
 /// Cumulative counters (main world reads them for `TerrainStats` and logs).
 #[derive(Default, Debug)]

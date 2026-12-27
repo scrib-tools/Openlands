@@ -7,8 +7,8 @@
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
-use sf_stats::{Role, SheetRead, StatIdx};
+use ol_records::RecordId;
+use ol_stats::{Role, SheetRead, StatIdx};
 
 use crate::active::{ActorRef, InstanceFlags, SourceClass};
 use crate::def::{EffectDef, EffectKey, EffectTable};
@@ -158,7 +158,7 @@ pub trait CastModel: Send + Sync {
     fn plan(&self, q: &CastQuery<'_>) -> CastPlan;
 }
 
-/// One enchanted item's charge numbers (item state lives in `sf_rpg`; E5 spends it).
+/// One enchanted item's charge numbers (item state lives in `ol_rpg`; E5 spends it).
 #[derive(Clone, Copy)]
 pub struct ItemQuery<'a> {
     pub defs: &'a EffectTable,
@@ -183,7 +183,7 @@ pub trait ItemModel: Send + Sync {
 }
 
 /// The effect rules a game runs with: chosen per new game and stored with the world meta's
-/// rule-set id, like `sf_stats::Rules`.
+/// rule-set id, like `ol_stats::Rules`.
 pub struct EffectRules {
     pub cast: Box<dyn CastModel>,
     pub land: Box<dyn LandModel>,

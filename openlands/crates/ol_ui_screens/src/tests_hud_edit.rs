@@ -8,13 +8,13 @@ use bevy::picking::pointer::{Location, PointerAction, PointerButton, PointerId, 
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use bevy::window::{PrimaryWindow, WindowRef};
-use sf_mods::Profile;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_ui::hud_layout::{Anchor9, HudShown};
-use sf_ui::{HudLayoutDef, UiRegistry};
-use sf_tunables_bevy::{SetBy, Tunables, Value};
-use sf_ui_bevy::{HudLayout, ScreenStackRes, UiPart, UiProfile, UiRegistryRes, UiScreenRoot};
-use sf_ui_css::UiClass;
+use ol_mods::Profile;
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_ui::hud_layout::{Anchor9, HudShown};
+use ol_ui::{HudLayoutDef, UiRegistry};
+use ol_tunables_bevy::{SetBy, Tunables, Value};
+use ol_ui_bevy::{HudLayout, ScreenStackRes, UiPart, UiProfile, UiRegistryRes, UiScreenRoot};
+use ol_ui_css::UiClass;
 
 use crate::tests_hud_layout::{PARTS, SCREENS, app as hud_app, drawn, frames, set_records};
 use crate::*;
@@ -24,7 +24,7 @@ const FIXED: &str = r#"define(kind: "ui.hud_part", id: "hud.lantern", value: (sh
 
 fn open(app: &mut App) {
     let mut db = RecordDb::new();
-    sf_ui::register_kinds(&mut db).unwrap();
+    ol_ui::register_kinds(&mut db).unwrap();
     let source = db.add_source("test", &[]);
     let row = r#"[define(kind: "ui.screen", id: "hud_edit", value: (layer: Menu, pause: WhileOpen, implementation: Template("hud_edit")))]"#;
     assert!(apply_record_file(&mut db, source, row, RecordFormat::Ron).unwrap().errors.is_empty());
@@ -175,7 +175,7 @@ fn its_own_line_names_the_pads_buttons_and_the_legend_none() {
     let keys = hint(&mut app);
     let pad = app.world_mut().spawn(Gamepad::default()).id();
     press(&mut app, pad, GamepadButton::RightTrigger);
-    assert_eq!(app.world().resource::<InputMode>().0, sf_ui::Device::Gamepad);
+    assert_eq!(app.world().resource::<InputMode>().0, ol_ui::Device::Gamepad);
     let on_pad = hint(&mut app);
     assert!(!on_pad.is_empty() && on_pad != keys, "{keys:?} {on_pad:?}");
     let bars = app.world_mut().query_filtered::<&Node, With<Legend>>().iter(app.world()).map(|n| n.display).collect::<Vec<_>>();
@@ -447,7 +447,7 @@ fn a_drag_near_the_middle_the_edge_or_the_grid_lines_up() {
         let now = drawn(&mut app, "hud.compass");
         assert!((now.center().x - 960.0).abs() <= 1.0, "{ui_scale}: the middle, {now:?} from {compass:?}");
         mouse.release(&mut app);
-        let safe = 1080.0 * sf_ui::hud_layout::HUD_SAFE_PCT.default_value() / 100.0;
+        let safe = 1080.0 * ol_ui::hud_layout::HUD_SAFE_PCT.default_value() / 100.0;
         let now = drawn(&mut app, "hud.compass");
         mouse.drag(&mut app, "hud.compass", Vec2::new(safe + 6.0 - now.min.x, 0.0));
         let at = drawn(&mut app, "hud.compass");
@@ -505,7 +505,7 @@ fn a_failed_write_keeps_the_screen_open_and_says_so() {
     assert!(!is_open(&app));
     assert_eq!(player(&app), hidden);
     assert_ne!(player(&app), start);
-    assert!(sf_ui::hud_layout_path(&folder, "anna").is_file());
+    assert!(ol_ui::hud_layout_path(&folder, "anna").is_file());
 }
 
 /// Leaving after a failed Keep does not leave the arrangement that was not written.

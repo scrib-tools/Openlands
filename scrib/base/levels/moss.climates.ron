@@ -1,4 +1,4 @@
-// spec: superfargoth/docs/specs/moss.md
+// spec: openlands/docs/specs/moss.md
 // The climates under the moss level (level field `climates`): dry in the west, damp in the east, one going over into the other within 16 m of
 // the middle. The ground keeps what grows on it in squares of 32 m, so what is to be all dry or all damp stands over 16 m from the middle.
 // The records: weather/level-climates.ron.

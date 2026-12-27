@@ -1,4 +1,4 @@
-// Fire on things that can be used (superfargoth fire-and-things.md; test level `fire-things`). The states and what sets them off:
+// Fire on things that can be used (openlands fire-and-things.md; test level `fire-things`). The states and what sets them off:
 // `world_reacts.ron`; here what the level's objects are and what a hand does to them. No binding names these defs, so no object of
 // the real game has them. One more thing that burns: a def here with `destructible`, an object in the level with its `tags`.
 // `meets` of an outcome: tags that arrive at the object, as if a spell struck it alone. Every number is a Guess.

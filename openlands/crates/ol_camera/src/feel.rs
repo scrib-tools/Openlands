@@ -18,7 +18,7 @@
 use std::f32::consts::{E, FRAC_PI_2, FRAC_PI_4, LN_2, PI};
 
 use glam::{Vec2, Vec3};
-use sf_controller::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_controller::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
 
 use crate::eye::knob;
 use crate::stride::{Stride, StrideClock};

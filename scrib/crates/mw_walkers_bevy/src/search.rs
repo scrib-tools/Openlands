@@ -1,7 +1,7 @@
 //! NPCs search when their awareness reaches Searching (`AI8f2`; `docs/specs/ai.md` "Perception":
 //! the Searching band runs the HTN `search` at the last known position). The core is
-//! `sf_ai::search` (`AI8f1`): this module owns one [`SearchState`] per actor ([`Searcher`]) and
-//! steps its goals through the existing `MoveTo` / `Face` executors (`sf_ai::OperatorExec`). The
+//! `ol_ai::search` (`AI8f1`): this module owns one [`SearchState`] per actor ([`Searcher`]) and
+//! steps its goals through the existing `MoveTo` / `Face` executors (`ol_ai::OperatorExec`). The
 //! perception-reaction layer ([`crate::reaction`], `AI8i`) runs it for every actor with a navmesh
 //! corridor, wanderer or not, pre-empting the routine and walking back to its post afterwards.
 //!
@@ -29,15 +29,15 @@
 
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
-use sf_ai::{
+use ol_ai::{
     AwarenessBand, AwarenessConfig, AwarenessMeter, ExecConfig, ExecContext, ExecGait, ExecOutput, NavMoveState, OperatorExec,
     OperatorKind, OperatorStatus, PerceptClock, PerceptTarget, SearchGoal, SearchParams, SearchPatternConfig,
     SearchState, search_seed,
 };
-use sf_ai_bevy::{AiEffectivePerception, AiPerceptClock, AiPerceptionSettings};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_world::WorldspaceId;
+use ol_ai_bevy::{AiEffectivePerception, AiPerceptClock, AiPerceptionSettings};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_world::WorldspaceId;
 
 use crate::walkers::WanderVocab;
 

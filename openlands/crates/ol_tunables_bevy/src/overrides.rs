@@ -12,7 +12,7 @@
 
 use std::fmt;
 
-use sf_tunables::{SetBy, Tunables};
+use ol_tunables::{SetBy, Tunables};
 
 /// One override: a tunable name and its value as text (parsed by the tunable's kind).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -140,14 +140,14 @@ pub struct EnvAliasUse {
     pub value: String,
 }
 
-/// Sets tunable `id` from its deprecated environment alias ([`sf_tunables::Def::env_alias`]) on
+/// Sets tunable `id` from its deprecated environment alias ([`ol_tunables::Def::env_alias`]) on
 /// `layer`, if it has one and `lookup` finds the variable set and non-empty (an empty variable
 /// counts as unset). The value is parsed by the tunable's kind (bools: `1`/`0`, `on`/`off`,
 /// `true`/`false`); one that doesn't parse or is out of range is a [`Refusal`] and changes
 /// nothing. The layer's note reads `env VAR (deprecated: --set name=value)`.
 pub fn apply_env_alias(
     tunables: &mut Tunables,
-    id: sf_tunables::TunableId,
+    id: ol_tunables::TunableId,
     lookup: &dyn Fn(&str) -> Option<String>,
     layer: SetBy,
 ) -> Result<Option<EnvAliasUse>, Refusal> {

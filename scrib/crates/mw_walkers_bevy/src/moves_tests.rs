@@ -1,6 +1,6 @@
 //! Whose row a record gets, and that a changed file changes it (made-up records).
 
-use sf_records::{RecordFormat, SourceId, apply_record_file};
+use ol_records::{RecordFormat, SourceId, apply_record_file};
 
 use super::*;
 
@@ -8,7 +8,7 @@ fn db(rows: &str) -> RecordDb {
     let mut db = RecordDb::new();
     db.register::<Npc>(mw_actors::NPC_KIND).unwrap();
     db.register::<Creature>(mw_actors::CREATURE_KIND).unwrap();
-    sf_ai::register_move_kinds(&mut db).unwrap();
+    ol_ai::register_move_kinds(&mut db).unwrap();
     let src: SourceId = db.add_source("test", &[]);
     for (id, class) in [("t_bo", "Roofer"), ("t_al", "Roofer"), ("t_cy", "Clerk")] {
         db.define(src, RecordId::new(id), Npc { id: id.into(), class: class.into(), ..Npc::default() }).unwrap();

@@ -4,7 +4,7 @@ Design 2026-12-19 (owner: swim "in an altitude body of water", breathe "in a pip
 [MWSE Water Volumes](https://github.com/StormAtronach/MWSE-water-volumes), MIT, clone `D:/Gamedev/MWSE-water-volumes`).
 Part of the one-water design (`water-seams.md`): volumes are inputs of the water level map and shapes of the CPU query.
 Built 2026-12-25: V1, V4 but its `carry`, V5 as a level of its own; V2's own mesh for every volume. Not built: V2's raster, V3. As
-built (decided by the agents, owner to confirm): `sf_water/src/volume.rs` is our own maths, no port. There is no `WaterShape::Volume`:
+built (decided by the agents, owner to confirm): `ol_water/src/volume.rs` is our own maths, no port. There is no `WaterShape::Volume`:
 `WorldspaceWater::add_volume(body, volume, current)` stands beside `add_network`, dry rooms are `DryVolumes` behind `DrySpaces`. The
 order: dry, then the highest volume over or round the point against whatever the map's waters answer; the higher surface wins, or
 the higher priority. The switch is `water.volume.enabled`; the map and foam (`cover`) leave volumes out.
@@ -43,14 +43,14 @@ the query (exact), convex hulls for the draw (GPU-cheap), dry wins over all wate
 ### Data (content, not Rust)
 
 - `WaterShape::Volume { mesh, closed_by_depth: Option<f32> }` beside `Infinite | Polygon | Ribbon | Bounds`
-  (`sf_water/src/records.rs:40-52`); a `WaterBody` keeps its priority, optics, waves, flow, plus `carry: Carry` (`Full`,
+  (`ol_water/src/records.rs:40-52`); a `WaterBody` keeps its priority, optics, waves, flow, plus `carry: Carry` (`Full`,
   `Share(f32)`, `GrowsWithDepth`).
 - `DrySpace { mesh, hull: Vec<ConvexPiece>, carries: bool }`.
 - Both are placed with an object (a component a level, a mod or an adapter attaches from data); they follow its transform.
   The Morrowind adapter may later map the reference mod's node names (`WaterBody`, `WaterVolume`, `WaterMask`,
   `Water Volumes/MWSE/mods/waterVolumes/main.lua:47-73,312`) to these: translation layer, not engine.
 
-### Query (`sf_water`, CPU, deterministic)
+### Query (`ol_water`, CPU, deterministic)
 
 Order at a 3D point: inside any dry space: no water. Else the window's sim (S3c) where it covers, then volumes and bodies
 by priority, a volume's answer taken when its column at that XZ holds the point or lies under it within reach; among
@@ -83,7 +83,7 @@ gain the 3D point and the dry-space rule. Riding a moving hold is the character 
 
 ## Slices
 
-- **V1 [builder] shapes and query, CPU.** `sf_water/src/volume.rs` (closed-mesh validation, point inside by ray parity,
+- **V1 [builder] shapes and query, CPU.** `ol_water/src/volume.rs` (closed-mesh validation, point inside by ray parity,
   column floor/surface, sheet closed by depth; port of `src/Geometry.cpp` maths with its MIT notice, or ours if simpler,
   said in the commit), `WaterShape::Volume`, `DrySpace`, query order. Tests (made-up names): a box tilted 30 degrees holds
   and rejects points; a sloped sheet closed by 2 m; dry beats sea and volume; the highest surface wins; a moved transform

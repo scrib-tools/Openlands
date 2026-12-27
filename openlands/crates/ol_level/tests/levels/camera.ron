@@ -1,7 +1,7 @@
 // Synthetic test level (docs/specs/test-levels.md) for the third-person camera (camera.md,
-// sf_camera_bevy): collision push-in against corridor walls, under a low ceiling and behind a
+// ol_camera_bevy): collision push-in against corridor walls, under a low ceiling and behind a
 // pillar, recovery as the obstruction clears, lock-on framing in the open. The headless tests in
-// crates/sf_camera_bevy/src/tests.rs run on these statics.
+// crates/ol_camera_bevy/src/tests.rs run on these statics.
 // Meters, y up, x east, z south; `at` = footprint center at the bottom; spawn yaw 0 = -z.
 (
     name: "camera",

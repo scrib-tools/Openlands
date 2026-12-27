@@ -23,7 +23,7 @@ cells (a tiling cellular pattern whose density follows precipitation intensity).
 smooth, because only scalars change, and clouds visibly build up before rain. Storm cells can also be
 anchored by the adapter (an ash plume over a volcano: a coverage boost around a world position).
 
-**Rendering.** An `sf_atmos_bevy` render-graph node after Bevy's `render_sky`:
+**Rendering.** An `ol_atmos_bevy` render-graph node after Bevy's `render_sky`:
 1. Raymarch at **quarter resolution** (half each axis), updating one pixel of each 2×2 block per frame
    (Ultra: every pixel at half res) with per-frame blue-noise jitter. 48-96 primary steps, adaptive:
    big steps in empty space, small inside cloud. Early out at transmittance < 0.01. 5-6 light samples
@@ -63,7 +63,7 @@ question 5).
 
 ### Nubis look and decks below the peaks (CL-1..CL-8, specced 2026-11-26)
 
-Source: `superfargoth/docs/research/clouds-nubis-2026-11-26.md` (§2 path:line, §6 costs). Slice IDs CL-1..CL-8 are build
+Source: `openlands/docs/research/clouds-nubis-2026-11-26.md` (§2 path:line, §6 costs). Slice IDs CL-1..CL-8 are build
 slices; the closed 2026-10 visual checks of the same names live in the archive. Owner answers (2026-11-26): towering
 2-4 km cumulus; Nubis-contrast undersides with a floor; strong silver lining with a live A/B arm; **some decks sit
 below the peaks**, so a player on a summit can stand inside a deck (fog-like view) or above it (sea of clouds). No
@@ -92,7 +92,7 @@ rule). Not ported: its sampling (every pixel at 0.5-0.75x per frame, 120-150 ste
 ms, our row is 0.9 ms; CL-6 revisits step counts only), its weather map (ours is the world map), its atmosphere (the
 same Hillaire 2020 LUTs and Earth constants as Bevy's, nothing to take) except the cloud ambient irradiance (CL-4),
 terrain, trees, cascades (ours already do more), lens effects. Line refs below are `index.html` at that commit.
-Every ported file cites it in its header and `superfargoth/THIRD_PARTY_NOTICES.md` gets its MIT entry in CL-1.
+Every ported file cites it in its header and `openlands/THIRD_PARTY_NOTICES.md` gets its MIT entry in CL-1.
 
 **Industry comparison** (research §2.4, §4).
 
@@ -109,7 +109,7 @@ Every ported file cites it in its header and `superfargoth/THIRD_PARTY_NOTICES.m
 | Fog with clouds | fog split at the cloud's weighted depth (UE5, Frostbite) | WE12-FIX kept | match |
 
 **Design.**
-1. *Noise v2 (CL-1), port of cloudscape `NOISE_LIB`, `FS_SHAPE`, `FS_DETAIL`, `FS_CURL` (:546-653).* `sf_atmos::noise`
+1. *Noise v2 (CL-1), port of cloudscape `NOISE_LIB`, `FS_SHAPE`, `FS_DETAIL`, `FS_CURL` (:546-653).* `ol_atmos::noise`
    in Rust (CPU twin = the generator; WGSL never regenerates): `pcg3d` hash, periodic quintic Perlin, Worley (1 -
    distance), **Alligator** (per cell a sphere cap, radius 0.75-1.35, strength 0.45-1, combined by max, softened
    x(1 - 0.35 d)). Shape 128³ RGBA8: R = Perlin-Worley (`remap(perlin fbm 4/8/16, 0, 1, cell fbm, 1)`, Perlin
@@ -176,7 +176,7 @@ Every ported file cites it in its header and `superfargoth/THIRD_PARTY_NOTICES.m
    0 / .5 / 1 = stratus / stratocumulus / cumulus shifting the gradient's remap points, stratus knots 0/.1/.2/.3; anvil
    `pow(cov, remap(h,.7,.8,1,lerp(1,.5,bias)))` (ours: S3). No source gives a per-weather table or per-genus
    thicknesses: those are ours to author. *Design (RDR2's LUT, data-driven):* (1) a framework record kind
-   `weather.cloud_genus` (`sf_weather`): `position` on the type axis 0..1 (stratiform → cumuliform, the v1/S3 sense
+   `weather.cloud_genus` (`ol_weather`): `position` on the type axis 0..1 (stratiform → cumuliform, the v1/S3 sense
    of `kind` kept), `profile` [k0..k3], and multipliers on the global look tunables `sharpness`, `wispiness`
    (`curl_m`), `erosion` (`noise.erosion`), `top_narrow`, plus `variety` (x cloudscape's ±0.35 field type jitter);
    (2) `CloudTerms.genus` (record id) on each weather preset: the book resolves it to `cloud_type = position` (unknown
@@ -190,10 +190,10 @@ Every ported file cites it in its header and `superfargoth/THIRD_PARTY_NOTICES.m
    ~+0.05-0.15 ms, and the map's CPU/GPU twin to widen) and camera-weather uniforms (wrong shape on far regions).
    Cost: 0 ms by construction; shape-driven only (towers more samples, below). *Data:* the Morrowind genera and
    every weather's deck (`clouds.genus`, coverage, base, thickness, density, wetness, cirrus) live in
-   `bevyrrowind/base/weather/clouds.ron` (weather mod, after the generated records, like `extra-presets.ron`);
+   `scrib/base/weather/clouds.ron` (weather mod, after the generated records, like `extra-presets.ron`);
    hot reload rebuilds the `WeatherBook` on `RecordsChanged` when the preset and climate ids are unchanged. Lab:
    kit `levels/cloud-lab.kit.ron`, a key that steps through every preset in the book (forced live, the C key's
-   path, pin released) and one line naming the live weather and genus. Status: built 2026-12-14 (`sf_atmos::genus`, `weather.cloud_genus`, `clouds.genus`, `bevyrrowind/base/weather/clouds.ron`; WE-22 awaiting owner)
+   path, pin released) and one line naming the live weather and genus. Status: built 2026-12-14 (`ol_atmos::genus`, `weather.cloud_genus`, `clouds.genus`, `scrib/base/weather/clouds.ron`; WE-22 awaiting owner)
    (cloud-shapes session stopped at its context limit, `.sessions/cloud-shapes.md`). WE-22 run 1 failed (decks were still Morrowind's halved ones; storm on S3): 2026-12-14 every weather's deck moved into `clouds.ron` and a genus `anvil` (0..1, Nubis's anvil bias `pow(cov, remap(h, .7, .8, 1, 1 - .5 anvil))`, `density2::anvil_exponent`) draws Thunderstorm as v2 cumulonimbus (`clouds.storm` 0).
 8. *Camera inside or above a deck (CL-8).* As built already: `shell_segment` (`cloud_common.wesl:267-293`) starts
    the march at the eye inside the envelope shell and at the top hit above it, ending at the base; the local deck
@@ -266,36 +266,36 @@ Genus profile knots are preset data (records), not tunables. Switches (`--off <n
 `cloudnoise2` (CL-1/2, = `sky.clouds.noise.v2`, live), `cloudlod` (CL-3), `cloudambient` (CL-4: irradiance + in-scatter off), `cloudcone` (CL-4: today's light march), `clouddecks` (game,
 CL-7: old heights), `cloudinside` (CL-8).
 
-**Slices** (one deliverable + its test; crates `sf_atmos` = CPU twin, `sf_atmos_bevy` = WESL/render). GPU ms:
+**Slices** (one deliverable + its test; crates `ol_atmos` = CPU twin, `ol_atmos_bevy` = WESL/render). GPU ms:
 RTX 4060 laptop, High, 1440p + DLSS Quality (traced at 1707x960), calc from research §6, verified with `perf ab`.
 Today ≈ 0.3-0.45 ms clouds (trace 0.146 + resolve 0.075 measured 2026-11-06, composite calc) against the High row
 "Clouds + far fog" 0.9 ms (weather.md budget) and the 8.3 ms frame.
 
 | Slice | Deliverable | Crates | Depends | Test | GPU ms |
 |---|---|---|---|---|---|
-| CL-1 | noise v2 textures + upload (cloudscape port: RGBA shape, RGBA detail, curl; THIRD_PARTY_NOTICES entry) | sf_atmos, sf_atmos_bevy | - | exact: deterministic, tiling seams equal, golden texels vs cloudscape's formulas (both kinds), channel mean/range; `#[ignore]` gen time | +0.01-0.02 (RGBA fetch) |
-| CL-2 | cloudscape `cloudBase` + two-stage `cloudDetail` (lean, top narrowing, curl, sharpness), genus profiles, shadow map base | sf_atmos, sf_atmos_bevy | CL-1 | twin golden densities vs cloudscape formulas; profiles per genus; storm gate unchanged; shader compiles | +0.05-0.1 (fine + curl fetch) |
-| CL-3 | shape + detail mips by footprint (cloudscape) | sf_atmos, sf_atmos_bevy | CL-2 | mips monotone in distance, in 0..5, finite; sharpness 1 = one level crisper | -0.03 to -0.1 |
-| CL-4 | cloudscape light march, in-scatter probability, irradiance ambient (2-texel pass), powder | sf_atmos, sf_atmos_bevy | CL-2 | in-scatter in [0.05·0.1, 1] and = 1 at crease 0; ambient ≥ 0.4 x at crease 1; irradiance of a uniform sky = its radiance (±2 %); light OD ≥ uneroded at equal point | +0.05-0.15 |
-| CL-5 | cloudscape dual-lobe phase + 3-term Beer, `silver_lining` | sf_atmos, sf_atmos_bevy | - | phase integrates to 1 (both arms), forward peak > back; `subtle` = today bit-exact | ≈ 0 |
-| CL-7 | genus presets, cap, Morrowind deck table | sf_atmos, mw_weather | CL-2 | exact preset values; `mw_weather` table test (decks below 271 m where listed) | 0 calm; towers +0.05-0.15 |
-| CL-8 | eye-in-deck steps + history weight | sf_atmos, sf_atmos_bevy | CL-7 | twin `shell_segment` cases (inside → 0, above → top..base, up from above → empty); `eye_in` bounds; split vs interleaved reference ≤ 0.06 | 0 outside; see below |
-| CL-6 | trace pattern + history weight tunables | sf_atmos_bevy | CL-8 | accumulation twin unchanged; `perf ab` ms per pattern (no pass/fail) | +0.2-0.4 at 1/8 |
+| CL-1 | noise v2 textures + upload (cloudscape port: RGBA shape, RGBA detail, curl; THIRD_PARTY_NOTICES entry) | ol_atmos, ol_atmos_bevy | - | exact: deterministic, tiling seams equal, golden texels vs cloudscape's formulas (both kinds), channel mean/range; `#[ignore]` gen time | +0.01-0.02 (RGBA fetch) |
+| CL-2 | cloudscape `cloudBase` + two-stage `cloudDetail` (lean, top narrowing, curl, sharpness), genus profiles, shadow map base | ol_atmos, ol_atmos_bevy | CL-1 | twin golden densities vs cloudscape formulas; profiles per genus; storm gate unchanged; shader compiles | +0.05-0.1 (fine + curl fetch) |
+| CL-3 | shape + detail mips by footprint (cloudscape) | ol_atmos, ol_atmos_bevy | CL-2 | mips monotone in distance, in 0..5, finite; sharpness 1 = one level crisper | -0.03 to -0.1 |
+| CL-4 | cloudscape light march, in-scatter probability, irradiance ambient (2-texel pass), powder | ol_atmos, ol_atmos_bevy | CL-2 | in-scatter in [0.05·0.1, 1] and = 1 at crease 0; ambient ≥ 0.4 x at crease 1; irradiance of a uniform sky = its radiance (±2 %); light OD ≥ uneroded at equal point | +0.05-0.15 |
+| CL-5 | cloudscape dual-lobe phase + 3-term Beer, `silver_lining` | ol_atmos, ol_atmos_bevy | - | phase integrates to 1 (both arms), forward peak > back; `subtle` = today bit-exact | ≈ 0 |
+| CL-7 | genus presets, cap, Morrowind deck table | ol_atmos, mw_weather | CL-2 | exact preset values; `mw_weather` table test (decks below 271 m where listed) | 0 calm; towers +0.05-0.15 |
+| CL-8 | eye-in-deck steps + history weight | ol_atmos, ol_atmos_bevy | CL-7 | twin `shell_segment` cases (inside → 0, above → top..base, up from above → empty); `eye_in` bounds; split vs interleaved reference ≤ 0.06 | 0 outside; see below |
+| CL-6 | trace pattern + history weight tunables | ol_atmos_bevy | CL-8 | accumulation twin unchanged; `perf ab` ms per pattern (no pass/fail) | +0.2-0.4 at 1/8 |
 
 Sum CL-1..5, 7: ≈ +0.15-0.4 ms → clouds ≈ 0.5-0.85 ms, inside the 0.9 row with no far fog headroom; CL-6 only if
 measured to fit. **Inside-deck worst case** (CL-8, summit in an overcast deck): every traced pixel starts in cloud
 (no empty skip), small near steps, full light near the eye; rays end at T < 0.01 within ~300-600 m (mean free path
 70-130 m) in ≤ 64 steps: trace ≈ 1.5-2x a fair sky, clouds ≈ 0.7-1.0 ms (calc), at the row; CL-6's 1/8 drops to 1/16
-while `eye_in > 0`. Each slice: `test -p sf_atmos -p sf_atmos_bevy`, clippy on both + dependents, a `perf ab` on
+while `eye_in > 0`. Each slice: `test -p ol_atmos -p ol_atmos_bevy`, clippy on both + dependents, a `perf ab` on
 `exterior_red_mountain`, a ledger line; look slices end with their visual check (WE-18..WE-21) awaiting owner.
 H3: no slice changes pass order, depth or the fog split.
 
 **As built (CL-1..CL-5, 2026-11-29, uncommitted until the owner's WE-20).** All behind `sky.clouds.noise.v2` (off), which
-runs only once the v2 shape, detail and curl images are bound (`v2_bound`, `sf_atmos_bevy/src/shape2.rs`); off = today's
-expressions in today's order (CPU twin bit-exact, `flag_off_is_todays_twin_bit_for_bit`). Code: `sf_atmos` `noise2.rs`
+runs only once the v2 shape, detail and curl images are bound (`v2_bound`, `ol_atmos_bevy/src/shape2.rs`); off = today's
+expressions in today's order (CPU twin bit-exact, `flag_off_is_todays_twin_bit_for_bit`). Code: `ol_atmos` `noise2.rs`
 (CL-1 + box mips), `density2.rs` (shape twin, v1/v2 dispatch, footprint LODs), `light2.rs` (light march, in-scatter,
 ambient, powder, irradiance quadrature, phase, Beer), `scroll.rs` (`TileOffsets2`, tiles snapped to 16 384/n);
-`sf_atmos_bevy` `noise2.rs`, `shape2.rs` (16 tunables), `light2.rs` (11 tunables), `cloud_irradiance.wesl` (2x1 pass,
+`ol_atmos_bevy` `noise2.rs`, `shape2.rs` (16 tunables), `light2.rs` (11 tunables), `cloud_irradiance.wesl` (2x1 pass,
 irradiance/π at 200 m and 3 km from Bevy's sky march + its night glow, every frame), density group bindings 7 (curl)
 and 8 (irradiance), trilinear noise sampler. Golden values from independent Python ports (scratchpad `golden.py`,
 `golden2.py`). Deviations from the design above: tiles snap to 16 384/n (1 820.44, 420.10, 2 340.57 m); the v2 calm
@@ -333,8 +333,8 @@ Test scene: `scene level-cloud-lab` (WE-20). Cloud size is absolute metres on v2
 ### As built (summary)
 
 First build (2026-10-12) and S1 (2026-10-13) in full: [archive/clouds-history.md](../archive/clouds-history.md).
-- Crates: `sf_atmos` (Bevy-free: `CloudSettings` = `CloudWeather` + `CloudLook` + `CloudQuality`, nine `CloudPreset`
-  genera, noise generators, density/weather CPU twin, `CloudScroll`), `sf_atmos_bevy` (`CloudsPlugin`, `Clouds`,
+- Crates: `ol_atmos` (Bevy-free: `CloudSettings` = `CloudWeather` + `CloudLook` + `CloudQuality`, nine `CloudPreset`
+  genera, noise generators, density/weather CPU twin, `CloudScroll`), `ol_atmos_bevy` (`CloudsPlugin`, `Clouds`,
   `CloudCamera`, `CloudShadowLight`, `CloudsOrigin`; passes `clouds_shadow`, `clouds_trace`, `clouds_resolve`,
   `clouds_composite`, each a GPU span).
 - No weather-map pass: a tiling weather-noise texture thresholded by the `CloudWeather` scalars (since WE4b the
@@ -346,16 +346,16 @@ First build (2026-10-12) and S1 (2026-10-13) in full: [archive/clouds-history.md
 - Game: `--off clouds`, `--clouds <genus>`, F10/C in the viewer; Morrowind weather → genus in weather-adapter.md;
   heights x0.5 (`mw_weather::CLOUD_WORLD_SCALE`), thickness cap 1 600 m (`MAX_CLOUD_THICKNESS_M`, WE-5).
 - Cost (S1, 2560x1440 native, shared machine): fair 0.95 / cumulus 0.83 / overcast 0.61 / storm 0.71 ms total.
-- Test scenes: framework `cargo run --release -p sf_atmos_bevy --example clouds -- --preset <genus>`; app `clouds-*`.
+- Test scenes: framework `cargo run --release -p ol_atmos_bevy --example clouds -- --preset <genus>`; app `clouds-*`.
 
 #### Storm cloud shape (S3, `cbshape`, 2026-11-13)
 
 Storm-shape problem, reuse check, industry comparison and design: [archive/clouds-history.md](../archive/clouds-history.md#storm-cloud-shape-s3-cbshape-2026-11-13).
 
-**As built (S3, 2026-11-13).** CPU twin `sf_atmos::density` (`CB_*`, `weather_at_shaped`, `storm_gradient`,
+**As built (S3, 2026-11-13).** CPU twin `ol_atmos::density` (`CB_*`, `weather_at_shaped`, `storm_gradient`,
 `combine_density_shaped`, `erode_density_shaped`, `shape_height`); GPU `cloud_common.wesl` (same names) and
 `cloud_density.wesl` (`weather_sample_a`, `cloud_density`; the coverage early-out lets the anvil through).
-`WeatherSample` carries `storm` (the gate) and `anvil`. Switch `sf_atmos_bevy::CumulonimbusShape` (uniform
+`WeatherSample` carries `storm` (the gate) and `anvil`. Switch `ol_atmos_bevy::CumulonimbusShape` (uniform
 `Clouds.cb_shape`, last field), game `--off cbshape`. Constants: `T_MIN` 0.35, `TOP_EXP` 1.5, cell shift 0.8,
 `ANVIL_WIDEN` 0.15 (0.2 hung the shelf over cells 0.55, too far out), anvil 0.72 + 0.08, lent cover 0.6, rag below
 0.1 with up to 2x erosion. Measured (fraction of the shape layer with density > 0.1, 1 600 m deck): old storm
@@ -372,8 +372,8 @@ cell cores, fewer rim hits), not measured. Tests: `storm_shape_leaves_calm_decks
 
 The resolve kept a 50/50 history (`mix(history, current, 0.5)`, ≈ 58 % of one sample's noise left) under
 a 3×3 min/max clamp, with interleaved-gradient jitter; far-weather steps are often opaque, so a sample is a
-coin toss and the deck and curtain shimmered on a still camera. Now (`sf_atmos::CloudTemporal`, CPU twin
-`sf_atmos::temporal`, on the `Clouds` resource): fresh weight **0.06** (≈ 16 fresh samples, ≈ 64 frames under
+coin toss and the deck and curtain shimmered on a still camera. Now (`ol_atmos::CloudTemporal`, CPU twin
+`ol_atmos::temporal`, on the `Clouds` resource): fresh weight **0.06** (≈ 16 fresh samples, ≈ 64 frames under
 the checkerboard), **variance clip** in YCoCg (+ alpha) to mean ± **1.5σ** of the same-population 3×3,
 intersected with min/max and clipped toward the box centre (Salvi 2016; Pedersen 2016), and the march /
 bank / far-weather jitter from **spatio-temporal blue noise** (NVIDIA STBN 128² × 32, the texture Bevy 0.20
@@ -393,7 +393,7 @@ sub-pixel traced this frame, so it moved two full-res pixels with each phase (on
 a block on a silhouette flipped open/cut (or "cut at the ridge"/"cut at far land") frame to frame; each flip
 rejected its history and the block showed one raw STBN sample: a strip along every silhouette that never
 accumulated (the horizon shimmer where no fog is behind; WE-10's "shimmer behind fog and clouds"). As built
-(`CloudEdgeStable`, `clouds.stable_edges`; CPU twin `sf_atmos::temporal::{depth_window, mismatch_fallback,
+(`CloudEdgeStable`, `clouds.stable_edges`; CPU twin `ol_atmos::temporal::{depth_window, mismatch_fallback,
 accumulate_distance}`): (1) the window covers the whole block, its 4×4 full-res pixels plus the one-pixel
 bilinear reach of the composite (`4b−1 … 4b+4`, still 36 loads), and the open/cut class is taken along the
 block's centre ray, both phase-independent; (2) a texel whose reprojected history held only the other
@@ -420,7 +420,7 @@ bleeding at silhouettes from the wider far side of the window (WE-14).
 - Switch `sky.clouds.near_edges` (on). Off with `--off fogbank` (no pairs) and while the far weather sits in the cloud colour.
 - Cost: one short march on texels over a depth edge, one more half-res target. Not measured. The translucent media pass still reads the
   far value only.
-- Guards: `sf_atmos::cloud_edges` (ridge in front of sky, hill in front of ridge; the old rule fails it),
+- Guards: `ol_atmos::cloud_edges` (ridge in front of sky, hill in front of ridge; the old rule fails it),
   `clouds_up_to_the_nearest_surface_compile`, the switch in `translucent_fog_tunables_reach_the_volume_and_the_frame`.
 
 ## Storm light (as built 2026-12-16, BG-288)

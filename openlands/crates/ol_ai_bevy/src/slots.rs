@@ -1,14 +1,14 @@
 //! NPC slot use settings (`AI14d`, `docs/specs/ai-slots.md` sections 2-4): which claim tier a
 //! directive's source claims at, and the `ai.slots.*` tunables the host's
-//! [`sf_ai::slot_use::SlotUse`] steps read. The claim table and its priorities are the interaction
+//! [`ol_ai::slot_use::SlotUse`] steps read. The claim table and its priorities are the interaction
 //! shell's; this crate names no interaction type, so the host maps a [`ClaimTier`] to its
 //! priority (`interact.claim.priority_{ambient, schedule, quest}`).
 
 use bevy_app::App;
 use bevy_ecs::prelude::*;
-use sf_ai::DirectiveSource;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_ai::DirectiveSource;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
 
 /// The claim priority tier a slot use asks at (ai-slots.md section 2).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]

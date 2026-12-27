@@ -23,7 +23,7 @@
 //!   saved (a respawn in the same run keeps it).
 //! - **Extras** (wander idle table, follow end point) ride on the actor as [`AiPackageExtras`],
 //!   by directive id, with the [`crate::directive_drive::DirectiveDrive`] that serves the top
-//!   (`MA2d2`). A repeating directive comes back under a fresh id (`sf_ai` `StackEdit::renew`);
+//!   (`MA2d2`). A repeating directive comes back under a fresh id (`ol_ai` `StackEdit::renew`);
 //!   the stack calls that edit [`Renewing`] note each one, and the extras follow it
 //!   ([`AiPackageExtras::follow`], `MA2d4`), as `OpenMW`'s repeat keeps the package's own data
 //!   (`aisequence.cpp` @ 5f3aafb, 349-354: `push_back(package->clone())`).
@@ -40,24 +40,24 @@ use mw_ai::packages::{
     PackageCtx, PackageDirectives, PackageExtra, PackageResolver, SkipReason, directive, directives,
 };
 use mw_game_core::player::HOST_KEY;
-use sf_ai::{
+use ol_ai::{
     Directive, DirectiveEnd, DirectiveId, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, StackEdit,
     StackPolicy,
 };
-use sf_ai_bevy::{AiActor, AiDirectives, AiLogical, AiSchedules};
-use sf_character_bevy::{Character, CharacterPlacement, Characters};
-use sf_controller_bevy::Mover;
-use sf_ids::ActorKey;
-use sf_records::{RecordDb, RecordId};
-use sf_sky_bevy::GameClock;
-use sf_world::{IndexedPlacement, Location, PlacementClass, PlacementFlags, PlacementId};
-use sf_world_bevy::{ActivateCx, LoadedModel, PlacementSpawner, PlacementSpawners, SpawnCx};
+use ol_ai_bevy::{AiActor, AiDirectives, AiLogical, AiSchedules};
+use ol_character_bevy::{Character, CharacterPlacement, Characters};
+use ol_controller_bevy::Mover;
+use ol_ids::ActorKey;
+use ol_records::{RecordDb, RecordId};
+use ol_sky_bevy::GameClock;
+use ol_world::{IndexedPlacement, Location, PlacementClass, PlacementFlags, PlacementId};
+use ol_world_bevy::{ActivateCx, LoadedModel, PlacementSpawner, PlacementSpawners, SpawnCx};
 use tes3::esp::{AiPackage, Creature, Npc};
 
 use crate::directive_drive::{DirectiveDrive, follow_renewals};
 use crate::poses::content_turn;
 use crate::post::Placed;
-use sf_people_bevy::directive_drive::Spot;
+use ol_people_bevy::directive_drive::Spot;
 use crate::schedule_edges::seed_schedule;
 use crate::walkers::{ActorSpace, WalkerContent};
 
@@ -86,7 +86,7 @@ impl AiPackageExtras {
 }
 
 /// Morrowind's stack rules, with the note of each repeat's new id (module docs).
-pub type Renewing = sf_people_bevy::directive_drive::Renewing<MorrowindPolicy>;
+pub type Renewing = ol_people_bevy::directive_drive::Renewing<MorrowindPolicy>;
 
 /// Spawned character placements by base record (lowest placement id per record), the player,
 /// and the `AI_A` objects of [`PlacedObjects`] when given ([`Self::with_objects`]).

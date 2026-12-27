@@ -1,4 +1,4 @@
-//! People brush past each other (feature `controller`; brush.md): the host of [`sf_controller::brush`] for [`Mover`]s and
+//! People brush past each other (feature `controller`; brush.md): the host of [`ol_controller::brush`] for [`Mover`]s and
 //! [`ActionBody`]s.
 //!
 //! After both kinds have moved, the pairs whose outlines touch are looked up, with the speeds they came at one tick earlier (this
@@ -13,15 +13,15 @@ use bevy_app::{App, FixedUpdate};
 use bevy_ecs::entity::EntityHashMap;
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionSystems, NoClip, PhysicsHeld};
-use sf_controller::balance;
-use sf_controller::brush::{self, BrushParams};
-use sf_controller_bevy::{ControllerSystems, Dormant, Mover};
-use sf_coords::WorldPos;
-use sf_tunables::Def;
-use sf_tunables_bevy::{Tunables, TunablesAppExt};
-use sf_world::WorldspaceId;
-use sf_world_bevy::ActiveWorldspace;
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionSystems, NoClip, PhysicsHeld};
+use ol_controller::balance;
+use ol_controller::brush::{self, BrushParams};
+use ol_controller_bevy::{ControllerSystems, Dormant, Mover};
+use ol_coords::WorldPos;
+use ol_tunables::Def;
+use ol_tunables_bevy::{Tunables, TunablesAppExt};
+use ol_world::WorldspaceId;
+use ol_world_bevy::ActiveWorldspace;
 
 use crate::body_block::BodySpace;
 use crate::stumble::Shove;

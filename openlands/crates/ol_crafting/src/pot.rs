@@ -2,8 +2,8 @@
 //! made. Unlike [`crate::Staged`], a thing that goes in leaves the bag at once, so the game keeps a pot in its save.
 
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
-use sf_rpg::{Loadout, StackId};
+use ol_records::RecordId;
+use ol_rpg::{Loadout, StackId};
 
 use crate::make::Done;
 use crate::mix::{Maker, Making};

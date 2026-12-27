@@ -7,13 +7,13 @@
 //!   class (`mw_actors::equip::EquipRules::weight_class`, carried as the hit material tags of
 //!   [`crate::feel`]).
 //! - **Framework values**: the adapter sets `combat.poise.*` from Veloren's ladder (`combat-veloren.md` §4)
-//!   as the builtin mod's `sf.tunable` records (`bevyrrowind/base/records/tunables.ron`; BG-126: no `mw.` copy).
+//!   as the builtin mod's `sf.tunable` records (`scrib/base/records/tunables.ron`; BG-126: no `mw.` copy).
 //!   The host reads them from the store into [`PoiseParams`], which fills the framework's
-//!   `sf_combat::PoiseTuning` and `PoiseSpec` ([`PoiseParams::tuning`], [`PoiseParams::spec`]).
+//!   `ol_combat::PoiseTuning` and `PoiseSpec` ([`PoiseParams::tuning`], [`PoiseParams::spec`]).
 
-use sf_action::TagId;
-use sf_combat::{PoiseSpec, PoiseTuning, poise};
-use sf_tunables::{Def, Net, def};
+use ol_action::TagId;
+use ol_combat::{PoiseSpec, PoiseTuning, poise};
+use ol_tunables::{Def, Net, def};
 
 use crate::feel::{HEAVY_ARMOR, LIGHT_ARMOR, MEDIUM_ARMOR};
 

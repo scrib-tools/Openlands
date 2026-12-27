@@ -4,7 +4,7 @@
 
 use bevy_ecs::prelude::*;
 use bevy_log::error;
-use sf_ui_bevy::{UiCommands, UiLocalizer, UiRegistryRes, UiScreenRoot, UiSettingsStore};
+use ol_ui_bevy::{UiCommands, UiLocalizer, UiRegistryRes, UiScreenRoot, UiSettingsStore};
 
 use crate::{KeybindsScreen, OptionsModel, OptionsScreen};
 
@@ -14,7 +14,7 @@ pub const OPTIONS_SCREEN: &str = "options";
 pub const KEYBINDS_SCREEN: &str = "keybinds";
 
 /// Opens the options, unless they are open, with the rows of the registry at the store's values. `phase` is for the rows'
-/// conditions: [`sf_ui::PHASE_FRONTEND`] or [`sf_ui::PHASE_IN_GAME`].
+/// conditions: [`ol_ui::PHASE_FRONTEND`] or [`ol_ui::PHASE_IN_GAME`].
 #[allow(clippy::needless_pass_by_value)] // system parameters
 pub fn open_options(
     In(phase): In<&'static str>,

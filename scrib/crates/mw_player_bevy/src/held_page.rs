@@ -1,4 +1,4 @@
-//! The player's body holds a page (`sf_held_page_bevy`): what the framework leaves to the game. A page taken out gives the body
+//! The player's body holds a page (`ol_held_page_bevy`): what the framework leaves to the game. A page taken out gives the body
 //! what a use needs (as a level's held box and a seat's lead-in do), and once the hands are empty again what it brought is taken
 //! back: a [`HeldHost`] left behind keeps the body's drawn frame written for nothing. A blow that does not stagger counts as a
 //! hit too, so every [`HitLanded`] on the body is told on.
@@ -6,15 +6,15 @@
 use bevy_ecs::prelude::*;
 use bevy_transform::prelude::*;
 use mw_game_core::player::PlayerBody;
-use sf_people_bevy::held_host::{self, HUMANOID_FAMILY, HeldDrawn, HeldHost, UseSpace};
-use sf_action_bevy::ActionBody;
-use sf_anim_bevy::AnimSystems;
-use sf_combat_bevy::HitLanded;
-use sf_held_page_bevy::{HeldPagePlugin, HeldPageSystems, HolderStruck, PageInHands, PageTaken};
-use sf_interaction_bevy::{ActiveUse, HolderBones, ObjectUser, UseClock};
-use sf_physics_bevy::HeldAttach;
+use ol_people_bevy::held_host::{self, HUMANOID_FAMILY, HeldDrawn, HeldHost, UseSpace};
+use ol_action_bevy::ActionBody;
+use ol_anim_bevy::AnimSystems;
+use ol_combat_bevy::HitLanded;
+use ol_held_page_bevy::{HeldPagePlugin, HeldPageSystems, HolderStruck, PageInHands, PageTaken};
+use ol_interaction_bevy::{ActiveUse, HolderBones, ObjectUser, UseClock};
+use ol_physics_bevy::HeldAttach;
 
-pub use sf_held_page_bevy::{CoversPages, TUNABLES};
+pub use ol_held_page_bevy::{CoversPages, TUNABLES};
 
 /// On a body whose [`HeldHost`] a page brought.
 #[derive(Component)]

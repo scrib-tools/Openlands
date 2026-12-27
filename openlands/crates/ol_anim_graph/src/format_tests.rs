@@ -1,7 +1,7 @@
 //! The guard of [`GRAPH_FORMAT`]: the bytes of one compiled graph with every node, op, condition and blend, written by
 //! hand, so nothing but the format of the types changes them.
 
-use sf_bake::Digest;
+use ol_bake::Digest;
 
 use crate::{Blend, CompiledGraph, Condition, GRAPH_FORMAT, NodeKind, Op};
 

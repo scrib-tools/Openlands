@@ -1,5 +1,5 @@
-//! The towns' dusk lamp rounds (`superfargoth/docs/specs/ai-freetime.md` section 5, slice
-//! `AI27f`): which NPC lights which street lamps, as data (`bevyrrowind/base/ai/lamp_rounds.ron`),
+//! The towns' dusk lamp rounds (`openlands/docs/specs/ai-freetime.md` section 5, slice
+//! `AI27f`): which NPC lights which street lamps, as data (`scrib/base/ai/lamp_rounds.ron`),
 //! resolved against the record content at load into what
 //! [`MorrowindAmbientRules::with_round`](crate::MorrowindAmbientRules::with_round) takes.
 //!
@@ -17,9 +17,9 @@
 use std::collections::BTreeSet;
 
 use serde::Deserialize;
-use sf_ai::ActorKey;
-use sf_records::{RecordDb, RecordId, SourceId};
-use sf_world::PlacementId;
+use ol_ai::ActorKey;
+use ol_records::{RecordDb, RecordId, SourceId};
+use ol_world::PlacementId;
 use tes3::esp::{Cell, Light, Npc};
 
 use crate::ambient::{NoShelter, shelter_veto};

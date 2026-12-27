@@ -1,4 +1,4 @@
-//! Emitter classes on the NIF content's glowing surfaces (`superfargoth/docs/specs/emitters.md` E1): a NIF emissive
+//! Emitter classes on the NIF content's glowing surfaces (`openlands/docs/specs/emitters.md` E1): a NIF emissive
 //! colour (glowing through the base texture) or a glow map takes the terms of its `sf.render.emitter_class` instead of
 //! the classic "fully lit at the interior exposure" ([`crate::emissive_nits`], weight 1).
 //!
@@ -20,9 +20,9 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{LazyLock, Mutex, PoisonError, RwLock};
 
 use bevy::prelude::*;
-use sf_emitters::{Classes, Terms};
-use sf_tunables_bevy::sf_tunables::{Def, Group, RegisterError, Source, Spec, TunableId, def};
-use sf_tunables_bevy::{SetBy, TunableSystems, Tunables, TunablesAppExt};
+use ol_emitters::{Classes, Terms};
+use ol_tunables_bevy::ol_tunables::{Def, Group, RegisterError, Source, Spec, TunableId, def};
+use ol_tunables_bevy::{SetBy, TunableSystems, Tunables, TunablesAppExt};
 
 /// The source kinds this adapter names (defined beside the far bake's adapter, which resolves the same classes for
 /// blended far proxies, E1c).
@@ -42,7 +42,7 @@ pub const EMITTERS: Def<&'static str> = def!(choice "render.emitters" = "classes
 
 /// Upper end of the per-class sliders, nits (the format's default cap).
 // tunables: const (slider range, the class's own `max_nits` caps the value)
-const MAX_SLIDER_NITS: f64 = sf_emitters::DEFAULT_MAX_NITS as f64;
+const MAX_SLIDER_NITS: f64 = ol_emitters::DEFAULT_MAX_NITS as f64;
 
 /// Upper end of the per-class tint sliders (a tint is a colour in 0-1; a record may go past it).
 // tunables: const (slider range)
@@ -57,7 +57,7 @@ pub struct Tag {
     /// The emissive texture's VFS reference, for the classes' `matches`.
     pub texture: Option<String>,
     /// The material's lit look (base colour, reflectance): a self-lit class takes it away
-    /// (`sf_emitters::EmitterClass::self_lit`) and any other terms put it back. `None`: a material whose base this
+    /// (`ol_emitters::EmitterClass::self_lit`) and any other terms put it back. `None`: a material whose base this
     /// module leaves alone (run-time emissive on a clone, [`crate::set_emissive`]): it takes a class's brightness only.
     pub lit: Option<(Color, f32)>,
 }
@@ -98,7 +98,7 @@ fn class_terms_in(active: &Active, source: &str, texture: Option<&str>) -> Optio
 }
 
 /// Every class's live terms, by class name; empty with `render.emitters` on `classic` (the far field's
-/// `sf_lod_bevy::FarEmitterTerms`, re-read when [`generation`] changes).
+/// `ol_lod_bevy::FarEmitterTerms`, re-read when [`generation`] changes).
 pub fn live_class_terms() -> HashMap<String, Terms> {
     let active = ACTIVE.read().unwrap_or_else(PoisonError::into_inner);
     if !active.on {
@@ -136,7 +136,7 @@ fn look(tag: &Tag, material: &StandardMaterial) -> (Color, f32, LinearRgba, f32)
     let t = terms(tag.source, tag.texture.as_deref());
     let (base, reflectance) = tag.lit.unwrap_or((material.base_color, material.reflectance));
     if let (true, Some(_)) = (t.self_lit, tag.lit) {
-        let [r, g, b] = sf_emitters::hue([tag.colour.red, tag.colour.green, tag.colour.blue]);
+        let [r, g, b] = ol_emitters::hue([tag.colour.red, tag.colour.green, tag.colour.blue]);
         return (Color::BLACK.with_alpha(base.alpha()), 0.0, tinted(LinearRgba::rgb(r, g, b), t.tint) * t.scale, t.weight);
     }
     (base, reflectance, tinted(tag.colour, t.tint) * t.scale, t.weight)
@@ -215,7 +215,7 @@ pub fn add(app: &mut App) {
 
 /// Registers one class's `render.emitter.<class>.nits` / `.floor` / `.tint_r` / `.tint_g` / `.tint_b`, its record's
 /// values as the defaults.
-fn register_class(tunables: &mut Tunables, name: &str, class: &sf_emitters::EmitterClass) -> Result<ClassIds, Vec<RegisterError>> {
+fn register_class(tunables: &mut Tunables, name: &str, class: &ol_emitters::EmitterClass) -> Result<ClassIds, Vec<RegisterError>> {
     let [nits, floor, r, g, b] = class_values(class);
     let spec = |field: &str, v: f64, max: f64, help: &str| {
         // tunables: not in the catalog (one set per emitter class of the loaded records; `register_classes` puts them in the generated folder)
@@ -237,7 +237,7 @@ fn register_class(tunables: &mut Tunables, name: &str, class: &sf_emitters::Emit
 }
 
 /// A class record's values, in the order of [`register_class`].
-fn class_values(class: &sf_emitters::EmitterClass) -> [f64; 5] {
+fn class_values(class: &ol_emitters::EmitterClass) -> [f64; 5] {
     [class.nits, class.min_on_screen, class.tint[0], class.tint[1], class.tint[2]].map(f64::from)
 }
 

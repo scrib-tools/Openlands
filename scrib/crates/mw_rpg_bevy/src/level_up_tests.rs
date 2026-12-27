@@ -10,13 +10,13 @@ use bevy_app::App;
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use mw_game_core::player::PlayerCharacter;
-use sf_rpg::level_up::{OFFER_MENU, OFFER_SLEEP, OfferTrigger};
-use sf_rpg::rest::{RestKind, RestPlan};
-use sf_stats_bevy::Stats;
-use sf_stats_bevy::sf_stats::{CauseKind, StatOp, StatOwner};
-use sf_stats_bevy::StatCommand;
-use sf_tunables_bevy::Tunables;
-use sf_ui_bevy::Toasts;
+use ol_rpg::level_up::{OFFER_MENU, OFFER_SLEEP, OfferTrigger};
+use ol_rpg::rest::{RestKind, RestPlan};
+use ol_stats_bevy::Stats;
+use ol_stats_bevy::ol_stats::{CauseKind, StatOp, StatOwner};
+use ol_stats_bevy::StatCommand;
+use ol_tunables_bevy::Tunables;
+use ol_ui_bevy::Toasts;
 use smallvec::smallvec;
 
 use crate::level_up::{LevelUpAsk, LevelUpChosen, LevelUpOffered, LevelUpState};
@@ -45,7 +45,7 @@ fn player(app: &mut App) -> Entity {
 }
 
 /// The player's base of a stat.
-pub(crate) fn base(app: &mut App, stat: sf_stats_bevy::sf_stats::StatIdx) -> f32 {
+pub(crate) fn base(app: &mut App, stat: ol_stats_bevy::ol_stats::StatIdx) -> f32 {
     let e = player(app);
     let stats = app.world().resource::<MwStats>().clone();
     app.world().get::<Stats>(e).unwrap().sheet.view(&stats.table.table).base(stat)
@@ -161,7 +161,7 @@ fn level_up_rows_tell_what_each_attribute_does() {
     let e = player(&mut app);
     let world = app.world();
     let words = mw_controls_bevy::strings().0;
-    let (model, stats) = crate::level_up::screen_model(Some(&words), world.resource::<MwStats>(), world.resource::<sf_stats_bevy::StatRules>(), world.get::<Stats>(e).unwrap());
+    let (model, stats) = crate::level_up::screen_model(Some(&words), world.resource::<MwStats>(), world.resource::<ol_stats_bevy::StatRules>(), world.get::<Stats>(e).unwrap());
     assert_eq!((model.rows.len(), stats.len()), (8, 8));
     for row in &model.rows {
         assert!(row.value.contains(" → ") && !row.value.contains(&row.name), "{row:?}");
@@ -172,13 +172,13 @@ fn level_up_rows_tell_what_each_attribute_does() {
 /// A class shows its own picture, never the stand-in the creation screen takes.
 #[test]
 fn a_class_without_a_picture_of_its_own_shows_none() {
-    let mut db = sf_records::RecordDb::new();
-    db.register_serde::<sf_rpg::chargen::ChargenFlow>(sf_rpg::chargen::FLOW_RECORD).unwrap();
+    let mut db = ol_records::RecordDb::new();
+    db.register_serde::<ol_rpg::chargen::ChargenFlow>(ol_rpg::chargen::FLOW_RECORD).unwrap();
     let source = db.add_source("made up", &[]);
-    let outcome = sf_records::apply_record_file(&mut db, source, &mw_base::GAME.text("records/chargen.ron"), sf_records::RecordFormat::Ron).unwrap();
+    let outcome = ol_records::apply_record_file(&mut db, source, &mw_base::GAME.text("records/chargen.ron"), ol_records::RecordFormat::Ron).unwrap();
     assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
     let there = |file: &str| ["textures/levelup/weaver.dds", "textures/levelup/warrior.dds"].contains(&file);
-    let of = |class: &str| crate::level_up::class_picture(&db, &sf_records::RecordId::new(class), there);
+    let of = |class: &str| crate::level_up::class_picture(&db, &ol_records::RecordId::new(class), there);
     assert_eq!(of("Weaver").as_deref(), Some("textures/levelup/weaver.dds"));
     assert_eq!(of("Warrior").as_deref(), Some("textures/levelup/warrior.dds"));
     assert_eq!(of("Potter"), None);

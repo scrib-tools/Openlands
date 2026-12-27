@@ -1,7 +1,7 @@
 //! Settings on trial (`apply = Confirm`) and options given while running (`options_from`),
 //! menus.md §5, under made-up names.
 
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
 
 use crate::records::SettingApply;
 use crate::*;

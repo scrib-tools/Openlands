@@ -1,9 +1,9 @@
 //! Bases of made-up names on the walker host: a base at a spot (no furniture), and a slot base this body has no clip for.
 
 use bevy_math::Quat;
-use sf_ai::slot_use::SlotPhase;
-use sf_interaction_bevy::IndexChange;
-use sf_interaction_bevy::sf_interaction::{Entrance, Frame, Side};
+use ol_ai::slot_use::SlotPhase;
+use ol_interaction_bevy::IndexChange;
+use ol_interaction_bevy::ol_interaction::{Entrance, Frame, Side};
 
 use super::super::slot_use_tests::pose_def;
 use super::*;
@@ -65,10 +65,10 @@ fn a_base_at_a_spot_stands_before_its_thing_while_its_moves_run() {
         assert_eq!(asks, ["enter loiter", "take mug", "use mug drink", "put back mug", "leave loiter"], "{id}");
         let (at, yaw, mug) = came.expect("it came to its spot");
         let off = (mug - at).with_y(0.0);
-        let turn = sf_people_bevy::lead_in::wrap(off.x.atan2(off.z) - yaw).abs().to_degrees();
+        let turn = ol_people_bevy::lead_in::wrap(off.x.atan2(off.z) - yaw).abs().to_degrees();
         println!("measurement: {id}: {:.2} m from the mug, {turn:.0} degrees off facing it", off.length());
         if id == "t.toast" {
-            let (arrive, deg) = (sf_ai::ExecConfig::default().arrive_dist_m, app.world().resource::<InteractionSettings>().0.use_stand_turn_deg);
+            let (arrive, deg) = (ol_ai::ExecConfig::default().arrive_dist_m, app.world().resource::<InteractionSettings>().0.use_stand_turn_deg);
             assert!((off.length() - 0.7).abs() <= 2.0 * arrive, "{} m from the mug", off.length());
             assert!(turn <= deg + 30.0, "it faces the mug: {turn} degrees off");
         }

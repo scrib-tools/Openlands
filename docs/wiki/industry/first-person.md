@@ -22,7 +22,7 @@
 - **Melee.** Dark Messiah: full-body awareness, view punch, a one-button kick, pervasive physics. Chivalry and
   Mordhau: blade sampled along sockets each tick; view turn "drags" swings; Mordhau caps turn speed during a swing.
   KCD locks on with a five-point star. Pairing a direction input with an aim constraint is the norm
-  (`superfargoth/docs/research/animation/07*.md` s2.3, `08*.md` s2).
+  (`openlands/docs/research/animation/07*.md` s2.3, `08*.md` s2).
 - **Comfort options** are expected: bob, shake, FOV, auto-camera off (Dying Light, Mirror's Edge).
 
 ## Who ships it
@@ -40,9 +40,9 @@ Unity: no built-in equivalent found, so no claim.
 Hybrid design, like UE 5.5: one gameplay body, two render bodies. The head goes to a layer only lights and the traced
 scene see, the arms are redrawn in a viewmodel pass with their own FOV and a near depth slice in one pass (built, FP-2b
 awaiting owner), and the world body supplies shadows. Open: neck line when looking down, per-move camera amount,
-kick and view punch, turn cap during swing. See `superfargoth/docs/specs/first-person.md` and
-`superfargoth/docs/research/animation/15-audit-and-plan-2026-11-12.md` s4.
+kick and view punch, turn cap during swing. See `openlands/docs/specs/first-person.md` and
+`openlands/docs/research/animation/15-audit-and-plan-2026-11-12.md` s4.
 
 ## Sources
-- `superfargoth/docs/specs/first-person.md` "Industry comparison"; animation research 07, 08, 11 s5-6, 14 s2, 15 s4.
+- `openlands/docs/specs/first-person.md` "Industry comparison"; animation research 07, 08, 11 s5-6, 14 s2, 15 s4.
 - Web research done 2026-11-12 for the RDR2 and Unity rows only; other rows keep their links above.

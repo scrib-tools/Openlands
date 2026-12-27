@@ -8,13 +8,13 @@ use std::time::Duration;
 use bevy_app::{Last, Update};
 use bevy_math::{DVec3, Quat, Vec3};
 use mw_ai::MorrowindPolicy;
-use sf_ai::{CombatConfig, DirectiveKind, DirectiveSource, DirectiveSpec, GameTime, HostileReason, PerceptClock};
-use sf_ai_bevy::AiBodilessStats;
-use sf_controller::Locomotion;
-use sf_controller_bevy::MoverParams;
-use sf_tunables_bevy::{SetBy, SetTunable};
-use sf_world::{PlacementOverlay, WorldspaceId};
-use sf_world_bevy::{StreamingSystems, WorldspaceRegistry, to_grid};
+use ol_ai::{CombatConfig, DirectiveKind, DirectiveSource, DirectiveSpec, GameTime, HostileReason, PerceptClock};
+use ol_ai_bevy::AiBodilessStats;
+use ol_controller::Locomotion;
+use ol_controller_bevy::MoverParams;
+use ol_tunables_bevy::{SetBy, SetTunable};
+use ol_world::{PlacementOverlay, WorldspaceId};
+use ol_world_bevy::{StreamingSystems, WorldspaceRegistry, to_grid};
 
 use super::*;
 use crate::link_cross::tests::{HOME_X, ID, Scene, arrive, inside, out_at, outside, scene_with, settle_steady};
@@ -276,7 +276,7 @@ fn the_party_is_everyone_down_the_line_once() {
 
 #[test]
 fn spots_are_behind_and_beside_first_and_never_through_a_wall() {
-    use sf_nav::{GridBackend, GridCell, GridConfig, PolyFlags};
+    use ol_nav::{GridBackend, GridCell, GridConfig, PolyFlags};
     let mut backend = GridBackend::new(GridConfig { cell_size: 1.0, tile_cells: 20 }).unwrap();
     // A wall along z = 9, a door's sill at z = 10.5 with the room beyond.
     let rows: Vec<String> = (0..20).map(|z| if z < 10 { "#".repeat(20) } else { ".".repeat(20) }).collect();

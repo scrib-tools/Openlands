@@ -1,8 +1,8 @@
 //! Where the runtime's canonical tiles come from (terrain.md "Runtime"): the bake store
 //! (`bake::BakedTerrain`, feature `bake`) or anything else that produces the same products on
-//! demand, such as a generator evaluating a height function per tile (`sf_worldgen::tiles`).
+//! demand, such as a generator evaluating a height function per tile (`ol_worldgen::tiles`).
 //!
-//! The runtime (`sf_terrain_bevy`) calls these from its async loads, so every method must be safe
+//! The runtime (`ol_terrain_bevy`) calls these from its async loads, so every method must be safe
 //! to call from several threads at once, and a tile must depend only on its coordinate: GPU
 //! clipmaps and CPU height queries read the same resident tiles, so whatever a provider returns
 //! is what both see.
@@ -16,7 +16,7 @@
 
 use std::sync::Arc;
 
-use sf_world::WorldspaceId;
+use ol_world::WorldspaceId;
 
 use crate::layers::LayerMap;
 use crate::product::{LayerArrays, LayerCap, MacroProduct, TileProduct};

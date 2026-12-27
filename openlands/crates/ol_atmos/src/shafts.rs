@@ -7,7 +7,7 @@
 //!
 //! Here: where the sun sits on screen (none behind the camera), how strongly the effect applies as
 //! the sun leaves the screen, the forward lobe normalised to 1 at the sun, the multiplier, and the
-//! step of each blur pass. The shaders (`sf_atmos_bevy` `shaders/shafts_*.wesl`, vendored
+//! step of each blur pass. The shaders (`ol_atmos_bevy` `shaders/shafts_*.wesl`, vendored
 //! `render_sky.wesl` patch "own, LSO") apply the same formulas; change both together.
 
 use glam::{Mat4, Vec2, Vec3};
@@ -97,7 +97,7 @@ pub const LUMINANCE: Vec3 = Vec3::new(0.2126, 0.7152, 0.0722);
 const MIN_LUMINANCE: f32 = 6.1e-5;
 
 /// The planet-shadow terminator's half width in the cosine to the zenith (≈ 0.5°): the twin of
-/// `planet_lit_at` in `sf_atmos_bevy` `key_light.wesl`.
+/// `planet_lit_at` in `ol_atmos_bevy` `key_light.wesl`.
 // tunables: const (twin of key_light.wesl planet_lit_at's smoothing: change both together)
 const TERMINATOR_HALF_WIDTH: f32 = 0.004;
 

@@ -198,7 +198,7 @@ fn runs_join_when_they_touch_overlap_or_nearly_meet() {
 /// The live tunable reaches the upload.
 #[test]
 fn the_gap_follows_its_tunable() {
-    use sf_tunables_bevy::{SetBy, Tunables, TunablesPlugin};
+    use ol_tunables_bevy::{SetBy, Tunables, TunablesPlugin};
     let mut app = App::new();
     app.add_plugins(TunablesPlugin);
     super::add_tunables(&mut app);

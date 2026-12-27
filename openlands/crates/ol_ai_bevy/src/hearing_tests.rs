@@ -7,11 +7,11 @@
 
 use bevy_app::App;
 use glam::Vec3;
-use sf_ai::{HeardNoise, NoiseKindId, Notify, PerceptTarget, PerceptionProfile};
-use sf_controller_bevy::Mover;
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_world::Location;
+use ol_ai::{HeardNoise, NoiseKindId, Notify, PerceptTarget, PerceptionProfile};
+use ol_controller_bevy::Mover;
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_world::Location;
 
 use super::*;
 use crate::sight_tests::{EYE, PLAYER, app, level, observer, step, wpos};

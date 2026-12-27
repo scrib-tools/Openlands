@@ -1,4 +1,4 @@
-//! The ways to a window's pick (`sf_rpg::chargen::ChargenWay`), over [`crate::chargen_windows`]: a menu, then the window's list or
+//! The ways to a window's pick (`ol_rpg::chargen::ChargenWay`), over [`crate::chargen_windows`]: a menu, then the window's list or
 //! a form whose fields open a chooser, or questions and what the answers come to. Which ways there are, their words, the form's
 //! fields and the questions' results are the flow's files (`base/records/chargen.ron`, `chargen_class.ron`, `chargen_questions.ron`).
 //!
@@ -26,13 +26,13 @@ use std::collections::BTreeMap;
 
 use bevy_log::warn;
 use mw_rpg::checks::stat_name;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::chargen::{
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::chargen::{
     Asking, ChargenFlow, ChargenForm, ChargenWindow, FieldKind, FormField, FormValues, Question, QuestionSource, Questionnaire, StepKind, StepSource, WalkStep, Way, WindowText,
 };
-use sf_rpg::rules::splitmix64;
-use sf_ui::{FluentArgs, Localizer};
-use sf_ui_screens::{ChargenWindowPart, ChargenWindowsIntent, ChargenWindowsModel, ChargenWindowsPart};
+use ol_rpg::rules::splitmix64;
+use ol_ui::{FluentArgs, Localizer};
+use ol_ui_screens::{ChargenWindowPart, ChargenWindowsIntent, ChargenWindowsModel, ChargenWindowsPart};
 use tes3::esp::Class;
 
 use crate::chargen_made::{DRAFT, class_of};

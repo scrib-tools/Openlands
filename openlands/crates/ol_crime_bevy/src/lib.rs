@@ -1,4 +1,4 @@
-//! Bevy shell for [`sf_crime`] (`docs/specs/crime.md` "Crates and layers": host systems and the
+//! Bevy shell for [`ol_crime`] (`docs/specs/crime.md` "Crates and layers": host systems and the
 //! wiring to AI). Slice `LW4b2`: the stealth tunables; slice `LW6`: the crime host ([`host`]:
 //! lock and trap state, the activation gate, lock requests, takes and the stolen ledgers); slice
 //! `LW7`: its `sf/crime` save ([`save`]); slice `LW9a`: reports, delivery and bounty ([`reports`]);
@@ -10,11 +10,11 @@
 //!   (net `Gameplay`, scope `Dev`, source `Guess`). Their defaults are the struct's
 //!   ([`StandardDetectionConfig::default`]; a test keeps the two equal).
 //! - [`CrimeStealthPlugin`]: binds them into [`CrimeStealthSettings`] and installs
-//!   `StandardDetection::new(settings)` as `sf_ai_bevy`'s [`AiDetectionRules`] on the first frame,
+//!   `StandardDetection::new(settings)` as `ol_ai_bevy`'s [`AiDetectionRules`] on the first frame,
 //!   then again (an `Arc` swap) only when a value changed, in `PreUpdate` after the tunable bind,
 //!   so the fixed-tick sight of the same frame reads the new rules.
 //! - **Ownership:** the plugin owns `AiDetectionRules` while the installed rules are the last ones
-//!   it put there. Once something else replaces them (a game's own [`sf_crime::DetectionRules`],
+//!   it put there. Once something else replaces them (a game's own [`ol_crime::DetectionRules`],
 //!   after the first frame), a tunable change no longer touches the resource; a game that brings
 //!   its own rules from the start simply doesn't add this plugin.
 
@@ -23,10 +23,10 @@ use std::sync::Arc;
 
 use bevy_app::{App, Plugin, PreUpdate};
 use bevy_ecs::prelude::*;
-use sf_ai_bevy::AiDetectionRules;
-use sf_crime::{DetectionRules, StandardDetection, StandardDetectionConfig};
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
-use sf_tunables_bevy::{TunableSystems, TunablesAppExt};
+use ol_ai_bevy::AiDetectionRules;
+use ol_crime::{DetectionRules, StandardDetection, StandardDetectionConfig};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
+use ol_tunables_bevy::{TunableSystems, TunablesAppExt};
 
 pub mod arrest;
 pub mod challenge;
@@ -72,7 +72,7 @@ pub use arrest::{
     advance_arrests,
 };
 /// The rules this host runs.
-pub use sf_crime;
+pub use ol_crime;
 pub use concern::{
     CONCERN_TUNABLES, Concern, ConcernChanged, CrimeConcernSettings, CrimeConcerns, JurisdictionEntered, update_concerns,
 };
@@ -158,7 +158,7 @@ pub const TUNABLES: &[&dyn AnyDef] = &[
 pub struct CrimeStealthSettings(pub StandardDetectionConfig);
 
 /// Binds [`TUNABLES`] and keeps [`AiDetectionRules`] = `StandardDetection` with their values
-/// (module docs). Needs no other plugin; with `sf_tunables_bevy::TunablesPlugin` the values follow
+/// (module docs). Needs no other plugin; with `ol_tunables_bevy::TunablesPlugin` the values follow
 /// the console, files and presets live.
 #[derive(Default)]
 pub struct CrimeStealthPlugin;

@@ -9,8 +9,8 @@
 // @location(1) corner in [-1, 1]², @location(2) (rank, size t, phase, 0):
 // a drop shows while rank < intensity.
 
-import sf_render_order_bevy::translucent_fog::{view_fog, view_fog_apply, FOG_BLEND};
-import sf_render_order_bevy::lamp_light::lamp_on;
+import ol_render_order_bevy::translucent_fog::{view_fog, view_fog_apply, FOG_BLEND};
+import ol_render_order_bevy::lamp_light::lamp_on;
 import bevy_pbr::render::{
     mesh_view_bindings::view,
     view_transformations::position_world_to_clip,

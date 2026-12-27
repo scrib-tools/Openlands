@@ -9,15 +9,15 @@ use bevy::MinimalPlugins;
 use bevy::time::TimeUpdateStrategy;
 use bevy_app::FixedMain;
 use glam::DVec3;
-use sf_console_bevy::ConsolePlugin;
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_nav::{
+use ol_console_bevy::ConsolePlugin;
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_nav::{
     AgentClassId, AreaDef, AreaId, AreaTable, FullCoverage, Goal, GridBackend, GridCell,
     GridConfig, MAX_CLASSES, NavError, PathPriority, PathQuery, PathResult, PathStatus, PolyFlags,
     QueryFilter, QueryService, RequestId,
 };
-use sf_world::{Location, WorldspaceId};
+use ol_world::{Location, WorldspaceId};
 
 use super::*;
 

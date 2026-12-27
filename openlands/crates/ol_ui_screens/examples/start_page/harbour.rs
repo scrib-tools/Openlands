@@ -6,9 +6,9 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use serde::Deserialize;
-use sf_ui::progress::{WorkFailure, minutes_shown};
-use sf_ui::setup_parts::{PartNow, PartState, Stock};
-use sf_ui_screens::{PartId, SetupFolder, StartIntent, StartMod, StartMods, StartPageModel, StartRun};
+use ol_ui::progress::{WorkFailure, minutes_shown};
+use ol_ui::setup_parts::{PartNow, PartState, Stock};
+use ol_ui_screens::{PartId, SetupFolder, StartIntent, StartMod, StartMods, StartPageModel, StartRun};
 
 /// The step all parts are of.
 const STEP: &str = "harbour";

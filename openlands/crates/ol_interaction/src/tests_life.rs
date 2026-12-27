@@ -2,8 +2,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_rpg::rules::FactValue;
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_rpg::rules::FactValue;
 
 use crate::data::{DataIssue, Vocabulary, register_kinds};
 use crate::life::{Find, StandSpot};
@@ -72,7 +72,7 @@ const RECORDS: &str = r#"
     )),
 "#;
 
-fn compile(text: &str) -> (LifeTable, Vec<DataIssue>, Vec<sf_records::FileError>) {
+fn compile(text: &str) -> (LifeTable, Vec<DataIssue>, Vec<ol_records::FileError>) {
     let mut db = RecordDb::new();
     register_kinds(&mut db).unwrap();
     let src = db.add_source("test", &[]);

@@ -1,7 +1,7 @@
 //! `LW1` ownership tests (crime.md "Tests", Ownership): exact verdicts.
 
-use sf_ids::ActorKey;
-use sf_records::RecordId;
+use ol_ids::ActorKey;
+use ol_records::RecordId;
 
 use crate::{
     ActorTargetState, Owner, OwnerCtx, OwnerKey, OwnerRules, Ownership, OwnershipVerdict, StandardOwnership, StandardUse,

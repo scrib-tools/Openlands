@@ -7,9 +7,9 @@ use bevy_ecs::prelude::*;
 use bevy_math::{Vec2, Vec3};
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
 use bevy_transform::components::Transform;
-use sf_action::{ActionClass, ActionState, CharacterId, CharacterParams, Command, FREERUN_RULES, RuleKey};
-use sf_controller::{Locomotion, MoverParams};
-use sf_coords::WorldPos;
+use ol_action::{ActionClass, ActionState, CharacterId, CharacterParams, Command, FREERUN_RULES, RuleKey};
+use ol_controller::{Locomotion, MoverParams};
+use ol_coords::WorldPos;
 
 use crate::tests_mantle::{Course, course_boxes, rules_and};
 use crate::*;
@@ -36,7 +36,7 @@ fn sprint(tick: Res<ActionTick>, press: Res<Press>, mut characters: Query<&mut A
 /// The feet each tick with the move that played.
 fn run(boxes: &[(Vec3, Vec3)], press: Press, freerun: bool, ticks: usize) -> Vec<(Vec3, RuleKey)> {
     let mut app = App::new();
-    app.add_plugins((TimePlugin, SfActionPlugin::<Course>::default()))
+    app.add_plugins((TimePlugin, OlActionPlugin::<Course>::default()))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .insert_resource(course_boxes(boxes))
         .insert_resource(rules_and(&FREERUN_RULES))

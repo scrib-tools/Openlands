@@ -15,11 +15,11 @@ use bevy_log::error;
 use bevy_math::{I64Vec3, Quat, Vec3, Vec3A, Vec4};
 use bevy_time::Time;
 use bevy_transform::components::{GlobalTransform, Transform};
-use sf_coords::WorldPos;
-use sf_fx::{Budget, EffectDef, EmitterDef, FlameSettings, FxSource, Light, Load, Spawn, StandingFx};
-use sf_render_order_bevy::DrawBand;
-use sf_world_bevy::big_space::grid::cell::CellCoord;
-use sf_world_bevy::to_grid;
+use ol_coords::WorldPos;
+use ol_fx::{Budget, EffectDef, EmitterDef, FlameSettings, FxSource, Light, Load, Spawn, StandingFx};
+use ol_render_order_bevy::DrawBand;
+use ol_world_bevy::big_space::grid::cell::CellCoord;
+use ol_world_bevy::to_grid;
 
 use crate::FxSettings;
 use crate::effects::{Numbers, SEATS, Seats, Variant};
@@ -270,8 +270,8 @@ impl Standing {
             let free = |g: &Group| g.seats[..g.room].iter().position(|s| *s == Seat::Free);
             let found = self.groups.iter().filter(|(_, g)| same(g)).filter_map(|(id, g)| free(g).map(|seat| (*id, seat))).min();
             let (id, seat) = found.unwrap_or_else(|| {
-                let each = ((def.most() as f32 * settings.amount).ceil() as u32).clamp(1, sf_fx::MAX_CAPACITY);
-                let room = if edge > 0.0 { SEATS.min((sf_fx::MAX_CAPACITY / each) as usize) } else { 1 };
+                let each = ((def.most() as f32 * settings.amount).ceil() as u32).clamp(1, ol_fx::MAX_CAPACITY);
+                let room = if edge > 0.0 { SEATS.min((ol_fx::MAX_CAPACITY / each) as usize) } else { 1 };
                 let skin = pool.skin(def, around.server.as_deref());
                 let skin = Skin { variant: Variant { textured: skin.variant.textured, ..Variant::shared(def, each * room as u32) }, ..skin };
                 self.next = self.next.wrapping_add(1);

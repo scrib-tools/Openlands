@@ -6,7 +6,7 @@
 //!
 //! The pipeline per frame (locomotion.md):
 //! - Something writes a [`LocomotionIntent`]: player input, AI, scripts, or
-//!   the [`PathFollower`] that drives NPCs until `sf_ai` exists.
+//!   the [`PathFollower`] that drives NPCs until `ol_ai` exists.
 //! - [`KinematicMover::step_batch`] springs every character's velocity and
 //!   facing toward its intent (Holden's spring character, exact closed
 //!   forms), blends in last update's `Drive` root motion, sweeps the capsule
@@ -21,7 +21,7 @@
 //!   character space). Root motion flows back into the next mover step.
 //!
 //! Conventions: Y up, meters, yaw in radians about +Y with yaw 0 facing +Z
-//! (the character space of `sf_anim`). Positions are [`sf_coords::WorldPos`].
+//! (the character space of `ol_anim`). Positions are [`ol_coords::WorldPos`].
 //!
 //! Spec: `docs/specs/locomotion.md`.
 
@@ -53,7 +53,7 @@ mod terrain;
 mod trajectory;
 
 /// For crates above that declare tunables of their own.
-pub use sf_tunables;
+pub use ol_tunables;
 pub use avoid::{AvoidAgent, AvoidParams, AvoidRole, Avoidance};
 pub use body_turn::{
     BODY_TURN_TUNABLES, BodyTurn, BodyTurnParams, TURN_CLIPS_ON, TURN_JOIN_S, TURN_MAX_STRETCH, TURN_MIN_DEG, TURN_SETTLE_HALFLIFE_S, TURN_SLACK_DEG, TURN_STEP_DEG, TurnClip, TurnInput,
@@ -64,7 +64,7 @@ pub use context::{Affordance, ContextHit, ContextParams, ContextProbes, ContextQ
 pub use correction::{CorrectionParams, RenderCorrection};
 pub use frame::{CharacterFrame, TickPose};
 /// The motion type of [`Locomotion::moved`] (re-exported for hosts that feed it on).
-pub use sf_anim::RootDelta;
+pub use ol_anim::RootDelta;
 pub use intent::{Gait, GaitSpeeds, LocomotionIntent, StopAhead};
 pub use motion::{MotionState, SpringParams, TurnRates, forward, spring_character, spring_yaw, turn_toward, wrap_angle};
 pub use mover::{CRUSH_DEPTH_M, EDGE_SLIDE, MOVER_TUNABLES, SWIM_RISE_MPS, SWIM_SPEED_SCALE, Crush, KinematicMover, Locomotion, MoveInput, MoverMode, MoverParams, RootMotion, Squeeze, WaterFloor, block_by, separate, separate_moved};

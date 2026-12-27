@@ -2,7 +2,7 @@
 
 use std::fmt;
 
-use sf_action::Tick;
+use ol_action::Tick;
 
 use crate::{EventLog, Sight, Step, Words};
 

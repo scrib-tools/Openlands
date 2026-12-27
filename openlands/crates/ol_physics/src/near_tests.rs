@@ -3,8 +3,8 @@
 #![allow(clippy::cast_precision_loss)]
 
 use glam::{IVec3, Quat, Vec3};
-use sf_controller::{CollisionMesh, SurfaceId};
-use sf_coords::{WorldPos, WorldTransform};
+use ol_controller::{CollisionMesh, SurfaceId};
+use ol_coords::{WorldPos, WorldTransform};
 
 use crate::tests::at;
 use crate::{BodyDesc, BodyKind, HeightShape, Layer, MeshShape, PhysicsParams, PhysicsWorld, ShapeRef};

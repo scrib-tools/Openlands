@@ -20,9 +20,9 @@ use std::collections::BTreeMap;
 
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
-use sf_action::CharacterId;
-use sf_coords::WorldPos;
-use sf_tunables::{Def, Net, Unit, def};
+use ol_action::CharacterId;
+use ol_coords::WorldPos;
+use ol_tunables::{Def, Net, Unit, def};
 use smallvec::SmallVec;
 
 use crate::shape::{HurtShape, closest_points};
@@ -189,7 +189,7 @@ pub struct WorldHit {
     pub distance: f32,
     /// Off the surface, unit.
     pub normal: Vec3,
-    /// The host's number of the surface (`sf_controller::SurfaceId`).
+    /// The host's number of the surface (`ol_controller::SurfaceId`).
     pub surface: u16,
     /// It can move: a door, a loose thing.
     pub on_mover: bool,

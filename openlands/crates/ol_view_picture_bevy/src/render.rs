@@ -35,7 +35,7 @@ use bevy_render::view::{ResolvedCompositingSpace, ViewTarget};
 use bevy_render::{Extract, ExtractSchedule, GpuResourceAppExt, Render, RenderApp, RenderSystems};
 use bevy_shader::{Shader, ShaderCacheError};
 use bevy_ui_render::ui_pass;
-use sf_view_bevy::GameView;
+use ol_view_bevy::GameView;
 
 use crate::{Inbox, ViewPicture, ViewPictures};
 
@@ -232,7 +232,7 @@ fn view_picture(
         orders.decline(order.id);
         return;
     };
-    log::debug!("sf_view_picture_bevy: {size} of a view of {seen}");
+    log::debug!("ol_view_picture_bevy: {size} of a view of {seen}");
 
     // Made for this one picture; wgpu frees them after the submission.
     let device = ctx.render_device().clone();

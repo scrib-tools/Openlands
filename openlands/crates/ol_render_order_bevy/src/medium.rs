@@ -68,7 +68,7 @@ pub struct EyeMedium {
 
 impl EyeMedium {
     /// How something of `colour` (as daylight at the surface would show it) looks from `way_m` away, itself `depth_m` deep: the CPU twin
-    /// of `sf_fx_bevy`'s `water_update.wgsl`.
+    /// of `ol_fx_bevy`'s `water_update.wgsl`.
     #[must_use]
     pub fn seen(&self, colour: Vec3, way_m: f32, depth_m: f32) -> Vec3 {
         let through = (-self.sigma_t * way_m.max(0.0)).exp();
@@ -182,7 +182,7 @@ mod tests {
             let load = format!("textureLoad(medium, vec2<i32>({texel}, 0), 0)");
             assert!(SHADER.contains(&load), "translucent_fog.wesl never reads texel {texel} (`{load}`)");
         }
-        // The twin of sf_water::underwater::EXIT_MIN_RISE (this crate does not depend on sf_water).
+        // The twin of ol_water::underwater::EXIT_MIN_RISE (this crate does not depend on ol_water).
         assert!(SHADER.contains("const MEDIUM_EXIT_MIN_RISE: f32 = 1e-6;"));
     }
 

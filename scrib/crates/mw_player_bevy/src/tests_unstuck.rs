@@ -2,9 +2,9 @@
 
 use bevy_app::App;
 use bevy_math::Vec3;
-use sf_nav::{GridBackend, GridCell, GridConfig, PolyFlags};
-use sf_nav_bevy::NavMeshes;
-use sf_physics::{Layer, ShapeRef};
+use ol_nav::{GridBackend, GridCell, GridConfig, PolyFlags};
+use ol_nav_bevy::NavMeshes;
+use ol_physics::{Layer, ShapeRef};
 
 use super::*;
 use crate::unstuck::FreePlayer;
@@ -45,7 +45,7 @@ impl Place {
         let ws = WorldspaceId::new("test");
         let mut physics = Physics::default();
         for (c, half) in list {
-            physics.insert(&ws, &sf_physics::BodyDesc::fixed(WorldTransform::from_pos(pos(*c + by)), ShapeRef::Box(*half), Layer::STATIC));
+            physics.insert(&ws, &ol_physics::BodyDesc::fixed(WorldTransform::from_pos(pos(*c + by)), ShapeRef::Box(*half), Layer::STATIC));
         }
         physics.worlds.set_active(Some(ws.clone()));
         physics.world_mut(&ws).expect("world").refresh_queries();
@@ -54,9 +54,9 @@ impl Place {
             .insert_resource(ActiveWorldspace(Some(ws)))
             .init_resource::<Time<Real>>()
             .init_resource::<ArrivalSpot>();
-        app.add_plugins(sf_console_bevy::sf_tunables_bevy::TunablesPlugin);
+        app.add_plugins(ol_console_bevy::ol_tunables_bevy::TunablesPlugin);
         app.add_message::<FreePlayer>();
-        sf_nav_bevy::free_place::add(&mut app);
+        ol_nav_bevy::free_place::add(&mut app);
         app.add_systems(Update, unstuck::free_player);
         if let Some(nav) = nav {
             app.insert_resource(nav);
@@ -162,10 +162,10 @@ fn nobody_lands_on_a_roof() {
 /// The distances are the tunables'.
 #[test]
 fn an_override_changes_how_far() {
-    use sf_console_bevy::sf_tunables_bevy::{Tunables, sf_tunables::SetBy};
+    use ol_console_bevy::ol_tunables_bevy::{Tunables, ol_tunables::SetBy};
     let to = freed(&[FLOOR], Vec3::ZERO, MIDDLE, None, |app| {
         let mut t = app.world_mut().resource_mut::<Tunables>();
-        let id = t.0.id_of(&sf_nav_bevy::free_place::FREE_PLACE_LEAST_M).unwrap();
+        let id = t.0.id_of(&ol_nav_bevy::free_place::FREE_PLACE_LEAST_M).unwrap();
         t.0.write(id, 6.0_f32, SetBy::Console).unwrap();
     });
     assert!(to.is_some_and(|t| (6.0..7.0).contains(&t.length())), "{to:?}");
@@ -194,7 +194,7 @@ fn a_second_press_leads_out_of_a_pit() {
     let mut place = Place::new(&PIT, Vec3::ZERO, MIDDLE, None);
     place.came_in(OUTSIDE);
     assert!(place.press().is_some_and(pit));
-    place.wait(sf_nav_bevy::free_place::FREE_PLACE_AGAIN_S.default_value() + 1.0);
+    place.wait(ol_nav_bevy::free_place::FREE_PLACE_AGAIN_S.default_value() + 1.0);
     assert!(place.press().is_some_and(pit), "another time, another trouble: {}", place.at());
 }
 
@@ -242,13 +242,13 @@ fn the_fall_is_forgotten() {
 #[test]
 fn a_seated_body_stays() {
     let mut place = Place::new(&[FLOOR], Vec3::ZERO, MIDDLE, None);
-    place.state().state.seat = Some(sf_action::SeatState {
-        target: sf_action::TargetId(1),
+    place.state().state.seat = Some(ol_action::SeatState {
+        target: ol_action::TargetId(1),
         slot: 0,
-        back: sf_anim::RootPose::IDENTITY,
+        back: ol_anim::RootPose::IDENTITY,
         yaw: 0.0,
         entered: true,
-        stand: sf_anim::RootPose::IDENTITY,
+        stand: ol_anim::RootPose::IDENTITY,
         blend_s: 0.0,
     });
     assert_eq!(place.press(), None);

@@ -48,25 +48,25 @@ use std::collections::{BTreeMap, HashSet};
 
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
-use sf_action_bevy::{ActionBody, ActionCharacter};
-use sf_ai_bevy::{AiActor, AiDirectives, AiEngaged, AiLogicalBody, AiSlotSettings, AiWalking, AiWary};
-use sf_character_bevy::Character;
-use sf_combat_bevy::npc::{NpcEngage, NpcSteer};
-use sf_controller::LocomotionIntent;
-use sf_controller_bevy::{Dormant, MoveIntent, Mover};
-use sf_ids::ActorKey;
-use sf_interaction_bevy::sf_interaction::{
+use ol_action_bevy::{ActionBody, ActionCharacter};
+use ol_ai_bevy::{AiActor, AiDirectives, AiEngaged, AiLogicalBody, AiSlotSettings, AiWalking, AiWary};
+use ol_character_bevy::Character;
+use ol_combat_bevy::npc::{NpcEngage, NpcSteer};
+use ol_controller::LocomotionIntent;
+use ol_controller_bevy::{Dormant, MoveIntent, Mover};
+use ol_ids::ActorKey;
+use ol_interaction_bevy::ol_interaction::{
     Granted, Hold, KindTag, Op, Request, SlotRef, SlotTerms, SlotUser, TagFilter, TagId, UserKey, VERB_OPEN, swing_sign,
 };
-use sf_interaction_bevy::{ActivateCommand, ClaimAnswered, ClaimRequest, Door, DoorSweeps, Doors, InteractionClaims, InteractionIndex, InteractionSettings, InteractionUser};
-use sf_nav_bevy::NavCorridor;
-use sf_script::Handle;
-use sf_sky_bevy::GameClock;
-use sf_world::PlacementId;
+use ol_interaction_bevy::{ActivateCommand, ClaimAnswered, ClaimRequest, Door, DoorSweeps, Doors, InteractionClaims, InteractionIndex, InteractionSettings, InteractionUser};
+use ol_nav_bevy::NavCorridor;
+use ol_script::Handle;
+use ol_sky_bevy::GameClock;
+use ol_world::PlacementId;
 
-use sf_people_bevy::performer::WalkerBody;
-use sf_people_bevy::slot_use::{npc_tags, point_in, priority_of};
-use sf_people_bevy::follow::brake_m;
+use ol_people_bevy::performer::WalkerBody;
+use ol_people_bevy::slot_use::{npc_tags, point_in, priority_of};
+use ol_people_bevy::follow::brake_m;
 use crate::walkers::{WalkerContent, record_opens_doors};
 
 /// The swing doors NPCs never open (the adapter fills it: locked, trapped, or a door script that
@@ -256,7 +256,7 @@ pub(crate) fn fighters_make_way(
     doors: Res<Doors>,
     fighters: Query<
         (Entity, &ActionBody, Has<NpcEngage>, Has<MakingWay>, (Has<AiWary>, Has<AiEngaged>, Has<AiWalking>)),
-        (With<AiActor>, With<ActionCharacter>, Without<crate::physics::Dead>, Without<sf_ai_bevy::link_cross::LentBody>),
+        (With<AiActor>, With<ActionCharacter>, Without<crate::physics::Dead>, Without<ol_ai_bevy::link_cross::LentBody>),
     >,
     mut commands: Commands,
 ) {

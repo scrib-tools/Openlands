@@ -9,12 +9,12 @@ use std::sync::Arc;
 use bevy::math::{DVec2, DVec3};
 use mw_environment_bevy::weather::WeatherSetup;
 use mw_weather::WeatherType;
-use sf_atmos_bevy::sf_atmos::valley_fog::{FogMapTexel, spread};
-use sf_coords::WorldPos;
-use sf_scenekit_bevy::sf_scenekit::Kit;
-use sf_terrain_bevy::sf_terrain::bake::BakedTerrain;
-use sf_terrain_bevy::sf_terrain::{ResidentTile, TerrainHeights, WorldRay};
-use sf_weather_bevy::sf_weather::{ValleyFogTerms, WeatherMap};
+use ol_atmos_bevy::ol_atmos::valley_fog::{FogMapTexel, spread};
+use ol_coords::WorldPos;
+use ol_scenekit_bevy::ol_scenekit::Kit;
+use ol_terrain_bevy::ol_terrain::bake::BakedTerrain;
+use ol_terrain_bevy::ol_terrain::{ResidentTile, TerrainHeights, WorldRay};
+use ol_weather_bevy::ol_weather::{ValleyFogTerms, WeatherMap};
 
 use crate::fog_ground::{LEVEL, Made, SIZE, TEXEL_M, meters, wanted};
 
@@ -51,12 +51,12 @@ impl Land {
         let setup = WeatherSetup::build(&game.db, DVec3::new(EYE.x, 0.0, EYE.y), HOURS, None, 0);
         let mut book = (*setup.book).clone();
         book.valley_fog = true;
-        let mut map = WeatherMap::new(setup.raster().expect("regions"), sf_weather_bevy::sf_weather::MAP_SIZE, TEXEL_M);
+        let mut map = WeatherMap::new(setup.raster().expect("regions"), ol_weather_bevy::ol_weather::MAP_SIZE, TEXEL_M);
         map.update(&book, &setup.state, HOURS, 10.0, EYE);
         let terms = book.preset_record(book.preset(&WeatherType::Foggy.preset_id()).expect("Foggy")).fog.valley;
         let ground = wanted(None, (EYE + 128.0) / TEXEL_M, 8, 0.0, &heights);
         assert!(ground.tiles.iter().all(|(_, t)| t.is_some()), "the bake has the fog ground's level out to its edge");
-        let fade = sf_atmos_bevy::VALLEY_FADE.default_value();
+        let fade = ol_atmos_bevy::VALLEY_FADE.default_value();
         let density = |p: DVec2| spread(fade, |dx, dz| map.texel_at(p + DVec2::new(f64::from(dx), f64::from(dz))).map_or(0.0, |t| t.e[0])) / 1_000.0;
         let texel = |(i, low): (usize, f32)| {
             let at = meters(ground.corner) + DVec2::new((i % SIZE) as f64, (i / SIZE) as f64) * TEXEL_M;
@@ -131,8 +131,8 @@ fn the_fog_lies_in_the_low_ground_in_view_and_the_hills_stand_clear() {
 fn the_panel_is_the_switch() {
     let kit = Kit::parse(&mw_base::GAME.text("levels/valley-fog.kit.ron")).expect("the kit parses");
     let catalog = mw_devtools_bevy::perf::tunables::catalog_store().expect("the catalog");
-    assert_eq!(kit.tunables().collect::<Vec<_>>(), [sf_weather_bevy::FOG_VALLEY.name()]);
-    assert!(catalog.id(sf_weather_bevy::FOG_VALLEY.name()).is_some() && sf_weather_bevy::FOG_VALLEY.default_value());
+    assert_eq!(kit.tunables().collect::<Vec<_>>(), [ol_weather_bevy::FOG_VALLEY.name()]);
+    assert!(catalog.id(ol_weather_bevy::FOG_VALLEY.name()).is_some() && ol_weather_bevy::FOG_VALLEY.default_value());
     assert!(kit.quick_keys().is_empty());
     assert_eq!(kit.checks.iter().map(|c| c.id.as_str()).collect::<Vec<_>>(), ["FG-15"]);
 }

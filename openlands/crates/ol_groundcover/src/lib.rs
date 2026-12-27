@@ -1,13 +1,13 @@
-//! Bevy-free groundcover core (spec `superfargoth/docs/specs/groundcover.md`, slice GC-1): species, the rule table
+//! Bevy-free groundcover core (spec `openlands/docs/specs/groundcover.md`, slice GC-1): species, the rule table
 //! (input channels → weighted species), overrides (density paint, exclusion, "only these species" regions with
 //! priority, explicit-placement regions), and the deterministic per-tile scatter with its density CPU twin.
 //!
-//! The renderer (`sf_groundcover_bevy`, GC-2) runs [`Scatterer::scatter_tile`] in a task per world tile and species
+//! The renderer (`ol_groundcover_bevy`, GC-2) runs [`Scatterer::scatter_tile`] in a task per world tile and species
 //! and copies the flat `Vec<Instance>` into a GPU batch. A game adapter fills the species and the rule table from its
 //! own data and implements [`GroundSampler`] over its terrain; this crate names no game format and works in metres.
 //!
 //! ```
-//! use sf_groundcover::*;
+//! use ol_groundcover::*;
 //!
 //! struct Flat;
 //! impl GroundSampler for Flat {

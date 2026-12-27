@@ -11,8 +11,8 @@
 //! `Month` / `Year` = the view's date (`Month` 0-based, `Day` from 1), `DaysPassed` = the start
 //! global (1 in Morrowind.esm, on 16 Last Seed) + whole days since the epoch.
 
-use sf_calendar::CalendarView;
-use sf_ids::GameInstant;
+use ol_calendar::CalendarView;
+use ol_ids::GameInstant;
 
 use crate::training::Calendar;
 
@@ -85,7 +85,7 @@ pub fn apply_written(
         i128::from(written.day.max(1))
     };
     if written.hour != synced.hour {
-        let ms = sf_ids::clock::hours_ms(f64::from(written.hour));
+        let ms = ol_ids::clock::hours_ms(f64::from(written.hour));
         in_day = ms % day_ms;
         day += i128::from(ms / day_ms);
     }
@@ -111,7 +111,7 @@ pub fn apply_written(
 /// The instant (ms) of 00:00 on the last day (`len`) of `month` of `year`: `None` when that day
 /// is before the epoch or past `u64`.
 fn month_end(view: &CalendarView, year: i64, month: u32, len: u32) -> Option<u64> {
-    let at = sf_calendar::DateTime { year, month, day: len, hour: 0, minute: 0, ms: 0 };
+    let at = ol_calendar::DateTime { year, month, day: len, hour: 0, minute: 0, ms: 0 };
     view.instant_at(&at).map(|i| i.0)
 }
 

@@ -6,13 +6,13 @@ use std::time::Duration;
 
 use bevy_app::{App, Update};
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
-use sf_records::RecordDb;
-use sf_rpg::rules::DialogueEffect;
-use sf_rpg::talk::TalkCause;
-use sf_rpg::{ActorKey, PlayerId};
-use sf_rpg_ui::{DialogueRequest, EntryKind};
-use sf_ui_bevy::{MessageBoxes, ScreenStackRes, Toasts};
-use sf_ui_screens::DialogueScreen;
+use ol_records::RecordDb;
+use ol_rpg::rules::DialogueEffect;
+use ol_rpg::talk::TalkCause;
+use ol_rpg::{ActorKey, PlayerId};
+use ol_rpg_ui::{DialogueRequest, EntryKind};
+use ol_ui_bevy::{MessageBoxes, ScreenStackRes, Toasts};
+use ol_ui_screens::DialogueScreen;
 use tes3::esp::{Dialogue, DialogueInfo, DialogueType2, GameSetting, GameSettingValue, GlobalValue, GlobalVariable, MiscItem, Npc, Script, StartScript};
 
 use super::{ActiveTalk, NoSheets, Rpg, global_scripts, id, script_audio, show_events};
@@ -225,7 +225,7 @@ fn a_new_game_starts_without_notices() {
 /// Off, as in the game for now: neither the entry nor the reward, and a script's message is a toast. An override tells.
 #[test]
 fn an_override_turns_the_quest_notices_on() {
-    use sf_tunables_bevy::{SetBy, Tunables, Value};
+    use ol_tunables_bevy::{SetBy, Tunables, Value};
     let run = |on: bool| {
         let mut app = app(Rpg::new(Arc::new(records())).unwrap());
         super::register_tunables(&mut app);

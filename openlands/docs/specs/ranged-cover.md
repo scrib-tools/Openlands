@@ -22,14 +22,14 @@ Opened 2026-12-25. Papers on Killzone and The Last of Us, and Unreal's and CryEn
 
 ## Reuse check
 Bevy has no such query. Six crates.io searches and two on GitHub found no position query (EQS-like) for Rust; `bevy_mod_spatial_query` finds entities, not
-places. Reused of ours: navmesh `nearest` / `raycast` and `NavCorridor`, the shot line and the draw of `sf_combat_bevy`, the `Ranged` tokens, the tactics' band.
+places. Reused of ours: navmesh `nearest` / `raycast` and `NavCorridor`, the shot line and the draw of `ol_combat_bevy`, the `Ranged` tokens, the tactics' band.
 No foreign code is copied: Half-Life 2 and F.E.A.R. are read for behaviour only (their licences do not allow more), Doom 3 and The Dark Mod likewise.
 `ai-combat.md` describes ring slots and a `RingProbe` (AI36): they are not in the code, nothing here builds on them.
 
 ## Design
 **Words.** *Hide*: where it stands unseen. *Out*: a step to the side of it, from where the shot flies. *Place*: both.
 
-**Search** (`sf_ai::cover`, no Bevy). Rings around the fighter, 5 m then, when nothing is there, 12 m, 24 candidates each (a third of them half way in), on the navmesh. Cheap tests on all: not claimed or closed,
+**Search** (`ol_ai::cover`, no Bevy). Rings around the fighter, 5 m then, when nothing is there, 12 m, 24 candidates each (a third of them half way in), on the navmesh. Cheap tests on all: not claimed or closed,
 inside the shot's band, not more than 1.22 x as near the foe as it stands (`nearer`), no walk past the foe. They get rays in the order of their score, a few each tick, one search
 at a time over all fighters, the longest waiting first; so the first that holds is the best, and there is no cap of 8: behind one wall most of
 24 are in plain sight, which one ray tells. Rays per candidate: eyes to foe and feet to foe must both be blocked; then per side a walkable step
@@ -52,7 +52,7 @@ or no path: given up, closed, not counted as a move. A better place is compared 
 **Data.** `sf.ai.cover` (a style: `chance`, `hidden_s`, `out_s`, `leave_m`, `moves`), `sf.ai.cover_of` (host key → style, as `sf.ai.temperament_of`). No row: no cover.
 One more style, or one more kind of person who does it, needs: a file. Creatures of the game have no row.
 
-**Seams.** `sf_ai_bevy::cover` runs after `AiFighterSystems` and beside the chase: while a fighter goes to or stands in a place, it owns `NpcSteer`, and the chase leaves
+**Seams.** `ol_ai_bevy::cover` runs after `AiFighterSystems` and beside the chase: while a fighter goes to or stands in a place, it owns `NpcSteer`, and the chase leaves
 it alone. Combat never learns of cover. Not saved: a load searches again. Nobody shoots or nobody fights: no system runs.
 
 **Tunables** `ai.cover.*`: `enabled` (off), `near_m` 5, `far_m` 12, `candidates` 24 per ring, `rays_per_tick` 8, `nearer` 1.22, `side_steps` 3,
@@ -64,10 +64,10 @@ it alone. Combat never learns of cover. Not saved: a load searches again. Nobody
 (first check: can a fighter hold crouch, and is a draw refused while crouched). 4. Those who cast, when the magic spec gives fighters a cast; the host reads "shoots", not "bow".
 
 ## As built (2026-12-25)
-Slice 1: `sf_ai::cover` (`search`, `book`, `run`, `style`). Slice 2, the engine half: `sf_ai_bevy::cover` (`AiCover` on a fighter with a `Launcher` in an
+Slice 1: `ol_ai::cover` (`search`, `book`, `run`, `style`). Slice 2, the engine half: `ol_ai_bevy::cover` (`AiCover` on a fighter with a `Launcher` in an
 `Engage` fight, `AiUsesCover` = its style from the host, `AiCoverStyles` read by `load_concern_feeds`), the seam in combat (`HoldsFire`, `NpcBrain::shot_left`),
-the yard headless with a stand-in brain. Styles in the game: `bevyrrowind/base/records/cover.ron` (`glad`, `seldom`;
-people by class, no creature), put on by `mw_walkers_bevy::relations::name_covers`; a level actor's `cover:` (`sf_level::Actor`) wins. **Open in slice 2:** the scene.
+the yard headless with a stand-in brain. Styles in the game: `scrib/base/records/cover.ron` (`glad`, `seldom`;
+people by class, no creature), put on by `mw_walkers_bevy::relations::name_covers`; a level actor's `cover:` (`ol_level::Actor`) wins. **Open in slice 2:** the scene.
 **The last steps** to a place, and between hide and out, are a walk that brakes with the mover's own plan (`step_to`, `ArrivalParams::speed`). Before, it ran
 until 0.45 m short of it, coasted past and swayed.
 **It loses its foe** (6 s without a sight, `ai.awareness.alert_hold_s`: `Engage` becomes `Search`): it keeps its cover, with the foe where it was last seen. It

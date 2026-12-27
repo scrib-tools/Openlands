@@ -329,7 +329,7 @@ impl ModReport {
     }
 
     /// Text rendering for logs and the CLI; `only` restricts it to one mod.
-    /// The record section is `sf_records::ConflictReport::render`, appended by the caller.
+    /// The record section is `ol_records::ConflictReport::render`, appended by the caller.
     pub fn render(&self, only: Option<&ModId>) -> String {
         let wanted = |id: Option<&ModId>| only.is_none() || id == only;
         let mut out = format!(

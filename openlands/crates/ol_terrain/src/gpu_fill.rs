@@ -1,7 +1,7 @@
 //! Clipmap GPU fill plans (terrain.md "Runtime", worldgen.md "Pipeline" stage 7, slice G2): the Bevy-free half of
 //! filling clipmap pieces from a provider's [`crate::GpuField`]. [`plan`] turns a frame's pieces into the job
 //! table `gpu_fill.wgsl` reads, the scratch and output sizes and the buffer-to-texture copies; [`compose`] joins
-//! the provider's WGSL with the fill passes. `sf_terrain_bevy` runs it; tests can run it headless on wgpu.
+//! the provider's WGSL with the fill passes. `ol_terrain_bevy` runs it; tests can run it headless on wgpu.
 
 use crate::clipmap::SampleRect;
 

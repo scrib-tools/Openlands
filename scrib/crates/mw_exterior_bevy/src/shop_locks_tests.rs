@@ -3,18 +3,18 @@
 use bevy::ecs::system::RunSystemOnce;
 use mw_ai::schedules::register_schedule_kinds;
 use mw_walkers_bevy::door_openers::Opener;
-use sf_records::{RecordFormat, RecordId, apply_record_file};
-use sf_sky_bevy::sf_ids::GameInstant;
-use sf_sky_bevy::sf_ids::clock::{MS_PER_HOUR, MS_PER_MINUTE};
-use sf_tunables_bevy::Value;
-use sf_vfs::{MemSource, Vfs};
+use ol_records::{RecordFormat, RecordId, apply_record_file};
+use ol_sky_bevy::ol_ids::GameInstant;
+use ol_sky_bevy::ol_ids::clock::{MS_PER_HOUR, MS_PER_MINUTE};
+use ol_tunables_bevy::Value;
+use ol_vfs::{MemSource, Vfs};
 use tes3::esp::{
     Cell, CellFlags, Door, FileType, Header, Npc, Plugin, Reference, ServiceFlags, Static, TES3Object, TravelDestination,
 };
 
 use super::*;
 
-/// `db` with the builtin mod's schedule records (`bevyrrowind/base/records/schedules.ron`).
+/// `db` with the builtin mod's schedule records (`scrib/base/records/schedules.ron`).
 fn with_schedules(mut db: RecordDb) -> RecordDb {
     register_schedule_kinds(&mut db).unwrap();
     let builtin = db.add_source("mw", &[]);

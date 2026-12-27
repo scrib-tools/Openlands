@@ -1,7 +1,7 @@
 //! Someone talked to ([`CameraTalk`]): in the middle of either view, the player's body never in between, and back again.
 
 use bevy_math::{EulerRot, Vec3};
-use sf_camera::ViewChoice;
+use ol_camera::ViewChoice;
 
 use crate::tests::{app, camera_mut, pose, root, run, spawn_at};
 use crate::*;
@@ -56,7 +56,7 @@ fn first_person_stays_in_the_eyes_and_turns_the_look() {
     assert!(WorldPos::ORIGIN.offset(own).delta_f32(talking.eye).length() < 0.2, "left the eyes");
     assert!(off(&talking, &t) < 0.02 && talking.view == ViewChoice::FirstPerson, "{}", off(&talking, &t));
     let turned = camera_mut(&mut app, camera).look();
-    assert!((sf_camera::wrap_angle(turned.yaw - look.yaw) - 0.5).abs() < 0.05, "the player's own look turned");
+    assert!((ol_camera::wrap_angle(turned.yaw - look.yaw) - 0.5).abs() < 0.05, "the player's own look turned");
     app.world_mut().entity_mut(camera).remove::<CameraTalk>();
     run(&mut app, 30);
     assert_eq!(camera_mut(&mut app, camera).look(), turned, "and is theirs again from there");

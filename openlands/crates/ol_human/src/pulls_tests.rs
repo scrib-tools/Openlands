@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use sf_model::SkinVertex;
+use ol_model::SkinVertex;
 
 use crate::pulls::{Handle, Pull, PullError};
 use crate::races::Races;

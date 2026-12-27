@@ -4,7 +4,7 @@ Companion to [world-interactivity-2026-11-11.md](world-interactivity-2026-11-11.
 destruction, mounts). This is the "react" half: NPCs perceive what changed in the world and what others did with objects.
 Feeds [specs/ai.md](../specs/ai.md) ("Perception and stimuli", "Memory and relationships", "Tiers and budget"),
 [specs/interaction.md](../specs/interaction.md) ("Events"), [crime.md](../specs/crime.md) and
-[bevyrrowind/docs/specs/crime-adapter.md](../../../bevyrrowind/docs/specs/crime-adapter.md).
+[bevyrrowind/docs/specs/crime-adapter.md](../../../scrib/docs/specs/crime-adapter.md).
 Web search this pass returned press, forums and wikis, almost no GDC primary sources for the reference games (the games'
 internals are rarely public). Anything not backed by a source I read is **(unverified)**; the design leans only on
 verified points and on our own constraints. Oblivion's Radiant AI is not used as a model (owner); one cautionary note in 4.2.

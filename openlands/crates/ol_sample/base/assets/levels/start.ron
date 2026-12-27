@@ -1,4 +1,4 @@
-// The sample's level (format: superfargoth/docs/specs/test-levels.md). Meters, y up, x east, z south;
+// The sample's level (format: openlands/docs/specs/test-levels.md). Meters, y up, x east, z south;
 // `at` is the middle of an object's bottom, `yaw` in degrees (0 faces -z). One more box is one more line in `objects`.
 (
     name: "start",

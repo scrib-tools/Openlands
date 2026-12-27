@@ -1,7 +1,7 @@
-// Synthetic test level (docs/specs/test-levels.md): spells that strike a whole shape at once (superfargoth magic.md "Travel shapes";
+// Synthetic test level (docs/specs/test-levels.md): spells that strike a whole shape at once (openlands magic.md "Travel shapes";
 // visual check CB-SHAPES). Meters, y up, x east, z south; spawn yaw in degrees, 0 faces -z. The player stands in the middle (spawn
 // `start`); three people ahead (one in line behind the first), one to the right, one behind, one behind a wall on the left.
-// Open with `bevyrrowind scene level-spell-shapes`.
+// Open with `scrib scene level-spell-shapes`.
 (
     name: "spell-shapes",
     description: "30 m floor; the player knows four spells of one shape each, six people stand round them, one behind a wall",

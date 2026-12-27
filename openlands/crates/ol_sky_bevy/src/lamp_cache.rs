@@ -1,6 +1,6 @@
 //! The lamp shadow cache's Bevy side (ROADMAP 1.25 CW-4, slice S3; spec
 //! `docs/specs/lamp-shadow-cache.md` "Design", "S3 as built"). The policy is
-//! [`sf_sky::lamp_cache`] (S1), the render mechanism the vendored `bevy_pbr` patch "own, CW-4:
+//! [`ol_sky::lamp_cache`] (S1), the render mechanism the vendored `bevy_pbr` patch "own, CW-4:
 //! lamp shadow cache" (S2). This module joins them:
 //!
 //! - **Who is cached.** With [`LampShadowCache::enabled`] (`shadow.lamp.cache.enabled`, live), a
@@ -64,18 +64,18 @@ use bevy_render::{Render, RenderApp, RenderSystems};
 use bevy_shape::ViewFrustum;
 use bevy_time::Time;
 use bevy_transform::components::{GlobalTransform, Transform};
-use sf_diag_bevy::DiagCounters;
-use sf_sky::lamp_cache::{
+use ol_diag_bevy::DiagCounters;
+use ol_sky::lamp_cache::{
     self as policy, CasterClass, CasterMobility, CopyOp, FramePlan, Invalidation, LampCache, LampCacheConfig,
     LampKey, LampTier, MoverInput, TileLayout, TileMask,
 };
-use sf_sky::shadow_atlas::{
+use ol_sky::shadow_atlas::{
     guard_band_fov_y, pick_tile_size, projected_radius_px, sphere_faces, ShadowAtlasManager, TierInput,
 };
-use sf_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::TunablesAppExt;
 use bevy_transform::TransformSystems;
-use sf_world_bevy::big_space::prelude::Grid;
-use sf_world_bevy::{
+use ol_world_bevy::big_space::prelude::Grid;
+use ol_world_bevy::{
     BatchedStaticCasters, IndexedCasterBatch, NotLampShadowCaster, StaticCastersChanged, StaticCastersReport,
     WorldOrigin,
 };
@@ -184,7 +184,7 @@ pub struct LampFixture(pub Entity);
 
 /// The light's own depth bias (meters) and near plane as spawned: the `shadow.lamp.bias.texel`
 /// off arm, restored when the switch goes off (F8). Ray-traced lighting that sees the lamp's own
-/// model (`sf_gi_bevy`'s probe rays) keeps this near plane.
+/// model (`ol_gi_bevy`'s probe rays) keeps this near plane.
 #[derive(Component, Clone, Copy, Debug, PartialEq)]
 pub struct SpawnShadowBias {
     pub depth_m: f32,
@@ -780,9 +780,9 @@ pub(crate) fn finish(app: &mut App) {
     }
 }
 
-fn bind<T: sf_tunables::Type + Sync + Send>(
+fn bind<T: ol_tunables::Type + Sync + Send>(
     app: &mut App,
-    def: &sf_tunables::Def<T>,
+    def: &ol_tunables::Def<T>,
     apply: impl for<'v> Fn(&mut LampShadowCache, T::Read<'v>) + Send + Sync + 'static,
 ) {
     let _bound = app.add_tunable(def).bind_resource(apply);
@@ -805,7 +805,7 @@ fn render_gauges(stats: Option<Res<PointShadowCacheStats>>, counters: Res<DiagCo
         ("dropped_copies", s.dropped_copies),
         ("lost", s.lost),
     ] {
-        counters.set_named(&format!("lamp_cache/render/{name}"), sf_diag_bevy::sf_diag::unit::COUNT, f64::from(value));
+        counters.set_named(&format!("lamp_cache/render/{name}"), ol_diag_bevy::ol_diag::unit::COUNT, f64::from(value));
     }
 }
 
@@ -834,7 +834,7 @@ fn apply_lamp_bias(
 ) {
     let cfg = atlas.as_deref().filter(|a| a.enabled).map(|a| a.config);
     let texel = cfg.is_some_and(|c| c.texel_bias);
-    let near = cfg.filter(sf_sky::shadow_atlas::ShadowAtlasConfig::fixture_out).map(|c| c.near_m);
+    let near = cfg.filter(ol_sky::shadow_atlas::ShadowAtlasConfig::fixture_out).map(|c| c.near_m);
     for (entity, mut light, spawn) in &mut lights {
         let spawn = spawn.copied().unwrap_or_else(|| {
             let s = SpawnShadowBias { depth_m: light.shadow_depth_bias, near_m: light.shadow_map_near_z };
@@ -877,7 +877,7 @@ fn admit_lamps(
         Option<Res<crate::local_shadows::LocalShadowsSettings>>,
     ),
     (mut state, mut store): (ResMut<LampCacheState>, ResMut<PointShadowCacheStore>),
-    cameras: Query<(&Camera, &GlobalTransform), sf_view_bevy::GameView>,
+    cameras: Query<(&Camera, &GlobalTransform), ol_view_bevy::GameView>,
     mut lamps: Query<LampItem>,
     casters: Casters,
 ) {
@@ -1175,7 +1175,7 @@ fn admit_lamps(
             if settling.is_some() {
                 // The moving entry is the static lamp's now: its kept live rects are written.
                 state.moving_atlas.remove(&entity);
-                let kept = mgr.lamp_live_rects(lamp.key).unwrap_or([None; 6]).map(|r| r.map(sf_sky::shadow_atlas::AtlasRect::to_array));
+                let kept = mgr.lamp_live_rects(lamp.key).unwrap_or([None; 6]).map(|r| r.map(ol_sky::shadow_atlas::AtlasRect::to_array));
                 lamp.atlas_written = AtlasWritten::handed_over(kept);
                 lamp.handover = rect_mask(&kept);
             }
@@ -1290,7 +1290,7 @@ fn track_lamps(
         Option<Res<PointShadowFaceCull>>,
         Option<Res<DiagCounters>>,
     ),
-    cameras: Query<(&Camera, &GlobalTransform, Option<&Frustum>), sf_view_bevy::GameView>,
+    cameras: Query<(&Camera, &GlobalTransform, Option<&Frustum>), ol_view_bevy::GameView>,
     mut lamps: Query<CachedLampItem>,
     casters: Casters,
     (changed, mut removed, mut removed_batches, shadowless, mut static_changes): (
@@ -1375,7 +1375,7 @@ fn track_lamps(
                     .atlas
                     .as_ref()
                     .and_then(|mgr| mgr.lamp_static_rects(lamp.key))
-                    .is_some_and(|cur| cur[usize::from(face)].map(sf_sky::shadow_atlas::AtlasRect::to_array) == rect)
+                    .is_some_and(|cur| cur[usize::from(face)].map(ol_sky::shadow_atlas::AtlasRect::to_array) == rect)
                 {
                     release_mask |= 1 << face;
                 }
@@ -1489,7 +1489,7 @@ fn track_lamps(
             }
         }
         // Streamed statics changed inside GPU instance batches (a cell committed or streamed out,
-        // `sf_world_bevy::StaticCastersChanged`): the faces each box meets recapture (F3, BG-72).
+        // `ol_world_bevy::StaticCastersChanged`): the faces each box meets recapture (F3, BG-72).
         let sphere = Sphere { center: lamp.pos, radius: lamp.reach };
         let mut boxed = 0u8;
         for b in &static_boxes {
@@ -1821,8 +1821,8 @@ fn write_atlas_plan(
         let live_valid = mgr.sync_live_faces(lamp.key, lamp.active_mover_faces | lamp.handover);
         let static_rects_opt = mgr.lamp_static_rects(lamp.key).unwrap_or([None; 6]);
         let live_rects_opt = mgr.lamp_live_rects(lamp.key).unwrap_or([None; 6]);
-        let raw_static_rects = static_rects_opt.map(|r| r.map(sf_sky::shadow_atlas::AtlasRect::to_array));
-        let raw_live_rects = live_rects_opt.map(|r| r.map(sf_sky::shadow_atlas::AtlasRect::to_array));
+        let raw_static_rects = static_rects_opt.map(|r| r.map(ol_sky::shadow_atlas::AtlasRect::to_array));
+        let raw_live_rects = live_rects_opt.map(|r| r.map(ol_sky::shadow_atlas::AtlasRect::to_array));
         let static_mask = rect_mask(&raw_static_rects);
 
         let capture = lamp_plan.capture.0 & static_mask;
@@ -1887,7 +1887,7 @@ fn write_atlas_plan(
         if let Some(retiring) = mgr.lamp_retiring_static(lamp.key) {
             for (published, old) in static_rects.iter_mut().zip(retiring) {
                 if published.is_none() {
-                    *published = old.map(sf_sky::shadow_atlas::AtlasRect::to_array);
+                    *published = old.map(ol_sky::shadow_atlas::AtlasRect::to_array);
                 }
             }
         }
@@ -2053,7 +2053,7 @@ fn update_moving_atlas_lamps(
         };
 
         let live_rects_opt = mgr.lamp_live_rects(moving.key).unwrap_or([None; 6]);
-        let live_rects = live_rects_opt.map(|r| r.map(sf_sky::shadow_atlas::AtlasRect::to_array));
+        let live_rects = live_rects_opt.map(|r| r.map(ol_sky::shadow_atlas::AtlasRect::to_array));
         let draw_faces = seen & rect_mask(&live_rects);
         // Faces whose live depth is the lamp's at this place, for a settle hand-over (F2).
         moving.note_drawn(state.origin.of(entity, &casters.parents), pos, draw_faces);
@@ -2150,6 +2150,6 @@ fn publish(counters: &DiagCounters, s: &LampCacheStats) {
         ("stock_lamps", s.stock_lamps),
         ("store_used", s.store_used),
     ] {
-        counters.set_named(&format!("lamp_cache/{name}"), sf_diag_bevy::sf_diag::unit::COUNT, f64::from(value));
+        counters.set_named(&format!("lamp_cache/{name}"), ol_diag_bevy::ol_diag::unit::COUNT, f64::from(value));
     }
 }

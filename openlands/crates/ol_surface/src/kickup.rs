@@ -1,5 +1,5 @@
 //! Kick-up (surface-weather.md W7): puffs of snow and ash thrown up where a foot plants. The CPU
-//! twin of `sf_surface_bevy`'s `kickup.wesl` and the burst ring that feeds it, so the GPU math is
+//! twin of `ol_surface_bevy`'s `kickup.wesl` and the burst ring that feeds it, so the GPU math is
 //! tested exactly here.
 //!
 //! - **Burst pool** ([`BurstRing`]): a fixed ring of [`BURSTS`] bursts (the canonical GPU-instanced

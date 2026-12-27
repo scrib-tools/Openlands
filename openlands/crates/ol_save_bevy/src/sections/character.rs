@@ -2,18 +2,18 @@
 //!
 //! One section per player who ever played in the world, so a guest's character file can carry
 //! the exact same bytes (S4). Positions are `Location`s (net rule 7); the body is the gameplay
-//! state `sf_action` and `sf_controller` call "saved".
+//! state `ol_action` and `ol_controller` call "saved".
 
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_action::ActionState;
-use sf_controller::Locomotion;
-use sf_effects::EffectsSave;
-use sf_rpg::{CharacterRpg, PlayerKey};
-use sf_save::SectionKey;
-use sf_stats::SheetSave;
-use sf_world::Location;
+use ol_action::ActionState;
+use ol_controller::Locomotion;
+use ol_effects::EffectsSave;
+use ol_rpg::{CharacterRpg, PlayerKey};
+use ol_save::SectionKey;
+use ol_stats::SheetSave;
+use ol_world::Location;
 
 use super::{CHARACTER, OWNER};
 
@@ -58,7 +58,7 @@ pub struct CharacterSave {
 
 /// `sf/character/<32 hex digits of the player key>`.
 pub fn character_key(player: PlayerKey) -> SectionKey {
-    SectionKey::new(OWNER, format!("{CHARACTER}/{}", sf_save::id_hex(player.0))).expect("valid key")
+    SectionKey::new(OWNER, format!("{CHARACTER}/{}", ol_save::id_hex(player.0))).expect("valid key")
 }
 
 /// The player key a character section is named for.
@@ -78,10 +78,10 @@ pub mod legacy {
         use std::collections::BTreeMap;
 
         use serde::{Deserialize, Serialize};
-        use sf_action::{ActionClock, BodyMemory, InputBuffer, Mode, RuleKey, Tick, Timers};
-        use sf_controller::Locomotion;
-        use sf_rpg::{CharacterRpg, PlayerKey};
-        use sf_world::Location;
+        use ol_action::{ActionClock, BodyMemory, InputBuffer, Mode, RuleKey, Tick, Timers};
+        use ol_controller::Locomotion;
+        use ol_rpg::{CharacterRpg, PlayerKey};
+        use ol_world::Location;
 
         use super::super::VersionedBlob;
 
@@ -126,11 +126,11 @@ pub mod legacy {
                 let body = self.body.map(|b| {
                     let a = b.action;
                     super::super::CharacterBody {
-                        action: sf_action::ActionState {
+                        action: ol_action::ActionState {
                             mov: a.mov,
                             started: a.started,
                             clock: a.clock,
-                            mode: sf_action::ModeState { mode: a.mode.mode, combat: a.mode.combat, moveset: None },
+                            mode: ol_action::ModeState { mode: a.mode.mode, combat: a.mode.combat, moveset: None },
                             buffer: a.buffer,
                             timers: a.timers,
                             body: a.body,
@@ -141,8 +141,8 @@ pub mod legacy {
                             seat: None,
                             seat_sensed: None,
                             approach: None,
-                            let_go: sf_action::ClassSet::EMPTY,
-                            freerun: sf_action::FreerunState::default(),
+                            let_go: ol_action::ClassSet::EMPTY,
+                            freerun: ol_action::FreerunState::default(),
                         },
                         locomotion: b.locomotion,
                     }
@@ -166,8 +166,8 @@ pub mod legacy {
         use std::collections::BTreeMap;
 
         use serde::{Deserialize, Serialize};
-        use sf_rpg::{CharacterRpg, PlayerKey};
-        use sf_world::Location;
+        use ol_rpg::{CharacterRpg, PlayerKey};
+        use ol_world::Location;
 
         use super::super::{CharacterBody, VersionedBlob};
 
@@ -206,9 +206,9 @@ pub mod legacy {
         use std::collections::BTreeMap;
 
         use serde::{Deserialize, Serialize};
-        use sf_rpg::{CharacterRpg, PlayerKey};
-        use sf_stats::SheetSave;
-        use sf_world::Location;
+        use ol_rpg::{CharacterRpg, PlayerKey};
+        use ol_stats::SheetSave;
+        use ol_world::Location;
 
         use super::super::{CharacterBody, VersionedBlob};
 

@@ -11,7 +11,7 @@ use bevy_math::Vec2;
 use bevy_time::{Real, Time};
 use bevy_ui::{ComputedNode, Node, OverflowAxis, ScrollPosition};
 use bevy_ui_widgets::{Button, Checkbox, Slider};
-use sf_ui::Layer;
+use ol_ui::Layer;
 
 use crate::actions::{UiAction, UiActionTag};
 use crate::nav::UiFocusable;
@@ -24,14 +24,14 @@ pub struct UiScrollSpeed(pub f32);
 
 impl Default for UiScrollSpeed {
     fn default() -> Self {
-        Self(sf_ui::scroll::STICK_SPEED.default_value())
+        Self(ol_ui::scroll::STICK_SPEED.default_value())
     }
 }
 
 /// The open screen scrolls this frame, by `pages` times the height of what scrolls: to the right and down.
 #[derive(Message, Clone, Debug, PartialEq)]
 pub struct UiScrollEvent {
-    pub screen: sf_ui::ScreenId,
+    pub screen: ol_ui::ScreenId,
     pub pages: Vec2,
 }
 

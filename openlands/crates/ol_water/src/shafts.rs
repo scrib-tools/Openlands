@@ -1,9 +1,9 @@
 //! Underwater light shafts, the Bevy-free side (spec `water-shafts.md` "U6: froxel shafts", slice
 //! U6a): the phase, the water-or-air test, the CPU twin of one froxel column (inject + integrate),
 //! the post's in-scatter with the volume (`post_inscatter`), the key light's cookie UV and the
-//! history rule. `sf_water_bevy` (U6b, U6c) runs the same on the GPU.
+//! history rule. `ol_water_bevy` (U6b, U6c) runs the same on the GPU.
 //!
-//! The volume is a camera froxel grid laid out by `sf_atmos::froxel` (exponential slices from the
+//! The volume is a camera froxel grid laid out by `ol_atmos::froxel` (exponential slices from the
 //! eye). Each water froxel scatters the key light that reached it, `σ_s · J` with
 //! `J = e_key · φ(cos θ) · exp(−σ_t · Kd · z) · V · M` (`z` its depth, `V` the shadow and cloud
 //! cookie, `M` the caustics), and the column is integrated front to back per channel with
@@ -12,17 +12,17 @@
 //! lights) on U3's analytic term. With `g = 0` and `M = V = 1` on a level ray it equals U3.
 //!
 //! Industry: Frostbite's froxel volumetrics (Hillaire 2015), HDRP's volumetric fog sampling the
-//! caustics (U); research `superfargoth/docs/research/underwater-shafts-2026-11-28.md`.
+//! caustics (U); research `openlands/docs/research/underwater-shafts-2026-11-28.md`.
 
 #![allow(clippy::many_single_char_names)] // the spec's notation (σ, J, M, V, T, d, s)
 
 use glam::{Affine3A, Vec2, Vec3};
-use sf_atmos::froxel::integrate_step;
-/// The froxel layout the GPU side (`sf_water_bevy` U6b) dispatches and jitters by, re-exported so it
-/// needs no dependency of its own on `sf_atmos`.
-pub use sf_atmos::StoredExposure;
-pub use sf_atmos::froxel::{FroxelJitter, FroxelSettings, INJECT_GROUP, frame_jitter, inject_groups};
-use sf_tunables::{Def, Group, Lifetime, Scope, Source, Unit, def};
+use ol_atmos::froxel::integrate_step;
+/// The froxel layout the GPU side (`ol_water_bevy` U6b) dispatches and jitters by, re-exported so it
+/// needs no dependency of its own on `ol_atmos`.
+pub use ol_atmos::StoredExposure;
+pub use ol_atmos::froxel::{FroxelJitter, FroxelSettings, INJECT_GROUP, frame_jitter, inject_groups};
+use ol_tunables::{Def, Group, Lifetime, Scope, Source, Unit, def};
 
 use crate::underwater::{UnderwaterLight, UnderwaterOptics};
 use crate::waterline::waterline_s;
@@ -60,8 +60,8 @@ pub const STRENGTH: Def<f32> = look(
 );
 
 /// The shafts tunables of this crate (the host registers and binds them with the shafts pass, U6b2;
-/// the switch, slices and history live in `sf_water_bevy`).
-pub const TUNABLES: &[&dyn sf_tunables::AnyDef] = &[&NEAR_M, &FAR_M, &STRENGTH];
+/// the switch, slices and history live in `ol_water_bevy`).
+pub const TUNABLES: &[&dyn ol_tunables::AnyDef] = &[&NEAR_M, &FAR_M, &STRENGTH];
 
 /// The shafts settings this crate's maths reads (bound live from [`TUNABLES`] by the host).
 #[derive(Clone, Copy, Debug, PartialEq)]

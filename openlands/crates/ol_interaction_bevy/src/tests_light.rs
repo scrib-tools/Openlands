@@ -7,14 +7,14 @@
 use std::collections::HashMap;
 
 use glam::{Quat, Vec3};
-use sf_interaction::{
+use ol_interaction::{
     ClipFamily, IkTargets, LIT, LightDef, Occupancy, SlotDef, SlotKind, TagFilter, TagId, UserKey, VERB_RELIGHT,
     VERB_SNUFF, VerbDef,
 };
-use sf_records::RecordId;
-use sf_script_bevy::sf_script::{ContextConfig, Handle, ScriptRuntime, ScriptSource};
-use sf_script_bevy::{PLAYER, Placed, ScriptPlacements, Scripts, ScriptsPlugin};
-use sf_tunables_bevy::TunablesPlugin;
+use ol_records::RecordId;
+use ol_script_bevy::ol_script::{ContextConfig, Handle, ScriptRuntime, ScriptSource};
+use ol_script_bevy::{PLAYER, Placed, ScriptPlacements, Scripts, ScriptsPlugin};
+use ol_tunables_bevy::TunablesPlugin;
 use smallvec::{SmallVec, smallvec};
 
 use super::*;
@@ -52,7 +52,7 @@ fn object() -> Frame {
 }
 
 fn player() -> UserKey {
-    UserKey::Player(sf_ids::PlayerKey(1))
+    UserKey::Player(ol_ids::PlayerKey(1))
 }
 
 fn handle(p: PlacementId) -> Handle {
@@ -60,7 +60,7 @@ fn handle(p: PlacementId) -> Handle {
 }
 
 #[derive(Resource, Default)]
-struct Changes(Vec<sf_interaction::LightChanged>);
+struct Changes(Vec<ol_interaction::LightChanged>);
 
 fn gather(mut changes: ResMut<Changes>, mut read: MessageReader<LightChanged>) {
     changes.0.extend(read.read().map(|c| c.0));
@@ -165,7 +165,7 @@ fn script(app: &mut App, target: PlacementId, verb: Option<TagId>) {
     app.update();
 }
 
-fn changes(app: &App) -> &[sf_interaction::LightChanged] {
+fn changes(app: &App) -> &[ol_interaction::LightChanged] {
     &app.world().resource::<Changes>().0
 }
 
@@ -209,7 +209,7 @@ fn snuff_then_relight_write_one_event_each_and_keep_the_state() {
     let snuffed = tick(&app);
     assert_eq!(
         changes(&app),
-        [sf_interaction::LightChanged { tick: snuffed, placement: LAMP, lit: false, at, culprit: Some(player()) }]
+        [ol_interaction::LightChanged { tick: snuffed, placement: LAMP, lit: false, at, culprit: Some(player()) }]
     );
     assert!(!lit(&app, LAMP) && !tagged(&app, LAMP));
     assert_eq!(gameplay(&app, LAMP).map(|g| g.lit), Some(false));
@@ -223,7 +223,7 @@ fn snuff_then_relight_write_one_event_each_and_keep_the_state() {
     assert_eq!(changes(&app).len(), 2);
     assert_eq!(
         changes(&app)[1],
-        sf_interaction::LightChanged { tick: relit, placement: LAMP, lit: true, at, culprit: Some(player()) }
+        ol_interaction::LightChanged { tick: relit, placement: LAMP, lit: true, at, culprit: Some(player()) }
     );
     assert!(lit(&app, LAMP) && tagged(&app, LAMP));
     assert_eq!(gameplay(&app, LAMP).map(|g| g.lit), Some(true));

@@ -1,6 +1,6 @@
 //! Combat AI core (`AI15`; ai-combat.md): who an actor will fight and why ([`hostility`]), and which of them it
 //! fights now ([`target`]). Bevy-free and combat-free: what to press is the combat crate's (C6); the shell
-//! (`sf_ai_bevy`) feeds hits, sightings and distances and binds [`CombatConfig`] from the `ai.combat.*` tunables;
+//! (`ol_ai_bevy`) feeds hits, sightings and distances and binds [`CombatConfig`] from the `ai.combat.*` tunables;
 //! [`drive`] has the combat and flee drives' inputs and the combat root's method (`AI15b`).
 
 pub mod drive;
@@ -52,35 +52,35 @@ pub struct CombatConfig {
 impl Default for CombatConfig {
     fn default() -> Self {
         Self {
-            // tunables: const (default of ai.combat.max_hostile, bound in sf_ai_bevy::combat)
+            // tunables: const (default of ai.combat.max_hostile, bound in ol_ai_bevy::combat)
             max_hostile: 8,
-            // tunables: const (default of ai.combat.forget_s, bound in sf_ai_bevy::combat)
+            // tunables: const (default of ai.combat.forget_s, bound in ol_ai_bevy::combat)
             forget_s: 60.0,
-            // tunables: const (default of ai.combat.threat_half_s, bound in sf_ai_bevy::combat)
+            // tunables: const (default of ai.combat.threat_half_s, bound in ol_ai_bevy::combat)
             threat_half_s: 20.0,
-            // tunables: const (default of ai.combat.threat_w, bound in sf_ai_bevy::combat)
+            // tunables: const (default of ai.combat.threat_w, bound in ol_ai_bevy::combat)
             threat_w: 0.5,
-            // tunables: const (default of ai.combat.target_max_m, bound in sf_ai_bevy::combat)
+            // tunables: const (default of ai.combat.target_max_m, bound in ol_ai_bevy::combat)
             target_max_m: 40.0,
-            // tunables: const (default of ai.combat.dist_floor, bound in sf_ai_bevy::combat)
+            // tunables: const (default of ai.combat.dist_floor, bound in ol_ai_bevy::combat)
             dist_floor: 0.2,
-            // tunables: const (default of ai.combat.unreachable_mul, bound in sf_ai_bevy::combat)
+            // tunables: const (default of ai.combat.unreachable_mul, bound in ol_ai_bevy::combat)
             unreachable_mul: 0.3,
-            // tunables: const (default of ai.combat.keep_bonus, bound in sf_ai_bevy::combat)
+            // tunables: const (default of ai.combat.keep_bonus, bound in ol_ai_bevy::combat)
             keep_bonus: 0.25,
-            // tunables: const (default of ai.combat.switch_margin, bound in sf_ai_bevy::combat)
+            // tunables: const (default of ai.combat.switch_margin, bound in ol_ai_bevy::combat)
             switch_margin: 0.15,
-            // tunables: const (default of ai.combat.retarget_s, bound in sf_ai_bevy::combat)
+            // tunables: const (default of ai.combat.retarget_s, bound in ol_ai_bevy::combat)
             retarget_s: 1.0,
-            // tunables: const (default of ai.combat.engage_m, bound in sf_ai_bevy::combat)
+            // tunables: const (default of ai.combat.engage_m, bound in ol_ai_bevy::combat)
             engage_m: 1.0,
-            // tunables: const (default of ai.combat.reposition_wait_s, bound in sf_ai_bevy::combat)
+            // tunables: const (default of ai.combat.reposition_wait_s, bound in ol_ai_bevy::combat)
             reposition_wait_s: 3.0,
-            // tunables: const (default of ai.combat.chase_replan_m, bound in sf_ai_bevy::combat)
+            // tunables: const (default of ai.combat.chase_replan_m, bound in ol_ai_bevy::combat)
             chase_replan_m: 1.0,
-            // tunables: const (default of ai.combat.chase_look_s, bound in sf_ai_bevy::combat)
+            // tunables: const (default of ai.combat.chase_look_s, bound in ol_ai_bevy::combat)
             chase_look_s: 0.25,
-            // tunables: const (default of ai.combat.unreachable_back_m, bound in sf_ai_bevy::combat)
+            // tunables: const (default of ai.combat.unreachable_back_m, bound in ol_ai_bevy::combat)
             unreachable_back_m: 12.0,
         }
     }

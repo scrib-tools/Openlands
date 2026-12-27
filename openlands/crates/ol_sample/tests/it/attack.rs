@@ -1,12 +1,12 @@
 //! A creature that attacks: it comes and hurts, stays where it sees nobody, goes back, is beaten; dying breaks nothing.
 
-use sf_action_bevy::PhysicsHeld;
+use ol_action_bevy::PhysicsHeld;
 use bevy::ecs::message::MessageCursor;
 use bevy::input::gamepad::GamepadRumbleRequest;
-use sf_combat_bevy::EnemyBars;
-use sf_combat_bevy::npc::{NpcEngage, NpcTuning};
-use sf_sample::Creature;
-use sf_tunables_bevy::Tunables;
+use ol_combat_bevy::EnemyBars;
+use ol_combat_bevy::npc::{NpcEngage, NpcTuning};
+use ol_sample::Creature;
+use ol_tunables_bevy::Tunables;
 
 use super::*;
 
@@ -40,7 +40,7 @@ impl Run {
 fn it_comes_and_hurts_who_stands_before_it_and_waits_for_a_screen() {
     let (mut run, brute) = facing_it(6.0, "");
     let full = run.health(run.player);
-    let bar = |r: &Run| r.app.world().resource::<sf_ui_screens::HudView>().bars.iter().find(|b| b.id == "health").map(|b| (b.current, b.label.clone()));
+    let bar = |r: &Run| r.app.world().resource::<ol_ui_screens::HudView>().bars.iter().find(|b| b.id == "health").map(|b| (b.current, b.label.clone()));
     assert_eq!(bar(&run), Some((full, "Health".to_owned())));
     assert!(run.waits(600, |r| r.away(brute) < 4.0), "it stays {} away", run.away(brute));
     run.tap(KeyCode::KeyI);
@@ -68,7 +68,7 @@ fn it_goes_back_when_one_runs_off() {
     let home = run.at(brute);
     assert!(run.waits(600, |r| r.at(brute).distance(home) > 2.0), "it does not come");
     // Turned round, and off.
-    run.app.world_mut().query::<&mut sf_camera_bevy::PlayerCamera>().single_mut(run.app.world_mut()).expect("a camera").set_look(sf_camera::Look::new(0.0, 0.0));
+    run.app.world_mut().query::<&mut ol_camera_bevy::PlayerCamera>().single_mut(run.app.world_mut()).expect("a camera").set_look(ol_camera::Look::new(0.0, 0.0));
     assert!(run.until(&[KeyCode::KeyW, KeyCode::ShiftLeft], 900, |r| r.away(brute) > 20.0), "{} away", run.away(brute));
     assert!(run.waits(3600, |r| r.at(brute).distance(home) < 1.0), "it stays at {}", run.at(brute));
     run.frames(120);
@@ -128,7 +128,7 @@ fn a_table_that_names_what_is_not_there_stops_the_start() {
 pub(super) fn set(content: &mut Content, tunable: &str, value: &str) {
     let mut record = content.tunables[0].clone();
     record.0 = tunable.into();
-    record.1.value = sf_tunables::presets::RecordValue::Text(value.to_owned());
+    record.1.value = ol_tunables::presets::RecordValue::Text(value.to_owned());
     content.tunables.push(record);
 }
 

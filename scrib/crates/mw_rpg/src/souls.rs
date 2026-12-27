@@ -7,8 +7,8 @@
 //! `mwclass/misc.cpp` `isSoulGem` 265-268 (by the start of the id: here a record, so a mod adds its own).
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError, RecordId};
-use sf_rpg::{AttrValue, Attrs, InventoryError, Loadout, StackId};
+use ol_records::{RecordDb, RecordError, RecordId};
+use ol_rpg::{AttrValue, Attrs, InventoryError, Loadout, StackId};
 use tes3::esp::{Creature, GameSetting, GameSettingValue, MiscItem};
 
 /// The attribute of a filled gem: the record of the creature whose soul it holds.

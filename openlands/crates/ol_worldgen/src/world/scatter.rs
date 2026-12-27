@@ -92,7 +92,7 @@ struct Folder {
 
 impl Folder {
     fn open(dir: &Path, prm: &Params) -> Result<Self> {
-        let tiles = GuideTiles::open(dir, sf_world::WorldspaceId::new("worldgen")).map_err(|e| Error::Invalid(format!("scatter: {}: {e}", dir.display())))?;
+        let tiles = GuideTiles::open(dir, ol_world::WorldspaceId::new("worldgen")).map_err(|e| Error::Invalid(format!("scatter: {}: {e}", dir.display())))?;
         let g = tiles.guide();
         let fields = GridFields::from_products(g, &ClimateMap::read(dir)?)?;
         let geology = GeologyGrid::read(dir)?;

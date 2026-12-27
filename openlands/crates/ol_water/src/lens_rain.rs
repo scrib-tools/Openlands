@@ -10,10 +10,10 @@
 //! - **Where:** [`edge`] keeps the middle of the picture clear (the owner, 2026-12-25: at the edges, only outside, fading while
 //!   aiming and fighting).
 //!
-//! spec: superfargoth/docs/specs/screen-rain.md
+//! spec: openlands/docs/specs/screen-rain.md
 
 use glam::{Vec2, Vec3};
-use sf_tunables::{Def, Group, Lifetime, Scope, Source, Unit, def};
+use ol_tunables::{Def, Group, Lifetime, Scope, Source, Unit, def};
 
 const fn look(d: Def<f32>) -> Def<f32> {
     d.scope(Scope::Dev).lifetime(Lifetime::Live).group(Group::Water)
@@ -100,8 +100,8 @@ pub const FILM_S: Def<f32> = look(
         .source(Source::Guess),
 );
 
-/// The rain's lens tunables (the switch `water.lens.rain.enabled` is a feature switch in `sf_water_bevy`).
-pub const TUNABLES: &[&dyn sf_tunables::AnyDef] =
+/// The rain's lens tunables (the switch `water.lens.rain.enabled` is a feature switch in `ol_water_bevy`).
+pub const TUNABLES: &[&dyn ol_tunables::AnyDef] =
     &[&STRENGTH, &FROM, &FULL, &SIDE_SHARE, &FILL_S, &BUSY_FADE_S, &CENTRE_CLEAR, &RUN_SPEED, &FILM_S];
 
 /// The rule's and the drops' settings (bound live from [`TUNABLES`] by the host).
@@ -132,7 +132,7 @@ pub struct LensRainSettings {
 impl Default for LensRainSettings {
     fn default() -> Self {
         Self {
-            enabled: false, // tunables: const (the switch is sf_water_bevy's feature switch; the host binds it)
+            enabled: false, // tunables: const (the switch is ol_water_bevy's feature switch; the host binds it)
             strength: STRENGTH.default_value(),
             from: FROM.default_value(),
             full: FULL.default_value(),

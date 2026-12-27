@@ -1,4 +1,4 @@
-//! The game's side of the test player (spec: `superfargoth/docs/specs/playtest.md`): its own verbs, each made of the engine's
+//! The game's side of the test player (spec: `openlands/docs/specs/playtest.md`): its own verbs, each made of the engine's
 //! (`Make::chain`), so a file can say what a player means in one step. `talk`, `ask` and `take` are the engine's.
 //!
 //! - `buy`: a service of the open conversation, a row of its list, and the answers after it (a price agreed to).
@@ -20,18 +20,18 @@ use bevy_ecs::message::Messages;
 use bevy_ecs::prelude::*;
 use glam::DVec3;
 use serde::Deserialize;
-use sf_action::ActionClass;
-use sf_action_bevy::{ActionBody, PlayerControls};
-use sf_coords::WorldPos;
-use sf_crime_bevy::ObjectLaws;
-use sf_nav::{Goal, PathQuery, QueryFilter};
-use sf_nav_bevy::NavMeshes;
-use sf_physics_bevy::Physics;
-use sf_playtest::{Hands, Key, Progress, Tap, Travel, Way};
-use sf_playtest_bevy::{Guide, HeardAsKeys, Now, PlaytestAppExt, PlaytestPlugin, Verb};
-use sf_save_bevy::{SaveConfig, SaveDone};
-use sf_world::{LinkEnd, Location};
-use sf_world_bevy::{ActiveWorldspace, DoorLinks};
+use ol_action::ActionClass;
+use ol_action_bevy::{ActionBody, PlayerControls};
+use ol_coords::WorldPos;
+use ol_crime_bevy::ObjectLaws;
+use ol_nav::{Goal, PathQuery, QueryFilter};
+use ol_nav_bevy::NavMeshes;
+use ol_physics_bevy::Physics;
+use ol_playtest::{Hands, Key, Progress, Tap, Travel, Way};
+use ol_playtest_bevy::{Guide, HeardAsKeys, Now, PlaytestAppExt, PlaytestPlugin, Verb};
+use ol_save_bevy::{SaveConfig, SaveDone};
+use ol_world::{LinkEnd, Location};
+use ol_world_bevy::{ActiveWorldspace, DoorLinks};
 
 /// A door's name for the engine's verbs, before the place it leads to.
 const DOOR: &str = "door:";
@@ -173,7 +173,7 @@ fn door_to(world: &World, name: &str) -> Option<DVec3> {
     let here = world.get_resource::<ActiveWorldspace>()?.0.as_ref()?;
     let mut players = world.try_query_filtered::<&ActionBody, With<PlayerControls>>()?;
     let me = players.iter(world).next()?.loco.position.to_f64();
-    let doors = world.get_resource::<DoorLinks>()?.0.iter().flat_map(sf_world::DoorLink::exits);
+    let doors = world.get_resource::<DoorLinks>()?.0.iter().flat_map(ol_world::DoorLink::exits);
     let there = doors.filter(|(from, end)| from.worldspace == *here && end.worldspace.as_str() == to).map(|(from, _)| (locked(world, from), from.frame.pos.to_f64()));
     there.min_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.distance_squared(me).total_cmp(&b.1.distance_squared(me)))).map(|(_, at)| at)
 }

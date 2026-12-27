@@ -25,7 +25,7 @@ use bevy_text::Justify;
 use bevy_ui::ScrollPosition;
 use bevy_ui::prelude::*;
 use bevy_ui_widgets::{Activate, ScrollArea};
-use sf_ui_bevy::{
+use ol_ui_bevy::{
     ScreenStackRes, UiAction, UiActionEvent, UiHandlesBack, UiNavEvent, UiOwnsFocus, UiScreenRoot,
 };
 
@@ -456,7 +456,7 @@ fn draw_detail(commands: &mut Commands, parent: Entity, detail: &Detail, colors:
 }
 
 /// The classes of a row.
-fn row_class(selected: bool) -> sf_ui_css::UiClass {
+fn row_class(selected: bool) -> ol_ui_css::UiClass {
     classes("sf-saveload-row", &[(role::ROW, true), ("selected", selected)])
 }
 
@@ -506,7 +506,7 @@ pub(crate) fn sync_saveload(
                             },
                             BackgroundColor(Color::NONE),
                             bevy_ui_widgets::Button,
-                            sf_ui_bevy::UiFocusable,
+                            ol_ui_bevy::UiFocusable,
                             SaveLoadPart::Row(key.clone()),
                         ))
                         .id()

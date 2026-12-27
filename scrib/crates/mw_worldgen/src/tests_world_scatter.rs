@@ -1,12 +1,12 @@
 //! A world folder's own rocks and plants as placements, and the place a walk starts at.
 
 use super::*;
-use sf_rockgen::{Aabb, Library, RockLods, Variant};
-use sf_worldgen::filter::FilterParams;
-use sf_worldgen::reach::{ReachGround, ReachMap, ReachValues};
-use sf_worldgen::tiles::GuideTiles;
-use sf_worldgen::world::models::{ModelFacts, ModelTable};
-use sf_worldgen::world::{WorldRequest, run_world, scatter::start_m};
+use ol_rockgen::{Aabb, Library, RockLods, Variant};
+use ol_worldgen::filter::FilterParams;
+use ol_worldgen::reach::{ReachGround, ReachMap, ReachValues};
+use ol_worldgen::tiles::GuideTiles;
+use ol_worldgen::world::models::{ModelFacts, ModelTable};
+use ol_worldgen::world::{WorldRequest, run_world, scatter::start_m};
 use std::path::Path;
 
 const RECIPE: &str = "format = 1\nname = \"Small Walk\"\nseed = 5\nextent_m = [1600, 1600]\nspacing_m = 16\nsea_level_m = 0\n\
@@ -17,14 +17,14 @@ const RECIPE: &str = "format = 1\nname = \"Small Walk\"\nseed = 5\nextent_m = [1
 fn libs() -> Libraries {
     let bounds = Aabb { min: [-1.0, -0.8, -0.5], max: [1.0, 0.8, 0.5] };
     let one = || Library { key: 1, size_m: 2.0, variants: vec![Variant { seed: 1, lods: RockLods { lods: Vec::new(), bounds, hash: 1 }, hull: None }] };
-    Libraries::new(sf_rockgen::ClassTable::builtin().iter().map(|c| (c.name.clone(), one())))
+    Libraries::new(ol_rockgen::ClassTable::builtin().iter().map(|c| (c.name.clone(), one())))
 }
 
 // Coordinates; counts far under 2^52.
 #[allow(clippy::many_single_char_names, clippy::cast_precision_loss)]
 /// Prints and checks what a walker finds at the start of the world in `dir`.
 fn facts(dir: &Path) {
-    let tiles = GuideTiles::open(dir, sf_world::WorldspaceId::new("walk")).unwrap();
+    let tiles = GuideTiles::open(dir, ol_world::WorldspaceId::new("walk")).unwrap();
     // As the viewer shows it: the filter without its sharp landforms, not the folder's own values.
     let shown: FilterParams = tiles.params().with_sharp_scale(0.0);
     let tiles = tiles.with_params(shown);
@@ -92,7 +92,7 @@ fn facts(dir: &Path) {
 #[test]
 fn a_small_world_gives_every_layer_and_a_free_start() {
     let dir = tempfile::tempdir().unwrap();
-    let worlds = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../superfargoth/base/framework/worldgen/worlds");
+    let worlds = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../openlands/base/framework/worldgen/worlds");
     std::fs::write(dir.path().join("small.toml"), RECIPE).unwrap();
     for (from, to) in [("skerry_sound.geology.toml", "rocks.toml"), ("skerry_sound.species.toml", "plants.toml")] {
         std::fs::copy(worlds.join(from), dir.path().join(to)).unwrap();
@@ -135,7 +135,7 @@ fn facts_of_a_baked_world() {
     let ws = WorldScatter::load(dir).unwrap();
     let all = Buildings::read(dir).unwrap().unwrap_or_default();
     let (homes, ..) = houses(&all, &|x, y| ws.ground_m(x, y));
-    let roads = sf_worldgen::roads::RoadNetwork::read(dir).unwrap().map(|n| n.segments.into_iter().map(|s| s.points).collect::<Vec<_>>());
+    let roads = ol_worldgen::roads::RoadNetwork::read(dir).unwrap().map(|n| n.segments.into_iter().map(|s| s.points).collect::<Vec<_>>());
     let land = fields(&ws, &roads.unwrap_or_default());
     let wet = all.all.iter().filter(|b| b.corners().iter().any(|&[x, y]| ws.water().wet(x, y, ws.ground_m(x, y)))).count();
     let ids: std::collections::BTreeSet<_> = homes.iter().chain(&land.crops).chain(&land.walls).map(|p| p.id).collect();
@@ -168,7 +168,7 @@ fn a_bridge_piece_leans_as_it_was_laid() {
     )
     .unwrap();
     // A board 5 m long that climbs 3 m over 4 m to the north.
-    let piece = |part| sf_worldgen::bridges::Piece { part, at: [10.0, 20.0, 5.0], yaw_rad: std::f64::consts::FRAC_PI_2, up: [0.0, -0.6, 0.8], size_m: [5.0, 3.0, 0.2] };
+    let piece = |part| ol_worldgen::bridges::Piece { part, at: [10.0, 20.0, 5.0], yaw_rad: std::f64::consts::FRAC_PI_2, up: [0.0, -0.6, 0.8], size_m: [5.0, 3.0, 0.2] };
     let bridge = Bridge { id: "7#0".into(), kind: 0, length_m: 4.0, grade: 0.75, low_m: 0.0, pieces: vec![piece(Part::Deck), piece(Part::Wood)] };
     let (placed, models, looks) = bridges(&kinds, &[bridge]);
     let [a, b] = placed.as_slice() else { panic!("{} pieces", placed.len()) };

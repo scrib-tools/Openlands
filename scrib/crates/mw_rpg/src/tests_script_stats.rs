@@ -5,9 +5,9 @@
 use std::collections::HashMap;
 
 use mw_stats::{MwGmst, MwTable, SkillInfo, creature_ops, npc_ops, openmw_rules};
-use sf_records::RecordId;
-use sf_rpg::{ActorKey, CharacterRpg, ConversationCtx, PlayerId, WorldRpg};
-use sf_stats::{ApplyCtx, Cause, CauseKind, Inputs, PlayerKey, Rules, Sheet, StatOp, StatOwner};
+use ol_records::RecordId;
+use ol_rpg::{ActorKey, CharacterRpg, ConversationCtx, PlayerId, WorldRpg};
+use ol_stats::{ApplyCtx, Cause, CauseKind, Inputs, PlayerKey, Rules, Sheet, StatOp, StatOwner};
 use tes3::esp::{AiData, Creature, Npc, NpcData, NpcStats};
 
 use crate::script_stats::mod_stat;
@@ -81,14 +81,14 @@ impl Sheets {
         let hurt = [StatOp::PoolAdjust { pool: i.health, delta: -20.0, below_zero: false, above_max: false }];
         let inputs = Inputs { is_player: true, ..Inputs::default() };
         let ctx = ApplyCtx { owner, cause: Cause { kind: CauseKind::Combat, source: None, tick: 0 }, inputs: &inputs };
-        assert_eq!(sf_stats::apply(&t.table, &rules, &mut player, &hurt, &ctx, &mut Vec::new()), 0);
+        assert_eq!(ol_stats::apply(&t.table, &rules, &mut player, &hurt, &ctx, &mut Vec::new()), 0);
         let g = MwGmst::vanilla();
         let npc = Npc {
             ai_data: aidt(SPEAKER_AIDT),
             data: NpcData { stats: Some(NpcStats::default()), ..NpcData::default() },
             ..Npc::default()
         };
-        let mut ops = ai_setting_ops(&t, npc_ops(&t, &g, &sf_records::RecordDb::new(), &npc).unwrap());
+        let mut ops = ai_setting_ops(&t, npc_ops(&t, &g, &ol_records::RecordDb::new(), &npc).unwrap());
         ops.extend([
             StatOp::SetBase { stat: i.attributes[0], value: 40.0 },
             StatOp::CounterSet { stat: i.level, value: 5.0 },
@@ -513,7 +513,7 @@ fn apply_to_speaker(w: &mut World, ops: &[StatOp]) {
     let inputs = Inputs::default();
     let cause = Cause { kind: CauseKind::Script, source: None, tick: 0 };
     let ctx = ApplyCtx { owner: StatOwner::Actor(SPEAKER), cause, inputs: &inputs };
-    assert_eq!(sf_stats::apply(&s.table.table, &s.rules, &mut s.speaker, ops, &ctx, &mut Vec::new()), 0);
+    assert_eq!(ol_stats::apply(&s.table.table, &s.rules, &mut s.speaker, ops, &ctx, &mut Vec::new()), 0);
 }
 
 /// `MA4e`: persuasion reads the speaker's base Fight from its sheet, so a script `ModFight 30`

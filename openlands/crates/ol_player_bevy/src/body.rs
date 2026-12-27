@@ -5,12 +5,12 @@ use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
 use bevy_transform::components::Transform;
 use big_space::prelude::CellCoord;
-use sf_action::{ActionState, CharacterId, CharacterParams, PlayerId};
-use sf_action_bevy::{ActionBody, ActionCharacter, PlayerControls, PlayerInput};
-use sf_camera::Look;
-use sf_camera_bevy::PlayerCamera;
-use sf_controller::{Locomotion, MoverParams};
-use sf_coords::WorldPos;
+use ol_action::{ActionState, CharacterId, CharacterParams, PlayerId};
+use ol_action_bevy::{ActionBody, ActionCharacter, PlayerControls, PlayerInput};
+use ol_camera::Look;
+use ol_camera_bevy::PlayerCamera;
+use ol_controller::{Locomotion, MoverParams};
+use ol_coords::WorldPos;
 
 /// A character that a player drives, before it stands in the world.
 #[derive(Clone, Debug)]

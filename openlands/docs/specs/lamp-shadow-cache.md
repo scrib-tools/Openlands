@@ -40,8 +40,8 @@ Not measured: the lamp-shadow ceiling on the walk (1.23a). Slice S0 measures it 
   "Pre-baked shadow maps" (#16510) exists; not read. No upstream issue or PR for static caster caching was found.
   A fork PR (megalike/bevy#26, "KeepShadowMaps") keeps a light's maps while nothing moves: the #26161 class again.
 - **Crates.** None found for cached point shadows on Bevy 0.20.
-- **Ours.** `sf_shadow_cache_bevy` (compiled out; see "Decision"), the per-light static lists of
-  `sf_sky_bevy/src/gpu_culled_casters.rs` (H1), and in the vendored path: a persistent cube slot per light
+- **Ours.** `ol_shadow_cache_bevy` (compiled out; see "Decision"), the per-light static lists of
+  `ol_sky_bevy/src/gpu_culled_casters.rs` (H1), and in the vendored path: a persistent cube slot per light
   (`light.rs:1946`), a texture that never shrinks (`:2215`) and `CachedShadowViewState` (`:2869`).
 
 ## Industry comparison
@@ -59,7 +59,7 @@ Verdict: the design below is UE's and HDRP's mixed cache (static depth kept, mov
 the consequence none of them needs to state because their shadow passes are not ECS views: a light with nothing moving
 does no CPU work at all. The optional static-only tier (S6) is RDR2's split.
 
-**Moved lights (shadow fix F2, 2026-11-29; research `superfargoth/docs/research/shadows-sota-2026-11-29.md` 2.2 and
+**Moved lights (shadow fix F2, 2026-11-29; research `openlands/docs/research/shadows-sota-2026-11-29.md` 2.2 and
 checklist (3)).** UE's cached maps and virtual shadow maps drop all of a light's cache when the light itself moves or
 turns; HDRP's cached lights need a new render once moved; a light that keeps moving is fully dynamic (no static
 cache), and a dynamic object still for some seconds migrates into the static cache (Insomniac "static = unmoved for
@@ -165,10 +165,10 @@ on the same flag. The design separates "this lamp samples a shadow cube" from "t
 - A clean face therefore has: no main-world scan, no list, no hash, no view entity, no phase, no schedule run, no pass,
   no encoder. A lamp with six clean faces costs one iteration of the light loop in `prepare_lights`.
 - Lamps without the component (moving lamps, carried torches, spot lights) take the stock path, byte for byte.
-- Rule 4: every change is a marked block in the vendored `light.rs` (`superfargoth patch (own, CW-4)`), about 350-500
+- Rule 4: every change is a marked block in the vendored `light.rs` (`openlands patch (own, CW-4)`), about 350-500
   lines, plus the texture usage flags. Nothing reaches into the render world from outside.
-- **Policy lives in our crates.** Bevy-free state machine in `sf_sky::lamp_cache` (face states Capture, Clean, Movers,
-  Linger, Dirty; capture queue; store pool; rate tiers), Bevy wiring in `sf_sky_bevy::lamp_cache` next to the budget:
+- **Policy lives in our crates.** Bevy-free state machine in `ol_sky::lamp_cache` (face states Capture, Clean, Movers,
+  Linger, Dirty; capture queue; store pool; rate tiers), Bevy wiring in `ol_sky_bevy::lamp_cache` next to the budget:
   the caster tracker, per-lamp static lists (the H1 lists, extended from GPU-culled statics to every static), mover tests
   against face frusta, the component writes and the gauges.
 - **Classification** (from the old crate, with its V1 lessons): compare light-relative affine, bounds and visibility at
@@ -193,7 +193,7 @@ on the same flag. The design separates "this lamp samples a shadow cube" from "t
 
 ### 5. Decision: extend the vendored path, port the old crate's policy, delete its render half
 
-- **Not a revival of `sf_shadow_cache_bevy` as built.** Nothing was measured to break in B3: it was switched off the
+- **Not a revival of `ol_shadow_cache_bevy` as built.** Nothing was measured to break in B3: it was switched off the
   day B1 measured cache + patch best, with no A/B (perf-verdict audit §3 item 3). Its structural problems are real
   though: (a) its render half is what rule 4 forbids: it strips `RootNonCameraView` from Bevy's views after
   `prepare_lights` every frame, trusts `TextureCache` to hand back the same texture, derives layers from Bevy's sort
@@ -203,7 +203,7 @@ on the same flag. The design separates "this lamp samples a shadow cube" from "t
   longer matches (ledger 2026-11-12: "any retry must work on the live lamp path").
 - **Not the vendored skip alone.** A skip rule cannot separate statics from movers; B1 measured that (11.4 vs 6.9 ms).
 - **Extend the vendored path** with the mechanism of §3 and port the old crate's main-world half (`track_casters`,
-  `classify_lights`, `ShadowMobility`, `ShadowCastersChanged`, the stats) into `sf_sky` / `sf_sky_bevy`. The old crate
+  `classify_lights`, `ShadowMobility`, `ShadowCastersChanged`, the stats) into `ol_sky` / `ol_sky_bevy`. The old crate
   stays untouched until S4's A/B, then S5 deletes it, tagged, as replaced code.
 
 ### 6. Invalidation
@@ -225,7 +225,7 @@ on the same flag. The design separates "this lamp samples a shadow cube" from "t
 All under `shadow.lamp.cache.*` (`tunables.md`), `Guess` unless a source is named: `enabled` (switch, default off),
 `capture_faces_per_frame` 2 (V1), `recapture_interval_s` 2 (V1), `settle_time_s` 1 (V1), `store_faces_per_lamp` 3,
 `mover_full_rate_m` 16 (SH-20), `mover_half_rate_m` 30, `max_mover_faces_per_frame` 12, `mover_linger_s` 0.5,
-`static_tier_slots` 0 (S6), `settle_handover` on (F2, the A/B arm off). Game switch: `BEVYRROWIND_LAMP_CACHE=1`, off by default until S4.
+`static_tier_slots` 0 (S6), `settle_handover` on (F2, the A/B arm off). Game switch: `SCRIB_LAMP_CACHE=1`, off by default until S4.
 
 ## Slices
 
@@ -233,17 +233,17 @@ One deliverable and one test each. S2 and S3 need a strong model; S0b and S4 are
 
 | # | Deliverable | Test |
 |---|---|---|
-| S0a | `POINT_SHADOW_CACHE` becomes an env switch (`BEVYRROWIND_LEGACY_LAMP_CACHE=1`), so the old cache can be an A/B arm; fix only what stops it from starting, at most half a day, else log that it no longer runs | plugin installed only with the switch |
+| S0a | `POINT_SHADOW_CACHE` becomes an env switch (`SCRIB_LEGACY_LAMP_CACHE=1`), so the old cache can be an A/B arm; fix only what stops it from starting, at most half a day, else log that it no longer runs | plugin installed only with the switch |
 | S0b | Ceiling: interleaved `base`, `--point-shadows 0`, `legacy` (if it runs) | ledger line with main, render, GPU, stutters |
-| S1 | `sf_sky::lamp_cache`: Bevy-free face state machine, capture queue, store pool, rate tiers | exact assertions: still scene ends all Clean; mover in, out, linger; store starved; per-lamp atomic; cap order |
+| S1 | `ol_sky::lamp_cache`: Bevy-free face state machine, capture queue, store pool, rate tiers | exact assertions: still scene ends all Clean; mover in, out, linger; store starved; per-lamp atomic; cap order |
 | S2 | Vendored mechanism: `CachedPointShadowMap`, views only for requested faces, load attachment, store texture and copy system, extraction skips; after CW-3b | render-world tests: mask 0 -> 0 face views and 0 phases, mask 0b101 -> 2, stock lamp -> 6; one headless run without wgpu validation errors |
-| S3 | `sf_sky_bevy::lamp_cache`: tracker, static lists, list filling, component writes, gauges `lamp_cache/*`, game switch | headless app: still room -> 0 lamp views after capture; walker -> views only on its faces, 0 after linger; static spawned -> that face recaptured; lamp moved -> stock path |
+| S3 | `ol_sky_bevy::lamp_cache`: tracker, static lists, list filling, component writes, gauges `lamp_cache/*`, game switch | headless app: still room -> 0 lamp views after capture; walker -> views only on its faces, 0 after linger; static spawned -> that face recaptured; lamp moved -> stock path |
 | S4 | A/B below, visual-check entries, wiki and ledger lines | - |
-| S5 | Delete `sf_shadow_cache_bevy` (tag first), move `ShadowMobility` users, docs | workspace builds, `--off shadowcache` removed or remapped |
+| S5 | Delete `ol_shadow_cache_bevy` (tag first), move `ShadowMobility` users, docs | workspace builds, `--off shadowcache` removed or remapped |
 | S6 | Optional, owner go: static-only tier (question 1) | lamp in the tier has 0 views ever |
 | S7 | Optional: lazy capture of faces first seen by the camera; Depth16 store | - |
 
-**S1 as built (2026-11-16).** `sf_sky::lamp_cache` (Bevy-free, `sf_tunables` added to `sf_sky`). `LampCache::new(TileLayout,
+**S1 as built (2026-11-16).** `ol_sky::lamp_cache` (Bevy-free, `ol_tunables` added to `ol_sky`). `LampCache::new(TileLayout,
 max_lamps, LampCacheConfig)`; per frame the host calls `admit(key, LampTier, statics_mask)`, `invalidate(key,
 Invalidation)` (`Despawned`/`SlotLost`/`Moved` remove the lamp, `StaticsChanged{touched, statics}` dirties tiles,
 `LightChanged` does nothing), `set_movers(key, MoverInput{tiles, distance_m})` after its SH-21b/CW-3b tests,
@@ -273,10 +273,10 @@ only, re-copied when it or the mask changes) and calls `point_shadow_faces_seen`
 for mover faces. `Clear` is a clear-only pass on the live layer, so the store has no reserved cleared layer. Cached face views
 take the lamp as LOD origin (`RenderViewLodOrigins`, patch SW-5) and build their frusta in the render world (`bevy_light`
 leaves unshadowed lamps' `CubemapFrusta` stale). Stock lamps: unchanged; the live texture gains `COPY_SRC | COPY_DST` once a
-cached lamp exists (sticky). **Inert until S3 inserts the component, so no switch.** Tests (`sf_sky_bevy/src/
+cached lamp exists (sticky). **Inert until S3 inserts the component, so no switch.** Tests (`ol_sky_bevy/src/
 lamp_cache_render_tests.rs`, no GPU): mask 0 -> 0 views/phases, 0b101 -> 2, stock -> 6, sanitising, extraction (once, removal).
 
-**S3 as built (2026-11-17).** `sf_sky_bevy::lamp_cache` (in `PointShadowPlugin`). `admit_lamps` (PostUpdate, after `budget_shadows`, before visibility) admits a still slot holder (one
+**S3 as built (2026-11-17).** `ol_sky_bevy::lamp_cache` (in `PointShadowPlugin`). `admit_lamps` (PostUpdate, after `budget_shadows`, before visibility) admits a still slot holder (one
 caster scan in its shadowed reach), inserts `CachedPointShadowMap` + `ShadowMapCached` and turns its stock flag off; the
 budget's hook (`shadow_budget.rs`, `ShadowMapCached`) keeps the flag off and holds the fade until `ready`; a slot gained this
 frame starts at fade 0, a lamp the stock path drew keeps its fade (no pop on a live switch). Lost slot, despawn, switch off:
@@ -288,7 +288,7 @@ reference static), changed/removed casters (light-relative affine + bounds at 1 
 new view mask), lists (statics on capture faces, movers on mover faces, written on change) and `set_visible` on listed casters.
 Choices: statics present at admission count as in the first capture (never drawn as movers before it); a static that settles
 later is a mover until its face's recapture is issued; characters carry `LampShadowMobility::Movable` (game observer).
-Gauges `lamp_cache/*` + `lamp_cache/render/*` (`sf_diag_bevy` dependency added). Open: instance changes inside a GPU batch
+Gauges `lamp_cache/*` + `lamp_cache/render/*` (`ol_diag_bevy` dependency added). Open: instance changes inside a GPU batch
 are not watched (only the batch entity); S2 records copies per lamp, not in S1's global order (a Save into a layer another
 lamp restores from the same frame would race; LRU makes it unlikely). 7 tests `lamp_cache_tests.rs`.
 
@@ -317,8 +317,8 @@ Tests `lamp_cache_tests.rs`: `a_lamp_moved_with_its_own_meshes_leaves_the_cache`
 
 **F3 as built (2026-11-29, BG-72, BG-73; also a worldspace-switch fix to F2).** Batches: a scene batch is one
 `GpuBatchedMesh3d` per mesh class rewritten in place by cell commits, stream-outs and promotions, invisible to the
-tracker's entity change filters. `sf_scene_bevy::shadows::report_shadow_casters` (already diffing resident tables) now
-writes `sf_world_bevy::StaticCastersChanged { min, max }` (the cell's table box, render space of the origin's cell) in
+tracker's entity change filters. `ol_scene_bevy::shadows::report_shadow_casters` (already diffing resident tables) now
+writes `ol_world_bevy::StaticCastersChanged { min, max }` (the cell's table box, render space of the origin's cell) in
 `StaticCastersReport`; `track_lamps` reads it after that set and ORs into `touched` the faces whose frusta meet the box
 (`gpu_culled_casters::caster_faces`), through `Invalidation::StaticsChanged` (rate limits kept). UE does the same with
 a changed primitive's bounds. Groundcover: `NotLampShadowCaster` on every grass batch keeps the ring (it follows the
@@ -336,16 +336,16 @@ Owner check SH-37 (`shadow-door-balmora-guild-night`, in context).
 **F4 as built (2026-11-29, BG-75, BG-3 blocky part, BG-4).** Before: tiers by eye distance only (512 within 10 m, 256
 within 24 m, 128 beyond, under a 35-45 m fade), every GPU batch counted on all six faces (census: 24 lamps, 144 tiles),
 failed upgrades silent, the preset's count ignored under the atlas (48), a one-texel kernel on every tier. Now:
-- *Tiers* (`sf_sky::shadow_atlas::pick_tile_size`, `TierInput`, `projected_radius_px`): the wanted tile is the lamp's
+- *Tiers* (`ol_sky::shadow_atlas::pick_tile_size`, `TierInput`, `projected_radius_px`): the wanted tile is the lamp's
   shadowed reach projected on the viewer that sees it largest (`height / 2 * cot(fov / 2) * reach / max(d, 1 m)`) times
   `shadow.lamp.atlas.texels_per_pixel` (1.27324, UE), rounded to the nearest tier in log2 up to
   `shadow.lamp.atlas.max_tile_px` (1024); a tier drops only once the wanted size times `tier_hysteresis` (1.5) falls
   under it, after the 2 s cooldown. `shadow.lamp.atlas.screen_tiers` off is the old rule (the owner check's B arm).
   Moving lamps keep one 512 tier (they redraw every face every frame). The buddy allocator's top block is 1024 (capped
   by the atlas side). 1024 tiles at the default 1.27 texels/pixel: a 6 m reach within ~13 m at 1440p, 60 deg.
-- *Batch faces* (`sf_world_bevy::BatchedStaticCasters`, `IndexedCasterBatch`; `sf_scene_bevy::shadows::caster_cell`):
+- *Batch faces* (`ol_world_bevy::BatchedStaticCasters`, `IndexedCasterBatch`; `ol_scene_bevy::shadows::caster_cell`):
   the scene's table diff also lists each resident cell's `CASTS_SHADOW` instance spheres; a marked batch counts on the
-  faces they meet (`sf_sky::shadow_atlas::sphere_faces`, the conservative 4-plane sphere test on the guard-widened
+  faces they meet (`ol_sky::shadow_atlas::sphere_faces`, the conservative 4-plane sphere test on the guard-widened
   frustum), recomputed when a `StaticCastersChanged` box meets the lamp. Unmarked batches still count everywhere.
   A wall lamp: 3-5 tiles instead of 6 (an 8192 atlas holds 10 six-face 1024 lamps, or 21 three-face ones).
 - *Capacity*: Depth32Float kept: our point faces are reversed-Z perspective (near 0.1 m) where D16 steps are ~1.5 cm at
@@ -361,10 +361,10 @@ failed upgrades silent, the preset's count ignored under the atlas (48), a one-t
 - *Visible failures*: `AtlasStats::{upgrade_failures, step_downs, lamps_by_tier}`, gauges
   `shadow_atlas/{upgrade_failures,step_downs,lamps_128,lamps_256,lamps_512,lamps_1024}`, and a `debug` line at most once
   a second when they grew.
-Tests: `sf_sky` `projected_radius_is_the_perspective_projection`, `screen_tiers_round_to_the_nearest_tier_up_to_1024`,
+Tests: `ol_sky` `projected_radius_is_the_perspective_projection`, `screen_tiers_round_to_the_nearest_tier_up_to_1024`,
 `screen_tier_hysteresis_and_cooldown`, `pcf_radius_keeps_its_world_size_across_tiers`,
 `sphere_faces_picks_the_faces_a_caster_meets`, `batch_face_count_sets_how_many_near_lamps_fit`,
-`failed_upgrades_and_step_downs_are_counted`; `sf_sky_bevy` `a_listed_batch_takes_only_the_faces_its_instances_meet`,
+`failed_upgrades_and_step_downs_are_counted`; `ol_sky_bevy` `a_listed_batch_takes_only_the_faces_its_instances_meet`,
 `an_unlisted_batch_still_counts_on_every_face`, `lamp_tiles_follow_the_lamps_size_on_screen` (the first and last fail
 on the old code). Owner check SH-38 (`level-shadow-lab-cage`, Tab: screen tiers vs old tiers). Expected: memory +192 MB
 on High (static atlas); GPU about +0.1-0.3 ms at worst on a lamp-dense street (larger live tiles for near mover faces:
@@ -388,7 +388,7 @@ the old arm, the owner check's B):
   `shadow_map_near_z` = `shadow.lamp.near_m` (0.05) and `shadow_depth_bias` = 0, or back to its spawn values
   (`SpawnShadowBias`, kept on first sight). Precision is no limit: Depth32Float reversed-Z `near / z` keeps f32's
   relative step at every depth.
-- *Fixture*: `sf_sky_bevy::LampFixture(root)` on a light: meshes under that root cast nothing into that light's views
+- *Fixture*: `ol_sky_bevy::LampFixture(root)` on a light: meshes under that root cast nothing into that light's views
   (static lists, moving-torch lists); other lights still see them. The game sets it at `spawn_light` (the model root) and
   on held torches (the prop). A change of the switch or of `near_m` re-admits every cached lamp (`LampCacheState::bias_key`,
   fresh scan and captures); moving lamps redraw with the light's near plane every frame.
@@ -403,15 +403,15 @@ in A the table and figure cast one shadow each, B adds a second larger one (the 
 base, so A loses a whole lamp's shadows; close to the candle shadows vanish in both arms. `shadow.lamp.bias.texel`
 defaults off. Everything F8 added is behind it: the texel bias terms (tiles carry 0), the 5 cm near plane and no-meter-bias
 writes (`apply_lamp_bias` restores spawn values) and the `LampFixture` exclusion (`fixture_of` returns none when off).
-What stays on: the `LampFixture` component on lights and `SpawnShadowBias` (inert data), and `sf_gi_bevy` reading the
+What stays on: the `LampFixture` component on lights and `SpawnShadowBias` (inert data), and `ol_gi_bevy` reading the
 spawn near plane (the same value as before). Left: diagnose before any default. Suspects: the fixture root of a lab-placed
 street light covering more than its model, the re-admission on a switch change, or the texel bias outgrowing the casters
 on a coarse tile; and why the candle loses shadows in both arms (its reach or budget, or its near plane).
 
 ## Measurements (S0b, S4)
 
-- One exe, untraced, `perf suite --arm base --arm cache:--env BEVYRROWIND_LAMP_CACHE=1`, plus
-  `gate` and `gate+cache` with `BEVYRROWIND_LAMP_DAY_GATE=1`; 3+ interleaved runs; scenes `balmora_walk_night`,
+- One exe, untraced, `perf suite --arm base --arm cache:--env SCRIB_LAMP_CACHE=1`, plus
+  `gate` and `gate+cache` with `SCRIB_LAMP_DAY_GATE=1`; 3+ interleaved runs; scenes `balmora_walk_night`,
   `balmora_walk`, `census`. `balmora_night` says nothing (camera 60 m up, no lamp faces).
 - Judge on main/busy, render/thread and GPU as well as the frame median and p99; stutters/min; encoders per frame and
   `queue.submit` (CW-5b gauges); `views/lamp_face` count and work items; `lamp_cache/*` (clean and mover faces, captures,

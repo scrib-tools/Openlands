@@ -10,7 +10,7 @@
 //! become resident at which [`Level`] around a set of anchors, in what
 //! order, and how much work each frame may do.
 //!
-//! The crate is Bevy-free. `sf_world_bevy` spawns entities from the
+//! The crate is Bevy-free. `ol_world_bevy` spawns entities from the
 //! scheduler's requests; the bake pipeline wraps the index builder.
 //! Spec: `docs/specs/streaming.md`.
 
@@ -59,8 +59,8 @@ pub use source::{Fingerprint, GroupPlacement, NativeWorldSource, PlacementGroup,
 use std::fmt;
 
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
-use sf_coords::WorldPos;
-use sf_records::{RecordDb, RecordError, RecordId};
+use ol_coords::WorldPos;
+use ol_records::{RecordDb, RecordError, RecordId};
 
 /// A worldspace: the id of its [`Worldspace`] record.
 #[derive(Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]

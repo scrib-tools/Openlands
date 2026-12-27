@@ -13,7 +13,7 @@
 //! the sea's level tolerance from its first point on meets the sea at its last one.
 
 use glam::DVec2;
-use sf_tunables::{Def, Group, Lifetime, Scope, Source, Unit, def};
+use ol_tunables::{Def, Group, Lifetime, Scope, Source, Unit, def};
 
 use crate::query::in_ring;
 use crate::records::RiverPoint;
@@ -49,7 +49,7 @@ pub const LEVEL_TOL_M: Def<f64> = def!("water.join.level_tol_m" = 0.5_f64)
     .group(Group::Water);
 
 /// The join tunables (not yet in the crate's [`crate::TUNABLES`]: the wiring slice adds them).
-pub const TUNABLES: &[&dyn sf_tunables::AnyDef] = &[&MIX_WIDTHS, &SNAP_MAX_M, &LEVEL_TOL_M];
+pub const TUNABLES: &[&dyn ol_tunables::AnyDef] = &[&MIX_WIDTHS, &SNAP_MAX_M, &LEVEL_TOL_M];
 
 /// The join rule's settings. Every value is a tunable (`tunables.md`): unit and range in its doc.
 #[derive(Clone, Copy, Debug, PartialEq)]

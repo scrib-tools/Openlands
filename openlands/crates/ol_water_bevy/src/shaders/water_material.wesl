@@ -1,10 +1,10 @@
-// sf_water_bevy: the water draw (water.md "Water pass" step 3; UE Single Layer Water structure).
+// ol_water_bevy: the water draw (water.md "Water pass" step 3; UE Single Layer Water structure).
 // Vertex: the camera-centred clipmap displaced by the FFT cascades, attenuated toward the shore
 // by the `water.shore` field (swell by openness and shore distance, chop down to a floor); with
 // `WATER_MESH`, a host mesh body (lake polygon, river ribbon) placed flat by its transform; with
 // `WATER_FLOW` (its mesh carries the flow attribute) the ripples ride the river's flow (two-phase
 // flow-advected normals, Vlachos 2010) and fast water foams, and with its ribbon coordinates too
-// (`WATER_RIBBON`) the ripples are the river's own (`sf_water::flow_normals`), not the sea's; without them (`WATER_CURRENT`: one mesh
+// (`WATER_RIBBON`) the ripples are the river's own (`ol_water::flow_normals`), not the sea's; without them (`WATER_CURRENT`: one mesh
 // for lakes, rivers and deltas) the same ripples follow the current itself and calm down with it; the clipmap
 // (`WATER_MAP_FLOW`, J5) reads that current, the rivers' ripples and speed foam from the water level map's channel
 // B instead of a mesh attribute, so rest bodies drawn through the map keep RF-6's look; with `WATER_RIVERNESS` (its mesh carries
@@ -21,7 +21,7 @@
 // Optics shading follows bevy-aqua's structure (MIT OR Apache-2.0).
 
 import super::water_common::{SurfInput, WATER_IOR, WaterParams, outer_surf, caustics_at, caustics_fade, caustics_view_fade, clipmap_xz, covered_by_finer, cascade_phase, cascade_uv, cascade_scale, local_swell_at, map_depth_smooth, map_owner, map_sample, medium_at_infinity, mirror_share, reacts_level, reacts_lift, ring_spacing, shore_at, shore_foam_weight, shore_normal_scales, shore_scales, shore_slope, shore_waves, surf_birth, snell, surf_foam, surface_at, sw_cells, swash_edge, sw_hash, sw_noise};
-import sf_render_order_bevy::rain_rings::rain_ripples;
+import ol_render_order_bevy::rain_rings::rain_ripples;
 import bevy_pbr::render::mesh_view_bindings::{lights, view};
 @if(LIGHT_TEXTURES) import bevy_pbr::render::mesh_view_bindings::{clustered_decals, clustered_decal_textures, clustered_decal_sampler};
 import bevy_pbr::render::mesh_view_types::DIRECTIONAL_LIGHT_FLAGS_SHADOWS_ENABLED_BIT;
@@ -41,7 +41,7 @@ import bevy_pbr::render::pbr_functions::{apply_pbr_lighting, calculate_F0_dielec
 import bevy_pbr::render::pbr_lighting::{F_AB, LAYER_BASE, LayerLightingInput, LightingInput, perceptualRoughnessToRoughness};
 import bevy_pbr::render::clustered_forward::{view_fragment_cluster_index, unpack_clusterable_object_index_ranges};
 @if(ENVIRONMENT_MAP) import bevy_pbr::light_probe::environment_map;
-@if(SURFACE_WEATHER) import sf_surface_bevy::view::surface_sky_visibility;
+@if(SURFACE_WEATHER) import ol_surface_bevy::view::surface_sky_visibility;
 @if(WATER_MESH) import bevy_pbr::render::mesh_functions::get_world_from_local;
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> water: WaterParams;
@@ -55,13 +55,13 @@ import bevy_pbr::render::clustered_forward::{view_fragment_cluster_index, unpack
 @group(constants::MATERIAL_BIND_GROUP) @binding(110) var shore_field: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(111) var shore_sampler: sampler;
 @group(constants::MATERIAL_BIND_GROUP) @binding(112) var region_map: texture_2d<u32>;
-// Bed slope β (W-GERSTNER-DEPTH, `sf_water::ShoreField::encode_slope_r16f`), sampled with `shore_sampler`.
+// Bed slope β (W-GERSTNER-DEPTH, `ol_water::ShoreField::encode_slope_r16f`), sampled with `shore_sampler`.
 @group(constants::MATERIAL_BIND_GROUP) @binding(113) var shore_bed: texture_2d<f32>;
 // The caustics array (U5b1, `caustics.rs`: one ratio layer per depth plane, R16Float) and its
 // repeat + linear sampler.
 @group(constants::MATERIAL_BIND_GROUP) @binding(114) var caustics_array: texture_2d_array<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(115) var caustics_sampler: sampler;
-// The rivers' own ripples (FL-2, `sf_water::flow_normals`: slopes RG, foam mask B), repeat + anisotropic.
+// The rivers' own ripples (FL-2, `ol_water::flow_normals`: slopes RG, foam mask B), repeat + anisotropic.
 @if(WATER_RIBBON || WATER_CURRENT || WATER_MAP_FLOW) @group(constants::MATERIAL_BIND_GROUP) @binding(116) var ripples: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(118) var foam_texture: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(117) var ripples_sampler: sampler;
@@ -109,7 +109,7 @@ fn carried_at(xz: vec2<f32>, level: f32) -> Carried {
 
 // What bodies change about the water at rest (`water_reactive.wesl`): (height, slope XZ, the resting level).
 @group(constants::MATERIAL_BIND_GROUP) @binding(120) var reacting: texture_2d<f32>;
-// The water level map (M4, `sf_water_bevy::level_map`): channel A (level, ground, weight, mesh share; Rgba32Float) and
+// The water level map (M4, `ol_water_bevy::level_map`): channel A (level, ground, weight, mesh share; Rgba32Float) and
 // channel B (flow x, flow z, foam, sea share S; Rgba16Float), read with `textureLoad` (`water_common.wesl`).
 @group(constants::MATERIAL_BIND_GROUP) @binding(121) var level_map_a: texture_2d_array<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(122) var level_map_b: texture_2d_array<f32>;
@@ -146,7 +146,7 @@ struct WaterVertex {
     @location(0) position: vec3<f32>,
 }
 
-// A host mesh body's vertex: its position and, on a river, its flow (`sf_water_bevy::mesh::
+// A host mesh body's vertex: its position and, on a river, its flow (`ol_water_bevy::mesh::
 // ATTRIBUTE_WATER_FLOW`, local XZ m/s; location `material.rs` `FLOW_LOCATION`) and its river-ness
 // (`ATTRIBUTE_WATER_RIVERNESS`, 1 = the river's own water, 0 = the water it joins; `RIVERNESS_LOCATION`).
 @if(WATER_MESH)
@@ -205,7 +205,7 @@ fn vertex(v: WaterVertex) -> WaterVarying {
     return out;
 }
 
-// A host mesh body (`sf_water_bevy::WaterMeshSurface`, water.md "Water bodies at any height": a
+// A host mesh body (`ol_water_bevy::WaterMeshSurface`, water.md "Water bodies at any height": a
 // lake's polygon at its level, a river's sloped ribbon): its own vertices through the entity's
 // transform, the rest surface per vertex. Flat: no vertex displacement (a host mesh is far coarser
 // than the clipmap, its chop would alias, and the banks would crack); the chop shows in the normal
@@ -307,7 +307,7 @@ fn look_with_held(sea: Look, held: f32) -> Look {
 }
 
 // The key light's directional light: the one toward `to_light` (`water.caustics2`, the CPU's
-// `sf_water::caustics::key_light`), as `sf_atmos_bevy`'s `sun_vis_march.wesl` finds the sun; none
+// `ol_water::caustics::key_light`), as `ol_atmos_bevy`'s `sun_vis_march.wesl` finds the sun; none
 // (0xffffffff) when it is not among the view's lights.
 fn key_light_index(to_light: vec3<f32>) -> u32 {
     var best = 0.999;
@@ -462,7 +462,7 @@ fn window_slope(xz: vec2<f32>) -> vec3<f32> {
 }
 
 // The shore window's weight at render-space `xz`: Swash's `domain_mask` times the fade, as the window's level map
-// input writes it (`sf_shore_bevy` `shore_level_map.wesl`), computed from the window's frame. 0 outside the window
+// input writes it (`ol_shore_bevy` `shore_level_map.wesl`), computed from the window's frame. 0 outside the window
 // or without one.
 fn window_weight(xz: vec2<f32>) -> f32 {
     let frame = water.shore_frame;
@@ -551,7 +551,7 @@ fn swash_foam_look(xz: vec2<f32>, dx: vec2<f32>, dy: vec2<f32>, depth: f32, norm
 }
 
 // SSPR at the wave-perturbed reflection (W-SSPR): the reflected ray R is looked up at the screen
-// pixel of its mirror direction (sf_water::sspr::lookup_direction; a flat surface reads its own
+// pixel of its mirror direction (ol_water::sspr::lookup_direction; a flat surface reads its own
 // pixel), blurred vertically with roughness (glossy water stretches reflections along the view).
 // Premultiplied colour, confidence in alpha; 0 where SSPR missed.
 fn sspr_sample(N: vec3<f32>, V: vec3<f32>, roughness: f32) -> vec4<f32> {
@@ -581,7 +581,7 @@ fn sspr_sample(N: vec3<f32>, V: vec3<f32>, roughness: f32) -> vec4<f32> {
     return sum * 0.25 * (1.0 - smoothstep(0.45, 0.65, roughness));
 }
 
-// Two-phase flow advection (Vlachos 2010; CPU twin `sf_water_bevy::flow_phases`): at cycle
+// Two-phase flow advection (Vlachos 2010; CPU twin `ol_water_bevy::flow_phases`): at cycle
 // position `t`, the phases (x, y) in [0, 1) half a cycle apart and their triangle weights (z, w),
 // 0 where a phase wraps, summing to 1.
 fn flow_phases(t: f32) -> vec4<f32> {
@@ -590,7 +590,7 @@ fn flow_phases(t: f32) -> vec4<f32> {
     return vec4(a, b, 1.0 - abs(1.0 - 2.0 * a), 1.0 - abs(1.0 - 2.0 * b));
 }
 
-// The river's own ripples (FL-2, RF-3; CPU twins in `sf_water::flow_normals`).
+// The river's own ripples (FL-2, RF-3; CPU twins in `ol_water::flow_normals`).
 @if(WATER_RIBBON || WATER_CURRENT || WATER_MAP_FLOW)
 struct Ripples {
     // The slope across and along the river, in texture units.
@@ -744,7 +744,7 @@ fn fragment(in: WaterVarying, @builtin(front_facing) is_front: bool) -> @locatio
     if water.join.y > 0.5 && map_owner(level_map_a, water, in.world_position.xz) > owner_dither {
         discard;
     }
-    // A river's join (`WATER_RIVERNESS`, `sf_water::joins`): over its mixing zone the ribbon thins out and
+    // A river's join (`WATER_RIVERNESS`, `ol_water::joins`): over its mixing zone the ribbon thins out and
     // the water it joins (lake, sea, main river), which lies under it there, shows. Coverage by dither,
     // not alpha: the draw is opaque and writes depth (UE `DitherTemporalAA`; Bevy's transmission and
     // SSAO noise: interleaved gradient noise, a new pattern each frame only while TAA or DLSS
@@ -982,7 +982,7 @@ fn fragment(in: WaterVarying, @builtin(front_facing) is_front: bool) -> @locatio
     @if(WATER_MESH) own_level = in.world_position.y;
     let reacts = reacts_at(in.lagrangian, own_level);
     s = vec4(s.xy + reacts.yz * (1.0 - smoothstep(3.0, 10.0, footprint / max(water.reactive2.w, 1e-3))), s.zw);
-    // Rain rings (R1): the puddles' procedural drop rings (`sf_render_order_bevy::rain_rings`) at
+    // Rain rings (R1): the puddles' procedural drop rings (`ol_render_order_bevy::rain_rings`) at
     // the surface point's render XZ (rain falls on space, the swell does not carry the rings),
     // × the host's rain (`rain.x`: 0 dry, indoors or `--off water_rain`) and the strength, faded
     // as a pixel spans a ring's breadth (no shimmer far off). Front face only: rain falls from
@@ -1110,7 +1110,7 @@ fn fragment(in: WaterVarying, @builtin(front_facing) is_front: bool) -> @locatio
         foam = max(foam, 0.7 * (1.0 - smoothstep(0.0, look.contact, vertical)) * step(1e-3, look.contact));
     }
     if surf_on {
-        // Bore foam trailing the main crest, swash and contact lace (`sf_water::surf_foam`), on a
+        // Bore foam trailing the main crest, swash and contact lace (`ol_water::surf_foam`), on a
         // cellular lace fixed to the water's Lagrangian points (it rides with the water) whose
         // width varies per wave; resolved lace fades to its mean once a pixel spans its cells.
         let vertical = select(1e6, path * abs(V.y), valid && path < 1e5);

@@ -21,16 +21,16 @@ use mw_player_bevy::Focus;
 use mw_rpg::MwService;
 use mw_rpg_bevy::dialogue::Rpg;
 use mw_rpg_bevy::inventory::GOLD;
-use sf_camera_bevy::PlayerCamera;
-use sf_coords::WorldPos;
-use sf_records::RecordId;
-use sf_rpg::service::{EntryState, ServiceRequest};
-use sf_rpg::{ActorKey, PlayerId};
-use sf_rpg_ui::{ActionId, DialogueRequest};
-use sf_sky_bevy::GameClock;
-use sf_travel_bevy::{ActiveTrips, TripMsg};
-use sf_ui_screens::{DialogueRequestEvent, DialogueScreen, ServiceIntent, ServiceLabels, ServiceListScreen, ServiceScreenEvent};
-use sf_world_bevy::{ActiveWorldspace, Streaming, from_grid};
+use ol_camera_bevy::PlayerCamera;
+use ol_coords::WorldPos;
+use ol_records::RecordId;
+use ol_rpg::service::{EntryState, ServiceRequest};
+use ol_rpg::{ActorKey, PlayerId};
+use ol_rpg_ui::{ActionId, DialogueRequest};
+use ol_sky_bevy::GameClock;
+use ol_travel_bevy::{ActiveTrips, TripMsg};
+use ol_ui_screens::{DialogueRequestEvent, DialogueScreen, ServiceIntent, ServiceLabels, ServiceListScreen, ServiceScreenEvent};
+use ol_world_bevy::{ActiveWorldspace, Streaming, from_grid};
 
 use super::{Cli, Command};
 
@@ -58,11 +58,11 @@ pub(super) fn until(app: &mut App, what: &str, mut done: impl FnMut(&mut World) 
 
 /// Takes the first button of a message box that is up, as the player has to before anything else (a script's, printed).
 fn answer_box(world: &mut World) {
-    let mut boxes = world.resource_mut::<sf_ui_bevy::MessageBoxes>();
+    let mut boxes = world.resource_mut::<ol_ui_bevy::MessageBoxes>();
     let Some(shown) = boxes.0.current().cloned() else { return };
     println!("a message box: {:?} {:?}", shown.text, shown.buttons);
     if let Some(choice) = boxes.0.choose(0) {
-        world.write_message(sf_ui_bevy::MessageBoxAnswer(choice));
+        world.write_message(ol_ui_bevy::MessageBoxAnswer(choice));
     }
 }
 
@@ -85,12 +85,12 @@ pub(super) fn key(app: &mut App, state: ButtonState) {
 /// Turns the player's view to the nearest person, as the mouse would; how far they are, m.
 pub(super) fn look_at_nearest(world: &mut World) -> f32 {
     let eye = world.query_filtered::<&GlobalTransform, With<DoorUser>>().single(world).expect("the camera").translation();
-    let mut people = world.query::<(&GlobalTransform, &sf_character_bevy::CharacterPlacement)>();
+    let mut people = world.query::<(&GlobalTransform, &ol_character_bevy::CharacterPlacement)>();
     let rpg = world.resource::<Rpg>();
     let known = people.iter(world).filter(|(_, p)| rpg.knows_actor(ActorKey(p.0.0)));
     let chests = known.map(|(t, _)| t.translation() + Vec3::Y * 1.2 - eye);
     let Some(to) = chests.min_by(|a, b| a.length().total_cmp(&b.length())) else { return f32::INFINITY };
-    let look = sf_camera::Look::from_dir(to);
+    let look = ol_camera::Look::from_dir(to);
     world.query::<&mut PlayerCamera>().single_mut(world).expect("the player's camera").set_look(look);
     to.length()
 }
@@ -100,7 +100,7 @@ fn gold(world: &World) -> u64 {
 }
 
 fn at(world: &mut World) -> WorldPos {
-    let mut q = world.query_filtered::<(&sf_world_bevy::big_space::prelude::CellCoord, &Transform), With<DoorUser>>();
+    let mut q = world.query_filtered::<(&ol_world_bevy::big_space::prelude::CellCoord, &Transform), With<DoorUser>>();
     let (cell, t) = q.single(world).expect("the camera");
     from_grid(cell, t)
 }
@@ -116,7 +116,7 @@ fn a_new_player_buys_a_first_trip_in_the_whole_game() {
     };
     let user = tempfile::tempdir().unwrap();
     mw_boot_bevy::mods::select(mw_boot_bevy::mods::Selection { user_data: Some(user.path().to_owned()), profile: mw_mods::DEFAULT_PROFILE.into() });
-    let cli = Cli::try_parse_from(std::iter::once("bevyrrowind").chain(ARGS)).expect("the check's command line");
+    let cli = Cli::try_parse_from(std::iter::once("scrib").chain(ARGS)).expect("the check's command line");
     let Some(Command::View { cell, flags, .. }) = cli.command else { panic!("view") };
     let (vfs, content) = super::load(&install, false).unwrap();
     let vfs = flags.delight(&install, vfs, &content.db).unwrap();
@@ -140,7 +140,7 @@ fn a_new_player_buys_a_first_trip_in_the_whole_game() {
     });
     app.insert_resource(Settled);
     // Nothing compiles pipelines here: the loading screen does not wait for them.
-    app.world_mut().resource_mut::<sf_world_bevy::RevealGate>().precompile_max_secs = 0.0;
+    app.world_mut().resource_mut::<ol_world_bevy::RevealGate>().precompile_max_secs = 0.0;
 
     until(&mut app, "the player stands there", |w| w.query::<&PlayerCamera>().iter(w).count() == 1);
     let start_gold = gold(app.world());

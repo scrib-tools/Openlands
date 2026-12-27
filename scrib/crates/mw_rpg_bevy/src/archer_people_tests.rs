@@ -1,4 +1,4 @@
-//! People of the world who shoot (superfargoth combat-delivery.md "Ranged fighters (C8e)"): what their record carries decides what
+//! People of the world who shoot (openlands combat-delivery.md "Ranged fighters (C8e)"): what their record carries decides what
 //! they fight with, and the game's own AI brings them to their shot. Nothing is put in their hands or quivers here.
 
 use std::f32::consts::PI;
@@ -9,17 +9,17 @@ use mw_game_core::player::PlayerBody;
 use mw_player_bevy::combat::{PlayerCombat, Stance, Wielded};
 use mw_player_bevy::fighter_arms::{Quiver, RecordWeapon};
 use mw_player_bevy::npc_fighters::{NpcFighter, StruckByShot};
-use sf_ai_bevy::{AiActor, AiCombat, AiCombatConfig, AiCombatReach, AiDamaged, AiHostilities};
-use sf_character_bevy::CharacterPlacement;
-use sf_combat_bevy::Combatant;
-use sf_combat_bevy::npc::{NpcEngage, NpcSteer};
-use sf_controller::MoverParams;
-use sf_controller_bevy::Mover;
-use sf_coords::WorldPos;
-use sf_rpg::ActorKey;
-use sf_records::RecordId;
-use sf_tunables_bevy::{SetBy, SetTunable};
-use sf_world::PlacementId;
+use ol_ai_bevy::{AiActor, AiCombat, AiCombatConfig, AiCombatReach, AiDamaged, AiHostilities};
+use ol_character_bevy::CharacterPlacement;
+use ol_combat_bevy::Combatant;
+use ol_combat_bevy::npc::{NpcEngage, NpcSteer};
+use ol_controller::MoverParams;
+use ol_controller_bevy::Mover;
+use ol_coords::WorldPos;
+use ol_rpg::ActorKey;
+use ol_records::RecordId;
+use ol_tunables_bevy::{SetBy, SetTunable};
+use ol_world::PlacementId;
 
 use super::{Heard, Rig, Yard, hear};
 use crate::body_loot::body_store;
@@ -51,7 +51,7 @@ impl Rig {
             crate::stats::add(app, Some(db.clone()));
             app.init_resource::<Heard>().add_message::<AiDamaged>();
             mw_walkers_bevy::sight::add::<Yard>(app);
-            app.add_systems(bevy_app::FixedUpdate, hear.after(sf_ai_bevy::AiPerceptionSystems::Damage));
+            app.add_systems(bevy_app::FixedUpdate, hear.after(ol_ai_bevy::AiPerceptionSystems::Damage));
         });
         rig.app.world_mut().despawn(rig.target);
         *rig.app.world_mut().get_mut::<Stance>(rig.body).unwrap() = Stance::Sheathed;
@@ -154,7 +154,7 @@ fn the_ai_brings_an_archer_from_a_walk_to_a_hit() {
     assert!(rig.app.world().get::<Mover>(who).is_some() && !rig.is_fighter(who));
     rig.hurt(who);
     let world = rig.app.world();
-    let player = world.get::<sf_action_bevy::ActionCharacter>(rig.body).unwrap().id;
+    let player = world.get::<ol_action_bevy::ActionCharacter>(rig.body).unwrap().id;
     assert_eq!(world.get::<NpcEngage>(who).map(|e| e.target), Some(Some(player)), "the AI named the player");
     assert!(world.get::<NpcSteer>(who).is_some(), "and says where to stand");
     assert!(rig.until(600, |r| !r.heard().hits.is_empty()), "nothing hit within 10 s, quiver {:?}", rig.quiver(who));

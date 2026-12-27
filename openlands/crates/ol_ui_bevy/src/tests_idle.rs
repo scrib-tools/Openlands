@@ -12,8 +12,8 @@ use bevy::time::TimeUpdateStrategy;
 use bevy_enhanced_input::prelude::{EnhancedInputPlugin, InputContextAppExt};
 use bevy_input_focus::directional_navigation::DirectionalNavigationPlugin;
 use bevy_input_focus::{FocusCause, InputFocus};
-use sf_mods::Profile;
-use sf_tunables_bevy::TunablesAppExt;
+use ol_mods::Profile;
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::notify::UnderToasts;
 use crate::tests::registry;
@@ -32,7 +32,7 @@ fn type_of<M>(system: impl IntoSystem<(), (), M>) -> TypeId {
 /// Everything of the crate, a HUD part on the screen, a gamepad there and a profile loaded.
 fn app() -> App {
     let mut app = ui_app_with(1.0, |app| {
-        app.add_plugins((EnhancedInputPlugin, SfUiPlugin)).insert_resource(UiRegistryRes(registry())).insert_resource(UiProfile {
+        app.add_plugins((EnhancedInputPlugin, OlUiPlugin)).insert_resource(UiRegistryRes(registry())).insert_resource(UiProfile {
             profile: Profile { name: "test".into(), ..Profile::default() },
             dir: None,
             dirty: false,
@@ -72,7 +72,7 @@ fn ours() -> HashSet<TypeId> {
         app.add_plugins((EnhancedInputPlugin, DirectionalNavigationPlugin)).add_input_context::<UiScreenInput>();
         // The binding's system is the tunables' own (`run_resource_binds`), one for each resource bound.
         app.init_resource::<HudLayout>();
-        let _ = app.add_tunable(&sf_ui::hud_layout::HUD_SAFE_PCT).bind_resource(|_: &mut HudLayout, _| {});
+        let _ = app.add_tunable(&ol_ui::hud_layout::HUD_SAFE_PCT).bind_resource(|_: &mut HudLayout, _| {});
     });
     bare.update();
     let bare = types(&bare);

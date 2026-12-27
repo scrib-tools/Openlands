@@ -3,8 +3,8 @@
 //! (record kind [`KIND`]) decides for the models its pattern names, either way. No game's models are named here.
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError, glob};
-use sf_tunables::{Def, Lifetime, Source, Unit, def};
+use ol_records::{RecordDb, RecordError, glob};
+use ol_tunables::{Def, Lifetime, Source, Unit, def};
 
 /// Record kind of a blend rule; the record id only names the rule.
 pub const KIND: &str = "sf.terrain.blend_rule";
@@ -26,7 +26,7 @@ pub const TERRAIN_BLEND_MIN_HEIGHT_M: Def<f32> = def!(float "terrain.blend.min_h
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BlendRule {
-    /// Pattern over the model's path (`*`, `?`; [`sf_records::glob`]).
+    /// Pattern over the model's path (`*`, `?`; [`ol_records::glob`]).
     pub model: String,
     /// Whether the models it names blend.
     pub blend: bool,
@@ -73,7 +73,7 @@ impl TerrainBlendRules {
 
 #[cfg(test)]
 mod tests {
-    use sf_records::{RecordFormat, apply_record_file};
+    use ol_records::{RecordFormat, apply_record_file};
 
     use super::*;
 

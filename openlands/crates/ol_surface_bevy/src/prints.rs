@@ -3,10 +3,10 @@
 //!
 //! - **Main world** ([`update_prints`]): the host fills [`PrintShapes`] from its records and writes
 //!   a [`PrintMark`] beside the `TrailStamp` of a foot whose body carries a [`FootShape`]. The
-//!   marks go into the memory (`sf_surface::print::Memory`), the uniform gets the ring's placement
+//!   marks go into the memory (`ol_surface::print::Memory`), the uniform gets the ring's placement
 //!   (`print`, `print_cells`; zero: no print near, one branch per pixel).
 //! - **Render world** ([`PrintGpu`]): the memory tells what the ring lacks; one compute pass
-//!   (`prints.wgsl`, twin `sf_surface::print::print_texel_update`) beside the trail pass brings it
+//!   (`prints.wgsl`, twin `ol_surface::print::print_texel_update`) beside the trail pass brings it
 //!   up to date. Mesh-view binding 58 holds the ring. The textures are made when the first print
 //!   is near.
 //!
@@ -31,14 +31,14 @@ use bevy_render::renderer::{RenderContext, RenderDevice, RenderGraph, RenderGrap
 use bevy_render::{Extract, Render, RenderStartup, RenderSystems};
 use bevy_shader::Shader;
 use bevy_transform::components::GlobalTransform;
-use sf_coords::WorldPos;
-use sf_records::RecordId;
-use sf_surface::print::{
+use ol_coords::WorldPos;
+use ol_records::RecordId;
+use ol_surface::print::{
     Held, Look, Memory, PICTURE_SIZE, PRINT_PARAM_SLOTS, PRINT_RING_SIZE, PRINT_TEXEL_M, Picture, PrintPass, PrintShape, print_window_min,
 };
-use sf_surface::trail::STAMP_RANGE_M;
-use sf_tunables::{Def, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_surface::trail::STAMP_RANGE_M;
+use ol_tunables::{Def, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::trail::{TrailFrame, TrailPassSystems};
 use crate::{SurfaceOrigin, SurfaceUniform, SurfaceWeatherCamera};
@@ -47,7 +47,7 @@ const PRINTS_SHADER: Handle<Shader> = uuid_handle!("b1f3c7e2-4a86-4d15-9c0e-73d2
 const FORMAT: TextureFormat = TextureFormat::Rgba16Float;
 
 /// `surface.prints.enabled`: [`PrintSettings::on`].
-// spec: superfargoth/docs/specs/foot-shapes.md
+// spec: openlands/docs/specs/foot-shapes.md
 pub const PRINTS_ENABLED: Def<bool> = def!(bool "surface.prints.enabled" = false)
     .help("Prints in snow and ash near the camera show the foot that made them: boot, bare foot, paw, claw or hoof, left and right (off: a plain oval)")
     .source(Source::Owner("2026-12-25"));
@@ -441,7 +441,7 @@ pub(crate) fn build(app: &mut App) {
 pub(crate) fn build_render(app: &mut App) {
     if let Some(mut shaders) = app.world_mut().get_resource_mut::<Assets<Shader>>() {
         shaders
-            .insert(&PRINTS_SHADER, Shader::from_wgsl(include_str!("prints.wgsl"), "embedded://sf_surface_bevy/prints.wgsl"))
+            .insert(&PRINTS_SHADER, Shader::from_wgsl(include_str!("prints.wgsl"), "embedded://ol_surface_bevy/prints.wgsl"))
             .expect("uuid handles always insert");
     }
     let Some(render_app) = app.get_sub_app_mut(bevy_render::RenderApp) else { return };

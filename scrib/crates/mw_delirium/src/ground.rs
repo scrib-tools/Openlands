@@ -1,4 +1,4 @@
-//! The real world under a Delirium body (`bevyrrowind/docs/specs/delirium-reactions.md` D4): the static triangles
+//! The real world under a Delirium body (`scrib/docs/specs/delirium-reactions.md` D4): the static triangles
 //! around it, fed to its own collision world as one chunk (`Collision::add_chunk`) in place of the flat scratch floor,
 //! and replaced (`remove_chunk` + `add_chunk`) once the body has moved half a patch from where it was taken.
 //!

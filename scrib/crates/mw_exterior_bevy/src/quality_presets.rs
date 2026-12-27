@@ -1,13 +1,13 @@
 //! Graphics presets as data (tunables slices T4, T5a, T5b; spec
-//! `superfargoth/docs/specs/tunables.md` "Presets are bundles of tunables"): the levels live in the
-//! builtin mod's `sf.tunable_preset` records (`bevyrrowind/base/records/`, `graphics_presets.ron`; a mod
+//! `openlands/docs/specs/tunables.md` "Presets are bundles of tunables"): the levels live in the
+//! builtin mod's `sf.tunable_preset` records (`scrib/base/records/`, `graphics_presets.ron`; a mod
 //! changes them with its own records), one per UE-style scalability group (`sg.view_distance`,
 //! `sg.shadows`, `sg.lighting`, `sg.post`, `sg.textures`, `sg.effects`, `sg.water`, `sg.sky`) and the
 //! overall `sf.graphics_preset`, whose levels (`extremely_low`, `low`, `medium`, `high`, `ultra`) set
 //! the groups. At startup [`apply`] writes the run's [`Quality`] level at the `Preset` layer; a console
 //! `set` sits above it (`Console` layer), `--off` parts, flags and the env aliases at `CommandLine`.
 //!
-//! **Live switch:** the drivers are tunables (`sf_tunables_bevy::PresetsPlugin`): console
+//! **Live switch:** the drivers are tunables (`ol_tunables_bevy::PresetsPlugin`): console
 //! `set sf.graphics_preset ultra`, `set sg.shadows low`, BRP `sf.tunables/set`, `--set`, the
 //! [`preset`](add_console) console command, the options menu's Graphics page
 //! ([`crate::graphics_page`], levels saved per machine, T5d). A driver reads
@@ -30,14 +30,14 @@ use bevy::pbr::{DepthOnlyMaterialSettings, SkinUploadSettings};
 use bevy::prelude::*;
 use mw_boot_bevy::hot_reload::{LiveRecords, RecordsChanged};
 use mw_devtools_bevy::perf::{Off, Part};
-use sf_console_bevy::sf_console::{ArgKind, CommandSpec, Param};
-use sf_records::RecordDb;
-use sf_sky_bevy::quality as q;
-use sf_tunables_bevy::overrides::{OverrideSet, apply_overrides};
-use sf_tunables_bevy::sf_tunables::presets::{self as tp, MergedPresets, MergedValue, PresetBook, PresetRecord};
-use sf_tunables_bevy::sf_tunables::Def;
-use sf_tunables_bevy::{Presets, SetBy, TunableSystems, Tunables, TunablesAppExt, Value};
-use sf_texture_bevy::sf_texture::stream as texture_stream;
+use ol_console_bevy::ol_console::{ArgKind, CommandSpec, Param};
+use ol_records::RecordDb;
+use ol_sky_bevy::quality as q;
+use ol_tunables_bevy::overrides::{OverrideSet, apply_overrides};
+use ol_tunables_bevy::ol_tunables::presets::{self as tp, MergedPresets, MergedValue, PresetBook, PresetRecord};
+use ol_tunables_bevy::ol_tunables::Def;
+use ol_tunables_bevy::{Presets, SetBy, TunableSystems, Tunables, TunablesAppExt, Value};
+use ol_texture_bevy::ol_texture::stream as texture_stream;
 
 pub use mw_environment_bevy::quality_tunables::{BIND_GROUP_WALK_ONCE, MEMORY_BLOCK_MIB, STAGING_IN_HOST_MEMORY, KEEP_GPU_CLUSTER_BUFFERS, CLOUD_MAP_PER_SAMPLE, DEPTH_ONLY_SKIP_MATERIAL, GI_PROBES, PUDDLES, SHELTER, SINGLE_SUBMIT, TEXTURE_MAX_SIZE};
 pub use mw_game_core::exterior::Quality;
@@ -50,36 +50,36 @@ pub const OVERALL: &str = tp::GRAPHICS_PRESET.name();
 pub fn register(app: &mut App) {
     // One by one: a def registered here first would keep another crate's env-alias copy from
     // registering fresh (`select.gate`, `mw.matctrl.gate`), and its alias from applying.
-    use sf_world::lod_screen as l;
+    use ol_world::lod_screen as l;
     app.register_tunables(&[
         &l::LOD_BIAS,
         &l::SIZE_CULL_MIN_PX,
         &l::SIZE_CULL_MIN_DISTANCE,
-        &sf_lod_bevy::FAR_HANDOFF_SCALE,
+        &ol_lod_bevy::FAR_HANDOFF_SCALE,
         &mw_assets::PARALLAX_LAYERS,
         &mw_assets::PARALLAX_RELIEF_STEPS,
         // `sg.shadows` sizes the lamp atlas per level (shadow fix F4); also registered by the
         // shadow plugin (the same def: one tunable).
-        &sf_sky_bevy::sf_sky::shadow_atlas::STATIC_SIZE_PX,
+        &ol_sky_bevy::ol_sky::shadow_atlas::STATIC_SIZE_PX,
         // `sg.post` picks the network DLSS runs.
-        &sf_sky_bevy::quality::DLSS_MODEL,
+        &ol_sky_bevy::quality::DLSS_MODEL,
         // `sg.water` writes the shore window's cells (S1b) and the clipmap's rings (M4).
-        &sf_shore::tunables::CELLS,
-        &sf_water_bevy::WATER_CLIPMAP_BASE_SPACING,
-        &sf_water_bevy::WATER_CLIPMAP_RINGS,
+        &ol_shore::tunables::CELLS,
+        &ol_water_bevy::WATER_CLIPMAP_BASE_SPACING,
+        &ol_water_bevy::WATER_CLIPMAP_RINGS,
     ])
     .register_tunables(mw_environment_bevy::quality_tunables::TUNABLES)
     // Texture streaming (textures.md §6, S4c): `texture.stream.enabled` and the floor are read at
     // start ([`start_values`]), the rest live ([`bind_live`]).
     .register_tunables(texture_stream::TUNABLES);
-    if !app.is_plugin_added::<sf_tunables_bevy::PresetsPlugin>() {
-        app.add_plugins(sf_tunables_bevy::PresetsPlugin);
+    if !app.is_plugin_added::<ol_tunables_bevy::PresetsPlugin>() {
+        app.add_plugins(ol_tunables_bevy::PresetsPlugin);
     }
 }
 
-/// `select.gate` (CW-2), alias `BEVYRROWIND_SELECT_GATE=1|0`; `--off selectgate` forces it off at
+/// `select.gate` (CW-2), alias `SCRIB_SELECT_GATE=1|0`; `--off selectgate` forces it off at
 /// the `CommandLine` layer.
-pub const SELECT_GATE: Def<bool> = sf_world::SELECT_GATE.env_alias("BEVYRROWIND_SELECT_GATE");
+pub const SELECT_GATE: Def<bool> = ol_world::SELECT_GATE.env_alias("SCRIB_SELECT_GATE");
 
 /// The value of `render.submit.single` last handed to Bevy (`bevy::render::gpu_readback::set_single_submit`).
 #[derive(Resource, Debug)]
@@ -105,8 +105,8 @@ impl Default for GpuClusterBufferSettings {
     }
 }
 
-/// `render.skin.skip_unchanged` (CW-7), alias `BEVYRROWIND_SKIN_SKIP_UNCHANGED=1`.
-pub const SKIN_SKIP_UNCHANGED: Def<bool> = sf_character_bevy::SKIN_SKIP_UNCHANGED.env_alias("BEVYRROWIND_SKIN_SKIP_UNCHANGED");
+/// `render.skin.skip_unchanged` (CW-7), alias `SCRIB_SKIN_SKIP_UNCHANGED=1`.
+pub const SKIN_SKIP_UNCHANGED: Def<bool> = ol_character_bevy::SKIN_SKIP_UNCHANGED.env_alias("SCRIB_SKIN_SKIP_UNCHANGED");
 
 /// The preset records to use: the loaded profile's (`db`, when it holds any), else the builtin
 /// mod's (apps without a profile, tests).
@@ -120,7 +120,7 @@ pub fn preset_db(db: Option<&RecordDb>) -> &RecordDb {
 /// `db`'s presets merged for this build ([`mw_environment_bevy::render::capabilities`]: the
 /// `sg.post` record for builds without DLSS).
 pub fn merged(db: &RecordDb) -> MergedPresets {
-    let records = sf_tunables_bevy::presets::preset_records(db);
+    let records = ol_tunables_bevy::presets::preset_records(db);
     MergedPresets::merge(records.iter().map(|(r, m)| (r, m)), mw_environment_bevy::render::capabilities())
 }
 
@@ -135,10 +135,10 @@ fn off_values() -> [(Part, &'static str, Value); 9] {
     use mw_environment_bevy::quality_tunables as qt;
     [
         (Part::ContactShadows, q::CONTACT.name(), Value::Bool(false)),
-        (Part::ContactShadows, sf_sky_bevy::LAMP_CONTACT.name(), Value::Bool(false)),
+        (Part::ContactShadows, ol_sky_bevy::LAMP_CONTACT.name(), Value::Bool(false)),
         (Part::Ssao, q::SSAO.name(), Value::Str("off".to_owned())),
         (Part::SoftShadows, q::SUN_SOFT.name(), Value::Bool(false)),
-        (Part::SizeCull, sf_world::lod_screen::SIZE_CULL_MIN_PX.name(), Value::Float(0.0)),
+        (Part::SizeCull, ol_world::lod_screen::SIZE_CULL_MIN_PX.name(), Value::Float(0.0)),
         (Part::Bloom, qt::BLOOM.name(), Value::Bool(false)),
         (Part::Puddles, PUDDLES.name(), Value::Bool(false)),
         (Part::Shelter, SHELTER.name(), Value::Bool(false)),
@@ -150,7 +150,7 @@ fn off_values() -> [(Part, &'static str, Value); 9] {
 /// registered its tunables, and a record file saved while the game runs (dev builds) brings the `Mod` layer up to
 /// date ([`reload_mod_records`]).
 pub fn follow_mod_records(app: &mut App) {
-    app.add_systems(PostStartup, sf_tunables_bevy::presets::warn_refused_records)
+    app.add_systems(PostStartup, ol_tunables_bevy::presets::warn_refused_records)
         .add_message::<RecordsChanged>()
         .add_systems(PreUpdate, reload_mod_records.run_if(on_message::<RecordsChanged>).before(TunableSystems::Apply));
 }
@@ -168,10 +168,10 @@ fn reload_mod_records(
     if let Some(mut presets) = presets.filter(|_| last.errors.is_empty()) {
         let (book, issues) = PresetBook::build(&tunables, &merged(preset_db(Some(&live.0))));
         if book != presets.0 {
-            sf_tunables_bevy::presets::reload_presets(&mut tunables, &mut presets, book, &issues);
+            ol_tunables_bevy::presets::reload_presets(&mut tunables, &mut presets, book, &issues);
         }
     }
-    sf_tunables_bevy::presets::reload_mod_values(&mut tunables, &live.0, &last.broken_mods());
+    ol_tunables_bevy::presets::reload_mod_values(&mut tunables, &live.0, &last.broken_mods());
 }
 
 fn set(tunables: &mut Tunables, name: &str, value: Value, layer: SetBy, note: String) {
@@ -216,9 +216,9 @@ pub fn apply(tunables: &mut Tunables, db: Option<&RecordDb>, quality: Quality, o
 
 /// The tunables of this crate, by module: `mw_devtools_bevy`'s `CATALOG` can't name them, as this crate depends on
 /// that one. `tools/tunables-catalog.mjs --check` reads both lists.
-pub const CATALOG: &[(&str, &[&dyn sf_tunables_bevy::AnyDef])] = &[
+pub const CATALOG: &[(&str, &[&dyn ol_tunables_bevy::AnyDef])] = &[
     ("mw_exterior_bevy::worldgen", crate::worldgen::TUNABLES),
-    ("sf_world_host_bevy", sf_world_host_bevy::TUNABLES),
+    ("ol_world_host_bevy", ol_world_host_bevy::TUNABLES),
     ("mw_exterior_bevy::worldgen_roads", crate::worldgen_roads::TUNABLES),
 ];
 
@@ -238,14 +238,14 @@ fn every_tunable(db: &RecordDb) -> Result<Tunables, String> {
 /// (`mw_boot_bevy::mods::MyTunables`).
 pub fn baked_tunables() -> std::collections::BTreeSet<String> {
     let own = CATALOG.iter().flat_map(|(_, defs)| defs.iter().copied());
-    sf_tunables_bevy::sf_tunables::baked_names(mw_devtools_bevy::perf::tunables::catalog().defs().map(|(_, def)| def).chain(own))
+    ol_tunables_bevy::ol_tunables::baked_names(mw_devtools_bevy::perf::tunables::catalog().defs().map(|(_, def)| def).chain(own))
 }
 
 /// Every tunable of the game at the value a start with `db`'s records gives it: the game settings, what the mods set, then the
 /// graphics levels saved in the options menu. The flags and environment of one run are left out: the
 /// person's tunables files show these values (`mw_boot_bevy::mods::MyTunables`) and stay the same from run
 /// to run.
-pub fn start_store(db: &RecordDb) -> Result<sf_tunables_bevy::sf_tunables::Tunables, String> {
+pub fn start_store(db: &RecordDb) -> Result<ol_tunables_bevy::ol_tunables::Tunables, String> {
     let mut store = every_tunable(db)?;
     mw_environment_bevy::water::set_game_settings(&mut store, db);
     let book = apply(&mut store, Some(db), Quality::default(), &Off::default(), None);
@@ -297,11 +297,11 @@ pub struct StartValues {
 /// the other overrides apply in `Plugin::finish`, once every plugin registered its tunables; these
 /// are read before that). A refused override is left to `finish`, which reports it and fails the run.
 pub fn start_values(tunables: &mut Tunables, book: &PresetBook, overrides: &[OverrideSet]) -> StartValues {
-    // `render.depth_only.skip_material` too (vendored `superfargoth patch (own: depth-only no material)`):
+    // `render.depth_only.skip_material` too (vendored `openlands patch (own: depth-only no material)`):
     // `add_gates` reads it while the app is built.
     let restart = [
         TEXTURE_MAX_SIZE.name(),
-        sf_lod_bevy::FAR_HANDOFF_SCALE.name(),
+        ol_lod_bevy::FAR_HANDOFF_SCALE.name(),
         GI_PROBES.name(),
         DEPTH_ONLY_SKIP_MATERIAL.name(),
         BIND_GROUP_WALK_ONCE.name(),
@@ -323,7 +323,7 @@ pub fn start_values(tunables: &mut Tunables, book: &PresetBook, overrides: &[Ove
     let cap: u32 = tunables.read(tunables.id_of(&TEXTURE_MAX_SIZE).expect("registered"));
     StartValues {
         texture_cap: (cap > 0).then_some(cap),
-        far_handoff_scale: tunables.read(tunables.id_of(&sf_lod_bevy::FAR_HANDOFF_SCALE).expect("registered")),
+        far_handoff_scale: tunables.read(tunables.id_of(&ol_lod_bevy::FAR_HANDOFF_SCALE).expect("registered")),
         gi: tunables.read(tunables.id_of(&GI_PROBES).expect("registered")),
         texture_stream_floor: tunables
             .read::<bool>(tunables.id_of(&texture_stream::ENABLED).expect("registered"))
@@ -375,7 +375,7 @@ pub fn at_start(tunables: &mut Tunables, db: Option<&RecordDb>, choice: &StartCh
 
 /// What the player's next start reads, for the bake: [`at_start`] with `--quality` as given, over the machine's saved picks.
 /// `catalog`: a store with the whole catalog; also given back as that start leaves it.
-pub fn next_start(catalog: &sf_tunables_bevy::sf_tunables::Tunables, db: &RecordDb, quality: Option<Quality>, overrides: &[OverrideSet]) -> (StartValues, Tunables) {
+pub fn next_start(catalog: &ol_tunables_bevy::ol_tunables::Tunables, db: &RecordDb, quality: Option<Quality>, overrides: &[OverrideSet]) -> (StartValues, Tunables) {
     let mut tunables = Tunables(catalog.clone());
     let saved = crate::graphics_page::machine_file();
     let choice = StartChoice {
@@ -391,14 +391,14 @@ pub fn next_start(catalog: &sf_tunables_bevy::sf_tunables::Tunables, db: &Record
 }
 
 /// The streaming screen from the `lod.*` tunables' effective values.
-pub fn lod_screen(tunables: &Tunables) -> sf_model::LodScreen {
-    use sf_world::lod_screen as l;
+pub fn lod_screen(tunables: &Tunables) -> ol_model::LodScreen {
+    use ol_world::lod_screen as l;
     let get = |def: &Def<f32>| -> f32 { tunables.read(tunables.id_of(def).expect("registered")) };
-    sf_model::LodScreen {
+    ol_model::LodScreen {
         bias: get(&l::LOD_BIAS),
         min_pixels: get(&l::SIZE_CULL_MIN_PX),
         min_draw_distance: get(&l::SIZE_CULL_MIN_DISTANCE),
-        ..sf_model::LodScreen::default()
+        ..ol_model::LodScreen::default()
     }
 }
 
@@ -406,26 +406,26 @@ pub fn lod_screen(tunables: &Tunables) -> sf_model::LodScreen {
 /// exists, then on a change): the streaming screen (live, resident chains re-ranged by T5c), the clouds'
 /// weather-map sampling, puddles and shelter, the parallax of loaded materials, bloom on the views.
 pub fn bind_live(app: &mut App) {
-    use sf_world::lod_screen as l;
-    use sf_world_bevy::Streaming;
+    use ol_world::lod_screen as l;
+    use ol_world_bevy::Streaming;
     crate::restream::bind(app);
     let _bias = app
         .add_tunable(&l::LOD_BIAS)
-        .bind_resource(|s: &mut Streaming, v| s.set_lod_screen(sf_model::LodScreen { bias: v, ..s.config().lod }));
+        .bind_resource(|s: &mut Streaming, v| s.set_lod_screen(ol_model::LodScreen { bias: v, ..s.config().lod }));
     let _px = app
         .add_tunable(&l::SIZE_CULL_MIN_PX)
-        .bind_resource(|s: &mut Streaming, v| s.set_lod_screen(sf_model::LodScreen { min_pixels: v, ..s.config().lod }));
+        .bind_resource(|s: &mut Streaming, v| s.set_lod_screen(ol_model::LodScreen { min_pixels: v, ..s.config().lod }));
     let _floor = app
         .add_tunable(&l::SIZE_CULL_MIN_DISTANCE)
-        .bind_resource(|s: &mut Streaming, v| s.set_lod_screen(sf_model::LodScreen { min_draw_distance: v, ..s.config().lod }));
+        .bind_resource(|s: &mut Streaming, v| s.set_lod_screen(ol_model::LodScreen { min_draw_distance: v, ..s.config().lod }));
     let _clouds = app
         .add_tunable(&CLOUD_MAP_PER_SAMPLE)
-        .bind_resource(|c: &mut sf_atmos_bevy::Clouds, v| c.settings.quality.map_per_sample = v);
-    let _puddles = app.add_tunable(&PUDDLES).bind_resource(|s: &mut sf_surface_bevy::SurfaceSettings, v| s.puddles = v);
-    let _shelter = app.add_tunable(&SHELTER).bind_resource(|s: &mut sf_surface_bevy::SurfaceSettings, v| s.shelter = v);
+        .bind_resource(|c: &mut ol_atmos_bevy::Clouds, v| c.settings.quality.map_per_sample = v);
+    let _puddles = app.add_tunable(&PUDDLES).bind_resource(|s: &mut ol_surface_bevy::SurfaceSettings, v| s.puddles = v);
+    let _shelter = app.add_tunable(&SHELTER).bind_resource(|s: &mut ol_surface_bevy::SurfaceSettings, v| s.shelter = v);
     // The trail ring's press (GC-T1, GC-T2b, GC-T3): live, for the owner's trample look.
     {
-        use sf_surface_bevy::{TrailPressSettings as P, trail as t};
+        use ol_surface_bevy::{TrailPressSettings as P, trail as t};
         let _recovery = app.add_tunable(&t::PRESS_RECOVERY_S).bind_resource(|s: &mut P, v| s.recovery_s = v);
         let _radius = app.add_tunable(&t::PRESS_RADIUS_M).bind_resource(|s: &mut P, v| s.radius_m = v);
         let _height = app.add_tunable(&t::PRESS_HEIGHT_M).bind_resource(|s: &mut P, v| s.height_m = v);
@@ -433,7 +433,7 @@ pub fn bind_live(app: &mut App) {
     }
     // Texture streaming (S4c): the live `texture.stream.*` knobs; idle without the streamer.
     {
-        use sf_texture_bevy::TextureStreamSettings as S;
+        use ol_texture_bevy::TextureStreamSettings as S;
         use texture_stream as t;
         let _upload = app.add_tunable(&t::UPLOAD_MIB_PER_FRAME).bind_resource(|s: &mut S, v| s.upload_bytes_per_frame = u64::from(v) << 20);
         let _changes = app.add_tunable(&t::CHANGES_PER_FRAME).bind_resource(|s: &mut S, v| s.changes_per_frame = v as usize);
@@ -460,7 +460,7 @@ pub fn bind_live(app: &mut App) {
 /// preset); `preset <level>` switches the overall preset; `preset <group> <level>` one group
 /// (`shadows` or `sg.shadows`). Prints what applies on restart or to new spawns.
 pub fn add_console(app: &mut App) {
-    sf_console_bevy::ConsoleAppExt::add_console_command(
+    ol_console_bevy::ConsoleAppExt::add_console_command(
         app,
         CommandSpec::new("preset")
             .help(
@@ -498,7 +498,7 @@ pub fn add_console(app: &mut App) {
 }
 
 /// One line per driver: its level, and for a group the members set above the preset or by a later mod.
-pub fn preset_status(book: &PresetBook, tunables: &sf_tunables_bevy::sf_tunables::Tunables) -> Vec<String> {
+pub fn preset_status(book: &PresetBook, tunables: &ol_tunables_bevy::ol_tunables::Tunables) -> Vec<String> {
     book.drivers
         .iter()
         .map(|d| {
@@ -518,66 +518,66 @@ pub fn preset_status(book: &PresetBook, tunables: &sf_tunables_bevy::sf_tunables
 /// The object-terrain blend's tunables (`terrain.blend.*`), live into the terrain settings.
 fn bind_terrain_blend(app: &mut App) {
     let _blend_on = app
-        .add_tunable(&sf_terrain_bevy::blend::TERRAIN_BLEND_ENABLED)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, v| t.blend.enabled = v);
-    app.add_feature_switch(&sf_terrain_bevy::blend::TERRAIN_BLEND);
-    app.add_feature_switch(&sf_terrain_bevy::TERRAIN_RELIEF);
+        .add_tunable(&ol_terrain_bevy::blend::TERRAIN_BLEND_ENABLED)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, v| t.blend.enabled = v);
+    app.add_feature_switch(&ol_terrain_bevy::blend::TERRAIN_BLEND);
+    app.add_feature_switch(&ol_terrain_bevy::TERRAIN_RELIEF);
     let _blend_m = app
-        .add_tunable(&sf_terrain_bevy::blend::TERRAIN_BLEND_BAND_M)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, v| t.blend.band_m = v);
+        .add_tunable(&ol_terrain_bevy::blend::TERRAIN_BLEND_BAND_M)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, v| t.blend.band_m = v);
     let _blend_normal = app
-        .add_tunable(&sf_terrain_bevy::blend::TERRAIN_BLEND_NORMAL_BAND_M)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, v| t.blend.normal_band_m = v);
+        .add_tunable(&ol_terrain_bevy::blend::TERRAIN_BLEND_NORMAL_BAND_M)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, v| t.blend.normal_band_m = v);
     let _blend_noise = app
-        .add_tunable(&sf_terrain_bevy::blend::TERRAIN_BLEND_NOISE_M)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, v| t.blend.noise_m = v);
+        .add_tunable(&ol_terrain_bevy::blend::TERRAIN_BLEND_NOISE_M)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, v| t.blend.noise_m = v);
     let _blend_cell = app
-        .add_tunable(&sf_terrain_bevy::blend::TERRAIN_BLEND_NOISE_CELL_M)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, v| t.blend.noise_cell_m = v);
+        .add_tunable(&ol_terrain_bevy::blend::TERRAIN_BLEND_NOISE_CELL_M)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, v| t.blend.noise_cell_m = v);
     let _blend_fade = app
-        .add_tunable(&sf_terrain_bevy::blend::TERRAIN_BLEND_FADE_START)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, v| t.blend.fade_start = v);
+        .add_tunable(&ol_terrain_bevy::blend::TERRAIN_BLEND_FADE_START)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, v| t.blend.fade_start = v);
     let _blend_far = app
-        .add_tunable(&sf_terrain_bevy::blend::TERRAIN_BLEND_MAX_DISTANCE_M)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, v| t.blend.max_distance_m = v);
+        .add_tunable(&ol_terrain_bevy::blend::TERRAIN_BLEND_MAX_DISTANCE_M)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, v| t.blend.max_distance_m = v);
 }
 
 /// Binds the ground window and the sand look into the terrain settings.
 fn bind_terrain_sand(app: &mut App) {
     let _ground_on = app
-        .add_tunable(&sf_terrain_bevy::TERRAIN_GROUND_WINDOW)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, on| t.ground_window_enabled = on);
+        .add_tunable(&ol_terrain_bevy::TERRAIN_GROUND_WINDOW)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, on| t.ground_window_enabled = on);
     let _sand_water = app
-        .add_tunable(&sf_terrain_bevy::TERRAIN_SAND_WATER_DEPTH)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, on| t.sand_water_depth = on);
+        .add_tunable(&ol_terrain_bevy::TERRAIN_SAND_WATER_DEPTH)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, on| t.sand_water_depth = on);
     let _sand_look = app
-        .add_tunable(&sf_terrain_bevy::TERRAIN_SAND_LOOK)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, v| t.sand_look = sf_terrain_bevy::SandLook::from_choice(v));
+        .add_tunable(&ol_terrain_bevy::TERRAIN_SAND_LOOK)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, v| t.sand_look = ol_terrain_bevy::SandLook::from_choice(v));
     let _sand_ripple = app
-        .add_tunable(&sf_terrain_bevy::TERRAIN_SAND_RIPPLE_STEPS)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, v| t.sand_ripple_steps = v);
+        .add_tunable(&ol_terrain_bevy::TERRAIN_SAND_RIPPLE_STEPS)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, v| t.sand_ripple_steps = v);
     let _sand_wind = app
-        .add_tunable(&sf_terrain_bevy::TERRAIN_SAND_WIND_STEPS)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, v| t.sand_wind_steps = v);
+        .add_tunable(&ol_terrain_bevy::TERRAIN_SAND_WIND_STEPS)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, v| t.sand_wind_steps = v);
     let _ground_m = app
-        .add_tunable(&sf_terrain_bevy::TERRAIN_GROUND_WINDOW_MARGIN_M)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, v| t.ground_window_margin_m = v);
+        .add_tunable(&ol_terrain_bevy::TERRAIN_GROUND_WINDOW_MARGIN_M)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, v| t.ground_window_margin_m = v);
 }
 
 /// The cliff layer by slope: on, where it starts and is full, the crevices' strength; live.
 fn bind_terrain_cliff(app: &mut App) {
     let _cliff_on = app
-        .add_tunable(&sf_terrain_bevy::TERRAIN_CLIFF_ENABLED)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, on| t.cliff.enabled = on);
+        .add_tunable(&ol_terrain_bevy::TERRAIN_CLIFF_ENABLED)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, on| t.cliff.enabled = on);
     let _cliff_start = app
-        .add_tunable(&sf_terrain_bevy::TERRAIN_CLIFF_SLOPE_START_DEG)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, v| t.cliff.slope_start_deg = v);
+        .add_tunable(&ol_terrain_bevy::TERRAIN_CLIFF_SLOPE_START_DEG)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, v| t.cliff.slope_start_deg = v);
     let _cliff_full = app
-        .add_tunable(&sf_terrain_bevy::TERRAIN_CLIFF_SLOPE_FULL_DEG)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, v| t.cliff.slope_full_deg = v);
+        .add_tunable(&ol_terrain_bevy::TERRAIN_CLIFF_SLOPE_FULL_DEG)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, v| t.cliff.slope_full_deg = v);
     let _cliff_crev = app
-        .add_tunable(&sf_terrain_bevy::TERRAIN_CLIFF_CREVICE_STRENGTH)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, v| t.cliff.crevice_strength = v);
+        .add_tunable(&ol_terrain_bevy::TERRAIN_CLIFF_CREVICE_STRENGTH)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, v| t.cliff.crevice_strength = v);
 }
 
 /// The exterior's CW gates: registers their alias copies (env switches apply now), `--off selectgate`
@@ -591,83 +591,83 @@ pub fn add_gates(app: &mut App, select_gate_off: bool) -> bool {
         let mut tunables = app.world_mut().resource_mut::<Tunables>();
         set(&mut tunables, SELECT_GATE.name(), Value::Bool(false), SetBy::CommandLine, "--off selectgate".to_owned());
     }
-    let _terrain = app.add_tunable(&SELECT_GATE).bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, on| t.select_gate.enabled = on);
+    let _terrain = app.add_tunable(&SELECT_GATE).bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, on| t.select_gate.enabled = on);
     let _aniso = app
-        .add_tunable(&sf_terrain_bevy::TERRAIN_LAYER_ANISOTROPY)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, v| t.layer_anisotropy = v);
+        .add_tunable(&ol_terrain_bevy::TERRAIN_LAYER_ANISOTROPY)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, v| t.layer_anisotropy = v);
     let _detail_on = app
-        .add_tunable(&sf_terrain_bevy::TERRAIN_DETAIL_ENABLED)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, on| t.detail_enabled = on);
+        .add_tunable(&ol_terrain_bevy::TERRAIN_DETAIL_ENABLED)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, on| t.detail_enabled = on);
     let _detail_m = app
-        .add_tunable(&sf_terrain_bevy::TERRAIN_DETAIL_DISPLACEMENT_M)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, v| t.detail_displacement_m = v);
+        .add_tunable(&ol_terrain_bevy::TERRAIN_DETAIL_DISPLACEMENT_M)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, v| t.detail_displacement_m = v);
     let _detail_px = app
-        .add_tunable(&sf_terrain_bevy::TERRAIN_DETAIL_TRIANGLE_PX)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, v| t.detail_triangle_px = v);
+        .add_tunable(&ol_terrain_bevy::TERRAIN_DETAIL_TRIANGLE_PX)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, v| t.detail_triangle_px = v);
     bind_terrain_sand(app);
     let _hex_on = app
-        .add_tunable(&sf_terrain_bevy::TERRAIN_HEX_TILING)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, on| t.hex_tiling.enabled = on);
+        .add_tunable(&ol_terrain_bevy::TERRAIN_HEX_TILING)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, on| t.hex_tiling.enabled = on);
     let _hex_sides = app
-        .add_tunable(&sf_terrain_bevy::TERRAIN_HEX_SIDES)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, on| t.hex_tiling.sides = on);
+        .add_tunable(&ol_terrain_bevy::TERRAIN_HEX_SIDES)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, on| t.hex_tiling.sides = on);
     let _hex_rot = app
-        .add_tunable(&sf_terrain_bevy::TERRAIN_HEX_ROT_STRENGTH)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, v| t.hex_tiling.rot_strength = v);
+        .add_tunable(&ol_terrain_bevy::TERRAIN_HEX_ROT_STRENGTH)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, v| t.hex_tiling.rot_strength = v);
     let _hex_contrast = app
-        .add_tunable(&sf_terrain_bevy::TERRAIN_HEX_CONTRAST)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, v| t.hex_tiling.contrast = v);
+        .add_tunable(&ol_terrain_bevy::TERRAIN_HEX_CONTRAST)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, v| t.hex_tiling.contrast = v);
     let _hex_scale = app
-        .add_tunable(&sf_terrain_bevy::TERRAIN_HEX_SCALE)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, v| t.hex_tiling.scale = v);
+        .add_tunable(&ol_terrain_bevy::TERRAIN_HEX_SCALE)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, v| t.hex_tiling.scale = v);
     bind_terrain_blend(app);
     bind_terrain_cliff(app);
     // WG-LOD: shading from the finest resident height level (an A/B against the mesh-LOD coupling), its
     // cross-fade and curvature scale, and the CDLOD morph start; all live.
     let _shade_on = app
-        .add_tunable(&sf_terrain_bevy::TERRAIN_SHADE_DECOUPLED)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, on| t.shade.decoupled = on);
+        .add_tunable(&ol_terrain_bevy::TERRAIN_SHADE_DECOUPLED)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, on| t.shade.decoupled = on);
     let _shade_blend = app
-        .add_tunable(&sf_terrain_bevy::TERRAIN_SHADE_BLEND_TEXELS)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, v| t.shade.blend_texels = v);
+        .add_tunable(&ol_terrain_bevy::TERRAIN_SHADE_BLEND_TEXELS)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, v| t.shade.blend_texels = v);
     let _curv_scale = app
-        .add_tunable(&sf_terrain_bevy::TERRAIN_CLIFF_CURVATURE_SCALE_M)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, v| t.shade.curvature_scale_m = v);
+        .add_tunable(&ol_terrain_bevy::TERRAIN_CLIFF_CURVATURE_SCALE_M)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, v| t.shade.curvature_scale_m = v);
     let _morph_start = app
-        .add_tunable(&sf_terrain_bevy::TERRAIN_MORPH_START)
-        .bind_resource(|t: &mut sf_terrain_bevy::TerrainSettings, v| t.cdlod = t.cdlod.with_morph_start(v));
-    let _far = app.add_tunable(&SELECT_GATE).bind_resource(|f: &mut sf_lod_bevy::FarFieldSettings, on| f.select_gate.enabled = on);
+        .add_tunable(&ol_terrain_bevy::TERRAIN_MORPH_START)
+        .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, v| t.cdlod = t.cdlod.with_morph_start(v));
+    let _far = app.add_tunable(&SELECT_GATE).bind_resource(|f: &mut ol_lod_bevy::FarFieldSettings, on| f.select_gate.enabled = on);
     // BW-2c: far impostors alpha-tested once, in the depth prepass (live; off = Bevy's stock state, the A/B arm).
     let _impostor_depth_equal =
-        app.add_tunable(&sf_lod_bevy::IMPOSTOR_DEPTH_EQUAL).bind_resource(|f: &mut sf_lod_bevy::FarFieldSettings, on| f.impostor_depth_equal = on);
-    let _streaming = app.add_tunable(&SELECT_GATE).bind_resource(|s: &mut sf_world_bevy::Streaming, on| {
-        let quanta = sf_world::GateQuanta { enabled: on, ..s.config().scheduler.select_gate };
+        app.add_tunable(&ol_lod_bevy::IMPOSTOR_DEPTH_EQUAL).bind_resource(|f: &mut ol_lod_bevy::FarFieldSettings, on| f.impostor_depth_equal = on);
+    let _streaming = app.add_tunable(&SELECT_GATE).bind_resource(|s: &mut ol_world_bevy::Streaming, on| {
+        let quanta = ol_world::GateQuanta { enabled: on, ..s.config().scheduler.select_gate };
         s.set_select_gate(quanta);
     });
     // CW-9: worldspaces the player left (the exterior while indoors) park out of every query; live
-    // both ways (`sf_world_bevy::WorldspaceParking`, park.rs).
+    // both ways (`ol_world_bevy::WorldspaceParking`, park.rs).
     let _park = app
-        .add_tunable(&sf_world::park::PARK_LEFT)
-        .bind_resource(|p: &mut sf_world_bevy::WorldspaceParking, on| p.enabled = on);
+        .add_tunable(&ol_world::park::PARK_LEFT)
+        .bind_resource(|p: &mut ol_world_bevy::WorldspaceParking, on| p.enabled = on);
     let _settle = app
-        .add_tunable(&sf_world::park::PARK_SETTLE_S)
-        .bind_resource(|p: &mut sf_world_bevy::WorldspaceParking, s| p.settle_s = s);
+        .add_tunable(&ol_world::park::PARK_SETTLE_S)
+        .bind_resource(|p: &mut ol_world_bevy::WorldspaceParking, s| p.settle_s = s);
     app.init_resource::<SkinUploadSettings>();
     let _skin = app.add_tunable(&SKIN_SKIP_UNCHANGED).bind_resource(|s: &mut SkinUploadSettings, on| s.skip_unchanged = on);
-    // `render.submit.single` (vendored `bevy_render`, `superfargoth patch (own, O12: one submit)`): the same kind of switch.
+    // `render.submit.single` (vendored `bevy_render`, `openlands patch (own, O12: one submit)`): the same kind of switch.
     app.init_resource::<SubmitSettings>();
     let _submit = app.add_tunable(&SINGLE_SUBMIT).bind_resource(|s: &mut SubmitSettings, on| {
         s.single = on;
         bevy::render::gpu_readback::set_single_submit(on);
     });
-    // `render.cluster.keep_gpu_buffers` (vendored `bevy_pbr`, `superfargoth patch (own: GPU clustering
+    // `render.cluster.keep_gpu_buffers` (vendored `bevy_pbr`, `openlands patch (own: GPU clustering
     // buffers kept across frames)`): a process-wide switch Bevy reads every frame, mirrored here so it is live.
     app.init_resource::<GpuClusterBufferSettings>();
     let _clusters = app.add_tunable(&KEEP_GPU_CLUSTER_BUFFERS).bind_resource(|s: &mut GpuClusterBufferSettings, on| {
         s.keep = on;
         bevy::pbr::set_keep_gpu_cluster_buffers(on);
     });
-    // `render.depth_only.skip_material` (vendored `superfargoth patch (own: depth-only no material)`): not
+    // `render.depth_only.skip_material` (vendored `openlands patch (own: depth-only no material)`): not
     // live. Bevy reads the resource once, when its material plugin finishes, so the value of this start
     // (`start_values` applied its `--set`) goes in now; unregistered (a host without `register`): off.
     let depth_only = {
@@ -675,7 +675,7 @@ pub fn add_gates(app: &mut App, select_gate_off: bool) -> bool {
         tunables.id_of(&DEPTH_ONLY_SKIP_MATERIAL).is_ok_and(|id| tunables.read(id))
     };
     app.insert_resource(DepthOnlyMaterialSettings { skip_material: depth_only });
-    // `render.wgpu.bind_group_walk_once` (vendored wgpu-core, `superfargoth patch (own: bind group walk
+    // `render.wgpu.bind_group_walk_once` (vendored wgpu-core, `openlands patch (own: bind group walk
     // once)`): a process-wide switch, set once from the value of this start (default on); an unregistered
     // tunable (a host without `register`) leaves wgpu-core stock.
     let walk_once = {
@@ -711,7 +711,7 @@ mod tests {
     /// `quality`'s level, and every consumer the game-side bindings reach.
     fn app(quality: Quality, off: &Off, env: &[(&str, &str)]) -> App {
         let mut app = App::new();
-        app.add_plugins((MinimalPlugins, sf_tunables_bevy::TunablesPlugin)).insert_resource(sf_tunables_bevy::TunableEnv::from_pairs(env));
+        app.add_plugins((MinimalPlugins, ol_tunables_bevy::TunablesPlugin)).insert_resource(ol_tunables_bevy::TunableEnv::from_pairs(env));
         mw_environment_bevy::render::RenderSettings::new(false, None, true, quality)
             .expect("settings")
             .insert(&mut app);
@@ -720,18 +720,18 @@ mod tests {
         app.insert_resource(Presets(book));
         app.insert_resource(q::SunShadowQuality::default())
             .init_resource::<SkyRenderOptions>()
-            .init_resource::<sf_terrain_bevy::TerrainSettings>()
-            .init_resource::<sf_lod_bevy::FarFieldSettings>()
-            .insert_resource(sf_world_bevy::Streaming::new(sf_world_bevy::StreamingConfig::default()))
+            .init_resource::<ol_terrain_bevy::TerrainSettings>()
+            .init_resource::<ol_lod_bevy::FarFieldSettings>()
+            .insert_resource(ol_world_bevy::Streaming::new(ol_world_bevy::StreamingConfig::default()))
             .insert_resource(mw_assets::MaterialMaps::new(true, true, true))
-            .init_resource::<sf_surface_bevy::SurfaceSettings>()
-            .init_resource::<sf_surface_bevy::TrailPressSettings>()
-            .insert_resource(sf_atmos_bevy::Clouds {
-                settings: sf_atmos_bevy::sf_atmos::CloudSettings::default(),
+            .init_resource::<ol_surface_bevy::SurfaceSettings>()
+            .init_resource::<ol_surface_bevy::TrailPressSettings>()
+            .insert_resource(ol_atmos_bevy::Clouds {
+                settings: ol_atmos_bevy::ol_atmos::CloudSettings::default(),
                 enabled: true,
                 shadows: true,
-                glows: [Vec4::ZERO; sf_atmos_bevy::GLOWS],
-                temporal: sf_atmos_bevy::sf_atmos::CloudTemporal::default(),
+                glows: [Vec4::ZERO; ol_atmos_bevy::GLOWS],
+                temporal: ol_atmos_bevy::ol_atmos::CloudTemporal::default(),
             });
         let tier = mw_environment_bevy::water::bind_quality(&mut app);
         app.insert_resource(tier);
@@ -746,12 +746,12 @@ mod tests {
     /// uses, and only that, stands on a help line (`##`).
     #[test]
     fn the_tunables_folder_holds_the_whole_catalog() {
-        use sf_tunables_bevy::sf_tunables::place::parse;
+        use ol_tunables_bevy::ol_tunables::place::parse;
         let store = start_store(mw_environment_bevy::shadow_tunables::base_records()).expect("the catalog");
         let tmp = tempfile::tempdir().unwrap();
-        let folder = sf_mods::TunablesFolder {
+        let folder = ol_mods::TunablesFolder {
             root: tmp.path().to_owned(),
-            id: sf_mods::ModId::new(mw_boot_bevy::mods::MY_TUNABLES).unwrap(),
+            id: ol_mods::ModId::new(mw_boot_bevy::mods::MY_TUNABLES).unwrap(),
             namespaces: mw_boot_bevy::mods::TUNABLE_NAMESPACES,
         };
         folder.create().unwrap();
@@ -793,21 +793,21 @@ mod tests {
     /// the same frame; a line that is gone uncovers the default; a mod whose file broke keeps its values.
     #[test]
     fn a_saved_tunables_file_is_live() {
-        const PULL: Def<f32> = sf_tunables_bevy::sf_tunables::def!(float "kite.pull_n" = 3.0).range(0.0, 50.0);
+        const PULL: Def<f32> = ol_tunables_bevy::ol_tunables::def!(float "kite.pull_n" = 3.0).range(0.0, 50.0);
         #[derive(Resource, Default)]
         struct Kite(f32);
         let db = |value: Option<f64>| {
             let mut db = RecordDb::new();
-            sf_tunables_bevy::presets::register_kinds(&mut db).unwrap();
+            ol_tunables_bevy::presets::register_kinds(&mut db).unwrap();
             let source = db.add_source("mine", &[]);
             if let Some(x) = value {
                 let record = tp::TunableRecord { value: tp::RecordValue::Float(x), source: String::new(), at: "tunables/kite.toml:1".into() };
-                db.define(source, sf_records::RecordId::new("kite.pull_n"), record).unwrap();
+                db.define(source, ol_records::RecordId::new("kite.pull_n"), record).unwrap();
             }
             std::sync::Arc::new(db)
         };
         let mut app = App::new();
-        app.add_plugins((MinimalPlugins, sf_tunables_bevy::TunablesPlugin)).init_resource::<Kite>();
+        app.add_plugins((MinimalPlugins, ol_tunables_bevy::TunablesPlugin)).init_resource::<Kite>();
         let _ = app.add_tunable(&PULL).bind_resource(|k: &mut Kite, v| k.0 = v);
         let _ = mw_environment_bevy::shadow_tunables::apply_mod_records(&mut app.world_mut().resource_mut::<Tunables>(), &db(Some(4.0)));
         follow_mod_records(&mut app);
@@ -834,10 +834,10 @@ mod tests {
         let source = db.add_source("game", &[]);
         for (name, value) in [("fSwimHeightScale", 0.875), ("fHoldBreathTime", 33.0)] {
             let setting = GameSetting { value: GameSettingValue::Float(value), ..GameSetting::default() };
-            db.define(source, sf_records::RecordId::new(name), setting).unwrap();
+            db.define(source, ol_records::RecordId::new(name), setting).unwrap();
         }
         let line = tp::TunableRecord { value: tp::RecordValue::Float(12.0), source: String::new(), at: String::new() };
-        db.define(source, sf_records::RecordId::new("swim.breath.hold_s"), line).unwrap();
+        db.define(source, ol_records::RecordId::new("swim.breath.hold_s"), line).unwrap();
         let store = start_store(&db).expect("the catalog");
         let shown = |name: &str| store.float(store.id(name).unwrap_or_else(|| panic!("{name} is not in the folder")));
         assert_eq!([shown("swim.enter_fraction"), shown("swim.breath.hold_s")], [0.875, 12.0]);
@@ -864,10 +864,10 @@ mod tests {
         let source = db.add_source("mine", &[]);
         for (name, value) in lines {
             let record = tp::TunableRecord { value: tp::RecordValue::Int(*value), source: String::new(), at: String::new() };
-            db.define(source, sf_records::RecordId::new(name), record).unwrap();
+            db.define(source, ol_records::RecordId::new(name), record).unwrap();
         }
         if let Some(record) = preset {
-            db.define(source, sf_records::RecordId::new("mine/shadows"), record).unwrap();
+            db.define(source, ol_records::RecordId::new("mine/shadows"), record).unwrap();
         }
         std::sync::Arc::new(db)
     }
@@ -887,7 +887,7 @@ mod tests {
         let lamps = |app: &App| {
             let t = app.world().resource::<Tunables>();
             let level = |name: &str| t.text(t.id(name).expect(name)).to_owned();
-            (app.world().resource::<sf_sky_bevy::PointShadowBudget>().max, level("sg.shadows"), level("sf.graphics_preset"))
+            (app.world().resource::<ol_sky_bevy::PointShadowBudget>().max, level("sg.shadows"), level("sf.graphics_preset"))
         };
         let at = |max: usize, level: &str| (max, level.to_owned(), level.to_owned());
         assert_eq!(lamps(&app), at(48, "high"));
@@ -923,11 +923,11 @@ mod tests {
     }
 
     fn console(app: &mut App, name: &str, value: &str) {
-        app.world_mut().write_message(sf_tunables_bevy::SetTunable::new(name, value, SetBy::Console));
+        app.world_mut().write_message(ol_tunables_bevy::SetTunable::new(name, value, SetBy::Console));
         app.update();
     }
 
-    use sf_sky_bevy::SkyRenderOptions;
+    use ol_sky_bevy::SkyRenderOptions;
 
     /// Golden (no behaviour change): each level's effective values equal the old `QualityRender` arms
     /// (copied here as they were), read where the game consumes them.
@@ -947,10 +947,10 @@ mod tests {
         for (quality, (lamps, face, lamp_contact, steps, ssao, (n, distance, lambda, overlap), pcss, filters)) in old {
             let app = app(quality, &Off::default(), &[]);
             let w = app.world();
-            let b = w.resource::<sf_sky_bevy::PointShadowBudget>();
+            let b = w.resource::<ol_sky_bevy::PointShadowBudget>();
             assert_eq!((b.max, b.map_size, b.contact_shadows, b.fade_start, b.fade_end), (lamps, face, lamp_contact, 35.0, 45.0), "{quality:?} lamps");
             let sun = w.resource::<q::SunShadowQuality>();
-            let splits = sf_sky_bevy::CascadeSplits { num_cascades: n, minimum_distance: 0.1, split_near: 1.0, maximum_distance: distance, lambda, overlap_proportion: overlap };
+            let splits = ol_sky_bevy::CascadeSplits { num_cascades: n, minimum_distance: 0.1, split_near: 1.0, maximum_distance: distance, lambda, overlap_proportion: overlap };
             assert_eq!((sun.splits, sun.soft_size()), (splits, pcss), "{quality:?} sun");
             assert_eq!(w.resource::<SkyRenderOptions>().cascades.bounds, splits.build().bounds, "{quality:?} options");
             let tunables = w.resource::<Tunables>();
@@ -982,7 +982,7 @@ mod tests {
         for (quality, ((bias, min_pixels, min_draw), bloom, per_sample, water, surface, cap, parallax, gi)) in old {
             let mut app = app(quality, &Off::default(), &[]);
             let w = app.world();
-            let lod = w.resource::<sf_world_bevy::Streaming>().config().lod;
+            let lod = w.resource::<ol_world_bevy::Streaming>().config().lod;
             assert_eq!((lod.bias, lod.min_pixels, lod.min_draw_distance), (bias, min_pixels, min_draw), "{quality:?} screen");
             assert_eq!(lod_screen(w.resource::<Tunables>()), lod, "{quality:?} start screen");
             let t = w.resource::<Tunables>();
@@ -992,10 +992,10 @@ mod tests {
             let upscaling = t.var(t.id(q::UPSCALING.name()).expect("upscaling")).layer(SetBy::Preset).cloned();
             let want = mw_environment_bevy::render::default_upscaling(quality);
             assert_eq!(upscaling, Some(Value::Str(want.label().to_owned())), "{quality:?} upscaling");
-            assert_eq!(w.resource::<sf_sky_bevy::UpscalingSetting>().0, want, "{quality:?} upscaling setting");
-            assert_eq!(w.resource::<sf_atmos_bevy::Clouds>().settings.quality.map_per_sample, per_sample, "{quality:?} clouds");
+            assert_eq!(w.resource::<ol_sky_bevy::UpscalingSetting>().0, want, "{quality:?} upscaling setting");
+            assert_eq!(w.resource::<ol_atmos_bevy::Clouds>().settings.quality.map_per_sample, per_sample, "{quality:?} clouds");
             assert_eq!(*w.resource::<W>(), water, "{quality:?} water");
-            let s = w.resource::<sf_surface_bevy::SurfaceSettings>();
+            let s = w.resource::<ol_surface_bevy::SurfaceSettings>();
             assert_eq!((s.puddles, s.shelter), (surface, surface), "{quality:?} surface");
             let maps = w.resource::<mw_assets::MaterialMaps>();
             let old_parallax = parallax.map(|(layers, steps)| mw_assets::Parallax::new(layers, steps));
@@ -1013,7 +1013,7 @@ mod tests {
     #[test]
     fn t5a_bindings_are_live() {
         let mut app = app(Quality::Low, &Off::default(), &[]);
-        let view = app.world_mut().spawn(sf_sky_bevy::ViewQualityCamera).id();
+        let view = app.world_mut().spawn(ol_sky_bevy::ViewQualityCamera).id();
         app.update();
         assert!(app.world().get::<bevy::post_process::bloom::Bloom>(view).is_none(), "Low: no bloom");
         for (name, value) in [
@@ -1032,16 +1032,16 @@ mod tests {
             console(&mut app, name, value);
         }
         let w = app.world();
-        let lod = w.resource::<sf_world_bevy::Streaming>().config().lod;
+        let lod = w.resource::<ol_world_bevy::Streaming>().config().lod;
         assert_eq!((lod.bias, lod.min_pixels, lod.min_draw_distance), (1.5, 0.0, 40.0));
-        assert!(w.resource::<sf_atmos_bevy::Clouds>().settings.quality.map_per_sample);
+        assert!(w.resource::<ol_atmos_bevy::Clouds>().settings.quality.map_per_sample);
         assert_eq!(*w.resource::<mw_environment_bevy::quality_tunables::WaterQuality>(), mw_environment_bevy::quality_tunables::WaterQuality::Ultra);
-        let s = w.resource::<sf_surface_bevy::SurfaceSettings>();
+        let s = w.resource::<ol_surface_bevy::SurfaceSettings>();
         assert!(s.puddles && s.shelter);
         assert_eq!(w.resource::<mw_assets::MaterialMaps>().preset(), Some(mw_assets::Parallax::new(64, Some(8))));
         let bloom = w.get::<bevy::post_process::bloom::Bloom>(view).expect("bloom on");
         assert!((bloom.intensity - 0.1).abs() < 1e-6, "the level's intensity");
-        assert_eq!(w.resource::<sf_sky_bevy::UpscalingSetting>().0, sf_sky_bevy::sf_sky::Upscaling::Taa);
+        assert_eq!(w.resource::<ol_sky_bevy::UpscalingSetting>().0, ol_sky_bevy::ol_sky::Upscaling::Taa);
     }
 
     /// The trail ring's press tunables (GC-T1, GC-T2b, GC-T3) reach `TrailPressSettings` live, and
@@ -1049,17 +1049,17 @@ mod tests {
     #[test]
     #[allow(clippy::float_cmp)] // exact: parsed console values
     fn press_bindings_are_live() {
-        use sf_surface_bevy::trail as t;
+        use ol_surface_bevy::trail as t;
         let names = [&t::PRESS_RECOVERY_S, &t::PRESS_RADIUS_M, &t::PRESS_HEIGHT_M, &t::PRESS_SPREAD_M].map(Def::name);
         for name in names {
-            assert!(sf_surface_bevy::TUNABLES.iter().any(|d| d.name() == name), "{name} registered");
+            assert!(ol_surface_bevy::TUNABLES.iter().any(|d| d.name() == name), "{name} registered");
         }
         let mut app = app(Quality::High, &Off::default(), &[]);
-        assert_eq!(*app.world().resource::<sf_surface_bevy::TrailPressSettings>(), sf_surface_bevy::TrailPressSettings::default());
+        assert_eq!(*app.world().resource::<ol_surface_bevy::TrailPressSettings>(), ol_surface_bevy::TrailPressSettings::default());
         for (name, value) in names.into_iter().zip(["3", "0.5", "1.2", "0.8"]) {
             console(&mut app, name, value);
         }
-        let s = *app.world().resource::<sf_surface_bevy::TrailPressSettings>();
+        let s = *app.world().resource::<ol_surface_bevy::TrailPressSettings>();
         assert_eq!((s.recovery_s, s.radius_m, s.height_m, s.spread_m), (3.0, 0.5, 1.2, 0.8));
     }
 
@@ -1070,14 +1070,14 @@ mod tests {
         let off = Off::from_flags(&["sizecull", "bloom", "puddles", "shelter", "gi"].map(String::from)).expect("off parts");
         let mut app = app(Quality::Ultra, &off, &[]);
         let w = app.world();
-        assert!(w.resource::<sf_world_bevy::Streaming>().config().lod.min_pixels.abs() < f32::EPSILON, "--off sizecull");
-        let s = w.resource::<sf_surface_bevy::SurfaceSettings>();
+        assert!(w.resource::<ol_world_bevy::Streaming>().config().lod.min_pixels.abs() < f32::EPSILON, "--off sizecull");
+        let s = w.resource::<ol_surface_bevy::SurfaceSettings>();
         assert!(!s.puddles && !s.shelter);
         let mut t = app.world_mut().resource_mut::<Tunables>();
         let book = apply(&mut t, None, Quality::Ultra, &off, Some(1024));
         let sets = [OverrideSet {
             origin: "--set".into(),
-            overrides: vec![sf_tunables_bevy::overrides::Override { name: "far.handoff_scale".into(), value: "1.5".into() }],
+            overrides: vec![ol_tunables_bevy::overrides::Override { name: "far.handoff_scale".into(), value: "1.5".into() }],
         }];
         let start = start_values(&mut t, &book, &sets);
         assert_eq!(start, StartValues { texture_cap: Some(1024), far_handoff_scale: 1.5, gi: false, texture_stream_floor: None, memory_block_mib: 64 });
@@ -1091,27 +1091,27 @@ mod tests {
         let mut app = app(Quality::High, &Off::default(), &[]);
         console(&mut app, "shadow.lamp.count", "2");
         console(&mut app, "shadow.sun.cascades", "2");
-        assert_eq!(app.world().resource::<sf_sky_bevy::PointShadowBudget>().max, 2);
+        assert_eq!(app.world().resource::<ol_sky_bevy::PointShadowBudget>().max, 2);
         assert_eq!(app.world().resource::<SkyRenderOptions>().cascades.bounds.len(), 2, "options follow");
         let tunables = app.world().resource::<Tunables>();
         let lamps = tunables.var(tunables.id("shadow.lamp.count").expect("lamps"));
         assert_eq!((lamps.set_by(), lamps.layer(SetBy::Preset)), (SetBy::Console, Some(&Value::Int(48))));
-        app.world_mut().write_message(sf_tunables_bevy::PeelTunable { name: "shadow.lamp.count".into(), layer: Some(SetBy::Console) });
+        app.world_mut().write_message(ol_tunables_bevy::PeelTunable { name: "shadow.lamp.count".into(), layer: Some(SetBy::Console) });
         app.update();
-        assert_eq!(app.world().resource::<sf_sky_bevy::PointShadowBudget>().max, 48, "back to the preset");
+        assert_eq!(app.world().resource::<ol_sky_bevy::PointShadowBudget>().max, 48, "back to the preset");
     }
 
     /// `--off` parts sit at `CommandLine`, above the preset.
     #[test]
     fn off_parts_force_their_tunables() {
         let off = Off::from_flags(&["contactshadows", "ssao", "softshadows", "selectgate"].map(String::from)).expect("off parts");
-        let app = app(Quality::Ultra, &off, &[("BEVYRROWIND_SELECT_GATE", "1")]);
+        let app = app(Quality::Ultra, &off, &[("SCRIB_SELECT_GATE", "1")]);
         let w = app.world();
         let view = q::ViewQuality::read(w.resource::<Tunables>(), w.resource::<q::ViewQualityIds>(), true);
         assert!(view.contact.is_none() && view.ssao.is_none());
-        assert!(!w.resource::<sf_sky_bevy::PointShadowBudget>().contact_shadows);
+        assert!(!w.resource::<ol_sky_bevy::PointShadowBudget>().contact_shadows);
         assert_eq!(w.resource::<q::SunShadowQuality>().soft_size(), None);
-        assert!(!w.resource::<sf_world_bevy::Streaming>().config().scheduler.select_gate.enabled, "--off selectgate beats the env");
+        assert!(!w.resource::<ol_world_bevy::Streaming>().config().scheduler.select_gate.enabled, "--off selectgate beats the env");
     }
 
     /// CW-2 and CW-7 are live: the env alias turns them on at start, a console set flips them both ways
@@ -1121,19 +1121,19 @@ mod tests {
         let read = |app: &App| {
             let w = app.world();
             (
-                w.resource::<sf_terrain_bevy::TerrainSettings>().select_gate.enabled,
-                w.resource::<sf_lod_bevy::FarFieldSettings>().select_gate.enabled,
-                w.resource::<sf_world_bevy::Streaming>().config().scheduler.select_gate.enabled,
+                w.resource::<ol_terrain_bevy::TerrainSettings>().select_gate.enabled,
+                w.resource::<ol_lod_bevy::FarFieldSettings>().select_gate.enabled,
+                w.resource::<ol_world_bevy::Streaming>().config().scheduler.select_gate.enabled,
                 w.resource::<SkinUploadSettings>().skip_unchanged,
             )
         };
-        let mut gated = app(Quality::High, &Off::default(), &[("BEVYRROWIND_SELECT_GATE", "1"), ("BEVYRROWIND_SKIN_SKIP_UNCHANGED", "1")]);
+        let mut gated = app(Quality::High, &Off::default(), &[("SCRIB_SELECT_GATE", "1"), ("SCRIB_SKIN_SKIP_UNCHANGED", "1")]);
         assert_eq!(read(&gated), (true, true, true, true), "env aliases");
         console(&mut gated, "select.gate", "off");
         console(&mut gated, "render.skin.skip_unchanged", "off");
         assert_eq!(read(&gated), (false, false, false, false), "live off");
-        let quanta = gated.world().resource::<sf_world_bevy::Streaming>().config().scheduler.select_gate;
-        assert_eq!(quanta, sf_world::SchedulerConfig::select_gate_quanta(false), "quanta kept");
+        let quanta = gated.world().resource::<ol_world_bevy::Streaming>().config().scheduler.select_gate;
+        assert_eq!(quanta, ol_world::SchedulerConfig::select_gate_quanta(false), "quanta kept");
         console(&mut gated, "select.gate", "on");
         assert!(read(&gated).0);
         let mut plain = app(Quality::Low, &Off::default(), &[]);
@@ -1214,10 +1214,10 @@ mod tests {
         };
         let text = |s: &str| Value::Str(s.to_owned());
         vec![
-            (sf_sky_bevy::LAMP_COUNT.name(), Value::Int(lamps)),
-            (sf_sky_bevy::LAMP_MAP_SIZE.name(), Value::Int(face)),
-            (sf_sky_bevy::sf_sky::shadow_atlas::STATIC_SIZE_PX.name(), Value::Int(lamp_atlas)),
-            (sf_sky_bevy::LAMP_CONTACT.name(), Value::Bool(high)),
+            (ol_sky_bevy::LAMP_COUNT.name(), Value::Int(lamps)),
+            (ol_sky_bevy::LAMP_MAP_SIZE.name(), Value::Int(face)),
+            (ol_sky_bevy::ol_sky::shadow_atlas::STATIC_SIZE_PX.name(), Value::Int(lamp_atlas)),
+            (ol_sky_bevy::LAMP_CONTACT.name(), Value::Bool(high)),
             (q::CONTACT.name(), Value::Bool(!low)),
             (q::CONTACT_STEPS.name(), Value::Int(if high { 16 } else { 8 })),
             (q::CONTACT_THICKNESS.name(), Value::Float(0.1)),
@@ -1230,10 +1230,10 @@ mod tests {
             (q::SUN_SOFT.name(), Value::Bool(high)),
             (q::SUN_SOFT_SIZE.name(), Value::Float(10.0)),
             (q::FILTER.name(), text(if low { "hardware" } else { "auto" })),
-            (sf_world::lod_screen::LOD_BIAS.name(), Value::Float(bias)),
-            (sf_world::lod_screen::SIZE_CULL_MIN_PX.name(), Value::Float(min_pixels)),
-            (sf_world::lod_screen::SIZE_CULL_MIN_DISTANCE.name(), Value::Float(min_draw_distance)),
-            (sf_lod_bevy::FAR_HANDOFF_SCALE.name(), Value::Float(bias)),
+            (ol_world::lod_screen::LOD_BIAS.name(), Value::Float(bias)),
+            (ol_world::lod_screen::SIZE_CULL_MIN_PX.name(), Value::Float(min_pixels)),
+            (ol_world::lod_screen::SIZE_CULL_MIN_DISTANCE.name(), Value::Float(min_draw_distance)),
+            (ol_lod_bevy::FAR_HANDOFF_SCALE.name(), Value::Float(bias)),
             (qt::BLOOM.name(), Value::Bool(!low)),
             (qt::BLOOM_INTENSITY.name(), Value::Float(0.1)),
             (q::UPSCALING.name(), text(upscaling)),
@@ -1241,7 +1241,7 @@ mod tests {
             (CLOUD_MAP_PER_SAMPLE.name(), Value::Bool(high)),
             (qt::WATER_QUALITY.name(), text(water)),
             (
-                sf_shore::tunables::CELLS.name(),
+                ol_shore::tunables::CELLS.name(),
                 Value::Int(match quality {
                     Quality::Low | Quality::ExtremelyLow => 768,
                     Quality::Medium => 1024,
@@ -1250,14 +1250,14 @@ mod tests {
                 }),
             ),
             (
-                sf_water_bevy::WATER_CLIPMAP_BASE_SPACING.name(),
+                ol_water_bevy::WATER_CLIPMAP_BASE_SPACING.name(),
                 Value::Float(match quality {
                     Quality::Low | Quality::Medium => 0.0625,
                     _ => 0.03125,
                 }),
             ),
             (
-                sf_water_bevy::WATER_CLIPMAP_RINGS.name(),
+                ol_water_bevy::WATER_CLIPMAP_RINGS.name(),
                 Value::Int(match quality {
                     Quality::Low | Quality::Medium => 9,
                     _ => 10,
@@ -1311,7 +1311,7 @@ mod tests {
                 assert_eq!(names(level), names("ultra"), "{} {level}: same keys", d.name);
             }
             for m in d.level("extremely_low").expect("level").values.iter().filter(|m| !m.driver) {
-                assert_eq!(t.var(m.id).meta().group.map(sf_tunables_bevy::sf_tunables::Group::driver), Some(d.name.as_str()), "{}: its def's group", m.name);
+                assert_eq!(t.var(m.id).meta().group.map(ol_tunables_bevy::ol_tunables::Group::driver), Some(d.name.as_str()), "{}: its def's group", m.name);
                 assert!(!m.source.is_empty(), "{} has a source", m.name);
             }
         }
@@ -1334,11 +1334,11 @@ mod tests {
     fn extremely_low_reaches_the_consumers() {
         let app = app(Quality::ExtremelyLow, &Off::default(), &[]);
         let w = app.world();
-        let b = w.resource::<sf_sky_bevy::PointShadowBudget>();
+        let b = w.resource::<ol_sky_bevy::PointShadowBudget>();
         assert_eq!((b.max, b.map_size, b.contact_shadows), (0, 256, false));
         assert_eq!(w.resource::<q::SunShadowQuality>().splits.num_cascades, 1);
         assert_eq!(w.resource::<SkyRenderOptions>().cascades.bounds.len(), 1);
-        let lod = w.resource::<sf_world_bevy::Streaming>().config().lod;
+        let lod = w.resource::<ol_world_bevy::Streaming>().config().lod;
         assert_eq!((lod.bias, lod.min_pixels, lod.min_draw_distance), (0.5, 8.0, 12.0));
         let t = w.resource::<Tunables>();
         assert_eq!(t.text(t.id(tp::GRAPHICS_PRESET.name()).expect("driver")), "extremely_low");
@@ -1359,27 +1359,27 @@ mod tests {
         assert_eq!(driver(&app, "sf.graphics_preset"), "low");
         console(&mut app, "sf.graphics_preset", "ultra");
         let w = app.world();
-        assert_eq!(w.resource::<sf_sky_bevy::PointShadowBudget>().max, 48);
+        assert_eq!(w.resource::<ol_sky_bevy::PointShadowBudget>().max, 48);
         assert_eq!(w.resource::<SkyRenderOptions>().cascades.bounds.len(), 4);
         assert_eq!(*w.resource::<mw_environment_bevy::quality_tunables::WaterQuality>(), mw_environment_bevy::quality_tunables::WaterQuality::Ultra);
-        assert!(w.resource::<sf_surface_bevy::SurfaceSettings>().puddles);
-        let b = w.resource::<sf_sky_bevy::PointShadowBudget>();
+        assert!(w.resource::<ol_surface_bevy::SurfaceSettings>().puddles);
+        let b = w.resource::<ol_sky_bevy::PointShadowBudget>();
         assert_eq!((b.fade_start, b.fade_end), (35.0, 45.0), "the Mod layer stays");
         assert_eq!(driver(&app, "sf.graphics_preset"), "ultra");
         let t = w.resource::<Tunables>();
         let cap = t.var(t.id(TEXTURE_MAX_SIZE.name()).expect("cap"));
         assert_eq!((cap.value(), cap.set_by()), (&Value::Int(0), SetBy::Preset), "stored; read at the next start");
-        let applied = app.world_mut().resource_mut::<Messages<sf_tunables_bevy::PresetApplied>>().drain().last().expect("applied");
+        let applied = app.world_mut().resource_mut::<Messages<ol_tunables_bevy::PresetApplied>>().drain().last().expect("applied");
         assert!(applied.summary.as_ref().is_ok_and(|s| s.contains("applies on restart: ") && s.contains("texture.max_size_px")), "{applied:?}");
         console(&mut app, "shadow.lamp.count", "2");
         assert_eq!((driver(&app, "sg.shadows"), driver(&app, "sf.graphics_preset"), driver(&app, "sg.water")), ("custom".into(), "custom".into(), "ultra".into()));
         let status = preset_status(&app.world().resource::<Presets>().0, app.world().resource::<Tunables>());
         assert!(status.iter().any(|l| l == "sg.shadows: custom; above the preset: shadow.lamp.count 2 (console)"), "{status:#?}");
-        app.world_mut().write_message(sf_tunables_bevy::PeelTunable { name: "shadow.lamp.count".into(), layer: Some(SetBy::Console) });
+        app.world_mut().write_message(ol_tunables_bevy::PeelTunable { name: "shadow.lamp.count".into(), layer: Some(SetBy::Console) });
         app.update();
         assert_eq!(driver(&app, "sf.graphics_preset"), "ultra", "back to the level");
         console(&mut app, "sg.shadows", "extremely_low");
-        assert_eq!(app.world().resource::<sf_sky_bevy::PointShadowBudget>().max, 0);
+        assert_eq!(app.world().resource::<ol_sky_bevy::PointShadowBudget>().max, 0);
         assert_eq!((driver(&app, "sg.shadows"), driver(&app, "sf.graphics_preset")), ("extremely_low".into(), "custom".into()));
     }
 
@@ -1390,7 +1390,7 @@ mod tests {
         let book = app.world().resource::<Presets>().0.clone();
         let sets = [OverrideSet {
             origin: "--set".into(),
-            overrides: vec![sf_tunables_bevy::overrides::Override { name: "sf.graphics_preset".into(), value: "ultra".into() }],
+            overrides: vec![ol_tunables_bevy::overrides::Override { name: "sf.graphics_preset".into(), value: "ultra".into() }],
         }];
         let start = start_values(&mut app.world_mut().resource_mut::<Tunables>(), &book, &sets);
         assert_eq!(start, StartValues { texture_cap: None, far_handoff_scale: 1.0, gi: true, texture_stream_floor: None, memory_block_mib: 64 });
@@ -1402,7 +1402,7 @@ mod tests {
     fn feature_switches_registered() {
         let mut app = app(Quality::High, &Off::default(), &[]);
         let running = |app: &App, name: &str| {
-            let switches = app.world().resource::<sf_tunables_bevy::FeatureSwitches>();
+            let switches = app.world().resource::<ol_tunables_bevy::FeatureSwitches>();
             assert!(switches.get(name).is_some(), "{name} registered");
             switches.running(&app.world().resource::<Tunables>().0, name)
         };
@@ -1419,9 +1419,9 @@ mod tests {
     #[test]
     fn the_hex_sides_switch_binds_live() {
         let mut app = app(Quality::High, &Off::default(), &[]);
-        assert!(app.world().resource::<sf_terrain_bevy::TerrainSettings>().hex_tiling.sides, "default: hex sides");
+        assert!(app.world().resource::<ol_terrain_bevy::TerrainSettings>().hex_tiling.sides, "default: hex sides");
         console(&mut app, "terrain.hex_tiling.sides", "false");
-        assert!(!app.world().resource::<sf_terrain_bevy::TerrainSettings>().hex_tiling.sides);
+        assert!(!app.world().resource::<ol_terrain_bevy::TerrainSettings>().hex_tiling.sides);
     }
 
     /// `terrain.detail.displacement_m`, `terrain.detail.enabled` and `terrain.detail.triangle_px` are bound live
@@ -1430,7 +1430,7 @@ mod tests {
     fn the_ground_relief_tunables_bind_live() {
         let mut app = app(Quality::High, &Off::default(), &[]);
         let get = |app: &App| {
-            let t = app.world().resource::<sf_terrain_bevy::TerrainSettings>();
+            let t = app.world().resource::<ol_terrain_bevy::TerrainSettings>();
             (t.detail_enabled, t.detail_displacement_m, t.detail_triangle_px)
         };
         assert_eq!(get(&app), (false, 0.25, 8.0), "the base game's records: relief is opt-in (owner 2026-12-15)");
@@ -1441,16 +1441,16 @@ mod tests {
     }
 
     /// Every `terrain.blend.*` tunable of the ground material is bound live into the terrain settings (the
-    /// terrain-blend kit's rows; `terrain.blend.min_height_m` is `sf_world_bevy`'s).
+    /// terrain-blend kit's rows; `terrain.blend.min_height_m` is `ol_world_bevy`'s).
     #[test]
     fn the_terrain_blend_tunables_bind_live() {
         let mut app = app(Quality::High, &Off::default(), &[]);
-        let get = |app: &App| app.world().resource::<sf_terrain_bevy::TerrainSettings>().blend;
-        let base = sf_terrain_bevy::blend::BlendSettings { enabled: false, ..Default::default() };
+        let get = |app: &App| app.world().resource::<ol_terrain_bevy::TerrainSettings>().blend;
+        let base = ol_terrain_bevy::blend::BlendSettings { enabled: false, ..Default::default() };
         assert_eq!(get(&app), base, "the base game's record switches it off");
         console(&mut app, "terrain.blend.enabled", "true");
         assert!(get(&app).enabled);
-        let (switches, tunables) = (app.world().resource::<sf_tunables_bevy::FeatureSwitches>(), app.world().resource::<Tunables>());
+        let (switches, tunables) = (app.world().resource::<ol_tunables_bevy::FeatureSwitches>(), app.world().resource::<Tunables>());
         assert!(crate::advanced_page::is_player_switch(switches, tunables, "terrain.blend.enabled"), "a row in Options > Advanced");
         // The ground's own relief has one too, right beside it.
         let rows: Vec<&str> = crate::advanced_page::row_switches(switches, tunables).iter().map(|s| s.name()).collect();
@@ -1467,7 +1467,7 @@ mod tests {
         ] {
             console(&mut app, &format!("terrain.blend.{name}"), value);
         }
-        let want = sf_terrain_bevy::blend::BlendSettings {
+        let want = ol_terrain_bevy::blend::BlendSettings {
             enabled: false,
             band_m: 1.5,
             normal_band_m: 2.5,

@@ -1,4 +1,4 @@
-// superfargoth patch (bevyengine/bevy#25978): new file.
+// openlands patch (bevyengine/bevy#25978): new file.
 // One instance slot published by a GPU producer. Zeroed slots are inactive.
 struct GpuMeshInstance {
     world_from_local: mat3x4<f32>,

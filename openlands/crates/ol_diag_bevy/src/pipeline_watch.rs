@@ -107,7 +107,7 @@ where
 }
 
 /// See the module docs. Adds [`PendingDrawsPlugin`] and [`RevealWatchPlugin`] (the main-world
-/// half). Reports into [`DiagCounters`] when `SfDiagPlugin` was added first.
+/// half). Reports into [`DiagCounters`] when `OlDiagPlugin` was added first.
 #[derive(Default)]
 pub struct PipelineWatchPlugin;
 
@@ -267,7 +267,7 @@ fn compile_times(cache: Res<PipelineCache>, counters: Option<Res<DiagCounters>>,
     if !timings.is_empty() {
         b.since.get_or_insert_with(Instant::now);
         if let Some(c) = &counters {
-            let ms = sf_diag::unit::MS;
+            let ms = ol_diag::unit::MS;
             c.add_named("pipelines/compile_ms", ms, front + driver);
             c.add_named("pipelines/front_ms", ms, front);
             c.add_named("pipelines/driver_ms", ms, driver);

@@ -1,5 +1,5 @@
 //! The cell window texture (surface-weather.md "GPU resources"): 128² RGBA8 cells of 32 m
-//! around the camera, toroidal and world-anchored (`sf_surface::view::CellWindow`). A recenter
+//! around the camera, toroidal and world-anchored (`ol_surface::view::CellWindow`). A recenter
 //! writes the entering strips; a state change ([`WorldSurface::generation`]: a step, the
 //! console, a restore) rewrites the whole window. Writes go straight to the GPU texture through
 //! the queue (Bevy re-uploads a whole `Image` when the asset changes), as the terrain clipmaps.
@@ -18,10 +18,10 @@ use bevy_render::render_resource::{
 use bevy_render::renderer::RenderQueue;
 use bevy_render::texture::GpuImage;
 use bevy_transform::components::GlobalTransform;
-use sf_diag_bevy::DiagCounters;
-use sf_surface::view::{CellSites, CellWindow, WINDOW_CELLS, fill_moss, fill_texels};
-use sf_surface::{CELL_M, cell_of};
-use sf_weather_bevy::{WeatherRecords, WeatherSite, WorldSurface};
+use ol_diag_bevy::DiagCounters;
+use ol_surface::view::{CellSites, CellWindow, WINDOW_CELLS, fill_moss, fill_texels};
+use ol_surface::{CELL_M, cell_of};
+use ol_weather_bevy::{WeatherRecords, WeatherSite, WorldSurface};
 
 use crate::{
     SurfaceGpu, SurfaceOrigin, SurfaceSettings, SurfaceStats, SurfaceUniform, SurfaceWeatherCamera,
@@ -104,7 +104,7 @@ pub(crate) fn update_cells(
     let grid = surface.grid();
     let uniform_site: &[_] = site.as_deref().map_or(&[], |s| s.climates.as_slice());
     let sites = grid.map_or(CellSites::Uniform(uniform_site), CellSites::Grid);
-    let ws = grid.map(sf_surface::CellGrid::worldspace);
+    let ws = grid.map(ol_surface::CellGrid::worldspace);
     let mut texels = 0u64;
     for strip in strips {
         for r in CellWindow::texel_rects(strip) {
@@ -146,7 +146,7 @@ pub(crate) fn update_cells(
         if let Some(c) = counters {
             c.add_named(
                 "surface/cell_upload_ms",
-                sf_diag_bevy::sf_diag::unit::MS,
+                ol_diag_bevy::ol_diag::unit::MS,
                 t0.elapsed().as_secs_f64() * 1000.0,
             );
         }

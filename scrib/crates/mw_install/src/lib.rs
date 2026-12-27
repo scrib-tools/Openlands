@@ -2,7 +2,7 @@
 //!
 //! Detection order, first valid hit wins:
 //! 1. an explicit path from the caller (CLI flag, settings file),
-//! 2. the `BEVYRROWIND_MORROWIND` environment variable,
+//! 2. the `SCRIB_MORROWIND` environment variable,
 //! 3. the folder the player chose before ([`remember`]),
 //! 4. the Windows registry (retail/Bethesda launcher and GOG keys),
 //! 5. every Steam library listed in `libraryfolders.vdf`.
@@ -11,14 +11,16 @@
 
 mod ini;
 mod steam;
+mod user_folder;
 
 pub use ini::MorrowindIni;
+pub use user_folder::{env_var, take_over_settings, user_folder};
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 /// Environment variable that overrides detection.
-pub const ENV_VAR: &str = "BEVYRROWIND_MORROWIND";
+pub const ENV_VAR: &str = "SCRIB_MORROWIND";
 
 /// A validated Morrowind installation.
 #[derive(Clone, Debug)]
@@ -134,7 +136,7 @@ pub fn candidates(explicit: Option<&Path>) -> Vec<Candidate> {
     if let Some(path) = explicit {
         out.push(Candidate { origin: Origin::Explicit, path: path.to_path_buf() });
     }
-    if let Some(path) = std::env::var_os(ENV_VAR) {
+    if let Some(path) = env_var(ENV_VAR) {
         out.push(Candidate { origin: Origin::Environment, path: path.into() });
     }
     if let Some(path) = REMEMBERED.get() {
@@ -244,7 +246,7 @@ mod tests {
         let found: Vec<_> = candidates(Some(given)).into_iter().filter(|c| c.origin != Origin::Environment).collect();
         assert_eq!((&found[0].origin, found[0].path.as_path()), (&Origin::Explicit, given));
         assert_eq!((&found[1].origin, found[1].path.as_path()), (&Origin::Remembered, dir.path()));
-        if std::env::var_os(ENV_VAR).is_none() {
+        if env_var(ENV_VAR).is_none() {
             assert_eq!(MorrowindInstall::detect(None).unwrap().1, Origin::Remembered);
         }
     }

@@ -6,8 +6,8 @@
 //! spec).
 
 use serde::{Deserialize, Serialize};
-use sf_action::LoadClass;
-use sf_tunables::{Def, Net, Source, def};
+use ol_action::LoadClass;
+use ol_tunables::{Def, Net, Source, def};
 
 pub const MEDIUM: Def<f32> = def!(float "combat.load.medium" = 0.30)
     .range(0.0, 2.0)

@@ -8,14 +8,14 @@ use bevy_ecs::prelude::*;
 use bevy_color::{LinearRgba, Srgba};
 use bevy_math::Vec3;
 use mw_boot_bevy::hot_reload::LiveRecords;
-use sf_combat_bevy::projectile::ClearProjectiles;
-use sf_controller::{MoverParams, forward};
-use sf_coords::WorldPos;
-use sf_effects_bevy::sf_effects::{CastFailReason, CastModel, CastPlan, CastQuery, EffectOp, EffectRules, InstanceFlags, RollSeed, SourceClass};
-use sf_effects_bevy::{EffectCommand, EffectRulesRes, Effects, SourceTableRes};
-use sf_fx::{FxPlace, FxRequest, PlayFx, SpellFx};
-use sf_tunables_bevy::{SetBy, SetTunable};
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_combat_bevy::projectile::ClearProjectiles;
+use ol_controller::{MoverParams, forward};
+use ol_coords::WorldPos;
+use ol_effects_bevy::ol_effects::{CastFailReason, CastModel, CastPlan, CastQuery, EffectOp, EffectRules, InstanceFlags, RollSeed, SourceClass};
+use ol_effects_bevy::{EffectCommand, EffectRulesRes, Effects, SourceTableRes};
+use ol_fx::{FxPlace, FxRequest, PlayFx, SpellFx};
+use ol_tunables_bevy::{SetBy, SetTunable};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
 
 use super::bolt_look::BoltLook;
 use super::bolt_look_tests::{COMET, Look};
@@ -54,7 +54,7 @@ impl Rig {
     fn save(&mut self, text: &str) {
         let mut db = Arc::into_inner(self.app.world_mut().remove_resource::<LiveRecords>().unwrap().0).expect("nobody else holds them");
         if db.get::<SpellFx>(&RecordId::new("default")).is_none() {
-            sf_fx::register_kinds(&mut db).unwrap();
+            ol_fx::register_kinds(&mut db).unwrap();
         }
         let source = db.add_source("saved", &[]);
         assert!(apply_record_file(&mut db, source, text, RecordFormat::Ron).unwrap().errors.is_empty());
@@ -125,7 +125,7 @@ fn cast_trail_burst_ask_once() {
 /// Off in the game, although the effects themselves are on: nobody asked for them yet.
 #[test]
 fn spells_show_nothing_until_their_switch_is_on() {
-    assert!(!sf_fx::FX_SPELLS.default_value());
+    assert!(!ol_fx::FX_SPELLS.default_value());
     let mut rig = Rig::asking(&COMET, forward(0.0) * 10.0);
     rig.show(false);
     assert_eq!(rig.shown(), [""; 0]);
@@ -195,14 +195,14 @@ fn one_more_look_needs_only_a_saved_file() {
 #[test]
 fn every_shipped_record_is_a_magic_effects() {
     let mut db = RecordDb::new();
-    sf_fx::register_kinds(&mut db).unwrap();
+    ol_fx::register_kinds(&mut db).unwrap();
     let source = db.add_source("base", &[]);
     let applied = apply_record_file(&mut db, source, &mw_base::GAME.text("records/spell_fx.ron"), RecordFormat::Ron).unwrap();
     assert!(applied.errors.is_empty(), "{:?}", applied.errors);
     let keys: Vec<_> = (0..mw_effects::EFFECT_COUNT).filter_map(mw_effects::effect_key).map(|k| RecordId::new(k.as_str())).collect();
     let records: Vec<_> = db.iter::<SpellFx>().map(|(id, _)| id.clone()).collect();
-    assert!(records.len() > 1 && records.contains(&RecordId::new(sf_fx::DEFAULT)));
+    assert!(records.len() > 1 && records.contains(&RecordId::new(ol_fx::DEFAULT)));
     for id in records {
-        assert!(id.as_str() == sf_fx::DEFAULT || keys.contains(&id), "{} is no magic effect", id.as_str());
+        assert!(id.as_str() == ol_fx::DEFAULT || keys.contains(&id), "{} is no magic effect", id.as_str());
     }
 }

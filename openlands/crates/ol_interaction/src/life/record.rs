@@ -14,8 +14,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::rules::{Condition, FactKey, FactResolver, FactTable, FactValue};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::rules::{Condition, FactKey, FactResolver, FactTable, FactValue};
 
 use crate::activity::{ACTIVITY_KIND, ActivityData, RoleData};
 use crate::def::TagId;

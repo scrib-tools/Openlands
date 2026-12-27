@@ -1,7 +1,7 @@
 //! Skin, eyes and hair that answer to light (`docs/specs/skin-eyes-hair.md`), on any character. [`BodyPart`] on a mesh that has a
 //! `StandardMaterial` names a look of [`BodyLooks`]; while the switch is on the mesh is drawn with [`BodyMaterial`] made of both, and with its
 //! own material again when it goes off. Off by default. Off, or without a [`BodyPart`], nothing runs but the checks for a change.
-// spec: superfargoth/docs/specs/skin-eyes-hair.md
+// spec: openlands/docs/specs/skin-eyes-hair.md
 
 use std::collections::HashMap;
 
@@ -13,8 +13,8 @@ use bevy_log::warn;
 use bevy_pbr::{MaterialPlugin, MeshMaterial3d, StandardMaterial};
 use bevy_render::RenderApp;
 use bevy_shader::Shader;
-use sf_tunables::{AnyDef, Def, Effect, FeatureSwitch, Group, Source, def};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_tunables::{AnyDef, Def, Effect, FeatureSwitch, Group, Source, def};
+use ol_tunables_bevy::TunablesAppExt;
 
 pub mod look;
 mod material;
@@ -31,7 +31,7 @@ pub use look::{BodyLook, Looks, Style, Styles};
 pub use material::{BodyKind, BodyLight, BodyMaterial, BodyUniform, material, table_image};
 
 /// `character.looks.enabled`.
-// spec: superfargoth/docs/specs/skin-eyes-hair.md
+// spec: openlands/docs/specs/skin-eyes-hair.md
 pub const ENABLED: Def<bool> = def!(bool "character.looks.enabled" = false)
     .help("Skin, eyes and hair that answer to light as in life; off = drawn like any other thing")
     .source(Source::Guess)
@@ -52,7 +52,7 @@ pub const STYLE: Def<&'static str> = def!(text "character.looks.style" = "natura
 pub const TUNABLES: &[&dyn AnyDef] = &[&ENABLED, &FULL, &STYLE];
 
 /// The switch on the Features panel.
-// spec: superfargoth/docs/specs/skin-eyes-hair.md
+// spec: openlands/docs/specs/skin-eyes-hair.md
 pub const LOOKS: FeatureSwitch = FeatureSwitch::new(&ENABLED).label("Skin, eyes and hair").effect(Effect::Skips).at(file!(), line!());
 
 /// This mesh is skin, an eye or hair: a name of [`BodyLooks`].

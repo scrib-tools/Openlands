@@ -6,11 +6,11 @@
 #![allow(clippy::float_cmp)]
 
 use glam::Vec3;
-use sf_ai::{ConcernObject, PerceptTarget};
-use sf_controller_bevy::Mover;
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_interaction::TagId;
+use ol_ai::{ConcernObject, PerceptTarget};
+use ol_controller_bevy::Mover;
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_interaction::TagId;
 
 use super::*;
 use crate::sight_tests::{PLAYER, Walls, app, observer, step, target};

@@ -1,7 +1,7 @@
 use std::time::Instant;
 
 use glam::{DVec2, DVec3, IVec3, Quat, Vec2, Vec3};
-use sf_coords::{WorldPos, WorldTransform};
+use ol_coords::{WorldPos, WorldTransform};
 
 use super::{Lcg, models, placement, ws};
 use crate::*;
@@ -536,7 +536,7 @@ fn burst_mode_lifts_budgets_until_near_rings_are_resident() {
 
 /// Scheduler tick cost at scale: ~100k placements in ~5k cells, a player and
 /// a camera flying at 60 m/s. Run with
-/// `cargo test -p sf_world --release -- --ignored --nocapture tick_cost`.
+/// `cargo test -p ol_world --release -- --ignored --nocapture tick_cost`.
 #[test]
 #[ignore = "perf measurement; run in release"]
 fn tick_cost() {

@@ -13,19 +13,19 @@ use bevy::render::settings::{RenderCreation, WgpuSettings};
 use bevy::time::TimeUpdateStrategy;
 use mw_game_core::exterior::ExteriorCamera;
 use mw_weather::WeatherType;
-use sf_app_bevy::{AppPhase, AppPhasePlugin};
-use sf_controller_bevy::{Dormant, Mover};
-use sf_coords::WorldPos;
-use sf_scenekit_bevy::{ScenekitPlugin, press};
-use sf_sky_bevy::{GameClock, SkyConfig, SkySystems};
-use sf_sky_bevy::sf_ids::GameInstant;
-use sf_sky_bevy::sf_ids::clock::MS_PER_HOUR;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_weather_bevy::sf_precip_bevy::Precip;
-use sf_weather_bevy::{WeatherPlugin, WeatherSystems, WorldWeatherMap};
-use sf_world::{IndexedPlacement, MemoryIndex, PlacementClass};
-use sf_world_bevy::big_space::prelude::FloatingOrigin;
-use sf_world_bevy::{
+use ol_app_bevy::{AppPhase, AppPhasePlugin};
+use ol_controller_bevy::{Dormant, Mover};
+use ol_coords::WorldPos;
+use ol_scenekit_bevy::{ScenekitPlugin, press};
+use ol_sky_bevy::{GameClock, SkyConfig, SkySystems};
+use ol_sky_bevy::ol_ids::GameInstant;
+use ol_sky_bevy::ol_ids::clock::MS_PER_HOUR;
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_weather_bevy::ol_precip_bevy::Precip;
+use ol_weather_bevy::{WeatherPlugin, WeatherSystems, WorldWeatherMap};
+use ol_world::{IndexedPlacement, MemoryIndex, PlacementClass};
+use ol_world_bevy::big_space::prelude::FloatingOrigin;
+use ol_world_bevy::{
     ActiveWorldspace, PlacementSpawner, PlacementSpawners, SpawnCx, Streaming, StreamingAnchor, StreamingConfig, WorldIndexSource,
     WorldStreamingPlugin, WorldspaceRegistry, to_grid,
 };
@@ -76,9 +76,9 @@ impl LiveLevel {
         // What the drawn game's sky, terrain, doors, scripts and lights bring. Bevy's own error handler stays: a system that
         // lacks a resource fails the test, none is skipped.
         app.init_resource::<SkyConfig>()
-            .init_resource::<sf_terrain_bevy::TerrainHeightsMap>()
+            .init_resource::<ol_terrain_bevy::TerrainHeightsMap>()
             .init_resource::<mw_doors_bevy::Environments>()
-            .init_resource::<sf_script_bevy::ScriptPlacements>()
+            .init_resource::<ol_script_bevy::ScriptPlacements>()
             .init_resource::<mw_assets::LightCalibration>()
             .add_systems(FixedUpdate, (|time: Res<Time<Fixed>>, mut clock: ResMut<GameClock>| clock.advance(time.delta())).in_set(SkySystems::Clock));
         app.add_plugins((TunablesPlugin, AppPhasePlugin { after_boot: AppPhase::Loading }, ScenekitPlugin));
@@ -104,7 +104,7 @@ impl LiveLevel {
         let weather = mw_environment_bevy::weather::WeatherSetup::build(&db, eye, 36.0, Some(&WeatherType::Clear.preset_id()), 7);
         let raster = weather.raster().expect("the regions' raster");
         app.add_plugins(WeatherPlugin { book: weather.book, state: weather.state })
-            .init_resource::<sf_terrain_bevy::TerrainOrigin>()
+            .init_resource::<ol_terrain_bevy::TerrainOrigin>()
             .init_resource::<Precip>()
             .insert_resource(WorldWeatherMap::new(raster))
             .add_systems(Update, crate::exterior::weather_site.before(WeatherSystems::Evaluate));

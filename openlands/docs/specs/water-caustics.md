@@ -6,13 +6,13 @@ Grandparent: [water.md](water.md) (optics, water pass, budgets). Ledger: `docs/l
 
 ## U5: caustics
 
-Research and sources: `superfargoth/docs/research/underwater-caustics-2026-11-28.md` (rule 0: nothing in Bevy 0.20 or on
+Research and sources: `openlands/docs/research/underwater-caustics-2026-11-28.md` (rule 0: nothing in Bevy 0.20 or on
 crates.io; Crest 4 apply read, Wallace's area ratio adopted, Guardado re-read). Industry gap UC1 (`industry-audit.md`).
 Reviewed against the code (U5-V, 2026-11-28): lookup signs, frame guard, sun share, CSM call, post bindings fixed below.
 
 - **Source.** The finest drawn cascade `f = cascades − 1`, its own grid: High/Ultra `f = 3`, the 4 m tile at 256²
-  (`DEFAULT_CASCADES` 256/64/16/4 m, `sf_water/src/spectrum.rs:218`), Medium `f = 2`, the 16 m tile at 128² (3 cascades:
-  the shortest dropped, `sf_water_bevy/src/lib.rs:155, 179`), Low off. `L` its period, `N` its grid; texel `(i, j)` ↔
+  (`DEFAULT_CASCADES` 256/64/16/4 m, `ol_water/src/spectrum.rs:218`), Medium `f = 2`, the 16 m tile at 128² (3 cascades:
+  the shortest dropped, `ol_water_bevy/src/lib.rs:155, 179`), Low off. `L` its period, `N` its grid; texel `(i, j)` ↔
   tile point `x0 = (i, j)·L/N`, render-space `x0 − phase_f` with `phase_f = cascade_phase(water, f)`
   (`water_common.wesl:567`: `cascade_uv = fract((phase + xz) / size)`; `phase23.zw` on High, `.xy` on Medium).
   Displacement `D` (dx, η, dz; `water_common.wesl:593`) and slopes from layer `f` of the cascade arrays (`textureLoad`, no
@@ -45,7 +45,7 @@ Reviewed against the code (U5-V, 2026-11-28): lookup signs, frame guard, sun sha
   `bevy_render/src/globals.rs:32`) of its last run, so a second water view skips it. Skipped when the switch is off, on
   Low, with `ℓ.y ≤ 0`, or while `WaterRender::fft_run` is false (no view sees water, `render.rs:762`). Output:
   `CausticsArray` (`texture_2d_array`, `P` layers) + its sampler (repeat, linear).
-- **Lookup** (`caustics_at(xz, d, ...)` in `water_common.wesl`, twin `sf_water::caustics::lookup_uv`):
+- **Lookup** (`caustics_at(xz, d, ...)` in `water_common.wesl`, twin `ol_water::caustics::lookup_uv`):
   `uv = (xz + phase_f − t0.xz · d / (−t0.y) − d · (1 − 1/n_w) · ∇η_long) / L` (`xz` render-space; `+ phase_f` as in
   `cascade_uv`), `∇η_long` the sum of the other drawn cascades' slopes `s.xy` (= ∂η/∂x, ∂η/∂z) at `xz` (the swell tilts
   the light and breaks the 4 m tile). Sign: for an overhead sun, `refract` through `n ≈ (−∇η, 1)` gives
@@ -53,23 +53,23 @@ Reviewed against the code (U5-V, 2026-11-28): lookup signs, frame guard, sun sha
   at `xz` reads the anchor it came from, `xz − d (1 − 1/n_w) ∇η`. Returns `c − 1`.
 - **Apply.** `colour *= max(0, 1 + k · (c − 1))`, `k = strength · look.caustics · chop · s_dir · V_csm · fade(d) · fade_view`:
   - `strength` (`water.caustics.strength`, 1 = physical: direct irradiance × the area ratio); `look.caustics` the body
-    or region's `WaterLook::caustics` (`sf_water/src/records.rs:152`; game swamp 0.2, `mw_water/src/lib.rs:133`), packed
-    in the look table's free `c.z` (`sf_water_bevy/src/lib.rs:293`) and the body's own in a new `WaterParams::caustics`.
-    The field is `WaterOptics::caustics` (`records.rs:152`); `WaterLook` (`sf_water_bevy/src/lib.rs`) has no such field
+    or region's `WaterLook::caustics` (`ol_water/src/records.rs:152`; game swamp 0.2, `mw_water/src/lib.rs:133`), packed
+    in the look table's free `c.z` (`ol_water_bevy/src/lib.rs:293`) and the body's own in a new `WaterParams::caustics`.
+    The field is `WaterOptics::caustics` (`records.rs:152`); `WaterLook` (`ol_water_bevy/src/lib.rs`) has no such field
     yet: U5c adds it and `from_optics` copies it.
   - `chop`: the body's chop scale (`WaterParams::waves.y`, `lib.rs:1073`; the raster is the unscaled ocean cascade, and
     `c − 1` is linear in wave amplitude to first order: `≈ −d (1 − 1/n_w) ∇²η`). Shore chop scales: Later.
-  - `s_dir = |S| / (|S| + |A|)` (luminances), `S` = Σ `sf_water::sun_term` (`underwater.rs:88`: illuminance × ℓ.y / π,
+  - `s_dir = |S| / (|S| + |A|)` (luminances), `S` = Σ `ol_water::sun_term` (`underwater.rs:88`: illuminance × ℓ.y / π,
     already cosine-weighted: do not multiply by ℓ.y again), `A` the view's ambient + sky fill: the inputs
     `UnderwaterUniform::sun` / `::ambient` already use (`medium.rs:276-278`). The multiply scales the whole radiance, so
-    overcast and night fade it. CPU, `sf_water::caustics::sun_share`; into `WaterParams::caustics` and the post's uniform.
+    overcast and night fade it. CPU, `ol_water::caustics::sun_share`; into `WaterParams::caustics` and the post's uniform.
   - `V_csm`: Bevy's CSM at the receiver (the water is `NotShadowCaster`, `lib.rs:951, 984`: hulls, piers, cliffs shadow).
     The sun is not directional light 0 (the moon is one too): find its index as `sun_vis_march.wesl:39` does (the light
     whose `direction_to_light` matches ℓ, passed in the uniform). ℓ is the **key light** (U6-V: the water crate had no
-    sun pick): CPU `sf_water::caustics::key_light`, the directional light whose `sun_term` has the largest luminance
+    sun pick): CPU `ol_water::caustics::key_light`, the directional light whose `sun_term` has the largest luminance
     (the same `(DirectionalLight, GlobalTransform)` query `surface_sun` sums, `medium.rs:372`; by day the sun, at night
     the moon). Clouds (U6-V; U5-R's "only as a mean" was wrong): the cloud shadow reaches the ground per point as Bevy's
-    `DirectionalLightTexture` on the sun (`sf_atmos_bevy/src/lib.rs:16`, applied in vendored `pbr_lighting.wesl:902-921`),
+    `DirectionalLightTexture` on the sun (`ol_atmos_bevy/src/lib.rs:16`, applied in vendored `pbr_lighting.wesl:902-921`),
     so `V_csm` is × that cookie at `r` too (U6's `cookie_at`), else the pattern shows on the cloud-shadowed floor.
   - `fade(d) = smoothstep(0, fade_in_m, d) · (1 − smoothstep(fade_start_m, depth_max_m, d))`;
     `fade_view = 1 − smoothstep(view_fade_start_m, view_fade_end_m, view distance)` (Abyssal Garden 35-100 m).
@@ -92,15 +92,15 @@ Reviewed against the code (U5-V, 2026-11-28): lookup signs, frame guard, sun sha
   sampler; the slope array + its sampler (for `∇η_long`); a `Caustics` uniform (ℓ, `t0`, the sun's light index, the
   `k` factors without `V_csm`, `level`, the drawn cascades' phases and sizes, `f`); Bevy's `GpuLights`
   (`LightMeta::view_gpu_lights` at the view's `ViewLightsUniformOffset`) + `ViewShadowBindings` directional depth
-  texture + `ShadowSamplers` comparison sampler, bound as `sf_atmos_bevy/src/sun_visibility.rs:578, 608` binds them.
-  `sf_water_bevy` does not depend on `sf_atmos_bevy`: the CSM tap is its own `csm_at` in `water_common.wesl`, the
-  20-line cascade loop of `sf_atmos_bevy`'s `csm_visibility` (`sun_visibility.wesl:31`, one compare tap, no PCF).
+  texture + `ShadowSamplers` comparison sampler, bound as `ol_atmos_bevy/src/sun_visibility.rs:578, 608` binds them.
+  `ol_water_bevy` does not depend on `ol_atmos_bevy`: the CSM tap is its own `csm_at` in `water_common.wesl`, the
+  20-line cascade loop of `ol_atmos_bevy`'s `csm_visibility` (`sun_visibility.wesl:31`, one compare tap, no PCF).
 - **Not lit:** translucents, particles, receivers above the surface (reflected caustics on hulls: Later), interiors.
 - **Switch** `water.caustics` (FeatureSwitch "Caustics", `Effect::Skips`, `Cost::Gpu("water_caustics")`, `Scope::Player`,
   default on), part `caustics` (`--off caustics`), live in the Features panel; off = no raster, `k = 0`. Quality:
   `WaterQuality::caustics() -> Option<(planes, grid)>` (Low `None`). GPU counter `water/caustics/gpu_ms` (raster + resolve;
   the applies are inside the water draw and underwater counters).
-- **Test** (`sf_water::caustics`, Bevy-free, CPU twin `splat(surface, sun, planes) -> Vec<Vec<f32>>`: each landed
+- **Test** (`ol_water::caustics`, Bevy-free, CPU twin `splat(surface, sun, planes) -> Vec<Vec<f32>>`: each landed
   triangle deposits A0 into the texels by exact polygon coverage, the integral of what the raster point-samples):
   flat surface → every texel of every plane 1 (±1e-5) at any sun; a non-folding wave field on the 4 m tile (two sines
   periodic on it, λ 2 m along x and 4/3 m along z, `a k` 0.06: foci 21 and 14 m, past `depth_max_m`) → each plane's mean 1
@@ -109,20 +109,20 @@ Reviewed against the code (U5-V, 2026-11-28): lookup signs, frame guard, sun sha
   error < 2 %); `sun_share` (no sun → 0, no ambient → 1); `fade` at 0, `fade_in_m`, `depth_max_m`; `lookup_uv` exact for
   a flat sea at 45° sun, and its slope term's sign (a sloped flat sea lands rays uphill by `d (1 − 1/n_w) s`). Shader
   tests: naga + `*_matches_its_rust_side` for `caustics_at` and the layouts.
-- **Build rows** (one deliverable each): **U5a** `sf_water::caustics` (twin, `sun_share`, `key_light`, `fade`, `lookup_uv`, plane
-  depths, `caustics::TUNABLES`) + tests above. **U5b** raster + resolve (`sf_water_bevy/src/caustics.rs`,
+- **Build rows** (one deliverable each): **U5a** `ol_water::caustics` (twin, `sun_share`, `key_light`, `fade`, `lookup_uv`, plane
+  depths, `caustics::TUNABLES`) + tests above. **U5b** raster + resolve (`ol_water_bevy/src/caustics.rs`,
   `water_caustics.wesl`), `CausticsArray`, quality, switch, counter; host `mw_environment_bevy` `bind_caustics`, part
   `caustics` (`mw_game_core` `Part`, `mw_devtools_bevy` row); tests: naga, layout, `caustics_array_follows_quality` (Low
   none, Medium 2 × 128², High 4 × 256²), switch registered and live, the frame guard (two water views, one raster).
   **U5c** apply from above (material, `WaterLook::caustics` + `from_optics`, `WaterParams::caustics`, CSM tap; fix the
   stale `water_snapshot.wesl` header, which says "after the sky, clouds and fog"); test the twin match. **U5d** apply from
   below (post bindings above, `csm_at`, both paths); test layouts + uniform. **WA-19** owner check (Verification).
-- **As built U5a** (2026-11-28): `sf_water/src/caustics.rs` + `caustics_tests.rs` (10 exact tests). Convention the raster
+- **As built U5a** (2026-11-28): `ol_water/src/caustics.rs` + `caustics_tests.rs` (10 exact tests). Convention the raster
   must keep: grid point `(i, j)` at `x0 = (i, j)·h`, target texel `(i, j)` covers `[i, i+1)·h`, vertex at uv `u / L`;
   triangles `(i,j)(i+1,j)(i+1,j+1)` and `(i,j)(i+1,j+1)(i,j+1)`. Also `PlaneMix` (the receiver's plane blend), `refract`,
   `normal_from_slopes`, `flat_refracted`, `view_fade`. The fold test shifts the sine half a cell (cell midpoint on the
   crest) so the finite difference folds at 1.0065 × the focus; `caustics::TUNABLES` holds the six U5a rows.
-- **As built U5b1** (2026-11-28): `sf_water_bevy/src/caustics.rs` + `shaders/water_caustics.wesl` (raster, and the resolve
+- **As built U5b1** (2026-11-28): `ol_water_bevy/src/caustics.rs` + `shaders/water_caustics.wesl` (raster, and the resolve
   under the `RESOLVE` def: its own two-entry layout, as the margin target is the raster's attachment). Per plane: clear the
   margin target, draw `6N²` vertices with the plane as `instance_index`, resolve into array layer `k` (a fullscreen
   draw: `R16Float` is not a storage format). Tier: `WaterQuality::caustics(planes)` (spec's `caustics()` takes the tunable:
@@ -145,7 +145,7 @@ Reviewed against the code (U5-V, 2026-11-28): lookup signs, frame guard, sun sha
   tunable `water.caustics.strength`. Fixed a U5b1 bug: the raster took `fft.count - 1`, cascade 2 (16 m) on High, where the
   FFT skips a swell cascade each frame; now the last layer. Tests: `caustics_slots_carry_the_frame`,
   `look_carries_the_optics_caustics`, `caustics_image_follows_its_dims`, `caustics_apply_from_above_matches_its_rust_side`.
-- **As built U5d** (2026-11-29): `sf_water_bevy/src/caustics_below.rs` + `shaders/water_light.wesl` (`csm_at`, `cookie_at`: shared with
+- **As built U5d** (2026-11-29): `ol_water_bevy/src/caustics_below.rs` + `shaders/water_light.wesl` (`csm_at`, `cookie_at`: shared with
   U6). Changes vs above: the post's group 1 binds the passes' `WaterParams` (slots, phases, sizes) instead of a separate `Caustics`
   uniform; its own small `UnderwaterCaustics` uniform carries the camera body's look × chop, rest level (ocean `WaterFrame::level`, a
   surface's `level`), swell and the key light's cookie (`local_from_world` = inverse affine). A bed pixel = the opaque snapshot drew and
@@ -162,7 +162,7 @@ Reviewed against the code (U5-V, 2026-11-28): lookup signs, frame guard, sun sha
   (`water.caustics.land_once`, live, default on): a landing pass (`water_caustics.wesl` `landing` under `LANDING`, a
   fullscreen draw into an `N²` `Rgba32Float` target, `caustics.rs` `Targets::landing`) refracts each grid point once per
   frame and stores the plane-free parts of `landing`, `(D.xz + s·η, s − f)` with `s = t.xz/max(−t.y, MIN_DESCENT)` and `f` the
-  flat sea's (twin `sf_water::caustics::landing_parts`, test `landing_parts_rebuild_the_landing_on_every_plane`: equal to
+  flat sea's (twin `ol_water::caustics::landing_parts`, test `landing_parts_rebuild_the_landing_on_every_plane`: equal to
   `landing` within 1e-5 m on 8 planes, flat water exactly 0); the raster under `LAND_ONCE` (binding 4) reads its corners
   there and lands them at `x0 + offset + z·per_metre`. Same maths in another order: look-neutral; off = the per-corner raster.
   **Plane rotation** (`water.caustics.every_plane`, live FeatureSwitch "Caustics: every plane every frame", default on =
@@ -234,7 +234,7 @@ another thing: a coarser raster to save time (removed, ledger `perf.md`).
 **Default (owner 2026-12-15): `mip`**, the one-plane mode, measured -0.49 ms GPU; `planes` stays a choice (the kit's A/B, `--set water.caustics.depth_mode=planes`). No graphics preset sets it.
 
 The raster's cost is its fill: each landed triangle blends `|A|/h²` fragments, and the deep planes spread the 4 m
-cascade's light wide. Counted on the twin (`sf_water` `measure_raster_fill_per_plane`, default sea, High 256², sun 49 deg):
+cascade's light wide. Counted on the twin (`ol_water` `measure_raster_fill_per_plane`, default sea, High 256², sun 49 deg):
 0.10 / 0.45 / 3.36 / 27.4 M fragments on the 0.5 / 1.44 / 4.16 / 12 m planes (31.3 M; Medium's 2 planes 0.04 M).
 
 `water.caustics.depth_mode = mip` is the form of Unity HDRP's Water System (the one production system found that derives
@@ -250,7 +250,7 @@ Bevy's compute generator (`bevy_core_pipeline::mip_generation`, single-pass down
 lost the GPU device in live runs (BG-289); `water.caustics.mip.downsample` off skips the chain (the lower mips keep a flat 1)
 to tell a chain fault from a receiver fault. Cost: 128² + 64² fragments of 4 loads, two passes (< 0.01 ms expected). Each receiver (from above, from below, the shafts: all through
 `caustics_at`) at depth `d` takes `w = saturate(d / mip.blend_m)`, reads the plane at mip `(1 − w)·max_lod`
-(trilinear) and applies `1 + w (c − 1)` (twin `sf_water::caustics::MipBlend`): shallow receivers get a blurred, faint
+(trilinear) and applies `1 + w (c − 1)` (twin `ol_water::caustics::MipBlend`): shallow receivers get a blurred, faint
 pattern, deep ones the sharp plane. The slots carry the mode as `caustics5.zw` = (blend, max LOD), 0 with planes. The
 depth fades, the sun offset and the swell term are unchanged. Twin fill at the default 5 m: 4.82 M fragments, 131 k
 triangles (one plane). Differs from the planes: one focus depth for every bed (HDRP's choice); the look is the owner's (WA-26).
@@ -268,7 +268,7 @@ Same basis as the parent's [Performance](water-underwater.md#performance) (RTX 4
 
 ## Verification (owner visual checks)
 
-Entries: `bevyrrowind/docs/visual-checks/terrain-water.md` (parent: [Verification](water-underwater.md#verification-owner-visual-checks)).
+Entries: `scrib/docs/visual-checks/terrain-water.md` (parent: [Verification](water-underwater.md#verification-owner-visual-checks)).
 
 - **WA-19** caustics (after U5c, U5d): a shallow sandy bed 1-4 m deep in clear sea at noon, seen from the dock and from
   1 m under; clear and `--weather thunderstorm` (choppy: stronger, finer), a dusk hour (fading); live toggle Ctrl+F3

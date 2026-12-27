@@ -1,4 +1,4 @@
-//! The trade (barter) screen (services.md "Screens"), over `sf_rpg_ui`'s [`TradeView`], full screen and quiet (ui-style.md):
+//! The trade (barter) screen (services.md "Screens"), over `ol_rpg_ui`'s [`TradeView`], full screen and quiet (ui-style.md):
 //! the provider's stock at the left, the player's items at the right, each with its purse in the heading. Between them, at the top,
 //! the focused item in a fixed share of the height, so that nothing under it moves; below, the deal: what is bought and
 //! what is sold with their totals (this list scrolls), and never scrolled away the balance with the haggle stepper, the
@@ -37,17 +37,17 @@ use bevy_picking::pointer::{PointerId, PointerLocation};
 use bevy_ui::prelude::*;
 use bevy_ui::ScrollPosition;
 use bevy_ui_widgets::Activate;
-use sf_rpg::service::{ServiceRequest, Side, TradeRefusal};
-use sf_rpg::{Holder, RecordId, StackId};
-use sf_rpg_ui::{
+use ol_rpg::service::{ServiceRequest, Side, TradeRefusal};
+use ol_rpg::{Holder, RecordId, StackId};
+use ol_rpg_ui::{
     BarLine, DealBar, DealProblem, DropTarget, Held, RowBlock, TradeFocus, TradeNav, TradePane,
     TradeToast, TradeView,
 };
-use sf_ui_bevy::{
+use ol_ui_bevy::{
     RichImages, ScreenStackRes, UiAction, UiActionEvent, UiHandlesBack, UiNavEvent, UiOwnsFocus,
     UiLocalizer, UiScreenRoot,
 };
-use sf_ui_inventory::{Comparison, InventoryData, ItemInfo, PictureSubject};
+use ol_ui_inventory::{Comparison, InventoryData, ItemInfo, PictureSubject};
 
 use crate::carry;
 use crate::inventory::{ItemPicture, PictureRank, SplitDialog, move_ghost, spawn_ghost};

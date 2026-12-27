@@ -17,19 +17,19 @@
 
 use mw_interaction_bevy::PackVocabulary;
 use mw_interaction_bevy::data::rebuild;
-use sf_interaction_bevy::sf_interaction::TagId;
-use sf_interaction_bevy::sf_interaction::data::{ObjectFacts, register_kinds};
-use sf_interaction_bevy::sf_interaction::Frame;
-use sf_interaction_bevy::sf_interaction::life::{Activity, Do, Find, RoleKind};
-use sf_interaction_bevy::{CARRY_USE, InteractionData, InteractionDataChanged, ObjectUseData, PICK_UP_USE, PUT_DOWN_USE};
-use sf_level::Level;
-use sf_nav::{Goal, NavBackend, PathQuery, PathStatus, QueryFilter};
-use sf_nav_recast::{RecastBackend, RecastConfig};
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_scenekit_bevy::{ActiveKit, ScenekitPlugin, press};
-use sf_tunables_bevy::TunablesPlugin;
-use sf_world::{Location, WorldspaceId};
-use sf_coords::WorldPos;
+use ol_interaction_bevy::ol_interaction::TagId;
+use ol_interaction_bevy::ol_interaction::data::{ObjectFacts, register_kinds};
+use ol_interaction_bevy::ol_interaction::Frame;
+use ol_interaction_bevy::ol_interaction::life::{Activity, Do, Find, RoleKind};
+use ol_interaction_bevy::{CARRY_USE, InteractionData, InteractionDataChanged, ObjectUseData, PICK_UP_USE, PUT_DOWN_USE};
+use ol_level::Level;
+use ol_nav::{Goal, NavBackend, PathQuery, PathStatus, QueryFilter};
+use ol_nav_recast::{RecastBackend, RecastConfig};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_scenekit_bevy::{ActiveKit, ScenekitPlugin, press};
+use ol_tunables_bevy::TunablesPlugin;
+use ol_world::{Location, WorldspaceId};
+use ol_coords::WorldPos;
 
 use super::*;
 
@@ -52,7 +52,7 @@ fn spawn(level: &Level, name: &str) -> Vec3 {
     level.spawns.iter().find(|s| s.name == name).unwrap_or_else(|| panic!("spawn {name}")).at
 }
 
-fn placed<'a>(level: &'a Level, name: &str) -> &'a sf_level::Placed {
+fn placed<'a>(level: &'a Level, name: &str) -> &'a ol_level::Placed {
     level.placed.iter().find(|p| p.name.as_deref() == Some(name)).unwrap_or_else(|| panic!("{name} placed"))
 }
 
@@ -68,7 +68,7 @@ fn the_object_use_lab_kit_answers_each_press() {
     add(&mut app, None);
     app.update();
     let kit = app.world().resource::<ActiveKit>().kit.clone();
-    let actions = app.world().resource::<sf_scenekit_bevy::KitActions>();
+    let actions = app.world().resource::<ol_scenekit_bevy::KitActions>();
     kit.check_bindings(|_| false, |a| actions.has(a)).expect("every row is an action");
     for id in ACTIONS {
         assert!(actions.has(id), "{id}");
@@ -84,14 +84,14 @@ fn the_object_use_lab_kit_answers_each_press() {
 /// The lab gives the NPC the activity once the cup was seen, not twice, and again once it is over.
 #[test]
 fn the_lab_starts_a_round_once_and_again_when_it_is_over() {
-    use sf_ai::DirectiveStack;
+    use ol_ai::DirectiveStack;
     let key = ActorKey(5);
     let mut world = World::new();
     world.init_resource::<AiDirectives>();
     world.resource_mut::<AiDirectives>().insert(DirectiveStack::new(key, GameTime::default()));
     world.insert_resource(ObjectUseLab::default());
     let npc = world.spawn_empty().id();
-    world.spawn(ItemBase { base: sf_world::RecordRef::new("MISC", CUP), model: None });
+    world.spawn(ItemBase { base: ol_world::RecordRef::new("MISC", CUP), model: None });
     let rounds = |world: &World| {
         let stack = world.resource::<AiDirectives>().get(key).unwrap();
         stack.iter().filter(|d| d.spec.kind == DirectiveKind::Custom(RecordId::new(ACTIVITY))).count()
@@ -162,8 +162,8 @@ fn object_uses(db: &mut RecordDb) -> App {
 }
 
 /// The real install's records, a private load for a test that patches them (`object_uses`), and the last bake (skips without
-/// either; run `bevyrrowind bake`). The files, the bake and the shared records are loaded once per test process (`mw_testkit`).
-fn real() -> Option<(RecordDb, sf_bake::Store, sf_bake::Manifest)> {
+/// either; run `scrib bake`). The files, the bake and the shared records are loaded once per test process (`mw_testkit`).
+fn real() -> Option<(RecordDb, ol_bake::Store, ol_bake::Manifest)> {
     let baked = mw_testkit::bake()?;
     Some((mw_testkit::fresh_records()?, baked.store.clone(), baked.manifest.clone()))
 }
@@ -197,7 +197,7 @@ fn the_lab_cup_and_chair_resolve_their_uses_clips_and_marks_on_the_real_content(
     // BG-218: no breakable class, so a drop (the put-down lets go above the floor, BG-215) never breaks it.
     assert_eq!(mw_interaction::BreakClasses::from_files(&[&mw_base::GAME.text("records/breakables.ron")]).0.class_of(mw_interaction::breakable::Source::Misc, &cup.id, ""), None, "the lab's cup can't break");
     let table = level.objects.iter().find(|o| o.name.as_deref() == Some("table")).expect("the table");
-    let sf_level::Shape::Box { size } = table.shape else { panic!("the table is a box") };
+    let ol_level::Shape::Box { size } = table.shape else { panic!("the table is a box") };
     assert!((table.at.y + size.y - 0.8).abs() < 1e-4, "table top at 0.80 m");
     // Its height on the top: `the_lab_cup_stands_on_the_table_top` (the body's bottom, BG-217).
     assert!((cup.at.x - table.at.x).abs() < size.x / 2.0 && (cup.at.z - table.at.z).abs() < size.z / 2.0, "the cup over the table");
@@ -241,12 +241,12 @@ fn the_lab_cup_and_chair_resolve_their_uses_clips_and_marks_on_the_real_content(
     // BG-220: the player's Sit on it binds a whole chain (enter, loop, exit) of the player's baked seat clips, as
     // `mw_player_bevy::add` resolves them (the binder's sets over `exterior::player_clips`, fallback family `seat.chair`).
     let clips = crate::exterior::player_clips(&store, &manifest, Some(&crate::sit_repro_tests::base_db()), &std::sync::Arc::default());
-    let sets = sf_interaction_bevy::SeatClipSets::from_names(clips.slots.iter().map(|c| c.slot.as_str()), "seat.chair");
+    let sets = ol_interaction_bevy::SeatClipSets::from_names(clips.slots.iter().map(|c| c.slot.as_str()), "seat.chair");
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "a seat height in whole cm")]
     let band = (slot.band * 100.0).round() as u16;
-    let name = |key: Option<sf_action::SlotKey>| key.and_then(|k| clips.slots.iter().find(|c| sf_action::SlotKey::of(&c.slot) == k)).map(|c| c.slot.clone());
+    let name = |key: Option<ol_action::SlotKey>| key.and_then(|k| clips.slots.iter().find(|c| ol_action::SlotKey::of(&c.slot) == k)).map(|c| c.slot.clone());
     let bound = sets.resolve_chain(&slot.clips.0, band).unwrap_or_else(|| panic!("no whole seat chain for family {:?} at {band} cm", slot.clips.0));
-    let side = sf_interaction_bevy::sf_interaction::Side::Front;
+    let side = ol_interaction_bevy::ol_interaction::Side::Front;
     let clip_names = [name(bound.enter(side)), name(bound.seated()), name(bound.exit(side))];
     let nearest = sets.resolve(&slot.clips.0, band).map(|s| [name(s.enter(side)), name(s.seated()), name(s.exit(side))]);
     println!("chair seat clips: family {:?}, band {band} cm -> {clip_names:?} (the nearest band alone, bound before BG-220: {nearest:?})", slot.clips.0);
@@ -270,7 +270,7 @@ fn npc_spawn(level: &Level) -> Vec3 {
 fn assert_walks(level: &Level, walks: &[(&str, Vec3, Vec3)]) {
     let ws = crate::level::worldspace(&level.name);
     let dir = tempfile::tempdir().unwrap();
-    let nav = crate::level::nav::build(level, &[], &ws, sf_bake::Store::open(dir.path()).unwrap()).unwrap();
+    let nav = crate::level::nav::build(level, &[], &ws, ol_bake::Store::open(dir.path()).unwrap()).unwrap();
     let mut backend = RecastBackend::new(RecastConfig::new(mw_bake::nav::base_classes())).unwrap();
     assert_eq!(crate::level::nav::insert(&mut backend, &nav), 0);
     let at = |v: Vec3| Location::new(ws.clone(), WorldPos::from_f64(v.as_dvec3()));
@@ -312,7 +312,7 @@ fn the_lab_chair_stands_on_the_floor() {
 /// The cup's body as the game builds it (its baked body shape at the level's placement) beside the table's box, in
 /// a world of their own: (world, cup body, cup pose, table top height). `None` without an install or a bake.
 fn cup_on_table() -> Option<(Physics, WorldspaceId, BodyId, WorldTransform, f32)> {
-    use sf_physics::{BodyDesc, BodyShape, Layer, ShapeRef};
+    use ol_physics::{BodyDesc, BodyShape, Layer, ShapeRef};
     let level = level();
     let (store, manifest) = {
         let baked = mw_testkit::bake()?;
@@ -323,10 +323,10 @@ fn cup_on_table() -> Option<(Physics, WorldspaceId, BodyId, WorldTransform, f32)
     let placed = crate::level::actors::resolve_placed(&level, db);
     let cup = placed.iter().zip(&level.placed).find(|(_, d)| d.name.as_deref() == Some("cup")).map(|(p, _)| p).expect("the cup resolves");
     let model = cup.model.as_ref().expect("a mesh");
-    let digest = manifest.get(sf_physics::steps::BODY_COOK, model.as_str()).expect("the cup's body shape is baked (re-bake?)");
+    let digest = manifest.get(ol_physics::steps::BODY_COOK, model.as_str()).expect("the cup's body shape is baked (re-bake?)");
     let shape = std::sync::Arc::new(BodyShape::from_bytes(&store.get(&digest).expect("reads")).expect("a body shape"));
     let table = level.objects.iter().find(|o| o.name.as_deref() == Some("table")).expect("the table");
-    let sf_level::Shape::Box { size } = table.shape else { panic!("the table is a box") };
+    let ol_level::Shape::Box { size } = table.shape else { panic!("the table is a box") };
     let mut physics = Physics::default();
     let centre = WorldPos::from_f64((table.at + Vec3::Y * 0.5 * size.y).as_dvec3());
     physics.insert(&ws, &BodyDesc::fixed(WorldTransform { pos: centre, ..WorldTransform::IDENTITY }, ShapeRef::Box(size * 0.5), Layer::STATIC));
@@ -340,8 +340,8 @@ fn cup_on_table() -> Option<(Physics, WorldspaceId, BodyId, WorldTransform, f32)
 /// seen yet (the level still loading) and one placed and still streaming in are left alone.
 #[test]
 fn a_cup_gone_from_the_world_is_placed_again_once() {
-    use sf_physics_bevy::ItemBase;
-    use sf_world::{Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef};
+    use ol_physics_bevy::ItemBase;
+    use ol_world::{Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef};
     let ws = crate::level::worldspace(LEVEL);
     let at = WorldTransform { pos: WorldPos::from_f64(glam::DVec3::new(-0.07, 0.87, 0.33)), ..WorldTransform::IDENTITY };
     let cup = Placement { id: PlacementId(7), base: RecordRef::new("MISC", CUP), model: None, transform: at, class: PlacementClass::Dynamic, flags: PlacementFlags::empty() };
@@ -388,12 +388,12 @@ fn the_lab_cup_stands_on_the_table_top() {
     assert!((bottom - top).abs() < 0.01, "the cup stands on the table top: its bottom at {bottom} m, the top at {top} m (origin {} m above its bottom)", -lo.y);
 }
 
-/// The player can aim at the cup (owner 2026-12-03, IN-OU: no prompt on it): the focus ray (`sf_interaction_bevy`
+/// The player can aim at the cup (owner 2026-12-03, IN-OU: no prompt on it): the focus ray (`ol_interaction_bevy`
 /// `aim::by_eye`: the first hit on the statics', props' and debris' layers; a body with no placement, the table,
 /// blocks) from a standing eye on each side the NPC and the chair leave open hits the cup's body first.
 #[test]
 fn the_focus_ray_reaches_the_lab_cup_from_every_open_side() {
-    use sf_controller::ProbeQuery;
+    use ol_controller::ProbeQuery;
     let Some((physics, ws, body, pose, _)) = cup_on_table() else { return };
     let w = physics.world(&ws).expect("the lab's world");
     let (lo, hi) = w.local_bounds(body).expect("the cup's bounds");
@@ -403,7 +403,7 @@ fn the_focus_ray_reaches_the_lab_cup_from_every_open_side() {
         for eye_y in [1.2, 1.7] {
             let eye = WorldPos::from_f64((at + offset).with_y(eye_y).as_dvec3());
             let to = eye.delta_f32(aim);
-            let hit = w.probe(sf_interaction_bevy::aim::AIM_LAYERS).cast(&ProbeQuery::ray(eye, to.normalize(), to.length() + 1.0));
+            let hit = w.probe(ol_interaction_bevy::aim::AIM_LAYERS).cast(&ProbeQuery::ray(eye, to.normalize(), to.length() + 1.0));
             println!("{side}, eye {eye_y} m: first hit {:?}", hit.as_ref().map(|(b, h)| (*b == body, h.distance)));
             assert_eq!(hit.map(|(b, _)| b), Some(body), "from the {side} (eye {eye_y} m) the focus ray hits the cup first");
         }
@@ -416,11 +416,11 @@ fn the_focus_ray_reaches_the_lab_cup_from_every_open_side() {
 /// real install and the last bake: the cup's own body, the table, the chair as a box, the walkers' capsule. One test per round
 /// (`from_spawn`: the first; else a later one, from behind the chair).
 fn the_lab_npc_finds_where_to_stand_for_the_cup(from_spawn: bool) {
-    use sf_people_bevy::held_host::RestArms;
-    use sf_people_bevy::npc_hold::walk_stand;
-    use sf_controller_bevy::Mover;
-    use sf_interaction_bevy::sf_interaction::InteractParams;
-    use sf_physics::{BodyDesc, Layer, ShapeRef};
+    use ol_people_bevy::held_host::RestArms;
+    use ol_people_bevy::npc_hold::walk_stand;
+    use ol_controller_bevy::Mover;
+    use ol_interaction_bevy::ol_interaction::InteractParams;
+    use ol_physics::{BodyDesc, Layer, ShapeRef};
     let level = level();
     let Some((mut physics, ws, body, pose, _)) = cup_on_table() else { return };
     let Some((mut db, store, manifest)) = real() else { return };
@@ -434,11 +434,11 @@ fn the_lab_npc_finds_where_to_stand_for_the_cup(from_spawn: bool) {
     let class = app.world().resource::<InteractionData>().prop_class(&facts).expect("the cup's class").clone();
     let library = mw_bake::anim::AnimLibrary::new(store, manifest);
     let a = library.load(SKELETON, mw_graphs::Template::Humanoid.path()).expect("the humanoid graph is baked");
-    let animator = sf_anim_bevy::Animator::new(std::sync::Arc::new(sf_anim_bevy::AnimAsset::new(a.skeleton, a.graph, a.clips).expect("an asset")));
+    let animator = ol_anim_bevy::Animator::new(std::sync::Arc::new(ol_anim_bevy::AnimAsset::new(a.skeleton, a.graph, a.clips).expect("an asset")));
     let w = physics.world(&ws).expect("the lab's world");
     let (mut rest, p) = (RestArms::default(), InteractParams::default());
     let mut stand = |from: Vec3, name: &str| {
-        let mover = Mover::new(WorldPos::from_f64(from.as_dvec3()), 0.0, sf_controller::MoverParams::default(), WorldPos::ORIGIN);
+        let mover = Mover::new(WorldPos::from_f64(from.as_dvec3()), 0.0, ol_controller::MoverParams::default(), WorldPos::ORIGIN);
         let used = table.use_of(&class, name).expect("the cup's use");
         let at = walk_stand(w, body, &pose, table, used, (&mover, &animator, true), &mut rest, &p, false);
         println!("{name} from {from}: stands at {at:?}");

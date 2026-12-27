@@ -11,8 +11,8 @@
 //! the cues for audio and gameplay (`underwater` entered / left, `surface_break` on each crossing).
 
 use glam::{DVec2, Quat, Vec3};
-use sf_coords::WorldPos;
-use sf_records::RecordId;
+use ol_coords::WorldPos;
+use ol_records::RecordId;
 
 use crate::{OpticsMap, WaterKind, WaterSample};
 

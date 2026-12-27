@@ -4,7 +4,7 @@
 // emitter's `MeshTag` is the slot's first index. The mesh is static: four
 // vertices per particle, `uv` the corner, `color.x` the particle's index in
 // the slot. Fragment: Bevy's StandardMaterial inputs, lit as a volume (below),
-// fogged through the view medium (`view_fog`: the water's fog when the view is under water, else the froxel volume like `sf_atmos_bevy::FroxelFogMaterial`)
+// fogged through the view medium (`view_fog`: the water's fog when the view is under water, else the froxel volume like `ol_atmos_bevy::FroxelFogMaterial`)
 // (render-order.md rule 1).
 //
 // Lighting (RO-B): smoke and steam are thin volumes, not surfaces, so they
@@ -22,7 +22,7 @@
 // headroom it leaves. Point and spot lights skip their shadow maps (a lamp's
 // own model would shade its smoke); the sun's cascades are sampled.
 
-import sf_render_order_bevy::translucent_fog::{view_fog, view_fog_apply, FOG_BLEND, FOG_PREMULTIPLIED, FOG_ADD, FOG_MULTIPLY};
+import ol_render_order_bevy::translucent_fog::{view_fog, view_fog_apply, FOG_BLEND, FOG_PREMULTIPLIED, FOG_ADD, FOG_MULTIPLY};
 import bevy_pbr::render::mesh_view_bindings::view;
 import bevy_pbr::render::mesh_view_bindings as view_bindings;
 import bevy_pbr::render::pbr_types::{

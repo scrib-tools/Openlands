@@ -1,24 +1,24 @@
-//! Morrowind skeletons as `sf_anim` skeletons, their humanoid rig maps,
+//! Morrowind skeletons as `ol_anim` skeletons, their humanoid rig maps,
 //! blend masks and creature rig profiles.
 //!
 //! - [`skeleton`] turns a converted NIF (`base_anim.nif`, a creature model)
-//!   into an `sf_anim::Skeleton`: its transform nodes, engine space.
+//!   into an `ol_anim::Skeleton`: its transform nodes, engine space.
 //! - [`humanoid`] maps a 3ds Max Biped (`Bip01 …`) skeleton onto the
-//!   framework's humanoid through `sf_character::auto_map` and
+//!   framework's humanoid through `ol_character::auto_map` and
 //!   `auto_align`, with root motion on `Bip01` (the joint that travels in
 //!   the KFs) and the small hint table [`humanoid_hints`].
 //! - [`masks`] gives the four Morrowind blend groups (lower body, torso,
 //!   left arm, right arm) as joint masks.
-//! - [`creature_hints`] and [`creature_profile`] give `sf_anim::rig`
+//! - [`creature_hints`] and [`creature_profile`] give `ol_anim::rig`
 //!   detection what it can't infer from a creature skeleton alone;
 //!   [`CreatureMover`] picks the mover from CREA flags.
 
 use mw_nif::{Model, NodeKind};
-use sf_anim::{
+use ol_anim::{
     JointMask, LegKind, LimbHint, LimbKind, LimbSolver, RigError, RigHints, RigProfile, Skeleton, SkeletonError, SkeletonRules, SourceJoint, Trs,
     detect_profile,
 };
-use sf_character::{AlignReport, AutoMapReport, HumanoidBone, RigMap, auto_map};
+use ol_character::{AlignReport, AutoMapReport, HumanoidBone, RigMap, auto_map};
 
 /// The joint that carries root motion in Biped-rigged actor KFs (every NPC,
 /// most creatures).
@@ -151,7 +151,7 @@ fn source_joints(model: &Model) -> (Vec<SourceJoint>, Vec<usize>) {
 // ---------------------------------------------------------------------------
 // Humanoid rig maps.
 
-/// The humanoid hint table: everything `sf_character::auto_map` needs
+/// The humanoid hint table: everything `ol_character::auto_map` needs
 /// beyond the skeleton itself, for `base_anim.nif`, `base_anim_female.nif`,
 /// `base_animkna.nif` and `base_anim.1st.nif` (2026-10-12: all four map
 /// with no warnings once these apply).
@@ -294,7 +294,7 @@ fn limb(name: &str, joints: &[&str], kind: LimbKind, solver: LimbSolver, support
     }
 }
 
-/// Rig hints for a creature model (by [`model_key`]) where `sf_anim::rig`
+/// Rig hints for a creature model (by [`model_key`]) where `ol_anim::rig`
 /// detection alone gets a limb wrong (checked on the vanilla data
 /// 2026-10-12; actors-adapter.md "Rig maps as built"). Other models get
 /// none.
@@ -307,7 +307,7 @@ fn limb(name: &str, joints: &[&str], kind: LimbKind, solver: LimbSolver, support
 ///   cap (the right one's third joint is named `R Wing_4` in the data). The
 ///   lower tail rudder is a fin, not an arm.
 ///
-/// The centurion spider needed its six legs listed until `sf_anim` learned
+/// The centurion spider needed its six legs listed until `ol_anim` learned
 /// to stop the leg walk at a joint carrying legs on both sides (rigfix,
 /// 2026-10-12); it now detects alone.
 pub fn creature_hints(model_path: &str) -> RigHints {
@@ -331,7 +331,7 @@ pub fn creature_hints(model_path: &str) -> RigHints {
     RigHints { limbs, ..RigHints::default() }
 }
 
-/// A creature's rig profile: `sf_anim::detect_profile` with
+/// A creature's rig profile: `ol_anim::detect_profile` with
 /// [`creature_hints`].
 pub fn creature_profile(skeleton: &Skeleton, model_path: &str) -> Result<RigProfile, RigError> {
     detect_profile(skeleton, &creature_hints(model_path))
@@ -353,7 +353,7 @@ pub mod crea_flags {
 }
 
 /// How a creature starts moving. The controller glue maps it onto
-/// `sf_controller::MoverMode` (this crate stays free of the controller and
+/// `ol_controller::MoverMode` (this crate stays free of the controller and
 /// its physics dependency).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum CreatureMover {

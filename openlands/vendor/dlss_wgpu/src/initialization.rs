@@ -48,7 +48,7 @@ pub fn create_instance(
 /// Call this inside of [`wgpu::hal::vulkan::Instance::init_with_callback`] to register wgpu instance extensions
 /// necessary for DLSS.
 ///
-/// superfargoth patch: without the plugin, marks everything unsupported and adds nothing.
+/// openlands patch: without the plugin, marks everything unsupported and adds nothing.
 pub fn register_instance_extensions(
     project_id: Uuid,
     args: &mut CreateInstanceCallbackArgs,
@@ -111,7 +111,7 @@ pub fn request_device(
 /// Call this inside of [`wgpu::hal::vulkan::Adapter::open_with_callback`] to register wgpu device extensions
 /// necessary for DLSS.
 ///
-/// superfargoth patch: without the plugin, marks everything unsupported and adds nothing.
+/// openlands patch: without the plugin, marks everything unsupported and adds nothing.
 pub fn register_device_extensions(
     project_id: Uuid,
     args: &mut CreateDeviceCallbackArgs,
@@ -237,7 +237,7 @@ pub struct FeatureSupport {
 }
 
 impl FeatureSupport {
-    /// superfargoth patch: nothing supported (no plugin).
+    /// openlands patch: nothing supported (no plugin).
     fn none() -> Self {
         Self {
             super_resolution_supported: false,

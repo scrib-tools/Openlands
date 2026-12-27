@@ -1,11 +1,11 @@
 [package]
-name = "sf_texture_bevy"
-description = "Bevy plugin for sf_texture: the KTX2 loader with a load-time level-0 size cap per quality preset and its counters (textures.md §6, slice S1), the rebind of materials on a replaced image (slice S2), and the mip streamer ported from ByroRedux (slice S4)"
+name = "ol_texture_bevy"
+description = "Bevy plugin for ol_texture: the KTX2 loader with a load-time level-0 size cap per quality preset and its counters (textures.md §6, slice S1), the rebind of materials on a replaced image (slice S2), and the mip streamer ported from ByroRedux (slice S4)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
-# Minimal Bevy (ARCHITECTURE §8b rule 6). The level selection is Bevy-free (`sf_texture::level_cap`).
+# Minimal Bevy (ARCHITECTURE §8b rule 6). The level selection is Bevy-free (`ol_texture::level_cap`).
 [lib]
 doctest = false
 
@@ -31,10 +31,10 @@ bevy_time = { workspace = true, features = ["std"] }
 bevy_transform = { workspace = true, features = ["std", "bevy-support"] }
 futures-lite.workspace = true
 # The per-frame byte budget a loaded texture waits for.
-sf_arrivals_bevy.workspace = true
-sf_texture.workspace = true
+ol_arrivals_bevy.workspace = true
+ol_texture.workspace = true
 # `GameView`: the camera that shows the game, next to off-screen ones.
-sf_view_bevy.workspace = true
+ol_view_bevy.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]

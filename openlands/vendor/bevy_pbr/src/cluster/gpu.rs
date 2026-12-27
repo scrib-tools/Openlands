@@ -1603,7 +1603,7 @@ pub fn extract_clusters_for_gpu_clustering(
 /// views.
 pub(crate) fn prepare_clusters_for_gpu_clustering(
     mut commands: Commands,
-    // superfargoth patch (own: GPU clustering buffers kept across frames): the view's bindings and
+    // openlands patch (own: GPU clustering buffers kept across frames): the view's bindings and
     // buffers of the last frame, reused while the cluster count and index capacity hold
     // (`ViewClusterBindings::gpu_clustering_size`, cluster/mod.rs).
     mut views_query: Query<(
@@ -1664,7 +1664,7 @@ pub(crate) fn prepare_clusters_for_gpu_clustering(
             continue;
         };
 
-        // superfargoth patch (own: GPU clustering buffers kept across frames): reuse last frame's
+        // openlands patch (own: GPU clustering buffers kept across frames): reuse last frame's
         // bindings and buffers when they were made for this cluster count and index capacity;
         // otherwise make new ones (the stock path), inserted below.
         let index_capacity = view_clustering_buffer_size_data.max_index_list_capacity;

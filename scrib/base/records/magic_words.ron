@@ -1,4 +1,4 @@
-// Magic made of words (superfargoth magic.md "Record formats"): effects, the words that use them, and spells as sentences of
+// Magic made of words (openlands magic.md "Record formats"): effects, the words that use them, and spells as sentences of
 // words. Off in the game until the owner passed them (`magic.words.enabled`); level `spell-words`. One more word or spell is a line
 // here or in a mod. Names: `l10n/`. A bolt names how it flies, with its speed: these effects have no
 // record of the old kind to take one from.

@@ -1,4 +1,4 @@
-//! The next-spell button and the whistle (superfargoth `mounts.md`). A key of its own whistles for the mount ridden last. A pad has
+//! The next-spell button and the whistle (openlands `mounts.md`). A key of its own whistles for the mount ridden last. A pad has
 //! no button left, so while mounts are on (`mounts.enabled`) the next-spell button does both: a tap is the next spell, when it is
 //! let go; held for `mounts.whistle_hold_s` it whistles. While they are off it is the next spell at the press.
 
@@ -7,7 +7,7 @@ use bevy_ecs::prelude::*;
 use bevy_enhanced_input::prelude::*;
 use bevy_time::Time;
 use mw_game_core::player::PlayerBody;
-use sf_mount_bevy::{MountSettings, Whistle};
+use ol_mount_bevy::{MountSettings, Whistle};
 
 use crate::combat::{NextSpell, NextSpellAction};
 

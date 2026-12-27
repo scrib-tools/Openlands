@@ -2,17 +2,17 @@
 
 #![allow(clippy::float_cmp)] // the ends of a range, and what must not have moved
 
-use sf_action::{ActionState, BASE_RULES, CharacterId, CharacterParams, Origin, RuleKey, RuleSetBuilder, SlotInfo, SlotTable, ViewDir};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionRules, ActionSystems, SfActionPlugin};
-use sf_controller::{Locomotion, MoverParams};
-use sf_interaction_bevy::sf_interaction::data::{Vocabulary, register_kinds};
-use sf_interaction_bevy::sf_interaction::{TagId, UserKey};
-use sf_interaction_bevy::{ActivateCommand, HeldUses, InteractionDefs, InteractionFrames, InteractionPlugin, InteractionUser, rebuild_interaction_data};
-use sf_physics_bevy::PhysicsSystems;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_script_bevy::{PLAYER, ScriptsPlugin};
-use sf_ship::{Control, Part, Station, StickPush, Trim, Work};
-use sf_tunables_bevy::TunablesPlugin;
+use ol_action::{ActionState, BASE_RULES, CharacterId, CharacterParams, Origin, RuleKey, RuleSetBuilder, SlotInfo, SlotTable, ViewDir};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionRules, ActionSystems, OlActionPlugin};
+use ol_controller::{Locomotion, MoverParams};
+use ol_interaction_bevy::ol_interaction::data::{Vocabulary, register_kinds};
+use ol_interaction_bevy::ol_interaction::{TagId, UserKey};
+use ol_interaction_bevy::{ActivateCommand, HeldUses, InteractionDefs, InteractionFrames, InteractionPlugin, InteractionUser, rebuild_interaction_data};
+use ol_physics_bevy::PhysicsSystems;
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_script_bevy::{PLAYER, ScriptsPlugin};
+use ol_ship::{Control, Part, Station, StickPush, Trim, Work};
+use ol_tunables_bevy::TunablesPlugin;
 use glam::{Quat, Vec2, Vec3};
 
 use super::tests::{afloat, barge, pose, run, ws};
@@ -61,7 +61,7 @@ fn crewed() -> (App, Entity, Entity) {
         .with("air.jump", SlotInfo::once(0.3))
         .with("air.land.normal", SlotInfo::once(0.25))
         .with("air.land.hard", SlotInfo::once(0.5));
-    app.add_plugins((TunablesPlugin, ScriptsPlugin, InteractionPlugin, SfActionPlugin::<Physics>::default(), CrewPlugin))
+    app.add_plugins((TunablesPlugin, ScriptsPlugin, InteractionPlugin, OlActionPlugin::<Physics>::default(), CrewPlugin))
         .insert_resource(ActionRules { rules: rules.build().expect("base rules"), slots: Box::new(slots) })
         .init_resource::<Stick>()
         .configure_sets(FixedUpdate, PhysicsSystems::Step.before(ActionSystems::Sample))
@@ -73,7 +73,7 @@ fn crewed() -> (App, Entity, Entity) {
     rebuild_interaction_data(app.world_mut(), &db, &Vocabulary::default());
     app.world_mut().entity_mut(ship).insert(Stations::of(&def, "barge"));
     let feet = pose(&app, ship).pos.offset(Vec3::new(0.0, 0.35, 4.0));
-    let user = InteractionUser { user: UserKey::Player(sf_ids::PlayerKey(1)), actor: PLAYER, priority: 200, tags: std::iter::empty().collect() };
+    let user = InteractionUser { user: UserKey::Player(ol_ids::PlayerKey(1)), actor: PLAYER, priority: 200, tags: std::iter::empty().collect() };
     let character = ActionCharacter::new(CharacterId(1), ActionState::new(RuleKey::of("loco")), CharacterParams::default());
     let body = ActionBody::new(Locomotion::new(feet, std::f32::consts::PI), MoverParams::default(), WorldPos::ORIGIN);
     let person = app.world_mut().spawn((user, character, body)).id();
@@ -83,7 +83,7 @@ fn crewed() -> (App, Entity, Entity) {
 
 fn activate(app: &mut App, ship: Entity, station: usize, verb: &str) {
     let target = app.world().get::<Stations>(ship).expect("stations").placements[station];
-    let user = UserKey::Player(sf_ids::PlayerKey(1));
+    let user = UserKey::Player(ol_ids::PlayerKey(1));
     app.world_mut().write_message(ActivateCommand { user, actor: PLAYER, target, verb: Some(TagId::of(verb)), slot: None, priority: 200, tags: std::iter::empty().collect() });
     (0..3).for_each(|_| app.update());
 }
@@ -154,7 +154,7 @@ fn its_stations_go_where_the_hull_goes_come_back_after_the_world_was_left_and_en
     let at = pose(&app, ship);
     let wanted = WorldPos::ORIGIN.delta_f32(at.pos) + at.rotation * Vec3::new(0.0, 0.3, 3.0);
     assert!(wanted.z < -2.0 && place(&app).distance(wanted) < 0.2, "{} is not {wanted}", place(&app));
-    sf_interaction_bevy::forget_world(app.world_mut());
+    ol_interaction_bevy::forget_world(app.world_mut());
     (0..3).for_each(|_| app.update());
     assert!(place(&app).distance(wanted) < 1.0);
     app.world_mut().despawn(ship);
@@ -177,7 +177,7 @@ fn whoever_is_carried_off_lets_go() {
 /// `ship.wheel_only`: ahead at the wheel is go, back is stop; left alone the ship stops by itself.
 #[test]
 fn with_the_wheel_only_one_goes_steers_and_stops_from_one_place() {
-    use sf_tunables_bevy::{SetBy, SetTunable};
+    use ol_tunables_bevy::{SetBy, SetTunable};
     let (mut app, ship, _) = crewed();
     app.world_mut().write_message(SetTunable::new("ship.wheel_only", "true", SetBy::Console));
     app.update();

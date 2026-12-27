@@ -1,7 +1,7 @@
 //! The activation table against today's prompts (`mw_player_bevy::activatable`,
-//! `bevyrrowind/crates/mw_player_bevy/src/lib.rs:798-832`).
+//! `scrib/crates/mw_player_bevy/src/lib.rs:798-832`).
 
-use sf_interaction::TagId;
+use ol_interaction::TagId;
 
 use crate::activation::{
     Availability, Classic, Condition, DefaultAction, ROWS, RecordClass as R, Switch, offered, primary, rows, runs_default,

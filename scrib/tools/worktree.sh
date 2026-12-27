@@ -2,11 +2,11 @@
 # Git worktrees: OFF since 2026-12-08 (owner: one checkout, one build folder; CONTRIBUTING.md "Parallel sessions").
 # A worktree is a second checkout on its own branch, so one session's half-done edit never breaks another's build.
 #
-#   bash bevyrrowind/tools/worktree.sh take <slot> <name> [base]  # reuse a warm worktree: branch wt/<name> from base (main)
-#   bash bevyrrowind/tools/worktree.sh new <name> [base]   # refuses unless SCRIB_WT_MAX (default 0) allows it
-#   bash bevyrrowind/tools/worktree.sh init [dir]          # give an existing worktree (e.g. an Agent-tool one) its target
-#   bash bevyrrowind/tools/worktree.sh list
-#   bash bevyrrowind/tools/worktree.sh rm <name|dir>       # removes the checkout and its build folder; keeps the branch
+#   bash scrib/tools/worktree.sh take <slot> <name> [base]  # reuse a warm worktree: branch wt/<name> from base (main)
+#   bash scrib/tools/worktree.sh new <name> [base]   # refuses unless SCRIB_WT_MAX (default 0) allows it
+#   bash scrib/tools/worktree.sh init [dir]          # give an existing worktree (e.g. an Agent-tool one) its target
+#   bash scrib/tools/worktree.sh list
+#   bash scrib/tools/worktree.sh rm <name|dir>       # removes the checkout and its build folder; keeps the branch
 #
 # Each worktree needs its OWN target folder. Cargo names a path crate's artifacts by its path relative to the
 # workspace root and checks freshness by mtime, so two checkouts sharing one target would reuse each other's
@@ -38,7 +38,7 @@ init() {
     name="$(basename "$dir")"
     t="$tgt_root/$name"
     mkdir -p "$t"
-    for link in target bevyrrowind/target superfargoth/target; do junction "$dir/$link" "$t"; done
+    for link in target scrib/target openlands/target; do junction "$dir/$link" "$t"; done
     # Machine notes are untracked; the worktree's sessions need them too.
     [ -f "$main/CLAUDE.local.md" ] && [ ! -f "$dir/CLAUDE.local.md" ] && cp "$main/CLAUDE.local.md" "$dir/"
     echo "worktree: $dir builds into $t"
@@ -84,7 +84,7 @@ case "$1" in
         [ -n "$2" ] || { echo "usage: worktree.sh rm <name|dir>" >&2; exit 2; }
         dir="$2"; [ -d "$dir" ] || dir="$wt_root/$2"
         dir="$(cd "$dir" && pwd)"; name="$(basename "$dir")"
-        for link in target bevyrrowind/target superfargoth/target; do unjunction "$dir/$link"; done
+        for link in target scrib/target openlands/target; do unjunction "$dir/$link"; done
         # A slot's "animation packs" may be a link to the main checkout's: unlink it, or the removal could follow it.
         [ -L "$dir/animation packs" ] && unjunction "$dir/animation packs"
         git -C "$main" worktree remove "$dir"

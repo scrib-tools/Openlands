@@ -10,9 +10,9 @@
 use std::collections::BTreeMap;
 
 use glam::DVec3;
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_world::{Location, WorldspaceId};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_world::{Location, WorldspaceId};
 
 use crate::*;
 

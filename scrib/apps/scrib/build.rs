@@ -2,15 +2,15 @@
 //! `target/<profile>/dlss/`, where the `dlss_wgpu` facade looks for it at runtime.
 //!
 //! The game exe contains no NVIDIA code and builds without NVIDIA's SDK; DLSS comes from the
-//! separately distributed package (`sf_dlss.dll` + NVIDIA's `nvngx_dlss(d).dll` + licence),
-//! built by `../superfargoth/plugins/sf_dlss/build-package.sh`. This copy only saves a manual
+//! separately distributed package (`ol_dlss.dll` + NVIDIA's `nvngx_dlss(d).dll` + licence),
+//! built by `../openlands/plugins/ol_dlss/build-package.sh`. This copy only saves a manual
 //! step in dev; the `dlss/` folder must never go into a game release. No package: a warning,
 //! and the game reports DLSS unsupported. Other builds: nothing.
 
 use std::path::{Path, PathBuf};
 
 /// Where `build-package.sh` assembles the package (relative to this crate).
-const PACKAGE: &str = "../../../superfargoth/target/sf_dlss/package/dlss";
+const PACKAGE: &str = "../../../openlands/target/ol_dlss/package/dlss";
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
@@ -22,7 +22,7 @@ fn main() {
     println!("cargo:rerun-if-changed={}", package.display());
     let Ok(entries) = std::fs::read_dir(&package) else {
         println!(
-            "cargo:warning=no local DLSS package at {} (bash ../superfargoth/plugins/sf_dlss/build-package.sh); DLSS will be unavailable",
+            "cargo:warning=no local DLSS package at {} (bash ../openlands/plugins/ol_dlss/build-package.sh); DLSS will be unavailable",
             package.display()
         );
         return;

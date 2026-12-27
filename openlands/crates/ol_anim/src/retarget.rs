@@ -5,8 +5,8 @@
 //! is a one-joint chain; a spine is several joints) and a retarget pose
 //! (rest rotations overridden so every rig stands in the same posture,
 //! Y up, facing +Z: limbs in a T-pose, the trunk at each rig's own rest
-//! curvature, `sf_character` auto-align, then optional per-rig edits,
-//! `sf_character::PoseOffset`: UE5's "Edit Retarget Pose", e.g. a source
+//! curvature, `ol_character` auto-align, then optional per-rig edits,
+//! `ol_character::PoseOffset`: UE5's "Edit Retarget Pose", e.g. a source
 //! whose motion holds its clavicles below its rest). Chains pair across
 //! rigs by name.
 //! Per frame:

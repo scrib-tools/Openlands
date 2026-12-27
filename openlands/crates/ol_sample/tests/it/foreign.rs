@@ -2,14 +2,14 @@
 
 use std::path::{Path, PathBuf};
 
-use sf_level_bevy::place::LevelProp;
+use ol_level_bevy::place::LevelProp;
 use tempfile::TempDir;
 
 use super::*;
 
 /// The other game's river level: formed ground, a spring's water, loose boxes, and four things only that game has.
 fn river() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../bevyrrowind/base/levels/river-lab.ron")
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../scrib/base/levels/river-lab.ron")
 }
 
 fn utf8(path: &Path) -> &str {
@@ -96,9 +96,9 @@ fn another_game_s_pool_is_swum_in_and_has_its_surface() {
     let mut run = Run::new(content);
     run.frames(60);
     let world = run.app.world_mut();
-    let surface = world.query::<&sf_water_bevy::WaterSurface>().single(world).expect("one pool");
-    assert!(surface.level.abs() < 1e-6 && surface.look == sf_water_bevy::WaterLook::default());
-    assert!(run.until(&[KeyCode::KeyW], 1800, |r| matches!(r.body().loco.mode, sf_controller::MoverMode::Swim { .. })), "at {}", run.feet());
+    let surface = world.query::<&ol_water_bevy::WaterSurface>().single(world).expect("one pool");
+    assert!(surface.level.abs() < 1e-6 && surface.look == ol_water_bevy::WaterLook::default());
+    assert!(run.until(&[KeyCode::KeyW], 1800, |r| matches!(r.body().loco.mode, ol_controller::MoverMode::Swim { .. })), "at {}", run.feet());
     let visit = folder(&[("assets/benchmarks/pool.ron", &walk(utf8(&file)))]);
     assert_eq!(Content::load_benchmark(Some(visit.path()), "pool").expect("it loads").level.name, "water-lab");
 }
@@ -106,12 +106,12 @@ fn another_game_s_pool_is_swum_in_and_has_its_surface() {
 /// The other game's beach: its sea has a swell, a shore and the sand for a bed.
 #[test]
 fn another_game_s_sea_has_its_swell_its_bed_and_its_shore() {
-    use sf_water::{WaterKind, WaterQuery};
-    use sf_water_host_bevy::Water;
+    use ol_water::{WaterKind, WaterQuery};
+    use ol_water_host_bevy::Water;
     let file = river().with_file_name("beach-lab.ron");
     let content = Content::load(utf8(&file)).expect("it loads");
     assert!(!content.left_out.iter().any(|l| l.contains("`sea`") || l.contains("`shore`")), "{:#?}", content.left_out);
-    let ws = sf_world::WorldspaceId::new(&content.level.name);
+    let ws = ol_world::WorldspaceId::new(&content.level.name);
     let mut run = Run::new(content);
     let at = |x: f32, z: f32| WorldPos::new(IVec3::ZERO, Vec3::new(x, 0.0, z));
     // Offshore the surface moves with the swell, over the land's bed.
@@ -136,16 +136,16 @@ fn another_game_s_sea_has_its_swell_its_bed_and_its_shore() {
     assert!(run.app.world().resource::<Water>().world.sample(&ws, at(20.0, 10.0)).is_none(), "the sand is dry");
     assert!(run.app.world().resource::<Water>().world.get(&ws).is_some_and(|w| w.solids().is_some()), "the pier's posts stand in it");
     let world = run.app.world_mut();
-    assert_eq!(world.query::<&sf_water_bevy::OceanSurface>().iter(world).count(), 1, "one sea is drawn");
+    assert_eq!(world.query::<&ol_water_bevy::OceanSurface>().iter(world).count(), 1, "one sea is drawn");
 }
 
 /// Its water stands in shapes: straight on from the start, up the stairs, one is in a pool five metres up; the room on the
 /// basin's floor is dry.
 #[test]
 fn one_climbs_into_a_raised_pool_and_the_room_under_water_is_dry() {
-    use sf_water::WaterQuery;
-    use sf_water_host_bevy::Water;
-    let level = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../bevyrrowind/base/levels/raised-water.ron");
+    use ol_water::WaterQuery;
+    use ol_water_host_bevy::Water;
+    let level = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../scrib/base/levels/raised-water.ron");
     let content = Content::load(utf8(&level)).expect("it loads");
     assert!(!content.left_out.iter().any(|l| l.contains("volumes") || l.contains("dry")), "{:#?}", content.left_out);
     let mut run = Run::new(content);
@@ -155,7 +155,7 @@ fn one_climbs_into_a_raised_pool_and_the_room_under_water_is_dry() {
     let feet = run.feet();
     assert!(feet.y > 2.9 && feet.y < 4.5, "it floats in the high pool, not at {feet}");
     let water = run.app.world().resource::<Water>();
-    let ws = sf_world::WorldspaceId::new("raised-water");
+    let ws = ol_world::WorldspaceId::new("raised-water");
     let at = |x: f32, y: f32, z: f32| water.world.sample(&ws, WorldPos::new(IVec3::ZERO, Vec3::new(x, y, z)));
     let chute = at(-3.0, 2.0, -6.0).expect("the chute");
     assert!((chute.height - 2.5).abs() < 0.01 && chute.velocity.x > 2.0);

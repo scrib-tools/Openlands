@@ -16,7 +16,7 @@ use mlua::chunk::ChunkMode;
 use mlua::luau::{NavigateError, Require};
 use mlua::{Function, Lua, Table, Value};
 
-/// Where scripts come from. The game passes its `sf_vfs::Vfs`; tests use an in-memory VFS.
+/// Where scripts come from. The game passes its `ol_vfs::Vfs`; tests use an in-memory VFS.
 pub trait ScriptSource: Send + Sync + 'static {
     /// Reads a file by VFS path (`scripts/<mod>/main.luau`); `None` if absent.
     fn read(&self, path: &str) -> Option<Vec<u8>>;
@@ -26,13 +26,13 @@ pub trait ScriptSource: Send + Sync + 'static {
     }
 }
 
-impl ScriptSource for sf_vfs::Vfs {
+impl ScriptSource for ol_vfs::Vfs {
     fn read(&self, path: &str) -> Option<Vec<u8>> {
-        let p = sf_vfs::VfsPath::new(path).ok()?;
-        sf_vfs::Vfs::read(self, &p).ok()
+        let p = ol_vfs::VfsPath::new(path).ok()?;
+        ol_vfs::Vfs::read(self, &p).ok()
     }
     fn exists(&self, path: &str) -> bool {
-        sf_vfs::VfsPath::new(path).is_ok_and(|p| self.contains(&p))
+        ol_vfs::VfsPath::new(path).is_ok_and(|p| self.contains(&p))
     }
 }
 

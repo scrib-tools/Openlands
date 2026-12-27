@@ -51,9 +51,9 @@ use mw_bake::sources::AnimSources;
 use mw_graphs::sources::SourcesManifest;
 use mw_graphs::{AnimSet, HUMANOID_SETS, Template};
 use mw_install::MorrowindInstall;
-use sf_anim::{Clip, ClipRules, CookSettings, LocalPose, RigHints, Skeleton, Trs};
-use sf_character::{HumanoidBone as B, RigMap};
-use sf_vfs::{DirEntry, Vfs, VfsPath};
+use ol_anim::{Clip, ClipRules, CookSettings, LocalPose, RigHints, Skeleton, Trs};
+use ol_character::{HumanoidBone as B, RigMap};
+use ol_vfs::{DirEntry, Vfs, VfsPath};
 
 /// Sampling rate of the clip stages, Hz (the graph runs at 60 too).
 const RATE: f32 = 60.0;
@@ -416,11 +416,11 @@ fn source_cook(path: &Path, rules: &ClipRules) -> (Skeleton, RigMap, Clip) {
     let (skeleton, _) = Skeleton::with_rules(imported.skeleton.as_ref().unwrap(), &skeleton_rules).unwrap();
     let (map, _) = library_rig(&skeleton, "generated").unwrap();
     let hints = RigHints { profile: map.profile(&skeleton).ok(), ..RigHints::default() };
-    let profile = sf_anim::detect_profile(&skeleton, &hints).unwrap();
+    let profile = ol_anim::detect_profile(&skeleton, &hints).unwrap();
     let mut cook_rules = rules.clone();
     cook_rules.root_motion.extract = false;
     cook_rules.root_motion.anchor_end = false;
-    let (clip, _) = sf_anim::cook_clip_report(&skeleton, Some(&profile), imported.clips.first().unwrap(), &cook_rules, &CookSettings::default()).unwrap();
+    let (clip, _) = ol_anim::cook_clip_report(&skeleton, Some(&profile), imported.clips.first().unwrap(), &cook_rules, &CookSettings::default()).unwrap();
     (skeleton, map, clip)
 }
 
@@ -496,11 +496,11 @@ fn graph_row(label: String, base: &mw_graphs::sim::Sim, body: &Body, torso: Opti
     let mut last: Option<(String, f32)> = None;
     let mut playing = Vec::new();
     for frame in 0..420 {
-        sim.moved = sf_anim::RootDelta::new(Vec3::new(0.0, 0.0, speed * dt), 0.0);
+        sim.moved = ol_anim::RootDelta::new(Vec3::new(0.0, 0.0, speed * dt), 0.0);
         if probes {
             let origins = sim.out.probe_origins.clone();
             for (slot, o) in sim.ground.iter_mut().zip(origins.iter().chain(std::iter::repeat(&Vec3::ZERO))) {
-                *slot = Some(sf_anim_graph::GroundSample { point: Vec3::new(o.x, 0.0, o.z), normal: Vec3::Y });
+                *slot = Some(ol_anim_graph::GroundSample { point: Vec3::new(o.x, 0.0, o.z), normal: Vec3::Y });
             }
         }
         sim.run(dt, dt);
@@ -540,7 +540,7 @@ fn graph_row(label: String, base: &mw_graphs::sim::Sim, body: &Body, torso: Opti
     let nat = mean(natural.into_iter());
     let raw = speed / (nat * rate).max(1e-3);
     let warp = sim.graph.ops.iter().find_map(|o| match o.op {
-        sf_anim_graph::Op::StrideWarp { min, max, .. } => Some((min, max)),
+        ol_anim_graph::Op::StrideWarp { min, max, .. } => Some((min, max)),
         _ => None,
     });
     let clamped = warp.map_or(1.0, |(lo, hi)| raw.clamp(lo, hi));
@@ -554,7 +554,7 @@ fn native_clip(vfs: &Vfs, target: &HumanoidTarget, group: &str) -> Option<Clip> 
     let anim = Animation::from_file(file, &vfs.read(&VfsPath::new(file).unwrap()).unwrap()).unwrap();
     let g = anim.groups().into_iter().find(|g| g.name.eq_ignore_ascii_case(group))?;
     let src = anim.source_clip(&g);
-    Some(sf_anim::cook_clip_for(&target.skeleton, None, &src, &mw_anim::clip_rules(&g), &CookSettings::default()).unwrap())
+    Some(ol_anim::cook_clip_for(&target.skeleton, None, &src, &mw_anim::clip_rules(&g), &CookSettings::default()).unwrap())
 }
 
 #[test]
@@ -628,11 +628,11 @@ fn measure_gait_diagnosis() {
 
 /// Reach of a leg's solved span (`procedural.rs` `reach`): thigh plus shin-to-toe for a
 /// `TwoBoneAnkle` leg, else the chain length; times 0.999.
-fn an1b_reach(p: &[Vec3], leg: &sf_anim_graph::Leg) -> f32 {
+fn an1b_reach(p: &[Vec3], leg: &ol_anim_graph::Leg) -> f32 {
     let q = |j: u16| p[usize::from(j)];
     let s = leg.solved();
     let length = match (leg.solver, s) {
-        (sf_anim::LimbSolver::TwoBoneAnkle, &[a, b, _, d]) => q(a).distance(q(b)) + q(b).distance(q(d)),
+        (ol_anim::LimbSolver::TwoBoneAnkle, &[a, b, _, d]) => q(a).distance(q(b)) + q(b).distance(q(d)),
         _ => s.windows(2).map(|w| q(w[0]).distance(q(w[1]))).sum::<f32>(),
     };
     length * 0.999
@@ -669,7 +669,7 @@ struct An1bFrame {
     weights: [f32; 2],
     /// Each lane's gait phase from its own left-contact onset, cycles.
     phases: [f32; 2],
-    stats: sf_anim_graph::FootStats,
+    stats: ol_anim_graph::FootStats,
 }
 
 /// A lane clip's left/right contact onsets (first upward 0.5 crossing in the loop, s), its
@@ -711,7 +711,7 @@ fn an1b_trace(base: &mw_graphs::sim::Sim, speed: f32) -> (Vec<An1bFrame>, String
     };
     let (mut out, mut twin) = (mk(), mk());
     let g = base.graph.clone();
-    let legs: Vec<sf_anim_graph::Leg> = {
+    let legs: Vec<ol_anim_graph::Leg> = {
         let mut l: Vec<_> = g.legs.iter().filter(|l| l.support).cloned().collect();
         // Left (+x in model space) first.
         let rest = pos(&model_aff(&base.skeleton, &LocalPose::rest(&base.skeleton).to_vec()));
@@ -721,7 +721,7 @@ fn an1b_trace(base: &mw_graphs::sim::Sim, speed: f32) -> (Vec<An1bFrame>, String
     assert_eq!(legs.len(), 2, "two support legs");
     let contact_names: Vec<Option<String>> = legs.iter().map(|l| l.contact.map(|c| g.curves[usize::from(c)].clone())).collect();
     let roll_names: Vec<Option<String>> = legs.iter().map(|l| l.roll.map(|c| g.curves[usize::from(c)].clone())).collect();
-    let toe_of = |leg: &sf_anim_graph::Leg| usize::from(leg.toe.map_or(leg.effector(), |(j, _, _)| j));
+    let toe_of = |leg: &ol_anim_graph::Leg| usize::from(leg.toe.map_or(leg.effector(), |(j, _, _)| j));
     let hips = usize::from(legs[0].girdle);
     // The gait blend spaces (players with 3 lanes).
     let gait_nodes: Vec<(usize, Vec<u16>)> = g
@@ -729,7 +729,7 @@ fn an1b_trace(base: &mw_graphs::sim::Sim, speed: f32) -> (Vec<An1bFrame>, String
         .iter()
         .enumerate()
         .filter_map(|(i, n)| match &n.kind {
-            sf_anim_graph::NodeKind::Player(pl) if pl.lanes.len() == 3 => Some((i, pl.lanes.clone())),
+            ol_anim_graph::NodeKind::Player(pl) if pl.lanes.len() == 3 => Some((i, pl.lanes.clone())),
             _ => None,
         })
         .collect();
@@ -739,11 +739,11 @@ fn an1b_trace(base: &mw_graphs::sim::Sim, speed: f32) -> (Vec<An1bFrame>, String
     let mut prev: Option<([Vec3; 2], [Vec3; 2], [Vec3; 2])> = None;
     for frame in 0..420 {
         for (sim, probes) in [(&mut out, true), (&mut twin, false)] {
-            sim.moved = sf_anim::RootDelta::new(Vec3::new(0.0, 0.0, speed * dt), 0.0);
+            sim.moved = ol_anim::RootDelta::new(Vec3::new(0.0, 0.0, speed * dt), 0.0);
             if probes {
                 let origins = sim.out.probe_origins.clone();
                 for (slot, o) in sim.ground.iter_mut().zip(origins.iter().chain(std::iter::repeat(&Vec3::ZERO))) {
-                    *slot = Some(sf_anim_graph::GroundSample { point: Vec3::new(o.x, 0.0, o.z), normal: Vec3::Y });
+                    *slot = Some(ol_anim_graph::GroundSample { point: Vec3::new(o.x, 0.0, o.z), normal: Vec3::Y });
                 }
             }
             sim.run(dt, dt);

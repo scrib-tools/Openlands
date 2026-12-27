@@ -5,7 +5,7 @@
 //! reference, as `ai.sendto`) gets a [`DirectiveSource::Script`] [`DirectiveKind::UseNear`] at
 //! the spot it stands, wanting slots tagged `<tag>` (a pose family such as `seat`, or a verb
 //! such as `sit`) within `radius` metres (default `mw.ai.use_radius_m`), pushed through
-//! [`MorrowindPolicy`] as a script wander is. The slot host ([`sf_people_bevy::slot_use`]) then picks,
+//! [`MorrowindPolicy`] as a script wander is. The slot host ([`ol_people_bevy::slot_use`]) then picks,
 //! walks, sits and holds the pose.
 //!
 //! - **Checked first** ([`use_near`]): the actor has a body with an animator in a loaded cell,
@@ -18,22 +18,22 @@
 use bevy_app::App;
 use bevy_ecs::prelude::*;
 use mw_ai::MorrowindPolicy;
-use sf_ai::{DirectiveId, DirectiveKind, DirectiveSource, DirectiveSpec, GameTime, SlotWant};
-use sf_ai_bevy::{AiActor, AiDirectives, AiLogical};
-use sf_anim_bevy::Animator;
-use sf_console_bevy::ConsoleAppExt;
-use sf_console_bevy::sf_console::{ArgKind, CommandSpec, Param};
-use sf_controller_bevy::Mover;
-use sf_ids::ActorKey;
-use sf_interaction_bevy::sf_interaction::{SlotUser, TagFilter, TagId};
-use sf_interaction_bevy::{InteractionDefs, InteractionIndex, ObjectUseData};
-use sf_sky_bevy::GameClock;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_world::Location;
+use ol_ai::{DirectiveId, DirectiveKind, DirectiveSource, DirectiveSpec, GameTime, SlotWant};
+use ol_ai_bevy::{AiActor, AiDirectives, AiLogical};
+use ol_anim_bevy::Animator;
+use ol_console_bevy::ConsoleAppExt;
+use ol_console_bevy::ol_console::{ArgKind, CommandSpec, Param};
+use ol_controller_bevy::Mover;
+use ol_ids::ActorKey;
+use ol_interaction_bevy::ol_interaction::{SlotUser, TagFilter, TagId};
+use ol_interaction_bevy::{InteractionDefs, InteractionIndex, ObjectUseData};
+use ol_sky_bevy::GameClock;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_world::Location;
 
 use crate::send_to::chosen_actor;
-use sf_people_bevy::slot_use::{BodySeats, npc_tags};
+use ol_people_bevy::slot_use::{BodySeats, npc_tags};
 use crate::walkers::ActorSpace;
 
 /// The console verb.
@@ -70,7 +70,7 @@ pub fn use_near(world: &mut World, actor: ActorKey, tag: &str, radius_m: f32) ->
         .iter(world)
         .find(|(a, ..)| a.0 == actor)
         .map(|(_, space, mover)| (Location::new(space.0.clone(), mover.loco.position), mover.animator))
-        .ok_or_else(|| format!("actor {}: no body in a loaded cell", sf_ai_bevy::actor_hex(actor)))?;
+        .ok_or_else(|| format!("actor {}: no body in a loaded cell", ol_ai_bevy::actor_hex(actor)))?;
     let seats = animator
         .and_then(|a| world.get::<Animator>(a))
         .map(BodySeats::of)
@@ -85,7 +85,7 @@ pub fn use_near(world: &mut World, actor: ActorKey, tag: &str, radius_m: f32) ->
         count.found += 1;
         let def = defs.get(slot.placement).and_then(|d| d.slots.get(usize::from(slot.slot)));
         let life = world.get_resource::<ObjectUseData>().map(|u| &**u.life());
-        if def.is_some_and(|d| seats.plays(d, sf_people_bevy::slot_use::base_of(life, &d.clips.0).map(|b| &**b))) {
+        if def.is_some_and(|d| seats.plays(d, ol_people_bevy::slot_use::base_of(life, &d.clips.0).map(|b| &**b))) {
             count.playable += 1;
         }
     }
@@ -108,7 +108,7 @@ pub fn use_near(world: &mut World, actor: ActorKey, tag: &str, radius_m: f32) ->
     }
     let text = format!(
         "actor {} uses `{tag}` within {radius_m} m: {} slot(s) it can use ({} found); {} directive(s) cancelled",
-        sf_ai_bevy::actor_hex(actor),
+        ol_ai_bevy::actor_hex(actor),
         count.playable,
         count.found,
         events.len(),
@@ -119,7 +119,7 @@ pub fn use_near(world: &mut World, actor: ActorKey, tag: &str, radius_m: f32) ->
 /// The radius when the line gives none: the live `mw.ai.use_radius_m`.
 pub fn default_radius(world: &World) -> f32 {
     world
-        .get_resource::<sf_tunables_bevy::Tunables>()
+        .get_resource::<ol_tunables_bevy::Tunables>()
         .and_then(|t| t.0.id_of(&USE_RADIUS_M).ok().map(|id| t.0.read(id)))
         .unwrap_or_else(|| USE_RADIUS_M.default_value())
 }

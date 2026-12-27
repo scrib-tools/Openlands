@@ -2,8 +2,8 @@
 
 use super::*;
 use mw_game_core::scenes::SceneArm;
-use sf_tunables_bevy::sf_tunables::Def;
-use sf_tunables_bevy::{AnyDef, TunablesAppExt};
+use ol_tunables_bevy::ol_tunables::Def;
+use ol_tunables_bevy::{AnyDef, TunablesAppExt};
 
 const LOOK: Def<bool> = Def::new("test.look", true);
 const REACH: Def<f32> = Def::new("test.reach_m", 10.0).range(0.0, 100.0);
@@ -15,8 +15,8 @@ fn ab(set: &str, a: &str, b: &str) -> SceneAb {
     SceneAb { set: set.to_owned(), a: arm(a, "new"), b: arm(b, "stock") }
 }
 
-fn store() -> sf_tunables_bevy::sf_tunables::Tunables {
-    let mut store = sf_tunables_bevy::sf_tunables::Tunables::default();
+fn store() -> ol_tunables_bevy::ol_tunables::Tunables {
+    let mut store = ol_tunables_bevy::ol_tunables::Tunables::default();
     store.register_all(DEFS).expect("defs register");
     store
 }
@@ -88,7 +88,7 @@ fn tab_switches_the_arm_and_the_line_names_it() {
 #[test]
 fn tab_in_the_open_console_switches_nothing() {
     let mut app = app(ab("test.look", "true", "false"));
-    app.insert_resource(sf_console_bevy::ConsoleOpen(true));
+    app.insert_resource(ol_console_bevy::ConsoleOpen(true));
     app.update();
     tap(&mut app, KEY);
     assert!(look(&app).0);

@@ -13,9 +13,9 @@ use std::time::Instant;
 use mw_bake::world;
 use mw_install::MorrowindInstall;
 use rayon::prelude::*;
-use sf_terrain::bake::{LayerFile, LayerImage, LayerSource, encode_layer, normal_to_array_frame};
-use sf_terrain::{LAYER_ARRAY_MAX_EDGE, LayerArrays, LayerCap};
-use sf_vfs::{Vfs, VfsPath};
+use ol_terrain::bake::{LayerFile, LayerImage, LayerSource, encode_layer, normal_to_array_frame};
+use ol_terrain::{LAYER_ARRAY_MAX_EDGE, LayerArrays, LayerCap};
+use ol_vfs::{Vfs, VfsPath};
 
 #[test]
 #[ignore = "measurement: needs a Morrowind install; encodes every terrain layer at 2048²"]

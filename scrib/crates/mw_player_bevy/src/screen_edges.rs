@@ -1,5 +1,5 @@
-//! The player's screen edges (superfargoth `docs/specs/first-person-eye.md` "Screen edges"): what the
-//! body and the people round it do, read each frame into the cues' state (`sf_camera::edges`) and
+//! The player's screen edges (openlands `docs/specs/first-person-eye.md` "Screen edges"): what the
+//! body and the people round it do, read each frame into the cues' state (`ol_camera::edges`) and
 //! written on the camera for the pass ([`ScreenEdges`]). Presentation only, in both views but for
 //! the sprint's blur.
 //!
@@ -14,24 +14,24 @@ use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
 use bevy_math::{Vec3, Vec4};
 use bevy_time::prelude::*;
-use mw_combat::sf_tunables::Def;
+use mw_combat::ol_tunables::Def;
 use mw_game_core::player::HOST_KEY;
 use mw_walkers_bevy::physics::Dead;
-use sf_action::Mode;
-use sf_action_bevy::{ActionBody, ActionCharacter};
-use sf_ai::{ActorKey, DirectiveKind, PerceptTarget, player_detection};
-use sf_ai_bevy::sight::seen_recently;
-use sf_ai_bevy::{AiActor, AiAwareness, AiDirectives, AiHostilities, AiPerceptClock, AiPerceptionSettings, perception};
-use sf_camera::edges::TUNABLES;
-use sf_camera::{EdgeInput, EdgeLook, EdgeParams, EdgeRig, ViewChoice};
-use sf_camera_bevy::{CameraSystems, PlayerCamera};
-use sf_combat_bevy::{Combatant, HitLanded};
-use sf_console_bevy::sf_tunables_bevy::{Tunables, TunablesAppExt};
-use sf_controller::Gait;
-use sf_controller_bevy::Dormant;
-use sf_screen_edges_bevy::{ScreenEdges, ScreenEdgesPlugin};
-use sf_stats_bevy::sf_stats::{CauseKind, StatEvent};
-use sf_stats_bevy::{StatMessage, StatTableRes};
+use ol_action::Mode;
+use ol_action_bevy::{ActionBody, ActionCharacter};
+use ol_ai::{ActorKey, DirectiveKind, PerceptTarget, player_detection};
+use ol_ai_bevy::sight::seen_recently;
+use ol_ai_bevy::{AiActor, AiAwareness, AiDirectives, AiHostilities, AiPerceptClock, AiPerceptionSettings, perception};
+use ol_camera::edges::TUNABLES;
+use ol_camera::{EdgeInput, EdgeLook, EdgeParams, EdgeRig, ViewChoice};
+use ol_camera_bevy::{CameraSystems, PlayerCamera};
+use ol_combat_bevy::{Combatant, HitLanded};
+use ol_console_bevy::ol_tunables_bevy::{Tunables, TunablesAppExt};
+use ol_controller::Gait;
+use ol_controller_bevy::Dormant;
+use ol_screen_edges_bevy::{ScreenEdges, ScreenEdgesPlugin};
+use ol_stats_bevy::ol_stats::{CauseKind, StatEvent};
+use ol_stats_bevy::{StatMessage, StatTableRes};
 
 use crate::vitals::{CombatSheet, roles};
 

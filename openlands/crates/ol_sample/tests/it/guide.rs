@@ -1,10 +1,10 @@
-//! The starter guide (`superfargoth/docs/starter-guide.md`), followed to the letter: its files, step by step, as the command loads them.
+//! The starter guide (`openlands/docs/starter-guide.md`), followed to the letter: its files, step by step, as the command loads them.
 
 use std::path::Path;
 
-use sf_app_bevy::AppPhase;
-use sf_app_bevy::bevy_state::prelude::State;
-use sf_ui_bevy::UiLocalizer;
+use ol_app_bevy::AppPhase;
+use ol_app_bevy::bevy_state::prelude::State;
+use ol_ui_bevy::UiLocalizer;
 use tempfile::TempDir;
 
 use super::save::files;
@@ -18,7 +18,7 @@ pub(super) struct Block {
     pub(super) text: String,
 }
 
-/// A page of `superfargoth/docs/`.
+/// A page of `openlands/docs/`.
 pub(super) fn page(name: &str) -> String {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs").join(name);
     std::fs::read_to_string(path).expect("the guide is there").replace("\r\n", "\n")

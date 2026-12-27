@@ -3,7 +3,7 @@
 //!
 //! - `HitReact`: a hit queued with [`crate::GraphInstance::hit`] kicks
 //!   critically damped rotation springs (Holden, *Spring-It-On*, 2021, the
-//!   closed form in `sf_anim::spring`) on the hit joint and a few reactive
+//!   closed form in `ol_anim::spring`) on the hit joint and a few reactive
 //!   ancestors, about the axis `lever × direction`. A spring kicked from
 //!   rest peaks after `halflife / (2 ln 2)` and settles back to the animated
 //!   pose, so the reaction is additive and leaves no offset. This is what
@@ -21,9 +21,9 @@
 //!   factors. This is the base the cloth op (`ClothLattice`, P10) extends with lattice constraints.
 
 use glam::{Quat, Vec3};
-use sf_anim::ik::rotate_joint;
-use sf_anim::spring::{critical_spring, halflife_to_damping};
-use sf_anim::{LocalPose, ModelPose, RootDelta, Skeleton};
+use ol_anim::ik::rotate_joint;
+use ol_anim::spring::{critical_spring, halflife_to_damping};
+use ol_anim::{LocalPose, ModelPose, RootDelta, Skeleton};
 use serde::{Deserialize, Serialize};
 
 use crate::compiled::{HitReactOp, SpringBonesOp};
@@ -269,8 +269,8 @@ pub const CLOTH_MAX_LOD: usize = 1;
 /// Magica `BoneCloth` setups use (the simulation then adds the swing).
 #[derive(Clone, Debug)]
 pub struct ClothBinding {
-    pub lattice: sf_anim::cloth::ClothLattice,
-    pub params: sf_anim::cloth::ClothParams,
+    pub lattice: ol_anim::cloth::ClothLattice,
+    pub params: ol_anim::cloth::ClothParams,
     /// The girdle joint the top row rides.
     pub attach: u16,
     /// Per particle: its rest position in `attach`'s rest model frame.
@@ -288,8 +288,8 @@ impl ClothBinding {
     /// (rows in between interpolate linearly from 0 at the pinned top row).
     #[allow(clippy::cast_precision_loss)]
     pub fn new(
-        lattice: sf_anim::cloth::ClothLattice,
-        params: sf_anim::cloth::ClothParams,
+        lattice: ol_anim::cloth::ClothLattice,
+        params: ol_anim::cloth::ClothParams,
         attach: u16,
         offsets: Vec<Vec3>,
         skin: &[([u16; 4], [f32; 4])],
@@ -348,9 +348,9 @@ impl ClothBinding {
 #[derive(Clone, Debug)]
 pub struct ClothRun {
     pub binding: std::sync::Arc<ClothBinding>,
-    state: sf_anim::cloth::ClothState,
+    state: ol_anim::cloth::ClothState,
     animated: Vec<Vec3>,
-    capsules: Vec<sf_anim::cloth::Capsule>,
+    capsules: Vec<ol_anim::cloth::Capsule>,
     rotations: Vec<Quat>,
     /// Whether the last update simulated (false: the joints show the
     /// animated targets: LOD above [`CLOTH_MAX_LOD`] or disabled).
@@ -365,7 +365,7 @@ impl ClothRun {
     pub fn new(binding: std::sync::Arc<ClothBinding>) -> Self {
         Self {
             binding,
-            state: sf_anim::cloth::ClothState::new(),
+            state: ol_anim::cloth::ClothState::new(),
             animated: Vec::new(),
             capsules: Vec::new(),
             rotations: Vec::new(),
@@ -402,20 +402,20 @@ impl ClothRun {
                 self.state.reset();
             }
             self.simulated = false;
-            sf_anim::cloth::lattice_rotations(&b.lattice, &self.animated, &mut self.rotations);
+            ol_anim::cloth::lattice_rotations(&b.lattice, &self.animated, &mut self.rotations);
             self.last_us = started.elapsed().as_secs_f32() * 1e6;
             return;
         }
         self.capsules.clear();
         for c in &b.lattice.colliders {
             let m = model.mats.get(usize::from(c.joint)).copied().unwrap_or_default();
-            self.capsules.push(sf_anim::cloth::Capsule {
+            self.capsules.push(ol_anim::cloth::Capsule {
                 a: m.transform_point3(c.center + c.axis * c.half_length),
                 b: m.transform_point3(c.center - c.axis * c.half_length),
                 radius: c.radius,
             });
         }
-        let inputs = sf_anim::cloth::ClothInputs { animated: &self.animated, capsules: &self.capsules, moved, dt, acceleration: Vec3::ZERO };
+        let inputs = ol_anim::cloth::ClothInputs { animated: &self.animated, capsules: &self.capsules, moved, dt, acceleration: Vec3::ZERO };
         self.state.step(&b.lattice, &b.params, &inputs);
         self.simulated = true;
         self.state.rotations(&b.lattice, &mut self.rotations);
@@ -428,8 +428,8 @@ mod cloth_op_tests {
     use std::sync::Arc;
 
     use glam::{Affine3A, Vec3};
-    use sf_anim::cloth::{ClothLattice, ClothParams, GridSpec};
-    use sf_anim::{ModelPose, RootDelta};
+    use ol_anim::cloth::{ClothLattice, ClothParams, GridSpec};
+    use ol_anim::{ModelPose, RootDelta};
 
     use super::{CLOTH_MAX_LOD, ClothBinding, ClothRun};
 

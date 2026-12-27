@@ -1,6 +1,6 @@
 //! Shared stable ids (net.md "Players", net-ready rules 6 and 7): plain serde data, never a
-//! Bevy `Entity`. `sf_action` and `sf_rpg` both name players with [`PlayerId`] from here;
-//! [`PlayerKey`] and [`ActorKey`] live here so `sf_rpg` and `sf_stats` share them (stats.md S0).
+//! Bevy `Entity`. `ol_action` and `ol_rpg` both name players with [`PlayerId`] from here;
+//! [`PlayerKey`] and [`ActorKey`] live here so `ol_rpg` and `ol_stats` share them (stats.md S0).
 //! The world clock ([`GameClock`], [`GameInstant`]; clock.md) lives here too: one plain value
 //! every core reads.
 
@@ -57,7 +57,7 @@ impl From<PlayerId> for u8 {
 pub struct PlayerKey(pub u128);
 
 /// A stable actor id: the world's placement id or spawn id (this crate does not depend on
-/// `sf_world`), or a player's character ([`ActorKey::player`]). Never a Bevy `Entity`.
+/// `ol_world`), or a player's character ([`ActorKey::player`]). Never a Bevy `Entity`.
 ///
 /// **Players** (ai.md "Data model": every player, local or remote, is one target): a player's
 /// key is [`ActorKey::PLAYERS`] in the high 64 bits and the [`PlayerKey`] in the low 64. No
@@ -89,7 +89,7 @@ impl ActorKey {
     }
 }
 
-/// 32-bit FNV-1a, the hash behind the content-id keys here (the same function as `sf_action`'s
+/// 32-bit FNV-1a, the hash behind the content-id keys here (the same function as `ol_action`'s
 /// hashed keys, so an id hashes alike in both).
 const fn fnv1a32(bytes: &[u8]) -> u32 {
     let mut h: u32 = 0x811c_9dc5;

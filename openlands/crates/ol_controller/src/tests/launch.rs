@@ -1,10 +1,10 @@
 //! Launches (jumps, knock-ups): the body leaves the ground, flies a ballistic arc, bumps
 //! its head on ceilings and lands only on the way down (the A2 prerequisite found in
-//! `sf_action` A1: a rising body used to re-snap to the ground within `step_up`).
+//! `ol_action` A1: a rising body used to re-snap to the ground within `step_up`).
 
 use super::*;
 
-/// What `sf_action`'s `ActionOutput::launch` becomes in the shell. (These tests first ran
+/// What `ol_action`'s `ActionOutput::launch` becomes in the shell. (These tests first ran
 /// against the raw fields, `vertical_speed = speed; grounded = None`: every one re-snapped.)
 fn jump(loco: &mut Locomotion, speed: f32) {
     loco.launch(speed);

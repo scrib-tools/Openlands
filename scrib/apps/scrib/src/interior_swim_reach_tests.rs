@@ -17,8 +17,8 @@
 use std::collections::{BTreeMap, HashMap};
 
 use glam::{Affine3A, DVec3, Vec3};
-use sf_water::{WaterKind, WaterQuery, WaterWorld};
-use sf_world::WorldspaceId;
+use ol_water::{WaterKind, WaterQuery, WaterWorld};
+use ol_world::WorldspaceId;
 
 const SCENE: &str = "wa-interior-swim";
 const CHECK: &str = "WA-21";
@@ -46,7 +46,7 @@ struct Mesh {
 }
 
 /// Every placed model of `cell` (no actors, no editor markers), in world space.
-fn meshes(db: &sf_records::RecordDb, vfs: &sf_vfs::Vfs, cell: &tes3::esp::Cell, cache: &mut HashMap<String, Option<Vec<[Vec3; 3]>>>) -> Vec<Mesh> {
+fn meshes(db: &ol_records::RecordDb, vfs: &ol_vfs::Vfs, cell: &tes3::esp::Cell, cache: &mut HashMap<String, Option<Vec<[Vec3; 3]>>>) -> Vec<Mesh> {
     let mut out = Vec::new();
     for p in mw_world::cell_placements(db, cell).0 {
         let Some(model) = p.model.filter(|_| !p.editor_only && p.kind != mw_world::BaseKind::Actor) else { continue };
@@ -127,7 +127,7 @@ fn wa_interior_swim_scene_reaches_deep_water() {
 
     // Every flooded interior, its pool in the query as the game builds it.
     let records = mw_world::WorldRecords::build(db);
-    let worldspaces: BTreeMap<WorldspaceId, sf_world::Worldspace> = records.worldspaces.into_iter().collect();
+    let worldspaces: BTreeMap<WorldspaceId, ol_world::Worldspace> = records.worldspaces.into_iter().collect();
     let exterior = mw_world::ids::exterior();
     let mut world = WaterWorld::new();
     let levels = mw_environment_bevy::water::add_interiors(&mut world, &mw_water::MwWaterSource, &worldspaces, &exterior);
@@ -187,7 +187,7 @@ fn wa_interior_swim_scene_reaches_deep_water() {
     eprintln!("{SCENE}: {:?} level {level:.2} m, {} swimmable points within {REACH_M} m, deepest {depth:.2} m (headroom {headroom:.2} m)", cell, wet.len());
 
     // The IP-1 path: the query answers the interior's still pool there.
-    let s = world.sample(&ws, sf_coords::WorldPos::from_f64(p.as_dvec3())).expect("the pool is in the query");
+    let s = world.sample(&ws, ol_coords::WorldPos::from_f64(p.as_dvec3())).expect("the pool is in the query");
     assert_eq!(s.kind, WaterKind::Pool);
     assert!((s.height - f64::from(level)).abs() < 1e-4, "the pool's surface is the cell's level");
 }

@@ -1,8 +1,8 @@
-// Synthetic test level (docs/specs/test-levels.md, "Map hold"; superfargoth map-in-hand.md H2b, owner check IN-MAP-hold): a plain
+// Synthetic test level (docs/specs/test-levels.md, "Map hold"; openlands map-in-hand.md H2b, owner check IN-MAP-hold): a plain
 // sheet of a map's size for the player and one for an NPC, each on a small table beside its holder until the kit's switch
-// (`map-hold.kit.ron`) puts both into their hands (use `map.read`, `bevyrrowind/base/records/object_use.ron`: save it and the
+// (`map-hold.kit.ron`) puts both into their hands (use `map.read`, `scrib/base/records/object_use.ron`: save it and the
 // hold moves). Meters, y up, x east, z south; yaw in degrees, 0 faces -z; `at` = footprint center at the bottom.
-// Open with `bevyrrowind scene level-map-hold`.
+// Open with `scrib scene level-map-hold`.
 (
     name: "map-hold",
     description: "Map hold: the player and an NPC each hold a plain sheet in both hands, up before the body; a switch puts it back on the table",

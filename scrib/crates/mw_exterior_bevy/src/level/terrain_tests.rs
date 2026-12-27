@@ -1,4 +1,4 @@
-//! C1 (`shore-sim.md`): a level's land drawn through `sf_terrain` — tile heights are `Land::ground` to 1 mm, the layer
+//! C1 (`shore-sim.md`): a level's land drawn through `ol_terrain` — tile heights are `Land::ground` to 1 mm, the layer
 //! maps name the level's terrain layer records per region, a `land_draw: Terrain` level gets the terrain camera and no
 //! greybox land or trimesh collider, and a `Mesh` level stays as before.
 
@@ -6,12 +6,12 @@ use std::sync::Arc;
 
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
-use sf_level::Level;
-use sf_physics_bevy::Physics;
-use sf_terrain_bevy::sf_terrain::{LAYER_SAMPLES, LayerId, TerrainTiles, TileCoord, layer_id, sample_meters};
-use sf_terrain_bevy::{TerrainCamera, TerrainWorld};
-use sf_world::WorldspaceId;
-use sf_world_bevy::WorldspaceRegistry;
+use ol_level::Level;
+use ol_physics_bevy::Physics;
+use ol_terrain_bevy::ol_terrain::{LAYER_SAMPLES, LayerId, TerrainTiles, TileCoord, layer_id, sample_meters};
+use ol_terrain_bevy::{TerrainCamera, TerrainWorld};
+use ol_world::WorldspaceId;
+use ol_world_bevy::WorldspaceRegistry;
 
 use super::terrain::{LevelTiles, provider};
 
@@ -69,17 +69,17 @@ impl TerrainTiles for ExteriorTiles {
     fn has_tile(&self, _: TileCoord) -> bool {
         false
     }
-    fn tile(&self, _: TileCoord) -> Option<Result<sf_terrain_bevy::sf_terrain::TileProduct, String>> {
+    fn tile(&self, _: TileCoord) -> Option<Result<ol_terrain_bevy::ol_terrain::TileProduct, String>> {
         None
     }
-    fn macro_albedo(&self, _: TileCoord) -> Option<Result<sf_terrain_bevy::sf_terrain::MacroProduct, String>> {
+    fn macro_albedo(&self, _: TileCoord) -> Option<Result<ol_terrain_bevy::ol_terrain::MacroProduct, String>> {
         None
     }
     fn layers_capped(
         &self,
         _: Option<u32>,
-        _: &sf_terrain_bevy::sf_terrain::LayerCap,
-    ) -> Option<Result<sf_terrain_bevy::sf_terrain::LayerArrays, String>> {
+        _: &ol_terrain_bevy::ol_terrain::LayerCap,
+    ) -> Option<Result<ol_terrain_bevy::ol_terrain::LayerArrays, String>> {
         None
     }
 }
@@ -93,7 +93,7 @@ fn the_level_tiles_are_the_lands_ground_to_a_millimetre() {
     let mut checked = 0;
     let mut outside = 0;
     for level_index in [0_u8, 1] {
-        let c = TileCoord::containing(sf_coords::WorldPos::from_f64(DVec3::ZERO), level_index);
+        let c = TileCoord::containing(ol_coords::WorldPos::from_f64(DVec3::ZERO), level_index);
         let tile = tiles.tile(c).expect("the plain's tile exists").expect("a tile");
         assert_eq!(tile.coord, c);
         let decoded = tile.height_tile();
@@ -128,7 +128,7 @@ fn the_level_tiles_are_the_lands_ground_to_a_millimetre() {
     }
     assert!(checked > 100_000 && outside > 0, "checked {checked} plain and {outside} edge samples");
     // Far away there are no tiles: the terrain draws its fill height.
-    let far = TileCoord::containing(sf_coords::WorldPos::from_f64(DVec3::new(9000.0, 0.0, 9000.0)), 0);
+    let far = TileCoord::containing(ol_coords::WorldPos::from_f64(DVec3::new(9000.0, 0.0, 9000.0)), 0);
     assert!(!tiles.has_tile(far) && tiles.tile(far).is_none(), "no tile 9 km away");
 }
 
@@ -136,7 +136,7 @@ fn the_level_tiles_are_the_lands_ground_to_a_millimetre() {
 fn the_level_tiles_layers_name_the_records_of_each_region() {
     let level = terrain_level();
     let tiles = tiles(&level);
-    let c = TileCoord::containing(sf_coords::WorldPos::from_f64(DVec3::ZERO), 0);
+    let c = TileCoord::containing(ol_coords::WorldPos::from_f64(DVec3::ZERO), 0);
     let names = ["ex_grass", "ex_rock", "ex_mud", "ex_sand", "ex_gravel"];
     let ids: Vec<LayerId> = names.iter().map(|n| layer_id(n)).collect();
     let map = tiles.layer_map(c).expect("a layer map").expect("layers");
@@ -168,8 +168,8 @@ fn a_terrain_level_registers_the_terrain_camera_and_a_mesh_level_does_not() {
     let ext = mw_world::ids::exterior();
     let ws = crate::level::worldspace("terrain-test");
     let dir = tempfile::tempdir().expect("a folder");
-    let store = sf_bake::Store::open(dir.path()).expect("a store");
-    let manifest = sf_bake::Manifest::default();
+    let store = ol_bake::Store::open(dir.path()).expect("a store");
+    let manifest = ol_bake::Manifest::default();
     for (level, want_terrain) in [(terrain_level(), true), (mesh_level(), false)] {
         let mut app = level_app();
         // The game's `exterior::build` gives the app the exterior's bake unless the level has its own terrain tiles.
@@ -193,7 +193,7 @@ fn a_terrain_level_registers_the_terrain_camera_and_a_mesh_level_does_not() {
 fn a_terrain_level_spawns_no_greybox_land_and_no_trimesh_collider() {
     let ws = WorldspaceId::new("level/terrain-test");
     let dir = tempfile::tempdir().expect("a folder");
-    let store = sf_bake::Store::open(dir.path()).expect("a store");
+    let store = ol_bake::Store::open(dir.path()).expect("a store");
     for (level, meshes, bodies_expected) in [(terrain_level(), 0_usize, 0_usize), (mesh_level(), 2, 2)] {
         let mut app = level_app();
         crate::level::land::add(&mut app, &level, &ws, &store);
@@ -203,7 +203,7 @@ fn a_terrain_level_spawns_no_greybox_land_and_no_trimesh_collider() {
             q.iter(app.world()).count()
         };
         assert_eq!(spawned, meshes, "Mesh3d entities (ground + rock on a Mesh level, none on Terrain)");
-        let bodies = app.world().resource::<Physics>().world(&ws).map_or(0, sf_physics::PhysicsWorld::len);
+        let bodies = app.world().resource::<Physics>().world(&ws).map_or(0, ol_physics::PhysicsWorld::len);
         assert_eq!(bodies, bodies_expected, "trimesh colliders (the terrain chunks cover a Terrain level)");
     }
 }

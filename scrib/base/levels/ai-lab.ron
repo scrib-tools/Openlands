@@ -3,7 +3,7 @@
 // (`ai: true`: schedules, free time, seats, doors; nothing scripted). Which NPC keeps which hours, sleeps in which
 // bed, lights which lamps, and where the doors lead is the lab data (`data/ai/labs/ai-lab.ron`), by the placed
 // names below. Controls: the scene kit (`ai-lab.kit.ron`, Insert). Meters, y up, x east, z south; yaw in
-// degrees, 0 faces -z; `at` = footprint center at the bottom. Open with `bevyrrowind scene level-ai`.
+// degrees, 0 faces -z; `at` = footprint center at the bottom. Open with `scrib scene level-ai`.
 (
     name: "ai-lab",
     description: "AI lab: seats + bed, swing and locked doors, a load door to the Eight Plates, a storm shed, a lamp row, a two-house street, a reactions yard; a shopkeeper, two commoners, a lamplighter, a wanderer, a guard and a scholar from the real records",

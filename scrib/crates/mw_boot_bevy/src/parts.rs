@@ -4,9 +4,9 @@
 use std::collections::BTreeMap;
 use std::fmt::Display;
 
-use sf_bake::{Baker, Manifest, ProductKey, Store};
-use sf_ui::progress::Progress;
-use sf_ui::setup_parts::{Stock, Stocks};
+use ol_bake::{Baker, Manifest, ProductKey, Store};
+use ol_ui::progress::Progress;
+use ol_ui::setup_parts::{Stock, Stocks};
 
 /// Tells `progress` of the work done with `baker`.
 #[derive(Clone, Copy)]
@@ -53,7 +53,7 @@ impl Telling<'_> {
     }
 }
 
-/// The end of a chain of products that need each other (`a(x) needs b(y) needs why`), as [`sf_bake::BakeError`] writes it.
+/// The end of a chain of products that need each other (`a(x) needs b(y) needs why`), as [`ol_bake::BakeError`] writes it.
 fn cause(error: &str) -> &str {
     error.rsplit_once(") needs ").map_or(error, |(_, cause)| cause)
 }
@@ -75,7 +75,7 @@ mod tests {
     use std::panic::{AssertUnwindSafe, catch_unwind};
     use std::sync::Arc;
 
-    use sf_bake::{BakeError, NoInputs, RunCx, Step};
+    use ol_bake::{BakeError, NoInputs, RunCx, Step};
 
     use super::*;
 

@@ -1,8 +1,8 @@
-# Magic effects: definitions, active instances, spell books, casting (`sf_effects`)
+# Magic effects: definitions, active instances, spell books, casting (`ol_effects`)
 
-Status (2026-11-10): **agreed** (owner 2026-11-08). E1-E3 written 2026-11-08, compiled + unit tests + pedantic clippy 2026-11-09; E4 (`sf_effects_bevy`, game glue, saves) 2026-11-10, headless tests; not run in game ("As built"). Builds on [stats.md](stats.md) "The effect seam" (writes only
+Status (2026-11-10): **agreed** (owner 2026-11-08). E1-E3 written 2026-11-08, compiled + unit tests + pedantic clippy 2026-11-09; E4 (`ol_effects_bevy`, game glue, saves) 2026-11-10, headless tests; not run in game ("As built"). Builds on [stats.md](stats.md) "The effect seam" (writes only
 through `StatOp` with `SourceId`s) and [rule-hooks.md](rule-hooks.md) "Declaring a rule". First content pack's
-mapping: `../../../bevyrrowind/docs/specs/effects-adapter.md`. Blocks: spells, potions, alchemy, enchanting, spellmaking,
+mapping: `../../../scrib/docs/specs/effects-adapter.md`. Blocks: spells, potions, alchemy, enchanting, spellmaking,
 MWScript `AddSpell`/`Cast`, stats S8 (source re-registration).
 
 **Extended by [magic.md](magic.md)** (2026-12-23, design): tags, conditions, triggers, travel shapes, ways of casting, the resource a cost
@@ -33,21 +33,21 @@ aggregator and are removed by handle, never by inverse arithmetic. Creation and 
 ## Reuse (Bevy, then crates, then our own)
 
 Bevy: `FixedUpdate`, messages, `Reflect`. Crates: none fits (GAS-like Bevy crates own their attributes, which
-`sf_stats` already does, and are not seeded or saveable). Ours: `sf_stats`, `sf_records` (defs, runtime-created
-records), `sf_rules`, `sf_ids` (keys, seeded rolls), `sf_rpg::GameTime` (world clock).
+`ol_stats` already does, and are not seeded or saveable). Ours: `ol_stats`, `ol_records` (defs, runtime-created
+records), `ol_rules`, `ol_ids` (keys, seeded rolls), `ol_rpg::GameTime` (world clock).
 
 ## Architecture
 
-### Crates: new `sf_effects` (Bevy-free) + `sf_effects_bevy` (thin), not inside `sf_stats`
+### Crates: new `ol_effects` (Bevy-free) + `ol_effects_bevy` (thin), not inside `ol_stats`
 
-- **`sf_effects`**: definitions, effect lists, source definitions, `ActiveSet`, `SpellBook`, `EffectOp`, pure
-  `apply`/`tick`, the rules seam and its modern defaults, events, save types. Deps: `sf_stats`, `sf_records`,
-  `sf_rules`, `sf_ids`, `serde`, `smallvec`.
-- **`sf_effects_bevy`**: `Effects` component (`ActiveSet` + `SpellBook`) on characters, `EffectCommand` queue,
+- **`ol_effects`**: definitions, effect lists, source definitions, `ActiveSet`, `SpellBook`, `EffectOp`, pure
+  `apply`/`tick`, the rules seam and its modern defaults, events, save types. Deps: `ol_stats`, `ol_records`,
+  `ol_rules`, `ol_ids`, `serde`, `smallvec`.
+- **`ol_effects_bevy`**: `Effects` component (`ActiveSet` + `SpellBook`) on characters, `EffectCommand` queue,
   `EffectSystems` fixed-tick sets, event messages, save hooks. No logic.
-- **Why not `sf_stats`**: effects have their own lifecycle (sources, stacking, dispel, books, casting), reach
-  non-sheet systems (locks, teleport, summons, AI) through requests, and need the world clock; `sf_stats` stays a
-  value store with one write path (its effect seam assumes a separate runtime), as `sf_combat` sits beside it.
+- **Why not `ol_stats`**: effects have their own lifecycle (sources, stacking, dispel, books, casting), reach
+  non-sheet systems (locks, teleport, summons, AI) through requests, and need the world clock; `ol_stats` stays a
+  value store with one write path (its effect seam assumes a separate runtime), as `ol_combat` sits beside it.
 
 ## Data model
 
@@ -167,9 +167,9 @@ pub struct EffectOut { stat_ops: Vec<(StatOwner, StatOp, Cause)>, requests: Vec<
 ```
 
 `EffectCtx { target: ActorRef, tick: Tick, dt: f32, time: GameTime, ids: &mut EffectIdAlloc }`. The step reads
-sheets, never writes them: it returns `StatOp`s the host applies through `sf_stats::apply` in the same tick (an
+sheets, never writes them: it returns `StatOp`s the host applies through `ol_stats::apply` in the same tick (an
 `Absorb` gives two owners, one `Cause { kind: Effect, source }`). **Pure**: same inputs, same bytes and outputs.
-Randomness only through `RollSeed` (hash of instance id, effect index, tick, salt; `sf_ids` roll helper).
+Randomness only through `RollSeed` (hash of instance id, effect index, tick, salt; `ol_ids` roll helper).
 
 ### Application pipeline (one source lands on one target)
 
@@ -209,8 +209,8 @@ end, but nothing they do raises its health (stats.md "Operations", the depleted 
 
 ### Worn items (as built 2026-12-22)
 
-No `Equip`/`Unequip` ops: `worn_ops` (`sf_effects/src/worn.rs`) compares what is worn with the running `ItemConstant`
-instances (item, record) and gives the `Inflict`/`End` ops; `sf_effects_bevy` runs it on `WornSources` before each tick's
+No `Equip`/`Unequip` ops: `worn_ops` (`ol_effects/src/worn.rs`) compares what is worn with the running `ItemConstant`
+instances (item, record) and gives the `Inflict`/`End` ops; `ol_effects_bevy` runs it on `WornSources` before each tick's
 commands. Instances are saved with their rolls, not rebuilt from the loadout (the E5 question under "Saves").
 
 ## The rules seam
@@ -235,7 +235,7 @@ pub trait ItemModel: Send + Sync {
 - Queries carry `SheetRead`s (caster, target), the defs, the source and the **uniform rolls** the runtime drew
   (`rolls: [f32; 2]`). Each implementor gathers its numbers into one rule input and calls a pure `fn(&In) -> Out`
   (rule-hooks.md: the whole input in one struct, GMSTs as fields, outputs numbers or small records, never ops; no
-  `sf_rules` registry yet, owner 2026-11-08: Rust first, the id lives in the fn's doc). Framework rules: `sf.effects.cast`, `sf.effects.magnitude`, `sf.effects.protect`,
+  `ol_rules` registry yet, owner 2026-11-08: Rust first, the id lives in the fn's doc). Framework rules: `sf.effects.cast`, `sf.effects.magnitude`, `sf.effects.protect`,
   `sf.effects.resist`, `sf.effects.item_charge`; content declares its own (`mw.effects.*`) for its formulas.
 - **Modern defaults (`StandardEffectRules`)**: casting never fizzles (chance 1 when the pool covers the cost; the
   skill lowers the cost); magnitude uniform in `[min, max]`; resist deterministic `1 - min(resist - weakness,
@@ -252,13 +252,13 @@ spends `cost` with `PoolAdjust` on the caster's `Mana` role; roll `rolls[0] < ch
 (cost spent); powers record `power_used = time`; then delivery: self entries `Inflict` on the
 caster now; touch entries go out as `EffectRequest::Touch { target, delivery }` for the caller's contact (a
 melee-range ray or combat hit volume); target entries are handed to the projectile owner as
-`EffectRequest::Launch(Delivery { source, class, caster, entries, rolls })` (`sf_effects/src/op.rs`), which flies
+`EffectRequest::Launch(Delivery { source, class, caster, entries, rolls })` (`ol_effects/src/op.rs`), which flies
 them (combat-delivery.md) and on impact runs `Delivery::inflict()` once per target it lands on (same rolls: the
 same cast lands the same values). **Area**: on landing at a point, the caller passes the candidates within the largest area sorted by stable
 id; each entry lands on those within its own radius. The cast animation and its release frame are the action layer's
 (action.md); this op runs at the release tick.
 
-Items: `UseItem` spends charge through `ItemModel` (charge is `sf_rpg` item state; the new value comes back as an
+Items: `UseItem` spends charge through `ItemModel` (charge is `ol_rpg` item state; the new value comes back as an
 event); the caller consumes `Once` items; `OnStrike` follows a landed combat hit (combat.md "The rules seam");
 `Equip`/`Unequip` keep `ItemConstant` instances equal to the loadout. As built (2026-12-22): the op carries the entries (an
 item's magic is no row of the source table), `charge: None` is a use that costs none (`Once`), too little is
@@ -273,7 +273,7 @@ CasterGone | Invalid | Cleared }`, `CastSucceeded { caster, source, tick }`, `Ca
 `CastRefused`, `PowerUsed`, `BookChanged { owner, source, added }`, `ItemUsed { user, item, source, spent, tick }`.
 `EffectRequest`: `Effect { kind, phase: Start | End, target, caster, instance, index, effect, magnitude, arg,
 tick }` (a `Request` effect started or ended), `Touch { target, delivery }`, `Launch(Delivery)` (as built,
-`sf_effects/src/op.rs`).
+`ol_effects/src/op.rs`).
 Presentation (VFX, sounds, HUD icons, messages) reads events and the active set, never writes them.
 
 ## Per-tick pipeline (fixed tick, 60 Hz)
@@ -286,7 +286,7 @@ ops next tick); **Out** (stat ops into the same tick's `StatCommand` queue; even
 
 **Clocks** (E4; ROADMAP 1.17): durations, rates and cooldowns count fixed ticks (`Time<Fixed>`, numbered by
 `StatTick`; real seconds as OpenMW, no timescale); power recharges read `EffectClock(GameMinutes)`, fed by the game
-from its calendar. The 1.17 fix writes `EffectClock` (and `StatTick`) from the one host clock; `sf_effects` is unchanged.
+from its calendar. The 1.17 fix writes `EffectClock` (and `StatTick`) from the one host clock; `ol_effects` is unchanged.
 
 ## Saves
 
@@ -295,9 +295,9 @@ from its calendar. The 1.17 fix writes `EffectClock` (and `StatTick`) from the o
   `tick` on load. Innate sources are kept (E4): re-landing them from the book would re-apply base changes the sheet
   already holds (a pool fortify's shifted current) and churn ids; E5 decides whether `ItemConstant` sources are
   rebuilt from the loadout instead. `EffectIdAlloc` in the world section **`sf/effects`** v1 (E4: `sf/meta` belongs to
-  `sf_save` and would need a `META_VERSION` bump; owner question); restored sets also move it past their ids.
+  `ol_save` and would need a `META_VERSION` bump; owner question); restored sets also move it past their ids.
 - **Load order** (stats S8): sheets load clamped-off; the effect runtime **re-registers modifiers only**
-  (`sf_effects::reregister`: `AddModifier` of running effects, shifting ones as plain; no `Damage` or `PoolAdjust`:
+  (`ol_effects::reregister`: `AddModifier` of running effects, shifting ones as plain; no `Damage` or `PoolAdjust`:
   those results are already in the saved sheet) on the building sheet, then one settle. The sheet and its effects load in one step
   (player at `CHARACTERS` order, NPCs at spawn), so nothing runs between them.
 - **Player**: `CharacterSave` gains `effects: Option<EffectsSave>`: `sf.character` **v4**; step v3 → v4 sets `None`,
@@ -347,10 +347,10 @@ One deliverable plus its test per slice; E1-E3 are Bevy-free.
 
 | Slice | Deliverable | Test |
 |---|---|---|
-| **E1** core (written) | `sf_effects`: stat archetypes, `ActiveSet`, `Inflict`/`End`/`EndBySource`/`Skip`, `apply`/`tick`, stacking, events, `TestRules` | lifecycle + stacking + determinism tests above |
+| **E1** core (written) | `ol_effects`: stat archetypes, `ActiveSet`, `Inflict`/`End`/`EndBySource`/`Skip`, `apply`/`tick`, stacking, events, `TestRules` | lifecycle + stacking + determinism tests above |
 | **E2** rules (written) | `EffectRules` traits, `StandardEffectRules`, `sf.effects.*` rule declarations | exact formula tests; rule In/Out round trip |
 | **E3** book + casting (written) | `SpellBook`, `Learn`/`Forget`/`Cast`/`Cure`, powers on game time, cooldowns, `Request` archetype | book sync, cast refused/fizzle/success, recharge |
-| **E4** Bevy + saves (built) | `sf_effects_bevy` (component, sets, commands, events); `sf.character` v4, NPC blob v1, re-registration order (stats S8) | headless app; save round trip with a fortify and a drain active; old goldens load |
+| **E4** Bevy + saves (built) | `ol_effects_bevy` (component, sets, commands, events); `sf.character` v4, NPC blob v1, re-registration order (stats S8) | headless app; save round trip with a fortify and a drain active; old goldens load |
 | **E5** items + delivery | `UseItem`, `Equip`/`Unequip`, `ItemModel`, touch and area landing, `Launch(Delivery)` request (flight: combat-delivery.md); optional `Inflict.scale`; on-strike from combat outcomes | charge spent; area radius filter; constant effect follows the loadout |
 
 Content slices (first effect set, consumables, abilities, script functions, enchantments, afflictions): adapter spec.
@@ -358,7 +358,7 @@ Content slices (first effect set, consumables, abilities, script functions, ench
 ## As built
 
 Detail per slice: [archive/effects-history.md](archive/effects-history.md) (E1-E4b). Open questions: answered
-2026-11-08. E4 (2026-11-10): `sf_effects_bevy` (`Effects`, `EffectCommand` in, messages out, sets before
+2026-11-08. E4 (2026-11-10): `ol_effects_bevy` (`Effects`, `EffectCommand` in, messages out, sets before
 `StatSystems::Apply`), saves (`EffectsSave`, `reregister`, `sf.character` v4, `sf/effects` v1, NPC blob `effects`
 v1), glue `mw_rpg_bevy::effects`. 0.089 ms effect tick at 500 characters / 2 000 effects (dev profile). Pool fortifies fixed
 2026-11-10 (E1 double count on `KeepRatio` pools, A3 innate fortify lost on a derived pool): `Fortify` is a shifting

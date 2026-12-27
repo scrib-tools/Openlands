@@ -1,5 +1,5 @@
-//! `MA21`: the game's worldspace graph (`sf_nav_bevy::NavWorldGraph`, nav.md "Doors") over its
-//! door links (`sf_world_bevy::DoorLinks`, from `mw_doors_bevy`).
+//! `MA21`: the game's worldspace graph (`ol_nav_bevy::NavWorldGraph`, nav.md "Doors") over its
+//! door links (`ol_world_bevy::DoorLinks`, from `mw_doors_bevy`).
 //!
 //! - Approach points ([`approach_point`]): each link end's walkable point is the pathgrid node of
 //!   that end's cell nearest its arrival position, in front of the door plane (along the arrival
@@ -18,7 +18,7 @@
 //!   links (doors K locked, T trapped, S scripted)` (link ends, links, then refused doors by their
 //!   first reason), after the plugin's `nav: world graph ...` line.
 //!
-//! Spec: `bevyrrowind/docs/specs/ai-adapter.md` (MA21, `AI12c`), `superfargoth/docs/specs/nav.md` "Doors".
+//! Spec: `scrib/docs/specs/ai-adapter.md` (MA21, `AI12c`), `openlands/docs/specs/nav.md` "Doors".
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::hash::BuildHasher;
@@ -31,12 +31,12 @@ use mw_walkers_bevy::door_openers::{DoorOpeners, LockOpeners};
 use mw_walkers_bevy::door_pass::NpcRefusedDoors;
 use mw_walkers_bevy::walkers::{Pathgrids, shared_pathgrids};
 use mw_world::ids;
-use sf_nav::DoorState;
-use sf_nav_bevy::{NavDoorStates, NavLinkRules, NavSystems, NavWorldGraphPlugin, NavWorldGraphStats};
-use sf_records::{RecordDb, RecordId, SourceId};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world::{DoorLink, LinkEnd, Location, PlacementId};
-use sf_world_bevy::DoorLinks;
+use ol_nav::DoorState;
+use ol_nav_bevy::{NavDoorStates, NavLinkRules, NavSystems, NavWorldGraphPlugin, NavWorldGraphStats};
+use ol_records::{RecordDb, RecordId, SourceId};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world::{DoorLink, LinkEnd, Location, PlacementId};
+use ol_world_bevy::DoorLinks;
 use tes3::esp::{Cell, Door, Script};
 
 /// `mw.nav.door_approach_m` ([`DoorApproach::max_m`]) and the approach rule live in Bevy-free

@@ -1,6 +1,6 @@
 [package]
-name = "sf_console"
-description = "Bevy-free dev console core for superfargoth: command registry with typed args, named variables, completion, history, output log"
+name = "ol_console"
+description = "Bevy-free dev console core for openlands: command registry with typed args, named variables, completion, history, output log"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -10,7 +10,7 @@ doctest = false
 
 [dependencies]
 serde.workspace = true
-sf_tunables.workspace = true
+ol_tunables.workspace = true
 thiserror.workspace = true
 
 [lints]

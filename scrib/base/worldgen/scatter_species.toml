@@ -1,12 +1,12 @@
-# WG-E2i.2: scatter v2 species of the "same map at 10x" island (spec superfargoth/docs/specs/worldgen-scatter.md
-# "Adapter data"; format sf_worldgen::scatter_species, WG-E2a). Read by mw_worldgen::flora (WG-E2i.3).
+# WG-E2i.2: scatter v2 species of the "same map at 10x" island (spec openlands/docs/specs/worldgen-scatter.md
+# "Adapter data"; format ol_worldgen::scatter_species, WG-E2a). Read by mw_worldgen::flora (WG-E2i.3).
 #
 # One canopy tree species (owner 2026-11-18), the source's shrubs as one understorey row and its small flora as one
 # ground row. Species are data (owner 2026-11-11: generic, not pack-tuned): no row names a model. At run time the
 # adapter fills each row's model slots from the learned references of its layer, and replaces the learned columns:
 # size bounds (scale range x extent), pose (align, tilt_jitter_deg, offset_m), the slope hat's e_max (v1
 # max_slope_deg) and the region prior. Everything else here is authored: layer, allometry, clusters, shade, hats,
-# classes. Class names are those of the shipped Whittaker table (sf_worldgen climate_classes.toml), which the x10
+# classes. Class names are those of the shipped Whittaker table (ol_worldgen climate_classes.toml), which the x10
 # climate run uses (no --classes).
 #
 # Values without a measurement are `Guess` (the spec's "Tunables" table); the owner's WG-E2 look settles them.
@@ -122,14 +122,14 @@ hat_slope_deg = [0, 0, 40, 50]
 # ---------------------------------------------------------------- rocks (WG-E3f.1, RG-9k)
 # The rock layer's rows (spec worldgen-scatter.md "Rocks (WG-E3)", sizes = longest axis, its Tunables Guesses) and
 # one [rock_units] table per unit of geology.toml. Classes per unit and context are rockgen.md "(e) Typology"
-# "Classes per unit" (RG-9; talus / outcrop / field), every one a row of sf_rockgen classes.toml (RG-9a-f). Units
+# "Classes per unit" (RG-9; talus / outcrop / field), every one a row of ol_rockgen classes.toml (RG-9a-f). Units
 # with `outcrop = false` (tephra, alluvium) have no outcrop context. `field_stone_per_ha` and `rockfall` keep their
 # declared defaults (Guess). At run time the adapter adds the source's learned rock models (`terrain_rock*`, rocks of
 # 14 m or more) to every context a unit or one of its regimes lists, as pack-model entries weighted by their learned
 # count in the unit's regions (mw_worldgen::flora::rock_entries; owner 2026-11-26: the pack's rocks stay).
 #
 # Weathering regimes (RG-9k; rockgen.md "(e)" "Regimes", owner 2026-11-27: climate changes shape AND cover): the
-# framework map for the shipped class table (sf_worldgen rock_regimes.toml), copied. Each unit's lists above its
+# framework map for the shipped class table (ol_worldgen rock_regimes.toml), copied. Each unit's lists above its
 # `regime.*` tables are its lithology set; a regime table replaces only the lists and density it gives, after the
 # spec's regime table: frost swaps fresh joint blocks for frost-shattered `frost_block` and doubles the field stones
 # (blockfield); arid adds `ventifact` to the field stones, `tafoni` on tuff outcrops, and doubles them (pavement);

@@ -11,7 +11,7 @@
 pub mod tunables;
 
 use glam::Vec3;
-use sf_tunables::Def;
+use ol_tunables::Def;
 
 use crate::clump::{Blob, ClumpSpec, clump_blobs, clump_pieces};
 use crate::columns::{ColumnSpec, FanSpec, column_cluster, column_fans};

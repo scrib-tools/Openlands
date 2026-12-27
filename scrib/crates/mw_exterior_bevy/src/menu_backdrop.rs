@@ -1,12 +1,12 @@
 //! What lies behind the main menu (menus.md "### 2. Backdrop and title"): the `ui.backdrop` records of the game and its
-//! mods (`base/records/backdrops.ron`), chosen by `sf_ui::pick_backdrop` under the player's `ui.backdrop.mode`.
+//! mods (`base/records/backdrops.ron`), chosen by `ol_ui::pick_backdrop` under the player's `ui.backdrop.mode`.
 //!
 //! - **Real sizes, off the frame.** An IO task reads each candidate's header ([`look_at`]). Until it answers, and when no
 //!   candidate is chosen, the layer is empty and the background the theme draws shows (`theme.css` `.sf-main-menu`).
 //! - **The layer** is a clipping child of the menu's root behind its parts (`ZIndex(-1)`). It goes with the root and on
 //!   leaving the front end, which stops a video's decode thread. The media inside it is sized by [`fit`]: filling the
 //!   window, or whole over the drawn background; hidden until its size is known (no white flash).
-//! - **A video** is read on an IO task too, then plays looped through `sf_video_bevy::VideoPlayer`.
+//! - **A video** is read on an IO task too, then plays looped through `ol_video_bevy::VideoPlayer`.
 //! - **Falling through.** A candidate that cannot be read, decoded or loaded is marked and the choice made again.
 //! - **The classic look** (`ui.main_menu.look`) has no option: the first of the records marked `first_found` that is there,
 //!   whatever its size, filling the window in its own shape.
@@ -18,13 +18,13 @@ use std::sync::Arc;
 use bevy::prelude::*;
 use bevy::tasks::{IoTaskPool, Task, futures::check_ready};
 use mw_boot_bevy::hot_reload::LiveRecords;
-use sf_app_bevy::AppPhase;
-use sf_app_bevy::bevy_state::prelude::DespawnOnExit;
-use sf_records::RecordDb;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_ui::{BackdropDef, BackdropFile, BackdropKind, BackdropMode, MainMenuLook, backdrop, backdrops, cover_size, fit_backdrop, pick_backdrop, picture_size, shown_aspect};
-use sf_vfs::{Vfs, VfsPath};
-use sf_video_bevy::{VideoDecoderRegistry, VideoFinished, VideoPlayer, VideoSystems, sf_video::VideoDecoders};
+use ol_app_bevy::AppPhase;
+use ol_app_bevy::bevy_state::prelude::DespawnOnExit;
+use ol_records::RecordDb;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_ui::{BackdropDef, BackdropFile, BackdropKind, BackdropMode, MainMenuLook, backdrop, backdrops, cover_size, fit_backdrop, pick_backdrop, picture_size, shown_aspect};
+use ol_vfs::{Vfs, VfsPath};
+use ol_video_bevy::{VideoDecoderRegistry, VideoFinished, VideoPlayer, VideoSystems, ol_video::VideoDecoders};
 
 use crate::main_menu::{Look, MenuMovies};
 

@@ -1,6 +1,6 @@
-# Crafting adapter: Morrowind alchemy, enchanting, soul gems, recharge and spellmaking on `sf_crafting`
+# Crafting adapter: Morrowind alchemy, enchanting, soul gems, recharge and spellmaking on `ol_crafting`
 
-Status: spec written 2026-11-10; alchemy is built (rules A1, host and screen A2), off until the owner has seen it. Framework: [crafting.md](../../../superfargoth/docs/specs/crafting.md)
+Status: spec written 2026-11-10; alchemy is built (rules A1, host and screen A2), off until the owner has seen it. Framework: [crafting.md](../../../openlands/docs/specs/crafting.md)
 (`CraftSession`, `CraftRules`, created records). Also [effects-adapter.md](effects-adapter.md) (`SourceDef`,
 `mw_effects::{effect_cost, spell_cost}`, `MwEffectGmst`), [services-adapter.md](services-adapter.md) (offers
 `mw.spellmaking` 0x08000 and `mw.enchanting` 0x10000 are `Custom` there and are filled here; `BarterTerms`,
@@ -32,7 +32,7 @@ quirks (cumulative enchant costs, the luck cut-off) stay in the classic column, 
 
 ### Crate and records
 
-`mw_crafting` (Bevy-free, hakari-excluded; deps `sf_crafting`, `mw_effects`, `mw_stats`, `mw_rpg` for
+`mw_crafting` (Bevy-free, hakari-excluded; deps `ol_crafting`, `mw_effects`, `mw_stats`, `mw_rpg` for
 `BarterTerms`/`barter_offer`). Records (field names to confirm in `tes3`): INGR (4 x effect, skill, attribute; weight,
 value), APPA (type, quality), ALCH, ENCH (type, cost, charge, flags, effects), SPEL, CREA `soul`, MISC value, item
 `enchant` (capacity, raw) and enchant id, MGEF (flags, base cost, school).
@@ -71,22 +71,22 @@ charge unless Autocalc, then `round(total, GameEnchantment) x iMagicItemCharge{O
 
 ### Alchemy (`mw.alchemy`)
 
-**As built (A1, 2026-12-22; decided by the agents, owner to confirm).** `bevyrrowind/crates/mw_crafting/src/alchemy.rs`,
+**As built (A1, 2026-12-22; decided by the agents, owner to confirm).** `scrib/crates/mw_crafting/src/alchemy.rs`,
 plain functions: `shared_effects`, `Tools::offer`, `apply_tools`, `factor`, `potion`, `brew_one`, `chance`, `revealed`, `potion_record`, `look_of`. The tool table and the reveal rule were read again
 and are as below. The shown chance is the true share of the 100 rolls (`floor(f) + 1`, 100 % from 99), not
 `clamp(f, 0, 100)`. An effect without an MGEF record or base cost is left out where OpenMW throws. The look comes from
 the potion's name, weight, value and effects; the list of looks is the caller's (content).
 
-**As built (A2, 2026-12-22; decided by the agents, owner to confirm).** `bevyrrowind/crates/mw_rpg_bevy/src/alchemy.rs`:
+**As built (A2, 2026-12-22; decided by the agents, owner to confirm).** `scrib/crates/mw_rpg_bevy/src/alchemy.rs`:
 Use on any tool in the bag writes `AlchemyOpen` (refused while an actor is hostile to the player), `AlchemyRequest` (`Fill`,
 `Clear`, `Name`, `Count`, `Brew`, `Close`) changes `AlchemySession`, `Brewer::plan` says what it would make, `AlchemyEvent` is the
 answer. Off (`alchemy.enabled`) until the owner has seen it; the bag's "Mix" verb names that switch (`VerbRow::needs`).
 Looks and sounds: `base/records/brewing.ron` (`mw.brewing`). Choices: nothing in common is refused, uses nothing up and is
 told before a missing name; the suggested name is the first effect the brewer can tell, else a neutral word, so it gives no
 hidden effect away; a typed name stays when the ingredients change. The rolls count the tries as well as the tick, because
-an open screen stops the tick. Since 2026-12-24 the engine stages (`sf_crafting::Staged`) by the way `mw.alchemy` of
+an open screen stops the tick. Since 2026-12-24 the engine stages (`ol_crafting::Staged`) by the way `mw.alchemy` of
 `brewing.ron`: 4 places, 2 at least, none twice; the formulas stay here.
-The screen: `sf_ui_screens::craft_screen` (generic: items, places, result lines, name, amount, Make) with the host
+The screen: `ol_ui_screens::craft_screen` (generic: items, places, result lines, name, amount, Make) with the host
 `mw_rpg_bevy/src/alchemy_screen.rs`. Leaving it by any way ends the session. Choices: the list is by name and shows each
 ingredient's effects the player can tell; one that shares such an effect with a staged one is marked, one that shares an
 unknown effect is not (it would give it away); Brew cannot be pressed while something is missing, the line beside it says
@@ -143,8 +143,8 @@ Eating an ingredient is effects-adapter "Potion use" (`spellutil.cpp` 176-223, s
 
 ### Spellmaking (`mw.spellmaking`)
 
-**As built (A3 rules, 2026-12-23; decided by the agents, owner to confirm).** `bevyrrowind/crates/mw_crafting/src/spellmaking.rs`,
-plain functions without `sf_crafting`; the draft is a list of `tes3` effects: `known_effects`, `add_effect`, `next_range`,
+**As built (A3 rules, 2026-12-23; decided by the agents, owner to confirm).** `scrib/crates/mw_crafting/src/spellmaking.rs`,
+plain functions without `ol_crafting`; the draft is a list of `tes3` effects: `known_effects`, `add_effect`, `next_range`,
 `asked`, `change`, `spell_cost`, `price_base`, `refusal`, `spell_record`. The cost per effect is
 `mw_effects::effect_cost_by(EffectCostMethod::PlayerSpell, ..)`. Choices: a new entry has the first range its effect allows
 of self, touch and target; an effect no range allows is not offered; an effect that takes a skill or an attribute may be in
@@ -156,17 +156,17 @@ only is no name. No game code uses it yet.
 `save:` id at once: learned with `EffectOp::Learn`, readied and cast as any other, named in the HUD and the magic window, there
 after save and load, gone in a game without it (`mw_rpg_bevy/src/effects.rs` `show_made_spells`). Made by a spellmaker, below.
 
-**As built (A3 host, 2026-12-23; decided by the agents, owner to confirm).** `bevyrrowind/crates/mw_rpg_bevy/src/dialogue/spellmaking.rs`,
+**As built (A3 host, 2026-12-23; decided by the agents, owner to confirm).** `scrib/crates/mw_rpg_bevy/src/dialogue/spellmaking.rs`,
 off (`spellmaking.enabled`): the button is only there while it is on (enchanting's is hidden until it exists). The session is a part
 of `Rpg`, so it ends as the open lists do (goodbye, walking away, a load, a new game), and in a fight. `SpellmakingRequest` in,
-`SpellmakingEvent` out; `model` fills `sf_ui_screens::ComposeScreenModel`, `asks` turns a `ComposeIntent` into a request. The
+`SpellmakingEvent` out; `model` fills `ol_ui_screens::ComposeScreenModel`, `asks` turns a `ComposeIntent` into a request. The
 screen is below. Choices: the name starts as the first effect's; cost and chance are the magic window's own (`magic_window::shown`), so
 the cost is the one the player's skill lowers and no chance is shown while casts never fail; a spell nothing would come of is
 refused, as a seller's list does; a known spell is refused after the record is found and before the gold; the sound is
 `mw.brewing` `spell`.
 
 **As built (A3 screen, 2026-12-23; decided by the agents, owner to confirm).** `dialogue/spellmaking_screen.rs` over the
-generic `sf_ui_screens::compose_screen`. The open effect's values stand under its line, not in a second window as in OpenMW;
+generic `ol_ui_screens::compose_screen`. The open effect's values stand under its line, not in a second window as in OpenMW;
 adding an effect opens them, Back or Done closes them. The world goes on, as in the conversation under it (OpenMW pauses).
 Buying closes the screen, back to the conversation.
 
@@ -293,7 +293,7 @@ leaves it, so the piece stacks with whole ones. A damaged stack is mended as one
 - The sounds are `ui.feel` rows in `records/self_repair.ron`. Invisibility is not broken, as by no use of an item yet.
 
 **As built (RP3, screen, 2026-12-23; decided by the agents, owner to confirm).** `mw_rpg_bevy/src/self_repair_screen.rs` over
-`sf_ui_screens::sheet_screen`, the window of rows of the magic menu, unchanged: left the damaged pieces with condition as
+`ol_ui_screens::sheet_screen`, the window of rows of the magic menu, unchanged: left the damaged pieces with condition as
 number and line, right the tool in use (uses, quality) and Close, at the bottom what came of the last try and what stops the
 next. Choosing a piece is one try; the window stays open and the world waits. A piece that is whole leaves the list: the
 focus goes to the next one, at the end to the one before, with none left to Close. The smith's list was not reused: it is

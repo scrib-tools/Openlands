@@ -11,14 +11,14 @@ doctest = false
 
 [dependencies]
 serde.workspace = true
-sf_tunables.workspace = true
+ol_tunables.workspace = true
 
 [dev-dependencies]
 serde_json.workspace = true
 mw_install.workspace = true
 # Loading generated modules in a real sandboxed context (tests only).
-sf_script.workspace = true
-sf_vfs.workspace = true
+ol_script.workspace = true
+ol_vfs.workspace = true
 tes3 = { workspace = true, features = ["esp"] }
 
 [lints]

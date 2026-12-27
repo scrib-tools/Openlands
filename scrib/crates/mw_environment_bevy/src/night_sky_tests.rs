@@ -2,7 +2,7 @@
 #![allow(clippy::float_cmp, reason = "exact values: OpenMW's piecewise results and clamped opacities")]
 
 use super::*;
-use sf_sky_bevy::sf_sky::{MoonState, SkyState, Weather};
+use ol_sky_bevy::ol_sky::{MoonState, SkyState, Weather};
 
 fn settings() -> SkySettings {
     let mut s = SkySettings::default();
@@ -14,7 +14,7 @@ fn at(s: &SkySettings, day: f64, hour: f64) -> SkyState {
     s.evaluate(&SkyClock::at(day, hour, &s.calendar), &Weather::default())
 }
 
-/// Radiance of the full disk per unit tint and transmittance, nits (`sf_sky_bevy` night pass:
+/// Radiance of the full disk per unit tint and transmittance, nits (`ol_sky_bevy` night pass:
 /// full illuminance over the drawn solid angle).
 fn disk_radiance(m: &MoonState) -> f32 {
     let r = m.angular_size * 0.5;
@@ -87,7 +87,7 @@ fn secunda_disk_is_as_bright_as_massers() {
 #[test]
 #[ignore = "measurement: NS-3 Secunda's elevation at the checked scenes, earlier circuit vs OpenMW model"]
 fn old_circuit_put_secunda_at_the_horizon() {
-    use sf_sky_bevy::sf_sky::{ExposureRange, KeyCurve, luminance};
+    use ol_sky_bevy::ol_sky::{ExposureRange, KeyCurve, luminance};
     // The game's night calibration (`mw_assets::LightCalibration`: floor 4 nits, EV floor 3.5).
     let mut new = settings();
     new.exposure_range = ExposureRange { min_ev100: 3.5, ..ExposureRange::default() };

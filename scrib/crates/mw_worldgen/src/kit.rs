@@ -10,7 +10,7 @@
 //! is not turned so that +y is the door side: `doors[].facing_deg` says where each door looks.
 //!
 //! - `id`: the model's VFS path; `tags`: `base:<record id>` of each base record using it.
-//! - `kind`: the first rule of `bevyrrowind/base/data/worldgen-kit.toml` ([`KitTable`]) whose pattern is a substring of
+//! - `kind`: the first rule of `scrib/base/data/worldgen-kit.toml` ([`KitTable`]) whose pattern is a substring of
 //!   the lower-case id; `prop` when none matches.
 //! - `footprint`: convex hull (counter-clockwise) of the model's visible vertices projected on the ground;
 //!   `obb`: the minimum-area rectangle of the hull (rotating calipers over its edges; `yaw_deg` in `[0, 90)`).
@@ -49,10 +49,10 @@ use std::time::Instant;
 
 use glam::{DQuat, DVec3, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_coords::WorldTransform;
-use sf_records::RecordDb;
-use sf_world::PlacementClass;
-use sf_worldgen::filter::Declared;
+use ol_coords::WorldTransform;
+use ol_records::RecordDb;
+use ol_world::PlacementClass;
+use ol_worldgen::filter::Declared;
 
 use crate::DumpError;
 use crate::site::{self, SiteParams, convex_hull};
@@ -63,7 +63,7 @@ use crate::x10::Bounds;
 pub const FORMAT: u32 = 1;
 /// File name of the catalogue (contract).
 pub const KIT_FILE: &str = "kit.json";
-/// The shipped kind table's path in the game's base folder (`bevyrrowind/base/data/worldgen-kit.toml`).
+/// The shipped kind table's path in the game's base folder (`scrib/base/data/worldgen-kit.toml`).
 pub const BUILTIN_PATH: &str = "data/worldgen-kit.toml";
 /// Its text, read at run time.
 pub static BUILTIN: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| mw_base::GAME.text(BUILTIN_PATH));
@@ -1180,7 +1180,7 @@ pub fn run(db: &RecordDb, bounds: Bounds<'_>, meshes: Meshes<'_>, args: &KitArgs
     let anchors: Vec<(&str, &[KitRef])> = found.iter().zip(&per_anchor).map(|(f, r)| (f.name.as_str(), r.as_slice())).collect();
     let style = args.table.style.as_ref().map_or_else(String::new, |s| format!(", style {}", s.name));
     let producer =
-        format!("bevyrrowind worldgen-kit (mw_worldgen::kit, S1){style}, exterior of {}", dumped.plugins.join(" + "));
+        format!("scrib worldgen-kit (mw_worldgen::kit, S1){style}, exterior of {}", dumped.plugins.join(" + "));
     let terrain = |p: [f64; 2]| Some(src.bilinear(p[0], p[1]));
     let built = build_anchors(&producer, &anchors, meshes, &terrain, &args.table, &args.params);
     write(&built.kit, &args.out)?;

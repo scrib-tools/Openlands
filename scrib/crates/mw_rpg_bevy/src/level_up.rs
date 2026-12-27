@@ -1,6 +1,6 @@
-//! The level-up, the game's host (`superfargoth/docs/specs/stats.md` "Level-up offer"): the rule set
-//! (`mw_stats::OpenMwLeveling` behind `sf_stats::LevelingModel`) says when a level is ready and what it offers;
-//! the framework's offer rule (`sf_rpg::level_up`, one `level.offer.*` data row per way in) says where the player
+//! The level-up, the game's host (`openlands/docs/specs/stats.md` "Level-up offer"): the rule set
+//! (`mw_stats::OpenMwLeveling` behind `ol_stats::LevelingModel`) says when a level is ready and what it offers;
+//! the framework's offer rule (`ol_rpg::level_up`, one `level.offer.*` data row per way in) says where the player
 //! takes it; a choice goes back through `StatOp::LevelUp`.
 //!
 //! - **Ready** ([`LevelUpState`]): read from the player's sheet each frame (`LevelingModel::ready`), so a loaded
@@ -9,7 +9,7 @@
 //!   `Slept` or `Waited`, `OpenMW` `waitdialog.cpp` `onWaitingFinished`), or any game system
 //!   ([`OfferTrigger::Asked`]). An ask the rule allows while a level is ready becomes one [`LevelUpOffered`]
 //!   (the screen opens on it).
-//! - **Screen** ([`LEVEL_UP`], `sf_ui_screens::level_up_screen`): opened on an offer, one row per stat the rule
+//! - **Screen** ([`LEVEL_UP`], `ol_ui_screens::level_up_screen`): opened on an offer, one row per stat the rule
 //!   set's `LevelingModel::offer` lists (Fluent `stat-<key>` name, base now and after, `stat-<key>-about` at the right), the
 //!   class's picture, the offer's pick count; Confirm → [`LevelUpChosen`]; Back closes it and the level stays ready. The pause menu lists it while
 //!   `menu_entry` (`mw_exterior_bevy::pause_menu`, no key: CONTRIBUTING "Avoid keys").
@@ -23,18 +23,18 @@ use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use bevy_log::{info, warn};
 use mw_game_core::player::HOST_KEY;
-use sf_ui::{FluentArgs, FluentValue, Localizer, ToastId};
-use sf_vfs::VfsPath;
-use sf_ui_bevy::{ScreenStackRes, Toasts, UiLocalizer, UiRegistryRes, UiScreenRoot};
-use sf_ui_screens::{HudMarks, LevelUpRow, LevelUpScreen, LevelUpScreenEvent, LevelUpScreenModel, ListDetail, ScreenSystems};
-pub use sf_rpg::level_up::OfferTrigger;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::chargen::{ChargenFlow, ChargenStep, StepSource};
-use sf_rpg::level_up::{CUE, LevelOfferRule, OFFER_MENU, OFFER_SLEEP, OFFER_WAIT, TUNABLES as OFFER_TUNABLES};
-use sf_stats_bevy::sf_stats::{CauseKind, StatIdx, StatOp, StatOwner};
-use sf_stats_bevy::{StatCommand, StatIndex, StatRules, StatTableRes, Stats};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::AnyDef;
+use ol_ui::{FluentArgs, FluentValue, Localizer, ToastId};
+use ol_vfs::VfsPath;
+use ol_ui_bevy::{ScreenStackRes, Toasts, UiLocalizer, UiRegistryRes, UiScreenRoot};
+use ol_ui_screens::{HudMarks, LevelUpRow, LevelUpScreen, LevelUpScreenEvent, LevelUpScreenModel, ListDetail, ScreenSystems};
+pub use ol_rpg::level_up::OfferTrigger;
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::chargen::{ChargenFlow, ChargenStep, StepSource};
+use ol_rpg::level_up::{CUE, LevelOfferRule, OFFER_MENU, OFFER_SLEEP, OFFER_WAIT, TUNABLES as OFFER_TUNABLES};
+use ol_stats_bevy::ol_stats::{CauseKind, StatIdx, StatOp, StatOwner};
+use ol_stats_bevy::{StatCommand, StatIndex, StatRules, StatTableRes, Stats};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::AnyDef;
 use smallvec::SmallVec;
 
 use crate::chargen::PlayerIdentity;
@@ -312,7 +312,7 @@ fn open_level_up(
     let Some(sheet) = index.get(StatOwner::Player(HOST_KEY)).and_then(|e| sheets.get(e).ok()) else { return };
     let (mut model, stats_of_rows) = screen_model(localizer.as_deref().map(|l| &l.0), &stats, &rules, sheet);
     let there = |file: &str| VfsPath::new(file).is_ok_and(|p| vfs.as_ref().is_some_and(|v| v.0.contains(&p)));
-    model.picture = identity.and_then(|i| class_picture(&stats.db, &i.class, there)).map(|file| format!("sf_ui_content://{file}"));
+    model.picture = identity.and_then(|i| class_picture(&stats.db, &i.class, there)).map(|file| format!("ol_ui_content://{file}"));
     commands.spawn((UiScreenRoot(LEVEL_UP.into()), LevelUpScreen::new(model), LevelUpRows(stats_of_rows)));
     if let Err(e) = stack.0.push(&registry.0, LEVEL_UP) {
         warn!("level-up screen: {e:?}");

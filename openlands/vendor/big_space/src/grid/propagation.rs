@@ -436,7 +436,7 @@ impl Grid {
             if changed {
                 *global_transform = parent.mul_transform(*transform);
             }
-            // superfargoth patch: `mark_dirty_trees` flags every ancestor of
+            // openlands patch: `mark_dirty_trees` flags every ancestor of
             // a changed entity, so an unflagged subtree under an unchanged
             // parent has nothing to update.
             if !changed && tree.is_some_and(|t| !t.is_changed()) {

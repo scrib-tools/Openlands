@@ -2,7 +2,7 @@
 // falloff per place, `fog_map.wesl`) and the optical depth of every view ray through it
 // (`valley_march.wesl`), shared by their writers and by every reader of the fog: `fog_column`
 // (solid and blended surfaces), the sun visibility's weights and the froxels. CPU twin:
-// `sf_atmos::valley_fog` (change both together).
+// `ol_atmos::valley_fog` (change both together).
 
 // Extinction at altitude `h` over a texel (start altitude, density, falloff).
 fn valley_density(t: vec3<f32>, h: f32) -> f32 {

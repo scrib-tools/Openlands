@@ -16,8 +16,8 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_action::{CharacterId, TICK_HZ, Tick};
-use sf_tunables::{Def, Net, Source, Unit, def};
+use ol_action::{CharacterId, TICK_HZ, Tick};
+use ol_tunables::{Def, Net, Source, Unit, def};
 use smallvec::SmallVec;
 
 pub const MELEE: Def<u32> = def!(count "combat.npc.tokens.melee" = 2)

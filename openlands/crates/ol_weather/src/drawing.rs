@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use glam::DVec2;
 use serde::Deserialize;
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 use crate::book::WeatherBook;
 use crate::map::ClimateRaster;

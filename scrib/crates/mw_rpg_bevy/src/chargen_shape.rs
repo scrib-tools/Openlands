@@ -1,5 +1,5 @@
-//! The creation's step of shaping a person (`superfargoth/docs/specs/human-creator.md`, "Design (way C)"): its rows on
-//! `sf_ui_screens`' [`ChargenBody::Rows`], and what the player's asks do to the [`Shaping`] behind them.
+//! The creation's step of shaping a person (`openlands/docs/specs/human-creator.md`, "Design (way C)"): its rows on
+//! `ol_ui_screens`' [`ChargenBody::Rows`], and what the player's asks do to the [`Shaping`] behind them.
 //!
 //! - **In front**: whom to start from, whom to be a little like and how much, the sliders the step's record names, a button to the rest.
 //!   With the game's own look only the first row stands, and "how much" only while there is a second person.
@@ -12,14 +12,14 @@ use std::sync::Arc;
 use bevy_app::App;
 use bevy_ecs::prelude::Resource;
 use bevy_log::warn;
-use sf_human_bevy::sf_human::HumanShape;
-use sf_human_bevy::sf_human::measures::{Book, Shaping, Start};
-use sf_records::RecordDb;
-use sf_rpg::chargen::ShapeStep;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Net, Scope, Source, Unit, def};
-use sf_ui::{FluentArgs, Localizer};
-use sf_ui_screens::{ChargenBody, ChargenIntent, ChargenRow, ChargenRowKind};
+use ol_human_bevy::ol_human::HumanShape;
+use ol_human_bevy::ol_human::measures::{Book, Shaping, Start};
+use ol_records::RecordDb;
+use ol_rpg::chargen::ShapeStep;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Net, Scope, Source, Unit, def};
+use ol_ui::{FluentArgs, Localizer};
+use ol_ui_screens::{ChargenBody, ChargenIntent, ChargenRow, ChargenRowKind};
 
 use crate::chargen_screen::tr;
 

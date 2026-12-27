@@ -1,5 +1,5 @@
-//! Floating items (buoyancy BY-6, `superfargoth/docs/specs/buoyancy.md` "Build rows"): the game's
-//! CPU water is the floaters' water (`FloatWater` for [`Water`], in `sf_water_host_bevy`), and every dynamic body that
+//! Floating items (buoyancy BY-6, `openlands/docs/specs/buoyancy.md` "Build rows"): the game's
+//! CPU water is the floaters' water (`FloatWater` for [`Water`], in `ol_water_host_bevy`), and every dynamic body that
 //! wakes in a worldspace with CPU water (the exterior, and every interior with a water level: IP-1)
 //! gets a [`Floater`]. Item placements float at the adapter's density (physics-adapter.md "Mass":
 //! the record weight × `KG_PER_WEIGHT` over the body's volume, weightless items at
@@ -25,15 +25,15 @@ use bevy_app::{App, FixedUpdate, PostStartup};
 use bevy_asset::{AssetServer, UntypedHandle};
 use bevy_ecs::prelude::*;
 use mw_physics::{ItemRecords, KG_PER_WEIGHT, WEIGHTLESS_DENSITY};
-use sf_buoyancy_bevy::{BuoyancyPlugin, BuoyancySettings, BuoyancySystems, FloatBody, Floater};
+use ol_buoyancy_bevy::{BuoyancyPlugin, BuoyancySettings, BuoyancySystems, FloatBody, Floater};
 /// The floaters' tunables (`buoyancy.*`), for the app's tunables catalog.
-pub use sf_buoyancy_bevy::TUNABLES;
-use sf_physics_bevy::sf_physics::{BodyId, BodyKind, PhysicsEvent, PhysicsWorld, PontoonParams};
-use sf_physics_bevy::{ItemPivot, Physics, PhysicsBody, PhysicsEvents, PhysicsStreaming, PhysicsSystems, Ragdoll, RagdollMode, Ragdolls};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Group, Lifetime, Net, Scope, Source, Unit, def};
-use sf_world::{IndexedPlacement, Placement, PlacementClass, PlacementId, WorldspaceId};
-use sf_world_bevy::{ActivateCx, LoadedModel, PlacementSpawner, PlacementSpawners, SpawnCx};
+pub use ol_buoyancy_bevy::TUNABLES;
+use ol_physics_bevy::ol_physics::{BodyId, BodyKind, PhysicsEvent, PhysicsWorld, PontoonParams};
+use ol_physics_bevy::{ItemPivot, Physics, PhysicsBody, PhysicsEvents, PhysicsStreaming, PhysicsSystems, Ragdoll, RagdollMode, Ragdolls};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Group, Lifetime, Net, Scope, Source, Unit, def};
+use ol_world::{IndexedPlacement, Placement, PlacementClass, PlacementId, WorldspaceId};
+use ol_world_bevy::{ActivateCx, LoadedModel, PlacementSpawner, PlacementSpawners, SpawnCx};
 
 use crate::water::Water;
 

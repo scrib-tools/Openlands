@@ -7,7 +7,7 @@
 //! (UE Volumetric Fog and Sky Atmosphere's aerial perspective volume; Hillaire
 //! 2020, EGSR, section 5.4): `translucent_fog.wesl`'s `froxel_fog_lookup`
 //! then `froxel_fog_apply` (additive and multiplicative: transmittance only).
-//! The fog owner (`sf_atmos_bevy`) writes [`TranslucentFog`]; a translucent
+//! The fog owner (`ol_atmos_bevy`) writes [`TranslucentFog`]; a translucent
 //! material binds it (texture, sampler, params) and keeps it current. With no
 //! fog owner the resource holds a 1³ clear volume and `params.w == 0`.
 
@@ -53,7 +53,7 @@ pub fn particle_fog_text() -> String {
 }
 
 /// Inserts [`TranslucentFog`] (a clear 1³ volume) unless present, and loads the
-/// `sf_render_order_bevy::translucent_fog` shader module.
+/// `ol_render_order_bevy::translucent_fog` shader module.
 pub(crate) fn init(app: &mut App) {
     if app.world().contains_resource::<bevy_asset::io::embedded::EmbeddedAssetRegistry>() {
         bevy_shader::load_shader_library!(app, "translucent_fog.wesl");

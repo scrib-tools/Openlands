@@ -1,14 +1,14 @@
-//! Ragdolls (physics.md "`sf_ragdoll`", "Ragdolls and the animation blend").
+//! Ragdolls (physics.md "`ol_ragdoll`", "Ragdolls and the animation blend").
 //!
 //! - [`cook`] (`ragdoll.cook`): a [`RagdollDef`] from a skeleton and its
-//!   [`RigProfile`](sf_anim::RigProfile): one capsule body per girdle and
+//!   [`RigProfile`](ol_anim::RigProfile): one capsule body per girdle and
 //!   spine segment (at most 3), neck and head, and limb joint (fingers and
 //!   toes merged into hands and feet), tails and long extra chains up to
 //!   4 bodies; ball joints with swing/twist limits at girdles, spine, neck,
 //!   wrists and ankles, hinges at knees, elbows and hocks; masses from the
 //!   capsule volumes, balanced between neighbors and scaled to the
 //!   adapter's total mass.
-//! - [`RagdollInstance`]: a limp ragdoll in an `sf_physics` world, spawned
+//! - [`RagdollInstance`]: a limp ragdoll in an `ol_physics` world, spawned
 //!   at an animated pose with its velocities, and read back as a local pose
 //!   for the animation's physics input.
 //!
@@ -37,8 +37,8 @@ pub mod steps;
 
 use glam::{Affine3A, Quat, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_anim::cloth::ClothCollider;
-use sf_anim::{LimbKind, RigProfile, SkeletonId};
+use ol_anim::cloth::ClothCollider;
+use ol_anim::{LimbKind, RigProfile, SkeletonId};
 
 pub use cook::{BodyOverride, CORE_REGION, CookParams, JointRanges, RagdollError, RagdollPolicy, Swing, cook};
 pub use instance::{RagdollInstance, RagdollSettings, SpawnPose};
@@ -79,11 +79,11 @@ pub enum RagJointKind {
 }
 
 impl RagJointKind {
-    pub fn physics(self) -> sf_physics::JointKind {
+    pub fn physics(self) -> ol_physics::JointKind {
         match self {
-            Self::Ball { swing, twist } => sf_physics::JointKind::Ball { swing, twist },
-            Self::Hinge { range } => sf_physics::JointKind::Hinge { range },
-            Self::Fixed => sf_physics::JointKind::Fixed,
+            Self::Ball { swing, twist } => ol_physics::JointKind::Ball { swing, twist },
+            Self::Hinge { range } => ol_physics::JointKind::Hinge { range },
+            Self::Fixed => ol_physics::JointKind::Fixed,
         }
     }
 }

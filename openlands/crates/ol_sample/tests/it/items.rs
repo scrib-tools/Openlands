@@ -1,12 +1,12 @@
 //! Items: walked to, picked up, listed, held, put down and picked up again; one more in the text.
 
-use sf_records::{RecordFormat, RecordId, apply_record_file};
-use sf_sample::{Belongings, Feel, Held, Look, Lying, items};
-use sf_tunables::SetBy;
-use sf_tunables_bevy::SetTunable;
-use sf_ui_screens::SheetScreen;
-use sf_world::PlacementOverlay;
-use sf_world_bevy::WorldOverlay;
+use ol_records::{RecordFormat, RecordId, apply_record_file};
+use ol_sample::{Belongings, Feel, Held, Look, Lying, items};
+use ol_tunables::SetBy;
+use ol_tunables_bevy::SetTunable;
+use ol_ui_screens::SheetScreen;
+use ol_world::PlacementOverlay;
+use ol_world_bevy::WorldOverlay;
 
 use super::*;
 

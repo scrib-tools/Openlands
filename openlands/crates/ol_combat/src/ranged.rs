@@ -1,7 +1,7 @@
-//! The tunables of a shot's host (`sf_shots_bevy`): whether there are shots, where they leave from, how long a hit waits for its body, and
+//! The tunables of a shot's host (`ol_shots_bevy`): whether there are shots, where they leave from, how long a hit waits for its body, and
 //! what stays where one ended ([`crate::stuck`], [`crate::lodge`]).
 
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 /// `combat.ranged.enabled`: weapons that shoot do, and what they shot may stay where it ends.
 pub const ENABLED: Def<bool> = def!(bool "combat.ranged.enabled" = false)

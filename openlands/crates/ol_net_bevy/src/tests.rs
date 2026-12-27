@@ -6,12 +6,12 @@ use std::time::Duration;
 use bevy_math::{Vec2, Vec3};
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
 use bevy_transform::components::Transform;
-use sf_action::{ActionState, BASE_RULES, CharacterId, CharacterParams, Command, RuleKey, RuleSet, SlotInfo, SlotTable};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionRules, SfActionPlugin};
-use sf_controller::{GroundHit, GroundProbe, HeightSurface, Locomotion, MoverMode, MoverParams, ProbeQuery, TerrainProbe};
-use sf_coords::WorldPos;
-use sf_net::{Difference, Module, StageName};
-use sf_tunables_bevy::SetBy;
+use ol_action::{ActionState, BASE_RULES, CharacterId, CharacterParams, Command, RuleKey, RuleSet, SlotInfo, SlotTable};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionRules, OlActionPlugin};
+use ol_controller::{GroundHit, GroundProbe, HeightSurface, Locomotion, MoverMode, MoverParams, ProbeQuery, TerrainProbe};
+use ol_coords::WorldPos;
+use ol_net::{Difference, Module, StageName};
+use ol_tunables_bevy::SetBy;
 
 use super::*;
 
@@ -62,7 +62,7 @@ fn at(x: f32, z: f32) -> Place {
 fn app() -> App {
     let slots = ["loco.move", "air.fall"].into_iter().fold(SlotTable::new(), |t, s| t.with(s, SlotInfo::looping()));
     let mut app = App::new();
-    app.add_plugins((TimePlugin, SfActionPlugin::<Flat>::default(), NetPlugin))
+    app.add_plugins((TimePlugin, OlActionPlugin::<Flat>::default(), NetPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .insert_resource(Flat(TerrainProbe(Plane)))
         .insert_resource(ActionRules { rules: RuleSet::from_ron(&BASE_RULES).expect("base rules"), slots: Box::new(slots) })
@@ -316,7 +316,7 @@ fn how_long_a_silent_game_stays_on_the_list_is_the_tunables() {
     run(&mut [&mut ben, &mut ann], 10);
     assert_eq!(seen(&ben).len(), 1);
     let mut tunables = ben.world_mut().resource_mut::<Tunables>();
-    let forget = tunables.id_of(&sf_net::tunables::NEAR_FORGET_S).expect("registered");
+    let forget = tunables.id_of(&ol_net::tunables::NEAR_FORGET_S).expect("registered");
     tunables.write(forget, 0.5_f32, SetBy::Console).expect("in range");
     drop(ann);
     run(&mut [&mut ben], 40);

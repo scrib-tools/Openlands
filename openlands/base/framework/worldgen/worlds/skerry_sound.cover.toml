@@ -1,4 +1,4 @@
-# Grass of Skerry Sound (made up). Format: sf_worldgen::world::cover. One more kind needs: a [[plant]], its [[style]]
+# Grass of Skerry Sound (made up). Format: ol_worldgen::world::cover. One more kind needs: a [[plant]], its [[style]]
 # and a line in a [[grow]] row. Every number is a Guess: nobody has judged the look.
 format = 1
 road_m = 0.4

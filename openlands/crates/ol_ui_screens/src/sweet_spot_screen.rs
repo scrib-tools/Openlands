@@ -18,7 +18,7 @@ use bevy_input::mouse::{AccumulatedMouseMotion, MouseButton};
 use bevy_math::Rot2;
 use bevy_time::{Real, Time};
 use bevy_ui::prelude::*;
-use sf_ui_bevy::{ScreenStackRes, UiAction, UiActionEvent, UiActionTag, UiHandlesBack, UiOwnsFocus, UiScreenRoot, UnderToasts};
+use ol_ui_bevy::{ScreenStackRes, UiAction, UiActionEvent, UiActionTag, UiHandlesBack, UiOwnsFocus, UiScreenRoot, UnderToasts};
 
 use crate::is_target;
 use crate::labels::ScreenLabels;

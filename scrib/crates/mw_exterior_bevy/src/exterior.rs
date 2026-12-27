@@ -1,8 +1,8 @@
-//! `bevyrrowind view <exterior cell>`: the streamed exterior (ROADMAP M2).
+//! `scrib view <exterior cell>`: the streamed exterior (ROADMAP M2).
 //!
 //! Everything comes from bake products: the world index streams placements
-//! around the camera (`sf_world_bevy`), the terrain streams its clipmaps
-//! (`sf_terrain_bevy`), the sky lights it (`sf_sky_bevy`). The content pack
+//! around the camera (`ol_world_bevy`), the terrain streams its clipmaps
+//! (`ol_terrain_bevy`), the sky lights it (`ol_sky_bevy`). The content pack
 //! supplies the parts only it knows (`PlacementSpawner`s):
 //!
 //! - cooked statics, doors, containers, activators and items: the
@@ -10,9 +10,9 @@
 //!   ([`mw_assets::cooked::cooked_material`]);
 //! - models the bake didn't cook (animated, skinned): the runtime NIF path;
 //! - lights: the NIF (lights attach at `AttachLight`) plus a point light;
-//! - actors: dressed, idling characters (`sf_character_bevy`, `actors.rs`).
+//! - actors: dressed, idling characters (`ol_character_bevy`, `actors.rs`).
 //!
-//! Spec: `docs/specs/world-adapter.md`, `superfargoth/docs/specs/streaming.md`.
+//! Spec: `docs/specs/world-adapter.md`, `openlands/docs/specs/streaming.md`.
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::PathBuf;
@@ -26,29 +26,29 @@ use bevy::core_pipeline::prepass::{DepthPrepass, MotionVectorPrepass};
 use bevy::render::occlusion_culling::OcclusionCulling;
 use bevy::prelude::*;
 use bevy::render::view::screenshot::{Screenshot, save_to_disk};
-use sf_diag_bevy::{GateStatus, ReadyGate};
+use ol_diag_bevy::{GateStatus, ReadyGate};
 use bevy::transform::TransformPlugin;
 use bevy::world_serialization::{WorldAsset, WorldAssetRoot};
 use glam::DVec3;
 use mw_assets::{LightCalibration, MwAssetsPlugin};
 use mw_world::{LightInfo, ids};
-use sf_bake::{Manifest, Store};
-use sf_coords::WorldPos;
-use sf_diag_bevy::{DiagCounters, DiagScenario, FlyThroughPose};
-use sf_model::steps::MeshCookStep;
-use sf_model_bevy::{BAKED_SOURCE, BakedManifest, baked_source};
-use sf_sky_bevy::GameClock;
-use sf_sky_bevy::sf_sky::SkySettings;
-use sf_sky_bevy::{MoonLight, SkyCamera, SkyPlugin, SkyRenderOptions, SunLight};
-use sf_weather_bevy::{WindPin, WeatherOverrides, WeatherPlugin, WeatherSite, WeatherSystems};
-use sf_terrain_bevy::sf_terrain::TerrainTiles;
-use sf_terrain_bevy::sf_terrain::bake::BakedTerrain;
-use sf_terrain_bevy::{TerrainCamera, TerrainDebug, TerrainOrigin, TerrainPlugin, TerrainSettings, TerrainStats, TerrainSystems, TerrainWorld};
-use sf_vfs::Vfs;
-use sf_world::bake::BakedIndex;
-use sf_world::{IndexedPlacement, PlacementClass};
-use sf_app_bevy::{AppPhase, WorldAlive};
-use sf_app_bevy::bevy_state::prelude::{DespawnOnExit, OnEnter, State, in_state};
+use ol_bake::{Manifest, Store};
+use ol_coords::WorldPos;
+use ol_diag_bevy::{DiagCounters, DiagScenario, FlyThroughPose};
+use ol_model::steps::MeshCookStep;
+use ol_model_bevy::{BAKED_SOURCE, BakedManifest, baked_source};
+use ol_sky_bevy::GameClock;
+use ol_sky_bevy::ol_sky::SkySettings;
+use ol_sky_bevy::{MoonLight, SkyCamera, SkyPlugin, SkyRenderOptions, SunLight};
+use ol_weather_bevy::{WindPin, WeatherOverrides, WeatherPlugin, WeatherSite, WeatherSystems};
+use ol_terrain_bevy::ol_terrain::TerrainTiles;
+use ol_terrain_bevy::ol_terrain::bake::BakedTerrain;
+use ol_terrain_bevy::{TerrainCamera, TerrainDebug, TerrainOrigin, TerrainPlugin, TerrainSettings, TerrainStats, TerrainSystems, TerrainWorld};
+use ol_vfs::Vfs;
+use ol_world::bake::BakedIndex;
+use ol_world::{IndexedPlacement, PlacementClass};
+use ol_app_bevy::{AppPhase, WorldAlive};
+use ol_app_bevy::bevy_state::prelude::{DespawnOnExit, OnEnter, State, in_state};
 
 use mw_devtools_bevy::perf::{Off, Part};
 use mw_devtools_bevy::ready::settled;
@@ -58,9 +58,9 @@ pub use mw_rpg_bevy::chargen_questions::IniQuestions;
 pub use mw_game_core::exterior::{
     CAPTURE_STABLE_FRAMES, CAPTURE_TIMEOUT_SECS, CLOUD_WORLD_SCALE, ExteriorCamera, Quality, Settled, pinned_clouds,
 };
-use sf_world_bevy::big_space::prelude::{CellCoord, FloatingOrigin};
-use sf_world_host_bevy::sync_origin;
-use sf_world_bevy::{
+use ol_world_bevy::big_space::prelude::{CellCoord, FloatingOrigin};
+use ol_world_host_bevy::sync_origin;
+use ol_world_bevy::{
     ActiveWorldspace, FadeTransition, LoadedModel, ModelMaterials, ModelTemplate, PlacementSpawner, PlacementSpawners, SpawnCx,
     StaticSpawner, Streaming, StreamingAnchor, StreamingConfig, StreamingDebug, StreamingSystems, SubtreeLayers, SubtreeRange, TemplateLod,
     WorldIndexSource, WorldStreamingPlugin, WorldspaceRegistry, spawn_template, to_grid,
@@ -96,7 +96,7 @@ pub struct ExteriorOptions {
     pub far_tint: bool,
     /// Depth + motion-vector prepass with occlusion culling (A/B experiment).
     pub prepass: bool,
-    /// `--mute`: the master bus stays muted for this run (`sf_audio_bevy::SessionMute`); the
+    /// `--mute`: the master bus stays muted for this run (`ol_audio_bevy::SessionMute`); the
     /// player's saved volumes are untouched.
     pub mute: bool,
     pub hour: f64,
@@ -113,10 +113,10 @@ pub struct ExteriorOptions {
     pub fog: Option<f32>,
     /// The live weather (M6 WE3): records, state and the grid's climates.
     pub weather: Option<mw_environment_bevy::weather::WeatherSetup>,
-    /// Quality preset (`--quality`, else `BEVYRROWIND_QUALITY`, else High): the start level of
+    /// Quality preset (`--quality`, else `SCRIB_QUALITY`, else High): the start level of
     /// `sf.graphics_preset`.
     pub quality: Quality,
-    /// `--quality` or `BEVYRROWIND_QUALITY` was given: the level is a `CommandLine` request that
+    /// `--quality` or `SCRIB_QUALITY` was given: the level is a `CommandLine` request that
     /// wins over the options menu's saved levels (`graphics_page::apply_start_levels`).
     pub quality_set: bool,
     /// Read the options menu's saved graphics levels (`<user data>/machine.toml`): interactive
@@ -141,16 +141,16 @@ pub struct ExteriorOptions {
     /// `--open-ui`: a screen to open at start (dev screenshots; `dialogue.rs`).
     pub open_ui: Option<String>,
     /// Loaded records: actor placements spawn as dressed characters
-    /// (`sf_character_bevy`; `--off actors` drops them).
-    pub actors: Option<Arc<sf_records::RecordDb>>,
+    /// (`ol_character_bevy`; `--off actors` drops them).
+    pub actors: Option<Arc<ol_records::RecordDb>>,
     /// Dev builds: where the animation hot re-bake reads and writes (MQ21, `anim_hot.rs`); `None` off.
     pub anim_hot: Option<mw_bake::anim_hot::HotBakeSetup>,
     /// `--bodies`: vanilla segmented bodies (default) or smooth (opt-in).
-    pub bodies: sf_character_bevy::SmoothBodies,
+    pub bodies: ol_character_bevy::SmoothBodies,
     /// `--cloth`: robes and skirts authored (default) or simulated (opt-in).
     pub cloth: mw_physics::ClothMode,
     /// The worldspace the camera starts in (the exterior, or an interior).
-    pub worldspace: sf_world::WorldspaceId,
+    pub worldspace: ol_world::WorldspaceId,
     /// The water's shore and region inputs (`water.rs`, W3).
     pub water: mw_environment_bevy::water::WaterInputs,
     /// A synthetic test level (`level.rs`, TS1): `worldspace` is its own.
@@ -175,7 +175,7 @@ pub struct ExteriorOptions {
 
 #[derive(Resource)]
 pub(crate) struct Start {
-    worldspace: sf_world::WorldspaceId,
+    worldspace: ol_world::WorldspaceId,
     eye: DVec3,
     target: DVec3,
     bench: bool,
@@ -188,7 +188,7 @@ pub(crate) struct Start {
 struct Capture {
     path: PathBuf,
     settle: f32,
-    /// CPU settled and GPU pipelines compiled ([`sf_diag_bevy::ReadyGate`]).
+    /// CPU settled and GPU pipelines compiled ([`ol_diag_bevy::ReadyGate`]).
     gate: ReadyGate,
     /// `--screenshot-anyway`: shoot on a gate timeout instead of failing.
     anyway: bool,
@@ -204,7 +204,7 @@ struct Started(Instant);
 struct Player;
 
 /// Scaffold `SeaPlaneScaffold`: a flat sea at Morrowind's sea level, so
-/// coasts read on screen. Removal path: `sf_water` (M6) replaces it.
+/// coasts read on screen. Removal path: `ol_water` (M6) replaces it.
 #[derive(Component)]
 struct SeaPlaneScaffold;
 
@@ -224,7 +224,7 @@ pub fn run(vfs: Arc<Vfs>, options: ExteriorOptions) -> Result<(), Box<dyn std::e
 
 /// The last lines for a crash report, and the per-system sums when they are asked for.
 fn log_layers(app: &mut App) -> Option<bevy::log::BoxedLayer> {
-    let layers: Vec<_> = [sf_diag_bevy::crash::log_layer(app), sf_diag_bevy::system_times::layer()].into_iter().flatten().collect();
+    let layers: Vec<_> = [ol_diag_bevy::crash::log_layer(app), ol_diag_bevy::system_times::layer()].into_iter().flatten().collect();
     (!layers.is_empty()).then(|| Box::new(layers) as bevy::log::BoxedLayer)
 }
 
@@ -237,8 +237,8 @@ fn log_layers(app: &mut App) -> Option<bevy::log::BoxedLayer> {
 pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<App, Box<dyn std::error::Error>> {
     let ext = ids::exterior();
     let manifest = Arc::new(options.manifest);
-    if manifest.get(sf_world::bake::DIR_STEP, ext.as_str()).is_none() {
-        return Err("no baked world index for the exterior: run `bevyrrowind bake`".into());
+    if manifest.get(ol_world::bake::DIR_STEP, ext.as_str()).is_none() {
+        return Err("no baked world index for the exterior: run `scrib bake`".into());
     }
     // A level with `land_draw: Terrain` brings its own tiles (`level/terrain.rs`, shore-sim.md C1); a generated world
     // brings its tiles (`worldgen.rs`); else the bake's.
@@ -253,7 +253,7 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     } else {
         let baked = Arc::new(BakedTerrain::new(options.store.clone(), &manifest, ext.clone()));
         if baked.tiles().is_empty() {
-            return Err("no baked terrain for the exterior: run `bevyrrowind bake`".into());
+            return Err("no baked terrain for the exterior: run `scrib bake`".into());
         }
         baked
     };
@@ -266,11 +266,11 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     // system is added (`bevy_ecs` `SystemMeta::new`). Every system added before it (characters, animation,
     // walkers: all above `DefaultPlugins` here) had dead spans and was missing from every trace (2026-11-22).
     // Its extra layer keeps the last lines for a crash report.
-    if let Some(path) = std::env::var_os("BEVYRROWIND_SYSTEM_TIMES") {
-        sf_diag_bevy::system_times::install(path.into());
+    if let Some(path) = std::env::var_os("SCRIB_SYSTEM_TIMES") {
+        ol_diag_bevy::system_times::install(path.into());
     }
     app.add_plugins(bevy::log::LogPlugin { custom_layer: log_layers, ..default() });
-    app.add_plugins(sf_diag_bevy::system_times::SystemTimesPlugin);
+    app.add_plugins(ol_diag_bevy::system_times::SystemTimesPlugin);
     let render = options.render;
     mw_environment_bevy::render::RenderSettings::init(&mut app);
     mw_game_core::shipped_errors(&mut app);
@@ -281,13 +281,13 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     mw_boot_bevy::ui_theme::add_source(&mut app, vfs.clone());
     let mut extensions = BTreeMap::from([(MeshCookStep::ID.to_owned(), mw_bake::SFMESH_EXT.to_owned())]);
     // Creature bodies' `mesh.rig` products load as cooked models too: the catalog warm-up's skinned representatives.
-    extensions.insert(sf_model::steps::MeshRigStep::ID.to_owned(), mw_bake::SFMESH_EXT.to_owned());
-    extensions.extend(sf_lod_bevy::baked_extensions());
-    extensions.extend(sf_scene_bevy::baked_extensions());
+    extensions.insert(ol_model::steps::MeshRigStep::ID.to_owned(), mw_bake::SFMESH_EXT.to_owned());
+    extensions.extend(ol_lod_bevy::baked_extensions());
+    extensions.extend(ol_scene_bevy::baked_extensions());
     extensions.insert(mw_rpg_bevy::map_ui::TILE_EXT.0.to_owned(), mw_rpg_bevy::map_ui::TILE_EXT.1.to_owned());
     // The far field (far-field.md) when the bake has it and `--off farfield` doesn't drop it.
     // Not in a generated world: the far field is the content's statics.
-    let far_field = !worldgen && manifest.get(sf_lod::products::DIR_STEP, ext.as_str()).is_some() && !options.perf.off.has(Part::FarField);
+    let far_field = !worldgen && manifest.get(ol_lod::products::DIR_STEP, ext.as_str()).is_some() && !options.perf.off.has(Part::FarField);
     app.register_asset_source(
         BAKED_SOURCE,
         baked_source(options.store.clone(), BakedManifest::new((*manifest).clone()), extensions),
@@ -304,13 +304,13 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     // ROADMAP 2.6 (audio.md): sounds, music, listener, doors, emitters, footsteps.
     mw_audio_bevy::add(&mut app, options.actors.clone(), &vfs);
     if options.mute {
-        app.insert_resource(sf_audio_bevy::SessionMute(true));
+        app.insert_resource(ol_audio_bevy::SessionMute(true));
     }
-    app.insert_resource(sf_character_bevy::CharacterSettings { bodies: options.bodies });
+    app.insert_resource(ol_character_bevy::CharacterSettings { bodies: options.bodies });
     // Rain wets and puts out (`magic.world.enabled`, off).
     crate::reacts::add(&mut app);
     // `--off farnpcs`: characters past the crowd C0 threshold hide (crowd-lod.md CROWD-1 ceiling).
-    app.insert_resource(sf_character_bevy::CrowdSettings { hide_far: perf.off.has(Part::FarNpcs) });
+    app.insert_resource(ol_character_bevy::CrowdSettings { hide_far: perf.off.has(Part::FarNpcs) });
     // CW-2 selection gates and CW-7 skin uploads as live tunables (`select.gate`,
     // `render.skin.skip_unchanged`; their old env switches are aliases): `quality_presets::add_gates`.
     if let (Some(db), false) = (options.actors.clone(), perf.off.has(Part::Actors) || perf.off.has(Part::Walkers)) {
@@ -335,9 +335,9 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
         mw_walkers_bevy::physics::add(&mut app, options.store.clone(), (*manifest).clone(), options.physics_debug, options.actors.clone());
         crate::item_surfaces::add(&mut app);
         // Deaths stay testable (owner 2026-11-02: replaces the `I` debug key, PH-14/PH-16).
-        sf_console_bevy::ConsoleAppExt::add_console_command(
+        ol_console_bevy::ConsoleAppExt::add_console_command(
             &mut app,
-            sf_console_bevy::sf_console::CommandSpec::new("kill").help("Kills the NPC under the crosshair, else the nearest one in view (within 40 m)"),
+            ol_console_bevy::ol_console::CommandSpec::new("kill").help("Kills the NPC under the crosshair, else the nearest one in view (within 40 m)"),
             |inv| {
                 let text = inv.ctx.run_system_cached(mw_walkers_bevy::physics::kill_in_view).map_err(|e| e.to_string())??;
                 inv.log.info(&text);
@@ -373,7 +373,7 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     #[cfg(feature = "delirium")]
     app.add_message::<mw_walkers_bevy::physics::HandedBack>().add_systems(Update, forward_delirium_hand_back);
     // Tunables T4/T5a/T5b: the render settings register the shadow, light, GTAO and upscaling tunables
-    // (`sf_sky_bevy::ShadowQualityPlugin` binds them live), `quality_presets` the rest and the preset
+    // (`ol_sky_bevy::ShadowQualityPlugin` binds them live), `quality_presets` the rest and the preset
     // drivers; the loaded profile's `sf.tunable` records go to the `Mod` layer, the quality level of
     // its `sf.graphics_preset` records to `Preset`, `--off` parts and `--texture-cap` to `CommandLine`.
     // Then the options menu's saved levels (T5d, interactive runs) as `User` requests, an explicit
@@ -387,7 +387,7 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     }
     crate::console_names::add(&mut app, options.actors.clone());
     let (presets, start_values) = {
-        let mut tunables = app.world_mut().resource_mut::<sf_tunables_bevy::Tunables>();
+        let mut tunables = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
         let saved = crate::graphics_page::machine_file().filter(|_| options.menu_graphics && !bench);
         let choice = crate::quality_presets::StartChoice {
             quality: options.quality,
@@ -401,32 +401,32 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
         mw_assets::set_parallax(crate::quality_presets::tunables_parallax(&tunables));
         (book, start)
     };
-    app.insert_resource(sf_tunables_bevy::Presets(presets));
+    app.insert_resource(ol_tunables_bevy::Presets(presets));
     crate::quality_presets::bind_live(&mut app);
     crate::quality_presets::add_console(&mut app);
     // The quality preset scales LOD selection and size culling (`lod.*`, live for cells streamed after a
     // change; `--off sizecull`: no size culling) and the far-field handoff (`far.handoff_scale`, at start).
-    let screen = crate::quality_presets::lod_screen(app.world().resource::<sf_tunables_bevy::Tunables>());
-    // Selection gates (CW-2, ROADMAP 1.25; `sf_world::select_gate`): streaming rings, terrain CDLOD and the
+    let screen = crate::quality_presets::lod_screen(app.world().resource::<ol_tunables_bevy::Tunables>());
+    // Selection gates (CW-2, ROADMAP 1.25; `ol_world::select_gate`): streaming rings, terrain CDLOD and the
     // far field's residency pass re-run only once the camera moved or turned past a quantum or an input
-    // changed. Live tunable `select.gate` (alias `BEVYRROWIND_SELECT_GATE=1|0`); `--off selectgate` forces it
+    // changed. Live tunable `select.gate` (alias `SCRIB_SELECT_GATE=1|0`); `--off selectgate` forces it
     // off at the command-line layer. The plugins start with its effective value.
     let select_gate = crate::quality_presets::add_gates(&mut app, perf.off.has(Part::SelectGate));
-    let mut far_settings = sf_lod_bevy::FarFieldSettings::default();
+    let mut far_settings = ol_lod_bevy::FarFieldSettings::default();
     far_settings.levels.screen.bias = start_values.far_handoff_scale;
-    far_settings.select_gate = sf_lod_bevy::FarFieldSettings::select_gate_quanta(select_gate);
+    far_settings.select_gate = ol_lod_bevy::FarFieldSettings::select_gate_quanta(select_gate);
     // Match near NIF calibrated physical emissive (`mw_assets::set_emissive`, B5a).
     far_settings.emissive_nits = mw_assets::emissive_nits();
     far_settings.emissive_exposure_weight = 1.0;
     // The far field sets its own rings; `--near-ring`/`--far-ring` still override them.
     let base = if far_field {
-        sf_lod_bevy::far_streaming_config(StreamingConfig::default(), &far_settings.levels)
+        ol_lod_bevy::far_streaming_config(StreamingConfig::default(), &far_settings.levels)
     } else {
         StreamingConfig::default()
     };
     let mut streaming = streaming_config(base, options.near_ring, options.far_ring);
     streaming.lod = screen;
-    streaming.scheduler.select_gate = sf_world::SchedulerConfig::select_gate_quanta(select_gate);
+    streaming.scheduler.select_gate = ol_world::SchedulerConfig::select_gate_quanta(select_gate);
     // Static material classes (static-scene.md S2); `--off matclass` keeps the mapper's materials.
     streaming.material_classes = !perf.off.has(Part::MatClass);
     streaming.flat_normal_map = !perf.off.has(Part::FlatNormal);
@@ -434,12 +434,12 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     streaming.one_texture_set = perf.off.has(Part::TexVariety);
     // Near statics culled on the GPU only (`NoCpuCulling`): opt-in until its lamp capture lists are fixed
     // (perf-push 2026-11-12: on, the walk stutters 113/min, lamp faces 64k work items). A/B with
-    // `--env BEVYRROWIND_GPU_CULL_STATICS=1`; `--off cpuculltag` forces it off.
-    streaming.gpu_cull_statics = std::env::var_os("BEVYRROWIND_GPU_CULL_STATICS").is_some_and(|v| v == "1")
+    // `--env SCRIB_GPU_CULL_STATICS=1`; `--off cpuculltag` forces it off.
+    streaming.gpu_cull_statics = std::env::var_os("SCRIB_GPU_CULL_STATICS").is_some_and(|v| v == "1")
         && !perf.off.has(Part::CpuCullTag);
     // Pipeline-compile pool while a reveal holds (pipeline-warmup.md W2b): default all cores but 2;
-    // A/B with `--env BEVYRROWIND_COMPILE_THREADS=0` (off, stock 4 async threads) or `=<n>`.
-    streaming.pipeline_compile_threads = std::env::var("BEVYRROWIND_COMPILE_THREADS").ok().and_then(|v| v.parse().ok());
+    // A/B with `--env SCRIB_COMPILE_THREADS=0` (off, stock 4 async threads) or `=<n>`.
+    streaming.pipeline_compile_threads = std::env::var("SCRIB_COMPILE_THREADS").ok().and_then(|v| v.parse().ok());
     // The static scene (default; `--off scene` for the A/B) or the precombine draws the near statics, never both.
     // A generated world: neither (scaffold `WorldgenPlacementStatics`, `worldgen.rs`: both are baked per source cell,
     // its statics are moved placements), so they spawn per placement.
@@ -463,18 +463,18 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
         let settings = bevy::render::settings::WgpuSettings { memory_hints, ..default() };
         plugins = plugins.set(bevy::render::RenderPlugin { render_creation: settings.into(), ..default() });
     }
-    // Threading A/B switches (M2, `superfargoth/docs/research/cpu-frame-audit-2026-11-15.md`), off by default:
-    // `--env BEVYRROWIND_COMPUTE_THREADS=<n>` sizes Bevy's compute pool (default: cores left after IO and async
-    // compute, 8 on the owner's 16-thread laptop); `--env BEVYRROWIND_NO_PIPELINED=1` runs render on the main thread.
-    if let Some(threads) = std::env::var("BEVYRROWIND_COMPUTE_THREADS").ok().and_then(|v| v.parse::<usize>().ok()) {
+    // Threading A/B switches (M2, `openlands/docs/research/cpu-frame-audit-2026-11-15.md`), off by default:
+    // `--env SCRIB_COMPUTE_THREADS=<n>` sizes Bevy's compute pool (default: cores left after IO and async
+    // compute, 8 on the owner's 16-thread laptop); `--env SCRIB_NO_PIPELINED=1` runs render on the main thread.
+    if let Some(threads) = std::env::var("SCRIB_COMPUTE_THREADS").ok().and_then(|v| v.parse::<usize>().ok()) {
         let mut task_pool_options = TaskPoolOptions::default();
         task_pool_options.compute.min_threads = threads;
         task_pool_options.compute.max_threads = threads;
-        info!("threads: compute pool {threads} (BEVYRROWIND_COMPUTE_THREADS)");
+        info!("threads: compute pool {threads} (SCRIB_COMPUTE_THREADS)");
         plugins = plugins.set(TaskPoolPlugin { task_pool_options });
     }
-    if std::env::var_os("BEVYRROWIND_NO_PIPELINED").is_some_and(|v| v == "1") {
-        info!("threads: pipelined rendering off (BEVYRROWIND_NO_PIPELINED)");
+    if std::env::var_os("SCRIB_NO_PIPELINED").is_some_and(|v| v == "1") {
+        info!("threads: pipelined rendering off (SCRIB_NO_PIPELINED)");
         plugins = plugins.disable::<bevy::render::pipelined_rendering::PipelinedRenderingPlugin>();
     }
     app.add_plugins(plugins)
@@ -484,25 +484,25 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     // `.ktx2` loads under the preset's texture size cap (textures.md S1); after DefaultPlugins so it
     // replaces Bevy's loader for that extension. Log line `texture.cap:`.
     // With `texture.stream.enabled` it loads streamable files down to the floor (textures.md S4).
-    .add_plugins(sf_texture_bevy::TextureCapPlugin { cap: start_values.texture_cap, stream_floor_px: start_values.texture_stream_floor })
+    .add_plugins(ol_texture_bevy::TextureCapPlugin { cap: start_values.texture_cap, stream_floor_px: start_values.texture_stream_floor })
     // A replaced image re-binds the materials using it (textures.md S2). Log line `texture.rebind:`.
-    .add_plugins(sf_texture_bevy::ImageRebindPlugin::<StandardMaterial>::default())
+    .add_plugins(ol_texture_bevy::ImageRebindPlugin::<StandardMaterial>::default())
     .add_plugins(WorldStreamingPlugin { config: streaming });
     // Texture streaming (textures.md S4c): finer levels stream in by distance from what is drawn (entity
-    // meshes here, the static scene through its baked `texture.demand`, `sf_scene_bevy::texture_demand`).
+    // meshes here, the static scene through its baked `texture.demand`, `ol_scene_bevy::texture_demand`).
     // Live knobs `texture.stream.*` (`quality_presets::bind_live`). Log line `texture.stream:`.
     if let Some(floor_px) = start_values.texture_stream_floor {
-        app.insert_resource(sf_texture_bevy::TextureStreamSettings { enabled: true, floor_px, ..default() })
-            .add_plugins(sf_texture_bevy::TextureStreamPlugin::<StandardMaterial>::default());
+        app.insert_resource(ol_texture_bevy::TextureStreamSettings { enabled: true, floor_px, ..default() })
+            .add_plugins(ol_texture_bevy::TextureStreamPlugin::<StandardMaterial>::default());
     }
     // One mesh slab per vertex layout (ROADMAP 1.22 F4): 2 GiB slab cap; `--off meshslabs` keeps stock 512 MiB.
     // Log lines `mesh.slabs:` (census) in both.
-    app.add_plugins(sf_world_bevy::mesh_slabs::MeshSlabsPlugin { raise_cap: !perf.off.has(Part::MeshSlabs) });
+    app.add_plugins(ol_world_bevy::mesh_slabs::MeshSlabsPlugin { raise_cap: !perf.off.has(Part::MeshSlabs) });
     // The static scene (scene-runtime-plan.md §8): after streaming (it orders after
     // `StreamingSystems::Drive` and installs `SceneCells` when enabled); exterior cells only.
     // Its batches need the vendored `GpuInstanceBatchPlugin`, which `DefaultPlugins` lacks.
-    app.add_plugins(sf_scene_bevy::ScenePlugin {
-        config: sf_scene_bevy::SceneConfig { enabled: scene, worldspaces: Some(vec![ext.clone()]), ..default() },
+    app.add_plugins(ol_scene_bevy::ScenePlugin {
+        config: ol_scene_bevy::SceneConfig { enabled: scene, worldspaces: Some(vec![ext.clone()]), ..default() },
     });
     if scene {
         app.add_plugins(bevy::pbr::gpu_instance_batch::GpuInstanceBatchPlugin);
@@ -513,7 +513,7 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
         crate::start_times::add(&mut app);
     }
     // Which executor runs each main-loop schedule (`app.executor.single.*`, perf pass 2026-12-06).
-    app.add_plugins(sf_app_bevy::ScheduleExecutorPlugin);
+    app.add_plugins(ol_app_bevy::ScheduleExecutorPlugin);
     app
     .insert_resource(WorldIndexSource(Arc::new(BakedIndex::new(options.store.clone(), manifest.clone()))))
     .insert_resource(ActiveWorldspace(Some(options.worldspace.clone())))
@@ -552,22 +552,22 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     if let Some(lamps) = mw_bake::lamps::load_lamp_emitters(&options.store, &manifest) {
         info!("assets: {} lamp emitters from the bake", mw_assets::lights::seed_lamp_emitters(&lamps));
     } else {
-        warn!("assets: no lamp emitters baked (run `bevyrrowind bake`); lamps light from their model root");
+        warn!("assets: no lamp emitters baked (run `scrib bake`); lamps light from their model root");
     }
     // Per-frame budgets of the main-thread work streaming starts but does not schedule itself
     // (2026-11-22 walk): static-scene cell loads and finished character builds. Live tunables.
     {
-        use sf_tunables_bevy::TunablesAppExt as _;
+        use ol_tunables_bevy::TunablesAppExt as _;
         let _scene = app
-            .add_tunable(&sf_world::STREAM_SCENE_LOAD_MS)
-            .bind_resource(|b: &mut sf_scene_bevy::SceneLoadBudget, ms| b.ms = ms);
+            .add_tunable(&ol_world::STREAM_SCENE_LOAD_MS)
+            .bind_resource(|b: &mut ol_scene_bevy::SceneLoadBudget, ms| b.ms = ms);
         let _characters = app
-            .add_tunable(&sf_character_bevy::FINISH_PER_FRAME)
-            .bind_resource(|b: &mut sf_character_bevy::CharacterFinishBudget, n| b.per_frame = n);
+            .add_tunable(&ol_character_bevy::FINISH_PER_FRAME)
+            .bind_resource(|b: &mut ol_character_bevy::CharacterFinishBudget, n| b.per_frame = n);
     }
     let model_materials = Arc::new(mw_assets::cooked::material_mapper(vfs.clone()));
     // The clothes of the adjustable human find their pictures as everything else does.
-    app.insert_resource(ModelMaterials(model_materials.clone())).insert_resource(sf_human_bevy::HumanMaterials(model_materials));
+    app.insert_resource(ModelMaterials(model_materials.clone())).insert_resource(ol_human_bevy::HumanMaterials(model_materials));
     // Pipeline warm-up W4b1: the baked catalog precached on `Loading` (the reveal waits on it).
     crate::catalog_warm::add(&mut app, options.store.clone(), manifest.clone(), vfs.clone());
 
@@ -586,12 +586,12 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     // The quality level's shadow and light values (written above, `quality_presets`): the lamp budget,
     // cascades, PCSS, contact shadows, GTAO and the shadow filter follow them live.
     let sun_quality = {
-        let tunables = app.world().resource::<sf_tunables_bevy::Tunables>();
-        sf_sky_bevy::SunShadowQuality::read(tunables)
+        let tunables = app.world().resource::<ol_tunables_bevy::Tunables>();
+        ol_sky_bevy::SunShadowQuality::read(tunables)
     };
     let contact_shadows = {
-        let tunables = app.world().resource::<sf_tunables_bevy::Tunables>();
-        tunables.read(tunables.id_of(&sf_sky_bevy::quality::CONTACT).expect("registered"))
+        let tunables = app.world().resource::<ol_tunables_bevy::Tunables>();
+        tunables.read(tunables.id_of(&ol_sky_bevy::quality::CONTACT).expect("registered"))
     };
     app.insert_resource(sun_quality);
     // Dynamic probe GI (gi.md, slice 1): High and Ultra on the raster path, interiors only for
@@ -599,10 +599,10 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     // (the sky adds the full `SolariPlugins` otherwise). Absent on GPUs without ray queries.
     let gi = !off_parts.has(Part::Gi)
         && start_values.gi
-        && render.path != sf_sky_bevy::sf_sky::RenderPath::RayTraced
+        && render.path != ol_sky_bevy::ol_sky::RenderPath::RayTraced
         && options.worldspace != ext;
     if gi {
-        app.add_plugins(sf_gi_bevy::GiPlugin);
+        app.add_plugins(ol_gi_bevy::GiPlugin);
         // One volume per interior, fitted to its bounds and rebuilt at door teleports.
         crate::gi_volume::build(&mut app);
     }
@@ -612,7 +612,7 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     // The content's calendar (clock.md "Calendar (C3)"): the sky and the MWScript date globals
     // read it; `SkyPlugin` keeps the framework default when there's none or it doesn't validate.
     if let Some(db) = options.actors.as_deref() {
-        match sf_calendar::CalendarView::new(&sf_calendar::main_calendar(db)) {
+        match ol_calendar::CalendarView::new(&ol_calendar::main_calendar(db)) {
             Ok(view) => {
                 app.insert_resource(view);
             }
@@ -628,18 +628,18 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     // The eye adapts (exposure-tonemap.md); benchmarks and screenshots keep to the sun's schedule.
     crate::exposure::add(&mut app, bench || options.screenshot.is_some());
     if off_parts.has(Part::EnvSlice) {
-        app.insert_resource(sf_sky_bevy::EnvMapRefresh(1));
+        app.insert_resource(ol_sky_bevy::EnvMapRefresh(1));
     }
     // Terrain stays in the precipitation occlusion map: hills shelter their lee from a storm (WE-5).
     app.add_observer(no_precip_occlusion_proxy);
     app.add_observer(animated_nodes_move);
     crate::item_lamp_mobility::plugin(&mut app);
     if off_parts.has(Part::PrecipOcc) {
-        app.insert_resource(sf_weather_bevy::sf_precip_bevy::PrecipOcclusionConfig(false));
+        app.insert_resource(ol_weather_bevy::ol_precip_bevy::PrecipOcclusionConfig(false));
     }
-    // M6 WE3: the weather (`sf_weather_bevy`) drives haze, dust, cloud cover, the clouds, the
+    // M6 WE3: the weather (`ol_weather_bevy`) drives haze, dust, cloud cover, the clouds, the
     // fog and the wind from the camera's region; `--haze`/`--dust`/`--clouds` pin terms, `--fog`
-    // scales the fog. Live: the C key and BRP `bevyrrowind/set weather` (`weather::force_live`).
+    // scales the fog. Live: the C key and BRP `scrib/set weather` (`weather::force_live`).
     if let Some(weather) = options.weather {
         let overrides = WeatherOverrides {
             haze: options.haze,
@@ -650,11 +650,11 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
             cloud_wind_mps: None,
             wind: WindPin::default(),
         };
-        // WE4c: the world weather map over the region raster (`sf_weather_bevy::WorldWeatherMap`):
+        // WE4c: the world weather map over the region raster (`ol_weather_bevy::WorldWeatherMap`):
         // distant regions show their own clouds; the camera's site comes from it.
         let (raster, covered) = (weather.raster(), weather.worldspace());
         let towns = weather.towns().to_vec();
-        // WE3 part 2b: rain, snow, ash and blight fall from the frame (`sf_precip_bevy`).
+        // WE3 part 2b: rain, snow, ash and blight fall from the frame (`ol_precip_bevy`).
         // Surface weather W2-W3: cell window, shelter map, wetness on every lit material
         // (`surface set wet 1`, `surface debug exposure|cells|porosity`; `--off surface|wet|shelter`).
         // W2b: the shelter maps redraw at night; leaves shelter partially (canopy map).
@@ -663,11 +663,11 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
         app.add_plugins((
             WeatherPlugin { book: weather.book, state: weather.state },
             mw_environment_bevy::weather_reload::WeatherReload,
-            sf_weather_bevy::sf_precip_bevy::PrecipPlugin,
-            sf_surface_bevy::SurfaceWeatherPlugin,
+            ol_weather_bevy::ol_precip_bevy::PrecipPlugin,
+            ol_surface_bevy::SurfaceWeatherPlugin,
         ))
             .insert_resource(overrides)
-            .insert_resource(sf_surface_bevy::SurfaceSettings {
+            .insert_resource(ol_surface_bevy::SurfaceSettings {
                 layer: !off_parts.has(Part::Surface),
                 wet: !off_parts.has(Part::Wet),
                 // Low: no puddles (surface-weather.md "Budget").
@@ -682,71 +682,71 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
                 raise: !off_parts.has(Part::Raise),
             })
             // W7: puffs kicked up by feet in snow and ash (`--off kickup`).
-            .insert_resource(sf_surface_bevy::KickupSettings { on: !off_parts.has(Part::Kickup) })
+            .insert_resource(ol_surface_bevy::KickupSettings { on: !off_parts.has(Part::Kickup) })
             // W5a: the snow, ash and moss looks (`mw_weather::cover`) for the layer array, and their live reload.
             .add_plugins(crate::surface_looks::plugin)
             .insert_resource(crate::surface_looks::looks(&vfs, &weather.cover))
-            .configure_sets(PostUpdate, sf_surface_bevy::SurfaceSystems.after(TerrainSystems::Update))
-            .add_systems(PostUpdate, surface_glue.after(sync_origin).before(sf_surface_bevy::SurfaceSystems))
-            .add_systems(PostUpdate, shelter_foliage.before(sf_surface_bevy::SurfaceSystems))
+            .configure_sets(PostUpdate, ol_surface_bevy::SurfaceSystems.after(TerrainSystems::Update))
+            .add_systems(PostUpdate, surface_glue.after(sync_origin).before(ol_surface_bevy::SurfaceSystems))
+            .add_systems(PostUpdate, shelter_foliage.before(ol_surface_bevy::SurfaceSystems))
             // Only the static world casts ground shelter and hides the rain (`shelter_casters.rs`).
             .add_plugins(crate::shelter_casters::plugin)
-            .add_systems(PostUpdate, crate::trails::foot_stamps.after(sf_anim_bevy::AnimSystems::Apply).before(sf_surface_bevy::SurfaceSystems))
+            .add_systems(PostUpdate, crate::trails::foot_stamps.after(ol_anim_bevy::AnimSystems::Apply).before(ol_surface_bevy::SurfaceSystems))
             // S1b: deformer tags, the capture's ground hook, sweep-gap prints (`trails.rs`).
             .add_plugins(crate::trails::deform_plugin)
-            .add_systems(PostUpdate, crate::trails::terrain_raise.after(sf_surface_bevy::SurfaceSystems))
+            .add_systems(PostUpdate, crate::trails::terrain_raise.after(ol_surface_bevy::SurfaceSystems))
             .add_observer(no_surface_shelter_terrain);
         // Whose feet leave which print (`foot_shapes.rs`; `surface.prints.enabled`).
         if let Some(db) = &options.actors {
             crate::foot_shapes::add(&mut app, db);
         }
         // AU-1: weather loops and region one-shots into the audio plugin (`crate::audio`).
-        app.add_plugins(sf_audio_bevy::weather::WeatherAudioPlugin);
+        app.add_plugins(ol_audio_bevy::weather::WeatherAudioPlugin);
         mw_audio_bevy::merge_bank(&mut app, &weather.sounds);
         if let Some(raster) = raster {
             // Surface weather W1: snow and ash cover per 32 m cell of the exterior.
             // `weather.map.enabled` (off): that map on the screen, with the towns.
-            app.insert_resource(sf_weather_bevy::WorldWeatherMap::new(raster).with_worldspace(covered))
-                .insert_resource(sf_weathermap_bevy::WeatherMapHost { places: towns, name: mw_environment_bevy::weather::name_for_people })
-                .add_plugins(sf_weathermap_bevy::WeatherMapPlugin)
+            app.insert_resource(ol_weather_bevy::WorldWeatherMap::new(raster).with_worldspace(covered))
+                .insert_resource(ol_weathermap_bevy::WeatherMapHost { places: towns, name: mw_environment_bevy::weather::name_for_people })
+                .add_plugins(ol_weathermap_bevy::WeatherMapPlugin)
                 .add_message::<mw_rpg_bevy::dialogue::checks::WorldEffect>()
                 .add_systems(Update, (weather_site, crate::weather_effects::ask_weather).before(WeatherSystems::Evaluate));
         }
         // WA-10 item 3: no drops under the water (`precip_water`).
-        app.add_systems(Update, precip_water.after(WeatherSystems::Apply).before(sf_weather_bevy::sf_precip_bevy::PrecipSystems));
+        app.add_systems(Update, precip_water.after(WeatherSystems::Apply).before(ol_weather_bevy::ol_precip_bevy::PrecipSystems));
     }
     // weather.md "Wind" (WD1): one wind field; fog and cloud drift read it.
-    app.add_plugins(sf_wind_bevy::WindPlugin::default())
-        .add_systems(PostUpdate, wind_origin.after(sync_origin).before(sf_wind_bevy::WindSystems::Advance));
+    app.add_plugins(ol_wind_bevy::WindPlugin::default())
+        .add_systems(PostUpdate, wind_origin.after(sync_origin).before(ol_wind_bevy::WindSystems::Advance));
     // Groundcover (GC-2b3): after the wind and the scene's GPU instance batches; `--off groundcover`.
     app.add_plugins(crate::groundcover::GroundcoverGamePlugin { store: options.store.clone(), manifest: manifest.clone(), off: perf.off.has(Part::Groundcover), world: options.worldgen.as_ref().and_then(|w| w.cover.clone()) });
     // FLICKER-1 (ST-2): origin shifts rebase motion vectors; `--off shiftrebase` resets history.
-    app.insert_resource(sf_world_bevy::origin_rebase::ShiftRebase(!perf.off.has(Part::ShiftRebase)));
+    app.insert_resource(ol_world_bevy::origin_rebase::ShiftRebase(!perf.off.has(Part::ShiftRebase)));
     // The cascades keep Bevy's 2048² maps: 4096² measured +1.4 ms at 1440p
     // (weather.md A1, 2026-10-12); shadows F3 sharpens them with a 250 m range instead.
     // weather.md "Clouds" and "Fog": on by default; `--off clouds` or `--off fog` drops
     // one (the node runs for the other), `--off sky` both.
     let (clouds_on, fog_on) = (!perf.off.has(Part::Clouds), !perf.off.has(Part::Fog));
     if perf.off.has(Part::SkyMotion) {
-        app.insert_resource(sf_render_order_bevy::SkyMotion(false));
+        app.insert_resource(ol_render_order_bevy::SkyMotion(false));
     }
     if (clouds_on || fog_on) && !perf.off.has(Part::Sky) {
-        let fog = sf_atmos_bevy::sf_atmos::FogSettings::default();
-        app.add_plugins(sf_atmos_bevy::CloudsPlugin { settings: cloud_settings(cloud_base_lift_m), fog, seed: 0x5EED_C10D })
+        let fog = ol_atmos_bevy::ol_atmos::FogSettings::default();
+        app.add_plugins(ol_atmos_bevy::CloudsPlugin { settings: cloud_settings(cloud_base_lift_m), fog, seed: 0x5EED_C10D })
             .add_systems(Update, cloud_shadow_light);
         // `sky.clouds.map_per_sample` (the quality level's; live, `quality_presets::bind_live`).
         let map_per_sample = start_tunable(&app, &crate::quality_presets::CLOUD_MAP_PER_SAMPLE);
-        let mut clouds = app.world_mut().resource_mut::<sf_atmos_bevy::Clouds>();
+        let mut clouds = app.world_mut().resource_mut::<ol_atmos_bevy::Clouds>();
         clouds.enabled = clouds_on;
         clouds.settings.quality.map_per_sample = map_per_sample;
-        let mut fog = app.world_mut().resource_mut::<sf_atmos_bevy::Fog>();
+        let mut fog = app.world_mut().resource_mut::<ol_atmos_bevy::Fog>();
         fog.enabled = fog_on;
         // F3: the froxel volume (High) near the camera; `--off froxels` keeps the
         // analytic layers only (`sky.froxels.enabled` off at the command-line layer, below).
         // Shafts past the cascades come from the terrain's shadow-height map.
         // weather.md "Temporal sampling": `--off fogdither` is the old shared jitter, `--off fogjitter` none.
         if let Some(f) = fog.froxels.as_mut() {
-            use sf_atmos_bevy::sf_atmos::FroxelJitter;
+            use ol_atmos_bevy::ol_atmos::FroxelJitter;
             if perf.off.has(Part::FogJitter) {
                 f.jitter = FroxelJitter::Off;
             } else if perf.off.has(Part::FogDither) {
@@ -762,49 +762,49 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
             }
         }
         // FOG-BANK (FG-7): `--off fogbank` keeps the old furthest-depth bank, picked by population.
-        app.insert_resource(sf_atmos_bevy::FogBankEdges(!perf.off.has(Part::FogBank)));
+        app.insert_resource(ol_atmos_bevy::FogBankEdges(!perf.off.has(Part::FogBank)));
         // WE12-FIX (WE-12): `--off cloudfog` keeps the old order, the whole fog column in front of the clouds.
-        app.insert_resource(sf_atmos_bevy::FogCloudSplit(!perf.off.has(Part::CloudFog)));
+        app.insert_resource(ol_atmos_bevy::FogCloudSplit(!perf.off.has(Part::CloudFog)));
         // S1 (WE-14): `--off cloudedge` keeps the old cloud trace window (on the traced pixel) and raw sample.
-        app.insert_resource(sf_atmos_bevy::CloudEdgeStable(!perf.off.has(Part::CloudEdge)));
+        app.insert_resource(ol_atmos_bevy::CloudEdgeStable(!perf.off.has(Part::CloudEdge)));
         // S3 (WE-15): `--off cbshape` keeps the old storm cloud profile (the extruded footprint).
-        app.insert_resource(sf_atmos_bevy::CumulonimbusShape(!perf.off.has(Part::CbShape)));
+        app.insert_resource(ol_atmos_bevy::CumulonimbusShape(!perf.off.has(Part::CbShape)));
         // AS (FG-12, aerial-shadow.md): `--off aerialshadow` = stock Bevy aerial perspective, the
         // tunable `sky.aerial.shadow` off at the command-line layer (registered by `CloudsPlugin`).
         if perf.off.has(Part::AerialShadow) {
-            let mut tunables = app.world_mut().resource_mut::<sf_tunables_bevy::Tunables>();
-            let id = tunables.id_of(&sf_atmos_bevy::AERIAL_SHADOW).expect("registered by CloudsPlugin");
-            let _ = tunables.set_noted(id.untyped(), false.into(), sf_tunables_bevy::SetBy::CommandLine, Some("--off aerialshadow".to_owned()));
+            let mut tunables = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
+            let id = tunables.id_of(&ol_atmos_bevy::AERIAL_SHADOW).expect("registered by CloudsPlugin");
+            let _ = tunables.set_noted(id.untyped(), false.into(), ol_tunables_bevy::SetBy::CommandLine, Some("--off aerialshadow".to_owned()));
         }
         // LSO (FG-12 S3a, aerial-shadow.md "S3"): `--off shafts` = stock haze toward a hidden sun,
         // the tunable `sky.shafts.enabled` off at the command-line layer (registered by `CloudsPlugin`).
         if perf.off.has(Part::Shafts) {
-            let mut tunables = app.world_mut().resource_mut::<sf_tunables_bevy::Tunables>();
-            let id = tunables.id_of(&sf_atmos_bevy::SHAFTS_ENABLED).expect("registered by CloudsPlugin");
-            let _ = tunables.set_noted(id.untyped(), false.into(), sf_tunables_bevy::SetBy::CommandLine, Some("--off shafts".to_owned()));
+            let mut tunables = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
+            let id = tunables.id_of(&ol_atmos_bevy::SHAFTS_ENABLED).expect("registered by CloudsPlugin");
+            let _ = tunables.set_noted(id.untyped(), false.into(), ol_tunables_bevy::SetBy::CommandLine, Some("--off shafts".to_owned()));
         }
         // A2 (FG-12, aerial-shadow.md "Architecture review"): `--off sunvis` = no per-pixel sun
         // visibility, the tunable `sky.sun_vis.enabled` off at the command-line layer.
         if perf.off.has(Part::SunVis) {
-            let mut tunables = app.world_mut().resource_mut::<sf_tunables_bevy::Tunables>();
-            let id = tunables.id_of(&sf_atmos_bevy::SUN_VIS_ENABLED).expect("registered by CloudsPlugin");
-            let _ = tunables.set_noted(id.untyped(), false.into(), sf_tunables_bevy::SetBy::CommandLine, Some("--off sunvis".to_owned()));
+            let mut tunables = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
+            let id = tunables.id_of(&ol_atmos_bevy::SUN_VIS_ENABLED).expect("registered by CloudsPlugin");
+            let _ = tunables.set_noted(id.untyped(), false.into(), ol_tunables_bevy::SetBy::CommandLine, Some("--off sunvis".to_owned()));
         }
         // FS-L2: `--off froxels` = the froxel switch `sky.froxels.enabled` off at the command-line
         // layer (live: `set sky.froxels.enabled true` brings the volume back).
         if perf.off.has(Part::Froxels) {
-            let mut tunables = app.world_mut().resource_mut::<sf_tunables_bevy::Tunables>();
-            let id = tunables.id_of(&sf_atmos_bevy::FROXELS_ENABLED).expect("registered by CloudsPlugin");
-            let _ = tunables.set_noted(id.untyped(), false.into(), sf_tunables_bevy::SetBy::CommandLine, Some("--off froxels".to_owned()));
+            let mut tunables = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
+            let id = tunables.id_of(&ol_atmos_bevy::FROXELS_ENABLED).expect("registered by CloudsPlugin");
+            let _ = tunables.set_noted(id.untyped(), false.into(), ol_tunables_bevy::SetBy::CommandLine, Some("--off froxels".to_owned()));
         }
         // CW-1 (WE-13): the far storm reads as a cell under its clouds, its region edge ~half a
         // 117 m cell wide with ±48 m noise (owner 2026-11-12: borders stay fairly abrupt in a small
         // world); `--off stormshape` keeps the WE4d region column.
-        app.insert_resource(sf_atmos_bevy::FarStormShape(sf_atmos_bevy::sf_atmos::StormShape {
+        app.insert_resource(ol_atmos_bevy::FarStormShape(ol_atmos_bevy::ol_atmos::StormShape {
             enabled: !perf.off.has(Part::StormShape),
             edge_m: 64.0,
             edge_noise_m: 48.0,
-            ..sf_atmos_bevy::sf_atmos::StormShape::default()
+            ..ol_atmos_bevy::ol_atmos::StormShape::default()
         }));
         app.add_plugins(crate::fog_ground::FogGroundPlugin);
         app.add_plugins(crate::strike_land::StrikeLandPlugin { store: options.store.clone(), manifest: manifest.clone(), world: options.worldgen.as_ref().map(|w| w.ground.clone()) });
@@ -813,19 +813,19 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
                 PostUpdate,
                 fog_shadow_heights
                     .after(TerrainSystems::Update)
-                    .before(sf_atmos_bevy::CloudSystems::Drive),
+                    .before(ol_atmos_bevy::CloudSystems::Drive),
             );
         }
         // Blended and additive NIF surfaces draw after the fog composite: they
         // fog themselves from the froxels (`--off transfog` is the A/B).
         if fog_on && !perf.off.has(Part::TransFog) {
-            app.add_plugins(sf_atmos_bevy::FogTranslucentsPlugin);
+            app.add_plugins(ol_atmos_bevy::FogTranslucentsPlugin);
         }
     }
 
     if far_field {
-        app.add_plugins(sf_lod_bevy::FarFieldPlugin { settings: far_settings })
-            .insert_resource(sf_lod_bevy::FarFieldDebug { level_tint: options.far_tint })
+        app.add_plugins(ol_lod_bevy::FarFieldPlugin { settings: far_settings })
+            .insert_resource(ol_lod_bevy::FarFieldDebug { level_tint: options.far_tint })
             .insert_resource(far_worldspaces(&manifest))
             .add_systems(Update, (far_lights_night, far_emitter_terms));
         // weather.md tier 2: the terrain's far shadow map shadows proxies and
@@ -835,7 +835,7 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
                 PostUpdate,
                 far_shadow_input
                     .after(TerrainSystems::Update)
-                    .before(sf_lod_bevy::FarFieldSystems::FarShadow),
+                    .before(ol_lod_bevy::FarFieldSystems::FarShadow),
             );
         }
     }
@@ -844,25 +844,25 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     // framework's memory budget, Ultra too: uncapped, its BC5 arrays reached 1520 MiB and the Ultra
     // walk ran out of GPU memory on an 8 GB laptop (ledger perf.md 2026-11-15). Log line `terrain layers:`.
     // The bake makes what this leaves (`mw_bake::world::ground_cap`).
-    let layer_cap = sf_terrain_bevy::sf_terrain::LayerCap::preset(start_values.texture_cap);
+    let layer_cap = ol_terrain_bevy::ol_terrain::LayerCap::preset(start_values.texture_cap);
     let select_gate = TerrainSettings::select_gate_quanta(select_gate);
     // `--off gputerrain`: a generated world goes through CPU tiles (the G1 path, worldgen G2 A/B).
     let gpu_fill = !perf.off.has(Part::GpuTerrain);
-    let cliff = sf_terrain_bevy::CliffShadingSettings {
+    let cliff = ol_terrain_bevy::CliffShadingSettings {
         rock_layers: vec!["rm_rock_01".into(), "wg_rock".into(), "ac_darkstone01".into(), "tx_rock_wg_01.tga".into()],
-        ..sf_terrain_bevy::CliffShadingSettings::default()
+        ..ol_terrain_bevy::CliffShadingSettings::default()
     };
     app.add_plugins(TerrainPlugin { settings: TerrainSettings { layer_cap, select_gate, gpu_fill, cliff, ..TerrainSettings::default() } })
         .insert_resource(TerrainWorld::new(terrain))
         .insert_resource(TerrainDebug { lod_colors: options.terrain_lod, wireframe: options.wireframe, no_far_shadows: perf.off.has(Part::FarShadows), ..TerrainDebug::default() });
     // The far forest (`bigworld.canopy.enabled`, off): draws nothing without a `CanopyForest`, which only a level with a
     // `scatter` inserts (`level/scatter.rs`).
-    app.add_plugins(sf_bigworld_bevy::CanopyPlugin);
+    app.add_plugins(ol_bigworld_bevy::CanopyPlugin);
     // The single trees in front of it, from the same forest (`bigworld.mesh.enabled`, off). Lamp shadows leave them out:
     // their batches have no list of bounds, so a lamp's cached maps would be drawn again for every one.
-    app.add_plugins(sf_bigworld_bevy::NearTreesPlugin).register_required_components::<sf_bigworld_bevy::NearTreeBatch, sf_world_bevy::NotLampShadowCaster>();
+    app.add_plugins(ol_bigworld_bevy::NearTreesPlugin).register_required_components::<ol_bigworld_bevy::NearTreeBatch, ol_world_bevy::NotLampShadowCaster>();
     // The trees between the two as cards, from the same forest (`bigworld.impostor.enabled`, off). They cast no shadow.
-    app.add_plugins(sf_bigworld_bevy::TreeImpostorsPlugin);
+    app.add_plugins(ol_bigworld_bevy::TreeImpostorsPlugin);
 
     // Before `Start` takes the worldspace: where an interior start puts the player (`player.rs`).
     let player_start = mw_player_bevy::PlayerStart::of(&options.world, &options.worldspace);
@@ -890,8 +890,8 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
                 .in_set(TerrainSystems::Origin)
                 .after(TransformSystems::Propagate)
                 .before(TerrainSystems::Update)
-                .before(sf_sky_bevy::SkySystems::Origin)
-                .before(sf_atmos_bevy::CloudSystems::Drive),
+                .before(ol_sky_bevy::SkySystems::Origin)
+                .before(ol_atmos_bevy::CloudSystems::Drive),
         );
 
     // W-SSPR: `--off waterssr` keeps the environment-map-only water reflections (the old look).
@@ -909,7 +909,7 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     // passed them (`fx.*.enabled`, `cloth.enabled`).
     app.add_plugins((mw_fx_bevy::GameFxPlugin(options.actors.clone()), mw_fx_bevy::GameClothPlugin(options.actors.clone()), mw_environment_bevy::water_fx::WaterFxPlugin(options.actors.clone())));
     // Who and what pushes the cloth near the camera; nothing of it runs while none swings.
-    app.add_plugins(sf_cloth_push_bevy::ClothPushPlugin);
+    app.add_plugins(ol_cloth_push_bevy::ClothPushPlugin);
     // Hot air bends the picture behind it (heat-haze.md), `heat.enabled` off until the owner passed it.
     app.add_plugins(mw_fx_bevy::GameHeatPlugin(options.actors.clone()));
     // The adjustable human (parametric-human.md), `character.human.enabled` off until the owner passed it.
@@ -918,7 +918,7 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     app.add_plugins(mw_fx_bevy::GameLooksPlugin(vfs.clone()));
     crate::looks_option::add(&mut app);
     // Wild animals where a world or a level has some, `wildlife.enabled` off until the owner passed them.
-    app.add_plugins(sf_wildlife_bevy::WildlifePlugin);
+    app.add_plugins(ol_wildlife_bevy::WildlifePlugin);
     // W-SEASTATE: `--off seastate` copies the weather's wind verbatim on the classic 20 km fetch.
     mw_environment_bevy::water::add_sea_state(&mut app, !perf.off.has(Part::SeaState));
     // R1: rain rings on the water follow the weather's rain; `--off water_rain` leaves the water dry.
@@ -965,7 +965,7 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     mw_rpg_bevy::map_ui::add(&mut app, map);
     mw_rpg_bevy::item_pictures::add(&mut app, &vfs, Some(options.store.root().to_owned()));
     // The pause (escape) menu and the options screen (`pause_menu.rs`; after the UI plugins).
-    sf_menu_bevy::leave::add(&mut app, options.start_in_main_menu);
+    ol_menu_bevy::leave::add(&mut app, options.start_in_main_menu);
     // A crash's report, and what the next start says of it (`crash_report.rs`; after `DefaultPlugins`, whose panic hook it goes before).
     crate::crash_report::add(&mut app, options.start_in_main_menu);
     // The Display page (`display_page.rs`) before the store is made; the release start opens the window as saved.
@@ -984,7 +984,7 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
         app.insert_resource(mw_rpg_bevy::player_options::IgnoreKeptOptions);
     }
     // Video players (video.md): the intro videos and the main menu's backdrop video.
-    app.add_plugins(sf_video_bevy::VideoPlugin);
+    app.add_plugins(ol_video_bevy::VideoPlugin);
     // The release start's main menu (`main_menu.rs`; after the pause menu, whose clock it shares),
     // over the backdrop the ini names.
     app.insert_resource(crate::menu_backdrop::MenuBackdrops::new(options.actors.as_deref(), &options.movies));
@@ -997,7 +997,7 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     app.insert_resource(crate::loading_screen::pictures(vfs.clone()));
     // ROADMAP 2.5: quicksave / quickload (`saves.rs`; after the RPG host, the overlay and the keymap).
     mw_saves_bevy::add(&mut app);
-    sf_save_bevy::SaveAppExt::on_load_reset(&mut app, mw_interaction_bevy::object_states::forget_restored);
+    ol_save_bevy::SaveAppExt::on_load_reset(&mut app, mw_interaction_bevy::object_states::forget_restored);
     // ROADMAP 2.1: the player character, orbit camera and activation focus (`player.rs`).
     // A test scene with its own camera keeps it (F11 still turns the player on).
     let scene_camera = mw_game_core::scenes::active().is_some_and(mw_game_core::scenes::SceneDef::fixed_camera);
@@ -1007,7 +1007,7 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     mw_player_bevy::add(&mut app, options.actors.clone(), !bench && options.screenshot.is_none() && !scene_camera, player_start, clips);
     // BG-136: each combatant's blade from the weapon model it holds (read once per model, at equip).
     let blade_vfs = vfs.clone();
-    app.insert_resource(mw_player_bevy::combat::HeldPoints(Arc::new(move |item: &sf_character::HeldItem| {
+    app.insert_resource(mw_player_bevy::combat::HeldPoints(Arc::new(move |item: &ol_character::HeldItem| {
         let mount = item.drawn.as_ref()?.offset;
         let bytes = blade_vfs.read(&item.model).ok()?;
         Some(mw_actors::held::model_points_of(&bytes)?.into_iter().map(|p| mount.transform_point3(p)).collect())
@@ -1016,7 +1016,7 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     // and Use press through the activation contract, its seat default.
     mw_interaction_bevy::add(&mut app, &options.store, &manifest);
     // Animals one can ride where a level has some, `mounts.enabled` off until the owner passed them.
-    app.add_plugins(sf_mount_bevy::MountPlugin::<sf_physics_bevy::Physics>::default());
+    app.add_plugins(ol_mount_bevy::MountPlugin::<ol_physics_bevy::Physics>::default());
     // IN41a2: the defs' materials (from their base ids) and the eight material defs (no records needed).
     mw_interaction_bevy::material::add(&mut app);
     // IN19c: the fire lights' records (snuff / relight defs; none without loaded records).
@@ -1032,7 +1032,7 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
         mw_interaction_bevy::data::insert_records(&mut app, db);
     }
     app.add_systems(Update, reload_interaction_data.run_if(resource_exists_and_changed::<mw_boot_bevy::hot_reload::LiveRecords>));
-    // `--use-door` and the `BEVYRROWIND_AUTO` dev hook (physics.rs) wait for it.
+    // `--use-door` and the `SCRIB_AUTO` dev hook (physics.rs) wait for it.
     app.add_systems(Update, mark_settled.run_if(in_state(WorldAlive).and_then(not(resource_exists::<Settled>))));
     mw_devtools_bevy::live_ab::add(&mut app, !bench && options.screenshot.is_none());
     if bench {
@@ -1112,14 +1112,14 @@ impl NifSpawner {
 /// fixtures; their NIF-animated nodes are marked movable, the nearest mark wins). Left unmarked: what a use moves,
 /// doors (they swing), actors (characters mark themselves), markers, and physics items, whose
 /// pivot carries the mark and follows the body's sleep (`item_lamp_mobility`).
-pub(crate) fn lamp_shadow_mobility(class: PlacementClass, item: bool) -> Option<sf_sky_bevy::lamp_cache::LampShadowMobility> {
+pub(crate) fn lamp_shadow_mobility(class: PlacementClass, item: bool) -> Option<ol_sky_bevy::lamp_cache::LampShadowMobility> {
     let moves = item || matches!(class, PlacementClass::Door | PlacementClass::Actor | PlacementClass::Marker);
-    (!moves).then_some(sf_sky_bevy::lamp_cache::LampShadowMobility::Static)
+    (!moves).then_some(ol_sky_bevy::lamp_cache::LampShadowMobility::Static)
 }
 
 /// Whether visuals under `parent` move with it: an item's pivot, or that of an object a use moves (`motions`).
 fn under_moving_pivot(world: &World, parent: Entity) -> bool {
-    world.get::<sf_physics_bevy::ItemPivot>(parent).is_some() || world.get::<sf_interaction_bevy::MotionPivot>(parent).is_some()
+    world.get::<ol_physics_bevy::ItemPivot>(parent).is_some() || world.get::<ol_interaction_bevy::MotionPivot>(parent).is_some()
 }
 
 /// Puts the lamp shadows' mark ([`lamp_shadow_mobility`]) on what another spawner spawned for a
@@ -1141,7 +1141,7 @@ impl PlacementSpawner for LampMarkSpawner {
         // Children are appended in spawn order: the new ones are the tail.
         let fresh: Vec<Entity> = world.get::<Children>(cx.parent).map(|c| c.iter().skip(before).collect()).unwrap_or_default();
         for entity in fresh {
-            if world.get::<sf_sky_bevy::lamp_cache::LampShadowMobility>(entity).is_none() {
+            if world.get::<ol_sky_bevy::lamp_cache::LampShadowMobility>(entity).is_none() {
                 world.entity_mut(entity).insert(mark);
             }
         }
@@ -1156,11 +1156,11 @@ impl PlacementSpawner for LampMarkSpawner {
         self.0.prepare(assets, placement, model)
     }
 
-    fn activate(&self, world: &mut World, cx: &sf_world_bevy::ActivateCx<'_>, placement: &IndexedPlacement) {
+    fn activate(&self, world: &mut World, cx: &ol_world_bevy::ActivateCx<'_>, placement: &IndexedPlacement) {
         self.0.activate(world, cx, placement);
     }
 
-    fn deactivate(&self, world: &mut World, cx: &sf_world_bevy::ActivateCx<'_>, placement: &IndexedPlacement) {
+    fn deactivate(&self, world: &mut World, cx: &ol_world_bevy::ActivateCx<'_>, placement: &IndexedPlacement) {
         self.0.deactivate(world, cx, placement);
     }
 }
@@ -1271,7 +1271,7 @@ fn setup_spawners(
     mut commands: Commands,
     config: Res<Spawners>,
     off: Res<Off>,
-    characters: Option<Res<sf_character_bevy::Characters>>,
+    characters: Option<Res<ol_character_bevy::Characters>>,
     walkers: Option<Res<mw_walkers_bevy::walkers::MwGround>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
@@ -1316,9 +1316,9 @@ fn setup(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut images: ResMut<Assets<Image>>,
-    view_quality: sf_sky_bevy::ViewQualityParam,
+    view_quality: ol_sky_bevy::ViewQualityParam,
     terrain_world: Option<Res<TerrainWorld>>,
-    tunables: Option<Res<sf_tunables_bevy::Tunables>>,
+    tunables: Option<Res<ol_tunables_bevy::Tunables>>,
 ) {
     let entry = registry.ensure(&mut commands, &start.worldspace);
     let (cell, mut transform) = to_grid(WorldPos::from_f64(start.eye));
@@ -1372,7 +1372,7 @@ fn setup(
     if !off.has(Part::Sky) {
         camera.insert(SkyCamera { environment_light: !off.has(Part::Envmap), ..SkyCamera::default() });
         if !off.has(Part::Clouds) || !off.has(Part::Fog) {
-            camera.insert(sf_atmos_bevy::CloudCamera);
+            camera.insert(ol_atmos_bevy::CloudCamera);
         }
     }
     dress_view(&mut camera, &start, &view_quality);
@@ -1407,7 +1407,7 @@ fn setup(
     // in the exterior's layer (whichever worldspace the camera starts in).
     // Opaque (F2): the fog composite runs before the transparent pass and fogs
     // by the depth buffer, so a blended sea showed unfogged over fogged sand.
-    // Transparents get fog with F3's `sf_atmos::fog` function; `sf_water` (W2)
+    // Transparents get fog with F3's `ol_atmos::fog` function; `ol_water` (W2)
     // replaces the scaffold. No shadow caster: nothing lies under it.
     let exterior_layer = registry.ensure(&mut commands, &ids::exterior()).layer;
     // W2: only behind `--water scaffold` (A/B until WA-1 passes; water.rs draws the ocean).
@@ -1433,20 +1433,20 @@ fn setup(
 
 /// What the game's camera draws with, whatever it looks at: every part that decides which pipelines a mesh needs, apart
 /// from what a place adds (the sky's, the terrain's: the view looks, `catalog_warm.rs`).
-fn dress_view(camera: &mut EntityCommands, start: &Start, view_quality: &sf_sky_bevy::ViewQualityParam) {
+fn dress_view(camera: &mut EntityCommands, start: &Start, view_quality: &ol_sky_bevy::ViewQualityParam) {
     if start.prepass {
-        camera.insert(sf_sky_bevy::ViewPrepassBase { depth: true, motion_vectors: true, ..Default::default() });
+        camera.insert(ol_sky_bevy::ViewPrepassBase { depth: true, motion_vectors: true, ..Default::default() });
         camera.insert((DepthPrepass, MotionVectorPrepass, OcclusionCulling));
     }
     if start.lamp_hw_filter {
         camera.insert(bevy::pbr::PointSpotShadowsHardware2x2);
     }
     // The shadow filter, contact shadows (weather.md "Shadow bias and contact shadows", shadows F1) and
-    // GTAO (ROADMAP 1.5) from their tunables (`sf_sky_bevy::quality`, live through `ViewQualityCamera`):
+    // GTAO (ROADMAP 1.5) from their tunables (`ol_sky_bevy::quality`, live through `ViewQualityCamera`):
     // contact shadows and GTAO ray-march the depth prepass, with motion vectors so it applies the LOD
     // dither (see the note in `setup`); the prepasses and MSAA follow what needs them live
-    // (`sf_sky_bevy::quality::prepasses_follow_consumers`; `--prepass` keeps its own: `ViewPrepassBase`).
-    camera.insert(sf_sky_bevy::ViewQualityCamera);
+    // (`ol_sky_bevy::quality::prepasses_follow_consumers`; `--prepass` keeps its own: `ViewPrepassBase`).
+    camera.insert(ol_sky_bevy::ViewQualityCamera);
     if let Some(quality) = view_quality.wanted() {
         quality.insert_into(camera);
     }
@@ -1466,7 +1466,7 @@ pub(crate) fn spawn_ahead_view(
     start: Option<Res<Start>>,
     off: Option<Res<Off>>,
     images: Option<ResMut<Assets<Image>>>,
-    view_quality: sf_sky_bevy::ViewQualityParam,
+    view_quality: ol_sky_bevy::ViewQualityParam,
     standing: Query<(), With<AheadView>>,
 ) {
     let (Some(start), Some(mut images)) = (start, images) else { return };
@@ -1477,7 +1477,7 @@ pub(crate) fn spawn_ahead_view(
     let mut camera = commands.spawn((
         Name::new("ahead view"),
         AheadView,
-        sf_view_bevy::Offscreen,
+        ol_view_bevy::Offscreen,
         Camera3d::default(),
         Camera { order: -1, ..Camera::default() },
         bevy::camera::RenderTarget::Image(image.into()),
@@ -1487,7 +1487,7 @@ pub(crate) fn spawn_ahead_view(
     ));
     // The sky's camera brings it to the game's (the temporal resolve and the ray-traced path act on it).
     if !off.is_some_and(|off| off.has(Part::Sky)) {
-        camera.insert(sf_sky_bevy::RenderPathCamera);
+        camera.insert(ol_sky_bevy::RenderPathCamera);
     }
     dress_view(&mut camera, &start, &view_quality);
 }
@@ -1500,19 +1500,19 @@ fn follow_origin(
     camera: Query<&GlobalTransform, With<ExteriorCamera>>,
     terrain_camera: Query<&GlobalTransform, (With<TerrainCamera>, Without<SeaPlaneScaffold>)>,
     origin: Res<TerrainOrigin>,
-    cloud_origin: Option<ResMut<sf_atmos_bevy::CloudsOrigin>>,
+    cloud_origin: Option<ResMut<ol_atmos_bevy::CloudsOrigin>>,
     mut sea: Query<&mut GlobalTransform, (With<SeaPlaneScaffold>, Without<ExteriorCamera>)>,
 ) {
     let c = origin.0.cell;
     if let Some(mut o) = cloud_origin {
-        o.set_if_neq(sf_atmos_bevy::CloudsOrigin(c.as_dvec3() * f64::from(sf_coords::GRID_CELL)));
+        o.set_if_neq(ol_atmos_bevy::CloudsOrigin(c.as_dvec3() * f64::from(ol_coords::GRID_CELL)));
     }
     let cam = terrain_camera.iter().next().or_else(|| camera.single().ok());
     if let (Some(cam), Ok(mut t)) = (cam, sea.single_mut()) {
         let p = cam.translation();
         // Snapped, so the sea's own shading never swims.
         let snap = |v: f32| (v / 256.0).round() * 256.0;
-        *t = GlobalTransform::from_translation(Vec3::new(snap(p.x), sf_world_host_bevy::sea_level(c), snap(p.z)));
+        *t = GlobalTransform::from_translation(Vec3::new(snap(p.x), ol_world_host_bevy::sea_level(c), snap(p.z)));
     }
 }
 
@@ -1628,8 +1628,8 @@ fn status(
     let p = WorldPos::new(IVec3::new(c.x, c.y, c.z), t.translation).to_f64();
     let s = streaming.stats();
     window.title = format!(
-        "Bevyrrowind {} | {fps:.0} fps | ({:.0}, {:.0}, {:.0}) | cells {} | placements {} | models {} | terrain patches {}",
-        active.0.as_ref().map_or("-", sf_world::WorldspaceId::as_str),
+        "Scrib {} | {fps:.0} fps | ({:.0}, {:.0}, {:.0}) | cells {} | placements {} | models {} | terrain patches {}",
+        active.0.as_ref().map_or("-", ol_world::WorldspaceId::as_str),
         p.x,
         p.y,
         p.z,
@@ -1750,7 +1750,7 @@ fn hold_warmup(
     }
 }
 
-/// Terrain and world counters for the report (streaming's own come from `sf_world_bevy`).
+/// Terrain and world counters for the report (streaming's own come from `ol_world_bevy`).
 fn counters(
     terrain: Res<TerrainStats>,
     counters: Res<DiagCounters>,
@@ -1770,7 +1770,7 @@ fn counters(
         counters.add_named("terrain/upload/bytes", "bytes", terrain.upload_bytes as f64);
         counters.set_named("terrain/patches", "count", terrain.patches as f64);
         // `Query::count` on archetypal queries is O(archetypes); entity totals
-        // come from `sf_diag_bevy` (`ecs/entities`).
+        // come from `ol_diag_bevy` (`ecs/entities`).
         counters.set_named("world/meshes", "count", meshes.count() as f64);
         counters.set_named("world/point_lights", "count", lights.count() as f64);
     }
@@ -1781,13 +1781,13 @@ fn counters(
 /// cascades are a later slice).
 fn ray_tracing_variants(
     mut commands: Commands,
-    gi: Option<Res<sf_gi_bevy::GiSupport>>,
-    path: Res<sf_sky_bevy::ActiveRenderPath>,
+    gi: Option<Res<ol_gi_bevy::GiSupport>>,
+    path: Res<ol_sky_bevy::ActiveRenderPath>,
 ) {
-    let traced = gi.is_some_and(|s| s.0) || path.0 == sf_sky_bevy::sf_sky::RenderPath::RayTraced;
+    let traced = gi.is_some_and(|s| s.0) || path.0 == ol_sky_bevy::ol_sky::RenderPath::RayTraced;
     if traced {
-        commands.insert_resource(sf_world_bevy::RayTracingVariants {
-            worldspaces: sf_world::RayTracedWorldspaces::Single,
+        commands.insert_resource(ol_world_bevy::RayTracingVariants {
+            worldspaces: ol_world::RayTracedWorldspaces::Single,
             lod: mw_assets::cooked::RAY_TRACING_LOD,
         });
     }
@@ -1795,7 +1795,7 @@ fn ray_tracing_variants(
 
 /// Distant lights glow from dusk to dawn: 0 with the sun 0.05 rad above the
 /// horizon, 1 once it is set.
-fn far_lights_night(sun: Query<&GlobalTransform, With<SunLight>>, mut night: ResMut<sf_lod_bevy::FarLightsNight>) {
+fn far_lights_night(sun: Query<&GlobalTransform, With<SunLight>>, mut night: ResMut<ol_lod_bevy::FarLightsNight>) {
     let Ok(sun) = sun.single() else { return };
     // The light shines along its forward; the sun's elevation is minus that.
     let elevation = -sun.forward().y;
@@ -1807,7 +1807,7 @@ fn far_lights_night(sun: Query<&GlobalTransform, With<SunLight>>, mut night: Res
 
 /// The far field's blended proxies follow the emitter classes (emitters.md E1c): their live terms
 /// (`render.emitters`, the class sliders and records) each time [`mw_assets::emitters::generation`] moves.
-pub(crate) fn far_emitter_terms(mut far: ResMut<sf_lod_bevy::FarEmitterTerms>, mut seen: Local<Option<u64>>) {
+pub(crate) fn far_emitter_terms(mut far: ResMut<ol_lod_bevy::FarEmitterTerms>, mut seen: Local<Option<u64>>) {
     let generation = mw_assets::emitters::generation();
     if *seen == Some(generation) {
         return;
@@ -1822,19 +1822,19 @@ pub(crate) fn far_emitter_terms(mut far: ResMut<sf_lod_bevy::FarEmitterTerms>, m
 /// A model node its NIF animates moves for the lamp shadows, under a static placement too (a
 /// banner, a wheel): drawn over the static layer, so it never redraws that layer every frame.
 fn animated_nodes_move(add: On<Add<mw_assets::NodeAnimation>>, mut commands: Commands) {
-    commands.entity(add.entity).try_insert(sf_sky_bevy::lamp_cache::LampShadowMobility::Movable);
+    commands.entity(add.entity).try_insert(ol_sky_bevy::lamp_cache::LampShadowMobility::Movable);
 }
 
 /// Far proxies stay out of the rain occlusion map.
-fn no_precip_occlusion_proxy(add: On<Add<MeshMaterial3d<sf_lod_bevy::ProxyMaterial>>>, mut commands: Commands) {
-    commands.entity(add.entity).try_insert(sf_weather_bevy::sf_precip_bevy::NoPrecipOcclusion);
+fn no_precip_occlusion_proxy(add: On<Add<MeshMaterial3d<ol_lod_bevy::ProxyMaterial>>>, mut commands: Commands) {
+    commands.entity(add.entity).try_insert(ol_weather_bevy::ol_precip_bevy::NoPrecipOcclusion);
 }
 
 /// Copies the terrain's far shadow map into the far field's input (proxies
 /// and impostors sample it past the cascades).
-fn far_shadow_input(map: Option<Res<sf_terrain_bevy::FarShadowMap>>, mut input: ResMut<sf_lod_bevy::FarShadowInput>) {
+fn far_shadow_input(map: Option<Res<ol_terrain_bevy::FarShadowMap>>, mut input: ResMut<ol_lod_bevy::FarShadowInput>) {
     let Some(map) = map else { return };
-    let wanted = sf_lod_bevy::FarShadowInput {
+    let wanted = ol_lod_bevy::FarShadowInput {
         image: Some(map.image.clone()),
         params: map.params,
         generation: map.generation,
@@ -1846,9 +1846,9 @@ fn far_shadow_input(map: Option<Res<sf_terrain_bevy::FarShadowMap>>, mut input: 
 
 /// Copies the terrain's far shadow map into the fog's (the froxels' sun shafts
 /// from ridges past the cascades, weather.md "Fog", F3).
-fn fog_shadow_heights(map: Option<Res<sf_terrain_bevy::FarShadowMap>>, mut input: ResMut<sf_atmos_bevy::FogShadowHeights>) {
+fn fog_shadow_heights(map: Option<Res<ol_terrain_bevy::FarShadowMap>>, mut input: ResMut<ol_atmos_bevy::FogShadowHeights>) {
     let Some(map) = map else { return };
-    let wanted = sf_atmos_bevy::FogShadowHeights { image: Some(map.image.clone()), params: map.params };
+    let wanted = ol_atmos_bevy::FogShadowHeights { image: Some(map.image.clone()), params: map.params };
     if *input != wanted {
         *input = wanted;
     }
@@ -1872,17 +1872,17 @@ fn static_paths(off: &Off, lod_tint: bool) -> (bool, bool) {
 /// `config` with optional R1/R2 load radii (calibration runs).
 fn streaming_config(mut config: StreamingConfig, near: Option<f32>, far: Option<f32>) -> StreamingConfig {
     // A/B switch (perf.md): meshes of cooked models loading at once, 0 = no cap.
-    if let Some(n) = std::env::var("BEVYRROWIND_LOADING_MESHES").ok().and_then(|v| v.parse().ok()) {
+    if let Some(n) = std::env::var("SCRIB_LOADING_MESHES").ok().and_then(|v| v.parse().ok()) {
         config.max_loading_meshes = n;
     }
     let rings = &mut config.scheduler.rings;
     if let Some(load) = near {
         let margin = rings.near.unload - rings.near.load;
-        rings.near = sf_world::RingRadii::new(load, load + margin);
+        rings.near = ol_world::RingRadii::new(load, load + margin);
     }
     if let Some(load) = far {
         let margin = rings.far.unload - rings.far.load;
-        rings.far = sf_world::RingRadii::new(load, load + margin);
+        rings.far = ol_world::RingRadii::new(load, load + margin);
     }
     config
 }
@@ -1891,8 +1891,8 @@ fn streaming_config(mut config: StreamingConfig, near: Option<f32>, far: Option<
 /// Bevy's 1.8-texel normal offset lifts every lookup off the surface by 1.3 m in
 /// the last cascade, so small casters lose the shadow where they touch the ground;
 /// `SUN_NORMAL_BIAS` texels keep acne away at grazing sun.
-fn sun_shadow(contact_shadows: bool, soft_size: Option<f32>) -> sf_sky_bevy::SunShadow {
-    sf_sky_bevy::SunShadow { depth_bias: SUN_DEPTH_BIAS, normal_bias: SUN_NORMAL_BIAS, contact_shadows, soft_size }
+fn sun_shadow(contact_shadows: bool, soft_size: Option<f32>) -> ol_sky_bevy::SunShadow {
+    ol_sky_bevy::SunShadow { depth_bias: SUN_DEPTH_BIAS, normal_bias: SUN_NORMAL_BIAS, contact_shadows, soft_size }
 }
 
 /// Sun shadow depth bias, meters along the light (Bevy: 0.02).
@@ -1902,7 +1902,7 @@ const SUN_NORMAL_BIAS: f32 = 0.8;
 
 // -- clouds ------------------------------------------------------------------------
 
-use sf_atmos_bevy::sf_atmos::CloudPreset;
+use ol_atmos_bevy::ol_atmos::CloudPreset;
 
 // -- live weather (weather.md "Fog", "Clouds" and "Distant weather", M6 WE3/WE4c) ------
 
@@ -1911,8 +1911,8 @@ use sf_atmos_bevy::sf_atmos::CloudPreset;
 /// surface, `eye_y + depth` (render space, as `Precip::floor` wants; `depth` is negative above the
 /// water, `-inf` with none: no floor). The water writes no depth, so without the floor the drops
 /// would show through the sea from above too.
-fn precip_floor(state: sf_water::MediumState, eye_y: f32, depth: f32) -> (bool, Option<f32>) {
-    let under = state == sf_water::MediumState::Under;
+fn precip_floor(state: ol_water::MediumState, eye_y: f32, depth: f32) -> (bool, Option<f32>) {
+    let under = state == ol_water::MediumState::Under;
     (under, (!under && depth.is_finite()).then_some(eye_y + depth))
 }
 
@@ -1933,8 +1933,8 @@ fn precip_mute(enabled: bool, under: bool, saved: &mut Option<bool>) -> bool {
 /// Feeds [`precip_floor`] from the camera's `WaterMedium` (`mw_environment_bevy::water::medium`,
 /// last frame's: it runs in `PostUpdate`) into `Precip`.
 fn precip_water(
-    camera: Query<(&GlobalTransform, &sf_water_bevy::WaterMedium), With<ExteriorCamera>>,
-    precip: Option<ResMut<sf_weather_bevy::sf_precip_bevy::Precip>>,
+    camera: Query<(&GlobalTransform, &ol_water_bevy::WaterMedium), With<ExteriorCamera>>,
+    precip: Option<ResMut<ol_weather_bevy::ol_precip_bevy::Precip>>,
     mut saved: Local<Option<bool>>,
 ) {
     let Some(mut precip) = precip else { return };
@@ -1948,23 +1948,23 @@ fn precip_water(
 
 /// A test level whose weather falls as in the exterior ([`weather_site`]); the others stay dry whatever the weather.
 #[derive(Resource, Clone, Debug)]
-pub(crate) struct RainyLevel(pub(crate) sf_world::WorldspaceId);
+pub(crate) struct RainyLevel(pub(crate) ol_world::WorldspaceId);
 
 /// The weather's site (WE4c): the climates at the camera from the world
 /// weather map's region raster (`WorldWeatherMap::site_at`: own region,
-/// blended with a neighbour's across `sf_weather::BORDER_BAND_M`; sea takes
+/// blended with a neighbour's across `ol_weather::BORDER_BAND_M`; sea takes
 /// the nearest region's), so the near weather equals the map's there. Also
 /// places the map's window on the camera. Kept as is in interiors (the
 /// camera there is not on the exterior's grid), where precipitation is off
 /// (no roofs in the occlusion yet: there is none), and in test levels but for the [`RainyLevel`] and one
-/// with climates of its own (`sf_level::Level::climates`).
+/// with climates of its own (`ol_level::Level::climates`).
 pub(crate) fn weather_site(
     camera: Query<&GlobalTransform, With<ExteriorCamera>>,
     origin: Res<TerrainOrigin>,
     active: Res<ActiveWorldspace>,
-    mut map: ResMut<sf_weather_bevy::WorldWeatherMap>,
+    mut map: ResMut<ol_weather_bevy::WorldWeatherMap>,
     mut site: ResMut<WeatherSite>,
-    precip: Option<ResMut<sf_weather_bevy::sf_precip_bevy::Precip>>,
+    precip: Option<ResMut<ol_weather_bevy::ol_precip_bevy::Precip>>,
     rainy: Option<Res<RainyLevel>>,
 ) {
     // The world the map is of: the exterior, or a level with climates of its own (`Level::climates`).
@@ -2002,36 +2002,36 @@ pub(crate) fn weather_site(
 pub(crate) fn surface_glue(
     mut commands: Commands,
     origin: Res<TerrainOrigin>,
-    mut surface: ResMut<sf_surface_bevy::SurfaceOrigin>,
-    add: Query<Entity, (With<TerrainCamera>, Without<sf_surface_bevy::SurfaceWeatherCamera>)>,
-    remove: Query<Entity, (With<sf_surface_bevy::SurfaceWeatherCamera>, Without<TerrainCamera>)>,
-    heights: Option<Res<sf_terrain_bevy::TerrainHeightsGpu>>,
-    sky: Option<Res<sf_surface_bevy::SkyTerrain>>,
+    mut surface: ResMut<ol_surface_bevy::SurfaceOrigin>,
+    add: Query<Entity, (With<TerrainCamera>, Without<ol_surface_bevy::SurfaceWeatherCamera>)>,
+    remove: Query<Entity, (With<ol_surface_bevy::SurfaceWeatherCamera>, Without<TerrainCamera>)>,
+    heights: Option<Res<ol_terrain_bevy::TerrainHeightsGpu>>,
+    sky: Option<Res<ol_surface_bevy::SkyTerrain>>,
     level: Option<Res<LevelSurface>>,
-    level_cameras: Query<Entity, (With<ExteriorCamera>, Without<sf_surface_bevy::SurfaceWeatherCamera>)>,
+    level_cameras: Query<Entity, (With<ExteriorCamera>, Without<ol_surface_bevy::SurfaceWeatherCamera>)>,
 ) {
-    let now = heights.map(|h| sf_surface_bevy::SkyTerrain { heights: h.heights.clone(), params: h.params.clone() });
+    let now = heights.map(|h| ol_surface_bevy::SkyTerrain { heights: h.heights.clone(), params: h.params.clone() });
     if now.as_ref() != sky.as_deref() {
         match now {
             Some(t) => commands.insert_resource(t),
-            None => commands.remove_resource::<sf_surface_bevy::SkyTerrain>(),
+            None => commands.remove_resource::<ol_surface_bevy::SkyTerrain>(),
         }
     }
     if surface.0 != origin.0 {
         surface.0 = origin.0;
     }
     for e in &add {
-        commands.entity(e).insert(sf_surface_bevy::SurfaceWeatherCamera);
+        commands.entity(e).insert(ol_surface_bevy::SurfaceWeatherCamera);
     }
     // A level that asks for it (`Level::surface_weather`) has no terrain camera: its one camera is the surface camera.
     if level.is_some() {
         for e in &level_cameras {
-            commands.entity(e).insert(sf_surface_bevy::SurfaceWeatherCamera);
+            commands.entity(e).insert(ol_surface_bevy::SurfaceWeatherCamera);
         }
         return;
     }
     for e in &remove {
-        commands.entity(e).remove::<sf_surface_bevy::SurfaceWeatherCamera>();
+        commands.entity(e).remove::<ol_surface_bevy::SurfaceWeatherCamera>();
     }
 }
 
@@ -2040,8 +2040,8 @@ pub(crate) fn surface_glue(
 pub(crate) struct LevelSurface;
 
 /// Terrain patches stay out of the shelter map: a heightfield shelters nothing from straight above.
-fn no_surface_shelter_terrain(add: On<Add<sf_terrain_bevy::TerrainPatch>>, mut commands: Commands) {
-    commands.entity(add.entity).try_insert(sf_surface_bevy::NoSurfaceShelter);
+fn no_surface_shelter_terrain(add: On<Add<ol_terrain_bevy::TerrainPatch>>, mut commands: Commands) {
+    commands.entity(add.entity).try_insert(ol_surface_bevy::NoSurfaceShelter);
 }
 
 /// Whether `m` is a leaf material: the game's leaf rule (`mw_assets` `Surface::foliage`, cutout
@@ -2062,24 +2062,24 @@ fn shelter_foliage(
 ) {
     for (entity, material) in &added {
         if materials.get(&material.0).is_some_and(is_leaf_material) {
-            commands.entity(entity).try_insert(sf_surface_bevy::ShelterFoliage);
+            commands.entity(entity).try_insert(ol_surface_bevy::ShelterFoliage);
         }
     }
 }
 
-/// Rain on the water (R1): the rain the puddles' rings see (`sf_surface_bevy::rain_of`: the weather
+/// Rain on the water (R1): the rain the puddles' rings see (`ol_surface_bevy::rain_of`: the weather
 /// frame's wetting rate over the storm's), none indoors (interior pools have no sky). Not added
 /// with `--off water_rain` (the water stays dry).
 fn water_rain(
-    weather: Option<Res<sf_weather_bevy::CurrentWeather>>,
-    surface: Option<Res<sf_weather_bevy::WorldSurface>>,
+    weather: Option<Res<ol_weather_bevy::CurrentWeather>>,
+    surface: Option<Res<ol_weather_bevy::WorldSurface>>,
     active: Res<ActiveWorldspace>,
     rain: Option<ResMut<mw_environment_bevy::water::WaterRain>>,
 ) {
     let Some(mut rain) = rain else { return };
     let outdoors = active.0.as_ref().is_none_or(|ws| *ws == ids::exterior());
     let intensity = match (&weather, &surface) {
-        (Some(w), Some(s)) if outdoors && w.valid => sf_surface_bevy::rain_of(w.frame.surface.wet, s.tuning.storm_wet_rate),
+        (Some(w), Some(s)) if outdoors && w.valid => ol_surface_bevy::rain_of(w.frame.surface.wet, s.tuning.storm_wet_rate),
         _ => 0.0,
     };
     if rain.intensity.to_bits() != intensity.to_bits() {
@@ -2088,18 +2088,18 @@ fn water_rain(
 }
 
 /// The sea follows the weather (W-WIND): the weather's mean 10 m wind is the spectrum's wind;
-/// `sf_water::SeaWind` snaps to its first value and low-passes the rest (gusts are a field pattern on
+/// `ol_water::SeaWind` snaps to its first value and low-passes the rest (gusts are a field pattern on
 /// top, never in this mean). W-SEASTATE: the speed goes through the authored sea state curve first
 /// (`SeaState`; `--off seastate` = verbatim). WA-10: nothing until `CurrentWeather` is valid (the sea
 /// used to snap to the wind field's pre-weather default and crawl to the storm), and the curve gets
 /// the weather's mid speed (`WeatherFrame::wind_mid_speed`), the wander keeping only its direction.
 /// Without a weather (synthetic levels) the wind field's mean wind. Logs each committed sea state.
 fn sea_wind(
-    wind: Option<Res<sf_wind_bevy::WindField>>,
-    weather: Option<Res<sf_weather_bevy::CurrentWeather>>,
+    wind: Option<Res<ol_wind_bevy::WindField>>,
+    weather: Option<Res<ol_weather_bevy::CurrentWeather>>,
     sea: Option<ResMut<mw_environment_bevy::water::WaterWind>>,
     state: Option<Res<mw_environment_bevy::water::SeaState>>,
-    spectrum: Option<Res<sf_water_bevy::OceanSpectrum>>,
+    spectrum: Option<Res<ol_water_bevy::OceanSpectrum>>,
     mut committed: Local<Option<[u32; 3]>>,
 ) {
     let Some(mut sea) = sea else { return };
@@ -2139,18 +2139,18 @@ fn sea_wind(
 }
 
 /// The wind field's floating origin (the terrain's, set by [`sync_origin`]).
-fn wind_origin(origin: Res<TerrainOrigin>, mut wind: ResMut<sf_wind_bevy::WindOrigin>) {
+fn wind_origin(origin: Res<TerrainOrigin>, mut wind: ResMut<ol_wind_bevy::WindOrigin>) {
     if wind.0 != origin.0 {
         wind.0 = origin.0;
     }
 }
 
 /// The clouds before the weather's first frame (it writes `settings.weather`
-/// from then on, `sf_weather_bevy`): the look with sizes halved with the
+/// from then on, `ol_weather_bevy`): the look with sizes halved with the
 /// altitudes ([`CLOUD_WORLD_SCALE`], we2b's noise halving; the presets'
 /// heights come halved from `mw_weather::visual`).
-pub(crate) fn cloud_settings(base_lift_m: f32) -> sf_atmos_bevy::sf_atmos::CloudSettings {
-    let mut settings = sf_atmos_bevy::sf_atmos::CloudSettings::preset(CloudPreset::Fair);
+pub(crate) fn cloud_settings(base_lift_m: f32) -> ol_atmos_bevy::ol_atmos::CloudSettings {
+    let mut settings = ol_atmos_bevy::ol_atmos::CloudSettings::preset(CloudPreset::Fair);
     settings.weather = pinned_clouds(CloudPreset::Fair);
     settings.weather.base += base_lift_m;
     settings.look = settings.look.scaled(CLOUD_WORLD_SCALE);
@@ -2169,9 +2169,9 @@ fn forward_delirium_hand_back(
 }
 
 /// The sun receives the cloud shadow map.
-pub(crate) fn cloud_shadow_light(mut commands: Commands, suns: Query<Entity, (With<SunLight>, Without<sf_atmos_bevy::CloudShadowLight>)>) {
+pub(crate) fn cloud_shadow_light(mut commands: Commands, suns: Query<Entity, (With<SunLight>, Without<ol_atmos_bevy::CloudShadowLight>)>) {
     for sun in &suns {
-        commands.entity(sun).insert(sf_atmos_bevy::CloudShadowLight);
+        commands.entity(sun).insert(ol_atmos_bevy::CloudShadowLight);
     }
 }
 
@@ -2180,7 +2180,7 @@ pub(crate) fn cloud_shadow_light(mut commands: Commands, suns: Query<Entity, (Wi
 /// Slots whose clip isn't baked (no clip-sources library) are left out, and their moves refuse
 /// (the mantle falls back to a plain jump; the sheet drops attacks and rolls). The pose clips are those of the
 /// families the loaded defs in `db` name (`mw_player_bevy::pose_clip_families`; no db: the code defs' only).
-pub(crate) fn player_clips(store: &Store, manifest: &Manifest, db: Option<&sf_records::RecordDb>, files: &Arc<mw_player_bevy::PlayerFiles>) -> mw_player_bevy::PlayerClips {
+pub(crate) fn player_clips(store: &Store, manifest: &Manifest, db: Option<&ol_records::RecordDb>, files: &Arc<mw_player_bevy::PlayerFiles>) -> mw_player_bevy::PlayerClips {
     let library = mw_bake::anim::AnimLibrary::new(store.clone(), manifest.clone());
     let skeleton_name = mw_graphs::HUMANOID_SETS[0].skeleton;
     let graph = match library.graph(mw_graphs::Template::Humanoid.path(), skeleton_name) {
@@ -2192,7 +2192,7 @@ pub(crate) fn player_clips(store: &Store, manifest: &Manifest, db: Option<&sf_re
     };
     // The player's own slots, then every baked pose clip of a family the defs name (AN26c2: the seat rules play sit,
     // lie and lean through the character's `interact.sit.*` aliases); one warning for pose clips of no known family.
-    let families = mw_player_bevy::pose_clip_families(db.unwrap_or(&sf_records::RecordDb::new()));
+    let families = mw_player_bevy::pose_clip_families(db.unwrap_or(&ol_records::RecordDb::new()));
     let mut wanted = mw_player_bevy::player_slots_with(files);
     let (pose, _) = mw_player_bevy::pose_clips_to_load(graph.slot_clips.iter().map(|(name, _)| name.as_str()), &families);
     for name in pose {
@@ -2212,9 +2212,9 @@ pub(crate) fn player_clips(store: &Store, manifest: &Manifest, db: Option<&sf_re
     let skeleton = library.skeleton(skeleton_name).inspect_err(|e| warn!("player clips: skeleton {skeleton_name}: {e}")).ok().map(Arc::new);
     // The hurt shapes (character-shapes.md S1): the skeleton's cooked ragdoll, posed at rest by the drawn one-hand idle.
     let ragdoll = manifest
-        .get(sf_physics_bevy::sf_ragdoll::RAGDOLL_COOK, skeleton_name)
+        .get(ol_physics_bevy::ol_ragdoll::RAGDOLL_COOK, skeleton_name)
         .and_then(|d| store.get(&d).ok())
-        .and_then(|b| sf_physics_bevy::sf_ragdoll::RagdollDef::from_bytes(&b).inspect_err(|e| warn!("player clips: ragdoll {skeleton_name}: {e}")).ok())
+        .and_then(|b| ol_physics_bevy::ol_ragdoll::RagdollDef::from_bytes(&b).inspect_err(|e| warn!("player clips: ragdoll {skeleton_name}: {e}")).ok())
         .map(Arc::new);
     let rest = library.group_clip(skeleton_name, "idle1h").inspect_err(|e| warn!("player clips: no Idle1h for the hurt shapes' rest pose: {e}")).ok().map(Arc::new);
     mw_player_bevy::PlayerClips { slots, files: files.clone(), families, skeleton, ragdoll, rest }
@@ -2222,13 +2222,13 @@ pub(crate) fn player_clips(store: &Store, manifest: &Manifest, db: Option<&sf_re
 
 /// The worldspaces with a baked far field (the exterior): prefetched
 /// interiors ask for none.
-fn far_worldspaces(manifest: &Manifest) -> sf_lod_bevy::FarWorldspaces {
-    sf_lod_bevy::FarWorldspaces(Some(
+fn far_worldspaces(manifest: &Manifest) -> ol_lod_bevy::FarWorldspaces {
+    ol_lod_bevy::FarWorldspaces(Some(
         manifest
             .products
             .keys()
-            .filter(|k| k.step == sf_lod::products::DIR_STEP)
-            .map(|k| sf_world::WorldspaceId::new(&k.subject))
+            .filter(|k| k.step == ol_lod::products::DIR_STEP)
+            .map(|k| ol_world::WorldspaceId::new(&k.subject))
             .collect(),
     ))
 }
@@ -2236,7 +2236,7 @@ fn far_worldspaces(manifest: &Manifest) -> sf_lod_bevy::FarWorldspaces {
 /// The viewer's world `setup` on `OnEnter(WorldAlive)` with a plain start in `worldspace` (no sky,
 /// terrain or effects), for headless phase tests (`teardown.rs`, `level/terrain_tests.rs`).
 #[cfg(test)]
-pub(crate) fn test_world_setup_in(app: &mut App, worldspace: sf_world::WorldspaceId) {
+pub(crate) fn test_world_setup_in(app: &mut App, worldspace: ol_world::WorldspaceId) {
     app.insert_resource(Start {
         worldspace,
         eye: DVec3::new(0.0, 10.0, 0.0),
@@ -2303,7 +2303,7 @@ mod fire_heat_tests;
 #[cfg(test)]
 mod light_layer_tests {
     use bevy::ecs::system::RunSystemOnce;
-    use sf_world::WorldspaceId;
+    use ol_world::WorldspaceId;
 
     use super::*;
 
@@ -2358,14 +2358,14 @@ mod static_paths_tests {
 }
 
 /// A tunable's effective value while the app is built (its start; a binding keeps it live).
-fn start_tunable(app: &App, def: &sf_tunables_bevy::Def<bool>) -> bool {
-    let tunables = app.world().resource::<sf_tunables_bevy::Tunables>();
+fn start_tunable(app: &App, def: &ol_tunables_bevy::Def<bool>) -> bool {
+    let tunables = app.world().resource::<ol_tunables_bevy::Tunables>();
     tunables.read(tunables.id_of(def).expect("registered by quality_presets::register"))
 }
 
 #[cfg(test)]
 mod precip_water_tests {
-    use sf_water::MediumState;
+    use ol_water::MediumState;
 
     use super::{precip_floor, precip_mute};
 

@@ -12,9 +12,9 @@ use std::collections::HashMap;
 
 use glam::{IVec3, Quat, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_records::RecordId;
-use sf_vfs::{PathError, VfsPath};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_records::RecordId;
+use ol_vfs::{PathError, VfsPath};
 
 use crate::index::{Aabb, IndexCell, IndexPage, IndexedPlacement};
 use crate::{CellDirectory, Partition, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef};

@@ -154,8 +154,8 @@ fn the_query_reads_the_field() {
     let spline = straight();
     let field = std::sync::Arc::new(solve(&spline, depth));
     let piece = |id: &str, points: &[RiverPoint]| WaterBody {
-        id: sf_records::RecordId::new(id),
-        worldspace: sf_world::WorldspaceId::new("w"),
+        id: ol_records::RecordId::new(id),
+        worldspace: ol_world::WorldspaceId::new("w"),
         kind: WaterKind::River,
         shape: WaterShape::Ribbon { spline: points.to_vec() },
         level: 0.0,
@@ -165,10 +165,10 @@ fn the_query_reads_the_field() {
         flow: None,
     };
     let mut water = WorldspaceWater::new(vec![piece("a", &spline[..8]), piece("b", &spline[7..])]);
-    let flow = |w: &WorldspaceWater, x: f64, z: f64| w.sample(sf_coords::WorldPos::from_f64(glam::DVec3::new(x, 0.0, z))).expect("in the river").velocity;
+    let flow = |w: &WorldspaceWater, x: f64, z: f64| w.sample(ol_coords::WorldPos::from_f64(glam::DVec3::new(x, 0.0, z))).expect("in the river").velocity;
     assert!((f64::from(flow(&water, 120.0, 9.0).x) - SPEED).abs() < 1e-4, "its points' own speed before");
     for (id, first) in [("a", 0), ("b", 7)] {
-        water.set_flow(&sf_records::RecordId::new(id), field.clone(), first);
+        water.set_flow(&ol_records::RecordId::new(id), field.clone(), first);
     }
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     for (x, z) in [(40.0, 0.0), (40.0, 9.0), (120.0, -9.0), (132.0, 3.0)] {

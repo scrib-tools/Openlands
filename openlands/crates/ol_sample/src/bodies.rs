@@ -1,7 +1,7 @@
 //! People, creatures and the player as models (sample-model.md): a `sample.body` record (`records/bodies.ron`) gives whoever has its id a
 //! figure with a skeleton, a `.glb` below `assets/`, and the graph that says which of its clips plays when
 //! (`animation/*.animgraph.ron`). The game tells the graph `speed`, `air`, `swim` and `talk`. The engine does the rest: import
-//! (`sf_model`, `sf_anim`), graph (`sf_anim_graph`), playing (`sf_anim_bevy`). Who has no record, or a wrong one, stays a capsule (`view.rs`).
+//! (`ol_model`, `ol_anim`), graph (`ol_anim_graph`), playing (`ol_anim_bevy`). Who has no record, or a wrong one, stays a capsule (`view.rs`).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
@@ -12,17 +12,17 @@ use bevy::prelude::*;
 use bevy::tasks::futures::check_ready;
 use bevy::tasks::{AsyncComputeTaskPool, Task};
 use serde::{Deserialize, Serialize};
-use sf_action_bevy::ActionBody;
-use sf_anim::{AnimImporter, Clip, ClipRules, CookSettings, GltfAnimImporter, Looping, RootMotionMode, RootMotionRules, Skeleton, SkeletonRules, cook_clip};
-use sf_anim_bevy::{AnimAsset, AnimLod, Animator, SfAnimPlugin, spawn_rig};
-use sf_anim_graph::asset::GraphAsset;
-use sf_anim_graph::{CompileSource, compile_str};
-use sf_bake::ProductKey;
-use sf_controller::MoverMode;
-use sf_model::{Cooked, GltfImporter, ModelImporter};
-use sf_model_bevy::{CookedLodMeshes, CookedModelAsset, CookedSkin, SfMeshLoaderSettings, inverse_bindposes, resolve_joints, skinned_submesh_to_mesh, spawn_skinned};
-use sf_records::{RecordDb, RecordId};
-use sf_vfs::{Vfs, VfsPath};
+use ol_action_bevy::ActionBody;
+use ol_anim::{AnimImporter, Clip, ClipRules, CookSettings, GltfAnimImporter, Looping, RootMotionMode, RootMotionRules, Skeleton, SkeletonRules, cook_clip};
+use ol_anim_bevy::{AnimAsset, AnimLod, Animator, OlAnimPlugin, spawn_rig};
+use ol_anim_graph::asset::GraphAsset;
+use ol_anim_graph::{CompileSource, compile_str};
+use ol_bake::ProductKey;
+use ol_controller::MoverMode;
+use ol_model::{Cooked, GltfImporter, ModelImporter};
+use ol_model_bevy::{CookedLodMeshes, CookedModelAsset, CookedSkin, SfMeshLoaderSettings, inverse_bindposes, resolve_joints, skinned_submesh_to_mesh, spawn_skinned};
+use ol_records::{RecordDb, RecordId};
+use ol_vfs::{Vfs, VfsPath};
 
 use crate::fight::{PLAYER, Placed};
 use crate::chat::Speaks;
@@ -156,7 +156,7 @@ fn make((model, graph, root): &Pair, files: &BTreeMap<String, Arc<[u8]>>) -> Res
     let anim = AnimAsset::new(Arc::new(skeleton), Arc::new(compiled), played).map_err(|e| in_graph(&e))?;
 
     let figure = GltfImporter.import(model, bytes).map_err(|e| in_model(&e))?;
-    let Cooked::Skinned(cooked) = sf_model::cook(&figure, &sf_model::CookSettings::default()).map_err(|e| in_model(&e))? else {
+    let Cooked::Skinned(cooked) = ol_model::cook(&figure, &ol_model::CookSettings::default()).map_err(|e| in_model(&e))? else {
         return Err(in_model(&"no mesh of it hangs on the skeleton"));
     };
     let settings = SfMeshLoaderSettings::default();
@@ -194,8 +194,8 @@ pub struct BodiesPlugin;
 
 impl Plugin for BodiesPlugin {
     fn build(&self, app: &mut App) {
-        if !app.is_plugin_added::<SfAnimPlugin>() {
-            app.add_plugins(SfAnimPlugin);
+        if !app.is_plugin_added::<OlAnimPlugin>() {
+            app.add_plugins(OlAnimPlugin);
         }
         app.init_resource::<Bodies>()
             .init_resource::<Figures>()
@@ -290,7 +290,7 @@ fn dress(
         } else if let Ok((Placed(_, id), creature)) = creatures.get(wearer) {
             Some((wearer, id.clone(), creature.height, creature.material.srgb()))
         } else {
-            players.contains(wearer).then(|| (wearer, RecordId::new(PLAYER), feel.height, sf_level::Material::White.srgb()))
+            players.contains(wearer).then(|| (wearer, RecordId::new(PLAYER), feel.height, ol_level::Material::White.srgb()))
         };
         let Some((wearer, id, height, colour)) = who else { continue };
         let Some(body) = bodies.worn.get(&id) else { continue };

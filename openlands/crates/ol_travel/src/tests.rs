@@ -4,11 +4,11 @@
 #![expect(clippy::cast_precision_loss, reason = "small test counts")]
 
 use glam::{IVec3, Vec3};
-use sf_coords::WorldPos;
-use sf_ids::{ActorKey, GameInstant, PlayerId};
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_tunables::{SetBy, Tunables};
-use sf_world::{Location, WorldspaceId};
+use ol_coords::WorldPos;
+use ol_ids::{ActorKey, GameInstant, PlayerId};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_tunables::{SetBy, Tunables};
+use ol_world::{Location, WorldspaceId};
 
 use crate::*;
 
@@ -472,5 +472,5 @@ fn measure_build_and_destinations_at_2000_routes() {
         rows += book.destinations(&StopKey::new(&format!("s{i}")), &ctx).len();
     }
     let per_call = t.elapsed() / 1000;
-    println!("sf_travel: build {build:?} (2000 routes); destinations {per_call:?} per call ({rows} rows over 1000 stops)");
+    println!("ol_travel: build {build:?} (2000 routes); destinations {per_call:?} per call ({rows} rows over 1000 stops)");
 }

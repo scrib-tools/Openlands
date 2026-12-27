@@ -2,12 +2,12 @@
 //! rows following the drivers, restart badges, saved levels at start.
 
 use mw_devtools_bevy::perf::Off;
-use sf_tunables_bevy::overrides::{Override, OverrideSet};
-use sf_tunables_bevy::sf_tunables::presets as tp;
-use sf_tunables_bevy::{Presets, SetBy, Tunables};
-use sf_ui::SettingValue;
-use sf_ui_bevy::UiSettingsStore;
-use sf_ui_screens::{OptionsChange, OptionsEvent, OptionsScreen};
+use ol_tunables_bevy::overrides::{Override, OverrideSet};
+use ol_tunables_bevy::ol_tunables::presets as tp;
+use ol_tunables_bevy::{Presets, SetBy, Tunables};
+use ol_ui::SettingValue;
+use ol_ui_bevy::UiSettingsStore;
+use ol_ui_screens::{OptionsChange, OptionsEvent, OptionsScreen};
 
 use super::*;
 use crate::pause_menu::tests::{app_with, frames, open, pick_entry, tap};
@@ -19,8 +19,8 @@ const GROUPS: [&str; 8] = ["sg.view_distance", "sg.shadows", "sg.lighting", "sg.
 /// The render settings' and the presets' tunables at `quality`, the book in `Presets` (as the
 /// exterior builds them); `texture_cap` is a `--texture-cap` (`CommandLine`).
 fn presets(app: &mut App, quality: Quality, texture_cap: Option<u32>) {
-    if !app.is_plugin_added::<sf_tunables_bevy::TunablesPlugin>() {
-        app.add_plugins(sf_tunables_bevy::TunablesPlugin);
+    if !app.is_plugin_added::<ol_tunables_bevy::TunablesPlugin>() {
+        app.add_plugins(ol_tunables_bevy::TunablesPlugin);
     }
     mw_environment_bevy::render::RenderSettings::new(false, None, true, quality).expect("settings").insert(app);
     qp::register(app);
@@ -36,7 +36,7 @@ fn ui_app() -> App {
 /// A tunables-only app with the presets at `quality`.
 fn tunables_app(quality: Quality, texture_cap: Option<u32>) -> App {
     let mut app = App::new();
-    app.add_plugins((MinimalPlugins, sf_tunables_bevy::TunablesPlugin));
+    app.add_plugins((MinimalPlugins, ol_tunables_bevy::TunablesPlugin));
     presets(&mut app, quality, texture_cap);
     app.update();
     app
@@ -59,7 +59,7 @@ fn book(app: &App) -> PresetBook {
 /// Esc, Options: the options screen's entity.
 fn open_options(app: &mut App) -> Entity {
     tap(app, KeyCode::Escape);
-    pick_entry(app, sf_ui_screens::PauseChoice::Options);
+    pick_entry(app, ol_ui_screens::PauseChoice::Options);
     assert!(open(app, OPTIONS));
     let mut q = app.world_mut().query_filtered::<Entity, With<OptionsScreen>>();
     q.single(app.world()).expect("options screen")
@@ -89,7 +89,7 @@ fn pick(app: &mut App, screen: Entity, key: &str, level: &str) {
 /// options, High as default (the run's default level), `Machine` scope, page `graphics`.
 #[test]
 fn records_are_the_drivers() {
-    use sf_ui::records::{SettingKind, SettingScope};
+    use ol_ui::records::{SettingKind, SettingScope};
     let app = tunables_app(Quality::High, None);
     let book = book(&app);
     let registry = registry();
@@ -103,7 +103,7 @@ fn records_are_the_drivers() {
         assert!(is_row(key));
         let SettingKind::Choice { default, options, .. } = &def.def.kind else { panic!("{key}: a choice") };
         assert_eq!(default, Quality::default().name(), "{key}");
-        let sf_tunables_bevy::sf_tunables::ArgKind::Choice(want) = t.var(t.id(key).expect(key)).kind() else { panic!("{key}") };
+        let ol_tunables_bevy::ol_tunables::ArgKind::Choice(want) = t.var(t.id(key).expect(key)).kind() else { panic!("{key}") };
         assert_eq!(options, want, "{key}: the driver's options");
         assert_eq!((def.def.page.as_deref(), def.def.scope), (Some(PAGE), SettingScope::Machine), "{key}");
     }
@@ -129,7 +129,7 @@ fn picks_apply_live_and_rows_follow_the_drivers() {
         let overall = &page.rows[0];
         assert_eq!(overall.label, "Quality");
         assert_eq!(overall.description.as_deref().map(|d| d.starts_with("Sets all")), Some(true));
-        let sf_ui_screens::OptionKind::Choice(options) = &overall.kind else { panic!("choice") };
+        let ol_ui_screens::OptionKind::Choice(options) = &overall.kind else { panic!("choice") };
         let labels: Vec<&str> = options.iter().map(|(_, l)| l.as_str()).collect();
         assert_eq!(labels, ["Extremely Low", "Low", "Medium", "High", "Ultra", "Custom"]);
         assert_eq!(model.row("sg.shadows").expect("shadows").label, "Shadows");
@@ -182,7 +182,7 @@ fn picks_apply_live_and_rows_follow_the_drivers() {
     assert_eq!(stored(&app, tp::GRAPHICS_PRESET.name()), Some(SettingValue::Text("extremely_low".into())));
 
     // A hand-set member (console): its group and the overall read Custom; the picks stay stored.
-    app.world_mut().write_message(sf_tunables_bevy::SetTunable::new("shadow.lamp.count", "2", SetBy::Console));
+    app.world_mut().write_message(ol_tunables_bevy::SetTunable::new("shadow.lamp.count", "2", SetBy::Console));
     frames(&mut app, 3);
     assert_eq!(row(&mut app, "sg.shadows").0, "custom");
     assert_eq!(row(&mut app, tp::GRAPHICS_PRESET.name()).0, "custom");
@@ -201,7 +201,7 @@ fn saved_levels_load_at_the_user_layer_under_the_command_line() {
     std::fs::create_dir_all(&dir).expect("temp dir");
     let file = dir.join("machine.toml");
     let mut app = ui_app();
-    sf_ui_bevy::load_machine_settings(app.world_mut(), file.clone()).expect("no file yet");
+    ol_ui_bevy::load_machine_settings(app.world_mut(), file.clone()).expect("no file yet");
     let screen = open_options(&mut app);
     pick(&mut app, screen, tp::GRAPHICS_PRESET.name(), "ultra");
     pick(&mut app, screen, "sg.shadows", "low");

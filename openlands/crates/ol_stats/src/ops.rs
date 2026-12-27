@@ -2,8 +2,8 @@
 //! sheet is a [`StatOp`] run by [`apply`] or produced by a rules model inside [`apply`] / [`tick`].
 
 use serde::{Deserialize, Serialize};
-use sf_ids::{ActorKey, PlayerKey};
-use sf_records::RecordId;
+use ol_ids::{ActorKey, PlayerKey};
+use ol_records::RecordId;
 use smallvec::SmallVec;
 
 use crate::rules::{IncreaseSource, Inputs, Rules};

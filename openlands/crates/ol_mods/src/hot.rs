@@ -1,7 +1,7 @@
 //! Hot-reload routing (mods.md "Hot reload"): what a batch of winning VFS
 //! changes means for a loaded profile.
 
-use sf_vfs::{VfsChange, VfsPath};
+use ol_vfs::{VfsChange, VfsPath};
 
 use crate::adapter::record_folder;
 use crate::native::is_tunables_file;
@@ -10,7 +10,7 @@ use crate::{LoadedProfile, ModId};
 /// Script file extensions (`scripts/<mod>/...`).
 const SCRIPT_EXTENSIONS: [&str; 2] = ["luau", "lua"];
 
-/// A batch of winning changes ([`sf_vfs::Vfs::rebuild`]) sorted by consumer.
+/// A batch of winning changes ([`ol_vfs::Vfs::rebuild`]) sorted by consumer.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct HotReloadPlan {
     /// Script files under `scripts/`: the script runtime reloads every context

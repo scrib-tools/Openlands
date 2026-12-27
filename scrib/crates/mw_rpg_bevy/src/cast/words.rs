@@ -1,4 +1,4 @@
-//! Spells made of words in the game (superfargoth magic.md "Casting", "Triggers"): the host's half of the casting clock.
+//! Spells made of words in the game (openlands magic.md "Casting", "Triggers"): the host's half of the casting clock.
 //! Off (`magic.words.enabled`, the default until the owner passed them) they are neither offered nor cast, and nothing here runs.
 //!
 //! - **The press**: the cast move's start sends `Press` ([`super::readied`]); the move's own release says nothing, the
@@ -20,20 +20,20 @@ use bevy_enhanced_input::prelude::ActionEvents;
 use mw_game_core::player::{HOST_KEY, PlayerBody};
 use mw_player_bevy::vitals::CombatSheet;
 use mw_walkers_bevy::physics::Dead;
-use sf_action::ActionClass;
-use sf_action_bevy::{ActionBody, PlayerAction};
-use sf_combat::{GuardResult, Tier};
-use sf_combat_bevy::{CombatSystems, HitLanded};
-use sf_controller_bevy::Mover;
-use sf_effects_bevy::sf_effects::{BrokenBy, CastInput, CastStep, SourceDef, SpellData, TriggerFact, When};
-use sf_effects_bevy::{ActiveCasts, CastCommand, CastStepMessage, Casts, EffectIndex, EffectSystems, Effects, TriggerFactMessage, WordsEnabled};
-use sf_records::{RecordDb, RecordId};
-use sf_save_bevy::sections::SAVE_NAMESPACE;
-use sf_stats_bevy::sf_stats::StatOwner;
-use sf_stats_bevy::{StatIndex, StatSystems, StatTableRes, Stats};
-use sf_ui::Localizer;
-use sf_ui_bevy::{Toasts, UiLocalizer};
-use sf_world_bevy::TravelArrived;
+use ol_action::ActionClass;
+use ol_action_bevy::{ActionBody, PlayerAction};
+use ol_combat::{GuardResult, Tier};
+use ol_combat_bevy::{CombatSystems, HitLanded};
+use ol_controller_bevy::Mover;
+use ol_effects_bevy::ol_effects::{BrokenBy, CastInput, CastStep, SourceDef, SpellData, TriggerFact, When};
+use ol_effects_bevy::{ActiveCasts, CastCommand, CastStepMessage, Casts, EffectIndex, EffectSystems, Effects, TriggerFactMessage, WordsEnabled};
+use ol_records::{RecordDb, RecordId};
+use ol_save_bevy::sections::SAVE_NAMESPACE;
+use ol_stats_bevy::ol_stats::StatOwner;
+use ol_stats_bevy::{StatIndex, StatSystems, StatTableRes, Stats};
+use ol_ui::Localizer;
+use ol_ui_bevy::{Toasts, UiLocalizer};
+use ol_world_bevy::TravelArrived;
 
 use crate::character_sheet::text;
 use super::readied::{CastSettings, leaves_as, say, touch_target};

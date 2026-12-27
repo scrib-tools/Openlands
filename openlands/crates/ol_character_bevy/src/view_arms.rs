@@ -31,11 +31,11 @@ use bevy_time::Time;
 use bevy_tasks::{AsyncComputeTaskPool, Task};
 use bevy_transform::components::Transform;
 use futures_lite::future;
-use sf_anim::Skeleton;
-use sf_anim_bevy::{AnimAsset, AnimJoint, Animator, SkeletonBinding, spawn_rig};
-use sf_character::View;
-use sf_model_bevy::NoRayTracing;
-use sf_view_bevy::{OTHER_VIEWS_LAYER, OWN_VIEW_LAYER};
+use ol_anim::Skeleton;
+use ol_anim_bevy::{AnimAsset, AnimJoint, Animator, SkeletonBinding, spawn_rig};
+use ol_character::View;
+use ol_model_bevy::NoRayTracing;
+use ol_view_bevy::{OTHER_VIEWS_LAYER, OWN_VIEW_LAYER};
 
 use crate::arms_clips::{ArmsClips, ArmsPoser};
 use crate::held::HeldProps;

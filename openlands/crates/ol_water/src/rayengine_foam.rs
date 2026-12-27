@@ -1,6 +1,6 @@
 //! RayEngine's foam look (water-river-flow.md FO-3; owner 2026-12-18): bubble walls at two sizes and lace lines, the cover an amount
 //! of foam makes of them (thin foam opens into lace), and whitewater, the thick roll where the amount passes the surface covered.
-//! Twins of `sf_water_bevy` `water_foam.wesl` `re_*`.
+//! Twins of `ol_water_bevy` `water_foam.wesl` `re_*`.
 //!
 //! Ported from RayEngine (Apache-2.0) commit fee796c: `shaders/surface/Waves.hlsli:68-154` (`FoamPattern`, `FoamLace`,
 //! `FoamCellPoint`, `FoamBubbleWalls`, `FoamDetail`), `shaders/water/Foam.h:93-121` (`FoamCover`, `FoamThickness`,
@@ -13,7 +13,7 @@
 
 #![allow(clippy::doc_markdown)] // (the engine's name, RayEngine, is no code item)
 
-/// The noise period every water pattern wraps at, in metres (`water_foam.wesl`, `sf_water_bevy::foam`).
+/// The noise period every water pattern wraps at, in metres (`water_foam.wesl`, `ol_water_bevy::foam`).
 pub const PERIOD_M: f32 = 1024.0; // tunables: const (maths: the water noise period, shared with the shader)
 
 /// The most foam a place holds: 1 is the surface covered, past it whitewater (RayEngine `Foam.h` `FOAM_MOST`).

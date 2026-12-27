@@ -7,9 +7,9 @@ use mw_actors::held::{LevelledSeed, inventory_items};
 use mw_game_core::player::HOST_KEY;
 use mw_rpg::{MwSheets, NoSheets, is_restocking, worn_items};
 use mw_stats::{MwGmst, MwTable, SkillInfo, openmw_rules};
-use sf_rpg::service::{ServiceEventKind, SessionId};
-use sf_rpg::{Attrs, Holder, ItemStack, PlayerId, StackId};
-use sf_stats_bevy::sf_stats::{Inputs, Sheet, StatOp, StatOwner};
+use ol_rpg::service::{ServiceEventKind, SessionId};
+use ol_rpg::{Attrs, Holder, ItemStack, PlayerId, StackId};
+use ol_stats_bevy::ol_stats::{Inputs, Sheet, StatOp, StatOwner};
 use tes3::esp::{Clothing, ClothingType, CreatureFlags, FixedString, LeveledItem, LeveledItemFlags, MiscItem, ServiceFlags, Weapon, WeaponType};
 
 use super::super::services::tests::barter;
@@ -29,7 +29,7 @@ fn inventory(items: &[(i32, &str)]) -> Vec<(i32, FixedString<32>)> {
 
 /// Trinkets and robes at level 1 and at level 10, lists over them, and what `more` adds. A level 1 roll never gives the
 /// level 10 things, a level 10 roll never the level 1 ones.
-fn db(more: impl FnOnce(&mut RecordDb, sf_records::SourceId)) -> RecordDb {
+fn db(more: impl FnOnce(&mut RecordDb, ol_records::SourceId)) -> RecordDb {
     let mut db = RecordDb::new();
     mw_records::register_kinds(&mut db).unwrap();
     let src = db.add_source("test", &[]);

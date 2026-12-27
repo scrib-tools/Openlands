@@ -1,9 +1,9 @@
 //! Asset loaders for static-scene bake products, served by `baked://`.
 //!
 //! One loader, for one product: a cell's instance table (`.sfscene`,
-//! [`sf_scene::CELLS_EXT`]). The other product, a chain's geometry
-//! (`scene.chains`, [`sf_scene::CHAINS_EXT`]), is an `sf_model` container and
-//! is read by `sf_model_bevy`'s existing `.sfmesh` loader: no asset type and
+//! [`ol_scene::CELLS_EXT`]). The other product, a chain's geometry
+//! (`scene.chains`, [`ol_scene::CHAINS_EXT`]), is an `ol_model` container and
+//! is read by `ol_model_bevy`'s existing `.sfmesh` loader: no asset type and
 //! no loader of our own (reuse before building — the step still needs an
 //! entry in the extensions map, [`crate::baked_extensions`]).
 //!
@@ -11,12 +11,12 @@
 //! table's validation, so a corrupt table is an ordinary `LoadState::Failed`
 //! instead of a second error path at stream-in (static-scene.md §5.3).
 //!
-//! Template: `sf_lod_bevy::FarDirectoryLoader` (`sf_lod_bevy/src/assets.rs`).
+//! Template: `ol_lod_bevy::FarDirectoryLoader` (`ol_lod_bevy/src/assets.rs`).
 
 use bevy_asset::io::Reader;
 use bevy_asset::{Asset, AssetLoader, LoadContext};
 use bevy_reflect::TypePath;
-use sf_scene::{StaticCellTableView, TableError};
+use ol_scene::{StaticCellTableView, TableError};
 
 #[derive(Debug, thiserror::Error)]
 pub enum SceneLoadError {
@@ -52,9 +52,9 @@ impl SceneTableAsset {
 #[derive(Default, TypePath)]
 pub struct SceneTableLoader;
 
-/// `extensions()` returns a `&[&str]`; [`sf_scene::CELLS_EXT`] is the one
+/// `extensions()` returns a `&[&str]`; [`ol_scene::CELLS_EXT`] is the one
 /// source of truth for the string, so this never spells it out.
-const EXTENSIONS: &[&str] = &[sf_scene::CELLS_EXT];
+const EXTENSIONS: &[&str] = &[ol_scene::CELLS_EXT];
 
 impl AssetLoader for SceneTableLoader {
     type Asset = SceneTableAsset;

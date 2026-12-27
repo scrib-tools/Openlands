@@ -67,8 +67,8 @@ pub trait SceneEligibility {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum EntityReason {
     /// A per-placement switch bars it from the scene whatever its record says: editor-only,
-    /// no-LOD, near-only or starts-disabled (`sf_scene::bake::BARRED`, as the precombine
-    /// "Members" rule `sf_lod::near::near_eligible` bars them). The framework answers this
+    /// no-LOD, near-only or starts-disabled (`ol_scene::bake::BARRED`, as the precombine
+    /// "Members" rule `ol_lod::near::near_eligible` bars them). The framework answers this
     /// from the placement's own flags, never the adapter (`bake::classify_placement`).
     Barred,
     Class(ClassKind),

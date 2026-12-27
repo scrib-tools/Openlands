@@ -1,10 +1,10 @@
 //! The Features panel's pure half ([`crate::features_panel`], slice FS-UI1; spec
-//! `superfargoth/docs/specs/feature-switches.md` "Dev Features panel"): which category tabs exist,
+//! `openlands/docs/specs/feature-switches.md` "Dev Features panel"): which category tabs exist,
 //! the rows of one tab and their badges, from the switch registry and the tunables store; the flip
 //! delta cell (slice FS-UI2, from [`crate::switch_probe`]'s [`SwitchDelta`]) and the header's live
 //! means. No ECS, so every rule has an exact test (`features_panel_tests.rs`).
 
-use sf_tunables_bevy::sf_tunables::{
+use ol_tunables_bevy::ol_tunables::{
     Availability, Category, Effect, FeatureSwitch, FeatureSwitches, Lifetime, SetBy, Tunables,
 };
 

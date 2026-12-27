@@ -1,14 +1,14 @@
 //! A glTF character driven through a 2D locomotion blend space by
-//! `sf_anim_bevy`, with skeleton gizmos.
+//! `ol_anim_bevy`, with skeleton gizmos.
 //!
 //! ```sh
-//! cargo run -p sf_anim_bevy --features debug --example blendspace -- <character.glb> [--screenshot out.png]
+//! cargo run -p ol_anim_bevy --features debug --example blendspace -- <character.glb> [--screenshot out.png]
 //! ```
 //!
-//! The file's skin is cooked by `sf_model` and loaded through
+//! The file's skin is cooked by `ol_model` and loaded through
 //! `SfMeshLoader` (as the bake does); its skeleton and clips are imported
-//! and cooked by `sf_anim`, and a graph with one `BlendSpace2D` over the
-//! locomotion clips it has is compiled by `sf_anim_graph`. The rig is
+//! and cooked by `ol_anim`, and a graph with one `BlendSpace2D` over the
+//! locomotion clips it has is compiled by `ol_anim_graph`. The rig is
 //! spawned by `spawn_rig` and the skin bound to it by joint name. Made for
 //! the CC0 Quaternius Universal Animation Library (`UAL1.glb`: `Idle_Loop`,
 //! `Walk_Loop`, `Jog_*_Loop`, `Sprint_Loop`); any glTF with some of those
@@ -25,18 +25,18 @@ use std::sync::Arc;
 use bevy::asset::AssetPlugin;
 use bevy::prelude::*;
 use bevy::render::view::screenshot::{Screenshot, save_to_disk};
-use sf_anim::{
+use ol_anim::{
     AnimImporter, ClipRules, CookSettings, GltfAnimImporter, Looping, RootMotionMode,
     RootMotionRules, Skeleton, SkeletonRules, cook_clip,
 };
-use sf_anim_bevy::{
-    AnimAsset, AnimGizmos, AnimLod, AnimStats, AnimTier, Animator, SfAnimPlugin, SkeletonBinding,
+use ol_anim_bevy::{
+    AnimAsset, AnimGizmos, AnimLod, AnimStats, AnimTier, Animator, OlAnimPlugin, SkeletonBinding,
     spawn_rig,
 };
-use sf_anim_graph::{CompileSource, compile_str};
-use sf_bake::ProductKey;
-use sf_model::{CookSettings as MeshCookSettings, Cooked, GltfImporter, ModelImporter, cook};
-use sf_model_bevy::{CookedModelAsset, SfModelPlugin, resolve_joints, spawn_skinned};
+use ol_anim_graph::{CompileSource, compile_str};
+use ol_bake::ProductKey;
+use ol_model::{CookSettings as MeshCookSettings, Cooked, GltfImporter, ModelImporter, cook};
+use ol_model_bevy::{CookedModelAsset, OlModelPlugin, resolve_joints, spawn_skinned};
 
 /// Blend-space samples: clip name and (strafe, forward) speed in m/s.
 const SAMPLES: [(&str, [f32; 2]); 7] = [
@@ -49,10 +49,10 @@ const SAMPLES: [(&str, [f32; 2]); 7] = [
     ("Jog_Right_Loop", [3.0, 0.0]),
 ];
 
-struct Clips(Vec<(String, sf_anim::Clip)>);
+struct Clips(Vec<(String, ol_anim::Clip)>);
 
 impl CompileSource for Clips {
-    fn clip(&mut self, reference: &str) -> Result<(ProductKey, sf_anim::Clip), String> {
+    fn clip(&mut self, reference: &str) -> Result<(ProductKey, ol_anim::Clip), String> {
         let c = self
             .0
             .iter()
@@ -60,7 +60,7 @@ impl CompileSource for Clips {
             .ok_or_else(|| format!("no clip {reference}"))?;
         Ok((ProductKey::new("anim.cook", reference), c.1.clone()))
     }
-    fn subgraph(&mut self, _: &str) -> Result<sf_anim_graph::asset::GraphAsset, String> {
+    fn subgraph(&mut self, _: &str) -> Result<ol_anim_graph::asset::GraphAsset, String> {
         Err("no subgraphs".into())
     }
 }
@@ -136,7 +136,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             layers: [(node: "locomotion")])"#
     );
     let graph = compile_str("locomotion", &ron, &skeleton, &mut Clips(clips.clone()))?;
-    let bound: Vec<Arc<sf_anim::Clip>> = graph
+    let bound: Vec<Arc<ol_anim::Clip>> = graph
         .clips
         .iter()
         .map(|slot| {
@@ -162,7 +162,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if !matches!(cooked, Cooked::Skinned(_)) {
         return Err("the glTF didn't cook as a skinned model".into());
     }
-    let dir = std::env::temp_dir().join("sf_anim_bevy_blendspace");
+    let dir = std::env::temp_dir().join("ol_anim_bevy_blendspace");
     std::fs::create_dir_all(&dir)?;
     std::fs::write(dir.join("model.sfmesh"), cooked.to_bytes())?;
 
@@ -171,7 +171,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             file_path: dir.to_string_lossy().into_owned(),
             ..default()
         }))
-        .add_plugins((SfModelPlugin, SfAnimPlugin))
+        .add_plugins((OlModelPlugin, OlAnimPlugin))
         .insert_resource(AnimGizmos { enabled: true })
         .insert_resource(Example {
             asset,

@@ -22,7 +22,7 @@
 //!   `Security_PickLock` use, a probe that disarms its `Security_DisarmTrap` use
 //!   ([`crate::security_use_kind`]).
 
-use sf_crime::{
+use ol_crime::{
     AttemptKind, Chance, LockConfig, LockOutcome, LockRules, LockTier, PickIn, ProbeIn, SkillUse, StandardLockRules,
     StatId, StatView, Tool,
 };

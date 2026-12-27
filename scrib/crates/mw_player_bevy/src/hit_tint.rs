@@ -1,4 +1,4 @@
-//! Every landed blow pushes the defender's body (`bevyrrowind/docs/specs/delirium-reactions.md` "Every hit";
+//! Every landed blow pushes the defender's body (`scrib/docs/specs/delirium-reactions.md` "Every hit";
 //! BG-175, replaces the Medium/Large tier tints of `AN41a`): a landed hit on a fighter (a dummy, the sparring partner,
 //! a promoted NPC fighter) asks for a `Stagger` on its animated body carrying the rules' push (`HitLanded::push`, the
 //! data formula `mw_combat::push`: the attacker's Strength and skill, the weapon, the defender's footing; never the
@@ -16,7 +16,7 @@
 //!   body), intensity 1 (Delirium's own hold), priority `Hit`. A held guard never asks (the guard took it).
 //!   Knockdowns and deaths are the full takeover's (`crate::takeover`). Scale 0: no request (the A/B arm).
 //! - **Refused** (cap, distance, preset, no provider): the framework kicks the graph's `HitReact` springs with the
-//!   same blow (`sf_anim_bevy::tint::play_fallback`), on top of the reaction clip.
+//!   same blow (`ol_anim_bevy::tint::play_fallback`), on top of the reaction clip.
 //! - **Order.** `FixedUpdate`, after `CombatSystems::Apply` (the hits) and before `TintSystems::Admit` (same tick).
 //!   Runs only when both message types exist (the app has the tint seam: Delirium, feature `delirium`).
 
@@ -24,14 +24,14 @@ use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use bevy_log::prelude::*;
 use bevy_math::prelude::*;
-use sf_action_bevy::{ActionBody, ActionTick};
-use sf_anim::tint::{TintImpulse, TintKind, TintPriority, TintRequest};
-use sf_anim_bevy::tint::{TintRequested, TintSystems};
-use sf_character_bevy::CharacterBody;
-use sf_combat::GuardResult;
-use sf_combat_bevy::{CombatSystems, HitLanded};
-use sf_coords::WorldPos;
-use sf_world_bevy::WorldPosOf;
+use ol_action_bevy::{ActionBody, ActionTick};
+use ol_anim::tint::{TintImpulse, TintKind, TintPriority, TintRequest};
+use ol_anim_bevy::tint::{TintRequested, TintSystems};
+use ol_character_bevy::CharacterBody;
+use ol_combat::GuardResult;
+use ol_combat_bevy::{CombatSystems, HitLanded};
+use ol_coords::WorldPos;
+use ol_world_bevy::WorldPosOf;
 
 use crate::PlayerBody;
 use crate::combat::CombatTuning;
@@ -114,8 +114,8 @@ pub(crate) fn request_staggers(
 #[cfg(test)]
 mod tests {
     use bevy_ecs::world::World;
-    use sf_action::TagId;
-    use sf_combat::{Dealt, Side, Tier};
+    use ol_action::TagId;
+    use ol_combat::{Dealt, Side, Tier};
 
     use super::*;
 

@@ -1,9 +1,9 @@
 //! The character, its speeds and the level's boxes.
 
-use sf_tunables::SetBy;
-use sf_tunables_bevy::{SetTunable, Tunables};
-use sf_sample::{Feel, TUNABLES};
-use sf_ui_css::UiCssReport;
+use ol_tunables::SetBy;
+use ol_tunables_bevy::{SetTunable, Tunables};
+use ol_sample::{Feel, TUNABLES};
+use ol_ui_css::UiCssReport;
 
 use super::*;
 

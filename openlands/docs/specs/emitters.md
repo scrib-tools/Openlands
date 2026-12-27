@@ -1,7 +1,7 @@
 # Emitters: light sources that read hot on screen (flames, glow maps, windows, magic)
 
 Owner 2026-12-13: a high-contrast look where lights blow out to white and bloom, before the inventory (plan:
-`bevyrrowind/docs/research/render-gap-audit-check-2026-12-13.html`, step 3). Exposure and tone curve: `exposure-tonemap.md`.
+`scrib/docs/research/render-gap-audit-check-2026-12-13.html`, step 3). Exposure and tone curve: `exposure-tonemap.md`.
 Local lights (culling, units): `lights.md`. Status: E1, E1b, E1c, E2 built; `classes` is the default since 2026-12-15.
 
 ## Goal
@@ -11,7 +11,7 @@ do not emit (a torch handle, a lantern frame) are lit like any surface. Every va
 
 ## Today (code read 2026-12-13)
 
-- **Glow maps and NIF emissive:** `mw_assets::set_emissive` (`bevyrrowind/crates/mw_assets/src/lib.rs:61-68`) sets nits =
+- **Glow maps and NIF emissive:** `mw_assets::set_emissive` (`scrib/crates/mw_assets/src/lib.rs:61-68`) sets nits =
   colour × `emissive_nits()` (153.6, "fully lit" at the interior reference EV 7) with `emissive_exposure_weight = 1.0`, i.e.
   physical: 1.0 × texture at EV 7, ~5.7× at the night floor EV 4.5, ~0.008× at noon EV 14 (black by day).
 - **Particles and flames:** clamped to "fully lit" in exposed units at every exposure (`particles.wesl`, the original's
@@ -74,36 +74,36 @@ Not found, so not claimed: published luminance values for flames, windows, lava 
 ## Slices
 
 - **E1** Class file + framework reader + weights on glow-map materials + `render.emitters` switch, with an override test per field.
-  *As built (2026-12-14):* format and maths in `sf_emitters` (`EmitterClass`: `nits`, `min_on_screen`, `max_nits`,
-  `sources`, `matches`; `Classes::resolve`, `terms_with`); base file `bevyrrowind/base/records/emitters.ron` (class `glow`,
+  *As built (2026-12-14):* format and maths in `ol_emitters` (`EmitterClass`: `nits`, `min_on_screen`, `max_nits`,
+  `sources`, `matches`; `Classes::resolve`, `terms_with`); base file `scrib/base/records/emitters.ron` (class `glow`,
   115.2 nits + 0.25 floor = classic at EV 7). Adapter `mw_assets::emitters`: source kinds `nif.emissive`, `nif.glow_map`
   (both model paths via `Surface::to_material`; `set_emissive` for animated emissive and actor effects), registry of loaded
   surfaces rewritten on a switch or slider change, live tunables `render.emitter.<class>.nits` / `.floor` per class record.
   Records and their hot reload: `mw_environment_bevy::emitters::EmitterRecords`. Not yet: model patterns (cooked materials
   are shared across models: texture patterns only), LOD far materials; unlit flame meshes: dropped with E2.
 - **E1b** Self-lit classes (2026-12-15, BG-292). A class word `self_lit: true` for surfaces that are only their own light
-  (an energy barrier, a hologram, a sign): `sf_emitters` `EmitterClass::self_lit`, `Terms::self_lit`, `hue`. The adapter
+  (an energy barrier, a hologram, a sign): `ol_emitters` `EmitterClass::self_lit`, `Terms::self_lit`, `hue`. The adapter
   (`mw_assets::emitters::apply`) then takes the scene light away (black base colour with its alpha kept, reflectance 0) and
   sets `emissive = hue(authored colour) × scale`, so the texture reads `floor + nits × exposure` whatever the content's
   emissive strength; `classic`, or a class without the word, puts the lit look back exactly (`Tag::lit`). Tests under
-  made-up names: `sf_emitters` `a_self_lit_class_reaches_its_terms`, `mw_assets` `switch_sliders_and_records_rewrite_loaded_emitters`.
+  made-up names: `ol_emitters` `a_self_lit_class_reaches_its_terms`, `mw_assets` `switch_sliders_and_records_rewrite_loaded_emitters`.
   One more needs: a class record with `self_lit: true` and its `matches`. First user: the base mod's `forcefield` (38.4
   nits + 0.75 floor, `Guess`; `textures/tx_gg_fence_*`), real data in `mw_assets` `tests/emitters_install.rs`.
 - **E1c** Far copies carry the class (2026-12-15, BG-292). The bake asks the host for a blended surface's class
-  (`sf_lod` `FarSource::emitter_class`, adapter `mw_bake` `far.rs`), groups blended far submeshes by it and keeps class
-  and full colour in the proxy material; `sf_lod_bevy` `FarEmitterTerms` gives the runtime terms, so the switch and the
+  (`ol_lod` `FarSource::emitter_class`, adapter `mw_bake` `far.rs`), groups blended far submeshes by it and keeps class
+  and full colour in the proxy material; `ol_lod_bevy` `FarEmitterTerms` gives the runtime terms, so the switch and the
   sliders move near and far together. A class's `matches` or `sources` changed = the far bake runs again; its
   brightness never needs one. Scene `ghostfence-far`, visual check GF-4.
 - **E1d** Class `tint` (2026-12-15, BG-292). `EmitterClass::tint` (linear RGB, default white) multiplies the class's emitted
-  colour per channel, near surfaces (`mw_assets::emitters::look`) and blended far copies (`sf_lod_bevy` `blend_proxy_look`)
-  alike, through `Terms::tint`. Only the hue counts: `sf_emitters::tint_weights` divides out the Rec. 709 luminance, so a
+  colour per channel, near surfaces (`mw_assets::emitters::look`) and blended far copies (`ol_lod_bevy` `blend_proxy_look`)
+  alike, through `Terms::tint`. Only the hue counts: `ol_emitters::tint_weights` divides out the Rec. 709 luminance, so a
   tint never darkens or brightens the glow (tint (0.25, 0.45, 1.0) gives factors about (0.56, 1.0, 2.24); `nits` and
   `min_on_screen` stay the brightness); any grey or white tint is exactly white, a bit-for-bit no-op. Live tunables
   `render.emitter.<class>.tint_{r,g,b}` (0-4, the kit sliders 0-1) beside `nits` and `.floor`, rewritten at `Mod` on a records
   reload. Not applied to flames (E2): their `emit` uniform has no colour term. First user: `forcefield` (0.25, 0.45, 1.0,
-  `Guess`). No bake: the far copies read the live terms. Tests: `sf_emitters`
+  `Guess`). No bake: the far copies read the live terms. Tests: `ol_emitters`
   `a_tint_reaches_the_terms_without_changing_the_luminance`, `mw_assets` `switch_sliders_and_records_rewrite_loaded_emitters`
-  (near and far terms follow the sliders, white again is bit-for-bit), `sf_lod_bevy` `host_emitter_terms_rewrite_the_blend_proxy_material`.
+  (near and far terms follow the sliders, white again is bit-for-bit), `ol_lod_bevy` `host_emitter_terms_rewrite_the_blend_proxy_material`.
 - **E2** Particles: the cap lifted for emitting classes, kept for the rest. *As built (2026-12-14):* source kind
   `nif.flame` = a particle system whose material is additive or carries a NIF emissive colour (`mw_assets` `Flame::of`);
   base class `flame` (115.2 nits + 0.25 floor, `Guess`), live sliders `render.emitter.flame.nits` / `.floor`.

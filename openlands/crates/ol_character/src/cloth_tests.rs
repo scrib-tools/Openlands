@@ -3,8 +3,8 @@
 #![allow(clippy::cast_precision_loss, clippy::many_single_char_names)]
 
 use glam::{Affine3A, Quat, Vec3};
-use sf_anim::cloth::{ClothCollider, EdgeKind, GridSpec};
-use sf_model::{MAX_INFLUENCES, SkinVertex};
+use ol_anim::cloth::{ClothCollider, EdgeKind, GridSpec};
+use ol_model::{MAX_INFLUENCES, SkinVertex};
 
 use crate::cloth::column_dir;
 use crate::{ClothCookError, ClothSpec, SkinSurface, cook_cloth};

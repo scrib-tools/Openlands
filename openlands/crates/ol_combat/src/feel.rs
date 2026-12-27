@@ -13,8 +13,8 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_action::TagId;
-use sf_tunables::{Def, Net, Source, Unit, def};
+use ol_action::TagId;
+use ol_tunables::{Def, Net, Source, Unit, def};
 
 use crate::react::Tier;
 
@@ -72,7 +72,7 @@ pub const STOP_MAX: Def<f32> = def!(float "combat.feel.stop_max_s" = 0.15)
     .unit(Unit::Seconds)
     .help("Longest hit-stop hold, after the weight and guard scales")
     .net(Net::Gameplay);
-// Guess, in degrees: the shake peaks at trauma² x 2 degrees of yaw and pitch, 3 of roll (`sf_camera::ShakeParams`). 0.10 was 0.02 and
+// Guess, in degrees: the shake peaks at trauma² x 2 degrees of yaw and pitch, 3 of roll (`ol_camera::ShakeParams`). 0.10 was 0.02 and
 // 0.03 degrees: half a pixel of 1440 over a 60 degree view, not to be seen. 0.16 is 0.051 and 0.077: a good pixel, for 0.1 s
 // (it decays 1.6 per second). Medium 0.18 is 0.065 and 0.097, Large 0.30 is 0.18 and 0.27.
 pub const TRAUMA_SMALL: Def<f32> = def!(float "combat.feel.trauma.small" = 0.16)
@@ -661,7 +661,7 @@ mod thud_tests {
     /// A light hit's shake: less than a medium one's, scaled by the player's shake strength and gone with the shake off.
     #[test]
     fn a_light_hits_shake_is_the_least_and_follows_the_comfort_settings() {
-        use sf_camera::{ComfortSettings, ShakeParams, TraumaShake};
+        use ol_camera::{ComfortSettings, ShakeParams, TraumaShake};
         let peak = |trauma: f32, comfort: &ComfortSettings| {
             let mut shake = TraumaShake::new(1);
             shake.add(trauma);

@@ -415,7 +415,7 @@ fn prepare_taa_jitter(
 pub struct TemporalAntiAliasHistoryTextures {
     write: CachedTexture,
     read: CachedTexture,
-    // superfargoth patch (bevyengine/bevy#26211), with `TaaUniform` and its upload.
+    // openlands patch (bevyengine/bevy#26211), with `TaaUniform` and its upload.
     /// The exposure the view renders with this frame, which `write` stores the history at.
     exposure: f32,
 }
@@ -425,7 +425,7 @@ pub struct TemporalAntiAliasHistoryTextures {
 pub struct TaaUniform {
     /// The view's exposure divided by the exposure the history was stored at, which rescales the
     /// history to this frame's exposure.
-    // superfargoth patch (own: `pub`, for `sf_sky_bevy`'s `auto_exposure_tests.rs`)
+    // openlands patch (own: `pub`, for `ol_sky_bevy`'s `auto_exposure_tests.rs`)
     pub history_exposure_correction: f32,
 }
 

@@ -5,7 +5,7 @@
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
 use mw_controls_bevy::Control;
-use sf_ui_bevy::{GamepadFamily, InputMode, UiKeymap};
+use ol_ui_bevy::{GamepadFamily, InputMode, UiKeymap};
 
 /// The original's action words (`OpenMW` `5ce1fd46` `components/interpreter/defines.cpp` `sActionBindings`), lower case
 /// without `action`. Its `use` is the swing (`sUse`), ours the interaction.

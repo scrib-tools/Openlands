@@ -17,20 +17,20 @@ use bevy::time::{TimePlugin, TimeUpdateStrategy};
 use glam::{Quat, Vec3};
 use mw_interaction_bevy::input::PLAYER_USER;
 use mw_player_bevy::PlayerClips;
-use sf_action::{ActionState, CharacterId, CharacterParams, Command, RootPath, RuleKey, SlotKey};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionSystems, ActionTick, SfActionPlugin};
-use sf_anim::{RootPose, WarpPlan, WarpProfile};
-use sf_controller::{GroundHit, GroundProbe, HeightSurface, Locomotion, ProbeQuery, TerrainProbe};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction_bevy::sf_interaction::{Frame, InteractableDef, Side, SlotDef, SlotKind, compose, pick_entrance, to_local};
-use sf_interaction_bevy::{
+use ol_action::{ActionState, CharacterId, CharacterParams, Command, RootPath, RuleKey, SlotKey};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionSystems, ActionTick, OlActionPlugin};
+use ol_anim::{RootPose, WarpPlan, WarpProfile};
+use ol_controller::{GroundHit, GroundProbe, HeightSurface, Locomotion, ProbeQuery, TerrainProbe};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction_bevy::ol_interaction::{Frame, InteractableDef, Side, SlotDef, SlotKind, compose, pick_entrance, to_local};
+use ol_interaction_bevy::{
     ActivateCommand, FocusCandidates, IndexChange, InteractionPlugin, InteractionSettings, InteractionUser, PlayerFocus,
     SeatClipSets, SeatReport, SeatStep, SeatSystems,
 };
-use sf_records::RecordId;
-use sf_script_bevy::{PLAYER, ScriptsPlugin};
-use sf_tunables_bevy::TunablesPlugin;
-use sf_world::PlacementId;
+use ol_records::RecordId;
+use ol_script_bevy::{PLAYER, ScriptsPlugin};
+use ol_tunables_bevy::TunablesPlugin;
+use ol_world::PlacementId;
 
 const CELL: &str = "Seyda Neen, Census and Excise Office";
 /// The seats the owner pressed E on (ANIM-11, 2026-11-26).
@@ -42,7 +42,7 @@ const TICKS: usize = 180;
 const ENTER: &str = "interact.sit.enter";
 const LOOP: &str = "interact.sit.loop";
 
-// --- Flat ground (copied from `sf_interaction_bevy/src/tests_seat.rs`) -------------------------
+// --- Flat ground (copied from `ol_interaction_bevy/src/tests_seat.rs`) -------------------------
 
 /// Flat ground at y = 0.
 pub(crate) struct Plane;
@@ -76,13 +76,13 @@ fn frame_of(t: &WorldTransform) -> Frame {
     Frame { translation: t.pos.to_f64().as_vec3(), rotation: t.rotation }
 }
 
-/// `sf_interaction_bevy/src/seat.rs` `yaw_of`: facing of a world rotation (yaw 0 faces +Z).
+/// `ol_interaction_bevy/src/seat.rs` `yaw_of`: facing of a world rotation (yaw 0 faces +Z).
 pub(crate) fn yaw_of(rotation: Quat) -> f32 {
     let f = rotation * Vec3::Z;
     f.x.atan2(f.z)
 }
 
-/// `sf_interaction_bevy/src/seat.rs` `band_cm`.
+/// `ol_interaction_bevy/src/seat.rs` `band_cm`.
 pub(crate) fn band_cm(band: f32) -> u16 {
     let cm = (band * 100.0).round();
     if cm.is_nan() || cm <= 0.0 {
@@ -160,18 +160,18 @@ fn load() -> Option<Real> {
 }
 
 /// The game's player clips (`exterior.rs` `player_clips`) over the builtin mod's interaction records.
-fn player_clips(store: &sf_bake::Store, manifest: &sf_bake::Manifest) -> PlayerClips {
+fn player_clips(store: &ol_bake::Store, manifest: &ol_bake::Manifest) -> PlayerClips {
     crate::exterior::player_clips(store, manifest, Some(&base_db()), &Default::default())
 }
 
-/// The builtin mod's interaction records (`bevyrrowind/base/records/interaction.ron`): the defs' clip families and
+/// The builtin mod's interaction records (`scrib/base/records/interaction.ron`): the defs' clip families and
 /// each kind's fallback (`mw_player_bevy::pose_clip_families`).
-pub(crate) fn base_db() -> sf_records::RecordDb {
-    let mut db = sf_records::RecordDb::new();
-    sf_interaction_bevy::sf_interaction::data::register_kinds(&mut db).expect("kinds");
+pub(crate) fn base_db() -> ol_records::RecordDb {
+    let mut db = ol_records::RecordDb::new();
+    ol_interaction_bevy::ol_interaction::data::register_kinds(&mut db).expect("kinds");
     let src = db.add_source("mw", &[]);
     let text = &mw_base::GAME.text("records/interaction.ron");
-    let outcome = sf_records::apply_record_file(&mut db, src, text, sf_records::RecordFormat::Ron).expect("interaction.ron");
+    let outcome = ol_records::apply_record_file(&mut db, src, text, ol_records::RecordFormat::Ron).expect("interaction.ron");
     assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
     db
 }
@@ -211,7 +211,7 @@ fn print_seat(seat: &Seat, real: &Real) {
     }
 }
 
-// --- The app (after `sf_interaction_bevy/src/tests_seat.rs` `app`, `spawn`) ---------------------
+// --- The app (after `ol_interaction_bevy/src/tests_seat.rs` `app`, `spawn`) ---------------------
 
 /// What a run saw.
 #[derive(Resource, Default)]
@@ -239,7 +239,7 @@ fn record_reports(mut log: ResMut<Log>, mut reports: MessageReader<SeatReport>) 
 
 fn app(real: &Real, seat: &Seat) -> App {
     let mut app = App::new();
-    app.add_plugins((TimePlugin, TunablesPlugin, ScriptsPlugin, InteractionPlugin, SfActionPlugin::<Flat>::default()))
+    app.add_plugins((TimePlugin, TunablesPlugin, ScriptsPlugin, InteractionPlugin, OlActionPlugin::<Flat>::default()))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .insert_resource(Flat(TerrainProbe(Plane)))
         .insert_resource(mw_player_bevy::rules(&real.clips.slots, None))
@@ -317,13 +317,13 @@ fn terminal(step: &SeatStep) -> bool {
 
 /// `interact.sit.enter`'s `refuse_ratio` from the framework's seat rules text.
 fn rule_refuse_ratio() -> Option<f32> {
-    let rules = &sf_action::SEAT_RULES;
+    let rules = &ol_action::SEAT_RULES;
     let rest = &rules[rules.find(&format!("id: \"{ENTER}\""))?..];
     let tail = &rest[rest.find("refuse_ratio:")? + "refuse_ratio:".len()..];
     tail.trim_start().split(|c: char| !(c.is_ascii_digit() || c == '.')).next()?.parse().ok()
 }
 
-/// The enter warp as `sf_action` `plan_slot` plans it (feet at their yaw onto the sensed enter
+/// The enter warp as `ol_action` `plan_slot` plans it (feet at their yaw onto the sensed enter
 /// pose), from the clip the seat's clip set binds for `side`.
 fn warp_line(real: &Real, seat: &Seat, slot: u8, side: Side, (feet, yaw): (Vec3, f32)) -> String {
     let def = &seat.def.slots[usize::from(slot)];

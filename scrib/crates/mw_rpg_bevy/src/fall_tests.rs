@@ -9,9 +9,9 @@ use bevy_app::App;
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use mw_game_core::player::{HOST_KEY, PlayerCharacter};
-use sf_effects_bevy::Effects;
-use sf_stats_bevy::sf_stats::{CauseKind, StatOp, StatOwner};
-use sf_stats_bevy::{StatCommand, Stats};
+use ol_effects_bevy::Effects;
+use ol_stats_bevy::ol_stats::{CauseKind, StatOp, StatOwner};
+use ol_stats_bevy::{StatCommand, Stats};
 
 use super::{ACROBATICS_FALL, fall_ops};
 use crate::stats::MwStats;

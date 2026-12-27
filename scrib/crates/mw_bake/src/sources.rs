@@ -8,7 +8,7 @@
 //! folder is; [`crate::VfsInputs::with_anim_sources`] serves those paths
 //! from the folder (`<dir>/<file>`, else `<dir>/<source>/<file>`).
 //!
-//! The folder: `BEVYRROWIND_ANIM_SOURCES` ([`LIBRARY_ENV`]), else
+//! The folder: `SCRIB_ANIM_SOURCES` ([`LIBRARY_ENV`]), else
 //! `<repo>/animation packs` (gitignored), as the install path is an env
 //! override over a default. After it, the bundled folder
 //! ([`bundled_dir`]: the CC0 Quaternius packs, tracked with Git LFS), so
@@ -21,7 +21,7 @@ use std::path::{Path, PathBuf};
 use mw_graphs::sources::{SourceRef, SourcesManifest};
 
 /// Environment variable naming the library folder.
-pub const LIBRARY_ENV: &str = "BEVYRROWIND_ANIM_SOURCES";
+pub const LIBRARY_ENV: &str = "SCRIB_ANIM_SOURCES";
 
 /// Prefix of the bake's virtual library paths.
 pub const VIRTUAL_ROOT: &str = "animsrc/";
@@ -32,7 +32,7 @@ pub fn default_dir() -> PathBuf {
     crate_dir.ancestors().nth(3).unwrap_or(crate_dir).join("animation packs")
 }
 
-/// The repo's bundled library files: `<repo>/bevyrrowind/assets/animation/quaternius`
+/// The repo's bundled library files: `<repo>/scrib/assets/animation/quaternius`
 /// (`PROVENANCE.md` there).
 pub fn bundled_dir() -> PathBuf {
     let crate_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -82,7 +82,7 @@ impl AnimSources {
     /// [`Self::local`] with the manifest the content serves at `animation/sources.ron` (MQ21,
     /// [`SourcesManifest::from_vfs`]): the shipped one unless a mod or loose file replaces it. A file
     /// that does not parse is named in one line, and the one below it is used.
-    pub fn local_from_vfs(vfs: &sf_vfs::Vfs) -> Result<Self, String> {
+    pub fn local_from_vfs(vfs: &ol_vfs::Vfs) -> Result<Self, String> {
         let (sources, refused) = Self::read_vfs(vfs)?;
         for line in refused {
             eprintln!("animation sources: {line}");
@@ -92,14 +92,14 @@ impl AnimSources {
 
     /// [`Self::local_from_vfs`] for someone editing the manifest: a file that does not parse is the error, so a typo
     /// never looks like a reload that worked.
-    pub fn edited_from_vfs(vfs: &sf_vfs::Vfs) -> Result<Self, String> {
+    pub fn edited_from_vfs(vfs: &ol_vfs::Vfs) -> Result<Self, String> {
         let (sources, refused) = Self::read_vfs(vfs)?;
         if refused.is_empty() { Ok(sources) } else { Err(refused.join("; ")) }
     }
 
     /// The best manifest `vfs` has, and a line per file above it that does not parse.
-    fn read_vfs(vfs: &sf_vfs::Vfs) -> Result<(Self, Vec<String>), String> {
-        let path = sf_vfs::VfsPath::new(mw_graphs::sources::SOURCES_PATH).map_err(|e| e.to_string())?;
+    fn read_vfs(vfs: &ol_vfs::Vfs) -> Result<(Self, Vec<String>), String> {
+        let path = ol_vfs::VfsPath::new(mw_graphs::sources::SOURCES_PATH).map_err(|e| e.to_string())?;
         let (manifest, refused) = vfs.read_parsed(&path, SourcesManifest::parse);
         let manifest = manifest.map_or_else(|| SourcesManifest::shipped().cloned(), Ok)?;
         Ok((Self::over_local(manifest), refused))
@@ -111,16 +111,16 @@ impl AnimSources {
     /// no library clip in `previous` (a first bake without libraries) it passes: every slot falls
     /// back, as the spec says. An empty folder at [`Self::dir`] is the way to bake without them on
     /// purpose. Bundled files (served without the folder) never count.
-    pub fn check_folder(&self, previous: &sf_bake::Manifest) -> Result<(), String> {
+    pub fn check_folder(&self, previous: &ol_bake::Manifest) -> Result<(), String> {
         if self.dir.is_dir() {
             return Ok(());
         }
         let lost: BTreeSet<&str> = previous
             .products
             .keys()
-            .filter(|k| k.step == sf_anim::steps::ANIM_RETARGET)
-            .filter_map(|k| sf_anim::steps::parse_retarget_subject(&k.subject))
-            .filter_map(|(_, anim)| sf_anim::steps::parse_anim_subject(anim).map(|(file, ..)| file))
+            .filter(|k| k.step == ol_anim::steps::ANIM_RETARGET)
+            .filter_map(|k| ol_anim::steps::parse_retarget_subject(&k.subject))
+            .filter_map(|(_, anim)| ol_anim::steps::parse_anim_subject(anim).map(|(file, ..)| file))
             .filter(|file| file.starts_with(VIRTUAL_ROOT) && self.real_path(file).is_none())
             .collect();
         if lost.is_empty() {
@@ -214,7 +214,7 @@ pub struct SlotCheck {
     pub fallback: String,
 }
 
-/// [`AnimSources::check`]: `bevyrrowind anim-sources`.
+/// [`AnimSources::check`]: `scrib anim-sources`.
 #[derive(Clone, Debug)]
 pub struct SourcesCheck {
     pub dir: PathBuf,
@@ -259,8 +259,8 @@ mod tests {
     /// only then (a first bake, bundled files, or an empty folder pass).
     #[test]
     fn a_missing_library_folder_refuses_to_drop_the_last_bakes_clips() {
-        use sf_anim::steps::{ANIM_RETARGET, anim_subject, retarget_subject};
-        use sf_bake::{Digest, Manifest, ProductKey};
+        use ol_anim::steps::{ANIM_RETARGET, anim_subject, retarget_subject};
+        use ol_bake::{Digest, Manifest, ProductKey};
         let root = tempfile::tempdir().unwrap();
         let dir = root.path().join("animation packs");
         let mut sources = AnimSources::new(SourcesManifest::builtin().clone(), &dir);
@@ -304,7 +304,7 @@ mod tests {
         let climb = check.slots.iter().find(|s| s.slot == "traverse.climb.up").unwrap();
         assert_eq!(climb.from.as_deref(), Some("quaternius_ual1:ClimbLedge"));
         assert!(check.slots.iter().find(|s| s.slot == "traverse.mantle.waist").unwrap().from.is_none(), "UAL1 serves no mantle");
-        assert!(default_dir().ends_with("animation packs") && default_dir().parent().unwrap().join("bevyrrowind").is_dir());
+        assert!(default_dir().ends_with("animation packs") && default_dir().parent().unwrap().join("scrib").is_dir());
         assert!(check.to_string().contains("present  quaternius_ual1"));
 
         // The bundled folder comes after the library: a library copy wins.
@@ -315,7 +315,7 @@ mod tests {
         let only = AnimSources { bundled: Some(bundled.path().to_owned()), ..AnimSources::new(sources.manifest.clone(), "") };
         assert_eq!(only.real_path(&v), Some(bundled.path().join("UAL1_RM.glb")));
         assert!(only.real_path(&AnimSources::virtual_path("quaternius_ual2", "UAL2_RM.glb")).is_none());
-        assert!(bundled_dir().ends_with("bevyrrowind/assets/animation/quaternius"));
+        assert!(bundled_dir().ends_with("scrib/assets/animation/quaternius"));
         assert_eq!(AnimSources::local().bundled, Some(bundled_dir()));
     }
 
@@ -326,11 +326,11 @@ mod tests {
         let mut below = SourcesManifest::builtin().clone();
         let gone = below.slots.keys().next().unwrap().clone();
         below.slots.remove(&gone);
-        let good = sf_vfs::MemSource::new("zz good").with(path, below.to_ron());
-        let vfs = sf_vfs::Vfs::builder().mount(good).mount(sf_vfs::MemSource::new("zz bad").with(path, "(slots: {")).build();
+        let good = ol_vfs::MemSource::new("zz good").with(path, below.to_ron());
+        let vfs = ol_vfs::Vfs::builder().mount(good).mount(ol_vfs::MemSource::new("zz bad").with(path, "(slots: {")).build();
         assert_eq!(AnimSources::local_from_vfs(&vfs).unwrap().manifest, below);
         assert!(AnimSources::edited_from_vfs(&vfs).is_err(), "the hot re-bake says so instead");
-        let only_bad = sf_vfs::Vfs::builder().mount(sf_vfs::MemSource::new("zz bad").with(path, "(")).build();
+        let only_bad = ol_vfs::Vfs::builder().mount(ol_vfs::MemSource::new("zz bad").with(path, "(")).build();
         assert_eq!(&AnimSources::local_from_vfs(&only_bad).unwrap().manifest, SourcesManifest::builtin());
     }
 }

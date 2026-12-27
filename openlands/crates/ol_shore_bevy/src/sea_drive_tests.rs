@@ -1,5 +1,5 @@
 //! Sea state at the rim (`shore-sim.md` "Sea state at the rim"): the 1:20 synthetic beach of `gpu_tests::beach_setup`
-//! (rim 2.4 m, far 9.9 m) driven by the open sea's own swell (`sf_shore::swell_from_sea`). Proven, on the CPU for the
+//! (rim 2.4 m, far 9.9 m) driven by the open sea's own swell (`ol_shore::swell_from_sea`). Proven, on the CPU for the
 //! swell that goes in and on a real GPU for the solver behind it: the swell just inside the seaward rim grows with the
 //! wind until breaking caps it, 12 and 30 m/s then stand equally high (BG-351), and the solver stays finite.
 //!
@@ -8,9 +8,9 @@
 
 use std::f64::consts::TAU;
 
-use sf_shore::{LongWaves, ShoreSettings, ShoreSetup, swell_from_sea};
-use sf_tunables::Tunables;
-use sf_water::{Cascades, SpectrumParams, WindInput};
+use ol_shore::{LongWaves, ShoreSettings, ShoreSetup, swell_from_sea};
+use ol_tunables::Tunables;
+use ol_water::{Cascades, SpectrumParams, WindInput};
 
 use crate::gpu_tests::{Sim, beach_setup};
 

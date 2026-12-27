@@ -8,9 +8,9 @@
 //! before the transparent pass, and blended surfaces don't write depth. The
 //! industry answer (UE Volumetric Fog, Frostbite, Decima) is that each
 //! translucent material fetches the integrated froxel volume at its own
-//! screen position and distance: `sf_render_order_bevy::translucent_fog`'s
+//! screen position and distance: `ol_render_order_bevy::translucent_fog`'s
 //! `froxel_fog_apply`. The volume is the translucent media volume (BG-16,
-//! `translucent_media.wesl`, twin `sf_atmos::translucent`): the froxels'
+//! `translucent_media.wesl`, twin `ol_atmos::translucent`): the froxels'
 //! slices continued to `sky.translucent_fog.reach_m`, holding the froxel fog,
 //! the composite's analytic layers past it and Bevy's aerial perspective, so a
 //! blended surface at any distance gets what an opaque pixel gets there
@@ -27,9 +27,9 @@ use bevy_render::render_resource::{AsBindGroup, Extent3d, TextureDimension, Text
 use bevy_shader::ShaderRef;
 
 use crate::{CloudCamera, CloudImages, Fog};
-use sf_render_order_bevy::TranslucentFog;
+use ol_render_order_bevy::TranslucentFog;
 
-const SHADER: &str = "embedded://sf_atmos_bevy/shaders/transparent_fog.wesl";
+const SHADER: &str = "embedded://ol_atmos_bevy/shaders/transparent_fog.wesl";
 
 /// The translucent media volume (rgb: in-scattered light, pre-exposed; a:
 /// transmittance; texel `s` holds the medium to slice `s`'s far boundary)
@@ -38,7 +38,7 @@ const SHADER: &str = "embedded://sf_atmos_bevy/shaders/transparent_fog.wesl";
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub struct FroxelVolume {
     pub image: Handle<Image>,
-    /// (near, reach, slices, 1 when written else 0): `sf_atmos::translucent::TranslucentGrid::params`.
+    /// (near, reach, slices, 1 when written else 0): `ol_atmos::translucent::TranslucentGrid::params`.
     /// `w` is 0 while no active [`crate::CloudCamera`] writes the volume (e.g. in
     /// an interior): the image then holds zeros or another view's stale fog,
     /// and a reader must skip it (zero transmittance would draw it black).
@@ -115,7 +115,7 @@ pub(crate) fn update_volume(
     mut materials: ResMut<Assets<FroxelFogMaterial>>,
     mut applied: Local<Option<FroxelVolume>>,
 ) {
-    let grid = sf_atmos::translucent::TranslucentGrid::new(&fog.froxels.unwrap_or_default(), media.reach_m);
+    let grid = ol_atmos::translucent::TranslucentGrid::new(&fog.froxels.unwrap_or_default(), media.reach_m);
     // The media pass writes the volume for an active cloud camera once the noise exists, while
     // the clouds or the fog draw (`drive`'s `active`: the cloud views exist then); else it holds
     // zeros or another view's stale medium and a reader must skip it.

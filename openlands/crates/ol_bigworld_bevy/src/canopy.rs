@@ -1,6 +1,6 @@
 //! [`CanopyPlugin`]: fills the terrain's far forest layer (big-world-rendering.md "T2 in the terrain").
 //!
-//! One system a frame ([`CanopySystems::Update`]): the cover clipmap (`sf_bigworld::CoverClipmap`) follows the camera,
+//! One system a frame ([`CanopySystems::Update`]): the cover clipmap (`ol_bigworld::CoverClipmap`) follows the camera,
 //! worker threads measure the tiles it asks for from the [`CanopyForest`]'s own trees, nearest first, and what changed
 //! goes to the cover texture as partial writes. The shader parameters are rewritten every frame. Switched off, nothing
 //! runs and what was measured is kept.
@@ -18,14 +18,14 @@ use bevy_render::render_resource::{
 use bevy_shader::load_shader_library;
 use bevy_tasks::{AsyncComputeTaskPool, Task, block_on};
 use bevy_transform::TransformSystems;
-use sf_bigworld::{
+use ol_bigworld::{
     CanopyCell, CanopyPyramid, CanopySpecies, CanopyTile, ClipSettings, CoverClipmap, CrownTexture, InstanceSource,
     ViewScale, tunables,
 };
-use sf_terrain_bevy::{
+use ol_terrain_bevy::{
     CanopyLayer, ClipmapWrites, TerrainCamera, TerrainOrigin, TerrainSystems, TextureWrite, f16_bits,
 };
-use sf_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::slots::canopy_slots;
 use crate::view::{self, MainPassHeights, ViewData};
@@ -35,7 +35,7 @@ use crate::view::{self, MainPassHeights, ViewData};
 #[derive(Resource, Clone)]
 pub struct CanopyForest {
     pub source: Arc<dyn InstanceSource>,
-    /// By [`sf_bigworld::Instance::species`]. An instance of a species outside the list is not drawn.
+    /// By [`ol_bigworld::Instance::species`]. An instance of a species outside the list is not drawn.
     pub species: Vec<CanopySpecies>,
     /// By the same number: the model its near trees and pictures show. Missing or `None`: a stand-in made from its numbers.
     pub models: Vec<Option<Arc<crate::TreeModel>>>,
@@ -61,7 +61,7 @@ impl Default for ForestDensity {
     }
 }
 
-/// The far forest's settings, each field one tunable of `sf_bigworld::tunables` (the field names are theirs).
+/// The far forest's settings, each field one tunable of `ol_bigworld::tunables` (the field names are theirs).
 #[derive(Resource, Clone, Debug, PartialEq)]
 pub struct CanopySettings {
     pub enabled: bool,
@@ -140,7 +140,7 @@ pub enum CanopySystems {
     Update,
 }
 
-/// See the module docs. Needs `sf_terrain_bevy::TerrainPlugin`; draws nothing until a [`CanopyForest`] exists and
+/// See the module docs. Needs `ol_terrain_bevy::TerrainPlugin`; draws nothing until a [`CanopyForest`] exists and
 /// `bigworld.canopy.enabled` is on.
 #[derive(Default)]
 pub struct CanopyPlugin;

@@ -1,6 +1,6 @@
 # Visual checks: combat
 
-Open visual checks: melee combat (CB-*; superfargoth `docs/specs/combat.md`, `docs/specs/combat-adapter.md`). Index and how-to:
+Open visual checks: melee combat (CB-*; openlands `docs/specs/combat.md`, `docs/specs/combat-adapter.md`). Index and how-to:
 [`../visual-checks.md`](../visual-checks.md).
 
 ## Combat arena (`levels/arena.ron`, scene `level-arena`)
@@ -55,7 +55,7 @@ refills at 0); a second dummy 10 m to the left; a 1 m ledge. Cameras `behind`, `
 
 ### CB-3c: Knockdown and get-up; backstep (C2c)
 - **Verdict 2026-12-01 evening (exe main 7406906a, level-sparring): FAIL on Q1.** Q1 a ~2 s lag between the blow and lying on the ground, for the player and NPCs (BG-167; log: `no physics layer: the down clip plays`, back up 2.7 s after the blow); Q2 yes (blows pass, roll out of the get-up); Q3 works, but the backstep clip looks awful (animation pass later).
-- Bake first (`bevyrrowind bake`: new knockdown and backstep slots). Same sitting as CB-1r (`level-sparring`, 10:00, clear, camera
+- Bake first (`scrib bake`: new knockdown and backstep slots). Same sitting as CB-1r (`level-sparring`, 10:00, clear, camera
   `behind`, F to draw); stand in the partner's reach. **Knockdown blow armed** (Fight tab, Alt+6) arms it (the switch reads ON, back to OFF
   once it lands); **Shift** tapped with no direction backsteps, with a direction rolls. Ask every question in third, then first person (Tab).
 - (1) I, then take the partner's next blow unguarded: does the player fall (Morrowind's knockdown clip), stay down a moment and get up
@@ -140,7 +140,7 @@ refills at 0); a second dummy 10 m to the left; a 1 m ledge. Cameras `behind`, `
 
 ### CB-19: Roll by armour weight (C27)
 - **Verdict 2026-12-01 evening (exe main 7406906a, level-sparring): FAIL.** Q1 the roll gets shorter and slower up to bonemold, but ebony allows no roll either (BG-169); Q2 owner: the heaviest sets should still roll, a Souls fat roll, from Strength against armour weight, never no roll (DECISIONS 2026-12-01); Q3 no difference: staggered by everything in ebony (BG-170).
-- Bake first (`bevyrrowind bake`: new `dodge.roll.mid` / `.heavy` slots). Same sitting as CB-1r (`level-sparring`, 10:00, clear,
+- Bake first (`scrib bake`: new `dodge.roll.mid` / `.heavy` slots). Same sitting as CB-1r (`level-sparring`, 10:00, clear,
   camera `behind`, F to draw). **My armour** cycles the player's armour through real full sets: own / bare / glass / bonemold / ebony /
   daedric (Armour tab "My armour", Alt+8); the My load readout shows its worn weight and the roll class ("light / medium / heavy / over roll") and confirms each press.
   Numbers only: the body keeps its look. Ask every question in third, then first person (Tab).
@@ -163,11 +163,11 @@ refills at 0); a second dummy 10 m to the left; a 1 m ledge. Cameras `behind`, `
   at a glance, with no second bar over its head? (4) Poise meter on: can you tell a poise break is close from the meter?
 - Reachable: `mw_player_bevy` `the_sparring_partner_can_be_locked_hit_and_marked_a_boss` (the game's combat setup: the lock key
   locks the partner and the bars show it, a player hit shows it, the boss mark gives the named boss bar and no target bar) +
-  `mw_exterior_bevy` `the_boss_and_poise_meter_keys_flip_and_the_line_confirms_each` + `sf_combat_bevy` `tests_bar_nodes` (nodes
+  `mw_exterior_bevy` `the_boss_and_poise_meter_keys_flip_and_the_line_confirms_each` + `ol_combat_bevy` `tests_bar_nodes` (nodes
   follow the view-model, over the enemy through the player camera). Status: awaiting owner (2026-12-01).
 
 ### CB-6: Spammable roll: press during a move rolls at once, mashing chains (roll-chain, 2026-11-25)
-- Bake first (`bevyrrowind bake`: roll rate changed). `cargo dev scene level-sparring` (cameras `behind`, `side`), F11, F to draw.
+- Bake first (`scrib bake`: roll rate changed). `cargo dev scene level-sparring` (cameras `behind`, `side`), F11, F to draw.
 - Feel for: mash Shift: rolls chain every ~0.58 s with no dead time (was ~0.9-1.3 s, presses dropped); Shift pressed during an
   attack's recovery rolls on the press, not on release; from standing, a tap still rolls on release and a hold still sprints;
   holding Shift through a roll keeps sprinting after it; the roll reads quicker (rate 1.25 -> 1.6, same ~4.5 m travel,
@@ -182,7 +182,7 @@ refills at 0); a second dummy 10 m to the left; a 1 m ledge. Cameras `behind`, `
 - Feel for: LMB swings where you look; with the dummy up to ~30 deg off the crosshair and within ~3 m the swing bends onto it in its
   first ~0.1 s (the view never turns for you); turning the mouse mid-swing doesn't drag the blade (it lands on its line, the view
   leaves the arms); locked in third person then Tab: the lock (dot) goes. Third person unlocked: swings bend onto a near dummy too.
-- Tune: `LockConfig::soft` (reach, cone, window; `sf_combat_bevy`), the sheet's `Turn`/`NoTurn` windows (`sword_1h.ron`).
+- Tune: `LockConfig::soft` (reach, cone, window; `ol_combat_bevy`), the sheet's `Turn`/`NoTurn` windows (`sword_1h.ron`).
 - Known gaps: the body faces the stick, not the view, while walking (an attack snaps it to the view); no view-model arms (FP-2);
   look limits during a swing: CB-5b. Status: awaiting owner.
 
@@ -196,7 +196,7 @@ refills at 0); a second dummy 10 m to the left; a 1 m ledge. Cameras `behind`, `
 
 
 ### CB-3b: Guard in both views; guard break (C2b, 2026-11-10)
-- Bake first (`bevyrrowind bake`: new slots `guard.sword_1h.{raise,idle,break}`). `cargo dev scene level-sparring` (cameras `behind`,
+- Bake first (`scrib bake`: new slots `guard.sword_1h.{raise,idle,break}`). `cargo dev scene level-sparring` (cameras `behind`,
   `side`), F11, F to draw, then hold right mouse (or L1): the guard (UAL2 Sword_Block raise into a crouched hold). Third person, then
   Tab to first person, view model off and `on viewmodel`.
 - Feel for: guard up within ~4 frames, the hold pose steady while held (loop seam: no pop), down on release. Facing the dummy its
@@ -205,7 +205,7 @@ refills at 0); a second dummy 10 m to the left; a 1 m ledge. Cameras `behind`, `
   mouse at 360 deg/s (a fast flick leads, the guard catches up), pitch held to -45..20 like attacks. Drain stamina (roll, attack)
   then block: the guard breaks (UAL2 Idle_Shield_Break), and still held, comes back up after it. Sheathed: right mouse does nothing.
 - Tune: `mw_combat/data/movesets/sword_1h.ron` `guard` (raise, arc, Turn rate, look), hit rows `guard_damage`, `mw_combat`
-  `GUARD_ABSORB` / `GUARD_STABILITY`; clips in `bevyrrowind/base/animation/sources.ron`. Known gaps: no guard-hit recoil clip (an
+  `GUARD_ABSORB` / `GUARD_STABILITY`; clips in `scrib/base/animation/sources.ron`. Known gaps: no guard-hit recoil clip (an
   Additive flinch, not wired to the avatar's hit springs yet), no guard walk (stationary), no HUD guard cue.
 - Owner 2026-11-12: **partial**. The held guard is a looping clip that visibly jumps (not a still hold); stamina refills too fast to
   test the guard break. Clips judged poor overall (Quaternius): regenerate (3.8 clip factory). Break not yet judged.
@@ -219,7 +219,7 @@ Needs a bake first (two new clip slots). Panel: Armour tab, "My armour" (glass =
 2. Are the four rolls clearly different, daedric dropping on its back and slow to get up?
 3. Pad: a thud when the daedric body hits the ground, a lighter one in ebony, none in glass and bonemold?
 
-Reachable: `mw_combat` `tests::roll::the_sword_rolls_by_load_class`; `sf_action_bevy` `sneak_tests::`; `mw_exterior_bevy` `real_install_the_sparring_gate_is_reachable` (real sets and classes).
+Reachable: `mw_combat` `tests::roll::the_sword_rolls_by_load_class`; `ol_action_bevy` `sneak_tests::`; `mw_exterior_bevy` `real_install_the_sparring_gate_is_reachable` (real sets and classes).
 
 ### CB-24: The player's death and the way back (player death D1)
 - Scene `level-sparring` (10:00, clear, camera `behind`). Make one manual save first (Esc, Save). Then in the kit panel switch on
@@ -256,7 +256,7 @@ Reachable: `mw_combat` `tests::roll::the_sword_rolls_by_load_class`; `sf_action_
 - Scene `level-sparring` (10:00, clear, camera `behind`). Draw the sword (F) and fight the sparring partner 3 m ahead.
 - Built: it walks in, keeps a ring while it waits its turn, strikes with lights (chained up to three) and now and then a heavy
   (more often against a raised guard), and guards or dodges some of your swings (mid skill). Tactics file
-  `bevyrrowind/base/combat/tactics/sword_1h.ron`. The bout still refills you; "Next hit on me is lethal" still kills.
+  `scrib/base/combat/tactics/sword_1h.ron`. The bout still refills you; "Next hit on me is lethal" still kills.
   Reach: `mw_player_bevy` `a_player_out_of_reach_is_closed_on_then_struck`, `a_seeded_minute_of_duel_stays_sane_and_repeats`.
 - (1) Does it come to you and strike from where its swing can land (no swings at air from afar)?
 - (2) Does it give you room to answer between its attacks (no non-stop pressure)?
@@ -265,7 +265,7 @@ Reachable: `mw_combat` `tests::roll::the_sword_rolls_by_load_class`; `sf_action_
 
 ### CB-25: A target spell in flight (C8a)
 
-- `bevyrrowind scene level-spell-range` (19:00, clear, camera `range`; the scene turns `magic.bolt.enabled` on, it stays off in the game).
+- `scrib scene level-spell-range` (19:00, clear, camera `range`; the scene turns `magic.bolt.enabled` on, it stays off in the game).
   The player stands with a target spell readied, one townsperson 10 m ahead, a wall 3 m right of that line.
 - Do: X casts straight ahead; Tab for first person (in third person your own body hides the target); turn right and cast at the wall.
   Insert: spells on/off, light radius, ball glow, and "Fill" (magicka does not come back awake; it heals the target too).
@@ -278,7 +278,7 @@ Reachable: `mw_combat` `tests::roll::the_sword_rolls_by_load_class`; `sf_action_
 
 ### WR-1: Gear that breaks in a fight (BG-395)
 
-- `bevyrrowind scene level-gear-wear` (10:00, clear, camera `behind`; the scene turns `mw.rules.item_wear` on, it stays off in the game).
+- `scrib scene level-gear-wear` (10:00, clear, camera `behind`; the scene turns `mw.rules.item_wear` on, it stays off in the game).
 - Built: hits wear your sword, blocked blows your shield, blows you take the piece of armour they meet. At 0 the piece comes off, a message
   says so, it stays in the bag and cannot be put on again. You start in nearly worn-out iron: sword, tower shield, cuirass, helmet, boots.
 - Do: draw (F), hit the partner until the sword breaks; hold right mouse until the shield breaks; then let it hit you. Open the bag and try to
@@ -294,7 +294,7 @@ Reachable: `mw_combat` `tests::roll::the_sword_rolls_by_load_class`; `sf_action_
 
 ### CB-26: Bow, crossbow and throwing knives (C8b) (looked at 2026-12-26: passed but for BG-666 to 668)
 
-- First `bevyrrowind bake` (each weapon's draw, hold and loose are new clip sections). Then `bevyrrowind scene level-archery` (12:00, clear, camera
+- First `scrib bake` (each weapon's draw, hold and loose are new clip sections). Then `scrib scene level-archery` (12:00, clear, camera
   `range`; the scene turns `combat.ranged.enabled` and `magic.bolt.enabled` on, both stay off in the game). A bow and 200 arrows are equipped, a crossbow,
   200 bolts and 50 throwing knives are in the pack; townspeople stand 5, 15 and 40 m ahead, 5 m ahead on the right a wooden wall (orange) and a stone one (grey).
 - Do: F draws the bow; hold LMB about a second, let go; Tab for first person; shoot at each target and at the wall. Hold RMB to aim, with and without
@@ -329,7 +329,7 @@ Reachable: `mw_combat` `tests::roll::the_sword_rolls_by_load_class`; `sf_action_
 
 ### CB-28: An enemy who shoots (C8e) (passed 2026-12-26)
 
-- First `bevyrrowind bake` (as CB-26). Then `bevyrrowind scene level-archer` (12:00, clear, camera `start`; the scene turns `combat.ranged.enabled` and
+- First `scrib bake` (as CB-26). Then `scrib scene level-archer` (12:00, clear, camera `start`; the scene turns `combat.ranged.enabled` and
   `mw.combat.ranged.npc.enabled` on, both stay off in the game). A sparring partner with a bow and 60 arrows stands 15 m ahead, a wall 2 m ahead on the right.
 - Do: stand still for a few arrows; walk and sprint across; step behind the wall; run up to it. F draws your sword. Insert: it shoots on/off, skill,
   how long it aims at full draw, drop. Nobody dies here, both fill up again.
@@ -340,7 +340,7 @@ Reachable: `mw_combat` `tests::roll::the_sword_rolls_by_load_class`; `sf_action_
 
 ### CB-29: Blows at a higher and a lower target (BG-456, BG-434)
 
-- `bevyrrowind scene level-sparring` (10:00, clear, camera `behind`; the scene turns `combat.lean.enabled`, `combat.lean.view_pitch.enabled` and
+- `scrib scene level-sparring` (10:00, clear, camera `behind`; the scene turns `combat.lean.enabled`, `combat.lean.view_pitch.enabled` and
   `combat.assist.early_buffer.enabled` on and sets `combat.soft_aim.cone_deg` to 45; in the game off, off, off and 30). Insert, tab Blows: first switch "Sparring partner fights" off, for peace.
 - Do: F draws. Ahead to the right stands a blue deck, 0.75 m high. The high target stands on its left edge: strike it from the floor. Up the yellow
   stairs, across to the far edge: the low target stands on the floor below. Light x3 and heavy at each, lean on and off, then Tab and again.
@@ -348,7 +348,7 @@ Reachable: `mw_combat` `tests::roll::the_sword_rolls_by_load_class`; `sf_action_
   (3) Turn 45 against 30 degrees: does a blow at somebody half beside you turn to them without feeling pulled? (4) Early click on: does clicking a
   little too fast still give the full chain of three? (5) First person, "blows go up and down with the look" on: look at the low one and strike,
   then look straight ahead and strike: does the first land and the second pass over, and does the blade hit where you look? Off again: better or worse?
-  (6) Light hits that show (`combat.flinch.enabled`, on in the scene; run `bevyrrowind bake` first). Armour tab: Dummy armour "full heavy", My armour
+  (6) Light hits that show (`combat.flinch.enabled`, on in the scene; run `scrib bake` first). Armour tab: Dummy armour "full heavy", My armour
   "ebony"; partner fights on. Does the dummy's upper body give at each light hit, away from the blow, while its swing goes on and its feet stay?
   Do you see it on yourself in third person, and in first person on arms and view, without your aim being pulled? Too much, too little?
 - Known: in first person with that switch on the lean no longer finds the target for you; you aim. Somebody more than 45 degrees beside is still
@@ -357,11 +357,11 @@ Reachable: `mw_combat` `tests::roll::the_sword_rolls_by_load_class`; `sf_action_
 - Log: `combat hit` / `combat whiff` with height, depth and side.
 - Reach: `mw_exterior_bevy` `level/sparring_heights_tests.rs` walks to both and strikes once (light1, a made-up blade path) in both views: with the lean
   both land, without it the high one does and the low one does not; in first person with the look's switch, looking at the low one lands and looking
-  ahead does not. Light hits: `sf_combat_bevy/src/tests_flinch.rs`, `mw_player_bevy/src/tests_flinch.rs` (both views). Status: awaiting owner.
+  ahead does not. Light hits: `ol_combat_bevy/src/tests_flinch.rs`, `mw_player_bevy/src/tests_flinch.rs` (both views). Status: awaiting owner.
 
 ## CB-WORDS: spells made of words (magic.md M1)
 
-- `bevyrrowind scene level-spell-words` (14:00, clear, camera `range`; the scene turns `magic.words.enabled` and `magic.bolt.enabled` on, both stay off in the game).
+- `scrib scene level-spell-words` (14:00, clear, camera `range`; the scene turns `magic.words.enabled` and `magic.bolt.enabled` on, both stay off in the game).
 - Do: X casts Ember Dart; pick Great Ember, Mending Breath (hold X) and Ember Ward with the next-spell key or in the magic window. First cast in peace; then switch the attacker on the left on, on the panel (Insert, "Attacker"), and be struck with and without Ember Ward. "Fill" on the panel (Insert) gives magicka and health back.
 - Known: the arm keeps its own time, so Great Ember leaves after the arm is down (M3); no sound of their own yet.
 - Your own spell: magic window, first row "Make a spell" (or the panel's button). In a fight the row says why not.
@@ -370,17 +370,17 @@ Reachable: `mw_combat` `tests::roll::the_sword_rolls_by_load_class`; `sf_action_
 
 ## CB-SHAPES: spells that strike a whole shape at once (magic.md "Travel shapes")
 
-- `bevyrrowind scene level-spell-shapes` (14:00, clear, camera `middle`; the scene turns words, target spells and their particles on, all stay off in the game).
+- `scrib scene level-spell-shapes` (14:00, clear, camera `middle`; the scene turns words, target spells and their particles on, all stay off in the game).
 - Do: the next-spell key goes through Ember Ring, Ember Breath (hold X), Ember Ray and Ember Fall. "Fill" on the panel (Insert) gives magicka and health back.
 - Can you see where each strikes? Do the sizes feel right? Is it right that only Ember Fall can burn you?
 - Known: the particles are balls along the shape, not a flame or a beam of their own; no sound; no sign of where Ember Fall will land before it does.
-- Reachable: `mw_exterior_bevy` `level/known_tests.rs` `the_spell_shapes_level_shows_whom_each_shape_strikes`; `mw_rpg_bevy` `cast/words_tests.rs`; `sf_combat` `field_tests.rs`.
+- Reachable: `mw_exterior_bevy` `level/known_tests.rs` `the_spell_shapes_level_shows_whom_each_shape_strikes`; `mw_rpg_bevy` `cast/words_tests.rs`; `ol_combat` `field_tests.rs`.
 
 ## CB-REACTS: the world reacts to magic (magic.md "The world reacts")
 
-- **IN-FIRE** `bevyrrowind scene level-fire-things` (20:00, clear, camera `row`): set a crate alight with the use key, put it out with Water Dart,
+- **IN-FIRE** `scrib scene level-fire-things` (20:00, clear, camera `row`): set a crate alight with the use key, put it out with Water Dart,
   snuff and light the lamps, break the lit lamp on the ground. Reachable: `fire_things_tests.rs`. Questions: the panel (Insert).
-- `bevyrrowind scene level-world-reacts` (14:00, clear, camera `row`; the scene turns `magic.world.enabled`, the words, the bolts and the particles on; all stay off in the game).
+- `scrib scene level-world-reacts` (14:00, clear, camera `row`; the scene turns `magic.world.enabled`, the words, the bolts and the particles on; all stay off in the game).
 - Do: X casts, the next-spell key or the magic window picks. Ember Dart on a crate, wait; Water Dart on one that burns; Ember Dart on the green lawn behind the crates (a grass fire); Frost Dart on the floor, walk over it; stand beside a fire until you burn, step into the puddle; on the panel (Insert) let the one on the right come and strike them with Frost Dart; then rain; "Everything as at the start" begins again.
 - Known: ice and wet ground show by particles only, no surface changes its look; a burnt crate stays whole; no sounds of their own; states are not in saves.
 - Can you tell what burns, is wet, is frozen, has burnt out? Does fire spread at a good pace? Is ice clear and worth using? Do water, puddle and rain put fire out as you expect?

@@ -1,4 +1,4 @@
-//! superfargoth patch (own, SW): surface weather bindings in the mesh view bind group and, for
+//! openlands patch (own, SW): surface weather bindings in the mesh view bind group and, for
 //! vertex displacement (W6b), in the prepass view bind group.
 //!
 //! A view with a [`SurfaceWeatherView`] component gets [`MeshPipelineViewLayoutKey::SURFACE_WEATHER`]
@@ -8,9 +8,9 @@
 //! map (leaf casters only; they shelter partially), then the cover layer array (snow and ash
 //! looks) and its sampler, the trail ring (prints in the cover, W6a) and last frame's ring (W6b's
 //! motion vectors) and the sky visibility map, which `apply_pbr_lighting` multiplies the sky's light and
-//! the flat ambient by (`sf_surface_bevy::view::surface_sky_visibility`). The surface weather system (superfargoth `sf_surface_bevy`) owns the
+//! the flat ambient by (`ol_surface_bevy::view::surface_sky_visibility`). The surface weather system (openlands `ol_surface_bevy`) owns the
 //! resources, inserts the component on its cameras' render-world view entities, and provides the
-//! WESL module `sf_surface_bevy::view` that declares these bindings and that `render/pbr.wesl`
+//! WESL module `ol_surface_bevy::view` that declares these bindings and that `render/pbr.wesl`
 //! calls between `pbr_input_from_standard_material` and `apply_pbr_lighting`. That module is the
 //! only coupling; this file knows nothing of the uniform's layout. The bindings travel with the
 //! component, so a view's layout key and its bind group can never disagree.

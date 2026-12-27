@@ -36,7 +36,7 @@
 
 use glam::{Affine3A, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
 
 use crate::ik::{LimbGoal, LimbSolver, limb_pole, solve_limb};
 use crate::rig::LimbKind;

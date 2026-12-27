@@ -1,5 +1,5 @@
 //! The talk screen (ui.md "Dialogue window view-model", "Dialogue hyperlinks") over
-//! `sf_rpg_ui::DialogueView`.
+//! `ol_rpg_ui::DialogueView`.
 //!
 //! The game spawns a screen root with a [`DialogueScreen`] holding the view, feeds the view
 //! from its session (`apply_outputs`, `apply_events`, `refresh`) and applies the
@@ -36,13 +36,13 @@ use bevy_text::{TextBackgroundColor, TextColor, TextSpan};
 use bevy_ui::prelude::*;
 use bevy_ui::{ComputedNode, ScrollPosition, UiGlobalTransform};
 use bevy_ui_widgets::{Activate, ScrollArea};
-use sf_rpg::RecordId;
-use sf_rpg_ui::{
+use ol_rpg::RecordId;
+use ol_rpg_ui::{
     ActionId, DialogueAction, DialogueFocus, DialogueMode, DialogueNav, DialogueRequest, DialogueView, Entry,
     EntryId, EntryKind, LinkState, Standing, fill, interjection_line,
 };
-use sf_ui::talk_layout::TalkPart;
-use sf_ui_bevy::{
+use ol_ui::talk_layout::TalkPart;
+use ol_ui_bevy::{
     ScreenStackRes, UiAction, UiActionEvent, UiHandlesBack, UiNavEvent, UiOwnsFocus, UiScreenRoot,
 };
 

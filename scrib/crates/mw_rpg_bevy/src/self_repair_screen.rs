@@ -1,5 +1,5 @@
 //! The screen for repairing one's own gear (`docs/specs/crafting-adapter.md` "Repair by the player", slice RP3):
-//! `sf_ui_screens::list_screen` over the session of `crate::self_repair`. The world waits while it is open
+//! `ol_ui_screens::list_screen` over the session of `crate::self_repair`. The world waits while it is open
 //! (`records/screens.ron`).
 //!
 //! - **Opens** with a session, **closes** with it; leaving the screen by any way (Back, the stack cleared) ends the session.
@@ -14,11 +14,11 @@ use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
 use bevy_log::warn;
 use mw_rpg::Damaged;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::StackId;
-use sf_ui_bevy::{ScreenStackRes, UiLocalizer, UiRegistryRes, UiScreenRoot};
-use sf_ui_inventory::InventoryData;
-use sf_ui_screens::{DetailBlock, DetailLine, ListDetail, ListGroup, ListPicture, ListRow, ListRowChosen, ListScreen, ListScreenModel, ScreenSystems};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::StackId;
+use ol_ui_bevy::{ScreenStackRes, UiLocalizer, UiRegistryRes, UiScreenRoot};
+use ol_ui_inventory::InventoryData;
+use ol_ui_screens::{DetailBlock, DetailLine, ListDetail, ListGroup, ListPicture, ListRow, ListRowChosen, ListScreen, ListScreenModel, ScreenSystems};
 
 use crate::dialogue::{Rpg, gmst_text};
 use crate::inventory::ItemRecords;

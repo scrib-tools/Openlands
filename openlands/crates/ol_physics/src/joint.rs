@@ -1,4 +1,4 @@
-//! Joints between bodies: the base `sf_ragdoll` builds on (task P7) and the
+//! Joints between bodies: the base `ol_ragdoll` builds on (task P7) and the
 //! carry hand (P6). Two solvers, chosen per joint: impulse joints (maximal
 //! coordinates, sleep and island simply) and reduced-coordinate multibodies
 //! (Featherstone: no stretch, take high gains). physics.md open question 1;

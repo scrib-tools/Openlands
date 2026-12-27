@@ -1,4 +1,4 @@
-//! Taking items into the player's inventory (ROADMAP 2.2 U5 / 2.4; superfargoth `rpg.md`,
+//! Taking items into the player's inventory (ROADMAP 2.2 U5 / 2.4; openlands `rpg.md`,
 //! `net.md` "Net-ready rules", `save.md`).
 //!
 //! - **Request, then host.** E on the focus writes `Activated`; an approved player use (`UseApproved`:
@@ -11,7 +11,7 @@
 //!   0.49.0): the placement leaves the world through the overlay (`PlacementOverlay::remove`,
 //!   keyed by `PlacementId`: saves serialize it, a cell reload never brings it back), its R0
 //!   hooks run now (physics body, script handle: [`ActivePlacements::deactivate`]), its visuals
-//!   (the physics `ItemPivot`) despawn, and the reference's stack goes into the player's `sf_rpg`
+//!   (the physics `ItemPivot`) despawn, and the reference's stack goes into the player's `ol_rpg`
 //!   loadout, so dialogue `Item` filters and `MWScript` `GetItemCount` see it (the `Rpg` host
 //!   reads it).
 //! - **Stack counts** ([`RefCounts`]): a CELL reference's `NAM9` count (`tes3` `object_count`,
@@ -21,7 +21,7 @@
 //!   `getCount(absolute = true)`). A negative count is the restocking marker of container
 //!   inventories, not of references, so the take uses its magnitude ([`ref_count`], as the
 //!   container seeding below does). The counts are a game-side lookup by placement id, built
-//!   once from the cells (`sf_world` placements don't carry them); script-spawned placements
+//!   once from the cells (`ol_world` placements don't carry them); script-spawned placements
 //!   count 1. A spilled stack (a broken container's, `breakable.rs`, `IN38b3c`) carries its own
 //!   count, condition and charge in its `mw.loose` overlay blob instead, read before the removal forgets it.
 //! - **Gold piles** ([`is_gold`], [`take_count`]): `Gold_001`, `_005`, `_010`, `_025`, `_100`
@@ -35,11 +35,11 @@
 //!   inventories only hold `Gold_001`), so [`give`] converts on both paths, the take and the
 //!   container seeding. Same tag/commit as above.
 //! - **Containers** (CONT): activating one opens the container window (`inventory_ui.rs`, the
-//!   stock `sf_ui_screens` container screen). `OpenMW` `ActionOpen::executeImp`
+//!   stock `ol_ui_screens` container screen). `OpenMW` `ActionOpen::executeImp`
 //!   (apps/openmw/mwworld/actionopen.cpp, same tag/commit): only the player opens one (our
 //!   [`TakeRequest`]s are the player's). The content lives in `RpgState::inventories` under the
 //!   container's placement id (saved with the RPG state) and is `Holder::Actor(ActorKey(id))`,
-//!   the store NPC inventories use, so `sf_rpg`'s `Holder` needs no container variant. It is
+//!   the store NPC inventories use, so `ol_rpg`'s `Holder` needs no container variant. It is
 //!   seeded from the record's item list the first time ([`container_store`]; a levelled entry
 //!   is rolled at the player's level, deterministically per placement and entry, DQ-5f4:
 //!   `mw_rpg::initial_items`, `OpenMW` `ContainerStore::fill` @ 4e718b50). The host validates an open ([`ContainerOpened`]) and applies the window's
@@ -64,13 +64,13 @@ use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemState;
 use bevy_log::prelude::*;
 use mw_interaction::{DefaultAction, LOOSE_STATE_OWNER, LooseItem, runs_default};
-use sf_interaction_bevy::{ActivationSystems, UseApproved};
-use sf_physics_bevy::ItemPivot;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{ActorKey, Attrs, CharacterRpg, Holder, PlayerId, RpgCommand, StackId};
-use sf_script_bevy::{PLAYER, ScriptPlacements, ScriptSlot};
-use sf_world::PlacementId;
-use sf_world_bevy::WorldOverlay;
+use ol_interaction_bevy::{ActivationSystems, UseApproved};
+use ol_physics_bevy::ItemPivot;
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{ActorKey, Attrs, CharacterRpg, Holder, PlayerId, RpgCommand, StackId};
+use ol_script_bevy::{PLAYER, ScriptPlacements, ScriptSlot};
+use ol_world::PlacementId;
+use ol_world_bevy::WorldOverlay;
 use tes3::esp::{
     Alchemy, Apparatus, Armor, Book, Cell, Clothing, Container, ContainerFlags, Ingredient, Light, LightFlags, Lockpick,
     MiscItem, Probe, Reference, RepairItem, Weapon,
@@ -135,7 +135,7 @@ impl RefCounts {
             for (&(source, refr_index), reference) in &cell.references {
                 let count = ref_count(reference);
                 if count != 1 {
-                    let file = &db.source(sf_records::SourceId(source)).name;
+                    let file = &db.source(ol_records::SourceId(source)).name;
                     out.insert(mw_world::ids::placement_id(file, refr_index), count);
                 }
             }
@@ -170,7 +170,7 @@ impl RefOwners {
         for (_, cell) in db.iter::<Cell>() {
             for (&(source, refr_index), reference) in &cell.references {
                 if named(&reference.owner) || named(&reference.owner_faction) {
-                    let file = &db.source(sf_records::SourceId(source)).name;
+                    let file = &db.source(ol_records::SourceId(source)).name;
                     out.insert(mw_world::ids::placement_id(file, refr_index));
                 }
             }
@@ -463,7 +463,7 @@ pub fn container_refs(db: &RecordDb) -> HashMap<ActorKey, RecordId> {
         for (&(source, refr_index), reference) in &cell.references {
             let base = RecordId::new(&reference.id);
             if db.get::<Container>(&base).is_some() {
-                let file = &db.source(sf_records::SourceId(source)).name;
+                let file = &db.source(ol_records::SourceId(source)).name;
                 out.insert(ActorKey(mw_world::ids::placement_id(file, refr_index).0), base);
             }
         }
@@ -577,13 +577,13 @@ mod tests {
     use super::*;
     use mw_install::MorrowindInstall;
     use mw_rpg::NoSheets;
-    use sf_rpg_ui::DialogueRequest;
+    use ol_rpg_ui::DialogueRequest;
 
     /// Refuses every pending use while on (a stand-in for crime's lock gate).
     #[derive(Resource, Default)]
     struct Locked(bool);
 
-    fn lock_gate(locked: Res<Locked>, mut pending: ResMut<sf_interaction_bevy::PendingUses>) {
+    fn lock_gate(locked: Res<Locked>, mut pending: ResMut<ol_interaction_bevy::PendingUses>) {
         if locked.0 {
             for u in pending.uses_mut() {
                 u.refuse(mw_interaction::TagId::of("locked"));
@@ -597,8 +597,8 @@ mod tests {
     #[test]
     fn approved_uses_take_and_open_refused_and_pose_uses_do_not() {
         use mw_interaction::{TagId, activation::verb};
-        use sf_script_bevy::sf_script::Handle;
-        use sf_script_bevy::{Activated, ActivationOutcome, Placed};
+        use ol_script_bevy::ol_script::Handle;
+        use ol_script_bevy::{Activated, ActivationOutcome, Placed};
         use tes3::esp::{FileType, Header, Plugin, TES3Object};
         const APPLE: PlacementId = PlacementId(1);
         const CHEST: PlacementId = PlacementId(2);
@@ -611,10 +611,10 @@ mod tests {
             Book { id: "tome".into(), ..Book::default() }.into(),
         ];
         let bytes = Plugin { objects }.save_bytes().unwrap();
-        let vfs = sf_vfs::Vfs::builder().mount(sf_vfs::MemSource::new("data").with("Master.esm", bytes)).build();
+        let vfs = ol_vfs::Vfs::builder().mount(ol_vfs::MemSource::new("data").with("Master.esm", bytes)).build();
         let db = Arc::new(mw_records::load(&vfs, &["Master.esm".to_owned()]).unwrap().db);
         let mut app = App::new();
-        app.add_plugins(sf_interaction_bevy::InteractionPlugin)
+        app.add_plugins(ol_interaction_bevy::InteractionPlugin)
             .insert_resource(ItemRecords(db))
             .init_resource::<ScriptPlacements>()
             .init_resource::<Locked>()
@@ -670,7 +670,7 @@ mod tests {
             cell.into(),
         ];
         let bytes = Plugin { objects }.save_bytes().unwrap();
-        let vfs = sf_vfs::Vfs::builder().mount(sf_vfs::MemSource::new("data").with("Master.esm", bytes)).build();
+        let vfs = ol_vfs::Vfs::builder().mount(ol_vfs::MemSource::new("data").with("Master.esm", bytes)).build();
         let db = mw_records::load(&vfs, &["Master.esm".to_owned()]).unwrap().db;
         let counts = RefCounts::from_records(&db);
         let id = |i| mw_world::ids::placement_id("Master.esm", i);
@@ -713,7 +713,7 @@ mod tests {
             cell.into(),
         ];
         let bytes = Plugin { objects }.save_bytes().unwrap();
-        let vfs = sf_vfs::Vfs::builder().mount(sf_vfs::MemSource::new("data").with("Master.esm", bytes)).build();
+        let vfs = ol_vfs::Vfs::builder().mount(ol_vfs::MemSource::new("data").with("Master.esm", bytes)).build();
         let db = mw_records::load(&vfs, &["Master.esm".to_owned()]).unwrap().db;
         let counts = RefCounts::from_records(&db);
         let id = |i| mw_world::ids::placement_id("Master.esm", i);
@@ -742,7 +742,7 @@ mod tests {
         });
         let (cell, (source, refr_index)) = found.expect("the ring barrel is placed");
         eprintln!("ring barrel in {cell}");
-        mw_world::ids::placement_id(&db.source(sf_records::SourceId(source)).name, refr_index)
+        mw_world::ids::placement_id(&db.source(ol_records::SourceId(source)).name, refr_index)
     }
 
     /// Headless container window: activating the barrel (a [`TakeRequest`]) opens the window
@@ -753,8 +753,8 @@ mod tests {
         use crate::inventory_ui::{
             CONTAINER_SCREEN, OpenContainer, PcSlots, host_containers, open_containers, sync_open,
         };
-        use sf_ui_bevy::{ScreenStackRes, UiRegistryRes};
-        use sf_ui_screens::{ContainerEvent, ContainerIntent, ContainerScreen};
+        use ol_ui_bevy::{ScreenStackRes, UiRegistryRes};
+        use ol_ui_screens::{ContainerEvent, ContainerIntent, ContainerScreen};
 
         let target = barrel_placement(db);
         let (barrel, ring) = (RecordId::new("chargen barrel fatigue"), RecordId::new("ring_keley"));
@@ -775,7 +775,7 @@ mod tests {
         app.world_mut().write_message(TakeRequest { player: PlayerId::HOST, target, record: barrel.clone(), kind: TakeKind::Container });
         app.update();
 
-        let rows = |view: &sf_ui_inventory::InventoryView| -> Vec<(StackId, RecordId, u32)> {
+        let rows = |view: &ol_ui_inventory::InventoryView| -> Vec<(StackId, RecordId, u32)> {
             view.rows().iter().map(|(_, r)| (r.stack.id, r.stack.item.clone(), r.stack.count)).collect()
         };
         let window = |app: &mut App| {
@@ -826,7 +826,7 @@ mod tests {
             eprintln!("no Morrowind install detected; skipping");
             return;
         };
-        let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).unwrap().vfs;
+        let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).unwrap().vfs;
         let db = Arc::new(mw_records::load(&vfs, &install.game_files()).unwrap().db);
         let ring = RecordId::new("ring_keley");
         let barrel = RecordId::new("chargen barrel fatigue");

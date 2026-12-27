@@ -8,8 +8,8 @@
 use std::sync::Arc;
 
 use glam::Vec3;
-use sf_ai::{Stance, apply_darkness};
-use sf_crime::{DetectIn, DetectionRules};
+use ol_ai::{Stance, apply_darkness};
+use ol_crime::{DetectIn, DetectionRules};
 
 use super::*;
 use crate::sight_tests::{Walls, app, every_tick, expected_gain_seen, level, observer, step, target};

@@ -1,6 +1,6 @@
-# Worldgen adapter (Morrowind → sf_worldgen)
+# Worldgen adapter (Morrowind → ol_worldgen)
 
-Status: **plan** (owner 2026-11-18). No code. Framework spec: `../../../superfargoth/docs/specs/worldgen.md` (goal,
+Status: **plan** (owner 2026-11-18). No code. Framework spec: `../../../openlands/docs/specs/worldgen.md` (goal,
 pipeline, framework slices, order). Crate (planned): `mw_worldgen` (Bevy-free); touches `mw_world` (anchor references
 at new positions), `mw_script` (scripted coordinates), `mw_bake` (dump, `TerrainSource` wiring). Related:
 `world-adapter.md` ("Terrain"), `water-adapter.md`.
@@ -120,7 +120,7 @@ Pipeline (each step a deterministic product in the guide folder; positions never
    (final 10× height − source height) on dry samples, so the stamp meets the land around it (uniform ×S keeps slopes,
    so the mismatch is only curvature); L = 0 for anchors with a member standing on sea-connected water (docks,
    wrecks, Vivec), so they keep the sea. Census per anchor: members, L, ring mismatch p95, wet/dry changes.
-4. **Stamps** (framework, generic: `sf_worldgen::stamps`, format below): each anchor's source heights at 1:1 + L
+4. **Stamps** (framework, generic: `ol_worldgen::stamps`, format below): each anchor's source heights at 1:1 + L
    over footprint + band, weight 1 inside the footprint and a C1 smootherstep to 0 across the band. Final height
    `mix(h_gen, h_stamp, w)`, runtime detail amplitude × (1 − w), on the GPU fill and the CPU twin alike.
 5. **Ground textures** (WG-X3): the source layer grid (LTEX per 7.3 m texel) read at p/S outside anchors and at the
@@ -128,12 +128,12 @@ Pipeline (each step a deterministic product in the guide folder; positions never
 6. **Statics** (WG-X4): anchor members through the anchor transform, nature references dropped, into the 10× world's
    own static index / scene / far field. **Flora** (WG-X5): per region, the source's own flora models and their
    density per m² of land, scattered on the 10× land (slope, height, clumping noise, seed), counts raised in steps.
-   Scatter v2 (WG-E2, `superfargoth/docs/specs/worldgen-scatter.md` "Adapter data"): species rows in
-   `bevyrrowind/worldgen/scatter_species.toml`; learned densities become a region prior, not a replay target.
+   Scatter v2 (WG-E2, `openlands/docs/specs/worldgen-scatter.md` "Adapter data"): species rows in
+   `scrib/worldgen/scatter_species.toml`; learned densities become a region prior, not a replay target.
 
 Known limits accepted for the first look: the Odai and other source rivers at sea level are arms of the sea at 10x
-(HC-1); generated rivers route round kept towns (`../../../superfargoth/docs/specs/worldgen-hydrology.md`, WG-W1;
-recipe `bevyrrowind/worldgen/water-x10.toml`); roads exist only inside footprints; door destinations, travel and scripts are not remapped yet
+(HC-1); generated rivers route round kept towns (`../../../openlands/docs/specs/worldgen-hydrology.md`, WG-W1;
+recipe `scrib/worldgen/water-x10.toml`); roads exist only inside footprints; door destinations, travel and scripts are not remapped yet
 (WG-A3b); Solstheim is scaled too.
 
 **Owner verdict at the end of 2026-11-19** (x10s, flora up to full density 7.2 M): still empty and 26 fps; no proper
@@ -142,22 +142,22 @@ smooth and blobby (**the next big thing**); some settlements misplaced (Balmora 
 the geology constraints of "Anchors: what counts as human-made", not a plain stamp). Next session starts with research:
 **how the Chlorophyll engine does vegetation at scale** (owner), forest structure (stands, clearings, size
 distributions, undergrowth), and the sharp-relief plan. Base heights: `target/worldgen/x10v/s55` (regenerate:
-`bevyrrowind worldgen-x10 --out target/worldgen/x10` then `scrib-worldgen stamp-volcano --base target/worldgen/x10
---params bevyrrowind/worldgen/x10-volcano.toml --out target/worldgen/x10v`, then `worldgen-x10 --heights
+`scrib worldgen-x10 --out target/worldgen/x10` then `scrib-worldgen stamp-volcano --base target/worldgen/x10
+--params scrib/worldgen/x10-volcano.toml --out target/worldgen/x10v`, then `worldgen-x10 --heights
 target/worldgen/x10v/s55 --out target/worldgen/x10s` and `worldgen-layers --guide target/worldgen/x10s`).
 
 **Next (owner 2026-11-19, after the first look: "alright", textures super repeated, world extremely empty):**
 - **X6 the 10× world as its own baked worldspace** (index, static scene, precombine, far field) instead of the load-time
   scaffold `WorldgenPlacementStatics` (one entity per placement, scene/precombine/far field off): fixes the 890-pipeline
   warm-up and the entity count, and lets flora counts rise (statics and flora far away need the far field).
-- **X7 textures:** **X7a** anti-tiling (Mikkelsen 2022 Practical Real-Time Hex-Tiling, live A/B tunable `terrain.hex_tiling` in `sf_terrain_bevy`, built 2026-11-20); **X7b** slope-driven cliff rock + crevice darkening + VCLR tint as a guide product (the 10× macro is the layer mean only).
+- **X7 textures:** **X7a** anti-tiling (Mikkelsen 2022 Practical Real-Time Hex-Tiling, live A/B tunable `terrain.hex_tiling` in `ol_terrain_bevy`, built 2026-11-20); **X7b** slope-driven cliff rock + crevice darkening + VCLR tint as a guide product (the 10× macro is the layer mean only).
 - Wet species (kelp, lilypads, menhirs on wet ground: 38.6k source references never placed), creatures in the wilds
   (6,399 levelled spawns left out of anchors), a flora/rocks share tunable (rocks take ~45 % of the budget).
 - Sharp landforms (cliffs, scarps, block fields): `../../../docs/research/terrain-sharp-features-2026-11-19.md` (§7
   addendum 2026-11-20); owner 2026-11-20: aggressive dramatic cliffs and escarpments are welcome, keep generation fast
   for quick A/B iteration; also harvest dropped `terrain_rock_*` footprints as a cliff/outcrop steering mask.
-- **Wilderness sites** (`../../../superfargoth/docs/specs/sites.md`): rows in `bevyrrowind/worldgen/sites.toml`,
-  Morrowind templates and the remote block in `bevyrrowind/worldgen/mu-packs/sites.json`; kits from `worldgen-kit`
+- **Wilderness sites** (`../../../openlands/docs/specs/sites.md`): rows in `scrib/worldgen/sites.toml`,
+  Morrowind templates and the remote block in `scrib/worldgen/mu-packs/sites.json`; kits from `worldgen-kit`
   on named anchors; classes from WG-E1b, else region ids.
 
 **Stamp format v1** (guide folder, optional): `stamps.json` = `{ "format": 1, "stamps": [{ "name", "origin_m": [x, y]
@@ -174,9 +174,9 @@ Houdini HeightField Copy/blend and World Machine layouts: match (stamp + smoothe
 
 ## Landforms (LF-A, 2026-11-22)
 
-Framework: `../../../superfargoth/docs/specs/landforms.md` (operators, geology map, runtime detail). This section is
+Framework: `../../../openlands/docs/specs/landforms.md` (operators, geology map, runtime detail). This section is
 the Morrowind data: the base, rock units, region → operator table and sources. Base = `target/worldgen/x10s` (owner
-2026-11-22: the reference; every arm is a delta on it). Data files: `bevyrrowind/worldgen/geology.toml` (LF-A1, built) and
+2026-11-22: the reference; every arm is a delta on it). Data files: `scrib/worldgen/geology.toml` (LF-A1, built) and
 `x10-landforms.toml` (with LF-2's recipe format); `x10-cliffs.toml` stays reproducible until LF-4 deletes its periodic passes.
 
 **Rock units** (stand-ins for Vvardenfell's volcanic geology, S: game lore + Etna/Iceland analogues; hardness and bed
@@ -226,7 +226,7 @@ Slices: **LF-A1** units + region table + layer ids (test: every REGN on the isla
 resolves). **LF-A2** oriented intent strokes from `terrain_rock_*` clusters (test: a fixture cluster yields a lip
 along its principal axis, deterministic).
 
-**As built LF-A1** (2026-11-22): `bevyrrowind/worldgen/geology.toml` = the framework `GeologyTable` (6 units as the
+**As built LF-A1** (2026-11-22): `scrib/worldgen/geology.toml` = the framework `GeologyTable` (6 units as the
 table above; `k`, soft-bed shares, repose and the share mixes `Guess`, sourced per value in comments) + one adapter
 section `[layer_names.<unit>]` (LTEX ids, the framework ignores it). One row per legend region, Solstheim's 6 as
 stand-ins (basalt under till). `capped_sediment` dips 3.5° toward 255° (Guess); `coastal_basalt` flat. Glue
@@ -253,7 +253,7 @@ Framework slices and the order across both specs: framework spec "Build plan".
   references by class (with WG-A1).
 - [x] **WG-R3** Procedural Tamriel mined (2026-11-18): `../../../docs/research/procedural-tamriel-2026-11-18.md`
   (§11 Take / Adapt / Avoid by slice); folded into this spec and the framework pipeline.
-- [x] **WG-S1** height dump (2026-11-18): `bevyrrowind worldgen-dump --out <dir> [--bin-m 100]`, crate `mw_worldgen`
+- [x] **WG-S1** height dump (2026-11-18): `scrib worldgen-dump --out <dir> [--bin-m 100]`, crate `mw_worldgen`
   (`assemble`, `region_map`, `dump`; `stats.rs`, `output.rs`), 5 tests. Writes `heights.f32` (raw LE f32, north-up),
   `heights.png` (16-bit), `mask.png`, `regions.png` (indexed, REGN `map_color`) + `regions.json`, `meta.json` (dims,
   spacing, origin, stats, blake3 hash). 1.4 s on the owner's install; output `target/worldgen/vvardenfell/` (ignored).
@@ -264,9 +264,9 @@ Framework slices and the order across both specs: framework spec "Build plan".
   1.8288/128, x east, y north, origin = Morrowind's), plus the summit (highest `LAND` sample). A 10x arm puts a
   marker at 10 x centroid; its cells keep their 117 m. Owner's install: 96 markers, 21 with 2+ cells (Vivec's
   cantons are separate names), summit (422.5, 1055.2) m. Read by `worldgen-view --markers`.
-- [~] **WG-S2** look test, built 2026-11-18, **awaiting owner** (visual check WG-S2): first `sf_worldgen` crate
+- [~] **WG-S2** look test, built 2026-11-18, **awaiting owner** (visual check WG-S2): first `ol_worldgen` crate
   (guide v1 reader, resample, priority-flood, implicit stream power, thermal, hillshade, `scrib-worldgen run`), recipe
-  `bevyrrowind/worldgen/vvardenfell-s2.toml` (41 values, 33 `Guess`), 9 tests; 4 arms at 20 m in 113 s; numbers in
+  `scrib/worldgen/vvardenfell-s2.toml` (41 values, 33 `Guess`), 9 tests; 4 arms at 20 m in 113 s; numbers in
   `docs/ledger/worldgen.md`. The verdict picks the macro technique and the vertical targets.
 - **WG-S3** in-game walk: a ~10 × 10 km crop around Red Mountain and Ghostgate through a raw-heightmap
   `TerrainSource`, no anchors. The owner walks it: scale, view distance, travel feel.
@@ -282,7 +282,7 @@ Framework slices and the order across both specs: framework spec "Build plan".
 - **WG-A5** rivers and lakes from hydrology as water bodies (`water-adapter.md`).
 - **WG-LU3** rural land use data: `worldgen/landuse-x10.toml` (recipe: class -> MU biome, crop surplus per culture),
   `worldgen/mu-packs/landuse.json` (enclosures of Morrowind cultures), `worldgen/landuse.toml` (kind -> LTEX layer, crop
-  and orchard species, boundary kits); spec `superfargoth/docs/specs/worldgen-landuse.md`.
+  and orchard species, boundary kits); spec `openlands/docs/specs/worldgen-landuse.md`.
 - **WG-G2** Tamriel Rebuilt's ESMs through the same adapter: new regions, new recipes.
 
 ## Open questions (owner)

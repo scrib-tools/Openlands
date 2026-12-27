@@ -17,11 +17,11 @@ use bevy_pbr::gpu_instance_batch::GpuBatchedMesh3d;
 use bevy_render::storage::ShaderBuffer;
 use bevy_shader::Shader;
 use bevy_transform::components::{GlobalTransform, Transform};
-use sf_bigworld::{CanopySpecies, Instance, SpeciesDims, SyntheticForest, TileKey, canopy_math};
-use sf_coords::{GRID_CELL, WorldPos};
-use sf_terrain_bevy::{TerrainCamera, TerrainOrigin};
-use sf_tunables_bevy::sf_tunables::SetBy;
-use sf_tunables_bevy::{SetTunable, TunablesPlugin};
+use ol_bigworld::{CanopySpecies, Instance, SpeciesDims, SyntheticForest, TileKey, canopy_math};
+use ol_coords::{GRID_CELL, WorldPos};
+use ol_terrain_bevy::{TerrainCamera, TerrainOrigin};
+use ol_tunables_bevy::ol_tunables::SetBy;
+use ol_tunables_bevy::{SetTunable, TunablesPlugin};
 
 use crate::blocks::{CLUSTER_BYTES, TreeImpostorBatch};
 use crate::impostor::{TreeImpostorParams, TreeImpostors};
@@ -440,7 +440,7 @@ fn cards_stay_wherever_a_mesh_is_missing() {
     no_hole(&mut w, &wood);
 }
 
-/// `cargo test -p sf_bigworld_bevy --lib frame_time -- --ignored --nocapture`
+/// `cargo test -p ol_bigworld_bevy --lib frame_time -- --ignored --nocapture`
 #[test]
 #[ignore = "measurement: main thread time of the impostors' tiles at 400 trees a hectare, High"]
 fn frame_time() {

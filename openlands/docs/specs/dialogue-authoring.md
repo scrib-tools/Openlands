@@ -1,13 +1,13 @@
 # Dialogue authoring: scenes, line IDs, string tables, Yarn import (DQ-34)
 
 Status: **spec (DQ-34, 2026-11-26)**, nothing built. Roadmap: `docs/roadmaps/dialogue-quests.md` stage 6 (DQ-35..DQ-38),
-decisions 8-10. Research: `superfargoth/docs/research/dialogue-authoring-2026-11-26.md` (DQ-33). Related:
+decisions 8-10. Research: `openlands/docs/research/dialogue-authoring-2026-11-26.md` (DQ-33). Related:
 [rpg.md](rpg.md) "Dialogue", "Journal"; [dialogue-rules.md](dialogue-rules.md) (facts, rules, selection, memory);
 [dialogue-presentation.md](dialogue-presentation.md) "Presenter seam", "Pacing and subtitles"; [ui.md](ui.md)
 "localization".
 
 > **Agent summary.** New content (and other games) writes dialogue as **Yarn Spinner 3 subset** files, imported by our
-> own Bevy-free parser (`sf_dialogue_yarn`) into a serde **`DialogueScene`** (`sf_rpg::scene`). Node groups (`when:`),
+> own Bevy-free parser (`ol_dialogue_yarn`) into a serde **`DialogueScene`** (`ol_rpg::scene`). Node groups (`when:`),
 > line groups (`=>`) and jumps to a group become **rules** in the existing `RuleDb`: no second selection mechanism.
 > A **`SceneCursor`** in `DialogueSession` steps a node: lines, options (the existing `Choosing`), `<<set>>` writes
 > to `memory.*`, host commands. Saved state = the cursor (scene, node, statement path) plus `DialogueMemory`; no VM.
@@ -27,12 +27,12 @@ decisions 8-10. Research: `superfargoth/docs/research/dialogue-authoring-2026-11
 
 ## Today (verified 2026-11-26)
 
-- `sf_rpg/src/dialogue.rs`: `DialogueSession` `:182`, `SessionState` `:145` (`Talking`, `Choosing(Vec<Choice>)`,
+- `ol_rpg/src/dialogue.rs`: `DialogueSession` `:182`, `SessionState` `:145` (`Talking`, `Choosing(Vec<Choice>)`,
   `Goodbye`, `Ended`), `DialogueOutput` `:127` (`Line { topic, response, text }`, `Learned`, `RunResult`,
   `NoResponse`), `Choice { label, value: i32 }` `:139`. No scene, no line ID, no `rules.rs` (DQ-23a/b unbuilt).
-- Journal: `JournalEntry`/`EntryDraft { source: Option<RecordId>, text }` (`sf_rpg/src/quest.rs:109-125`), `HeardLine`
-  `:169`; `JournalLabels::entry_text` defaults to the snapshot (`sf_rpg_ui/src/labels.rs:18`, journal-ui.md:47-49).
-- UI strings: Fluent, `l10n/<locale>/<mod id>.ftl` with a locale chain (`sf_ui/src/l10n.rs:7`). No dialogue tables.
+- Journal: `JournalEntry`/`EntryDraft { source: Option<RecordId>, text }` (`ol_rpg/src/quest.rs:109-125`), `HeardLine`
+  `:169`; `JournalLabels::entry_text` defaults to the snapshot (`ol_rpg_ui/src/labels.rs:18`, journal-ui.md:47-49).
+- UI strings: Fluent, `l10n/<locale>/<mod id>.ftl` with a locale chain (`ol_ui/src/l10n.rs:7`). No dialogue tables.
 - Rules: spec only (dialogue-rules.md:108-199). Presenter input (dialogue-presentation.md:82-118): speaker, text,
   `LineAudio` from the voice player, `Deadline` on `Choosing`.
 
@@ -44,7 +44,7 @@ decisions 8-10. Research: `superfargoth/docs/research/dialogue-authoring-2026-11
 - **(A) `yarnspinner` 0.10 as is.** Out: Yarn 2.5 only. The lexer's token file has no `WHEN`, `ONCE`, `DETOUR`,
   `RETURN`, `LINE_GROUP_ARROW` (`compiler/src/parser/generated/YarnSpinnerLexer.tokens`), so node groups fail the
   decision-8 check; the runtime has no save API and OS-random functions (`core/src/library.rs:84-98`).
-- **(B) vendored fork in `superfargoth/vendor/yarnspinner`.** Add: regenerate the 3.x grammar (`YarnSpinnerLexer.g4`
+- **(B) vendored fork in `openlands/vendor/yarnspinner`.** Add: regenerate the 3.x grammar (`YarnSpinnerLexer.g4`
   399 lines, 13 modes with semantic predicates, e.g. `{IsInWhenClause()}?` `:233-235`; parser 206 lines) with the
   custom 2020 `antlr4-4.8-2-Rust0.3.0-beta` jar plus six hand patches (`generated/readme.md`): ~385 KB of generated
   Rust again (today 9 566 lines); port `NodeGroupCompiler.cs` (380 lines), the code generator delta (C# 1 404 lines vs
@@ -62,7 +62,7 @@ decisions 8-10. Research: `superfargoth/docs/research/dialogue-authoring-2026-11
   the patches, but its saliency would be a second selection mechanism beside `RuleDb`, its variables a map shim.
 - **(C) own parser for a Yarn 3 subset.** Hand mode lexer + recursive descent, lowered to `DialogueScene`: ~2 500
   lines (lexer with indentation ~700, parser ~800, expressions ~300, lowering + tagger ~500, diagnostics ~200), deps
-  `thiserror` + `serde`, Bevy-free, no generated code. The runner (~600 lines, `sf_rpg`) is needed under any option
+  `thiserror` + `serde`, Bevy-free, no generated code. The runner (~600 lines, `ol_rpg`) is needed under any option
   (decision 8: our model, rules select). Risk: lexer fidelity; upstream fixtures gate it from the first slice.
 
 **Pick: (C).** Deciding numbers: generated code 385 KB vs 0; maintained lines ~15 000 vs ~2 500; pinned
@@ -91,7 +91,7 @@ Yarn tools and spreadsheets read), runtime machine translation.
 
 ## Design
 
-### Model (`sf_rpg::scene`, Bevy-free, serde; DQ-35a)
+### Model (`ol_rpg::scene`, Bevy-free, serde; DQ-35a)
 
 ```rust
 pub struct LineId(Sym);                         // text form "line:<tag>", globally unique across loaded mods
@@ -139,7 +139,7 @@ impl DialogueScene { pub fn validate(&self, facts: &FactTable) -> Vec<SceneError
 - Yarn variables: `$name` binds to a fact key. Default `memory.world.<scene>.<name>` (read/write); a mod's
   `dialogue/bindings.ron` maps `$name` to any fact (`$gold` -> `player.gold`), read-only unless it is `memory.*`.
   `<<declare $x = 0>>` gives the type and the value read on `Missing`.
-- Records: `sf.dialogue.scene` (RON, `sf_records` / `sf_mods`, mod-patchable by id). Imports produce the same type.
+- Records: `sf.dialogue.scene` (RON, `ol_records` / `ol_mods`, mod-patchable by id). Imports produce the same type.
 
 ### Selection mapping (no second mechanism)
 
@@ -157,7 +157,7 @@ node }>`; a picked greeting or topic rule with `scene` starts the runner. `once`
 meaning), `#once:player` / `#once:speaker` tags override (owner 2026-11-26, answer 1). The rules' recency-demoted seeded
 tie-break is Yarn's "best least recently seen" with a seeded hash in place of file order.
 
-### Runner on the session (`sf_rpg::scene::runner`; DQ-35b)
+### Runner on the session (`ol_rpg::scene::runner`; DQ-35b)
 
 ```rust
 pub struct SceneCursor { pub scene: RecordId, pub hash: u64, pub frames: SmallVec<[Frame; 2]> } // detour stack
@@ -192,7 +192,7 @@ impl SceneCursor {
 - **Untagged:** implicit ID `line:` + 8 lowercase base32 chars of `hash64(scene id, node title, member id, ordinal in
   node)`, flagged `implicit`. Positional, so it is never shipped: tables export only tagged lines, and the load warns
   per untagged scene.
-- **Tagger** (`sf_dialogue_yarn::tag`, a tool/bake step, never in play): a text patch per file adding `#line:` to
+- **Tagger** (`ol_dialogue_yarn::tag`, a tool/bake step, never in play): a text patch per file adding `#line:` to
   untagged lines and `id:` to group members, by the implicit formula with a salt bumped on collision; deterministic
   (Yarn's uses the OS RNG, `untagged_line_listener.rs:42-50`). The author commits the patched files.
 - **Edits:** a moved line keeps its tag, so its translations and voice. Changed base text changes its `lock` (first
@@ -228,10 +228,10 @@ impl LineTable {
 ### Journal re-render (DQ-37b)
 
 Journal entries and `HeardLine`s written from a scene store `source` = the line ID and the expanded snapshot.
-`sf_rpg_ui` gains `table_entry_text(&LineTable, chain, entry)` for `JournalLabels::entry_text`: a known, slot-free
+`ol_rpg_ui` gains `table_entry_text(&LineTable, chain, entry)` for `JournalLabels::entry_text`: a known, slot-free
 line re-renders in the active locale, else the snapshot. Morrowind's adapter keeps its own `entry_text`.
 
-### Yarn import (`sf_dialogue_yarn`, Bevy-free; DQ-36a/b)
+### Yarn import (`ol_dialogue_yarn`, Bevy-free; DQ-36a/b)
 
 `pub fn import(files: &[YarnFile], bindings: &Bindings, facts: &FactTable) -> Import { scenes, rules, base_rows,
 diagnostics }`; `pub fn tag(files: &[YarnFile]) -> Vec<TextPatch>`. Diagnostics carry file, line, column.
@@ -248,7 +248,7 @@ diagnostics }`; `pub fn tag(files: &[YarnFile]) -> Vec<TextPatch>`. Diagnostics 
 
 Upstream fixtures (Tests below) gate every construct; the subset grows only by adding rows here.
 
-### `LineProvider` seam (`sf_rpg::scene::provider`; DQ-38)
+### `LineProvider` seam (`ol_rpg::scene::provider`; DQ-38)
 
 ```rust
 pub struct LineRequest<'a> { pub line: &'a LineId, pub resolved: &'a str, pub speaker: &'a SpeakerRef,
@@ -268,11 +268,11 @@ voice and journal `source` stay authored. Default none (setting `dialogue.line_p
 - Host only: rules, runner, random, writes; clients send `advance/choose/goodbye`, receive outputs (decision 9).
   Presentation never feeds facts. Saved: the cursor in the session (if the save gate allows a mid-conversation save)
   and `DialogueMemory` (`sf/dialogue` v1, unchanged); scenes and tables are mod data.
-- `superfargoth/` never names Morrowind; DIAL/INFO stays on its compiled-rule path; scenes serve new content and
+- `openlands/` never names Morrowind; DIAL/INFO stays on its compiled-rule path; scenes serve new content and
   other games and coexist with INFO topics in one session.
-- `sf_rpg` (Bevy-free) adds `scene`, `lines`; deps `sha2` 0.10 (in `Cargo.lock`), `csv` 1.x (or `csv-core` if `cargo
-  deny` objects). New Bevy-free `sf_dialogue_yarn` (deps `sf_rpg`, `thiserror`, `serde`) goes in
-  `final-excludes.workspace-members` of `.config/hakari.toml`. Loading `.yarn` from mods (`sf_vfs` scan -> `import`
+- `ol_rpg` (Bevy-free) adds `scene`, `lines`; deps `sha2` 0.10 (in `Cargo.lock`), `csv` 1.x (or `csv-core` if `cargo
+  deny` objects). New Bevy-free `ol_dialogue_yarn` (deps `ol_rpg`, `thiserror`, `serde`) goes in
+  `final-excludes.workspace-members` of `.config/hakari.toml`. Loading `.yarn` from mods (`ol_vfs` scan -> `import`
   -> `SceneDb`/`RuleDb`/`LineTable`) belongs to the game crate that builds `DialogueDb`, queued when a game ships one.
 
 ## Tunables
@@ -292,8 +292,8 @@ Settings, not tunables: `dialogue.line_provider` (off), locale chain (ui.md).
   jump to a group picks the most specific member and demotes the last fired, `once` line and block shown once per
   scope, detour/return, `stop` -> `Goodbye`, step limit ends a `<<jump>>` loop with an error, same tick same `random`;
   save mid-node and reload continues at the same statement; changed `hash` restarts the node.
-- **Goldens (DQ-36a/b):** upstream `Tests/TestCases/*.yarn` copied to `sf_dialogue_yarn/tests/upstream/` (MIT,
-  YarnSpinner `66f9f23`, `LICENSE.md` copied, `superfargoth/THIRD_PARTY_NOTICES.md` entry). Parse + lower and run
+- **Goldens (DQ-36a/b):** upstream `Tests/TestCases/*.yarn` copied to `ol_dialogue_yarn/tests/upstream/` (MIT,
+  YarnSpinner `66f9f23`, `LICENSE.md` copied, `openlands/THIRD_PARTY_NOTICES.md` entry). Parse + lower and run
   the `.testplan` (a test-only reader of `line:`/`option:`/`select:`/`command:`/`set:`/`stop`) for Lines,
   ShortcutOptions, IfStatements, Jumps, Detours, Detours-MayDetourToThemselves, Once, LineGroups, NodeGroups,
   NodeGroupVisitTracking, NodeGroupsWithImplicitDeclarations, VisitCount, Visited, VisitTracking, VisitedInWhenHeader,
@@ -311,15 +311,15 @@ Settings, not tunables: `dialogue.line_provider` (off), locale chain (ui.md).
 
 | ID | Deliverable + test | Crates | Depends | Verify |
 |---|---|---|---|---|
-| DQ-35a | `DialogueScene` model, `SceneDb`, `validate`, `Response.scene`. Round trip | `sf_rpg` | DQ-34, DQ-23a | `cargo test -p sf_rpg` |
-| DQ-35b | `SceneCursor` runner in `DialogueSession`, scene outputs, `SceneWrite`. Exact unit + save mid-node | `sf_rpg` | DQ-35a, DQ-23b, DQ-24b | `cargo test -p sf_rpg` |
-| DQ-36a | Own Yarn 3 subset lexer + parser to AST, upstream fixtures + notice. Parse goldens | new `sf_dialogue_yarn` | DQ-34 | `cargo test -p sf_dialogue_yarn` |
-| DQ-36b | Lowering to `DialogueScene` + rules, rejection list, deterministic tagger. Testplan goldens + ID stability | `sf_dialogue_yarn` | DQ-36a, DQ-35b | `cargo test -p sf_dialogue_yarn` |
-| DQ-37a | `LineTable`: CSV per locale per mod, fallback, override, lock/stale, voice key. Exact unit | `sf_rpg` | DQ-35a | `cargo test -p sf_rpg` |
-| DQ-37b | `SceneLine` in the dialogue view-model + journal re-render from `source`. Unit | `sf_rpg_ui` | DQ-37a, DQ-35b | `cargo test -p sf_rpg_ui` |
-| DQ-38 | `LineProvider` seam, off by default. Unit: no state writes | `sf_rpg` | DQ-35b | `cargo test -p sf_rpg` |
+| DQ-35a | `DialogueScene` model, `SceneDb`, `validate`, `Response.scene`. Round trip | `ol_rpg` | DQ-34, DQ-23a | `cargo test -p ol_rpg` |
+| DQ-35b | `SceneCursor` runner in `DialogueSession`, scene outputs, `SceneWrite`. Exact unit + save mid-node | `ol_rpg` | DQ-35a, DQ-23b, DQ-24b | `cargo test -p ol_rpg` |
+| DQ-36a | Own Yarn 3 subset lexer + parser to AST, upstream fixtures + notice. Parse goldens | new `ol_dialogue_yarn` | DQ-34 | `cargo test -p ol_dialogue_yarn` |
+| DQ-36b | Lowering to `DialogueScene` + rules, rejection list, deterministic tagger. Testplan goldens + ID stability | `ol_dialogue_yarn` | DQ-36a, DQ-35b | `cargo test -p ol_dialogue_yarn` |
+| DQ-37a | `LineTable`: CSV per locale per mod, fallback, override, lock/stale, voice key. Exact unit | `ol_rpg` | DQ-35a | `cargo test -p ol_rpg` |
+| DQ-37b | `SceneLine` in the dialogue view-model + journal re-render from `source`. Unit | `ol_rpg_ui` | DQ-37a, DQ-35b | `cargo test -p ol_rpg_ui` |
+| DQ-38 | `LineProvider` seam, off by default. Unit: no state writes | `ol_rpg` | DQ-35b | `cargo test -p ol_rpg` |
 
-DQ-36a can run in parallel with DQ-35 (no `sf_rpg` dependency until lowering).
+DQ-36a can run in parallel with DQ-35 (no `ol_rpg` dependency until lowering).
 
 ## Open questions (what the author or player can do)
 

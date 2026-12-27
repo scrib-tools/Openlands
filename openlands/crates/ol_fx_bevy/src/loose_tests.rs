@@ -2,7 +2,7 @@
 //! particles are, counted (llvmpipe will do).
 #![allow(clippy::cast_precision_loss)] // pixels
 
-use sf_fx::{Erode, Sway};
+use ol_fx::{Erode, Sway};
 
 use super::*;
 use crate::{FxSource, StandingFx};

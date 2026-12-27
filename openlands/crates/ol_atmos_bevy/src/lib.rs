@@ -1,5 +1,5 @@
 //! Volumetric clouds for Bevy (weather.md "Clouds"): the thin render plugin
-//! over [`sf_atmos`].
+//! over [`ol_atmos`].
 //!
 //! - [`CloudsPlugin`] generates the tiling noise (background thread), keeps
 //!   [`Clouds`] (the settings the weather drives) and the wind scroll, and
@@ -16,7 +16,7 @@
 //!   with [`CloudShadowLight`] as a tiled `DirectionalLightTexture` around
 //!   the camera (every PBR material receives it). Toroidal (texels fixed in
 //!   the world, the light anchored in 2 km steps) and time-sliced: one band
-//!   of rows per frame (`CloudQuality::shadow_slices`, `sf_atmos::shadow`).
+//!   of rows per frame (`CloudQuality::shadow_slices`, `ol_atmos::shadow`).
 //! - Fog ([`Fog`], weather.md "Fog", F2): the same node draws the height fog
 //!   and the ground-fog banks. The trace marches the banks' noise (16 steps,
 //!   quadratic, to `FogSettings::far`) and stores a modulation per traced
@@ -36,7 +36,7 @@
 //!   phase (tiles divide 16 384 m), so clouds never move on origin shifts.
 //!
 //! Provenance: the density/lighting math in `shaders/` and the noise
-//! generators in `sf_atmos` are ported from the owner's Megalophobia project
+//! generators in `ol_atmos` are ported from the owner's Megalophobia project
 //! (MIT OR Apache-2.0, ARCHITECTURE §10, 2026-10-12); the architecture
 //! (shell, reduced resolution, temporal, LUT lighting, shadow map) is new.
 
@@ -89,8 +89,8 @@ pub use noise2::{CloudNoise2, Noise2Images, Noise2State, NOISE_DETAIL_KIND, NOIS
 pub use sun_visibility::{aerial_hook, SunVisCamera, SunVisViewParams, SunVisibility, SUN_VIS, SUN_VIS_ADAPTIVE, SUN_VIS_ENABLED, SUN_VIS_HISTORY, SUN_VIS_MAX_DISTANCE, SUN_VIS_SAMPLES, SUN_VIS_SKY, SUN_VIS_SKY_DISTANCE};
 
 /// This crate's tunables (`sky.aerial.*`, `sky.far_shadow.*`, `sky.froxels.*`, `sky.shafts.*`, `sky.sun_vis.*`), for the game's
-/// catalogue (`bevyrrowind tunables --md`).
-pub const TUNABLES: &[&dyn sf_tunables::AnyDef] = &[
+/// catalogue (`scrib tunables --md`).
+pub const TUNABLES: &[&dyn ol_tunables::AnyDef] = &[
     &TRANSLUCENT_FOG_REACH,
     &TRANSLUCENT_FAR_MEDIA, &TRANSLUCENT_DEPTH_CUT, &FAR_WEATHER_VOLUME, &CLOUD_NEAR_EDGES, &VALLEY_FADE, &VALLEY_GROUND_RADIUS,
     &CLOUDS_ENV, &CLOUDS_ENV_SIZE, &CLOUDS_ENV_STEPS, &CLOUDS_ENV_FLAT_SHARE,
@@ -183,10 +183,10 @@ use bevy_shader::load_shader_library;
 use bevy_time::Time;
 use bevy_transform::components::GlobalTransform;
 use bevy_transform::TransformSystems;
-use sf_atmos::scroll::TileOffsets;
-use sf_atmos::{CloudScroll, CloudSettings, CloudTemporal, FogDrift, FogOffsets, FogSettings, FroxelSettings, NoiseVolumes, ShadowRows, ShadowSlicer, DETAIL_SIZE, SHAPE_SIZE, WEATHER_SIZE};
+use ol_atmos::scroll::TileOffsets;
+use ol_atmos::{CloudScroll, CloudSettings, CloudTemporal, FogDrift, FogOffsets, FogSettings, FroxelSettings, NoiseVolumes, ShadowRows, ShadowSlicer, DETAIL_SIZE, SHAPE_SIZE, WEATHER_SIZE};
 
-pub use sf_atmos;
+pub use ol_atmos;
 
 /// Half the side of the cloud shadow map's coverage, meters (16 km square).
 pub const SHADOW_HALF_EXTENT: f32 = 8_192.0;
@@ -245,7 +245,7 @@ pub struct Fog {
     /// fog); `None` is the Low preset (analytic layers only). High by default.
     pub froxels: Option<FroxelSettings>,
     /// How much of the camera's ambient light ([`view_ambient`]) the fog
-    /// in-scatters on top of the sky fill: [`sf_atmos::VIEW_AMBIENT_IN_FOG`]
+    /// in-scatters on top of the sky fill: [`ol_atmos::VIEW_AMBIENT_IN_FOG`]
     /// (1, the same light as the surfaces) by default, 0 the sky alone.
     pub view_ambient: f32,
 }
@@ -257,23 +257,23 @@ pub struct Fog {
 /// stand-in marked unwritten (transparent materials fall back to the analytic fog); the analytic
 /// height fog, the banks and Bevy's aerial perspective keep drawing. On, the volume comes back with
 /// its temporal history invalid for the first frame (no stale smear).
-pub const FROXELS_ENABLED: sf_tunables::Def<bool> = sf_tunables::def!(bool "sky.froxels.enabled" = true)
+pub const FROXELS_ENABLED: ol_tunables::Def<bool> = ol_tunables::def!(bool "sky.froxels.enabled" = true)
     .help("Volumetric fog near the camera (god rays, shadowed and lamp-lit fog); off keeps the analytic height fog and the sky's haze, and skips the froxel passes")
-    .source(sf_tunables::Source::Owner("2026-11-23"))
-    .group(sf_tunables::Group::Sky)
-    .scope(sf_tunables::Scope::Player)
-    .lifetime(sf_tunables::Lifetime::Live);
+    .source(ol_tunables::Source::Owner("2026-11-23"))
+    .group(ol_tunables::Group::Sky)
+    .scope(ol_tunables::Scope::Player)
+    .lifetime(ol_tunables::Lifetime::Live);
 
 /// `sky.froxels.local_light_scale`: multiplies the luminous intensity of the point lights lit into the
 /// froxels ([`CloudFrame::fog_lights`]), not the light they cast on surfaces: how strongly lamps and
 /// glowing things tint the fog around them.
-pub const FROXELS_LOCAL_LIGHT_SCALE: sf_tunables::Def<f32> = sf_tunables::def!(float "sky.froxels.local_light_scale" = 1.0)
+pub const FROXELS_LOCAL_LIGHT_SCALE: ol_tunables::Def<f32> = ol_tunables::def!(float "sky.froxels.local_light_scale" = 1.0)
     .range(0.0, 500.0)
-    .unit(sf_tunables::Unit::Ratio)
+    .unit(ol_tunables::Unit::Ratio)
     .help("How strongly lamps and glowing things light the volumetric fog around them (1 = physical; surfaces are not affected)")
-    .source(sf_tunables::Source::Guess)
-    .group(sf_tunables::Group::Sky)
-    .lifetime(sf_tunables::Lifetime::Live);
+    .source(ol_tunables::Source::Guess)
+    .group(ol_tunables::Group::Sky)
+    .lifetime(ol_tunables::Lifetime::Live);
 
 /// [`FROXELS_LOCAL_LIGHT_SCALE`]'s live value.
 #[derive(Resource, Clone, Copy, Debug, PartialEq)]
@@ -288,11 +288,11 @@ impl Default for FogLightScale {
 /// The feature switch on [`FROXELS_ENABLED`] (declared here; registered with it by
 /// `add_froxel_switch`, slice FS-2b). Its cost is the two compute passes' GPU spans. Fog itself has no tunable yet
 /// ([`Fog::enabled`] is the game's), so it requires nothing.
-pub const FROXELS: sf_tunables::FeatureSwitch = sf_tunables::FeatureSwitch::new(&FROXELS_ENABLED)
+pub const FROXELS: ol_tunables::FeatureSwitch = ol_tunables::FeatureSwitch::new(&FROXELS_ENABLED)
     .label("Volumetric fog (froxels)")
-    .category(sf_tunables::Category::Sky)
-    .effect(sf_tunables::Effect::Skips)
-    .cost(&[sf_tunables::Cost::Gpu("atmos_froxel_inject"), sf_tunables::Cost::Gpu("atmos_froxel_integrate")])
+    .category(ol_tunables::Category::Sky)
+    .effect(ol_tunables::Effect::Skips)
+    .cost(&[ol_tunables::Cost::Gpu("atmos_froxel_inject"), ol_tunables::Cost::Gpu("atmos_froxel_integrate")])
     .at(file!(), line!());
 
 /// [`FROXELS_ENABLED`]'s live value (on by default).
@@ -306,56 +306,56 @@ impl Default for FroxelsEnabled {
 }
 
 /// `sky.translucent_fog.reach_m`: how far the translucent media volume reaches ([`FroxelVolume`]: the
-/// froxels' slices continued at the same ratio per slice, `sf_atmos::translucent::TranslucentGrid`).
+/// froxels' slices continued at the same ratio per slice, `ol_atmos::translucent::TranslucentGrid`).
 /// A blended surface past it takes the last slice's medium.
-pub const TRANSLUCENT_FOG_REACH: sf_tunables::Def<f32> = sf_tunables::def!(float "sky.translucent_fog.reach_m" = 32_000.0)
+pub const TRANSLUCENT_FOG_REACH: ol_tunables::Def<f32> = ol_tunables::def!(float "sky.translucent_fog.reach_m" = 32_000.0)
     .range(1_000.0, 200_000.0)
-    .unit(sf_tunables::Unit::Meters)
+    .unit(ol_tunables::Unit::Meters)
     .help("How far the fog and haze volume that blended surfaces read reaches; past it they take its last slice")
-    .source(sf_tunables::Source::BevyDefault("bevy_pbr::AtmosphereSettings::aerial_view_lut_max_distance"))
-    .group(sf_tunables::Group::Sky)
-    .lifetime(sf_tunables::Lifetime::Live);
+    .source(ol_tunables::Source::BevyDefault("bevy_pbr::AtmosphereSettings::aerial_view_lut_max_distance"))
+    .group(ol_tunables::Group::Sky)
+    .lifetime(ol_tunables::Lifetime::Live);
 
 /// `sky.translucent_fog.far_media`: blended surfaces get the analytic fog layers past the froxels
 /// and the aerial perspective, as opaque pixels do from the composite and `render_sky` (BG-16;
 /// Hillaire 2020, EGSR, section 5.4). Off: the froxels' fog alone, held at their far end.
-pub const TRANSLUCENT_FAR_MEDIA: sf_tunables::Def<bool> = sf_tunables::def!(bool "sky.translucent_fog.far_media" = true)
+pub const TRANSLUCENT_FAR_MEDIA: ol_tunables::Def<bool> = ol_tunables::def!(bool "sky.translucent_fog.far_media" = true)
     .help("Blended surfaces (energy fields, glass, sails, smoke) take the far fog and the sky's haze like solid ones; off = only the near volumetric fog reaches them")
-    .source(sf_tunables::Source::Industry("Hillaire 2020 (EGSR) section 5.4; UE Sky Atmosphere aerial perspective volume on transparent meshes"))
-    .group(sf_tunables::Group::Sky)
-    .lifetime(sf_tunables::Lifetime::Live);
+    .source(ol_tunables::Source::Industry("Hillaire 2020 (EGSR) section 5.4; UE Sky Atmosphere aerial perspective volume on transparent meshes"))
+    .group(ol_tunables::Group::Sky)
+    .lifetime(ol_tunables::Lifetime::Live);
 
 /// `sky.translucent_fog.depth_cut` (BG-357): the media pass stops each tile's column behind the furthest solid
 /// pixel there: blended surfaces are depth tested, so nothing reads the texels past it. The same picture; off
 /// is the A/B arm. Off with MSAA (the pass reads a single-sample depth).
-pub const TRANSLUCENT_DEPTH_CUT: sf_tunables::Def<bool> = sf_tunables::def!(bool "sky.translucent_fog.depth_cut" = true)
+pub const TRANSLUCENT_DEPTH_CUT: ol_tunables::Def<bool> = ol_tunables::def!(bool "sky.translucent_fog.depth_cut" = true)
     .help("The fog volume for blended surfaces is only computed as far as the solid scene behind them, not through the ground and walls: same picture, less GPU time")
-    .source(sf_tunables::Source::Industry("UE5 volumetric fog, r.VolumetricFog.ConservativeDepth: froxels behind the scene depth are skipped"))
-    .group(sf_tunables::Group::Sky)
-    .lifetime(sf_tunables::Lifetime::Live);
+    .source(ol_tunables::Source::Industry("UE5 volumetric fog, r.VolumetricFog.ConservativeDepth: froxels behind the scene depth are skipped"))
+    .group(ol_tunables::Group::Sky)
+    .lifetime(ol_tunables::Lifetime::Live);
 
 /// `sky.far_weather.volume` (BG-291, BG-293): distant rain curtains and fog by location in their own volume,
 /// read at each pixel's own distance. Off: in the half-resolution cloud colour (the A/B arm: blocky ridges,
 /// all or none of a curtain on a blended surface inside it).
-pub const FAR_WEATHER_VOLUME: sf_tunables::Def<bool> = sf_tunables::def!(bool "sky.far_weather.volume" = true)
+pub const FAR_WEATHER_VOLUME: ol_tunables::Def<bool> = ol_tunables::def!(bool "sky.far_weather.volume" = true)
     .help("Distant rain and fog are read at each pixel's own distance; off = drawn with the clouds at half resolution (blocky along far ridges)")
-    .source(sf_tunables::Source::Industry("Wronski 2014 and Hillaire 2015 camera volumes of light and transmittance; Hillaire 2020 section 5.4"))
-    .group(sf_tunables::Group::Sky)
-    .lifetime(sf_tunables::Lifetime::Live);
+    .source(ol_tunables::Source::Industry("Wronski 2014 and Hillaire 2015 camera volumes of light and transmittance; Hillaire 2020 section 5.4"))
+    .group(ol_tunables::Group::Sky)
+    .lifetime(ol_tunables::Lifetime::Live);
 
 /// `sky.clouds.near_edges` (BG-291): [`CloudNearEdges`].
-pub const CLOUD_NEAR_EDGES: sf_tunables::Def<bool> = sf_tunables::def!(bool "sky.clouds.near_edges" = true)
+pub const CLOUD_NEAR_EDGES: ol_tunables::Def<bool> = ol_tunables::def!(bool "sky.clouds.near_edges" = true)
     .help("Clouds in front of a far ridge reach its outline; off = they stop short of it in blocks")
-    .source(sf_tunables::Source::Industry("UE5 volumetric clouds and Nubis: the min and max depth of each low-resolution texel, depth-aware upsample; Hillaire 2020"))
-    .group(sf_tunables::Group::Sky)
-    .lifetime(sf_tunables::Lifetime::Live);
+    .source(ol_tunables::Source::Industry("UE5 volumetric clouds and Nubis: the min and max depth of each low-resolution texel, depth-aware upsample; Hillaire 2020"))
+    .group(ol_tunables::Group::Sky)
+    .lifetime(ol_tunables::Lifetime::Live);
 
 /// The feature switch on [`TRANSLUCENT_FAR_MEDIA`]; its cost is the media pass's GPU span.
-pub const TRANSLUCENT_MEDIA: sf_tunables::FeatureSwitch = sf_tunables::FeatureSwitch::new(&TRANSLUCENT_FAR_MEDIA)
+pub const TRANSLUCENT_MEDIA: ol_tunables::FeatureSwitch = ol_tunables::FeatureSwitch::new(&TRANSLUCENT_FAR_MEDIA)
     .label("Far fog and haze on blended surfaces")
-    .category(sf_tunables::Category::Sky)
-    .effect(sf_tunables::Effect::Hides)
-    .cost(&[sf_tunables::Cost::Gpu("atmos_translucent_media")])
+    .category(ol_tunables::Category::Sky)
+    .effect(ol_tunables::Effect::Hides)
+    .cost(&[ol_tunables::Cost::Gpu("atmos_translucent_media")])
     .at(file!(), line!());
 
 /// The translucent media volume's settings (bound from the `sky.translucent_fog.*` tunables).
@@ -394,7 +394,7 @@ impl Fog {
 
 /// The fog bank modulation is depth-aware at depth edges (FOG-BANK, FG-7; on by default): the
 /// trace records it at the nearest and furthest depth of its window and the composite
-/// interpolates by each pixel's depth ([`sf_atmos::bank_edges`]). `false`: the furthest-depth
+/// interpolates by each pixel's depth ([`ol_atmos::bank_edges`]). `false`: the furthest-depth
 /// value alone, picked by population (the old path, an A/B).
 #[derive(Resource, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FogBankEdges(pub bool);
@@ -407,7 +407,7 @@ impl Default for FogBankEdges {
 
 /// The clouds sit inside the fog column (WE12-FIX, WE-12; on by default): the composite
 /// evaluates the fog to the cloud's depth too and puts only that part in front of the clouds
-/// ([`sf_atmos::compose_fog_split`]), and the trace composes the far weather in front of the
+/// ([`ol_atmos::compose_fog_split`]), and the trace composes the far weather in front of the
 /// deck or behind it by distance. `false`: the old order, the whole column and the far weather
 /// in front of the clouds (wrong from above or inside the deck; the A/B).
 #[derive(Resource, Clone, Copy, Debug, PartialEq, Eq)]
@@ -420,10 +420,10 @@ impl Default for FogCloudSplit {
 }
 
 /// Stable cloud silhouettes (S1, WE-14; on by default): under the checkerboard the trace takes
-/// its depth window over the whole block ([`sf_atmos::temporal::depth_window`]) and classes the
+/// its depth window over the whole block ([`ol_atmos::temporal::depth_window`]) and classes the
 /// block along its centre ray, so a block's open/cut class doesn't flip with the checkerboard
 /// phase; a texel whose history was rejected shows the mean of its same-population neighbours
-/// ([`sf_atmos::temporal::mismatch_fallback`]) and the stored cloud distance is accumulated like
+/// ([`ol_atmos::temporal::mismatch_fallback`]) and the stored cloud distance is accumulated like
 /// the colour (the composite's occlusion test reads it). `false` (`--off cloudedge`): the old
 /// window centred on the traced pixel, the raw sample and the last sample's distance (the A/B).
 #[derive(Resource, Clone, Copy, Debug, PartialEq, Eq)]
@@ -437,7 +437,7 @@ impl Default for CloudEdgeStable {
 
 /// Low clouds in front of far terrain follow its outline (BG-291; [`CLOUD_NEAR_EDGES`]): a trace texel that sees a ridge and
 /// the sky behind it keeps its clouds up to the sky AND up to the ridge, and the ridge's pixels take the second
-/// ([`sf_atmos::cloud_edges`]). `false`: the sky's alone, which the ridge's pixels drop as lying behind them (the A/B).
+/// ([`ol_atmos::cloud_edges`]). `false`: the sky's alone, which the ridge's pixels drop as lying behind them (the A/B).
 #[derive(Resource, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CloudNearEdges(pub bool);
 
@@ -449,7 +449,7 @@ impl Default for CloudNearEdges {
 
 /// The storm cloud shape (S3, WE-15; on by default): in a storm the shape noise runs in world
 /// altitude, the top follows coverage (domed cells), an anvil spreads near the top, the base is
-/// ragged and cells shrink by threshold toward the region edge (`sf_atmos::combine_density_shaped`).
+/// ragged and cells shrink by threshold toward the region edge (`ol_atmos::combine_density_shaped`).
 /// Calm decks never change. `false` (`--off cbshape`): the old storm profile (the A/B).
 #[derive(Resource, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CumulonimbusShape(pub bool);
@@ -460,12 +460,12 @@ impl Default for CumulonimbusShape {
     }
 }
 
-/// The far storm's shape (CW-1, [`sf_atmos::StormShape`]; on by default): distant rain hangs
+/// The far storm's shape (CW-1, [`ol_atmos::StormShape`]; on by default): distant rain hangs
 /// under the clouds' thick cores, its region edge is re-blended over `edge_m` with noise, and
 /// the far medium is integrated analytically. `enabled: false` (`--off stormshape`): the `WE4d`
 /// far weather (the region column, the A/B). A game sets the edge in metres through its adapter.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
-pub struct FarStormShape(pub sf_atmos::StormShape);
+pub struct FarStormShape(pub ol_atmos::StormShape);
 
 /// A height-field shadow for the froxels' sun light past the cascades (the
 /// terrain's shadow-height map, handed over by the app): `Rg16Float` texels of
@@ -560,16 +560,16 @@ pub(crate) struct CloudFrame {
     /// The cloudscape density runs ([`shape2::v2_bound`]); its knobs (tiles snapped), offsets and
     /// curl image (CL-2).
     pub noise_v2: bool,
-    pub shape2: Option<sf_atmos::Shape2>,
-    pub light2: Option<sf_atmos::Light2>,
-    pub offsets2: sf_atmos::TileOffsets2,
+    pub shape2: Option<ol_atmos::Shape2>,
+    pub light2: Option<ol_atmos::Light2>,
+    pub offsets2: ol_atmos::TileOffsets2,
     pub curl: Option<Handle<Image>>,
     /// The v2 weather field (cloudscape `FS_WEATHER`) while v2 runs.
     pub field: Option<Handle<Image>>,
     /// The sculpted forms ([`forms`]) while they are on and baked, on the v2 density only.
     pub forms: Option<DrawnForms>,
     /// [`FarStormShape`].
-    pub storm_shape: sf_atmos::StormShape,
+    pub storm_shape: ol_atmos::StormShape,
     /// [`FarShadowShape`] (the froxels' far-shadow rule).
     pub far_shape: FarShadowShape,
     /// The camera's ambient radiance × [`Fog::view_ambient`] (linear RGB),
@@ -669,12 +669,12 @@ impl Plugin for CloudsPlugin {
             })
             .ok();
 
-        if !app.is_plugin_added::<sf_render_order_bevy::RenderOrderPlugin>() {
+        if !app.is_plugin_added::<ol_render_order_bevy::RenderOrderPlugin>() {
             // `TranslucentFog` and the `translucent_fog` shader module `transparent_fog.wesl` imports.
-            app.add_plugins(sf_render_order_bevy::RenderOrderPlugin);
+            app.add_plugins(ol_render_order_bevy::RenderOrderPlugin);
         }
         app.insert_resource(Clouds { settings: self.settings, enabled: true, shadows: true, glows: [Vec4::ZERO; GLOWS], temporal: CloudTemporal::default() })
-            .insert_resource(Fog { settings: self.fog, enabled: true, froxels: Some(FroxelSettings::high()), view_ambient: sf_atmos::VIEW_AMBIENT_IN_FOG })
+            .insert_resource(Fog { settings: self.fog, enabled: true, froxels: Some(FroxelSettings::high()), view_ambient: ol_atmos::VIEW_AMBIENT_IN_FOG })
             .init_resource::<GlowReach>()
             .init_resource::<FogBankEdges>()
             .init_resource::<FogCloudSplit>()
@@ -721,42 +721,42 @@ impl Plugin for CloudsPlugin {
 }
 
 /// `sky.clouds.checkerboard`: the cloud trace runs a quarter of the half-resolution pixels per frame
-/// ([`sf_atmos::CloudQuality::checkerboard`], on in every preset but `ULTRA`). Off traces every half-res
-/// pixel each frame: about 4x the trace pass, edges 2.68 -> 1.80 half-res texels wide (`sf_atmos`
+/// ([`ol_atmos::CloudQuality::checkerboard`], on in every preset but `ULTRA`). Off traces every half-res
+/// pixel each frame: about 4x the trace pass, edges 2.68 -> 1.80 half-res texels wide (`ol_atmos`
 /// `temporal_edge_tests`, 2026-12-14). Live: the trace target is sized per frame.
-pub const CLOUD_CHECKERBOARD: sf_tunables::Def<bool> = sf_tunables::def!(bool "sky.clouds.checkerboard" = true)
+pub const CLOUD_CHECKERBOARD: ol_tunables::Def<bool> = ol_tunables::def!(bool "sky.clouds.checkerboard" = true)
     .help("Clouds trace a quarter of their pixels per frame (cheap, softer edges); off traces them all every frame (sharper, about 4x the trace cost)")
-    .source(sf_tunables::Source::BevyDefault("sf_atmos::CloudQuality::HIGH.checkerboard"))
-    .group(sf_tunables::Group::Sky)
-    .lifetime(sf_tunables::Lifetime::Live);
+    .source(ol_tunables::Source::BevyDefault("ol_atmos::CloudQuality::HIGH.checkerboard"))
+    .group(ol_tunables::Group::Sky)
+    .lifetime(ol_tunables::Lifetime::Live);
 
 /// `sky.clouds.history.cubic` ([`CloudTemporal::cubic_history`], WE-23): the resolve fetches the colour
 /// history with a Catmull-Rom filter (4x4 taps) where they all hold the texel's population, bilinear
 /// elsewhere. Off: bilinear everywhere (the edge width 2.68 half-res texels instead of 2.11, the A/B).
-pub const CLOUD_HISTORY_CUBIC: sf_tunables::Def<bool> = sf_tunables::def!(bool "sky.clouds.history.cubic" = true)
+pub const CLOUD_HISTORY_CUBIC: ol_tunables::Def<bool> = ol_tunables::def!(bool "sky.clouds.history.cubic" = true)
     .help("Clouds keep sharper edges over time (a finer filter on last frame's clouds); off: the softer filter")
-    .source(sf_tunables::Source::Industry("TAA history resampled with Catmull-Rom (Jimenez 2016 Filmic SMAA); edge 2.68 -> 2.11 half-res texels, sf_atmos print_cloud_edge_width"))
-    .group(sf_tunables::Group::Sky)
-    .lifetime(sf_tunables::Lifetime::Live);
+    .source(ol_tunables::Source::Industry("TAA history resampled with Catmull-Rom (Jimenez 2016 Filmic SMAA); edge 2.68 -> 2.11 half-res texels, ol_atmos print_cloud_edge_width"))
+    .group(ol_tunables::Group::Sky)
+    .lifetime(ol_tunables::Lifetime::Live);
 
 /// FS-L2 (feature-switches.md "Live in Bevy"): [`FroxelsEnabled`] and its tunable [`FROXELS_ENABLED`].
 fn add_froxel_switch(app: &mut App) {
     app.init_resource::<FroxelsEnabled>();
-    let _bound = sf_tunables_bevy::TunablesAppExt::add_tunable(app, &FROXELS_ENABLED).bind_resource(|f: &mut FroxelsEnabled, on| f.0 = on);
-    sf_tunables_bevy::TunablesAppExt::add_feature_switch(app, &FROXELS);
+    let _bound = ol_tunables_bevy::TunablesAppExt::add_tunable(app, &FROXELS_ENABLED).bind_resource(|f: &mut FroxelsEnabled, on| f.0 = on);
+    ol_tunables_bevy::TunablesAppExt::add_feature_switch(app, &FROXELS);
     app.init_resource::<FogLightScale>();
-    let _bound = sf_tunables_bevy::TunablesAppExt::add_tunable(app, &FROXELS_LOCAL_LIGHT_SCALE).bind_resource(|s: &mut FogLightScale, v| s.0 = v);
+    let _bound = ol_tunables_bevy::TunablesAppExt::add_tunable(app, &FROXELS_LOCAL_LIGHT_SCALE).bind_resource(|s: &mut FogLightScale, v| s.0 = v);
     app.init_resource::<TranslucentMedia>();
-    let _bound = sf_tunables_bevy::TunablesAppExt::add_tunable(app, &TRANSLUCENT_FOG_REACH).bind_resource(|m: &mut TranslucentMedia, v| m.reach_m = v);
-    let _bound = sf_tunables_bevy::TunablesAppExt::add_tunable(app, &TRANSLUCENT_FAR_MEDIA).bind_resource(|m: &mut TranslucentMedia, on| m.far_media = on);
-    let _bound = sf_tunables_bevy::TunablesAppExt::add_tunable(app, &TRANSLUCENT_DEPTH_CUT).bind_resource(|m: &mut TranslucentMedia, on| m.depth_cut = on);
-    let _bound = sf_tunables_bevy::TunablesAppExt::add_tunable(app, &FAR_WEATHER_VOLUME).bind_resource(|m: &mut TranslucentMedia, on| m.far_volume = on);
+    let _bound = ol_tunables_bevy::TunablesAppExt::add_tunable(app, &TRANSLUCENT_FOG_REACH).bind_resource(|m: &mut TranslucentMedia, v| m.reach_m = v);
+    let _bound = ol_tunables_bevy::TunablesAppExt::add_tunable(app, &TRANSLUCENT_FAR_MEDIA).bind_resource(|m: &mut TranslucentMedia, on| m.far_media = on);
+    let _bound = ol_tunables_bevy::TunablesAppExt::add_tunable(app, &TRANSLUCENT_DEPTH_CUT).bind_resource(|m: &mut TranslucentMedia, on| m.depth_cut = on);
+    let _bound = ol_tunables_bevy::TunablesAppExt::add_tunable(app, &FAR_WEATHER_VOLUME).bind_resource(|m: &mut TranslucentMedia, on| m.far_volume = on);
     app.init_resource::<CloudNearEdges>();
-    let _bound = sf_tunables_bevy::TunablesAppExt::add_tunable(app, &CLOUD_NEAR_EDGES).bind_resource(|c: &mut CloudNearEdges, on| c.0 = on);
-    sf_tunables_bevy::TunablesAppExt::add_feature_switch(app, &TRANSLUCENT_MEDIA);
-    let _bound = sf_tunables_bevy::TunablesAppExt::add_tunable(app, &CLOUD_CHECKERBOARD)
+    let _bound = ol_tunables_bevy::TunablesAppExt::add_tunable(app, &CLOUD_NEAR_EDGES).bind_resource(|c: &mut CloudNearEdges, on| c.0 = on);
+    ol_tunables_bevy::TunablesAppExt::add_feature_switch(app, &TRANSLUCENT_MEDIA);
+    let _bound = ol_tunables_bevy::TunablesAppExt::add_tunable(app, &CLOUD_CHECKERBOARD)
         .bind_resource(|c: &mut Clouds, on| c.settings.quality.checkerboard = on);
-    let _bound = sf_tunables_bevy::TunablesAppExt::add_tunable(app, &CLOUD_HISTORY_CUBIC)
+    let _bound = ol_tunables_bevy::TunablesAppExt::add_tunable(app, &CLOUD_HISTORY_CUBIC)
         .bind_resource(|c: &mut Clouds, on| c.temporal.cubic_history = on);
 }
 
@@ -880,7 +880,7 @@ fn drive(
             slicer.0.invalidate();
             continue;
         };
-        // Toroidal map (`sf_atmos::shadow`): the light texture repeats and the
+        // Toroidal map (`ol_atmos::shadow`): the light texture repeats and the
         // light sits at a world anchor that moves in whole cells, so texels
         // stay fixed in the world (no swimming, across origin shifts too) and
         // can refresh a band of rows per frame.
@@ -932,7 +932,7 @@ fn drive(
         cb_shape: cb_shape.0,
         storm_shape: storm_shape.0,
         far_shape: *far_shape,
-        fog_ambient: sf_atmos::fog_fill(Vec3::ZERO, ambient, fog.view_ambient),
+        fog_ambient: ol_atmos::fog_fill(Vec3::ZERO, ambient, fog.view_ambient),
         fog_offsets: drift.0.offsets([origin.0.x, origin.0.z], &fog.settings.banks),
         glows: clouds.glows,
         glow_reach: Vec4::from_array(glow_reach.0),
@@ -998,6 +998,6 @@ fn fog_lights(camera: Vec3, froxels: &FroxelSettings, scale: f32, lights: &FogLi
         })
         .collect();
     found.sort_by(|a, b| a.0.total_cmp(&b.0));
-    found.truncate((froxels.max_lights as usize).min(sf_atmos::MAX_FOG_LIGHTS));
+    found.truncate((froxels.max_lights as usize).min(ol_atmos::MAX_FOG_LIGHTS));
     found.into_iter().map(|(_, l)| l).collect()
 }

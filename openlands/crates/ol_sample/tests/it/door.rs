@@ -1,7 +1,7 @@
 //! The door: it blocks, opens, lets the character through, closes and waits for whoever stands in the way.
 
-use sf_interaction_bevy::{Doors, InteractionSettings};
-use sf_ui_screens::HudView;
+use ol_interaction_bevy::{Doors, InteractionSettings};
+use ol_ui_screens::HudView;
 
 use super::*;
 

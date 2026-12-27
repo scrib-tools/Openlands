@@ -1,7 +1,7 @@
 //! The difficulty and assist settings (C28c, combat-difficulty.md "Settings (options screen)").
 //!
 //! Data only, no screen code: [`records`] are `ui.setting` records on the options screen's
-//! "gameplay" page (`sf_ui_screens::options` builds the rows): [`DIFFICULTY_KEY`] (a choice over
+//! "gameplay" page (`ol_ui_screens::options` builds the rows): [`DIFFICULTY_KEY`] (a choice over
 //! the [`CombatDifficulty`] table's ids, default the table's default) and the assist toggles
 //! ([`SLOW_WINDUPS_KEY`], [`WIDE_PARRY_KEY`], [`EARLY_BUFFER_KEY`]; off by default). The wide
 //! perfect-dodge toggle joins them when perfect dodge exists (C26). The enemy bar toggles
@@ -19,11 +19,11 @@ use std::fmt::Write as _;
 
 use bevy_app::{App, Plugin, PostUpdate};
 use bevy_ecs::prelude::*;
-use sf_action_bevy::{ActionCharacter, PlayerControls};
-use sf_combat::difficulty::{AssistTuning, Assists, DifficultyRow, DifficultyTable, buffer_early_ticks};
-use sf_records::{RecordDb, RecordFormat};
-use sf_ui::{SettingValue, SettingsStore, UiRegistry};
-use sf_ui_bevy::{UiRegistryRes, UiSettingsStore};
+use ol_action_bevy::{ActionCharacter, PlayerControls};
+use ol_combat::difficulty::{AssistTuning, Assists, DifficultyRow, DifficultyTable, buffer_early_ticks};
+use ol_records::{RecordDb, RecordFormat};
+use ol_ui::{SettingValue, SettingsStore, UiRegistry};
+use ol_ui_bevy::{UiRegistryRes, UiSettingsStore};
 
 use crate::CombatData;
 use crate::bars::CombatHudSettings;
@@ -101,11 +101,11 @@ pub fn records(table: &DifficultyTable) -> String {
 /// checked at load, so this is a bug.
 pub fn registry(table: &DifficultyTable) -> UiRegistry {
     let mut db = RecordDb::new();
-    sf_ui::register_kinds(&mut db).expect("UI record kinds register");
-    // The source names the owner: `sf` (sf_ui's framework owner) keeps the values in
+    ol_ui::register_kinds(&mut db).expect("UI record kinds register");
+    // The source names the owner: `sf` (ol_ui's framework owner) keeps the values in
     // `[settings.sf]` beside the framework's built-ins, as the `sf.` keys say.
     let base = db.add_source("sf", &[]);
-    let outcome = sf_records::apply_record_file(&mut db, base, &records(table), RecordFormat::Toml).expect("combat settings records");
+    let outcome = ol_records::apply_record_file(&mut db, base, &records(table), RecordFormat::Toml).expect("combat settings records");
     assert!(outcome.errors.is_empty(), "combat settings: {:?}", outcome.errors);
     let (registry, conflicts) = UiRegistry::build(&db);
     assert!(conflicts.is_empty(), "combat settings: {conflicts:?}");
@@ -124,7 +124,7 @@ pub fn from_store(store: &SettingsStore, table: &DifficultyTable) -> (Difficulty
     (table.row(id).clone(), assists)
 }
 
-/// Registers the rows and runs the bridge (add after `SfUiPlugin` and the combat plugin).
+/// Registers the rows and runs the bridge (add after `OlUiPlugin` and the combat plugin).
 pub struct CombatSettingsPlugin;
 
 impl Plugin for CombatSettingsPlugin {

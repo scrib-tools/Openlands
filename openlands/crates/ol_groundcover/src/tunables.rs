@@ -3,7 +3,7 @@
 //! scattered after it (`Lifetime::Respawn`). The renderer's distances (blade, near, mid, shadow ranges) are the
 //! renderer's tunables, not these.
 
-use sf_tunables::{AnyDef, Def, Lifetime, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Lifetime, Source, Unit, def};
 
 pub const TILE_SIZE: Def<f32> = def!(float "groundcover.tile_size_m" = 16.0)
     .range(4.0, 128.0)

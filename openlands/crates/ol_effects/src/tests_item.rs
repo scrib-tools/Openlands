@@ -1,7 +1,7 @@
 //! What made-up items do by themselves.
 
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_rpg::{Attrs, Loadout, StackId};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_rpg::{Attrs, Loadout, StackId};
 
 use crate::item::{ItemTables, register_kinds};
 use crate::{MagicIssue, When};

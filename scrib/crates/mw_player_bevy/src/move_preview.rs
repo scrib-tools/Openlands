@@ -6,9 +6,9 @@
 
 use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
-use sf_anim::RootMotionMode;
-use sf_anim_bevy::Animator;
-use sf_anim_graph::{MontageClip, SlotId, SlotRequest};
+use ol_anim::RootMotionMode;
+use ol_anim_bevy::Animator;
+use ol_anim_graph::{MontageClip, SlotId, SlotRequest};
 
 use crate::avatar::{PlayerFeed, TRAVERSAL_BLEND_IN, TRAVERSAL_BLEND_OUT};
 
@@ -76,11 +76,11 @@ fn play_requested(mut preview: ResMut<MovePreview>, bodies: Query<&PlayerFeed>, 
 mod tests {
     use std::sync::Arc;
 
-    use sf_anim::fixtures::biped;
-    use sf_anim::{Clip, ClipRules, CookSettings, Skeleton, cook_clip};
-    use sf_anim_bevy::{AnimAsset, AnimTier};
-    use sf_anim_graph::{CompileSource, compile_str};
-    use sf_bake::ProductKey;
+    use ol_anim::fixtures::biped;
+    use ol_anim::{Clip, ClipRules, CookSettings, Skeleton, cook_clip};
+    use ol_anim_bevy::{AnimAsset, AnimTier};
+    use ol_anim_graph::{CompileSource, compile_str};
+    use ol_bake::ProductKey;
 
     use super::*;
 
@@ -90,13 +90,13 @@ mod tests {
         fn clip(&mut self, reference: &str) -> Result<(ProductKey, Clip), String> {
             Ok((ProductKey::new("anim.cook", reference), self.0.clone()))
         }
-        fn subgraph(&mut self, _: &str) -> Result<sf_anim_graph::asset::GraphAsset, String> {
+        fn subgraph(&mut self, _: &str) -> Result<ol_anim_graph::asset::GraphAsset, String> {
             Err("none".into())
         }
     }
 
     fn clip(skeleton: &Skeleton) -> Clip {
-        let src = sf_anim::fixtures::gait(skeleton, "move", 1.0, 1.4, 0.5, 0.6, &[("thigh_l", "foot_l", 0.0), ("thigh_r", "foot_r", 0.5)]);
+        let src = ol_anim::fixtures::gait(skeleton, "move", 1.0, 1.4, 0.5, 0.6, &[("thigh_l", "foot_l", 0.0), ("thigh_r", "foot_r", 0.5)]);
         cook_clip(skeleton, &src, &ClipRules::default(), &CookSettings::default()).unwrap()
     }
 

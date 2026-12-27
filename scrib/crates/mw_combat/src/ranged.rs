@@ -1,4 +1,4 @@
-//! Bows, arrows and throwing weapons by Morrowind's records (superfargoth combat-delivery.md "Ranged sheet"): what a shot is worth and how
+//! Bows, arrows and throwing weapons by Morrowind's records (openlands combat-delivery.md "Ranged sheet"): what a shot is worth and how
 //! fast it leaves, from the launcher's and the ammunition's numbers. Bevy-free; the game launches with them.
 //!
 //! - **Damage** ([`power`]): the chop ranges of both, each `min + (max - min) x strength`, summed, then the launcher's
@@ -9,12 +9,12 @@
 //! - **Speed** ([`speed_units`]): `fProjectileMinSpeed` to `fProjectileMaxSpeed` by strength, as `OpenMW`
 //!   `apps/openmw/mwrender/weaponanimation.cpp` `releaseArrow`; what is thrown has a pair of its own there ([`speed_gmsts`]); a projectile record with a speed of its own goes first.
 
-use sf_combat::ShotPower;
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_combat::ShotPower;
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 use crate::modern::{AttackStats, ModernParams, SwingType, WeaponStats};
 
-/// `mw.combat.ranged.npc.enabled`: an NPC with a launcher and ammunition shoots; needs `sf_combat::ranged::ENABLED` too.
+/// `mw.combat.ranged.npc.enabled`: an NPC with a launcher and ammunition shoots; needs `ol_combat::ranged::ENABLED` too.
 pub const NPC_ENABLED: Def<bool> = def!(bool "mw.combat.ranged.npc.enabled" = false)
     .help("Enemies who hold a bow, crossbow or throwing weapon and something to shoot use it, and take up another weapon when they cannot (needs combat.ranged.enabled); off: they swing it like a sword")
     .source(Source::Guess)

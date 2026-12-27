@@ -1,6 +1,6 @@
 //! `AI10c3b2`: a body that crosses into another loaded cell becomes its, on a hand-built hierarchy
 //! (worldspace root -> two `StreamCell` cells -> near group -> batch -> body) with a stand-in for
-//! `Streaming::rehome` (`AI10c3b1` tests the real bookkeeping in `sf_world_bevy`).
+//! `Streaming::rehome` (`AI10c3b1` tests the real bookkeeping in `ol_world_bevy`).
 
 use std::sync::{Arc, PoisonError};
 
@@ -9,15 +9,15 @@ use bevy_ecs::prelude::*;
 use bevy_ecs::system::RunSystemOnce;
 use bevy_math::{DVec3, IVec3, Quat, Vec3};
 use bevy_transform::components::Transform;
-use sf_character::{CharacterState, OutfitKey};
-use sf_character_bevy::{Character, CharacterBody, CharacterPlacement, OutfitCacheKey, SmoothBodies};
-use sf_controller_bevy::{Held, Mover, MoverParams};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_records::{RecordDb, RecordId};
-use sf_world::{IndexedPlacement, Partition, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
-use sf_world_bevy::{ActivateCx, PlacementSpawner, Rehomed, SpawnCx, StreamCell, WorldOverlay, WorldPosOf, WorldspaceRoot};
+use ol_character::{CharacterState, OutfitKey};
+use ol_character_bevy::{Character, CharacterBody, CharacterPlacement, OutfitCacheKey, SmoothBodies};
+use ol_controller_bevy::{Held, Mover, MoverParams};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_records::{RecordDb, RecordId};
+use ol_world::{IndexedPlacement, Partition, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
+use ol_world_bevy::{ActivateCx, PlacementSpawner, Rehomed, SpawnCx, StreamCell, WorldOverlay, WorldPosOf, WorldspaceRoot};
 
-use sf_action_bevy::ActionBody;
+use ol_action_bevy::ActionBody;
 
 use super::{BodyCell, CrossingStats, Crossers, crossings, proof_line, rehome_found};
 use crate::physics::Dead;
@@ -83,7 +83,7 @@ fn rehome_with_host(mut cx: Crossers, mut host: ResMut<Host>) {
 
 /// A streaming cell entity under `root` and its near group.
 fn cell(world: &mut World, root: Entity, cell: IVec3) -> Entity {
-    let (coord, transform) = sf_world_bevy::to_grid(PARTITION.cell_origin(cell));
+    let (coord, transform) = ol_world_bevy::to_grid(PARTITION.cell_origin(cell));
     let c = world.spawn((StreamCell { worldspace: ws(), cell }, coord, transform, ChildOf(root))).id();
     world.spawn((Transform::IDENTITY, ChildOf(c))).id()
 }
@@ -262,7 +262,7 @@ fn an_overlay_placement_is_enough_and_a_near_only_cell_drops_the_resident_entry(
     let mut s = scene(false, true, false);
     {
         let overlay = s.app.world().resource::<WorldOverlay>();
-        overlay.0.write().unwrap_or_else(PoisonError::into_inner).move_to(&actor(home()).placement, &sf_world::Location::new(ws(), home()), Quat::IDENTITY);
+        overlay.0.write().unwrap_or_else(PoisonError::into_inner).move_to(&actor(home()).placement, &ol_world::Location::new(ws(), home()), Quat::IDENTITY);
     }
     walk_to(&mut s, over());
     s.app.update();

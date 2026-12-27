@@ -30,7 +30,7 @@ enum PendingCommandBuffer {
     Buffer(CommandBuffer),
     Encoder {
         encoder: CommandEncoder,
-        // superfargoth patch (own, M3 encode timers): the name is kept without `trace` too (encode_timing.rs)
+        // openlands patch (own, M3 encode timers): the name is kept without `trace` too (encode_timing.rs)
         name: Cow<'static, str>,
     },
 }
@@ -61,7 +61,7 @@ impl PendingCommandBuffers {
     }
 
     pub fn push_encoder(&mut self, encoder: CommandEncoder, name: impl Into<Cow<'static, str>>) {
-        // superfargoth patch (own, M3 encode timers): name kept without `trace`
+        // openlands patch (own, M3 encode timers): name kept without `trace`
         self.0.commands.push(PendingCommandBuffer::Encoder {
             encoder,
             name: name.into(),
@@ -115,7 +115,7 @@ fn finish_parallel(
     commands: impl Iterator<Item = PendingCommandBuffer>,
 ) -> impl Iterator<Item = CommandBuffer> {
     let mut command_buffers = Vec::with_capacity(commands.size_hint().0);
-    // superfargoth patch (own, M3 encode timers)
+    // openlands patch (own, M3 encode timers)
     let wall = super::encode_timing::start();
     let mut finished_encoders = ComputeTaskPool::get().scope(|scope| {
         for (index, command) in commands.into_iter().enumerate() {
@@ -128,7 +128,7 @@ fn finish_parallel(
                         #[cfg(feature = "trace")]
                         let _span =
                             info_span!("finish_command_buffer", system = name.as_ref()).entered();
-                        // superfargoth patch (own, M3 encode timers)
+                        // openlands patch (own, M3 encode timers)
                         let timer = super::encode_timing::start();
                         let buffer = encoder.finish();
                         if let Some((hook, start)) = timer {
@@ -143,7 +143,7 @@ fn finish_parallel(
             }
         }
     });
-    // superfargoth patch (own, M3 encode timers)
+    // openlands patch (own, M3 encode timers)
     if let Some((hook, start)) = wall {
         hook(super::encode_timing::EncodeEvent::FinishWall(start.elapsed()));
     }
@@ -160,7 +160,7 @@ struct RenderContextStateInner {
     command_encoder: Option<CommandEncoder>,
     commands: Vec<PendingCommandBuffer>,
     render_device: Option<RenderDevice>,
-    // superfargoth patch (own, M3 encode timers): the label of the first tracked render pass this system
+    // openlands patch (own, M3 encode timers): the label of the first tracked render pass this system
     // began, kept only while the encode-timing hook is installed; names the system's encoders when the
     // system name is empty (no `debug` feature).
     first_pass_label: Option<String>,
@@ -171,7 +171,7 @@ impl RenderContextStateInner {
         if let Some(encoder) = self.command_encoder.take() {
             self.commands.push(PendingCommandBuffer::Encoder {
                 encoder,
-                // superfargoth patch (own, M3 encode timers): name kept without `trace`
+                // openlands patch (own, M3 encode timers): name kept without `trace`
                 name: "RenderContextState::flush_encoder".into(),
             });
         }
@@ -223,7 +223,7 @@ impl SystemBuffer for RenderContextState {
 
         inner.flush_encoder();
 
-        // superfargoth patch (own, M3 encode timers): names also when the encode-timing hook is installed
+        // openlands patch (own, M3 encode timers): names also when the encode-timing hook is installed
         let first_pass_label = inner.first_pass_label.take();
         if cfg!(feature = "trace") || super::encode_timing::hook().is_some() {
             for command in &mut inner.commands {
@@ -291,7 +291,7 @@ impl<'w, 's> RenderContext<'w, 's> {
     ) -> TrackedRenderPass<'a> {
         self.ensure_device();
 
-        // superfargoth patch (own, M3 encode timers)
+        // openlands patch (own, M3 encode timers)
         if self.state.0.first_pass_label.is_none() && super::encode_timing::hook().is_some() {
             self.state.0.first_pass_label = descriptor.label.map(str::to_owned);
         }
@@ -331,7 +331,7 @@ impl<'w> FlushCommands<'w> {
     pub fn flush(&mut self) {
         let mut buffers = self.pending.finish().peekable();
         if buffers.peek().is_some() {
-            // superfargoth patch (own, M3 encode timers)
+            // openlands patch (own, M3 encode timers)
             let timer = super::encode_timing::start();
             self.queue.submit(buffers);
             if let Some((hook, start)) = timer {

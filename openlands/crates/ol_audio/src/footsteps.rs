@@ -7,7 +7,7 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordId};
+use ol_records::{RecordDb, RecordId};
 
 use crate::settings;
 
@@ -211,7 +211,7 @@ mod tests {
             define(kind: "sf.audio.step", id: "g", value: (events: ["tip"], from_mps: 3.0, sounds: ["pat_fast"])),
             define(kind: "sf.audio.step", id: "h", value: (events: ["tip"], wears: Some("clogs"), from_mps: 3.0, sounds: ["clop_fast"])),
         ]"#;
-        let done = sf_records::apply_record_file(&mut db, src, text, sf_records::RecordFormat::Ron).unwrap();
+        let done = ol_records::apply_record_file(&mut db, src, text, ol_records::RecordFormat::Ron).unwrap();
         assert!(done.errors.is_empty(), "{:?}", done.errors);
         let rows = StepRows::load(&db);
         let at = |event, ground, wears, mps| rows.cues(&Step { event, ground, wears, mps }).into_iter().map(RecordId::as_str).collect::<Vec<_>>().join("+");

@@ -1,5 +1,5 @@
 //! Rain rings on the water (water.md "Ripples plan", slice R1): the puddles' procedural raindrop
-//! rings (`sf_render_order_bevy::rain_rings`, CPU twin `sf_surface::layer::ripples`) tilt every
+//! rings (`ol_render_order_bevy::rain_rings`, CPU twin `ol_surface::layer::ripples`) tilt every
 //! water surface's normal while it rains, scaled by the host's [`WaterRain`] intensity and faded by
 //! the pixel footprint (no shimmer far off). The host feeds [`WaterRain`] (its weather's rain; 0
 //! where no sky rains on the water, e.g. interiors) and binds [`WaterRainSettings`] from
@@ -7,11 +7,11 @@
 
 use bevy_ecs::prelude::*;
 use bevy_math::Vec4;
-use sf_tunables::{def, Def, Group, Source, Unit};
+use ol_tunables::{def, Def, Group, Source, Unit};
 
 /// The ring clock's wrap (s): the rings' drop rate (`RIPPLE_RATE`, 1.2 a second) times it is a whole
 /// number of cycles, so the wrap never pops; the puddles' clock wraps the same
-/// (`sf_surface::layer::RIPPLE_TIME_WRAP_S`).
+/// (`ol_surface::layer::RIPPLE_TIME_WRAP_S`).
 pub const RAIN_CLOCK_WRAP_S: f64 = 1000.0; // tunables: const (maths: whole ring cycles per wrap)
 
 /// `water.rain_ripple.strength`: how far one unit of ring slope tilts the water's normal.
@@ -27,7 +27,7 @@ pub const WATER_RAIN_RIPPLE_FADE_NEAR_M: Def<f32> = def!(float "water.rain_rippl
     .range(0.0, 0.5)
     .unit(Unit::Meters)
     .help("Rain rings on the water start to fade once a pixel spans this much of the surface")
-    .source(Source::Reference("the puddles' rings, sf_surface::layer::RIPPLE_FADE_NEAR_M"))
+    .source(Source::Reference("the puddles' rings, ol_surface::layer::RIPPLE_FADE_NEAR_M"))
     .group(Group::Water);
 
 /// `water.rain_ripple.fade_far_m`: the pixel footprint where the rings are gone (far and grazing

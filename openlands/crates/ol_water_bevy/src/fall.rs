@@ -11,7 +11,7 @@ use bevy_asset::RenderAssetUsages;
 use bevy_ecs::prelude::*;
 use bevy_math::Vec4;
 use bevy_mesh::{Indices, Mesh, PrimitiveTopology};
-use sf_tunables::{Def, Group, Source, Unit, def};
+use ol_tunables::{Def, Group, Source, Unit, def};
 
 /// `water.falls`: falling water is drawn. The host hides its sheets by [`WaterFallSettings::shown`].
 pub const WATER_FALLS: Def<bool> = def!(bool "water.falls" = true)
@@ -110,7 +110,7 @@ pub(crate) fn slots(time: f64, s: &WaterFallSettings, tiles: f32) -> [Vec4; 2] {
 
 /// A sheet as [`crate::WaterMeshSurface::falling`] draws it.
 #[must_use]
-pub fn sheet_mesh(sheet: &sf_water::FallSheet) -> Mesh {
+pub fn sheet_mesh(sheet: &ol_water::FallSheet) -> Mesh {
     let mut mesh = Mesh::new(PrimitiveTopology::TriangleList, RenderAssetUsages::default());
     mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, sheet.positions.clone());
     mesh.insert_attribute(Mesh::ATTRIBUTE_NORMAL, sheet.normals.clone());

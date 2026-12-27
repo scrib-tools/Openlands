@@ -3,7 +3,7 @@
 
 #![allow(clippy::float_cmp)]
 
-use sf_effects::{Range, SourceClass};
+use ol_effects::{Range, SourceClass};
 use tes3::esp::{AttributeId, EffectId, EffectSchool, Ingredient, IngredientData, MagicEffect, MagicEffectData, MagicEffectFlags, SkillId};
 
 use crate::*;

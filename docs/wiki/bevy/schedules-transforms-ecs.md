@@ -1,6 +1,6 @@
 # Bevy 0.20: schedules, render sub-app, pipelining, transforms, big_space
 
-Facts only, from the stock 0.20.0 source (`~/.cargo/registry/src/*/<crate>-0.20.0/`) and `superfargoth/vendor/big_space`.
+Facts only, from the stock 0.20.0 source (`~/.cargo/registry/src/*/<crate>-0.20.0/`) and `openlands/vendor/big_space`.
 Paths are `<crate>/src/...:line`.
 
 ## 1. Main schedules
@@ -52,7 +52,7 @@ Paths are `<crate>/src/...:line`.
   [render-and-visibility.md](render-and-visibility.md) section 4).
 - `bypass_change_detection()` avoids marking; `set_if_neq` marks only on a different value.
 
-## 5. big_space (vendored `superfargoth/vendor/big_space`, 0.14.0-rc.0)
+## 5. big_space (vendored `openlands/vendor/big_space`, 0.14.0-rc.0)
 
 - Model: `BigSpace` root + nested `Grid { cell_edge_length (default 2000), maximum_distance_from_origin =
   edge/2 + switching_threshold }` (`grid/mod.rs:33-56`); entities carry `CellCoord {x,y,z}` + `Transform`

@@ -2,7 +2,7 @@
 //! retargeted onto `base_anim` through the bake, its root track printed per clip frame with the
 //! share of the whole travel reached, so the sheet's cancel points and `rate` are set from data.
 //! Measurement only (`-- --ignored --nocapture`); skips without a Morrowind install or the
-//! library file (`BEVYRROWIND_ANIM_SOURCES`, default `<repo>/animation packs`).
+//! library file (`SCRIB_ANIM_SOURCES`, default `<repo>/animation packs`).
 
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -12,10 +12,10 @@ use mw_bake::anim::{self, ActorAnimSet, ActorSets};
 use mw_bake::sources::AnimSources;
 use mw_graphs::{HUMANOID_SETS, Template};
 use mw_install::MorrowindInstall;
-use sf_anim::Clip;
-use sf_anim::steps::{ANIM_RETARGET, anim_subject, retarget_subject};
-use sf_bake::{Baker, ProductKey, Store};
-use sf_vfs::Vfs;
+use ol_anim::Clip;
+use ol_anim::steps::{ANIM_RETARGET, anim_subject, retarget_subject};
+use ol_bake::{Baker, ProductKey, Store};
+use ol_vfs::Vfs;
 
 const ROLL: &str = "quaternius_ual1:Roll";
 

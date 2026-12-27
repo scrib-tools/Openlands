@@ -230,7 +230,7 @@ optional = true
 
 [lints.rust]
 missing_debug_implementations = "warn"
-# superfargoth patch (own: bind group walk once): a path crate is not lint-capped like a registry one, and
+# openlands patch (own: bind group walk once): a path crate is not lint-capped like a registry one, and
 # upstream's `expect(unused)` in `lock/ranked.rs` is unfulfilled on this toolchain; keep our builds quiet.
 unfulfilled_lint_expectations = "allow"
 

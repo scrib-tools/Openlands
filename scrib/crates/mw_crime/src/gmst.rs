@@ -3,7 +3,7 @@
 //! read from the records; a missing one falls back to its Morrowind.esm value (checked against the
 //! install by the `needs Morrowind.esm` test). Offence disposition and fight rows come with `A2`.
 
-use sf_records::{RecordDb, RecordId};
+use ol_records::{RecordDb, RecordId};
 use tes3::esp::{GameSetting, GameSettingValue};
 
 /// A float game setting, or `fallback` when missing or not a number.

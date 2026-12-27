@@ -5,17 +5,17 @@ use bevy::ecs::system::RunSystemOnce;
 use bevy::math::{DVec2, UVec2};
 use bevy::mesh::VertexAttributeValues;
 use bevy::pbr::SurfaceGrowthReceiver;
-use sf_level::Level;
-use sf_scenekit_bevy::{ActiveKit, KitActions, KitToast, press};
-use sf_scenekit_bevy::sf_scenekit::{Kit, KitValue};
-use sf_surface_bevy::sf_surface::moss::{MossPoint, amount};
-use sf_surface_bevy::sf_surface::view::{CellSites, TexelRect, fill_moss};
-use sf_surface_bevy::sf_surface::{CELL_M, cell_of};
-use sf_surface_bevy::{CoverLayers, MossSettings, SurfaceUniform, SurfaceWeatherCamera, SurfaceWeatherPlugin};
-use sf_tunables_bevy::{SetBy, SetTunable, Tunables};
-use sf_weather_bevy::{WeatherRecords, WorldSurface};
-use sf_wind_bevy::WindField;
-use sf_world_bevy::big_space::prelude::CellCoord;
+use ol_level::Level;
+use ol_scenekit_bevy::{ActiveKit, KitActions, KitToast, press};
+use ol_scenekit_bevy::ol_scenekit::{Kit, KitValue};
+use ol_surface_bevy::ol_surface::moss::{MossPoint, amount};
+use ol_surface_bevy::ol_surface::view::{CellSites, TexelRect, fill_moss};
+use ol_surface_bevy::ol_surface::{CELL_M, cell_of};
+use ol_surface_bevy::{CoverLayers, MossSettings, SurfaceUniform, SurfaceWeatherCamera, SurfaceWeatherPlugin};
+use ol_tunables_bevy::{SetBy, SetTunable, Tunables};
+use ol_weather_bevy::{WeatherRecords, WorldSurface};
+use ol_wind_bevy::WindField;
+use ol_world_bevy::big_space::prelude::CellCoord;
 
 use super::*;
 use crate::level::cover::tests::weather_of;
@@ -28,8 +28,8 @@ fn scene() -> (Arc<Level>, App) {
         .insert_resource(Assets::<Mesh>::default())
         .insert_resource(Assets::<StandardMaterial>::default())
         .insert_resource(Physics::default())
-        .insert_resource(WindField::new(sf_wind_bevy::sf_wind::Wind::default(), sf_wind_bevy::sf_wind::WindSettings::default()))
-        .init_resource::<sf_sky_bevy::WeatherState>()
+        .insert_resource(WindField::new(ol_wind_bevy::ol_wind::Wind::default(), ol_wind_bevy::ol_wind::WindSettings::default()))
+        .init_resource::<ol_sky_bevy::WeatherState>()
         .add_plugins(SurfaceWeatherPlugin);
     place::add(&mut app);
     movers::add(&mut app, &level, &ws);

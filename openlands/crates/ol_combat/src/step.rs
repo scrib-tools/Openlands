@@ -1,4 +1,4 @@
-//! The combat step (combat.md "The per-tick pipeline", items 4-8): after `sf_action::step` and the
+//! The combat step (combat.md "The per-tick pipeline", items 4-8): after `ol_action::step` and the
 //! mover, per fixed tick: vitals (start and hit-window costs, regen), weapon sweeps, contact
 //! order, outcomes, reactions and hit-stop. The gate (item 1) is [`gate`], read into
 //! `Sense::refused` before the action step.
@@ -7,8 +7,8 @@ use std::collections::HashMap;
 
 use glam::{Quat, Vec2, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_action::{ActionOutput, ActionState, CharacterId, ClassSet, ClockTime, Forced, Mode, MovesetKey, Push, RATE_ONE, RuleKey, SlotKey, TICK_HZ, TagId, Tick};
-use sf_anim::{JointTracks, SocketTrack};
+use ol_action::{ActionOutput, ActionState, CharacterId, ClassSet, ClockTime, Forced, Mode, MovesetKey, Push, RATE_ONE, RuleKey, SlotKey, TICK_HZ, TagId, Tick};
+use ol_anim::{JointTracks, SocketTrack};
 use smallvec::SmallVec;
 
 use crate::down::Defence;
@@ -23,7 +23,7 @@ use crate::shot::{ShotContact, planar};
 use crate::shape::{HurtPose, HurtSet, HurtShape, PosedLimbs, SWEEP_STEPS, WeaponShape, closest_points, refine_min, sweep_steps};
 use crate::sheet::{HitRow, HitSource, MoveSpec, Movesets};
 
-/// Baked socket tracks by slot (`sf_anim::sample_socket_track` at load).
+/// Baked socket tracks by slot (`ol_anim::sample_socket_track` at load).
 pub trait SocketSource {
     fn socket(&self, slot: SlotKey) -> Option<&SocketTrack>;
 
@@ -351,13 +351,13 @@ pub struct Unit<'a> {
     pub fighter: &'a mut Fighter,
     pub fight: &'a mut FightState,
     pub action: &'a mut ActionState,
-    /// This tick's `sf_action::step` output.
+    /// This tick's `ol_action::step` output.
     pub output: &'a ActionOutput,
     /// Where it is; one that [`Self::lying`] places: where it lies.
     pub body: Body,
     /// Its limbs around `body` while physics holds it ([`crate::Lying::limbs`]); `None`: its clip poses it.
     pub lying: Option<&'a [(Vec3, Vec3, f32)]>,
-    /// This tick's [`sf_action::Command::swing_pitch`].
+    /// This tick's [`ol_action::Command::swing_pitch`].
     pub swing_pitch: Option<f32>,
     /// A player character (the difficulty's damage scales, C28).
     pub player: bool,
@@ -486,7 +486,7 @@ pub fn gate<R: CombatRules + ?Sized>(rules: &R, who: &Fighter, fight: &FightStat
         s.insert(c);
     }
     if fight.winded {
-        s.insert(sf_action::ActionClass::Sprint);
+        s.insert(ol_action::ActionClass::Sprint);
     }
     // A launcher being loaded again: nothing of its draw's classes until it is done.
     fight.reloads.iter().filter(|r| r.moveset == who.moveset).fold(s, |s, r| s.union(r.classes))
@@ -1154,7 +1154,7 @@ fn land<R: CombatRules + ?Sized>(
     let lying = ctx.movesets.defence(d.fighter.moveset, d.action.mov, d.output.clock.1, p.row.flags, d.player) == Defence::Lying;
     let toward = p.direction;
     let side = Side::of(d.body.yaw, -toward);
-    let in_reaction = dspec.is_some_and(|s| s.category == sf_action::Category::Forced);
+    let in_reaction = dspec.is_some_and(|s| s.category == ol_action::Category::Forced);
     let facing = Vec3::new(d.body.yaw.sin(), 0.0, d.body.yaw.cos());
     let guarded = dspec.and_then(|s| s.guard).is_some_and(|g| g.covers(d.output.clock.0, facing.dot(-toward)));
     let armor = dspec.map_or(1.0, |s| s.armor_at(d.output.clock.1));

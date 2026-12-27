@@ -3,9 +3,9 @@
 //! forbidden state and material gate, record order wins, the per-tick budget carries causes over oldest
 //! first, and every arrival order of a tick's causes gives the same events and states.
 
-use sf_ids::{ActorKey, PlayerKey};
-use sf_records::RecordId;
-use sf_world::PlacementId;
+use ol_ids::{ActorKey, PlayerKey};
+use ol_records::RecordId;
+use ol_world::PlacementId;
 use smallvec::{SmallVec, smallvec};
 
 use crate::*;

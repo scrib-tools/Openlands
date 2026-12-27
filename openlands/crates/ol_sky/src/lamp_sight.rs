@@ -1,6 +1,6 @@
 //! What an eye sees of a lamp's shadow beside the sun and the sky (spec `docs/specs/local-shadows.md` 3.8): the shadow
 //! takes away the lamp's own light and nothing else, so it shows by the lamp's share of all the light at the place it
-//! falls. Bevy-free; `sf_sky_bevy`'s shadow budget asks it which lamps are worth a shadow map outdoors.
+//! falls. Bevy-free; `ol_sky_bevy`'s shadow budget asks it which lamps are worth a shadow map outdoors.
 
 use crate::SkyState;
 use crate::sun_gate::level_direct;

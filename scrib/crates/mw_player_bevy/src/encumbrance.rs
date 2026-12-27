@@ -8,9 +8,9 @@
 use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use mw_game_core::player::{HOST_KEY, PlayerBody, PlayerCharacter};
-use sf_action_bevy::{ActionMoveLimit, ActionSystems};
-use sf_stats_bevy::sf_stats::Role;
-use sf_stats_bevy::{StatTableRes, Stats};
+use ol_action_bevy::{ActionMoveLimit, ActionSystems};
+use ol_stats_bevy::ol_stats::Role;
+use ol_stats_bevy::{StatTableRes, Stats};
 
 use crate::combat::CombatTuning;
 
@@ -35,7 +35,7 @@ pub(crate) fn limit_player_move(
     // A table without the roles has no load rule: no limit.
     let limit = match (role(Role::Encumbrance), role(Role::CarryCapacity)) {
         (Some(carried), Some(capacity)) => params.move_limit(carried, capacity),
-        _ => sf_action::MoveLimit::default(),
+        _ => ol_action::MoveLimit::default(),
     };
     for (body, current) in &mut bodies {
         match current {
@@ -53,9 +53,9 @@ pub(crate) fn limit_player_move(
 mod tests {
     use std::sync::Arc;
 
-    use sf_console_bevy::sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-    use sf_stats_bevy::sf_stats::{ApplyCtx, Cause, CauseKind, Inputs, Settle, Sheet, StatDef, StatIdx, StatKind, StatOp, StatOwner, StatTable, TestModel};
-    use sf_stats_bevy::StatRules;
+    use ol_console_bevy::ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+    use ol_stats_bevy::ol_stats::{ApplyCtx, Cause, CauseKind, Inputs, Settle, Sheet, StatDef, StatIdx, StatKind, StatOp, StatOwner, StatTable, TestModel};
+    use ol_stats_bevy::StatRules;
 
     use super::*;
 
@@ -72,7 +72,7 @@ mod tests {
         let mut sheet = Sheet::new(&table);
         let ops = [StatOp::SetBase { stat: StatIdx(0), value: capacity }, StatOp::SetBase { stat: StatIdx(1), value: carried }];
         let ctx = ApplyCtx { owner: StatOwner::Player(HOST_KEY), cause: Cause { kind: CauseKind::Rules, source: None, tick: 0 }, inputs: &inputs };
-        assert_eq!(sf_stats_bevy::sf_stats::apply(&table, &rules, &mut sheet, &ops, &ctx, &mut Vec::new()), 0);
+        assert_eq!(ol_stats_bevy::ol_stats::apply(&table, &rules, &mut sheet, &ops, &ctx, &mut Vec::new()), 0);
         sheet.settle(&table, &rules, &inputs, Settle::NewCharacter);
         let mut app = App::new();
         app.add_plugins(TunablesPlugin)
@@ -87,7 +87,7 @@ mod tests {
         (app, body)
     }
 
-    fn limit(app: &App, body: Entity) -> sf_action::MoveLimit {
+    fn limit(app: &App, body: Entity) -> ol_action::MoveLimit {
         app.world().get::<ActionMoveLimit>(body).expect("the body got its limit").0
     }
 
@@ -102,7 +102,7 @@ mod tests {
         app.update();
         assert!((limit(&app, body).speed_scale - 0.9).abs() < 1e-6, "the floor holds it at 0.9: {:?}", limit(&app, body));
         let (app, body) = app_light();
-        assert_eq!(limit(&app, body), sf_action::MoveLimit::default(), "light: no limit");
+        assert_eq!(limit(&app, body), ol_action::MoveLimit::default(), "light: no limit");
     }
 
     fn app_light() -> (App, Entity) {

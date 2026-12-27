@@ -1,5 +1,5 @@
 // What a thing sounds like when it hits something: thrown, knocked over, dropped, walked into (`sf.audio.impact`,
-// superfargoth/docs/specs/audio.md "Impacts"). One record per surface, by its name; `default` speaks for everything without one. Heard
+// openlands/docs/specs/audio.md "Impacts"). One record per surface, by its name; `default` speaks for everything without one. Heard
 // while `audio.impact.enabled` is on; how hard a hit must be and how loud it is are the `audio.impact.*` tunables. A dev build takes a
 // saved file at once. Sounds under a name of ours (`sf.audio.cue`) are the owner's (25 December 2026); the rest is the game's own drop sound.
 //

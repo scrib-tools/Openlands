@@ -27,11 +27,11 @@
 //! the end of a storm pushes and ends exactly what stepping it does. Weather edges are host
 //! events, applied by the host at the end of a skip.
 
-use sf_calendar::CalendarView;
-use sf_ids::clock::MS_PER_MINUTE;
-use sf_ids::{ActorKey, GameInstant};
-use sf_rpg::GameTime;
-use sf_world::{Location, PlacementId};
+use ol_calendar::CalendarView;
+use ol_ids::clock::MS_PER_MINUTE;
+use ol_ids::{ActorKey, GameInstant};
+use ol_rpg::GameTime;
+use ol_world::{Location, PlacementId};
 
 use crate::ambient::{AmbientChange, AmbientKeys, AmbientRules};
 use crate::directive::{
@@ -53,9 +53,9 @@ pub struct FreeTimeConfig {
 impl Default for FreeTimeConfig {
     fn default() -> Self {
         Self {
-            // tunables: const (bound from ai.shelter.stay_radius_m in sf_ai_bevy, AI27c; Guess: a doorway's width)
+            // tunables: const (bound from ai.shelter.stay_radius_m in ol_ai_bevy, AI27c; Guess: a doorway's width)
             stay_radius_m: 1.5,
-            // tunables: const (bound from ai.shelter.leave_jitter_s in sf_ai_bevy, AI27c; Guess: 10 game min, 20 s at 30x)
+            // tunables: const (bound from ai.shelter.leave_jitter_s in ol_ai_bevy, AI27c; Guess: 10 game min, 20 s at 30x)
             leave_jitter_ms: 600_000,
         }
     }

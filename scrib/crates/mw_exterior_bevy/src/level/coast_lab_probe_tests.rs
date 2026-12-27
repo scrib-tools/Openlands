@@ -19,7 +19,7 @@ use bevy::render::pipelined_rendering::PipelinedRenderingPlugin;
 use bevy::render::render_resource::{TextureFormat, TextureUsages};
 use bevy::render::view::Msaa;
 use bevy::window::ExitCondition;
-use sf_terrain_bevy::{GroundWindow, GroundWindowFrame, LAYER_LEVELS, SandLook, TerrainCamera, TerrainDebug, TerrainLayerShading, TerrainPlugin, TerrainSettings, TerrainStats, TerrainWorld};
+use ol_terrain_bevy::{GroundWindow, GroundWindowFrame, LAYER_LEVELS, SandLook, TerrainCamera, TerrainDebug, TerrainLayerShading, TerrainPlugin, TerrainSettings, TerrainStats, TerrainWorld};
 
 const LEVEL: &str = "coast-lab";
 /// Pixels of a side of the probe picture (64 x 8 bytes: rows without padding).
@@ -148,7 +148,7 @@ fn the_coast_labs_ground_draws_its_layers_and_each_sand_look_arm_where_asked() {
         }
     }
 
-    // A window framed over the mouth (the shore's square, as `sf_shore_bevy` publishes it, here with the zero sand
+    // A window framed over the mouth (the shore's square, as `ol_shore_bevy` publishes it, here with the zero sand
     // state): `swash` keeps the same weight inside, 1 m either side of its inland rim (x 26) and 170 m off, so no
     // edge shows; `texture` draws inside only and fades to nothing at the rim.
     let shore = level.shore.expect("the shore window");

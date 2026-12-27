@@ -122,9 +122,9 @@ pub struct CoverMap {
 
 #[cfg(test)]
 mod tests {
-    use sf_coords::WorldPos;
-    use sf_records::RecordId;
-    use sf_world::WorldspaceId;
+    use ol_coords::WorldPos;
+    use ol_records::RecordId;
+    use ol_world::WorldspaceId;
 
     use super::*;
     use crate::{BedHeights, RiverPoint, WaterBody, WaterKind, WaterShape, WaveTerms};

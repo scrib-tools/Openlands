@@ -2,7 +2,7 @@
 // `arena`", visual check CB-1). Meters, y up, x east, z south; spawn yaw in degrees, 0 faces -z.
 // The player drops under the first camera (`behind`), 3 m in front of `dummy`; spawns named
 // `dummy*` are training dummies (scaffold `TrainingDummy`, mw_player_bevy `dummy.rs`).
-// Open with `bevyrrowind scene level-arena`.
+// Open with `scrib scene level-arena`.
 (
     name: "arena",
     description: "40 m floor; a training dummy 3 m ahead of the start, a second 10 m off, a 1 m ledge",

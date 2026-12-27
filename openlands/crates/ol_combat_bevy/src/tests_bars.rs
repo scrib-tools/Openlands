@@ -5,11 +5,11 @@
 use bevy_app::App;
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
-use sf_action::{ActionState, CharacterId, CharacterParams, MovesetKey, RuleKey, TagId, TargetId, Tick};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionTick, PlayerControls};
-use sf_combat::{Dealt, Defense, Fighter, GuardResult, HurtShape, Offense, PoiseSpec, Pool, Side, SwingPlan, SwingState, Tier, Vitals, WeaponShape};
-use sf_controller::{Locomotion, MoverParams};
-use sf_coords::WorldPos;
+use ol_action::{ActionState, CharacterId, CharacterParams, MovesetKey, RuleKey, TagId, TargetId, Tick};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionTick, PlayerControls};
+use ol_combat::{Dealt, Defense, Fighter, GuardResult, HurtShape, Offense, PoiseSpec, Pool, Side, SwingPlan, SwingState, Tier, Vitals, WeaponShape};
+use ol_controller::{Locomotion, MoverParams};
+use ol_coords::WorldPos;
 
 use crate::bars::{BossBar, CombatHudSettings, EnemyBars, EnemyBarsPlugin, EnemyBarsTuning, Taken, TargetBar};
 use crate::lock::LockOn;
@@ -75,7 +75,7 @@ pub(crate) fn blow(app: &mut App, attacker: Entity, defender: Entity, damage: f3
         guard,
         feel: TagId::of("medium"),
         credit: Some(attacker),
-        damage: Dealt::from_packet(&[(sf_combat::DamageType::default(), damage)]),
+        damage: Dealt::from_packet(&[(ol_combat::DamageType::default(), damage)]),
         buildup: Dealt::default(),
         push: 0.0,
         note: None,
@@ -268,7 +268,7 @@ fn enemy_bars_off_shows_nothing() {
 
 #[test]
 fn the_bars_never_feed_gameplay_a_duel_runs_the_same_with_and_without_them() {
-    type Trace = Vec<(Vec<sf_combat::CombatEvent>, Vitals, Vitals)>;
+    type Trace = Vec<(Vec<ol_combat::CombatEvent>, Vitals, Vitals)>;
     let run = |bars: bool| -> (Trace, usize) {
         let mut app = crate::tests::app();
         if bars {
@@ -310,7 +310,7 @@ fn near(got: Option<(f32, f32, f32)>, want: (f32, f32, f32)) -> bool {
 #[test]
 fn a_blow_lights_what_it_took_at_its_tick_and_the_trail_waits() {
     let mut app = app();
-    app.world_mut().resource_mut::<EnemyBarsTuning>().taken = sf_combat::hud::TakenTuning { enabled: true, hold_s: 0.5, fade_s: 0.5 };
+    app.world_mut().resource_mut::<EnemyBarsTuning>().taken = ol_combat::hud::TakenTuning { enabled: true, hold_s: 0.5, fade_s: 0.5 };
     let me = player(&mut app);
     let foe = spawn(&mut app, CharacterId(2), 2.0, 80.0);
     aim_at(&mut app, me, Some(2));

@@ -26,7 +26,7 @@ Code opened on 2026-12-25, at these commits. The talks on Batman: Arkham Origins
 
 ## Reuse check
 - Bevy 0.20 has decals, but a decal paints over a surface; it cannot cut the cover, which is what our prints do. No crate found that does it.
-- Ours: the trail ring (`sf_surface/src/trail.rs`, `sf_surface_bevy/src/trail.wgsl`) gives the torus addressing, the refill and the profile. They are used again, at a finer texel. Its texel (6.25 cm) cannot hold a toe (2 to 3 cm).
+- Ours: the trail ring (`ol_surface/src/trail.rs`, `ol_surface_bevy/src/trail.wgsl`) gives the torus addressing, the refill and the profile. They are used again, at a finer texel. Its texel (6.25 cm) cannot hold a toe (2 to 3 cm).
 
 ## Owner
 2026-12-25, on a list of ideas: "let's do 1-2-3 and moss on stones + archers and mages that take cover" (2 = footprints with the shape of paws, claws and boots).
@@ -36,7 +36,7 @@ How clear the prints are, and whether mud takes them: `docs/reviews/sheet-foot-s
 **The file.** Record `sf.surface.print`: `half_m` (half length, half width at body scale 1), `relief_m` (how much cover stays between the toes or treads) and `parts`, a list of ellipses, boxes and capsules in the
 right foot's own frame (along -1..1, across -1..1). At load the parts become a 64 x 64 picture of two channels: distance to the outline (parts melted together, a little wider), and the pressed pattern.
 
-**The fine ring** (`sf_surface/src/print.rs` with its CPU twin, `sf_surface_bevy/src/prints.rs`, `prints.wgsl`): 1024 texels of 1/64 m around the camera (16 m), a torus like the trail ring. R depression, G lip, B cover left
+**The fine ring** (`ol_surface/src/print.rs` with its CPU twin, `ol_surface_bevy/src/prints.rs`, `prints.wgsl`): 1024 texels of 1/64 m around the camera (16 m), a torus like the trail ring. R depression, G lip, B cover left
 at the bottom by the pattern (m), A 1 where a shaped print or its rim lies. A newer print replaces the pattern of an older one under it. Refills like the trail ring. The pass runs only when there is a print, a refill or the window moved.
 
 **Coming back.** The CPU remembers the last `surface.prints.memory` prints. One that enters the ring again is pressed again, only into the texels that entered, less what has snowed since.
@@ -47,7 +47,7 @@ trail ring's B), which would wipe toes out in thin snow. Over the outer 2 m of t
 **Who asks.** A message `PrintMark` beside `TrailStamp` (place, facing, scale, shape, left). The game's adapter finds the shape: worn boots, else the race's or creature's own, from a file; none: only the ellipse.
 
 ## Slices
-1. Record, picture, CPU twin, tests (`sf_surface`).
-2. Pass, binding, shading, switch, tunables (`sf_surface_bevy`, `bevy_pbr` patch "SW").
+1. Record, picture, CPU twin, tests (`ol_surface`).
+2. Pass, binding, shading, switch, tunables (`ol_surface_bevy`, `bevy_pbr` patch "SW").
 3. Adapter data and the scene `level-foot-shapes`: one lane of snow per shape.
 4. After the page's answer: strength of the relief; mud by wetness.

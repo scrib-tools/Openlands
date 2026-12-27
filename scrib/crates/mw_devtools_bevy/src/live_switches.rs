@@ -1,5 +1,5 @@
 //! The live A/B [`Switch`]es as feature switches (slice FS-2d; spec
-//! `superfargoth/docs/specs/feature-switches.md`), so `features`, `toggle` and the Features panel
+//! `openlands/docs/specs/feature-switches.md`), so `features`, `toggle` and the Features panel
 //! cover every F-key / `on|off|flip` switch that turns a feature on or off.
 //!
 //! Each feature [`Switch`] gets a `Bool`, `Lifetime::Live`, Dev tunable named after the feature in
@@ -18,17 +18,17 @@
 //! GI (`render.gi`, a console variable) has its switch in [`crate::console`].
 //!
 //! Interim shape, removal path: the tunables live here in the game devtools for now; a later slice
-//! moves each one into its owning crate (`sf_atmos_bevy`, `sf_surface_bevy`, `sf_terrain_bevy`,
+//! moves each one into its owning crate (`ol_atmos_bevy`, `ol_surface_bevy`, `ol_terrain_bevy`,
 //! `mw_assets`, ...), which then reads the tunable itself, and its [`Switch`] arm and row here go.
 //! Moved so far (an `owned` row, still synced with its key): `shadow.terrain_far.enabled`
-//! (`sf_terrain_bevy`, FS-L3: off skips the far shadow map's bake).
+//! (`ol_terrain_bevy`, FS-L3: off skips the far shadow map's bake).
 
 use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use bevy_time::prelude::*;
 
-use sf_tunables_bevy::sf_tunables::{Category, Def, Effect, FeatureSwitch, Lifetime, OffValue, Scope, Source};
-use sf_tunables_bevy::{SetBy, TunableId, Tunables, TunablesAppExt};
+use ol_tunables_bevy::ol_tunables::{Category, Def, Effect, FeatureSwitch, Lifetime, OffValue, Scope, Source};
+use ol_tunables_bevy::{SetBy, TunableId, Tunables, TunablesAppExt};
 
 use crate::live_ab::{LiveAb, Switch, Switches};
 
@@ -64,13 +64,13 @@ macro_rules! row {
     };
 }
 
-// Effects from `superfargoth/docs/research/feature-switches-inventory-2026-11-23.md`: a shader bit,
+// Effects from `openlands/docs/research/feature-switches-inventory-2026-11-23.md`: a shader bit,
 // cleared flags or a look variant hides; skipped passes or rebuilt materials skip.
 /// Every feature [`Switch`], in [`Switch::ALL`] order.
 pub static LIVE: &[LiveSwitch] = &[
     row!(SunShadows "shadow.sun.enabled" true Shadows Skips [] "Sun shadows"),
     // FS-L3: declared and registered by the terrain plugin, whose far map reads it.
-    row!(TerrainFarShadows owned sf_terrain_bevy::FAR_SHADOWS_ENABLED, sf_terrain_bevy::FAR_SHADOWS),
+    row!(TerrainFarShadows owned ol_terrain_bevy::FAR_SHADOWS_ENABLED, ol_terrain_bevy::FAR_SHADOWS),
     row!(Clouds "sky.clouds.enabled" true Sky Skips [] "Clouds and cloud shadows"),
     row!(TerrainSpecular "terrain.specular.enabled" true Debug Hides [] "Terrain specular lobes (RO-16)"),
     row!(TerrainEnvSpecular "terrain.env_specular.enabled" true Debug Hides [] "Terrain env-map specular (RO-16)"),

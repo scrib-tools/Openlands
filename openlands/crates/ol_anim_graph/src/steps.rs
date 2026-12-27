@@ -1,5 +1,5 @@
 //! The `animgraph.compile` bake step (animation.md "Bake steps"), on the
-//! conventions of `sf_anim::steps`.
+//! conventions of `ol_anim::steps`.
 //!
 //! Subject: [`graph_subject`] — `<graph file>|<skeleton>`, where the
 //! skeleton is a `skeleton.cook` subject. Planned inputs: the graph file
@@ -22,9 +22,9 @@
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
-use sf_anim::Clip;
-use sf_anim::steps::{ANIM_COOK, RIG_PROFILE, SKELETON_COOK, anim_subject};
-use sf_bake::{BakeError, Baker, PlanCx, ProductKey, RunCx, Step};
+use ol_anim::Clip;
+use ol_anim::steps::{ANIM_COOK, RIG_PROFILE, SKELETON_COOK, anim_subject};
+use ol_bake::{BakeError, Baker, PlanCx, ProductKey, RunCx, Step};
 
 use crate::asset::{ClipRef, GraphAsset, ParamKind, parse_graph};
 use crate::compile::{CompileSource, compile};
@@ -196,9 +196,9 @@ impl CompileSource for StepSource<'_, '_> {
     }
     /// The `rig.profile` product of the graph's skeleton (a dynamic input:
     /// only graphs that use `profile_limbs` depend on it).
-    fn profile(&mut self) -> Result<Option<sf_anim::RigProfile>, String> {
+    fn profile(&mut self) -> Result<Option<ol_anim::RigProfile>, String> {
         let bytes = self.cx.product(RIG_PROFILE, self.skeleton).map_err(|e| e.to_string())?;
-        sf_anim::RigProfile::from_bytes(&bytes).map(Some).map_err(|e| e.to_string())
+        ol_anim::RigProfile::from_bytes(&bytes).map(Some).map_err(|e| e.to_string())
     }
 }
 
@@ -226,7 +226,7 @@ impl Step for AnimGraphCompileStep {
         let mut asset = read_text(cx, graph).map_err(|e| BakeError::step(&key, e))?;
         self.0.data_clips(graph).apply(&mut asset);
         let skel_bytes = cx.product(SKELETON_COOK, skeleton_path)?;
-        let skeleton = sf_anim::Skeleton::from_bytes(&skel_bytes).map_err(|e| BakeError::step(&key, format!("skeleton {skeleton_path:?}: {e}")))?;
+        let skeleton = ol_anim::Skeleton::from_bytes(&skel_bytes).map_err(|e| BakeError::step(&key, format!("skeleton {skeleton_path:?}: {e}")))?;
         let mut source = StepSource { cx, rules: self.0.as_ref(), graph, skeleton: skeleton_path, rig: self.0.rig(skeleton_path) };
         let compiled = compile(graph, &asset, &skeleton, &mut source).map_err(|e| BakeError::step(&key, e))?;
         Ok(compiled.to_bytes())

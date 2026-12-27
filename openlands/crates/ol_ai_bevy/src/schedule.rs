@@ -1,6 +1,6 @@
 //! Schedule window edges for actors with a body (tiers 1-2; slice `AI11d`, ai-schedules.md
 //! "Tiers and fast-forward"). Tier 0 takes its edges as events of its own step
-//! ([`sf_ai::ScheduledEnv`], `AI11c`); every other stack gets them here, once per fixed tick in
+//! ([`ol_ai::ScheduledEnv`], `AI11c`); every other stack gets them here, once per fixed tick in
 //! [`AiScheduleSystems::Edges`], after [`AiLogicalSystems::Promote`].
 //!
 //! **Three checks.** Bevy: a resource and a fixed-tick set; nothing native for routines. Crates:
@@ -34,17 +34,17 @@ use std::collections::BTreeMap;
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
-use sf_ai::{ActorKey, DirectiveDone, DirectiveSource, DirectiveStack, GameTime, NoSchedules, ScheduleRules, StackPolicy, reconcile};
-use sf_controller_bevy::ControllerSystems;
-use sf_ids::GameInstant;
+use ol_ai::{ActorKey, DirectiveDone, DirectiveSource, DirectiveStack, GameTime, NoSchedules, ScheduleRules, StackPolicy, reconcile};
+use ol_controller_bevy::ControllerSystems;
+use ol_ids::GameInstant;
 
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
 
 use crate::AiDirectives;
 use crate::logical::{AiLogical, AiLogicalSystems, AiSchedules};
 
 /// `ai.schedule.offset_max_s` (AIX-1, ai-schedules.md "Stagger"): each scheduled actor's windows move by its own
-/// seeded offset within this many game seconds either way ([`sf_ai::stagger_minutes`], applied by the game when it
+/// seeded offset within this many game seconds either way ([`ol_ai::stagger_minutes`], applied by the game when it
 /// builds its rules), so the shops of a town don't all open and close on the same tick.
 pub const OFFSET_MAX_S: Def<f32> = def!(float "ai.schedule.offset_max_s" = 1200.0)
     .range(0.0, 3600.0)

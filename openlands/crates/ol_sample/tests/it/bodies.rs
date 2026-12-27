@@ -2,8 +2,8 @@
 
 use bevy::mesh::skinning::{SkinnedMesh, SkinnedMeshInverseBindposes};
 use bevy::ecs::system::RunSystemOnce;
-use sf_anim_bevy::{Animator, SkeletonBinding};
-use sf_sample::{BodiesPlugin, Dressed, Gait, Other, Worn};
+use ol_anim_bevy::{Animator, SkeletonBinding};
+use ol_sample::{BodiesPlugin, Dressed, Gait, Other, Worn};
 
 use super::*;
 

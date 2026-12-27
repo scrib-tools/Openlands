@@ -193,7 +193,7 @@ pub trait GetFullBatchData: GetBatchData {
         indirect_parameters_buffers: &mut UntypedPhaseIndirectParametersBuffers,
         indirect_parameters_offset: u32,
     );
-    // superfargoth patch (bevyengine/bevy#25978)
+    // openlands patch (bevyengine/bevy#25978)
 
     /// Returns the geometry spans of a GPU-authored instance batch, or `None`
     /// for entities handled by ordinary batching or a custom draw command.
@@ -202,7 +202,7 @@ pub trait GetFullBatchData: GetBatchData {
     ///
     /// Sorted phases treat each batch as one item, and GPU compaction does not
     /// preserve instance order.
-    // superfargoth patch (own, GS: ranges): one span per geometry range,
+    // openlands patch (own, GS: ranges): one span per geometry range,
     // replacing the single input range of #25978 (an empty slice is the old
     // empty range).
     fn get_instance_batch<'a>(
@@ -213,7 +213,7 @@ pub trait GetFullBatchData: GetBatchData {
     }
 }
 
-// superfargoth patch (own, GS: ranges)
+// openlands patch (own, GS: ranges)
 /// One indirect sub-draw of a GPU-authored instance batch: a contiguous span
 /// of mesh-input indices, all drawing one geometry range. All spans of one
 /// batch share one batch set, so the batch is still a single
@@ -229,7 +229,7 @@ pub struct InstanceBatchSpan {
     pub count: u32,
 }
 
-// superfargoth patch (own, GS: ranges)
+// openlands patch (own, GS: ranges)
 /// One indirect draw command of a GPU-authored instance batch: the slot it
 /// takes in the phase's indirect parameters buffers, the `MeshUniform` slots
 /// its instances land in, and the work item that fills them.
@@ -248,7 +248,7 @@ pub struct InstanceBatchSubDraw {
     pub count: u32,
 }
 
-// superfargoth patch (own, GS: ranges)
+// openlands patch (own, GS: ranges)
 /// Lays a batch's spans out over `spans.len()` *contiguous* indirect parameters
 /// slots starting at `indirect_parameters_base`, and over the `MeshUniform`
 /// slots starting at `output_base`.
@@ -321,7 +321,7 @@ fn batch_and_prepare_sorted_render_phase<I, GBD>(
     items.reduce(|(start_range, prev_batch_meta), (range, batch_meta)| {
         if batch_meta.is_some() && prev_batch_meta == batch_meta {
             start_range.end = range.end;
-            // superfargoth patch (bevyengine/bevy#25978)
+            // openlands patch (bevyengine/bevy#25978)
             *range = range.end..range.end;
             (start_range, prev_batch_meta)
         } else {

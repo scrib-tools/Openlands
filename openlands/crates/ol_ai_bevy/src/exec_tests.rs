@@ -9,27 +9,27 @@ use std::time::Duration;
 use bevy::MinimalPlugins;
 use bevy::time::{Fixed, Time, TimeUpdateStrategy};
 use glam::{Affine3A, DVec3, Vec2, Vec3};
-use sf_ai::{
+use ol_ai::{
     ExecGait, FaceTarget, MoveOperatorIds, OperatorBindings, OperatorKind, OperatorState,
     OperatorStatus, Operators, PathFailure, PathState, PlanOutcome, StateKeys, WorldState,
     register_kinds, register_move_operators, wrap_angle, yaw_toward,
 };
-use sf_console_bevy::ConsolePlugin;
-use sf_controller::{
+use ol_console_bevy::ConsolePlugin;
+use ol_controller::{
     CollisionBuilder, CollisionMesh, GroundHit, GroundProbe, HeightSurface, MoverParams, Nearest,
     ProbeQuery, StaticShape, StaticWorld, SurfaceId, TerrainProbe,
 };
-use sf_controller_bevy::{MoveIntent, Mover, SfControllerPlugin};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_ids::ActorKey;
-use sf_nav::{
+use ol_controller_bevy::{MoveIntent, Mover, OlControllerPlugin};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_ids::ActorKey;
+use ol_nav::{
     AgentClass, AgentClassId, AreaDef, AreaId, AreaTable, BuildConfig, MAX_CLASSES, NavBackend,
     ClassTiling, PolyFlags, QueryFilter, RegionFrame, RingLayout, TileInput, TileKey, TileState,
 };
-use sf_nav_bevy::{BakedNavRing, NavCorridor, NavCorridorPlugin, NavMeshes, NavPlugin, NavQueryPlugin};
-use sf_nav_recast::{RecastBackend, RecastConfig};
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_world::{Location, WorldspaceId};
+use ol_nav_bevy::{BakedNavRing, NavCorridor, NavCorridorPlugin, NavMeshes, NavPlugin, NavQueryPlugin};
+use ol_nav_recast::{RecastBackend, RecastConfig};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_world::{Location, WorldspaceId};
 
 use super::*;
 
@@ -175,7 +175,7 @@ fn build_room_app() -> App {
             max_climb: 0.4,
             max_slope_deg: 45.0,
             can_swim: false,
-            links: sf_nav::LinkRules::NONE,
+            links: ol_nav::LinkRules::NONE,
         },
         cell_size: 0.2,
         cell_height: 0.1,
@@ -235,7 +235,7 @@ fn build_room_app() -> App {
     app.add_plugins((
         MinimalPlugins,
         ConsolePlugin,
-        SfControllerPlugin::<RoomGround>::default(),
+        OlControllerPlugin::<RoomGround>::default(),
         NavPlugin,
         NavQueryPlugin,
         NavCorridorPlugin,
@@ -504,11 +504,11 @@ fn unreachable_goal_fails_with_no_path_and_blocked_mover_fails_with_no_progress(
     );
 }
 
-/// The `ai.exec.*` tunable defaults and [`sf_ai::ExecConfig::default`] (the Bevy-free twin the
+/// The `ai.exec.*` tunable defaults and [`ol_ai::ExecConfig::default`] (the Bevy-free twin the
 /// core and headless callers use) are the same values, field by field.
 #[test]
 fn exec_tunable_defaults_match_exec_config_default() {
-    assert_eq!(AiExecSettings::default().config, sf_ai::ExecConfig::default());
+    assert_eq!(AiExecSettings::default().config, ol_ai::ExecConfig::default());
 }
 
 #[test]
@@ -540,13 +540,13 @@ fn ai_off_stops_a_walker_within_a_tick_and_on_it_goes_on_and_a_dead_one_stays_de
     ticks(&mut app, 60);
     assert!(at(&app).distance(stood) > 0.3, "it goes on");
     // Death's own marker: neither turn touches it.
-    app.world_mut().entity_mut(walker).insert(sf_controller_bevy::Held);
+    app.world_mut().entity_mut(walker).insert(ol_controller_bevy::Held);
     ticks(&mut app, 2);
     let lies = at(&app);
     turn(&mut app, false);
     turn(&mut app, true);
     ticks(&mut app, 60);
-    assert!(app.world().get::<sf_controller_bevy::Held>(walker).is_some() && app.world().get::<sf_controller_bevy::Dormant>(walker).is_some());
+    assert!(app.world().get::<ol_controller_bevy::Held>(walker).is_some() && app.world().get::<ol_controller_bevy::Dormant>(walker).is_some());
     assert!(at(&app).distance(lies) < 0.01);
 }
 
@@ -559,7 +559,7 @@ fn next_tile(app: &mut App, next: TileState) {
             regions: BTreeMap::new(),
             default_regions: vec![RegionFrame { region: 0, origin: WorldPos::ORIGIN }],
         };
-        let store = sf_bake::Store::open(dir.path()).unwrap();
+        let store = ol_bake::Store::open(dir.path()).unwrap();
         app.insert_resource(BakedNavRing::new(store, Arc::default(), layout, None));
     }
     let mut ring = app.world_mut().resource_mut::<BakedNavRing>();

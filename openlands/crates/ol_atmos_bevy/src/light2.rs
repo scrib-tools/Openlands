@@ -1,13 +1,13 @@
 //! Cloud lighting v2 knobs (slices CL-4/CL-5, `weather/clouds.md` Design 4-5): cloudscape's light
-//! march, in-scatter, ambient irradiance, powder and phase tunables ([`sf_atmos::Light2`]). They
+//! march, in-scatter, ambient irradiance, powder and phase tunables ([`ol_atmos::Light2`]). They
 //! act only while the v2 density runs (`sky.clouds.noise.v2`). Defaults are cloudscape's
 //! (3bd765e1, km x 1000).
 
 use bevy_app::App;
 use bevy_ecs::prelude::*;
-use sf_atmos::Light2;
-use sf_tunables::{def, Def, Group, Scope, Source, Unit};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_atmos::Light2;
+use ol_tunables::{def, Def, Group, Scope, Source, Unit};
+use ol_tunables_bevy::TunablesAppExt;
 
 const SRC: Source = Source::Industry("cloudscape 3bd765e1");
 

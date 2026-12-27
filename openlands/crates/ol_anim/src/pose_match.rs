@@ -27,7 +27,7 @@
 //! The retarget of a matched clip also turns each foot's place with the body (`Retargeter::frames`, "stance"): without
 //! it a take that turns ends on other feet than it started on, whatever the take did.
 //!
-//! Sources and design: `superfargoth/docs/specs/animation.md` "Pose matching". The limits are ours (`Guess`), set from a
+//! Sources and design: `openlands/docs/specs/animation.md` "Pose matching". The limits are ours (`Guess`), set from a
 //! survey of a game's clips.
 
 // Frame counts are small (seconds of animation at tens of Hz): the casts between them can't wrap.

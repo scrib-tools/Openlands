@@ -35,15 +35,15 @@ Not reachable from the build machine: Epic's, Unity's and Jimenez' own pages. No
 ## Reuse check
 - *Bevy 0.20*: `StandardMaterial` has a clear coat, anisotropic shine and light through a sheet, but no scattering, no refraction into an
   iris, no strand. None can be put into its light loop from outside.
-- *Ours*: nothing. `sf_human`'s look has colour and roughness only.
+- *Ours*: nothing. `ol_human`'s look has colour and roughness only.
 - *Crates*: none found for Bevy 0.20.
-- *Own*: `sf_skin_bevy`, and one hook in the vendored `bevy_pbr`.
+- *Own*: `ol_skin_bevy`, and one hook in the vendored `bevy_pbr`.
 
 ## Model
 `BodyMaterial` = `StandardMaterial` + `BodyLight { uniform, table }`. A `BodyLook` (file) says which kind it is.
 
 - **The hook** (`pbr_lighting.wesl`, def `BODY_LIGHT`, set only by this material): `point_light` (spot too) and `directional_light` ask
-  `sf_skin_bevy::shaders::body_light` for this light's share instead of Bevy's. Shadows, atmosphere, textures of lights stay Bevy's.
+  `ol_skin_bevy::shaders::body_light` for this light's share instead of Bevy's. Shadows, atmosphere, textures of lights stay Bevy's.
   Without the def the shader is what it was.
 - **Skin**: the table by angle and curvature, made at the start from the look's scatter widths in millimetres. Curvature from the
   change of normal and place over a pixel. Second, sharper shine; light through thin parts. Medium: one curvature, one shine, none through.
@@ -58,7 +58,7 @@ Not reachable from the build machine: Epic's, Unity's and Jimenez' own pages. No
 
 - **Styles** (`look_styles.ron`, tunable `character.looks.style`): a row of factors on every look's scatter, light through, oil and iris. `natural` is times
   one. The options row "Skin" is there only while the switch is on.
-- **On a person**: a surface of `human.ron` or a garment of `wardrobe.ron` names its look in `light`; `sf_human_bevy` puts `BodyPart` on the mesh before
+- **On a person**: a surface of `human.ron` or a garment of `wardrobe.ron` names its look in `light`; `ol_human_bevy` puts `BodyPart` on the mesh before
   `SkinSystems` of the same frame, so a new mesh never shows without. `hidden` leaves a surface out.
 - **On a copy** (stage, view model): it takes the part's own material, `Undressed` or not, and its `BodyPart`; `SkinSystems` runs after the copies, so
   a copy wears the look in its first frame. The first-person view model has a shader of its own and shows the plain material.

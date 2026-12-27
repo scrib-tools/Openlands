@@ -4,8 +4,8 @@ use std::f32::consts::{FRAC_PI_2, PI};
 use std::sync::Arc;
 
 use glam::{Affine3A, IVec3, Quat, Vec3};
-use sf_controller::{CollisionBuilder, CollisionMesh, GroundProbe, ProbeQuery, StaticWorld, SurfaceId};
-use sf_coords::{WorldPos, WorldTransform};
+use ol_controller::{CollisionBuilder, CollisionMesh, GroundProbe, ProbeQuery, StaticWorld, SurfaceId};
+use ol_coords::{WorldPos, WorldTransform};
 
 use crate::{
     BodyDesc, BodyId, BodyKind, Drive, HeightShape, JointDesc, JointKind, JointSolver, Layer, MeshShape, PhysicsEvent,
@@ -276,7 +276,7 @@ fn late_static_does_not_wake_placed_items() {
 /// A character capsule inserted overlapping a placed item doesn't launch it;
 /// the same capsule walking into it pushes it through its push pass (that is
 /// the disturbance: physics-fix-plan.md slice 12), as
-/// `sf_physics_bevy::character::capsules` runs it after every mover tick.
+/// `ol_physics_bevy::character::capsules` runs it after every mover tick.
 #[test]
 fn npc_capsule_overlap_does_not_launch_items() {
     let base = WorldPos::ORIGIN;
@@ -489,7 +489,7 @@ fn physics_probe_matches_static_world() {
         },
     ];
     let mut statics = StaticWorld::new(anchor);
-    let shape = Arc::new(sf_controller::StaticShape::new(&mesh).unwrap());
+    let shape = Arc::new(ol_controller::StaticShape::new(&mesh).unwrap());
     let mut w = PhysicsWorld::new(anchor, PhysicsParams::default());
     let ms = MeshShape::new(&mesh).unwrap();
     for t in placements {
@@ -574,7 +574,7 @@ fn limp_ragdoll_chains_hold_together() {
 }
 
 /// The P1 spike: timings against the physics.md gates. Release only:
-/// `cargo test -p sf_physics --release -- --ignored --nocapture spike`.
+/// `cargo test -p ol_physics --release -- --ignored --nocapture spike`.
 #[test]
 #[ignore = "benchmark"]
 fn spike() {

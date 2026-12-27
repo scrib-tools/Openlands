@@ -1,17 +1,17 @@
-//! What the window shows beside the level, which the engine draws (`sf_level_bevy`): characters, the engine's sky and sun.
+//! What the window shows beside the level, which the engine draws (`ol_level_bevy`): characters, the engine's sky and sun.
 
 use std::sync::Arc;
 
 use bevy::asset::RenderAssetUsages;
 use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
-use sf_camera_bevy::PlayerCamera;
-use sf_diag_bevy::DiagScenario;
-use sf_level::{MeshData, Shape};
-use sf_sky_bevy::{GameClock, SkyCamera, SkyPlugin, sf_sky::{RenderPath, SkySettings}};
+use ol_camera_bevy::PlayerCamera;
+use ol_diag_bevy::DiagScenario;
+use ol_level::{MeshData, Shape};
+use ol_sky_bevy::{GameClock, SkyCamera, SkyPlugin, ol_sky::{RenderPath, SkySettings}};
 
-use sf_world::WorldspaceId;
-use sf_world_bevy::{ActiveWorldspace, RevealGatePlugin, WorldspaceRegistry};
+use ol_world::WorldspaceId;
+use ol_world_bevy::{ActiveWorldspace, RevealGatePlugin, WorldspaceRegistry};
 
 use crate::people::Standing;
 use crate::{ActiveLevel, Blade, BodiesPlugin, Creature, Dressed, Feel, Figure, HudPlugin, LampPlugin, Look, Other, Player, Shines};
@@ -37,11 +37,11 @@ impl Plugin for ViewPlugin {
             .add_systems(PostStartup, sky_camera)
             .add_systems(Update, sky_lights)
             .add_systems(Update, (draw_player.run_if(resource_changed::<Feel>.or_else(any_match_filter::<Added<Figure>>)), draw_items, light_held.run_if(resource_changed::<Feel>.or_else(any_match_filter::<Changed<Shines>>)), draw_people, draw_others, draw_creatures, draw_blades).in_set(Drawn));
-        if app.world().contains_resource::<sf_water_host_bevy::Water>() {
-            sf_water_host_bevy::add_drawn::<PlayerCamera>(app);
+        if app.world().contains_resource::<ol_water_host_bevy::Water>() {
+            ol_water_host_bevy::add_drawn::<PlayerCamera>(app);
             // The surf is worked out on the graphics card, so it is here and not beside the sea.
             let level = Arc::new(app.world().resource::<ActiveLevel>().0.clone());
-            sf_shore_host_bevy::add(app, &level, &WorldspaceId::new(&level.name));
+            ol_shore_host_bevy::add(app, &level, &WorldspaceId::new(&level.name));
         }
         crate::flames::add_drawn(app);
         if app.world().contains_resource::<DiagScenario>() {
@@ -115,7 +115,7 @@ fn draw_player(mut commands: Commands, feel: Res<Feel>, old: Query<(Entity, &Chi
         for (part, _) in old.iter().filter(|(_, of)| of.parent() == body) {
             commands.entity(part).despawn();
         }
-        let look = grey(&mut materials, sf_level::Material::White.srgb());
+        let look = grey(&mut materials, ol_level::Material::White.srgb());
         figure(&mut commands, body, (feel.height, feel.radius), look, &mut meshes);
     }
 }
@@ -140,7 +140,7 @@ fn draw_blades(mut commands: Commands, blades: Query<(Entity, &Blade), Added<Bla
     for (entity, &Blade(weapon)) in &blades {
         let (along, thick) = (weapon.b - weapon.a, 2.0 * weapon.radius);
         let shape = Cuboid::new(thick, thick, along.length() + thick).mesh().build().rotated_by(Quat::from_rotation_arc(Vec3::Z, along.normalize_or(Vec3::Z)));
-        commands.entity(entity).insert((Mesh3d(meshes.add(shape)), grey(&mut materials, sf_level::Material::White.srgb())));
+        commands.entity(entity).insert((Mesh3d(meshes.add(shape)), grey(&mut materials, ol_level::Material::White.srgb())));
     }
 }
 

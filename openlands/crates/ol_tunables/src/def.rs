@@ -161,7 +161,7 @@ impl Type for &'static str {
 /// it with [`Tunables::register_def`].
 ///
 /// ```
-/// use sf_tunables::{def, Def, Group, Source, Unit};
+/// use ol_tunables::{def, Def, Group, Source, Unit};
 /// pub const LAMP_FADE_START: Def<f32> = def!(float "shadow.lamp.fade_start_m" = 15.0)
 ///     .range(0.0, 500.0)
 ///     .unit(Unit::Meters)
@@ -249,7 +249,7 @@ impl<T: Type> Def<T> {
     }
 
     /// A deprecated environment switch that still sets it, at the `CommandLine` layer, when the
-    /// tunable is registered in a Bevy app (`sf_tunables_bevy`); parsed by the tunable's kind
+    /// tunable is registered in a Bevy app (`ol_tunables_bevy`); parsed by the tunable's kind
     /// (bools: `1`/`0`, `on`/`off`, `true`/`false`). Shown by the dump and `help`.
     pub const fn env_alias(mut self, name: &'static str) -> Self {
         self.meta.env_alias = Some(name);

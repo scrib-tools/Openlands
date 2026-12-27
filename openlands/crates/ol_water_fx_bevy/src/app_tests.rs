@@ -14,8 +14,8 @@ use bevy::render::{RenderApp, RenderPlugin};
 use bevy::time::TimeUpdateStrategy;
 use bevy::window::ExitCondition;
 use bevy_hanabi::EffectSpawner;
-use sf_render_order_bevy::TranslucentFog;
-use sf_water_bevy::WaterCamera;
+use ol_render_order_bevy::TranslucentFog;
+use ol_water_bevy::WaterCamera;
 
 use crate::effects::Kind;
 use crate::{Cards, FallSpray, WaterFxPlugin, WaterSpraySettings, facing};
@@ -121,7 +121,7 @@ fn fog(app: &mut App, target: &Handle<Image>, sun: Entity, hide: &dyn Fn(&mut Ap
     let volume = app.world_mut().resource_mut::<Assets<Image>>().add(volume());
     let set = |app: &mut App, fog: f32| {
         #[allow(clippy::cast_precision_loss)]
-        let params = if fog > 0.0 { Vec4::new(0.5 / fog, 200.0 / fog, SLICES as f32, 1.0) } else { sf_render_order_bevy::NO_FOG };
+        let params = if fog > 0.0 { Vec4::new(0.5 / fog, 200.0 / fog, SLICES as f32, 1.0) } else { ol_render_order_bevy::NO_FOG };
         app.insert_resource(TranslucentFog { volume: volume.clone(), params });
     };
     // Another volume: the effects start again, and fill up again.

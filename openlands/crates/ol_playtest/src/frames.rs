@@ -2,12 +2,12 @@
 
 use std::fmt::Write as _;
 
-use sf_diag::pacing::{GPU_TIMED, MAIN_BUSY, RENDER_BUSY, STUTTER_WINDOW, stutters};
-use sf_diag::{Stat, Stats};
+use ol_diag::pacing::{GPU_TIMED, MAIN_BUSY, RENDER_BUSY, STUTTER_WINDOW, stutters};
+use ol_diag::{Stat, Stats};
 
 use crate::Step;
 
-/// The stages of a frame that get a column: its heading, and the counter of `sf_diag` it is read from.
+/// The stages of a frame that get a column: its heading, and the counter of `ol_diag` it is read from.
 pub const STAGES: [(&str, &str); 9] = [
     ("main", MAIN_BUSY),
     ("render", RENDER_BUSY),
@@ -19,7 +19,7 @@ pub const STAGES: [(&str, &str); 9] = [
     ("post", "stage/main/post_update"),
     ("last", "stage/main/last"),
 ];
-/// A stutter is a frame this many times the median of the frames before it, as in a benchmark (`sf_diag::Scenario`).
+/// A stutter is a frame this many times the median of the frames before it, as in a benchmark (`ol_diag::Scenario`).
 const STUTTER_FACTOR: f64 = 1.5; // tunables: const (the benchmarks' definition)
 /// Fewer frames than this say nothing about a step's frame rate: it is not held against the target.
 const ENOUGH: usize = 60; // tunables: const (one second at 60 fps)

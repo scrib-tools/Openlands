@@ -30,11 +30,11 @@
 //! and band, and each band is split with `select_nth_unstable` (O(n), no full sort); the buffers
 //! live in the [`Allocator`] and are reused. Outputs come out in key order with no extra sort.
 //!
-//! The Bevy system, the `ai.alloc.*` tunables and `ai.stats` live in `sf_ai_bevy` (`AI9b`).
+//! The Bevy system, the `ai.alloc.*` tunables and `ai.stats` live in `ol_ai_bevy` (`AI9b`).
 
 
 use serde::{Deserialize, Serialize};
-use sf_ids::ActorKey;
+use ol_ids::ActorKey;
 
 use crate::sight::{seconds_to_ticks, stagger_phase};
 
@@ -84,15 +84,15 @@ impl CpuTier {
     /// The fixed tier-2 / tier-1 caps of this CPU tier (`ai.md` table; set by `AIM`).
     pub fn caps(self) -> TierCaps {
         match self {
-            // tunables: const (bound from ai.alloc.caps_floor in sf_ai_bevy; source: ai.md tier table, research §8)
+            // tunables: const (bound from ai.alloc.caps_floor in ol_ai_bevy; source: ai.md tier table, research §8)
             Self::Floor => TierCaps { full: 48, reduced: 160 },
-            // tunables: const (bound from ai.alloc.caps_medium in sf_ai_bevy; source: ai.md tier table, provisional until AIM)
+            // tunables: const (bound from ai.alloc.caps_medium in ol_ai_bevy; source: ai.md tier table, provisional until AIM)
             Self::Medium => TierCaps { full: 80, reduced: 260 },
-            // tunables: const (bound from ai.alloc.caps_high in sf_ai_bevy; source: ai.md tier table, provisional until AIM)
+            // tunables: const (bound from ai.alloc.caps_high in ol_ai_bevy; source: ai.md tier table, provisional until AIM)
             Self::High => TierCaps { full: 128, reduced: 400 },
-            // tunables: const (bound from ai.alloc.caps_ultra in sf_ai_bevy; source: ai.md tier table, provisional until AIM)
+            // tunables: const (bound from ai.alloc.caps_ultra in ol_ai_bevy; source: ai.md tier table, provisional until AIM)
             Self::Ultra => TierCaps { full: 192, reduced: 600 },
-            // tunables: const (bound from ai.alloc.caps_dedicated in sf_ai_bevy; source: ai.md tier table, provisional until AIM)
+            // tunables: const (bound from ai.alloc.caps_dedicated in ol_ai_bevy; source: ai.md tier table, provisional until AIM)
             Self::Dedicated => TierCaps { full: 256, reduced: 1000 },
         }
     }
@@ -107,7 +107,7 @@ pub struct TierCaps {
     pub reduced: usize,
 }
 
-/// Allocator tunables (`ai.alloc.*`, bound in `sf_ai_bevy`).
+/// Allocator tunables (`ai.alloc.*`, bound in `ol_ai_bevy`).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct AllocConfig {
     /// Tier-2 hysteresis: an incumbent ranks this much nearer, meters (range 0-50).
@@ -123,13 +123,13 @@ pub struct AllocConfig {
 impl Default for AllocConfig {
     fn default() -> Self {
         Self {
-            // tunables: const (bound from ai.alloc.full_margin_m in sf_ai_bevy; Guess: a few strides, MassLOD-style buffer)
+            // tunables: const (bound from ai.alloc.full_margin_m in ol_ai_bevy; Guess: a few strides, MassLOD-style buffer)
             full_margin_m: 5.0,
-            // tunables: const (bound from ai.alloc.reduced_margin_m in sf_ai_bevy; Guess: wider outer band, MassLOD-style buffer)
+            // tunables: const (bound from ai.alloc.reduced_margin_m in ol_ai_bevy; Guess: wider outer band, MassLOD-style buffer)
             reduced_margin_m: 10.0,
-            // tunables: const (bound from ai.alloc.full_decide_s in sf_ai_bevy; source: ai.md tier 2 "5-10 Hz")
+            // tunables: const (bound from ai.alloc.full_decide_s in ol_ai_bevy; source: ai.md tier 2 "5-10 Hz")
             full_decide_s: 0.15,
-            // tunables: const (bound from ai.alloc.reduced_decide_s in sf_ai_bevy; source: ai.md tier 1 "~1 Hz")
+            // tunables: const (bound from ai.alloc.reduced_decide_s in ol_ai_bevy; source: ai.md tier 1 "~1 Hz")
             reduced_decide_s: 1.0,
         }
     }

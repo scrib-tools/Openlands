@@ -22,10 +22,10 @@ use bevy_mesh::MeshTag;
 use bevy_render::storage::ShaderBuffer;
 use bevy_time::Time;
 use bevy_transform::components::{GlobalTransform, Transform};
-use sf_cloth::{ClothAir, ClothFit, ClothFrame, ClothKind, ClothSim, MAX_PARTICLES, MAX_SLOTS, Pusher};
-use sf_coords::WorldPos;
-use sf_view_bevy::GameView;
-use sf_wind_bevy::{WindField, WindOrigin};
+use ol_cloth::{ClothAir, ClothFit, ClothFrame, ClothKind, ClothSim, MAX_PARTICLES, MAX_SLOTS, Pusher};
+use ol_coords::WorldPos;
+use ol_view_bevy::GameView;
+use ol_wind_bevy::{WindField, WindOrigin};
 
 use crate::hang::{Drawn, bounds, sheet};
 use crate::{Cloth, ClothLibrary, ClothSettings, Hung};
@@ -148,13 +148,13 @@ impl NearCloths {
 /// The buffer all cloth is drawn with. Its size never changes, so writing it leaves the materials' bind groups alone.
 pub(crate) fn buffer() -> ShaderBuffer {
     let mut buffer = ShaderBuffer::with_size(SLOTS_BYTES as u64, RenderAssetUsages::default());
-    buffer.label = "sf_cloth near".into();
+    buffer.label = "ol_cloth near".into();
     buffer
 }
 
 /// The flat sheet's middle in the mesh's space, for a cloth that can be touched. A tight one cannot (cloth.md slice 5 "Known").
 pub(crate) fn touched_at(kind: &ClothKind, fit: &ClothFit) -> Option<Vec3> {
-    let loose = kind.held.hold().is_ok_and(|hold| hold != sf_cloth::Hold::Tight);
+    let loose = kind.held.hold().is_ok_and(|hold| hold != ol_cloth::Hold::Tight);
     (kind.touch && loose).then(|| fit.corner + (fit.across * fit.size.0 + fit.down * fit.size.1) * 0.5)
 }
 

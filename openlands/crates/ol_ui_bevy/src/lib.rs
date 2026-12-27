@@ -1,4 +1,4 @@
-//! Thin Bevy plugin over the Bevy-free `sf_ui` core (ui.md "Interfaces", "Input").
+//! Thin Bevy plugin over the Bevy-free `ol_ui` core (ui.md "Interfaces", "Input").
 //!
 //! - **Resources** wrap the core: [`UiRegistryRes`], [`ScreenStackRes`], [`UiSettingsStore`],
 //!   [`UiLocalizer`], plus the live [`UiSettings`] and the last-used device [`InputMode`].
@@ -7,7 +7,7 @@
 //!   target's context is active; it runs at [`UI_CONTEXT_PRIORITY`], so its bound inputs are
 //!   consumed before gameplay contexts see them (Common UI's activatable-widget rule).
 //! - **Actions** ([`actions`]): named UI actions with keyboard/mouse and gamepad defaults in the
-//!   player's [`UiKeymap`] (`sf_ui::Keymap`); a keymap change rebuilds [`UiBindings`], which
+//!   player's [`UiKeymap`] (`ol_ui::Keymap`); a keymap change rebuilds [`UiBindings`], which
 //!   rebinds every UI context (menu open included).
 //! - **Keybinds** ([`keybinds`]): [`UiRebinder`] captures an input for a keymap slot from this
 //!   frame's keys, buttons and sticks; UI actions stay quiet while it runs.
@@ -21,19 +21,19 @@
 //! - **Draw order**: open screen roots get a global z-index from their layer and stack position
 //!   ([`screen_z`]), so menus draw over the HUD and modals over menus.
 //! - **Device** ([`device`]): last-used device switches [`InputMode`] the same frame, and the
-//!   last pad's vendor sets [`GamepadFamily`] for glyphs (`sf_ui::glyph`).
+//!   last pad's vendor sets [`GamepadFamily`] for glyphs (`ol_ui::glyph`).
 //! - **Pages** ([`page`]): any screen on a flat rectangle in the world, with the mouse on it.
 //! - **Settings** ([`settings`]): [`SettingChanged`] for every effective store change, and
 //!   `Machine` settings in a per-machine file ([`load_machine_settings`]).
 //! - **Tunable rows** ([`tunable_rows`]): a `ui.setting` row named after a tunable sets it.
 //! - **Profile** ([`profile`]): [`insert_from_profile`] builds registry, settings, strings and
-//!   bindings from an `sf_mods` profile; changes are saved back when the player leaves the menus.
+//!   bindings from an `ol_mods` profile; changes are saved back when the player leaves the menus.
 //!
 //! [`UiTextPlugin`] puts text on screen (ui-text.md):
 //!
-//! - **Measurer** ([`text_measure`]): `sf_ui::TextMeasure` on `bevy_text`'s own layout call,
+//! - **Measurer** ([`text_measure`]): `ol_ui::TextMeasure` on `bevy_text`'s own layout call,
 //!   with fonts and sizes from [`RichTextTheme`], cached per paragraph.
-//! - **Readers** ([`reader`]): [`RichReader`] draws a paginated `sf_ui::RichDoc` as a book
+//! - **Readers** ([`reader`]): [`RichReader`] draws a paginated `ol_ui::RichDoc` as a book
 //!   (spread or single page) or a scroll, measured from its laid-out page nodes; actions are
 //!   [`ReaderEvent`]s.
 //! - **Fallback fonts** ([`font_fallback`]): a sign the text's font lacks comes from [`FallbackFonts`].
@@ -94,12 +94,12 @@ use bevy_input_focus::InputFocus;
 use bevy_input_focus::directional_navigation::{
     AutoNavigationConfig, DirectionalNavigationMap, DirectionalNavigationPlugin,
 };
-use sf_ui::{
+use ol_ui::{
     Layer, Localizer, OpenScreen, PresetId, ScreenStack, SettingsStore, StackError, ThemeId,
     UiRegistry,
 };
 
-pub use sf_ui::window_growth;
+pub use ol_ui::window_growth;
 pub use actions::UiActionTag;
 pub use actions::{
     HUD_SCOPE, UiAction, UiBindings, UiKeymap, bind_action, bind_inputs, is_vertical_axis, keymap_bindings, press_condition,
@@ -251,9 +251,9 @@ pub enum UiSystems {
 /// Router, actions, navigation and device tracking. Needs `EnhancedInputPlugin`
 /// and an input plugin (Bevy's `InputPlugin`); `bevy_ui` layout and
 /// `bevy_input_focus`'s `InputFocusPlugin` for navigation (all in `DefaultPlugins`).
-pub struct SfUiPlugin;
+pub struct OlUiPlugin;
 
-impl Plugin for SfUiPlugin {
+impl Plugin for OlUiPlugin {
     #[allow(clippy::too_many_lines)] // a list of registrations
     fn build(&self, app: &mut App) {
         if !app.is_plugin_added::<DirectionalNavigationPlugin>()
@@ -401,7 +401,7 @@ pub enum UiTextSystems {
 
 /// Text on screen: the document measurer, book and scroll readers, message boxes and toasts.
 /// Needs `bevy_text`'s `TextPlugin`, `bevy_ui`'s `UiPlugin` and an asset plugin (all in
-/// `DefaultPlugins`); routes input through [`SfUiPlugin`] when it is added.
+/// `DefaultPlugins`); routes input through [`OlUiPlugin`] when it is added.
 pub struct UiTextPlugin;
 
 impl Plugin for UiTextPlugin {

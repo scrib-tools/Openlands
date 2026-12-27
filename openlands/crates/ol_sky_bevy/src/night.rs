@@ -35,11 +35,11 @@ use bevy_render::renderer::{RenderContext, RenderDevice, RenderQueue, ViewQuery}
 use bevy_render::sync_world::RenderEntity;
 use bevy_render::texture::{FallbackImage, GpuImage};
 use bevy_render::view::{Msaa, ViewDepthStencilTexture, ViewTarget, ViewUniform, ViewUniformOffset, ViewUniforms};
-use sf_render_order_bevy::PassStage;
+use ol_render_order_bevy::PassStage;
 use bevy_render::{Extract, ExtractSchedule, Render, RenderApp, RenderStartup, RenderSystems};
 use bevy_shader::Shader;
 use bevy_time::Time;
-use sf_sky::{MAX_MOONS, Moon, MoonState};
+use ol_sky::{MAX_MOONS, Moon, MoonState};
 
 use crate::{CurrentSky, SkyCamera, SkyConfig, WeatherState};
 
@@ -61,7 +61,7 @@ struct GpuMoon {
     radiance: Vec3,
     /// Lit surface versus the plain star-hiding disk (`MoonState::texture_blend`).
     texture_blend: f32,
-    /// Glow radiance at the disk edge before the texture's hue ([`sf_sky::MoonGlow`]).
+    /// Glow radiance at the disk edge before the texture's hue ([`ol_sky::MoonGlow`]).
     glow_radiance: Vec3,
     /// Disk edge, angular radius in radians.
     glow_edge: f32,
@@ -84,7 +84,7 @@ pub(crate) struct NightUniform {
     transmittance: [Vec4; T_ROWS],
 }
 
-/// The moons' phase textures, loaded from [`sf_sky::Moon::textures`].
+/// The moons' phase textures, loaded from [`ol_sky::Moon::textures`].
 #[derive(Resource, Default)]
 struct MoonImages {
     built_from: Vec<Vec<String>>,
@@ -125,7 +125,7 @@ pub(crate) fn build(app: &mut App) {
 /// Orders the pass after Bevy's `render_sky` and before the cloud composite
 /// ([`PassStage::Night`], render-order.md RO-8).
 pub(crate) fn finish(app: &mut App) {
-    sf_render_order_bevy::add_pass(app, PassStage::Night, night_pass.into_system_set().intern(), &[], night_pass);
+    ol_render_order_bevy::add_pass(app, PassStage::Night, night_pass.into_system_set().intern(), &[], night_pass);
 }
 
 // -- main world ----------------------------------------------------------------
@@ -181,7 +181,7 @@ fn prepare_frame(
 
 /// Radiance in the middle of the glow round the sun, nits; `clear` is the weather's and the player's share of it (`sun_glare.rs` goes on with it over
 /// what stands before the sun).
-pub(crate) fn sun_glow(state: &sf_sky::SkyState, look: &sf_sky::SunDiskLook, clear: f32) -> Vec3 {
+pub(crate) fn sun_glow(state: &ol_sky::SkyState, look: &ol_sky::SunDiskLook, clear: f32) -> Vec3 {
     let spread = 2.0 * std::f32::consts::PI * look.glare_size * look.glare_size;
     state.sun.transmittance * (look.glare * clear * state.sun.under_deck() / spread.max(1e-9))
 }

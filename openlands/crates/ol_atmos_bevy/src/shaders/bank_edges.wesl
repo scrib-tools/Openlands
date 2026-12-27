@@ -1,6 +1,6 @@
 // The depth-aware ground-fog bank (FOG-BANK, weather.md "Fog"): (distance, bank) pairs packed
 // into one f32 of the cloud `dist` target, the trace's near/far split and the composite's
-// log-depth blend and bilateral depth weight. The CPU twin is `sf_atmos::bank_edges` (change
+// log-depth blend and bilateral depth weight. The CPU twin is `ol_atmos::bank_edges` (change
 // both together; the constants match).
 
 const LOG_STEPS: f32 = 32.0;
@@ -48,7 +48,7 @@ fn bank_tap(t: f32, near: vec2<f32>, far: vec2<f32>) -> vec2<f32> {
 }
 
 // The cut depth with the near clouds' mean distance as a share of the nearest surface's (`near_edges`;
-// `sf_atmos::cloud_edges::cut_encode`): whole meters rounded up, so an open texel stays at or past
+// `ol_atmos::cloud_edges::cut_encode`): whole meters rounded up, so an open texel stays at or past
 // `clouds.far`, plus the share below 1.
 fn cut_encode(cut: f32, near_share: f32) -> f32 {
     return ceil(cut) + clamp(near_share, 0.0, 0.99);

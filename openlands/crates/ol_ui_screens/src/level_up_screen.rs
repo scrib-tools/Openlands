@@ -1,5 +1,5 @@
-//! The level-up screen (`superfargoth/docs/specs/stats.md` "Level-up offer"), full screen and quiet
-//! (`superfargoth/docs/specs/ui-style.md`): the title and beside it what is left to pick (app-worded from
+//! The level-up screen (`openlands/docs/specs/stats.md` "Level-up offer"), full screen and quiet
+//! (`openlands/docs/specs/ui-style.md`): the title and beside it what is left to pick (app-worded from
 //! [`LevelUpScreen::picked`]); at the left a row per stat the rule set lists, with Confirm under them; at the right a picture and what
 //! the focused stat does. The screen knows no rules and no words: the app fills [`LevelUpScreenModel`] and carries out the
 //! [`LevelUpScreenEvent`].
@@ -25,7 +25,7 @@ use bevy_picking::pointer::{PointerId, PointerLocation};
 use bevy_ui::prelude::*;
 use bevy_ui::widget::NodeImageMode;
 use bevy_ui_widgets::Activate;
-use sf_ui_bevy::{RichImages, ScreenStackRes, UiNavEvent, UiOwnsFocus, UiScreenRoot};
+use ol_ui_bevy::{RichImages, ScreenStackRes, UiNavEvent, UiOwnsFocus, UiScreenRoot};
 
 use crate::kit::{self, GAP, Row};
 use crate::list_screen::{ListDetail, Painter, SHARES, write_detail};

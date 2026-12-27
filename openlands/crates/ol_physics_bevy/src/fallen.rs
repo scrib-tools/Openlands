@@ -4,10 +4,10 @@
 use bevy_app::App;
 use bevy_ecs::entity::EntityHashSet;
 use bevy_ecs::prelude::*;
-use sf_action_bevy::{ActionBody, AwaitingGround, PhysicsHeld};
-use sf_coords::WorldPos;
-use sf_physics::PhysicsWorld;
-use sf_world_bevy::ActiveWorldspace;
+use ol_action_bevy::{ActionBody, AwaitingGround, PhysicsHeld};
+use ol_coords::WorldPos;
+use ol_physics::PhysicsWorld;
+use ol_world_bevy::ActiveWorldspace;
 
 use crate::{CharacterCapsule, Physics};
 
@@ -68,11 +68,11 @@ mod tests {
 
     use bevy_math::Vec3;
     use bevy_time::{TimePlugin, TimeUpdateStrategy};
-    use sf_controller::MoverParams;
-    use sf_controller_bevy::{BlockingBodies, Locomotion};
-    use sf_coords::WorldTransform;
-    use sf_physics::{BodyDesc, CharacterShape, Layer, ShapeRef};
-    use sf_world::WorldspaceId;
+    use ol_controller::MoverParams;
+    use ol_controller_bevy::{BlockingBodies, Locomotion};
+    use ol_coords::WorldTransform;
+    use ol_physics::{BodyDesc, CharacterShape, Layer, ShapeRef};
+    use ol_world::WorldspaceId;
 
     use super::*;
     use crate::{CharacterStats, PhysicsPlugin};

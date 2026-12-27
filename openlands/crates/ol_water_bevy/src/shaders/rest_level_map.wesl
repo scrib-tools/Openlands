@@ -1,9 +1,9 @@
-// sf_water_bevy: rest bodies as an input of the water level map (`water-seams.md` J4). For every map texel
+// ol_water_bevy: rest bodies as an input of the water level map (`water-seams.md` J4). For every map texel
 // inside a body's box it writes the body's rest water: level, ground, weight 1, mesh share in channel A and
 // world-XZ flow, no foam, sea share 0 (held water) in channel B, levels and ground relative to the map's sea
 // level. Two body kinds share the pass: a solved network (the solver's quadtree cells sampled exactly like
-// `Network::sample` in `sf_water/src/network/mod.rs`, `sample_from`) and a guide body's shape (the query's
-// `contains`, `sf_water/src/query.rs`: even-odd polygon rings with holes, or the nearest segment of a ribbon).
+// `Network::sample` in `ol_water/src/network/mod.rs`, `sample_from`) and a guide body's shape (the query's
+// `contains`, `ol_water/src/query.rs`: even-odd polygon rings with holes, or the nearest segment of a ribbon).
 // A texel no body covers takes the body's value from the first covered neighbour one map texel away (the
 // dilation of `water-seams.md` "2. The draw": a brook narrower than a texel stays visible under its banks).
 // Bodies run in the order `RestBodies` gives them (networks first, then higher priority), the first covered
@@ -37,7 +37,7 @@ struct RestUniform {
     pad2: u32,
 }
 
-// One rest body; mirrors `sf_water_bevy::rest::RestBodyGpu` (96 B).
+// One rest body; mirrors `ol_water_bevy::rest::RestBodyGpu` (96 B).
 struct RestBody {
     // World XZ box: (min x, min z, max x, max z).
     bounds: vec4<f32>,
@@ -103,7 +103,7 @@ fn level_map_ground(xz: vec2<f32>) -> f32 {
     return -shore_slope(water, bed_tex, shore_smp, xz) * d;
 }
 
-// FNV-1a over (level, node.x, node.y): `sf_water::rest_hash` is the same three steps.
+// FNV-1a over (level, node.x, node.y): `ol_water::rest_hash` is the same three steps.
 fn rest_hash(level: u32, x: u32, y: u32) -> u32 {
     var h = 2166136261u;
     h = (h ^ level) * 16777619u;

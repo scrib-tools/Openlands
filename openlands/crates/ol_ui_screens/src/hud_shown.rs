@@ -1,6 +1,6 @@
 //! The HUD's parts that are only a record (ui.md "HUD layout"): one node under the HUD's root for each `ui.hud_part` with
 //! `shows`, made and despawned as the records come and go. Its place, size and opacity are the layout's
-//! (`sf_ui_bevy::hud_layout`), what it holds is filled by the systems that fill the common columns (`hud.rs`).
+//! (`ol_ui_bevy::hud_layout`), what it holds is filled by the systems that fill the common columns (`hud.rs`).
 //!
 //! A mark or bar with a part of its own is left out of its column. A part whose mark or bar is not up is not laid out.
 
@@ -10,9 +10,9 @@ use bevy_asset::AssetServer;
 use bevy_ecs::prelude::*;
 use bevy_picking::Pickable;
 use bevy_ui::prelude::*;
-use sf_ui::{HudShows, Localizer};
-use sf_ui_bevy::{HudLayout, HudPart, UiLocalizer};
-use sf_ui_css::{CONTENT_SOURCE, UiClass, asset_url};
+use ol_ui::{HudShows, Localizer};
+use ol_ui_bevy::{HudLayout, HudPart, UiLocalizer};
+use ol_ui_css::{CONTENT_SOURCE, UiClass, asset_url};
 
 use crate::hud::{HudParts, spawn_bar_row, spawn_mark};
 use crate::theme::name;
@@ -89,7 +89,7 @@ fn spawn_part(
 ) -> ShownPart {
     // A dot ends a class in a selector.
     let class = UiClass(format!("sf-hud-part {}", id.replace('.', "-")));
-    // Its insets are the layout's: such a part always has an anchor (`sf_ui::hud_layout::place_of`).
+    // Its insets are the layout's: such a part always has an anchor (`ol_ui::hud_layout::place_of`).
     // A mark or bar shows once it is up (`hud.rs`).
     let display = if matches!(shows, HudShows::Bar(_) | HudShows::Mark(_)) { Display::None } else { Display::Flex };
     let node = Node { position_type: PositionType::Absolute, display, ..Node::default() };

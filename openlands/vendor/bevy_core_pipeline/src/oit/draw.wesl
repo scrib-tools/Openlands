@@ -18,7 +18,7 @@ fn oit_draw(position: vec4f, color: vec4f) {
     {
         return;
     }
-    // superfargoth patch (bevyengine/bevy#26237)
+    // openlands patch (bevyengine/bevy#26237)
     let pixel = vec2<u32>(position.xy - view.main_pass_viewport.xy);
     let screen_index = pixel.x + pixel.y * u32(view.main_pass_viewport.z);
 

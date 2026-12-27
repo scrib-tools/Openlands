@@ -13,7 +13,7 @@ import super::fog::local_weight;
 import super::key_light::planet_lit_at;
 
 // Horizontal drift of the rain per meter of fall (slanted curtains).
-const FAR_SHEAR: f32 = 0.35; // tunables: const (twin of sf_atmos::storm, moved from cloud_trace.wesl)
+const FAR_SHEAR: f32 = 0.35; // tunables: const (twin of ol_atmos::storm, moved from cloud_trace.wesl)
 
 // The ground's Lambertian bounce of the light, seen from below.
 fn ground_bounce(up: vec3<f32>, l: vec3<f32>, light_color: vec3<f32>) -> vec3<f32> {
@@ -23,41 +23,41 @@ fn ground_bounce(up: vec3<f32>, l: vec3<f32>, light_color: vec3<f32>) -> vec3<f3
 }
 
 // The storm shape (CW-1, weather/distant-weather.md "CW-1 Storm shape"; CPU twin
-// `sf_atmos::storm`): the medium of `far_weather`, but the rain hangs under the clouds'
+// `ol_atmos::storm`): the medium of `far_weather`, but the rain hangs under the clouds'
 // thick cores (not the whole region column), its region edge is re-blended over
 // `storm_edge_m` with world-anchored noise (not the band at in-storm extinction), and the
 // march is analytic: fixed quadratic samples, density linear between them, closed form per
 // segment (Hillaire 2015). The result is a continuous function of the ray, so an edge pixel
 // no longer flips in and out per frame.
-const STORM_SEGMENTS: u32 = 16u; // tunables: const (twin of sf_atmos::storm, moved from cloud_trace.wesl)
-const CORE_FIELD: f32 = 0.4; // tunables: const (twin of sf_atmos::storm, moved from cloud_trace.wesl)
-const CORE_RAMP: f32 = 0.25; // tunables: const (twin of sf_atmos::storm, moved from cloud_trace.wesl)
-const STORM_T0: f32 = 32.0; // tunables: const (twin of sf_atmos::storm, moved from cloud_trace.wesl)
+const STORM_SEGMENTS: u32 = 16u; // tunables: const (twin of ol_atmos::storm, moved from cloud_trace.wesl)
+const CORE_FIELD: f32 = 0.4; // tunables: const (twin of ol_atmos::storm, moved from cloud_trace.wesl)
+const CORE_RAMP: f32 = 0.25; // tunables: const (twin of ol_atmos::storm, moved from cloud_trace.wesl)
+const STORM_T0: f32 = 32.0; // tunables: const (twin of ol_atmos::storm, moved from cloud_trace.wesl)
 // Distances (m) where the edge sharpens from the map's band to the narrow edge (S2: the near FX hand-off).
-const STORM_NEAR_SHARP: vec2<f32> = vec2(128.0, 256.0); // tunables: const (twin of sf_atmos::storm, moved from cloud_trace.wesl)
+const STORM_NEAR_SHARP: vec2<f32> = vec2(128.0, 256.0); // tunables: const (twin of ol_atmos::storm, moved from cloud_trace.wesl)
 // Edge-noise periods per map window (an integer: seamless across the toroidal wrap).
-const EDGE_NOISE_TILES: f32 = 24.0; // tunables: const (twin of sf_atmos::storm, moved from cloud_trace.wesl)
+const EDGE_NOISE_TILES: f32 = 24.0; // tunables: const (twin of ol_atmos::storm, moved from cloud_trace.wesl)
 
 fn inverse_smoothstep(y: f32) -> f32 {
     return 0.5 - sin(asin(1.0 - 2.0 * saturate(y)) / 3.0);
 }
 
 // Signed distance (m, + on the wetter side) to the border from the fraction `s` of the map's
-// band blend (`sf_weather::border_weight`, a smoothstep over ±half the band).
+// band blend (`ol_weather::border_weight`, a smoothstep over ±half the band).
 fn border_distance(s: f32, band_m: f32) -> f32 {
     let half = 0.5 * max(band_m, 1.0);
     let x = 2.0 * saturate(s) - 1.0;
     return half * sign(x) * inverse_smoothstep(abs(x));
 }
 
-// `sf_atmos::storm::edge_profile`: `border_weight`'s shape at half-width `h` (h = half the
+// `ol_atmos::storm::edge_profile`: `border_weight`'s shape at half-width `h` (h = half the
 // band, no noise: the map's own blend).
 fn edge_profile(d: f32, h: f32) -> f32 {
     let t = min(abs(d) / max(h, 1e-3), 1.0);
     return 0.5 + 0.5 * sign(d) * t * t * (3.0 - 2.0 * t);
 }
 
-// `sf_atmos::storm::edge_half_width` (S2): the edge widened to the march's sample spacing at
+// `ol_atmos::storm::edge_half_width` (S2): the edge widened to the march's sample spacing at
 // `t` × `along` (|horizontal ray · border normal|), back to half the band near the camera
 // (the near FX's ramp), capped at half the band.
 fn edge_half_width(t: f32, span: f32, along: f32) -> f32 {
@@ -68,7 +68,7 @@ fn edge_half_width(t: f32, span: f32, along: f32) -> f32 {
     return min(max(max(edge, spacing), near), max(half, edge));
 }
 
-// `sf_atmos::storm::sharpen_border_width`.
+// `ol_atmos::storm::sharpen_border_width`.
 fn sharpen_border(p: f32, lo: f32, hi: f32, noise: f32, h: f32) -> f32 {
     let range = hi - lo;
     if range <= 1e-6 * max(abs(hi), 1e-6) {
@@ -85,7 +85,7 @@ fn rain_core(field: f32, cells: f32, coverage: f32, storm: f32) -> f32 {
     return max(ramp(lo, lo + CORE_RAMP, field), saturate(storm) * ramp(0.55, 0.85, cells));
 }
 
-// `sf_atmos::storm::visible_base`: halfway up the bottom ramp of `height_gradient` (cloud_common).
+// `ol_atmos::storm::visible_base`: halfway up the bottom ramp of `height_gradient` (cloud_common).
 fn visible_base(base: f32, thickness: f32, kind: f32) -> f32 {
     return base + 0.5 * mix(0.07, 0.22, saturate(kind)) * max(thickness, 0.0);
 }

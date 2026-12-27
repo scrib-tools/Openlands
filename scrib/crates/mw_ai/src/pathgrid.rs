@@ -14,8 +14,8 @@ use glam::DVec3;
 use mw_world::convert::{CELL_UNITS, UNIT_METERS_F64};
 use petgraph::graph::{DiGraph, NodeIndex};
 use petgraph::visit::{EdgeFiltered, EdgeRef};
-use sf_coords::WorldPos;
-use sf_records::{RecordDb, RecordId};
+use ol_coords::WorldPos;
+use ol_records::{RecordDb, RecordId};
 use tes3::esp::{Cell, PathGrid};
 
 /// The cell a pathgrid belongs to.

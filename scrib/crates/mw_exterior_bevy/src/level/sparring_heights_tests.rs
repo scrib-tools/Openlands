@@ -11,19 +11,19 @@ use mw_game_core::player::PlayerBody;
 use mw_player_bevy::combat::Stance;
 use mw_player_bevy::dummy::{self, TrainingDummy};
 use mw_player_bevy::{PLAYER_CHARACTER, feel};
-use sf_action::{ActionClass, ActionState, CharacterParams, PlayerId, RuleKey, SlotKey};
-use sf_action_bevy::{ActionBody, ActionCharacter, InputTaken, PlayerControls, PlayerInput};
-use sf_anim::{SocketTrack, Trs};
-use sf_camera::{Look, ViewChoice};
-use sf_camera_bevy::PlayerCamera;
-use sf_combat::LeanRules;
-use sf_combat_bevy::{CombatData, HitLanded};
-use sf_controller::Locomotion;
-use sf_coords::WorldPos;
-use sf_level::Level;
-use sf_tunables_bevy::{SetBy, SetTunable, Tunables};
-use sf_ui::{SettingsStore, UiRegistry};
-use sf_ui_bevy::{UiRegistryRes, UiSettingsStore};
+use ol_action::{ActionClass, ActionState, CharacterParams, PlayerId, RuleKey, SlotKey};
+use ol_action_bevy::{ActionBody, ActionCharacter, InputTaken, PlayerControls, PlayerInput};
+use ol_anim::{SocketTrack, Trs};
+use ol_camera::{Look, ViewChoice};
+use ol_camera_bevy::PlayerCamera;
+use ol_combat::LeanRules;
+use ol_combat_bevy::{CombatData, HitLanded};
+use ol_controller::Locomotion;
+use ol_coords::WorldPos;
+use ol_level::Level;
+use ol_tunables_bevy::{SetBy, SetTunable, Tunables};
+use ol_ui::{SettingsStore, UiRegistry};
+use ol_ui_bevy::{UiRegistryRes, UiSettingsStore};
 
 use super::archery_tests::{game_with, open, records};
 use super::sparring_lab::LEVEL;
@@ -78,7 +78,7 @@ impl Lab {
     fn new(view: ViewChoice) -> Self {
         let level = level();
         let mut app = game_with(&level, records(std::iter::empty()), |app| {
-            let (settings, _) = UiRegistry::build(&sf_records::RecordDb::new());
+            let (settings, _) = UiRegistry::build(&ol_records::RecordDb::new());
             app.insert_resource(UiSettingsStore(SettingsStore::new(&settings))).insert_resource(UiRegistryRes(settings));
             app.init_resource::<Hits>().add_systems(Update, |mut m: MessageReader<HitLanded>, mut h: ResMut<Hits>| h.0.extend(m.read().map(|h| h.defender)));
             dummy::add(app);
@@ -251,14 +251,14 @@ fn the_scene_turns_on_what_the_game_has_off() {
     let mut lab = Lab::new(ViewChoice::ThirdPerson);
     let live = |lab: &Lab| {
         let world = lab.app.world();
-        let cone = world.resource::<sf_combat_bevy::LockConfig>().soft.cone.to_degrees().round();
+        let cone = world.resource::<ol_combat_bevy::LockConfig>().soft.cone.to_degrees().round();
         (world.resource::<CombatData>().lean, cone, world.get::<ActionCharacter>(lab.body).unwrap().params.accept_early_ticks > 0)
     };
     assert!(matches!(live(&lab), (LeanRules { to_target: true, by_view: false, .. }, 30.0, false)));
     lab.scene();
     assert!(matches!(live(&lab), (LeanRules { to_target: true, by_view: true, .. }, 45.0, true)));
     let world = lab.app.world();
-    assert_eq!(world.resource::<UiSettingsStore>().0.get_bool(sf_combat_bevy::settings::EARLY_BUFFER_KEY), Some(false));
+    assert_eq!(world.resource::<UiSettingsStore>().0.get_bool(ol_combat_bevy::settings::EARLY_BUFFER_KEY), Some(false));
     let (level, tunables) = (crate::level::kit::find(LEVEL).unwrap().expect("a kit"), world.resource::<Tunables>());
     for (name, _) in scene_sets() {
         assert!(level.rows().any(|r| format!("{r:?}").contains(&name)) && tunables.id(&name).is_some(), "{name} is on the panel");

@@ -12,7 +12,7 @@ use super::*;
 /// apart. What a change here adds or removes is the difference between two runs.
 fn system_counts() -> Vec<(InternedScheduleLabel, usize)> {
     let mut app = App::new();
-    app.add_plugins((TaskPoolPlugin::default(), bevy_time::TimePlugin, bevy_input::InputPlugin, sf_console_bevy::sf_tunables_bevy::TunablesPlugin));
+    app.add_plugins((TaskPoolPlugin::default(), bevy_time::TimePlugin, bevy_input::InputPlugin, ol_console_bevy::ol_tunables_bevy::TunablesPlugin));
     app.add_plugins(AssetPlugin::default());
     let count = |app: &App| {
         let schedules = app.world().resource::<Schedules>();
@@ -112,7 +112,7 @@ fn a_pause_switches_the_input_once_and_a_revive_under_it_is_switched_off_again()
     }
     assert!(!listens(&app, player));
     assert_eq!(writes(&mut app), 1, "one insert for the pause");
-    // `sf_death_bevy` brings the player back with its input on, whatever is open.
+    // `ol_death_bevy` brings the player back with its input on, whatever is open.
     app.world_mut().entity_mut(player).insert(ContextActivity::<PlayerControls>::ACTIVE);
     app.update();
     assert!(!listens(&app, player), "still paused");
@@ -120,7 +120,7 @@ fn a_pause_switches_the_input_once_and_a_revive_under_it_is_switched_off_again()
     app.update();
     assert!(listens(&app, player));
     // A dead body's input belongs to the death cycle.
-    app.world_mut().entity_mut(player).insert((sf_death_bevy::Dead, ContextActivity::<PlayerControls>::INACTIVE));
+    app.world_mut().entity_mut(player).insert((ol_death_bevy::Dead, ContextActivity::<PlayerControls>::INACTIVE));
     app.update();
     assert!(!listens(&app, player), "dead: left off");
 }
@@ -132,7 +132,7 @@ fn the_free_camera_is_switched_off_once() {
     let body = app.world_mut().spawn(PlayerBody).id();
     app.insert_resource(PlayerMode { on: true, paused: false, body: Some(body), last_ground: None })
         .insert_resource(PlayerVisual { capsule: Handle::default(), nose: Handle::default(), material: Handle::default() })
-        .insert_resource(sf_ui_bevy::UiKeymap(mw_controls_bevy::keymap()))
+        .insert_resource(ol_ui_bevy::UiKeymap(mw_controls_bevy::keymap()))
         .insert_resource(Physics::default())
         .init_resource::<PlayerStart>()
         .init_resource::<ArrivalSpot>()
@@ -160,8 +160,8 @@ fn the_free_camera_is_switched_off_once() {
 /// fighter's own turn limit lasts for the tick it was set in.
 #[test]
 fn a_still_store_is_read_once() {
-    use sf_action::VIEW_FACING_TUNABLES;
-    use sf_console_bevy::sf_tunables_bevy::{SetBy, SetTunable, TunablesAppExt, TunablesPlugin};
+    use ol_action::VIEW_FACING_TUNABLES;
+    use ol_console_bevy::ol_tunables_bevy::{SetBy, SetTunable, TunablesAppExt, TunablesPlugin};
 
     use crate::camera_tune::{self, Part, StoreReads};
     let (mut app, player) = tests::app_setup(60, &mw_controls_bevy::keymap(), |app| {
@@ -207,7 +207,7 @@ fn a_still_store_is_read_once() {
 #[test]
 fn known_creatures_are_not_looked_at_again() {
     use creature_fighters::{CreatureRigs, RigLooks, start_rig_builds};
-    use sf_character_bevy::CharacterBody;
+    use ol_character_bevy::CharacterBody;
     use tests_npc::{creature, creature_asset, walker};
     let (mut app, player) = tests::app_setup(60, &mw_controls_bevy::keymap(), |app| {
         vitals::testing::add_stats(app);
@@ -237,13 +237,13 @@ fn known_creatures_are_not_looked_at_again() {
     // Its animator comes five frames after its body.
     let late = creature(&mut app, player, 3.0, "late", Arc::clone(&asset));
     let rig = app.world().get::<CharacterBody>(late).unwrap().body;
-    let animator = app.world_mut().entity_mut(rig).take::<sf_anim_bevy::Animator>().unwrap();
+    let animator = app.world_mut().entity_mut(rig).take::<ol_anim_bevy::Animator>().unwrap();
     assert_eq!(looks(&mut app, 5), 5, "only the one that waits");
     assert!(!known(&app, "late"));
     app.world_mut().entity_mut(rig).insert(animator);
     assert_eq!(looks(&mut app, 1), 1);
     assert!(known(&app, "late"), "in the frame its rig is there");
-    // A body swapped in place, as `sf_character_bevy` dresses, and one that walks again.
+    // A body swapped in place, as `ol_character_bevy` dresses, and one that walks again.
     app.world_mut().get_mut::<CharacterBody>(late).unwrap().skeleton = "swapped".into();
     assert_eq!(looks(&mut app, 1), 1);
     assert!(known(&app, "swapped"));
@@ -313,7 +313,7 @@ fn without_a_fighter_no_fighter_system_runs() {
     assert_eq!(now[8], rest[8], "nobody to bury");
     tests::hold_key(&mut app, KeyCode::KeyF, false);
     // Its death, told in the tick the blow lands, and the burial in the next one.
-    app.world_mut().write_message(sf_combat_bevy::CombatantDied { who: npc, killer: None });
+    app.world_mut().write_message(ol_combat_bevy::CombatantDied { who: npc, killer: None });
     tests_npc::frames(&mut app, 1);
     assert!(app.world().get::<Dying>(npc).is_some());
     tests_npc::frames(&mut app, 1);
@@ -328,7 +328,7 @@ fn without_a_fighter_no_fighter_system_runs() {
 #[test]
 fn without_a_dummy_no_dummy_system_runs() {
     use dummy::{KnockdownBlow, KnockdownPrimed, LethalNextHit, arm, dummy_sheet, engage, land_knockdown, mark_boss, prime_knockdown, prime_lethal, refill, release};
-    use sf_combat_bevy::Combatant;
+    use ol_combat_bevy::Combatant;
     use tests::Statics;
     let (mut app, player) = tests_combat::armed_with(|_| {});
     dummy::systems::<Statics>(&mut app);
@@ -354,7 +354,7 @@ fn without_a_dummy_no_dummy_system_runs() {
     let own = tier(&app);
     app.world_mut().resource_mut::<KnockdownBlow>().armed = true;
     tests_npc::frames(&mut app, 1);
-    assert!(tier(&app) == sf_combat::Tier::Knockdown && own != sf_combat::Tier::Knockdown);
+    assert!(tier(&app) == ol_combat::Tier::Knockdown && own != ol_combat::Tier::Knockdown);
     app.world_mut().resource_mut::<KnockdownBlow>().armed = false;
     tests_npc::frames(&mut app, 1);
     assert!(tier(&app) == own && app.world().get::<KnockdownPrimed>(player).is_none(), "given back");
@@ -375,7 +375,7 @@ fn without_a_dummy_no_dummy_system_runs() {
     tests_npc::frames(&mut app, 1);
     assert!(app.world().get::<Combatant>(d).is_some() && !app.world().entity(d).contains::<AwaitingGround>(), "in the frame it came");
     tests_npc::frames(&mut app, 1);
-    assert!(app.world().get::<sf_combat_bevy::npc::NpcEngage>(d).unwrap().target.is_some(), "in the next tick");
+    assert!(app.world().get::<ol_combat_bevy::npc::NpcEngage>(d).unwrap().target.is_some(), "in the next tick");
 }
 
 /// When each kind of message was first seen behind the systems that follow a hit, by tick: hits, noises, sounds.
@@ -384,10 +384,10 @@ struct FirstSeen([Option<u32>; 3]);
 
 #[allow(clippy::needless_pass_by_value)] // system parameters
 fn first_seen(
-    tick: Res<sf_action_bevy::ActionTick>,
-    mut hits: MessageReader<sf_combat_bevy::HitLanded>,
-    mut noises: MessageReader<sf_ai_bevy::NoiseEvent>,
-    mut sounds: MessageReader<sf_audio_bevy::PlaySound>,
+    tick: Res<ol_action_bevy::ActionTick>,
+    mut hits: MessageReader<ol_combat_bevy::HitLanded>,
+    mut noises: MessageReader<ol_ai_bevy::NoiseEvent>,
+    mut sounds: MessageReader<ol_audio_bevy::PlaySound>,
     mut first: ResMut<FirstSeen>,
 ) {
     for (n, seen) in [hits.read().count(), noises.read().count(), sounds.read().count()].into_iter().zip(&mut first.0) {
@@ -404,7 +404,7 @@ fn without_a_hit_no_hit_system_runs() {
     use crate::blow_sounds::play_hit_sounds;
     use hit_feel::{HitSystems, show_hits};
     let (mut app, player) = tests_npc::armed_with(|app| {
-        app.add_message::<sf_ai_bevy::NoiseEvent>().add_message::<sf_anim_bevy::tint::TintRequested>();
+        app.add_message::<ol_ai_bevy::NoiseEvent>().add_message::<ol_anim_bevy::tint::TintRequested>();
         hit_feel::add(app, Some(tests_hit_fx::records("[]")));
         combat_noise::add(app);
         hit_tint::add(app);
@@ -423,7 +423,7 @@ fn without_a_hit_no_hit_system_runs() {
         ]
     };
     // A swing is heard before it lands: only what follows a hit counts here.
-    tests_hit_fx::set(&mut app, "combat.sound.swing.enabled", sf_console_bevy::sf_tunables_bevy::Value::Bool(false));
+    tests_hit_fx::set(&mut app, "combat.sound.swing.enabled", ol_console_bevy::ol_tunables_bevy::Value::Bool(false));
     let npc = tests_npc::walker(&mut app, player, 1.2);
     tests_npc::tap_f(&mut app);
     let rest = runs(&app);

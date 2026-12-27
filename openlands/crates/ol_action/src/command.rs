@@ -6,8 +6,8 @@ use std::collections::VecDeque;
 
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
-use sf_coords::WorldPos;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_coords::WorldPos;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
 
 use crate::ids::{PlayerId, TICK_HZ, Tick};
 
@@ -33,7 +33,7 @@ pub enum ActionClass {
     /// Held: free-run (action.md "Mode profiles"). Never latched.
     Sprint,
     /// Held: sneak. Hold or toggle is the player's input setting, applied before the command
-    /// (`sf_ui::PressMode`), so the action layer only sees the state. Never latched.
+    /// (`ol_ui::PressMode`), so the action layer only sees the state. Never latched.
     Sneak,
     /// Uses the ability the host readied (a spell, a skill): what it is, and which move plays, is host state
     /// ([`crate::Sense::variant`]).
@@ -183,7 +183,7 @@ pub struct Command {
     /// view"): the stick strafes, a sprint inside a forward cone faces its run, and standing still
     /// the feet stay planted until the view is past a limit. Input, as [`Self::face_view`].
     pub turn_with_view: bool,
-    /// A change of direction goes straight from the old line to the new one, no curve between ([`sf_controller::SpringParams::straight`]):
+    /// A change of direction goes straight from the old line to the new one, no curve between ([`ol_controller::SpringParams::straight`]):
     /// a view that looks along its own way sees every curve nobody asked for. Input, as [`Self::face_view`].
     #[serde(default)]
     pub straight: bool,

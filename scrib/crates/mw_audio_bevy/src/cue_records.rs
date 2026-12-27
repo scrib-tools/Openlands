@@ -1,12 +1,12 @@
 //! The `sf.audio.cue` records into the game's cues, at the start and after a dev build's reload: a sound under more names, each with
-//! its own range of pitch and volume (superfargoth `docs/specs/audio.md` "Cues").
+//! its own range of pitch and volume (openlands `docs/specs/audio.md` "Cues").
 
 use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
 use bevy_log::warn;
 use mw_boot_bevy::hot_reload::LiveRecords;
-use sf_audio_bevy::{AudioBank, AudioCues, AudioSystems};
-use sf_records::RecordDb;
+use ol_audio_bevy::{AudioBank, AudioCues, AudioSystems};
+use ol_records::RecordDb;
 
 pub(super) fn add(app: &mut App, db: &RecordDb) {
     let world = app.world_mut();

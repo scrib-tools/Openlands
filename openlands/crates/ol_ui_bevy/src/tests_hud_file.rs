@@ -5,11 +5,11 @@ use std::path::Path;
 use bevy::input::InputPlugin;
 use bevy::prelude::*;
 use bevy_enhanced_input::prelude::*;
-use sf_mods::Profile;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_tunables_bevy::{SetBy, Tunables, Value};
-use sf_ui::hud_layout::Anchor9;
-use sf_ui::{HudLayoutDef, HudPlace};
+use ol_mods::Profile;
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_tunables_bevy::{SetBy, Tunables, Value};
+use ol_ui::hud_layout::Anchor9;
+use ol_ui::{HudLayoutDef, HudPlace};
 
 use crate::*;
 
@@ -21,7 +21,7 @@ const LAYOUTS: &str = r#"
 
 fn records(layouts: &str) -> RecordDb {
     let mut db = RecordDb::new();
-    sf_ui::register_hud_kinds(&mut db).unwrap();
+    ol_ui::register_hud_kinds(&mut db).unwrap();
     let source = db.add_source("harbour", &[]);
     assert!(apply_record_file(&mut db, source, &format!("[{PART}{layouts}]"), RecordFormat::Ron).unwrap().errors.is_empty());
     db
@@ -29,7 +29,7 @@ fn records(layouts: &str) -> RecordDb {
 
 fn app(dir: Option<&Path>, name: &str) -> App {
     let mut app = App::new();
-    app.add_plugins((MinimalPlugins, InputPlugin, EnhancedInputPlugin, SfUiPlugin));
+    app.add_plugins((MinimalPlugins, InputPlugin, EnhancedInputPlugin, OlUiPlugin));
     app.world_mut().resource_mut::<HudLayout>().set_records(&records(LAYOUTS));
     app.insert_resource(profile(dir, name));
     app.finish();
@@ -108,7 +108,7 @@ fn a_broken_file_stays_until_a_new_layout_is_kept() {
     assert_eq!(std::fs::read_to_string(&file).unwrap(), broken);
 
     assert!(keep(&mut app, moved()));
-    assert_eq!(sf_ui::read_hud_layout(&file).unwrap().as_ref(), Some(app.world().resource::<HudLayout>().player()));
+    assert_eq!(ol_ui::read_hud_layout(&file).unwrap().as_ref(), Some(app.world().resource::<HudLayout>().player()));
     assert_eq!(std::fs::read_to_string(dir.path().join("anna.hud.broken.ron")).unwrap(), broken);
 }
 

@@ -18,7 +18,7 @@ Confirm finishes from any tab. A default there is a proposal, not an answer. Oth
 ## Data (framework records)
 
 - `sf.chargen.flow`: `{ steps: [{ id, title, kind, source, default, required }] }`.
-- Step kinds are the Rust verbs: `text`, `pick_one`, `review`. A form (`build`) and a `questionnaire` are ways to a window's pick (`Way`, `sf_rpg/src/chargen.rs`).
+- Step kinds are the Rust verbs: `text`, `pick_one`, `review`. A form (`build`) and a `questionnaire` are ways to a window's pick (`Way`, `ol_rpg/src/chargen.rs`).
 - `source`: `Options("<group>")` reads `sf.chargen.option` `{ group, name, text, icon, requires, grants }`; `Host("<name>")` asks the
   game's provider for the same option view, so race, class and birthsign records are projected, never copied.
 - `grants` (generic): set or add a stat, raise or tag a skill, learn a source (spell, power, ability), add an item.
@@ -28,8 +28,8 @@ Confirm finishes from any tab. A default there is a proposal, not an answer. Oth
 
 | Part | Where | Knows |
 |---|---|---|
-| Flow, options, choices (`ChargenChoices`: step id to pick), "what is missing", merge of grants | `sf_rpg` (Bevy-free), beside `level_up.rs` | no game, no UI |
-| The screen: line of steps, list, figure, the chosen one with its picture, "go on", Confirm | `sf_ui_screens`, pattern `level_up_screen.rs` (model in, events out, no words) | no rules |
+| Flow, options, choices (`ChargenChoices`: step id to pick), "what is missing", merge of grants | `ol_rpg` (Bevy-free), beside `level_up.rs` | no game, no UI |
+| The screen: line of steps, list, figure, the chosen one with its picture, "go on", Confirm | `ol_ui_screens`, pattern `level_up_screen.rs` (model in, events out, no words) | no rules |
 | The host: provider for `race`, `sex`, `head`, `hair`, `class`, `birthsign`; preview; apply | `mw_rpg_bevy`, pattern `level_up.rs` | Morrowind |
 
 **The preview is the result.** Host builds the sheet with the code that starts the game (`new_player`: `chargen_ops`, start spells,
@@ -39,13 +39,13 @@ Confirm finishes from any tab. A default there is a proposal, not an answer. Oth
 
 - `mw_stats::chargen_ops(table, gmst, player, Chargen { race, female, class })` (`mw_stats/src/init.rs:321`): attributes, skills, health.
 - `MwStats::player_spells(birthsign)` with `skill_spells`: start spells by skill, race powers, birthsign spells.
-- `sf_rpg::chargen`: `ChargenFlow` / `ChargenChoices`; the flow `new_game` in `bevyrrowind/base/records/chargen.ron`, whose
+- `ol_rpg::chargen`: `ChargenFlow` / `ChargenChoices`; the flow `new_game` in `scrib/base/records/chargen.ron`, whose
   defaults are the quick start (a Dark Elf spellsword under The Lady). Its `grants` (`item`, `best_of` a stat) are what every new
   character starts with (`mw_rpg_bevy/src/chargen.rs` `give_start`, New Game only); Morrowind's flow gives nothing since 2026-12-25 (owner).
   `sf.chargen.option` and its grants: slice 4.
 - `new_player` (`mw_rpg_bevy/src/stats.rs`) takes the `PlayerIdentity` (`chargen.rs`), saved with the character;
   `apply_identity` replaces the living player. Without one (older save, no flow): the `player` record.
-- The screen: `sf_ui_screens/src/chargen_screen.rs`; its host `mw_rpg_bevy/src/chargen_screen.rs` (providers, option texts, preview
+- The screen: `ol_ui_screens/src/chargen_screen.rs`; its host `mw_rpg_bevy/src/chargen_screen.rs` (providers, option texts, preview
   through `stats::preview`, names suggested from the people of that race and sex). `skip: true` on the flow: no screen.
 - New Game: `mw_exterior_bevy/src/main_menu.rs`. Dev runs (`view`, `scene`) skip creation (owner, DECISIONS 2026-10-26).
 
@@ -67,9 +67,9 @@ Slice 3 comes before the feature is called done: a creator whose choice nobody n
 ## Windows instead of tabs (built 2026-12-23, headless only, off)
 
 `show: windows` on the flow asks the same steps in one window after another, in the order of its `windows` (`ChargenWindow`: id, title, steps,
-what it says when a pick is missing). `ChargenWalk` (`sf_rpg/src/chargen/walk.rs`) is the stage machine: Done, Back, reopened from the review; `chained` for a
-new game, `scripted` where a script opens each window. The screen is `sf_ui_screens/src/chargen_windows.rs`. Windows that cannot make a character
-(`windows_problem`) are not shown: the tabs are, with a warning. Morrowind's use and what is still to come: `bevyrrowind/docs/specs/chargen-classic.md`.
+what it says when a pick is missing). `ChargenWalk` (`ol_rpg/src/chargen/walk.rs`) is the stage machine: Done, Back, reopened from the review; `chained` for a
+new game, `scripted` where a script opens each window. The screen is `ol_ui_screens/src/chargen_windows.rs`. Windows that cannot make a character
+(`windows_problem`) are not shown: the tabs are, with a warning. Morrowind's use and what is still to come: `scrib/docs/specs/chargen-classic.md`.
 
 ## Head and hair (built 2026-12-22, headless only)
 
@@ -120,7 +120,7 @@ to the class step or the menu. The result is not a question: Back there leaves t
 A column of the screen shows the body of the picks, in New Game and over a running game (`mw_rpg_bevy/src/chargen_figure.rs`).
 
 - **It needs no world.** Checked in the code: the character content is there from the app's build; building a body, posing it and
-  placing it wait for no phase and no fixed tick; `big_space` places what stands outside a world; `sf_stage_bevy` brings its own
+  placing it wait for no phase and no fixed tick; `big_space` places what stands outside a world; `ol_stage_bevy` brings its own
   camera and lights. The screen pauses the game clock, so the body animates as an `AnimPreview`, on real time.
 - **It is nobody in the game:** a ready recipe (`Character::Recipe`), not a record character, so nothing gives it stats, a voice or
   talk; on no render layer; no physics. It goes with the screen's `ChargenHost`, by an observer; no screen, no cost.

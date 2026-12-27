@@ -2,7 +2,7 @@
 // the camera to the weather map's half width, its running column stored per slice. No scene depth and
 // no jitter: no silhouette and no noise can show in it. The samples, medium and light are the storm
 // shape's (`storm_march.wesl`), as the trace used to add them into the cloud colour. CPU twin:
-// `sf_atmos::far_weather::march`.
+// `ol_atmos::far_weather::march`.
 
 import bevy_pbr::atmosphere::{
     bindings::{view, settings, atmosphere_lut_sampler},

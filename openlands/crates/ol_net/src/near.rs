@@ -7,7 +7,7 @@
 use std::net::SocketAddr;
 
 use serde::{Deserialize, Serialize};
-use sf_ids::{MAX_PLAYERS, PlayerId};
+use ol_ids::{MAX_PLAYERS, PlayerId};
 
 use crate::wire::{decode, encode, tidy_name};
 

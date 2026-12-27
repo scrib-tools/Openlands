@@ -5,8 +5,8 @@
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
-use sf_rpg::rules::{Condition, FactKey, FactResolver, FactTable, FactValue, KeyError, RuleError};
-use sf_stats::{Role, SheetRead, StatKey, StatKind, StatTable};
+use ol_rpg::rules::{Condition, FactKey, FactResolver, FactTable, FactValue, KeyError, RuleError};
+use ol_stats::{Role, SheetRead, StatKey, StatKind, StatTable};
 
 use crate::active::{ActiveSet, ActorRef};
 use crate::def::{EffectTable, Tag};

@@ -1,6 +1,6 @@
 [package]
-name = "sf_ai"
-description = "Bevy-free NPC AI core for superfargoth (ai.md): ids, the per-actor decision trace (AI1), typed world state and the record-built HTN library and planner (AI2), the per-actor directive stack and its policy seam (AI4); drives and tiers follow in later slices"
+name = "ol_ai"
+description = "Bevy-free NPC AI core for openlands (ai.md): ids, the per-actor decision trace (AI1), typed world state and the record-built HTN library and planner (AI2), the per-actor directive stack and its policy seam (AI4); drives and tiers follow in later slices"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,22 +11,22 @@ license.workspace = true
 doctest = false
 
 [dependencies]
-# The shipped concern and drive rows (`superfargoth/base/`).
-sf_base.workspace = true
+# The shipped concern and drive rows (`openlands/base/`).
+ol_base.workspace = true
 glam = { workspace = true, features = ["serde"] }
 serde.workspace = true
 serde_json.workspace = true
 # `CalendarView`: schedule windows are minutes of the calendar day (AI11a); Bevy-free core.
-sf_calendar.workspace = true
-sf_coords.workspace = true
-sf_ids.workspace = true
+ol_calendar.workspace = true
+ol_coords.workspace = true
+ol_ids.workspace = true
 # `RouteLeg`, `LinkSide`, `LinkKind`, `DoorState` of the `Traverse` operator (AI12a); Bevy-free core.
-sf_nav.workspace = true
-sf_records.workspace = true
+ol_nav.workspace = true
+ol_records.workspace = true
 # `GameTime`, the logical clock directives expire on (AI4).
-sf_rpg.workspace = true
+ol_rpg.workspace = true
 # `Location` and `PlacementId` in `DirectiveKind` (AI4).
-sf_world.workspace = true
+ol_world.workspace = true
 smallvec.workspace = true
 thiserror.workspace = true
 

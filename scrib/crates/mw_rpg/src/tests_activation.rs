@@ -5,8 +5,8 @@ use mw_script::ast::VarType;
 use mw_script::{
     FunctionTable, GlobalInstances, Interpreter, LocalInstances, LocalKey, MemberLookup, ScriptSet, first_unbound,
 };
-use sf_records::RecordId;
-use sf_rpg::{ActorKey, CharacterRpg, ConversationCtx, PlayerId, WorldRpg};
+use ol_records::RecordId;
+use ol_rpg::{ActorKey, CharacterRpg, ConversationCtx, PlayerId, WorldRpg};
 
 use crate::questions::{AnswerRule, Asker, Question, ScriptQuestions, listens};
 use crate::{

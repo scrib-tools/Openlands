@@ -7,9 +7,9 @@ use bevy_input::gamepad::GamepadButton;
 use bevy_input::mouse::MouseMotion;
 use bevy_math::Vec2;
 use bevy_window::{CursorOptions, PrimaryWindow, Window};
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_ui::UiRegistry;
-use sf_ui_bevy::{ScreenStackRes, SfUiPlugin};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_ui::UiRegistry;
+use ol_ui_bevy::{ScreenStackRes, OlUiPlugin};
 
 use crate::tests::{hold_button, spawn_pad};
 use crate::{PlayerMode, grab_cursor, menu_cursor::hide_menu_cursor};
@@ -24,7 +24,7 @@ fn tap(app: &mut App, pad: Entity) {
 #[test]
 fn the_pad_hides_the_menu_cursor_and_the_mouse_brings_it_back() {
     let mut app = App::new();
-    app.add_plugins((bevy_app::TaskPoolPlugin::default(), bevy_time::TimePlugin, InputPlugin, bevy_enhanced_input::prelude::EnhancedInputPlugin, SfUiPlugin))
+    app.add_plugins((bevy_app::TaskPoolPlugin::default(), bevy_time::TimePlugin, InputPlugin, bevy_enhanced_input::prelude::EnhancedInputPlugin, OlUiPlugin))
         .insert_resource(PlayerMode { on: false, paused: false, body: None, last_ground: None })
         .add_systems(Update, (grab_cursor, hide_menu_cursor).chain());
     app.finish();
@@ -35,7 +35,7 @@ fn the_pad_hides_the_menu_cursor_and_the_mouse_brings_it_back() {
     assert!(!shown(&app), "play hides it");
 
     let mut db = RecordDb::new();
-    sf_ui::register_kinds(&mut db).unwrap();
+    ol_ui::register_kinds(&mut db).unwrap();
     let base = db.add_source("base", &[]);
     let list = r#"[define(kind: "ui.screen", id: "list", value: (layer: Menu, implementation: Template("list")))]"#;
     assert!(apply_record_file(&mut db, base, list, RecordFormat::Ron).unwrap().errors.is_empty());

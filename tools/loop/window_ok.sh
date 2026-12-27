@@ -6,7 +6,7 @@
 set -u
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # The same test of a busy owner as owner_launch.sh, read from there so there is one copy.
-eval "$(awk '/^owner_busy\(\) \{/{on=1} on{print} on&&/tr -d/{last=1} last&&/^\}/{exit}' "$root/bevyrrowind/tools/owner_launch.sh")"
+eval "$(awk '/^owner_busy\(\) \{/{on=1} on{print} on&&/tr -d/{last=1} last&&/^\}/{exit}' "$root/scrib/tools/owner_launch.sh")"
 declare -F owner_busy > /dev/null || { echo "owner_busy not found in owner_launch.sh"; exit 1; }
 why="$(owner_busy)"; [ -n "$why" ] && { echo "owner busy: $why"; exit 1; }
 [ "${1:-}" = bench ] || exit 0
@@ -20,5 +20,5 @@ public static class I { [DllImport("user32.dll")] public static extern bool GetL
 $i = New-Object LI; $i.cb = 8; [void][I]::GetLastInputInfo([ref]$i); [int](([uint32][Environment]::TickCount - $i.t) / 1000)' 2>/dev/null | tr -d '\r')"
 [ "${idle:-0}" -ge "${IDLE_S:-120}" ] || { echo "someone used the keyboard or mouse ${idle:-?} s ago"; exit 1; }
 tasks="$(tasklist 2>/dev/null)"
-grep -qiE '^(rustc|link|bevyrrowind)\.exe' <<< "$tasks" && { echo "a build or a game is running"; exit 1; }
+grep -qiE '^(rustc|link|scrib)\.exe' <<< "$tasks" && { echo "a build or a game is running"; exit 1; }
 exit 0

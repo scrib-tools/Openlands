@@ -1,4 +1,4 @@
-//! Plays the motion verbs of [`sf_ui::motion`] on UI nodes (inventory.md "Feel"). A screen says what happened
+//! Plays the motion verbs of [`ol_ui::motion`] on UI nodes (inventory.md "Feel"). A screen says what happened
 //! ([`UiFeelEvent`]), the `ui.feel` rows say which motion and which cue answer it; the cue goes out as [`UiCue`] for the
 //! game's audio. Motion is a [`UiTransform`] on top of the layout, in real time, so nothing waits for it and a paused world
 //! doesn't stop it. A new motion on the same node takes over where the old one is.
@@ -12,7 +12,7 @@ use bevy_picking::Pickable;
 use bevy_time::{Real, Time};
 use bevy_ui::prelude::*;
 use bevy_ui::{ComputedNode, UiGlobalTransform};
-use sf_ui::motion::{FeelTable, Motion, MotionStyle, Pose};
+use ol_ui::motion::{FeelTable, Motion, MotionStyle, Pose};
 
 /// The feel rows, the seconds of the tunables they name and the verbs' strengths; the host fills it.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
@@ -52,7 +52,7 @@ impl UiFeelEvent {
 /// A sound cue of the interface, for the game's audio.
 #[derive(Message, Clone, Debug, PartialEq)]
 pub struct UiCue {
-    pub cue: sf_records::RecordId,
+    pub cue: ol_records::RecordId,
     pub volume: f32,
 }
 

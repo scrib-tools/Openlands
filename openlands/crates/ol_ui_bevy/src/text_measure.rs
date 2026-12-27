@@ -1,4 +1,4 @@
-//! `sf_ui::TextMeasure` on Bevy's own text layout (ui-text.md "Bevy side").
+//! `ol_ui::TextMeasure` on Bevy's own text layout (ui-text.md "Bevy side").
 //!
 //! The measurer feeds a paragraph to [`TextPipeline::update_buffer`], the
 //! call `bevy_ui`'s text systems make for every `Text` node, with the same
@@ -29,7 +29,7 @@ use bevy_text::{
 use bevy_ui::widget::Text;
 use bevy_ui::{ComputedUiRenderTargetInfo, Display, Node, UiScale};
 use parley::PositionedLayoutItem;
-use sf_ui::{
+use ol_ui::{
     Align, ImageRef, Inline, LineMetrics, OBJECT_REPLACEMENT, Paragraph, RunStyle, Size,
     TextMeasure,
 };

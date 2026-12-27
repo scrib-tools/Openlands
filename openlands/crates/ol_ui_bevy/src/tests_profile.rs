@@ -10,10 +10,10 @@ use bevy::input::mouse::MouseButton;
 use bevy::prelude::*;
 use bevy_enhanced_input::prelude::*;
 use semver::Version;
-use sf_mods::{
+use ol_mods::{
     ContentAdapter, LoadedProfile, ModId, ModRepository, NativeRecords, Profile, load_profile,
 };
-use sf_ui::{SettingValue, UiRecordKinds};
+use ol_ui::{SettingValue, UiRecordKinds};
 
 use crate::*;
 
@@ -115,7 +115,7 @@ fn write_game_mod(dir: &Path) {
     std::fs::create_dir_all(root.join("data/records")).unwrap();
     std::fs::create_dir_all(root.join("data/l10n/en")).unwrap();
     std::fs::write(
-        root.join(sf_mods::MANIFEST_FILE),
+        root.join(ol_mods::MANIFEST_FILE),
         "id = \"game\"\nname = \"game\"\nversion = \"1.0.0\"\ndescription = \"test\"\n\
          [content]\nassets = [\"data\"]\nrecords = [\"records/ui.toml\"]\n",
     )
@@ -142,7 +142,7 @@ fn load(mods: &Path, profile: &Profile) -> LoadedProfile {
 
 fn start_app(loaded: &LoadedProfile, dir: &Path) -> (App, UiLoadReport) {
     let mut app = App::new();
-    app.add_plugins((MinimalPlugins, InputPlugin, EnhancedInputPlugin, SfUiPlugin));
+    app.add_plugins((MinimalPlugins, InputPlugin, EnhancedInputPlugin, OlUiPlugin));
     let locales = UiLocales {
         requested: vec!["en-GB".into()],
         default: "en".parse().unwrap(),
@@ -283,7 +283,7 @@ fn ui_commands_enforce_the_active_preset() {
 /// menu action never takes the plain click, neither from a file nor from a capture; a game's own action may.
 #[test]
 fn a_menu_action_never_takes_the_left_click() {
-    use sf_ui::{ActionDef, Device, SlotRef};
+    use ol_ui::{ActionDef, Device, SlotRef};
     let mut keymap = ui_keymap();
     keymap.register(ActionDef::button("play", "attack", ["mouse:Left"])).unwrap();
     let down = UiAction::NavDown.id();

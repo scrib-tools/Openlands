@@ -1,8 +1,8 @@
 //! `IN47a` prompt slots (interaction-actions.md "The model" rules 1-3): primary, secondary,
 //! list; commit rules per verb.
 
-use sf_records::RecordId;
-use sf_world::PlacementId;
+use ol_records::RecordId;
+use ol_world::PlacementId;
 use smallvec::{SmallVec, smallvec};
 
 use crate::*;

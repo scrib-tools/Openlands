@@ -16,7 +16,7 @@
 //!   a reported assault makes a victim not yet fighting fight back (MM 1489-1501).
 //! - At delivery: [`bounty_on_delivery`] (`max(0, bounty + amount)`, MM 1464-1466) and the expulsion
 //!   ([`ExpelRule::VictimElseNamed`], MM 1469-1487). `recordCrimeId` is the framework's
-//!   [`sf_crime::CrimeLedger::pardon`]; a script bounty write pardons at 0 ([`script_write_pardons`],
+//!   [`ol_crime::CrimeLedger::pardon`]; a script bounty write pardons at 0 ([`script_write_pardons`],
 //!   `statsextensions.cpp` 471-476 and 487-492).
 //!
 //! MM = `apps/openmw/mwmechanics/mechanicsmanagerimp.cpp`, fight biases from
@@ -24,13 +24,13 @@
 
 use std::collections::BTreeMap;
 
-use sf_crime::{
+use ol_crime::{
     Amount, Assessment, BountyRule, DispositionHit, ExpelRule, JurisdictionId, OffenceAttempt, OffenceCtx, OffenceDef,
     OffenceTable, Provocation, Reaction, ReactionIn, ReactionRules, ReportIn, ReportRules, ReportTarget, Response,
     WitnessRule, assess, assess_reported,
 };
-use sf_ids::ActorKey;
-use sf_records::RecordId;
+use ol_ids::ActorKey;
+use ol_records::RecordId;
 
 use crate::MwCrimeGmst;
 

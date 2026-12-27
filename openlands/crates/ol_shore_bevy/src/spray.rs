@@ -1,10 +1,10 @@
 //! Everything that flies: splashes, drops torn from breakers, mist, drips and thrown sand (`shore-sim.md` slice S5).
 //!
 //! A port of Swash `src/render/spray/Spray.ts`, `optics.ts`, `veil.ts` and their shaders at commit `3ff9796` (MIT,
-//! Copyright (c) 2026 Zicore; `superfargoth/THIRD_PARTY_NOTICES.md` "Swash"). Raw `wgpu` resources and encode on the
+//! Copyright (c) 2026 Zicore; `openlands/THIRD_PARTY_NOTICES.md` "Swash"). Raw `wgpu` resources and encode on the
 //! GPU, shared by the render world (`render.rs`) and the headless GPU tests (`spray_tests.rs`). The particles live in
 //! two storage buffers, 48 bytes each (`SprayParticle`), compacted every frame by the compute passes `begin`, `move`,
-//! `emit`, `surf` and `finish`; bursts from the CPU come through [`sf_shore::splash::Splashes`] (orders and sheets),
+//! `emit`, `surf` and `finish`; bursts from the CPU come through [`ol_shore::splash::Splashes`] (orders and sheets),
 //! and the surf's own emission (`spray_surf`) reads the solver's `surface`, `flow`, `slope`, `rollers`, `solids` and
 //! `sandHeight` textures. The drops draw as camera-facing quads from `drops.wgsl`; rings and specks land in the
 //! landing map (`landing.wgsl`); the veil texture is baked at start (`veil.wgsl`); the phase table is `optics.ts`'s.
@@ -21,7 +21,7 @@ use bevy_render::render_resource::{
     BindGroupLayoutDescriptor, BindGroupLayoutEntries, SamplerBindingType, ShaderStages, StorageTextureAccess, TextureFormat,
     TextureSampleType,
 };
-use sf_shore::splash::{ORDER_FLOATS, SHEET_FLOATS, Splashes};
+use ol_shore::splash::{ORDER_FLOATS, SHEET_FLOATS, Splashes};
 
 /// Most particles in the air at once, 48 bytes each and twice (`Spray.ts:183` default `capacity`).
 pub const CAPACITY: u32 = 49152; // tunables: const (capacity: Swash SprayOptions default)
@@ -522,7 +522,7 @@ fn make_texture(device: &wgpu::Device, label: &str, width: u32, height: u32, dep
 fn write_f16_texture(queue: &wgpu::Queue, texture: &wgpu::Texture, width: u32, height: u32, data: &[f32]) {
     let mut bytes = Vec::with_capacity(data.len() * 2);
     for v in data {
-        bytes.extend_from_slice(&sf_shore::solids::f16_bits(*v).to_le_bytes());
+        bytes.extend_from_slice(&ol_shore::solids::f16_bits(*v).to_le_bytes());
     }
     queue.write_texture(
         wgpu::TexelCopyTextureInfo { texture, mip_level: 0, origin: wgpu::Origin3d::ZERO, aspect: wgpu::TextureAspect::All },
@@ -666,8 +666,8 @@ impl SprayGpu {
         let args = buffer("spray.args", 64, wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::INDIRECT | wgpu::BufferUsages::COPY_SRC);
         queue.write_buffer(&args, 0, &[0u8; 64]);
         let landings = buffer("spray.landings", u64::from(RINGS + SPECKS) * 16, wgpu::BufferUsages::STORAGE);
-        let orders = buffer("spray.orders", (sf_shore::splash::MAX_ORDERS * ORDER_FLOATS * 4) as u64, wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST);
-        let sheets = buffer("spray.sheets", (sf_shore::splash::MAX_SHEETS * SHEET_FLOATS * 4) as u64, wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST);
+        let orders = buffer("spray.orders", (ol_shore::splash::MAX_ORDERS * ORDER_FLOATS * 4) as u64, wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST);
+        let sheets = buffer("spray.sheets", (ol_shore::splash::MAX_SHEETS * SHEET_FLOATS * 4) as u64, wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST);
         let uniform = |label: &str, bytes: u64| {
             device.create_buffer(&wgpu::BufferDescriptor { label: Some(label), size: bytes, usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false })
         };
@@ -730,7 +730,7 @@ impl SprayGpu {
             splashes: Splashes::new(f64::from((CAPACITY >> 1).min(12_000))),
             surf_gain: 1.0,
             shutter: 1.0 / 110.0,
-            min_px: sf_shore::tunables::SPRAY_MIN_PX.default_value(),
+            min_px: ol_shore::tunables::SPRAY_MIN_PX.default_value(),
             landing_window: [0.0, 0.0, LANDING_EXTENT],
             flip: 0,
             index: 0,

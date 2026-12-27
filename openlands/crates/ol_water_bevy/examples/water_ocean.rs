@@ -2,13 +2,13 @@
 //! shore with a sandy shelf, a low sun.
 //!
 //! ```sh
-//! cargo run --release -p sf_water_bevy --example water_ocean -- [--wind 14] [--hour-angle 20]
-//! cargo run --release -p sf_water_bevy --example water_ocean -- --golden   # GPU vs CPU twin, exits 0/1
-//! cargo run --release -p sf_water_bevy --example water_ocean -- --screenshot out.png
+//! cargo run --release -p ol_water_bevy --example water_ocean -- [--wind 14] [--hour-angle 20]
+//! cargo run --release -p ol_water_bevy --example water_ocean -- --golden   # GPU vs CPU twin, exits 0/1
+//! cargo run --release -p ol_water_bevy --example water_ocean -- --screenshot out.png
 //! ```
 //!
 //! `--golden` freezes time at 37.5 s, reads cascade 0's displacement back from the GPU and compares
-//! it on the twin's 64² nodes with `sf_water::CascadeTwin` (same seed, cascades and quantised ω):
+//! it on the twin's 64² nodes with `ol_water::CascadeTwin` (same seed, cascades and quantised ω):
 //! target 1 cm (water.md "W2 handoff" 3).
 
 use bevy::camera::Hdr;
@@ -16,8 +16,8 @@ use bevy::light::CascadeShadowConfigBuilder;
 use bevy::prelude::*;
 use bevy::render::gpu_readback::{Readback, ReadbackComplete};
 use bevy::render::view::screenshot::{save_to_disk, Screenshot};
-use sf_water::{CascadeTwin, Cascades, SpectrumParams, WindInput, H0};
-use sf_water_bevy::{f16_to_f32, OceanSpectrum, OceanSurface, WaterCamera, WaterFrame, WaterImages, WaterPlugin, RESOLUTION};
+use ol_water::{CascadeTwin, Cascades, SpectrumParams, WindInput, H0};
+use ol_water_bevy::{f16_to_f32, OceanSpectrum, OceanSurface, WaterCamera, WaterFrame, WaterImages, WaterPlugin, RESOLUTION};
 
 const GOLDEN_TIME: f64 = 37.5;
 const SEED: u32 = 7;
@@ -112,7 +112,7 @@ fn drive(time: Res<Time>, args: Res<Args>, mut frame: ResMut<WaterFrame>) {
 
 fn finish(mut commands: Commands, args: Res<Args>, images: Option<Res<WaterImages>>, spectrum: Res<OceanSpectrum>, mut frames: Local<u32>, mut started: Local<bool>, store: Res<bevy::diagnostic::DiagnosticsStore>) {
     *frames += 1;
-    if args.golden && sf_water_bevy::fft_frames() >= 5 && !*started {
+    if args.golden && ol_water_bevy::fft_frames() >= 5 && !*started {
         *started = true;
         let Some(images) = images else { return };
         let s = spectrum.clone();
@@ -122,14 +122,14 @@ fn finish(mut commands: Commands, args: Res<Args>, images: Option<Res<WaterImage
         });
     }
     if let Some(path) = args.screenshot.clone()
-        && (sf_water_bevy::fft_frames() == 240 || (args.no_water && *frames == 240))
+        && (ol_water_bevy::fft_frames() == 240 || (args.no_water && *frames == 240))
     {
         commands.spawn(Screenshot::primary_window()).observe(save_to_disk(path));
     }
-    if sf_water_bevy::fft_frames() == 290 {
+    if ol_water_bevy::fft_frames() == 290 {
         timings(&store);
     }
-    if args.screenshot.is_some() && (sf_water_bevy::fft_frames() >= 300 || *frames >= 2000) {
+    if args.screenshot.is_some() && (ol_water_bevy::fft_frames() >= 300 || *frames >= 2000) {
         std::process::exit(0);
     }
 }
@@ -170,7 +170,7 @@ fn golden(data: &[u8], s: &OceanSpectrum) -> i32 {
 }
 
 /// Diagnostics when the golden fails: which convention the GPU field matches.
-fn golden_diagnose(data: &[u8], g: &sf_water::twin::WaveGrids, twin_n: usize) {
+fn golden_diagnose(data: &[u8], g: &ol_water::twin::WaveGrids, twin_n: usize) {
     let step = RESOLUTION / twin_n;
     let texel = |x: usize, z: usize, ch: usize| {
         let at = ((z * RESOLUTION + x) * 4 + ch) * 2;

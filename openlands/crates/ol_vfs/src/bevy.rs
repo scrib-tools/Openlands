@@ -4,7 +4,7 @@
 //! through the mod layers:
 //!
 //! ```ignore
-//! app.register_asset_source(AssetSourceId::Default, sf_vfs::bevy::asset_source(vfs));
+//! app.register_asset_source(AssetSourceId::Default, ol_vfs::bevy::asset_source(vfs));
 //! app.add_plugins(DefaultPlugins); // must come after
 //! ```
 //!

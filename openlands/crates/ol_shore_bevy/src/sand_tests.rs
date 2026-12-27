@@ -8,9 +8,9 @@
 use std::borrow::Cow;
 use std::sync::OnceLock;
 
-use sf_shore::sand::{EMPTY_BODY, SEEP};
-use sf_shore::{FramePlan, PlanInput, ShorePlanner, ShoreSettings, ShoreSetup, solids, swell_for};
-use sf_tunables::Tunables;
+use ol_shore::sand::{EMPTY_BODY, SEEP};
+use ol_shore::{FramePlan, PlanInput, ShorePlanner, ShoreSettings, ShoreSetup, solids, swell_for};
+use ol_tunables::Tunables;
 
 use crate::gpu::{SolverGpu, SolverPipelines, SurfPipelines};
 use crate::sand::{SandGpu, SandPipelines};
@@ -78,7 +78,7 @@ impl Rig {
         };
         let solver = SolverGpu::new(&device, &queue, &setup);
         let sand = SandGpu::new(&device, &queue, &setup);
-        let water_wgsl = compiled("sf_shore_bevy::shaders::shore_water", &["SHORE_SOLVER"]);
+        let water_wgsl = compiled("ol_shore_bevy::shaders::shore_water", &["SHORE_SOLVER"]);
         let water_mod = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("sand_test_water"), source: wgpu::ShaderSource::Wgsl(Cow::Owned(water_wgsl)) });
         let water_pipes = [
             pipeline(&device, &water_mod, "prepare", &solver.layouts.prepare, true),
@@ -86,9 +86,9 @@ impl Rig {
             pipeline(&device, &water_mod, "continuity", &solver.layouts.continuity, false),
         ];
         let constants = format!("const FRONT_BLOCK = {};\nconst RAFT_BLOCK = {};\n", solver.front_block, solver.raft_block);
-        let surf_wgsl = compiled_constants("sf_shore_bevy::shaders::shore_surf", &constants);
+        let surf_wgsl = compiled_constants("ol_shore_bevy::shaders::shore_surf", &constants);
         let surf_mod = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("sand_test_surf"), source: wgpu::ShaderSource::Wgsl(Cow::Owned(surf_wgsl)) });
-        let flow_reduce_wgsl = compiled("sf_shore_bevy::shaders::shore_surf_flow_reduce", &[]);
+        let flow_reduce_wgsl = compiled("ol_shore_bevy::shaders::shore_surf_flow_reduce", &[]);
         let flow_reduce_mod = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("sand_test_flow_reduce"), source: wgpu::ShaderSource::Wgsl(Cow::Owned(flow_reduce_wgsl)) });
         let surf_pipes = [
             pipeline(&device, &surf_mod, "damp", &solver.surf_layouts.damp, false),
@@ -100,9 +100,9 @@ impl Rig {
             pipeline(&device, &surf_mod, "reduce", &solver.surf_layouts.reduce, false),
             pipeline(&device, &flow_reduce_mod, "reduce_flow", &solver.surf_layouts.flow_reduce, false),
         ];
-        let ground_wgsl = compiled("sf_shore_bevy::shaders::shore_sand_ground", &[]);
+        let ground_wgsl = compiled("ol_shore_bevy::shaders::shore_sand_ground", &[]);
         let ground_mod = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("sand_test_ground"), source: wgpu::ShaderSource::Wgsl(Cow::Owned(ground_wgsl)) });
-        let grid_wgsl = compiled("sf_shore_bevy::shaders::shore_sand_grid", &[]);
+        let grid_wgsl = compiled("ol_shore_bevy::shaders::shore_sand_grid", &[]);
         let grid_mod = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("sand_test_grid"), source: wgpu::ShaderSource::Wgsl(Cow::Owned(grid_wgsl)) });
         let sand_pipes = [
             pipeline(&device, &ground_mod, "bake", &sand.layouts.bake, false),
@@ -431,8 +431,8 @@ fn the_transport_override_changes_the_sand_and_zero_leaves_it() {
     st.swell.height = 1.0;
     st.ramp = 0.0;
     let Some(mut off) = Rig::new(setup.clone(), st) else { return };
-    let id = store.id_of(&sf_shore::tunables::SAND_TRANSPORT).expect("registered");
-    store.write(id, 0.0, sf_tunables::SetBy::User).expect("in range");
+    let id = store.id_of(&ol_shore::tunables::SAND_TRANSPORT).expect("registered");
+    store.write(id, 0.0, ol_tunables::SetBy::User).expect("in range");
     let mut on_settings = st;
     on_settings.sand = ShoreSettings::read(&mut store).expect("reads").sand;
     assert!((on_settings.sand.transport - 0.0).abs() < 1e-6);
@@ -591,7 +591,7 @@ fn a_blind_gap_between_lobes_does_not_pile_up_near_or_far() {
     };
     // The same boxes in the water solver's solids map: 1 m tall moving bodies, top, -1000, -bottom, bottom.
     let water_solids = |bottom: &[f32]| -> Vec<[f32; 4]> {
-        let mut px = vec![sf_shore::CLEAR; (CELLS * CELLS) as usize];
+        let mut px = vec![ol_shore::CLEAR; (CELLS * CELLS) as usize];
         let wdx = domain / CELLS as f32;
         let half = 6.5 * dx;
         for (s, &(si, sj)) in sites.iter().enumerate() {
@@ -640,7 +640,7 @@ fn a_blind_gap_between_lobes_does_not_pile_up_near_or_far() {
 
 /// C3: the ground window publish pass writes `delta` = sand height minus the scene's undisturbed bed (`r32float`) and
 /// `wet` = the sand state (moisture, film, ripple strength, packing) (`rgba16float`) over the square, equal to the sim after a step; the terrain
-/// then adds it as layer 3 (its weight and edge mask are the terrain's, `sf_terrain_bevy` `ground_window_at`).
+/// then adds it as layer 3 (its weight and edge mask are the terrain's, `ol_terrain_bevy` `ground_window_at`).
 #[test]
 #[allow(clippy::too_many_lines)]
 fn the_ground_window_publishes_the_sand_delta_and_wetness() {
@@ -669,7 +669,7 @@ fn the_ground_window_publishes_the_sand_delta_and_wetness() {
     let wet_tex = target("ground.wet", wgpu::TextureFormat::Rgba16Float);
     let delta_view = delta_tex.create_view(&wgpu::TextureViewDescriptor::default());
     let wet_view = wet_tex.create_view(&wgpu::TextureViewDescriptor::default());
-    let wgsl = compiled("sf_shore_bevy::shaders::shore_ground_window", &[]);
+    let wgsl = compiled("ol_shore_bevy::shaders::shore_ground_window", &[]);
     let module = rig.device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("ground_window"), source: wgpu::ShaderSource::Wgsl(Cow::Owned(wgsl)) });
     let layout = crate::ground_window::prepare_layout(&rig.device);
     let pl = rig.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor { label: Some("ground_publish"), bind_group_layouts: &[Some(&layout)], immediate_size: 0 });
@@ -757,9 +757,9 @@ fn the_ground_window_publishes_the_sand_delta_and_wetness() {
     eprintln!("ground window publish: worst delta error ok, worst wet error {wet_worst}");
 }
 
-/// C4: Swash's sand map bake (`sf_terrain_bevy::shaders::sand_bake`, ported verbatim) runs on the GPU and fills its
+/// C4: Swash's sand map bake (`ol_terrain_bevy::shaders::sand_bake`, ported verbatim) runs on the GPU and fills its
 /// maps: grain colour/height and shape, the histogram-balanced noise and the relaxed ripple envelope. Small maps (64²,
-/// the fixed 128² ripple field) in the order `sf_terrain_bevy::sand_maps` runs them.
+/// the fixed 128² ripple field) in the order `ol_terrain_bevy::sand_maps` runs them.
 #[test]
 #[allow(clippy::too_many_lines, clippy::items_after_statements, clippy::let_and_return)]
 fn the_sand_maps_bake_on_the_gpu() {
@@ -768,7 +768,7 @@ fn the_sand_maps_bake_on_the_gpu() {
     let wgsl = {
         let options = wesl::CompileOptions { imports: true, condcomp: true, visibility: false, strip: false, ..Default::default() };
         let path = wesl::syntax::ModulePath {
-            origin: wesl::syntax::PathOrigin::Package("sf_terrain_bevy".into()),
+            origin: wesl::syntax::PathOrigin::Package("ol_terrain_bevy".into()),
             components: vec!["shaders".into(), "sand_bake".into()],
         };
         wesl::compile(&path, &options, &crate::shader_tests::Files).expect("sand_bake links").to_string()
@@ -959,8 +959,8 @@ fn the_sand_maps_bake_on_the_gpu() {
 /// A world placement for the sand grid away from the origin and turned, so a pattern drawn at grid coordinates shows.
 const PLACED: [f32; 6] = [1234.5, -567.25, 0.877_582_6, 0.479_425_55, -0.479_425_55, 0.877_582_6];
 
-/// A compute kernel calling the terrain's far state (`sf_terrain_bevy` `terrain_sand_far.wesl`).
-const FAR_PROBE: &str = "import sf_terrain_bevy::shaders::terrain_sand_far::{sand_far_state, sand_submerged, sand_washed_smooth};
+/// A compute kernel calling the terrain's far state (`ol_terrain_bevy` `terrain_sand_far.wesl`).
+const FAR_PROBE: &str = "import ol_terrain_bevy::shaders::terrain_sand_far::{sand_far_state, sand_submerged, sand_washed_smooth};
 @group(0) @binding(0) var<storage, read> pts: array<vec4<f32>>;
 @group(0) @binding(1) var<storage, read_write> outs: array<vec4<f32>>;
 @compute @workgroup_size(64)
@@ -1042,11 +1042,11 @@ impl Rig {
             let wgsl = compiled(name, defs);
             self.device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some(name), source: wgpu::ShaderSource::Wgsl(Cow::Owned(wgsl)) })
         };
-        let water = module("sf_shore_bevy::shaders::shore_window_water", &["SHORE_SOLVER"]);
-        let clear = module("sf_shore_bevy::shaders::shore_window_clear", &[]);
-        let sand = module("sf_shore_bevy::shaders::shore_window_sand", &[]);
-        let bake = module("sf_shore_bevy::shaders::shore_window_bake", &[]);
-        let ground = module("sf_shore_bevy::shaders::shore_window_ground", &[]);
+        let water = module("ol_shore_bevy::shaders::shore_window_water", &["SHORE_SOLVER"]);
+        let clear = module("ol_shore_bevy::shaders::shore_window_clear", &[]);
+        let sand = module("ol_shore_bevy::shaders::shore_window_sand", &[]);
+        let bake = module("ol_shore_bevy::shaders::shore_window_bake", &[]);
+        let ground = module("ol_shore_bevy::shaders::shore_window_ground", &[]);
         let reset = pipeline(&self.device, &water, "reset_rect", &layouts.reset, false);
         let drift = pipeline(&self.device, &water, "reset_drift_rect", &layouts.drift, false);
         let clear = pipeline(&self.device, &clear, "clear", &layouts.clear, false);

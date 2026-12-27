@@ -60,7 +60,7 @@ struct Twin;
 
 impl wesl::Resolver for Twin {
     fn resolve_source<'a>(&'a self, path: &ModulePath) -> Result<Cow<'a, str>, wesl::error::ResolveError> {
-        if matches!(&path.origin, PathOrigin::Package(p) if p == "sf_water_bevy") && path.components == ["shaders", "foam_look_twin"] {
+        if matches!(&path.origin, PathOrigin::Package(p) if p == "ol_water_bevy") && path.components == ["shaders", "foam_look_twin"] {
             return Ok(Cow::Borrowed(LOOK_HARNESS));
         }
         Files.resolve_source(path)
@@ -111,7 +111,7 @@ fn the_swash_foam_maps_bake_and_the_look_shades_on_the_gpu() {
     let Ok((device, queue)) = futures_lite::future::block_on(adapter.request_device(&wgpu::DeviceDescriptor::default())) else { return };
     let wgsl = {
         let options = wesl::CompileOptions { imports: true, condcomp: true, visibility: false, strip: false, ..Default::default() };
-        let path = ModulePath { origin: PathOrigin::Package("sf_water_bevy".into()), components: vec!["shaders".into(), "water_foam_bake".into()] };
+        let path = ModulePath { origin: PathOrigin::Package("ol_water_bevy".into()), components: vec!["shaders".into(), "water_foam_bake".into()] };
         wesl::compile(&path, &options, &Files).unwrap_or_else(|e| panic!("{}", e.diagnostic().render_plain())).to_string()
     };
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("foam_bake"), source: wgpu::ShaderSource::Wgsl(Cow::Owned(wgsl)) });
@@ -359,7 +359,7 @@ fn the_swash_foam_maps_bake_and_the_look_shades_on_the_gpu() {
     // The look on the baked maps.
     let look_wgsl = {
         let options = wesl::CompileOptions { imports: true, condcomp: true, visibility: false, strip: false, ..Default::default() };
-        let path = ModulePath { origin: PathOrigin::Package("sf_water_bevy".into()), components: vec!["shaders".into(), "foam_look_twin".into()] };
+        let path = ModulePath { origin: PathOrigin::Package("ol_water_bevy".into()), components: vec!["shaders".into(), "foam_look_twin".into()] };
         wesl::compile(&path, &options, &Twin).unwrap_or_else(|e| panic!("{}", e.diagnostic().render_plain())).to_string()
     };
     let look_mod = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("foam_look"), source: wgpu::ShaderSource::Wgsl(Cow::Owned(look_wgsl)) });

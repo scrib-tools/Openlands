@@ -11,12 +11,12 @@ use mw_game_core::player::HOST_KEY;
 use mw_install::MorrowindInstall;
 use mw_rpg::{MwRuleDialogue, MwSheets, MwView};
 use mw_stats::{MwGmst, MwTable};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::checks::{self as c, CheckMode, CheckSpec};
-use sf_rpg::rules::{Concept, DialogueMemory, DialogueTick, MemoryParams, NoMemory, Query, QueryCtx};
-use sf_rpg::{ActorKey, ConversationCtx, PlayerId};
-use sf_rpg_ui::{DialogueRequest, DialogueView, EntryKind};
-use sf_stats_bevy::sf_stats::{Inputs, Sheet, StatOp, StatOwner};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::checks::{self as c, CheckMode, CheckSpec};
+use ol_rpg::rules::{Concept, DialogueMemory, DialogueTick, MemoryParams, NoMemory, Query, QueryCtx};
+use ol_rpg::{ActorKey, ConversationCtx, PlayerId};
+use ol_rpg_ui::{DialogueRequest, DialogueView, EntryKind};
+use ol_stats_bevy::ol_stats::{Inputs, Sheet, StatOp, StatOwner};
 use tes3::esp::{FilterFunction, Npc};
 
 use super::super::{Rpg, Talk, View};
@@ -140,7 +140,7 @@ fn real_db() -> Option<Arc<RecordDb>> {
         eprintln!("no Morrowind install detected; skipping");
         return None;
     };
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).unwrap().vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).unwrap().vfs;
     Some(Arc::new(mw_records::load(&vfs, &install.game_files()).unwrap().db))
 }
 
@@ -166,7 +166,7 @@ fn the_talk_lab_trader_offers_checks_and_gated_options() {
     let rolls = lab.settings.check_rules();
     let odds = c::odds(&rolls, CheckSpec { dc: 20, mode: CheckMode::Roll }, speech);
     let band = lab.settings.edges.band(odds);
-    let band = sf_rpg_ui::OptionLabels::default().band(band).to_owned();
+    let band = ol_rpg_ui::OptionLabels::default().band(band).to_owned();
     assert_eq!(
         lab.rows(),
         [
@@ -241,21 +241,21 @@ fn the_talk_lab_trader_offers_checks_and_gated_options() {
 /// DQ-45b: a `Learn` effect (an overheard exchange line, a session rule) teaches as `AddTopic`.
 #[test]
 fn learn_effect_is_add_topic() {
-    let op = super::effect_op(&sf_rpg::rules::DialogueEffect::Learn(id("ashlanders")), &mw_rpg::NoSheets);
+    let op = super::effect_op(&ol_rpg::rules::DialogueEffect::Learn(id("ashlanders")), &mw_rpg::NoSheets);
     assert_eq!(op, Some(mw_rpg::ResultEffect::AddTopic(id("ashlanders"))));
 }
 
 /// A `Stage` effect is the journal's own operation, which knows the entry and what finishes.
 #[test]
 fn stage_effect_is_journal() {
-    let op = super::effect_op(&sf_rpg::rules::DialogueEffect::Stage { quest: id("lost_kettle"), stage: 40, finish: false }, &mw_rpg::NoSheets);
+    let op = super::effect_op(&ol_rpg::rules::DialogueEffect::Stage { quest: id("lost_kettle"), stage: 40, finish: false }, &mw_rpg::NoSheets);
     assert_eq!(op, Some(mw_rpg::ResultEffect::Journal { quest: id("lost_kettle"), index: 40 }));
 }
 
 /// An `Item` effect gives with a positive count and takes with a negative one.
 #[test]
 fn item_effect_gives_and_takes() {
-    let op = |count| super::effect_op(&sf_rpg::rules::DialogueEffect::Item { item: id("test_stone"), count }, &mw_rpg::NoSheets);
+    let op = |count| super::effect_op(&ol_rpg::rules::DialogueEffect::Item { item: id("test_stone"), count }, &mw_rpg::NoSheets);
     let (target, item) = (mw_rpg::Target::Player, id("test_stone"));
     assert_eq!(op(2), Some(mw_rpg::ResultEffect::AddItem { target: target.clone(), item: item.clone(), count: 2 }));
     assert_eq!(op(-3), Some(mw_rpg::ResultEffect::RemoveItem { target, item, count: 3 }));

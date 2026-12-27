@@ -1,4 +1,4 @@
-//! Bevy glue for `sf_world`: worldspaces on `big_space`, the streaming
+//! Bevy glue for `ol_world`: worldspaces on `big_space`, the streaming
 //! stages, placement spawning, and the world-origin shader uniform.
 //!
 //! Specs: `docs/specs/streaming.md`, `docs/specs/world-coordinates.md`.
@@ -7,10 +7,10 @@
 //!   `Grid(256 m, 32 m)` and its own `RenderLayers` pair, content and
 //!   shadow-only ([`WorldspaceRegistry`], [`WorldspaceLayers`]). Positions convert 1:1 between `WorldPos` and
 //!   `CellCoord + Transform` ([`coords`]).
-//! - [`WorldStreamingPlugin`] drives `sf_world::Scheduler` every frame from
+//! - [`WorldStreamingPlugin`] drives `ol_world::Scheduler` every frame from
 //!   [`StreamingAnchor`] entities: index fetches on the IO pool, cooked
 //!   models through the `AssetServer`, budgeted spawn/despawn on the main
-//!   thread, `sf_diag` counters per stage.
+//!   thread, `ol_diag` counters per stage.
 //! - [`PlacementSpawners`] are the per-class hooks; the framework spawns
 //!   statics as cooked LOD chains with `VisibilityRange`s.
 //! - [`FadeTransition`] is the M2 door-crossing scaffold; [`RevealGate`] is what it (and the
@@ -18,7 +18,7 @@
 //!
 //! The app must disable Bevy's `TransformPlugin` (`big_space` propagates
 //! transforms) and register the `baked://` asset source before
-//! `AssetPlugin` (`sf_model_bevy::baked_source`).
+//! `AssetPlugin` (`ol_model_bevy::baked_source`).
 
 pub mod arrivals;
 mod casters;
@@ -63,7 +63,7 @@ pub use origin::{PHASE_PERIODS, WorldOrigin, WorldOriginBuffer, WorldOriginSyste
 pub use arrivals::ArrivalPacing;
 pub use casters::{BatchedStaticCasters, CasterCell, IndexedCasterBatch, NotLampShadowCaster, StaticCastersChanged, StaticCastersPlugin, StaticCastersReport};
 /// The key [`BatchedStaticCasters`] and [`WorldOrigin`] name worldspaces by.
-pub use sf_world::WorldspaceId;
+pub use ol_world::WorldspaceId;
 pub use precache::{
     PREPASS_VIEW_BITS, PendingSpecimen, PlannedView, Precache, PrecacheLimit, PrecachePlugin, PrecacheStatus, Progress, Specimen, SpecimenFlags, ViewLooks,
     ViewPipelineId, ViewPipelinePlan, ViewPipelineStatus, pipeline_progress,
@@ -94,7 +94,7 @@ use bevy_render::renderer::render_system;
 use bevy_render::texture::SharedImageSamplers;
 use bevy_render::{ExtractSchedule, Render, RenderApp, RenderSystems};
 use big_space::timing::PropagationStats;
-use sf_diag_bevy::DiagCounters;
+use ol_diag_bevy::DiagCounters;
 
 /// System sets of the streaming runtime.
 #[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -106,10 +106,10 @@ pub enum StreamingSystems {
     Transition,
 }
 
-/// Which statics blend into the ground they stand on (`sf_world::terrain_blend`): the host sets the rules from its
+/// Which statics blend into the ground they stand on (`ol_world::terrain_blend`): the host sets the rules from its
 /// records; a change re-flags what is loaded.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
-pub struct TerrainBlend(pub sf_world::terrain_blend::TerrainBlendRules);
+pub struct TerrainBlend(pub ol_world::terrain_blend::TerrainBlendRules);
 
 /// The reveal gate alone ([`RevealGate`], [`RevealCheck`]): for a game that streams nothing and still wants its first
 /// picture whole. [`WorldStreamingPlugin`] adds it.
@@ -118,16 +118,16 @@ pub struct RevealGatePlugin;
 impl Plugin for RevealGatePlugin {
     fn build(&self, app: &mut App) {
         // The gate's render-world terms (pipeline-warmup.md §5.4), in every build.
-        if !app.is_plugin_added::<sf_diag_bevy::PendingDrawsPlugin>() {
-            app.add_plugins(sf_diag_bevy::PendingDrawsPlugin);
+        if !app.is_plugin_added::<ol_diag_bevy::PendingDrawsPlugin>() {
+            app.add_plugins(ol_diag_bevy::PendingDrawsPlugin);
         }
-        if !app.is_plugin_added::<sf_diag_bevy::PendingMaterialPlugin<bevy_pbr::StandardMaterial>>() {
-            app.add_plugins(sf_diag_bevy::PendingMaterialPlugin::<bevy_pbr::StandardMaterial>::default());
+        if !app.is_plugin_added::<ol_diag_bevy::PendingMaterialPlugin<bevy_pbr::StandardMaterial>>() {
+            app.add_plugins(ol_diag_bevy::PendingMaterialPlugin::<bevy_pbr::StandardMaterial>::default());
         }
         app.init_resource::<RevealGate>()
             .init_resource::<RevealHolds>()
-            // The reveal lines (pipeline-warmup.md W0); logged by `sf_diag_bevy::RevealWatchPlugin`.
-            .add_message::<sf_diag_bevy::Reveal>()
+            // The reveal lines (pipeline-warmup.md W0); logged by `ol_diag_bevy::RevealWatchPlugin`.
+            .add_message::<ol_diag_bevy::Reveal>()
             .add_systems(Last, reveal::end_reveal_frame);
     }
 }
@@ -144,8 +144,8 @@ impl Plugin for WorldStreamingPlugin {
         if !app.is_plugin_added::<WorldspacePlugin>() {
             app.add_plugins(WorldspacePlugin);
         }
-        if !app.is_plugin_added::<sf_model_bevy::SfModelPlugin>() {
-            app.add_plugins(sf_model_bevy::SfModelPlugin);
+        if !app.is_plugin_added::<ol_model_bevy::OlModelPlugin>() {
+            app.add_plugins(ol_model_bevy::OlModelPlugin);
         }
         if !app.is_plugin_added::<RevealGatePlugin>() {
             app.add_plugins(RevealGatePlugin);
@@ -160,16 +160,16 @@ impl Plugin for WorldStreamingPlugin {
         }
         // The first load's precompile (pipeline-warmup.md W7): switch and cap.
         {
-            use sf_tunables_bevy::TunablesAppExt;
-            let _on = app.add_tunable(&sf_world::warmup::PRECOMPILE).bind_resource(|g: &mut RevealGate, v| g.precompile = v);
+            use ol_tunables_bevy::TunablesAppExt;
+            let _on = app.add_tunable(&ol_world::warmup::PRECOMPILE).bind_resource(|g: &mut RevealGate, v| g.precompile = v);
             let _cap = app
-                .add_tunable(&sf_world::warmup::PRECOMPILE_MAX_S)
+                .add_tunable(&ol_world::warmup::PRECOMPILE_MAX_S)
                 .bind_resource(|g: &mut RevealGate, v| g.precompile_max_secs = v);
             let _words = app
-                .add_tunable(&sf_world::warmup::WORDS_AFTER_S)
+                .add_tunable(&ol_world::warmup::WORDS_AFTER_S)
                 .bind_resource(|g: &mut RevealGate, v| g.words_after_secs = v);
             let _blend = app
-                .add_tunable(&sf_world::terrain_blend::TERRAIN_BLEND_MIN_HEIGHT_M)
+                .add_tunable(&ol_world::terrain_blend::TERRAIN_BLEND_MIN_HEIGHT_M)
                 .bind_resource(|b: &mut TerrainBlend, v| b.0.min_height_m = v);
         }
         app.init_resource::<WorldspaceParking>()
@@ -297,7 +297,7 @@ impl Plugin for WorldStreamingPlugin {
     }
 }
 
-/// `big_space`'s propagation timings as `sf_diag` counters.
+/// `big_space`'s propagation timings as `ol_diag` counters.
 fn report_propagation(stats: Option<Res<PropagationStats>>, counters: Option<Res<DiagCounters>>) {
     let (Some(stats), Some(c)) = (stats, counters) else { return };
     c.add_duration_named("bigspace/high_precision/ms", stats.high_precision_propagation());

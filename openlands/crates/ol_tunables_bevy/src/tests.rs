@@ -2,7 +2,7 @@ use bevy::MinimalPlugins;
 use bevy_app::{App, PreUpdate, Update};
 use bevy_ecs::prelude::*;
 use serde_json::json;
-use sf_tunables::{AnyDef, Def, Unit, def};
+use ol_tunables::{AnyDef, Def, Unit, def};
 
 use crate::overrides::{Override, apply_overrides, parse_file, parse_set};
 use crate::{
@@ -181,7 +181,7 @@ fn an_outranked_set_does_not_change_the_resource_and_a_peel_restores() {
     assert_eq!(changes(&app), [15.0, 35.0]);
     let t = app.world().resource::<Tunables>();
     let id = t.id(FADE.name()).unwrap();
-    assert_eq!(t.var(id).layer(SetBy::Mod), Some(&sf_tunables::Value::Float(20.0)));
+    assert_eq!(t.var(id).layer(SetBy::Mod), Some(&ol_tunables::Value::Float(20.0)));
 
     // Peeling the command line reveals the mod's value.
     app.world_mut().write_message(PeelTunable {
@@ -282,10 +282,10 @@ fn the_same_name_with_another_default_panics() {
 
 #[test]
 fn brp_set_validates_range_and_kind() {
-    let mut t = sf_tunables::Tunables::default();
+    let mut t = ol_tunables::Tunables::default();
     t.register_all(TUNABLES).unwrap();
 
-    let bad = |t: &mut sf_tunables::Tunables, params| brp::set(t, Some(&params)).unwrap_err();
+    let bad = |t: &mut ol_tunables::Tunables, params| brp::set(t, Some(&params)).unwrap_err();
     assert_eq!(
         bad(&mut t, json!({"name": FADE.name(), "value": 900})).code,
         brp::INVALID_PARAMS
@@ -305,7 +305,7 @@ fn brp_set_validates_range_and_kind() {
 
     // Console is the strongest layer, so nothing outranks it; reset peels it, `all` clears all.
     let id = t.id(FADE.name()).unwrap();
-    t.set_by(id, sf_tunables::Value::Float(35.0), SetBy::CommandLine).unwrap();
+    t.set_by(id, ol_tunables::Value::Float(35.0), SetBy::CommandLine).unwrap();
     let row = brp::reset(&mut t, Some(&json!({"name": FADE.name()}))).unwrap();
     assert_eq!((row["value"].as_str(), row["set_by"].as_str()), (Some("35"), Some("command line")));
     let row = brp::reset(&mut t, Some(&json!({"name": FADE.name(), "all": true}))).unwrap();
@@ -360,7 +360,7 @@ fn set_args_and_tunables_files_parse() {
 
 #[test]
 fn overrides_apply_on_their_layer_and_refuse_unknown_names() {
-    let mut t = sf_tunables::Tunables::default();
+    let mut t = ol_tunables::Tunables::default();
     t.register_all(TUNABLES).unwrap();
     let o = [
         parse_set("test.lamp.count=8").unwrap(),
@@ -393,14 +393,14 @@ fn env_alias_sets_the_command_line_layer_at_registration() {
     let _ = app.add_tunable(&RADIUS_ALIAS);
     let tunables = app.world().resource::<Tunables>();
     let ssao = tunables.var(tunables.id("test.ssao").unwrap());
-    assert_eq!(ssao.value(), &sf_tunables::Value::Bool(false));
+    assert_eq!(ssao.value(), &ol_tunables::Value::Bool(false));
     assert_eq!(ssao.set_by(), SetBy::CommandLine);
     assert_eq!(
         ssao.note(SetBy::CommandLine),
         Some("env TEST_SSAO (deprecated: --set test.ssao=value)")
     );
     let radius = tunables.var(tunables.id("test.ai.radius_m").unwrap());
-    assert_eq!(radius.value(), &sf_tunables::Value::Float(80.0));
+    assert_eq!(radius.value(), &ol_tunables::Value::Float(80.0));
     assert!(app.world().get_resource::<OverrideRefusals>().is_none());
 }
 
@@ -452,7 +452,7 @@ fn command_line_overrides_apply_after_every_plugin_registered() {
     app.finish();
     let tunables = app.world().resource::<Tunables>();
     let count = tunables.var(tunables.id("test.lamp.count").unwrap());
-    assert_eq!(count.value(), &sf_tunables::Value::Int(6));
+    assert_eq!(count.value(), &ol_tunables::Value::Int(6));
     assert_eq!(count.set_by(), SetBy::CommandLine);
     assert_eq!(count.note(SetBy::CommandLine), Some("--set"));
     let contact = tunables.var(tunables.id("test.contact").unwrap());
@@ -467,7 +467,7 @@ fn command_line_overrides_apply_after_every_plugin_registered() {
 /// resource has the level's value after one update; the driver shows the level again.
 #[test]
 fn a_driver_switch_reaches_the_bound_resource_the_same_frame() {
-    use sf_tunables::presets::{MergedPresets, PresetBook, PresetRecord, RecordValue};
+    use ol_tunables::presets::{MergedPresets, PresetBook, PresetRecord, RecordValue};
     let mut app = app();
     app.add_plugins(crate::PresetsPlugin);
     let record = PresetRecord {
@@ -493,7 +493,7 @@ fn a_driver_switch_reaches_the_bound_resource_the_same_frame() {
     assert_eq!(app.world().resource::<Budget>().count, 8, "high");
     let t = app.world().resource::<Tunables>();
     let driver = t.var(t.id("sg.shadows").expect("driver"));
-    assert_eq!((driver.value(), driver.set_by()), (&sf_tunables::Value::Str("high".into()), SetBy::Preset));
+    assert_eq!((driver.value(), driver.set_by()), (&ol_tunables::Value::Str("high".into()), SetBy::Preset));
     let applied: Vec<_> = app.world_mut().resource_mut::<Messages<crate::PresetApplied>>().drain().collect();
     assert_eq!(applied.last().map(|a| (a.level.as_str(), a.by)), Some(("high", SetBy::Console)));
     app.world_mut().write_message(SetTunable::new("test.lamp.count", "3", SetBy::Console));
@@ -506,7 +506,7 @@ fn a_driver_switch_reaches_the_bound_resource_the_same_frame() {
 /// land at the `Mod` layer.
 #[test]
 fn record_kinds_apply_at_the_mod_layer_in_load_order() {
-    use sf_records::{RecordDb, RecordFormat, apply_record_file};
+    use ol_records::{RecordDb, RecordFormat, apply_record_file};
     let mut db = RecordDb::new();
     crate::presets::register_kinds(&mut db).expect("kinds");
     let base = db.add_source("base", &[]);
@@ -525,7 +525,7 @@ fn record_kinds_apply_at_the_mod_layer_in_load_order() {
     let values = crate::presets::mod_values(&db);
     let mut app = app();
     let mut t = app.world_mut().resource_mut::<Tunables>();
-    let refused = sf_tunables::presets::apply_mod_values(&mut t, values.iter().map(|(n, r, m)| (n.as_str(), r, m)));
+    let refused = ol_tunables::presets::apply_mod_values(&mut t, values.iter().map(|(n, r, m)| (n.as_str(), r, m)));
     assert!(refused.is_empty(), "{refused:?}");
     let count = t.id("test.lamp.count").expect("count");
     assert_eq!((t.int(count), t.var(count).set_by()), (2, SetBy::Mod), "the later mod wins");

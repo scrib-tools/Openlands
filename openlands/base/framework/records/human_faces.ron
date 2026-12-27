@@ -1,4 +1,4 @@
-// How an old head becomes a person of the ready-made human (`superfargoth/docs/specs/human-faces.md`, code `sf_human::faces`).
+// How an old head becomes a person of the ready-made human (`openlands/docs/specs/human-faces.md`, code `ol_human::faces`).
 //
 // The last record of the kind counts; a mod patches it. One more colour needs a line in `colours`. Lengths in metres, on the new head.
 [

@@ -13,7 +13,7 @@
 //! - [`proxies`]: the parts as the framework's shape set, for the body proxies balls and props hit while Delirium
 //!   holds a body (character-shapes S3).
 //!
-//! Spaces. *Model*: the skeleton's model space (`sf_anim`: Y up, facing +Z, metres). *Authoring*: Z up, facing +Y,
+//! Spaces. *Model*: the skeleton's model space (`ol_anim`: Y up, facing +Z, metres). *Authoring*: Z up, facing +Y,
 //! metres (Morrowind's own NIF axes), where the character is built ([`authoring_point`]). *Sim*: Delirium's world (Z
 //! up); the harness puts the authoring pose there with a translation only ([`sim::Spawned::sim_from_authoring`]).
 //!

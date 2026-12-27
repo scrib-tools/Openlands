@@ -12,7 +12,7 @@
 use std::f32::consts::PI;
 
 use glam::Vec3;
-use sf_world::PlacementId;
+use ol_world::PlacementId;
 
 use crate::claims::{Claims, SlotRef, UserKey};
 use crate::def::{Frame, TagFilter, TagId};

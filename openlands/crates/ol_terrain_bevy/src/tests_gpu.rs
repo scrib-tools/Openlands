@@ -15,17 +15,17 @@ impl TerrainTiles for Field {
     fn has_tile(&self, _: TileCoord) -> bool {
         true
     }
-    fn tile(&self, _: TileCoord) -> Option<Result<sf_terrain::TileProduct, String>> {
+    fn tile(&self, _: TileCoord) -> Option<Result<ol_terrain::TileProduct, String>> {
         None
     }
-    fn macro_albedo(&self, _: TileCoord) -> Option<Result<sf_terrain::MacroProduct, String>> {
+    fn macro_albedo(&self, _: TileCoord) -> Option<Result<ol_terrain::MacroProduct, String>> {
         None
     }
-    fn layers_capped(&self, _: Option<u32>, _: &LayerCap) -> Option<Result<sf_terrain::LayerArrays, String>> {
+    fn layers_capped(&self, _: Option<u32>, _: &LayerCap) -> Option<Result<ol_terrain::LayerArrays, String>> {
         None
     }
-    fn gpu_field(&self) -> Option<sf_terrain::GpuField> {
-        Some(sf_terrain::GpuField { wgsl: "".into(), data: vec![0u32; 4].into(), label: "test".into() })
+    fn gpu_field(&self) -> Option<ol_terrain::GpuField> {
+        Some(ol_terrain::GpuField { wgsl: "".into(), data: vec![0u32; 4].into(), label: "test".into() })
     }
     fn block_bounds(&self, _: TileCoord) -> Option<BlockBounds> {
         Some(BlockBounds { min: vec![5.0; BLOCKS * BLOCKS], max: vec![15.0; BLOCKS * BLOCKS] })
@@ -169,20 +169,20 @@ impl TerrainTiles for Apart {
     fn has_tile(&self, _: TileCoord) -> bool {
         true
     }
-    fn tile(&self, c: TileCoord) -> Option<Result<sf_terrain::TileProduct, String>> {
-        let n = sf_terrain::TILE_SAMPLES * sf_terrain::TILE_SAMPLES;
+    fn tile(&self, c: TileCoord) -> Option<Result<ol_terrain::TileProduct, String>> {
+        let n = ol_terrain::TILE_SAMPLES * ol_terrain::TILE_SAMPLES;
         let bounds = BlockBounds { min: vec![0.0; BLOCKS * BLOCKS], max: vec![1.0; BLOCKS * BLOCKS] };
-        Some(Ok(sf_terrain::TileProduct { coord: c, heights: sf_terrain::EncodedHeights::F32(vec![0.5; n]), bounds, layers: None, tint: None }))
+        Some(Ok(ol_terrain::TileProduct { coord: c, heights: ol_terrain::EncodedHeights::F32(vec![0.5; n]), bounds, layers: None, tint: None }))
     }
-    fn macro_albedo(&self, _: TileCoord) -> Option<Result<sf_terrain::MacroProduct, String>> {
+    fn macro_albedo(&self, _: TileCoord) -> Option<Result<ol_terrain::MacroProduct, String>> {
         None
     }
-    fn layers_capped(&self, _: Option<u32>, _: &LayerCap) -> Option<Result<sf_terrain::LayerArrays, String>> {
+    fn layers_capped(&self, _: Option<u32>, _: &LayerCap) -> Option<Result<ol_terrain::LayerArrays, String>> {
         None
     }
     fn layer_map(&self, c: TileCoord) -> Option<Result<LayerMap, String>> {
         let id = LayerId(7);
-        let samples = vec![[(id, 255), (id, 0), (id, 0), (id, 0)]; sf_terrain::LAYER_SAMPLES * sf_terrain::LAYER_SAMPLES];
+        let samples = vec![[(id, 255), (id, 0), (id, 0), (id, 0)]; ol_terrain::LAYER_SAMPLES * ol_terrain::LAYER_SAMPLES];
         Some(LayerMap::from_samples(c, &samples).map_err(|e| e.to_string()))
     }
 }

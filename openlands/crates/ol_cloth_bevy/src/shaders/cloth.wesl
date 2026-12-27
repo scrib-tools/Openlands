@@ -1,7 +1,7 @@
-// sf_cloth_bevy: the cloth main pass vertex stage (cloth.md "Drawing"; `ClothMaterial`, `MaterialExtension::vertex_shader`). The
+// ol_cloth_bevy: the cloth main pass vertex stage (cloth.md "Drawing"; `ClothMaterial`, `MaterialExtension::vertex_shader`). The
 // fragment stage stays `StandardMaterial`'s: both sides, light through it.
 //
-// Bevy's `bevy_pbr` `render/mesh.wesl` `vertex` (Bevy 0.20.0 as vendored in `superfargoth/vendor/bevy_pbr/src/render/mesh.wesl`) without
+// Bevy's `bevy_pbr` `render/mesh.wesl` `vertex` (Bevy 0.20.0 as vendored in `openlands/vendor/bevy_pbr/src/render/mesh.wesl`) without
 // skinning, morph targets and tangents (a cloth has no normal map); the position and the normal are the bent cloth's. RE-SYNC on every Bevy
 // update.
 

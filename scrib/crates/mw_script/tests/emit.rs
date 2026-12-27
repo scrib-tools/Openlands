@@ -1,6 +1,6 @@
 //! Emitter fixtures (our own scripts, never vanilla text): a golden module, numeric semantics,
 //! dialogue results, inert stubs, missing arguments; every module is loaded and run once in a
-//! real sandboxed `sf_script` context with the `mw` runtime skeleton.
+//! real sandboxed `ol_script` context with the `mw` runtime skeleton.
 
 // Conversions are exact by design (wrap, truncation, f32 rounding): compare bit-for-bit.
 #![allow(clippy::float_cmp)]

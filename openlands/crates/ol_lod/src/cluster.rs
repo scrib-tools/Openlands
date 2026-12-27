@@ -4,7 +4,7 @@
 
 use glam::{Affine3A, Mat3, Vec3};
 use meshopt::{SimplifyOptions, VertexDataAdapter};
-use sf_model::{Aabb, AlphaMode, CookedLod, CookedModel, CookedSubmesh, Material, Vertex};
+use ol_model::{Aabb, AlphaMode, CookedLod, CookedModel, CookedSubmesh, Material, Vertex};
 
 use crate::FormatError;
 
@@ -244,7 +244,7 @@ pub fn proxy_material() -> Material {
 /// `extras` key of a blended proxy material's emitter class ([`crate::FarSource::emitter_class`]).
 pub const EXTRA_EMITTER_CLASS: &str = "far.emitter.class";
 /// `extras` key of a blended proxy material's full-strength emitter colour: the authored emissive's hue
-/// (`sf_emitters::hue`) through the texture average, linear RGB as three decimal floats.
+/// (`ol_emitters::hue`) through the texture average, linear RGB as three decimal floats.
 pub const EXTRA_EMITTER_COLOUR: &str = "far.emitter.colour";
 
 /// A blended proxy group's emitter: the adapter's class name and its full-strength colour
@@ -325,7 +325,7 @@ pub fn unquantise_emissive(q: [u16; 3]) -> [f32; 3] {
     q.map(|c| f32::from_bits(u32::from(c) << 16))
 }
 
-/// meshopt-encodes one submesh (`sf_model`'s container fields are public).
+/// meshopt-encodes one submesh (`ol_model`'s container fields are public).
 pub fn encode_submesh(material: u32, vertices: &[Vertex], indices: &[u32]) -> Result<CookedSubmesh, FormatError> {
     let codec = |e: meshopt::Error| FormatError::Mesh(e.to_string());
     Ok(CookedSubmesh {

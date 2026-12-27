@@ -27,7 +27,7 @@
 //!   (not streamed), no `Streaming`, or a refusal (a stage in flight on its cell, a placement no
 //!   Active list holds). The body stays where it stood; its `GoTo` routes again from the door
 //!   and crosses again when unseen, which retries.
-//! - **Proof (`AI12g`):** [`report_links`] logs [`proof_line`] from `sf_ai_bevy::AiLinkStats`
+//! - **Proof (`AI12g`):** [`report_links`] logs [`proof_line`] from `ol_ai_bevy::AiLinkStats`
 //!   (the drive's crossings, holds and refusals) when it changed, at most once a second.
 //! - **Gap (named):** the kept rotation is written unchanged (the facing it had at the door); the
 //!   link end's arrival facing is not carried by `LinkCross`.
@@ -38,12 +38,12 @@ use bevy_ecs::message::{MessageCursor, Messages};
 use bevy_ecs::prelude::*;
 use bevy_log::{debug, info};
 use bevy_time::Time;
-use sf_ai_bevy::{AiActor, AiLinkCrossed, AiLinkStats, AiLogical};
-use sf_character_bevy::CharacterPlacement;
-use sf_ids::{ActorKey, GameInstant};
-use sf_sky_bevy::GameClock;
-use sf_world::Location;
-use sf_world_bevy::{PlacementSpawners, Streaming, WorldOverlay};
+use ol_ai_bevy::{AiActor, AiLinkCrossed, AiLinkStats, AiLogical};
+use ol_character_bevy::CharacterPlacement;
+use ol_ids::{ActorKey, GameInstant};
+use ol_sky_bevy::GameClock;
+use ol_world::Location;
+use ol_world_bevy::{PlacementSpawners, Streaming, WorldOverlay};
 
 use crate::crossing::BodyCell;
 use crate::poses::ResidentActors;
@@ -61,7 +61,7 @@ pub struct LinkCrossStats {
 struct Crosser {
     entity: Entity,
     key: ActorKey,
-    id: sf_world::PlacementId,
+    id: ol_world::PlacementId,
     cell: BodyCell,
     arrive: Location,
 }
@@ -111,7 +111,7 @@ pub(crate) fn cross_bodies(world: &mut World, mut cursor: Local<MessageCursor<Ai
 /// Steps 2 and 3 of the module docs for a body that left its cell: the kept placement (the
 /// deactivation's, else `listed`) moves to the arrival, overlay and away map, and the actor is
 /// demoted there.
-fn arrive(world: &mut World, c: &Crosser, listed: sf_world::Placement) {
+fn arrive(world: &mut World, c: &Crosser, listed: ol_world::Placement) {
     let mut kept = world
         .get_resource::<ResidentActors>()
         .and_then(|r| r.kept_placement(c.id).map(|(_, p)| p.clone()))

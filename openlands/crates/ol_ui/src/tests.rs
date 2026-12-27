@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
 
 use crate::records::{PausePolicy, ScreenImpl, SettingDef, SettingKind};
 use crate::*;

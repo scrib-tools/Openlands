@@ -1,16 +1,16 @@
 //! Bevy-free camera rig math (`docs/specs/camera.md`). Presentation only: it runs at frame
 //! rate with the frame `dt`, reads the render body and the player's look, and never writes
-//! gameplay state. Aim reaches gameplay as `sf_action::Command::view`, filled by the input
+//! gameplay state. Aim reaches gameplay as `ol_action::Command::view`, filled by the input
 //! shell from its [`Look`], never from the final camera pose.
 //!
 //! - [`orbit`]: third-person orbit rig: pivot height, shoulder offset and side swap, pitch
 //!   limits, distance per [`RigMode`], a critically damped pivot spring with no rotation lag,
 //!   and the optional auto-recentre (comfort, off by default).
-//! - [`collision`]: the arm's sphere cast through `sf_controller`'s [`GroundProbe`]: push in at
+//! - [`collision`]: the arm's sphere cast through `ol_controller`'s [`GroundProbe`]: push in at
 //!   once, ease out slower, never inside geometry, near-character fade 0..1.
 //! - [`lockon`]: acquisition scoring, target switching, break hysteresis, line-of-sight
 //!   timeout and re-acquire after traversal as pure functions over candidate lists (the
-//!   target itself lives in `sf_action`), plus the locked framing and the soft-aim pick
+//!   target itself lives in `ol_action`), plus the locked framing and the soft-aim pick
 //!   ([`soft_aim`]: an attack's target without a lock).
 //! - [`first_person`]: per-move look limits around the entry yaw, eased in and out, and
 //!   `ignore_look`.
@@ -24,7 +24,7 @@
 //! - [`view_model`]: the first-person view model's projection (FOV scale, depth slice,
 //!   pseudo-world positions for motion vectors), mirrored by its vertex shaders.
 //!
-//! [`GroundProbe`]: sf_controller::GroundProbe
+//! [`GroundProbe`]: ol_controller::GroundProbe
 
 pub mod aim;
 pub mod collision;
@@ -60,7 +60,7 @@ use std::f32::consts::PI;
 
 use glam::{Quat, Vec3};
 use serde::{Deserialize, Serialize};
-pub use sf_controller::wrap_angle;
+pub use ol_controller::wrap_angle;
 
 pub use collision::{ArmCollision, ArmResult, CollisionParams};
 pub use comfort::{ComfortSettings, ShakeParams, TraumaShake, ViewChoice, ViewKick};
@@ -77,7 +77,7 @@ pub use orbit::{ModeDistances, OrbitParams, OrbitPose, OrbitRig, RecentreParams,
 pub use player::LookSpeed;
 pub use view_model::{ViewModelProjection, fov_scale};
 
-/// A look direction in radians, same convention as `sf_action::ViewDir`: yaw about +Y (0 faces
+/// A look direction in radians, same convention as `ol_action::ViewDir`: yaw about +Y (0 faces
 /// +Z), pitch up positive.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Look {

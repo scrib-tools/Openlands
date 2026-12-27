@@ -12,8 +12,8 @@ use mw_actors::body::body_inventory;
 use mw_actors::held::{LevelledSeed, entry_stacks};
 use mw_actors::{CREATURE_KIND, NPC_KIND};
 use mw_rpg::{MwEquipKind, MwEquipRules, gold_as_001, record_entry_stack};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{ActorKey, CharacterRpg};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{ActorKey, CharacterRpg};
 use tes3::esp::{Creature, Npc};
 
 use crate::body_loot::wear_look;

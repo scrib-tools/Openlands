@@ -1,5 +1,5 @@
-// Fire at dusk, to try by hand: `cargo run -p sf_sample fire`. Walk up to one and press E: it goes out, and on again. Format: start.ron.
-// spec: superfargoth/docs/specs/particles.md
+// Fire at dusk, to try by hand: `cargo run -p ol_sample fire`. Walk up to one and press E: it goes out, and on again. Format: start.ron.
+// spec: openlands/docs/specs/particles.md
 (
     name: "fire",
     description: "A fire on the ground and two torches by a wall, each to put out and light again",

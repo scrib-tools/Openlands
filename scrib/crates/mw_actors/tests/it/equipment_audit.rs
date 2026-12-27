@@ -26,10 +26,10 @@ use mw_actors::held::LevelledSeed;
 use mw_actors::slots::{PART_SLOTS, PRT_COUNT, prt};
 use mw_actors::{MwActors, wearable_id};
 use mw_install::MorrowindInstall;
-use sf_character::{BodyPart, CharacterSource, CharacterState, DecodedPart, PartKind, PartLookup, View, resolve_recipe};
-use sf_model::{CookSettings, Cooked, CookedSkinned, ModelImporter};
-use sf_records::RecordId;
-use sf_vfs::{Vfs, VfsPath};
+use ol_character::{BodyPart, CharacterSource, CharacterState, DecodedPart, PartKind, PartLookup, View, resolve_recipe};
+use ol_model::{CookSettings, Cooked, CookedSkinned, ModelImporter};
+use ol_records::RecordId;
+use ol_vfs::{Vfs, VfsPath};
 use tes3::esp::{Armor, Bodypart, Clothing, Npc, NpcFlags, Race, RaceFlags};
 
 fn setup() -> Option<(MwActors, Arc<Vfs>)> {
@@ -150,7 +150,7 @@ fn body_of(part: &str) -> &str {
 }
 
 /// Model-space bounds of a rigid part on a rest skeleton (as `CookedSkinned::rigid` places it).
-fn rigid_bounds(model: &mw_nif::Model, skeleton: &sf_anim::Skeleton, joint: &str, offset: glam::Affine3A) -> Option<(glam::Vec3, glam::Vec3)> {
+fn rigid_bounds(model: &mw_nif::Model, skeleton: &ol_anim::Skeleton, joint: &str, offset: glam::Affine3A) -> Option<(glam::Vec3, glam::Vec3)> {
     let rest = skeleton.rest_model()[skeleton.find(joint)?];
     let world = mw_nif::world_transforms(model);
     let (mut lo, mut hi) = (glam::Vec3::splat(f32::INFINITY), glam::Vec3::splat(f32::NEG_INFINITY));
@@ -303,7 +303,7 @@ fn every_npc_shows_its_equipment() {
 
     // Part by part: buildable, readable, keeps geometry after filter + cook, placed near its bone.
     let mut parts = Classes::default();
-    let mut skeletons: HashMap<&str, sf_anim::Skeleton> = HashMap::new();
+    let mut skeletons: HashMap<&str, ol_anim::Skeleton> = HashMap::new();
     for path in [mw_actors::skeleton::MALE, mw_actors::skeleton::FEMALE, mw_actors::skeleton::BEAST] {
         let model = mw_nif::load(&vfs.read(&VfsPath::new(path).unwrap()).unwrap()).unwrap();
         skeletons.insert(path, mw_anim::rig::skeleton(&model).unwrap());
@@ -331,9 +331,9 @@ fn every_npc_shows_its_equipment() {
             let model = mw_bake::NifImporter.import(part.model.as_str(), &bytes).ok()?;
             if !nif.had_skin && mw_bake::anim::rigid_part_needs_rig(&model) {
                 rig_cooked.insert(part.model.clone());
-                sf_model::cook_rig(&model, &CookSettings::default()).ok()
+                ol_model::cook_rig(&model, &CookSettings::default()).ok()
             } else {
-                sf_model::cook(&model, &CookSettings::default()).ok()
+                ol_model::cook(&model, &CookSettings::default()).ok()
             }
         });
         if rig_cooked.contains(&part.model) {

@@ -1,4 +1,4 @@
-//! The host of a shot, beside `sf_combat_bevy` (combat-delivery.md): what happens to a projectile outside the combat step.
+//! The host of a shot, beside `ol_combat_bevy` (combat-delivery.md): what happens to a projectile outside the combat step.
 //!
 //! - [`flight`]: from the release over the air to the hit.
 //! - [`hand`]: the shot as seen in the air, and the hand it left.
@@ -19,12 +19,12 @@ pub use items::{ItemsShot, ShotItems};
 use bevy_app::{App, FixedUpdate, Plugin};
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
-use sf_action_bevy::ActionBody;
-use sf_combat::projectile::ProjectileSpec;
-use sf_combat::{ranged, shot};
-use sf_combat_bevy::CombatSystems;
-use sf_coords::WorldPos;
-use sf_tunables_bevy::TunablesAppExt;
+use ol_action_bevy::ActionBody;
+use ol_combat::projectile::ProjectileSpec;
+use ol_combat::{ranged, shot};
+use ol_combat_bevy::CombatSystems;
+use ol_coords::WorldPos;
+use ol_tunables_bevy::TunablesAppExt;
 
 /// The live values of `combat.ranged.enabled`, `combat.ranged.height_frac`, `combat.ranged.promote_wait_s`, `combat.ranged.gravity_mult` and `combat.delivery.aim.min_point_m`.
 #[derive(Resource, Clone, Copy, Debug, PartialEq)]
@@ -80,9 +80,9 @@ pub enum ShotSystems {
 }
 
 /// The host of the shots. The game adds [`ItemsShot`]; without it nothing is shot.
-pub struct SfShotsPlugin;
+pub struct OlShotsPlugin;
 
-impl Plugin for SfShotsPlugin {
+impl Plugin for OlShotsPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ShotSettings>()
             .configure_sets(FixedUpdate, ShotSystems::Loose.after(CombatSystems::Step).before(CombatSystems::Launch))

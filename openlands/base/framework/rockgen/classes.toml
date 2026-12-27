@@ -1,4 +1,4 @@
-# Rock class presets (rockgen.md RG-4 "Classes", RG-9a "class presets as data"), built into `sf_rockgen`
+# Rock class presets (rockgen.md RG-4 "Classes", RG-9a "class presets as data"), built into `ol_rockgen`
 # (`ClassTable::builtin`). One `[[class]]` row per class: `name`, `family` ("eroded" | "sharp"), `analogue` (what it
 # imitates), `source` (provenance: "Guess" until a look loop with the owner tunes it), `tint` (albedo multiplier the
 # renderer applies), then any `BoulderParams` field by name (the `rockgen.boulder.<field>` tunable): the class's value

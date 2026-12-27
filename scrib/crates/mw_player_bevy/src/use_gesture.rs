@@ -1,4 +1,4 @@
-//! What the player's body shows when it uses an object (superfargoth `interaction-outcomes.md`, "As built (gesture)"):
+//! What the player's body shows when it uses an object (openlands `interaction-outcomes.md`, "As built (gesture)"):
 //! a named slot clip in the graph's `upper` slot, else the free hand reaches to the object.
 //!
 //! - **Asked** by [`UseGestureAsked`] (`mw_rpg_bevy::use_outcome`), run by [`run`] on the [`PlayerBody`]'s [`UseGesture`].
@@ -18,20 +18,20 @@ use bevy_math::prelude::*;
 use bevy_time::prelude::*;
 use bevy_transform::prelude::*;
 use mw_game_core::player::{PlayerAvatar, PlayerBody};
-use sf_action::{LEFT, RIGHT};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionRules};
-use sf_anim::RootMotionMode;
-use sf_anim_bevy::Animator;
-use sf_anim_graph::slot::LOOP_FOREVER;
-use sf_anim_graph::{MontageClip, MontageId, SlotId, SlotRequest};
-use sf_character::{Hand, Readiness};
-use sf_character_bevy::HeldProps;
-use sf_console_bevy::sf_tunables_bevy::TunablesAppExt;
-use sf_console_bevy::sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_controller::CharacterFrame;
-use sf_controller_bevy::Mover;
-use sf_coords::WorldPos;
-use sf_interaction_bevy::{ActiveUse, HeldUses, HoldId};
+use ol_action::{LEFT, RIGHT};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionRules};
+use ol_anim::RootMotionMode;
+use ol_anim_bevy::Animator;
+use ol_anim_graph::slot::LOOP_FOREVER;
+use ol_anim_graph::{MontageClip, MontageId, SlotId, SlotRequest};
+use ol_character::{Hand, Readiness};
+use ol_character_bevy::HeldProps;
+use ol_console_bevy::ol_tunables_bevy::TunablesAppExt;
+use ol_console_bevy::ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_controller::CharacterFrame;
+use ol_controller_bevy::Mover;
+use ol_coords::WorldPos;
+use ol_interaction_bevy::{ActiveUse, HeldUses, HoldId};
 
 use crate::avatar::PlayerFeed;
 use crate::combat::Stance;
@@ -211,7 +211,7 @@ pub(crate) fn reach_point(point: Vec3, shoulder: Vec3, arm: f32, hand: usize, s:
 }
 
 /// The hand that reaches, if it is free: `props` are what the character holds, `two_handed` whether an item takes both hands.
-fn free_hand(stance: Stance, props: Option<&HeldProps>, two_handed: impl Fn(&sf_records::RecordId) -> bool) -> Option<usize> {
+fn free_hand(stance: Stance, props: Option<&HeldProps>, two_handed: impl Fn(&ol_records::RecordId) -> bool) -> Option<usize> {
     let shown = |r: Readiness| props.into_iter().flat_map(|h| &h.props).map(|p| &p.item).filter(move |i| i.mount(r).is_some());
     match stance {
         Stance::Sheathed => Some(RIGHT),
@@ -256,7 +256,7 @@ pub(crate) fn run(
         let stance = stance.copied().unwrap_or_default();
         let free = settings.enabled && !using && !focus.as_ref().is_some_and(|f| f.carrying) && !owned(rules.as_deref(), body, character);
         let db = records.as_ref().and_then(|r| r.db.as_deref());
-        let two_handed = |i: &sf_records::RecordId| {
+        let two_handed = |i: &ol_records::RecordId| {
             db.and_then(|db| db.get::<tes3::esp::Weapon>(i)).is_some_and(|w| mw_actors::held::two_handed(w.data.weapon_type))
         };
         let hand = free_hand(stance, held.iter().find(|(_, of)| of.parent() == entity).map(|(h, _)| h), two_handed).filter(|_| free);
@@ -341,10 +341,10 @@ pub(crate) fn add(app: &mut App) {
     add_parts(app);
     app.add_systems(
         PostUpdate,
-        run.after(crate::avatar::feed::<sf_physics_bevy::Physics>)
+        run.after(crate::avatar::feed::<ol_physics_bevy::Physics>)
             .after(crate::combat::play_stance)
             .before(crate::grip::feed)
-            .in_set(sf_anim_bevy::AnimSystems::Probe),
+            .in_set(ol_anim_bevy::AnimSystems::Probe),
     );
 }
 

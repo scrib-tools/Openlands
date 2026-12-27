@@ -12,10 +12,10 @@ use mw_graphs::names::{lane_direction, params as p};
 use mw_graphs::sim::Sim;
 use mw_graphs::{AnimSet, HUMANOID_SETS, Template};
 use mw_install::MorrowindInstall;
-use sf_anim_graph::GroundSample;
-use sf_anim_graph::NodeKind;
-use sf_anim_graph::asset::{GraphAsset, OpSpec};
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim_graph::GroundSample;
+use ol_anim_graph::NodeKind;
+use ol_anim_graph::asset::{GraphAsset, OpSpec};
+use ol_vfs::{Vfs, VfsPath};
 
 const DT: f32 = 1.0 / 60.0;
 /// The player's walk speed, m/s (the clip is authored at ~2.2).

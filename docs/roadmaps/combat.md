@@ -1,8 +1,8 @@
 # Lane roadmap: Combat (melee, poise and parry, enemy fighters, ranged and magic delivery)
 
-Specs: `superfargoth/docs/specs/{combat,action,character-shapes,effects,net}.md`, `bevyrrowind/docs/specs/combat-adapter.md`,
+Specs: `openlands/docs/specs/{combat,action,character-shapes,effects,net}.md`, `scrib/docs/specs/combat-adapter.md`,
 `ai.md` "Combat AI". Research: `docs/research/gameplay-2026-11-25/combat.md` (cited §n). Ledger `docs/ledger/combat-feel.md`;
-ROADMAP 3.5; checks `bevyrrowind/docs/visual-checks/combat.md` (CB-). Kept IDs: combat C1-C7 (spec build plan); new slices
+ROADMAP 3.5; checks `scrib/docs/visual-checks/combat.md` (CB-). Kept IDs: combat C1-C7 (spec build plan); new slices
 take the next free C number. **Anim's "C2"/"C4" (2026-11-12 plan) are other slices: written "anim C2/C4" here.**
 
 ## 1. Player-facing goal
@@ -28,7 +28,7 @@ lock-on or hit-stop, swings over walking legs [7].
 - **Partial:** CB-3b guard: the held guard is a jumpy loop, not a still pose; stamina refills too fast to test the break.
 - **Built, awaiting owner:** CB-5 first-person soft aim (3 m, ±30°), CB-5b first-person look limits (45°), FP-1, FP-1b,
   FP-2 (view model, off by default).
-- **Built, no check yet:** character-shapes S0 (bench) and S3 (held proxies, PH-15); `sf_effects` E1-E4 and the Morrowind
+- **Built, no check yet:** character-shapes S0 (bench) and S3 (held proxies, PH-15); `ol_effects` E1-E4 and the Morrowind
   cast rules A5a (no cast input, A5b).
 - **Owner verdicts against clips:** Quaternius/UAL2 sword chains "very bad", Kimodo swings unusable (MG-C0); no mocap, no
   paid packs. Morrowind attack groups are registered as `upper` clips (`WEAPON_SECTIONS`) but no sheet plays them.
@@ -58,7 +58,7 @@ lock-on or hit-stop, swings over walking legs [7].
    stealth takedowns reuse this path.
 5. **Typed damage packet + buildup** (ER damage types and status buildup, §1.3): `Outcome.damage: [(DamageType, f32); ≤3]`,
    `buildup: [(StatusId, f32); ≤2]`; the framework knows ids only; the adapter owns resistances and armour; status ticks
-   are `sf_effects`'. `StandardRules` keeps a flat default so a content pack may ignore types.
+   are `ol_effects`'. `StandardRules` keeps a flat default so a content pack may ignore types.
 6. **Clips are Morrowind's own** (owner 2026-11-25; memory clip-sources): the anim lane's Stage 5 turns text keys into sheet
    windows (AN33), retimes per phase (AN34) and builds missing moves (backstep, parry, riposte, kick, 2H guard) as key-pose
    `PoseSeq` clips (AN37). No Quaternius, Kimodo or mocap combat clips; the roll stays UAL `Roll` (CB-6). MG-C1 (Kimodo
@@ -91,10 +91,10 @@ lock-on or hit-stop, swings over walking legs [7].
 11. **Framework owns delivery, the adapter owns effects** (Skyrim, ER, DD2 delivery × effect, §3): `source: Sweep | Cone |
     Projectile | Beam | Area`, one contact order. Projectiles: host entities, a swept segment per tick against hurt shapes
     and our rapier query world (no Avian: one physics), stick and persist; clients see a cosmetic copy from a spawn event.
-    Spells arrive via `sf_effects`' `EffectRequest::Launch`; VFX `bevy_hanabi` 0.20 (effects lane).
+    Spells arrive via `ol_effects`' `EffectRequest::Launch`; VFX `bevy_hanabi` 0.20 (effects lane).
 12. **Push and environment contacts** (Dark Messiah kick, owner 2026-11-12 "dedicated kick with physics pushes"): `Kick` class
     and shield bash carry impulse + credit; a ragdolled body touching a hazard volume emits `Contact { source: Environment }`
-    credited to the pusher. Hazard volumes are `sf_interaction` data; thrown bodies go through `resolve_contact` too.
+    credited to the pusher. Hazard volumes are `ol_interaction` data; thrown bodies go through `resolve_contact` too.
 13. **Per-bone hurt shapes before ranged** (character-shapes S5): arrows and parries need limbs, not a capsule.
 14. **Physical hit reactions are the anim lane's** (anim decision 10, AN40/AN41): combat emits tier, side and impulse;
     Delirium partial drive for Medium+ under a cap, additive fallback.
@@ -114,7 +114,7 @@ lock-on or hit-stop, swings over walking legs [7].
     third person is a camera option). Contacts, poise, parry, damage, i-frames, windows and tokens are identical for every
     view and actor. **The dodge is one move** (one `MoveSpec`: timing, i-frames, stamina cost, rules), presented per view:
     a roll clip in third person, a side dash in first person (a camera path, no tumble). The per-view profile (input and
-    presentation layer, never `sf_combat`) holds targeting (3P lock-on + flick; 1P soft aim), the dodge's presentation,
+    presentation layer, never `ol_combat`) holds targeting (3P lock-on + flick; 1P soft aim), the dodge's presentation,
     camera and feedback weight. **Switching view mid-fight** is instant and changes nothing in the fight. **No view-aware
     AI** (owner: fragile in multiplayer): enemies behave the same whatever the view; first-person fairness comes from
     cues every player gets (audio telegraphs, a hit-direction indicator) and the view-independent token cap on
@@ -167,18 +167,18 @@ charged attacks, running and rolling attacks, heavy armour shrugging off a light
 |---|---|---|---|---|
 | (anim) | AN32-AN35, anim C4 attack clip pass (each move names its chop/slash/thrust clip, decision 7; step-in = C4w `Step` window, combat.md "Attack step-in") | anim lane | - | owner CB-1 re-check |
 | C-G | **Feel gate** (decision 6): one 1H sword sheet on AN33 + AN34 + anim C4 with C29 hit feel, in `level-sparring` with live keys for view and clip source; registers CB-1r (both views, 2-4 yes/no). Rows marked "gate" wait for its pass; on a fail, AN37 key-pose swings take the sheet | `mw_combat` data, `mw_exterior_bevy` level | AN33, AN34, anim C4, C29 | headless reachability (sheet loads, every move plays its clip); owner CB-1r. **Built 2026-12-01**: K clips retimed/raw, N hit feel, Tab view, live `mw.combat.clips.*` re-cook; CB-1r awaiting owner |
-| C29 | Hit feel as data: hit-stop by weapon weight and tier, camera shake, view-model recoil (1P), sound and VFX tags per `(weapon class, tier, material)` (Avowed per-weapon hitstop) | `sf_combat`, `sf_combat_bevy`, `sf_camera_bevy` (kick), `mw_combat` data | - | exact lookup per row; no gameplay feed; spec 2026-12-01 (`combat-hit-feel.md`); **built 2026-12-01** (framework; Morrowind material + sounds C29m; weapon class from records waits for an equipment source, C29w) |
-| C2b2 | Guard fix: still held pose (AN37 weapon/shield guard), `Shield@block` as `guard_hit` (AN35), regen delay so the break can be tested; at 0 stamina a blocked hit costs health (KCD2) | `mw_combat` data, `sf_combat` | AN35, AN37; gate | exact regen and 0-stamina rule; owner CB-3b |
-| C2c | Backstep + knockdown through `Owner::Physics`, get-up roll-out window, invulnerable while down; same rules in both views | `sf_combat`, `mw_walkers_bevy` | AN37 backstep | exact windows; owner CB-3c. **Framework built 2026-12-01 (C2c1)**: `Owner::Physics` + hand-back, get-up roll-out, neutral-dodge backstep; **game routing built 2026-12-01 (C2c2)**: sword `backstep` + Morrowind knockdown/get-up, `mw_player_bevy` takeover shell, walkers `HandedBack`; **owner check CB-3c registered 2026-12-01 (C2c3)**: `level-sparring` I arms the knockdown blow, awaiting owner |
-| C18 | First-person dodge: the same dodge `MoveSpec` (CB-6 timing, i-frames, cost) presented as a side dash camera path, no tumble; view switch mid-move changes nothing | `sf_camera_bevy`, `mw_combat` data | C0a, CB-6 (e9c86847) | identical windows in both views; owner CB-5e |
-| C3a | Symmetric poise + armour windows, break escalation, `poise_broken` | `sf_combat` | C0a | exact tiers; owner CB-10. **Built 2026-12-01** (framework + Morrowind pools C3a-mw); owner CB-10 registered (`level-sparring`, keys L, U) |
-| C3b | Heavy + charge from the `min attack`..`max attack` window: adds `WindowKind::Charge` and the release pick Heavy `.medium` / Charged `.large` (combat-clips.md "Morrowind attack clips"; `mw.combat.clips.charge.hold_s`) | `sf_combat`, `mw_combat` | AN33 | charge release swaps clip; owner CB-4 |
-| C3c | Openers: running, rolling, backstep, jump attacks; typed i-frames (an i-frame window names the `Contact.source` classes it ignores, e.g. sweeps yes, grabs and areas no); roll-to-attack blend across clip sources (UAL roll, Morrowind swing) without a pop | `mw_combat` data, `sf_action` | C3b, AN37 (jumping attack); gate | exact chains, exact i-frame class filter, blend sanity; owner CB-4 |
+| C29 | Hit feel as data: hit-stop by weapon weight and tier, camera shake, view-model recoil (1P), sound and VFX tags per `(weapon class, tier, material)` (Avowed per-weapon hitstop) | `ol_combat`, `ol_combat_bevy`, `ol_camera_bevy` (kick), `mw_combat` data | - | exact lookup per row; no gameplay feed; spec 2026-12-01 (`combat-hit-feel.md`); **built 2026-12-01** (framework; Morrowind material + sounds C29m; weapon class from records waits for an equipment source, C29w) |
+| C2b2 | Guard fix: still held pose (AN37 weapon/shield guard), `Shield@block` as `guard_hit` (AN35), regen delay so the break can be tested; at 0 stamina a blocked hit costs health (KCD2) | `mw_combat` data, `ol_combat` | AN35, AN37; gate | exact regen and 0-stamina rule; owner CB-3b |
+| C2c | Backstep + knockdown through `Owner::Physics`, get-up roll-out window, invulnerable while down; same rules in both views | `ol_combat`, `mw_walkers_bevy` | AN37 backstep | exact windows; owner CB-3c. **Framework built 2026-12-01 (C2c1)**: `Owner::Physics` + hand-back, get-up roll-out, neutral-dodge backstep; **game routing built 2026-12-01 (C2c2)**: sword `backstep` + Morrowind knockdown/get-up, `mw_player_bevy` takeover shell, walkers `HandedBack`; **owner check CB-3c registered 2026-12-01 (C2c3)**: `level-sparring` I arms the knockdown blow, awaiting owner |
+| C18 | First-person dodge: the same dodge `MoveSpec` (CB-6 timing, i-frames, cost) presented as a side dash camera path, no tumble; view switch mid-move changes nothing | `ol_camera_bevy`, `mw_combat` data | C0a, CB-6 (e9c86847) | identical windows in both views; owner CB-5e |
+| C3a | Symmetric poise + armour windows, break escalation, `poise_broken` | `ol_combat` | C0a | exact tiers; owner CB-10. **Built 2026-12-01** (framework + Morrowind pools C3a-mw); owner CB-10 registered (`level-sparring`, keys L, U) |
+| C3b | Heavy + charge from the `min attack`..`max attack` window: adds `WindowKind::Charge` and the release pick Heavy `.medium` / Charged `.large` (combat-clips.md "Morrowind attack clips"; `mw.combat.clips.charge.hold_s`) | `ol_combat`, `mw_combat` | AN33 | charge release swaps clip; owner CB-4 |
+| C3c | Openers: running, rolling, backstep, jump attacks; typed i-frames (an i-frame window names the `Contact.source` classes it ignores, e.g. sweeps yes, grabs and areas no); roll-to-attack blend across clip sources (UAL roll, Morrowind swing) without a pop | `mw_combat` data, `ol_action` | C3b, AN37 (jumping attack); gate | exact chains, exact i-frame class filter, blend sanity; owner CB-4 |
 | C3d | Second classes as data: `greatsword_2h`, `spear_2h`, `fist` on `WeaponTwoHand/TwoWide/HandToHand` | `mw_combat` data | C3b, C0d | no new code; owner CB-4b |
 | C17a | NPC fighters without AI: `Fighter`, health from records, reactions, death via walkers ragdoll (split from C17) | `mw_combat`, `mw_walkers_bevy` | C2c | hit NPC reacts and dies (headless); unblocks MA15, DQ-12, C16. **Spec 2026-12-01** (combat-adapter.md "NPC fighters (C17a)": walkers promoted in place near a drawn weapon; rows C17a1-3). **Built 2026-12-01** (C17a1-3; owner check CB-17a awaiting) |
 | C17b | Creature sheet routing (the rest of the row below) | `mw_combat` | C17a | exact: sheet per rig kind on synthetic records. **Built 2026-12-01**: `mw_combat::creature::route` (rig groups + record flags) |
 | C17 | (now C17a + C17b) NPC and creature fighters without AI: `Fighter`, health from records, reactions, death via walkers ragdoll; creatures on the 8 weapon-biped rigs (dremora, golden saint, skeleton, liche, liche_king, almelexia, almelexia_warrior, lordvivec) use the humanoid weapon sheet of their weapon, the werewolf rig the `fist` sheet, raven and `heart_akulakhan` are targets without a sheet (combat-clips.md "Creature attack clips") | `mw_combat`, `mw_walkers_bevy` | C2c | hit NPC reacts and dies; exact: sheet per rig kind on synthetic records; unblocks MA15, DQ-12, C16 |
-| C4c | Third-person profile: lock-on flick switching, combat shake (1P keeps soft aim, CB-5) | `sf_combat_bevy`, `sf_camera_bevy` | - | switch picks flicked side; owner CB-5c |
+| C4c | Third-person profile: lock-on flick switching, combat shake (1P keeps soft aim, CB-5) | `ol_combat_bevy`, `ol_camera_bevy` | - | switch picks flicked side; owner CB-5c |
 
 ### Stage 2: parry, riposte, finishers, kick and hazards
 
@@ -187,28 +187,28 @@ brawler out with fists, then finish or spare him.
 
 | ID | Deliverable | Crate | Depends | Verify |
 |---|---|---|---|---|
-| C2d | Parry window from the guarding item's data (decision 3), `Outcome.parried`, attacker poise damage, `Accept([Riposte])`; parry at low stamina fails (Mordhau) | `sf_combat`, `mw_combat` data | C3a, AN37 parry; gate | contact-order tests; exact window per item; owner CB-8 |
-| C25 | Guard counter: `Accept([GuardCounter])` after a guarded hit, poise damage, stamina cost (ER) | `sf_combat`, `mw_combat` data | C2b2 | exact window and cost; owner CB-8c |
-| C26 | Perfect dodge: a hit i-framed in the last `perfect_dodge_s` of the window sets `Outcome.evaded_in_window`; the rules grant the reward (stamina refund, counter `Accept`) (Stellar Blade, Lies of P) | `sf_combat` | C3c | exact tick; owner CB-6b; spec 2026-12-01 (`combat-perfect-dodge.md`: judged at impact in the first `combat.dodge.perfect_s` of the dodge's i-frames, once per dodge; rules `perfect_dodge` reward = stamina refund, focus, Light/Heavy counter window; C26a sf_action counter window, C26b sf_combat, C26c bridge + CB-6b) |
-| C24 | Weapon skill (decision 21): `Skill` move class, focus pool in `Vitals` (spend, refuse at 0, regen rule), skill from the weapon sheet or a socket; one example skill per Morrowind weapon class as data | `sf_combat`, `sf_action`, `mw_combat` data | C3b; gate | exact spend/refuse; sheet-driven; owner CB-20 (CB-16 is C21's, CB-19 C27's); spec 2026-12-01 (`combat-skills.md`: C24a sf_action class + socket, C24b focus pool/gate/gain, C24c bridge + sword skill + HUD bar) |
-| C2e | Criticals: backstab cone/unaware, riposte; `Warp`-aligned finisher, multiplier in rules | `sf_combat`, `mw_combat` | C2d, C2c | exact eligibility; owner CB-8b |
-| C9 | `Kick` class + push contact (impulse, credit), knockback via C2c | `sf_combat`, `mw_combat` data | C2c, AN37 kick | exact impulse; owner CB-9 |
-| C10 | Hazard volumes → `Contact { source: Environment }` credited to the pusher | `sf_combat`, `sf_interaction` | C9, IN28 | credit test; owner CB-9b |
-| C11 | Feint and morph as sheet data, both views (input scheme, not view); morph = the other button's move during windup (decision 7) | `mw_combat` data, `sf_action` | anim C4; gate | exact cancel tick; owner CB-5d |
-| C20 | Non-lethal outcome: `Lethality` on row/contact/outcome, `outcome_at_zero`, `Downed { Knockout \| Yielded }` state machine (wake, refresh, die), `always_recover`, DoT lethality, `Downed`/`Spared` events; `Yield` input from AI37 (scripted in tests) | `sf_combat`, `sf_combat_bevy` | C2c, C17 | exact transitions headless; owner CB-15 |
-| C21 | Mercy: `Finish` prompt near a Downed foe (`sf_interaction` focus), `CritKind::Finish` through the C2e warped finisher, `Finished` event; leaving spares | `sf_combat`, `sf_combat_bevy`, `mw_combat` data | C20, C2e | exact eligibility; owner CB-16 |
+| C2d | Parry window from the guarding item's data (decision 3), `Outcome.parried`, attacker poise damage, `Accept([Riposte])`; parry at low stamina fails (Mordhau) | `ol_combat`, `mw_combat` data | C3a, AN37 parry; gate | contact-order tests; exact window per item; owner CB-8 |
+| C25 | Guard counter: `Accept([GuardCounter])` after a guarded hit, poise damage, stamina cost (ER) | `ol_combat`, `mw_combat` data | C2b2 | exact window and cost; owner CB-8c |
+| C26 | Perfect dodge: a hit i-framed in the last `perfect_dodge_s` of the window sets `Outcome.evaded_in_window`; the rules grant the reward (stamina refund, counter `Accept`) (Stellar Blade, Lies of P) | `ol_combat` | C3c | exact tick; owner CB-6b; spec 2026-12-01 (`combat-perfect-dodge.md`: judged at impact in the first `combat.dodge.perfect_s` of the dodge's i-frames, once per dodge; rules `perfect_dodge` reward = stamina refund, focus, Light/Heavy counter window; C26a ol_action counter window, C26b ol_combat, C26c bridge + CB-6b) |
+| C24 | Weapon skill (decision 21): `Skill` move class, focus pool in `Vitals` (spend, refuse at 0, regen rule), skill from the weapon sheet or a socket; one example skill per Morrowind weapon class as data | `ol_combat`, `ol_action`, `mw_combat` data | C3b; gate | exact spend/refuse; sheet-driven; owner CB-20 (CB-16 is C21's, CB-19 C27's); spec 2026-12-01 (`combat-skills.md`: C24a ol_action class + socket, C24b focus pool/gate/gain, C24c bridge + sword skill + HUD bar) |
+| C2e | Criticals: backstab cone/unaware, riposte; `Warp`-aligned finisher, multiplier in rules | `ol_combat`, `mw_combat` | C2d, C2c | exact eligibility; owner CB-8b |
+| C9 | `Kick` class + push contact (impulse, credit), knockback via C2c | `ol_combat`, `mw_combat` data | C2c, AN37 kick | exact impulse; owner CB-9 |
+| C10 | Hazard volumes → `Contact { source: Environment }` credited to the pusher | `ol_combat`, `ol_interaction` | C9, IN28 | credit test; owner CB-9b |
+| C11 | Feint and morph as sheet data, both views (input scheme, not view); morph = the other button's move during windup (decision 7) | `mw_combat` data, `ol_action` | anim C4; gate | exact cancel tick; owner CB-5d |
+| C20 | Non-lethal outcome: `Lethality` on row/contact/outcome, `outcome_at_zero`, `Downed { Knockout \| Yielded }` state machine (wake, refresh, die), `always_recover`, DoT lethality, `Downed`/`Spared` events; `Yield` input from AI37 (scripted in tests) | `ol_combat`, `ol_combat_bevy` | C2c, C17 | exact transitions headless; owner CB-15 |
+| C21 | Mercy: `Finish` prompt near a Downed foe (`ol_interaction` focus), `CritKind::Finish` through the C2e warped finisher, `Finished` event; leaving spares | `ol_combat`, `ol_combat_bevy`, `mw_combat` data | C20, C2e | exact eligibility; owner CB-16 |
 
 ### Stage 3: damage that means something, limbs that get hit
 
 | ID | Deliverable | Crate | Depends | Verify |
 |---|---|---|---|---|
-| C12 | Damage packet + buildup in `Outcome`; `StandardRules` flat default | `sf_combat` | C0a | exact packet math. **Built 2026-12-01**: row `damage` split, `Outcome.damage`/`buildup` |
+| C12 | Damage packet + buildup in `Outcome`; `StandardRules` flat default | `ol_combat` | C0a | exact packet math. **Built 2026-12-01**: row `damage` split, `Outcome.damage`/`buildup` |
 | C13 | Morrowind mapping: chop/slash/thrust ranges, armour rating, resistances, `OnStrike` enchantments | `mw_combat` | C12, C0d | exact vs records. **C13a built 2026-12-01** (`mw_combat::modern` rules, synthetic stats); **C13b built 2026-12-01** (defence from records wired; weapon attack stats wait for an equipment source); C13c on-strike next |
 | C22 | Morrowind non-lethal mapping: `NonLethal` tags on `HandToHand` and blunt types, essential NPCs `always_recover`, `Knockdown`/`Knockout` groups as downed clips (AN35) | `mw_combat` data | C20, C3d, AN35 | exact tags vs records; owner CB-15 |
-| S1/S2 | Shape set per rig + posing (character-shapes; physics owns S1-S4; no row ID in the physics lane yet: the physics fix pass names them before S5 or C6f start) | `sf_ragdoll`, `sf_combat` | - | spec tests. **Built 2026-12-01** (hit detection pass: `ShapeSet::from_ragdoll`, `HurtSet`, `JointTracks`, `hurt_pose`); skin fit and override files left |
-| C27 | Dodge variants by load: the rules give a load class, the sheet picks the roll `MoveSpec` per class (ER light/medium/heavy, none over the cap), so heavy armour's poise (C3a) has a cost | `mw_combat` data, `sf_combat` rules | C3a | exact variant per load; built 2026-12-01 (C27a-c, `combat-load.md`), awaiting owner CB-19 |
-| C32 | Consumables mid-fight (decision 22): `UseItem` upper-body move, walk allowed, commit window, poise break cancels, item lost after the sip tick (tunable); Morrowind potions from records | `sf_combat`, `mw_combat` data | C3a | exact interrupt and loss; owner CB-17. **Spec 2026-12-01** (combat.md "Consumables mid-fight (C32)": Sim-owner walkable move, upper layer, sip tick, `ItemUse` events; Morrowind via `item_use`'s `UseItemRequest`; rows C32a, C32b) |
-| S5 | Two-phase sweep against per-bone hurt shapes, region in the contact | `sf_combat` | S1, S2 | blade into an arm hits, beside misses. **Built 2026-12-01** (hit detection pass; `Contact.region`; capsule fallback for rigs without a ragdoll); owner check in the hit lab next |
+| S1/S2 | Shape set per rig + posing (character-shapes; physics owns S1-S4; no row ID in the physics lane yet: the physics fix pass names them before S5 or C6f start) | `ol_ragdoll`, `ol_combat` | - | spec tests. **Built 2026-12-01** (hit detection pass: `ShapeSet::from_ragdoll`, `HurtSet`, `JointTracks`, `hurt_pose`); skin fit and override files left |
+| C27 | Dodge variants by load: the rules give a load class, the sheet picks the roll `MoveSpec` per class (ER light/medium/heavy, none over the cap), so heavy armour's poise (C3a) has a cost | `mw_combat` data, `ol_combat` rules | C3a | exact variant per load; built 2026-12-01 (C27a-c, `combat-load.md`), awaiting owner CB-19 |
+| C32 | Consumables mid-fight (decision 22): `UseItem` upper-body move, walk allowed, commit window, poise break cancels, item lost after the sip tick (tunable); Morrowind potions from records | `ol_combat`, `mw_combat` data | C3a | exact interrupt and loss; owner CB-17. **Spec 2026-12-01** (combat.md "Consumables mid-fight (C32)": Sim-owner walkable move, upper layer, sip tick, `ItemUse` events; Morrowind via `item_use`'s `UseItemRequest`; rows C32a, C32b) |
+| S5 | Two-phase sweep against per-bone hurt shapes, region in the contact | `ol_combat` | S1, S2 | blade into an arm hits, beside misses. **Built 2026-12-01** (hit detection pass; `Contact.region`; capsule fallback for rigs without a ragdoll); owner check in the hit lab next |
 
 ### Stage 4: enemies that fight well
 
@@ -217,16 +217,16 @@ then, with AI15, three guards take turns while others circle (ai.md Stage 6).
 
 | ID | Deliverable | Crate | Depends | Verify |
 |---|---|---|---|---|
-| C6a | Token pools: request, hold, release, steal, counts per difficulty; view-independent (no view-aware requests); serde host state | `sf_combat` | C0b | exact pool tests; built 2026-12-01 (`sf_combat::tokens`) |
-| C6b | Move picker: bands from baked windows, weighted RON table, cooldowns, anti-spam memory | `sf_combat` | C0b | exact picks per table; built 2026-12-01 (`sf_combat::npc`; baked geometry with C6e) |
-| C6c | Skill reactions from the target's `FightState`; aim error vs target speed | `sf_combat` | C6b | exact probabilities by seed; built 2026-12-01 (`sf_combat::npc_react`; Bevy trace feed with C6e) |
-| C6d | Telegraph lint at sheet load | `sf_combat` | C0b | warns below floor; built 2026-12-01 (`sf_combat::lint`; load-log call with C6e) |
-| C19 | Threat cues for every player and view: audio telegraph at windup start, hit-direction indicator | `sf_combat_bevy`, `mw_combat` data | C6d | exact cue tick; owner CB-7b |
-| C6e | Duelist: C6 drives a humanoid fighter via `Command` in `level-sparring` | `sf_combat_bevy`, `mw_combat` | C6a-c, C3a | no NaN; owner CB-7; built 2026-12-18 (`sf_combat_bevy::npc` glue, `base/combat/tactics/sword_1h.ron`, dummy duelist; scripted beat deleted); awaiting owner CB-7 |
+| C6a | Token pools: request, hold, release, steal, counts per difficulty; view-independent (no view-aware requests); serde host state | `ol_combat` | C0b | exact pool tests; built 2026-12-01 (`ol_combat::tokens`) |
+| C6b | Move picker: bands from baked windows, weighted RON table, cooldowns, anti-spam memory | `ol_combat` | C0b | exact picks per table; built 2026-12-01 (`ol_combat::npc`; baked geometry with C6e) |
+| C6c | Skill reactions from the target's `FightState`; aim error vs target speed | `ol_combat` | C6b | exact probabilities by seed; built 2026-12-01 (`ol_combat::npc_react`; Bevy trace feed with C6e) |
+| C6d | Telegraph lint at sheet load | `ol_combat` | C0b | warns below floor; built 2026-12-01 (`ol_combat::lint`; load-log call with C6e) |
+| C19 | Threat cues for every player and view: audio telegraph at windup start, hit-direction indicator | `ol_combat_bevy`, `mw_combat` data | C6d | exact cue tick; owner CB-7b |
+| C6e | Duelist: C6 drives a humanoid fighter via `Command` in `level-sparring` | `ol_combat_bevy`, `mw_combat` | C6a-c, C3a | no NaN; owner CB-7; built 2026-12-18 (`ol_combat_bevy::npc` glue, `base/combat/tactics/sword_1h.ron`, dummy duelist; scripted beat deleted); awaiting owner CB-7 |
 | C6f | [~] built headless 2026-12-18: creature walkers promoted with their rig's own sheet (`creature_fighters.rs`), reach measured from the strike joint, Target rigs reactions-only, vanilla rigs test; left: re-bake (`Hit1`/`Knockdown` slot clips), wall stagger at run time, phases, Weapon/Fist routes, the owner's look (CB-11 dropped 2026-12-18: no visual tests). Creature sheets from `Attack1-3` (combat-adapter.md "Creatures (C6f)"): one move per group; generated default = `Melee` rows and at most ONE `Charged` + `WallStagger` move per sheet (the longest `MoveReach.travel_m`, if ≥ `mw.combat.creature.lunge_m` 0.75 m: 12 rigs); species files `mw_combat/data/creatures/<skeleton>.ron` (`CreatureCombat`, `hit_s`); boss phase swaps. First step (read, no code): whether OpenMW applies an attack clip's root travel to a creature (30 of 234 moves end displaced; spec open question 4) | `mw_combat` data | C6e, S1, AN33 (creature windows) | exact on synthetic travel (one Charged, the longest; none below the threshold; a file wins); vanilla `#[ignore = "needs Morrowind data"]`: the 12 rigs; exact phase swap; owner CB-11 |
-| C28 | Difficulty and assists (decision 16): profile of token counts, skill, telegraph floor, damage scale, enemy windup slow, parry/perfect-dodge widening, input buffer; changeable at any time | `sf_combat`, options row in `sf_ui_screens` | C6a-c, C2d | exact values per profile; switch mid-fight changes no state but the numbers; C28a built 2026-12-01 (`sf_combat::difficulty`), C28b damage scale built; spec 2026-12-01 (`combat-difficulty.md`: C28a data + functions, C28b damage scale + early buffer, C28c settings records + bridge; no screen code; parry/dodge widening called by C2d / C26) |
-| C30 | Enemy and boss bars: lock-on target bar, boss bar, optional poise meter (setting); reads `Vitals`, never feeds gameplay | `sf_combat_bevy`, UI | C17a | exact view-model; owner CB-18 |
-| C31 | `Encounter`: trigger volume, boss bar, music cue (a `sf.audio.music` mood), leash and reset, drops | `sf_interaction`, `sf_combat_bevy` | C30, C6e | reset restores full state exactly |
+| C28 | Difficulty and assists (decision 16): profile of token counts, skill, telegraph floor, damage scale, enemy windup slow, parry/perfect-dodge widening, input buffer; changeable at any time | `ol_combat`, options row in `ol_ui_screens` | C6a-c, C2d | exact values per profile; switch mid-fight changes no state but the numbers; C28a built 2026-12-01 (`ol_combat::difficulty`), C28b damage scale built; spec 2026-12-01 (`combat-difficulty.md`: C28a data + functions, C28b damage scale + early buffer, C28c settings records + bridge; no screen code; parry/dodge widening called by C2d / C26) |
+| C30 | Enemy and boss bars: lock-on target bar, boss bar, optional poise meter (setting); reads `Vitals`, never feeds gameplay | `ol_combat_bevy`, UI | C17a | exact view-model; owner CB-18 |
+| C31 | `Encounter`: trigger volume, boss bar, music cue (a `sf.audio.music` mood), leash and reset, drops | `ol_interaction`, `ol_combat_bevy` | C30, C6e | reset restores full state exactly |
 | (ai) | AI15, AI36, AI37, MA10 wrap C6 in the combat drive (ai lane rows; listed for order only) | ai lane | C6e | ai.md rows; owner AI-8 |
 
 ### Stage 5: bows, throwing and spells
@@ -235,18 +235,18 @@ Ends with: shoot an archer who keeps her distance; cast a fireball that arcs and
 
 | ID | Deliverable | Crate | Depends | Verify |
 |---|---|---|---|---|
-| C8a | `Projectile` source: host entity, swept segment per tick, gravity/drag, stick, spawn event | `sf_combat`, `sf_combat_bevy` | C0c, S5 | no tunnelling at 100 m/s; stuck arrow persists |
-| C8b | [~] bows merged 2026-12-23, off (`mw.combat.ranged.enabled`). Ranged sheet: draw/charge window (`MoveSpec.draw`: named by the adapter spec, absent today, `sf_combat/src/sheet.rs:290-305`), aim modes (lock, over-shoulder, crosshair), slowed walk | `sf_combat`, `mw_combat` | C8a, AN33 (ranged keys) | exact charge; owner CB-12 |
-| C8c | `Area` and `Beam` sources: ground reticle, overlap with falloff + LOS | `sf_combat` | C8a | exact falloff |
-| C8d | Cast action: upper-body Morrowind `SpellCast` clips over locomotion, release tick → `Cast` → C8a/C8c | `sf_combat_bevy`, `mw_combat` | C8c, effects A5b | headless cast lands; owner CB-13 |
-| C8e | Ranged fighters: band with LOS, `ranged` token pool, lead solver | `sf_combat` | C8b, C6a | exact band keeping |
+| C8a | `Projectile` source: host entity, swept segment per tick, gravity/drag, stick, spawn event | `ol_combat`, `ol_combat_bevy` | C0c, S5 | no tunnelling at 100 m/s; stuck arrow persists |
+| C8b | [~] bows merged 2026-12-23, off (`mw.combat.ranged.enabled`). Ranged sheet: draw/charge window (`MoveSpec.draw`: named by the adapter spec, absent today, `ol_combat/src/sheet.rs:290-305`), aim modes (lock, over-shoulder, crosshair), slowed walk | `ol_combat`, `mw_combat` | C8a, AN33 (ranged keys) | exact charge; owner CB-12 |
+| C8c | `Area` and `Beam` sources: ground reticle, overlap with falloff + LOS | `ol_combat` | C8a | exact falloff |
+| C8d | Cast action: upper-body Morrowind `SpellCast` clips over locomotion, release tick → `Cast` → C8a/C8c | `ol_combat_bevy`, `mw_combat` | C8c, effects A5b | headless cast lands; owner CB-13 |
+| C8e | Ranged fighters: band with LOS, `ranged` token pool, lead solver | `ol_combat` | C8b, C6a | exact band keeping |
 
 ### Stage 6: the world takes the hits
 
 | ID | Deliverable | Crate | Depends | Verify |
 |---|---|---|---|---|
-| C14 | Prop targets in sweeps and projectiles (material × damage type table in the adapter) | `sf_combat`, `mw_combat` | C12, C8a | exact; feeds IN1 |
-| C15 | Events for other lanes: `HitLanded` credit, `Died { killer }`, `Downed { who, kind, credit }`, `Spared`, `Finished` (combat.md "Non-lethal and mercy"), combat noise | `sf_combat_bevy` | C2c | exact event order. **Built 2026-12-01**: `HitLanded` credit + packets, `Died { killer }`, hit noise (`mw_player_bevy::combat_noise`); `Downed`/`Spared`/`Finished` ship with C20/C21 |
+| C14 | Prop targets in sweeps and projectiles (material × damage type table in the adapter) | `ol_combat`, `mw_combat` | C12, C8a | exact; feeds IN1 |
+| C15 | Events for other lanes: `HitLanded` credit, `Died { killer }`, `Downed { who, kind, credit }`, `Spared`, `Finished` (combat.md "Non-lethal and mercy"), combat noise | `ol_combat_bevy` | C2c | exact event order. **Built 2026-12-01**: `HitLanded` credit + packets, `Died { killer }`, hit noise (`mw_player_bevy::combat_noise`); `Downed`/`Spared`/`Finished` ship with C20/C21 |
 | C16 | Assault/murder `OffenceAttempt` on hits against non-hostiles (crime adapter) | `mw_combat` | C15, LW2b | exact offences |
 | C23 | Downed offences (Q14): knockout of a non-hostile = assault, finishing a non-hostile or yielded person with a witness = murder, hostile = none | `mw_combat` | C16, C21, AI37 | exact offences |
 
@@ -254,7 +254,7 @@ Ends with: shoot an archer who keeps her distance; cast a fireball that arcs and
 
 | ID | Deliverable | Crate | Depends | Verify |
 |---|---|---|---|---|
-| C7 | Attacker-claimed hits, host plausibility, host projectiles (co-op phase F, net N4) | `sf_combat_bevy` | C0e, N1 | exact: plausibility rejects a forged tick, range, move id and a second hit per swing; replay determinism |
+| C7 | Attacker-claimed hits, host plausibility, host projectiles (co-op phase F, net N4) | `ol_combat_bevy` | C0e, N1 | exact: plausibility rejects a forged tick, range, move id and a second hit per swing; replay determinism |
 | C5 | Classic `CombatRules` from OpenMW `combat.cpp` (cite commit), cone contacts, Classic profile | `mw_rules` | C13 | formulas vs source; owner CB-14 |
 
 **Parked:** Brutal Morrowind port (diff vs OpenMW 0.51.0 first), dismemberment, mounted combat (travel), damage numbers,
@@ -264,12 +264,12 @@ OpenMW `aicombataction.cpp` ratings (classic AI, after C5).
 
 C0a-C0e above, before their stages. Also: combat.md build plan gains C2b2, C2d, C2e, C8-C19; the spec's "CB-6 classic swing"
 becomes CB-14 (CB-6 is the confirmed roll). anim's "combat-adapter.md Morrowind attack clips" slice (before AN33) stays the
-anim lane's (specced 2026-11-26, now `bevyrrowind/docs/specs/combat-clips.md`; rows AN33-AN37 in `anim.md`). character-shapes.md S5 points at this roadmap.
+anim lane's (specced 2026-11-26, now `scrib/docs/specs/combat-clips.md`; rows AN33-AN37 in `anim.md`). character-shapes.md S5 points at this roadmap.
 
 Found by the attack-clips spec (2026-11-26), each fixed by the row named:
-- Reactions compile `WindowPolicy::Committed`, rate 1, the whole clip (`sf_combat/src/sheet.rs:630`, `662`): a Small
+- Reactions compile `WindowPolicy::Committed`, rate 1, the whole clip (`ol_combat/src/sheet.rs:630`, `662`): a Small
   hit locks the player for the full 1.0 s clip. AN35 (entries `(slot, rate, free_s)`).
-- `guard.sword_1h.idle` falls back to `Shield@block`, looped as the held guard (`bevyrrowind/base/animation/
+- `guard.sword_1h.idle` falls back to `Shield@block`, looped as the held guard (`scrib/base/animation/
   sources.ron:477-485`); it is a 1.333 s one-shot block reaction. AN35 (it becomes `guard_hit`), AN37 (the held pose).
 - The sword's attacks and reactions play UAL first, Morrowind as fallback (`sources.ron:335-545`); owner decision 9
   wants Morrowind first. C4 (attacks), AN35 (reactions).

@@ -1,4 +1,4 @@
-//! Skins and geometry morphs of vanilla actor models, NIF → `sf_model` →
+//! Skins and geometry morphs of vanilla actor models, NIF → `ol_model` →
 //! `Cooked::Skinned`. Skips (passes) when no Morrowind install is detected.
 //! Whole-install numbers: `cargo run --release -p mw_bake --example skin_report`.
 #![allow(clippy::cast_precision_loss)]
@@ -7,8 +7,8 @@ use std::collections::HashSet;
 
 use mw_install::MorrowindInstall;
 use mw_nif::glam::Vec3;
-use sf_model::{CookSettings, Cooked};
-use sf_vfs::{Vfs, VfsPath};
+use ol_model::{CookSettings, Cooked};
+use ol_vfs::{Vfs, VfsPath};
 
 fn load(vfs: &Vfs, path: &str) -> mw_nif::Model {
     let bytes = vfs.read(&VfsPath::new(path).unwrap()).unwrap_or_else(|e| panic!("{path}: {e}"));
@@ -60,9 +60,9 @@ fn check(path: &str, nif: &mw_nif::Model) -> (Stats, HashSet<String>) {
     (stats, bones)
 }
 
-fn cook(path: &str, nif: &mw_nif::Model) -> sf_model::CookedSkinned {
+fn cook(path: &str, nif: &mw_nif::Model) -> ol_model::CookedSkinned {
     let model = mw_bake::to_model(nif);
-    match sf_model::cook(&model, &CookSettings::default()).unwrap_or_else(|e| panic!("{path}: {e}")) {
+    match ol_model::cook(&model, &CookSettings::default()).unwrap_or_else(|e| panic!("{path}: {e}")) {
         Cooked::Skinned(cooked) => cooked,
         Cooked::Skipped { reason } => panic!("{path}: skipped: {reason}"),
         Cooked::Static(_) => panic!("{path}: cooked as static"),

@@ -180,7 +180,7 @@ impl Plugin for BigSpacePropagationPlugin {
                 .in_set(TransformSystems::Propagate)
         };
 
-        // superfargoth patch: Bevy's dirty-tree marking, so low-precision
+        // openlands patch: Bevy's dirty-tree marking, so low-precision
         // propagation skips subtrees where nothing changed (as Bevy's own
         // propagation does since 0.16). Needs the resource `TransformPlugin`
         // would add.

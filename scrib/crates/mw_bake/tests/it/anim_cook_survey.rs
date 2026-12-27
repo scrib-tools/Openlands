@@ -1,5 +1,5 @@
 //! `anim.cook` survey on the real game data, without the bake store: every
-//! clip the actors use, cooked straight through `sf_anim::cook_clip_for`
+//! clip the actors use, cooked straight through `ol_anim::cook_clip_for`
 //! in parallel. Prints the CPU time, the rate histogram and the error
 //! distribution; with `SURVEY_OUT=<file>` writes one line per clip
 //! (subject, rate, frames, max error, size, byte hash) for before/after
@@ -16,10 +16,10 @@ use std::time::{Duration, Instant};
 use mw_bake::anim::{self, GroupInfo, MwAnimRules, anim_importers};
 use mw_install::MorrowindInstall;
 use rayon::prelude::*;
-use sf_anim::steps::{AnimRules, anim_subject};
-use sf_anim::{AnimSource, BoundSource, ClipRules, CookSettings, Interpolation, RigProfile, Skeleton, SourceClip, Trs, angle_between};
-use sf_records::RecordDb;
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim::steps::{AnimRules, anim_subject};
+use ol_anim::{AnimSource, BoundSource, ClipRules, CookSettings, Interpolation, RigProfile, Skeleton, SourceClip, Trs, angle_between};
+use ol_records::RecordDb;
+use ol_vfs::{Vfs, VfsPath};
 
 struct Job {
     subject: String,
@@ -64,7 +64,7 @@ fn jobs() -> Option<Vec<Job>> {
     }
     let mut jobs = Vec::new();
     for (path, skeleton) in skeletons {
-        let profile = sf_anim::detect_profile(&skeleton, &rules.rig_hints(&path)).ok();
+        let profile = ol_anim::detect_profile(&skeleton, &rules.rig_hints(&path)).ok();
         let pair = Arc::new((skeleton, profile));
         for (file, group) in rules.set_groups(&path) {
             let spec = rules.clip(file, group, &path);
@@ -115,11 +115,11 @@ struct Diag {
     error_no_root: f32,
 }
 
-fn sample_rot(c: &sf_anim::Curve<glam::Quat>, t: f32) -> glam::Quat {
+fn sample_rot(c: &ol_anim::Curve<glam::Quat>, t: f32) -> glam::Quat {
     c.sample(t)
 }
 
-fn segment_at<T>(c: &sf_anim::Curve<T>, t: f32) -> f32 {
+fn segment_at<T>(c: &ol_anim::Curve<T>, t: f32) -> f32 {
     let i = c.times.partition_point(|&k| k <= t).clamp(1, c.times.len().max(2) - 1);
     if c.times.len() < 2 { 0.0 } else { c.times[i] - c.times[i - 1] }
 }
@@ -175,7 +175,7 @@ fn diagnose(skeleton: &Skeleton, source: &SourceClip, rules: &ClipRules, rate: f
             }
         };
         if let Some(c) = &track.rotation {
-            let err = |r: f32| resample_error(count(r), start, duration, |t| sample_rot(c, t), sf_anim::nlerp, |a, b| angle_between(a, b) * lever);
+            let err = |r: f32| resample_error(count(r), start, duration, |t| sample_rot(c, t), ol_anim::nlerp, |a, b| angle_between(a, b) * lever);
             consider("rotation", c.times.len(), c.interpolation, &err, &|t| segment_at(c, t));
         }
         if let Some(c) = &track.translation {
@@ -209,16 +209,16 @@ fn diagnose(skeleton: &Skeleton, source: &SourceClip, rules: &ClipRules, rate: f
         bound.sample(start + duration * f as f32 / (n - 1).max(1) as f32, skeleton.rest(), &mut frames[f * j..(f + 1) * j]);
     }
     let (mut truth, mut mid) = (vec![Trs::IDENTITY; j], vec![Trs::IDENTITY; j]);
-    let (mut a, mut b) = (sf_anim::ModelPose::new(j), sf_anim::ModelPose::new(j));
+    let (mut a, mut b) = (ol_anim::ModelPose::new(j), ol_anim::ModelPose::new(j));
     let probes = [glam::Vec3::X * shell, glam::Vec3::Y * shell, glam::Vec3::Z * shell];
     for f in 0..n.saturating_sub(1) {
         bound.sample(start + duration * (f as f32 + 0.5) / (n - 1) as f32, skeleton.rest(), &mut truth);
         for k in 0..j {
             let (p, q) = (frames[f * j + k], frames[(f + 1) * j + k]);
-            mid[k] = Trs { translation: p.translation.lerp(q.translation, 0.5), rotation: sf_anim::nlerp(p.rotation, q.rotation, 0.5), scale: p.scale.lerp(q.scale, 0.5) };
+            mid[k] = Trs { translation: p.translation.lerp(q.translation, 0.5), rotation: ol_anim::nlerp(p.rotation, q.rotation, 0.5), scale: p.scale.lerp(q.scale, 0.5) };
         }
-        sf_anim::local_to_model(skeleton, &sf_anim::LocalPose::from_trs(&truth), &mut a, &glam::Affine3A::IDENTITY);
-        sf_anim::local_to_model(skeleton, &sf_anim::LocalPose::from_trs(&mid), &mut b, &glam::Affine3A::IDENTITY);
+        ol_anim::local_to_model(skeleton, &ol_anim::LocalPose::from_trs(&truth), &mut a, &glam::Affine3A::IDENTITY);
+        ol_anim::local_to_model(skeleton, &ol_anim::LocalPose::from_trs(&mid), &mut b, &glam::Affine3A::IDENTITY);
         for (x, y) in a.mats.iter().zip(&b.mats) {
             for v in probes {
                 best.model_error = best.model_error.max(x.transform_point3(v).distance(y.transform_point3(v)));
@@ -243,7 +243,7 @@ fn survey_every_actor_clip() {
             let source = job.source.clips.iter().find(|c| c.name == job.clip).unwrap_or_else(|| panic!("{}: no clip", job.subject));
             let _ = BoundSource::new(source, skeleton);
             let t = Instant::now();
-            let clip = sf_anim::cook_clip_for(skeleton, profile.as_ref(), source, &job.rules, &settings).unwrap();
+            let clip = ol_anim::cook_clip_for(skeleton, profile.as_ref(), source, &job.rules, &settings).unwrap();
             let time = t.elapsed();
             let bytes = clip.to_bytes();
             let mut h = DefaultHasher::new();
@@ -260,7 +260,7 @@ fn survey_every_actor_clip() {
                 diag: (diag && over).then(|| diagnose(skeleton, source, &job.rules, clip.rate, settings.shell_distance)).flatten().map(|mut d| {
                     let mut rules = job.rules.clone();
                     rules.root_motion.extract = false;
-                    d.error_no_root = sf_anim::cook_clip_for(skeleton, profile.as_ref(), source, &rules, &settings).map_or(f32::NAN, |c| c.meta.max_error);
+                    d.error_no_root = ol_anim::cook_clip_for(skeleton, profile.as_ref(), source, &rules, &settings).map_or(f32::NAN, |c| c.meta.max_error);
                     d
                 }),
             }

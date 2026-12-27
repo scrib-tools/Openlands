@@ -1,5 +1,5 @@
 [package]
-name = "sf_damage"
+name = "ol_damage"
 description = "Tests only: damaged copies of a good file, and what a reader does with them"
 version.workspace = true
 edition.workspace = true

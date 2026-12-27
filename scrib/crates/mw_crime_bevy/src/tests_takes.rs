@@ -2,11 +2,11 @@
 //! where the container is owned (or is an evidence chest), never because a plain chest has no owner on record.
 
 use bevy_app::App;
-use sf_crime::{ObjectLaw, Ownership};
-use sf_rpg::CharacterRpg;
-use sf_ui_bevy::ScreenStackRes;
-use sf_ui_inventory::InventoryView;
-use sf_ui_screens::{ContainerEvent, ContainerIntent};
+use ol_crime::{ObjectLaw, Ownership};
+use ol_rpg::CharacterRpg;
+use ol_ui_bevy::ScreenStackRes;
+use ol_ui_inventory::InventoryView;
+use ol_ui_screens::{ContainerEvent, ContainerIntent};
 use tes3::esp::{Container, MiscItem};
 
 use super::*;
@@ -28,7 +28,7 @@ fn chest_app() -> (App, Entity) {
     let mut app = tests::app(db.clone());
     let mut rpg = Rpg::new(db.clone()).unwrap();
     let store: &mut CharacterRpg = container_store(&mut rpg.state, &db, ActorKey(CHEST.0), &RecordId::new("test_chest"), 1);
-    store.loadout.add(RecordId::new("test_cup"), 2, sf_rpg::Attrs::new()).unwrap();
+    store.loadout.add(RecordId::new("test_cup"), 2, ol_rpg::Attrs::new()).unwrap();
     app.insert_resource(rpg)
         .insert_resource(ItemRecords(db))
         .init_resource::<ScreenStackRes>()
@@ -41,7 +41,7 @@ fn chest_app() -> (App, Entity) {
 }
 
 /// Take all in the window; the offences filed.
-fn take_all(app: &mut App, screen: Entity) -> Vec<sf_crime::OffenceAttempt> {
+fn take_all(app: &mut App, screen: Entity) -> Vec<ol_crime::OffenceAttempt> {
     let (from, to) = (Holder::Actor(ActorKey(CHEST.0)), Holder::Player(PlayerId::HOST));
     app.world_mut().write_message(ContainerEvent { screen, intent: ContainerIntent::TakeAll { from, to } });
     app.update();
@@ -127,7 +127,7 @@ fn an_unowned_evidence_chest_is_still_theft() {
 }
 
 /// One take of what lies in the world by itself, `piece`: what is filed.
-fn take_piece(app: &mut App, piece: PlacementId) -> Vec<sf_crime::OffenceAttempt> {
+fn take_piece(app: &mut App, piece: PlacementId) -> Vec<ol_crime::OffenceAttempt> {
     app.world_mut().resource_mut::<Filed>().0.clear();
     let from = TakenSource::Placement(piece);
     app.world_mut().write_message(ItemsTaken { player: PlayerId::HOST, from, item: RecordId::new("cup"), count: 1 });

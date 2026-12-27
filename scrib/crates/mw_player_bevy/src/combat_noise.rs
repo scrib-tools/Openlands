@@ -1,5 +1,5 @@
 //! Combat noise (C15; combat-adapter.md "Events and combat noise (C15)"): each landed hit
-//! (`sf_combat_bevy::HitLanded`) is one `sf_ai_bevy` [`NoiseEvent`] at the hit point, the vocabulary the footsteps
+//! (`ol_combat_bevy::HitLanded`) is one `ol_ai_bevy` [`NoiseEvent`] at the hit point, the vocabulary the footsteps
 //! (`mw_walkers_bevy` `noise_emitters`) and the interaction noises (`mw_interaction_bevy` `noise`) already use.
 //! Combat never depends on the AI; this module is the game's one place that knows both.
 //!
@@ -18,10 +18,10 @@ use bevy_app::{App, FixedUpdate};
 use bevy_ecs::message::Messages;
 use bevy_ecs::prelude::*;
 use mw_game_core::player::{HOST_KEY, PlayerBody};
-use sf_ai::{NoiseKindId, PerceptTarget};
-use sf_ai_bevy::{AiActor, AiPerceptClock, AiPerceptionSystems, NoiseEvent};
-use sf_combat::GuardResult;
-use sf_combat_bevy::{CombatSystems, HitLanded};
+use ol_ai::{NoiseKindId, PerceptTarget};
+use ol_ai_bevy::{AiActor, AiPerceptClock, AiPerceptionSystems, NoiseEvent};
+use ol_combat::GuardResult;
+use ol_combat_bevy::{CombatSystems, HitLanded};
 
 use crate::combat::CombatTuning;
 use crate::hit_feel::HitSystems;
@@ -98,10 +98,10 @@ pub fn add(app: &mut App) {
 #[cfg(test)]
 mod tests {
     use bevy_app::App;
-    use sf_action::TagId;
-    use sf_ai::ActorKey;
-    use sf_combat::{Dealt, Side, Tier};
-    use sf_coords::WorldPos;
+    use ol_action::TagId;
+    use ol_ai::ActorKey;
+    use ol_combat::{Dealt, Side, Tier};
+    use ol_coords::WorldPos;
 
     use super::*;
 
@@ -118,7 +118,7 @@ mod tests {
             tier: Tier::Small,
             side: Side::Front,
             guard,
-            feel: sf_combat::feel::MEDIUM,
+            feel: ol_combat::feel::MEDIUM,
             credit: Some(attacker),
             damage: Dealt::default(),
             buildup: Dealt::default(),

@@ -21,22 +21,22 @@ use bevy::math::DVec3;
 use mw_ai::LampRounds;
 use mw_ai::lab::{AiLabData, AiLabDataError, LabDoorTarget, vfs_path};
 use mw_ai::schedules::{QuestSafety, ScheduleIndex};
-use sf_ai::ActorKey;
-use sf_ai::place::Area;
-use sf_calendar::CalendarView;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_level::Level;
-use sf_records::{RecordDb, RecordId};
-use sf_world::{DoorLink, Location, PlacementId, WorldspaceId};
+use ol_ai::ActorKey;
+use ol_ai::place::Area;
+use ol_calendar::CalendarView;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_level::Level;
+use ol_records::{RecordDb, RecordId};
+use ol_world::{DoorLink, Location, PlacementId, WorldspaceId};
 use tes3::esp::Npc;
 
 use super::actors::{ActorSetup, placed_id, placed_transform};
 
 /// The lab data of `level`: a mod's file at its path if the VFS has one, else the shipped one; `None`: it has none.
-pub fn load(vfs: &sf_vfs::Vfs, level: &str) -> Result<Option<AiLabData>, String> {
+pub fn load(vfs: &ol_vfs::Vfs, level: &str) -> Result<Option<AiLabData>, String> {
     use std::io::ErrorKind::NotFound;
     let file = vfs_path(level);
-    let path = sf_vfs::VfsPath::new(&file).map_err(|e| format!("{file}: {e}"))?;
+    let path = ol_vfs::VfsPath::new(&file).map_err(|e| format!("{file}: {e}"))?;
     match vfs.read(&path) {
         Ok(bytes) => {
             let text = String::from_utf8(bytes).map_err(|e| format!("{file}: {e}"))?;

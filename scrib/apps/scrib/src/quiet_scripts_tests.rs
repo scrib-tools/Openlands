@@ -16,12 +16,12 @@ use clap::Parser;
 use mw_game_core::exterior::Settled;
 use mw_player_bevy::Focus;
 use mw_rpg_bevy::dialogue::{GlobalScripts, Rpg};
-use sf_camera_bevy::PlayerCamera;
-use sf_records::RecordId;
-use sf_rpg_ui::DialogueRequest;
-use sf_sky_bevy::GameClock;
-use sf_ui_screens::{DialogueRequestEvent, DialogueScreen};
-use sf_world_bevy::{ActiveWorldspace, Streaming};
+use ol_camera_bevy::PlayerCamera;
+use ol_records::RecordId;
+use ol_rpg_ui::DialogueRequest;
+use ol_sky_bevy::GameClock;
+use ol_ui_screens::{DialogueRequestEvent, DialogueScreen};
+use ol_world_bevy::{ActiveWorldspace, Streaming};
 use tes3::esp::{Activator, Cell, FileType, Header, Npc, Plugin, Reference, Script, StartScript};
 
 use super::travel_reach_tests::{key, look_at_nearest, until};
@@ -98,7 +98,7 @@ fn waiting_scripts_sleep_in_the_whole_game() {
     let at = |f: &str| folder.join(f).to_str().unwrap().to_owned();
     let cli = |args: &[&str]| {
         let (root, user, cache) = (at("install"), at("user"), at("cache"));
-        let all = ["bevyrrowind", "--morrowind", &root, "--user-data", &user].into_iter().chain(args.iter().copied()).chain(["--cache", &cache]);
+        let all = ["scrib", "--morrowind", &root, "--user-data", &user].into_iter().chain(args.iter().copied()).chain(["--cache", &cache]);
         Cli::try_parse_from(all).expect("the command line")
     };
     // It says what it misses of the original and goes on.
@@ -122,7 +122,7 @@ fn waiting_scripts_sleep_in_the_whole_game() {
         w.resource::<ActiveWorldspace>().0.as_ref().is_some_and(|at| streaming.has_directory(at)) && streaming.is_idle()
     });
     app.insert_resource(Settled);
-    app.world_mut().resource_mut::<sf_world_bevy::RevealGate>().precompile_max_secs = 0.0;
+    app.world_mut().resource_mut::<ol_world_bevy::RevealGate>().precompile_max_secs = 0.0;
     until(&mut app, "the player stands there", |w| w.query::<&PlayerCamera>().iter(w).count() == 1);
     until(&mut app, "the person is in talk range", |w| {
         look_at_nearest(w);

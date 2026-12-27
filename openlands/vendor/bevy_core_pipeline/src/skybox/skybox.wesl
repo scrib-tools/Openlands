@@ -78,6 +78,6 @@ fn skybox_fragment(in: VertexOutput) -> @location(0) vec4<f32> {
 
     // Cube maps are left-handed so we negate the z coordinate.
     let out = textureSample(skybox, skybox_sampler, ray_direction * vec3(1.0, 1.0, -1.0));
-    // superfargoth patch (bevyengine/bevy#26211): exposed here, not on the CPU.
+    // openlands patch (bevyengine/bevy#26211): exposed here, not on the CPU.
     return vec4(apply_hdr_ceiling(out.rgb * uniforms.brightness * view.exposure), out.a);
 }

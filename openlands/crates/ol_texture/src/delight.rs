@@ -28,7 +28,7 @@
 //! `components/rtx/shaders/scene.h` (`SHADING_EXTENT`), `components/rtx/shaders/colour.h`
 //! (`LUMINANCE_WEIGHTS`, `brightest`), `components/rtxvulkan/shaders/lib/ground.glsl`
 //! (`delitTexel`). Tests port `apps/components_tests/rtx/image/shadingmap.cpp`.
-//! Notice: `superfargoth/THIRD_PARTY_NOTICES.md`.
+//! Notice: `openlands/THIRD_PARTY_NOTICES.md`.
 //!
 //! Changes from upstream:
 //! - Input is decoded RGBA8, so every texel goes to its own cell, as the device's `shadingsum.comp`

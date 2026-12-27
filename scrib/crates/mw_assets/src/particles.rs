@@ -36,10 +36,10 @@ use bevy::render::storage::{GpuShaderBuffer, ShaderBuffer};
 use bevy::shader::ShaderRef;
 use mw_nif::glam as nif_glam;
 use mw_nif::particles::Simulation;
-use sf_render_order_bevy::{TranslucentFog, TranslucentMedium};
+use ol_render_order_bevy::{TranslucentFog, TranslucentMedium};
 
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{Cost, Def, Effect, FeatureSwitch, Group, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{Cost, Def, Effect, FeatureSwitch, Group, Source, Unit, def};
 
 use crate::animation::{ModelAnimation, NifAnimation, seed_unit};
 use crate::gpu_particles;
@@ -181,7 +181,7 @@ pub(crate) fn add_tunables(app: &mut App) {
 const SHADER: &str = "embedded://mw_assets/shaders/particles.wesl";
 
 /// A particle system's `StandardMaterial` drawn from the particle buffer and
-/// fogged like `sf_atmos_bevy::FroxelFogMaterial` (render-order.md rule 1).
+/// fogged like `ol_atmos_bevy::FroxelFogMaterial` (render-order.md rule 1).
 pub type ParticleMaterial = ExtendedMaterial<StandardMaterial, ParticleExt>;
 
 /// The particle buffer, fog, light and emitter bindings of [`ParticleMaterial`]
@@ -935,7 +935,7 @@ const MAX_STEP_S: f32 = 0.1;
 pub(crate) fn simulate_particles(
     time: Res<Time>,
     animations: Res<Assets<NifAnimation>>,
-    camera: Query<(&GlobalTransform, Option<&Frustum>), sf_view_bevy::GameView>,
+    camera: Query<(&GlobalTransform, Option<&Frustum>), ol_view_bevy::GameView>,
     mut instances: Query<(&mut ParticleInstance, &mut Aabb, &ChildOf, &GlobalTransform, &InheritedVisibility, &mut Visibility)>,
     actor_gates: Query<&ActorEmitter>,
     nodes: Query<&GlobalTransform>,
@@ -1281,7 +1281,7 @@ mod tests {
         let (near, far) = (GlobalTransform::from_xyz(0.0, 0.0, 1.0), GlobalTransform::from_xyz(0.0, 0.0, 100.0));
         let world = app.world_mut();
         let game = world.spawn((Camera3d::default(), near)).id();
-        let studio = world.spawn((Camera3d::default(), sf_view_bevy::Offscreen, far)).id();
+        let studio = world.spawn((Camera3d::default(), ol_view_bevy::Offscreen, far)).id();
         let emitter = world.spawn_empty().id();
         let instance = ParticleInstance {
             animation: Handle::default(),

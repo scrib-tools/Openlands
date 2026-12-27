@@ -21,7 +21,7 @@ use bevy_ecs::{
         SystemParamItem, SystemState,
     },
 };
-// superfargoth patch (bevyengine/bevy#25978)
+// openlands patch (bevyengine/bevy#25978)
 use bevy_log::warn_once;
 use bevy_material::{
     key::{ErasedMaterialKey, ErasedMaterialPipelineKey, ErasedMeshPipelineKey},
@@ -30,7 +30,7 @@ use bevy_material::{
 };
 use bevy_math::{Affine3, Affine3Ext as _};
 use bevy_mesh::{
-    // superfargoth patch (bevyengine/bevy#25978)
+    // openlands patch (bevyengine/bevy#25978)
     mark_3d_meshes_as_changed_if_their_assets_changed, Mesh3d,
     MeshVertexBufferLayoutRef,
 };
@@ -231,7 +231,7 @@ pub trait Material: Asset + AsBindGroup + Clone + Sized {
         ShaderRef::Default
     }
 
-    // superfargoth patch (own: depth-only no material)
+    // openlands patch (own: depth-only no material)
     /// Whether a depth-only opaque prepass or shadow pipeline of this material (no `MAY_DISCARD`,
     /// only `DEPTH_PREPASS` among the prepass bits, no emulated unclipped depth) reads nothing
     /// from the material bind group, although the material has prepass shaders of its own.
@@ -307,7 +307,7 @@ pub trait Material: Asset + AsBindGroup + Clone + Sized {
         Ok(())
     }
 
-    // superfargoth patch (own: depth-only material key)
+    // openlands patch (own: depth-only material key)
     /// The material key to use for a prepass or shadow pipeline with this `mesh_key`, when it
     /// differs from `key`: return `Some` with the bits that such a pipeline never reads cleared,
     /// so that materials which differ only in main-pass features (a normal map, parallax, ...)
@@ -398,7 +398,7 @@ fn initialize_material_shaders<M: Material>(
     shaders
 }
 
-// superfargoth patch (own: depth-only no material) begin.
+// openlands patch (own: depth-only no material) begin.
 
 /// Main-world switch, read once per material type when its [`MaterialPlugin`] finishes
 /// (`Plugin::finish`; absent = off). Insert it before the app runs; later changes do nothing.
@@ -439,7 +439,7 @@ pub fn mark_depth_only_no_material<M: Material>(
     }
 }
 
-// superfargoth patch (own: depth-only no material) end.
+// openlands patch (own: depth-only no material) end.
 
 #[derive(Default)]
 pub struct MaterialsPlugin {
@@ -533,7 +533,7 @@ where
                     mark_meshes_as_changed_if_their_materials_changed::<M>.ambiguous_with_all(),
                     check_entities_needing_specialization::<M>.after(AssetEventSystems),
                 )
-                    // superfargoth patch (bevyengine/bevy#25978)
+                    // openlands patch (bevyengine/bevy#25978)
                     .after(mark_3d_meshes_as_changed_if_their_assets_changed)
                     .after(
                         gpu_instance_batch::mark_gpu_batched_meshes_as_changed_if_their_assets_changed,
@@ -561,7 +561,7 @@ where
         }
     }
 
-    // superfargoth patch (own: depth-only no material): the startup switch, read once, after
+    // openlands patch (own: depth-only no material): the startup switch, read once, after
     // every plugin was built and before the first material of `M` is prepared.
     fn finish(&self, app: &mut App) {
         let settings = app
@@ -850,7 +850,7 @@ fn mark_meshes_as_changed_if_their_materials_changed<M>(
         &mut Mesh3d,
         Or<(Changed<MeshMaterial3d<M>>, AssetChanged<MeshMaterial3d<M>>)>,
     >,
-    // superfargoth patch (bevyengine/bevy#25978)
+    // openlands patch (bevyengine/bevy#25978)
     mut changed_batched_meshes_query: Query<
         &mut gpu_instance_batch::GpuBatchedMesh3d,
         Or<(Changed<MeshMaterial3d<M>>, AssetChanged<MeshMaterial3d<M>>)>,
@@ -939,7 +939,7 @@ fn early_sweep_material_instances<M>(
 pub fn late_sweep_material_instances(
     mut material_instances: ResMut<RenderMaterialInstances>,
     mut removed_meshes_query: Extract<RemovedComponents<Mesh3d>>,
-    // superfargoth patch (bevyengine/bevy#25978): batches draw without `Mesh3d` (upstream sweeps `Mesh3dVisibility`).
+    // openlands patch (bevyengine/bevy#25978): batches draw without `Mesh3d` (upstream sweeps `Mesh3dVisibility`).
     mut removed_batches_query: Extract<
         RemovedComponents<gpu_instance_batch::GpuBatchedMesh3d>,
     >,
@@ -1046,7 +1046,7 @@ pub fn check_entities_needing_specialization<M>(
             Or<(
                 Changed<Mesh3d>,
                 AssetChanged<Mesh3d>,
-                // superfargoth patch (bevyengine/bevy#25978)
+                // openlands patch (bevyengine/bevy#25978)
                 Changed<gpu_instance_batch::GpuBatchedMesh3d>,
                 Changed<MeshMaterial3d<M>>,
                 AssetChanged<MeshMaterial3d<M>>,
@@ -1057,7 +1057,7 @@ pub fn check_entities_needing_specialization<M>(
     mut par_local: Local<Parallel<Vec<Entity>>>,
     mut entities_needing_specialization: ResMut<EntitiesNeedingSpecialization<M>>,
     mut removed_mesh_3d_components: RemovedComponents<Mesh3d>,
-    // superfargoth patch (bevyengine/bevy#25978)
+    // openlands patch (bevyengine/bevy#25978)
     mut removed_batched_mesh_3d_components: RemovedComponents<gpu_instance_batch::GpuBatchedMesh3d>,
     mut removed_mesh_material_3d_components: RemovedComponents<MeshMaterial3d<M>>,
 ) where
@@ -1082,7 +1082,7 @@ pub fn check_entities_needing_specialization<M>(
     // it'll just be immediately re-added again, which is harmless.
     for entity in removed_mesh_3d_components
         .read()
-        // superfargoth patch (bevyengine/bevy#25978)
+        // openlands patch (bevyengine/bevy#25978)
         .chain(removed_batched_mesh_3d_components.read())
         .chain(removed_mesh_material_3d_components.read())
     {
@@ -1110,7 +1110,7 @@ pub struct PendingMeshMaterialQueues(pub PendingQueues);
 pub(crate) struct SpecializeMaterialMeshesSystemParam<'w, 's> {
     render_meshes: Res<'w, RenderAssets<RenderMesh>>,
     render_materials: Res<'w, ErasedRenderAssets<PreparedMaterial>>,
-    // superfargoth patch (bevyengine/bevy#25978)
+    // openlands patch (bevyengine/bevy#25978)
     mesh_draws: RenderMeshDraws<'w>,
     render_material_instances: Res<'w, RenderMaterialInstances>,
     render_lightmaps: Res<'w, RenderLightmaps>,
@@ -1139,7 +1139,7 @@ pub(crate) fn specialize_material_meshes(
         let SpecializeMaterialMeshesSystemParam {
             render_meshes,
             render_materials,
-            // superfargoth patch (bevyengine/bevy#25978)
+            // openlands patch (bevyengine/bevy#25978)
             mesh_draws,
             render_material_instances,
             render_lightmaps,
@@ -1224,7 +1224,7 @@ pub(crate) fn specialize_material_meshes(
                         .insert((*render_entity, *visible_entity));
                     continue;
                 };
-                // superfargoth patch (bevyengine/bevy#25978)
+                // openlands patch (bevyengine/bevy#25978)
                 let Some(draw) = mesh_draws.get(*visible_entity) else {
                     view_pending_mesh_material_queues
                         .current_frame
@@ -1241,7 +1241,7 @@ pub(crate) fn specialize_material_meshes(
                     continue;
                 };
 
-                // superfargoth patch (own, W3): the key comes from the functions the precache
+                // openlands patch (own, W3): the key comes from the functions the precache
                 // uses (`precache.rs`; same bits as before, batches add no entity bits).
                 let entity_flags = precache::entity_key_flags(
                     &draw,
@@ -1271,7 +1271,7 @@ pub(crate) fn specialize_material_meshes(
     }
 
     for item in work_items.drain(..) {
-        // superfargoth patch (own, W3)
+        // openlands patch (own, W3)
         let key = precache::material_pipeline_key(
             item.material_type_id,
             item.mesh_key,
@@ -1283,7 +1283,7 @@ pub(crate) fn specialize_material_meshes(
         };
         match base_specialize(world, key, &item.layout, &item.properties) {
             Ok(pipeline_id) => {
-                // superfargoth patch (own, W3): precache hit/miss accounting (key for the miss log).
+                // openlands patch (own, W3): precache hit/miss accounting (key for the miss log).
                 precache::note_draw_pipeline_key(
                     world,
                     pipeline_id,
@@ -1311,7 +1311,7 @@ pub(crate) fn specialize_material_meshes(
 /// them to [`BinnedRenderPhase`]s or [`SortedRenderPhase`]s as appropriate.
 pub fn queue_material_meshes(
     render_materials: Res<ErasedRenderAssets<PreparedMaterial>>,
-    // superfargoth patch (bevyengine/bevy#25978)
+    // openlands patch (bevyengine/bevy#25978)
     mesh_draws: RenderMeshDraws,
     render_material_instances: Res<RenderMaterialInstances>,
     mesh_assets: Res<RenderAssets<RenderMesh>>,
@@ -1403,7 +1403,7 @@ pub fn queue_material_meshes(
                     .insert((*render_entity, *visible_entity));
                 continue;
             };
-            // superfargoth patch (bevyengine/bevy#25978)
+            // openlands patch (bevyengine/bevy#25978)
             let Some(draw) = mesh_draws.get(*visible_entity) else {
                 view_pending_mesh_material_queues
                     .current_frame
@@ -1416,7 +1416,7 @@ pub fn queue_material_meshes(
                     .insert((*render_entity, *visible_entity));
                 continue;
             };
-            // superfargoth patch (bevyengine/bevy#25978)
+            // openlands patch (bevyengine/bevy#25978)
             let mesh_asset_id = draw.mesh_asset_id();
             let uniform_index = draw.input_uniform_index();
             let phase_type = draw.phase_type(&gpu_preprocessing_support);
@@ -1443,7 +1443,7 @@ pub fn queue_material_meshes(
 
             match render_phase_type {
                 RenderPhaseType::Transmissive => {
-                    // superfargoth patch (bevyengine/bevy#25978)
+                    // openlands patch (bevyengine/bevy#25978)
                     if let RenderMeshDraw::Gpu(_) = draw {
                         warn_once!(
                             "GpuBatchedMesh3d doesn't support transmissive materials; \
@@ -1459,7 +1459,7 @@ pub fn queue_material_meshes(
                     };
                     transmissive_phase.add_retained(Transmissive3d {
                         sorting_info: TransparentSortingInfo3d::Sorted {
-                            // superfargoth patch (bevyengine/bevy#25978)
+                            // openlands patch (bevyengine/bevy#25978)
                             mesh_center: mesh_draws.mesh_center(
                                 &draw,
                                 *visible_entity,
@@ -1498,7 +1498,7 @@ pub fn queue_material_meshes(
                         draw_function,
                         material_bind_group_index: Some(material.binding.group.0),
                         slabs: mesh_slabs,
-                        // superfargoth patch (bevyengine/bevy#25978)
+                        // openlands patch (bevyengine/bevy#25978)
                         lightmap_slab,
                     };
                     let bin_key = Opaque3dBinKey {
@@ -1535,7 +1535,7 @@ pub fn queue_material_meshes(
                         slabs: mesh_slabs,
                     };
                     let bin_key = OpaqueNoLightmap3dBinKey {
-                        // superfargoth patch (bevyengine/bevy#25978)
+                        // openlands patch (bevyengine/bevy#25978)
                         asset_id: mesh_asset_id.into(),
                     };
                     alpha_mask_phase.add(
@@ -1555,7 +1555,7 @@ pub fn queue_material_meshes(
                     };
                     transparent_phase.add_retained(Transparent3d {
                         sorting_info: TransparentSortingInfo3d::Sorted {
-                            // superfargoth patch (bevyengine/bevy#25978)
+                            // openlands patch (bevyengine/bevy#25978)
                             mesh_center: mesh_draws.mesh_center(
                                 &draw,
                                 *visible_entity,
@@ -1682,7 +1682,7 @@ pub fn base_specialize(
         },
     )
 }
-// superfargoth patch (own: depth-only material key): generic over `M` so the key can go through
+// openlands patch (own: depth-only material key): generic over `M` so the key can go through
 // `Material::prepass_bind_group_data` (was a non-generic fn). Shadow views and the prepass both
 // come here (`specialize_shadows`, `specialize_prepass_material_meshes`).
 fn prepass_specialize<M: Material>(
@@ -1724,7 +1724,7 @@ where
     )
 }
 
-// superfargoth patch (own: depth-only material key)
+// openlands patch (own: depth-only material key)
 /// The key a prepass or shadow pipeline uses for `key`: `key` with its material key replaced by
 /// [`Material::prepass_bind_group_data`], or `None` when the material keeps its key.
 pub fn prepass_material_key<M: Material>(
@@ -1929,7 +1929,7 @@ where
                 shaders,
                 bindless,
                 base_specialize: Some(base_specialize),
-                // superfargoth patch (own: depth-only material key)
+                // openlands patch (own: depth-only material key)
                 prepass_specialize: Some(prepass_specialize::<M>),
                 user_specialize: Some(user_specialize::<M>),
                 material_key,
@@ -1990,7 +1990,7 @@ pub(crate) trait MaterialPropertiesExt {
 
 impl MaterialPropertiesExt for MaterialProperties {
     fn prepass_reads_material(&self) -> bool {
-        // superfargoth patch (own: depth-only no material): a material type that declared its
+        // openlands patch (own: depth-only no material): a material type that declared its
         // depth-only opaque pipelines material-free, with the startup switch on, carries this
         // marker (`mark_depth_only_no_material`). Every caller (the key bit in `precache`, the
         // pipeline layout in `PrepassPipeline::specialize`) reads it from the same properties, and

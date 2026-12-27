@@ -4,8 +4,8 @@
 use mw_ai::{CellKey, PathGrids, Wander, WanderPlanner, WanderStep};
 use mw_install::MorrowindInstall;
 use mw_world::convert::{CELL_UNITS, UNIT_METERS_F64, world_pos};
-use sf_records::RecordId;
-use sf_vfs::Vfs;
+use ol_records::RecordId;
+use ol_vfs::Vfs;
 use tes3::esp::{Cell, Npc, PathGrid};
 
 /// Per interior: wanderers with grid nodes in range, their nearest-node
@@ -120,7 +120,7 @@ fn balmora_pathgrids_and_wanderers() {
                 let e = interiors.entry(cell.name.clone()).or_default();
                 e.0 += 1;
                 e.1.push(nearest);
-                e.2.push(home.delta_f32(sf_coords::WorldPos::ORIGIN).to_array().map(|v| -v));
+                e.2.push(home.delta_f32(ol_coords::WorldPos::ORIGIN).to_array().map(|v| -v));
             }
             wander.idle_chances = [0; 8];
             let planner = WanderPlanner::new(wander, home);
@@ -179,7 +179,7 @@ fn balmora_pathgrids_and_wanderers() {
 #[test]
 fn balmora_shelterers_and_public_interiors() {
     use mw_ai::{AmbientIndex, shelter_veto};
-    use sf_ai::ActorKey;
+    use ol_ai::ActorKey;
     let Ok((install, _)) = MorrowindInstall::detect(None) else {
         eprintln!("no Morrowind install detected; skipping");
         return;
@@ -198,7 +198,7 @@ fn balmora_shelterers_and_public_interiors() {
         for (&(source, refr_index), r) in &cell.references {
             let Some(npc) = db.get::<Npc>(&RecordId::new(&r.id)) else { continue };
             street += 1;
-            let key = ActorKey(mw_world::ids::placement_id(&db.source(sf_records::SourceId(source)).name, refr_index).0);
+            let key = ActorKey(mw_world::ids::placement_id(&db.source(ol_records::SourceId(source)).name, refr_index).0);
             let shelters = index.shelterers.contains(&key);
             assert_eq!(shelters, shelter_veto(npc).is_none(), "{}", r.id);
             let e = classes.entry(npc.class.clone()).or_default();
@@ -247,7 +247,7 @@ fn balmora_shelterers_and_public_interiors() {
 #[test]
 fn seyda_neen_lamp_round_resolves_to_registered_lamps_by_the_streets() {
     use mw_ai::{AmbientIndex, LampRoundsData};
-    use sf_ai::ActorKey;
+    use ol_ai::ActorKey;
     use tes3::esp::{Light, LightFlags};
     let Ok((install, _)) = MorrowindInstall::detect(None) else {
         eprintln!("no Morrowind install detected; skipping");
@@ -273,7 +273,7 @@ fn seyda_neen_lamp_round_resolves_to_registered_lamps_by_the_streets() {
             nodes.extend(graph.positions());
         }
         for (&(source, refr_index), r) in &cell.references {
-            let p = mw_world::ids::placement_id(&db.source(sf_records::SourceId(source)).name, refr_index);
+            let p = mw_world::ids::placement_id(&db.source(ol_records::SourceId(source)).name, refr_index);
             if ActorKey(p.0) == round.lamplighter {
                 lighter = Some(r.id.clone());
             }
@@ -302,9 +302,9 @@ fn seyda_neen_lamp_round_resolves_to_registered_lamps_by_the_streets() {
         };
         assert!(mw_interaction::light_def(&facts).is_some(), "{id} {p:?} gets no light def: {facts:?}");
         // The walk's target is the navmesh point in the host's box around the lamp's origin
-        // (`sf_nav::DEFAULT_EXTENT`). Ground in that box: the terrain under the lamp, or a path
+        // (`ol_nav::DEFAULT_EXTENT`). Ground in that box: the terrain under the lamp, or a path
         // node (a street on a walkway or stairs) inside it.
-        let ext = sf_nav::DEFAULT_EXTENT;
+        let ext = ol_nav::DEFAULT_EXTENT;
         let r = cell_refs.iter().find(|(q, _)| q == p).unwrap().1;
         let above_terrain = terrain.height(r[0], r[1]).map(|h| mw_world::convert::meters(r[2] - h));
         let node = nodes
@@ -327,14 +327,14 @@ fn seyda_neen_lamp_round_resolves_to_registered_lamps_by_the_streets() {
 const LAMP_HANG_MAX_M: f32 = 8.0;
 
 /// `MA8c`: the schedule validator over Morrowind.esm with the builtin mod's patterns
-/// (`bevyrrowind/base/records/schedules.ron`, applied here as the mod pipeline would: `mw_mods` depends on this crate).
+/// (`scrib/base/records/schedules.ron`, applied here as the mod pipeline would: `mw_mods` depends on this crate).
 #[test]
 fn schedule_validator_report_over_the_real_install() {
     use std::collections::BTreeMap;
 
     use mw_ai::schedules::{ScheduleIndex, register_schedule_kinds, town_of};
-    use sf_ai::ActorKey;
-    use sf_records::{RecordFormat, SourceId, apply_record_file};
+    use ol_ai::ActorKey;
+    use ol_records::{RecordFormat, SourceId, apply_record_file};
     let Ok((install, _)) = MorrowindInstall::detect(None) else {
         eprintln!("no Morrowind install detected; skipping");
         return;
@@ -348,7 +348,7 @@ fn schedule_validator_report_over_the_real_install() {
     let outcome = apply_record_file(db, builtin, text, RecordFormat::Ron).unwrap();
     assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
     let db = &content.db;
-    let cal = sf_calendar::CalendarView::new(&sf_calendar::Calendar::default()).unwrap();
+    let cal = ol_calendar::CalendarView::new(&ol_calendar::Calendar::default()).unwrap();
     let index = ScheduleIndex::build(db, &cal);
     for line in index.report_lines() {
         eprintln!("schedules: {line}");
@@ -391,9 +391,9 @@ fn the_ai_lab_cast_passes_the_vetoes() {
     use mw_ai::lab::AiLabData;
     use mw_ai::schedules::{QuestSafety, ScheduleIndex, register_schedule_kinds};
     use mw_ai::LampRounds;
-    use sf_ai::ActorKey;
-    use sf_records::{RecordFormat, apply_record_file};
-    use sf_world::{Location, PlacementId, WorldspaceId};
+    use ol_ai::ActorKey;
+    use ol_records::{RecordFormat, apply_record_file};
+    use ol_world::{Location, PlacementId, WorldspaceId};
     let Ok((install, _)) = MorrowindInstall::detect(None) else {
         eprintln!("no Morrowind install detected; skipping");
         return;
@@ -406,7 +406,7 @@ fn the_ai_lab_cast_passes_the_vetoes() {
     let text = &mw_base::GAME.text("records/schedules.ron");
     assert!(apply_record_file(db, builtin, text, RecordFormat::Ron).unwrap().errors.is_empty());
     let db = &content.db;
-    let cal = sf_calendar::CalendarView::new(&sf_calendar::Calendar::default()).unwrap();
+    let cal = ol_calendar::CalendarView::new(&ol_calendar::Calendar::default()).unwrap();
     let safety = QuestSafety::build(db);
     let data = AiLabData::builtin("ai-lab").unwrap();
     let lab = WorldspaceId::new("level/ai-lab");
@@ -447,9 +447,9 @@ fn awareness_settings_from_the_real_install_match_the_fallbacks() {
 fn relations_over_the_real_npc_records() {
     use glam::DVec3;
     use mw_ai::relations::{ActorTie, MwRelations, faction_key};
-    use sf_ai::{ActorKey, Concern, ConcernId, ConcernKindId, ConcernRelation, RelationOf};
-    use sf_coords::WorldPos;
-    use sf_world::WorldspaceId;
+    use ol_ai::{ActorKey, Concern, ConcernId, ConcernKindId, ConcernRelation, RelationOf};
+    use ol_coords::WorldPos;
+    use ol_world::WorldspaceId;
     let Ok((install, _)) = MorrowindInstall::detect(None) else {
         eprintln!("no Morrowind install detected; skipping");
         return;
@@ -502,7 +502,7 @@ fn relations_over_the_real_npc_records() {
 }
 
 /// `AI49` reachability: every NPC of the real content gets a temperament from the shipped rows
-/// (`bevyrrowind/base/records/temperaments.ron` over `sf_ai`'s five), through the same keys the game asks; prints the
+/// (`scrib/base/records/temperaments.ron` over `ol_ai`'s five), through the same keys the game asks; prints the
 /// spread.
 #[test]
 fn every_real_npc_class_has_a_temperament() {
@@ -513,14 +513,14 @@ fn every_real_npc_class_has_a_temperament() {
     };
     let vfs = mw_vfs::mount_install(&install, Vfs::builder()).unwrap().vfs;
     let content = mw_records::load(&vfs, &install.game_files()).unwrap();
-    let mut rows = sf_records::RecordDb::new();
-    sf_ai::register_concern_kinds(&mut rows).unwrap();
+    let mut rows = ol_records::RecordDb::new();
+    ol_ai::register_concern_kinds(&mut rows).unwrap();
     let source = rows.add_source("rows", &[]);
-    assert!(sf_ai::apply_default_concerns(&mut rows, source).unwrap().errors.is_empty());
+    assert!(ol_ai::apply_default_concerns(&mut rows, source).unwrap().errors.is_empty());
     let text = &mw_base::GAME.text("records/temperaments.ron");
-    let out = sf_records::apply_record_file(&mut rows, source, text, sf_records::RecordFormat::Ron).unwrap();
+    let out = ol_records::apply_record_file(&mut rows, source, text, ol_records::RecordFormat::Ron).unwrap();
     assert!(out.errors.is_empty(), "{:?}", out.errors);
-    let (t, errors) = sf_ai::Temperaments::from_db(&rows);
+    let (t, errors) = ol_ai::Temperaments::from_db(&rows);
     assert!(errors.is_empty(), "{errors:?}");
     let mut spread: std::collections::BTreeMap<&str, u32> = std::collections::BTreeMap::new();
     let mut missing = std::collections::BTreeSet::new();
@@ -544,9 +544,9 @@ fn scheduled_npcs_have_places_that_offer_something() {
     use std::collections::BTreeMap;
 
     use mw_ai::schedules::{ScheduleIndex, register_schedule_kinds, town_of};
-    use sf_ai::place::{Areas, PlaceKinds};
-    use sf_ai::{ActorKey, WindowAct};
-    use sf_records::{RecordFormat, SourceId, apply_record_file};
+    use ol_ai::place::{Areas, PlaceKinds};
+    use ol_ai::{ActorKey, WindowAct};
+    use ol_records::{RecordFormat, SourceId, apply_record_file};
     let Ok((install, _)) = MorrowindInstall::detect(None) else {
         eprintln!("no Morrowind install detected; skipping");
         return;
@@ -571,7 +571,7 @@ fn scheduled_npcs_have_places_that_offer_something() {
         areas.insert(a);
     }
     eprintln!("areas: {of:?}");
-    let cal = sf_calendar::CalendarView::new(&sf_calendar::Calendar::default()).unwrap();
+    let cal = ol_calendar::CalendarView::new(&ol_calendar::Calendar::default()).unwrap();
     let index = ScheduleIndex::build(db, &cal);
     let mut seen = 0;
     for (_, cell) in db.iter::<Cell>().filter(|(_, c)| ["Balmora", "Seyda Neen"].iter().any(|t| town_of(c).eq_ignore_ascii_case(t))) {

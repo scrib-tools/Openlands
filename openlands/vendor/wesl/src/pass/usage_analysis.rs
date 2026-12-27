@@ -1,4 +1,4 @@
-// superfargoth patch (webgpu-tools/wesl-rs#320: deterministic module order): `UsedItems` keyed by a `BTreeMap`,
+// openlands patch (webgpu-tools/wesl-rs#320: deterministic module order): `UsedItems` keyed by a `BTreeMap`,
 // so imported modules load and link in the same order on every run (a `HashMap` is seeded per process).
 use std::collections::{BTreeMap, HashMap, btree_map, hash_map};
 use wgsl_parse::{SyntaxNode, syntax::*};

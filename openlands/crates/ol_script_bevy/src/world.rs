@@ -1,7 +1,7 @@
 //! Placement handles for scripts (scripting.md "Entity handles and entity scripts") and
 //! `@sf/world` (API v0.1).
 //!
-//! A [`Handle`] is a placement's stable 128-bit id (`sf_world::PlacementId.0`), never an ECS
+//! A [`Handle`] is a placement's stable 128-bit id (`ol_world::PlacementId.0`), never an ECS
 //! entity. [`ScriptPlacements`] is the loaded-placement map handles resolve through: the app's
 //! streaming hooks fill it as placements enter and leave the active ring (R0), with the data the
 //! API reads (record, worldspace, position). It is a slot resource, moved into the slot cell
@@ -11,13 +11,13 @@
 //! spawned handle is in [`ScriptPlacements`] immediately) and queue a [`WorldCommand`] in the
 //! [`ScriptWorld`] slot resource; the queue is flushed as messages when the slot closes, and the
 //! content pack applies them (overlay + live spawn). Entity scripts (`define_script`, `attach`,
-//! `state`) are `sf_script`'s, exposed here.
+//! `state`) are `ol_script`'s, exposed here.
 
 use std::collections::HashMap;
 
 use bevy_ecs::prelude::*;
-use sf_script::mlua::{self, AnyUserData, Lua, Table, Value};
-use sf_script::{ApiModule, Handle, InstallCx};
+use ol_script::mlua::{self, AnyUserData, Lua, Table, Value};
+use ol_script::{ApiModule, Handle, InstallCx};
 
 use crate::access::{SlotAccess, SlotGuard, mark_changed, with_resource};
 
@@ -146,7 +146,7 @@ impl ApiModule for WorldModule {
     fn install(&self, lua: &Lua, cx: &InstallCx<'_>) -> mlua::Result<Table> {
         lua.set_app_data(SlotGuard(self.access.clone()));
         let t = lua.create_table()?;
-        let methods = sf_script::handle_methods(lua)?;
+        let methods = ol_script::handle_methods(lua)?;
         t.set("player", lua.create_function(|_, ()| Ok(PLAYER))?)?;
         let is_loaded = lua.create_function(|lua, h: AnyUserData| Ok(lookup(lua, &h, |_| ())?.is_some()))?;
         let record = lua.create_function(|lua, h: AnyUserData| lookup(lua, &h, |p| p.record.clone()))?;
@@ -219,12 +219,12 @@ impl ApiModule for WorldModule {
                 Ok(out)
             })?,
         )?;
-        sf_script::install_entity_api(lua, &t)?;
+        ol_script::install_entity_api(lua, &t)?;
         Ok(t)
     }
     fn types(&self) -> &'static str {
         "type Position = { x: number, y: number, z: number, worldspace: string? }\n\
-         declare sf_world: {\n  \
+         declare ol_world: {\n  \
          player: () -> Handle,\n  \
          is_loaded: (h: Handle) -> boolean,\n  \
          record: (h: Handle) -> string?,\n  \

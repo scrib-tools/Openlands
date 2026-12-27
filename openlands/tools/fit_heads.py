@@ -1,4 +1,4 @@
-"""Fits Google's head model to pictures of old heads, one after the other, as `<head>.fitted.obj` for `sf_human::faces` (docs/specs/human-faces.md).
+"""Fits Google's head model to pictures of old heads, one after the other, as `<head>.fitted.obj` for `ol_human::faces` (docs/specs/human-faces.md).
 
 NEVER RUN YET: written from google/GNM 69a73d4 (gnm/prediction/examples/fit_gnm_to_image.py, fitter/scenarios/presets.py; Apache-2.0).
 Needs Python 3.12 and `pip install -e ".[predict-all]"` in a checkout of github.com/google/gnm. The models (about 3.6 GB) are fetched once; nothing
@@ -8,7 +8,7 @@ is uploaded.
 
 A head that has its file is left out, so it can be stopped and started again at any time; delete a file to have that head fitted again.
 The file holds the person at rest (no expression, no turn): the vertices of the head model in the order of the
-body model's group `head` (`head_order.py`), which is what `sf_human` counts by.
+body model's group `head` (`head_order.py`), which is what `ol_human` counts by.
 """
 
 import argparse

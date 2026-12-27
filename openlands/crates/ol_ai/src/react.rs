@@ -1,5 +1,5 @@
 //! `AI8h1` band reactions core (`docs/specs/ai.md` "Perception": **Curious** looks toward,
-//! **Suspicious** turns and steps toward the last known position). Bevy-free; `sf_ai_bevy`
+//! **Suspicious** turns and steps toward the last known position). Bevy-free; `ol_ai_bevy`
 //! (`AI8h2`) runs the goals through the existing `MoveTo` / `Face` executors, as it does
 //! [`SearchGoal`](crate::SearchGoal)s.
 //!
@@ -36,8 +36,8 @@
 //! here (a fleeing target is the search's outward look-around).
 
 use serde::{Deserialize, Serialize};
-use sf_coords::WorldPos;
-use sf_world::{Location, WorldspaceId};
+use ol_coords::WorldPos;
+use ol_world::{Location, WorldspaceId};
 
 use crate::exec::{ExecGait, FaceTarget, OperatorKind};
 use crate::perception::{Awareness, AwarenessBand, LastSeen, PerceptClock, PerceptTarget};
@@ -48,7 +48,7 @@ use crate::sight::seconds_to_ticks;
 // tunables: const (maths: planar coincidence epsilon, as exec's PLANAR_EPS_SQ)
 const PLANAR_EPS_SQ: f32 = 1e-8;
 
-/// Band reaction tunables (`ai.perception.react_*`, bound in `sf_ai_bevy`).
+/// Band reaction tunables (`ai.perception.react_*`, bound in `ol_ai_bevy`).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ReactConfig {
     /// How far a Suspicious actor steps toward the LKP, meters (range 0-10).
@@ -64,13 +64,13 @@ pub struct ReactConfig {
 impl Default for ReactConfig {
     fn default() -> Self {
         Self {
-            // tunables: const (bound from ai.perception.react_step_m in sf_ai_bevy; Guess: a few strides, AC/Hitman suspicious walk)
+            // tunables: const (bound from ai.perception.react_step_m in ol_ai_bevy; Guess: a few strides, AC/Hitman suspicious walk)
             step_m: 3.0,
-            // tunables: const (bound from ai.perception.react_retarget_m in sf_ai_bevy; Guess: about one stride of target motion)
+            // tunables: const (bound from ai.perception.react_retarget_m in ol_ai_bevy; Guess: about one stride of target motion)
             retarget_m: 1.5,
-            // tunables: const (bound from ai.perception.react_hold_s in sf_ai_bevy; Guess: keeps the goal from flickering)
+            // tunables: const (bound from ai.perception.react_hold_s in ol_ai_bevy; Guess: keeps the goal from flickering)
             hold_s: 2.0,
-            // tunables: const (bound from ai.perception.react_face_delay_s in sf_ai_bevy; Guess: human reaction ~0.2-0.3 s)
+            // tunables: const (bound from ai.perception.react_face_delay_s in ol_ai_bevy; Guess: human reaction ~0.2-0.3 s)
             face_delay_s: 0.3,
         }
     }

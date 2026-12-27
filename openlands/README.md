@@ -1,8 +1,8 @@
-# superfargoth
+# Openlands
 
-An open-world action-RPG framework on [Bevy](https://bevy.org). Game-agnostic:
-content packs (such as [Bevyrrowind](../bevyrrowind), Morrowind on
-superfargoth) plug in through adapters, and every piece of content, including
+An engine for open-world RPGs on [Bevy](https://bevy.org). Game-agnostic:
+content packs (such as [Scrib](../scrib), Morrowind on
+Openlands) plug in through adapters, and every piece of content, including
 a base game, is a mod.
 
 Status: early foundation work. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
@@ -14,9 +14,9 @@ To try it, write a small game of your own in text files: [docs/starter-guide.md]
 
 | Crate | What it does |
 |---|---|
-| `sf_vfs` | Layered virtual filesystem: loose folders, archives (via adapter sources), in-memory files. Last mounted wins, provenance per file, modern formats can take a legacy file's slot (`foo.glb` over `foo.nif`). Optional Bevy `AssetSource` (`bevy` feature). |
-| `sf_records` | Record database: typed records per kind, define/patch/delete from ordered sources, full provenance, dependency-aware conflict report. |
-| `sf_mods` | `mod.toml` manifests and load-order resolution (dependencies, version requirements, ordering hints, cycle detection) that stays as close to the user's profile as possible. |
+| `ol_vfs` | Layered virtual filesystem: loose folders, archives (via adapter sources), in-memory files. Last mounted wins, provenance per file, modern formats can take a legacy file's slot (`foo.glb` over `foo.nif`). Optional Bevy `AssetSource` (`bevy` feature). |
+| `ol_records` | Record database: typed records per kind, define/patch/delete from ordered sources, full provenance, dependency-aware conflict report. |
+| `ol_mods` | `mod.toml` manifests and load-order resolution (dependencies, version requirements, ordering hints, cycle detection) that stays as close to the user's profile as possible. |
 
 ## Rules
 

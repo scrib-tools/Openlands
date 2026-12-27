@@ -2,8 +2,8 @@
 //! take on top, and the switch off.
 
 use glam::Vec3;
-use sf_interaction::{LIT, SlotKind, TagId, VERB_RELIGHT, VERB_SNUFF};
-use sf_records::RecordId;
+use ol_interaction::{LIT, SlotKind, TagId, VERB_RELIGHT, VERB_SNUFF};
+use ol_records::RecordId;
 
 use crate::activation::verb;
 use crate::defs::CLASS_VERB_PRIORITY;

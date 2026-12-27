@@ -24,7 +24,7 @@
 
 ## Surface state
 
-Superseded (2026-11-05) by [../surface-weather.md](../surface-weather.md): deterministic CPU state in `sf_surface`
+Superseded (2026-11-05) by [../surface-weather.md](../surface-weather.md): deterministic CPU state in `ol_surface`
 (wet + puddle per climate, snow + ash per 32 m cell, saved) instead of a GPU-simulated clipmap; a vertical
 shelter map beside the slanted precipitation map; the hook reaches `StandardMaterial` through an own
 `bevy_pbr` patch instead of `WorldMaterial = ExtendedMaterial<…>`. Ripples there are procedural, not an atlas.

@@ -1,20 +1,20 @@
 # Far field: HLOD hierarchy, impostors, distant lights
 
-Status: implemented and verified on Morrowind (2026-10-11): sf_lod + sf_lod_bevy +
+Status: implemented and verified on Morrowind (2026-10-11): ol_lod + ol_lod_bevy +
 streaming hook built and tested; bake and runtime measured on Morrowind (below,
 "Measured on Morrowind"); two Bevy 0.20 pitfalls found and worked around
 ("Bevy 0.20 pitfalls"). Moves HLOD and
 impostors from M7 into M2 (owner, 2026-10-11: "terrain, assets on
 terrain, LOD/HLOD/impostors, fast streaming, very distant rendering" is
 the current goal).
-Crates: `sf_lod` (new, Bevy-free: node tree, cluster build, impostor
-capture, light batches, bake steps behind feature `bake`), `sf_lod_bevy`
+Crates: `ol_lod` (new, Bevy-free: node tree, cluster build, impostor
+capture, light batches, bake steps behind feature `bake`), `ol_lod_bevy`
 (new: plugin, node loader, impostor and light-sprite materials, residency
 fallback, counters)
 
 <!-- agent-summary -->
 > **Agent summary (2026-10-26).** Status: implemented and verified on Morrowind (2026-10-11). Open: ROADMAP 1.8 (L2/L3 never selected/tinted FF-2, Ghostfence far copy GF-1), 1.9 (streaming spikes, precombine, hard problem H1).
-> Crates / key types: `sf_lod` (Bevy-free: node tree, clusters, impostor capture, light batches, bake behind feature `bake`), `sf_lod_bevy` (`FarFieldPlugin`, `ProxyMaterial`, `ImpostorMaterial`).
+> Crates / key types: `ol_lod` (Bevy-free: node tree, clusters, impostor capture, light batches, bake behind feature `bake`), `ol_lod_bevy` (`FarFieldPlugin`, `ProxyMaterial`, `ImpostorMaterial`).
 > Decisions: HLOD hierarchy L0-L3 (128 m cell to 4 km; ladder showcase-calibrated, per-worldspace tunable, `Guess`) with REPLACE refinement; octahedral impostors for foliage; `VisibilityRange` crossfades with lead bands, so no holes ("Selection, residency, and crossfade"); only L1 casts shadows; distant light sprites. L3 is untested until a world needs views past 2 km (synthetic large-world test to schedule).
 > Read next: "Selection, residency, and crossfade"; "Bevy 0.20 pitfalls"; "Runtime"; "Bake steps"; `precombine.md` for per-cell merging.
 <!-- /agent-summary -->
@@ -138,7 +138,7 @@ r ≥ d1/4K): Low 1937, Medium 1254, High 528, Ultra 126 of 147,897. Precombined
 OpenMW active-grid paging) are evaluated as J6.
 
 **Never a hole while loading.** The lead bands assume children are
-resident. A per-frame CPU pass (`sf_lod::Residency` rules, Bevy-free)
+resident. A per-frame CPU pass (`ol_lod::Residency` rules, Bevy-free)
 checks each L2/L3 node whose lead band the camera is in: if any child it
 covers isn't resident, the node's `VisibilityRange` start drops to 0
 (fully drawn) until they are, then returns. That is the 3D Tiles / UE
@@ -170,7 +170,7 @@ were invisible on the synthetic world (too few, too small uploads).
    the 8 MiB/frame queue, so near objects spawned in that window disappeared.
    Re-marking `Mesh3d` changed once a mesh became resident fixed most cases
    but not all (probably the same caching for material slots), while no
-   limiter fixed every run. Decision: `sf_world_bevy` leaves Bevy's limiter
+   limiter fixed every run. Decision: `ol_world_bevy` leaves Bevy's limiter
    off (streaming.md, "Upload").
    *Correction (2026-10-12, spikes2/spikes4, from the 0.20 source):* the
    limiter does not defer the GPU copy. `allocate_and_free_meshes` allocates
@@ -179,7 +179,7 @@ were invisible on the synthetic world (too few, too small uploads).
    (the `RenderAssets` insertion). So a burst of new meshes costs its upload
    in one render frame whatever the limiter says, and the limiter only opens
    the stale-instance window above. Upload pacing therefore has to happen at
-   the source: `sf_world_bevy` caps the meshes of models loading at once
+   the source: `ol_world_bevy` caps the meshes of models loading at once
    (`StreamingConfig::max_loading_meshes`, streaming.md "Spikes").
 2. **The depth prepass ignores `VisibilityRange` dithering.** A depth-only
    prepass gives opaque materials no fragment stage (`fragment_required` in
@@ -205,7 +205,7 @@ the index page), L3 = cell >> 5 (4 km). Parents are integer shifts
 (magic, version, key, center as `WorldPos`, bounds relative to the
 center, geometric error, triangle/instance/light counts, max child
 offset `o`, list of impostor models) followed by:
-- **mesh**: a `.sfmesh` body (`sf_model::Cooked::Static`) with one LOD
+- **mesh**: a `.sfmesh` body (`ol_model::Cooked::Static`) with one LOD
   and up to two submeshes (opaque, alpha-mask), positions relative to the
   node center (a `WorldPos`, so precision holds anywhere);
 - **impostor batch**: instances (position relative to the center, yaw,
@@ -240,7 +240,7 @@ pub trait FarSource: Send + Sync {
 }
 ```
 
-## Bake steps (`sf_lod::bake`, feature `bake`)
+## Bake steps (`ol_lod::bake`, feature `bake`)
 
 | Step | Subject | Inputs | Output |
 |---|---|---|---|
@@ -255,12 +255,12 @@ pub trait FarSource: Send + Sync {
 **Animated models in the far field (weather/distant-shadows.md bug B2, 2026-10-12).** A
 model `mesh.cook` skips because something animates (material/UV
 controllers, auto-play keyframes, particles, billboards, switches) enters
-the far field through its rest pose, `mesh.rest` (`sf_model::cook_rest`:
+the far field through its rest pose, `mesh.rest` (`ol_model::cook_rest`:
 the model at its imported rest transforms; skinned models stay out). The
 far steps request it only after `mesh.cook` came back `Skipped`, so only
 far-eligible exterior models pay for it (21 in Morrowind: lamps, fires,
 lava sparks). Its near copy stays on the content pack's runtime path, with
-the placement's handoff range applied by `sf_world_bevy::SubtreeRange`
+the placement's handoff range applied by `ol_world_bevy::SubtreeRange`
 (streaming.md), so the two cross-fade like a cooked static. Blended parts
 still leave L1, so a model made only of blended parts (the Ghostfence
 field) gets no proxy until open question 7 lands.
@@ -287,7 +287,7 @@ field) 21.9 s; far field 20.6 s wall (L1 ~250 s CPU summed). 1,621 L1 /
 0.37M (17 MiB); 121 impostor models (80 MiB of RGBA8 atlases); 3,031
 lights. Runtime: "Measured on Morrowind" below.
 
-## Runtime (`sf_lod_bevy`)
+## Runtime (`ol_lod_bevy`)
 
 - `FarFieldPlugin`: registers the `.sfnode` loader, the impostor and
   light-sprite materials, the residency pass, and a streaming hook so R2
@@ -308,29 +308,29 @@ lights. Runtime: "Measured on Morrowind" below.
   quad and picks the three nearest octahedral frames (the grid triangle
   containing the view direction, barycentric weights); the fragment
   blends them, alpha-tests, and lights through Bevy's `PbrInput` /
-  `apply_pbr_lighting` (as `sf_terrain_bevy` does). Prepass variant for
+  `apply_pbr_lighting` (as `ol_terrain_bevy` does). Prepass variant for
   depth and shadows.
 - `LightSpriteMaterial` (custom: camera-facing additive points with a
   minimum screen size, faded by a night factor from the sky): one entity
   per batch.
-- Counters (`sf_diag`): `far/nodes/{l1,l2,l3}`, `far/entities`,
+- Counters (`ol_diag`): `far/nodes/{l1,l2,l3}`, `far/entities`,
   `far/triangles`, `far/impostors`, `far/lights`, `far/forced`,
   `far/select/ms`, `far/resident/bytes`.
 
 ## Verification
 
-- Unit tests (`sf_lod`): node keys and parents; lead bands: on scripted
+- Unit tests (`ol_lod`): node keys and parents; lead bands: on scripted
   anchor paths no point is uncovered (some level fully drawn) and the
   residency fallback never leaves a hole while children load; proxy
   error ≤ budget; node bytes deterministic across thread counts;
   octahedral encode/decode round-trips; impostor capture covers the
   model's silhouette.
-- Visual (synthetic world, then bevyrrowind): level-tint debug mode
+- Visual (synthetic world, then scrib): level-tint debug mode
   (L0 white, L1 green, L2 blue, L3 purple) on and off, a horizon view, a
   handoff mid-band, impostor trees at the handoff distance next to the
   meshes; Morrowind: Red Mountain summit, Vivec at night from Ebonheart
   (light sprites).
-- Perf (`sf_diag`, WISHLIST §0 gates): far-field CPU ≤ 0.3 ms, GPU ≤
+- Perf (`ol_diag`, WISHLIST §0 gates): far-field CPU ≤ 0.3 ms, GPU ≤
   1.5 ms at 1440p on a 3070-class GPU; far-field entities ≤ 5,000;
   fly-through at 60 m/s with worst frame < 1.5× median.
 

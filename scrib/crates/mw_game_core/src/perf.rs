@@ -4,7 +4,7 @@
 use bevy_ecs::resource::Resource;
 
 /// Environment variable read as the default for `--off`.
-const ENV_OFF: &str = "BEVYRROWIND_OFF";
+const ENV_OFF: &str = "SCRIB_OFF";
 
 /// A part of the frame an A/B run can leave out.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -30,9 +30,9 @@ pub enum Part {
     Ssao,
     /// Bloom on the game camera (Bevy `Bloom`, energy-conserving; Medium and up).
     Bloom,
-    /// Dynamic probe GI (`sf_gi_bevy`, gi.md; High and Ultra raster, interiors in slice 1).
+    /// Dynamic probe GI (`ol_gi_bevy`, gi.md; High and Ultra raster, interiors in slice 1).
     Gi,
-    /// Time-sliced sky environment map (`sf_sky_bevy::EnvMapRefresh`): off, Bevy re-filters it every frame.
+    /// Time-sliced sky environment map (`ol_sky_bevy::EnvMapRefresh`): off, Bevy re-filters it every frame.
     EnvSlice,
     Clouds,
     /// Size-based draw distance (industry-audit.md J1).
@@ -41,7 +41,7 @@ pub enum Part {
     Actors,
     /// Characters past the crowd `C0` threshold (below 20 reference px, ~93 m for a 1.8 m figure; back
     /// above 23 px, ~81 m) hide at their root, animation and gameplay running: the crowd-LOD ceiling
-    /// A/B (superfargoth crowd-lod.md CROWD-1, `sf_character_bevy::CrowdSettings::hide_far`).
+    /// A/B (openlands crowd-lod.md CROWD-1, `ol_character_bevy::CrowdSettings::hide_far`).
     FarNpcs,
     /// NPCs walking (controller, avoidance, wander scaffold; `walkers.rs`).
     Walkers,
@@ -68,80 +68,80 @@ pub enum Part {
     /// The froxels' history clip (FOG-CLAMP, WE-10): reprojected history clipped to this frame's 3x3
     /// neighbourhood, history weight 0.95; off, unclipped at 0.9 (the old path, an A/B).
     FogClamp,
-    /// The fog split at the clouds' depth (WE12-FIX, WE-12, `sf_atmos_bevy::FogCloudSplit`): only the
+    /// The fog split at the clouds' depth (WE12-FIX, WE-12, `ol_atmos_bevy::FogCloudSplit`): only the
     /// fog in front of the deck dims it, the far weather ordered by distance; off, the whole fog
     /// column and the far weather in front of the clouds (the old order, an A/B).
     CloudFog,
-    /// The far storm's shape (CW-1, WE-13, `sf_atmos_bevy::FarStormShape`): distant rain under the
+    /// The far storm's shape (CW-1, WE-13, `ol_atmos_bevy::FarStormShape`): distant rain under the
     /// clouds' thick cores, a narrow noisy region edge, the far medium integrated analytically; off,
     /// the `WE4d` far weather (the region column, 8 jittered steps; the old path, an A/B).
     StormShape,
-    /// Stable cloud silhouettes (S1, WE-14, `sf_atmos_bevy::CloudEdgeStable`): the cloud trace's depth
+    /// Stable cloud silhouettes (S1, WE-14, `ol_atmos_bevy::CloudEdgeStable`): the cloud trace's depth
     /// window over the whole checkerboard block, the resolve's same-population neighbour fallback and
     /// accumulated cloud distance; off, the window on the traced pixel and the raw sample (an A/B).
     CloudEdge,
-    /// The storm cloud shape (S3, WE-15, `sf_atmos_bevy::CumulonimbusShape`): in a storm the shape noise
+    /// The storm cloud shape (S3, WE-15, `ol_atmos_bevy::CumulonimbusShape`): in a storm the shape noise
     /// in world altitude, tops that follow coverage, an anvil, a ragged base, cells shrinking by
     /// threshold at the region edge; off, the old storm profile (the extruded footprint, an A/B).
     CbShape,
     /// The terrain shadows the sun's haze in the aerial perspective (AS, FG-12,
-    /// `sf_atmos_bevy::AERIAL_SHADOW`, vendored `bevy_pbr` patch "own, AS"): off, stock Bevy, the
+    /// `ol_atmos_bevy::AERIAL_SHADOW`, vendored `bevy_pbr` patch "own, AS"): off, stock Bevy, the
     /// haze in front of shaded terrain lit as if the terrain were not there (the A/B).
     AerialShadow,
-    /// Screen-space light shaft occlusion (S3a, FG-12, `sf_atmos_bevy::SHAFTS_ENABLED`, vendored
+    /// Screen-space light shaft occlusion (S3a, FG-12, `ol_atmos_bevy::SHAFTS_ENABLED`, vendored
     /// `bevy_pbr` patch "own, LSO"): the sky seen past the depth buffer, blurred toward the sun,
     /// masks the sun's forward lobe in the aerial perspective and the analytic fog; off, the haze
     /// toward a sun hidden by terrain glows as stock (the A/B).
     Shafts,
-    /// The per-pixel sun visibility (A2, FG-12, `sf_atmos_bevy::SUN_VIS_ENABLED`): terrain and
+    /// The per-pixel sun visibility (A2, FG-12, `ol_atmos_bevy::SUN_VIS_ENABLED`): terrain and
     /// clouds shadow the sun's light in Bevy's aerial perspective and the analytic fog, on screen
     /// or off; off, the light shaft occlusion if `sky.shafts.enabled`, else stock (the A/B).
     SunVis,
-    /// Screen-space planar reflections on the water (W-SSPR, `sf_water_bevy::WaterReflections`): off,
+    /// Screen-space planar reflections on the water (W-SSPR, `ol_water_bevy::WaterReflections`): off,
     /// the environment map only (the old look, an A/B).
     WaterSsr,
     /// Wind wavelets in the water's shading normal up to the shoreline (W-SHORE,
-    /// `sf_water::ShoreSettings::normal_floor`): off, the normal flattens with the displacement at the
+    /// `ol_water::ShoreSettings::normal_floor`): off, the normal flattens with the displacement at the
     /// shore (the old look, an A/B).
     ShoreNormals,
     /// Analytic Gerstner shore waves and swash where the FFT swell fades (W-GERSTNER,
-    /// `sf_water::ShoreSettings::shore_waves`): off, the FFT alone fades to flat at the shore (the old
+    /// `ol_water::ShoreSettings::shore_waves`): off, the FFT alone fades to flat at the shore (the old
     /// look, an A/B).
     ShoreWaves,
-    /// The sea follows the weather's wind (W-WIND, `sf_water::SeaWind`): off, the ocean keeps the fixed
+    /// The sea follows the weather's wind (W-WIND, `ol_water::SeaWind`): off, the ocean keeps the fixed
     /// 7 m/s sea breeze (the old look, an A/B).
     SeaWind,
     /// The shore waves shoal over the baked bed slope from `LAND` (W-GERSTNER-DEPTH,
-    /// `sf_water::ShoreField::bed_slope`): off, they assume the uniform 1:20 beach (the old look, an A/B).
+    /// `ol_water::ShoreField::bed_slope`): off, they assume the uniform 1:20 beach (the old look, an A/B).
     ShoreDepth,
-    /// Breaker foam (SF-1, `sf_water::SurfFoam`): bore foam born where the shore waves break and
+    /// Breaker foam (SF-1, `ol_water::SurfFoam`): bore foam born where the shore waves break and
     /// trailing their crests, swash and contact lace, foam look by age; off, the WA-6 shore band and
     /// the constant contact foam (the old look, an A/B).
     SurfFoam,
-    /// Surf shape (SF-2, `sf_water::SurfShape`): the shore waves stand up taller (`surf_height_gain`,
+    /// Surf shape (SF-2, `ol_water::SurfShape`): the shore waves stand up taller (`surf_height_gain`,
     /// tunable `breaker_gamma`), skew to a steep front through a shoaling/steepening/bore lifecycle and
     /// break in patches; off, the symmetric physically capped Gerstner crests (the old look, an A/B).
     SurfSkew,
-    /// The underwater post (U3, `sf_water_bevy` `underwater_pass`): on a camera fully under the water,
+    /// The underwater post (U3, `ol_water_bevy` `underwater_pass`): on a camera fully under the water,
     /// spectral extinction and in-scatter by depth, with the sky, aerial perspective and fog composite
     /// skipped; off, the camera's medium is still tracked but the frame is drawn as above the water
     /// (the old look, an A/B; the tunable `water.underwater` stays the master switch).
     Underwater,
-    /// The waterline (U4a, `sf_water_bevy` `water.waterline`): on a camera split by the water surface, the
+    /// The waterline (U4a, `ol_water_bevy` `water.waterline`): on a camera split by the water surface, the
     /// underwater fog below the line only, from a grid of the drawn waves' height at the near plane; off,
     /// a split camera draws as above the water (the old look; a live switch, so the A/B toggles in game).
     Waterline,
-    /// The surface seen from below (U2, `sf_water_bevy` `water.below`): Snell's window and total internal
+    /// The surface seen from below (U2, `ol_water_bevy` `water.below`): Snell's window and total internal
     /// reflection on the water's back faces over an eye under them; off, the back face is shaded as the front
     /// (the old look; a live switch, so the A/B toggles in game).
     WaterBelow,
-    /// The lens droplets after surfacing (W-LENS2, `sf_water_bevy` `water.lens`): drops on the lens for a few
+    /// The lens droplets after surfacing (W-LENS2, `ol_water_bevy` `water.lens`): drops on the lens for a few
     /// seconds after the camera comes out of the water; off, a dry lens (a live switch, so the A/B toggles in game).
     LensDrops,
-    /// Caustics (U5, `sf_water_bevy` `water.caustics`): the light pattern the waves focus on the bed and on what lies
+    /// Caustics (U5, `ol_water_bevy` `water.caustics`): the light pattern the waves focus on the bed and on what lies
     /// under the water; off, no raster and a plain bed (a live switch, so the A/B toggles in game).
     Caustics,
-    /// Underwater light shafts (U6, `sf_water_bevy` `water.shafts`): the key light's beams through the water,
+    /// Underwater light shafts (U6, `ol_water_bevy` `water.shafts`): the key light's beams through the water,
     /// shadowed by hulls and piers; off, no volume and the post's even analytic light (a live switch, so the A/B
     /// toggles in game). Not `shafts`, the sky's screen-space shaft occlusion.
     WaterShafts,
@@ -149,11 +149,11 @@ pub enum Part {
     /// authored sea state curve to the spectrum, on the `water.sea_fetch_m` fetch; off, the wind is
     /// copied verbatim on the classic 20 km fetch (the old look, an A/B).
     SeaState,
-    /// Rain rings on the water (R1, `sf_water_bevy::WaterRain`): the puddles' drop rings on every
+    /// Rain rings on the water (R1, `ol_water_bevy::WaterRain`): the puddles' drop rings on every
     /// outdoor water surface while it rains, by the weather's rain; off, the water ignores the rain
     /// (the old look, an A/B).
     WaterRain,
-    /// Fog on blended and additive NIF materials (`sf_atmos_bevy::FogTranslucentsPlugin`: they draw
+    /// Fog on blended and additive NIF materials (`ol_atmos_bevy::FogTranslucentsPlugin`: they draw
     /// after the fog composite); off, they skip the fog (the old look, an A/B).
     TransFog,
     /// Foliage cutouts (`mw_nif::Cutout`): off, authored blend +
@@ -162,31 +162,31 @@ pub enum Part {
     /// Diffuse transmission on leaf cutouts (`mw_assets::LEAF_DIFFUSE_TRANSMISSION`): off, leaves are
     /// opaque cards as before (an A/B).
     FoliageTransmission,
-    /// Camera motion vectors for sky and cloud pixels (`sf_render_order_bevy::SkyMotion`, RO-7); off,
+    /// Camera motion vectors for sky and cloud pixels (`ol_render_order_bevy::SkyMotion`, RO-7); off,
     /// they carry none and DLSS/TAA smear the sky on camera turns (the old look, an A/B).
     SkyMotion,
-    /// Near cells drawn from their precombines (superfargoth precombine.md); off, one entity per
+    /// Near cells drawn from their precombines (openlands precombine.md); off, one entity per
     /// static placement, LOD level and part (the old way, an A/B; no rebake needed).
     Precombine,
-    /// Material classes for statics (superfargoth static-scene.md S2): template materials fold into
+    /// Material classes for statics (openlands static-scene.md S2): template materials fold into
     /// their class (one pipeline key per class) and images share equal samplers (fuller bindless
     /// slabs); off, the mapper's materials as they come and one sampler per image (an A/B; the look
     /// should not change).
     MatClass,
     /// With matclass: statics without a normal map bind one shared 1x1 flat normal map, so normal-mapped
-    /// and plain statics of a class share one main-pass key (superfargoth `matclass::FLAT_NORMAL_MAP`);
+    /// and plain statics of a class share one main-pass key (openlands `matclass::FLAT_NORMAL_MAP`);
     /// off, a normal map splits its class (an A/B; the look should not change).
     FlatNormal,
-    /// Bench only, reversed: `--off texvariety` turns ON superfargoth's `FoldRules::one_texture_set`, every
+    /// Bench only, reversed: `--off texvariety` turns ON openlands's `FoldRules::one_texture_set`, every
     /// image slot of a static material binds one shared image per slot kind, so the bindless material slab
     /// holds a handful of textures while keys, pipelines, batch sets and draws stay the same (the ceiling of
     /// the per-texture binding cost). The look is wrong by design; needs matclass on.
     TexVariety,
-    /// Mesh slabs capped at 2 GiB instead of 512 MiB (superfargoth `mesh_slabs::MeshSlabsPlugin`, ROADMAP 1.22
+    /// Mesh slabs capped at 2 GiB instead of 512 MiB (openlands `mesh_slabs::MeshSlabsPlugin`, ROADMAP 1.22
     /// F4), so a vertex layout never spills into a second slab (which splits its batch sets); off, stock
     /// `MeshAllocatorSettings` (an A/B; the look should not change). Log lines `mesh.slabs:` either way.
     MeshSlabs,
-    /// Near statics skip Bevy's CPU culling (`NoCpuCulling`, superfargoth
+    /// Near statics skip Bevy's CPU culling (`NoCpuCulling`, openlands
     /// `docs/research/statics-cpu-cost-2026-11-12.md` slice 1): the GPU preprocess culls them by frustum
     /// and range in every view, lamps take them from the shadow cache's lists. Off: the old behaviour,
     /// every static re-culled on the CPU per view each frame (an A/B; the look should not change).
@@ -195,7 +195,7 @@ pub enum Part {
     /// (vendored `bevy_pbr::PointSpotShadowsHardware2x2`, shadow reset B2); off, lamps use the camera's
     /// filter as stock Bevy does (an A/B).
     LampFilter,
-    /// The precipitation occlusion map (`sf_precip_bevy`, WE-5): off, drops fall and blow through roofs,
+    /// The precipitation occlusion map (`ol_precip_bevy`, WE-5): off, drops fall and blow through roofs,
     /// walls and hills (an A/B).
     PrecipOcc,
     /// Lamp shadow faces redraw the frame their casters move or deform (vendored
@@ -204,10 +204,10 @@ pub enum Part {
     MoverShadows,
     /// One command encoder per sun cascade (vendored `bevy_pbr::ShadowCascadeEncoders`, ROADMAP 1.22 F1):
     /// their encode finishes as parallel tasks; off, all cascades of a camera share one encoder as stock
-    /// Bevy (an A/B; the look should not change). Opt-in since 2026-11-16 (`BEVYRROWIND_CASCADE_ENCODERS=1`, no
+    /// Bevy (an A/B; the look should not change). Opt-in since 2026-11-16 (`SCRIB_CASCADE_ENCODERS=1`, no
     /// measured win with the far-cascade hold on); this part still forces it off.
     CascadeEncoders,
-    /// Far sun cascades keep their fit and shadow map between redraws (`sf_sky_bevy::SunCascadeHold`,
+    /// Far sun cascades keep their fit and shadow map between redraws (`ol_sky_bevy::SunCascadeHold`,
     /// ROADMAP 1.22 F3): redrawn after a 4 m move, a 3 degree turn or 4 frames; off, every cascade is
     /// fitted and drawn every frame as stock Bevy (an A/B).
     CascadeHold,
@@ -223,7 +223,7 @@ pub enum Part {
     /// Parallax occlusion from `_nh` height companions (`depth_map`, tx-pom) on every material: off,
     /// no depth map and Bevy's default parallax fields (an A/B; console `flip parallax`).
     Parallax,
-    /// Surface weather on lit materials (`sf_surface_bevy`, vendored `bevy_pbr` patch "SW"): off, the
+    /// Surface weather on lit materials (`ol_surface_bevy`, vendored `bevy_pbr` patch "SW"): off, the
     /// hook stays compiled in with its flags cleared (an A/B: wet vs dry).
     Surface,
     /// Wetness alone (surface-weather.md W3): off, the ground and walls stay dry after rain (an A/B).
@@ -244,29 +244,29 @@ pub enum Part {
     /// The raised cover (surface-weather.md W6b, SW-5c): off, snow and ash lie flat (shading only;
     /// an A/B, live as the `raise` switch).
     Raise,
-    /// The static scene (superfargoth scene-runtime-plan.md §8): with `--scene`, near statics draw from
-    /// the baked cell tables (`sf_scene_bevy`) instead of the precombine; off, the precombine draws
+    /// The static scene (openlands scene-runtime-plan.md §8): with `--scene`, near statics draw from
+    /// the baked cell tables (`ol_scene_bevy`) instead of the precombine; off, the precombine draws
     /// them again (an A/B).
     Scene,
     /// Floating-origin shifts rebase motion vectors (FLICKER-1, ST-2, `bevy_render::view::OriginRebase`):
     /// temporal history (TAA/DLSS) survives each 256 m cell crossing; off, every shift resets it
     /// (the old periodic pop, an A/B).
     ShiftRebase,
-    /// Selection gates (CW-2, `sf_world::select_gate`): streaming, terrain and far-field selection re-run
+    /// Selection gates (CW-2, `ol_world::select_gate`): streaming, terrain and far-field selection re-run
     /// only when the camera moved or turned past a quantum or an input changed. Opt-in until its A/B
-    /// (tunable `select.gate`, alias `BEVYRROWIND_SELECT_GATE=1`); this part forces it off at the command-line layer.
+    /// (tunable `select.gate`, alias `SCRIB_SELECT_GATE=1`); this part forces it off at the command-line layer.
     SelectGate,
-    /// GPU clipmap fill of a generated world (worldgen G2, `sf_terrain_bevy::TerrainSettings::gpu_fill`): the
+    /// GPU clipmap fill of a generated world (worldgen G2, `ol_terrain_bevy::TerrainSettings::gpu_fill`): the
     /// heights, normals and macro albedo are evaluated on the GPU and CPU tiles only serve height queries near
     /// the camera; off, every tile is generated on the CPU and uploaded (the G1 path, an A/B for hitches).
     GpuTerrain,
-    /// Groundcover (`sf_groundcover_bevy`, GC-2b3): grass and ferns scattered on grass land textures around the
+    /// Groundcover (`ol_groundcover_bevy`, GC-2b3): grass and ferns scattered on grass land textures around the
     /// camera; off, none is planted (an A/B).
     Groundcover,
     /// Road ribbons of a generated world (`mw_exterior_bevy::worldgen_roads`, GR-1b): the guide's `roads.json` draped on
     /// the terrain; off, none is built (an A/B).
     Roads,
-    /// Library rocks of a generated world (RG-P5a, `sf_rockgen_bevy::RockSpawner`): the scatter's rocks of a rock class
+    /// Library rocks of a generated world (RG-P5a, `ol_rockgen_bevy::RockSpawner`): the scatter's rocks of a rock class
     /// drawn from the baked variant libraries; off, the libraries are not read and those rocks are left out (an A/B).
     RockLibrary,
 }
@@ -392,7 +392,7 @@ impl Part {
 pub struct Off(Vec<Part>);
 
 impl Off {
-    /// From `--off` and, when that is empty, `BEVYRROWIND_OFF`.
+    /// From `--off` and, when that is empty, `SCRIB_OFF`.
     pub fn from_flags(flags: &[String]) -> Result<Self, String> {
         let env = std::env::var(ENV_OFF).unwrap_or_default();
         let names: Vec<&str> = if flags.is_empty() {

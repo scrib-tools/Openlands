@@ -1,7 +1,7 @@
 # Heat haze: hot air bends what is behind it
 
 Owner, 2026-12-16: "note that we'll need some heat haze too": the air shimmers above fires, lava and hot ground. Row `haze` of the lanes after version 1.
-A look feature, off in the game (`heat.enabled`) until the owner passed its look and its cost. Crates `sf_heat` (Bevy-free), `sf_heat_bevy`.
+A look feature, off in the game (`heat.enabled`) until the owner passed its look and its cost. Crates `ol_heat` (Bevy-free), `ol_heat_bevy`.
 
 ## Reuse check
 
@@ -9,7 +9,7 @@ A look feature, off in the game (`heat.enabled`) until the owner passed its look
   fullscreen pass, up to 8 fires, each a plume that pushes the picture outward. We **port its plume** (profile, clearance over the flame, rising
   noise) and not the crate: it brings its own camera, units, noise and prepass plugins, keeps the first 8 fires instead of the most visible,
   draws with constants, needs MSAA off, and knows no hot ground. Entry in `THIRD_PARTY_NOTICES.md`.
-- Bevy: nothing of its own. The pass follows our lens drops (`sf_water_bevy/src/lens.rs`).
+- Bevy: nothing of its own. The pass follows our lens drops (`ol_water_bevy/src/lens.rs`).
 
 ## Industry comparison
 
@@ -64,7 +64,7 @@ Plumes that lean in the wind; colour fringes; mirrored sky over hot roads (that 
 
 | | What | State |
 |---|---|---|
-| HH-1 | `sf_heat`, `sf_heat_bevy`: records, choice, pass; numbers from a drawn picture on a software renderer | built 2026-12-24; not looked at, no cost measured |
+| HH-1 | `ol_heat`, `ol_heat_bevy`: records, choice, pass; numbers from a drawn picture on a software renderer | built 2026-12-24; not looked at, no cost measured |
 | HH-2a | The game: level word `heat`, records, scene `level-heat-haze` with its panel | built 2026-12-25, off; not looked at (HAZE-1) |
 | HH-2b | Fires of the world by a data file; a choice that is stable over time where more are equally visible than `heat.max_sources` | built 2026-12-25, off; not looked at |
 | HH-3 | Hot ground under the sun: the amount from sun, cloud, wetness and the kind of ground, by data | |

@@ -7,8 +7,8 @@ use bevy::platform::collections::{HashMap, HashSet};
 use bevy::prelude::*;
 use mw_nif::anim::{ColorSlot, Controller, Target};
 use mw_nif::particles::ParticleSystem;
-use sf_tunables_bevy::sf_tunables::{Def, Group, Source, def};
-use sf_tunables_bevy::{SetBy, TunableSystems, Tunables, TunablesAppExt};
+use ol_tunables_bevy::ol_tunables::{Def, Group, Source, def};
+use ol_tunables_bevy::{SetBy, TunableSystems, Tunables, TunablesAppExt};
 
 /// Everything animated in one model, shared by its instances.
 #[derive(Asset, TypePath)]
@@ -46,16 +46,16 @@ const MATERIAL_ANIM_HZ: f32 = 30.0;
 /// `mw.matctrl.gate`: material controllers skip materials no visible entity draws (ROADMAP 1.25 CW-6).
 /// Live ([`MaterialGate`]): the first time it turns on, [`MaterialUsers`] is filled from the entities
 /// already spawned and its observers keep it from then on (off again, they keep tracking, unused).
-/// On by default (owner 2026-11-17, after the interleaved A/B and a play session); alias `BEVYRROWIND_MATCTRL_GATE`.
+/// On by default (owner 2026-11-17, after the interleaved A/B and a play session); alias `SCRIB_MATCTRL_GATE`.
 pub const MATCTRL_GATE: Def<bool> = def!(bool "mw.matctrl.gate" = true)
     .help("NIF material controllers skip materials no visible entity draws")
     .source(Source::Owner("2026-11-17: on by default after the owner's play session with every gate on; A/B docs/ledger/perf.md 2026-11-17"))
     .group(Group::Effects)
-    .env_alias("BEVYRROWIND_MATCTRL_GATE");
+    .env_alias("SCRIB_MATCTRL_GATE");
 
 /// The crate's tunables (`mw_assets::TUNABLES`): this module's, the parallax A/B's and the night
 /// calibration's (`lights::NIGHT_TUNABLES`, with the framework's `sky.night.glow_ratio` it binds).
-pub const TUNABLES: &[&dyn sf_tunables_bevy::AnyDef] = &[
+pub const TUNABLES: &[&dyn ol_tunables_bevy::AnyDef] = &[
     &MATCTRL_GATE,
     &crate::particles::ENABLED,
     &crate::particles::UPLOAD_GAP,
@@ -72,7 +72,7 @@ pub const TUNABLES: &[&dyn sf_tunables_bevy::AnyDef] = &[
     &crate::lights::NIGHT_AMBIENT,
     &crate::lights::MOON_FLOOR_RATIO,
     &crate::lights::EMITTER_ATTACH,
-    &sf_sky_bevy::sf_sky::NIGHT_GLOW_RATIO,
+    &ol_sky_bevy::ol_sky::NIGHT_GLOW_RATIO,
 ];
 
 /// The live switch of the material controllers' visibility gate ([`MATCTRL_GATE`]); absent (tests),

@@ -1,10 +1,10 @@
-//! Finds the ready-made human's build and skin tones for every race of the installed game (superfargoth `docs/specs/human-races.md`):
+//! Finds the ready-made human's build and skin tones for every race of the installed game (openlands `docs/specs/human-races.md`):
 //!
 //! `cargo run --release -p mw_bake --example old_bodies -- target/human/gnm_body.sfhuman [part of a race's id]`
 //!
-//! Writes into `races/` beside the model: `human_races.ron` (records, ready for `bevyrrowind/base/records/`) and `page.html` with old and new side
+//! Writes into `races/` beside the model: `human_races.ron` (records, ready for `scrib/base/records/`) and `page.html` with old and new side
 //! by side. Uses `<model>.sliders.ron` when it is this model's, else fits it (seconds) and writes it. How the bodies are read:
-//! `bevyrrowind/base/bake/old_bodies.ron`. Without a model: an error, nothing is made up.
+//! `scrib/base/bake/old_bodies.ron`. Without a model: an error, nothing is made up.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -17,18 +17,18 @@ use image::{ImageFormat, RgbImage};
 use mw_actors::{Look, MwActors, looks};
 use mw_bake::textures::{TEXTURE_ALTERNATES, decode_rgba};
 use mw_install::MorrowindInstall;
-use sf_anim::Skeleton;
-use sf_character::{CharacterSource, CharacterState, DecodedPart, PartKind, PartLookup, Person, RigMap, ShapeWeights, SkinSurface};
-use sf_human::faces::{Picture, Shot};
-use sf_human::measures::{Book, Sliders, apply_default_records, fit, register_kinds};
-use sf_human::races::{
+use ol_anim::Skeleton;
+use ol_character::{CharacterSource, CharacterState, DecodedPart, PartKind, PartLookup, Person, RigMap, ShapeWeights, SkinSurface};
+use ol_human::faces::{Picture, Shot};
+use ol_human::measures::{Book, Sliders, apply_default_records, fit, register_kinds};
+use ol_human::races::{
     Built, OldBody, OldJoint, OldPart, Race, RaceFitter, RaceRow, RaceRule, RaceWish, ReadTones, apply_race_records, page, race_rule_of, read_tones,
     register_race_kinds, tone_spread,
 };
-use sf_human::{HumanModel, JointMap};
-use sf_model::{CookSettings, Cooked, CookedSkinned, ModelImporter};
-use sf_records::{RecordDb, RecordId, glob};
-use sf_vfs::{Vfs, VfsPath};
+use ol_human::{HumanModel, JointMap};
+use ol_model::{CookSettings, Cooked, CookedSkinned, ModelImporter};
+use ol_records::{RecordDb, RecordId, glob};
+use ol_vfs::{Vfs, VfsPath};
 
 type Error = Box<dyn std::error::Error + Send + Sync>;
 
@@ -81,7 +81,7 @@ fn main() -> Result<(), Error> {
     }
     let book = Book::from_records(&records);
     let rule = race_rule_of(&records).ok_or("no sf.human.race_fit record")?;
-    let map: JointMap = ron::from_str(&sf_base::FRAMEWORK.read("framework/human/gnm_joints.ron")?)?;
+    let map: JointMap = ron::from_str(&ol_base::FRAMEWORK.read("framework/human/gnm_joints.ron")?)?;
     let sliders = sliders(Path::new(&path), &human, &book)?;
     sliders.left_out.iter().for_each(|l| println!("LEFT OUT {l}"));
     let fitter = RaceFitter::new(&human, &book, &sliders, &rule)?;
@@ -114,7 +114,7 @@ fn main() -> Result<(), Error> {
     });
 
     let mut found = Vec::new();
-    let mut text = String::from("// The peoples' build and skin, read off the game's own bodies by `mw_bake`, example `old_bodies` (superfargoth `docs/specs/human-races.md`).\n[\n");
+    let mut text = String::from("// The peoples' build and skin, read off the game's own bodies by `mw_bake`, example `old_bodies` (openlands `docs/specs/human-races.md`).\n[\n");
     for ((race, build), result) in results {
         match result {
             Ok((id, old, built, tones)) => {
@@ -206,7 +206,7 @@ impl Game {
         let part = self.actors.part(id).ok_or_else(|| format!("no body part {id}"))?;
         let model = mw_bake::NifImporter.import(part.model.as_str(), &self.vfs.read(&part.model)?)?;
         // One level, untouched: the old corners are what we measure.
-        let cooked = sf_model::cook(&model, &CookSettings { max_lods: 1, ..CookSettings::default() })?;
+        let cooked = ol_model::cook(&model, &CookSettings { max_lods: 1, ..CookSettings::default() })?;
         let skinned = match (&part.kind, cooked) {
             (PartKind::Rigid { joint, offset }, c) => CookedSkinned::rigid(&c, joint, *offset)?,
             (PartKind::Skinned, Cooked::Skinned(s)) => Some(s),

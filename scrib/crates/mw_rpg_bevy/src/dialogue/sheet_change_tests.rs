@@ -9,15 +9,15 @@ use bevy_time::TimeUpdateStrategy;
 use mw_game_core::player::HOST_KEY;
 use mw_rpg::checks::PackTexts;
 use mw_stats::{MwGmst, MwTable, SkillInfo, openmw_rules};
-use sf_records::RecordDb;
-use sf_rpg::rules::{DialogueMemory, DialogueTick, MemoryParams};
-use sf_rpg::talk::TalkCause;
-use sf_rpg::{ActorKey, RpgCommand};
-use sf_rpg_ui::DialogueRequest;
-use sf_stats_bevy::sf_stats::{Inputs, StatOwner};
-use sf_stats_bevy::{SfStatsPlugin, StatRules, StatTableRes, Stats};
-use sf_ui_bevy::ScreenStackRes;
-use sf_ui_screens::{DialogueRequestEvent, DialogueScreen};
+use ol_records::RecordDb;
+use ol_rpg::rules::{DialogueMemory, DialogueTick, MemoryParams};
+use ol_rpg::talk::TalkCause;
+use ol_rpg::{ActorKey, RpgCommand};
+use ol_rpg_ui::DialogueRequest;
+use ol_stats_bevy::ol_stats::{Inputs, StatOwner};
+use ol_stats_bevy::{OlStatsPlugin, StatRules, StatTableRes, Stats};
+use ol_ui_bevy::ScreenStackRes;
+use ol_ui_screens::{DialogueRequestEvent, DialogueScreen};
 use tes3::esp::{Dialogue, DialogueInfo, DialogueType2, Npc};
 
 use super::checks::{self, LabCommand};
@@ -88,7 +88,7 @@ fn app() -> App {
     let mut app = App::new();
     add_ui_router(&mut app);
     app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(50)))
-        .add_plugins(SfStatsPlugin)
+        .add_plugins(OlStatsPlugin)
         .add_message::<DialogueRequestEvent>()
         .init_resource::<ScreenStackRes>()
         .insert_resource(StatTableRes(Arc::new(table.table.clone())))

@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::asset::GraphAsset;
-use sf_anim::{ClipRules, DistanceCurve, DistanceRules, Looping};
+use ol_anim::{ClipRules, DistanceCurve, DistanceRules, Looping};
 
 const DT: f32 = 1.0 / 60.0;
 const FLAT: [Option<GroundSample>; 2] = [Some(GroundSample { point: Vec3::ZERO, normal: Vec3::Y }); 2];

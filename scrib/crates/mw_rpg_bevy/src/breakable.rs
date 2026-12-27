@@ -1,5 +1,5 @@
-//! The host's stage hook for breakables (`IN38b2`; superfargoth `interaction-destruction.md`
-//! "Host stage hook"): a released break ([`Destroyed`], `sf_interaction_bevy` `destroy.rs`) whose
+//! The host's stage hook for breakables (`IN38b2`; openlands `interaction-destruction.md`
+//! "Host stage hook"): a released break ([`Destroyed`], `ol_interaction_bevy` `destroy.rs`) whose
 //! stage removes the object takes its placement out of the world.
 //!
 //! - **Live** (the placement is in R0, [`ActivePlacements`]: crates, barrels, sacks and urns of the
@@ -62,15 +62,15 @@ use mw_interaction::breakable::draw;
 use mw_interaction::{LOOSE_STATE_OWNER, LooseItem, SpillParams, health_loss, kept_count, lost_fraction, scatter, spill_draw};
 use mw_rpg::{ATTR_CHARGE, ATTR_HEALTH, ATTR_RESTOCK, MwItemClass, item_health, trade_item};
 use mw_scripts_bevy::{ActivePlacement, ActivePlacements, LiveRoot};
-use sf_coords::WorldTransform;
-use sf_interaction_bevy::sf_interaction::{self, BreakAction, UserKey};
-use sf_interaction_bevy::{DebrisSystems, DestroySystems, Destroyed, Destructibles};
-use sf_physics_bevy::{ItemMotion, ItemPivot};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{AttrValue, Attrs, ActorKey, ItemStack};
-use sf_vfs::VfsPath;
-use sf_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, PlacementOverlay, RecordRef, ResetClass, WorldspaceId};
-use sf_world_bevy::{OverlayReset, PlacementSpawners, SpawnWhenReady, Streaming, WorldOverlay};
+use ol_coords::WorldTransform;
+use ol_interaction_bevy::ol_interaction::{self, BreakAction, UserKey};
+use ol_interaction_bevy::{DebrisSystems, DestroySystems, Destroyed, Destructibles};
+use ol_physics_bevy::{ItemMotion, ItemPivot};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{AttrValue, Attrs, ActorKey, ItemStack};
+use ol_vfs::VfsPath;
+use ol_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, PlacementOverlay, RecordRef, ResetClass, WorldspaceId};
+use ol_world_bevy::{OverlayReset, PlacementSpawners, SpawnWhenReady, Streaming, WorldOverlay};
 use tes3::esp::Container;
 
 use crate::created::CreatedRecords;
@@ -158,7 +158,7 @@ fn apply_breaks(world: &mut World, reader: &mut SystemState<MessageReader<'stati
 
 /// Whether the break's stage spills (the registry's def); `None` once the registry let go of the
 /// placement (its cell unloaded before the release): then a container record spills.
-fn stage_spills(world: &World, b: &sf_interaction::Destroyed) -> Option<bool> {
+fn stage_spills(world: &World, b: &ol_interaction::Destroyed) -> Option<bool> {
     let d = world.get_resource::<Destructibles>()?.get(b.placement)?;
     let stage = d.destructible()?.stages.get(usize::from(b.stage))?;
     Some(stage.on_break == BreakAction::SpillContents)
@@ -293,7 +293,7 @@ fn hide_static(world: &mut World, a: &ActivePlacement) {
 }
 
 /// Lands the store of broken container `b.placement` on the floor (module docs, "Spill"). Returns the pieces it destroyed.
-fn spill(world: &mut World, b: &sf_interaction::Destroyed, how: Removal, spot: Option<Spot>) -> Vec<(RecordId, u32)> {
+fn spill(world: &mut World, b: &ol_interaction::Destroyed, how: Removal, spot: Option<Spot>) -> Vec<(RecordId, u32)> {
     let Some(spot) = spot else {
         warn!("spill {:032x}: no transform known, its contents stay keyed by it", b.placement.0);
         return Vec::new();
@@ -372,7 +372,7 @@ pub(crate) fn place_loose(
     transform: WorldTransform,
 ) -> Option<Placement> {
     let placement = lay_loose(overlay, db, worldspace, item, loose, transform)?;
-    overlay.set_state(placement.id, sf_physics_bevy::STATE_OWNER, ItemMotion::DROPPED.encode());
+    overlay.set_state(placement.id, ol_physics_bevy::STATE_OWNER, ItemMotion::DROPPED.encode());
     Some(placement)
 }
 
@@ -460,7 +460,7 @@ pub(crate) fn spawn_live(world: &mut World, ws: &WorldspaceId, placed: Vec<Place
 }
 
 /// Whether the player would miss a piece of `item` that says `attrs`, whoever put it there (module docs, "Kept"). A shot asks it too
-/// (`sf_shots_bevy::stick`).
+/// (`ol_shots_bevy::stick`).
 pub(crate) fn missed(world: &World, db: &RecordDb, item: &RecordId, attrs: &Attrs) -> bool {
     let named = world.get_resource::<SpillHost>().copied().unwrap_or_default().named;
     let own = |k: &RecordId| ![ATTR_HEALTH, ATTR_CHARGE, ATTR_RESTOCK].contains(&k.as_str());

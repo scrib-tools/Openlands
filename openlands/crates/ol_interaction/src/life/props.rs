@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 /// A thing of the host's world (a placed object, a slot, an item the actor carries), opaque to the core.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]

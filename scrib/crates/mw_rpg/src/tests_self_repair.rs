@@ -39,13 +39,13 @@ fn tired_hands_fail_more() {
 fn real_install_the_repair_numbers_and_words() {
     use tes3::esp::{GameSetting, GameSettingValue, RepairItem};
     let (install, _) = mw_install::MorrowindInstall::detect(None).expect("a Morrowind install");
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).expect("mount").vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).expect("mount").vfs;
     let db = mw_records::load(&vfs, &install.game_files()).expect("records").db;
     let (g, missing) = MwGmst::from_db(&db);
     assert!(!missing.iter().any(|n| n == "fRepairAmountMult"), "{missing:?}");
     assert_eq!(g.repair_amount_mult.to_bits(), MwGmst::vanilla().repair_amount_mult.to_bits(), "{}", g.repair_amount_mult);
     for word in ["sInventoryMessage2", "sRepairSuccess", "sRepairFailed", "sNotifyMessage51", "sUses", "sQuality"] {
-        let text = db.get::<GameSetting>(&sf_records::RecordId::new(word)).map(|g| &g.value);
+        let text = db.get::<GameSetting>(&ol_records::RecordId::new(word)).map(|g| &g.value);
         eprintln!("{word}: {text:?}");
         assert!(matches!(text, Some(GameSettingValue::String(s)) if !s.is_empty()), "{word}");
     }

@@ -1,4 +1,4 @@
-//! A generated world instead of a level (`scrib-worldgen world`): its folder is opened by the engine (`sf_world_host_bevy`), its
+//! A generated world instead of a level (`scrib-worldgen world`): its folder is opened by the engine (`ol_world_host_bevy`), its
 //! ground streams round the character, and the origin floats with the camera. Bare ground so far: no rocks, no plants, no water.
 //!
 //! The terrain is the drawn one, so a world needs Bevy's render plugins, though no graphics card.
@@ -9,17 +9,17 @@ use std::sync::Arc;
 use bevy::app::RunFixedMainLoopSystems;
 use bevy::prelude::*;
 use bevy::render::view::OriginRebase;
-use sf_action_bevy::{ActionBody, ActionSystems, AwaitingGround};
-use sf_camera_bevy::PlayerCamera;
-use sf_controller::{GroundProbe, ProbeQuery};
-use sf_coords::WorldPos;
-use sf_level::Level;
-use sf_physics_bevy::Physics;
-use sf_terrain_bevy::{TerrainCamera, TerrainPlugin, TerrainSettings, TerrainWorld};
-use sf_world::{MemoryIndex, WorldspaceId};
-use sf_world_bevy::big_space::prelude::{BigSpaceSystems, CellCoord, FloatingOrigin};
-use sf_world_bevy::{ActiveWorldspace, StreamingAnchor, StreamingConfig, WorldIndexSource, WorldStreamingPlugin, WorldspaceRegistry, to_grid};
-use sf_world_host_bevy::{FILE, WorldFolder, add_origin, start_view};
+use ol_action_bevy::{ActionBody, ActionSystems, AwaitingGround};
+use ol_camera_bevy::PlayerCamera;
+use ol_controller::{GroundProbe, ProbeQuery};
+use ol_coords::WorldPos;
+use ol_level::Level;
+use ol_physics_bevy::Physics;
+use ol_terrain_bevy::{TerrainCamera, TerrainPlugin, TerrainSettings, TerrainWorld};
+use ol_world::{MemoryIndex, WorldspaceId};
+use ol_world_bevy::big_space::prelude::{BigSpaceSystems, CellCoord, FloatingOrigin};
+use ol_world_bevy::{ActiveWorldspace, StreamingAnchor, StreamingConfig, WorldIndexSource, WorldStreamingPlugin, WorldspaceRegistry, to_grid};
+use ol_world_host_bevy::{FILE, WorldFolder, add_origin, start_view};
 
 use crate::{Look, Player};
 
@@ -57,7 +57,7 @@ pub(crate) fn add(app: &mut App, folder: &WorldFolder) {
     app.insert_resource(WorldIndexSource(Arc::new(index)))
         .add_plugins((WorldStreamingPlugin { config: StreamingConfig::default() }, TerrainPlugin { settings: TerrainSettings::default() }))
         .insert_resource(TerrainWorld::new(folder.tiles.clone()))
-        .add_systems(RunFixedMainLoop, sf_player_bevy::regrid::<Player>.in_set(RunFixedMainLoopSystems::AfterFixedMainLoop).after(ActionSystems::Interpolate))
+        .add_systems(RunFixedMainLoop, ol_player_bevy::regrid::<Player>.in_set(RunFixedMainLoopSystems::AfterFixedMainLoop).after(ActionSystems::Interpolate))
         .add_systems(Startup, adopt.after(crate::player::enter))
         // Whoever comes later, too: a fresh body after a death or a load, something put down.
         .add_systems(PostUpdate, adopt.before(BigSpaceSystems::RecenterLargeTransforms))

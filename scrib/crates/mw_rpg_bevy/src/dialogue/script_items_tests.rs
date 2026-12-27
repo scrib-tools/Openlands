@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
-use sf_records::RecordDb;
-use sf_rpg::ActorKey;
-use sf_rpg_ui::EntryKind;
+use ol_records::RecordDb;
+use ol_rpg::ActorKey;
+use ol_rpg_ui::EntryKind;
 use tes3::esp::{
     Cell, CellFlags, Container, Dialogue, DialogueInfo, DialogueType2, FixedString, LeveledItem, LeveledItemFlags, MiscItem, Npc, Reference,
 };
@@ -52,7 +52,7 @@ fn run(rpg: &mut Rpg, on: Option<ActorKey>, line: &str) {
 }
 
 /// Pearls, beads, lists and coins in a bag.
-fn held(bag: &sf_rpg::Loadout) -> [u64; 4] {
+fn held(bag: &ol_rpg::Loadout) -> [u64; 4] {
     [
         bag.count(&id("zq_pearl")),
         bag.count(&id("zq_bead")),
@@ -97,7 +97,7 @@ fn two_rewards_in_one_minute_roll_apart() {
 fn a_list_added_to_a_chest_and_to_an_npc_is_rolled() {
     let mut rpg = host();
     let chest = mw_world::ids::placement_id("test", CHEST).0;
-    let ctx = sf_rpg::ConversationCtx { player: sf_rpg::PlayerId::HOST, speaker: GIVER, speaker_base: id("zq_giver"), choice: None };
+    let ctx = ol_rpg::ConversationCtx { player: ol_rpg::PlayerId::HOST, speaker: GIVER, speaker_base: id("zq_giver"), choice: None };
     let give = mw_rpg::ResultEffect::AddItem { target: mw_rpg::Target::Ref(chest), item: id("zq_lots"), count: 6 };
     rpg.apply(None, &ctx, give, &NoSheets);
     let [pearls, beads, lists, coins] = held(&rpg.state.inventories[&ActorKey(chest)].loadout);
@@ -125,13 +125,13 @@ fn the_talk_names_what_a_list_rolled() {
     let mut rpg = host();
     rpg.show_quest_notices = true;
     let (_, mut view) = rpg.open(GIVER, &NoSheets).unwrap();
-    let ctx = sf_rpg::ConversationCtx { player: sf_rpg::PlayerId::HOST, speaker: GIVER, speaker_base: id("zq_giver"), choice: None };
+    let ctx = ol_rpg::ConversationCtx { player: ol_rpg::PlayerId::HOST, speaker: GIVER, speaker_base: id("zq_giver"), choice: None };
     let mut events = Vec::new();
     for (item, count) in [("zq_lots", 1), ("zq_never", 1), ("gold_100", 1)] {
         let give = mw_rpg::ResultEffect::AddItem { target: mw_rpg::Target::Player, item: id(item), count };
         events.extend(rpg.apply(None, &ctx, give, &NoSheets));
     }
-    rpg.tell(&mut view, sf_rpg::PlayerId::HOST, &events);
+    rpg.tell(&mut view, ol_rpg::PlayerId::HOST, &events);
     let told: Vec<&str> = view.entries().filter_map(|e| if let EntryKind::Notice { text } = &e.kind { Some(text.as_str()) } else { None }).collect();
     let rolled = if held(&rpg.state.pc.loadout)[0] == 1 { "Pearl" } else { "Bead" };
     assert_eq!(told.len(), 2, "{told:?}");

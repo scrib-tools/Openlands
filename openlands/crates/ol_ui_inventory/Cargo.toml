@@ -1,6 +1,6 @@
 [package]
-name = "sf_ui_inventory"
-description = "Bevy-free inventory screen logic for superfargoth: item rows, tabs, sort and search, equipped markers, encumbrance, compare-with-equipped, stack split/merge commands, virtualized list"
+name = "ol_ui_inventory"
+description = "Bevy-free inventory screen logic for openlands: item rows, tabs, sort and search, equipped markers, encumbrance, compare-with-equipped, stack split/merge commands, virtualized list"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -10,10 +10,10 @@ doctest = false
 
 [dependencies]
 serde.workspace = true
-sf_records.workspace = true
-sf_rpg.workspace = true
-sf_tunables.workspace = true
-sf_ui.workspace = true
+ol_records.workspace = true
+ol_rpg.workspace = true
+ol_tunables.workspace = true
+ol_ui.workspace = true
 
 [lints]
 workspace = true

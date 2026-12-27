@@ -11,12 +11,12 @@
 //! "Fog"); a mod that edits the ini fog depth changes nothing yet.
 
 use glam::{DVec3, Vec3};
-use sf_coords::WorldPos;
-use sf_weather::sf_atmos::fog::extinction_for_visibility;
-use sf_weather::sf_atmos::{CloudPreset, CloudWeather};
-use sf_weather::sf_sky::KeyCurve;
-use sf_weather::sf_wind::WindSource;
-use sf_weather::{CloudTerms, FogTerms, SkyTerms, WeatherPreset, WindTerms};
+use ol_coords::WorldPos;
+use ol_weather::ol_atmos::fog::extinction_for_visibility;
+use ol_weather::ol_atmos::{CloudPreset, CloudWeather};
+use ol_weather::ol_sky::KeyCurve;
+use ol_weather::ol_wind::WindSource;
+use ol_weather::{CloudTerms, FogTerms, SkyTerms, WeatherPreset, WindTerms};
 
 use crate::ini::WeatherIni;
 use crate::{UNIT_METERS, WeatherType};
@@ -52,14 +52,14 @@ pub const BANK_FALLOFF: f32 = 12.0;
 pub const WIND_SPEED_RANGE: [f32; 2] = [1.0, 15.0];
 
 /// Cap on the rain's lean from vertical in rain and the dry weathers (a
-/// transition blends their caps), degrees (soft: `sf_weather::drop_drift`;
+/// transition blends their caps), degrees (soft: `ol_weather::drop_drift`;
 /// owner 2026-11-05: "the rain is very slanted, never vertical"). Morrowind
 /// itself leans rain only a few degrees (`OpenMW` `sky.cpp`, `atan(wind / 50)`).
 pub const RAIN_TILT_MAX_DEG: f32 = 20.0;
 /// The same in a thunderstorm: storm rain leans further.
 pub const STORM_TILT_MAX_DEG: f32 = 35.0;
 /// Snow, ash, blight and blizzards blow free (the physical lean).
-pub const BLOWING_TILT_MAX_DEG: f32 = sf_weather::UNCAPPED_DEG;
+pub const BLOWING_TILT_MAX_DEG: f32 = ol_weather::UNCAPPED_DEG;
 
 /// The precipitation tilt cap of `ty`, degrees.
 pub fn precip_tilt_max_deg(ty: WeatherType) -> f32 {

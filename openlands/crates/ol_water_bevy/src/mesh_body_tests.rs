@@ -90,7 +90,7 @@ pub(crate) fn world() -> (World, Schedule) {
     world.init_resource::<gate::WetTilesCache>();
     world.init_resource::<render::WaterRender>();
     // `RenderOrderPlugin`'s: `drive` writes the shown bodies' planes for the sky visibility (BG-279).
-    world.init_resource::<sf_render_order_bevy::RefractivePlanes>();
+    world.init_resource::<ol_render_order_bevy::RefractivePlanes>();
     world.insert_resource(WaterGateSettings { enabled: true, ..WaterGateSettings::default() });
     // No ocean this frame (an inland view): only the bodies.
     world.insert_resource(WaterFrame { enabled: false, ..WaterFrame::default() });
@@ -195,7 +195,7 @@ fn a_river_ribbon_slopes_and_swaps_its_mesh() {
 /// second, level lake keeps the exact rule; out of view and far, the passes rest, near they run without a view's.
 #[test]
 fn tiles_of_a_sloping_water_share_a_plane_and_rest_unseen() {
-    use sf_water::{LevelPoint, WaterLevels};
+    use ol_water::{LevelPoint, WaterLevels};
     let (mut world, mut schedule) = world();
     let levels = std::sync::Arc::new(WaterLevels::gather((0..128_u8).flat_map(|x| (0..10_u8).map(move |z| LevelPoint { at: Vec3::new(f32::from(x), 17.0 - f32::from(x) * 17.0 / 128.0, f32::from(z) - 5.0), area: 1.0 })), 4.0));
     let tile = |world: &mut World, from: f32| {
@@ -220,7 +220,7 @@ fn tiles_of_a_sloping_water_share_a_plane_and_rest_unseen() {
     assert_eq!(handles[0], handles[1], "one material");
     let p = world.resource::<Assets<WaterMaterial>>().get(&handles[0]).expect("asset").extension.params;
     assert!(p.reflection.y > 0.0 && Some(p.reflection.z) == level && p.mirror.x == crate::WATER_REFLECTION_SLIP.default_value());
-    assert_eq!(world.resource::<sf_render_order_bevy::RefractivePlanes>().0.len(), 1, "one plane for the water, not one a tile");
+    assert_eq!(world.resource::<ol_render_order_bevy::RefractivePlanes>().0.len(), 1, "one plane for the water, not one a tile");
     world.resource_mut::<WaterReflections>().slip = 0.1;
     look(&mut world, &mut schedule, Vec3::new(20.0, 16.5, 0.0), Vec3::X);
     assert_eq!(world.resource::<Assets<WaterMaterial>>().get(&handles[0]).expect("asset").extension.params.mirror.x, 0.1, "the tunable arrives");
@@ -236,12 +236,12 @@ fn tiles_of_a_sloping_water_share_a_plane_and_rest_unseen() {
     assert!(p.mirror.x == 0.0 && p.reflection.y > 0.0);
 }
 
-/// Level water keeps the rule it had before there were sloping ones: the plane is [`sf_water::reflection_plane`]'s to the bit, a
+/// Level water keeps the rule it had before there were sloping ones: the plane is [`ol_water::reflection_plane`]'s to the bit, a
 /// surface at that level reads all of its image, another level what slips unseen (`mirror.y`). The sea beside a lake and a pool, then a room's water alone (no sea); each
 /// also with a river in the world that is farther off.
 #[test]
 fn level_water_keeps_the_exact_rule() {
-    use sf_water::{reflection_plane, LevelPoint, PlaneCandidate, WaterLevels};
+    use ol_water::{reflection_plane, LevelPoint, PlaneCandidate, WaterLevels};
     let bounds = [bevy_math::Vec2::new(-60.0, -10.0), bevy_math::Vec2::new(-40.0, 10.0)];
     for (sea, river) in [(true, false), (true, true), (false, false), (false, true)] {
         let (mut world, mut schedule) = world();
@@ -293,7 +293,7 @@ fn level_water_keeps_the_exact_rule() {
 #[test]
 fn a_river_over_the_sea_is_mirrored_from_afar() {
     use bevy_math::DVec2;
-    use sf_water::{LevelPoint, ShoreField, ShoreSettings, WaterLevels, WetMask};
+    use ol_water::{LevelPoint, ShoreField, ShoreSettings, WaterLevels, WetMask};
     let (mut world, mut schedule) = world();
     let mask = WetMask::from_ground(DVec2::splat(-300.0), DVec2::splat(300.0), 4.0, 0.0, |p| Some(if p.y.abs() < 8.0 || p.x > 200.0 { -2.0 } else { 3.0 }));
     world.insert_resource(WaterShoreInput { field: Some(std::sync::Arc::new(ShoreField::bake(&mask, ShoreSettings::default()))) });
@@ -324,7 +324,7 @@ fn a_river_over_the_sea_is_mirrored_from_afar() {
 /// A falling sheet mirrors nothing, as before the tiles; the sheets of a look share a material, not the river's.
 #[test]
 fn sheets_mirror_nothing_beside_a_river_that_does() {
-    use sf_water::{LevelPoint, WaterLevels};
+    use ol_water::{LevelPoint, WaterLevels};
     let (mut world, mut schedule) = world();
     let levels = std::sync::Arc::new(WaterLevels::gather([LevelPoint { at: Vec3::new(5.0, 2.0, 0.0), area: 100.0 }], 4.0));
     let spawn = |world: &mut World, body: WaterMeshSurface| world.spawn((body, Transform::default(), GlobalTransform::default(), InheritedVisibility::VISIBLE)).id();
@@ -345,7 +345,7 @@ fn sheets_mirror_nothing_beside_a_river_that_does() {
 /// box is there above the sea's. With no ocean shown nothing draws it, and a hidden level pool never counts.
 #[test]
 fn a_hidden_river_tile_stays_in_the_gate_while_the_ocean_draws_it() {
-    use sf_water::{LevelPoint, WaterLevels};
+    use ol_water::{LevelPoint, WaterLevels};
     let (mut world, mut schedule) = world();
     let levels = std::sync::Arc::new(WaterLevels::gather([LevelPoint { at: Vec3::new(5.0, 0.0, 0.0), area: 100.0 }], 4.0));
     let mesh = world.resource_mut::<Assets<Mesh>>().add(ribbon(10.0, 10.0, 0.0, 0.0));
@@ -369,10 +369,10 @@ fn a_hidden_river_tile_stays_in_the_gate_while_the_ocean_draws_it() {
 /// square's when there are two; `water.join.look` off, or no river in the map, leaves the sea's look.
 #[test]
 fn the_ocean_draws_a_river_of_the_map_with_the_rivers_own_look() {
-    use sf_water::{LevelPoint, ShapeKind, ShapeRest, WaterLevels};
+    use ol_water::{LevelPoint, ShapeKind, ShapeRest, WaterLevels};
     let (mut world, mut schedule) = world();
     world.insert_resource(WaterFrame { enabled: true, ..WaterFrame::default() });
-    let layout = sf_water::level_map::LevelMapLayout { levels: 1, texels: 64, finest: 1.0 };
+    let layout = ol_water::level_map::LevelMapLayout { levels: 1, texels: 64, finest: 1.0 };
     world.resource_mut::<crate::level_map::LevelMap>().frame = Some(crate::level_map::LevelMapFrame { layout, eye: bevy_math::DVec2::ZERO, origin_cell: bevy_math::IVec3::ZERO, sea_level: 0.0 });
     let green = WaterLook { absorption: Vec3::new(0.5, 0.1, 0.2), scattering: Vec3::new(0.1, 0.3, 0.2), roughness: 0.11, ..WaterLook::default() };
     let brown = WaterLook { absorption: Vec3::new(0.1, 0.4, 0.9), ..green };

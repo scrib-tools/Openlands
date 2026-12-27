@@ -78,7 +78,7 @@ fn vertex(
             view_viewport_width(),
         ),
     );
-    // superfargoth patch (own: origin rebase): no false motion on a floating-origin shift.
+    // openlands patch (own: origin rebase): no false motion on a floating-origin shift.
     out.previous_world_position = vec4<f32>(previous.world_position + view_origin_rebase(), 1.0);
 }
 

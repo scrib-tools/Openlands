@@ -1,6 +1,6 @@
-//! The map's host (`superfargoth/docs/specs/map.md`, ui-adapter.md "Map"): the `open_map` action opens and closes
-//! `sf_ui_screens::map_screen` with the baked layer, where the player is and the target. Time keeps running (owner,
-//! map-in-hand.md). With `map.hand.enabled` on it opens on a sheet in the player's hands (`sf_held_page_bevy`, the
+//! The map's host (`openlands/docs/specs/map.md`, ui-adapter.md "Map"): the `open_map` action opens and closes
+//! `ol_ui_screens::map_screen` with the baked layer, where the player is and the target. Time keeps running (owner,
+//! map-in-hand.md). With `map.hand.enabled` on it opens on a sheet in the player's hands (`ol_held_page_bevy`, the
 //! `sf.interact.page` record of the screen's id), over the whole screen where the hands can't hold one.
 //!
 //! - [`MapData`]: the layer as it was baked and where its tiles are, read once at the start. No layer (a test level, a
@@ -8,13 +8,13 @@
 //! - [`MapPlaces`]: the places, kinds and regions, from the exterior's records ([`mw_world::map::MapWorld`]: one place per
 //!   name, however many cells carry it) and from `sf.map.place` / `sf.map.region` records, which win. [`index_places`] turns
 //!   them into the [`MapBookRes`] the framework discovers places with.
-//! - `sf_map_bevy::MapMarks` holds what a map marks, for this screen and any later surface: [`follow`] writes the player's
+//! - `ol_map_bevy::MapMarks` holds what a map marks, for this screen and any later surface: [`follow`] writes the player's
 //!   last place outside when it changes; a quest tracker writes the target. It also says where the player explores
 //!   (`MapExplorers`): outside only, nothing is discovered indoors.
 //! - The player's pins: the screen asks ([`MapScreenEvent`]), [`pin`] sends the command, `sf/map` saves them. All look alike.
 //! - `ShowMap` in a dialogue result discovers every place whose name starts with its prefix ([`show_map`]).
 //!
-//! - A load and a new game forget all of it and bring back what was saved (`sf_map_bevy::map_section`, registered in
+//! - A load and a new game forget all of it and bring back what was saved (`ol_map_bevy::map_section`, registered in
 //!   `mw_saves_bevy`); [`recall`] then marks the last place outside, for a player who loads indoors.
 //!
 //! While the map is closed: [`follow`] when the player's place changed, [`toggle`]'s read of the UI actions, and the
@@ -32,23 +32,23 @@ use bevy_math::Vec2;
 use bevy_ui::UiTargetCamera;
 use mw_game_core::player::{PlayerBody, PlayerMode};
 use mw_player_bevy::hud::heading_degrees;
-use sf_bake::{Manifest, Store};
-use sf_camera_bevy::PlayerCamera;
-use sf_console_bevy::ConsoleOpen;
-use sf_held_page_bevy::HeldPages;
-use sf_map::{MapBook, MapCommand, MapError, MapLayer, MapLayerId, MapPlace, MapRegion, NewPin, PinError, PinOp, PlaceFilter, PlaceKind, RevealRecord, TileId};
+use ol_bake::{Manifest, Store};
+use ol_camera_bevy::PlayerCamera;
+use ol_console_bevy::ConsoleOpen;
+use ol_held_page_bevy::HeldPages;
+use ol_map::{MapBook, MapCommand, MapError, MapLayer, MapLayerId, MapPlace, MapRegion, NewPin, PinError, PinOp, PlaceFilter, PlaceKind, RevealRecord, TileId};
 /// The map bake's tunables, for the game catalog.
-pub use sf_map_bake::TUNABLES as MAP_BAKE_TUNABLES;
-use sf_map_bake::{INDEX_FORMAT, MAP_INDEX, MAP_TILE, MapIndex, index_subject, tile_subject};
-use sf_map_bevy::{MapBookRes, MapCommandDone, MapCommandMsg, MapExplorers, MapMarks, MapRevealRes, MapSettings, MapSpot};
-use sf_model_bevy::baked_path;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::PlayerId;
-use sf_tunables_bevy::TunableSystems;
-use sf_ui::Layer;
-use sf_ui_bevy::{ScreenStackRes, Toasts, UiAction, UiActionEvent, UiLocalizer, UiRegistryRes, UiScreenRoot};
-use sf_ui_screens::{LoadingScreen, MapIntent, MapLabel, MapScreen, MapScreenEvent, MapTiles, ScreenSystems};
-use sf_world_bevy::{FadeTransition, PlayerPlace};
+pub use ol_map_bake::TUNABLES as MAP_BAKE_TUNABLES;
+use ol_map_bake::{INDEX_FORMAT, MAP_INDEX, MAP_TILE, MapIndex, index_subject, tile_subject};
+use ol_map_bevy::{MapBookRes, MapCommandDone, MapCommandMsg, MapExplorers, MapMarks, MapRevealRes, MapSettings, MapSpot};
+use ol_model_bevy::baked_path;
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::PlayerId;
+use ol_tunables_bevy::TunableSystems;
+use ol_ui::Layer;
+use ol_ui_bevy::{ScreenStackRes, Toasts, UiAction, UiActionEvent, UiLocalizer, UiRegistryRes, UiScreenRoot};
+use ol_ui_screens::{LoadingScreen, MapIntent, MapLabel, MapScreen, MapScreenEvent, MapTiles, ScreenSystems};
+use ol_world_bevy::{FadeTransition, PlayerPlace};
 
 use crate::dialogue::crime_hooks::ShowMapRequest;
 
@@ -115,7 +115,7 @@ impl MapData {
             // Coarsened to its budget: the tiles' own resolution, never the record's.
             (layer.bounds_m, layer.m_per_px) = (i.bounds_m, i.m_per_px);
         } else {
-            warn!("map: {} has no baked map; run `bevyrrowind bake --only-map`", layer.id.0.as_str());
+            warn!("map: {} has no baked map; run `scrib bake --only-map`", layer.id.0.as_str());
             if layer.bounds_m.size().min_element() <= 0.0 {
                 layer.bounds_m = world.bounds?;
             }
@@ -139,7 +139,7 @@ impl MapData {
 
 /// Registers the host; after the UI registry exists. `data`: `None` where there is no map.
 pub fn add(app: &mut App, data: Option<MapData>) {
-    app.add_plugins(sf_map_bevy::MapPlugin).add_message::<ShowMapRequest>();
+    app.add_plugins(ol_map_bevy::MapPlugin).add_message::<ShowMapRequest>();
     if let Some(mut data) = data {
         app.insert_resource(std::mem::take(&mut data.places)).insert_resource(data);
     }

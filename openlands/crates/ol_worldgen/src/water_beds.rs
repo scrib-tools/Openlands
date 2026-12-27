@@ -253,7 +253,7 @@ pub fn run(dir: &Path, sets: &[(String, f64)]) -> Result<BedReport> {
     let water = GuideWater::read(dir)?.ok_or_else(|| Error::Invalid(format!("{}: no water.json", dir.display())))?;
     let mut set = strip_pads(StampSet::read(dir)?.unwrap_or_default())?;
     set.stamps.retain(|s| !is_bed(s));
-    let tiles = GuideTiles::open(dir, sf_world::WorldspaceId::new("water-beds")).map_err(|e| Error::Invalid(format!("{}: {e}", dir.display())))?;
+    let tiles = GuideTiles::open(dir, ol_world::WorldspaceId::new("water-beds")).map_err(|e| Error::Invalid(format!("{}: {e}", dir.display())))?;
     let plain = FilterParams { octaves: 0, ..*tiles.params() }.with_sharp_scale(0.0);
     let tiles = tiles.with_params(plain).with_stamps(StampSet::default());
     let g = tiles.guide();

@@ -1,5 +1,5 @@
 //! The sun's glare over what stands before it (spec: `docs/specs/sun-glare.md`; the settings are
-//! `sf_sky::glare`). [`crate::night`] draws the glow around the sun into the sky, so a tree before the sun cuts it off like paper; in a
+//! `ol_sky::glare`). [`crate::night`] draws the glow around the sun into the sky, so a tree before the sun cuts it off like paper; in a
 //! lens it goes over the tree. After the temporal upscaler and before bloom, two small passes: `measure` finds how much of the disk
 //! is seen, into one pixel that settles over some frames, and `sun_glare` adds the light. GPU-timed together as `sun_glare`.
 //!
@@ -36,8 +36,8 @@ use bevy_shader::Shader;
 use bevy_time::{Real, Time};
 use bevy_transform::TransformSystems;
 use bevy_transform::components::GlobalTransform;
-use sf_sky::glare::{ENABLED, GLOW_ENABLED, GLOW_STRENGTH, SETTLE, SPREAD, STRENGTH, SWITCH, may_glare, settled};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_sky::glare::{ENABLED, GLOW_ENABLED, GLOW_STRENGTH, SETTLE, SPREAD, STRENGTH, SWITCH, may_glare, settled};
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::{CurrentSky, SkyCamera, SkyConfig, WeatherState};
 
@@ -46,7 +46,7 @@ const MARGIN: f32 = 0.25; // tunables: const (maths: time to settle to nothing, 
 /// How much of the disk is seen and how bright the sky is.
 const MEASURE: TextureFormat = TextureFormat::Rgba16Float;
 
-/// The settings, bound from `sf_sky::glare`'s tunables.
+/// The settings, bound from `ol_sky::glare`'s tunables.
 #[derive(Resource, Clone, Copy, Debug, PartialEq)]
 pub struct SunGlareSettings {
     pub enabled: bool,
@@ -76,7 +76,7 @@ impl Default for SunGlow {
 
 impl SunGlow {
     /// The glow's share under this weather: 0 when the player wants none.
-    pub(crate) fn share(self, weather: &sf_sky::Weather) -> f32 {
+    pub(crate) fn share(self, weather: &ol_sky::Weather) -> f32 {
         if self.enabled { weather.sun_glare.clamp(0.0, 1.0) * self.strength } else { 0.0 }
     }
 }
@@ -179,7 +179,7 @@ fn aim(
             uniform: Uniform {
                 sun: sun.direction.extend(radius),
                 glow: crate::night::sun_glow(&sky.0, look, clear).extend(look.glare_size),
-                wide: (sun.transmittance / sf_sky::luminance(sun.transmittance).max(1e-6) * settings.strength * clear).extend(settings.spread_deg.to_radians()),
+                wide: (sun.transmittance / ol_sky::luminance(sun.transmittance).max(1e-6) * settings.strength * clear).extend(settings.spread_deg.to_radians()),
                 frame: Vec4::ZERO,
             },
             fresh: settled(time.delta_secs(), settings.settle_s),

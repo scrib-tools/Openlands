@@ -1,5 +1,5 @@
 //! Morrowind's arrest (crime roadmap `LW14b`; crime-adapter.md "Guards, pay and jail (A3)", "Jurisdictions
-//! (A3b)"; superfargoth `crime.md` "Reactions, arrest, jail"): the framework arrest host (`LW14a`) with
+//! (A3b)"; openlands `crime.md` "Reactions, arrest, jail"): the framework arrest host (`LW14a`) with
 //! Morrowind's records, and the guards' dialogue as its screen.
 //!
 //! - **Records** ([`sync_jurisdictions`], at start and whenever the `crime.*` arrest tunables change): one
@@ -36,18 +36,18 @@ use mw_crime::ARREST_RESIST;
 use mw_rpg_bevy::dialogue::crime_hooks::{MwCrimeScript, MwCrimeScriptCall};
 use mw_rpg_bevy::dialogue::{DialogueSheets, Rpg};
 use mw_rpg_bevy::inventory::{GOLD, container_store, move_stack, player_level};
-use sf_crime::{ArrestKind, CrimeEffect, JailClock, JurisdictionId, LockRules, PlaceView, StandardLockRules};
-use sf_crime_bevy::{
+use ol_crime::{ArrestKind, CrimeEffect, JailClock, JurisdictionId, LockRules, PlaceView, StandardLockRules};
+use ol_crime_bevy::{
     ArrestEvent, ArrestRequest, CrimeArrestSettings, CrimeArrests, CrimeCommand, CrimeHostRules, CrimeHostSettings, CrimeJurisdictions,
     CrimeLaw, CrimeView, LawEffect, ObjectLaws, StolenLedgers,
 };
-use sf_coords::WorldPos;
-use sf_ids::PlayerId;
-use sf_interaction_bevy::InteractionTick;
-use sf_records::RecordId;
-use sf_rpg::talk::{TalkCause, TalkClosed, TalkRequest};
-use sf_rpg::{ActorKey, Holder};
-use sf_world::PlacementId;
+use ol_coords::WorldPos;
+use ol_ids::PlayerId;
+use ol_interaction_bevy::InteractionTick;
+use ol_records::RecordId;
+use ol_rpg::talk::{TalkCause, TalkClosed, TalkRequest};
+use ol_rpg::{ActorKey, Holder};
+use ol_world::PlacementId;
 
 use crate::bounty::MwJurisdictions;
 use crate::{MwCrimeContent, MwCrimeRecords};

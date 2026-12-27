@@ -1,5 +1,5 @@
-//! The world reacts to magic (`superfargoth/docs/specs/reacting-world.md`): the Bevy side of
-//! [`sf_effects::WorldRules`]. Which state meets which is content; here is only who is reached.
+//! The world reacts to magic (`openlands/docs/specs/reacting-world.md`): the Bevy side of
+//! [`ol_effects::WorldRules`]. Which state meets which is content; here is only who is reached.
 //!
 //! - **Carriers** ([`Reacts`]): a thing, a character's body, a place on the ground. The host says what each is made of.
 //! - **[`Stimulus`]**: tags arrive at a place (a spell strikes). They meet every carrier within the radius, from outline to
@@ -16,14 +16,14 @@
 //! - **Water** ([`Bathed`]): whoever stands or swims in it is met by `place.water`, while that would change something.
 //! - **Seen**: a state's `fx` is a [`StandingFx`] on a child of the carrier.
 //! - **One alone** ([`Told`]): a host's verb or lamp; what changed on whom, and whom a state wears down, is told back
-//!   ([`StatesChanged`], [`Worn`]). `sf_burning_things_bevy` ties both to usable objects.
+//!   ([`StatesChanged`], [`Worn`]). `ol_burning_things_bevy` ties both to usable objects.
 //! - **Off** (`magic.world.enabled`), new rules or [`StartOver`]: every carrier is as at the start, patches are gone. States are
 //!   not saved.
 //!
 //! Only what is in the active worldspace meets anything. Nothing runs while nothing is awake, arrives or rains.
 //!
-//! [`MoverParams::grip`]: sf_controller::MoverParams::grip
-//! [`MoverParams::pace`]: sf_controller::MoverParams::pace
+//! [`MoverParams::grip`]: ol_controller::MoverParams::grip
+//! [`MoverParams::pace`]: ol_controller::MoverParams::pace
 
 use std::collections::{BTreeSet, VecDeque};
 use std::marker::PhantomData;
@@ -36,17 +36,17 @@ use bevy_ecs::system::SystemParam;
 use bevy_math::{Quat, Vec3};
 use bevy_time::Time;
 use bevy_transform::components::Transform;
-use sf_action_bevy::ActionBody;
-use sf_controller::{GroundProbe, Locomotion, ProbeQuery, ground_at};
-use sf_controller_bevy::Mover;
-use sf_coords::WorldPos;
-use sf_effects::{ActorRef, GROUND, StateData, Tag, WorldRules, WorldStates, pulse_op};
-use sf_effects_bevy::{EffectCommand, EffectIndex, Effects};
-use sf_fx::{FxSource, StandingFx};
-use sf_records::RecordId;
-use sf_stats_bevy::StatTick;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world_bevy::{ActiveWorldspace, WorldPosOf, WorldspaceId, WorldspaceRegistry, to_grid};
+use ol_action_bevy::ActionBody;
+use ol_controller::{GroundProbe, Locomotion, ProbeQuery, ground_at};
+use ol_controller_bevy::Mover;
+use ol_coords::WorldPos;
+use ol_effects::{ActorRef, GROUND, StateData, Tag, WorldRules, WorldStates, pulse_op};
+use ol_effects_bevy::{EffectCommand, EffectIndex, Effects};
+use ol_fx::{FxSource, StandingFx};
+use ol_records::RecordId;
+use ol_stats_bevy::StatTick;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world_bevy::{ActiveWorldspace, WorldPosOf, WorldspaceId, WorldspaceRegistry, to_grid};
 
 mod settings;
 #[cfg(test)]
@@ -209,18 +209,18 @@ impl Awake {
 #[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct ReactionSystems;
 
-/// The reactions against the ground probe `G`, on top of `SfEffectsPlugin`.
-pub struct SfReactionsPlugin<G> {
+/// The reactions against the ground probe `G`, on top of `OlEffectsPlugin`.
+pub struct OlReactionsPlugin<G> {
     _ground: PhantomData<fn() -> G>,
 }
 
-impl<G> Default for SfReactionsPlugin<G> {
+impl<G> Default for OlReactionsPlugin<G> {
     fn default() -> Self {
         Self { _ground: PhantomData }
     }
 }
 
-impl<G: GroundProbe + Resource> Plugin for SfReactionsPlugin<G> {
+impl<G: GroundProbe + Resource> Plugin for OlReactionsPlugin<G> {
     fn build(&self, app: &mut App) {
         app.init_resource::<ReactionSettings>()
             .init_resource::<WorldRulesRes>()

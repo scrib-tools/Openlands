@@ -6,8 +6,8 @@
 #![allow(clippy::float_cmp, reason = "exact costs on integer distances are the point")]
 
 use glam::{IVec3, Vec2, Vec3};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_world::{DoorLink, LinkEnd, LinkId, Location, WorldspaceId};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_world::{DoorLink, LinkEnd, LinkId, Location, WorldspaceId};
 
 use crate::{DoorState, LinkFlags, LinkKind, LinkSide, RouteRules, TraverseTimes, WorldGraph};
 
@@ -225,7 +225,7 @@ fn route_serde_round_trip() {
 
 #[test]
 fn traverse_times_read_their_tunables() {
-    use sf_tunables::{SetBy, Tunables};
+    use ol_tunables::{SetBy, Tunables};
 
     use crate::{FADE_TRAVERSE_S, TRAVERSE_TUNABLES};
 

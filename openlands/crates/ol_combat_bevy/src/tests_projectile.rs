@@ -3,12 +3,12 @@
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
-use sf_action::{ActionClass, CharacterId, Command};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionSystems, ActionTick};
-use sf_combat::HurtShape;
-use sf_combat::projectile::{End, Impacts, Launch, MAX_LIVE, ProjectileSpec};
-use sf_controller::{GroundBody, GroundHit, GroundProbe, ProbeQuery, SurfaceId};
-use sf_coords::WorldPos;
+use ol_action::{ActionClass, CharacterId, Command};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionSystems, ActionTick};
+use ol_combat::HurtShape;
+use ol_combat::projectile::{End, Impacts, Launch, MAX_LIVE, ProjectileSpec};
+use ol_controller::{GroundBody, GroundHit, GroundProbe, ProbeQuery, SurfaceId};
+use ol_coords::WorldPos;
 
 use crate::projectile::*;
 use crate::tests::{app as fight_app, spawn};
@@ -50,7 +50,7 @@ fn app() -> App {
 
 /// `app` with flights, their world and what comes out of them.
 fn flying(mut app: App) -> App {
-    app.add_plugins(SfProjectilePlugin::<Wall>::default())
+    app.add_plugins(OlProjectilePlugin::<Wall>::default())
         .init_resource::<Wall>()
         .init_resource::<Seen>()
         .add_systems(FixedUpdate, (|m: Option<Res<Mover>>, mut t: ResMut<ProjectileTargets>| t.extra.extend(m.map(|m| m.0))).in_set(CombatSystems::Targets))
@@ -226,8 +226,8 @@ fn a_clear_ends_what_flies_and_what_was_about_to() {
 
 #[test]
 fn an_override_of_the_cap_expires_the_oldest_sooner() {
-    use sf_tunables_bevy::sf_tunables::{SetBy, Value};
-    use sf_tunables_bevy::{Tunables, TunablesPlugin};
+    use ol_tunables_bevy::ol_tunables::{SetBy, Value};
+    use ol_tunables_bevy::{Tunables, TunablesPlugin};
     let mut app = app();
     app.add_plugins(TunablesPlugin);
     app.update();
@@ -273,7 +273,7 @@ fn two_launchers_in_the_air_at_once_never_share_a_token() {
 /// A strike needs no flight to find the bodies; each is answered once, a cleared one too.
 #[test]
 fn a_field_strikes_fighters_and_the_hosts_bodies_on_its_tick() {
-    use sf_combat::field::{Field, Strike};
+    use ol_combat::field::{Field, Strike};
     #[derive(Resource, Default)]
     struct Out(Vec<FieldStruck>);
     let mut app = app();
@@ -300,8 +300,8 @@ fn downed(z: f32) -> (App, Entity) {
     let mut app = flying(crate::tests::app_with(&crate::tests::SHEET.replace(stands, falls)));
     let who = spawn(&mut app, BYSTANDER, Vec3::Z * z, 0.0);
     let key = app.world().get::<Combatant>(who).unwrap().fighter.moveset;
-    let down = app.world().resource::<crate::CombatData>().movesets.sheets[&key].reactions.lookup(sf_combat::Tier::Knockdown, sf_combat::Side::Front).expect("the sheet has a knockdown");
-    app.world_mut().get_mut::<ActionCharacter>(who).unwrap().state.forced = Some(sf_action::Forced { rule: down, side: 0 });
+    let down = app.world().resource::<crate::CombatData>().movesets.sheets[&key].reactions.lookup(ol_combat::Tier::Knockdown, ol_combat::Side::Front).expect("the sheet has a knockdown");
+    app.world_mut().get_mut::<ActionCharacter>(who).unwrap().state.forced = Some(ol_action::Forced { rule: down, side: 0 });
     app.update();
     assert_eq!(app.world().get::<ActionCharacter>(who).unwrap().state.mov, down);
     (app, who)
@@ -313,7 +313,7 @@ fn a_flight_strikes_one_that_lies_where_it_lies() {
     let lie = |app: &mut App, who: Entity| {
         // It slid from 9 m to 5 m; a body along the flight, 0.2 m over the ground.
         let limbs = vec![(Vec3::new(0.0, 0.2, -0.8), Vec3::new(0.0, 0.2, 0.8), 0.15)];
-        app.world_mut().get_mut::<Combatant>(who).unwrap().lying = Some(sf_combat::Lying { feet: WorldPos::ORIGIN.offset(Vec3::Z * 5.0), yaw: 0.0, limbs });
+        app.world_mut().get_mut::<Combatant>(who).unwrap().lying = Some(ol_combat::Lying { feet: WorldPos::ORIGIN.offset(Vec3::Z * 5.0), yaw: 0.0, limbs });
     };
     let hit = |who: Entity| (2, End::Character(BYSTANDER), Some(who));
     let (mut app, who) = downed(9.0);
@@ -333,7 +333,7 @@ fn a_flight_strikes_one_that_lies_where_it_lies() {
 
     let (mut app, who) = downed(9.0);
     lie(&mut app, who);
-    app.world_mut().entity_mut(who).insert(sf_action_bevy::PlayerControls);
+    app.world_mut().entity_mut(who).insert(ol_action_bevy::PlayerControls);
     launch_at(&mut app, 2, 0.2);
     assert_eq!(fly(&mut app), [(2, End::Expired, None)]);
 }
@@ -348,7 +348,7 @@ fn the_aim_dot_goes_to_the_body_that_lies() {
     };
     assert_eq!(over(&app), Vec3::Y * crate::lock::Lockable::default().aim_height, "not lying yet");
     let limbs = vec![(Vec3::new(0.0, 0.2, -0.8), Vec3::new(0.0, 0.2, 0.8), 0.15)];
-    app.world_mut().get_mut::<Combatant>(who).unwrap().lying = Some(sf_combat::Lying { feet: WorldPos::ORIGIN.offset(Vec3::Z * 5.0), yaw: 0.0, limbs });
+    app.world_mut().get_mut::<Combatant>(who).unwrap().lying = Some(ol_combat::Lying { feet: WorldPos::ORIGIN.offset(Vec3::Z * 5.0), yaw: 0.0, limbs });
     let at = over(&app);
     assert!(at.y < 0.5 && (-5.0..-3.0).contains(&at.z), "on the body: {at}");
 }
@@ -359,7 +359,7 @@ fn a_flight_strikes_one_that_lies_by_its_clip() {
     let (mut app, who) = downed(5.0);
     let key = app.world().get::<Combatant>(who).unwrap().fighter.moveset;
     let flat = (Vec3::Y * 0.2, bevy_math::Quat::from_rotation_x(std::f32::consts::FRAC_PI_2));
-    let set = sf_combat::HurtSet::from_capsules([(0, flat, 0.15, 0.8, 0)], vec!["core".into()], &[sf_anim::Trs::IDENTITY]);
+    let set = ol_combat::HurtSet::from_capsules([(0, flat, 0.15, 0.8, 0)], vec!["core".into()], &[ol_anim::Trs::IDENTITY]);
     app.world_mut().resource_mut::<crate::CombatData>().sockets.set_limbs(key, set);
     launch_at(&mut app, 1, 1.2);
     assert_eq!(fly(&mut app), [(1, End::Expired, None)]);

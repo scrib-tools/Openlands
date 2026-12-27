@@ -1,7 +1,7 @@
 use super::*;
 use crate::tests::{air, front, kind, uvs};
 use crate::{Edge, Held};
-use sf_tunables::{Tunables, Value};
+use ol_tunables::{Tunables, Value};
 
 const FRAME_S: f32 = 1.0 / 60.0;
 

@@ -44,13 +44,13 @@ pub use quest::{
     EntryDraft, GameTime, HeardLine, Journal, JournalEntry, KnownTopic, QuestChange, QuestLog, QuestState, StageFlags,
     Topics,
 };
-pub use sf_records::RecordId;
+pub use ol_records::RecordId;
 pub use walk::{SessionMode, WalkState};
 pub use state::{CharacterRpg, RpgCommand, RpgError, RpgEvent, WorldRpg};
 
 /// Every tunable this crate declares (tunables spec "Compile time"): the game catalog lists it and
 /// the dialogue host registers it.
-pub const TUNABLES: &[&dyn sf_tunables::AnyDef] = &[
+pub const TUNABLES: &[&dyn ol_tunables::AnyDef] = &[
     &barks::RANGE_M,
     &barks::OCCLUDED_MUL,
     &barks::MAX_CONCURRENT,

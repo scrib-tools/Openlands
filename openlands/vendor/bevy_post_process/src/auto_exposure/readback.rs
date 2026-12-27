@@ -1,4 +1,4 @@
-// superfargoth patch (bevyengine/bevy#26211): the file as of the PR head `e69d2bd7`
+// openlands patch (bevyengine/bevy#26211): the file as of the PR head `e69d2bd7`
 // (with #26210 and the `correction_range` work merged before it); own hunks are marked `(own: ...)`.
 
 use bevy_platform::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -34,7 +34,7 @@ struct Copies {
     made: u64,
     /// The first copy made since the latest reset.
     first_valid: u64,
-    // superfargoth patch (own: anchored adaptation): and the metered average.
+    // openlands patch (own: anchored adaptation): and the metered average.
     /// The newest valid copy, its adapted exposure and its metered average in EV100.
     latest: Option<(u64, f32, f32)>,
 }
@@ -57,7 +57,7 @@ impl Copies {
             return;
         }
         if let Some(state) = state
-            // superfargoth patch (own: finite exposure only): a NaN here would poison every shader
+            // openlands patch (own: finite exposure only): a NaN here would poison every shader
             // that reads `view.exposure`, and every history it writes.
             .filter(|state| state.initialized != 0 && state.ev100.is_finite())
         {
@@ -93,7 +93,7 @@ impl StateReadback {
         lock(&self.0).copies.latest.map(|(_, ev100, _)| ev100)
     }
 
-    // superfargoth patch (own: anchored adaptation)
+    // openlands patch (own: anchored adaptation)
     /// The metered average, in EV100, of the same copy as [`Self::ev100`].
     pub(super) fn metered_ev100(&self) -> Option<f32> {
         lock(&self.0).copies.latest.map(|(_, _, metered)| metered)

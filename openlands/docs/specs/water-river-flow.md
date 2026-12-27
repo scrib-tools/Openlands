@@ -7,7 +7,7 @@ source is [water-underwater.md](water-underwater.md) "U4e".
 **Source:** Sierra Water, repo `https://git.patch.gg/rehan/sierra-water.git` at `f154e61`, code MIT
 (© 2026 Rehan and Sierra Water contributors). Its art, textures and sounds are CC BY 4.0: not taken. Three.js / WebGL 2,
 one hand-built 460 m valley. Read, not run; none of its costs are measured. A slice that ports code cites file + commit
-in its module docs and adds the `superfargoth/THIRD_PARTY_NOTICES.md` entry.
+in its module docs and adds the `openlands/THIRD_PARTY_NOTICES.md` entry.
 
 **Precondition:** RF-0 below. On today's guide rivers there is no channel, so a solver fed by depth has nothing to work with.
 
@@ -51,7 +51,7 @@ The bed is the world's own terrain, so RF-0 is not needed for the first part. Fr
 (2) The surface: rivers read their own streaked ripple texture (FL-2) with RF-3's three additions, not the sea's waves slid along the
 current: those move on their own, so the river reads as still water. RF-1 (speed from the real bed) follows on the same river.
 
-Which rivers and their numbers: the content pack (`bevyrrowind/docs/specs/water-adapter.md`).
+Which rivers and their numbers: the content pack (`scrib/docs/specs/water-adapter.md`).
 
 ## RF-1: flow solved from the bed (replaces FL-1's profile and FL-3's potential flow)
 
@@ -72,7 +72,7 @@ flow backwards; eddies come from RF-2. **Test (exact, synthetic):** discharge eq
 gives a uniform speed; a deep half carries the larger share by the 5/3 law; a dry island carries none and the flow
 rejoins behind it.
 
-**As built (2026-12-16): `sf_water::flow_field`.** `FlowField::solve(spline, mesh params, settings, bed)`, a row per ribbon sample, 24
+**As built (2026-12-16): `ol_water::flow_field`.** `FlowField::solve(spline, mesh params, settings, bed)`, a row per ribbon sample, 24
 cells across; `river_mesh_on` writes it per vertex (13 across, was 5), `WorldspaceWater::set_flow` gives the query the same field.
 Where it differs from the text above:
 - Each row is solved exactly against its neighbours (tridiagonal), swept until it settles: the Odai's 297 rows take 48 sweeps, 6 ms.
@@ -107,7 +107,7 @@ From `src/water.js:1126-1215`:
 
 **Test:** CPU twin of the gain: mean variance over a cycle equals one sample's; drift cancels in the mean.
 
-**As built (2026-12-16, with FL-2):** `sf_water::flow_normals` + `water_material.wesl` `ripple_layer`, on meshes that carry flow and ribbon
+**As built (2026-12-16, with FL-2):** `ol_water::flow_normals` + `water_material.wesl` `ripple_layer`, on meshes that carry flow and ribbon
 coordinates (`UV_0`, def `WATER_RIBBON`); switch `water.flow.ripples`. Where it differs from the text above and from FL-2:
 - The pattern is laid out in metres across and along the river, so it follows the bends. World axes would shear it.
 - The texture is round; the layers are stretched when read (`water.flow.streak`, live): the broad one along the river, the fine one across.
@@ -134,8 +134,8 @@ Every good open or shipped foam is one chain: sources, a carried field, a tiled 
 1. *FO-1, the look.* One foam function every water surface calls. A foam texture without visible repeats (hex tiling) cut by the amount: thin foam tears into holes,
    threads, then is gone, never a fade; old foam is the same texture blurred; its own relief, light, shadow and roughness; a bubble layer under the surface. The cellular
    lace goes (documented failure: "spider webs"). Ported from bevy-aqua `bevy-aqua-foam` 98d755f (MIT OR Apache-2.0, after Crest, MIT) and ocean-renderer-godot-csharp bea668b (MIT).
-   *As built 2026-12-16 (ON by default, WA-33 awaiting owner):* `water_foam.wesl` `foam_look`, called by every water surface when `foam_look.x` is 1; `sf_water_bevy/src/foam.rs` holds `water.foam.*` (16 tunables, `WaterFoamSettings`, `slots()` filling `foam_look..4`; `water.foam.look` off = all four zero = the foam before, the live A/B). The picture is a file: the host lists `framework/water/foam/*.png` (`WaterInputs::with_rivers`, once at start; a file added there is one more choice, a mod's too), `water.foam.texture` (text; panel row through `options_from`) picks by name, the asset server loads it through the VFS and `follow_texture` swaps it in when it loads or is saved again; the generated 256 px stand-in stays when none reads. Measured on the GPU twin: the share covered is 0.04 at amount 0.1, 0.51 at 0.5, 1.00 at 1 (CPU twin 0.05 / 0.50 / 1.00): thin foam is thinner than its amount.
-   The texture's levels are equalised (`sf_water::foam_pattern`), so an amount of foam is the share of surface covered, for any picture; two copies on moving water get
+   *As built 2026-12-16 (ON by default, WA-33 awaiting owner):* `water_foam.wesl` `foam_look`, called by every water surface when `foam_look.x` is 1; `ol_water_bevy/src/foam.rs` holds `water.foam.*` (16 tunables, `WaterFoamSettings`, `slots()` filling `foam_look..4`; `water.foam.look` off = all four zero = the foam before, the live A/B). The picture is a file: the host lists `framework/water/foam/*.png` (`WaterInputs::with_rivers`, once at start; a file added there is one more choice, a mod's too), `water.foam.texture` (text; panel row through `options_from`) picks by name, the asset server loads it through the VFS and `follow_texture` swaps it in when it loads or is saved again; the generated 256 px stand-in stays when none reads. Measured on the GPU twin: the share covered is 0.04 at amount 0.1, 0.51 at 0.5, 1.00 at 1 (CPU twin 0.05 / 0.50 / 1.00): thin foam is thinner than its amount.
+   The texture's levels are equalised (`ol_water::foam_pattern`), so an amount of foam is the share of surface covered, for any picture; two copies on moving water get
    `1 - (1 - a)^w` each, so the cover never pulses. Left for FO-1: the owner's look (WA-33).
 2. *FO-2, the field.* World-space tiers round the camera (near fine, far coarse: one small grid shows a square without foam) holding fresh and settled foam; carried by the
    current, each dying at its own rate (data). Sources are a list: wave crests, breaking and shallow shore water, the simulation's agitation, things standing in the water,
@@ -145,17 +145,17 @@ Every good open or shipped foam is one chain: sources, a carried field, a tiled 
      `foam_field_pass.rs` runs them after the waves. The render side remembers what each layer holds. The material takes the field's amount by its share: fades over 6 % of a tier's side, 0 where its level is another water's, the in-place amount fills the rest. Contact foam only against what rises over the known bed, scaled by current or swell.
    - *Proven / not proven (2026-12-16, `foam_field_gpu_tests.rs`, real shaders, synthetic inputs):* proven on the GPU: rivers (current, window, origin, sources), the sea's crests (foam only in a displacement stripe, none on a calm sea), the breakers and the wash on a straight beach (foam from the break line to the waterline, none offshore, none inland, none with the waves off; the wash comes and goes each wave, mean steady over 90 s), the tiers' border (`tier_weight`/`carry_mix` in `water_foam.wesl`: no jump beyond the border's width, equal foam stays equal over the near border). Contact foam: read on the source only (the in-place amount is replaced by `1 - share` where the carried foam knows the water, so the shore's contact line is the carried wash). Not proven: a real coast (baked shore field, bathymetry, a bay), the material's pixel result, the sea at the far tier (4 taps), and any look.
    - *No pop:* a new map (other base) keeps the foam; a water that arrives starts at births against losses, not bare. Extra sources: `WaterFoamSources` (disc or segment, rate, freshness), pushed every frame before `WaterSystems::Drive`, emptied by the field; 64 nearest.
-   - *Window:* `sf_water::Window`, texels fixed in the world, moved by whole texels: the texture is read back `shift_from` texels further. Corners are world texel counts in integers, so the floating origin only enters as `low() - origin`.
+   - *Window:* `ol_water::Window`, texels fixed in the world, moved by whole texels: the texture is read back `shift_from` texels further. Corners are world texel counts in integers, so the floating origin only enters as `low() - origin`.
    - *Water under the grid:* `WorldspaceWater::cover()` (a cheap copy for another thread) and `Cover::map(window)`: level, depth, current, agitation, sea. Filled on the CPU, not by drawing the meshes: it is the query swimming uses, so any water works
      without a mesh pipeline per vertex layout, and it is independent of the foam window, so it can be made off the frame. Waters over each other: the query's order (network, then priority), so what you swim in is what foams; the field keeps the
      level, so the material can tell another water at the same place. A ribbon has no simulated agitation: the same measure is taken from its slope, speed and depth.
-   - *Tick:* `water_foam_field.wesl`, `sf_water_bevy::foam_field`. Values: all foam and its fresh part (godot-csharp's pair, not two separate stores). Births per second against losses per second, so it stays in 0..1 and needs no `max`. Read linearly: a clamped
+   - *Tick:* `water_foam_field.wesl`, `ol_water_bevy::foam_field`. Values: all foam and its fresh part (godot-csharp's pair, not two separate stores). Births per second against losses per second, so it stays in 0..1 and needs no `max`. Read linearly: a clamped
      Catmull-Rom lagged 8 % (0.915 m in 1 s at 1 m/s). Nothing held (new edge, jump): the far tier, else births against losses.
    - *The picture shows in the foam (2026-12-18, owner: "it just looks like white paint"; not seen again yet):* the cut filled every covered spot with one flat white. Now the cover inside it follows the picture's greys by `water.foam.grain` (0.8; `foam_thick`,
      twin `foam_pattern::thickness`): thin film lets the water through, ridges are white. Pictures 1024 px over 1.5 m (were 512 over 3 m: 6 mm a texel, holes wider than a contact line). Old foam is still softer, less so (blur 0.5 steps, edge 0.12; owner: "a nice touch"). One function, so every foam changes: sea, shore, falls.
-   - *Foam against things (2026-12-17, WA-40 run 1: lines and trails there, trail gone fast):* `Cover::map` writes, per texel, how much solid edge goes through the waterline (layer 1, z): the host's solids (`WorldspaceWater::set_solids`, `sf_water::solids::SolidTiles::edges`,
+   - *Foam against things (2026-12-17, WA-40 run 1: lines and trails there, trail gone fast):* `Cover::map` writes, per texel, how much solid edge goes through the waterline (layer 1, z): the host's solids (`WorldspaceWater::set_solids`, `ol_water::solids::SolidTiles::edges`,
      width over texel) and ground steeper than `water.foam.contact_slope`. The tick makes foam there at `contact` x `contact_rate` x (`contact_still` .. 1 by current or swell), the current carries it off. It only comes up to `contact_cover` (0.45 covers 45 % of the surface), as does the
-     on-screen line, also round a body: the texture stays torn, never a solid line. A level hands over its fixed objects (`sf_water_host_bevy/src/standing.rs`). Not yet: baked game solids are not handed over (one `set_solids` call with `solids::kept`), and the level's things do not push its water.
+     on-screen line, also round a body: the texture stays torn, never a solid line. A level hands over its fixed objects (`ol_water_host_bevy/src/standing.rs`). Not yet: baked game solids are not handed over (one `set_solids` call with `solids::kept`), and the level's things do not push its water.
    - *Decided for the rest:* near 512 texels of 0.25 m, far 512 of 2 m ticking every fourth time; contact at standing things stays screen-space in the material, only where the scene is clearly above the known bed and scaled by how the water moves;
      beyond the far tier today's amount; thin amounts get no curve (0.1 covers 0.04: foam that dies exponentially must end somewhere).
 3. *FO-3, far rivers.* The network's mesh holds the resting *amount* only (the pattern stays the texture's); the field takes over near the camera without an edge.
@@ -183,7 +183,7 @@ Bodies are a constraint on the water they cover (volume penalisation, Angot, Bru
 wave, slack wake and the parting current follow from that, and a push adds no water by construction. A fall is a pressure, `w^2 / 2g`. This replaces the
 "Sources" above (no placed shapes, no boat case) and RF-6 item 3. "A wader never changes the flow" (FL-7) still holds for the resting flow and everything gameplay reads.
 
-**As built, framework half (`sf_water_bevy`: `reactive.rs`, `reactive_pass.rs`, `water_reactive.wesl`, `reactive_tunables.rs`; on by default, but nothing happens until the host fills
+**As built, framework half (`ol_water_bevy`: `reactive.rs`, `reactive_pass.rs`, `water_reactive.wesl`, `reactive_tunables.rs`; on by default, but nothing happens until the host fills
 `WaterBodies`):**
 - *Window:* 256 texels of 0.125 m (32 m) round `WaterBodies::focus`, 128 of 0.25 on Medium, none on Low. It stays until the focus leaves its middle quarter, then moves by whole texels.
 - *Tick:* 60 Hz, at most `max_ticks` a frame. `carry`: the state comes along with the current (cubic read: the linear one eats short ripples) and bodies are laid out; `settle`: flow on
@@ -219,7 +219,7 @@ Horizon](../research/water-simulation-2026-12-16.md).
    simulation. Ours to try: the whole window sleeps once nothing in it moves and keeps its last state, so a log at rest costs nothing and still parts the water.
 
 - **Cuts:** a drop too steep for a surface splits the network; the fall (FL-6) is a piece between, fed by the water above. Separate waters = separate meshes.
-  **As built 2026-12-16 (`sf_water/src/network/falls.rs`; the sheet and spray are not built):** an edge between two cells is cut where the ground goes down by `water.fall.min_grade` (0.5) or more and goes on
+  **As built 2026-12-16 (`ol_water/src/network/falls.rs`; the sheet and spray are not built):** an edge between two cells is cut where the ground goes down by `water.fall.min_grade` (0.5) or more and goes on
   that steeply, and the water above stands `water.fall.min_drop_m` (2 m) over the water at the end of it. Read from ground and water only. A fall the water below fills up to the lip, or at rest to less than
   `water.fall.drowned_m` (1.5 m), becomes plain water again for good. At the lip the water leaves at its critical depth (Rouse 1936: the edge is a section of least energy, a control), or at its own speed where that is faster; it
   enters below where its arc lands, with its horizontal speed. A slanted lip counts its true length, not the cells' stairs. A fall is a face of the same equations, so the water is exact through it, and a lip that fades into a ramp
@@ -230,26 +230,26 @@ Horizon](../research/water-simulation-2026-12-16.md).
   not wired: first use, shared with the ROADMAP's "particles on `bevy_hanabi`". Replaces FL-6b's own mist cards (written when no 0.20 release existed).
   Cost first (owner: "I think waterfalls are extremely expensive"): mesh + particles is the default, as Crimson Desert ends its simulation at the lip. A 3D
   liquid (`bevy_fluid`) is at most an experiment for one hero fall, after a measurement.
-  **The falling water drawn, as built 2026-12-17 (`sf_water_bevy/src/fall.rs`, `water_fall.wesl`; host `water_network.rs`; WA-36 awaiting):** `WaterMeshSurface::falling`
+  **The falling water drawn, as built 2026-12-17 (`ol_water_bevy/src/fall.rs`, `water_fall.wesl`; host `water_network.rs`; WA-36 awaiting):** `WaterMeshSurface::falling`
   is drawn by the water's own material with the def `WATER_FALL` (its mesh carries `ATTRIBUTE_WATER_FALL` and `_SHEET`). How far the sheet's normal has turned from up (0.02 to 0.5) blends
   the river's look into the fall's, so the lip needs no seam. Patterns lie by (seconds since the lip - clock): they fall at the water's true speed and stretch with it. White = `water.fall.white` x
   measured nappe air, 0.0246 (L/h)^1.0218 (Water 13(11) 1593); holes grow to `water.fall.holes` over the break-up length 6 q^0.32 (Horeni, USBR PAP-1119), not on rock, from the foam texture at
   `water.fall.strand_m`. Seen through: the sheet's own thickness, not the depth behind it; against the sky the sky's image. White water lets light through from behind. Coverage is dither. No SSPR, no mirror plane, no look
   from under water. With `water.foam.look` off a fall is plain white by amount, without holes. Numbers are `Guess` until the owner looks. *Left:* spray, motion vectors, GPU ms.
-  **RF-6 Falls, the foot, as built 2026-12-17 (`sf_water/src/network/foot.rs`, `sf_water_bevy/src/fall_foot.rs`):** the nearest `water.fall.near` falls within the foam field's far grid (or the reacting window) feed it each frame: foam bands along the foot (`water.fall.foam` x sqrt(q x drop)) and 1 to 3 pulsing bodies per piece (`water.fall.plunge`, every `water.fall.pulse_s`, own phase) that take only the free places of `WaterBodies` after `feed_bodies`; none on dry ground. Numbers: ledger. Needs the owner's look (WA-36).
-  **RF-6 Falls, spray, maths only 2026-12-17 (`sf_water/src/network/spray.rs`):** one `Spray` a sheet (foot, way out, width, drop, run, flow per metre,
+  **RF-6 Falls, the foot, as built 2026-12-17 (`ol_water/src/network/foot.rs`, `ol_water_bevy/src/fall_foot.rs`):** the nearest `water.fall.near` falls within the foam field's far grid (or the reacting window) feed it each frame: foam bands along the foot (`water.fall.foam` x sqrt(q x drop)) and 1 to 3 pulsing bodies per piece (`water.fall.plunge`, every `water.fall.pulse_s`, own phase) that take only the free places of `WaterBodies` after `feed_bodies`; none on dry ground. Numbers: ledger. Needs the owner's look (WA-36).
+  **RF-6 Falls, spray, maths only 2026-12-17 (`ol_water/src/network/spray.rs`):** one `Spray` a sheet (foot, way out, width, drop, run, flow per metre,
   landing speed, time); births a second = per metre x width x sqrt(flow per metre x drop), mist to half of speed^2 / 2g, the nearest within reach, one
   factor for the cap.
-  **RF-6 Falls, spray, as built 2026-12-17 (`sf_water_fx_bevy`, `bevy_hanabi` 0.20, GPU particles):** the host spawns one `FallSpray` a sheet at its foot,
+  **RF-6 Falls, spray, as built 2026-12-17 (`ol_water_fx_bevy`, `bevy_hanabi` 0.20, GPU particles):** the host spawns one `FallSpray` a sheet at its foot,
   +Z downstream (`water_network::arrive`); the 16 nearest within `water.fall.spray.reach_m` get two effects as children, the others none. Droplets: 40 % off
   the sheet, the rest from the foot, ballistic with air drag, cards drawn out along their way, never under a pixel (they fade). Mist: cards that rise to
   `Spray::rise`, grow and go with the wind, thin by age, height, at the pool's level, at the sheet and at the eye. Simulated in the fall's own frame, so
   an origin shift does not touch them. Light per fall on the CPU (`light_of`: each directional light scattered with a forward lobe, plus ambient and
   `sky_fill`), written per particle in the update stage (properties have no index in the render stage), exposed in the vertex stage. Off on Low and with
   the eye under water. Second half, same day (WA-37): froxel fog (RO-13); shade = the ground's shadow height toward each light
-  (`water_network::shade` on `sf_terrain::shadow`, `water.fall.shade_reach_m`/`shade_steps`), asked again once the light has turned 0.02 degrees, takes the
+  (`water_network::shade` on `ol_terrain::shadow`, `water.fall.shade_reach_m`/`shade_steps`), asked again once the light has turned 0.02 degrees, takes the
   light's direct part and leaves the sky's; `water.fall.mist_opacity`. Only the ground shades: no rocks, trees, houses. *Left:* GPU ms, the owner's look.
-  **The sheet's geometry, as built 2026-12-17 (`sf_water/src/network/sheet.rs`):** `Fall::sheets` gives one mesh per unbroken lip that carries `water.fall.min_flow` or more. It starts on
+  **The sheet's geometry, as built 2026-12-17 (`ol_water/src/network/sheet.rs`):** `Fall::sheets` gives one mesh per unbroken lip that carries `water.fall.min_flow` or more. It starts on
   the river's own lip vertices (`LipPoint::edge`). Each corner sends one column down in free flight; where the rock is in the way the water slides on it under gravity and the network's Manning friction, and flies again where
   the rock falls away. The surface drawn is the outer one, thickness = flow per metre / speed. It ends 0.15 m under the foot's water. Vertices carry the time of fall, so a pattern laid out by it moves at the water's speed.
 - **The sea is the one remaining join**, as it is an endless wave mesh: the network's mesh reaches past the mouth to where it equals the sea (same height
@@ -260,7 +260,7 @@ Horizon](../research/water-simulation-2026-12-16.md).
 
 | Step | Done when |
 |---|---|
-| RF-6a simulation, no Bevy (`sf_water`) | exact tests: still lake stays flat over an uneven bed; mass kept; a uniform channel reaches its Manning depth; dry stays dry; the arms round an island add up to the inflow |
+| RF-6a simulation, no Bevy (`ol_water`) | exact tests: still lake stays flat over an uneven bed; mass kept; a uniform channel reaches its Manning depth; dry stays dry; the arms round an island add up to the inflow |
 | RF-6b one mesh + test level (lake, river with island and rocks, side river, delta) | passed 2026-12-16 ("it's amazing"); ripples along the current passed (WA-30), the wait at the start still to do |
 | RF-6c the Odai, its mouth, calm and storm | the owner looks; RF-1's solve and the dithered fades go |
 | RF-6d falls (FL-6); after the water that reacts to the player and objects (owner 2026-12-16); `level-river` first gets more breaks in the terrain, for real falls | the owner looks |
@@ -275,20 +275,20 @@ that network's water be solved again, and only that one. Rocks alone stir little
 
 **Water let in from outside starts from rest** (`flow.rs` `carried`). A held cell (the sea at a drain) takes part in no momentum equation, so water that came in over it was sped up for nothing: friction alone held it. Over a half-sunk rock at the drain that made a 20 m/s jet, which kept the whole river swinging; the "dams" upstream were its waves, no solid was one. Now what enters from a held cell is charged with starting at speed 0. Test: `the_sea_gives_no_speed_for_nothing` (a strait with a 0.5 m drop: 5.1 m/s before, 2.2 after, 3.1 is all the drop can give). Parts thinner than half a cell dam nothing: `a_pier_and_a_rock_at_the_sea_do_not_dam_the_river` (22 posts: 1.6 cm of backwater).
 
-`sf_water/src/solids.rs` (rule and limits in its module docs): placed meshes -> `SolidTile` (64 m, 12.5 cm columns: how high the solid standing on the bed reaches) -> `solid_ground`, the terrain with them on it, the solver's ground.
+`ol_water/src/solids.rs` (rule and limits in its module docs): placed meshes -> `SolidTile` (64 m, 12.5 cm columns: how high the solid standing on the bed reaches) -> `solid_ground`, the terrain with them on it, the solver's ground.
 Cells covered by more than half are bed; less is a `Stand` (width, top) for foam. Unreal's baked river takes chosen actors as its "bottom contour", Crest renders chosen layers into a seabed height: the same idea. The saved water compares the heights it read, so a moved dock would solve that river again and only that one.
 **Wiring.** Step `water.solids` (`SolidsStep`, subject = square | worldspace) makes a tile when a solve first asks for it, from what the host says stands there (`SolidSource`; Morrowind: `mw_bake/src/water.rs`, the navmesh's own per-cell list and the mover's shapes, less doors and items a hand can take). `solve_ahead` lays `solids::baked` on the terrain, the game the same tiles by the manifest (`solids::kept`, `Waters::solids`); the surface mesh is cut against the same ground and runs one cell into a wall, so no gap shows. `water.solids.gap_m` 0.3 (Guess). Not done: foam at the waterline (`Stand` has the width and height for it).
 
 ### RF-6 Tiles and the mirror (built 2026-12-17, not seen in the game)
-- **Tiles** (`sf_water/src/network/tiles.rs`, `water.network.tile_m` 64): the finished mesh is cut by triangle middle, after the normals; all tiles keep the network's origin, so shared vertices are the same bits. Each has its own box.
-- **Plane** (`sf_water/src/mirror.rs`): one weighted mean of the levels of the wet cells' squares (tile / 16): area / distance^5 (softened by one square) x ((1 + cos of the angle to the view) / 2)^4, at least 0.02. A function of place and view: no hysteresis, no clock. The weight must not end at an edge: the first version (eye height as a factor, a view cone down to nothing, three rounds leaving out far levels) jumped 12 m in 2 cm at a fall. Now, 17 m down: an even slope at most 1.2 mm in 2 cm (the river itself: 0.85), a 12 m fall at most 6.7 cm in 2 cm, over some 5 m of way; meanwhile neither water keeps its image. A nearer level body (sea, pool, lake polygon) keeps its exact level; since 2026-12-26 the level slides to another water's while that is at most `water.reflection.blend` farther, and the sea counts only from where it shows (BG-623).
+- **Tiles** (`ol_water/src/network/tiles.rs`, `water.network.tile_m` 64): the finished mesh is cut by triangle middle, after the normals; all tiles keep the network's origin, so shared vertices are the same bits. Each has its own box.
+- **Plane** (`ol_water/src/mirror.rs`): one weighted mean of the levels of the wet cells' squares (tile / 16): area / distance^5 (softened by one square) x ((1 + cos of the angle to the view) / 2)^4, at least 0.02. A function of place and view: no hysteresis, no clock. The weight must not end at an edge: the first version (eye height as a factor, a view cone down to nothing, three rounds leaving out far levels) jumped 12 m in 2 cm at a fall. Now, 17 m down: an even slope at most 1.2 mm in 2 cm (the river itself: 0.85), a 12 m fall at most 6.7 cm in 2 cm, over some 5 m of way; meanwhile neither water keeps its image. A nearer level body (sea, pool, lake polygon) keeps its exact level; since 2026-12-26 the level slides to another water's while that is at most `water.reflection.blend` farther, and the sea counts only from where it shows (BG-623).
 - **Pixel**: `mirror_share` (Rust and `water_common.wesl`): full while the image slips under `water.reflection.slip` (0.02 rad), none from three times that. On an even 4 % slope that is from 3 to about 8 m ahead at eye height, sky image elsewhere; gentler rivers keep more. Level bodies off the plane take the same share by their own height (2026-12-26, BG-623; before: nothing past 0.01 m). Falling sheets mirror nothing, as before the tiles, so at a lip the local image ends where the sheet begins, as it did.
 - **One material** for all tiles of one look, another for its sheets; the sky visibility gets one plane for each of the 8 nearest networks.
 - **Rest**: with only sloping water shown, snapshot, SSPR and velocity run while a tile is in view (box + `water.gate.margin_m`) or the eye is in it; FFT, foam and wakes also while a tile lies within the fine foam's reach. Independent of `water.gate.visible`.
 - **`water.gate.visible`** stays off: owner rule of 2026-11-15, opt-in until its interleaved A/B wins; that A/B and WA-7 never ran. To switch it on for tiles: the A/B shows a gain with a river hidden behind land, and WA-7 is passed. It would add what tiles lack: occlusion, and a frustum test beside a shown sea.
 - **Left:** far tiles are not coarsened, GPU ms.
 
-### RF-6a and the mesh of RF-6b: state on 2026-12-16 (`sf_water::network`, test builds only)
+### RF-6a and the mesh of RF-6b: state on 2026-12-16 (`ol_water::network`, test builds only)
 
 **Scheme.** Shallow water on a staggered grid, gravity and levels solved together, the current carrying itself explicitly (semi-implicit after
 Casulli; read: Busto & Dumbser 2023, arXiv 2301.08823, eq. 6-20), upstream depth at the faces (Chentanez & Müller 2010, eq. 5-6), Manning friction at
@@ -321,7 +321,7 @@ trembles round its mean. Needed because water at its critical depth does not sta
 pool's cells) ends at `water.network.search_cells` (4 million): `NetworkError::SearchLimit`, told apart from `NoWayOut` (walled in); a failing pool leaves only itself out. All Bevy meshes
 are built on the worker, a false-colour view only when `water.network.show` asks. Not built: tiles and the mirror plane of a sloping river (design: `.sessions/water-finish.md`), side-by-side solves.
 
-**Run once, kept on disk (`network/save.rs`, built 2026-12-17).** `solve_or_load(job, folder)`: one folder a network (the level host gives `<bake cache>/water/<name>`, made by `save::folder`: readable part plus a digest, so any name is safe and has its own), each a small `sf_bake` store with its trace, so a world with
+**Run once, kept on disk (`network/save.rs`, built 2026-12-17).** `solve_or_load(job, folder)`: one folder a network (the level host gives `<bake cache>/water/<name>`, made by `save::folder`: readable part plus a digest, so any name is safe and has its own), each a small `ol_bake` store with its trace, so a world with
 many networks solves only those that changed. The key: springs, drains, pools, every setting but the threads, and a digest of the solver's own source files, so an edit there solves again without a version to remember. The ground is a
 closure: the solver reads it only at the middles of one lattice's cells (`grid::height`) and depends on nothing else, so the trace records which squares of 32 x 32 cells it looked into and the digest of every height in them; the next start
 reads those heights again and compares. Ground it never looked at may change freely; 1 mm inside solves again. A failed solve is kept too. A damaged object (checked against its digest), a cut trace or no folder end in a solve, with a
@@ -349,7 +349,7 @@ deep) under the drawn ground: synthetic 15 % grade, 1.8 m wide: 0.4, 4.2, 53 %; 
 *Ground relief* (`terrain.detail.enabled`) is off by default, so it is no cause; on, at the game's 0.25 m, it would stand through 0.15 m of water.
 *Tried, not kept:* each cell's level as a leaning plane at the corners (after [Cornel et al. 2019](https://www.cg.tuwien.ac.at/research/publications/2019/CORNEL-2019-IVF/CORNEL-2019-IVF-Paper.pdf), which carries wet levels on into dry cells). Ledger 2026-12-17. Measures: `steep_tests.rs`, and `SURFACE=1` on `odai_water_real_install`.
 
-**The test level and the host (built 2026-12-16, rough).** `sf_level::Land` (`land:` in a level file): hollows, courses, mounds and rocks over a plain, as one function of place, read by the drawn
+**The test level and the host (built 2026-12-16, rough).** `ol_level::Land` (`land:` in a level file): hollows, courses, mounds and rocks over a plain, as one function of place, read by the drawn
 ground, its colliders and the solve; springs and drains beside it. `mw_environment_bevy::water_network` runs any ground, springs and drains on a worker thread, draws the one mesh with the present water material
 (the sea's small waves carried by the current) and answers the CPU query (`WorldspaceWater::add_network`). `water.network.show` paints level, speed or agitation instead. Scene `level-river` (WA-29).
 
@@ -364,7 +364,7 @@ Twins: `flow_normals::{headings, heading, current_share}`. Not measured: GPU cos
 ### RF-6c: no seam anywhere (design 2026-12-17, nothing built; replaces "Earlier, sea-only")
 
 *[read]* = in the code or a source, *[guess]* = not measured.
-Q `query.rs`, N `network/mod.rs` (`sf_water`); L `lib.rs`, D `medium.rs`, M `water_material.wesl`, C `water_common.wesl` (`sf_water_bevy`).
+Q `query.rs`, N `network/mod.rs` (`ol_water`); L `lib.rs`, D `medium.rs`, M `water_material.wesl`, C `water_common.wesl` (`ol_water_bevy`).
 
 **What differs today at the line** *[read]*
 
@@ -412,7 +412,7 @@ A place is (level, current `U`, depth `d`, sea share `S`). The network's mesh ca
 
 | | Built | Test in numbers | Can go wrong |
 |---|---|---|---|
-| 1 | place: apron, `S`, `d`, owner channel (`sf_water`); level `water-joins` | level, `U`, `S` change by less than 1 cm, 2 cm/s, 0.05 a 0.5 m; at the rim equal to the sea to 1e-4; no point without an owner, none between rim and shore cut | `sf_water/src/network` edits ask for a new bake; aprons round a headland |
+| 1 | place: apron, `S`, `d`, owner channel (`ol_water`); level `water-joins` | level, `U`, `S` change by less than 1 cm, 2 cm/s, 0.05 a 0.5 m; at the rim equal to the sea to 1e-4; no point without an owner, none between rim and shore cut | `ol_water/src/network` edits ask for a new bake; aprons round a headland |
 | 2 | drawn: waves, chop, regions' colour, foam on the mesh by `S`; the sea cut. **The owner looks** | Rust twins of height, slope, sigma, whitecaps: both bodies equal in the overlap to 1 mm, 1e-3; `K` 0.8 m/s: 5 m wave 0, 60 m wave 1; sea elsewhere bit-identical | swash on the apron's beach: the mesh dives under dry ground (`surface.rs` `UNDER_M`), with `S` > 0 it must lie at sea level instead |
 | 3 | mirror: the sea joins the weighted plane and takes `mirror_share` too; motion vectors for moving tiles; wakes raise the mesh | plane moves under 2 mm in 2 cm of camera way across the mouth; calm open sea keeps its exact plane | calm sea far off the plane by a few cm loses its image |
 | 4 | query, swimming, floating, waterline and under-water look by `S` | swimmer crossing at 1 m/s: height equals the drawn twin to 1 cm (longest cascade), steps under 1 cm; sigma continuous | the look found by query, not by entity: check interiors |

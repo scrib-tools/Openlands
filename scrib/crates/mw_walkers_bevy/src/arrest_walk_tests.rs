@@ -1,22 +1,22 @@
-//! BG-624: a guard comes for a wanted player, over the real walk, sight and chase (`sf_crime_bevy::pursuit`) in the search
+//! BG-624: a guard comes for a wanted player, over the real walk, sight and chase (`ol_crime_bevy::pursuit`) in the search
 //! tests' room ([`super::search_tests`]). The player is an obstacle to avoid, as in the game.
 
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
-use sf_ai::{AwarenessBand, DirectiveStack, GameTime};
-use sf_ai_bevy::body::AiHurry;
-use sf_ai_bevy::{AiAwareness, AiCombatConfig, AiDirectives, AiHostilities, Perceivable};
-use sf_controller_bevy::{AvoidObstacle, Mover, MoverParams};
-use sf_coords::WorldPos;
-use sf_crime_bevy::pursuit::{pursue, seek_wanted};
-use sf_crime_bevy::sf_crime::{JurisdictionId, PlaceView};
-use sf_crime_bevy::{
+use ol_ai::{AwarenessBand, DirectiveStack, GameTime};
+use ol_ai_bevy::body::AiHurry;
+use ol_ai_bevy::{AiAwareness, AiCombatConfig, AiDirectives, AiHostilities, Perceivable};
+use ol_controller_bevy::{AvoidObstacle, Mover, MoverParams};
+use ol_coords::WorldPos;
+use ol_crime_bevy::pursuit::{pursue, seek_wanted};
+use ol_crime_bevy::ol_crime::{JurisdictionId, PlaceView};
+use ol_crime_bevy::{
     ArrestEvent, ArrestRequest, CrimeArrestSettings, CrimeArrests, CrimeJurisdictions, CrimeLaw, CrimePlayer, CrimePursuitSettings,
     CrimePursuits, CrimeView, LawCommand, LawEffect, LawEnforcer, advance_arrests,
 };
-use sf_ids::{ActorKey, PlayerId, PlayerKey};
-use sf_records::RecordId;
+use ol_ids::{ActorKey, PlayerId, PlayerKey};
+use ol_records::RecordId;
 
 use super::drive_tests::{home, nav_ws, wrap};
 use super::search_tests::{HZ, TARGET, app as room, clear, planar, raise, spawn_stationary_at};
@@ -54,14 +54,14 @@ fn scene(from: Vec3, yaw: f32, bounty: i32) -> Scene {
     app.init_resource::<AiDirectives>().init_resource::<AiHostilities>().init_resource::<AiCombatConfig>();
     app.init_resource::<CrimePursuits>().init_resource::<CrimePursuitSettings>().init_resource::<CrimeArrestSettings>();
     app.init_resource::<CrimeArrests>().init_resource::<CrimeJurisdictions>().init_resource::<CrimeLaw>();
-    app.init_resource::<sf_interaction_bevy::InteractionTick>().init_resource::<Opened>();
+    app.init_resource::<ol_interaction_bevy::InteractionTick>().init_resource::<Opened>();
     app.add_message::<ArrestRequest>().add_message::<ArrestEvent>().add_message::<LawEffect>().add_message::<LawCommand>();
     let feet = home().offset(from);
     let mut view = CrimeView::default();
     view.players.push(CrimePlayer {
         id: PlayerId::HOST,
         key: PlayerKey(1),
-        handle: sf_script::Handle(0),
+        handle: ol_script::Handle(0),
         place: PlaceView { worldspace: Some(nav_ws()), pos: feet },
         exterior: feet,
     });
@@ -70,7 +70,7 @@ fn scene(from: Vec3, yaw: f32, bounty: i32) -> Scene {
     app.add_systems(
         FixedUpdate,
         (
-            |mut t: ResMut<sf_interaction_bevy::InteractionTick>| t.0.0 += 1,
+            |mut t: ResMut<ol_interaction_bevy::InteractionTick>| t.0.0 += 1,
             advance_arrests,
             |mut e: MessageReader<ArrestEvent>, mut o: ResMut<Opened>| o.0 |= e.read().any(|e| matches!(e, ArrestEvent::Opened(_))),
             seek_wanted,

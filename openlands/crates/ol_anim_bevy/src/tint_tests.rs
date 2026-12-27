@@ -6,12 +6,12 @@ use std::time::Duration;
 
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
-use sf_anim::tint::{Refusal, TintEnd, TintKind, TintPriority, TintRequest};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_anim::tint::{Refusal, TintEnd, TintKind, TintPriority, TintRequest};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use crate::tint::{ActiveTint, TakeoverStarted, TintCapable, TintEnded, TintFallbackPlay, TintFeedback, TintPlugin, TintRequested, TintSystems, TintTarget};
 use crate::tests::{spawn_plain, walk_asset};
-use crate::{AnimAsset, AnimTier, Animator, PhysicsPose, SfAnimPlugin};
+use crate::{AnimAsset, AnimTier, Animator, PhysicsPose, OlAnimPlugin};
 
 #[derive(Resource, Default)]
 struct Log {
@@ -29,7 +29,7 @@ fn fake_provider(
         if !tint.ready {
             feedback.write(TintFeedback::Ready(root));
         }
-        let rest: Vec<sf_anim::Trs> = animator.asset.skeleton.rest().to_vec();
+        let rest: Vec<ol_anim::Trs> = animator.asset.skeleton.rest().to_vec();
         match pose {
             Some(mut p) => p.weight = tint.sample.weight,
             None => {
@@ -41,7 +41,7 @@ fn fake_provider(
 
 fn app() -> App {
     let mut app = App::new();
-    app.add_plugins((MinimalPlugins, TransformPlugin, TunablesPlugin, SfAnimPlugin, TintPlugin))
+    app.add_plugins((MinimalPlugins, TransformPlugin, TunablesPlugin, OlAnimPlugin, TintPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f32(1.0 / 60.0)))
         .insert_resource(Time::<Fixed>::from_hz(60.0))
         .init_resource::<Log>()
@@ -188,7 +188,7 @@ fn target_is_the_animated_pose_and_root_motion_runs() {
 /// fallback); one without a blow plays nothing.
 #[test]
 fn a_refused_blow_kicks_the_hit_react_springs() {
-    use sf_anim::tint::TintImpulse;
+    use ol_anim::tint::TintImpulse;
     let asset = crate::tests::walk_asset_with(r#"HitReact(joints: [(Joint("spine"), 1.0), (Joint("chest"), 1.0), (Joint("head"), 1.0)], depth: 3, falloff: 0.5, gain: 0.35, max_angle: 0.5235988, halflife: 0.12, max_lod: 2)"#);
     let mut app = app();
     let kicked = spawn_plain(&mut app, &asset, AnimTier::A0);

@@ -7,16 +7,16 @@ use bevy_time::{Time, Virtual};
 use mw_game_core::player::HOST_KEY;
 use mw_rpg::{ATTR_CHARGE, ATTR_SOUL, SoulGems, soul_of};
 use mw_walkers_bevy::physics::Dead;
-use sf_ai::{HostileReason, PerceptTarget};
-use sf_ai_bevy::{AiActor, AiHostilities};
-use sf_audio_bevy::PlaySound;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{ActorKey, AttrValue, Attrs, PlayerId, StackId};
-use sf_stats_bevy::sf_stats::{CauseKind, StatOp, StatOwner};
-use sf_stats_bevy::{StatCommand, StatTableRes};
-use sf_tunables_bevy::Tunables;
-use sf_ui_bevy::{ScreenStackRes, Toasts};
-use sf_ui_screens::{InventoryScreen, ListRowChosen, ListScreen, ListScreenModel};
+use ol_ai::{HostileReason, PerceptTarget};
+use ol_ai_bevy::{AiActor, AiHostilities};
+use ol_audio_bevy::PlaySound;
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{ActorKey, AttrValue, Attrs, PlayerId, StackId};
+use ol_stats_bevy::ol_stats::{CauseKind, StatOp, StatOwner};
+use ol_stats_bevy::{StatCommand, StatTableRes};
+use ol_tunables_bevy::Tunables;
+use ol_ui_bevy::{ScreenStackRes, Toasts};
+use ol_ui_screens::{InventoryScreen, ListRowChosen, ListScreen, ListScreenModel};
 use tes3::esp::{Creature, MiscItem, MiscItemData};
 
 use crate::breakable::charge_left;
@@ -274,8 +274,8 @@ fn an_empty_gem_a_fight_and_the_switch_refuse() {
     assert_eq!(tried(&mut app, bag, filled), opens);
     assert_eq!(tried(&mut app, bag, empty), (false, "This gem holds no soul.".to_owned()));
 
-    let cfg = sf_ai_bevy::AiCombatConfig::default().0;
-    let clock = sf_ai::PerceptClock { tick: 0, tick_s: 1.0 / 60.0 };
+    let cfg = ol_ai_bevy::AiCombatConfig::default().0;
+    let clock = ol_ai::PerceptClock { tick: 0, tick_s: 1.0 / 60.0 };
     let foe = ActorKey(7);
     let _ = app.world_mut().resource_mut::<AiHostilities>().entry(foe).add(PerceptTarget::Player(HOST_KEY), HostileReason::Script, clock, &cfg);
     let body = app.world_mut().spawn(AiActor(foe)).id();

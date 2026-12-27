@@ -2,9 +2,9 @@
 //! pose's velocities (the death handoff), read back as a local pose.
 
 use glam::{Affine3A, Quat, Vec3};
-use sf_anim::{Skeleton, Trs};
-use sf_coords::WorldTransform;
-use sf_physics::{BodyDesc, BodyId, BodyKind, JointDesc, JointId, JointSolver, Layer, PhysicsWorld, ShapeRef};
+use ol_anim::{Skeleton, Trs};
+use ol_coords::WorldTransform;
+use ol_physics::{BodyDesc, BodyId, BodyKind, JointDesc, JointId, JointSolver, Layer, PhysicsWorld, ShapeRef};
 
 use crate::RagdollDef;
 

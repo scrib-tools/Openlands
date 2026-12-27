@@ -6,7 +6,7 @@
 //! The numbers are live tunables (`camera.aim.*`, [`TUNABLES`]) the host reads into [`AimParams`]; the host says each frame
 //! how far the followed character aims ([`AimStage`]).
 
-use sf_controller::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_controller::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
 
 use crate::ease_factor;
 use crate::eye::knob;

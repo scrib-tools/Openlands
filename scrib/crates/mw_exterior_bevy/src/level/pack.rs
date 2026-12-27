@@ -1,4 +1,4 @@
-//! What a level gives the player to carry (superfargoth test-levels.md), once, when the player's body and the RPG host exist:
+//! What a level gives the player to carry (openlands test-levels.md), once, when the player's body and the RPG host exist:
 //! `player_items` into the pack, `player_equipped` into the pack and then used as from the inventory
 //! ([`UseItemRequest`]), so the game's own equip rules choose the slot; `player_worn` on the
 //! player at once, each at its condition. An item that cannot be added is warned; one that cannot
@@ -15,12 +15,12 @@ use mw_rpg::MwSlot;
 use mw_rpg_bevy::dialogue::Rpg;
 use mw_rpg_bevy::inventory::ItemRecords;
 use mw_rpg_bevy::item_use::UseItemRequest;
-use sf_action::PlayerId;
-use sf_level::{Level, WornItem};
-use sf_records::RecordId;
-use sf_rpg::StackId;
-use sf_scenekit_bevy::KitAppExt;
-use sf_scenekit_bevy::sf_scenekit::KitValue;
+use ol_action::PlayerId;
+use ol_level::{Level, WornItem};
+use ol_records::RecordId;
+use ol_rpg::StackId;
+use ol_scenekit_bevy::KitAppExt;
+use ol_scenekit_bevy::ol_scenekit::KitValue;
 use tes3::esp::Weapon;
 
 /// The panel action, and the option list, of the pack's weapons.
@@ -62,7 +62,7 @@ pub(super) fn weapons(world: &World) -> Vec<(StackId, String, &'static str)> {
 fn kinds(world: &World, of: impl Fn(&str) -> bool) -> Vec<(StackId, String, &'static str)> {
     let (Some(rpg), Some(records)) = (world.get_resource::<Rpg>(), world.get_resource::<ItemRecords>()) else { return Vec::new() };
     let stacks = rpg.state.pc.loadout.inventory().stacks().iter();
-    let weapon = |s: &sf_rpg::ItemStack| {
+    let weapon = |s: &ol_rpg::ItemStack| {
         let w = records.0.get::<Weapon>(&s.item)?;
         let name = if w.name.is_empty() { s.item.as_str() } else { &w.name };
         Some((s.id, name.to_owned(), type_word(w.data.weapon_type)))
@@ -85,7 +85,7 @@ pub(super) fn take(world: &mut World, value: Option<KitValue>) -> String {
 }
 
 #[allow(clippy::needless_pass_by_value)] // system parameters
-#[allow(clippy::default_trait_access, reason = "the stack attributes' type is sf_rpg's, not a dependency here")]
+#[allow(clippy::default_trait_access, reason = "the stack attributes' type is ol_rpg's, not a dependency here")]
 fn stock(
     mut commands: Commands,
     carry: Res<ToCarry>,

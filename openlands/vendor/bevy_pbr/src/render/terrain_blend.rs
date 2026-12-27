@@ -1,13 +1,13 @@
-//! superfargoth patch (own, TB): terrain blending bindings in the mesh view bind group, and the
+//! openlands patch (own, TB): terrain blending bindings in the mesh view bind group, and the
 //! per-instance flag that says which meshes blend.
 //!
 //! A view with a [`TerrainBlendView`] component gets [`MeshPipelineViewLayoutKey::TERRAIN_BLEND`]
 //! and the `TERRAIN_BLEND` shader def (forward main pass only: no prepass, no deferred G-buffer):
 //! bindings 100-110 and 113 of the mesh view bind group then hold the ground's own material
 //! resources, at the numbers the provider's material uses in its own group, so one set of shader
-//! functions reads either. The provider (superfargoth `sf_terrain_bevy`) owns the resources,
+//! functions reads either. The provider (openlands `ol_terrain_bevy`) owns the resources,
 //! inserts the component on its cameras' render-world view entities, and provides the WESL module
-//! `sf_terrain_bevy::shaders::blend` that `render/pbr.wesl` calls between `apply_decals` and the
+//! `ol_terrain_bevy::shaders::blend` that `render/pbr.wesl` calls between `apply_decals` and the
 //! surface weather layer. That module is the only coupling; this file knows nothing of the
 //! parameters' layout. The bindings travel with the component, so a view's layout key and its bind
 //! group can never disagree. A material that declares its own group at these numbers through the

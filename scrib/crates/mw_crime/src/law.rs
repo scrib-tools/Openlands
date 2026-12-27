@@ -18,13 +18,13 @@
 //!
 //! `OpenMW` (GPL-3.0) at commit `ca5e2576`; MM = `apps/openmw/mwmechanics/mechanicsmanagerimp.cpp`.
 
-use sf_crime::{
+use ol_crime::{
     ArrestKind, ArrestOptionDef, ArrestSession, CrimeEffect, CrimeLedger, JailClock, JailIn, JailRules,
     Jurisdiction, LadderStep, LawRules, LawStance, PlaceView, Sentence, StandardLaw, splitmix64,
 };
-use sf_ids::PlayerId;
-use sf_records::RecordId;
-use sf_stats::{IncreaseSource, StatKey};
+use ol_ids::PlayerId;
+use ol_records::RecordId;
+use ol_stats::{IncreaseSource, StatKey};
 
 use crate::{GUARD_CLASS, MwAssessment, MwCrimeGmst, MwJurisdictionDef};
 

@@ -25,7 +25,7 @@ pub fn bindless_slot_count<B: AsBindGroup, E: AsBindGroup>() -> Option<BindlessS
     ))
 }
 
-// superfargoth patch (bevyengine/bevy#26321)
+// openlands patch (bevyengine/bevy#26321)
 /// Combines [`AsBindGroup::bindless_supported`] implementations from base `B` and extension `E`
 pub fn bindless_supported<B: AsBindGroup, E: AsBindGroup>(render_device: &RenderDevice) -> bool {
     bindless_slot_count::<B, E>().is_some()

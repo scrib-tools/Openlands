@@ -11,8 +11,8 @@ use bevy_mesh::{Mesh, VertexAttributeValues};
 use bevy_pbr::{MeshMaterial3d, StandardMaterial};
 use bevy_render::storage::ShaderBuffer;
 use bevy_transform::components::GlobalTransform;
-use sf_terrain_bevy::TerrainCamera;
-use sf_wind_bevy::WindBuffer;
+use ol_terrain_bevy::TerrainCamera;
+use ol_wind_bevy::WindBuffer;
 
 use crate::tests_impostor::{app, change, shown};
 use crate::tests_models::{model, parts};
@@ -43,7 +43,7 @@ fn settle(app: &mut App) {
 fn the_wind_follows_its_switch_and_settings_near_and_far() {
     let mut app = app();
     app.init_asset::<StandardMaterial>();
-    let field = app.world_mut().resource_mut::<Assets<ShaderBuffer>>().add(ShaderBuffer::new(vec![0_u8; sf_wind_bevy::DATA_BYTES], RenderAssetUsages::default()));
+    let field = app.world_mut().resource_mut::<Assets<ShaderBuffer>>().add(ShaderBuffer::new(vec![0_u8; ol_wind_bevy::DATA_BYTES], RenderAssetUsages::default()));
     app.insert_resource(WindBuffer(field));
     let made = parts(Some(14.0), [0, 255, 0]);
     let made = (made.measured, model(made, &mut app));

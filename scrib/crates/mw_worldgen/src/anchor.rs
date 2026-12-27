@@ -12,7 +12,7 @@
 //! **Lift L**: the median over the band ring of (final scaled height − source height) on samples dry in both, so
 //! the stamp meets the land around it; 0 when a member stands on sea-connected water (docks, wrecks, Vivec).
 
-// Grid maths: sample counts stay far below 2^31 and heights within f32 range (as in sf_worldgen).
+// Grid maths: sample counts stay far below 2^31 and heights within f32 range (as in ol_worldgen).
 #![allow(
     clippy::cast_precision_loss,
     clippy::cast_possible_truncation,
@@ -23,9 +23,9 @@
 
 use std::collections::{BTreeMap, VecDeque};
 
-use sf_worldgen::anchors::{AnchorPlace, Footprint};
-use sf_worldgen::filter::Declared;
-use sf_worldgen::stamps::Stamp;
+use ol_worldgen::anchors::{AnchorPlace, Footprint};
+use ol_worldgen::filter::Declared;
+use ol_worldgen::stamps::Stamp;
 
 /// Sea level of the source and the scaled guide, metres.
 // tunables: const (format fact: Morrowind's exterior water plane is at z = 0; the scaled guide keeps it)
@@ -105,7 +105,7 @@ pub fn declared() -> Vec<Declared> {
             unit: "count",
             min: 1.0e5,
             max: 3.2e7,
-            source: "Reference(sf_worldgen stamps: one 128 MiB GPU storage binding holds the 39 MiB x10 guide; 8 M \
+            source: "Reference(ol_worldgen stamps: one 128 MiB GPU storage binding holds the 39 MiB x10 guide; 8 M \
                      samples x 8 B = 64 MiB)"
                 .into(),
             help: "upper bound of the total stamp samples (sum of w x h); worldgen-x10 fails above it",

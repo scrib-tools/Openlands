@@ -30,17 +30,17 @@ use bevy_render::RenderApp;
 /// The passes between the opaque and the transparent pass, in draw order.
 #[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum PassStage {
-    /// The refraction snapshot (`sf_water_bevy`): the opaque scene, taken before
+    /// The refraction snapshot (`ol_water_bevy`): the opaque scene, taken before
     /// the water draws in the transmissive pass.
     Snapshot,
-    /// Local reflections of the snapshot (`sf_water_bevy` SSPR): after the snapshot, before the
+    /// Local reflections of the snapshot (`ol_water_bevy` SSPR): after the snapshot, before the
     /// water draws.
     Reflection,
-    /// Night sky: stars and moons (`sf_sky_bevy`), after the water and `render_sky`.
+    /// Night sky: stars and moons (`ol_sky_bevy`), after the water and `render_sky`.
     Night,
-    /// Cloud and fog composite (`sf_atmos_bevy`), after the water and `render_sky`.
+    /// Cloud and fog composite (`ol_atmos_bevy`), after the water and `render_sky`.
     Clouds,
-    /// The medium the camera is in (`sf_water_bevy` underwater post, U3): after the composite, so it
+    /// The medium the camera is in (`ol_water_bevy` underwater post, U3): after the composite, so it
     /// fogs the finished opaque + water image; before the transparent pass, whose particles fog
     /// themselves.
     Medium,

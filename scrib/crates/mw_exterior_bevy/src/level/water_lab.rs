@@ -9,10 +9,10 @@
 use bevy::prelude::*;
 use mw_environment_bevy::swim::water_walking;
 use mw_game_core::player::HOST_KEY;
-use sf_effects_bevy::sf_effects::{EffectEntry, EffectOp, InstanceFlags, Range, RollSeed, SourceClass, SourceRef};
-use sf_effects_bevy::{EffectCommand, Effects};
-use sf_records::RecordId;
-use sf_stats_bevy::sf_stats::StatOwner;
+use ol_effects_bevy::ol_effects::{EffectEntry, EffectOp, InstanceFlags, Range, RollSeed, SourceClass, SourceRef};
+use ol_effects_bevy::{EffectCommand, Effects};
+use ol_records::RecordId;
+use ol_stats_bevy::ol_stats::StatOwner;
 
 /// The level's name: the lab's key and overlay run in it.
 pub const LEVEL: &str = "water-lab";

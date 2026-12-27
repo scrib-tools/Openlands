@@ -8,14 +8,14 @@ use std::time::Duration;
 use bevy::time::TimeUpdateStrategy;
 use mw_fx_bevy::GameFxPlugin;
 use mw_mods::base_record_db;
-use sf_fx_bevy::sf_fx::{FX_ENABLED, FX_HITS, FX_MAX_INSTANCES, FX_MAX_PARTICLES, FX_SPELLS, FX_USES, FX_WATER, KIND, Library};
-use sf_records::{RecordFormat, apply_record_file};
-use sf_scenekit_bevy::sf_scenekit::Kit;
-use sf_scenekit_bevy::{KitActions, ScenekitPlugin};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_world_bevy::WorldPosOf;
-use sf_world_bevy::big_space::plugin::BigSpaceMinimalPlugins;
-use sf_world_bevy::big_space::prelude::FloatingOrigin;
+use ol_fx_bevy::ol_fx::{FX_ENABLED, FX_HITS, FX_MAX_INSTANCES, FX_MAX_PARTICLES, FX_SPELLS, FX_USES, FX_WATER, KIND, Library};
+use ol_records::{RecordFormat, apply_record_file};
+use ol_scenekit_bevy::ol_scenekit::Kit;
+use ol_scenekit_bevy::{KitActions, ScenekitPlugin};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_world_bevy::WorldPosOf;
+use ol_world_bevy::big_space::plugin::BigSpaceMinimalPlugins;
+use ol_world_bevy::big_space::prelude::FloatingOrigin;
 
 use super::*;
 
@@ -188,7 +188,7 @@ fn the_pictures_of_the_shipped_effects_are_shipped() {
     let mut seen = 0;
     for (id, effect) in library("").iter() {
         for picture in effect.emitters.iter().filter_map(|e| e.texture.as_deref()) {
-            assert!(["superfargoth/base", "bevyrrowind/base"].iter().any(|base| root.join(base).join(picture).is_file()), "{}: no {picture}", id.as_str());
+            assert!(["openlands/base", "scrib/base"].iter().any(|base| root.join(base).join(picture).is_file()), "{}: no {picture}", id.as_str());
             seen += 1;
         }
     }

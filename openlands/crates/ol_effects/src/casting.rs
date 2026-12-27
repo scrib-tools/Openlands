@@ -2,7 +2,7 @@
 //! it. The spell keeps the time; the body follows.
 
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
+use ol_records::RecordId;
 use smallvec::SmallVec;
 
 use crate::active::ActorRef;

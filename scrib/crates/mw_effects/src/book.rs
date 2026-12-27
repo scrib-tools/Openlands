@@ -9,15 +9,15 @@
 //! (`getCreatureStats` 154-156: a creature knows its record's spells) and
 //! `apps/openmw/mwmechanics/mechanicsmanagerimp.cpp` (`buildPlayer` 111-219: a new player knows
 //! its race's powers, then its birthsign's spells; never the player record's own list).
-//! Abilities, diseases and curses start their instance when learned (`Learn`, `sf_effects`):
+//! Abilities, diseases and curses start their instance when learned (`Learn`, `ol_effects`):
 //! `OpenMW` `ActiveSpells::update` adds them from the spell list the same way.
 //! The new player's `F_PCStart` spells, after the birthsign's: [`crate::auto_player_spells`]. An
 //! autocalc NPC's spells, before its race's powers: [`crate::auto_npc_spells`].
 
 use std::collections::BTreeSet;
 
-use sf_effects::{GameMinutes, SourceClass, SourceDef, SourceTable, Tag};
-use sf_records::RecordId;
+use ol_effects::{GameMinutes, SourceClass, SourceDef, SourceTable, Tag};
+use ol_records::RecordId;
 use smallvec::SmallVec;
 use tes3::esp::Spell;
 
@@ -66,7 +66,7 @@ impl MwSource {
             class: self.class,
             effects: self.effects.clone(),
             cost: self.cost,
-            flags: sf_effects::SourceFlags {
+            flags: ol_effects::SourceFlags {
                 always_succeeds: self.flags.always_succeeds,
                 auto_cost: self.flags.auto_cost,
                 starts_known: self.flags.starts_known,

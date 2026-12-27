@@ -81,7 +81,7 @@ fn one() -> f32 {
     1.0
 }
 
-/// The shipped mounts, under `superfargoth/base/`.
+/// The shipped mounts, under `openlands/base/`.
 // tunables: const (file name)
 pub const SHIPPED: &str = "framework/mounts/mounts.toml";
 
@@ -91,7 +91,7 @@ impl MountFile {
     /// # Errors
     /// The file is missing or wrong.
     pub fn shipped() -> Result<Self, String> {
-        Self::parse(&sf_base::FRAMEWORK.read(SHIPPED).map_err(|e| format!("{SHIPPED}: {e}"))?)
+        Self::parse(&ol_base::FRAMEWORK.read(SHIPPED).map_err(|e| format!("{SHIPPED}: {e}"))?)
     }
 
     /// # Errors

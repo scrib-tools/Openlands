@@ -3,9 +3,9 @@
 use bevy_app::App;
 use bevy_math::Vec3;
 use mw_ai::settings::FightGmst;
-use sf_ai::{AwarenessBand, HostileReason};
-use sf_ai_bevy::{AiCombat, AiConcernPlugin, AiFlight, AiHostilities, Perceivable, PerceivablePose};
-use sf_ids::ActorKey;
+use ol_ai::{AwarenessBand, HostileReason};
+use ol_ai_bevy::{AiCombat, AiConcernPlugin, AiFlight, AiHostilities, Perceivable, PerceivablePose};
+use ol_ids::ActorKey;
 
 use super::drive_tests::{Floor, home};
 use super::search_tests::{HZ, TARGET, app as search_app, raise, spawn_stationary_at};
@@ -80,18 +80,18 @@ fn an_aggressive_actor_nobody_put_on_watch_attacks_on_sight() {
         let facing = std::f32::consts::FRAC_PI_2;
         let a = spawn_stationary_at(&mut app, home(), facing, AGGRESSIVE);
         let p = spawn_stationary_at(&mut app, home(), facing, PEACEFUL);
-        app.world_mut().entity_mut(a).remove::<sf_ai_bevy::AiWatchful>().insert(setting(100));
-        app.world_mut().entity_mut(p).remove::<sf_ai_bevy::AiWatchful>().insert(setting(0));
+        app.world_mut().entity_mut(a).remove::<ol_ai_bevy::AiWatchful>().insert(setting(100));
+        app.world_mut().entity_mut(p).remove::<ol_ai_bevy::AiWatchful>().insert(setting(0));
         if fighter {
-            let m = app.world().get::<sf_controller_bevy::Mover>(a).unwrap();
-            let body = sf_action_bevy::ActionBody::new(m.loco.clone(), m.params, m.frame_origin);
-            app.world_mut().entity_mut(a).remove::<sf_controller_bevy::Mover>().insert(body);
+            let m = app.world().get::<ol_controller_bevy::Mover>(a).unwrap();
+            let body = ol_action_bevy::ActionBody::new(m.loco.clone(), m.params, m.frame_origin);
+            app.world_mut().entity_mut(a).remove::<ol_controller_bevy::Mover>().insert(body);
         }
         run(&mut app, 8);
         let h = app.world().resource::<AiHostilities>();
         assert!(h.hostile(ActorKey(AGGRESSIVE), TARGET), "fighter {fighter}: it never noticed the player");
         assert!(!h.hostile(ActorKey(PEACEFUL), TARGET));
-        assert!(app.world().get::<sf_ai_bevy::AiWatchful>(p).is_none());
+        assert!(app.world().get::<ol_ai_bevy::AiWatchful>(p).is_none());
     }
 }
 
@@ -112,19 +112,19 @@ fn a_creature_with_flee_100_runs_a_guard_does_not() {
     const TIMID: u128 = 5;
     const BOLD: u128 = 6;
     const GUARD: u128 = 7;
-    struct Guard(sf_ai::TemperamentId);
-    impl sf_ai::RelationOf for Guard {
-        fn relation(&self, _: ActorKey, _: &sf_ai::Concern) -> sf_ai::ConcernRelation {
-            sf_ai::ConcernRelation::Stranger
+    struct Guard(ol_ai::TemperamentId);
+    impl ol_ai::RelationOf for Guard {
+        fn relation(&self, _: ActorKey, _: &ol_ai::Concern) -> ol_ai::ConcernRelation {
+            ol_ai::ConcernRelation::Stranger
         }
 
-        fn temperament(&self, observer: ActorKey) -> Option<sf_ai::TemperamentId> {
+        fn temperament(&self, observer: ActorKey) -> Option<ol_ai::TemperamentId> {
             (observer == ActorKey(GUARD)).then_some(self.0)
         }
     }
     let mut app = app();
-    let fights = app.world().resource::<sf_ai_bevy::AiConcernRules>().0.temperaments().id("fight").expect("a shipped temperament");
-    app.insert_resource(sf_ai_bevy::AiRelations(Box::new(Guard(fights))));
+    let fights = app.world().resource::<ol_ai_bevy::AiConcernRules>().0.temperaments().id("fight").expect("a shipped temperament");
+    app.insert_resource(ol_ai_bevy::AiRelations(Box::new(Guard(fights))));
     let of = |flee: i32, npc: bool| FightSetting { flee, npc, ..setting(0) };
     let all = [(TIMID, of(100, false)), (BOLD, of(0, false)), (GUARD, of(100, true))].map(|(key, s)| {
         let e = spawn_stationary_at(&mut app, home(), 0.0, key);
@@ -133,9 +133,9 @@ fn a_creature_with_flee_100_runs_a_guard_does_not() {
     });
     let player = app.world_mut().query_filtered::<bevy_ecs::entity::Entity, bevy_ecs::query::With<Perceivable>>().single(app.world()).unwrap();
     run(&mut app, 1);
-    app.world_mut().resource_mut::<sf_ai_bevy::AiFlightConfig>().enabled = true;
+    app.world_mut().resource_mut::<ol_ai_bevy::AiFlightConfig>().enabled = true;
     for victim in all {
-        app.world_mut().write_message(sf_ai_bevy::AiDamaged { victim, by: Some(player), at: home(), harm: 0.2 });
+        app.world_mut().write_message(ol_ai_bevy::AiDamaged { victim, by: Some(player), at: home(), harm: 0.2 });
     }
     for _ in 0..HZ {
         app.update();

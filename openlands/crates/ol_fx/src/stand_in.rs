@@ -2,7 +2,7 @@
 //! smoke. It knows an emitter by its picture and by how high it reaches, so one picture on a candle and on a bonfire can be two effects.
 
 use serde::{Deserialize, Deserializer, Serialize};
-use sf_records::{RecordDb, RecordId, glob};
+use ol_records::{RecordDb, RecordId, glob};
 
 use crate::NOTHING;
 

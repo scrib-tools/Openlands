@@ -7,9 +7,9 @@
 use bevy::prelude::*;
 use mw_graphs::Stance;
 use mw_graphs::names::params;
-use sf_anim_bevy::SkeletonBinding;
-use sf_character::{Hand, Readiness};
-use sf_character_bevy::{CharacterReadiness, HeldProp, HeldProps, RoleLayers, StageCopy, StageReadiness, ViewCopy};
+use ol_anim_bevy::SkeletonBinding;
+use ol_character::{Hand, Readiness};
+use ol_character_bevy::{CharacterReadiness, HeldProp, HeldProps, RoleLayers, StageCopy, StageReadiness, ViewCopy};
 
 use super::body_tests::{Open, open_as, show};
 use super::*;

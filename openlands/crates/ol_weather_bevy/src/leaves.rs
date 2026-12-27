@@ -1,5 +1,5 @@
 //! Leaves from tree crowns (`docs/specs/fall-leaves.md`): each frame the nearest listed crowns ([`SheddingCrowns`]) ask for their
-//! kind's effect, as much as the wind at the crown, the season and the rain shake loose ([`sf_fx::Shed`]). Presentation only.
+//! kind's effect, as much as the wind at the crown, the season and the rain shake loose ([`ol_fx::Shed`]). Presentation only.
 //!
 //! A steady wind asks for nothing: an amount is told when it changed by a step. Off, nothing is listed, sampled or asked. Whoever
 //! draws the effects drops them when the eye or its world is another, and may when records are read again: then all are asked anew.
@@ -11,13 +11,13 @@ use bevy_camera::Camera;
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
 use bevy_transform::components::GlobalTransform;
-use sf_calendar::CalendarView;
-use sf_fx::{Crown, FX_AMOUNT, FX_ENABLED, FX_LEAVES, FX_LEAVES_AMOUNT, FX_LEAVES_MAX, FX_LEAVES_MAX_CROWNS, FX_LEAVES_REACH_M, FX_LEAVES_SEASONS, FxKey, FxPlace, FxRequest, PlayFx, ShedKind, SheddingCrowns, Sheds};
-use sf_sky_bevy::GameClock;
-use sf_tunables::Def;
-use sf_tunables_bevy::Tunables;
-use sf_view_bevy::GameView;
-use sf_wind_bevy::{WindField, WindOrigin};
+use ol_calendar::CalendarView;
+use ol_fx::{Crown, FX_AMOUNT, FX_ENABLED, FX_LEAVES, FX_LEAVES_AMOUNT, FX_LEAVES_MAX, FX_LEAVES_MAX_CROWNS, FX_LEAVES_REACH_M, FX_LEAVES_SEASONS, FxKey, FxPlace, FxRequest, PlayFx, ShedKind, SheddingCrowns, Sheds};
+use ol_sky_bevy::GameClock;
+use ol_tunables::Def;
+use ol_tunables_bevy::Tunables;
+use ol_view_bevy::GameView;
+use ol_wind_bevy::{WindField, WindOrigin};
 
 use crate::CurrentWeather;
 

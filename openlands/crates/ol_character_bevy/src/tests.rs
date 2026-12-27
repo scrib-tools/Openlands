@@ -13,29 +13,29 @@ use std::sync::Arc;
 
 use bevy::mesh::morph::MeshMorphWeights;
 use bevy::prelude::*;
-use sf_anim::fixtures::{biped, gait};
-use sf_anim::{ClipRules, CookSettings, Looping, cook_clip};
-use sf_anim_graph::{CompileSource, compile_str};
-use sf_character::{
+use ol_anim::fixtures::{biped, gait};
+use ol_anim::{ClipRules, CookSettings, Looping, cook_clip};
+use ol_anim_graph::{CompileSource, compile_str};
+use ol_character::{
     BodyPart, CharacterError, CharacterRecipe, CharacterSource, CharacterState, Hand, HeldItem, HeldLight, Layer, Mount, PartKind, PartLookup, Readiness,
     RigMap, RigRef, SlotRegistry, TintParams, Wearable, slot,
 };
-use sf_model::{Cooked, Material, MeshData, Model, MorphKind, MorphTarget, Node};
-use sf_records::RecordId;
-use sf_vfs::VfsPath;
+use ol_model::{Cooked, Material, MeshData, Model, MorphKind, MorphTarget, Node};
+use ol_records::RecordId;
+use ol_vfs::VfsPath;
 
 use crate::{
     AnimAsset, Character, CharacterBody, CharacterContent, CharacterReadiness, HeldProps, CharacterMorphs, CharacterSettings, CharacterStats, Characters, MorphCurvePlayer, MorphTrack,
-    MorphTracks, OutfitCache, SfCharacterPlugin, SmoothBodies,
+    MorphTracks, OutfitCache, OlCharacterPlugin, SmoothBodies,
 };
 
-struct Idle(sf_anim::Clip);
+struct Idle(ol_anim::Clip);
 
 impl CompileSource for Idle {
-    fn clip(&mut self, reference: &str) -> Result<(sf_bake::ProductKey, sf_anim::Clip), String> {
-        Ok((sf_bake::ProductKey::new("anim.cook", reference), self.0.clone()))
+    fn clip(&mut self, reference: &str) -> Result<(ol_bake::ProductKey, ol_anim::Clip), String> {
+        Ok((ol_bake::ProductKey::new("anim.cook", reference), self.0.clone()))
     }
-    fn subgraph(&mut self, _: &str) -> Result<sf_anim_graph::asset::GraphAsset, String> {
+    fn subgraph(&mut self, _: &str) -> Result<ol_anim_graph::asset::GraphAsset, String> {
         Err("none".into())
     }
 }
@@ -46,8 +46,8 @@ fn idle_asset(morph: bool) -> AnimAsset {
     let mut src = gait(&skeleton, "idle", 1.0, 0.0, 0.1, 0.6, &[("thigh_l", "foot_l", 0.0), ("thigh_r", "foot_r", 0.5)]);
     if morph {
         // The torso's morph target rises and falls once per cycle.
-        let curve = sf_anim::Curve { times: vec![0.0, 0.5, 1.0], values: vec![0.0, 1.0, 0.0], interpolation: sf_anim::Interpolation::Linear };
-        src.curves.push(sf_anim::SourceCurve { name: "torso#1".into(), curve });
+        let curve = ol_anim::Curve { times: vec![0.0, 0.5, 1.0], values: vec![0.0, 1.0, 0.0], interpolation: ol_anim::Interpolation::Linear };
+        src.curves.push(ol_anim::SourceCurve { name: "torso#1".into(), curve });
     }
     let rules = ClipRules { looping: Looping::Whole, ..ClipRules::default() };
     let clip = cook_clip(&skeleton, &src, &rules, &CookSettings::default()).unwrap();
@@ -69,11 +69,11 @@ fn quad(material: &str) -> Cooked {
     let mut node = Node::new("quad");
     node.mesh = Some(0);
     let model = Model { nodes: vec![node], meshes: vec![mesh], materials: vec![Material { name: material.into(), ..Material::default() }] };
-    sf_model::cook(&model, &sf_model::CookSettings::default()).unwrap()
+    ol_model::cook(&model, &ol_model::CookSettings::default()).unwrap()
 }
 
 /// A creature animated per node (no skin): a torso under `root` and a shin
-/// under `thigh_l`, cooked for its rig (`sf_model::cook_rig`).
+/// under `thigh_l`, cooked for its rig (`ol_model::cook_rig`).
 fn segmented(morph: bool) -> Cooked {
     let quad = |y: f32| MeshData {
         positions: vec![[0.0, y, 0.0], [0.2, y, 0.0], [0.2, y + 0.2, 0.0], [0.0, y + 0.2, 0.0]],
@@ -102,7 +102,7 @@ fn segmented(morph: bool) -> Cooked {
         });
     }
     let model = Model { nodes: vec![root, thigh, torso, shin], meshes: vec![torso_mesh, quad(-0.4)], materials: vec![Material::default()] };
-    sf_model::cook_rig(&model, &sf_model::CookSettings::default()).unwrap()
+    ol_model::cook_rig(&model, &ol_model::CookSettings::default()).unwrap()
 }
 
 struct Content {
@@ -171,8 +171,8 @@ impl CharacterSource for Content {
             scale: Vec3::ONE,
             graph: path(if kind == "morpher" { "graphs/morph.ron" } else { "graphs/idle.ron" }),
             tint: TintParams::default(),
-            shape: sf_character::ShapeWeights::default(),
-            first_person: (kind == "player").then(|| sf_character::FirstPersonRecipe {
+            shape: ol_character::ShapeWeights::default(),
+            first_person: (kind == "player").then(|| ol_character::FirstPersonRecipe {
                 skeleton: path("meshes/biped.1st.nif"),
                 rig: None,
                 parts: vec![RecordId::new("arm_l")],
@@ -232,7 +232,7 @@ fn app() -> App {
         .init_asset::<Mesh>()
         .init_asset::<StandardMaterial>()
         .init_asset::<bevy::mesh::skinning::SkinnedMeshInverseBindposes>()
-        .add_plugins(SfCharacterPlugin)
+        .add_plugins(OlCharacterPlugin)
         .insert_resource(Characters::new(Arc::new(Content::new())));
     app
 }
@@ -271,7 +271,7 @@ fn identical_characters_share_one_outfit_with_one_mesh_per_material() {
     // Every mesh is skinned to the rig's joints.
     for &m in &ba.meshes {
         let skinned = w.get::<bevy::mesh::skinning::SkinnedMesh>(m).unwrap();
-        assert!(skinned.joints.iter().all(|j| w.get::<sf_anim_bevy::AnimJoint>(*j).is_some()));
+        assert!(skinned.joints.iter().all(|j| w.get::<ol_anim_bevy::AnimJoint>(*j).is_some()));
     }
 }
 
@@ -314,7 +314,7 @@ fn node_animated_creature_binds_its_parts_to_joints_that_the_graph_moves() {
     let stats = app.world().resource::<CharacterStats>();
     assert_eq!((stats.missing_parts, stats.missing_joints, stats.meshes), (0, 0, 1), "one merged mesh, every joint on the rig");
     let thigh = app.world().get::<bevy::mesh::skinning::SkinnedMesh>(mesh).unwrap().joints[1];
-    assert!(app.world().get::<sf_anim_bevy::AnimJoint>(thigh).is_some());
+    assert!(app.world().get::<ol_anim_bevy::AnimJoint>(thigh).is_some());
     // The idle graph swings the thigh: the shin's joint turns over time.
     let pose = |w: &World| w.get::<GlobalTransform>(thigh).unwrap().rotation();
     let start = pose(app.world());
@@ -350,7 +350,7 @@ fn morph_curves_in_clips_animate_the_body_and_a_player_overrides_them() {
     }
     assert!(hi - lo > 0.1, "the morph weight never changed ({lo}..{hi})");
     // An external player (a face's blink) replaces the animated weight.
-    let curve = sf_anim::Curve { times: vec![0.0, 1.0], values: vec![0.25, 0.75], interpolation: sf_anim::Interpolation::Linear };
+    let curve = ol_anim::Curve { times: vec![0.0, 1.0], values: vec![0.25, 0.75], interpolation: ol_anim::Interpolation::Linear };
     let tracks = Arc::new(MorphTracks { tracks: vec![MorphTrack { target: "torso#1".into(), curve }] });
     app.world_mut().entity_mut(a).insert(MorphCurvePlayer { time: 0.5, ..MorphCurvePlayer::new(tracks) });
     app.update();
@@ -393,7 +393,7 @@ fn smooth_and_vanilla_bodies_are_separate_outfits_and_the_toggle_never_pops() {
 
 /// An outfit cache key without its mode.
 #[derive(Debug, PartialEq)]
-struct OutfitCacheKeyParts(String, sf_character::OutfitKey, u8, u64);
+struct OutfitCacheKeyParts(String, ol_character::OutfitKey, u8, u64);
 
 impl OutfitCacheKeyParts {
     fn of(k: &crate::OutfitCacheKey) -> Self {
@@ -414,7 +414,7 @@ fn quick_swaps_on_a_paused_clock_end_on_the_last_and_keep_the_rig_and_the_held_i
     let look = |w: &World| {
         let b = w.get::<CharacterBody>(a).expect("a body in every frame");
         assert!(!b.meshes.is_empty() && b.meshes.iter().all(|&m| w.get_entity(m).is_ok()), "a frame without the outfit");
-        assert!(w.get::<sf_anim_bevy::Animator>(b.body).is_some());
+        assert!(w.get::<ol_anim_bevy::Animator>(b.body).is_some());
         (b.body, b.meshes.len(), w.get::<HeldProps>(a).unwrap().props[0].entity)
     };
     let (body, dressed, sword) = look(app.world());
@@ -454,7 +454,7 @@ fn held(id: &str, socket: &str, light: bool) -> HeldItem {
 /// The bone entity of a fixture joint on a character's rig.
 fn joint(w: &World, root: Entity, name: &str) -> Entity {
     let body = w.get::<CharacterBody>(root).unwrap().body;
-    w.get::<sf_anim_bevy::SkeletonBinding>(body).unwrap().joints[biped().find(name).unwrap()]
+    w.get::<ol_anim_bevy::SkeletonBinding>(body).unwrap().joints[biped().find(name).unwrap()]
 }
 
 #[test]
@@ -538,7 +538,7 @@ fn anim_variety_is_seeded_by_the_stable_id_not_the_entity() {
     // Neighbours without ids differ by position; no variety when disabled.
     assert_ne!(seed_variety(on, None, &at(0.0)), seed_variety(on, None, &at(3.5)));
     let off = AnimVarietySettings { enabled: false, ..on };
-    assert_eq!(seed_variety(off, Some(&id), &at(0.0)), sf_anim_graph::Variety::default());
+    assert_eq!(seed_variety(off, Some(&id), &at(0.0)), ol_anim_graph::Variety::default());
 }
 
 /// A character, its built body, its held prop and torch slot, and parts the
@@ -551,10 +551,10 @@ fn anim_variety_is_seeded_by_the_stable_id_not_the_entity() {
 fn characters_and_their_parts_follow_their_worldspace_render_layer() {
     use crate::ShadowLayers;
     use bevy::camera::visibility::RenderLayers;
-    use sf_world_bevy::WorldspaceRoot;
+    use ol_world_bevy::WorldspaceRoot;
     let mut app = app();
     let worldspace = |w: &mut World, id: &str, layer: usize| {
-        w.spawn((WorldspaceRoot { id: sf_world::WorldspaceId::new(id), layer }, Transform::IDENTITY, Visibility::default())).id()
+        w.spawn((WorldspaceRoot { id: ol_world::WorldspaceId::new(id), layer }, Transform::IDENTITY, Visibility::default())).id()
     };
     let three = worldspace(app.world_mut(), "outside", 3);
     let five = worldspace(app.world_mut(), "inside", 5);
@@ -589,7 +589,7 @@ fn characters_and_their_parts_follow_their_worldspace_render_layer() {
     let slot_layers = app.world().get::<RenderLayers>(slot).cloned().unwrap();
     let torch = app.world_mut().spawn((PointLight::default(), slot_layers, ChildOf(slot))).id();
     let expect = |world: usize| -> (Vec<Option<RenderLayers>>, [Option<RenderLayers>; 2], Option<ShadowLayers>) {
-        let ws = sf_world_bevy::WorldspaceLayers::of(world);
+        let ws = ol_world_bevy::WorldspaceLayers::of(world);
         let mut v = vec![Some(ws.content()); n];
         v[n - 1] = Some(ws.light());
         (v, [Some(ws.light()), Some(ws.light())], Some(ShadowLayers(ws.shadow_only())))
@@ -618,10 +618,10 @@ fn characters_and_their_parts_follow_their_worldspace_render_layer() {
 fn first_person_head_is_shadow_only_in_its_worldspace_and_follows_travel() {
     use crate::{PartRole, RoleLayers, ViewRole};
     use bevy::camera::visibility::RenderLayers;
-    use sf_world_bevy::{WorldspaceLayers, WorldspaceRoot};
+    use ol_world_bevy::{WorldspaceLayers, WorldspaceRoot};
     let mut app = app();
     let worldspace = |w: &mut World, id: &str, layer: usize| {
-        w.spawn((WorldspaceRoot { id: sf_world::WorldspaceId::new(id), layer }, Transform::IDENTITY, Visibility::default())).id()
+        w.spawn((WorldspaceRoot { id: ol_world::WorldspaceId::new(id), layer }, Transform::IDENTITY, Visibility::default())).id()
     };
     let outside = worldspace(app.world_mut(), "outside", 1);
     let inside = worldspace(app.world_mut(), "inside", 3);
@@ -794,7 +794,7 @@ fn view_copies_redraw_arms_and_held_items_only_with_the_view_model() {
     use bevy::camera::visibility::RenderLayers;
     use bevy::light::NotShadowCaster;
     use bevy::mesh::skinning::SkinnedMesh;
-    use sf_model_bevy::NoRayTracing;
+    use ol_model_bevy::NoRayTracing;
     let mut app = app();
     let player = |held_item: HeldItem, worn: Option<Vec<RecordId>>| Character::Record {
         kind: "player".into(),
@@ -877,10 +877,10 @@ fn view_copies_redraw_arms_and_held_items_only_with_the_view_model() {
 fn view_copies_follow_travel() {
     use crate::{RoleLayers, ViewRole};
     use bevy::camera::visibility::RenderLayers;
-    use sf_world_bevy::{WorldspaceLayers, WorldspaceRoot};
+    use ol_world_bevy::{WorldspaceLayers, WorldspaceRoot};
     let mut app = app();
     let worldspace = |w: &mut World, id: &str, layer: usize| {
-        w.spawn((WorldspaceRoot { id: sf_world::WorldspaceId::new(id), layer }, Transform::IDENTITY, Visibility::default())).id()
+        w.spawn((WorldspaceRoot { id: ol_world::WorldspaceId::new(id), layer }, Transform::IDENTITY, Visibility::default())).id()
     };
     let outside = worldspace(app.world_mut(), "outside", 1);
     let inside = worldspace(app.world_mut(), "inside", 3);
@@ -977,14 +977,14 @@ fn view_copies_draw_the_view_model_material_derived_from_their_parts() {
     assert!(derived.by_source_handles().all(|h| materials.get(h).is_some_and(|m| m.extension == ViewModel { fov_scale: 1.5, depth: 0.6 })));
 }
 
-/// A part that wears a look of `sf_skin_bevy` has no stock material then: its view copy, made while it is dressed or there before,
+/// A part that wears a look of `ol_skin_bevy` has no stock material then: its view copy, made while it is dressed or there before,
 /// still draws the view model of the material the part came with.
 #[test]
 fn a_view_copy_of_a_dressed_part_draws_the_parts_own_material() {
     use crate::{RoleLayers, ViewCopyMaterial, ViewModelMaterial, ViewModelPlugin};
-    use sf_skin_bevy::{BodyPart as Look, BodySettings, Undressed};
+    use ol_skin_bevy::{BodyPart as Look, BodySettings, Undressed};
     let mut app = app();
-    app.init_asset::<Image>().add_plugins((ViewModelPlugin, sf_tunables_bevy::TunablesPlugin, sf_skin_bevy::SkinPlugin));
+    app.init_asset::<Image>().add_plugins((ViewModelPlugin, ol_tunables_bevy::TunablesPlugin, ol_skin_bevy::SkinPlugin));
     let state = CharacterState { worn: None, held: Some(vec![held("torch", "hand_l", true)]), person: None };
     let player = Character::Record { kind: "player".into(), id: RecordId::new("player"), state };
     let a = app.world_mut().spawn((player, RoleLayers::first_person(true))).id();
@@ -1020,7 +1020,7 @@ fn a_view_copy_of_a_dressed_part_draws_the_parts_own_material() {
     check(&mut app);
 }
 
-/// Perf slice P5 (`vendor/bevy_pbr` skin.rs, `superfargoth patch (own, P5: shared skin joint blocks)`): a
+/// Perf slice P5 (`vendor/bevy_pbr` skin.rs, `openlands patch (own, P5: shared skin joint blocks)`): a
 /// character's meshes (one per material, same palette) share one joint block in the skin buffer.
 #[test]
 fn meshes_on_one_skeleton_binding_share_one_joint_block() {
@@ -1095,7 +1095,7 @@ fn meshes_on_one_skeleton_binding_share_one_joint_block() {
 /// Sets a character's projected size (no camera in these apps: the anim LOD leaves `pixels` alone).
 fn set_pixels(app: &mut App, root: Entity, pixels: f32) {
     let body = app.world().get::<CharacterBody>(root).unwrap().body;
-    app.world_mut().get_mut::<sf_anim_bevy::AnimLod>(body).unwrap().pixels = pixels;
+    app.world_mut().get_mut::<ol_anim_bevy::AnimLod>(body).unwrap().pixels = pixels;
 }
 
 /// Four NPCs: near (C0), mid (C1), far (C2), and a far one pinned.
@@ -1152,7 +1152,7 @@ fn far_hide_hides_only_characters_past_c0_and_never_pinned_ones() {
 #[test]
 fn crowd_gauges_count_characters_meshes_and_joints_per_band() {
     let mut app = app();
-    app.insert_resource(sf_diag_bevy::DiagCounters::default());
+    app.insert_resource(ol_diag_bevy::DiagCounters::default());
     let roots = crowd(&mut app);
     app.update();
     let w = app.world();
@@ -1166,7 +1166,7 @@ fn crowd_gauges_count_characters_meshes_and_joints_per_band() {
     assert_eq!(stats.joints, [2 * palette, palette, palette], "one palette per character");
     assert_eq!((stats.pinned, stats.hidden), (1, 0));
 
-    let counters = w.resource::<sf_diag_bevy::DiagCounters>();
+    let counters = w.resource::<ol_diag_bevy::DiagCounters>();
     let mut gauges = HashMap::new();
     counters.drain(|_, def, value| {
         if def.name.starts_with("crowd/") {

@@ -6,7 +6,7 @@
 //! `apps/openmw/mwgui/charactercreation.cpp` (`generateClassSteps`), `apps/mwiniimporter/importer.cpp`.
 
 use bevy_ecs::prelude::*;
-use sf_rpg::chargen::Question;
+use ol_rpg::chargen::Question;
 
 /// What a questionnaire record calls them (`QuestionSource::Host`).
 pub const PROVIDER: &str = "questions";

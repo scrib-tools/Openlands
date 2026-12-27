@@ -2,8 +2,8 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Scrib Progress Tracker</title>
-<meta name="claude:search" content="Status page of Scrib, an open-world role-playing game engine with Morrowind as its showcase. Shows with state bars what works, what is built but not judged, what is in progress and what is planned, plus frame times, a short roadmap and the wishes beyond version 1. Also: progress tracker, roadmap, completion status.">
+<title>Openlands Progress Tracker</title>
+<meta name="claude:search" content="Status page of Openlands, an engine for open-world role-playing games, with Morrowind (Scrib) as its showcase. Shows with state bars what works, what is built but not judged, what is in progress and what is planned, plus frame times, a short roadmap and the wishes beyond version 1. Also: progress tracker, roadmap, completion status.">
 <style>
 /* Layout: one reading column; milestones as stacked state bars first, then the owner's queue, pace, every system, coverage, limits. */
 :root{
@@ -140,11 +140,11 @@ code{font:12px var(--mono);background:var(--chip);padding:1px 4px;border-radius:
 @media (max-width:600px){.fr{grid-template-columns:minmax(0,1fr) auto}.fr .t{grid-column:1/-1;grid-row:auto}}
 </style></head><body>
 <div class="wrap">
-<header><h1>Scrib progress tracker</h1>
+<header><h1>Openlands progress tracker</h1>
 <p class="lede">On 26 December 2026, 23 of the 96 features on this page work and have been accepted. Another 17 are built but have not been judged. Version 1 is not finished: none of its six milestones has been played from start to end.</p>
 <nav aria-label="Sections"><a href="#idea">The idea</a><a href="#left">How much is left</a><a href="#speed">Speed</a><a href="#road">Roadmap</a><a href="#g-game">The game</a><a href="#g-engine">The engine</a><a href="#g-beyond">Beyond version 1</a><a href="#limits">Limits</a></nav></header>
 <section id="idea"><div class="idea">
-<div><h3>The idea</h3><p>Scrib is a free, open engine for large open-world role-playing games, written in Rust on top of Bevy. Morrowind is its showcase: with your own copy of the game, you play its world with modern graphics, movement and fighting.</p></div>
+<div><h3>The idea</h3><p>Openlands is a free, open engine for large open-world role-playing games, written in Rust on top of Bevy. Morrowind is its showcase: with your own copy of the game, you play its world with modern graphics, movement and fighting.</p></div>
 <div><h3>How it is built</h3><p>The engine knows nothing about Morrowind. A second part translates Morrowind's files and rules for it, so another game can take its place. Content is kept in text files that anyone can change or add to, and mods use the same way in as the game itself.</p></div>
 </div></section>
 <section id="left"><div class="sechead"><h2>How much is left</h2><p class="muted">Each bar counts features, not work. One feature can take an hour, another weeks.</p></div>

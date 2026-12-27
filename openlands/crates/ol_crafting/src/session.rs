@@ -5,8 +5,8 @@
 use std::cmp::Reverse;
 
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
-use sf_rpg::{Inventory, Loadout, StackId};
+use ol_records::RecordId;
+use ol_rpg::{Inventory, Loadout, StackId};
 
 use crate::data::Way;
 

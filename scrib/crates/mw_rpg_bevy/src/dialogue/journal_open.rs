@@ -3,7 +3,7 @@
 //! the same key closes the open journal; Back closes it too, through the screen stack. It opens at its newest spread.
 //!
 //! With `journal.hand.enabled` on it opens as a book in the player's hands ([`JOURNAL_PAGE`] on the `sf.interact.page` record
-//! [`JOURNAL`], `sf_held_page_bevy`), and time runs on. Where the hands can't hold one, and with the switch off, it is the
+//! [`JOURNAL`], `ol_held_page_bevy`), and time runs on. Where the hands can't hold one, and with the switch off, it is the
 //! window ([`JOURNAL`]), which pauses the game.
 
 use bevy_app::prelude::*;
@@ -13,10 +13,10 @@ use bevy_input::prelude::*;
 use bevy_log::prelude::*;
 use bevy_ui::UiTargetCamera;
 use mw_controls_bevy::JournalAction;
-use sf_rpg_ui::{Alphabet, JOURNAL_IN_HAND, JournalScreen};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_ui_bevy::{ScreenStackRes, UiRegistryRes, UiScreenRoot};
-use sf_ui_screens::{JournalUi, ScreenSystems};
+use ol_rpg_ui::{Alphabet, JOURNAL_IN_HAND, JournalScreen};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_ui_bevy::{ScreenStackRes, UiRegistryRes, UiScreenRoot};
+use ol_ui_screens::{JournalUi, ScreenSystems};
 
 use crate::player_hands::PlayerHands;
 
@@ -101,8 +101,8 @@ mod tests {
     use bevy::input::gamepad::{Gamepad, GamepadButton};
     use bevy::prelude::{AssetPlugin, ImagePlugin, InteractionPlugin, MinimalPlugins, PickingPlugin, TransformPlugin};
     use mw_controls_bevy::Control;
-    use sf_ui::Device;
-    use sf_ui_bevy::UiKeymap;
+    use ol_ui::Device;
+    use ol_ui_bevy::UiKeymap;
 
     use super::*;
 
@@ -110,7 +110,7 @@ mod tests {
         let mut app = App::new();
         app.add_plugins((MinimalPlugins, TransformPlugin, AssetPlugin::default(), ImagePlugin::default(), bevy::image::TextureAtlasPlugin))
             .add_plugins((bevy::text::TextPlugin, bevy::ui::UiPlugin, bevy::input::InputPlugin, PickingPlugin, InteractionPlugin))
-            .add_plugins((bevy_enhanced_input::prelude::EnhancedInputPlugin, sf_ui_bevy::SfUiPlugin, sf_ui_bevy::UiTextPlugin, sf_ui_screens::SfScreensPlugin))
+            .add_plugins((bevy_enhanced_input::prelude::EnhancedInputPlugin, ol_ui_bevy::OlUiPlugin, ol_ui_bevy::UiTextPlugin, ol_ui_screens::OlScreensPlugin))
             .insert_resource(UiRegistryRes(mw_boot_bevy::ui_screens::screens()));
         add(&mut app);
         mw_controls_bevy::add(&mut app);

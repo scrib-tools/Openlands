@@ -2,8 +2,8 @@
 
 use bevy::prelude::*;
 use mw_rpg_bevy::dialogue::checks::WorldEffect;
-use sf_rpg::rules::DialogueEffect;
-use sf_weather_bevy::WeatherRequest;
+use ol_rpg::rules::DialogueEffect;
+use ol_weather_bevy::WeatherRequest;
 
 /// The weather a talk's answer asks for, over the player.
 pub(crate) fn ask_weather(mut effects: MessageReader<WorldEffect>, mut ask: MessageWriter<WeatherRequest>) {

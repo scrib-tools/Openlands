@@ -1,6 +1,6 @@
 [package]
 name = "mw_interaction"
-description = "Morrowind interaction adapter core on sf_interaction: census furniture kinds, InteractableDefs from measured furniture (seats, benches, beds, tables, counters), the per-record-class activation table and the adapter's tunables"
+description = "Morrowind interaction adapter core on ol_interaction: census furniture kinds, InteractableDefs from measured furniture (seats, benches, beds, tables, counters), the per-record-class activation table and the adapter's tunables"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -17,18 +17,18 @@ glam.workspace = true
 postcard.workspace = true
 serde.workspace = true
 # The def types this adapter fills.
-sf_interaction.workspace = true
+ol_interaction.workspace = true
 # `ActorKey`: an owner NPC's key (IN14c).
-sf_ids.workspace = true
+ol_ids.workspace = true
 # `RecordId`: the def's base record.
-sf_records.workspace = true
+ol_records.workspace = true
 # `Attrs`: what a stack says of its pieces (`LooseItem::extra`).
-sf_rpg.workspace = true
+ol_rpg.workspace = true
 # `mw.rules.interaction.sit`, `mw.interact.*` declarations (Bevy-free).
-sf_tunables.workspace = true
+ol_tunables.workspace = true
 smallvec.workspace = true
 # `PlacementId`: owned refs and NPC placements (IN14c).
-sf_world.workspace = true
+ol_world.workspace = true
 # `WeaponType`: a bash's blow kind (IN37c1).
 tes3 = { workspace = true, features = ["esp"] }
 

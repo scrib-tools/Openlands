@@ -134,8 +134,8 @@ impl std::error::Error for ReadError {}
 /// the manifest lacks is absent from the result, not an error; a product the store cannot read or decode is.
 #[cfg(feature = "bake")]
 pub fn read_libraries<'a>(
-    store: &sf_bake::Store,
-    manifest: &sf_bake::Manifest,
+    store: &ol_bake::Store,
+    manifest: &ol_bake::Manifest,
     classes: impl IntoIterator<Item = &'a str>,
 ) -> Result<Libraries, ReadError> {
     let mut by_class = BTreeMap::new();

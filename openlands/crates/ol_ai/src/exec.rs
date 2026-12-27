@@ -4,7 +4,7 @@
 //! Each primitive HTN task binds to a small hand-written state machine stepped on the fixed tick.
 //! [`PlanRunner`] monitors the active step's preconditions (`Library::holds`) and dirty world-state
 //! keys (`Decomposition::reads`), resumes partial decompositions across [`SubtaskDef::Pause`](crate::htn::SubtaskDef::Pause)
-//! markers (`htn::resume`), and emits a Bevy-free [`ExecOutput`] that `sf_ai_bevy` translates into
+//! markers (`htn::resume`), and emits a Bevy-free [`ExecOutput`] that `ol_ai_bevy` translates into
 //! `NavCorridor` goals and `MoveIntent`.
 
 use std::collections::{BTreeMap, VecDeque};
@@ -12,9 +12,9 @@ use std::f32::consts::{PI, TAU};
 
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
-use sf_coords::WorldPos;
-use sf_nav::{DoorState, LinkKind, LinkSide, RouteLeg};
-use sf_world::{LinkId, Location};
+use ol_coords::WorldPos;
+use ol_nav::{DoorState, LinkKind, LinkSide, RouteLeg};
+use ol_world::{LinkId, Location};
 
 use crate::htn::{Decomposition, Library, Operators, Replan, decompose, replan, resume};
 use crate::ids::{OperatorId, TaskId};
@@ -67,7 +67,7 @@ pub fn register_move_operators(ops: &mut Operators) -> MoveOperatorIds {
     }
 }
 
-/// Locomotion gait requested by an AI executor (`sf_ai_bevy` maps this to `sf_controller::Gait`).
+/// Locomotion gait requested by an AI executor (`ol_ai_bevy` maps this to `ol_controller::Gait`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ExecGait {
@@ -157,7 +157,7 @@ pub struct LinkCross {
 /// Alias for [`OperatorKind`].
 pub type MoveAction = OperatorKind;
 
-/// Tunable thresholds for move executors (bound from `ai.exec.*` in `sf_ai_bevy`).
+/// Tunable thresholds for move executors (bound from `ai.exec.*` in `ol_ai_bevy`).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ExecConfig {
     /// Seconds without planar progress toward the goal before `MoveTo` fails with
@@ -174,13 +174,13 @@ pub struct ExecConfig {
 impl Default for ExecConfig {
     fn default() -> Self {
         Self {
-            // tunables: const (bound from ai.exec.stuck_timeout_s in sf_ai_bevy)
+            // tunables: const (bound from ai.exec.stuck_timeout_s in ol_ai_bevy)
             stuck_timeout_s: 3.0,
-            // tunables: const (bound from ai.exec.progress_min_m in sf_ai_bevy)
+            // tunables: const (bound from ai.exec.progress_min_m in ol_ai_bevy)
             progress_min_m: 0.25,
-            // tunables: const (bound from ai.exec.face_tolerance_rad in sf_ai_bevy)
+            // tunables: const (bound from ai.exec.face_tolerance_rad in ol_ai_bevy)
             face_tolerance_rad: 0.05,
-            // tunables: const (bound from ai.exec.arrive_dist_m in sf_ai_bevy)
+            // tunables: const (bound from ai.exec.arrive_dist_m in ol_ai_bevy)
             arrive_dist_m: 0.15,
         }
     }

@@ -1,10 +1,10 @@
 //! The player's Morrowind cell ([`PlayerCell`]), the game's one answer to "which cell is the player in": the
-//! framework's place (`sf_world_bevy::PlayerPlace`: the active worldspace, the player body's position) mapped to
+//! framework's place (`ol_world_bevy::PlayerPlace`: the active worldspace, the player body's position) mapped to
 //! its `CELL` record by `mw_world::place::cell_here` (an interior's own record; outside, the grid square's).
 //!
 //! It feeds, the frame the cell changes:
 //! - [`RestPlace`]: sleeping is not allowed in a `RESTING_IS_ILLEGAL` cell (Wait only; a bed still offers sleep,
-//!   `sf_rpg::rest`), as `OpenMW` `World::canRest` (`apps/openmw/mwworld/worldimp.cpp:2305`, commit `4e718b5`).
+//!   `ol_rpg::rest`), as `OpenMW` `World::canRest` (`apps/openmw/mwworld/worldimp.cpp:2305`, commit `4e718b5`).
 //! - [`Rpg::set_player_cell`]: the name the dialogue's cell condition tests (`OpenMW` `World::getCellName`).
 //! - The title of a save (`mw_saves_bevy::menu`), after [`PlayerCellSystems`].
 //!
@@ -14,7 +14,7 @@ use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use bevy_log::info;
 use mw_world::place::{CellHere, cell_here};
-use sf_world_bevy::{PlayerPlace, WorldspaceId};
+use ol_world_bevy::{PlayerPlace, WorldspaceId};
 
 use crate::dialogue::Rpg;
 use crate::inventory::ItemRecords;
@@ -33,7 +33,7 @@ pub fn add(app: &mut App) {
     app.init_resource::<PlayerCell>()
         .init_resource::<PlayerPlace>()
         .init_resource::<RestPlace>()
-        .add_systems(Update, track_player_cell.run_if(resource_changed::<PlayerPlace>).in_set(PlayerCellSystems).after(sf_world_bevy::place::track_player_place));
+        .add_systems(Update, track_player_cell.run_if(resource_changed::<PlayerPlace>).in_set(PlayerCellSystems).after(ol_world_bevy::place::track_player_place));
 }
 
 /// The worldspace and, outside, the grid square: what the record depends on.

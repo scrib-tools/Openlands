@@ -84,9 +84,9 @@ pub struct SaveMeta {
     pub play_time_ms: u64,
     /// Fixed simulation ticks since the world began.
     pub sim_tick: u64,
-    /// `sf_save`'s crate version that wrote the file.
+    /// `ol_save`'s crate version that wrote the file.
     pub framework_version: String,
-    /// The content pack (Bevyrrowind...) and its version.
+    /// The content pack (Scrib...) and its version.
     pub content_id: String,
     pub content_version: String,
     /// Free-form build identifier (git hash, store build number).

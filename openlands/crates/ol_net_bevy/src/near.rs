@@ -1,4 +1,4 @@
-//! The open games on this network (`sf_net::near`): [`look_near`] asks for them until [`look_away`], [`NearGames`] is the list; a
+//! The open games on this network (`ol_net::near`): [`look_near`] asks for them until [`look_away`], [`NearGames`] is the list; a
 //! game opened with [`HostConfig::near`](crate::HostConfig::near) answers.
 //!
 //! A question goes to everybody on the network and, for a second game on this computer, to this machine alone. A computer in
@@ -13,9 +13,9 @@ use std::ops::RangeInclusive;
 use bevy_ecs::prelude::*;
 use bevy_log::{debug, info};
 use bevy_time::{Real, Time};
-use sf_net::near::{ASK_BYTES, NearGame, NearList, Notice, answer, answered, ask, asked};
-use sf_net::tunables::{NEAR_ASK_S, NEAR_FORGET_S};
-use sf_tunables_bevy::{Def, Tunables};
+use ol_net::near::{ASK_BYTES, NearGame, NearList, Notice, answer, answered, ask, asked};
+use ol_net::tunables::{NEAR_ASK_S, NEAR_FORGET_S};
+use ol_tunables_bevy::{Def, Tunables};
 
 use crate::{line, value};
 

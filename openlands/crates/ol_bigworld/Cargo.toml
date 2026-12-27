@@ -1,6 +1,6 @@
 [package]
-name = "sf_bigworld"
-description = "Bevy-free big-world rendering core for superfargoth: scatter tiles, the 16-byte tile instance format, deterministic instance sources, tier bands by screen size and the ring planner"
+name = "ol_bigworld"
+description = "Bevy-free big-world rendering core for openlands: scatter tiles, the 16-byte tile instance format, deterministic instance sources, tier bands by screen size and the ring planner"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,7 +12,7 @@ license.workspace = true
 doctest = false
 
 [dependencies]
-sf_tunables.workspace = true
+ol_tunables.workspace = true
 
 [lints]
 workspace = true

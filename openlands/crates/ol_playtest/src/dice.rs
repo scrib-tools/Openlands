@@ -1,11 +1,11 @@
 //! The test player's own dice.
 
-use sf_action::{CharacterId, Tick};
+use ol_action::{CharacterId, Tick};
 
 /// Keeps the test player's rolls apart from the foes', which come from the same seed.
 const SALT: u64 = 0x706c_6179; // "play"
 
-/// A seeded row of rolls ([`sf_combat::roll`]): the same seed and stream give the same row.
+/// A seeded row of rolls ([`ol_combat::roll`]): the same seed and stream give the same row.
 #[derive(Clone, Debug)]
 pub struct Dice {
     seed: u64,
@@ -24,7 +24,7 @@ impl Dice {
     #[allow(clippy::cast_possible_truncation)] // a fraction
     pub fn unit(&mut self) -> f32 {
         self.drawn = self.drawn.wrapping_add(1);
-        (f64::from(sf_combat::roll(self.seed, self.stream, Tick(self.drawn)) >> 8) / f64::from(1_u32 << 24)) as f32
+        (f64::from(ol_combat::roll(self.seed, self.stream, Tick(self.drawn)) >> 8) / f64::from(1_u32 << 24)) as f32
     }
 
     /// Whether something of this chance (0 to 1) happens.

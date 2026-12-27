@@ -1,11 +1,11 @@
 //! Magic effects, Bevy-free (`docs/specs/effects.md`): content defines effects ([`EffectTable`]
 //! of [`EffectDef`]s, each an [`Archetype`] with data), every character holds an [`ActiveSet`] of
-//! active sources, and the pure [`apply`] / [`tick`] step turns them into `sf_stats` ops with one
-//! [`sf_stats::SourceId`] per effect ([`InstanceId::source_id`]).
+//! active sources, and the pure [`apply`] / [`tick`] step turns them into `ol_stats` ops with one
+//! [`ol_stats::SourceId`] per effect ([`InstanceId::source_id`]).
 //!
 //! Canonical technique: spec-then-instance with aggregated modifiers (UE GAS gameplay effects,
 //! Creation `MagicEffect`), grouped by source as `OpenMW` `ActiveSpellParams`. The step reads no
-//! sheet and writes none: it returns [`EffectOut`] for the host to run through `sf_stats::apply`
+//! sheet and writes none: it returns [`EffectOut`] for the host to run through `ol_stats::apply`
 //! in the same tick. No clock and no RNG inside (net rule 4): rolls come from the op's
 //! [`RollSeed`], the tick and its length from [`EffectCtx`]. No game's effect names live here.
 //!
@@ -15,14 +15,14 @@
 //! Slice E3 (book + casting): [`SpellBook`] and [`SourceTable`], [`apply_book`] with `Cast`,
 //! `Learn` / `Forget` / `Select`, cures, powers recharging on [`GameMinutes`], cooldowns, and the
 //! `Request` archetype ([`EffectRequest`]). Slice E4 (saves): [`EffectsSave`] with tick rebasing and
-//! drift reports, and [`reregister`] for loaded sheets; the Bevy shell is `sf_effects_bevy`.
+//! drift reports, and [`reregister`] for loaded sheets; the Bevy shell is `ol_effects_bevy`.
 //! Magic as files (magic.md): tags ([`Tagged`]), `needs` ([`Conditions`]), and spells as sentences of words ([`MagicTables`],
 //! [`compile`]); [`Trigger`]s ([`fire`], [`every`]) release one source from another, and
 //! [`run_cast`] keeps the time of a cast.
 //! What magic does to things and places: [`WorldRules`].
 //! Worn items: [`worn_ops`]; casting an item and its charge come later. What moves an item's meters: [`item`].
 
-pub use sf_records::RecordId;
+pub use ol_records::RecordId;
 
 mod active;
 mod book;

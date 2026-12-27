@@ -1,4 +1,4 @@
-// What feet sound like (`sf.audio.step`, superfargoth/docs/specs/step-sounds.md). One more ground, footwear or event is one more record;
+// What feet sound like (`sf.audio.step`, openlands/docs/specs/step-sounds.md). One more ground, footwear or event is one more record;
 // the ids are free. A dev build takes a saved file at once.
 //
 // `events`: `left`, `right`, `swim_left`, `swim_right` (the clips' keys), `land`. `grounds`: the surfaces' words (`texture_surfaces.ron`, a

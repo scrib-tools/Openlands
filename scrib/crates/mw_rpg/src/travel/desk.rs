@@ -8,11 +8,11 @@
 use std::collections::BTreeMap;
 
 use mw_stats::MwGmst;
-use sf_ids::GameInstant;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::service::{EntryDetail, EntryId, EntryRefusal, EntryState, LabelRef, ServiceEntry};
-use sf_rpg::{ActorKey, PlayerId};
-use sf_travel::{
+use ol_ids::GameInstant;
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::service::{EntryDetail, EntryId, EntryRefusal, EntryState, LabelRef, ServiceEntry};
+use ol_rpg::{ActorKey, PlayerId};
+use ol_travel::{
     BuyerView, CALLER_SERVICE, GateFacts, GateProfile, PlanError, PlanRequest, ProfileGate, Quote, QuoteCtx, Refusal, RideId,
     RouteRef,
     StopKey, TravelBook, TravelParams, TravelPlan, TravelRules, gate_profile, plan_instant,
@@ -98,7 +98,7 @@ impl TravelDesk {
         let TravelBuild { networks, names, report, .. } = build(db, opts);
         let mut lines = report.lines();
         // The content's own networks join the providers'.
-        let own = db.iter::<sf_travel::TravelNetwork>().map(|(id, n)| (id.clone(), n.clone()));
+        let own = db.iter::<ol_travel::TravelNetwork>().map(|(id, n)| (id.clone(), n.clone()));
         let (book, issues) = TravelBook::build(networks.into_iter().chain(own));
         lines.extend(issues.iter().map(|i| format!("travel: {i:?}")));
         let mut rules = TravelRules::default();

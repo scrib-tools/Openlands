@@ -10,14 +10,14 @@ use bevy_ecs::prelude::*;
 use bevy_math::{Affine3A, Vec2, Vec3};
 use bevy_time::TimeUpdateStrategy;
 use bevy_transform::components::Transform;
-use sf_action::{
+use ol_action::{
     ActionClass, ActionState, BASE_RULES, CharacterId, CharacterParams, Command, Origin, RootPath, RuleKey, RuleSetBuilder, SlotInfo,
     SlotTable, TRAVERSAL_RULES,
 };
-use sf_action_bevy::{ActionRules, ActionTick, SfActionPlugin};
-use sf_anim::RootPose;
-use sf_controller::{CollisionBuilder, Locomotion, MoverParams, StaticShape, StaticWorld, SurfaceId};
-use sf_coords::{WorldPos, WorldTransform};
+use ol_action_bevy::{ActionRules, ActionTick, OlActionPlugin};
+use ol_anim::RootPose;
+use ol_controller::{CollisionBuilder, Locomotion, MoverParams, StaticShape, StaticWorld, SurfaceId};
+use ol_coords::{WorldPos, WorldTransform};
 
 use crate::*;
 
@@ -61,7 +61,7 @@ fn course(height: f32) -> Course {
     Course(statics)
 }
 
-/// The retargeted `ClimbUp_1m_RM` root (`sf_action_bevy` `tests_mantle`): up 1.2 m and forward
+/// The retargeted `ClimbUp_1m_RM` root (`ol_action_bevy` `tests_mantle`): up 1.2 m and forward
 /// 2 m on a straight line in 0.667 s.
 struct Climb;
 
@@ -120,7 +120,7 @@ struct Frame {
 fn mantle_run(height: f32, start_z: f32, jump_at: u32, pitch: f32, fps: u32, frames: usize) -> Vec<Frame> {
     let mut app = App::new();
     app.add_plugins((bevy_app::TaskPoolPlugin::default(), bevy_time::TimePlugin))
-        .add_plugins((SfActionPlugin::<Course>::default(), SfCameraPlugin::<Course>::default()))
+        .add_plugins((OlActionPlugin::<Course>::default(), OlCameraPlugin::<Course>::default()))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / f64::from(fps))))
         .insert_resource(course(height))
         .insert_resource(rules())

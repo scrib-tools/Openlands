@@ -5,7 +5,7 @@
 use bevy_input_focus::InputFocusVisible;
 use bevy_picking::hover::Hovered;
 use bevy_ui::Pressed;
-use sf_ui::MainMenuLook::{self, Classic, Modern};
+use ol_ui::MainMenuLook::{self, Classic, Modern};
 
 use super::*;
 

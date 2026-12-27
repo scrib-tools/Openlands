@@ -4,7 +4,7 @@ Status: **design, 2026-11-09**. Work order for the vendored additions static-sce
 the [S3a port audit](../research/s3a-port-audit-2026-11-09.md), [static-scene.md](static-scene.md) §2-§9,
 `vendor/README.md` "The GPU-batched mesh port". Nothing compiled or run (laptop rule). Every line:number was
 re-read in the vendored tree; "unverified" marks GPU behaviour I could not check. Paths are relative to
-`superfargoth/vendor/` unless they start with `superfargoth/` or `bevyrrowind/`.
+`openlands/vendor/` unless they start with `openlands/` or `scrib/`.
 
 ---
 
@@ -26,7 +26,7 @@ re-read in the vendored tree; "unverified" marks GPU behaviour I could not check
 6. **Per-instance LOD** (S3a3) adds nothing to the instance record: every geometry field is **per range**
    and view-independent, so a chain's levels differ only in fields `GpuBatchGeometryRange` already
    carries (2d) - `first_vertex_index` and `metadata_index` included, since our cooker gives each level
-   its own vertex buffer (`sf_model/src/cook.rs:449-455`; corrected 2026-11-10, this item used to say
+   its own vertex buffer (`ol_model/src/cook.rs:449-455`; corrected 2026-11-10, this item used to say
    "a chain's levels share vertices"). All of it read **only** through `mesh_index`
    (`build_indirect_params.wesl:134-144`), never per instance (`MeshUniform` has no index fields,
    `render/mesh.rs:560-604`). So per-view LOD = "put the instance in the indirect slot of its level": it
@@ -45,11 +45,11 @@ re-read in the vendored tree; "unverified" marks GPU behaviour I could not check
 | Audit claim | Verdict |
 |---|---|
 | BLOCKER 1 (one mesh / one index range per batch) | **Confirmed.** `GpuBatchedMesh3d.mesh` single handle (`bevy_pbr/src/gpu_instance_batch/mod.rs:100`); template from one asset (`mod.rs:421-425` → `render/mesh.rs:678-705`); `build_indirect_params.wesl:133-144` reads geometry from `current_input[mesh_index]`; `push_range` takes one triple (`bevy_render/src/batching/gpu_preprocessing.rs:783-828`). |
-| BLOCKER 2 (`unpack_ranges` only in `Core3d`) | **Confirmed.** Registered at `gpu_instance_batch/mod.rs:194-202`; `Core3dShadows` list is `allocate_uniforms, unpack_bins, early_gpu_preprocess, …` with no range unpacking (`render/gpu_preprocess.rs:633-662`); `gather_shadow_cascades_for_view` filters `LightEntity::Directional` (`gpu_preprocess.rs:1199-1220`); `sf_shadow_cache_bevy`'s `LampShadowView` schedule likewise (`superfargoth/crates/sf_shadow_cache_bevy/src/render.rs:120-147`). Uninitialised work items are then read over `arrayLength(&work_items)` (`mesh_preprocess.wesl:166-181`). |
+| BLOCKER 2 (`unpack_ranges` only in `Core3d`) | **Confirmed.** Registered at `gpu_instance_batch/mod.rs:194-202`; `Core3dShadows` list is `allocate_uniforms, unpack_bins, early_gpu_preprocess, …` with no range unpacking (`render/gpu_preprocess.rs:633-662`); `gather_shadow_cascades_for_view` filters `LightEntity::Directional` (`gpu_preprocess.rs:1199-1220`); `ol_shadow_cache_bevy`'s `LampShadowView` schedule likewise (`openlands/crates/ol_shadow_cache_bevy/src/render.rs:120-147`). Uninitialised work items are then read over `arrayLength(&work_items)` (`mesh_preprocess.wesl:166-181`). |
 | BLOCKER 3 (`batch_set_count` blind) | **Confirmed.** `render_phase/mod.rs:1539-1549` reads only `self.batch_sets`; instance batches draw from `instance_batch_draws` (`mod.rs:1232-1256`). `bin_count`/`entity_count` were updated (`:1500`, `:1535-1536`). |
 | SERIOUS 5 (no batch-set merging) | **Confirmed.** `prepare_instance_batch_indirect` (`gpu_preprocessing.rs:2250-2270`) allocates 1 param + 1 batch set with `batch_set_index: None`. |
 | SERIOUS 6 (sized by `max_capacity`) | **Confirmed** (`:2587`, `:807`, `gpu_instance_batch/mod.rs:441-442`). **But** Bevy's own multidrawable path also sizes outputs by *pre-cull* bin counts, so "capacity, not survivors" is wrong only where capacity exceeds *residency*: right-sizing is a **producer** duty. The patch's duty is that step 2's per-range split must not multiply it. |
-| SERIOUS 7 (`no_indirect_drawing` silently draws nothing) | **Confirmed** (`:2574-2576`, `:790-799`), **but the audit's framing is wrong about our views**: `sf_sky_bevy/src/sun_view.rs:227-231`/`:255-257` and `sf_shadow_cache_bevy/src/render.rs:518`/`:546-549` both inherit the *camera's* `NoIndirectDrawing` and clamp by `GpuPreprocessingSupport`. Our inherited shadow views never individually lose indirect drawing; the failure is adapter-wide (`GpuPreprocessingMode::PreprocessingOnly`) or a deliberate camera setting. It is a hardware-floor warning, not a per-view fallback. |
+| SERIOUS 7 (`no_indirect_drawing` silently draws nothing) | **Confirmed** (`:2574-2576`, `:790-799`), **but the audit's framing is wrong about our views**: `ol_sky_bevy/src/sun_view.rs:227-231`/`:255-257` and `ol_shadow_cache_bevy/src/render.rs:518`/`:546-549` both inherit the *camera's* `NoIndirectDrawing` and clamp by `GpuPreprocessingSupport`. Our inherited shadow views never individually lose indirect drawing; the failure is adapter-wide (`GpuPreprocessingMode::PreprocessingOnly`) or a deliberate camera setting. It is a hardware-floor warning, not a per-view fallback. |
 | SERIOUS 8 (#26161 hash blind) | **Confirmed.** `entity_count()` counts one per batch (`render_phase/mod.rs:1498-1521`), folded at `render/light.rs:1509-1520` via `h.write_usize(phase_entity_count)`; `has_casters = phase_entity_count > 0` at `:1559`. |
 | MINOR: `is_active` nested in `@if(FRUSTUM_CULLING)` | **Confirmed** (`mesh_preprocess.wesl:190-194`). Fixed in S3a2 step 4 (1 line). |
 | MINOR: `sort_binned_render_phase` skips `instance_batches` | **Confirmed** (`batching/mod.rs:218-223`). Left as is; see open question O4. |
@@ -83,7 +83,7 @@ of reserved work items.
 
 ### Step 1 - range unpacking becomes part of mesh preprocessing (BLOCKER 2)
 
-Marker: `// superfargoth patch (own, GS: range unpack in preprocess)`.
+Marker: `// openlands patch (own, GS: range unpack in preprocess)`.
 
 Why not "register `unpack_ranges` in `Core3dShadows` too": three schedules today (`Core3d`, `Core3dShadows`,
 `LampShadowView`) and nothing stops a fourth. `early_gpu_preprocess` already iterates exactly the right view
@@ -113,7 +113,7 @@ the pipeline plumbing; no schedule registration anywhere.
 
 ### Step 2 - N geometry ranges per batch, one batch set (BLOCKER 1, SERIOUS 5, C1, C3)
 
-Marker: `// superfargoth patch (own, GS: ranges)`.
+Marker: `// openlands patch (own, GS: ranges)`.
 
 #### 2a. Main-world API (`bevy_pbr/src/gpu_instance_batch/mod.rs`)
 
@@ -192,7 +192,7 @@ pub struct RenderMeshInstanceBatch {
     pub asset_id: AssetId<Mesh>,
     pub input_range: Range<u32>,
     pub world_center: Vec3,
-    // superfargoth patch (own, GS: ranges)
+    // openlands patch (own, GS: ranges)
     /// One entry per geometry range, in slot order. Empty when the batch is
     /// not drawable this frame.
     pub spans: Vec<InstanceBatchSpan>,
@@ -303,7 +303,7 @@ coming from the instance). Binary search is ~12 iterations for 4096 ranges, once
 `bevy_render/src/batching/gpu_preprocessing.rs`, replace `prepare_instance_batch_indirect` (`:2250-2270`):
 
 ```rust
-// superfargoth patch (own, GS: ranges)
+// openlands patch (own, GS: ranges)
 /// One indirect draw command per geometry range, all in **one** batch set, so
 /// the batch issues a single `multi_draw_indirect_count`. Returns the indirect
 /// parameters range, the batch set index, and the `MeshUniform` span the batch
@@ -387,7 +387,7 @@ is correct - it just always issues N. **That is the documented fallback for §Ri
 
 ### Step 3 - counters (BLOCKER 3)
 
-Marker: `// superfargoth patch (own, GS: counters)`.
+Marker: `// openlands patch (own, GS: counters)`.
 
 1. `bevy_render/src/render_phase/mod.rs` - `batch_set_count()` (`:1539-1549`) gains
    `+ self.instance_batch_draws.len()`; three new read-only accessors:
@@ -400,19 +400,19 @@ Marker: `// superfargoth patch (own, GS: counters)`.
    and `pub materialize: u32`, set by `prepare_range_unpacking_bind_groups` (`:874-932`) and
    `gpu_instance_batch/materialize.rs::prepare_bind_groups` (`:135-178`). Both are in
    `RenderSystems::PrepareBindGroups`; `count_views` is in `RenderSystems::Render` after `render_system`
-   (`sf_diag_bevy/src/views.rs:68`), so no ordering work.
-3. `superfargoth/crates/sf_diag*` (ours): `phase_counts` (`sf_diag_bevy/src/views.rs:122-128`) chains
+   (`ol_diag_bevy/src/views.rs:68`), so no ordering work.
+3. `openlands/crates/ol_diag*` (ours): `phase_counts` (`ol_diag_bevy/src/views.rs:122-128`) chains
    `.chain(phase.instance_batches.keys().map(|(k, _)| k))` into the pipeline-key iterator (the field is
    already `pub`, `render_phase/mod.rs:153`) - one line, and it fixes "a pipeline used only by statics
-   vanishes". `PhaseCounts` (`sf_diag/src/views.rs:69-81`) gains `instance_batches, instance_draws,
+   vanishes". `PhaseCounts` (`ol_diag/src/views.rs:69-81`) gains `instance_batches, instance_draws,
    instance_slots`; `ViewFrame.bind_groups` (`:122-130`) becomes `created + ranges + materialize`.
-   `work_items` (`sf_diag_bevy/src/views.rs:142-156`) needs **no change** - `PartialBufferVec::len()`
+   `work_items` (`ol_diag_bevy/src/views.rs:142-156`) needs **no change** - `PartialBufferVec::len()`
    already includes the uninitialised tail (`buffer_vec.rs:926-929`) - but its meaning ("reserved, not
-   surviving") must go in its doc comment and in `bevyrrowind/docs/perf.md` "Static scene baseline (S0)".
+   surviving") must go in its doc comment and in `scrib/docs/perf.md` "Static scene baseline (S0)".
 
 ### Step 4 - guards (SERIOUS 7 and the two MINORs that are real)
 
-Marker: `// superfargoth patch (own, GS: guards)`.
+Marker: `// openlands patch (own, GS: guards)`.
 
 1. `mesh_preprocess.wesl`: move the `is_active` gate (`:190-194`) out of the `@if(FRUSTUM_CULLING) {` block
    and give it its own `@if(FRUSTUM_CULLING)` statement before it (it reads `mesh_culling_data`, bound only
@@ -431,7 +431,7 @@ Marker: `// superfargoth patch (own, GS: guards)`.
 | `bevy_pbr/src/gpu_instance_batch/{mod.rs, materialize.rs, materialize.wesl}` | ~305 |
 | `bevy_pbr/src/render/{gpu_preprocess.rs, mesh.rs, mesh_preprocess.wesl}` | ~115 |
 | `bevy_render/src/{batching/gpu_preprocessing.rs, batching/mod.rs, render_phase/mod.rs}` | ~175 |
-| `superfargoth/crates/sf_diag*`, `sf_world_bevy` tests (ours) | ~150 |
+| `openlands/crates/ol_diag*`, `ol_world_bevy` tests (ours) | ~150 |
 | **total** | **~745, of which ~595 vendored** |
 
 **Two agent slices, not one**: steps 1 + 3 + 4 (~200 lines, one build) then step 2 (~400 vendored lines,
@@ -493,23 +493,23 @@ Ordered; items 1-2 are what S4's per-instance LOD actually needs.
 
 | Change | Touches the same code as | How we avoid breaking it |
 |---|---|---|
-| Step 1 (unpack in `early_gpu_preprocess`) | **#26149** (`Core3dShadows` list, `gpu_preprocess.rs:633-662`), **#26095** (`clear_scene_unpacking_buffers`), `sf_shadow_cache_bevy`'s `LampShadowView` (`render.rs:120-147`), `sf_sky_bevy` sun views | We *remove* a schedule registration rather than add three. #26149's list is untouched; `LampShadowView` keeps importing only `allocate_uniforms, unpack_bins, early_gpu_preprocess`. #26095 clears `SceneUnpackingBuffers` and the bin/uniform bind groups, not `RangeWorkItemBuffer::bind_group` (rebuilt unconditionally, `gpu_preprocess.rs:904-931`) - no interaction. |
+| Step 1 (unpack in `early_gpu_preprocess`) | **#26149** (`Core3dShadows` list, `gpu_preprocess.rs:633-662`), **#26095** (`clear_scene_unpacking_buffers`), `ol_shadow_cache_bevy`'s `LampShadowView` (`render.rs:120-147`), `ol_sky_bevy` sun views | We *remove* a schedule registration rather than add three. #26149's list is untouched; `LampShadowView` keeps importing only `allocate_uniforms, unpack_bins, early_gpu_preprocess`. #26095 clears `SceneUnpackingBuffers` and the bin/uniform bind groups, not `RangeWorkItemBuffer::bind_group` (rebuilt unconditionally, `gpu_preprocess.rs:904-931`) - no interaction. |
 | Step 1 | **own: skip view preprocessing** (`SkipGpuPreprocess`, `SkipRootViewRendering`) | `early_gpu_preprocess` already filters `Without<SkipGpuPreprocess>` on both queries (`:1007`, `:1016`); the new dispatch inherits it by construction. `SkipRootViewRendering` faces never reach `batch_and_prepare` (`gpu_preprocessing.rs:2297-2299`), so they reserve no ranges. |
 | Step 2d (materialize bind group) | **#26095** (bind-group clearing), **own: shared image samplers** | The range buffer is per job, rebuilt on `BufferId` change exactly as the port's own job does (`materialize.rs:162-166`); add the 4th id to the comparison or a stale bind group survives a resize. `SharedImageSamplers` is `bevy_render/texture/gpu_image.rs` - disjoint. |
 | Step 2e (batch sets) | **own: phase counts** (`batch_set_count`), `MultidrawableBatchSetPreparer` (`:2754-2810`) | The init/uninit split of the shared `metadata` buffer is the hazard; our code stays in the first view loop and uses `allocate` (`push_multiple_init`). Add a `debug_assert!(spans.len() > 0)`. `batch_set_count` is updated in step 3 in the same slice. |
 | Step 2f (`render_instance_batches`) | `render_range` (`render_phase/mod.rs:2136-2164`, the always-on sorted-phase change the handoff flags) | Different function; no shared state. The DX12 gate is copied verbatim from `render_batchable_meshes` so the two cannot diverge silently - put them in one `fn multi_draw_indirect_count_supported(world) -> bool`. |
-| Step 3 (counters) | **own: phase counts**, **own: preprocess bind group count**, `sf_diag_bevy` | Additive fields only; `created` keeps its old meaning so the S0 baseline stays comparable. Report the new fields as separate columns in `perf.md`. |
+| Step 3 (counters) | **own: phase counts**, **own: preprocess bind group count**, `ol_diag_bevy` | Additive fields only; `created` keeps its old meaning so the S0 baseline stays comparable. Report the new fields as separate columns in `perf.md`. |
 | Step 4.1 (`is_active`) | **own: sun shadow early-out**, **H2**, **RO-11** | All of those are in `pbr_functions.wesl`, `shadow_sampling.wesl`, `shadows.wesl`, `ssr*` - no shared file with `mesh_preprocess.wesl`. |
 | S3a3.1 (`geometry_index`) | **#26095**, `allocate_uniforms`, `reset_indirect_batch_sets`, **#26170** (`occlusion_culling.wesl`) | `IndirectParametersMetadata` lives in `occlusion_culling/mesh_preprocess_types.wesl`, which #26170 does **not** touch (it edits `occlusion_culling.wesl` and `downsample_depth.wesl`). Add the field at the **end** of the struct so every existing offset is unchanged. |
 | S3a3.4 (generation) | **#26161**, **SH-20 / SH-20b** (`ShadowMoverRefresh`, same function in `render/light.rs`) | Fold the generation into the existing `members` hash only (`:1515-1520`), never into `motion`: SH-20b's per-light "moved light redraws whole" rule reads `motion`, and a streaming change must not look like a mover. |
-| Crates keying lists by `Mesh3d` | `sf_shadow_cache_bevy/src/render.rs:490`, `sf_sky_bevy/src/sun_view.rs:181`, `mw_devtools_bevy` | **Unaffected by S3a2**: the batch pushes the `Mesh3d` class (`gpu_instance_batch/mod.rs:98`) and the shim fills the light lists (`:497-630`). **One real gap for S5**: `sf_sky_bevy/src/shadow_budget.rs:418` queries `(With<Mesh3d>, Without<NotShadowCaster>)` to compute the sun's layer mask, and a batch has no `Mesh3d` - a layer whose only casters are batches would be dropped. Log it for S5, do not fix here. |
+| Crates keying lists by `Mesh3d` | `ol_shadow_cache_bevy/src/render.rs:490`, `ol_sky_bevy/src/sun_view.rs:181`, `mw_devtools_bevy` | **Unaffected by S3a2**: the batch pushes the `Mesh3d` class (`gpu_instance_batch/mod.rs:98`) and the shim fills the light lists (`:497-630`). **One real gap for S5**: `ol_sky_bevy/src/shadow_budget.rs:418` queries `(With<Mesh3d>, Without<NotShadowCaster>)` to compute the sun's layer mask, and a batch has no `Mesh3d` - a layer whose only casters are batches would be dropped. Log it for S5, do not fix here. |
 | DLSS viewport patches (#26235/6/7, #26234) | - | No shared file (`clustered_forward.wesl`, `transmission.wesl`, `oit/*`, `ssao`). |
 
 ---
 
 ## 6. Tests - no GPU, no game, no data
 
-Pattern: `sf_world_bevy/src/gpu_batch_tests.rs` (WGSL links with `wesl` and validates with naga for every
+Pattern: `ol_world_bevy/src/gpu_batch_tests.rs` (WGSL links with `wesl` and validates with naga for every
 def set; Rust/WGSL layout assertions; a headless `MinimalPlugins` app). Extend that file; no new crate, no
 new dependency.
 
@@ -548,7 +548,7 @@ new dependency.
   (`gpu_preprocessing.rs:1118-1125`), one frame, then read back (a) `indexed.data_buffer()` → per-range
   `instance_count` / `first_index` / `base_vertex` / `first_instance`, (b) `batch_sets_buffer()` →
   `indirect_parameters_count` == the number of non-empty ranges; compare counts and per-range membership
-  with `sf_scene::cull::cull_cell` for the same camera (no images). Assert the `first_instance` spans are
+  with `ol_scene::cull::cull_cell` for the same camera (no images). Assert the `first_instance` spans are
   disjoint and contiguous - the property the whole design rests on.
 
 Nothing here needs the game, game data, a picture, or a new dependency.
@@ -567,11 +567,11 @@ Nothing here needs the game, game data, a picture, or a new dependency.
 | S3a3.4 (batch generation in the shadow hash) | **Scrib-specific** (#26161 is ours-carried). Marker `own, GS: batch generation`; keep it out of the #25978 diff file. |
 
 Mechanics: all #25978-series hunks keep the existing marker
-`// superfargoth patch (bevyengine/bevy#25978)`; new additions get
-`// superfargoth patch (own, GS: <tag>)` with `<tag>` ∈ {`range unpack in preprocess`, `ranges`, `counters`,
+`// openlands patch (bevyengine/bevy#25978)`; new additions get
+`// openlands patch (own, GS: <tag>)` with `<tag>` ∈ {`range unpack in preprocess`, `ranges`, `counters`,
 `guards`, `lod draws`, `batch generation`}. After each step, refresh
 `patches/bevyengine-bevy-25978-gpu-batched-mesh.diff` for the PR-derived hunks only and add a row/bullet to
-`superfargoth/vendor/README.md` "The GPU-batched mesh port" listing the `own, GS:` tags. No crate is added:
+`openlands/vendor/README.md` "The GPU-batched mesh port" listing the `own, GS:` tags. No crate is added:
 **no `Cargo.toml`/`Cargo.lock` change anywhere in this plan.**
 
 ---

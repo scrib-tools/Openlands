@@ -3,7 +3,7 @@
 //! combat decision of the tick reads it.
 //!
 //! - **Start**: the actor becomes hostile to the target with [`HostileReason::Script`] and knows where it is, as a blow
-//!   would tell it ([`sf_ai_bevy::AiDamaged`]): whoever is spoken to may be looking away. An actor already hostile to the
+//!   would tell it ([`ol_ai_bevy::AiDamaged`]): whoever is spoken to may be looking away. An actor already hostile to the
 //!   target is left alone, so a script that repeats the call every tick keeps one fight.
 //! - **Nobody**: a dead actor or target takes no part (`OpenMW` `apps/openmw/mwscript/aiextensions.cpp` @ 4e718b50,
 //!   :499-513), nor does one without a body, nor an actor told to fight itself.
@@ -17,14 +17,14 @@ use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use bevy_log::debug;
 use bevy_math::Vec3;
-use sf_ai::{AwarenessBand, HostileReason, LastSeen, PerceptTarget};
-use sf_ai_bevy::{
+use ol_ai::{AwarenessBand, HostileReason, LastSeen, PerceptTarget};
+use ol_ai_bevy::{
     AiActor, AiAwareness, AiCombatConfig, AiCombatSystems, AiEffectivePerception, AiHostilities, AiOnSightSystems, AiPerceptClock,
     AiPerceptionSettings, AiPerceptionSystems, AiSightTimer, Perceivable, PerceivablePose,
 };
-use sf_combat_bevy::Combatant;
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
+use ol_combat_bevy::Combatant;
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
 
 use crate::fight_sight::{Body, feet};
 use crate::physics::Dead;

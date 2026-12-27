@@ -32,7 +32,7 @@ and OpenMW 4e718b50 (DQ-15-REV, 2026-12-01): jail timing, in-run `GetPCInJail`, 
 - `mw_crime` (Bevy-free, A3, in hakari's excludes; no dependency on `mw_rpg*`, so no cycle):
   `MwCrimeScript { PayFine, PayFineThief, GoToJail }`, `run_crime_script` (effects in OpenMW order; it also closes an
   open `ArrestSession` of that jurisdiction), `MwDialogueGlobals::{compute, pairs}` (mixed-case `NAMES`; `RecordId::new`
-  lowercases), `MwCrimeGmst`. No host holds an `ArrestSession` yet (only `mw_crime::law` names it; `sf_crime_bevy`'s
+  lowercases), `MwCrimeGmst`. No host holds an `ArrestSession` yet (only `mw_crime::law` names it; `ol_crime_bevy`'s
   `CrimeView` is crime's input view, no session): LW14. `mw_crime` has no dependents.
 - `mw_rpg_bevy`: the window opens only from activation (`talk_on_activate` -> `open_dialogue`, `dialogue.rs` 1380-1415,
   refused while `ActiveTalk` exists or a menu is up); every close path (Goodbye, Back, walk-away, a service screen)
@@ -89,7 +89,7 @@ and OpenMW 4e718b50 (DQ-15-REV, 2026-12-01): jail timing, in-run `GetPCInJail`, 
 
 ### Arrest hand-off (DQ-15c)
 
-Framework seam in `sf_rpg` (new `talk.rs`, Bevy `Message`s behind the `bevy` feature, as `BarkCue`), game-agnostic:
+Framework seam in `ol_rpg` (new `talk.rs`, Bevy `Message`s behind the `bevy` feature, as `BarkCue`), game-agnostic:
 
 ```rust
 pub enum TalkCause { Activate, Arrest, Script }
@@ -156,7 +156,7 @@ an empty `ShowMap` prefix skips the call instead of ending the script (the insta
 |---|---|---|---|
 | DQ-15a | `CrimeFn` + `Host::crime`, `Host::show_map`; `GameOp::Crime`/`ShowMap` from both hosts; `MwWorld::pc_in_jail` | `mw_script`, `mw_rpg` | `test -p mw_script -p mw_rpg` |
 | DQ-15b | `crime_hooks.rs`: messages out/in, `PcInJail`, two-call jail, arrest globals | `mw_rpg_bevy` (+ `mw_crime` dep) | `test -p mw_rpg_bevy`; deny, hakari |
-| DQ-15c | `sf_rpg::talk` (`TalkRequest`, `TalkClosed`, `TalkCause`), host wiring | `sf_rpg`, `mw_rpg_bevy` | `test -p sf_rpg -p mw_rpg_bevy` |
+| DQ-15c | `ol_rpg::talk` (`TalkRequest`, `TalkClosed`, `TalkCause`), host wiring | `ol_rpg`, `mw_rpg_bevy` | `test -p ol_rpg -p mw_rpg_bevy` |
 | DQ-15d | real-install reachability; "For the crime loop" message list | `mw_rpg_bevy` | `test -p mw_rpg_bevy` |
 
 ## As built
@@ -172,7 +172,7 @@ an empty `ShowMap` prefix skips the call instead of ending the script (the insta
   `Content::in_jail` (not saved, as `ai_runs`); `Talk::jail_pending` is set by the first `GoToJail` and
   `end_closed_talk` makes the jail due (`Rpg::talk_closed`); outside a talk it is due on the next run. Arrest globals
   in `Rpg::open` before the greeting and at the end of `Rpg::after`; GMSTs via `MwCrimeGmst::from_db` at load.
-- **DQ-15c** (2026-12-01): `sf_rpg::talk` (`TalkCause`, `TalkRequest` + `refused()`, `TalkClosed`); host
+- **DQ-15c** (2026-12-01): `ol_rpg::talk` (`TalkCause`, `TalkRequest` + `refused()`, `TalkClosed`); host
   `mw_rpg_bevy/src/dialogue/talk_requests.rs` `talk_on_request` (in the activation chain after `talk_on_activate`;
   first request of a frame wins; also refuses a non-host player, since `Rpg::open` talks for the host only).
   `ActiveTalk.cause`; `open_dialogue` takes the cause and returns whether it opened; `end_closed_talk` writes

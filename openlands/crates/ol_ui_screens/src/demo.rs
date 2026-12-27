@@ -4,16 +4,16 @@
 use std::collections::HashMap;
 
 use bevy_ecs::prelude::*;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_rpg::{
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_rpg::{
     ActorKey, AttrValue, Attrs, Choice, ConversationCtx, DialogueDb, DialogueOutput, DialogueRules,
     DialogueSession, EntryDraft, EquipPlacement, EquipRules, GameTime, HeardLine, Holder,
     ItemStack, LinkRules, Loadout, PlayerId, RecordId, RpgCommand, SlotTable, StackId, StageFlags,
     TopicEntry, TopicKind, WorldRpg,
 };
-use sf_rpg_ui::{DialogueRequest, DialogueView, JournalLabels};
-use sf_ui::{ActionDef, ActionRef, Keymap, UiRegistry, register_kinds};
-use sf_ui_inventory::{Better, InventoryTab, InventoryView, ItemCatalog, ItemInfo, StatDef};
+use ol_rpg_ui::{DialogueRequest, DialogueView, JournalLabels};
+use ol_ui::{ActionDef, ActionRef, Keymap, UiRegistry, register_kinds};
+use ol_ui_inventory::{Better, InventoryTab, InventoryView, ItemCatalog, ItemInfo, StatDef};
 
 use crate::hud::{HudBar, HudView, UsePrompt};
 use crate::journal::JournalSource;
@@ -416,7 +416,7 @@ impl Default for DemoCatalog {
             id: id(s),
             label: s.into(),
             better,
-            facts: sf_ui_inventory::Facts::default(),
+            facts: ol_ui_inventory::Facts::default(),
         };
         Self {
             stats: vec![
@@ -590,7 +590,7 @@ impl DemoInventory {
 
     /// Applies an item command as the host would and re-syncs `view`.
     pub fn apply(&mut self, view: &mut InventoryView, command: RpgCommand) {
-        let mut pc = sf_rpg::CharacterRpg {
+        let mut pc = ol_rpg::CharacterRpg {
             loadout: std::mem::take(&mut self.loadout),
         };
         let events = pc.apply(command).unwrap_or_default();
@@ -672,7 +672,7 @@ pub fn register_gameplay(keymap: &mut Keymap) {
     );
     let _ = keymap
         .register(ActionDef::button("gameplay", "jump", ["key:Space", "pad:South"]).label("jump"));
-    keymap.link_scopes("gameplay", sf_ui_bevy::HUD_SCOPE);
+    keymap.link_scopes("gameplay", ol_ui_bevy::HUD_SCOPE);
 }
 
 /// A HUD with three bars, a heading and a ready prompt.
@@ -727,8 +727,8 @@ pub fn host_dialogue(
     mut requests: MessageReader<crate::DialogueRequestEvent>,
     talk: Option<ResMut<DemoTalk>>,
     world: Option<ResMut<DemoWorld>>,
-    mut screens: Query<(&sf_ui_bevy::UiScreenRoot, &mut crate::DialogueScreen)>,
-    mut stack: ResMut<sf_ui_bevy::ScreenStackRes>,
+    mut screens: Query<(&ol_ui_bevy::UiScreenRoot, &mut crate::DialogueScreen)>,
+    mut stack: ResMut<ol_ui_bevy::ScreenStackRes>,
 ) {
     let (Some(mut talk), Some(mut world)) = (talk, world) else {
         requests.clear();

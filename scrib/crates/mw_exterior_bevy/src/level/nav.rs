@@ -1,5 +1,5 @@
 //! A level's navmesh (slice `AI47b`): its tiles are built at load from the level's own static colliders
-//! through the same `nav.tiles` bake as Vvardenfell's (`sf_nav_bake`, Recast), and made resident
+//! through the same `nav.tiles` bake as Vvardenfell's (`ol_nav_bake`, Recast), and made resident
 //! in [`NavMeshes`], so wander and search plan paths in `level:` scenes. The standard for a small
 //! authored space (UE/Unity build the navmesh from level collision in the editor or at load);
 //! nothing bakes during play in the open world.
@@ -18,21 +18,21 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use bevy::prelude::*;
-use sf_bake::{BakeError, Baker, Digest, Inputs, Manifest, ProductKey, RunCx, Store};
-use sf_controller::CollisionMesh;
-use sf_controller::steps::COLLISION_COOK;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_level::{Level, Shape};
-use sf_nav::{AgentClass, BakedTile, BuildConfig, NavBackend, NavLinks, TileInput, TileKey};
-use sf_nav_bake::{NavBake, NavBakeConfig, NavGeometrySource, NavRegion, NavTileBounds, NavTileSource};
-use sf_nav_bevy::{NavCorridorPlugin, NavLinkReports, NavMeshes, NavPlugin, NavQueryPlugin};
-use sf_nav_recast::{RecastBackend, RecastConfig};
-use sf_world::{Placement, PlacementClass, WorldspaceId};
+use ol_bake::{BakeError, Baker, Digest, Inputs, Manifest, ProductKey, RunCx, Store};
+use ol_controller::CollisionMesh;
+use ol_controller::steps::COLLISION_COOK;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_level::{Level, Shape};
+use ol_nav::{AgentClass, BakedTile, BuildConfig, NavBackend, NavLinks, TileInput, TileKey};
+use ol_nav_bake::{NavBake, NavBakeConfig, NavGeometrySource, NavRegion, NavTileBounds, NavTileSource};
+use ol_nav_bevy::{NavCorridorPlugin, NavLinkReports, NavMeshes, NavPlugin, NavQueryPlugin};
+use ol_nav_recast::{RecastBackend, RecastConfig};
+use ol_world::{Placement, PlacementClass, WorldspaceId};
 
 use mw_bake::nav::{GROUND, HUMANOID, LinkMoves, REGION, REGION_ORIGIN, agents, areas, base_classes, build_configs};
-use sf_records::RecordDb;
-use sf_tunables_bevy::overrides::{OverrideSet, apply_overrides};
-use sf_tunables_bevy::{SetBy, Tunables, TunablesAppExt};
+use ol_records::RecordDb;
+use ol_tunables_bevy::overrides::{OverrideSet, apply_overrides};
+use ol_tunables_bevy::{SetBy, Tunables, TunablesAppExt};
 
 /// The virtual input file the tiles record: the level geometry's digest.
 pub const GEOMETRY: &str = "level/nav-geometry";
@@ -58,7 +58,7 @@ pub fn solids(placed: &[Placement], store: &Store, manifest: &Manifest) -> Vec<S
         .collect()
 }
 
-/// Lifts each placed record that `stands` (`sf_level::Placed`): the lowest point of its baked collision is at the file's `at`
+/// Lifts each placed record that `stands` (`ol_level::Placed`): the lowest point of its baked collision is at the file's `at`
 /// then. One without baked collision keeps its origin there.
 pub fn stand(level: &Level, placed: &mut [Placement], store: &Store, manifest: &Manifest) {
     stand_by(level, placed, |model| {
@@ -233,11 +233,11 @@ pub struct LevelNavClasses(pub Vec<BuildConfig>);
 
 /// Gives the levels the walking agents of `db` (the shipped ones without it) and links from the move rules in `vfs` and the
 /// run's `ai.nav.link.*` (`sets`; read once, at load). Call before [`add`].
-pub fn with_links(app: &mut App, vfs: &sf_vfs::Vfs, sets: &[OverrideSet], db: Option<&RecordDb>) {
+pub fn with_links(app: &mut App, vfs: &ol_vfs::Vfs, sets: &[OverrideSet], db: Option<&RecordDb>) {
     let mut t = Tunables::default();
-    t.0.register_all(sf_nav_bake::links::TUNABLES).expect("valid tunables");
+    t.0.register_all(ol_nav_bake::links::TUNABLES).expect("valid tunables");
     // The walkers' plugin registers them too, before or after.
-    app.register_tunables(sf_nav_bake::links::TUNABLES);
+    app.register_tunables(ol_nav_bake::links::TUNABLES);
     for s in sets {
         // A name of another crate is refused here and judged by the run's own check.
         let _ = apply_overrides(&mut t.0, &s.overrides, SetBy::CommandLine, Some(&s.origin));
@@ -266,11 +266,11 @@ pub fn build_with(level: &Level, solids: &[Solid], ws: &WorldspaceId, store: Sto
     let source = Arc::new(LevelNavSource { ws: ws.clone(), geometry });
     let backend = RecastBackend::new(RecastConfig::new(classes.clone())).map_err(|e| e.to_string())?;
     let ids: Vec<_> = classes.iter().map(|c| c.class.id).collect();
-    let cfg = NavBakeConfig { classes, areas: areas(), backend_tag: sf_nav_recast::BAKE_TAG.into() };
+    let cfg = NavBakeConfig { classes, areas: areas(), backend_tag: ol_nav_recast::BAKE_TAG.into() };
     let bake = NavBake::new(source, Arc::new(backend), cfg).map_err(|e| e.to_string())?;
     bake.register(&mut baker);
     let keys: Vec<TileKey> = ids.into_iter().flat_map(|class| bake.tile_keys(ws, class)).collect();
-    let products: Vec<ProductKey> = keys.iter().map(|k| ProductKey::new(sf_nav_bake::TILES, sf_nav_bake::tile_subject(k))).collect();
+    let products: Vec<ProductKey> = keys.iter().map(|k| ProductKey::new(ol_nav_bake::TILES, ol_nav_bake::tile_subject(k))).collect();
     let report = baker.bake(&products);
     if let Some((k, e)) = report.failures().next() {
         return Err(format!("{k}: {e}"));
@@ -283,7 +283,7 @@ pub fn build_with(level: &Level, solids: &[Solid], ws: &WorldspaceId, store: Sto
             tiles.push((key, tile));
         }
     }
-    let built = baker.step_stats().get(sf_nav_bake::TILES).map_or(0, |s| usize::try_from(s.built).unwrap_or(usize::MAX));
+    let built = baker.step_stats().get(ol_nav_bake::TILES).map_or(0, |s| usize::try_from(s.built).unwrap_or(usize::MAX));
     Ok(LevelNav { tiles, planned: products.len(), built, ms: started.elapsed().as_secs_f64() * 1e3 })
 }
 
@@ -309,7 +309,7 @@ pub fn add(app: &mut App, level: &Level, solids: &[Solid], ws: &WorldspaceId, st
     let root = store.root().join("level-nav");
     let built_with = app.world().get_resource::<LevelNavClasses>().map_or_else(base_classes, |c| c.0.clone());
     if built_with.is_empty() {
-        warn!("nav: level {}: no navmesh: no walking agent in the records ({})", level.name, sf_nav::agents::KIND);
+        warn!("nav: level {}: no navmesh: no walking agent in the records ({})", level.name, ol_nav::agents::KIND);
         return;
     }
     let nav = match Store::open(&root).map_err(|e| format!("{}: {e}", root.display())).and_then(|s| build_with(level, solids, ws, s, built_with.clone())) {
@@ -350,9 +350,9 @@ pub fn insert(backend: &mut dyn NavBackend, nav: &LevelNav) -> usize {
     let mut failed = 0;
     for (key, tile) in &nav.tiles {
         match backend.add_tile(key.clone(), &tile.blob) {
-            Ok(_) | Err(sf_nav::NavError::TileLoaded(_)) => {}
+            Ok(_) | Err(ol_nav::NavError::TileLoaded(_)) => {}
             Err(e) => {
-                warn!("nav: level tile {}: {e}", sf_nav_bake::tile_subject(key));
+                warn!("nav: level tile {}: {e}", ol_nav_bake::tile_subject(key));
                 failed += 1;
             }
         }
@@ -372,8 +372,8 @@ mod tests {
             ])"#,
         )
         .unwrap();
-        let rules = sf_vfs::MemSource::new("rules").with(sf_action::BASE_RULES_PATH, sf_action::BASE_RULES.as_str());
-        let vfs = sf_vfs::Vfs::builder().mount(rules.with(sf_action::TRAVERSAL_RULES_PATH, sf_action::TRAVERSAL_RULES.as_str())).build();
+        let rules = ol_vfs::MemSource::new("rules").with(ol_action::BASE_RULES_PATH, ol_action::BASE_RULES.as_str());
+        let vfs = ol_vfs::Vfs::builder().mount(rules.with(ol_action::TRAVERSAL_RULES_PATH, ol_action::TRAVERSAL_RULES.as_str())).build();
         let links = |sets: &[OverrideSet]| {
             let mut app = App::new();
             // The game registers the same tunables with its walkers (BG-480: every level stopped at its start).
@@ -388,7 +388,7 @@ mod tests {
         };
         let all = links(&[]);
         assert!(all >= 24, "a mantle and a drop per metre of a 6 m block: {all}");
-        let overrides = vec![sf_tunables_bevy::overrides::parse_set("ai.nav.link.spacing_m=3").unwrap()];
+        let overrides = vec![ol_tunables_bevy::overrides::parse_set("ai.nav.link.spacing_m=3").unwrap()];
         assert!(links(&[OverrideSet { origin: "--set".into(), overrides }]) < all);
     }
 
@@ -404,7 +404,7 @@ mod tests {
         )
         .unwrap();
         let mut db = RecordDb::new();
-        sf_nav::agents::register_kinds(&mut db).unwrap();
+        ol_nav::agents::register_kinds(&mut db).unwrap();
         let source = db.add_source("made up", &[]);
         let text = r#"[
             define(kind: "sf.nav.agent", id: "thin", value: (class: 0, radius: 0.3, height: 1.8, max_climb: 0.4,
@@ -412,9 +412,9 @@ mod tests {
             define(kind: "sf.nav.agent", id: "ox", value: (class: 6, radius: 1.0, height: 2.0, max_climb: 0.4,
                 cell_size: 0.25, cell_height: 0.1, tile_cells: 64, detail_spacing: 0.9, detail_error: 0.2)),
         ]"#;
-        assert!(sf_records::apply_record_file(&mut db, source, text, sf_records::RecordFormat::Ron).unwrap().errors.is_empty());
+        assert!(ol_records::apply_record_file(&mut db, source, text, ol_records::RecordFormat::Ron).unwrap().errors.is_empty());
         let mut app = App::new();
-        with_links(&mut app, &sf_vfs::Vfs::builder().build(), &[], Some(&db));
+        with_links(&mut app, &ol_vfs::Vfs::builder().build(), &[], Some(&db));
         let classes = app.world().resource::<LevelNavClasses>().0.clone();
         let (dir, ws) = (tempfile::tempdir().unwrap(), WorldspaceId::new("level/gap"));
         let nav = build_with(&level, &[], &ws, Store::open(dir.path()).unwrap(), classes.clone()).unwrap();
@@ -422,7 +422,7 @@ mod tests {
         assert_eq!(insert(&mut backend, &nav), 0);
         let at = |z: f64| Location::new(ws.clone(), WorldPos::from_f64(bevy::math::DVec3::new(0.0, 0.0, z)));
         let crosses = |class: u8, to: f64| {
-            let class = sf_nav::AgentClassId(class);
+            let class = ol_nav::AgentClassId(class);
             let q = PathQuery::new(class, at(-5.0), Goal::Point(at(to)), QueryFilter::for_class(&areas(), class));
             backend.find_path_now(q).unwrap().status == PathStatus::Complete
         };
@@ -441,8 +441,8 @@ mod tests {
             ])"#,
         )
         .unwrap();
-        let rules = sf_vfs::MemSource::new("rules").with(sf_action::BASE_RULES_PATH, sf_action::BASE_RULES.as_str());
-        let vfs = sf_vfs::Vfs::builder().mount(rules.with(sf_action::TRAVERSAL_RULES_PATH, sf_action::TRAVERSAL_RULES.as_str())).build();
+        let rules = ol_vfs::MemSource::new("rules").with(ol_action::BASE_RULES_PATH, ol_action::BASE_RULES.as_str());
+        let vfs = ol_vfs::Vfs::builder().mount(rules.with(ol_action::TRAVERSAL_RULES_PATH, ol_action::TRAVERSAL_RULES.as_str())).build();
         let mut app = App::new();
         with_links(&mut app, &vfs, &[], None);
         let built_with = app.world().resource::<LevelNavClasses>().0.clone();
@@ -458,13 +458,13 @@ mod tests {
             refused.extend(r.refused);
         }
         let near_tower = |why, y: f32| refused.iter().any(|(p, w)| *w == why && (p.x - 12.0).abs() < 4.0 && p.z.abs() < 4.0 && (p.y - y).abs() < 0.3);
-        assert!(near_tower(sf_nav::LinkRefusal::TooHigh, 0.0) && near_tower(sf_nav::LinkRefusal::TooDeep, 5.0));
+        assert!(near_tower(ol_nav::LinkRefusal::TooHigh, 0.0) && near_tower(ol_nav::LinkRefusal::TooDeep, 5.0));
         let elsewhere = TileKey { ws: WorldspaceId::new("elsewhere"), ..nav.tiles[0].0.clone() };
         assert!(reports(&elsewhere).is_none());
     }
 
-    use sf_nav::{Goal, PathQuery, PathStatus, QueryFilter};
-    use sf_world::Location;
+    use ol_nav::{Goal, PathQuery, PathStatus, QueryFilter};
+    use ol_world::Location;
 
     use super::*;
 

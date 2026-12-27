@@ -12,13 +12,13 @@ use glam::{DVec3, Quat};
 use mw_interaction::material::{Material, WOOD};
 use mw_interaction::tunables::MATERIAL_WOOD_IGNITE;
 use mw_interaction::Breakable;
-use sf_ai::NoiseKindId;
-use sf_interaction::InteractableDef;
-use sf_interaction_bevy::{Destructibles, FireCandidates, InteractionDefs, InteractionMaterials};
-use sf_records::RecordId;
-use sf_tunables_bevy::{SetBy, Tunables};
-use sf_world::{PlacementClass, PlacementId};
-use sf_world_bevy::{ActivateCx, PlacementSpawner, WorldOverlay};
+use ol_ai::NoiseKindId;
+use ol_interaction::InteractableDef;
+use ol_interaction_bevy::{Destructibles, FireCandidates, InteractionDefs, InteractionMaterials};
+use ol_records::RecordId;
+use ol_tunables_bevy::{SetBy, Tunables};
+use ol_world::{PlacementClass, PlacementId};
+use ol_world_bevy::{ActivateCx, PlacementSpawner, WorldOverlay};
 
 use crate::index::FurnitureHook;
 use crate::noise::KIND_BASE;
@@ -53,7 +53,7 @@ fn material_app() -> App {
     app
 }
 
-fn enter(app: &mut App, p: &sf_world::IndexedPlacement) {
+fn enter(app: &mut App, p: &ol_world::IndexedPlacement) {
     let hook = FurnitureHook(Arc::new(Nothing));
     let world = app.world_mut();
     let cell_entity = world.spawn_empty().id();

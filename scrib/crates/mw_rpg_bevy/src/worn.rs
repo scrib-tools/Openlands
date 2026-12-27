@@ -1,6 +1,6 @@
 //! Worn enchantments (effects-adapter.md "As built (A6, worn items)"): a constant effect enchantment acts while its item
 //! is worn. [`feed_worn`] keeps the player's `WornSources` equal to the equipped slots every fixed tick, and
-//! `sf_effects_bevy` starts and ends the difference: whatever takes the item away (inventory, drop, sale, script, load)
+//! `ol_effects_bevy` starts and ends the difference: whatever takes the item away (inventory, drop, sale, script, load)
 //! ends its effect. Off (`magic.worn.enabled`, the default until the owner has tried it) nothing counts as worn.
 //!
 //! Ported from `OpenMW` `ca5e2576bfeb8fa64b53fdc8a31fefc360decc2f` `apps/openmw/mwmechanics/activespells.cpp`
@@ -14,12 +14,12 @@ use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use mw_effects::{EnchantGmst, EnchantTrigger, MwEffectGmst, MwEffects, MwEnchantment};
 use mw_game_core::player::{HOST_KEY, PlayerCharacter};
-use sf_effects_bevy::sf_effects::{ItemKey, WornSource};
-use sf_effects_bevy::{EffectSystems, WornSources};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::Loadout;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
+use ol_effects_bevy::ol_effects::{ItemKey, WornSource};
+use ol_effects_bevy::{EffectSystems, WornSources};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::Loadout;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
 
 use crate::dialogue::Rpg;
 use crate::effects::{MwEffectGmstRes, MwEffectsRes};

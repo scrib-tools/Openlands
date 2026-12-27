@@ -1,12 +1,12 @@
 //! The keybinds screen (ui.md "Keybinds screen (U6)") over the player's keymap
-//! (`sf_ui_bevy::UiKeymap`) and the capture flow (`sf_ui_bevy::UiRebinder`).
+//! (`ol_ui_bevy::UiKeymap`) and the capture flow (`ol_ui_bevy::UiRebinder`).
 //!
 //! A full screen of the kit. A row per action of the context (label, one cell per keyboard/mouse slot, one per gamepad
 //! slot, reset), keyed by action, under the groups of the `ui.option_page` record [`KEYBINDS_PAGE`], whose rows are
 //! `<context>.<action>` (heading `set-group-<id>`); an action it does not name follows under its context (heading
 //! `set-group-<context>`, else the context made readable). Below the list "reset all", which asks first. Confirm on a slot captures the
 //! next input (overlay); a conflict asks swap / unbind / keep both / cancel; Context1 clears a
-//! slot. An action offering hold / toggle (`sf_ui::PressMode`) gets a cell before reset that
+//! slot. An action offering hold / toggle (`ol_ui::PressMode`) gets a cell before reset that
 //! switches it. Glyphs follow the last-used pad family. Focus is the screen's own (a grid of
 //! cells), so it moves predictably by row and column with the d-pad, stick or arrows.
 
@@ -19,8 +19,8 @@ use bevy_text::TextColor;
 use bevy_ui::ScrollPosition;
 use bevy_ui::prelude::*;
 use bevy_ui_widgets::Activate;
-use sf_ui::{ActionRef, Device, KeybindRow, KeymapError, Localizer, records::OptionGroupDef, Keymap, PadFamily, PressMode, RebindEvent, Resolution, SlotRef};
-use sf_ui_bevy::{
+use ol_ui::{ActionRef, Device, KeybindRow, KeymapError, Localizer, records::OptionGroupDef, Keymap, PadFamily, PressMode, RebindEvent, Resolution, SlotRef};
+use ol_ui_bevy::{
     GamepadFamily, ScreenStackRes, UiAction, UiActionEvent, UiHandlesBack, UiKeymap, UiLocalizer,
     UiNavEvent, UiOwnsFocus, UiRebindEvent, UiRebinder, UiRegistryRes, UiScreenRoot,
 };

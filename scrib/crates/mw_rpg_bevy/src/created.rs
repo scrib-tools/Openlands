@@ -29,9 +29,9 @@ use bevy_log::prelude::*;
 use mw_boot_bevy::hot_reload::LiveRecords;
 use mw_rpg::MwEquipRules;
 use serde::Serialize;
-use sf_effects_bevy::sf_effects::{SPELL_RECORD, SpellData};
-use sf_records::{RecordDb, RecordId, SourceId, Value};
-use sf_save_bevy::sections::{CreatedRecord, RecordOverlay, SavedValue, Skipped};
+use ol_effects_bevy::ol_effects::{SPELL_RECORD, SpellData};
+use ol_records::{RecordDb, RecordId, SourceId, Value};
+use ol_save_bevy::sections::{CreatedRecord, RecordOverlay, SavedValue, Skipped};
 use tes3::esp::Spell;
 
 use crate::chargen::PlayerIdentity;

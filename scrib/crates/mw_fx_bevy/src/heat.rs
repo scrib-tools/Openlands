@@ -1,4 +1,4 @@
-//! Heat haze in the game (superfargoth `docs/specs/heat-haze.md`): [`HeatPlugin`] with its library filled from the loaded records
+//! Heat haze in the game (openlands `docs/specs/heat-haze.md`): [`HeatPlugin`] with its library filled from the loaded records
 //! (`sf.heat.source`), again after a records reload, so saving `records/heat.ron` shows on what is hot. Off until `heat.enabled` is on.
 //!
 //! The fires of the world: who places a light that is a fire marks it with [`FireLight`], and the light's row of `mw.light.heat`
@@ -12,9 +12,9 @@ use bevy_app::{App, Plugin, PreUpdate};
 use bevy_ecs::prelude::*;
 use mw_boot_bevy::hot_reload::{LiveRecords, RecordsChanged};
 use mw_world::light_heat::LightHeat;
-use sf_heat_bevy::sf_heat::Library;
-use sf_heat_bevy::{HeatLibrary, HeatPlugin, HeatSource};
-use sf_records::{RecordDb, RecordId};
+use ol_heat_bevy::ol_heat::Library;
+use ol_heat_bevy::{HeatLibrary, HeatPlugin, HeatSource};
+use ol_records::{RecordDb, RecordId};
 
 #[cfg(test)]
 #[path = "heat_tests.rs"]

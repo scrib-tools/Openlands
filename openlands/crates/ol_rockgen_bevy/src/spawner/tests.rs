@@ -9,12 +9,12 @@ use bevy_ecs::prelude::*;
 use bevy_math::{IVec3, Vec3};
 use bevy_mesh::{Mesh, Mesh3d};
 use bevy_transform::components::Transform;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_rockgen::placed::{Libraries, model_id};
-use sf_rockgen::{Aabb, Library, RockLods, RockMesh, Variant};
-use sf_vfs::VfsPath;
-use sf_world::{IndexedPlacement, Level, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
-use sf_world_bevy::{EndInputs, LoadedModel, PlacementSpawner, SpawnCx, StaticGpuCulling, shared_range};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_rockgen::placed::{Libraries, model_id};
+use ol_rockgen::{Aabb, Library, RockLods, RockMesh, Variant};
+use ol_vfs::VfsPath;
+use ol_world::{IndexedPlacement, Level, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
+use ol_world_bevy::{EndInputs, LoadedModel, PlacementSpawner, SpawnCx, StaticGpuCulling, shared_range};
 
 use super::{RockMaterialSet, RockSpawner};
 use crate::{RockLodSettings, lod_ranges};
@@ -72,7 +72,7 @@ fn rock(key: &[u8], model: &str) -> IndexedPlacement {
 fn spawn(world: &mut World, spawner: &RockSpawner, rock: &IndexedPlacement, max_distance: f32, end_band: f32) -> (Entity, u32) {
     let parent = world.spawn(Transform::IDENTITY).id();
     let layers = RenderLayers::default();
-    let lod = sf_model::LodScreen::default();
+    let lod = ol_model::LodScreen::default();
     let model: Option<&LoadedModel> = None;
     let cx = SpawnCx {
         worldspace: &WorldspaceId::new("test"),

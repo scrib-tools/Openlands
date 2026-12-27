@@ -8,7 +8,7 @@ struct Atmosphere {
     outer_radius: f32,
     /// Transform from world space to atmosphere space, inverse of the atmosphere entity's transform
     world_to_atmosphere: mat4x4<f32>,
-    // superfargoth patch (own, P1: live medium scales): the medium's terms (at most
+    // openlands patch (own, P1: live medium scales): the medium's terms (at most
     // `MAX_MEDIUM_TERMS` = 8, `medium.rs`) and each term's coefficients (m^-1, xyz) times its
     // live `ScatteringMediumScales`, multiplied into the unit falloff and phase LUTs.
     medium_term_count: u32,
@@ -29,7 +29,7 @@ struct AtmosphereSettings {
     aerial_view_lut_max_distance: f32,
     sky_max_samples: u32,
     rendering_method: u32,
-    // superfargoth patch (own, N2: sky glow): zenith radiance (cd/m², linear) and
+    // openlands patch (own, N2: sky glow): zenith radiance (cd/m², linear) and
     // horizon/zenith ratio of the sky's own glow (`functions::airglow`).
     airglow: vec3<f32>,
     airglow_horizon: f32,

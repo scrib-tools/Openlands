@@ -1,4 +1,4 @@
-//! Variant libraries as an `sf_bake` product (feature `bake`; rockgen.md "When generation runs": boulder libraries
+//! Variant libraries as an `ol_bake` product (feature `bake`; rockgen.md "When generation runs": boulder libraries
 //! bake once, keyed by the parameters and the seed; slice RG-2b).
 //!
 //! | Step | Subject | Reads | Output |
@@ -13,7 +13,7 @@
 
 use std::collections::BTreeMap;
 
-use sf_bake::{BakeError, PlanCx, ProductKey, RunCx, Step};
+use ol_bake::{BakeError, PlanCx, ProductKey, RunCx, Step};
 
 use crate::library::LIBRARY_FORMAT;
 use crate::noise::mix64;

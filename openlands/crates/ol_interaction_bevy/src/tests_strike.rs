@@ -8,16 +8,16 @@ use std::time::Duration;
 use bevy_app::TaskPoolPlugin;
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
 use glam::{Quat, Vec3};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_ids::PlayerKey;
-use sf_interaction::{UserKey, body_damage};
-use sf_physics_bevy::sf_physics::{BodyDesc, BodyId, BodyKind, CharacterShape, HolderLimits, Layer, ShapeRef};
-use sf_physics_bevy::{CarryInput, CharacterCapsule, Holder, ImpactOnCharacter, Physics, PhysicsBody, PhysicsPlugin, TickView};
-use sf_records::RecordId;
-use sf_script_bevy::PLAYER;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_world::WorldspaceId;
-use sf_world_bevy::ActiveWorldspace;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_ids::PlayerKey;
+use ol_interaction::{UserKey, body_damage};
+use ol_physics_bevy::ol_physics::{BodyDesc, BodyId, BodyKind, CharacterShape, HolderLimits, Layer, ShapeRef};
+use ol_physics_bevy::{CarryInput, CharacterCapsule, Holder, ImpactOnCharacter, Physics, PhysicsBody, PhysicsPlugin, TickView};
+use ol_records::RecordId;
+use ol_script_bevy::PLAYER;
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_world::WorldspaceId;
+use ol_world_bevy::ActiveWorldspace;
 use smallvec::SmallVec;
 
 use super::*;
@@ -44,8 +44,8 @@ fn count(mut impacts: MessageReader<ImpactOnCharacter>, mut n: ResMut<Reported>)
 #[derive(Resource)]
 struct Fragile(BodyId);
 
-fn shatter(fragile: Option<Res<Fragile>>, events: Res<sf_physics_bevy::PhysicsEvents>, mut physics: ResMut<Physics>) {
-    use sf_physics_bevy::sf_physics::PhysicsEvent;
+fn shatter(fragile: Option<Res<Fragile>>, events: Res<ol_physics_bevy::PhysicsEvents>, mut physics: ResMut<Physics>) {
+    use ol_physics_bevy::ol_physics::PhysicsEvent;
     let Some(f) = fragile else { return };
     if events.0.iter().any(|e| matches!(e, PhysicsEvent::Hit { by, .. } if *by == f.0)) {
         physics.worlds.active_world_mut().unwrap().remove(f.0);

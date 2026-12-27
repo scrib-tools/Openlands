@@ -22,9 +22,9 @@ use bevy_render::render_resource::binding_types::{
 use bevy_render::render_resource::{
     BindGroupLayoutDescriptor, BindGroupLayoutEntries, SamplerBindingType, ShaderStages, StorageTextureAccess, TextureFormat,
 };
-use sf_shore::sand::{EMPTY_BODY, GROUND, ORIGIN, SAND_PARAMS_SIZE, SEEP, TILE, SandParams, transit_side};
-use sf_shore::solids::f16_bits;
-use sf_shore::ShoreSetup;
+use ol_shore::sand::{EMPTY_BODY, GROUND, ORIGIN, SAND_PARAMS_SIZE, SEEP, TILE, SandParams, transit_side};
+use ol_shore::solids::f16_bits;
+use ol_shore::ShoreSetup;
 
 use crate::gpu::{filtered, make_bind_group, make_texture, raw_layout, tex_bind};
 
@@ -316,7 +316,7 @@ fn upload_r16(queue: &wgpu::Queue, texture: &wgpu::Texture, cells: u32, data: &[
 
 /// [`SandGpu::world`] of a grid framed by `frame` (`ShoreFrame`: centre and axes in world XZ).
 #[must_use]
-pub fn sand_world(frame: &sf_shore::ShoreFrame) -> [f32; 6] {
+pub fn sand_world(frame: &ol_shore::ShoreFrame) -> [f32; 6] {
     [frame.at.x, frame.at.y, frame.ex.x, frame.ex.y, frame.ez.x, frame.ez.y]
 }
 

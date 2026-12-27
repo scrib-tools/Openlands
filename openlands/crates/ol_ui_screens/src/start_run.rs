@@ -1,4 +1,4 @@
-//! What stands between the setup's steps (`sf_ui::setup::SetupRun`), the mods ([`StartModHost`]) and the start page: [`StartRunPlugin`] fills
+//! What stands between the setup's steps (`ol_ui::setup::SetupRun`), the mods ([`StartModHost`]) and the start page: [`StartRunPlugin`] fills
 //! [`StartPageModel`] when something is another than before, answers [`StartIntent`] and tells the host the end ([`StartEnd`]).
 //!
 //! - A folder that is wanted, "Another folder" and "Add mods" open the folder page of the setup screen over the start page, in the screen [`FOLDER_SCREEN`].
@@ -13,10 +13,10 @@ use std::time::{Duration, Instant};
 use bevy_app::{App, Plugin, Update};
 use bevy_ecs::prelude::*;
 use bevy_log::warn;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_ui::setup::{SetupReason, SetupRun, SetupState, SetupWhy};
-use sf_ui::setup_parts::PartState;
-use sf_ui_bevy::{FileDragAndDrop, ScreenStackRes, UiLocalizer, UiRegistryRes, UiScreenRoot};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_ui::setup::{SetupReason, SetupRun, SetupState, SetupWhy};
+use ol_ui::setup_parts::PartState;
+use ol_ui_bevy::{FileDragAndDrop, ScreenStackRes, UiLocalizer, UiRegistryRes, UiScreenRoot};
 
 use crate::setup_labels::SetupLabels;
 use crate::setup_run::{FolderWalk, SetupDriver, SetupPlugin, SetupRules};
@@ -260,7 +260,7 @@ impl StartDriver {
     }
 }
 
-/// The systems of [`StartDriver`] (module docs) and their tunables. Needs [`crate::SfScreensPlugin`].
+/// The systems of [`StartDriver`] (module docs) and their tunables. Needs [`crate::OlScreensPlugin`].
 pub struct StartRunPlugin;
 
 impl Plugin for StartRunPlugin {

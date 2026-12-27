@@ -391,9 +391,9 @@ fn gauge(
         #[allow(clippy::cast_precision_loss)] // counts as gauge values
         {
             counters.set_named("textures/gpu_mib", "MiB", mib(s.gpu_bytes));
-            counters.set_named("textures/images", sf_diag::unit::COUNT, s.images as f64);
-            counters.set_named("materials/normal_no_tangent", sf_diag::unit::COUNT, s.normal_no_tangent as f64);
-            counters.set_named("materials/normal_no_uv0", sf_diag::unit::COUNT, s.normal_no_uv0 as f64);
+            counters.set_named("textures/images", ol_diag::unit::COUNT, s.images as f64);
+            counters.set_named("materials/normal_no_tangent", ol_diag::unit::COUNT, s.normal_no_tangent as f64);
+            counters.set_named("materials/normal_no_uv0", ol_diag::unit::COUNT, s.normal_no_uv0 as f64);
         }
     }
 }

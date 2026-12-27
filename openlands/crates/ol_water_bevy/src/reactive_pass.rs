@@ -14,7 +14,7 @@ use bevy_render::render_resource::{
 use bevy_render::renderer::{RenderContext, RenderDevice, RenderQueue, ViewQuery};
 use bevy_render::texture::GpuImage;
 use bevy_shader::Shader;
-use sf_water::Window;
+use ol_water::Window;
 
 use crate::reactive::{reactive_layouts, BodyGpu, ReactiveTick, REACTIVE_PX, TICK_S};
 use crate::render::{WaterRender, WaterView};

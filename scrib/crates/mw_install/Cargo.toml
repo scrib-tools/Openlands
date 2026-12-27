@@ -10,6 +10,7 @@ publish = false
 doctest = false
 
 [dependencies]
+dirs.workspace = true
 encoding_rs.workspace = true
 thiserror.workspace = true
 

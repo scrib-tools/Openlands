@@ -1,4 +1,4 @@
-//! Where moss grows (moss.md "The mask"): the CPU twin of `surface_moss_*` in `sf_surface_bevy`'s `layer.wesl`, for tests
+//! Where moss grows (moss.md "The mask"): the CPU twin of `surface_moss_*` in `ol_surface_bevy`'s `layer.wesl`, for tests
 //! and tools. One function for terrain and everything that stands on it, so stone and ground beside each other agree.
 //!
 //! - Facing: the top, and `side_share` of the shady side; nothing on faces that look down.
@@ -32,7 +32,7 @@ pub const MOSS_AGE_SCALE: f32 = 4.0;
 // tunables: const (shape of the mask, twin of the shader; the live values are `MossLook`)
 pub const MOSS_AXIS_MIN: f32 = 0.02;
 
-/// The shader's constants under their names there (a `sf_surface_bevy` test compares them).
+/// The shader's constants under their names there (a `ol_surface_bevy` test compares them).
 pub const SHADER_CONSTANTS: [(&str, f32); 8] = [
     ("MOSS_UP_LOW", MOSS_UP_LOW),
     ("MOSS_UP_HIGH", MOSS_UP_HIGH),
@@ -44,7 +44,7 @@ pub const SHADER_CONSTANTS: [(&str, f32); 8] = [
     ("MOSS_AXIS_MIN", MOSS_AXIS_MIN),
 ];
 
-/// The live values (`surface.moss.*`, `sf_surface_bevy::moss`).
+/// The live values (`surface.moss.*`, `ol_surface_bevy::moss`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MossLook {
     /// Times the climates' own.

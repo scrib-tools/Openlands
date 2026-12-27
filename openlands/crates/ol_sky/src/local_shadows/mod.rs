@@ -36,7 +36,7 @@ pub const FACES: usize = 6; // tunables: const (layout: the six cube faces)
 /// that never comes: the light was not extracted that frame).
 const MAX_INFLIGHT_FRAMES: u64 = 8; // tunables: const (capacity: plans in flight)
 
-/// The host's id of a light (an entity's bits in `sf_sky_bevy`).
+/// The host's id of a light (an entity's bits in `ol_sky_bevy`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct LightId(pub u64);
 

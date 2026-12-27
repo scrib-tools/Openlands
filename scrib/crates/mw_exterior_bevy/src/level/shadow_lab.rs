@@ -34,7 +34,7 @@
 
 use bevy::prelude::*;
 use mw_assets::lights::CarriedLight;
-use sf_sky_bevy::GameClock;
+use ol_sky_bevy::GameClock;
 
 /// The level's name (`levels/shadow-lab.ron`).
 pub const NAME: &str = "shadow-lab";
@@ -169,7 +169,7 @@ fn animate_movers(
             Some((_, home)) => *home,
             None if matches!(name.as_str(), "mover-arm" | "mover-block" | "lantern-mover") => {
                 placed.push((entity, *transform));
-                commands.entity(entity).insert(sf_sky_bevy::lamp_cache::LampShadowMobility::Movable);
+                commands.entity(entity).insert(ol_sky_bevy::lamp_cache::LampShadowMobility::Movable);
                 *transform
             }
             None => continue,
@@ -198,9 +198,9 @@ fn run_clock(clock: Option<ResMut<GameClock>>, mut done: Local<bool>) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sf_level::Level;
-    use sf_sky_bevy::SunDirectionStepping;
-    use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+    use ol_level::Level;
+    use ol_sky_bevy::SunDirectionStepping;
+    use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
     fn level() -> Level {
         super::super::find(NAME).expect("shadow-lab parses").1
@@ -241,7 +241,7 @@ mod tests {
 
         let mut app = App::new();
         app.add_plugins((MinimalPlugins, TunablesPlugin)).init_resource::<SunDirectionStepping>();
-        sf_sky_bevy::bind_sun_step_tunables(&mut app);
+        ol_sky_bevy::bind_sun_step_tunables(&mut app);
         app.update();
         assert!(app.world().resource::<SunDirectionStepping>().0.enabled, "arm A: stepped");
         app.world_mut().write_message(SetTunable::new("shadow.sun.step", "false", SetBy::Console));
@@ -291,9 +291,9 @@ mod tests {
         }
 
         let mut app = App::new();
-        app.add_plugins((MinimalPlugins, TunablesPlugin, sf_sky_bevy::PointShadowPlugin));
+        app.add_plugins((MinimalPlugins, TunablesPlugin, ol_sky_bevy::PointShadowPlugin));
         app.update();
-        let handover = |app: &App| app.world().resource::<sf_sky_bevy::lamp_cache::LampShadowCache>().config.settle_handover;
+        let handover = |app: &App| app.world().resource::<ol_sky_bevy::lamp_cache::LampShadowCache>().config.settle_handover;
         assert!(handover(&app), "arm A: hand-over");
         app.world_mut().write_message(SetTunable::new("shadow.lamp.cache.settle_handover", "false", SetBy::Console));
         app.update();
@@ -312,9 +312,9 @@ mod tests {
             assert!(entry.contains(needle), "level-shadow-lab-lantern-v2 lacks {needle}");
         }
         let mut app = App::new();
-        app.add_plugins((MinimalPlugins, TunablesPlugin, sf_sky_bevy::PointShadowPlugin));
+        app.add_plugins((MinimalPlugins, TunablesPlugin, ol_sky_bevy::PointShadowPlugin));
         app.update();
-        let v2 = |app: &App| app.world().resource::<sf_sky_bevy::local_shadows::LocalShadowsSettings>().v2;
+        let v2 = |app: &App| app.world().resource::<ol_sky_bevy::local_shadows::LocalShadowsSettings>().v2;
         assert!(v2(&app), "on by default (owner 2026-11-30)");
         app.world_mut().write_message(SetTunable::new("shadow.lamp.v2", "false", SetBy::Console));
         app.update();
@@ -329,7 +329,7 @@ mod tests {
     /// wall, is a moving caster drawn over it.
     #[test]
     fn the_lantern_corner_has_world_statics_and_a_mover_between_lamp_and_wall() {
-        use sf_sky_bevy::lamp_cache::LampShadowMobility;
+        use ol_sky_bevy::lamp_cache::LampShadowMobility;
         let level = level();
         let mover = level.objects.iter().find(|o| o.name.as_deref() == Some("lantern-mover")).expect("lantern-mover");
         let wall = level.objects.iter().find(|o| o.name.as_deref() == Some("lantern-wall")).expect("lantern-wall");
@@ -360,24 +360,24 @@ mod tests {
     /// and nothing of what the other does, and its scene switches the gate live.
     #[test]
     fn the_porch_lamp_hangs_in_the_shade_and_its_twin_in_the_sun() {
-        use sf_controller::{StaticShape, StaticWorld, SurfaceNames};
-        use sf_coords::WorldPos;
+        use ol_controller::{StaticShape, StaticWorld, SurfaceNames};
+        use ol_coords::WorldPos;
         let level = super::super::find("lamp-porch").expect("lamp-porch parses").1;
         assert!(level.cameras.iter().any(|c| c.name == "both"), "camera both");
         let mut world = StaticWorld::new(WorldPos::from_f64(bevy::math::DVec3::ZERO));
         for object in &level.objects {
-            let mesh = sf_level_bevy::place::collision(object, &object.mesh(), &mut SurfaceNames::default());
+            let mesh = ol_level_bevy::place::collision(object, &object.mesh(), &mut SurfaceNames::default());
             let shape = StaticShape::new(&mesh).expect("a solid object");
-            world.insert(&std::sync::Arc::new(shape), sf_coords::WorldTransform::from_pos(WorldPos::from_f64(object.at.as_dvec3())));
+            world.insert(&std::sync::Arc::new(shape), ol_coords::WorldTransform::from_pos(WorldPos::from_f64(object.at.as_dvec3())));
         }
         world.rebuild();
-        let sky = sf_sky_bevy::sf_sky::SkySettings::default();
-        let noon = sky.evaluate(&sf_sky_bevy::sf_sky::SkyClock::at(172.0, 12.0, &sky.calendar), &sf_sky_bevy::sf_sky::Weather::default());
-        let settings = sf_lamp_place_bevy::LampPlaceSettings::default();
+        let sky = ol_sky_bevy::ol_sky::SkySettings::default();
+        let noon = sky.evaluate(&ol_sky_bevy::ol_sky::SkyClock::at(172.0, 12.0, &sky.calendar), &ol_sky_bevy::ol_sky::Weather::default());
+        let settings = ol_lamp_place_bevy::LampPlaceSettings::default();
         let rig = level.lights.as_ref().expect("two lamps");
         let mut sun = Vec::new();
         for at in rig.positions(0.0) {
-            let place = sf_lamp_place_bevy::place_of(&world, WorldPos::from_f64(at.as_dvec3()), 4.0 * rig.radius, Some(noon.sun.direction), &settings);
+            let place = ol_lamp_place_bevy::place_of(&world, WorldPos::from_f64(at.as_dvec3()), 4.0 * rig.radius, Some(noon.sun.direction), &settings);
             sun.push((at.x > 0.0, place.expect("ground under it").day.beam));
         }
         sun.sort_unstable();
@@ -412,9 +412,9 @@ mod tests {
         }
 
         let mut app = App::new();
-        app.add_plugins((MinimalPlugins, TunablesPlugin, sf_sky_bevy::PointShadowPlugin));
+        app.add_plugins((MinimalPlugins, TunablesPlugin, ol_sky_bevy::PointShadowPlugin));
         app.update();
-        let tiers = |app: &App| app.world().resource::<sf_sky_bevy::LampShadowAtlas>().config.screen_tiers;
+        let tiers = |app: &App| app.world().resource::<ol_sky_bevy::LampShadowAtlas>().config.screen_tiers;
         assert!(tiers(&app), "arm A: screen tiers");
         app.world_mut().write_message(SetTunable::new("shadow.lamp.atlas.screen_tiers", "false", SetBy::Console));
         app.update();
@@ -466,12 +466,12 @@ mod tests {
         }
 
         let mut app = App::new();
-        app.add_plugins((MinimalPlugins, TunablesPlugin, sf_sky_bevy::ShadowQualityPlugin))
-            .init_resource::<sf_sky_bevy::SkyRenderOptions>()
-            .init_resource::<sf_sky_bevy::UpscalingSetting>();
+        app.add_plugins((MinimalPlugins, TunablesPlugin, ol_sky_bevy::ShadowQualityPlugin))
+            .init_resource::<ol_sky_bevy::SkyRenderOptions>()
+            .init_resource::<ol_sky_bevy::UpscalingSetting>();
         add(&mut app, "kernel");
         assert!(!app.world().contains_resource::<Lantern>(), "the kernel view adds no clock or lantern systems");
-        let camera = app.world_mut().spawn(sf_sky_bevy::ViewQualityCamera).id();
+        let camera = app.world_mut().spawn(ol_sky_bevy::ViewQualityCamera).id();
         app.world_mut().write_message(SetTunable::new("render.upscaling", "quality", SetBy::Console));
         app.update();
         app.update();
@@ -506,16 +506,16 @@ mod tests {
         }
 
         let mut app = App::new();
-        app.add_plugins((MinimalPlugins, TunablesPlugin, sf_sky_bevy::ShadowQualityPlugin)).init_resource::<sf_sky_bevy::SunCascadeHold>();
+        app.add_plugins((MinimalPlugins, TunablesPlugin, ol_sky_bevy::ShadowQualityPlugin)).init_resource::<ol_sky_bevy::SunCascadeHold>();
         add(&mut app, "movers");
         assert!(!app.world().contains_resource::<Lantern>(), "clock held, no lantern keys");
         let arm = app.world_mut().spawn((super::super::LevelObject, Name::new("mover-arm"), Transform::default())).id();
         let block = app.world_mut().spawn((super::super::LevelObject, Name::new("mover-block"), Transform::default())).id();
         app.update();
-        assert!(!app.world().resource::<sf_sky_bevy::SunCascadeHold>().0.movers, "default: the old hold (F7 reverted, SH-42)");
+        assert!(!app.world().resource::<ol_sky_bevy::SunCascadeHold>().0.movers, "default: the old hold (F7 reverted, SH-42)");
         app.world_mut().write_message(SetTunable::new("shadow.sun.hold.movers", "true", SetBy::Console));
         app.update();
-        assert!(app.world().resource::<sf_sky_bevy::SunCascadeHold>().0.movers, "arm A: movers redraw");
+        assert!(app.world().resource::<ol_sky_bevy::SunCascadeHold>().0.movers, "arm A: movers redraw");
         let pose = |app: &App| (app.world().get::<Transform>(arm).expect("arm").rotation, app.world().get::<Transform>(block).expect("block").translation);
         let before = pose(&app);
         std::thread::sleep(std::time::Duration::from_millis(20));
@@ -524,7 +524,7 @@ mod tests {
         assert!(before.0 != after.0 && before.1 != after.1, "both casters move: {before:?} -> {after:?}");
         app.world_mut().write_message(SetTunable::new("shadow.sun.hold.movers", "false", SetBy::Console));
         app.update();
-        assert!(!app.world().resource::<sf_sky_bevy::SunCascadeHold>().0.movers, "arm B: the old hold");
+        assert!(!app.world().resource::<ol_sky_bevy::SunCascadeHold>().0.movers, "arm B: the old hold");
     }
 
     /// SH-43 is reachable (F8): the contact corner (a table with small things, a candle within
@@ -556,7 +556,7 @@ mod tests {
         }
 
         let mut app = App::new();
-        app.add_plugins((MinimalPlugins, TunablesPlugin, sf_sky_bevy::PointShadowPlugin));
+        app.add_plugins((MinimalPlugins, TunablesPlugin, ol_sky_bevy::PointShadowPlugin));
         add(&mut app, "contact");
         assert!(!app.world().contains_resource::<Lantern>(), "clock held, no lantern keys");
         app.update();

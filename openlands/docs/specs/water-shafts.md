@@ -7,27 +7,27 @@ Wiki: `docs/wiki/engine/terrain-and-water.md`.
 
 ## U6: froxel shafts
 
-Research and sources: `superfargoth/docs/research/underwater-shafts-2026-11-28.md` (rule 0: Bevy 0.20 `VolumetricFog` /
+Research and sources: `openlands/docs/research/underwater-shafts-2026-11-28.md` (rule 0: Bevy 0.20 `VolumetricFog` /
 `FogVolume` no (box volume, scalar media, per-pixel march), #18151 a proposal only, no crate; Crest 4 has no shafts; HDRP's
 sample is volumetric fog sampling the caustics buffer (U); Abyssal Garden a half-res march). Replaces the Design bullet
 "Froxel water medium" and Plan (d). High and Ultra only; Low and Medium keep U3's analytic sun term (as Crest 4).
 
-- **Volume.** An own camera froxel grid in `sf_water_bevy` (`shafts.rs`, `water_shafts.wesl` entries `inject`,
-  `integrate`), not the atmosphere's: that one would bind cascades, body params and caustics in `sf_atmos_bevy`, and its
-  composite is off on an under view (research §3, option A). Layout and maths reuse `sf_atmos::froxel` (`sf_water` gains
-  a dependency on `sf_atmos`, both Bevy-free cores in hakari's excludes): `FroxelSettings` (size, near, far, history,
+- **Volume.** An own camera froxel grid in `ol_water_bevy` (`shafts.rs`, `water_shafts.wesl` entries `inject`,
+  `integrate`), not the atmosphere's: that one would bind cascades, body params and caustics in `ol_atmos_bevy`, and its
+  composite is off on an under view (research §3, option A). Layout and maths reuse `ol_atmos::froxel` (`ol_water` gains
+  a dependency on `ol_atmos`, both Bevy-free cores in hakari's excludes): `FroxelSettings` (size, near, far, history,
   clamp, `FroxelJitter::PerFroxel`; `max_lights` 0), exponential `slice_distance` / `slice_coord` / `slice_thickness`
   from the eye, `sample_offset`, `clip_history`, `inject_groups` / `inject_cell` (the 14² tile + one-froxel apron the
   3×3 clip reads, `froxel.rs:132-158`), `integrate_step` (scalar σ_t and T: the twin calls it once per channel with a
   one-channel scatter, the shader keeps a vec3 T). The WESL copies of those lines in
-  `water_shafts.wesl` are pinned by `*_matches_its_rust_side` tests (`sf_water_bevy` does not depend on `sf_atmos_bevy`).
+  `water_shafts.wesl` are pinned by `*_matches_its_rust_side` tests (`ol_water_bevy` does not depend on `ol_atmos_bevy`).
   Grid: High 160×90×48, Ultra 160×90×64, 0.25 to 64 m (`WaterQuality::shafts() -> Option<[u32; 3]>`, Low/Medium `None`;
   48 slices to 64 m are 12 % deep, the atmosphere's 64 slices to 384 m 11 %). Textures `Rgba16Float`: inject A/B
   (current + history) and integrated, 3 × 5.5 MB on High (7.4 MB on Ultra), per water view.
 - **When.** Per view (a `ViewQuery` node) whose medium state is `Split` or `Under` (the post draws), in `PassStage::Medium`
   after the waterline grid (U4a) and before the post; the caustics raster (U5b) ran earlier in the frame. Skipped, with
   the post on its analytic term: switch off, Low/Medium, `ℓ.y ≤ 0`, state `Above`. History per view entity (last clip-from-world, camera, grid,
-  as `sf_atmos_bevy` `History`, `render.rs:833`, plus the render frame it last ran and the origin cell). Valid only if
+  as `ol_atmos_bevy` `History`, `render.rs:833`, plus the render frame it last ran and the origin cell). Valid only if
   it ran on the previous render frame (`FrameCount`) at the same grid: the atmosphere's rule (`froxel_history_valid`,
   `render.rs:653`) works there because its prepare runs every frame and records `None` when off (`:979`); ours does not
   run on an `Above` frame, so a kept `Some(grid)` would read a history many frames stale. Floating origin: reproject with
@@ -36,7 +36,7 @@ sample is volumetric fog sampling the caustics buffer (U); Abyssal Garden a half
   jittered previous matrix, `:825-832`; ≤ 0.5 px of a 16 px tile, noted, not ours to fix).
 - **Inject** (per froxel, sample point `p` at its jittered place, distance `t_p` from the eye, `dir` the unit eye→p):
   - *Water or air.* `level` the camera body's rest level (U5d's uniform value), `band` U4d's drive band
-    (`sf_water::waterline::band`, CPU). `p.y > level + band` → air, 0 (the composite's); `p.y < level − band` → water;
+    (`ol_water::waterline::band`, CPU). `p.y > level + band` → air, 0 (the composite's); `p.y < level − band` → water;
     inside the band the sign of `waterline_s(p)` (U4a: drawn cascades + shore, `water.waterline.iterations` steps;
     bindings as `water_waterline.wesl:14-21`). The surface bounds a fully `Under` view too: froxels above it are air.
     No level clipmap exists (water.md planned one); the camera's body is the one water body the volume knows.
@@ -44,15 +44,15 @@ sample is volumetric fog sampling the caustics buffer (U); Abyssal Garden a half
     `e_key` = `sun_term` of the key light alone (U5's `key_light`), not `UnderwaterUniform::sun`, which sums every
     directional light (`medium.rs:372-379`: sun, moon, the lightning flash); the post keeps `sun − e_key` and `ambient`
     (with the sky fill) analytic. Before the atmosphere's transmittance under the raster atmosphere (the light's
-    illuminance is unattenuated there, `sf_sky_bevy/src/lib.rs:740-744`, the PBR applies it per pixel): U3's gap,
+    illuminance is unattenuated there, `ol_sky_bevy/src/lib.rs:740-744`, the PBR applies it per pixel): U3's gap,
     inherited, see Later;
     `Kd` = `water.underwater.kd_scale` (U3's falloff law, now at each froxel's depth instead of the camera's);
     `φ = (1 − g²) / (1 + g² − 2g cos θ)^{3/2}` = 4π × Henyey-Greenstein, mean 1 over the sphere (so g = 0 is today's
-    isotropic term), `g` the body's `WaterOptics::phase_g` (`sf_water/src/records.rs:148`, 0.8; `WaterLook` has no
-    such field (`sf_water_bevy/src/lib.rs:251-266`): U6c adds it and `from_optics` copies it; `mw_water` sets none, so
+    isotropic term), `g` the body's `WaterOptics::phase_g` (`ol_water/src/records.rs:148`, 0.8; `WaterLook` has no
+    such field (`ol_water_bevy/src/lib.rs:251-266`): U6c adds it and `from_optics` copies it; `mw_water` sets none, so
     0.8 on every body; into `Underwater.params.z`, free today, `medium.rs:312`), `cos θ = −dot(dir, t0)` with `t0` U5's
     flat refracted key light (forward peak: looking up at the sun through Snell's window);
-    `V = csm_at(p) · cookie_at(p)`. `csm_at`: U5d's tap, the rule of `csm_visibility` (`sf_atmos_bevy/src/shaders/
+    `V = csm_at(p) · cookie_at(p)`. `csm_at`: U5d's tap, the rule of `csm_visibility` (`ol_atmos_bevy/src/shaders/
     sun_visibility.wesl:31-48`, copied, not imported: 1 when the light's `SHADOWS_ENABLED` flag is off, cascade by forward distance vs
     `far_bound`, `textureSampleCompareLevel`, valid in compute; 1 past the cascades, no far map). It projects along ℓ,
     unrefracted, like the floor's own PBR shadow, so shafts and floor shadows agree (both lie `z (tan θ_ℓ − tan θ_t0)` off
@@ -93,21 +93,21 @@ sample is volumetric fog sampling the caustics buffer (U); Abyssal Garden a half
 - **Not lit:** point lights and torches in the water, directional lights other than the key light (the moon by day,
   the lightning flash; they stay in the analytic `sun − e_key`), translucents
   and particles (they keep reading the atmosphere's `FroxelVolume`, U3's caveat).
-- **Atmosphere skip** (U6d, optional; touches `sf_atmos_bevy`, the sky system's crate, outside this lane's crates): on a
-  fully `Under` view (`SkyOccluded`) skip `trace_pass`'s froxel inject + integrate (`sf_atmos_bevy/src/render.rs:1165-1188`;
+- **Atmosphere skip** (U6d, optional; touches `ol_atmos_bevy`, the sky system's crate, outside this lane's crates): on a
+  fully `Under` view (`SkyOccluded`) skip `trace_pass`'s froxel inject + integrate (`ol_atmos_bevy/src/render.rs:1165-1188`;
   the composite already skips the view, `:1213`), record no froxel grid for it (`History::froxels = None`, so the next
   frame above reads no stale history): the prepare's `ViewItem` query (`render.rs:772`, loop `:817`) gains `Has<bevy_pbr::SkyOccluded>`
   and the `settings` filter at `:971` drops the froxels for such a view, so `CloudView::froxels` is `None`, `trace_pass`
   skips by itself and `:979` records `None`. While the only water camera is `Under`, give translucents the 1×1×1
   stand-in (`transparent.rs:114`; `FroxelVolume` is one main-world resource). `SkyOccluded` lives only on the render
-  entity (`medium.rs:543`), so `sf_water_bevy` also inserts it on the main-world camera from its medium (a Bevy type: no
+  entity (`medium.rs:543`), so `ol_water_bevy` also inserts it on the main-world camera from its medium (a Bevy type: no
   new dependency) and `update_volume`'s `written` asks for a cloud camera without it. Saves ~0.13 ms under (`docs/ledger/perf.md:63`): the
   shafts' net cost under is then ~0; also ends the air fog on underwater translucents.
 - **Switch** `water.shafts` (FeatureSwitch "Underwater light shafts", `Effect::Skips`, `Cost::Gpu("water_shafts")`,
   `Scope::Player`, default on), part `watershafts` (`--off watershafts`), live on the Features panel; off = no dispatch, the
   post's analytic term. GPU counter `water/shafts/gpu_ms` (inject + integrate; the apply is inside `water/underwater/gpu_ms`).
-- **Tests** (`sf_water::shafts`, Bevy-free; CPU twin `column(settings, optics, light, eye, dir, m, v) -> Vec<[f32; 3]>`
-  over `sf_atmos::froxel`): `phase_n` mean 1 over the sphere (±1e-3, quadrature) at g 0, 0.5, 0.8 and `phase_n(g = 0) = 1`;
+- **Tests** (`ol_water::shafts`, Bevy-free; CPU twin `column(settings, optics, light, eye, dir, m, v) -> Vec<[f32; 3]>`
+  over `ol_atmos::froxel`): `phase_n` mean 1 over the sphere (±1e-3, quadrature) at g 0, 0.5, 0.8 and `phase_n(g = 0) = 1`;
   a level ray at the camera's depth, g 0, `M = V = 1`: every slice end equals `albedo · sun · e^{−σ_t Kd z} (1 − T(t))`
   (±1e-5 relative: `J` is constant, the step exact); a ray straight down from depth `z0`, default ocean optics, the source held at each slice's
   centre: within 2 % of the closed form
@@ -119,26 +119,26 @@ sample is volumetric fog sampling the caustics buffer (U); Abyssal Garden a half
   night), none → no shafts. Shader: naga, the `Shafts` layout, `phase_n` and the slice
   maps `*_matches_its_rust_side`; `shafts_volume_follows_quality` (Low/Medium none, High 160×90×48, Ultra 160×90×64);
   history invalid after an `Above` frame (`history_valid(last_run, frame, grid)`, Bevy-free).
-- **Build rows** (after U5a-d; U5a carries `key_light`; one deliverable each): **U6a** `sf_water::shafts` (twin,
-  `phase_n`, `water_or_air`, `post_inscatter`, `cookie_uv`, `history_valid`, `shafts::TUNABLES`, the `sf_atmos`
+- **Build rows** (after U5a-d; U5a carries `key_light`; one deliverable each): **U6a** `ol_water::shafts` (twin,
+  `phase_n`, `water_or_air`, `post_inscatter`, `cookie_uv`, `history_valid`, `shafts::TUNABLES`, the `ol_atmos`
   dependency: deny + hakari) + its tests. **U6b** inject + integrate (`shafts.rs`, `water_shafts.wesl`), volume +
   history per view, the key light's cookie bound, quality, switch, counter; host `mw_environment_bevy`
   binding, part `watershafts` (`mw_game_core` `Part`, `mw_devtools_bevy` row); tests: naga, layout, quality, switch
   registered and live, no dispatch while `Above`. **U6c** post apply (bindings, both paths, `WaterLook::phase_g` into
   `params.z`, `sun − e_key`); tests: layout + `post_inscatter` twin match. **U6d** the atmosphere skip (optional, sky
   crate; with the main-world `SkyOccluded`). **WA-20** owner check.
-- **As built U6a** (2026-11-29): `sf_water/src/shafts.rs` + `shafts_tests.rs` (11 exact tests, the list above, plus the
+- **As built U6a** (2026-11-29): `ol_water/src/shafts.rs` + `shafts_tests.rs` (11 exact tests, the list above, plus the
   default grid's ~12 % slices). `column` takes a `ShaftsRay { eye, dir, level }` and `ShaftsLight { e_key, t0, g }`;
   `volume_at` (slice 0 linear ramp, texel `s` at `(s + 1) / n`) and `rest` (`L_rest`) split `post_inscatter`;
-  `ShaftsSettings::froxels(size, history)` builds the `sf_atmos::froxel` layout (clamped, per-froxel jitter, no lights).
-  `shafts::TUNABLES` (near, far, strength) are registered by U6b2; `sf_water -> sf_atmos` added (deny ok, hakari no diff).
-- **As built U6b1** (2026-11-29): `sf_water_bevy/src/shafts.rs` + `water_shafts.wesl` (`inject`; `integrate` under
+  `ShaftsSettings::froxels(size, history)` builds the `ol_atmos::froxel` layout (clamped, per-froxel jitter, no lights).
+  `shafts::TUNABLES` (near, far, strength) are registered by U6b2; `ol_water -> ol_atmos` added (deny ok, hakari no diff).
+- **As built U6b1** (2026-11-29): `ol_water_bevy/src/shafts.rs` + `water_shafts.wesl` (`inject`; `integrate` under
   `INTEGRATE`). `ShaftsFrame` (extract: key light alone, `t0`, layout, a render-frame counter, origin cell) +
   `ShaftsBody` (band per camera); `prepare` runs only on a view carrying the post's `UnderwaterUniform` +
   `UnderwaterCaustics` (level, look × chop, swell, cookie reused), own per-view A/B + integrated textures (not
   `TextureCache`: a multi-view ping-pong could swap), `ShaftsHistory::step` (Bevy-free rule; a view not run is dropped).
   One compute pass, both dispatches, `water_shafts`. `g` is `WaterOptics::default().phase_g` until U6c. The integrated
-  alpha is the mean T (unused). sf_water re-exports the froxel layout (no new dep). Tests: 4 unit + shader layout/twins.
+  alpha is the mean T (unused). ol_water re-exports the froxel layout (no new dep). Tests: 4 unit + shader layout/twins.
 - **As built U6b2** (2026-11-29): `mw_environment_bevy` `water.rs` `bind_shafts` registers `water.shafts` + its
   `FeatureSwitch` (Features panel, Water) and binds slices, history, near, far and strength live into
   `WaterShaftsSettings`; both lists are in `LANE_TUNABLES` and the app CATALOG. Part `watershafts` (`Kind::Live`:
@@ -182,7 +182,7 @@ Same basis as the parent's [Performance](water-underwater.md#performance) (RTX 4
 
 ## Verification (owner visual checks)
 
-Entries: `bevyrrowind/docs/visual-checks/terrain-water.md` (parent: [Verification](water-underwater.md#verification-owner-visual-checks)).
+Entries: `scrib/docs/visual-checks/terrain-water.md` (parent: [Verification](water-underwater.md#verification-owner-visual-checks)).
 
 - **WA-20** shafts (after U6c, with WA-19's caustics on): clear sea, sun high, fixed hour and weather, camera 3-5 m under
   near a hull or pier, looking toward the sun and then down; live toggle Ctrl+F3 Water "Underwater light shafts", one line

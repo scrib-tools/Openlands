@@ -156,7 +156,7 @@ pub struct GrassSettings {
     /// 0 (never; blades thin out to lines when seen side-on) to 1 (it
     /// always faces the camera, which flattens the grass).
     pub turn_to_camera: f32,
-    // superfargoth patch (own: near tier): a denser ring of blades around a
+    // openlands patch (own: near tier): a denser ring of blades around a
     // perspective camera.
     /// Density multiplier at the camera's feet, 1 (off) to
     /// [`GrassSettings::MAX_NEAR_DENSITY`]: blades are this many times as
@@ -227,7 +227,7 @@ impl GrassSettings {
     /// Largest `max_widening`: a blade's width is stored up to four times
     /// its style's, and varies by up to 25% on its own.
     pub const MAX_WIDENING: f32 = 3.2;
-    // superfargoth patch (own: near tier)
+    // openlands patch (own: near tier)
     /// Largest `near_density`: a chunk evaluates at most this many layers of
     /// candidates.
     pub const MAX_NEAR_DENSITY: f32 = 4.0;
@@ -275,7 +275,7 @@ impl GrassSettings {
         mid_range_density: 0.5,
         max_widening: 2.5,
         turn_to_camera: 0.4,
-        // superfargoth patch (own: near tier): off, upstream's behaviour.
+        // openlands patch (own: near tier): off, upstream's behaviour.
         near_density: 1.0,
         near_start_m: 4.0,
         near_end_m: 7.0,
@@ -322,7 +322,7 @@ impl GrassSettings {
         let lod1_start = finite(self.lod1_start, high.lod1_start).clamp(0.0, 1.0);
         let lod2_start = finite(self.lod2_start, high.lod2_start).clamp(lod1_start, 1.0);
         let fade_start = finite(self.fade_start, high.fade_start).clamp(lod2_start, 1.0);
-        // superfargoth patch (own: near tier): the ring keeps its order too.
+        // openlands patch (own: near tier): the ring keeps its order too.
         let near_start_m = finite(self.near_start_m, high.near_start_m).max(0.0);
         let near_end_m = finite(self.near_end_m, high.near_end_m).max(near_start_m);
         Self {
@@ -416,7 +416,7 @@ impl GrassSettings {
             mid_range_density,
             max_widening,
             turn_to_camera,
-            // superfargoth patch (own: near tier)
+            // openlands patch (own: near tier)
             near_density,
             near_start_m,
             near_end_m,

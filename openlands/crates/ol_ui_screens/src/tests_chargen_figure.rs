@@ -125,7 +125,7 @@ fn the_scroll_stick_turns_the_picture() {
     let root = ui.open("lockpick", ChargenWindowsScreen::new(looks(0, 0)));
     ui.frames(3);
     let screen = ui.world().get::<UiScreenRoot>(root).unwrap().0.clone();
-    ui.world_mut().write_message(sf_ui_bevy::UiScrollEvent { screen, pages: Vec2::new(0.5, 0.0) });
+    ui.world_mut().write_message(ol_ui_bevy::UiScrollEvent { screen, pages: Vec2::new(0.5, 0.0) });
     ui.frames(2);
     let (focus, turned) = state(&ui, root);
     assert!(focus == Some(Item(0, 1)) && (turned.unwrap() - (600.0 + 0.5 * 0.3 * 999.0)).abs() < 0.01, "{turned:?}");

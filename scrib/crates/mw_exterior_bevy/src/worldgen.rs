@@ -1,5 +1,5 @@
 //! A generated world as the exterior (worldgen slice G1, `view world:<guide dir>`): the terrain comes from a
-//! [`TerrainTiles`] provider that generates tiles on demand (the app builds it, `sf_worldgen::tiles`) instead of
+//! [`TerrainTiles`] provider that generates tiles on demand (the app builds it, `ol_worldgen::tiles`) instead of
 //! the bake store, and the exterior's streaming index is built in memory from [`WorldgenSetup::content`]: empty
 //! when the app gives none (nothing of the loaded content streams in), else the content's placements already at
 //! their places in the generated world (WG-X4: anchor members through the anchor transform) plus any extra passes
@@ -12,16 +12,16 @@
 //! placement (the `--off scene` path); the far field is off too. Removal path: bake the generated world as its own
 //! worldspace (index, scene, precombine, far field) in a one-time bake step.
 //!
-//! Slice G2: the provider's GPU field fills the clipmaps (`sf_terrain_bevy` gpu fill; `--off gputerrain` goes back
+//! Slice G2: the provider's GPU field fills the clipmaps (`ol_terrain_bevy` gpu fill; `--off gputerrain` goes back
 //! to CPU tiles), and the erosion filter is live: the console's `worldgen.filter false` / `worldgen.octaves <n>`
-//! (or `--set`) rebuild the provider with the new filter and the terrain refills (`sf_world_host_bevy`).
+//! (or `--set`) rebuild the provider with the new filter and the terrain refills (`ol_world_host_bevy`).
 //!
 //! RG-P5a (rockgen.md "(f)"): library rocks (`ROCK_LIBRARY`, model `rockgen/<class>/<index>`) index with the
 //! variant bounds of [`WorldgenContent::models`] and draw through a [`RockSpawner`] registered at startup when the
 //! content carries [`WorldgenContent::rock_libraries`] (`--off rocklibrary`: the app reads none).
 //!
 //! A world folder's own plants (`mw_worldgen::world_scatter`, classes [`SCATTER_PLANTS`]) draw as stand-ins
-//! ([`WorldgenContent::standins`], `sf_scatter_bevy`), trees solid by their trunks; they and the rocks stand behind
+//! ([`WorldgenContent::standins`], `ol_scatter_bevy`), trees solid by their trunks; they and the rocks stand behind
 //! the live `scatter.show.*` / `scatter.density` gates. A plant or rock of those classes whose model is the game's own draws
 //! as a static of the bake ([`add_game_models`]), solid by the bake's shape in the canopy and among the rocks.
 
@@ -31,29 +31,29 @@ use std::time::Instant;
 
 use bevy::math::{DVec3, IVec3};
 use bevy::prelude::*;
-use sf_bake::{Manifest, Store};
-use sf_coords::WorldPos;
-use sf_model::steps::ModelInfoStep;
-use sf_terrain_bevy::sf_terrain::TerrainTiles;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Source, Unit, def};
-use sf_vfs::VfsPath;
-use sf_world::{
+use ol_bake::{Manifest, Store};
+use ol_coords::WorldPos;
+use ol_model::steps::ModelInfoStep;
+use ol_terrain_bevy::ol_terrain::TerrainTiles;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Source, Unit, def};
+use ol_vfs::VfsPath;
+use ol_world::{
     IndexParams, IndexReader, MemoryIndex, ModelInfo, Placement, PlacementClass, WorldIndex, WorldspaceId, build_directory, build_pages,
 };
-use sf_world_bevy::{PlacementSpawners, WorldIndexSource};
-use sf_world_host_bevy::add_live_filter;
-pub use sf_world_host_bevy::{EYE_M, WORLDGEN_SHARP, WorldgenTiles, start_view, summary};
+use ol_world_bevy::{PlacementSpawners, WorldIndexSource};
+use ol_world_host_bevy::add_live_filter;
+pub use ol_world_host_bevy::{EYE_M, WORLDGEN_SHARP, WorldgenTiles, start_view, summary};
 use mw_assets::SharedVfs;
 use mw_assets::cooked::TextureCompanions;
 use mw_walkers_bevy::physics::PhysicsHooked;
 use mw_world::source::{ROCK_LIBRARY, SCATTER_PLANTS, WORLD_HOUSES};
-use sf_rockgen::Libraries;
-use sf_rockgen_bevy::{RockDebug, RockLodSettings, RockMaterial, RockMaterialSettings, RockSpawner, RockgenPlugin};
-use sf_scenekit_bevy::KitAppExt;
-use sf_scenekit_bevy::sf_scenekit::KitValue;
-use sf_scatter_bevy::{PlantBatch, ScatterLayer, ScatterPlugin, StandinSpawner, beside_models, gate};
-use sf_tunables_bevy::Tunables;
-use sf_worldgen::standin::StandinLook;
+use ol_rockgen::Libraries;
+use ol_rockgen_bevy::{RockDebug, RockLodSettings, RockMaterial, RockMaterialSettings, RockSpawner, RockgenPlugin};
+use ol_scenekit_bevy::KitAppExt;
+use ol_scenekit_bevy::ol_scenekit::KitValue;
+use ol_scatter_bevy::{PlantBatch, ScatterLayer, ScatterPlugin, StandinSpawner, beside_models, gate};
+use ol_tunables_bevy::Tunables;
+use ol_worldgen::standin::StandinLook;
 
 use crate::rock_materials::{RockTextureTable, material_set};
 
@@ -92,7 +92,7 @@ pub struct WorldgenSetup {
     /// The guide's road ribbons (GR-1b, [`crate::worldgen_roads`]); `None`: no roads (`--off roads`).
     pub roads: Option<crate::worldgen_roads::WorldgenRoads>,
     /// The folder's own grass (`cover.toml`); `None`: what the content's land textures grow.
-    pub cover: Option<Arc<sf_worldgen::world::cover::WorldCover>>,
+    pub cover: Option<Arc<ol_worldgen::world::cover::WorldCover>>,
 }
 
 /// The exterior's placements in a generated world, already at their final places (engine frame).
@@ -157,7 +157,7 @@ pub fn placed_at(mut p: Placement, pos: DVec3) -> Placement {
     p
 }
 
-/// `model.info` of `models` from the bake, as `sf_world::bake` indexes them (bounds and radii); a model without one
+/// `model.info` of `models` from the bake, as `ol_world::bake` indexes them (bounds and radii); a model without one
 /// is indexed as a point.
 pub fn model_infos<'a>(
     store: &Store,
@@ -174,7 +174,7 @@ pub fn model_infos<'a>(
             .get(ModelInfoStep::ID, m.as_str())
             .and_then(|d| store.get(&d).ok())
             .and_then(|bytes| ModelInfoStep::decode(&bytes).ok())
-            .and_then(|i| sf_world::bake::index_model_info(&i));
+            .and_then(|i| ol_world::bake::index_model_info(&i));
         if let Some(info) = info {
             out.insert(m.clone(), info);
         }
@@ -314,7 +314,7 @@ fn add_standins(app: &mut App, looks: HashMap<VfsPath, StandinLook>) {
     mw_walkers_bevy::physics::add_plant_shapes(app, SOLID_STANDINS, looks.clone());
     app.add_plugins(ScatterPlugin)
         // As the near trees of a forest: a lamp's shadow cache does not follow a batch that still fills.
-        .register_required_components::<PlantBatch, sf_world_bevy::NotLampShadowCaster>()
+        .register_required_components::<PlantBatch, ol_world_bevy::NotLampShadowCaster>()
         .insert_resource(StandinLooks(looks))
         .add_systems(Startup, register_standin_spawners.after(crate::exterior::SpawnersSetup))
         .add_systems(PostStartup, gate_scatter.after(PhysicsHooked));
@@ -327,7 +327,7 @@ fn scatter_classes() -> impl Iterator<Item = (PlacementClass, ScatterLayer)> {
 
 /// The scatter classes of `c` that also hold models of the game draw those as statics; nothing for a content without any.
 fn add_game_models(app: &mut App, c: &WorldgenContent) {
-    let generated = |m: &VfsPath| c.standins.contains_key(m) || sf_rockgen::placed::parse_model_id(m.as_str()).is_some();
+    let generated = |m: &VfsPath| c.standins.contains_key(m) || ol_rockgen::placed::parse_model_id(m.as_str()).is_some();
     let mixed: Vec<_> = scatter_classes()
         .filter(|(class, _)| c.all().any(|p| p.class == *class && p.model.as_ref().is_some_and(|m| !generated(m))))
         .collect();
@@ -374,10 +374,10 @@ fn gate_scatter(spawners: Option<ResMut<PlacementSpawners>>) {
 
 #[cfg(test)]
 mod tests {
-    use sf_physics_bevy::{PhysicsShapeSource, PhysicsStreaming};
-    use sf_world::{IndexedPlacement, PlacementFlags, PlacementId, RecordRef};
-    use sf_world_bevy::ActivateCx;
-    use sf_worldgen::scatter_species::Layer;
+    use ol_physics_bevy::{PhysicsShapeSource, PhysicsStreaming};
+    use ol_world::{IndexedPlacement, PlacementFlags, PlacementId, RecordRef};
+    use ol_world_bevy::ActivateCx;
+    use ol_worldgen::scatter_species::Layer;
 
     use super::*;
 
@@ -403,7 +403,7 @@ mod tests {
                     id: PlacementId::from_key("test", b"tree"),
                     base: RecordRef::new("plant", "tree"),
                     model: Some(model),
-                    transform: sf_coords::WorldTransform::from_pos(WorldPos::ORIGIN),
+                    transform: ol_coords::WorldTransform::from_pos(WorldPos::ORIGIN),
                     class: SCATTER_PLANTS[0],
                     flags: PlacementFlags::empty(),
                 },

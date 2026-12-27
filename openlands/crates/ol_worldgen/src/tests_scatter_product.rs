@@ -121,7 +121,7 @@ fn computed() -> LayerWinners {
 }
 
 fn temp_dir(tag: &str) -> std::path::PathBuf {
-    std::env::temp_dir().join(format!("sf_worldgen_scatter_product_{tag}_{}", std::process::id()))
+    std::env::temp_dir().join(format!("ol_worldgen_scatter_product_{tag}_{}", std::process::id()))
 }
 
 #[test]

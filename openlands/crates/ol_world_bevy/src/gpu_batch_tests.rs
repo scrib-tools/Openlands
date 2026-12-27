@@ -6,7 +6,7 @@
 //!   `render/unpack_ranges.wesl`, the changed `render/mesh_preprocess.wesl` and
 //!   `occlusion_culling/mesh_preprocess_types.wesl` with the passes that share it) links with
 //!   `wesl` as Bevy's shader cache does and validates with naga, for every def set the 0.20
-//!   preprocessing pipelines specialise (resolver as `sf_sky_bevy`'s `shader_tests.rs`).
+//!   preprocessing pipelines specialise (resolver as `ol_sky_bevy`'s `shader_tests.rs`).
 //! - The Rust and WGSL layouts of `GpuMeshInstance` and `MeshCullingData` (which gained
 //!   `is_active`) agree.
 //! - An app with `GpuInstanceBatchPlugin` builds and updates headless (no render app), the
@@ -448,7 +448,7 @@ fn batch_draws_as_a_mesh3d_class_and_casts_sun_shadows_headless() {
 /// What the ranges then *draw* needs a GPU: the slabs, the material bindings and the range
 /// upload all live in the render world (`prepare_gpu_batched_mesh_draws`,
 /// `gpu_instance_batch::materialize`), which this app does not have. Logged in
-/// `bevyrrowind/docs/test-pass-handoffs/gs-slice-b1.md`.
+/// `scrib/docs/test-pass-handoffs/gs-slice-b1.md`.
 #[test]
 fn a_ranged_batch_is_an_ordinary_batch_headless() {
     let mut app = app();
@@ -509,7 +509,7 @@ fn batch_spans_are_one_whole_batch_without_ranges() {
 ///
 /// The non-zero half of T7 needs a GPU: `instance_batch_draws` is only ever filled by
 /// `batch_and_prepare_binned_render_phase`, which allocates in a `RenderDevice` buffer. Logged
-/// for the owner in `bevyrrowind/docs/test-pass-handoffs/gs-slice-a.md`.
+/// for the owner in `scrib/docs/test-pass-handoffs/gs-slice-a.md`.
 #[test]
 fn instance_batch_bins_and_patch_gs_counters() {
     use bevy::core_pipeline::core_3d::{Opaque3d, Opaque3dBatchSetKey, Opaque3dBinKey};
@@ -545,7 +545,7 @@ fn instance_batch_bins_and_patch_gs_counters() {
         BinnedRenderPhaseType::InstanceBatch,
     );
 
-    // The bin is public, which is what `sf_diag_bevy` chains into the pipeline sets so a
+    // The bin is public, which is what `ol_diag_bevy` chains into the pipeline sets so a
     // pipeline used only by statics is still counted.
     assert_eq!(phase.instance_batches.len(), 1, "one bin per (batch set key, bin key)");
     assert_eq!(phase.bin_count(), 1);

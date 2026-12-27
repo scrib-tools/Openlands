@@ -1,18 +1,18 @@
-//! A level's `body_parts` (superfargoth test-levels.md "Part 2"; skin-eyes-hair.md): a smooth made-up piece at each place it names, with a look of
+//! A level's `body_parts` (openlands test-levels.md "Part 2"; skin-eyes-hair.md): a smooth made-up piece at each place it names, with a look of
 //! `framework/human/looks.ron`, which shows while `character.looks.enabled` is on. Kit action `lamps-turn`: the level's lamps go round or stand.
 
 use bevy::asset::RenderAssetUsages;
 use bevy::camera::visibility::RenderLayers;
 use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
-use sf_app_bevy::WorldAlive;
-use sf_coords::WorldPos;
-use sf_level::{BodyPartPlace, Level, MeshData};
-use sf_scenekit_bevy::KitAppExt;
-use sf_scenekit_bevy::sf_scenekit::KitValue;
-use sf_skin_bevy::{BodyPart, BodyStyles};
-use sf_world::WorldspaceId;
-use sf_world_bevy::{WorldspaceRegistry, to_grid};
+use ol_app_bevy::WorldAlive;
+use ol_coords::WorldPos;
+use ol_level::{BodyPartPlace, Level, MeshData};
+use ol_scenekit_bevy::KitAppExt;
+use ol_scenekit_bevy::ol_scenekit::KitValue;
+use ol_skin_bevy::{BodyPart, BodyStyles};
+use ol_world::WorldspaceId;
+use ol_world_bevy::{WorldspaceRegistry, to_grid};
 
 use super::LampTurn;
 

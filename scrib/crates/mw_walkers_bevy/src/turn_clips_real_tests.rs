@@ -12,13 +12,13 @@ use bevy_math::Vec3;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use bevy_transform::components::Transform;
 use mw_graphs::names::{LOCOMOTION, Stance, gaits, params as gp, slots};
-use sf_anim_bevy::{AnimAsset, AnimLod, AnimTier, Animator, SfAnimPlugin};
-use sf_anim_graph::{MontageClip, SlotRequest};
-use sf_controller::{GroundHit, ProbeQuery, wrap_angle};
-use sf_controller_bevy::{ControllerSettings, GroundProbe, LocomotionIntent, MoveIntent, Mover, MoverParams, SfControllerPlugin, SurfaceId};
-use sf_coords::WorldPos;
+use ol_anim_bevy::{AnimAsset, AnimLod, AnimTier, Animator, OlAnimPlugin};
+use ol_anim_graph::{MontageClip, SlotRequest};
+use ol_controller::{GroundHit, ProbeQuery, wrap_angle};
+use ol_controller_bevy::{ControllerSettings, GroundProbe, LocomotionIntent, MoveIntent, Mover, MoverParams, OlControllerPlugin, SurfaceId};
+use ol_coords::WorldPos;
 
-use sf_people_bevy::held_host::joint_world;
+use ol_people_bevy::held_host::joint_world;
 use crate::walkers::held_real_tests::{SKELETON, current_body};
 use crate::walkers::{add_foot_tunables, add_join_tunables, add_turn_tunables, anim_params};
 
@@ -70,7 +70,7 @@ impl Rig {
     pub(super) fn new(asset: &Arc<AnimAsset>, on: bool) -> Self {
         let frame = Duration::from_secs_f64(1.0 / 60.0);
         let mut app = App::new();
-        app.add_plugins((TimePlugin, SfAnimPlugin, SfControllerPlugin::<Flat>::default()))
+        app.add_plugins((TimePlugin, OlAnimPlugin, OlControllerPlugin::<Flat>::default()))
             .insert_resource(TimeUpdateStrategy::ManualDuration(frame))
             .insert_resource(Time::<Fixed>::from_duration(frame))
             .insert_resource(Flat);
@@ -342,16 +342,16 @@ fn a_seat_after_a_turn_has_its_own_feet() {
 /// `anim.graph.foot.hold` at 0, set as a player or a mod sets it: the feet slide to the stance at the joins again.
 #[test]
 fn the_foot_tunables_reach_the_feet() {
-    use sf_anim_bevy::FootPlacementTuning;
-    use sf_anim_graph::asset::{FOOT_HOLD, FOOT_LIFT};
-    use sf_tunables_bevy::sf_tunables::Value;
-    use sf_tunables_bevy::{Tunables, TunablesPlugin};
+    use ol_anim_bevy::FootPlacementTuning;
+    use ol_anim_graph::asset::{FOOT_HOLD, FOOT_LIFT};
+    use ol_tunables_bevy::ol_tunables::Value;
+    use ol_tunables_bevy::{Tunables, TunablesPlugin};
     let mut app = App::new();
     app.add_plugins(TunablesPlugin);
     add_foot_tunables(&mut app);
     app.update();
     let tuning = |app: &App| app.world().resource::<FootPlacementTuning>().0;
-    assert_eq!(tuning(&app), sf_anim_bevy::FootTuning::default(), "at the defaults every graph keeps its own values");
+    assert_eq!(tuning(&app), ol_anim_bevy::FootTuning::default(), "at the defaults every graph keeps its own values");
     let mut t = app.world_mut().resource_mut::<Tunables>();
     for (def, to) in [(&FOOT_HOLD, 0.0), (&FOOT_LIFT, 3.0)] {
         let id = t.0.id_of(def).expect("registered").untyped();
@@ -369,7 +369,7 @@ fn the_foot_tunables_reach_the_feet() {
         r.face(90f32.to_radians(), 210);
         idle.iter().flatten().zip(r.stance().iter().flatten()).map(|(a, b)| (*a - *b).with_y(0.0).length()).fold(0.0f32, f32::max)
     };
-    let (held, free) = (slid(sf_anim_bevy::FootTuning::default()), slid(set));
+    let (held, free) = (slid(ol_anim_bevy::FootTuning::default()), slid(set));
     println!("measurement: feet off the idle's stance after a turn: {held:.3} m held, {free:.3} m with `hold` 0");
     assert!(held > free + 0.01, "held {held} m, free {free} m");
 }
@@ -377,10 +377,10 @@ fn the_foot_tunables_reach_the_feet() {
 /// `anim.join.*`, set as a player or a mod sets them: the time of a turn's join with the idle follows.
 #[test]
 fn the_join_tunables_reach_the_joins() {
-    use sf_anim_bevy::{AnimJoins, JoinTuning};
-    use sf_anim_graph::join::{JOIN_AIR_S, JOIN_GAIT_S, JOIN_SETTLE_MAX_S, JOIN_SETTLE_MPS, JOIN_STAND_S};
-    use sf_tunables_bevy::sf_tunables::Value;
-    use sf_tunables_bevy::{Tunables, TunablesPlugin};
+    use ol_anim_bevy::{AnimJoins, JoinTuning};
+    use ol_anim_graph::join::{JOIN_AIR_S, JOIN_GAIT_S, JOIN_SETTLE_MAX_S, JOIN_SETTLE_MPS, JOIN_STAND_S};
+    use ol_tunables_bevy::ol_tunables::Value;
+    use ol_tunables_bevy::{Tunables, TunablesPlugin};
     let mut app = App::new();
     app.add_plugins(TunablesPlugin);
     add_join_tunables(&mut app);
@@ -460,18 +460,18 @@ fn the_offset_is_paid_back_after_every_interruption() {
 
 #[test]
 fn the_turn_tunables_reach_the_controller() {
-    use sf_tunables_bevy::sf_tunables::Value;
-    use sf_tunables_bevy::{Tunables, TunablesPlugin};
+    use ol_tunables_bevy::ol_tunables::Value;
+    use ol_tunables_bevy::{Tunables, TunablesPlugin};
     let mut app = App::new();
     app.add_plugins(TunablesPlugin);
     add_turn_tunables(&mut app);
     app.update();
     assert!(app.world().resource::<ControllerSettings>().turns.on);
     let mut t = app.world_mut().resource_mut::<Tunables>();
-    let (on, min) = (t.0.id_of(&sf_controller::TURN_CLIPS_ON).expect("registered").untyped(), t.0.id_of(&sf_controller::TURN_MIN_DEG).expect("registered").untyped());
+    let (on, min) = (t.0.id_of(&ol_controller::TURN_CLIPS_ON).expect("registered").untyped(), t.0.id_of(&ol_controller::TURN_MIN_DEG).expect("registered").untyped());
     t.0.set(on, Value::Bool(false)).expect("a bool");
     t.0.set(min, Value::Float(90.0)).expect("in range");
-    let step = t.0.id_of(&sf_controller::TURN_STEP_DEG).expect("registered").untyped();
+    let step = t.0.id_of(&ol_controller::TURN_STEP_DEG).expect("registered").untyped();
     t.0.set(step, Value::Float(45.0)).expect("in range");
     app.update();
     let turns = app.world().resource::<ControllerSettings>().turns;

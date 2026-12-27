@@ -745,7 +745,7 @@ mod tests {
             proc(11, 1, "perf.exe", None), // us
             proc(40, 1, "orch-a.exe", Some(r"C:\cargo-target\scrib\profiling\orch-a.exe")),
             proc(41, 1, "h1gpucull.exe", Some("c:/CARGO-TARGET/scrib/profiling/h1gpucull.exe")),
-            proc(42, 1, "bevyrrowind.exe", Some(r"C:\Users\me\AppData\Local\Temp\bw-owner-1116\bevyrrowind.exe")),
+            proc(42, 1, "scrib.exe", Some(r"C:\Users\me\AppData\Local\Temp\bw-owner-1116\scrib.exe")),
             // An installed tool in a temp toolchain (MCP server) is not a benchmark.
             proc(43, 1, "bevy_brp_mcp.exe", Some(r"C:\Users\me\AppData\Local\Temp\ovid-build-tools\cargo\bin\bevy_brp_mcp.exe")),
             proc(44, 1, "firefox.exe", Some(r"C:\Program Files\Mozilla Firefox\firefox.exe")),

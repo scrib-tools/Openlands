@@ -21,9 +21,9 @@ pub mod keys;
 use std::time::{Duration, Instant};
 
 use semver::{Version, VersionReq};
-use sf_mods::{LoadOrderError, ModId, ModManifest, resolve_load_order};
-use sf_records::{RecordDb, RecordError, RecordId, SourceId};
-use sf_vfs::{Vfs, VfsPath};
+use ol_mods::{LoadOrderError, ModId, ModManifest, resolve_load_order};
+use ol_records::{RecordDb, RecordError, RecordId, SourceId};
+use ol_vfs::{Vfs, VfsPath};
 use tes3::esp::{Cell, Dialogue, EditorId, FileType, ObjectInfo, Plugin, TES3Object};
 
 macro_rules! kinds {

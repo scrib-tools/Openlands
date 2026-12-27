@@ -316,7 +316,7 @@ fn a_pick_leaves_the_theme_colour_of_the_other_rows() {
     let color = |ui: &Ui, e| ui.world().get::<TextColor>(e).unwrap().0;
     assert_eq!(color(&ui, still), theme, "a row whose state did not change");
     assert_eq!(color(&ui, old), theme, "nor one whose state did: that is a class");
-    let selected = |ui: &Ui, e: Entity| ui.world().get::<sf_ui_css::UiClass>(ui.world().get::<ChildOf>(e).unwrap().parent()).unwrap().0.contains("selected");
+    let selected = |ui: &Ui, e: Entity| ui.world().get::<ol_ui_css::UiClass>(ui.world().get::<ChildOf>(e).unwrap().parent()).unwrap().0.contains("selected");
     assert!(!selected(&ui, old) && selected(&ui, label(&ui, 7)));
 }
 

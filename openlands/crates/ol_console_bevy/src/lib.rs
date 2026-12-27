@@ -1,7 +1,7 @@
-//! Bevy plugin for [`sf_console`]. Spec: `docs/specs/console.md`.
+//! Bevy plugin for [`ol_console`]. Spec: `docs/specs/console.md`.
 //!
 //! - [`DevConsole`]: the console as a resource; its commands get `&mut World`.
-//! - Variables are tunables: they live in the shared [`Tunables`] resource (`sf_tunables_bevy`),
+//! - Variables are tunables: they live in the shared [`Tunables`] resource (`ol_tunables_bevy`),
 //!   so a tunable a plugin registers is a console variable and a console variable is a tunable
 //!   (one namespace, one store). The console holds the store only while it runs lines,
 //!   completes or registers ([`DevConsole::with_tunables`]); everyone else reads
@@ -32,14 +32,14 @@ use bevy_app::{App, Plugin, PreUpdate};
 use bevy_ecs::prelude::*;
 use bevy_shape::Ray3d;
 
-pub use sf_console;
-pub use sf_console::SetBy;
-use sf_console::{CommandSpec, Console, Invocation, Value, VarId, VarSpec};
-pub use sf_tunables_bevy;
-pub use sf_tunables_bevy::Tunables;
+pub use ol_console;
+pub use ol_console::SetBy;
+use ol_console::{CommandSpec, Console, Invocation, Value, VarId, VarSpec};
+pub use ol_tunables_bevy;
+pub use ol_tunables_bevy::Tunables;
 pub use pick::{ConsolePickers, PickHit};
-use sf_tunables_bevy::{TunableChanged, TunableSystems, TunablesPlugin, tunable_changed};
-use sf_tunables_bevy::rest::when;
+use ol_tunables_bevy::{TunableChanged, TunableSystems, TunablesPlugin, tunable_changed};
+use ol_tunables_bevy::rest::when;
 
 pub mod features;
 #[cfg(feature = "overlay")]
@@ -318,7 +318,7 @@ pub fn console_flag(id: VarId) -> impl Fn(Option<Res<Tunables>>) -> bool + Clone
 /// run, so a system applying a switch also applies the starting value). Pair with a system
 /// in `Update` to apply a switch the frame it was typed:
 /// `app.add_systems(Update, apply_ssao.run_if(console_var_changed(ssao)))`.
-/// The same as `sf_tunables_bevy::tunable_changed`.
+/// The same as `ol_tunables_bevy::tunable_changed`.
 pub fn console_var_changed(
     id: VarId,
 ) -> impl FnMut(Option<Res<Tunables>>, Local<Option<u64>>) -> bool + Clone {

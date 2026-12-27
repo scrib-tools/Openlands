@@ -1,5 +1,5 @@
-//! The death screen's host (`superfargoth/docs/specs/player-death.md`): `sf_death_bevy` runs the cycle and the screen's life
-//! (`DeathWindow`: open from the fade, again after a failed load, closed once alive), `sf_ui_screens::death_screen` draws it.
+//! The death screen's host (`openlands/docs/specs/player-death.md`): `ol_death_bevy` runs the cycle and the screen's life
+//! (`DeathWindow`: open from the fade, again after a failed load, closed once alive), `ol_ui_screens::death_screen` draws it.
 //! This hands in the game's part:
 //!
 //! - **Close the rest**: the death closes every Menu screen (a talk, a container) as a load does; each one's owner
@@ -10,17 +10,17 @@
 
 use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
-use sf_calendar::CalendarView;
-use sf_death_bevy::{DeathSystems, DeathWindow, LoadMostRecent, PlayerDeath, death_screen_waits, load_chosen};
-use sf_ui::Layer;
-use sf_ui_bevy::{ScreenStackRes, UiLocalizer};
-use sf_ui_screens::{DeathChoice, DeathScreenEvent, SaveLoadMode, ScreenSystems};
-use sf_world_bevy::FadeTransition;
+use ol_calendar::CalendarView;
+use ol_death_bevy::{DeathSystems, DeathWindow, LoadMostRecent, PlayerDeath, death_screen_waits, load_chosen};
+use ol_ui::Layer;
+use ol_ui_bevy::{ScreenStackRes, UiLocalizer};
+use ol_ui_screens::{DeathChoice, DeathScreenEvent, SaveLoadMode, ScreenSystems};
+use ol_world_bevy::FadeTransition;
 
 use crate::menu::{OpenSaveLoad, default_calendar, short_line};
 
 /// The death screen's id.
-pub use sf_death_bevy::DEATH_SCREEN as DEATH;
+pub use ol_death_bevy::DEATH_SCREEN as DEATH;
 
 /// After `menu::add` (the UI registry).
 pub fn add(app: &mut App) {

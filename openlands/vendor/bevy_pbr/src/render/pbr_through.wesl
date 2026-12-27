@@ -1,4 +1,4 @@
-// superfargoth patch (own, BG-634: light seen through)
+// openlands patch (own, BG-634: light seen through)
 //! What one sees of a light that stands behind a thin sheet: cloth, paper, a leaf.
 //!
 //! Light goes through in three ways (Zhu and others 2023, "A Realistic Surface-based Cloth Rendering Model", has the split): straight through

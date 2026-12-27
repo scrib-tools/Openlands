@@ -3,7 +3,7 @@
 //!
 //! - **The graph** is the recipe's first-person one, on an [`Animator`] kept inside [`ArmsBody`](crate::ArmsBody), not a
 //!   component: its events reach nobody. Its parameters are the character's of the same name, its stride the character's
-//!   ([`GraphInstance::steer_event_phase`](sf_anim_graph::GraphInstance::steer_event_phase)).
+//!   ([`GraphInstance::steer_event_phase`](ol_anim_graph::GraphInstance::steer_event_phase)).
 //! - **Placed from the eye:** the clips are authored around a camera joint; that joint goes to the eye and turns with the
 //!   view. Looking down, each arm slides onto the character's own shoulder ([`ArmsClips::close`]).
 //! - **Stride pose:** the arms raised and swung with the stride, about their first joint.
@@ -14,9 +14,9 @@
 use bevy_ecs::prelude::*;
 use bevy_math::{Affine3A, Quat, Vec3};
 use bevy_transform::components::Transform;
-use sf_anim::{LocalPose, RootMotionMode, Skeleton};
-use sf_anim_bevy::{AnimTier, Animator};
-use sf_anim_graph::{MontageClip, SlotId, SlotRequest};
+use ol_anim::{LocalPose, RootMotionMode, Skeleton};
+use ol_anim_bevy::{AnimTier, Animator};
+use ol_anim_graph::{MontageClip, SlotId, SlotRequest};
 
 use crate::view_arms::ArmsTrail;
 
@@ -337,7 +337,7 @@ fn bring(model: &mut [Affine3A], skeleton: &Skeleton, hand: usize, reach: &ViewR
     let target = c.lerp(held, share);
     // The elbow stays on its side, and goes down where the arm was straight.
     let pole = b - view * Vec3::Y * (b.distance(a) * share);
-    let (root, mid) = sf_anim::ik::two_bone(a, b, c, target, pole, 0.99);
+    let (root, mid) = ol_anim::ik::two_bone(a, b, c, target, pole, 0.99);
     let upper = Affine3A::from_translation(a) * Affine3A::from_quat(root) * Affine3A::from_translation(-a);
     let elbow_at = upper.transform_point3(b);
     let lower = Affine3A::from_translation(elbow_at) * Affine3A::from_quat(mid) * Affine3A::from_translation(-elbow_at) * upper;

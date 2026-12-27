@@ -28,11 +28,11 @@ use std::sync::Arc;
 
 use bevy_ecs::prelude::*;
 use bevy_math::{Quat, Vec3};
-use sf_anim::Trs;
-use sf_character::Readiness;
-use sf_records::RecordId;
-use sf_world::{PlacementId, PlacementOverlay, ResetClass};
-use sf_world_bevy::WorldOverlay;
+use ol_anim::Trs;
+use ol_character::Readiness;
+use ol_records::RecordId;
+use ol_world::{PlacementId, PlacementOverlay, ResetClass};
+use ol_world_bevy::WorldOverlay;
 
 use crate::{CharacterPlacement, CharacterReadiness};
 
@@ -46,7 +46,7 @@ const DEATH_BLOB_VERSION: u8 = 1;
 /// A dead actor's saved fact.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct DeathFact {
-    /// The host's game milliseconds at the death (`sf_ids::GameInstant`'s).
+    /// The host's game milliseconds at the death (`ol_ids::GameInstant`'s).
     pub died_ms: u64,
 }
 
@@ -128,7 +128,7 @@ const SCALED: u8 = 1;
 
 /// A dead body's pose as it lay at rest (module docs): per skeleton joint, the local transform the animator showed
 /// (the physics layer's `PhysicsPose`), the rig's own scale (a ragdoll makes it uniform while it holds the body), and
-/// the identity of the skeleton it was taken on (`sf_anim::Skeleton::id`: its joints' names and parents, in order): a host shows it only on that same skeleton (a
+/// the identity of the skeleton it was taken on (`ol_anim::Skeleton::id`: its joints' names and parents, in order): a host shows it only on that same skeleton (a
 /// mod that reorders or renames joints, even keeping their count, gets the crumple, never a garbled body).
 ///
 /// Layout (version 2, little endian): version byte, skeleton key (u64), rig scale (3 x f32), joint count (u16), then
@@ -140,7 +140,7 @@ const SCALED: u8 = 1;
 /// crumple is the fallback every unreadable pose takes.
 #[derive(Clone, Debug, PartialEq)]
 pub struct DeathPose {
-    /// The skeleton the pose was taken on (`sf_anim::Skeleton::id`).
+    /// The skeleton the pose was taken on (`ol_anim::Skeleton::id`).
     pub skeleton: u64,
     /// The rig's (the `Animator` entity's) local scale.
     pub rig_scale: Vec3,

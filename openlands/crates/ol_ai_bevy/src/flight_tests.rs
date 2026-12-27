@@ -9,15 +9,15 @@ use bevy_app::{App, FixedFirst};
 use bevy_ecs::message::Messages;
 use bevy_ecs::prelude::*;
 use glam::Vec3;
-use sf_ai::{Concern, ConcernRelation, HostileReason, Pin, RelationOf, TemperamentId};
-use sf_action_bevy::ActionBody;
-use sf_combat_bevy::npc::{NpcEngage, NpcLook, NpcSteer};
-use sf_controller_bevy::{Dormant, Mover};
-use sf_ids::ActorKey;
-use sf_nav::{AgentClassId, GridBackend, GridCell, GridConfig, PolyFlags, QueryFilter, TileKey};
-use sf_nav_bevy::{NavCorridor, NavMeshes, NavPlugin, NavQueryPlugin};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_world::WorldspaceId;
+use ol_ai::{Concern, ConcernRelation, HostileReason, Pin, RelationOf, TemperamentId};
+use ol_action_bevy::ActionBody;
+use ol_combat_bevy::npc::{NpcEngage, NpcLook, NpcSteer};
+use ol_controller_bevy::{Dormant, Mover};
+use ol_ids::ActorKey;
+use ol_nav::{AgentClassId, GridBackend, GridCell, GridConfig, PolyFlags, QueryFilter, TileKey};
+use ol_nav_bevy::{NavCorridor, NavMeshes, NavPlugin, NavQueryPlugin};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_world::WorldspaceId;
 
 use crate::barks::{BarkCue, FLEE};
 use crate::fighter_tests::action_body;
@@ -55,7 +55,7 @@ fn cell(c: char) -> Option<GridCell> {
         '^' => PolyFlags::WALK | PolyFlags::LINK,
         _ => return None,
     };
-    Some(GridCell::new(0.0, sf_nav::AreaId(1), flags))
+    Some(GridCell::new(0.0, ol_nav::AreaId(1), flags))
 }
 
 /// A floor of `rows` ([`cell`], one meter a cell), everyone of the temperament `name`.
@@ -102,11 +102,11 @@ fn run(app: &mut App, e: Entity, n: usize) {
         if let Some(to) = next {
             m.loco.position = from.offset(from.delta_f32(to).with_y(0.0).clamp_length_max(3.0 / 60.0));
         }
-        m.loco.motion.yaw = sf_ai::yaw_toward(from, next.unwrap_or(threat)).unwrap_or_default();
+        m.loco.motion.yaw = ol_ai::yaw_toward(from, next.unwrap_or(threat)).unwrap_or_default();
     }
 }
 
-fn at(app: &App, e: Entity) -> sf_coords::WorldPos {
+fn at(app: &App, e: Entity) -> ol_coords::WorldPos {
     app.world().get::<Mover>(e).unwrap().loco.position
 }
 
@@ -348,7 +348,7 @@ fn fighter(app: &mut App) -> Entity {
     e
 }
 
-fn feet(app: &App, e: Entity) -> sf_coords::WorldPos {
+fn feet(app: &App, e: Entity) -> ol_coords::WorldPos {
     app.world().get::<ActionBody>(e).unwrap().loco.position
 }
 
@@ -501,7 +501,7 @@ fn every_flight_tunable_reaches_the_config() {
 
 /// Path requests and replies nobody took.
 fn asked(app: &App) -> usize {
-    app.world().resource::<sf_nav_bevy::NavQueries>().published().count()
+    app.world().resource::<ol_nav_bevy::NavQueries>().published().count()
 }
 
 /// The ticks a search across the yard takes, and more: its reply is there by then.

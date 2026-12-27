@@ -8,7 +8,7 @@
 //! border that repeats the octahedral map's wrap so bilinear filtering never bleeds between
 //! probes. Tiles sit in a 2D grid: probe `(x, y, z)` at tile column `x + dims.x * y`, row `z`.
 //!
-//! The update shader (`sf_gi_bevy` `probe_update.wesl`) and the sampling shader (vendored
+//! The update shader (`ol_gi_bevy` `probe_update.wesl`) and the sampling shader (vendored
 //! `bevy_pbr` `render/gi_probes.wesl`) mirror [`oct_encode`], [`oct_decode`], [`AtlasLayout`],
 //! [`border_source`], [`chebyshev`] and the bias and distance constants here.
 

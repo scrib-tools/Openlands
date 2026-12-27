@@ -1,7 +1,7 @@
-//! Hot reload in dev builds (ROADMAP M5 A4; superfargoth `docs/specs/mods.md` "Hot reload").
+//! Hot reload in dev builds (ROADMAP M5 A4; openlands `docs/specs/mods.md` "Hot reload").
 //!
 //! With the `dev` feature the default asset source serves a swappable VFS snapshot
-//! (`sf_vfs::SharedVfs`), and one `sf_vfs` watcher covers every directory layer (loose
+//! (`ol_vfs::SharedVfs`), and one `ol_vfs` watcher covers every directory layer (loose
 //! `Data Files` and folder mods). On a change it rescans the touched layers, swaps the
 //! snapshot and sends the *winning* changes to Bevy's asset server (loaded textures, sounds
 //! and other by-path assets reload) and to [`apply`], which routes the rest
@@ -21,7 +21,7 @@ use std::sync::Arc;
 use bevy_app::App;
 use bevy_asset::io::AssetSourceBuilder;
 use bevy_ecs::prelude::*;
-use sf_vfs::Vfs;
+use ol_vfs::Vfs;
 
 /// Whether this build hot-reloads (the `dev` feature): [`DataChanged`] and [`RecordsChanged`] are
 /// only ever sent when it does.
@@ -36,14 +36,14 @@ pub fn asset_source(app: &mut App, vfs: Arc<Vfs>) -> AssetSourceBuilder {
     #[cfg(not(feature = "dev"))]
     {
         let _ = app;
-        sf_vfs::bevy::asset_source(vfs)
+        ol_vfs::bevy::asset_source(vfs)
     }
 }
 
 /// The record DB after the last record hot reload (dev builds); consumers that opt in read it
 /// on [`RecordsChanged`].
 #[derive(Resource, Clone)]
-pub struct LiveRecords(pub Arc<sf_records::RecordDb>);
+pub struct LiveRecords(pub Arc<ol_records::RecordDb>);
 
 /// Record files changed and [`LiveRecords`] holds the rebuilt DB.
 #[derive(Message, Clone, Debug)]
@@ -74,7 +74,7 @@ pub struct DataChanged {
 
 /// Keeps the loaded profile (records moved out) for record hot reload (dev builds).
 #[cfg(feature = "dev")]
-pub fn keep_profile(mods: mw_mods::Mods, loaded: sf_mods::LoadedProfile) {
+pub fn keep_profile(mods: mw_mods::Mods, loaded: ol_mods::LoadedProfile) {
     let _ = dev::PROFILE.set(std::sync::Mutex::new((mods, loaded)));
 }
 
@@ -88,16 +88,16 @@ mod dev {
     use bevy_ecs::prelude::*;
     use bevy_image::Image;
     use bevy_log::{info, warn};
-    use sf_script::ScriptSource;
-    use sf_script_bevy::Scripts;
-    use sf_vfs::SharedVfs;
-    use sf_vfs::bevy::{AssetEvents, shared_asset_source};
-    use sf_vfs::watch::{DEFAULT_DEBOUNCE, VfsUpdate, VfsWatcher, WatchEvent};
+    use ol_script::ScriptSource;
+    use ol_script_bevy::Scripts;
+    use ol_vfs::SharedVfs;
+    use ol_vfs::bevy::{AssetEvents, shared_asset_source};
+    use ol_vfs::watch::{DEFAULT_DEBOUNCE, VfsUpdate, VfsWatcher, WatchEvent};
 
     use super::{App, Arc, AssetSourceBuilder, DataChanged, LiveRecords, RecordsChanged, Vfs};
 
     /// The loaded profile kept by `mods::load_content` for record reloads.
-    pub static PROFILE: OnceLock<Mutex<(mw_mods::Mods, sf_mods::LoadedProfile)>> = OnceLock::new();
+    pub static PROFILE: OnceLock<Mutex<(mw_mods::Mods, ol_mods::LoadedProfile)>> = OnceLock::new();
 
     /// Bake inputs: a change re-bakes products (cooked models), which isn't wired during play yet.
     const BAKE_INPUTS: [&str; 4] = ["nif", "kf", "glb", "gltf"];
@@ -118,7 +118,7 @@ mod dev {
         if !dir.is_dir() {
             return None;
         }
-        let layer = match sf_vfs::DirSource::scan("animation library", &dir) {
+        let layer = match ol_vfs::DirSource::scan("animation library", &dir) {
             Ok(layer) => layer,
             Err(e) => {
                 eprintln!("warning: animation library hot reload off: {}: {e}", dir.display());
@@ -187,7 +187,7 @@ mod dev {
             let profile = PROFILE.get().map(|p| p.lock().unwrap_or_else(PoisonError::into_inner));
             let plan = match &profile {
                 Some(guard) => guard.1.route(&update.changes),
-                None => sf_mods::HotReloadPlan { assets: update.changes.clone(), ..Default::default() },
+                None => ol_mods::HotReloadPlan { assets: update.changes.clone(), ..Default::default() },
             };
             drop(profile);
 
@@ -195,7 +195,7 @@ mod dev {
                 && let Some(mut scripts) = world.get_resource_mut::<Scripts>()
             {
                 let source: Arc<dyn ScriptSource> = update.vfs.clone();
-                let reloaded = scripts.reload_changed(plan.scripts.iter().map(sf_vfs::VfsPath::as_str), &source);
+                let reloaded = scripts.reload_changed(plan.scripts.iter().map(ol_vfs::VfsPath::as_str), &source);
                 for (id, result) in reloaded {
                     match result {
                         Ok(()) => info!("hot reload: script context {id} reloaded (state kept)"),
@@ -211,7 +211,7 @@ mod dev {
             }
             for change in &plan.assets {
                 if change.path.extension().is_some_and(|e| BAKE_INPUTS.contains(&e)) {
-                    warn!("hot reload: bake input {} changed: run `bevyrrowind bake` (dev re-bake during play not wired)", change.path);
+                    warn!("hot reload: bake input {} changed: run `scrib bake` (dev re-bake during play not wired)", change.path);
                 }
             }
             if !plan.assets.is_empty() {
@@ -221,7 +221,7 @@ mod dev {
         }
     }
 
-    fn reload_records(world: &mut World, update: &VfsUpdate, files: &[(sf_mods::ModId, sf_vfs::VfsPath)]) {
+    fn reload_records(world: &mut World, update: &VfsUpdate, files: &[(ol_mods::ModId, ol_vfs::VfsPath)]) {
         let Some(profile) = PROFILE.get() else { return };
         let mut guard = profile.lock().unwrap_or_else(PoisonError::into_inner);
         let (mods, loaded) = &mut *guard;
@@ -231,12 +231,12 @@ mod dev {
             .report
             .issues
             .iter()
-            .filter(|i| i.kind.area() == sf_mods::Area::Records && i.severity() == sf_mods::Severity::Error)
+            .filter(|i| i.kind.area() == ol_mods::Area::Records && i.severity() == ol_mods::Severity::Error)
             .map(|i| format!("{}: {}", i.mod_id.as_ref().map(ToString::to_string).unwrap_or_default(), i.kind))
             .collect();
         // Not in `errors`: the rest of the file applied, so nobody has to keep what they had.
         let skipped = crate::mods::skipped_lines(&loaded.report);
-        let db = Arc::new(std::mem::replace(&mut loaded.records, sf_records::RecordDb::new()));
+        let db = Arc::new(std::mem::replace(&mut loaded.records, ol_records::RecordDb::new()));
         drop(guard);
         let names: Vec<String> = files.iter().map(|(owner, path)| format!("{path} ({owner})")).collect();
         info!(
@@ -272,7 +272,7 @@ mod dev {
         use std::time::{Duration, Instant};
 
         use bevy::prelude::{AssetPlugin, AssetApp, MinimalPlugins};
-        use sf_tunables::presets::{RecordValue, TunableRecord};
+        use ol_tunables::presets::{RecordValue, TunableRecord};
 
         use super::install as install_source;
         use super::*;
@@ -297,18 +297,18 @@ mod dev {
             write(&user.join("profiles/test.toml"), "enabled = [\"mine\"]\n");
             let install = mw_install::MorrowindInstall::open(&game).unwrap();
             let adapter = mw_mods::MwAdapter::new(install, Vec::new());
-            let personal = sf_mods::TunablesFolder {
+            let personal = ol_mods::TunablesFolder {
                 root: user.join("mods/my-tunables"),
-                id: sf_mods::ModId::new("my-tunables").unwrap(),
+                id: ol_mods::ModId::new("my-tunables").unwrap(),
                 namespaces: &[],
             };
             personal.create().unwrap();
             let mut mods = mw_mods::Mods::open(adapter, mw_mods::UserDirs::new(&user), "test").unwrap();
-            mods.profile.personal = Some(sf_mods::PersonalMod { id: personal.id.clone(), baked: std::collections::BTreeSet::new() });
-            let loaded = mods.load(&sf_script::API_VERSION);
+            mods.profile.personal = Some(ol_mods::PersonalMod { id: personal.id.clone(), baked: std::collections::BTreeSet::new() });
+            let loaded = mods.load(&ol_script::API_VERSION);
             // As a first start: the files come after the scan.
-            let mut store = sf_tunables::Tunables::default();
-            store.register(sf_tunables::Spec::float("kite.pull_n", 4.5)).unwrap();
+            let mut store = ol_tunables::Tunables::default();
+            store.register(ol_tunables::Spec::float("kite.pull_n", 4.5)).unwrap();
             personal.refresh(&store);
             let vfs = loaded.vfs.clone();
             assert!(loaded.mods.iter().any(|m| m.id().as_str() == "mine"), "{:?}", loaded.report.issues);
@@ -326,7 +326,7 @@ mod dev {
                     let sent: Vec<RecordsChanged> = app.world_mut().resource_mut::<Messages<RecordsChanged>>().drain().collect();
                     if let Some(last) = sent.into_iter().next_back() {
                         let live = app.world().resource::<LiveRecords>().0.clone();
-                        let get = |name: &str| live.get::<TunableRecord>(&sf_records::RecordId::new(name)).map(|r| r.value.clone());
+                        let get = |name: &str| live.get::<TunableRecord>(&ol_records::RecordId::new(name)).map(|r| r.value.clone());
                         return (last, get("kite.pull_n"), get("kite.new"));
                     }
                     assert!(start.elapsed() < Duration::from_secs(20), "the watcher never told of the change");

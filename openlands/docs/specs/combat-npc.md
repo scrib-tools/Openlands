@@ -10,7 +10,7 @@ none to its pipeline. Order and slices: [combat roadmap](../../../docs/roadmaps/
 An engaged NPC or creature fights well and fairly through the same `Command`s as the player: a few attackers at a time per
 target while the rest circle (tokens), moves chosen by reach, angle and the target's state from a per-species table
 (picker), defensive reactions by skill after a human-like delay, telegraphs long enough to read, cues every player gets, and
-creatures with their own anatomy and boss phases. One pure, deterministic module, `sf_combat::npc` (Bevy-free, no new crate).
+creatures with their own anatomy and boss phases. One pure, deterministic module, `ol_combat::npc` (Bevy-free, no new crate).
 
 Non-goals: *whether* and *whom* to fight (AI15 combat drive, MA4 Fight rating; no escalation ladder, decision 9); morale,
 yield and flee (AI37); ring-slot choice and navigation (AI36); alert sharing (AI36, perception); **view-aware behaviour**
@@ -18,20 +18,20 @@ yield and flee (AI37); ring-slot choice and navigation (AI36); alert sharing (AI
 
 ## The C6 ↔ AI15 boundary
 
-- **AI15** (`sf_ai`, ai.md "Combat AI", AI roadmap decision 12): the combat drive, target choice, the HTN engage /
+- **AI15** (`ol_ai`, ai.md "Combat AI", AI roadmap decision 12): the combat drive, target choice, the HTN engage /
   reposition / search tasks, ring slots and their nav checks (AI36), morale (AI37). It owns locomotion whenever C6 says
   `Close` or `Wait`.
-- **C6** (`sf_combat::npc`): for one fighter already engaged on one target, `decide` returns what to press this tick (attack,
+- **C6** (`ol_combat::npc`): for one fighter already engaged on one target, `decide` returns what to press this tick (attack,
   reaction or nothing) and the token request; `tokens::step` arbitrates; `npc::command` turns an intent into `Command` bits.
-  Called by AI15's engage executor and by the duelist (C6e). `sf_combat` never depends on `sf_ai`.
+  Called by AI15's engage executor and by the duelist (C6e). `ol_combat` never depends on `ol_ai`.
 
 ## Awareness input (`unaware`, the backstab hook)
 
 combat.md "Criticals and finishers" leaves `unaware` to the content. It is fed here, read-only for combat:
-- Component `UnawareOf(SmallVec<[CharacterId; 4]>)` on a defender (`sf_combat_bevy`), sorted ids of attackers it is unaware
+- Component `UnawareOf(SmallVec<[CharacterId; 4]>)` on a defender (`ol_combat_bevy`), sorted ids of attackers it is unaware
   of, written in a new set `CombatSystems::Sense` before `Gate` by whoever owns perception. No writer: never unaware (the
   framework default; a player body is never unaware).
-- The AI-side writer (AI15 glue, `sf_ai_bevy`): attacker absent from the defender's `Awareness` entries, or its band
+- The AI-side writer (AI15 glue, `ol_ai_bevy`): attacker absent from the defender's `Awareness` entries, or its band
   `Unaware` or `Curious` (ai.md "Awareness"). Combat never writes awareness: a hit reaches perception as the C15 event and
   raises awareness on the next tick, so only the first strike can be a sneak backstab.
 - Fills `Sense.critical` eligibility and `Contact.defender_state.unaware`. Host state in co-op (awareness is per player).
@@ -87,7 +87,7 @@ ER-style selection [M] with Veloren's gate fields (C-R1 §4): filter by legality
   ticks_left }`: rows with `startup_ticks + travel time ≤ ticks_left` × `punish_mult`, slower rows × `punish_slow_mult`.
   **Anti-spam** (ER adaptation): `PickMemory.habit { dodge, guard, parry }` counts the target's answers to this fighter's
   attacks (decaying over `habit_decay_s`); rows bias on them (`TargetHabit(Dodge)`: a delayed or sweeping swing).
-- **Choice**: `sf_combat::roll(seed ^ SALT_PICK, fighter, tick)` over the summed weights (salts per stream: pick,
+- **Choice**: `ol_combat::roll(seed ^ SALT_PICK, fighter, tick)` over the summed weights (salts per stream: pick,
   react, aim; seed from the world's net seed). No legal row: `Close { to_m }` (the band of the best-weighted row out of
   reach) or `Wait`. Chains: a row's `chain` lists continuations, `on_hit` ones only after the previous move landed (ER).
 - **Output** `NpcIntent { Attack { move }, React(Reaction), Close { to_m }, Wait { ring_m }, Hold }`;
@@ -141,7 +141,7 @@ The NPC reads the player's `FightState`, which is the telegraph itself, so readi
 
 ## Threat cues (C19)
 
-Event contract only; presentation (sound, indicator, haptics) is `sf_combat_bevy`'s and the content's.
+Event contract only; presentation (sound, indicator, haptics) is `ol_combat_bevy`'s and the content's.
 - `ThreatCue { attacker, target: Option<CharacterId>, move_key, kind: Windup { ticks_to_hit, heavy, unblockable } | Release,
   tick }`: `Windup` at an attack move's first tick, `Release` when an authored `Accept` hold ends (a delayed swing sounds
   twice). Emitted for every fighter's attacks; presentation filters on the local player.
@@ -160,7 +160,7 @@ breaks the player's poise (C3a) and ripostes a poise-broken or parried player (C
 
 ## Creatures (C6f)
 
-- Anatomy moves are `Tactics` rows on per-rig sheets built from the content's attack groups (Bevyrrowind: `Attack1-3`,
+- Anatomy moves are `Tactics` rows on per-rig sheets built from the content's attack groups (Scrib: `Attack1-3`,
   combat-adapter.md C0d; tables in `mw_combat` data): bite/claw short and fast, lunge/charge `Charged` and committed, tail
   sweep wide arc, spit/breath via C8.
 - **Lunge whiff → wall stagger**: a row with `whiff: WallStagger`: if no contact landed in its hit windows and the mover
@@ -207,7 +207,7 @@ All Guess unless noted; difficulty rows scale the Normal values.
 
 ## Tests
 
-Exact (Bevy-free, `sf_combat`), fixtures built in code:
+Exact (Bevy-free, `ol_combat`), fixtures built in code:
 - **C6a**: cap 2: three requests → two grants, one `Denied`; steal: better placement + margin wins, committed holder kept;
   release at recovery start, kept through a committed chain, forced at `max_chain`; timeouts; cooldown blocks re-request;
   stagger and death release; same inputs in shuffled order → identical book (sorted processing); serde round trip.
@@ -226,7 +226,7 @@ Exact (Bevy-free, `sf_combat`), fixtures built in code:
 Bevy 0.20: no combat or combat-AI layer. Crates (crates.io 2026-11-26): `big-brain` 0.22.0 (stale, 2024-11-30),
 `bevy_behave` 0.5.0, `seldom_state` 0.16.0, `moonshine-behavior` 0.6.0: decision frameworks only (AI15 has its own planner),
 none does tokens, pickers, reaction delay or poise. Veloren (GPL-3.0-or-later, C-R1): per-species Rust handlers, uniform
-pick, none of those either: gate fields taken as ideas, no code. So: our own pure module in `sf_combat`.
+pick, none of those either: gate fields taken as ideas, no code. So: our own pure module in `ol_combat`.
 
 ## Industry comparison
 
@@ -252,13 +252,13 @@ Rows and verification: combat roadmap Stage 4 (and C8e in Stage 5).
 ## Open questions
 
 1. NPC-on-NPC fights: same token caps as for a player target, or uncapped? Default: same pools, decide at AI15.
-2. Where AI15's engage executor calls C6: `sf_ai_bevy → sf_combat` (Bevy-free leaf, cheap) is the expected edge; AI15 decides.
+2. Where AI15's engage executor calls C6: `ol_ai_bevy → ol_combat` (Bevy-free leaf, cheap) is the expected edge; AI15 decides.
 3. The `ranged` pool's sharing between bows and spells, and its band and LOS rules: C0c.
 4. Morrowind skill → `skill` mapping and creature sheets from `Attack1-3`: C0d (combat-adapter.md).
 
 ## As built (C6a, 2026-12-01)
 
-- `sf_combat::tokens`: `TokenBook { pools, cooldowns }`, `TokenPool`, `Holder` (+ `placement` at grant: what a thief must
+- `ol_combat::tokens`: `TokenBook { pools, cooldowns }`, `TokenPool`, `Holder` (+ `placement` at grant: what a thief must
   beat), `TokenKind`, `TokenTuning` (`combat.npc.tokens.*`, `placement()` formula), `step(book, &TokenTuning, requests,
   releases, tick)` (the tuning is a parameter beside the spec signature): expiries, releases, then sorted requests; robbed
   and expired holds cool down too. `TokenRelease { Hold, Fighter, Target }`; `commit` on an attack start, `at_recovery` gives
@@ -266,7 +266,7 @@ Rows and verification: combat roadmap Stage 4 (and C8e in Stage 5).
 
 ## As built (C6b, 2026-12-01)
 
-- `sf_combat::npc`: `MoveReach` (`timing()` from the compiled move; travel / sweep / arc given by the caller until the bake
+- `ol_combat::npc`: `MoveReach` (`timing()` from the compiled move; travel / sweep / arc given by the caller until the bake
   measures them, C6e), `Tactics` / `TacticRow` / `Gate` (RON; `token: Some(Melee)`; `phases` ignored until C6f),
   `TargetView`, `NpcState { memory, cooldowns, waiting_since }`, `candidates()` + `pick(input, tactics, state, &PickTuning,
   &TokenTuning) -> (NpcIntent, Option<TokenRequest>)`. A `band` overrides min and max; `Close` goes to its middle; the punish
@@ -275,35 +275,35 @@ Rows and verification: combat roadmap Stage 4 (and C8e in Stage 5).
 
 ## As built (C6f, first half, 2026-12-18)
 
-- `sf_combat::npc::TacticRow.whiff: Option<Whiff>` (`WallStagger`), data only: nothing reads it at run time yet.
-- `sf_combat::creature` (moved from `mw_combat` 2026-12-18; a game passes its clip knowledge as closures, `mw_combat::creature` re-exports it and keeps the Morrowind cook `cook_attack_clip`): `generate_tactics(sheet, &[RigMove], lunge_m)` (Melee row per move, one `Charged` + `WallStagger` for the
+- `ol_combat::npc::TacticRow.whiff: Option<Whiff>` (`WallStagger`), data only: nothing reads it at run time yet.
+- `ol_combat::creature` (moved from `mw_combat` 2026-12-18; a game passes its clip knowledge as closures, `mw_combat::creature` re-exports it and keeps the Morrowind cook `cook_attack_clip`): `generate_tactics(sheet, &[RigMove], lunge_m)` (Melee row per move, one `Charged` + `WallStagger` for the
   longest travel >= `lunge_m`), `tactics_for(.., file)` (a file's `Tactics` RON wins; a bad file is an error), `tactics_path(skeleton)` =
-  `combat/creatures/<skeleton>.ron` through the VFS (the game's path, `mw_combat`), `build_rig_sheet(template, id, has_clip, attack)` (a rig's sheet from a template, windows from the host-cooked `AttackClip`), tunable `combat.creature.lunge_m` (in `sf_combat::ALL_TUNABLES`).
+  `combat/creatures/<skeleton>.ron` through the VFS (the game's path, `mw_combat`), `build_rig_sheet(template, id, has_clip, attack)` (a rig's sheet from a template, windows from the host-cooked `AttackClip`), tunable `combat.creature.lunge_m` (in `ol_combat::ALL_TUNABLES`).
 - Left: no caller. Creatures are not fighters yet (`npc_fighters::promote` takes `NPC_` only, `creature::route` has no user, the
   bake's per-move `travel_m` is not fed in); the `CreatureCombat` wrapper (armor, poise_mult, hit_s), `phases`, the wall-stagger
   runtime (mover blocked fraction in the `Lunge` window) and CB-11 (no creature test level) wait for creature promotion.
 
 ## As built (C6e, 2026-12-18)
 
-- `sf_combat_bevy::npc`: `NpcEngage { target }` (requires `NpcBrain`, `FighterIntent`), `NpcSteer { to, gait }`, scaffold
+- `ol_combat_bevy::npc`: `NpcEngage { target }` (requires `NpcBrain`, `FighterIntent`), `NpcSteer { to, gait }`, scaffold
   `DuelistSteer` (ring stick, sidestep `combat.npc.duelist.strafe`), `TokenLedger` stepped in `CombatSystems::Tokens` (after
   `ActionSystems::Command`, before the gate; a grant is seen next tick), `TacticsBook` by sheet key, `load_tactics` (parse + C6d
-  lint to the log), `NpcTuning::from_values` (rebuilt from the store in `sf_combat_bevy/src/tuning.rs`). A standing fighter
+  lint to the log), `NpcTuning::from_values` (rebuilt from the store in `ol_combat_bevy/src/tuning.rs`). A standing fighter
   turns to its target past `combat.npc.turn_limit_deg` (10), never more than a quarter of its narrowest move's arc (`npc::turn_limit`, BG-420).
   `fight` (in `ActionSystems::Command`) writes the whole `Command`. Guard = held while the answered swing is in startup or
   hits; dodge = Dodge press + stick out of the arc; the parry share falls through (no parry in the rules). The `Duelist {
   target, tactics }` component of the plan is `NpcEngage` + the table by the fighter's sheet.
 - Move geometry is table data until the bake measures it: `Tactics.geometry` / `TacticRow.reach` (`MoveGeometry { travel_m,
-  sweep_m, arc_deg }`). Game: `bevyrrowind/base/combat/tactics/sword_1h.ron` (`mw_combat::SWORD_1H_TACTICS_PATH`, through the
+  sweep_m, arc_deg }`). Game: `scrib/base/combat/tactics/sword_1h.ron` (`mw_combat::SWORD_1H_TACTICS_PATH`, through the
   VFS); the sparring dummy gets `NpcEngage` + `DuelistSteer` when armed, `dummy::engage` targets the nearest living player.
   `SparSchedule`, `sparring.ron` and `mw_combat::sparring` are deleted.
-- Tests: `sf_combat_bevy` `tests_npc.rs` (closes and lands under its token, steer only when engaged with nobody, sidestep
+- Tests: `ol_combat_bevy` `tests_npc.rs` (closes and lands under its token, steer only when engaged with nobody, sidestep
   from the tuning); `mw_player_bevy` `tests_sparring.rs` (a made-up light1-only table for exact strikes; the 60 s seeded duel
   on the shipped table: finite, no pool over its cap, same seed same minute; the lethal blow reaches `PlayerDeath`).
 
 ## As built (C6c, 2026-12-01)
 
-- `sf_combat::npc_react`: `TargetTrace` (`Seen { tick, view, swing: Option<Swing> }`, 32 ticks), `delay_ticks` (rounded to the
+- `ol_combat::npc_react`: `TargetTrace` (`Seen { tick, view, swing: Option<Swing> }`, 32 ticks), `delay_ticks` (rounded to the
   tick, floor-clamped), `react(&ReactInput, &ReactOdds, &mut NpcState, &ReactTuning) -> Option<Reaction { Guard, Dodge(DodgeSide),
   Parry { press_at } }>` (roll keyed on the swing's start; shares scaled to sum ≤ 1; `ParryTiming { open_ticks, window_ticks }` from
   the guarding item), `counter(&CounterInput, ..) -> Option<TokenRequest>`, `aim_error`, `effective_skill`. `Tactics.skill` is
@@ -313,7 +313,7 @@ Rows and verification: combat roadmap Stage 4 (and C8e in Stage 5).
 
 ## As built (C6d, 2026-12-01)
 
-- `sf_combat::lint`: `telegraph(id, &Tactics, &CompiledSheet, &TelegraphFloors) -> Vec<SheetWarning>` (the table's record id is
+- `ol_combat::lint`: `telegraph(id, &Tactics, &CompiledSheet, &TelegraphFloors) -> Vec<SheetWarning>` (the table's record id is
   a parameter beside the spec signature), `SheetWarning { TelegraphBelowFloor { tactics, mov, startup_s, floor_s }, MoveMissing }`
   (`Display` for the load log), tunables `combat.npc.telegraph.light_s` / `heavy_s`. Heavy floor: a `Heavy` move or a `Charged`
   row; the `Unblockable` / `Grab` row flags don't exist yet (C6e). Moves without hits are skipped. Tests: `lint_tests.rs`.

@@ -1,4 +1,4 @@
-//! The player's first-person eye on their drawn head (superfargoth `docs/specs/first-person-eye.md`
+//! The player's first-person eye on their drawn head (openlands `docs/specs/first-person-eye.md`
 //! FE1): the rig's numbers as live tunables (`camera.fp.*`) and the drawn head joint, handed to
 //! the camera ([`EyeAnchor`]) after the frame's pose is written and before the rig runs, so body
 //! and eye are of the same frame. `camera.fp.rig` off is the fixed eye from before, live.
@@ -12,18 +12,18 @@ use bevy_math::{Affine3A, Vec3, Vec4};
 use bevy_transform::prelude::*;
 use mw_game_core::player::PlayerBody;
 use mw_graphs::first_person::{FirstPersonBody, Part};
-use sf_action::VIEW_FACING_TUNABLES;
-use sf_anim_bevy::{AnimSystems, Animator};
-use sf_camera::{BodyPart, ViewChoice};
-use sf_camera::eye::TUNABLES;
-use sf_camera_bevy::{CameraSystems, EyeAnchor, EyeBody, PlayerCamera};
-use sf_character_bevy::{ArmsClips, ArmsReady};
-use sf_console_bevy::sf_tunables_bevy::TunablesAppExt;
+use ol_action::VIEW_FACING_TUNABLES;
+use ol_anim_bevy::{AnimSystems, Animator};
+use ol_camera::{BodyPart, ViewChoice};
+use ol_camera::eye::TUNABLES;
+use ol_camera_bevy::{CameraSystems, EyeAnchor, EyeBody, PlayerCamera};
+use ol_character_bevy::{ArmsClips, ArmsReady};
+use ol_console_bevy::ol_tunables_bevy::TunablesAppExt;
 
 use crate::avatar::PlayerFeed;
 use crate::camera_tune::tune;
 #[cfg(test)]
-use {crate::camera_tune::tune_bodies as tune_facing, mw_combat::sf_tunables::Def, sf_action_bevy::ActionCharacter, sf_camera::EyeParams};
+use {crate::camera_tune::tune_bodies as tune_facing, mw_combat::ol_tunables::Def, ol_action_bevy::ActionCharacter, ol_camera::EyeParams};
 
 /// The joints the eye goes by (`base/animation/first-person.ron`, a mod's layer over it).
 #[derive(Resource, Clone, Debug)]
@@ -129,7 +129,7 @@ fn anchor(
 
 #[cfg(test)]
 mod tests {
-    use sf_console_bevy::sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+    use ol_console_bevy::ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
     use mw_graphs::first_person::builtin_first_person;
 
@@ -168,7 +168,7 @@ mod tests {
     #[test]
     fn sneaking_on_the_real_body_the_eye_is_low_and_clear() {
         use mw_graphs::names::params as gp;
-        use sf_camera::{EyeRig, Look, clear_of_body};
+        use ol_camera::{EyeRig, Look, clear_of_body};
         let Some(asset) = mw_testkit::last_humanoid() else { return };
         let joints = BodyJoints::read(&builtin_first_person());
         let p = EyeParams::from_values(Def::default_value);
@@ -186,7 +186,7 @@ mod tests {
                 let mut rig = EyeRig::new();
                 let (mut low, mut high, mut pushed, mut near, mut head_at) = (f32::MAX, f32::MIN, 0.0f32, f32::MAX, 0.0);
                 for frame in 0..240 {
-                    a.update(1.0 / 60.0, sf_anim_bevy::AnimTier::A0);
+                    a.update(1.0 / 60.0, ol_anim_bevy::AnimTier::A0);
                     let (head, body) = drawn_body(&a, &joints.0, |p| p).expect("a head");
                     let on_head = rig.update(head, look, None, &p, 1.0 / 60.0);
                     let wish = rig.sneak(on_head, look, true, body.standing, &p, 1.0 / 60.0);
@@ -211,7 +211,7 @@ mod tests {
     #[test]
     fn a_hard_landing_on_the_real_body_keeps_the_eye_off_the_arms() {
         use mw_graphs::names::params as gp;
-        use sf_camera::{EyeRig, FeelEvents, FeelInput, FeelParams, FeelRig, Look, NearDisc, clear_depth, clear_of_body};
+        use ol_camera::{EyeRig, FeelEvents, FeelInput, FeelParams, FeelRig, Look, NearDisc, clear_depth, clear_of_body};
         let Some(asset) = mw_testkit::last_humanoid() else { return };
         let joints = BodyJoints::read(&builtin_first_person());
         let (p, feel) = (EyeParams::from_values(Def::default_value), FeelParams::from_values(Def::default_value));
@@ -229,7 +229,7 @@ mod tests {
                 let mut last: Option<f32> = None;
                 for frame in 0..180 {
                     a.set_bool(gp::ON_GROUND, frame >= 60);
-                    a.update(dt, sf_anim_bevy::AnimTier::A0);
+                    a.update(dt, ol_anim_bevy::AnimTier::A0);
                     let (head, body) = drawn_body(&a, &joints.0, |p| p).expect("a head");
                     let on_head = rig.update(head, look, None, &p, dt);
                     let landing = if frame == 60 { impact } else { 0.0 };
@@ -261,7 +261,7 @@ mod tests {
 
     #[test]
     fn the_facing_tunables_reach_every_character_live() {
-        use sf_action::{ActionState, CharacterId, CharacterParams, RuleKey};
+        use ol_action::{ActionState, CharacterId, CharacterParams, RuleKey};
         let mut app = App::new();
         app.add_plugins(TunablesPlugin).register_tunables(VIEW_FACING_TUNABLES).add_systems(Update, tune_facing);
         let character = ActionCharacter::new(CharacterId(1), ActionState::new(RuleKey::of("loco")), CharacterParams::default());

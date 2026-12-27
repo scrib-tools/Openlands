@@ -6,8 +6,8 @@ use std::f32::consts::TAU;
 use std::sync::Arc;
 
 use glam::{Affine3A, Vec3};
-use sf_controller::{CollisionBuilder, SurfaceId};
-use sf_coords::{WorldPos, WorldTransform};
+use ol_controller::{CollisionBuilder, SurfaceId};
+use ol_coords::{WorldPos, WorldTransform};
 
 use crate::cook::{BodySource, FitSettings, fit_render};
 use crate::pontoons::{Pontoon, PontoonParams};

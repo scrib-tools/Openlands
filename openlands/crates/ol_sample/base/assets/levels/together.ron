@@ -1,5 +1,5 @@
-// spec: superfargoth/docs/specs/net.md
-// A yard for two to four people to walk and jump in together: `cargo run -p sf_sample --features net -- --host`, and on the
+// spec: openlands/docs/specs/net.md
+// A yard for two to four people to walk and jump in together: `cargo run -p ol_sample --features net -- --host`, and on the
 // other computer, or beside it, `... -- --join 127.0.0.1 --name Ben`. Only the people are shared so far, so nothing else moves here.
 // A wall all round: who fell off the edge would die on one side only.
 (

@@ -1,4 +1,4 @@
-//! Every stock screen under the shipped sheets: no text is cut at any text and interface size a player can set (`sf_ui_screens::demo::sizes`), on a full HD
+//! Every stock screen under the shipped sheets: no text is cut at any text and interface size a player can set (`ol_ui_screens::demo::sizes`), on a full HD
 //! screen and on the smallest one. The screens hold the framework's made-up things; the sheets, the font and the theme records are the game's.
 
 use std::path::Path;
@@ -10,14 +10,14 @@ use bevy::prelude::*;
 use bevy::text::{FontSize, FontSource};
 use bevy::time::TimeUpdateStrategy;
 use bevy_enhanced_input::prelude::EnhancedInputPlugin;
-use sf_tunables::SetBy;
-use sf_tunables_bevy::TunablesPlugin;
-use sf_ui_bevy::{SfUiPlugin, UiScreenRoot, UiSettings, UiTextPlugin};
-use sf_ui_css::UiCssReport;
-use sf_ui_screens::demo::DemoWorld;
-use sf_ui_screens::demo::clip::{drawn_lines, places, shown_texts};
-use sf_ui_screens::demo::sizes::{self, Known, KnownResized, MENUS, SMALL, SizeCase, VIEWS, WINDOWS, Words::Long};
-use sf_ui_screens::{JournalUiPlugin, QuestLinePlugin, SfScreensPlugin};
+use ol_tunables::SetBy;
+use ol_tunables_bevy::TunablesPlugin;
+use ol_ui_bevy::{OlUiPlugin, UiScreenRoot, UiSettings, UiTextPlugin};
+use ol_ui_css::UiCssReport;
+use ol_ui_screens::demo::DemoWorld;
+use ol_ui_screens::demo::clip::{drawn_lines, places, shown_texts};
+use ol_ui_screens::demo::sizes::{self, Known, KnownResized, MENUS, SMALL, SizeCase, VIEWS, WINDOWS, Words::Long};
+use ol_ui_screens::{JournalUiPlugin, QuestLinePlugin, OlScreensPlugin};
 
 use super::mod_tests::set;
 use super::*;
@@ -64,7 +64,7 @@ static RECORDS: LazyLock<RecordDb> = LazyLock::new(mw_mods::base_record_db);
 
 /// The game's own files as the game mounts them, without an install.
 static FILES: LazyLock<Arc<Vfs>> = LazyLock::new(|| {
-    let base = sf_vfs::DirSource::scan("game", mw_base::GAME.dir().expect("the game's base folder")).expect("the base folder is read");
+    let base = ol_vfs::DirSource::scan("game", mw_base::GAME.dir().expect("the game's base folder")).expect("the base folder is read");
     Arc::new(Vfs::builder().mount(source(None)).mount(base).build())
 });
 
@@ -76,7 +76,7 @@ fn app(theme: &str, screen: UVec2) -> App {
         .add_plugins((WindowPlugin { primary_window: None, exit_condition: bevy::window::ExitCondition::DontExit, ..default() }, bevy::text::TextPlugin))
         .add_plugins((bevy::input::InputPlugin, PickingPlugin, InteractionPlugin, bevy::ui::UiPlugin))
         .init_resource::<ManualTextureViews>()
-        .add_plugins((EnhancedInputPlugin, TunablesPlugin, SfUiPlugin, UiTextPlugin, SfScreensPlugin))
+        .add_plugins((EnhancedInputPlugin, TunablesPlugin, OlUiPlugin, UiTextPlugin, OlScreensPlugin))
         .add_plugins((JournalUiPlugin::<DemoWorld>::default(), QuestLinePlugin))
         .insert_resource(UiRegistryRes(sizes::registry()))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(16)));

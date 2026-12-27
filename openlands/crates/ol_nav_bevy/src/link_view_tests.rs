@@ -4,8 +4,8 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use glam::{Quat, Vec3};
-use sf_console_bevy::sf_console::Level;
-use sf_nav::{
+use ol_console_bevy::ol_console::Level;
+use ol_nav::{
     AgentClassId, AreaId, BakedLink, GridBackend, GridCell, GridConfig, LinkRefusal, LinkReport, PolyFlags,
     TileKey, TraverseKind,
 };

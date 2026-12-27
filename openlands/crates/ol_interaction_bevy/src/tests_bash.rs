@@ -7,15 +7,15 @@
 //! `UseApproved` and `PropDamage` are written directly: their producers have their own tests.
 
 use glam::{Quat, Vec3};
-use sf_action_bevy::ActionBody;
-use sf_controller::{Locomotion, MoverParams};
-use sf_coords::WorldPos;
-use sf_interaction::{
+use ol_action_bevy::ActionBody;
+use ol_controller::{Locomotion, MoverParams};
+use ol_coords::WorldPos;
+use ol_interaction::{
     BashResult, BashRules, Blow, CHANGE_BASHED, ChangeDetail, DAMAGE_IMPACT, NoiseCase, TagFilter, TagId, Tick,
     UserKey, VERB_BASH, VerbDef, bash, bash_seed,
 };
-use sf_script_bevy::PLAYER;
-use sf_script_bevy::sf_script::Handle;
+use ol_script_bevy::PLAYER;
+use ol_script_bevy::ol_script::Handle;
 use smallvec::{SmallVec, smallvec};
 
 use super::tests_noise::{base, door, insert, jar, now, player};
@@ -138,7 +138,7 @@ fn windup(app: &App) -> u64 {
 }
 
 fn bashed(placement: PlacementId, tick: Tick, blow: Blow, point: Vec3) -> Bashed {
-    Bashed(sf_interaction::Bashed {
+    Bashed(ol_interaction::Bashed {
         tick,
         placement,
         culprit: player(),

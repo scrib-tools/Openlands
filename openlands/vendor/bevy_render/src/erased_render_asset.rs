@@ -367,7 +367,7 @@ impl<A: ErasedRenderAsset> Default for PrepareNextFrameAssets<A> {
     }
 }
 
-// superfargoth patch (own: pipeline compile timing), pipeline-warmup.md W1: read-only count of
+// openlands patch (own: pipeline compile timing), pipeline-warmup.md W1: read-only count of
 // one material type's retry queue (materials whose textures or buffers are not prepared yet).
 impl<A: ErasedRenderAsset> PrepareNextFrameAssets<A> {
     /// Assets waiting for a later frame (dependencies not prepared, or over the upload budget).

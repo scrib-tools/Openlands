@@ -14,10 +14,10 @@ use bevy_math::{UVec2, Vec2};
 use bevy_platform::collections::HashSet;
 use bevy_ui::widget::ImageNode;
 use bevy_ui::{CalculatedClip, ComputedNode, UiGlobalTransform, UiSystems};
-use sf_picture_bevy::{Lamp, LightSet, Model, Picture, PictureState, PictureView, Pictures};
-use sf_tunables_bevy::Tunables;
-use sf_ui_inventory::{LampDef, LightSetDef, PictureChoice, PictureRules};
-use sf_ui_screens::{ItemPicture, PictureRank};
+use ol_picture_bevy::{Lamp, LightSet, Model, Picture, PictureState, PictureView, Pictures};
+use ol_tunables_bevy::Tunables;
+use ol_ui_inventory::{LampDef, LightSetDef, PictureChoice, PictureRules};
+use ol_ui_screens::{ItemPicture, PictureRank};
 
 /// The rules in force. The host replaces them when its records change; the pictures on the screen follow.
 #[derive(Resource, Default)]
@@ -28,7 +28,7 @@ pub struct ItemPictureRules(pub PictureRules);
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ModelStamp(pub Option<u64>);
 
-/// Shows the pictures. Needs [`sf_picture_bevy::PicturePlugin`].
+/// Shows the pictures. Needs [`ol_picture_bevy::PicturePlugin`].
 pub struct ItemPicturesPlugin;
 
 impl Plugin for ItemPicturesPlugin {
@@ -138,7 +138,7 @@ pub fn picture(model: AssetPath<'static>, choice: &PictureChoice, tunables: Opti
 /// The lights of an `inv.light_set` row over the studio's own.
 #[must_use]
 pub fn light_set(def: &LightSetDef, tunables: Option<&Tunables>) -> LightSet {
-    let own = LightSet::from_tunables(tunables.map_or(&sf_tunables::Tunables::default(), |t| &t.0));
+    let own = LightSet::from_tunables(tunables.map_or(&ol_tunables::Tunables::default(), |t| &t.0));
     let lamp = |def: &LampDef, own: Lamp| Lamp {
         yaw_deg: def.yaw.unwrap_or(own.yaw_deg),
         pitch_deg: def.pitch.unwrap_or(own.pitch_deg),

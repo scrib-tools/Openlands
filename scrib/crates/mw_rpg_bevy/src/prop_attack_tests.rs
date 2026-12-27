@@ -5,15 +5,15 @@
 use mw_interaction::breakable::{Source as BreakSource, destructible_def, material};
 use mw_interaction::{BreakFacts, BreakParams, Eligibility, LOOSE_STATE_OWNER, LooseItem, damage_rules};
 use mw_scripts_bevy::{ActivePlacement, ActivePlacements};
-use sf_combat::SocketTracks;
-use sf_coords::WorldTransform;
-use sf_interaction_bevy::sf_interaction::{Frame, InteractableDef};
-use sf_interaction_bevy::{BlowLanded, Destroyed, DestructionRules, Destructibles, IndexChange, InteractionPlugin};
-use sf_physics_bevy::sf_physics::{BodyDesc, Layer, ShapeRef};
-use sf_physics_bevy::{Physics, PhysicsStreaming};
-use sf_records::SourceId;
-use sf_world::{IndexedPlacement, Partition, Placement, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
-use sf_world_bevy::{PlacementSpawners, WorldOverlay};
+use ol_combat::SocketTracks;
+use ol_coords::WorldTransform;
+use ol_interaction_bevy::ol_interaction::{Frame, InteractableDef};
+use ol_interaction_bevy::{BlowLanded, Destroyed, DestructionRules, Destructibles, IndexChange, InteractionPlugin};
+use ol_physics_bevy::ol_physics::{BodyDesc, Layer, ShapeRef};
+use ol_physics_bevy::{Physics, PhysicsStreaming};
+use ol_records::SourceId;
+use ol_world::{IndexedPlacement, Partition, Placement, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
+use ol_world_bevy::{PlacementSpawners, WorldOverlay};
 use tes3::esp::{Container, MiscItem};
 
 use super::*;
@@ -65,7 +65,7 @@ fn yard_with(weapon: &str, ammo: &str, half: f32, z: f32) -> Rig {
     let mut rules = DestructionRules::default();
     damage_rules(&BreakParams::default()).into_iter().for_each(|(k, m, f)| rules.set(k, m, f));
     app.insert_resource(rules);
-    let user = sf_interaction_bevy::InteractionUser { user: PLAYER_USER, actor: sf_script_bevy::PLAYER, priority: Default::default(), tags: Default::default() };
+    let user = ol_interaction_bevy::InteractionUser { user: PLAYER_USER, actor: ol_script_bevy::PLAYER, priority: Default::default(), tags: Default::default() };
     app.world_mut().entity_mut(rig.body).insert(user);
     let pose = WorldTransform { pos: WorldPos::ORIGIN.offset(Vec3::new(0.0, half, z)), ..WorldTransform::IDENTITY };
     let mut physics = app.world_mut().resource_mut::<Physics>();

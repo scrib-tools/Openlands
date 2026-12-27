@@ -3,7 +3,7 @@
 //! what is true now ([`MusicFacts`]) and ticks.
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordId};
+use ol_records::{RecordDb, RecordId};
 
 use crate::MusicPlayer;
 

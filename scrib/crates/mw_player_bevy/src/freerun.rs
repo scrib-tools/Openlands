@@ -2,9 +2,9 @@
 
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
-use sf_action::{FREERUN_TUNABLES, FreerunParams};
-use sf_action_bevy::{ActionCharacter, ActionSystems, PlayerInput};
-use sf_console_bevy::sf_tunables_bevy::{Tunables, TunablesAppExt};
+use ol_action::{FREERUN_TUNABLES, FreerunParams};
+use ol_action_bevy::{ActionCharacter, ActionSystems, PlayerInput};
+use ol_console_bevy::ol_tunables_bevy::{Tunables, TunablesAppExt};
 
 pub(crate) fn add(app: &mut App) {
     app.register_tunables(FREERUN_TUNABLES).add_systems(FixedUpdate, tune.before(ActionSystems::Sample).run_if(resource_exists::<Tunables>));

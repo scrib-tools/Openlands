@@ -1,10 +1,10 @@
 //! A made-up yard: what becomes a body, a door, a prop, and what is left standing when it is taken down.
 
 use bevy_ecs::system::RunSystemOnce;
-use sf_interaction_bevy::rebuild_interaction_data;
-use sf_interaction_bevy::sf_interaction::data::{Vocabulary, register_kinds};
-use sf_controller::ProbeQuery;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_interaction_bevy::rebuild_interaction_data;
+use ol_interaction_bevy::ol_interaction::data::{Vocabulary, register_kinds};
+use ol_controller::ProbeQuery;
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
 
 use super::*;
 

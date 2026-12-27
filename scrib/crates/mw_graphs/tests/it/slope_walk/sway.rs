@@ -1,4 +1,4 @@
-//! The body leaning into its starts, stops and turns (superfargoth locomotion.md "Hips, lean and spring", slice 2): the shipped
+//! The body leaning into its starts, stops and turns (openlands locomotion.md "Hips, lean and spring", slice 2): the shipped
 //! humanoid graph with its gait clips on the player's mover, off and on over the same motion.
 
 use super::*;
@@ -48,8 +48,8 @@ fn sway_drive(base: &Sim, script: &dyn Fn(f32) -> LocomotionIntent, seconds: f32
             curr = loco.frame();
         }
         let alpha = acc as f32 / TICK_NS as f32;
-        let yaw = prev.yaw + sf_controller::wrap_angle(curr.yaw - prev.yaw) * alpha;
-        let drawn = sf_controller::CharacterFrame::new(prev.position.offset(prev.position.delta_f32(curr.position) * alpha), yaw);
+        let yaw = prev.yaw + ol_controller::wrap_angle(curr.yaw - prev.yaw) * alpha;
+        let drawn = ol_controller::CharacterFrame::new(prev.position.offset(prev.position.delta_f32(curr.position) * alpha), yaw);
         let dt = ns as f32 * 1e-9;
         for (sim, feed) in sims.iter_mut().zip(&mut feeds) {
             feed.feed(sim, drawn, dt, &intent);
@@ -141,7 +141,7 @@ fn sway_row(label: &str, frames: &[SwayFrame]) -> String {
 #[test]
 #[ignore = "measurement: the body's lean, off and on"]
 fn lean_into_starts_stops_and_turns() {
-    use sf_controller::Gait;
+    use ol_controller::Gait;
     type Script = Box<dyn Fn(f32) -> LocomotionIntent>;
     let Some(base) = humanoid_sim_gait() else { return };
     let bend = |speed: f32, gait, rate: f32| move |t: f32| going(Quat::from_rotation_y(rate.to_radians() * (t - 1.0).max(0.0)) * Vec3::X, speed, gait);
@@ -171,7 +171,7 @@ fn lean_into_starts_stops_and_turns() {
         for arm in &arms {
             let set = |s: &mut Sim| {
                 for o in &mut s.graph.ops {
-                    if let (sf_anim_graph::Op::BodySway { hold, max_drop, .. }, Some(v)) = (&mut o.op, arm) {
+                    if let (ol_anim_graph::Op::BodySway { hold, max_drop, .. }, Some(v)) = (&mut o.op, arm) {
                         (*hold, *max_drop) = *v;
                     }
                 }

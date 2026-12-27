@@ -1,4 +1,4 @@
-// superfargoth patch (own: trample source): the whole file. Written to be
+// openlands patch (own: trample source): the whole file. Written to be
 // sent upstream: it names no game.
 //! An external trample texture: an app that already keeps where things pressed
 //! the ground (footprints in snow, a deformation ring) hands it to the blade

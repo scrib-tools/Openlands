@@ -7,12 +7,12 @@
 use bevy_app::App;
 use bevy_ecs::prelude::*;
 use bevy_math::{Quat, Vec3};
-use sf_controller::{GroundProbe, ProbeQuery, forward};
-use sf_coords::WorldPos;
-use sf_rpg::{Loadout, StackId};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_world::{Placement, PlacementOverlay};
+use ol_controller::{GroundProbe, ProbeQuery, forward};
+use ol_coords::WorldPos;
+use ol_rpg::{Loadout, StackId};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_world::{Placement, PlacementOverlay};
 
 macro_rules! drop_distance {
     ($name:ident, $id:literal, $default:literal, $min:literal, $max:literal, $doc:literal) => {
@@ -157,7 +157,7 @@ pub fn put_down(
 
 #[cfg(test)]
 mod tests {
-    use sf_controller::GroundHit;
+    use ol_controller::GroundHit;
 
     use super::*;
 
@@ -180,14 +180,14 @@ mod tests {
                 } else {
                     f32::MAX // a wall across the way does not stop a step sideways
                 };
-                let hit = || GroundHit::new(q.origin.offset(q.dir * d), -q.dir, d, sf_physics_surface());
+                let hit = || GroundHit::new(q.origin.offset(q.dir * d), -q.dir, d, ol_physics_surface());
                 *out = (d <= q.max).then(hit);
             }
         }
     }
 
-    fn sf_physics_surface() -> sf_controller::SurfaceId {
-        sf_controller::SurfaceId::DEFAULT
+    fn ol_physics_surface() -> ol_controller::SurfaceId {
+        ol_controller::SurfaceId::DEFAULT
     }
 
     fn land(room: &Room, s: &DropSettings) -> Option<Vec3> {
@@ -239,7 +239,7 @@ mod tests {
 
     #[test]
     fn the_drop_tunables_reach_the_settings() {
-        use sf_tunables_bevy::{SetBy, Tunables, TunablesPlugin, Value};
+        use ol_tunables_bevy::{SetBy, Tunables, TunablesPlugin, Value};
         let mut app = App::new();
         app.add_plugins(TunablesPlugin);
         add_drop_places(&mut app);
@@ -254,8 +254,8 @@ mod tests {
     /// The pieces are in the bag or in the world: as many as asked, none when there are not that many or no place takes them.
     #[test]
     fn what_is_put_down_left_the_bag() {
-        use sf_rpg::{Attrs, RecordId};
-        use sf_world::{PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
+        use ol_rpg::{Attrs, RecordId};
+        use ol_world::{PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
         let pear = RecordId::new("pear");
         let mut bag = Loadout::default();
         let stack = bag.add(pear.clone(), 3, Attrs::new()).unwrap();
@@ -265,7 +265,7 @@ mod tests {
                 id: PlacementId(0),
                 base: RecordRef { kind: "fruit".into(), id: pear.clone() },
                 model: None,
-                transform: sf_coords::WorldTransform::IDENTITY,
+                transform: ol_coords::WorldTransform::IDENTITY,
                 class: PlacementClass::Dynamic,
                 flags: PlacementFlags::empty(),
             };

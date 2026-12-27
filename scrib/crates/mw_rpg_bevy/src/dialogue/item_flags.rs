@@ -21,8 +21,8 @@
 //! off, which is no use to its script.
 
 use mw_script::LocalKey;
-use sf_records::RecordId;
-use sf_rpg::StackId;
+use ol_records::RecordId;
+use ol_rpg::StackId;
 use tes3::esp::{Alchemy, Apparatus, Book, MiscItem};
 
 use super::Rpg;

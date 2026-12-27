@@ -12,16 +12,16 @@ use bevy_ecs::prelude::*;
 use bevy_math::{Vec2, Vec3};
 use bevy_time::TimeUpdateStrategy;
 use bevy_transform::components::{GlobalTransform, Transform};
-use sf_action::{ActionState, BASE_RULES, CharacterId, CharacterParams, Command, RuleKey, RuleSet, SlotInfo, SlotTable};
-use sf_action_bevy::{ActionRules, ActionTick, PlayerId, SfActionPlugin};
-use sf_controller::sf_tunables::Def;
-use sf_controller::{CollisionMesh, Locomotion, MoverParams, StaticShape, StaticWorld, SurfaceId};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_level::Level;
+use ol_action::{ActionState, BASE_RULES, CharacterId, CharacterParams, Command, RuleKey, RuleSet, SlotInfo, SlotTable};
+use ol_action_bevy::{ActionRules, ActionTick, PlayerId, OlActionPlugin};
+use ol_controller::ol_tunables::Def;
+use ol_controller::{CollisionMesh, Locomotion, MoverParams, StaticShape, StaticWorld, SurfaceId};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_level::Level;
 
 use crate::*;
 
-const LEVEL: &str = include_str!("../../sf_level/tests/levels/camera.ron");
+const LEVEL: &str = include_str!("../../ol_level/tests/levels/camera.ron");
 
 /// The level's collide objects as the ground probe (the same triangles as the render meshes).
 #[derive(Resource)]
@@ -70,7 +70,7 @@ fn rules() -> ActionRules {
 pub(super) fn app(fps: u32) -> App {
     let mut app = App::new();
     app.add_plugins((bevy_app::TaskPoolPlugin::default(), bevy_time::TimePlugin))
-        .add_plugins((SfActionPlugin::<Statics>::default(), SfCameraPlugin::<Statics>::default()))
+        .add_plugins((OlActionPlugin::<Statics>::default(), OlCameraPlugin::<Statics>::default()))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / f64::from(fps))))
         .insert_resource(statics(&level()))
         .insert_resource(rules());
@@ -82,7 +82,7 @@ pub(super) fn app(fps: u32) -> App {
 pub(super) fn spawn_at(app: &mut App, spawn: &str) -> (Entity, Entity) {
     let level = level();
     let s = level.spawn(spawn).unwrap_or_else(|| panic!("no spawn {spawn}"));
-    let yaw = sf_camera::wrap_angle(s.yaw.to_radians() + PI);
+    let yaw = ol_camera::wrap_angle(s.yaw.to_radians() + PI);
     spawn_body(app, s.at, yaw)
 }
 
@@ -334,7 +334,7 @@ fn lock_on_frames_the_target_past_the_character() {
     let r = root(&app, player);
     assert!(at(p.eye).distance(aim) > r.distance(aim) + 1.0, "eye {} root {r}", at(p.eye));
     // The look (the aim the commands carry) turned to the target.
-    assert!(sf_camera::wrap_angle(camera(&app, cam).look().yaw - PI).abs() < 0.05);
+    assert!(ol_camera::wrap_angle(camera(&app, cam).look().yaw - PI).abs() < 0.05);
     // The locked arm length (eased).
     let o = OrbitParams::default();
     assert!((p.arm_length - o.distance.locked.hypot(o.shoulder_offset)).abs() < 0.02, "{}", p.arm_length);
@@ -435,7 +435,7 @@ fn the_pose_is_the_same_at_30_60_and_144_fps() {
 #[test]
 fn enhanced_input_turns_the_look_toggles_the_view_and_steers_the_stick() {
     use bevy_enhanced_input::prelude::*;
-    use sf_action_bevy::{ActionInputPlugin, PlayerAction, PlayerControls, PlayerInput, spawn_player_actions};
+    use ol_action_bevy::{ActionInputPlugin, PlayerAction, PlayerControls, PlayerInput, spawn_player_actions};
 
     let mut app = app(60);
     app.add_plugins((bevy_input::InputPlugin, EnhancedInputPlugin, ActionInputPlugin));
@@ -465,7 +465,7 @@ fn enhanced_input_turns_the_look_toggles_the_view_and_steers_the_stick() {
     run(&mut app, 2);
     let look = camera(&app, cam).look();
     // Mocks apply from the next evaluation: 19-20 frames of input.
-    let turned = sf_camera::wrap_angle(start.yaw - look.yaw);
+    let turned = ol_camera::wrap_angle(start.yaw - look.yaw);
     assert!((0.185..=0.205).contains(&turned), "turned {turned}");
     assert!((look.pitch - start.pitch - turned / 2.0).abs() < 1e-4, "{look:?}");
     // The look reaches the commands as the view.
@@ -495,12 +495,12 @@ fn enhanced_input_turns_the_look_toggles_the_view_and_steers_the_stick() {
 fn on_a_big_space_grid_far_out_the_camera_cell_is_exact() {
     use big_space::plugin::BigSpaceMinimalPlugins;
     use big_space::prelude::{BigSpace, FloatingOrigin, Grid};
-    use sf_coords::GRID_CELL;
+    use ol_coords::GRID_CELL;
 
     let mut app = App::new();
     // No ground resource: the body stays put and the arm is free.
     app.add_plugins((bevy_app::TaskPoolPlugin::default(), bevy_time::TimePlugin, BigSpaceMinimalPlugins))
-        .add_plugins((SfActionPlugin::<Statics>::default(), SfCameraPlugin::<Statics>::default()))
+        .add_plugins((OlActionPlugin::<Statics>::default(), OlCameraPlugin::<Statics>::default()))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)));
     let root_e = app.world_mut().spawn((BigSpace::default(), Grid::new(GRID_CELL, 32.0), GlobalTransform::default())).id();
     // About 1000 km out, 0.1 m short of the cell's +x edge.
@@ -579,7 +579,7 @@ fn the_lens_is_the_setting_and_the_speed_layer_together() {
         app.world_mut().get_mut::<PlayerCamera>(camera).unwrap().settings.fov_world = setting;
         for _ in 0..3 {
             app.update();
-            assert!((fov(&app) - sf_camera::feel::widened(setting.to_radians(), wide)).abs() < 1e-6, "{setting}");
+            assert!((fov(&app) - ol_camera::feel::widened(setting.to_radians(), wide)).abs() < 1e-6, "{setting}");
         }
     }
     app.world_mut().entity_mut(camera).remove::<PlayerCamera>();

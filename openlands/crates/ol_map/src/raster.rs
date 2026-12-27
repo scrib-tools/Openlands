@@ -2,7 +2,7 @@
 //! index per position. The bake (MAP2) provides the real one; tests use a synthetic one.
 
 use glam::Vec2;
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 use crate::model::MapLayerId;
 

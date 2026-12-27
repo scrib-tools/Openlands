@@ -4,7 +4,7 @@ Status: spec 2026-12-01 (loop-combat, C27-S), reviewed 2026-12-01 (C27-R: claims
 weights from UESP); next the build rows C27a (framework), C27b (game), C27c (owner check).
 Build row: C27 in the [combat roadmap](../../../docs/roadmaps/combat.md). Parent spec: [combat.md](combat.md) "Moveset
 sheet" (move entry) and "Poise" (the armour it trades against). Morrowind mapping:
-[combat-adapter.md](../../../bevyrrowind/docs/specs/combat-adapter.md) "Roll by load (C27)".
+[combat-adapter.md](../../../scrib/docs/specs/combat-adapter.md) "Roll by load (C27)".
 
 ## Goal
 
@@ -17,15 +17,15 @@ fighter alike (player, NPCs, a remote player), in both views (one dodge `MoveSpe
 
 - One roll per sheet (V): the 1H sword sheet's `roll` (`mw_combat/data/movesets/sword_1h.ron` 117-132: rate 1.6,
   `root_scale` 0.75, i-frames 0.02-0.40 s, cost 12, `Cancel(Dodge)` at 0.58 s) and `backstep` (`still: true`, rank 20).
-- Move choice (V): a sheet move compiles to an `sf_action::MoveRule` whose `Entry` predicates all must pass
-  (`sf_action/src/rule.rs` `Entry`; checked in `step.rs` `entry()` ~330-375, each failure a `Refused` reason); rules
+- Move choice (V): a sheet move compiles to an `ol_action::MoveRule` whose `Entry` predicates all must pass
+  (`ol_action/src/rule.rs` `Entry`; checked in `step.rs` `entry()` ~330-375, each failure a `Refused` reason); rules
   are tried by category, then highest rank (`rule.rs` 661). `still` (C2c) is the precedent for a sheet-authored
-  predicate (`sf_combat/src/sheet.rs` 190 `MoveDef.still` -> 837 `Entry { still, .. }`).
+  predicate (`ol_combat/src/sheet.rs` 190 `MoveDef.still` -> 837 `Entry { still, .. }`).
 - Per-character inputs to the step (V): the shell writes components before `ActionSystems::Step` (`ActionGate`,
-  `LockAim`, `PhysicsHandBack` in `sf_action_bevy/src/lib.rs` 160-175) that become `Sense` fields.
-- No load anywhere in `sf_combat` or `sf_action` (V, grep). Saves store `sf_action::ActionState` (V:
-  `sf_save_bevy/src/sections/character.rs`), which holds no `Entry`, `Sense` or `Fighter`: no save format change.
-- Sheet load warnings (V): `CompiledSheet.warnings: Vec<String>` (`sheet.rs` 457, pushed at 650-716); `sf_combat` has
+  `LockAim`, `PhysicsHandBack` in `ol_action_bevy/src/lib.rs` 160-175) that become `Sense` fields.
+- No load anywhere in `ol_combat` or `ol_action` (V, grep). Saves store `ol_action::ActionState` (V:
+  `ol_save_bevy/src/sections/character.rs`), which holds no `Entry`, `Sense` or `Fighter`: no save format change.
+- Sheet load warnings (V): `CompiledSheet.warnings: Vec<String>` (`sheet.rs` 457, pushed at 650-716); `ol_combat` has
   no logging dependency, so the load lint is one more warning there.
 
 ## Canonical technique and sources
@@ -62,16 +62,16 @@ challenge, so they stay U; four independent pages agree on 30 / 70 / 100. Also N
 
 ## Data model
 
-- **`sf_action::LoadClass`** `{ Light, Medium, Heavy, Over }` (default `Light`): rule vocabulary like `Mode`, not combat
+- **`ol_action::LoadClass`** `{ Light, Medium, Heavy, Over }` (default `Light`): rule vocabulary like `Mode`, not combat
   specific (a heavy body could also gate a mantle later; not in this row).
 - **`Entry.load: Vec<LoadClass>`** (`#[serde(default)]`, empty = any): the move starts only in one of these classes;
   failing it is `Refused::Load`. `Sense.load: LoadClass`, filled by the shell from the component below.
-- **`sf_action_bevy::ActionLoad(LoadClass)`**: written before `ActionSystems::Step` like `ActionGate`; absent = `Light`
+- **`ol_action_bevy::ActionLoad(LoadClass)`**: written before `ActionSystems::Step` like `ActionGate`; absent = `Light`
   (a fighter with no load data rolls as today).
-- **`sf_combat::load`**: `LoadTiers { medium, heavy, over }` from the tunables, `classify(ratio) -> LoadClass`:
+- **`ol_combat::load`**: `LoadTiers { medium, heavy, over }` from the tunables, `classify(ratio) -> LoadClass`:
   `< medium` Light, `< heavy` Medium, `<= over` Heavy, `> over` Over (strictly over, as Sportskeeda and OpenMW's
   overburden `> 1.0`). Non-finite or negative ratio = Light (no logging in the Bevy-free crate; the content clamps).
-- **`sf_combat_bevy::EquipLoad(f32)`**: the fighter's ratio, written by content at its stat refresh (equip change,
+- **`ol_combat_bevy::EquipLoad(f32)`**: the fighter's ratio, written by content at its stat refresh (equip change,
   attribute change); the combat shell classifies it each tick into `ActionLoad` (`set_if_neq`). Presentation never
   writes it (net: the host computes it; a remote player is another fighter).
 - **Sheet**: `MoveDef.load: Vec<LoadClass>` copied into `Entry.load` (as `still`). A sheet gives each roll variant its own slot (windows live on the slot: BG-121) and
@@ -92,7 +92,7 @@ source `Industry` (ER/DS3 tiers above); load-checked `medium <= heavy <= over`. 
   matching variant (exact rule key) and in `Over` starts nothing with `Refused::Load`; a still Dodge backsteps in Light,
   Medium, Heavy and is refused in Over; a sheet without `load` rolls in every class (old behaviour); the load warning;
   `ActionLoad` absent = Light; the shell writes `ActionLoad` from `EquipLoad`.
-- C27b: the Morrowind ratio for synthetic outfits (exact), the sword sheet's three rolls by class through `sf_action::step`
+- C27b: the Morrowind ratio for synthetic outfits (exact), the sword sheet's three rolls by class through `ol_action::step`
   (`tests_roll.rs` style), real install: the sparring dummy and the avatar get an `EquipLoad` and their class.
 
 ## Owner check
@@ -104,7 +104,7 @@ short. Asked in third and first person (decision 19).
 
 ## Open
 
-- Weapons count toward load in ER; in Bevyrrowind they join when a fighter's held weapon has a gameplay source (C29w's
+- Weapons count toward load in ER; in Scrib they join when a fighter's held weapon has a gameplay source (C29w's
   blocker). Carried (not worn) weight: the game's own overburden rule (adapter section).
 
 ## As built (Over tier and thuds, 2026-12-17)
@@ -118,10 +118,10 @@ short. Asked in third and first person (decision 19).
 
 ## As built (C27a, 2026-12-01)
 
-- `sf_action`: `LoadClass` (rule.rs), `Entry.load`, `Sense.load`, `Refused::Load` (checked after `still` in `entry()`).
-  `sf_action_bevy::ActionLoad` read into the sense (absent = Light). `sf_combat::load::{LoadTiers, MEDIUM, HEAVY, OVER,
+- `ol_action`: `LoadClass` (rule.rs), `Entry.load`, `Sense.load`, `Refused::Load` (checked after `still` in `entry()`).
+  `ol_action_bevy::ActionLoad` read into the sense (absent = Light). `ol_combat::load::{LoadTiers, MEDIUM, HEAVY, OVER,
   TUNABLES}` (`from_values` sorts the tiers up so a live edit never inverts them); sheet `MoveDef.load` + `lint_load`
-  (lock-on variants don't count as rolls). `sf_combat_bevy::{EquipLoad, CombatLoadTiers}`; `Combatant` requires
+  (lock-on variants don't count as rolls). `ol_combat_bevy::{EquipLoad, CombatLoadTiers}`; `Combatant` requires
   `ActionLoad`; the gate system writes it. Tests: `load.rs` edges, `tests/combat.rs` "Roll by load", shell classify test.
 
 ## As built (C27c, 2026-12-01)

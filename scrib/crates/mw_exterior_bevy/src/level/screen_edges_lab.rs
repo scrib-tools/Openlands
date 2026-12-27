@@ -1,4 +1,4 @@
-//! The screen-edge cues' level (scene `level-screen-edges`; superfargoth `docs/specs/first-person-eye.md` "Screen edges",
+//! The screen-edge cues' level (scene `level-screen-edges`; openlands `docs/specs/first-person-eye.md` "Screen edges",
 //! check FR-1): the actions of its scene kit (`levels/screen-edges.kit.ron`). The blows are only their message, from
 //! nobody and without a wound: what the screen shows of one, not a fight. The sprint and the sneaking are the game's own.
 //!
@@ -9,16 +9,16 @@
 use bevy::prelude::*;
 use mw_game_core::player::PlayerBody;
 use mw_player_bevy::vitals::{CombatSheet, SheetOps};
-use sf_action::TagId;
-use sf_action_bevy::ActionBody;
-use sf_camera_bevy::PlayerCamera;
-use sf_combat::{DamageType, Dealt, GuardResult, Side, Tier};
-use sf_combat_bevy::{Combatant, HitLanded};
-use sf_scenekit_bevy::KitAppExt;
-use sf_scenekit_bevy::sf_scenekit::KitValue;
-use sf_sky_bevy::GameClock;
-use sf_sky_bevy::sf_ids::clock::MS_PER_HOUR;
-use sf_stats_bevy::sf_stats::{CauseKind, Role, StatOp};
+use ol_action::TagId;
+use ol_action_bevy::ActionBody;
+use ol_camera_bevy::PlayerCamera;
+use ol_combat::{DamageType, Dealt, GuardResult, Side, Tier};
+use ol_combat_bevy::{Combatant, HitLanded};
+use ol_scenekit_bevy::KitAppExt;
+use ol_scenekit_bevy::ol_scenekit::KitValue;
+use ol_sky_bevy::GameClock;
+use ol_sky_bevy::ol_ids::clock::MS_PER_HOUR;
+use ol_stats_bevy::ol_stats::{CauseKind, Role, StatOp};
 
 /// The level's name: the lab's actions run in it.
 pub const LEVEL: &str = "screen-edges";

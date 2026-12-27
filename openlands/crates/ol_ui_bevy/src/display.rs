@@ -1,9 +1,9 @@
-//! The Display page on the real window (menus.md §6; the rules are `sf_ui::display`).
+//! The Display page on the real window (menus.md §6; the rules are `ol_ui::display`).
 //!
 //! - [`DisplaySettingsPlugin`] adds the page's rows to the registry and the store. Before the first window is created it
 //!   gives the primary [`Window`] the saved mode, size and vsync, so the game never opens in one mode to jump to another.
 //! - Each frame the player's choice (an apply, a revert, a console write: any value in the store) becomes at most one
-//!   step of window changes ([`sf_ui::display::DisplayPlan`]): the mode first, the size a frame later. Changed together,
+//!   step of window changes ([`ol_ui::display::DisplayPlan`]): the mode first, the size a frame later. Changed together,
 //!   `bevy_winit` 0.20.1 `system.rs` asks for both in one go, while leaving fullscreen makes the system restore the old window
 //!   (winit 0.30.13 `SetWindowPlacement`; other platforms answer later).
 //! - The monitors, and the sizes of the one the window is on, are offered once monitors exist (after the start), and again
@@ -20,18 +20,18 @@ use bevy_window::{
     Monitor, MonitorSelection, OnMonitor, PresentMode, PrimaryMonitor, PrimaryWindow, Window,
     WindowMode, WindowPosition,
 };
-use sf_ui::display::{
+use ol_ui::display::{
     ConnectedMonitor, DisplayChoice, DisplayMode, DisplayPlan, MONITOR_OPTIONS, MULTI_MONITOR,
     Monitors, PixelSize, PresentWindow, RESOLUTION_OPTIONS, WindowChange, WindowSize, WindowSizes,
     size_options,
 };
-use sf_ui::{SettingOption, UiRegistry};
+use ol_ui::{SettingOption, UiRegistry};
 
 use crate::{UiRegistryRes, UiSettingsStore, settings};
 
 /// Adds the Display page and applies it to the primary window. Add it after [`UiRegistryRes`] and the primary window exist.
 pub struct DisplaySettingsPlugin {
-    /// The page's rows and window sizes (`sf_ui::display::read_display`).
+    /// The page's rows and window sizes (`ol_ui::display::read_display`).
     pub rows: UiRegistry,
     pub sizes: WindowSizes,
     /// Open the window as saved. Off for a run that has a window of its own (a given resolution, a benchmark, a

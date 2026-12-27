@@ -1,4 +1,4 @@
-//! The Morrowind enumeration of `pipeline.catalog` (`superfargoth/docs/specs/pipeline-warmup.md`
+//! The Morrowind enumeration of `pipeline.catalog` (`openlands/docs/specs/pipeline-warmup.md`
 //! §9, slice W4a): which cooked models the catalog reads, the flags their entities get, and how a
 //! cooked NIF material reads as a [`MaterialSignature`].
 //!
@@ -22,14 +22,14 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use sf_bake::{BakeError, Baker, Digest, ProductKey, RunCx};
-use sf_model::catalog::{
+use ol_bake::{BakeError, Baker, Digest, ProductKey, RunCx};
+use ol_model::catalog::{
     CATALOG_STEP, CATALOG_SUBJECT, Catalog, CatalogModel, CatalogSource, CatalogStep, EntityFlags, MaterialReader,
     MaterialSignature,
 };
-use sf_model::steps::MeshCookStep;
-use sf_model::{AlphaMode, Material};
-use sf_records::RecordDb;
+use ol_model::steps::MeshCookStep;
+use ol_model::{AlphaMode, Material};
+use ol_records::RecordDb;
 use tes3::esp::{Bodypart, Creature, Npc};
 
 use crate::cook::{CookIndex, INDEX_STEP, INDEX_SUBJECT, companion_of, depth_of};
@@ -45,7 +45,7 @@ pub const STATIC_FLAGS: EntityFlags = EntityFlags { shadow_caster: true, crossfa
 /// Actor bodies and body parts: shadow casters without a range.
 pub const ACTOR_FLAGS: EntityFlags = EntityFlags { shadow_caster: true, crossfade: false };
 
-/// The specimens no cooked model carries ([`sf_model::catalog::Catalog::builtins`]).
+/// The specimens no cooked model carries ([`ol_model::catalog::Catalog::builtins`]).
 pub const BUILTINS: [&str; 4] = ["precipitation", "sky", "terrain", "water"];
 
 /// The catalog models of `paths` (the importable referenced models, [`crate::referenced_models`])

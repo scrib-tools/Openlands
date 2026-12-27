@@ -1,21 +1,21 @@
 # Scripting (Luau)
 
-Status: draft (2026-10-13, m5-spec session, docs only). Built in M5. L1 (`sf_script` core + spike)
-done 2026-10-13 (m5-l1): numbers in "Spike results (L1)"; decision 1 confirmed. L2 (`sf_script_bevy`)
+Status: draft (2026-10-13, m5-spec session, docs only). Built in M5. L1 (`ol_script` core + spike)
+done 2026-10-13 (m5-l1): numbers in "Spike results (L1)"; decision 1 confirmed. L2 (`ol_script_bevy`)
 done 2026-10-13 (m5-l2): "As built (L2)". L3 (API v0.1: core, events, timers, interfaces, world with
 spawn/despawn and entity scripts, `on_load`, generated `.d.luau`) done 2026-10-13 (m5-l3): "As built (L3)";
 verified in the game app 2026-10-18 (spawn/despawn, entity script state and tick, `handled` blocks the
 default action, unhandled door activation still travels). `@sf/records`, `@sf/input`, `@sf/anim`,
 `@sf/physics` and MS-2: parked (owner 2026-10-18, Lua parked after L3).
-Crates (built, parked after L3 per owner 2026-10-18): `sf_script` (Bevy-free: runtime, sandbox, API registry, state, timers, events),
-`sf_script_bevy` (plugin: schedule slots, world access, entity handles, hot reload, diagnostics),
-API modules next to the systems they expose (`sf_ui_lua` per ui.md; small modules may live in
-`sf_script_bevy` behind features). Mod pipeline: [mods.md](mods.md). First adapter:
-`bevyrrowind/docs/specs/scripting-adapter.md` (MWScript interpreter; Luau binds the same game API later, DQ-1).
+Crates (built, parked after L3 per owner 2026-10-18): `ol_script` (Bevy-free: runtime, sandbox, API registry, state, timers, events),
+`ol_script_bevy` (plugin: schedule slots, world access, entity handles, hot reload, diagnostics),
+API modules next to the systems they expose (`ol_ui_lua` per ui.md; small modules may live in
+`ol_script_bevy` behind features). Mod pipeline: [mods.md](mods.md). First adapter:
+`scrib/docs/specs/scripting-adapter.md` (MWScript interpreter; Luau binds the same game API later, DQ-1).
 
 <!-- agent-summary -->
-> **Agent summary (2026-10-26).** Status: PARKED after L3 (owner 2026-10-18). Built: L1 `sf_script` core (Luau, spike), L2 `sf_script_bevy`, L3 API v0.1 (core, events, timers, interfaces, world spawn/despawn, entity scripts, `on_load`, `.d.luau`), verified in game 2026-10-18. Parked: `@sf/records`, `@sf/input`, `@sf/anim`, `@sf/physics`, MS-2.
-> Crates / key types: `sf_script`, `sf_script_bevy`, `ScriptContext`, `ScriptSlot`. Decisions: one sandboxed VM state per mod, adapters may share a context ("Canonical technique"); handlers and named timers, no saved coroutines; state is plain data; scripts run in exclusive systems at fixed slots, synchronous API ("Execution model"); watchdog interrupt ("Error isolation and limits").
+> **Agent summary (2026-10-26).** Status: PARKED after L3 (owner 2026-10-18). Built: L1 `ol_script` core (Luau, spike), L2 `ol_script_bevy`, L3 API v0.1 (core, events, timers, interfaces, world spawn/despawn, entity scripts, `on_load`, `.d.luau`), verified in game 2026-10-18. Parked: `@sf/records`, `@sf/input`, `@sf/anim`, `@sf/physics`, MS-2.
+> Crates / key types: `ol_script`, `ol_script_bevy`, `ScriptContext`, `ScriptSlot`. Decisions: one sandboxed VM state per mod, adapters may share a context ("Canonical technique"); handlers and named timers, no saved coroutines; state is plain data; scripts run in exclusive systems at fixed slots, synchronous API ("Execution model"); watchdog interrupt ("Error isolation and limits").
 > Read next: "Contexts" and "Curated API and versioning" for API work; "Hot reload"; "Open questions" (all open items are minor).
 <!-- /agent-summary -->
 
@@ -35,7 +35,7 @@ Requirements, in priority order:
 3. **Isolated**: an error stops one handler, a repeat offender suspends one mod, never the game.
 4. **Deterministic**: same build, same inputs, same results (scheduling order, seeded RNG, no
    wall clock), so bugs reproduce and saves replay.
-5. **Persistent**: script state is plain data, serialized into saves (`sf_save`, M7) and
+5. **Persistent**: script state is plain data, serialized into saves (`ol_save`, M7) and
    carried across hot reloads with the same code path.
 6. **Fast**: ≤ 1 ms of script time per frame for a typical load (budget below).
 7. **Hot reload** of one mod's scripts in dev builds, keeping its state.
@@ -102,7 +102,7 @@ script globals go to a writable proxy environment of the state). Memory limit fr
 manifest-independent player setting (default 64 MiB per mod context, 256 MiB for shared legacy
 contexts; L1 found no reason to change them).
 
-L1 findings (`sf_script::ScriptContext::build`):
+L1 findings (`ol_script::ScriptContext::build`):
 
 - mlua installs `loadstring` and a **filesystem `require`** (`FsRequirer`) on every Luau state;
   both are removed before sandboxing, with `getfenv`, `setfenv`, `newproxy` and `gcinfo`.
@@ -120,12 +120,12 @@ ordering is deterministic.
 ### Modules and `require`
 
 Luau require-by-string (RFC "require by string with aliases"), implemented with mlua's
-`Require` over `sf_vfs`:
+`Require` over `ol_vfs`:
 
 - `require("./util")`, `require("../lib/x")`: files of the same mod (`scripts/<mod_id>/...`).
 - `require("@sf/ui")`, `require("@sf/world")`, ...: framework API modules.
 - `require("@<adapter>/...")`: content-pack API modules registered by the adapter
-  (Bevyrrowind: `@mw/...`), versioned with the content pack.
+  (Scrib: `@mw/...`), versioned with the content pack.
 - `require("@<mod_id>/...")`: a **library file** of a declared dependency, loaded into the
   requiring context (code sharing, not state sharing).
 
@@ -134,7 +134,7 @@ not verify bytecode; malformed bytecode can corrupt the VM). Bytecode the engine
 itself (bake outputs, scripting-adapter.md) may be cached and loaded.
 
 L1 implementation (`ModRequirer`, mlua `Require` over a `ScriptSource` trait implemented by
-`sf_vfs::Vfs`): `..` never leaves `scripts/`, and the segment below it must be one of the
+`ol_vfs::Vfs`): `..` never leaves `scripts/`, and the segment below it must be one of the
 context's mods or declared dependencies (so `../other/x` fails like `@other/x`); `.luau` then
 `.lua`, and `init.luau` for directories, with both present being an "ambiguous" error; no
 `.luaurc` configuration files from mods; chunks load in `ChunkMode::Text`, so a bytecode file is
@@ -166,7 +166,7 @@ slot; per API call both cost ~65 ns. L2 picks how the slot's access reaches the 
 API needs moved in for the slot, or one scoped userdata per slot as the fallback); API functions
 look it up in app data and fail with "outside a script slot" when it's empty.
 
-**L2 decision: slot resources moved into one shared cell** (`sf_script_bevy::access`). API
+**L2 decision: slot resources moved into one shared cell** (`ol_script_bevy::access`). API
 modules declare the resources they read or write (`Scripts::register_slot_resource::<T>()`, any
 `Resource + Default`); every context's app data holds an `Arc` to the runtime's one
 `SlotAccess` cell from creation (the `@sf/world` module installs it, so restarts and reloads
@@ -190,9 +190,9 @@ per-frame budget below keeps that bounded. A read-only parallel phase (Roblox Pa
 `task.desynchronize`) is possible later because states are `Send`; not in M5.
 
 **Engine → script facts** are Bevy messages (`Activated { actor, target }`, `Died`,
-`CellLoaded`, `InputAction`, ...) that `sf_script_bevy` drains in the slot and dispatches to
+`CellLoaded`, `InputAction`, ...) that `ol_script_bevy` drains in the slot and dispatches to
 subscribed contexts. **Script → engine** requests that belong to another system (play a
-montage, apply an impulse, force weather) are messages that system consumes, so `sf_script`
+montage, apply an impulse, force weather) are messages that system consumes, so `ol_script`
 never depends on gameplay crates; the API module of each system lives with that system.
 
 **Activation pipeline** (generic): `Activated` is offered to the target's entity scripts and
@@ -203,7 +203,7 @@ can mark a script as handling activation statically (legacy semantics, scripting
 ### Entity handles and entity scripts
 
 - A script never holds a Bevy `Entity`. **Handles** are userdata wrapping a `PlacementId`
-  (`sf_world`: 128-bit, stable across load orders and saves) or a runtime-spawned id from the
+  (`ol_world`: 128-bit, stable across load orders and saves) or a runtime-spawned id from the
   placement overlay. `handle:is_loaded()` says whether it has a live entity; resolving goes
   through a `PlacementId → Entity` map maintained by streaming. Calls needing a loaded entity
   on an unloaded one return `nil, "unloaded"` (or raise, per function doc); data-only calls
@@ -226,7 +226,7 @@ Per context, everything that persists:
 - entity script states (above);
 - **named timers**: `timers.after(seconds, "name", payload)`, `timers.every(...)`,
   `timers.at_game_time(...)`; the callback is looked up by name in `timers.register("name", fn)`
-  at context start. Simulation-time and game-time clocks (game time comes from `sf_sky`'s
+  at context start. Simulation-time and game-time clocks (game time comes from `ol_sky`'s
   clock). Unregistered names are errors at schedule time, not at fire time;
 - RNG state; pending events.
 
@@ -234,7 +234,7 @@ Serialization: `StateValue` (our walker, L1) → `serde` → postcard, with a pe
 version, api version, schema hash of registered timers). Rules checked on write: no functions,
 userdata other than handles (handles serialize as `PlacementId`), metatables, cycles or shared
 references; violations are errors naming the path (`storage.quests[3].cb is a function`).
-`sf_save` (M7) stores the blobs; M5 uses them for hot reload and tests.
+`ol_save` (M7) stores the blobs; M5 uses them for hot reload and tests.
 
 Migration: `core.on_load(function(info) ... end)` lets a mod upgrade its own data when its version
 changed (Factorio `on_configuration_changed`): `info = { reason = "start" | "reload" | "restore",
@@ -272,12 +272,12 @@ impl ScriptRuntime {
 ```
 
 - **Framework API** (`@sf/*`) is one semver line (`api` in the manifest, already in
-  `sf_mods::ModManifest`). Minor versions only add; a removal or semantic change is a major
+  `ol_mods::ModManifest`). Minor versions only add; a removal or semantic change is a major
   bump with the old behaviour kept for one major where feasible. Bindings newer than the mod's
   requirement are still visible (additive), deprecated ones log once per mod. Until the first
   public mod release it stays `0.x` (no promises); target `1.0` once M7's RPG modules exist.
 - **Content-pack APIs** (`@mw/*`) version with the content pack; a mod expresses the need with an
-  ordinary dependency on the content-pack mod (`dependencies = { bevyrrowind = "^1.0" }`).
+  ordinary dependency on the content-pack mod (`dependencies = { scrib = "^1.0" }`).
 - **Type definitions**: the registry emits `sf.d.luau` (and each adapter its own), so authors
   get completion and checking in `luau-lsp`; docs are generated from the same declarations.
 
@@ -289,12 +289,12 @@ M5 module set (each small; names provisional):
 | `@sf/events` | `on(name, fn)`, `emit(name, payload)`, engine event names; mod events namespaced `<mod_id>:<name>` | — |
 | `@sf/timers` | `register`, `after`, `every`, `cancel` | — |
 | `@sf/interfaces` | `export(name, table_of_functions)`, `get(mod_id, name)`; arguments and results are copied plain data (cross-state) | — |
-| `@sf/world` | handles: `get(placement or record query)`, `nearby(pos, radius, filter)`, `h:record()`, `h:position()`, `h:set_enabled()`, `h:teleport()`, `spawn(record, at)`, `h:despawn()`, `attach(h, script)`, `h:state()`; `player()` | `sf_world`, streaming |
-| `@sf/records` | read-only views of record kinds that adapters expose (`records.get(kind, id)`, lazily converted, cached per frame) | `sf_records` |
+| `@sf/world` | handles: `get(placement or record query)`, `nearby(pos, radius, filter)`, `h:record()`, `h:position()`, `h:set_enabled()`, `h:teleport()`, `spawn(record, at)`, `h:despawn()`, `attach(h, script)`, `h:state()`; `player()` | `ol_world`, streaming |
+| `@sf/records` | read-only views of record kinds that adapters expose (`records.get(kind, id)`, lazily converted, cached per frame) | `ol_records` |
 | `@sf/input` | action state, mod-defined actions with default bindings (rebindable in settings) | input layer |
-| `@sf/ui` | ui.md "Luau surface" (slots, columns, screens, settings pages, message boxes, notifications) | `sf_ui_lua` |
-| `@sf/anim` | play a montage in a slot (animation.md "Slots and montages") | `sf_anim_bevy` |
-| `@sf/physics` | impulse, raycast (physics.md) | `sf_physics_bevy` |
+| `@sf/ui` | ui.md "Luau surface" (slots, columns, screens, settings pages, message boxes, notifications) | `ol_ui_lua` |
+| `@sf/anim` | play a montage in a slot (animation.md "Slots and montages") | `ol_anim_bevy` |
+| `@sf/physics` | impulse, raycast (physics.md) | `ol_physics_bevy` |
 
 Later: `@sf/rules` (formula overrides, [rule-hooks.md](rule-hooks.md); unparks first if the owner agrees), `@sf/rpg` (M7: inventory rules, stats, effects, dialogue, quests), `@sf/weather` (M6),
 `@sf/audio` (with the audio system), `@sf/save` hooks (M7).
@@ -321,12 +321,12 @@ shape; ours is per mod and automatic.
 
 | Fault | Response |
 |---|---|
-| Lua error in a handler | caught (mlua `Result`), logged with mod id, handler and traceback; other handlers continue; counted in `sf_diag` |
+| Lua error in a handler | caught (mlua `Result`), logged with mod id, handler and traceback; other handlers continue; counted in `ol_diag` |
 | Handler exceeds the hard per-call limit (interrupt deadline; default 50 ms release, 500 ms dev) | aborted with a timeout error; same as above |
 | 3 aborts or 30 errors within 60 s | context **suspended** for the session (handlers skipped, state kept); player notified (dev: on-screen; release: mod manager badge) |
 | Memory limit hit | allocation fails → Lua error; the context is suspended (its state may be inconsistent) |
 | Rust panic in an API function | API functions must not panic (clippy `unwrap_used`/`expect_used`/`panic` denied in API crates); each slot call is wrapped in `catch_unwind` as a last resort → context failed |
-| Per-frame soft budget exceeded (all contexts > 1 ms, or one > 0.5 ms averaged over 1 s) | warning + `sf_diag` counter; no throttling in M5 (Papyrus-style time slicing changes semantics; revisit if needed) |
+| Per-frame soft budget exceeded (all contexts > 1 ms, or one > 0.5 ms averaged over 1 s) | warning + `ol_diag` counter; no throttling in M5 (Papyrus-style time slicing changes semantics; revisit if needed) |
 
 The interrupt callback reads a deadline set per **host entry** (L1: one deadline and one pair of
 clock reads per context per event, timer batch or console call; each handler's error is still
@@ -365,9 +365,9 @@ Same build and same inputs give the same script results:
 
 ### Performance budget
 
-Reference laptop (Ryzen 7 7435HS), release build, calibrate in L1/L2 with `sf_diag` spans:
+Reference laptop (Ryzen 7 7435HS), release build, calibrate in L1/L2 with `ol_diag` spans:
 
-| Item | Budget | L1 measured (`cargo bench -p sf_script`, release, `send`) |
+| Item | Budget | L1 measured (`cargo bench -p ol_script`, release, `send`) |
 |---|---|---|
 | All script slots per frame, typical load (showcase-calibrated: vanilla content-pack scripts in a city + 10 native mods; re-size to a generic N scripts / M events per s, `Guess`) | ≤ 1.0 ms | L2/W3 (needs the Bevy slots) |
 | HUD Lua (ui.md) | ≤ 0.2 ms | U7 |
@@ -386,7 +386,7 @@ Moved to [history](archive/scripting-history.md#spike-results-l1-2026-10-13).
 
 ## Verification
 
-- **Unit (Bevy-free, `sf_script`)**: sandbox escape list (`io`, `os`, `debug.getinfo`,
+- **Unit (Bevy-free, `ol_script`)**: sandbox escape list (`io`, `os`, `debug.getinfo`,
   `loadstring`, `getfenv`, `string.dump`, writing `_G`, writing library tables, requiring a
   non-dependency, loading bytecode) all fail; memory limit fires; interrupt aborts `while true
   do end` within the limit; an error in one context leaves others running; suspension after the
@@ -394,10 +394,10 @@ Moved to [history](archive/scripting-history.md#spike-results-l1-2026-10-13).
   functions/cycles with paths; timer save/restore fires once at the right time; determinism: two
   runs of a scripted scenario produce identical state hashes; API gating by version; generated
   `.d.luau` golden test.
-- **Integration (headless `sf_script_bevy`)**: an app with a test mod that listens for
+- **Integration (headless `ol_script_bevy`)**: an app with a test mod that listens for
   `Activated`, spawns a placement, sets a timer, edits its storage; hot reload of the mod keeps
   storage and timers; a suspended mod doesn't block others.
-- **Bench** (`cargo bench -p sf_script` and an `sf_diag` scenario): the budget table; Balmora
+- **Bench** (`cargo bench -p ol_script` and an `ol_diag` scenario): the budget table; Balmora
   with the content pack's legacy scripts + 10 synthetic mods.
 - **Owner scenes**: ROADMAP "M5" MS-2 (Lua mod + hot reload) and MS-4/MS-5 (legacy scripts).
 

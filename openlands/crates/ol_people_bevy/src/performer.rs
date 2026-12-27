@@ -6,8 +6,8 @@
 //! directive's walk or activity displaces. A wander has no part: it runs while the pose is free.
 
 use bevy_ecs::prelude::*;
-use sf_interaction_bevy::sf_interaction::object_use::Hands;
-use sf_interaction_bevy::sf_interaction::performer::{Ask, Channel, Channels, Performer, Strength};
+use ol_interaction_bevy::ol_interaction::object_use::Hands;
+use ol_interaction_bevy::ol_interaction::performer::{Ask, Channel, Channels, Performer, Strength};
 
 /// What may move a walker's body, the least important first.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]

@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
-use sf_rpg::{RecordId, WorldRpg};
+use ol_rpg::{RecordId, WorldRpg};
 
 /// What one player has seen of the journal. Presentation state: each client keeps its own
 /// with the player's profile or save; the host never needs it.

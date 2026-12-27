@@ -10,18 +10,18 @@ use bevy::prelude::{AssetPlugin, MinimalPlugins, StandardMaterial};
 use bevy_ecs::message::Messages;
 use bevy_ecs::system::SystemState;
 use mw_rpg::{MwService, MwWorld};
-use sf_coords::WorldPos;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_rpg::service::{EntryDetail, EntryState, ServiceRequest};
-use sf_rpg::talk::TalkCause;
-use sf_rpg::{Attrs, ConversationCtx};
-use sf_rpg_ui::{ActionId, DialogueRequest};
-use sf_sky_bevy::sf_ids::clock::MS_PER_HOUR;
-use sf_tunables_bevy::{AnyDef, SetBy, Value};
-use sf_ui_bevy::UiRegistryRes;
-use sf_ui_screens::{DialogueRequestEvent, ServiceIntent, ServiceLabels, ServiceScreenEvent};
-use sf_world_bevy::big_space::prelude::CellCoord;
-use sf_world_bevy::{FadeTransition, StartBlackout, StreamingConfig, WorldStreamingPlugin, from_grid};
+use ol_coords::WorldPos;
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_rpg::service::{EntryDetail, EntryState, ServiceRequest};
+use ol_rpg::talk::TalkCause;
+use ol_rpg::{Attrs, ConversationCtx};
+use ol_rpg_ui::{ActionId, DialogueRequest};
+use ol_sky_bevy::ol_ids::clock::MS_PER_HOUR;
+use ol_tunables_bevy::{AnyDef, SetBy, Value};
+use ol_ui_bevy::UiRegistryRes;
+use ol_ui_screens::{DialogueRequestEvent, ServiceIntent, ServiceLabels, ServiceScreenEvent};
+use ol_world_bevy::big_space::prelude::CellCoord;
+use ol_world_bevy::{FadeTransition, StartBlackout, StreamingConfig, WorldStreamingPlugin, from_grid};
 use tes3::esp::{Cell, CellData, CellFlags, Npc, Reference, TravelDestination};
 
 use super::super::service_list_screen::OpenServiceList;
@@ -40,8 +40,8 @@ const KIND: &str = r#"[
 fn records() -> (RecordDb, ActorKey) {
     let mut db = RecordDb::new();
     mw_records::register_kinds(&mut db).unwrap();
-    sf_travel::register_kinds(&mut db).unwrap();
-    sf_travel::register_gate_kinds(&mut db).unwrap();
+    ol_travel::register_kinds(&mut db).unwrap();
+    ol_travel::register_gate_kinds(&mut db).unwrap();
     mw_rpg::travel::register_kinds(&mut db).unwrap();
     let src = db.add_source("Fixture.esm", &[]);
     for text in [mw_base::GAME.text("records/travel.ron"), KIND.to_owned()] {
@@ -92,17 +92,17 @@ impl Trip {
         app.add_plugins((bevy::picking::DefaultPickingPlugins, bevy::text::TextPlugin, bevy::ui::UiPlugin));
         bevy::prelude::AssetApp::init_asset::<StandardMaterial>(&mut app);
         app.add_plugins(WorldStreamingPlugin { config: StreamingConfig::default() });
-        app.insert_resource(GameClock::default()).init_resource::<sf_ai_bevy::AiTimeSkips>();
+        app.insert_resource(GameClock::default()).init_resource::<ol_ai_bevy::AiTimeSkips>();
         super::super::add(&mut app, Some(db), None, None);
-        app.add_plugins(sf_stats_bevy::SfStatsPlugin);
+        app.add_plugins(ol_stats_bevy::OlStatsPlugin);
         app.finish();
         app.cleanup();
         {
             let mut fade = app.world_mut().resource_mut::<FadeTransition>();
             fade.max_hold_secs = 0.05;
         }
-        set(&mut app, &sf_travel::FADE_OUT_S, Value::Float(0.05));
-        set(&mut app, &sf_travel::FADE_IN_S, Value::Float(0.05));
+        set(&mut app, &ol_travel::FADE_OUT_S, Value::Float(0.05));
+        set(&mut app, &ol_travel::FADE_IN_S, Value::Float(0.05));
         let camera = app.world_mut().spawn((DoorUser, bevy_transform::components::Transform::default(), CellCoord::default())).id();
         let mut rpg = app.world_mut().resource_mut::<Rpg>();
         assert!(rpg.add_actor(pilot, &id("pilot"), "Meadow"));
@@ -226,7 +226,7 @@ fn a_trip_bought_from_the_list_pays_moves_and_passes_its_exact_time_once() {
     assert!(!t.flag(), "arrived");
     assert_eq!(t.gold(), gold - row.price);
     assert_eq!(t.clock(), clock + ms, "the whole span, to the millisecond");
-    let skipped = t.app.world().resource::<sf_ai_bevy::AiTimeSkips>().pending();
+    let skipped = t.app.world().resource::<ol_ai_bevy::AiTimeSkips>().pending();
     assert_eq!(skipped, Some((GameInstant(clock), GameInstant(clock + ms))), "the actors' schedules pass the same span");
     let here = t.at().delta_f32(to.offset(Vec3::Y * ARRIVAL_EYE_M));
     assert!(here.length() < 0.01, "at the landing, eye high: off by {here:?}");
@@ -271,7 +271,7 @@ fn a_load_during_a_trip_ends_it_and_clears_the_flag() {
 
 #[test]
 fn no_trip_is_sold_while_an_enemy_fights_the_player() {
-    use sf_ai::{CombatMethod, CombatTarget, PerceptTarget};
+    use ol_ai::{CombatMethod, CombatTarget, PerceptTarget};
     let mut t = Trip::new(500);
     let fight = |target| AiCombat { target: CombatTarget { target, since_tick: 0 }, method: CombatMethod::Engage, goal: WorldPos::default(), ring_m: 1.0, barked: false };
     // Two others at each other's throat are none of the player's business.
@@ -307,12 +307,12 @@ fn no_trip_is_sold_while_an_enemy_fights_the_player() {
 /// A body `x` metres from the player with a script's order to follow them.
 fn follower(app: &mut App, key: u128, x: f32) {
     use mw_walkers_bevy::walkers::ActorSpace;
-    use sf_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, ModernPolicy};
-    use sf_ai_bevy::{AiActor, AiDirectives};
-    use sf_controller_bevy::{Mover, MoverParams};
+    use ol_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, ModernPolicy};
+    use ol_ai_bevy::{AiActor, AiDirectives};
+    use ol_controller_bevy::{Mover, MoverParams};
 
     let at = WorldPos::ORIGIN.offset(Vec3::X * x);
-    let placement = sf_character_bevy::CharacterPlacement(sf_world::PlacementId(key));
+    let placement = ol_character_bevy::CharacterPlacement(ol_world::PlacementId(key));
     let mover = Mover::new(at, 0.0, MoverParams::default(), WorldPos::ORIGIN);
     app.world_mut().spawn((AiActor(ActorKey(key)), placement, mover, ActorSpace(mw_world::ids::exterior())));
     let mut stack = DirectiveStack::new(ActorKey(key), GameTime::default());
@@ -325,12 +325,12 @@ fn follower(app: &mut App, key: u128, x: f32) {
 #[test]
 fn a_follower_near_the_player_doubles_the_fare_and_comes_along() {
     use mw_game_core::player::PlayerBody;
-    use sf_controller_bevy::MoverParams;
+    use ol_controller_bevy::MoverParams;
 
     let (_, alone) = Trip::new(5000).open();
     let mut t = Trip::new(5000);
-    t.app.insert_resource(sf_world_bevy::ActiveWorldspace(Some(mw_world::ids::exterior())));
-    let body = sf_action_bevy::ActionBody::new(sf_controller::Locomotion::new(WorldPos::ORIGIN, 0.0), MoverParams::default(), WorldPos::ORIGIN);
+    t.app.insert_resource(ol_world_bevy::ActiveWorldspace(Some(mw_world::ids::exterior())));
+    let body = ol_action_bevy::ActionBody::new(ol_controller::Locomotion::new(WorldPos::ORIGIN, 0.0), MoverParams::default(), WorldPos::ORIGIN);
     t.app.world_mut().spawn((PlayerBody, body));
     follower(&mut t.app, 71, 3.0);
     follower(&mut t.app, 72, 40.0);

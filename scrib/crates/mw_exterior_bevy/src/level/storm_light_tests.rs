@@ -6,13 +6,13 @@ use std::sync::Arc;
 use bevy::math::{DVec3, EulerRot, Quat, Vec3};
 use bevy::prelude::*;
 use mw_weather::WeatherType;
-use sf_coords::WorldPos;
-use sf_scenekit_bevy::sf_scenekit::{Kit, KitValue};
-use sf_scenekit_bevy::{ActiveKit, KitActions, current, press};
-use sf_terrain_bevy::sf_terrain::bake::BakedTerrain;
-use sf_terrain_bevy::sf_terrain::{ResidentTile, TerrainHeights, WorldRay};
-use sf_weather_bevy::WeatherRecords;
-use sf_weather_bevy::sf_weather::WeatherBook;
+use ol_coords::WorldPos;
+use ol_scenekit_bevy::ol_scenekit::{Kit, KitValue};
+use ol_scenekit_bevy::{ActiveKit, KitActions, current, press};
+use ol_terrain_bevy::ol_terrain::bake::BakedTerrain;
+use ol_terrain_bevy::ol_terrain::{ResidentTile, TerrainHeights, WorldRay};
+use ol_weather_bevy::WeatherRecords;
+use ol_weather_bevy::ol_weather::WeatherBook;
 
 use super::storm_light::{KIT, add};
 
@@ -23,14 +23,14 @@ fn the_sliders_are_the_thunderstorms_own_values() {
     let kit = Kit::parse(&mw_base::GAME.text(&format!("levels/{KIT}.kit.ron"))).expect("the kit parses");
     assert_eq!(kit.tunables().collect::<Vec<_>>(), ["sky.breaks.enabled"]);
     assert!(kit.quick_keys().is_empty());
-    let mut db = sf_records::RecordDb::new();
+    let mut db = ol_records::RecordDb::new();
     let esm = db.add_source("Test.esm", &[]);
     let source = mw_weather::MwWeather::build(&db, None).define_into(&mut db, &[esm]).expect("weather records");
     for file in [mw_weather::EXTRA_PRESET_RECORDS, mw_weather::CLOUD_RECORDS] {
-        sf_records::apply_record_file(&mut db, source, &mw_base::GAME.text(file), sf_records::RecordFormat::Ron).expect("the shipped weather");
+        ol_records::apply_record_file(&mut db, source, &mw_base::GAME.text(file), ol_records::RecordFormat::Ron).expect("the shipped weather");
     }
     let mut app = App::new();
-    app.init_resource::<KitActions>().init_resource::<sf_scenekit_bevy::KitToast>().insert_resource(WeatherRecords(Arc::new(WeatherBook::from_db(&db)))).insert_resource(ActiveKit { scene: KIT.to_owned(), kit: kit.clone() });
+    app.init_resource::<KitActions>().init_resource::<ol_scenekit_bevy::KitToast>().insert_resource(WeatherRecords(Arc::new(WeatherBook::from_db(&db)))).insert_resource(ActiveKit { scene: KIT.to_owned(), kit: kit.clone() });
     add(&mut app);
     let record = |app: &App, ty: WeatherType| {
         let book = &app.world().resource::<WeatherRecords>().0;

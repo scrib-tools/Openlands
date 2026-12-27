@@ -1,6 +1,6 @@
-//! Groundcover in the exterior view (slice GC-2b3; specs `superfargoth/docs/specs/groundcover.md` "Renderers",
-//! `bevyrrowind/docs/specs/groundcover-adapter.md`): the vanilla grass and fern models scattered on grass land
-//! textures around the camera by `sf_groundcover_bevy`.
+//! Groundcover in the exterior view (slice GC-2b3; specs `openlands/docs/specs/groundcover.md` "Renderers",
+//! `scrib/docs/specs/groundcover-adapter.md`): the vanilla grass and fern models scattered on grass land
+//! textures around the camera by `ol_groundcover_bevy`.
 //!
 //! - **Source**: the shipped species and rules (`mw_world::groundcover::GroundcoverData::builtin`), their LTEX
 //!   channels resolved against the bake's terrain layer table (`BakedTerrain::layer_table`, the ids the layer maps
@@ -11,7 +11,7 @@
 //!   AABB top).
 //! - **Viewer**: follows `TerrainCamera` (added and removed with it), so no ring moves in an interior; the batches
 //!   draw on the exterior's render layer only, like the terrain patches (`mw_doors_bevy::terrain_layers`).
-//! - **Blades** (slice GC-3a2c): `sf_groundcover_bevy::blades::BladesPlugin` with the data's blade styles
+//! - **Blades** (slice GC-3a2c): `ol_groundcover_bevy::blades::BladesPlugin` with the data's blade styles
 //!   ([`blade_styles`]: a `bevy_grass` preset plus overrides; slice GC-3e1) for the data's blade species; drawn only
 //!   while `groundcover.blades.enabled` is on (off by default). Blade fields get the exterior's render layer, as the batches.
 //! - **Statics** (slice GC-M4): the exterior's grounded statics are exclusion regions (`groundcover_statics`), so
@@ -23,7 +23,7 @@
 //! Log lines: from the startup task, `groundcover: statics read P placements, S boxes, excluded E, floating F, no
 //! ground G, terrain tiles T in X ms (task)` (X since the task started); once every model resolved, `groundcover: species S, channels matched M/N, unmatched
 //! [..], models loaded L/T` and `groundcover: blade species B, styles registered R`. Gauges `groundcover/*`
-//! (`sf_groundcover_bevy::publish_gauges`).
+//! (`ol_groundcover_bevy::publish_gauges`).
 
 use std::sync::Arc;
 
@@ -34,20 +34,20 @@ use bevy::tasks::{AsyncComputeTaskPool, Task, futures::check_ready};
 use bevy::world_serialization::WorldAsset;
 use mw_world::groundcover::{BladeStyleDef, GroundcoverData};
 use mw_world::ids;
-use sf_bake::{Manifest, Store};
-use sf_groundcover::{OverrideSet, Overrides, RenderKind};
-use sf_groundcover_bevy::blades::{BladeBlock, BladeStyles, BladesPlugin};
-use sf_groundcover_bevy::styles::blade_style;
-use sf_groundcover_bevy::{
+use ol_bake::{Manifest, Store};
+use ol_groundcover::{OverrideSet, Overrides, RenderKind};
+use ol_groundcover_bevy::blades::{BladeBlock, BladeStyles, BladesPlugin};
+use ol_groundcover_bevy::styles::blade_style;
+use ol_groundcover_bevy::{
     GroundcoverBatch, GroundcoverModel, GroundcoverModels, GroundcoverPlugin, GroundcoverSource, GroundcoverViewer,
     LayerChannels, TerrainGround, TerrainGroundPlugin, TerrainGroundRef,
 };
-use sf_terrain_bevy::TerrainCamera;
-use sf_terrain_bevy::sf_terrain::LayerTable;
-use sf_terrain_bevy::sf_terrain::bake::BakedTerrain;
-use sf_world::WorldspaceId;
-use sf_worldgen::world::cover::WorldCover;
-use sf_world_bevy::{WorldIndexSource, WorldspaceRecords, WorldspaceRegistry};
+use ol_terrain_bevy::TerrainCamera;
+use ol_terrain_bevy::ol_terrain::LayerTable;
+use ol_terrain_bevy::ol_terrain::bake::BakedTerrain;
+use ol_world::WorldspaceId;
+use ol_worldgen::world::cover::WorldCover;
+use ol_world_bevy::{WorldIndexSource, WorldspaceRecords, WorldspaceRegistry};
 
 use crate::groundcover_statics::{self as statics, FootprintSettings};
 
@@ -108,13 +108,13 @@ pub struct GroundcoverLoading {
 
 impl Plugin for GroundcoverGamePlugin {
     fn build(&self, app: &mut App) {
-        use sf_tunables_bevy::TunablesAppExt;
+        use ol_tunables_bevy::TunablesAppExt;
         if self.off {
             info!("groundcover: off (--off groundcover)");
             app.insert_resource(GroundcoverInputs { off: true, ..default() });
             // FS-2c: the switch stays in the list, marked not built (mw_devtools_bevy part_switches).
-            app.register_tunables(&[&sf_groundcover_bevy::tunables::ENABLED])
-                .add_feature_switch(&sf_groundcover_bevy::tunables::GROUNDCOVER);
+            app.register_tunables(&[&ol_groundcover_bevy::tunables::ENABLED])
+                .add_feature_switch(&ol_groundcover_bevy::tunables::GROUNDCOVER);
             return;
         }
         app.register_tunables(statics::TUNABLES)
@@ -141,8 +141,8 @@ impl Plugin for GroundcoverGamePlugin {
             .add_systems(
                 PostUpdate,
                 batch_layers
-                    .after(sf_groundcover_bevy::GroundcoverSystems::Drive)
-                    .after(sf_groundcover_bevy::blades::BladeSystems::Drive)
+                    .after(ol_groundcover_bevy::GroundcoverSystems::Drive)
+                    .after(ol_groundcover_bevy::blades::BladeSystems::Drive)
                     .before(bevy::camera::visibility::VisibilitySystems::CheckVisibility),
             )
             .add_observer(viewer_on)
@@ -213,7 +213,7 @@ pub fn build_source(
     table: &LayerTable,
     ws: WorldspaceId,
     sea_level: Option<f32>,
-    exclusions: Vec<sf_groundcover::Region>,
+    exclusions: Vec<ol_groundcover::Region>,
 ) -> Result<(GroundcoverSource, Arc<TerrainGround>, SetupReport), String> {
     let cover = data.build().map_err(|e| e.to_string())?;
     let overrides = if exclusions.is_empty() {
@@ -281,7 +281,7 @@ pub fn setup(
     records: Option<Res<WorldspaceRecords>>,
     bake: Option<Res<GroundcoverBake>>,
     index: Option<Res<WorldIndexSource>>,
-    tunables: Option<Res<sf_tunables_bevy::Tunables>>,
+    tunables: Option<Res<ol_tunables_bevy::Tunables>>,
 ) {
     let Some(inputs) = inputs else { return };
     if inputs.off {
@@ -352,24 +352,24 @@ pub fn poll_build(mut commands: Commands, build: Option<ResMut<GroundcoverBuild>
     }
 }
 
-/// `Update` (slice GC-T2a): asks the trail ring for its press channel (`sf_surface_bevy::TrailDemand::press`) while
+/// `Update` (slice GC-T2a): asks the trail ring for its press channel (`ol_surface_bevy::TrailDemand::press`) while
 /// groundcover is built ([`GroundcoverSource`]), on (`groundcover.enabled`) and has a viewer (an exterior camera), so
 /// feet press the plants with no snow or ash look; off otherwise. Nothing without the surface plugin.
 #[allow(clippy::needless_pass_by_value)]
 pub fn press_demand(
     source: Option<Res<GroundcoverSource>>,
-    tunables: Option<Res<sf_tunables_bevy::Tunables>>,
+    tunables: Option<Res<ol_tunables_bevy::Tunables>>,
     viewers: Query<(), With<GroundcoverViewer>>,
-    demand: Option<ResMut<sf_surface_bevy::TrailDemand>>,
+    demand: Option<ResMut<ol_surface_bevy::TrailDemand>>,
 ) {
     let Some(mut demand) = demand else { return };
-    let press = source.is_some() && !viewers.is_empty() && sf_groundcover_bevy::groundcover_enabled(tunables);
-    demand.set_if_neq(sf_surface_bevy::TrailDemand { press });
+    let press = source.is_some() && !viewers.is_empty() && ol_groundcover_bevy::groundcover_enabled(tunables);
+    demand.set_if_neq(ol_surface_bevy::TrailDemand { press });
 }
 
 /// The footprint tunables' values (defaults for anything unregistered).
-fn footprint_settings(tunables: Option<&sf_tunables_bevy::Tunables>) -> FootprintSettings {
-    let read = |def: &sf_tunables_bevy::sf_tunables::Def<f32>| {
+fn footprint_settings(tunables: Option<&ol_tunables_bevy::Tunables>) -> FootprintSettings {
+    let read = |def: &ol_tunables_bevy::ol_tunables::Def<f32>| {
         tunables.and_then(|t| t.0.id_of(def).ok().map(|id| t.0.read(id))).unwrap_or_else(|| def.default_value())
     };
     FootprintSettings { reach_m: read(&statics::REACH_M), margin_m: read(&statics::MARGIN_M) }
@@ -379,11 +379,11 @@ fn footprint_settings(tunables: Option<&sf_tunables_bevy::Tunables>) -> Footprin
 /// none on an error (logged).
 fn static_exclusions(
     bake: &GroundcoverBake,
-    index: &dyn sf_world::IndexReader,
+    index: &dyn ol_world::IndexReader,
     ws: &WorldspaceId,
     settings: FootprintSettings,
     started: std::time::Instant,
-) -> Vec<sf_groundcover::Region> {
+) -> Vec<ol_groundcover::Region> {
     match statics::build(index, &bake.store, &bake.manifest, ws, settings) {
         Ok((regions, r)) => {
             info!(
@@ -518,7 +518,7 @@ type AnyGroundcover = Or<(With<GroundcoverBatch>, With<BladeBlock>)>;
 /// A new entity takes it when added; when the [`WorldspaceRegistry`] changes (or goes away) every one is re-set,
 /// since a world teardown replaces the registry and a released pair is recycled to another worldspace
 /// (`WorldspaceRegistry::release_in`): a field that kept its spawn-time layer would draw there. Same rule as the
-/// static scene's `sf_scene_bevy::residency::sync_batch_layers`.
+/// static scene's `ol_scene_bevy::residency::sync_batch_layers`.
 fn batch_layers(
     mut commands: Commands,
     registry: Option<Res<WorldspaceRegistry>>,
@@ -557,11 +557,11 @@ fn viewer_off(remove: On<Remove<TerrainCamera>>, mut commands: Commands) {
 mod tests {
     use super::*;
     use mw_world::groundcover::{BladeOverrides, SubSpeciesDef};
-    use sf_groundcover_bevy::blades::{GrassBlade, GrassSpecies, GrassStyle};
-    use sf_groundcover_bevy::styles::MAX_SUB_SPECIES;
+    use ol_groundcover_bevy::blades::{GrassBlade, GrassSpecies, GrassStyle};
+    use ol_groundcover_bevy::styles::MAX_SUB_SPECIES;
     use bevy::ecs::system::RunSystemOnce;
     use mw_world::groundcover::{GroundTintOverrides, VariationOverrides};
-    use sf_terrain_bevy::sf_terrain::{LayerInfo, layer_id};
+    use ol_terrain_bevy::ol_terrain::{LayerInfo, layer_id};
 
     fn layer(record: &str) -> LayerInfo {
         LayerInfo {
@@ -578,7 +578,7 @@ mod tests {
     }
 
     fn table() -> LayerTable {
-        // Two grass LTEX ids (as `sf_records` stores them, lowercase) and one rock nothing plants on.
+        // Two grass LTEX ids (as `ol_records` stores them, lowercase) and one rock nothing plants on.
         LayerTable { layers: vec![layer("ai_grass"), layer("gl_grass_01"), layer("rm_rock_01")], ..LayerTable::default() }
     }
 
@@ -857,12 +857,12 @@ mod tests {
     /// `groundcover.enabled` off, and without a source (`--off groundcover`: nothing built).
     #[test]
     fn press_demand_follows_groundcover() {
-        use sf_tunables_bevy::TunablesAppExt;
+        use ol_tunables_bevy::TunablesAppExt;
         let mut app = App::new();
-        app.register_tunables(&[&sf_groundcover_bevy::tunables::ENABLED])
-            .init_resource::<sf_surface_bevy::TrailDemand>()
+        app.register_tunables(&[&ol_groundcover_bevy::tunables::ENABLED])
+            .init_resource::<ol_surface_bevy::TrailDemand>()
             .add_systems(Update, press_demand);
-        let press = |app: &App| app.world().resource::<sf_surface_bevy::TrailDemand>().press;
+        let press = |app: &App| app.world().resource::<ol_surface_bevy::TrailDemand>().press;
         let viewer = app.world_mut().spawn(GroundcoverViewer).id();
         app.update();
         assert!(!press(&app), "not built");
@@ -871,9 +871,9 @@ mod tests {
         app.update();
         assert!(press(&app), "built, on, viewed");
         let set = |app: &mut App, on: bool| {
-            let mut store = app.world_mut().resource_mut::<sf_tunables_bevy::Tunables>();
-            let id = store.0.id_of(&sf_groundcover_bevy::tunables::ENABLED).expect("registered");
-            store.0.set_by(id.untyped(), sf_tunables_bevy::Value::Bool(on), sf_tunables_bevy::SetBy::Console).expect("bool");
+            let mut store = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
+            let id = store.0.id_of(&ol_groundcover_bevy::tunables::ENABLED).expect("registered");
+            store.0.set_by(id.untyped(), ol_tunables_bevy::Value::Bool(on), ol_tunables_bevy::SetBy::Console).expect("bool");
         };
         set(&mut app, false);
         app.update();
@@ -887,11 +887,11 @@ mod tests {
         // `--off groundcover`: the plugin builds no source.
         let mut world = World::new();
         world.insert_resource(GroundcoverInputs { off: true, table: Some(table()), world: None });
-        world.init_resource::<sf_surface_bevy::TrailDemand>();
+        world.init_resource::<ol_surface_bevy::TrailDemand>();
         world.run_system_once(setup).unwrap();
         world.spawn(GroundcoverViewer);
         world.run_system_once(press_demand).unwrap();
-        assert!(!world.resource::<sf_surface_bevy::TrailDemand>().press, "off");
+        assert!(!world.resource::<ol_surface_bevy::TrailDemand>().press, "off");
     }
 
     /// The build and the model loads are looked after until all are there, never again.
@@ -941,8 +941,8 @@ mod tests {
         let batch = world.spawn(GroundcoverBatch { model: "m".to_owned(), casting: false }).id();
         let block = world
             .spawn(BladeBlock {
-                key: sf_groundcover_bevy::blades::BlockKey { x: 0, z: 0 },
-                species: sf_groundcover::SpeciesIndex(0),
+                key: ol_groundcover_bevy::blades::BlockKey { x: 0, z: 0 },
+                species: ol_groundcover::SpeciesIndex(0),
                 centre: [0.0, 0.0],
                 base_y: 0.0,
             })

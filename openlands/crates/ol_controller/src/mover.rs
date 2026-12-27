@@ -9,10 +9,10 @@
 
 use glam::{DVec3, Quat, Vec2, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_anim::spring::{critical_spring, damper};
-use sf_anim::{RigProfile, RigTemplate, RootDelta, attitude_rotation};
-use sf_coords::WorldPos;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_anim::spring::{critical_spring, damper};
+use ol_anim::{RigProfile, RigTemplate, RootDelta, attitude_rotation};
+use ol_coords::WorldPos;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
 
 use crate::frame::CharacterFrame;
 use crate::intent::{Gait, LocomotionIntent};
@@ -71,7 +71,7 @@ pub const EDGE_SLIDE: Def<bool> = def!(bool "move.edge_slide.enabled" = true)
     .net(Net::Gameplay)
     .lifetime(Lifetime::Live);
 
-/// The mover's tunables, for the game catalog ([`EDGE_SLIDE`] is in the list of its reader, `sf_physics_bevy::body_block`).
+/// The mover's tunables, for the game catalog ([`EDGE_SLIDE`] is in the list of its reader, `ol_physics_bevy::body_block`).
 pub const MOVER_TUNABLES: &[&dyn AnyDef] = &[&CRUSH_DEPTH_M, &SWIM_RISE_MPS, &SWIM_SPEED_SCALE];
 
 /// The least [`MoverParams::grip`] that counts.
@@ -367,7 +367,7 @@ fn lift_to_floor(params: &MoverParams, feet: WorldPos, floor: &WaterFloor, beyon
     Some((at, GroundHit::new(at, floor.normal(params.min_normal_y()), params.step_up, floor.surface)))
 }
 
-/// Serde for `sf_anim`'s [`RootDelta`] (a remote derive: `sf_anim` stays serde-free there).
+/// Serde for `ol_anim`'s [`RootDelta`] (a remote derive: `ol_anim` stays serde-free there).
 #[derive(Serialize, Deserialize)]
 #[serde(remote = "RootDelta")]
 struct RootDeltaDef {
@@ -464,7 +464,7 @@ pub struct Locomotion {
     #[serde(skip)]
     pub squeeze: Option<Squeeze>,
     /// The crush episode: [`Crush::Began`] on the one step the squeeze passes
-    /// [`MoverParams::crush_depth`] (the step hosts report, `sf_physics_bevy::CharacterCrushed`).
+    /// [`MoverParams::crush_depth`] (the step hosts report, `ol_physics_bevy::CharacterCrushed`).
     /// Runtime only.
     #[serde(skip)]
     pub crush: Crush,
@@ -482,7 +482,7 @@ pub struct Locomotion {
     #[serde(skip)]
     pub on_water: bool,
     /// Share of the intent's horizontal speed the water takes from a walker (wading, 0-1; 0 =
-    /// dry); the host writes it every tick from the water query (`sf_water` `Medium::drag`).
+    /// dry); the host writes it every tick from the water query (`ol_water` `Medium::drag`).
     /// Runtime only, like `current`: a loaded character walks at full speed until the host's
     /// next tick, and the save shape stays as it is.
     #[serde(skip)]
@@ -538,7 +538,7 @@ impl Locomotion {
     }
 
     /// Launches the body at `speed` m/s upward (a jump, a knock-up), applied before the
-    /// next mover step: `sf_action`'s `ActionOutput::launch` maps onto it one to one. The
+    /// next mover step: `ol_action`'s `ActionOutput::launch` maps onto it one to one. The
     /// character leaves the ground at once and flies a ballistic arc: while it rises
     /// nothing snaps it back (Unity KCC's `ForceUnground`, UE `LaunchCharacter` into
     /// falling mode, Rapier's snap-to-ground only when not moving up); a ceiling stops the

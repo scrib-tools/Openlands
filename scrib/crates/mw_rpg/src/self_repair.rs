@@ -7,8 +7,8 @@
 //! both succeeds more often and mends more at best) and `apps/openmw/mwclass/repair.cpp` 93-98 (a tool's full uses are its
 //! record's, what is left is its condition).
 
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::Attrs;
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::Attrs;
 use tes3::esp::RepairItem;
 
 use crate::barter::item_health;

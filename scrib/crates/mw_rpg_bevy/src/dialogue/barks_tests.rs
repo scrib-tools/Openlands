@@ -13,19 +13,19 @@ use bevy_transform::components::{GlobalTransform, Transform};
 use mw_game_core::player::{PlayerAvatar, PlayerBody};
 use mw_rpg::{MwView, NoSheets};
 use mw_walkers_bevy::greeting::{Greeting, HelloAsk};
-use sf_character::CharacterState;
-use sf_character_bevy::Character;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_physics_bevy::Physics;
-use sf_physics_bevy::sf_physics::{BodyDesc, Layer, ShapeRef};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::ActorKey;
-use sf_rpg::barks::{BarkCue, BarkCut, BarkLine, BarkPresenter, BarkQueue, BarkUrgency};
-use sf_rpg::rules::DialogueTick;
-use sf_ui_bevy::Subtitles;
-use sf_world::WorldspaceId;
-use sf_world_bevy::WorldspaceRoot;
-use sf_world_bevy::coords::to_grid;
+use ol_character::CharacterState;
+use ol_character_bevy::Character;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_physics_bevy::Physics;
+use ol_physics_bevy::ol_physics::{BodyDesc, Layer, ShapeRef};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::ActorKey;
+use ol_rpg::barks::{BarkCue, BarkCut, BarkLine, BarkPresenter, BarkQueue, BarkUrgency};
+use ol_rpg::rules::DialogueTick;
+use ol_ui_bevy::Subtitles;
+use ol_world::WorldspaceId;
+use ol_world_bevy::WorldspaceRoot;
+use ol_world_bevy::coords::to_grid;
 use tes3::esp::{
     Dialogue, DialogueInfo, DialogueType2, Filter, FilterComparison, FilterFunction, FilterType, FilterValue, Npc, Script,
 };
@@ -288,8 +288,8 @@ fn the_players_own_body_is_never_the_nearest_speaker() {
 /// the next tick (the defaults before).
 #[test]
 fn memory_params_follow_the_tunables() {
-    use sf_rpg::rules::{DialogueMemory, MemoryParams};
-    use sf_tunables_bevy::Tunables;
+    use ol_rpg::rules::{DialogueMemory, MemoryParams};
+    use ol_tunables_bevy::Tunables;
     let (mut app, _, _) = app(false);
     let params = |app: &App| app.world().resource::<DialogueMemory>().params();
     assert_eq!(params(&app), MemoryParams::defaults(60.0));
@@ -303,5 +303,5 @@ fn memory_params_follow_the_tunables() {
     tick(&mut app);
     assert_eq!(params(&app).per_speaker, 3);
     assert_eq!(params(&app).recency_window_ticks, 0, "0 s: recency off");
-    assert_eq!(params(&app).max_entries, sf_rpg::rules::MAX_ENTRIES.default_value());
+    assert_eq!(params(&app).max_entries, ol_rpg::rules::MAX_ENTRIES.default_value());
 }

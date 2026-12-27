@@ -5,10 +5,10 @@
 
 use std::collections::HashMap;
 
-use sf_records::RecordId;
-use sf_rpg::DialogueDb;
-use sf_rpg::checks::{self, CheckMode, CheckRules as _, CheckSpec, outcome_concept};
-use sf_rpg::rules::Concept;
+use ol_records::RecordId;
+use ol_rpg::DialogueDb;
+use ol_rpg::checks::{self, CheckMode, CheckRules as _, CheckSpec, outcome_concept};
+use ol_rpg::rules::Concept;
 use tes3::esp::FilterFunction;
 
 use crate::checks::{DialoguePack, MwSkillCheckRules, stat_id, unknown_stats};
@@ -34,7 +34,7 @@ fn builtin_checks_parse_and_compile_beside_the_replies() {
             assert!(checks.text(&line.response).is_some_and(|t| !t.is_empty()), "{}", r.id);
         }
         if let Some(set) = &r.options {
-            let concept = Concept::Named(sf_rpg::options::set_concept(set));
+            let concept = Concept::Named(ol_rpg::options::set_concept(set));
             assert!(checks.rules.iter().any(|o| o.concept == concept), "{set}: options");
         }
         if let Some(then) = &r.then {

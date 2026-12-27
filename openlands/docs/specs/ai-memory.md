@@ -1,17 +1,17 @@
-# NPC memory, gossip and reputation (`sf_ai`)
+# NPC memory, gossip and reputation (`ol_ai`)
 
 Status: draft (AI0e, 2026-11-26). Slice status lives in [docs/roadmaps/ai.md](../../../docs/roadmaps/ai.md) §4
-(stage 8). Moved from [ai.md](ai.md) "Memory and relationships" and extended by AI lane decision 8. Crates: `sf_ai`
-(Bevy-free), `sf_ai_bevy` (host systems, saves). Matches
+(stage 8). Moved from [ai.md](ai.md) "Memory and relationships" and extended by AI lane decision 8. Crates: `ol_ai`
+(Bevy-free), `ol_ai_bevy` (host systems, saves). Matches
 [crime.md](crime.md) (`Wanted`, jail), [world-reactions.md](world-reactions.md) (AI25), [stats.md](stats.md) groups
 ([stats-as-built.md](stats-as-built.md) "Groups"), [followers.md](followers.md). Game side:
-[ai-adapter](../../../bevyrrowind/docs/specs/ai-adapter.md) "Memory".
+[ai-adapter](../../../scrib/docs/specs/ai-adapter.md) "Memory".
 
 <!-- agent-summary -->
 > **Agent summary (2026-11-26).** Typed, immutable facts; each NPC holds bounded `Known` entries (`heard_from`, `hops`
 > ≤ 3, confidence down per hop). Gossip swaps top-N facts at logical meetings (shared scenes, NPC talks; tier 0 at
 > window edges, same result). Travellers carry facts between settlements. Reputation per settlement is an aggregate of
-> what residents know; per faction it is the `sf_stats` group reputation, moved once per fact. Classic: no gossip.
+> what residents know; per faction it is the `ol_stats` group reputation, moved once per fact. Classic: no gossip.
 <!-- /agent-summary -->
 
 ## Goal
@@ -32,7 +32,7 @@ Non-goals: rumour text generation, lies and distorted rumours, an LLM, a global 
 ## Fact store
 
 ```rust
-// sf_ai (Bevy-free). Illustrative, not compiled.
+// ol_ai (Bevy-free). Illustrative, not compiled.
 pub struct Fact {                      // immutable content, host-wide table, refcounted by holders
     pub id: FactId, pub kind: FactKindId,
     pub subject: Agent,                // who did it: Player(PlayerKey) | Actor(ActorKey) | Group(GroupId)
@@ -75,7 +75,7 @@ pub struct FactKind {                  // record `sf.ai.fact_kind`, mod-patchabl
   rules, at most `ai.memory.relations_per_npc` per actor (lowest `|affinity| + fear + rivalry` evicted). Players are
   keyed by `PlayerKey` (the character), so memory survives sessions and works for any number of players.
 - **`MemoryRules`** (content): encounters (defeated by, fled from, spared), rivalry escalating to a vendetta (a
-  `Memory` directive: seek, ambush), survivor returns, promotions via `sf_stats` groups. The framework ships store,
+  `Memory` directive: seek, ambush), survivor returns, promotions via `ol_stats` groups. The framework ships store,
   decay, queries and events.
 - **Vendettas may cross worldspaces, bounded** (decisions (g); Nemesis ambushes, Skyrim's hired thugs): the host picks
   an encounter point near the target player (a link end or route node out of every player's view) within `max_hops`
@@ -112,7 +112,7 @@ pub struct FactKind {                  // record `sf.ai.fact_kind`, mod-patchabl
 - **Settlement score** per (player, settlement), recomputed only when an entry about that player changes:
   `Σ kind.settlement_weight × min(value, kind.value_cap) × max_confidence/255 × min(1, holders / ai.rep.spread_full_holders)`,
   clamped to `±ai.rep.max`. As facts fade and holders forget, the score drifts back (KCD2 towns forgive).
-- **Factions extend `sf_stats`, no second number:** faction reputation is `Membership.reputation` (stats-as-built
+- **Factions extend `ol_stats`, no second number:** faction reputation is `Membership.reputation` (stats-as-built
   "Groups"). The first time a member holds a fact at confidence ≥ `ai.rep.faction_learn_confidence`,
   `ReputationRules::faction_delta(kind, value)` emits one `StatOp` on the player's group reputation and adds the
   faction to `learned_by`: once per fact per faction, no decay (stats owns it).
@@ -130,12 +130,12 @@ pub struct FactKind {                  // record `sf.ai.fact_kind`, mod-patchabl
 
 ## Dialogue recall (DQ-48)
 
-Dialogue reads this store through `sf_rpg::recall::RecallSource` (`known_about(holder, player)`, `deeds_of(player)`,
+Dialogue reads this store through `ol_rpg::recall::RecallSource` (`known_about(holder, player)`, `deeds_of(player)`,
 returning `KnownView`: fact, kind, hops, confidence, age in days, value, teller, place) and speaks it as rules: spec
-[dialogue-recall.md](dialogue-recall.md). The impl is a new `sf_ai` file over `Memory` (DQ-49a, after AI13), decay and
+[dialogue-recall.md](dialogue-recall.md). The impl is a new `ol_ai` file over `Memory` (DQ-49a, after AI13), decay and
 retraction applied on read. `event.fact` carries `FactId` as an integer. Two commands for dialogue effects (DQ-51, after
 AI43): `learn` (the player's `Tell`: hops 1, confidence `dialogue.tell.confidence`) and `forget_one` (`Silence`: one holder
-drops one fact; no retraction). A boast's teller is the player's own `ActorKey::player(PlayerKey)` (`sf_ids`), so
+drops one fact; no retraction). A boast's teller is the player's own `ActorKey::player(PlayerKey)` (`ol_ids`), so
 `heard_from: Option<ActorKey>` already names a player: no type change asked of AI13 (DQ-48-REV).
 
 ## Consequences (`ConsequenceRules`, AI25)
@@ -225,21 +225,21 @@ DF v0.40 notes (rumours); `docs/research/gameplay-2026-11-25/ai.md` §5 and `ecs
 - 2026-11-25 (`DECISIONS.md`): "gossip spreads reputation". 2026-11-26 (`DECISIONS.md`): "gossip silencing drops one fact"; the roadmap's
   decision 8 gives the bounds. No sheet: these words fix what the player gets. How each line is worded is still the owner's look.
 
-## As built (`sf_ai::memory`, 2026-12-25)
+## As built (`ol_ai::memory`, 2026-12-25)
 
 `MemoryStore` holds the deeds and what each actor knows; `FactKinds` are the records `sf.ai.fact_kind`; `Recall` answers dialogue's
 `RecallSource`. Differs from the draft above: `retracted` is no flag, the fact leaves the table (ids are never used again) and holders drop
 the dead reference; `Known` also carries `at`, the deed's time as heard, which decides what is newer; kinds are named by record id, so a save
 outlives a changed mod list. 
 
-**In the running game (`sf_ai_bevy::memory`, 2026-12-25), off (`ai.memory.enabled`), on in the sample.** A host writes `AiDeedDone`; the witness
+**In the running game (`ol_ai_bevy::memory`, 2026-12-25), off (`ai.memory.enabled`), on in the sample.** A host writes `AiDeedDone`; the witness
 query is asked at that moment, and who saw the culprit knows it, surer the better they saw them. `AiMingles` people within `ai.gossip.company_m`
 at one exchange and the next talk, each with one other at a time, the longest unspoken first; who walks past hears nothing. Differs from
 "Gossip" above: company is by distance, not by a shared scene (no scene asks for it yet), and the period is real seconds (20, the 600 game seconds
 at x30), so it runs with the clock stopped. `ai.gossip.confidence_mul` and `max_hops` are gossip's own, not shouts'. `sf/aimemory` is
-`sections::ai_memory`. People no mover moves have `AiStands`. The sample speaks it (`sf_sample/src/{word,talk}.rs`, `records/deeds.ron`).
+`sections::ai_memory`. People no mover moves have `AiStands`. The sample speaks it (`ol_sample/src/{word,talk}.rs`, `records/deeds.ron`).
 Who tells another says it aloud (`AiNewsTold::cue`, a `ChatCue` of the concept `chat.gossip.<kind>` with `event.fact`, `event.hops` and
-`event.teller`; the sample's host is `sf_sample/src/chat.rs`): the two turn to each other, the speaker gestures, the player reads along.
+`event.teller`; the sample's host is `ol_sample/src/chat.rs`): the two turn to each other, the speaker gestures, the player reads along.
 Not built: relations, vendettas, tier 0 meetings (also none while time is skipped), settlements, factions, silencing, Morrowind.
 
 ## Build plan

@@ -81,7 +81,7 @@ fn aiming_frees_the_look_from_a_lock_and_letting_go_gives_it_back() {
     camera_mut(&mut app, cam).aim = AimStage::Off;
     run(&mut app, 240);
     assert_eq!(pose(&app, cam).locked, Some(target));
-    assert!(sf_camera::wrap_angle(camera(&app, cam).look().yaw - framed.yaw).abs() < 0.01);
+    assert!(ol_camera::wrap_angle(camera(&app, cam).look().yaw - framed.yaw).abs() < 0.01);
 }
 
 /// First person: the view narrows for the aim alone, the eye stays; the view's switch starts from the plain camera.
@@ -120,7 +120,7 @@ fn first_person_aiming_narrows_the_players_own_field_of_view_and_gives_it_back()
         camera_mut(&mut app, cam).aim = stage;
         run(&mut app, 120);
         let Some(Projection::Perspective(p)) = app.world().get::<Projection>(cam) else { panic!("a perspective") };
-        assert!((p.fov - sf_camera::feel::widened(own, share)).abs() < 1e-6, "{stage:?}: {}", p.fov);
+        assert!((p.fov - ol_camera::feel::widened(own, share)).abs() < 1e-6, "{stage:?}: {}", p.fov);
         if stage == AimStage::Off {
             assert_eq!(p.fov.to_bits(), own.to_bits());
         }

@@ -1,5 +1,5 @@
 //! Weather that travels over a level with climates of its own (`Level::climates`, `levels/<name>.climates.ron`; scene
-//! `level-weather-lab`; superfargoth `weather/patches.md`). The weather is the game's: its records, its map, its switch
+//! `level-weather-lab`; openlands `weather/patches.md`). The weather is the game's: its records, its map, its switch
 //! `weather.moving`. The level only lays the climates down and registers what the kit asks for:
 //! - `weather-lab.next` (a choice, a button per kind of patch in the records): the clock goes on to when the next one begins to
 //!   lie over the camera. One more kind in `weather/moving.ron` is one more button;
@@ -12,15 +12,15 @@ use std::fmt::Write as _;
 use bevy::math::DVec2;
 use bevy::prelude::*;
 use mw_environment_bevy::weather::WeatherSetup;
-use sf_records::RecordId;
-use sf_scenekit_bevy::KitAppExt;
-use sf_scenekit_bevy::sf_scenekit::KitValue;
-use sf_sky_bevy::GameClock;
-use sf_sky_bevy::sf_ids::clock::MS_PER_HOUR;
-use sf_weather_bevy::sf_weather::chart::plain_name;
-use sf_weather_bevy::sf_weather::{ClimateDrawing, ClimateIx, WeatherBook};
-use sf_weather_bevy::{WeatherRecords, WeatherRequest, WorldWeather, WorldWeatherMap};
-use sf_world::WorldspaceId;
+use ol_records::RecordId;
+use ol_scenekit_bevy::KitAppExt;
+use ol_scenekit_bevy::ol_scenekit::KitValue;
+use ol_sky_bevy::GameClock;
+use ol_sky_bevy::ol_ids::clock::MS_PER_HOUR;
+use ol_weather_bevy::ol_weather::chart::plain_name;
+use ol_weather_bevy::ol_weather::{ClimateDrawing, ClimateIx, WeatherBook};
+use ol_weather_bevy::{WeatherRecords, WeatherRequest, WorldWeather, WorldWeatherMap};
+use ol_world::WorldspaceId;
 
 use super::ai_lab::{day_ms, skip};
 

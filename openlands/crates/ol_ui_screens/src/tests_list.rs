@@ -97,7 +97,7 @@ fn choosing_sends_the_key_and_the_answer_changes_the_row_in_place() {
     ui.world_mut().get_mut::<ListScreen>(root).unwrap().model = next;
     ui.frames(2);
     assert_eq!(row(&ui, root, 0), button, "the same entity");
-    assert!(ui.world().get::<sf_ui_css::UiClass>(button).unwrap().0.contains("selected"));
+    assert!(ui.world().get::<ol_ui_css::UiClass>(button).unwrap().0.contains("selected"));
     assert!(ui.text_of(button).contains("77"));
 }
 

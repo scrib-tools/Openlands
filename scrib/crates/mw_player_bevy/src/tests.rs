@@ -7,12 +7,12 @@ use std::time::Duration;
 
 use bevy_time::TimeUpdateStrategy;
 use bevy_window::{CursorGrabMode, CursorOptions, PrimaryWindow, Window};
-use sf_action_bevy::PlayerInput;
-use sf_controller::{CollisionMesh, GroundHit, GroundProbe, MoverMode, ProbeQuery, StaticShape, StaticWorld, SurfaceId, SurfaceNames};
-use sf_controller_bevy::Surfaces;
-use sf_coords::WorldTransform;
-use sf_level::Level;
-use sf_player_bevy::GAMEPLAY_GRAB;
+use ol_action_bevy::PlayerInput;
+use ol_controller::{CollisionMesh, GroundHit, GroundProbe, MoverMode, ProbeQuery, StaticShape, StaticWorld, SurfaceId, SurfaceNames};
+use ol_controller_bevy::Surfaces;
+use ol_coords::WorldTransform;
+use ol_level::Level;
+use ol_player_bevy::GAMEPLAY_GRAB;
 
 use super::*;
 
@@ -62,21 +62,21 @@ pub(crate) fn app(fps: u32) -> (App, Entity) {
 }
 
 /// [`app`] with the bindings of `keymap`.
-fn app_with(fps: u32, keymap: &sf_ui::Keymap) -> (App, Entity) {
+fn app_with(fps: u32, keymap: &ol_ui::Keymap) -> (App, Entity) {
     app_setup(fps, keymap, |_| {})
 }
 
 /// [`app_with`], `setup` adding plugins before the app finishes.
-pub(crate) fn app_setup(fps: u32, keymap: &sf_ui::Keymap, setup: impl FnOnce(&mut App)) -> (App, Entity) {
+pub(crate) fn app_setup(fps: u32, keymap: &ol_ui::Keymap, setup: impl FnOnce(&mut App)) -> (App, Entity) {
     app_on(&Level::parse(&LEVEL).expect("flat-slopes parses"), fps, keymap, setup)
 }
 
 /// [`app_setup`] on `level`.
-pub(crate) fn app_on(level: &Level, fps: u32, keymap: &sf_ui::Keymap, setup: impl FnOnce(&mut App)) -> (App, Entity) {
+pub(crate) fn app_on(level: &Level, fps: u32, keymap: &ol_ui::Keymap, setup: impl FnOnce(&mut App)) -> (App, Entity) {
     let mut names = SurfaceNames::default();
     let mut app = App::new();
     app.add_plugins((TaskPoolPlugin::default(), bevy_time::TimePlugin, bevy_input::InputPlugin, EnhancedInputPlugin))
-        .add_plugins((SfActionPlugin::<Statics>::default(), ActionInputPlugin))
+        .add_plugins((OlActionPlugin::<Statics>::default(), ActionInputPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / f64::from(fps))))
         .insert_resource(statics(level, &mut names))
         .insert_resource(Surfaces(names))
@@ -212,7 +212,7 @@ fn boxes(list: &[(Vec3, Vec3, Layer)]) -> (Physics, Vec<BodyId>) {
     let mut physics = Physics::default();
     let ids = list
         .iter()
-        .map(|(c, h, layer)| physics.insert(&ws, &sf_physics::BodyDesc::fixed(WorldTransform::from_pos(pos(*c)), sf_physics::ShapeRef::Box(*h), *layer)))
+        .map(|(c, h, layer)| physics.insert(&ws, &ol_physics::BodyDesc::fixed(WorldTransform::from_pos(pos(*c)), ol_physics::ShapeRef::Box(*h), *layer)))
         .collect();
     physics.world_mut(&ws).expect("world").refresh_queries();
     (physics, ids)
@@ -255,9 +255,9 @@ fn interior_floor_is_under_the_roof() {
 // ---- keymap (ROADMAP 2.1b, controls.rs) -----------------------------------------------------
 
 /// A keymap with a profile's `[bindings.gameplay]` entries applied (what a restart loads).
-fn keymap_with(gameplay: &str) -> sf_ui::Keymap {
+fn keymap_with(gameplay: &str) -> ol_ui::Keymap {
     let mut keymap = mw_controls_bevy::keymap();
-    let profile = sf_mods::Profile::from_toml("test", &format!("[bindings.gameplay]\n{gameplay}\n")).expect("profile parses");
+    let profile = ol_mods::Profile::from_toml("test", &format!("[bindings.gameplay]\n{gameplay}\n")).expect("profile parses");
     assert!(keymap.load_from(&profile).is_empty());
     keymap
 }
@@ -297,19 +297,19 @@ fn rise_on(app: &mut App, player: Entity, key: KeyCode) -> f32 {
 #[test]
 fn rebound_jump_in_the_keymap_drives_the_jump() {
     let keymap = keymap_with(r#"jump = { kbm = ["key:KeyU"] }"#);
-    assert_eq!(keymap.bound(&mw_controls_bevy::Control::Jump.id(), sf_ui::Device::Kbm), ["key:KeyU"]);
+    assert_eq!(keymap.bound(&mw_controls_bevy::Control::Jump.id(), ol_ui::Device::Kbm), ["key:KeyU"]);
     let (mut app, player) = app_with(60, &keymap);
     assert!(rise_on(&mut app, player, KeyCode::Space) < 0.05, "Space no longer jumps");
     let apex = rise_on(&mut app, player, KeyCode::KeyU);
     assert!(apex > 0.5, "U jumps: apex {apex}");
 }
 
-fn mode(app: &App, player: Entity) -> sf_action::Mode {
+fn mode(app: &App, player: Entity) -> ol_action::Mode {
     app.world().get::<ActionCharacter>(player).unwrap().state.mode.mode
 }
 
 /// Sneak's mode after each step of `presses` (key down for 3 frames, then up for 3).
-fn sneak_modes(keymap: &sf_ui::Keymap, presses: usize) -> Vec<(sf_action::Mode, sf_action::Mode)> {
+fn sneak_modes(keymap: &ol_ui::Keymap, presses: usize) -> Vec<(ol_action::Mode, ol_action::Mode)> {
     let (mut app, player) = app_with(60, keymap);
     for _ in 0..10 {
         app.update();
@@ -332,10 +332,10 @@ fn sneak_modes(keymap: &sf_ui::Keymap, presses: usize) -> Vec<(sf_action::Mode, 
 
 #[test]
 fn sneak_holds_by_default_and_toggles_when_set() {
-    use sf_action::Mode::{Normal, Sneak};
+    use ol_action::Mode::{Normal, Sneak};
     assert_eq!(sneak_modes(&mw_controls_bevy::keymap(), 1), [(Sneak, Normal)], "hold: sneak while Ctrl is down");
     let toggle = keymap_with(r#"sneak = { press = "toggle" }"#);
-    assert_eq!(toggle.press_mode(&mw_controls_bevy::Control::Sneak.id()), Some(sf_ui::PressMode::Toggle));
+    assert_eq!(toggle.press_mode(&mw_controls_bevy::Control::Sneak.id()), Some(ol_ui::PressMode::Toggle));
     assert_eq!(sneak_modes(&toggle, 2), [(Sneak, Sneak), (Normal, Normal)], "toggle: a press on, the next off");
 }
 
@@ -344,8 +344,8 @@ fn sneak_holds_by_default_and_toggles_when_set() {
 #[test]
 fn the_walk_key_walks_until_released_or_toggled_off() {
     use KeyCode::{CapsLock, KeyW, ShiftLeft};
-    use sf_controller::Gait;
-    let gait_after = |keymap: &sf_ui::Keymap, steps: &[(KeyCode, bool)]| {
+    use ol_controller::Gait;
+    let gait_after = |keymap: &ol_ui::Keymap, steps: &[(KeyCode, bool)]| {
         let (mut app, player) = app_setup(60, keymap, |_| {});
         for _ in 0..10 {
             app.update();
@@ -412,7 +412,7 @@ fn sneak_toggle_clears_in_water_and_holds_there() {
     assert!(!held(&app), "the next press off");
 }
 
-/// ROADMAP 2.1f: Ctrl held standing still (the real key, bindings and `sf_action` step) gives
+/// ROADMAP 2.1f: Ctrl held standing still (the real key, bindings and `ol_action` step) gives
 /// the intent the avatar feed turns into the graph's `sneaking` ([`crate::avatar::sneaking`]):
 /// on at zero velocity for as long as the key is held, off after release.
 #[test]
@@ -429,7 +429,7 @@ fn sneak_key_held_standing_still_feeds_sneaking() {
         if f < 3 {
             continue; // the press reaches the step on the next fixed tick
         }
-        assert_eq!(mode(&app, player), sf_action::Mode::Sneak);
+        assert_eq!(mode(&app, player), ol_action::Mode::Sneak);
         let i = intent(&app);
         assert!(avatar::sneaking(&i), "frame {f}: Ctrl held, standing still");
         assert_eq!(i.desired_velocity, Vec3::ZERO);
@@ -438,7 +438,7 @@ fn sneak_key_held_standing_still_feeds_sneaking() {
     for _ in 0..3 {
         app.update();
     }
-    assert_eq!(mode(&app, player), sf_action::Mode::Normal);
+    assert_eq!(mode(&app, player), ol_action::Mode::Normal);
     assert!(!avatar::sneaking(&intent(&app)), "released");
 }
 
@@ -446,12 +446,12 @@ fn sneak_key_held_standing_still_feeds_sneaking() {
 fn rebinds_and_press_modes_round_trip_through_the_profile_file() {
     use mw_controls_bevy::Control;
     let mut keymap = mw_controls_bevy::keymap();
-    let jump = sf_ui::SlotRef { action: Control::Jump.id(), device: sf_ui::Device::Kbm, slot: 0 };
+    let jump = ol_ui::SlotRef { action: Control::Jump.id(), device: ol_ui::Device::Kbm, slot: 0 };
     let proposal = keymap.propose(&jump, "key:KeyJ").unwrap();
-    keymap.apply(&proposal, sf_ui::Resolution::Swap).unwrap();
-    assert_eq!(keymap.set_press_mode(&Control::Sneak.id(), sf_ui::PressMode::Toggle), Ok(true));
-    assert!(keymap.set_press_mode(&Control::Jump.id(), sf_ui::PressMode::Toggle).is_err(), "jump offers no choice");
-    let mut profile = sf_mods::Profile { name: "keymap-test".into(), ..Default::default() };
+    keymap.apply(&proposal, ol_ui::Resolution::Swap).unwrap();
+    assert_eq!(keymap.set_press_mode(&Control::Sneak.id(), ol_ui::PressMode::Toggle), Ok(true));
+    assert!(keymap.set_press_mode(&Control::Jump.id(), ol_ui::PressMode::Toggle).is_err(), "jump offers no choice");
+    let mut profile = ol_mods::Profile { name: "keymap-test".into(), ..Default::default() };
     assert!(keymap.save_to(&mut profile));
     let dir = std::env::temp_dir().join(format!("bw-keymap-{}", std::process::id()));
     profile.save(&dir).unwrap();
@@ -459,27 +459,27 @@ fn rebinds_and_press_modes_round_trip_through_the_profile_file() {
     let mut restarted = mw_controls_bevy::keymap();
     assert!(restarted.load_from(&mw_controls_bevy::reload(&dir, "keymap-test")).is_empty());
     let _ = std::fs::remove_dir_all(&dir);
-    assert_eq!(restarted.bound(&Control::Jump.id(), sf_ui::Device::Kbm), ["key:KeyJ"]);
-    assert_eq!(restarted.bound(&Control::Jump.id(), sf_ui::Device::Gamepad), ["pad:South"], "pad untouched");
-    assert_eq!(restarted.press_mode(&Control::Sneak.id()), Some(sf_ui::PressMode::Toggle));
-    assert_eq!(restarted.press_mode(&Control::Sprint.id()), Some(sf_ui::PressMode::Hold));
+    assert_eq!(restarted.bound(&Control::Jump.id(), ol_ui::Device::Kbm), ["key:KeyJ"]);
+    assert_eq!(restarted.bound(&Control::Jump.id(), ol_ui::Device::Gamepad), ["pad:South"], "pad untouched");
+    assert_eq!(restarted.press_mode(&Control::Sneak.id()), Some(ol_ui::PressMode::Toggle));
+    assert_eq!(restarted.press_mode(&Control::Sprint.id()), Some(ol_ui::PressMode::Hold));
     assert!(restarted.conflicts().is_empty(), "defaults conflict: {:?}", restarted.conflicts());
 }
 
 /// A world whose scheduler knows the cell of `at` (a floor lies there) and has not activated it.
-pub(crate) fn knows_the_cell_of(ws: &WorldspaceId, at: WorldPos) -> sf_world_bevy::Streaming {
-    use sf_world::{IndexParams, ModelInfo, Placement, PlacementClass, PlacementFlags, RecordRef, Scheduler, build_directory, build_pages};
-    use sf_world_bevy::{Streaming, StreamingConfig};
+pub(crate) fn knows_the_cell_of(ws: &WorldspaceId, at: WorldPos) -> ol_world_bevy::Streaming {
+    use ol_world::{IndexParams, ModelInfo, Placement, PlacementClass, PlacementFlags, RecordRef, Scheduler, build_directory, build_pages};
+    use ol_world_bevy::{Streaming, StreamingConfig};
     let floor = Placement {
         id: PlacementId(1),
         base: RecordRef::new("TEST", "floor"),
-        model: Some(sf_vfs::VfsPath::new("floor.nif").unwrap()),
+        model: Some(ol_vfs::VfsPath::new("floor.nif").unwrap()),
         transform: WorldTransform { pos: at, ..WorldTransform::IDENTITY },
         class: PlacementClass::Static,
         flags: PlacementFlags::empty(),
     };
     let params = IndexParams::default();
-    let models = |_: &sf_vfs::VfsPath| Some(ModelInfo { min: Vec3::splat(-0.5), max: Vec3::splat(0.5), bytes: 1000, lod_distance: 100.0 });
+    let models = |_: &ol_vfs::VfsPath| Some(ModelInfo { min: Vec3::splat(-0.5), max: Vec3::splat(0.5), bytes: 1000, lod_distance: 100.0 });
     let (pages, _) = build_pages(&params, [floor], &models);
     let mut streaming = Streaming::new(StreamingConfig::default());
     let mut scheduler = Scheduler::new(StreamingConfig::default().scheduler);
@@ -493,8 +493,8 @@ pub(crate) fn knows_the_cell_of(ws: &WorldspaceId, at: WorldPos) -> sf_world_bev
 /// floor), then lands on it. Sanity only: no NaN, not below the floor top.
 #[test]
 fn arrival_waits_for_the_floor_cell_then_lands() {
-    use sf_world::{Anchor, AnchorId, AnchorRole, Location, Stage, StageStep, TickInput};
-    use sf_world_bevy::Streaming;
+    use ol_world::{Anchor, AnchorId, AnchorRole, Location, Stage, StageStep, TickInput};
+    use ol_world_bevy::Streaming;
 
     let ws = WorldspaceId::new("test");
     let level = Level::parse(&LEVEL).expect("flat-slopes parses");
@@ -533,7 +533,7 @@ fn arrival_waits_for_the_floor_cell_then_lands() {
         let mut streaming = app.world_mut().resource_mut::<Streaming>();
         let s = streaming.scheduler_mut();
         let cell = s.directory(&ws).unwrap().partition.cell_of(above);
-        if s.level(&ws, cell) >= sf_world::Level::Active {
+        if s.level(&ws, cell) >= ol_world::Level::Active {
             break;
         }
         let anchors: Vec<Anchor> =
@@ -634,7 +634,7 @@ fn a_fall_out_of_the_exterior_returns_to_the_last_ground_else_the_arrival_spot()
     let ws = WorldspaceId::new(mw_world::ids::EXTERIOR);
     for stood in [true, false] {
         let mut physics = Physics::default();
-        let floor = sf_physics::BodyDesc::fixed(WorldTransform::from_pos(pos(Vec3::new(0.0, -0.25, 0.0))), sf_physics::ShapeRef::Box(Vec3::new(40.0, 0.25, 40.0)), Layer::STATIC);
+        let floor = ol_physics::BodyDesc::fixed(WorldTransform::from_pos(pos(Vec3::new(0.0, -0.25, 0.0))), ol_physics::ShapeRef::Box(Vec3::new(40.0, 0.25, 40.0)), Layer::STATIC);
         physics.insert(&ws, &floor);
         let kill = physics.world(&ws).unwrap().kill_height().unwrap();
         let (mut app, player) = gated(physics);
@@ -705,7 +705,7 @@ fn the_way_back_from_a_place_without_ground_leads_to_where_the_player_stood() {
     let (mut app, player) = app_on(&level, 60, &mw_controls_bevy::keymap(), move |app| {
         app.add_plugins((AssetPlugin::default(), bevy_mesh::MeshPlugin));
         app.init_asset::<StandardMaterial>();
-        app.add_plugins(sf_world_bevy::WorldStreamingPlugin { config: sf_world_bevy::StreamingConfig::default() })
+        app.add_plugins(ol_world_bevy::WorldStreamingPlugin { config: ol_world_bevy::StreamingConfig::default() })
             .insert_resource(ActiveWorldspace(Some(start)))
             .init_resource::<Physics>()
             .init_resource::<ArrivalSpot>()
@@ -718,7 +718,7 @@ fn the_way_back_from_a_place_without_ground_leads_to_where_the_player_stood() {
     });
     app.world_mut().resource_mut::<PlayerMode>().body = Some(player);
     app.world_mut().entity_mut(player).insert(PlayerBody);
-    let root = sf_world_bevy::WorldspaceRegistry::ensure_in(app.world_mut(), &home).root;
+    let root = ol_world_bevy::WorldspaceRegistry::ensure_in(app.world_mut(), &home).root;
     let stood = app.world().get::<ActionBody>(player).unwrap().loco.position;
     let (cell, transform) = to_grid(stood);
     let camera = app.world_mut().spawn((cell, transform, PlayerCamera::new(player), ChildOf(root))).id();
@@ -833,7 +833,7 @@ fn held_shift_sprints_and_never_dodges() {
     }
     assert!(seen.iter().all(|&(_, dodge, _)| !dodge), "held Shift rolled: {seen:?}");
     // From the 18th held tick on, every tick sprints (CB-1: it sprinted one tick, then dropped).
-    let free_run = seen.iter().filter(|&&(m, _, _)| m == sf_action::Mode::FreeRun).count();
+    let free_run = seen.iter().filter(|&&(m, _, _)| m == ol_action::Mode::FreeRun).count();
     assert!(free_run >= 30, "held Shift didn't keep sprinting ({free_run} ticks): {seen:?}");
 }
 
@@ -842,7 +842,7 @@ fn held_shift_sprints_and_never_dodges() {
 #[test]
 fn a_toggled_sprint_starts_on_the_press_and_ends_on_the_next() {
     let mut keymap = mw_controls_bevy::keymap();
-    assert_eq!(keymap.set_press_mode(&mw_controls_bevy::Control::Sprint.id(), sf_ui::PressMode::Toggle), Ok(true));
+    assert_eq!(keymap.set_press_mode(&mw_controls_bevy::Control::Sprint.id(), ol_ui::PressMode::Toggle), Ok(true));
     let (mut app, player) = app_with(60, &keymap);
     for _ in 0..10 {
         app.update();
@@ -861,7 +861,7 @@ fn a_toggled_sprint_starts_on_the_press_and_ends_on_the_next() {
             app.update();
             let c = app.world().get::<ActionCharacter>(player).unwrap();
             assert!(!c.command.pressed(ActionClass::Dodge), "frame {frame}: rolled");
-            seen.push(c.state.mode.mode == sf_action::Mode::FreeRun);
+            seen.push(c.state.mode.mode == ol_action::Mode::FreeRun);
         }
         seen
     };

@@ -1,4 +1,4 @@
-//! `bevyrrowind clip-preview` (dev builds; motion-generation.md MG5): animation clips played on a
+//! `scrib clip-preview` (dev builds; motion-generation.md MG5): animation clips played on a
 //! real Morrowind NPC on a flat, noon-lit stage, captured frame by frame into one MP4 per clip,
 //! for the owner to review generated (and library) clips on the real rig.
 //!
@@ -6,7 +6,7 @@
 //!   ([`cook`]): no bake round trip.
 //! - The NPC is the `character` viewer's actor (`mw_actors_bevy` content: real body, outfit,
 //!   compiled graph; no AI, no physics). The clip plays as a late-bound montage
-//!   (`sf_anim_graph::LateClip`) in the graph's full-body slot with root motion applied.
+//!   (`ol_anim_graph::LateClip`) in the graph's full-body slot with root motion applied.
 //! - Capture is deterministic: `TimeUpdateStrategy::ManualDuration(1/fps)` steps every clock
 //!   by exactly one frame per app update, the actor's animation is pinned to full rate (A0), and
 //!   a `Screenshot` per frame is taken in `Last` (the frame's own render), saved as
@@ -34,12 +34,12 @@ use bevy::window::{PresentMode, WindowResolution};
 use bevy::world_serialization::{WorldAsset, WorldAssetRoot};
 use mw_assets::MwAssetsPlugin;
 use mw_bake::anim::HumanoidTarget;
-use sf_anim_bevy::{AnimLod, AnimRootMotion, AnimTier, Animator, SkeletonBinding};
-use sf_anim_graph::{LateClip, MontageClip, SlotRequest, Variety};
-use sf_character::{CharacterState, Readiness};
-use sf_character_bevy::{Character, CharacterReadiness, CharacterStats};
-use sf_records::{RecordDb, RecordId};
-use sf_vfs::Vfs;
+use ol_anim_bevy::{AnimLod, AnimRootMotion, AnimTier, Animator, SkeletonBinding};
+use ol_anim_graph::{LateClip, MontageClip, SlotRequest, Variety};
+use ol_character::{CharacterState, Readiness};
+use ol_character_bevy::{Character, CharacterReadiness, CharacterStats};
+use ol_records::{RecordDb, RecordId};
+use ol_vfs::Vfs;
 
 use cook::{At, ClipJob, PropOffset, PropSpec, Resolved};
 
@@ -182,7 +182,7 @@ const SAVE_LIMIT_FRAMES: u32 = 600;
 
 /// Checks every job, then opens the window and renders them all. Returns `false` if a clip
 /// failed (file, cook, capture or encode).
-pub fn run(vfs: Arc<Vfs>, db: Arc<RecordDb>, store: sf_bake::Store, manifest: sf_bake::Manifest, options: ClipPreviewOptions) -> bool {
+pub fn run(vfs: Arc<Vfs>, db: Arc<RecordDb>, store: ol_bake::Store, manifest: ol_bake::Manifest, options: ClipPreviewOptions) -> bool {
     let mut items = Vec::new();
     let mut failed = false;
     for job in &options.jobs {
@@ -232,15 +232,15 @@ pub fn run(vfs: Arc<Vfs>, db: Arc<RecordDb>, store: sf_bake::Store, manifest: sf
     let step = Duration::from_secs_f64(1.0 / f64::from(options.fps.max(1)));
 
     let mut app = App::new();
-    app.register_asset_source(AssetSourceId::Default, sf_vfs::bevy::asset_source(vfs.clone()));
+    app.register_asset_source(AssetSourceId::Default, ol_vfs::bevy::asset_source(vfs.clone()));
     mw_environment_bevy::render::RenderSettings::init(&mut app);
     mw_game_core::shipped_errors(&mut app);
     let browsing = browse.is_some();
     let panel = browse.as_ref().map(|b| (panel::kit(&b.list), b.rate));
     app.add_plugins(DefaultPlugins.set(WindowPlugin { primary_window: Some(window(options.size, browsing)), ..default() }))
-    .add_plugins((MwAssetsPlugin { vfs }, sf_anim_bevy::SfAnimPlugin))
+    .add_plugins((MwAssetsPlugin { vfs }, ol_anim_bevy::OlAnimPlugin))
     .insert_resource(mw_assets::LightCalibration::default().ambient([150, 150, 160]))
-    .insert_resource(sf_character_bevy::CharacterSettings { bodies: sf_character_bevy::SmoothBodies::default() })
+    .insert_resource(ol_character_bevy::CharacterSettings { bodies: ol_character_bevy::SmoothBodies::default() })
     .insert_resource(Preview {
         items,
         phase: Phase::Loading { ready_frames: 0 },
@@ -288,7 +288,7 @@ pub fn run(vfs: Arc<Vfs>, db: Arc<RecordDb>, store: sf_bake::Store, manifest: sf
 /// Capture frames keep one size and don't wait for vsync; the browser is a normal window.
 fn window((w, h): (u32, u32), browsing: bool) -> Window {
     Window {
-        title: "Bevyrrowind - clip preview".into(),
+        title: "Scrib - clip preview".into(),
         resolution: WindowResolution::new(w, h).with_scale_factor_override(1.0),
         resizable: browsing,
         present_mode: if browsing { PresentMode::AutoVsync } else { PresentMode::AutoNoVsync },
@@ -303,11 +303,11 @@ fn add_mode(app: &mut App, browsing: bool, step: Duration) {
         app.init_resource::<live::OrbitCam>()
             .add_systems(Startup, live::spawn_overlay)
             .add_systems(Update, live::browse_step.after(drive))
-            .add_systems(PostUpdate, (live::orbit, floor_follows).after(sf_anim_bevy::AnimSystems::Apply).before(TransformSystems::Propagate))
+            .add_systems(PostUpdate, (live::orbit, floor_follows).after(ol_anim_bevy::AnimSystems::Apply).before(TransformSystems::Propagate))
             .add_systems(PostUpdate, live::seat_labels.after(TransformSystems::Propagate));
     } else {
         app.insert_resource(TimeUpdateStrategy::ManualDuration(step))
-            .add_systems(PostUpdate, follow.after(sf_anim_bevy::AnimSystems::Apply).before(TransformSystems::Propagate))
+            .add_systems(PostUpdate, follow.after(ol_anim_bevy::AnimSystems::Apply).before(TransformSystems::Propagate))
             .add_systems(Last, shoot);
     }
 }
@@ -398,7 +398,7 @@ fn prop_step(
     commands: &mut Commands,
     prop: &mut Prop,
     server: &AssetServer,
-    rig: Option<(&sf_anim::Skeleton, Entity, &SkeletonBinding)>,
+    rig: Option<(&ol_anim::Skeleton, Entity, &SkeletonBinding)>,
     joints: &Query<(Option<&ChildOf>, Has<Visibility>)>,
 ) -> Result<bool, String> {
     let loaded = match server.get_recursive_dependency_load_state(prop.handle.id()) {
@@ -434,7 +434,7 @@ fn prop_step(
 }
 
 /// Gives the joints from `joint` up to `body` visibility components, so the prop under them
-/// inherits the actor's visibility (rig joints carry none; as `sf_character_bevy`'s held props).
+/// inherits the actor's visibility (rig joints carry none; as `ol_character_bevy`'s held props).
 fn visible_chain(commands: &mut Commands, joints: &Query<(Option<&ChildOf>, Has<Visibility>)>, joint: Entity, body: Entity) {
     let mut at = joint;
     while at != body {
@@ -591,7 +591,7 @@ fn play_full_from(animator: &mut Animator, transform: &mut Transform, root: Opti
 
 /// Every clip cooked onto the dressed actor's skeleton (Bevy-free, [`cook::cook`]) and bound
 /// late to its graph. A clip that fails is reported and skipped.
-fn cook_all(p: &mut Preview, asset: &sf_anim_bevy::AnimAsset) -> Result<(), String> {
+fn cook_all(p: &mut Preview, asset: &ol_anim_bevy::AnimAsset) -> Result<(), String> {
     let target = HumanoidTarget::new((*asset.skeleton).clone()).map_err(|e| format!("the NPC's skeleton is not humanoid ({e})"))?;
     for item in &mut p.items {
         let t = Instant::now();

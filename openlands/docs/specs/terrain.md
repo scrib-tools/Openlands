@@ -1,13 +1,13 @@
 # Terrain
 
 Status: agreed (2026-10-11)
-Crates: `sf_terrain` (new, Bevy-free: tiles, height stack, CPU queries,
-bake steps, CDLOD selection), `sf_terrain_bevy` (new: clipmap textures,
+Crates: `ol_terrain` (new, Bevy-free: tiles, height stack, CPU queries,
+bake steps, CDLOD selection), `ol_terrain_bevy` (new: clipmap textures,
 material, colliders)
 
 <!-- agent-summary -->
 > **Agent summary (2026-10-26).** Status: agreed (2026-10-11); built and in use (Morrowind exterior). Open: ROADMAP 1.8 far-field bugs; TR-3 glossy terrain (1.12). Object-terrain blending was built then removed 2026-10-20 (TB-1..3 rejected, 10-13 ms render thread).
-> Crates / key types: `sf_terrain` (Bevy-free: tiles, height stack, CPU queries, bake steps, CDLOD selection), `sf_terrain_bevy` (clipmap textures, material, colliders); `TerrainSource` adapter trait.
+> Crates / key types: `ol_terrain` (Bevy-free: tiles, height stack, CPU queries, bake steps, CDLOD selection), `ol_terrain_bevy` (clipmap textures, material, colliders); `TerrainSource` adapter trait.
 > Decisions that matter ("Canonical technique", "Decisions made"): CDLOD selection plus toroidal geometry-clipmap height stack; base spacing stays 0.5 m; clipmap storage R32Float; height-based splatting, layer map 1 m; Solari RT proxies sized by VRAM budget per preset.
 > Read next: "Data model" and "Interfaces" for tiles and queries; "Open questions" for hex tiling; world-adapter spec for Morrowind.
 <!-- /agent-summary -->
@@ -61,7 +61,7 @@ lines. Nothing on crates.io fits:
   resampling.
 - `martini` 0.2 builds RTIN meshes, which CDLOD doesn't use.
 - `bevy_terrain` (UDLOD over chunked clipmaps) is Bevy-bound, and its last
-  push was in April 2025. It's a reference for `sf_terrain_bevy`, not for
+  push was in April 2025. It's a reference for `ol_terrain_bevy`, not for
   this core.
 
 ## Data model
@@ -95,7 +95,7 @@ Per tile:
   example source vertex colors.
 - **holes** (optional): 1 bit per 0.5 m quad.
 
-**`TerrainLayer`** (`sf_records` kind; adapters map their texture records
+**`TerrainLayer`** (`ol_records` kind; adapters map their texture records
 to it, mods patch it):
 `{ albedo_height: VfsPath, normal: Option<VfsPath>, arm: Option<VfsPath>,
 tiling_m: f32, triplanar: bool, displacement_m: f32, surface: RecordRef }`.
@@ -109,7 +109,7 @@ projection, 3 instead of 2). Edge: the host's maximum (adapter-set; Morrowind us
 but never past the largest source, rounded up to a power of two. At load
 the game drops top levels for the preset's texture cap (Low 512, Medium
 1024, High 2048, Ultra none) and a 1 GiB budget for the three arrays
-(`sf_terrain::LayerCap`; one eighth of the 8 GB target GPU, until per-layer
+(`ol_terrain::LayerCap`; one eighth of the 8 GB target GPU, until per-layer
 residency streams layers by use). Missing maps get conservative defaults
 (`LAYER_DEFAULTS`) until PBR generation (M7). Needs BC texture
 compression (every desktop GPU); without it the terrain logs an error
@@ -190,7 +190,7 @@ surface stay grounded.
 ### Layer shading (2026-12-14)
 
 How a layer is sampled at run time is a record, not part of the bake: kind `sf.terrain.layer_shading`, one record per
-layer, id = the layer's record id (case ignored), `anti_tiling: hex | none`, default `hex` (`sf_terrain/src/shading.rs`).
+layer, id = the layer's record id (case ignored), `anti_tiling: hex | none`, default `hex` (`ol_terrain/src/shading.rs`).
 `hex` is Mikkelsen 2022 hex tiling (up to 3 taps per projection), `none` one plain tap. Canonical: anti-tiling chosen per
 terrain layer, as Unity's terrain layer types (Hex 9 samples per layer down to Simple 3;
 `research/terrain-relief-industry-2026-12-14.md`). The flag rides in the layer flag word of the parameter buffer (bit 1), so
@@ -199,7 +199,7 @@ layer is hex) and `terrain.hex_tiling.sides` (off = side projections of triplana
 the top projection keeps its layer's kind). One more needs: a line in the game's layer shading file.
 
 **Ground relief amplitude (2026-12-14).** The same record carries `displacement_m: Some(<m>)` (optional). A layer's
-amplitude, from the next frame and without a re-bake, is resolved by `sf_terrain_bevy::layer_displacement_m`: the record's
+amplitude, from the next frame and without a re-bake, is resolved by `ol_terrain_bevy::layer_displacement_m`: the record's
 value, else the adapter's baked `TerrainLayer::displacement_m` when it declares one above 0 (the synthetic example's
 0.08 / 0.05 / 0.03), else the tunable `terrain.detail.displacement_m` (default 0.05 m, range 0..0.5, Guess); `terrain.detail.enabled` (default **off**, owner 2026-12-15: opt-in until its GPU cost is benchmarked) off makes every amplitude 0 and caps the finest level at LOD -2 (12.5 cm, the pre-relief floor), so off costs what the terrain cost before. The baked field stays in the product as the adapter's
 default (0 = none declared; Morrowind declares none, so its values are base-mod data). The resolved value is what the shader
@@ -216,7 +216,7 @@ The height blend of the material reads the same channel, so a layer with a baked
 ## Interfaces
 
 ```rust
-/// Adapter side (Bevy-free). sf_terrain depends on sf_world (for
+/// Adapter side (Bevy-free). ol_terrain depends on ol_world (for
 /// `WorldspaceId`, `Fingerprint`), not the reverse: adapters hand their
 /// `TerrainSource` to the terrain bake directly, not through `WorldSource`.
 pub trait TerrainSource: Send + Sync {
@@ -235,7 +235,7 @@ pub struct SourceTile {
     pub tint: Option<SourceTint>,
 }
 
-/// Runtime CPU queries (`sf_terrain`): physics, AI, foliage, water. One
+/// Runtime CPU queries (`ol_terrain`): physics, AI, foliage, water. One
 /// instance per worldspace (the Bevy side keeps a map by `WorldspaceId`),
 /// so hot queries skip a lookup. It owns that worldspace's `HeightEdits`.
 impl TerrainHeights {
@@ -246,7 +246,7 @@ impl TerrainHeights {
 }
 ```
 
-**Core functions** (`sf_terrain`, pure, one tile at a time; bake steps
+**Core functions** (`ol_terrain`, pure, one tile at a time; bake steps
 wrap them): `SourceMosaic::new` (stitch source tiles onto one lattice),
 `upsample`, `FootprintMask` + `constrain`, `downsample`, `BlockBounds`,
 `EncodedHeights`, `resample_layers` / `downsample_layers`,
@@ -272,7 +272,7 @@ Implementation rules that keep seams and caches exact:
 CPU residency: level-0 tiles within R1 (streaming.md) plus every coarse
 level (small). Requests go through the streaming scheduler's budgets.
 
-**Rendering (`sf_terrain_bevy`):**
+**Rendering (`ol_terrain_bevy`):**
 - **Height clipmap**: 10 levels × 512², R32Float (10 MiB), from 0.5 m to
   256 m spacing. Strips are updated toroidally when the camera moves, under
   the upload budget. Normals are a matching `Rg8Snorm` clipmap (central differences one sample apart,
@@ -314,7 +314,7 @@ level (small). Requests go through the streaming scheduler's budgets.
   (504 m in the app, derived from the far-field handoff) the material sets Bevy's
   `PbrInput::directional_shadow_factor` to the terrain's own shadow: a horizon march over the height
   clipmap toward the shadowed light out to 700 m view distance (`shaders/far_shadow.wesl`), then the
-  CPU shadow-height map `FarShadowMap` (`far_map.rs`, `sf_terrain::shadow`; 384² × 24 m, also read by
+  CPU shadow-height map `FarShadowMap` (`far_map.rs`, `ol_terrain::shadow`; 384² × 24 m, also read by
   far-field proxies and impostors). The cascade end is a dithered transition (`P_FAR`, `P_DETAIL.w` =
   highest resident height). Off: `TerrainDebug::no_far_shadows`.
 - **Solari**: CDLOD's shader-morphed geometry can't enter the ray-tracing
@@ -329,11 +329,11 @@ three things:
 1. CPU `TerrainHeights`, for depth under a point (wading, buoyancy).
 2. The height clipmap as bindable GPU textures, plus the origin phase.
 3. Heights as a bake input for the shoreline distance field, which belongs
-   to `sf_water`; `TerrainChanged` invalidates it.
+   to `ol_water`; `TerrainChanged` invalidates it.
 
 `bevy-aqua` 0.1.3 (Bevy 0.19) takes one global `BedHeightMap` image (normalized
 height plus origin, size, and range). That suits a small static world, not
-a streamed one. If we adopt it, `sf_water` copies a camera-centered,
+a streamed one. If we adopt it, `ol_water` copies a camera-centered,
 non-toroidal window out of the clipmap whenever the camera moves a step (a
 cheap GPU copy), or we patch aqua to sample the clipmap. Its queries are GPU
 readback (about one frame of latency, 256 probes per frame). That doesn't
@@ -366,9 +366,9 @@ pipeline with no extra material or batch.
 ### Design
 
 - **Where:** the vendored `bevy_pbr` `render/pbr.wesl` fragment, after `apply_decals` and before surface weather and lighting,
-  behind the shader def `TERRAIN_BLEND`: `sf_terrain_bevy::blend::apply_terrain_blend_standard(&pbr_input)`. Same shape as the
+  behind the shader def `TERRAIN_BLEND`: `ol_terrain_bevy::blend::apply_terrain_blend_standard(&pbr_input)`. Same shape as the
   surface-weather patch "SW" (`vendor/bevy_pbr/src/render/surface_weather.rs`): a vendored patch "TB" owns the binding
-  plumbing, `sf_terrain_bevy` owns the WESL and the resources. Forward main pass only (no prepass, no deferred G-buffer).
+  plumbing, `ol_terrain_bevy` owns the WESL and the resources. Forward main pass only (no prepass, no deferred G-buffer).
 - **Bindings once per view:** render-world component `bevy_pbr::TerrainBlendView(TerrainBlendBindings)` on the camera's
   view entity sets `MeshPipelineViewLayoutKey::TERRAIN_BLEND` (and `MeshPipelineKey::TERRAIN_BLEND`, def `TERRAIN_BLEND`);
   the mesh view bind group (group 0) then holds the terrain material's own resources at the **same binding numbers as
@@ -376,7 +376,7 @@ pipeline with no extra material or batch.
   normal array, normal clipmap + sampler, AO-roughness. `common.wesl` declares each binding twice, `@if(TERRAIN_BLEND)`
   group 0 and `@else` the material group, so the static path calls the terrain's own functions. The terrain material's
   `specialize` strips `TERRAIN_BLEND` from its own pipelines (they keep reading group 3). Fed from the active
-  `TerrainState` handles by an extract system, as `sf_surface_bevy::render::extract_view` does for SW.
+  `TerrainState` handles by an extract system, as `ol_surface_bevy::render::extract_view` does for SW.
 - **Per static: an instance flag, no material change.** `MeshFlags::TERRAIN_BLEND` (bit 26, free) set from a marker
   component `bevy_pbr::TerrainBlendReceiver` (entity path) and, for the static scene's GPU batches, per geometry range:
   `GpuBatchedMeshRange` gains `flags`, copied into the reserved `GpuBatchGeometryRange::flags` that
@@ -395,7 +395,7 @@ pipeline with no extra material or batch.
   top-down path, unchanged. Cost, texture samples per layer in band pixels only, by hex cells hit per projection: a
   face along one axis (flat top, axis-aligned wall) 1 projection x 3 textures x 1-3 cells, as before; a diagonal face 2-3
   projections. Sides are one plain tap unless `terrain.hex_tiling.sides`.
-- **Thin objects (built 2026-12-15, `sf_world::terrain_blend`):** a model whose own height (its bounds' Y extent, unscaled, all parts) is
+- **Thin objects (built 2026-12-15, `ol_world::terrain_blend`):** a model whose own height (its bounds' Y extent, unscaled, all parts) is
   under `terrain.blend.min_height_m` (Guess, meters) does not blend unless a rule says `blend: true`; a rule wins both ways.
   Default 0.5 m, measured on the last bake (`mw_bake` `terrain_blend_real_install`): 78 models / 6,514 placed statics stay
   out (ice layers, scum, barnacles, logs, planks), 1,081 / 112,542 blend; the smallest common rock is in the 0.5-0.75 m band.
@@ -403,22 +403,22 @@ pipeline with no extra material or batch.
   Functionality). wgpu checks the pipeline layout's non-array entries per stage, not what the linked shader uses. Linked
   sampled textures (weather on): Low 41, High 47, Ultra 49, of which blending adds 8 (and 3 samplers; Metal allows 16). On an
   adapter whose limit the whole layout passes, the view must not get `TerrainBlendView`.
-- **Flags (built):** static scene: `sf_scene_bevy` `map_ranges`, the model's height joined over its parts
-  (`chains::join_model_heights`); entity path: `sf_world_bevy` `spawn_levels`. Both redo what is loaded when
-  `sf_world_bevy::TerrainBlend` (rules + minimum height) changes.
+- **Flags (built):** static scene: `ol_scene_bevy` `map_ranges`, the model's height joined over its parts
+  (`chains::join_model_heights`); entity path: `ol_world_bevy` `spawn_levels`. Both redo what is loaded when
+  `ol_world_bevy::TerrainBlend` (rules + minimum height) changes.
 - **Known limit:** precombined buckets (`--off scene`) never blend: several models are one mesh there.
 
 ### As built (2026-12-15) and not built
 
-Built as designed above: the vendored patch "TB" (`vendor/patches/superfargoth-terrain-blend.diff`, README row "TB"), `blend.wesl`
+Built as designed above: the vendored patch "TB" (`vendor/patches/openlands-terrain-blend.diff`, README row "TB"), `blend.wesl`
 and its bindings, the `terrain.blend.*` tunables (7, bound in the game's quality presets), the rules record and flags (static scene
 and entity path, redone live when rules or minimum height change), the warm-up's view look, the test scene `terrain-blend` with a
 panel (switch on `terrain.blend.enabled`, sliders band, normal band, noise, minimum height, distance) and check TR-BL1.
 Proven: flags on the real bake's statics (`mw_exterior_bevy` `terrain_blend_reach_tests`, ignored, needs the bake); the scene's camera
 (eye 1.7 m over the baked ground, the wall 6.9 m away, tree and rocks in view with the ground under their bases in sight, nothing
-large between); a real render app on a GPU with a window-less device (`sf_terrain_bevy` `tests_blend_gpu.rs`: view component and key
+large between); a real render app on a GPU with a window-less device (`ol_terrain_bevy` `tests_blend_gpu.rs`: view component and key
 bit follow the switch, same bind groups, slabs and batch groups with it on and off, every pipeline compiles, no wgpu error);
-the shader links and validates per preset def (`sf_surface_bevy` `shader_tests`); the warm-up plans the blend bit while the switch
+the shader links and validates per preset def (`ol_surface_bevy` `shader_tests`); the warm-up plans the blend bit while the switch
 is on, none while off, and re-registers on a toggle (`mw_exterior_bevy` `catalog_warm::tests`; specimens resolved before a toggle are
 not re-planned: the other state compiles once on its first draw).
 
@@ -451,7 +451,7 @@ models stay out. One more needs: a line in that file.
 ### Verification
 
 Shader: `pbr.wesl` with and without `TERRAIN_BLEND`, per preset def set, links and validates (wesl + naga, as
-`sf_surface_bevy` `shader_tests.rs`); bindings in `blend.wesl`/`common.wesl` equal the patch's constants. Headless: the
+`ol_surface_bevy` `shader_tests.rs`); bindings in `blend.wesl`/`common.wesl` equal the patch's constants. Headless: the
 same scene's pipeline keys, material bind groups and batch sets are equal with the switch on and off; an override of each
 tunable changes `P_BLEND`; a rule file line clears the flag on its model. Look: `TR-BL1` (test level: wall, rock, tree, cliff
 sunk into two layers on a slope, kit panel on/off + band). Cost: 1 height tap per flagged fragment within range; the
@@ -459,7 +459,7 @@ terrain's surface cost (~30-48 taps) only in band pixels; render thread ~0. Benc
 
 ## Verification
 
-- Unit tests (`sf_terrain`):
+- Unit tests (`ol_terrain`):
   - upsampling passes through source samples (≤ 1 mm) and never leaves the
     4×4 neighborhood's range;
   - neighboring tiles' shared edges are bitwise equal at every level;
@@ -471,7 +471,7 @@ terrain's surface cost (~30-48 taps) only in band pixels; render thread ~0. Benc
 - Visual: an LOD-colored view and a wireframe fly-over checked for cracks
   and popping. Screenshots from fixed cameras (summit, coast, valley) in
   raster and Solari.
-- Perf (`sf_diag`, 1440p, RTX 3070-class): terrain GPU ≤ 1.5 ms including
+- Perf (`ol_diag`, 1440p, RTX 3070-class): terrain GPU ≤ 1.5 ms including
   shadows and detail displacement; CPU selection ≤ 0.2 ms; clipmap updates ≤ 2 MiB/frame at 60 m/s.
 
 First real content (2026-10-11, the first content pack's exterior, 1,540
@@ -547,8 +547,8 @@ From J9 (2026-10-12, industry comparison above):
 
 ## Ground shapes (2026-12-17, built headless, not baked or seen)
 
-`sf.terrain.ground_shape` records (`sf_terrain/src/ground_shapes.rs`) cut beds into the base ground or raise dykes: a course of points (x east, y north, level, width), `side_slope`, `bowl_m`,
+`sf.terrain.ground_shape` records (`ol_terrain/src/ground_shapes.rs`) cut beds into the base ground or raise dykes: a course of points (x east, y north, level, width), `side_slope`, `bowl_m`,
 `max_change_m`. `terrain.tile` applies them after `constrain`; only tiles in reach get the extra key `ground_shapes`. Switch: `terrain.ground_shapes` (bake lifetime, from `sf.tunable` records).
 - **Levels are absolute, the change bounded:** water needs a bed that only falls; on land a mod raised, the bed goes at most `max_change_m` deep. All raises first, then all lowers, so order never matters.
-- **No height stamps here:** a stamp holds final heights (puts the old ground back under a mod) and cannot be edited by hand. The type lives in `sf_terrain`, which `sf_worldgen` already uses.
+- **No height stamps here:** a stamp holds final heights (puts the old ground back under a mod) and cannot be edited by hand. The type lives in `ol_terrain`, which `ol_worldgen` already uses.
 - `EncodedHeights::encode_spanning` keeps the uncut tile's step, so unchanged samples keep their bits.

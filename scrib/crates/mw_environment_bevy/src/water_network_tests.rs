@@ -1,9 +1,9 @@
 //! Many waters in one world (RF-6 slice 2b), through the host: solved, sampled, left and entered again.
 
 use bevy_asset::{AssetApp, AssetPlugin};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_water::network::Area;
-use sf_water::{WaterQuery, WaterWorld};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_water::network::Area;
+use ol_water::{WaterQuery, WaterWorld};
 
 use super::*;
 
@@ -88,7 +88,7 @@ fn three_waters_of_one_land_are_solved_sampled_left_and_entered_again() {
     };
     let before = on_screen(&mut app);
     assert!(before.0 > 2 && before.1 >= 1 && before.2 >= 1, "{before:?}");
-    assert!(!app.world().resource::<sf_water_bevy::fall_foot::WaterFallFeet>().0.is_empty());
+    assert!(!app.world().resource::<ol_water_bevy::fall_foot::WaterFallFeet>().0.is_empty());
     // The false colours are made when asked for, once.
     let views = |app: &mut App| {
         let world = app.world_mut();
@@ -120,7 +120,7 @@ fn three_waters_of_one_land_are_solved_sampled_left_and_entered_again() {
     // Another place: its falls neither foam nor ring.
     app.insert_resource(ActiveWorldspace(Some(WorldspaceId::new("elsewhere"))));
     app.update();
-    assert!(app.world().resource::<sf_water_bevy::fall_foot::WaterFallFeet>().0.is_empty());
+    assert!(app.world().resource::<ol_water_bevy::fall_foot::WaterFallFeet>().0.is_empty());
 }
 
 /// J5: `water.network.draw` keeps the network's own `WaterMeshSurface` tiles on the `mesh` arm (the default,
@@ -136,7 +136,7 @@ fn the_draw_switch_hides_the_network_meshes_on_the_map_arm_and_keeps_the_falls()
         .insert_resource(crate::water::Water { world: WaterWorld::new(), time: 0.0 });
     app.add_plugins(WaterNetworksPlugin);
     let mesh = app.world_mut().resource_mut::<Assets<Mesh>>().add(Mesh::new(PrimitiveTopology::TriangleList, RenderAssetUsages::default()));
-    let look = sf_water_bevy::WaterLook::default();
+    let look = ol_water_bevy::WaterLook::default();
     let tile = app.world_mut().spawn((NetworkView(0), WaterMeshSurface::sloping(mesh.clone(), look, Arc::new(WaterLevels::default())), Visibility::Inherited)).id();
     let sheet = app.world_mut().spawn((NetworkSheet, WaterMeshSurface::falling(mesh.clone(), look), Visibility::Inherited)).id();
     let painted = app.world_mut().spawn((NetworkView(1), Visibility::Hidden)).id();
@@ -189,7 +189,7 @@ fn measure_many_waters() {
     let mut assets = Assets::<Mesh>::default();
     let before = least(&mut || {
         let mut m = gpu_mesh(&done.mesh);
-        m.insert_attribute(sf_water_bevy::mesh::ATTRIBUTE_WATER_FLOW, done.mesh.current.clone());
+        m.insert_attribute(ol_water_bevy::mesh::ATTRIBUTE_WATER_FLOW, done.mesh.current.clone());
         assets.add(m);
         for k in 0..3 {
             let values = quantity(&done.mesh, k);
@@ -216,7 +216,7 @@ fn measure_many_waters() {
         let id = WorldspaceId::new("w");
         let asked = least(&mut || for k in 0..10_000 { std::hint::black_box(world.sample(&id, WorldPos::from_f64(DVec3::new(f64::from(k % 100) * 0.3, 0.0, 1.0)))); });
         let cover = world.get(&id).expect("there").cover();
-        let map = least(&mut || { std::hint::black_box(cover.map(sf_water::Window::around(DVec2::ZERO, 0.5, 320), 1.0)); });
+        let map = least(&mut || { std::hint::black_box(cover.map(ol_water::Window::around(DVec2::ZERO, 0.5, 320), 1.0)); });
         println!("{count} networks: {:.0} ns a question, {map:.2} ms a foam map of 320 x 320 at 0.5 m", asked * 100.0);
     }
 }
@@ -225,8 +225,8 @@ fn measure_many_waters() {
 /// settings a kept water is compared with.
 #[test]
 fn a_mods_lines_reach_the_running_waters_as_they_are_built() {
-    use sf_tunables_bevy::sf_tunables::presets::{RecordValue, TunableRecord, apply_mod_values};
-    let tmp = std::env::temp_dir().join(format!("bevyrrowind-running-waters-{}", std::process::id()));
+    use ol_tunables_bevy::ol_tunables::presets::{RecordValue, TunableRecord, apply_mod_values};
+    let tmp = std::env::temp_dir().join(format!("scrib-running-waters-{}", std::process::id()));
     let mut lake = waters("lake", vec![], vec![], vec![Pool { at: DVec2::new(50.0, 0.0), level: 4.0 }]);
     lake.folder = Some(tmp.clone());
     let mut defaults = App::new();
@@ -253,8 +253,8 @@ fn a_mods_lines_reach_the_running_waters_as_they_are_built() {
 /// bake reads too, says that the water is out of date.
 #[test]
 fn a_line_in_the_persons_folder_does_not_take_a_baked_water_away() {
-    use sf_tunables_bevy::sf_tunables::presets::apply_mod_values;
-    let tmp = std::env::temp_dir().join(format!("bevyrrowind-personal-waters-{}", std::process::id()));
+    use ol_tunables_bevy::ol_tunables::presets::apply_mod_values;
+    let tmp = std::env::temp_dir().join(format!("scrib-personal-waters-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&tmp);
     let write = |path: &str, text: &str| {
         let path = tmp.join(path);
@@ -269,7 +269,7 @@ fn a_line_in_the_persons_folder_does_not_take_a_baked_water_away() {
     let solved_with = settings(&mut App::new(), None);
     assert!(solve_or_load(&job(&lake, solved_with), &tmp.join("water")).network.is_ok());
     let listed = crate::water::WATER_CORE_TUNABLES.iter().chain(TUNABLES).copied();
-    let baked = sf_tunables_bevy::sf_tunables::baked_names(listed);
+    let baked = ol_tunables_bevy::ol_tunables::baked_names(listed);
     let runs = |other: &str, mine: &str| {
         for (id, lines) in [("other", other), ("mine", mine)] {
             write(&format!("user/mods/{id}/mod.toml"), &format!("id = \"{id}\"\nname = \"{id}\"\nversion = \"1.0.0\"\ndescription = \"test\"\n[content]\nassets = [\".\"]\n"));
@@ -277,11 +277,11 @@ fn a_line_in_the_persons_folder_does_not_take_a_baked_water_away() {
         }
         let adapter = mw_mods::MwAdapter::new(install.clone(), Vec::new());
         let mut mods = mw_mods::Mods::open(adapter, mw_mods::UserDirs::new(tmp.join("user")), "test").expect("opens");
-        mods.profile.personal = Some(sf_mods::PersonalMod { id: sf_mods::ModId::new("mine").expect("an id"), baked: baked.clone() });
+        mods.profile.personal = Some(ol_mods::PersonalMod { id: ol_mods::ModId::new("mine").expect("an id"), baked: baked.clone() });
         let loaded = mods.load(&semver::Version::new(0, 1, 0));
         let mut app = App::new();
         app.add_plugins((bevy_app::TaskPoolPlugin::default(), AssetPlugin::default(), TunablesPlugin));
-        let values = sf_tunables_bevy::presets::mod_values(&loaded.records);
+        let values = ol_tunables_bevy::presets::mod_values(&loaded.records);
         apply_mod_values(&mut app.world_mut().resource_mut::<Tunables>(), values.iter().map(|(name, r, by)| (name.as_str(), r, by.clone())));
         let mut inputs = crate::water::WaterInputs::default();
         inputs.running.push((lake.clone(), Vec::new()));

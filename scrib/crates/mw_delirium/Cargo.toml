@@ -17,23 +17,23 @@ delirium-sdk.workspace = true
 glam.workspace = true
 mw_anim.workspace = true
 serde_json.workspace = true
-sf_anim.workspace = true
-sf_character.workspace = true
+ol_anim.workspace = true
+ol_character.workspace = true
 # `ShapeSet`: the parts as body proxies (character-shapes S3).
-sf_ragdoll.workspace = true
+ol_ragdoll.workspace = true
 
 [dev-dependencies]
 mw_bake.workspace = true
 mw_graphs.workspace = true
-sf_bake.workspace = true
+ol_bake.workspace = true
 tempfile.workspace = true
 mw_install.workspace = true
 mw_nif.workspace = true
 mw_vfs.workspace = true
-sf_vfs.workspace = true
+ol_vfs.workspace = true
 # The proxies test: balls in a physics world against the held body.
-sf_coords.workspace = true
-sf_physics.workspace = true
+ol_coords.workspace = true
+ol_physics.workspace = true
 
 [lints]
 workspace = true

@@ -9,7 +9,7 @@ use bevy_math::{Rect, Vec2};
 use bevy_text::{ComputedTextBlock, EditableText, LineBreak, TextLayout, TextLayoutInfo, TextSpan};
 use bevy_ui::prelude::{Display, Node, PositionType, Text};
 use bevy_ui::{ComputedNode, OverflowAxis, UiGlobalTransform};
-use sf_ui_bevy::{ReaderFragment, ReaderTail};
+use ol_ui_bevy::{ReaderFragment, ReaderTail};
 
 /// Rounding of the layout, in physical pixels.
 const SLACK: f32 = 1.0; // tunables: const (rounding)
@@ -43,8 +43,8 @@ pub struct ClipFault {
 /// The part name or class of `entity`, else of the nearest node around it.
 fn name_of(world: &World, mut entity: Entity) -> String {
     loop {
-        let class = world.get::<sf_ui_css::UiClass>(entity).and_then(|c| c.0.split_whitespace().next()).map(str::to_owned);
-        let part = world.get::<sf_ui_bevy::UiPart>(entity).map(|p| p.0.to_owned()).filter(|p| !p.is_empty());
+        let class = world.get::<ol_ui_css::UiClass>(entity).and_then(|c| c.0.split_whitespace().next()).map(str::to_owned);
+        let part = world.get::<ol_ui_bevy::UiPart>(entity).map(|p| p.0.to_owned()).filter(|p| !p.is_empty());
         if let Some(name) = part.or(class).or_else(|| world.get::<Name>(entity).map(ToString::to_string)) {
             return name;
         }

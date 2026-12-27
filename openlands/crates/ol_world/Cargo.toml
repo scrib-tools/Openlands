@@ -1,6 +1,6 @@
 [package]
-name = "sf_world"
-description = "World streaming core for superfargoth: worldspaces, door links, placements, world index, scheduler"
+name = "ol_world"
+description = "World streaming core for openlands: worldspaces, door links, placements, world index, scheduler"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -10,10 +10,10 @@ doctest = false
 
 [features]
 default = []
-# The world index as sf_bake steps (`world.region/layout/page/dir`) and the
-# runtime reader over bake products. Pulls sf_bake and sf_model (for
+# The world index as ol_bake steps (`world.region/layout/page/dir`) and the
+# runtime reader over bake products. Pulls ol_bake and ol_model (for
 # `model.info`); the runtime core doesn't need them.
-bake = ["dep:sf_bake", "dep:sf_model"]
+bake = ["dep:ol_bake", "dep:ol_model"]
 
 [dependencies]
 bitflags = { workspace = true, features = ["serde"] }
@@ -21,13 +21,13 @@ blake3.workspace = true
 glam = { workspace = true, features = ["serde"] }
 postcard.workspace = true
 serde.workspace = true
-sf_bake = { workspace = true, optional = true }
-sf_coords.workspace = true
+ol_bake = { workspace = true, optional = true }
+ol_coords.workspace = true
 # No glTF importer: only `ModelInfo` / `ModelInfoStep` are used.
-sf_model = { path = "../sf_model", version = "0.1.0", optional = true }
-sf_records.workspace = true
-sf_tunables.workspace = true
-sf_vfs.workspace = true
+ol_model = { path = "../ol_model", version = "0.1.0", optional = true }
+ol_records.workspace = true
+ol_tunables.workspace = true
+ol_vfs.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]

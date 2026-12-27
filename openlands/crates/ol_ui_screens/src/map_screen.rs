@@ -1,5 +1,5 @@
 //! A full-screen map: baked tiles, a cover over the land nobody explored, the player's arrow, one target mark, the player's pins,
-//! names. The app fills [`MapScreen`]; where the camera is and which tiles it needs is `sf_map::MapView`'s work, so another surface (a
+//! names. The app fills [`MapScreen`]; where the camera is and which tiles it needs is `ol_map::MapView`'s work, so another surface (a
 //! paper in the hands) can show the same map without this screen. Drag, the directions and the left stick move the map; the
 //! wheel zooms at the pointer, the tab actions at the middle, the first context action goes back to the player. A right press puts a pin at the pointer, confirm in the ring at
 //! the middle (drawn only for a player without a mouse); where one is, it is taken away ([`MapIntent`]: the app does it). The line of keys
@@ -23,9 +23,9 @@ use bevy_picking::pointer::{Location, PointerButton, PointerId, PointerLocation}
 use bevy_text::TextLayout;
 use bevy_ui::prelude::*;
 use bevy_ui::{ComputedNode, ComputedUiTargetCamera, UiScale};
-use sf_map::{MapLayer, MapLayerId, MapParams, MapView, PinId, RevealGrid, TileId, TileSource, VisibleTile, declutter};
-use sf_records::RecordId;
-use sf_ui_bevy::{Device, InputMode, UiAction, UiActionEvent, UiNavEvent, UiOwnsFocus, UiScreenRoot};
+use ol_map::{MapLayer, MapLayerId, MapParams, MapView, PinId, RevealGrid, TileId, TileSource, VisibleTile, declutter};
+use ol_records::RecordId;
+use ol_ui_bevy::{Device, InputMode, UiAction, UiActionEvent, UiNavEvent, UiOwnsFocus, UiScreenRoot};
 
 use crate::kit::{EDGE, GAP, KEYS_ROOM};
 use crate::labels::ScreenLabels;
@@ -461,7 +461,7 @@ pub(crate) fn map_screen_input(
     let pointer = pointers.iter().find(|(id, _)| **id == PointerId::Mouse).and_then(|(_, l)| l.location());
     for (entity, root, mut screen, camera) in &mut screens {
         let target = camera.and_then(ComputedUiTargetCamera::get).and_then(|c| targets.get(c).ok());
-        // A page's camera counts in `UiScale`d pixels as a window's does (`sf_ui_bevy::page`).
+        // A page's camera counts in `UiScale`d pixels as a window's does (`ol_ui_bevy::page`).
         let mouse = pointer.filter(|l| is_on(target, l)).map(|l| l.position / scale);
         // A held-still pointer leaves the screen at rest.
         if screen.mouse != mouse {

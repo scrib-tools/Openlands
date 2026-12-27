@@ -9,19 +9,19 @@
 //! is a first look) and a ray reaches the chest, or the head when the chest is blocked (the sight
 //! system's rule). Rays are cast in two batches (every chest, then the blocked ones' heads).
 //!
-//! Bevy-free; the host query over the live actors and the crime seam are `sf_ai_bevy::witness`.
+//! Bevy-free; the host query over the live actors and the crime seam are `ol_ai_bevy::witness`.
 
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
 
 use crate::perception::PerceptTarget;
 use crate::profile::{SightConfig, SightParams};
 use crate::sight::{LineOfSight, LosRay, RayKind, RaySubject, SightBudget, SightCheck, sight_rate};
 
 /// The witness tunables (`ai.perception.witness_radius_m`, `ai.perception.witness_max`; bound in
-/// `sf_ai_bevy`).
+/// `ol_ai_bevy`).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct WitnessConfig {
     /// Who counts as there, meters from the event (a request may pass its own).
@@ -33,9 +33,9 @@ pub struct WitnessConfig {
 impl Default for WitnessConfig {
     fn default() -> Self {
         Self {
-            // tunables: const (bound from ai.perception.witness_radius_m in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.perception.witness_radius_m in ol_ai_bevy; Guess)
             radius_m: 25.0,
-            // tunables: const (bound from ai.perception.witness_max in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.perception.witness_max in ol_ai_bevy; Guess)
             max: 32,
         }
     }

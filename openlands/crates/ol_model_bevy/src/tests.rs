@@ -6,8 +6,8 @@ use bevy_asset::io::{AssetReader, Reader};
 use bevy_asset::{AssetApp, AssetPlugin, AssetServer, Assets, RenderAssetUsages};
 use bevy_mesh::{Indices, Mesh, MeshPlugin};
 use futures_lite::future::block_on;
-use sf_bake::{Manifest, ProductKey, Store};
-use sf_model::{CookSettings, Cooked, Material, MeshData, Model, Node, cook};
+use ol_bake::{Manifest, ProductKey, Store};
+use ol_model::{CookSettings, Cooked, Material, MeshData, Model, Node, cook};
 
 use super::*;
 
@@ -110,7 +110,7 @@ fn normal_less_sources_get_tangents_orthogonal_to_their_normals() {
             materials: vec![Material::default()],
         };
         let Cooked::Static(model) =
-            sf_model::cook_with(&source, &CookSettings::default(), &[true]).unwrap()
+            ol_model::cook_with(&source, &CookSettings::default(), &[true]).unwrap()
         else {
             panic!("static")
         };
@@ -244,7 +244,7 @@ fn app_loads_a_cooked_model_from_baked_source() {
         TaskPoolPlugin::default(),
         AssetPlugin::default(),
         MeshPlugin,
-        SfModelPlugin,
+        OlModelPlugin,
     ));
 
     let handle = app

@@ -1,8 +1,8 @@
 //! An action's row (`kind = "Action"`): it shows its words, takes the focus by pad, keys and mouse, and says its key when activated.
 
 use bevy::input::keyboard::KeyCode;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_ui::{UiRegistry, register_kinds};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_ui::{UiRegistry, register_kinds};
 
 use super::*;
 use crate::tests_hud_edit::Mouse;
@@ -34,14 +34,14 @@ fn model(broom: bool) -> OptionsModel {
     assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
     let (registry, errors) = UiRegistry::build(&db);
     assert!(errors.is_empty(), "{errors:?}");
-    let source = sf_ui::L10nSource {
+    let source = ol_ui::L10nSource {
         mod_id: "t".into(),
         locale: "en".parse().unwrap(),
         path: "l10n/en/t.ftl".into(),
         text: "set-tidy = Tidy up\nset-tidy-desc = Sweeps the floor.\n".into(),
     };
-    let words = sf_ui::Localizer::build(&["en".parse().unwrap()], &[source], false).0;
-    let mut store = sf_ui::SettingsStore::new(&registry);
+    let words = ol_ui::Localizer::build(&["en".parse().unwrap()], &[source], false).0;
+    let mut store = ol_ui::SettingsStore::new(&registry);
     store.set_trait("broom", broom);
     assert_eq!(store.get(KEY), None, "an action has no value");
     OptionsModel::from_settings(&registry, Some(&store), Some(&words))
@@ -123,7 +123,7 @@ fn a_click_activates_it_and_the_pointer_shows_its_description() {
 fn its_conditions_hold_as_for_any_row() {
     let (mut ui, root) = screen();
     ui.tap(GamepadButton::South);
-    assert_eq!(take_options(&mut ui), [set("t.lamp", sf_ui::SettingValue::Bool(false))]);
+    assert_eq!(take_options(&mut ui), [set("t.lamp", ol_ui::SettingValue::Bool(false))]);
     let row = options_parts(&ui, root).row(KEY).unwrap();
     ui.world_mut().trigger(Activate { entity: row });
     ui.frames(2);

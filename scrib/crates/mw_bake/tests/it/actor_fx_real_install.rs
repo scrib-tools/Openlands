@@ -11,9 +11,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use mw_install::MorrowindInstall;
 use mw_nif::NodeKind;
 use mw_nif::anim::Target;
-use sf_model::{CookSettings, Cooked};
-use sf_records::RecordDb;
-use sf_vfs::{Vfs, VfsPath};
+use ol_model::{CookSettings, Cooked};
+use ol_records::RecordDb;
+use ol_vfs::{Vfs, VfsPath};
 use tes3::esp::{Bodypart, Creature};
 
 #[derive(Default)]
@@ -133,7 +133,7 @@ fn actor_models_runtime_effects_census() {
     assert_eq!(billboards.len(), 6, "{billboards:?}");
     let (joints, _) = mw_anim::rig::skeleton_source(&nif);
     let names: BTreeSet<&str> = joints.iter().map(|j| j.name.as_str()).collect();
-    let Ok(Cooked::Skinned(rig)) = sf_model::cook_rig(&mw_bake::to_model(&nif), &CookSettings::default()) else { panic!("heart rig") };
+    let Ok(Cooked::Skinned(rig)) = ol_model::cook_rig(&mw_bake::to_model(&nif), &CookSettings::default()) else { panic!("heart rig") };
     let missing: Vec<&str> = rig.joints.iter().map(|j| j.name.as_str()).filter(|j| !names.contains(j)).collect();
     assert!(missing.is_empty(), "heart palette joints outside its skeleton: {missing:?}");
     for b in &billboards {
@@ -147,10 +147,10 @@ fn actor_models_runtime_effects_census() {
     let read = |p: &str| vfs.read(&VfsPath::new(p).unwrap()).ok();
     let (kf, x) = ("meshes/r/xheart_akulakhan.kf", "meshes/r/xheart_akulakhan.nif");
     let source = match read(kf) {
-        Some(bytes) => sf_anim::AnimImporter::import_with(&mw_anim::KfAnimImporter, kf, &bytes, read(x).as_deref()).unwrap(),
-        None => sf_anim::AnimImporter::import(&mw_anim::NifAnimImporter, x, &read(x).unwrap()).unwrap(),
+        Some(bytes) => ol_anim::AnimImporter::import_with(&mw_anim::KfAnimImporter, kf, &bytes, read(x).as_deref()).unwrap(),
+        None => ol_anim::AnimImporter::import(&mw_anim::NifAnimImporter, x, &read(x).unwrap()).unwrap(),
     };
-    let skeleton = sf_anim::AnimImporter::import(&mw_anim::NifAnimImporter, heart, &read(heart).unwrap()).unwrap().skeleton.unwrap();
+    let skeleton = ol_anim::AnimImporter::import(&mw_anim::NifAnimImporter, heart, &read(heart).unwrap()).unwrap().skeleton.unwrap();
     assert!(billboards.iter().all(|b| skeleton.iter().any(|j| &j.name == b)), "billboards in the imported skeleton");
     let mut moving = BTreeSet::new();
     for clip in &source.clips {

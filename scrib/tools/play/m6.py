@@ -3,7 +3,7 @@
 # fifth round save, quit to the desktop, start again and Continue. A failed step is written down and the next round starts from the quicksave.
 # Beside it, every 10 s: frame time (mean of the last 120 frames) and memory, in target/play/m6-<time>.tsv. It is the dev build: its frame
 # numbers show growth over the hour and stand for nothing else. Exit code 1 on a crash, a frozen game or a failed step.
-#   python bevyrrowind/tools/play/m6.py [minutes, 60]
+#   python scrib/tools/play/m6.py [minutes, 60]
 import csv, io, re, statistics, subprocess, sys, threading, time
 from drive import *
 from m1 import carry_on, new_game, save_and_quit, to_menu
@@ -53,7 +53,7 @@ def numbers(result):
 
 def errors():
     """The kinds of ERROR line and panic in the log of the running game, with their count."""
-    log = re.sub(r'\x1b\[[0-9;]*m', '', (ROOT / 'bevyrrowind/target/run_dev.err.log').read_text('utf8', 'replace'))
+    log = re.sub(r'\x1b\[[0-9;]*m', '', (ROOT / 'scrib/target/run_dev.err.log').read_text('utf8', 'replace'))
     kinds = {}
     for line in log.splitlines():
         if ' ERROR ' in line or 'panicked at' in line:

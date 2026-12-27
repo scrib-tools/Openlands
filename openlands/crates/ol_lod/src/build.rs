@@ -8,9 +8,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use glam::{Affine3A, DVec3, IVec3, Quat, Vec3};
-use sf_model::{Aabb, AlphaMode, CookedLod, CookedModel};
-use sf_vfs::VfsPath;
-use sf_world::{IndexedPlacement, Partition, PlacementClass, PlacementFlags};
+use ol_model::{Aabb, AlphaMode, CookedLod, CookedModel};
+use ol_vfs::VfsPath;
+use ol_world::{IndexedPlacement, Partition, PlacementClass, PlacementFlags};
 
 use crate::blob::{ImpostorInstance, ImpostorModel, LightPoint, NodeBlob, NodeHeader, PosRepr};
 use crate::cluster::{
@@ -90,14 +90,14 @@ pub fn yaw_of(q: Quat) -> f32 {
     f.x.atan2(f.z)
 }
 
-fn rel(center: sf_coords::WorldPos, p: sf_coords::WorldPos) -> Vec3 {
+fn rel(center: ol_coords::WorldPos, p: ol_coords::WorldPos) -> Vec3 {
     center.delta_f32(p)
 }
 
 /// A node's center (entity origin): the middle of its box in X and Z, and
 /// the middle of its children's origins in Y (cells are cubes, content
 /// sits near the ground, so the box center can be far above or below it).
-pub fn node_center(key: NodeKey, partition: Partition, children: impl Iterator<Item = sf_coords::WorldPos>) -> sf_coords::WorldPos {
+pub fn node_center(key: NodeKey, partition: Partition, children: impl Iterator<Item = ol_coords::WorldPos>) -> ol_coords::WorldPos {
     let center = key.center(partition);
     let (lo, hi) = children.map(|p| rel(center, p).y).fold((f32::INFINITY, f32::NEG_INFINITY), |(lo, hi), y| (lo.min(y), hi.max(y)));
     if lo > hi { center } else { center.offset(Vec3::Y * f32::midpoint(lo, hi)) }
@@ -116,7 +116,7 @@ fn blend_key(emissive: [f32; 3], double_sided: bool, emitter: Option<BlendEmitte
 
 /// The base texture's average colour under a blended part (`albedo` = base colour × texture average, so the
 /// texture average is `albedo / base`); white without a texture or an average.
-fn texture_rgb(material: &sf_model::Material, albedo: Option<&[f32; 4]>) -> [f32; 3] {
+fn texture_rgb(material: &ol_model::Material, albedo: Option<&[f32; 4]>) -> [f32; 3] {
     match albedo {
         Some(a) if material.base_color_texture.is_some() => [0, 1, 2].map(|c| {
             let b = material.base_color[c];
@@ -128,16 +128,16 @@ fn texture_rgb(material: &sf_model::Material, albedo: Option<&[f32; 4]>) -> [f32
 
 /// A blended part's emissive as the near shader shows it on average: the
 /// material emissive glows through the base texture.
-fn blend_emissive(material: &sf_model::Material, albedo: Option<&[f32; 4]>) -> [f32; 3] {
+fn blend_emissive(material: &ol_model::Material, albedo: Option<&[f32; 4]>) -> [f32; 3] {
     let tex = texture_rgb(material, albedo);
     [0, 1, 2].map(|c| material.emissive[c] * tex[c])
 }
 
-/// A classed blended part's full-strength colour: the authored emissive's hue (`sf_emitters::hue`, what a
+/// A classed blended part's full-strength colour: the authored emissive's hue (`ol_emitters::hue`, what a
 /// self-lit class shows near) through the texture average.
-fn blend_emitter_colour(material: &sf_model::Material, albedo: Option<&[f32; 4]>) -> [f32; 3] {
+fn blend_emitter_colour(material: &ol_model::Material, albedo: Option<&[f32; 4]>) -> [f32; 3] {
     let tex = texture_rgb(material, albedo);
-    let hue = sf_emitters::hue(material.emissive);
+    let hue = ol_emitters::hue(material.emissive);
     [0, 1, 2].map(|c| hue[c] * tex[c])
 }
 
@@ -336,7 +336,7 @@ fn light_point(pivot: Vec3, rotation: Quat, scale: Vec3, light: &FarLight) -> Li
 
 fn finish(
     key: NodeKey,
-    center: sf_coords::WorldPos,
+    center: ol_coords::WorldPos,
     lead: f32,
     mesh: Option<ClusterMesh>,
     impostor_models: Vec<ImpostorModel>,

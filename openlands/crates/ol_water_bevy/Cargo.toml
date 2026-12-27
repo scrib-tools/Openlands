@@ -1,6 +1,6 @@
 [package]
-name = "sf_water_bevy"
-description = "Bevy render plugin for sf_water: GPU FFT ocean cascades, a camera-centred clipmap surface and the water pass (water.md)"
+name = "ol_water_bevy"
+description = "Bevy render plugin for ol_water: GPU FFT ocean cascades, a camera-centred clipmap surface and the water pass (water.md)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -26,22 +26,22 @@ bevy_render.workspace = true
 bevy_shader.workspace = true
 bevy_transform = { workspace = true, features = ["std", "bevy-support"] }
 log.workspace = true
-sf_coords = { path = "../sf_coords", version = "0.1.0" }
-sf_render_order_bevy = { path = "../sf_render_order_bevy", version = "0.1.0" }
-sf_tunables.workspace = true
-sf_water = { path = "../sf_water", version = "0.1.0" }
+ol_coords = { path = "../ol_coords", version = "0.1.0" }
+ol_render_order_bevy = { path = "../ol_render_order_bevy", version = "0.1.0" }
+ol_tunables.workspace = true
+ol_water = { path = "../ol_water", version = "0.1.0" }
 wgpu.workspace = true
 # `GameView`: the camera that shows the game, next to off-screen ones.
-sf_view_bevy.workspace = true
+ol_view_bevy.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]
 bevy = { workspace = true, features = ["3d", "png", "tonemapping_luts"] }
-# Shader compile checks (no GPU, no picture), as sf_atmos_bevy's: wesl links the real modules
+# Shader compile checks (no GPU, no picture), as ol_atmos_bevy's: wesl links the real modules
 # (vendored bevy_pbr, ours) per def set, naga validates.
 naga = { workspace = true, features = ["wgsl-in"] }
 wesl = { workspace = true, features = ["naga-ext"] }
-# One headless GPU run of foam_look against its CPU twin (src/foam_gpu_tests.rs), as sf_weather's map twin.
+# One headless GPU run of foam_look against its CPU twin (src/foam_gpu_tests.rs), as ol_weather's map twin.
 futures-lite.workspace = true
 wgpu = { workspace = true, features = ["std", "wgsl", "dx12", "vulkan", "metal"] }
 

@@ -5,15 +5,15 @@ use std::path::{Path, PathBuf};
 use bevy::render::RenderPlugin;
 use bevy::render::settings::{RenderCreation, WgpuSettings};
 use bevy::window::ExitCondition;
-use sf_action_bevy::AwaitingGround;
-use sf_world::Level;
-use sf_world_bevy::big_space::prelude::{CellCoord, FloatingOrigin};
-use sf_world_bevy::{ActiveWorldspace, Streaming};
-use sf_worldgen::world::{WorldRequest, run_world};
+use ol_action_bevy::AwaitingGround;
+use ol_world::Level;
+use ol_world_bevy::big_space::prelude::{CellCoord, FloatingOrigin};
+use ol_world_bevy::{ActiveWorldspace, Streaming};
+use ol_worldgen::world::{WorldRequest, run_world};
 
 use super::*;
 
-/// As `sf_world_host_bevy`'s own test, but low hills: with 200 m of relief slopes of 45 degrees stop a straight walk.
+/// As `ol_world_host_bevy`'s own test, but low hills: with 200 m of relief slopes of 45 degrees stop a straight walk.
 const RECIPE: &str = "format = 1\nname = \"Small Walk\"\nseed = 5\nextent_m = [1600, 1600]\nspacing_m = 16\nsea_level_m = 0\n\
     geology = \"rocks.toml\"\nspecies = \"plants.toml\"\nstart_m = [300, 0]\n[values]\n\"world.margin_m\" = 300\n\"world.young_steps\" = 80\n\
     [ground]\nrelief_m = 40\n[coast]\nsea = [[[-3000, -3000], [-500, -3000], [-500, 3000], [-3000, 3000]]]\n";
@@ -104,7 +104,7 @@ fn a_generated_world_is_stood_on_and_walked_across() {
     // Drawn where it is: the body's own cell and place are the mover's.
     let of = run.app.world().entity(run.player);
     let (cell, at) = (of.get::<CellCoord>().expect("a cell"), of.get::<Transform>().expect("a place"));
-    let drawn = WorldPos::ORIGIN.delta_f32(sf_world_bevy::from_grid(cell, at));
+    let drawn = WorldPos::ORIGIN.delta_f32(ol_world_bevy::from_grid(cell, at));
     assert!(drawn.distance(end) < 1.0, "drawn at {drawn}, stands at {end}");
 }
 

@@ -1,6 +1,6 @@
 # Bridges of a generated world (WG-BR1)
 
-A road of a generated world stops at a river: the ribbon skips the stretch (`sf_worldgen::roads` `Span`) and nothing carries
+A road of a generated world stops at a river: the ribbon skips the stretch (`ol_worldgen::roads` `Span`) and nothing carries
 it. This makes the deck: from the road's crossing, the shown ground and the water's level, as plain pieces a game can walk on.
 
 ## Owner

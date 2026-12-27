@@ -10,12 +10,12 @@ use bevy_math::Vec2;
 use bevy_time::{Time, TimeUpdateStrategy, Virtual};
 use bevy_transform::components::Transform;
 use bevy_window::{CursorGrabMode, CursorOptions, PrimaryWindow, Window};
-use sf_action::{ActionClass, ActionState, CharacterId, CharacterParams, RuleKey};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionInputPlugin, PlayerId, SfActionPlugin};
-use sf_camera_bevy::SfCameraPlugin;
-use sf_controller::{GroundHit, GroundProbe, MoverParams, ProbeQuery};
-use sf_coords::WorldPos;
-use sf_ui::{ActionDef, Device, PressMode};
+use ol_action::{ActionClass, ActionState, CharacterId, CharacterParams, RuleKey};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionInputPlugin, PlayerId, OlActionPlugin};
+use ol_camera_bevy::OlCameraPlugin;
+use ol_controller::{GroundHit, GroundProbe, MoverParams, ProbeQuery};
+use ol_coords::WorldPos;
+use ol_ui::{ActionDef, Device, PressMode};
 
 use super::*;
 
@@ -87,7 +87,7 @@ impl Run {
     fn new() -> Self {
         let mut app = App::new();
         app.add_plugins((bevy_app::TaskPoolPlugin::default(), bevy_time::TimePlugin, bevy_input::InputPlugin, EnhancedInputPlugin))
-            .add_plugins((SfActionPlugin::<NoGround>::default(), ActionInputPlugin, SfCameraPlugin::<NoGround>::default()))
+            .add_plugins((OlActionPlugin::<NoGround>::default(), ActionInputPlugin, OlCameraPlugin::<NoGround>::default()))
             .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
             .insert_resource(UiKeymap(keymap()))
             .add_systems(Update, |mut rebind: Rebind, sailor: Query<Entity, With<Sailor>>| rebind.on_change(sailor.single().ok(), controls));
@@ -388,7 +388,7 @@ fn a_body_stands_where_it_was_put_and_the_view_follows_it() {
     let moved = world.get::<ActionBody>(body).expect("a body");
     assert_eq!((moved.loco.position, moved.loco.motion.yaw, moved.frame_origin), (at, 1.0, at));
     assert!(world.get::<PlayerControls>(body).is_some());
-    let look = sf_camera::Look::new(1.0, 0.25);
+    let look = ol_camera::Look::new(1.0, 0.25);
     let view = view_of(body, look);
     assert_eq!((view.follow, view.look()), (body, look));
 }

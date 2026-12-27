@@ -3,7 +3,7 @@
 use mw_nif::anim::{Controller, Target};
 use mw_nif::glam::{Affine3A as NifAffine, Quat as NifQuat, Vec3 as NifVec3, Vec4 as NifVec4};
 use mw_nif::particles::{EmitFrom, Simulation};
-use sf_tunables_bevy::{SetBy, Tunables};
+use ol_tunables_bevy::{SetBy, Tunables};
 
 use super::*;
 use crate::particles::{ActorEmitter, ParticleBuffers, ParticleEmitter, ParticleMaterial, ParticleRange};
@@ -70,7 +70,7 @@ fn along(keys: &[(f32, [f32; 4])], t: f32) -> Vec4 {
     Vec4::from(a.1).lerp(Vec4::from(b.1), ((t - a.0) / (b.0 - a.0).max(1e-5)).clamp(0.0, 1.0))
 }
 
-/// One particle of `fx` at a moment of its steady state, in the particle node's space: `sf_fx_bevy`'s `init.wgsl` (its born burning
+/// One particle of `fx` at a moment of its steady state, in the particle node's space: `ol_fx_bevy`'s `init.wgsl` (its born burning
 /// branch) and `update.wgsl`, in Rust. Place, card width, colour.
 fn particle(fx: &StandingFx, dice: &mut Dice) -> (Vec3, f32, Vec4) {
     let e = emitter(fx);
@@ -206,8 +206,8 @@ fn scene(systems: Vec<ParticleSystem>, controllers: Vec<Controller>, runs: bool)
     app.add_plugins((MinimalPlugins, AssetPlugin::default()));
     app.init_asset::<Image>().init_asset::<Mesh>().init_asset::<StandardMaterial>().init_asset::<ParticleMaterial>().init_asset::<NifAnimation>();
     app.init_asset::<bevy::render::storage::ShaderBuffer>();
-    app.insert_resource(sf_render_order_bevy::TranslucentFog { volume: Handle::default(), params: sf_render_order_bevy::NO_FOG });
-    app.insert_resource(sf_render_order_bevy::TranslucentMedium { texels: Handle::default() }).init_resource::<Tunables>();
+    app.insert_resource(ol_render_order_bevy::TranslucentFog { volume: Handle::default(), params: ol_render_order_bevy::NO_FOG });
+    app.insert_resource(ol_render_order_bevy::TranslucentMedium { texels: Handle::default() }).init_resource::<Tunables>();
     app.init_resource::<ParticleBuffers>().add_observer(crate::particles::release_slot);
     add_tunables(&mut app);
     if runs {
@@ -223,7 +223,7 @@ fn scene(systems: Vec<ParticleSystem>, controllers: Vec<Controller>, runs: bool)
     (app, nodes)
 }
 
-fn set(app: &mut App, name: &str, v: sf_tunables_bevy::sf_tunables::Value) {
+fn set(app: &mut App, name: &str, v: ol_tunables_bevy::ol_tunables::Value) {
     let mut tunables = app.world_mut().resource_mut::<Tunables>();
     let id = tunables.0.id(name).expect("registered");
     tunables.0.set_by(id, v, SetBy::Mod).unwrap();
@@ -315,10 +315,10 @@ fn stand_ins(life_s: f32) -> Modern {
         define(kind: "sf.fx.stand_in", id: "glimms", value: (pictures: ["fx/made_*.png"], play: [
             (from_m: 0.5, effect: "glimm", height_m: 0.5), (from_m: 5.0, effect: "none", height_m: 1.0), (from_m: 20.0, effect: "forgotten", height_m: 1.0)]))]"#
     );
-    let mut db = sf_records::RecordDb::new();
-    sf_fx::register_kinds(&mut db).unwrap();
+    let mut db = ol_records::RecordDb::new();
+    ol_fx::register_kinds(&mut db).unwrap();
     let source = db.add_source("test", &[]);
-    let applied = sf_records::apply_record_file(&mut db, source, &text, sf_records::RecordFormat::Ron).unwrap();
+    let applied = ol_records::apply_record_file(&mut db, source, &text, ol_records::RecordFormat::Ron).unwrap();
     assert!(applied.errors.is_empty(), "{:?}", applied.errors);
     let mut effects = Library::default();
     assert_eq!(effects.refill(&db), Vec::<String>::new());

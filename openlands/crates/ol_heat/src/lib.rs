@@ -1,6 +1,6 @@
 //! Heat haze, Bevy-free (`docs/specs/heat-haze.md`): the sources of hot air as records (kind [`KIND`]), which of them are worth
 //! drawing and what the shader needs to know of each ([`choose`]), and how much hot air a look goes through ([`layer`]).
-//! `sf_heat_bevy` draws them. Nothing here knows a game's names.
+//! `ol_heat_bevy` draws them. Nothing here knows a game's names.
 //!
 //! The plume is ported from `bevy_elements` (<https://github.com/bevy-coven/bevy_elements>, commit `2502eac`, `src/heat_haze/mod.rs` and
 //! `haze.wesl`, MIT OR Apache-2.0). Changed: what a plume looks like is a record; the most visible sources are taken instead of the

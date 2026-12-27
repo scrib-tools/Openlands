@@ -1,6 +1,6 @@
 //! effects-adapter.md "Tests" for A5a: the classic cast chance against hand-computed `OpenMW`
 //! values (`spellutil.cpp` `calcSpellBaseSuccessChance` / `getSpellSuccessChance`, vanilla
-//! GMSTs), the modern cast rule, and casts through `sf_effects::apply_book` on a Morrowind
+//! GMSTs), the modern cast rule, and casts through `ol_effects::apply_book` on a Morrowind
 //! sheet: cost spent, refusal without magicka, fizzle spends the cost, a power once a day,
 //! abilities and diseases never cast. Exact assertions on synthetic records.
 
@@ -8,13 +8,13 @@
 
 use std::sync::Arc;
 
-use sf_effects::{
+use ol_effects::{
     ActiveSet, CastFailReason, EffectCtx, EffectEnv, EffectEvent, EffectIdAlloc, EffectOp,
     EffectOut, EffectRequest, EffectRules, GameMinutes, RollSeed, SourceClass, SourceTable,
     SpellBook, apply_book, roll,
 };
-use sf_records::RecordId;
-use sf_stats::{
+use ol_records::RecordId;
+use ol_stats::{
     ActorKey, ApplyCtx, Cause, CauseKind, Inputs, Rules, Settle, Sheet, StatOp, StatOwner,
 };
 use smallvec::smallvec;
@@ -330,7 +330,7 @@ impl Caster {
             cause,
             inputs: &inputs,
         };
-        sf_stats::apply(
+        ol_stats::apply(
             &self.t.table,
             &self.rules,
             &mut self.sheet,
@@ -588,12 +588,12 @@ fn modern_casts_never_fizzle() {
 /// `OpenMW` `projectilemanager.cpp:137-170`: the mean over all the entries, not only those that fly.
 #[test]
 fn a_bolt_flies_at_the_mean_speed_of_all_its_effects() {
-    use sf_effects::{EffectEntry, Range};
+    use ol_effects::{EffectEntry, Range};
     use tes3::esp::{EffectId, MagicEffect, MagicEffectData};
     let mgef = |effect_id, speed| MagicEffect { effect_id, data: MagicEffectData { speed, ..MagicEffectData::default() }, ..MagicEffect::default() };
     let records = [mgef(EffectId::FireDamage, 2.0), mgef(EffectId::RestoreHealth, 1.0)];
     let fx = MwEffects::from_records(&records);
-    let entry = |key: &str, range| EffectEntry { effect: sf_effects::EffectKey::new(key), arg: None, range, area: 0.0, duration: 0.0, magnitude: (1.0, 1.0) };
+    let entry = |key: &str, range| EffectEntry { effect: ol_effects::EffectKey::new(key), arg: None, range, area: 0.0, duration: 0.0, magnitude: (1.0, 1.0) };
     let (fire, heal) = (entry("firedamage", Range::Target), entry("restorehealth", Range::OnSelf));
     let gmst = MwEffectGmst::vanilla();
     let speed = |entries: &[EffectEntry]| bolt_speed_units(&fx, entries, &gmst);
@@ -605,7 +605,7 @@ fn the_cast_school_is_the_weakest() {
     let c = Caster::new();
     let src = c.sources.get(&RecordId::new(HEAL)).unwrap();
     let sheet = c.sheet.view(&c.t.table);
-    let q = sf_effects::CastQuery {
+    let q = ol_effects::CastQuery {
         defs: c.fx.table(),
         source: &src.id,
         class: src.class,
@@ -621,7 +621,7 @@ fn the_cast_school_is_the_weakest() {
     };
     assert_eq!(
         spell_school(&c.fx, MwEffectGmst::vanilla(), &q),
-        Some(sf_stats::StatKey::new("restoration"))
+        Some(ol_stats::StatKey::new("restoration"))
     );
     let rules = OpenMwEffectRules::new(
         c.fx.clone(),

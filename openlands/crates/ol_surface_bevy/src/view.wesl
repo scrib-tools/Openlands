@@ -1,4 +1,4 @@
-// Surface weather on the view (`sf_surface_bevy::view`; surface-weather.md "Shader
+// Surface weather on the view (`ol_surface_bevy::view`; surface-weather.md "Shader
 // integration"): the mesh-view bindings 43-53, 57 and 58 that the vendored bevy_pbr patch "SW" adds to
 // views with a `bevy_pbr::SurfaceWeatherView` (render/surface_weather.rs; numbers checked by a
 // test), and the entry points every lit material calls under `@if(SURFACE_WEATHER)`:
@@ -15,7 +15,7 @@ import bevy_pbr::render::pbr_types::{
     STANDARD_MATERIAL_FLAGS_ALPHA_MODE_ALPHA_TO_COVERAGE,
 };
 import bevy_pbr::render::mesh_types::MESH_FLAGS_SURFACE_GROWTH_BIT;
-import sf_surface_bevy::layer::{
+import ol_surface_bevy::layer::{
     SurfaceUniform, SurfaceInput, CLASS_STATIC, CLASS_DYNAMIC, FLAG_PUDDLE, FLAG_RAISE, apply_surface_layer,
     surface_porosity, surface_height_of, surface_raise_amounts, surface_raise_tops, surface_raise_of,
     surface_raise_filter_m,
@@ -48,7 +48,7 @@ import sf_surface_bevy::layer::{
 /// The share of the sky's light that reaches the fragment at `frag_coord`, for `apply_pbr_lighting`:
 /// the sky it sees (four texels of the reduced map, weighted by how close their view depth is to the
 /// fragment's `view_z`, m) to the strength's power, over the floor. `viewport`: the main pass's. 1 while off.
-/// A refractive draw (water: def `REFRACTIVE_LAYER`, `sf_render_order_bevy`) is in no depth prepass and
+/// A refractive draw (water: def `REFRACTIVE_LAYER`, `ol_render_order_bevy`) is in no depth prepass and
 /// reads the layer of its own surface, not the one of the scene behind it.
 fn surface_sky_visibility(frag_coord: vec2<f32>, viewport: vec4<f32>, view_z: f32) -> f32 {
     let sky = surface_uniform.sky;

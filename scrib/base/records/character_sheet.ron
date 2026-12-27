@@ -1,4 +1,4 @@
-// The character window's sections (`sf.stats.section`; superfargoth `sf_stats/src/page.rs`). One more section, or one more
+// The character window's sections (`sf.stats.section`; openlands `ol_stats/src/page.rs`). One more section, or one more
 // stat in one, is one more row here. `title`: a Fluent key or a GMST id. Stats: named, or a whole group of the stat table;
 // `only` keeps those whose counter `<prefix><stat>` has that value (the class's use of a skill: 2 major, 1 minor, 0 misc).
 [

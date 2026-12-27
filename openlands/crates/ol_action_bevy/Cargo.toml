@@ -1,12 +1,12 @@
 [package]
-name = "sf_action_bevy"
-description = "Thin Bevy shell for sf_action: per-local-player command sampling from bevy_enhanced_input, the chooser and the batched kinematic mover on the fixed tick, transform interpolation and the render-body correction spring (action.md A2)"
+name = "ol_action_bevy"
+description = "Thin Bevy shell for ol_action: per-local-player command sampling from bevy_enhanced_input, the chooser and the batched kinematic mover on the fixed tick, transform interpolation and the render-body correction spring (action.md A2)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
-# Minimal Bevy (ARCHITECTURE §8b rule 6): the decisions live in `sf_action`, the motion in
-# `sf_controller`. No `sf_controller_bevy` (it pulls the animation crates); the animation feed for
+# Minimal Bevy (ARCHITECTURE §8b rule 6): the decisions live in `ol_action`, the motion in
+# `ol_controller`. No `ol_controller_bevy` (it pulls the animation crates); the animation feed for
 # action-driven characters joins in A2 slice 2.
 [lib]
 doctest = false
@@ -20,11 +20,11 @@ bevy_log.workspace = true
 bevy_math = { workspace = true, features = ["std"] }
 bevy_time = { workspace = true, features = ["std"] }
 bevy_transform = { workspace = true, features = ["std", "bevy-support"] }
-sf_action.workspace = true
-# `RootDelta` for the Clip owner's root motion (Bevy-free, already under `sf_action`).
-sf_anim.workspace = true
-sf_controller.workspace = true
-sf_coords.workspace = true
+ol_action.workspace = true
+# `RootDelta` for the Clip owner's root motion (Bevy-free, already under `ol_action`).
+ol_anim.workspace = true
+ol_controller.workspace = true
+ol_coords.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]

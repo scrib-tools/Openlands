@@ -3,8 +3,8 @@
 //! loaded sheet gets back from the restored set (stats.md "Saves", load order).
 
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
-use sf_stats::{Cause, StatOp, StatOwner, StatTable};
+use ol_records::RecordId;
+use ol_stats::{Cause, StatOp, StatOwner, StatTable};
 
 use crate::active::{ActiveSet, EffectIdAlloc, Phase};
 use crate::book::{SourceTable, SpellBook};

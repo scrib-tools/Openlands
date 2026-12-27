@@ -2,7 +2,7 @@
 #![allow(clippy::float_cmp, clippy::cast_precision_loss, clippy::cast_possible_truncation, clippy::many_single_char_names, clippy::similar_names)]
 
 use glam::DVec2;
-use sf_weather::{Climate, PrecipKind, PrecipTerm, WeatherPreset};
+use ol_weather::{Climate, PrecipKind, PrecipTerm, WeatherPreset};
 
 use super::*;
 

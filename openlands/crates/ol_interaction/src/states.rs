@@ -20,7 +20,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use sf_world::PlacementId;
+use ol_world::PlacementId;
 use smallvec::SmallVec;
 
 use crate::claims::Tick;

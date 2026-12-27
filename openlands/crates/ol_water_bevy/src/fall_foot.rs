@@ -1,13 +1,13 @@
 //! Where a waterfall lands (RF-6, the foot): foam is born along the foot line and the pool's water is pushed down in pulses, so
-//! rings spread from the plunge. The host hands over the falls' feet once ([`WaterFallFeet`], from `sf_water::network::foot`) and
+//! rings spread from the plunge. The host hands over the falls' feet once ([`WaterFallFeet`], from `ol_water::network::foot`) and
 //! adds [`feed_feet`] after whatever fills [`WaterBodies`] and before [`crate::WaterSystems::Drive`]; the water does the rest
 //! (`foam_field`, `reactive`). Presentation only.
 
 use bevy_ecs::prelude::*;
 use bevy_math::{DVec3, Vec3};
 use bevy_transform::components::GlobalTransform;
-use sf_tunables::{def, Def, Group, Source, Unit};
-use sf_water::network::foot::Foot;
+use ol_tunables::{def, Def, Group, Source, Unit};
+use ol_water::network::foot::Foot;
 
 use crate::fall::WaterFallSettings;
 use crate::foam_field::{origin_of, FoamFieldSettings, FoamSource, WaterFoamSources, FIELD_PX};
@@ -55,7 +55,7 @@ pub const WATER_FALL_NEAR: Def<i64> = def!(int "water.fall.near" = 6)
     .group(Group::Water);
 
 /// This module's tunables.
-pub const TUNABLES: &[&dyn sf_tunables::AnyDef] = &[&WATER_FALL_FOAM, &WATER_FALL_FOAM_WIDTH, &WATER_FALL_PLUNGE, &WATER_FALL_PULSE_S, &WATER_FALL_NEAR];
+pub const TUNABLES: &[&dyn ol_tunables::AnyDef] = &[&WATER_FALL_FOAM, &WATER_FALL_FOAM_WIDTH, &WATER_FALL_PLUNGE, &WATER_FALL_PULSE_S, &WATER_FALL_NEAR];
 
 /// The falls' foot settings (bound from [`TUNABLES`] by the host; live both ways).
 #[derive(Resource, Clone, Copy, Debug, PartialEq)]
@@ -80,7 +80,7 @@ impl Default for WaterFootSettings {
     }
 }
 
-/// The feet of every sheet, one list a sheet (`sf_water::network::foot::feet`). Set once by the host when the falls are known.
+/// The feet of every sheet, one list a sheet (`ol_water::network::foot::feet`). Set once by the host when the falls are known.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub struct WaterFallFeet(pub Vec<Vec<Foot>>);
 

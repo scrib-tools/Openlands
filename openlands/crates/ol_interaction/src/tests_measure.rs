@@ -1,7 +1,7 @@
 //! `IN44` measurement (ignored, prints numbers, never pass/fail): µs per fixed tick of the claim
 //! table (`Claims::tick` + one `apply_batch`) and of the fire step (`step_fire`), on synthetic loads
 //! from a Balmora-sized town to a dense modern one. Run in release:
-//! `cargo test --release -p sf_interaction measure_ -- --ignored --nocapture --test-threads 1`.
+//! `cargo test --release -p ol_interaction measure_ -- --ignored --nocapture --test-threads 1`.
 //! Budgets (`interaction.md` "Budgets", `interaction-world-rules.md` "Budgets"): claims < 0.05 ms per
 //! tick, fire < 0.1 ms per tick at a full blaze.
 #![allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
@@ -9,8 +9,8 @@
 use std::time::Instant;
 
 use glam::Vec3;
-use sf_ids::ActorKey;
-use sf_world::PlacementId;
+use ol_ids::ActorKey;
+use ol_world::PlacementId;
 use smallvec::SmallVec;
 
 use crate::*;

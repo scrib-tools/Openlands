@@ -1,6 +1,6 @@
-//! The groundcover mesh renderer (spec `superfargoth/docs/specs/groundcover.md` "Renderers", decided GC-R, slice
+//! The groundcover mesh renderer (spec `openlands/docs/specs/groundcover.md` "Renderers", decided GC-R, slice
 //! GC-2): world tiles around the viewer are scattered on the async compute pool by the Bevy-free core
-//! (`sf_groundcover`) and written into retained GPU instance batches (`GpuBatchedMesh3d`, the vendored bevy#25978
+//! (`ol_groundcover`) and written into retained GPU instance batches (`GpuBatchedMesh3d`, the vendored bevy#25978
 //! port the static scene uses), one per (model, shadow casting), drawn with [`GroundcoverMaterial`].
 //!
 //! What the game provides (nothing here names a game):
@@ -10,8 +10,8 @@
 //!   `StandardMaterial`, optional bend height). A model may arrive late; its species draw from then on.
 //! - [`GroundcoverViewer`] (component) on the camera whose `GlobalTransform` the rings follow.
 //! - [`Cleared`] (resource): squares where no plant with a model stands for now (burnt grass); empty by default.
-//! - Positions: the ground is sampled in absolute world metres (`sf_coords::WorldPos::to_f64` frame, Y up); the
-//!   floating origin is `sf_world_bevy::WorldOrigin` (absent = origin at zero), as for the static scene.
+//! - Positions: the ground is sampled in absolute world metres (`ol_coords::WorldPos::to_f64` frame, Y up); the
+//!   floating origin is `ol_world_bevy::WorldOrigin` (absent = origin at zero), as for the static scene.
 //!
 //! Per frame ([`GroundcoverSystems::Drive`], `PostUpdate` after `WorldOriginSystems`): move the rings, poll finished
 //! jobs, start new ones (nearest first, budgeted), mark the batches whose model resolved ready, reconcile placements
@@ -26,8 +26,8 @@
 //! ```no_run
 //! use std::sync::Arc;
 //! use bevy::prelude::*;
-//! use sf_groundcover::{GroundSample, Groundcover, Overrides};
-//! use sf_groundcover_bevy::*;
+//! use ol_groundcover::{GroundSample, Groundcover, Overrides};
+//! use ol_groundcover_bevy::*;
 //!
 //! fn setup(mut commands: Commands, cover: Res<MyCover>) {
 //!     commands.insert_resource(GroundcoverSource {
@@ -72,13 +72,13 @@ use bevy_render::{ExtractSchedule, RenderApp};
 use bevy_render::renderer::RenderGraph;
 use bevy_tasks::{AsyncComputeTaskPool, Task, futures::check_ready};
 use bevy_transform::components::GlobalTransform;
-use sf_coords::WorldPos;
-use sf_diag_bevy::{DiagCounters, sf_diag::unit};
-use sf_groundcover::{Groundcover, Overrides, ScatterSettings, TileKey};
-use sf_tunables::{Def, Type};
-use sf_tunables_bevy::{Tunables, TunablesAppExt};
-use sf_wind_bevy::WindBuffer;
-use sf_world_bevy::{NotLampShadowCaster, WorldOrigin, WorldOriginSystems};
+use ol_coords::WorldPos;
+use ol_diag_bevy::{DiagCounters, ol_diag::unit};
+use ol_groundcover::{Groundcover, Overrides, ScatterSettings, TileKey};
+use ol_tunables::{Def, Type};
+use ol_tunables_bevy::{Tunables, TunablesAppExt};
+use ol_wind_bevy::WindBuffer;
+use ol_world_bevy::{NotLampShadowCaster, WorldOrigin, WorldOriginSystems};
 
 pub use ground::{FnGround, GroundSource, LatticeGround};
 pub use material::{GroundcoverMaterial, GroundcoverParams, GroundcoverSpeciesGpu, GroundcoverWind, WindSettings};
@@ -167,7 +167,7 @@ impl Plugin for GroundcoverPlugin {
         } else {
             app.init_asset::<GroundcoverMaterial>();
         }
-        app.register_tunables(sf_groundcover::tunables::TUNABLES)
+        app.register_tunables(ol_groundcover::tunables::TUNABLES)
             .register_tunables(tunables::TUNABLES)
             .add_feature_switch(&tunables::GROUNDCOVER)
             .init_resource::<GroundcoverModels>()
@@ -199,7 +199,7 @@ impl Plugin for GroundcoverPlugin {
 }
 
 /// A def's value in `store`, or its default when nobody registered it.
-fn read<T: Type + Sync + Copy>(store: &sf_tunables::Tunables, def: &Def<T>) -> T
+fn read<T: Type + Sync + Copy>(store: &ol_tunables::Tunables, def: &Def<T>) -> T
 where
     for<'a> T::Read<'a>: Into<T>,
 {
@@ -208,8 +208,8 @@ where
 
 impl RenderSettings {
     /// The store's values (defaults for anything unregistered).
-    pub fn from_tunables(store: &sf_tunables::Tunables) -> Self {
-        use sf_groundcover::tunables as c;
+    pub fn from_tunables(store: &ol_tunables::Tunables) -> Self {
+        use ol_groundcover::tunables as c;
         use tunables as r;
         Self {
             scatter: ScatterSettings {
@@ -234,7 +234,7 @@ impl RenderSettings {
 }
 
 impl WindSettings {
-    pub fn from_tunables(store: &sf_tunables::Tunables) -> Self {
+    pub fn from_tunables(store: &ol_tunables::Tunables) -> Self {
         Self {
             scale: read(store, &tunables::WIND_SCALE),
             bend_per_mps: read(store, &tunables::BEND_PER_MPS),
@@ -368,7 +368,7 @@ fn drive(
     let (Some(residency), Some(inputs)) = (rt.residency.as_mut(), rt.inputs.as_ref()) else { return };
     let Some(viewer) = viewers.iter().next() else { return };
 
-    // Floating origin: render frame = world − the origin cell's frame (as `sf_scene::cell_offset`).
+    // Floating origin: render frame = world − the origin cell's frame (as `ol_scene::cell_offset`).
     let origin = origin.map_or(DVec3::ZERO, |o| WorldPos::new(o.cell, Vec3::ZERO).to_f64());
     let eye = origin + viewer.translation().as_dvec3();
     let p = [eye.x, eye.z];
@@ -441,8 +441,8 @@ fn drive(
         (None, Some(buffers)) => rt
             .still_air
             .get_or_insert_with(|| {
-                let mut b = ShaderBuffer::new(vec![[0.0_f32; 4]; sf_wind_bevy::DATA_VEC4S], RenderAssetUsages::default());
-                b.label = "sf_groundcover still air".into();
+                let mut b = ShaderBuffer::new(vec![[0.0_f32; 4]; ol_wind_bevy::DATA_VEC4S], RenderAssetUsages::default());
+                b.label = "ol_groundcover still air".into();
                 buffers.add(b)
             })
             .clone(),

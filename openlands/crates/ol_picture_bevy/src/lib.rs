@@ -19,7 +19,7 @@ use std::path::PathBuf;
 use bevy_app::{App, Plugin, Update};
 use bevy_ecs::prelude::*;
 use bevy_render::{Render, RenderApp, RenderSystems};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::TunablesAppExt;
 
 pub use queue::{PictureState, Pictures};
 pub use studio::{DrawProbe, PartsLeft};

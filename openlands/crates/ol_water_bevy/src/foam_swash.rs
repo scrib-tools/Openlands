@@ -13,7 +13,7 @@
 //! (Swash `foam.wgsl` verbatim maths), sampled by `water_material.wesl` under `water.foam.style = swash`.
 //!
 //! Inside the shore window the look reads the solver's full-resolution `foam`, `drift`, `slope` and `rollers` textures
-//! through the look images of [`FoamLookImages`]: `sf_shore_bevy` copies them into the Bevy images each frame (the
+//! through the look images of [`FoamLookImages`]: `ol_shore_bevy` copies them into the Bevy images each frame (the
 //! water material binds the images) and publishes [`WaterFoamLook`] (the grid's frame, the fade and the drift phase mix).
 
 #![allow(
@@ -234,7 +234,7 @@ impl FoamSwashMaps {
 }
 
 /// The solver-look images the water material binds for the Swash foam style inside the shore window: the solver's
-/// `foam`, `drift`, `slope` (cells²) and `rollers` (blocks²), copied into these Bevy images by `sf_shore_bevy`.
+/// `foam`, `drift`, `slope` (cells²) and `rollers` (blocks²), copied into these Bevy images by `ol_shore_bevy`.
 #[derive(Clone, Debug, Default)]
 pub struct FoamLookImages {
     pub foam: Handle<Image>,

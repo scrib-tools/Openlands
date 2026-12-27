@@ -1,5 +1,5 @@
 //! S3b: the GPU `sea_at` (`water_local_swell.wesl`, Swash `ocean/seaSample.ts`) against its CPU twin
-//! (`sf_water::local_swell::sea_at`), as a real headless wgpu compute run: inside and outside the square, with
+//! (`ol_water::local_swell::sea_at`), as a real headless wgpu compute run: inside and outside the square, with
 //! footprints, and the previous frame's swell (`local_swell_earlier`, for motion vectors).
 
 #![allow(clippy::cast_precision_loss, clippy::cast_possible_truncation, clippy::float_cmp)]
@@ -151,7 +151,7 @@ fn the_gpu_sea_at_agrees_with_the_cpu_twin() {
     let mut worst = 0.0f32;
     for (i, q) in queries.iter().enumerate() {
         let dt = q[3];
-        let cpu = sf_water::local_swell::sea_at(swell.domain, swell.shelf, swell.far, swell.reach, swell.heading, &swell.wave, &swell.amp, [q[0], q[1]], q[2]);
+        let cpu = ol_water::local_swell::sea_at(swell.domain, swell.shelf, swell.far, swell.reach, swell.heading, &swell.wave, &swell.amp, [q[0], q[1]], q[2]);
         let g = out[i];
         let gv = outv[i];
         for (a, b) in [(g[0], cpu.height), (g[1], cpu.slope[0]), (g[2], cpu.slope[1]), (g[3], cpu.lost), (gv[0], cpu.velocity[0]), (gv[1], cpu.velocity[1])] {
@@ -159,7 +159,7 @@ fn the_gpu_sea_at_agrees_with_the_cpu_twin() {
             worst = worst.max(d);
             assert!(a.is_finite() && d <= 2e-4 + 2e-3 * b.abs(), "query {i} {q:?}: gpu {a} vs cpu {b}");
         }
-        let [ratio, phase] = sf_water::local_swell::sea_breaking(swell.domain, swell.shelf, swell.far, swell.reach, &swell.wave, &swell.amp, [q[0], q[1]]);
+        let [ratio, phase] = ol_water::local_swell::sea_breaking(swell.domain, swell.shelf, swell.far, swell.reach, &swell.wave, &swell.amp, [q[0], q[1]]);
         let turn = (breaks[i][1] - phase).rem_euclid(std::f32::consts::TAU);
         assert!((breaks[i][0] - ratio).abs() <= 2e-3 && turn.min(std::f32::consts::TAU - turn) <= 1e-2, "query {i} breaking: gpu {:?} vs cpu {ratio} {phase}", breaks[i]);
         broke += u32::from(ratio > 0.5);
@@ -168,7 +168,7 @@ fn the_gpu_sea_at_agrees_with_the_cpu_twin() {
         for k in 0..12 {
             p.wave[k][3] += p.wave[k][2] * dt;
         }
-        let cpu_prev = sf_water::local_swell::sea_at(p.domain, p.shelf, p.far, p.reach, p.heading, &p.wave, &p.amp, [q[0], q[1]], q[2]);
+        let cpu_prev = ol_water::local_swell::sea_at(p.domain, p.shelf, p.far, p.reach, p.heading, &p.wave, &p.amp, [q[0], q[1]], q[2]);
         assert!((gv[2] - cpu_prev.height).abs() <= 2e-4 + 2e-3 * cpu_prev.height.abs(), "query {i} prev: gpu {} vs cpu {}", gv[2], cpu_prev.height);
         assert!((gv[3] - cpu_prev.lost).abs() <= 2e-4 + 2e-3 * cpu_prev.lost.abs(), "query {i} prev lost: gpu {} vs cpu {}", gv[3], cpu_prev.lost);
     }

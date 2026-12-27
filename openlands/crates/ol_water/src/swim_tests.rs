@@ -1,7 +1,7 @@
 //! FL-5c1: the swim rule's hysteresis, current, clamp, wading, dry cases and defaults.
 
 use glam::Vec3;
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 use crate::query::{Immersion, WaterSample};
 use crate::records::WaterKind;

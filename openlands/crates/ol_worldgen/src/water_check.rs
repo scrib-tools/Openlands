@@ -90,7 +90,7 @@ fn at(g: &Guide, x: f64, y: f64) -> f64 {
 /// # Errors
 /// A folder that does not read, or has no `water.json`.
 pub fn check(dir: &Path, before: Option<&Path>, limits: &Limits) -> Result<WaterReport> {
-    let tiles = GuideTiles::open(dir, sf_world::WorldspaceId::new("worldgen")).map_err(|e| Error::Invalid(format!("{}: {e}", dir.display())))?;
+    let tiles = GuideTiles::open(dir, ol_world::WorldspaceId::new("worldgen")).map_err(|e| Error::Invalid(format!("{}: {e}", dir.display())))?;
     let water = GuideWater::read(dir)?.ok_or_else(|| Error::Invalid(format!("{}: no water.json", dir.display())))?;
     let before = before.map(Guide::read).transpose()?;
     // Engine z runs south.

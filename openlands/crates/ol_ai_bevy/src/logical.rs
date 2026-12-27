@@ -1,5 +1,5 @@
 //! The tier-0 shell on the fixed tick (slice `AI10c1`; `docs/specs/ai.md` "Tiers and budget"):
-//! the store of logical states, the step and promote helpers that run `sf_ai`'s cores
+//! the store of logical states, the step and promote helpers that run `ol_ai`'s cores
 //! ([`LogicalState::step`], [`PromoteQueue`], [`resolve_promotion`]), the hold that keeps a
 //! queued actor at tier 0, the `ai.tier.promote_*` tunables and the stats `ai.stats` prints.
 //!
@@ -36,7 +36,7 @@
 //!   [`AiTierZero::fast_forward`] wrap the game's env in [`ScheduledEnv`], so window edges are
 //!   tier-0 events (`StoreEnv` wraps through it) and a skip pushes the same pairs as play.
 //! - **Free time** (`AI27c`): with [`AiAmbient`] inserted, [`AiTierZero::step_ambient`] and
-//!   [`AiTierZero::fast_forward_ambient`] wrap that env in [`sf_ai::AmbientEnv`] too (dusk, dawn
+//!   [`AiTierZero::fast_forward_ambient`] wrap that env in [`ol_ai::AmbientEnv`] too (dusk, dawn
 //!   and leave minutes as tier-0 events); the weather's own edges come from `crate::ambient`.
 //!
 //! Host only (tiers are host-authoritative). The store is plain data: `sf/ai` v2 saves every
@@ -51,17 +51,17 @@ use bevy_app::{App, FixedUpdate, Plugin};
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
 use bevy_time::{Fixed, Time};
-use sf_ai::{
+use ol_ai::{
     ActivityRef, ActorKey, DirectiveDone, DirectiveSource, DirectiveStack, EnteredFrom, FastForwardRules, GameTime, LogicalCtx, LogicalEnv, LogicalState, Placement,
     PromoteConfig, PromoteEnv, PromoteQueue, PromoteRequest, PromoteTick, Resolve, RouteRef, SavedLogical, ScheduleRules, ScheduledEnv, StackPolicy, Tier,
     Transition, TransitionInput, first_decide_after, resolve_promotion,
 };
-use sf_calendar::CalendarView;
-use sf_controller_bevy::ControllerSystems;
-use sf_ids::GameInstant;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Type, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world::{Location, PlacementId};
+use ol_calendar::CalendarView;
+use ol_controller_bevy::ControllerSystems;
+use ol_ids::GameInstant;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Type, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world::{Location, PlacementId};
 
 use crate::alloc::{AiAllocSettings, AiAllocStats, AiAllocSystems, AiTier, AllocState};
 use crate::ambient::{AiAmbient, AiAmbientSettings, AmbientSeams, TierZeroShelter};
@@ -174,13 +174,13 @@ impl AiLogical {
         std::mem::take(&mut self.edges)
     }
 
-    /// A granted demotion ([`sf_ai::demote`]): the body at `body` becomes tier 0 at `now`. Does
+    /// A granted demotion ([`ol_ai::demote`]): the body at `body` becomes tier 0 at `now`. Does
     /// nothing (false) when `key` is tier 0 already.
     pub fn demote(&mut self, key: ActorKey, body: Location, now: GameInstant) -> bool {
         if self.contains(key) {
             return false;
         }
-        self.insert(key, sf_ai::demote(body, now));
+        self.insert(key, ol_ai::demote(body, now));
         true
     }
 
@@ -403,7 +403,7 @@ pub fn step_logical(
 
 /// A time skip over the whole store (`MA7b`; rest, wait, travel): every stored state with a stack
 /// steps to `span.1` ([`LogicalState::step`], every event in order) and then goes through the
-/// adapter's `rules` ([`FastForwardRules::after_fast_forward`]), as [`sf_ai::fast_forward`] does
+/// adapter's `rules` ([`FastForwardRules::after_fast_forward`]), as [`ol_ai::fast_forward`] does
 /// for one actor; leaders before followers, each group in key order, whatever the due index says
 /// (a state not due still crosses the span). The due index is rebuilt; a state without a stack
 /// keeps its due instant. `events` gets every directive end of the span.
@@ -775,7 +775,7 @@ impl AiTierZero<'_> {
     }
 
     /// [`AiTierZero::step`] with the free-time edges too (`AI27c`): with [`AiAmbient`] inserted,
-    /// the env (through [`AiSchedules`] when it exists) is wrapped in its [`sf_ai::AmbientEnv`], so
+    /// the env (through [`AiSchedules`] when it exists) is wrapped in its [`ol_ai::AmbientEnv`], so
     /// a lamplighter's dusk and dawn and a shelterer's leave minute are tier-0 events. `seams`:
     /// the game's lamps and shelters (tier 0 casts no rays: [`TierZeroShelter`]).
     pub fn step_ambient(

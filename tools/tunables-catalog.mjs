@@ -1,18 +1,18 @@
 #!/usr/bin/env node
-// tunables-catalog.mjs: every tunable declared in the game's crates is in the game's catalog, so `bevyrrowind tunables
-// --md`, the person's `my-tunables` folder and `--set` checks know it (spec superfargoth/docs/specs/tunables.md
+// tunables-catalog.mjs: every tunable declared in the game's crates is in the game's catalog, so `scrib tunables
+// --md`, the person's `my-tunables` folder and `--set` checks know it (spec openlands/docs/specs/tunables.md
 // "Self-documentation"). A sibling of tunables-census.mjs, which finds values that are not declared at all.
 // Node >= 18, no dependencies, no build. Run from anywhere:
 //
 //   node tools/tunables-catalog.mjs --check       fail (exit 1) for each declared tunable no catalogued list holds, with its
 //                                                 file:line and the line to add, and for each list it cannot follow
 //   node tools/tunables-catalog.mjs --self-test   the check on made-up crates, passing and failing ones
-//   node tools/tunables-catalog.mjs --list        the catalogued names, sorted (`bevyrrowind tunables --json` has the same)
+//   node tools/tunables-catalog.mjs --list        the catalogued names, sorted (`scrib tunables --json` has the same)
 //
 // How: a small reader of Rust, no line patterns. It follows `mod` from each crate's root, expands `macro_rules!`, and
 // evaluates `CATALOG` (`mw_devtools_bevy/src/perf/tunables.rs`) and `live_switches::LIVE`, the two lists `catalog`
 // chains, through `use`, `pub use` (globs, renames), slices, arrays, struct fields and indexes. Declared = every
-// `def!(..)` and `sf_tunables::Def::new(..)` left after expansion, wherever it stands. The two are compared by name (the
+// `def!(..)` and `ol_tunables::Def::new(..)` left after expansion, wherever it stands. The two are compared by name (the
 // store has one namespace; a game's copy of a def carries the framework's name). An entry it cannot evaluate is an error.
 //
 // Declared at run time: a `Spec` / console `VarSpec` built in code is a tunable no list can hold, so it fails too. Declare
@@ -27,22 +27,22 @@
 // Not looked at, on purpose:
 //   - test code: a `cfg` that is false without `test`, the files only such a `mod` reaches, and `tests/`, `examples/`,
 //     `benches/` (no `mod` reaches them): their tunables are fixtures with made-up names;
-//   - crates the game does not link (`sf_sample`, `mw_testkit`): the closure of `bevyrrowind/apps/bevyrrowind`
+//   - crates the game does not link (`ol_sample`, `mw_testkit`): the closure of `scrib/apps/scrib`
 //     over the manifests' normal and optional dependencies decides, not a list here. The sample game registers its own
 //     `TUNABLES`; in this game's catalog they would be settings that do nothing. The day the game links one, it counts;
-//   - vendored crates (`*/vendor`, `superfargoth/plugins`): not workspace members, and they declare none.
+//   - vendored crates (`*/vendor`, `openlands/plugins`): not workspace members, and they declare none.
 // Cannot see: a declaration made by a procedural macro, and whether a catalogued tunable is registered or read.
 
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const APP = "bevyrrowind/apps/bevyrrowind";
+const APP = "scrib/apps/scrib";
 const CATALOG = { crate: "mw_devtools_bevy", path: ["perf", "tunables", "CATALOG"] };
 const LIVE = { crate: "mw_devtools_bevy", path: ["live_switches", "LIVE"] };
 // The crate above the catalog's: `mw_devtools_bevy` cannot name its tunables, `quality_presets::start_store` adds this list.
 const ABOVE = { crate: "mw_exterior_bevy", path: ["quality_presets", "CATALOG"] };
-const CORE = "sf_tunables"; // `def!`, `Def`, `Spec`
+const CORE = "ol_tunables"; // `def!`, `Def`, `Spec`
 const OPT_OUT = /^\/\/[/!]?\s*tunables:\s*not in the catalog\b\s*(?:\(([^)]*)\))?/;
 
 // ---- Rust, read into token trees ------------------------------------------------------------------------------
@@ -559,7 +559,7 @@ function analyse(read, dirs) {
         } else scan(args.kids, mod, line);
         i = end + 1;
       } else if (path.length > 1 && group(ts[end], "(") && ["Spec", "VarSpec"].includes(path[path.length - 2].v)
-        && ![CORE, "sf_console"].includes(mod.crate.name) && isCore(mod, path.slice(0, -1), "Spec")) {
+        && ![CORE, "ol_console"].includes(mod.crate.name) && isCore(mod, path.slice(0, -1), "Spec")) {
         runtime.push({ name: text(split(ts[end].kids, ",")[0] ?? [], mod) ?? `(${brief(split(ts[end].kids, ",")[0] ?? [])})`, line: t.line, item: line, mod });
         scan(ts[end].kids, mod, line);
         i = end;
@@ -755,20 +755,20 @@ function selfTest() {
     const crate = (name, deps) => `[package]\nname = "${name}"\n[dependencies]\n${deps.map((d) => `${d}.workspace = true`).join("\n")}\n[dev-dependencies]\nballoon.workspace = true\n`;
     const files = {
       "Cargo.toml": '[workspace.dependencies]\nkite = { path = "crates/kite" }\n',
-      [`${APP}/Cargo.toml`]: crate("bevyrrowind", ["mw_devtools_bevy"]),
+      [`${APP}/Cargo.toml`]: crate("scrib", ["mw_devtools_bevy"]),
       [`${APP}/src/main.rs`]: "fn main() {}",
-      "d/Cargo.toml": crate("mw_devtools_bevy", ["kite", "sf_tunables"]),
+      "d/Cargo.toml": crate("mw_devtools_bevy", ["kite", "ol_tunables"]),
       "d/src/lib.rs": "pub mod perf { pub mod tunables; } pub mod live_switches;",
-      "d/src/perf/tunables.rs": `use sf_tunables::AnyDef;\npub const CATALOG: &[(&str, &[&dyn AnyDef])] = &[\n${catalog},\n];`,
-      "d/src/live_switches.rs": `use sf_tunables::Def;
+      "d/src/perf/tunables.rs": `use ol_tunables::AnyDef;\npub const CATALOG: &[(&str, &[&dyn AnyDef])] = &[\n${catalog},\n];`,
+      "d/src/live_switches.rs": `use ol_tunables::Def;
         macro_rules! row { ($s:ident owned $d:path) => { Row { s: S::$s, def: &$d } }; ($s:ident $n:literal) => { Row { s: S::$s, def: &Def::<bool>::new($n, true).help("x") } }; }
         pub static LIVE: &[Row] = &[row!(Sun "sun.enabled"), row!(Tail owned kite::TAIL)];`,
-      "k/Cargo.toml": crate("kite", ["sf_tunables"]),
-      "k/src/lib.rs": `use sf_tunables::{AnyDef, Def, def};\npub const TAIL: Def<bool> = def!("kite.tail" = true);\n${kite}`,
-      "t/Cargo.toml": crate("sf_tunables", []),
+      "k/Cargo.toml": crate("kite", ["ol_tunables"]),
+      "k/src/lib.rs": `use ol_tunables::{AnyDef, Def, def};\npub const TAIL: Def<bool> = def!("kite.tail" = true);\n${kite}`,
+      "t/Cargo.toml": crate("ol_tunables", []),
       "t/src/lib.rs": CORE_SRC,
-      "b/Cargo.toml": crate("balloon", ["sf_tunables"]),
-      "b/src/lib.rs": 'pub const LIFT: sf_tunables::Def<f32> = sf_tunables::def!(float "balloon.lift" = 1.0);',
+      "b/Cargo.toml": crate("balloon", ["ol_tunables"]),
+      "b/src/lib.rs": 'pub const LIFT: ol_tunables::Def<f32> = ol_tunables::def!(float "balloon.lift" = 1.0);',
       ...more,
     };
     return analyse((p) => files[p] ?? null, [APP, "d", "k", "t", "b", ...(more["e/Cargo.toml"] ? ["e"] : [])]);
@@ -777,21 +777,21 @@ function selfTest() {
   const LIST = "pub const TUNABLES: &[&dyn AnyDef] = &[&A];\n";
   /** The app links `mw_exterior_bevy` too, with two tunables, one of them in the list `rows` may name. */
   const above = (rows) => run(A + LIST, undefined, {
-    [`${APP}/Cargo.toml`]: '[package]\nname = "bevyrrowind"\n[dependencies]\nmw_devtools_bevy.workspace = true\nmw_exterior_bevy.workspace = true\n',
-    "e/Cargo.toml": '[package]\nname = "mw_exterior_bevy"\n[dependencies]\nkite.workspace = true\nmw_devtools_bevy.workspace = true\nsf_tunables.workspace = true\n',
-    "e/src/lib.rs": `pub mod worldgen { use sf_tunables::*; pub const A: Def<f32> = def!(float "exterior.a" = 1.0);
+    [`${APP}/Cargo.toml`]: '[package]\nname = "scrib"\n[dependencies]\nmw_devtools_bevy.workspace = true\nmw_exterior_bevy.workspace = true\n',
+    "e/Cargo.toml": '[package]\nname = "mw_exterior_bevy"\n[dependencies]\nkite.workspace = true\nmw_devtools_bevy.workspace = true\nol_tunables.workspace = true\n',
+    "e/src/lib.rs": `pub mod worldgen { use ol_tunables::*; pub const A: Def<f32> = def!(float "exterior.a" = 1.0);
       pub const TUNABLES: &[&dyn AnyDef] = &[&A];
       pub const B: Def<f32> = def!(float "exterior.b" = 1.0); }
-      pub mod quality_presets { use sf_tunables::*; use crate::worldgen; ${rows ? `pub const CATALOG: &[(&str, &[&dyn AnyDef])] = &[${rows}];` : ""} }`,
+      pub mod quality_presets { use ol_tunables::*; use crate::worldgen; ${rows ? `pub const CATALOG: &[(&str, &[&dyn AnyDef])] = &[${rows}];` : ""} }`,
   });
   // [what, result, the errors: one pattern each]
   const cases = [
     ["a def in a catalogued list; the live switches; a crate the game does not link", run(A + LIST), []],
     ["a def in no list", run(`${A}${LIST}pub const B: Def<f32> = def!(float "kite.b" = 1.0);`), [/^k\/src\/lib\.rs:5: kite\.b is not in .* add it to TUNABLES \(k\/src\/lib\.rs:4\)$/]],
-    ["a list the catalog does not hold", run(`${A}${LIST}pub mod string { use sf_tunables::*; pub const LEN: Def<f32> = def!(float "kite.string.len" = 1.0); pub const TUNABLES: &[&dyn AnyDef] = &[&LEN]; }`),
+    ["a list the catalog does not hold", run(`${A}${LIST}pub mod string { use ol_tunables::*; pub const LEN: Def<f32> = def!(float "kite.string.len" = 1.0); pub const TUNABLES: &[&dyn AnyDef] = &[&LEN]; }`),
       [/kite\.string\.len is not .* add `\("kite::string", kite::string::TUNABLES\),` at the end of CATALOG/]],
-    ["a module without a list", run(`${A}${LIST}pub mod reel;`, undefined, { "k/src/reel.rs": 'use sf_tunables::{Def, def};\n// a reel\npub const R: Def<f32> =\n    def!(float "kite.reel" = 1.0);' }), [/^k\/src\/reel\.rs:4: kite\.reel .*put it in a `pub const TUNABLES/]],
-    ["a def in a function, by the type's full path", run(`${A}${LIST}fn f() { let x = sf_tunables::Def::<f32>::new("kite.hidden", 1.0); }`), [/kite\.hidden/]],
+    ["a module without a list", run(`${A}${LIST}pub mod reel;`, undefined, { "k/src/reel.rs": 'use ol_tunables::{Def, def};\n// a reel\npub const R: Def<f32> =\n    def!(float "kite.reel" = 1.0);' }), [/^k\/src\/reel\.rs:4: kite\.reel .*put it in a `pub const TUNABLES/]],
+    ["a def in a function, by the type's full path", run(`${A}${LIST}fn f() { let x = ol_tunables::Def::<f32>::new("kite.hidden", 1.0); }`), [/kite\.hidden/]],
     ["through `pub use`: renamed, glob, and a list of a list's elements", run(`${A}pub mod inner { use super::*; pub const MORE: &[&dyn AnyDef] = &[&super::A]; pub mod deep { pub use super::MORE as DEEP; } }\npub use inner::deep::*; pub const TUNABLES: &[&dyn AnyDef] = &[DEEP[0]];`), []],
     ["a macro that declares items, one of them not listed", run(`macro_rules! knob { ($(#[$m:meta])* $n:ident, $id:literal = $v:literal, $lo:literal..$hi:literal) => { $(#[$m])* pub const $n: Def<f32> = def!(float $id = $v).range($lo, $hi); }; }
       knob!(/// doc\n A, "kite.a" = 0.5, -1.0..1.0);\n knob!(B, "kite.b" = 0.5, 0.0..1.0);\n${LIST}`), [/^k\/src\/lib\.rs:6: kite\.b is not/]],
@@ -799,7 +799,7 @@ function selfTest() {
       macro_rules! all { ($($i:literal),*) => { [$( &KINDS[$i].s as &dyn AnyDef, &KINDS[$i].w, )*] }; }
       const KINDS: [Kind; 3] = [kind!("a"), kind!("b"), kind!("c")]; const ALL: [&dyn AnyDef; 4] = all!(0, 1); pub const TUNABLES: &[&dyn AnyDef] = &ALL;`), [/kite\.c\.s is not/, /kite\.c\.w is not/]],
     ["a list built by code is an error, never a pass", run(`${A}pub const TUNABLES: &[&dyn AnyDef] = &{ join() };`), [/kite\.a is not in/, /cannot be followed here: .*join/]],
-    ["`use x::{self as y}`", run(`pub mod maths { use sf_tunables::*; pub const M: Def<f32> = def!(float "kite.m" = 1.0); }\npub mod top { use crate::maths::{self as m}; pub const TUNABLES: &[&dyn AnyDef] = &[&m::M]; }\npub use top::TUNABLES;`), []],
+    ["`use x::{self as y}`", run(`pub mod maths { use ol_tunables::*; pub const M: Def<f32> = def!(float "kite.m" = 1.0); }\npub mod top { use crate::maths::{self as m}; pub const TUNABLES: &[&dyn AnyDef] = &[&m::M]; }\npub use top::TUNABLES;`), []],
     ["a function that finishes a def", run(`const fn gp(d: Def<f32>, s: Source) -> Def<f32> { d.source(s) }\npub const A: Def<f32> = gp(def!(float "kite.a" = 1.0).range(0.0, 1.0), Source::Guess);\n${LIST}`), []],
     ["a list that leads nowhere", run(A, '("kite", kite::GONE)'), [/kite\.a is not in/, /cannot be followed here: .*kite :: GONE/]],
     ["a name code makes", run(`${A}${LIST}fn f() { Def::new(&format!("kite.{x}"), 1.0); }`), [/whose name this script cannot read/]],
@@ -807,8 +807,8 @@ function selfTest() {
     ["test code", run(`${A}${LIST}#[cfg(test)] mod tests;\n#[cfg(all(test, windows))] pub const T: Def<f32> = def!(float "kite.t" = 1.0);\n#[cfg(test)] mod t { const U: X = def!(float "kite.u" = 1.0); }`, undefined, { "k/src/tests.rs": 'const V: X = def!(float "kite.v" = 1.0);' }), []],
     ["what `not(test)` or a feature marks still counts", run(`${A}${LIST}#[cfg(not(test))] pub const N: Def<f32> = def!(float "kite.n" = 1.0);\n#[cfg(any(test, feature = "dev"))] pub const O: Def<f32> = def!(float "kite.o" = 1.0);`), [/kite\.n is not/, /kite\.o is not/]],
     ["comments and strings declare nothing", run(`${A}${LIST}// def!(float "kite.c" = 1.0)\n/* /* */ def!(float "kite.d" = 1.0) */ const S: &str = r#"def!(float "kite.e" = 1.0)"#; const C: char = '"'; fn f<'a>() {}`), []],
-    ["a console variable", run(`${A}${LIST}use sf_tunables::Spec as VarSpec;\nfn f() { add(VarSpec::bool("kite.draw", true).help("x")); }`), [/^k\/src\/lib\.rs:6: kite\.draw is declared at run time/]],
-    ["an opt-out with a reason, over an attribute, on a console variable", run(`${A}${LIST}// tunables: not in the catalog (made up)\n#[rustfmt::skip]\npub const B: Def<f32> =\n def!(float "kite.b" = 1.0);\nfn f() {\n let c = 1;\n // tunables: not in the catalog (made up)\n sf_tunables::Spec::bool("kite.draw", true); }`), []],
+    ["a console variable", run(`${A}${LIST}use ol_tunables::Spec as VarSpec;\nfn f() { add(VarSpec::bool("kite.draw", true).help("x")); }`), [/^k\/src\/lib\.rs:6: kite\.draw is declared at run time/]],
+    ["an opt-out with a reason, over an attribute, on a console variable", run(`${A}${LIST}// tunables: not in the catalog (made up)\n#[rustfmt::skip]\npub const B: Def<f32> =\n def!(float "kite.b" = 1.0);\nfn f() {\n let c = 1;\n // tunables: not in the catalog (made up)\n ol_tunables::Spec::bool("kite.draw", true); }`), []],
     ["an opt-out without a reason", run(`${A}${LIST}// tunables: not in the catalog\npub const B: Def<f32> = def!(float "kite.b" = 1.0);`), [/kite\.b is not/, /needs a reason/]],
     ["a stale opt-out, and one at nothing", run(`// tunables: not in the catalog (made up)\n${A}${LIST}\n// tunables: not in the catalog (made up)\nfn f() {}`), [/opt-out of kite\.a is stale/, /no declaration at it/]],
     ["the crate above the catalog's: its own list, one not in it", above('("e::worldgen", worldgen::TUNABLES)'), [/^e\/src\/lib\.rs:3: exterior\.b .*add it to TUNABLES/]],
@@ -838,7 +838,7 @@ if (process.argv.length !== 3 || !["--check", "--self-test", "--list"].includes(
 if (mode === "--self-test") process.exit(selfTest());
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const dirs = ["superfargoth/crates", "bevyrrowind/crates", "bevyrrowind/apps"].flatMap((d) => readdirSync(join(root, d), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => `${d}/${e.name}`)).sort();
+const dirs = ["openlands/crates", "scrib/crates", "scrib/apps"].flatMap((d) => readdirSync(join(root, d), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => `${d}/${e.name}`)).sort();
 const result = analyse((p) => (existsSync(join(root, p)) ? readFileSync(join(root, p), "utf8").replace(/\r\n?/g, "\n") : null), dirs);
 if (mode === "--list") {
   console.log(result.catalogued.join("\n"));

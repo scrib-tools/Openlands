@@ -2,8 +2,8 @@
 //! camera froxel grid of its own per view under or split by the water, injected with the key light
 //! the water scatters toward the eye (its CSM, its cloud cookie, the caustics at each froxel's depth,
 //! the body's Henyey-Greenstein phase) and integrated front to back per channel
-//! (`water_shafts.wesl`; CPU twin `sf_water::shafts`). Layout and maths are `sf_atmos::froxel`'s
-//! (through `sf_water::shafts`): exponential slices from the eye, per-froxel jitter, a reprojected
+//! (`water_shafts.wesl`; CPU twin `ol_water::shafts`). Layout and maths are `ol_atmos::froxel`'s
+//! (through `ol_water::shafts`): exponential slices from the eye, per-froxel jitter, a reprojected
 //! history clipped to the 3×3 neighbourhood (the inject's 14² tile + apron).
 //!
 //! Runs only where the underwater post draws (the view carries an [`UnderwaterUniform`], so never
@@ -34,10 +34,10 @@ use bevy_render::texture::{FallbackImage, GpuImage};
 use bevy_render::view::ExtractedView;
 use bevy_render::{Extract, ExtractSchedule, Render, RenderApp, RenderStartup, RenderSystems};
 use bevy_shader::Shader;
-use sf_tunables::{def, Cost, Def, Effect, FeatureSwitch, Group, Lifetime, Scope, Source, Unit};
-use sf_water::caustics::{flat_refracted, key_light};
-use sf_water::shafts::{frame_jitter, history_valid, inject_groups, FroxelJitter, FroxelSettings, ShaftsRun, ShaftsSettings, StoredExposure};
-use sf_water::underwater::sun_term;
+use ol_tunables::{def, Cost, Def, Effect, FeatureSwitch, Group, Lifetime, Scope, Source, Unit};
+use ol_water::caustics::{flat_refracted, key_light};
+use ol_water::shafts::{frame_jitter, history_valid, inject_groups, FroxelJitter, FroxelSettings, ShaftsRun, ShaftsSettings, StoredExposure};
+use ol_water::underwater::sun_term;
 
 use crate::caustics::{light_pairs, LightItem};
 use crate::render::WaterRender;
@@ -76,9 +76,9 @@ pub const WATER_SHAFTS_HISTORY: Def<f32> = def!(float "water.shafts.history" = 0
     .lifetime(Lifetime::Live)
     .group(Group::Water);
 
-/// This module's tunables (the host registers and binds them, U6b2), with `sf_water::shafts::TUNABLES`
+/// This module's tunables (the host registers and binds them, U6b2), with `ol_water::shafts::TUNABLES`
 /// (near, far, strength).
-pub const SHAFTS_TUNABLES: &[&dyn sf_tunables::AnyDef] = &[&WATER_SHAFTS, &WATER_SHAFTS_SLICES, &WATER_SHAFTS_HISTORY];
+pub const SHAFTS_TUNABLES: &[&dyn ol_tunables::AnyDef] = &[&WATER_SHAFTS, &WATER_SHAFTS_SLICES, &WATER_SHAFTS_HISTORY];
 
 /// The volume's tiles across and down on High and Ultra (spec "Volume": 160 × 90, 16 px tiles at 1440p).
 pub const SHAFTS_TILES: [u32; 2] = [160, 90]; // tunables: const (layout: the spec's grid, the tier picks it)
@@ -90,7 +90,7 @@ pub const ULTRA_SLICES: u32 = 64; // tunables: const (layout: the tier's grid, s
 /// texture on every adapter.
 const SHAFTS_FORMAT: TextureFormat = TextureFormat::Rgba16Float; // tunables: const (format: texture format)
 
-/// The shafts settings (bound live by the host from [`SHAFTS_TUNABLES`] and `sf_water::shafts::TUNABLES`).
+/// The shafts settings (bound live by the host from [`SHAFTS_TUNABLES`] and `ol_water::shafts::TUNABLES`).
 #[derive(Resource, Clone, Copy, Debug, PartialEq)]
 pub struct WaterShaftsSettings {
     /// The switch ([`WATER_SHAFTS`]).
@@ -99,7 +99,7 @@ pub struct WaterShaftsSettings {
     pub slices: u32,
     /// The history's weight ([`WATER_SHAFTS_HISTORY`]).
     pub history: f32,
-    /// Near, far, strength (`sf_water::shafts`).
+    /// Near, far, strength (`ol_water::shafts`).
     pub core: ShaftsSettings,
 }
 
@@ -225,7 +225,7 @@ impl ShaftsHistory {
             valid,
             prev_clip_from_world: if valid { self.prev_clip_from_world } else { clip_from_world },
             prev_camera: if valid { self.camera } else { camera },
-            origin_shift: if valid { (origin_cell - self.origin_cell).as_vec3() * sf_coords::GRID_CELL } else { Vec3::ZERO },
+            origin_shift: if valid { (origin_cell - self.origin_cell).as_vec3() * ol_coords::GRID_CELL } else { Vec3::ZERO },
             history_exposure: if valid { history_exposure } else { 1.0 },
             write_a: self.runs.is_multiple_of(2),
             jitter_frame: self.runs,
@@ -341,7 +341,7 @@ pub(crate) fn extract(
     settings: Extract<Res<WaterShaftsSettings>>,
     (quality, water_frame): (Extract<Res<WaterQuality>>, Extract<Res<WaterFrame>>),
     (medium, height): (Extract<Res<WaterMediumSettings>>, Extract<Res<WaterWaveHeight>>),
-    lights: Extract<Query<LightItem, Without<sf_view_bevy::Offscreen>>>,
+    lights: Extract<Query<LightItem, Without<ol_view_bevy::Offscreen>>>,
     cameras: Extract<Query<ShaftsCameraItem, With<bevy_camera::Camera3d>>>,
     mut frame: Local<u32>,
 ) {

@@ -2,12 +2,12 @@
 //! mapping from a [`Kind`] and its [`Measured`] shape. The bake (`IN32b`) fills [`Measured`] from the
 //! census shapes; the shell (`IN32c`) indexes the defs.
 //!
-//! Conventions (interaction.md "Using a slot", `sf_interaction_bevy::seat`): positions are in the
+//! Conventions (interaction.md "Using a slot", `ol_interaction_bevy::seat`): positions are in the
 //! object's frame, metres, Y up; a slot frame is the user's **root on the floor** (y = 0; `band`
 //! carries the surface height and picks the clip band) and its +Z is the way the user faces; an
 //! entrance's approach point is on the floor where the enter clip starts. Pose families and verbs
 //! are data: the measuring tells [`Shape`]s apart, and the `measured` map of the `sf.interact.clip_family` records
-//! (`bevyrrowind/base/records/interaction.ron`, keyed by the shape's name as written here: `Chair`, `BedEdge`) gives
+//! (`scrib/base/records/interaction.ron`, keyed by the shape's name as written here: `Chair`, `BedEdge`) gives
 //! each its clip family (`seat.chair`), whose kind (`seat`) is the slot's pose family; a shape no record names gets no
 //! slot. Verbs `sit` / `lie` / `lean` ([`crate::activation::verb`]). The clip families are the
 //! contract (interaction.md "Using a slot" 6): the bake names its slots after them,
@@ -59,13 +59,13 @@
 use std::collections::BTreeMap;
 
 use glam::{Quat, Vec3};
-use sf_interaction::data::clip_kind;
+use ol_interaction::data::clip_kind;
 use serde::{Deserialize, Serialize};
-use sf_interaction::{
+use ol_interaction::{
     ClipFamily, DOOR_OPEN, DoorDef, Entrance, Frame, IkTargets, InteractableDef, Occupancy, Side, SlotDef, SlotKind,
     TagFilter, TagId, VERB_CLOSE, VERB_OPEN, VERB_SLEEP, VerbDef,
 };
-use sf_records::RecordId;
+use ol_records::RecordId;
 use smallvec::{SmallVec, smallvec};
 
 use crate::activation::{self, RecordClass, verb};
@@ -235,7 +235,7 @@ fn pose(family: &str, clips: &str, verb: &str, local: Frame, band: f32) -> SlotD
 /// The def of a census furniture base record, or `None` (shelves; the `sit` switch off; a
 /// degenerate shape: non-positive or non-finite footprint or top).
 ///
-/// `families`: each [`Shape`]'s clip family, by its name (`sf_interaction::data::measured_families`).
+/// `families`: each [`Shape`]'s clip family, by its name (`ol_interaction::data::measured_families`).
 pub fn def_for(base: &RecordId, kind: Kind, m: &Measured, p: &FurnitureParams, families: &BTreeMap<String, String>) -> Option<InteractableDef> {
     if !p.sit {
         return None;

@@ -1,4 +1,4 @@
-// sf_water_bevy: the Swash shore maths kept as a library for the water level map (M3, M4; `shore-sim.md` "Today's
+// ol_water_bevy: the Swash shore maths kept as a library for the water level map (M3, M4; `shore-sim.md` "Today's
 // build": the patches and the `SHORE` vertex path are retired, R1). Verbatim from Swash at commit `339d120`
 // (MIT, Copyright (c) 2026 Zicore): `src/render/common.wgsl:5-29` (`domain_uv`, `domain_mask`, `sample_smooth`),
 // `src/render/materials/water.wgsl:88-94` (`water_level_at`), `src/render/materials/sand.wgsl:126-133` (`bed_shape`)

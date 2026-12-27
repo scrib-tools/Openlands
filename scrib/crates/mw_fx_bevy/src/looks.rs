@@ -1,4 +1,4 @@
-//! Skin, eyes and hair in the game (superfargoth `docs/specs/skin-eyes-hair.md`): [`SkinPlugin`] with its looks
+//! Skin, eyes and hair in the game (openlands `docs/specs/skin-eyes-hair.md`): [`SkinPlugin`] with its looks
 //! and styles read through the VFS
 //! ([`Looks::PATH`], [`Styles::PATH`], a mod's file wins), again when a dev build sees one saved. Off until `character.looks.enabled` is on.
 
@@ -8,9 +8,9 @@ use bevy_app::{App, Plugin, PreUpdate};
 use bevy_ecs::prelude::*;
 use bevy_log::warn;
 use mw_boot_bevy::hot_reload::DataChanged;
-use sf_skin_bevy::look::LooksError;
-use sf_skin_bevy::{BodyLooks, BodyStyles, Looks, SkinPlugin, Styles};
-use sf_vfs::{Vfs, VfsPath};
+use ol_skin_bevy::look::LooksError;
+use ol_skin_bevy::{BodyLooks, BodyStyles, Looks, SkinPlugin, Styles};
+use ol_vfs::{Vfs, VfsPath};
 
 #[cfg(test)]
 #[path = "looks_tests.rs"]

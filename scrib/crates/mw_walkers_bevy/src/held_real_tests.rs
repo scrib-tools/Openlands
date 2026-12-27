@@ -4,7 +4,7 @@
 //! interaction runtime with the base mod's `object_use.ron`. No hand-fed bones: the host samples the drawn
 //! skeleton. Before the fix the runtime stepped the new use before the host's first sample, ended it with
 //! `NoBone("Bip01 R Hand")` and the carrier dropped the prop in the same second (the grip lab's log, BG-210).
-//! Skips without an install or a bake (run `bevyrrowind bake`).
+//! Skips without an install or a bake (run `scrib bake`).
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -14,22 +14,22 @@ use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
 use bevy_transform::components::Transform;
-use sf_anim_bevy::{AnimAsset, AnimLod, AnimTier, Animator, SfAnimPlugin};
-use sf_controller_bevy::Mover;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction_bevy::sf_interaction::data::{Vocabulary, register_kinds};
-use sf_interaction_bevy::{ActiveUse, InteractionPlugin, ObjectUseData, PropPlacement, UseProp, rebuild_interaction_data, rebuild_object_use_data};
-use sf_physics_bevy::sf_physics::{BodyDesc, BodyKind, Layer, ShapeRef};
-use sf_physics_bevy::{HeldAttach, Holder, ItemBase, ItemPivot, Physics, PhysicsPlugin, PhysicsStreaming};
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_tunables_bevy::sf_tunables::Value;
-use sf_tunables_bevy::{Tunables, TunablesPlugin};
-use sf_world::{PlacementId, RecordRef, WorldspaceId};
-use sf_world_bevy::ActiveWorldspace;
-use sf_world_bevy::big_space::prelude::CellCoord;
+use ol_anim_bevy::{AnimAsset, AnimLod, AnimTier, Animator, OlAnimPlugin};
+use ol_controller_bevy::Mover;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction_bevy::ol_interaction::data::{Vocabulary, register_kinds};
+use ol_interaction_bevy::{ActiveUse, InteractionPlugin, ObjectUseData, PropPlacement, UseProp, rebuild_interaction_data, rebuild_object_use_data};
+use ol_physics_bevy::ol_physics::{BodyDesc, BodyKind, Layer, ShapeRef};
+use ol_physics_bevy::{HeldAttach, Holder, ItemBase, ItemPivot, Physics, PhysicsPlugin, PhysicsStreaming};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_tunables_bevy::ol_tunables::Value;
+use ol_tunables_bevy::{Tunables, TunablesPlugin};
+use ol_world::{PlacementId, RecordRef, WorldspaceId};
+use ol_world_bevy::ActiveWorldspace;
+use ol_world_bevy::big_space::prelude::CellCoord;
 
-use sf_people_bevy::held_host::{HUMANOID_FAMILY, HeldDrawn, joint_world};
-use sf_people_bevy::npc_hold::HoldProp;
+use ol_people_bevy::held_host::{HUMANOID_FAMILY, HeldDrawn, joint_world};
+use ol_people_bevy::npc_hold::HoldProp;
 use crate::walkers::test_harness::spawn_wanderer;
 
 static OBJECT_USE: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| mw_base::GAME.text("records/object_use.ron"));
@@ -49,7 +49,7 @@ pub(crate) fn real_app(ws: &WorldspaceId) -> App {
 /// [`real_app`] with `patches` (a record file, empty: none) applied over the base mod's object uses.
 pub(crate) fn real_app_with(ws: &WorldspaceId, patches: &str) -> App {
     let mut app = App::new();
-    app.add_plugins((TimePlugin, TunablesPlugin, PhysicsPlugin::default(), InteractionPlugin, SfAnimPlugin))
+    app.add_plugins((TimePlugin, TunablesPlugin, PhysicsPlugin::default(), InteractionPlugin, OlAnimPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .insert_resource(ActiveWorldspace(Some(ws.clone())));
     crate::walkers::add_held(&mut app);
@@ -125,7 +125,7 @@ fn hold_cup(asset: &Arc<AnimAsset>, bones_wait_s: Option<f64>) -> (App, Worldspa
     let mut app = real_app(&ws);
     if let Some(v) = bones_wait_s {
         let mut t = app.world_mut().resource_mut::<Tunables>();
-        let id = t.0.id_of(&sf_interaction_bevy::USE_BONES_WAIT_S).expect("registered").untyped();
+        let id = t.0.id_of(&ol_interaction_bevy::USE_BONES_WAIT_S).expect("registered").untyped();
         t.0.set(id, Value::Float(v)).expect("in range");
     }
     let walker = spawn_drawn_walker(&mut app, &ws, WorldPos::ORIGIN, asset);
@@ -189,8 +189,8 @@ fn every_hand_pose_resolves_on_the_stock_skeleton() {
     println!("finger joints: {fingers:?}");
     let mut misses = Vec::new();
     for name in table.poses.keys() {
-        for side in [sf_interaction_bevy::object_use::LEFT, sf_interaction_bevy::object_use::RIGHT] {
-            if let Err(e) = sf_interaction_bevy::hand_pose_rotations(&table, HUMANOID_FAMILY, name, side, &asset.skeleton) {
+        for side in [ol_interaction_bevy::object_use::LEFT, ol_interaction_bevy::object_use::RIGHT] {
+            if let Err(e) = ol_interaction_bevy::hand_pose_rotations(&table, HUMANOID_FAMILY, name, side, &asset.skeleton) {
                 misses.push(format!("{name} side {side}: {e:?}"));
             }
         }
@@ -218,8 +218,8 @@ pub(crate) fn running(app: &App, walker: Entity) -> Option<String> {
 /// capsule (0.3 m) leaves it, 0.35 m from the table's edge.
 #[test]
 fn an_npc_picks_up_carries_drinks_and_puts_down_a_cup_on_the_baked_clips() {
-    use sf_people_bevy::npc_hold::UseHeld;
-    use sf_records::RecordId;
+    use ol_people_bevy::npc_hold::UseHeld;
+    use ol_records::RecordId;
     let Some(asset) = baked_humanoid() else { return };
     let ws = WorldspaceId::new("held_seq");
     let mut app = real_app(&ws);
@@ -305,7 +305,7 @@ pub(crate) fn current_body(skeleton: &str) -> Option<Arc<AnimAsset>> {
     mw_testkit::body(skeleton)
 }
 
-/// The clip library the real-install tests bake from loads whenever `BEVYRROWIND_ANIM_SOURCES` names it (always runs,
+/// The clip library the real-install tests bake from loads whenever `SCRIB_ANIM_SOURCES` names it (always runs,
 /// no install needed): the folder exists, holds library files, and the cup's pick-up and put-down slots resolve to
 /// one of them. A typo in the path fails here, where the real-install tests would only print SKIPPED.
 #[test]
@@ -381,11 +381,11 @@ fn trunk_weight(app: &App, walker: Entity) -> f32 {
 /// scale `scale` standing at `from` (m from the origin), on the game's schedule (`asset`'s graph); `set`: tunable
 /// overrides.
 #[allow(clippy::too_many_lines)] // one round, measured tick by tick
-fn reach_and_place(asset: &Arc<AnimAsset>, top: f32, scale: f32, from: Vec3, set: &[(&sf_tunables_bevy::sf_tunables::Def<f32>, f64)]) -> ReachPlace {
-    use sf_people_bevy::npc_hold::{ReachRefused, TakenFrom, UseHeld};
-    use sf_interaction_bevy::{UseClock, UseHands};
-    use sf_interaction_bevy::sf_interaction::use_run::limb_angle_deg;
-    use sf_records::RecordId;
+fn reach_and_place(asset: &Arc<AnimAsset>, top: f32, scale: f32, from: Vec3, set: &[(&ol_tunables_bevy::ol_tunables::Def<f32>, f64)]) -> ReachPlace {
+    use ol_people_bevy::npc_hold::{ReachRefused, TakenFrom, UseHeld};
+    use ol_interaction_bevy::{UseClock, UseHands};
+    use ol_interaction_bevy::ol_interaction::use_run::limb_angle_deg;
+    use ol_records::RecordId;
     let ws = WorldspaceId::new("reach_place");
     let mut app = real_app(&ws);
     for (def, v) in set {
@@ -449,7 +449,7 @@ fn reach_and_place(asset: &Arc<AnimAsset>, top: f32, scale: f32, from: Vec3, set
         }
         drawn_before = drawn;
         if let (Some(space), Some((target, _))) =
-            (w.get::<sf_people_bevy::held_host::UseSpace>(walker), w.get::<UseHands>(walker).and_then(|h| h.ik[sf_interaction_bevy::object_use::RIGHT]))
+            (w.get::<ol_people_bevy::held_host::UseSpace>(walker), w.get::<UseHands>(walker).and_then(|h| h.ik[ol_interaction_bevy::object_use::RIGHT]))
         {
             grip = Some(space.to_world(&target));
         }
@@ -601,7 +601,7 @@ fn any_body_reaches_and_places_a_cup_on_any_table_top() {
 /// capsule's radius off the edge).
 #[test]
 fn the_stand_pose_limits_and_the_trunk_share_are_the_tunables() {
-    use sf_interaction_bevy::{USE_BODY_REACH_SHARE, USE_STAND_MAX_M};
+    use ol_interaction_bevy::{USE_BODY_REACH_SHARE, USE_STAND_MAX_M};
     let Some(asset) = current_humanoid() else { return };
     let back = Vec3::new(0.0, 0.0, -1.2);
     let far = reach_and_place(&asset, 0.8, 1.0, back, &[]);
@@ -654,11 +654,11 @@ enum Decided {
 /// shoulder's distance from the rest pose's that frame (m; 0 when the body was never drawn). `bend`: the pick-up
 /// clip held at its `attach` mark on the full-body slot meanwhile (the body drawn mid-animation, bent at the hips).
 fn first_decision(app: &mut App, walker: Entity, animator: Entity, cup: Entity, bend: bool) -> (Decided, f32) {
-    use sf_people_bevy::held_host::{rest_arms, use_clip};
-    use sf_people_bevy::npc_hold::{ReachRefused, UseAlign, UseHeld};
-    use sf_anim_graph::{MontageClip, RootMotionMode, SlotRequest};
-    use sf_interaction_bevy::object_use::RIGHT;
-    use sf_interaction_bevy::sf_interaction::use_run::MARK_ATTACH;
+    use ol_people_bevy::held_host::{rest_arms, use_clip};
+    use ol_people_bevy::npc_hold::{ReachRefused, UseAlign, UseHeld};
+    use ol_anim_graph::{MontageClip, RootMotionMode, SlotRequest};
+    use ol_interaction_bevy::object_use::RIGHT;
+    use ol_interaction_bevy::ol_interaction::use_run::MARK_ATTACH;
     let pose = bend.then(|| {
         let mut a = app.world_mut().get_mut::<Animator>(animator).expect("animator");
         let asset = a.asset.clone();
@@ -679,7 +679,7 @@ fn first_decision(app: &mut App, walker: Entity, animator: Entity, cup: Entity, 
         app.update();
     }
     app.world_mut().write_message(HoldProp { holder: walker, prop: cup });
-    app.world_mut().write_message(UseHeld { holder: walker, use_id: sf_records::RecordId::new("cup.pick_up") });
+    app.world_mut().write_message(UseHeld { holder: walker, use_id: ol_records::RecordId::new("cup.pick_up") });
     for _ in 0..60 {
         hold_bent(app);
         // The pose the link reads this frame: the last drawn one.
@@ -729,7 +729,7 @@ fn the_stand_pose_is_the_same_whether_the_body_is_drawn_bent_or_not_at_all() {
 /// joint times the carry's grip offset). Before the fix the carry stopped at the ask and the cup hung in the air.
 #[test]
 fn a_put_down_keeps_the_cup_in_the_hand_while_the_walker_aligns() {
-    use sf_people_bevy::npc_hold::LetGo;
+    use ol_people_bevy::npc_hold::LetGo;
     let Some(asset) = current_humanoid() else { return };
     let (mut app, ws, walker, animator, cup) = table_cup(&asset, "", AnimTier::A0, (-0.3, PASS_B_TOP));
     spawn_table(&mut app, &ws, Vec3::new(1.2, PASS_B_TOP / 2.0, 0.0), Vec3::new(0.35, PASS_B_TOP / 2.0, 0.3));
@@ -776,7 +776,7 @@ fn a_put_down_keeps_the_cup_in_the_hand_while_the_walker_aligns() {
         ticks += 1;
         false
     });
-    assert!(started, "the put-down started (refused: {:?})", app.world().get::<sf_people_bevy::npc_hold::ReachRefused>(walker));
+    assert!(started, "the put-down started (refused: {:?})", app.world().get::<ol_people_bevy::npc_hold::ReachRefused>(walker));
     let aligned = start.delta(feet(&app)).as_vec3().with_y(0.0).length();
     println!("measurement: aligned {aligned:.3} m over {ticks} ticks; the cup at most {worst:.4} m off the hand's grip");
     assert!(aligned >= 0.5, "the walker aligned at least 0.5 m before the put-down ({aligned} m)");
@@ -787,18 +787,18 @@ fn a_put_down_keeps_the_cup_in_the_hand_while_the_walker_aligns() {
 /// the shelf's edge, so the shoulder's side shows) with the uses patched by `patches`: the feet when the cup attached, the
 /// hand that took it (the runtime's carrying side) and that hand joint's distance from its grip target then, m.
 fn pick_up_with(asset: &Arc<AnimAsset>, patches: &str) -> (Vec3, usize, f32) {
-    use sf_people_bevy::held_host::UseSpace;
-    use sf_people_bevy::npc_hold::UseHeld;
-    use sf_interaction_bevy::UseHands;
+    use ol_people_bevy::held_host::UseSpace;
+    use ol_people_bevy::npc_hold::UseHeld;
+    use ol_interaction_bevy::UseHands;
     let (mut app, _, walker, animator, cup) = table_cup(asset, patches, AnimTier::A0, (-0.18, 1.2));
     app.world_mut().write_message(HoldProp { holder: walker, prop: cup });
-    app.world_mut().write_message(UseHeld { holder: walker, use_id: sf_records::RecordId::new("cup.pick_up") });
+    app.world_mut().write_message(UseHeld { holder: walker, use_id: ol_records::RecordId::new("cup.pick_up") });
     let hands = app.world().resource::<ObjectUseData>().table().frames.get(HUMANOID_FAMILY).expect("the humanoid hands").clone();
     let mut grips: [Option<WorldTransform>; 2] = [None, None];
     for _ in 0..900 {
         app.update();
         let w = app.world();
-        assert!(w.get::<sf_people_bevy::npc_hold::ReachRefused>(walker).is_none(), "the pick-up was refused: {:?}", w.get::<sf_people_bevy::npc_hold::ReachRefused>(walker));
+        assert!(w.get::<ol_people_bevy::npc_hold::ReachRefused>(walker).is_none(), "the pick-up was refused: {:?}", w.get::<ol_people_bevy::npc_hold::ReachRefused>(walker));
         if let Some(PropPlacement::InHand { side, .. }) = w.get::<UseProp>(cup).map(|p| p.placement)
             && running(&app, walker).as_deref() == Some("cup.pick_up")
         {
@@ -827,7 +827,7 @@ fn pick_up_with(asset: &Arc<AnimAsset>, patches: &str) -> (Vec3, usize, f32) {
 /// right arm.
 #[test]
 fn a_left_handed_pick_up_stands_for_the_left_arm_and_reaches_with_it() {
-    use sf_interaction_bevy::object_use::{LEFT, RIGHT};
+    use ol_interaction_bevy::object_use::{LEFT, RIGHT};
     let Some(asset) = current_humanoid() else { return };
     let (right_feet, right_side, right_off) = pick_up_with(&asset, "");
     let left = r#"[ patch(kind: "sf.interact.use", id: "cup.pick_up", set: { "hands": left }) ]"#;

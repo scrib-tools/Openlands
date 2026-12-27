@@ -1,4 +1,4 @@
-// How a careless player fights here (fields: sf_playtest `Skill`; compare careful.ron): stands in reach and swings whatever the other
+// How a careless player fights here (fields: ol_playtest `Skill`; compare careful.ron): stands in reach and swings whatever the other
 // does, sees blows late and guards one in ten, never locks on. All numbers are guesses.
 (
     reaction_ticks: 24,

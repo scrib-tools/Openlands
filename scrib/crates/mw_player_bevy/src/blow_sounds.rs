@@ -1,4 +1,4 @@
-//! What a fight sounds like (superfargoth `docs/specs/combat-hit-feel.md` "Sounds"), from the records of `base/records/hit_feel.ron`
+//! What a fight sounds like (openlands `docs/specs/combat-hit-feel.md` "Sounds"), from the records of `base/records/hit_feel.ron`
 //! (`sound`) and `blow_sounds.ron`. Presentation: it plays (`PlaySound`), nothing reads it back, and no view is asked.
 //!
 //! - **Swing** ([`play_swings`]): the `swing` of the weapon in hand, on whoever swings, as the blade starts to move
@@ -12,13 +12,13 @@
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use mw_boot_bevy::hot_reload::LiveRecords;
-use sf_action::TagId;
-use sf_audio_bevy::{PlaySound, SoundAt};
-use sf_character_bevy::HeldProps;
-use sf_combat::GuardResult;
-use sf_combat::sounds::WeaponSounds;
-use sf_combat_bevy::{BlowSounds, CombatData, CombatSystems, HitFeelCue, SwingCue};
-use sf_records::RecordId;
+use ol_action::TagId;
+use ol_audio_bevy::{PlaySound, SoundAt};
+use ol_character_bevy::HeldProps;
+use ol_combat::GuardResult;
+use ol_combat::sounds::WeaponSounds;
+use ol_combat_bevy::{BlowSounds, CombatData, CombatSystems, HitFeelCue, SwingCue};
+use ol_records::RecordId;
 
 use crate::hit_feel::{HitFeelRecords, HitSystems, held_word};
 use crate::npc_fighters::Dressed;

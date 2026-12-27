@@ -6,8 +6,8 @@
 # hold everyone: the slot is also busy while any rustc.exe runs, or any cargo.exe other than one that only runs a
 # finished program (`cargo run` / `cargo dev`, e.g. a game left open; owner 2026-10-26).
 #
-#   bash tools/cargo_turn.sh build -p bevyrrowind --features dev
-#   bash ../bevyrrowind/tools/cargo_turn.sh test -p sf_ui_css      # from superfargoth
+#   bash tools/cargo_turn.sh build -p scrib --features dev
+#   bash ../scrib/tools/cargo_turn.sh test -p ol_ui_css      # from openlands
 #   bash tools/cargo_turn.sh --queue                               # show the queue
 #   bash tools/cargo_turn.sh --stats [days]                        # sum the build log (default: last 7 days)
 #
@@ -67,7 +67,7 @@ fi
 
 # Every Windows process's exe path, one per line. `ps -W` takes ~0.15 s where each tasklist took ~0.7 s and a
 # PowerShell CIM query ~0.9 s (idle-1 L1, 2026-11-26: the scans were ~2 s of every command's wait). PowerShell runs
-# only when a command line is needed (a cargo.exe or bevyrrowind.exe is present). Falls back to tasklist names.
+# only when a command line is needed (a cargo.exe or scrib.exe is present). Falls back to tasklist names.
 procs() {
     local p
     p="$(ps -W 2>/dev/null | awk 'NR > 1 { sub(/^ *([^ ]+ +){7}/, ""); print }' | tr -d '\r')"
@@ -85,8 +85,8 @@ busy() { # [procs output] [1 = the other lane runs a ticket, so its rustc/cargo 
     # A headless game subcommand (a bake, a census) is real work even when started by `cargo run`, and a `--bench`
     # run must not share the CPU: both hold the slot. Same headless list as owner_launch.sh game_open(); a game
     # window doesn't hold it.
-    if has_exe bevyrrowind "$p"; then
-        powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='bevyrrowind.exe'\" | ForEach-Object { \$_.CommandLine }" 2>/dev/null \
+    if has_exe scrib "$p"; then
+        powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='scrib.exe'\" | ForEach-Object { \$_.CommandLine }" 2>/dev/null \
             | tr -d '\r' | grep -qE '[[:space:]](bake|info|mods|census|clip-preview --export|--bench)([[:space:]]|$)' && return 0
     fi
     [ "${2:-0}" = 1 ] && return 1
@@ -197,7 +197,7 @@ if [ "$sub" = test ]; then
         if [ "${#SCRIB_WIDE_TEST}" -lt 15 ]; then
             echo "cargo_turn: test run refused: $wide." >&2
             echo "  While working, run the tests of what you changed, by name. Dependents and whole suites run on CI after the push" >&2
-            echo "  (or: bash bevyrrowind/tools/ci_push.sh <name> <your paths>). Do not split the run to fit: the gate counts an hour." >&2
+            echo "  (or: bash scrib/tools/ci_push.sh <name> <your paths>). Do not split the run to fit: the gate counts an hour." >&2
             echo "  Real exception (CI is down, saves): SCRIB_WIDE_TEST=\"<reason>\" before the command; it is logged for the owner." >&2
             exit 2
         fi

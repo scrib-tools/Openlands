@@ -3,7 +3,7 @@
 
 use glam::{Affine3A, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_bake::Digest;
+use ol_bake::Digest;
 
 use crate::{FormatError, Trs};
 

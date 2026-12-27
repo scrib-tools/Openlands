@@ -1,8 +1,8 @@
-//! The page of small changes (`superfargoth/docs/change-guide.md`), followed to the letter: each change does what its **See** says.
+//! The page of small changes (`openlands/docs/change-guide.md`), followed to the letter: each change does what its **See** says.
 
 use std::path::Path;
 
-use sf_sample::Creature;
+use ol_sample::Creature;
 use tempfile::TempDir;
 
 use super::guide::{blocks_in, load, page, write};

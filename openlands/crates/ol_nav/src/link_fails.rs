@@ -4,7 +4,7 @@
 
 use crate::{LinkCosts, NavLinkId};
 
-/// How failures count (bound from `ai.nav.link.*` tunables in `sf_nav_bevy`).
+/// How failures count (bound from `ai.nav.link.*` tunables in `ol_nav_bevy`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LinkFailRules {
     /// Extra walk meters a failed link costs, per failure.

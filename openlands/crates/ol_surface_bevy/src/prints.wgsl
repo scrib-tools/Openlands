@@ -1,7 +1,7 @@
 // The fine ring of shaped prints (foot-shapes.md): one dispatch over the 1024² ring of 1/64 m
 // texels, reading last frame's ring and writing this frame's. Per texel: keep last frame's value if
 // it held the same world texel, let the falling snow fill it, press the marks in order. The CPU
-// twin is `sf_surface::print` (`print_texel_update`, `Mark::press`, `Picture::at`); constants come
+// twin is `ol_surface::print` (`print_texel_update`, `Mark::press`, `Picture::at`); constants come
 // in the uniform or are checked against it by `prints_pass_compiles_and_matches_the_cpu_twin`.
 
 struct Mark {
@@ -42,7 +42,7 @@ fn wrap(a: vec2<i32>, n: i32) -> vec2<i32> {
     return ((a % n) + n) % n;
 }
 
-/// `sf_surface::print::Picture::at`: x the outline's distance (half widths), y the pattern.
+/// `ol_surface::print::Picture::at`: x the outline's distance (half widths), y the pattern.
 fn picture_at(layer: u32, uv: vec2<f32>) -> vec2<f32> {
     let n = i32(p.counts.w);
     let t = uv * f32(n) - 0.5;
@@ -56,14 +56,14 @@ fn picture_at(layer: u32, uv: vec2<f32>) -> vec2<f32> {
     return vec2(v.x * 2.0 - 1.0, v.y);
 }
 
-/// `sf_surface::print::print_profile`: (depression share, lip share).
+/// `ol_surface::print::print_profile`: (depression share, lip share).
 fn profile(d: f32) -> vec2<f32> {
     let x = (d - p.shape.w) / p.shape.z;
     let lip = select(0.0, 4.0 * x * (1.0 - x), x > 0.0 && x < 1.0);
     return vec2(1.0 - smoothstep(0.0, p.shape.w, d), lip);
 }
 
-/// `sf_surface::print::Mark::press`.
+/// `ol_surface::print::Mark::press`.
 fn press(v: vec4<f32>, m: Mark, q: vec2<f32>) -> vec4<f32> {
     let d = q - m.center_axis.xy;
     let depth = p.window.w;

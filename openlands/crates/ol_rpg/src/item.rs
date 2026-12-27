@@ -1,7 +1,7 @@
 //! Item stacks and inventories (rpg.md "Items, stacks, inventories").
 
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
+use ol_records::RecordId;
 use smallvec::SmallVec;
 use thiserror::Error;
 

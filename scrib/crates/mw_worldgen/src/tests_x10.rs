@@ -1,6 +1,6 @@
 //! WG-X2 tests: classification, clustering, the anchor transform and the stamps, on fixtures (no game data).
 
-// Grid maths: sample counts stay far below 2^31 and heights within f32 range (as in sf_worldgen).
+// Grid maths: sample counts stay far below 2^31 and heights within f32 range (as in ol_worldgen).
 #![allow(
     clippy::cast_precision_loss,
     clippy::cast_possible_truncation,
@@ -11,11 +11,11 @@
     clippy::float_cmp
 )]
 
-use sf_worldgen::anchors::AnchorTransform;
+use ol_worldgen::anchors::AnchorTransform;
 use crate::anchor::{self, Field, Member, Params};
 use crate::classify::{Class, RefInfo, classify};
 use crate::x10::{build_anchors, curve_heights, overlap_samples, scale_heights, stamp_set};
-use sf_worldgen::height_curve::HeightCurve;
+use ol_worldgen::height_curve::HeightCurve;
 use crate::{MarkersFile, markers::MARKERS_FORMAT};
 
 fn reference(kind: &str, model: Option<&str>, extent_m: f32) -> RefInfo {
@@ -267,7 +267,7 @@ fn shipped_height_curve_file_parses_to_the_defaults() {
 
 #[test]
 fn shipped_climate_file_parses() {
-    use sf_worldgen::climate::ClimateFile;
+    use ol_worldgen::climate::ClimateFile;
     let file = ClimateFile::parse_toml(include_str!("../../../worldgen/climate-x10.toml")).unwrap();
     assert_eq!(file.declared.len(), 18);
     assert!(file.overrides.is_empty());

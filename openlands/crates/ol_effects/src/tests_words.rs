@@ -3,7 +3,7 @@
 // Exact float assertions are the point (CONTRIBUTING "Tests": logic and data are exact).
 #![allow(clippy::float_cmp)]
 
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
 
 use crate::tests_lab::{FOE, LIFE, Lab, ME, POWER, stats};
 use crate::*;

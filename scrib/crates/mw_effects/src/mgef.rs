@@ -11,11 +11,11 @@
 //! elemental shields also resist their element).
 
 use smallvec::SmallVec;
-use sf_effects::{
+use ol_effects::{
     ArgKind, Archetype, EffectDef, EffectFlags, EffectKey, EffectTable, LayerRule, PoolMode, StatTarget, Tag,
 };
-use sf_records::RecordDb;
-use sf_stats::StatKey;
+use ol_records::RecordDb;
+use ol_stats::StatKey;
 use tes3::esp::MagicEffect;
 
 /// MGEF flag bits (`ESM::MagicEffect::Flags`).

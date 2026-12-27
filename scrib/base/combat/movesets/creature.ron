@@ -1,9 +1,9 @@
 // The creature template sheet (C6f, combat-adapter.md "Creature fighters: design"). Slots name the rig's own graph
-// clips ("Attack1".."Hit1"); `sf_combat::rig::for_rig` renames them per rig (`<id>/<clip>`) and drops what the rig lacks.
+// clips ("Attack1".."Hit1"); `ol_combat::rig::for_rig` renames them per rig (`<id>/<clip>`) and drops what the rig lacks.
 // Windows and the hit row are placeholders: the game re-cooks each attack from the baked clip's own `Start`/`Hit`/`Stop`
 // keys (`mw_combat::windows::cook_creature_attack`). The brain starts a move by pressing its first class, so each
 // attack has its own entry class. `root_scale: 1`: the lunge travels. The strike volume is a zero-length segment on the
-// socket of the joint that moves furthest toward the hit (`sf_combat_bevy::strike_joint`: bite = head, claw = forelimb).
+// socket of the joint that moves furthest toward the hit (`ol_combat_bevy::strike_joint`: bite = head, claw = forelimb).
 // A hit's `kind` names the attack range of the creature's record it deals (`attack1`..`attack3`, `mw_combat::modern`).
 (
     id: "creature",

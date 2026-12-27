@@ -3,13 +3,13 @@
 //!
 //! - **Main world** ([`update_kickup`]): each stamp within [`RANGE_M`] of the camera, over cover
 //!   whose look is drawn (`SurfaceUniform::cover[c].x > 0`) and thick enough
-//!   ([`sf_surface::kickup::kind_at`] on [`sf_surface::sample`] of the world surface), starts a
+//!   ([`ol_surface::kickup::kind_at`] on [`ol_surface::sample`] of the world surface), starts a
 //!   burst in the fixed ring ([`BurstRing`]) with a strength from the cover, the pace
 //!   ([`StepClock`]) and the foot's size. The live bursts (render position, age, facing,
 //!   strength, kind, seed), the kind table and the ground wind go to the material's uniform.
 //! - **Draw** ([`KickupMaterial`]): one entity, one draw of a fixed mesh of
 //!   [`BURSTS`] × [`SPRITES`] quads ([`burst_mesh`]); `kickup.wesl` flies each sprite in closed
-//!   form (the twin of `sf_surface::kickup::sprite_at`), lights it with Bevy's `apply_pbr_lighting`
+//!   form (the twin of `ol_surface::kickup::sprite_at`), lights it with Bevy's `apply_pbr_lighting`
 //!   over a fake sphere normal, as the surfaces are lit (sun and moon through the atmosphere's
 //!   transmittance, their cascades, the clustered point lights, the ambient floor, the environment
 //!   map, × exposure; SW-7), fades it against the depth prepass and fogs it ([`TranslucentFog`]).
@@ -34,9 +34,9 @@ use bevy_render::render_resource::{AsBindGroup, RenderPipelineDescriptor, Shader
 use bevy_shader::ShaderRef;
 use bevy_time::Time;
 use bevy_transform::components::GlobalTransform;
-use sf_render_order_bevy::{DrawBand, RenderOrderPlugin, TranslucentFog, TranslucentMedium};
-use sf_surface::kickup::{BURSTS, Burst, BurstRing, KickKind, KickLook, RANGE_M, SPRITES, StepClock, kind_at, strength};
-use sf_weather_bevy::{CurrentWeather, WorldSurface, WorldWeatherMap};
+use ol_render_order_bevy::{DrawBand, RenderOrderPlugin, TranslucentFog, TranslucentMedium};
+use ol_surface::kickup::{BURSTS, Burst, BurstRing, KickKind, KickLook, RANGE_M, SPRITES, StepClock, kind_at, strength};
+use ol_weather_bevy::{CurrentWeather, WorldSurface, WorldWeatherMap};
 
 use crate::{SurfaceOrigin, SurfaceSettings, SurfaceSystems, SurfaceUniform, SurfaceWeatherCamera, TrailStamp};
 
@@ -44,7 +44,7 @@ use crate::{SurfaceOrigin, SurfaceSettings, SurfaceSystems, SurfaceUniform, Surf
 #[path = "kickup_tests.rs"]
 mod tests;
 
-pub const KICKUP_SHADER: &str = "embedded://sf_surface_bevy/kickup.wesl";
+pub const KICKUP_SHADER: &str = "embedded://ol_surface_bevy/kickup.wesl";
 
 /// Per sprite vertex: (burst slot, sprite index, 0, 0).
 pub const ATTRIBUTE_KICK: MeshVertexAttribute = MeshVertexAttribute::new("Kickup_Sprite", 1_310_872_407, VertexFormat::Float32x4);
@@ -308,7 +308,7 @@ pub(crate) fn update_kickup(
                 let at = s.at.to_f64();
                 let pace = state.steps.step(at, now);
                 let Some((surface, map, grid)) = cover else { continue };
-                let here = sf_surface::sample(&surface.state, map.map.raster(), grid.worldspace(), DVec2::new(at.x, at.z));
+                let here = ol_surface::sample(&surface.state, map.map.raster(), grid.worldspace(), DVec2::new(at.x, at.z));
                 let snow = if looked[0] { here.snow } else { 0.0 };
                 let ash = if looked[1] { here.ash } else { 0.0 };
                 let Some((kind, amount)) = kind_at(snow, ash) else { continue };
@@ -320,8 +320,8 @@ pub(crate) fn update_kickup(
                 // from the uncut cover surface (the print's lip), or the depth test hides it in the
                 // snow. Cell amounts only, full coverage (an upper bound): the shader's slope,
                 // shelter and coverage terms aren't on the CPU; a top of 0 (flat ground) gives the full bury.
-                let raise = sf_surface::trail::cover_raise(snow, 0.0, uniform.cover[0].y, [0.0, 0.0], 0.0)
-                    + sf_surface::trail::cover_raise(ash, 0.0, uniform.cover[1].y, [0.0, 0.0], 0.0);
+                let raise = ol_surface::trail::cover_raise(snow, 0.0, uniform.cover[0].y, [0.0, 0.0], 0.0)
+                    + ol_surface::trail::cover_raise(ash, 0.0, uniform.cover[1].y, [0.0, 0.0], 0.0);
                 let at = at + bevy_math::DVec3::Y * f64::from(raise);
                 #[expect(clippy::cast_possible_truncation, reason = "a hash seed")]
                 let seed = unit(state.ring.spawned() as u32 ^ 0xB5E7);

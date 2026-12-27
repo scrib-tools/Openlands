@@ -10,12 +10,12 @@ use std::f32::consts::FRAC_PI_6;
 use std::sync::Arc;
 
 use glam::{Quat, Vec3};
-use sf_anim::fixtures::{biped, flyer, gait, hexapod, quadruped, sampled};
-use sf_anim::{
+use ol_anim::fixtures::{biped, flyer, gait, hexapod, quadruped, sampled};
+use ol_anim::{
     Clip, ClipRules, ContactRules, CookSettings, Event, Looping, RigHints, RigProfile, RootDelta, RootMotionMode, RootMotionRules, Skeleton,
     SourceClip, SourceTrack, cook_clip, detect_profile,
 };
-use sf_bake::ProductKey;
+use ol_bake::ProductKey;
 
 use crate::*;
 
@@ -156,7 +156,7 @@ fn walk(rig: &Rig, ground: &Ground, speed: f32, frames: usize, pitch: Option<(&s
         // probes go out at the last update's origins in the new frame.
         let old = drawn;
         z += speed * dt;
-        sf_anim::spring::critical_spring(&mut drawn, &mut drawn_v, ground(0.0, z).0, 0.08, dt);
+        ol_anim::spring::critical_spring(&mut drawn, &mut drawn_v, ground(0.0, z).0, 0.08, dt);
         let samples: Vec<Option<GroundSample>> = out
             .probe_origins
             .iter()
@@ -190,7 +190,7 @@ fn walk(rig: &Rig, ground: &Ground, speed: f32, frames: usize, pitch: Option<(&s
             }
         }
         if let (Some((a, c)), true) = (pitch, warm) {
-            let angle = |m: &sf_anim::ModelPose| {
+            let angle = |m: &ol_anim::ModelPose| {
                 let v = m.translation(rig.joint(c)) - m.translation(rig.joint(a));
                 v.y.atan2(Vec3::new(v.x, 0.0, v.z).length())
             };
@@ -228,7 +228,7 @@ fn quadruped_feet_stay_planted_and_the_body_pitches_on_slopes_and_stairs() {
     let (clip, speed) = walk_clip(&s);
     let rig = Rig::new(s.clone(), vec![clip], QUADRUPED);
     assert_eq!(rig.graph.legs.len(), 4);
-    assert_eq!(rig.graph.legs.iter().filter(|l| l.solver == sf_anim::LimbSolver::TwoBoneAnkle).count(), 2);
+    assert_eq!(rig.graph.legs.iter().filter(|l| l.solver == ol_anim::LimbSolver::TwoBoneAnkle).count(), 2);
     let Op::FootPlacement { girdles, .. } = &rig.graph.ops[0].op else { panic!() };
     assert_eq!(girdles.len(), 2, "pelvis and chest");
     for deg in [10.0f32, 20.0] {
@@ -384,7 +384,7 @@ fn flyer_limbs_and_chains_reach_with_rotation() {
     inst.update(&b, 1.0 / 60.0, 0, &UpdateInputs { ik_targets: &targets, ..UpdateInputs::default() }, &mut out);
     let foot = rig.joint("foot_l");
     assert!(out.model.translation(foot).distance(Vec3::new(0.12, 0.6, 0.15)) < 2e-3);
-    assert!(sf_anim::angle_between(out.model.rotation(foot), grip) < 1e-3);
+    assert!(ol_anim::angle_between(out.model.rotation(foot), grip) < 1e-3);
     assert!(out.model.translation(rig.joint("wing_hand_r")).distance(Vec3::new(-0.7, 1.3, 0.2)) < 2e-3);
     assert!(out.model.translation(rig.joint("tail3")).distance(Vec3::new(0.2, 0.8, -0.8)) < 5e-3);
 }
@@ -554,7 +554,7 @@ fn a_warped_vault_lands_on_the_ledge_height() {
     assert!((w.end.0.y - 0.8 * 0.8).abs() < 0.02 && (w.end.0.z - ledge.z).abs() < 0.02, "{:?}", w.end.0);
 }
 
-/// `cargo test --release -p sf_anim_graph --all-features -- --ignored --nocapture warp_and_creature_timing`
+/// `cargo test --release -p ol_anim_graph --all-features -- --ignored --nocapture warp_and_creature_timing`
 #[test]
 #[ignore = "timing; run in release"]
 fn warp_and_creature_timing() {
@@ -752,7 +752,7 @@ fn hit_react_kicks_peaks_and_settles_at_any_frame_rate() {
     let rest_head: Vec3 = rig.skeleton.rest_model()[head].translation.into();
     let hit = Hit { point: rig.skeleton.rest_model()[chest].translation.into(), direction: Vec3::X, strength: 1.0, joint: None };
     // The hit joint follows the kicked critical spring: gain · y·e · t · e^(−y·t), peak `gain` at t = 1/y.
-    let y = sf_anim::spring::halflife_to_damping(op.halflife) / 2.0;
+    let y = ol_anim::spring::halflife_to_damping(op.halflife) / 2.0;
     let analytic = |t: f32| op.gain * y * std::f32::consts::E * t * (-y * t).exp();
     for dt in [1.0 / 30.0, 1.0 / 60.0, 1.0 / 144.0] {
         let b = rig.binding();
@@ -780,7 +780,7 @@ fn hit_react_kicks_peaks_and_settles_at_any_frame_rate() {
 
 /// The fixture biped with a toe 15 cm ahead of each foot.
 fn biped_with_toes() -> Skeleton {
-    let j = |name: &str, parent: Option<usize>, t: [f32; 3]| sf_anim::SourceJoint { name: name.into(), parent, rest: sf_anim::Trs::from_translation(Vec3::from(t)) };
+    let j = |name: &str, parent: Option<usize>, t: [f32; 3]| ol_anim::SourceJoint { name: name.into(), parent, rest: ol_anim::Trs::from_translation(Vec3::from(t)) };
     let v = [
         j("root", None, [0.0, 0.0, 0.0]),
         j("hips", Some(0), [0.0, 1.0, 0.0]),
@@ -802,7 +802,7 @@ fn biped_with_toes() -> Skeleton {
         j("toe_l", Some(7), [0.0, 0.0, 0.15]),
         j("toe_r", Some(10), [0.0, 0.0, 0.15]),
     ];
-    let rules = sf_anim::SkeletonRules { root_motion_joint: Some("root".into()), ..sf_anim::SkeletonRules::default() };
+    let rules = ol_anim::SkeletonRules { root_motion_joint: Some("root".into()), ..ol_anim::SkeletonRules::default() };
     Skeleton::with_rules(&v, &rules).unwrap().0
 }
 
@@ -840,8 +840,8 @@ fn heel_roll_pins_the_toe_from_heel_off_to_toe_off() {
             ..SourceTrack::default()
         }],
         curves: vec![
-            sf_anim::SourceCurve { name: "contact.foot_l".into(), curve: sampled(1.0, |t| if t < 0.4 { 1.0 } else { 0.0 }) },
-            sf_anim::SourceCurve { name: "roll.foot_l".into(), curve: sampled(1.0, |t| if (0.375..0.65).contains(&t) { 1.0 } else { 0.0 }) },
+            ol_anim::SourceCurve { name: "contact.foot_l".into(), curve: sampled(1.0, |t| if t < 0.4 { 1.0 } else { 0.0 }) },
+            ol_anim::SourceCurve { name: "roll.foot_l".into(), curve: sampled(1.0, |t| if (0.375..0.65).contains(&t) { 1.0 } else { 0.0 }) },
         ],
         ..SourceClip::default()
     };
@@ -893,8 +893,8 @@ fn roll_curves_pin_the_toe_only_while_the_blended_toe_is_still() {
     let s = biped_with_toes();
     let curves = || {
         vec![
-            sf_anim::SourceCurve { name: "contact.foot_l".into(), curve: sampled(1.0, |t| if t < 0.4 { 1.0 } else { 0.0 }) },
-            sf_anim::SourceCurve { name: "roll.foot_l".into(), curve: sampled(1.0, |t| if (0.375..0.65).contains(&t) { 1.0 } else { 0.0 }) },
+            ol_anim::SourceCurve { name: "contact.foot_l".into(), curve: sampled(1.0, |t| if t < 0.4 { 1.0 } else { 0.0 }) },
+            ol_anim::SourceCurve { name: "roll.foot_l".into(), curve: sampled(1.0, |t| if (0.375..0.65).contains(&t) { 1.0 } else { 0.0 }) },
         ]
     };
     let clip = |name: &str, pose: fn(f32) -> (Vec3, f32)| {
@@ -978,8 +978,8 @@ fn toe_pin_unplants_at_the_extension_limit_instead_of_dropping_the_pelvis() {
             })
             .collect(),
         curves: vec![
-            sf_anim::SourceCurve { name: "contact.foot_l".into(), curve: sampled(4.0, |t| if t < 0.05 { 1.0 } else { 0.0 }) },
-            sf_anim::SourceCurve { name: "roll.foot_l".into(), curve: sampled(4.0, |_| 1.0) },
+            ol_anim::SourceCurve { name: "contact.foot_l".into(), curve: sampled(4.0, |t| if t < 0.05 { 1.0 } else { 0.0 }) },
+            ol_anim::SourceCurve { name: "roll.foot_l".into(), curve: sampled(4.0, |_| 1.0) },
         ],
         ..SourceClip::default()
     };

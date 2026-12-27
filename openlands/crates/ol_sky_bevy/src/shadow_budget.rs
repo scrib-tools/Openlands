@@ -57,10 +57,10 @@ use bevy_render::{Render, RenderApp, RenderSystems};
 use bevy_time::Time;
 use bevy_transform::TransformSystems;
 use bevy_transform::components::GlobalTransform;
-use sf_sky::SkyState;
-use sf_sky::lamp_sight::{AroundLight, LampLight, LampPlace};
-use sf_tunables::{AnyDef, Def, Group, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_sky::SkyState;
+use ol_sky::lamp_sight::{AroundLight, LampLight, LampPlace};
+use ol_tunables::{AnyDef, Def, Group, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::lamp_shadow_switch::{LampShadowTurn, LampShadows, awake};
 use crate::{CurrentSky, SkyCamera, SkyRenderOptions};
@@ -109,7 +109,7 @@ impl Default for PointShadowBudget {
             hysteresis: LAMP_HYSTERESIS.default_value(),
             map_size: LAMP_MAP_SIZE.default_value(),
             contact_shadows: LAMP_CONTACT.default_value(),
-            contact_max: sf_sky::shadow_atlas::CONTACT_MAX.default_value() as usize,
+            contact_max: ol_sky::shadow_atlas::CONTACT_MAX.default_value() as usize,
             contrast_gate: ShadowContrastGate::default(),
         }
     }
@@ -263,7 +263,7 @@ pub struct ShadowContrastGate {
     pub contrast_off: f32,
     /// Contrast at or above which the gate leaves a light as it is.
     pub contrast_full: f32,
-    /// Compare what an eye sees ([`DAY_GATE_BY_SIGHT`], `sf_sky::lamp_sight`): the light's colour dims it, the sky's
+    /// Compare what an eye sees ([`DAY_GATE_BY_SIGHT`], `ol_sky::lamp_sight`): the light's colour dims it, the sky's
     /// own light counts beside the sun's, and a light ranks by how far its shadows are seen instead of by its range
     /// (the same thing in the dark).
     pub by_sight: bool,
@@ -343,7 +343,7 @@ impl ShadowContrastGate {
 /// a uniform ambient of luminance `ambient_nits` (`π · L`).
 #[must_use]
 pub fn sky_reference_lux(sky: &SkyState, ambient_nits: f32) -> f32 {
-    let direct = |l: &sf_sky::SkyLight| l.ground_illuminance() * l.deck_share * l.elevation.sin().max(0.0);
+    let direct = |l: &ol_sky::SkyLight| l.ground_illuminance() * l.deck_share * l.elevation.sin().max(0.0);
     direct(&sky.sun) + direct(&sky.moon) + std::f32::consts::PI * ambient_nits.max(0.0)
 }
 
@@ -475,7 +475,7 @@ impl ShadowReach {
 
 /// Where a [`BudgetedShadow`] light hangs ([`LampPlace`]), for the gate by sight ([`DAY_GATE_BY_SIGHT`]): a lamp under a
 /// roof is not compared with the open sun. Whoever knows the world's walls writes it on the lights of
-/// [`LampsAskingPlace`] (`sf_lamp_place_bevy`, with rays); a light without one counts as hanging in the open.
+/// [`LampsAskingPlace`] (`ol_lamp_place_bevy`, with rays); a light without one counts as hanging in the open.
 #[derive(Component, Clone, Copy, Debug, PartialEq)]
 pub struct ShadowPlace(pub LampPlace);
 
@@ -607,7 +607,7 @@ type ViewerCameras<'w, 's> = Query<
     'w,
     's,
     (&'static Camera, &'static GlobalTransform, Option<&'static RenderLayers>, Has<SkyCamera>),
-    sf_view_bevy::GameView,
+    ol_view_bevy::GameView,
 >;
 
 /// The viewer: the highest-order active 3D camera that shows the game. Its
@@ -643,7 +643,7 @@ fn gate_reference(
     let sky = &sky?.0;
     let ambient = options.map_or(1.0, |o| {
         let c = crate::ambient_color(sky, o).to_linear();
-        sf_sky::luminance(bevy_math::Vec3::new(c.red, c.green, c.blue))
+        ol_sky::luminance(bevy_math::Vec3::new(c.red, c.green, c.blue))
     });
     let ambient = sky.flat_ambient() * ambient;
     Some(if budget.contrast_gate.by_sight {
@@ -788,7 +788,7 @@ pub(crate) fn budget_shadows(
                 let held = slot.is_some_and(|s| s.held);
                 let steady_lm = steady.map_or(light.intensity, |s| s.0);
                 let c = light.color.to_linear();
-                let color_lum = sf_sky::luminance(bevy_math::Vec3::new(c.red, c.green, c.blue));
+                let color_lum = ol_sky::luminance(bevy_math::Vec3::new(c.red, c.green, c.blue));
                 let (weight, seen) = match reference {
                     None => (1.0, range),
                     Some(GateReference::Sight(around)) => {
@@ -801,7 +801,7 @@ pub(crate) fn budget_shadows(
                     }
                 };
                 gated += u32::from(weight <= 0.0);
-                let lum_weight = if atlas_cfg.is_some() { sf_sky::shadow_atlas::luminance_weight(steady_lm, color_lum) } else { 1.0 };
+                let lum_weight = if atlas_cfg.is_some() { ol_sky::shadow_atlas::luminance_weight(steady_lm, color_lum) } else { 1.0 };
                 let score = importance(seen, d, prio.priority) * weight * lum_weight;
                 candidates.push((score, held));
                 candidate_lights.push((entity, weight));

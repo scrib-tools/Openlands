@@ -18,7 +18,7 @@ names. The names exist (`suggest` of the screens); this is the keyboard. On (`ui
   name with `options_from: "typing.keys"` gets every record as a choice, by its `label` (`type_screen.rs` `offer`).
 - **Without the screen's record or any letters** Confirm does what it did before.
 
-Rules: `sf_ui/src/typing.rs` (no engine). Screen: `sf_ui_screens/src/type_screen.rs`.
+Rules: `ol_ui/src/typing.rs` (no engine). Screen: `ol_ui_screens/src/type_screen.rs`.
 
 ## Industry comparison
 

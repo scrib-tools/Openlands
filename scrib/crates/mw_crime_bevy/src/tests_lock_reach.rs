@@ -11,13 +11,13 @@ use mw_interaction_bevy::FurnitureDefs;
 use mw_interaction_bevy::index::FurnitureHook;
 use mw_player_bevy::{Focus, FocusHit, FocusRay, FocusTarget, PromptExtras, activatable};
 use mw_rpg::{MwEquipRules, MwSlot, item_health};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction_bevy::UseApproved;
-use sf_rpg::Attrs;
-use sf_script_bevy::sf_script::Handle;
-use sf_script_bevy::{Placed, ScriptPlacements};
-use sf_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, RecordRef, WorldspaceId};
-use sf_world_bevy::{ActivateCx, LoadedModel, PlacementSpawner, SpawnCx};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction_bevy::UseApproved;
+use ol_rpg::Attrs;
+use ol_script_bevy::ol_script::Handle;
+use ol_script_bevy::{Placed, ScriptPlacements};
+use ol_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, RecordRef, WorldspaceId};
+use ol_world_bevy::{ActivateCx, LoadedModel, PlacementSpawner, SpawnCx};
 
 use super::*;
 use crate::tests_locks::thief;
@@ -38,10 +38,10 @@ impl PlacementSpawner for Nothing {
 /// The install's records with the base mod's interaction file.
 fn content() -> Option<RecordDb> {
     let mut db = tests::install_db()?;
-    sf_interaction::data::register_kinds(&mut db).expect("interaction kinds");
+    ol_interaction::data::register_kinds(&mut db).expect("interaction kinds");
     let src = db.add_source("mw", &[]);
     let text = mw_base::GAME.text("records/interaction.ron");
-    let outcome = sf_records::apply_record_file(&mut db, src, &text, sf_records::RecordFormat::Ron).expect("interaction.ron parses");
+    let outcome = ol_records::apply_record_file(&mut db, src, &text, ol_records::RecordFormat::Ron).expect("interaction.ron parses");
     assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
     Some(db)
 }

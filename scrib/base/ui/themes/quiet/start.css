@@ -1,5 +1,5 @@
 /* Theme `quiet`: the start page. Kept by lane `life`. Applied after kit.css, so a rule here wins over one of the same weight there. Only
-   what the shared parts of kit.css do not give; colours, sizes and gaps are its tokens (superfargoth/docs/specs/ui-style.md). */
+   what the shared parts of kit.css do not give; colours, sizes and gaps are its tokens (openlands/docs/specs/ui-style.md). */
 
 /* The buttons of the first page are one column of one width. */
 .sf-start-menu .sf-framed {

@@ -1,4 +1,4 @@
-//! Writes byte runs into GPU buffers, the pattern of `sf_groundcover_bevy::render`: the main world queues runs in
+//! Writes byte runs into GPU buffers, the pattern of `ol_groundcover_bevy::render`: the main world queues runs in
 //! [`SlotUploads`], the render world takes them each frame and writes them once their target has its buffer, in the order
 //! they were queued. A target is an instance batch (its slots) or a storage buffer ([`ShaderBuffer`]), whose asset must
 //! then never be changed again: that would make a new, empty buffer.

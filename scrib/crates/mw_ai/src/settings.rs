@@ -61,7 +61,7 @@
 
 use glam::Vec3;
 use mw_world::convert::UNIT_METERS_F64;
-use sf_records::{RecordDb, RecordId};
+use ol_records::{RecordDb, RecordId};
 use tes3::esp::{GameSetting, GameSettingValue};
 
 use crate::wander::gmst_float;

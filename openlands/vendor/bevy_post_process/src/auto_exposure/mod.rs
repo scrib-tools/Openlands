@@ -1,4 +1,4 @@
-// superfargoth patch (bevyengine/bevy#26211): the file as of the PR head `e69d2bd7`
+// openlands patch (bevyengine/bevy#26211): the file as of the PR head `e69d2bd7`
 // (with #26210 and the `correction_range` work merged before it); own hunks are marked `(own: ...)`.
 
 use bevy_app::prelude::*;
@@ -242,10 +242,10 @@ fn auto_exposure(
     }
 }
 
-// superfargoth patch (own: test hook), used by `sf_sky_bevy`'s `auto_exposure_tests.rs` (cargo can't
+// openlands patch (own: test hook), used by `ol_sky_bevy`'s `auto_exposure_tests.rs` (cargo can't
 // run a patched dependency's own tests).
 #[doc(hidden)]
-pub mod superfargoth_test {
+pub mod openlands_test {
     use super::*;
     use bevy_ecs::system::RunSystemOnce;
     use bevy_render::MainWorld;

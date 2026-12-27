@@ -1,12 +1,12 @@
 //! The metres a body has gone since it stood and has left to its stop, for the distance-matched first and last step of a gait
-//! (`superfargoth/docs/specs/foot-steps.md` "Design of 3"). The walkers' feed and a host's own (the player's) share it.
+//! (`openlands/docs/specs/foot-steps.md` "Design of 3"). The walkers' feed and a host's own (the player's) share it.
 //!
 //! Both are measured on the drawn root, which runs up to a tick behind the mover: what is left is the mover's own prediction
-//! ([`sf_controller::stop_offset`]) and the way the drawn root has still to catch up.
+//! ([`ol_controller::stop_offset`]) and the way the drawn root has still to catch up.
 
 use bevy_math::Vec3;
-use sf_controller::{Locomotion, MoverMode, MoverParams, RootDelta, stop_offset};
-use sf_coords::WorldPos;
+use ol_controller::{Locomotion, MoverMode, MoverParams, RootDelta, stop_offset};
+use ol_coords::WorldPos;
 
 /// [`Way::left`] of a body that is not braking on the ground: further than any clip goes.
 pub const WAY_FAR: f32 = -1000.0; // tunables: const (a sentinel)

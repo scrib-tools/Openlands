@@ -5,9 +5,9 @@ use std::time::Duration;
 use bevy::input::gamepad::{Gamepad, GamepadButton};
 use bevy_app::App;
 use bevy_time::TimeUpdateStrategy;
-use sf_records::RecordDb;
-use sf_ui_bevy::{ScreenStackRes, UiLocalizer};
-use sf_ui_screens::{CraftPart, CraftScreen, CraftScreenModel};
+use ol_records::RecordDb;
+use ol_ui_bevy::{ScreenStackRes, UiLocalizer};
+use ol_ui_screens::{CraftPart, CraftScreen, CraftScreenModel};
 
 use crate::alchemy::AlchemySession;
 use crate::alchemy_screen::ALCHEMY;
@@ -18,11 +18,11 @@ pub(crate) fn real_ui(app: &mut App) {
     use bevy::prelude::*;
     app.add_plugins((TransformPlugin, AssetPlugin::default(), ImagePlugin::default(), bevy::image::TextureAtlasPlugin, bevy::text::TextPlugin, bevy::ui::UiPlugin))
         .add_plugins((bevy::input::InputPlugin, PickingPlugin, InteractionPlugin, bevy_enhanced_input::prelude::EnhancedInputPlugin))
-        .add_plugins((sf_ui_bevy::SfUiPlugin, sf_ui_bevy::UiTextPlugin, sf_ui_screens::SfScreensPlugin))
-        .insert_resource(sf_ui_bevy::UiRegistryRes(sf_ui::UiRegistry::build(&RecordDb::new()).0));
-    let en: sf_ui::LanguageIdentifier = "en".parse().unwrap();
-    let words = sf_ui::L10nSource { mod_id: "bevyrrowind".into(), locale: en.clone(), path: "l10n/en/bevyrrowind.ftl".into(), text: mw_base::GAME.text("l10n/en/bevyrrowind.ftl") };
-    let (localizer, issues) = sf_ui::Localizer::build(&[en], &[words], false);
+        .add_plugins((ol_ui_bevy::OlUiPlugin, ol_ui_bevy::UiTextPlugin, ol_ui_screens::OlScreensPlugin))
+        .insert_resource(ol_ui_bevy::UiRegistryRes(ol_ui::UiRegistry::build(&RecordDb::new()).0));
+    let en: ol_ui::LanguageIdentifier = "en".parse().unwrap();
+    let words = ol_ui::L10nSource { mod_id: "scrib".into(), locale: en.clone(), path: "l10n/en/scrib.ftl".into(), text: mw_base::GAME.text("l10n/en/scrib.ftl") };
+    let (localizer, issues) = ol_ui::Localizer::build(&[en], &[words], false);
     assert!(issues.is_empty(), "{issues:?}");
     app.insert_resource(UiLocalizer(localizer));
 }
@@ -90,7 +90,7 @@ fn shown(app: &mut App) -> CraftScreenModel {
 }
 
 fn items(model: &CraftScreenModel) -> Vec<(String, String, bool)> {
-    let effects = |i: &sf_ui_screens::CraftItemView| i.detail.blocks[0].lines.iter().map(|l| l.name.clone()).collect::<Vec<_>>().join(", ");
+    let effects = |i: &ol_ui_screens::CraftItemView| i.detail.blocks[0].lines.iter().map(|l| l.name.clone()).collect::<Vec<_>>().join(", ");
     model.items.iter().map(|i| (format!("{} × {}", i.name, i.value), effects(i), i.matches)).collect()
 }
 
@@ -175,10 +175,10 @@ fn an_unskilled_brewer_is_told_nothing_hidden() {
 #[test]
 fn a_tool_does_not_sound_like_a_drink() {
     let mut db = RecordDb::new();
-    sf_ui::motion::register_feel_kind(&mut db).unwrap();
+    ol_ui::motion::register_feel_kind(&mut db).unwrap();
     let src = db.add_source("base", &[]);
-    let _ = sf_records::apply_record_file(&mut db, src, &mw_base::GAME.text("records/inventory.ron"), sf_records::RecordFormat::Ron).unwrap();
-    let cue = sf_ui::motion::FeelTable::from_db(&db).resolve("inventory.use", Some("apparatus")).sound;
+    let _ = ol_records::apply_record_file(&mut db, src, &mw_base::GAME.text("records/inventory.ron"), ol_records::RecordFormat::Ron).unwrap();
+    let cue = ol_ui::motion::FeelTable::from_db(&db).resolve("inventory.use", Some("apparatus")).sound;
     assert_eq!(cue.expect("a sound").as_str().to_ascii_lowercase(), "item apparatus up");
 }
 

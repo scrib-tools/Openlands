@@ -7,36 +7,36 @@ one joint palette. Identical looks share one cache entry. First person is a laye
 second body.
 
 ## How it works
-- **Spawn flow** (task off-thread, upload on main): `superfargoth/crates/sf_character_bevy/src/lib.rs:1-52` (module
+- **Spawn flow** (task off-thread, upload on main): `openlands/crates/ol_character_bevy/src/lib.rs:1-52` (module
   doc), `upload` `:697`, rig `spawn_rig` `:988`. The body is a child with the race scale; meshes get
   `DynamicSkinnedMeshBounds` (`:899`, `:956`). An outfit swap keeps old meshes until the new ones are settled
   (rig and animator survive a swap on one skeleton).
 - **Content seam**: the adapter implements `CharacterContent` (recipe, slots, cooked parts, view role).
-  Morrowind: `bevyrrowind/crates/mw_actors_bevy/src/actors.rs:31` (`MwCharacters`), `:136` (`view_role`);
-  records and slots in `bevyrrowind/crates/mw_actors/src/source.rs:88,126`, `slots.rs` (27 part slots).
-- **Assembly** (Bevy-free): `superfargoth/crates/sf_character/src/assemble.rs:206` (`assemble`). Parts merge per
+  Morrowind: `scrib/crates/mw_actors_bevy/src/actors.rs:31` (`MwCharacters`), `:136` (`view_role`);
+  records and slots in `scrib/crates/mw_actors/src/source.rs:88,126`, `slots.rs` (27 part slots).
+- **Assembly** (Bevy-free): `openlands/crates/ol_character/src/assemble.rs:206` (`assemble`). Parts merge per
   material and `AssemblyPart::group`; `Shape` morphs are baked into vertices; a submesh with `Expression` morphs
   (blink, mouth) stays its own mesh on the same palette (`assemble.rs:1-19`). Optional body smoothing:
-  `sf_character/src/smooth.rs` (off by default, `SmoothBodies` `lib.rs:184`).
+  `ol_character/src/smooth.rs` (off by default, `SmoothBodies` `lib.rs:184`).
 - **Cache**: `OutfitCache` keyed by skeleton, outfit key, LOD, shape weights (`lib.rs:242,335`); entries nobody
   uses are evicted past `capacity`.
 - **Skinning**: stock Bevy keeps one joint block per skinned mesh. Our vendored `bevy_pbr` patch **P5**
-  (`superfargoth/vendor/bevy_pbr/src/render/skin.rs:145-423`, `SkinJointBlocks` `:197`) keys a block by
+  (`openlands/vendor/bevy_pbr/src/render/skin.rs:145-423`, `SkinJointBlocks` `:197`) keys a block by
   (inverse-bindposes asset, joint entities) and refcounts it, so all meshes of one NPC extract and upload one
   palette (`extract_skins` `:885`, `prepare_skins` `:775`). Previous-frame matrices (motion vectors) stay valid at
-  the same offset. CW-7 (on by default (owner 2026-11-17), live tunable `render.skin.skip_unchanged`, alias `BEVYRROWIND_SKIN_SKIP_UNCHANGED=1`, bound in `mw_exterior_bevy/src/quality_presets.rs`
+  the same offset. CW-7 (on by default (owner 2026-11-17), live tunable `render.skin.skip_unchanged`, alias `SCRIB_SKIN_SKIP_UNCHANGED=1`, bound in `mw_exterior_bevy/src/quality_presets.rs`
   next to `CrowdSettings`): blocks of characters whose transforms did not change (A3 frozen, standing idle) are
   neither walked nor uploaded ([skinning](../bevy/skinning-and-animation.md) section 2).
-- **Roles** (first person): `sf_character/src/slots.rs:33` `ViewRole` (Body, Head, Arms, Held). A root with
-  `RoleLayers` (`sf_character_bevy/src/roles.rs:78`) gets its outfit split per role; each part's `RenderLayers`
+- **Roles** (first person): `ol_character/src/slots.rs:33` `ViewRole` (Body, Head, Arms, Held). A root with
+  `RoleLayers` (`ol_character_bevy/src/roles.rs:78`) gets its outfit split per role; each part's `RenderLayers`
   follow the root rule (worldspace layer `W`, shadow-only `S`, both or neither). First person puts the head on
   `S` (hidden, still casting). A `ViewCopy` child of arm and held parts shares mesh, material and joints and is
-  drawn by `ViewModelPlugin` (`view_model.rs`, FOV and depth slice in `sf_camera/src/view_model.rs`); it is
+  drawn by `ViewModelPlugin` (`view_model.rs`, FOV and depth slice in `ol_camera/src/view_model.rs`); it is
   `NotShadowCaster`, `NoRayTracing`. `sync_role_layers`, `follow_view_copies`: `lib.rs:473`.
 - **Held items**: rigid props on a socket joint (`held.rs`); lights carry `[W, S]` via `ShadowLayers`.
-- **Other proportions**: a ready-made human (`sf_human`) plays a game's clips on the game's own skeleton. `BodyProportions` changes each posed
+- **Other proportions**: a ready-made human (`ol_human`) plays a game's clips on the game's own skeleton. `BodyProportions` changes each posed
   frame's lengths, feet and hands; `BodyTwists` turns joints beside the skeleton by a share of a limb's twist
-  (`superfargoth/crates/sf_anim_bevy/src/proportions.rs`). Nobody has them yet; a character without them costs nothing.
+  (`openlands/crates/ol_anim_bevy/src/proportions.rs`). Nobody has them yet; a character without them costs nothing.
 - **Cloth and morph**: `cloth.rs` writes cloth joints in `AnimSystems::Apply` (`lib.rs:466`); `morph.rs` drives
   expressions after Apply (`:471`).
 
@@ -45,11 +45,11 @@ Skinned meshes and `SkinnedMesh`, `DynamicSkinnedMeshBounds`, `RenderLayers`, bi
 (view model). Patched: skin joint blocks (P5). See [render and visibility](../bevy/render-and-visibility.md).
 
 ## Switches and counters
-`--off actors` / `npcs` (`bevyrrowind/crates/mw_game_core/src/perf.rs:158`); `CharacterStats` (`lib.rs:365`);
+`--off actors` / `npcs` (`scrib/crates/mw_game_core/src/perf.rs:158`); `CharacterStats` (`lib.rs:365`);
 console `flip viewmodel` (view model on and off).
 `--off farnpcs` (CROWD-1 ceiling A/B): characters below the crowd C0 threshold (20 reference px, back above 23 px;
-`sf_character/src/crowd.rs`) hide at their root, animator and gameplay still running; pinned ones (`CrowdPin`,
-forced anim tier, significance > 1, ragdoll) always show (`sf_character_bevy/src/crowd.rs`, `CrowdSettings::hide_far`,
+`ol_character/src/crowd.rs`) hide at their root, animator and gameplay still running; pinned ones (`CrowdPin`,
+forced anim tier, significance > 1, ragdoll) always show (`ol_character_bevy/src/crowd.rs`, `CrowdSettings::hide_far`,
 set in `mw_exterior_bevy/src/exterior.rs:229`). Gauges per frame (`CrowdStats`, plain bands, pins in C0):
 `crowd/c0|c1|c2/count`, `crowd/cN/meshes/count`, `crowd/cN/joints/count` (one palette per distinct binding),
 `crowd/pinned/count`, `crowd/hidden/count`; render world: `crowd/joints_extracted/count` (skin extract walk),
@@ -64,5 +64,5 @@ set in `mw_exterior_bevy/src/exterior.rs:229`). Gauges per frame (`CrowdStats`, 
 - Morph-bearing heads cost one extra draw and palette copy per character.
 
 ## Specs
-[character.md](../../../superfargoth/docs/specs/character.md), [first-person.md](../../../superfargoth/docs/specs/first-person.md),
-[character-shapes.md](../../../superfargoth/docs/specs/character-shapes.md)
+[character.md](../../../openlands/docs/specs/character.md), [first-person.md](../../../openlands/docs/specs/first-person.md),
+[character-shapes.md](../../../openlands/docs/specs/character-shapes.md)

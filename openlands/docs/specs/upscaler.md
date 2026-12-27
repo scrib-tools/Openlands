@@ -1,6 +1,6 @@
 # Vendor-neutral temporal upscaler
 
-Status: **U1 to U5 built** (2026-12-25; `sf_upscale`, `sf_upscale_bevy`, the setting `render.upscaler`), run on a software Vulkan device only; off in the game.
+Status: **U1 to U5 built** (2026-12-25; `ol_upscale`, `ol_upscale_bevy`, the setting `render.upscaler`), run on a software Vulkan device only; off in the game.
 Next: the owner's look at `scene level-upscale` (UP-1), then U6.
 Spec of 2026-12-23, ROADMAP 1.24. Choices marked
 "(decided by the agents, owner to confirm)" are open.
@@ -8,12 +8,12 @@ Spec of 2026-12-23, ROADMAP 1.24. Choices marked
 **Agent summary.** FSR 3.1.4 runs under our exact stack (Bevy 0.20.1, wgpu 30.0.2) as WGSL compute, with no vendor library. Take
 the shaders and host code of `sp-fidelity` (MIT) and the Vulkan/DX12-corrected wgpu backend from `bevy_framegen` (MIT). Write our own
 thin Bevy node beside DLSS's. Do not take `bevy_framegen` whole: it rewrites Bevy's extracted views, which our vendored patches
-already handle. Fallback: `wgpu-ffx` (AMD's own shaders as SPIR-V). FSR 4 and XeSS are closed DLLs: later, as plugins like `sf_dlss`.
+already handle. Fallback: `wgpu-ffx` (AMD's own shaders as SPIR-V). FSR 4 and XeSS are closed DLLs: later, as plugins like `ol_dlss`.
 
 ## Goal
 
-Every GPU gets a temporal upscaler with DLSS's quality steps (67, 58, 50, 33 % per axis, `sf_sky/src/lib.rs` `UpscaleQuality`).
-Today a machine without DLSS falls back to Bevy's TAA at **native** resolution (`sf_sky_bevy/src/upscale.rs:1-7`), so it shades
+Every GPU gets a temporal upscaler with DLSS's quality steps (67, 58, 50, 33 % per axis, `ol_sky/src/lib.rs` `UpscaleQuality`).
+Today a machine without DLSS falls back to Bevy's TAA at **native** resolution (`ol_sky_bevy/src/upscale.rs:1-7`), so it shades
 2.25 times the pixels of Quality. DLSS stays first on RTX.
 
 Not in scope: frame generation, the ray-traced path (DLSS Ray Reconstruction also denoises; FSR 3.1 does not replace it).
@@ -48,7 +48,7 @@ Bevy has no FSR of its own: request #5232 is open, the FSR 2.2 PR #12768 is clos
 
 **Licence.** MIT is on `deny.toml`'s allow list and compatible with GPL-3.0-or-later. No vendor binary is linked, so
 `LICENSE-EXCEPTION.md` is not needed for FSR 3.1. Its scope already names FidelityFX and XeSS runtimes, but ported GPL code is not
-covered by it, so an FSR 4 or XeSS DLL must stay in a separate package, like `plugins/sf_dlss`. Vendored files need a
+covered by it, so an FSR 4 or XeSS DLL must stay in a separate package, like `plugins/ol_dlss`. Vendored files need a
 `THIRD_PARTY_NOTICES.md` entry that keeps AMD's and both authors' notices.
 
 **wgpu features FSR 3.1 asks for** (`sp-fidelity-wgpu/README.md` "Features"): `TEXTURE_ADAPTER_SPECIFIC_FORMAT_FEATURES`,
@@ -98,7 +98,7 @@ Our passes already read `MainPassResolutionOverride` (water, clouds, night sky, 
    viewport-border and luma-history bugs and cuts GPU time by about 64 % on Metal (its README), but changes the shaders the backend's
    corrections are written against.
 2. **Our own Bevy part:** a component, a prepare system and a node beside DLSS's, in the same sets. Not in vendored Bevy, and no
-   rewriting of Bevy's extracted views. Its crate: a new thin `sf_upscale_bevy`, so `sf_sky_bevy` gains a dependency, not 3 000 lines.
+   rewriting of Bevy's extracted views. Its crate: a new thin `ol_upscale_bevy`, so `ol_sky_bevy` gains a dependency, not 3 000 lines.
 3. **Setting:** `Upscaling::Dlss(q)` becomes "temporal upscaler at quality q" plus which one: `auto`, `dlss`, `fsr`. `auto` = DLSS where
    supported, else FSR, else TAA. Old saved values still parse.
 4. **Off in the game** until the owner passed look and cost, then `auto` by default.
@@ -108,7 +108,7 @@ Our passes already read `MainPassResolutionOverride` (water, clouds, night sky, 
 is FSR's budget too. AMD states 134 MB working set at 1440p Quality, for its own DX12 build.
 
 **If it fails.** Broken or slow WGSL through naga: port `wgpu-ffx` to wgpu 30 (effort not estimated) and use its SPIR-V by
-passthrough on Vulkan. If that fails too: AMD's Vulkan DLL behind the `sf_dlss` ABI pattern, on Windows only. TAA stays in every case.
+passthrough on Vulkan. If that fails too: AMD's Vulkan DLL behind the `ol_dlss` ABI pattern, on Windows only. TAA stays in every case.
 
 ## Work
 
@@ -127,7 +127,7 @@ One commit each. "Headless" means a software Vulkan adapter or no GPU at all; th
 
 U5 must come right after U3 and U4: the owner looks before U6 to U8.
 
-**As built, U1 and U2** (`superfargoth/crates/sf_upscale`, knows wgpu, not Bevy; decided by the agents, owner to confirm):
+**As built, U1 and U2** (`openlands/crates/ol_upscale`, knows wgpu, not Bevy; decided by the agents, owner to confirm):
 - `sp-fidelity` is a plain dependency, pinned `=0.3.3`, not vendored: it has no dependencies of its own and we change nothing in it.
   Ours is only the backend (`src/backend.rs`, frame generation cut out). Its two shader corrections are exact text matches;
   `workarounds_fit_the_shaders` fails when another version no longer matches.
@@ -136,7 +136,7 @@ U5 must come right after U3 and U4: the owner looks before U6 to U8.
 - `record` always gives the encoder back; a failed frame is an error, not a panic. Building compiles the pipelines: off the frame.
 - llvmpipe has every feature FSR asks for, so U3's picture tests can run there too. Numbers: `docs/ledger/sky-weather.md`.
 
-**As built, U3** (`superfargoth/crates/sf_upscale_bevy`; `FsrUpscaling` on a camera with `Msaa::Off`; decided by the agents, owner to confirm):
+**As built, U3** (`openlands/crates/ol_upscale_bevy`; `FsrUpscaling` on a camera with `Msaa::Off`; decided by the agents, owner to confirm):
 - Until the pipelines are compiled, and for 12 steady frames after a new size, the camera renders at full resolution, without jitter.
 - `FsrSupport::available()` is false without the graphics features and from the first failure on: U4 falls back to TAA by it.
 - Jitter: Bevy's `TemporalJitter.offset` moves the picture the other way, so FSR gets the negated offset, as DLSS does. Proven by a rendered
@@ -144,16 +144,16 @@ U5 must come right after U3 and U4: the owner looks before U6 to U8.
 - The mip bias is written every frame: camera extraction overwrites the render world's `MipBias` with the camera's own each frame.
 - A view that does not fill its target (split screen) is not upscaled.
 
-**As built, U4** (`sf_sky` `Upscaling`, `Upscaler`, `sf_sky_bevy/src/upscale.rs`; decided by the agents, owner to confirm):
+**As built, U4** (`ol_sky` `Upscaling`, `Upscaler`, `ol_sky_bevy/src/upscale.rs`; decided by the agents, owner to confirm):
 - Two settings: `render.upscaling` keeps its values (off, taa, a quality), `render.upscaler` says who serves a quality: `dlss` (default), `auto` (DLSS,
   else FSR), `fsr`. What cannot run becomes TAA, also when FSR fails while it runs. Old saved values parse as before.
 - `Upscaling::Dlss(q)` stays the name of a request, so nothing that asks changes; `Upscaling::Fsr(q)` is only ever what runs (`ActiveUpscaling`).
 - `auto` as a *quality* picks by the size of the output, as DLSS does (native, 1.5, 2 or 3).
 - `render.fsr.sharpness` is 0 until somebody has looked (a guess). The ray-traced path never uses FSR: it does not denoise.
-- **When `auto` becomes the default:** in `bevyrrowind/base/records/graphics_presets.ron` the levels medium, high and ultra of `sg.post.no_dlss` go, and
+- **When `auto` becomes the default:** in `scrib/base/records/graphics_presets.ron` the levels medium, high and ultra of `sg.post.no_dlss` go, and
   `default_upscaling` (`mw_environment_bevy/src/render.rs`) says the same: until then a build without DLSS asks for `taa` there and never reaches FSR.
 
-**As built, U5:** `level-upscale` (`bevyrrowind/base/levels/upscale-lab.ron` + `.kit.ron`), check UP-1. The panel's first line says what really runs.
+**As built, U5:** `level-upscale` (`scrib/base/levels/upscale-lab.ron` + `.kit.ron`), check UP-1. The panel's first line says what really runs.
 
 ## Risks
 

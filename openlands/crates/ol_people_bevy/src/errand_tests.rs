@@ -7,17 +7,17 @@ use std::time::Duration;
 use bevy_time::TimeUpdateStrategy;
 use bevy_time::prelude::*;
 use bevy_transform::components::Transform;
-use sf_controller::MoverParams;
-use sf_controller_bevy::MoveIntent;
-use sf_ids::{ActorKey, GameInstant};
-use sf_interaction_bevy::sf_interaction::data::{Vocabulary, register_kinds};
-use sf_interaction_bevy::sf_interaction::Frame;
-use sf_interaction_bevy::{HolderBones, InteractionPlugin, ObjectUseSystems, rebuild_interaction_data, rebuild_object_use_data};
-use sf_physics_bevy::PhysicsPlugin;
-use sf_physics_bevy::sf_physics::{BodyDesc, BodyKind, HolderLimits, ShapeRef};
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_world::{RecordRef, WorldspaceId};
-use sf_world_bevy::ActiveWorldspace;
+use ol_controller::MoverParams;
+use ol_controller_bevy::MoveIntent;
+use ol_ids::{ActorKey, GameInstant};
+use ol_interaction_bevy::ol_interaction::data::{Vocabulary, register_kinds};
+use ol_interaction_bevy::ol_interaction::Frame;
+use ol_interaction_bevy::{HolderBones, InteractionPlugin, ObjectUseSystems, rebuild_interaction_data, rebuild_object_use_data};
+use ol_physics_bevy::PhysicsPlugin;
+use ol_physics_bevy::ol_physics::{BodyDesc, BodyKind, HolderLimits, ShapeRef};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_world::{RecordRef, WorldspaceId};
+use ol_world_bevy::ActiveWorldspace;
 
 use super::*;
 
@@ -84,8 +84,8 @@ fn at(p: Vec3) -> WorldTransform {
 pub(crate) fn person(app: &mut App, key: u128, feet: Vec3) -> Entity {
     let (key, ws) = (ActorKey(key), room());
     let mover = Mover::new(world_pos(feet), 0.0, MoverParams::default(), WorldPos::ORIGIN);
-    let nav = NavCorridor::new(key, sf_nav::AgentClassId(0), ws.clone(), 1.5);
-    app.world_mut().spawn((Person, sf_ai_bevy::AiActor(key), BodySpace(ws), mover, MoveIntent::default(), WalkerBody::default(), nav, Transform::default())).id()
+    let nav = NavCorridor::new(key, ol_nav::AgentClassId(0), ws.clone(), 1.5);
+    app.world_mut().spawn((Person, ol_ai_bevy::AiActor(key), BodySpace(ws), mover, MoveIntent::default(), WalkerBody::default(), nav, Transform::default())).id()
 }
 
 pub(crate) fn a_box(app: &mut App, p: Vec3) -> Entity {

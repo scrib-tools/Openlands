@@ -1,4 +1,4 @@
-//! The setup screen: what has to be there before the game can start (`sf_ui::setup`), over the whole window. It knows no
+//! The setup screen: what has to be there before the game can start (`ol_ui::setup`), over the whole window. It knows no
 //! rules: a driver (`setup_run.rs`, or a host's own) fills [`SetupScreenModel`] and answers each [`SetupScreenEvent`].
 //!
 //! - **Folder:** a field to type or paste into, the folders of one folder to walk through, "Use this folder" for what the
@@ -24,9 +24,9 @@ use bevy_text::{DEFAULT_REM_SIZE_PX, EditableText, RemSize, TextEdit, TextLayout
 use bevy_ui::prelude::*;
 use bevy_ui::{ComputedNode, ScrollPosition};
 use bevy_ui_widgets::{Activate, ScrollArea};
-use sf_ui::setup::{SetupNow, SetupPlace, SetupReason, SetupWhy};
-use sf_ui::setup_folders::{FolderPage, FolderSpot, typed_folder};
-use sf_ui_bevy::{FileDragAndDrop, ScreenStackRes, UiAction, UiActionEvent, UiHandlesBack, UiNavEvent, UiOwnsFocus, UiScreenRoot};
+use ol_ui::setup::{SetupNow, SetupPlace, SetupReason, SetupWhy};
+use ol_ui::setup_folders::{FolderPage, FolderSpot, typed_folder};
+use ol_ui_bevy::{FileDragAndDrop, ScreenStackRes, UiAction, UiActionEvent, UiHandlesBack, UiNavEvent, UiOwnsFocus, UiScreenRoot};
 
 use crate::keyed::KeyedChildren;
 use crate::kit::{self, GAP};

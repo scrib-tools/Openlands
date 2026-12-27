@@ -1,8 +1,8 @@
-# Test levels in Bevyrrowind (TS1)
+# Test levels in Scrib (TS1)
 
 Synthetic greybox levels opened like any test scene. Format, primitives,
 research and the reuse decision (RON now, Skein/glTF later, no BSN files in
-Bevy 0.20): `../superfargoth/docs/specs/test-levels.md` (`sf_level`). This
+Bevy 0.20): `../openlands/docs/specs/test-levels.md` (`ol_level`). This
 file covers the game side. Owner go 2026-10-18 (ROADMAP "Next up", TS1).
 
 **"Test scene" means one of these levels (owner 2026-11-29):** a dedicated, minimal synthetic scene for one feature
@@ -14,18 +14,18 @@ gets one; a real location (`view` scene) is only the later in-context check (CON
 - **Files:** `levels/<name>.ron`. Lookup: `levels/` in the current folder,
   then next to the exe, then in the checkout it was built from, then the copies built into the exe; a `.ron` path
   works too. No Rust per level.
-- **Entry points:** `bevyrrowind view level:<name> [view flags]`, or a
+- **Entry points:** `scrib view level:<name> [view flags]`, or a
   `scenes.ron` entry with `level: "<name>"` instead of `cell` (`scene
   --list` marks them `[level <name>]`). `--camera <name>` picks one of the
   level's cameras; raw `ex,ey,ez,tx,ty,tz` still works.
-- **One viewer, not a second app** (`apps/bevyrrowind/src/level.rs` CLI entry; viewer in `crates/mw_exterior_bevy/src/level.rs`): the
+- **One viewer, not a second app** (`apps/scrib/src/level.rs` CLI entry; viewer in `crates/mw_exterior_bevy/src/level.rs`): the
   level is its own worldspace `level/<name>` in the streamed viewer
-  (`exterior.rs`). Its streaming index is an empty `sf_world::MemoryIndex`
+  (`exterior.rs`). Its streaming index is an empty `ol_world::MemoryIndex`
   layered over the bake's (`LevelIndex`), so nothing of Vvardenfell streams
   and streaming settles at once. Everything else of the viewer comes along
   unchanged: sky at the scene's fixed hour (a worldspace without an interior
   environment shows the sky), clouds, fog, wind, physics, BRP
-  (`bevyrrowind/status` reports `ready`), the F1 A/B keys, `--screenshot`,
+  (`scrib/status` reports `ready`), the F1 A/B keys, `--screenshot`,
   the free camera, `V` (throw a ball), `G` (collider wireframes). No
   terrain, sea or far field: those draw in the exterior worldspace only.
 - **Greybox:** one mesh per primitive under the worldspace root (big_space
@@ -77,14 +77,14 @@ and pipeline setup dominate; logged as `level <name> ready <s> after start`).
 
 - **Actors** (`level/actors.rs`): each `actors` entry is resolved against
   the records (`NPC_` or `CREA`; unknown ids are skipped with a warning) and
-  becomes an actor `sf_world::Placement` at its spawn in the level's
+  becomes an actor `ol_world::Placement` at its spawn in the level's
   `MemoryIndex` page (`build_pages` in `LevelIndex::new`), so the streamed
   world spawns it like any cell's NPC. A level spawner
   (`LevelActorSpawner`, replacing `CharacterSpawner` for the level) dresses
   it with `CharacterState::worn` = the outfit and tags it `LevelActor`;
   `walkers.rs` gives it its `Mover`; the level's `script` system then drops
   the `AI_W` scaffold and avoidance and adds the script: an
-  `sf_controller::PathFollower` (loop, back-and-forth, once; walk or run)
+  `ol_controller::PathFollower` (loop, back-and-forth, once; walk or run)
   writing `MoveIntent`, and the periodic action (graph floats + a trigger,
   e.g. `fidget` with `idle_variant`).
 - **Coverage markers:** cells with no content count as unloaded, and a mover
@@ -114,7 +114,7 @@ and pipeline setup dominate; logged as `level <name> ready <s> after start`).
   streamed Vvardenfell's patches around the camera and each new patch drew
   for a frame before `terrain_layers` moved it to the exterior's layer
   (black flashes, TS-1 failed 2026-10-18).
-- **Headless runner:** framework side (`sf_level/tests/course.rs`, see the
+- **Headless runner:** framework side (`ol_level/tests/course.rs`, see the
   framework spec); `level.rs` tests check its `ledges.ron` copy matches ours.
 
 - **The pack** (`level/pack.rs`, any level): `player_items` go into the pack once the player's body is there; `player_equipped` too, then used as
@@ -179,7 +179,7 @@ furniture pieces land on their boxes through the loop).
 visual check IN-OU. A 1.2 x 0.8 m greybox table (top 0.80 m, the use clips' height), `misc_com_tankard_01` (metal: no drop breaks it, BG-218) on it
 near its south edge, `furn_com_r_chair_01` (yaw 180: the seat faces the table) at its south side with room for the pull-out,
 Fargoth (`ai: true`) at `cup_approach`. The lab (`level/object_use_lab.rs`) gives him the activity `tavern.drink_and_sit`
-(`bevyrrowind/base/records/activities.ron`: take the tankard, drink, put it back, sit, leave; its times are the record's), and again
+(`scrib/base/records/activities.ron`: take the tankard, drink, put it back, sit, leave; its times are the record's), and again
 each time it is over and he is free; one that did not finish shows why and starts again after 1 s. How he does it is the game's
 (`docs/wiki/engine/interaction.md` "Activities"). Each round puts the cup back if it is off its spot (BG-215) and places it again if
 it is gone (BG-218). Kit `object-use.kit.ron`: `restart` (Alt+5: he puts back what he has, leaves the chair, then starts again),
@@ -190,7 +190,7 @@ from the chair, the walks on the level navmesh); the round on a drawn body is `m
 ## Touch lab (built, IN49b, IN34, 2026-12-22)
 
 `levels/touch-lab.ron`, scene `level-touch-lab` (noon, clear, player at `start` facing the row), visual check IN-TOUCH.
-Greybox objects 2 m apart, each a level object whose `interact:` names a def of `bevyrrowind/base/records/touch.ron`, west to east:
+Greybox objects 2 m apart, each a level object whose `interact:` names a def of `scrib/base/records/touch.ron`, west to east:
 stuck lever, button, bell, supply crate, basin (two uses), cookpot, shrine, lever, gate; behind the row a mat and a brewing table that each open a screen (IN-SCREEN) a drumble that is played until stopped (IN-HELD), a board to knock on and a wash stand. What each does is its `sf.interact.outcome`
 record, what acts on what its `sf.interact.link` record (lever and gate, button and bell); there is no lab module and the kit has
 only the questions. An object whose def has a door slot (the gate) swings: `level::spawn` gives it a kinematic body and a pivot. The defs are bound to nothing, so the real game never shows them. One more object: a def and its outcomes, a level
@@ -232,7 +232,7 @@ check IN-POSE. One piece per pose clip family with a baked loop, in a row 3 m ap
 (`seat.chair`), `furn_de_p_stool_01` (`seat.stool`), `furn_com_rm_bench_02` (`seat.bench`),
 `furn_velothi_prayer_stool_01` (`seat.floor`), `active_de_r_bed_01` (`bed.lie` + `seat.bed_edge`), `furn_de_bar_01`
 (`counter.bar`), and a greybox wall with a lean spot: a 1 cm mat without collider whose `interact: Some("mw/lean_wall")`
-indexes the base mod's unbound wall lean def there (`sf_level_bevy/src/points.rs`, the generic `Object::interact` hook). Each
+indexes the base mod's unbound wall lean def there (`ol_level_bevy/src/points.rs`, the generic `Object::interact` hook). Each
 `placed` y lifts the model onto the floor (BG-212). `seat.chair.old` is not in the lab: it is a character style (old
 person) that no def or character selects. Fargoth (`ai: true`) visits the pieces through the walker host's `UseNear`
 (`level/pose_lab.rs`, stops `STOPS`, radius 1.5 m): kit `pose-lab.kit.ron`, `next` (Alt+5) the next stop, `stand`
@@ -285,13 +285,13 @@ gaps of 3, 4.5 and 5.5 m (blue, long jump), a 4 m drop (orange, roll), a 9 m gap
 ## Turns in place (2026-12-08; awaiting owner, ANIM-22)
 
 `levels/turns.ron` + `.kit.ron`, scene `level-turns` (cameras `row`, `feet`), owner check ANIM-22: NPCs turning on their spot with the
-owner's kept clips (superfargoth `locomotion.md` "Turns, starts, stops and pivots"). Five NPCs in trousers and shoes, from the left 90,
+owner's kept clips (openlands `locomotion.md` "Turns, starts, stops and pivots"). Five NPCs in trousers and shoes, from the left 90,
 175, 120, 140 and 70 degrees, each there and back, so both sides play; every 3 to 4 s.
 - No code of its own: a turn is a `Walk` step to a spawn on the NPC's own spot with another yaw (`level/steps.rs`), so its walker stands
   and turns there as any NPC told where to face.
 - Key: Alt+5 is the tunable `anim.turn.on` (off: the turn as it was, the body turned over Morrowind's turn loop).
 - Reachability: `level::turns_tests::every_turn_clip_plays_in_the_scene_and_none_with_the_toggle_off` through the game's plugins
-  (`level/live.rs`, the headless run shared with the street) over the last bake: run `bevyrrowind bake` first.
+  (`level/live.rs`, the headless run shared with the street) over the last bake: run `scrib bake` first.
 
 ## Gait lab (BG-38, 2026-12-25; awaiting owner, ANIM-20)
 
@@ -307,7 +307,7 @@ switches and the sliders, no key. Reachability: `level/foot_steps_tests.rs`.
 
 ## Body lab (2026-12-08; ANIM-23, PASS)
 
-`levels/body-lab.ron` + `.kit.ron`, scene `level-body-lab`, owner check ANIM-23: how the player's body sits over its feet (superfargoth `locomotion.md` "Hips, lean
+`levels/body-lab.ron` + `.kit.ron`, scene `level-body-lab`, owner check ANIM-23: how the player's body sits over its feet (openlands `locomotion.md` "Hips, lean
 and spring"). The player only, noon, clear; the scene names no camera, so it starts as the player in third person. A 40 m floor, a 20 degree ramp and
 stairs of 0.15 / 0.30 m with landings, a stair tower with platforms 1, 2 and 4 m up, open to the sides.
 - Keys: Alt+5 is the tunable `anim.body.hips`, Alt+6 `anim.body.lean` (both default on); a slider for `anim.body.lean_scale`. The landing gets its own (Alt+7, slider) with its slice.
@@ -318,7 +318,7 @@ stairs of 0.15 / 0.30 m with landings, a stair tower with platforms 1, 2 and 4 m
 
 `levels/perception-lab.ron`, scenes `level-perception` + `-light`, `-cover`, `-hearing`, `-search`, `-impacts` (hour 23,
 `--set ai.perception=true`; check AI-11). Six still `imperial guard`s 40 m apart; lamps are `light_de_streetlight_01`
-LIGH placements on collider-less posts. New level field `placed` (`sf_level::Level::placed`: record id, at, yaw;
+LIGH placements on collider-less posts. New level field `placed` (`ol_level::Level::placed`: record id, at, yaw;
 `resolve_placed` in `mw_exterior_bevy/src/level/actors.rs`): records placed like cell references, so a lamp gets its
 mesh, light and the AI light hook. `LevelActorSpawner` now inserts `CharacterPlacement` (as `CharacterSpawner`), so
 level actors perceive and get a dialogue/script key in every level. No level navmesh: search can't walk (AI47b).
@@ -332,13 +332,13 @@ pass/fail gates). `levels/light-lab.ron`, scene `level-light-lab`, suite scenari
   two NPCs walking an 8 m loop (movers; `--off actors` drops them). Cameras `wide` (eye height, whole room), `close`, `top`.
 - **Interior:** the level's `interior` registers a `CellEnvironment` (no sky) for its worldspace, so
   `doors::worldspace_look` treats it exactly as a Morrowind interior cell (cell ambient, sun and moon off its layer).
-- **Lights:** the level's `lights` rig (`sf_level::LightRig`) spawns through `mw_assets::lights::spawn_light`, the
+- **Lights:** the level's `lights` rig (`ol_level::LightRig`) spawns through `mw_assets::lights::spawn_light`, the
   lamp path: `LightCalibration` range (radius x `--range`) and power, `BudgetedShadow`, the worldspace's layer, so the
   point-shadow budget, contact shadows and the shadow cache treat them as lamps. Default 8 lamps, grid 4 m, 3.5 m up,
   radius 3 m (range 12 m). Differences from game lamps: steady (no flicker), no lamp mesh, no `AttachLight` parent.
 - **Flags:** `--lab-lights N`, `--lab-ring D` (ring of radius D about the room center), `--lab-radius R`,
   `--lab-orbit DEG_S` (all lights orbit the center: carried torches; moving lights defeat the shadow cache). With the
-  existing `--point-shadows N`, `--range`, `--off contactshadows|actors`, `BEVYRROWIND_SHADOW_FILTER`.
+  existing `--point-shadows N`, `--range`, `--off contactshadows|actors`, `SCRIB_SHADOW_FILTER`.
 - **Sweeps:** `perf sweep` (docs/perf.md "Light lab cost model").
 
 ## Shadow lab (built, shadow fix pass 1.38 F1, 2026-11-29)
@@ -379,7 +379,7 @@ Reusable sun- and lamp-shadow lab. `levels/shadow-lab.ron`, scene `level-shadow-
 An asset viewer for texture-pack maps (owner 2026-11-13: "I don't think normals work", "a test scene, like a specific
 asset viewer"): one texture or model at a time, under light that shows relief, with an info panel that tells "no data"
 from "weak effect". `levels/texture-lab.ron` (an open grey plate, 07:30 clear), scene `level-texture-lab`; content is
-the game's (`mw_exterior_bevy/src/level/texture_lab.rs`), so the level file stays plain `sf_level`.
+the game's (`mw_exterior_bevy/src/level/texture_lab.rs`), so the level file stays plain `ol_level`.
 
 - **Swatches** (`--lab-textures a,b,...`; default 6: `tx_hlaalu_sideedge_01`, `tx_wg_cobblestones_01`,
   `tx_carvedwood_beam_01`, `tx_dwrv_metal00`, `tx_rock_wg_01`, `tx_wg_dirtroad_01`): a 1.6 m panel, a sphere and a cube
@@ -414,7 +414,7 @@ button; a pick forces it on every climate at once), a Showing line (weather, gen
 genus records) and sliders that ARE that weather's own values from `weather/clouds.ron` (coverage, base, thickness, density,
 wetness, cirrus, cloud wind): a move edits the weather in the live book (`WeatherBook::set_clouds` / `set_genus`, copy on
 write; no pin or override), its button then reads "(edited)", edits stay per weather; "Reset this weather" restores the file's
-values; "Save to clouds.ron" writes each edited weather's changed keys into its patch row (`sf_records::file_edit`, text
+values; "Save to clouds.ron" writes each edited weather's changed keys into its patch row (`ol_records::file_edit`, text
 edit that keeps comments), after which the hot reload sees no change. *All weathers*: the `sky.clouds.*` look tunables
 every weather shares (Console layer, never saved; the tab's reset peels them). *Scene*: sky shafts, the hour. Starts on
 Cloudy. One line on screen: weather, genus, "edited". Rain and snow: the lab sets no surface weather and shows no
@@ -422,23 +422,23 @@ precipitation; only the clouds are tested.
 
 ## Rock lab (built, rockgen RG-3, 2026-11-22)
 
-The procedural rock viewer (`superfargoth/docs/specs/rockgen.md` RG-3; visual check RG-3): `levels/rock-lab.ron` (a 400 m
+The procedural rock viewer (`openlands/docs/specs/rockgen.md` RG-3; visual check RG-3): `levels/rock-lab.ron` (a 400 m
 plate, a 30 deg `slope` ramp onto a plateau, 09:00 clear), scene `level-rock-lab`; content is the game's
-(`mw_exterior_bevy/src/level/rock_lab.rs`). One column of `sf_rockgen` boulders per class, 22 m apart (RG-4: eroded block, platy, cobble,
+(`mw_exterior_bevy/src/level/rock_lab.rs`). One column of `ol_rockgen` boulders per class, 22 m apart (RG-4: eroded block, platy, cobble,
 chipped at -x; sharp talus, jagged, columnar, scoria, slab at +x; keys N crease normals, Q edge snap; cameras `eroded`,
 `sharp`, `sharp_near`), 10 power-law sizes 0.5-12 m, plus 2 on the slope face and 2 at its toe per class (the game reads the ramp from
 the level's `slope` object). Rocks generate on the async compute pool from the live `rockgen.boulder.*` tunables, LODs are
-`VisibilityRange` children, the material is `sf_rockgen_bevy::RockMaterial` (triplanar, the statics' texture companions,
+`VisibilityRange` children, the material is `ol_rockgen_bevy::RockMaterial` (triplanar, the statics' texture companions,
 the terrain's land-texture tiling). No colliders yet (RG-2). Keys: X texture, Z class, R new seed, L LOD tint, M wireframe,
 I info; `--rock-textures a,b,...` replaces the four defaults.
 
 ## Texture-stream lab (built, textures S4d, 2026-11-30)
 
-The texture-streaming check (`superfargoth/docs/specs/textures.md` §6, S4d; visual check TX-3): `levels/texture-stream-lab.ron`
+The texture-streaming check (`openlands/docs/specs/textures.md` §6, S4d; visual check TX-3): `levels/texture-stream-lab.ron`
 (60 x 260 m ground, 12:00 clear; cameras `start`, `mid`, `top`), scene `level-texture-stream-lab` (`--set
 texture.stream.enabled=true`), code `crates/mw_exterior_bevy/src/level/texture_stream_lab.rs`. 16 upright 4 m unlit panels
 facing the start camera, alternating 2.4 m left / right of x = 0 at 3-200 m along -z (geometric steps), each with its own
-4096² BC1 level chart (`sf_texture::stream::chart`: the level's number on every mip; tinted = one colour per level, neutral =
+4096² BC1 level chart (`ol_texture::stream::chart`: the level's number on every mip; tinted = one colour per level, neutral =
 the panel's colour). The charts are written once to `<bake cache>/labs/texture-stream-lab` and mounted by `view
 level:texture-stream-lab` as a loose top layer of the VFS (`texture_stream_lab::mount`), the game's default asset source: they
 load, cap and stream through the same loader and reads as game textures. Keys: Up/Down fly along the row, B halves the room
@@ -458,18 +458,18 @@ that worldspace is active. A level is its own worldspace (`level/<name>`) but is
 (`exterior.rs:751`, `options.world.worldspaces`), so it is dry. **Industry:** the framework spec's "Research and
 reuse" (greybox gyms); one feature per gym.
 
-**WL-1 plumbing.** `sf_level` `water` (framework spec "Water"). `mw_exterior_bevy` `level::water_worldspace(&LevelSetup)
+**WL-1 plumbing.** `ol_level` `water` (framework spec "Water"). `mw_exterior_bevy` `level::water_worldspace(&LevelSetup)
 -> Option<(WorldspaceId, Worldspace)>`: the level's worldspace with `has_terrain: false`, `sea_level: Some(level)`;
 `exterior.rs` takes it from `options.level.as_ref()` before `level::add` consumes the setup (`exterior.rs:414-416`)
 and passes `water::add` (`:751`) a copy of `options.world.worldspaces` (`mw_doors_bevy::WorldLinks`, also the doors'
 map, so it stays untouched) plus that one, only when the level has water. No new water code: `add_interiors` makes
-it a `Pool` with `WaterShape::Bounds` (`sf_water/src/records.rs:110-128`: the whole worldspace, no bed, so the CPU
+it a `Pool` with `WaterShape::Bounds` (`ol_water/src/records.rs:110-128`: the whole worldspace, no bed, so the CPU
 pool is bottomless, `water.rs:1074`; the basin is only drawn and collided), interior optics (`mw_water` `bodies`,
 `lib.rs:177-186`); `pools` draws `WaterSurface::pool` once the registry has the level's entry (it retries each frame
 until then, `water.rs:656-670`): its drawn chop is a ripple the CPU plane does not have, as in flooded interiors.
 Swimming, breath, floaters and Water Walking read the CPU query and the active worldspace, so they follow. Not
 claimed (U): caustics and shafts in a sunlit pool (`WaterFrame::enabled` is exterior-only, `water.rs:769-772`).
-Tests: `sf_level` parses `water`, defaults to `None`, rejects a non-finite level; `mw_exterior_bevy`
+Tests: `ol_level` parses `water`, defaults to `None`, rejects a non-finite level; `mw_exterior_bevy`
 `a_wet_level_gets_a_pool` (`water_worldspace` over a level with `water: Some((level: 0.0))` has no terrain and sea
 level 0, and `add_interiors` over the extended map returns that worldspace at 0) and `a_dry_level_stays_dry` (`None`).
 
@@ -488,7 +488,7 @@ body, head at +1.8, cannot be lifted under it and swims there; a swimmer's head 
 (by `LEVEL` name, as `rock_lab`): key N (bound only in labs: `rock_lab`, `texture_lab`; free in play) toggles Water
 Walking on the player, owner `StatOwner::Player(HOST_KEY)` (as `mw_rpg_bevy` `item_use.rs:158`): on =
 `EffectOp::Inflict` of the game's `WaterWalking`, class `SourceClass::Innate` from source record `water_lab` (a
-`lives_with_source` class lands with no duration, `sf_effects/src/step.rs:617-623`); off = `EffectOp::EndBySource
+`lives_with_source` class lands with no duration, `ol_effects/src/step.rs:617-623`); off = `EffectOp::EndBySource
 { record: water_lab }` (`op.rs:74-75`). The one overlay line `N: Water Walking ON|OFF` updates on each press (the
 confirmation). Tests: `water_lab_depths` (over the parsed level's objects: the deck is dry, the ramp reaches 0.5 m and
 1.0 m and passes the 1.62 m swim entry, the floor is deeper than the 3.42 m refusal, the walls top above the deck by
@@ -502,9 +502,9 @@ them, now +1.5; the -4 floor is beyond the Water Walking refusal (stated, not a 
 named (`Innate` + `EndBySource`, the player's owner); `water_worldspace` is read before `level::add` takes the setup and
 the doors' map stays untouched; the CPU pool is bottomless and covers the whole level; caustics and shafts not claimed.
 
-**As built (WL-1, 2026-11-29).** `sf_level::LevelWater { level }` + `Level::water` (checked finite); `mw_exterior_bevy`
+**As built (WL-1, 2026-11-29).** `ol_level::LevelWater { level }` + `Level::water` (checked finite); `mw_exterior_bevy`
 `level::water_worldspace` and `level::water_worldspaces` (borrows the doors' map for a dry level, a copy plus the
-level otherwise); `exterior.rs` reads it before `level::add` and hands the result to `water::add`. Tests: `sf_level`
+level otherwise); `exterior.rs` reads it before `level::add` and hands the result to `water::add`. Tests: `ol_level`
 `water_parses_defaults_dry_and_is_checked`; `mw_exterior_bevy` `a_wet_level_gets_a_pool`, `a_dry_level_stays_dry`.
 
 **As built (WL-2, 2026-11-29).** `levels/water-lab.ron` (built in): water at 0; the deck spans the basin's full 30 m
@@ -528,12 +528,12 @@ records standing still 20 m apart facing the player's lane: `imperial guard` (th
 away from the last one's offer. No lab keys: the reply keys are the game's (1-4, D-pad) and the reply panel confirms each
 pick; one overlay line says what to do (`mw_exterior_bevy/src/level/talk_lab.rs`). Reachability:
 `mw_rpg_bevy` `every_talk_lab_npc_greets_with_quick_replies` reads the cast from the level file. Checks and gated
-options (DJ-11, DQ-42b): Arrille offers the showcase set (`bevyrrowind/base/dialogue/checks.ron`) under his greeting and "latest
+options (DJ-11, DQ-42b): Arrille offers the showcase set (`scrib/base/dialogue/checks.ron`) under his greeting and "latest
 rumors"; lab keys `=` (Speechcraft and Mercantile +5) and `-` (forget the checks: the dialogue memory is cleared), each
 confirmed by a green line under the overlay for 3 s (`LabCommand`, `mw_rpg_bevy::dialogue::checks`); reachability
 `the_talk_lab_trader_offers_checks_and_gated_options`. Overheard exchange (DJ-16, DQ-45c): `fargoth` and
 `hrisskar flat-foot` stand 3 m apart on a white pad behind the trader (z = -10, 16 m off the lane, out of earshot);
-lab key `0` (`LabCommand::Chat`) starts their next chat from `bevyrrowind/base/dialogue/chat.ron` (weather, then a rumour that
+lab key `0` (`LabCommand::Chat`) starts their next chat from `scrib/base/dialogue/chat.ron` (weather, then a rumour that
 teaches "Dwemer"), confirmed by the green line; reachability `the_lab_pair_chats_and_only_a_near_player_reads_it` +
 `the_talk_lab_stands_the_pair_side_by_side`. Voice barks (DJ-7, DQ-25b): lab keys `7` / `8` (`LabCommand::Thief` /
 `Attack`, `mw_rpg_bevy::dialogue::lab_voices`) cue the nearest NPC's Thief / Attack voice, confirmed by the green line;
@@ -543,26 +543,26 @@ scene, switched on the panel (`ui.dialogue.standing`). Later dialogue checks add
 ## AI lab (spec AIL-S 2026-12-01; built AIL-2a1..AIL-2b2; to build AIL-2b3)
 
 `levels/ai-lab.ron`, scene `level-ai` (camera `overview`, start hour 12, weather clear, `--set ai.labels=true --set ai.flight.enabled=true`; the
-labels: `superfargoth/docs/specs/ai-debug.md`). Every AI owner check runs here from now on (lane roadmap AIL rows);
+labels: `openlands/docs/specs/ai-debug.md`). Every AI owner check runs here from now on (lane roadmap AIL rows);
 real towns are the later in-context check. NPCs come from the real records and the game's own AI drives them
 (schedules, free time, slots, doors), nothing scripted.
 
 **What the level format lacks today (checked 2026-12-01):** (1) every level actor loses its walker AI:
-`level/actors.rs` `script` removes `Walker` and `Avoider` from all of them (a path or not); (2) `sf_level::Placed` has
+`level/actors.rs` `script` removes `Walker` and `Avoider` from all of them (a path or not); (2) `ol_level::Placed` has
 no name, so lab data cannot point at a placed bed or door; (3) door links come only from the record db's cell
 references (`mw_doors_bevy` `WorldLinks::build`), so a placed door leads nowhere; (4) schedules anchor on db placements
 (`mw_ai::schedules` `ScheduleIndex::build`: post = placement, bed = an owned bed in the NPC's cell or town) and lamp
 rounds on a town's exterior cells (`mw_ai::lamp_rounds`): a level has neither. Additions (AIL-2a):
-- `sf_level::Actor.ai: bool` (default false, framework-neutral: "the host's own AI drives it"; no `path`/`action`
+- `ol_level::Actor.ai: bool` (default false, framework-neutral: "the host's own AI drives it"; no `path`/`action`
   allowed with it, a load error): `script` keeps `Walker` + `Avoider` for these; the level spawner gives them the same
   components `CharacterSpawner` gives a cell NPC.
-- `sf_level::Placed.name: Option<String>` (unique when given, as `Object.name`).
-- Game-side lab data `bevyrrowind/base/ai/labs/ai-lab.ron` (read through `sf_vfs`, patchable by a mod; mw kinds):
+- `ol_level::Placed.name: Option<String>` (unique when given, as `Object.name`).
+- Game-side lab data `scrib/base/ai/labs/ai-lab.ron` (read through `ol_vfs`, patchable by a mod; mw kinds):
   `schedules: [(actor, pattern, bed: <placed name>)]` (the pattern = a real `sf.ai.schedule` id such as `mw.shop`;
   post = the actor's spawn; the MA8c vetoes still apply and report), `lamp_round: (lamplighter: <actor>, lamps:
   [<placed names>])`, `doors: [(placed: <name>, to: (cell, at, yaw), locked: bool)]`. The lab module turns them into
   `ScheduleIndex` entries, a `LampRounds` round, `DoorLinks` entries and `NpcRefusedDoors` (+ `NavDoorStates` via
-  `nav_links::door_states`, which already rebuilds when `DoorLinks` changes: `sf_nav_bevy/src/world_graph.rs:165-187`).
+  `nav_links::door_states`, which already rebuilds when `DoorLinks` changes: `ol_nav_bevy/src/world_graph.rs:165-187`).
   Feeding these needs one insertion API per index in `mw_ai` / `mw_doors_bevy` (no level-specific code there).
   One way only: no link back from the tavern (its own door leads to Balmora, so a player who follows the NPC in and
   walks out lands in Balmora: relaunch the scene). `locked` refuses the door to NPCs only: level placements carry no
@@ -583,7 +583,7 @@ rounds on a town's exterior cells (`mw_ai::lamp_rounds`): a level has neither. A
 lamplighter `eldafire` (the Seyda Neen round's, refuse rules already pass), one wanderer with no schedule (record
 `AI_W` only, the control). Five NPCs: tier 2 all, well under the High cap of 128 (AIM).
 
-**Controls: the scene kit** (`superfargoth/docs/specs/test-scene-kit.md`, merged 2026-12-01; replaces the bare key
+**Controls: the scene kit** (`openlands/docs/specs/test-scene-kit.md`, merged 2026-12-01; replaces the bare key
 table AIL-S planned): `levels/ai-lab.kit.ron`, Insert (pad L3+R3) opens the panel, the kit's toast confirms
 every press with the action's own text, nothing global on screen. Quick keys are `Alt+5`..`Alt+9` only (`Alt+1..4`
 would collide with the reply digits: TK-6's `quick_keys_and_the_open_chord_collide_with_no_game_or_dev_key` checks
@@ -596,7 +596,7 @@ every kit). Sections and buttons (action id, quick key):
 - `select` picks the NPC whose head is nearest the screen centre (`pick_actor`); `prev` / `next` cycle the cast.
 - `dawn`..`night` skip forward to the next 06:00 / 12:00 / 19:00 / 23:00 as the game's services do (`mw_rpg_bevy/src/
   dialogue/services.rs:1155-1168`): `GameClock::skip` **and** `AiTimeSkips::record(from, now)`, without which no
-  fast-forward runs (`sf_ai_bevy/src/logical.rs:516-527`); the NPCs are then placed by the tier-0 fast-forward (MA7b).
+  fast-forward runs (`ol_ai_bevy/src/logical.rs:516-527`); the NPCs are then placed by the tier-0 fast-forward (MA7b).
   The MWScript calendar is not moved (the lab runs no scripts); `edge` skips to `edge_lead_min` game minutes (lab
   data, 2) before the selected NPC's next schedule edge (else any cast member's), so the walk can be watched starting.
   Hours only go forward (the stack ignores a past clock, ai-schedules.md AI11-REV), so there is no reset: relaunch.
@@ -639,7 +639,7 @@ key forces Ashstorm (Thunderstorm is the rain key); beds are a stay until AN30c 
 "sleep"); no return link from the tavern (one way) and `locked` binds NPCs only; `Z`'s radius is the existing
 `mw.ai.use_radius_m`; the storm in a level worldspace gets its own reachability test.
 
-As built (AIL-2a1, 2026-12-01; AIL-2a split in two): `sf_level::Actor.ai` (a path or action with it is a load
+As built (AIL-2a1, 2026-12-01; AIL-2a split in two): `ol_level::Actor.ai` (a path or action with it is a load
 problem), `Placed.name` (unique, `Level::placed_named`); `level/actors.rs` `script` leaves `ai` actors their walker and
 avoider (the spawner already gave them what `CharacterSpawner` gives). Insertion APIs, no level code in them:
 `mw_ai::schedules::ScheduleIndex::insert_placed` (named pattern, given post and bed, same vetoes / post radius /
@@ -647,7 +647,7 @@ report; `PlacedSkip`), `mw_ai::lamp_rounds::LampRounds::insert_placed` (same lam
 `mw_doors_bevy::placed_door_link` (one-way point link from the door; the caller pushes it into `DoorLinks`).
 `NpcRefusedDoors` is already a public set. The lab data file and its feed are AIL-2a2.
 
-As built (AIL-2a2, 2026-12-01): `bevyrrowind/base/ai/labs/ai-lab.ron` parsed by `mw_ai::lab::AiLabData` (Bevy-free; unknown
+As built (AIL-2a2, 2026-12-01): `scrib/base/ai/labs/ai-lab.ron` parsed by `mw_ai::lab::AiLabData` (Bevy-free; unknown
 fields are errors; a mod's file at `ai/labs/ai-lab.ron` in the VFS wins, `level::ai_lab_data::load`), fed by
 `mw_exterior_bevy::level::ai_lab_data::feed` (actor record ids and placed names resolved against the level; each miss
 or refusal one report line, the rest lands). A door `to` may omit `at`: it then arrives at the cell's own entrance,
@@ -687,7 +687,7 @@ ground with five spots within 35 m of the start: open ground, an alley (two 8 m 
 underside 3 m, piers 9 m apart), an open stall (roof on four posts). Roofs are boxes; no NPCs, nothing else.
 - Format: `Level::surface_weather` (the start camera is a surface weather camera: shelter maps and the sky visibility; opt-in, `exterior::LevelSurface`
   in `surface_glue`) and `Object::no_shelter` (the ground stays out of the shelter maps, `NoSurfaceShelter`). Both generic, default off.
-- Kit: Alt+5 is an A/B row on `gi.sky.enabled`; the scene line shows the live arm (`sf_scenekit_bevy::live_label`, any A/B row with a quick key).
+- Kit: Alt+5 is an A/B row on `gi.sky.enabled`; the scene line shows the live arm (`ol_scenekit_bevy::live_label`, any A/B row with a quick key).
   Panel sliders: `gi.sky.strength`, `gi.sky.floor`.
 - The camera needs a depth prepass for the effect: the presets have it through contact shadows or GTAO (not Low).
 - Proof: `level/sky_light_tests.rs`.
@@ -781,7 +781,7 @@ and a weather row from drizzle to storm. Any level gets rain by such a row (`act
 
 Scene `level-cloth-lab` (`levels/cloth-lab.ron` + `.kit.ron`): one row before a low western sun (18:30), `cloth.enabled` on: a flag, a banner, a tent
 wall, a sail, a booth with a lamp behind its cloth, and the same flag in a corner whose two walls stand before the wind. Cloths, wind and shelters
-are lines of the level file, for any level (superfargoth test-levels.md "Cloth and wind"). Panel: on / off, camera, strength, how many hang; wind
+are lines of the level file, for any level (openlands test-levels.md "Cloth and wind"). Panel: on / off, camera, strength, how many hang; wind
 speed, gustiness, direction, back to the level's own. Proof: `level/cloth_tests.rs`.
 
 ## Heat haze level (HH-2, 2026-12-25; awaiting owner, HAZE-1)

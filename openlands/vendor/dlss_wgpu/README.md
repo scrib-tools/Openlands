@@ -1,16 +1,16 @@
-# superfargoth patch: NVIDIA-free facade
+# openlands patch: NVIDIA-free facade
 
 This is **not** the crates.io code: a drop-in replacement for `dlss_wgpu` 6.0.0 (same name, version
 and public API) that contains no NVIDIA headers, bindings or libraries and builds without the DLSS
-SDK. All NGX calls go through the separately shipped `sf_dlss` plugin
-(`superfargoth/plugins/sf_dlss`), loaded at runtime from `$SF_DLSS_PLUGIN_DIR` or `<exe dir>/dlss/`
+SDK. All NGX calls go through the separately shipped `ol_dlss` plugin
+(`openlands/plugins/ol_dlss`), loaded at runtime from `$OL_DLSS_PLUGIN_DIR` or `<exe dir>/dlss/`
 via the versioned C ABI in `src/abi.rs`. No plugin, or an ABI mismatch: one info log line,
 `FeatureSupport` all false, Vulkan instance/device creation unchanged. One addition to the
 upstream API: `plugin_available()` (was the package found and loaded), for "why is DLSS off"
-messages. Build the package with `bash superfargoth/plugins/sf_dlss/build-package.sh`; the
+messages. Build the package with `bash openlands/plugins/ol_dlss/build-package.sh`; the
 "Downloading the DLSS SDK", "Build Dependencies" and "Distributing" notes below apply to the plugin
-(its SDK env is in `plugins/sf_dlss/.cargo/config.toml`), not to this crate. Spec:
-`superfargoth/docs/specs/sky-lighting.md`, "DLSS plugin package".
+(its SDK env is in `plugins/ol_dlss/.cargo/config.toml`), not to this crate. Spec:
+`openlands/docs/specs/sky-lighting.md`, "DLSS plugin package".
 
 ---
 

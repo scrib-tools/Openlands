@@ -15,7 +15,7 @@
 //!    **Reach is the host's check**, before it writes the command: the player's focus range, the
 //!    NPC's plan (it stands at the slot's entrance); this crate knows no positions for it.
 //!    A refused command writes nothing.
-//! 3. **Event**: an accepted command writes `sf_script_bevy::Activated { target, actor, verb }`
+//! 3. **Event**: an accepted command writes `ol_script_bevy::Activated { target, actor, verb }`
 //!    (`target` = the placement's id as a script handle), sorted by actor then target.
 //! 4. **Scripts** (`ScriptSlot::Update`) answer every `Activated` with an `ActivationOutcome`; a
 //!    handler returning `"handled"` suppresses everything below.
@@ -44,10 +44,10 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use bevy_ecs::prelude::*;
-use sf_interaction::{InteractableDef, SlotTerms, TagId, UserKey, VerbChoice, VerbTarget, rank_verbs};
-use sf_script_bevy::sf_script::Handle;
-use sf_script_bevy::{Activated, ActivationOutcome};
-use sf_world::PlacementId;
+use ol_interaction::{InteractableDef, SlotTerms, TagId, UserKey, VerbChoice, VerbTarget, rank_verbs};
+use ol_script_bevy::ol_script::Handle;
+use ol_script_bevy::{Activated, ActivationOutcome};
+use ol_world::PlacementId;
 use smallvec::SmallVec;
 
 use crate::{InteractionClaims, InteractionIndex};
@@ -166,7 +166,7 @@ pub(crate) struct ActivationSlots(BTreeMap<(Handle, Handle, Option<u32>), u8>);
 #[derive(Message, Clone, Debug, PartialEq, Eq)]
 pub struct ActivateCommand {
     pub user: UserKey,
-    /// The user as scripts see it (`sf_script_bevy::PLAYER` for the player).
+    /// The user as scripts see it (`ol_script_bevy::PLAYER` for the player).
     pub actor: Handle,
     pub target: PlacementId,
     /// `None` = the target's primary use.
@@ -224,7 +224,7 @@ pub enum ActivationSystems {
 /// at its band (`playable`: a verb that cannot run is not offered, interaction.md "Using a slot" 7). Shared by
 /// validation (step 2) and the player's focus ([`crate::focus`]), so the prompt offers what validation accepts.
 ///
-/// [`Claims::would_claim`]: sf_interaction::Claims::would_claim
+/// [`Claims::would_claim`]: ol_interaction::Claims::would_claim
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn offered_verbs(
     user: UserKey,
@@ -239,12 +239,12 @@ pub(crate) fn offered_verbs(
 ) -> Option<SmallVec<[VerbChoice; 4]>> {
     let def = defs.get(target).filter(|d| d.has_uses())?;
     let claims = &claims.0;
-    let offered = |r: sf_interaction::SlotRef| {
+    let offered = |r: ol_interaction::SlotRef| {
         if claims.claim_on(r).is_some_and(|c| c.user == user) {
             return true;
         }
         let Some(slot) = def.slots.get(usize::from(r.slot)) else { return false };
-        if matches!(slot.kind, sf_interaction::SlotKind::Pose { .. })
+        if matches!(slot.kind, ol_interaction::SlotKind::Pose { .. })
             && clips.is_some_and(|c| !c.playable(&slot.clips.0, crate::seat::band_cm(slot.band)))
         {
             return false;

@@ -14,18 +14,18 @@ use bevy_pbr::StandardMaterial;
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
 use bevy_transform::components::Transform;
 use glam::{DVec3, Quat};
-use sf_controller::{CollisionBuilder, StaticShape, SurfaceId};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction::TagId;
-use sf_interaction::data::register_kinds;
-use sf_interaction_bevy::{FurniturePivot, InteractionDefs, MotionPivot, MotionPivots, Movers, ScriptActivate};
-use sf_physics_bevy::{Physics, PhysicsHook, PhysicsPlugin, PhysicsShapeSource, PhysicsStreaming};
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_script_bevy::PLAYER;
-use sf_script_bevy::sf_script::Handle;
-use sf_world::{IndexParams, IndexedPlacement, Level, MemoryIndex, Partition, PlacementClass, PlacementId, RingConfig, RingRadii, SchedulerConfig, WorldspaceId};
-use sf_world_bevy::big_space::prelude::FloatingOrigin;
-use sf_world_bevy::{
+use ol_controller::{CollisionBuilder, StaticShape, SurfaceId};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction::TagId;
+use ol_interaction::data::register_kinds;
+use ol_interaction_bevy::{FurniturePivot, InteractionDefs, MotionPivot, MotionPivots, Movers, ScriptActivate};
+use ol_physics_bevy::{Physics, PhysicsHook, PhysicsPlugin, PhysicsShapeSource, PhysicsStreaming};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_script_bevy::PLAYER;
+use ol_script_bevy::ol_script::Handle;
+use ol_world::{IndexParams, IndexedPlacement, Level, MemoryIndex, Partition, PlacementClass, PlacementId, RingConfig, RingRadii, SchedulerConfig, WorldspaceId};
+use ol_world_bevy::big_space::prelude::FloatingOrigin;
+use ol_world_bevy::{
     ActivateCx, ActiveWorldspace, LoadedModel, PlacementSpawner, PlacementSpawners, SpawnCx, Streaming, StreamingAnchor, StreamingConfig,
     WorldIndexSource, WorldStreamingPlugin, WorldspaceRegistry, to_grid,
 };
@@ -104,7 +104,7 @@ fn records(app: &mut App) {
     assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
     app.insert_resource(crate::PackVocabulary(mw_interaction::data::vocabulary()));
     crate::data::rebuild(app.world_mut(), &db);
-    let data = app.world().resource::<sf_interaction_bevy::InteractionData>();
+    let data = app.world().resource::<ol_interaction_bevy::InteractionData>();
     assert!(data.issues().is_empty(), "{:?}", data.issues());
 }
 
@@ -116,7 +116,7 @@ struct Lab {
 fn placed(id: PlacementId, record: &str, at: WorldTransform) -> IndexedPlacement {
     let mut p = placement(id, record, at.pos.to_f64(), at.rotation);
     p.placement.transform.scale = at.scale;
-    p.placement.model = Some(sf_vfs::VfsPath::new(&format!("{record}.nif")).expect("a path"));
+    p.placement.model = Some(ol_vfs::VfsPath::new(&format!("{record}.nif")).expect("a path"));
     p
 }
 
@@ -124,10 +124,10 @@ fn lab() -> Lab {
     let params = IndexParams { far_min_radius: f32::MAX, ..IndexParams::default() };
     let beside = |z: f32| WorldTransform { pos: stands().pos.offset(Vec3::Z * z), ..WorldTransform::IDENTITY };
     let all = [placed(CRANK, "t_crank", stands()), placed(ROCK, "t_rock", beside(4.0)), placed(STOOL, "t_stool", beside(8.0))];
-    let (pages, _) = sf_world::build_pages(&params, all.into_iter().map(|p| p.placement), &|_| None);
-    let directory = sf_world::build_directory(ws(), &params, &pages);
+    let (pages, _) = ol_world::build_pages(&params, all.into_iter().map(|p| p.placement), &|_| None);
+    let directory = ol_world::build_directory(ws(), &params, &pages);
     let mut index = MemoryIndex::new();
-    index.insert(&sf_world::WorldIndex { directory, pages, stats: sf_world::IndexStats::default() });
+    index.insert(&ol_world::WorldIndex { directory, pages, stats: ol_world::IndexStats::default() });
     let rings = RingConfig {
         active: RingRadii::new(20.0, 30.0),
         near: RingRadii::new(200.0, 220.0),
@@ -301,7 +301,7 @@ fn the_pivot_may_come_after_the_activation() {
         model: None,
         max_distance: 200.0,
         end_band: 0.0,
-        end: sf_world_bevy::EndInputs::fixed(200.0, 0.0),
+        end: ol_world_bevy::EndInputs::fixed(200.0, 0.0),
         lod: &lod,
     };
     assert_eq!(hook().spawn(lab.app.world_mut(), &cx, &p), 2);

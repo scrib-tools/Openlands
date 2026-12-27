@@ -1,12 +1,12 @@
 [package]
-name = "sf_screen_edges_bevy"
+name = "ol_screen_edges_bevy"
 description = "One fullscreen pass over the finished picture that tints, darkens, greys and blurs its edges, each with its own strength (first-person-eye.md \"Screen edges\")"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 # Thin (ARCHITECTURE §8b rule 6): plain numbers in, one pass out. When and how strong is
-# `sf_camera::edges`' and the game's.
+# `ol_camera::edges`' and the game's.
 [lib]
 doctest = false
 
@@ -24,7 +24,7 @@ bevy_shader.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]
-# Shader compile check (no GPU, no picture), as sf_atmos_bevy's.
+# Shader compile check (no GPU, no picture), as ol_atmos_bevy's.
 naga = { workspace = true, features = ["wgsl-in"] }
 wesl = { workspace = true, features = ["naga-ext"] }
 

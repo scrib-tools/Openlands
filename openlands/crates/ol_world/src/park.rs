@@ -1,10 +1,10 @@
 //! Parked worldspaces (CW-9, ROADMAP 1.25; frame-waste audit 2026-11-16 §2 item 10): the switch and
-//! settle time of `sf_world_bevy`'s parking. A worldspace the player left stays resident (the door
+//! settle time of `ol_world_bevy`'s parking. A worldspace the player left stays resident (the door
 //! back out stays fast: the residency cache, `SchedulerConfig::linger_secs`) but leaves every query
 //! while it waits, as Unreal's loaded-but-hidden streaming levels stop ticking and `OpenMW` keeps
 //! preloaded cells outside the scene graph.
 
-use sf_tunables::{Def, Source, Unit, def};
+use ol_tunables::{Def, Source, Unit, def};
 
 /// `stream.interior.disable_exterior`: park the worldspaces the player left (the exterior while inside
 /// an interior, and back): their entities stay resident, out of every query and render, until the

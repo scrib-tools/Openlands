@@ -1,11 +1,11 @@
 //! Lock-on math (camera.md "Optional lock-on"). The locked target is gameplay state and lives in
-//! `sf_action`; these are the pure functions it and the camera shell call over a candidate list
+//! `ol_action`; these are the pure functions it and the camera shell call over a candidate list
 //! (the shell gathers candidates and their line of sight), plus the small timer struct the owner
 //! keeps beside the target.
 
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 use crate::{Look, wrap_angle};
 
@@ -169,7 +169,7 @@ pub enum BreakReason {
     View,
 }
 
-/// Timers kept with the locked target by its owner (`sf_action` state), advanced with that
+/// Timers kept with the locked target by its owner (`ol_action` state), advanced with that
 /// owner's `dt`. Serde so it can ride in saved or replicated state.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct LockTimers {

@@ -1,4 +1,4 @@
-//! Morrowind RPG adapter (`docs/specs/rpg-adapter.md`): builds `sf_rpg`'s dialogue
+//! Morrowind RPG adapter (`docs/specs/rpg-adapter.md`): builds `ol_rpg`'s dialogue
 //! database and the journal table from DIAL/INFO records, evaluates INFO filters and text
 //! macros ([`MwDialogueRules`] over a host [`MwView`]), runs result scripts ([`ResultRunner`],
 //! the game's [`MwResults`] over a host [`MwWorld`]) and defines Morrowind's equipment slots

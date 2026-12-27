@@ -21,15 +21,15 @@ use bevy_ecs::prelude::*;
 use bevy_light::PointLight;
 use bevy_time::Time;
 use glam::Vec3;
-use sf_controller::{GroundHit, GroundProbe, ProbeQuery};
-use sf_coords::WorldPos;
-use sf_sky::SkyState;
-use sf_sky::lamp_sight::{DayAccess, LampPlace};
-use sf_sky::sun_gate::level_direct;
-use sf_sky_bevy::{CurrentSky, LampsAskingPlace, ShadowPlace, ShadowReach};
-use sf_tunables::{AnyDef, Def, Group, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world_bevy::WorldPosOf;
+use ol_controller::{GroundHit, GroundProbe, ProbeQuery};
+use ol_coords::WorldPos;
+use ol_sky::SkyState;
+use ol_sky::lamp_sight::{DayAccess, LampPlace};
+use ol_sky::sun_gate::level_direct;
+use ol_sky_bevy::{CurrentSky, LampsAskingPlace, ShadowPlace, ShadowReach};
+use ol_tunables::{AnyDef, Def, Group, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world_bevy::WorldPosOf;
 
 /// `shadow.lamp.day_gate.place.refresh_s`: [`LampPlaceSettings::refresh_s`].
 pub const PLACE_REFRESH: Def<f32> = def!(float "shadow.lamp.day_gate.place.refresh_s" = 2.0)
@@ -86,7 +86,7 @@ impl Default for LampPlaceSettings {
     }
 }
 
-/// Writes [`ShadowPlace`] with the rays of `G`, the host's ground probe (module docs). Needs `sf_sky_bevy`'s shadow budget.
+/// Writes [`ShadowPlace`] with the rays of `G`, the host's ground probe (module docs). Needs `ol_sky_bevy`'s shadow budget.
 pub struct LampPlacePlugin<G>(PhantomData<fn() -> G>);
 
 impl<G> Default for LampPlacePlugin<G> {

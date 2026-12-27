@@ -1,10 +1,10 @@
-//! The image's look on the managed views (`sf_sky_bevy::ViewQualityCamera`), as live tunables (spec
-//! `superfargoth/docs/specs/exposure-tonemap.md` "Look"): the tonemapper (`render.tonemap`), the grade (`render.grade.*`,
+//! The image's look on the managed views (`ol_sky_bevy::ViewQualityCamera`), as live tunables (spec
+//! `openlands/docs/specs/exposure-tonemap.md` "Look"): the tonemapper (`render.tonemap`), the grade (`render.grade.*`,
 //! Bevy `ColorGrading`), sharpening (`render.sharpen`, Bevy `ContrastAdaptiveSharpening`), how the eye sees at night
 //! (`render.night_vision.*`) and steady highlights on small shiny things (`render.specular_aa.*`). [`LookPlugin`] registers them
 //! and writes the views when one changes or a view appears, as `render.bloom` does ([`crate::quality_tunables`]).
 //!
-//! They name no game: they belong beside the views in `sf_sky_bevy`, which is over the crate size limit and may not grow
+//! They name no game: they belong beside the views in `ol_sky_bevy`, which is over the crate size limit and may not grow
 //! (`tools/crate-graph.mjs size`); they move there with its split. Every default is Bevy's own (`TonyMcMapface`, an identity
 //! grade, no sharpening): nothing changes until a value is set.
 
@@ -13,9 +13,9 @@ use bevy_app::{App, Plugin, Update};
 use bevy_ecs::prelude::*;
 use bevy_math::Vec4;
 use bevy_render::view::{ColorGrading, SpecularAntialiasing, Tonemapping};
-use sf_sky_bevy::ViewQualityCamera;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Group, Id, Source, Unit, def};
-use sf_tunables_bevy::{Tunables, TunablesAppExt};
+use ol_sky_bevy::ViewQualityCamera;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Group, Id, Source, Unit, def};
+use ol_tunables_bevy::{Tunables, TunablesAppExt};
 
 /// [`TONEMAP`]'s choices: all ten of Bevy 0.20 (the game's Bevy has `tonemapping_luts`, so `AgX`, `TonyMcMapface` and
 /// Blender Filmic are there), in [`TONEMAPPERS`]' order.
@@ -108,7 +108,7 @@ pub const SHARPEN: Def<f32> = def!(float "render.sharpen" = 0.0)
     .group(Group::Post);
 
 /// `render.night_vision.enabled`: `ColorGradingGlobal::night_vision` (vendored `tonemapping/night_vision.wesl`).
-// spec: superfargoth/docs/specs/exposure-tonemap.md
+// spec: openlands/docs/specs/exposure-tonemap.md
 pub const NIGHT_VISION: Def<bool> = def!(bool "render.night_vision.enabled" = false)
     .help("Night as the eye sees it: in little light everything turns bluer and red things stay dark beside the rest; off: colours as by day")
     .source(Source::Industry("https://advances.realtimerendering.com/s2021/jpatry_advances2021.pdf"))
@@ -144,7 +144,7 @@ pub const NIGHT_VISION_NONE: Def<f32> = def!(float "render.night_vision.none_ev"
     .group(Group::Post);
 
 /// `render.specular_aa.enabled`: [`SpecularAntialiasing`] on the views (vendored `apply_pbr_lighting`).
-// spec: superfargoth/docs/specs/textures.md
+// spec: openlands/docs/specs/textures.md
 pub const SPECULAR_AA: Def<bool> = def!(bool "render.specular_aa.enabled" = false)
     .help("Steady highlights: small, thin and bumpy shiny things stop glittering as the camera moves; off: they sparkle")
     .source(Source::Industry("https://www.jcgt.org/published/0010/02/02/paper.pdf"))
@@ -320,7 +320,7 @@ fn sync_look(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+    use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
     fn set(app: &mut App, name: &str, value: &str) {
         app.world_mut().write_message(SetTunable::new(name, value, SetBy::Console));

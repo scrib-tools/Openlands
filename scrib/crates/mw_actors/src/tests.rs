@@ -3,9 +3,9 @@
 
 use std::sync::Arc;
 
-use sf_character::{CharacterSource, CharacterState, Layer, PartKind, PartLookup, View, resolve_recipe};
-use sf_records::{RecordDb, RecordId};
-use sf_vfs::{Vfs, VfsPath};
+use ol_character::{CharacterSource, CharacterState, Layer, PartKind, PartLookup, View, resolve_recipe};
+use ol_records::{RecordDb, RecordId};
+use ol_vfs::{Vfs, VfsPath};
 use tes3::esp::{
     Armor, ArmorData, ArmorType, BipedObject, BipedObjectType as P, Bodypart, BodypartData, BodypartFlags, BodypartId as M, BodypartType, Class,
     Clothing, ClothingData, ClothingType, Creature, FixedString, GameSetting, Npc, NpcData, NpcFlags, NpcStats, Race, RaceData, RaceFlags,
@@ -15,7 +15,7 @@ use tes3::esp::{
 use crate::equip::{self, EquipRules, EquipSlot};
 use crate::{MwActors, PartModel, part_id, person, wearable_id};
 
-fn body(db: &mut RecordDb, src: sf_records::SourceId, id: &str, race: &str, part: M, female: bool, kind: BodypartType) {
+fn body(db: &mut RecordDb, src: ol_records::SourceId, id: &str, race: &str, part: M, female: bool, kind: BodypartType) {
     let flags = if female { BodypartFlags::FEMALE } else { BodypartFlags::empty() };
     let b = Bodypart {
         id: id.into(),
@@ -31,17 +31,17 @@ fn bo(t: P, male: &str, female: &str) -> BipedObject {
     BipedObject { biped_object_type: t, male_bodypart: male.into(), female_bodypart: female.into() }
 }
 
-fn armor(db: &mut RecordDb, src: sf_records::SourceId, id: &str, armor_type: ArmorType, rating: u32, parts: Vec<BipedObject>) {
+fn armor(db: &mut RecordDb, src: ol_records::SourceId, id: &str, armor_type: ArmorType, rating: u32, parts: Vec<BipedObject>) {
     let data = ArmorData { armor_type, weight: 2.0, armor_rating: rating, ..Default::default() };
     db.define(src, RecordId::new(id), Armor { id: id.into(), biped_objects: parts, data, ..Default::default() }).unwrap();
 }
 
-fn clothing(db: &mut RecordDb, src: sf_records::SourceId, id: &str, clothing_type: ClothingType, value: u16, parts: Vec<BipedObject>) {
+fn clothing(db: &mut RecordDb, src: ol_records::SourceId, id: &str, clothing_type: ClothingType, value: u16, parts: Vec<BipedObject>) {
     let data = ClothingData { clothing_type, value, ..Default::default() };
     db.define(src, RecordId::new(id), Clothing { id: id.into(), biped_objects: parts, data, ..Default::default() }).unwrap();
 }
 
-fn npc(db: &mut RecordDb, src: sf_records::SourceId, id: &str, race: &str, female: bool, items: &[&str], skills: [u8; 27]) {
+fn npc(db: &mut RecordDb, src: ol_records::SourceId, id: &str, race: &str, female: bool, items: &[&str], skills: [u8; 27]) {
     let mut npc_flags = NpcFlags::empty();
     npc_flags.set(NpcFlags::FEMALE, female);
     let n = Npc {
@@ -308,12 +308,12 @@ fn auto_calculated_skills() {
 // Held items (`held`): weapon choice, ammunition, shields, torches at night, mounts.
 mod held_items;
 
-/// First-person roles of all 27 part slots (superfargoth first-person.md "Roles"), and through the
+/// First-person roles of all 27 part slots (openlands first-person.md "Roles"), and through the
 /// registry: slots no part slot fills take the framework's region default.
 #[test]
 fn part_slots_map_onto_first_person_roles() {
     use crate::slots::{PRT_COUNT, prt, view_role};
-    use sf_character::ViewRole::{Arms, Body, Head, Held};
+    use ol_character::ViewRole::{Arms, Body, Head, Held};
     let roles: Vec<_> = (0..PRT_COUNT).map(view_role).collect();
     #[rustfmt::skip]
     let expect = [

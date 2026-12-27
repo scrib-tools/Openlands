@@ -1,6 +1,6 @@
 [package]
-name = "sf_anim_graph"
-description = "Bevy-free animation graph for superfargoth: graph assets, animgraph.compile, evaluator, state machines, blend spaces, sync groups, inertialization, procedural op stack"
+name = "ol_anim_graph"
+description = "Bevy-free animation graph for openlands: graph assets, animgraph.compile, evaluator, state machines, blend spaces, sync groups, inertialization, procedural op stack"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -21,15 +21,15 @@ postcard.workspace = true
 ron = { workspace = true, optional = true }
 serde.workspace = true
 # Cooked clips, skeletons, pose ops and IK; no glTF importer.
-sf_anim.workspace = true
-sf_bake.workspace = true
-sf_tunables.workspace = true
+ol_anim.workspace = true
+ol_bake.workspace = true
+ol_tunables.workspace = true
 spade = { workspace = true, optional = true }
 thiserror.workspace = true
 
 [dev-dependencies]
 # Synthetic creature skeletons and gaits.
-sf_anim.workspace = true
+ol_anim.workspace = true
 rayon.workspace = true
 tempfile.workspace = true
 

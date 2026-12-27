@@ -1,5 +1,5 @@
 //! `IN11c2a`: `PhysicsProbe::contacts` reports moving bodies against upright capsules as the
-//! `GroundProbe::contacts` contract says (`sf_controller` `probe.rs`): the face the body came
+//! `GroundProbe::contacts` contract says (`ol_controller` `probe.rs`): the face the body came
 //! in by, the signed separation along it, the body and its velocity; never fixed bodies,
 //! bodies at rest, bodies moving away or dynamic bodies (kinematic ones only).
 
@@ -8,8 +8,8 @@
 use std::time::Instant;
 
 use glam::Vec3;
-use sf_controller::{GroundBody, GroundHit, GroundProbe, ProbeQuery};
-use sf_coords::{WorldPos, WorldTransform};
+use ol_controller::{GroundBody, GroundHit, GroundProbe, ProbeQuery};
+use ol_coords::{WorldPos, WorldTransform};
 
 use crate::tests::{at, ground};
 use crate::{BodyDesc, BodyId, BodyKind, Layer, PhysicsParams, PhysicsWorld, ShapeRef};

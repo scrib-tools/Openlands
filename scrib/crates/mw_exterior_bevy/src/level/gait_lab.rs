@@ -5,11 +5,11 @@
 
 use bevy::prelude::*;
 use mw_game_core::player::PlayerBody;
-use sf_action::ActionClass;
-use sf_action_bevy::{ActionCharacter, ActionSystems};
-use sf_level::Level;
-use sf_scenekit_bevy::KitAppExt;
-use sf_scenekit_bevy::sf_scenekit::KitValue;
+use ol_action::ActionClass;
+use ol_action_bevy::{ActionCharacter, ActionSystems};
+use ol_level::Level;
+use ol_scenekit_bevy::KitAppExt;
+use ol_scenekit_bevy::ol_scenekit::KitValue;
 
 /// The level's name: the lab's action runs in it.
 pub const LEVEL: &str = "gait-lab";

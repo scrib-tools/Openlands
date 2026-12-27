@@ -1,29 +1,29 @@
 //! The puddles' water level and the ground's wet film (surface-weather.md "Puddle water level", P2): live
-//! tunables written into the uniform's `misc.z` and `puddle` (twin: `sf_surface::layer::PuddleLook`).
+//! tunables written into the uniform's `misc.z` and `puddle` (twin: `ol_surface::layer::PuddleLook`).
 
 use bevy_app::{App, PostUpdate};
 use bevy_ecs::prelude::*;
-use sf_tunables::{Def, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_tunables::{Def, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::{SurfaceSystems, SurfaceUniform};
 
 /// `surface.puddle.level_cap`: [`PuddleSettings::level_cap`].
-pub const PUDDLE_LEVEL_CAP: Def<f32> = def!(float "surface.puddle.level_cap" = sf_surface::layer::PUDDLE_LEVEL_CAP)
+pub const PUDDLE_LEVEL_CAP: Def<f32> = def!(float "surface.puddle.level_cap" = ol_surface::layer::PUDDLE_LEVEL_CAP)
     .range(0.0, 1.5)
     .unit(Unit::Ratio)
     .help("Puddle water level on open ground, as a share of the surface's relief (0 lowest point, 1 the tops): under 1 the grout and cracks fill and the tops stay dry; a terrain hollow lifts it over them")
     .source(Source::Industry("Lagarde 2013, Water drop 2b: accumulated water fills a height map from its lows; level kept under the tops"));
 
 /// `surface.puddle.flood_start_m`: [`PuddleSettings::flood_start_m`].
-pub const PUDDLE_FLOOD_START_M: Def<f32> = def!(float "surface.puddle.flood_start_m" = sf_surface::layer::PuddleLook::DEFAULT.flood_start_m)
+pub const PUDDLE_FLOOD_START_M: Def<f32> = def!(float "surface.puddle.flood_start_m" = ol_surface::layer::PuddleLook::DEFAULT.flood_start_m)
     .range(0.0, 1.0)
     .unit(Unit::Meters)
     .help("How deep a hollow in the ground must be (over 2 m around) before its water starts to cover the stone tops")
     .source(Source::Guess);
 
 /// `surface.puddle.filter_m`: [`PuddleSettings::filter_m`].
-pub const PUDDLE_FILTER_M: Def<f32> = def!(float "surface.puddle.filter_m" = sf_surface::layer::PuddleLook::DEFAULT.filter_m)
+pub const PUDDLE_FILTER_M: Def<f32> = def!(float "surface.puddle.filter_m" = ol_surface::layer::PuddleLook::DEFAULT.filter_m)
     .range(0.01, 0.5)
     .unit(Unit::Meters)
     .help("Pixel size on the ground from which puddles between stones show as an even wet share instead of single gaps")

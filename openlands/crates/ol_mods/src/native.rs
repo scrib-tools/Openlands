@@ -3,13 +3,13 @@
 //! were registered with serde (mods.md "Native record files").
 //!
 //! A `tunables/<anything>.toml` is the short form for one kind: `name = value  # reason` lines that
-//! become the mod's `sf.tunable` records ([`sf_tunables::place`]). Every mod's are read, without a
+//! become the mod's `sf.tunable` records ([`ol_tunables::place`]). Every mod's are read, without a
 //! manifest entry, after its other record files.
 
-use sf_records::{RecordFormat, RecordId, apply_record_file};
-use sf_tunables::place;
-use sf_tunables::presets::TunableRecord;
-use sf_vfs::VfsPath;
+use ol_records::{RecordFormat, RecordId, apply_record_file};
+use ol_tunables::place;
+use ol_tunables::presets::TunableRecord;
+use ol_vfs::VfsPath;
 
 use crate::{ContentAdapter, RecordCx, RecordFileError};
 

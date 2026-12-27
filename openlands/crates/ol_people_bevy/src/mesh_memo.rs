@@ -3,10 +3,10 @@
 //! its corridor's class or filter or the resident tiles change ([`MeshRevision`]).
 
 use bevy_ecs::prelude::*;
-use sf_coords::WorldPos;
-use sf_nav::{AgentClassId, QueryFilter};
-use sf_nav_bevy::NavMeshes;
-use sf_world::{Location, WorldspaceId};
+use ol_coords::WorldPos;
+use ol_nav::{AgentClassId, QueryFilter};
+use ol_nav_bevy::NavMeshes;
+use ol_world::{Location, WorldspaceId};
 
 /// How far from where it asked a body still stands on the same spot, m.
 // tunables: const (maths: a tolerance far below the search extent and a step)
@@ -68,9 +68,9 @@ impl MeshMemo {
 #[cfg(test)]
 mod tests {
     use bevy_math::Vec3;
-    use sf_coords::WorldPos;
-    use sf_nav::PolyFlags;
-    use sf_world::WorldspaceId;
+    use ol_coords::WorldPos;
+    use ol_nav::PolyFlags;
+    use ol_world::WorldspaceId;
 
     use super::*;
 

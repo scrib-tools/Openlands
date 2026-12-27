@@ -18,9 +18,9 @@ use bevy::ui::{ComputedNode, UiGlobalTransform};
 use bevy_enhanced_input::prelude::*;
 use bevy_input_focus::InputFocus;
 use bevy_ui_widgets::Activate;
-use sf_rpg_ui::{Alphabet, DialogueFocus, DialogueMode, JournalScreen, JournalSeen};
-use sf_ui_bevy::{
-    ScreenStackRes, SfUiPlugin, UiKeymap, UiRebinder, UiRegistryRes, UiScreenRoot, UiTextPlugin,
+use ol_rpg_ui::{Alphabet, DialogueFocus, DialogueMode, JournalScreen, JournalSeen};
+use ol_ui_bevy::{
+    ScreenStackRes, OlUiPlugin, UiKeymap, UiRebinder, UiRegistryRes, UiScreenRoot, UiTextPlugin,
 };
 
 use crate::demo::{self, DemoInventory, DemoWorld};
@@ -62,10 +62,10 @@ impl Ui {
             PickingPlugin,
             InteractionPlugin,
             EnhancedInputPlugin,
-            SfUiPlugin,
+            OlUiPlugin,
             UiTextPlugin,
         ))
-        .add_plugins((SfScreensPlugin, JournalUiPlugin::<DemoWorld>::default()))
+        .add_plugins((OlScreensPlugin, JournalUiPlugin::<DemoWorld>::default()))
         .insert_resource(UiRegistryRes(demo::registry()))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
             16,
@@ -177,7 +177,7 @@ impl Ui {
 
     fn class_of(&self, entity: Entity) -> String {
         self.world()
-            .get::<sf_ui_css::UiClass>(entity)
+            .get::<ol_ui_css::UiClass>(entity)
             .map(|c| c.0.clone())
             .unwrap_or_default()
     }
@@ -379,8 +379,8 @@ fn a_long_list_of_topics_shows_that_there_is_more() {
         open(ui.world_mut(), false);
         ui.frames(5);
         let world = ui.world_mut();
-        let topics = |class: &sf_ui_css::UiClass| class.0.contains("sf-dialogue-list");
-        let list = world.query::<(Entity, &sf_ui_css::UiClass)>().iter(world).find(|(_, c)| topics(c)).expect("the topics").0;
+        let topics = |class: &ol_ui_css::UiClass| class.0.contains("sf-dialogue-list");
+        let list = world.query::<(Entity, &ol_ui_css::UiClass)>().iter(world).find(|(_, c)| topics(c)).expect("the topics").0;
         let mark = world.query_filtered::<(Entity, &ChildOf, &Node), With<scroll_mark::ScrollMark>>().iter(world).find(|(_, l, n)| l.parent() == list && n.display == Display::Flex).map(|m| m.0);
         assert_eq!(mark.is_some(), more, "{case}");
         if let Some(mark) = mark {
@@ -622,7 +622,7 @@ fn dialogue_unavailable_topic_names_are_plain_text() {
     let harbor_links = |ui: &Ui| {
         let (screen, parts) = dialogue(ui, root);
         let entry = screen.view.entries().next().unwrap();
-        let sf_rpg_ui::EntryKind::Line(line) = &entry.kind else {
+        let ol_rpg_ui::EntryKind::Line(line) = &entry.kind else {
             panic!("greeting line");
         };
         line.runs
@@ -748,7 +748,7 @@ fn inventory_icons_show_without_hover() {
     let mut demo = DemoInventory::new(12);
     demo.catalog.icons = true;
     {
-        let mut images = ui.world_mut().resource_mut::<sf_ui_bevy::RichImages>();
+        let mut images = ui.world_mut().resource_mut::<ol_ui_bevy::RichImages>();
         for category in ["weapon", "armor", "food", "misc"] {
             images.insert(format!("demo/{category}.png"), Handle::default());
         }
@@ -797,21 +797,21 @@ const CARRY_RECORDS: &str = r#"[
   define(kind: "inv.sort", id: "value", value: (label: "Value", order: 1, keys: [(field: "value", descending: true)])),
 ]"#;
 
-fn carry_data() -> sf_ui_inventory::InventoryData {
-    let mut db = sf_records::RecordDb::new();
-    sf_ui_inventory::register_kinds(&mut db).unwrap();
+fn carry_data() -> ol_ui_inventory::InventoryData {
+    let mut db = ol_records::RecordDb::new();
+    ol_ui_inventory::register_kinds(&mut db).unwrap();
     let source = db.add_source("demo", &[]);
     let outcome =
-        sf_records::apply_record_file(&mut db, source, CARRY_RECORDS, sf_records::RecordFormat::Ron).unwrap();
+        ol_records::apply_record_file(&mut db, source, CARRY_RECORDS, ol_records::RecordFormat::Ron).unwrap();
     assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
-    sf_ui_inventory::InventoryData::from_db(&db)
+    ol_ui_inventory::InventoryData::from_db(&db)
 }
 
 fn open_carry(ui: &mut Ui, stacks: usize) -> Entity {
     let mut demo = DemoInventory::new(stacks);
     demo.catalog.icons = true;
     {
-        let mut images = ui.world_mut().resource_mut::<sf_ui_bevy::RichImages>();
+        let mut images = ui.world_mut().resource_mut::<ol_ui_bevy::RichImages>();
         for name in ["weapon", "armor", "food", "misc", "all", "gear"] {
             images.insert(format!("demo/{name}.png"), Handle::default());
         }
@@ -870,7 +870,7 @@ fn carry_cells_show_icon_count_and_one_marker_without_overlap() {
     assert_eq!(rect_of(&ui, root), (Vec2::ZERO, TARGET.as_vec2()), "the whole screen");
     assert!(with_class(&ui, root, "sf-inventory-name").is_empty(), "no names in the grid");
     let (screen, parts) = inventory(&ui, root);
-    let bound: Vec<(Entity, sf_rpg::StackId)> =
+    let bound: Vec<(Entity, ol_rpg::StackId)> =
         parts.cells().filter_map(|c| Some((c, ui.world().get::<InventoryCell>(c)?.0?))).collect();
     assert_eq!(bound.len(), 12);
     for (cell, stack) in bound {
@@ -1084,7 +1084,7 @@ fn carry_scrollbar_glides_between_thin_and_wide() {
         let mut ui = Ui::new();
         ui.world_mut().resource_mut::<InventoryGridStyle>().scroll_glide = glide;
         if reduce {
-            ui.world_mut().resource_mut::<sf_ui_bevy::motion::UiFeel>().style.reduce = true;
+            ui.world_mut().resource_mut::<ol_ui_bevy::motion::UiFeel>().style.reduce = true;
         }
         let root = open_carry(&mut ui, 1000);
         let track = with_class(&ui, root, "sf-carry-scroll")[0];
@@ -1345,7 +1345,7 @@ fn inventory_tooltip_follows_focus_with_comparison() {
     assert!(text.contains("damage"), "{text}");
 }
 
-fn visible(ui: &mut Ui, root: Entity) -> Vec<sf_rpg::StackId> {
+fn visible(ui: &mut Ui, root: Entity) -> Vec<ol_rpg::StackId> {
     let mut screen = ui.world_mut().get_mut::<InventoryScreen>(root).unwrap();
     screen.view.visible().to_vec()
 }
@@ -1387,7 +1387,7 @@ fn take_container(ui: &mut Ui) -> Vec<ContainerIntent> {
 }
 
 /// The stack named `name` on `side`.
-fn stack_named(ui: &Ui, root: Entity, side: ContainerSide, name: &str) -> sf_rpg::StackId {
+fn stack_named(ui: &Ui, root: Entity, side: ContainerSide, name: &str) -> ol_rpg::StackId {
     let (screen, _) = container(ui, root);
     screen
         .view(side)
@@ -1488,7 +1488,7 @@ fn open_container_full(stacks: usize) -> (Ui, Entity) {
     let mut ui = Ui::with(|app| {
         app.init_resource::<ContainerIntents>()
             .add_systems(Update, collect_container.after(ScreenSystems::Sync));
-        let mut images = app.world_mut().get_resource_or_init::<sf_ui_bevy::RichImages>();
+        let mut images = app.world_mut().get_resource_or_init::<ol_ui_bevy::RichImages>();
         for name in ["weapon", "armor", "food", "misc", "all", "gear"] {
             images.insert(format!("demo/{name}.png"), Handle::default());
         }
@@ -1511,7 +1511,7 @@ fn container_cells_are_the_bags_and_no_name_covers_a_picture() {
     use crate::inventory::InventoryGridStyle;
     let (mut ui, root) = open_container_full(12);
     assert!(with_class(&ui, root, "sf-inventory-name").is_empty(), "no names in the grids");
-    let bound = |ui: &Ui, side| -> Vec<(Entity, sf_rpg::StackId)> {
+    let bound = |ui: &Ui, side| -> Vec<(Entity, ol_rpg::StackId)> {
         container(ui, root).1.cells(side).filter_map(|c| Some((c, ui.world().get::<InventoryCell>(c)?.0?))).collect()
     };
     for (side, stacks) in [(ContainerSide::Container, 5), (ContainerSide::Player, 12)] {
@@ -1581,7 +1581,7 @@ fn container_each_pane_scrolls_alone_and_hover_never_does() {
     use bevy::picking::pointer::PointerButton;
     let (mut ui, root) = open_container_full(1000);
     ui.tap(GamepadButton::RightTrigger);
-    let scroll = |ui: &Ui| container(ui, root).0.grids.each_ref().map(sf_ui_inventory::InventoryGrid::scroll);
+    let scroll = |ui: &Ui| container(ui, root).0.grids.each_ref().map(ol_ui_inventory::InventoryGrid::scroll);
     let row = container(&ui, root).0.grids[1].cell_extent();
     ui.world_mut().write_message(bevy::input::mouse::MouseWheel {
         unit: bevy::input::mouse::MouseScrollUnit::Line,
@@ -1690,7 +1690,7 @@ fn an_owned_container_says_so_and_offers_to_steal_all() {
     let (mut ui, root) = open_container();
     let said = |ui: &Ui| {
         let parts = container(ui, root).1;
-        let class = |e: Entity| ui.world().get::<sf_ui_css::UiClass>(e).unwrap().0.split(' ').any(|c| c == "owned");
+        let class = |e: Entity| ui.world().get::<ol_ui_css::UiClass>(e).unwrap().0.split(' ').any(|c| c == "owned");
         let all = loot::footer(ui, root).into_iter().find(|w| w.ends_with("all")).unwrap();
         ([ui.text_of(parts.title(ContainerSide::Container)), all], class(parts.pane(ContainerSide::Container)))
     };
@@ -1932,7 +1932,7 @@ fn journal_indexes_open_quests_and_topics() {
     let (state, parts) = journal(&ui, root);
     assert_eq!(
         state.screen.content(),
-        &sf_rpg_ui::BookContent::Quest(quest.clone())
+        &ol_rpg_ui::BookContent::Quest(quest.clone())
     );
     assert!(ui.class_of(parts.row(&quest).unwrap()).contains("selected"));
     assert_eq!(parts.row(&quest), Some(row), "row kept");
@@ -1956,7 +1956,7 @@ fn journal_indexes_open_quests_and_topics() {
     ui.frames(2);
     assert_eq!(
         journal(&ui, root).0.screen.content(),
-        &sf_rpg_ui::BookContent::Topic(topic)
+        &ol_rpg_ui::BookContent::Topic(topic)
     );
 }
 
@@ -1973,13 +1973,13 @@ fn keybinds_capture_conflict_and_grid_focus() {
     let mut ui = Ui::new();
     let root = open_keybinds(&mut ui);
     let parts = ui.world().get::<KeybindsParts>(root).unwrap();
-    let confirm = sf_ui_bevy::UiAction::Confirm.id();
+    let confirm = ol_ui_bevy::UiAction::Confirm.id();
     let confirm_row = parts.row(&confirm).unwrap();
-    let up = sf_ui_bevy::UiAction::NavUp.id();
-    let up_kbm = parts.slot_cell(&up, sf_ui::Device::Kbm, 0).unwrap();
+    let up = ol_ui_bevy::UiAction::NavUp.id();
+    let up_kbm = parts.slot_cell(&up, ol_ui::Device::Kbm, 0).unwrap();
     assert_eq!(ui.focus(), Some(up_kbm), "first cell of the first row");
     assert!(ui.text_of(up_kbm).contains("Up"), "{}", ui.text_of(up_kbm));
-    let up_pad = parts.slot_cell(&up, sf_ui::Device::Gamepad, 0).unwrap();
+    let up_pad = parts.slot_cell(&up, ol_ui::Device::Gamepad, 0).unwrap();
 
     // Right x2: past the empty second keyboard slot to the gamepad slot.
     ui.tap(GamepadButton::DPadRight);
@@ -1994,7 +1994,7 @@ fn keybinds_capture_conflict_and_grid_focus() {
         .world()
         .get::<KeybindsParts>(root)
         .unwrap()
-        .slot_cell(&confirm, sf_ui::Device::Gamepad, 0)
+        .slot_cell(&confirm, ol_ui::Device::Gamepad, 0)
         .unwrap();
     assert_eq!(ui.focus(), Some(pad_confirm));
     assert_eq!(ui.text_of(pad_confirm), "A");
@@ -2013,9 +2013,9 @@ fn keybinds_capture_conflict_and_grid_focus() {
     let parts = ui.world().get::<KeybindsParts>(root).unwrap();
     assert_eq!(parts.row(&confirm), Some(confirm_row), "row entity kept");
     let pad_confirm = parts
-        .slot_cell(&confirm, sf_ui::Device::Gamepad, 0)
+        .slot_cell(&confirm, ol_ui::Device::Gamepad, 0)
         .unwrap();
-    let lt = sf_ui::glyph("pad:RightTrigger2", sf_ui::PadFamily::Xbox)
+    let lt = ol_ui::glyph("pad:RightTrigger2", ol_ui::PadFamily::Xbox)
         .unwrap()
         .label;
     assert_eq!(ui.text_of(pad_confirm), lt);
@@ -2026,7 +2026,7 @@ fn keybinds_capture_conflict_and_grid_focus() {
     );
     let keymap = &ui.world().resource::<UiKeymap>().0;
     assert_eq!(
-        keymap.bound(&confirm, sf_ui::Device::Gamepad),
+        keymap.bound(&confirm, ol_ui::Device::Gamepad),
         ["pad:RightTrigger2"]
     );
 
@@ -2050,7 +2050,7 @@ fn keybinds_capture_conflict_and_grid_focus() {
     assert_eq!(ui.focus(), Some(cell));
     let keymap = &ui.world().resource::<UiKeymap>().0;
     assert_eq!(
-        keymap.bound(&confirm, sf_ui::Device::Gamepad),
+        keymap.bound(&confirm, ol_ui::Device::Gamepad),
         ["pad:RightTrigger2"]
     );
 }
@@ -2653,23 +2653,23 @@ fn death_screen_offers_what_the_app_says() {
 }
 
 /// The demo screens plus a modal dialog.
-fn registry_with_modal() -> sf_ui::UiRegistry {
+fn registry_with_modal() -> ol_ui::UiRegistry {
     const MODAL: &str = r#"
 [[define]]
 kind = "ui.screen"
 id = "confirm"
 value = { layer = "Modal", input = "modal", implementation = { Template = "confirm" } }
 "#;
-    let mut db = sf_records::RecordDb::new();
-    sf_ui::register_kinds(&mut db).unwrap();
+    let mut db = ol_records::RecordDb::new();
+    ol_ui::register_kinds(&mut db).unwrap();
     let base = db.add_source("demo", &[]);
     for text in [demo::SCREENS, demo::SETTINGS, MODAL] {
         let outcome =
-            sf_records::apply_record_file(&mut db, base, text, sf_records::RecordFormat::Toml)
+            ol_records::apply_record_file(&mut db, base, text, ol_records::RecordFormat::Toml)
                 .unwrap();
         assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
     }
-    sf_ui::UiRegistry::build(&db).0
+    ol_ui::UiRegistry::build(&db).0
 }
 
 /// Only the input target takes clicks (menus.md §7): with pause under options and a modal over
@@ -2849,10 +2849,10 @@ fn collect_main_menu(mut events: MessageReader<MainMenuEvent>, mut out: ResMut<M
 }
 
 fn open_main_menu(model: MainMenuModel) -> (Ui, Entity) {
-    open_main_menu_as(sf_ui::MainMenuLook::default(), model)
+    open_main_menu_as(ol_ui::MainMenuLook::default(), model)
 }
 
-fn open_main_menu_as(look: sf_ui::MainMenuLook, model: MainMenuModel) -> (Ui, Entity) {
+fn open_main_menu_as(look: ol_ui::MainMenuLook, model: MainMenuModel) -> (Ui, Entity) {
     let mut ui = Ui::with(|app| {
         app.init_resource::<MainMenuChoices>()
             .add_systems(Update, collect_main_menu.after(ScreenSystems::Sync));
@@ -3078,7 +3078,7 @@ mod stock_words;
 /// `custom` doesn't step.
 #[test]
 fn choice_steps_skip_the_derived_custom_level() {
-    use sf_ui::SettingValue::Text;
+    use ol_ui::SettingValue::Text;
     let options = ["low", "high", "custom"].map(|o| (o.to_owned(), o.to_owned()));
     let row = |value: &str| OptionRow {
         key: "sg.shadows".into(),
@@ -3091,7 +3091,7 @@ fn choice_steps_skip_the_derived_custom_level() {
         disabled_reason: None,
         restart: false,
         default: Text("high".into()),
-        format: sf_ui::records::ValueFormat::Raw,
+        format: ol_ui::records::ValueFormat::Raw,
         reset: true,
     };
     assert_eq!(row("low").stepped(1), Some(Text("high".into())));
@@ -3138,7 +3138,7 @@ fn option_value(ui: &Ui, root: Entity, key: &str) -> String {
     ui.text_of(options_parts(ui, root).value(key).unwrap())
 }
 
-fn set(key: &str, value: sf_ui::SettingValue) -> OptionsChange {
+fn set(key: &str, value: ol_ui::SettingValue) -> OptionsChange {
     OptionsChange::Set(key.into(), value)
 }
 
@@ -3165,8 +3165,8 @@ fn options_builds_pages_from_records_and_tabs_switch_pages() {
     );
     let parts = options_parts(&ui, root);
     let keys = parts.row_keys();
-    assert_eq!(keys.len(), sf_ui::AUDIO_BUSES.len(), "a volume each, no mute");
-    assert_eq!(keys[0], sf_ui::audio_volume_key("master"));
+    assert_eq!(keys.len(), ol_ui::AUDIO_BUSES.len(), "a volume each, no mute");
+    assert_eq!(keys[0], ol_ui::audio_volume_key("master"));
     let first = parts.row(&keys[0]).unwrap();
     let tabs = [0, 1, 3, 4].map(|i| parts.tab(i).unwrap());
     assert_eq!(ui.focus(), Some(first), "focus starts on the first row");
@@ -3180,11 +3180,11 @@ fn options_builds_pages_from_records_and_tabs_switch_pages() {
     ui.tap(GamepadButton::RightTrigger);
     assert_eq!(
         options_parts(&ui, root).row_keys(),
-        [sf_ui::INTRO_VIDEOS_KEY]
+        [ol_ui::INTRO_VIDEOS_KEY]
     );
     // Again: the built-in controls page, whose row opens the key bindings.
     ui.tap(GamepadButton::RightTrigger);
-    assert_eq!(options_parts(&ui, root).row_keys(), [sf_ui::KEYBINDS_KEY]);
+    assert_eq!(options_parts(&ui, root).row_keys(), [ol_ui::KEYBINDS_KEY]);
     ui.tap(GamepadButton::South);
     assert_eq!(take_options(&mut ui), [OptionsChange::OpenKeybinds]);
     // Again: the gameplay page, focus on its first row.
@@ -3228,7 +3228,7 @@ fn options_builds_pages_from_records_and_tabs_switch_pages() {
 
 #[test]
 fn options_left_right_step_values_within_bounds() {
-    use sf_ui::SettingValue::{Bool, Float, Int, Text};
+    use ol_ui::SettingValue::{Bool, Float, Int, Text};
     let (mut ui, root) = open_options();
     // Past the built-in interface and controls pages to the gameplay page.
     ui.tap(GamepadButton::RightTrigger);
@@ -3331,7 +3331,7 @@ fn show_options_page(ui: &mut Ui, root: Entity, id: &str) {
 
 #[test]
 fn options_slider_drag_snaps_to_steps_and_steps_move_the_thumb() {
-    use sf_ui::SettingValue::{Float, Int};
+    use ol_ui::SettingValue::{Float, Int};
     let (mut ui, root) = open_options();
     show_options_page(&mut ui, root, "gameplay");
     let parts = options_parts(&ui, root);
@@ -3387,7 +3387,7 @@ fn options_slider_drag_snaps_to_steps_and_steps_move_the_thumb() {
 
 #[test]
 fn options_checkbox_click_and_confirm_flip_the_toggle() {
-    use sf_ui::SettingValue::Bool;
+    use ol_ui::SettingValue::Bool;
     let (mut ui, root) = open_options();
     show_options_page(&mut ui, root, "gameplay");
     let parts = options_parts(&ui, root);
@@ -3462,7 +3462,7 @@ fn options_open_keybinds_and_back_closes() {
     // Past the built-in interface page to the controls page: the key bindings are a row there.
     ui.tap(GamepadButton::RightTrigger);
     ui.tap(GamepadButton::RightTrigger);
-    let keybinds = options_parts(&ui, root).row(sf_ui::KEYBINDS_KEY).unwrap();
+    let keybinds = options_parts(&ui, root).row(ol_ui::KEYBINDS_KEY).unwrap();
     assert_eq!(ui.focus(), Some(keybinds));
     ui.tap(GamepadButton::South);
     assert_eq!(take_options(&mut ui), [OptionsChange::OpenKeybinds]);
@@ -3601,7 +3601,7 @@ fn the_sneak_eye_is_there_only_while_sneaking_and_names_its_state() {
         way.push(off(&ui));
     }
     assert!(way.iter().any(|x| *x > 2.0) && way.iter().any(|x| *x < -2.0), "{way:?}");
-    ui.world_mut().resource_mut::<sf_ui_bevy::motion::UiFeel>().style.reduce = true;
+    ui.world_mut().resource_mut::<ol_ui_bevy::motion::UiFeel>().style.reduce = true;
     ui.frames(3);
     let still = off(&ui);
     ui.frames(20);
@@ -3620,7 +3620,7 @@ type Touch = Or<(
     Changed<Node>,
     Changed<Text>,
     Changed<TextSpan>,
-    Changed<sf_ui_css::UiClass>,
+    Changed<ol_ui_css::UiClass>,
     Changed<TextColor>,
 )>;
 
@@ -3696,7 +3696,7 @@ fn idle_screens_touch_nothing() {
 }
 
 /// Frame times with an open screen (whole app update: input, UI layout, text, screens), on
-/// whatever machine runs it. `cargo test -p sf_ui_screens -- --ignored --nocapture`.
+/// whatever machine runs it. `cargo test -p ol_ui_screens -- --ignored --nocapture`.
 #[test]
 #[ignore = "timing report, run on demand"]
 fn timing_screens() {
@@ -3749,7 +3749,7 @@ fn timing_screens() {
 // ---------------------------------------------------------------- dialogue action buttons
 
 #[derive(Resource, Default)]
-struct DialogueRequests(Vec<sf_rpg_ui::DialogueRequest>);
+struct DialogueRequests(Vec<ol_rpg_ui::DialogueRequest>);
 
 fn collect_dialogue(
     mut events: MessageReader<DialogueRequestEvent>,
@@ -3760,7 +3760,7 @@ fn collect_dialogue(
 
 #[test]
 fn dialogue_action_buttons_and_submenu() {
-    use sf_rpg_ui::{ActionId, ActionOption, DialogueAction, DialogueRequest};
+    use ol_rpg_ui::{ActionId, ActionOption, DialogueAction, DialogueRequest};
 
     let mut ui = Ui::with(|app| {
         app.init_resource::<DialogueRequests>()
@@ -3876,7 +3876,7 @@ mod main_menu_art;
 fn dialogue_option_rows_are_numbered_greyed_and_pickable() {
     let mut ui = Ui::new();
     let root = open_dialogue(&mut ui);
-    let row = |value, label: &str, tags: &[&str], enabled| sf_rpg_ui::OptionRowView {
+    let row = |value, label: &str, tags: &[&str], enabled| ol_rpg_ui::OptionRowView {
         value,
         label: label.into(),
         tags: tags.iter().map(|t| (*t).to_owned()).collect(),
@@ -3899,7 +3899,7 @@ fn dialogue_option_rows_are_numbered_greyed_and_pickable() {
     ui.frames(2);
     let (screen, _) = dialogue(&ui, root);
     assert!(
-        screen.view.entries().any(|e| matches!(&e.kind, sf_rpg_ui::EntryKind::Chosen { label } if label == "Leave")),
+        screen.view.entries().any(|e| matches!(&e.kind, ol_rpg_ui::EntryKind::Chosen { label } if label == "Leave")),
         "the pick is echoed"
     );
 }
@@ -3913,7 +3913,7 @@ fn carry_band_shows_its_keys() {
     assert_eq!((ui.text_of(before), ui.text_of(after)), ("Q".to_owned(), "E".to_owned()));
     let band = rect_of(&ui, with_class(&ui, root, "sf-carry-tabs")[0]);
     assert!(rect_of(&ui, before).1.x <= band.0.x && rect_of(&ui, after).0.x >= band.1.x, "one at each end");
-    ui.world_mut().resource_mut::<UiKeymap>().0.key_names = sf_ui::KeyNames::for_windows_layout(0x040C);
+    ui.world_mut().resource_mut::<UiKeymap>().0.key_names = ol_ui::KeyNames::for_windows_layout(0x040C);
     ui.frames(2);
     assert_eq!((ui.text_of(before), ui.text_of(after)), ("A".to_owned(), "E".to_owned()));
 }
@@ -3923,9 +3923,9 @@ fn carry_band_shows_its_keys() {
 #[test]
 fn carry_feel_plays_its_rows() {
     use bevy_ecs::message::Messages;
-    use sf_ui::motion::{FeelDef, FeelTable, Motion};
-    use sf_records::RecordId;
-    use sf_ui_bevy::motion::{UiCue, UiFeel, UiMotion};
+    use ol_ui::motion::{FeelDef, FeelTable, Motion};
+    use ol_records::RecordId;
+    use ol_ui_bevy::motion::{UiCue, UiFeel, UiMotion};
     let mut ui = Ui::new();
     let row = |id: &str, motion, seconds: &str| {
         let sound = Some(RecordId::new(id));
@@ -4004,7 +4004,7 @@ fn carry_facts_line_follows_the_focus() {
 #[test]
 fn carry_held_use_repeats_on_its_stack_only() {
     use bevy_ecs::message::Messages;
-    use sf_ui_inventory::Verb;
+    use ol_ui_inventory::Verb;
     let mut ui = Ui::new();
     ui.world_mut().resource_mut::<InventoryGridStyle>().repeat = [0.0, 0.0];
     let root = open_carry(&mut ui, 40);
@@ -4037,7 +4037,7 @@ fn carry_held_use_repeats_on_its_stack_only() {
 #[test]
 fn a_held_use_ends_when_another_screen_covers_the_bag() {
     use bevy_ecs::message::Messages;
-    use sf_ui_inventory::Verb;
+    use ol_ui_inventory::Verb;
     let mut ui = Ui::new();
     ui.world_mut().resource_mut::<InventoryGridStyle>().repeat = [0.0, 0.0];
     let root = open_carry(&mut ui, 40);
@@ -4063,9 +4063,9 @@ fn a_held_use_ends_when_another_screen_covers_the_bag() {
 #[test]
 fn a_bare_part_is_styled_by_its_name() {
     let mut ui = Ui::new();
-    let bare = ui.world_mut().spawn(sf_ui_bevy::UiPart("zorp-page")).id();
+    let bare = ui.world_mut().spawn(ol_ui_bevy::UiPart("zorp-page")).id();
     ui.frames(1);
-    assert_eq!(ui.world().get::<sf_ui_css::UiClass>(bare), Some(&sf_ui_css::UiClass::new("zorp-page")));
+    assert_eq!(ui.world().get::<ol_ui_css::UiClass>(bare), Some(&ol_ui_css::UiClass::new("zorp-page")));
 }
 
 /// The last piece used while the input is still held: the focus goes to the stack now at its place, and that one is not used.
@@ -4075,12 +4075,12 @@ fn carry_held_use_stops_when_the_stack_is_empty() {
     let mut ui = Ui::new();
     ui.world_mut().resource_mut::<InventoryGridStyle>().repeat = [0.0, 0.0];
     let root = open_carry(&mut ui, 40);
-    let by_kind = sf_ui_inventory::InventorySort { field: "category".into(), descending: false };
+    let by_kind = ol_ui_inventory::InventorySort { field: "category".into(), descending: false };
     ui.world_mut().get_mut::<InventoryScreen>(root).unwrap().view.set_sort(Some(by_kind));
     ui.frames(3);
     let seen = ui.world_mut().get_mut::<InventoryScreen>(root).unwrap().view.visible().to_vec();
     let screen = ui.world().get::<InventoryScreen>(root).unwrap();
-    let repeats = |s: &sf_rpg::StackId| screen.primary(*s).is_some_and(|v| v.verb.repeats());
+    let repeats = |s: &ol_rpg::StackId| screen.primary(*s).is_some_and(|v| v.verb.repeats());
     let at = (0..seen.len() - 1).find(|i| repeats(&seen[*i]) && repeats(&seen[i + 1])).expect("two stacks to use side by side");
     let (stack, next) = (seen[at], seen[at + 1]);
     let cell = ui.world().get::<InventoryParts>(root).unwrap().cell_of(stack).unwrap();
@@ -4111,7 +4111,7 @@ fn carry_held_use_stops_when_the_stack_is_empty() {
 fn the_wear_view_waits_on_a_hovered_slot_and_stands_the_item_in_for_the_body() {
     let mut ui = Ui::new();
     let root = open_carry(&mut ui, 12);
-    let slot = |label: &str, order| sf_ui_inventory::SlotLayout { label: label.into(), icon: None, order, all: false };
+    let slot = |label: &str, order| ol_ui_inventory::SlotLayout { label: label.into(), icon: None, order, all: false };
     {
         let mut screen = ui.world_mut().get_mut::<InventoryScreen>(root).unwrap();
         let mut data = screen.data.clone();
@@ -4140,10 +4140,10 @@ fn the_wear_view_waits_on_a_hovered_slot_and_stands_the_item_in_for_the_body() {
 /// for the focused item in the focused slot, an empty slot says so, and the Carry view comes back on its tab and focus.
 #[test]
 fn the_wear_view_dresses_slots_and_keeps_the_carry_view() {
-    use sf_rpg::RecordId;
+    use ol_rpg::RecordId;
     let mut ui = Ui::new();
     let root = open_carry(&mut ui, 12);
-    let slot = |label: &str, order| sf_ui_inventory::SlotLayout { label: label.into(), icon: None, order, all: false };
+    let slot = |label: &str, order| ol_ui_inventory::SlotLayout { label: label.into(), icon: None, order, all: false };
     {
         let mut screen = ui.world_mut().get_mut::<InventoryScreen>(root).unwrap();
         let mut data = screen.data.clone();
@@ -4238,15 +4238,15 @@ fn a_drop_asks_how_many_and_never_comes_from_the_main_action() {
 mod slide_tests {
     use super::*;
     use bevy_ecs::message::Messages;
-    use sf_records::RecordId as Id;
-    use sf_ui::motion::{FeelDef, FeelTable, Motion};
-    use sf_ui_bevy::motion::{UiCue, UiFeel};
+    use ol_records::RecordId as Id;
+    use ol_ui::motion::{FeelDef, FeelTable, Motion};
+    use ol_ui_bevy::motion::{UiCue, UiFeel};
 
     /// Two slots on the open Carry view, and a switch row of `seconds` with two cues.
     fn dressed(seconds: f32) -> (Ui, Entity) {
         let mut ui = Ui::new();
         let root = open_carry(&mut ui, 12);
-        let slot = |label: &str, order| sf_ui_inventory::SlotLayout { label: label.into(), icon: None, order, all: false };
+        let slot = |label: &str, order| ol_ui_inventory::SlotLayout { label: label.into(), icon: None, order, all: false };
         {
             let mut screen = ui.world_mut().get_mut::<InventoryScreen>(root).unwrap();
             let mut data = screen.data.clone();
@@ -4311,7 +4311,7 @@ mod slide_tests {
         let mut open = vec![leaving[0]];
         while let Some(e) = open.pop() {
             assert!(ui.world().get::<Pickable>(e).is_some_and(|p| !p.is_hoverable), "{e:?} takes the pointer");
-            assert!(ui.world().get::<sf_ui_bevy::UiFocusable>(e).is_none(), "{e:?} takes the focus");
+            assert!(ui.world().get::<ol_ui_bevy::UiFocusable>(e).is_none(), "{e:?} takes the focus");
             open.extend(ui.world().get::<Children>(e).into_iter().flatten().copied());
         }
         assert!(ui.world().get::<UiTransform>(leaving[0]).is_some_and(|t| t.translation != Val2::ZERO), "it is moving");
@@ -4536,7 +4536,7 @@ mod slot_tests {
     fn worn() -> (Ui, Entity, Vec<bool>) {
         let mut ui = Ui::new();
         let root = open_carry(&mut ui, 12);
-        let slot = |label: &str, order| sf_ui_inventory::SlotLayout { label: label.into(), icon: None, order, all: false };
+        let slot = |label: &str, order| ol_ui_inventory::SlotLayout { label: label.into(), icon: None, order, all: false };
         {
             let mut screen = ui.world_mut().get_mut::<InventoryScreen>(root).unwrap();
             let mut data = screen.data.clone();
@@ -4690,13 +4690,13 @@ mod all_tests {
     use super::*;
     use bevy_ecs::message::Messages;
     use bevy_ui_widgets::Activate;
-    use sf_rpg::RecordId;
+    use ol_rpg::RecordId;
 
     /// The Wear view open on [all, head, hand, tail] over `stacks` demo stacks.
     pub(super) fn opened(stacks: usize) -> (Ui, Entity) {
         let mut ui = Ui::new();
         let root = open_carry(&mut ui, stacks);
-        let slot = |label: &str, order, all| sf_ui_inventory::SlotLayout { label: label.into(), icon: None, order, all };
+        let slot = |label: &str, order, all| ol_ui_inventory::SlotLayout { label: label.into(), icon: None, order, all };
         {
             let mut screen = ui.world_mut().get_mut::<InventoryScreen>(root).unwrap();
             let mut data = screen.data.clone();
@@ -4850,7 +4850,7 @@ mod all_tests {
     fn laid_out(size: UVec2) -> (Ui, Entity) {
         let mut ui = Ui::sized(size, |_| {});
         let root = open_carry(&mut ui, 400);
-        let slot = |label: &str, order, all| sf_ui_inventory::SlotLayout { label: label.into(), icon: None, order, all };
+        let slot = |label: &str, order, all| ol_ui_inventory::SlotLayout { label: label.into(), icon: None, order, all };
         {
             let mut screen = ui.world_mut().get_mut::<InventoryScreen>(root).unwrap();
             let mut data = screen.data.clone();

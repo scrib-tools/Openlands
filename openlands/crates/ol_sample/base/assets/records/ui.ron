@@ -1,4 +1,4 @@
-// The screens the sample opens and how they look (fields: superfargoth/crates/sf_ui/src/records.rs).
+// The screens the sample opens and how they look (fields: openlands/crates/ol_ui/src/records.rs).
 [
   define(kind: "ui.screen", id: "hud", value: (layer: Hud, implementation: Template("hud"))),
   // The list of what one has; the game waits while it is open.

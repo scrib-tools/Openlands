@@ -1,6 +1,6 @@
 [package]
 name = "mw_combat"
-description = "Morrowind combat content (Bevy-free): moveset sheets, record stats to sf_combat fighters (combat-adapter.md)"
+description = "Morrowind combat content (Bevy-free): moveset sheets, record stats to ol_combat fighters (combat-adapter.md)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -13,12 +13,12 @@ doctest = false
 # The shipped moveset and sparring files, for tests and viewers (`SWORD_1H`); the game reads them through the VFS.
 mw_base.workspace = true
 ron.workspace = true
-# The weapon class table (`weapon_classes`); in the graph through `sf_combat`.
+# The weapon class table (`weapon_classes`); in the graph through `ol_combat`.
 serde.workspace = true
-sf_action.workspace = true
-sf_combat.workspace = true
+ol_action.workspace = true
+ol_combat.workspace = true
 # `windows`: the clip-window offsets are tunables (tunables.md).
-sf_tunables.workspace = true
+ol_tunables.workspace = true
 
 [dev-dependencies]
 # The roll test's stick (`InputSampler::set_stick`).

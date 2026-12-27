@@ -2,7 +2,7 @@
 
 For ROADMAP 3.11 (owner 2026-11-11: "crates can be broken, buildings can be damaged, NPCs can move the chair around to
 sit on it, they can grab stuff just like we do, mount something, go inside a vehicle"). Feeds
-[specs/interaction.md](../specs/interaction.md) and [bevyrrowind/docs/specs/interaction-adapter.md](../../../bevyrrowind/docs/specs/interaction-adapter.md).
+[specs/interaction.md](../specs/interaction.md) and [bevyrrowind/docs/specs/interaction-adapter.md](../../../scrib/docs/specs/interaction-adapter.md).
 Points marked **(unverified)** come from recall of talks, games and mod communities without a source read this pass;
 they shape the design only where a verified source or our own constraints agree.
 

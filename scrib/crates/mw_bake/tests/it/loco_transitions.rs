@@ -15,7 +15,7 @@ use mw_bake::sources::AnimSources;
 use mw_graphs::HUMANOID_SETS;
 use mw_graphs::sources::SourcesManifest;
 use mw_install::MorrowindInstall;
-use sf_vfs::{Vfs, VfsPath};
+use ol_vfs::{Vfs, VfsPath};
 
 /// The generated takes' frame rate (Kimodo, 30 Hz).
 // tunables: const (format)

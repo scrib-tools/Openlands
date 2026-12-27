@@ -1,6 +1,6 @@
 //! Flora of the same map at 10× (spec `worldgen-adapter.md` "Same map at 10× (WG-X)" step 6; WG-X5; scatter v2,
 //! spec `worldgen-scatter.md` "Adapter data", WG-E2i.3): the content's own nature references, learned per region,
-//! scattered again on the 10× land by the scatter v2 passes (`sf_worldgen::scatter`: stand mosaic, Thomas clusters,
+//! scattered again on the 10× land by the scatter v2 passes (`ol_worldgen::scatter`: stand mosaic, Thomas clusters,
 //! bounded competition, layers by light, water, rank budget).
 //!
 //! **What scatters:** the references [`crate::classify`] calls nature (the ones the 10× world drops): flora
@@ -48,25 +48,25 @@ use std::time::Instant;
 use glam::{DVec3, Quat, Vec3};
 use mw_world::MwWorldSource;
 use mw_world::convert::UNIT_METERS_F64;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_records::RecordDb;
-use sf_vfs::VfsPath;
-use sf_world::{Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef};
-use sf_worldgen::climate_map::ClimateMap;
-use sf_worldgen::guide::Guide;
-use sf_worldgen::reach::VALID_FILE;
-use sf_worldgen::roads::RoadNetwork;
-use sf_worldgen::scatter::{CandidateKey, CandidateRules, CanopyTargets, LayerWinners, Params, RockLayer, WaterMask, budget_cut_load};
-use sf_worldgen::scatter_rocks::{RockGround, RockRules};
-use sf_worldgen::scatter_calib::{self, Calibration};
-use sf_worldgen::scatter_product::{self, InputsHash};
-use sf_worldgen::scatter_fields::{Fields, GridFields, Suitability};
-use sf_worldgen::scatter_species::{Hat, Layer, SpeciesFile, species_declared};
-use sf_worldgen::scatter_stand::StandRules;
-use sf_worldgen::sites::SitesFile;
-use sf_worldgen::sites::clearings::{ClearingValues, Clearings};
-use sf_worldgen::tiles::{GuideTiles, WORLD_FILTER_FILE};
-use sf_worldgen::water::GuideWater;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_records::RecordDb;
+use ol_vfs::VfsPath;
+use ol_world::{Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef};
+use ol_worldgen::climate_map::ClimateMap;
+use ol_worldgen::guide::Guide;
+use ol_worldgen::reach::VALID_FILE;
+use ol_worldgen::roads::RoadNetwork;
+use ol_worldgen::scatter::{CandidateKey, CandidateRules, CanopyTargets, LayerWinners, Params, RockLayer, WaterMask, budget_cut_load};
+use ol_worldgen::scatter_rocks::{RockGround, RockRules};
+use ol_worldgen::scatter_calib::{self, Calibration};
+use ol_worldgen::scatter_product::{self, InputsHash};
+use ol_worldgen::scatter_fields::{Fields, GridFields, Suitability};
+use ol_worldgen::scatter_species::{Hat, Layer, SpeciesFile, species_declared};
+use ol_worldgen::scatter_stand::StandRules;
+use ol_worldgen::sites::SitesFile;
+use ol_worldgen::sites::clearings::{ClearingValues, Clearings};
+use ol_worldgen::tiles::{GuideTiles, WORLD_FILTER_FILE};
+use ol_worldgen::water::GuideWater;
 
 use crate::classify::{Class, RefInfo, classify};
 
@@ -87,12 +87,12 @@ pub const GROUP_ROCKS: u8 = 1;
 /// The budget groups of pass 10, in [`FloraRun::full`] order.
 pub const BUDGET_GROUPS: [&str; 4] = ["rocks", "canopy", "understorey", "ground"];
 
-/// The adapter-file name of the scatter v2 species file (`bevyrrowind/worldgen/`; WG-E2i.2); a guide folder's own
+/// The adapter-file name of the scatter v2 species file (`scrib/worldgen/`; WG-E2i.2); a guide folder's own
 /// copy wins over the shipped one ([`species_file`]).
 // tunables: const (file name)
 pub const SPECIES_FILE: &str = "scatter_species.toml";
 
-/// [`SPECIES_FILE`] in the game's base folder (`bevyrrowind/base/worldgen/scatter_species.toml`).
+/// [`SPECIES_FILE`] in the game's base folder (`scrib/base/worldgen/scatter_species.toml`).
 pub const SHIPPED_SPECIES_PATH: &str = "worldgen/scatter_species.toml";
 /// The shipped species file's text, read from the base folder at run time (a guide folder's own copy wins).
 pub static SHIPPED_SPECIES: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| mw_base::GAME.text(SHIPPED_SPECIES_PATH));
@@ -379,7 +379,7 @@ fn slot(rep: usize, extent_m: f32, obs: &[Obs], regions: usize, prm: &Params) ->
 /// first on a tie).
 #[must_use]
 pub fn row_of(file: &SpeciesFile, size_m: f64) -> Option<usize> {
-    let d = |s: &sf_worldgen::scatter_species::Species| {
+    let d = |s: &ol_worldgen::scatter_species::Species| {
         (size_m.max(1e-3).ln() - f64::midpoint(s.size_min_m.max(1e-3).ln(), s.size_max_m.max(1e-3).ln())).abs()
     };
     (0..file.species.len()).min_by(|&a, &b| d(&file.species[a]).total_cmp(&d(&file.species[b])))
@@ -653,7 +653,7 @@ pub const SITES_FILE: &str = "sites.json";
 /// # Errors
 /// A site list or road network that is present but unreadable.
 pub fn guide_clearings(dir: &Path) -> Result<Option<Clearings>, DumpError> {
-    let invalid = |what: &Path, e: sf_worldgen::Error| DumpError::Invalid(format!("{}: {e}", what.display()));
+    let invalid = |what: &Path, e: ol_worldgen::Error| DumpError::Invalid(format!("{}: {e}", what.display()));
     let sites = match [dir.join(VALID_FILE), dir.join(SITES_FILE)].into_iter().find(|p| p.exists()) {
         Some(p) => SitesFile::read(&p).map_err(|e| invalid(&p, e))?.sites,
         None => Vec::new(),
@@ -835,7 +835,7 @@ fn key_hash(seed: u64, k: &CandidateKey) -> u64 {
 }
 
 /// The model pick and pose of a winner ([module docs](self)); `None` when no model of its row lives in its region.
-fn pose(run: &Learned, world: &World<'_>, seed: u64, c: &sf_worldgen::scatter::Candidate) -> Option<Plant> {
+fn pose(run: &Learned, world: &World<'_>, seed: u64, c: &ol_worldgen::scatter::Candidate) -> Option<Plant> {
     let [x, y] = c.pos;
     let region = world.region(x, y)?;
     let slots = &run.slots[c.key.species as usize];
@@ -1303,7 +1303,7 @@ pub fn extra(
     tiles: &GuideTiles,
     towns: &[&[Placement]],
     prm: Params,
-    libs: Option<&sf_rockgen::Libraries>,
+    libs: Option<&ol_rockgen::Libraries>,
 ) -> Extra {
     let towns = TownMask::new(towns, bounds, &TownParams::default());
     let run = guide_inputs(guide, tiles, &prm).and_then(|(file, fields, water, clearings)| {
@@ -1357,7 +1357,7 @@ pub struct Extra {
     pub lists: Vec<(String, Vec<Placement>)>,
     /// The library rocks' model infos (`rockgen/<class>/<index>`: the variant's engine-frame bounds), for
     /// `WorldgenContent::models`.
-    pub models: std::collections::HashMap<VfsPath, sf_world::ModelInfo>,
+    pub models: std::collections::HashMap<VfsPath, ol_world::ModelInfo>,
 }
 
 /// Placed instances per budget group ([`BUDGET_GROUPS`]: the rocks, then the plants by layer).

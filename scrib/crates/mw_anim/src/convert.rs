@@ -1,7 +1,7 @@
-//! `mw_nif` curves → `sf_anim` source curves, cut to a time range.
+//! `mw_nif` curves → `ol_anim` source curves, cut to a time range.
 //!
 //! - Hermite curves (translation, scale) stay cubic: `mw_nif` keeps NIF
-//!   tangents per segment, `sf_anim` wants units per second, so each tangent
+//!   tangents per segment, `ol_anim` wants units per second, so each tangent
 //!   is divided by its own segment's duration. A cut at `a` or `b` adds a key
 //!   with the curve's value and derivative there; per-second tangents don't
 //!   change when a segment is split, so the cut curve is the same cubic.
@@ -17,7 +17,7 @@
 use glam::{Quat, Vec3};
 use mw_nif::anim::{Curve as NifCurve, Interpolate, RotationTrack, TransformTrack};
 use mw_nif::glam as nif_glam;
-use sf_anim::{Curve, CurveValue, Interpolation, SourceCurve, SourceTrack};
+use ol_anim::{Curve, CurveValue, Interpolation, SourceCurve, SourceTrack};
 
 /// Minimum sampling rate of Euler rotation tracks (Hz).
 pub const EULER_RATE: f32 = 60.0;
@@ -139,7 +139,7 @@ fn eval<T: Interpolate>(keys: &[(f32, T, T, T)], t: f32) -> (T, T) {
 /// A NIF Hermite curve as a `CubicSpline` curve on `[a, b]`, mapped by the
 /// linear `f` (unit or type change).
 fn hermite<T: Interpolate, U: CurveValue>(curve: &NifCurve<T>, a: f32, b: f32, f: impl Fn(T) -> U) -> Curve<U> {
-    // Drop zero-length segments: sf_anim needs strictly increasing times.
+    // Drop zero-length segments: ol_anim needs strictly increasing times.
     let mut keys: Vec<(f32, T, T, T)> = Vec::with_capacity(curve.keys().len());
     for key in curve.keys() {
         // A loop, for a damaged file whose keys go back in time.

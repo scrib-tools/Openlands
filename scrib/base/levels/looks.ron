@@ -1,6 +1,6 @@
-// Synthetic test level (docs/specs/test-levels.md): skin, eyes and hair under one lamp that goes round (superfargoth skin-eyes-hair.md; visual
+// Synthetic test level (docs/specs/test-levels.md): skin, eyes and hair under one lamp that goes round (openlands skin-eyes-hair.md; visual
 // check LOOKS-1). Metres, y up, x east, z south; the pieces hang in the air and face the cameras. What each look is like is its row in
-// `superfargoth/base/framework/human/looks.ron`. Open with `bevyrrowind scene level-looks`.
+// `openlands/base/framework/human/looks.ron`. Open with `scrib scene level-looks`.
 (
     name: "looks",
     description: "balls of skin as round as a head, a fist and a finger, an ear, eyes, a head of hair and two locks, in a dark room with a lamp that goes round them",

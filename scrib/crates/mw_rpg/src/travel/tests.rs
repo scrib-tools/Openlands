@@ -1,9 +1,9 @@
 //! TV5 over synthetic records (travel-adapter.md "Tests"): the shipped kind file (`records/travel.ron`) over made-up
 //! providers, cells and vehicles, with exact assertions.
 
-use sf_records::{RecordDb, RecordFormat, RecordId, SourceId, apply_record_file};
-use sf_tunables::{Tunables, Value};
-use sf_travel::{
+use ol_records::{RecordDb, RecordFormat, RecordId, SourceId, apply_record_file};
+use ol_tunables::{Tunables, Value};
+use ol_travel::{
     OpenGates, OperatorStatus, PathRef, QuoteCtx, RouteMode, StopKey, TravelBook, TravelNetwork, TravelParams,
     TravelRules, route_game_ms,
 };
@@ -42,8 +42,8 @@ type Place = (&'static str, bool, Vec<Reference>);
 fn world(kinds_text: &str, places: Vec<Place>, npcs: Vec<Npc>) -> RecordDb {
     let mut db = RecordDb::new();
     mw_records::register_kinds(&mut db).unwrap();
-    sf_travel::register_kinds(&mut db).unwrap();
-    sf_travel::register_gate_kinds(&mut db).unwrap();
+    ol_travel::register_kinds(&mut db).unwrap();
+    ol_travel::register_gate_kinds(&mut db).unwrap();
     super::register_kinds(&mut db).unwrap();
     let src = db.add_source(FILE, &[]);
     let builtin = db.add_source("mw", &[]);
@@ -211,7 +211,7 @@ const BALLOON: &str = r#"[
 
 struct Stats(f64);
 
-impl sf_travel::BuyerView for Stats {
+impl ol_travel::BuyerView for Stats {
     fn stat(&self, id: &str) -> f64 {
         match id {
             // All barter terms neutral: the offer is the base price.
@@ -225,14 +225,14 @@ impl sf_travel::BuyerView for Stats {
     }
 }
 
-fn quote_all(b: &TravelBuild, from: &str, followers: u32) -> Vec<sf_travel::Quote> {
+fn quote_all(b: &TravelBuild, from: &str, followers: u32) -> Vec<ol_travel::Quote> {
     let (book, issues) = TravelBook::build(b.networks.clone());
     assert!(issues.is_empty(), "{issues:?}");
     let mut r = TravelRules::default();
     rules::register(&mut r);
     let (params, buyer) = (TravelParams::default(), Stats(0.0));
     let ctx = QuoteCtx {
-        now: sf_ids::GameInstant::default(),
+        now: ol_ids::GameInstant::default(),
         time_scale: 30.0,
         followers,
         params: &params,
@@ -315,7 +315,7 @@ fn replacement_templates_copy_static_data_and_never_the_original_id() {
     // Defined as records, the template exists before any actor spawns, and the original is untouched.
     let mut defined = RecordDb::new();
     mw_records::register_kinds(&mut defined).unwrap();
-    sf_travel::register_kinds(&mut defined).unwrap();
+    ol_travel::register_kinds(&mut defined).unwrap();
     let s = defined.add_source("t", &[]);
     b.define(&mut defined, s).unwrap();
     assert!(defined.get::<Npc>(&RecordId::new("mw.travel.op:mw.travel.stop:strider:carav")).is_some());
@@ -360,20 +360,20 @@ pub(super) struct Facts {
     pub hunted: bool,
 }
 
-impl sf_travel::GateFacts for Facts {
+impl ol_travel::GateFacts for Facts {
     fn teleport_blocked(&self) -> bool {
         true
     }
     fn hostiles_alerted(&self) -> bool {
         self.hunted
     }
-    fn no_travel(&self, _: &sf_travel::GateCtx<'_>) -> bool {
+    fn no_travel(&self, _: &ol_travel::GateCtx<'_>) -> bool {
         true
     }
     fn discovered(&self, _: &RecordId) -> bool {
         false
     }
-    fn needs_met(&self, _: &sf_travel::GateCtx<'_>) -> bool {
+    fn needs_met(&self, _: &ol_travel::GateCtx<'_>) -> bool {
         false
     }
     fn gold(&self) -> i64 {
@@ -382,7 +382,7 @@ impl sf_travel::GateFacts for Facts {
     fn all_aboard(&self) -> bool {
         false
     }
-    fn adapter_ok(&self, _: &RecordId, _: &sf_travel::GateCtx<'_>) -> bool {
+    fn adapter_ok(&self, _: &RecordId, _: &ol_travel::GateCtx<'_>) -> bool {
         false
     }
 }
@@ -392,8 +392,8 @@ impl sf_travel::GateFacts for Facts {
 #[test]
 fn the_desk_lists_refuses_and_plans_by_the_shipped_profile() {
     use mw_stats::MwGmst;
-    use sf_rpg::service::{EntryDetail, EntryRefusal, EntryState};
-    use sf_travel::{RideId, TravelEffect, TravelEventKind};
+    use ol_rpg::service::{EntryDetail, EntryRefusal, EntryState};
+    use ol_travel::{RideId, TravelEffect, TravelEventKind};
     use super::desk::{DeskCall, TravelDesk};
     use crate::services::{BarterTerms, FollowerPricing, PartyTerms};
 
@@ -402,14 +402,14 @@ fn the_desk_lists_refuses_and_plans_by_the_shipped_profile() {
     let npcs = vec![npc("carter", "Caravaner", &[("", [16_000.0, 10.0, 0.0]), ("", [32_010.0, 10.0, 0.0])])];
     let db = world("[]", places, npcs);
     let (mut desk, _) = TravelDesk::new(&db, &TravelOptions::default(), TravelParams::default());
-    let carter = sf_rpg::ActorKey(mw_world::ids::placement_id(FILE, 1).0);
+    let carter = ol_rpg::ActorKey(mw_world::ids::placement_id(FILE, 1).0);
     let stop = desk.stop_of(carter).expect("bound to the placed NPC").clone();
     let party = PartyTerms { mercantile: 0.0, luck: 0.0, personality: 0.0, fatigue_term: 1.0 };
     let terms = BarterTerms { merchant_is_creature: true, disposition: 50, pc: party, npc: party };
     let gmst = MwGmst::vanilla();
     let call = |facts| DeskCall {
-        player: sf_rpg::PlayerId::HOST,
-        now: sf_ids::GameInstant(0),
+        player: ol_rpg::PlayerId::HOST,
+        now: ol_ids::GameInstant(0),
         tick: 3,
         time_scale: 30.0,
         followers: super::desk::Followers::default(),
@@ -425,8 +425,8 @@ fn the_desk_lists_refuses_and_plans_by_the_shipped_profile() {
     assert_eq!(seen, [(3, EntryState::Available), (8, EntryState::Available)]);
     assert!(matches!(rows[1].detail, EntryDetail::Destination { hours: 2, .. }));
     assert_eq!(desk.place_name(&stop, &StopKey(rows[0].id.0.clone())), "Farmouth");
-    let label = |rows: Vec<sf_rpg::service::ServiceEntry>| rows[1].state.clone();
-    let refused = |why: &str| EntryState::Refused(sf_rpg::service::LabelRef(RecordId::new(why)));
+    let label = |rows: Vec<ol_rpg::service::ServiceEntry>| rows[1].state.clone();
+    let refused = |why: &str| EntryState::Refused(ol_rpg::service::LabelRef(RecordId::new(why)));
     assert_eq!(label(desk.entries(carter, &call(&Facts { gold: 7, hunted: false }))), EntryState::TooExpensive);
     assert_eq!(label(desk.entries(carter, &call(&Facts { gold: 1000, hunted: true }))), refused("travel-refused-hostiles"));
 
@@ -439,7 +439,7 @@ fn the_desk_lists_refuses_and_plans_by_the_shipped_profile() {
     assert_eq!(desk.plan(carter, &rows[1].id, RideId(0), &call(&Facts { gold: 7, hunted: false })), Err(EntryRefusal::TooExpensive));
 
     // The operator dies: the same profile refuses its rows.
-    assert!(desk.book.set_operator(&stop, |o| o.status = OperatorStatus::Vacant { since: sf_ids::GameInstant(0) }));
+    assert!(desk.book.set_operator(&stop, |o| o.status = OperatorStatus::Vacant { since: ol_ids::GameInstant(0) }));
     assert_eq!(label(desk.entries(carter, &call(&rich))), refused("travel-refused-operator-absent"));
 }
 
@@ -449,17 +449,17 @@ fn the_fare_and_the_passengers_go_by_where_the_route_lands() {
     use super::desk::{DeskCall, Followers, TravelDesk};
     use mw_stats::MwGmst;
     use crate::services::{BarterTerms, FollowerPricing};
-    use sf_travel::{RideId, TravelEffect};
+    use ol_travel::{RideId, TravelEffect};
 
     let places = vec![("Cellar", true, vec![at("carter", 1, [10.0, 10.0, 0.0])]), ("Hall", true, vec![])];
     let npcs = vec![npc("carter", "Caravaner", &[("", [80_010.0, 10.0, 0.0]), ("Hall", [10.0, 10.0, 0.0])])];
     let (desk, _) = TravelDesk::new(&world("[]", places, npcs), &TravelOptions::default(), TravelParams::default());
-    let carter = sf_rpg::ActorKey(mw_world::ids::placement_id(FILE, 1).0);
+    let carter = ol_rpg::ActorKey(mw_world::ids::placement_id(FILE, 1).0);
     let gmst = MwGmst::vanilla();
     let facts = Facts { gold: 1000, hunted: false };
     let call = |followers| DeskCall {
-        player: sf_rpg::PlayerId::HOST,
-        now: sf_ids::GameInstant(0),
+        player: ol_rpg::PlayerId::HOST,
+        now: ol_ids::GameInstant(0),
         tick: 3,
         time_scale: 30.0,
         followers,
@@ -468,7 +468,7 @@ fn the_fare_and_the_passengers_go_by_where_the_route_lands() {
         follower_pricing: FollowerPricing::OpenMw,
         facts: &facts,
     };
-    let friends = [sf_rpg::ActorKey(7), sf_rpg::ActorKey(8)];
+    let friends = [ol_rpg::ActorKey(7), ol_rpg::ActorKey(8)];
     let with = call(Followers { outside: &friends, inside: &friends[..1] });
     let alone = desk.entries(carter, &call(Followers::default()));
     let together = desk.entries(carter, &with);

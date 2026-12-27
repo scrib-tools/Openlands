@@ -2,8 +2,8 @@ use std::time::Duration;
 
 use bevy_app::Last;
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
-use sf_fx::{Drip, Push, SpeedStep};
-use sf_records::RecordId;
+use ol_fx::{Drip, Push, SpeedStep};
+use ol_records::RecordId;
 
 use super::*;
 

@@ -2,13 +2,13 @@
 //!
 //! Everything here is plain data and logic, testable without an engine:
 //!
-//! - [`records`]: the UI record kinds mods define through `sf_records`
+//! - [`records`]: the UI record kinds mods define through `ol_records`
 //!   (`ui.screen`, `ui.slot`, `ui.column`, `ui.theme`, `ui.preset`, `ui.setting`, `ui.setting_preset`).
 //! - [`UiRegistry`]: those records resolved once per mod set, with owners,
 //!   ordered slot contributions and columns, and a [`UiConflict`] report.
 //! - [`ScreenStack`]: the Unreal Common UI layer model (screens stacked per [`Layer`]);
 //!   it answers which screen receives input and whether the game pauses.
-//!   `sf_ui_bevy` wraps it in a resource and feeds the input crate's contexts.
+//!   `ol_ui_bevy` wraps it in a resource and feeds the input crate's contexts.
 //! - [`ViewModel`] and [`ListModel`]: MVVM data that game systems write and
 //!   screens read; list rows have stable keys, so sorting and filtering
 //!   never rebuild rows; sorts chain keys (weight, then name) and filters combine
@@ -20,7 +20,7 @@
 //!   volumes and mutes), read from and written to profile tables.
 //! - [`Localizer`]: Fluent strings from every mod in load order, with a
 //!   locale fallback chain, built from each mod's `l10n/<locale>/<mod id>.ftl`
-//!   ([`l10n_sources`]); settings load from and save to the `sf_mods` profile.
+//!   ([`l10n_sources`]); settings load from and save to the `ol_mods` profile.
 //! - [`RichDoc`] and [`Pagination`]: books, scrolls and notes (ui-text.md): a
 //!   rich-text document model that content packs' markup parsers build, cut
 //!   into pages (a two-page spread, or one long scroll page) over a
@@ -42,7 +42,7 @@
 //!   [`hud_file`]: the player's own on disk.
 //! - [`setup`]: the steps of the first start as records, and the run through them; [`progress`]: how far long work is, and
 //!   the time left.
-//! - [`page`]: the tunables of a page lying in the world (`sf_ui_bevy::page`).
+//! - [`page`]: the tunables of a page lying in the world (`ol_ui_bevy::page`).
 //! - [`display`]: the Display page's records and rules, and the plan from the player's choice to window changes (menus.md §6).
 
 pub mod backdrop;

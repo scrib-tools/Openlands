@@ -1,6 +1,6 @@
 //! The Morrowind UI theme (ROADMAP 2.2 U3): a `ui.theme` record (`base/records/ui_themes.ron`)
 //! plus its stylesheet, served by the builtin mod's VFS layer like any mod's content (hard rule 3), restyling the stock
-//! `sf_ui_screens` screens through `sf_ui_css` with no code in them.
+//! `ol_ui_screens` screens through `ol_ui_css` with no code in them.
 //!
 //! - **Palette**: Morrowind.ini `[FontColor]` (`color_normal`, `color_link`, `color_answer`, ...)
 //!   as CSS custom properties `--mw-normal`, `--mw-link`, `--mw-answer`, ... generated at mount
@@ -20,12 +20,12 @@ use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
 use bevy_log::warn;
 use mw_install::MorrowindIni;
-use sf_records::RecordDb;
-use sf_ui::UiRegistry;
-use sf_ui_bevy::UiRegistryRes;
-use sf_ui_css::{UiCssPlugin, UiCssSheets, UiCssSourcePlugin, UiCssSystems};
-use sf_ui_screens::ThemePlugin;
-use sf_vfs::{MemSource, Vfs};
+use ol_records::RecordDb;
+use ol_ui::UiRegistry;
+use ol_ui_bevy::UiRegistryRes;
+use ol_ui_css::{UiCssPlugin, UiCssSheets, UiCssSourcePlugin, UiCssSystems};
+use ol_ui_screens::ThemePlugin;
+use ol_vfs::{MemSource, Vfs};
 
 /// The game theme's stylesheet, made here with the install's colours (a further theme's sheet is just a file under
 /// `base/ui/themes/`, which is mounted with the base folder), as its record in `base/records/ui_themes.ron` names it.
@@ -91,9 +91,9 @@ pub fn tokens(ini: Option<&MorrowindIni>) -> String {
 
 /// The sheet's first line: the packed menu frames' classes ([`crate::ui_frames`], a top layer
 /// mounted at start; the builtin mod serves an empty sheet under it so the import always resolves).
-const FRAMES_IMPORT: &str = "@import url(\"sf_ui_content://ui/themes/morrowind/frames.css\");\n";
+const FRAMES_IMPORT: &str = "@import url(\"ol_ui_content://ui/themes/morrowind/frames.css\");\n";
 
-/// The shipped rules below the token block, `bevyrrowind/base/ui/morrowind/theme.css` (read when the layer is built at start).
+/// The shipped rules below the token block, `scrib/base/ui/morrowind/theme.css` (read when the layer is built at start).
 pub const RULES_PATH: &str = "ui/morrowind/theme.css";
 
 /// [`RULES_PATH`]'s text.
@@ -118,16 +118,16 @@ pub fn source(ini: Option<&MorrowindIni>) -> MemSource {
 /// Before `DefaultPlugins`: the content source the composed sheet imports from (the game VFS;
 /// not watched: sheet hot reload needs the watched source shared, TODO).
 pub fn add_source(app: &mut App, vfs: Arc<Vfs>) {
-    app.add_plugins(UiCssSourcePlugin::new(sf_vfs::bevy::asset_source(vfs)));
+    app.add_plugins(UiCssSourcePlugin::new(ol_vfs::bevy::asset_source(vfs)));
 }
 
-/// After `SfUiPlugin` and the game's registry: styling on, with the themes and presets of `db` (every loaded mod's, the later
+/// After `OlUiPlugin` and the game's registry: styling on, with the themes and presets of `db` (every loaded mod's, the later
 /// wins), the style sheets of the mods and the player's theme (`ui.theme.active`; the game's own is an `sf.tunable` record).
 ///
 /// `ThemeDef::fonts` reaches nothing: books and notes measure their pages with `RichTextTheme`, whose font is not the
 /// theme's today, so setting it would change every page of the default look.
 pub fn add(app: &mut App, db: &RecordDb) {
-    if !app.world().contains_resource::<sf_ui_css::UiCssRootDir>() {
+    if !app.world().contains_resource::<ol_ui_css::UiCssRootDir>() {
         warn!("ui theme off: no CSS content source (ui_theme::add_source before DefaultPlugins)");
         return;
     }
@@ -260,12 +260,12 @@ mod tests {
 
         /// Signs the screens write in code: the save list's dot, arrows, ticks.
         const EXTRA: &str = "1 p.m. \u{b7} Played 2 min \u{2192} \u{25b2} \u{2022} \u{2713}";
-        let words = mw_base::GAME.text("l10n/en/bevyrrowind.ftl");
+        let words = mw_base::GAME.text("l10n/en/scrib.ftl");
         let signs: std::collections::BTreeSet<char> = words.lines().filter(|l| !l.starts_with('#')).flat_map(str::chars).filter(|c| !c.is_ascii()).collect();
         let line = format!("{EXTRA}{}", signs.into_iter().collect::<String>());
 
-        let framework = sf_base::FRAMEWORK.dir().unwrap();
-        let vfs = Vfs::builder().mount(sf_vfs::DirSource::scan("framework", framework).unwrap()).mount(source(None)).build();
+        let framework = ol_base::FRAMEWORK.dir().unwrap();
+        let vfs = Vfs::builder().mount(ol_vfs::DirSource::scan("framework", framework).unwrap()).mount(source(None)).build();
         let mut app = App::new();
         add_source(&mut app, Arc::new(vfs));
         app.add_plugins((MinimalPlugins, AssetPlugin::default(), WindowPlugin::default(), ImagePlugin::default()))
@@ -277,7 +277,7 @@ mod tests {
             .insert_resource(UiCssSheets { framework: vec![STYLESHEET.to_owned()], ..Default::default() });
         app.finish();
         let label = app.world_mut().spawn((Text::new(line.clone()), Node::default())).id();
-        app.world_mut().spawn((sf_ui_bevy::UiScreenRoot("menu".into()), Node::default())).add_child(label);
+        app.world_mut().spawn((ol_ui_bevy::UiScreenRoot("menu".into()), Node::default())).add_child(label);
         // (in the theme's font, letters, boxes)
         let drawn = |app: &App| {
             let world = app.world();

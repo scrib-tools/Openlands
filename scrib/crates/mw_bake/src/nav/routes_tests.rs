@@ -6,12 +6,12 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use glam::Vec2;
-use sf_bake::{Digest, Inputs, Store};
-use sf_coords::WorldTransform;
-use sf_nav::{AgentClassId, RouteBuildRules, RouteError, RouteGraph, RouteKind, RouteNodeId, TravelRules};
-use sf_nav_bake::default_route_build_rules;
-use sf_vfs::{MemSource, Vfs};
-use sf_world::Location;
+use ol_bake::{Digest, Inputs, Store};
+use ol_coords::WorldTransform;
+use ol_nav::{AgentClassId, RouteBuildRules, RouteError, RouteGraph, RouteKind, RouteNodeId, TravelRules};
+use ol_nav_bake::default_route_build_rules;
+use ol_vfs::{MemSource, Vfs};
+use ol_world::Location;
 use tes3::esp::{CellFlags, FileType, Header, PathGrid, PathGridPoint, Plugin, TES3Object};
 
 use super::*;
@@ -320,7 +320,7 @@ fn interior_grids_are_ignored_and_interiors_have_no_graph() {
     }
 }
 
-const ROUTES_STEP: &str = sf_nav_bake::ROUTES;
+const ROUTES_STEP: &str = ol_nav_bake::ROUTES;
 
 #[test]
 fn record_order_never_shows() {

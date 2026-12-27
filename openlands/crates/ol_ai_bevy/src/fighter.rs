@@ -1,5 +1,5 @@
 //! The fighter glue (`AI15c`; ai-combat.md "The combat root", "The C6 seam"): the combat drive's [`AiCombat`] as
-//! combat's [`NpcEngage`] (whom) and [`NpcSteer`] (where to stand) on an NPC, so C6's brain (`sf_combat_bevy::npc`)
+//! combat's [`NpcEngage`] (whom) and [`NpcSteer`] (where to stand) on an NPC, so C6's brain (`ol_combat_bevy::npc`)
 //! presses the buttons. Combat never depends on the AI; this module is the AI writing combat's seam.
 //!
 //! - **A walker** (a `Mover`) in an `Engage` fight within its ring radius of the target gets an [`NpcEngage`] naming
@@ -21,7 +21,7 @@
 //! - **In cover** ([`crate::cover`]): it stays engaged, but its place says where it stands.
 //! - **It died** ([`end_fight`]): the host takes the fight off the body.
 //! - **Noticing** ([`wary_fighters`], BG-428): a fighter with no fight reacts to what it hears or half sees by the rule the
-//!   walkers use ([`sf_ai::ReactState`]): Curious turns it to the place, Suspicious also steps toward it, Searching faces it ([`NpcLook`],
+//!   walkers use ([`ol_ai::ReactState`]): Curious turns it to the place, Suspicious also steps toward it, Searching faces it ([`NpcLook`],
 //!   [`NpcSteer`], engaged with nobody). Without it a fighter with its back turned never sees who stands there.
 //! - **Walking on** ([`walk_fighters`]): a fighter whose routine still walks it (it follows somebody, it leads them) carries
 //!   the host's [`AiWalks`] while it has no fight: its [`MoveIntent`] becomes the [`NpcSteer`] (a run a full stick, a walk
@@ -41,19 +41,19 @@ use std::collections::HashMap;
 
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
-use sf_action::CharacterId;
-use sf_action_bevy::{ActionBody, ActionCharacter};
-use sf_ai::{AwarenessBand, CombatMethod, PerceptTarget, Pin, ReactGoal, ReactState};
-use sf_combat::npc::NpcIntent;
-use sf_combat_bevy::Combatant;
-use sf_combat_bevy::npc::{FighterIntent, NpcEngage, NpcLook, NpcSteer};
-use sf_controller::{Gait, LocomotionIntent};
-use sf_controller_bevy::{ControllerSystems, MoveIntent};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_nav_bevy::NavCorridor;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_action::CharacterId;
+use ol_action_bevy::{ActionBody, ActionCharacter};
+use ol_ai::{AwarenessBand, CombatMethod, PerceptTarget, Pin, ReactGoal, ReactState};
+use ol_combat::npc::NpcIntent;
+use ol_combat_bevy::Combatant;
+use ol_combat_bevy::npc::{FighterIntent, NpcEngage, NpcLook, NpcSteer};
+use ol_controller::{Gait, LocomotionIntent};
+use ol_controller_bevy::{ControllerSystems, MoveIntent};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_nav_bevy::NavCorridor;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::AiActor;
 use crate::alloc::AiPin;

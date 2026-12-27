@@ -5,9 +5,9 @@
 use std::time::Duration;
 
 use bevy::time::TimeUpdateStrategy;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_ui::{SettingOption, SettingValue, SettingsStore, UiRegistry, register_kinds};
-use sf_ui_bevy::UiSettingsStore;
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_ui::{SettingOption, SettingValue, SettingsStore, UiRegistry, register_kinds};
+use ol_ui_bevy::UiSettingsStore;
 
 use super::options_pane::window_rect;
 use super::*;

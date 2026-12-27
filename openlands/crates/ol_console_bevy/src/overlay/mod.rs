@@ -31,7 +31,7 @@ use bevy_ui::{
     UiGlobalTransform, UiRect, UiSystems, Val,
 };
 use bevy_window::{CursorGrabMode, CursorOptions, PrimaryWindow};
-use sf_console::{Edit, Level, Prompt};
+use ol_console::{Edit, Level, Prompt};
 
 use crate::{ConsoleOpen, ConsoleSubmit, ConsoleSystems, DevConsole, Tunables};
 

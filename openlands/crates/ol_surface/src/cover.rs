@@ -2,14 +2,14 @@
 //! record kind ([`LAYER_KIND`], [`register_kinds`]) and the adapter's pick of one active layer
 //! per channel per worldspace ([`ActiveLayers`]).
 //!
-//! A layer names its textures by VFS path strings (as `sf_terrain::bake::TerrainLayer` does);
-//! the host reads and decodes them, `sf_surface_bevy` packs them into the cover layer array.
+//! A layer names its textures by VFS path strings (as `ol_terrain::bake::TerrainLayer` does);
+//! the host reads and decodes them, `ol_surface_bevy` packs them into the cover layer array.
 //! Adapters generate the records, mods patch them field by field (everything is a mod).
 
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError, RecordId};
+use ol_records::{RecordDb, RecordError, RecordId};
 
 use crate::Worldspace;
 

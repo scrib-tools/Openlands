@@ -1,4 +1,4 @@
-# Test levels (`sf_level`)
+# Test levels (`ol_level`)
 
 Synthetic greybox levels for tests and visual checks: small authored spaces
 (ground, boxes, ramps, stairs, poles) that load in a second, with named cameras
@@ -6,7 +6,7 @@ and spawn points. Uses: locomotion and traversal courses (context probes,
 `docs/research/animation/01-faith-runner-movement.md` "greybox courses as
 scripted-input fixtures"), physics checks (stacks, ragdolls on stairs), cloth
 on slopes. The game's integration (scenes, viewer, Morrowind actors) is
-`../bevyrrowind/docs/specs/test-levels.md`.
+`../scrib/docs/specs/test-levels.md`.
 
 ## Research and reuse (rules 7-8; 2026-10-18)
 
@@ -19,7 +19,7 @@ on slopes. The game's integration (scenes, viewer, Morrowind actors) is
 | Engine practice | UE/Unity/Godot greybox with CSG/ProBuilder-style primitives and a "prototype grid" material; data-driven test maps (UE functional-test maps, GASP's traversal test level) | adopted: primitives + meter grid + named cameras |
 
 **Decision:** a small serde/RON format of greybox primitives, Bevy-free
-(`sf_level`: parse, validate, mesh), hand-authored and diffable, no Rust per
+(`ol_level`: parse, validate, mesh), hand-authored and diffable, no Rust per
 level. glTF/Skein later as a `Gltf { path }` primitive (render mesh and
 trimesh collider from the file), not a second format.
 
@@ -62,11 +62,11 @@ and one object).
 records for; left out: the host's default. An error where nothing can be touched (`collide: false`, not `dynamic`).
 
 `tags: ["material.wood", "fuel"]` on an object: what it is to the host's rules, open words with dots from wide to narrow; left
-out: nothing. A game with `sf_reactions_bevy` lets it react as `sf.effects.reaction` says (magic.md "The world reacts").
+out: nothing. A game with `ol_reactions_bevy` lets it react as `sf.effects.reaction` says (magic.md "The world reacts").
 
 ### Repeats (2026-12-24)
 
-A piece of the level many times over, so that a big level is a short file (`sf_level/src/repeat.rs`):
+A piece of the level many times over, so that a big level is a short file (`ol_level/src/repeat.rs`):
 
 ```ron
 repeat: [
@@ -107,7 +107,7 @@ is not rounded alike everywhere. Not there: a repeat in a repeat, places left ou
   `PingPong` (ends are stops), `Once`; `wait` is the time at stops (a loop's
   first point, both ends, a one-way walk's end); `speed` m/s (default 1.4),
   `run` picks the run gait. The host maps this onto
-  `sf_controller::PathFollower` (same modes). `action` fires `trigger` after
+  `ol_controller::PathFollower` (same modes). `action` fires `trigger` after
   setting `params`, every `every` seconds while the actor stands.
 - `ai: true` leaves the actor to the host's own AI (no `path` or `action` with it); `watchful: true` puts it on watch; `hostile: true`
   makes it attack the player on sight, whatever its record says.
@@ -135,20 +135,20 @@ is not rounded alike everywhere. Not there: a repeat in a repeat, places left ou
   `Step::play_done` is the end rule (a once clip at its end, a held one after `hold`, both a `lead` early so
   the next piece starts before anything else plays).
 - `feet: true` on the actor (MQ25, 2026-12-03): foot placement stays on while a `Play` holds the body: the host
-  keeps its ground samples (`sf_controller_bevy::HeldGrounded`) and feeds each frame's root move as the
+  keeps its ground samples (`ol_controller_bevy::HeldGrounded`) and feeds each frame's root move as the
   animator's `moved`, so planted feet lock in the world. Off by default (a clip lying on furniture).
-- Host: `mw_exterior_bevy/src/level/steps.rs` (Bevyrrowind spec "Life lab").
+- Host: `mw_exterior_bevy/src/level/steps.rs` (Scrib spec "Life lab").
 
 ### Whose things are whose (2026-12-25)
 
 A placed record can say `kept: (owner: "<an actor's spawn>", lock: <level>, key: "<item>", trap: "<id>")`, each part optional, and the level
 `law: (authority: "<name>", jail: "<spawn>", evidence: "<placed name>")`. Ids are the host's; names of spawns and placed records are checked at
-load (`sf_level/src/law.rs`). The game hands both to its crime host (`mw_crime_bevy/src/given.rs`); the sample has no crime host yet and lists
+load (`ol_level/src/law.rs`). The game hands both to its crime host (`mw_crime_bevy/src/given.rs`); the sample has no crime host yet and lists
 them as unread. First user: `break-in`.
 
 ## Headless runner (course tests)
 
-`crates/sf_level/tests/course.rs`, Bevy-free, the faith-runner model
+`crates/ol_level/tests/course.rs`, Bevy-free, the faith-runner model
 (`docs/research/animation/01-faith-runner-movement.md` §9): a level's collide
 objects become a `StaticWorld` (the same triangles as the render mesh), a
 `KinematicMover` steps at 60 Hz, and **input is a function of controller
@@ -177,7 +177,7 @@ The host (an app or a headless test) owns spawning: one render mesh per
 object, one `Fixed` mesh collider on the static layer per `collide` object
 (the same layer world statics use, so the controller's ground and context
 probes see it unchanged), the sky and lighting, and what spawns do.
-For the objects it can call `sf_level_bevy::place::LevelHost`: it builds them
+For the objects it can call `ol_level_bevy::place::LevelHost`: it builds them
 under the worldspace's root, with a door's leaf and a prop's dynamic body,
 undrawn where the mesh, material and image assets are missing, and returns
 what each object became; marks only the host knows it adds from that list.
@@ -187,15 +187,15 @@ leaves out ([sample](sample.md), "Another game's level").
 
 ## Land (RF-6b, 2026-12-16; on terrain C1, 2026-12-19)
 
-`land: (at, size, height, rough: (up and down, width), cell, material, shapes: [..], rock_material, rocks: [..], water: (cell, springs, drains), ground_layer, rock_layer)`, `sf_level::Land`; `objects` may then be empty.
+`land: (at, size, height, rough: (up and down, width), cell, material, shapes: [..], rock_material, rocks: [..], water: (cell, springs, drains), ground_layer, rock_layer)`, `ol_level::Land`; `objects` may then be empty.
 - `shapes`, applied in file order: `Hollow(at, radius, floor, bank, layer?)`, `Course(points: [(at, bed, half)], bank, layer?)`, `Mound(at, radius, top, bank, layer?)`. `bank` = slope of the sides. `rocks: [(at, up, half: (x, z), yaw)]` stand on the land.
 - `Land::ground(x, z)` is the one function: the drawn ground, the colliders (`mesh`, `rock_mesh`) and the host's water solve read it. `springs` m³/s in, `drains` out (held at `level`, or dropping away).
-- Host: `sf_level_bevy::place::LevelHost::place_land` builds a `Mesh` land's ground, rocks and colliders and removes the colliders with the level; the water and a `Terrain` land are the game's (`mw_exterior_bevy::level::land`), for any level with a `land`. Example: `levels/river-lab.ron`.
-- Changed while one stands in it: `sf_level_edit_bevy` (console `level.` commands, one object built again by `LevelHost::place_one`); saved
+- Host: `ol_level_bevy::place::LevelHost::place_land` builds a `Mesh` land's ground, rocks and colliders and removes the colliders with the level; the water and a `Terrain` land are the game's (`mw_exterior_bevy::level::land`), for any level with a `land`. Example: `levels/river-lab.ron`.
+- Changed while one stands in it: `ol_level_edit_bevy` (console `level.` commands, one object built again by `LevelHost::place_one`); saved
   with `Level::to_text`, a whole level file.
-- `land_draw: Mesh | Terrain` (default `Mesh`, every level unchanged): a `Terrain` level draws its land through `sf_terrain` (`mw_exterior_bevy::level::terrain::LevelTiles`: heights = `Land::ground` at the canonical 0.5 m samples / 256 m tiles, `TerrainCamera` on a camera whose `TerrainWorld` serves the level, streamed physics chunks instead of the greybox meshes and trimesh). Its ground layers are named by record (`ground_layer`, `rock_layer`, a shape's `layer`; `Land::layer_name`): the tile layer map's palette and the macro albedo (`TerrainLayer` mean albedo) follow them, textures from the bake's global `terrain.layers`. `Terrain` needs a `land` and `ground_layer`.
+- `land_draw: Mesh | Terrain` (default `Mesh`, every level unchanged): a `Terrain` level draws its land through `ol_terrain` (`mw_exterior_bevy::level::terrain::LevelTiles`: heights = `Land::ground` at the canonical 0.5 m samples / 256 m tiles, `TerrainCamera` on a camera whose `TerrainWorld` serves the level, streamed physics chunks instead of the greybox meshes and trimesh). Its ground layers are named by record (`ground_layer`, `rock_layer`, a shape's `layer`; `Land::layer_name`): the tile layer map's palette and the macro albedo (`TerrainLayer` mean albedo) follow them, textures from the bake's global `terrain.layers`. `Terrain` needs a `land` and `ground_layer`.
 - `waves: [(up, length, toward, phase)]` (2026-12-22): rolling hills under the shapes, for lands of tens of km. `up` = crest over the plain, `length` = crest to crest, `toward` = the way across the ridges, degrees from +x towards +z, `phase` degrees (90 = a crest at 0, 0). `Land::sag(spacing)` bounds what coarse samples miss of them: a host's tile bounds add it.
-- `scatter: (seed, per_ha, scale: (least, most), species: [(name, height, crown, albedo, side_to_top, share, models: [(model, weight, lift)], fit_height)], clearings: [(at, radius)], highest)` (2026-12-22): trees over the land (`sf_level::Scatter`: `grows`, `pick`). The host makes them (`mw_exterior_bevy::level::scatter::LevelTrees`, an `sf_bigworld::InstanceSource` for every tier). `models` (2026-12-24): what the host finds a model by (a file or a record's id), each at its own size unless `fit_height` names metres; the numbers then only stand in for a missing one. Example: `levels/forest-lab.ron`.
+- `scatter: (seed, per_ha, scale: (least, most), species: [(name, height, crown, albedo, side_to_top, share, models: [(model, weight, lift)], fit_height)], clearings: [(at, radius)], highest)` (2026-12-22): trees over the land (`ol_level::Scatter`: `grows`, `pick`). The host makes them (`mw_exterior_bevy::level::scatter::LevelTrees`, an `ol_bigworld::InstanceSource` for every tier). `models` (2026-12-24): what the host finds a model by (a file or a record's id), each at its own size unless `fit_height` names metres; the numbers then only stand in for a missing one. Example: `levels/forest-lab.ron`.
 
 ## Open
 
@@ -231,7 +231,7 @@ leaves out ([sample](sample.md), "Another game's level").
 - `player_known` (2026-12-22, flying-spell scene): abilities the player knows on top of their own when the level starts, once
   (host ids, e.g. spells); the first is the one readied. Left out: the player's own. Validation: no empty ids.
 - `player_view` (2026-12-25, first-person scene): `Some(FirstPerson)` or `Some(ThirdPerson)`, the view the player's camera starts in
-  (`sf_level_bevy::view`); they can still switch it. Left out: the host's own.
+  (`ol_level_bevy::view`); they can still switch it. Left out: the host's own.
 - `effects` (`EffectStands`, 2026-12-22, particle level): `effects: (per_row: 5, spacing: (3.0, 3.0), every_s: 2.5)`, a stand for
   every particle effect the host has loaded. No list: one more effect is one more stand. More fields, all with defaults: `at` (middle of
   the front row, on the ground; rows go toward -z), `size` (front stand), `rise` (each row higher), `lift` (effect over its stand), `speed`
@@ -267,7 +267,7 @@ leaves out ([sample](sample.md), "Another game's level").
 
 ## Cloth and wind
 
-For any level (`sf_level/src/cloth.rs`), all of it plain data, one more is one more line:
+For any level (`ol_level/src/cloth.rs`), all of it plain data, one more is one more line:
 
 - `cloths: [(kind, at, yaw, color, scale, name)]`: `kind` is the host's (opaque), `at` the upper left corner seen from the front, `yaw` 0 = its front
   toward +z, `color` sRGB (white), `scale` times the kind's size (1), `name` written under it.
@@ -276,7 +276,7 @@ For any level (`sf_level/src/cloth.rs`), all of it plain data, one more is one m
 
 ## Movers
 
-`movers: [(name, from, to, speed, shape, firmness, material)]` for any level (`sf_level/src/movers.rs`): things sent on a straight way when asked, one
+`movers: [(name, from, to, speed, shape, firmness, material)]` for any level (`ol_level/src/movers.rs`): things sent on a straight way when asked, one
 more is one more line. `from` and `to` are the middle, metres; `speed` m/s; `shape` is `Ball(radius)` or `Capsule(radius, length, points)`, `length` from
 tip to tip, `points` `Along` its way (default) or `Upright`; `firmness` above 0 to 1 (1). They stop for nothing. The host offers them and decides
 what they push: here a choice row with `options_from: "movers"`, `action: "mover-send"` has a button for each.

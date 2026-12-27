@@ -2,7 +2,7 @@
 //! buffer (masks, then heightmaps), the blue-noise tile, the gust texture, the shared index
 //! buffer and the per-frame uniform. Uploaded only when the fields change.
 
-use std::ops::Range; // superfargoth patch (own: partial upload)
+use std::ops::Range; // openlands patch (own: partial upload)
 use std::sync::Arc;
 
 use bevy::asset::Handle;
@@ -22,7 +22,7 @@ use bevy::render::render_resource::{
 use bevy::render::renderer::{RenderDevice, RenderQueue};
 use bevy::render::view::{ViewUniform, ViewUniforms};
 use bevy::shader::Shader;
-// superfargoth patch (own: partial upload)
+// openlands patch (own: partial upload)
 use bevy::render::render_resource::encase::{self, ShaderSize, internal::WriteInto};
 
 use super::compute::ComputePass;
@@ -31,7 +31,7 @@ use super::platform;
 use super::view::ViewUniformData;
 use crate::GrassSettings;
 use crate::edit::PatchList;
-use crate::fields::{FieldTables, Written}; // superfargoth patch (own: partial upload): `Written`
+use crate::fields::{FieldTables, Written}; // openlands patch (own: partial upload): `Written`
 use crate::gpu_layout::{ChunkGpu, FieldGpu, NO_MAP};
 use crate::shader_model::{self, GUST_SIZE, gust_noise};
 use crate::wind::GrassWindFrame;
@@ -73,7 +73,7 @@ pub(crate) struct WindUniform {
     pub sway_speed: f32,
     pub flutter: f32,
     pub gust_contrast: f32,
-    // superfargoth patch (own: world offset): the world XZ of the render-space
+    // openlands patch (own: world offset): the world XZ of the render-space
     // origin (`GrassWorldOffset`), added to the blade root only where the gust
     // and patch textures are looked up, so they stay put when a floating
     // origin moves. The offset is a whole multiple of the origin step (256 m),
@@ -83,7 +83,7 @@ pub(crate) struct WindUniform {
 }
 
 impl WindUniform {
-    // superfargoth patch (own: world offset)
+    // openlands patch (own: world offset)
     /// This frame of wind with the render-space origin at world XZ `world_offset`.
     pub(crate) fn with_world_offset(wind: GrassWindFrame, world_offset: bevy::math::DVec2) -> Self {
         Self {
@@ -96,7 +96,7 @@ impl WindUniform {
 impl From<GrassWindFrame> for WindUniform {
     fn from(wind: GrassWindFrame) -> Self {
         Self {
-            world_offset: Vec2::ZERO, // superfargoth patch (own: world offset)
+            world_offset: Vec2::ZERO, // openlands patch (own: world offset)
             direction: wind.direction,
             strength: wind.strength,
             gust_scale: wind.gust_scale,
@@ -137,7 +137,7 @@ pub(crate) struct GrassLayouts {
     pub shadow_view: BindGroupLayoutDescriptor,
     /// Group 1 of the shadow pass, empty so the grass group stays at 2.
     pub empty: BindGroupLayoutDescriptor,
-    // superfargoth patch (own: trample source)
+    // openlands patch (own: trample source)
     /// Group 3 of `generate` with an external trample texture (group 2 is
     /// `empty` there).
     pub trample_source: BindGroupLayoutDescriptor,
@@ -243,7 +243,7 @@ impl GrassLayouts {
             draw,
             shadow_view,
             empty,
-            trample_source: super::trample_source::layout(), // superfargoth patch (own: trample source)
+            trample_source: super::trample_source::layout(), // openlands patch (own: trample source)
         }
     }
 
@@ -254,14 +254,14 @@ impl GrassLayouts {
             ComputePass::TrampleDecay | ComputePass::TrampleStamp => &self.trample_view,
             ComputePass::SizeDispatch | ComputePass::WriteDrawArgs => &self.args_view,
             ComputePass::Cull | ComputePass::Generate => &self.generate_view,
-            // superfargoth patch (own: trample source)
+            // openlands patch (own: trample source)
             ComputePass::GenerateTrampleTexture => &self.generate_view,
         };
         let mut layout = vec![self.shared.clone(), view.clone()];
         if pass == ComputePass::SizeDispatch {
             layout.push(self.dispatch.clone());
         }
-        // superfargoth patch (own: trample source)
+        // openlands patch (own: trample source)
         if pass == ComputePass::GenerateTrampleTexture {
             layout.push(self.empty.clone());
             layout.push(self.trample_source.clone());
@@ -291,7 +291,7 @@ pub(crate) struct GrassShared {
     pub gust_view: TextureView,
     pub gust_sampler: Sampler,
     uploaded_version: u64,
-    // superfargoth patch (own: partial upload): what the buffers hold, so the
+    // openlands patch (own: partial upload): what the buffers hold, so the
     // next version writes only the ranges it changed.
     /// The tables the buffers hold; `None` before the first upload and after
     /// a scene too large to draw.
@@ -395,7 +395,7 @@ pub(crate) fn init_shared(
         gust_view,
         gust_sampler,
         uploaded_version: u64::MAX,
-        uploaded: None, // superfargoth patch (own: partial upload)
+        uploaded: None, // openlands patch (own: partial upload)
         mask_words: 0,
         chunk_count: 0,
     };
@@ -417,7 +417,7 @@ fn non_empty<T: Clone + Default>(items: &Arc<Vec<T>>) -> Vec<T> {
     }
 }
 
-// superfargoth patch (own: partial upload)
+// openlands patch (own: partial upload)
 /// Bytes of one entry in the fields buffer: its stride as a storage array
 /// (every member is 16 bytes, so the size is the stride; so for a chunk).
 pub const FIELD_BYTES: u64 = <FieldGpu as ShaderSize>::SHADER_SIZE.get();
@@ -425,7 +425,7 @@ pub const FIELD_BYTES: u64 = <FieldGpu as ShaderSize>::SHADER_SIZE.get();
 pub const CHUNK_BYTES: u64 = <ChunkGpu as ShaderSize>::SHADER_SIZE.get();
 const _: () = assert!(FIELD_BYTES % 16 == 0 && CHUNK_BYTES % 16 == 0);
 
-// superfargoth patch (own: partial upload)
+// openlands patch (own: partial upload)
 /// What the buffers hold: the tables' version and structure version and each
 /// table's length (entries, chunks, mask words, height texels).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -451,7 +451,7 @@ impl UploadedState {
     }
 }
 
-// superfargoth patch (own: partial upload)
+// openlands patch (own: partial upload)
 /// How one buffer is brought up to date.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum BufferPlan {
@@ -462,7 +462,7 @@ pub enum BufferPlan {
     Ranges(Vec<Range<u64>>),
 }
 
-// superfargoth patch (own: partial upload)
+// openlands patch (own: partial upload)
 /// How each buffer is brought up to date with a new version of the tables.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UploadPlan {
@@ -488,7 +488,7 @@ fn merged_bytes(ranges: impl IntoIterator<Item = Range<u64>>) -> Vec<Range<u64>>
     merged
 }
 
-// superfargoth patch (own: partial upload)
+// openlands patch (own: partial upload)
 /// How to upload `tables` over buffers holding `uploaded`.
 ///
 /// A buffer takes only the ranges the latest rebuild wrote when the writes
@@ -588,7 +588,7 @@ fn upload_tables(
     queue: &RenderQueue,
 ) {
     shared.uploaded_version = tables.version;
-    // superfargoth patch (own: partial upload): each buffer whole or only the
+    // openlands patch (own: partial upload): each buffer whole or only the
     // ranges the latest rebuild wrote (`upload_plan`).
     let plan = upload_plan(tables, shared.uploaded.as_ref());
     shared.uploaded = None;
@@ -727,13 +727,13 @@ fn blade_indices(device: &RenderDevice, rows: [u32; 3]) -> (Buffer, LodTable) {
 /// Uploads rebuilt tables and this frame's uniform.
 pub(crate) fn prepare_shared(
     mut shared: ResMut<GrassShared>,
-    mut extracted: ResMut<ExtractedGrass>, // superfargoth patch (own: partial upload): `mut`
+    mut extracted: ResMut<ExtractedGrass>, // openlands patch (own: partial upload): `mut`
     device: Res<RenderDevice>,
     queue: Res<RenderQueue>,
 ) {
     if extracted.tables.version != shared.uploaded_version {
         upload_tables(&mut shared, &extracted.tables, &device, &queue);
-        // superfargoth patch (own: partial upload): nothing in the render
+        // openlands patch (own: partial upload): nothing in the render
         // world reads the masks or heightmaps after the upload (the ground
         // lookups read the entries and chunks), so let go of them: the main
         // world is then their only owner and its next rebuild writes them in

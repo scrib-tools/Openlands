@@ -1,4 +1,4 @@
-//! The bake's models as the trees of a forest (superfargoth `big-world-rendering.md` "Species and assets"): what a species
+//! The bake's models as the trees of a forest (openlands `big-world-rendering.md` "Species and assets"): what a species
 //! lists ([`TreeSpecies`]) is read from the `baked` asset source on worker threads ([`TreeKindsLoad`]) and becomes the kinds a
 //! [`CanopyForest`] draws ([`TreeKinds`]). A model the bake lacks, or that can not be a tree, is named in the log and its
 //! trees are stand-ins. Any forest can take its trees from here: a level's (`level::scatter`), a generated world's.
@@ -12,14 +12,14 @@ use bevy::prelude::*;
 use bevy::tasks::{AsyncComputeTaskPool, Task, block_on};
 use mw_assets::SharedVfs;
 use mw_bake::far::MwTextures;
-use sf_bigworld_bevy::sf_bigworld::{CanopySpecies, InstanceSource, Variants, Varied};
-use sf_bigworld_bevy::{CanopyForest, TreeLodScreen, TreeModel, TreeParts};
-use sf_lod::{TextureDecoder as _, TextureImage};
-use sf_model::steps::{MeshCookStep, MeshRestStep};
-use sf_model::{Cooked, CookedModel};
-use sf_model_bevy::BAKED_SOURCE;
-use sf_vfs::{Vfs, VfsPath};
-use sf_world_bevy::{ModelMaterials, Streaming};
+use ol_bigworld_bevy::ol_bigworld::{CanopySpecies, InstanceSource, Variants, Varied};
+use ol_bigworld_bevy::{CanopyForest, TreeLodScreen, TreeModel, TreeParts};
+use ol_lod::{TextureDecoder as _, TextureImage};
+use ol_model::steps::{MeshCookStep, MeshRestStep};
+use ol_model::{Cooked, CookedModel};
+use ol_model_bevy::BAKED_SOURCE;
+use ol_vfs::{Vfs, VfsPath};
+use ol_world_bevy::{ModelMaterials, Streaming};
 
 /// One model of a species.
 #[derive(Clone, Debug, PartialEq)]
@@ -119,7 +119,7 @@ impl TreeKindsLoad {
             return None;
         }
         // One material for all levels and models that use it.
-        let mut made: Vec<(sf_model::Material, (Handle<StandardMaterial>, bool))> = Vec::new();
+        let mut made: Vec<(ol_model::Material, (Handle<StandardMaterial>, bool))> = Vec::new();
         let mut kinds = TreeKinds { species: Vec::new(), models: Vec::new(), variants: self.variants.clone() };
         for (stand_in, loading) in std::mem::take(&mut self.kinds) {
             let loaded = loading.and_then(|l| {

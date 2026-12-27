@@ -1,6 +1,6 @@
 # The golden look (theme `golden`)
 
-Every screen in Morrowind's own colours and frames, on the grid and parts of `quiet` (`superfargoth/docs/specs/ui-style.md`). It is the default;
+Every screen in Morrowind's own colours and frames, on the grid and parts of `quiet` (`openlands/docs/specs/ui-style.md`). It is the default;
 Quiet and Classic stay choices in Options.
 
 ## Owner
@@ -17,7 +17,7 @@ needed: the colours below are the order itself. The font stays. No picture of Mo
 
 - `base/ui/themes/golden/theme.css` holds the colours and the strip; `ui/themes/golden/frames.css` is made at start (`mw_boot_bevy/src/ui_frames.rs`). A frame the data lacks
   has no rule there, so the thin line of `quiet` stays.
-- **Sharp:** one pixel of the original's art is 1.5 of the interface's: exactly 2 on a 1440p screen, 3 at 4K (`sf_ui/src/sizes.rs` `window_growth`). The art is packed at
+- **Sharp:** one pixel of the original's art is 1.5 of the interface's: exactly 2 on a 1440p screen, 3 at 4K (`ol_ui/src/sizes.rs` `window_growth`). The art is packed at
   four texels a pixel, so the linear sampler does not smear it.
 - **Never thinned:** Bevy scales a frame by `min(target / image, max_corner_scale)` (below), so a frame's picture must be smaller than the smallest part it stands on. Long edges are
   cut, and the cut piece is mirrored so that no seam shows when it repeats.
@@ -39,9 +39,9 @@ needed: the colours below are the order itself. The font stays. No picture of Mo
 ## Frame sets
 **Owner** (2026-12-25, on the drawn sets): "closest. but we should allow people to use the others if they want to (or a black and white, or any of their liking really)". On the
 chosen line: "maybe textured but the texture should be less opaque so it stays readable". So no page of options; "closest" and its black and white form
-  may be in this repository (owner, 2026-12-25, 19:10), as our own drawings: `bevyrrowind/base/ui/frames/`, made by `draw_frames.py` there, which opens no picture.
+  may be in this repository (owner, 2026-12-25, 19:10), as our own drawings: `scrib/base/ui/frames/`, made by `draw_frames.py` there, which opens no picture.
 
-- **A set is a record and a folder.** `ui.frames` (engine, `superfargoth/docs/specs/ui.md` "Frame sets"): `name`, `folder`, `prefer`, `strip`. The folder holds pieces under the
+- **A set is a record and a folder.** `ui.frames` (engine, `openlands/docs/specs/ui.md` "Frame sets"): `name`, `folder`, `prefer`, `strip`. The folder holds pieces under the
   original's names (`menu_thick_border_top.png`, ...), as `.dds`, `.png`, `.tga` or `.bmp`. One more set needs a folder and a record, in a mod too. New sets are read at the next start.
 - **Options, Interface, "Frames"** lists every set and changes live. "Standard" is the set with the highest `prefer`: the game's own has 0, "closest" 1. A set that is gone shows Standard, and the choice is kept.
 - **A piece a set lacks** is the game's own, brought to the set's thickness. Do the pieces still not fit, the whole frame is the game's own; lacks the data that too, the thin line of Quiet stays.

@@ -1,6 +1,6 @@
 [package]
-name = "sf_atmos_bevy"
-description = "Bevy render plugin for sf_atmos: quarter-resolution temporal volumetric clouds and the cloud shadow map (weather.md)"
+name = "ol_atmos_bevy"
+description = "Bevy render plugin for ol_atmos: quarter-resolution temporal volumetric clouds and the cloud shadow map (weather.md)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -29,13 +29,13 @@ bevy_shader.workspace = true
 bevy_time = { workspace = true, features = ["std"] }
 bevy_transform = { workspace = true, features = ["std", "bevy-support"] }
 log.workspace = true
-sf_atmos = { path = "../sf_atmos", version = "0.1.0" }
+ol_atmos = { path = "../ol_atmos", version = "0.1.0" }
 # The world weather map (WE4b): `WeatherMap`, the resolve shader `MAP_WGSL`.
-sf_weather = { path = "../sf_weather", version = "0.1.0" }
-sf_render_order_bevy = { path = "../sf_render_order_bevy", version = "0.1.0" }
+ol_weather = { path = "../ol_weather", version = "0.1.0" }
+ol_render_order_bevy = { path = "../ol_render_order_bevy", version = "0.1.0" }
 # The far-shadow visibility and aerial-shadow tunables (`sky.far_shadow.*`, `sky.aerial.shadow`).
-sf_tunables.workspace = true
-sf_tunables_bevy.workspace = true
+ol_tunables.workspace = true
+ol_tunables_bevy.workspace = true
 workspace-hack.workspace = true
 
 [lints]
@@ -43,9 +43,9 @@ workspace = true
 
 [dev-dependencies]
 bevy = { workspace = true, features = ["3d", "png", "tonemapping_luts"] }
-sf_sky_bevy.workspace = true
+ol_sky_bevy.workspace = true
 # Shader compile checks (no GPU, no picture): wesl links the real modules (vendored bevy_pbr,
-# ours) per def set, as Bevy's shader cache does; naga validates (as sf_surface_bevy's).
+# ours) per def set, as Bevy's shader cache does; naga validates (as ol_surface_bevy's).
 naga = { workspace = true, features = ["wgsl-in"] }
 wesl = { workspace = true, features = ["naga-ext"] }
 

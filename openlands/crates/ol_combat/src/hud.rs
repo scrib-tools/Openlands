@@ -1,9 +1,9 @@
 //! Enemy bars timing (C30, `docs/specs/combat-hud.md` "View-model"): the `combat.hud.*` tunables
-//! and the pure rules the Bevy view-model (`sf_combat_bevy::bars`) runs every frame: how long
+//! and the pure rules the Bevy view-model (`ol_combat_bevy::bars`) runs every frame: how long
 //! a focus without a lock stays on screen ([`focus_alpha`]), how the damage trail follows health
 //! ([`trail_step`]) and how long what a blow took stays lit ([`taken_light`]). Presentation only: nothing here feeds gameplay.
 
-use sf_tunables::{Def, Net, Unit, def};
+use ol_tunables::{Def, Net, Unit, def};
 
 pub const TARGET_HOLD_S: Def<f32> = def!(float "combat.hud.target.hold_s" = 3.0)
     .range(0.0, 10.0)

@@ -1,12 +1,12 @@
 # Benchmark and diagnostics harness
 
-Status: implemented (2026-10-11), core and plugin; used by the Bevyrrowind app (`ReadyGate` for `--screenshot`, see "As built")
-Crates: `sf_diag` (new, Bevy-free: counters, recorder, stats, gates,
-reports, baselines, camera paths, scenario runner), `sf_diag_bevy` (new:
+Status: implemented (2026-10-11), core and plugin; used by the Scrib app (`ReadyGate` for `--screenshot`, see "As built")
+Crates: `ol_diag` (new, Bevy-free: counters, recorder, stats, gates,
+reports, baselines, camera paths, scenario runner), `ol_diag_bevy` (new:
 plugin, frame sampling, fly-through driver)
 
 <!-- agent-summary -->
-> **Agent summary (2026-10-26).** Status: `sf_diag` and `sf_diag_bevy` built and used by the app (`sf_diag` is a dependency of the Bevyrrowind app; capture `ReadyGate` added 2026-10-25). ROADMAP 1.2 [~] (median 11 ms gates), 1.14 [~]; hard problem H1 open (render-thread bound). No visual-check IDs.
+> **Agent summary (2026-10-26).** Status: `ol_diag` and `ol_diag_bevy` built and used by the app (`ol_diag` is a dependency of the Scrib app; capture `ReadyGate` added 2026-10-25). ROADMAP 1.2 [~] (median 11 ms gates), 1.14 [~]; hard problem H1 open (render-thread bound). No visual-check IDs.
 > Built: counters, recorder, stats, gates, reports, baselines, camera paths, scenario runner, frame-pacing counters, `ReadyGate`. Designed, not built: A/B significance, clock locking (J9, P2), GPU total/VRAM ("Open questions").
 > Decisions that matter: not a profiler (Tracy), no overlay; synthetic worlds prove correctness only, gates run on real content ("Goal"); frame work = max(main, render, GPU timed) ("Frame pacing").
 > Read next: "Frame pacing" for counters; "Interfaces" for the API; "As built: capture readiness gate" for screenshots; "Crash report" for what a dead run leaves.
@@ -31,9 +31,9 @@ overlay (Bevy's `FpsOverlayPlugin` and `DiagnosticsOverlayPlugin` exist),
 and GPU memory counters (see open questions).
 
 **Synthetic vs real content.** Framework examples and tests use synthetic
-worlds (superfargoth can't depend on a game's data), and those prove
+worlds (openlands can't depend on a game's data), and those prove
 correctness only. Performance gates, visual judgments, and calibration of
-distances and budgets run on a real content pack (Bevyrrowind), because
+distances and budgets run on a real content pack (Scrib), because
 real content behaves differently (little instance reuse, vertex colors,
 alpha-tested parts, legacy-format models).
 
@@ -53,7 +53,7 @@ Bevy 0.20 already provides, and we reuse rather than rebuild:
 | Bevy piece | Use |
 |---|---|
 | `Time<Real>` | Frame time = interval between consecutive frame starts. Read at the frame boundary (`First`, after `TimeSystems`), the same source as `FrameTimeDiagnosticsPlugin`, which only records it later in `Update`. That would misalign it by a frame against counters. |
-| `DiagnosticsStore` | Every Bevy diagnostic the app enables is sampled each frame into a counter column under its own path: `RenderDiagnosticsPlugin` (per-pass CPU and **GPU timestamp** timings, `render/<pass>/elapsed_gpu`), `EntityCountDiagnosticsPlugin`, `SystemInformationDiagnosticsPlugin`, render-asset and mesh-allocator counts. `sf_diag_bevy` therefore needs no rendering feature. |
+| `DiagnosticsStore` | Every Bevy diagnostic the app enables is sampled each frame into a counter column under its own path: `RenderDiagnosticsPlugin` (per-pass CPU and **GPU timestamp** timings, `render/<pass>/elapsed_gpu`), `EntityCountDiagnosticsPlugin`, `SystemInformationDiagnosticsPlugin`, render-asset and mesh-allocator counts. `ol_diag_bevy` therefore needs no rendering feature. |
 | `trace_tracy` (app feature) | Profiling. Stage code adds `tracing` spans next to its counters; Tracy shows them along with Bevy's GPU zones. |
 | `TimeUpdateStrategy::ManualDuration` | Deterministic frame times in headless tests. |
 | `AppExit` | Exit code for scripted runs. |
@@ -120,7 +120,7 @@ present) is what the player sees, but it mixes the engine's work with
 waiting on the swap chain and the compositor. A frame's *work* is its
 longest busy stage, which is what streaming changes can fix:
 
-| counter (`sf_diag::pacing`, `sf_diag_bevy::FramePhasePlugin`) | meaning | nearest PresentMon 2.x metric |
+| counter (`ol_diag::pacing`, `ol_diag_bevy::FramePhasePlugin`) | meaning | nearest PresentMon 2.x metric |
 |---|---|---|
 | `frame_ms` | present to present | `MsBetweenPresents` (FrameTime) |
 | `main/busy/ms` | main schedule, first to last system | `MsCPUBusy` (one thread of it) |
@@ -207,12 +207,12 @@ thread on PCGH (stutter factor).
 
 J9 (industry-audit.md), 2026-10-12, docs research only (`.sessions/j9rest.md`).
 Frame pacing is compared above; this covers the rest of the benchmark
-method (bevyrrowind `docs/perf.md` is the procedure). "Unverified" marks
+method (scrib `docs/perf.md` is the procedure). "Unverified" marks
 claims from memory not re-read this session.
 
 | Technique | Industry | Ours | Verdict |
 |---|---|---|---|
-| Per-frame named counters to CSV, scripted runs | UE CSV Profiler (`csvprofile`) + Gauntlet automated perf tests with fly-through/replay paths; Unity Performance Testing package (warm-up, measurement count, sample groups) + Performance Benchmark Reporter (unverified detail) | `sf_diag` counters, scenarios (warm-up, hold, path), JSON + CSV | **match** |
+| Per-frame named counters to CSV, scripted runs | UE CSV Profiler (`csvprofile`) + Gauntlet automated perf tests with fly-through/replay paths; Unity Performance Testing package (warm-up, measurement count, sample groups) + Performance Benchmark Reporter (unverified detail) | `ol_diag` counters, scenarios (warm-up, hold, path), JSON + CSV | **match** |
 | Baselines and regression thresholds | Mozilla Perfherder: medians of the 12 runs before vs after, t-test confidence, manual sheriffing; Chromium Pinpoint bisects with repeated A/B runs (unverified detail); UE/Unity studios: per-scenario budgets in CI | relative + absolute thresholds per counter, `--repeat`, median of runs | **partial**: thresholds are fixed, not statistical. With 3 interleaved rounds the report shows ranges, but no test says whether an A/B delta beats run-to-run noise. Open question 4 |
 | Quiet machine, repeated and interleaved runs | universal; Perfherder retriggers noisy jobs | waits for idle, flags busy runs, interleaves setups (spikes4) | **match** |
 | **Fixed GPU clocks for A/B** | Nsight Graphics GPU Trace locks clocks to base by default (= DX12 `SetStablePowerState`); NVIDIA recommends `nvidia-smi --lock-gpu-clocks` (+ memory clocks) for comparable numbers; console teams profile on fixed-clock dev kits | logs clock/temperature/power next to each batch; doesn't lock (laptop GPU throttles 2.6 → 2.3 GHz, ~1 ms of median) | **GAP (P2, small)**: open question 5. Logging is the right fallback when locking isn't allowed (needs admin, may be unsupported on laptop GeForce) |
@@ -230,7 +230,7 @@ claims from memory not re-read this session.
 ## Interfaces
 
 ```rust
-// sf_diag (Bevy-free)
+// ol_diag (Bevy-free)
 let counters = Arc::new(Counters::new());
 let id = counters.register("stream/spawn/ms", CounterKind::Sum, "ms");
 counters.add(id, 0.4);                       // or add_duration / set / *_named
@@ -244,8 +244,8 @@ let step = run.advance(frame_ms, hold);      // pose to apply, record or not
 ```
 
 ```rust
-// sf_diag_bevy
-app.add_plugins(SfDiagPlugin::new(DiagSettings { output_dir, baseline, exit_on_finish, .. })
+// ol_diag_bevy
+app.add_plugins(OlDiagPlugin::new(DiagSettings { output_dir, baseline, exit_on_finish, .. })
     .with_scenario(scenario)?);
 fn my_stage(counters: Res<DiagCounters>) { counters.add_duration_named("stream/spawn/ms", t) }
 // Entities with `FlyThroughCamera` get the path pose (f32 `Transform`). Apps on
@@ -259,8 +259,8 @@ atomic add per call). `DiagScenario::hold` delays the end of warm-up.
 
 ### Render views (static-scene S0)
 
-`sf_diag_bevy::RenderViewsPlugin` (feature `views`) counts, once per render frame after the graph, every view with a
-binned phase, read from Bevy's public render-world state (`sf_diag::views` does the sums, Bevy-free):
+`ol_diag_bevy::RenderViewsPlugin` (feature `views`) counts, once per render frame after the graph, every view with a
+binned phase, read from Bevy's public render-world state (`ol_diag::views` does the sums, Bevy-free):
 
 - view kinds: `main` (lowest-order camera), `cascade` (`LightEntity::Directional`), `lamp_face` (point faces, spot
   views), `other`; per view: phase items (`entity_count`), bins, batch sets built this frame, preprocess work items
@@ -282,18 +282,18 @@ binned phase, read from Bevy's public render-world state (`sf_diag::views` does 
 
 **Known reading caveats** (measurement defects, scheduled for a code fix, not design intent): views carrying
 `SkipRootViewRendering` report items and bins but near-zero batch sets and work items; the three non-cascade depth
-views of `sf_sky_bevy::sun_view` (precipitation occlusion, shelter, canopy) are labelled `cascade0` and summed into
+views of `ol_sky_bevy::sun_view` (precipitation occlusion, shelter, canopy) are labelled `cascade0` and summed into
 the real first sun cascade, and shadow-cache capture views appear as `lamp.face6`-`lamp.face11`;
 `views/<kind>/batch_sets` sums every phase, not one pass; a label's "mean" is a sum over that label's views, so
 divide by `views_per_frame` for a per-view figure; and there is no `--off views` switch, so the counters cannot be
 subtracted to compare with pre-S0 numbers. `work_items` and `instance_slots` are **reserved, not surviving**: an
 instance batch reserves one work item and one output slot per capacity slot and the GPU fills them in, so both read
 the dispatch width, never what the cull let through (that lives only in `early_instance_count` on the GPU). The full
-list, with how it affects the S0 baseline, is in `bevyrrowind/docs/perf.md` "Caveats on the S0 numbers".
+list, with how it affects the S0 baseline, is in `scrib/docs/perf.md` "Caveats on the S0 numbers".
 
 ## Verification
 
-- `sf_diag` unit tests: percentiles against hand-computed values; gate
+- `ol_diag` unit tests: percentiles against hand-computed values; gate
   pass and fail cases including missing data; spike attribution; CSV
   header and escaping; JSON round trip; baseline regression vs noise
   floor; constant-speed path sampling (equal arc steps), passing through
@@ -301,7 +301,7 @@ list, with how it affects the S0 baseline, is in `bevyrrowind/docs/perf.md` "Cav
   `derive_work` (max of the busy columns, GPU passes carried forward, no
   column without a busy time), moving-median stutters (a ramp is none, a
   spike is one), `max_stutters` per minute, missing data fails, JSON form.
-- `sf_diag_bevy`: headless app (Bevy's minimal plugin set, manual 8 ms
+- `ol_diag_bevy`: headless app (Bevy's minimal plugin set, manual 8 ms
   frames) runs warm-up and a path scenario, moves a `FlyThroughCamera`,
   records a counter, writes the JSON and CSV, and exits through `AppExit`.
 - First real use: the M1 Census Office baseline (interior, 144 fps target),
@@ -309,7 +309,7 @@ list, with how it affects the S0 baseline, is in `bevyrrowind/docs/perf.md` "Cav
 
 ## As built: capture readiness gate (2026-10-25, certshots1)
 
-`sf_diag_bevy::ReadyGate` (`ready.rs`, pure, unit-tested): a capture passes only after the CPU verdict
+`ol_diag_bevy::ReadyGate` (`ready.rs`, pure, unit-tested): a capture passes only after the CPU verdict
 and `GpuPending` (pipelines queued/compiling + visible draws skipped for them) held clear for N frames;
 past the timeout it returns `TimedOut` with a `GateReceipt` instead of passing silently. The game's
 `--screenshot` runs (exterior + interior `view`) use N = 10, 120 s, counts from `PipelineCache::waiting_pipelines`
@@ -318,7 +318,7 @@ in the render world (app `pipeline_watch.rs`); a timeout logs what was pending a
 ## Crash report
 
 A run that dies leaves a text file a player can send, with nothing in it about them; the next start says where it is.
-Core `sf_diag::crash` (Bevy-free), Bevy side `sf_diag_bevy::crash` (`log_layer`, `CrashPlugin`, `diag.crash.*`). The host
+Core `ol_diag::crash` (Bevy-free), Bevy side `ol_diag_bevy::crash` (`log_layer`, `CrashPlugin`, `diag.crash.*`). The host
 calls `crash::install` first in `main`, `crash::end` on every clean way out and `crash::exit` instead of
 `std::process::exit`. Files, all in one folder of the host's choice (the game: `<user data>/crashes`):
 

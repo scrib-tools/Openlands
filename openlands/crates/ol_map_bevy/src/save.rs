@@ -9,9 +9,9 @@
 //!   is discovered now and sent as [`PlaceDiscoveredMsg`]. A save without the section loads empty.
 
 use bevy_ecs::prelude::*;
-use sf_map::{LoadReport, MapSave, SECTION, SAVE_VERSION};
-use sf_save_bevy::SaveSection;
-use sf_save_bevy::sections::key;
+use ol_map::{LoadReport, MapSave, SECTION, SAVE_VERSION};
+use ol_save_bevy::SaveSection;
+use ol_save_bevy::sections::key;
 
 use crate::{MapBookRes, MapExplorers, MapMarks, MapRevealRes, PlaceDiscoveredMsg};
 

@@ -11,9 +11,9 @@ use std::borrow::Cow;
 use std::fmt::Write as _;
 
 use glam::{DVec2, IVec3};
-use sf_shore::ShoreSettings;
-use sf_tunables::Tunables;
-use sf_water_bevy::{LevelMapFrame, uniform_for};
+use ol_shore::ShoreSettings;
+use ol_tunables::Tunables;
+use ol_water_bevy::{LevelMapFrame, uniform_for};
 
 use crate::gpu_tests::{Sim, beach_setup};
 use crate::join_tests::{MAP_LEVELS, MAP_TEXELS, bytes, map_texture, read_map, texel_at, uniform_buf};
@@ -38,12 +38,12 @@ fn the_composed_map_moves_with_the_solver_and_runs_up_the_beach() {
         sim.step();
     }
 
-    let layout = sf_water::LevelMapLayout { levels: MAP_LEVELS, texels: MAP_TEXELS, finest: f64::from(setup.frame.size / 128.0) };
+    let layout = ol_water::LevelMapLayout { levels: MAP_LEVELS, texels: MAP_TEXELS, finest: f64::from(setup.frame.size / 128.0) };
     let map_frame = LevelMapFrame { layout, eye: DVec2::ZERO, origin_cell: IVec3::ZERO, sea_level: 0.0 };
     let map_uniform = uniform_for(layout, map_frame.eye, map_frame.origin_cell, map_frame.sea_level);
     let window = crate::level_map::ShoreMapWindow { at: setup.frame.at, ex: setup.frame.ex, ez: setup.frame.ez, domain: setup.frame.size, sea_level: 0.0, fade: 1.0 };
     let window_uniform = crate::level_map::shore_level_uniform(&window, &map_frame);
-    let wgsl = crate::shader_tests::compile("sf_shore_bevy::shaders::shore_level_map", &[]).expect("shore_level_map links");
+    let wgsl = crate::shader_tests::compile("ol_shore_bevy::shaders::shore_level_map", &[]).expect("shore_level_map links");
     let module = sim.device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("shore_level_map"), source: wgpu::ShaderSource::Wgsl(Cow::Owned(wgsl)) });
     let pipeline = sim.device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
         label: Some("shore_level_map"),
@@ -141,10 +141,10 @@ fn the_composed_map_moves_with_the_solver_and_runs_up_the_beach() {
             // The water draw's thin-film cover (`water_thin_film.wesl`, Swash `water.wgsl:167`) along the transect: 0 on
             // the dry beach (depth 0), 1 in the water.
             if depth <= 0.0 {
-                assert_eq!(sf_water::film_cover(depth), 0.0);
+                assert_eq!(ol_water::film_cover(depth), 0.0);
                 cover_checked.0 += 1;
             } else if depth > 0.01 {
-                assert_eq!(sf_water::film_cover(depth), 1.0);
+                assert_eq!(ol_water::film_cover(depth), 1.0);
                 cover_checked.1 += 1;
             }
             let Some(s) = solver.at(DVec2::new(x, z)) else { continue };

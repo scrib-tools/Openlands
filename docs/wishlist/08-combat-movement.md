@@ -44,18 +44,18 @@ stance, swimming (no swim animation yet), waist mantle with follow-ups (D).
 
 ## Feature table
 
-`sf/` = `superfargoth/crates/`, `mw/` = `bevyrrowind/crates/`. C IDs are `docs/roadmaps/combat.md`, AN `anim.md`,
+`sf/` = `openlands/crates/`, `mw/` = `scrib/crates/`. C IDs are `docs/roadmaps/combat.md`, AN `anim.md`,
 LW `crime.md`, IN `interaction.md`, B `action.md` build plan. Size: S days, M 1-2 weeks, L 1-2 months, XL more.
 
 ### Combat
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
-| Fixed-tick data moves, cancel windows, input buffer | FromSoft | built | `sf/sf_action/src/{step,rule,windows}.rs` | V | | | |
-| Melee core: swept hits, stamina, tiers by side, hit-stop | Elden Ring | built | `sf/sf_combat/src/{step,sheet,react,hitstop}.rs`, `mw/mw_player_bevy/src/combat.rs` | V | proven only against the sparring dummy | | |
+| Fixed-tick data moves, cancel windows, input buffer | FromSoft | built | `sf/ol_action/src/{step,rule,windows}.rs` | V | | | |
+| Melee core: swept hits, stamina, tiers by side, hit-stop | Elden Ring | built | `sf/ol_combat/src/{step,sheet,react,hitstop}.rs`, `mw/mw_player_bevy/src/combat.rs` | V | proven only against the sparring dummy | | |
 | Dodge roll with i-frames | Elden Ring | built | `mw_combat` sheet, CB-6 | V | first-person side dash (C18) | S | |
-| Lock-on, first-person soft aim | Elden Ring | built | `sf/sf_combat/src/{lock,aim}.rs` | V | flick switch (C4c); soft aim awaits owner | S | |
-| Guard | all | partial | `sf_combat` guard, CB-3b | D | jumpy held pose, regen hides the guard break | S | C2b2 |
+| Lock-on, first-person soft aim | Elden Ring | built | `sf/ol_combat/src/{lock,aim}.rs` | V | flick switch (C4c); soft aim awaits owner | S | |
+| Guard | all | partial | `ol_combat` guard, CB-3b | D | jumpy held pose, regen hides the guard break | S | C2b2 |
 | Attack clips that look good | all | partial | UAL chain in `mw_combat/data/movesets/sword_1h.ron` | V | owner rejects them; Morrowind clips specced | L | AN32-35 |
 | Weapon classes with own movesets | KCD2, Elden Ring | partial | one sheet, `sword_1h.ron` | V | no 2H, spear, fist, axe/blunt | M | C3d |
 | Heavy, charged, running, rolling, jump attacks | Elden Ring | specced | C3b, C3c | D | light chain only | M | AN33 |
@@ -64,9 +64,9 @@ LW `crime.md`, IN `interaction.md`, B `action.md` build plan. Size: S days, M 1-
 | Parry, riposte, backstab finishers | Sekiro, Elden Ring | specced | C2d, C2e | D | | M | C3a |
 | Kick, hazards, environmental kills | Dark Messiah | specced | C9, C10 | D | | M | C2c, IN28 |
 | Non-lethal, yield, mercy | CP2077, KCD2 | specced | C20-C23 | D | | M | C2c, C17 |
-| Per-limb hit shapes | KCD2, Elden Ring | partial | `sf_ragdoll` shape bench, held proxies | D | swings hit balls vs a capsule; S1/S2/S5 | M | |
+| Per-limb hit shapes | KCD2, Elden Ring | partial | `ol_ragdoll` shape bench, held proxies | D | swings hit balls vs a capsule; S1/S2/S5 | M | |
 | NPCs and creatures that fight | all | specced | C17, C6a-f (see 07) | V | no placed actor takes a hit | L | |
-| Bows, throwing, spell delivery, area, beam | KCD2, Elden Ring | specced | C8a-e; `sf_effects` emits `EffectRequest::Launch` | V | nothing flies | L | S5, effects |
+| Bows, throwing, spell delivery, area, beam | KCD2, Elden Ring | specced | C8a-e; `ol_effects` emits `EffectRequest::Launch` | V | nothing flies | L | S5, effects |
 | Guns, recoil, cover | GTA VI, CP2077 | missing | no spec | D | only for modern settings | XL | C8 |
 | Grapples, throws, wrestling | Crimson Desert, GTA VI | missing | decision 4 avoids paired clips | D | needs two-body animation | L | AN, ragdoll |
 | Co-op hit authority | FromSoft | specced | C7 | D | | L | net |
@@ -76,11 +76,11 @@ LW `crime.md`, IN `interaction.md`, B `action.md` build plan. Size: S days, M 1-
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
-| Kinematic mover: steps, slopes, coyote and jump buffer, moving bases | all | built | `sf/sf_controller/src/mover.rs` | V | yaw-only bases | | |
-| Sneak, walk, run, sprint | all | built | `sf_action/src/step.rs` | V | | | |
+| Kinematic mover: steps, slopes, coyote and jump buffer, moving bases | all | built | `sf/ol_controller/src/mover.rs` | V | yaw-only bases | | |
+| Sneak, walk, run, sprint | all | built | `ol_action/src/step.rs` | V | | | |
 | Start, stop, pivot; weight | GASP, RDR2 | partial | `mw_player_bevy/src/feel.rs` | D | near-instant brake, no transition clips | M | 05 |
-| Mantle and vault | AC, GASP | partial | `sf_action/src/traversal_rules.ron`, player only | V | vault stall; NPCs can't | M | AI33 |
-| Wall brace and stop | GASP | partial | `sf_action/src/brace.rs` | V | awaiting owner | S | |
+| Mantle and vault | AC, GASP | partial | `ol_action/src/traversal_rules.ron`, player only | V | vault stall; NPCs can't | M | AI33 |
+| Wall brace and stop | GASP | partial | `ol_action/src/brace.rs` | V | awaiting owner | S | |
 | Ledge hang, shimmy, ladders | AC, TLOU2 | specced | B3, B4, IN43; probe names `Climb`, no rule | V | rooftops and ladders unusable | L | edge bake |
 | Free climbing with stamina | TotK, Crimson Desert | missing | action.md lists wall run as later | D | | L | B3 |
 | Slide, dash, air moves | CP2077 | missing | "run + Ctrl slide (later)" in ROADMAP 3.1 | D | | M | clips |
@@ -88,29 +88,29 @@ LW `crime.md`, IN `interaction.md`, B `action.md` build plan. Size: S days, M 1-
 | Surface swimming and currents | all | partial | `mw/mw_environment_bevy/src/swim.rs` | V | no swim animation | S | anim |
 | Diving and underwater | all | specced | ROADMAP 3.6, `water-underwater.md` | D | | L | 3.7 |
 | Fall damage and hard-landing lock | all | specced | action.md Air row; comment in `base_rules.ron` | V | falls are free | S | rules |
-| Stats, encumbrance and magic change movement (speed, jump, levitate, slowfall) | Morrowind | missing | `speed_scale`/`jump_scale` seam in `sf_action`; no game code sets it | V | character sheet and spells don't move you | M | rpg, effects |
+| Stats, encumbrance and magic change movement (speed, jump, levitate, slowfall) | Morrowind | missing | `speed_scale`/`jump_scale` seam in `ol_action`; no game code sets it | V | character sheet and spells don't move you | M | rpg, effects |
 | Mounts, mounted combat | RDR2, Elden Ring | specced | see 06 (parked) | D | | XL | |
 
 ### Camera, stealth, feel
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
-| Third-person rig: arm collision, pivot spring | God of War | built | `sf/sf_camera/src/{orbit,collision}.rs` | V | | | |
-| True first person and view model | CP2077, KCD2 | partial | `sf_camera/src/{first_person,view_model}.rs` | V | fixed eye height, view model off, awaiting owner | M | F2 |
+| Third-person rig: arm collision, pivot spring | God of War | built | `sf/ol_camera/src/{orbit,collision}.rs` | V | | | |
+| True first person and view model | CP2077, KCD2 | partial | `ol_camera/src/{first_person,view_model}.rs` | V | fixed eye height, view model off, awaiting owner | M | F2 |
 | Framed cameras (finishers, paired moves) | God of War | specced | camera.md "Framed cameras" | D | | M | C2e |
 | Camera rigs and transitions as moddable data | UE Gameplay Cameras | partial | `RigMode` distances | D | no data-driven director | M | mods |
-| Rebinding, gamepad, hold/toggle | all | partial | `mw/mw_controls_bevy`, `sf_ui` keymap | V | keybinds screen opens from Options (F10 too); gamepad glyph icons and a pad-only pass open (13) | S | 13 |
-| Combat camera shake and view kick | all | partial | `CameraShake` message in `sf_camera_bevy`; only tests send it | V | C4c lists shake | S | |
+| Rebinding, gamepad, hold/toggle | all | partial | `mw/mw_controls_bevy`, `ol_ui` keymap | V | keybinds screen opens from Options (F10 too); gamepad glyph icons and a pad-only pass open (13) | S | 13 |
+| Combat camera shake and view kick | all | partial | `CameraShake` message in `ol_camera_bevy`; only tests send it | V | C4c lists shake | S | |
 | Hit sound, sparks, blood, decals | all | missing | `HitLanded` read only by the dummy's log; no combat slice | V | hits are silent | M | 12, VFX |
 | Controller rumble, adaptive triggers | PS5 titles | missing | no use of rumble found; Bevy has a request API (check 0.20) | V | | S | |
 | Slow motion (finisher, focus, Sandevistan) | CP2077 | missing | no time scaling found | V | co-op needs a host rule | M | net |
 | Difficulty levels, aim assist, combat accessibility | all | partial | shake scale in `comfort.rs`; C6 decision 16 | D | no difficulty setting | M | C6 |
-| Light, stance, speed detection | AC Shadows, TLOU2 | built | `sf/sf_crime/src/stealth.rs`, `mw_walkers_bevy/src/visibility.rs` | V | disguise, size, noise factors ignored | S | |
+| Light, stance, speed detection | AC Shadows, TLOU2 | built | `sf/ol_crime/src/stealth.rs`, `mw_walkers_bevy/src/visibility.rs` | V | disguise, size, noise factors ignored | S | |
 | Detection HUD (sneak eye) | all | specced | LW12 | D | player can't see exposure | S | 13 |
 | Silent takedowns and knockouts | Hitman, AC | specced | C2e, C21 | D | | M | C17 |
 | Throw to distract | Hitman, TLOU2 | specced | interaction-world-rules.md "Distraction" | D | | M | IN36 |
 | Hide in grass, containers; carry and hide bodies | AC, Hitman | missing | no concealment from cover in `stealth.rs`; no body-hiding plan found | V/D | | M | 03, carry |
-| Prone | AC Shadows | missing | the stealth rules have `Stance::Prone`; `sf_action` has no prone mode | V | | M | clips |
+| Prone | AC Shadows | missing | the stealth rules have `Stance::Prone`; `ol_action` has no prone mode | V | | M | clips |
 
 ## Christmas list
 

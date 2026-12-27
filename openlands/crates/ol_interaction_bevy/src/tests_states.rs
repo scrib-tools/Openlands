@@ -4,7 +4,7 @@
 //! without an echo; no blob, an empty or an unreadable one leaves the placement fresh.
 
 use glam::{Quat, Vec3};
-use sf_interaction::{ObjectStates, Tick, Ttl, WET};
+use ol_interaction::{ObjectStates, Tick, Ttl, WET};
 
 use super::tests_noise::{base, insert, jar, now};
 use super::*;
@@ -44,7 +44,7 @@ fn expires(app: &App) -> Option<Tick> {
     app.world().resource::<InteractionObjectStates>().0.states(JAR).first().and_then(|e| e.expires)
 }
 
-fn tags(app: &App) -> Vec<sf_interaction::TagId> {
+fn tags(app: &App) -> Vec<ol_interaction::TagId> {
     app.world().resource::<InteractionStateTags>().tags(JAR).to_vec()
 }
 
@@ -58,7 +58,7 @@ fn a_wet_placement_writes_one_blob_a_refresh_none_and_its_expiry_one_empty_blob(
     assert_eq!(w[0].placement, JAR);
     assert_eq!(w[0].bytes[0], OBJECT_STATES_BLOB_VERSION);
     let mut decoded = ObjectStates::new();
-    let mut fire = sf_interaction::Fire::new();
+    let mut fire = ol_interaction::Fire::new();
     assert!(restore_blob(JAR, &w[0].bytes, &mut decoded, &mut fire, Tick(0)));
     assert!(decoded.has(JAR, WET));
 

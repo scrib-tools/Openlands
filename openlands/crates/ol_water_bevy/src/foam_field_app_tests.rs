@@ -13,8 +13,8 @@ use bevy::render::settings::WgpuSettings;
 use bevy::render::{RenderApp, RenderPlugin};
 use bevy::window::ExitCondition;
 use bevy_math::DVec2;
-use sf_coords::WorldPos;
-use sf_water::{BedHeights, RiverPoint, WaterBody, WaterKind, WaterShape, WaveTerms, WorldspaceWater};
+use ol_coords::WorldPos;
+use ol_water::{BedHeights, RiverPoint, WaterBody, WaterKind, WaterShape, WaveTerms, WorldspaceWater};
 
 use crate::foam_field::{FoamField, FoamSource, WaterFoamSources, FIELD_PX};
 use crate::water_map::WaterCoverInput;
@@ -205,7 +205,7 @@ fn how_long_a_map_takes() {
     let cover = water().cover();
     for (name, texel) in [("near", 0.5), ("far", 4.0)] {
         let t = Instant::now();
-        let map = cover.map(sf_water::Window::around(DVec2::ZERO, texel, crate::water_map::MAP_PX), 1.0);
+        let map = cover.map(ol_water::Window::around(DVec2::ZERO, texel, crate::water_map::MAP_PX), 1.0);
         eprintln!("{name}: {} texels in {:.1} ms (off the frame)", map.layers[0].len() / 4, t.elapsed().as_secs_f64() * 1e3);
     }
 }
@@ -215,7 +215,7 @@ fn how_long_a_map_takes() {
 fn a_fall_wakes_the_window_and_out_of_reach_it_sleeps(app: &mut App, mut time: f64, wader: bevy_math::DVec3) {
     use crate::fall_foot::WaterFallFeet;
     use crate::reactive::{ReactiveWater, WaterBodies};
-    use sf_water::network::foot::Foot;
+    use ol_water::network::foot::Foot;
     let ticked = |app: &App| app.sub_app(RenderApp).world().resource::<crate::reactive_pass::ReactiveGpu>().ticked;
     let foot = |x: f64| Foot { from: bevy_math::DVec3::new(x, 0.0, wader.z - 1.0), to: bevy_math::DVec3::new(x, 0.0, wader.z + 1.0), width: 2.0, unit: 1.0, drop: 4.0, speed: 8.0, thickness: 0.12, depth: 6.0 };
     let mut step = |app: &mut App, feet: Vec<Vec<Foot>>| {

@@ -1,4 +1,4 @@
-//! While the talk screen is open the player's camera shows the person talked to ([`CameraTalk`]; superfargoth
+//! While the talk screen is open the player's camera shows the person talked to ([`CameraTalk`]; openlands
 //! dialogue-presentation.md "As built: the first shot"): they stand where the screen's layout leaves room for them. The shot itself, and its
 //! switch `camera.talk.on`, are the camera's. Somebody whose body is taken (a seat, work in hand) does not turn to the player
 //! (`mw_walkers_bevy::greeting`): the camera hears which way they face.
@@ -9,18 +9,18 @@ use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
 use bevy_transform::components::{GlobalTransform, Transform};
 use mw_game_core::player::PlayerBody;
-use sf_people_bevy::performer::WalkerBody;
-use sf_action_bevy::ActionBody;
-use sf_ai_bevy::Perceivable;
-use sf_camera_bevy::{CameraSystems, CameraTalk, PlayerCamera};
-use sf_character_bevy::CharacterPlacement;
-use sf_controller::forward;
-use sf_controller_bevy::Mover;
-use sf_coords::WorldPos;
-use sf_interaction_bevy::sf_interaction::performer::Channels;
-use sf_sky_bevy::face_light::{FaceLight, FaceLightSystems};
-use sf_ui_bevy::ScreenStackRes;
-use sf_ui_screens::talk_layout::TalkLayouts;
+use ol_people_bevy::performer::WalkerBody;
+use ol_action_bevy::ActionBody;
+use ol_ai_bevy::Perceivable;
+use ol_camera_bevy::{CameraSystems, CameraTalk, PlayerCamera};
+use ol_character_bevy::CharacterPlacement;
+use ol_controller::forward;
+use ol_controller_bevy::Mover;
+use ol_coords::WorldPos;
+use ol_interaction_bevy::ol_interaction::performer::Channels;
+use ol_sky_bevy::face_light::{FaceLight, FaceLightSystems};
+use ol_ui_bevy::ScreenStackRes;
+use ol_ui_screens::talk_layout::TalkLayouts;
 
 use super::{ActiveTalk, Talkable, key};
 

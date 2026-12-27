@@ -12,9 +12,9 @@ use bevy_render::render_resource::TextureUsages;
 use bevy_render::view::Msaa;
 use bevy_time::{Real, Time};
 use bevy_transform::components::GlobalTransform;
-use sf_heat::{Candidate, HeatDef, Held, View};
-use sf_records::RecordId;
-use sf_view_bevy::GameView;
+use ol_heat::{Candidate, HeatDef, Held, View};
+use ol_records::RecordId;
+use ol_view_bevy::GameView;
 
 use crate::{HeatLibrary, HeatPicture, HeatSettings, HeatSource, HotGround};
 
@@ -75,7 +75,7 @@ pub(crate) fn gather(
     let mut def_of = |id: &RecordId| {
         let def = library.0.get(id).copied();
         if def.is_none() && !library.0.is_empty() && unknown.insert(id.clone()) {
-            warn!("heat haze: there is no {} \"{}\"", sf_heat::KIND, id.as_str());
+            warn!("heat haze: there is no {} \"{}\"", ol_heat::KIND, id.as_str());
         }
         def
     };

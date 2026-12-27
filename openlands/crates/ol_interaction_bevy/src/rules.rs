@@ -35,11 +35,11 @@ use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time};
 use glam::Vec3;
-use sf_interaction::{
+use ol_interaction::{
     Cause, LIT, Noise, NoiseCase, ObjectStates, RuleEvent, RuleOutput, RuleQueue, Rules, TagId, Tick, UserKey,
     WorldChange, step_rules,
 };
-use sf_world::PlacementId;
+use ol_world::PlacementId;
 use smallvec::SmallVec;
 
 use crate::{
@@ -232,7 +232,7 @@ fn route(
                     owner: site.owner,
                     home: site.home,
                     cause,
-                    detail: sf_interaction::ChangeDetail::None,
+                    detail: ol_interaction::ChangeDetail::None,
                 });
             }
             RuleOutput::Noise(k) => {

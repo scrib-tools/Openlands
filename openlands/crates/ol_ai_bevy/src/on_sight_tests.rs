@@ -4,8 +4,8 @@
 use bevy_app::App;
 use bevy_ecs::entity::Entity;
 use glam::Vec3;
-use sf_ai::{AwarenessBand, HostileReason};
-use sf_ids::ActorKey;
+use ol_ai::{AwarenessBand, HostileReason};
+use ol_ids::ActorKey;
 
 use crate::sight_tests::{PLAYER, Walls, app as sight_app, every_tick, observer, step, target, wpos};
 use crate::{AiAwareness, AiCombatConfig, AiConcernPlugin, AiFightsOnSight, AiFlight, AiFlightConfig, AiHostilities, AiPerceptClock};

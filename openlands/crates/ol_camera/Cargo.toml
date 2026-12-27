@@ -1,5 +1,5 @@
 [package]
-name = "sf_camera"
+name = "ol_camera"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,11 +12,11 @@ doctest = false
 [dependencies]
 glam = { workspace = true, features = ["serde"] }
 serde.workspace = true
-# Critically damped springs and dampers (already under sf_controller).
-sf_anim.workspace = true
+# Critically damped springs and dampers (already under ol_controller).
+ol_anim.workspace = true
 # `GroundProbe` / `ProbeQuery::sphere` for the collision cast.
-sf_controller.workspace = true
-sf_coords.workspace = true
+ol_controller.workspace = true
+ol_coords.workspace = true
 
 [lints]
 workspace = true

@@ -36,7 +36,7 @@ pub fn light_pairs<'a>(lights: impl Iterator<Item = (&'a DirectionalLight, &'a G
 }
 
 /// The flat ambient that lights the camera's surfaces (`color × brightness`): the camera's own [`AmbientLight`], else the
-/// [`GlobalAmbientLight`] (Bevy's rule; `sf_atmos_bevy::view_ambient`).
+/// [`GlobalAmbientLight`] (Bevy's rule; `ol_atmos_bevy::view_ambient`).
 #[must_use]
 pub fn view_ambient(camera: Option<&AmbientLight>, global: Option<&GlobalAmbientLight>) -> Vec3 {
     let (color, brightness) = match (camera, global) {
@@ -49,12 +49,12 @@ pub fn view_ambient(camera: Option<&AmbientLight>, global: Option<&GlobalAmbient
 }
 
 /// How much of the flat ambient on a sky's cameras stands in for the light of a cloud deck, `[0, 1]`. Written by who owns
-/// the sky (`sf_sky_bevy`), for who has the deck's real light to give instead.
+/// the sky (`ol_sky_bevy`), for who has the deck's real light to give instead.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
 pub struct DeckShare(pub f32);
 
 /// The light the sky sends onto level ground, linear RGB lux, without the flat ambient: what surfaces get from the sky's
-/// environment map, for what is lit on the CPU. Written by who owns the sky (`sf_sky_bevy`); `None`: no sky here, and each
+/// environment map, for what is lit on the CPU. Written by who owns the sky (`ol_sky_bevy`); `None`: no sky here, and each
 /// reader guesses a share of the lights instead ([`Self::or_share`]).
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
 pub struct SkyIrradiance(pub Option<Vec3>);
@@ -121,7 +121,7 @@ pub fn strongest(lamps: &[Lamp], at: Vec3, most: usize) -> Vec<Lamp> {
 }
 
 /// `lamp_on(lamp, candela, at, to_eye)` for shaders put together from text: [`lamp_light`] of one lamp, its range in `lamp.w`. The same
-/// as the module `sf_render_order_bevy::lamp_light`.
+/// as the module `ol_render_order_bevy::lamp_light`.
 #[must_use]
 pub fn lamp_light_text() -> &'static str {
     include_str!("lamp_light.wesl")
@@ -137,7 +137,7 @@ pub fn light_of(lights: &[(Vec3, Vec3)], shares: &[f32], ambient: Vec3, sky_fill
         let up = (toward.y / 0.02).clamp(0.0, 1.0);
         light * shares.get(k).copied().unwrap_or(1.0) * up * sent_on(-toward.dot(to_eye))
     };
-    // What a white level surface sends on of each light (`sf_water::sun_term`).
+    // What a white level surface sends on of each light (`ol_water::sun_term`).
     let level = |&(light, toward): &(Vec3, Vec3)| light * (toward.y.max(0.0) / std::f32::consts::PI);
     lights.iter().enumerate().map(scattered).sum::<Vec3>() + ambient + lights.iter().map(level).sum::<Vec3>() * sky_fill.max(0.0)
 }

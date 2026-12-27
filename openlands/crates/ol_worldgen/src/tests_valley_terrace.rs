@@ -336,7 +336,7 @@ fn no_seam_steeper_than_riser_slope() {
 #[test]
 fn stamp_round_trips_bit_for_bit_and_is_deterministic() {
     let r = straight_run();
-    let dir = std::env::temp_dir().join(format!("sf_worldgen_valley_rt_{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ol_worldgen_valley_rt_{}", std::process::id()));
     let dir2 = dir.join("again");
     r.write(&dir).expect("write");
     let set = StampSet::read(&dir).expect("read").expect("stamps.json present");

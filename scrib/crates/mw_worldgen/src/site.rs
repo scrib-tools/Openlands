@@ -8,7 +8,7 @@
 //!   cell (0,0)) is that vertex's position plus half a cell west and north.
 //! - `water.u8`: 1 where the ground is below the exterior water level ([`anchor::SEA_LEVEL_M`]).
 //! - `roads.u8`: 1 where the vertex's `VTEX` texel ([`crate::layers::source_texels`]) is a road or path `LTEX`,
-//!   as listed in `bevyrrowind/base/data/worldgen-site.toml` ([`SiteTable`]).
+//!   as listed in `scrib/base/data/worldgen-site.toml` ([`SiteTable`]).
 //! - `site.json`: the header, `centre_m` = the anchor's centre ([`anchor::centre`]), and the claim: one polygon per
 //!   human-made member of the anchor, the convex hull (counter-clockwise) of its model's visible vertices,
 //!   world-transformed and projected on the ground; a member without vertices gets the square of its anchor disc.
@@ -33,11 +33,11 @@
 //!   valley's centre and no river is searched (the plan and the terraces share one centre).
 //! - SC-1, `--centre-offset-m <east>,<north>` ([`SiteArgs::centre_offset_m`]): the town is founded that far from the
 //!   centre found above (a town beside its river, not astride it); `centre_m` and the crop follow, `source` says so.
-//! - `roads.u8`: 1 where the ground layer the game draws there ([`sf_worldgen::layers`]: the grid of the stamp of
+//! - `roads.u8`: 1 where the ground layer the game draws there ([`ol_worldgen::layers`]: the grid of the stamp of
 //!   weight over one half, else the global grid; the covering texel, no blend) is a road in `worldgen-site.toml`;
 //!   no file when the guide has no layers.
 
-// Grid maths: sample counts stay far below 2^31 and coordinates within a few hundred km (as in sf_worldgen).
+// Grid maths: sample counts stay far below 2^31 and coordinates within a few hundred km (as in ol_worldgen).
 #![allow(
     clippy::cast_precision_loss,
     clippy::cast_possible_truncation,
@@ -51,17 +51,17 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use glam::Vec3;
-use sf_worldgen::anchors::AnchorTransform;
-use sf_worldgen::layers::{GuideLayerGrid, STAMP_LAYER_WEIGHT};
-use sf_worldgen::stamps::{Stamp, StampIndex, StampSet};
-use sf_worldgen::tiles::GuideTiles;
+use ol_worldgen::anchors::AnchorTransform;
+use ol_worldgen::layers::{GuideLayerGrid, STAMP_LAYER_WEIGHT};
+use ol_worldgen::stamps::{Stamp, StampIndex, StampSet};
+use ol_worldgen::tiles::GuideTiles;
 use mw_world::convert::UNIT_METERS_F64;
 use mw_world::{MwWorldSource, SourceOptions};
 use serde::{Deserialize, Serialize};
-use sf_coords::WorldTransform;
-use sf_records::{RecordDb, RecordId};
-use sf_worldgen::filter::Declared;
-use sf_worldgen::layers::NO_LAYER;
+use ol_coords::WorldTransform;
+use ol_records::{RecordDb, RecordId};
+use ol_worldgen::filter::Declared;
+use ol_worldgen::layers::NO_LAYER;
 use tes3::esp::LandscapeTexture;
 
 use crate::anchor::{self, Field, Member, Params};
@@ -77,7 +77,7 @@ pub const HEIGHTS_FILE: &str = "heights.f32";
 pub const WATER_FILE: &str = "water.u8";
 pub const ROADS_FILE: &str = "roads.u8";
 
-/// The shipped road table's path in the game's base folder (`bevyrrowind/base/data/worldgen-site.toml`).
+/// The shipped road table's path in the game's base folder (`scrib/base/data/worldgen-site.toml`).
 pub const BUILTIN_PATH: &str = "data/worldgen-site.toml";
 /// Its text, read at run time.
 pub static BUILTIN: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| mw_base::GAME.text(BUILTIN_PATH));
@@ -582,7 +582,7 @@ pub fn run(db: &RecordDb, bounds: Bounds<'_>, points: Points<'_>, args: &SiteArg
     let json = SiteJson {
         format: FORMAT,
         name: name.clone(),
-        producer: "bevyrrowind worldgen-site (mw_worldgen::site, ST-1)".into(),
+        producer: "scrib worldgen-site (mw_worldgen::site, ST-1)".into(),
         origin_m: [nw[0] - 0.5 * sp, nw[1] + 0.5 * sp],
         cell_m: sp,
         dims: [crop.w, crop.h],
@@ -634,7 +634,7 @@ const NEIGHBOURS: [(i64, i64); 8] = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (
 /// with the weights of stamp `drop` set to 0: that stamp no longer moves the ground, every other stamp and every
 /// stamp index stay. Returns the dropped stamp as it was.
 pub fn guide_tiles(dir: &Path, drop: Option<usize>, sharp_scale: f32) -> Result<(GuideTiles, Option<Stamp>), DumpError> {
-    let err = |e: sf_worldgen::Error| DumpError::Invalid(format!("{}: {e}", dir.display()));
+    let err = |e: ol_worldgen::Error| DumpError::Invalid(format!("{}: {e}", dir.display()));
     let opened = GuideTiles::open(dir, mw_world::ids::exterior()).map_err(err)?;
     let tiles = opened.with_params(opened.params().with_sharp_scale(sharp_scale));
     let Some(i) = drop else { return Ok((tiles, None)) };
@@ -810,7 +810,7 @@ pub fn find_river(tiles: &GuideTiles, near: [f64; 2], search_m: f64, min_area_m2
 }
 
 /// The ground layer grid the game draws at a point: the grid of the covering stamp of weight over one half
-/// (`sf_worldgen::layers` "Tiles"), else the global grid.
+/// (`ol_worldgen::layers` "Tiles"), else the global grid.
 fn layer_grid_at<'a>(
     grids: &[Option<&'a GuideLayerGrid>],
     global: &'a GuideLayerGrid,
@@ -902,7 +902,7 @@ pub fn guide_site(
     let json = SiteJson {
         format: FORMAT,
         name: name.to_owned(),
-        producer: "bevyrrowind worldgen-site --guide (mw_worldgen::site, ST-2)".into(),
+        producer: "scrib worldgen-site --guide (mw_worldgen::site, ST-2)".into(),
         origin_m: sq.origin_m(),
         cell_m,
         dims: [n, n],
@@ -1028,7 +1028,7 @@ struct GuideAnchor {
 
 /// `args.anchor` in `guide`'s `anchors.json`, else in its `derive.json` `dropped` list (ASCII case ignored both ways).
 fn guide_anchor(guide: &Path, name: &str, derived: Option<&crate::derive::DeriveFile>) -> Result<GuideAnchor, DumpError> {
-    let err = |e: sf_worldgen::Error| DumpError::Invalid(format!("{}: {e}", guide.display()));
+    let err = |e: ol_worldgen::Error| DumpError::Invalid(format!("{}: {e}", guide.display()));
     let anchors = AnchorTransform::read(guide).map_err(err)?;
     if let Some(a) = anchors.as_ref().and_then(|t| t.anchors.iter().find(|a| a.name.eq_ignore_ascii_case(name))) {
         return Ok(GuideAnchor {
@@ -1068,7 +1068,7 @@ fn guide_valley(
     };
     let file = guide.join(crate::derive::VALLEY_FILE);
     let raw = std::fs::read(&file).map_err(|e| DumpError::Invalid(format!("{}: {e}", file.display())))?;
-    let report: sf_worldgen::valley_terrace::ValleyReport = serde_json::from_slice(&raw)?;
+    let report: ol_worldgen::valley_terrace::ValleyReport = serde_json::from_slice(&raw)?;
     if report.name != rec.name {
         return Err(DumpError::Invalid(format!(
             "{}: names {:?}, derive.json's valley {:?}",

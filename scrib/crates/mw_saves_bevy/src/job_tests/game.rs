@@ -16,19 +16,19 @@ use mw_rpg_bevy::dialogue::{GlobalScripts, RegionCell, Rpg, ScriptRegion};
 use mw_rpg_bevy::inventory::GOLD;
 use mw_rpg_bevy::item_use::UseItemRequest;
 use mw_rpg_bevy::reading::READING;
-use sf_character_bevy::{Character, CharacterPlacement};
-use sf_coords::WorldTransform;
-use sf_interaction_bevy::sf_interaction::UserKey;
-use sf_interaction_bevy::{ActivateCommand, InteractionPlugin};
-use sf_records::{RecordDb, RecordId, SourceId};
-use sf_rpg::PlayerId;
-use sf_rpg_ui::DialogueRequest;
-use sf_save_bevy::{LoadDone, LoadRequest, SaveConfig, SaveDone, SaveRequest, SfSavePlugin};
-use sf_sky_bevy::GameClock;
-use sf_ui_bevy::{MessageBoxAnswer, MessageBoxConfig, MessageBoxes, ReaderAction, ReaderEvent, RichReader, ScreenStackRes};
-use sf_ui_screens::{DialogueRequestEvent, DialogueScreen};
-use sf_world::{IndexedPlacement, Partition, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef};
-use sf_world_bevy::{ActivateCx, PlacementSpawner, PlacementSpawners, SpawnCx, WorldOverlay};
+use ol_character_bevy::{Character, CharacterPlacement};
+use ol_coords::WorldTransform;
+use ol_interaction_bevy::ol_interaction::UserKey;
+use ol_interaction_bevy::{ActivateCommand, InteractionPlugin};
+use ol_records::{RecordDb, RecordId, SourceId};
+use ol_rpg::PlayerId;
+use ol_rpg_ui::DialogueRequest;
+use ol_save_bevy::{LoadDone, LoadRequest, SaveConfig, SaveDone, SaveRequest, OlSavePlugin};
+use ol_sky_bevy::GameClock;
+use ol_ui_bevy::{MessageBoxAnswer, MessageBoxConfig, MessageBoxes, ReaderAction, ReaderEvent, RichReader, ScreenStackRes};
+use ol_ui_screens::{DialogueRequestEvent, DialogueScreen};
+use ol_world::{IndexedPlacement, Partition, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef};
+use ol_world_bevy::{ActivateCx, PlacementSpawner, PlacementSpawners, SpawnCx, WorldOverlay};
 use tes3::esp::{
     Book, Cell, Dialogue, DialogueInfo, DialogueType2, Filter, FilterComparison, FilterType, FilterValue, GlobalValue, GlobalVariable,
     MiscItem, Npc, QuestState, Reference, Script, StartScript,
@@ -246,7 +246,7 @@ impl<'a> Game<'a> {
         .init_resource::<GameClock>()
         .add_plugins(InteractionPlugin)
         // Nothing streams, travels or looks around here; the systems that listen for it still run.
-        .add_message::<sf_world_bevy::CellLoaded>()
+        .add_message::<ol_world_bevy::CellLoaded>()
         .init_resource::<mw_player_bevy::Focus>()
         .init_resource::<mw_player_bevy::UsePresses>()
         .insert_resource(PlayerMode { on: true, paused: false, body: None, last_ground: None });
@@ -259,10 +259,10 @@ impl<'a> Game<'a> {
         let db = Some(content.db.clone());
         mw_rpg_bevy::dialogue::add(&mut app, db.clone(), None, None);
         mw_rpg_bevy::stats::add(&mut app, db.clone());
-        mw_scripts_bevy::add(&mut app, Arc::new(sf_vfs::Vfs::builder().build()), 0);
+        mw_scripts_bevy::add(&mut app, Arc::new(ol_vfs::Vfs::builder().build()), 0);
         mw_rpg_bevy::inventory::add(&mut app, db);
         mw_rpg_bevy::inventory_ui::add(&mut app, false);
-        app.add_plugins(SfSavePlugin { config: SaveConfig { root: saves.to_owned(), background: false, ..SaveConfig::default() } });
+        app.add_plugins(OlSavePlugin { config: SaveConfig { root: saves.to_owned(), background: false, ..SaveConfig::default() } });
         crate::register(&mut app);
         // Stand-in for the player's body: the cell it stands in.
         app.world_mut().resource_mut::<ScriptRegion>().centre = Some(RegionCell::Exterior(0, 0));
@@ -323,8 +323,8 @@ impl<'a> Game<'a> {
 
     /// Whether `base` stands or lies in the cell.
     pub(super) fn is_there(&self, base: &str) -> bool {
-        let handle = sf_script_bevy::sf_script::Handle(self.placement(base).0);
-        self.app.world().resource::<sf_script_bevy::ScriptPlacements>().get(handle).is_some()
+        let handle = ol_script_bevy::ol_script::Handle(self.placement(base).0);
+        self.app.world().resource::<ol_script_bevy::ScriptPlacements>().get(handle).is_some()
     }
 
     // --- What the player does ----------------------------------------------------------------------------------------
@@ -334,7 +334,7 @@ impl<'a> Game<'a> {
         let target = self.placement(base);
         self.app.world_mut().write_message(ActivateCommand {
             user: UserKey::Player(HOST_KEY),
-            actor: sf_script_bevy::PLAYER,
+            actor: ol_script_bevy::PLAYER,
             target,
             verb: None,
             slot: None,
@@ -353,7 +353,7 @@ impl<'a> Game<'a> {
     /// The last thing said.
     pub(super) fn heard(&mut self) -> String {
         let (_, screen) = self.talk();
-        let mut lines = screen.view.entries().filter_map(|e| if let sf_rpg_ui::EntryKind::Line(l) = &e.kind { Some(l.text()) } else { None });
+        let mut lines = screen.view.entries().filter_map(|e| if let ol_rpg_ui::EntryKind::Line(l) = &e.kind { Some(l.text()) } else { None });
         lines.next_back().expect("something was said")
     }
 

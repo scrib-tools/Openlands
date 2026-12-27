@@ -36,7 +36,7 @@ use ktx2::{Format, Header, Index, LevelIndex, dfd};
 use crate::delight::{Srgb, check_len};
 
 /// The `KTXwriter` value written into every file.
-pub const KTX_WRITER: &str = concat!("sf_texture ", env!("CARGO_PKG_VERSION"));
+pub const KTX_WRITER: &str = concat!("ol_texture ", env!("CARGO_PKG_VERSION"));
 
 /// Bytes in one BC7 block (4x4 texels).
 pub const BC7_BLOCK_BYTES: usize = 16;

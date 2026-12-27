@@ -1,5 +1,5 @@
 [package]
-name = "sf_shore_bevy"
+name = "ol_shore_bevy"
 description = "Bevy render plugin for the simulated shore (a port of Swash, MIT): the shallow-water GPU solver, its render-world passes and ledger readback (shore-sim.md)"
 version.workspace = true
 edition.workspace = true
@@ -27,25 +27,25 @@ bevy_tasks = { workspace = true, features = ["futures-lite"] }
 bevy_time = { workspace = true, features = ["std"] }
 glam.workspace = true
 log.workspace = true
-sf_audio = { path = "../sf_audio", version = "0.1.0" }
-sf_audio_bevy = { path = "../sf_audio_bevy", version = "0.1.0" }
-sf_coords.workspace = true
-sf_render_order_bevy.workspace = true
-sf_shore = { path = "../sf_shore", version = "0.1.0" }
-sf_terrain_bevy.workspace = true
-sf_view_bevy.workspace = true
-sf_water_bevy.workspace = true
-sf_tunables.workspace = true
-sf_tunables_bevy.workspace = true
+ol_audio = { path = "../ol_audio", version = "0.1.0" }
+ol_audio_bevy = { path = "../ol_audio_bevy", version = "0.1.0" }
+ol_coords.workspace = true
+ol_render_order_bevy.workspace = true
+ol_shore = { path = "../ol_shore", version = "0.1.0" }
+ol_terrain_bevy.workspace = true
+ol_view_bevy.workspace = true
+ol_water_bevy.workspace = true
+ol_tunables.workspace = true
+ol_tunables_bevy.workspace = true
 wgpu.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]
 bevy = { workspace = true, features = ["3d", "png", "tonemapping_luts"] }
 futures-lite.workspace = true
-sf_level.workspace = true
-sf_water.workspace = true
-sf_world.workspace = true
+ol_level.workspace = true
+ol_water.workspace = true
+ol_world.workspace = true
 naga = { workspace = true, features = ["wgsl-in"] }
 wesl = { workspace = true, features = ["naga-ext"] }
 wgpu = { workspace = true, features = ["std", "wgsl", "dx12", "vulkan", "metal"] }

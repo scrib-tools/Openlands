@@ -1,8 +1,8 @@
-// Synthetic test level (docs/specs/test-levels.md): magic changes the world (superfargoth magic.md "The world reacts"; visual check
+// Synthetic test level (docs/specs/test-levels.md): magic changes the world (openlands magic.md "The world reacts"; visual check
 // CB-REACTS). Meters, y up, x east, z south; spawn yaw in degrees, 0 faces -z. The player drops under the camera (spawn `start`) and
 // knows a fire, a water and a frost bolt. What burns, freezes and dries: `records/world_reacts.ron`; it meets the objects by their
 // `tags`. The crates stand 0.5 m apart, under the reach of a burning one. Open sky: the panel lets it rain.
-// Open with `bevyrrowind scene level-world-reacts`.
+// Open with `scrib scene level-world-reacts`.
 (
     name: "world-reacts",
     description: "30 m floor; six wooden crates in a row 8 m ahead, a stone block beside them, a lawn behind them, a puddle on the way, a dummy on the left, one on the right who comes at you when the panel says so",

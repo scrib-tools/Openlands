@@ -1,14 +1,14 @@
-# Audio (`sf_audio`, `sf_audio_bevy`)
+# Audio (`ol_audio`, `ol_audio_bevy`)
 
 Status: framework built for ROADMAP 2.6 (sound pass slice 1, 2026-10-21): buses, cues (sound groups),
 positional one-shots and loop emitters, ambience beds, music player, footstep hook. Volume mixer
 (per-bus sliders and mutes in the settings, perceptual curve, ducking) 2026-10-22. Content wiring
-(Bevyrrowind records, music folders, footsteps, doors/UI) is slice 2. Earlier: weather sound (M6 WE3),
+(Scrib records, music folders, footsteps, doors/UI) is slice 2. Earlier: weather sound (M6 WE3),
 interior snapshot (AU-1).
 
 <!-- agent-summary -->
 > **Agent summary (2026-10-26).** Status: framework built for ROADMAP 2.6 [~] (sound pass slice 1 plus volume mixer); content wiring is slice 2. Built: buses, cues, positional one-shots and loop emitters, ambience beds, music player, footstep hook, weather feeder, volume mixer with ducking. Designed, not built: DSP (occlusion low-pass, reverb), HRTF, sample-accurate music sync.
-> Crates / key types: `sf_audio` (Bevy-free: `Bus`, `Mixer`, `CueBank`, `Attenuation`), `sf_audio_bevy` (`PlaySound`, `LoopEmitter`, `weather` feature). Visual checks: AU-3, AU-4, AU-5 awaiting owner.
+> Crates / key types: `ol_audio` (Bevy-free: `Bus`, `Mixer`, `CueBank`, `Attenuation`), `ol_audio_bevy` (`PlaySound`, `LoopEmitter`, `weather` feature). Visual checks: AU-3, AU-4, AU-5 awaiting owner.
 > Decisions that matter: stay on `bevy_audio`, gaps are ours ("Backend"); attenuation curve is ours via `SpatialScale = 1/max_m`; Bevy `GlobalVolume` unused ("Model"); audio never writes sim state ("Co-op").
 > Read next: "Model" for API; "Backend" for DSP upgrade path (`bevy_seedling`/`bevy_kira_audio`).
 <!-- /agent-summary -->
@@ -21,19 +21,19 @@ music with crossfades. Volumes follow a bus mixer. Nothing here is gameplay.
 
 ## Model
 
-- **Buses** (`sf_audio::Bus`), a tree (`Bus::parent`): `Master` over all, `Ambience`, `Weather`
+- **Buses** (`ol_audio::Bus`), a tree (`Bus::parent`): `Master` over all, `Ambience`, `Weather`
   (under `Ambience`, 2026-10-22), `Sfx`, `Music`, `Ui`, `Voice` (speech). Each has a linear volume
   (default 1), a mute and a duck gain; a voice's gain = level x sound's own volume x the product of
   volume x duck along its bus chain, 0 if any bus on it is muted (`Mixer::gain`, pure). The volumes
   come from the player's settings (`AudioVolumes`, "Volume mixer" below); voices follow within a
   frame (`fade_voices` re-applies gains to every sink). Bevy's `GlobalVolume` is not used (it does
   not reach already-playing sinks).
-- **Cues** (`sf_audio::CueBank`, `SoundGroup`): gameplay asks for a cue id; the group picks a variant
+- **Cues** (`ol_audio::CueBank`, `SoundGroup`): gameplay asks for a cue id; the group picks a variant
   (weighted, each with its own level and rate, no immediate repeat: the Wwise random container / FMOD multi-instrument / UE Sound Cue
   Random) and rolls a volume and pitch in its ranges. A group carries its bus, its attenuation
   (`None` = 2D) and a max-instances cap (new plays over it are dropped). Ids that are not groups play
   as one sound under `CueBank::default_group` (Sfx, default curve), so every bank sound is a cue.
-- **Positional** (`sf_audio::Attenuation`): `min_m` (full volume inside), `max_m` (silent from, and
+- **Positional** (`ol_audio::Attenuation`): `min_m` (full volume inside), `max_m` (silent from, and
   never started beyond), `Rolloff::Inverse` (default: `min/d`, offset to reach 0 exactly at `max_m`)
   or `Linear`. The curve is ours; the backend only pans (see "Backend"). `PlaySound { cue, at }` with
   `SoundAt::{Listener, Point, Entity, Offset}`; an `Entity` voice is a child so it follows its source
@@ -42,9 +42,9 @@ music with crossfades. Volumes follow a bus mixer. Nothing here is gameplay.
 - **Bus feeders** (2026-10-21): systems that keep their own sound state send `BusSound::{Loop,
   OneShot} { sound, volume, bus }` (a loop's message sets its target level; 0 fades it out) and fill
   `OneShotSets` (keyed random one-shot sets drawn on the Ambience bus outdoors). The weather is one
-  such feeder: `sf_audio_bevy::weather::WeatherAudioPlugin` behind the `weather` cargo feature maps
-  `WeatherSound` and the frame's region sets onto them, so `sf_audio_bevy` itself builds and tests
-  without `sf_weather_bevy`'s render crates (ARCHITECTURE section 8b rule 6). Feeders run before
+  such feeder: `ol_audio_bevy::weather::WeatherAudioPlugin` behind the `weather` cargo feature maps
+  `WeatherSound` and the frame's region sets onto them, so `ol_audio_bevy` itself builds and tests
+  without `ol_weather_bevy`'s render crates (ARCHITECTURE section 8b rule 6). Feeders run before
   `AudioSystems`.
   The host puts Bevy's `SpatialListener` on the camera (one listener; co-op is one listener per peer).
 - **Voice budget**: at most `MAX_ONE_SHOTS` (64) cue one-shots at once, plus per-cue caps; plays
@@ -54,7 +54,7 @@ music with crossfades. Volumes follow a bus mixer. Nothing here is gameplay.
 - **Loops** (weather, beds, emitters): a voice with a `level` easing toward a target at `1 / FADE_S`
   per second (`fade_toward`, pure, linear, never overshoots). Two loops fading opposite ways is the
   crossfade; a loop despawns once silent with target 0. Noise-like beds use the linear law.
-- **Ambience** (`sf_audio::AmbienceLayers`): named layers (host tags such as "region", "cell") of
+- **Ambience** (`ol_audio::AmbienceLayers`): named layers (host tags such as "region", "cell") of
   `(sound, volume, Space::{Outdoor, Indoor, Any})`. Wanted volume = volume x the mixer's eased
   outdoor exposure (Outdoor) or its complement (Indoor); a sound in two layers plays once at its
   loudest. `reconcile_loops` (pure) diffs wanted vs playing into start/retarget/stop, so walking
@@ -65,9 +65,9 @@ music with crossfades. Volumes follow a bus mixer. Nothing here is gameplay.
   Thunder arrives already delayed by the weather (distance / 343 s).
 - **Snapshots** (AU-1): the mixer's `outdoor` exposure (0..1) scales the outdoor buses
   (`Mixer::is_outdoor`: Weather) and weighs the ambience layers. The host sets `ListenerOutdoors`;
-  `sf_audio_bevy` eases it over `OUTDOOR_FADE_S` (0.5 s) and draws no region one-shots below 0.5.
+  `ol_audio_bevy` eases it over `OUTDOOR_FADE_S` (0.5 s) and draws no region one-shots below 0.5.
   A muffled "rain on the roof" layer (low-pass instead of silence) waits for DSP.
-- **Volume mixer** (2026-10-22, `sf_audio::VolumeSettings`, `Ducker`): the player sees six sliders
+- **Volume mixer** (2026-10-22, `ol_audio::VolumeSettings`, `Ducker`): the player sees six sliders
   with mutes, `Bus::USER` = master, music, sfx, voice, ambience, UI (weather follows ambience: players
   hear rain as ambience, and a seventh slider only splits hairs). A slider position s (0..1) maps
   to gain through `slider_to_gain`: linear in dB over `VOLUME_RANGE_DB` (60 dB: -60 x (1 - s) dB,
@@ -77,13 +77,13 @@ music with crossfades. Volumes follow a bus mixer. Nothing here is gameplay.
   control range (the exp(6.908 s) x 0.001 taper of Citra's volume slider and Cherry Audio's forum;
   KVR's DSP forum likewise suggests limiting the range to about 60 dB); `gain_to_slider` is the
   inverse. Mute is separate from the
-  level, so unmuting restores it. `sf_audio_bevy::AudioVolumes` holds the settings and writes the
+  level, so unmuting restores it. `ol_audio_bevy::AudioVolumes` holds the settings and writes the
   mixer when they change (so `AudioMixer` volumes are owned by it, not set directly).
-  **Settings model**: `sf_ui` ships the matching entries as built-in settings (owner `sf`, page
+  **Settings model**: `ol_ui` ships the matching entries as built-in settings (owner `sf`, page
   `audio`, group `volume`): `sf.audio_<bus>_volume` (float 0..1, default 1, step 0.05: 20 gamepad
   presses) and `sf.audio_<bus>_muted` (bool), labels `set-audio-<bus>-volume`/`-muted` from the
   content's strings. They persist like every setting (`[settings.sf]` in the profile, non-defaults
-  only, saved on leaving the menus by `sf_ui_bevy`). A record with the same id retunes one (a pack's
+  only, saved on leaving the menus by `ol_ui_bevy`). A record with the same id retunes one (a pack's
   music default of 0.7) and its value stays in `[settings.sf]`. The `settings` cargo feature's
   `SettingsAudioPlugin` copies the store into `AudioVolumes` on change, so a slider is heard within
   the frame; behind a feature (like `weather`) so audio builds without the UI stack.
@@ -95,17 +95,17 @@ music with crossfades. Volumes follow a bus mixer. Nothing here is gameplay.
   Wwise caps stacking with a maximum ducking volume); a duck on a bus ducks its children. The
   framework ships no rules; the content adds them (`AudioDucking`). Activity is read from voice
   levels, not output gains, so a duck can never trigger itself.
-- **Music** (`sf_audio::MusicPlayer`): playlists keyed by generic mood tags; `request(Some(tag))` each frame. A mood
+- **Music** (`ol_audio::MusicPlayer`): playlists keyed by generic mood tags; `request(Some(tag))` each frame. A mood
   change crossfades over `crossfade_s` (`audio.music.crossfade_s`, 3 s) with the equal-power law (`equal_power`, tonal
   material would dip with a linear one); a finished track starts the next from a shuffle bag (each track once per bag, no
   repeat across bags); `min_hold_s` stops mood flicker. A mood without a playable track changes nothing. Pure: the plugin
   plays `MusicCommand::{Start, Stop}`, sets gains from `voices()`, and reports a drained sink with `finished`. Music runs
   on real time (plays in menus).
-- **Moods** (`sf_audio::MusicMoods`, records `sf.audio.music`, id = the mood's name): `folders` and `tracks` it plays, `when`
+- **Moods** (`ol_audio::MusicMoods`, records `sf.audio.music`, id = the mood's name): `folders` and `tracks` it plays, `when`
   it applies (`Always`, `Fighting`, `Dead`), `priority`, `once` (one track, then the next mood that applies; again once it
   stopped applying). Of the moods that apply and have a track, the highest priority is wanted; none: silence. `Fighting`
   applies until `audio.music.battle_hold_s` (5 s) after the last enemy stopped, so a fight's short breaks do not switch the
-  music. The game only says what is true (`sf_audio_bevy::MusicFacts`). `audio.music.battle` (off) switches `Fighting` and
+  music. The game only says what is true (`ol_audio_bevy::MusicFacts`). `audio.music.battle` (off) switches `Fighting` and
   `Dead`. Compared with OpenMW (`files/data-mw/scripts/omw/music/{music,helpers}.lua`, `files/data/scripts/omw/music/actor.lua` at
   4e718b50): the same playlists by priority, a fighter counts until it is dead or out of processing range, the death track
   plays once over everything and then the active playlist goes on, an empty playlist never counts. Ours adds the hold (OpenMW
@@ -123,10 +123,10 @@ music with crossfades. Volumes follow a bus mixer. Nothing here is gameplay.
   after it); one switch for lines and tracks; the crossfade.
   A line whose end a script waits for is a `PlayLine` (2026-12-23): no distance and no cap culls it, so out of earshot it plays silent
   for its length; a voice that never ends counts for its file's length and `audio.script.overtime_s`, or `audio.script.line_max_s`.
-- **Footsteps** (`sf_audio::StepRows`, records `sf.audio.step`): by event, ground and footwear, [step-sounds.md](step-sounds.md).
+- **Footsteps** (`ol_audio::StepRows`, records `sf.audio.step`): by event, ground and footwear, [step-sounds.md](step-sounds.md).
   `StrideTimer` is the fallback for rigs without step events: a step per stride of ground travel (the first at half a stride),
   alternating feet; the host resets it when airborne or still.
-- **Impacts** (2026-10-22; `sf_audio::ImpactAudio`, `ImpactMap`): physics contact reports become
+- **Impacts** (2026-10-22; `ol_audio::ImpactAudio`, `ImpactMap`): physics contact reports become
   hit one-shots and slide loops. Input per report (`ContactSample`): the normal impulse (N·s), the
   normal speed change it caused (m/s, the impact speed independent of mass), the slide speed at the
   contact, both surfaces (`SurfaceId` values: per collision triangle on meshes, the ground probe's
@@ -153,12 +153,12 @@ music with crossfades. Volumes follow a bus mixer. Nothing here is gameplay.
   {surface: (hits, slide)}`; `default` speaks for every surface without one. `ImpactMap::load` makes the map, the host gives each
   name its id. Limbs (`Layer::RAGDOLL`, `POWERED`) are silent, and so is what touches them. Switch `audio.impact.enabled` (off; a game turns it on in its own tunables):
   off, the bridge reports nothing. The numbers above are the tunables `audio.impact.*`.
-- **Flights** (2026-12-24; `sf_audio::FlightSounds`, record `sf.audio.flight`): a projectile's release, loop and hit on the world, by
+- **Flights** (2026-12-24; `ol_audio::FlightSounds`, record `sf.audio.flight`): a projectile's release, loop and hit on the world, by
   surface; as built in combat-delivery.md "Sounds of a shot". Tunable `audio.flight.max_loops` (12, Guess): the nearest are heard.
 - **Streaming vs decoded**: `bevy_audio` keeps the encoded bytes in the asset and decodes while
   playing (mp3/wav), so a 5 MB music track costs 5 MB of RAM, not its PCM size. True disk streaming
   is not needed at our sizes.
-- **Loading**: sounds are ordinary assets from the `sf_vfs` asset source, so a mod's file replaces a
+- **Loading**: sounds are ordinary assets from the `ol_vfs` asset source, so a mod's file replaces a
   vanilla one. The adapter owns id -> file (`SoundBank`: id -> VFS path + base volume) and id ->
   group (`AudioCues`); the framework never names a format's records.
 
@@ -173,7 +173,7 @@ Re-evaluated 2026-10-21 for the full sound pass (positional SFX, buses, music, m
 | `bevy_seedling` 0.8.0 (2026-08-09, Firewheel) | no (0.19 only; no 0.20 release as of 2026-10-21) | MIT/Apache | best mixer graph (sample pools, buses, filters, HRTF option) |
 | `bevy_seedling` 0.9.0 (re-checked 2026-11-30, UP-6) | yes: declared in the root manifest, not wired; compiles on our 0.20.1 with `cpal`, `wav`, `mp3`, `reflect` | MIT/Apache; pulls MPL-2.0 `symphonia-codec-pcm`, `symphonia-format-riff`, `triple_buffer` (deny.toml exceptions needed at adoption, allowed unmodified) | beside `bevy_audio` it duplicates cpal (0.18 vs 0.17) and symphonia (0.6 vs 0.5): replace `bevy_audio`, don't run both |
 
-Pick: **stay on `bevy_audio`.** Each gap is small, pure and tested in `sf_audio`: buses are gain
+Pick: **stay on `bevy_audio`.** Each gap is small, pure and tested in `ol_audio`: buses are gain
 products, fades and crossfades are `fade_toward`/`equal_power`, the attenuation curve is ours.
 The one real limit was rodio's fixed distance law: it multiplies each ear by `min(1, 1/d^2)` in
 scaled units (amplitude falls as intensity should, -12 dB per doubling, no max distance). We set each
@@ -183,7 +183,7 @@ where rodio's factor is 1 (ears are scaled too, so panning is unchanged), and ap
 the muffled interior weather, reverb zones), sample-accurate music sync, HRTF. Upgrade path: when a
 slice needs DSP, move the voice-playing systems to `bevy_seedling` (once it ships for our Bevy) or
 `bevy_kira_audio`; `Mixer`, `CueBank`, `Attenuation`, `MusicPlayer`, `AmbienceLayers` and the
-messages stay, only `sf_audio_bevy`'s spawn/gain code changes.
+messages stay, only `ol_audio_bevy`'s spawn/gain code changes.
 
 ## Co-op (net.md)
 
@@ -206,19 +206,19 @@ own listener; draws (variants, pitch, region one-shots, track order) may differ 
 
 ## Tests
 
-Bevy-free (`sf_audio`): fades, mixer gains, bus tree, slider curve (dB points, taper continuity,
+Bevy-free (`ol_audio`): fades, mixer gains, bus tree, slider curve (dB points, taper continuity,
 monotonic, inverse), volume settings and mutes, ducking (attack/release timing, no stacking, holds,
 children), outdoor exposure, scheduler draw/interval/determinism,
 attenuation (bounds, monotonic, shapes), group picks (no repeat, weights, empty), cue resolution and
 fallback, music (crossfade levels, shuffle bag without repeats, hold, silence), footstep map fallback
 and stride cadence, ambience exposure weights and loop reconciliation, impacts (pair fallback, bands,
 speed gate and volume, cooldown and override, bounces, per-tick cap, slide start/follow/stop and
-surface switch). `sf_physics`: contact reports (landing speed, rolling and resting silent, slide
-speed, per-triangle surfaces). Bevy (`sf_audio_bevy`, mini
+surface switch). `ol_physics`: contact reports (landing speed, rolling and resting silent, slide
+speed, per-triangle surfaces). Bevy (`ol_audio_bevy`, mini
 app with `playback: false`): weather loops/thunder, indoor easing, cue caps/variants/distance cull,
 distance gain, ambience beds through a door, music start/fade, contacts (scaled hits, a slide loop
 that follows and stops), volumes to the mixer, speech ducking
 music and releasing; with `settings`: built-in settings exist for every menu bus, a store change
-reaches the mixer within the frame. `sf_ui`: built-ins registered, retunable, persisted under
+reaches the mixer within the frame. `ol_ui`: built-ins registered, retunable, persisted under
 `[settings.sf]`. Agents cannot hear: audible checks
 are owner passes (docs/visual-checks.md).

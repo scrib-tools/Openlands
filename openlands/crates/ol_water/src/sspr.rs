@@ -1,7 +1,7 @@
 //! Screen-space planar reflections, the CPU side (water.md "Water pass, refraction, reflections";
 //! Cichocki, "Optimized pixel-projected reflections for planar reflectors", SIGGRAPH 2017):
 //! which water plane the frame mirrors, and the reference math of the GPU passes
-//! (`sf_water_bevy` `water_sspr.wesl`), so it is tested without a GPU.
+//! (`ol_water_bevy` `water_sspr.wesl`), so it is tested without a GPU.
 //!
 //! The projection pass mirrors every opaque pixel above the plane to its mirror pixel and keeps,
 //! per target pixel, the candidate with the **smallest height above the plane**: every candidate

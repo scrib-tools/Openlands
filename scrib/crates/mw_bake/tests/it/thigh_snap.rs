@@ -19,14 +19,14 @@ use mw_bake::anim::{self, HumanoidTarget, MwAnimRules, cook_library_clip, librar
 use mw_bake::sources::AnimSources;
 use mw_graphs::HUMANOID_SETS;
 use mw_install::MorrowindInstall;
-use sf_anim::{Clip, ClipRules, CookSettings, FrameClip, LocalPose, Looping, RigHints, RootMotionMode, RootMotionRules, Skeleton, Trs};
-use sf_character::{HumanoidBone as B, RetargetOptions, RigMap};
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim::{Clip, ClipRules, CookSettings, FrameClip, LocalPose, Looping, RigHints, RootMotionMode, RootMotionRules, Skeleton, Trs};
+use ol_character::{HumanoidBone as B, RetargetOptions, RigMap};
+use ol_vfs::{Vfs, VfsPath};
 
 const RATE: f32 = 30.0;
 /// Frames printed per take.
 const FRAMES: usize = 24;
-/// As `sf_anim::retarget::CONTACT_BLEND`.
+/// As `ol_anim::retarget::CONTACT_BLEND`.
 const CONTACT_BLEND: f32 = 0.15;
 
 struct Take {
@@ -121,7 +121,7 @@ fn angle_deg(a: Quat, b: Quat) -> f32 {
     (a.inverse() * b).normalize().w.abs().min(1.0).acos().to_degrees() * 2.0
 }
 
-/// `sf_anim::retarget::eased_weights`, copied (private there).
+/// `ol_anim::retarget::eased_weights`, copied (private there).
 fn eased_weights(values: &[f32], rate: f32) -> Vec<f32> {
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let r = (CONTACT_BLEND * rate).round().max(0.0) as usize;
@@ -147,7 +147,7 @@ fn median(v: &[f32]) -> f32 {
 }
 
 #[allow(clippy::too_many_lines, clippy::cast_precision_loss, clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-fn measure(take: &Take, target: &HumanoidTarget, fk_rig: &sf_anim::RetargetRig, check: bool) -> Result<(), String> {
+fn measure(take: &Take, target: &HumanoidTarget, fk_rig: &ol_anim::RetargetRig, check: bool) -> Result<(), String> {
     let manifest = mw_graphs::sources::SourcesManifest::builtin();
     let library = &manifest.sources[take.source];
     let name = take.path.file_name().unwrap().to_string_lossy().into_owned();
@@ -161,7 +161,7 @@ fn measure(take: &Take, target: &HumanoidTarget, fk_rig: &sf_anim::RetargetRig, 
     let (skeleton, _) = Skeleton::with_rules(joints_in, &skeleton_rules).map_err(|e| e.to_string())?;
     let (map, source_rig) = library_rig(&skeleton, take.source).ok_or("no humanoid rig")?;
     let hints = RigHints { profile: map.profile(&skeleton).ok(), ..RigHints::default() };
-    let profile = sf_anim::detect_profile(&skeleton, &hints).map_err(|e| e.to_string())?;
+    let profile = ol_anim::detect_profile(&skeleton, &hints).map_err(|e| e.to_string())?;
     let rules = rules();
     let retarget_root = library.root_from_pelvis.then(|| rules.root_motion.clone());
     let mut cook_rules = rules.clone();
@@ -175,9 +175,9 @@ fn measure(take: &Take, target: &HumanoidTarget, fk_rig: &sf_anim::RetargetRig, 
     }
     .ok_or("no clip")?;
     let settings = CookSettings::default();
-    let cooked = sf_anim::cook_clip_for(&skeleton, Some(&profile), src, &cook_rules, &settings).map_err(|e| e.to_string())?;
-    let retarget = |rig: &sf_anim::RetargetRig| -> Result<Clip, String> {
-        let r = sf_anim::Retargeter::new(&skeleton, &source_rig, &target.skeleton, rig).map_err(|e| e.to_string())?;
+    let cooked = ol_anim::cook_clip_for(&skeleton, Some(&profile), src, &cook_rules, &settings).map_err(|e| e.to_string())?;
+    let retarget = |rig: &ol_anim::RetargetRig| -> Result<Clip, String> {
+        let r = ol_anim::Retargeter::new(&skeleton, &source_rig, &target.skeleton, rig).map_err(|e| e.to_string())?;
         match &retarget_root {
             Some(root) => r.clip_with_root(&cooked, root, &settings),
             None => r.clip(&cooked, &settings),
@@ -188,7 +188,7 @@ fn measure(take: &Take, target: &HumanoidTarget, fk_rig: &sf_anim::RetargetRig, 
     let fk = retarget(fk_rig)?;
     if check {
         let mut ours = ik.clone();
-        sf_anim::transfer_contacts(&cooked.meta.contacts, &target.skeleton, &target.profile, &mut ours);
+        ol_anim::transfer_contacts(&cooked.meta.contacts, &target.skeleton, &target.profile, &mut ours);
         let mut baked = cook_library_clip(take.source, &take.path, take.clip.as_deref(), &rules, target)?;
         baked.name.clone_from(&ours.name);
         assert!(baked.to_bytes() == ours.to_bytes(), "{}: the replicated cook differs from cook_library_clip", take.label);
@@ -364,7 +364,7 @@ fn humanoid_set(vfs: &Vfs) -> mw_graphs::AnimSet {
     mw_graphs::AnimSet::new(set.name, skeleton, anims).with_humanoid_rig()
 }
 
-fn op_name(o: &sf_anim_graph::asset::OpSpec) -> String {
+fn op_name(o: &ol_anim_graph::asset::OpSpec) -> String {
     let s = format!("{o:?}");
     s.split(['(', ' ', '{']).next().unwrap_or("?").to_owned()
 }
@@ -383,8 +383,8 @@ struct GraphRun {
 
 /// One graph run: 1 s of idle (then, with `replay`, the clip for its whole
 /// length, as browse's loop does before it replays), then the clip.
-fn graph_run(set: &mut mw_graphs::AnimSet, asset: &sf_anim_graph::asset::GraphAsset, clip: &Arc<Clip>, bones: &[usize], replay: bool) -> Result<GraphRun, String> {
-    use sf_anim_graph::{Binding, LateClip, MontageClip, SlotRequest, Variety};
+fn graph_run(set: &mut mw_graphs::AnimSet, asset: &ol_anim_graph::asset::GraphAsset, clip: &Arc<Clip>, bones: &[usize], replay: bool) -> Result<GraphRun, String> {
+    use ol_anim_graph::{Binding, LateClip, MontageClip, SlotRequest, Variety};
     let graph = set.compile("thigh_snap", asset)?;
     let clips = set.binding_clips(&graph)?;
     let mut sim = mw_graphs::sim::Sim::new(graph, set.skeleton.clone(), clips).map_err(|e| format!("{e:?}"))?;
@@ -434,7 +434,7 @@ fn measure_thigh_snap_graph() {
     let bones: Vec<usize> = CUT_BONES.iter().map(|b| joint(&target.skeleton, &target.map, *b)).collect();
     let (ri, li) = (2, 3);
     let base = mw_graphs::asset(mw_graphs::Template::Humanoid);
-    let mut variants: Vec<(String, sf_anim_graph::asset::GraphAsset)> = vec![("full graph".into(), base.clone())];
+    let mut variants: Vec<(String, ol_anim_graph::asset::GraphAsset)> = vec![("full graph".into(), base.clone())];
     let mut none = base.clone();
     none.procedural.clear();
     variants.push(("no procedural ops".into(), none));

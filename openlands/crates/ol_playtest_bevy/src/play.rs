@@ -10,8 +10,8 @@ use bevy_app::App;
 use bevy_ecs::world::World;
 use bevy_time::TimeUpdateStrategy;
 use log::warn;
-use sf_action::Tick;
-use sf_playtest::{About, Difference, EventLog, Failure, Frames, Playthrough, Skill, Start, State, Travel};
+use ol_action::Tick;
+use ol_playtest::{About, Difference, EventLog, Failure, Frames, Playthrough, Skill, Start, State, Travel};
 
 use crate::verbs::fights;
 use crate::{Playtest, begin};

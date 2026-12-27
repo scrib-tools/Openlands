@@ -4,7 +4,7 @@
 use std::time::Instant;
 
 use glam::{DVec2, IVec2};
-use sf_weather::{Climate, MainWeather, MovingRecords, PatchKind, WeatherBook, WeatherPreset, WeatherState};
+use ol_weather::{Climate, MainWeather, MovingRecords, PatchKind, WeatherBook, WeatherPreset, WeatherState};
 
 use super::*;
 

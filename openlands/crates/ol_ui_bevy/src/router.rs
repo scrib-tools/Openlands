@@ -1,7 +1,7 @@
 //! The input router (ui.md "Interfaces": "the top active screen of the highest
 //! input-taking layer gets actions", Unreal Common UI's rule).
 //!
-//! `sf_ui::ScreenStack` decides the input target; here its input context id
+//! `ol_ui::ScreenStack` decides the input target; here its input context id
 //! becomes one `bevy_enhanced_input` context entity (`UiScreenInput`). Only the
 //! target's entity is active, at [`UI_CONTEXT_PRIORITY`], and its actions
 //! consume their inputs, so lower screens and gameplay contexts are shadowed
@@ -19,7 +19,7 @@ use bevy_text::EditableText;
 use bevy_ui::GlobalZIndex;
 use bevy_ui::auto_directional_navigation::AutoDirectionalNavigation;
 use bevy_ui_widgets::Activate;
-use sf_ui::{InputContextId, Layer, OpenScreen, ScreenId};
+use ol_ui::{InputContextId, Layer, OpenScreen, ScreenId};
 
 use crate::ScreenStackRes;
 use crate::actions::{UiAction, UiActionTag, UiBindings, spawn_actions};
@@ -41,7 +41,7 @@ pub struct UiScreenInput {
 pub struct UiScreenRoot(pub ScreenId);
 
 /// Marks the root UI node of an overlay that is no screen (in-world bars and markers a game system
-/// draws): it takes the theme sheet as a screen root does (`sf_ui_css`), so its parts are themed by
+/// draws): it takes the theme sheet as a screen root does (`ol_ui_css`), so its parts are themed by
 /// their `#name`, but it joins no screen stack, input or focus.
 #[derive(Component, Clone, Copy, Debug, Default)]
 pub struct UiStyleRoot;
@@ -234,7 +234,7 @@ pub(crate) fn despawn_closed_roots(
 }
 
 /// On a screen root the router hid because a screen above it covers it
-/// (`sf_ui::Covers::Below`); its visibility is restored when it is uncovered.
+/// (`ol_ui::Covers::Below`); its visibility is restored when it is uncovered.
 #[derive(Component, Clone, Copy, Debug, Default)]
 pub struct UiCovered;
 

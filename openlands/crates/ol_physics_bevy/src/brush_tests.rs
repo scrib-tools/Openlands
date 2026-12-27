@@ -3,9 +3,9 @@
 use std::time::Duration;
 
 use bevy_time::Time;
-use sf_controller::{GroundHit, GroundProbe, LocomotionIntent, ProbeQuery, SurfaceId};
-use sf_controller_bevy::{Locomotion, MoveIntent, MoverParams, SfControllerPlugin};
-use sf_tunables::{SetBy, Value};
+use ol_controller::{GroundHit, GroundProbe, LocomotionIntent, ProbeQuery, SurfaceId};
+use ol_controller_bevy::{Locomotion, MoveIntent, MoverParams, OlControllerPlugin};
+use ol_tunables::{SetBy, Value};
 
 use super::*;
 use crate::stumble::LostBalance;
@@ -38,7 +38,7 @@ fn set(app: &mut App, def: &Def<bool>, value: bool) {
 
 fn app(on: bool) -> App {
     let mut app = App::new();
-    app.init_resource::<Tunables>().init_resource::<Time>().init_resource::<Seen>().insert_resource(Floor).add_plugins(SfControllerPlugin::<Floor>::default());
+    app.init_resource::<Tunables>().init_resource::<Time>().init_resource::<Seen>().insert_resource(Floor).add_plugins(OlControllerPlugin::<Floor>::default());
     crate::stumble::add(&mut app);
     add(&mut app);
     let see = |mut b: MessageReader<Brushed>, mut l: MessageReader<LostBalance>, mut seen: ResMut<Seen>| {

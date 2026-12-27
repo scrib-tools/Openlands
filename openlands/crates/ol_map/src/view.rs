@@ -7,8 +7,8 @@
 use std::collections::{BTreeSet, HashMap};
 
 use glam::Vec2;
-use sf_ids::PlayerId;
-use sf_records::RecordId;
+use ol_ids::PlayerId;
+use ol_records::RecordId;
 
 use crate::book::MapBook;
 use crate::grid::RevealGrid;

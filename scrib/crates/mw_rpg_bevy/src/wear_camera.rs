@@ -1,5 +1,5 @@
-//! The Wear view's stage (superfargoth `inventory.md` "Two views"): while the view shows, the player's body is drawn a second
-//! time on a stage of its own (`sf_stage_bevy`), over the dimmed place, by a camera that glides to the part of the body its
+//! The Wear view's stage (openlands `inventory.md` "Two views"): while the view shows, the player's body is drawn a second
+//! time on a stage of its own (`ol_stage_bevy`), over the dimmed place, by a camera that glides to the part of the body its
 //! focused slot dresses. The game's camera does not move. The shots are `inv.framing` rows; a row that names a bone is
 //! measured from where that bone is on the player's body now. Everything here runs while the inventory pauses the world (the
 //! glide is in real time).
@@ -7,19 +7,19 @@
 use bevy_app::prelude::*;
 use bevy_color::{Color, LinearRgba};
 use bevy_ui::BackgroundColor;
-use sf_records::RecordId;
-use sf_ui_inventory::BackdropDef;
+use ol_records::RecordId;
+use ol_ui_inventory::BackdropDef;
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
 use bevy_math::{Vec2, Vec3};
 use bevy_transform::components::GlobalTransform;
 use mw_game_core::player::PlayerAvatar;
-use sf_anim_bevy::{Animator, SkeletonBinding};
-use sf_character_bevy::{CharacterBody, StageDouble};
-use sf_item_pictures_bevy::{ItemPictureRules, light_set};
-use sf_stage_bevy::{StageBackdrop, StageShot, StageView};
-use sf_tunables_bevy::Tunables;
-use sf_ui_screens::{InventoryLayout, InventoryScreen, STAGE_SHARE, ScreenSystems, ViewSlide, WearStage};
+use ol_anim_bevy::{Animator, SkeletonBinding};
+use ol_character_bevy::{CharacterBody, StageDouble};
+use ol_item_pictures_bevy::{ItemPictureRules, light_set};
+use ol_stage_bevy::{StageBackdrop, StageShot, StageView};
+use ol_tunables_bevy::Tunables;
+use ol_ui_screens::{InventoryLayout, InventoryScreen, STAGE_SHARE, ScreenSystems, ViewSlide, WearStage};
 
 use crate::inventory_ui::{CarryRecords, InventoryCameraSettings, framing_shot};
 
@@ -28,7 +28,7 @@ pub(crate) const LIGHTS: &str = "stage";
 
 /// The stage follows the Wear view of an open inventory, on the frame the view or the slot changes.
 pub fn add(app: &mut App) {
-    app.init_resource::<BackdropChoice>().add_message::<sf_ui_screens::BodyAsk>().add_systems(Update, (stage_the_body.after(ScreenSystems::Sync), body::answer.before(ScreenSystems::Sync)));
+    app.init_resource::<BackdropChoice>().add_message::<ol_ui_screens::BodyAsk>().add_systems(Update, (stage_the_body.after(ScreenSystems::Sync), body::answer.before(ScreenSystems::Sync)));
     crate::stage_idle::add(app);
 }
 
@@ -39,8 +39,8 @@ pub struct BackdropChoice(pub Option<RecordId>);
 
 /// The row that shows: the chosen one, else the first.
 #[must_use]
-pub fn backdrop_row(db: &sf_records::RecordDb, choice: &BackdropChoice) -> BackdropDef {
-    let rows = sf_ui_inventory::backdrops(db);
+pub fn backdrop_row(db: &ol_records::RecordDb, choice: &BackdropChoice) -> BackdropDef {
+    let rows = ol_ui_inventory::backdrops(db);
     choice
         .0
         .as_ref()
@@ -54,7 +54,7 @@ pub fn backdrop_row(db: &sf_records::RecordDb, choice: &BackdropChoice) -> Backd
 #[must_use]
 pub fn backdrop_list(world: &World) -> Vec<(RecordId, String)> {
     let db = world.get_resource::<mw_boot_bevy::hot_reload::LiveRecords>().map(|l| l.0.clone()).or_else(|| world.get_resource::<crate::inventory::ItemRecords>().map(|r| r.0.clone()));
-    db.map(|db| sf_ui_inventory::backdrops(&db).into_iter().map(|(id, row)| { let name = if row.label.is_empty() { id.as_str().to_owned() } else { row.label }; (id, name) }).collect()).unwrap_or_default()
+    db.map(|db| ol_ui_inventory::backdrops(&db).into_iter().map(|(id, row)| { let name = if row.label.is_empty() { id.as_str().to_owned() } else { row.label }; (id, name) }).collect()).unwrap_or_default()
 }
 
 pub(crate) fn srgb(c: [f32; 3]) -> Color {

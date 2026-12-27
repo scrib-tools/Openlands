@@ -7,7 +7,7 @@
 //! `bw2 ceiling |` lines and exits by itself.
 //!
 //! ```text
-//! cargo run -p sf_bigworld_bevy --example forest_ceiling -- [options]
+//! cargo run -p ol_bigworld_bevy --example forest_ceiling -- [options]
 //!   --arms <a,b,..>      arms in order: empty, stand, stand/<part>.., tree:<n> or card:<n> (default
 //!                        empty,card:100000,card:300000,tree:100000,tree:300000,stand,card:1000000,tree:1000000)
 //!                        a stand part is trees or cards plus any of .unlit .opaque .noshadow: only the named
@@ -46,7 +46,7 @@ use bevy::window::{PresentMode, WindowResolution};
 
 use bench::{Bench, BenchConfig, advance, count_focus, parse_arms, print_header, sample_frame};
 use fill::{Arm, BatchLook, MeshKind, StandView};
-use sf_diag_bevy::{DiagCounters, FramePhasePlugin};
+use ol_diag_bevy::{DiagCounters, FramePhasePlugin};
 use upload::{CeilingUploadPlugin, CeilingUploads, CeilingWrite};
 
 /// Fixture: window size in physical pixels (1440p over a 1.5 laptop scale).

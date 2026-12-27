@@ -1,11 +1,11 @@
 # untried.py: small things that only had headless tests, once each in the real game. Places and gold come from the console, so it proves
 # the steps, not the way to them. About a minute a part, with the start of the game.
-#   python bevyrrowind/tools/play/untried.py [putdown] [arch] [jail]     jail starts the game twice
+#   python scrib/tools/play/untried.py [putdown] [arch] [jail]     jail starts the game twice
 import re, sys, time
 from drive import *
 import m1, m45, places
 
-LOG = ROOT / 'bevyrrowind/target/run_dev.err.log'
+LOG = ROOT / 'scrib/target/run_dev.err.log'
 HOUSE_OF = 'active_cauldron_balyn'  # a thing in a house with plates and bowls that stand free
 ARCH = (-305.5, 8.6, 255.6)  # by the strider port of Balmora, where the walk once wedged itself (BG-421)
 

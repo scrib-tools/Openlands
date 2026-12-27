@@ -7,17 +7,17 @@
 use bevy_app::{App, FixedUpdate, Plugin};
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time};
-use sf_controller::{LocomotionIntent, MoverParams, PathFollower, PathMode};
-use sf_controller_bevy::{ControllerSettings, ControllerSystems, Dormant, Held, MoveIntent, Mover};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_nav::{
+use ol_controller::{LocomotionIntent, MoverParams, PathFollower, PathMode};
+use ol_controller_bevy::{ControllerSettings, ControllerSystems, Dormant, Held, MoveIntent, Mover};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_nav::{
     AgentClassId, CorridorConfig, CorridorLink, Goal, LinkCosts, LinkFailRules, LinkFails, NavError,
     NavRing, NearTile, PathCorridor, PathPriority, PathQuery, PathStatus, PolyFlags, QueryFilter, RequestId, TileState, TraverseKind,
 };
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world::{Location, WorldspaceId};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world::{Location, WorldspaceId};
 
 use crate::residency::BakedNavRing;
 use crate::{NavDebugPaths, NavMeshes, NavQueries, NavSystems};
@@ -320,7 +320,7 @@ enum Change {
 struct LastAnswer {
     /// No path, and a tile near its start or under its goal is being built: "not yet".
     waiting: bool,
-    /// The tiles it ended near, when it failed or fell short ([`sf_nav::PathReply::near_end`]): with them, a change of one of
+    /// The tiles it ended near, when it failed or fell short ([`ol_nav::PathReply::near_end`]): with them, a change of one of
     /// these re-arms at once, any other only now and then ([`Change::Far`]).
     near: Option<Vec<NearTile>>,
     changed: Change,
@@ -775,7 +775,7 @@ pub fn step_corridor(
     nav: &mut NavCorridor,
     dt: f32,
     settings: &NavCorridorSettings,
-    backend: &dyn sf_nav::NavBackend,
+    backend: &dyn ol_nav::NavBackend,
     queries: &mut NavQueries,
     debug_paths: Option<&mut NavDebugPaths>,
 ) -> Option<LocomotionIntent> {
@@ -870,7 +870,7 @@ pub fn step_corridor(
 /// Whether the corridor steers: `false` while it waits at a link. An answer ends the wait.
 fn settle_link(
     nav: &mut NavCorridor,
-    backend: &dyn sf_nav::NavBackend,
+    backend: &dyn ol_nav::NavBackend,
     queries: &mut NavQueries,
     settings: &NavCorridorSettings,
 ) -> bool {

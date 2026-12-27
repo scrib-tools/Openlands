@@ -3,12 +3,12 @@
 //! stack under the meter's name, so saves, trade and stacking know it already. A meter at its start is not written: pieces
 //! nobody used stay one stack.
 //!
-//! What moves a meter is not decided here: `sf_effects::item` names the moments.
+//! What moves a meter is not decided here: `ol_effects::item` names the moments.
 
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 use crate::equip::Loadout;
 use crate::item::{AttrValue, Attrs, InventoryError, StackId};

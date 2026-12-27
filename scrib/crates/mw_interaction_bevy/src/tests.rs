@@ -10,20 +10,20 @@ use bevy_ecs::prelude::*;
 use glam::{DVec3, Quat, Vec3};
 use mw_bake::interact::{INTERACT_DEFS, InteractDefs, SUBJECT};
 use mw_player_bevy::{Focus, FocusHit, FocusTarget, UsePresses};
-use sf_bake::{Manifest, ProductKey, Store};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction::{
+use ol_bake::{Manifest, ProductKey, Store};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction::{
     ClipFamily, Frame, IkTargets, InteractableDef, Occupancy, SlotDef, SlotKind, TagFilter, TagId, VerbDef,
 };
-use sf_interaction_bevy::{
+use ol_interaction_bevy::{
     ActivateCommand, ActivationSystems, IndexChange, InteractionDefs, InteractionFrames, UseApproved,
 };
-use sf_records::RecordId;
-use sf_script_bevy::sf_script::{Handle, ScriptRuntime};
-use sf_script_bevy::{Activated, ActivationOutcome, PLAYER, Placed, ScriptPlacements, Scripts, ScriptsPlugin};
-use sf_tunables_bevy::{SetBy, Tunables, TunablesPlugin};
-use sf_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
-use sf_world_bevy::{ActivateCx, LoadedModel, PlacementSpawner, SpawnCx};
+use ol_records::RecordId;
+use ol_script_bevy::ol_script::{Handle, ScriptRuntime};
+use ol_script_bevy::{Activated, ActivationOutcome, PLAYER, Placed, ScriptPlacements, Scripts, ScriptsPlugin};
+use ol_tunables_bevy::{SetBy, Tunables, TunablesPlugin};
+use ol_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
+use ol_world_bevy::{ActivateCx, LoadedModel, PlacementSpawner, SpawnCx};
 use smallvec::{SmallVec, smallvec};
 
 use crate::index::FurnitureHook;
@@ -378,7 +378,7 @@ fn aimed_swing_door(open: bool) -> (App, FocusTarget) {
     spawn(&mut app, &hook, &p);
     door_residency(&mut app, &hook, &p, true);
     if open {
-        app.world_mut().write_message(sf_interaction_bevy::DoorRest { placement: SWING, open: true, sign: 1 });
+        app.world_mut().write_message(ol_interaction_bevy::DoorRest { placement: SWING, open: true, sign: 1 });
     }
     tick(&mut app, 1);
     aim(&mut app, SWING);

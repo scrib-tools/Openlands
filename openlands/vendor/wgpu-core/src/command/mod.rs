@@ -10,7 +10,7 @@
 
 mod allocator;
 mod bind;
-// superfargoth patch (own: bind group walk once)
+// openlands patch (own: bind group walk once)
 pub mod bind_group_walk;
 mod bundle;
 mod clear;

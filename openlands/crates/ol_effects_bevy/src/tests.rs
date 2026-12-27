@@ -10,16 +10,16 @@ use bevy_app::App;
 use bevy_ecs::message::Messages;
 use bevy_ecs::schedule::Schedule;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
-use sf_effects::{
+use ol_effects::{
     Archetype, ArgKind, ArgRef, EffectDef, EffectEntry, EffectEvent, EffectList, EffectOp,
     EndReason, InstanceFlags, LayerRule, PoolMode, Range, RollSeed, SourceClass, SourceRef,
     StatTarget,
 };
-use sf_stats_bevy::sf_stats::{
+use ol_stats_bevy::ol_stats::{
     ActorKey, ApplyCtx, CauseKind, Inputs, PlayerKey, Rebase, Role, Rules, Settle, Sheet, StatDef,
     StatIdx, StatKind, StatTable, TestModel,
 };
-use sf_stats_bevy::{StatRules, StatTableRes};
+use ol_stats_bevy::{StatRules, StatTableRes};
 
 use crate::*;
 
@@ -95,7 +95,7 @@ pub(crate) fn effect_table() -> EffectTable {
 
 fn app() -> App {
     let mut app = App::new();
-    app.add_plugins((TimePlugin, SfEffectsPlugin))
+    app.add_plugins((TimePlugin, OlEffectsPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(
             1.0 / 60.0,
         )))
@@ -133,7 +133,7 @@ fn sheet(owner: StatOwner) -> Sheet {
         },
     ];
     assert_eq!(
-        sf_stats_bevy::sf_stats::apply(&table, &rules, &mut sheet, &ops, &ctx, &mut Vec::new()),
+        ol_stats_bevy::ol_stats::apply(&table, &rules, &mut sheet, &ops, &ctx, &mut Vec::new()),
         0
     );
     sheet.settle(&table, &rules, &Inputs::default(), Settle::NewCharacter);
@@ -427,9 +427,9 @@ fn measure_tick_cost() {
 /// Each `magic.words.*` value set by hand reaches what the content compiles with.
 #[test]
 fn an_override_changes_what_words_may_do() {
-    use sf_effects::*;
+    use ol_effects::*;
     let mut app = App::new();
-    app.add_plugins((TimePlugin, sf_tunables_bevy::TunablesPlugin, SfEffectsPlugin));
+    app.add_plugins((TimePlugin, ol_tunables_bevy::TunablesPlugin, OlEffectsPlugin));
     let mut words = Words::default();
     let mut word = |id: &str, word, cost_times| {
         let data = WordData { title: String::new(), text: String::new(), word, tags: vec![], cost: 4.0, cost_times, max: 9, learn: Learn::Basic };
@@ -442,7 +442,7 @@ fn an_override_changes_what_words_may_do() {
     let table = EffectTable::new(vec![EffectDef::new("hum", Archetype::Mark)]).unwrap();
     let mut made = |set: Option<(&str, &str)>, sentence: &str| {
         if let Some((name, value)) = set {
-            app.world_mut().write_message(sf_tunables_bevy::SetTunable::new(name, value, sf_tunables_bevy::SetBy::Console));
+            app.world_mut().write_message(ol_tunables_bevy::SetTunable::new(name, value, ol_tunables_bevy::SetBy::Console));
         }
         app.update();
         app.update();

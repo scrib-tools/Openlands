@@ -1,4 +1,4 @@
-//! The game's HUD (ROADMAP 2.2): the framework HUD (`sf_ui_screens` [`HudScreen`], ui.md "Stock
+//! The game's HUD (ROADMAP 2.2): the framework HUD (`ol_ui_screens` [`HudScreen`], ui.md "Stock
 //! screens") on the "hud" screen record, driven from the player.
 //!
 //! - **Root**: one `UiScreenRoot("hud")` + [`HudScreen`], spawned at startup. The record and the
@@ -13,7 +13,7 @@
 //!   in the theme sheet. Labels are localized (`hud-bar-<id>`), hidden by the Morrowind theme as
 //!   vanilla draws none.
 //! - **Breath**: a fourth bar, `breath`, while the player's body holds less than a full breath
-//!   ([`Breath`], written by `sf_swim_bevy::breath`; swimming.md SW-9; GTA, Cyberpunk and
+//!   ([`Breath`], written by `ol_swim_bevy::breath`; swimming.md SW-9; GTA, Cyberpunk and
 //!   Skyrim show it only then). Fill = the share left, in whole percent (the HUD resyncs per step).
 //! - **Compass**: the camera's heading (`heading_label`) in the `hud.compass` slot, bottom right
 //!   where vanilla draws its minimap. Scaffold until the local map lands.
@@ -24,10 +24,10 @@
 //!   acts on. Aiming or drawing a bow it shows in third person too, inside the reticle's ring
 //!   ([`HudReticle`], from [`crate::aiming::PlayerAim`]: the ring closes in with the draw,
 //!   and with a reload, then without the dot). Hidden while the lock-on marker is on
-//!   screen (`sf_combat_bevy::LockMarkerShown`): the marker is the same dot moved onto the target
+//!   screen (`ol_combat_bevy::LockMarkerShown`): the marker is the same dot moved onto the target
 //!   (`crate::combat`); not while Guard aims past the lock.
 //! - **Use prompt**: from [`crate::Focus`] (the game's `OpenMW` focus ray; the action layer's own
-//!   focus, `sf_action::Prompt`, isn't fed by the game yet). The glyph is the Use binding's,
+//!   focus, `ol_action::Prompt`, isn't fed by the game yet). The glyph is the Use binding's,
 //!   following rebinds and the device; a target with no verb (a creature, a fixed light) shows
 //!   its name only, no glyph, as Morrowind's tooltip.
 
@@ -39,22 +39,22 @@ use bevy_math::Vec3;
 use bevy_camera::visibility::Visibility;
 use bevy_transform::prelude::*;
 use mw_boot_bevy::hot_reload::LiveRecords;
-use sf_swim_bevy::breath::Breath;
+use ol_swim_bevy::breath::Breath;
 use mw_game_core::player::{HOST_KEY, PlayerCharacter};
-use sf_camera::{AimStage, ViewChoice};
-use sf_camera_bevy::PlayerCamera;
-use sf_console_bevy::ConsoleOpen;
-use sf_records::RecordDb;
-use sf_stats_bevy::sf_stats::{Role, StatTable};
-use sf_stats_bevy::{StatTableRes, Stats};
-use sf_ui::Layer;
-use sf_world_bevy::FadeTransition;
-use sf_ui_screens::TypeKeys;
-use sf_ui_screens::talk_layout::TalkLayouts;
-use sf_ui_bevy::{HudLayout, ScreenOverPlay, ScreenStackRes, Toasts, UiLocalizer, UiScreenRoot};
-use sf_ui_screens::{HudBar, HudReticle, HudScreen, HudView, ScreenSystems, SecondaryPrompt, UsePrompt};
+use ol_camera::{AimStage, ViewChoice};
+use ol_camera_bevy::PlayerCamera;
+use ol_console_bevy::ConsoleOpen;
+use ol_records::RecordDb;
+use ol_stats_bevy::ol_stats::{Role, StatTable};
+use ol_stats_bevy::{StatTableRes, Stats};
+use ol_ui::Layer;
+use ol_world_bevy::FadeTransition;
+use ol_ui_screens::TypeKeys;
+use ol_ui_screens::talk_layout::TalkLayouts;
+use ol_ui_bevy::{HudLayout, ScreenOverPlay, ScreenStackRes, Toasts, UiLocalizer, UiScreenRoot};
+use ol_ui_screens::{HudBar, HudReticle, HudScreen, HudView, ScreenSystems, SecondaryPrompt, UsePrompt};
 
-use sf_combat_bevy::LockMarkerShown;
+use ol_combat_bevy::LockMarkerShown;
 
 use crate::aiming::PlayerAim;
 use crate::{Focus, FocusTarget, PlayerMode};
@@ -93,9 +93,9 @@ pub fn bar_values<'a>(table: &'a StatTable, stats: &'a Stats) -> impl Iterator<I
 }
 
 /// The HUD root, its view-model and the systems that drive them. Called from [`crate::add`];
-/// the screens themselves come from `SfScreensPlugin` (`dialogue::add`).
+/// the screens themselves come from `OlScreensPlugin` (`dialogue::add`).
 pub fn add(app: &mut App) {
-    app.add_plugins(sf_ui_screens::StealthEyePlugin);
+    app.add_plugins(ol_ui_screens::StealthEyePlugin);
     app.init_resource::<HudView>()
         .init_resource::<HudReticle>()
         .add_systems(Startup, spawn_root)
@@ -103,9 +103,9 @@ pub fn add(app: &mut App) {
 }
 
 /// The tunables of the HUD's layout, for the game catalog.
-pub use sf_ui::HUD_TUNABLES;
+pub use ol_ui::HUD_TUNABLES;
 /// The tunables of the sneak eye, for the game catalog; [`crate::sneak_use`] says what it shows.
-pub use sf_ui_screens::stealth_eye::TUNABLES as STEALTH_EYE_TUNABLES;
+pub use ol_ui_screens::stealth_eye::TUNABLES as STEALTH_EYE_TUNABLES;
 
 /// The HUD's parts and arrangements (`ui.hud_part`, `ui.hud_layout`; ui.md "HUD layout"): from the loaded records, and
 /// again after a saved record file.
@@ -360,9 +360,9 @@ mod tests {
     use bevy::text::TextPlugin;
     use bevy::ui::UiPlugin;
     use bevy_enhanced_input::prelude::EnhancedInputPlugin;
-    use sf_ui_bevy::{SfUiPlugin, UiProfile, UiRegistryRes, UiTextPlugin};
-    use sf_ui_screens::SfScreensPlugin;
-    use sf_ui_screens::hud::HudParts;
+    use ol_ui_bevy::{OlUiPlugin, UiProfile, UiRegistryRes, UiTextPlugin};
+    use ol_ui_screens::OlScreensPlugin;
+    use ol_ui_screens::hud::HudParts;
 
     use super::*;
     use crate::FocusTarget;
@@ -382,9 +382,9 @@ mod tests {
             PickingPlugin,
             InteractionPlugin,
             EnhancedInputPlugin,
-            SfUiPlugin,
+            OlUiPlugin,
             UiTextPlugin,
-            SfScreensPlugin,
+            OlScreensPlugin,
         ))
         .insert_resource(UiRegistryRes(mw_boot_bevy::ui_screens::screens()))
         .insert_resource(PlayerMode { on: true, paused: false, body: None, last_ground: None })
@@ -393,9 +393,9 @@ mod tests {
         add(&mut app);
         // The local player's character sheet (Morrowind.esm's `player`: 35 / 50 / 200).
         crate::vitals::testing::add_stats(&mut app);
-        let stats = crate::vitals::testing::sheet(&app, sf_stats_bevy::sf_stats::StatOwner::Player(HOST_KEY), [35.0, 50.0, 200.0]);
+        let stats = crate::vitals::testing::sheet(&app, ol_stats_bevy::ol_stats::StatOwner::Player(HOST_KEY), [35.0, 50.0, 200.0]);
         app.world_mut().spawn((PlayerCharacter { key: HOST_KEY }, stats));
-        app.add_plugins(sf_combat_bevy::LockMarkerPlugin).add_systems(Update, crate::combat::tag_crosshair);
+        app.add_plugins(ol_combat_bevy::LockMarkerPlugin).add_systems(Update, crate::combat::tag_crosshair);
         let target = UVec2::new(1600, 1000);
         app.world_mut().spawn((
             Camera2d,
@@ -465,7 +465,7 @@ mod tests {
 
         // A door in focus: verb, name and the Use binding's glyph (E by default).
         app.world_mut().resource_mut::<Focus>().target = Some(FocusTarget {
-            handle: sf_script::Handle(7),
+            handle: ol_script::Handle(7),
             record: "door".into(),
             name: "Census and Excise Office".into(),
             verb: Some("Open".into()),
@@ -503,7 +503,7 @@ mod tests {
         frames(&mut app, 2);
 
         // The black between two places: neither the HUD nor anybody's words lie on it.
-        let to = sf_world::Location::new(sf_world::WorldspaceId::new("harbour"), sf_coords::WorldPos::default());
+        let to = ol_world::Location::new(ol_world::WorldspaceId::new("harbour"), ol_coords::WorldPos::default());
         let traveler = app.world_mut().spawn_empty().id();
         app.insert_resource(FadeTransition::held(traveler, to, 0.0));
         frames(&mut app, 1);
@@ -551,7 +551,7 @@ mod tests {
         let mut app = app();
         let (root, _) = hud_root(&mut app);
         let candle = |extras: crate::PromptExtras, verb| FocusTarget {
-            handle: sf_script::Handle(9),
+            handle: ol_script::Handle(9),
             record: "light_com_candle_06".into(),
             name: "Candle".into(),
             verb,
@@ -598,7 +598,7 @@ mod tests {
     fn an_owned_take_reads_steal() {
         let words = mw_controls_bevy::strings();
         let target = |verb: &'static str, secondary: &'static str, owned: bool| FocusTarget {
-            handle: sf_script::Handle(9),
+            handle: ol_script::Handle(9),
             record: "test_cup".into(),
             name: "Cup".into(),
             verb: Some(verb.into()),
@@ -626,8 +626,8 @@ mod tests {
     #[test]
     fn the_lock_marker_replaces_the_crosshair_and_wears_its_look() {
         use bevy::camera::{CameraProjection, PerspectiveProjection};
-        use sf_camera_bevy::{LockOn, Lockable};
-        use sf_combat_bevy::{LockMarker, LockMarkerShown, LockMarkerStyle};
+        use ol_camera_bevy::{LockOn, Lockable};
+        use ol_combat_bevy::{LockMarker, LockMarkerShown, LockMarkerStyle};
 
         let mut app = app();
         set_view(&mut app, ViewChoice::FirstPerson);
@@ -727,7 +727,7 @@ mod tests {
     #[test]
     fn the_bars_read_the_local_players_sheet() {
         use crate::vitals::testing::{FATIGUE, HEALTH, MAGICKA, sheet};
-        use sf_stats_bevy::sf_stats::{Cause, CauseKind, PlayerKey, StatOp, StatOwner};
+        use ol_stats_bevy::ol_stats::{Cause, CauseKind, PlayerKey, StatOp, StatOwner};
         let mut app = app();
         // The clock stands still: fatigue comes back with time, and a slow machine would show some of it.
         app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(std::time::Duration::ZERO));
@@ -737,7 +737,7 @@ mod tests {
         let other = sheet(&app, StatOwner::Player(PlayerKey(7)), [1.0, 1.0, 1.0]);
         app.world_mut().spawn((PlayerCharacter { key: PlayerKey(7) }, other));
         let table = app.world().resource::<StatTableRes>().0.clone();
-        let rules = app.world().resource::<sf_stats_bevy::StatRules>().0.clone();
+        let rules = app.world().resource::<ol_stats_bevy::StatRules>().0.clone();
         let mut q = app.world_mut().query::<(&PlayerCharacter, &mut Stats)>();
         let (_, mut stats) = q.iter_mut(app.world_mut()).find(|(p, _)| p.key == HOST_KEY).expect("the local sheet");
         let ops = [
@@ -771,7 +771,7 @@ mod tests {
 
     fn cup(name: &str, verb: &'static str) -> FocusTarget {
         FocusTarget {
-            handle: sf_script::Handle(9),
+            handle: ol_script::Handle(9),
             record: "test_cup".into(),
             name: name.into(),
             verb: Some(verb.into()),
@@ -845,7 +845,7 @@ mod tests {
 
         // The sheet, then no sheet; the camera.
         rest(&mut app);
-        let new = sheet(&app, sf_stats_bevy::sf_stats::StatOwner::Player(HOST_KEY), [35.0, 60.0, 200.0]);
+        let new = sheet(&app, ol_stats_bevy::ol_stats::StatOwner::Player(HOST_KEY), [35.0, 60.0, 200.0]);
         let mut q = app.world_mut().query_filtered::<Entity, With<PlayerCharacter>>();
         let character = q.single(app.world()).expect("one character");
         app.world_mut().entity_mut(character).insert(new);
@@ -862,8 +862,8 @@ mod tests {
     /// Another language, no language at all, another key and another device after a rest: on the screen in the same frame.
     #[test]
     fn a_rested_hud_follows_the_language_the_binding_and_the_device() {
-        use sf_ui::{Device, L10nSource, LanguageIdentifier, Localizer, PadFamily};
-        use sf_ui_bevy::{GamepadFamily, InputMode, UiKeymap};
+        use ol_ui::{Device, L10nSource, LanguageIdentifier, Localizer, PadFamily};
+        use ol_ui_bevy::{GamepadFamily, InputMode, UiKeymap};
         let mut app = at_rest();
         let (root, _) = hud_root(&mut app);
         let glyph = app.world().get::<HudParts>(root).expect("parts").prompt_glyph();
@@ -903,7 +903,7 @@ mod tests {
     /// Every part the game's HUD spawns is in the shipped record file, whose defaults move, scale and fade nothing.
     #[test]
     fn the_shipped_records_know_every_part_and_change_none() {
-        use sf_ui_bevy::{HudPart, HudShaped};
+        use ol_ui_bevy::{HudPart, HudShaped};
         type Look = (Entity, Node, UiTransform, Option<BackgroundColor>, Option<TextColor>);
         fn looks(app: &mut App) -> Vec<Look> {
             frames(app, 2);
@@ -920,10 +920,10 @@ mod tests {
         toasts.push("A line");
         let before = looks(&mut app);
         let mut db = RecordDb::new();
-        sf_ui::register_hud_kinds(&mut db).unwrap();
+        ol_ui::register_hud_kinds(&mut db).unwrap();
         let base = db.add_source("base", &[]);
-        let file = sf_base::FRAMEWORK.dir().unwrap().join("framework/records/hud_parts.ron");
-        let outcome = sf_records::apply_record_file(&mut db, base, &std::fs::read_to_string(file).unwrap(), sf_records::RecordFormat::Ron).unwrap();
+        let file = ol_base::FRAMEWORK.dir().unwrap().join("framework/records/hud_parts.ron");
+        let outcome = ol_records::apply_record_file(&mut db, base, &std::fs::read_to_string(file).unwrap(), ol_records::RecordFormat::Ron).unwrap();
         assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
         add_layout(&mut app, Some(&db));
         assert_eq!(looks(&mut app), before);
@@ -948,7 +948,7 @@ mod tests {
         let told = |app: &App| app.world().resource::<Toasts>().queue().visible().iter().filter(|t| t.text.contains("HUD layout")).count();
         frames(&mut app, 2);
         assert_eq!(told(&app), 0);
-        let profile = UiProfile { profile: sf_mods::Profile::new("anna", []), dir: Some(dir.path().into()), dirty: false, last_error: None };
+        let profile = UiProfile { profile: ol_mods::Profile::new("anna", []), dir: Some(dir.path().into()), dirty: false, last_error: None };
         app.insert_resource(profile);
         frames(&mut app, 4);
         assert_eq!(told(&app), 1);
@@ -965,9 +965,9 @@ mod tests {
             ("", false),
         ] {
             let mut db = RecordDb::new();
-            sf_ui::register_hud_kinds(&mut db).unwrap();
+            ol_ui::register_hud_kinds(&mut db).unwrap();
             let harbour = db.add_source("quiet_harbour", &[]);
-            let outcome = sf_records::apply_record_file(&mut db, harbour, &format!("[{row}]"), sf_records::RecordFormat::Ron).unwrap();
+            let outcome = ol_records::apply_record_file(&mut db, harbour, &format!("[{row}]"), ol_records::RecordFormat::Ron).unwrap();
             assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
             app.insert_resource(LiveRecords(std::sync::Arc::new(db)));
             frames(&mut app, 2);

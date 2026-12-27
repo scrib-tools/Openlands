@@ -6,14 +6,14 @@
 
 use bevy_transform::components::Transform;
 use glam::{IVec3, Quat, Vec3};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction::{ClipFamily, IkTargets, Occupancy, SlotDef, SlotKind, SlotRef, TagFilter, TagId, VerbDef};
-use sf_physics_bevy::sf_physics::{BodyDesc, BodyId, BodyKind, Layer, ShapeRef};
-use sf_physics_bevy::{Physics, PhysicsStreaming, PhysicsSystems};
-use sf_records::RecordId;
-use sf_tunables_bevy::TunablesPlugin;
-use sf_world::{Placement, PlacementClass, PlacementFlags, RecordRef, WorldspaceId};
-use sf_world_bevy::{PromoteToEntity, WorldOverlay};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction::{ClipFamily, IkTargets, Occupancy, SlotDef, SlotKind, SlotRef, TagFilter, TagId, VerbDef};
+use ol_physics_bevy::ol_physics::{BodyDesc, BodyId, BodyKind, Layer, ShapeRef};
+use ol_physics_bevy::{Physics, PhysicsStreaming, PhysicsSystems};
+use ol_records::RecordId;
+use ol_tunables_bevy::TunablesPlugin;
+use ol_world::{Placement, PlacementClass, PlacementFlags, RecordRef, WorldspaceId};
+use ol_world_bevy::{PromoteToEntity, WorldOverlay};
 use smallvec::{SmallVec, smallvec};
 
 use super::*;
@@ -267,9 +267,9 @@ fn leaving_mid_move_writes_where_it_stands() {
 
 /// A claim on the chair's seat by actor 9.
 fn claim_seat(app: &mut App) {
-    let terms = sf_interaction::SlotTerms { group: None, queue: None, reach: 0.0, users: TagFilter::default(), enabled: true };
+    let terms = ol_interaction::SlotTerms { group: None, queue: None, reach: 0.0, users: TagFilter::default(), enabled: true };
     let op = Op::Claim { slot: SlotRef { placement: CHAIR, slot: 0 }, terms, tags: SmallVec::new() };
-    let user = sf_interaction::UserKey::Actor(sf_ids::ActorKey(9));
+    let user = ol_interaction::UserKey::Actor(ol_ids::ActorKey(9));
     app.world_mut().write_message(ClaimRequest(Request { user, priority: 20, op }));
     fixed(app, 1);
 }
@@ -317,8 +317,8 @@ fn start_pose() -> WorldTransform {
 
 #[test]
 fn a_lead_in_use_is_found_by_its_slot_verb_and_bounds_turn_with_the_seat() {
-    use sf_interaction::data::{Vocabulary, register_kinds};
-    use sf_records::{RecordDb, RecordFormat, apply_record_file};
+    use ol_interaction::data::{Vocabulary, register_kinds};
+    use ol_records::{RecordDb, RecordFormat, apply_record_file};
     let ron = r#"[
         define(kind: "sf.interact.prop_class", id: "chair", value: (keypoints: { "back_top": "top" })),
         define(kind: "sf.interact.use", id: "chair.carry", value: (hands: both, grips: { "left": (at: "back_top"), "right": (at: "back_top") }, clips: "c")),
@@ -328,7 +328,7 @@ fn a_lead_in_use_is_found_by_its_slot_verb_and_bounds_turn_with_the_seat() {
     register_kinds(&mut db).unwrap();
     let src = db.add_source("t", &[]);
     apply_record_file(&mut db, src, ron, RecordFormat::Ron).unwrap();
-    let (table, issues) = sf_interaction::object_use::ObjectUseTable::from_db(&db, &Vocabulary::default());
+    let (table, issues) = ol_interaction::object_use::ObjectUseTable::from_db(&db, &Vocabulary::default());
     assert!(issues.is_empty(), "{issues:?}");
     let chair = RecordId::new("chair");
     assert_eq!(furniture::lead_in(&table, &chair, TagId::of("sit")).map(|u| u.id.as_str()), Some("chair.pull_out"));
@@ -341,8 +341,8 @@ fn a_lead_in_use_is_found_by_its_slot_verb_and_bounds_turn_with_the_seat() {
 
 /// The object-use table with the chair class weighing `mass` kg.
 fn chair_mass(app: &mut App, mass: f32) {
-    use sf_interaction::data::{Vocabulary, register_kinds};
-    use sf_records::{RecordDb, RecordFormat, apply_record_file};
+    use ol_interaction::data::{Vocabulary, register_kinds};
+    use ol_records::{RecordDb, RecordFormat, apply_record_file};
     let ron = format!(r#"[ define(kind: "sf.interact.prop_class", id: "chair", value: (keypoints: {{ "seat": "top" }}, mass_kg: {mass:?})) ]"#);
     let mut db = RecordDb::new();
     register_kinds(&mut db).unwrap();
@@ -351,7 +351,7 @@ fn chair_mass(app: &mut App, mass: f32) {
     assert!(rebuild_object_use_data(app.world_mut(), &db, &Vocabulary::default()));
 }
 
-fn world(app: &App) -> &sf_physics_bevy::sf_physics::PhysicsWorld {
+fn world(app: &App) -> &ol_physics_bevy::ol_physics::PhysicsWorld {
     app.world().resource::<Physics>().world(&ws()).unwrap()
 }
 
@@ -437,7 +437,7 @@ fn carried() -> (App, BodyId, WorldTransform) {
 }
 
 /// `overlay` has the chair upright on the floor under `held`, facing as it was carried, at home there.
-fn assert_put_down(overlay: &sf_world::PlacementOverlay, held: &WorldTransform) {
+fn assert_put_down(overlay: &ol_world::PlacementOverlay, held: &WorldTransform) {
     let to = overlay.placed(CHAIR).expect("in the overlay").1.transform;
     let moved = held.pos.delta_f32(to.pos);
     assert!((to.pos.to_f64().y - 0.45).abs() < 0.01 && moved.x.hypot(moved.z) < 1e-4, "on the floor below: {:?}", to.pos);
@@ -455,7 +455,7 @@ fn a_save_puts_a_carried_chair_on_the_floor_and_changes_nothing_live() {
     let live = app.world().resource::<WorldOverlay>().0.read().unwrap().clone();
     let mut copy = live.clone();
     furniture::persist_moved_furniture(app.world(), &mut copy);
-    assert_put_down(&sf_world::PlacementOverlay::from_bytes(&copy.to_bytes()).unwrap(), &held);
+    assert_put_down(&ol_world::PlacementOverlay::from_bytes(&copy.to_bytes()).unwrap(), &held);
 
     assert_eq!(*app.world().resource::<WorldOverlay>().0.read().unwrap(), live);
     assert!(live.placed(CHAIR).is_none());
@@ -479,7 +479,7 @@ fn a_chair_whose_cell_unloads_while_it_is_carried_is_put_down() {
             furniture::leave(app.world_mut(), PlacementId(5), false);
             let mut physics = app.world_mut().resource_mut::<Physics>();
             let w = physics.world_mut(&ws()).unwrap();
-            let below = sf_controller::ProbeQuery::ray(WorldPos::ORIGIN.offset(Vec3::new(5.0, 1.0, 5.0)), Vec3::NEG_Y, 5.0);
+            let below = ol_controller::ProbeQuery::ray(WorldPos::ORIGIN.offset(Vec3::new(5.0, 1.0, 5.0)), Vec3::NEG_Y, 5.0);
             let (floor, _) = w.probe(Layer::STATIC).cast(&below).expect("the floor");
             assert!(w.remove(floor));
         }
@@ -498,7 +498,7 @@ fn a_save_writes_a_sliding_chair_where_it_is() {
     let (mut app, _, _) = app(BodyKind::Fixed, true);
     app.world_mut().write_message(PromoteFurniture { placement: CHAIR });
     fixed(&mut app, 1);
-    let mut copy = sf_world::PlacementOverlay::new();
+    let mut copy = ol_world::PlacementOverlay::new();
     furniture::persist_moved_furniture(app.world(), &mut copy);
     assert!(copy.placed(CHAIR).is_none(), "not moved yet");
     // On a base 1 m above the floor, with nothing right below it.
@@ -520,7 +520,7 @@ fn a_piece_without_a_class_turns_and_rests_with_no_home_and_a_save_has_it_in_mid
     app.world_mut().resource_mut::<Furniture>().list(&ws(), CELL, placement(), None);
     app.world_mut().write_message(PromoteFurniture { placement: CHAIR });
     let turned = |ticks: u8| WorldTransform { rotation: Quat::from_rotation_y(f32::from(ticks) * 0.05) * start().rotation, ..start() };
-    let has = |overlay: &sf_world::PlacementOverlay, ticks: u8| {
+    let has = |overlay: &ol_world::PlacementOverlay, ticks: u8| {
         let to = overlay.placed(CHAIR).expect("written").1.transform;
         assert!(to.pos.delta_f32(start().pos).length() < 1e-3 && to.rotation.angle_between(turned(ticks).rotation) < 1e-3, "{to:?}");
         assert!(overlay.state(CHAIR, HOME_STATE_OWNER).is_none(), "no home");

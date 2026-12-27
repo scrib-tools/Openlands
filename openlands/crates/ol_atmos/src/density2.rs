@@ -3,7 +3,7 @@
 //! sharpness (github.com/Fishypants/cloudscape, MIT (c) 2026 Michael Cook, commit 3bd765e1,
 //! `index.html` :392-437, :1124-1129; `octW` :1745). Its km are our metres x 1000.
 //!
-//! CPU twin of the v2 functions in `sf_atmos_bevy/src/shaders/cloud_common.wesl` (`cloud_profile`,
+//! CPU twin of the v2 functions in `ol_atmos_bevy/src/shaders/cloud_common.wesl` (`cloud_profile`,
 //! `profile_gradient`, `cloud_base`, `erode_octave`, `sharpen`): change both together. The
 //! texture fetches stay on the GPU; these take the fetched texels.
 
@@ -28,7 +28,7 @@ pub const MID_OFFSET_M: [f64; 3] = [17_300.0, 5_100.0, -9_700.0];
 pub const FINE_SKIP: f32 = 0.003;
 
 /// The v2 knobs (`sky.clouds.noise.*`, `sky.clouds.shape.*`, `sky.clouds.extinction_per_m`; the
-/// defaults are the tunables', `sf_atmos_bevy::shape2`).
+/// defaults are the tunables', `ol_atmos_bevy::shape2`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Shape2 {
     /// Shape texture tile, metres (a 16 384 / n divisor after [`Shape2::snapped`]).

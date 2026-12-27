@@ -1,11 +1,11 @@
 //! Furniture and race census (`mw_bake::census`, motion-generation.md MG4)
 //! on the real game data: sanity only, it finds seat, table and bed bands.
 //! Skips (passes) without a Morrowind install. `-- --nocapture` prints the
-//! census tables (measurement); `bevyrrowind furniture-census` writes them.
+//! census tables (measurement); `scrib furniture-census` writes them.
 
 use mw_bake::census::{self, Kind};
 use mw_install::MorrowindInstall;
-use sf_vfs::Vfs;
+use ol_vfs::Vfs;
 
 #[test]
 fn census_finds_seat_table_and_bed_bands() {

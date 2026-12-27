@@ -4,8 +4,8 @@ use std::time::Duration;
 
 use bevy_math::Quat;
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
-use sf_sky::exposure::Anchor;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_sky::exposure::Anchor;
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use super::*;
 

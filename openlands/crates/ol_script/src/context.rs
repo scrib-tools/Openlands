@@ -119,7 +119,7 @@ pub enum Status {
     },
 }
 
-/// Per-context counters (feed `sf_diag` in L2).
+/// Per-context counters (feed `ol_diag` in L2).
 #[derive(Clone, Debug, Default)]
 pub struct ContextStats {
     pub calls: u64,
@@ -514,7 +514,7 @@ impl ScriptContext {
     pub fn is_running(&self) -> bool {
         self.status == Status::Running
     }
-    /// The Luau state, for API layers (`sf_script_bevy`) and tests.
+    /// The Luau state, for API layers (`ol_script_bevy`) and tests.
     pub fn lua(&self) -> &Lua {
         &self.lua
     }
@@ -598,7 +598,7 @@ impl ScriptContext {
             FaultKind::Timeout => self.stats.aborts += 1,
             _ => self.stats.errors += 1,
         }
-        log::warn!(target: "sf_script", "[{}] {label}: {message}", self.config.id);
+        log::warn!(target: "ol_script", "[{}] {label}: {message}", self.config.id);
         self.diagnostics.push(ScriptDiagnostic {
             context: self.config.id.clone(),
             kind: Some(kind),
@@ -616,7 +616,7 @@ impl ScriptContext {
 
     /// Suspends the context for the session.
     pub fn suspend(&mut self, reason: String) {
-        log::warn!(target: "sf_script", "[{}] suspended: {reason}", self.config.id);
+        log::warn!(target: "ol_script", "[{}] suspended: {reason}", self.config.id);
         self.diagnostics.push(ScriptDiagnostic {
             context: self.config.id.clone(),
             kind: None,

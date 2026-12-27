@@ -11,33 +11,33 @@ main view.
 **Cameras.** The exterior camera is spawned in `mw_exterior_bevy/src/exterior.rs:788` (`Camera3d`, `Hdr`, `FloatingOrigin`,
 `StreamingAnchor::visual()`, `SkyCamera`, optional `TerrainCamera`, SSAO/prepass components, `exterior.rs:795-843`). The UI is a
 `Camera2d` at order 1 (`exterior.rs:869`). No other `Camera3d` exists in the exterior: water, sky, atmosphere, GI and fog extract
-the main camera and add passes in its `Core3d` schedule (`sf_water_bevy/src/render.rs`, `sf_atmos_bevy/src/render.rs:1-3`).
+the main camera and add passes in its `Core3d` schedule (`ol_water_bevy/src/render.rs`, `ol_atmos_bevy/src/render.rs:1-3`).
 
-**Views per frame** (what `sf_diag::views::ViewKind` counts: `Main`, `Cascade`, `LampFace`, `Other`, `sf_diag/src/views.rs:5-17`):
+**Views per frame** (what `ol_diag::views::ViewKind` counts: `Main`, `Cascade`, `LampFace`, `Other`, `ol_diag/src/views.rs:5-17`):
 - `main`: the camera.
 - `cascade<i>`: sun cascades per `sg.shadows` level: 1 on Extremely low (120 m), 3 on Low/Medium/High (160/190/205 m), 4 on
-  Ultra (280 m), live (`shadow.sun.cascades`; records `bevyrrowind/base/records/graphics_presets.ron`, tunables T5b)
-  (built by `sf_sky_bevy::CascadeSplits`). The moon is a second directional light (`MoonLight`)
-  that spawns with shadows off and has them switched per frame by `apply_lights` (`sf_sky_bevy/src/lib.rs:470-476, 682`), so a night frame can have moon cascades.
-- `lamp.face<f>` / `lamp.spot`: point-light cube faces, six per shadowed lamp. `PointShadowBudget` (`sf_sky_bevy/src/shadow_budget.rs:51`)
+  Ultra (280 m), live (`shadow.sun.cascades`; records `scrib/base/records/graphics_presets.ron`, tunables T5b)
+  (built by `ol_sky_bevy::CascadeSplits`). The moon is a second directional light (`MoonLight`)
+  that spawns with shadows off and has them switched per frame by `apply_lights` (`ol_sky_bevy/src/lib.rs:470-476, 682`), so a night frame can have moon cascades.
+- `lamp.face<f>` / `lamp.spot`: point-light cube faces, six per shadowed lamp. `PointShadowBudget` (`ol_sky_bevy/src/shadow_budget.rs:51`)
   caps shadowed lamps (default 8 at 512 px; fade 35-45 m is the builtin mod's `sf.tunable` record `shadow.lamp.fade_m`; per preset
   level `sg.shadows`: 0/0/6/8/12 from Extremely low to Ultra). Face caching is **vendored `bevy_pbr`'s** `skip_unchanged_shadow_views`
-  (`vendor/bevy_pbr/src/lib.rs:410`) plus the lamp cache (`sf_sky_bevy::lamp_cache`); the old `sf_shadow_cache_bevy` was
+  (`vendor/bevy_pbr/src/lib.rs:410`) plus the lamp cache (`ol_sky_bevy::lamp_cache`); the old `ol_shadow_cache_bevy` was
   deleted 2026-11-29 (shadow fix F3).
-- `other` (extra depth views drawn by Bevy's shadow pass through `sf_sky_bevy::sun_view`, `sun_view.rs:1-30`, only on redraw
-  frames): rain occlusion map (`sf_precip_bevy/src/occlusion.rs`) and the surface shelter and canopy maps
-  (`sf_surface_bevy/src/lib.rs:212-213`).
-- Not views: probe GI traces rays in compute through Solari's scene plugin (`sf_gi_bevy`), and only in interiors, High/Ultra
+- `other` (extra depth views drawn by Bevy's shadow pass through `ol_sky_bevy::sun_view`, `sun_view.rs:1-30`, only on redraw
+  frames): rain occlusion map (`ol_precip_bevy/src/occlusion.rs`) and the surface shelter and canopy maps
+  (`ol_surface_bevy/src/lib.rs:212-213`).
+- Not views: probe GI traces rays in compute through Solari's scene plugin (`ol_gi_bevy`), and only in interiors, High/Ultra
   (`exterior.rs:346-353`); the sky environment map is Bevy's `AtmosphereEnvironmentMapLight` (time-sliced by
-  `sf_sky_bevy::EnvMapRefresh`, `--off envslice`); the far shadow is a map read by materials (`sf_lod_bevy` `FarShadowInput`).
+  `ol_sky_bevy::EnvMapRefresh`, `--off envslice`); the far shadow is a map read by materials (`ol_lod_bevy` `FarShadowInput`).
 
 **Plugins that drive the render** (`exterior.rs`): `DefaultPlugins` (`:287`), `WorldStreamingPlugin` (`:295`), `ScenePlugin`
-(`:299`), `SkyPlugin` (`:360`), `sf_atmos_bevy` clouds and fog (`:441, :478`), `FarFieldPlugin` (`:483`), `TerrainPlugin`
-(`:499`), `sf_water_bevy`, `sf_wind_bevy` (`:429`), `sf_gi_bevy` (interiors).
+(`:299`), `SkyPlugin` (`:360`), `ol_atmos_bevy` clouds and fog (`:441, :478`), `FarFieldPlugin` (`:483`), `TerrainPlugin`
+(`:499`), `ol_water_bevy`, `ol_wind_bevy` (`:429`), `ol_gi_bevy` (interiors).
 
 ### A picture of the view
 
-`sf_view_picture_bevy` (`ViewPictures`: `ask(size)`, `answer(id)`, `cancel`) shrinks the game's view (the last active `GameView` camera
+`ol_view_picture_bevy` (`ViewPictures`: `ask(size)`, `answer(id)`, `cancel`) shrinks the game's view (the last active `GameView` camera
 with pixels) for a save's picture. Never seen or timed on a GPU yet.
 - **Pass** `view_picture` (`src/render.rs`), in `Core3d` after `Core3dSystems::PostProcess`, before Bevy's `ui_pass` and `upscaling`: the view
   is tonemapped, at output size (TAA and DLSS resolve in `EarlyPostProcess`; the main texture is always the target's size) and without
@@ -48,16 +48,16 @@ with pixels) for a save's picture. Never seen or timed on a GPU yet.
 - Nobody asks: one resource check per 3D camera and frame. The pipeline compiles in the background at the first question.
 - No view, a minimised window or a broken shader answers `None`. An answer carries its question's id, so a late one reaches nobody.
 
-**The perf suite.** `bevyrrowind perf suite <tag> [scenarios] [--repeat N] [--resolution WxH] [--off a,b] [--arg=--scene]
-[--env K=V] [--floor]` (`bevyrrowind/apps/bevyrrowind/src/perf/cli.rs:137`). Scenarios are `SCENARIOS` (`cli.rs:25`): balmora,
+**The perf suite.** `scrib perf suite <tag> [scenarios] [--repeat N] [--resolution WxH] [--off a,b] [--arg=--scene]
+[--env K=V] [--floor]` (`scrib/apps/scrib/src/perf/cli.rs:137`). Scenarios are `SCENARIOS` (`cli.rs:25`): balmora,
 seyda_neen, red_mountain, run, balmora_walk (+ `_night`), balmora_night, flight, census (interior), light_lab; each launches the
 game with `--bench <json> --bench-out --resolution`. Before each run it waits for a quiet machine (no busy process, GPU and CPU
 idle) and retries busy runs (`cli.rs:437, 501`); results go to `target/perf/<tag>/summary.md` (`cli.rs:371-402`).
-In the game, `--bench` adds (`mw_devtools_bevy/src/perf.rs:164-192`) `SfDiagPlugin` (frame times, Bevy diagnostics, scenario
-camera path, JSON/CSV report), `RenderDiagnosticsPlugin` (GPU pass timings, unless `BEVYRROWIND_NO_GPU_TIMERS`), `ChurnPlugin`, `FramePhasePlugin`
-(`main/busy/ms`, `render/thread/ms`, `render/acquire/ms`, `render/graph/ms`, `render/present/ms`, `sf_diag_bevy/src/phases.rs:1-18`),
+In the game, `--bench` adds (`mw_devtools_bevy/src/perf.rs:164-192`) `OlDiagPlugin` (frame times, Bevy diagnostics, scenario
+camera path, JSON/CSV report), `RenderDiagnosticsPlugin` (GPU pass timings, unless `SCRIB_NO_GPU_TIMERS`), `ChurnPlugin`, `FramePhasePlugin`
+(`main/busy/ms`, `render/thread/ms`, `render/acquire/ms`, `render/graph/ms`, `render/present/ms`, `ol_diag_bevy/src/phases.rs:1-18`),
 `RenderViewsPlugin` (per-view counts) and asset churn plugins. Untraced stage walls (2026-11-15, M1/M3 of
-`superfargoth/docs/research/cpu-frame-audit-2026-11-15.md`; `sf_diag_bevy/src/{stages,encode}.rs`): `stage/main/<schedule>`
+`openlands/docs/research/cpu-frame-audit-2026-11-15.md`; `ol_diag_bevy/src/{stages,encode}.rs`): `stage/main/<schedule>`
 (first .. last), `stage/render/<set>` (extract_commands .. cleanup, completion-to-completion), `stage/render/{camera_driver,
 graph_submit}`; per encoder `encode/<system>/{sum,max,count}`, `encode/finish_critical`, `encode/finish_wall`,
 `encode/submit` (vendored `bevy_render` `renderer/encode_timing.rs`, `bevy_core_pipeline` `schedule.rs`). Submit split
@@ -67,11 +67,11 @@ write_texture}/{calls,bytes}` count every call through `RenderQueue` (inherent m
 `encode/poll` times the opt-in poll before the main submit (`schedule.rs:323`, `encode_timing.rs:118-140`). Passes are not
 counted (56+ direct `begin_*_pass` sites).
 
-**Report sections** (`sf_diag/src/markdown.rs`): Gates, GPU passes (GPU ms, p95, CPU ms), Per-frame costs (ms counters: mean, p95,
+**Report sections** (`ol_diag/src/markdown.rs`): Gates, GPU passes (GPU ms, p95, CPU ms), Per-frame costs (ms counters: mean, p95,
 max), Gauges (counts, sizes), Churn, Hitches (frames over `max(2.5 x median, 25 ms)`, `report.rs:224`, with the counters that
 changed). The suite summary adds columns for entities, meshes, point lights, CPU %, `views/all/{count,items,batch_sets,work_items}`,
 `preprocess/bind_groups` and the `scene/*` gauges (`cli.rs:372-387`). Per-view counters are `views/<kind>/{count,items,bins,
-batch_sets,work_items,pipelines,instance_*}` and `views/all/pipelines_distinct` (`sf_diag/src/views.rs:11-18`), one frame behind.
+batch_sets,work_items,pipelines,instance_*}` and `views/all/pipelines_distinct` (`ol_diag/src/views.rs:11-18`), one frame behind.
 
 ## Bevy features used
 
@@ -81,33 +81,33 @@ timers above), vendored `bevy_pbr` shadow-view skipping. See `bevy/` pages when 
 ## Switches and counters
 
 `--off shadows|lights|movershadows|lampfilter|softshadows|contactshadows|ssao|bloom|gi|envslice|clouds|fog|froxels|
-sky|terrain|particles|actors|walkers|physics|precipocc|surface` (`mw_game_core/src/perf.rs`). Env `BEVYRROWIND_WINDOW`, `BEVYRROWIND_PRESENT`, `BEVYRROWIND_DLSS`;
-`BEVYRROWIND_POLL_BEFORE_SUBMIT=1` (wgpu `maintain` moves from `encode/submit` to `encode/poll`, meta `poll_before_submit: on`)
-and `BEVYRROWIND_NO_GPU_TIMERS=1` (bench without `RenderDiagnosticsPlugin`: every `render/*/elapsed_gpu|cpu` column empty, meta
+sky|terrain|particles|actors|walkers|physics|precipocc|surface` (`mw_game_core/src/perf.rs`). Env `SCRIB_WINDOW`, `SCRIB_PRESENT`, `SCRIB_DLSS`;
+`SCRIB_POLL_BEFORE_SUBMIT=1` (wgpu `maintain` moves from `encode/submit` to `encode/poll`, meta `poll_before_submit: on`)
+and `SCRIB_NO_GPU_TIMERS=1` (bench without `RenderDiagnosticsPlugin`: every `render/*/elapsed_gpu|cpu` column empty, meta
 `gpu_timers: off`, DLSS check skipped) (`mw_devtools_bevy/src/perf.rs:166-178, 396-415`; `perf/cli.rs:1034`). Both stay env
 switches (diagnostics and process wiring, read once at startup), not tunables (tunables T4).
 
-Who upscales: `render.upscaler` (`dlss|auto|fsr`, default `dlss`; FSR 3.1 on every GPU, `sf_upscale_bevy`), resolved in `sf_sky_bevy/src/upscale.rs`
+Who upscales: `render.upscaler` (`dlss|auto|fsr`, default `dlss`; FSR 3.1 on every GPU, `ol_upscale_bevy`), resolved in `ol_sky_bevy/src/upscale.rs`
 (`Upscaling::resolve`; TAA where the choice cannot run), `render.fsr.sharpness`. `ActiveUpscaling` is what runs.
 
 Tunables (T5a): `render.upscaling` (`off|taa|auto|native|dlaa|quality|balanced|performance|ultra-performance`; `--dlss` at
-`CommandLine`, alias `BEVYRROWIND_DLSS`; F4 sets it at the console layer) into `UpscalingSetting`; `render.dlss.model`
+`CommandLine`, alias `SCRIB_DLSS`; F4 sets it at the console layer) into `UpscalingSetting`; `render.dlss.model`
 (`default|e|f|j|k|l|m`: which DLSS network runs, NVIDIA's own pick per mode by default, `k` on Medium and Extremely Low through `sg.post`; rebuilds the context live) into
 `DlssModel`; `render.bloom` and
 `render.bloom.intensity` (`--off bloom`) on `ViewQualityCamera` views. Prepasses and MSAA follow their consumers live
-(`sf_sky_bevy/src/quality.rs` `prepasses_follow_consumers`): depth + motion vectors for contact shadows, GTAO or a temporal
+(`ol_sky_bevy/src/quality.rs` `prepasses_follow_consumers`): depth + motion vectors for contact shadows, GTAO or a temporal
 resolve, normals for GTAO, MSAA off under GTAO or TAA/DLSS, else the view's `ViewPrepassBase` (`--prepass`); skipped on the
 ray-traced path. `render.gi.probes` is `Restart` (the GI plugin is added at start; console `render.gi` toggles it live).
 
 Schedule executors (perf pass 2026-12-06): `app.executor.single.{pre_update,update,post_update,fixed_update}` (`update` and
 `fixed_update` on since 2026-12-23, the others off = Bevy's multithreaded executor) put that schedule on Bevy's `SingleThreadedExecutor`, live, applied in the next `First`
-(`sf_app_bevy/src/executors.rs`, added in `mw_exterior_bevy/src/exterior.rs` after `phase::add`). Headless: 384 small systems
+(`ol_app_bevy/src/executors.rs`, added in `mw_exterior_bevy/src/exterior.rs` after `phase::add`). Headless: 384 small systems
 cost 0.52 us each under the multithreaded executor, 0.05 single-threaded (`measure_small_system_schedules`).
-Resting systems: `app.idle.rest` (on, live) stands over run conditions made with `sf_tunables_bevy::rest::when(due)`: off, those systems start
+Resting systems: `app.idle.rest` (on, live) stands over run conditions made with `ol_tunables_bevy::rest::when(due)`: off, those systems start
 every time and return at once, so `ab app.idle.rest true,false` measures them. It pays where a system fetches much or one condition covers a set,
 and in the multithreaded schedules.
 
-Render-thread fixes (perf render pass 2026-12-06): particles upload only the runs their emitters wrote this frame, runs less than `mw.particles.upload_gap` particles apart joined (`mw_assets::particles::ParticleUpload`; the `ShaderBuffer` asset carries the whole buffer only when it grows), and emitters farther than `mw.particles.far_from_m` can move once in `mw.particles.far_every` frames, in equal turns (`FarRate`; 1 = off, the default until looked at); GPU light clustering keeps each view's buffers across frames (vendored `bevy_pbr` `cluster/gpu.rs`, live `render.cluster.keep_gpu_buffers`, off = stock). Render-app trace slicing: `bevyrrowind/tools/trace_render.py` (hand-off per frame, Render sets by the stage marks).
+Render-thread fixes (perf render pass 2026-12-06): particles upload only the runs their emitters wrote this frame, runs less than `mw.particles.upload_gap` particles apart joined (`mw_assets::particles::ParticleUpload`; the `ShaderBuffer` asset carries the whole buffer only when it grows), and emitters farther than `mw.particles.far_from_m` can move once in `mw.particles.far_every` frames, in equal turns (`FarRate`; 1 = off, the default until looked at); GPU light clustering keeps each view's buffers across frames (vendored `bevy_pbr` `cluster/gpu.rs`, live `render.cluster.keep_gpu_buffers`, off = stock). Render-app trace slicing: `scrib/tools/trace_render.py` (hand-off per frame, Render sets by the stage marks).
 
 ## Known limits
 
@@ -116,5 +116,5 @@ Render-thread fixes (perf render pass 2026-12-06): particles upload only the run
 
 ## Specs
 
-[`frame-budget.md`](../../../superfargoth/docs/specs/frame-budget.md): the frame target, the share of each system, the gate for a new feature.
-`superfargoth/docs/specs/diag.md`, `shadows.md`, `sky-lighting.md`, `gi.md`.
+[`frame-budget.md`](../../../openlands/docs/specs/frame-budget.md): the frame target, the share of each system, the gate for a new feature.
+`openlands/docs/specs/diag.md`, `shadows.md`, `sky-lighting.md`, `gi.md`.

@@ -1,13 +1,13 @@
 //! `IN49a` headless tests: made-up objects, verbs and states from record files alone, through the real plugin (a
 //! command, the scripts' slot, the gates, the default): what a use changes, refuses, asks of the host and saves.
 
-use sf_ids::PlayerKey;
-use sf_interaction::data::{ObjectFacts, Vocabulary, register_kinds};
-use sf_interaction::{LIT, TagId, UserKey};
-use sf_records::{RecordDb, RecordFormat, RecordId, SourceId, apply_record_file};
-use sf_script_bevy::sf_script::Handle;
-use sf_script_bevy::{PLAYER, ScriptsPlugin};
-use sf_tunables_bevy::TunablesPlugin;
+use ol_ids::PlayerKey;
+use ol_interaction::data::{ObjectFacts, Vocabulary, register_kinds};
+use ol_interaction::{LIT, TagId, UserKey};
+use ol_records::{RecordDb, RecordFormat, RecordId, SourceId, apply_record_file};
+use ol_script_bevy::ol_script::Handle;
+use ol_script_bevy::{PLAYER, ScriptsPlugin};
+use ol_tunables_bevy::TunablesPlugin;
 
 use super::*;
 
@@ -137,7 +137,7 @@ fn offers(app: &App) -> Vec<TagId> {
     let w = app.world();
     let def = w.resource::<InteractionDefs>().get(GONG).expect("indexed");
     let tags = w.resource::<InteractionStateTags>().tags(GONG);
-    sf_interaction::rank_verbs(def, GONG, tags, |_| true).iter().map(|v| v.verb).collect()
+    ol_interaction::rank_verbs(def, GONG, tags, |_| true).iter().map(|v| v.verb).collect()
 }
 
 #[test]

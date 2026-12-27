@@ -8,7 +8,7 @@ use crate::widgets::role;
 fn classes_of(ui: &mut Ui, name: &str) -> Vec<String> {
     let mut parts = ui
         .world_mut()
-        .query::<(&sf_ui_bevy::UiPart, &sf_ui_css::UiClass)>();
+        .query::<(&ol_ui_bevy::UiPart, &ol_ui_css::UiClass)>();
     parts
         .iter(ui.world())
         .filter(|(part, _)| part.0 == name)

@@ -2,11 +2,11 @@
 //! [`super`], a wall across it. One `update` is one frame and one fixed tick. What it looks like nobody has judged here.
 
 use bevy_transform::components::Transform;
-use sf_physics_bevy::ItemPivot;
-use sf_shots_bevy::look::HeldLooks;
-use sf_tunables_bevy::{SetBy, SetTunable};
-use sf_world_bevy::big_space::prelude::CellCoord;
-use sf_world_bevy::from_grid;
+use ol_physics_bevy::ItemPivot;
+use ol_shots_bevy::look::HeldLooks;
+use ol_tunables_bevy::{SetBy, SetTunable};
+use ol_world_bevy::big_space::prelude::CellCoord;
+use ol_world_bevy::from_grid;
 
 use super::*;
 use crate::cast::bolt_look_tests::drawable;

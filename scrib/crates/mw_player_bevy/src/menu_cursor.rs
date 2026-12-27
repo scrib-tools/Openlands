@@ -2,10 +2,10 @@
 //! (`ui-adapter.md` "Gamepad in play"). In play `grab_cursor` hides it.
 
 use bevy_ecs::prelude::*;
-use sf_console_bevy::ConsoleOpen;
-use sf_player_bevy::MenuCursor;
-use sf_ui::{Device, Layer};
-use sf_ui_bevy::{InputMode, ScreenStackRes};
+use ol_console_bevy::ConsoleOpen;
+use ol_player_bevy::MenuCursor;
+use ol_ui::{Device, Layer};
+use ol_ui_bevy::{InputMode, ScreenStackRes};
 
 use crate::{PlayerMode, wants_grab};
 

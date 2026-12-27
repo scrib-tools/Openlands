@@ -6,21 +6,21 @@ use std::time::Instant;
 
 use bevy::mesh::skinning::SkinnedMesh;
 use bevy::prelude::*;
-use sf_anim_bevy::AnimLod;
+use ol_anim_bevy::AnimLod;
 
 use crate::{CharacterBody, CrowdStats, OutfitCacheKey};
 
 fn app() -> App {
     let mut app = App::new();
     crate::crowd::add(&mut app);
-    app.insert_resource(sf_diag_bevy::DiagCounters::default());
+    app.insert_resource(ol_diag_bevy::DiagCounters::default());
     app
 }
 
 fn key() -> OutfitCacheKey {
     OutfitCacheKey {
         skeleton: String::new(),
-        outfit: sf_character::OutfitKey(0),
+        outfit: ol_character::OutfitKey(0),
         lod: 0,
         shape: 0,
         bodies: crate::SmoothBodies::default(),

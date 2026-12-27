@@ -1,9 +1,9 @@
-//! Which joint strikes (C6f; `bevyrrowind/docs/specs/combat-adapter.md` "Creature fighters: design"): a creature's
+//! Which joint strikes (C6f; `scrib/docs/specs/combat-adapter.md` "Creature fighters: design"): a creature's
 //! attack clip names no weapon, so the strike volume rides the joint that moves furthest, in root space, from the
 //! clip's first frame to its hit, weighed by how much ahead of the body it is at the hit: the head for a bite, a
 //! forelimb for a claw. A tail that swings along behind the body never strikes (BG-422): fighters face what they hit.
 
-use sf_anim::{Clip, LocalPose, ModelPose, Skeleton};
+use ol_anim::{Clip, LocalPose, ModelPose, Skeleton};
 
 /// The joint (never a root joint or the root-motion joint) whose root-space position at `hit_s` is furthest from its
 /// position at the clip's first frame, times the cosine of its bearing at the hit (+Z ahead; behind the body = 0). Only
@@ -14,7 +14,7 @@ pub fn strike_joint(skeleton: &Skeleton, clip: &Clip, hit_s: f32) -> Option<usiz
     let (mut local, mut model) = (LocalPose::new(n), ModelPose::new(n));
     let mut at = |t: f32| -> Vec<bevy_math::Vec3> {
         clip.sample(t, &mut local, None);
-        sf_anim::local_to_model(skeleton, &local, &mut model, &bevy_math::Affine3A::IDENTITY);
+        ol_anim::local_to_model(skeleton, &local, &mut model, &bevy_math::Affine3A::IDENTITY);
         (0..n).map(|j| model.translation(j)).collect()
     };
     let first = at(0.0);
@@ -41,8 +41,8 @@ pub const HIT_SAMPLES: u8 = 8;
 #[derive(Clone, Debug)]
 pub struct StrikeMeasure {
     pub joint: usize,
-    pub track: sf_anim::SocketTrack,
-    pub geometry: Option<sf_combat::npc::MoveGeometry>,
+    pub track: ol_anim::SocketTrack,
+    pub geometry: Option<ol_combat::npc::MoveGeometry>,
 }
 
 /// What [`measure_strike`] needs of a move besides its skeleton and clip.
@@ -71,12 +71,12 @@ pub struct StrikeSpec {
 pub fn measure_strike(skeleton: &Skeleton, clip: &Clip, spec: &StrikeSpec) -> Option<StrikeMeasure> {
     let StrikeSpec { hit_s, window, segment, radius_m, target_m, travel_m, turn_deg_per_s, hz } = *spec;
     let joint = strike_joint(skeleton, clip, hit_s)?;
-    let track = sf_anim::sample_socket_track(skeleton, clip, joint, hz);
+    let track = ol_anim::sample_socket_track(skeleton, clip, joint, hz);
     let geometry = window.and_then(|(a, b)| {
         let b = b.max(a);
         let samples = (0..=HIT_SAMPLES).map(|i| a + (b - a) * f32::from(i) / f32::from(HIT_SAMPLES));
         let points: Vec<_> = samples.flat_map(|t| [track.point(t, segment.0), track.point(t, segment.1)]).collect();
-        sf_combat::npc::MoveGeometry::measure(travel_m, points, radius_m, target_m, turn_deg_per_s * a)
+        ol_combat::npc::MoveGeometry::measure(travel_m, points, radius_m, target_m, turn_deg_per_s * a)
     });
     Some(StrikeMeasure { joint, track, geometry })
 }
@@ -84,7 +84,7 @@ pub fn measure_strike(skeleton: &Skeleton, clip: &Clip, spec: &StrikeSpec) -> Op
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sf_anim::{ClipRules, CookSettings, cook_clip, fixtures};
+    use ol_anim::{ClipRules, CookSettings, cook_clip, fixtures};
 
     #[test]
     fn the_joint_that_moves_furthest_to_the_hit_strikes() {
@@ -108,10 +108,10 @@ mod tests {
         let seg = (bevy_math::Vec3::ZERO, bevy_math::Vec3::ZERO);
         let m = measure_strike(&s, &clip, &StrikeSpec { hit_s: 0.3, window: Some((0.2, 0.4)), segment: seg, radius_m: 0.35, target_m: 0.3, travel_m: 0.9, turn_deg_per_s: 360.0, hz: 30.0 }).expect("a strike");
         assert_eq!(m.joint, strike_joint(&s, &clip, 0.3).unwrap());
-        assert_eq!(m.track, sf_anim::sample_socket_track(&s, &clip, m.joint, 30.0));
+        assert_eq!(m.track, ol_anim::sample_socket_track(&s, &clip, m.joint, 30.0));
         let g = m.geometry.expect("a window gives a reach");
         let pts: Vec<_> = (0..=HIT_SAMPLES).map(|i| m.track.point(0.2 + 0.2 * f32::from(i) / f32::from(HIT_SAMPLES), seg.0)).flat_map(|p| [p, p]).collect();
-        assert_eq!(g, sf_combat::npc::MoveGeometry::measure(0.9, pts, 0.35, 0.3, 360.0 * 0.2).unwrap());
+        assert_eq!(g, ol_combat::npc::MoveGeometry::measure(0.9, pts, 0.35, 0.3, 360.0 * 0.2).unwrap());
         assert!((g.travel_m - 0.9).abs() < 1e-6);
         assert!(measure_strike(&s, &clip, &StrikeSpec { hit_s: 0.3, window: None, segment: seg, radius_m: 0.35, target_m: 0.3, travel_m: 0.9, turn_deg_per_s: 360.0, hz: 30.0 }).unwrap().geometry.is_none());
     }

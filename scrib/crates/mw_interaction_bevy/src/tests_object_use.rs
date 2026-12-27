@@ -1,13 +1,13 @@
-//! OU3: the base mod's object-use file (`bevyrrowind/base/records/object_use.ron`): it validates with no issue, every
+//! OU3: the base mod's object-use file (`scrib/base/records/object_use.ron`): it validates with no issue, every
 //! binding's layer names a class with uses, every grip's pose exists for the humanoid skeleton; over a real install
 //! (skips without one) every binding matches records and every matched record resolves its class. Counts printed.
 
 use std::collections::BTreeMap;
 
-use sf_interaction::TagId;
-use sf_interaction::data::{BindData, ObjectFacts, register_kinds};
-use sf_interaction_bevy::{InteractionData, ObjectUseData};
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_interaction::TagId;
+use ol_interaction::data::{BindData, ObjectFacts, register_kinds};
+use ol_interaction_bevy::{InteractionData, ObjectUseData};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
 
 use crate::data::PackVocabulary;
 
@@ -41,7 +41,7 @@ fn the_base_mod_object_uses_validate_and_every_binding_names_a_class_with_uses()
     println!("object use: {} classes, {} uses, {} hand poses, {} hand frames", t.classes.len(), t.uses.len(), t.poses.len(), t.frames.len());
     assert!(!t.classes.is_empty(), "the base mod defines prop classes");
     for class in t.classes.keys() {
-        let names: Vec<&str> = t.uses_of(class).map(sf_interaction::object_use::ObjectUse::name).collect();
+        let names: Vec<&str> = t.uses_of(class).map(ol_interaction::object_use::ObjectUse::name).collect();
         println!("  {class}: {names:?}");
         assert!(!names.is_empty(), "{class}: no use");
     }
@@ -53,7 +53,7 @@ fn the_base_mod_object_uses_validate_and_every_binding_names_a_class_with_uses()
             assert!(t.pose(pose, SKELETON).is_some(), "{}: pose {pose} has no {SKELETON} version", u.id);
         }
         for k in &u.keep {
-            if let sf_interaction::object_use::Toward::Body(point) = &k.toward {
+            if let ol_interaction::object_use::Toward::Body(point) = &k.toward {
                 assert!(frame.points.contains_key(point), "{}: body point {point}", u.id);
             }
         }
@@ -76,7 +76,7 @@ fn the_base_mod_object_uses_validate_and_every_binding_names_a_class_with_uses()
 #[test]
 fn the_shipped_map_and_journal_are_held_by_their_two_short_edges_from_behind() {
     use bevy_math::Vec3;
-    use sf_interaction::object_use::{Bounds, GripHand, PropMotion};
+    use ol_interaction::object_use::{Bounds, GripHand, PropMotion};
     let mut db = RecordDb::new();
     apply(&mut db);
     let app = rebuilt(&db);
@@ -100,7 +100,7 @@ fn the_shipped_map_and_journal_are_held_by_their_two_short_edges_from_behind() {
 
 #[test]
 fn a_held_lockpick_or_probe_is_offered_first_on_a_locked_or_trapped_chest_or_door() {
-    use sf_interaction::{TagId, rank_verbs};
+    use ol_interaction::{TagId, rank_verbs};
     let mut db = RecordDb::new();
     apply(&mut db);
     let src = db.add_source("locks", &[]);
@@ -113,10 +113,10 @@ fn a_held_lockpick_or_probe_is_offered_first_on_a_locked_or_trapped_chest_or_doo
     for (class, record) in [("cont", mw_interaction::RecordClass::Container), ("door", mw_interaction::RecordClass::Door)] {
         let code = mw_interaction::bash_def(&id, record);
         let facts = ObjectFacts { record: id.clone(), model: None, class: TagId::of(class) };
-        let sf_interaction_bevy::Resolved::Data(r) = defs.resolve_fresh(&facts, Some(&code)) else { panic!("{class}: no layer") };
+        let ol_interaction_bevy::Resolved::Data(r) = defs.resolve_fresh(&facts, Some(&code)) else { panic!("{class}: no layer") };
         let offers = |tags: &[&str]| {
             let tags: Vec<TagId> = tags.iter().map(|t| TagId::of(t)).collect();
-            rank_verbs(&r.def, sf_world::PlacementId(1), &tags, |_| true).iter().map(|c| c.verb).collect::<Vec<_>>()
+            rank_verbs(&r.def, ol_world::PlacementId(1), &tags, |_| true).iter().map(|c| c.verb).collect::<Vec<_>>()
         };
         let [open, bash, pick, probe] = ["open", "bash", "pick", "probe"].map(TagId::of);
         assert_eq!(offers(&[]), [open], "{class}");
@@ -134,7 +134,7 @@ fn over_a_real_install_every_binding_matches_records_and_each_resolves_its_class
         eprintln!("no Morrowind install detected; skipping");
         return;
     };
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).expect("the install mounts").vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).expect("the install mounts").vfs;
     let mut db = mw_records::load(&vfs, &install.game_files()).expect("the records load").db;
     apply(&mut db);
     let app = rebuilt(&db);

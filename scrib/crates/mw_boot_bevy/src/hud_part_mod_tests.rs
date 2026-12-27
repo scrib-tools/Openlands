@@ -5,11 +5,11 @@ use bevy::input::InputPlugin;
 use bevy::picking::{InteractionPlugin, PickingPlugin};
 use bevy::prelude::*;
 use bevy_enhanced_input::prelude::EnhancedInputPlugin;
-use sf_tunables_bevy::{SetBy, Tunables, TunablesPlugin, Value};
-use sf_ui::SettingsStore;
-use sf_ui_bevy::{HudLayout, SfUiPlugin, UiPart, UiSettingsStore, UiTextPlugin};
-use sf_ui_screens::hud::HudParts;
-use sf_ui_screens::{HudMarks, HudScreen, SfScreensPlugin};
+use ol_tunables_bevy::{SetBy, Tunables, TunablesPlugin, Value};
+use ol_ui::SettingsStore;
+use ol_ui_bevy::{HudLayout, OlUiPlugin, UiPart, UiSettingsStore, UiTextPlugin};
+use ol_ui_screens::hud::HudParts;
+use ol_ui_screens::{HudMarks, HudScreen, OlScreensPlugin};
 
 use super::mod_tests::{choices, options, with_a_mod};
 use super::*;
@@ -29,17 +29,17 @@ pub(super) const CREST: &[u8] = &[
 ];
 
 /// The profile with the mod, whose record file is `rows`: as at the start, and as after it was saved.
-fn load(dir: &std::path::Path, rows: &str) -> sf_mods::LoadedProfile {
+fn load(dir: &std::path::Path, rows: &str) -> ol_mods::LoadedProfile {
     let rows = format!("[{rows}]");
     with_a_mod(dir, "quiet_harbour", &[("mod.toml", MANIFEST.as_bytes()), ("assets/records/hud.ron", rows.as_bytes()), ("assets/ui/harbour/crest.png", CREST)])
 }
 
-fn app(loaded: &sf_mods::LoadedProfile) -> App {
+fn app(loaded: &ol_mods::LoadedProfile) -> App {
     let mut app = App::new();
     add_source(&mut app, loaded.vfs.clone());
     app.add_plugins((MinimalPlugins, TransformPlugin, AssetPlugin::default(), ImagePlugin::default(), bevy::image::TextureAtlasPlugin))
         .add_plugins((bevy::text::TextPlugin, bevy::ui::UiPlugin, InputPlugin, PickingPlugin, InteractionPlugin, EnhancedInputPlugin))
-        .add_plugins((TunablesPlugin, SfUiPlugin, UiTextPlugin, SfScreensPlugin))
+        .add_plugins((TunablesPlugin, OlUiPlugin, UiTextPlugin, OlScreensPlugin))
         .insert_resource(UiSettingsStore(SettingsStore::new(&options())))
         .insert_resource(HudMarks([("tide".to_owned(), "High water".to_owned())].into()));
     // The renderer brings the loader of pictures.
@@ -115,8 +115,8 @@ fn a_mods_part_reaches_the_hud_and_its_layout_the_options() {
 #[test]
 fn the_games_parts_have_names() {
     let dir = tempfile::tempdir().unwrap();
-    let words = mw_base::GAME.text("l10n/en/bevyrrowind.ftl");
-    let parts = sf_ui::hud_layout::hud_parts(&load(dir.path(), "").records);
+    let words = mw_base::GAME.text("l10n/en/scrib.ftl");
+    let parts = ol_ui::hud_layout::hud_parts(&load(dir.path(), "").records);
     assert!(parts.len() >= 10);
     for (id, part) in parts {
         assert!(words.lines().any(|line| line.starts_with(&format!("{} = ", part.label))), "{id}: {}", part.label);

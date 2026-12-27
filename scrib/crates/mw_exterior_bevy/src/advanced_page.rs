@@ -1,4 +1,4 @@
-//! The options menu's Advanced page (menus.md §7 MF-6; spec `superfargoth/docs/specs/feature-switches.md`
+//! The options menu's Advanced page (menus.md §7 MF-6; spec `openlands/docs/specs/feature-switches.md`
 //! "Player view", owner 2026-11-23): one row per player-safe feature switch (Cyberpunk / Nixxes
 //! style), after Graphics; presets and groups stay the main path.
 //!
@@ -11,7 +11,7 @@
 //!   and gives the settings store their slots (`SettingsStore::add_settings`, which takes the
 //!   machine file's values read before the rows existed).
 //! - **A row is a choice** of the tunable's values (a `Bool` switch: `off` / `on`) plus
-//!   `custom` ([`sf_ui::CUSTOM_LEVEL`], stepped over by the screen), the stored default: "no pick,
+//!   `custom` ([`ol_ui::CUSTOM_LEVEL`], stepped over by the screen), the stored default: "no pick,
 //!   the preset decides". A stored default is never saved, so a pick of `on` under a preset that
 //!   turns the feature off is still a pick (a `Bool` setting defaulting to the tunable's default
 //!   would drop it at the next start).
@@ -29,13 +29,13 @@
 
 use bevy::log::{info, warn};
 use bevy::prelude::*;
-use sf_records::{RecordDb, RecordId};
-use sf_tunables_bevy::sf_tunables::{ArgKind, Availability, FeatureSwitch, Lifetime, OffValue, Scope};
-use sf_tunables_bevy::{FeatureSwitches, SetBy, Tunables, Value};
-use sf_ui::records::{SettingApply, SettingDef, SettingKind, SettingScope};
-use sf_ui::{CUSTOM_LEVEL, Localizer, SettingValue, SettingsStore, UiRegistry};
-use sf_ui_bevy::{UiLocalizer, UiRegistryRes, UiSettingsStore};
-use sf_ui_screens::{OptionKind, OptionsScreen};
+use ol_records::{RecordDb, RecordId};
+use ol_tunables_bevy::ol_tunables::{ArgKind, Availability, FeatureSwitch, Lifetime, OffValue, Scope};
+use ol_tunables_bevy::{FeatureSwitches, SetBy, Tunables, Value};
+use ol_ui::records::{SettingApply, SettingDef, SettingKind, SettingScope};
+use ol_ui::{CUSTOM_LEVEL, Localizer, SettingValue, SettingsStore, UiRegistry};
+use ol_ui_bevy::{UiLocalizer, UiRegistryRes, UiSettingsStore};
+use ol_ui_screens::{OptionKind, OptionsScreen};
 
 /// The page a new switch's row stands on (`set-page-graphics_advanced`) until a `ui.option_page` record names it elsewhere. The
 /// game's own (`base/records/option_pages.ron`) keeps this page from players.
@@ -46,20 +46,20 @@ const NOTE: &str = "options menu (advanced)";
 
 /// The player's switches, in page order: `Scope::Player` tunables, live (not startup-only), by
 /// category in panel order, then registration order.
-pub fn row_switches(switches: &sf_tunables_bevy::sf_tunables::FeatureSwitches, tunables: &Tunables) -> Vec<&'static FeatureSwitch> {
+pub fn row_switches(switches: &ol_tunables_bevy::ol_tunables::FeatureSwitches, tunables: &Tunables) -> Vec<&'static FeatureSwitch> {
     let mut rows: Vec<&'static FeatureSwitch> = switches.iter().filter(|s| is_player_switch(switches, tunables, s.name())).collect();
-    rows.sort_by_key(|s| sf_tunables_bevy::sf_tunables::Category::ALL.iter().position(|c| *c == s.category_of()));
+    rows.sort_by_key(|s| ol_tunables_bevy::ol_tunables::Category::ALL.iter().position(|c| *c == s.category_of()));
     rows
 }
 
 /// Whether `key` names a switch with a row on the page.
-pub fn is_player_switch(switches: &sf_tunables_bevy::sf_tunables::FeatureSwitches, tunables: &Tunables, key: &str) -> bool {
+pub fn is_player_switch(switches: &ol_tunables_bevy::ol_tunables::FeatureSwitches, tunables: &Tunables, key: &str) -> bool {
     let (Some(switch), Some(id)) = (switches.get(key), switches.tunable(key)) else { return false };
     switch.startup_hint().is_none() && tunables.var(id).meta().scope == Scope::Player
 }
 
 /// A row's option ids: the tunable's values (`off` / `on` for a bool), then `custom`.
-fn options(switch: &FeatureSwitch, tunables: &Tunables, id: sf_tunables_bevy::TunableId) -> Vec<String> {
+fn options(switch: &FeatureSwitch, tunables: &Tunables, id: ol_tunables_bevy::TunableId) -> Vec<String> {
     let mut out: Vec<String> = match (switch.off_value(), tunables.var(id).kind()) {
         (OffValue::Choice(_), ArgKind::Choice(choices)) => choices.clone(),
         _ => vec!["off".to_owned(), "on".to_owned()],
@@ -83,13 +83,13 @@ pub fn label_key(name: &str) -> String {
     format!("set-feature-{}", name.replace(['.', '_'], "-"))
 }
 
-/// The page's settings (one per [`row_switches`]) as a registry, owner `bevyrrowind` (beside the
+/// The page's settings (one per [`row_switches`]) as a registry, owner `scrib` (beside the
 /// framework's built-ins, which `extend_settings` skips); none
 /// without player switches.
-pub fn registry(switches: &sf_tunables_bevy::sf_tunables::FeatureSwitches, tunables: &Tunables) -> UiRegistry {
+pub fn registry(switches: &ol_tunables_bevy::ol_tunables::FeatureSwitches, tunables: &Tunables) -> UiRegistry {
     let mut db = RecordDb::new();
-    sf_ui::register_kinds(&mut db).expect("UI record kinds register");
-    let base = db.add_source("bevyrrowind", &[]);
+    ol_ui::register_kinds(&mut db).expect("UI record kinds register");
+    let base = db.add_source("scrib", &[]);
     for switch in row_switches(switches, tunables) {
         let Some(id) = switches.tunable(switch.name()) else { continue };
         let label = label_key(switch.name());
@@ -110,7 +110,7 @@ pub fn registry(switches: &sf_tunables_bevy::sf_tunables::FeatureSwitches, tunab
 }
 
 /// Sets switch `key`'s tunable for option `option` at `User` (`custom`: clears the `User` layer).
-fn apply(tunables: &mut Tunables, switches: &sf_tunables_bevy::sf_tunables::FeatureSwitches, key: &str, option: &str) -> Result<(), String> {
+fn apply(tunables: &mut Tunables, switches: &ol_tunables_bevy::ol_tunables::FeatureSwitches, key: &str, option: &str) -> Result<(), String> {
     let switch = switches.get(key).ok_or_else(|| format!("{key} is not a feature switch"))?;
     let id = switches.tunable(key).ok_or_else(|| format!("{key} is not a feature switch"))?;
     if option == CUSTOM_LEVEL {
@@ -131,7 +131,7 @@ fn apply(tunables: &mut Tunables, switches: &sf_tunables_bevy::sf_tunables::Feat
 /// The store refuses the value (not one of the row's options) or the tunable does.
 pub fn pick(
     store: &mut SettingsStore,
-    live: Option<(&sf_tunables_bevy::sf_tunables::FeatureSwitches, &mut Tunables)>,
+    live: Option<(&ol_tunables_bevy::ol_tunables::FeatureSwitches, &mut Tunables)>,
     key: &str,
     option: &str,
 ) -> Result<(), String> {
@@ -144,7 +144,7 @@ pub fn pick(
 }
 
 /// The saved picks of the page's rows (`custom` left out) applied at `User`; what applied, for the log.
-pub fn apply_saved(store: &SettingsStore, switches: &sf_tunables_bevy::sf_tunables::FeatureSwitches, tunables: &mut Tunables) -> Vec<String> {
+pub fn apply_saved(store: &SettingsStore, switches: &ol_tunables_bevy::ol_tunables::FeatureSwitches, tunables: &mut Tunables) -> Vec<String> {
     let mut out = Vec::new();
     for switch in row_switches(switches, tunables) {
         let Some(SettingValue::Text(option)) = store.get(switch.name()) else { continue };

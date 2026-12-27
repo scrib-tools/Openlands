@@ -15,7 +15,7 @@
 //!
 //! Waiting for the effect runtime: no skill gain in werewolf form (`skillUsedHandler`).
 
-use sf_stats::{IncreaseSource, Inputs, LevelOffer, LevelingModel, Refused, SheetRead, SkillUseModel, StatIdx, StatOp};
+use ol_stats::{IncreaseSource, Inputs, LevelOffer, LevelingModel, Refused, SheetRead, SkillUseModel, StatIdx, StatOp};
 use smallvec::SmallVec;
 
 use crate::gmst::MwGmst;
@@ -260,8 +260,8 @@ impl LevelingModel for OpenMwLeveling {
 /// `OpenMW`'s rules: [`crate::MwDerived`], [`OpenMwSkillUse`], [`OpenMwLeveling`] on one GMST
 /// snapshot (the first rule set; a modern profile swaps models behind the same traits).
 #[must_use]
-pub fn openmw_rules(t: &MwTable, gmst: &MwGmst) -> sf_stats::Rules {
-    sf_stats::Rules {
+pub fn openmw_rules(t: &MwTable, gmst: &MwGmst) -> ol_stats::Rules {
+    ol_stats::Rules {
         derived: Box::new(crate::MwDerived { gmst: gmst.clone(), idx: t.idx.clone() }),
         skill_use: Box::new(OpenMwSkillUse::new(t, gmst)),
         leveling: Box::new(OpenMwLeveling::new(t, gmst)),

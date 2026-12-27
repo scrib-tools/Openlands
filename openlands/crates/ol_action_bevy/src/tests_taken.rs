@@ -9,9 +9,9 @@ use bevy_ecs::prelude::*;
 use bevy_math::{Vec2, Vec3};
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
 use bevy_transform::components::Transform;
-use sf_action::{ActionClass, ActionState, CharacterId, CharacterParams, Command, Forced, RuleKey};
-use sf_controller::{Locomotion, MoverParams};
-use sf_coords::WorldPos;
+use ol_action::{ActionClass, ActionState, CharacterId, CharacterParams, Command, Forced, RuleKey};
+use ol_controller::{Locomotion, MoverParams};
+use ol_coords::WorldPos;
 
 use crate::tests_mantle::{Course, course, rules_and, vault_course};
 use crate::*;
@@ -53,7 +53,7 @@ fn depth_in(p: Vec3, top: f32, far: f32) -> f32 {
 /// deepest it was in the box from the tick after it was taken, and the longest drawn step.
 fn taken(course: Course, top: f32, far: f32, after: u32, how: Taken) -> Option<(Vec3, f32, f32)> {
     let mut app = App::new();
-    app.add_plugins((TimePlugin, SfActionPlugin::<Course>::default()))
+    app.add_plugins((TimePlugin, OlActionPlugin::<Course>::default()))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .insert_resource(course)
         .insert_resource(rules_and(HIT))

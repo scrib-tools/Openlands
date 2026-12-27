@@ -6,18 +6,18 @@ use bevy_ecs::entity::Entity;
 use bevy_math::Vec3;
 use mw_ai::packages::NOWHERE;
 use mw_game_core::player::{HOST_KEY, PlayerBody};
-use sf_action::{CharacterId, MovesetKey};
-use sf_action_bevy::ActionBody;
-use sf_ai::{AwarenessBand, CombatMethod, HostileReason, PerceptTarget};
-use sf_ai_bevy::{AiAwareness, AiCombat, AiConcernPlugin, AiHostilities, Perceivable, PerceivablePose};
-use sf_combat::{Defense, Fighter, HurtShape, Offense, Pool, PoiseSpec, Tier, Vitals, WeaponShape};
-use sf_combat_bevy::Combatant;
-use sf_controller::Locomotion;
-use sf_controller_bevy::{Mover, MoverParams};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_sky_bevy::GameClock;
-use sf_world_bevy::ActiveWorldspace;
+use ol_action::{CharacterId, MovesetKey};
+use ol_action_bevy::ActionBody;
+use ol_ai::{AwarenessBand, CombatMethod, HostileReason, PerceptTarget};
+use ol_ai_bevy::{AiAwareness, AiCombat, AiConcernPlugin, AiHostilities, Perceivable, PerceivablePose};
+use ol_combat::{Defense, Fighter, HurtShape, Offense, Pool, PoiseSpec, Tier, Vitals, WeaponShape};
+use ol_combat_bevy::Combatant;
+use ol_controller::Locomotion;
+use ol_controller_bevy::{Mover, MoverParams};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_sky_bevy::GameClock;
+use ol_world_bevy::ActiveWorldspace;
 use tes3::esp::{AiFollowPackage, AiPackage, FixedString};
 
 use super::directive_drive_tests::{HZ, spawn, stack};
@@ -75,7 +75,7 @@ fn band(app: &App, e: Entity) -> AwarenessBand {
 fn told_to_fight_an_unaware_actor_engages_at_once() {
     let (mut app, _) = room();
     let e = spawn_stationary_at(&mut app, home(), -std::f32::consts::FRAC_PI_2, FOE.0);
-    app.world_mut().entity_mut(e).remove::<sf_ai_bevy::AiWatchful>();
+    app.world_mut().entity_mut(e).remove::<ol_ai_bevy::AiWatchful>();
     run(&mut app, 1);
     assert_eq!(band(&app, e), AwarenessBand::Unaware);
     start(&mut app, FOE, PLAYER);
@@ -94,7 +94,7 @@ fn told_to_fight_an_unaware_actor_engages_at_once() {
 fn a_repeated_order_is_one_fight_and_a_stop_ends_it() {
     let (mut app, _) = room();
     let e = spawn_stationary_at(&mut app, home(), 0.0, FOE.0);
-    app.world_mut().entity_mut(e).remove::<sf_ai_bevy::AiWatchful>();
+    app.world_mut().entity_mut(e).remove::<ol_ai_bevy::AiWatchful>();
     run(&mut app, 1);
     start(&mut app, FOE, PLAYER);
     app.update();

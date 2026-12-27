@@ -1,9 +1,9 @@
-// sf_water_bevy: the thin film of mapped water on its ground (audit 2026-12-20 W2, `water-seams.md` "2. The draw"):
+// ol_water_bevy: the thin film of mapped water on its ground (audit 2026-12-20 W2, `water-seams.md` "2. The draw"):
 // where the water level map holds water only millimetres deep (the swash on a beach, a drying bank), the surface rides
 // a hair above the ground and covers it by its depth, so dry ground shows itself and the water never lies on it as a
 // sheet. Verbatim from Swash `src/render/materials/water.wgsl` (`water_vertex` :130, `water_fragment` :167, :171) at
 // commit `339d120` (MIT, Copyright (c) 2026 Zicore). No imports: the GPU twin test links it alone. CPU twin:
-// `sf_water::level_map::{film_level, film_cover, film_shows}`.
+// `ol_water::level_map::{film_level, film_cover, film_shows}`.
 
 // Depth under which the water is a film riding `FILM_LIFT` above its ground, m.
 // tunables: const (Swash verbatim, render/materials/water.wgsl:130)

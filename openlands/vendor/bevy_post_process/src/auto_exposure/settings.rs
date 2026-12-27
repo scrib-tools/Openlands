@@ -1,4 +1,4 @@
-// superfargoth patch (bevyengine/bevy#26211): the file as of the PR head `e69d2bd7`
+// openlands patch (bevyengine/bevy#26211): the file as of the PR head `e69d2bd7`
 // (with #26210 and the `correction_range` work merged before it); own hunks are marked `(own: ...)`.
 
 use core::ops::RangeInclusive;
@@ -146,7 +146,7 @@ pub struct AutoExposure {
     /// The default value is `f32::MIN..=f32::MAX`, which does not limit the correction.
     pub correction_range: RangeInclusive<f32>,
 
-    // superfargoth patch (own: anchored adaptation)
+    // openlands patch (own: anchored adaptation)
     /// Adapt around the camera's [`Exposure`](bevy_camera::Exposure) instead of toward the metered
     /// average: see [`AutoExposureAnchor`]. Replaces
     /// [`compensation_curve`](Self::compensation_curve).
@@ -168,7 +168,7 @@ pub struct AutoExposure {
     pub reset: bool,
 }
 
-// superfargoth patch (own: anchored adaptation)
+// openlands patch (own: anchored adaptation)
 /// Adaptation around a reference: the camera's [`Exposure`](bevy_camera::Exposure) is right for a
 /// scene that meters [`expected_ev100`](Self::expected_ev100), and the target follows a part of
 /// the departure from it: the first share for the first [`knee_stops`](Self::knee_stops) stops,
@@ -196,7 +196,7 @@ pub struct AutoExposureState {
     /// The adapted exposure, in EV100: the exposure the image is displayed with. `None` until a
     /// readback arrives, and again from a [`reset`](AutoExposure::reset) until the next one.
     pub ev100: Option<f32>,
-    // superfargoth patch (own: anchored adaptation)
+    // openlands patch (own: anchored adaptation)
     /// The metered average the exposure adapts by, in EV100, from the same readback.
     pub metered_ev100: Option<f32>,
 }

@@ -1,4 +1,4 @@
-//! Morrowind units and axes to `sf_coords`, converted once.
+//! Morrowind units and axes to `ol_coords`, converted once.
 //!
 //! Morrowind: Z up, X east, Y north, game units (64 per yard). Engine:
 //! Y up, -Z forward (north), meters. `(x, y, z) -> (x, z, -y) · UNIT_METERS`
@@ -9,7 +9,7 @@
 
 use glam::{DQuat, DVec3, Quat, Vec3};
 use mw_nif::coords::reference_rotation;
-use sf_coords::{WorldPos, WorldTransform};
+use ol_coords::{WorldPos, WorldTransform};
 
 /// Meters per Morrowind unit, in f64 (`mw_nif::coords::UNIT_METERS` is f32).
 pub const UNIT_METERS_F64: f64 = 0.9144 / 64.0;

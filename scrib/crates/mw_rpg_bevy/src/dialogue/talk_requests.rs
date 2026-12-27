@@ -1,4 +1,4 @@
-//! Conversations other systems ask for (DQ-15c; `bevyrrowind/docs/specs/dialogue-crime-hooks.md` "Arrest
+//! Conversations other systems ask for (DQ-15c; `scrib/docs/specs/dialogue-crime-hooks.md` "Arrest
 //! hand-off"): a [`TalkRequest`] opens the dialogue window as activation does (`open_dialogue`), so a
 //! pursuing guard's greeting is the ordinary selection and Morrowind's guard greetings (filters on
 //! `PcCrimeLevel` and the arrest globals, `crime_hooks`) are the arrest screen. A request the host cannot
@@ -31,16 +31,16 @@ use bevy_ecs::prelude::*;
 use bevy_log::{debug, warn};
 use bevy_time::Time;
 use mw_walkers_bevy::physics::Dead;
-use sf_character_bevy::CharacterPlacement;
-use sf_held_page_bevy::PageInHands;
-use sf_rpg::talk::{TalkCause, TalkClosed, TalkRequest};
-use sf_rpg::{ActorKey, PlayerId};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{Def, Net, Scope, Source, Unit, def};
-use sf_ui::Layer;
-use sf_ui_bevy::{ScreenStackRes, UiRegistryRes};
-use sf_world::{Location, PlacementId};
-use sf_world_bevy::FadeTransition;
+use ol_character_bevy::CharacterPlacement;
+use ol_held_page_bevy::PageInHands;
+use ol_rpg::talk::{TalkCause, TalkClosed, TalkRequest};
+use ol_rpg::{ActorKey, PlayerId};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{Def, Net, Scope, Source, Unit, def};
+use ol_ui::Layer;
+use ol_ui_bevy::{ScreenStackRes, UiRegistryRes};
+use ol_world::{Location, PlacementId};
+use ol_world_bevy::FadeTransition;
 
 use super::local_scripts::RegionCell;
 use super::{ActiveTalk, DialogueSheets, Rpg, Talkable, end_closed_talk, key, menu_open, open_dialogue};
@@ -55,7 +55,7 @@ fn only_a_held_page(stack: &ScreenStackRes, pages: &Query<&PageInHands>) -> bool
 }
 
 /// Opens the windows other systems asked for, in order; the first that opens makes the rest busy. An arrest does not wait for
-/// a page in the player's hands: the window opens over it, and what is covered is put away (`sf_held_page_bevy`).
+/// a page in the player's hands: the window opens over it, and what is covered is put away (`ol_held_page_bevy`).
 #[allow(clippy::needless_pass_by_value, clippy::too_many_arguments)] // system parameters
 pub(super) fn talk_on_request(
     mut commands: Commands,
@@ -216,12 +216,12 @@ mod tests {
     use mw_install::MorrowindInstall;
     use mw_rpg::NoSheets;
     use mw_stats::{MwGmst, MwTable, openmw_rules};
-    use sf_records::{RecordDb, RecordId};
-    use sf_rpg::SessionState;
-    use sf_rpg_ui::DialogueRequest;
-    use sf_stats_bevy::sf_stats::{Inputs, StatOp, StatOwner};
-    use sf_stats_bevy::{SfStatsPlugin, StatRules, StatTableRes, Stats};
-    use sf_tunables_bevy::Tunables;
+    use ol_records::{RecordDb, RecordId};
+    use ol_rpg::SessionState;
+    use ol_rpg_ui::DialogueRequest;
+    use ol_stats_bevy::ol_stats::{Inputs, StatOp, StatOwner};
+    use ol_stats_bevy::{OlStatsPlugin, StatRules, StatTableRes, Stats};
+    use ol_tunables_bevy::Tunables;
     use tes3::esp::{Cell, Dialogue, DialogueInfo, DialogueType2, FilterFunction, FilterType, Npc, Reference, Script, StartScript};
 
     use super::super::{DialogueClose, DialogueRequestEvent, add_ui_router, close_dialogue, end_closed_talk, host_dialogue, id};
@@ -337,7 +337,7 @@ mod tests {
         use super::super::journal_open::page_tests::Game;
         use super::super::journal_open::{JOURNAL, JOURNAL_PAGE};
         use bevy_ecs::schedule::IntoScheduleConfigs;
-        use sf_ui_screens::ScreenSystems;
+        use ol_ui_screens::ScreenSystems;
 
         for (in_hand, cause, opens) in [(true, TalkCause::Arrest, true), (true, TalkCause::Activate, false), (false, TalkCause::Arrest, false)] {
             let why = format!("in the hands: {in_hand}, {cause:?}");
@@ -712,12 +712,12 @@ mod tests {
         rpg.skip_chargen(); // as a new game does (dialogue::add): the chargen lines are off
         assert!(rpg.add_actor(GUARD, &id(guard), "Seyda Neen"));
         if gold > 0 {
-            rpg.state.pc.loadout.add(id(GOLD), gold, sf_rpg::Attrs::new()).unwrap();
+            rpg.state.pc.loadout.add(id(GOLD), gold, ol_rpg::Attrs::new()).unwrap();
         }
         let mut app = app(rpg);
         crime_hooks::add(&mut app);
         app.init_resource::<Calls>().add_systems(Update, collect_calls.after(crime_hooks::send_crime_hooks));
-        app.add_plugins(SfStatsPlugin)
+        app.add_plugins(OlStatsPlugin)
             .insert_resource(StatTableRes(Arc::new(table.table.clone())))
             .insert_resource(StatRules(Arc::new(rules)))
             .insert_resource(stats);
@@ -754,7 +754,7 @@ mod tests {
             eprintln!("no Morrowind install detected; skipping");
             return None;
         };
-        let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).unwrap().vfs;
+        let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).unwrap().vfs;
         Some(Arc::new(mw_records::load(&vfs, &install.game_files()).unwrap().db))
     }
 

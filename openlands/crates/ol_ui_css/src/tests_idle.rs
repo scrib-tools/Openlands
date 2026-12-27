@@ -13,7 +13,7 @@ use bevy::text::{EmSize, RemSize};
 use bevy::time::TimeUpdateStrategy;
 use bevy::ui::{InteractionDisabled, Pressed};
 use bevy_flair::style::StyleSystems;
-use sf_ui_bevy::{Device, InputMode, UiScreenRoot, UiStyleRoot};
+use ol_ui_bevy::{Device, InputMode, UiScreenRoot, UiStyleRoot};
 
 use crate::tests::{app, mods, run_until, spawn_screen, target_left};
 use crate::{ROOT_SHEET, ROOT_SOURCE, UiClass, UiCssSystems};

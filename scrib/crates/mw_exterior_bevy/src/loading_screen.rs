@@ -1,4 +1,4 @@
-//! The game's loading screen: the engine's (`sf_menu_bevy::loading`), at a release start (dev runs go straight to the
+//! The game's loading screen: the engine's (`ol_menu_bevy::loading`), at a release start (dev runs go straight to the
 //! world) and over a long journey's black in every kind of run, with the original's pictures: a random image under `splash/`, recursive, loose over BSA (the VFS's winner), as
 //! `OpenMW`'s `loadingscreen.cpp` picks one per load (the behaviour, no code). Its words are Fluent `loading*`, with the cell's name.
 //! `phase::loading_done` ends it; a save's load comes out of the black after that (BG-536).
@@ -7,8 +7,8 @@ use std::sync::Arc;
 
 use bevy::prelude::*;
 use mw_rpg_bevy::inventory::ItemRecords;
-use sf_menu_bevy::loading::{Journey, LoadingPictures, LoadingScreenPlugin, LoadingSystems};
-use sf_vfs::Vfs;
+use ol_menu_bevy::loading::{Journey, LoadingPictures, LoadingScreenPlugin, LoadingSystems};
+use ol_vfs::Vfs;
 
 /// The loading screens' folder.
 const SPLASH_DIR: &str = "splash/"; // content: code (the original's folder)
@@ -33,27 +33,27 @@ pub fn pictures(vfs: Arc<Vfs>) -> LoadingPictures {
 
 #[cfg(test)]
 mod tests {
-    use sf_app_bevy::bevy_state::prelude::{NextState, State};
-    use sf_app_bevy::{AppPhase, AppPhasePlugin};
-    use sf_audio_bevy::AudioDucking;
-    use sf_audio_bevy::sf_audio::{Bus, FADE_S};
-    use sf_menu_bevy::loading::{SILENT_DB, loading_words, shaders_hint};
-    use sf_ui_bevy::UiLocalizer;
-    use sf_ui_screens::{LoadingScreen, loading_z};
-    use sf_world_bevy::{FADE_Z, FadeTransition, RevealGate};
+    use ol_app_bevy::bevy_state::prelude::{NextState, State};
+    use ol_app_bevy::{AppPhase, AppPhasePlugin};
+    use ol_audio_bevy::AudioDucking;
+    use ol_audio_bevy::ol_audio::{Bus, FADE_S};
+    use ol_menu_bevy::loading::{SILENT_DB, loading_words, shaders_hint};
+    use ol_ui_bevy::UiLocalizer;
+    use ol_ui_screens::{LoadingScreen, loading_z};
+    use ol_world_bevy::{FADE_Z, FadeTransition, RevealGate};
 
     use super::*;
 
     /// The game's own words.
     fn words() -> UiLocalizer {
-        let en: sf_ui::LanguageIdentifier = "en".parse().expect("a locale");
-        let source = sf_ui::L10nSource {
-            mod_id: "bevyrrowind".into(),
+        let en: ol_ui::LanguageIdentifier = "en".parse().expect("a locale");
+        let source = ol_ui::L10nSource {
+            mod_id: "scrib".into(),
             locale: en.clone(),
-            path: "l10n/en/bevyrrowind.ftl".into(),
-            text: mw_base::GAME.text("l10n/en/bevyrrowind.ftl"),
+            path: "l10n/en/scrib.ftl".into(),
+            text: mw_base::GAME.text("l10n/en/scrib.ftl"),
         };
-        let (localizer, issues) = sf_ui::Localizer::build(&[en], &[source], false);
+        let (localizer, issues) = ol_ui::Localizer::build(&[en], &[source], false);
         assert!(issues.is_empty(), "{issues:?}");
         UiLocalizer(localizer)
     }
@@ -86,7 +86,7 @@ mod tests {
             go(&mut app, AppPhase::InGame);
             let after = app.world().resource::<RevealGate>().words_after_secs;
             let traveler = app.world_mut().spawn_empty().id();
-            let to = sf_world::Location::new(sf_world::WorldspaceId::new("harbour"), sf_coords::WorldPos::default());
+            let to = ol_world::Location::new(ol_world::WorldspaceId::new("harbour"), ol_coords::WorldPos::default());
             app.insert_resource(FadeTransition::held(traveler, to.clone(), after * 0.5));
             app.update();
             assert_eq!(screens(&mut app), 0, "a door");
@@ -164,7 +164,7 @@ mod tests {
         for _ in 0..2 {
             assert_eq!(z(&app), FADE_Z, "over the main menu");
             go(&mut app, AppPhase::Loading);
-            assert!(z(&app) < loading_z() && z(&app) > sf_ui_bevy::screen_z(sf_ui::Layer::Menu, 0), "under the picture, over the menus");
+            assert!(z(&app) < loading_z() && z(&app) > ol_ui_bevy::screen_z(ol_ui::Layer::Menu, 0), "under the picture, over the menus");
             go(&mut app, AppPhase::InGame);
             assert_eq!(z(&app), FADE_Z, "a door's black covers everything");
             go(&mut app, AppPhase::Frontend);

@@ -1,7 +1,7 @@
 //! Body proxies (character-shapes.md S3), headless: balls hit the shapes of a held body (one impact per contact
 //! start, the strongest per ball and step), proxies follow the written poses, never touch the world, characters or
 //! each other and are invisible to the mover's ground casts, and leave with their component; the `shapes:` counters close
-//! finite (S0). The S0 bench is a measurement (`cargo test -p sf_physics_bevy --features controller proxy_bench -- --ignored --nocapture`).
+//! finite (S0). The S0 bench is a measurement (`cargo test -p ol_physics_bevy --features controller proxy_bench -- --ignored --nocapture`).
 
 #![allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
 
@@ -12,13 +12,13 @@ use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
 use bevy_math::{IVec3, Quat, Vec3};
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy, Virtual};
-use sf_anim::SkeletonId;
-use sf_controller::{GroundProbe, ProbeQuery};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_physics::{BodyDesc, BodyId, BodyKind, CharacterShape, Layer, PhysicsEvent, PushParams, ShapeRef};
-use sf_ragdoll::{BoneShape, Capsule, ShapeSet};
-use sf_world::WorldspaceId;
-use sf_world_bevy::ActiveWorldspace;
+use ol_anim::SkeletonId;
+use ol_controller::{GroundProbe, ProbeQuery};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_physics::{BodyDesc, BodyId, BodyKind, CharacterShape, Layer, PhysicsEvent, PushParams, ShapeRef};
+use ol_ragdoll::{BoneShape, Capsule, ShapeSet};
+use ol_world::WorldspaceId;
+use ol_world_bevy::ActiveWorldspace;
 
 use crate::proxies::Proxies;
 use crate::{BodyProxies, ImpactOnCharacter, Physics, PhysicsEvents, PhysicsPlugin, ProxyHolder, ProxyStats, ShapeSystems};
@@ -283,7 +283,7 @@ fn shape_counters_are_finite() {
 }
 
 /// The S0 measurement: sync µs per tick, per set and per proxy, the step with them, the first frame's activation,
-/// with and without balls (`cargo test -p sf_physics_bevy --features controller proxy_bench -- --ignored --nocapture`).
+/// with and without balls (`cargo test -p ol_physics_bevy --features controller proxy_bench -- --ignored --nocapture`).
 #[test]
 #[ignore = "measurement: proxy bench (S0)"]
 fn proxy_bench() {

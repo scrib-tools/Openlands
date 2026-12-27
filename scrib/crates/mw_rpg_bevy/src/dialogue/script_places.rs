@@ -16,10 +16,10 @@ use bevy_math::{Quat, Vec3};
 use mw_game_core::doors::{ARRIVAL_EYE_M, DoorUser};
 use mw_rpg::Target;
 use mw_world::ids::{exterior, interior, placement_id};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::ConversationCtx;
-use sf_world::{Location, Placement, PlacementId, WorldspaceId};
-use sf_world_bevy::{FadeTransition, StartTravel};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::ConversationCtx;
+use ol_world::{Location, Placement, PlacementId, WorldspaceId};
+use ol_world_bevy::{FadeTransition, StartTravel};
 use tes3::esp::Cell;
 
 use super::local_scripts::RegionCell;

@@ -4,7 +4,7 @@
 //! ```toml
 //! format = 1
 //! road_m = 0.4                     # bare edge beside a road
-//! [[style]]                        # sf_groundcover::styles::BladeStyleDef
+//! [[style]]                        # ol_groundcover::styles::BladeStyleDef
 //! name = "heath"
 //! base = "meadow"
 //! [[plant]]
@@ -28,8 +28,8 @@ use std::path::Path;
 use std::sync::Arc;
 
 use serde::Deserialize;
-use sf_groundcover::styles::BladeStyleDef;
-use sf_groundcover::{ChannelRule, GroundFields, GroundSample, Groundcover, RangeClass, RenderKind, RuleTable, ShadowClass, Span, Species, WeightedSpecies};
+use ol_groundcover::styles::BladeStyleDef;
+use ol_groundcover::{ChannelRule, GroundFields, GroundSample, Groundcover, RangeClass, RenderKind, RuleTable, ShadowClass, Span, Species, WeightedSpecies};
 
 use crate::buildings::Buildings;
 use crate::climate_map::ClimateMap;

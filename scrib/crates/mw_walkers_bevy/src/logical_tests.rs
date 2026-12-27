@@ -2,14 +2,14 @@
 //! grid navmesh the drive tests use.
 
 use bevy_math::{DVec3, Quat, Vec2};
-use sf_ai::{LogicalEnv, PlayerViews, PromoteEnv};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_ids::{ActorKey, GameInstant};
-use sf_nav::{DoorState, GridBackend, GridCell, GridConfig, LinkFlags, NavBackend, PolyFlags, QueryFilter, TraverseTimes, WorldGraph};
-use sf_world::{DoorLink, LinkEnd, LinkId, Location, PlacementId, WorldspaceId};
+use ol_ai::{LogicalEnv, PlayerViews, PromoteEnv};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_ids::{ActorKey, GameInstant};
+use ol_nav::{DoorState, GridBackend, GridCell, GridConfig, LinkFlags, NavBackend, PolyFlags, QueryFilter, TraverseTimes, WorldGraph};
+use ol_world::{DoorLink, LinkEnd, LinkId, Location, PlacementId, WorldspaceId};
 
 use super::{ViewsEnv, WorldGraphEnv, WorldView};
-use sf_people_bevy::in_view::{View, ViewRules};
+use ol_people_bevy::in_view::{View, ViewRules};
 
 /// Walk speed, m/s.
 const SPEED: f32 = 2.0;
@@ -221,23 +221,23 @@ fn a_seen_spot_walks_in_through_an_unseen_door_front() {
         WorldGraph::build(&links, approach, |_: &DoorLink| LinkFlags::empty())
     };
     let spot = loc("e", 20.0, 25.0);
-    let state = sf_ai::LogicalState::new(spot.clone(), GameInstant::default());
+    let state = ol_ai::LogicalState::new(spot.clone(), GameInstant::default());
     let logical = WorldGraphEnv::new(None, &open, traverse(), &speed, &none_at, &no_body);
     let resolve = |graph: &WorldGraph| {
         let env = ViewsEnv { views: &views, rules: ViewRules::default(), nav: Some(nav), filter: &filter, body_radius: &radius, graph: Some(graph), door_radius_m: 30.0 };
         assert!(env.seen_by_any(&spot, 0.9), "the spot is seen");
-        sf_ai::resolve_promotion(ACTOR, &state, GameInstant::default(), 1.0, &logical, &env, &sf_ai::PromoteConfig::default())
+        ol_ai::resolve_promotion(ACTOR, &state, GameInstant::default(), 1.0, &logical, &env, &ol_ai::PromoteConfig::default())
     };
 
     // Unseen front 10 m behind the viewer, a seen one 5 m off: the unseen one, entered from it.
     let (behind, ahead) = (loc("e", 20.0, 35.0), loc("e", 23.0, 21.0));
-    let sf_ai::Resolve::Place(p) = resolve(&doors(&[ahead.clone(), behind.clone()])) else { panic!("placed at the door") };
-    assert_eq!(p.entered_from, sf_ai::EnteredFrom::Approach);
+    let ol_ai::Resolve::Place(p) = resolve(&doors(&[ahead.clone(), behind.clone()])) else { panic!("placed at the door") };
+    assert_eq!(p.entered_from, ol_ai::EnteredFrom::Approach);
     assert!(p.at.pos.delta(behind.pos).length() < 1.0, "{p:?}");
     // Both fronts seen: waits.
-    assert_eq!(resolve(&doors(&[ahead, loc("e", 17.0, 20.0)])), sf_ai::Resolve::Wait);
+    assert_eq!(resolve(&doors(&[ahead, loc("e", 17.0, 20.0)])), ol_ai::Resolve::Wait);
     // The only unseen front 40 m away, past the 30 m radius: waits.
-    assert_eq!(resolve(&doors(&[loc("e", 20.0, 65.0)])), sf_ai::Resolve::Wait);
+    assert_eq!(resolve(&doors(&[loc("e", 20.0, 65.0)])), ol_ai::Resolve::Wait);
     // Nearest first: two unseen fronts, the nearer wins.
     let env = ViewsEnv { views: &views, rules: ViewRules::default(), nav: Some(nav), filter: &filter, body_radius: &radius, graph: None, door_radius_m: 30.0 };
     let graph = doors(&[loc("e", 20.0, 50.0), behind.clone()]);
@@ -259,22 +259,22 @@ mod game {
     use bevy_time::Time;
     use mw_ai::MorrowindPolicy;
     use mw_ai::packages::PackageExtra;
-    use sf_ai::{
+    use ol_ai::{
         DirectiveDone, DirectiveEnd, DirectiveId, DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, DirectiveStatus,
         GameTime, Tier, TierCaps,
     };
-    use sf_ai_bevy::{AiActor, AiAllocSettings, AiAllocSystems, AiDirectives, AiLogical, AiLogicalBody, AiLogicalSystems, AiTier};
-    use sf_controller_bevy::{Dormant, Mover};
-    use sf_coords::WorldPos;
-    use sf_ids::{ActorKey, GameInstant};
-    use sf_nav_bevy::NavWorldGraph;
-    use sf_sky_bevy::GameClock;
-    use sf_world::{Location, WorldspaceId};
-    use sf_world_bevy::ActiveWorldspace;
+    use ol_ai_bevy::{AiActor, AiAllocSettings, AiAllocSystems, AiDirectives, AiLogical, AiLogicalBody, AiLogicalSystems, AiTier};
+    use ol_controller_bevy::{Dormant, Mover};
+    use ol_coords::WorldPos;
+    use ol_ids::{ActorKey, GameInstant};
+    use ol_nav_bevy::NavWorldGraph;
+    use ol_sky_bevy::GameClock;
+    use ol_world::{Location, WorldspaceId};
+    use ol_world_bevy::ActiveWorldspace;
 
     use crate::directive_drive::DirectiveDrive;
     use crate::directives::AiPackageExtras;
-    use sf_people_bevy::in_view::{AiViewer, View};
+    use ol_people_bevy::in_view::{AiViewer, View};
     use crate::logical::{Tier0Counts, Tier0Tick, proof_line};
     use crate::walkers::Walker;
     use crate::walkers::test_harness::{app_with, spawn_wanderer};
@@ -505,7 +505,7 @@ mod game {
         }
         assert!(last < planar(to.pos, goal) - 1.0, "it never walked on ({last} m left)");
         assert_eq!(status(&app, 5, ids[0]), DirectiveStatus::Serving);
-        assert!(app.world().get::<sf_people_bevy::performer::WalkerBody>(e).unwrap().moved(), "the GoTo walks it");
+        assert!(app.world().get::<ol_people_bevy::performer::WalkerBody>(e).unwrap().moved(), "the GoTo walks it");
     }
 
     /// Caps 0: an awake walker the allocator puts at tier 0 enters the store; its `GoTo` ends once,
@@ -574,8 +574,8 @@ mod game {
     }
 
     /// A one-stat table (Paralyze) and a sheet for actor `key` with `magnitude` on it.
-    fn paralysed_sheet(app: &mut App, key: u128, magnitude: f32) -> sf_stats_bevy::Stats {
-        use sf_stats_bevy::sf_stats::{
+    fn paralysed_sheet(app: &mut App, key: u128, magnitude: f32) -> ol_stats_bevy::Stats {
+        use ol_stats_bevy::ol_stats::{
             ApplyCtx, Cause, CauseKind, Inputs, Settle, Sheet, StatDef, StatIdx, StatKind, StatOp, StatOwner, StatTable, TestModel,
         };
         let def = StatDef {
@@ -586,16 +586,16 @@ mod game {
             label: String::new(),
         };
         let table = std::sync::Arc::new(StatTable::new(vec![def], &[]).expect("table builds"));
-        app.insert_resource(sf_stats_bevy::StatTableRes(std::sync::Arc::clone(&table)));
+        app.insert_resource(ol_stats_bevy::StatTableRes(std::sync::Arc::clone(&table)));
         let rules = TestModel::default().rules();
         let owner = StatOwner::Actor(ActorKey(key));
         let inputs = Inputs::default();
         let mut sheet = Sheet::new(&table);
         let ctx = ApplyCtx { owner, cause: Cause { kind: CauseKind::Rules, source: None, tick: 0 }, inputs: &inputs };
         let ops = [StatOp::SetBase { stat: StatIdx(0), value: magnitude }];
-        assert_eq!(sf_stats_bevy::sf_stats::apply(&table, &rules, &mut sheet, &ops, &ctx, &mut Vec::new()), 0);
+        assert_eq!(ol_stats_bevy::ol_stats::apply(&table, &rules, &mut sheet, &ops, &ctx, &mut Vec::new()), 0);
         sheet.settle(&table, &rules, &inputs, Settle::NewCharacter);
-        sf_stats_bevy::Stats::new(owner, sheet, inputs)
+        ol_stats_bevy::Stats::new(owner, sheet, inputs)
     }
 
     /// A walker whose whole stack is one `GoTo` (no wander under it).
@@ -636,11 +636,11 @@ mod game {
         let from = now(&app);
         app.world_mut().resource_mut::<GameClock>().skip(8 * 3_600_000);
         let to = now(&app);
-        app.world_mut().resource_mut::<sf_ai_bevy::AiTimeSkips>().record(from, to);
+        app.world_mut().resource_mut::<ol_ai_bevy::AiTimeSkips>().record(from, to);
         app.update();
         assert!(!stored(&app, 1) && !stored(&app, 2), "both placed on the dark tick");
         assert!(!stored(&app, 3), "the paralysed one never entered");
-        assert!(app.world().resource::<sf_ai_bevy::AiTimeSkips>().pending().is_none());
+        assert!(app.world().resource::<ol_ai_bevy::AiTimeSkips>().pending().is_none());
 
         let w = position(&app, wanderer);
         let on = allowed.iter().map(|p| planar(w, *p)).fold(f32::INFINITY, f32::min);
@@ -714,12 +714,12 @@ fn the_tier_zero_door_view_opens_the_owners_lock_from_its_record() {
 
     use bevy_ecs::prelude::*;
     use bevy_ecs::system::RunSystemOnce;
-    use sf_ai_bevy::AiActor;
-    use sf_character::CharacterState;
-    use sf_character_bevy::Character;
-    use sf_nav_bevy::NavDoorStates;
-    use sf_records::{RecordDb, RecordId};
-    use sf_sky_bevy::GameClock;
+    use ol_ai_bevy::AiActor;
+    use ol_character::CharacterState;
+    use ol_character_bevy::Character;
+    use ol_nav_bevy::NavDoorStates;
+    use ol_records::{RecordDb, RecordId};
+    use ol_sky_bevy::GameClock;
     use tes3::esp::Npc;
 
     use super::{Tier0Transitions, Tier0World, TierZeroOpeners, find, key_index};

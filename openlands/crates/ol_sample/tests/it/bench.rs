@@ -5,12 +5,12 @@ use std::path::Path;
 use bevy::app::AppExit;
 use bevy::ecs::schedule::{Schedules, SystemSet};
 use bevy::window::{PresentMode, PrimaryWindow};
-use sf_camera_bevy::PlayerCamera;
-use sf_combat_bevy::Combatant;
-use sf_diag_bevy::{DiagReport, DiagScenario, DiagSystems, FramePhasePlugin, SfDiagPlugin};
-use sf_interaction_bevy::Lights;
-use sf_records::RecordId;
-use sf_sample::{Creature, Feel, Item, Person, Standing};
+use ol_camera_bevy::PlayerCamera;
+use ol_combat_bevy::Combatant;
+use ol_diag_bevy::{DiagReport, DiagScenario, DiagSystems, FramePhasePlugin, OlDiagPlugin};
+use ol_interaction_bevy::Lights;
+use ol_records::RecordId;
+use ol_sample::{Creature, Feel, Item, Person, Standing};
 use tempfile::TempDir;
 
 use super::save::files;
@@ -173,7 +173,7 @@ fn without_a_benchmark_nothing_measures() {
     let hall = hall(&[("walk", WAY)]);
     let played = Run::new(Content::load_mod(hall.path(), "hall").expect("it is sound"));
     assert_eq!(played.systems_of_diag(), 0);
-    assert!(!played.app.is_plugin_added::<SfDiagPlugin>() && !played.app.is_plugin_added::<FramePhasePlugin>());
+    assert!(!played.app.is_plugin_added::<OlDiagPlugin>() && !played.app.is_plugin_added::<FramePhasePlugin>());
     assert!(!played.app.world().contains_resource::<DiagScenario>());
     let measured = Run::new(load(hall.path(), "walk").expect("it is sound"));
     assert_eq!(measured.systems_of_diag(), 3, "the count finds them when they are there");

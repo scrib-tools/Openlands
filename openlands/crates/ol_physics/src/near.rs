@@ -8,7 +8,7 @@ use parry3d::bounding_volume::{Aabb, BoundingVolume};
 use parry3d::shape::Shape;
 use rapier3d::math::Pose;
 use rapier3d::pipeline::{QueryFilter, QueryFilterFlags};
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 use crate::layer::Layer;
 use crate::world::PhysicsWorld;

@@ -3,17 +3,17 @@
 
 use mw_walkers_bevy::physics::Dead;
 use mw_walkers_bevy::walkers::ActorSpace;
-use sf_ai::{DirectiveKind, DirectiveStack, GameTime, HostileReason, PerceptTarget};
-use sf_ai_bevy::{
+use ol_ai::{DirectiveKind, DirectiveStack, GameTime, HostileReason, PerceptTarget};
+use ol_ai_bevy::{
     AiActor, AiCombatConfig, AiConcernPlugin, AiConcerning, AiDamaged, AiDirectives, AiHostilities, AiObserver, AiPerceptClock, AiSightPlugin,
     Perceivable,
 };
-use sf_controller::{GroundHit, GroundProbe, MoverParams, ProbeQuery, SurfaceId};
-use sf_controller_bevy::Mover;
-use sf_crime::{CrimeEffect, JurisdictionId};
-use sf_ids::PlayerKey;
-use sf_crime_bevy::{ArrestRequest, CrimeArrests, CrimePursuits, LawEffect, LawEnforcer, OffenceCommitted};
-use sf_tunables_bevy::{SetBy, SetTunable};
+use ol_controller::{GroundHit, GroundProbe, MoverParams, ProbeQuery, SurfaceId};
+use ol_controller_bevy::Mover;
+use ol_crime::{CrimeEffect, JurisdictionId};
+use ol_ids::PlayerKey;
+use ol_crime_bevy::{ArrestRequest, CrimeArrests, CrimePursuits, LawEffect, LawEnforcer, OffenceCommitted};
+use ol_tunables_bevy::{SetBy, SetTunable};
 
 use super::*;
 use crate::witness::{MwPerson, assess_offences, mark_people};
@@ -107,7 +107,7 @@ fn field_with<G: GroundProbe + Resource + Default>(db: Arc<RecordDb>) -> (App, E
         .init_resource::<Seen>()
         .init_resource::<AiDirectives>()
         .add_plugins((AiSightPlugin::<G>::default(), AiConcernPlugin::<G>::default()))
-        .add_systems(FixedUpdate, assess_offences::<G>.in_set(CrimeHostSystems::Assess).run_if(sf_crime_bevy::witnesses_on))
+        .add_systems(FixedUpdate, assess_offences::<G>.in_set(CrimeHostSystems::Assess).run_if(ol_crime_bevy::witnesses_on))
         .add_systems(FixedUpdate, bounty_stat.after(bounty::sync_bounties).before(CrimeHostSystems::Reports))
         .add_systems(FixedUpdate, gather.after(CrimeHostSystems::Tags));
     let mover = Mover::new(WorldPos::ORIGIN, 0.0, MoverParams::default(), WorldPos::ORIGIN);
@@ -127,7 +127,7 @@ fn steal(app: &mut App) {
 }
 
 fn steal_worth(app: &mut App, value: i32) {
-    let attempt = sf_crime::OffenceAttempt {
+    let attempt = ol_crime::OffenceAttempt {
         offender: PlayerId::HOST,
         kind: RecordId::new(MwOffence::Theft.id()),
         victim: None,
@@ -199,8 +199,8 @@ fn a_guard_joins_the_one_who_already_fights_the_wanted_player() {
 /// nine jars of ten lost in it, nobody's box is none.
 #[test]
 fn breaking_somebodys_box_before_a_guard_is_one_vandalism_and_nobodys_is_none() {
-    use sf_interaction_bevy::sf_interaction::{self, Tick, UserKey};
-    use sf_world::{Placement, PlacementFlags, RecordRef};
+    use ol_interaction_bevy::ol_interaction::{self, Tick, UserKey};
+    use ol_world::{Placement, PlacementFlags, RecordRef};
     let id = RecordId::new;
     let mut db = RecordDb::new();
     mw_records::register_kinds(&mut db).unwrap();
@@ -213,7 +213,7 @@ fn breaking_somebodys_box_before_a_guard_is_one_vandalism_and_nobodys_is_none() 
     let db = Arc::new(db);
 
     let (mut app, _) = field_with::<Open>(db.clone());
-    app.init_resource::<sf_world_bevy::WorldOverlay>()
+    app.init_resource::<ol_world_bevy::WorldOverlay>()
         .insert_resource(mw_rpg_bevy::inventory::ItemRecords(db.clone()))
         .insert_resource(Rpg::new(db).unwrap());
     mw_rpg_bevy::breakable::add(&mut app, mw_rpg_bevy::breakable::SpillHost::default());
@@ -223,22 +223,22 @@ fn breaking_somebodys_box_before_a_guard_is_one_vandalism_and_nobodys_is_none() 
             id: PlacementId(0),
             base: RecordRef::new("CONT", "zorp box"),
             model: None,
-            transform: sf_coords::WorldTransform::IDENTITY,
+            transform: ol_coords::WorldTransform::IDENTITY,
             class: mw_world::source::CONTAINER,
             flags: PlacementFlags::empty(),
         };
-        let overlay = &app.world().resource::<sf_world_bevy::WorldOverlay>().0;
+        let overlay = &app.world().resource::<ol_world_bevy::WorldOverlay>().0;
         overlay.write().unwrap().spawn(mw_world::ids::exterior(), placement)
     };
     let (theirs, in_a_fight, nobodys) = (place(), place(), place());
-    let law = sf_crime::ObjectLaw { ownership: sf_crime::Ownership { owner: Owner::Actor(ActorKey(77)), lifted_by: None }, ..Default::default() };
+    let law = ol_crime::ObjectLaw { ownership: ol_crime::Ownership { owner: Owner::Actor(ActorKey(77)), lifted_by: None }, ..Default::default() };
     for owned in [theirs, in_a_fight] {
         app.world_mut().resource_mut::<ObjectLaws>().insert_base(owned, law.clone());
     }
     run(&mut app, 2);
 
     let smash = |app: &mut App, placement, culprit| {
-        let b = sf_interaction::Destroyed {
+        let b = ol_interaction::Destroyed {
             tick: Tick(3),
             placement,
             stage: 0,
@@ -248,9 +248,9 @@ fn breaking_somebodys_box_before_a_guard_is_one_vandalism_and_nobodys_is_none() 
             culprit,
             overkill: 2.5,
             removes: true,
-            kind: sf_interaction::DAMAGE_IMPACT,
+            kind: ol_interaction::DAMAGE_IMPACT,
         };
-        app.world_mut().write_message(sf_interaction_bevy::Destroyed(b));
+        app.world_mut().write_message(ol_interaction_bevy::Destroyed(b));
         run(app, 5);
     };
     let me = Some(UserKey::Player(PlayerKey(1)));
@@ -275,8 +275,8 @@ fn breaking_somebodys_box_before_a_guard_is_one_vandalism_and_nobodys_is_none() 
 #[test]
 fn a_seen_theft_cues_the_thief_line_under_the_id_the_dialogue_rules_know() {
     use bevy_transform::components::{GlobalTransform, Transform};
-    use sf_character_bevy::{Character, CharacterPlacement};
-    use sf_rpg::barks::{BarkCue, BarkLine};
+    use ol_character_bevy::{Character, CharacterPlacement};
+    use ol_rpg::barks::{BarkCue, BarkLine};
     use tes3::esp::{Dialogue, DialogueInfo, DialogueType2, Npc};
 
     #[derive(Resource, Default)]
@@ -307,7 +307,7 @@ fn a_seen_theft_cues_the_thief_line_under_the_id_the_dialogue_rules_know() {
     let at = Transform::from_xyz(0.0, 0.0, -4.0);
     let placed = CharacterPlacement(PlacementId(CITIZEN.0));
     app.world_mut().entity_mut(baker).insert((Character::record("npc", id("zorp baker")), placed, at, GlobalTransform::from(at)));
-    let law = sf_crime::ObjectLaw { ownership: sf_crime::Ownership { owner: Owner::Actor(ActorKey(77)), lifted_by: None }, ..Default::default() };
+    let law = ol_crime::ObjectLaw { ownership: ol_crime::Ownership { owner: Owner::Actor(ActorKey(77)), lifted_by: None }, ..Default::default() };
     app.world_mut().resource_mut::<ObjectLaws>().insert_base(SHELF, law);
     run(&mut app, 2);
 
@@ -345,25 +345,25 @@ fn full_alarm_witnesses(flight: bool) -> ([bool; 3], [bool; 3]) {
     const BOLD: ActorKey = ActorKey(30);
     const TIMID: ActorKey = ActorKey(40);
     const FROZEN: ActorKey = ActorKey(50);
-    struct Town([(ActorKey, sf_ai::TemperamentId); 3]);
-    impl sf_ai::RelationOf for Town {
-        fn relation(&self, _: ActorKey, _: &sf_ai::Concern) -> sf_ai::ConcernRelation {
-            sf_ai::ConcernRelation::Stranger
+    struct Town([(ActorKey, ol_ai::TemperamentId); 3]);
+    impl ol_ai::RelationOf for Town {
+        fn relation(&self, _: ActorKey, _: &ol_ai::Concern) -> ol_ai::ConcernRelation {
+            ol_ai::ConcernRelation::Stranger
         }
 
-        fn temperament(&self, observer: ActorKey) -> Option<sf_ai::TemperamentId> {
+        fn temperament(&self, observer: ActorKey) -> Option<ol_ai::TemperamentId> {
             self.0.iter().find(|(k, _)| *k == observer).map(|(_, t)| *t)
         }
     }
     let (mut app, me) = field();
     // The temperament rules load in the startup schedules this harness does not run.
-    if app.world().resource::<sf_ai_bevy::AiConcernRules>().0.temperaments().id("flee").is_none() {
+    if app.world().resource::<ol_ai_bevy::AiConcernRules>().0.temperaments().id("flee").is_none() {
         app.update();
     }
-    let id = |app: &App, name: &str| app.world().resource::<sf_ai_bevy::AiConcernRules>().0.temperaments().id(name).expect("shipped");
+    let id = |app: &App, name: &str| app.world().resource::<ol_ai_bevy::AiConcernRules>().0.temperaments().id(name).expect("shipped");
     let town = Town([(BOLD, id(&app, "fight")), (TIMID, id(&app, "flee")), (FROZEN, id(&app, "freeze"))]);
-    app.insert_resource(sf_ai_bevy::AiRelations(Box::new(town)));
-    app.world_mut().resource_mut::<sf_ai_bevy::AiFlightConfig>().enabled = flight;
+    app.insert_resource(ol_ai_bevy::AiRelations(Box::new(town)));
+    app.world_mut().resource_mut::<ol_ai_bevy::AiFlightConfig>().enabled = flight;
     let victim = person(&mut app, CITIZEN, -2.0, false);
     let people = [BOLD, TIMID, FROZEN].map(|key| {
         let e = person(&mut app, key, -4.0, false);
@@ -378,8 +378,8 @@ fn full_alarm_witnesses(flight: bool) -> ([bool; 3], [bool; 3]) {
     let w = app.world();
     let target = PerceptTarget::Player(PlayerKey(1));
     let hostile = [BOLD, TIMID, FROZEN].map(|k| w.resource::<AiHostilities>().hostile(k, target));
-    let runs = people.map(|e| w.get::<sf_ai_bevy::AiFlight>(e).is_some_and(|f| f.flees(target)));
-    assert!(w.get::<sf_ai_bevy::AiFlight>(guard).is_none());
+    let runs = people.map(|e| w.get::<ol_ai_bevy::AiFlight>(e).is_some_and(|f| f.flees(target)));
+    assert!(w.get::<ol_ai_bevy::AiFlight>(guard).is_none());
     assert!(w.resource::<CrimePursuits>().chasing(GUARD).is_some(), "the guard comes");
     (hostile, runs)
 }
@@ -481,7 +481,7 @@ fn a_guard_finds_the_wanted_player<G: GroundProbe + Resource + Default>(set: Opt
         app.world_mut().write_message(SetTunable::new(name, value, SetBy::Console));
     }
     if let Some(sky) = light {
-        app.insert_resource(sf_ai_bevy::AiLightInputs { sky, interior: true, sources: Vec::new() });
+        app.insert_resource(ol_ai_bevy::AiLightInputs { sky, interior: true, sources: Vec::new() });
     }
     app.update();
     app.world_mut().resource_mut::<Seen>().bounty = Some((PlayerId::HOST, law(), 60));
@@ -567,7 +567,7 @@ fn an_arrest_calms_the_victim_and_a_refusal_wakes_only_the_guard() {
 #[test]
 fn a_theft_in_the_dark_is_charged_once_the_guard_who_saw_it_is_close() {
     let (mut app, _) = field();
-    app.insert_resource(sf_ai_bevy::AiLightInputs { sky: 0.0, interior: true, sources: Vec::new() });
+    app.insert_resource(ol_ai_bevy::AiLightInputs { sky: 0.0, interior: true, sources: Vec::new() });
     let guard = person(&mut app, GUARD, -5.9, true);
     run(&mut app, 2);
     steal(&mut app);
@@ -582,12 +582,12 @@ fn a_theft_in_the_dark_is_charged_once_the_guard_who_saw_it_is_close() {
 
 /// Whom the citizen of [`field`], 3 m off, tells of a theft, with a sleeping guard and one of another cell nearer than the
 /// one awake here (`near` metres off).
-fn told(near: Option<f32>) -> sf_crime::ReportTarget {
+fn told(near: Option<f32>) -> ol_crime::ReportTarget {
     let (mut app, _) = field();
     let citizen = person(&mut app, CITIZEN, -3.0, false);
     app.world_mut().entity_mut(citizen).insert(MwPerson { alarm: 100, guard: false });
     let asleep = person(&mut app, ActorKey(11), -4.0, true);
-    app.world_mut().entity_mut(asleep).insert(sf_controller_bevy::Dormant);
+    app.world_mut().entity_mut(asleep).insert(ol_controller_bevy::Dormant);
     let elsewhere = person(&mut app, ActorKey(12), -5.0, true);
     app.world_mut().entity_mut(elsewhere).insert(ActorSpace(mw_world::ids::interior("a cellar")));
     run(&mut app, 2);
@@ -597,14 +597,14 @@ fn told(near: Option<f32>) -> sf_crime::ReportTarget {
     }
     steal(&mut app);
     run(&mut app, 1);
-    let law = app.world().resource::<sf_crime_bevy::CrimeLaw>();
+    let law = app.world().resource::<ol_crime_bevy::CrimeLaw>();
     law.reports().find(|r| r.reporter == CITIZEN).expect("the citizen saw it").target.clone()
 }
 
 #[test]
 fn a_witness_tells_a_guard_who_is_awake_in_the_same_place() {
-    assert_eq!(told(Some(-40.0)), sf_crime::ReportTarget::Guard(GUARD), "not the nearer two");
-    assert!(matches!(told(None), sf_crime::ReportTarget::Post(_)), "nobody to walk to");
+    assert_eq!(told(Some(-40.0)), ol_crime::ReportTarget::Guard(GUARD), "not the nearer two");
+    assert!(matches!(told(None), ol_crime::ReportTarget::Post(_)), "nobody to walk to");
 }
 
 /// Switches the walk of a report.
@@ -619,15 +619,15 @@ fn shop() -> (App, Entity) {
     walk(&mut app, "true");
     let shop = mw_world::ids::interior("a shop");
     app.insert_resource(ActiveWorldspace(Some(shop.clone())));
-    let end = |ws: &sf_world::WorldspaceId, x: f32| {
-        let frame = sf_coords::WorldTransform::from_pos(WorldPos::ORIGIN.offset(glam::Vec3::X * x));
-        sf_world::LinkEnd { worldspace: ws.clone(), frame, arrival: frame, door: None, extent: glam::Vec2::ZERO }
+    let end = |ws: &ol_world::WorldspaceId, x: f32| {
+        let frame = ol_coords::WorldTransform::from_pos(WorldPos::ORIGIN.offset(glam::Vec3::X * x));
+        ol_world::LinkEnd { worldspace: ws.clone(), frame, arrival: frame, door: None, extent: glam::Vec2::ZERO }
     };
-    let door = sf_world::DoorLink { a: end(&mw_world::ids::exterior(), 500.0), b: end(&shop, 9.0), two_way: true };
-    let front = |e: &sf_world::LinkEnd| Some(sf_world::Location::new(e.worldspace.clone(), e.frame.pos));
-    app.insert_resource(sf_nav_bevy::NavWorldGraph(sf_nav::WorldGraph::build(&[door], front, |_| sf_nav::LinkFlags::empty())));
+    let door = ol_world::DoorLink { a: end(&mw_world::ids::exterior(), 500.0), b: end(&shop, 9.0), two_way: true };
+    let front = |e: &ol_world::LinkEnd| Some(ol_world::Location::new(e.worldspace.clone(), e.frame.pos));
+    app.insert_resource(ol_nav_bevy::NavWorldGraph(ol_nav::WorldGraph::build(&[door], front, |_| ol_nav::LinkFlags::empty())));
     let outside = person(&mut app, ActorKey(11), -4.0, true);
-    app.world_mut().entity_mut(outside).insert((sf_controller_bevy::Dormant, sf_ai_bevy::AiCannotReport, ActorSpace(mw_world::ids::exterior())));
+    app.world_mut().entity_mut(outside).insert((ol_controller_bevy::Dormant, ol_ai_bevy::AiCannotReport, ActorSpace(mw_world::ids::exterior())));
     let citizen = person(&mut app, CITIZEN, -3.0, false);
     app.world_mut().entity_mut(citizen).insert((MwPerson { alarm: 100, guard: false }, ActorSpace(shop)));
     run(&mut app, 2);
@@ -669,7 +669,7 @@ fn a_witness_killed_or_knocked_down_on_the_way_tells_nobody() {
             app.world_mut().entity_mut(citizen).insert(mw_walkers_bevy::physics::KnockedDown::default());
         }
         run(&mut app, 3);
-        assert_eq!(app.world().resource::<sf_crime_bevy::CrimeLaw>().reports().count(), 0, "killed: {kill}");
+        assert_eq!(app.world().resource::<ol_crime_bevy::CrimeLaw>().reports().count(), 0, "killed: {kill}");
         put(&mut app, citizen, glam::Vec3::X * 8.0);
         run(&mut app, 3);
         assert!(app.world().resource::<Seen>().committed.is_empty() && !walks(&app), "killed: {kill}");
@@ -691,14 +691,14 @@ fn with_the_walk_switched_off_the_clock_brings_the_word_also_from_one_knocked_do
 /// Applies the base mod's values (`records/tunables.ron`), as the game's start does. Returns the refused ones: the names
 /// of plugins this app lacks.
 pub(crate) fn start_with_the_shipped_values(app: &mut App) -> Vec<String> {
-    use sf_tunables_bevy::sf_tunables::presets;
+    use ol_tunables_bevy::ol_tunables::presets;
     let mut db = RecordDb::default();
     db.register_serde::<presets::TunableRecord>(presets::TUNABLE_KIND).expect("the kind");
     let src = db.add_source("mw", &[]);
-    let read = sf_records::apply_record_file(&mut db, src, &mw_base::GAME.text("records/tunables.ron"), sf_records::RecordFormat::Ron);
+    let read = ol_records::apply_record_file(&mut db, src, &mw_base::GAME.text("records/tunables.ron"), ol_records::RecordFormat::Ron);
     assert!(read.expect("tunables.ron parses").errors.is_empty());
-    let values = sf_tunables_bevy::presets::mod_values(&db);
-    let mut store = app.world_mut().resource_mut::<sf_tunables_bevy::Tunables>();
+    let values = ol_tunables_bevy::presets::mod_values(&db);
+    let mut store = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
     let refused = presets::apply_mod_values(&mut store, values.iter().map(|(n, r, m)| (n.as_str(), r, m.clone())));
     app.update();
     refused
@@ -712,10 +712,10 @@ fn the_shipped_values_start_the_game_without_the_new_sight_and_the_walk() {
     // The ways of a chase (`ai.nav.*`) and the walk to a place (`ai.travel.*`) are the walkers', not in this app.
     let ours = |r: &str| (r.contains(" ai.") && ![" ai.nav.", " ai.travel."].iter().any(|n| r.contains(n))) || r.contains(" crime.");
     assert!(!refused.iter().any(|r| ours(r)), "{refused:?}");
-    let sight = app.world().resource::<sf_ai_bevy::AiPerceptionSettings>();
+    let sight = app.world().resource::<ol_ai_bevy::AiPerceptionSettings>();
     assert!((sight.awareness.sought_alertness - 1.0).abs() < 1e-6, "a wanted player is noticed like anybody");
     assert!(sight.sight.partial_gain.abs() < 1e-6 && !sight.sight.tries_partial(true, 1.0), "a covered body stays unseen");
-    assert!(!app.world().resource::<sf_crime_bevy::CrimeWalkSettings>().walk);
+    assert!(!app.world().resource::<ol_crime_bevy::CrimeWalkSettings>().walk);
 }
 
 /// BG-624: at a bounty of 3 a guard in reach speaks at once, with no silent warning, under the game's own values.
@@ -740,7 +740,7 @@ fn a_guard_who_is_told_charges_the_thief() {
     let guard = person(&mut app, GUARD, -30.0, true);
     app.world_mut().entity_mut(guard).insert(ActorSpace(mw_world::ids::interior("a shop")));
     run(&mut app, 3);
-    assert_eq!(app.world().resource::<sf_crime_bevy::CrimeReportWalks>().guard_of(CITIZEN), Some(GUARD), "not the door");
+    assert_eq!(app.world().resource::<ol_crime_bevy::CrimeReportWalks>().guard_of(CITIZEN), Some(GUARD), "not the door");
     put(&mut app, citizen, glam::Vec3::NEG_Z * 29.0);
     run(&mut app, 3);
     let seen = app.world().resource::<Seen>();
@@ -754,7 +754,7 @@ fn a_real_guard_enforces_the_law_and_real_shop_goods_are_owned() {
     let mut app = tests::app(v.db.clone());
     app.insert_resource(ActiveWorldspace(Some(mw_world::ids::exterior())));
     let mut spawn = |key: ActorKey, id: &str| {
-        let who = sf_character_bevy::Character::record("npc", RecordId::new(id));
+        let who = ol_character_bevy::Character::record("npc", RecordId::new(id));
         let mover = Mover::new(WorldPos::ORIGIN, 0.0, MoverParams::default(), WorldPos::ORIGIN);
         app.world_mut().spawn((AiActor(key), who, mover, ActorSpace(mw_world::ids::exterior()))).id()
     };

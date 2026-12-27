@@ -15,16 +15,16 @@ use bevy_ecs::prelude::*;
 use bevy_picking::Pickable;
 use bevy_time::Time;
 use bevy_ui::prelude::*;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_ui_bevy::HudPart;
-use sf_ui_bevy::motion::UiFeel;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_ui_bevy::HudPart;
+use ol_ui_bevy::motion::UiFeel;
 
 use crate::ScreenSystems;
 use crate::hud::HudScreen;
 use crate::widgets::{ScreenColors, classes, part, show};
 
-// spec: superfargoth/docs/specs/stealth-eye.md
+// spec: openlands/docs/specs/stealth-eye.md
 /// `ui.stealth.enabled`: whether the game shows the eye at all.
 pub const ENABLED: Def<bool> = def!(bool "ui.stealth.enabled" = false)
     .help("While the player sneaks, an eye above the crosshair says whether somebody sees them")
@@ -196,7 +196,7 @@ pub struct StealthEyeParts {
     drawn: Option<EyeClock>,
 }
 
-/// The sneak eye; the game adds it beside [`crate::SfScreensPlugin`].
+/// The sneak eye; the game adds it beside [`crate::OlScreensPlugin`].
 pub struct StealthEyePlugin;
 
 impl Plugin for StealthEyePlugin {

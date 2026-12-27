@@ -16,11 +16,11 @@ use glam::Vec3;
 use mw_actors::{MwActors, part_id};
 use mw_install::MorrowindInstall;
 use mw_physics::{ClothKind, ClothMode, MwClothRules};
-use sf_anim::cloth::EdgeKind;
-use sf_character::{ClothRules, PartKind, PartLookup, SkinSurface, cook_cloth};
-use sf_model::{CookSettings, Cooked, CookedSkinned, ModelImporter};
-use sf_records::RecordId;
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim::cloth::EdgeKind;
+use ol_character::{ClothRules, PartKind, PartLookup, SkinSurface, cook_cloth};
+use ol_model::{CookSettings, Cooked, CookedSkinned, ModelImporter};
+use ol_records::RecordId;
+use ol_vfs::{Vfs, VfsPath};
 use tes3::esp::{Bodypart, BodypartFlags, Clothing, ClothingType};
 
 /// Half the leg swing at a run (thigh angle each way), radians: a 50° stride.
@@ -29,10 +29,10 @@ const HALF_STRIDE: f32 = 25.0 * std::f32::consts::PI / 180.0;
 const LEG_RADIUS: f32 = 0.065 + 0.015;
 
 struct Rig {
-    skeleton: sf_anim::Skeleton,
+    skeleton: ol_anim::Skeleton,
     rest: Vec<glam::Affine3A>,
-    ragdoll: sf_ragdoll::RagdollDef,
-    profile: sf_anim::RigProfile,
+    ragdoll: ol_ragdoll::RagdollDef,
+    profile: ol_anim::RigProfile,
 }
 
 fn main() {
@@ -62,7 +62,7 @@ fn main() {
         let skeleton = mw_anim::rig::skeleton(&mw_nif::load(&vfs.read(&VfsPath::new(path).unwrap()).unwrap()).unwrap()).unwrap();
         // As the bake does for humanoid sets (`mw_bake::anim`): the rig map's profile.
         let profile = mw_anim::rig::humanoid(&skeleton).unwrap().map.profile(&skeleton).unwrap();
-        let ragdoll = sf_ragdoll::cook(&skeleton, &profile, &mw_physics::ragdoll_params(path, true)).unwrap();
+        let ragdoll = ol_ragdoll::cook(&skeleton, &profile, &mw_physics::ragdoll_params(path, true)).unwrap();
         let rest = skeleton.rest_model();
         rigs.insert(path, Rig { skeleton, rest, ragdoll, profile });
     }
@@ -99,7 +99,7 @@ fn main() {
         let path = part.model.as_str().to_owned();
         if !cooked.contains_key(&path) {
             let model = mw_bake::NifImporter.import(&path, &vfs.read(&part.model).unwrap()).unwrap();
-            cooked.insert(path.clone(), sf_model::cook(&model, &CookSettings::default()).unwrap());
+            cooked.insert(path.clone(), ol_model::cook(&model, &CookSettings::default()).unwrap());
         }
         let s = match (&part.kind, &cooked[&path]) {
             (PartKind::Rigid { joint, offset }, c) => {

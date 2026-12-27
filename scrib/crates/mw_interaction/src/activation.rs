@@ -4,14 +4,14 @@
 //! (interaction.md "Activation contract").
 //!
 //! **Behaviour unchanged.** The offered rows give exactly today's prompts
-//! (`mw_player_bevy::activatable`, `bevyrrowind/crates/mw_player_bevy/src/lib.rs:798`): NPC "Talk",
+//! (`mw_player_bevy::activatable`, `scrib/crates/mw_player_bevy/src/lib.rs:798`): NPC "Talk",
 //! door and container "Open", activator "Use", book "Read", items "Take", a light "Take" only when
 //! carryable, a living creature nothing, a dead NPC or creature "Search"; plus the census furniture's pose verbs (sit, lie, lean). Rows
 //! whose default action has no handler yet are kept as data marked [`Availability::NotYet`] with
 //! the slice that builds it, and are never offered: no verb without a handler. `OpenMW` citations:
 //! commit 4e718b50, `apps/openmw/mwclass/` (the spec's table).
 
-use sf_interaction::TagId;
+use ol_interaction::TagId;
 
 use crate::furniture::Kind;
 
@@ -123,15 +123,15 @@ pub enum DefaultAction {
     Take,
     /// Open the text (`mw_rpg_bevy/src/reading.rs`); its page offers Take.
     Read,
-    /// Set `Lit` (IN19: `sf_interaction_bevy`'s light default).
+    /// Set `Lit` (IN19: `ol_interaction_bevy`'s light default).
     ToggleLit,
     /// The record's script, if any (DQ-6); else nothing.
     Script,
-    /// Claim and use the slot ("Using a slot", `sf_interaction_bevy::seat`).
+    /// Claim and use the slot ("Using a slot", `ol_interaction_bevy::seat`).
     Pose,
     /// The rest hook (IN3).
     Rest,
-    /// A blow on the lock: the shell queues and lands it (`sf_interaction_bevy::bash`, `IN37b`), crime
+    /// A blow on the lock: the shell queues and lands it (`ol_interaction_bevy::bash`, `IN37b`), crime
     /// settles the lock (`LockRequest::Force`).
     Bash,
     /// Browse a shelf (later).
@@ -185,7 +185,7 @@ pub struct Row {
 }
 
 /// Searching a knocked-out NPC waits for crime's helpless-victim rule (taking from one is theft,
-/// `sf_crime` `StandardUse`); a dead body's search is built (`mw_rpg_bevy::body_loot`).
+/// `ol_crime` `StandardUse`); a dead body's search is built (`mw_rpg_bevy::body_loot`).
 const KNOCKED_OUT: Availability = Availability::NotYet("knocked-out search (crime: helpless victim)");
 
 const fn row(
@@ -313,7 +313,7 @@ pub fn primary(
     offered(class, holds, on).next()
 }
 
-/// Whether the default handler of `action` runs an approved use (`sf_interaction_bevy::UseApproved`)
+/// Whether the default handler of `action` runs an approved use (`ol_interaction_bevy::UseApproved`)
 /// of `verb`: `None` (the target's primary use: a target with no def) or the tag of an offered row
 /// with that action (`open` for a container or a travel door, `open` and `close` for a swing door,
 /// `talk`, `take`, `read`). A pose verb

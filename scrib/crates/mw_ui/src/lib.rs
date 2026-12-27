@@ -1,7 +1,7 @@
-//! Morrowind's UI adapter core on `sf_ui` (`docs/specs/ui-adapter.md`). Bevy-free.
+//! Morrowind's UI adapter core on `ol_ui` (`docs/specs/ui-adapter.md`). Bevy-free.
 //!
 //! - [`book`]: BOOK record text (books, scrolls, notes) to the framework's rich-text IR
-//!   ([`sf_ui::RichDoc`]), ported from `OpenMW`'s `BookTextParser` (the module cites file and
+//!   ([`ol_ui::RichDoc`]), ported from `OpenMW`'s `BookTextParser` (the module cites file and
 //!   commit).
 //! - [`message`]: `MessageBox` text formatting (`%g`, `%.2f`, `%s`, ...) and button selection,
 //!   ported from `OpenMW`'s `MessageFormatParser` / `RuntimeMessageFormatter` (the module cites

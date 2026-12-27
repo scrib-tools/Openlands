@@ -1,4 +1,4 @@
-//! Record AI packages (`AI_W`, `AI_T`, `AI_E`, `AI_F`, `AI_A` with their `CNDT` cells) as `sf_ai`
+//! Record AI packages (`AI_W`, `AI_T`, `AI_E`, `AI_F`, `AI_A` with their `CNDT` cells) as `ol_ai`
 //! directives (`docs/specs/ai-adapter.md` "Packages -> directives", slice `MA2a`).
 //!
 //! Ported from `OpenMW` (GPL-3.0) at commit `5f3aafb010a26b789b6a5e590b4e218d1ddf0cd9`, how an
@@ -29,9 +29,9 @@
 
 use mw_world::convert::world_pos;
 use mw_world::ids::{exterior, interior};
-use sf_ai::{ActorKey, DirectiveKind, DirectiveSource, DirectiveSpec, Limit};
-use sf_records::RecordId;
-use sf_world::{Location, PlacementId, WorldspaceId};
+use ol_ai::{ActorKey, DirectiveKind, DirectiveSource, DirectiveSpec, Limit};
+use ol_records::RecordId;
+use ol_world::{Location, PlacementId, WorldspaceId};
 use tes3::esp::AiPackage;
 
 use crate::wander::Wander;

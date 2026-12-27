@@ -1,4 +1,4 @@
-//! What Morrowind fills in for the engine's drive of an actor's directives ([`sf_people_bevy::directive_drive`];
+//! What Morrowind fills in for the engine's drive of an actor's directives ([`ol_people_bevy::directive_drive`];
 //! `docs/specs/ai-adapter.md` "Packages -> directives", slice `MA2d2`): its stack rules, the wander, the packages' extras,
 //! who opens which lock, the player's body, the follow ends of scripts and what the scripts read ([`crate::script_ai`]).
 //!
@@ -6,7 +6,7 @@
 //! - `AI_W` is a `StayNear`: its home is where the actor first serves it (`aiwander.cpp` @ 5f3aafb, 293-297; `OpenMW` saves
 //!   it, ours is taken again), distance 0 is a post (`WanderPlanner::keeps_post`), its duration the directive's `Limit`.
 //! - `AI_T` is a `GoTo`: range and end condition of `aitravel.cpp` @ 5f3aafb, 23-29 and 101-123 (the `ai.travel.*` defaults).
-//! - `AI_F`, `AI_E`: [`sf_people_bevy::follow`], `aiescort.cpp` @ 4e718b50, 82-133.
+//! - `AI_F`, `AI_E`: [`ol_people_bevy::follow`], `aiescort.cpp` @ 4e718b50, 82-133.
 //! - An empty stack runs nothing (`aisequence.cpp` @ 5f3aafb, 264-268).
 //! - Who opens doors: [`record_opens_doors`]; [`crate::link_cross`] moves a body that crossed one. The lamp round
 //!   ([`crate::lamp_round`]) hosts a free-time `Use`, the far tier ([`crate::logical`]) who has no body.
@@ -18,20 +18,20 @@ use bevy_math::Vec3;
 use mw_ai::packages::PackageExtra;
 use mw_ai::{MorrowindPolicy, Wander};
 use mw_game_core::player::{HOST_KEY, PlayerBody};
-use sf_action_bevy::ActionBody;
-use sf_ai::{DirectiveDone, DirectiveId, DirectiveStack, GameTime, MoveOperatorIds};
-use sf_ai_bevy::AiActor;
-use sf_character_bevy::Character;
-use sf_controller_bevy::{Avoider, ControllerSystems};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_nav::DoorState;
-use sf_people_bevy::activity::{DirectiveEnds, End, end_directive};
-use sf_people_bevy::directive_drive::{DirectiveSystems, Extras, Reacts, Routines, Stay};
-use sf_people_bevy::slot_use::Routine;
-use sf_world::{LinkId, Location, WorldspaceId};
+use ol_action_bevy::ActionBody;
+use ol_ai::{DirectiveDone, DirectiveId, DirectiveStack, GameTime, MoveOperatorIds};
+use ol_ai_bevy::AiActor;
+use ol_character_bevy::Character;
+use ol_controller_bevy::{Avoider, ControllerSystems};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_nav::DoorState;
+use ol_people_bevy::activity::{DirectiveEnds, End, end_directive};
+use ol_people_bevy::directive_drive::{DirectiveSystems, Extras, Reacts, Routines, Stay};
+use ol_people_bevy::slot_use::Routine;
+use ol_world::{LinkId, Location, WorldspaceId};
 
-pub use sf_people_bevy::directive_drive::{DirectiveDrive, DirectiveDriveStats, TravelSettings, follow_renewals};
+pub use ol_people_bevy::directive_drive::{DirectiveDrive, DirectiveDriveStats, TravelSettings, follow_renewals};
 
 use crate::directives::{AiPackageExtras, Renewing};
 use crate::door_openers::{DoorOpeners, Opener};
@@ -42,10 +42,10 @@ use crate::walkers::{Walker, WalkerContent, WanderVocab, apply_held_intent, driv
 
 /// The drive between the reactions and the wander, and the followers' turn to their leader.
 pub(crate) fn add(app: &mut App) {
-    sf_people_bevy::directive_drive::add::<MwRoutines>(app);
+    ol_people_bevy::directive_drive::add::<MwRoutines>(app);
     app.configure_sets(FixedUpdate, DirectiveSystems.after(ReactionSystems::React).before(drive)).add_systems(
         FixedUpdate,
-        sf_people_bevy::follow::face_leaders.in_set(sf_ai_bevy::AiThinkSystems).in_set(ControllerSystems::Drive).after(apply_held_intent).before(ReactionSystems::Apply),
+        ol_people_bevy::follow::face_leaders.in_set(ol_ai_bevy::AiThinkSystems).in_set(ControllerSystems::Drive).after(apply_held_intent).before(ReactionSystems::Apply),
     );
 }
 

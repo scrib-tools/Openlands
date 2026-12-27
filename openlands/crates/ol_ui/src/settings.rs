@@ -1,7 +1,7 @@
 //! Settings registry values (ui.md "Settings registry", the MCM equivalent).
 //!
 //! `ui.setting` records give types, defaults and ranges; the profile stores
-//! values per mod (`[settings.<mod>]` tables, `sf_mods::Profile::settings`).
+//! values per mod (`[settings.<mod>]` tables, `ol_mods::Profile::settings`).
 //! The store keeps values for every registered setting, and passes through
 //! profile entries it doesn't know (a mod disabled for now keeps its values).
 //!
@@ -19,7 +19,7 @@
 //! **Change log**: every write that changes a value ([`SettingsStore::set`],
 //! `reset`, the loads, presets) is remembered per key with the value it had
 //! before; [`SettingsStore::take_changes`] drains it as [`SettingChange`]s
-//! (`sf_ui_bevy` turns them into `SettingChanged` messages once per frame).
+//! (`ol_ui_bevy` turns them into `SettingChanged` messages once per frame).
 //! A key changed and changed back before the drain reports nothing.
 //!
 //! **Trial** (`apply = Confirm`, menus.md §5): [`SettingsStore::begin_trial`] puts new values in
@@ -42,7 +42,7 @@ use crate::records::{ReplacedBy, SettingApply, SettingDef, SettingKind, SettingS
 use crate::registry::{FRAMEWORK_MOD, UiRegistry};
 
 /// Volume buses on the framework's audio settings page, in menu order
-/// (the names `sf_audio::Bus::USER` uses).
+/// (the names `ol_audio::Bus::USER` uses).
 pub const AUDIO_BUSES: [&str; 7] = ["master", "music", "sfx", "voice", "ambience", "ui", "movie"];
 
 /// Key of a bus's volume slider (`sf.audio_music_volume`): a float 0..1, the
@@ -716,7 +716,7 @@ impl SettingsStore {
             std::fs::rename(path, aside).map_err(io)?;
         }
         self.machine_unread = false;
-        sf_mods::write_whole(path, &table.to_string()).map_err(io)?;
+        ol_mods::write_whole(path, &table.to_string()).map_err(io)?;
         Ok(true)
     }
 

@@ -1,5 +1,5 @@
-// Morrowind's inventory rows (superfargoth `docs/specs/inventory.md` "Data"), on top of the framework's defaults
-// (`superfargoth/base/framework/records/inventory.ron`: the Equipped tab, the sorts, the framings). One more tab, category
+// Morrowind's inventory rows (openlands `docs/specs/inventory.md` "Data"), on top of the framework's defaults
+// (`openlands/base/framework/records/inventory.ron`: the Equipped tab, the sorts, the framings). One more tab, category
 // or sort is one more row here; an open screen follows a saved file in dev builds.
 //
 // `inv.tab` labels: a GMST id (the install's own word, in its language) or a Fluent key. The container and trade windows use
@@ -9,11 +9,11 @@
 // `inv.stat` ids are the numbers `inventory_ui::carry_info` reads from a record: damage (the best attack's maximum), armor, condition (a weapon's or armour's health, percent of its best; `CarryCatalog::describe`).
 // `facts`: when a stat shows on the focused item's small line beside weight and value (Never, Always, Below(n)); default never.
 [
-  define(kind: "inv.tab", id: "all", value: (label: "sAllTab", icon: "sf_ui_content://framework/ui/icons/all.png", order: 0, shows: All)),
-  define(kind: "inv.tab", id: "weapon", value: (label: "sWeaponTab", icon: "sf_ui_content://framework/ui/icons/weapons.png", order: 10, shows: Categories(["weapon"]))),
-  define(kind: "inv.tab", id: "apparel", value: (label: "sApparelTab", icon: "sf_ui_content://framework/ui/icons/apparel.png", order: 20, shows: Categories(["armor", "clothing"]))),
-  define(kind: "inv.tab", id: "magic", value: (label: "sMagicTab", icon: "sf_ui_content://framework/ui/icons/consumables.png", order: 30, shows: Categories(["potion"]))),
-  define(kind: "inv.tab", id: "misc", value: (label: "sMiscTab", icon: "sf_ui_content://framework/ui/icons/misc.png", order: 40, shows: Categories(["ingredient", "book", "misc", "soul_gem", "apparatus", "lockpick", "probe", "repair", "light"]))),
+  define(kind: "inv.tab", id: "all", value: (label: "sAllTab", icon: "ol_ui_content://framework/ui/icons/all.png", order: 0, shows: All)),
+  define(kind: "inv.tab", id: "weapon", value: (label: "sWeaponTab", icon: "ol_ui_content://framework/ui/icons/weapons.png", order: 10, shows: Categories(["weapon"]))),
+  define(kind: "inv.tab", id: "apparel", value: (label: "sApparelTab", icon: "ol_ui_content://framework/ui/icons/apparel.png", order: 20, shows: Categories(["armor", "clothing"]))),
+  define(kind: "inv.tab", id: "magic", value: (label: "sMagicTab", icon: "ol_ui_content://framework/ui/icons/consumables.png", order: 30, shows: Categories(["potion"]))),
+  define(kind: "inv.tab", id: "misc", value: (label: "sMiscTab", icon: "ol_ui_content://framework/ui/icons/misc.png", order: 40, shows: Categories(["ingredient", "book", "misc", "soul_gem", "apparatus", "lockpick", "probe", "repair", "light"]))),
 
   define(kind: "inv.category", id: "weapon", value: (rank: 0, verbs: [(verb: Equip, label: "inventory-verb-equip")], headline: Some("damage"), more: [(verb: Drop, label: "inventory-verb-drop")])),
   define(kind: "inv.category", id: "armor", value: (rank: 1, verbs: [(verb: Equip, label: "inventory-verb-wear")], headline: Some("armor"), more: [(verb: Drop, label: "inventory-verb-drop")])),
@@ -120,25 +120,25 @@
   define(kind: "ui.feel", id: "inventory.drop.repair", value: (sound: Some("Item Repair Down"), volume: Some(0.21))),
   // `inv.slot_layout`: the Wear view's column, from the top; the id is the slot's name (`mw_rpg::slot_table`),
   // `icon` what shows while it is empty.
-  define(kind: "inv.slot_layout", id: "helmet", value: (label: "inventory-slot-helmet", icon: Some("sf_ui_content://framework/ui/icons/slot-head.png"), order: 0)),
-  define(kind: "inv.slot_layout", id: "cuirass", value: (label: "inventory-slot-cuirass", icon: Some("sf_ui_content://framework/ui/icons/slot-chest.png"), order: 1)),
-  define(kind: "inv.slot_layout", id: "left_pauldron", value: (label: "inventory-slot-left-pauldron", icon: Some("sf_ui_content://framework/ui/icons/slot-shoulder.png"), order: 2)),
-  define(kind: "inv.slot_layout", id: "right_pauldron", value: (label: "inventory-slot-right-pauldron", icon: Some("sf_ui_content://framework/ui/icons/slot-shoulder.png"), order: 3)),
-  define(kind: "inv.slot_layout", id: "left_gauntlet", value: (label: "inventory-slot-left-gauntlet", icon: Some("sf_ui_content://framework/ui/icons/slot-hand.png"), order: 4)),
-  define(kind: "inv.slot_layout", id: "right_gauntlet", value: (label: "inventory-slot-right-gauntlet", icon: Some("sf_ui_content://framework/ui/icons/slot-hand.png"), order: 5)),
-  define(kind: "inv.slot_layout", id: "greaves", value: (label: "inventory-slot-greaves", icon: Some("sf_ui_content://framework/ui/icons/slot-legs.png"), order: 6)),
-  define(kind: "inv.slot_layout", id: "boots", value: (label: "inventory-slot-boots", icon: Some("sf_ui_content://framework/ui/icons/slot-boot.png"), order: 7)),
-  define(kind: "inv.slot_layout", id: "shirt", value: (label: "inventory-slot-shirt", icon: Some("sf_ui_content://framework/ui/icons/slot-shirt.png"), order: 8)),
-  define(kind: "inv.slot_layout", id: "pants", value: (label: "inventory-slot-pants", icon: Some("sf_ui_content://framework/ui/icons/slot-trousers.png"), order: 9)),
-  define(kind: "inv.slot_layout", id: "skirt", value: (label: "inventory-slot-skirt", icon: Some("sf_ui_content://framework/ui/icons/slot-skirt.png"), order: 10)),
-  define(kind: "inv.slot_layout", id: "robe", value: (label: "inventory-slot-robe", icon: Some("sf_ui_content://framework/ui/icons/slot-robe.png"), order: 11)),
-  define(kind: "inv.slot_layout", id: "amulet", value: (label: "inventory-slot-amulet", icon: Some("sf_ui_content://framework/ui/icons/slot-amulet.png"), order: 12)),
-  define(kind: "inv.slot_layout", id: "left_ring", value: (label: "inventory-slot-left-ring", icon: Some("sf_ui_content://framework/ui/icons/slot-ring.png"), order: 13)),
-  define(kind: "inv.slot_layout", id: "right_ring", value: (label: "inventory-slot-right-ring", icon: Some("sf_ui_content://framework/ui/icons/slot-ring.png"), order: 14)),
-  define(kind: "inv.slot_layout", id: "belt", value: (label: "inventory-slot-belt", icon: Some("sf_ui_content://framework/ui/icons/slot-belt.png"), order: 15)),
-  define(kind: "inv.slot_layout", id: "carried_right", value: (label: "inventory-slot-carried-right", icon: Some("sf_ui_content://framework/ui/icons/slot-blade.png"), order: 16)),
-  define(kind: "inv.slot_layout", id: "carried_left", value: (label: "inventory-slot-carried-left", icon: Some("sf_ui_content://framework/ui/icons/slot-shield.png"), order: 17)),
-  define(kind: "inv.slot_layout", id: "ammunition", value: (label: "inventory-slot-ammunition", icon: Some("sf_ui_content://framework/ui/icons/slot-arrow.png"), order: 18)),
+  define(kind: "inv.slot_layout", id: "helmet", value: (label: "inventory-slot-helmet", icon: Some("ol_ui_content://framework/ui/icons/slot-head.png"), order: 0)),
+  define(kind: "inv.slot_layout", id: "cuirass", value: (label: "inventory-slot-cuirass", icon: Some("ol_ui_content://framework/ui/icons/slot-chest.png"), order: 1)),
+  define(kind: "inv.slot_layout", id: "left_pauldron", value: (label: "inventory-slot-left-pauldron", icon: Some("ol_ui_content://framework/ui/icons/slot-shoulder.png"), order: 2)),
+  define(kind: "inv.slot_layout", id: "right_pauldron", value: (label: "inventory-slot-right-pauldron", icon: Some("ol_ui_content://framework/ui/icons/slot-shoulder.png"), order: 3)),
+  define(kind: "inv.slot_layout", id: "left_gauntlet", value: (label: "inventory-slot-left-gauntlet", icon: Some("ol_ui_content://framework/ui/icons/slot-hand.png"), order: 4)),
+  define(kind: "inv.slot_layout", id: "right_gauntlet", value: (label: "inventory-slot-right-gauntlet", icon: Some("ol_ui_content://framework/ui/icons/slot-hand.png"), order: 5)),
+  define(kind: "inv.slot_layout", id: "greaves", value: (label: "inventory-slot-greaves", icon: Some("ol_ui_content://framework/ui/icons/slot-legs.png"), order: 6)),
+  define(kind: "inv.slot_layout", id: "boots", value: (label: "inventory-slot-boots", icon: Some("ol_ui_content://framework/ui/icons/slot-boot.png"), order: 7)),
+  define(kind: "inv.slot_layout", id: "shirt", value: (label: "inventory-slot-shirt", icon: Some("ol_ui_content://framework/ui/icons/slot-shirt.png"), order: 8)),
+  define(kind: "inv.slot_layout", id: "pants", value: (label: "inventory-slot-pants", icon: Some("ol_ui_content://framework/ui/icons/slot-trousers.png"), order: 9)),
+  define(kind: "inv.slot_layout", id: "skirt", value: (label: "inventory-slot-skirt", icon: Some("ol_ui_content://framework/ui/icons/slot-skirt.png"), order: 10)),
+  define(kind: "inv.slot_layout", id: "robe", value: (label: "inventory-slot-robe", icon: Some("ol_ui_content://framework/ui/icons/slot-robe.png"), order: 11)),
+  define(kind: "inv.slot_layout", id: "amulet", value: (label: "inventory-slot-amulet", icon: Some("ol_ui_content://framework/ui/icons/slot-amulet.png"), order: 12)),
+  define(kind: "inv.slot_layout", id: "left_ring", value: (label: "inventory-slot-left-ring", icon: Some("ol_ui_content://framework/ui/icons/slot-ring.png"), order: 13)),
+  define(kind: "inv.slot_layout", id: "right_ring", value: (label: "inventory-slot-right-ring", icon: Some("ol_ui_content://framework/ui/icons/slot-ring.png"), order: 14)),
+  define(kind: "inv.slot_layout", id: "belt", value: (label: "inventory-slot-belt", icon: Some("ol_ui_content://framework/ui/icons/slot-belt.png"), order: 15)),
+  define(kind: "inv.slot_layout", id: "carried_right", value: (label: "inventory-slot-carried-right", icon: Some("ol_ui_content://framework/ui/icons/slot-blade.png"), order: 16)),
+  define(kind: "inv.slot_layout", id: "carried_left", value: (label: "inventory-slot-carried-left", icon: Some("ol_ui_content://framework/ui/icons/slot-shield.png"), order: 17)),
+  define(kind: "inv.slot_layout", id: "ammunition", value: (label: "inventory-slot-ammunition", icon: Some("ol_ui_content://framework/ui/icons/slot-arrow.png"), order: 18)),
   // `inv.framing` with `slots` and a `bone`: the Wear view's camera on the part a slot dresses, metres from that bone in body
   // space (x to the body's right, y up, z ahead). `aim` lies beside the part, 0.43 of the camera's distance toward the picture's
   // right, so the part stands in the middle of the left third. A slot without a row keeps the framework's whole body.

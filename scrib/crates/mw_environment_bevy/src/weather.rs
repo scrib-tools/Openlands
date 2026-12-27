@@ -1,14 +1,14 @@
-//! `bevyrrowind weather ...`: inspect the weather records (`mw_weather`,
+//! `scrib weather ...`: inspect the weather records (`mw_weather`,
 //! loaded through the `morrowind-weather` mod) without running the game.
 
 use clap::Subcommand;
 use mw_install::MorrowindInstall;
 use mw_weather::{climate_id, preset_name_of};
-use sf_records::RecordId;
+use ol_records::RecordId;
 use bevy_ecs::world::World;
-use sf_sky_bevy::GameClock;
-use sf_weather::{WeatherBook, WeatherState};
-use sf_weather_bevy::{WeatherRecords, WorldWeather, WorldWeatherMap};
+use ol_sky_bevy::GameClock;
+use ol_weather::{WeatherBook, WeatherState};
+use ol_weather_bevy::{WeatherRecords, WorldWeather, WorldWeatherMap};
 
 use mw_boot_bevy::Result;
 
@@ -62,8 +62,8 @@ pub fn run(install: &MorrowindInstall, command: WeatherCommand) -> Result {
     }
 }
 
-/// The weather map of the exterior with its travelling weather on (`sf_weather::chart`).
-fn map_page(db: &sf_records::RecordDb, days: f64, seed: u64, from: f64) -> std::result::Result<String, String> {
+/// The weather map of the exterior with its travelling weather on (`ol_weather::chart`).
+fn map_page(db: &ol_records::RecordDb, days: f64, seed: u64, from: f64) -> std::result::Result<String, String> {
     let setup = WeatherSetup::build(db, glam::DVec3::ZERO, from, None, seed);
     let raster = setup.raster().ok_or("no region in the exterior")?;
     let mut book = (*setup.book).clone();
@@ -77,7 +77,7 @@ fn map_page(db: &sf_records::RecordDb, days: f64, seed: u64, from: f64) -> std::
         let region = db.iter::<tes3::esp::Region>().find(|(_, r)| climate_id(&r.id) == *id).map(|(_, r)| r.name.clone()).filter(|n| !n.is_empty());
         region.unwrap_or_else(|| name_for_people(id))
     };
-    Ok(sf_weather::chart::page(&sf_weather::chart::ChartInput {
+    Ok(ol_weather::chart::page(&ol_weather::chart::ChartInput {
         title: "The weather over the island",
         note: "Rain, thunderstorms and fog are pieces that drift with the wind; the clouds, ash and snow under them belong to each region. Press Play, or drag the time. The game does not use this yet.",
         book: &book,
@@ -94,7 +94,7 @@ fn map_page(db: &sf_records::RecordDb, days: f64, seed: u64, from: f64) -> std::
 
 /// A weather's or main weather's name for people.
 pub fn name_for_people(id: &RecordId) -> String {
-    preset_name_of(id).map_or_else(|| sf_weather::chart::plain_name(id), str::to_owned)
+    preset_name_of(id).map_or_else(|| ol_weather::chart::plain_name(id), str::to_owned)
 }
 
 /// Interiors a place needs to count as a town on the weather map.
@@ -102,7 +102,7 @@ const TOWN_INTERIORS: usize = 6; // tunables: const (which names a developer's p
 
 /// The exterior's named places that several interiors are named after ("Balmora, ..."), at the middle of their cells.
 #[allow(clippy::cast_precision_loss)]
-fn towns(db: &sf_records::RecordDb) -> Vec<(String, glam::DVec2)> {
+fn towns(db: &ol_records::RecordDb) -> Vec<(String, glam::DVec2)> {
     let mut interiors = std::collections::HashMap::<&str, usize>::new();
     let mut cells = std::collections::BTreeMap::<&str, Vec<glam::DVec2>>::new();
     let size = mw_world::convert::CELL_UNITS * mw_world::convert::UNIT_METERS_F64;
@@ -214,29 +214,29 @@ pub fn parse_weather(s: &str) -> std::result::Result<RecordId, String> {
     })
 }
 
-/// What an exterior run needs for `sf_weather_bevy::WeatherPlugin`: the
+/// What an exterior run needs for `ol_weather_bevy::WeatherPlugin`: the
 /// records, the state (seed, `--weather` force), and the exterior grid's
 /// climates (`mw_region/<CELL region>`).
 pub struct WeatherSetup {
     pub book: std::sync::Arc<WeatherBook>,
     pub state: WeatherState,
-    pub cells: std::collections::HashMap<(i32, i32), sf_weather::ClimateIx>,
-    pub fallback: Option<sf_weather::ClimateIx>,
+    pub cells: std::collections::HashMap<(i32, i32), ol_weather::ClimateIx>,
+    pub fallback: Option<ol_weather::ClimateIx>,
     /// The weather at the start (forced, or the start cell's forecast), printed: its name.
     pub start: Option<String>,
-    /// `SOUN` id -> VFS sound file for `sf_audio_bevy` (filled by `load_sounds`).
-    pub sounds: sf_audio::SoundBank,
+    /// `SOUN` id -> VFS sound file for `ol_audio_bevy` (filled by `load_sounds`).
+    pub sounds: ol_audio::SoundBank,
     /// The exterior's snow and ash cover looks (surface weather W5a: `mw_weather::cover`'s
-    /// pick, resolved; the host decodes their textures for `sf_surface_bevy::CoverLayers`).
-    pub cover: [Option<mw_weather::sf_surface::cover::SurfaceLayer>; mw_weather::sf_surface::cover::CoverChannel::COUNT],
+    /// pick, resolved; the host decodes their textures for `ol_surface_bevy::CoverLayers`).
+    pub cover: [Option<mw_weather::ol_surface::cover::SurfaceLayer>; mw_weather::ol_surface::cover::CoverChannel::COUNT],
     /// The exterior's towns, world X, Z: names on the weather map.
     towns: Vec<(String, glam::DVec2)>,
     /// Climates of a level or a generated world and the worldspace they lie in, instead of the exterior's ([`WeatherSetup::draw`]).
-    drawn: Option<(sf_weather::ClimateRaster, RecordId)>,
+    drawn: Option<(ol_weather::ClimateRaster, RecordId)>,
 }
 
 /// Holds `preset` on `climates` for good, from long before `hours`.
-fn hold_from_the_start(book: &WeatherBook, state: &mut WeatherState, climates: &[sf_weather::ClimateIx], preset: &RecordId, hours: f64) {
+fn hold_from_the_start(book: &WeatherBook, state: &mut WeatherState, climates: &[ol_weather::ClimateIx], preset: &RecordId, hours: f64) {
     for &c in climates {
         state.force(book.climate_id(c), preset, hours - 1.0e4, Some(0.0), Some(1.0e7));
     }
@@ -244,9 +244,9 @@ fn hold_from_the_start(book: &WeatherBook, state: &mut WeatherState, climates: &
 
 impl WeatherSetup {
     /// `eye`: start camera (engine meters); `hours`: the clock in game hours.
-    pub fn build(db: &sf_records::RecordDb, eye: glam::DVec3, hours: f64, force: Option<&RecordId>, seed: u64) -> Self {
+    pub fn build(db: &ol_records::RecordDb, eye: glam::DVec3, hours: f64, force: Option<&RecordId>, seed: u64) -> Self {
         let book = WeatherBook::from_db(db);
-        let cells: std::collections::HashMap<(i32, i32), sf_weather::ClimateIx> = db
+        let cells: std::collections::HashMap<(i32, i32), ol_weather::ClimateIx> = db
             .iter::<tes3::esp::Cell>()
             .filter(|(_, c)| !c.is_interior())
             .filter_map(|(_, c)| Some((c.data.grid, book.climate(&climate_id(c.region.as_deref()?))?)))
@@ -256,7 +256,7 @@ impl WeatherSetup {
         let force = force.filter(|id| {
             let known = book.preset(id).is_some();
             if !known {
-                let ids: Vec<_> = db.iter::<sf_weather::WeatherPreset>().map(|(id, _)| id.as_str().to_owned()).collect();
+                let ids: Vec<_> = db.iter::<ol_weather::WeatherPreset>().map(|(id, _)| id.as_str().to_owned()).collect();
                 eprintln!("warning: --weather {id}: no such preset (known: {}); using the forecast", ids.join(", "));
             }
             known
@@ -271,19 +271,19 @@ impl WeatherSetup {
         }
         let start_climate = cells.get(&grid_at(eye)).copied().or(fallback);
         let start = force.cloned().or_else(|| start_climate.and_then(|c| state.current(&book, c, hours)).map(|p| book.preset_id(p).clone())).map(|id| preset_name(&id));
-        let cover = mw_weather::cover::active_layers().resolve(db, &mw_world::ids::exterior().0).map(Option::<&mw_weather::sf_surface::cover::SurfaceLayer>::cloned);
-        Self { book: std::sync::Arc::new(book), state, cells, fallback, start, sounds: sf_audio::SoundBank::default(), cover, towns: towns(db), drawn: None }
+        let cover = mw_weather::cover::active_layers().resolve(db, &mw_world::ids::exterior().0).map(Option::<&mw_weather::ol_surface::cover::SurfaceLayer>::cloned);
+        Self { book: std::sync::Arc::new(book), state, cells, fallback, start, sounds: ol_audio::SoundBank::default(), cover, towns: towns(db), drawn: None }
     }
 
     /// Lays the climates of `drawing` under the level in `worldspace` instead of the exterior's; `force` and `hours` as in
     /// [`WeatherSetup::build`].
-    pub fn draw(&mut self, drawing: &sf_weather::ClimateDrawing, worldspace: RecordId, force: Option<&RecordId>, hours: f64) -> std::result::Result<(), String> {
+    pub fn draw(&mut self, drawing: &ol_weather::ClimateDrawing, worldspace: RecordId, force: Option<&RecordId>, hours: f64) -> std::result::Result<(), String> {
         self.lay(drawing.raster(&self.book)?, worldspace, force, hours);
         Ok(())
     }
 
     /// Lays `raster` under `worldspace` instead of the exterior's regions; `force` and `hours` as in [`WeatherSetup::build`].
-    pub fn lay(&mut self, raster: sf_weather::ClimateRaster, worldspace: RecordId, force: Option<&RecordId>, hours: f64) {
+    pub fn lay(&mut self, raster: ol_weather::ClimateRaster, worldspace: RecordId, force: Option<&RecordId>, hours: f64) {
         if let Some(t) = force.filter(|t| self.book.preset(t).is_some()) {
             hold_from_the_start(&self.book, &mut self.state, raster.climates(), t, hours);
         }
@@ -305,15 +305,15 @@ impl WeatherSetup {
     /// squares of sea; squares without a region (sea) take the nearest
     /// region's climate (`ClimateRaster` dilation, owner decision WE4 1).
     /// Without any region cell: one square of the fallback climate.
-    pub fn raster(&self) -> Option<sf_weather::ClimateRaster> {
+    pub fn raster(&self) -> Option<ol_weather::ClimateRaster> {
         if let Some((raster, _)) = &self.drawn {
             return Some(raster.clone());
         }
         let cell = mw_world::convert::CELL_UNITS * mw_world::convert::UNIT_METERS_F64;
-        let band = sf_weather::BORDER_BAND_M;
+        let band = ol_weather::BORDER_BAND_M;
         if self.cells.is_empty() {
             let origin = glam::DVec2::new(0.0, -cell);
-            return sf_weather::ClimateRaster::new(origin, cell, 1, 1, &[self.fallback], band);
+            return ol_weather::ClimateRaster::new(origin, cell, 1, 1, &[self.fallback], band);
         }
         let (mut lo, mut hi) = ((i32::MAX, i32::MAX), (i32::MIN, i32::MIN));
         for &(x, y) in self.cells.keys() {
@@ -330,7 +330,7 @@ impl WeatherSetup {
             cells[i] = Some(c);
         }
         let origin = glam::DVec2::new(f64::from(lo.0) * cell, -f64::from(hi.1 + 1) * cell);
-        sf_weather::ClimateRaster::new(origin, cell, w, h, &cells, band)
+        ol_weather::ClimateRaster::new(origin, cell, w, h, &cells, band)
     }
 }
 
@@ -345,7 +345,7 @@ pub fn grid_at(p: glam::DVec3) -> (i32, i32) {
     ((p.x / cell).floor() as i32, (-p.z / cell).floor() as i32)
 }
 
-// -- live control (BRP `bevyrrowind/set weather`, the C key) ------------------------
+// -- live control (BRP `scrib/set weather`, the C key) ------------------------
 
 /// How long a live forced weather holds, game hours (until `auto`).
 const LIVE_HOLD_HOURS: f32 = 1.0e6;
@@ -362,16 +362,16 @@ const LIVE_HOLD_HOURS: f32 = 1.0e6;
 pub fn force_live(
     book: &WeatherBook,
     state: &mut WeatherState,
-    climates: &[sf_weather::ClimateIx],
+    climates: &[ol_weather::ClimateIx],
     ty: Option<&RecordId>,
     now: f64,
     transition_hours: Option<f32>,
 ) {
     let ids: Vec<&RecordId> = climates.iter().map(|&c| book.climate_id(c)).collect();
-    state.overrides.retain(|o| !matches!(o, sf_weather::Override::Force { climate, start, .. } if *start > now && ids.contains(&climate)));
+    state.overrides.retain(|o| !matches!(o, ol_weather::Override::Force { climate, start, .. } if *start > now && ids.contains(&climate)));
     let natural = WeatherState {
         seed: state.seed,
-        overrides: state.overrides.iter().filter(|o| !matches!(o, sf_weather::Override::Force { .. })).cloned().collect(),
+        overrides: state.overrides.iter().filter(|o| !matches!(o, ol_weather::Override::Force { .. })).cloned().collect(),
     };
     for &c in climates {
         let climate = book.climate_id(c).clone();
@@ -417,7 +417,7 @@ pub fn hold_everywhere(world: &mut World, ty: &RecordId) -> std::result::Result<
     force_everywhere(world, ty, Some(0.0)).map(|()| true)
 }
 
-/// The weather at a climate for `bevyrrowind/status` and the C key's note.
+/// The weather at a climate for `scrib/status` and the C key's note.
 #[cfg(feature = "remote")]
 #[derive(Clone, Debug, PartialEq, serde::Serialize)]
 #[cfg_attr(feature = "remote", derive(schemars::JsonSchema))]
@@ -435,26 +435,26 @@ pub struct LiveWeather {
 }
 
 #[cfg(feature = "remote")]
-pub fn live_weather(book: &WeatherBook, state: &WeatherState, climate: sf_weather::ClimateIx, now: f64) -> Option<LiveWeather> {
-    let name = |p: sf_weather::PresetIx| {
+pub fn live_weather(book: &WeatherBook, state: &WeatherState, climate: ol_weather::ClimateIx, now: f64) -> Option<LiveWeather> {
+    let name = |p: ol_weather::PresetIx| {
         let id = book.preset_id(p);
         preset_name_of(id).map_or_else(|| id.as_str().to_owned(), str::to_ascii_lowercase)
     };
     let current = state.current(book, climate, now)?;
     let blend = state.blend(book, climate, now);
-    let w = blend.iter().find(|(p, _)| *p == current).map_or([1.0; sf_weather::CHANNELS], |(_, w)| *w);
+    let w = blend.iter().find(|(p, _)| *p == current).map_or([1.0; ol_weather::CHANNELS], |(_, w)| *w);
     let forecast = state.forecast(book, climate, now, 3);
     let forced = forecast.iter().take_while(|e| e.start <= now).last().is_some_and(|e| e.forced);
     let next = forecast.iter().find(|e| e.start > now).map(|e| (name(e.preset), e.start - now));
-    Some(LiveWeather { current: name(current), clouds: w[sf_weather::CLOUDS], fog: w[sf_weather::FOG], forced, next })
+    Some(LiveWeather { current: name(current), clouds: w[ol_weather::CLOUDS], fog: w[ol_weather::FOG], forced, next })
 }
 
 impl WeatherSetup {
     /// Resolves the `SOUN` records to sound files in the VFS (mods' replacements win; a `.wav`
     /// may be replaced by an `.mp3` of the same name).
-    pub fn load_sounds(&mut self, db: &sf_records::RecordDb, vfs: &sf_vfs::Vfs) {
+    pub fn load_sounds(&mut self, db: &ol_records::RecordDb, vfs: &ol_vfs::Vfs) {
         self.sounds = mw_weather::sound_bank(db, |raw| {
-            let path = sf_vfs::VfsPath::new(raw).ok()?;
+            let path = ol_vfs::VfsPath::new(raw).ok()?;
             vfs.resolve_preferring(&path, &["mp3", "wav"]).map(|(p, _)| p.as_str().to_owned())
         });
     }
@@ -463,11 +463,11 @@ impl WeatherSetup {
 #[cfg(test)]
 pub(crate) mod tests {
     use super::parse_weather;
-    use sf_records::RecordId;
+    use ol_records::RecordId;
 
     /// The game's weather records over one test region (no mod files applied), and their source.
-    pub(crate) fn db() -> (sf_records::RecordDb, sf_records::SourceId) {
-        let mut db = sf_records::RecordDb::new();
+    pub(crate) fn db() -> (ol_records::RecordDb, ol_records::SourceId) {
+        let mut db = ol_records::RecordDb::new();
         db.register::<tes3::esp::Region>("REGN").unwrap();
         db.register::<tes3::esp::Cell>("CELL").unwrap();
         mw_weather::register_kinds(&mut db).unwrap();
@@ -485,20 +485,20 @@ pub(crate) mod tests {
     fn the_shipped_travelling_weather_makes_a_map() {
         let (mut db, source) = db();
         let text = mw_base::GAME.text(mw_weather::MOVING_RECORDS);
-        let applied = sf_records::apply_record_file(&mut db, source, &text, sf_records::RecordFormat::Ron).unwrap();
+        let applied = ol_records::apply_record_file(&mut db, source, &text, ol_records::RecordFormat::Ron).unwrap();
         assert!(applied.errors.is_empty(), "{:?}", applied.errors);
-        let regimes: Vec<_> = db.iter::<sf_weather::Regime>().map(|(_, r)| r.clone()).collect();
+        let regimes: Vec<_> = db.iter::<ol_weather::Regime>().map(|(_, r)| r.clone()).collect();
         assert!(!regimes.is_empty());
         for ty in mw_weather::WeatherType::ALL {
-            let of = |r: &sf_weather::Regime| r.presets.iter().find(|p| p.0 == ty.preset_id()).map_or(1.0, |p| p.1);
+            let of = |r: &ol_weather::Regime| r.presets.iter().find(|p| p.0 == ty.preset_id()).map_or(1.0, |p| p.1);
             let sum: f32 = regimes.iter().map(|r| r.weight * of(r)).sum();
             assert!((sum - 1.0).abs() < 1e-3, "{}: the factors times the weights add up to {sum}", ty.name());
         }
         let owner = db.add_source("owner", &[]);
         let wet = "[patch(kind: \"weather.climate\", id: \"mw_region/test region\", set: { \"weights\": [(\"mw_weather/clear\", 50.0), (\"mw_weather/rain\", 50.0)] })]";
-        let applied = sf_records::apply_record_file(&mut db, owner, wet, sf_records::RecordFormat::Ron).unwrap();
+        let applied = ol_records::apply_record_file(&mut db, owner, wet, ol_records::RecordFormat::Ron).unwrap();
         assert!(applied.errors.is_empty(), "{:?}", applied.errors);
-        let mut book = sf_weather::WeatherBook::from_db(&db);
+        let mut book = ol_weather::WeatherBook::from_db(&db);
         let setup = super::WeatherSetup::build(&db, glam::DVec3::ZERO, 0.0, None, 1);
         assert!(!setup.book.is_moving(), "off in the game");
         assert!(book.set_moving(setup.raster().as_ref()));
@@ -525,7 +525,7 @@ pub(crate) mod tests {
         let setup = super::WeatherSetup::build(&db, glam::DVec3::ZERO, 12.0, None, 7);
         let (book, mut state) = (setup.book.clone(), setup.state.clone());
         #[allow(clippy::cast_possible_truncation)]
-        let climates: Vec<_> = (0..book.climate_count()).map(|i| sf_weather::ClimateIx(i as u32)).collect();
+        let climates: Vec<_> = (0..book.climate_count()).map(|i| ol_weather::ClimateIx(i as u32)).collect();
         assert!(!climates.is_empty());
         let (cloudy, foggy) = (RecordId::new("mw_weather/cloudy"), RecordId::new("mw_weather/foggy"));
         super::force_live(&book, &mut state, &climates, Some(&cloudy), 20.0, Some(0.0));

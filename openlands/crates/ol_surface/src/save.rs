@@ -5,8 +5,8 @@ use std::collections::HashMap;
 
 use glam::IVec2;
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
-use sf_weather::WeatherBook;
+use ol_records::RecordId;
+use ol_weather::WeatherBook;
 
 use crate::{CellSurface, ClimateSurface, SurfaceState, Worldspace};
 
@@ -54,7 +54,7 @@ impl SurfaceState {
             .iter()
             .enumerate()
             .take(book.climate_count())
-            .map(|(i, c)| (sf_weather::ClimateIx(u32::try_from(i).expect("climate index fits u32")), q(c.wet), q(c.puddle)))
+            .map(|(i, c)| (ol_weather::ClimateIx(u32::try_from(i).expect("climate index fits u32")), q(c.wet), q(c.puddle)))
             .filter(|(_, w, p)| (*w, *p) != (0, 0))
             .map(|(c, w, p)| (book.climate_id(c).clone(), w, p))
             .collect();

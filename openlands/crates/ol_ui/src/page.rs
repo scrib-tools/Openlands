@@ -1,6 +1,6 @@
-//! How a page lying in the world is drawn and pointed at (`sf_ui_bevy::page`).
+//! How a page lying in the world is drawn and pointed at (`ol_ui_bevy::page`).
 
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 /// `ui.page.stick_speed`: a stick moves the pointer over a page this many page heights a second at full tilt.
 pub const STICK_SPEED: Def<f32> = def!(float "ui.page.stick_speed" = 0.8)
@@ -33,4 +33,4 @@ pub const REDRAW_FRAMES: Def<u32> = def!(count "ui.page.redraw_frames" = 3)
     .lifetime(Lifetime::Live);
 
 /// Every tunable of pages in the world.
-pub const PAGE_TUNABLES: &[&dyn sf_tunables::AnyDef] = &[&STICK_SPEED, &SETTLE_S, &REDRAW_FRAMES];
+pub const PAGE_TUNABLES: &[&dyn ol_tunables::AnyDef] = &[&STICK_SPEED, &SETTLE_S, &REDRAW_FRAMES];

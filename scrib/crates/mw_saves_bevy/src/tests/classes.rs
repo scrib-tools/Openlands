@@ -4,7 +4,7 @@ use mw_game_core::player::HOST_KEY;
 use mw_rpg_bevy::chargen_made::{DRAFT, become_new};
 use mw_rpg_bevy::effects::test_records::{CASTER_CLASS, CASTER_RACE, people_db};
 use mw_rpg_bevy::stats::{MwStats, apply_identity, player_sheet_save, restore_player_sheet};
-use sf_stats_bevy::sf_stats::SheetSave;
+use ol_stats_bevy::ol_stats::SheetSave;
 use tes3::esp::{AttributeId, Class, ClassData, ClassFlags, SkillId, Specialization};
 
 use super::commands::{game_over, ticks};
@@ -101,7 +101,7 @@ fn a_save_or_a_new_game_without_one_leaves_none() {
     let (mut app, root) = game("made-class-none");
     apply_identity(app.world_mut(), HOST_KEY, who(CASTER_CLASS)).unwrap();
     ticks(&mut app);
-    sf_save_bevy::capture_baseline(app.world_mut());
+    ol_save_bevy::capture_baseline(app.world_mut());
     let plain = save_file(&mut app);
     let numbers = sheet(&app);
     let gone = |app: &App, id: &RecordId| {
@@ -116,7 +116,7 @@ fn a_save_or_a_new_game_without_one_leaves_none() {
     gone(&app, &id);
     load_file(&mut app, own);
     assert_eq!(read(&app, &id), Some(class("Pebble Counter")));
-    sf_save_bevy::apply_baseline(app.world_mut()).unwrap();
+    ol_save_bevy::apply_baseline(app.world_mut()).unwrap();
     gone(&app, &id);
     // The next new game's own class is the only one.
     let next = become_a(&mut app, "Reed Counter");
@@ -130,7 +130,7 @@ fn a_save_or_a_new_game_without_one_leaves_none() {
 fn an_old_save_loads_over_a_class_of_ones_own() {
     let root = temp_root("made-class-old");
     let mut old = App::new();
-    old.add_plugins(SfSavePlugin { config: SaveConfig { root: root.clone(), background: false, ..Default::default() } });
+    old.add_plugins(OlSavePlugin { config: SaveConfig { root: root.clone(), background: false, ..Default::default() } });
     old.add_save_section(sections::characters(host_character_v2, restore_characters));
     let db = people_db();
     old.insert_resource(Rpg::new(db).unwrap()).insert_resource(WorldOverlay::default()).insert_resource(GameClock::default());

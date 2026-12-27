@@ -7,11 +7,11 @@ use bevy_ecs::prelude::*;
 use bevy_math::{IVec3, Vec3};
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
 use bevy_transform::components::Transform;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_physics::{BodyDesc, BodyKind, Layer, ShapeRef};
-use sf_world::WorldspaceId;
-use sf_world_bevy::big_space::prelude::CellCoord;
-use sf_world_bevy::{ActiveWorldspace, from_grid};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_physics::{BodyDesc, BodyKind, Layer, ShapeRef};
+use ol_world::WorldspaceId;
+use ol_world_bevy::big_space::prelude::CellCoord;
+use ol_world_bevy::{ActiveWorldspace, from_grid};
 
 use crate::{Physics, PhysicsBody, PhysicsFocus, PhysicsPlugin, PhysicsStats};
 
@@ -75,11 +75,11 @@ mod items {
     use bevy_app::App;
     use bevy_ecs::prelude::*;
     use bevy_math::{IVec3, Vec3};
-    use sf_coords::{WorldPos, WorldTransform};
-    use sf_physics::cook::{FitSettings, fit_render};
-    use sf_physics::{BodyDesc, Layer, ShapeRef};
-    use sf_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
-    use sf_world_bevy::{ActivateCx, PlacementSpawner, SpawnCx, WorldOverlay};
+    use ol_coords::{WorldPos, WorldTransform};
+    use ol_physics::cook::{FitSettings, fit_render};
+    use ol_physics::{BodyDesc, Layer, ShapeRef};
+    use ol_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
+    use ol_world_bevy::{ActivateCx, PlacementSpawner, SpawnCx, WorldOverlay};
 
     use super::app;
     use crate::{ItemBody, ItemContent, Physics, PhysicsBodySource, PhysicsHook, PhysicsShapeSource};
@@ -101,7 +101,7 @@ mod items {
         }
     }
 
-    pub(super) fn cube() -> Arc<sf_physics::BodyShape> {
+    pub(super) fn cube() -> Arc<ol_physics::BodyShape> {
         let h = 0.1;
         let p: Vec<Vec3> = (0..8)
             .map(|i| Vec3::new(if i & 1 == 0 { -h } else { h }, if i & 2 == 0 { -h } else { h }, if i & 4 == 0 { -h } else { h }))
@@ -129,7 +129,7 @@ mod items {
             placement: Placement {
                 id: PlacementId(7),
                 base: RecordRef::new("MISC", "cube"),
-                model: Some(sf_vfs::VfsPath::new("cube.nif").unwrap()),
+                model: Some(ol_vfs::VfsPath::new("cube.nif").unwrap()),
                 transform: WorldTransform { pos: base.offset(Vec3::new(0.0, 0.1, 0.0)), ..WorldTransform::IDENTITY },
                 class: PlacementClass::Dynamic,
                 flags: PlacementFlags::empty(),
@@ -187,10 +187,10 @@ mod streamed_ground {
     use bevy_app::App;
     use bevy_ecs::prelude::*;
     use bevy_math::{Affine3A, IVec3, Vec3};
-    use sf_controller::{CollisionBuilder, GroundProbe, ProbeQuery, StaticShape, SurfaceId};
-    use sf_coords::{WorldPos, WorldTransform};
-    use sf_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
-    use sf_world_bevy::{ActivateCx, PlacementSpawner, SpawnCx};
+    use ol_controller::{CollisionBuilder, GroundProbe, ProbeQuery, StaticShape, SurfaceId};
+    use ol_coords::{WorldPos, WorldTransform};
+    use ol_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
+    use ol_world_bevy::{ActivateCx, PlacementSpawner, SpawnCx};
 
     use super::app;
     use crate::{Physics, PhysicsHook, PhysicsShapeSource, PhysicsStreaming};
@@ -219,7 +219,7 @@ mod streamed_ground {
             placement: Placement {
                 id: PlacementId(3),
                 base: RecordRef::new("STAT", "floor"),
-                model: Some(sf_vfs::VfsPath::new("floor.nif").unwrap()),
+                model: Some(ol_vfs::VfsPath::new("floor.nif").unwrap()),
                 transform: WorldTransform { pos: base(), ..WorldTransform::IDENTITY },
                 class: PlacementClass::Static,
                 flags: PlacementFlags::empty(),
@@ -285,14 +285,14 @@ mod streamed_ground {
     #[cfg(feature = "controller")]
     #[test]
     fn fallen_character_returns_to_its_last_ground() {
-        use sf_controller_bevy::{MoveIntent, Mover, MoverParams, SfControllerPlugin};
+        use ol_controller_bevy::{MoveIntent, Mover, MoverParams, OlControllerPlugin};
 
         use crate::CharacterStats;
 
         let ws = WorldspaceId::new("test");
         bevy_tasks::AsyncComputeTaskPool::get_or_init(bevy_tasks::TaskPool::new);
         let mut app = app(&ws);
-        app.add_plugins(SfControllerPlugin::<Physics>::default());
+        app.add_plugins(OlControllerPlugin::<Physics>::default());
         stream_floor(&mut app, &ws);
         let start = base().offset(Vec3::new(1.0, 0.2, -1.0));
         let e = app
@@ -328,14 +328,14 @@ mod streamed_ground {
     #[cfg(feature = "controller")]
     #[test]
     fn parked_in_a_fall_it_returns_to_the_ground_it_had() {
-        use sf_controller_bevy::{Dormant, MoveIntent, Mover, MoverParams, SfControllerPlugin};
+        use ol_controller_bevy::{Dormant, MoveIntent, Mover, MoverParams, OlControllerPlugin};
 
         use crate::CharacterStats;
 
         let ws = WorldspaceId::new("test");
         bevy_tasks::AsyncComputeTaskPool::get_or_init(bevy_tasks::TaskPool::new);
         let mut app = app(&ws);
-        app.add_plugins(SfControllerPlugin::<Physics>::default());
+        app.add_plugins(OlControllerPlugin::<Physics>::default());
         stream_floor(&mut app, &ws);
         let start = base().offset(Vec3::new(1.0, 0.2, -1.0));
         let e = app
@@ -392,15 +392,15 @@ mod streamed_ground {
     #[test]
     fn walking_capsule_keeps_steady_under_the_mover_at_144_fps() {
         use bevy_time::{Fixed, Time, TimeUpdateStrategy};
-        use sf_controller::LocomotionIntent;
-        use sf_controller_bevy::{MoveIntent, Mover, MoverParams, SfControllerPlugin};
+        use ol_controller::LocomotionIntent;
+        use ol_controller_bevy::{MoveIntent, Mover, MoverParams, OlControllerPlugin};
 
         use crate::character::Capsules;
 
         let ws = WorldspaceId::new("test");
         bevy_tasks::AsyncComputeTaskPool::get_or_init(bevy_tasks::TaskPool::new);
         let mut app = app(&ws);
-        app.add_plugins(SfControllerPlugin::<Physics>::default())
+        app.add_plugins(OlControllerPlugin::<Physics>::default())
             .insert_resource(TimeUpdateStrategy::ManualDuration(std::time::Duration::from_secs_f64(1.0 / 144.0)));
         stream_floor(&mut app, &ws);
         let start = base().offset(Vec3::new(-2.0, 0.0, -1.0));
@@ -436,12 +436,12 @@ mod activation_gate {
     use bevy_app::App;
     use bevy_ecs::prelude::*;
     use bevy_math::{DVec3, IVec3, Vec3};
-    use sf_coords::{WorldPos, WorldTransform};
-    use sf_world::{
+    use ol_coords::{WorldPos, WorldTransform};
+    use ol_world::{
         Anchor, AnchorId, AnchorRole, IndexParams, IndexedPlacement, Level, Location, ModelInfo, Placement, PlacementClass, PlacementFlags,
         PlacementId, RecordRef, Scheduler, Stage, StageStep, TickInput, WorldspaceId, build_directory, build_pages,
     };
-    use sf_world_bevy::{ActivateCx, PlacementSpawner, SpawnCx, Streaming, StreamingConfig};
+    use ol_world_bevy::{ActivateCx, PlacementSpawner, SpawnCx, Streaming, StreamingConfig};
 
     use super::app;
     use super::items::{Items, cube};
@@ -470,7 +470,7 @@ mod activation_gate {
             placement: Placement {
                 id: PlacementId(id),
                 base: RecordRef::new("TEST", model),
-                model: Some(sf_vfs::VfsPath::new(model).unwrap()),
+                model: Some(ol_vfs::VfsPath::new(model).unwrap()),
                 transform: WorldTransform { pos, ..WorldTransform::IDENTITY },
                 class,
                 flags: PlacementFlags::empty(),
@@ -482,7 +482,7 @@ mod activation_gate {
     /// A scheduler that knows the two cells (content: the item, the floor).
     fn scheduler(ws: &WorldspaceId, item: &IndexedPlacement, floor: &IndexedPlacement) -> Scheduler {
         let params = IndexParams::default();
-        let models = |_: &sf_vfs::VfsPath| Some(ModelInfo { min: Vec3::splat(-0.5), max: Vec3::splat(0.5), bytes: 1000, lod_distance: 100.0 });
+        let models = |_: &ol_vfs::VfsPath| Some(ModelInfo { min: Vec3::splat(-0.5), max: Vec3::splat(0.5), bytes: 1000, lod_distance: 100.0 });
         let (pages, _) = build_pages(&params, [item.placement.clone(), floor.placement.clone()], &models);
         let mut s = Scheduler::new(StreamingConfig::default().scheduler);
         assert!(s.add_worldspace(build_directory(ws.clone(), &params, &pages), None));
@@ -518,7 +518,7 @@ mod activation_gate {
         s.level(ws, s.directory(ws).unwrap().partition.cell_of(pos))
     }
 
-    fn body(app: &App, ws: &WorldspaceId, id: u128) -> Option<sf_physics::BodyId> {
+    fn body(app: &App, ws: &WorldspaceId, id: u128) -> Option<ol_physics::BodyId> {
         app.world().resource::<PhysicsStreaming>().body(ws, PlacementId(id))
     }
 
@@ -606,18 +606,18 @@ mod carry_view {
     use bevy_math::{Quat, Vec3};
     use bevy_time::{Fixed, Time, TimeUpdateStrategy, Virtual};
     use bevy_transform::components::Transform;
-    use sf_coords::{WorldPos, WorldTransform};
-    use sf_physics::{BodyDesc, BodyKind, HolderLimits, Layer, ShapeRef};
-    use sf_world::WorldspaceId;
-    use sf_world_bevy::big_space::prelude::CellCoord;
-    use sf_world_bevy::from_grid;
+    use ol_coords::{WorldPos, WorldTransform};
+    use ol_physics::{BodyDesc, BodyKind, HolderLimits, Layer, ShapeRef};
+    use ol_world::WorldspaceId;
+    use ol_world_bevy::big_space::prelude::CellCoord;
+    use ol_world_bevy::from_grid;
 
     use super::{app, pos_of};
     use crate::{CarryInput, HeldPoses, Holder, Physics, PhysicsBody, PhysicsSystems, TickView};
 
     const EYE: f32 = 1.6;
 
-    /// A camera rig like `sf_camera_bevy`'s: walks along +X at 1.4 m/s and turns at 2 rad/s after 0.2 s.
+    /// A camera rig like `ol_camera_bevy`'s: walks along +X at 1.4 m/s and turns at 2 rad/s after 0.2 s.
     #[allow(clippy::needless_pass_by_value)]
     fn rig(time: Res<Time<Virtual>>, mut cams: Query<&mut Transform, With<Holder>>) {
         let t = (time.elapsed_secs() - 0.2).max(0.0);
@@ -740,7 +740,7 @@ mod carry_view {
     #[derive(Resource)]
     struct Track {
         ws: WorldspaceId,
-        id: sf_physics::BodyId,
+        id: ol_physics::BodyId,
         steps: Vec<Step>,
     }
 
@@ -893,7 +893,7 @@ mod carry_view {
     }
 }
 
-/// `IN11c2f`: [`sf_physics::PhysicsParams::hz`] is the one physics rate. Changing it changes
+/// `IN11c2f`: [`ol_physics::PhysicsParams::hz`] is the one physics rate. Changing it changes
 /// both `Time<Fixed>`'s step and the step the bodies integrate: a free-falling body
 /// (no damping) gains exactly `g * dt` per step, `dt = 1 / hz`.
 #[test]
@@ -902,7 +902,7 @@ fn one_rate_sets_fixed_step_and_body_dt() {
     for hz in [30.0_f64, 120.0] {
         let ws = WorldspaceId::new("rate");
         let mut app = App::new();
-        let params = sf_physics::PhysicsParams { hz, ..sf_physics::PhysicsParams::default() };
+        let params = ol_physics::PhysicsParams { hz, ..ol_physics::PhysicsParams::default() };
         app.add_plugins((TimePlugin, PhysicsPlugin { params, ..PhysicsPlugin::default() }))
             .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / hz)))
             .insert_resource(ActiveWorldspace(Some(ws.clone())));

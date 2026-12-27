@@ -1,5 +1,5 @@
 // Morrowind's answers to the concern kinds the framework ships (MWR1a; world-reactions.md "Pipeline" 5,
-// ai-adapter.md "Reactions"): overrides of `sf.ai.concern_rule` rows of `sf_ai`'s concerns.ron (applied after it in
+// ai-adapter.md "Reactions"): overrides of `sf.ai.concern_rule` rows of `ol_ai`'s concerns.ron (applied after it in
 // the builtin mod, so a later mod patches these in turn). Modern only: `mw.rules.ai.reactions` off (Classic) loads no
 // concern table at all, as vanilla NPCs never react to an opened door, a snuffed lamp or a drawn weapon.
 //

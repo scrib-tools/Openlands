@@ -1,6 +1,6 @@
-//! CPU twin of the wetness math in `sf_surface_bevy`'s `layer.wesl` (surface-weather.md
+//! CPU twin of the wetness math in `ol_surface_bevy`'s `layer.wesl` (surface-weather.md
 //! "Shader integration", slice W3), for tests and CPU-side readers (W8 character wetness). The
-//! constants are the shader's (a `sf_surface_bevy` test reads them out of the WGSL); keep both
+//! constants are the shader's (a `ol_surface_bevy` test reads them out of the WGSL); keep both
 //! in step.
 //!
 //! - Porosity: Lagarde's heuristic `(1 − metallic)·saturate((roughness − 0.3)/0.5)` (S.
@@ -29,7 +29,7 @@
 //!   `blipDerivative`, `circle`: a ring running out from a drop, trailing rings, energy fading
 //!   over the cycle) as Clockwork uses it on puddles (same commit), on drop grids that turn on
 //!   quarter by quarter of rain intensity (Lagarde's ripple layers). The shader side is the shared
-//!   `sf_render_order_bevy::rain_rings` module (the water bodies ring with it too, R1); its
+//!   `ol_render_order_bevy::rain_rings` module (the water bodies ring with it too, R1); its
 //!   constants are in [`SHADER_CONSTANTS`] with the layer's.
 //! - Cover (W5, snow and ash): the cell's amount × a slope ramp on the shading normal × the
 //!   shelter exposure, then a height blend (the "height lerp" of layered terrain and snow
@@ -76,7 +76,7 @@ pub const RELIEF_ANISOTROPY: f32 = 8.0;
 // tunables: const (guards a division)
 pub const RELIEF_MIN: f32 = 0.05;
 
-/// The puddles' live look (`surface.puddle.*`, `sf_surface_bevy::puddle`).
+/// The puddles' live look (`surface.puddle.*`, `ol_surface_bevy::puddle`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PuddleLook {
     /// The level's cap on open ground, a share of the relief.
@@ -286,7 +286,7 @@ pub fn up_of_gradient(g: [f32; 2]) -> f32 {
 }
 
 /// Puddle inputs of a height field from heights `r` meters out along +X, −X, +Z, −Z and at the
-/// centre (`terrain_ground` in `sf_terrain_bevy`): the central-difference gradient over `2r`
+/// centre (`terrain_ground` in `ol_terrain_bevy`): the central-difference gradient over `2r`
 /// and the concavity (mean around minus centre, ≥ 0, meters). Returns (gradient, basin).
 pub fn ground(around: [f32; 4], centre: f32, r: f32) -> ([f32; 2], f32) {
     let [px, nx, pz, nz] = around;
@@ -398,7 +398,7 @@ pub fn ring(to: [f32; 2], phase: f32) -> [f32; 2] {
 }
 
 /// A hash grid's cell index wrapped to the origin grid of `n` cells (`grid_wrap_cell` of
-/// `sf_render_order_bevy::rain_rings`): world-anchored across a floating-origin shift.
+/// `ol_render_order_bevy::rain_rings`): world-anchored across a floating-origin shift.
 pub fn wrap_cell(c: [i32; 2], n: i32) -> [i32; 2] {
     [c[0].rem_euclid(n), c[1].rem_euclid(n)]
 }

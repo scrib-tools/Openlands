@@ -4,7 +4,7 @@
 //! trees and shrubs "just to have something". It is isolated behind `worldgen-town --gardens <toml>` (absent or
 //! `--no-gardens`: no plants, the mod byte for byte what it was without it) and this module. Removal path: Magna
 //! Urbis' own land-use planting (gardens, yards, orchards) or flora garden zones, plus small kit structures on
-//! slivers; then delete this module, `bevyrrowind/worldgen/town-gardens.toml` and the two flags.
+//! slivers; then delete this module, `scrib/worldgen/town-gardens.toml` and the two flags.
 //!
 //! - Feature (contract): `{ "kind": "garden", "source": "empty_plot" | "mu_garden" | "sliver", "lot": "<lot id>",
 //!   "polygon": [[x, y], ...] }`, guide frame (x east, y north, metres), counter-clockwise, no holes. Other kinds are
@@ -27,9 +27,9 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use serde::Deserialize;
-use sf_vfs::VfsPath;
-use sf_world::{GroupPlacement, PlacementFlags, RecordRef};
-use sf_worldgen::recipe::Param;
+use ol_vfs::VfsPath;
+use ol_world::{GroupPlacement, PlacementFlags, RecordRef};
+use ol_worldgen::recipe::Param;
 
 use crate::DumpError;
 use crate::town::engine_transform;

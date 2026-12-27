@@ -40,9 +40,9 @@
 //! 0..=100.
 
 use serde::{Deserialize, Serialize};
-use sf_rpg::checks::{CheckMode, CheckRules, CheckSpec, odds};
-use sf_rpg::{ActorKey, PlayerId};
-use sf_stats::{SheetRead, StatOp};
+use ol_rpg::checks::{CheckMode, CheckRules, CheckSpec, odds};
+use ol_rpg::{ActorKey, PlayerId};
+use ol_stats::{SheetRead, StatOp};
 
 use mw_stats::{MwGmst, MwTable, attr, fatigue_term};
 
@@ -404,7 +404,7 @@ pub fn persuasion_roll(speaker: ActorKey, player: PlayerId, tick: u64, attempt: 
 const PERSUASION_FACES: u32 = 100;
 
 /// Persuasion as a framework check (dialogue-checks.md "Morrowind", DQ-43a): built per attempt
-/// from that attempt's [`PersuasionInput`], so `sf_rpg::checks::odds` counts the same
+/// from that attempt's [`PersuasionInput`], so `ol_rpg::checks::odds` counts the same
 /// [`persuasion_change`] that resolves it over every roll 0..=99 (`iPerMinChance` included).
 /// It ignores the `CheckSpec` and the stat: both sides are in `input`. The margin is the
 /// temporary disposition change the roll would give.
@@ -427,7 +427,7 @@ impl CheckRules for MwPersuasionRules<'_> {
 }
 
 /// The odds of `input`'s attempt in permille (its `roll` is ignored): the share of rolls
-/// 0..=99 [`persuasion_change`] calls a success, through `sf_rpg::checks::odds`.
+/// 0..=99 [`persuasion_change`] calls a success, through `ol_rpg::checks::odds`.
 pub fn persuasion_odds(input: &PersuasionInput, g: &MwGmst) -> u32 {
     let spec = CheckSpec { dc: 0, mode: CheckMode::Roll };
     odds(&MwPersuasionRules { input: *input, gmst: g }, spec, 0.0)

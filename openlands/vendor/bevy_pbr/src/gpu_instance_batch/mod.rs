@@ -1,4 +1,4 @@
-// superfargoth patch (bevyengine/bevy#25978): new file.
+// openlands patch (bevyengine/bevy#25978): new file.
 //! GPU-authored mesh instances.
 //!
 //! A [`GpuBatchedMesh3d`] reserves an output buffer of `max_capacity`
@@ -7,7 +7,7 @@
 //! standard mesh pipeline as a single indirect draw.
 
 mod materialize;
-// superfargoth patch (own, GS: change detection)
+// openlands patch (own, GS: change detection)
 mod range_cache;
 
 use bevy_app::{App, Plugin, PostUpdate};
@@ -22,7 +22,7 @@ use bevy_core_pipeline::core_3d::{Transparent3d, TransparentSortingInfo3d};
 use bevy_diagnostic::FrameCount;
 use bevy_ecs::prelude::*;
 use bevy_light::{NotShadowReceiver, TransmittedShadowReceiver};
-// superfargoth patch (bevyengine/bevy#25978): light visibility for batches.
+// openlands patch (bevyengine/bevy#25978): light visibility for batches.
 use bevy_camera::{
     visibility::{
         CascadesVisibleEntities, CubemapVisibleEntities, InheritedVisibility, RenderLayers,
@@ -43,7 +43,7 @@ use bevy_math::{Vec3, Vec4};
 use bevy_mesh::{Mesh, Mesh3d};
 use bevy_platform::collections::{HashMap, HashSet};
 use bevy_render::{
-    // superfargoth patch (own, GS: ranges): `InstanceBatchSpan`,
+    // openlands patch (own, GS: ranges): `InstanceBatchSpan`,
     // `MaterialBindingId` and `MeshSlabs` for the per-range resolution.
     batching::{
         gpu_preprocessing::{BatchedInstanceBuffers, GpuPreprocessingSupport},
@@ -66,7 +66,7 @@ use crate::{
     RenderMeshInstanceBatch, RenderMeshInstanceBatches,
 };
 use crate::{
-    // superfargoth patch (own, GS: range unpack in preprocess): the range dispatch moved inside
+    // openlands patch (own, GS: range unpack in preprocess): the range dispatch moved inside
     // `early_gpu_preprocess`, so this plugin no longer registers a system into any schedule
     // (`unpack_ranges`, `unpack_bins` and `early_gpu_preprocess` are no longer named here).
     prepare_preprocess_pipelines, prepare_range_unpacking_bind_groups,
@@ -74,10 +74,10 @@ use crate::{
 };
 use bevy_render::{render_resource::SpecializedComputePipelines, GpuResourceAppExt};
 use materialize::GpuInstanceMaterialization;
-// superfargoth patch (own, GS: ranges): the GPU range record is part of the
+// openlands patch (own, GS: ranges): the GPU range record is part of the
 // batch's public contract (a producer sees it in `gpu_batch_tests`).
 pub use materialize::GpuBatchGeometryRange;
-// superfargoth patch (own, GS: change detection): the cache is public so its
+// openlands patch (own, GS: change detection): the cache is public so its
 // invalidation rules are testable without a GPU (`gpu_batch_tests`).
 pub use range_cache::{
     BatchRangeInputs, GpuBatchRangeCache, GpuInstanceBatchStats, RangeResolveError,
@@ -104,7 +104,7 @@ pub enum GpuInstanceBatchSystems {
     Materialize,
 }
 
-// superfargoth patch (own, GS: light visibility set)
+// openlands patch (own, GS: light visibility set)
 /// `PostUpdate`: where GPU instance batches join the lights' shadow lists
 /// (directional cascades, point-light cube faces, spot lights), after
 /// `SimulationLightSystems::CheckLightVisibility`. A system that reads or
@@ -118,7 +118,7 @@ pub struct GpuBatchedLightVisibility;
 ///
 /// # Hardware floor
 ///
-/// superfargoth patch (own, GS: guards). **GPU instance batches require
+/// openlands patch (own, GS: guards). **GPU instance batches require
 /// `GpuPreprocessingMode::Culling`: an adapter limited to `PreprocessingOnly`,
 /// and a camera (or an inherited view) carrying `NoIndirectDrawing`, draw
 /// none.**
@@ -132,7 +132,7 @@ pub struct GpuBatchedLightVisibility;
 /// for the adapter case. A producer that must still show something on such an
 /// adapter has to fall back to ordinary [`Mesh3d`] entities itself.
 ///
-/// superfargoth: upstream gives this (and `Mesh3d`) a new `Mesh3dVisibility`
+/// openlands: upstream gives this (and `Mesh3d`) a new `Mesh3dVisibility`
 /// class in `bevy_mesh`; this port keeps `Mesh3d` as the class key (no
 /// vendored `bevy_mesh`/`bevy_camera`/`bevy_light`): the batch pushes the
 /// `Mesh3d` class in an `on_add` hook and joins light visibility in
@@ -143,7 +143,7 @@ pub struct GpuBatchedLightVisibility;
 pub struct GpuBatchedMesh3d {
     pub mesh: bevy_asset::Handle<Mesh>,
     pub max_capacity: u32,
-    // superfargoth patch (own, GS: ranges)
+    // openlands patch (own, GS: ranges)
     /// Geometry ranges, sorted by [`GpuBatchedMeshRange::first_slot`] and
     /// partitioning `0..max_capacity` without gaps or overlap.
     ///
@@ -154,7 +154,7 @@ pub struct GpuBatchedMesh3d {
     /// Each range must resolve into the batch's own `MeshAllocator` vertex
     /// slab, index slab and material bind group; a range that does not is
     /// rejected in `prepare_gpu_batched_mesh_draws` and the batch draws
-    /// nothing until a re-check passes (superfargoth patch (own, GS: change
+    /// nothing until a re-check passes (openlands patch (own, GS: change
     /// detection): re-checked when the ranges, a mesh allocation or a material
     /// binding change, not every frame: [`GpuBatchRangeCache`]). See
     /// [`validate_ranges`] for the slot-layout half, which is checked once per
@@ -162,14 +162,14 @@ pub struct GpuBatchedMesh3d {
     pub ranges: Vec<GpuBatchedMeshRange>,
 }
 
-// superfargoth patch (own, GS: instance fade)
+// openlands patch (own, GS: instance fade)
 /// On a [`GpuBatchedMesh3d`] from the start: every instance leaves in ordered dither between two distances of its own, as a
 /// `VisibilityRange` with this end margin does. [`GpuMeshInstance::tag`] holds them ([`instance_fade_tag`]). Only camera
 /// views dither; a shadow stays whole, as with `VisibilityRange`.
 #[derive(Component, Clone, Copy, Debug, Default)]
 pub struct GpuBatchInstanceFade;
 
-// superfargoth patch (own, GS: instance fade)
+// openlands patch (own, GS: instance fade)
 /// The tag of an instance that is whole up to `start` metres from the camera and gone from `end` on (`mesh_functions.wesl`
 /// `instance_fade_level`). In sixteenths of a metre, up to 4 km.
 #[must_use]
@@ -178,7 +178,7 @@ pub fn instance_fade_tag(start: f32, end: f32) -> u32 {
     sixteenths(start) | sixteenths(end) << 16
 }
 
-// superfargoth patch (own, GS: ranges)
+// openlands patch (own, GS: ranges)
 /// One geometry range of a [`GpuBatchedMesh3d`]: a contiguous span of instance
 /// slots that all draw the same index range of the same mesh allocation with
 /// the same material slot.
@@ -203,13 +203,13 @@ pub struct GpuBatchedMeshRange {
     /// Must share the batch's bind group index. Untyped because
     /// `RenderMaterialBindings::get` is keyed by `UntypedAssetId`.
     pub material: Option<bevy_asset::UntypedAssetId>,
-    // superfargoth patch (own, TB)
+    // openlands patch (own, TB)
     /// Extra [`MeshFlags`](crate::MeshFlags) bits of every instance of this range, ORed into the
     /// batch's own (`materialize.wesl`): `MeshFlags::TERRAIN_BLEND`.
     pub flags: u32,
 }
 
-// superfargoth patch (own, GS: ranges)
+// openlands patch (own, GS: ranges)
 /// Why a [`GpuBatchedMesh3d`]'s [`ranges`](GpuBatchedMesh3d::ranges) do not
 /// describe a slot partition. Checked by [`validate_ranges`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -232,7 +232,7 @@ pub enum RangeError {
     CapacityMismatch { end: u32, max_capacity: u32 },
 }
 
-// superfargoth patch (own, GS: ranges)
+// openlands patch (own, GS: ranges)
 /// Checks that `ranges` is a slot partition of `0..max_capacity`: sorted by
 /// `first_slot`, every span non-empty, each span starting exactly where the
 /// previous one ended, and the last ending at `max_capacity`.
@@ -274,7 +274,7 @@ pub fn validate_ranges(ranges: &[GpuBatchedMeshRange], max_capacity: u32) -> Res
     Ok(())
 }
 
-// superfargoth patch (own, GS: ranges)
+// openlands patch (own, GS: ranges)
 /// The index in a [`validate_ranges`]-valid range table of the range that owns
 /// instance `slot`: the last range whose `first_slot <= slot`.
 ///
@@ -298,7 +298,7 @@ pub fn range_of(first_slots: &[u32], slot: u32) -> usize {
     low
 }
 
-// superfargoth patch (own, GS: ranges)
+// openlands patch (own, GS: ranges)
 /// The [`InstanceBatchSpan`]s of a batch whose `max_capacity` output slots
 /// start at `base_input_index` and are tiled by `slot_spans`, the
 /// `(first_slot, slot_count)` pairs of a [`validate_ranges`]-valid range table.
@@ -334,14 +334,14 @@ pub(crate) struct ExtractedGpuBatchedMesh {
     pub max_capacity: u32,
     pub local_bounds: Option<Aabb>,
     pub flags: u32,
-    pub instance_fade: bool, // superfargoth patch (own, GS: instance fade)
+    pub instance_fade: bool, // openlands patch (own, GS: instance fade)
     pub world_center: Vec3,
-    // superfargoth patch (own, GS: ranges)
+    // openlands patch (own, GS: ranges)
     /// The batch's geometry ranges, slot-validated on extraction. Empty is
     /// upstream behaviour, whether the batch had no ranges or its ranges were
     /// rejected.
     pub ranges: Vec<ExtractedRange>,
-    // superfargoth patch (own, GS: change detection)
+    // openlands patch (own, GS: change detection)
     /// Unique per extraction of the batch's mesh, capacity and ranges: bumped
     /// only when those are re-extracted, which is what `GpuBatchRangeCache`
     /// keys on. `flags` and `world_center` refresh every frame without it.
@@ -353,7 +353,7 @@ pub(crate) struct ExtractedGpuBatchedMesh {
     pub materials: Vec<bevy_asset::UntypedAssetId>,
 }
 
-// superfargoth patch (own, GS: ranges)
+// openlands patch (own, GS: ranges)
 /// A [`GpuBatchedMeshRange`] as the render world sees it.
 #[derive(Clone)]
 pub(crate) struct ExtractedRange {
@@ -363,7 +363,7 @@ pub(crate) struct ExtractedRange {
     pub first_slot: u32,
     pub slot_count: u32,
     pub material: Option<bevy_asset::UntypedAssetId>,
-    /// Extra `MeshFlags` bits of the range's instances (superfargoth patch (own, TB)).
+    /// Extra `MeshFlags` bits of the range's instances (openlands patch (own, TB)).
     pub flags: u32,
     /// Model-space bounds of `mesh`, for this range's culling record.
     pub local_bounds: Option<Aabb>,
@@ -418,11 +418,11 @@ impl Plugin for GpuInstanceBatchPlugin {
             PostUpdate,
             mark_gpu_batched_meshes_as_changed_if_their_assets_changed.after(AssetEventSystems),
         );
-        // superfargoth patch (bevyengine/bevy#25978): see `add_gpu_batched_meshes_to_light_visibility`.
+        // openlands patch (bevyengine/bevy#25978): see `add_gpu_batched_meshes_to_light_visibility`.
         app.add_systems(
             PostUpdate,
             add_gpu_batched_meshes_to_light_visibility
-                // superfargoth patch (own, GS: light visibility set)
+                // openlands patch (own, GS: light visibility set)
                 .in_set(GpuBatchedLightVisibility)
                 .after(SimulationLightSystems::CheckLightVisibility)
                 .before(VisibilitySystems::MarkNewlyHiddenEntitiesInvisible),
@@ -452,16 +452,16 @@ impl Plugin for GpuInstanceBatchPlugin {
                         resource_exists::<BatchedInstanceBuffers<MeshUniform, MeshInputUniform>>,
                     ),
             )
-            // superfargoth patch (own, GS: range unpack in preprocess): #25978 registered
+            // openlands patch (own, GS: range unpack in preprocess): #25978 registered
             // `unpack_ranges` here, into `bevy_core_pipeline::Core3d` only, so the point/spot
-            // shadow schedule (`Core3dShadows`, patch #26149) and `sf_shadow_cache_bevy`'s
+            // shadow schedule (`Core3dShadows`, patch #26149) and `ol_shadow_cache_bevy`'s
             // `LampShadowView` never unpacked and read uninitialised work items. The dispatch
             // now lives inside `early_gpu_preprocess`, which every such schedule runs, so there
             // is nothing to register per schedule. `prepare_range_unpacking_pipeline` and
             // `prepare_range_unpacking_bind_groups` stay here: with this plugin absent the
             // pipeline id stays `None` and the dispatch is skipped, so the port stays opt-in.
             .init_resource::<ExtractedGpuBatchedMeshes>()
-            // superfargoth patch (own, GS: change detection)
+            // openlands patch (own, GS: change detection)
             .init_resource::<GpuBatchRangeCache>()
             .init_gpu_resource::<GpuInstanceBatchReservations>()
             .add_systems(ExtractSchedule, extract_gpu_batched_meshes)
@@ -474,7 +474,7 @@ impl Plugin for GpuInstanceBatchPlugin {
                         .after(collect_gpu_culled_meshes)
                         .before(crate::prepass::specialize_prepass_material_meshes),
                 )
-                    // superfargoth patch (own, GS: guards): #25978 left these two in a bare
+                    // openlands patch (own, GS: guards): #25978 left these two in a bare
                     // tuple, i.e. unordered. `prepare_gpu_batched_mesh_draws` does not read
                     // `GpuInstanceBatchReservations` today, so nothing is wrong yet - but it
                     // resolves the batch that `prepare_gpu_batched_mesh_reservations` sized, and
@@ -539,7 +539,7 @@ pub(crate) fn mark_gpu_batched_meshes_as_changed_if_their_assets_changed(
     }
 }
 
-// superfargoth patch (own, GS: change detection): `ExtractedGpuBatchedMeshes`
+// openlands patch (own, GS: change detection): `ExtractedGpuBatchedMeshes`
 // persists across frames. A batch's mesh, capacity and ranges are re-extracted
 // (and its `version` bumped) only when its `GpuBatchedMesh3d` changed or an
 // asset event (added, modified, removed) named one of its meshes, whose bounds
@@ -560,7 +560,7 @@ pub(crate) fn extract_gpu_batched_meshes(
             Has<TransmittedShadowReceiver>,
             Has<Mesh3d>,
             Has<NoCpuCulling>,
-            Has<GpuBatchInstanceFade>, // superfargoth patch (own, GS: instance fade)
+            Has<GpuBatchInstanceFade>, // openlands patch (own, GS: instance fade)
         )>,
     >,
     mut events: Extract<MessageReader<AssetEvent<Mesh>>>,
@@ -625,7 +625,7 @@ pub(crate) fn extract_gpu_batched_meshes(
             draw.world_center = world_center;
             continue;
         }
-        // superfargoth patch (own, GS: ranges): the slot layout is checked
+        // openlands patch (own, GS: ranges): the slot layout is checked
         // here, once per change of the component. A bad layout clears the
         // ranges, which is exactly upstream behaviour rather than a dropped
         // batch: the batch keeps drawing its own mesh.
@@ -654,7 +654,7 @@ pub(crate) fn extract_gpu_batched_meshes(
                         first_slot: range.first_slot,
                         slot_count: range.slot_count,
                         material: range.material,
-                        flags: range.flags, // superfargoth patch (own, TB)
+                        flags: range.flags, // openlands patch (own, TB)
                         local_bounds,
                     });
                 }
@@ -674,7 +674,7 @@ pub(crate) fn extract_gpu_batched_meshes(
             ExtractedGpuBatchedMesh {
                 mesh_asset_id: batch.mesh.id(),
                 max_capacity: batch.max_capacity,
-                // superfargoth patch (own, GS: ranges)
+                // openlands patch (own, GS: ranges)
                 ranges,
                 local_bounds: *mesh_bounds
                     .entry(batch.mesh.id())
@@ -682,7 +682,7 @@ pub(crate) fn extract_gpu_batched_meshes(
                 flags,
                 instance_fade,
                 world_center,
-                // superfargoth patch (own, GS: change detection)
+                // openlands patch (own, GS: change detection)
                 version: *next_version,
                 meshes: batch_meshes,
                 materials,
@@ -718,7 +718,7 @@ fn prepare_gpu_batched_mesh_reservations(
     }
 }
 
-// superfargoth patch (own, GS: change detection): a batch's geometry ranges are
+// openlands patch (own, GS: change detection): a batch's geometry ranges are
 // resolved against the allocator and the material bindings only on a
 // `GpuBatchRangeCache` miss (see `range_cache` for what is cached and what
 // invalidates it); a steady frame does O(batches) work here, not O(ranges).
@@ -744,10 +744,10 @@ fn prepare_gpu_batched_mesh_draws(
     cache: Res<PipelineCache>,
     pipeline: Option<Res<materialize::MaterializationPipeline>>,
     preprocess: Res<crate::PreprocessPipelines>,
-    // superfargoth patch (own, GS: change detection)
+    // openlands patch (own, GS: change detection)
     mut range_cache: ResMut<GpuBatchRangeCache>,
 ) {
-    // superfargoth patch (own, GS: change detection): before anything below
+    // openlands patch (own, GS: change detection): before anything below
     // can skip a batch, so no allocator round or binding change goes unseen.
     let changes = allocator.changes();
     range_cache.begin_frame(
@@ -758,7 +758,7 @@ fn prepare_gpu_batched_mesh_draws(
         |material| bindings.get(material).copied(),
         |entity| extracted.0.contains_key(entity),
     );
-    // superfargoth patch (own, GS: change detection): retained rather than
+    // openlands patch (own, GS: change detection): retained rather than
     // cleared, so a batch's `spans` survive the frame; every batch below starts
     // the frame "not drawable" (empty `input_range` and `spans`).
     batches.retain(|entity, _| extracted.0.contains_key(entity));
@@ -789,13 +789,13 @@ fn prepare_gpu_batched_mesh_draws(
                 input_range: 0..0,
                 world_center: draw.world_center,
                 instance_fade: draw.instance_fade,
-                // superfargoth patch (own, GS: ranges)
+                // openlands patch (own, GS: ranges)
                 spans: Vec::new(),
             });
         batch.asset_id = draw.mesh_asset_id;
         batch.world_center = draw.world_center;
         batch.instance_fade = draw.instance_fade;
-        // superfargoth patch (own, GS: change detection): last frame's spans,
+        // openlands patch (own, GS: change detection): last frame's spans,
         // put back below if neither the ranges nor the base moved.
         let previous_base = batch.input_range.start;
         let mut spans = core::mem::take(&mut batch.spans);
@@ -816,7 +816,7 @@ fn prepare_gpu_batched_mesh_draws(
         };
         template.flags = draw.flags;
         template.timestamp = frame.0;
-        // superfargoth patch (own, GS: ranges + change detection): resolve the
+        // openlands patch (own, GS: ranges + change detection): resolve the
         // ranges against this frame's slabs and material bindings on a cache
         // miss only. A rejected batch leaves `input_range` and `spans` empty,
         // the port's "do not draw this frame" signal, and its materialization
@@ -868,12 +868,12 @@ fn prepare_gpu_batched_mesh_draws(
             MeshCullingData::new(draw.local_bounds.as_ref()),
             base,
             draw.max_capacity,
-            // superfargoth patch (own, GS: ranges + change detection)
+            // openlands patch (own, GS: ranges + change detection)
             gpu_ranges,
             resolved_now,
         );
         batch.input_range = base..scratch_end;
-        // superfargoth patch (own, GS: ranges): one span per range, in slot
+        // openlands patch (own, GS: ranges): one span per range, in slot
         // order, tiling `input_range`; one span for the whole batch when it
         // has no ranges (upstream #25978). (own, GS: change detection): reused
         // while the ranges and the base stay put.
@@ -897,7 +897,7 @@ fn prepare_gpu_batched_mesh_draws(
     }
 }
 
-// superfargoth patch (own, GS: ranges)
+// openlands patch (own, GS: ranges)
 /// Resolves a batch's geometry ranges into GPU range records against the
 /// current slabs and material bindings, or names the first range that the
 /// batch's single indirect draw cannot draw. Logging is the caller's: the
@@ -925,7 +925,7 @@ fn resolve_gpu_ranges(
         .collect()
 }
 
-// superfargoth patch (own, GS: ranges)
+// openlands patch (own, GS: ranges)
 /// One range's geometry, in the batch's own slabs and material bind group: the
 /// draw binds exactly one vertex buffer, one index buffer and one material
 /// bind group for all of its sub-draws.
@@ -999,7 +999,7 @@ fn resolve_gpu_range(
         metadata_index: geometry.metadata_index,
         material_and_lightmap_bind_group_slot:
             crate::render::mesh::material_and_lightmap_bind_group_slot(binding, u16::MAX),
-        flags: range.flags, // superfargoth patch (own, TB)
+        flags: range.flags, // openlands patch (own, TB)
         pad0: 0,
         aabb_center: bounds.aabb_center,
         pad1: 0.0,
@@ -1059,7 +1059,7 @@ impl GpuInstanceBatchReservation {
     }
 }
 
-// superfargoth patch (bevyengine/bevy#25978): upstream's light visibility
+// openlands patch (bevyengine/bevy#25978): upstream's light visibility
 // checks (`bevy_light::check_*_light_mesh_visibility`) query
 // `With<Mesh3dVisibility>`, which the batch shares with `Mesh3d`. Our 0.20
 // `bevy_light` queries `With<Mesh3d>` and is not vendored, so this adds each

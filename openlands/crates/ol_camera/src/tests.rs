@@ -2,8 +2,8 @@ use std::f32::consts::{FRAC_PI_2, PI};
 use std::sync::Arc;
 
 use glam::{Affine3A, Vec3};
-use sf_controller::{CollisionBuilder, StaticShape, StaticWorld, SurfaceId};
-use sf_coords::{WorldPos, WorldTransform};
+use ol_controller::{CollisionBuilder, StaticShape, StaticWorld, SurfaceId};
+use ol_coords::{WorldPos, WorldTransform};
 
 use crate::*;
 

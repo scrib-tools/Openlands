@@ -6,8 +6,8 @@
 use std::collections::HashMap;
 
 use mw_script::{FunctionTable, ScriptSet};
-use sf_records::RecordId;
-use sf_rpg::{ActorKey, CharacterRpg, ConversationCtx, PlayerId, WorldRpg};
+use ol_records::RecordId;
+use ol_rpg::{ActorKey, CharacterRpg, ConversationCtx, PlayerId, WorldRpg};
 use tes3::esp::{DialogueInfo, GlobalValue, GlobalVariable, Script};
 
 use crate::runner::WorldEnv;
@@ -62,7 +62,7 @@ fn real_install_crime_calls_compile_and_run() {
         eprintln!("no Morrowind install detected; skipping");
         return;
     };
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).expect("mount").vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).expect("mount").vfs;
     let content = mw_records::load(&vfs, &install.game_files()).expect("records");
     let records = &content.db;
     let globals = records

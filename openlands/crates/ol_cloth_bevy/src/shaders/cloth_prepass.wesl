@@ -1,7 +1,7 @@
-// sf_cloth_bevy: the cloth prepass and shadow vertex stage (cloth.md "Drawing"; `ClothMaterial`,
+// ol_cloth_bevy: the cloth prepass and shadow vertex stage (cloth.md "Drawing"; `ClothMaterial`,
 // `MaterialExtension::{prepass_vertex_shader, deferred_vertex_shader}`).
 //
-// Bevy's `bevy_pbr` `prepass/prepass.wesl` `vertex` (Bevy 0.20.0 as vendored in `superfargoth/vendor/bevy_pbr/src/prepass/prepass.wesl`)
+// Bevy's `bevy_pbr` `prepass/prepass.wesl` `vertex` (Bevy 0.20.0 as vendored in `openlands/vendor/bevy_pbr/src/prepass/prepass.wesl`)
 // with the main pass's shape, from the same functions. The motion vector has the cloth's own motion (last frame's wind and time) and that of
 // what it hangs on (last frame's transform). RE-SYNC on every Bevy update.
 
@@ -15,7 +15,7 @@ import bevy_pbr::{
 import bevy_render::globals::Globals;
 import super::cloth_common::{cloth_air_now, cloth_air_then, cloth_near_now, cloth_near_then, cloth_place, cloth_position, cloth_side, cloth_vertex};
 
-// Every prepass view, shadow views included, has Bevy's globals here (`superfargoth/vendor/bevy_pbr/src/prepass/mod.rs`
+// Every prepass view, shadow views included, has Bevy's globals here (`openlands/vendor/bevy_pbr/src/prepass/mod.rs`
 // `PrepassPipeline` layouts); no WESL module of Bevy declares it for the prepass.
 @group(0) @binding(1) var<uniform> globals: Globals;
 

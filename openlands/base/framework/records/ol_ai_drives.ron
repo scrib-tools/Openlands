@@ -1,5 +1,5 @@
 // The framework's default drives (ai.md "Interrupt contract", AI7 records, slice AI20b): every row a mod or a game's
-// base mod may patch or replace. Loaded by `sf_ai::notice` (`DEFAULT_DRIVES`); a host applies it below its mods once
+// base mod may patch or replace. Loaded by `ol_ai::notice` (`DEFAULT_DRIVES`); a host applies it below its mods once
 // it runs the drive arbiter.
 //
 // Weights are IAUS levels (score 0-10, Guess after Dave Mark's 1/2/3/5, ai.md "Scores decide; ranks are defaults"):

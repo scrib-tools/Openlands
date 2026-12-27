@@ -1,4 +1,4 @@
-//! The game's side of breath and drowning (SW-8): the system and the rule's tunables are the engine's (`sf_swim_bevy::breath`), this
+//! The game's side of breath and drowning (SW-8): the system and the rule's tunables are the engine's (`ol_swim_bevy::breath`), this
 //! tells it what is Morrowind's.
 //!
 //! - **Who drowns:** `OpenMW` runs `updateDrowning` only for `isNpc()` actors (`actors.cpp:1663-1667`;
@@ -16,12 +16,12 @@ use bevy_ecs::entity_disabling::Disabled;
 use bevy_ecs::prelude::*;
 use mw_actors::NPC_KIND;
 use mw_game_core::player::PlayerBody;
-use sf_character_bevy::Character;
+use ol_character_bevy::Character;
 /// The breath rule's settings, what it writes, and its tunables (`swim.breath.*`) for the app's tunables catalog.
-pub use sf_swim_bevy::breath::{Breath, BreathSettings, TUNABLES};
-use sf_swim_bevy::{BreathPlugin, Drowns, HomeWorldspace};
-use sf_tunables_bevy::{SetBy, Tunables};
-use sf_water::breath::{DAMAGE_PER_S, HOLD_S, SUBMERGED_FRACTION};
+pub use ol_swim_bevy::breath::{Breath, BreathSettings, TUNABLES};
+use ol_swim_bevy::{BreathPlugin, Drowns, HomeWorldspace};
+use ol_tunables_bevy::{SetBy, Tunables};
+use ol_water::breath::{DAMAGE_PER_S, HOLD_S, SUBMERGED_FRACTION};
 
 use crate::water::Water;
 

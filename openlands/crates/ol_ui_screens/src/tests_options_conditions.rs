@@ -1,8 +1,8 @@
 //! Options rows honour their records (menus.md §4 "Settings v2"): `enabled_if` with its
 //! `disabled_reason`, `visible_if`, `order` and `format`.
 
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_ui::{SettingValue, UiRegistry, register_kinds};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_ui::{SettingValue, UiRegistry, register_kinds};
 
 use super::*;
 
@@ -89,14 +89,14 @@ fn registry() -> UiRegistry {
     registry
 }
 
-fn localizer() -> sf_ui::Localizer {
-    let source = sf_ui::L10nSource {
+fn localizer() -> ol_ui::Localizer {
+    let source = ol_ui::L10nSource {
         mod_id: "t".into(),
         locale: "en".parse().unwrap(),
         path: "l10n/en/t.ftl".into(),
         text: "set-b-why = Needs A on.\n".into(),
     };
-    sf_ui::Localizer::build(&["en".parse().unwrap()], &[source], false).0
+    ol_ui::Localizer::build(&["en".parse().unwrap()], &[source], false).0
 }
 
 fn model() -> OptionsModel {
@@ -167,18 +167,18 @@ fn visible_if_hides_and_shows_rows_and_pages() {
 fn phase_and_trait_conditions_hold_until_the_context_is_known() {
     let mut model = model();
     assert!(model.row("t.e").unwrap().enabled, "unknown traits hold");
-    model.set_condition_context(Some(sf_ui::PHASE_IN_GAME), Some(&[][..]));
+    model.set_condition_context(Some(ol_ui::PHASE_IN_GAME), Some(&[][..]));
     assert!(model.row("t.e").is_none(), "frontend only");
-    model.set_condition_context(Some(sf_ui::PHASE_FRONTEND), Some(&[][..]));
+    model.set_condition_context(Some(ol_ui::PHASE_FRONTEND), Some(&[][..]));
     assert!(!model.row("t.e").unwrap().enabled, "no dlss");
-    model.set_condition_context(Some(sf_ui::PHASE_FRONTEND), Some(&["dlss"][..]));
+    model.set_condition_context(Some(ol_ui::PHASE_FRONTEND), Some(&["dlss"][..]));
     assert!(model.row("t.e").unwrap().enabled);
 }
 
 /// A screen that is open when a monitor comes or goes: its rows follow what the store was told.
 #[test]
 fn a_trait_the_store_was_told_about_decides_the_row_also_later() {
-    let mut store = sf_ui::SettingsStore::new(&registry());
+    let mut store = ol_ui::SettingsStore::new(&registry());
     let enabled = |model: &OptionsModel| model.row("t.e").unwrap().enabled;
     store.set_trait("rt", true);
     let mut model = OptionsModel::from_settings(&registry(), Some(&store), None);
@@ -315,5 +315,5 @@ fn a_page_record_lays_out_the_rows_it_names() {
     assert_eq!((near.id.as_str(), keys), ("near", vec!["m.cup", "m.kettle", "m.pan"]));
     assert_eq!(["m.cup", "m.kettle", "m.pan"].map(|k| model.heading(k)), [Some("Tea time"), None, Some("Oven")]);
     assert!(!model.pages.iter().any(|p| p.id == "far" || p.id == "shed"), "nothing is left on them");
-    assert!(sf_ui::SettingsStore::new(&registry).get("m.saw").is_some(), "its value stays");
+    assert!(ol_ui::SettingsStore::new(&registry).get("m.saw").is_some(), "its value stays");
 }

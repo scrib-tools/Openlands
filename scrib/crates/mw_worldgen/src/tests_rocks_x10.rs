@@ -6,10 +6,10 @@ use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use sf_worldgen::guide::Guide;
-use sf_worldgen::scatter::Params;
-use sf_worldgen::scatter_species::RockContext;
-use sf_worldgen::tiles::GuideTiles;
+use ol_worldgen::guide::Guide;
+use ol_worldgen::scatter::Params;
+use ol_worldgen::scatter_species::RockContext;
+use ol_worldgen::tiles::GuideTiles;
 
 use crate::flora::rocks::{RockMesh, RockSource};
 use crate::flora::towns::TownMask;
@@ -52,7 +52,7 @@ fn rocks_on_x10s() {
     let geology_s = make_geology(&root, tmp.path(), &dir);
 
     let t = Instant::now();
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).unwrap().vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).unwrap().vfs;
     let content = mw_records::load(&vfs, &install.game_files()).unwrap();
     let load_s = t.elapsed().as_secs_f64();
     let cache = std::cell::RefCell::new(HashMap::<String, Option<([f32; 3], [f32; 3])>>::new());
@@ -60,7 +60,7 @@ fn rocks_on_x10s() {
         if let Some(b) = cache.borrow().get(model) {
             return *b;
         }
-        let b = sf_vfs::VfsPath::new(model)
+        let b = ol_vfs::VfsPath::new(model)
             .ok()
             .and_then(|path| vfs.read(&path).ok())
             .and_then(|bytes| mw_nif::load(&bytes).ok())
@@ -112,18 +112,18 @@ fn rocks_on_x10s() {
 /// the guide folder, so the rock layer reads the shipped table as the game does); returns its seconds.
 fn make_geology(root: &Path, tmp: &Path, dir: &Path) -> f64 {
     let t = Instant::now();
-    let text = std::fs::read_to_string(root.join("bevyrrowind/worldgen").join(crate::geology::TABLE_FILE)).unwrap();
+    let text = std::fs::read_to_string(root.join("scrib/worldgen").join(crate::geology::TABLE_FILE)).unwrap();
     let adapter = AdapterGeology::from_toml(&text).unwrap();
-    let layers = sf_worldgen::layers::GuideLayers::read(dir).unwrap().expect("x10s has layers.json");
+    let layers = ol_worldgen::layers::GuideLayers::read(dir).unwrap().expect("x10s has layers.json");
     let table = tmp.join("geology.resolved.toml");
     std::fs::write(&table, adapter.resolved_toml(&layers.palette).unwrap()).unwrap();
-    let req = sf_worldgen::geology::GeologyRequest { base: dir.to_owned(), table, sets: Vec::new(), out: dir.to_owned() };
-    sf_worldgen::geology::run_geology(&req).unwrap();
+    let req = ol_worldgen::geology::GeologyRequest { base: dir.to_owned(), table, sets: Vec::new(), out: dir.to_owned() };
+    ol_worldgen::geology::run_geology(&req).unwrap();
     t.elapsed().as_secs_f64()
 }
 
 /// Library seed of the stand-in libraries [`rock_placements_on_x10s`] builds (the bake's per-class seeds sit behind
-/// `sf_rockgen`'s `bake` feature, which this crate does not take): counts do not depend on it, variant bounds do a
+/// `ol_rockgen`'s `bake` feature, which this crate does not take): counts do not depend on it, variant bounds do a
 /// little.
 // tunables: const (fixture seed)
 const STAND_IN_SEED: u64 = 1;
@@ -142,8 +142,8 @@ const STAND_IN_SEED: u64 = 1;
 #[ignore = "measurement: rock placements"]
 #[allow(clippy::too_many_lines)]
 fn rock_placements_on_x10s() {
-    use sf_rockgen::{BoulderParams, ClassTable, Libraries, LibrarySettings, build_library};
-    use sf_world::{IndexParams, Placement, build_directory, build_pages};
+    use ol_rockgen::{BoulderParams, ClassTable, Libraries, LibrarySettings, build_library};
+    use ol_world::{IndexParams, Placement, build_directory, build_pages};
 
     let Ok((install, _)) = mw_install::MorrowindInstall::detect(None) else {
         eprintln!("no Morrowind install detected; skipping");
@@ -164,14 +164,14 @@ fn rock_placements_on_x10s() {
         make_geology(&root, tmp.path(), &dir);
     }
 
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).unwrap().vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).unwrap().vfs;
     let content = mw_records::load(&vfs, &install.game_files()).unwrap();
     let cache = std::cell::RefCell::new(HashMap::<String, Option<([f32; 3], [f32; 3])>>::new());
     let bounds = |model: &str| {
         if let Some(b) = cache.borrow().get(model) {
             return *b;
         }
-        let b = sf_vfs::VfsPath::new(model)
+        let b = ol_vfs::VfsPath::new(model)
             .ok()
             .and_then(|path| vfs.read(&path).ok())
             .and_then(|bytes| mw_nif::load(&bytes).ok())
@@ -204,7 +204,7 @@ fn rock_placements_on_x10s() {
     assert!(lib.placements.iter().all(|p| p.transform.pos.to_f64().is_finite() && p.transform.scale.is_finite()));
 
     let base: Vec<Placement> = flora::placements(&run).into_iter().chain(flora::rocks::rock_placements(&run)).collect();
-    let models = |m: &sf_vfs::VfsPath| lib.models.get(m).copied();
+    let models = |m: &ol_vfs::VfsPath| lib.models.get(m).copied();
     let params = IndexParams::default();
     let index = |with: bool| {
         let t = Instant::now();
@@ -237,7 +237,7 @@ fn rock_placements_on_x10s() {
     let mut per_class: BTreeMap<&str, ClassTally<'_>> = BTreeMap::new();
     for p in &lib.placements {
         let id = p.model.as_ref().unwrap().as_str();
-        let (class, _) = sf_rockgen::placed::parse_model_id(id).unwrap();
+        let (class, _) = ol_rockgen::placed::parse_model_id(id).unwrap();
         let e = per_class.entry(class).or_default();
         e.0 += 1;
         e.1.insert(id);
@@ -263,7 +263,7 @@ fn rock_placements_on_x10s() {
 
 /// Library rocks per 1 km ring (horizontal, engine x / z) around the centres of the densest, the p90 and the p50
 /// occupied square kilometre.
-fn rings_table(placements: &[sf_world::Placement]) {
+fn rings_table(placements: &[ol_world::Placement]) {
     // tunables: const (the measurement's ring width, km in m)
     const KM: f64 = 1000.0;
     let xz: Vec<(f64, f64)> = placements.iter().map(|p| p.transform.pos.to_f64()).map(|v| (v.x, v.z)).collect();
@@ -294,7 +294,7 @@ fn rings_table(placements: &[sf_world::Placement]) {
 }
 
 /// Per geology unit: dry land (guide samples above sea level), rocks/ha per context and all, pack-model share.
-fn unit_table(run: &FloraRun, grid: &sf_worldgen::geology::GeologyGrid, dir: &Path) {
+fn unit_table(run: &FloraRun, grid: &ol_worldgen::geology::GeologyGrid, dir: &Path) {
     let g = Guide::read(dir).unwrap();
     let cell_ha = g.spacing_m * g.spacing_m / 1e4;
     let n = grid.units.len();
@@ -398,7 +398,7 @@ fn fit_d(sizes: &[f64], lo: f64, hi: f64) -> f64 {
 fn fit_d_recovers_the_law_exponent() {
     let (lo, hi, d) = (0.4, 12.0, 1.8);
     let sizes: Vec<f64> =
-        (0..20_000).map(|i| sf_worldgen::scatter_rocks::pareto_size(lo, hi, d, (f64::from(i) + 0.5) / 20_000.0)).collect();
+        (0..20_000).map(|i| ol_worldgen::scatter_rocks::pareto_size(lo, hi, d, (f64::from(i) + 0.5) / 20_000.0)).collect();
     let fit = fit_d(&sizes, lo, hi);
     assert!((fit - d).abs() < 0.02, "fitted {fit}, drawn {d}");
 }

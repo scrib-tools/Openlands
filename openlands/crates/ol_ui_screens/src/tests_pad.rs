@@ -1,6 +1,6 @@
 //! Every stock screen with a pad alone: a real `Gamepad`, no key and no pointer.
 
-use sf_ui::Device;
+use ol_ui::Device;
 
 use super::tests_legend::STOCK;
 use super::*;
@@ -68,7 +68,7 @@ fn a_pad_gets_out_of_a_key_capture() {
             assert_eq!((capturing(&ui), ui.focus()), (Some(device), cell), "a pad button is no key");
         }
         let start = ui.world().resource::<Time<Real>>().elapsed_secs();
-        while ui.world().resource::<Time<Real>>().elapsed_secs() < start + sf_ui::CAPTURE_TIMEOUT + 0.1 {
+        while ui.world().resource::<Time<Real>>().elapsed_secs() < start + ol_ui::CAPTURE_TIMEOUT + 0.1 {
             ui.frames(1);
         }
         assert_eq!(capturing(&ui), None, "{device}: the capture never ends");
@@ -143,7 +143,7 @@ const OTHER_WAY: &[(&str, &str)] = &[
 fn unreached(ui: &mut Ui, reached: &std::collections::HashSet<Entity>) -> std::collections::BTreeMap<String, usize> {
     let world = ui.world_mut();
     let mut controls = world.query_filtered::<(Entity, &Name, &ComputedNode, &InheritedVisibility, Option<&InventoryCell>), (
-        Or<(With<bevy_ui_widgets::Button>, With<sf_ui_bevy::UiFocusable>)>,
+        Or<(With<bevy_ui_widgets::Button>, With<ol_ui_bevy::UiFocusable>)>,
         Without<bevy::ui::InteractionDisabled>,
         Without<LegendKey>,
     )>();

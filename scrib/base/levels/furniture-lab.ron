@@ -2,7 +2,7 @@
 // table and a bar counter in a row, lightest first, each moved with the game's own Move action. Which records move and what
 // they weigh: `base/records/object_use.ron`. Meters, y up, x east, z south; yaw in degrees, 0 faces -z. Morrowind furniture
 // has its origin at mid-height: each `placed` y lifts it onto the floor (the table's is a guess, not measured yet).
-// Open with `bevyrrowind scene level-furniture-lab`.
+// Open with `scrib scene level-furniture-lab`.
 (
     name: "furniture-lab",
     description: "Furniture lab: a stool, a chair, a bench, a table and a bar counter in a row; the player carries the light ones, drags the heavy ones and cannot move the counter",

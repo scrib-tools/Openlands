@@ -1,7 +1,7 @@
 //! Frame phases: busy time vs swap-chain waits (diag.md "Frame pacing").
 //!
 //! Counters, all `ms`:
-//! - `main/busy/ms` ([`sf_diag::pacing::MAIN_BUSY`]): the main schedule,
+//! - `main/busy/ms` ([`ol_diag::pacing::MAIN_BUSY`]): the main schedule,
 //!   from a schedule inserted before `First` to one after `Last`. The main
 //!   thread's wait for the render thread (pipelined rendering) is outside.
 //! - Render thread (feature `render`), landing in the main frame being
@@ -11,10 +11,10 @@
 //!   the GPU or the compositor holds every image), `render/graph/ms` (the
 //!   `RenderGraph` schedule: encoding and its submits), `render/present/ms`
 //!   (the rest of `render_system`: the final submit and `present`) and
-//!   `render/busy/ms` ([`sf_diag::pacing::RENDER_BUSY`] = thread − acquire −
+//!   `render/busy/ms` ([`ol_diag::pacing::RENDER_BUSY`] = thread − acquire −
 //!   present).
 //!
-//! `sf_diag::pacing::derive_work` turns them into `frame/work/ms` at the end
+//! `ol_diag::pacing::derive_work` turns them into `frame/work/ms` at the end
 //! of a run. The plugin also adds the per-stage walls (`stages.rs`, `stage/...`) and,
 //! with feature `render`, the encode timers (`encode.rs`, `encode/...`). Every marker runs only while
 //! [`crate::gauges_live`] (default on; a live overlay turns it off while hidden).
@@ -23,13 +23,13 @@ use bevy_app::{App, First, Last, MainScheduleOrder, Plugin};
 use bevy_ecs::prelude::*;
 use bevy_ecs::schedule::ScheduleLabel;
 use bevy_platform::time::Instant;
-use sf_diag::pacing::MAIN_BUSY;
+use ol_diag::pacing::MAIN_BUSY;
 
 
 use crate::DiagCounters;
 
 /// Adds the frame-phase counters (module docs). Add it with the app's
-/// `DiagCounters` in place (after `SfDiagPlugin`); the render-thread half
+/// `DiagCounters` in place (after `OlDiagPlugin`); the render-thread half
 /// needs feature `render` and a render sub-app.
 pub struct FramePhasePlugin;
 
@@ -77,8 +77,8 @@ mod render {
     use bevy_render::renderer::{RenderGraph, RenderGraphSystems, render_system};
     use bevy_render::view::prepare_windows;
     use bevy_render::{Render, RenderApp, RenderSystems};
-    use sf_diag::pacing::RENDER_BUSY;
-    use sf_diag::unit;
+    use ol_diag::pacing::RENDER_BUSY;
+    use ol_diag::unit;
 
     use crate::DiagCounters;
 

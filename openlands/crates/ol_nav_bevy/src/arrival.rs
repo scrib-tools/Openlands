@@ -13,10 +13,10 @@
 use bevy_ecs::prelude::*;
 use bevy_log::warn;
 use bevy_time::{Real, Time};
-use sf_nav::TileState;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_world::Location;
-use sf_world_bevy::{FadePhase, FadeTransition, PlayerPlace, RevealGate, RevealHolds};
+use ol_nav::TileState;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_world::Location;
+use ol_world_bevy::{FadePhase, FadeTransition, PlayerPlace, RevealGate, RevealHolds};
 
 use crate::residency::{BakedNavRing, NavRingSettings};
 

@@ -1,7 +1,7 @@
 //! In-process A/B of a benchmark run (`docs/reviews/bench-method-2026-11-23.md` §3, slice 1): `--ab
 //! NAME=A,B` (or the scenario's `ab` field) flips one tunable A B A B ... every `phase_s` seconds of
 //! the measurement, at the `CommandLine` layer through the normal tunable store ([`SetTunable`]).
-//! The schedule, the per-phase stats and `ab.md` are [`sf_diag::flip_ab`]; `sf_diag_bevy` writes
+//! The schedule, the per-phase stats and `ab.md` are [`ol_diag::flip_ab`]; `ol_diag_bevy` writes
 //! the files at the end. The warm-up runs with A.
 //!
 //! Live only: a tunable whose lifetime is `restart` or `bake`, a startup-only feature switch, or a
@@ -15,12 +15,12 @@
 use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use bevy_log::{error, info};
-use sf_diag_bevy::sf_diag::flip_ab::{AbDefaults, AbSchedule, AbSpec, Arm, in_a_row};
-use sf_diag_bevy::sf_diag::{Measure, Phase, Scenario};
-use sf_diag_bevy::{DiagScenario, DiagSystems};
-use sf_tunables_bevy::overrides::parse_set;
-use sf_tunables_bevy::sf_tunables::{self, AnyDef, Availability, Def, Lifetime, SetBy, Source, Unit, def};
-use sf_tunables_bevy::{FeatureSwitches, SetTunable, TunableId, Tunables, TunablesAppExt, TunablesPlugin};
+use ol_diag_bevy::ol_diag::flip_ab::{AbDefaults, AbSchedule, AbSpec, Arm, in_a_row};
+use ol_diag_bevy::ol_diag::{Measure, Phase, Scenario};
+use ol_diag_bevy::{DiagScenario, DiagSystems};
+use ol_tunables_bevy::overrides::parse_set;
+use ol_tunables_bevy::ol_tunables::{self, AnyDef, Availability, Def, Lifetime, SetBy, Source, Unit, def};
+use ol_tunables_bevy::{FeatureSwitches, SetTunable, TunableId, Tunables, TunablesAppExt, TunablesPlugin};
 
 /// `bench.ab.phase_s`: seconds per A or B phase.
 pub const PHASE_S: Def<f32> = def!(float "bench.ab.phase_s" = 3.0)
@@ -75,7 +75,7 @@ pub fn specs(scenario: Option<&AbSpec>, ab: &[String], phase_len_s: Option<f64>,
 /// The defaults of what the `specs` leave unset: this module's tunables with the run's `--set` values
 /// (checked like the game checks them, in a scratch store), then the schedules, one after another.
 pub fn schedules(specs: &[AbSpec], sets: &[String]) -> Result<Vec<AbSchedule>, String> {
-    let mut store = sf_tunables::Tunables::default();
+    let mut store = ol_tunables::Tunables::default();
     store.register_all(TUNABLES).map_err(|e| e.to_string())?;
     for arg in sets {
         let o = parse_set(arg).map_err(|e| e.to_string())?;
@@ -137,7 +137,7 @@ pub fn layer_refusal(who: &str, name: &str, set_by: SetBy, ours: SetBy, ours_lab
 /// The checks every live flip shares (start-up `--ab` and the console's `ab` / `sweep`): the store
 /// is there, the tunable exists, it is live ([`live_refusal_as`]) and its switch is built. Gives
 /// the tunable's id. The store is a parameter: while a console command runs, it is out of the world.
-pub(crate) fn check_live(world: &World, tunables: Option<&sf_tunables::Tunables>, who: &str, name: &str) -> Result<TunableId, String> {
+pub(crate) fn check_live(world: &World, tunables: Option<&ol_tunables::Tunables>, who: &str, name: &str) -> Result<TunableId, String> {
     let switch = world.get_resource::<FeatureSwitches>().and_then(|switches| {
         let tunables = tunables?;
         let id = tunables.id(name)?;
@@ -184,7 +184,7 @@ impl Plugin for FlipAbPlugin {
             if let Err(why) = start(app.world_mut(), schedule) {
                 error!("{why}");
                 eprintln!("error: {why}");
-                sf_diag_bevy::sf_diag::crash::exit(2);
+                ol_diag_bevy::ol_diag::crash::exit(2);
             }
             info!("perf ab: {}", schedule.describe());
         }

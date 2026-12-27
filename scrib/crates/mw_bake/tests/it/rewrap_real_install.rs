@@ -1,4 +1,4 @@
-//! `sf_texture::rewrap` over every DDS/KTX2 under `textures/` in the installed game (textures.md T2):
+//! `ol_texture::rewrap` over every DDS/KTX2 under `textures/` in the installed game (textures.md T2):
 //! prints the format mix, how many ship a full mip chain, the rewrap outcomes and the rewrap time.
 //! Every texture is rewrapped as `Role::Color` (the mix is what's measured; T3 assigns real roles).
 //! `MORROWIND_DIR` or the detected install.
@@ -10,8 +10,8 @@ use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
 use mw_install::MorrowindInstall;
-use sf_texture::{AlphaUse, Rewrap, Role, read_source, rewrap};
-use sf_vfs::Vfs;
+use ol_texture::{AlphaUse, Rewrap, Role, read_source, rewrap};
+use ol_vfs::Vfs;
 
 #[test]
 #[ignore = "measurement: needs a Morrowind install; rewraps every texture"]
@@ -46,7 +46,7 @@ fn rewrap_format_mix_over_the_install() {
         let key = match read_source(&bytes) {
             Ok(Some(source)) => {
                 let full = source.levels.len()
-                    == sf_texture::ktx2_out::mip_count(source.width, source.height) as usize;
+                    == ol_texture::ktx2_out::mip_count(source.width, source.height) as usize;
                 (format!("{:?}", source.format), full)
             }
             Ok(None) => ("not BCn".to_owned(), false),

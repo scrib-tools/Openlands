@@ -105,7 +105,7 @@ while rising, with no fast spin about the vertical. AN-14: knock someone down, p
 
 
 ### DE-1 Delirium takeover on a Morrowind NPC (ROADMAP 3.2b slices 2a-2b; confirmed 2026-10-27)
-`cargo build -p bevyrrowind --features dev`, `powershell -File tools/run_dev.ps1 scene level-anim-idles` (camera `idles`).
+`cargo build -p scrib --features dev`, `powershell -File tools/run_dev.ps1 scene level-anim-idles` (camera `idles`).
 Press F11 (free camera) first, then left-click a human NPC (Fargoth far left, Elone centre; no push in player mode): plain 45, Ctrl 20, Shift 80 N s at the clicked part. Recovery
 confirmed 2026-10-27 (catch steps, fade into the idle). Fall: once down and slowing the body goes limp holding its pose
 (`bodyRelax`: no balancer fidgeting; worst part speed lying still 0.66 -> 0.42 m/s, 6.9 -> 2.2 rad/s), gets up after
@@ -127,7 +127,7 @@ back to the capsule at the end; fixed (`Mover::snap` at the hand-back); owner: s
 
 
 ### AL-TRUNK Matched retarget pose for the trunk (retarget-trunk 2026-11-12, browser confirmed by owner; in-game part open)
-- Needs `bevyrrowind bake` (anim.retarget v5). Run (from `bevyrrowind/`): `cargo dev clip-preview --browse "../animation packs/generated/loco1"`
+- Needs `scrib bake` (anim.retarget v5). Run (from `scrib/`): `cargo dev clip-preview --browse "../animation packs/generated/loco1"`
   (walk/run cycles), then a UAL clip (e.g. `Walk_Loop`, `Idle_Loop`); then `scene level-anim-ledges` (F11, mantle `ClimbUp_2m`) and `scene level-arena` (attacks).
 - Look for: trunk more upright than before (no arched lower back, neck not jutting forward, head level at rest); limbs, feet and
   hands as before. What is left is the clip's own style (Kimodo walk arches ~8 deg, clavicles low; UAL walk leans its upper spine).

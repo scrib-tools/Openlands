@@ -2,8 +2,8 @@
 
 use std::fs;
 
-use sf_mods::{ModList, add_mods};
-use sf_records::RecordId;
+use ol_mods::{ModList, add_mods};
+use ol_records::RecordId;
 use tes3::esp::{Header, Plugin, Region, Static};
 
 use super::*;
@@ -82,7 +82,7 @@ fn read(loaded: &LoadedProfile, path: &str) -> String {
 }
 
 fn errors(loaded: &LoadedProfile) -> Vec<String> {
-    loaded.report.issues.iter().filter(|i| i.severity() == sf_mods::Severity::Error).map(|i| format!("{:?} {}", i.mod_id, i.kind)).collect()
+    loaded.report.issues.iter().filter(|i| i.severity() == ol_mods::Severity::Error).map(|i| format!("{:?} {}", i.mod_id, i.kind)).collect()
 }
 
 #[test]
@@ -99,7 +99,7 @@ fn a_folder_with_one_content_file_is_a_mod_over_the_loose_data() {
     assert_eq!(errors(&loaded), [""; 0]);
     assert_eq!((mesh(&loaded).as_str(), read(&loaded, "textures/wall.dds").as_str(), read(&loaded, "textures/e.dds").as_str()), ("sail.nif", "sail", "sail"));
     assert!(loaded.vfs.stats().iter().any(|s| s.label == "sail.esp:Extra.bsa"));
-    assert!(loaded.records.get::<mw_weather::sf_weather::Climate>(&mw_weather::climate_id("Sail Region")).is_some(), "the weather came before it");
+    assert!(loaded.records.get::<mw_weather::ol_weather::Climate>(&mw_weather::climate_id("Sail Region")).is_some(), "the weather came before it");
 
     let print = mods.fingerprint(&loaded);
     let again = || game.load();

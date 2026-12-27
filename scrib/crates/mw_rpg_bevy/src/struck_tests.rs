@@ -6,13 +6,13 @@
 use std::time::Duration;
 
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 use super::*;
 use crate::bash::PLAYER_USER;
 use crate::stats::MwStats;
 
-const GUARD: sf_rpg::ActorKey = sf_rpg::ActorKey(77);
+const GUARD: ol_rpg::ActorKey = ol_rpg::ActorKey(77);
 
 /// The player's sheet and body, and a guard with a copy of the sheet.
 fn app() -> (App, Entity, Entity) {

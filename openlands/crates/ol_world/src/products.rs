@@ -29,7 +29,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use glam::DVec3;
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 use crate::scheduler::{LINGER_CLASS, Stage, StageStep};
 use crate::{RingRadii, WorldspaceId};

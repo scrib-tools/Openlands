@@ -1,4 +1,4 @@
-//! The CPU surface and flow read back from the solver for [`sf_water::WaterQuery`] (`shore-sim.md` S3c, B1; water-look
+//! The CPU surface and flow read back from the solver for [`ol_water::WaterQuery`] (`shore-sim.md` S3c, B1; water-look
 //! doc §1, §5): adapted from Swash `src/render/underwater/Medium.ts` (`probe` + `measure`, `:57-64`) and
 //! `medium.wgsl:76-101` at `339d120` (MIT), whose readback carries the level, the depth (`water`) and the tilt at the
 //! eye; here every texel of a coarse `surface` mip (`rg32float`: level, depth; `Water.ts:172-199`) and of a coarse
@@ -10,11 +10,11 @@
 //! the frame words are written in one solve, so a move between readback and use is exact (B1).
 
 use glam::{DVec2, Vec2, Vec3};
-use sf_water::SimSample;
+use ol_water::SimSample;
 
 use crate::frame::ShoreFrame;
 
-/// The solver's `surface` and `flow` textures have six mips (`sf_shore_bevy::gpu::SolverGpu::new`; `Water.ts:172-199`).
+/// The solver's `surface` and `flow` textures have six mips (`ol_shore_bevy::gpu::SolverGpu::new`; `Water.ts:172-199`).
 pub const SURFACE_MIPS: u32 = 6;
 
 /// Size of the window frame trailer of the readback buffer, bytes: 8 little-endian f32 words.
@@ -117,7 +117,7 @@ pub fn f16_to_f32(bits: u16) -> f32 {
 }
 
 /// The simulated surface at one square, as the CPU query reads it: a coarse `surface` mip and the matching `flow`
-/// mip decoded from one GPU readback. Build with [`ShoreSurface::from_readback`]; [`sf_water::SimSurface`] samples it
+/// mip decoded from one GPU readback. Build with [`ShoreSurface::from_readback`]; [`ol_water::SimSurface`] samples it
 /// in world XZ.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ShoreSurface {
@@ -254,7 +254,7 @@ impl ShoreSurface {
     }
 }
 
-impl sf_water::SimSurface for ShoreSurface {
+impl ol_water::SimSurface for ShoreSurface {
     fn sample(&self, p: DVec2) -> Option<SimSample> {
         self.at(p)
     }

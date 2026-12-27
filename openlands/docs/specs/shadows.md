@@ -4,15 +4,15 @@
 inject", DECISIONS 2026-10-21); the far static sun map and the other injected layers are deleted (Reset A2).
 Built and awaiting owner checks (SH-14..SH-19): A1 (contact shadows sun/moon only 0.3 m, GTAO, sun/moon off interior
 views), A2 (lamp maps captured during the door fade; far map and caster cull deleted), B1 (PRs #26149/#26161 in
-`vendor/`; the lamp cache `sf_shadow_cache_bevy` stays, "Caching" below), B2 (shadow early-out, 2x2 PCF for lamps).
+`vendor/`; the lamp cache `ol_shadow_cache_bevy` stays, "Caching" below), B2 (shadow early-out, 2x2 PCF for lamps).
 Open: ROADMAP 1.4 (lamp-shadow count for High, LM-1, RO-1, SH-11, SH-13) and 1.12 (SH-20); quality is hard problem H2
-(`bevyrrowind/docs/hard-problems.md`). Sun details: [weather/distant-shadows.md](weather/distant-shadows.md);
+(`scrib/docs/hard-problems.md`). Sun details: [weather/distant-shadows.md](weather/distant-shadows.md);
 diagnosis: [../research/shadows/README.md](../research/shadows/README.md). The v2 design, F6 slices and slice
 write-ups (superseded or built) live in [archive/shadows-history.md](archive/shadows-history.md).
 
 <!-- agent-summary -->
 > **Agent summary (2026-10-26).** Status: shadow reset (2026-10-21) built, awaiting owner checks SH-14..SH-19; ROADMAP 1.4 and 1.12 (SH-20) open; quality is hard problem H2. Built: A1 (contact shadows sun/moon, GTAO), A2 (lamp maps captured during door fade; far map and caster cull deleted), B1 (vendored Bevy PRs #26149/#26161), B2 (shadow early-out, 2x2 PCF for lamps), light selection, lamp cache.
-> Crates / key types: `sf_sky_bevy` (`shadow_importance`), `sf_shadow_cache_bevy`; `ShadowMobility::Movable` marks non-static casters.
+> Crates / key types: `ol_sky_bevy` (`shadow_importance`), `ol_shadow_cache_bevy`; `ShadowMobility::Movable` marks non-static casters.
 > Decisions: stock Bevy plus vendored PRs, no render-world injection (DECISIONS 2026-10-21); static caster depth cached per lamp ("Caching"); lamp slot choice by `shadow_importance` ("Light selection").
 > Read next: the "Current design" header for state; "Reset B2 as built" for the lamp filter; "What Bevy 0.20 gives" for engine limits.
 <!-- /agent-summary -->
@@ -26,16 +26,16 @@ Superseded by the shadow reset (2026-10-21); moved verbatim to [archive/shadows-
 From the audit [../research/shadows/2026-11-01-audit.md](../research/shadows/2026-11-01-audit.md) (three sub-agents,
 independent Opus review). Awaiting owner: SH-21, RO-11.
 
-- **Characters follow their worldspace's render layer** (`sf_character_bevy::world::follow_worldspace_layers`, feature
+- **Characters follow their worldspace's render layer** (`ol_character_bevy::world::follow_worldspace_layers`, feature
   `world`): a `Character` root's `RenderLayers` become `layer(N)` of its nearest `WorldspaceRoot`, pushed to existing
   meshes, lights, held slots; parts built later still copy at build time. Held-torch lights copy the slot's layers at
-  spawn (bevyrrowind `mw_actors_bevy::held`). Before: the player and every torch light sat on layer 0, lamps on `N`, so
+  spawn (scrib `mw_actors_bevy::held`). Before: the player and every torch light sat on layer 0, lamps on `N`, so
   lamps never saw the player as a caster and a torch's cube saw only layer-0 meshes.
 - **Budget ranks the viewer's worldspace only** ("Light selection"): lights of resident neighbouring worldspaces (own
   `BigSpace` frame) no longer take slots they can't render. One `warn!` when a light gains a slot with layers no
   caster shares. The 2026-11-01 rule also dropped lights outside every frustum (`ViewVisibility`); that made shadows
   fade in after every camera turn (SH-21 b) and was replaced 2026-11-15 by the 360° pick below.
-- **Shadow filter follows the jitter** (`sf_sky_bevy::upscale`): `Temporal` is parked to `Gaussian` on a camera without
+- **Shadow filter follows the jitter** (`ol_sky_bevy::upscale`): `Temporal` is parked to `Gaussian` on a camera without
   `TemporalJitter` (native/`--dlss off`, F4) and restored with it; the host picks it once from the setting.
 - **Vendored shaders** (`vendor/README.md` RO-11 row): contact shadows and SSR march depth in `main_pass_viewport`
   pixel space under DLSS (the march read full-size depth, false hits on open ground); the sun's far-cascade 4-tap path
@@ -54,7 +54,7 @@ independent Opus review). Awaiting owner: SH-21, RO-11.
 
 ## Reset B2 as built (shadowB2, 2026-10-21)
 
-- **Own `bevy_pbr` patch** (`vendor/README.md`, `patches/superfargoth-shadow-early-out-lamp-filter.diff`, 44+/9-):
+- **Own `bevy_pbr` patch** (`vendor/README.md`, `patches/openlands-shadow-early-out-lamp-filter.diff`, 44+/9-):
   - *Shadow early-out:* stock Bevy fetched a point/spot shadow (and lamp contact) for every shadow-receiving fragment
     in the light's clusters, before evaluating the light (no range, N·L or cone test). The loop now evaluates the light
     first and fetches only where the contribution is non-zero. Exact (skips only products with zero).
@@ -74,7 +74,7 @@ independent Opus review). Awaiting owner: SH-21, RO-11.
 - **Vendored Bevy patch**: `bevy_core_pipeline`, `bevy_pbr`, `bevy_render` 0.20.0 + PRs #26149 (`Core3dShadows`, a
   slim schedule per point/spot shadow view) and #26161 (`SkipRootViewRendering`: skip a light's views while its
   visible casters, view and queued count are unchanged) in `vendor/` (README: rebase/drop). ~300 lines, clean apply.
-- **The lamp cache stays** (`sf_shadow_cache_bevy`; DECISIONS 2026-10-21 rule failed): #26161 redraws a whole cube
+- **The lamp cache stays** (`ol_shadow_cache_bevy`; DECISIONS 2026-10-21 rule failed): #26161 redraws a whole cube
   whenever any caster in it moves or is skinned, so walkers/NPCs defeat it (lab 8 lamps 11.4 vs 6.9 ms; census 15.0
   vs 9.0); skipped views still cost ~0.13 ms render thread per lamp. Patch + cache ships: census 9.0 → 6.5 ms.
 - Door-fade gate unchanged (still the cache's `settled()`); `--off shadowcache` is now the patched Bevy path.
@@ -83,7 +83,7 @@ independent Opus review). Awaiting owner: SH-21, RO-11.
 
 ## Reset A2 as built (shadowA2, 2026-10-21)
 
-- **Lamp maps are captured during the door fade.** `FadeTransition::hold()` (sf_world_bevy) is a gate: once the
+- **Lamp maps are captured during the door fade.** `FadeTransition::hold()` (ol_world_bevy) is a gate: once the
   arrival's cells and textures are ready the hold lasts 3 more frames, then while a gate asks, at most `gate_max_secs`
   (1.5 s). The game's gate (`render.rs::shadow_captures_at_black`) sets `ShadowCacheSettings::warmup` while black
   (unlimited captures, immediate recaptures, new casters settle in 0.2 s, not 1 s) and holds until the budget has
@@ -91,15 +91,15 @@ independent Opus review). Awaiting owner: SH-21, RO-11.
   for or in a capture, due a recapture or touched by a settling caster; moving lamps don't count). Census: 0.35 s of
   gate. First exterior visit (dev build): capture pipelines still compiling at 1.5 s, the cap fades in. No initial-load
   fade exists, so no gate there. Not done (to B): a lamp's shadow fade-in waiting for its capture.
-- **Deleted:** the far static sun map (`sf_sky::far_shadow`, `sf_sky_bevy::far_shadow`, the terrain/proxy sampling),
-  `sf_sky_bevy::caster_cull`, `--off shadowtune`/`--off shadowsplits`. `--off farshadows` stays (terrain far shadow).
+- **Deleted:** the far static sun map (`ol_sky::far_shadow`, `ol_sky_bevy::far_shadow`, the terrain/proxy sampling),
+  `ol_sky_bevy::caster_cull`, `--off shadowtune`/`--off shadowsplits`. `--off farshadows` stays (terrain far shadow).
 
 ## Reset A1 as built (shadowA1, 2026-10-21)
 
 - **Contact shadows: the sun, plus the budgeted lamps on High and Ultra** (2026-11-01; A1 had made them sun-only:
   0.80 ms GPU per shadowed lamp at 1440p native and SH-14's bands at the then 0.5 m ray). The moon spawns without
   the flag (Bevy's default). Lamps on Medium get none (`PointShadowBudget::contact_shadows`; game A/B
-  `BEVYRROWIND_LAMP_CONTACT=1|0`). Ray length 0.3 m (Bevy's default), Medium 8 / High 16 steps; dev console
+  `SCRIB_LAMP_CONTACT=1|0`). Ray length 0.3 m (Bevy's default), Medium 8 / High 16 steps; dev console
   `render.contactlength` / `render.contactthickness` retune it live. Engines apply contact shadows per light with
   lamps as the main use (UE: screen-space-proportional ray length), so unshadowed lamps are the next candidate.
 - **Sun and moon leave interior views.** Bevy filters directional lights per *view* by `RenderLayers`, never per mesh;
@@ -108,7 +108,7 @@ independent Opus review). Awaiting owner: SH-21, RO-11.
   now gives them `[0, active layer]` under the sky and `RenderLayers::none()` indoors (one writer, `light_layers`).
 - **GTAO**: Bevy `ScreenSpaceAmbientOcclusion` (depth + normal + motion-vector prepass, `Msaa::Off`), Low preset off,
   levels Low/Medium/High on Medium/High/Ultra; ~0.9 ms at 1440p native on High. Torch-bearers: verified in the budget
-  (BRP, Balmora 22:00: a `HeldLightSlot` light holds one of High's 8 maps). Numbers: bevyrrowind perf.md "Shadow reset A1".
+  (BRP, Balmora 22:00: a `HeldLightSlot` light holds one of High's 8 maps). Numbers: scrib perf.md "Shadow reset A1".
 
 ## V1 as built (shadows2, 2026-10-20)
 
@@ -117,7 +117,7 @@ The cache built in lights1 cached **nothing**: diagnostic counters (now a 5 s `d
 
 1. **Casters that cast nothing were tracked**: NIF particles (unculled, in every face), billboard subtrees and
    translucents swapped to `FroxelFogMaterial` (material shadows off, entity not marked). Hosts now put
-   `NotShadowCaster` on them (`mw_assets` particles + billboards, `sf_atmos_bevy::FogTranslucentsPlugin`).
+   `NotShadowCaster` on them (`mw_assets` particles + billboards, `ol_atmos_bevy::FogTranslucentsPlugin`).
 2. **Change detection fires on writes**: animation and propagation rewrite unchanged transforms; ~650 still casters
    (candles) never settled. The cache compares affine, bounds and visibility (1 mm).
 3. **Per-face schedule**: every face ran the whole `Core3d` (dozens of host systems). Face views now run
@@ -126,7 +126,7 @@ The cache built in lights1 cached **nothing**: diagnostic counters (now a 5 s `d
    `TextureCache` returns the same cube texture while the shadowed count is unchanged; nothing clears a detached
    face). 731 restores in 50 k detached face-frames.
 5. **Capture frames dropped movers** (actor shadows blinked, ~26 captures/s on the walk): captures now draw into
-   the cache through their own views (subviews 6-11 of the light, injected like `sf_sky_bevy::sun_view`); Bevy
+   the cache through their own views (subviews 6-11 of the light, injected like `ol_sky_bevy::sun_view`); Bevy
    draws the capturing light whole. ≤ 2 captures per frame; off-screen lights (not extracted) don't take a turn.
 6. **Streaming dirtied lamps continuously** (40 k settles + 19 k despawns on the walk: LOD swaps, size culling):
    a light recaptures at most every 2 s; casters settled after its capture are drawn as its movers meanwhile.
@@ -135,9 +135,9 @@ The cache built in lights1 cached **nothing**: diagnostic counters (now a 5 s `d
 8. Floating-origin shifts re-express every transform: hosts report them (`ShadowOriginShift`); characters and
    their attachments are `ShadowMobility::Movable` (inherited from an ancestor), so NPCs that stop never bake.
 
-Presets (bevyrrowind `render.rs`): High 8 lamps at 512², Ultra 8 at 1024², fade 30-40 m (was 1 lamp, 15-25 m);
+Presets (scrib `render.rs`): High 8 lamps at 512², Ultra 8 at 1024², fade 30-40 m (was 1 lamp, 15-25 m);
 carried torches rank like lamps (priority 4 → 1: with one slot the shadow hopped between torch-bearers).
-Numbers: bevyrrowind `perf.md` "Shadows v2". **Gate**: census 8 lamps 16.8 → ~6.3 ms (960p; 0 lamps 4.0), met
+Numbers: scrib `perf.md` "Shadows v2". **Gate**: census 8 lamps 16.8 → ~6.3 ms (960p; 0 lamps 4.0), met
 in spirit; the Balmora walk is not: walkers next to lamps keep most cached faces holding a mover (each a Bevy
 view, ~0.1 ms). Next levers (not built): movers at 30 Hz with layer reuse (Clockwork), movers only within a
 distance of the light, a cheaper lamp PCF (the main pass pays ~0.5 ms GPU per shadowed lamp at 1440p).
@@ -152,11 +152,11 @@ shadowed lamp cost ~58 k specialise + bin operations (6 faces x ~9.6 k static en
 - **Reuse check.** Bevy 0.20: no per-light filter for GPU-culled meshes (only `RenderLayers`); upstream issues around
   `NoCpuCulling` + shadows (#23991, #24252, #25764) fix range culling and layers, none limits point faces. Crates: none.
   Ours: the vendored switch `bevy_pbr::CpuListedPointShadowCasters` (point faces take no GPU-culled meshes) existed but
-  was only inserted by the uninstalled `sf_shadow_cache_bevy`.
+  was only inserted by the uninstalled `ol_shadow_cache_bevy`.
 - **Industry comparison.** UE keeps light-primitive interactions: per local light, the list of primitives in its
   bounds, built from the scene octree when a primitive or a light is added or moved, never per frame; cached shadow
   maps redraw only when that list or a caster changes. Same shape here.
-- **As built.** `sf_sky_bevy/src/gpu_culled_casters.rs` (added by `PointShadowPlugin`): `list_gpu_culled_casters`
+- **As built.** `ol_sky_bevy/src/gpu_culled_casters.rs` (added by `PointShadowPlugin`): `list_gpu_culled_casters`
   runs after `SimulationLightSystems::CheckLightVisibility` and adds each shadowed point light's GPU-culled casters to
   its `CubemapVisibleEntities` from a per-light list, built with Bevy's own tests (light sphere, six face frusta,
   `RenderLayers`, `InheritedVisibility`, `NotShadowCaster`). A list is rebuilt only when its light's transform, range
@@ -185,7 +185,7 @@ andererandre.github.io/TOD/docs); Epic's Fortnite VSM keeps cached sun pages whi
 (unrealengine.com/tech-blog/virtual-shadow-maps-in-fortnite-battle-royale-chapter-4); our research pass found no shipped
 engine documenting angle steps or cross-fades (`docs/research/shadows-sota-2026-11-29.md` 2.1, unsourced there).
 
-**Design.** `sf_sky::sun_step::DirectionStep`: hold the direction written to the light until the sky's direction has
+**Design.** `ol_sky::sun_step::DirectionStep`: hold the direction written to the light until the sky's direction has
 turned more than `shadow.sun.step_deg` (0.1 deg) away, then jump to it (hold-and-jump, not a lattice: any path, the moon
 too, never more than one step behind, a wobble under a step never re-triggers, a clock or weather jump follows at once).
 Between jumps the basis is bit-identical, so the snapped cascades are exactly stable; a jump re-samples once. An angle,
@@ -201,9 +201,9 @@ at every distance, not a bigger artefact far out: no pivot fix. The true shadow 
 sin²(elevation)` for a caster of height `h` (10 m post: 2 mm at noon, ~6 cm at 30 deg, ~0.6 m at 10 deg elevation), which
 continuous rotation spreads over ~0.8 s.
 
-**As built.** `sf_sky/src/sun_step.rs` (rule, tunables `shadow.sun.step` = on, feature switch "Stepped sun direction",
-`shadow.sun.step_deg` = 0.1, 0 = continuous; exact tests); `sf_sky_bevy/src/sun_step.rs` (`SunDirectionStepping`,
-per-light holds); `apply_lights` writes `light_transform(stepped)` with `set_if_neq` (`sf_sky_bevy/src/lib.rs`); bound live
+**As built.** `ol_sky/src/sun_step.rs` (rule, tunables `shadow.sun.step` = on, feature switch "Stepped sun direction",
+`shadow.sun.step_deg` = 0.1, 0 = continuous; exact tests); `ol_sky_bevy/src/sun_step.rs` (`SunDirectionStepping`,
+per-light holds); `apply_lights` writes `light_transform(stepped)` with `set_if_neq` (`ol_sky_bevy/src/lib.rs`); bound live
 in `quality.rs`. Owner check SH-35, scene `level-shadow-lab` (Tab: stepped vs continuous).
 
 ## Stable shadow kernels under DLSS (BG-77, ROADMAP 1.38 F6, built 2026-11-29)
@@ -235,7 +235,7 @@ it (it changes only on a sun step, F1, or a floating-origin rebase, once each). 
 the lamp stands still. The sun's blocker search is unrotated outside Temporal, so the early-out is one coherent contour.
 Cost: a few ALU per pixel, no extra taps.
 
-**As built.** `shadow.filter.stable` (bool, on; `sf_sky_bevy/src/quality.rs`): `auto` resolves to Gaussian under every
+**As built.** `shadow.filter.stable` (bool, on; `ol_sky_bevy/src/quality.rs`): `auto` resolves to Gaussian under every
 upscaling; off = the old rule (Temporal under TAA/DLSS), the A/B arm. `shadow.filter temporal` still forces the old kernel.
 Shader (vendored `bevy_pbr`, `own, shadow fix F6`): `anchored_rotation_matrix`, `directional_kernel_rotation`
 (`shadow_sampling.wesl`), the PCSS far path and filter through it, unrotated search; the atlas PCF through it
@@ -254,7 +254,7 @@ play, a finer grain (a sub-texel anchor) or a temporal kernel with a stable seed
 
 ## Movers redraw held sun cascades (BG-78, ROADMAP 1.38 F7, built 2026-11-29)
 
-**Problem.** The far-cascade hold (ROADMAP 1.22 F3, `sf_sky/src/cascade_hold.rs`) keeps cascades from index 1 (after F5:
+**Problem.** The far-cascade hold (ROADMAP 1.22 F3, `ol_sky/src/cascade_hold.rs`) keeps cascades from index 1 (after F5:
 from 10.9 m on High) and redraws a held one when the camera moved 4 m, turned 3°, the sun stepped, or every 4th frame. A
 moving or animated caster in a held cascade (an NPC 15 m away, a swinging door) was shown where it stood at the last
 draw: its shadow juddered at a quarter of the frame rate. The owner kept the hold (SH-26) for its saving (no hold: walk
@@ -286,8 +286,8 @@ NPCs in that band: cascade 1 drawn every frame, the `hold_from` 2 cost, estimate
 over moved, skinned or morphed casters per frame, and a box test per held cascade. To measure: `perf ab` on
 `shadow.sun.hold.movers` in Balmora.
 
-**As built.** `sf_sky/src/cascade_hold.rs` (`MOVERS`, `MOVER_TEXEL`, `MoverSphere`, `movers_shadow_slice`,
-`Redraw::Mover`; exact tests), `sf_sky_bevy/src/cascade_hold.rs` (`MovingCasters`, `bind_tunables`, bound by
+**As built.** `ol_sky/src/cascade_hold.rs` (`MOVERS`, `MOVER_TEXEL`, `MoverSphere`, `movers_shadow_slice`,
+`Redraw::Mover`; exact tests), `ol_sky_bevy/src/cascade_hold.rs` (`MovingCasters`, `bind_tunables`, bound by
 `ShadowQualityPlugin`; headless test with a moving mesh at 30 m). Owner check SH-42, scene `level-shadow-lab-movers`
 (Tab: movers redraw vs old hold).
 
@@ -323,14 +323,14 @@ budget on top of it is ours (`PointShadowBudget`, since 2026-10-13).
   view (prepass, opaque, transparent, post-process systems, each checking and mostly skipping its work). Sun
   cascades are not root views (they render inside the camera's `shared_shadow_pass`). This is the fixed per-face
   cost slice 2 measured; slice 2b (skip the views) stays the right fix.
-- **Bevy 0.20 leak, worked around in `sf_sky_bevy::shadow_budget` (`drop_stale_light_views`):** `prepare_lights`
+- **Bevy 0.20 leak, worked around in `ol_sky_bevy::shadow_budget` (`drop_stale_light_views`):** `prepare_lights`
   frees a point light's six views only while the light sorts among the first `min(point lights, max cubes)` (42),
   shadowed first, then by entity. A lamp that loses its shadow sorts back among hundreds of unshadowed lights and
   a hidden light isn't visited at all, so their views live on and keep running `Core3d`. Walking Balmora with a
   budget of 1, the trace showed 15.7 `Core3d` runs per frame (1 camera + ~2.4 lamps' views). Our render-world
   system after `prepare_lights` despawns the views of any light without a shadow map this frame: walk 14.7 →
   12.7 ms (1440p). Report upstream; remove when Bevy frees them itself.
-- **What one lamp costs now:** ~1.5 ms frame, 1.4 ms render thread on the walk (1024², bevyrrowind perf.md
+- **What one lamp costs now:** ~1.5 ms frame, 1.4 ms render thread on the walk (1024², scrib perf.md
   "Lights"). High's lamp count is the owner's call (ROADMAP 1.4): 0, or 1 at this cost, or slice 2b.
 - **GPU-driven paths:** shadow views use Bevy's GPU preprocessing (instance culling, indirect draws); two-phase
   occlusion culling exists only for directional cascades and only when the light entity has `OcclusionCulling`
@@ -359,14 +359,14 @@ budget on top of it is ours (`PointShadowBudget`, since 2026-10-13).
 
 ## Light selection (built, slice 1)
 
-`sf_sky_bevy::shadow_importance(range, d, priority) = priority · (range / max(d, 1))² · min(1, range / d)²`:
+`ol_sky_bevy::shadow_importance(range, d, priority) = priority · (range / max(d, 1))² · min(1, range / d)²`:
 
 - *Strength at the viewer*: `range²/d²`. Strength enters through `range`, not `intensity`: games set the range
   where the light fades out (Bevy's cutoff), so `range²` tracks power, and it doesn't flicker (an animated
   intensity would reshuffle the set every frame). Clamped under 1 m.
 - *Screen coverage*: 1 inside the light's range, `(range/d)²` outside (the lit volume's share of the view).
   Continuous at `d = range`.
-- *Priority*: game-set multiplier (Bevyrrowind: a carried torch 4, i.e. "twice nearer").
+- *Priority*: game-set multiplier (Scrib: a carried torch 4, i.e. "twice nearer").
 - Candidates (lamp-select, 2026-11-15): every shown light (`InheritedVisibility`) within `fade_end` of the viewer
   that shares `RenderLayers` with the viewer's camera, **in every direction, on screen or not**. Lights of other
   resident worldspaces (another `BigSpace` frame, whose distance means nothing) never compete. The pick depends on
@@ -374,7 +374,7 @@ budget on top of it is ours (`PointShadowBudget`, since 2026-10-13).
   changes neither the holders nor any fade. (Before: `ViewVisibility` candidates and a `0.625 + 0.375 cos` forward
   weight outside a light's range; a turn swapped the shadowed set and every newcomer faded in, SH-21 b.) A light
   that first gets a slot while its layers meet no caster's logs one warning (empty cube map).
-- The pick: `sf_sky_bevy::pick_shadowed(candidates, max, hysteresis)` (Bevy-free): the `max` best by importance, a
+- The pick: `ol_sky_bevy::pick_shadowed(candidates, max, hysteresis)` (Bevy-free): the `max` best by importance, a
   holder's counting `1/hysteresis` (1.25×), ties to the holder. A newcomer waits for a free slot (one new slot per
   frame); a timed fade (`fade_time` 0.3 s) happens only when a light really gains or loses its slot, the distance
   band `fade_start..fade_end` does the rest.
@@ -425,7 +425,7 @@ Bevy's cube-array layer for that light (index from Bevy's sorted light order: sh
 `Entity`). Cost: 512² × 6 × 4 B = 6 MiB per light per frame, ≈ 0.1-0.2 ms for 8 lights on a laptop 4060
 (bandwidth estimate, to be measured).
 
-**Storage:** a persistent depth cube array owned by `sf_shadow_cache_bevy`: static cubes + one dynamic composite
+**Storage:** a persistent depth cube array owned by `ol_shadow_cache_bevy`: static cubes + one dynamic composite
 per light; slots keep their layer while the light holds them (HDRP's rule), so re-entering a room costs nothing
 until evicted (LRU). Count by preset with a VRAM cap (12 MiB per light at 512²: 16 lights = 192 MiB).
 
@@ -436,7 +436,7 @@ home (raise it upstream with this design, adopt if it lands). Crates: none found
 GPL and a different renderer: behaviour only.
 
 **As built 2026-11-12 (GPU-culled statics, `research/statics-cpu-cost-2026-11-12.md` slice 1):** cooked `Static`
-parts carry `NoCpuCulling` (`sf_world_bevy` `StaticGpuCulling`, `--off cpuculltag`), so Bevy's point scan skips them
+parts carry `NoCpuCulling` (`ol_world_bevy` `StaticGpuCulling`, `--off cpuculltag`), so Bevy's point scan skips them
 and the vendored `CpuListedPointShadowCasters` keeps them out of point faces. The cache lists them per lamp
 (`GpuCulledLists`: range + 25 % margin, updated from changed casters) and adds the ones in each face frustum and
 LOD range to `CubemapVisibleEntities` before `classify_lights`; they bake at once (no settle).
@@ -452,8 +452,8 @@ Superseded by the shadow reset (2026-10-21); moved verbatim to [archive/shadows-
 |---|---|---|---|
 | Shadowed-light budget + fade | HDRP max shadows + fade distance; UE per-light fade; Clockwork | `PointShadowBudget`, importance, hysteresis, crossfade | **match** |
 | Selection by contribution incl. off-screen lights | Clockwork; HDRP (screen-size based) | `shadow_importance` on shown lights, in view or not | **match** |
-| Static caster caching | Doom 2016, HDRP mixed cached, UE cached shadows, Flax | `sf_shadow_cache_bevy` (auto mobility); Bevy still runs its per-face views | **GAP** (audit 2026-11-16): cache off in the game since 2026-10-21 (`POINT_SHADOW_CACHE = false`); vendored PRs #26149/#26161 only skip unchanged views (see "Reset B1 as built") |
-| Dynamic casters over cached copy | HDRP, UE, Clockwork (30 Hz) | `sf_shadow_cache_bevy` composites movers over the static copy; #26161 alone redraws whole cubes (see "Reset B1 as built") | **GAP**: no mover compositing in the game; 2 + 1 lights redraw per frame |
+| Static caster caching | Doom 2016, HDRP mixed cached, UE cached shadows, Flax | `ol_shadow_cache_bevy` (auto mobility); Bevy still runs its per-face views | **GAP** (audit 2026-11-16): cache off in the game since 2026-10-21 (`POINT_SHADOW_CACHE = false`); vendored PRs #26149/#26161 only skip unchanged views (see "Reset B1 as built") |
+| Dynamic casters over cached copy | HDRP, UE, Clockwork (30 Hz) | `ol_shadow_cache_bevy` composites movers over the static copy; #26161 alone redraws whole cubes (see "Reset B1 as built") | **GAP**: no mover compositing in the game; 2 + 1 lights redraw per frame |
 | Atlas, per-light resolution | Doom, HDRP | one global cube size | **GAP (P2)**: slice 3 |
 | Moving sun without shimmer | Unity Time of Day `Light.UpdateInterval` (light moved less often than the sky); Fortnite VSM tolerates slow sun motion | light direction held until the sky turns > 0.1 deg (`sun_step`, "Sun direction step") | **match** (angle instead of a timer), awaiting owner SH-35 |
 | Contact shadows for unshadowed lights | UE | sun and moon, 0.3 m; lamps on High and Ultra (`PointShadowBudget::contact_shadows`) | **differ**: engines use one key light, short ray |

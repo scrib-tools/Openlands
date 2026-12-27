@@ -1,6 +1,6 @@
 //! The policy's tunables (`docs/specs/local-shadows.md` §5, `docs/specs/tunables.md`).
 
-use sf_tunables::{AnyDef, Def, Group, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Group, Source, Unit, def};
 
 /// `shadow.lamp.v2`: lamp shadows through this policy (on) or the v1 lamp cache (off). Goes with
 /// the v1 cache in slice L4.

@@ -3,8 +3,8 @@
 use super::*;
 use bevy_ecs::system::SystemState;
 use bevy_math::Vec4;
-use sf_console_bevy::{ConsolePlugin, ConsoleSubmit};
-use sf_tunables_bevy::FeatureSwitches;
+use ol_console_bevy::{ConsolePlugin, ConsoleSubmit};
+use ol_tunables_bevy::FeatureSwitches;
 
 /// The live switches that are no feature: pure dev visualisers and the panels.
 const NOT_FEATURES: [Switch; 6] = [Switch::FarTint, Switch::TerrainLodColors, Switch::Wireframe, Switch::Rings, Switch::PerfPanel, Switch::FeaturesPanel];
@@ -59,13 +59,13 @@ fn every_feature_switch_is_registered_with_its_effect_and_category() {
     assert_eq!(switches.len(), want.len() + 1);
 }
 
-fn clouds() -> sf_atmos_bevy::Clouds {
-    sf_atmos_bevy::Clouds {
-        settings: sf_atmos_bevy::sf_atmos::CloudSettings::default(),
+fn clouds() -> ol_atmos_bevy::Clouds {
+    ol_atmos_bevy::Clouds {
+        settings: ol_atmos_bevy::ol_atmos::CloudSettings::default(),
         enabled: true,
         shadows: false,
-        glows: [Vec4::ZERO; sf_atmos_bevy::GLOWS],
-        temporal: sf_atmos_bevy::sf_atmos::CloudTemporal::default(),
+        glows: [Vec4::ZERO; ol_atmos_bevy::GLOWS],
+        temporal: ol_atmos_bevy::ol_atmos::CloudTemporal::default(),
     }
 }
 
@@ -111,10 +111,10 @@ fn a_tunable_flip_applies_the_switch_and_a_key_flip_writes_the_console_layer() {
 
     run(&mut app, "toggle sky.clouds.enabled");
     assert_eq!(value(&app, "sky.clouds.enabled"), (false, SetBy::Console));
-    assert!(!app.world().resource::<sf_atmos_bevy::Clouds>().enabled, "the tunable applied the switch");
+    assert!(!app.world().resource::<ol_atmos_bevy::Clouds>().enabled, "the tunable applied the switch");
 
     key(&mut app, Switch::Clouds);
-    assert!(app.world().resource::<sf_atmos_bevy::Clouds>().enabled);
+    assert!(app.world().resource::<ol_atmos_bevy::Clouds>().enabled);
     assert_eq!(value(&app, "sky.clouds.enabled"), (true, SetBy::Console), "the key wrote the console layer");
 
     key(&mut app, Switch::SunShadows);
@@ -133,9 +133,9 @@ fn an_appearing_resource_takes_the_chosen_value_or_seeds_the_tunable() {
     let mut app = app();
     run(&mut app, "toggle surface.enabled");
     assert_eq!(value(&app, "surface.enabled"), (false, SetBy::Console), "no surface yet: the value waits");
-    app.init_resource::<sf_surface_bevy::SurfaceSettings>();
+    app.init_resource::<ol_surface_bevy::SurfaceSettings>();
     app.update();
-    assert!(!app.world().resource::<sf_surface_bevy::SurfaceSettings>().layer, "the console's off applies");
+    assert!(!app.world().resource::<ol_surface_bevy::SurfaceSettings>().layer, "the console's off applies");
 
     app.insert_resource(mw_assets::MaterialMaps::new(false, true, true));
     app.update();

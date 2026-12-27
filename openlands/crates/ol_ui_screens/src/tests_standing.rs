@@ -1,8 +1,8 @@
 //! How much the speaker likes the player, under the name in the dialogue window.
 
 use bevy::picking::Pickable;
-use sf_rpg_ui::Standing;
-use sf_ui_bevy::UiFocusable;
+use ol_rpg_ui::Standing;
+use ol_ui_bevy::UiFocusable;
 
 use super::*;
 

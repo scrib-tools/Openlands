@@ -1,6 +1,6 @@
 //! Static lamp shadow cache, the Bevy-free policy (ROADMAP 1.25 CW-4, slice S1). Spec:
 //! `docs/specs/lamp-shadow-cache.md` "Design"; the vendored mechanism (S2) and the Bevy wiring
-//! in `sf_sky_bevy::lamp_cache` (S3) act on what this decides.
+//! in `ol_sky_bevy::lamp_cache` (S3) act on what this decides.
 //!
 //! A cached lamp keeps the depth of its static casters and draws only its movers over a copy
 //! of it. Its *tiles* (cube faces today, [`TileLayout::CUBE`]; an atlas layout later, CW-13)
@@ -131,7 +131,7 @@ impl TileLayout {
     }
 }
 
-/// The host's id of a lamp (an entity's bits in `sf_sky_bevy`).
+/// The host's id of a lamp (an entity's bits in `ol_sky_bevy`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct LampKey(pub u64);
 

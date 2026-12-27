@@ -6,14 +6,14 @@ use bevy::input::mouse::MouseMotion;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use mw_controls_bevy::reload;
-use sf_action_bevy::{ActionBody, ActionInputPlugin, PlayerControls, PlayerId, PlayerInput};
-use sf_camera_bevy::{PlayerCamera, SfCameraPlugin};
-use sf_controller::{Locomotion, MoverParams};
-use sf_coords::WorldPos;
-use sf_physics_bevy::Physics;
-use sf_ui::SettingValue;
-use sf_ui_bevy::{UiProfile, UiRegistryRes};
-use sf_ui_screens::{OptionsChange, OptionsEvent, OptionsScreen, PauseChoice};
+use ol_action_bevy::{ActionBody, ActionInputPlugin, PlayerControls, PlayerId, PlayerInput};
+use ol_camera_bevy::{PlayerCamera, OlCameraPlugin};
+use ol_controller::{Locomotion, MoverParams};
+use ol_coords::WorldPos;
+use ol_physics_bevy::Physics;
+use ol_ui::SettingValue;
+use ol_ui_bevy::{UiProfile, UiRegistryRes};
+use ol_ui_screens::{OptionsChange, OptionsEvent, OptionsScreen, PauseChoice};
 
 use crate::pause_menu::tests::{app_with, frames, pick_entry, tap};
 
@@ -30,21 +30,21 @@ struct Game {
 
 impl Game {
     /// A start with `profile`, the player on foot.
-    fn start(profile: sf_mods::Profile, dir: &std::path::Path) -> Self {
+    fn start(profile: ol_mods::Profile, dir: &std::path::Path) -> Self {
         let mut app = app_with(|app| {
             // The store as the game builds it: the profile's values, the rows' own come with `PlayerOptionsPlugin`.
             let store = crate::pause_menu::settings_store(&app.world().resource::<UiRegistryRes>().0, Some(&profile));
             app.insert_resource(store)
                 .insert_resource(UiProfile { profile, dir: Some(dir.to_owned()), dirty: false, last_error: None })
                 .insert_resource(TimeUpdateStrategy::ManualDuration(std::time::Duration::from_millis(10)))
-                .add_plugins((sf_tunables_bevy::TunablesPlugin, ActionInputPlugin, SfCameraPlugin::<Physics>::default(), mw_rpg_bevy::player_options::PlayerOptionsPlugin));
+                .add_plugins((ol_tunables_bevy::TunablesPlugin, ActionInputPlugin, OlCameraPlugin::<Physics>::default(), mw_rpg_bevy::player_options::PlayerOptionsPlugin));
             mw_player_bevy::player_view::add(app);
         });
         app.cleanup();
         let body = app.world_mut().spawn((ActionBody::new(Locomotion::new(WorldPos::ORIGIN, 0.0), MoverParams::default(), WorldPos::ORIGIN), PlayerControls, PlayerInput::new(PlayerId::new(0).unwrap()))).id();
         let camera = app.world_mut().spawn((PlayerCamera::new(body), Transform::default(), Projection::Perspective(PerspectiveProjection { fov: 1.0, ..default() }))).id();
         let pad = app.world_mut().spawn(Gamepad::default()).id();
-        let keymap = app.world().resource::<sf_ui_bevy::UiKeymap>().0.clone();
+        let keymap = app.world().resource::<ol_ui_bevy::UiKeymap>().0.clone();
         mw_player_bevy::spawn_controls(&mut app.world_mut().commands(), &keymap, body);
         frames(&mut app, 3);
         Self { app, camera, pad }
@@ -56,7 +56,7 @@ impl Game {
         let before = look(&self.app, self.camera);
         self.app.update();
         let after = look(&self.app, self.camera);
-        Vec2::new(sf_camera::wrap_angle(before.yaw - after.yaw), after.pitch - before.pitch) * 180.0 / std::f32::consts::PI
+        Vec2::new(ol_camera::wrap_angle(before.yaw - after.yaw), after.pitch - before.pitch) * 180.0 / std::f32::consts::PI
     }
 
     /// 20 counts right and 10 up (the pointer counts down as positive).
@@ -103,7 +103,7 @@ fn near(a: Vec2, b: Vec2, what: &str) {
 #[test]
 fn the_view_options_reach_the_look_and_the_lens_and_survive_a_restart() {
     let dir = tempfile::tempdir().unwrap();
-    let mut game = Game::start(sf_mods::Profile::new("test", []), dir.path());
+    let mut game = Game::start(ol_mods::Profile::new("test", []), dir.path());
     // As shipped: 0.0025 rad a count, 2.6 rad a second, 70 degrees.
     let mouse = Vec2::new(20.0, 10.0) * 0.0025f32.to_degrees();
     let stick = 0.026f32.to_degrees();

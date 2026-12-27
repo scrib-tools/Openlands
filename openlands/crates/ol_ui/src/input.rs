@@ -7,7 +7,7 @@
 //! `mouse_wheel`, `any_key`. Input names after the `kind:` prefix are the
 //! engine's variant names (`KeyCode`, `GamepadButton`, ...); this module only
 //! knows the grammar, the device class, modifiers and which names overlap.
-//! The engine adapter (`sf_ui_bevy`) maps names to real inputs and validates
+//! The engine adapter (`ol_ui_bevy`) maps names to real inputs and validates
 //! them through [`crate::Keymap::set_validator`].
 
 use std::fmt;

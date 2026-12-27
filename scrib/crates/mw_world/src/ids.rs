@@ -2,8 +2,8 @@
 //!
 //! Spec: `docs/specs/world-adapter.md` ("Identity").
 
-use sf_records::RecordId;
-use sf_world::{PlacementId, RegionId, WorldspaceId};
+use ol_records::RecordId;
+use ol_world::{PlacementId, RegionId, WorldspaceId};
 use tes3::esp::Cell;
 
 /// Record id of the one exterior worldspace. `@` never starts an interior

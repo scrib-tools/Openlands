@@ -1,5 +1,5 @@
 //! Lens droplets after surfacing, the wetness state (`water-underwater.md` "W-LENS", slice W-LENS1).
-//! `sf_water_bevy`'s lens pass (W-LENS2) draws the drops from [`LensWetness::wet`]; this module only
+//! `ol_water_bevy`'s lens pass (W-LENS2) draws the drops from [`LensWetness::wet`]; this module only
 //! keeps the number, Bevy-free.
 //!
 //! A camera that stays under the water collects a full lens: on surfacing the lens is as wet as the
@@ -12,7 +12,7 @@
 //! (Battlefield, Far Cry, GTA V's camera droplets); the timings here are the owner's (~4 s, 2026-11-26)
 //! and guesses (spec "Tunables").
 
-use sf_tunables::{Def, Group, Lifetime, Scope, Source, Unit, def};
+use ol_tunables::{Def, Group, Lifetime, Scope, Source, Unit, def};
 
 use crate::lens_rain::{self, LensRainSettings, LensSky};
 
@@ -86,8 +86,8 @@ pub const TRAIL_SPEED: Def<f32> = look(
 );
 
 /// The lens tunables (the host registers and binds them with the lens pass, W-LENS2; the switch
-/// `water.lens` is a feature switch in `sf_water_bevy`).
-pub const TUNABLES: &[&dyn sf_tunables::AnyDef] =
+/// `water.lens` is a feature switch in `ol_water_bevy`).
+pub const TUNABLES: &[&dyn ol_tunables::AnyDef] =
     &[&DURATION_S, &FULL_AFTER_S, &MIN_WET, &DENSITY, &REFRACT, &BLUR, &TRAIL_SPEED];
 
 /// The wetness rule's settings (bound live from [`TUNABLES`] by the host).
@@ -106,7 +106,7 @@ pub struct LensSettings {
 impl Default for LensSettings {
     fn default() -> Self {
         Self {
-            enabled: true, // tunables: const (the switch `water.lens` is sf_water_bevy's feature switch; the host binds it)
+            enabled: true, // tunables: const (the switch `water.lens` is ol_water_bevy's feature switch; the host binds it)
             duration_s: DURATION_S.default_value(),
             full_after_s: FULL_AFTER_S.default_value(),
             min_wet: MIN_WET.default_value(),

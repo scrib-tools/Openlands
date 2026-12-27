@@ -1,6 +1,6 @@
 //! The framework's glTF 2.0 skeleton and clip importer (binary `.glb`, or
 //! `.gltf` whose buffers are all embedded in a GLB `BIN` chunk), built on
-//! the `gltf` crate, as `sf_model`'s mesh importer is.
+//! the `gltf` crate, as `ol_model`'s mesh importer is.
 //!
 //! - **Skeleton**: every skin joint, every node an animation targets, and
 //!   all their ancestors (an `Armature` node above the root joint carries
@@ -39,7 +39,7 @@ impl AnimImporter for GltfAnimImporter {
 
     fn import(&self, path: &str, bytes: &[u8]) -> Result<AnimSource, ImportError> {
         let err = |message: String| ImportError { path: path.to_owned(), message };
-        let gltf = sf_gltf::open(bytes, sf_gltf::Part::Clips).map_err(err)?;
+        let gltf = ol_gltf::open(bytes, ol_gltf::Part::Clips).map_err(err)?;
         let mut buffers: Vec<&[u8]> = Vec::new();
         for buffer in gltf.document.buffers() {
             match buffer.source() {
@@ -163,7 +163,7 @@ fn skeleton(doc: &gltf::Document, names: &[String]) -> Option<Vec<SourceJoint>> 
 /// The clip names a glTF file holds, in file order, as
 /// [`GltfAnimImporter`] names them (no buffers are read).
 pub fn list_gltf_clips(path: &str, bytes: &[u8]) -> Result<Vec<String>, ImportError> {
-    let gltf = sf_gltf::open(bytes, sf_gltf::Part::Names).map_err(|message| ImportError { path: path.to_owned(), message })?;
+    let gltf = ol_gltf::open(bytes, ol_gltf::Part::Names).map_err(|message| ImportError { path: path.to_owned(), message })?;
     Ok(clip_names(&gltf.document))
 }
 

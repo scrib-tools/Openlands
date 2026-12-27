@@ -10,13 +10,13 @@ use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use mw_interaction::activation::verb;
-use sf_interaction_bevy::sf_interaction::TagId;
-use sf_interaction_bevy::{ActivationSystems, InteractionPlugin, PendingUses, UseApproved, UseRefused};
-use sf_records::RecordDb;
-use sf_rpg::ActorKey;
-use sf_script_bevy::sf_script::Handle;
-use sf_script_bevy::{Activated, ActivationOutcome, PLAYER, Placed, ScriptPlacements, ScriptSlot};
-use sf_ui::UiRegistry;
+use ol_interaction_bevy::ol_interaction::TagId;
+use ol_interaction_bevy::{ActivationSystems, InteractionPlugin, PendingUses, UseApproved, UseRefused};
+use ol_records::RecordDb;
+use ol_rpg::ActorKey;
+use ol_script_bevy::ol_script::Handle;
+use ol_script_bevy::{Activated, ActivationOutcome, PLAYER, Placed, ScriptPlacements, ScriptSlot};
+use ol_ui::UiRegistry;
 use tes3::esp::{Activator, Cell, Container, GlobalValue, GlobalVariable, MiscItem, Reference, Script};
 
 use super::local_scripts::{RegionCell, ScriptRegion};
@@ -156,7 +156,7 @@ fn app(frame_ms: u64) -> App {
         .init_resource::<Locked>()
         .init_resource::<Out>()
         .add_message::<TakeRequest>()
-        .add_message::<sf_ui_screens::RestScreenEvent>();
+        .add_message::<ol_ui_screens::RestScreenEvent>();
     super::global_scripts::add(&mut app, &mut rpg);
     super::questions::add_alone(&mut app);
     super::script_uses::add(&mut app);

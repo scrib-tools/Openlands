@@ -701,7 +701,7 @@ pub(super) fn encode_compute_pass(
             pending_discard_init_fixups: SurfacesInDiscardState::new(),
             scope: device.new_usage_scope(),
             string_offset: 0,
-            // superfargoth patch (own: bind group walk once): render passes only
+            // openlands patch (own: bind group walk once): render passes only
             bind_group_walks: None,
         },
         active_query: None,

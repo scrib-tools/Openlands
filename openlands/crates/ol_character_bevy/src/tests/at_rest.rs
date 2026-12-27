@@ -78,7 +78,7 @@ fn a_dressed_character_at_rest_starts_only_what_looks_for_changes() {
 fn the_stages_systems_run_while_somebody_is_on_it_and_once_more_to_clear_it() {
     let (mut app, root) = dressed();
     let copies = |app: &mut App| app.world_mut().query_filtered::<(), With<StageCopy>>().iter(app.world()).count();
-    app.world_mut().entity_mut(root).insert(OnStage(sf_view_bevy::stage_layers()));
+    app.world_mut().entity_mut(root).insert(OnStage(ol_view_bevy::stage_layers()));
     assert_eq!(starts(&mut app, PostUpdate, &stage_systems(), 10), 4 * 10);
     assert!(copies(&mut app) > 0);
     app.world_mut().entity_mut(root).remove::<OnStage>();

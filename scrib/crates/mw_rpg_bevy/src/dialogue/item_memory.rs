@@ -17,9 +17,9 @@
 
 use mw_script::LocalKey;
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
-use sf_rpg::StackId;
-use sf_world::PlacementId;
+use ol_records::RecordId;
+use ol_rpg::StackId;
+use ol_world::PlacementId;
 
 use super::Rpg;
 use super::item_flags::ON_PC_EQUIP;

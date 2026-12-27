@@ -1,5 +1,5 @@
-//! What a flying spell looks like (superfargoth combat-delivery.md "C8a, first slice"): a model and a light that follow each
-//! bolt of [`super::bolts`]. Where it is drawn, how long and how it is turned: [`sf_shots_bevy::look`].
+//! What a flying spell looks like (openlands combat-delivery.md "C8a, first slice"): a model and a light that follow each
+//! bolt of [`super::bolts`]. Where it is drawn, how long and how it is turned: [`ol_shots_bevy::look`].
 //!
 //! - **Model**: the bolt static of the first entry's magic effect (`MGEF` `BVFX`), its model as a runtime import. No static, a
 //!   static without a model or a model that does not load: a glowing ball in the effect's colour, of the radius the flight hits
@@ -16,11 +16,11 @@ use mw_assets::LightCalibration;
 use mw_boot_bevy::hot_reload::LiveRecords;
 use mw_effects::{MwEffectInfo, MwEffects};
 use mw_world::{LightAnimation, LightInfo};
-use sf_effects_bevy::sf_effects::EffectKey;
-use sf_records::{RecordDb, RecordId};
-use sf_shots_bevy::look::{Drawing, NewLooks, StandIn, Warned};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Group, Lifetime, Net, Scope, Source, Unit, def};
+use ol_effects_bevy::ol_effects::EffectKey;
+use ol_records::{RecordDb, RecordId};
+use ol_shots_bevy::look::{Drawing, NewLooks, StandIn, Warned};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Group, Lifetime, Net, Scope, Source, Unit, def};
 
 use super::bolts::BoltsInFlight;
 use crate::effects::MwEffectsRes;
@@ -66,13 +66,13 @@ impl Default for BoltLookSettings {
     }
 }
 
-/// A [`FlightLook`](sf_shots_bevy::look::FlightLook) that is a spell's: it carries the light.
+/// A [`FlightLook`](ol_shots_bevy::look::FlightLook) that is a spell's: it carries the light.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct BoltLook;
 
 /// Registers the look ([`super::add`] calls it).
 pub(super) fn add(app: &mut App) {
-    sf_shots_bevy::look::add(app);
+    ol_shots_bevy::look::add(app);
     app.init_resource::<BoltLookSettings>().register_tunables(TUNABLES).add_systems(FixedUpdate, draw_bolts.in_set(NewLooks));
     let _ = app.add_tunable(&LIGHT_RADIUS).bind_resource(|s: &mut BoltLookSettings, v| s.light_radius_m = v);
     let _ = app.add_tunable(&BALL_GLOW).bind_resource(|s: &mut BoltLookSettings, v| s.ball_glow = v);

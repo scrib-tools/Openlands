@@ -1,10 +1,10 @@
-diff --git a/superfargoth/vendor/bevy_pbr/src/gpu_instance_batch/gpu_instance.wesl b/superfargoth/vendor/bevy_pbr/src/gpu_instance_batch/gpu_instance.wesl
+diff --git a/openlands/vendor/bevy_pbr/src/gpu_instance_batch/gpu_instance.wesl b/openlands/vendor/bevy_pbr/src/gpu_instance_batch/gpu_instance.wesl
 new file mode 100644
 index 0000000..6f1c19a
 --- /dev/null
-+++ b/superfargoth/vendor/bevy_pbr/src/gpu_instance_batch/gpu_instance.wesl
++++ b/openlands/vendor/bevy_pbr/src/gpu_instance_batch/gpu_instance.wesl
 @@ -0,0 +1,8 @@
-+// superfargoth patch (bevyengine/bevy#25978): new file.
++// openlands patch (bevyengine/bevy#25978): new file.
 +// One instance slot published by a GPU producer. Zeroed slots are inactive.
 +struct GpuMeshInstance {
 +    world_from_local: mat3x4<f32>,
@@ -12,13 +12,13 @@ index 0000000..6f1c19a
 +    tag: u32,
 +    pad: vec2<u32>,
 +}
-diff --git a/superfargoth/vendor/bevy_pbr/src/gpu_instance_batch/materialize.rs b/superfargoth/vendor/bevy_pbr/src/gpu_instance_batch/materialize.rs
+diff --git a/openlands/vendor/bevy_pbr/src/gpu_instance_batch/materialize.rs b/openlands/vendor/bevy_pbr/src/gpu_instance_batch/materialize.rs
 new file mode 100644
 index 0000000..fcee170
 --- /dev/null
-+++ b/superfargoth/vendor/bevy_pbr/src/gpu_instance_batch/materialize.rs
++++ b/openlands/vendor/bevy_pbr/src/gpu_instance_batch/materialize.rs
 @@ -0,0 +1,213 @@
-+// superfargoth patch (bevyengine/bevy#25978): new file.
++// openlands patch (bevyengine/bevy#25978): new file.
 +use bevy_app::App;
 +use bevy_asset::{embedded_asset, load_embedded_asset};
 +use bevy_ecs::prelude::*;
@@ -231,13 +231,13 @@ index 0000000..fcee170
 +    }
 +    pass_span.end(&mut pass);
 +}
-diff --git a/superfargoth/vendor/bevy_pbr/src/gpu_instance_batch/materialize.wesl b/superfargoth/vendor/bevy_pbr/src/gpu_instance_batch/materialize.wesl
+diff --git a/openlands/vendor/bevy_pbr/src/gpu_instance_batch/materialize.wesl b/openlands/vendor/bevy_pbr/src/gpu_instance_batch/materialize.wesl
 new file mode 100644
 index 0000000..8c79d01
 --- /dev/null
-+++ b/superfargoth/vendor/bevy_pbr/src/gpu_instance_batch/materialize.wesl
++++ b/openlands/vendor/bevy_pbr/src/gpu_instance_batch/materialize.wesl
 @@ -0,0 +1,35 @@
-+// superfargoth patch (bevyengine/bevy#25978): new file.
++// openlands patch (bevyengine/bevy#25978): new file.
 +import bevy_render::occlusion_culling::mesh_preprocess_types::{MeshInput, MeshCullingData};
 +import package::gpu_instance_batch::gpu_instance::GpuMeshInstance;
 +import package::render::mesh_types::MESH_FLAGS_SIGN_DETERMINANT_MODEL_3X3_BIT;
@@ -272,13 +272,13 @@ index 0000000..8c79d01
 +    culling.is_active = instance.is_active;
 +    bounds[output] = culling;
 +}
-diff --git a/superfargoth/vendor/bevy_pbr/src/gpu_instance_batch/mod.rs b/superfargoth/vendor/bevy_pbr/src/gpu_instance_batch/mod.rs
+diff --git a/openlands/vendor/bevy_pbr/src/gpu_instance_batch/mod.rs b/openlands/vendor/bevy_pbr/src/gpu_instance_batch/mod.rs
 new file mode 100644
 index 0000000..af9f008
 --- /dev/null
-+++ b/superfargoth/vendor/bevy_pbr/src/gpu_instance_batch/mod.rs
++++ b/openlands/vendor/bevy_pbr/src/gpu_instance_batch/mod.rs
 @@ -0,0 +1,630 @@
-+// superfargoth patch (bevyengine/bevy#25978): new file.
++// openlands patch (bevyengine/bevy#25978): new file.
 +//! GPU-authored mesh instances.
 +//!
 +//! A [`GpuBatchedMesh3d`] reserves an output buffer of `max_capacity`
@@ -300,7 +300,7 @@ index 0000000..af9f008
 +use bevy_diagnostic::FrameCount;
 +use bevy_ecs::prelude::*;
 +use bevy_light::{NotShadowReceiver, TransmittedShadowReceiver};
-+// superfargoth patch (bevyengine/bevy#25978): light visibility for batches.
++// openlands patch (bevyengine/bevy#25978): light visibility for batches.
 +use bevy_camera::{
 +    visibility::{
 +        CascadesVisibleEntities, CubemapVisibleEntities, InheritedVisibility, RenderLayers,
@@ -368,7 +368,7 @@ index 0000000..af9f008
 +/// Up to `max_capacity` GPU-authored instances of a mesh, drawn as one indirect
 +/// draw. Pair with `MeshMaterial3d<M>`, not [`Mesh3d`].
 +///
-+/// superfargoth: upstream gives this (and `Mesh3d`) a new `Mesh3dVisibility`
++/// openlands: upstream gives this (and `Mesh3d`) a new `Mesh3dVisibility`
 +/// class in `bevy_mesh`; this port keeps `Mesh3d` as the class key (no
 +/// vendored `bevy_mesh`/`bevy_camera`/`bevy_light`): the batch pushes the
 +/// `Mesh3d` class in an `on_add` hook and joins light visibility in
@@ -439,7 +439,7 @@ index 0000000..af9f008
 +            PostUpdate,
 +            mark_gpu_batched_meshes_as_changed_if_their_assets_changed.after(AssetEventSystems),
 +        );
-+        // superfargoth patch (bevyengine/bevy#25978): see `add_gpu_batched_meshes_to_light_visibility`.
++        // openlands patch (bevyengine/bevy#25978): see `add_gpu_batched_meshes_to_light_visibility`.
 +        app.add_systems(
 +            PostUpdate,
 +            add_gpu_batched_meshes_to_light_visibility
@@ -774,7 +774,7 @@ index 0000000..af9f008
 +    }
 +}
 +
-+// superfargoth patch (bevyengine/bevy#25978): upstream's light visibility
++// openlands patch (bevyengine/bevy#25978): upstream's light visibility
 +// checks (`bevy_light::check_*_light_mesh_visibility`) query
 +// `With<Mesh3dVisibility>`, which the batch shares with `Mesh3d`. Our 0.20
 +// `bevy_light` queries `With<Mesh3d>` and is not vendored, so this adds each
@@ -908,28 +908,28 @@ index 0000000..af9f008
 +        }
 +    }
 +}
-diff --git a/superfargoth/vendor/bevy_pbr/src/lib.rs b/superfargoth/vendor/bevy_pbr/src/lib.rs
+diff --git a/openlands/vendor/bevy_pbr/src/lib.rs b/openlands/vendor/bevy_pbr/src/lib.rs
 index 10309e0..07d87fb 100644
---- a/superfargoth/vendor/bevy_pbr/src/lib.rs
-+++ b/superfargoth/vendor/bevy_pbr/src/lib.rs
+--- a/openlands/vendor/bevy_pbr/src/lib.rs
++++ b/openlands/vendor/bevy_pbr/src/lib.rs
 @@ -40,6 +40,8 @@ pub mod deferred;
  pub mod diagnostic;
  mod extended_material;
  mod fog;
-+// superfargoth patch (bevyengine/bevy#25978)
++// openlands patch (bevyengine/bevy#25978)
 +pub mod gpu_instance_batch;
  mod light_probe;
  mod lightmap;
  mod material;
-diff --git a/superfargoth/vendor/bevy_pbr/src/material.rs b/superfargoth/vendor/bevy_pbr/src/material.rs
+diff --git a/openlands/vendor/bevy_pbr/src/material.rs b/openlands/vendor/bevy_pbr/src/material.rs
 index 201b9a9..7666a44 100644
---- a/superfargoth/vendor/bevy_pbr/src/material.rs
-+++ b/superfargoth/vendor/bevy_pbr/src/material.rs
+--- a/openlands/vendor/bevy_pbr/src/material.rs
++++ b/openlands/vendor/bevy_pbr/src/material.rs
 @@ -21,6 +21,8 @@ use bevy_ecs::{
          SystemParamItem, SystemState,
      },
  };
-+// superfargoth patch (bevyengine/bevy#25978)
++// openlands patch (bevyengine/bevy#25978)
 +use bevy_log::warn_once;
  use bevy_material::{
      key::{ErasedMaterialKey, ErasedMaterialPipelineKey, ErasedMeshPipelineKey},
@@ -939,7 +939,7 @@ index 201b9a9..7666a44 100644
  use bevy_math::{Affine3, Affine3Ext as _};
  use bevy_mesh::{
 -    mark_3d_meshes_as_changed_if_their_assets_changed, Mesh3d, MeshVertexBufferLayoutRef,
-+    // superfargoth patch (bevyengine/bevy#25978)
++    // openlands patch (bevyengine/bevy#25978)
 +    mark_3d_meshes_as_changed_if_their_assets_changed, Mesh3d,
 +    MeshVertexBufferLayoutRef,
  };
@@ -950,7 +950,7 @@ index 201b9a9..7666a44 100644
                      check_entities_needing_specialization::<M>.after(AssetEventSystems),
                  )
 -                    .after(mark_3d_meshes_as_changed_if_their_assets_changed),
-+                    // superfargoth patch (bevyengine/bevy#25978)
++                    // openlands patch (bevyengine/bevy#25978)
 +                    .after(mark_3d_meshes_as_changed_if_their_assets_changed)
 +                    .after(
 +                        gpu_instance_batch::mark_gpu_batched_meshes_as_changed_if_their_assets_changed,
@@ -962,7 +962,7 @@ index 201b9a9..7666a44 100644
          &mut Mesh3d,
          Or<(Changed<MeshMaterial3d<M>>, AssetChanged<MeshMaterial3d<M>>)>,
      >,
-+    // superfargoth patch (bevyengine/bevy#25978)
++    // openlands patch (bevyengine/bevy#25978)
 +    mut changed_batched_meshes_query: Query<
 +        &mut gpu_instance_batch::GpuBatchedMesh3d,
 +        Or<(Changed<MeshMaterial3d<M>>, AssetChanged<MeshMaterial3d<M>>)>,
@@ -985,7 +985,7 @@ index 201b9a9..7666a44 100644
  pub fn late_sweep_material_instances(
      mut material_instances: ResMut<RenderMaterialInstances>,
      mut removed_meshes_query: Extract<RemovedComponents<Mesh3d>>,
-+    // superfargoth patch (bevyengine/bevy#25978): batches draw without `Mesh3d` (upstream sweeps `Mesh3dVisibility`).
++    // openlands patch (bevyengine/bevy#25978): batches draw without `Mesh3d` (upstream sweeps `Mesh3dVisibility`).
 +    mut removed_batches_query: Extract<
 +        RemovedComponents<gpu_instance_batch::GpuBatchedMesh3d>,
 +    >,
@@ -1004,7 +1004,7 @@ index 201b9a9..7666a44 100644
              Or<(
                  Changed<Mesh3d>,
                  AssetChanged<Mesh3d>,
-+                // superfargoth patch (bevyengine/bevy#25978)
++                // openlands patch (bevyengine/bevy#25978)
 +                Changed<gpu_instance_batch::GpuBatchedMesh3d>,
                  Changed<MeshMaterial3d<M>>,
                  AssetChanged<MeshMaterial3d<M>>,
@@ -1013,7 +1013,7 @@ index 201b9a9..7666a44 100644
      mut par_local: Local<Parallel<Vec<Entity>>>,
      mut entities_needing_specialization: ResMut<EntitiesNeedingSpecialization<M>>,
      mut removed_mesh_3d_components: RemovedComponents<Mesh3d>,
-+    // superfargoth patch (bevyengine/bevy#25978)
++    // openlands patch (bevyengine/bevy#25978)
 +    mut removed_batched_mesh_3d_components: RemovedComponents<gpu_instance_batch::GpuBatchedMesh3d>,
      mut removed_mesh_material_3d_components: RemovedComponents<MeshMaterial3d<M>>,
  ) where
@@ -1022,7 +1022,7 @@ index 201b9a9..7666a44 100644
      // it'll just be immediately re-added again, which is harmless.
      for entity in removed_mesh_3d_components
          .read()
-+        // superfargoth patch (bevyengine/bevy#25978)
++        // openlands patch (bevyengine/bevy#25978)
 +        .chain(removed_batched_mesh_3d_components.read())
          .chain(removed_mesh_material_3d_components.read())
      {
@@ -1032,7 +1032,7 @@ index 201b9a9..7666a44 100644
      render_meshes: Res<'w, RenderAssets<RenderMesh>>,
      render_materials: Res<'w, ErasedRenderAssets<PreparedMaterial>>,
 -    render_mesh_instances: Res<'w, RenderMeshInstances>,
-+    // superfargoth patch (bevyengine/bevy#25978)
++    // openlands patch (bevyengine/bevy#25978)
 +    mesh_draws: RenderMeshDraws<'w>,
      render_material_instances: Res<'w, RenderMaterialInstances>,
      render_lightmaps: Res<'w, RenderLightmaps>,
@@ -1042,7 +1042,7 @@ index 201b9a9..7666a44 100644
              render_meshes,
              render_materials,
 -            render_mesh_instances,
-+            // superfargoth patch (bevyengine/bevy#25978)
++            // openlands patch (bevyengine/bevy#25978)
 +            mesh_draws,
              render_material_instances,
              render_lightmaps,
@@ -1054,7 +1054,7 @@ index 201b9a9..7666a44 100644
 -                let Some(mesh_instance) =
 -                    render_mesh_instances.render_mesh_queue_data(*visible_entity)
 -                else {
-+                // superfargoth patch (bevyengine/bevy#25978)
++                // openlands patch (bevyengine/bevy#25978)
 +                let Some(draw) = mesh_draws.get(*visible_entity) else {
                      view_pending_mesh_material_queues
                          .current_frame
@@ -1072,7 +1072,7 @@ index 201b9a9..7666a44 100644
  
 -                if let Some(lightmap) = render_lightmaps.render_lightmaps.get(visible_entity) {
 -                    mesh_key |= MeshPipelineKey::LIGHTMAPPED;
-+                // superfargoth patch (bevyengine/bevy#25978)
++                // openlands patch (bevyengine/bevy#25978)
 +                if let RenderMeshDraw::Extracted(_) = draw {
 +                    if let Some(lightmap) = render_lightmaps.render_lightmaps.get(visible_entity) {
 +                        mesh_key |= MeshPipelineKey::LIGHTMAPPED;
@@ -1128,7 +1128,7 @@ index 201b9a9..7666a44 100644
  pub fn queue_material_meshes(
      render_materials: Res<ErasedRenderAssets<PreparedMaterial>>,
 -    render_mesh_instances: Res<RenderMeshInstances>,
-+    // superfargoth patch (bevyengine/bevy#25978)
++    // openlands patch (bevyengine/bevy#25978)
 +    mesh_draws: RenderMeshDraws,
      render_material_instances: Res<RenderMaterialInstances>,
      mesh_assets: Res<RenderAssets<RenderMesh>>,
@@ -1139,7 +1139,7 @@ index 201b9a9..7666a44 100644
              };
 -            let Some(mesh_instance) = render_mesh_instances.render_mesh_queue_data(*visible_entity)
 -            else {
-+            // superfargoth patch (bevyengine/bevy#25978)
++            // openlands patch (bevyengine/bevy#25978)
 +            let Some(draw) = mesh_draws.get(*visible_entity) else {
                  view_pending_mesh_material_queues
                      .current_frame
@@ -1148,7 +1148,7 @@ index 201b9a9..7666a44 100644
                      .insert((*render_entity, *visible_entity));
                  continue;
              };
-+            // superfargoth patch (bevyengine/bevy#25978)
++            // openlands patch (bevyengine/bevy#25978)
 +            let mesh_asset_id = draw.mesh_asset_id();
 +            let uniform_index = draw.input_uniform_index();
 +            let phase_type = draw.phase_type(&gpu_preprocessing_support);
@@ -1164,7 +1164,7 @@ index 201b9a9..7666a44 100644
  
              match render_phase_type {
                  RenderPhaseType::Transmissive => {
-+                    // superfargoth patch (bevyengine/bevy#25978)
++                    // openlands patch (bevyengine/bevy#25978)
 +                    if let RenderMeshDraw::Gpu(_) = draw {
 +                        warn_once!(
 +                            "GpuBatchedMesh3d doesn't support transmissive materials; \
@@ -1180,7 +1180,7 @@ index 201b9a9..7666a44 100644
                      transmissive_phase.add_retained(Transmissive3d {
                          sorting_info: TransparentSortingInfo3d::Sorted {
 -                            mesh_center: get_mesh_instance_world_from_local(
-+                            // superfargoth patch (bevyengine/bevy#25978)
++                            // openlands patch (bevyengine/bevy#25978)
 +                            mesh_center: mesh_draws.mesh_center(
 +                                &draw,
                                  *visible_entity,
@@ -1205,7 +1205,7 @@ index 201b9a9..7666a44 100644
 -                            .shared
 -                            .lightmap_slab_index()
 -                            .map(|index| *index),
-+                        // superfargoth patch (bevyengine/bevy#25978)
++                        // openlands patch (bevyengine/bevy#25978)
 +                        lightmap_slab,
                      };
                      let bin_key = Opaque3dBinKey {
@@ -1231,7 +1231,7 @@ index 201b9a9..7666a44 100644
                      };
                      let bin_key = OpaqueNoLightmap3dBinKey {
 -                        asset_id: mesh_instance.mesh_asset_id().into(),
-+                        // superfargoth patch (bevyengine/bevy#25978)
++                        // openlands patch (bevyengine/bevy#25978)
 +                        asset_id: mesh_asset_id.into(),
                      };
                      alpha_mask_phase.add(
@@ -1253,7 +1253,7 @@ index 201b9a9..7666a44 100644
                      transparent_phase.add_retained(Transparent3d {
                          sorting_info: TransparentSortingInfo3d::Sorted {
 -                            mesh_center: get_mesh_instance_world_from_local(
-+                            // superfargoth patch (bevyengine/bevy#25978)
++                            // openlands patch (bevyengine/bevy#25978)
 +                            mesh_center: mesh_draws.mesh_center(
 +                                &draw,
                                  *visible_entity,
@@ -1270,10 +1270,10 @@ index 201b9a9..7666a44 100644
                              ),
                              depth_bias: material.properties.depth_bias,
                          },
-diff --git a/superfargoth/vendor/bevy_pbr/src/prepass/mod.rs b/superfargoth/vendor/bevy_pbr/src/prepass/mod.rs
+diff --git a/openlands/vendor/bevy_pbr/src/prepass/mod.rs b/openlands/vendor/bevy_pbr/src/prepass/mod.rs
 index 7d9405c..1393d6f 100644
---- a/superfargoth/vendor/bevy_pbr/src/prepass/mod.rs
-+++ b/superfargoth/vendor/bevy_pbr/src/prepass/mod.rs
+--- a/openlands/vendor/bevy_pbr/src/prepass/mod.rs
++++ b/openlands/vendor/bevy_pbr/src/prepass/mod.rs
 @@ -8,8 +8,9 @@ use crate::{
      MaterialPropertiesExt, MeshLayouts, MeshPipeline, MeshPipelineKey, PreparedMaterial,
      PrepassAlphaMaskDrawFunction, PrepassFragmentShader, PrepassOpaqueDepthOnlyDrawFunction,
@@ -1281,16 +1281,16 @@ index 7d9405c..1393d6f 100644
 -    RenderMeshInstanceFlags, RenderMeshInstances, SetMaterialBindGroup, SetMeshBindGroup,
 +    RenderMeshInstanceFlags, SetMaterialBindGroup, SetMeshBindGroup,
      ShadowView,
-+    RenderMeshDraws, // superfargoth patch (bevyengine/bevy#25978): replaces `RenderMeshInstances`
++    RenderMeshDraws, // openlands patch (bevyengine/bevy#25978): replaces `RenderMeshInstances`
      surface_weather_bind_entries, surface_weather_layout_entries, SurfaceWeatherPrepassBindGroups,
-     SurfaceWeatherView, // superfargoth patch (own, SW)
+     SurfaceWeatherView, // openlands patch (own, SW)
  };
 @@ -1048,7 +1049,8 @@ pub struct PendingPrepassMeshMaterialQueues(pub PendingQueues);
  pub(crate) struct SpecializePrepassSystemParam<'w, 's> {
      render_meshes: Res<'w, RenderAssets<RenderMesh>>,
      render_materials: Res<'w, ErasedRenderAssets<PreparedMaterial>>,
 -    render_mesh_instances: Res<'w, RenderMeshInstances>,
-+    // superfargoth patch (bevyengine/bevy#25978)
++    // openlands patch (bevyengine/bevy#25978)
 +    mesh_draws: RenderMeshDraws<'w>,
      render_material_instances: Res<'w, RenderMaterialInstances>,
      render_lightmaps: Res<'w, RenderLightmaps>,
@@ -1300,7 +1300,7 @@ index 7d9405c..1393d6f 100644
              render_meshes,
              render_materials,
 -            render_mesh_instances,
-+            // superfargoth patch (bevyengine/bevy#25978)
++            // openlands patch (bevyengine/bevy#25978)
 +            mesh_draws,
              render_material_instances,
              render_lightmaps,
@@ -1312,7 +1312,7 @@ index 7d9405c..1393d6f 100644
 -                let Some(mesh_instance) =
 -                    render_mesh_instances.render_mesh_queue_data(*visible_entity)
 -                else {
-+                // superfargoth patch (bevyengine/bevy#25978)
++                // openlands patch (bevyengine/bevy#25978)
 +                let Some(draw) = mesh_draws.get(*visible_entity) else {
                      view_pending_prepass_mesh_material_queues
                          .current_frame
@@ -1322,7 +1322,7 @@ index 7d9405c..1393d6f 100644
                      continue;
                  }
 -                let Some(mesh) = render_meshes.get(mesh_instance.mesh_asset_id()) else {
-+                // superfargoth patch (bevyengine/bevy#25978)
++                // openlands patch (bevyengine/bevy#25978)
 +                let Some(mesh) = render_meshes.get(draw.mesh_asset_id()) else {
                      continue;
                  };
@@ -1338,7 +1338,7 @@ index 7d9405c..1393d6f 100644
 -                    // to ensure that the necessary bind group layout entries are
 -                    // present.
 -                    mesh_key |= MeshPipelineKey::LIGHTMAPPED;
-+                // superfargoth patch (bevyengine/bevy#25978)
++                // openlands patch (bevyengine/bevy#25978)
 +                if let crate::RenderMeshDraw::Extracted(_) = draw {
 +                    if let Some(lightmap) = render_lightmaps.render_lightmaps.get(visible_entity) {
 +                        // Even though we don't use the lightmap in the forward prepass, the
@@ -1411,7 +1411,7 @@ index 7d9405c..1393d6f 100644
  
  pub fn queue_prepass_material_meshes(
 -    render_mesh_instances: Res<RenderMeshInstances>,
-+    // superfargoth patch (bevyengine/bevy#25978)
++    // openlands patch (bevyengine/bevy#25978)
 +    mesh_draws: RenderMeshDraws,
      render_materials: Res<ErasedRenderAssets<PreparedMaterial>>,
      render_material_instances: Res<RenderMaterialInstances>,
@@ -1422,7 +1422,7 @@ index 7d9405c..1393d6f 100644
              };
 -            let Some(mesh_instance) = render_mesh_instances.render_mesh_queue_data(*visible_entity)
 -            else {
-+            // superfargoth patch (bevyengine/bevy#25978)
++            // openlands patch (bevyengine/bevy#25978)
 +            let Some(draw) = mesh_draws.get(*visible_entity) else {
                  view_pending_prepass_mesh_material_queues
                      .current_frame
@@ -1432,7 +1432,7 @@ index 7d9405c..1393d6f 100644
                  continue;
              };
 -            let Some(mesh_slabs) = mesh_allocator.mesh_slabs(&mesh_instance.mesh_asset_id()) else {
-+            // superfargoth patch (bevyengine/bevy#25978)
++            // openlands patch (bevyengine/bevy#25978)
 +            let mesh_asset_id = draw.mesh_asset_id();
 +            let uniform_index = draw.input_uniform_index();
 +            let phase_type = draw.phase_type(&gpu_preprocessing_support);
@@ -1445,7 +1445,7 @@ index 7d9405c..1393d6f 100644
                              },
                              OpaqueNoLightmap3dBinKey {
 -                                asset_id: mesh_instance.mesh_asset_id().into(),
-+                                // superfargoth patch (bevyengine/bevy#25978)
++                                // openlands patch (bevyengine/bevy#25978)
 +                                asset_id: mesh_asset_id.into(),
                              },
                              (*render_entity, *visible_entity),
@@ -1464,7 +1464,7 @@ index 7d9405c..1393d6f 100644
                              },
                              OpaqueNoLightmap3dBinKey {
 -                                asset_id: mesh_instance.mesh_asset_id().into(),
-+                                // superfargoth patch (bevyengine/bevy#25978)
++                                // openlands patch (bevyengine/bevy#25978)
 +                                asset_id: mesh_asset_id.into(),
                              },
                              (*render_entity, *visible_entity),
@@ -1483,7 +1483,7 @@ index 7d9405c..1393d6f 100644
                              },
                              OpaqueNoLightmap3dBinKey {
 -                                asset_id: mesh_instance.mesh_asset_id().into(),
-+                                // superfargoth patch (bevyengine/bevy#25978)
++                                // openlands patch (bevyengine/bevy#25978)
 +                                asset_id: mesh_asset_id.into(),
                              },
                              (*render_entity, *visible_entity),
@@ -1502,7 +1502,7 @@ index 7d9405c..1393d6f 100644
                              },
                              OpaqueNoLightmap3dBinKey {
 -                                asset_id: mesh_instance.mesh_asset_id().into(),
-+                                // superfargoth patch (bevyengine/bevy#25978)
++                                // openlands patch (bevyengine/bevy#25978)
 +                                asset_id: mesh_asset_id.into(),
                              },
                              (*render_entity, *visible_entity),
@@ -1516,10 +1516,10 @@ index 7d9405c..1393d6f 100644
                          );
                      }
                  }
-diff --git a/superfargoth/vendor/bevy_pbr/src/render/gpu_preprocess.rs b/superfargoth/vendor/bevy_pbr/src/render/gpu_preprocess.rs
+diff --git a/openlands/vendor/bevy_pbr/src/render/gpu_preprocess.rs b/openlands/vendor/bevy_pbr/src/render/gpu_preprocess.rs
 index 746f267..ec4cb4a 100644
---- a/superfargoth/vendor/bevy_pbr/src/render/gpu_preprocess.rs
-+++ b/superfargoth/vendor/bevy_pbr/src/render/gpu_preprocess.rs
+--- a/openlands/vendor/bevy_pbr/src/render/gpu_preprocess.rs
++++ b/openlands/vendor/bevy_pbr/src/render/gpu_preprocess.rs
 @@ -40,11 +40,12 @@ use bevy_render::{
          clear_scene_unpacking_buffers, BatchedInstanceBuffers, BinUnpackingMetadataIndex,
          BuildIndirectParametersMetadata, GpuBinMetadata, GpuBinUnpackingMetadata,
@@ -1527,7 +1527,7 @@ index 746f267..ec4cb4a 100644
 -        GpuUniformAllocationMetadata, IndirectBatchSet, IndirectParametersBuffers,
 -        IndirectParametersBuildJob, IndirectParametersBuildJobs, IndirectParametersIndexed,
 -        IndirectParametersMetadata, IndirectParametersNonIndexed,
-+        // superfargoth patch (bevyengine/bevy#25978)
++        // openlands patch (bevyengine/bevy#25978)
 +        GpuRangeUnpackingMetadata, GpuUniformAllocationMetadata, IndirectBatchSet,
 +        IndirectParametersBuffers, IndirectParametersBuildJob, IndirectParametersBuildJobs,
 +        IndirectParametersIndexed, IndirectParametersMetadata, IndirectParametersNonIndexed,
@@ -1541,7 +1541,7 @@ index 746f267..ec4cb4a 100644
      pub bin_unpacking: BinUnpackingPipeline,
      /// Compute shader pipelines for the uniform allocation step.
      pub uniform_allocation: UniformAllocationPipelines,
-+    // superfargoth patch (bevyengine/bevy#25978)
++    // openlands patch (bevyengine/bevy#25978)
 +    /// Compute shader pipeline for expanding GPU instance-batch range
 +    /// entries into preprocess work items.
 +    pub range_unpacking: RangeUnpackingPipeline,
@@ -1552,7 +1552,7 @@ index 746f267..ec4cb4a 100644
      pub pipeline_id: Option<CachedComputePipelineId>,
  }
  
-+// superfargoth patch (bevyengine/bevy#25978)
++// openlands patch (bevyengine/bevy#25978)
 +/// The pipeline for the `unpack_ranges` compute shader.
 +#[derive(Clone)]
 +pub struct RangeUnpackingPipeline {
@@ -1568,7 +1568,7 @@ index 746f267..ec4cb4a 100644
          embedded_asset!(app, "build_indirect_params.wesl");
          embedded_asset!(app, "unpack_bins.wesl");
          embedded_asset!(app, "allocate_uniforms.wesl");
-+        // superfargoth patch (bevyengine/bevy#25978)
++        // openlands patch (bevyengine/bevy#25978)
 +        embedded_asset!(app, "unpack_ranges.wesl");
      }
  
@@ -1577,7 +1577,7 @@ index 746f267..ec4cb4a 100644
      pass_span.end(&mut compute_pass);
  }
  
-+// superfargoth patch (bevyengine/bevy#25978)
++// openlands patch (bevyengine/bevy#25978)
 +pub fn prepare_range_unpacking_bind_groups(
 +    pipeline_cache: Res<PipelineCache>,
 +    preprocess_pipelines: Res<PreprocessPipelines>,
@@ -1717,7 +1717,7 @@ index 746f267..ec4cb4a 100644
      }
  }
  
-+// superfargoth patch (bevyengine/bevy#25978)
++// openlands patch (bevyengine/bevy#25978)
 +pub fn prepare_range_unpacking_pipeline(
 +    cache: Res<PipelineCache>,
 +    mut pipelines: ResMut<PreprocessPipelines>,
@@ -1733,7 +1733,7 @@ index 746f267..ec4cb4a 100644
          let bin_unpacking_bind_group_layout_entries = bin_unpacking_bind_group_layout_entries();
          let uniform_allocation_bind_group_layout_entries =
              uniform_allocation_bind_group_layout_entries();
-+        // superfargoth patch (bevyengine/bevy#25978)
++        // openlands patch (bevyengine/bevy#25978)
 +        let range_unpacking_bind_group_layout_entries = range_unpacking_bind_group_layout_entries();
  
          // Create the bind group layouts.
@@ -1742,7 +1742,7 @@ index 746f267..ec4cb4a 100644
              "uniform allocation bind group layout",
              &uniform_allocation_bind_group_layout_entries,
          );
-+        // superfargoth patch (bevyengine/bevy#25978)
++        // openlands patch (bevyengine/bevy#25978)
 +        let range_unpacking_bind_group_layout = BindGroupLayoutDescriptor::new(
 +            "range unpacking bind group layout",
 +            &range_unpacking_bind_group_layout_entries,
@@ -1754,7 +1754,7 @@ index 746f267..ec4cb4a 100644
              load_embedded_asset!(world, "build_indirect_params.wesl");
          let bin_unpacking_shader = load_embedded_asset!(world, "unpack_bins.wesl");
          let uniform_allocation_shader = load_embedded_asset!(world, "allocate_uniforms.wesl");
-+        // superfargoth patch (bevyengine/bevy#25978)
++        // openlands patch (bevyengine/bevy#25978)
 +        let range_unpacking_shader = load_embedded_asset!(world, "unpack_ranges.wesl");
  
          let preprocess_phase_pipelines = PreprocessPhasePipelines {
@@ -1763,7 +1763,7 @@ index 746f267..ec4cb4a 100644
                      pipeline_id_fan: None,
                  },
              },
-+            // superfargoth patch (bevyengine/bevy#25978)
++            // openlands patch (bevyengine/bevy#25978)
 +            range_unpacking: RangeUnpackingPipeline {
 +                bind_group_layout: range_unpacking_bind_group_layout,
 +                shader: range_unpacking_shader,
@@ -1776,7 +1776,7 @@ index 746f267..ec4cb4a 100644
      )
  }
  
-+// superfargoth patch (bevyengine/bevy#25978)
++// openlands patch (bevyengine/bevy#25978)
 +/// Bind group layout for the `unpack_ranges` compute shader.
 +fn range_unpacking_bind_group_layout_entries() -> BindGroupLayoutEntries<3> {
 +    BindGroupLayoutEntries::sequential(
@@ -1800,7 +1800,7 @@ index 746f267..ec4cb4a 100644
      }
  }
  
-+// superfargoth patch (bevyengine/bevy#25978)
++// openlands patch (bevyengine/bevy#25978)
 +impl SpecializedComputePipeline for RangeUnpackingPipeline {
 +    type Key = ();
 +
@@ -1835,7 +1835,7 @@ index 746f267..ec4cb4a 100644
                      indexed: ref indexed_work_item_buffer,
                      non_indexed: ref non_indexed_work_item_buffer,
                      gpu_occlusion_culling: Some(ref gpu_occlusion_culling_work_item_buffers),
-+                    // superfargoth patch (bevyengine/bevy#25978)
++                    // openlands patch (bevyengine/bevy#25978)
 +                    ..
                  } => (
                      true,
@@ -1844,21 +1844,21 @@ index 746f267..ec4cb4a 100644
                      indexed: ref indexed_work_item_buffer,
                      non_indexed: ref non_indexed_work_item_buffer,
                      gpu_occlusion_culling: None,
-+                    // superfargoth patch (bevyengine/bevy#25978)
++                    // openlands patch (bevyengine/bevy#25978)
 +                    ..
                  } => (
                      true,
                      preprocess_bind_group_builder
-diff --git a/superfargoth/vendor/bevy_pbr/src/render/light.rs b/superfargoth/vendor/bevy_pbr/src/render/light.rs
+diff --git a/openlands/vendor/bevy_pbr/src/render/light.rs b/openlands/vendor/bevy_pbr/src/render/light.rs
 index 8c601bd..d895034 100644
---- a/superfargoth/vendor/bevy_pbr/src/render/light.rs
-+++ b/superfargoth/vendor/bevy_pbr/src/render/light.rs
+--- a/openlands/vendor/bevy_pbr/src/render/light.rs
++++ b/openlands/vendor/bevy_pbr/src/render/light.rs
 @@ -3167,7 +3167,8 @@ pub struct PendingShadowQueues(pub PendingQueues);
  #[derive(SystemParam)]
  pub(crate) struct SpecializeShadowsSystemParam<'w, 's> {
      render_meshes: Res<'w, RenderAssets<RenderMesh>>,
 -    render_mesh_instances: Res<'w, RenderMeshInstances>,
-+    // superfargoth patch (bevyengine/bevy#25978)
++    // openlands patch (bevyengine/bevy#25978)
 +    mesh_draws: RenderMeshDraws<'w>,
      render_materials: Res<'w, ErasedRenderAssets<PreparedMaterial>>,
      render_material_instances: Res<'w, RenderMaterialInstances>,
@@ -1868,7 +1868,7 @@ index 8c601bd..d895034 100644
          let SpecializeShadowsSystemParam {
              render_meshes,
 -            render_mesh_instances,
-+            // superfargoth patch (bevyengine/bevy#25978)
++            // openlands patch (bevyengine/bevy#25978)
 +            mesh_draws,
              render_materials,
              render_material_instances,
@@ -1880,7 +1880,7 @@ index 8c601bd..d895034 100644
 -                let Some(mesh_instance) =
 -                    render_mesh_instances.render_mesh_queue_data(*visible_entity)
 -                else {
-+                // superfargoth patch (bevyengine/bevy#25978)
++                // openlands patch (bevyengine/bevy#25978)
 +                let Some(draw) = mesh_draws.get(*visible_entity) else {
                      view_pending_shadow_queues
                          .current_frame
@@ -1890,7 +1890,7 @@ index 8c601bd..d895034 100644
                      continue;
                  }
 -                if !mesh_instance
-+                // superfargoth patch (bevyengine/bevy#25978)
++                // openlands patch (bevyengine/bevy#25978)
 +                if !draw
                      .flags()
                      .contains(RenderMeshInstanceFlags::SHADOW_CASTER)
@@ -1909,7 +1909,7 @@ index 8c601bd..d895034 100644
 -                if render_lightmaps
 -                    .render_lightmaps
 -                    .contains_key(visible_entity)
-+                // superfargoth patch (bevyengine/bevy#25978)
++                // openlands patch (bevyengine/bevy#25978)
 +                if matches!(draw, RenderMeshDraw::Extracted(_))
 +                    && render_lightmaps
 +                        .render_lightmaps
@@ -1922,7 +1922,7 @@ index 8c601bd..d895034 100644
  /// appropriate.
  pub fn queue_shadows(
 -    render_mesh_instances: Res<RenderMeshInstances>,
-+    // superfargoth patch (bevyengine/bevy#25978)
++    // openlands patch (bevyengine/bevy#25978)
 +    mesh_draws: RenderMeshDraws,
      render_materials: Res<ErasedRenderAssets<PreparedMaterial>>,
      render_material_instances: Res<RenderMaterialInstances>,
@@ -1933,7 +1933,7 @@ index 8c601bd..d895034 100644
  
 -            let Some(mesh_instance) = render_mesh_instances.render_mesh_queue_data(*main_entity)
 -            else {
-+            // superfargoth patch (bevyengine/bevy#25978)
++            // openlands patch (bevyengine/bevy#25978)
 +            let Some(draw) = mesh_draws.get(*main_entity) else {
                  // We couldn't fetch the mesh, probably because it hasn't
                  // loaded yet. Add the entity to the list of pending shadows
@@ -1943,7 +1943,7 @@ index 8c601bd..d895034 100644
                  continue;
              };
 -            if !mesh_instance
-+            // superfargoth patch (bevyengine/bevy#25978)
++            // openlands patch (bevyengine/bevy#25978)
 +            if !draw
                  .flags()
                  .contains(RenderMeshInstanceFlags::SHADOW_CASTER)
@@ -1967,7 +1967,7 @@ index 8c601bd..d895034 100644
              };
  
 -            let Some(mesh_slabs) = mesh_allocator.mesh_slabs(&mesh_instance.mesh_asset_id()) else {
-+            // superfargoth patch (bevyengine/bevy#25978)
++            // openlands patch (bevyengine/bevy#25978)
 +            let Some(mesh_slabs) = mesh_allocator.mesh_slabs(&mesh_asset_id) else {
                  continue;
              };
@@ -1977,7 +1977,7 @@ index 8c601bd..d895034 100644
                  batch_set_key,
                  ShadowBinKey {
 -                    asset_id: mesh_instance.mesh_asset_id().into(),
-+                    // superfargoth patch (bevyengine/bevy#25978)
++                    // openlands patch (bevyengine/bevy#25978)
 +                    asset_id: mesh_asset_id.into(),
                  },
                  (*render_entity, *main_entity),
@@ -1991,16 +1991,16 @@ index 8c601bd..d895034 100644
              );
          }
      }
-diff --git a/superfargoth/vendor/bevy_pbr/src/render/mesh.rs b/superfargoth/vendor/bevy_pbr/src/render/mesh.rs
+diff --git a/openlands/vendor/bevy_pbr/src/render/mesh.rs b/openlands/vendor/bevy_pbr/src/render/mesh.rs
 index e164af0..f0db2b0 100644
---- a/superfargoth/vendor/bevy_pbr/src/render/mesh.rs
-+++ b/superfargoth/vendor/bevy_pbr/src/render/mesh.rs
+--- a/openlands/vendor/bevy_pbr/src/render/mesh.rs
++++ b/openlands/vendor/bevy_pbr/src/render/mesh.rs
 @@ -23,7 +23,8 @@ use bevy_ecs::{
      prelude::*,
      query::{QueryData, ROQueryItem},
      relationship::RelationshipSourceCollection,
 -    system::{lifetimeless::*, SystemParamItem},
-+    // superfargoth patch (bevyengine/bevy#25978)
++    // openlands patch (bevyengine/bevy#25978)
 +    system::{lifetimeless::*, SystemParam, SystemParamItem},
  };
  use bevy_image::TextureFormatPixelInfo;
@@ -2011,7 +2011,7 @@ index e164af0..f0db2b0 100644
  use bevy_mesh::{
 -    skinning::SkinnedMesh, BaseMeshPipelineKey, Mesh, Mesh3d, MeshAttributeCompressionFlags,
 -    MeshTag, MeshVertexBufferLayoutRef, VertexAttributeDescriptor,
-+    // superfargoth patch (bevyengine/bevy#25978)
++    // openlands patch (bevyengine/bevy#25978)
 +    skinning::SkinnedMesh, BaseMeshPipelineKey, Mesh, Mesh3d,
 +    MeshAttributeCompressionFlags, MeshTag, MeshVertexBufferLayoutRef, VertexAttributeDescriptor,
  };
@@ -2023,7 +2023,7 @@ index e164af0..f0db2b0 100644
      render_phase::{
 -        BinnedRenderPhasePlugin, InputUniformIndex, PhaseItem, PhaseItemExtraIndex, RenderCommand,
 -        RenderCommandResult, SortedRenderPhasePlugin, TrackedRenderPass,
-+        // superfargoth patch (bevyengine/bevy#25978)
++        // openlands patch (bevyengine/bevy#25978)
 +        BinnedRenderPhasePlugin, BinnedRenderPhaseType, InputUniformIndex, PhaseItem,
 +        PhaseItemExtraIndex, RenderCommand, RenderCommandResult, SortedRenderPhasePlugin,
 +        TrackedRenderPass,
@@ -2034,7 +2034,7 @@ index e164af0..f0db2b0 100644
  use core::any::TypeId;
  use core::iter;
  use core::mem::size_of;
-+// superfargoth patch (bevyengine/bevy#25978)
++// openlands patch (bevyengine/bevy#25978)
 +use core::ops::Range;
  use core::sync::atomic::{AtomicU64, Ordering};
  use indexmap::IndexSet;
@@ -2043,7 +2043,7 @@ index e164af0..f0db2b0 100644
                  .init_gpu_resource::<ViewKeyCache>()
                  .init_resource::<GpuPreprocessingSupport>()
                  .init_resource::<RenderGpuCulledEntities>()
-+                // superfargoth patch (bevyengine/bevy#25978)
++                // openlands patch (bevyengine/bevy#25978)
 +                .init_resource::<RenderMeshInstanceBatches>()
                  .add_systems(RenderStartup, skin_uniforms_from_world)
                  .add_systems(
@@ -2052,7 +2052,7 @@ index e164af0..f0db2b0 100644
      pub pad3: u32,
  }
  
-+// superfargoth patch (bevyengine/bevy#25978)
++// openlands patch (bevyengine/bevy#25978)
 +impl MeshInputUniform {
 +    /// Builds the fields that depend only on the mesh and its material binding.
 +    /// Callers fill in the per-instance fields.
@@ -2131,7 +2131,7 @@ index e164af0..f0db2b0 100644
 -///
 -/// This consists of its axis-aligned bounding box (AABB).
 -#[derive(ShaderType, Pod, Zeroable, Clone, Copy, Default)]
-+// superfargoth patch (bevyengine/bevy#25978)
++// openlands patch (bevyengine/bevy#25978)
 +#[derive(ShaderType, Pod, Zeroable, Clone, Copy)]
  #[repr(C)]
  pub struct MeshCullingData {
@@ -2169,7 +2169,7 @@ index e164af0..f0db2b0 100644
  #[derive(Default, Deref, DerefMut)]
  pub struct RenderMeshInstancesGpu(MainEntityHashMap<RenderMeshInstanceGpu>);
  
-+// superfargoth patch (bevyengine/bevy#25978)
++// openlands patch (bevyengine/bevy#25978)
 +/// A batch of GPU-authored mesh instances rendered as a single
 +/// indirect draw.
 +#[derive(Clone, Debug)]
@@ -2307,7 +2307,7 @@ index e164af0..f0db2b0 100644
 -                ),
 -                None => (false, 0, 0),
 -            };
-+        // superfargoth patch (bevyengine/bevy#25978)
++        // openlands patch (bevyengine/bevy#25978)
 +        let geometry =
 +            MeshInputGeometry::new(mesh_allocator, self.shared.asset_id.into()).unwrap_or_default();
          let current_skin_index = match skin_uniforms.skin_byte_offset(entity) {
@@ -2322,7 +2322,7 @@ index e164af0..f0db2b0 100644
 -            .map(|mesh_metadata_slice| mesh_metadata_slice.range.start)
 -            .unwrap_or(0);
 -
-+            // superfargoth patch (bevyengine/bevy#25978)
++            // openlands patch (bevyengine/bevy#25978)
          // Create the mesh input uniform.
 -        let material_slot = u32::from(self.shared.material_bindings_index.slot);
 -        debug_assert!(
@@ -2365,7 +2365,7 @@ index e164af0..f0db2b0 100644
      /// If no AABB is provided, an infinitely-large one is conservatively
      /// chosen.
 -    fn new(aabb: Option<&Aabb>) -> Self {
-+    // superfargoth patch (bevyengine/bevy#25978)
++    // openlands patch (bevyengine/bevy#25978)
 +    pub(crate) fn new(aabb: Option<&Aabb>) -> Self {
          match aabb {
              Some(aabb) => MeshCullingData {
@@ -2390,7 +2390,7 @@ index e164af0..f0db2b0 100644
          SRes<MeshAllocator>,
          SRes<SkinUniforms>,
          SRes<MorphIndices>,
-+        // superfargoth patch (bevyengine/bevy#25978)
++        // openlands patch (bevyengine/bevy#25978)
 +        SRes<RenderMeshInstanceBatches>,
      );
      type BatchSetCompareData = MeshBatchSetCompareData;
@@ -2400,7 +2400,7 @@ index e164af0..f0db2b0 100644
  
      fn get_batch_data(
 -        (mesh_instances, lightmaps, mesh_allocator, skin_uniforms, morph_indices): &SystemParamItem<
-+        // superfargoth patch (bevyengine/bevy#25978)
++        // openlands patch (bevyengine/bevy#25978)
 +        (mesh_instances, lightmaps, mesh_allocator, skin_uniforms, morph_indices, _): &SystemParamItem<
              Self::Param,
          >,
@@ -2410,7 +2410,7 @@ index e164af0..f0db2b0 100644
  
      fn get_index_and_compare_data(
 -        (mesh_instances, lightmaps, mesh_allocator, _, _): &SystemParamItem<Self::Param>,
-+        // superfargoth patch (bevyengine/bevy#25978)
++        // openlands patch (bevyengine/bevy#25978)
 +        (mesh_instances, lightmaps, mesh_allocator, _, _, _): &SystemParamItem<Self::Param>,
          main_entity: MainEntity,
      ) -> Option<(
@@ -2420,7 +2420,7 @@ index e164af0..f0db2b0 100644
  
      fn get_binned_batch_data(
 -        (mesh_instances, lightmaps, mesh_allocator, skin_uniforms, morph_indices): &SystemParamItem<
-+        // superfargoth patch (bevyengine/bevy#25978)
++        // openlands patch (bevyengine/bevy#25978)
 +        (mesh_instances, lightmaps, mesh_allocator, skin_uniforms, morph_indices, _): &SystemParamItem<
              Self::Param,
          >,
@@ -2430,7 +2430,7 @@ index e164af0..f0db2b0 100644
  
      fn get_binned_index(
 -        (mesh_instances, _, _, _, _): &SystemParamItem<Self::Param>,
-+        // superfargoth patch (bevyengine/bevy#25978)
++        // openlands patch (bevyengine/bevy#25978)
 +        (mesh_instances, _, _, _, _, _): &SystemParamItem<Self::Param>,
          main_entity: MainEntity,
      ) -> Option<NonMaxU32> {
@@ -2439,7 +2439,7 @@ index e164af0..f0db2b0 100644
                  .set(indirect_parameters_offset, indirect_parameters);
          }
      }
-+    // superfargoth patch (bevyengine/bevy#25978)
++    // openlands patch (bevyengine/bevy#25978)
 +
 +    fn get_instance_batch(
 +        (_, _, _, _, _, instance_batches): &SystemParamItem<Self::Param>,
@@ -2457,7 +2457,7 @@ index e164af0..f0db2b0 100644
          SRes<RenderDevice>,
          SRes<MeshBindGroups>,
 -        SRes<RenderMeshInstances>,
-+        // superfargoth patch (bevyengine/bevy#25978)
++        // openlands patch (bevyengine/bevy#25978)
 +        RenderMeshDraws<'static>,
          SRes<SkinUniforms>,
          SRes<MorphIndices>,
@@ -2467,7 +2467,7 @@ index e164af0..f0db2b0 100644
              render_device,
              bind_groups,
 -            mesh_instances,
-+            // superfargoth patch (bevyengine/bevy#25978)
++            // openlands patch (bevyengine/bevy#25978)
 +            mesh_draws,
              skin_uniforms,
              morph_indices,
@@ -2477,7 +2477,7 @@ index e164af0..f0db2b0 100644
      ) -> RenderCommandResult {
          let bind_groups = bind_groups.into_inner();
 -        let mesh_instances = mesh_instances.into_inner();
-+        // superfargoth patch (bevyengine/bevy#25978)
++        // openlands patch (bevyengine/bevy#25978)
          let skin_uniforms = skin_uniforms.into_inner();
          let morph_indices = morph_indices.into_inner();
  
@@ -2493,7 +2493,7 @@ index e164af0..f0db2b0 100644
      type Param = (
          SRes<RenderAssets<RenderMesh>>,
 -        SRes<RenderMeshInstances>,
-+        // superfargoth patch (bevyengine/bevy#25978)
++        // openlands patch (bevyengine/bevy#25978)
 +        RenderMeshDraws<'static>,
          SRes<IndirectParametersBuffers>,
          SRes<PipelineCache>,
@@ -2503,7 +2503,7 @@ index e164af0..f0db2b0 100644
          (
              meshes,
 -            mesh_instances,
-+            // superfargoth patch (bevyengine/bevy#25978)
++            // openlands patch (bevyengine/bevy#25978)
 +            mesh_draws,
              indirect_parameters_buffer,
              pipeline_cache,
@@ -2513,7 +2513,7 @@ index e164af0..f0db2b0 100644
  
          let meshes = meshes.into_inner();
 -        let mesh_instances = mesh_instances.into_inner();
-+        // superfargoth patch (bevyengine/bevy#25978)
++        // openlands patch (bevyengine/bevy#25978)
          let indirect_parameters_buffer = indirect_parameters_buffer.into_inner();
          let mesh_allocator = mesh_allocator.into_inner();
  
@@ -2522,16 +2522,16 @@ index e164af0..f0db2b0 100644
              return RenderCommandResult::Skip;
          };
          let Some(gpu_mesh) = meshes.get(mesh_asset_id) else {
-diff --git a/superfargoth/vendor/bevy_pbr/src/render/mesh_preprocess.wesl b/superfargoth/vendor/bevy_pbr/src/render/mesh_preprocess.wesl
+diff --git a/openlands/vendor/bevy_pbr/src/render/mesh_preprocess.wesl b/openlands/vendor/bevy_pbr/src/render/mesh_preprocess.wesl
 index 15991bc..a732fdb 100644
---- a/superfargoth/vendor/bevy_pbr/src/render/mesh_preprocess.wesl
-+++ b/superfargoth/vendor/bevy_pbr/src/render/mesh_preprocess.wesl
+--- a/openlands/vendor/bevy_pbr/src/render/mesh_preprocess.wesl
++++ b/openlands/vendor/bevy_pbr/src/render/mesh_preprocess.wesl
 @@ -15,7 +15,9 @@
  //! respectively.
  
  import bevy_render::occlusion_culling::mesh_preprocess_types::{
 -    IndirectParametersMetadata, MeshInput, PreviousMeshInput, PreprocessWorkItem
-+    // superfargoth patch (bevyengine/bevy#25978)
++    // openlands patch (bevyengine/bevy#25978)
 +    IndirectParametersMetadata, MeshCullingData, MeshInput, PreviousMeshInput,
 +    PreprocessWorkItem
  };
@@ -2553,7 +2553,7 @@ index 15991bc..a732fdb 100644
 -    aabb_half_extents: vec4<f32>,
 -}
 -
-+// superfargoth patch (bevyengine/bevy#25978)
++// openlands patch (bevyengine/bevy#25978)
  /// The parameters for the indirect compute dispatch for the late mesh
  /// preprocessing phase.
  struct LatePreprocessWorkItemIndirectParameters {
@@ -2561,7 +2561,7 @@ index 15991bc..a732fdb 100644
      let world_from_local = maths::affine3_to_square(world_from_local_affine_transpose);
  
  @if(FRUSTUM_CULLING) {
-+    // superfargoth patch (bevyengine/bevy#25978)
++    // openlands patch (bevyengine/bevy#25978)
 +    if (mesh_culling_data[input_index].is_active == 0u) {
 +        return;
 +    }
@@ -2580,7 +2580,7 @@ index 15991bc..a732fdb 100644
          var world_pos: vec3<f32>;
          if ((current_input[input_index].flags & MESH_FLAGS_AABB_BASED_VISIBILITY_RANGE_BIT) != 0u) {
 -            let aabb_center = mesh_culling_data[input_index].aabb_center.xyz;
-+            // superfargoth patch (bevyengine/bevy#25978)
++            // openlands patch (bevyengine/bevy#25978)
 +            let aabb_center = mesh_culling_data[input_index].aabb_center;
              world_pos = (world_from_local * vec4(aabb_center, 1.0)).xyz;
          } else {
@@ -2591,19 +2591,19 @@ index 15991bc..a732fdb 100644
  @if(OCCLUSION_CULLING) {
 -    let aabb_center = mesh_culling_data[input_index].aabb_center.xyz;
 -    let aabb_half_extents = mesh_culling_data[input_index].aabb_half_extents.xyz;
-+    // superfargoth patch (bevyengine/bevy#25978)
++    // openlands patch (bevyengine/bevy#25978)
 +    let aabb_center = mesh_culling_data[input_index].aabb_center;
 +    let aabb_half_extents = mesh_culling_data[input_index].aabb_half_extents;
  
      // Initialize the AABB and the maximum depth.
      let infinity = bitcast<f32>(0x7f800000u);
-diff --git a/superfargoth/vendor/bevy_pbr/src/render/unpack_ranges.wesl b/superfargoth/vendor/bevy_pbr/src/render/unpack_ranges.wesl
+diff --git a/openlands/vendor/bevy_pbr/src/render/unpack_ranges.wesl b/openlands/vendor/bevy_pbr/src/render/unpack_ranges.wesl
 new file mode 100644
 index 0000000..85931d4
 --- /dev/null
-+++ b/superfargoth/vendor/bevy_pbr/src/render/unpack_ranges.wesl
++++ b/openlands/vendor/bevy_pbr/src/render/unpack_ranges.wesl
 @@ -0,0 +1,54 @@
-+// superfargoth patch (bevyengine/bevy#25978): new file.
++// openlands patch (bevyengine/bevy#25978): new file.
 +// Expands GPU-authored instance-batch range entries into PreprocessWorkItems.
 +
 +import bevy_render::occlusion_culling::mesh_preprocess_types::PreprocessWorkItem;
@@ -2657,28 +2657,28 @@ index 0000000..85931d4
 +    preprocess_work_items[work_item_idx].output_or_indirect_parameters_index =
 +        range.base_output_or_indirect_parameters_index;
 +}
-diff --git a/superfargoth/vendor/bevy_pbr/src/wireframe.rs b/superfargoth/vendor/bevy_pbr/src/wireframe.rs
+diff --git a/openlands/vendor/bevy_pbr/src/wireframe.rs b/openlands/vendor/bevy_pbr/src/wireframe.rs
 index 79cb08f..21a0591 100644
---- a/superfargoth/vendor/bevy_pbr/src/wireframe.rs
-+++ b/superfargoth/vendor/bevy_pbr/src/wireframe.rs
+--- a/openlands/vendor/bevy_pbr/src/wireframe.rs
++++ b/openlands/vendor/bevy_pbr/src/wireframe.rs
 @@ -19,6 +19,7 @@ use bevy_ecs::{
      query::ROQueryItem,
      system::{lifetimeless::SRes, SystemParamItem},
  };
-+// superfargoth patch (bevyengine/bevy#25978)
++// openlands patch (bevyengine/bevy#25978)
  use bevy_mesh::{Mesh, Mesh3d, MeshVertexBufferLayoutRef};
  use bevy_platform::{
      collections::{HashMap, HashSet},
-diff --git a/superfargoth/vendor/bevy_render/src/batching/gpu_preprocessing.rs b/superfargoth/vendor/bevy_render/src/batching/gpu_preprocessing.rs
+diff --git a/openlands/vendor/bevy_render/src/batching/gpu_preprocessing.rs b/openlands/vendor/bevy_render/src/batching/gpu_preprocessing.rs
 index 9971898..402ec99 100644
---- a/superfargoth/vendor/bevy_render/src/batching/gpu_preprocessing.rs
-+++ b/superfargoth/vendor/bevy_render/src/batching/gpu_preprocessing.rs
+--- a/openlands/vendor/bevy_render/src/batching/gpu_preprocessing.rs
++++ b/openlands/vendor/bevy_render/src/batching/gpu_preprocessing.rs
 @@ -21,7 +21,8 @@ use bevy_ecs::{
  };
  use bevy_encase_derive::ShaderType;
  use bevy_log::{error, info_once};
 -use bevy_math::UVec4;
-+// superfargoth patch (bevyengine/bevy#25978)
++// openlands patch (bevyengine/bevy#25978)
 +use bevy_math::{UVec2, UVec4};
  use bevy_platform::collections::{hash_map::Entry, HashMap, HashSet};
  use bevy_tasks::ComputeTaskPool;
@@ -2688,7 +2688,7 @@ index 9971898..402ec99 100644
      render_phase::{
          BinnedPhaseItem, BinnedRenderPhaseBatch, BinnedRenderPhaseBatchSet,
 -        BinnedRenderPhaseBatchSets, CachedRenderPipelinePhaseItem, PhaseItem,
-+        // superfargoth patch (bevyengine/bevy#25978)
++        // openlands patch (bevyengine/bevy#25978)
 +        BinnedRenderPhaseBatchSets, CachedRenderPipelinePhaseItem, InstanceBatchDraw, PhaseItem,
          PhaseItemBatchSetKey as _, PhaseItemExtraIndex, RenderMultidrawableBatchSet,
          SortedPhaseItem, SortedRenderPhase, UnbatchableBinnedEntityIndices, ViewBinnedRenderPhases,
@@ -2709,7 +2709,7 @@ index 9971898..402ec99 100644
          self.free_uniform_indices.push(uniform_index);
      }
  
-+    // superfargoth patch (bevyengine/bevy#25978)
++    // openlands patch (bevyengine/bevy#25978)
 +    /// Reserves GPU capacity beyond the CPU shadow. The tail is uninitialized
 +    /// until written on GPU.
 +    pub fn reserve_gpu(&mut self, capacity: u32, device: &RenderDevice) {
@@ -2723,7 +2723,7 @@ index 9971898..402ec99 100644
          indexed: PartialBufferVec<PreprocessWorkItem>,
          /// The buffer of work items corresponding to non-indexed meshes.
          non_indexed: PartialBufferVec<PreprocessWorkItem>,
-+        // superfargoth patch (bevyengine/bevy#25978)
++        // openlands patch (bevyengine/bevy#25978)
 +        /// Range entries for indexed GPU-authored instance batches.
 +        ranges_indexed: RangeWorkItemBuffer,
 +        /// Range entries for non-indexed GPU-authored instance batches.
@@ -2735,7 +2735,7 @@ index 9971898..402ec99 100644
                          BufferUsages::STORAGE,
                          "non-indexed preprocess work item buffer".to_owned(),
                      ),
-+                    // superfargoth patch (bevyengine/bevy#25978)
++                    // openlands patch (bevyengine/bevy#25978)
 +                    ranges_indexed: RangeWorkItemBuffer::new("indexed instance batch ranges"),
 +                    ranges_non_indexed: RangeWorkItemBuffer::new(
 +                        "non-indexed instance batch ranges",
@@ -2747,7 +2747,7 @@ index 9971898..402ec99 100644
                  indexed: ref mut indexed_buffer,
                  non_indexed: ref mut non_indexed_buffer,
                  ref mut gpu_occlusion_culling,
-+                // superfargoth patch (bevyengine/bevy#25978)
++                // openlands patch (bevyengine/bevy#25978)
 +                ..
              } => {
                  if indexed {
@@ -2756,7 +2756,7 @@ index 9971898..402ec99 100644
          }
      }
  
-+    // superfargoth patch (bevyengine/bevy#25978)
++    // openlands patch (bevyengine/bevy#25978)
 +    /// Pushes a range entry for a GPU-authored instance batch and reserves
 +    /// `count` uninitialized work-item slots for `unpack_ranges` to fill.
 +    /// Returns the base index of the reserved slots, or `None` in direct mode.
@@ -2814,7 +2814,7 @@ index 9971898..402ec99 100644
              PreprocessWorkItemBuffers::Indirect {
                  indexed: ref mut indexed_buffer,
                  non_indexed: ref mut non_indexed_buffer,
-+                // superfargoth patch (bevyengine/bevy#25978)
++                // openlands patch (bevyengine/bevy#25978)
 +                ref mut ranges_indexed,
 +                ref mut ranges_non_indexed,
                  ref mut gpu_occlusion_culling,
@@ -2830,7 +2830,7 @@ index 9971898..402ec99 100644
      pub output_or_indirect_parameters_index: u32,
  }
  
-+// superfargoth patch (bevyengine/bevy#25978)
++// openlands patch (bevyengine/bevy#25978)
 +/// Per-dispatch metadata for the `unpack_ranges` shader.
 +#[derive(Clone, Copy, Default, Pod, Zeroable, ShaderType)]
 +#[repr(C)]
@@ -2891,7 +2891,7 @@ index 9971898..402ec99 100644
  
          // Walk through the list of phase items, building up batches as we go.
          let mut batch_set: Option<SortedRenderBatchSet<GFBD>> = None;
-+        // superfargoth patch (bevyengine/bevy#25978)
++        // openlands patch (bevyengine/bevy#25978)
 +        let mut pending_ranges = Vec::new();
  
          for current_index in 0..phase.items.len() {
@@ -2900,7 +2900,7 @@ index 9971898..402ec99 100644
              let item = &phase.items[current_index];
              let entity = item.main_entity();
              let item_is_indexed = item.indexed();
-+            // superfargoth patch (bevyengine/bevy#25978)
++            // openlands patch (bevyengine/bevy#25978)
 +
 +            // A GPU-authored instance batch is one sorted item. It's depth-sorted
 +            // as a whole and never merges with neighboring items.
@@ -2950,7 +2950,7 @@ index 9971898..402ec99 100644
              // Add a new preprocessing work item so that the preprocessing
              // shader will copy the per-instance data over.
              if let Some(batch_set) = batch_set.as_ref() {
-+                // superfargoth patch (bevyengine/bevy#25978)
++                // openlands patch (bevyengine/bevy#25978)
 +                if batch_set.phase_item_start_index != current_index as u32 {
 +                    *phase.items[current_index].batch_range_mut() = 0..0;
 +                }
@@ -2961,7 +2961,7 @@ index 9971898..402ec99 100644
              }
          }
  
-+        // superfargoth patch (bevyengine/bevy#25978)
++        // openlands patch (bevyengine/bevy#25978)
 +        for (indexed, input, indirect, count) in pending_ranges {
 +            work_item_buffer.push_range(indexed, input, indirect, count);
 +        }
@@ -2973,7 +2973,7 @@ index 9971898..402ec99 100644
      }
  }
  
-+// superfargoth patch (bevyengine/bevy#25978)
++// openlands patch (bevyengine/bevy#25978)
 +/// Allocates the single indirect draw command for a GPU-authored instance
 +/// batch and registers it as its own batch set.
 +fn prepare_instance_batch_indirect<GFBD: GetFullBatchData>(
@@ -3002,7 +3002,7 @@ index 9971898..402ec99 100644
                  }
              }
          }
-+        // superfargoth patch (bevyengine/bevy#25978)
++        // openlands patch (bevyengine/bevy#25978)
 +
 +        for (key, bin) in &phase.instance_batches {
 +            let indexed = key.0.indexed();
@@ -3055,7 +3055,7 @@ index 9971898..402ec99 100644
                  indexed: ref mut indexed_work_item_buffer,
                  non_indexed: ref mut non_indexed_work_item_buffer,
                  gpu_occlusion_culling: ref mut gpu_occlusion_culling_buffers,
-+                // superfargoth patch (bevyengine/bevy#25978)
++                // openlands patch (bevyengine/bevy#25978)
 +                ..
              },
          ) = (&mut phase.batch_sets, &mut *work_item_buffer)
@@ -3064,7 +3064,7 @@ index 9971898..402ec99 100644
                          PreprocessWorkItemBuffers::Indirect {
                              ref mut indexed,
                              ref mut non_indexed,
-+                            // superfargoth patch (bevyengine/bevy#25978)
++                            // openlands patch (bevyengine/bevy#25978)
 +                            ref mut ranges_indexed,
 +                            ref mut ranges_non_indexed,
                              ref mut gpu_occlusion_culling,
@@ -3080,15 +3080,15 @@ index 9971898..402ec99 100644
  
                              if let Some(GpuOcclusionCullingWorkItemBuffers {
                                  ref mut late_indexed,
-diff --git a/superfargoth/vendor/bevy_render/src/batching/mod.rs b/superfargoth/vendor/bevy_render/src/batching/mod.rs
+diff --git a/openlands/vendor/bevy_render/src/batching/mod.rs b/openlands/vendor/bevy_render/src/batching/mod.rs
 index b2a942f..5ab596a 100644
---- a/superfargoth/vendor/bevy_render/src/batching/mod.rs
-+++ b/superfargoth/vendor/bevy_render/src/batching/mod.rs
+--- a/openlands/vendor/bevy_render/src/batching/mod.rs
++++ b/openlands/vendor/bevy_render/src/batching/mod.rs
 @@ -193,6 +193,21 @@ pub trait GetFullBatchData: GetBatchData {
          indirect_parameters_buffers: &mut UntypedPhaseIndirectParametersBuffers,
          indirect_parameters_offset: u32,
      );
-+    // superfargoth patch (bevyengine/bevy#25978)
++    // openlands patch (bevyengine/bevy#25978)
 +
 +    /// Returns the input range for a GPU-authored instance batch, or `None`
 +    /// for entities handled by ordinary batching or a custom draw command.
@@ -3110,20 +3110,20 @@ index b2a942f..5ab596a 100644
      items.reduce(|(start_range, prev_batch_meta), (range, batch_meta)| {
          if batch_meta.is_some() && prev_batch_meta == batch_meta {
              start_range.end = range.end;
-+            // superfargoth patch (bevyengine/bevy#25978)
++            // openlands patch (bevyengine/bevy#25978)
 +            *range = range.end..range.end;
              (start_range, prev_batch_meta)
          } else {
              (range, batch_meta)
-diff --git a/superfargoth/vendor/bevy_render/src/occlusion_culling/mesh_preprocess_types.wesl b/superfargoth/vendor/bevy_render/src/occlusion_culling/mesh_preprocess_types.wesl
+diff --git a/openlands/vendor/bevy_render/src/occlusion_culling/mesh_preprocess_types.wesl b/openlands/vendor/bevy_render/src/occlusion_culling/mesh_preprocess_types.wesl
 index eea29e4..9e4d9a2 100644
---- a/superfargoth/vendor/bevy_render/src/occlusion_culling/mesh_preprocess_types.wesl
-+++ b/superfargoth/vendor/bevy_render/src/occlusion_culling/mesh_preprocess_types.wesl
+--- a/openlands/vendor/bevy_render/src/occlusion_culling/mesh_preprocess_types.wesl
++++ b/openlands/vendor/bevy_render/src/occlusion_culling/mesh_preprocess_types.wesl
 @@ -35,6 +35,18 @@ struct PreviousMeshInput {
      world_from_local: mat3x4<f32>,
  };
  
-+// superfargoth patch (bevyengine/bevy#25978)
++// openlands patch (bevyengine/bevy#25978)
 +/// Information about each mesh instance needed to cull it on GPU.
 +struct MeshCullingData {
 +    /// The 3D center of the AABB in model space.
@@ -3138,16 +3138,16 @@ index eea29e4..9e4d9a2 100644
  /// The `wgpu` indirect parameters structure. This is a union of two structures.
  /// For more information, see the corresponding comment in
  /// `gpu_preprocessing.rs`.
-diff --git a/superfargoth/vendor/bevy_render/src/render_phase/mod.rs b/superfargoth/vendor/bevy_render/src/render_phase/mod.rs
+diff --git a/openlands/vendor/bevy_render/src/render_phase/mod.rs b/openlands/vendor/bevy_render/src/render_phase/mod.rs
 index 9b1964f..95f4d0d 100644
---- a/superfargoth/vendor/bevy_render/src/render_phase/mod.rs
-+++ b/superfargoth/vendor/bevy_render/src/render_phase/mod.rs
+--- a/openlands/vendor/bevy_render/src/render_phase/mod.rs
++++ b/openlands/vendor/bevy_render/src/render_phase/mod.rs
 @@ -38,7 +38,8 @@ pub use draw::*;
  pub use draw_state::*;
  use encase::ShaderType;
  use encase::{internal::WriteInto, ShaderSize};
 -use indexmap::IndexMap;
-+// superfargoth patch (bevyengine/bevy#25978)
++// openlands patch (bevyengine/bevy#25978)
 +use indexmap::{IndexMap, IndexSet};
  use nonmax::NonMaxU32;
  pub use rangefinder::*;
@@ -3156,7 +3156,7 @@ index 9b1964f..95f4d0d 100644
      /// See the `custom_phase_item` example for an example of how to use this.
      pub non_mesh_items: IndexMap<(BPI::BatchSetKey, BPI::BinKey), NonMeshEntities>,
  
-+    // superfargoth patch (bevyengine/bevy#25978)
++    // openlands patch (bevyengine/bevy#25978)
 +    /// GPU-authored instance batches. Each entry is already an N-instance
 +    /// batch, in contrast to [`Self::batchable_meshes`] where entities are
 +    /// grouped at batch-and-prepare time.
@@ -3169,7 +3169,7 @@ index 9b1964f..95f4d0d 100644
      /// unbatchable entities.
      pub(crate) batch_sets: BinnedRenderPhaseBatchSets<BPI::BinKey>,
  
-+    // superfargoth patch (bevyengine/bevy#25978)
++    // openlands patch (bevyengine/bevy#25978)
 +    /// Pre-computed draw records for [`Self::instance_batches`].
 +    pub(crate) instance_batch_draws: Vec<InstanceBatchDraw<BPI>>,
 +
@@ -3180,7 +3180,7 @@ index 9b1964f..95f4d0d 100644
      entities: IndexMap<MainEntity, InputUniformIndex, EntityHash>,
  }
  
-+// superfargoth patch (bevyengine/bevy#25978)
++// openlands patch (bevyengine/bevy#25978)
 +/// The GPU-authored instance batches in a bin. Their input ranges are resolved
 +/// during batch preparation rather than cached in the bin.
 +pub type RenderInstanceBatchBin = IndexSet<MainEntity, EntityHash>;
@@ -3192,7 +3192,7 @@ index 9b1964f..95f4d0d 100644
      pub extra_index: PhaseItemExtraIndex,
  }
  
-+// superfargoth patch (bevyengine/bevy#25978)
++// openlands patch (bevyengine/bevy#25978)
 +/// A pre-computed draw record for one GPU-authored instance batch.
 +pub(crate) struct InstanceBatchDraw<BPI>
 +where
@@ -3210,7 +3210,7 @@ index 9b1964f..95f4d0d 100644
      /// The engine itself doesn't enqueue any items of this type, but it's
      /// available for use in your application and/or plugins.
      NonMesh,
-+    // superfargoth patch (bevyengine/bevy#25978)
++    // openlands patch (bevyengine/bevy#25978)
 +
 +    /// A GPU-authored batch rendered as one indirect draw. Its current input
 +    /// range is resolved through `GetFullBatchData::get_instance_batch`.
@@ -3222,7 +3222,7 @@ index 9b1964f..95f4d0d 100644
                      }
                  }
              }
-+            // superfargoth patch (bevyengine/bevy#25978)
++            // openlands patch (bevyengine/bevy#25978)
 +
 +            BinnedRenderPhaseType::InstanceBatch => {
 +                self.instance_batches
@@ -3237,7 +3237,7 @@ index 9b1964f..95f4d0d 100644
          self.render_batchable_meshes(render_pass, world, view)?;
          self.render_unbatchable_meshes(render_pass, world, view)?;
          self.render_non_meshes(render_pass, world, view)?;
-+        // superfargoth patch (bevyengine/bevy#25978)
++        // openlands patch (bevyengine/bevy#25978)
 +        self.render_instance_batches(render_pass, world, view)?;
 +
 +        Ok(())
@@ -3279,15 +3279,15 @@ index 9b1964f..95f4d0d 100644
              && self.batchable_meshes.is_empty()
              && self.unbatchable_meshes.is_empty()
              && self.non_mesh_items.is_empty()
-+            // superfargoth patch (bevyengine/bevy#25978)
++            // openlands patch (bevyengine/bevy#25978)
 +            && self.instance_batches.is_empty()
      }
  
-     // superfargoth patch (#26161)
+     // openlands patch (#26161)
      /// The number of entities queued in this phase, across all of its bins.
      pub fn entity_count(&self) -> usize {
 -        self.multidrawable_meshes
-+        // superfargoth patch (bevyengine/bevy#25978): GPU-authored batches count one entity each.
++        // openlands patch (bevyengine/bevy#25978): GPU-authored batches count one entity each.
 +        self.instance_batches.values().map(IndexSet::len).sum::<usize>()
 +            + self.multidrawable_meshes
              .values()
@@ -3297,11 +3297,11 @@ index 9b1964f..95f4d0d 100644
              + self.batchable_meshes.len()
              + self.unbatchable_meshes.len()
              + self.non_mesh_items.len()
-+            // superfargoth patch (bevyengine/bevy#25978)
++            // openlands patch (bevyengine/bevy#25978)
 +            + self.instance_batches.len()
      }
  
-     // superfargoth patch (own: phase counts)
+     // openlands patch (own: phase counts)
 @@ -1469,6 +1550,7 @@ where
  
      pub fn prepare_for_new_frame(&mut self) {
@@ -3314,7 +3314,7 @@ index 9b1964f..95f4d0d 100644
                  &mut self.batchable_meshes,
                  &mut self.unbatchable_meshes,
                  &mut self.non_mesh_items,
-+                // superfargoth patch (bevyengine/bevy#25978)
++                // openlands patch (bevyengine/bevy#25978)
 +                &mut self.instance_batches,
              );
          }
@@ -3323,7 +3323,7 @@ index 9b1964f..95f4d0d 100644
      batchable_meshes: &mut IndexMap<(BPI::BatchSetKey, BPI::BinKey), RenderBin>,
      unbatchable_meshes: &mut IndexMap<(BPI::BatchSetKey, BPI::BinKey), UnbatchableBinnedEntities>,
      non_mesh_items: &mut IndexMap<(BPI::BatchSetKey, BPI::BinKey), NonMeshEntities>,
-+    // superfargoth patch (bevyengine/bevy#25978)
++    // openlands patch (bevyengine/bevy#25978)
 +    instance_batches: &mut IndexMap<(BPI::BatchSetKey, BPI::BinKey), RenderInstanceBatchBin>,
  ) where
      BPI: BinnedPhaseItem,
@@ -3332,7 +3332,7 @@ index 9b1964f..95f4d0d 100644
                  }
              }
          }
-+        // superfargoth patch (bevyengine/bevy#25978)
++        // openlands patch (bevyengine/bevy#25978)
 +
 +        BinnedRenderPhaseType::InstanceBatch => {
 +            if let indexmap::map::Entry::Occupied(mut bin_entry) = instance_batches.entry((
@@ -3354,7 +3354,7 @@ index 9b1964f..95f4d0d 100644
              batchable_meshes: IndexMap::default(),
              unbatchable_meshes: IndexMap::default(),
              non_mesh_items: IndexMap::default(),
-+            // superfargoth patch (bevyengine/bevy#25978)
++            // openlands patch (bevyengine/bevy#25978)
 +            instance_batches: IndexMap::default(),
              batch_sets: match gpu_preprocessing {
                  GpuPreprocessingMode::Culling => {
@@ -3363,7 +3363,7 @@ index 9b1964f..95f4d0d 100644
                  }
                  GpuPreprocessingMode::None => BinnedRenderPhaseBatchSets::DynamicUniforms(vec![]),
              },
-+            // superfargoth patch (bevyengine/bevy#25978)
++            // openlands patch (bevyengine/bevy#25978)
 +            instance_batch_draws: Vec::new(),
              cached_entity_bin_keys: MainEntityHashMap::default(),
              gpu_preprocessing_mode: gpu_preprocessing,
@@ -3373,7 +3373,7 @@ index 9b1964f..95f4d0d 100644
                  let draw_function = draw_functions.get_mut(item.draw_function()).unwrap();
                  draw_function.draw(world, render_pass, view, item)?;
 -                index += batch_range.len();
-+                // superfargoth patch (bevyengine/bevy#25978)
++                // openlands patch (bevyengine/bevy#25978)
 +                index += 1;
              }
          }
@@ -3385,21 +3385,21 @@ index 9b1964f..95f4d0d 100644
 -    /// The range of instances that the batch covers. After doing a batched draw, batch range
 -    /// length phase items will be skipped. This design is to avoid having to restructure the
 -    /// render phase unnecessarily.
-+    // superfargoth patch (bevyengine/bevy#25978)
++    // openlands patch (bevyengine/bevy#25978)
 +    /// The range of instances that the batch covers. Items merged into an earlier item's batch
 +    /// have an empty range and are skipped when rendering.
      fn batch_range(&self) -> &Range<u32>;
      fn batch_range_mut(&mut self) -> &mut Range<u32>;
  
-diff --git a/superfargoth/vendor/bevy_render/src/render_resource/sparse_buffer_vec.rs b/superfargoth/vendor/bevy_render/src/render_resource/sparse_buffer_vec.rs
+diff --git a/openlands/vendor/bevy_render/src/render_resource/sparse_buffer_vec.rs b/openlands/vendor/bevy_render/src/render_resource/sparse_buffer_vec.rs
 index 810deb0..f6efdb7 100644
---- a/superfargoth/vendor/bevy_render/src/render_resource/sparse_buffer_vec.rs
-+++ b/superfargoth/vendor/bevy_render/src/render_resource/sparse_buffer_vec.rs
+--- a/openlands/vendor/bevy_render/src/render_resource/sparse_buffer_vec.rs
++++ b/openlands/vendor/bevy_render/src/render_resource/sparse_buffer_vec.rs
 @@ -591,6 +591,17 @@ where
          );
      }
  
-+    // superfargoth patch (bevyengine/bevy#25978)
++    // openlands patch (bevyengine/bevy#25978)
 +    /// Reserves at least `min_capacity` elements, rounded up with the growth
 +    /// policy that [`Self::write_buffers`] uses, so that repeated small
 +    /// increases don't reallocate the buffer every time.

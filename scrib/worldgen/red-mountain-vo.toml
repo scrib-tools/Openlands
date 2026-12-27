@@ -1,7 +1,7 @@
 # WG-VO: a dramatic Red Mountain stratovolcano stamped on the S4 landscape without volcano (C1).
 # Run from the repo root:
-#   target/release/scrib-worldgen stamp-volcano --base target/worldgen/s4/C1 --params bevyrrowind/worldgen/red-mountain-vo.toml --out target/worldgen/vo
-# Code: superfargoth/crates/sf_worldgen/src/stratovolcano.rs (technique and citations in its module docs).
+#   target/release/scrib-worldgen stamp-volcano --base target/worldgen/s4/C1 --params scrib/worldgen/red-mountain-vo.toml --out target/worldgen/vo
+# Code: openlands/crates/ol_worldgen/src/stratovolcano.rs (technique and citations in its module docs).
 # Owner 2026-11-18 (3D viewer, on S4 C2): "a great great start", but too cone-symmetrical, gullies too simple and radial,
 # should be higher and more dramatic: summit ~5.5 km, flat lowlands with a gentle apron from the coast (a few hundred metres
 # over 15-20 km, the long views of real Etna/Teide), then a surge steeper than real Etna; Etna's Valle del Bove and rift

@@ -1,7 +1,7 @@
-// spec: superfargoth/docs/specs/sun-glare.md
+// spec: openlands/docs/specs/sun-glare.md
 // Synthetic test level (docs/specs/test-levels.md): the low sun behind a bare tree, a roof, pillars and a wall (visual
 // check GLARE-1). Meters, y up, x east, z south. The sun stands west-north-west at
-// 19:00; each camera looks at it. Open with `bevyrrowind scene level-sun-glare`.
+// 19:00; each camera looks at it. Open with `scrib scene level-sun-glare`.
 (
     name: "sun-glare",
     description: "a low sun behind a bare tree, on the ridge of a roof, between pillars and behind a wall",

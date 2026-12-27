@@ -7,17 +7,17 @@ use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
 use bevy_math::{DVec3, IVec3, Quat, Vec3};
 use bevy_transform::components::Transform;
-use sf_character::{CharacterState, OutfitKey, Readiness};
-use sf_anim::Trs;
-use sf_anim_bevy::{PhysicsPose, PoseAtRest};
-use sf_character_bevy::death::{CharacterDied, DEATH_STATE_OWNER, DeathFact, DeathPose, DiedBefore, death_of, death_pose_of, mark_died_before, record_death, record_death_pose};
-use sf_physics_bevy::{Ragdoll, RagdollAtRest, RagdollMode};
-use sf_character_bevy::{Character, CharacterBody, CharacterPlacement, CharacterReadiness, OutfitCacheKey, SmoothBodies};
-use sf_controller_bevy::{Mover, MoverParams};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_records::RecordId;
-use sf_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
-use sf_world_bevy::{ActivateCx, OverlayReset, PlacementSpawner, SpawnCx, WorldOverlay, WorldspaceRoot};
+use ol_character::{CharacterState, OutfitKey, Readiness};
+use ol_anim::Trs;
+use ol_anim_bevy::{PhysicsPose, PoseAtRest};
+use ol_character_bevy::death::{CharacterDied, DEATH_STATE_OWNER, DeathFact, DeathPose, DiedBefore, death_of, death_pose_of, mark_died_before, record_death, record_death_pose};
+use ol_physics_bevy::{Ragdoll, RagdollAtRest, RagdollMode};
+use ol_character_bevy::{Character, CharacterBody, CharacterPlacement, CharacterReadiness, OutfitCacheKey, SmoothBodies};
+use ol_controller_bevy::{Mover, MoverParams};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_records::RecordId;
+use ol_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
+use ol_world_bevy::{ActivateCx, OverlayReset, PlacementSpawner, SpawnCx, WorldOverlay, WorldspaceRoot};
 
 use super::{lay_out_dead, remember_death_poses, remember_deaths};
 use crate::physics::{DEATH_HANDOFF, Dead, Kill, PhysicsTakeover, RagdollTakeover, TakeoverKind, kills};
@@ -120,7 +120,7 @@ fn a_body_that_died_before_spawns_dead_and_a_living_one_does_not() {
     assert_eq!(fact(&app, NEWER), Some(DeathFact::default()));
     let world = app.world_mut();
     let root = world.spawn((WorldspaceRoot { id: ws(), layer: 0 }, Transform::IDENTITY)).id();
-    let (cell, local) = sf_world_bevy::to_grid(at(10.0, 10.0));
+    let (cell, local) = ol_world_bevy::to_grid(at(10.0, 10.0));
     let cell = world.spawn((cell, Transform::IDENTITY, ChildOf(root))).id();
     let spawn = |world: &mut World, id: u128| {
         let body = world.spawn(Transform::IDENTITY).id();
@@ -175,7 +175,7 @@ fn one_who_died_with_a_weapon_out_has_it_out_when_spawned_again() {
 /// (relative to the body). Returns (body, rig).
 fn dressed_body(world: &mut World, id: u128, cell_pos: WorldPos, body_at: Vec3, rig: Vec3) -> (Entity, Entity) {
     let root = world.spawn((WorldspaceRoot { id: ws(), layer: 0 }, Transform::IDENTITY)).id();
-    let (coord, local) = sf_world_bevy::to_grid(cell_pos);
+    let (coord, local) = ol_world_bevy::to_grid(cell_pos);
     let cell = world.spawn((coord, local, ChildOf(root))).id();
     let body = world.spawn(Transform::IDENTITY).id();
     let key = OutfitCacheKey { skeleton: "meshes/base_anim.nif".into(), outfit: OutfitKey(0), lod: 0, shape: 0, bodies: SmoothBodies::default(), roles: false };
@@ -217,7 +217,7 @@ fn a_corpse_is_kept_where_its_rig_came_to_rest_at_its_cells_unload() {
 
 #[test]
 fn a_body_spawned_dead_waits_for_its_ground() {
-    use sf_terrain_bevy::TerrainHeightsMap;
+    use ol_terrain_bevy::TerrainHeightsMap;
 
     let mut app = app();
     // The walkers' ground with terrain heights known for the worldspace but none resident yet.
@@ -239,27 +239,27 @@ fn a_body_spawned_dead_waits_for_its_ground() {
 
 // --- Rest pose (BG-343) ----------------------------------------------------------------------------------------------
 
-struct Walk(sf_anim::Clip);
+struct Walk(ol_anim::Clip);
 
-impl sf_anim_graph::CompileSource for Walk {
-    fn clip(&mut self, reference: &str) -> Result<(sf_bake::ProductKey, sf_anim::Clip), String> {
-        Ok((sf_bake::ProductKey::new("anim.cook", reference), self.0.clone()))
+impl ol_anim_graph::CompileSource for Walk {
+    fn clip(&mut self, reference: &str) -> Result<(ol_bake::ProductKey, ol_anim::Clip), String> {
+        Ok((ol_bake::ProductKey::new("anim.cook", reference), self.0.clone()))
     }
-    fn subgraph(&mut self, _: &str) -> Result<sf_anim_graph::asset::GraphAsset, String> {
+    fn subgraph(&mut self, _: &str) -> Result<ol_anim_graph::asset::GraphAsset, String> {
         Err("none".into())
     }
 }
 
 /// The fixture biped walking: an animator to lay out.
-fn asset() -> Arc<sf_anim_bevy::AnimAsset> {
-    use sf_anim::fixtures::{biped, gait};
+fn asset() -> Arc<ol_anim_bevy::AnimAsset> {
+    use ol_anim::fixtures::{biped, gait};
     let skeleton = biped();
     let src = gait(&skeleton, "walk", 1.0, 1.4, 0.5, 0.6, &[("thigh_l", "foot_l", 0.0), ("thigh_r", "foot_r", 0.5)]);
-    let clip = sf_anim::cook_clip(&skeleton, &src, &sf_anim::ClipRules::default(), &sf_anim::CookSettings::default()).unwrap();
+    let clip = ol_anim::cook_clip(&skeleton, &src, &ol_anim::ClipRules::default(), &ol_anim::CookSettings::default()).unwrap();
     let ron = r#"(nodes: {"walk": Clip(clip: "walk")}, layers: [(node: "walk")])"#;
-    let graph = sf_anim_graph::compile_str("walk", ron, &skeleton, &mut Walk(clip.clone())).unwrap();
+    let graph = ol_anim_graph::compile_str("walk", ron, &skeleton, &mut Walk(clip.clone())).unwrap();
     let clips = graph.clips.iter().map(|_| Arc::new(clip.clone())).collect();
-    Arc::new(sf_anim_bevy::AnimAsset::new(Arc::new(skeleton), Arc::new(graph), clips).unwrap())
+    Arc::new(ol_anim_bevy::AnimAsset::new(Arc::new(skeleton), Arc::new(graph), clips).unwrap())
 }
 
 /// A lying pose for `joints` joints (made up: each joint turned and moved its own way), taken on the fixture biped.
@@ -276,7 +276,7 @@ fn lying(joints: usize) -> DeathPose {
 /// A dressed body of placement [`ID`] with an animator on its rig (returns root, rig).
 fn animated_body(app: &mut App) -> (Entity, Entity) {
     let (root, rig) = dressed_body(app.world_mut(), ID, at(10.0, 10.0), Vec3::ZERO, Vec3::ZERO);
-    app.world_mut().entity_mut(rig).insert(sf_anim_bevy::Animator::new(asset()));
+    app.world_mut().entity_mut(rig).insert(ol_anim_bevy::Animator::new(asset()));
     (root, rig)
 }
 
@@ -297,7 +297,7 @@ fn as_loaded(pose: &DeathPose) -> DeathPose {
 
 #[test]
 fn a_corpse_that_kept_its_rest_pose_shows_it_at_once_and_lies_down_still_once_its_ground_is_in() {
-    use sf_terrain_bevy::TerrainHeightsMap;
+    use ol_terrain_bevy::TerrainHeightsMap;
 
     let mut app = app();
     app.init_resource::<crate::walkers::MwGround>().insert_resource(crate::walkers::GroundOnPhysics(false));

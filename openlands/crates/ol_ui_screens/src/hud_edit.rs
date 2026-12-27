@@ -27,11 +27,11 @@ use bevy_picking::events::{PointerDrag, PointerDragEnd, PointerDragStart, Pointe
 use bevy_picking::pointer::PointerButton;
 use bevy_ui::prelude::*;
 use bevy_ui_widgets::Activate;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_ui::hud_edit::{HUD_GRID, HUD_OPACITY_MIN, HUD_OPACITY_STEP, HUD_SCALE_MAX, HUD_SCALE_MIN, HUD_SCALE_STEP, HUD_SNAP, HUD_STEP, HUD_STEP_FAST, SnapAxis, snapped, stepped};
-use sf_ui::hud_layout::{HUD_UNITS, HudPlace, HudShown};
-use sf_ui::{HudEdit, HudLayoutDef, HudPartDef, Localizer};
-use sf_ui_bevy::{
+use ol_tunables_bevy::TunablesAppExt;
+use ol_ui::hud_edit::{HUD_GRID, HUD_OPACITY_MIN, HUD_OPACITY_STEP, HUD_SCALE_MAX, HUD_SCALE_MIN, HUD_SCALE_STEP, HUD_SNAP, HUD_STEP, HUD_STEP_FAST, SnapAxis, snapped, stepped};
+use ol_ui::hud_layout::{HUD_UNITS, HudPlace, HudShown};
+use ol_ui::{HudEdit, HudLayoutDef, HudPartDef, Localizer};
+use ol_ui_bevy::{
     GamepadFamily, HudBoxes, HudLayout, InputMode, ScreenStackRes, UiAction, UiActionEvent, UiHandlesBack, UiKeymap, UiLocalizer, UiNavEvent, UiOwnsFocus,
     UiProfile, UiScreenRoot, WHEEL_LINE,
 };

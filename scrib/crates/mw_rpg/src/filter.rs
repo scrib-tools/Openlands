@@ -4,9 +4,9 @@
 use std::cell::RefCell;
 use std::collections::HashSet;
 
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::rules::{FactPath, FactValue, Outside};
-use sf_rpg::{ActorKey, ConversationCtx, DialogueRules, PlayerId, TopicKind};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::rules::{FactPath, FactValue, Outside};
+use ol_rpg::{ActorKey, ConversationCtx, DialogueRules, PlayerId, TopicKind};
 use tes3::esp::{
     Class, DialogueInfo, Faction, Filter, FilterComparison, FilterFunction, FilterType,
     FilterValue, Npc, NpcFlags, Race, Sex,
@@ -133,7 +133,7 @@ pub trait MwView {
     fn outside(&self) -> Option<&Outside> {
         None
     }
-    /// A `player.look.<field>` fact for `player` (DQ-43b: `sf_rpg::look::look_fact` over the
+    /// A `player.look.<field>` fact for `player` (DQ-43b: `ol_rpg::look::look_fact` over the
     /// player's worn items and [`crate::MwLookRules`]); `Missing` when the host has no loadout.
     fn look(&self, player: PlayerId, path: &FactPath) -> FactValue {
         let _ = (player, path);

@@ -1,4 +1,4 @@
-//! Character creation as data (`superfargoth/docs/specs/character-creation.md`): a flow of steps (record
+//! Character creation as data (`openlands/docs/specs/character-creation.md`): a flow of steps (record
 //! [`FLOW_RECORD`]) and the player's picks ([`ChargenChoices`]). No game, no UI, no rules: what a pick means is the
 //! host's. The step defaults are the quick start.
 //!
@@ -8,7 +8,7 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError, RecordId};
+use ol_records::{RecordDb, RecordError, RecordId};
 
 pub mod build;
 pub mod questions;
@@ -421,7 +421,7 @@ pub fn register_kinds(db: &mut RecordDb) -> Result<(), RecordError> {
 
 #[cfg(test)]
 mod tests {
-    use sf_records::{RecordFormat, RecordId, apply_record_file};
+    use ol_records::{RecordFormat, RecordId, apply_record_file};
 
     use super::*;
 

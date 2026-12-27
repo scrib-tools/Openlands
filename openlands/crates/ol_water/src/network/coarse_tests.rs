@@ -2,7 +2,7 @@
 
 use glam::DVec2;
 
-use sf_tunables::presets::{RecordValue, TunableRecord, apply_mod_values};
+use ol_tunables::presets::{RecordValue, TunableRecord, apply_mod_values};
 
 use super::made_river::River;
 use super::grid::{self, Ground};
@@ -159,7 +159,7 @@ fn a_coarse_start_that_cannot_be_right_is_not_made() {
 fn a_files_coarse_starts_are_taken() {
     let river = River { length: 60.0 };
     let steps = |starts: u32| {
-        let set = NetworkSettings::of(&mut sf_tunables::Tunables::default(), |t| {
+        let set = NetworkSettings::of(&mut ol_tunables::Tunables::default(), |t| {
             let rows = [("water.network.coarse_starts", TunableRecord { value: RecordValue::Int(starts.into()), source: String::new(), at: String::new() })];
             drop(apply_mod_values(t, rows.iter().map(|(k, r)| (*k, r, "a file"))));
         });

@@ -306,11 +306,11 @@ fn a_stick_moves_the_pointer_and_stays_on_the_page() {
 #[test]
 fn the_settings_follow_their_tunables() {
     let mut app = App::new();
-    app.add_plugins((MinimalPlugins, sf_tunables_bevy::TunablesPlugin, UiPagePlugin));
+    app.add_plugins((MinimalPlugins, ol_tunables_bevy::TunablesPlugin, UiPagePlugin));
     app.update();
-    let mut tunables = app.world_mut().resource_mut::<sf_tunables_bevy::Tunables>();
+    let mut tunables = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
     let id = tunables.id("ui.page.stick_speed").unwrap();
-    tunables.set_noted(id, sf_tunables_bevy::Value::Float(2.0), sf_tunables_bevy::SetBy::Console, None).unwrap();
+    tunables.set_noted(id, ol_tunables_bevy::Value::Float(2.0), ol_tunables_bevy::SetBy::Console, None).unwrap();
     app.update();
     assert!((app.world().resource::<PageSettings>().stick_speed - 2.0).abs() < 1e-6);
 }

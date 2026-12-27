@@ -4,14 +4,14 @@
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
-use sf_action::{ActionClass, CharacterId, ClockTime};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionSystems, ActionTick};
-use sf_combat::lead::{Ballistics, LEAD_ITERS, LEAD_MIN_FRAC, SETTLE_S};
-use sf_combat::npc::{BAND_MARGIN_M, NpcIntent, Tactics};
-use sf_combat::projectile::{End, Impacts, Launch, ProjectileSet, ProjectileSpec, Target};
-use sf_combat::sf_tunables::Def;
-use sf_combat::tokens::TokenKind;
-use sf_coords::WorldPos;
+use ol_action::{ActionClass, CharacterId, ClockTime};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionSystems, ActionTick};
+use ol_combat::lead::{Ballistics, LEAD_ITERS, LEAD_MIN_FRAC, SETTLE_S};
+use ol_combat::npc::{BAND_MARGIN_M, NpcIntent, Tactics};
+use ol_combat::projectile::{End, Impacts, Launch, ProjectileSet, ProjectileSpec, Target};
+use ol_combat::ol_tunables::Def;
+use ol_combat::tokens::TokenKind;
+use ol_coords::WorldPos;
 
 use crate::npc::{DuelistSteer, FighterIntent, NpcBrain, NpcEngage, NpcFightPlugin, NpcTuning, TacticsBook, TokenLedger};
 use crate::npc_shot::{HoldsFire, Launcher};
@@ -62,7 +62,7 @@ fn host(tick: Res<ActionTick>, mut released: MessageReader<ShotReleased>, bodies
         let from = body.loco.position.offset(Vec3::Y * MUZZLE_M);
         let (sin, cos) = ch.command.view.pitch.sin_cos();
         let (x, z) = ch.command.view.yaw.sin_cos();
-        let dir = sf_combat::shot_direction(from, ch.command.aim, Vec3::new(x * cos, sin, z * cos), 1.5);
+        let dir = ol_combat::shot_direction(from, ch.command.aim, Vec3::new(x * cos, sin, z * cos), 1.5);
         assert!(ch.command.aim.is_some(), "it leaves aimed");
         range.set.launch(Launch { token: 0, owner: ch.id, spec: arrow(), from, vel: dir * 42.0, burst_m: 0.0 }, 64, &mut out);
     }
@@ -306,7 +306,7 @@ fn a_target_that_dies_ends_a_draw_but_not_a_loose() {
 /// While its target draws or looses, a fighter neither guards against a blade nor takes it for a recovery.
 #[test]
 fn a_draw_reads_as_a_cast_and_a_loose_as_no_swing() {
-    use sf_combat::npc::TargetPhase;
+    use ol_combat::npc::TargetPhase;
     let mut app = range_with(DRAW, TABLE);
     let shooter = archer(&mut app, 3, Vec3::Z * 15.0);
     let reader = spawn(&mut app, CharacterId(4), Vec3::Z * 13.8, 0.0);
@@ -332,7 +332,7 @@ fn an_override_changes_how_it_shoots() {
     // (tick of the first shot, its direction's sideways share, how far off the archer stands)
     let run = |tuning: NpcTuning, z: f32, skill: &str| {
         let mut app = range_with(DRAW, &TABLE.replace("skill: 1.0", skill));
-        app.insert_resource(NpcTuning { react: sf_combat::npc_react::ReactTuning { aim_base_deg: 0.0, aim_per_mps_deg: 0.0, ..tuning.react }, ..tuning });
+        app.insert_resource(NpcTuning { react: ol_combat::npc_react::ReactTuning { aim_base_deg: 0.0, aim_per_mps_deg: 0.0, ..tuning.react }, ..tuning });
         app.insert_resource(Runs);
         let e = archer(&mut app, 3, Vec3::Z * z);
         let mut aim = f32::NAN;
@@ -350,8 +350,8 @@ fn an_override_changes_how_it_shoots() {
     assert_eq!(late.0.unwrap() - plain.0.unwrap(), 30, "half a second more of settling");
     let led = run(with(LEAD_MIN_FRAC.name(), 1.0), 15.0, "skill: 0.0");
     assert!((led.1 - plain.1).abs() > 0.01, "{} {}", led.1, plain.1);
-    let runner = sf_combat::npc_react::Seen { middle: WorldPos::ORIGIN.offset(Vec3::Z * 60.0), vel: Vec3::X * 6.0, ..Default::default() };
-    let settles = |t: NpcTuning| t.lead.aim(&Ballistics::of(&arrow(), 42.0), WorldPos::ORIGIN, &runner, sf_action::Tick(0), 1.0).is_some();
+    let runner = ol_combat::npc_react::Seen { middle: WorldPos::ORIGIN.offset(Vec3::Z * 60.0), vel: Vec3::X * 6.0, ..Default::default() };
+    let settles = |t: NpcTuning| t.lead.aim(&Ballistics::of(&arrow(), 42.0), WorldPos::ORIGIN, &runner, ol_action::Tick(0), 1.0).is_some();
     assert!(settles(NpcTuning::default()) && !settles(with(LEAD_ITERS.name(), 0.0)), "one round does not settle on a far runner");
     let near = |margin: f32| {
         let mut app = range_with(DRAW, TABLE);

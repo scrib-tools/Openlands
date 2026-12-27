@@ -1,5 +1,5 @@
 //! Walkers on slopes and stairs (owner check WK-4): the real humanoid graph
-//! on the male skeleton, driven like `sf_controller_bevy` drives it (the
+//! on the male skeleton, driven like `ol_controller_bevy` drives it (the
 //! kinematic mover over static ramps and stairs, the measured feed with its
 //! moving hysteresis, per-leg ground probes at the graph's probe origins).
 //! Both feet must keep cycling, planted feet must stay put in the world,
@@ -17,14 +17,14 @@ use mw_graphs::names::params as p;
 use mw_graphs::sim::Sim;
 use mw_graphs::{AnimSet, HUMANOID_SETS, Template};
 use mw_install::MorrowindInstall;
-use sf_anim::foot_metrics::{FootFrame, FootMeter, FootMetrics, MeterRules};
-use sf_anim_graph::GroundSample;
-use sf_controller::{
+use ol_anim::foot_metrics::{FootFrame, FootMeter, FootMetrics, MeterRules};
+use ol_anim_graph::GroundSample;
+use ol_controller::{
     CollisionBuilder, CollisionMesh, GroundProbe, HeightSurface, KinematicMover, Locomotion, LocomotionIntent, MoveInput, MoverParams, Nearest,
     RootMotion, StaticShape, StaticWorld, SurfaceId, TerrainProbe,
 };
-use sf_coords::{WorldPos, WorldTransform};
-use sf_vfs::{Vfs, VfsPath};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_vfs::{Vfs, VfsPath};
 
 const DT: f32 = 1.0 / 60.0;
 /// NPC walk speed at Speed 50 (`fMinWalkSpeed`..`fMaxWalkSpeed`).
@@ -53,7 +53,7 @@ fn humanoid_sim_gait() -> Option<Sim> {
 /// Cooks the manifest's gait slots onto `set`'s skeleton (once per test binary: `base_anim`
 /// only) and adds them under their references; returns the slots cooked.
 fn add_gait_clips(set: &mut AnimSet) -> Vec<String> {
-    static COOKED: std::sync::OnceLock<Vec<(String, String, Arc<sf_anim::Clip>)>> = std::sync::OnceLock::new();
+    static COOKED: std::sync::OnceLock<Vec<(String, String, Arc<ol_anim::Clip>)>> = std::sync::OnceLock::new();
     let cooked = COOKED.get_or_init(|| cook_gait_clips(&set.skeleton));
     for (_, reference, clip) in cooked {
         set.insert_cooked(reference.clone(), clip.clone());
@@ -62,7 +62,7 @@ fn add_gait_clips(set: &mut AnimSet) -> Vec<String> {
 }
 
 /// `(slot, reference, clip)` per gait candidate present in the library.
-fn cook_gait_clips(skeleton: &sf_anim::Skeleton) -> Vec<(String, String, Arc<sf_anim::Clip>)> {
+fn cook_gait_clips(skeleton: &ol_anim::Skeleton) -> Vec<(String, String, Arc<ol_anim::Clip>)> {
     use mw_bake::sources::AnimSources;
     let manifest = mw_graphs::sources::SourcesManifest::builtin();
     let library = AnimSources::local();
@@ -119,7 +119,7 @@ fn humanoid_sim_with(index: usize, gait: bool) -> Option<Sim> {
         // 0 = off, the curves alone).
         let mut asset = mw_graphs::asset(Template::Humanoid);
         for op in &mut asset.procedural {
-            if let sf_anim_graph::asset::OpSpec::FootPlacement { guards, .. } = op {
+            if let ol_anim_graph::asset::OpSpec::FootPlacement { guards, .. } = op {
                 guards.unplant_angle = unplant_angle.map_or(guards.unplant_angle, f32::to_radians);
                 guards.plant_speed = plant_speed.unwrap_or(guards.plant_speed);
             }
@@ -225,7 +225,7 @@ impl World {
 }
 
 impl GroundProbe for World {
-    fn probe(&self, queries: &[sf_controller::ProbeQuery], out: &mut [Option<sf_controller::GroundHit>]) {
+    fn probe(&self, queries: &[ol_controller::ProbeQuery], out: &mut [Option<ol_controller::GroundHit>]) {
         Nearest(&[&self.terrain, &self.statics]).probe(queries, out);
     }
 }
@@ -249,8 +249,8 @@ struct Report {
     idle_frames: u32,
     /// Lowest walk-cycle playback rate seen, as a fraction of the stride.
     min_measured: f32,
-    stats: sf_anim_graph::FootStats,
-    /// Per leg: `sf_anim::foot_metrics` over the measured stretch, for the
+    stats: ol_anim_graph::FootStats,
+    /// Per leg: `ol_anim::foot_metrics` over the measured stretch, for the
     /// foot joint and for its toe (the rig profile's, if any).
     feet: Vec<FootMetrics>,
     toes: Vec<Option<FootMetrics>>,
@@ -314,7 +314,7 @@ fn toes(sim: &Sim) -> Vec<Option<(usize, f32)>> {
 
 /// Ground height straight under `p` (a thin probe from half a meter above).
 fn ground_at(world: &World, p: Vec3) -> Option<f32> {
-    let q = sf_controller::ProbeQuery { origin: WorldPos::ORIGIN.offset(p + Vec3::Y * 0.5), dir: -Vec3::Y, max: 1.5, radius: 0.01, half_height: 0.0 };
+    let q = ol_controller::ProbeQuery { origin: WorldPos::ORIGIN.offset(p + Vec3::Y * 0.5), dir: -Vec3::Y, max: 1.5, radius: 0.01, half_height: 0.0 };
     let mut hit = [None];
     world.probe(&[q], &mut hit);
     hit[0].as_ref().map(|h| WorldPos::ORIGIN.delta_f32(h.point).y)
@@ -322,7 +322,7 @@ fn ground_at(world: &World, p: Vec3) -> Option<f32> {
 
 /// Walks from `start` toward `dir` at `SPEED` for `seconds`, measuring
 /// while the body's x is inside `window`. Drives the graph exactly like
-/// `sf_controller_bevy`'s step and feed systems do.
+/// `ol_controller_bevy`'s step and feed systems do.
 #[allow(clippy::too_many_lines)]
 fn walk(sim: &mut Sim, world: &World, start: Vec3, dir: Vec3, seconds: f32, window: (f32, f32), trace: bool) -> Report {
     walk_at(sim, world, (start, dir * SPEED, None), seconds, window, trace)
@@ -361,7 +361,7 @@ fn walk_at(sim: &mut Sim, world: &World, (start, velocity, facing): (Vec3, Vec3,
         let walking = frame >= 60;
         let it = if walking { intent } else { LocomotionIntent::IDLE };
         stepper.step(MoveInput { loco: &mut loco, intent: it, params: &params, root: RootMotion::default() }, world, DT);
-        // sf_controller_bevy: measured motion and the moving hysteresis (walkers: 0.5 / 0.25 m/s).
+        // ol_controller_bevy: measured motion and the moving hysteresis (walkers: 0.5 / 0.25 m/s).
         let moved = loco.moved;
         let raw = (Quat::from_rotation_y(-moved.yaw) * moved.translation / DT).with_y(0.0);
         measured = raw.lerp(measured, 0.5f32.powf(DT / 0.05));
@@ -667,7 +667,7 @@ fn overlays_keep_the_walk_contacts() {
 
 /// Foot-slide and penetration per gait on flat ground (owner checks SB-5,
 /// WK-3; animation.md "Verification"): walk and run forward, back and
-/// sideways (`sf_anim::foot_metrics` on the measured stretch). Every leg
+/// sideways (`ol_anim::foot_metrics` on the measured stretch). Every leg
 /// must keep planting, and planted feet must stay put and on the ground.
 /// `-- --nocapture` prints the table (locomotion.md "Foot metrics").
 #[test]
@@ -761,7 +761,7 @@ fn walk_clips_carry_heel_roll_curves() {
         let Some(sim) = humanoid_sim_of(index) else { return };
         let mut walkers = 0;
         for clip in sim.clips.iter().filter(|c| c.curves.iter().any(|t| t.name.starts_with("contact."))) {
-            let rolls: Vec<&sf_anim::CurveTrack> = clip.curves.iter().filter(|t| t.name.starts_with("roll.")).collect();
+            let rolls: Vec<&ol_anim::CurveTrack> = clip.curves.iter().filter(|t| t.name.starts_with("roll.")).collect();
             let rolling = rolls.iter().filter(|t| t.values.iter().any(|&v| v > 0.5)).count();
             eprintln!("{name}: {:<16} rolls {} ({} rolling)", clip.name, rolls.len(), rolling);
             if clip.name.starts_with("Walk") || clip.name.starts_with("Run") {
@@ -895,8 +895,8 @@ fn walk_clip_feet(sim: &Sim) -> (f32, f32, String) {
     let (a, b) = clip.loop_range.unwrap_or((0.0, clip.duration));
     let dt = 1.0 / clip.rate;
     let frames = ((b - a) / dt).round() as usize;
-    let mut local = sf_anim::LocalPose::new(sim.skeleton.len());
-    let mut model = sf_anim::ModelPose::new(sim.skeleton.len());
+    let mut local = ol_anim::LocalPose::new(sim.skeleton.len());
+    let mut model = ol_anim::ModelPose::new(sim.skeleton.len());
     let toe_joints = toes(sim);
     let (mut worst, mut peak, mut out) = (0.0f32, 0.0f32, format!("v {:.2} m/s, cycle {frames}f", v.length()));
     for (k, leg) in sim.graph.legs.iter().enumerate() {
@@ -910,7 +910,7 @@ fn walk_clip_feet(sim: &Sim) -> (f32, f32, String) {
         for f in 0..2 * frames {
             let t = a + (f % frames) as f32 * dt;
             clip.sample(t, &mut local, None);
-            sf_anim::local_to_model(&sim.skeleton, &local, &mut model, &Affine3A::IDENTITY);
+            ol_anim::local_to_model(&sim.skeleton, &local, &mut model, &Affine3A::IDENTITY);
             let at = |j: usize| model.translation(j).with_y(0.0) + v * (f as f32 * dt);
             if let Some(p) = last.filter(|_| f % frames != 0) {
                 peak = peak.max((at(foot) - p).length() / dt / v.length());
@@ -1039,8 +1039,8 @@ fn walkers_shorten_their_steps_uphill_and_lean_into_the_slope() {
 #[test]
 #[ignore = "measurement: slope lean table"]
 fn slope_lean_table() {
-    use sf_anim_graph::Op;
-    use sf_anim_graph::asset::GradeLean;
+    use ol_anim_graph::Op;
+    use ol_anim_graph::asset::GradeLean;
     type Override = Option<(Vec<(u16, f32)>, GradeLean)>;
     let Some(probe) = humanoid_sim() else { return };
     let bone = |n: &str| u16::try_from(probe.skeleton.find(n).unwrap()).unwrap();
@@ -1104,7 +1104,7 @@ fn slope_lean_table() {
 /// lean cap plus the gait's sway. The numbers: `slope_lean_head_and_hands`.
 #[test]
 fn slope_lean_keeps_the_head_level() {
-    use sf_controller::Gait;
+    use ol_controller::Gait;
     if humanoid_sim().is_none() {
         return;
     }
@@ -1140,9 +1140,9 @@ fn slope_lean_keeps_the_head_level() {
 #[test]
 #[ignore = "measurement: slope lean head and hands"]
 fn slope_lean_head_and_hands() {
-    use sf_anim_graph::Op;
-    use sf_anim_graph::asset::GradeLean;
-    use sf_controller::Gait;
+    use ol_anim_graph::Op;
+    use ol_anim_graph::asset::GradeLean;
+    use ol_controller::Gait;
     let Some(probe) = humanoid_sim() else { return };
     let parent = |n: &str| probe.skeleton.parent(probe.skeleton.find(n).unwrap()).map_or("-", |p| probe.skeleton.name(p));
     for n in ["Bip01 L Clavicle", "Bip01 L UpperArm", "Bip01 R Clavicle", "Bip01 Head", "Bip01 Neck"] {
@@ -1205,7 +1205,7 @@ fn slope_lean_head_and_hands() {
 #[ignore = "measurement: gait bands"]
 fn gait_bands() {
     use std::f32::consts::FRAC_PI_2;
-    use sf_anim_graph::Op;
+    use ol_anim_graph::Op;
     if humanoid_sim().is_none() {
         return;
     }
@@ -1275,7 +1275,7 @@ fn gait_bands() {
     }
 }
 
-// --- IK/feel diagnosis 2026-11-11 (superfargoth docs/research/ik-feel-diagnosis-2026-11-11.md) ----------
+// --- IK/feel diagnosis 2026-11-11 (openlands docs/research/ik-feel-diagnosis-2026-11-11.md) ----------
 
 /// One frame of [`drive`]: world pelvis (`Bip01 Pelvis`) and, per leg, the sole's gap to the
 /// ground under it (m, positive floats) with the leg's contact curve, and the foot's position.
@@ -1290,7 +1290,7 @@ struct Sample {
 /// Which character's feed [`drive`] stands in for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Feed {
-    /// The walkers' (`sf_controller_bevy` `feed_animators`): ground probes, measured speed
+    /// The walkers' (`ol_controller_bevy` `feed_animators`): ground probes, measured speed
     /// half-life 0.05 s.
     Npc,
     /// The player's before P-IK1 as the diagnosis measured it: no probes (half-life 0.05 s).
@@ -1321,7 +1321,7 @@ impl Feed {
 
 /// Walks the humanoid sim like `walk_at` (NPC mover, measured feed, ground probes per `feed`),
 /// then holds `paused` updates at dt = 0 with the probes refreshed each update (what
-/// `sf_controller_bevy`'s feed and `sf_anim_bevy::evaluate` do while `Time<Virtual>` is paused).
+/// `ol_controller_bevy`'s feed and `ol_anim_bevy::evaluate` do while `Time<Virtual>` is paused).
 /// Returns the walking frames (after the first second) and the paused frames.
 fn drive(sim: &mut Sim, world: &World, start: Vec3, velocity: Vec3, seconds: f32, feed: Feed, paused: usize) -> (Vec<Sample>, Vec<Sample>) {
     let probes = feed.probes();
@@ -1520,8 +1520,8 @@ fn mover_params(player: bool) -> MoverParams {
     if !player {
         return MoverParams::default();
     }
-    let turn = sf_controller::TurnRates { walk: 720f32.to_radians(), run: 1080f32.to_radians(), sprint: 480f32.to_radians(), sneak: 540f32.to_radians() };
-    let springs = sf_controller::SpringParams { halflife_velocity: 0.07, halflife_facing: 0.1, halflife_brake: Some(0.05), turn: Some(turn), ..Default::default() };
+    let turn = ol_controller::TurnRates { walk: 720f32.to_radians(), run: 1080f32.to_radians(), sprint: 480f32.to_radians(), sneak: 540f32.to_radians() };
+    let springs = ol_controller::SpringParams { halflife_velocity: 0.07, halflife_facing: 0.1, halflife_brake: Some(0.05), turn: Some(turn), ..Default::default() };
     MoverParams { springs, gravity: 18.0, ..MoverParams::default() }
 }
 
@@ -1572,13 +1572,13 @@ struct IkFrame {
 /// `world` at `gait`, with ground probes, next to a **twin** graph fed the same motion and no
 /// ground (the animated pose: no foot placement, no lean, no stride-warp grade term).
 /// `turn`: after that many seconds the intent velocity becomes the second value.
-fn ik_walk(world: &World, start: Vec3, velocity: Vec3, gait: sf_controller::Gait, seconds: f32, player: bool, turn: Option<(f32, Vec3)>) -> Vec<IkFrame> {
+fn ik_walk(world: &World, start: Vec3, velocity: Vec3, gait: ol_controller::Gait, seconds: f32, player: bool, turn: Option<(f32, Vec3)>) -> Vec<IkFrame> {
     ik_walk_with(&|| humanoid_sim().unwrap(), world, (start, velocity, gait, seconds), player, turn, &|_| {})
 }
 
 /// [`ik_walk`] with `edit` applied to both graphs first (op data overrides).
 #[allow(clippy::many_single_char_names, clippy::too_many_lines, reason = "pose math")]
-fn ik_walk_with(make: &dyn Fn() -> Sim, world: &World, (start, velocity, gait, seconds): (Vec3, Vec3, sf_controller::Gait, f32), player: bool, turn: Option<(f32, Vec3)>, edit: &dyn Fn(&mut Sim)) -> Vec<IkFrame> {
+fn ik_walk_with(make: &dyn Fn() -> Sim, world: &World, (start, velocity, gait, seconds): (Vec3, Vec3, ol_controller::Gait, f32), player: bool, turn: Option<(f32, Vec3)>, edit: &dyn Fn(&mut Sim)) -> Vec<IkFrame> {
     let (mut sim, mut twin) = (make(), make());
     edit(&mut sim);
     edit(&mut twin);
@@ -1596,7 +1596,7 @@ fn ik_walk_with(make: &dyn Fn() -> Sim, world: &World, (start, velocity, gait, s
     let hands = [bone("Bip01 L Hand"), bone("Bip01 R Hand")];
     let legs: Vec<(usize, usize)> = sim.graph.legs.iter().map(|l| (usize::from(l.effector()), usize::from(l.joints[1]))).collect();
     let stride_grade = sim.graph.ops.iter().find_map(|o| match o.op {
-        sf_anim_graph::Op::StrideWarp { grade, .. } => Some(grade),
+        ol_anim_graph::Op::StrideWarp { grade, .. } => Some(grade),
         _ => None,
     });
     let mut measured = Vec3::ZERO;
@@ -1684,7 +1684,7 @@ fn ik_walk_with(make: &dyn Fn() -> Sim, world: &World, (start, velocity, gait, s
 }
 
 /// How far a leg's knee stands in front of its hip-ankle line, m (its girdle's rest forward is +Z), and its bend, rad.
-fn knee(m: &sf_anim::ModelPose, leg: &sf_anim_graph::Leg) -> (f32, f32) {
+fn knee(m: &ol_anim::ModelPose, leg: &ol_anim_graph::Leg) -> (f32, f32) {
     let [hip, knee, foot] = [0, 1, 2].map(|i| m.translation(usize::from(leg.joints[i])));
     let axis = (foot - hip).normalize();
     let off = (knee - hip) - axis * (knee - hip).dot(axis);
@@ -1732,7 +1732,7 @@ fn ik_row(label: &str, frames: &[&IkFrame]) -> String {
 #[test]
 #[ignore = "measurement: player IK vs walkers (P-IK1b)"]
 fn player_ik_vs_walkers() {
-    use sf_controller::Gait;
+    use ol_controller::Gait;
     if humanoid_sim().is_none() {
         return;
     }
@@ -1802,7 +1802,7 @@ fn player_ik_vs_walkers() {
 #[ignore = "measurement: player stop"]
 #[allow(clippy::similar_names, clippy::needless_range_loop, reason = "per-leg tables (L1)")]
 fn player_stop() {
-    use sf_controller::Gait;
+    use ol_controller::Gait;
     let Some(sim) = humanoid_sim() else { return };
     let names: Vec<String> = sim.graph.legs.iter().map(|l| sim.skeleton.name(usize::from(l.effector())).to_owned()).collect();
     eprintln!("legs: 0 = {}, 1 = {}", names[0], names[1]);
@@ -1889,29 +1889,29 @@ fn player_stop() {
 }
 
 // --- A1 (locomotion rebuild, ROADMAP 3.4c): the player's gaits on the base pose ----------------
-// superfargoth docs/research/animation/15-audit-and-plan-2026-11-12.md §2 causes 1, 3, 4, 6.
+// openlands docs/research/animation/15-audit-and-plan-2026-11-12.md §2 causes 1, 3, 4, 6.
 
-/// The player's forward gait speeds, m/s: `sf_action::GaitTable::default()`
-/// (`superfargoth/crates/sf_action/src/state.rs:167-171`; Morrowind sets no other table). The
-/// stick picks the gait (`sf_action/src/step.rs:876-896`): under `run_threshold` (0.6,
+/// The player's forward gait speeds, m/s: `ol_action::GaitTable::default()`
+/// (`openlands/crates/ol_action/src/state.rs:167-171`; Morrowind sets no other table). The
+/// stick picks the gait (`ol_action/src/step.rs:876-896`): under `run_threshold` (0.6,
 /// `state.rs:210`) the walk speed scales with the stick, from it on the run and sprint play at
-/// full speed. `mw_graphs` has no `sf_action` dependency, so the values are copied here.
+/// full speed. `mw_graphs` has no `ol_action` dependency, so the values are copied here.
 const GAIT_WALK: f32 = 1.6;
 const GAIT_RUN: f32 = 4.5;
 const GAIT_SPRINT: f32 = 7.0;
 const RUN_THRESHOLD: f32 = 0.6;
-/// `sf_action_bevy`'s fixed tick, ns (60 Hz, as `Time<Fixed>` holds it).
+/// `ol_action_bevy`'s fixed tick, ns (60 Hz, as `Time<Fixed>` holds it).
 const TICK_NS: u64 = 16_666_667;
 
 /// The player's animation feed, `mw_player_bevy::avatar::feed` (`avatar.rs:230-252`) and
-/// `sf_controller_bevy::FeedValues::measured` (`sf_controller_bevy/src/lib.rs:560-590`) with
+/// `ol_controller_bevy::FeedValues::measured` (`ol_controller_bevy/src/lib.rs:560-590`) with
 /// `ControllerSettings::default()` (`:300-304`: moving 0.3, idle 0.15, stop 0.25 m/s; `run_speed`
 /// infinite, so `running` is the gait intent): per render frame, the drawn root's finite
 /// difference, low-passed with `feel::MEASURE_HALFLIFE` (0.025 s). Replicated because the real
 /// system needs a Bevy app (`mw_player_bevy` is not a dependency of this crate).
 #[derive(Default)]
 struct PlayerFeed {
-    last: Option<sf_controller::CharacterFrame>,
+    last: Option<ol_controller::CharacterFrame>,
     measured: Vec3,
     turn: f32,
     moving: bool,
@@ -1919,15 +1919,15 @@ struct PlayerFeed {
 
 impl PlayerFeed {
     /// Feeds `sim` for one render frame of `dt` with the root drawn at `drawn`.
-    fn feed(&mut self, sim: &mut Sim, drawn: sf_controller::CharacterFrame, dt: f32, intent: &LocomotionIntent) {
-        use sf_controller::Gait;
+    fn feed(&mut self, sim: &mut Sim, drawn: ol_controller::CharacterFrame, dt: f32, intent: &LocomotionIntent) {
+        use ol_controller::Gait;
         let moved = match self.last {
             Some(last) if dt > 0.0 => {
                 let d = last.delta_to(&drawn);
                 // `TELEPORT_M` (avatar.rs:79).
-                if d.translation.length() > 3.0 { sf_anim::RootDelta::ZERO } else { d }
+                if d.translation.length() > 3.0 { ol_anim::RootDelta::ZERO } else { d }
             }
-            _ => sf_anim::RootDelta::ZERO,
+            _ => ol_anim::RootDelta::ZERO,
         };
         self.last = Some(drawn);
         if dt > 0.0 {
@@ -2005,8 +2005,8 @@ fn frame_ns(fps: f32, jitter: bool, seed: &mut u64) -> u64 {
 
 /// The player on the flat (start at the origin facing +X): the player's mover
 /// (`mover_params(true)`, `mw_player_bevy::feel`) on the 60 Hz fixed tick, drawn per render frame
-/// at `fps` by interpolating the last two ticks (`sf_action_bevy::interpolate`,
-/// `sf_action_bevy/src/lib.rs:547-557`, no correction offset on the flat), fed by
+/// at `fps` by interpolating the last two ticks (`ol_action_bevy::interpolate`,
+/// `ol_action_bevy/src/lib.rs:547-557`, no correction offset on the flat), fed by
 /// [`PlayerFeed`], ground probes at the drawn root. `script(t)` gives the intent at `t` seconds
 /// after a 1 s stand. Frames from `t >= 0`.
 fn gait_drive(script: &dyn Fn(f32) -> LocomotionIntent, seconds: f32, fps: f32, jitter: bool) -> Vec<GaitFrame> {
@@ -2037,8 +2037,8 @@ fn gait_drive(script: &dyn Fn(f32) -> LocomotionIntent, seconds: f32, fps: f32, 
             curr = loco.frame();
         }
         let alpha = acc as f32 / TICK_NS as f32;
-        let yaw = prev.yaw + sf_controller::wrap_angle(curr.yaw - prev.yaw) * alpha;
-        let drawn = sf_controller::CharacterFrame::new(prev.position.offset(prev.position.delta_f32(curr.position) * alpha), yaw);
+        let yaw = prev.yaw + ol_controller::wrap_angle(curr.yaw - prev.yaw) * alpha;
+        let drawn = ol_controller::CharacterFrame::new(prev.position.offset(prev.position.delta_f32(curr.position) * alpha), yaw);
         let dt = ns as f32 * 1e-9;
         feed.feed(&mut sim, drawn, dt, &intent);
         let queries: Vec<_> = drawn.foot_queries(&sim.out.probe_origins, 0.5, 0.75).collect();
@@ -2084,7 +2084,7 @@ fn gait_drive(script: &dyn Fn(f32) -> LocomotionIntent, seconds: f32, fps: f32, 
 /// The heaviest player node's lanes (clip, time, player x lane weight), and every player's
 /// weight summed by lane direction (forward, back, left, right; from the clip names).
 fn player_lanes(sim: &Sim) -> (Vec<(String, f32, f32)>, [f32; 4]) {
-    use sf_anim_graph::NodeKind;
+    use ol_anim_graph::NodeKind;
     let mut best: (f32, Vec<(String, f32, f32)>) = (0.0, Vec::new());
     let mut dirs = [0.0f32; 4];
     for (i, n) in sim.graph.nodes.iter().enumerate() {
@@ -2164,7 +2164,7 @@ fn jitter(v: &[f32]) -> (f32, f32, f32, f32) {
 }
 
 /// An intent along `dir` at `speed`.
-fn going(dir: Vec3, speed: f32, gait: sf_controller::Gait) -> LocomotionIntent {
+fn going(dir: Vec3, speed: f32, gait: ol_controller::Gait) -> LocomotionIntent {
     LocomotionIntent { desired_velocity: dir * speed, gait, ..LocomotionIntent::IDLE }
 }
 
@@ -2172,13 +2172,13 @@ fn going(dir: Vec3, speed: f32, gait: sf_controller::Gait) -> LocomotionIntent {
 /// (stride) speed, fed speed / natural, play rate (clip s per s: `SpeedMatch`), `StrideWarp`'s
 /// stride scale (speed over natural x rate, applied clamped to the op's range), plants per second.
 fn gait_table(sim: &Sim) {
-    use sf_controller::Gait;
+    use ol_controller::Gait;
     let (wmin, wmax) = sim
         .graph
         .ops
         .iter()
         .find_map(|o| match o.op {
-            sf_anim_graph::Op::StrideWarp { min, max, .. } => Some((min, max)),
+            ol_anim_graph::Op::StrideWarp { min, max, .. } => Some((min, max)),
             _ => None,
         })
         .unwrap_or((1.0, 1.0));
@@ -2211,7 +2211,7 @@ fn gait_table(sim: &Sim) {
             steps_per_second(&w),
         );
     }
-    eprintln!("* the stick never asks for these: run and sprint are full speed from stick 0.6 (sf_action step.rs:891-893); seen only while speeding up");
+    eprintln!("* the stick never asks for these: run and sprint are full speed from stick 0.6 (ol_action step.rs:891-893); seen only while speeding up");
 }
 
 /// A1.2: sharp turns at the player's turn rates (walk 720, run 1080 deg/s): the stick turns 90 or
@@ -2219,7 +2219,7 @@ fn gait_table(sim: &Sim) {
 /// of the directional blends, how long side + back stays over 0.25, the mover's travel-to-facing
 /// angle peak, the fed speed's low point, play rate range and the states visited.
 fn turn_table() {
-    use sf_controller::Gait;
+    use ol_controller::Gait;
     eprintln!("--- A1.2 turns (60 fps; stick turns at t 2.0 s, window 0.8 s)");
     for (label, gait, speed) in [("walk", Gait::Walk, GAIT_WALK), ("run", Gait::Run, GAIT_RUN)] {
         for (turn, to) in [("90", Vec3::Z), ("180", -Vec3::X)] {
@@ -2242,8 +2242,8 @@ fn turn_table() {
             }
             // Turn: the facing's peak rate and the time until it is within 5 deg of the stick.
             let goal = to.x.atan2(to.z);
-            let yaw_rate = w.windows(2).map(|p| sf_controller::wrap_angle(p[1].yaw - p[0].yaw).abs() / p[1].dt).fold(0.0f32, f32::max);
-            let done = w.iter().find(|x| sf_controller::wrap_angle(x.yaw - goal).abs() < 5f32.to_radians()).map_or(f32::NAN, |x| x.t - 2.0);
+            let yaw_rate = w.windows(2).map(|p| ol_controller::wrap_angle(p[1].yaw - p[0].yaw).abs() / p[1].dt).fold(0.0f32, f32::max);
+            let done = w.iter().find(|x| ol_controller::wrap_angle(x.yaw - goal).abs() < 5f32.to_radians()).map_or(f32::NAN, |x| x.t - 2.0);
             eprintln!(
                 "{label:4} {turn:>3} deg | facing {:4.0} deg/s peak, turned in {:3.0} ms | side peak {side:4.2} back peak {back:4.2} | side+back > 0.25 for {:3.0} ms | travel-facing peak {:5.1} deg | fed min {fed_min:4.2} m/s | rate {rmin:4.2}-{rmax:4.2} | {}",
                 yaw_rate.to_degrees(),
@@ -2262,7 +2262,7 @@ fn turn_table() {
 /// (wrapped to +-0.5 cycles), and both legs' contact curves before, after and 0.15 s later
 /// (the end of the inertialization).
 fn switch_table(sim: &Sim) {
-    use sf_controller::Gait;
+    use ol_controller::Gait;
     eprintln!("--- A1.3 walk <-> run switch (60 fps; phase 0 = leg 0 plants; contacts L0/R1)");
     let walk = (Gait::Walk, GAIT_WALK);
     let run = (Gait::Run, GAIT_RUN);
@@ -2302,7 +2302,7 @@ fn switch_table(sim: &Sim) {
 /// 90 deg run turn (t 2-2.8 s).
 /// Mean, standard deviation, largest frame-to-frame step and second difference.
 fn jitter_table() {
-    use sf_controller::Gait;
+    use ol_controller::Gait;
     eprintln!("--- A1.4 rate jitter through the player feed (mean / sd / max frame-to-frame step / max second difference)");
     let rows = [("walk", Gait::Walk, GAIT_WALK, false, (2.0, 5.0)), ("run", Gait::Run, GAIT_RUN, false, (2.0, 5.0)), ("run start", Gait::Run, GAIT_RUN, false, (0.0, 0.6)), ("run 90 turn", Gait::Run, GAIT_RUN, true, (2.0, 2.8))];
     for (label, gait, speed, turn, (t0, t1)) in rows {
@@ -2391,7 +2391,7 @@ fn hips_row(label: &str, frames: &[&IkFrame]) -> String {
 #[test]
 #[ignore = "measurement: hips over the feet, off and on"]
 fn hips_over_the_feet() {
-    use sf_controller::Gait;
+    use ol_controller::Gait;
     let Some(base) = humanoid_sim_gait() else { return };
     let sim = || Sim::new(base.graph.clone(), base.skeleton.clone(), base.clips.clone()).unwrap();
     // The graph's numbers, then those of HIPS_ARMS="stretch,land,rise_halflife;..." on fewer walks.
@@ -2425,7 +2425,7 @@ fn hips_over_the_feet() {
                 let set = |s: &mut Sim| {
                     s.body.hips = *arm != "off";
                     for o in &mut s.graph.ops {
-                        if let (sf_anim_graph::Op::FootPlacement { stretch, land, rise_halflife, .. }, Some(v)) = (&mut o.op, over) {
+                        if let (ol_anim_graph::Op::FootPlacement { stretch, land, rise_halflife, .. }, Some(v)) = (&mut o.op, over) {
                             (*stretch, *land, *rise_halflife) = *v;
                         }
                     }

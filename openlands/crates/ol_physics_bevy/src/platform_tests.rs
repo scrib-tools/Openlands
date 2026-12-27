@@ -21,14 +21,14 @@ use bevy_ecs::prelude::*;
 use bevy_math::{IVec3, Quat, Vec3};
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use bevy_transform::components::Transform;
-use sf_action::{ActionState, BASE_RULES, CharacterId, CharacterParams, RuleKey, RuleSet, SlotInfo, SlotTable};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionRules, ActionSystems, SfActionPlugin};
-use sf_controller::{GroundBody, Locomotion};
-use sf_controller_bevy::{MoveIntent, Mover, MoverParams, SfControllerPlugin};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_physics::{BodyDesc, BodyId, BodyKind, Layer, ShapeRef};
-use sf_world::WorldspaceId;
-use sf_world_bevy::ActiveWorldspace;
+use ol_action::{ActionState, BASE_RULES, CharacterId, CharacterParams, RuleKey, RuleSet, SlotInfo, SlotTable};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionRules, ActionSystems, OlActionPlugin};
+use ol_controller::{GroundBody, Locomotion};
+use ol_controller_bevy::{MoveIntent, Mover, MoverParams, OlControllerPlugin};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_physics::{BodyDesc, BodyId, BodyKind, Layer, ShapeRef};
+use ol_world::WorldspaceId;
+use ol_world_bevy::ActiveWorldspace;
 
 use crate::{CharacterCrushed, Physics, PhysicsPlugin, PhysicsSettings, PhysicsStats, PhysicsSystems, crushed, refresh_base_motion};
 
@@ -237,7 +237,7 @@ fn ride_crushed(motion: Motion, ceiling: Option<f32>, seconds: f32) -> (Vec<Samp
     bevy_tasks::AsyncComputeTaskPool::get_or_init(bevy_tasks::TaskPool::new);
     let ws = WorldspaceId::new("platform");
     let mut app = App::new();
-    app.add_plugins((TimePlugin, PhysicsPlugin::default(), SfControllerPlugin::<Physics>::default(), SfActionPlugin::<Physics>::default()))
+    app.add_plugins((TimePlugin, PhysicsPlugin::default(), OlControllerPlugin::<Physics>::default(), OlActionPlugin::<Physics>::default()))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / HZ)))
         .insert_resource(ActiveWorldspace(Some(ws.clone())))
         .insert_resource(rules())
@@ -572,9 +572,9 @@ fn walled(hz: f64, speed: f32, kinematic: bool, behind: f32, seconds: f32) -> Ve
 fn walled_into(hz: f64, speed: f32, kinematic: bool, behind: f32, travel: (f32, Option<f32>), seconds: f32) -> (Vec<WallSample>, Vec<(f32, usize, f32)>) {
     bevy_tasks::AsyncComputeTaskPool::get_or_init(bevy_tasks::TaskPool::new);
     let ws = WorldspaceId::new("wall");
-    let params = sf_physics::PhysicsParams { hz, ..sf_physics::PhysicsParams::default() };
+    let params = ol_physics::PhysicsParams { hz, ..ol_physics::PhysicsParams::default() };
     let mut app = App::new();
-    app.add_plugins((TimePlugin, PhysicsPlugin { params, ..PhysicsPlugin::default() }, SfControllerPlugin::<Physics>::default(), SfActionPlugin::<Physics>::default()))
+    app.add_plugins((TimePlugin, PhysicsPlugin { params, ..PhysicsPlugin::default() }, OlControllerPlugin::<Physics>::default(), OlActionPlugin::<Physics>::default()))
         // The action plugin sets its own 60 Hz tick: one fixed step a frame at `hz` instead.
         .insert_resource(Time::<Fixed>::from_hz(hz))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / hz)))

@@ -138,7 +138,7 @@ impl Plugin for DlssPlugin {
     }
 
     fn finish(&self, app: &mut App) {
-        // superfargoth patch: an app without a renderer (headless runs) has no render world to ask
+        // openlands patch: an app without a renderer (headless runs) has no render world to ask
         if app.get_sub_app(RenderApp).is_none() {
             return;
         }
@@ -191,7 +191,7 @@ impl Plugin for DlssPlugin {
                         prepare::prepare_dlss::<DlssRayReconstructionFeature>,
                     )
                         .before(prepare_view_targets),
-                    // superfargoth patch (bevyengine/bevy#26211)
+                    // openlands patch (bevyengine/bevy#26211)
                     prepare::prepare_dlss_exposure,
                 )
                     .in_set(RenderSystems::PrepareViews),
@@ -227,7 +227,7 @@ pub struct Dlss<F: DlssFeature = DlssSuperResolutionFeature> {
     /// After setting this to true, it will automatically be toggled
     /// back to false at the end of the frame.
     pub reset: bool,
-    // superfargoth patch (own: DLSS model)
+    // openlands patch (own: DLSS model)
     /// The Super Resolution network, by NGX's preset number (`nvsdk_ngx_defs.h`); 0 = NVIDIA's choice for the mode.
     pub model: u32,
     #[reflect(ignore)]
@@ -366,7 +366,7 @@ impl DlssFeature for DlssRayReconstructionFeature {
         DlssRayReconstruction::new(
             upscaled_resolution.to_array(),
             perf_quality_mode,
-            // Not supported by ray reconstruction (superfargoth patch (own: DLSS exposure opt-in): kept, upstream
+            // Not supported by ray reconstruction (openlands patch (own: DLSS exposure opt-in): kept, upstream
             // no longer sets the flag at all)
             feature_flags - dlss_wgpu::DlssFeatureFlags::AutoExposure,
             DlssRayReconstructionRoughnessMode::Packed,

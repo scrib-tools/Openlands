@@ -1,6 +1,6 @@
 # Which of Morrowind's land textures (LTEX records, any case) stands for a material of a made-up world's ground (`view world:<folder>`): the first
 # one the bake has. A material without a row, or without a record that is there, shows its own colour. Read by
-# `mw_worldgen::ground_materials`; the materials are the worlds' (`superfargoth/base/framework/worldgen/worlds/*.materials.toml`). A mod's own
+# `mw_worldgen::ground_materials`; the materials are the worlds' (`openlands/base/framework/worldgen/worlds/*.materials.toml`). A mod's own
 # `worldgen/ground_materials.toml` replaces this file. `[world."<name>"]` rows come before `[all]`.
 #
 # The records are those this repository names elsewhere (`geology.toml`, `data/groundcover.ron`); which suits which material is a Guess.

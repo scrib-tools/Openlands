@@ -29,11 +29,11 @@ use bevy_light::{CascadeShadowConfig, DirectionalLight, ShadowFilteringMethod};
 use bevy_pbr::{ContactShadows, ScreenSpaceAmbientOcclusion, ScreenSpaceAmbientOcclusionQualityLevel};
 use bevy_render::camera::TemporalJitter;
 use bevy_render::view::Msaa;
-use sf_sky::sun_gate as sun;
-use sf_sky::sun_step;
-use sf_sky::{RenderPath, Upscaling};
-use sf_tunables::{AnyDef, Cost, Def, Effect, FeatureSwitch, Group, Id, Lifetime, Source, Type, Unit, def};
-use sf_tunables_bevy::{TunableSystems, Tunables, TunablesAppExt};
+use ol_sky::sun_gate as sun;
+use ol_sky::sun_step;
+use ol_sky::{RenderPath, Upscaling};
+use ol_tunables::{AnyDef, Cost, Def, Effect, FeatureSwitch, Group, Id, Lifetime, Source, Type, Unit, def};
+use ol_tunables_bevy::{TunableSystems, Tunables, TunablesAppExt};
 
 use crate::shadow_budget::{
     BATCHED_PASS, DAY_GATE, DAY_GATE_BY_SIGHT, DAY_GATE_CONTRAST, DAY_GATE_RECEIVER, FACE_CULL, LAMP_CONTACT, LAMP_COUNT, LAMP_FADE,
@@ -192,7 +192,7 @@ pub const UPSCALING: Def<&'static str> = def!(choice "render.upscaling" = "off")
 /// `render.upscaler`: which upscaler serves the qualities of [`UPSCALING`] ([`UpscalerChoice`]). `dlss` until the owner
 /// has seen FSR and its cost is measured (upscaler.md, U5 and U6), then `auto`.
 pub const UPSCALER: Def<&'static str> = def!(choice "render.upscaler" = "dlss")
-    .choices(sf_sky::Upscaler::NAMES)
+    .choices(ol_sky::Upscaler::NAMES)
     .help("Upscaler for the qualities of render.upscaling: dlss, auto (DLSS, else FSR 3.1), fsr (on every card); TAA where the choice cannot run")
     .source(Source::Owner("2026-12-21: off in the real game until seen and measured; the choice itself: upscaler.md, Recommendation 3"))
     .group(Group::Post)
@@ -289,7 +289,7 @@ impl Plugin for ShadowQualityPlugin {
             }
         });
         bind(app, &UPSCALER, |u: &mut UpscalerChoice, v| {
-            if let Some(choice) = sf_sky::Upscaler::parse(v) {
+            if let Some(choice) = ol_sky::Upscaler::parse(v) {
                 u.0 = choice;
             }
         });
@@ -298,7 +298,7 @@ impl Plugin for ShadowQualityPlugin {
         let ids = ViewQualityIds::register(app);
         app.add_feature_switch(&SUN_SOFT_SWITCH)
             .add_feature_switch(&sun_step::STEP_SWITCH)
-            .add_feature_switch(&sf_sky::cascade_hold::ANCHOR_SWITCH)
+            .add_feature_switch(&ol_sky::cascade_hold::ANCHOR_SWITCH)
             .add_feature_switch(&CONTACT_SWITCH)
             .add_feature_switch(&SSAO_SWITCH)
             .add_feature_switch(&UPSCALING_SWITCH);
@@ -348,7 +348,7 @@ impl Default for SunShadowQuality {
 
 impl SunShadowQuality {
     /// The tunables' effective values (registered ones; defaults otherwise).
-    pub fn read(tunables: &sf_tunables::Tunables) -> Self {
+    pub fn read(tunables: &ol_tunables::Tunables) -> Self {
         let mut q = Self::default();
         let get = |def: &Def<f32>, fallback: f32| tunables.id_of(def).map_or(fallback, |id| tunables.read(id));
         q.splits.num_cascades = tunables.id_of(&SUN_CASCADES).map_or(q.splits.num_cascades, |id| tunables.read(id));

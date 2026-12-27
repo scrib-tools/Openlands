@@ -27,16 +27,16 @@ use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time};
 use mw_combat::feel::{HEAVY_ARMOR, LIGHT_ARMOR, MEDIUM_ARMOR};
 use mw_game_core::player::PlayerBody;
-use sf_action::{ActionClass, TagId};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionTick};
-use sf_character_bevy::Character;
-use sf_combat_bevy::{CombatSystems, HitLanded, StruckMaterial};
-use sf_controller::{Gait, MoverMode};
-use sf_records::RecordId;
-use sf_stats_bevy::sf_stats::{CauseKind, IncreaseSource, StatEvent, StatOp, StatOwner, StatTable};
-use sf_stats_bevy::{StatMessage, StatTableRes};
-use sf_ui::{FluentArgs, FluentValue};
-use sf_ui_bevy::{Toasts, UiLocalizer};
+use ol_action::{ActionClass, TagId};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionTick};
+use ol_character_bevy::Character;
+use ol_combat_bevy::{CombatSystems, HitLanded, StruckMaterial};
+use ol_controller::{Gait, MoverMode};
+use ol_records::RecordId;
+use ol_stats_bevy::ol_stats::{CauseKind, IncreaseSource, StatEvent, StatOp, StatOwner, StatTable};
+use ol_stats_bevy::{StatMessage, StatTableRes};
+use ol_ui::{FluentArgs, FluentValue};
+use ol_ui_bevy::{Toasts, UiLocalizer};
 use tes3::esp::{GameSetting, GameSettingValue, WeaponType};
 
 use crate::defense::DefenseRecords;
@@ -134,7 +134,7 @@ pub(crate) fn combat_uses(
             uses.push((owner, skill, kind::WEAPON_HIT));
         }
         if let Some(owner) = owner_of(hit.defender) {
-            if hit.guard == sf_combat::GuardResult::Held {
+            if hit.guard == ol_combat::GuardResult::Held {
                 uses.push((owner, "block", kind::BLOCK));
             } else if hit.damage.total() > 0.0 {
                 uses.push((owner, armour_skill(met.of(hit)), kind::ARMOUR_HIT));
@@ -192,7 +192,7 @@ fn movement_uses(time: Res<Time<Fixed>>, bodies: Query<(&ActionBody, &ActionChar
 }
 
 /// The skill's display name: the GMST its label names, else the stat's key.
-fn skill_name(records: &DefenseRecords, table: &StatTable, skill: sf_stats_bevy::sf_stats::StatIdx) -> String {
+fn skill_name(records: &DefenseRecords, table: &StatTable, skill: ol_stats_bevy::ol_stats::StatIdx) -> String {
     let def = table.def(skill);
     match records.db().get::<GameSetting>(&RecordId::new(&def.label)).map(|g| &g.value) {
         Some(GameSettingValue::String(s)) if !s.is_empty() => s.clone(),

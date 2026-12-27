@@ -4,8 +4,8 @@
 
 #![allow(clippy::float_cmp)]
 
-use sf_records::RecordId;
-use sf_stats::{
+use ol_records::RecordId;
+use ol_stats::{
     ActorKey, ApplyCtx, Cause, CauseKind, Inputs, Rebase, Role, Rules, Settle, Sheet, StatDef,
     StatIdx, StatKind, StatOp, StatOwner, StatTable, TestModel,
 };
@@ -87,7 +87,7 @@ fn run(stats: &StatTable, rules: &Rules, sheet: &mut Sheet, out: &mut EffectOut)
             inputs: &Inputs::default(),
         };
         assert_eq!(
-            sf_stats::apply(stats, rules, sheet, &[op], &ctx, &mut Vec::new()),
+            ol_stats::apply(stats, rules, sheet, &[op], &ctx, &mut Vec::new()),
             0
         );
     }
@@ -116,7 +116,7 @@ fn fresh_sheet(stats: &StatTable, rules: &Rules) -> Sheet {
         },
     ];
     assert_eq!(
-        sf_stats::apply(stats, rules, &mut sheet, &init, &ctx, &mut Vec::new()),
+        ol_stats::apply(stats, rules, &mut sheet, &init, &ctx, &mut Vec::new()),
         0
     );
     sheet.settle(stats, rules, &Inputs::default(), Settle::NewCharacter);

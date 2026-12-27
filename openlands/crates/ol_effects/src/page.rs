@@ -2,7 +2,7 @@
 //! [`SourceTable`], with the items cast by hand beside it. One more group is one more row in a file.
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError, RecordId};
+use ol_records::{RecordDb, RecordError, RecordId};
 
 use crate::{SourceClass, SourceTable};
 
@@ -53,7 +53,7 @@ pub fn arrange<'a, K>(
     let mut out: Vec<(&BookSection, Vec<Listed<K>>)> = sections.into_iter().map(|s| (s, Vec::new())).collect();
     out.sort_by_key(|(s, _)| (s.column, s.order));
     for def in known.iter().filter_map(|id| sources.get(id)) {
-        let skill = def.skill.as_ref().map(sf_stats::StatKey::as_str);
+        let skill = def.skill.as_ref().map(ol_stats::StatKey::as_str);
         let of = |s: &BookSection, named: bool| s.classes.contains(&def.class) && if named { s.skill.is_some() && s.skill.as_deref() == skill } else { s.skill.is_none() };
         let place = out.iter().position(|(s, _)| of(s, true)).or_else(|| out.iter().position(|(s, _)| of(s, false)));
         if let Some(place) = place {

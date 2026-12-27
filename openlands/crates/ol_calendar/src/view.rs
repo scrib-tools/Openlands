@@ -4,8 +4,8 @@
 //! closed-form leap count, and weekdays come from the closed-form count of in-week days: O(1) in
 //! the instant (O(months) inside a year).
 
-use sf_ids::GameInstant;
-use sf_ids::clock::{MS_PER_HOUR, MS_PER_MINUTE, day_ms, hours_ms};
+use ol_ids::GameInstant;
+use ol_ids::clock::{MS_PER_HOUR, MS_PER_MINUTE, day_ms, hours_ms};
 
 use crate::Calendar;
 
@@ -227,7 +227,7 @@ impl CalendarView {
         self.cal.hours_per_day
     }
 
-    /// Game milliseconds in a day ([`sf_ids::clock::day_ms`] of [`Self::hours_per_day`]).
+    /// Game milliseconds in a day ([`ol_ids::clock::day_ms`] of [`Self::hours_per_day`]).
     pub fn day_ms(&self) -> u64 {
         self.day_ms
     }

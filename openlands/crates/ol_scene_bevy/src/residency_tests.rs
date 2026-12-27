@@ -4,7 +4,7 @@
 //! The fixture is one streaming cell of plates, every placement at
 //! `Level::Near` (`far_min_radius = f32::MAX`: at the default radius the
 //! plates are far-eligible and the near step, the only level the scene draws,
-//! is empty — `sf_world_bevy`'s `streaming_app_radius` note). Its table names
+//! is empty — `ol_world_bevy`'s `streaming_app_radius` note). Its table names
 //! up to two chains of one model, `plate.mdl` parts 0 and 1, both stored as the
 //! same cooked plate. No render app: [`ChainSlabTable`] resolves only what a
 //! test injects by hand, and asserts its length first.
@@ -20,22 +20,22 @@ use bevy::prelude::*;
 use bevy::render::sync_world::MainEntity;
 use big_space::prelude::FloatingOrigin;
 use glam::{Affine3A, DVec3};
-use sf_bake::{Manifest, ProductKey, Store};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_diag_bevy::DiagCounters;
-use sf_diag_bevy::sf_diag::Counters;
-use sf_model::{CookSettings, Cooked, Material as ModelMaterial, MeshData, Model, Node, cook};
-use sf_model_bevy::{BAKED_SOURCE, BakedManifest, baked_source};
-use sf_scene::{
+use ol_bake::{Manifest, ProductKey, Store};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_diag_bevy::DiagCounters;
+use ol_diag_bevy::ol_diag::Counters;
+use ol_model::{CookSettings, Cooked, Material as ModelMaterial, MeshData, Model, Node, cook};
+use ol_model_bevy::{BAKED_SOURCE, BakedManifest, baked_source};
+use ol_scene::{
     Aabb, BatchId, CELLS_STEP, CHAINS_STEP, CellPlan, InstanceFlags, LodChain, LodLevel, MaterialClass,
     RangeSpec, Sphere, SpaceConfig, StaticCellTable, StaticInstance, cell_subject, chain_subject,
 };
-use sf_vfs::VfsPath;
-use sf_world::{
+use ol_vfs::VfsPath;
+use ol_world::{
     IndexParams, IndexedPlacement, MemoryIndex, ModelInfo, Partition, Placement, PlacementClass, PlacementFlags,
     PlacementId, RecordRef, WorldspaceId,
 };
-use sf_world_bevy::{
+use ol_world_bevy::{
     ActiveWorldspace, CellScene, PlacementSpawner, PlacementSpawners, SceneCellCx, SceneCells, SpawnCx, Streaming,
     StreamingAnchor, WorldIndexSource, WorldStreamingPlugin, WorldspaceRegistry, to_grid,
 };
@@ -48,7 +48,7 @@ fn ws() -> WorldspaceId {
     WorldspaceId::new("test")
 }
 
-/// A flat 8 × 8 m grid, fine enough for a LOD chain (`sf_world_bevy`'s test plate).
+/// A flat 8 × 8 m grid, fine enough for a LOD chain (`ol_world_bevy`'s test plate).
 fn plate() -> Model {
     let n = 24u32;
     let mut mesh = MeshData { normals: Some(Vec::new()), ..MeshData::default() };
@@ -277,7 +277,7 @@ fn fixture_with(
     let all = placements();
     let cell = Partition::STREAMING.cell_of(all[0].transform.pos);
     assert!(all.iter().all(|p| Partition::STREAMING.cell_of(p.transform.pos) == cell), "the fixture spans cells");
-    let (pages, _) = sf_world::build_pages(&params, all, &models);
+    let (pages, _) = ol_world::build_pages(&params, all, &models);
     let indexed: Vec<PlacementId> =
         pages.iter().find_map(|p| p.cell(cell)).expect("the cell is indexed").placements.iter().map(|p| p.placement.id).collect();
     assert_eq!(indexed.len(), PLACEMENTS);
@@ -297,9 +297,9 @@ fn fixture_with(
         }
     }
 
-    let directory = sf_world::build_directory(ws(), &params, &pages);
+    let directory = ol_world::build_directory(ws(), &params, &pages);
     let mut index = MemoryIndex::new();
-    index.insert(&sf_world::WorldIndex { directory, pages, stats: sf_world::IndexStats::default() });
+    index.insert(&ol_world::WorldIndex { directory, pages, stats: ol_world::IndexStats::default() });
 
     let mut extensions = BTreeMap::from([("mesh.cook".to_owned(), "sfmesh".to_owned())]);
     extensions.extend(baked_extensions());
@@ -730,7 +730,7 @@ fn commit(f: &mut Fixture, cell: IVec3) -> u64 {
 }
 
 fn commit_covered(f: &mut Fixture, cell: IVec3, covered: &HashSet<PlacementId>) -> u64 {
-    let level = sf_world::Level::Near;
+    let level = ol_world::Level::Near;
     let cx = SceneCellCx { worldspace: &ws(), cell, cell_origin: WorldPos::ORIGIN, level, indexed: &f.indexed, covered };
     SceneHook.upload(f.app.world_mut(), &cx)
 }
@@ -1103,8 +1103,8 @@ fn leaves_batch_apart_in_one_bind_group() {
     let dir = tempfile::tempdir().unwrap();
     let mut f = fixture_with(dir.path(), TableKind::Valid(chain_a_and_b), true, 4096, Some(red()));
     f.app.world_mut().resource_mut::<ChainSlabTable>().tracking = true;
-    f.app.insert_resource(sf_world_bevy::ModelMaterials(std::sync::Arc::new(|m: &ModelMaterial, assets: &AssetServer| {
-        let mut made = sf_world_bevy::standard_material(m, assets);
+    f.app.insert_resource(ol_world_bevy::ModelMaterials(std::sync::Arc::new(|m: &ModelMaterial, assets: &AssetServer| {
+        let mut made = ol_world_bevy::standard_material(m, assets);
         made.diffuse_transmission = if is_red(&made) { 0.5 } else { 0.0 };
         made
     })));
@@ -1162,8 +1162,8 @@ fn a_committed_cell_queues_one_resolved_write_per_plan_write() {
 
     let state = f.state();
     let view = world.resource::<Assets<SceneTableAsset>>().get(&state.tables[&cell]).unwrap().view().unwrap();
-    let frame = world.get_resource::<sf_world_bevy::WorldOrigin>().map_or(IVec3::ZERO, |o| o.cell);
-    let offset = sf_scene::cell_offset(view.origin_cell(), WorldPos::new(frame, Vec3::ZERO));
+    let frame = world.get_resource::<ol_world_bevy::WorldOrigin>().map_or(IVec3::ZERO, |o| o.cell);
+    let offset = ol_scene::cell_offset(view.origin_cell(), WorldPos::new(frame, Vec3::ZERO));
     for (got, want) in writes.iter().zip(&plan.writes) {
         let entity = state.batches[want.batch as usize].expect("a committed batch has its entity").entity;
         assert_eq!(got.entity, MainEntity::from(entity));
@@ -1187,9 +1187,9 @@ fn an_origin_shift_rewrites_every_resident_slot_in_the_new_frame() {
     assert_eq!(promote(&mut f, cell, 1).len(), 2, "placement 1 draws both chains");
     f.app.world_mut().resource_mut::<SceneUploads>().writes.clear();
 
-    let old = f.app.world().get_resource::<sf_world_bevy::WorldOrigin>().map_or(IVec3::ZERO, |o| o.cell);
+    let old = f.app.world().get_resource::<ol_world_bevy::WorldOrigin>().map_or(IVec3::ZERO, |o| o.cell);
     let frame = old + IVec3::X;
-    f.app.insert_resource(sf_world_bevy::WorldOrigin::new(Some(ws()), frame));
+    f.app.insert_resource(ol_world_bevy::WorldOrigin::new(Some(ws()), frame));
     f.app.update();
 
     let world = f.app.world();
@@ -1197,7 +1197,7 @@ fn an_origin_shift_rewrites_every_resident_slot_in_the_new_frame() {
     assert_eq!(writes.len(), plan.writes.len(), "one write per resident slot");
     let state = f.state();
     let view = world.resource::<Assets<SceneTableAsset>>().get(&state.tables[&cell]).unwrap().view().unwrap();
-    let offset = sf_scene::cell_offset(view.origin_cell(), WorldPos::new(frame, Vec3::ZERO));
+    let offset = ol_scene::cell_offset(view.origin_cell(), WorldPos::new(frame, Vec3::ZERO));
     for (got, want) in writes.iter().zip(&plan.writes) {
         let row = view.instance(want.index as usize).unwrap();
         let active = want.active && row.placement != 1;
@@ -1248,8 +1248,8 @@ fn promotion_queues_one_inactive_write_per_slot() {
     let want: Vec<_> = plan.writes.iter().filter(|w| view.instance(w.index as usize).unwrap().placement == 1).collect();
     assert_eq!(want.len(), 2);
     assert_eq!(got.len(), 2);
-    let frame = world.get_resource::<sf_world_bevy::WorldOrigin>().map_or(IVec3::ZERO, |o| o.cell);
-    let offset = sf_scene::cell_offset(view.origin_cell(), WorldPos::new(frame, Vec3::ZERO));
+    let frame = world.get_resource::<ol_world_bevy::WorldOrigin>().map_or(IVec3::ZERO, |o| o.cell);
+    let offset = ol_scene::cell_offset(view.origin_cell(), WorldPos::new(frame, Vec3::ZERO));
     for (got, want) in got.iter().zip(&want) {
         let entity = state.batches[want.batch as usize].expect("a committed batch has its entity").entity;
         assert_eq!(got.entity, MainEntity::from(entity));
@@ -1364,10 +1364,10 @@ fn hidden_queues_one_inactive_write_per_instance_and_stays_gone_with_the_overlay
 /// plans and commits it; returns the plan and `covered`'s answer (asked between the two).
 fn stream_in_overlaid(
     f: &mut Fixture,
-    edit: impl FnOnce(&Fixture, &mut sf_world::PlacementOverlay),
+    edit: impl FnOnce(&Fixture, &mut ol_world::PlacementOverlay),
 ) -> (CellPlan, Arc<HashSet<PlacementId>>) {
     let cell = f.cell;
-    let overlay = f.app.world().resource::<sf_world_bevy::WorldOverlay>().0.clone();
+    let overlay = f.app.world().resource::<ol_world_bevy::WorldOverlay>().0.clone();
     edit(f, &mut overlay.write().unwrap());
     assert!(SceneHook.acquire(f.app.world(), &ws(), cell).is_some());
     let plan = planned(f, cell);
@@ -1444,7 +1444,7 @@ fn a_placement_shown_between_covered_and_upload_is_not_drawn_twice() {
     let dir = tempfile::tempdir().unwrap();
     let mut f = fixture(dir.path(), TableKind::Valid(chain_a_and_b), true, 4096);
     let cell = f.cell;
-    let overlay = f.app.world().resource::<sf_world_bevy::WorldOverlay>().0.clone();
+    let overlay = f.app.world().resource::<ol_world_bevy::WorldOverlay>().0.clone();
     assert!(overlay.write().unwrap().set_disabled(f.indexed[1], true));
     assert!(SceneHook.acquire(f.app.world(), &ws(), cell).is_some());
     let plan = planned(&mut f, cell);
@@ -1504,9 +1504,9 @@ fn interior() -> WorldspaceId {
 }
 
 /// The offset a frame at grid cell `frame` puts a cell origin at `origin_cell` (cell edge
-/// [`sf_coords::GRID_CELL`]), computed here, independently of `sf_scene::cell_offset`.
+/// [`ol_coords::GRID_CELL`]), computed here, independently of `ol_scene::cell_offset`.
 fn frame_offset(origin_cell: IVec3, frame: IVec3) -> Vec3 {
-    (origin_cell - frame).as_vec3() * sf_coords::GRID_CELL
+    (origin_cell - frame).as_vec3() * ol_coords::GRID_CELL
 }
 
 /// The offset `write` placed its table `row` at: its translation lanes minus the row's.
@@ -1553,7 +1553,7 @@ fn scene_batch_layers(f: &mut Fixture) -> Vec<(Entity, bevy::camera::visibility:
 /// may be drawn by a camera of B (`WorldspaceLayers::camera`, `[0, B's world layer]`): it carries
 /// layers that miss B's camera, or it is hidden. Batches are spawned with no `RenderLayers`
 /// (layer 0, which every worldspace camera sees) and not under A's root, so parking A
-/// (`sf_world_bevy` `park.rs`, which hides the root's subtree) cannot hide them. Back in A, they
+/// (`ol_world_bevy` `park.rs`, which hides the root's subtree) cannot hide them. Back in A, they
 /// are drawn by A's camera again.
 #[test]
 fn scene_batches_of_a_worldspace_are_not_drawn_by_another_worldspaces_camera() {
@@ -1645,10 +1645,10 @@ fn a_cell_planned_while_another_worldspace_is_active_is_written_in_its_own_frame
     let mut f = fixture(dir.path(), TableKind::Valid(chain_a_and_b), true, 4096);
     let cell = f.cell;
     let (a_frame, b_frame) = (IVec3::new(2, 1, 0), IVec3::new(5, 0, -3));
-    f.app.insert_resource(sf_world_bevy::WorldOrigin::new(Some(ws()), a_frame));
+    f.app.insert_resource(ol_world_bevy::WorldOrigin::new(Some(ws()), a_frame));
     f.app.update();
     f.app.insert_resource(ActiveWorldspace(Some(interior())));
-    f.app.insert_resource(sf_world_bevy::WorldOrigin::new(Some(interior()), b_frame));
+    f.app.insert_resource(ol_world_bevy::WorldOrigin::new(Some(interior()), b_frame));
     f.app.update();
     f.app.world_mut().resource_mut::<SceneUploads>().writes.clear();
 
@@ -1671,18 +1671,18 @@ fn a_cell_planned_while_another_worldspace_is_active_is_written_in_its_own_frame
     // Back in A at its last origin: the slots are already in A's frame, nothing is rewritten.
     f.app.world_mut().resource_mut::<SceneUploads>().writes.clear();
     f.app.insert_resource(ActiveWorldspace(Some(ws())));
-    f.app.insert_resource(sf_world_bevy::WorldOrigin::new(Some(ws()), a_frame));
+    f.app.insert_resource(ol_world_bevy::WorldOrigin::new(Some(ws()), a_frame));
     f.app.update();
     assert!(f.app.world().resource::<SceneUploads>().writes.is_empty(), "the return to A's own frame rewrites nothing");
 
     // To B and back to A one cell further: the worldspace change rewrites every slot there.
     f.app.insert_resource(ActiveWorldspace(Some(interior())));
-    f.app.insert_resource(sf_world_bevy::WorldOrigin::new(Some(interior()), b_frame));
+    f.app.insert_resource(ol_world_bevy::WorldOrigin::new(Some(interior()), b_frame));
     f.app.update();
     assert!(f.app.world().resource::<SceneUploads>().writes.is_empty(), "B's origin leaves A's slots alone");
     let moved = a_frame + IVec3::X;
     f.app.insert_resource(ActiveWorldspace(Some(ws())));
-    f.app.insert_resource(sf_world_bevy::WorldOrigin::new(Some(ws()), moved));
+    f.app.insert_resource(ol_world_bevy::WorldOrigin::new(Some(ws()), moved));
     f.app.update();
     let writes = f.app.world().resource::<SceneUploads>().writes.clone();
     assert_eq!(writes.len(), plan.writes.len(), "the return to A elsewhere rewrites every slot");
@@ -1704,7 +1704,7 @@ fn shifts_rewrite_in_the_new_frame(frames: &[IVec3]) {
     let (origin_cell, rows) = plan_rows(&f, cell, &plan);
     for &frame in frames {
         f.app.world_mut().resource_mut::<SceneUploads>().writes.clear();
-        f.app.insert_resource(sf_world_bevy::WorldOrigin::new(Some(ws()), frame));
+        f.app.insert_resource(ol_world_bevy::WorldOrigin::new(Some(ws()), frame));
         f.app.update();
         let world = f.app.world();
         let writes = &world.resource::<SceneUploads>().writes;
@@ -1761,7 +1761,7 @@ fn a_shift_between_plan_and_commit_leaves_no_slot_in_the_old_frame() {
         let cell = f.cell;
         assert!(SceneHook.acquire(f.app.world(), &ws(), cell).is_some());
         waits_for_slabs(&mut f, cell);
-        f.app.insert_resource(sf_world_bevy::WorldOrigin::new(Some(ws()), up));
+        f.app.insert_resource(ol_world_bevy::WorldOrigin::new(Some(ws()), up));
         f.app.update();
         answer_slabs(&mut f, |_| 0);
         let plan = planned(&mut f, cell);
@@ -1778,7 +1778,7 @@ fn a_shift_between_plan_and_commit_leaves_no_slot_in_the_old_frame() {
         assert!(SceneHook.acquire(f.app.world(), &ws(), cell).is_some());
         let plan = planned(&mut f, cell);
         assert!(commit(&mut f, cell) > 0);
-        f.app.insert_resource(sf_world_bevy::WorldOrigin::new(Some(ws()), up));
+        f.app.insert_resource(ol_world_bevy::WorldOrigin::new(Some(ws()), up));
         f.app.update();
         assert_last_writes_in(&f, cell, &plan, up, "commit, then the shift in the same frame");
     }
@@ -1790,7 +1790,7 @@ fn a_shift_between_plan_and_commit_leaves_no_slot_in_the_old_frame() {
         f.app.update();
         assert!(SceneHook.acquire(f.app.world(), &ws(), cell).is_some());
         let plan = planned(&mut f, cell);
-        f.app.insert_resource(sf_world_bevy::WorldOrigin::new(Some(ws()), up));
+        f.app.insert_resource(ol_world_bevy::WorldOrigin::new(Some(ws()), up));
         assert!(commit(&mut f, cell) > 0);
         f.app.update();
         assert_last_writes_in(&f, cell, &plan, up, "the shift, then the commit in the same frame");
@@ -1808,7 +1808,7 @@ fn last_writes(f: &Fixture) -> BTreeMap<(MainEntity, u32), BatchSlotWrite> {
 }
 
 /// Every `(batch entity, slot)` of the blocks `blocks` names (a plan's or a residency's).
-fn block_slots(f: &Fixture, blocks: &[(BatchId, sf_scene::SlotRange, sf_scene::ChainSlot, u8)]) -> HashSet<(MainEntity, u32)> {
+fn block_slots(f: &Fixture, blocks: &[(BatchId, ol_scene::SlotRange, ol_scene::ChainSlot, u8)]) -> HashSet<(MainEntity, u32)> {
     let state = f.state();
     blocks
         .iter()
@@ -1871,8 +1871,8 @@ fn no_stale_slot_draws_after_a_release_and_a_vertical_shift() {
     f.app.update();
 
     SceneHook.release(f.app.world_mut(), &ws(), cell);
-    let old = f.app.world().get_resource::<sf_world_bevy::WorldOrigin>().map_or(IVec3::ZERO, |o| o.cell);
-    f.app.insert_resource(sf_world_bevy::WorldOrigin::new(Some(ws()), old + IVec3::Y));
+    let old = f.app.world().get_resource::<ol_world_bevy::WorldOrigin>().map_or(IVec3::ZERO, |o| o.cell);
+    f.app.insert_resource(ol_world_bevy::WorldOrigin::new(Some(ws()), old + IVec3::Y));
     f.app.update();
     assert_eq!(f.counters().get("scene/shift/rewrites"), Some(&1.0), "the shift rewrote the resident cell");
 

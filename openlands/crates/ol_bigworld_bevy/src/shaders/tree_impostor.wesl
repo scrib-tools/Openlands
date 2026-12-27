@@ -1,18 +1,18 @@
 // Tree impostors, main pass: the pictures' colour and normal lit through Bevy's PbrInput, so shadows, clustered lights, fog
 // and atmosphere are those of the meshes they follow.
 //
-// DEPTH_EQUAL_MAIN (`sf_lod_bevy::depth_equal_main_pass`, set with the pipeline state): the prepass decided which pixels are
+// DEPTH_EQUAL_MAIN (`ol_lod_bevy::depth_equal_main_pass`, set with the pipeline state): the prepass decided which pixels are
 // the tree's; this pass tests depth-equal and never discards. Without it, it decides itself.
 
 import super::tree_impostor_common::{Card, Vertex, card_hole, card_sample, card_vertex, params, shade_atlas, shade_sampler, species};
 import super::packed_instance::turned_back;
 @if(TREE_WIND)
 import bevy_pbr::render::mesh_view_bindings::globals;
-// Surface weather (surface-weather.md), as `sf_lod_bevy`'s far pictures: class FAR, wetness only.
+// Surface weather (surface-weather.md), as `ol_lod_bevy`'s far pictures: class FAR, wetness only.
 @if(SURFACE_WEATHER && TREE_WET)
-import sf_surface_bevy::view::{apply_surface_weather, surface_input_of};
+import ol_surface_bevy::view::{apply_surface_weather, surface_input_of};
 @if(SURFACE_WEATHER && TREE_WET)
-import sf_surface_bevy::layer::CLASS_FAR;
+import ol_surface_bevy::layer::CLASS_FAR;
 import bevy_pbr::render::{
     pbr_types::{PbrInput, pbr_input_new, STANDARD_MATERIAL_FLAGS_FOG_ENABLED_BIT},
     pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing, calculate_view},
@@ -46,7 +46,7 @@ fn one_normal(in: Card, mean: vec3<f32>, agree: f32) -> vec3<f32> {
     return normalize(agree * mean + sqrt(max(1.0 - agree * agree, 0.0)) * aside);
 }
 
-// How much of a directional light's way to this pixel its own tree leaves open (`sf_lod::shade::opening`), weighted by the lights'
+// How much of a directional light's way to this pixel its own tree leaves open (`ol_lod::shade::opening`), weighted by the lights'
 // strength: a material has one factor for all of them.
 fn crown_opening(in: Card) -> f32 {
     let n = f32(params.atlas.x);
@@ -59,7 +59,7 @@ fn crown_opening(in: Card) -> f32 {
         let uv = (cell + clamp(uvs[i], vec2<f32>(half_texel), vec2<f32>(1.0 - half_texel))) / n;
         kept += in.weights[i] * textureSample(shade_atlas, shade_sampler, uv, in.layer_instance.x);
     }
-    // tunables: const (packing: `sf_lod::shade::STEEPEST`)
+    // tunables: const (packing: `ol_lod::shade::STEEPEST`)
     let change = (kept.xyz * 2.0 - 1.0) * 2.0;
     var open = 0.0;
     var all = 0.0;

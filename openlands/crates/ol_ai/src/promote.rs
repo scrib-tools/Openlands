@@ -28,8 +28,8 @@
 //!   [`PromoteEnv`] (navmesh snap, smart-object slots, approaches, body size), implemented by the
 //!   shell (`AI10c`).
 
-use sf_ids::{ActorKey, GameInstant};
-use sf_world::{Location, PlacementId};
+use ol_ids::{ActorKey, GameInstant};
+use ol_world::{Location, PlacementId};
 
 use crate::alloc::{Pin, Tier};
 use crate::logical::{ActivityRef, LogicalEnv, LogicalState};
@@ -66,7 +66,7 @@ pub trait PromoteEnv: PlayerViews {
     fn body_radius_m(&self, actor: ActorKey) -> f32;
 }
 
-/// Promotion tunables (`ai.tier.*`, the `Def`s live in `sf_ai_bevy`).
+/// Promotion tunables (`ai.tier.*`, the `Def`s live in `ol_ai_bevy`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PromoteConfig {
     /// Entries tried per tick (count, range 1-64): a try is one snap plus its view tests.
@@ -83,13 +83,13 @@ pub struct PromoteConfig {
 impl Default for PromoteConfig {
     fn default() -> Self {
         Self {
-            // tunables: const (bound from ai.tier.promote_per_tick in sf_ai_bevy; Guess: ai.md "Guess 4", MassLOD spawn budget)
+            // tunables: const (bound from ai.tier.promote_per_tick in ol_ai_bevy; Guess: ai.md "Guess 4", MassLOD spawn budget)
             per_tick: 4,
-            // tunables: const (bound from ai.tier.promote_retry_s in sf_ai_bevy; Guess: a view changes in about half a second)
+            // tunables: const (bound from ai.tier.promote_retry_s in ol_ai_bevy; Guess: a view changes in about half a second)
             retry_s: 0.5,
-            // tunables: const (bound from ai.tier.promote_backtrack_m in sf_ai_bevy; Guess: a short walk, GTA/RDR on-path spawn)
+            // tunables: const (bound from ai.tier.promote_backtrack_m in ol_ai_bevy; Guess: a short walk, GTA/RDR on-path spawn)
             backtrack_m: 40.0,
-            // tunables: const (bound from ai.tier.promote_backtrack_step_m in sf_ai_bevy; Guess: a few strides)
+            // tunables: const (bound from ai.tier.promote_backtrack_step_m in ol_ai_bevy; Guess: a few strides)
             backtrack_step_m: 4.0,
         }
     }

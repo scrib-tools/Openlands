@@ -1,19 +1,19 @@
-//! A level's `movers` (superfargoth test-levels.md "Movers"): things its file sends on a straight way when the panel asks, several at once.
+//! A level's `movers` (openlands test-levels.md "Movers"): things its file sends on a straight way when the panel asks, several at once.
 //! Each is a plain shape that pushes cloth on its way ([`ClothPusher`]); it stops for nothing and is gone at the end.
 //!
 //! **Kit**: a choice row with `options_from: "movers"` and `action: "mover-send"` has a button for each line of the file; pressed again, it
 //! sends again.
 
 use bevy::prelude::*;
-use sf_cloth_bevy::{ClothPusher, NearCloths};
-use sf_coords::WorldPos;
-use sf_level::{Level, LevelMover};
-use sf_scenekit_bevy::KitAppExt;
-use sf_scenekit_bevy::sf_scenekit::KitValue;
-use sf_sky_bevy::lamp_cache::LampShadowMobility;
-use sf_world::WorldspaceId;
-use sf_world_bevy::big_space::prelude::CellCoord;
-use sf_world_bevy::{WorldspaceRegistry, to_grid};
+use ol_cloth_bevy::{ClothPusher, NearCloths};
+use ol_coords::WorldPos;
+use ol_level::{Level, LevelMover};
+use ol_scenekit_bevy::KitAppExt;
+use ol_scenekit_bevy::ol_scenekit::KitValue;
+use ol_sky_bevy::lamp_cache::LampShadowMobility;
+use ol_world::WorldspaceId;
+use ol_world_bevy::big_space::prelude::CellCoord;
+use ol_world_bevy::{WorldspaceRegistry, to_grid};
 
 /// The option list of a row: the names of the level's movers.
 const NAMES: &str = "movers";

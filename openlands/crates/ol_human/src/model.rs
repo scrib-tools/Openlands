@@ -3,7 +3,7 @@
 use std::collections::HashSet;
 
 use serde::{Deserialize, Serialize};
-use sf_model::SkinVertex;
+use ol_model::SkinVertex;
 
 use crate::Deltas;
 

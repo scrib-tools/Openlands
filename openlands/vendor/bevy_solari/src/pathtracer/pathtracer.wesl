@@ -90,7 +90,7 @@ fn pathtrace(@builtin(global_invocation_id) global_id: vec3<u32>) {
         }
     }
 
-    // superfargoth patch (bevyengine/bevy#26211): the history no longer stores exposed values.
+    // openlands patch (bevyengine/bevy#26211): the history no longer stores exposed values.
     // Accumulation over time via running average, in absolute radiance so it doesn't depend on
     // the exposure of earlier frames
     let new_color = mix(old_color.rgb, radiance, 1.0 / (old_color.a + 1.0));

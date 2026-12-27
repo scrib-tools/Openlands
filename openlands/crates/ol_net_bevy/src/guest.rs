@@ -11,13 +11,13 @@ use bevy_time::{Real, Time};
 use bevy_transform::components::Transform;
 use renet::RenetClient;
 use renet_netcode::{NetcodeClientTransport, NetcodeDisconnectReason};
-use sf_action::{Command, Tick};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionTick, OtherBodies, OtherBody};
-use sf_coords::WorldPos;
-use sf_net::feed::after;
-use sf_net::wire::{Poses, decode, decode_first, encode, encode_first};
-use sf_net::{Hello, News, OwnPath, Place, PlayerId, PoseTrack, Refusal, ViewClock, Welcome};
-use sf_tunables_bevy::Tunables;
+use ol_action::{Command, Tick};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionTick, OtherBodies, OtherBody};
+use ol_coords::WorldPos;
+use ol_net::feed::after;
+use ol_net::wire::{Poses, decode, decode_first, encode, encode_first};
+use ol_net::{Hello, News, OwnPath, Place, PlayerId, PoseTrack, Refusal, ViewClock, Welcome};
+use ol_tunables_bevy::Tunables;
 
 use crate::line::{FAST, SURE, channels, knock};
 use crate::{Happened, OwnBody, Person, Session, Shown, settings};
@@ -154,7 +154,7 @@ pub(crate) fn listen(
             Ok(Err(refusal)) => end = Some(Happened::Refused(refusal)),
             Err(theirs) => {
                 end = Some(Happened::Refused(match theirs {
-                    Some(host) => Refusal::Protocol { host, guest: sf_net::wire::PROTOCOL },
+                    Some(host) => Refusal::Protocol { host, guest: ol_net::wire::PROTOCOL },
                     None => Refusal::Garbled,
                 }));
             }

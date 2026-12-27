@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use bevy_camera::primitives::Frustum;
 use bevy_math::{DVec2, Mat4, Vec2, Vec3};
-use sf_water::{ShoreField, ShoreSettings, WetMask, WetTiles};
+use ol_water::{ShoreField, ShoreSettings, WetMask, WetTiles};
 
 use crate::gate::{camera_gate, Body, FftClock, FftPlan};
 use crate::{ClipmapSettings, WaterFrame, WaterGateSettings, WaterLook, WaterShoreInput, WaterSurface};

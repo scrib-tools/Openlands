@@ -46,7 +46,7 @@ pub struct TonemappingPlugin;
 impl Plugin for TonemappingPlugin {
     fn build(&self, app: &mut App) {
         load_shader_library!(app, "lut_bindings.wesl");
-        load_shader_library!(app, "night_vision.wesl"); // superfargoth patch (own, PA-14: night vision)
+        load_shader_library!(app, "night_vision.wesl"); // openlands patch (own, PA-14: night vision)
 
         embedded_asset!(app, "tonemapping_frag.wesl");
 
@@ -307,7 +307,7 @@ pub fn init_tonemapping_pipeline(
     });
 }
 
-// superfargoth patch (bevyengine/bevy#26211)
+// openlands patch (bevyengine/bevy#26211)
 /// A view's 1x1 `R32Float` texture holding the factor from absolute scene luminance to the
 /// tonemapping input: the view's exposure times the color grading exposure.
 ///
@@ -316,7 +316,7 @@ pub fn init_tonemapping_pipeline(
 #[derive(Component)]
 pub struct ViewExposureTexture(pub TextureView);
 
-// superfargoth patch (own: DLSS exposure opt-in)
+// openlands patch (own: DLSS exposure opt-in)
 /// Marks a view whose exposure a GPU pass adapts (`AutoExposure`), from its first frame on.
 ///
 /// [`ViewExposureTexture`] only exists once such a pass has run, too late to create a DLSS feature

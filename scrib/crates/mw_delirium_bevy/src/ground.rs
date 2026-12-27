@@ -1,6 +1,6 @@
-//! The real world under Delirium bodies (spec `bevyrrowind/docs/specs/delirium-reactions.md` D4; core
+//! The real world under Delirium bodies (spec `scrib/docs/specs/delirium-reactions.md` D4; core
 //! `mw_delirium::ground`): each takeover and tint asks the active physics world for the static triangles around its
-//! pelvis (`sf_physics::PhysicsWorld::static_triangles`, the world's fixed `Layer::WORLD` bodies: statics and terrain),
+//! pelvis (`ol_physics::PhysicsWorld::static_triangles`, the world's fixed `Layer::WORLD` bodies: statics and terrain),
 //! on the frame (the query: ~30 us for ~700 triangles, ledger), turns them into its sim space and builds its new
 //! collision world off the frame (`AsyncComputeTaskPool`), which the agent adopts whole a frame or two later; until then
 //! it stands on its flat floor at the ground. Asked again once the pelvis is half a patch from the last one. No physics
@@ -11,8 +11,8 @@ use bevy_tasks::futures::check_ready;
 use bevy_tasks::{AsyncComputeTaskPool, Task};
 use mw_delirium::delirium::collision::Collision;
 use mw_delirium::ground::{Ground, Patch, build};
-use sf_physics_bevy::Physics;
-use sf_physics_bevy::sf_physics::Layer;
+use ol_physics_bevy::Physics;
+use ol_physics_bevy::ol_physics::Layer;
 
 use crate::{DeliriumStats, SimFrame};
 

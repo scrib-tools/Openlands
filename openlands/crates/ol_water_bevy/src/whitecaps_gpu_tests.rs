@@ -1,13 +1,13 @@
 //! The whitecap pass on the GPU (headless wgpu: `water_fft.wesl`, then `water_whitecaps.wesl`) against its CPU twin
-//! (`sf_water::whitecaps::FoldTwin`), and what an override of its settings does to the uniform.
+//! (`ol_water::whitecaps::FoldTwin`), and what an override of its settings does to the uniform.
 #![allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)] // small grids
 
 use std::borrow::Cow;
 
 use bevy_math::Vec4;
 use bevy_render::render_resource::encase::{private::WriteInto, ShaderType, UniformBuffer};
-use sf_water::whitecaps::{foam_step, FoldTwin, FOLD_CASCADES};
-use sf_water::{Cascades, SpectrumParams, WindInput, H0, REPEAT_PERIOD};
+use ol_water::whitecaps::{foam_step, FoldTwin, FOLD_CASCADES};
+use ol_water::{Cascades, SpectrumParams, WindInput, H0, REPEAT_PERIOD};
 use wgpu::util::DeviceExt;
 
 use crate::render::FftUniform;
@@ -59,7 +59,7 @@ fn gpu_map(params: &SpectrumParams, cascades: &Cascades, fold: &FoldUniform) -> 
     let cols: Vec<_> = cols.into_iter().filter(|(b, _)| *b != 1).collect();
     let groups = WHITECAP_PX / 8;
     for (shader, entry, bindings, size) in [("water_fft", "fft_rows", rows, [N, FOLD_CASCADES as u32]), ("water_fft", "fft_cols", cols, [N, FOLD_CASCADES as u32]), ("water_whitecaps", "whitecap_fold", caps, [groups, groups])] {
-        let wgsl = crate::shader_tests::compile(&format!("sf_water_bevy::shaders::{shader}"), &[]).expect("links");
+        let wgsl = crate::shader_tests::compile(&format!("ol_water_bevy::shaders::{shader}"), &[]).expect("links");
         let module = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: None, source: wgpu::ShaderSource::Wgsl(Cow::Owned(wgsl)) });
         let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor { label: None, layout: None, module: &module, entry_point: Some(entry), compilation_options: wgpu::PipelineCompilationOptions::default(), cache: None });
         let entries: Vec<_> = bindings.into_iter().map(|(binding, resource)| wgpu::BindGroupEntry { binding, resource }).collect();

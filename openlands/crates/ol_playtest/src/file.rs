@@ -5,7 +5,7 @@ use std::fmt;
 use ron::value::RawValue;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
-use sf_vfs::{DirEntry, Vfs, VfsPath};
+use ol_vfs::{DirEntry, Vfs, VfsPath};
 
 use crate::{EventLog, Sight};
 

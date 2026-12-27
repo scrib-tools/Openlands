@@ -1,10 +1,10 @@
 # Rig profile: limb chains for any skeleton (creatures first-class)
 
 Status: core built 2026-10-12 (see "As implemented"); mover parts not built
-Crates: `sf_anim` (new module `rig`: `RigProfile`, auto-detection, the
-`rig.profile` bake step), `sf_anim_graph` (ops read limbs from the
-profile), `sf_controller` (mover modes and shapes per profile),
-`sf_character` (the humanoid map produces a profile)
+Crates: `ol_anim` (new module `rig`: `RigProfile`, auto-detection, the
+`rig.profile` bake step), `ol_anim_graph` (ops read limbs from the
+profile), `ol_controller` (mover modes and shapes per profile),
+`ol_character` (the humanoid map produces a profile)
 
 ## Goal
 
@@ -50,7 +50,7 @@ template); learned quadruped controllers (MANN, below) before data exists.
 
 ```rust
 /// Per skeleton (bake product of `rig.profile`, next to `skeleton.cook`).
-/// Character space: Y up, facing +Z (sf_anim's convention).
+/// Character space: Y up, facing +Z (ol_anim's convention).
 pub struct RigProfile {
     pub template: RigTemplate,          // Biped | Quadruped | Multiped | Flyer | Floater | Swimmer | Serpent | Rolling | Custom(name)
     pub root_motion: u16,               // joint
@@ -153,10 +153,10 @@ volumes, M6 queries). Rolling creatures use root motion only.
 ## Interfaces
 
 ```rust
-// sf_anim::rig
+// ol_anim::rig
 pub fn detect_profile(skeleton: &Skeleton, hints: &RigHints) -> Result<RigProfile, RigError>;
 pub trait AnimRules { /* existing */ fn rig_hints(&self, _skeleton: &str) -> RigHints { RigHints::default() } }
-// sf_anim_graph: GraphRules (animgraph.compile) gains
+// ol_anim_graph: GraphRules (animgraph.compile) gains
 fn profile(&self, skeleton: &str) -> Option<RigProfile>;
 // and graph assets may write `legs: Profile` / `limbs: Profile(support)` instead of listing joints.
 ```
@@ -167,7 +167,7 @@ serves guar-like, dog-like and cat-like creatures.
 
 ## Proposed changes to character.md (character session owns that file)
 
-1. `RigMap` additionally produces an `sf_anim::RigProfile` (template
+1. `RigMap` additionally produces an `ol_anim::RigProfile` (template
    `Biped`, limbs `leftLeg`/`rightLeg` (support), `leftArm`/`rightArm`,
    spine and neck from the humanoid bones). `extra_chains` become the
    profile's `tails`/`extra`.
@@ -185,8 +185,8 @@ serves guar-like, dog-like and cat-like creatures.
 
 ## Verification
 
-- Unit tests (`sf_anim::rig`): auto-detection on fixtures (the CC0
-  Quaternius humanoid rigs already in `sf_character/tests/data`, plus a
+- Unit tests (`ol_anim::rig`): auto-detection on fixtures (the CC0
+  Quaternius humanoid rigs already in `ol_character/tests/data`, plus a
   CC0 quadruped and a bird rig to add, e.g. from Quaternius' animal packs
   or mesh2motion's rigs) yields the expected limbs, sides, girdles and
   solvers; the report round-trips through RON.
@@ -201,8 +201,8 @@ serves guar-like, dog-like and cat-like creatures.
 
 ## As implemented (anim-rig, 2026-10-12)
 
-- **`sf_anim::rig`**: the data model above, with `RigProfile::build`
-  (shared by detection and `sf_character`: girdles root-most first,
+- **`ol_anim::rig`**: the data model above, with `RigProfile::build`
+  (shared by detection and `ol_character`: girdles root-most first,
   sides, front-to-back orders, generated names `leg_fl`/`leg_bl`
   (two support rows), `leg_l0..` (more), `arm_l`, `wing_l`; poles stored
   as `PoleHint::Axis` in the girdle joint's frame, from the rest bend or a
@@ -211,7 +211,7 @@ serves guar-like, dog-like and cat-like creatures.
   `Measures`), `detect_profile` and `RigHints` (template, limb hints by
   joint names, extra chains, support height, full-profile override). The
   product is postcard (`SFRP` v1); the RON review/override file is read
-  by the adapter into `RigHints::profile` (no RON in `sf_anim` at runtime).
+  by the adapter into `RigHints::profile` (no RON in `ol_anim` at runtime).
 - **Detection rules as built**: helpers are `end`/`twist`-tagged leaves;
   support leaves lie within 5% of the height above the lowest joint and
   are not under a `tail` tag; a leg root is the highest ancestor whose
@@ -236,25 +236,25 @@ serves guar-like, dog-like and cat-like creatures.
   tucked legs); long, flat linear chains are wings; the rest are extra.
   Templates from the counts (2 legs Biped, 4 Quadruped, 6+ Multiped,
   wings with ≤ 2 legs Flyer, legless long chains Serpent).
-- **Solvers** (`sf_anim::ik`): `LimbSolver::{TwoBone, TwoBoneAnkle,
+- **Solvers** (`ol_anim::ik`): `LimbSolver::{TwoBone, TwoBoneAnkle,
   Fabrik, Ccd, None}` with `span()`; `two_bone_ankle_ik` (metatarsal rigid
   to the shin, extra hock bend = `AnkleShare::share` (0.5) × compression
   ratio, then two bones to the toe with the shin+metatarsal virtual bone);
   `solve_limb` with an optional effector rotation; `limb_pole` (animated
   bend, else the axis when the bend is under 5% of the chain).
-- **`rig.profile` step** (`sf_anim::steps`, version 1; key: the skeleton
+- **`rig.profile` step** (`ol_anim::steps`, version 1; key: the skeleton
   product + `AnimRules::rig_hints` bytes). `anim.cook` (version 2) reads it:
   contacts default to the support-limb effectors with thresholds in leg
   lengths (`ContactRules { height: 0.06, speed: 0.35 }`), else every joint
   tagged `foot`/`claw`/`hoof`/`contact` with a leg length estimated from
   the two joints above (0.85 m fallback for a bare joint).
-- **Graph ops** (`sf_anim_graph`): limbs of any length with solver,
+- **Graph ops** (`ol_anim_graph`): limbs of any length with solver,
   girdle and pole (`legs`/`limbs` table, or `profile_limbs: Support | All`
   from the `rig.profile` product, a dynamic input of `animgraph.compile`);
   `FootPlacement` per girdle (`body: Lower | Fit`, `roll`), `StrideWarp`
   per girdle, `SpineBend`, `Lean`, `LimbIk` (rotation targets),
   `ChainIk`. `HandIk` compiles to `LimbIk`.
-- **Measured** (synthetic fixtures, `sf_anim::fixtures`, 60 Hz):
+- **Measured** (synthetic fixtures, `ol_anim::fixtures`, 60 Hz):
   quadruped (digitigrade hind legs) on 10°/20° slopes: foot slide ≤ 0.02
   mm/s, height error p95 1.4 cm, body pitch 9.2°/17.9° (gate 3°);
   stairs (0.15/0.3 m) and 0.3 m steps: slide ≈ 0. Hexapod on 15° and

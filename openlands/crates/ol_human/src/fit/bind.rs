@@ -4,8 +4,8 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use glam::Vec3;
-use sf_character::{SkinSurface, TransferSettings, transfer_weights};
-use sf_model::SkinVertex;
+use ol_character::{SkinSurface, TransferSettings, transfer_weights};
+use ol_model::SkinVertex;
 
 use super::plates::Affine;
 use super::surface::{Place, Surface, off_edges, open_edges, smooth_normals};

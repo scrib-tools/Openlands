@@ -5,9 +5,9 @@
 #![allow(clippy::cast_precision_loss, clippy::cast_possible_truncation, clippy::cast_sign_loss, clippy::many_single_char_names)]
 
 use glam::{Affine3A, IVec3, Quat, Vec3};
-use sf_anim::{RigHints, Skeleton, Trs, detect_profile, fixtures};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_physics::{BodyDesc, CarryEnd, Carrier, GrabMode, GrabResult, HolderLimits, Layer, PhysicsParams, PhysicsWorld, ShapeRef};
+use ol_anim::{RigHints, Skeleton, Trs, detect_profile, fixtures};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_physics::{BodyDesc, CarryEnd, Carrier, GrabMode, GrabResult, HolderLimits, Layer, PhysicsParams, PhysicsWorld, ShapeRef};
 
 use crate::cook::segment_distance_for_tests;
 use crate::{CookParams, RagJointKind, RagdollDef, RagdollInstance, RagdollSettings, SpawnPose, cook};
@@ -242,7 +242,7 @@ fn corpse_dragged_by_the_wrist() {
 
 /// The P7 stretch table: iterations × mass balancing, for the drop and the drag.
 #[test]
-#[ignore = "measurement: cargo test -p sf_ragdoll --release -- --ignored --nocapture"]
+#[ignore = "measurement: cargo test -p ol_ragdoll --release -- --ignored --nocapture"]
 fn stretch_table() {
     let s = fixtures::biped();
     for ratio in [1000.0, 4.0] {
@@ -299,7 +299,7 @@ fn cloth_colliders_below_the_waist() {
     let colliders = d.cloth_colliders(&profile, &rest, waist);
     let names: Vec<&str> = colliders.iter().map(|c| s.name(usize::from(c.joint))).collect();
     println!("cloth colliders below {waist:.2} m: {names:?}");
-    let legs: usize = profile.limbs.iter().filter(|l| matches!(l.kind, sf_anim::LimbKind::Leg(_))).map(|l| l.joints.len()).sum();
+    let legs: usize = profile.limbs.iter().filter(|l| matches!(l.kind, ol_anim::LimbKind::Leg(_))).map(|l| l.joints.len()).sum();
     assert!(colliders.len() >= 5, "pelvis + thighs + shins at least: {names:?}");
     assert!(colliders.iter().any(|c| c.joint == d.bodies[0].joint), "the pelvis body");
     assert!(colliders.len() <= legs + 3, "no arms or head: {names:?}");

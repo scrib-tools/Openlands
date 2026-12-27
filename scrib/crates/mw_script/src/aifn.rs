@@ -2,7 +2,7 @@
 //! `MA2c1`): the interpreter decodes `AIWander`, `AITravel`, `AIEscort[Cell]`, `AIFollow[Cell]`,
 //! `GetAIPackageDone`, `GetCurrentAIPackage`, `StartCombat` and `StopCombat` by name once per table and hands each call to
 //! [`crate::Host::ai`] as an [`AiCall`]. What a package does lives in the host (`mw_rpg` records
-//! the push, the game maps it onto `sf_ai` directives); this module only reads the arguments.
+//! the push, the game maps it onto `ol_ai` directives); this module only reads the arguments.
 //!
 //! Argument semantics ported from `OpenMW` (GPL-3.0) at commit `5f3aafb`,
 //! `apps/openmw/mwscript/aiextensions.cpp` and the signatures in

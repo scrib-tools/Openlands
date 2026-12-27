@@ -1,5 +1,5 @@
 //! What floats and rises under water (`water-below-life.md`): the specks round the eye, the bubbles of the bodies the host lists
-//! ([`Divers`]) and the columns under the falls ([`FallSpray`]), by the rules of the record ([`sf_fx::Below`]). Presentation only. It
+//! ([`Divers`]) and the columns under the falls ([`FallSpray`]), by the rules of the record ([`ol_fx::Below`]). Presentation only. It
 //! asks for effects while the eye is under water ([`EyeMedium`]) and is otherwise still: the bodies alone are followed over it too, so
 //! that an eye which goes under after them sees the air they took down.
 
@@ -12,12 +12,12 @@ use bevy_ecs::prelude::*;
 use bevy_math::{DVec3, Vec3};
 use bevy_time::Time;
 use bevy_transform::components::GlobalTransform;
-use sf_coords::WorldPos;
-use sf_fx::{Below, DiveCue, DiveKind, Diver, DiverNow, FxKey, FxPlace, FxRequest, PlayFx};
-use sf_fx_bevy::FxSystems;
-use sf_records::RecordId;
-use sf_render_order_bevy::EyeMedium;
-use sf_water_bevy::WaterCamera;
+use ol_coords::WorldPos;
+use ol_fx::{Below, DiveCue, DiveKind, Diver, DiverNow, FxKey, FxPlace, FxRequest, PlayFx};
+use ol_fx_bevy::FxSystems;
+use ol_records::RecordId;
+use ol_render_order_bevy::EyeMedium;
+use ol_water_bevy::WaterCamera;
 
 use crate::FallSpray;
 
@@ -84,7 +84,7 @@ impl Runs {
 
 fn key_of(of: &impl Hash) -> FxKey {
     let mut h = std::hash::DefaultHasher::new();
-    ("sf_water_fx_bevy.below", of).hash(&mut h);
+    ("ol_water_fx_bevy.below", of).hash(&mut h);
     FxKey(h.finish())
 }
 

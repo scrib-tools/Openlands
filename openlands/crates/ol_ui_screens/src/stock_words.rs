@@ -8,8 +8,8 @@
 use std::mem::take;
 
 use bevy_ecs::prelude::*;
-use sf_ui::Localizer;
-use sf_ui_bevy::UiLocalizer;
+use ol_ui::Localizer;
+use ol_ui_bevy::UiLocalizer;
 
 use crate::labels::ScreenLabels;
 use crate::legend::LegendLabels;

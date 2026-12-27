@@ -1,7 +1,7 @@
 //! The effect record: what a file says ([`EffectDef`]) and what is refused ([`EffectDef::check`]).
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError};
+use ol_records::{RecordDb, RecordError};
 
 /// Record kind of an effect; the record id is the name it is asked for by.
 pub const KIND: &str = "sf.fx.effect";
@@ -242,7 +242,7 @@ pub struct Erode {
     pub feather: f32,
 }
 
-/// A sheet of frames, in rows from the top left, as `superfargoth/tools/fluid_sheet` makes them; no colours but numbers. Its upper page:
+/// A sheet of frames, in rows from the top left, as `openlands/tools/fluid_sheet` makes them; no colours but numbers. Its upper page:
 /// R the light of the flame (`color` where it is weak, `core` where it is strong), G how much it covers, B and A the way to the next
 /// frame, right and up (0.5: none). A frame goes over into the next along that way. Half of the cards show it mirrored.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]

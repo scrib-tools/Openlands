@@ -21,22 +21,22 @@ use bevy_log::{error, info, warn};
 use bevy_mesh::{Indices, Mesh, Mesh3d, PrimitiveTopology};
 use bevy_pbr::{MeshMaterial3d, StandardMaterial};
 use glam::{DVec2, DVec3, Vec3};
-use sf_coords::WorldPos;
-use sf_records::RecordId;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Group, Id, Scope, Source, def};
-use sf_tunables_bevy::{Tunables, TunablesAppExt};
-use sf_water::network::save::{self, Answer, NetworkJob, solve_or_load};
-pub use sf_water::network::save::{GroundFn, folder};
-use sf_water::network::spray::Spray;
-use sf_water::network::{self, Inflow, NetworkError, Outlet, Pool, Rest};
-use sf_water::solids::{TileFn, solid_ground};
-use sf_water::{Fall, FallSheet, SheetSettings, WaterLevels, Network, NetworkInput, NetworkMesh, NetworkSettings, WaterBody, WaterKind, WaterShape, WaveTerms, WorldspaceWater};
-use sf_water_bevy::fall::WaterFallSettings;
-use sf_water_bevy::{RestBodies, RestBodySource, RestLevels, WaterMeshSurface, WaterRegionsInput};
-pub use sf_water_fx_bevy::ShadeMarch;
-use sf_world::WorldspaceId;
-use sf_world_bevy::{ActiveWorldspace, WorldspaceRegistry};
-use sf_world_bevy::big_space::prelude::Stationary;
+use ol_coords::WorldPos;
+use ol_records::RecordId;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Group, Id, Scope, Source, def};
+use ol_tunables_bevy::{Tunables, TunablesAppExt};
+use ol_water::network::save::{self, Answer, NetworkJob, solve_or_load};
+pub use ol_water::network::save::{GroundFn, folder};
+use ol_water::network::spray::Spray;
+use ol_water::network::{self, Inflow, NetworkError, Outlet, Pool, Rest};
+use ol_water::solids::{TileFn, solid_ground};
+use ol_water::{Fall, FallSheet, SheetSettings, WaterLevels, Network, NetworkInput, NetworkMesh, NetworkSettings, WaterBody, WaterKind, WaterShape, WaveTerms, WorldspaceWater};
+use ol_water_bevy::fall::WaterFallSettings;
+use ol_water_bevy::{RestBodies, RestBodySource, RestLevels, WaterMeshSurface, WaterRegionsInput};
+pub use ol_water_fx_bevy::ShadeMarch;
+use ol_world::WorldspaceId;
+use ol_world_bevy::{ActiveWorldspace, WorldspaceRegistry};
+use ol_world_bevy::big_space::prelude::Stationary;
 
 /// What [`SHOW`] offers, in the order of [`paint`]'s quantities after the water itself.
 const VIEWS: &[&str] = &["water", "level", "current", "agitation"];
@@ -94,7 +94,7 @@ struct Solved {
     sheet_meshes: Vec<Mesh>,
     mesh: Box<NetworkMesh>,
     /// The rest field flattened for the water level map (`water-seams.md` J4).
-    rest: sf_water::NetworkRest,
+    rest: ol_water::NetworkRest,
     ranges: [[f32; 2]; 3],
     sheets: Vec<FallSheet>,
     sprays: Vec<Spray>,
@@ -222,7 +222,7 @@ pub struct NetworkView(pub usize);
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct NetworkSheet;
 
-/// The droplets and the mist of a sheet ([`sf_water_fx_bevy::FallSpray`]): shown with it.
+/// The droplets and the mist of a sheet ([`ol_water_fx_bevy::FallSpray`]): shown with it.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct NetworkSpray;
 
@@ -237,7 +237,7 @@ pub(crate) fn sheet_settings(app: &mut App) -> SheetSettings {
 /// The side of the pieces a surface is drawn in, registered and read (Restart).
 pub(crate) fn tile_side(app: &mut App) -> f32 {
     // Read by the bake, from the records; here so that it is listed and a file may set it.
-    app.add_tunable(&sf_water::solids::SOLID_GAP_M);
+    app.add_tunable(&ol_water::solids::SOLID_GAP_M);
     let side = app.add_tunable(&network::NETWORK_TILE_M).id();
     app.world().resource::<Tunables>().read(side)
 }
@@ -314,10 +314,10 @@ impl bevy_app::Plugin for WaterNetworksPlugin {
             .insert_resource(Show(show))
             .insert_resource(Draw(draw))
             .init_resource::<NetworkLine>()
-            .init_resource::<sf_water_bevy::fall_foot::WaterFallFeet>()
+            .init_resource::<ol_water_bevy::fall_foot::WaterFallFeet>()
             .add_systems(Update, (arrive, place, feet, view).chain())
             // Where a fall lands: foam and rings. After the people and things are listed, before the water takes the list.
-            .add_systems(bevy_app::PostUpdate, sf_water_bevy::fall_foot::feed_feet.after(crate::reactive_bodies::feed_bodies).before(sf_water_bevy::WaterSystems::Drive).run_if(resource_exists::<sf_water_bevy::reactive::WaterBodies>));
+            .add_systems(bevy_app::PostUpdate, ol_water_bevy::fall_foot::feed_feet.after(crate::reactive_bodies::feed_bodies).before(ol_water_bevy::WaterSystems::Drive).run_if(resource_exists::<ol_water_bevy::reactive::WaterBodies>));
     }
 }
 
@@ -354,18 +354,18 @@ fn solve(waters: &Waters, set: &NetworkSettings, sheet: &SheetSettings, tile_m: 
     let middle = waters.inflows.first().map(|i| i.area.middle()).or_else(|| waters.pools.first().map(|p| p.at));
     let origin = middle.unwrap_or_default().round();
     let mesh = network.mesh(&ground, origin);
-    let rest = sf_water::NetworkRest::of(&network);
+    let rest = ol_water::NetworkRest::of(&network);
     let sheets: Vec<FallSheet> = network.falls().iter().flat_map(|f| f.sheets(&ground, &|p| network.sample(p), origin, sheet)).collect();
     let drawn = mesh.tiles(tile_m).into_iter().map(|tile| {
         let mut drawn = gpu_mesh(&tile);
-        drawn.insert_attribute(sf_water_bevy::mesh::ATTRIBUTE_WATER_FLOW, tile.current.clone());
+        drawn.insert_attribute(ol_water_bevy::mesh::ATTRIBUTE_WATER_FLOW, tile.current.clone());
         drawn
     });
     Ok(Solved {
         drawn: drawn.collect(),
         // 16 x 16 squares a tile.
         levels: Arc::new(network.levels(origin, tile_m / 16.0)),
-        sheet_meshes: sheets.iter().map(sf_water_bevy::fall::sheet_mesh).collect(),
+        sheet_meshes: sheets.iter().map(ol_water_bevy::fall::sheet_mesh).collect(),
         ranges: [0, 1, 2].map(|k| range(&quantity(&mesh, k), k == 0)),
         sprays: sheets.iter().filter_map(Spray::of).collect(),
         feet: sheets.iter().map(network::foot::feet).collect(),
@@ -463,7 +463,7 @@ fn place(mut commands: Commands, (tunables, show): (Res<Tunables>, Res<Show>), m
     let look = regions.and_then(|r| r.looks.get(usize::from(mw_water::optics_index(crate::worldgen_water::LOOK))).copied()).unwrap_or_default();
     for entry in networks.list.values_mut().filter(|e| due(e)) {
         let (Some(kept), Some(world)) = (&entry.kept, registry.get(&entry.worldspace)) else { continue };
-        let (cell, transform) = sf_world_bevy::to_grid(WorldPos::from_f64(DVec3::new(kept.falls.origin.x, 0.0, kept.falls.origin.y)));
+        let (cell, transform) = ol_world_bevy::to_grid(WorldPos::from_f64(DVec3::new(kept.falls.origin.x, 0.0, kept.falls.origin.y)));
         let place = || (cell, transform, Stationary, RenderLayers::layer(world.layer), ChildOf(world.root), Visibility::Hidden);
         let entered = new(entry, world.root);
         if entered {
@@ -488,16 +488,16 @@ fn place(mut commands: Commands, (tunables, show): (Res<Tunables>, Res<Show>), m
         // Each at its own foot, looking downstream.
         for spray in &kept.sprays {
             let foot = spray.at;
-            let (cell, at) = sf_world_bevy::to_grid(WorldPos::from_f64(foot));
-            let at = at.with_rotation(sf_water_fx_bevy::facing(spray.along));
+            let (cell, at) = ol_world_bevy::to_grid(WorldPos::from_f64(foot));
+            let at = at.with_rotation(ol_water_fx_bevy::facing(spray.along));
             let shade = shade(entry.ground.clone(), foot, spray.rise());
-            commands.spawn((NetworkSpray, sf_water_fx_bevy::FallSpray(*spray), shade, cell, at, Stationary, RenderLayers::layer(world.layer), ChildOf(world.root), Visibility::Hidden));
+            commands.spawn((NetworkSpray, ol_water_fx_bevy::FallSpray(*spray), shade, cell, at, Stationary, RenderLayers::layer(world.layer), ChildOf(world.root), Visibility::Hidden));
         }
     }
 }
 
 /// The falls that foam and make rings are those of the worldspace the player is in.
-fn feet(networks: Res<WaterNetworks>, active: Option<Res<ActiveWorldspace>>, mut feet: ResMut<sf_water_bevy::fall_foot::WaterFallFeet>, mut last: Local<Option<(u64, WorldspaceId)>>) {
+fn feet(networks: Res<WaterNetworks>, active: Option<Res<ActiveWorldspace>>, mut feet: ResMut<ol_water_bevy::fall_foot::WaterFallFeet>, mut last: Local<Option<(u64, WorldspaceId)>>) {
     let here = active.and_then(|a| a.0.clone()).unwrap_or_else(mw_world::ids::exterior);
     if last.as_ref().is_some_and(|(changed, ws)| *changed == networks.changed && *ws == here) {
         return;
@@ -507,17 +507,17 @@ fn feet(networks: Res<WaterNetworks>, active: Option<Res<ActiveWorldspace>>, mut
 }
 
 /// What the land lets through of a light to the spray at `foot`: the ground's shadow height there toward the light
-/// ([`sf_terrain_bevy::sf_terrain::shadow`], as the far shadow map has it), against the spray from the water up to `rise`. The ground
+/// ([`ol_terrain_bevy::ol_terrain::shadow`], as the far shadow map has it), against the spray from the water up to `rise`. The ground
 /// alone: no rocks, trees or houses.
 #[must_use]
 #[allow(clippy::cast_possible_truncation)]
-pub fn shade(ground: GroundFn, foot: DVec3, rise: f64) -> sf_water_fx_bevy::FallShade {
-    use sf_terrain_bevy::sf_terrain::shadow::{ShadowMarch, shadow_height, visibility};
+pub fn shade(ground: GroundFn, foot: DVec3, rise: f64) -> ol_water_fx_bevy::FallShade {
+    use ol_terrain_bevy::ol_terrain::shadow::{ShadowMarch, shadow_height, visibility};
     /// Half the sun's disc, metres of penumbra for a metre to what casts the shadow.
     const PENUMBRA: f32 = 0.005; // tunables: const (physics: the sun is 0.53 degrees wide)
     /// The first look at the ground, metres from the foot.
     const FIRST: f64 = 1.0; // tunables: const (maths: closer is the spray's own cliff and pool)
-    sf_water_fx_bevy::FallShade(Arc::new(move |toward, march| {
+    ol_water_fx_bevy::FallShade(Arc::new(move |toward, march| {
         if f64::from(march.reach_m) <= FIRST {
             return 1.0;
         }

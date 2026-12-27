@@ -5,10 +5,10 @@
 
 use std::collections::BTreeMap;
 
-use sf_nav::LinkLimits;
-use sf_records::{RecordDb, RecordError};
+use ol_nav::LinkLimits;
+use ol_records::{RecordDb, RecordError};
 
-/// `sf_records` kind of the host key -> moves rows.
+/// `ol_records` kind of the host key -> moves rows.
 pub const MOVES_OF_KIND: &str = "sf.ai.moves_of";
 
 /// Registers [`MOVES_OF_KIND`]. Call once before loading mods.
@@ -49,7 +49,7 @@ impl MovesOf {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sf_records::{RecordFormat, apply_record_file};
+    use ol_records::{RecordFormat, apply_record_file};
 
     #[test]
     fn the_first_key_with_a_row_decides_and_a_bad_row_is_refused_alone() {

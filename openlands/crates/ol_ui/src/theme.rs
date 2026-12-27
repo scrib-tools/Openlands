@@ -1,6 +1,6 @@
 //! The player's pick of a theme, plain data: which `ui.theme` record is in force, and the list the options screen offers.
 
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, def};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, def};
 
 /// `ui.theme.active`: the id of a `ui.theme` record. The default is the framework's own (`UiSettings`); a game's mod names
 /// its theme with an `sf.tunable` record, which is also what an id nobody defines falls back to.
@@ -26,4 +26,4 @@ pub const FRAMES_ACTIVE: Def<&'static str> = def!(text "ui.frames.active" = "def
 pub const FRAME_SETS: &str = "ui.frame_sets";
 
 /// Every tunable of the theme.
-pub const THEME_TUNABLES: &[&dyn sf_tunables::AnyDef] = &[&THEME_ACTIVE, &FRAMES_ACTIVE];
+pub const THEME_TUNABLES: &[&dyn ol_tunables::AnyDef] = &[&THEME_ACTIVE, &FRAMES_ACTIVE];

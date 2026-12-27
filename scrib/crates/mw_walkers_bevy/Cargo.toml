@@ -10,7 +10,7 @@ publish = false
 doctest = false
 
 [dependencies]
-# Sub-crates, as the framework's plugin crates take them (superfargoth ARCHITECTURE §8b rule 6).
+# Sub-crates, as the framework's plugin crates take them (openlands ARCHITECTURE §8b rule 6).
 bevy_app = { workspace = true, features = ["std"] }
 bevy_asset.workspace = true
 bevy_camera.workspace = true
@@ -35,63 +35,63 @@ mw_graphs.workspace = true
 mw_physics.workspace = true
 mw_world.workspace = true
 # `visibility` (MA18): the action state's `Mode` (sneak).
-sf_action.workspace = true
-sf_action_bevy.workspace = true
-sf_ai.workspace = true
-sf_ai_bevy.workspace = true
+ol_action.workspace = true
+ol_action_bevy.workspace = true
+ol_ai.workspace = true
+ol_ai_bevy.workspace = true
 # `sight` (LW4b2): the `crime.stealth.*` tunables as the sight rules (`CrimeStealthPlugin`).
-sf_crime_bevy.workspace = true
+ol_crime_bevy.workspace = true
 # `slot_use`: a seat clip's baked root motion bent onto the seat (`WarpPlan`).
-sf_anim.workspace = true
-sf_anim_bevy.workspace = true
+ol_anim.workspace = true
+ol_anim_bevy.workspace = true
 # `slot_use` (AI14d): the seat pose on the humanoid graph's full-body montage slot.
-sf_anim_graph.workspace = true
-sf_bake.workspace = true
-sf_camera.workspace = true
-sf_camera_bevy.workspace = true
+ol_anim_graph.workspace = true
+ol_bake.workspace = true
+ol_camera.workspace = true
+ol_camera_bevy.workspace = true
 # `hurt` (MA15b): a landed hit (`HitLanded`) as damage NPC perception reads.
-sf_combat_bevy.workspace = true
+ol_combat_bevy.workspace = true
 # `light_inputs` (MA16): `Readiness`, whether a held torch shows.
-sf_character.workspace = true
-sf_character_bevy = { workspace = true, features = ["world"] }
-sf_controller = { workspace = true }
-sf_controller_bevy = { workspace = true }
-sf_coords.workspace = true
+ol_character.workspace = true
+ol_character_bevy = { workspace = true, features = ["world"] }
+ol_controller = { workspace = true }
+ol_controller_bevy = { workspace = true }
+ol_coords.workspace = true
 # `send_to` (AI12h): the `ai.sendto` console verb.
-sf_console_bevy.workspace = true
-sf_diag_bevy.workspace = true
-sf_ids.workspace = true
+ol_console_bevy.workspace = true
+ol_diag_bevy.workspace = true
+ol_ids.workspace = true
 # `slot_use` (AI14d): NPCs claim and use chairs (claim table, slot index, seat clip sets).
-sf_interaction_bevy.workspace = true
+ol_interaction_bevy.workspace = true
 # `nav` (nav.md NV4c): the navmesh resource, its baked ring, `nav.stats` and `nav.draw` gizmos.
-sf_nav.workspace = true
-sf_nav_bake.workspace = true
-sf_nav_bevy = { workspace = true }
-sf_nav_recast.workspace = true
-sf_people_bevy.workspace = true
-sf_physics = { workspace = true }
-sf_physics_bevy = { workspace = true, features = ["controller", "ragdoll"] }
-sf_ragdoll.workspace = true
-sf_records.workspace = true
+ol_nav.workspace = true
+ol_nav_bake.workspace = true
+ol_nav_bevy = { workspace = true }
+ol_nav_recast.workspace = true
+ol_people_bevy.workspace = true
+ol_physics = { workspace = true }
+ol_physics_bevy = { workspace = true, features = ["controller", "ragdoll"] }
+ol_ragdoll.workspace = true
+ol_records.workspace = true
 # `slot_use` (AI14d): an NPC's `InteractionUser` names it by its script handle.
-sf_script.workspace = true
+ol_script.workspace = true
 # RG-P5b `physics_rocks`: library rocks' collision from the variant hulls (`Libraries`; Bevy-free, no features).
-sf_rockgen.workspace = true
+ol_rockgen.workspace = true
 # Trunks of stand-in plants as shapes (`physics::add_plant_shapes`).
-sf_worldgen.workspace = true
+ol_worldgen.workspace = true
 # `light_inputs` (MA16): `CurrentSky`, the sky state from clock and weather NPC light perception reads.
-sf_sky_bevy.workspace = true
+ol_sky_bevy.workspace = true
 # `visibility` (MA18): the player's sheet (Sneak skill, Chameleon) for sight's stat modifiers.
-sf_stats_bevy.workspace = true
-sf_terrain_bevy.workspace = true
+ol_stats_bevy.workspace = true
+ol_terrain_bevy.workspace = true
 # `mw.ai.wander.*` tunables (MA3 wander feel) and the `ai.exec.*` binding the wander drive reads.
-sf_tunables_bevy.workspace = true
-sf_vfs.workspace = true
-sf_world.workspace = true
-sf_world_bevy.workspace = true
+ol_tunables_bevy.workspace = true
+ol_vfs.workspace = true
+ol_world.workspace = true
+ol_world_bevy.workspace = true
 tes3 = { workspace = true, features = ["esp"] }
 # `GameView`: the camera that shows the game, next to off-screen ones.
-sf_view_bevy.workspace = true
+ol_view_bevy.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]
@@ -104,13 +104,13 @@ mw_interaction.workspace = true
 mw_records.workspace = true
 mw_vfs.workspace = true
 # The knockdown routing test: an animator on the fixture biped (a compiled one-clip graph).
-sf_anim_graph = { workspace = true }
+ol_anim_graph = { workspace = true }
 # AI11e: the schedule tests resolve a window against a calendar.
-sf_calendar.workspace = true
+ol_calendar.workspace = true
 # MA15b: the hurt tests build a `HitLanded` (its guard, side, tier and damage types).
-sf_combat.workspace = true
+ol_combat.workspace = true
 # AI14f: the door pass tests answer the shell's activations as the scripts would.
-sf_script_bevy.workspace = true
+ol_script_bevy.workspace = true
 # `nav_tiles`: a made-up bake in a folder of its own.
 tempfile.workspace = true
 

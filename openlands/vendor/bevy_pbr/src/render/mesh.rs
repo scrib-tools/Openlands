@@ -23,7 +23,7 @@ use bevy_ecs::{
     prelude::*,
     query::{QueryData, ROQueryItem},
     relationship::RelationshipSourceCollection,
-    // superfargoth patch (bevyengine/bevy#25978)
+    // openlands patch (bevyengine/bevy#25978)
     system::{lifetimeless::*, SystemParam, SystemParamItem},
 };
 use bevy_image::TextureFormatPixelInfo;
@@ -33,7 +33,7 @@ use bevy_light::{
 };
 use bevy_math::{Affine3, Affine3Ext, Rect, UVec2, Vec3, Vec4};
 use bevy_mesh::{
-    // superfargoth patch (bevyengine/bevy#25978)
+    // openlands patch (bevyengine/bevy#25978)
     skinning::SkinnedMesh, BaseMeshPipelineKey, Mesh, Mesh3d,
     MeshAttributeCompressionFlags, MeshTag, MeshVertexBufferLayoutRef, VertexAttributeDescriptor,
 };
@@ -58,14 +58,14 @@ use bevy_render::{
             IndirectParametersIndexed, IndirectParametersMetadata, IndirectParametersNonIndexed,
             InstanceInputUniformBuffer, UntypedPhaseIndirectParametersBuffers,
         },
-        // superfargoth patch (own, GS: ranges): `InstanceBatchSpan`.
+        // openlands patch (own, GS: ranges): `InstanceBatchSpan`.
         no_gpu_preprocessing, GetBatchData, GetFullBatchData, InstanceBatchSpan,
         NoAutomaticBatching,
     },
     mesh::{allocator::MeshAllocator, RenderMesh, RenderMeshBufferInfo},
     render_asset::RenderAssets,
     render_phase::{
-        // superfargoth patch (bevyengine/bevy#25978)
+        // openlands patch (bevyengine/bevy#25978)
         BinnedRenderPhasePlugin, BinnedRenderPhaseType, InputUniformIndex, PhaseItem,
         PhaseItemExtraIndex, RenderCommand, RenderCommandResult, SortedRenderPhasePlugin,
         TrackedRenderPass,
@@ -83,7 +83,7 @@ use bevy_utils::{default, Parallel, TypeIdHashMap};
 use core::any::TypeId;
 use core::iter;
 use core::mem::size_of;
-// superfargoth patch (bevyengine/bevy#25978)
+// openlands patch (bevyengine/bevy#25978)
 use core::ops::Range;
 use core::sync::atomic::{AtomicU64, Ordering};
 use indexmap::IndexSet;
@@ -246,7 +246,7 @@ impl Plugin for MeshRenderPlugin {
                 .init_gpu_resource::<ViewKeyCache>()
                 .init_resource::<GpuPreprocessingSupport>()
                 .init_resource::<RenderGpuCulledEntities>()
-                // superfargoth patch (bevyengine/bevy#25978)
+                // openlands patch (bevyengine/bevy#25978)
                 .init_resource::<RenderMeshInstanceBatches>()
                 .add_systems(RenderStartup, skin_uniforms_from_world)
                 .add_systems(
@@ -368,7 +368,7 @@ fn mark_all_meshes_for_reextraction(
 #[derive(Resource, Deref, DerefMut, Default, Debug, Clone)]
 pub struct ViewKeyCache(HashMap<RetainedViewEntity, MeshPipelineKey>);
 
-// superfargoth patch (own: lamp shadow filter)
+// openlands patch (own: lamp shadow filter)
 /// Add to a camera so point and spot light shadows use the 2x2 hardware filter
 /// ([`ShadowFilteringMethod::Hardware2x2`]) while directional lights keep the camera's
 /// [`ShadowFilteringMethod`]. Forward and prepass pipelines only (not deferred lighting, meshlets).
@@ -405,14 +405,14 @@ pub fn check_views_need_specialization(
             Has<ExtractedAtmosphere>,
             Has<ScreenSpaceReflectionsUniform>,
             Has<ContactShadows>,
-            Has<PointSpotShadowsHardware2x2>, // superfargoth patch (own: lamp shadow filter)
-            Has<GiProbeVolumeView>,           // superfargoth patch (own, GI)
-            Has<SurfaceWeatherView>,          // superfargoth patch (own, SW)
-            Has<TerrainBlendView>,            // superfargoth patch (own, TB)
+            Has<PointSpotShadowsHardware2x2>, // openlands patch (own: lamp shadow filter)
+            Has<GiProbeVolumeView>,           // openlands patch (own, GI)
+            Has<SurfaceWeatherView>,          // openlands patch (own, SW)
+            Has<TerrainBlendView>,            // openlands patch (own, TB)
         ),
     )>,
     mut seen_views: Local<HashSet<RetainedViewEntity>>,
-    // superfargoth patch (own, CW-13b: 2D point shadow atlas)
+    // openlands patch (own, CW-13b: 2D point shadow atlas)
     point_shadow_atlas_config: Option<Res<PointShadowAtlasConfig>>,
 ) {
     seen_views.clear();
@@ -431,7 +431,7 @@ pub fn check_views_need_specialization(
         projection,
         distance_fog,
         (has_environment_maps, has_irradiance_volumes),
-        (has_oit, has_atmosphere, has_ssr, has_contact_shadows, has_point_spot_hw2x2, has_gi_probes, has_surface_weather, has_terrain_blend), // superfargoth patch (own: lamp shadow filter; own, GI; own, SW; own, TB)
+        (has_oit, has_atmosphere, has_ssr, has_contact_shadows, has_point_spot_hw2x2, has_gi_probes, has_surface_weather, has_terrain_blend), // openlands patch (own: lamp shadow filter; own, GI; own, SW; own, TB)
     ) in views.iter_mut()
     {
         seen_views.insert(view.retained_view_entity);
@@ -479,7 +479,7 @@ pub fn check_views_need_specialization(
             view_key |= MeshPipelineKey::ATMOSPHERE;
         }
 
-        // superfargoth patch (own: lamp shadow filter)
+        // openlands patch (own: lamp shadow filter)
         if has_point_spot_hw2x2 {
             view_key |= MeshPipelineKey::POINT_SPOT_SHADOWS_HARDWARE_2X2;
         }
@@ -488,22 +488,22 @@ pub fn check_views_need_specialization(
             view_key |= MeshPipelineKey::CONTACT_SHADOWS;
         }
 
-        // superfargoth patch (own, GI)
+        // openlands patch (own, GI)
         if has_gi_probes {
             view_key |= MeshPipelineKey::GI_PROBES;
         }
 
-        // superfargoth patch (own, SW)
+        // openlands patch (own, SW)
         if has_surface_weather {
             view_key |= MeshPipelineKey::SURFACE_WEATHER;
         }
 
-        // superfargoth patch (own, TB)
+        // openlands patch (own, TB)
         if has_terrain_blend {
             view_key |= MeshPipelineKey::TERRAIN_BLEND;
         }
 
-        // superfargoth patch (own, CW-13b: 2D point shadow atlas)
+        // openlands patch (own, CW-13b: 2D point shadow atlas)
         if has_point_shadow_atlas {
             view_key |= MeshPipelineKey::POINT_SHADOW_ATLAS;
         }
@@ -692,7 +692,7 @@ pub struct MeshInputUniform {
     pub pad3: u32,
 }
 
-// superfargoth patch (bevyengine/bevy#25978)
+// openlands patch (bevyengine/bevy#25978)
 impl MeshInputUniform {
     /// Builds the fields that depend only on the mesh and its material binding.
     /// Callers fill in the per-instance fields.
@@ -722,7 +722,7 @@ impl MeshInputUniform {
 
 /// The [`MeshInputUniform`] fields that locate a mesh's data in the
 /// [`MeshAllocator`] slabs.
-// superfargoth patch (own, GS: ranges): `pub(crate)`, so a batch's geometry
+// openlands patch (own, GS: ranges): `pub(crate)`, so a batch's geometry
 // ranges can resolve one mesh each (`gpu_instance_batch`).
 #[derive(Clone, Copy, Default)]
 pub(crate) struct MeshInputGeometry {
@@ -754,7 +754,7 @@ impl MeshInputGeometry {
 
 /// Packs a material bind group slot and a lightmap slot into
 /// [`MeshInputUniform::material_and_lightmap_bind_group_slot`].
-// superfargoth patch (own, GS: ranges): `pub(crate)` for per-range materials.
+// openlands patch (own, GS: ranges): `pub(crate)` for per-range materials.
 pub(crate) fn material_and_lightmap_bind_group_slot(material: MaterialBindingId, lightmap_slot: u16) -> u32 {
     let material_slot = u32::from(material.slot);
     debug_assert!(
@@ -781,7 +781,7 @@ impl_atomic_pod!(MeshInputUniform, MeshInputUniformBlob);
 impl_atomic_pod!(PreviousMeshInputUniform, PreviousMeshInputUniformBlob);
 
 /// Information about each mesh instance needed to cull it on GPU.
-// superfargoth patch (bevyengine/bevy#25978)
+// openlands patch (bevyengine/bevy#25978)
 #[derive(ShaderType, Pod, Zeroable, Clone, Copy)]
 #[repr(C)]
 pub struct MeshCullingData {
@@ -877,10 +877,10 @@ bitflags::bitflags! {
         ///
         /// This will be `u16::MAX` if this mesh has no LOD.
         const LOD_INDEX_MASK              = (1 << 16) - 1;
-        /// superfargoth patch (own, TB): the instance blends into the ground where it meets it, in
+        /// openlands patch (own, TB): the instance blends into the ground where it meets it, in
         /// a view with a `TerrainBlendView` (`TerrainBlendReceiver`, `GpuBatchedMeshRange::flags`).
         const TERRAIN_BLEND               = 1 << 26;
-        /// superfargoth patch (own, SW): moss may grow on the instance (`SurfaceGrowthReceiver`, `GpuBatchedMeshRange::flags`).
+        /// openlands patch (own, SW): moss may grow on the instance (`SurfaceGrowthReceiver`, `GpuBatchedMeshRange::flags`).
         const SURFACE_GROWTH              = 1 << 25;
         /// Whether visibility ranges use the center of the AABB to compute
         /// distance from the camera.
@@ -1365,7 +1365,7 @@ pub struct RenderMeshInstancesCpu(MainEntityHashMap<RenderMeshInstanceCpu>);
 #[derive(Default, Deref, DerefMut)]
 pub struct RenderMeshInstancesGpu(MainEntityHashMap<RenderMeshInstanceGpu>);
 
-// superfargoth patch (bevyengine/bevy#25978)
+// openlands patch (bevyengine/bevy#25978)
 /// A batch of GPU-authored mesh instances rendered as a single
 /// indirect draw.
 #[derive(Clone, Debug)]
@@ -1374,10 +1374,10 @@ pub struct RenderMeshInstanceBatch {
     /// Empty until the renderer can initialize this frame's inputs.
     pub input_range: Range<u32>,
     pub world_center: Vec3,
-    // superfargoth patch (own, GS: instance fade)
+    // openlands patch (own, GS: instance fade)
     /// Its instances dither out by their tags (`GpuBatchInstanceFade`).
     pub instance_fade: bool,
-    // superfargoth patch (own, GS: ranges)
+    // openlands patch (own, GS: ranges)
     /// One entry per geometry range, in slot order, together tiling
     /// `input_range`. A batch with no ranges has exactly one span, the whole
     /// batch (upstream #25978). Empty when the batch is not drawable this
@@ -1741,7 +1741,7 @@ impl RenderMeshInstanceGpuBuilder {
         };
         self.shared.material_bindings_index = mesh_material_binding_id;
 
-        // superfargoth patch (bevyengine/bevy#25978)
+        // openlands patch (bevyengine/bevy#25978)
         let geometry =
             MeshInputGeometry::new(mesh_allocator, self.shared.asset_id.into()).unwrap_or_default();
         let current_skin_index = match skin_uniforms.skin_byte_offset(entity) {
@@ -1764,7 +1764,7 @@ impl RenderMeshInstanceGpuBuilder {
             None => u32::MAX,
         };
 
-            // superfargoth patch (bevyengine/bevy#25978)
+            // openlands patch (bevyengine/bevy#25978)
         // Create the mesh input uniform.
         let mesh_input_uniform = MeshInputUniform {
             world_from_local: self.world_from_local.to_transpose(),
@@ -1891,7 +1891,7 @@ impl MeshCullingData {
     ///
     /// If no AABB is provided, an infinitely-large one is conservatively
     /// chosen.
-    // superfargoth patch (bevyengine/bevy#25978)
+    // openlands patch (bevyengine/bevy#25978)
     pub(crate) fn new(aabb: Option<&Aabb>) -> Self {
         match aabb {
             Some(aabb) => MeshCullingData {
@@ -2072,8 +2072,8 @@ pub fn extract_meshes_for_cpu_building(
             Has<NoAutomaticBatching>,
             Option<&VisibilityRange>,
             Option<&RenderLayers>,
-            Has<TerrainBlendReceiver>, // superfargoth patch (own, TB)
-            Has<SurfaceGrowthReceiver>, // superfargoth patch (own, SW)
+            Has<TerrainBlendReceiver>, // openlands patch (own, TB)
+            Has<SurfaceGrowthReceiver>, // openlands patch (own, SW)
         )>,
     >,
 ) {
@@ -2094,8 +2094,8 @@ pub fn extract_meshes_for_cpu_building(
             no_automatic_batching,
             visibility_range,
             render_layers,
-            terrain_blend, // superfargoth patch (own, TB)
-            surface_growth, // superfargoth patch (own, SW)
+            terrain_blend, // openlands patch (own, TB)
+            surface_growth, // openlands patch (own, SW)
         )| {
             if !view_visibility.get() {
                 return;
@@ -2114,9 +2114,9 @@ pub fn extract_meshes_for_cpu_building(
                 not_shadow_receiver,
                 transmitted_receiver,
             );
-            // superfargoth patch (own, TB)
+            // openlands patch (own, TB)
             mesh_flags.set(MeshFlags::TERRAIN_BLEND, terrain_blend);
-            mesh_flags.set(MeshFlags::SURFACE_GROWTH, surface_growth); // superfargoth patch (own, SW)
+            mesh_flags.set(MeshFlags::SURFACE_GROWTH, surface_growth); // openlands patch (own, SW)
 
             let mesh_material = mesh_material_ids.mesh_material(MainEntity::from(entity));
 
@@ -2187,8 +2187,8 @@ type GpuMeshExtractionQuery = (
         Has<NotShadowCaster>,
         Has<NoAutomaticBatching>,
         Has<NoCpuCulling>,
-        Has<TerrainBlendReceiver>, // superfargoth patch (own, TB)
-        Has<SurfaceGrowthReceiver>, // superfargoth patch (own, SW)
+        Has<TerrainBlendReceiver>, // openlands patch (own, TB)
+        Has<SurfaceGrowthReceiver>, // openlands patch (own, SW)
     ),
     Option<Read<VisibilityRange>>,
     Option<Read<RenderLayers>>,
@@ -2224,8 +2224,8 @@ pub fn extract_meshes_for_gpu_building(
                     Changed<NotShadowCaster>,
                     Changed<NoAutomaticBatching>,
                     Changed<NoCpuCulling>,
-                    Changed<TerrainBlendReceiver>, // superfargoth patch (own, TB)
-                    Changed<SurfaceGrowthReceiver>, // superfargoth patch (own, SW)
+                    Changed<TerrainBlendReceiver>, // openlands patch (own, TB)
+                    Changed<SurfaceGrowthReceiver>, // openlands patch (own, SW)
                 )>,
                 Changed<VisibilityRange>,
                 Changed<SkinnedMesh>,
@@ -2247,8 +2247,8 @@ pub fn extract_meshes_for_gpu_building(
         mut removed_visibility_range_query,
         mut removed_skinned_mesh_query,
         mut removed_render_layers_query,
-        mut removed_terrain_blend_query, // superfargoth patch (own, TB)
-        mut removed_surface_growth_query, // superfargoth patch (own, SW)
+        mut removed_terrain_blend_query, // openlands patch (own, TB)
+        mut removed_surface_growth_query, // openlands patch (own, SW)
     ): (
         Extract<RemovedComponents<PreviousGlobalTransform>>,
         Extract<RemovedComponents<Lightmap>>,
@@ -2263,8 +2263,8 @@ pub fn extract_meshes_for_gpu_building(
         Extract<RemovedComponents<VisibilityRange>>,
         Extract<RemovedComponents<SkinnedMesh>>,
         Extract<RemovedComponents<RenderLayers>>,
-        Extract<RemovedComponents<TerrainBlendReceiver>>, // superfargoth patch (own, TB)
-        Extract<RemovedComponents<SurfaceGrowthReceiver>>, // superfargoth patch (own, SW)
+        Extract<RemovedComponents<TerrainBlendReceiver>>, // openlands patch (own, TB)
+        Extract<RemovedComponents<SurfaceGrowthReceiver>>, // openlands patch (own, SW)
     ),
     all_meshes_query: Extract<Query<GpuMeshExtractionQuery>>,
     mut removed_meshes_query: Extract<RemovedComponents<Mesh3d>>,
@@ -2306,8 +2306,8 @@ pub fn extract_meshes_for_gpu_building(
             .chain(removed_visibility_range_query.read())
             .chain(removed_skinned_mesh_query.read())
             .chain(removed_render_layers_query.read())
-            .chain(removed_surface_growth_query.read()) // superfargoth patch (own, SW)
-            .chain(removed_terrain_blend_query.read()), // superfargoth patch (own, TB)
+            .chain(removed_surface_growth_query.read()) // openlands patch (own, SW)
+            .chain(removed_terrain_blend_query.read()), // openlands patch (own, TB)
     );
 
     // We have to skip the meshes in the potential reextraction set if we
@@ -2414,8 +2414,8 @@ fn extract_mesh_for_gpu_building(
             not_shadow_caster,
             no_automatic_batching,
             no_cpu_culling,
-            terrain_blend, // superfargoth patch (own, TB)
-            surface_growth, // superfargoth patch (own, SW)
+            terrain_blend, // openlands patch (own, TB)
+            surface_growth, // openlands patch (own, SW)
         ),
         visibility_range,
         render_layers,
@@ -2446,9 +2446,9 @@ fn extract_mesh_for_gpu_building(
         not_shadow_receiver,
         transmitted_receiver,
     );
-    // superfargoth patch (own, TB)
+    // openlands patch (own, TB)
     mesh_flags.set(MeshFlags::TERRAIN_BLEND, terrain_blend);
-    mesh_flags.set(MeshFlags::SURFACE_GROWTH, surface_growth); // superfargoth patch (own, SW)
+    mesh_flags.set(MeshFlags::SURFACE_GROWTH, surface_growth); // openlands patch (own, SW)
 
     // Calculate shared mesh data.
     let shared = RenderMeshInstanceSharedFlat::for_gpu_building(
@@ -2543,22 +2543,22 @@ impl<'a> Iterator for AtomicU64ZeroBitIter<'a> {
     }
 }
 
-// superfargoth patch (own: CPU-listed shadow views)
+// openlands patch (own: CPU-listed shadow views)
 /// Render-world resource: point-light cube faces take no [`NoCpuCulling`]
 /// meshes, because the app lists every caster of each point light in its
-/// `CubemapVisibleEntities` itself (`sf_shadow_cache_bevy`: its static casters
+/// `CubemapVisibleEntities` itself (`ol_shadow_cache_bevy`: its static casters
 /// come from the cache's own lists, so cached faces don't redraw them and each
 /// capture doesn't queue every GPU-culled mesh). Absent: stock (every
 /// GPU-culled mesh joins every face). Spot lights and cascades are unaffected.
 #[derive(Resource, Clone, Copy, Debug, Default)]
 pub struct CpuListedPointShadowCasters;
 
-// superfargoth patch (own: CPU-listed shadow views)
+// openlands patch (own: CPU-listed shadow views)
 /// Whether a shadow subview is one Bevy made for its light (a point light's
 /// six faces, a spot light's view, a directional light's cascades) and so
 /// takes the GPU-culled meshes. A subview a plugin added to the light's (or a
 /// view anchor's) tables carries its caster list itself (the cache's capture
-/// faces, `sf_sky_bevy::sun_view`'s depth views); being fresh each time, it
+/// faces, `ol_sky_bevy::sun_view`'s depth views); being fresh each time, it
 /// would otherwise have every GPU-culled mesh queued into it on each redraw.
 fn takes_gpu_culled_meshes(
     key: &RetainedViewEntity,
@@ -2576,7 +2576,7 @@ fn takes_gpu_culled_meshes(
     }
 }
 
-// superfargoth patch (own: CPU-listed shadow views)
+// openlands patch (own: CPU-listed shadow views)
 /// Takes every GPU-culled mesh out of a subview that must not hold them (one
 /// collected before the rule applied to it).
 fn drain_gpu_culled_meshes(render_visible_entities: &mut RenderVisibleEntities) {
@@ -2600,7 +2600,7 @@ fn drain_gpu_culled_meshes(render_visible_entities: &mut RenderVisibleEntities) 
 /// views and entities might belong to different render layers.
 pub fn collect_gpu_culled_meshes(
     mut cameras: Query<(Option<&RenderLayers>, &mut RenderVisibleEntities), With<ExtractedView>>,
-    // superfargoth patch (own: CPU-listed shadow views): the light's kind.
+    // openlands patch (own: CPU-listed shadow views): the light's kind.
     mut lights: Query<(
         Option<&RenderLayers>,
         &mut RenderShadowMapVisibleEntities,
@@ -2633,7 +2633,7 @@ pub fn collect_gpu_culled_meshes(
         for (key, (render_visible_entities_added_tick, render_visible_entities)) in
             render_shadow_map_visible_entities.subviews.iter_mut()
         {
-            // superfargoth patch (own: CPU-listed shadow views)
+            // openlands patch (own: CPU-listed shadow views)
             if !takes_gpu_culled_meshes(key, point, directional, cpu_listed_points.is_some()) {
                 drain_gpu_culled_meshes(render_visible_entities);
                 continue;
@@ -3228,7 +3228,7 @@ impl GetBatchData for MeshPipeline {
         SRes<MeshAllocator>,
         SRes<SkinUniforms>,
         SRes<MorphIndices>,
-        // superfargoth patch (bevyengine/bevy#25978)
+        // openlands patch (bevyengine/bevy#25978)
         SRes<RenderMeshInstanceBatches>,
     );
     type BatchSetCompareData = MeshBatchSetCompareData;
@@ -3237,7 +3237,7 @@ impl GetBatchData for MeshPipeline {
     type BufferData = MeshUniform;
 
     fn get_batch_data(
-        // superfargoth patch (bevyengine/bevy#25978)
+        // openlands patch (bevyengine/bevy#25978)
         (mesh_instances, lightmaps, mesh_allocator, skin_uniforms, morph_indices, _): &SystemParamItem<
             Self::Param,
         >,
@@ -3297,7 +3297,7 @@ impl GetFullBatchData for MeshPipeline {
     type BufferInputData = MeshInputUniform;
 
     fn get_index_and_compare_data(
-        // superfargoth patch (bevyengine/bevy#25978)
+        // openlands patch (bevyengine/bevy#25978)
         (mesh_instances, lightmaps, mesh_allocator, _, _, _): &SystemParamItem<Self::Param>,
         main_entity: MainEntity,
     ) -> Option<(
@@ -3332,7 +3332,7 @@ impl GetFullBatchData for MeshPipeline {
     }
 
     fn get_binned_batch_data(
-        // superfargoth patch (bevyengine/bevy#25978)
+        // openlands patch (bevyengine/bevy#25978)
         (mesh_instances, lightmaps, mesh_allocator, skin_uniforms, morph_indices, _): &SystemParamItem<
             Self::Param,
         >,
@@ -3372,7 +3372,7 @@ impl GetFullBatchData for MeshPipeline {
     }
 
     fn get_binned_index(
-        // superfargoth patch (bevyengine/bevy#25978)
+        // openlands patch (bevyengine/bevy#25978)
         (mesh_instances, _, _, _, _, _): &SystemParamItem<Self::Param>,
         main_entity: MainEntity,
     ) -> Option<NonMaxU32> {
@@ -3419,9 +3419,9 @@ impl GetFullBatchData for MeshPipeline {
                 .set(indirect_parameters_offset, indirect_parameters);
         }
     }
-    // superfargoth patch (bevyengine/bevy#25978)
+    // openlands patch (bevyengine/bevy#25978)
 
-    // superfargoth patch (own, GS: ranges)
+    // openlands patch (own, GS: ranges)
     fn get_instance_batch<'a>(
         (_, _, _, _, _, instance_batches): &'a SystemParamItem<Self::Param>,
         main_entity: MainEntity,
@@ -3473,12 +3473,12 @@ bitflags::bitflags! {
         const INVERT_CULLING                    = 1 << 22;
         const PREPASS_READS_MATERIAL            = 1 << 23;
         const CONTACT_SHADOWS                   = 1 << 24;
-        const POINT_SPOT_SHADOWS_HARDWARE_2X2   = 1 << 25; // superfargoth patch (own: lamp shadow filter)
-        const GI_PROBES                         = 1 << 26; // superfargoth patch (own, GI)
-        const SURFACE_WEATHER                   = 1 << 27; // superfargoth patch (own, SW)
-        const POINT_SHADOW_ATLAS                = 1 << 28; // superfargoth patch (own, CW-13b: 2D point shadow atlas)
-        const TERRAIN_BLEND                     = 1 << 29; // superfargoth patch (own, TB)
-        const LAST_FLAG                         = Self::TERRAIN_BLEND.bits(); // superfargoth patch (own, GI; own, SW; own, CW-13b; own, TB)
+        const POINT_SPOT_SHADOWS_HARDWARE_2X2   = 1 << 25; // openlands patch (own: lamp shadow filter)
+        const GI_PROBES                         = 1 << 26; // openlands patch (own, GI)
+        const SURFACE_WEATHER                   = 1 << 27; // openlands patch (own, SW)
+        const POINT_SHADOW_ATLAS                = 1 << 28; // openlands patch (own, CW-13b: 2D point shadow atlas)
+        const TERRAIN_BLEND                     = 1 << 29; // openlands patch (own, TB)
+        const LAST_FLAG                         = Self::TERRAIN_BLEND.bits(); // openlands patch (own, GI; own, SW; own, CW-13b; own, TB)
 
         const ALL_PREPASS_BITS                  = Self::DEPTH_PREPASS.bits()
                                                 | Self::NORMAL_PREPASS.bits()
@@ -3867,22 +3867,22 @@ impl SpecializedMeshPipeline for MeshPipeline {
             shader_defs.push("CONTACT_SHADOWS".into());
         }
 
-        // superfargoth patch (own, GI)
+        // openlands patch (own, GI)
         if key.contains(MeshPipelineKey::GI_PROBES) {
             shader_defs.push("GI_PROBES".into());
         }
 
-        // superfargoth patch (own, SW): main pass only (the prepass pipeline never sees it).
+        // openlands patch (own, SW): main pass only (the prepass pipeline never sees it).
         if key.contains(MeshPipelineKey::SURFACE_WEATHER) {
             shader_defs.push("SURFACE_WEATHER".into());
         }
 
-        // superfargoth patch (own, CW-13b: 2D point shadow atlas)
+        // openlands patch (own, CW-13b: 2D point shadow atlas)
         if key.contains(MeshPipelineKey::POINT_SHADOW_ATLAS) {
             shader_defs.push("POINT_SHADOW_ATLAS".into());
         }
 
-        // superfargoth patch (own, TB): main pass only (the prepass pipeline never sees it).
+        // openlands patch (own, TB): main pass only (the prepass pipeline never sees it).
         if key.contains(MeshPipelineKey::TERRAIN_BLEND) {
             shader_defs.push("TERRAIN_BLEND".into());
         }
@@ -4051,7 +4051,7 @@ impl SpecializedMeshPipeline for MeshPipeline {
             shader_defs.push("LIGHTMAP_BICUBIC_SAMPLING".into());
         }
 
-        // superfargoth patch (own: lamp shadow filter)
+        // openlands patch (own: lamp shadow filter)
         if key.contains(MeshPipelineKey::POINT_SPOT_SHADOWS_HARDWARE_2X2) {
             shader_defs.push("POINT_SPOT_SHADOW_FILTER_HARDWARE_2X2".into());
         }
@@ -4873,7 +4873,7 @@ impl<P: PhaseItem, const I: usize> RenderCommand<P> for SetMeshBindGroup<I> {
     type Param = (
         SRes<RenderDevice>,
         SRes<MeshBindGroups>,
-        // superfargoth patch (bevyengine/bevy#25978)
+        // openlands patch (bevyengine/bevy#25978)
         RenderMeshDraws<'static>,
         SRes<SkinUniforms>,
         SRes<MorphIndices>,
@@ -4892,7 +4892,7 @@ impl<P: PhaseItem, const I: usize> RenderCommand<P> for SetMeshBindGroup<I> {
         (
             render_device,
             bind_groups,
-            // superfargoth patch (bevyengine/bevy#25978)
+            // openlands patch (bevyengine/bevy#25978)
             mesh_draws,
             skin_uniforms,
             morph_indices,
@@ -4903,7 +4903,7 @@ impl<P: PhaseItem, const I: usize> RenderCommand<P> for SetMeshBindGroup<I> {
         pass: &mut TrackedRenderPass<'w>,
     ) -> RenderCommandResult {
         let bind_groups = bind_groups.into_inner();
-        // superfargoth patch (bevyengine/bevy#25978)
+        // openlands patch (bevyengine/bevy#25978)
         let skin_uniforms = skin_uniforms.into_inner();
         let morph_indices = morph_indices.into_inner();
 
@@ -5035,7 +5035,7 @@ pub struct DrawMesh;
 impl<P: PhaseItem> RenderCommand<P> for DrawMesh {
     type Param = (
         SRes<RenderAssets<RenderMesh>>,
-        // superfargoth patch (bevyengine/bevy#25978)
+        // openlands patch (bevyengine/bevy#25978)
         RenderMeshDraws<'static>,
         SRes<IndirectParametersBuffers>,
         SRes<PipelineCache>,
@@ -5052,7 +5052,7 @@ impl<P: PhaseItem> RenderCommand<P> for DrawMesh {
         _item_query: Option<()>,
         (
             meshes,
-            // superfargoth patch (bevyengine/bevy#25978)
+            // openlands patch (bevyengine/bevy#25978)
             mesh_draws,
             indirect_parameters_buffer,
             pipeline_cache,
@@ -5074,7 +5074,7 @@ impl<P: PhaseItem> RenderCommand<P> for DrawMesh {
         }
 
         let meshes = meshes.into_inner();
-        // superfargoth patch (bevyengine/bevy#25978)
+        // openlands patch (bevyengine/bevy#25978)
         let indirect_parameters_buffer = indirect_parameters_buffer.into_inner();
         let mesh_allocator = mesh_allocator.into_inner();
 

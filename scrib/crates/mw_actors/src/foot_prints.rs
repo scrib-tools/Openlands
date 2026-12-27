@@ -3,8 +3,8 @@
 //! `creature.<id>`, then its model (`mesh.<file name>`, which its kin share). No rule: only the plain oval.
 
 use mw_world::foot_prints::PrintRule;
-use sf_character::CharacterState;
-use sf_records::{RecordDb, RecordId};
+use ol_character::CharacterState;
+use ol_records::{RecordDb, RecordId};
 use tes3::esp::{Creature, Npc};
 
 use crate::equip::{EquipRules, worn_boots};

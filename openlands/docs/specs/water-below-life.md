@@ -20,7 +20,7 @@ Plume depth: search results (papers not openable here) give a bubble cloud `H ~ 
 Journal of Fluid Mechanics paper "Liquid inertia versus bubble cloud buoyancy in circular plunging jet experiments".
 
 ## Reuse check
-- **Ours, enough:** effect files (`sf_fx`, `sf_fx_bevy`: GPU, budget, hot reload). Rise = `gravity` below 0 with `drag` (end speed `9.81 g / drag`), zigzag = `sway`. The surface = the plane of
+- **Ours, enough:** effect files (`ol_fx`, `ol_fx_bevy`: GPU, budget, hot reload). Rise = `gravity` below 0 with `drag` (end speed `9.81 g / drag`), zigzag = `sway`. The surface = the plane of
   `PlayFx::ground` with its up pointing DOWN: `loose_update.wgsl` then lays a rising bubble against the underside for `lies_s`, and it is gone. No new word for that; it needs a test.
 - **Ours, missing:** under water a particle takes the AIR's fog (`TranslucentFog`) and full daylight; the post fogs only what is opaque (`water-translucents.md`). hanabi cannot bind the medium's texture without a slot.
 - Tidewater's wrapped box as a pass of its own: not needed until a count over `fx.max_particles` is wanted.
@@ -31,17 +31,17 @@ Journal of Fluid Mechanics paper "Liquid inertia versus bubble cloud buoyancy in
    In the update stage, per particle, from three more properties (`water`, `water_light`, `water_eye`; `shaders/water_update.wgsl`):
    `c = colour * exp(-sigma_t Kd z) * T + L * (1 - T)`, `T = exp(-sigma_t d)`; `d` = its way to the eye, `z` = its depth, `L` = the post's in-scatter. Additive: without `L`.
    Over the level its size is 0. Its fog params are `NO_FOG`. `L` is unexposed, like lit colour. CPU twin: `EyeMedium::seen`.
-2. **`EyeMedium`** (built), a main-world resource in `sf_render_order_bevy`: `sigma_t`, `L`, `Kd` scale, the eye's depth. `sf_water_bevy` `medium::tell_eye` writes it with what `extract` tells the
+2. **`EyeMedium`** (built), a main-world resource in `ol_render_order_bevy`: `sigma_t`, `L`, `Kd` scale, the eye's depth. `ol_water_bevy` `medium::tell_eye` writes it with what `extract` tells the
    render world, while the post draws and the eye is under the surface; else the resource is not there. Then an effect all of whose emitters are `in_water` is not started, and what runs is stopped;
    the `in_water` part of a mixed one is hidden. The surface is flat for them, at the height it has over the eye: under waves a bubble can vanish a little under or over the drawn water.
-3. **Who asks** (built): `sf_water_fx_bevy/src/below.rs`, fed by the host as `WadingFeet` is: `Divers { rules, bodies: key, mouth, limbs, surface, air, girth }`. Rules: `below` in the record
-   `sf.fx.water` (`sf_fx/src/below.rs`): `drift` (by murk, the mean of `sigma_t`), `breath` (strings of puffs, the time between them from full to empty lungs), `plunge` (by the mouth's speed as it
+3. **Who asks** (built): `ol_water_fx_bevy/src/below.rs`, fed by the host as `WadingFeet` is: `Divers { rules, bodies: key, mouth, limbs, surface, air, girth }`. Rules: `below` in the record
+   `sf.fx.water` (`ol_fx/src/below.rs`): `drift` (by murk, the mean of `sigma_t`), `breath` (strings of puffs, the time between them from full to empty lungs), `plunge` (by the mouth's speed as it
    goes under; it waits `waits_s` for an eye that follows), `trail` (by each limb's way and speed), `plume` (by the landing speed, as many as the fall is wide). Rising ones carry the surface as a
    ground that faces down. Morrowind's feed: `mw_environment_bevy/src/below.rs`; who breathes is whoever has `Drowns` (the player and people).
 4. **Switch** `fx.below.enabled`, off in the game, on in `level-source-sea` with a row on its panel.
 
 ## Slices
-1. **Built.** Word, variant, `EyeMedium`, its writer. Tests: CPU twin exact at three depths and distances (against `sf_water::underwater_colour`); shader text of files without the word unchanged; GPU count: nothing above
+1. **Built.** Word, variant, `EyeMedium`, its writer. Tests: CPU twin exact at three depths and distances (against `ol_water::underwater_colour`); shader text of files without the word unchanged; GPU count: nothing above
    the level, a rising card stops at a plane that faces down.
 2. **Built.** `drift`: `water_specks.ron`, `water_specks_murky.ron`, round the followed eye.
 3. **Built.** `breath`, `plunge`, `trail`: `breath_bubbles.ron`, `plunge_bubbles.ron`, `swim_bubbles.ron`, from the drawn head, hands and feet.

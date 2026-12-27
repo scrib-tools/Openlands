@@ -281,7 +281,7 @@ fn print_how_bright_the_forms_are() {
     let atlas = FormAtlas::bake(&[storm()]);
     let set = FormSet { first: 0, count: FORM_SEEDS };
     let (base_m, thick, cover, map_density, wet) = (250.0, 2_000.0, 0.59, 2.2, 1.0_f32);
-    // The shipped tunables' defaults (`sf_atmos_bevy` light2.rs, shape2.rs).
+    // The shipped tunables' defaults (`ol_atmos_bevy` light2.rs, shape2.rs).
     let light = Light2 {
         steps: 6, step0_m: 80.0, eroded_samples: 2, crease: 0.8, ambient_scale: 2.0, ambient_bottom: 0.55, powder_depth_m: 150.0, strong_silver: true,
         g_fwd: 0.82, g_back: -0.25, fwd_weight: 0.72, sun_scale: 2.0, march_steps: 120, light_lod: false,

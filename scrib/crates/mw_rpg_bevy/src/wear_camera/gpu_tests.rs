@@ -1,4 +1,4 @@
-//! The player's real body, dressed and armed, on a stage (`sf_stage_bevy`) at 1440p: whole, clear around it, never gone
+//! The player's real body, dressed and armed, on a stage (`ol_stage_bevy`) at 1440p: whole, clear around it, never gone
 //! while a piece changes, and what it costs. Run by hand: `cargo test -p mw_rpg_bevy wear_camera::gpu -- --ignored --nocapture`.
 //! How good it looks is the owner's to judge.
 
@@ -12,11 +12,11 @@ use bevy::render::gpu_readback::{Readback, ReadbackComplete};
 use bevy::render::pipelined_rendering::PipelinedRenderingPlugin;
 use bevy::render::render_resource::TextureFormat;
 use bevy::window::ExitCondition;
-use sf_character::{CharacterState, Readiness};
-use sf_character_bevy::{Character, CharacterReadiness, RoleLayers, StageCopy};
-use sf_picture_bevy::{DrawProbe, LightSet, PicturePlugin};
-use sf_records::RecordId;
-use sf_stage_bevy::{StageCamera, StagePicture, StagePlugin, StageShot, StageView};
+use ol_character::{CharacterState, Readiness};
+use ol_character_bevy::{Character, CharacterReadiness, RoleLayers, StageCopy};
+use ol_picture_bevy::{DrawProbe, LightSet, PicturePlugin};
+use ol_records::RecordId;
+use ol_stage_bevy::{StageCamera, StagePicture, StagePlugin, StageShot, StageView};
 
 use super::*;
 
@@ -133,7 +133,7 @@ fn change(app: &mut App, node: Entity, what: &str, apply: impl FnOnce(&mut World
 fn gpu_the_players_dressed_body_stands_on_the_stage_at_1440p() {
     let (Some(baked), Some(game)) = (mw_testkit::bake(), mw_testkit::game()) else { return };
     let mut app = App::new();
-    app.register_asset_source(bevy::asset::io::AssetSourceId::Default, sf_vfs::bevy::asset_source(game.vfs.clone()));
+    app.register_asset_source(bevy::asset::io::AssetSourceId::Default, ol_vfs::bevy::asset_source(game.vfs.clone()));
     app.add_plugins(
         DefaultPlugins
             .set(WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() })
@@ -175,7 +175,7 @@ fn gpu_the_players_dressed_body_stands_on_the_stage_at_1440p() {
     let count = |app: &App| {
         let probe = app.world().resource::<DrawProbe>();
         drawable.set(drawable.get() + usize::from(camera(app).is_some_and(|c| probe.drawable(c))));
-        let waiting = app.world().get_resource::<sf_texture_bevy::TextureStreamer>().map_or(0, sf_texture_bevy::TextureStreamer::offscreen_waiting);
+        let waiting = app.world().get_resource::<ol_texture_bevy::TextureStreamer>().map_or(0, ol_texture_bevy::TextureStreamer::offscreen_waiting);
         sharp.set(sharp.get() + usize::from(waiting == 0));
     };
     let frames = until(&mut app, "the first picture", |app| picture(app).is_some(), count);

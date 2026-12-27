@@ -1,10 +1,10 @@
-//! Bevy side of `sf_rockgen` (spec `docs/specs/rockgen.md`, slice RG-3): rock meshes as Bevy [`Mesh`]es, one
+//! Bevy side of `ol_rockgen` (spec `docs/specs/rockgen.md`, slice RG-3): rock meshes as Bevy [`Mesh`]es, one
 //! entity per LOD with a Bevy [`VisibilityRange`] (engine LOD crossfade: dithered, distance to the camera), and
 //! [`RockMaterial`], a world-axis triplanar PBR material so rocks need no UV unwrap.
 //!
 //! ```ignore
 //! app.add_plugins(RockgenPlugin);
-//! let lods = sf_rockgen::generate_boulder(&params_from_tunables(&store), seed);
+//! let lods = ol_rockgen::generate_boulder(&params_from_tunables(&store), seed);
 //! let meshes: Vec<_> = lods.lods.iter().map(|m| mesh_assets.add(rock_mesh(m))).collect();
 //! let ranges = lod_ranges(size_m, meshes.len(), &RockLodSettings::from_tunables(&store));
 //! for bundle in lod_bundles(&meshes, &materials, &ranges, seed as u32) { commands.spawn((bundle, ChildOf(rock))); }
@@ -36,18 +36,18 @@ use bevy_ecs::prelude::*;
 use bevy_mesh::{Indices, Mesh, Mesh3d, MeshTag, PrimitiveTopology};
 use bevy_pbr::{MaterialPlugin, MeshMaterial3d};
 use bevy_transform::components::Transform;
-use sf_rockgen::boulder::tunables as boulder;
-pub use sf_rockgen::{ClassTable, Family, RockClass};
-use sf_rockgen::{BoulderParams, RockMesh};
-use sf_tunables::{Def, Type};
-use sf_tunables_bevy::{Tunables, TunablesAppExt};
+use ol_rockgen::boulder::tunables as boulder;
+pub use ol_rockgen::{ClassTable, Family, RockClass};
+use ol_rockgen::{BoulderParams, RockMesh};
+use ol_tunables::{Def, Type};
+use ol_tunables_bevy::{Tunables, TunablesAppExt};
 
 /// The far end of the last LOD's range: never culled by distance (a value, not a tunable: "no end").
 // tunables: const (maths: an open range end, not a distance anyone tunes)
 const OPEN_END_M: f32 = 1.0e7;
 
 /// Rock meshes and materials: the material plugin, the shader, and the `rockgen.*` tunables (the boulder
-/// shape set from `sf_rockgen` and this crate's material and LOD set) registered live in the store.
+/// shape set from `ol_rockgen` and this crate's material and LOD set) registered live in the store.
 pub struct RockgenPlugin;
 
 impl Plugin for RockgenPlugin {
@@ -85,7 +85,7 @@ fn sync_materials(tunables: Option<Res<Tunables>>, debug: Res<RockDebug>, mut ma
 }
 
 /// A def's value in `store`, or its default when nobody registered it.
-pub fn read<T: Type + Sync + Copy>(store: &sf_tunables::Tunables, def: &Def<T>) -> T
+pub fn read<T: Type + Sync + Copy>(store: &ol_tunables::Tunables, def: &Def<T>) -> T
 where
     for<'a> T::Read<'a>: Into<T>,
 {
@@ -93,7 +93,7 @@ where
 }
 
 /// The boulder parameters the store holds (`rockgen.boulder.*`, live in the console; a regenerate reads them).
-pub fn params_from_tunables(store: &sf_tunables::Tunables) -> BoulderParams {
+pub fn params_from_tunables(store: &ol_tunables::Tunables) -> BoulderParams {
     BoulderParams {
         size_m: read(store, &boulder::SIZE),
         aspect: read(store, &boulder::ASPECT),
@@ -140,14 +140,14 @@ pub fn params_from_tunables(store: &sf_tunables::Tunables) -> BoulderParams {
     .clamped()
 }
 
-/// Row `class` of `table` (`sf_rockgen::classes`; the built-in table is the eroded family block, platy, cobble,
+/// Row `class` of `table` (`ol_rockgen::classes`; the built-in table is the eroded family block, platy, cobble,
 /// chipped, then the sharp family talus, jagged, columnar, scoria, slab) over `base`; an index past the end gives
 /// `base`.
 pub fn class_params(table: &ClassTable, class: usize, base: BoulderParams) -> BoulderParams {
     table.classes().get(class).map_or(base, |c| c.params(base))
 }
 
-/// A rock mesh as a Bevy mesh: positions, normals, `u32` indices. `sf_rockgen` builds rocks with +Z the short
+/// A rock mesh as a Bevy mesh: positions, normals, `u32` indices. `ol_rockgen` builds rocks with +Z the short
 /// axis; Bevy is +Y up, so (x, y, z) maps to (x, z, -y) (a rotation: winding and handedness kept), and a rock
 /// lies on its flat side.
 pub fn rock_mesh(m: &RockMesh) -> Mesh {
@@ -180,7 +180,7 @@ impl Default for RockLodSettings {
 }
 
 impl RockLodSettings {
-    pub fn from_tunables(store: &sf_tunables::Tunables) -> Self {
+    pub fn from_tunables(store: &ol_tunables::Tunables) -> Self {
         Self {
             lod1_distance: read(store, &tunables::LOD1_DISTANCE),
             growth: read(store, &tunables::LOD_GROWTH),

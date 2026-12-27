@@ -1,7 +1,7 @@
-//! The game's boot layer (`bevyrrowind/docs/specs/app-split.md` slice 2): the mod profile every
+//! The game's boot layer (`scrib/docs/specs/app-split.md` slice 2): the mod profile every
 //! command loads through ([`mods`]), the `bake` command ([`bake`]), the de-lit texture layer
 //! ([`delight`]), dev hot reload ([`hot_reload`]), the Morrowind UI theme ([`ui_theme`]), and the
-//! app's [`mount`] / [`load`] entry points. The `bevyrrowind mods ...` CLI stays in the binary.
+//! app's [`mount`] / [`load`] entry points. The `scrib mods ...` CLI stays in the binary.
 
 pub mod bake;
 pub mod delight;
@@ -17,7 +17,7 @@ pub mod ui_theme;
 
 use mw_install::MorrowindInstall;
 use mw_records::LoadedContent;
-use sf_vfs::Vfs;
+use ol_vfs::Vfs;
 
 /// The app's error type: any error, boxed.
 pub type Result<T = ()> = std::result::Result<T, Box<dyn std::error::Error>>;

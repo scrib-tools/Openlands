@@ -4,16 +4,16 @@
 use bevy_app::App;
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
-use sf_action::{CharacterId, RuleKey};
-use sf_action_bevy::{ActionBody, ActionCharacter};
-use sf_combat::lead::LOST_HOLD_S;
-use sf_combat::sf_tunables::Def;
-use sf_controller::{GroundHit, GroundProbe, ProbeQuery, SurfaceId};
-use sf_coords::WorldPos;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_action::{CharacterId, RuleKey};
+use ol_action_bevy::{ActionBody, ActionCharacter};
+use ol_combat::lead::LOST_HOLD_S;
+use ol_combat::ol_tunables::Def;
+use ol_controller::{GroundHit, GroundProbe, ProbeQuery, SurfaceId};
+use ol_coords::WorldPos;
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use crate::npc::NpcTuning;
-use crate::projectile::SfProjectilePlugin;
+use crate::projectile::OlProjectilePlugin;
 use crate::shot_line::ShotLine;
 use crate::tests::spawn;
 use crate::tests_npc_shot::{DRAW, TABLE, archer, off, playing, range_with, shots};
@@ -34,7 +34,7 @@ impl GroundProbe for Wall {
 
 fn range(wall: Option<f32>) -> (App, Entity) {
     let mut app = range_with(DRAW, TABLE);
-    app.insert_resource(Wall(wall)).add_plugins(SfProjectilePlugin::<Wall>::default());
+    app.insert_resource(Wall(wall)).add_plugins(OlProjectilePlugin::<Wall>::default());
     let e = archer(&mut app, 3, Vec3::Z * 15.0);
     (app, e)
 }
@@ -112,7 +112,7 @@ fn a_friend_who_steps_in_during_the_draw_ends_it_without_a_shot() {
 /// [`range`] with `tunable` set to `value` through the store, as the console does.
 fn range_set(wall: Option<f32>, tunable: &str, value: impl ToString) -> (App, Entity) {
     let mut app = range_with(DRAW, TABLE);
-    app.add_plugins(TunablesPlugin).insert_resource(Wall(wall)).add_plugins(SfProjectilePlugin::<Wall>::default());
+    app.add_plugins(TunablesPlugin).insert_resource(Wall(wall)).add_plugins(OlProjectilePlugin::<Wall>::default());
     app.world_mut().write_message(SetTunable::new(tunable.to_owned(), value.to_string(), SetBy::Console));
     app.update();
     let e = archer(&mut app, 3, Vec3::Z * 15.0);

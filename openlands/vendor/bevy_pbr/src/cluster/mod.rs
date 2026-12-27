@@ -57,7 +57,7 @@ pub const GPU_CLUSTERING_INITIAL_Z_SLICE_LIST_CAPACITY: usize = 1024;
 /// [`GlobalClusterGpuSettings::initial_index_list_capacity`].
 pub const GPU_CLUSTERING_INITIAL_INDEX_LIST_CAPACITY: usize = 65536;
 
-// superfargoth patch (own: GPU clustering buffers kept across frames): process-wide switch, read every
+// openlands patch (own: GPU clustering buffers kept across frames): process-wide switch, read every
 // frame by `prepare_clusters_for_gpu_clustering`; off by default = stock (new buffers every frame); on keeps them
 // (opt-in: benched with no measurable frame win, 2026-12-06).
 static KEEP_GPU_CLUSTER_BUFFERS: core::sync::atomic::AtomicBool =
@@ -611,7 +611,7 @@ impl ViewClusterBindings {
         }
     }
 
-    // superfargoth patch (own: GPU clustering buffers kept across frames): GPU clustering made a new
+    // openlands patch (own: GPU clustering buffers kept across frames): GPU clustering made a new
     // `ViewClusterBindings` per view every frame, so both GPU buffers were created again and the whole
     // index list (zeros, `max_index_list_capacity` u32) was serialised and uploaded every frame. The
     // two helpers below let `prepare_clusters_for_gpu_clustering` keep the bindings while the cluster

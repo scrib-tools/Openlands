@@ -2,7 +2,7 @@
 
 use super::*;
 use bevy_ecs::prelude::Mut;
-use sf_tunables_bevy::sf_tunables::{Availability, def};
+use ol_tunables_bevy::ol_tunables::{Availability, def};
 
 const GROUNDCOVER: Def<bool> = def!(bool "groundcover.enabled" = true);
 const FROXELS: Def<bool> = def!(bool "sky.froxels.enabled" = true);
@@ -166,7 +166,7 @@ fn a_mapped_part_without_its_switch_gets_a_row() {
 
 fn set(app: &mut App, name: &str, on: Option<bool>) -> Result<String, String> {
     app.world_mut().resource_scope(|world, tunables: Mut<Tunables>| {
-        sf_console_bevy::features::set_feature(world, &tunables.0, name, on)
+        ol_console_bevy::features::set_feature(world, &tunables.0, name, on)
     })
     .expect("a registered switch")
 }

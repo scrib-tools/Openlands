@@ -1,6 +1,6 @@
 # Crate graph: rebuild less after a small edit (ROADMAP 1.14, R1-R3)
 
-Status: spec, 2026-12-13 (owner go for "split the bottom of the graph", `bevyrrowind/docs/research/build-speed-2026-12-13.md`
+Status: spec, 2026-12-13 (owner go for "split the bottom of the graph", `scrib/docs/research/build-speed-2026-12-13.md`
 step 2). Nothing built yet. Rules this applies: `build-perf.md` "Crate graph" 1-5; gates in `build-perf.md` "Gates (dev loop)".
 
 ## Goal
@@ -13,39 +13,39 @@ static proof (the numbers from `tools/crate-graph.mjs`) and the gate measurement
 
 Method (to become `tools/crate-graph.mjs`, slice 0): `cargo metadata` resolve graph (normal and build edges, features as the
 app build resolves them; `--workspace` resolves identically, checked), 146 crates. **above** = workspace crates that depend on
-it transitively (equals `cargo tree -i <crate> -e normal --workspace`: `sf_model` 81). **depth** = longest dependency path from
-the crate to the app crate `bevyrrowind`. **commits** = commits touching `<crate>/src` or its `Cargo.toml` since 2026-11-01.
+it transitively (equals `cargo tree -i <crate> -e normal --workspace`: `ol_model` 81). **depth** = longest dependency path from
+the crate to the app crate `scrib`. **commits** = commits touching `<crate>/src` or its `Cargo.toml` since 2026-11-01.
 **score** = above x commits.
 
 | crate | above | depth | commits | score |
 |---|---:|---:|---:|---:|
-| sf_world_bevy | 35 | 11 | 56 | 1960 |
-| sf_interaction | 25 | 11 | 71 | 1775 |
-| sf_world | 76 | 14 | 22 | 1672 |
-| sf_ai | 28 | 11 | 57 | 1596 |
-| sf_sky_bevy | 23 | 10 | 66 | 1518 |
+| ol_world_bevy | 35 | 11 | 56 | 1960 |
+| ol_interaction | 25 | 11 | 71 | 1775 |
+| ol_world | 76 | 14 | 22 | 1672 |
+| ol_ai | 28 | 11 | 57 | 1596 |
+| ol_sky_bevy | 23 | 10 | 66 | 1518 |
 | mw_walkers_bevy | 10 | 6 | 151 | 1510 |
-| sf_anim | 50 | 13 | 24 | 1200 |
-| sf_sky | 34 | 12 | 34 | 1156 |
-| sf_scene | 39 | 12 | 27 | 1053 |
-| sf_interaction_bevy | 14 | 8 | 74 | 1036 |
-| ... sf_tunables | 106 | 15 | 5 | 530 |
-| ... sf_bake | 86 | 16 | 6 | 516 |
-| ... sf_model (rank 30) | 81 | 15 | 6 | 486 |
+| ol_anim | 50 | 13 | 24 | 1200 |
+| ol_sky | 34 | 12 | 34 | 1156 |
+| ol_scene | 39 | 12 | 27 | 1053 |
+| ol_interaction_bevy | 14 | 8 | 74 | 1036 |
+| ... ol_tunables | 106 | 15 | 5 | 530 |
+| ... ol_bake | 86 | 16 | 6 | 516 |
+| ... ol_model (rank 30) | 81 | 15 | 6 | 486 |
 
-**`sf_model` is cold.** Its last source change is 2026-11-16 (a23a7c5f, the pipeline catalog); the six commits since
-2026-11-01 came with the texture and warm-up lanes. It has 81 crates above it because the `bake` features of `sf_world`,
-`sf_terrain`, `sf_controller`, `sf_physics` and `sf_scene` put it (and `sf_bake`) under those cores. Splitting it by change
-frequency gains little while it doesn't change. The 29.4 s of 2026-11-11 is **depth**, not `sf_model`'s own content.
+**`ol_model` is cold.** Its last source change is 2026-11-16 (a23a7c5f, the pipeline catalog); the six commits since
+2026-11-01 came with the texture and warm-up lanes. It has 81 crates above it because the `bake` features of `ol_world`,
+`ol_terrain`, `ol_controller`, `ol_physics` and `ol_scene` put it (and `ol_bake`) under those cores. Splitting it by change
+frequency gains little while it doesn't change. The 29.4 s of 2026-11-11 is **depth**, not `ol_model`'s own content.
 
-**Depth is the cost.** Gates of 2026-11-11 against today's depth: `sf_model` 29.4 s at 15, `sf_world_bevy` 15.5 s at 11,
-`mw_doors_bevy` 12.2 s at 6. With the ~3.5 s base (freshness check 0.8 s, app crate and link 2.7 s, `bevyrrowind/docs/perf.md`
+**Depth is the cost.** Gates of 2026-11-11 against today's depth: `ol_model` 29.4 s at 15, `ol_world_bevy` 15.5 s at 11,
+`mw_doors_bevy` 12.2 s at 6. With the ~3.5 s base (freshness check 0.8 s, app crate and link 2.7 s, `scrib/docs/perf.md`
 "Dev loop") that is **1.1-1.7 s per level**. The 8 s gate allows ~3 levels at that cost. The long chains run through the top:
 
 ```
-sf_world > sf_terrain > sf_controller > sf_physics > sf_ragdoll > mw_physics > mw_bake > mw_assets > mw_doors_bevy
-  > mw_player_bevy > mw_scripts_bevy > mw_rpg_bevy > mw_crime_bevy > mw_exterior_bevy > bevyrrowind
-sf_world_bevy > sf_sky_bevy > sf_precip_bevy > sf_weather_bevy > sf_audio_bevy > mw_doors_bevy > ... (same top)
+ol_world > ol_terrain > ol_controller > ol_physics > ol_ragdoll > mw_physics > mw_bake > mw_assets > mw_doors_bevy
+  > mw_player_bevy > mw_scripts_bevy > mw_rpg_bevy > mw_crime_bevy > mw_exterior_bevy > scrib
+ol_world_bevy > ol_sky_bevy > ol_precip_bevy > ol_weather_bevy > ol_audio_bevy > mw_doors_bevy > ... (same top)
 ```
 
 Three things make that depth:
@@ -57,12 +57,12 @@ Three things make that depth:
    `lamps::LampEmitter`, `cook::read_orms`...). The core `bake` features do the same one level down.
 2. **Thin edges.** 92 edges are carried by a single source line, several on the long chains: `mw_exterior_bevy -> mw_crime_bevy`
    (`mw_crime_bevy::add`, plugin registration), `mw_scripts_bevy -> mw_player_bevy` (one `use` of `Focus`, `UsePresses`),
-   `mw_controls_bevy -> mw_boot_bevy` (`mods::bindings_profile()`), `mw_doors_bevy -> sf_audio_bevy` (`ListenerOutdoors`),
-   `sf_audio_bevy -> sf_weather_bevy`, `sf_ui_screens -> mw_boot_bevy`. Seven edges have no use in `src` at all
-   (`mw_boot_bevy -> mw_graphs`, `mw_delirium_bevy -> sf_world`, `mw_graphs -> mw_nif`, and four app edges that may only
+   `mw_controls_bevy -> mw_boot_bevy` (`mods::bindings_profile()`), `mw_doors_bevy -> ol_audio_bevy` (`ListenerOutdoors`),
+   `ol_audio_bevy -> ol_weather_bevy`, `ol_ui_screens -> mw_boot_bevy`. Seven edges have no use in `src` at all
+   (`mw_boot_bevy -> mw_graphs`, `mw_delirium_bevy -> ol_world`, `mw_graphs -> mw_nif`, and four app edges that may only
    forward features).
 3. **Plugin crates depend on plugin crates.** 43 edges between `mw_*_bevy` crates (712 use lines), and `_bevy` chains in the
-   framework (`sf_world_bevy > sf_nav_bevy > sf_ai_bevy > sf_crime_bevy > mw_walkers_bevy > mw_player_bevy >
+   framework (`ol_world_bevy > ol_nav_bevy > ol_ai_bevy > ol_crime_bevy > mw_walkers_bevy > mw_player_bevy >
    mw_interaction_bevy > mw_exterior_bevy`).
 
 **R1-R3 still exist and grew** (the 2026-11-12 count was "up to 22 crates under `-p mw_boot_bevy`"). A member's own manifest
@@ -71,12 +71,12 @@ above it. Variants per selection, against the app build (`cargo tree -e normal,b
 
 | selection (runs in the build log since 2026-11-15) | our crates in it | built a second time | features that differ |
 |---|---:|---:|---|
-| `-p mw_walkers_bevy` (1656) | 87 | 50 | `sf_vfs/bevy`; `sf_rockgen/bake,collision` |
-| `-p mw_bake` (664) | 53 | 38 | `sf_ids`, `sf_calendar`, `sf_rpg` `bevy`; `sf_character/smooth`; `sf_controller/terrain`; `sf_vfs/bevy` |
+| `-p mw_walkers_bevy` (1656) | 87 | 50 | `ol_vfs/bevy`; `ol_rockgen/bake,collision` |
+| `-p mw_bake` (664) | 53 | 38 | `ol_ids`, `ol_calendar`, `ol_rpg` `bevy`; `ol_character/smooth`; `ol_controller/terrain`; `ol_vfs/bevy` |
 | `-p mw_graphs` (542) | 50 | 35 | same as `mw_bake` |
-| `-p mw_boot_bevy` | 69 | 33 | same, without `sf_vfs` |
-| `-p sf_ai_bevy` (465) | 33 | 21 | the above plus `sf_world`, `sf_scene`, `sf_anim_graph` `bake`; `sf_anim/gltf,bvh`; `debug` of `sf_controller_bevy`, `sf_nav_bevy` |
-| `-p sf_interaction_bevy` (625) | 19 | 12 | `sf_ids`, `sf_rpg` `bevy`; `sf_world/bake`; `sf_anim`; `sf_vfs/bevy` |
+| `-p mw_boot_bevy` | 69 | 33 | same, without `ol_vfs` |
+| `-p ol_ai_bevy` (465) | 33 | 21 | the above plus `ol_world`, `ol_scene`, `ol_anim_graph` `bake`; `ol_anim/gltf,bvh`; `debug` of `ol_controller_bevy`, `ol_nav_bevy` |
+| `-p ol_interaction_bevy` (625) | 19 | 12 | `ol_ids`, `ol_rpg` `bevy`; `ol_world/bake`; `ol_anim`; `ol_vfs/bevy` |
 | `-p mw_player_bevy`, `mw_rpg_bevy`, `mw_devtools_bevy` | 104-127 | 0 | - |
 
 Each variant rebuilds on its own after a low edit: an agent that runs `test -p mw_walkers_bevy` and then the dev build pays
@@ -131,26 +131,26 @@ before it is made). Every slice quotes its before/after.
   above it).
 - **A Bevy integration of a Bevy-free core is a crate, never a feature.** A feature would put `bevy_ecs` into Bevy-free
   selections without `workspace-hack`, so a second Bevy variant would be built. So:
-  - `sf_vfs` `bevy` (one module, `src/bevy.rs`) becomes **`sf_vfs_bevy`** (users `mw_assets`, `mw_boot_bevy`, `mw_viewers_bevy`;
-    expected 17 above, depth 8). `sf_vfs` (92 above) loses `bevy_asset`, `futures-lite` and `async-channel`.
-  - `sf_ids` (`GameClock`), `sf_calendar` (`CalendarView`) and `sf_rpg` (18 messages and resources: `BarkCue`,
+  - `ol_vfs` `bevy` (one module, `src/bevy.rs`) becomes **`ol_vfs_bevy`** (users `mw_assets`, `mw_boot_bevy`, `mw_viewers_bevy`;
+    expected 17 above, depth 8). `ol_vfs` (92 above) loses `bevy_asset`, `futures-lite` and `async-channel`.
+  - `ol_ids` (`GameClock`), `ol_calendar` (`CalendarView`) and `ol_rpg` (18 messages and resources: `BarkCue`,
     `DialogueTick`, `TalkRequest`...) derive Bevy traits behind `bevy`. They become plain types, and one small Bevy crate
-    **`sf_ecs_bridge`** holds generic newtypes `Shared<T>` (`Resource`) and `Msg<T>` (`Message`), each with `Deref`/`DerefMut`.
+    **`ol_ecs_bridge`** holds generic newtypes `Shared<T>` (`Resource`) and `Msg<T>` (`Message`), each with `Deref`/`DerefMut`.
     Call sites change from `Res<GameClock>` to `Res<Shared<GameClock>>`. Users: 11 crates, expected 26 above. One generic
     pair instead of 20 hand-written wrappers; the cores stay in hakari's `final-excludes`.
 - Proof: `variants` prints 0 for the six selections in the table (only the crate itself may differ).
 
 **D3. The bake writer goes to the top (R3 and its game twin).**
-- Each core `bake` feature becomes a `<core>_bake` crate holding today's `bake` module: `sf_world_bake`, `sf_terrain_bake`,
-  `sf_scene_bake`, `sf_lod_bake`, `sf_physics_bake`, `sf_controller_bake`. The core loses `sf_bake`, `sf_model`, `sf_texture`
-  and `rayon`. Runtime crates that read products (`sf_world_bevy` uses `sf_world::bake::BakedIndex`, `DIR_STEP`,
+- Each core `bake` feature becomes a `<core>_bake` crate holding today's `bake` module: `ol_world_bake`, `ol_terrain_bake`,
+  `ol_scene_bake`, `ol_lod_bake`, `ol_physics_bake`, `ol_controller_bake`. The core loses `ol_bake`, `ol_model`, `ol_texture`
+  and `rayon`. Runtime crates that read products (`ol_world_bevy` uses `ol_world::bake::BakedIndex`, `DIR_STEP`,
   `index_model_info`) depend on the `_bake` crate.
 - `mw_bake` splits in two. **`mw_baked`** (Bevy-free) holds what the runtime reads: product keys and constants, `nav`
   classes and areas, the cache root, `profile_name`, readers (`AnimLibrary`, `LampEmitter`, `read_orms`, `read_depths`,
   texture decode, sources). **`mw_bake`** keeps every step and is used only by the app (the `bake` command) and a new top
   plugin **`mw_bake_bevy`** that takes `mw_boot_bevy/src/bake.rs` and the re-bake half of `hot_reload.rs`. The app wires it.
-- Simulated with the thin-edge cuts of D4: `mw_bake` above 18 -> 1, depth 8 -> 1; `mw_graphs` depth 9 -> 5; `sf_model` above
-  81 -> 50; `sf_bake` 86 -> 73.
+- Simulated with the thin-edge cuts of D4: `mw_bake` above 18 -> 1, depth 8 -> 1; `mw_graphs` depth 9 -> 5; `ol_model` above
+  81 -> 50; `ol_bake` 86 -> 73.
 
 **D4. Cut thin edges.** A one-line edge is removed in one of three ways, chosen per edge after reading it: plugin
 registration moves to the app (build-perf rule 4: `mw_crime_bevy::add`); a shared type moves down to the lowest crate both
@@ -159,19 +159,19 @@ resource set by the upper crate. Edges with no use are deleted (or become dev-de
 ranking's top crates first (`chain` lists them).
 
 **D5. Flat plugin layer (phase B, after measuring A).** A `_bevy` plugin crate depends on cores and on a few base plugins
-(`sf_world_bevy`, `sf_diag_bevy`, `sf_tunables_bevy`, `mw_game_core`, `mw_assets`, `mw_boot_bevy`), not on sibling plugins. Shared
+(`ol_world_bevy`, `ol_diag_bevy`, `ol_tunables_bevy`, `mw_game_core`, `mw_assets`, `mw_boot_bevy`), not on sibling plugins. Shared
 components and messages go into the core or into the base crate; plugins meet in the app or in `mw_exterior_bevy`.
-Simulated upper bound with D3 and D4: `sf_world_bevy` depth 11 -> 5, `sf_ai` 11 -> 6, `sf_sky_bevy` 10 -> 4, `sf_anim_graph`
-12 -> 4, `sf_world` 14 -> 8, `sf_model` 15 -> 7.
+Simulated upper bound with D3 and D4: `ol_world_bevy` depth 11 -> 5, `ol_ai` 11 -> 6, `ol_sky_bevy` 10 -> 4, `ol_anim_graph`
+12 -> 4, `ol_world` 14 -> 8, `ol_model` 15 -> 7.
 
-**D6. `sf_model` split (deferred while cold).** If `rank` shows it hot again (more than 4 commits in 30 days), split by side:
-- **`sf_model`** keeps the model and the cooked format: `Model`, `Node`, `MeshData`, `Material`, `AlphaMode`, `Aabb`,
+**D6. `ol_model` split (deferred while cold).** If `rank` shows it hot again (more than 4 commits in 30 days), split by side:
+- **`ol_model`** keeps the model and the cooked format: `Model`, `Node`, `MeshData`, `Material`, `AlphaMode`, `Aabb`,
   `Vertex`, `ModelImporter`, `ImportError`, `ModelInfo`, `Cooked*`, `FormatError`, `DecodedSubmesh`, skin and morph types,
   `LodScreen`/`LodRange`/`lod_ranges`, and step keys.
-- **`sf_model_cook`** takes `cook*`, `CookSettings`, `LodPolicy`, `tangent` (mikktspace), meshopt LODs, the step impls,
+- **`ol_model_cook`** takes `cook*`, `CookSettings`, `LodPolicy`, `tangent` (mikktspace), meshopt LODs, the step impls,
   `catalog`, `uv_density` and `gltf_import`.
-- Runtime readers (`sf_world_bevy`: `catalog` 1, `mw_assets`: `MeshCookStep` 1, `sf_character_bevy`: `cook_rig` 1) are
-  checked one by one with `git grep "sf_model::" -- <crate>/src ':!*test*'`. The cook side should end up under the `_bake`
+- Runtime readers (`ol_world_bevy`: `catalog` 1, `mw_assets`: `MeshCookStep` 1, `ol_character_bevy`: `cook_rig` 1) are
+  checked one by one with `git grep "ol_model::" -- <crate>/src ':!*test*'`. The cook side should end up under the `_bake`
   crates and `mw_bake` only.
 
 **D7. What the gate can reach.** At 1.1-1.7 s per level, a crate needs depth of about 3 or less to meet 8 s. After D5 most
@@ -190,23 +190,23 @@ median of 3), logged in `docs/ledger/build.md`.
 | # | Slice | Proof | Main risk |
 |---|---|---|---|
 | 0 | `tools/crate-graph.mjs` (`rank`, `chain`, `edges`, `variants`, `simulate`) **[built 2026-12-13]** | reprints this spec's tables | none (no compile) |
-| 1 | Root-entry features (D2 first bullet) and the zero-use edges. Manifests only **[built 2026-12-13]** | `variants`: no non-Bevy feature differs in the 6 selections; `hakari generate --diff`, `deny`, `bevy_variants.sh` clean; `--stats` units of `test -p mw_bake --no-run` after a dev build | Bevy-free selections now compile the bake deps of `sf_world` etc. (one shared variant, once) |
-| 2 | `sf_vfs_bevy` | `variants -p mw_walkers_bevy`: 0 differ; `sf_vfs` has no Bevy in `cargo tree -p sf_vfs` | docs naming the feature: `build-perf.md` rule 2 example, `mods.md` |
-| 3 | `sf_ecs_bridge` + `sf_ids`/`sf_calendar`/`sf_rpg` lose `bevy` | `variants` 0 for all six selections; hakari `final-excludes` comment updated | call-site churn in 11 crates; `clock.md` C2 text |
+| 1 | Root-entry features (D2 first bullet) and the zero-use edges. Manifests only **[built 2026-12-13]** | `variants`: no non-Bevy feature differs in the 6 selections; `hakari generate --diff`, `deny`, `bevy_variants.sh` clean; `--stats` units of `test -p mw_bake --no-run` after a dev build | Bevy-free selections now compile the bake deps of `ol_world` etc. (one shared variant, once) |
+| 2 | `ol_vfs_bevy` | `variants -p mw_walkers_bevy`: 0 differ; `ol_vfs` has no Bevy in `cargo tree -p ol_vfs` | docs naming the feature: `build-perf.md` rule 2 example, `mods.md` |
+| 3 | `ol_ecs_bridge` + `ol_ids`/`ol_calendar`/`ol_rpg` lose `bevy` | `variants` 0 for all six selections; hakari `final-excludes` comment updated | call-site churn in 11 crates; `clock.md` C2 text |
 | 4 | `mw_baked` / `mw_bake` / `mw_bake_bevy` (D3) | `rank`: `mw_bake` above 1; gate: touch `mw_bake` ≤ 5 s (app-adjacent) and touch `mw_graphs` before/after | in-process bake and hot re-bake must still run in `cargo dev` (headless test: the plugin is registered by the app) |
-| 5a-f | One `<core>_bake` crate per slice, `sf_world_bake` first, then terrain, scene, lod, physics, controller | `rank`: `sf_model`/`sf_bake` above falls; gate: touch `sf_world` before/after | `cfg(feature = "bake")` tests move with the module; `test_groups.mjs` shards list the new crates |
-| 6.. | Thin-edge cuts, up to 5 edges per slice, chain order | `chain` of `sf_world_bevy`, `sf_interaction`, `sf_ai`: depth falls; gate: touch `sf_world_bevy` | a moved type crosses a lane's scope (see Risks) |
-| B.. | D5 flat plugin layer, one edge group per slice, after A is measured | depth table; gates: touch `sf_world_bevy`, `mw_doors_bevy`, `sf_interaction` | bigger moves of shared components; needs owner-free lanes |
-| C | D6 `sf_model` split, only if hot again | `rank` | none until then |
+| 5a-f | One `<core>_bake` crate per slice, `ol_world_bake` first, then terrain, scene, lod, physics, controller | `rank`: `ol_model`/`ol_bake` above falls; gate: touch `ol_world` before/after | `cfg(feature = "bake")` tests move with the module; `test_groups.mjs` shards list the new crates |
+| 6.. | Thin-edge cuts, up to 5 edges per slice, chain order | `chain` of `ol_world_bevy`, `ol_interaction`, `ol_ai`: depth falls; gate: touch `ol_world_bevy` | a moved type crosses a lane's scope (see Risks) |
+| B.. | D5 flat plugin layer, one edge group per slice, after A is measured | depth table; gates: touch `ol_world_bevy`, `mw_doors_bevy`, `ol_interaction` | bigger moves of shared components; needs owner-free lanes |
+| C | D6 `ol_model` split, only if hot again | `rank` | none until then |
 
-New Bevy-free crates (`mw_baked`, `mw_bake`, the `_bake` crates, `sf_model_cook`) go in `final-excludes.workspace-members` of
-`.config/hakari.toml` **before** `cargo hakari generate && cargo hakari manage-deps`. Bevy crates (`sf_vfs_bevy`, `sf_ecs_bridge`,
+New Bevy-free crates (`mw_baked`, `mw_bake`, the `_bake` crates, `ol_model_cook`) go in `final-excludes.workspace-members` of
+`.config/hakari.toml` **before** `cargo hakari generate && cargo hakari manage-deps`. Bevy crates (`ol_vfs_bevy`, `ol_ecs_bridge`,
 `mw_bake_bevy`) are not excluded. Every manifest slice runs `cargo deny check`, `cargo hakari generate --diff` and
 `bash tools/bevy_variants.sh`, and goes through `ci_push.sh` before main (CONTRIBUTING "Building": manifests are a risky slice).
 
 ## Risks
 
-- **Parallel lanes own these crates** (`sf_world_bevy`, `mw_walkers_bevy`, `mw_bake`, `sf_interaction` are lane hot spots).
+- **Parallel lanes own these crates** (`ol_world_bevy`, `mw_walkers_bevy`, `mw_bake`, `ol_interaction` are lane hot spots).
   A slice registers its scope in `.sessions/`, waits for a free lane on the crates it touches, and lands fast. A file is moved
   with `git mv`, so blame and others' hunks stay readable.
 - **Feature unification:** root-entry features also reach Bevy-free test selections. That is wanted (one variant), but a feature
@@ -224,7 +224,7 @@ New Bevy-free crates (`mw_baked`, `mw_bake`, the `_bake` crates, `sf_model_cook`
 ## Not doing
 
 - **Merging crates** to cut link units (`perf.md` 2026-10-26 option): it lengthens each level and fights rule 5.
-- **Splitting `sf_model` now** (D6 says when).
+- **Splitting `ol_model` now** (D6 says when).
 - **A CI depth check** like the censuses: after phase B, if depth creeps back (`rank` in CI is cheap).
 - **Compiler-side fixes** (relink-don't-rebuild, parallel front end, Cranelift) and hot patching: steps 5-6 of the 12-13 plan.
 - **Dynamic linking of our own crates** in `dev`: not studied here.

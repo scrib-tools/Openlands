@@ -4,7 +4,7 @@
 //! [`MainWeather`] record has none of it: its climates stay independent.
 
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 use crate::state::{CHANNELS, CLOUDS, CUES, FOG, PRECIP, SKY, WIND};
 

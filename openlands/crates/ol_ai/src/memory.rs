@@ -16,13 +16,13 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_ids::{ActorKey, PlayerKey};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::GameTime;
-use sf_rpg::recall::{FactRef, KnownView, RecallSource};
+use ol_ids::{ActorKey, PlayerKey};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::GameTime;
+use ol_rpg::recall::{FactRef, KnownView, RecallSource};
 use smallvec::SmallVec;
 
-/// `sf_records` kind of the fact kinds.
+/// `ol_records` kind of the fact kinds.
 pub const FACT_KIND_KIND: &str = "sf.ai.fact_kind";
 
 /// A deed in the [`MemoryStore`]; never used twice.
@@ -75,7 +75,7 @@ pub struct FactKinds(BTreeMap<RecordId, FactKind>);
 impl FactKinds {
     /// # Errors
     /// The kind is registered already.
-    pub fn register(db: &mut RecordDb) -> Result<(), sf_records::RecordError> {
+    pub fn register(db: &mut RecordDb) -> Result<(), ol_records::RecordError> {
         db.register_serde::<FactKind>(FACT_KIND_KIND)
     }
 
@@ -97,7 +97,7 @@ impl FactKinds {
         self.0.get(kind)
     }
 
-    /// Each kind and whether people pass it on (for [`sf_rpg::recall::validate`]).
+    /// Each kind and whether people pass it on (for [`ol_rpg::recall::validate`]).
     pub fn iter(&self) -> impl Iterator<Item = (&RecordId, &FactKind)> {
         self.0.iter()
     }

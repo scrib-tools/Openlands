@@ -1,11 +1,11 @@
 //! Bevy-free audio core (audio.md): buses, fades, attenuation, sound groups (cues), the music
 //! player, footstep mapping, physics impacts and slides, ambience layers, one-shot draws and the
-//! player's volume mixer (slider curve, mutes, ducking). Playing is `sf_audio_bevy`'s;
+//! player's volume mixer (slider curve, mutes, ducking). Playing is `ol_audio_bevy`'s;
 //! the logic lives here so it is tested without a device.
 
 use std::collections::HashMap;
 
-use sf_records::{RecordDb, RecordError, RecordId};
+use ol_records::{RecordDb, RecordError, RecordId};
 
 mod ambience;
 mod attenuation;
@@ -151,7 +151,7 @@ impl Mixer {
         self.duck[bus.index()]
     }
     /// Buses heard only outdoors: the weather (rain, wind, thunder). Region ambience is drawn
-    /// only outdoors instead (`sf_audio_bevy`), so the Ambience bus stays free for interiors.
+    /// only outdoors instead (`ol_audio_bevy`), so the Ambience bus stays free for interiors.
     pub const fn is_outdoor(bus: Bus) -> bool {
         matches!(bus, Bus::Weather)
     }

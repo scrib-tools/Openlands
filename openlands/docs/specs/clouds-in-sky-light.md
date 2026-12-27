@@ -1,6 +1,6 @@
 # Clouds in the sky's light and reflections
 
-`sky.clouds.env.enabled`, off. Code `superfargoth/crates/sf_atmos_bevy/src/env_clouds.rs`; scene `level-env-clouds`, check ENV-CLOUDS-1.
+`sky.clouds.env.enabled`, off. Code `openlands/crates/ol_atmos_bevy/src/env_clouds.rs`; scene `level-env-clouds`, check ENV-CLOUDS-1.
 Built on 2026-12-25 before this spec, from one engine only; the research below was done afterwards and changed it (see "Design", the flat light).
 
 ## Goal
@@ -48,7 +48,7 @@ How bright the land is under a closed sky is a question nobody had asked: `docs/
 2. The layer is blended over Bevy's cube right before that is filtered (`EnvMapRefresh`, every 8th frame).
 3. **The flat light** (`sky.cloud.ambient_nits`, exposure-tonemap.md) stood in for the deck. Once a camera's cube holds the clouds, its surfaces keep only
    `sky.clouds.env.flat_share` of it (0, as HDRP). The night floor stays. The sky says how much of the ambient
-   is the deck's (`sf_render_order_bevy::DeckShare`). It is taken off in the render world: fog, the water's
+   is the deck's (`ol_render_order_bevy::DeckShare`). It is taken off in the render world: fog, the water's
    inside, spray and particles have no sky map and keep all of it.
 
 Not in it: cirrus, distant rain, height fog. Raster only: Solari reads the cube before the clouds are in.

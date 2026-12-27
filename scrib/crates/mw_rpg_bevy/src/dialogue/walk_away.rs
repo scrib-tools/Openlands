@@ -15,11 +15,11 @@ use bevy_app::App;
 use bevy_ecs::prelude::*;
 use bevy_transform::components::GlobalTransform;
 use mw_game_core::player::PlayerAvatar;
-use sf_character_bevy::CharacterPlacement;
-use sf_rpg::LEAVE_RANGE_M;
-use sf_rpg::talk::TalkCause;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_ui_bevy::ScreenStackRes;
+use ol_character_bevy::CharacterPlacement;
+use ol_rpg::LEAVE_RANGE_M;
+use ol_rpg::talk::TalkCause;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_ui_bevy::ScreenStackRes;
 
 use super::{ActiveTalk, Talkable, key};
 
@@ -83,10 +83,10 @@ mod tests {
     use bevy_app::Update;
     use bevy_transform::components::Transform;
     use mw_rpg::NoSheets;
-    use sf_records::RecordDb;
-    use sf_rpg::ActorKey;
-    use sf_ui_bevy::{UiRegistryRes, UiScreenRoot};
-    use sf_ui_screens::DialogueScreen;
+    use ol_records::RecordDb;
+    use ol_rpg::ActorKey;
+    use ol_ui_bevy::{UiRegistryRes, UiScreenRoot};
+    use ol_ui_screens::DialogueScreen;
     use tes3::esp::Npc;
 
     use super::super::{Rpg, add_ui_router, end_closed_talk, id};
@@ -121,7 +121,7 @@ mod tests {
             .world_mut()
             .spawn((
                 Talkable,
-                CharacterPlacement(sf_world::PlacementId(SPEAKER)),
+                CharacterPlacement(ol_world::PlacementId(SPEAKER)),
                 GlobalTransform::from(Transform::from_xyz(at[0], at[1], at[2])),
             ))
             .id();

@@ -22,7 +22,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use bevy_ecs::component::Mutable;
 use bevy_ecs::prelude::*;
-use sf_script::mlua;
+use ol_script::mlua;
 
 type Boxed = Box<dyn Any + Send + Sync>;
 

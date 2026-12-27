@@ -1,9 +1,9 @@
 //! What sticks in a placement that moves goes along, in the place where it struck; with the streamed place of the tests above. The
-//! thing struck is a loose one, itself put in the world in play. How a door swings with it: `sf_physics_bevy` `rides_tests.rs`.
+//! thing struck is a loose one, itself put in the world in play. How a door swings with it: `ol_physics_bevy` `rides_tests.rs`.
 
 use bevy_math::Quat;
-use sf_physics_bevy::sf_physics::{BodyId, BodyKind, PhysicsWorld};
-use sf_physics_bevy::{ItemPivot, PhysicsStreaming, RIDES_STATE_OWNER, Ride};
+use ol_physics_bevy::ol_physics::{BodyId, BodyKind, PhysicsWorld};
+use ol_physics_bevy::{ItemPivot, PhysicsStreaming, RIDES_STATE_OWNER, Ride};
 
 use super::*;
 

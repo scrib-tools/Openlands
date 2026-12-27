@@ -1,4 +1,4 @@
-//! WA-20 reachability (`superfargoth/docs/specs/water-shafts.md` Verification): the `wa-shafts`
+//! WA-20 reachability (`openlands/docs/specs/water-shafts.md` Verification): the `wa-shafts`
 //! scene's camera 4.5 m under the sea just north of the ship moored at the real Seyda Neen docks
 //! reaches what the underwater light shafts need: it is `Under` on every frame of two minutes of
 //! clear-weather waves, the High tier draws the shafts volume with the switch on by default, the
@@ -26,11 +26,11 @@ use glam::{Affine3A, DVec3, Vec3};
 use mw_environment_bevy::quality_tunables::WaterQuality;
 use mw_water::{WaterIni, optics_records};
 use mw_weather::WeatherType;
-use sf_sky_bevy::SunShadowQuality;
-use sf_sky_bevy::sf_sky::{SkyClock, SkySettings, Weather};
-use sf_vfs::VfsPath;
-use sf_water::{CameraMedium, MediumState, WaterKind, WaterQuery, optics_index_at};
-use sf_water_bevy::{WATER_SHAFTS, WATER_SHAFTS_SLICES, WaterLook};
+use ol_sky_bevy::SunShadowQuality;
+use ol_sky_bevy::ol_sky::{SkyClock, SkySettings, Weather};
+use ol_vfs::VfsPath;
+use ol_water::{CameraMedium, MediumState, WaterKind, WaterQuery, optics_index_at};
+use ol_water_bevy::{WATER_SHAFTS, WATER_SHAFTS_SLICES, WaterLook};
 
 const SCENE: &str = "wa-shafts";
 const CHECK: &str = "WA-20";
@@ -64,7 +64,7 @@ struct Caster {
 }
 
 /// A model's visible (not collision) triangles in model space, as the renderer draws them.
-pub(super) fn model_tris(vfs: &sf_vfs::Vfs, model: &str) -> Option<Vec<[Vec3; 3]>> {
+pub(super) fn model_tris(vfs: &ol_vfs::Vfs, model: &str) -> Option<Vec<[Vec3; 3]>> {
     let bytes = vfs.read(&VfsPath::new(model).ok()?).ok()?;
     let m = mw_nif::load(&bytes).ok()?;
     let world = mw_nif::world_transforms(&m);
@@ -79,7 +79,7 @@ pub(super) fn model_tris(vfs: &sf_vfs::Vfs, model: &str) -> Option<Vec<[Vec3; 3]
 }
 
 /// Every placed model near `eye` in the exterior cells around grid `(gx, gy)`, in world space.
-fn casters(db: &sf_records::RecordDb, vfs: &sf_vfs::Vfs, (gx, gy): (i32, i32), eye: Vec3) -> Vec<Caster> {
+fn casters(db: &ol_records::RecordDb, vfs: &ol_vfs::Vfs, (gx, gy): (i32, i32), eye: Vec3) -> Vec<Caster> {
     let mut models: HashMap<String, Option<Vec<[Vec3; 3]>>> = HashMap::new();
     let mut out = Vec::new();
     for (_, cell) in db.iter::<tes3::esp::Cell>().filter(|(_, c)| !c.is_interior()) {
@@ -182,7 +182,7 @@ fn wa_shafts_scene_reaches_the_shafts() {
     let rotation = bevy::prelude::Transform::from_translation(eye.as_vec3()).looking_at(target.as_vec3(), Vec3::Y).rotation;
     let plane = super::waterline_reach_tests::near_plane(eye, rotation);
     let (exterior, mut world, _, _) = super::waterline_reach_tests::sea(db, &install, WeatherType::Clear);
-    let hysteresis = sf_water_bevy::WATER_MEDIUM_HYSTERESIS_M.default_value();
+    let hysteresis = ol_water_bevy::WATER_MEDIUM_HYSTERESIS_M.default_value();
     let mut medium = CameraMedium::default();
     let mut under = 0;
     for frame in 0..FRAMES {
@@ -217,7 +217,7 @@ fn wa_shafts_scene_reaches_the_shafts() {
     // Shadows in view: inside the first cascades and the volume, the view ray crosses lit water and
     // water a hull or pier shadows; turned to the nearest dock section, it crosses the docks' shadow.
     let bounds = SunShadowQuality::default().splits.bounds();
-    let reach = f64::from(bounds[FIRST_CASCADES - 1].min(sf_water::shafts::FAR_M.default_value()));
+    let reach = f64::from(bounds[FIRST_CASCADES - 1].min(ol_water::shafts::FAR_M.default_value()));
     let u = mw_world::convert::UNIT_METERS_F64 * mw_world::convert::CELL_UNITS;
     #[allow(clippy::cast_possible_truncation, reason = "a cell grid index")]
     let grid_xy = ((eye.x / u).floor() as i32, (-eye.z / u).floor() as i32);

@@ -7,13 +7,13 @@
 
 use glam::{Vec2, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_controller::{Gait, LocomotionIntent, wrap_angle};
+use ol_controller::{Gait, LocomotionIntent, wrap_angle};
 
 use crate::approach;
 use crate::pose::Posed;
 use crate::command::{ActionClass, ClassSet, Command};
 use crate::grip::{LEFT, LedgeGrip, RIGHT, hold_target};
-use sf_anim::{RootChain, RootPath, RootPose, WarpPlan};
+use ol_anim::{RootChain, RootPath, RootPose, WarpPlan};
 
 use crate::ids::{CharacterId, ClockTime, MovesetKey, RuleKey, SlotKey, TagId, TargetId, Tick, TICK_HZ};
 use crate::rule::{Category, CompiledRule, ExitOn, Launch, LoadClass, StickSide, Mode, ObstacleClass, Owner, Phase, PrevKey, ProbeNeed, RuleSet, SquareUp, WarpTarget};
@@ -33,7 +33,7 @@ const FORWARD_COS: f32 = 0.5;
 const TRAVERSE_INPUT_COS: f32 = 0.422_618_27;
 
 /// What the interaction query found in front of the character (the shell's cone or ray from
-/// `Command.view`; `sf_interaction` points from C1).
+/// `Command.view`; `ol_interaction` points from C1).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Focus {
     pub target: TargetId,
@@ -101,7 +101,7 @@ pub struct SwimSense {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SeatSense {
     pub target: TargetId,
-    /// The slot index on the target (`sf_interaction::SlotRef::slot`).
+    /// The slot index on the target (`ol_interaction::SlotRef::slot`).
     pub slot: u8,
     /// The slot frame the enter clip's end lands on.
     pub enter: RootPose,
@@ -128,7 +128,7 @@ pub struct Obstacle {
     pub depth: f32,
     /// Room above the top, m.
     pub clearance: f32,
-    /// The floor past a vault's far face, from the feet (`sf_controller::ContextHit::landing`).
+    /// The floor past a vault's far face, from the feet (`ol_controller::ContextHit::landing`).
     pub landing: Option<Vec3>,
     /// A vault's clear run-out past the lip along the face's inward normal, m (0: not measured).
     pub room: f32,
@@ -242,7 +242,7 @@ pub struct Prompt {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ActionOutput {
     pub tick: Tick,
-    /// This tick's [`Sense::limit`], for the stamina it costs (`sf_combat`'s sprint and jump).
+    /// This tick's [`Sense::limit`], for the stamina it costs (`ol_combat`'s sprint and jump).
     pub limit: crate::MoveLimit,
     pub rule: RuleKey,
     pub slot: Option<SlotKey>,
@@ -934,7 +934,7 @@ impl RootPath for StandAt<'_> {
         self.path.warp_window().filter(|&(a, _)| a < d).map(|(a, b)| (a, b.min(d)))
     }
 
-    fn contacts(&self) -> &[sf_anim::Contact] {
+    fn contacts(&self) -> &[ol_anim::Contact] {
         self.path.contacts()
     }
 }
@@ -958,7 +958,7 @@ fn plan_slot(
     ctx: &StepCtx<'_>,
     r: &CompiledRule,
     target: WarpTarget,
-    (profile, refuse_ratio): (sf_anim::WarpProfile, f32),
+    (profile, refuse_ratio): (ol_anim::WarpProfile, f32),
     sense: &Sense,
     seat: Option<&SeatState>,
 ) -> Result<WarpState, Refused> {
@@ -983,7 +983,7 @@ fn plan_slot(
 /// An obstacle warp (validators `EndPoseFree` via the probe's room check, `MaxCorrection`): start
 /// at the feet facing into the face; `LedgeTop`: target on top `inset` past the lip (kept a
 /// radius inside a shallower top); `Vault`: [`Vault::plan`].
-fn plan_obstacle(ctx: &StepCtx<'_>, r: &CompiledRule, target: WarpTarget, profile: sf_anim::WarpProfile, refuse_ratio: f32, sense: &Sense) -> Result<WarpState, Refused> {
+fn plan_obstacle(ctx: &StepCtx<'_>, r: &CompiledRule, target: WarpTarget, profile: ol_anim::WarpProfile, refuse_ratio: f32, sense: &Sense) -> Result<WarpState, Refused> {
     let o = sense.obstacle.ok_or(Refused::Probe)?;
     let into = Vec3::new(-o.normal.x, 0.0, -o.normal.z).normalize_or_zero();
     if into == Vec3::ZERO {
@@ -1038,16 +1038,16 @@ impl Vault<'_> {
     /// Close to the face (the hold nearer than the clip's hand reaches at the plant) the first leg
     /// stops the root at the takeoff instead of running it backwards, and the hand IK reaches the
     /// rest (at most [`VAULT_REACH_SLACK`]). Returns the plan and its [`Vault::ratio`].
-    fn plan(&self, path: &dyn RootPath, profile: sf_anim::WarpProfile) -> Result<(WarpPlan, f32), Refused> {
+    fn plan(&self, path: &dyn RootPath, profile: ol_anim::WarpProfile) -> Result<(WarpPlan, f32), Refused> {
         let (o, into) = (self.o, self.into);
         let landing = o.landing.ok_or(Refused::Probe)?;
         let c = path
             .contacts()
             .iter()
-            .filter(|c| c.kind == sf_anim::ContactKind::Hand)
+            .filter(|c| c.kind == ol_anim::ContactKind::Hand)
             .min_by(|a, b| a.start.total_cmp(&b.start))
             .ok_or(Refused::NoContact)?;
-        let side = if c.side == sf_anim::Side::Left { LEFT } else { RIGHT };
+        let side = if c.side == ol_anim::Side::Left { LEFT } else { RIGHT };
         let at_plant = self.start.then(path.root_at(c.start));
         let baked_hand = at_plant.position + glam::Quat::from_rotation_y(at_plant.yaw) * c.local;
         let mut shift = hold_target(self.lip, into, side, c.local.x) - baked_hand;
@@ -1287,7 +1287,7 @@ const STANDING_MPS: f32 = 0.1;
 /// first-person-eye.md "Body faces the view"); `None`: no facing of its own. Moving, the view, but
 /// a sprint inside the forward cone faces its run. Standing, the view once it is past the limit
 /// off the body: inside it `None`, and the mover keeps the facing goal it was last given
-/// (`sf_controller::MotionState::facing_goal`), so a turn once begun ends on that goal. Aiming
+/// (`ol_controller::MotionState::facing_goal`), so a turn once begun ends on that goal. Aiming
 /// ([`Command::aim_view`]): the view, always.
 fn view_facing(p: &CharacterParams, cmd: &Command, sense: &Sense, mode: Mode) -> Option<f32> {
     if cmd.aim_view {

@@ -3,12 +3,12 @@
 use std::collections::BTreeSet;
 
 use glam::DVec3;
-use sf_calendar::{Calendar, CalendarView};
-use sf_coords::WorldPos;
-use sf_ids::GameInstant;
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_rpg::rules::{FactKey, FactValue};
-use sf_world::{Location, WorldspaceId};
+use ol_calendar::{Calendar, CalendarView};
+use ol_coords::WorldPos;
+use ol_ids::GameInstant;
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_rpg::rules::{FactKey, FactValue};
+use ol_world::{Location, WorldspaceId};
 
 use crate::*;
 
@@ -71,7 +71,7 @@ impl OfferWorld for World<'_> {
     }
 
     fn way_ms(&mut self, _: &RecordId, _: &RecordId) -> u64 {
-        self.way_min * sf_ids::clock::MS_PER_MINUTE
+        self.way_min * ol_ids::clock::MS_PER_MINUTE
     }
 }
 

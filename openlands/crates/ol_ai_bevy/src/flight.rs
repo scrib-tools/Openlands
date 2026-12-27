@@ -26,16 +26,16 @@
 
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
-use sf_ai::{PerceptTarget, Pin};
-use sf_combat_bevy::npc::{NpcEngage, NpcLook, NpcSteer};
-use sf_controller_bevy::Dormant;
-use sf_coords::WorldPos;
-use sf_nav::{Goal, NavError, PathPriority, PathQuery, PolyFlags, RequestId};
-use sf_nav_bevy::{NavCorridor, NavQueries, NavSystems};
-use sf_rpg::rules::DialogueTick;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world::Location;
+use ol_ai::{PerceptTarget, Pin};
+use ol_combat_bevy::npc::{NpcEngage, NpcLook, NpcSteer};
+use ol_controller_bevy::Dormant;
+use ol_coords::WorldPos;
+use ol_nav::{Goal, NavError, PathPriority, PathQuery, PolyFlags, RequestId};
+use ol_nav_bevy::{NavCorridor, NavQueries, NavSystems};
+use ol_rpg::rules::DialogueTick;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world::Location;
 
 use crate::alloc::AiPin;
 use crate::barks::{BarkCue, BarkUrgency, FLEE, cue};
@@ -47,7 +47,7 @@ use crate::sight::AiPerceptClock;
 use crate::{AiActor, AiEngaged, AiFighterConfig};
 
 /// The shared metadata: gameplay, live, a guess until played.
-const fn gp<T: sf_tunables::Type>(d: Def<T>) -> Def<T> {
+const fn gp<T: ol_tunables::Type>(d: Def<T>) -> Def<T> {
     d.source(Source::Guess).scope(Scope::Dev).net(Net::Gameplay).lifetime(Lifetime::Live)
 }
 

@@ -7,16 +7,16 @@ use bevy_math::Vec3;
 use mw_combat::modern::ModernParams;
 use mw_interaction::breakable::{destructible_def, material};
 use mw_interaction::{BreakParams, Breakable, damage_rules};
-use sf_action::{CharacterId, MovesetKey, RuleKey, Tick};
-use sf_combat::{Defense, Fighter, HurtShape, Offense, PoiseSpec, Pool, Tier, Vitals, WeaponShape};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction_bevy::sf_interaction::{Frame, InteractableDef};
-use sf_interaction_bevy::{Destroyed, DestructionRules, Destructibles, IndexChange, InteractionPlugin};
-use sf_physics_bevy::sf_physics::{BodyDesc, Layer, ShapeRef};
-use sf_physics_bevy::{Physics, PhysicsStreaming};
-use sf_records::{RecordDb, RecordId};
-use sf_stats_bevy::sf_stats::{Inputs, StatOp};
-use sf_world::{PlacementId, WorldspaceId};
+use ol_action::{CharacterId, MovesetKey, RuleKey, Tick};
+use ol_combat::{Defense, Fighter, HurtShape, Offense, PoiseSpec, Pool, Tier, Vitals, WeaponShape};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction_bevy::ol_interaction::{Frame, InteractableDef};
+use ol_interaction_bevy::{Destroyed, DestructionRules, Destructibles, IndexChange, InteractionPlugin};
+use ol_physics_bevy::ol_physics::{BodyDesc, Layer, ShapeRef};
+use ol_physics_bevy::{Physics, PhysicsStreaming};
+use ol_records::{RecordDb, RecordId};
+use ol_stats_bevy::ol_stats::{Inputs, StatOp};
+use ol_world::{PlacementId, WorldspaceId};
 use tes3::esp::{WeaponData, WeaponType};
 
 use super::*;
@@ -42,7 +42,7 @@ fn yard(held: Option<&str>) -> (App, Entity) {
     }
     let db = Arc::new(db);
     let mut app = App::new();
-    app.add_plugins((sf_tunables_bevy::TunablesPlugin, InteractionPlugin))
+    app.add_plugins((ol_tunables_bevy::TunablesPlugin, InteractionPlugin))
         .insert_resource(Time::<Fixed>::from_hz(60.0))
         .init_resource::<Physics>()
         .init_resource::<PhysicsStreaming>()
@@ -80,7 +80,7 @@ fn yard(held: Option<&str>) -> (App, Entity) {
         min_tier: Tier::Small,
         poise: PoiseSpec::default(),
     };
-    let user = InteractionUser { user: PLAYER_USER, actor: sf_script_bevy::PLAYER, priority: Default::default(), tags: Default::default() };
+    let user = InteractionUser { user: PLAYER_USER, actor: ol_script_bevy::PLAYER, priority: Default::default(), tags: Default::default() };
     let who = app.world_mut().spawn((Combatant::new(fighter), Wielded { weapon: held.map(RecordId::new), class: 0 }, user)).id();
     (app, who)
 }
@@ -91,7 +91,7 @@ fn swings_to_break(held: Option<&str>) -> usize {
     for n in 1..60_u32 {
         for _ in 0..10 {
             let rays = vec![(WorldPos::ORIGIN.offset(Vec3::Y * 0.5), Vec3::Z * 1.5)];
-            app.world_mut().write_message(BladeSwept { attacker: who, swing: Tick(n * 30), mov: RuleKey::of("t"), hit: 0, kind: sf_action::TagId::of("chop"), mv: 1.0, strength: 1.0, rays, radius: 0.05 });
+            app.world_mut().write_message(BladeSwept { attacker: who, swing: Tick(n * 30), mov: RuleKey::of("t"), hit: 0, kind: ol_action::TagId::of("chop"), mv: 1.0, strength: 1.0, rays, radius: 0.05 });
             app.world_mut().run_schedule(FixedUpdate);
         }
         if app.world().resource::<Destructibles>().get(CRATE).is_none_or(|d| d.gone) {
@@ -112,10 +112,10 @@ fn a_maul_takes_few_blows_a_knife_more_and_fists_most() {
 #[test]
 fn a_fighter_that_uses_nothing_is_named_by_its_sheet() {
     let (mut app, who) = yard(Some("t_maul"));
-    let key = sf_rpg::ActorKey(77);
+    let key = ol_rpg::ActorKey(77);
     app.world_mut().entity_mut(who).remove::<InteractionUser>().insert(CombatSheet::of(StatOwner::Actor(key)));
     let rays = vec![(WorldPos::ORIGIN.offset(Vec3::Y * 0.5), Vec3::Z * 1.5)];
-    app.world_mut().write_message(BladeSwept { attacker: who, swing: Tick(1), mov: RuleKey::of("t"), hit: 0, kind: sf_action::TagId::of("chop"), mv: 1.0, strength: 1.0, rays, radius: 0.05 });
+    app.world_mut().write_message(BladeSwept { attacker: who, swing: Tick(1), mov: RuleKey::of("t"), hit: 0, kind: ol_action::TagId::of("chop"), mv: 1.0, strength: 1.0, rays, radius: 0.05 });
     app.world_mut().run_schedule(FixedUpdate);
     let blows: Vec<_> = app.world_mut().resource_mut::<Messages<Blow>>().drain().collect();
     assert!(blows.len() == 1 && blows[0].culprit == Some(UserKey::Actor(key)), "{blows:?}");
@@ -128,17 +128,17 @@ fn strength_counts_with_a_weapon_and_without() {
     let stat_rules = Arc::new(mw_stats::openmw_rules(&table, &mw_stats::MwGmst::vanilla()));
     let worth = |held: Option<&str>, value: f32| {
         let (mut app, who) = yard(held);
-        let (owner, inputs) = (StatOwner::Actor(sf_rpg::ActorKey(78)), Inputs::default());
+        let (owner, inputs) = (StatOwner::Actor(ol_rpg::ActorKey(78)), Inputs::default());
         let ops = [StatOp::SetBase { stat: table.table.find("strength").expect("a stat"), value }];
         let sheet = mw_stats::new_sheet(&table, &stat_rules, owner, &inputs, &ops).0;
         app.init_resource::<Time>()
-            .add_plugins(sf_stats_bevy::SfStatsPlugin)
+            .add_plugins(ol_stats_bevy::OlStatsPlugin)
             .insert_resource(StatTableRes(Arc::new(table.table.clone())))
-            .insert_resource(sf_stats_bevy::StatRules(stat_rules.clone()));
+            .insert_resource(ol_stats_bevy::StatRules(stat_rules.clone()));
         app.world_mut().spawn(Stats::new(owner, sheet, inputs));
         app.world_mut().entity_mut(who).insert(CombatSheet::of(owner));
         let rays = vec![(WorldPos::ORIGIN.offset(Vec3::Y * 0.5), Vec3::Z * 1.5)];
-        app.world_mut().write_message(BladeSwept { attacker: who, swing: Tick(1), mov: RuleKey::of("t"), hit: 0, kind: sf_action::TagId::of("chop"), mv: 1.0, strength: 1.0, rays, radius: 0.05 });
+        app.world_mut().write_message(BladeSwept { attacker: who, swing: Tick(1), mov: RuleKey::of("t"), hit: 0, kind: ol_action::TagId::of("chop"), mv: 1.0, strength: 1.0, rays, radius: 0.05 });
         app.world_mut().run_schedule(FixedUpdate);
         app.world_mut().resource_mut::<Messages<Blow>>().drain().next().expect("a blow").amount
     };

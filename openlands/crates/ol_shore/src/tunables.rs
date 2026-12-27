@@ -1,7 +1,7 @@
 //! The shore's tunables (`shore-sim.md` "Tunables"): Swash's settings and the constants of `src/sim/Water.ts`,
 //! `World.ts`, `ocean/longwaves.ts` at `3ff9796` that trade quality, feel or cost. Kernel maths stays `const` in WESL.
 
-use sf_tunables::{AnyDef, Def, Group, Lifetime, Source, Tunables, Unit, def};
+use ol_tunables::{AnyDef, Def, Group, Lifetime, Source, Tunables, Unit, def};
 
 use crate::sand::SandSettings;
 use crate::swell::Swell;
@@ -130,7 +130,7 @@ pub const WINDOW_WARMUP_PER_FRAME: Def<f32> = def!(float "shore.window.warmup_pe
     .source(Source::Reference("Swash 339d120 src/app/App.ts:223"))
     .group(Group::Water);
 
-// The surf voice's values (Swash's `src/audio/dsp/*` at `3ff9796`), handed to `sf_audio::surf::SurfTuning`.
+// The surf voice's values (Swash's `src/audio/dsp/*` at `3ff9796`), handed to `ol_audio::surf::SurfTuning`.
 shore_float!(AUDIO_OUTPUT_GAIN, "shore.audio.output_gain", 1.0, 0.0, 4.0, Unit::Ratio, "Swash 3ff9796 src/audio/dsp/synth.ts OUTPUT_GAIN", "Overall level of the surf voice before the Ambience bus, 1 = the target levels");
 shore_float!(AUDIO_WIND_SCALE, "shore.audio.wind_scale", 0.00052, 0.0, 0.005, Unit::Ratio, "Swash 3ff9796 src/audio/dsp/wind.ts SCALE", "Level of the wind at the ears at 1 m/s (grows with the square of the speed)");
 shore_float!(AUDIO_CONTRAST, "shore.audio.contrast", 1.5, 1.0, 4.0, Unit::Ratio, "Swash 3ff9796 src/audio/dsp/surf.ts CONTRAST", "How much waves stand out against pauses in the surf (1 = no stretch)");
@@ -275,7 +275,7 @@ pub struct ShoreSettings {
 
 impl ShoreSettings {
     /// Reads every `shore.*` value, registering the list first if it is not yet.
-    pub fn read(store: &mut Tunables) -> Result<Self, sf_tunables::RegisterError> {
+    pub fn read(store: &mut Tunables) -> Result<Self, ol_tunables::RegisterError> {
         for d in TUNABLES {
             if store.id(d.name()).is_none() {
                 store.register_any(*d)?;

@@ -1,12 +1,12 @@
-//! Dying and coming back. The engine runs the cycle and the screen's life (`sf_death_bevy`: a dead player's keys do nothing, a
-//! moment, a fade, the screen; its first entry loads the last save, `save.rs`) and draws it (`sf_ui_screens::DeathScreen`);
+//! Dying and coming back. The engine runs the cycle and the screen's life (`ol_death_bevy`: a dead player's keys do nothing, a
+//! moment, a fade, the screen; its first entry loads the last save, `save.rs`) and draws it (`ol_ui_screens::DeathScreen`);
 //! here are that save's words and the other choice, back at the start. The living creatures start anew with them; the dead,
 //! the items and what people remember stay as they are.
 
 use bevy::prelude::*;
-use sf_death_bevy::{DeathSystems, DeathWindow, PlayerDeath, death_screen_waits, load_chosen};
-use sf_ui_bevy::UiLocalizer;
-use sf_ui_screens::{DeathChoice, DeathScreenEvent, ScreenSystems};
+use ol_death_bevy::{DeathSystems, DeathWindow, PlayerDeath, death_screen_waits, load_chosen};
+use ol_ui_bevy::UiLocalizer;
+use ol_ui_screens::{DeathChoice, DeathScreenEvent, ScreenSystems};
 
 use crate::{fight, player};
 

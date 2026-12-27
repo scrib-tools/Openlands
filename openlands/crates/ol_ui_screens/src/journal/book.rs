@@ -16,8 +16,8 @@ use bevy_text::TextColor;
 use bevy_ui::ScrollPosition;
 use bevy_ui::prelude::*;
 use bevy_ui_widgets::ScrollArea;
-use sf_rpg_ui::{BookContent, JournalScreen};
-use sf_ui_bevy::{UiDefaultFocus, WHEEL_LINE, spawn_sheet_probe};
+use ol_rpg_ui::{BookContent, JournalScreen};
+use ol_ui_bevy::{UiDefaultFocus, WHEEL_LINE, spawn_sheet_probe};
 
 use super::{JournalButton, JournalFragment, JournalIntent, JournalLayout, JournalPageBody, JournalPanel, JournalParts, JournalUi, spawn_filters};
 use crate::keyed::KeyedChildren;

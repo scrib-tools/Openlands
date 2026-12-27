@@ -90,7 +90,7 @@ pub fn declared() -> Vec<Declared> {
     vec![
         d("reach.cell_m", 18.288, "m", 2.0, 60.0, "Guess(guide spacing; quality against cost)",
           "edge of a reachability grid cell"),
-        d("reach.max_walk_deg", 46.0, "deg", 20.0, 70.0, "Reference(sf_controller MoverParams::max_slope_deg default 46)",
+        d("reach.max_walk_deg", 46.0, "deg", 20.0, 70.0, "Reference(ol_controller MoverParams::max_slope_deg default 46)",
           "ground steeper than this is a wall (no climbing model)"),
         d("reach.swim_factor", 3.0, "x", 1.0, 10.0, "Guess", "a swim step costs this many times flat walking"),
         d("reach.reseat_radius_m", 60.0, "m", 0.0, 200.0, "Guess(one MU cell at 1024 over the 10x world)",

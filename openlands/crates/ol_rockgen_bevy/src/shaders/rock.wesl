@@ -4,7 +4,7 @@
 // shadow passes are Bevy's own (geometric normal).
 //
 // TEMPORARY SCAFFOLD (RG-3, named "rock triplanar scaffold"): the triplanar + hex-tiling code below is a
-// minimal copy of the terrain's `sample_layer_triplanar` / `hex_*` (sf_terrain_bevy shaders/surface.wesl),
+// minimal copy of the terrain's `sample_layer_triplanar` / `hex_*` (ol_terrain_bevy shaders/surface.wesl),
 // which reads the terrain's own layer arrays and parameter slots and could not be imported as-is.
 // Removal path (slice RG-3b, after the terrain LOD fix lands): move the projection and hex-tiling
 // functions out of surface.wesl into a shared WESL module parameterised by texture + sampler, import it

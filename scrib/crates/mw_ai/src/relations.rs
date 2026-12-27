@@ -1,5 +1,5 @@
 //! How a Morrowind NPC relates to a concern (`AI21c`; world-reactions.md "Pipeline" 5): the game's
-//! [`RelationOf`] hook, read by the concern rules (`sf_ai::ConcernRules`) when an NPC notices a concern.
+//! [`RelationOf`] hook, read by the concern rules (`ol_ai::ConcernRules`) when an NPC notices a concern.
 //!
 //! - **Ties** ([`ActorTie`]): what an NPC record says about who it answers to: its class is the guards' class
 //!   ([`crate::ambient::GUARD_CLASS`], the class crime's guards share: `mw_crime::GUARD_CLASS`), and its
@@ -22,12 +22,12 @@
 use std::collections::HashMap;
 
 use mw_interaction::TagId;
-use sf_ai::{Concern, ConcernObject, ConcernRelation, PerceptTarget, RelationOf, TemperamentId, Temperaments};
-use sf_ids::ActorKey;
+use ol_ai::{Concern, ConcernObject, ConcernRelation, PerceptTarget, RelationOf, TemperamentId, Temperaments};
+use ol_ids::ActorKey;
 
 use crate::ambient::GUARD_CLASS;
 
-/// A faction id's group key: the key `sf_ai_bevy::group_key` gives the `ChangeOwner::Group` tag
+/// A faction id's group key: the key `ol_ai_bevy::group_key` gives the `ChangeOwner::Group` tag
 /// `mw_interaction::owner::change_owner` makes of it (lowercase, trimmed); `None` for no faction.
 #[must_use]
 pub fn faction_key(faction: &str) -> Option<u64> {

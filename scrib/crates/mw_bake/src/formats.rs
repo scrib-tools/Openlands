@@ -3,7 +3,7 @@
 //! A bake knows its products by content and makes anew what a new format asks for, but only when it runs. A start compares the
 //! content alone, which an update of the game leaves as it was: the products are then there, and nobody can read them.
 
-use sf_bake::{Manifest, ProductKey, Store};
+use ol_bake::{Manifest, ProductKey, Store};
 
 /// Reads a product of a step whole, or says why not.
 type Read = fn(&[u8]) -> Result<(), String>;
@@ -11,15 +11,15 @@ type Read = fn(&[u8]) -> Result<(), String>;
 /// The steps whose products carry a format of their own and without which people, animals or the ground under them are missing.
 /// A step that joins them needs a line here and nothing else.
 const READ: [(&str, Read); 9] = [
-    (sf_anim_graph::steps::ANIMGRAPH_COMPILE, |b| told(sf_anim_graph::CompiledGraph::from_bytes(b))),
-    (sf_anim::steps::SKELETON_COOK, |b| told(sf_anim::Skeleton::from_bytes(b))),
-    (sf_anim::steps::ANIM_COOK, |b| told(sf_anim::Clip::from_bytes(b))),
-    (sf_anim::steps::ANIM_RETARGET, |b| told(sf_anim::Clip::from_bytes(b))),
-    (sf_anim::steps::RIG_PROFILE, |b| told(sf_anim::RigProfile::from_bytes(b))),
-    (sf_controller::steps::COLLISION_COOK, |b| told(sf_controller::CollisionMesh::from_bytes(b))),
-    (sf_model::steps::MeshCookStep::ID, |b| told(sf_model::Cooked::from_bytes(b))),
-    (sf_physics::steps::BODY_COOK, |b| told(sf_physics::BodyShape::from_bytes(b))),
-    (sf_ragdoll::RAGDOLL_COOK, |b| told(sf_ragdoll::RagdollDef::from_bytes(b))),
+    (ol_anim_graph::steps::ANIMGRAPH_COMPILE, |b| told(ol_anim_graph::CompiledGraph::from_bytes(b))),
+    (ol_anim::steps::SKELETON_COOK, |b| told(ol_anim::Skeleton::from_bytes(b))),
+    (ol_anim::steps::ANIM_COOK, |b| told(ol_anim::Clip::from_bytes(b))),
+    (ol_anim::steps::ANIM_RETARGET, |b| told(ol_anim::Clip::from_bytes(b))),
+    (ol_anim::steps::RIG_PROFILE, |b| told(ol_anim::RigProfile::from_bytes(b))),
+    (ol_controller::steps::COLLISION_COOK, |b| told(ol_controller::CollisionMesh::from_bytes(b))),
+    (ol_model::steps::MeshCookStep::ID, |b| told(ol_model::Cooked::from_bytes(b))),
+    (ol_physics::steps::BODY_COOK, |b| told(ol_physics::BodyShape::from_bytes(b))),
+    (ol_ragdoll::RAGDOLL_COOK, |b| told(ol_ragdoll::RagdollDef::from_bytes(b))),
 ];
 
 fn told<T, E: std::fmt::Display>(read: Result<T, E>) -> Result<(), String> {
@@ -58,8 +58,8 @@ mod tests {
 
     #[test]
     fn data_of_another_format_is_told_and_todays_is_not() {
-        let mesh = sf_controller::CollisionMesh::default().to_bytes();
-        let step = sf_controller::steps::COLLISION_COOK;
+        let mesh = ol_controller::CollisionMesh::default().to_bytes();
+        let step = ol_controller::steps::COLLISION_COOK;
         let (_dir, store, made) = with(step, &mesh);
         assert_eq!(unreadable(&store, &made), None);
         let mut other = mesh;
@@ -78,7 +78,7 @@ mod tests {
         let (_dir, store, mut made) = with("other.step", b"old");
         assert_eq!(unreadable(&store, &made), None);
         // Its file is gone.
-        made.products.insert(ProductKey::new(READ[0].0, "a"), sf_bake::Digest::of(b"never stored"));
+        made.products.insert(ProductKey::new(READ[0].0, "a"), ol_bake::Digest::of(b"never stored"));
         assert_eq!(unreadable(&store, &made), None);
     }
 }

@@ -1,6 +1,6 @@
 //! Locks and traps (crime-locks.md, slice `LW3`): the state, the activation gate, the pick, probe,
 //! force and spell rules on the `Roll` model, and the trespass rule. Pure and seeded; the host
-//! (`sf_crime_bevy`, LW6) runs the gate in `ActivationSystems::Gates` and applies the outcomes.
+//! (`ol_crime_bevy`, LW6) runs the gate in `ActivationSystems::Gates` and applies the outcomes.
 //!
 //! - [`LockState`], [`TrapState`] and [`ObjectLaw`] (an object's ownership, lock and trap).
 //! - [`gate_activation`]: `Open` uses a held key (unlocks and disarms), then a locked object
@@ -19,8 +19,8 @@
 //!   services SV1 and interaction's `bash_seed`.
 
 use serde::{Deserialize, Serialize};
-use sf_ai::StatId;
-use sf_records::RecordId;
+use ol_ai::StatId;
+use ol_records::RecordId;
 
 use crate::ownership::Ownership;
 use crate::stealth::StatView;
@@ -428,7 +428,7 @@ pub fn is_vandalism(outcome: LockOutcome, owned: bool) -> bool {
     owned && outcome == LockOutcome::Forced
 }
 
-/// splitmix64 (Steele, Lea, Flood 2014; the scheme services SV1 and `sf_interaction` use).
+/// splitmix64 (Steele, Lea, Flood 2014; the scheme services SV1 and `ol_interaction` use).
 #[must_use]
 pub const fn splitmix64(z: u64) -> u64 {
     let z = z.wrapping_add(0x9E37_79B9_7F4A_7C15);

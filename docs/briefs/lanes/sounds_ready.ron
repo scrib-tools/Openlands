@@ -1,6 +1,6 @@
 // Proposed by the local session "sounds", 25 December 2026, chosen by measurement (earshot) and not yet by a person. Volumes bring every
 // cue to one scale (loudness of its loudest 0.4 s); the levels are a proposal. Names of cues are free to change. `_2` = second choice.
-// Only records that Morrowind has. Rows with the id of a row in bevyrrowind/base/records replace it there; do not load both.
+// Only records that Morrowind has. Rows with the id of a row in scrib/base/records replace it there; do not load both.
 [
 
   // Steps: the lane names the ground and the pace; left and right each have a cue

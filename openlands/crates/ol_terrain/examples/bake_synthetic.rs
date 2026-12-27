@@ -1,7 +1,7 @@
 //! Cold-bakes the synthetic world through the terrain steps and prints
 //! per-step timings (the bake budget check without a renderer).
 //!
-//! `cargo run -p sf_terrain --features bake --release --example bake_synthetic -- [size_km]`
+//! `cargo run -p ol_terrain --features bake --release --example bake_synthetic -- [size_km]`
 
 mod synthetic;
 

@@ -3,7 +3,7 @@
 
 use glam::{DVec2, Vec2, Vec3, Vec4};
 use serde::{Deserialize, Serialize};
-use sf_coords::{GRID_CELL, WorldPos};
+use ol_coords::{GRID_CELL, WorldPos};
 
 use crate::frame::{WindFrame, WindParams, WindSourceGpu};
 use crate::source::{MAX_SOURCES, WindSource, WindSourceId, WindSourceKind};

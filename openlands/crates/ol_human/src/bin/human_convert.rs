@@ -1,14 +1,14 @@
 //! Turns Google's `gnm_body.npz` into the framework's `.sfhuman` and prints a page about it (`docs/specs/parametric-human.md`, "The converter"):
 //!
-//! `cargo run -p sf_human --release --features convert --bin human_convert -- target/human/gnm_body.npz target/human/gnm_body.sfhuman`
+//! `cargo run -p ol_human --release --features convert --bin human_convert -- target/human/gnm_body.npz target/human/gnm_body.sfhuman`
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::Instant;
 use std::{env, fs};
 
-use sf_human::convert::{ADDRESS, LICENSE, convert, pinned, sha256};
-use sf_human::{HumanModel, HumanShape, ShapeKind, evaluate};
+use ol_human::convert::{ADDRESS, LICENSE, convert, pinned, sha256};
+use ol_human::{HumanModel, HumanShape, ShapeKind, evaluate};
 
 /// 13 times the known file, which has 79 MB.
 const LARGEST_FILE: u64 = 1 << 30; // tunables: const (a guard against a wrong path)
@@ -45,7 +45,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         Some(w) => return Err(format!("the file is not the pinned one: SHA-256 {w} expected. Nothing of it was read.").into()),
         None => println!(
             "NOT PINNED YET: compare it with the page of the file, https://huggingface.co/google/gnm-v4/blob/main/v4_0/gnm_body.npz, and if it is the same \
-             write it into superfargoth/crates/sf_human/src/convert/gnm_body.sha256"
+             write it into openlands/crates/ol_human/src/convert/gnm_body.sha256"
         ),
     }
 
@@ -83,10 +83,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     }
     println!("\nWritten: {} and its licence beside it.", output.display());
     println!("\nNext:");
-    println!("  1. bash bevyrrowind/tools/cargo_turn.sh run -p sf_human --release --example human_sliders -- {}", output.display());
-    println!("  2. in bevyrrowind/base/levels/human.ron put \"{name}\" in place of \"made-up\" (do not commit it), then the scene level-human:");
-    println!("     bash bevyrrowind/tools/owner_launch.sh scene level-human");
-    println!("  3. pick the live expressions from the list above into superfargoth/base/framework/human/human.ron, `live`");
+    println!("  1. bash scrib/tools/cargo_turn.sh run -p ol_human --release --example human_sliders -- {}", output.display());
+    println!("  2. in scrib/base/levels/human.ron put \"{name}\" in place of \"made-up\" (do not commit it), then the scene level-human:");
+    println!("     bash scrib/tools/owner_launch.sh scene level-human");
+    println!("  3. pick the live expressions from the list above into openlands/base/framework/human/human.ron, `live`");
     println!("Send this whole page back.");
     Ok(())
 }

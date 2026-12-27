@@ -10,7 +10,7 @@ use bevy_render::camera::ExtractedCamera;
 use bevy_render::sync_world::MainEntity;
 use bevy_render::{Render, RenderApp, RenderSystems};
 use bevy_transform::components::GlobalTransform;
-use sf_bigworld::ViewScale;
+use ol_bigworld::ViewScale;
 
 pub(crate) type ViewData = (Entity, &'static Camera, &'static Projection, &'static GlobalTransform);
 

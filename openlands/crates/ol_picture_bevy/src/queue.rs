@@ -10,8 +10,8 @@ use bevy_tasks::{IoTaskPool, Task, block_on};
 use bevy_time::{Real, Time};
 use bevy_world_serialization::WorldAsset;
 use log::warn;
-use sf_texture_bevy::TextureStreamer;
-use sf_tunables_bevy::Tunables;
+use ol_texture_bevy::TextureStreamer;
+use ol_tunables_bevy::Tunables;
 
 use crate::disk::{self, Found};
 use crate::pixels::{self, Pixels};
@@ -70,7 +70,7 @@ pub struct Pictures {
 
 impl Pictures {
     pub(crate) fn new(folder: Option<PathBuf>) -> Self {
-        let rules = Rules::from_tunables(&sf_tunables::Tunables::default());
+        let rules = Rules::from_tunables(&ol_tunables::Tunables::default());
         Self { entries: HashMap::default(), rules, folder, clock: 0, studio: None, posing: None, counted: 0, tidying: None, grown: true }
     }
 

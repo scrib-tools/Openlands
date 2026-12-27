@@ -1,19 +1,19 @@
 //! The guard of BG-16 and BG-293 on the shipped weathers: a blended surface (the Ghostfence, a sail, smoke)
 //! gets the fog, banks, clouds and haze of the land beside it. The comparison is the framework's
-//! (`sf_atmos::translucent::worst_difference`); this file feeds it every weather at several hours.
+//! (`ol_atmos::translucent::worst_difference`); this file feeds it every weather at several hours.
 //!
 //! With a rain curtain of the weather's own density across 1-6 km, so some distances lie inside it (BG-293).
 
 use glam::Vec3;
 use mw_weather::WeatherType;
-use sf_sky_bevy::sf_sky::SkyClock;
-use sf_atmos_bevy::sf_atmos::far_weather::{FarGrid, FarRay};
-use sf_atmos_bevy::sf_atmos::fog::FogSegment;
-use sf_atmos_bevy::sf_atmos::storm::STORM_SEGMENTS;
-use sf_atmos_bevy::sf_atmos::translucent::{CloudTap, MediaRay, TranslucentGrid, worst_difference};
-use sf_atmos_bevy::sf_atmos::valley_fog::FogMapTexel;
-use sf_atmos_bevy::sf_atmos::{FogSettings, FroxelSettings};
-use sf_atmos_bevy::VALLEY_FADE;
+use ol_sky_bevy::ol_sky::SkyClock;
+use ol_atmos_bevy::ol_atmos::far_weather::{FarGrid, FarRay};
+use ol_atmos_bevy::ol_atmos::fog::FogSegment;
+use ol_atmos_bevy::ol_atmos::storm::STORM_SEGMENTS;
+use ol_atmos_bevy::ol_atmos::translucent::{CloudTap, MediaRay, TranslucentGrid, worst_difference};
+use ol_atmos_bevy::ol_atmos::valley_fog::FogMapTexel;
+use ol_atmos_bevy::ol_atmos::{FogSettings, FroxelSettings};
+use ol_atmos_bevy::VALLEY_FADE;
 
 use crate::light_budget_tests::{DAY, frame, shipped_book, sky};
 
@@ -38,8 +38,8 @@ fn worst(banks: bool, clouds: bool, valley: bool) -> (f32, String) {
     for ty in WeatherType::ALL {
         let mut worst_here = 0.0_f32;
         for hour in HOURS {
-            let mut fog = sf_weather_bevy::fog_settings(&frame(&book, ty, SkyClock::at(DAY, hour, &sky.calendar)).fog, 1.0, &FogSettings::default());
-            fog.local.reach = sf_weather_bevy::FOG_PRECIP_REACH.default_value();
+            let mut fog = ol_weather_bevy::fog_settings(&frame(&book, ty, SkyClock::at(DAY, hour, &sky.calendar)).fog, 1.0, &FogSettings::default());
+            fog.local.reach = ol_weather_bevy::FOG_PRECIP_REACH.default_value();
             let cover = book.preset_record(book.preset(&ty.preset_id()).expect("shipped")).clouds.coverage;
             // A cloud in front of the far land, as thick as the weather's cover.
             let taps = [CloudTap { light: Vec3::splat(0.6 * cover), transmittance: 1.0 - cover, distance: 2_300.0, cut: 3e4 }];

@@ -13,12 +13,12 @@ use bevy::mesh::MeshPlugin;
 use bevy::prelude::*;
 use big_space::prelude::{CellCoord, FloatingOrigin};
 use glam::DVec3;
-use sf_bake::{Manifest, ProductKey, Store};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_model::{CookSettings, cook};
-use sf_model_bevy::{BAKED_SOURCE, BakedManifest, baked_source};
-use sf_vfs::VfsPath;
-use sf_world::{
+use ol_bake::{Manifest, ProductKey, Store};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_model::{CookSettings, cook};
+use ol_model_bevy::{BAKED_SOURCE, BakedManifest, baked_source};
+use ol_vfs::VfsPath;
+use ol_world::{
     DoorLink, IndexParams, LinkEnd, Location, MemoryIndex, ModelInfo, Partition, Placement, PlacementClass, PlacementFlags, PlacementId,
     RecordRef, WorldspaceId,
 };
@@ -64,9 +64,9 @@ fn door_app(dir: &std::path::Path) -> App {
         |_: &VfsPath| Some(ModelInfo { min: Vec3::new(-4.0, -0.3, -4.0), max: Vec3::new(4.0, 0.3, 4.0), bytes: 50_000, lod_distance: 0.0 });
     let mut index = MemoryIndex::new();
     let mut add = |ws: WorldspaceId, params: &IndexParams, placements: Vec<Placement>| {
-        let (pages, _) = sf_world::build_pages(params, placements, &models);
-        let directory = sf_world::build_directory(ws, params, &pages);
-        index.insert(&sf_world::WorldIndex { directory, pages, stats: sf_world::IndexStats::default() });
+        let (pages, _) = ol_world::build_pages(params, placements, &models);
+        let directory = ol_world::build_directory(ws, params, &pages);
+        index.insert(&ol_world::WorldIndex { directory, pages, stats: ol_world::IndexStats::default() });
     };
     let mut plates = Vec::new();
     for x in -3..=3 {

@@ -11,9 +11,9 @@ use std::sync::Arc;
 
 use glam::{Affine3A, IVec3, Mat3, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_model::{Aabb, AlphaMode, CookedLod, CookedModel, CookedSubmesh, Material, Vertex};
-use sf_vfs::VfsPath;
-use sf_world::{IndexedPlacement, Partition, Placement, PlacementClass, PlacementFlags, PlacementId};
+use ol_model::{Aabb, AlphaMode, CookedLod, CookedModel, CookedSubmesh, Material, Vertex};
+use ol_vfs::VfsPath;
+use ol_world::{IndexedPlacement, Partition, Placement, PlacementClass, PlacementFlags, PlacementId};
 
 use crate::FormatError;
 use crate::build::node_center;

@@ -5,8 +5,8 @@
 
 #![expect(clippy::float_cmp, reason = "the compared values are exact in binary")]
 
-use sf_ids::GameInstant;
-use sf_ids::clock::{MS_PER_HOUR, MS_PER_MINUTE};
+use ol_ids::GameInstant;
+use ol_ids::clock::{MS_PER_HOUR, MS_PER_MINUTE};
 
 use crate::*;
 

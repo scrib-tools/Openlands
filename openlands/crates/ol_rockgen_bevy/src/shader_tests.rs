@@ -1,7 +1,7 @@
 //! Shader checks without a GPU or a picture (CONTRIBUTING "Tests and visual checks") for the rock material
 //! (`shaders/rock.wesl`): the fragment stage is linked by `wesl` against the vendored `bevy_pbr` modules as
 //! Bevy's shader cache does (`bevy_shader` `shader_cache.rs`) and validated by naga, per def set (the resolver
-//! follows `sf_character_bevy`'s and `sf_sky_bevy`'s `shader_tests.rs`). Plus: the WGSL uniform matches
+//! follows `ol_character_bevy`'s and `ol_sky_bevy`'s `shader_tests.rs`). Plus: the WGSL uniform matches
 //! [`RockParams`] and the flag bits match the Rust ones.
 
 use std::borrow::Cow;
@@ -14,7 +14,7 @@ use crate::material::{FLAG_ALBEDO, FLAG_FLIP_Y, FLAG_HEX, FLAG_LOD_TINT, FLAG_NO
 const CRATE: &str = env!("CARGO_MANIFEST_DIR");
 
 /// Bevy's integer defs the shaders read through `constants::` (values as the 0.20 pipelines set them on
-/// desktop; only their presence and type matter here; `sf_sky_bevy`'s list).
+/// desktop; only their presence and type matter here; `ol_sky_bevy`'s list).
 const CONSTANTS: &str = "\
 const MATERIAL_BIND_GROUP = 3;
 const MAX_CASCADES_PER_LIGHT = 4;
@@ -54,7 +54,7 @@ impl wesl::Resolver for Files {
         }
         let mut file = match package {
             "bevy_pbr" | "bevy_render" | "bevy_core_pipeline" => vendor(package),
-            "sf_rockgen_bevy" => PathBuf::from(CRATE).join("src"),
+            "ol_rockgen_bevy" => PathBuf::from(CRATE).join("src"),
             _ => return Err(missing("unknown package")),
         };
         for c in &path.components {
@@ -101,13 +101,13 @@ fn compile(module: &str, defs: &[&str]) -> Result<naga::Module, String> {
     Ok(parsed)
 }
 
-const MAIN: &str = "sf_rockgen_bevy::shaders::rock";
+const MAIN: &str = "ol_rockgen_bevy::shaders::rock";
 
 /// What a rock's main-pass pipeline carries: positions, normals, no UVs or tangents (Bevy 0.20 `mesh.rs`
 /// always sets the instance index output).
 const BASE: &[&str] = &["MESH_PIPELINE", "VERTEX_POSITIONS", "VERTEX_NORMALS", "VERTEX_OUTPUT_INSTANCE_INDEX"];
 
-/// The view features the game turns on (`sf_sky_bevy`'s HIGH set, minus the `StandardMaterial` texture
+/// The view features the game turns on (`ol_sky_bevy`'s HIGH set, minus the `StandardMaterial` texture
 /// defs a rock's base never has), with and without the LOD crossfade dither.
 const HIGH: &[&str] = &[
     "DEPTH_PREPASS",

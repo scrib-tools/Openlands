@@ -1,6 +1,6 @@
 //! Object use as data (interaction-object-use.md, OU0): the `sf.interact.prop_class`, `sf.interact.use`,
 //! `sf.anim.hand_pose` and `sf.anim.hand_frame` record kinds, their file form, keypoints as expressions over a
-//! model's bounds, and validation into [`DataIssue`]s. Bevy-free; the shell (`sf_interaction_bevy`) rebuilds the
+//! model's bounds, and validation into [`DataIssue`]s. Bevy-free; the shell (`ol_interaction_bevy`) rebuilds the
 //! [`ObjectUseTable`] on load and on dev record reload.
 //!
 //! An object is held **for a use** (`cup.drink`, `chair.pull_out`): each use has its own grips (which hand,
@@ -20,7 +20,7 @@ use std::collections::BTreeMap;
 
 use glam::{EulerRot, Quat, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError, RecordId};
+use ol_records::{RecordDb, RecordError, RecordId};
 
 use crate::data::{ClipSettle, DataIssue, FilterData, Problem, Vocabulary, last_source};
 use crate::def::{ClipFamily, Frame, TagFilter, TagId};

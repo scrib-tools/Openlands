@@ -1,8 +1,8 @@
 use super::*;
 use bevy_asset::RenderAssetUsages;
 use bevy_image::{ImageSampler, ImageType};
-use sf_texture::ktx2_out::{BlockFormat, level_len, mip_count, write_ktx2};
-use sf_texture::level_cap::{cap_ktx2, level_size};
+use ol_texture::ktx2_out::{BlockFormat, level_len, mip_count, write_ktx2};
+use ol_texture::level_cap::{cap_ktx2, level_size};
 
 fn file(format: BlockFormat, width: u32, height: u32) -> Vec<u8> {
     let levels: Vec<Vec<u8>> = (0..mip_count(width, height))

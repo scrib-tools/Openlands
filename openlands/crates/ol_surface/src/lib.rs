@@ -1,7 +1,7 @@
 //! Bevy-free surface weather state (surface-weather.md "Data model" → "CPU state").
 //!
 //! - **State** ([`SurfaceState`]): wetness and puddle fill per climate ([`ClimateSurface`],
-//!   indexed by `sf_weather`'s [`ClimateIx`]); snow and ash cover per 32 m cell
+//!   indexed by `ol_weather`'s [`ClimateIx`]); snow and ash cover per 32 m cell
 //!   ([`CellSurface`], sparse: only non-zero cells, per worldspace). All in `[0, 1]`.
 //!   Where weather drifts, the ground its rain has wetted comes on top ([`Rained`], not saved).
 //! - **Stepping** ([`advance`]): fixed steps of `step_h` game hours (10 game minutes) on a grid
@@ -41,15 +41,15 @@ use std::collections::HashMap;
 
 use glam::{DVec2, IVec2};
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
-use sf_weather::{ClimateIx, ClimateRaster, LivePatch, PRECIP, Site, SurfaceRates, WeatherBook, WeatherState};
+use ol_records::RecordId;
+use ol_weather::{ClimateIx, ClimateRaster, LivePatch, PRECIP, Site, SurfaceRates, WeatherBook, WeatherState};
 
 pub use grid::{CELL_M, CellGrid, SNOW_LINE_BLEND_M, SiteEntry, cell_of, smoothstep};
 pub use rained::Rained;
 pub use save::{QUANTUM, SavedCell, SavedCells, SurfaceSave};
-pub use sf_weather;
+pub use ol_weather;
 
-/// A worldspace's record id (the inner id of `sf_world::WorldspaceId`; `sf_world` is not a
+/// A worldspace's record id (the inner id of `ol_world::WorldspaceId`; `ol_world` is not a
 /// dependency, to keep this core light).
 pub type Worldspace = RecordId;
 
@@ -270,7 +270,7 @@ pub trait RateSource {
 }
 
 /// The weather's rates: each preset's [`SurfaceRates`] weighted by its precipitation channel
-/// weight in the climate's blend (what `sf_weather::evaluate` sums into `WeatherFrame::surface`
+/// weight in the climate's blend (what `ol_weather::evaluate` sums into `WeatherFrame::surface`
 /// for a site of that climate alone).
 pub struct WeatherRates<'a> {
     pub book: &'a WeatherBook,

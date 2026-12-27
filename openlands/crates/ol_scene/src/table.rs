@@ -70,7 +70,7 @@
 //! (no model section: a chain's geometry could not be found from the table) are not read. No
 //! table of either was ever baked — `bake_scene` is not called yet — so neither needs migrating.
 //!
-//! Like `sf_model`'s `.sfmesh` (`cooked.rs`, magic and a `u32` version), a reader takes only the
+//! Like `ol_model`'s `.sfmesh` (`cooked.rs`, magic and a `u32` version), a reader takes only the
 //! versions it knows and rejects the rest with [`TableError::Version`]; a layout change bumps
 //! [`FORMAT_VERSION`]. Every read is bounds-checked: malformed input is an error, never a panic.
 //!
@@ -210,7 +210,7 @@ impl StaticInstance {
 pub struct LodLevel {
     pub first_index: u32,
     pub index_count: u32,
-    /// Worst geometric deviation from level 0, model-space metres (`sf_model` `CookedLod::error`).
+    /// Worst geometric deviation from level 0, model-space metres (`ol_model` `CookedLod::error`).
     pub error: f32,
 }
 
@@ -240,7 +240,7 @@ pub struct LodChain {
 /// A cell's table, owned (the bake's output, and what [`StaticCellTableView::to_table`] gives).
 #[derive(Clone, Debug, PartialEq)]
 pub struct StaticCellTable {
-    /// The `sf_coords` grid cell whose centre is the origin of every cell-relative value.
+    /// The `ol_coords` grid cell whose centre is the origin of every cell-relative value.
     pub origin_cell: IVec3,
     /// Bounds of every instance's sphere.
     pub aabb: Aabb,

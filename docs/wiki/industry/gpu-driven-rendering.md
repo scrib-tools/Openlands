@@ -23,23 +23,23 @@ of multi-draw-indirect calls. CPU cost scales with changed instances and batch c
 
 ## Key numbers
 - Bevy 0.20 per-entity CPU work scales as N entities x V views (camera, 4 cascades, cube faces). Balmora has about
-  48k resident mesh entities; the per-system breakdown is in `superfargoth/docs/specs/industry-audit.md`
+  48k resident mesh entities; the per-system breakdown is in `openlands/docs/specs/industry-audit.md`
   ("How Bevy 0.20 actually spends per entity").
 - Bevy's own `bevy_city` stress scene uses `NoCpuCulling` plus static transform optimisations
-  (`superfargoth/docs/research/perf/README.md` Q5).
+  (`openlands/docs/research/perf/README.md` Q5).
 - Our frame target: High, 1440p DLSS Quality, 4060 laptop, at most 8.3 ms median and 11 ms p99 in exteriors (CONTRIBUTING.md, owner 2026-11-15).
 
 ## Where Scrib stands
 Bevy 0.20 already does GPU preprocessing, multi-draw indirect and bindless, so identical mesh plus material becomes
 one indirect draw. Missing against the standard: CPU visibility still runs per entity per view unless the entity has
 `NoCpuCulling`, and phase items are per entity. Neither answer is on by default: `NoCpuCulling` on
-near statics is opt-in (`BEVYRROWIND_GPU_CULL_STATICS=1`, frame parity and main -0.7 ms on 2026-11-16) and the retained
+near statics is opt-in (`SCRIB_GPU_CULL_STATICS=1`, frame parity and main -0.7 ms on 2026-11-16) and the retained
 static scene (upstream bevy#25978) is frozen (`--scene`, ROADMAP 1.16, delete on hold). No meshlet path (Bevy
 meshlets rejected, audit row 32). See [engine/statics-and-lod](../engine/statics-and-lod.md),
 [engine/frame-and-views](../engine/frame-and-views.md), [bevy/render-and-visibility](../bevy/render-and-visibility.md),
 [ledger/perf](../../ledger/perf.md) and [ledger/statics](../../ledger/statics.md).
 
 ## Sources
-- `superfargoth/docs/specs/industry-audit.md` rows 3, 10-12, 15, 17, 30, 32; `superfargoth/docs/specs/static-scene.md`
-  "Industry comparison"; `superfargoth/docs/research/perf/README.md` Q5.
+- `openlands/docs/specs/industry-audit.md` rows 3, 10-12, 15, 17, 30, 32; `openlands/docs/specs/static-scene.md`
+  "Industry comparison"; `openlands/docs/research/perf/README.md` Q5.
 - Talks linked above. Web research done 2026-11-12. Still unknown: any CDPR or Rockstar GPU-driven culling detail (no public source found).

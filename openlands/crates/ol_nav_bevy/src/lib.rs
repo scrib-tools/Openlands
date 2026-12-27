@@ -1,8 +1,8 @@
-//! Bevy shell for [`sf_nav`] (`docs/specs/nav.md`). Built in NV3 (debug draw):
+//! Bevy shell for [`ol_nav`] (`docs/specs/nav.md`). Built in NV3 (debug draw):
 //!
 //! - [`NavMeshes`]: the resident navmesh as a `dyn` [`NavBackend`] resource (the game or a test
 //!   inserts it; NV5 streaming and the NV6 query service build on it). No backend code compiles
-//!   here: `sf_nav_recast` or the `GridBackend` double plug in behind the trait.
+//!   here: `ol_nav_recast` or the `GridBackend` double plug in behind the trait.
 //! - `nav.stats`: tiles resident per agent class, MiB, query queue depth, ms per tick, rebuilds
 //!   ([`NavStats`]); counters a later slice owns ([`NavCounters`]: NV6 queue and tick time, NV10
 //!   rebuilds) print `n/a` until it fills them. [`brp_stats_system`] serves the same as JSON
@@ -36,9 +36,9 @@ use bevy_ecs::prelude::*;
 use glam::{Quat, Vec3};
 use serde::Serialize;
 use serde_json::Value;
-use sf_coords::WorldPos;
-use sf_nav::{AgentClassId, NavBackend, PathResult};
-use sf_world::{Location, WorldspaceId};
+use ol_coords::WorldPos;
+use ol_nav::{AgentClassId, NavBackend, PathResult};
+use ol_world::{Location, WorldspaceId};
 
 pub mod arrival;
 mod console;
@@ -111,7 +111,7 @@ pub enum NavSystems {
 }
 
 /// The BRP method [`brp_stats_system`] answers.
-pub const BRP_STATS_METHOD: &str = "sf_nav/stats";
+pub const BRP_STATS_METHOD: &str = "ol_nav/stats";
 
 /// Adds the nav resources and the `nav.*` console commands; with feature `debug`, the gizmos.
 pub struct NavPlugin;
@@ -345,8 +345,8 @@ impl NavStats {
 /// BRP:
 ///
 /// ```ignore
-/// RemotePlugin::default().with_method_main(sf_nav_bevy::BRP_STATS_METHOD,
-///     |In(p): In<Option<Value>>, w: &World| sf_nav_bevy::brp_stats_system(In(p), w)
+/// RemotePlugin::default().with_method_main(ol_nav_bevy::BRP_STATS_METHOD,
+///     |In(p): In<Option<Value>>, w: &World| ol_nav_bevy::brp_stats_system(In(p), w)
 ///         .map_err(|message| BrpError { code: error_codes::INTERNAL_ERROR, message, data: None }))
 /// ```
 pub fn brp_stats_system(In(_params): In<Option<Value>>, world: &World) -> Result<Value, String> {

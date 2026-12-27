@@ -1,6 +1,6 @@
 //! Characters in the physics world (physics.md "Controller", P5).
 //!
-//! The kinematic mover (`sf_controller`) keeps moving characters at frame
+//! The kinematic mover (`ol_controller`) keeps moving characters at frame
 //! rate; physics only sees them through two things here:
 //!
 //! - a **kinematic capsule** per character (`CHARACTER`), whose target before
@@ -20,7 +20,7 @@ use glam::Vec3;
 use parry3d::shape::Capsule;
 use rapier3d::math::Pose;
 use rapier3d::pipeline::QueryFilter;
-use sf_coords::{WorldPos, WorldTransform};
+use ol_coords::{WorldPos, WorldTransform};
 
 use crate::body::{BodyDesc, BodyId, BodyKind};
 use crate::layer::Layer;

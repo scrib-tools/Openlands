@@ -100,7 +100,7 @@ fn sample_specular_brdf(wo: vec3<f32>, roughness: f32, F0: vec3<f32>, urand: vec
 ///
 /// [1]: https://lettier.github.io/3d-game-shaders-for-beginners/screen-space-reflection.html
 fn evaluate_ssr(R_world: vec3<f32>, P_world: vec3<f32>, jitter: f32) -> vec4<f32> {
-    // superfargoth patch (own, RO-11): march in the main pass's pixel space (the internal DLSS
+    // openlands patch (own, RO-11): march in the main pass's pixel space (the internal DLSS
     // size under `MainPassResolutionOverride`), not the target-sized depth texture's.
     let depth_size = view.main_pass_viewport.zw;
 
@@ -116,7 +116,7 @@ fn evaluate_ssr(R_world: vec3<f32>, P_world: vec3<f32>, jitter: f32) -> vec4<f32
 
     let raymarch_result = depth_ray_march_march(&raymarch);
     if (raymarch_result.hit) {
-        // superfargoth patch (own, RO-11): `hit_uv` is main-pass viewport UV; map it into the
+        // openlands patch (own, RO-11): `hit_uv` is main-pass viewport UV; map it into the
         // target-sized color texture like bevyengine/bevy#26235 (identity with no override).
         let color_size = vec2<f32>(textureDimensions(color_texture));
         let hit_tex_uv = (view.main_pass_viewport.xy + raymarch_result.hit_uv * view.main_pass_viewport.zw) / color_size;
@@ -323,6 +323,6 @@ fn fragment(in: FullscreenVertexOutput) -> @location(0) vec4<f32> {
     indirect_light += (view.exposure * environment_light.specular * specular_occlusion) * (1.0 - (1.0 - ssr_specular.a) * fade);
 }
 
-    // Write the results (superfargoth patch (bevyengine/bevy#26211): HDR ceiling).
+    // Write the results (openlands patch (bevyengine/bevy#26211): HDR ceiling).
     return vec4(apply_hdr_ceiling(fragment.rgb + indirect_light), fragment.a);
 }

@@ -2,7 +2,7 @@
 //! a fire, which a candle is too. A light without a row has none; any mod adds, patches or deletes one.
 
 use serde::{Deserialize, Deserializer, Serialize};
-use sf_records::{RecordDb, RecordError, RecordId};
+use ol_records::{RecordDb, RecordError, RecordId};
 
 /// Record kind of a [`LightHeat`]; the record id is the light's own id.
 // content: code (the id of a record format, not of a record)

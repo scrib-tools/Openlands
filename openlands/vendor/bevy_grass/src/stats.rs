@@ -81,11 +81,11 @@ pub struct TableStats {
     pub entries_rewritten: u64,
     /// How long the latest rebuild took on the CPU.
     pub last_rebuild: Duration,
-    /// superfargoth patch (own: rebuild phases): where `last_rebuild` went.
+    /// openlands patch (own: rebuild phases): where `last_rebuild` went.
     pub last_rebuild_phases: RebuildPhases,
 }
 
-/// superfargoth patch (own: rebuild phases): the CPU time of each phase of the
+/// openlands patch (own: rebuild phases): the CPU time of each phase of the
 /// latest table rebuild. `gather` (sorting and reading the fields) comes before
 /// the span `last_rebuild` measures; the others add up to it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Reflect)]
@@ -191,7 +191,7 @@ impl Plugin for GrassDiagnosticsPlugin {
             .init_resource::<GpuReadings>()
             .register_type::<GrassStats>()
             .register_type::<TableStats>()
-            .register_type::<RebuildPhases>() // superfargoth patch (own: rebuild phases)
+            .register_type::<RebuildPhases>() // openlands patch (own: rebuild phases)
             .register_type::<GpuStats>()
             .register_diagnostic(count(GrassDiagnostics::BLADES_NEAR))
             .register_diagnostic(count(GrassDiagnostics::BLADES_MID))

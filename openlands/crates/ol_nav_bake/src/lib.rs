@@ -1,6 +1,6 @@
-//! The navmesh bake (`docs/specs/nav.md` "Bake", NV4a): two `sf_bake` steps over the adapter's
+//! The navmesh bake (`docs/specs/nav.md` "Bake", NV4a): two `ol_bake` steps over the adapter's
 //! [`NavGeometrySource`], backend-agnostic (the host passes a [`NavBackend`]; the game uses
-//! `sf_nav_recast`). Bevy-free.
+//! `ol_nav_recast`). Bevy-free.
 //!
 //! - **`nav.tiles`**, subject (worldspace, class, region, tile): asks the source for the tile's
 //!   geometry plus the Recast border ([`BuildConfig::border`]); the source's reads go through the
@@ -13,10 +13,10 @@
 //! - **`nav.links`**, subject worldspace: the source's off-mesh links and door approach points,
 //!   sorted ([`NavLinks`]).
 //! - **`nav.routes`**, subject worldspace ([`routes`]): the route graph
-//!   ([`sf_nav::RouteGraph`]) from the adapter's [`RouteSource`], on its own [`RouteBake`] (no
+//!   ([`ol_nav::RouteGraph`]) from the adapter's [`RouteSource`], on its own [`RouteBake`] (no
 //!   backend needed).
 //!
-//! Parallelism is `sf_bake`'s: every tile is its own product on the rayon pool. A game that builds
+//! Parallelism is `ol_bake`'s: every tile is its own product on the rayon pool. A game that builds
 //! single tiles while it runs uses [`TileBuilder`] ([`builder`]). A host that lets the game start
 //! before all tiles are made asks [`area`] which come first.
 
@@ -44,13 +44,13 @@ use std::sync::Arc;
 
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
-use sf_bake::{BakeError, Baker, PlanCx, ProductKey, RunCx, Step};
-use sf_coords::WorldPos;
-use sf_nav::{
+use ol_bake::{BakeError, Baker, PlanCx, ProductKey, RunCx, Step};
+use ol_coords::WorldPos;
+use ol_nav::{
     AgentClass, AgentClassId, AreaTable, AreaVolume, BakedTile, BlobTile, BuildConfig, DoorPolys,
     NavBackend, NavDoorId, NavError, NavLinks, TileInput, TileKey,
 };
-use sf_world::WorldspaceId;
+use ol_world::WorldspaceId;
 
 /// Step ids.
 pub const TILES: &str = "nav.tiles";
@@ -140,7 +140,7 @@ pub struct NavBakeConfig {
     /// One navmesh per class per worldspace.
     pub classes: Vec<BuildConfig>,
     pub areas: AreaTable,
-    /// Names the backend's tile format and settings (`sf_nav_recast::BAKE_TAG`): part of every
+    /// Names the backend's tile format and settings (`ol_nav_recast::BAKE_TAG`): part of every
     /// key, so a backend change re-bakes.
     pub backend_tag: String,
 }

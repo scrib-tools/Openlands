@@ -1,8 +1,8 @@
-// sf_character_bevy: the view model's main-pass vertex stage (first-person.md "View model",
+// ol_character_bevy: the view model's main-pass vertex stage (first-person.md "View model",
 // FP-2b; `ViewModelMaterial`, `MaterialExtension::vertex_shader`).
 //
 // A copy of Bevy's `bevy_pbr` `render/mesh.wesl` `vertex` (and its `morph_vertex`), Bevy 0.20.0
-// as vendored in `superfargoth/vendor/bevy_pbr/src/render/mesh.wesl` l.10-98. RE-SYNC on every
+// as vendored in `openlands/vendor/bevy_pbr/src/render/mesh.wesl` l.10-98. RE-SYNC on every
 // Bevy update: diff that file and port its changes here (and in `view_model_prepass.wesl`).
 // The only change: `out.position` (vendor l.69) is the view-model clip position; the lit
 // `world_position` (l.67) stays the real one, so lighting, shadows, GI and fog see the arms where

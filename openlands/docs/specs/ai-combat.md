@@ -23,11 +23,11 @@ or plea dialogue after a yield (dialogue lane, "Proposed next"), and any view-aw
 - **Crates**: the 2026-11-25 survey ([ai research §7](../../../docs/research/gameplay-2026-11-25/ai.md)) holds:
   big-brain archived, bevior_tree / moonshine-behavior / bevy_gearbox are BT or state-machine shells, none does
   attack slots or morale; a crates.io query "combat ai" (2026-12-01, by recent update) returns no action-combat AI
-  crate. Build in our own `sf_ai` (Bevy-free core) + `sf_ai_bevy` glue, as every other AI row.
-- **Ours, reused**: `sf_ai::drive` (IAUS drives, momentum, commit), `htn` (methods), `exec` (`MoveTo`, `Face`, `Wait`),
+  crate. Build in our own `ol_ai` (Bevy-free core) + `ol_ai_bevy` glue, as every other AI row.
+- **Ours, reused**: `ol_ai::drive` (IAUS drives, momentum, commit), `htn` (methods), `exec` (`MoveTo`, `Face`, `Wait`),
   `search` (AI8f search at LKP), `perception` (`Awareness` bands, `Notify` AI8e, `Stimulus::Damage` MA15b),
-  `temperament` (AI49 picks), `alloc` (`Pin::Combat` keeps a fighter at tier 2), `sf_ai_bevy::barks::cue` (AI30),
-  `sf_nav` `Goal::Away` (flee) and partial paths; combat's `sf_combat::npc` / `tokens` (C6a-d, built) and
+  `temperament` (AI49 picks), `alloc` (`Pin::Combat` keeps a fighter at tier 2), `ol_ai_bevy::barks::cue` (AI30),
+  `ol_nav` `Goal::Away` (flee) and partial paths; combat's `ol_combat::npc` / `tokens` (C6a-d, built) and
   `HitLanded` / `CombatantDied` (C15); the game's `mw_ai::settings` Fight and Flee ratings (MA4d, MA4f).
 
 ## Industry comparison
@@ -68,7 +68,7 @@ needs and failed lawful options never do.
 
 ## Combat and Flee drives (AI15b)
 
-Shipped `sf.ai.drive` records (`superfargoth/base/framework/records/sf_ai_drives.ron`), row 1 of the interrupt contract (weight 5):
+Shipped `sf.ai.drive` records (`openlands/base/framework/records/ol_ai_drives.ron`), row 1 of the interrupt contract (weight 5):
 - `combat` = `combat.target` (the best target's score, below, > 0 only with a hostile whose band is Searching or
   Alerted) x `combat.willing` (1 unless morale is Breaking or Fleeing, then 0). Momentum and
   `ai.combat.commit_s` stop flip-flop between targets and drives.
@@ -112,7 +112,7 @@ target). On engage it sends `bark.attack` (Combat urgency) through `barks::cue`,
 **The C6 seam (combat lane, C6e).** A walker (`Mover`) becomes an action character only through C17a promotion; then
 only its `Command` moves it. AI writes, per engaged fighter, *who* it fights and *where it wants to stand*; combat's
 C6e system builds `PickInput`, steps tokens, calls `pick`/`react` and writes the whole `Command` (buttons and view
-from C6, `stick` from AI's steer). Requested components, in `sf_combat_bevy` (combat never depends on AI):
+from C6, `stick` from AI's steer). Requested components, in `ol_combat_bevy` (combat never depends on AI):
 `NpcEngage { target: Option<CharacterId> }` (also asks C17a to promote, and holds demotion while set),
 `NpcSteer { to: Vec3 /* world point */, gait }`, and the per-tick `NpcIntent` readable as a component. `UnawareOf`
 (combat-npc.md "Awareness input") is written by AI15c from `Awareness`. Until C6e lands, rows that need a fighter
@@ -122,12 +122,12 @@ walker systems skip a fighter, so a struck NPC that flees, rallies or yields is 
 
 ## Ring slots and alert sharing (AI36)
 
-**Ring book** (`sf_ai::combat::ring`, host state, not saved, rebuilt like plans): per target, `ai.ring.slots` (8)
+**Ring book** (`ol_ai::combat::ring`, host state, not saved, rebuilt like plans): per target, `ai.ring.slots` (8)
 points on a world-aligned circle (KoA) at each fighter's own `ring_m` from C6 (`reach_max + ring_margin_m`), an
 **outer** circle at `ring_m + ai.ring.outer_step_m` for overflow. Every `ai.ring.assign_s`, centrally:
 1. Fighters holding a committed token keep their slot (locked, KoA).
 2. The rest, in order of distance, take candidates: the slot on their incoming bearing first, then alternate left/right
-   neighbours, then the outer circle (TLOU2); each candidate must pass the host's `RingProbe` (`sf_nav`: on the mesh
+   neighbours, then the outer circle (TLOU2); each candidate must pass the host's `RingProbe` (`ol_nav`: on the mesh
    within `ai.ring.snap_m`, a path from the fighter shorter than `ai.ring.detour_mul` x straight distance, a clear ray
    to the target at `ai.ring.probe_h_m` above the ground); taken slots and slots within `ai.ring.min_gap_m` of another fighter are skipped.
 3. A fighter with no slot waits at the outer circle on its bearing; inside the inner circle without a token it leaves
@@ -159,7 +159,7 @@ band and line of sight once C8e ships ranged rows (declared, not built).
   (Combat urgency) once. **Rally**: no hostile within `ai.morale.rally_m` for `ai.morale.rally_s` → a check every
   `ai.morale.rally_period_s` at bravery; pass → Wavering (combat resumes if hostility remains), fail → keep fleeing, and
   after `ai.morale.give_up_s` the hostility is dropped (goes home).
-- **As built 2026-12-22** (`sf_ai_bevy/src/flight.rs`, before the ladder): a temperament that answers a hit with Flee starts
+- **As built 2026-12-22** (`ol_ai_bevy/src/flight.rs`, before the ladder): a temperament that answers a hit with Flee starts
   a flight at once: no checks, no yield, no ally or door preference; the way is a `Goal::Away` from that one threat. It
   adds **no hostility** (the line in "Hostility" stands), so nothing that lists the player's enemies counts the person, and
   a load leaves nothing that would turn them into a fighter. It ends farther than `rally_m` and unseen for `rally_s` while
@@ -248,7 +248,7 @@ band and line of sight once C8e ships ranged rows (declared, not built).
 | ai.morale.yield_s | 3 | 0.5-20 s | for this long: yield |
 | ai.morale.yield_hold_s | 10 | 2-60 s | yielded, left alone: flees |
 
-All registered by `sf_ai_bevy`'s plugins, listed in the game's `CATALOG`, rebuilt from the `Tunables` store.
+All registered by `ol_ai_bevy`'s plugins, listed in the game's `CATALOG`, rebuilt from the `Tunables` store.
 Temperament `bravery`, `can_yield`, `accepts_yield` and the `attacked` concern rows are data (`concerns.ron`).
 
 ## Tests (by row)
@@ -267,39 +267,39 @@ Temperament `bravery`, `can_yield`, `accepts_yield` and the `attacked` concern r
 
 | Row | Deliverable | Files | Needs |
 |---|---|---|---|
-| AI15a | `Hostilities`, reasons, forget, threat, target choice; `attacked` concern rows; saved | `sf_ai` combat/, concerns.ron, save | - |
-| AI15b | `combat`/`flee` drives, combat HTN root (engage-approach on walkers, reposition, search, hold), hostile = concerned, `bark.attack` | `sf_ai`, `sf_ai_bevy` combat.rs, drives.ron | AI15a |
-| AI15c | Fighter glue: `NpcEngage`/`NpcSteer` writer, `UnawareOf` writer | `sf_ai_bevy` | combat C6e seam |
-| AI36a | Ring book core + `RingProbe` over `sf_nav` | `sf_ai` combat/ring.rs, `sf_ai_bevy` | AI15b |
-| AI36b | Alert sharing: engage shout, `AllyCalled` by relation and temperament | `sf_ai`, `sf_ai_bevy` | AI15b |
-| AI37a | Morale ladder, bravery data, checks, Flee operator + rally on walkers, `bark.flee` | `sf_ai`, `sf_ai_bevy`, concerns.ron | AI15b |
-| AI37b | Yield: cornered rule, `Yielded`, `bark.yield`, accept rules | `sf_ai`, `sf_ai_bevy` | AI37a |
+| AI15a | `Hostilities`, reasons, forget, threat, target choice; `attacked` concern rows; saved | `ol_ai` combat/, concerns.ron, save | - |
+| AI15b | `combat`/`flee` drives, combat HTN root (engage-approach on walkers, reposition, search, hold), hostile = concerned, `bark.attack` | `ol_ai`, `ol_ai_bevy` combat.rs, drives.ron | AI15a |
+| AI15c | Fighter glue: `NpcEngage`/`NpcSteer` writer, `UnawareOf` writer | `ol_ai_bevy` | combat C6e seam |
+| AI36a | Ring book core + `RingProbe` over `ol_nav` | `ol_ai` combat/ring.rs, `ol_ai_bevy` | AI15b |
+| AI36b | Alert sharing: engage shout, `AllyCalled` by relation and temperament | `ol_ai`, `ol_ai_bevy` | AI15b |
+| AI37a | Morale ladder, bravery data, checks, Flee operator + rally on walkers, `bark.flee` | `ol_ai`, `ol_ai_bevy`, concerns.ron | AI15b |
+| AI37b | Yield: cornered rule, `Yielded`, `bark.yield`, accept rules | `ol_ai`, `ol_ai_bevy` | AI37a |
 | MA10a | Classic: Fight rating → `Rating`, Flee rating → Fleeing; Modern: bravery from creature Flee | `mw_ai`, `mw_walkers_bevy` | AI15a, AI37a. **Built 2026-12-18 (Fight half)**: `mw_walkers_bevy/src/fight_sight.rs`: `FightSetting` (the modified Fight of the sheet since 2026-12-22, creatures too; disposition kept derived toward the player each tick by `mw_rpg_bevy` `fight_disposition`, as `OpenMW` `getFightTerm` reads `getDerivedDisposition`) from `walkers::attach`; `hostile_on_sight` writes `Rating` when the band is `Alerted` and `mw_ai::engages_on_sight` holds (same rule Modern and Classic). Left: Flee/bravery (AI37a), followers/hidden/dead-target gates |
 | CHECK AI-8 | Lab arena fight | ai-lab | AI15c, AI36a, combat C6e |
 
 ## As built
 
-- **AI15a (2026-12-01).** `sf_ai::combat` (`hostility.rs`, `target.rs`, `CombatConfig` bound later by AI15a2):
+- **AI15a (2026-12-01).** `ol_ai::combat` (`hostility.rs`, `target.rs`, `CombatConfig` bound later by AI15a2):
   `Hostilities` sorted by target, a later reason never replaces the first, eviction by threat then oldest sighting then
   highest target; `answer_attack` reads the new `attacked` kind's `attacked.owner.any` = Confront row through the
   victim's temperament (Confront fights back, Flee/Report flees, else cowers). AI save v6 adds `ActorSave.combat`
-  (`AiSave::with_combat` / `combat()`; v5 frozen in `legacy::v5`, step registered in `sf_save_bevy`).
-- **AI15a2 (2026-12-01).** `sf_ai_bevy::combat`: `AiHostilities` is a resource by actor key (as `AiDirectives`: a
+  (`AiSave::with_combat` / `combat()`; v5 frozen in `legacy::v5`, step registered in `ol_save_bevy`).
+- **AI15a2 (2026-12-01).** `ol_ai_bevy::combat`: `AiHostilities` is a resource by actor key (as `AiDirectives`: a
   hostile NPC that streams out and back stays hostile), fed by `answer_hits` from `AiDamaged` (new `harm` field; the
   game's `hurt` = dealt total / `Combatant` max health); Flee writes `AiFleeRequest` for AI37. Forgetting reads the
   meter's `last_seen` (sight, revealing noise, hit). `concerned()` takes hostility (sight + footsteps). A load rebases
   every entry to the current perception tick (`Hostilities::rebase`: the clock is per session). Nine `ai.combat.*`
   declared, bound by `AiConcernPlugin`, in the game `CATALOG`; the drive/ring ones wait for the rows that read them.
 - **AI15b (2026-12-01).** Drives `combat` (`combat.target` saturating at 0.05: hostility decides *whether*, the
-  score *which*; x `combat.willing`) and `flee` (`morale.flee`) at weight 5 in `drives.ron`; `sf_ai::combat::drive`
-  (`CombatInputs`, `combat_method`: Alerted engage, Searching search, else hold). `sf_ai_bevy::decide_combat` scores
+  score *which*; x `combat.willing`) and `flee` (`morale.flee`) at weight 5 in `drives.ron`; `ol_ai::combat::drive`
+  (`CombatInputs`, `combat_method`: Alerted engage, Searching search, else hold). `ol_ai_bevy::decide_combat` scores
   targets every `retarget_s`, runs the one arbiter (directive and notice inputs too), writes `AiCombat` + `AiPin(Combat)`
   and one `bark.attack` per fight. The root runs as the walkers' `Phase::Combat` in `mw_walkers_bevy::reaction` (their
   executor), not as HTN method records: approach at walk gait to `reach + engage_m`, replan past `chase_replan_m`, no
   path = stand `reposition_wait_s` (a partial path's end waits for nav's partial result), search = the AI8f search,
   drive drop = Return. Reachability in the target score is `true` until AI36a's nav probe; commit_s not declared
   (the drive's input is state, so it does not flip-flop; the record's `commit_ticks` stays data).
-- **AI15c (2026-12-18).** `sf_ai_bevy::fighter` (`engage_fighters`, `AiFighterSystems` after `AiCombatSystems`): a
+- **AI15c (2026-12-18).** `ol_ai_bevy::fighter` (`engage_fighters`, `AiFighterSystems` after `AiCombatSystems`): a
   walker in an `Engage` fight inside its ring radius gets `NpcEngage { target }` (the target's `CharacterId`, from its
   `Perceivable` or `AiActor` body), which the game's C17a reads as "promote me" (`mw_player_bevy::npc_fighters`:
   promote with or without a drawn weapon near, never demote while engaged with someone). A fighter: `Engage` =
@@ -307,14 +307,14 @@ Temperament `bravery`, `can_yield`, `accepts_yield` and the `attacked` concern r
   the drive's `ring_m` before C6 spoke), the target's live feet when it has a body; `Search` = engaged with nobody,
   steered to the LKP; `Hold` = engaged with nobody, no steer. The steer slows inside `ai.combat.arrive_m` (0.75 m,
   Guess; Reynolds' arrival). `AiEngaged` marks what the AI wrote, so the drive dropping never strips a test level's
-  duelist. Perception and the drive read any body (`sf_ai_bevy::body::AiBody` = `Mover` or `ActionBody`: sight
+  duelist. Perception and the drive read any body (`ol_ai_bevy::body::AiBody` = `Mover` or `ActionBody`: sight
   observers and targets, hearing, `decide_combat`); walker-only steps (executor, discovery, tier allocation) keep
   `Mover`. `fight` sets `Fighter.hostile` once engaged with someone (C17a promotes not hostile). Not built:
-  `UnawareOf` + `CombatSystems::Sense` (needs `DefenderState.unaware` fed per unit in `sf_combat::step`); a fighter
-  searches by steering to the LKP, not the walkers' AI8f search; the steer is straight unless the chase leads (next). Tests: `sf_ai_bevy` `fighter_tests` (3), `mw_player_bevy` `tests_npc`
+  `UnawareOf` + `CombatSystems::Sense` (needs `DefenderState.unaware` fed per unit in `ol_combat::step`); a fighter
+  searches by steering to the LKP, not the walkers' AI8f search; the steer is straight unless the chase leads (next). Tests: `ol_ai_bevy` `fighter_tests` (3), `mw_player_bevy` `tests_npc`
   `a_struck_npc_that_fights_back_engages_and_swings_at_the_player` (the game's own sight, hit bridge and concern rows:
   light1 at the player within 4 s), `a_steer_moves_a_promoted_npc_engaged_with_nobody`.
-- **The chase (NV9a, 2026-12-23).** `sf_ai_bevy::chase` (`chase_targets`, in `NavSystems::Corridor` after `AiFighterSystems`,
+- **The chase (NV9a, 2026-12-23).** `ol_ai_bevy::chase` (`chase_targets`, in `NavSystems::Corridor` after `AiFighterSystems`,
   switch `ai.nav.link.fighters`): when a mesh ray to the target is not clear, the fighter's corridor writes the `NpcSteer`
   instead of the line to the standoff, and an `NpcLook` along the way, which `fight` follows while its intent is `Close` (it
   waits, guards and strikes facing the target). Clear again: this module's own steer stands, unchanged. A fight that starts

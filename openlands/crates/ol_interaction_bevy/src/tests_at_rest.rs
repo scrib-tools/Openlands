@@ -3,9 +3,9 @@
 use bevy_ecs::system::RunSystemOnce;
 use bevy_transform::components::Transform;
 use glam::Vec3;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_script_bevy::sf_script::Handle;
-use sf_world::WorldspaceId;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_script_bevy::ol_script::Handle;
+use ol_world::WorldspaceId;
 
 use super::*;
 use crate::tests_door::{door, insert};

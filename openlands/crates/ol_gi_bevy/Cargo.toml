@@ -1,6 +1,6 @@
 [package]
-name = "sf_gi_bevy"
-description = "Bevy plugin for sf_gi: dynamic probe GI traced with hardware ray queries (Solari's scene), shown through IrradianceVolume"
+name = "ol_gi_bevy"
+description = "Bevy plugin for ol_gi: dynamic probe GI traced with hardware ray queries (Solari's scene), shown through IrradianceVolume"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -28,9 +28,9 @@ bevy_solari.workspace = true
 bevy_time = { workspace = true, features = ["std"] }
 bevy_transform = { workspace = true, features = ["std", "bevy-support"] }
 log.workspace = true
-sf_gi.workspace = true
+ol_gi.workspace = true
 # `GiActive` and the `RaytracingMesh3d` mirroring (`path.rs`), which lives behind `solari`.
-sf_sky_bevy = { workspace = true, features = ["solari"] }
+ol_sky_bevy = { workspace = true, features = ["solari"] }
 workspace-hack.workspace = true
 
 [lints]

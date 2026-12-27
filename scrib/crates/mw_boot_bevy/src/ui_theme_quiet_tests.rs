@@ -4,9 +4,9 @@
 use bevy::input_focus::{FocusCause, InputFocus, InputFocusVisible};
 use bevy::prelude::*;
 use bevy::ui_widgets::Button as WidgetButton;
-use sf_ui_bevy::{UiScreenRoot, UiStyleRoot};
-use sf_ui_css::{UiClass, UiCssReport};
-use sf_ui_screens::loading::{LoadingModel, LoadingScreen};
+use ol_ui_bevy::{UiScreenRoot, UiStyleRoot};
+use ol_ui_css::{UiClass, UiCssReport};
+use ol_ui_screens::loading::{LoadingModel, LoadingScreen};
 
 use super::mod_tests::{app, pick, with_the_mod};
 use super::*;
@@ -19,7 +19,7 @@ const GOLDEN: &str = "ui/themes/golden/theme.css";
 const SHOWN: &str = "closest";
 
 /// The game's loaded content with the packed frames' sheet on top, as an install has it.
-fn loaded(dir: &std::path::Path) -> sf_mods::LoadedProfile {
+fn loaded(dir: &std::path::Path) -> ol_mods::LoadedProfile {
     let mut loaded = with_the_mod(dir);
     let insets = mw_bake::ui_frames::Insets { top: 4, right: 4, bottom: 4, left: 4 };
     let path = |name: &str| format!("ui/themes/morrowind/frames/{name}.png");
@@ -278,11 +278,11 @@ fn text_reads(theme: &[&str]) {
 fn golden_is_the_look_nobody_picked_over_all_sheets_of_quiet() {
     let dir = tempfile::tempdir().unwrap();
     let mut app = app(&loaded(dir.path()), None);
-    assert_eq!(app.world().resource::<sf_ui_bevy::UiSettings>().theme.as_str(), "golden");
+    assert_eq!(app.world().resource::<ol_ui_bevy::UiSettings>().theme.as_str(), "golden");
     let (registry, _) = UiRegistry::build(&mw_mods::base_record_db());
     let quiet = &registry.theme("quiet").unwrap().def;
     assert!(quiet.sheets.len() > 1, "{:?}", quiet.sheets);
-    let css = app.world().resource::<sf_ui_css::UiCssState>().composed().unwrap().css.clone();
+    let css = app.world().resource::<ol_ui_css::UiCssState>().composed().unwrap().css.clone();
     let golden = &registry.theme("golden").unwrap().def;
     let sheets = [quiet, golden].into_iter().flat_map(|def| std::iter::once(&def.stylesheet).chain(&def.sheets));
     let frames = &registry.frames_for("default").unwrap().id;
@@ -302,7 +302,7 @@ fn golden_is_the_look_nobody_picked_over_all_sheets_of_quiet() {
 /// The player reads its name in the list, from the shipped strings.
 #[test]
 fn quiet_is_offered_by_its_name() {
-    let words = mw_base::GAME.text("l10n/en/bevyrrowind.ftl");
+    let words = mw_base::GAME.text("l10n/en/scrib.ftl");
     let db = mw_mods::base_record_db();
     let (registry, conflicts) = UiRegistry::build(&db);
     assert!(conflicts.is_empty(), "{conflicts:?}");

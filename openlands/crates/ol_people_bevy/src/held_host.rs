@@ -1,6 +1,6 @@
-//! The host side of object use on an animated body (superfargoth `interaction-object-use.md` "Runtime",
+//! The host side of object use on an animated body (openlands `interaction-object-use.md` "Runtime",
 //! `interaction-carry.md` "One link, two presentations"; `IN9` NPC holds, `IN9b` seat lead-ins): what the shell's
-//! runtime (`sf_interaction_bevy::object_use`) needs from a drawn character and what it gives back. NPCs hold
+//! runtime (`ol_interaction_bevy::object_use`) needs from a drawn character and what it gives back. NPCs hold
 //! props in their hands through it; the player's carry is the physics spring in both views (owner 2026-12-03),
 //! so the player's body hosts only its seat lead-ins (pull out, push in).
 //!
@@ -34,7 +34,7 @@
 //!   ([`crate::performer`]).
 //! - **Fingers** ([`finger_overrides`]): each hand's pose name and weight from `UseHands`, resolved on the
 //!   body's skeleton through the `sf.anim.hand_pose` records into `PoseOverride` joints (the post-pose finger
-//!   step, `sf_anim_bevy::pose_override`).
+//!   step, `ol_anim_bevy::pose_override`).
 //!
 //! **Systems** ([`HeldHostPlugin`], one for every host: NPC walkers, the player's body). A host writes its
 //! body's [`HeldDrawn`] (animator, drawn frame, scale) each frame in [`HeldHostSystems::Drawn`]; the link (the
@@ -65,30 +65,30 @@ use bevy_log::prelude::*;
 use bevy_math::{Quat, Vec3};
 use bevy_time::prelude::*;
 use bevy_transform::prelude::*;
-use sf_anim_bevy::{AnimSystems, Animator, JointOverride, PoseOverride};
-use sf_anim_graph::join::JoinSpec;
-use sf_anim_graph::slot::SlotId;
-use sf_anim_graph::{MontageClip, RootMotionMode, SlotRequest};
-use sf_interaction_bevy::sf_interaction::object_use::UseLayer;
-use sf_interaction_bevy::sf_interaction::TagId;
-use sf_interaction_bevy::sf_interaction::data::{ClipSettle, ObjectFacts};
-use sf_interaction_bevy::sf_interaction::object_use::Bounds;
-use sf_interaction_bevy::{
+use ol_anim_bevy::{AnimSystems, Animator, JointOverride, PoseOverride};
+use ol_anim_graph::join::JoinSpec;
+use ol_anim_graph::slot::SlotId;
+use ol_anim_graph::{MontageClip, RootMotionMode, SlotRequest};
+use ol_interaction_bevy::ol_interaction::object_use::UseLayer;
+use ol_interaction_bevy::ol_interaction::TagId;
+use ol_interaction_bevy::ol_interaction::data::{ClipSettle, ObjectFacts};
+use ol_interaction_bevy::ol_interaction::object_use::Bounds;
+use ol_interaction_bevy::{
     ActiveUse, CARRY_USE, HeldProp, InteractionData, InteractionSettings, ObjectUseData, ObjectUseSystems, ObjectUser, StartUse, StopUse,
     UseClock, UseEnded, UseOutcome, UseWarning,
 };
-use sf_physics_bevy::sf_physics::{BodyId, PhysicsWorld};
-use sf_physics_bevy::{CarryInput, HeldAttach, Holder, ItemBase, ItemPivot, PhysicsSystems};
-use sf_records::RecordId;
-use sf_controller::CharacterFrame;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction_bevy::object_use::{LEFT, RIGHT};
-use sf_interaction_bevy::sf_interaction::Frame;
-use sf_anim::{SocketTrack, sample_socket_track};
-use sf_anim::Trs;
-use sf_interaction_bevy::sf_interaction::object_use::{GripHand, HandFrame, Hands, ObjectUse, ObjectUseTable, PropMotion};
-use sf_interaction_bevy::sf_interaction::use_run::{MARK_ATTACH, MARK_RELEASE, ReachBody, UseTimeline, contact_mark};
-use sf_interaction_bevy::{HandPoseMiss, HolderBody, HolderBones, PropPlacement, UseHands, UseProp, hand_pose_rotations, use_timeline};
+use ol_physics_bevy::ol_physics::{BodyId, PhysicsWorld};
+use ol_physics_bevy::{CarryInput, HeldAttach, Holder, ItemBase, ItemPivot, PhysicsSystems};
+use ol_records::RecordId;
+use ol_controller::CharacterFrame;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction_bevy::object_use::{LEFT, RIGHT};
+use ol_interaction_bevy::ol_interaction::Frame;
+use ol_anim::{SocketTrack, sample_socket_track};
+use ol_anim::Trs;
+use ol_interaction_bevy::ol_interaction::object_use::{GripHand, HandFrame, Hands, ObjectUse, ObjectUseTable, PropMotion};
+use ol_interaction_bevy::ol_interaction::use_run::{MARK_ATTACH, MARK_RELEASE, ReachBody, UseTimeline, contact_mark};
+use ol_interaction_bevy::{HandPoseMiss, HolderBody, HolderBones, PropPlacement, UseHands, UseProp, hand_pose_rotations, use_timeline};
 
 use crate::stand_in::StandIn;
 
@@ -641,7 +641,7 @@ type OnMover = Or<(With<crate::Person>, With<crate::Scripted>)>;
 #[allow(clippy::type_complexity)]
 pub fn walker_drawn(
     mut commands: Commands,
-    mut bodies: Query<(Entity, &sf_controller_bevy::Mover, Option<&mut HeldDrawn>), (OnMover, With<HeldHost>)>,
+    mut bodies: Query<(Entity, &ol_controller_bevy::Mover, Option<&mut HeldDrawn>), (OnMover, With<HeldHost>)>,
 ) {
     for (e, mover, drawn) in &mut bodies {
         let Some(animator) = mover.animator else { continue };
@@ -684,7 +684,7 @@ fn led_by(now: &Trs, then: &Trs, (at, turn): (Vec3, Quat)) -> (Vec3, Quat) {
 
 /// Each hand's last target (character space, unscaled), the clip's hand then (a hand its clip leads) and the weight
 /// the target still has.
-type LettingGo = [Option<(Vec3, Quat, Option<Trs>, sf_anim::spring::Spring<f32>)>; 2];
+type LettingGo = [Option<(Vec3, Quat, Option<Trs>, ol_anim::spring::Spring<f32>)>; 2];
 
 /// The walkers' grip feed (module docs, "Hands"): every walker the link gave a [`HeldHost`], each frame before
 /// the graph evaluates. The `hand_*` slots and weights are this feed's on walkers (cleared without a use).
@@ -697,7 +697,7 @@ type LettingGo = [Option<(Vec3, Quat, Option<Trs>, sf_anim::spring::Spring<f32>)
 pub fn walker_hands(
     (settings, data, time): (Res<InteractionSettings>, Option<Res<ObjectUseData>>, Res<Time>),
     bodies: Query<
-        (Entity, &sf_controller_bevy::Mover, Option<&UseHands>, Option<&UseSpace>, Option<&ActiveUse>, &HeldHost),
+        (Entity, &ol_controller_bevy::Mover, Option<&UseHands>, Option<&UseSpace>, Option<&ActiveUse>, &HeldHost),
         OnMover,
     >,
     props: Query<&UseProp>,
@@ -739,7 +739,7 @@ pub fn walker_hands(
             // A target that ends (the prop put down, the chair let go) lets the hand go from where it was, along its clip.
             let last = &mut letting_go.entry(entity).or_default()[i];
             let target = if let Some((p, r, w)) = target {
-                *last = Some((p, r, led.map(|c| c.now), sf_anim::spring::Spring { value: w, velocity: 0.0, halflife }));
+                *last = Some((p, r, led.map(|c| c.now), ol_anim::spring::Spring { value: w, velocity: 0.0, halflife }));
                 Some((p, r, w))
             } else {
                 let left = last.as_mut().map(|(p, r, then, w)| {
@@ -754,7 +754,7 @@ pub fn walker_hands(
             if let Some(k) = a.asset.graph.ik_target(slot)
                 && let Some(t) = a.drive.ik_targets.get_mut(k)
             {
-                *t = target.map(|(position, rotation, _)| sf_anim_graph::IkTarget { position, rotation: Some(rotation) });
+                *t = target.map(|(position, rotation, _)| ol_anim_graph::IkTarget { position, rotation: Some(rotation) });
             }
             // A clip that reaches bends the trunk itself: only what it leaves to reach bends it further.
             let left = led.map_or(1.0, |c| target.zip(arms[i]).map_or(0.0, |((p, ..), (_, arm))| (p.distance(c.now.translation) / (arm * (1.0 - share)).max(1e-3)).min(1.0)));
@@ -790,7 +790,7 @@ pub fn rest_arms(a: &Animator) -> Arms {
     let arm = |slot: &str| {
         let k = a.asset.graph.ik_target(slot)?;
         let limb = a.asset.graph.ops.iter().find_map(|e| match &e.op {
-            sf_anim_graph::Op::LimbIk { limb, target, .. } if usize::from(*target) == k => Some(limb.solved()),
+            ol_anim_graph::Op::LimbIk { limb, target, .. } if usize::from(*target) == k => Some(limb.solved()),
             _ => None,
         })?;
         let &[upper, lower, hand] = limb else { return None };
@@ -813,7 +813,7 @@ pub struct RestArms(HashMap<usize, AssetArms>);
 
 /// An asset's entry of [`RestArms`]: its arms, and its hands through the use clips asked for (clip, side).
 struct AssetArms {
-    asset: std::sync::Weak<sf_anim_bevy::AnimAsset>,
+    asset: std::sync::Weak<ol_anim_bevy::AnimAsset>,
     arms: Arms,
     tracks: HashMap<(u16, usize), Arc<SocketTrack>>,
 }
@@ -875,7 +875,7 @@ pub fn reach_body(a: &Animator, right: bool, scale: Vec3, trunk: f32) -> Option<
 }
 
 /// The hand that carries `u`'s prop: the one-hand use's hand, else the holder's dominant one. The runtime's rule
-/// (`sf_interaction_bevy::object_use`'s carrier, private there; a left-handed use proves they agree:
+/// (`ol_interaction_bevy::object_use`'s carrier, private there; a left-handed use proves they agree:
 /// `held_real_tests`).
 #[must_use]
 pub fn carrying_side(u: &ObjectUse, right_handed: bool) -> usize {
@@ -893,7 +893,7 @@ pub fn carrying_side(u: &ObjectUse, right_handed: bool) -> usize {
 }
 
 /// `u`'s grip for the hand on `side`.
-pub fn grip_of(u: &ObjectUse, side: usize) -> Option<&sf_interaction_bevy::sf_interaction::object_use::UseGrip> {
+pub fn grip_of(u: &ObjectUse, side: usize) -> Option<&ol_interaction_bevy::ol_interaction::object_use::UseGrip> {
     u.grips.iter().find(|g| match g.hand {
         GripHand::Main => true,
         GripHand::Left => side == LEFT,

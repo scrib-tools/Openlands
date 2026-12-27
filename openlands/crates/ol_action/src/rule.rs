@@ -65,7 +65,7 @@ impl Category {
 pub enum Owner {
     #[default]
     Sim,
-    /// The slot chain's baked root track, corrected onto `target` by a [`sf_anim::WarpPlan`] fixed
+    /// The slot chain's baked root track, corrected onto `target` by a [`ol_anim::WarpPlan`] fixed
     /// at start; refused (next candidate) when the correction is over `refuse_ratio` of the
     /// chain's root distance up to `stand` (`MaxCorrection`). No gravity, no steering while it plays.
     /// `stand`: chain seconds where the feet are planted on top. The warp lands on the target there
@@ -73,7 +73,7 @@ pub enum Owner {
     /// clip's step past it never plays (UE Motion Warping / ALS mantles). `None`: the chain's end.
     Warp {
         target: WarpTarget,
-        profile: sf_anim::WarpProfile,
+        profile: ol_anim::WarpProfile,
         refuse_ratio: f32,
         steer: bool,
         #[serde(default)]
@@ -128,7 +128,7 @@ pub enum SquareUp {
 }
 
 /// Where the active stick points relative to the lock target's direction ([`Entry::lock`]):
-/// front and back within +-45 deg, as `sf_combat::Side` classifies hits.
+/// front and back within +-45 deg, as `ol_combat::Side` classifies hits.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum StickSide {
     Front,
@@ -175,7 +175,7 @@ pub enum WarpTarget {
     SlotExit,
 }
 
-/// Obstacle classes the shell's context probe reports (`sf_controller::Affordance`).
+/// Obstacle classes the shell's context probe reports (`ol_controller::Affordance`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ObstacleClass {
     Step,
@@ -353,7 +353,7 @@ pub enum Launch {
 }
 
 /// A move's first-person look limits (action.md "Move rule": `look`; camera.md "First person"),
-/// authored in degrees: presentation data the camera shell turns into `sf_camera::LookLimits`.
+/// authored in degrees: presentation data the camera shell turns into `ol_camera::LookLimits`.
 /// The view's yaw stays within `yaw` of the body's yaw and its pitch inside `pitch` while the
 /// move is committed: from its start until a `Cancel(Move)` window opens (or it ends; see
 /// [`CompiledRule::look_at`]), eased in and out over `ease`. Third person ignores them.
@@ -378,7 +378,7 @@ impl LookRule {
 }
 
 /// One move, as data. Patched field-level like other records once the shell registers it as an
-/// `sf_records` kind.
+/// `ol_records` kind.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct MoveRule {

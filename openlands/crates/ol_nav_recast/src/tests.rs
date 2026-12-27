@@ -14,14 +14,14 @@
 use std::time::Instant;
 
 use glam::{DVec3, Vec2, Vec3};
-use sf_coords::WorldPos;
-use sf_nav::{
+use ol_coords::WorldPos;
+use ol_nav::{
     AgentClass, AgentClassId, AreaDef, AreaId, AreaTable, AreaVolume, BuildConfig, CorridorConfig,
     DEFAULT_EXTENT, Goal, JobState, MAX_CLASSES, NavBackend, NavError, PathCorridor, PathJob,
     PathQuery, PathResult, PathStatus, PolyFlags, PolyState, QueryFilter, SliceBudget, TileInput,
     TileKey,
 };
-use sf_world::{Location, WorldspaceId};
+use ol_world::{Location, WorldspaceId};
 
 use crate::{RecastBackend, RecastConfig};
 
@@ -75,7 +75,7 @@ pub(crate) fn class(id: AgentClassId) -> AgentClass {
         max_climb: 0.4,
         max_slope_deg: 45.0,
         can_swim: false,
-        links: sf_nav::LinkRules::NONE,
+        links: ol_nav::LinkRules::NONE,
     }
 }
 
@@ -396,7 +396,7 @@ fn two_floors_joined_by_stairs() {
     assert_sane(&b, &r);
 }
 
-fn door_polys(b: &RecastBackend) -> Vec<sf_nav::PolyRef> {
+fn door_polys(b: &RecastBackend) -> Vec<ol_nav::PolyRef> {
     (0..2)
         .flat_map(|z| (0..2).map(move |x| key(x, z)))
         .flat_map(|k| b.tile_polys(&k))

@@ -1,11 +1,11 @@
 [package]
-name = "sf_video_bevy"
-description = "Thin Bevy plugin for sf_video: a VideoPlayer component that decodes on its own thread, shows frames on a UI ImageNode and plays the audio track on the Movie bus as the master clock (video.md)"
+name = "ol_video_bevy"
+description = "Thin Bevy plugin for ol_video: a VideoPlayer component that decodes on its own thread, shows frames on a UI ImageNode and plays the audio track on the Movie bus as the master clock (video.md)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
-# Thin (ARCHITECTURE §8b rule 6): the decoders and the YUV conversion live in Bevy-free `sf_video`; this crate
+# Thin (ARCHITECTURE §8b rule 6): the decoders and the YUV conversion live in Bevy-free `ol_video`; this crate
 # only runs the decode thread, the clock and the image swap. `wgpu-types` names the image's size and format
 # (bevy_image doesn't re-export them; same version it uses, no new crate in the tree).
 [lib]
@@ -15,7 +15,7 @@ doctest = false
 bevy_app = { workspace = true, features = ["std"] }
 bevy_asset.workspace = true
 # The audio track (V3a): a custom `Decodable` source on the Movie bus. Both already in the graph via
-# sf_audio_bevy; bevy_reflect for the asset's `TypePath`.
+# ol_audio_bevy; bevy_reflect for the asset's `TypePath`.
 bevy_audio.workspace = true
 # V3b: `InheritedVisibility` / `VisibilityPlugin` (pause when hidden), the skip inputs and the primary
 # window (pause when minimised). All already in the graph via bevy_ui.
@@ -28,9 +28,9 @@ bevy_reflect = { workspace = true, features = ["std"] }
 bevy_time = { workspace = true, features = ["std"] }
 bevy_ui.workspace = true
 bevy_window.workspace = true
-sf_audio.workspace = true
-sf_audio_bevy.workspace = true
-sf_video.workspace = true
+ol_audio.workspace = true
+ol_audio_bevy.workspace = true
+ol_video.workspace = true
 wgpu-types.workspace = true
 workspace-hack.workspace = true
 

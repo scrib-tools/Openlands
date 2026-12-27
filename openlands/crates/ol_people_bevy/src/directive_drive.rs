@@ -11,7 +11,7 @@
 //!   Farther than [`TRAVEL_MAX_RANGE_M`] it is not walked, except a schedule's. A failed walk tries again after
 //!   [`TRAVEL_RETRY_S`].
 //! - **`Investigate(location)`**: walked as a `GoTo` in the same worldspace, then it stands there until the `Limit`.
-//!   With an [`AiStandBefore`](sf_ai_bevy::body::AiStandBefore) it stands where it is and turns to that point.
+//!   With an [`AiStandBefore`](ol_ai_bevy::body::AiStandBefore) it stands where it is and turns to that point.
 //! - **An empty stack**: the person stands where it is ([`DirectiveDrive::stands`]).
 //! - **A `GoTo` into another worldspace**: routed over the [`NavWorldGraph`] with the doors as this person finds them
 //!   ([`Routines::door`]); the first leg runs as `MoveTo(depart)`, `Traverse`. It holds at the door while a player's view has
@@ -39,30 +39,30 @@ use bevy_ecs::system::{StaticSystemParam, SystemParam, SystemParamItem};
 use bevy_log::debug;
 use bevy_math::Vec3;
 use bevy_time::prelude::*;
-use sf_ai::{
+use ol_ai::{
     Directive, DirectiveDone, DirectiveEnd, DirectiveId, DirectiveKind, DirectiveSource, DirectiveStack, ExecConfig, ExecContext, ExecGait,
     GameTime, LinkCross, LinkInput, MoveOperatorIds, NavCommand, OperatorKind, Operators, StackEdit, StackPolicy, leg_operators,
     register_move_operators,
 };
-use sf_ai_bevy::body::AiBody;
-use sf_ai_bevy::link_cross::LentBody;
-use sf_ai_bevy::{
+use ol_ai_bevy::body::AiBody;
+use ol_ai_bevy::link_cross::LentBody;
+use ol_ai_bevy::{
     AiActor, AiCombat, AiDirectives, AiExecSettings, AiFlight, AiLinkCrossed, AiLinkStats, AiLogicalBody, AiWalks, clear_corridor_goal,
     nav_move_state,
 };
-use sf_combat_bevy::npc::NpcEngage;
-use sf_controller::LocomotionIntent;
-use sf_controller_bevy::{Avoider, ControllerSystems, Dormant, MoveIntent, MoverMode};
-use sf_coords::WorldPos;
-use sf_ids::{ActorKey, GameClock};
-use sf_interaction_bevy::sf_interaction::performer::{Channel, Channels};
-use sf_nav::{DEFAULT_EXTENT, DoorState, RouteLeg, RouteRules, TraverseTimes};
-use sf_nav_bevy::{NavBody, NavCorridor, NavDoorStates, NavMeshes, NavQueries, NavSystems, NavWorldGraph};
-use sf_physics_bevy::body_block::BodySpace;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_world::{LinkId, Location, WorldspaceId};
-use sf_world_bevy::ActiveWorldspace;
+use ol_combat_bevy::npc::NpcEngage;
+use ol_controller::LocomotionIntent;
+use ol_controller_bevy::{Avoider, ControllerSystems, Dormant, MoveIntent, MoverMode};
+use ol_coords::WorldPos;
+use ol_ids::{ActorKey, GameClock};
+use ol_interaction_bevy::ol_interaction::performer::{Channel, Channels};
+use ol_nav::{DEFAULT_EXTENT, DoorState, RouteLeg, RouteRules, TraverseTimes};
+use ol_nav_bevy::{NavBody, NavCorridor, NavDoorStates, NavMeshes, NavQueries, NavSystems, NavWorldGraph};
+use ol_physics_bevy::body_block::BodySpace;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_world::{LinkId, Location, WorldspaceId};
+use ol_world_bevy::ActiveWorldspace;
 
 use crate::Scripted;
 use crate::follow::{self, Following, Leaders};
@@ -83,7 +83,7 @@ pub fn add<R: Routines>(app: &mut App) {
     app.add_message::<AiLinkCrossed>().add_systems(
         FixedUpdate,
         drive_directives::<R>
-            .in_set(sf_ai_bevy::AiThinkSystems)
+            .in_set(ol_ai_bevy::AiThinkSystems)
             .in_set(DirectiveSystems)
             .in_set(ControllerSystems::Drive)
             .after(NavSystems::Publish)
@@ -178,7 +178,7 @@ pub trait Routines: Send + Sync + 'static {
 }
 
 impl Routines for () {
-    type Policy = sf_ai::ModernPolicy;
+    type Policy = ol_ai::ModernPolicy;
     type Walker = crate::Person;
     type Reaction = NoOrder;
     type Extras = NoExtras;
@@ -375,7 +375,7 @@ fn add_travel_tunables(app: &mut App) {
 pub struct GoToLinks<'w, 's> {
     graph: Option<Res<'w, NavWorldGraph>>,
     doors: Option<Res<'w, NavDoorStates>>,
-    tunables: Option<Res<'w, sf_tunables_bevy::Tunables>>,
+    tunables: Option<Res<'w, ol_tunables_bevy::Tunables>>,
     viewers: Query<'w, 's, &'static AiViewer>,
     view_settings: Option<Res<'w, InViewSettings>>,
     active: Option<Res<'w, ActiveWorldspace>>,
@@ -541,7 +541,7 @@ impl DirectiveDrive {
     }
 
     /// The link of the `Traverse` the `GoTo` in progress runs, if it runs one.
-    pub fn go_to_traversing(&self) -> Option<(LinkId, sf_nav::LinkSide)> {
+    pub fn go_to_traversing(&self) -> Option<(LinkId, ol_nav::LinkSide)> {
         self.goto.as_ref().and_then(|g| g.runner.active_link())
     }
 
@@ -615,7 +615,7 @@ enum GoToStep {
     Crossed(LinkCross),
 }
 
-/// `FixedUpdate`, after the reactions and before the wander drive and [`sf_nav_bevy::NavSystems::Corridor`]:
+/// `FixedUpdate`, after the reactions and before the wander drive and [`ol_nav_bevy::NavSystems::Corridor`]:
 /// advances every stack and runs its serving directive (module docs).
 #[allow(clippy::needless_pass_by_value, clippy::too_many_arguments, clippy::too_many_lines, clippy::type_complexity)]
 pub fn drive_directives<R: Routines>(
@@ -638,7 +638,7 @@ pub fn drive_directives<R: Routines>(
             (Has<AiCombat>, Option<&NpcEngage>, Option<&AiFlight>, Has<AiWalks>, Option<&mut NavBody>),
         ),
         (
-            (Option<&R::Reaction>, &mut WalkerBody, Option<&sf_ai_bevy::body::AiHurry>, Option<&sf_ai_bevy::body::AiStandBefore>),
+            (Option<&R::Reaction>, &mut WalkerBody, Option<&ol_ai_bevy::body::AiHurry>, Option<&ol_ai_bevy::body::AiStandBefore>),
             Option<&mut R::Walker>,
             Option<&mut NavCorridor>,
             &mut MoveIntent,
@@ -683,7 +683,7 @@ pub fn drive_directives<R: Routines>(
         let Some(stack) = store.get_mut(actor.0) else {
             continue;
         };
-        let (loco, params) = (sf_ai_bevy::body::loco(whose), sf_ai_bevy::body::params(whose));
+        let (loco, params) = (ol_ai_bevy::body::loco(whose), ol_ai_bevy::body::params(whose));
         // A fighter (module docs): only one without a fight or a flight that follows or leads somebody is walked here.
         let fighter = whose.0.is_none();
         let fights = fighting || engage.is_some_and(|e| e.target.is_some());
@@ -846,7 +846,7 @@ pub fn drive_directives<R: Routines>(
             if let Some(before) = before.filter(|_| g.on_arrival == OnArrival::Stand) {
                 g.running = false;
                 g.near_s = 0.0;
-                let to = sf_ai::yaw_toward(pos, before.0).unwrap_or(yaw);
+                let to = ol_ai::yaw_toward(pos, before.0).unwrap_or(yaw);
                 g.facing = Some(to);
                 stand(nav, &mut intent, to, queries.as_deref_mut());
                 continue;
@@ -1121,7 +1121,7 @@ fn step_goto(
                     clear_corridor_goal(nav, queries);
                     nav.set_goal(goal.clone());
                 }
-                nav.follower.gait = sf_ai_bevy::to_controller_gait(*gait);
+                nav.follower.gait = ol_ai_bevy::to_controller_gait(*gait);
                 nav.follower.speed = *speed;
                 GoToStep::Walking
             } else {

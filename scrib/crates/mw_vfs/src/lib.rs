@@ -1,4 +1,4 @@
-//! Morrowind's file layers as superfargoth VFS sources.
+//! Morrowind's file layers as openlands VFS sources.
 //!
 //! Mount order (lowest priority first): `Morrowind.bsa`, then the archives
 //! listed in `Morrowind.ini`, then loose files in `Data Files`. Loose files
@@ -10,7 +10,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use mw_install::MorrowindInstall;
-use sf_vfs::{DirSource, Vfs, VfsBuilder, VfsPath, VfsSource};
+use ol_vfs::{DirSource, Vfs, VfsBuilder, VfsPath, VfsSource};
 use tes3::bsa::Archive;
 
 /// Modern formats and the legacy ones they replace at the same path, by load order (`mw_assets::TEXTURE_ALTERNATES` for

@@ -20,9 +20,9 @@
 //!   the request is written at once, as before.
 
 use bevy_ecs::prelude::*;
-use sf_interaction::{Tick, UserKey, VERB_SLEEP};
-use sf_script_bevy::sf_script::Handle;
-use sf_world::PlacementId;
+use ol_interaction::{Tick, UserKey, VERB_SLEEP};
+use ol_script_bevy::ol_script::Handle;
+use ol_world::PlacementId;
 
 use crate::{InteractionTick, InteractionUser, SeatUses, UseApproved};
 

@@ -15,7 +15,7 @@
 //! respectively.
 
 import bevy_render::occlusion_culling::mesh_preprocess_types::{
-    // superfargoth patch (bevyengine/bevy#25978)
+    // openlands patch (bevyengine/bevy#25978)
     IndirectParametersMetadata, MeshCullingData, MeshInput, PreviousMeshInput,
     PreprocessWorkItem
 };
@@ -33,7 +33,7 @@ import package::render::view_transformations::{
 import bevy_render::maths;
 import bevy_render::view::View;
 
-// superfargoth patch (bevyengine/bevy#25978)
+// openlands patch (bevyengine/bevy#25978)
 /// The parameters for the indirect compute dispatch for the late mesh
 /// preprocessing phase.
 struct LatePreprocessWorkItemIndirectParameters {
@@ -187,7 +187,7 @@ fn main(@builtin(global_invocation_id) global_invocation_id: vec3<u32>) {
     let world_from_local_affine_transpose = current_input[input_index].world_from_local;
     let world_from_local = maths::affine3_to_square(world_from_local_affine_transpose);
 
-    // superfargoth patch (own, GS: guards)
+    // openlands patch (own, GS: guards)
     // A GPU producer marks an unused instance slot inactive; drop it before
     // anything else. #25978 wrote this gate *inside* the `@if(FRUSTUM_CULLING)`
     // block below, which reads as though the two tests were one. They are
@@ -238,14 +238,14 @@ fn main(@builtin(global_invocation_id) global_invocation_id: vec3<u32>) {
         // Otherwise, just use the center of the transform.
         var world_pos: vec3<f32>;
         if ((current_input[input_index].flags & MESH_FLAGS_AABB_BASED_VISIBILITY_RANGE_BIT) != 0u) {
-            // superfargoth patch (bevyengine/bevy#25978)
+            // openlands patch (bevyengine/bevy#25978)
             let aabb_center = mesh_culling_data[input_index].aabb_center;
             world_pos = (world_from_local * vec4(aabb_center, 1.0)).xyz;
         } else {
             world_pos = world_from_local[3].xyz;
         }
 
-        // superfargoth patch (own, SW-5d: fixed per-view LOD distance): a view with a fixed
+        // openlands patch (own, SW-5d: fixed per-view LOD distance): a view with a fixed
         // LOD distance resolves every mesh at that distance (`RenderViewLodDistances`).
         let camera_distance = select(
             length(world_pos - view.lod_view_world_position),
@@ -275,7 +275,7 @@ fn main(@builtin(global_invocation_id) global_invocation_id: vec3<u32>) {
             previous_input[previous_input_index].world_from_local;
     } else {
         previous_world_from_local_affine_transpose = world_from_local_affine_transpose;
-        // superfargoth patch (own, FLICKER-1: origin rebase): a mesh written this frame with no
+        // openlands patch (own, FLICKER-1: origin rebase): a mesh written this frame with no
         // previous slot (GPU-batched instances, #25978; meshes new this frame) is in this frame's
         // render space; on a floating-origin shift frame its "previous = current" transform moves
         // into last frame's render space, where the previous view is, so a static mesh keeps a
@@ -297,7 +297,7 @@ fn main(@builtin(global_invocation_id) global_invocation_id: vec3<u32>) {
     // hierarchical Z-buffer, then this mesh must be occluded, and we can skip
     // rendering it.
 @if(OCCLUSION_CULLING) {
-    // superfargoth patch (bevyengine/bevy#25978)
+    // openlands patch (bevyengine/bevy#25978)
     let aabb_center = mesh_culling_data[input_index].aabb_center;
     let aabb_half_extents = mesh_culling_data[input_index].aabb_half_extents;
 

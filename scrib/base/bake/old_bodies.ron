@@ -1,4 +1,4 @@
-// How Morrowind's bodies are read for the ready-made human (`superfargoth/docs/specs/human-races.md`; tool `mw_bake`, example `old_bodies`).
+// How Morrowind's bodies are read for the ready-made human (`openlands/docs/specs/human-races.md`; tool `mw_bake`, example `old_bodies`).
 // Every race of the installed game and its mods is read; one that needs nothing special needs no line here.
 (
   // The second word of a people's id, and what a woman's or a man's face adds that no tape on the body tells.

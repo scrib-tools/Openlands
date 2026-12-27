@@ -1,4 +1,4 @@
-//! The batch-slot writer, the pattern of `sf_scene_bevy::upload` (`upload.rs:92-176`, `lib.rs:197-213`) for
+//! The batch-slot writer, the pattern of `ol_scene_bevy::upload` (`upload.rs:92-176`, `lib.rs:197-213`) for
 //! groundcover's own batches: the main world queues byte runs in [`GroundcoverUploads`] (a new batch's whole-capacity
 //! zero-fill, or a grown batch's new-tail zero-fill, first, then block runs; a grown batch's reservation is resized
 //! with a copy of its old slots in `PrepareMeshes`, before this publish, in the same frame as its runs), [`extract_groundcover_uploads`] moves them into the render world, and
@@ -73,7 +73,7 @@ pub fn publish_groundcover(
         let end = u64::from(w.first_slot) + w.bytes.len() as u64 / SLOT_BYTES;
         if end > u64::from(reservation.max_capacity()) {
             log::error!(
-                "sf_groundcover_bevy: batch {:?} slots {}..{end} are past its capacity {}; not written",
+                "ol_groundcover_bevy: batch {:?} slots {}..{end} are past its capacity {}; not written",
                 w.entity,
                 w.first_slot,
                 reservation.max_capacity()

@@ -4,7 +4,7 @@
 use std::sync::Arc;
 
 use glam::{Vec2, Vec3};
-use sf_anim::{Contact, ContactKind, RootPath, RootPose, Side};
+use ol_anim::{Contact, ContactKind, RootPath, RootPose, Side};
 
 use super::*;
 
@@ -319,7 +319,7 @@ fn high_gripped() -> Gripped<HighLine> {
 }
 
 /// Mantles the `dist`/`height` ledge with the gripped clips; the rule must be `rule`.
-fn mantle_grip(dist: f32, height: f32, rule: &str) -> (Option<LedgeGrip>, sf_anim::WarpPlan) {
+fn mantle_grip(dist: f32, height: f32, rule: &str) -> (Option<LedgeGrip>, ol_anim::WarpPlan) {
     let mut r = Run::new(false);
     r.slots = slots(false).with_root(MANTLE, Arc::new(waist_gripped())).with_root(HIGH, Arc::new(high_gripped()));
     r.step(jump_forward(false), Some(ledge(dist, height, ObstacleClass::Mantle)));
@@ -389,7 +389,7 @@ fn a_one_handed_clip_mirrors_its_window_to_the_other_hand() {
 fn hands_far_from_the_lip_are_skipped_and_clips_without_contacts_have_no_grip() {
     // The clip plants the hands ~0.8 m above this lip: IK would drag them down the face.
     let path = waist_gripped();
-    let plan = sf_anim::WarpPlan::new(&path, RootPose::IDENTITY, RootPose::new(Vec3::new(0.0, 0.45, 1.3), 0.0), sf_anim::WarpProfile::Late);
+    let plan = ol_anim::WarpPlan::new(&path, RootPose::IDENTITY, RootPose::new(Vec3::new(0.0, 0.45, 1.3), 0.0), ol_anim::WarpProfile::Late);
     let grip = LedgeGrip::plan(&path, &plan, Vec3::new(0.0, 0.45, 0.3), Vec3::Z, true).expect("hand contacts");
     assert_eq!(grip.hands, [None, None]);
     for s in grip.skipped {

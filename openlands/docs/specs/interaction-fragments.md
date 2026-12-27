@@ -1,4 +1,4 @@
-# Interaction (c): real fragments of a broken object (`sf_fracture`, IN49; bug BG-138)
+# Interaction (c): real fragments of a broken object (`ol_fracture`, IN49; bug BG-138)
 
 Spec written 2026-12-01 (research pass IN49-S, owner request: "what's the classic way of doing this? precompute and bake
 cell fracture objects, or runtime break, or...?"). It extends `interaction-destruction.md` "Debris" and "Scope" tier 2
@@ -46,14 +46,14 @@ count, sleep and fade, never by physics alone.
 **Bevy 0.20** (`~/.cargo/registry/src/bevy_mesh-0.20.1/src/mesh.rs`, read): `Mesh` offers attribute access (`attribute`,
 `insert_attribute`, `insert_indices`, `triangles`), `merge`, `duplicate_vertices`, `compute_*_normals`, `transformed_by`,
 `compressed_mesh`. It has **no mesh split, clip or boolean API** (grep for `split` / `clip_plane` / `slice` finds
-none). Bevy does not fracture; the host only turns finished geometry into `Mesh`es (`sf_model_bevy`
-`submesh_to_mesh`, `loader.rs:252`). No Bevy patch is involved (`superfargoth/vendor/` has none for this).
+none). Bevy does not fracture; the host only turns finished geometry into `Mesh`es (`ol_model_bevy`
+`submesh_to_mesh`, `loader.rs:252`). No Bevy patch is involved (`openlands/vendor/` has none for this).
 
 **Crates** (versions and dates read from crates.io on 2026-12-01):
 
 | Candidate | Version / last release | Licence | Bevy / fit | Verdict |
 |---|---|---|---|---|
-| `parry3d` | 0.31.1 (our physics stack, workspace `Cargo.toml:140`) | Apache-2.0 | `TriMesh::split` caps a closed mesh with a constrained Delaunay triangulation (`query/split/split_trimesh.rs`, read) but a `TriMesh` holds positions and indices only: UVs, normals and materials are lost. `transformation::try_convex_hull` and V-HACD are what `sf_physics::cook` uses already. | Use for **hulls**, not for the cut. |
+| `parry3d` | 0.31.1 (our physics stack, workspace `Cargo.toml:140`) | Apache-2.0 | `TriMesh::split` caps a closed mesh with a constrained Delaunay triangulation (`query/split/split_trimesh.rs`, read) but a `TriMesh` holds positions and indices only: UVs, normals and materials are lost. `transformation::try_convex_hull` and V-HACD are what `ol_physics::cook` uses already. | Use for **hulls**, not for the cut. |
 | `spade` | 2.15.1 (workspace `Cargo.toml:165`, already a dependency of parry) | MIT OR Apache-2.0 | Constrained Delaunay for cap polygons, the technique OpenFracture and parry use. | **Use** (cap triangulation). |
 | `meshopt` | 0.6.2 (workspace) | MIT | Encodes fragment submeshes with the existing `CookedSubmesh::encode`. | **Use** (format reuse). |
 | `bevy_carnage` | 0.8.13, 2026-11-02, 3 stars, README says AI-written | MIT OR Apache-2.0 | Bevy 0.20, but "deterministic runtime gore" for characters: plane-cuts a convex proxy you supply, bond graph, blood effects. | Reject: wrong domain, no UV or material plan for caps, immature. |
@@ -88,7 +88,7 @@ triangulation with `spade` + site sampling + `fit_render` hulls. The OpenFractur
    cosmetic, so the step is class **P** (`bake.md` co-op: P products may differ), though the code is written
    deterministic anyway (no thread-count-dependent reductions).
 5. **Content is data.** The step reads any model's `mesh.cook` product, so HD mesh packs and other games just work. A pack
-   may also ship an authored fragment file: `Step::override_path` (`sf_bake` `lib.rs:106`: "authored beats derived").
+   may also ship an authored fragment file: `Step::override_path` (`ol_bake` `lib.rs:106`: "authored beats derived").
    Hand authoring is optional, never required.
 6. **Frame cost is flat.** Meshes and hulls are shared per (set, piece) and decoded once; the live cost is bodies
    (`awake_max` 48) and draws, bounded below.
@@ -107,13 +107,13 @@ runtime (every client, on Destroyed; unchanged shell)
   mw_interaction_bevy capture: DebrisSets lacks mw_debris:<base>?
      FragmentLoader(model path) -> FragmentSet -> DebrisPieceDef { ShapeRef::Body(hull), local = centroid, mass }
      + per piece: Mesh handles (outer submeshes + one inside submesh) and materials in DebrisLooks
-  shell spawn (sf_interaction_bevy debris.rs, unchanged): bodies, launch from splitmix64(seed ^ rank), cap, fade
+  shell spawn (ol_interaction_bevy debris.rs, unchanged): bodies, launch from splitmix64(seed ^ rank), cap, fade
   dress: Mesh3d + MeshMaterial3d children per submesh under the piece entity (Transform stays the shell's)
 ```
 
-### The cut (`sf_fracture`, Bevy-free)
+### The cut (`ol_fracture`, Bevy-free)
 
-- **Input** the cooked LOD0 geometry of the model (`CookedModel`, `sf_model/src/cooked.rs`: `Vertex { position, normal,
+- **Input** the cooked LOD0 geometry of the model (`CookedModel`, `ol_model/src/cooked.rs`: `Vertex { position, normal,
   uv, color }`, tangents optional, `Material` list). Vertices are welded by position (not by UV) to find closed
   surfaces; LOD0 only (fragments are viewed within `debris_lod_m`, 25 m).
 - **Sites**: `n = clamp(round(area / piece_m^2), min_pieces, pieces_max)` sites sampled on the surface by
@@ -128,7 +128,7 @@ runtime (every client, on Destroyed; unchanged shell)
   (constrained Delaunay, even-odd nesting so a hollow pot's wall ring caps as a ring, not a disc). Cap vertices get the
   plane normal, planar UVs scaled by `cap_uv_m`, and go in a separate **inside** submesh. A loop that does not close
   (open source mesh) is left uncapped and counted; the fragment's material is then `double_sided`.
-- **Hull and mass**: `sf_physics::cook::fit_render` (`cook.rs:238`) on the shard's triangles with a single-hull setting
+- **Hull and mass**: `ol_physics::cook::fit_render` (`cook.rs:238`) on the shard's triangles with a single-hull setting
   and `max_hull_vertices` points gives a `BodyShape` (primitive or hull ladder, thin shards padded to `min_extent`);
   mass = shard volume (divergence theorem on the capped solid) x the material density the adapter already declares
   (`mw.interact.material.<m>.density_kg_m3`).
@@ -137,17 +137,17 @@ runtime (every client, on Destroyed; unchanged shell)
 
 ### Product format and cache
 
-- **Step** `fracture.cook` (`sf_bake::Step`, like `sf_controller/src/steps.rs`: subject = model path, same subject as
+- **Step** `fracture.cook` (`ol_bake::Step`, like `ol_controller/src/steps.rs`: subject = model path, same subject as
   `mesh.cook`). `plan` names the `mesh.cook` product and the parameters (count rule, jitter, cap scale, hull points,
   material density); the adapter supplies them per subject through a closure (the `BodyLoader` pattern,
-  `sf_physics_bevy/src/stream.rs:55-70`).
+  `ol_physics_bevy/src/stream.rs:55-70`).
 - **Key** (the bake's own): content of the mesh product, the parameter bytes, step `VERSION`, `KEY_FORMAT`
   (`cooked.rs`). A mod that replaces the mesh re-fractures that model only; a parameter change says "requires a rebake"
   (`bake.md`). Never keyed on the break seed: one shard set per base.
 - **Format** `FragmentSet { version, fragments: Vec<{ centroid, volume, mass, hull: BodyShape bytes (existing
   `to_bytes`), submeshes: Vec<CookedSubmesh> (existing meshopt `encode`), outer material index per submesh }>, inside:
   { tint source material } }`. Reuses `CookedSubmesh` so there is no new codec. Typical size: tens of KB per model.
-- **Location**: the profile's bake store with the rest (`sf_bake` `Store`, manifest per profile, `gc` by cap).
+- **Location**: the profile's bake store with the rest (`ol_bake` `Store`, manifest per profile, `gc` by cap).
 - **Runtime read**: `FragmentLoader = Arc<dyn Fn(&str) -> Option<Arc<FragmentSet>>>`, the `BodyLoader` pattern; first
   break of a base decodes and builds meshes (one `submesh_to_mesh` per submesh; a measurement test prints ms).
   **Missing or failed product -> today's boxes** (`shell_pieces`), logged once per base, never a stall or a bake.
@@ -165,9 +165,9 @@ runtime (every client, on Destroyed; unchanged shell)
 
 ### Shell mapping, cap and LOD
 
-- `DebrisSets` / `DebrisPieceDef` stay **as built** (`sf_interaction_bevy/src/debris.rs:42-60`): one set per
+- `DebrisSets` / `DebrisPieceDef` stay **as built** (`ol_interaction_bevy/src/debris.rs:42-60`): one set per
   `mw_debris:<base>` record, one def per shard, `shape: ShapeRef::Body(Arc<BodyShape>)` (a variant `ShapeRef` already has,
-  `sf_physics/src/shape.rs:177`) instead of `ShapeRef::Box`. The framework shell needs no change; the game's
+  `ol_physics/src/shape.rs:177`) instead of `ShapeRef::Box`. The framework shell needs no change; the game's
   `capture` and `dress` change (they read `ShapeRef::Box` today, `mw_interaction_bevy/src/debris.rs:266`).
 - Count: fragments per break <= `mw.interact.debris.pieces_max` (8 today; the shell's `awake_max` 48 trims the oldest
   first, `debris_lod_m` 25 m gives no bodies beyond it). Draws: one per outer submesh plus one inside per live shard,
@@ -196,17 +196,17 @@ runtime (every client, on Destroyed; unchanged shell)
 
 ## Check against the code (done 2026-12-01)
 
-Read and confirmed: `sf_interaction_bevy/src/debris.rs` (`DebrisPieceDef { shape, local, mass }`, `DebrisSets`, `spawn`
+Read and confirmed: `ol_interaction_bevy/src/debris.rs` (`DebrisPieceDef { shape, local, mass }`, `DebrisSets`, `spawn`
 places `object.translation + rotation * local`, `launch(seed, rank, ..)`, cap by `debris_awake_max`);
 `mw_interaction_bevy/src/debris.rs` (`capture` cuts once per `mw_debris:<base>`, `dress` takes only `ShapeRef::Box`,
 cuboid mesh at line 273); `shell_pieces` (`mw_interaction/src/debris.rs:122`); `ShapeRef::Body` exists
-(`sf_physics/src/shape.rs:177`) and `BodyShape::to_bytes/from_bytes/mass` and `fit_render` exist (`cook.rs:181-238`);
-the step trait and `override_path` (`sf_bake/src/lib.rs:93-113`); `CookedSubmesh::encode/decode`;
+(`ol_physics/src/shape.rs:177`) and `BodyShape::to_bytes/from_bytes/mass` and `fit_render` exist (`cook.rs:181-238`);
+the step trait and `override_path` (`ol_bake/src/lib.rs:93-113`); `CookedSubmesh::encode/decode`;
 `parry3d` 0.31.1 / `spade` 2.15 / `meshopt` 0.6.2 in the workspace.
 
 Differences from the existing docs:
 - The destruction spec says glass uses "baked shard sets" and tier 2 "pre-fractured chunks later": both are what this spec
-  generates; `Stage.chunks` is `Option<RecordId>` in code (`sf_interaction/src/def.rs:312`), not the illustrative
+  generates; `Stage.chunks` is `Option<RecordId>` in code (`ol_interaction/src/def.rs:312`), not the illustrative
   `ChunkSetRef`, and no shell code reads it. The shell reads `stage.debris` records only, so the fragment set rides the
   existing `mw_debris:<base>` record and `Stage.chunks` stays for authored chunk sets.
 - "Runtime fracture crates are rejected" stands (confirmed above); the spec's remark that tier 1 needs none predates the
@@ -221,12 +221,12 @@ Differences from the existing docs:
 
 Each row: one deliverable and its exact headless test; the look is the owner's (test scene, IN49f).
 
-- **IN49a, `sf_fracture` core** (new Bevy-free crate in `superfargoth/crates/`, hakari final-excludes; claims the crate
+- **IN49a, `ol_fracture` core** (new Bevy-free crate in `openlands/crates/`, hakari final-excludes; claims the crate
   only): attribute-interpolating plane clip, seeded sites, bisector cells, `spade` caps, inside submesh, shard volumes.
   Tests (exact): shard volumes sum to the source volume (1e-4 rel.) for a box, a cylinder and a hollow pot-like ring;
   same input twice gives identical bytes; a clipped UV/normal equals the exact interpolation at a known cut; an open mesh
   reports `uncapped` and yields no NaN; every shard is inside its cell's planes.
-- **IN49b, `fracture.cook` step and format** (`sf_fracture` `step.rs`, `format.rs`; reuses `CookedSubmesh`, `fit_render`,
+- **IN49b, `fracture.cook` step and format** (`ol_fracture` `step.rs`, `format.rs`; reuses `CookedSubmesh`, `fit_render`,
   `BodyShape`): product `FragmentSet`, `override_path`. Tests: round trip bytes; second bake run is a cache hit; changing
   a parameter or the source mesh changes the key and nothing else; a failing model reports `Failed` and the others
   still bake; hull of every shard decodes and has positive mass.
@@ -243,7 +243,7 @@ Each row: one deliverable and its exact headless test; the look is the owner's (
 - **IN49e, tunables** (`mw_interaction/src/tunables.rs`, `CATALOG`, `DebrisSettings` binding): the table above, each
   declared with unit, range, source and registered by the plugin. Test: an override of `inside_textured` and of
   `enabled` changes the spawned material and the piece shapes (headless, "declared is not enough").
-- **IN49f, test scene `level-fragments`** (`bevyrrowind/levels/level-fragments.ron`, `scenes.ron`; entries in
+- **IN49f, test scene `level-fragments`** (`scrib/levels/level-fragments.ron`, `scenes.ron`; entries in
   `visual-checks/interaction.md` and the index): a minimal synthetic level with a pot, an urn, a crate and a barrel on a
   plane, fixed light and hour; keys: break the focused one (dev source), reset, `fragment.enabled` toggle (boxes vs
   fragments), `inside_textured` toggle; one line of keys and the live arm. Test: the break key damages the focused
@@ -255,7 +255,7 @@ Each row: one deliverable and its exact headless test; the look is the owner's (
 
 
 Owner additions 2026-12-01 (in the plan, not for now: built with IN49 when the owner gives the go):
-- **IN49h, solidify open meshes before the cut** (`sf_fracture` `solidify.rs`, called by `fracture.cook` before the sites):
+- **IN49h, solidify open meshes before the cut** (`ol_fracture` `solidify.rs`, called by `fracture.cook` before the sites):
   a mesh that is not closed (the IN49c census counts them) gets an inner shell offset along its normals by a per-material
   wall thickness (tunable `mw.interact.fragment.wall_mm.<material>`, Guess) and its border rims filled, so the cut caps a
   real wall edge. Robust over speed (it runs offline): edges with more than two faces are the known failure of the
@@ -265,7 +265,7 @@ Owner additions 2026-12-01 (in the plan, not for now: built with IN49 when the o
   out closed (every edge two faces), volume = shell area x thickness within 2 %, deterministic bytes.
 - **IN49i, runtime fallback on worker threads** (owner 2026-12-01: "the runtime break could be a good fallback if there
   are no bake"): a breakable that streams in with no product (no bake run yet, a mod added after the bake) is cut by
-  the same `sf_fracture` code on a worker thread ahead of need and written to the same cache, under the same exception as
+  the same `ol_fracture` code on a worker thread ahead of need and written to the same cache, under the same exception as
   missing navmesh tiles (CONTRIBUTING "Design constraints", owner 2026-11-26): off the frame, cached to disk, never at
   the moment of a break. A break before the job is done gets today's boxes. Not parry's `TriMesh::split`: it keeps
   positions only, no UVs or normals (`parry3d-0.31.1/src/query/split/split_trimesh.rs:76`, read 2026-12-01). Test:

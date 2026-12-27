@@ -1,5 +1,5 @@
 // The humanoid animation graph: which clip a body plays, when it changes, and how it blends. Edit it here; nothing
-// generates it. A running dev build picks up a saved change. The words: superfargoth/docs/specs/animation.md "Graph asset".
+// generates it. A running dev build picks up a saved change. The words: openlands/docs/specs/animation.md "Graph asset".
 //
 // - A blend time: the kinds of join in `joins`, or `blend` of a transition.
 // - A new movement: a node that plays its clips, a line in `states` with when it applies (`enter`), its name in a group.

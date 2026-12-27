@@ -2,7 +2,7 @@
 //! distance-matched clip. A transition says where in its cycle the loop takes over (`TransitionSpec::at`), and whether the way
 //! the body has left, or has gone, fits the part (`ConditionSpec::WayFits`). A body whose clip lacks the part lacks the state.
 
-use sf_anim::Clip;
+use ol_anim::Clip;
 
 use super::{Cx, GraphInstance, NodeState, UpdateInputs, mapped};
 use crate::compiled::{CompiledGraph, Condition, Machine, NodeKind};

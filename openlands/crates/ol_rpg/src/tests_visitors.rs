@@ -1,6 +1,6 @@
 //! Visitors at night over made-up records.
 
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
 
 use crate::rest::{RestKind, RestPlan};
 use crate::rules::{FactKey, FactValue, NoResolver};

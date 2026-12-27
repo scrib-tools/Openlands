@@ -23,7 +23,7 @@ was found on GI, AO, reflections or materials in Forbidden West, Burning Shores 
 [Clouds (Nubis)](clouds-and-weather.md), [culling](gpu-driven-rendering.md), [streaming](open-world-streaming.md),
 [shadows](shadows.md). The other look references: [Cyberpunk](cyberpunk-look.md), [Crimson Desert](crimson-desert.md).
 
-Full notes and what was not found: `superfargoth/docs/research/look-cyberpunk-decima-2026-12-07.md`.
+Full notes and what was not found: `openlands/docs/research/look-cyberpunk-decima-2026-12-07.md`.
 
 [hzd]: https://80.lv/articles/horizon-zero-dawn-interview-with-the-team
 [s17]: https://www.advances.realtimerendering.com/s2017/DecimaSiggraph2017.pdf

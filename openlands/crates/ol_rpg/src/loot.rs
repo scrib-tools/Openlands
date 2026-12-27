@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError, RecordId, SourceId, Touch, paths_overlap};
+use ol_records::{RecordDb, RecordError, RecordId, SourceId, Touch, paths_overlap};
 
 use crate::rules::{Condition, FactKey, FactResolver, FactTable, FactValue};
 

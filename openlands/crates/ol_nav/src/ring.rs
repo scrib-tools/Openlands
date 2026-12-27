@@ -1,10 +1,10 @@
 //! Nav tile residency's table (nav.md "Streaming"): which baked tiles of which worldspace are
 //! resident, and what reading the others found. Bevy-free and store-free. The streaming scheduler
-//! plans which tiles are wanted (`sf_world` grid products: the gameplay and open-portal anchors,
+//! plans which tiles are wanted (`ol_world` grid products: the gameplay and open-portal anchors,
 //! load/unload hysteresis, budgets); [`RingLayout`] maps its grid tiles to [`TileKey`]s
 //! ([`RingLayout::product_grids`], [`RingLayout::tile_key`]) and [`NavRing`] records the outcome of
 //! each tile's read and attach for the ring-edge coverage ([`crate::NavCoverage`]) and stats.
-//! `sf_nav_bevy` runs it on the bake store.
+//! `ol_nav_bevy` runs it on the bake store.
 //!
 //! - A tile is the class's [`BuildConfig::tile_size`] square on a grid from its region's origin
 //!   (region-local meters, as the bake tiles it); distances are XZ (tiles are columns).
@@ -13,8 +13,8 @@
 use std::collections::BTreeMap;
 
 use glam::Vec2;
-use sf_coords::WorldPos;
-use sf_world::{Location, ProductGrid, ProductGrids, ProductTile, WorldspaceId};
+use ol_coords::WorldPos;
+use ol_world::{Location, ProductGrid, ProductGrids, ProductTile, WorldspaceId};
 
 use crate::{AgentClassId, BuildConfig, TileKey};
 

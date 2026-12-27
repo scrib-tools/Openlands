@@ -6,14 +6,14 @@ use bevy::ui_widgets::Activate;
 use bevy::picking::events::{Pointer, PointerDrag, PointerDragEnd, PointerOver, PointerPress, PointerRelease};
 use bevy::picking::pointer::{Location, PointerAction, PointerButton, PointerId, PointerInput};
 use bevy::prelude::*;
-use sf_character::Readiness;
-use sf_character_bevy::{Character, CharacterBody, CharacterReadiness, RoleLayers, StagePick};
-use sf_records::RecordId;
+use ol_character::Readiness;
+use ol_character_bevy::{Character, CharacterBody, CharacterReadiness, RoleLayers, StagePick};
+use ol_records::RecordId;
 use crate::dialogue::Rpg;
-use sf_stage_bevy::StageAsk;
-use sf_ui_bevy::{ScreenStackRes, SfUiPlugin, UiRegistryRes, UiTextPlugin};
-use sf_tunables_bevy::{SetBy, Tunables, Value};
-use sf_ui_screens::{InventoryScreen, SfScreensPlugin, WearParts, WearStage};
+use ol_stage_bevy::StageAsk;
+use ol_ui_bevy::{ScreenStackRes, OlUiPlugin, UiRegistryRes, UiTextPlugin};
+use ol_tunables_bevy::{SetBy, Tunables, Value};
+use ol_ui_screens::{InventoryScreen, OlScreensPlugin, WearParts, WearStage};
 
 use super::headless_tests::app_with;
 use super::*;
@@ -42,7 +42,7 @@ impl Open {
         (0..4).for_each(|_| self.app.update());
         let body = self.body;
         self.until("the body is prepared", |w| {
-            w.get::<StagePick>(body).is_some_and(|p| p.prepared_ms().is_some()) && w.get::<sf_character_bevy::CharacterBuild>(body).is_none()
+            w.get::<StagePick>(body).is_some_and(|p| p.prepared_ms().is_some()) && w.get::<ol_character_bevy::CharacterBuild>(body).is_none()
         });
     }
 
@@ -151,7 +151,7 @@ impl Open {
     }
 
     /// The player's stack of `item`.
-    pub(super) fn stack(&self, item: &str) -> sf_rpg::StackId {
+    pub(super) fn stack(&self, item: &str) -> ol_rpg::StackId {
         self.app.world().resource::<Rpg>().state.pc.loadout.inventory().stacks().iter().find(|s| s.item.as_str() == item).unwrap_or_else(|| panic!("{item} in the bag")).id
     }
 
@@ -221,7 +221,7 @@ impl Open {
         self.app.world().get::<StageView>(self.stage).unwrap().glow_scale.x
     }
 
-    pub(super) fn dragged(&self) -> Option<sf_rpg::StackId> {
+    pub(super) fn dragged(&self) -> Option<ol_rpg::StackId> {
         self.app.world().get::<InventoryScreen>(self.screen).unwrap().dragged()
     }
 
@@ -260,9 +260,9 @@ fn open() -> Option<Open> {
 
 pub(super) fn show(app: &mut App) -> Entity {
     let data = crate::inventory_ui::inventory_data(&mw_testkit::game().unwrap().db);
-    let view = sf_ui_inventory::InventoryView::new(sf_rpg::Holder::Player(sf_rpg::PlayerId::HOST), data.tabs.clone(), 1.0, 1.0);
+    let view = ol_ui_inventory::InventoryView::new(ol_rpg::Holder::Player(ol_rpg::PlayerId::HOST), data.tabs.clone(), 1.0, 1.0);
     let screen = InventoryScreen::new(view).with_layout(InventoryLayout::Wear).with_data(data, 0);
-    app.world_mut().spawn((sf_ui_bevy::UiScreenRoot("inventory".into()), screen)).id()
+    app.world_mut().spawn((ol_ui_bevy::UiScreenRoot("inventory".into()), screen)).id()
 }
 
 /// The same, with `more` in the bag, not worn.
@@ -276,13 +276,13 @@ pub(super) fn open_as(more: &[&str], readiness: Readiness, layers: RoleLayers) -
     let mut rpg = Rpg::new(game.db.clone()).expect("the RPG host");
     let rules = mw_rpg::MwEquipRules::from_records(&game.db);
     for item in ["common_shirt_01", "common_pants_01", "iron_cuirass", "iron dagger"] {
-        let stack = rpg.state.pc.loadout.add(RecordId::new(item), 1, sf_rpg::Attrs::new()).unwrap();
+        let stack = rpg.state.pc.loadout.add(RecordId::new(item), 1, ol_rpg::Attrs::new()).unwrap();
         rules.equip(&mut rpg.state.pc.loadout, stack).unwrap();
     }
     for item in more {
-        rpg.state.pc.loadout.add(RecordId::new(item), 1, sf_rpg::Attrs::new()).unwrap();
+        rpg.state.pc.loadout.add(RecordId::new(item), 1, ol_rpg::Attrs::new()).unwrap();
     }
-    app.add_plugins((bevy_enhanced_input::prelude::EnhancedInputPlugin, SfUiPlugin, UiTextPlugin, SfScreensPlugin));
+    app.add_plugins((bevy_enhanced_input::prelude::EnhancedInputPlugin, OlUiPlugin, UiTextPlugin, OlScreensPlugin));
     app.insert_resource(rpg).insert_resource(UiRegistryRes(mw_boot_bevy::ui_screens::screens())).init_resource::<crate::inventory_ui::PcSlots>();
     crate::item_use::add(&mut app);
     crate::inventory_ui::bind_camera_settings(&mut app);

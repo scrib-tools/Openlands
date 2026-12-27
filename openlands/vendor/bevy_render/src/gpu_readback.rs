@@ -64,7 +64,7 @@ impl Plugin for GpuReadbackPlugin {
                 .init_resource::<GpuReadbackBufferPool>()
                 .init_resource::<GpuReadbacks>()
                 .init_resource::<ReadbacksRecorded>()
-                // superfargoth patch (own, O12: one submit)
+                // openlands patch (own, O12: one submit)
                 .add_systems(
                     RenderGraph,
                     record_readbacks_before_submit
@@ -373,7 +373,7 @@ fn prepare_buffers(
     }
 }
 
-// superfargoth patch (own, O12: one submit): with `set_single_submit` on, the frame's readbacks are recorded into the
+// openlands patch (own, O12: one submit): with `set_single_submit` on, the frame's readbacks are recorded into the
 // last encoder of the frame's one submit, and `render_system` leaves its second submit out when no screenshot asks for it.
 
 static SINGLE_SUBMIT: AtomicBool = AtomicBool::new(false);

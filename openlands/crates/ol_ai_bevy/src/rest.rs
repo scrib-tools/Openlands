@@ -5,7 +5,7 @@
 
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
-use sf_ai::RayTickStats;
+use ol_ai::RayTickStats;
 
 use crate::actor_concerns::AiActorStates;
 use crate::chase::AiChase;
@@ -17,9 +17,9 @@ use crate::{
     AiActorConcerns, AiAwareness, AiCombat, AiConcernBoard, AiConcernInbox, AiDamaged, AiEffectivePerception, AiFleeRequest, AiFlight,
     AiGlances, AiHostilities, AiNoticed, AiPerceptionProfile, AiPerceptionStates, AiRays,
 };
-use sf_action_bevy::{ActionBody, ActionCharacter};
-use sf_combat_bevy::npc_shot::Launcher;
-use sf_controller_bevy::{Dormant, Held, Mover};
+use ol_action_bevy::{ActionBody, ActionCharacter};
+use ol_combat_bevy::npc_shot::Launcher;
+use ol_controller_bevy::{Dormant, Held, Mover};
 
 /// Hits, hostilities, targets and flights ([`combat_awake`]). Hosts' own systems of [`crate::AiCombatSystems`] are not in it.
 #[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]

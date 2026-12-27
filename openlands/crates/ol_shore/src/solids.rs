@@ -11,7 +11,7 @@
 //! comes with S7.
 
 use glam::{DVec2, Vec2, Vec3};
-use sf_level::{Land, Level};
+use ol_level::{Land, Level};
 
 use crate::frame::ShoreFrame;
 

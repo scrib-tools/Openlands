@@ -1,5 +1,5 @@
 //! The mods of the start page (`start_page.rs`): what its rows show and which buttons they have. Plain rows of its own and not those of
-//! `sf_mods`: other mods are told by name here, and a host may have its mods from elsewhere.
+//! `ol_mods`: other mods are told by name here, and a host may have its mods from elsewhere.
 
 use crate::start_labels::StartLabels;
 use crate::start_page::StartAct;

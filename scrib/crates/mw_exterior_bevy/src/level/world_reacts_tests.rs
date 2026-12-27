@@ -9,23 +9,23 @@ use mw_player_bevy::dummy::{self, Sparring, TrainingDummy};
 use mw_player_bevy::vitals::CombatSheet;
 use mw_rpg_bevy::cast::readied::PickSpell;
 use mw_rpg_bevy::effects::test_records::{NPC, words_db};
-use sf_action::{ActionState, CharacterParams, RuleKey, ViewDir};
-use sf_action_bevy::{ActionBody, ActionCharacter};
-use sf_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, ModernPolicy};
-use sf_ai_bevy::AiDirectives;
-use sf_character_bevy::Character;
-use sf_combat_bevy::{CastCue, CastMoment};
-use sf_controller::{Locomotion, MoverParams};
-use sf_coords::WorldPos;
-use sf_effects_bevy::sf_effects::{Tag, WorldRules};
-use sf_effects_bevy::{EffectIndex, Effects, SourceTableRes};
-use sf_fx_bevy::sf_fx::{FxSource, StandingFx};
-use sf_records::RecordId;
-use sf_reactions_bevy::{Carrying, Patch, Rain, Reacts, StartOver, WorldRulesRes};
-use sf_scenekit_bevy::{ActiveKit, KitActions, press};
-use sf_stats_bevy::sf_stats::{ActorKey, Role, StatOwner};
-use sf_stats_bevy::{StatTableRes, Stats};
-use sf_tunables_bevy::{SetBy, SetTunable, Tunables};
+use ol_action::{ActionState, CharacterParams, RuleKey, ViewDir};
+use ol_action_bevy::{ActionBody, ActionCharacter};
+use ol_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, ModernPolicy};
+use ol_ai_bevy::AiDirectives;
+use ol_character_bevy::Character;
+use ol_combat_bevy::{CastCue, CastMoment};
+use ol_controller::{Locomotion, MoverParams};
+use ol_coords::WorldPos;
+use ol_effects_bevy::ol_effects::{Tag, WorldRules};
+use ol_effects_bevy::{EffectIndex, Effects, SourceTableRes};
+use ol_fx_bevy::ol_fx::{FxSource, StandingFx};
+use ol_records::RecordId;
+use ol_reactions_bevy::{Carrying, Patch, Rain, Reacts, StartOver, WorldRulesRes};
+use ol_scenekit_bevy::{ActiveKit, KitActions, press};
+use ol_stats_bevy::ol_stats::{ActorKey, Role, StatOwner};
+use ol_stats_bevy::{StatTableRes, Stats};
+use ol_tunables_bevy::{SetBy, SetTunable, Tunables};
 use tes3::esp::WeaponType;
 
 const PLAYER: StatOwner = StatOwner::Player(HOST_KEY);
@@ -175,9 +175,9 @@ fn the_scene_has_its_bolts_rules_and_panel() {
 /// A fire bolt on the lawn: the fire goes over it, not past its edge; plants would be gone where it burnt; a body in it catches fire.
 #[test]
 fn fire_goes_over_the_lawn_and_whoever_stands_in_it_burns() {
-    use sf_reactions_bevy::TurfCell;
+    use ol_reactions_bevy::TurfCell;
     let mut yard = yard();
-    yard.app.init_resource::<sf_groundcover_bevy::Cleared>();
+    yard.app.init_resource::<ol_groundcover_bevy::Cleared>();
     let dummy = yard.dummy;
     yard.put(dummy, 4.0, -9.0);
     // Past the crates, on the near side of the lawn.
@@ -198,11 +198,11 @@ fn fire_goes_over_the_lawn_and_whoever_stands_in_it_burns() {
     let all = cells(&mut yard);
     assert!(all.iter().all(|(x, z)| (-4..4).contains(x) && (-9..-3).contains(z)), "only on the lawn: {all:?}");
     assert!(all.len() > 30, "{}", all.len());
-    assert_eq!(yard.app.world().resource::<sf_groundcover_bevy::Cleared>().squares.len(), all.len(), "all of it is scorched by now");
+    assert_eq!(yard.app.world().resource::<ol_groundcover_bevy::Cleared>().squares.len(), all.len(), "all of it is scorched by now");
     assert!((1..=6).all(|n| !yard.crate_is(n, "state.burning")), "the crates stand too far off");
     press(yard.app.world_mut(), "over", None).unwrap();
     yard.ticks(3);
-    assert!(cells(&mut yard).is_empty() && yard.app.world().resource::<sf_groundcover_bevy::Cleared>().squares.is_empty());
+    assert!(cells(&mut yard).is_empty() && yard.app.world().resource::<ol_groundcover_bevy::Cleared>().squares.is_empty());
 }
 
 /// Fire lights a crate and goes on to its neighbour; water puts the neighbour out and it stays so beside the fire; the rest burns out.

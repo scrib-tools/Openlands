@@ -10,12 +10,12 @@ Compile time is a design constraint, like frame time. The rules:
 
 1. **Bevy-free cores.** Logic that doesn't need the engine lives in crates
    that don't depend on Bevy: formats, records, mod resolution, rules,
-   conversion (`sf_records`, `sf_mods`, `mw_install`, `mw_records`, `mw_nif`,
+   conversion (`ol_records`, `ol_mods`, `mw_install`, `mw_records`, `mw_nif`,
    `mw_world`). They build in seconds, their tests skip Bevy's link, and
    most logic changes only touch them.
 2. **Thin Bevy shells.** A Bevy crate is a plugin: components, systems,
    asset loaders, gluing a core to the engine (`mw_assets` over `mw_nif`,
-   `sf_vfs`'s `bevy` feature over `sf_vfs`). Keep heavy code out of them.
+   `ol_vfs`'s `bevy` feature over `ol_vfs`). Keep heavy code out of them.
 3. **Wide and shallow, not tall.** Many sibling crates build in parallel;
    a chain A → B → C → D builds serially. Avoid a "common" crate that
    everything depends on and that changes often: editing it rebuilds the
@@ -33,7 +33,7 @@ Compile time is a design constraint, like frame time. The rules:
    where performance allows (e.g. `KindVisitor` instead of generic
    callbacks everywhere).
 
-Game plugin crates (`bevyrrowind/crates`, app split 2026-10-26; the binary `apps/bevyrrowind` keeps only the CLI; spec `bevyrrowind/docs/specs/app-split.md`):
+Game plugin crates (`scrib/crates`, app split 2026-10-26; the binary `apps/scrib` keeps only the CLI; spec `scrib/docs/specs/app-split.md`):
 
 | Crate | Holds |
 |---|---|
@@ -55,7 +55,7 @@ Game plugin crates (`bevyrrowind/crates`, app split 2026-10-26; the binary `apps
 
 **Measuring the graph:** `node tools/crate-graph.mjs` (no compile, ~10 s per command) prints the numbers behind these rules: `rank` (above x commits), `chain <crate>` (longest path to the app with use lines per edge), `edges`, `variants` (crates that resolve with other features under a `-p` selection than in the app build), `simulate` (a manifest plan before it is made). Spec: `specs/crate-graph.md`; `--help` says how each is computed.
 
-**Crate size gate (owner 2026-12-13):** edit-then-test time scales with crate size (5.5 s at 2.1k lines, 25-27 s at 27.7k, 41-52 s at 38.6k; `bevyrrowind/docs/research/build-speed-2026-12-13.md`), so a crate may not grow past 12000 lines of `.rs` under its `src/` (tests included). `node tools/crate-graph.mjs size --check` (CI `policy` job) fails a crate that is over the limit and over its entry in `tools/crate-size-baseline.json`; the crates already over are grandfathered and may only shrink (`size --update-baseline` lowers entries and drops crates now under the limit; `--allow-growth <crate> "<reason>"` records an exception). When a crate nears the limit, split it along the cuts of `superfargoth/docs/specs/crate-splits.md` before adding to it.
+**Crate size gate (owner 2026-12-13):** edit-then-test time scales with crate size (5.5 s at 2.1k lines, 25-27 s at 27.7k, 41-52 s at 38.6k; `scrib/docs/research/build-speed-2026-12-13.md`), so a crate may not grow past 12000 lines of `.rs` under its `src/` (tests included). `node tools/crate-graph.mjs size --check` (CI `policy` job) fails a crate that is over the limit and over its entry in `tools/crate-size-baseline.json`; the crates already over are grandfathered and may only shrink (`size --update-baseline` lowers entries and drops crates now under the limit; `--allow-growth <crate> "<reason>"` records an exception). When a crate nears the limit, split it along the cuts of `openlands/docs/specs/crate-splits.md` before adding to it.
 
 ### Settings (repo root: one Cargo workspace for framework and game)
 
@@ -69,8 +69,8 @@ Game plugin crates (`bevyrrowind/crates`, app split 2026-10-26; the binary `apps
 | Optimized build scripts and proc macros | `[profile.dev.build-override]` | Derive macros run on every build of their users. |
 | Pinned toolchain | root `rust-toolchain.toml` | Same compiler everywhere; a compiler change invalidates every cache. |
 | `profiling` / `dist` profiles | root `Cargo.toml` | Release with symbols for Tracy; thin LTO + 1 codegen unit only for shipping. |
-| Feature unification (`cargo hakari`) | root `.config/hakari.toml`, `superfargoth/crates/workspace-hack` | One feature set per dependency, so any `cargo test -p A`, `-p B`, `--workspace` and `build -p bevyrrowind` share one Bevy build ("Feature unification" below). Bevy-free cores (`sf_*` and `mw_*`) and the game app stay out of the hack; the tes3 crates are traversed but never named in it; CONTRIBUTING.md "Building". |
-| Dependency policy (`cargo deny`) | root `deny.toml` | Licences, advisories, duplicates, sources; superfargoth/README.md "Dependency policy". |
+| Feature unification (`cargo hakari`) | root `.config/hakari.toml`, `openlands/crates/workspace-hack` | One feature set per dependency, so any `cargo test -p A`, `-p B`, `--workspace` and `build -p scrib` share one Bevy build ("Feature unification" below). Bevy-free cores (`ol_*` and `mw_*`) and the game app stay out of the hack; the tes3 crates are traversed but never named in it; CONTRIBUTING.md "Building". |
+| Dependency policy (`cargo deny`) | root `deny.toml` | Licences, advisories, duplicates, sources; openlands/README.md "Dependency policy". |
 
 Checked against Bevy 0.20's `.cargo/config_fast_builds.toml` (2026-10-12): its Windows section is
 exactly `rust-lld.exe` + `rustdocflags`, with every other flag nightly-only. rust-lld is not the
@@ -84,8 +84,8 @@ every crate that pulls a feature into Bevy's closure is traversed by hakari (the
 Bevy feature its libraries don't (audio: `mw_exterior_bevy`, codecs: `mw_audio_bevy`, PCSS:
 `mw_exterior_bevy`). `cargo hakari verify` never passed here (the final-excluded cores build Bevy
 crates with fewer features, by design); the check is a per-selection `cargo tree -f '{p}|{f}'` diff over
-`bevy_internal`'s closure. Measured: `test -p sf_ui_bevy --no-run`, then `test -p mw_exterior_bevy
---no-run`, then `build -p bevyrrowind`: 54 s, 91 s, 42 s wall; bevy_render/wgpu/naga `Fresh` in all
+`bevy_internal`'s closure. Measured: `test -p ol_ui_bevy --no-run`, then `test -p mw_exterior_bevy
+--no-run`, then `build -p scrib`: 54 s, 91 s, 42 s wall; bevy_render/wgpu/naga `Fresh` in all
 three, and the 2nd and 3rd compiled no third-party crate at all. Left by design: each app opt-in
 (`dev`, `dlss`, `solari`, `trace`) is its own Bevy, and clippy/check keeps one check-mode Bevy.
 `dev` (BS1b) forks from Bevy's root and cannot be unified: `remote` turns on `bevy_platform`/`bevy_tasks`
@@ -96,25 +96,25 @@ test, `build --features dev`, ui test: Bevy all `Fresh` after one build of each;
 Our crates (BS1c): hakari skips workspace members, so a Bevy crate's game features are set once on its root
 `[workspace.dependencies]` entry (members use `.workspace = true`, not `path`), no `default` list feeds only
 `--workspace`, and no feature exists only for dev-deps. ext test -> app build recompiled 18 of our crates, now 2
-(app-only `mw_viewers_bevy`, the app); ws/viewers/devtools match the app exactly. Left: core features (`sf_vfs`/`sf_ids` `bevy`, bake ones; up to 22 crates under `-p mw_boot_bevy`).
+(app-only `mw_viewers_bevy`, the app); ws/viewers/devtools match the app exactly. Left: core features (`ol_vfs`/`ol_ids` `bevy`, bake ones; up to 22 crates under `-p mw_boot_bevy`).
 
 Since the merge into one workspace (2026-10-25), framework crates are workspace members like the
 game's, so `[profile.dev.package."*"]` no longer applies to them: they build at opt-level 1 with
-line tables, and `--profile debugging` covers them. Before, as path dependencies of bevyrrowind,
+line tables, and `--profile debugging` covers them. Before, as path dependencies of scrib,
 they built at opt-level 3; measured then (health, 2026-10-12), forcing opt-level 1 changed no touch
 or body-edit time beyond noise. Not re-measured: framework hot paths may run slower in `cargo dev`.
 
 ### Gates (dev loop)
 
-Measured 2026-10-12 on the reference laptop (Ryzen 7 7435HS, 16 threads), idle, bevyrrowind
-`cargo dev` path; method and breakdown in `bevyrrowind/docs/perf.md` "Dev loop". Re-measure when a
+Measured 2026-10-12 on the reference laptop (Ryzen 7 7435HS, 16 threads), idle, scrib
+`cargo dev` path; method and breakdown in `scrib/docs/perf.md` "Dev loop". Re-measure when a
 crate is added to the app's graph or Bevy is upgraded; a gate miss is a bug.
 
 | Gate | Limit | Measured |
 |---|---|---|
 | No-op build | ≤ 1 s | 0.83 s; 2026-11-11: 1.08 s |
 | Touch the app or a leaf plugin crate | ≤ 5 s | 3.3-4.7 s; 2026-11-11 app: 6.1 s (miss) |
-| Touch any hot crate (`sf_world_bevy`, `sf_model_bevy`, `mw_nif`, `sf_model`) | ≤ 8 s | 5.2-8.1 s (`sf_model`: 13 dependents, at the limit); 2026-11-11 (warm, after the incremental wipe): `sf_world_bevy` 15.5 s, `mw_doors_bevy` 12.2 s, `sf_model` 29.4 s (now 111 dependents): misses, see ROADMAP 1.14 |
+| Touch any hot crate (`ol_world_bevy`, `ol_model_bevy`, `mw_nif`, `ol_model`) | ≤ 8 s | 5.2-8.1 s (`ol_model`: 13 dependents, at the limit); 2026-11-11 (warm, after the incremental wipe): `ol_world_bevy` 15.5 s, `mw_doors_bevy` 12.2 s, `ol_model` 29.4 s (now 111 dependents): misses, see ROADMAP 1.14 |
 | Edit a function body in a hot crate | ≤ 10 s | 6.2-10.3 s |
 | Clean dev build | ≤ 12 min | 8 min 38 s (M1: 11 min) |
 | Cold bake (Morrowind, fresh store) | ≤ 2 min | 47.7 s |
@@ -122,11 +122,11 @@ crate is added to the app's graph or Bevy is upgraded; a gate miss is a bug.
 
 The gates are single measurements; the real workday is in the build log: every `cargo_turn.sh` command appends
 its queue wait (by reason), cargo run time, exit and compiled units / Bevy crates to `.sessions/build-log.tsv`
-(untracked), and `bash bevyrrowind/tools/cargo_turn.sh --stats [days]` sums it (since 2026-11-17).
+(untracked), and `bash scrib/tools/cargo_turn.sh --stats [days]` sums it (since 2026-11-17).
 
 Incremental time is cargo's freshness check (~0.8 s) + ~0.5-1 s per crate between the edit and
 the app + the app crate (~2 s rustc, 0.73 s link). It grows with chain depth, not crate size: keep
-rule 3 (wide and shallow) and rule 5 (split by change frequency) in mind for `sf_model`.
+rule 3 (wide and shallow) and rule 5 (split by change frequency) in mind for `ol_model`.
 
 ### Queue, CI and worktrees (build-speed BS2/BS3, 2026-11-26)
 
@@ -151,14 +151,14 @@ one `test --workspace` with nothing to compile still ran 290 s. Three changes, r
   exact mtime that build saw (recorded in the cache; equality matters for build scripts without rerun-if-changed),
   changed files keep the checkout's; `prune` keeps only the units this run's cargo JSON listed (examples and bins found
   by their fingerprint file) and stamps the commit. Measured: cold 54 min, no-change floor 2.9 min build (`clippy`
-  42 s); a change low in the graph (sf_ids) still rebuilds every local crate (~45 min). A red step names its crates and,
+  42 s); a change low in the graph (ol_ids) still rebuilds every local crate (~45 min). A red step names its crates and,
   on main, the suspect commits since the last green ancestor (`ci_report.mjs`, `gh run view <id>`).
 - **CI test shards** (ci-3, `.github/workflows/test_groups.mjs`): the test job runs as three jobs, each
   `cargo test -p <its crates>` with its own cache (`test-v2-...-s<i>of3-<sha>`). Crates are ordered by how many
   workspace libs they need and cut where the slowest shard is shortest (weights = source bytes, no list to keep);
   each shard passes the features the whole workspace resolves for its crates, because nine framework crates get
   features only from game crates and would otherwise be tested bare. Measured after a change low in the graph
-  (sf_ids): one job 23 min of build, slowest shard 13. The floor is the shard holding the app (every lib, ~15 min
+  (ol_ids): one job 23 min of build, slowest shard 13. The floor is the shard holding the app (every lib, ~15 min
   when all of them rebuild), so more runners stop paying after three or four. A job saves a cache entry only when
   it compiled something (three shards + clippy are ~6.9 GB of GitHub's 10 GB when all save).
 - **One integration test binary per crate** (ROADMAP 1.14, ci-4; first `mw_bake` 29 files, `mw_graphs` 6): a crate with
@@ -181,13 +181,13 @@ one `test --workspace` with nothing to compile still ran 290 s. Three changes, r
   in one crate). So the first fix stays reusing a warm worktree (CONTRIBUTING "Parallel sessions" 2).
   Not adopted: cargo-nextest (process per test; several suites share one loaded fixture through statics).
 - **Cheap queue scans** (idle-1 L1): one `ps -W` (~0.12 s) lists every Windows process; PowerShell runs only when a
-  cargo.exe or bevyrrowind.exe needs its command line; waiters poll every 1 s. Overhead per command 1.9 s -> 0.45 s.
+  cargo.exe or scrib.exe needs its command line; waiters poll every 1 s. Overhead per command 1.9 s -> 0.45 s.
   Edit `cargo_turn.sh` on a copy and `mv` it in: bash reads a running script by offset, so an in-place edit can
   derail commands already queued.
 - **Check lane** (idle-1 L2): `clippy`/`check` build check-mode units (rmeta only), which share nothing with test or
   build units but took the same target-dir lock, so a 5 s clippy waited behind a test build (54 min/day) and tests
   behind clippy (18 min/day). They now build in `<target>-check` (`C:\cargo-target\scrib-check`, a worktree's
-  `<name>-check`) in queue lane `c`, beside lane `b`; lanes merge while the owner plays. Not for sf_dlss, a checkout
+  `<name>-check`) in queue lane `c`, beside lane `b`; lanes merge while the owner plays. Not for ol_dlss, a checkout
   without a target junction, or a caller-set `CARGO_TARGET_DIR`. Same fix as rust-analyzer's `cargo.targetDir`; the
   proper one, cargo's `-Zfine-grain-locking` (cargo#16155), is still unstable on 1.98.1.
 

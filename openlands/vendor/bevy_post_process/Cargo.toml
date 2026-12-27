@@ -106,7 +106,7 @@ version = "0.20.1"
 [dependencies.bevy_shader]
 version = "0.20.1"
 
-# superfargoth patch (bevyengine/bevy#26210): adaptation runs on real time.
+# openlands patch (bevyengine/bevy#26210): adaptation runs on real time.
 [dependencies.bevy_time]
 version = "0.20.1"
 

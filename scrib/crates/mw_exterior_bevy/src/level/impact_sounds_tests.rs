@@ -7,12 +7,12 @@ use std::time::Duration;
 use bevy::ecs::message::Messages;
 use bevy::time::TimeUpdateStrategy;
 use mw_world::item_surfaces::ItemSurface;
-use sf_audio_bevy::sf_audio::{CueDef, IMPACT_ENABLED, ImpactMap, ImpactSounds, SoundFile};
-use sf_audio_bevy::{AudioBank, AudioCues, AudioEvent, ContactAudio};
-use sf_physics_bevy::{Physics, PhysicsBody, PhysicsEvents};
-use sf_records::RecordId;
-use sf_scenekit_bevy::sf_scenekit::Kit;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_audio_bevy::ol_audio::{CueDef, IMPACT_ENABLED, ImpactMap, ImpactSounds, SoundFile};
+use ol_audio_bevy::{AudioBank, AudioCues, AudioEvent, ContactAudio};
+use ol_physics_bevy::{Physics, PhysicsBody, PhysicsEvents};
+use ol_records::RecordId;
+use ol_scenekit_bevy::ol_scenekit::Kit;
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use super::*;
 
@@ -32,9 +32,9 @@ fn room() -> App {
         .init_resource::<Physics>()
         .init_resource::<PhysicsEvents>()
         .init_resource::<Surfaces>()
-        .add_message::<sf_anim_bevy::AnimEvent>();
+        .add_message::<ol_anim_bevy::AnimEvent>();
     let db = Arc::new(mw_mods::base_record_db());
-    mw_audio_bevy::add(&mut app, Some(Arc::clone(&db)), &Arc::new(sf_vfs::Vfs::builder().build()));
+    mw_audio_bevy::add(&mut app, Some(Arc::clone(&db)), &Arc::new(ol_vfs::Vfs::builder().build()));
     let cues: Vec<RecordId> = app.world().resource::<ContactAudio>().0.map.cues().into_iter().cloned().collect();
     assert!(!cues.is_empty(), "the game's records say how things sound");
     for cue in cues {

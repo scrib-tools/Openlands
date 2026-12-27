@@ -7,12 +7,12 @@
 //!
 //! The target belongs to the swing ([`SwingState::aim`]): a new move (a chained light) starts
 //! with none and acquires again. The shell gathers the candidates (stable ids, aim points, line
-//! of sight) and calls [`update_soft_aim`] before `sf_action::step`, as it does the lock.
+//! of sight) and calls [`update_soft_aim`] before `ol_action::step`, as it does the lock.
 
-use sf_action::{ActionState, Command, TargetId};
-use sf_camera::{Candidate, SoftAimParams, soft_aim};
-use sf_coords::WorldPos;
-use sf_tunables::{Def, Net, Unit, def};
+use ol_action::{ActionState, Command, TargetId};
+use ol_camera::{Candidate, SoftAimParams, soft_aim};
+use ol_coords::WorldPos;
+use ol_tunables::{Def, Net, Unit, def};
 
 pub const REACH_M: Def<f32> = def!(float "combat.soft_aim.reach_m" = 3.0)
     .range(0.0, 8.0)

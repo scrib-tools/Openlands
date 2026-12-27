@@ -1,29 +1,29 @@
-//! What foes shout in a fight and on a search (superfargoth/docs/specs/call-outs.md): the engine says when (`sf_ai_bevy::callouts`,
-//! the records in `records/callouts.ron`), its bark queue who speaks and with which rule (`sf_rpg::barks`), and the words stand over
-//! the speaker's head (`sf_ui_bevy::over_heads`) as long as one reads them. Heard from the head of one to the head of the other.
+//! What foes shout in a fight and on a search (openlands/docs/specs/call-outs.md): the engine says when (`ol_ai_bevy::callouts`,
+//! the records in `records/callouts.ron`), its bark queue who speaks and with which rule (`ol_rpg::barks`), and the words stand over
+//! the speaker's head (`ol_ui_bevy::over_heads`) as long as one reads them. Heard from the head of one to the head of the other.
 
 use std::collections::BTreeMap;
 use std::time::Instant;
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
-use sf_action_bevy::{ActionBody, TICK_HZ};
-use sf_ai::CalloutDef;
-use sf_ai_bevy::callouts::AiCallouts;
-use sf_ai_bevy::{AiActor, AiCombatSystems, AiFighterSystems, AiObserver, AiStands};
-use sf_controller::{GroundProbe, ProbeQuery};
-use sf_coords::WorldPos;
-use sf_interaction_bevy::InteractionTick;
-use sf_physics::{Layer, PhysicsWorld};
-use sf_physics_bevy::Physics;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::barks::{BarkBudget, BarkCue, BarkHost, BarkQueue};
-use sf_rpg::exchange::{ExchangeRunner, LinePacing, LineTiming};
-use sf_rpg::rules::{DialogueTick, secs_to_ticks};
-use sf_rpg::{ActorKey, PlayerId};
-use sf_ui_bevy::WordsOverHead;
-use sf_ui_screens::talk_host::{self, BarkSettings};
-use sf_world_bevy::ActiveWorldspace;
+use ol_action_bevy::{ActionBody, TICK_HZ};
+use ol_ai::CalloutDef;
+use ol_ai_bevy::callouts::AiCallouts;
+use ol_ai_bevy::{AiActor, AiCombatSystems, AiFighterSystems, AiObserver, AiStands};
+use ol_controller::{GroundProbe, ProbeQuery};
+use ol_coords::WorldPos;
+use ol_interaction_bevy::InteractionTick;
+use ol_physics::{Layer, PhysicsWorld};
+use ol_physics_bevy::Physics;
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::barks::{BarkBudget, BarkCue, BarkHost, BarkQueue};
+use ol_rpg::exchange::{ExchangeRunner, LinePacing, LineTiming};
+use ol_rpg::rules::{DialogueTick, secs_to_ticks};
+use ol_rpg::{ActorKey, PlayerId};
+use ol_ui_bevy::WordsOverHead;
+use ol_ui_screens::talk_host::{self, BarkSettings};
+use ol_world_bevy::ActiveWorldspace;
 
 use crate::fight::Placed;
 use crate::foes::EYES;

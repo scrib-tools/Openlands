@@ -1,12 +1,12 @@
-//! What a shot sounds like, from the drawn bow on, by made-up records (superfargoth combat-delivery.md "Sounds of a shot"). The engine's
-//! half (surfaces, the cap on loops, unknown cues, rest) is tested in `sf_audio_bevy::flight`.
+//! What a shot sounds like, from the drawn bow on, by made-up records (openlands combat-delivery.md "Sounds of a shot"). The engine's
+//! half (surfaces, the cap on loops, unknown cues, rest) is tested in `ol_audio_bevy::flight`.
 
 use bevy_ecs::message::Messages;
 use mw_boot_bevy::hot_reload::LiveRecords;
-use sf_audio_bevy::flight::{FlightAudioPlugin, FlightLoop};
-use sf_audio_bevy::sf_audio::{SoundBank, SoundFile};
-use sf_audio_bevy::{AudioEvent, PlaySound, SfAudioPlugin, SoundAt};
-use sf_combat_bevy::HitFeelCue;
+use ol_audio_bevy::flight::{FlightAudioPlugin, FlightLoop};
+use ol_audio_bevy::ol_audio::{SoundBank, SoundFile};
+use ol_audio_bevy::{AudioEvent, PlaySound, OlAudioPlugin, SoundAt};
+use ol_combat_bevy::HitFeelCue;
 
 use super::*;
 
@@ -17,7 +17,7 @@ pub(crate) const BY_TYPE: &str =
 pub(crate) fn add(app: &mut App) {
     let file = |s: &str| (RecordId::new(s), SoundFile { path: format!("{s}.wav"), volume: 1.0 });
     let bank = SoundBank(["twang", "whirr", "tock", "own_twang", "own_tock", "shot_ground"].map(file).into());
-    app.add_plugins((SfAudioPlugin { bank, playback: false, vfs: None }, FlightAudioPlugin));
+    app.add_plugins((OlAudioPlugin { bank, playback: false, vfs: None }, FlightAudioPlugin));
 }
 
 /// The records as a dev build has them after `files` were saved, one mod each.
@@ -25,7 +25,7 @@ pub(crate) fn save(app: &mut App, files: &[&str]) {
     let mut db = RecordDb::over(app.world().resource::<ItemRecords>().0.clone());
     for (i, text) in files.iter().enumerate() {
         let src = db.add_source(format!("mod{i}"), &[]);
-        let outcome = sf_records::apply_record_file(&mut db, src, text, RecordFormat::Ron).unwrap();
+        let outcome = ol_records::apply_record_file(&mut db, src, text, RecordFormat::Ron).unwrap();
         assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
     }
     app.insert_resource(LiveRecords(Arc::new(db)));

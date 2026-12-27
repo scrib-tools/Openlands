@@ -14,8 +14,8 @@ use bevy_text::{EditableText, FontSize, LineBreak, TextColor, TextFont, TextLayo
 use bevy_ui::prelude::*;
 use bevy_ui::{ComputedNode, InteractionDisabled, LayoutConfig};
 use bevy_ui_widgets::{Button, ScrollIntoView, Slider, SliderOrientation, SliderRange, SliderStep, SliderThumb, SliderValue, TextInput, TrackClick};
-use sf_ui_bevy::{UiFocusable, UiPart};
-use sf_ui_css::UiClass;
+use ol_ui_bevy::{UiFocusable, UiPart};
+use ol_ui_css::UiClass;
 
 /// Name, part and class of a widget part (`name` is also its first class).
 pub fn part(name: &'static str) -> (Name, UiPart, UiClass) {
@@ -625,7 +625,7 @@ pub(crate) fn scroll_box() -> Node {
     Node { flex_grow: 1.0, flex_basis: Val::Px(0.0), overflow: Overflow::scroll_y(), padding: UiRect::all(Val::Px(8.0)), ..column(4.0) }
 }
 
-/// A one-line text field, Bevy's own; the framework's router leaves the typing keys to it (`sf_ui_bevy` "Typing").
+/// A one-line text field, Bevy's own; the framework's router leaves the typing keys to it (`ol_ui_bevy` "Typing").
 pub(crate) fn text_field(commands: &mut Commands, parent: Entity, name: &'static str, most: usize, colors: &ScreenColors) -> Entity {
     let mut text = EditableText::new("");
     text.max_characters = Some(most);

@@ -10,18 +10,18 @@ use bevy_mesh::VertexAttributeValues;
 use bevy_render::render_resource::ShaderType;
 use bevy_time::Time;
 use bevy_transform::components::GlobalTransform;
-use sf_surface::Channel;
-use sf_surface::cell_of;
-use sf_surface::kickup::{BURSTS, Burst, BurstRing, FLOOR_BELOW_M, KickKind, KickLook, RANGE_M, SEED_STEP, SPRITES};
-use sf_surface::trail::FOOT_HALF_M;
-use sf_weather_bevy::WorldSurface;
+use ol_surface::Channel;
+use ol_surface::cell_of;
+use ol_surface::kickup::{BURSTS, Burst, BurstRing, FLOOR_BELOW_M, KickKind, KickLook, RANGE_M, SEED_STEP, SPRITES};
+use ol_surface::trail::FOOT_HALF_M;
+use ol_weather_bevy::WorldSurface;
 
 use crate::kickup::*;
 use crate::shader_tests::{HIGH, LOW, compile, with};
 use crate::tests::{app, id};
 use crate::{SurfaceOrigin, SurfaceSettings, SurfaceUniform, SurfaceWeatherCamera, TrailStamp};
 
-const MODULE: &str = "sf_surface_bevy::kickup";
+const MODULE: &str = "ol_surface_bevy::kickup";
 
 #[test]
 fn shader_compiles_per_preset() {

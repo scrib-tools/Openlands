@@ -1,10 +1,10 @@
 //! The Display page's rules (menus.md §6): what the player chose, which window sizes a monitor offers, and the
-//! next change a window needs ([`DisplayPlan`]). `sf_ui_bevy`'s `DisplaySettingsPlugin` runs it on the real window.
+//! next change a window needs ([`DisplayPlan`]). `ol_ui_bevy`'s `DisplaySettingsPlugin` runs it on the real window.
 //!
 //! The rows and the list of sizes are records in [`DISPLAY_PATH`]; every size is in physical pixels.
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordFormat};
+use ol_records::{RecordDb, RecordFormat};
 
 use crate::{SettingOption, SettingValue, SettingsStore, UiRegistry, register_kinds};
 
@@ -261,7 +261,7 @@ pub fn read_display(text: &str) -> Result<(UiRegistry, WindowSizes), String> {
     db.register_serde::<WindowSizes>(WINDOW_SIZES_KIND)
         .map_err(|e| e.to_string())?;
     let framework = db.add_source("sf", &[]);
-    let outcome = sf_records::apply_record_file(&mut db, framework, text, RecordFormat::Ron)
+    let outcome = ol_records::apply_record_file(&mut db, framework, text, RecordFormat::Ron)
         .map_err(|e| e.to_string())?;
     if !outcome.errors.is_empty() {
         return Err(format!("{:?}", outcome.errors));

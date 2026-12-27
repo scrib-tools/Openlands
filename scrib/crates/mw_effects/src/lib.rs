@@ -1,5 +1,5 @@
-//! Morrowind's magic effects on `sf_effects` (`docs/specs/effects-adapter.md`): the 143 MGEF
-//! effects as [`sf_effects::EffectDef`]s ([`MwEffects`]: `OpenMW` key names, hardcoded flags,
+//! Morrowind's magic effects on `ol_effects` (`docs/specs/effects-adapter.md`): the 143 MGEF
+//! effects as [`ol_effects::EffectDef`]s ([`MwEffects`]: `OpenMW` key names, hardcoded flags,
 //! resistances and weaknesses, school, cost, presentation), which effects write the magnitude
 //! stats of `mw_stats::MAGNITUDE_STATS` ([`MAGNITUDE_STAT_EFFECTS`]), and SPEL / ALCH records as effect sources
 //! ([`map_spell`], [`map_potion`], [`MwSource`]), the SPEL source table ([`source_table`]) and

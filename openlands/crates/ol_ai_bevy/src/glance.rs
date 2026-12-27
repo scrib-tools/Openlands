@@ -16,10 +16,10 @@ use std::collections::BTreeMap;
 
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
-use sf_ai::{ConcernObject, NoticeAct, PerceptTarget};
-use sf_coords::WorldPos;
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_ai::{ConcernObject, NoticeAct, PerceptTarget};
+use ol_coords::WorldPos;
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::concerns::AiConcernBoard;
 use crate::discovery::{AiDiscoverySystems, AiNoticed};

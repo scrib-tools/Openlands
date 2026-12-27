@@ -1,13 +1,13 @@
-//! One real GPU run of `water_foam.wesl` `foam_look` (headless wgpu compute) against its CPU twin `sf_water::foam_pattern`
+//! One real GPU run of `water_foam.wesl` `foam_look` (headless wgpu compute) against its CPU twin `ol_water::foam_pattern`
 //! (FO-1): the covered share for amounts 0, 0.1, 0.5 and 1, no NaN, and no seam across the 1024 m noise period or the texture's
-//! tiles. Uses the default adapter, or the software fallback; skips with a message when neither exists (as `sf_weather`'s
+//! tiles. Uses the default adapter, or the software fallback; skips with a message when neither exists (as `ol_weather`'s
 //! `tests/map_gpu_twin.rs`).
 
 use std::borrow::Cow;
 use std::sync::OnceLock;
 
 use bevy_render::render_resource::encase::UniformBuffer;
-use sf_water::foam_pattern::{cut, foam_pattern, generated, thickness};
+use ol_water::foam_pattern::{cut, foam_pattern, generated, thickness};
 use wesl::syntax::{ModulePath, PathOrigin};
 use wgpu::util::DeviceExt;
 
@@ -36,7 +36,7 @@ struct Twin;
 
 impl wesl::Resolver for Twin {
     fn resolve_source<'a>(&'a self, path: &ModulePath) -> Result<Cow<'a, str>, wesl::error::ResolveError> {
-        if matches!(&path.origin, PathOrigin::Package(p) if p == "sf_water_bevy") && path.components == ["shaders", "foam_twin"] {
+        if matches!(&path.origin, PathOrigin::Package(p) if p == "ol_water_bevy") && path.components == ["shaders", "foam_twin"] {
             return Ok(Cow::Borrowed(HARNESS));
         }
         Files.resolve_source(path)
@@ -75,7 +75,7 @@ impl Gpu {
         let adapter = adapter()?;
         eprintln!("foam twin on {:?}", adapter.get_info().name);
         let (device, queue) = futures_lite::future::block_on(adapter.request_device(&wgpu::DeviceDescriptor::default())).ok()?;
-        let path = ModulePath { origin: PathOrigin::Package("sf_water_bevy".into()), components: vec!["shaders".into(), "foam_twin".into()] };
+        let path = ModulePath { origin: PathOrigin::Package("ol_water_bevy".into()), components: vec!["shaders".into(), "foam_twin".into()] };
         let options = wesl::CompileOptions { imports: true, condcomp: true, visibility: false, strip: true, ..Default::default() };
         let wgsl = wesl::compile(&path, &options, &Twin).unwrap_or_else(|e| panic!("{}", e.diagnostic().render_plain())).to_string();
         let module = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("foam twin"), source: wgpu::ShaderSource::Wgsl(Cow::Owned(wgsl)) });

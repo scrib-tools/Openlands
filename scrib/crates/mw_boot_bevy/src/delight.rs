@@ -1,5 +1,5 @@
-//! The baked texture layer at start (`superfargoth/docs/specs/bake.md` "De-lighting",
-//! `superfargoth/docs/specs/textures.md` §5 "Serving"; `mw_bake::cook::CookedTextureLayer`): mounted
+//! The baked texture layer at start (`openlands/docs/specs/bake.md` "De-lighting",
+//! `openlands/docs/specs/textures.md` §5 "Serving"; `mw_bake::cook::CookedTextureLayer`): mounted
 //! above every mod, serving the de-lit textures (unless `--off delight`) and the cooked ones, only
 //! entries whose source is still the winning file the bake saw.
 
@@ -10,7 +10,7 @@ use std::time::Instant;
 use mw_bake::VfsInputs;
 use mw_bake::cook::CookedTextureLayer;
 use mw_install::MorrowindInstall;
-use sf_vfs::Vfs;
+use ol_vfs::Vfs;
 
 use crate::bake::cache_root;
 
@@ -42,7 +42,7 @@ pub fn mount_layers(install: &MorrowindInstall, vfs: Vfs, cache: Option<PathBuf>
         return vfs;
     }
     let started = Instant::now();
-    let Some((store, root)) = cache_root(cache).ok().and_then(|root| Some((sf_bake::Store::open(&root).ok()?, root))) else {
+    let Some((store, root)) = cache_root(cache).ok().and_then(|root| Some((ol_bake::Store::open(&root).ok()?, root))) else {
         println!("textures: no bake cache (original textures)");
         return vfs;
     };
@@ -50,10 +50,10 @@ pub fn mount_layers(install: &MorrowindInstall, vfs: Vfs, cache: Option<PathBuf>
     let delit = manifest.as_ref().filter(|_| layers.delight).and_then(|m| mw_bake::delight::load_index(&store, m));
     let cooked = manifest.as_ref().filter(|_| layers.cook).and_then(|m| mw_bake::cook::load_index(&store, m));
     if layers.delight && delit.is_none() {
-        println!("delight: not baked for this profile (run `bevyrrowind bake`; original textures)");
+        println!("delight: not baked for this profile (run `scrib bake`; original textures)");
     }
     if layers.cook && cooked.is_none() {
-        println!("texture.cook: not baked for this profile (run `bevyrrowind bake`; textures as shipped)");
+        println!("texture.cook: not baked for this profile (run `scrib bake`; textures as shipped)");
     }
     if delit.is_none() && cooked.is_none() {
         return vfs;

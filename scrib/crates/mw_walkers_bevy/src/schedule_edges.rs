@@ -12,7 +12,7 @@
 //! - **[`seed_schedule`]**: a stack seeded mid-window gets that window's pair at once (an NPC first
 //!   loaded at 10:00 inside an 08:00-20:00 window); [`crate::directives`]'s seed calls it. The edge
 //!   system's cache then starts after `now`, so nothing is pushed twice.
-//! - **Load**: `sf_ai_bevy::ai_load` drops the edge cache (the saved stacks hold every edge up to
+//! - **Load**: `ol_ai_bevy::ai_load` drops the edge cache (the saved stacks hold every edge up to
 //!   the save).
 //!
 //! No rules ([`AiSchedules`] absent, the case until the Morrowind patterns `MA8`): nothing is
@@ -20,10 +20,10 @@
 
 use bevy_ecs::prelude::*;
 use bevy_log::debug;
-use sf_ai::{DirectiveDone, DirectiveStack, StackPolicy, reconcile};
-use sf_ai_bevy::{AiActor, AiScheduleTick, AiSchedules};
-use sf_ids::GameInstant;
-use sf_sky_bevy::GameClock;
+use ol_ai::{DirectiveDone, DirectiveStack, StackPolicy, reconcile};
+use ol_ai_bevy::{AiActor, AiScheduleTick, AiSchedules};
+use ol_ids::GameInstant;
+use ol_sky_bevy::GameClock;
 
 use crate::directive_drive::DirectiveDrive;
 use crate::directives::{AiPackageExtras, Renewing};
@@ -52,13 +52,13 @@ pub fn seed_schedule(
 /// `FixedUpdate`, [`AiScheduleSystems::Edges`]: one tick of window edges under Morrowind's rules
 /// (module docs).
 ///
-/// [`AiScheduleSystems::Edges`]: sf_ai_bevy::AiScheduleSystems::Edges
+/// [`AiScheduleSystems::Edges`]: ol_ai_bevy::AiScheduleSystems::Edges
 #[allow(clippy::needless_pass_by_value)]
 pub(crate) fn apply_edges(
     clock: Res<GameClock>,
     mut tick: AiScheduleTick,
     runs: Option<ResMut<AiRuns>>,
-    mut served: Local<Vec<(sf_ids::ActorKey, Served)>>,
+    mut served: Local<Vec<(ol_ids::ActorKey, Served)>>,
     mut actors: Query<(&AiActor, Option<&mut DirectiveDrive>, Option<&mut AiPackageExtras>)>,
 ) {
     served.clear();

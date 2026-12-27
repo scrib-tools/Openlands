@@ -1,6 +1,6 @@
 //! How the menus scroll by stick (ui.md "Input").
 
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 /// `ui.scroll.stick_speed`: a list, a text or the map moves this many times its own height a second at full tilt.
 pub const STICK_SPEED: Def<f32> = def!(float "ui.scroll.stick_speed" = 1.5)
@@ -13,4 +13,4 @@ pub const STICK_SPEED: Def<f32> = def!(float "ui.scroll.stick_speed" = 1.5)
     .lifetime(Lifetime::Live);
 
 /// Every tunable of menu scrolling.
-pub const SCROLL_TUNABLES: &[&dyn sf_tunables::AnyDef] = &[&STICK_SPEED];
+pub const SCROLL_TUNABLES: &[&dyn ol_tunables::AnyDef] = &[&STICK_SPEED];

@@ -1,4 +1,4 @@
-//! Fixed-tick execution glue for [`sf_ai::exec`] (`docs/specs/ai.md` "Executors", slice AI6):
+//! Fixed-tick execution glue for [`ol_ai::exec`] (`docs/specs/ai.md` "Executors", slice AI6):
 //! [`AiExecPlugin`] steps each [`AiExecutor`] in `FixedUpdate` inside [`ControllerSystems::Drive`]
 //! (after [`NavSystems::Publish`] and before [`NavSystems::Corridor`]), drives [`NavCorridor`] and
 //! [`MoveIntent`], and records operator / path transitions in [`AiTraces`]. A running `Traverse`
@@ -9,18 +9,18 @@ use bevy_app::{App, FixedUpdate, Plugin};
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time};
 use glam::Vec3;
-use sf_ai::{
+use ol_ai::{
     ActorKey, ExecConfig, ExecContext, ExecGait, ExecOutput, KeySet, LinkCross, LinkInput, NavCommand,
     NavMoveState, OperatorBindings, OperatorId, OperatorKind, OperatorStatus, PathState,
     PlanRunner, StateKey, StateKeys, TaskId, Tier, TraceEntry, WorldState,
 };
-use sf_controller::{Gait, LocomotionIntent};
-use sf_controller_bevy::{ControllerSettings, ControllerSystems, Dormant, Held, MoveIntent, Mover};
-use sf_nav::{DoorState, LinkSide};
-use sf_nav_bevy::{NavCorridor, NavDoorStates, NavQueries, NavSystems};
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world::{LinkId, Location, WorldspaceId};
+use ol_controller::{Gait, LocomotionIntent};
+use ol_controller_bevy::{ControllerSettings, ControllerSystems, Dormant, Held, MoveIntent, Mover};
+use ol_nav::{DoorState, LinkSide};
+use ol_nav_bevy::{NavCorridor, NavDoorStates, NavQueries, NavSystems};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world::{LinkId, Location, WorldspaceId};
 
 use crate::alloc::AiTier;
 use crate::{AiActor, AiLibrary, AiTraces};
@@ -140,7 +140,7 @@ pub struct AiLinkStats {
     pub refused: u32,
 }
 
-/// Maps [`ExecGait`] to [`sf_controller::Gait`].
+/// Maps [`ExecGait`] to [`ol_controller::Gait`].
 pub fn to_controller_gait(gait: ExecGait) -> Gait {
     match gait {
         ExecGait::Sneak => Gait::Sneak,

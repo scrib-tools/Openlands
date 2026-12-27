@@ -1,5 +1,5 @@
 [package]
-name = "sf_arrivals_bevy"
+name = "ol_arrivals_bevy"
 description = "A per-frame byte budget for loaded assets: a loader waits at the gate before it hands its asset over, so a burst of finished loads reaches the renderer over several frames"
 version.workspace = true
 edition.workspace = true

@@ -7,11 +7,11 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use mw_interaction::LOOSE_STATE_OWNER;
 use mw_interaction::breakable::kind;
 use mw_scripts_bevy::ActivePlacements;
-use sf_interaction_bevy::{Blow, BlowId, BlowWay, Destructibles};
-use sf_controller::StaticShape;
-use sf_physics_bevy::{PhysicsShapeSource, PhysicsStreaming, hook_physics};
-use sf_world::PlacementClass;
-use sf_world_bevy::{PlacementSpawner, PlacementSpawners, SpawnCx, StreamingAnchor, StreamingConfig, WorldStreamingPlugin};
+use ol_interaction_bevy::{Blow, BlowId, BlowWay, Destructibles};
+use ol_controller::StaticShape;
+use ol_physics_bevy::{PhysicsShapeSource, PhysicsStreaming, hook_physics};
+use ol_world::PlacementClass;
+use ol_world_bevy::{PlacementSpawner, PlacementSpawners, SpawnCx, StreamingAnchor, StreamingConfig, WorldStreamingPlugin};
 use tes3::esp::Container;
 
 use super::*;
@@ -24,10 +24,10 @@ const HALF: f32 = 0.2;
 struct Nothing;
 
 impl PlacementSpawner for Nothing {
-    fn spawn(&self, _: &mut World, _: &SpawnCx<'_>, _: &sf_world::IndexedPlacement) -> u32 {
+    fn spawn(&self, _: &mut World, _: &SpawnCx<'_>, _: &ol_world::IndexedPlacement) -> u32 {
         0
     }
-    fn needs_model(&self, _: &sf_world::IndexedPlacement) -> bool {
+    fn needs_model(&self, _: &ol_world::IndexedPlacement) -> bool {
         false
     }
 }
@@ -116,7 +116,7 @@ fn strike(app: &mut App, name: &str) {
 fn loot(app: &App) -> Vec<(String, u32)> {
     let overlay = app.world().resource::<WorldOverlay>().0.read().unwrap();
     let ours = |id: &PlacementId| mw_interaction::LooseItem::decode(overlay.state(*id, LOOSE_STATE_OWNER)?).map(|l| l.count);
-    let placed = overlay.apply(&worldspace("touch-lab"), sf_world::Partition::Single, IVec3::ZERO, &[]);
+    let placed = overlay.apply(&worldspace("touch-lab"), ol_world::Partition::Single, IVec3::ZERO, &[]);
     placed.iter().filter_map(|p| Some((p.placement.base.id.as_str().to_owned(), ours(&p.placement.id)?))).collect()
 }
 

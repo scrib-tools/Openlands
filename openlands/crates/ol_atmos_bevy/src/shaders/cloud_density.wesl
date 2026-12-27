@@ -22,7 +22,7 @@ import super::fog_bank::fog_bank_mask;
 // The v2 weather field (cloudscape `FS_WEATHER`: R where clouds form, G type), tiles every `field_tile` m;
 // any 2-D stand-in while `noise_v2` is 0.
 @group(1) @binding(9) var field_texture: texture_2d<f32>;
-// The sculpted forms (`sf_atmos::forms::FormAtlas`, R8): x, height, z, the slots three to a row along x, the rows along z; any 3-D stand-in
+// The sculpted forms (`ol_atmos::forms::FormAtlas`, R8): x, height, z, the slots three to a row along x, the rows along z; any 3-D stand-in
 // while `form_slots` is 0.
 @group(1) @binding(10) var form_texture: texture_3d<f32>;
 
@@ -30,7 +30,7 @@ import super::fog_bank::fog_bank_mask;
 // fetch. Past the window: projected toward the window's center onto its
 // edge (radial, not a per-axis clamp: that stretched each edge texel into a
 // stripe to the horizon, so a climate narrow on the edge drew as a grey
-// column; radially it widens into a wedge, as `sf_weather`'s raster does).
+// column; radially it widens into a wedge, as `ol_weather`'s raster does).
 fn map_layer(p: vec3<f32>, layer: i32) -> vec4<f32> {
     let c = 0.5 * clouds.map_size;
     let d = p.xz * clouds.map_inv_texel + clouds.map_offset - c;
@@ -115,13 +115,13 @@ fn weather_sample_a(p: vec3<f32>, a: vec4<f32>) -> WeatherSample {
     let uv = p.xz / clouds.weather_tile + clouds.weather_off;
     var noise = textureSampleLevel(weather_texture, noise_sampler, uv, 0.0);
     // Evolution: the second octave is the same map, transposed, drifting a
-    // little slower and sideways (`sf_atmos::scroll`), so clouds re-form.
+    // little slower and sideways (`ol_atmos::scroll`), so clouds re-form.
     let uv2 = (p.xz / clouds.weather_tile).yx + clouds.weather2_off;
     let second = textureSampleLevel(weather_texture, noise_sampler, uv2, 0.0).r;
     noise.r = evolve_field(noise.r, second);
     var w = weather_at_shaped(noise, a.x, a.y, a.z, a.w, clouds.cb_shape != 0u);
     w.own_forms = own_forms_at(p);
-    // v2 calm decks (cloudscape `cloudWeather`, twin `sf_atmos::density2::weather_v2`): clouds form in the
+    // v2 calm decks (cloudscape `cloudWeather`, twin `ol_atmos::density2::weather_v2`): clouds form in the
     // broad areas of the 45 km field from the regional coverage and type (layer A); the 3-D shape carves
     // them. Storm cells keep the old field (S3).
     if clouds.noise_v2 == 1u && w.storm <= 0.0 && w.anvil <= 0.0 {
@@ -133,7 +133,7 @@ fn weather_sample_a(p: vec3<f32>, a: vec4<f32>) -> WeatherSample {
     return w;
 }
 
-// The resampled genus at `kind` (`sf_atmos::GenusTable::at`, CL-7): profile knots, multipliers
+// The resampled genus at `kind` (`ol_atmos::GenusTable::at`, CL-7): profile knots, multipliers
 // (sharpness, wispiness, erosion, top narrowing), (variety) and (anvil).
 struct Genus {
     profile: vec4<f32>,
@@ -171,7 +171,7 @@ fn cloud_density_at(p: vec3<f32>, h: f32, w: WeatherSample, b: vec4<f32>, detail
     return cloud_density_unit(p, h, w, b, detailed, lod) * b.z;
 }
 
-// The v2 noise's footprint mips `t` m from the camera (CL-3, `sf_atmos::density2::footprint_lods`).
+// The v2 noise's footprint mips `t` m from the camera (CL-3, `ol_atmos::density2::footprint_lods`).
 fn footprint_lods(t: f32) -> vec3<f32> {
     return clamp(vec3(log2(max(t, 1.0)) + clouds.lod_base) + clouds.lod_offsets, vec3(0.0), vec3(5.0));
 }
@@ -181,7 +181,7 @@ fn calm_v2(w: WeatherSample) -> bool {
     return clouds.noise_v2 == 1u && w.storm <= 0.0 && w.anvil <= 0.0;
 }
 
-// `cloud_density` before the map's density `b.z` (0..1; `sf_atmos::density2::density_unit`).
+// `cloud_density` before the map's density `b.z` (0..1; `ol_atmos::density2::density_unit`).
 fn cloud_density_unit(p: vec3<f32>, h: f32, w: WeatherSample, b: vec4<f32>, detailed: bool, lod: vec3<f32>) -> f32 {
     if calm_v2(w) {
         return cloud_density_v2(p, h, w, detailed, lod);
@@ -225,7 +225,7 @@ fn cloud_density_v2(p: vec3<f32>, h: f32, w: WeatherSample, detailed: bool, lod:
     let curl = textureSampleLevel(curl_texture, noise_sampler, p.xz / clouds.curl_tile + clouds.curl_off, 0.0).xyz;
     let c = vec3(p.x, alt, p.z) + curl * curl_scale(clouds.curl_m * g.mult.y * rough, h);
     let bm = v2_mid(c, h, base, lod.y, g.mult.z * rough);
-    // `sf_atmos::density2::FINE_SKIP`: the mid stage ate it, skip the fine fetch.
+    // `ol_atmos::density2::FINE_SKIP`: the mid stage ate it, skip the fine fetch.
     if bm <= 0.003 {
         return 0.0;
     }
@@ -267,7 +267,7 @@ fn v2_base(p: vec3<f32>, alt: f32, h: f32, w: WeatherSample, lod: f32) -> f32 {
     return cloud_base(textureSampleLevel(shape_texture, noise_sampler, suv, lod), h, g.profile, w.coverage, clouds.top_narrow * g.mult.w, g.anvil);
 }
 
-// The sculpted forms (weather/cloud-forms.md): the GPU twin of `sf_atmos::forms` (change both together).
+// The sculpted forms (weather/cloud-forms.md): the GPU twin of `ol_atmos::forms` (change both together).
 // Recipe idea: cloud-lab, MIT (c) 2026 Lovis Odin.
 
 struct FormSet {
@@ -319,7 +319,7 @@ fn form_detail(w: WeatherSample) -> f32 {
     return mix(1.0, clouds.form_own_look.y, w.own_forms);
 }
 
-// The sun on a sample against its deck's (`sf_atmos::forms::form_sun`): the forms' share gets back what a storm holds back.
+// The sun on a sample against its deck's (`ol_atmos::forms::form_sun`): the forms' share gets back what a storm holds back.
 fn form_sunlight(w: WeatherSample) -> f32 {
     if clouds.form_slots == 0u {
         return 1.0;
@@ -327,7 +327,7 @@ fn form_sunlight(w: WeatherSample) -> f32 {
     return mix(1.0, clouds.form_sun, form_set(w).share);
 }
 
-// `sf_atmos::noise2::pcg3d` and `hash33` of a cell.
+// `ol_atmos::noise2::pcg3d` and `hash33` of a cell.
 fn cell_hash(cell: vec3<u32>) -> vec3<f32> {
     var v = (cell + vec3<u32>(4096u)) * 1664525u + vec3<u32>(1013904223u);
     v.x += v.y * v.z;
@@ -340,7 +340,7 @@ fn cell_hash(cell: vec3<u32>) -> vec3<f32> {
     return vec3<f32>(v) / 4294967295.0;
 }
 
-// `sf_atmos::forms::form_strength`.
+// `ol_atmos::forms::form_strength`.
 fn form_strength(coverage: f32, rank: f32) -> f32 {
     let x = saturate(saturate(coverage) * clouds.form_fill);
     return saturate((x * 1.25 - rank) / 0.25);
@@ -357,7 +357,7 @@ fn form_cell(id: vec2<f32>, n: i32) -> vec2<u32> {
     return vec2<u32>(((vec2<i32>(id) % vec2<i32>(n)) + vec2<i32>(n)) % vec2<i32>(n));
 }
 
-// `sf_atmos::forms::sheet_envelope`: the repeating deck at two sizes, the larger wins.
+// `ol_atmos::forms::sheet_envelope`: the repeating deck at two sizes, the larger wins.
 fn sheet_envelope(q: vec2<f32>, h: f32, coverage: f32, forms: FormSet) -> f32 {
     var best = 0.0;
     for (var layer = 0u; layer < 2u; layer += 1u) {
@@ -374,14 +374,14 @@ fn sheet_envelope(q: vec2<f32>, h: f32, coverage: f32, forms: FormSet) -> f32 {
             strength = form_strength(coverage, mix(near, far, t.y));
         }
         if strength > 0.0 {
-            // The tile lies one texel inside its 96: `sf_atmos::forms::FormAtlas::sample_sheet`.
+            // The tile lies one texel inside its 96: `ol_atmos::forms::FormAtlas::sample_sheet`.
             best = max(best, form_texel(forms.first + layer % forms.count, (1.0 + f * 94.0) / 96.0, h) - (1.0 - strength));
         }
     }
     return best;
 }
 
-// `sf_atmos::forms::form_envelope`: the two staggered grids' own cells, the larger form wins. x the envelope; y, z the place in
+// `ol_atmos::forms::form_envelope`: the two staggered grids' own cells, the larger form wins. x the envelope; y, z the place in
 // that form (form radii) and w its own random number, for the fibres.
 fn form_envelope(q: vec2<f32>, h: f32, coverage: f32, forms: FormSet) -> vec4<f32> {
     if h <= 0.0 || h >= 1.0 {
@@ -420,7 +420,7 @@ fn form_envelope(q: vec2<f32>, h: f32, coverage: f32, forms: FormSet) -> vec4<f3
     return best;
 }
 
-// `sf_atmos::forms::form_base`: the shape noise carves the form as `cloud_base` carves the coverage.
+// `ol_atmos::forms::form_base`: the shape noise carves the form as `cloud_base` carves the coverage.
 fn form_base(n: vec4<f32>, envelope: f32, carve: f32) -> f32 {
     if envelope <= 0.001 {
         return 0.0;
@@ -437,7 +437,7 @@ fn v2_mid(c: vec3<f32>, h: f32, base: f32, lod: f32, erosion_mult: f32) -> f32 {
     return erode_octave(base, mid, clouds.octave_weights, h, clouds.detail_erosion * erosion_mult, clouds.mid_amount);
 }
 
-// One v2 light-march sample (CL-4, cloudscape `lightOD`, `sf_atmos::light2::light_sample`): the
+// One v2 light-march sample (CL-4, cloudscape `lightOD`, `ol_atmos::light2::light_sample`): the
 // base at shape mip 1, eroded by the mid octave (mip 0, no curl: `cloudDetailLight`) for the
 // first samples, else x 0.8. Before the map's density.
 fn cloud_light_v2(p: vec3<f32>, h: f32, w: WeatherSample, eroded: bool) -> f32 {

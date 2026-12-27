@@ -32,13 +32,13 @@ use bevy_time::{Fixed, Time};
 use bevy_transform::components::Transform;
 use bevy_world_serialization::{WorldAsset, WorldAssetRoot};
 use big_space::prelude::CellCoord;
-use sf_combat::projectile::Projectile;
-use sf_combat_bevy::CombatSystems;
-use sf_combat_bevy::projectile::{ProjectileSpawned, Projectiles};
-use sf_coords::WorldPos;
-use sf_physics_bevy::ItemPivot;
-use sf_world::PlacementId;
-use sf_world_bevy::{ActiveWorldspace, SubtreeLayers, WorldOverlay, WorldspaceEntry, WorldspaceRegistry, to_grid};
+use ol_combat::projectile::Projectile;
+use ol_combat_bevy::CombatSystems;
+use ol_combat_bevy::projectile::{ProjectileSpawned, Projectiles};
+use ol_coords::WorldPos;
+use ol_physics_bevy::ItemPivot;
+use ol_world::PlacementId;
+use ol_world_bevy::{ActiveWorldspace, SubtreeLayers, WorldOverlay, WorldspaceEntry, WorldspaceRegistry, to_grid};
 
 /// The drawn side of the flight of `token`; its one child of ours is the [`FlightBody`].
 #[derive(Component, Clone, Debug, PartialEq)]
@@ -340,7 +340,7 @@ pub fn face(transform: &mut Transform, vel: Vec3) {
     }
 }
 
-/// Between the last two ticks (`sf_action_bevy`'s bodies are drawn the same way).
+/// Between the last two ticks (`ol_action_bevy`'s bodies are drawn the same way).
 #[allow(clippy::needless_pass_by_value)] // system parameters
 fn place(fixed: Option<Res<Time<Fixed>>>, mut looks: Query<(&FlightLook, &mut CellCoord, &mut Transform)>) {
     let alpha = fixed.map_or(1.0, |f| f.overstep_fraction().clamp(0.0, 1.0));

@@ -19,7 +19,7 @@
 //!   `Ambient Pre/Post-Sunrise/Sunset Time` keys widen each fade.
 //!
 //! The weather transition (`calculateTransitionResult`:
-//! `lerp(current.mAmbientColor, other.mAmbientColor, factor)`) is `sf_weather`'s
+//! `lerp(current.mAmbientColor, other.mAmbientColor, factor)`) is `ol_weather`'s
 //! sky-channel blend of the presets' tints (weights summing to 1; a smoothstep
 //! over the first 60 % of the transition where `OpenMW`'s factor is linear).
 //!
@@ -32,7 +32,7 @@
 //! the weathers' relative brightness through; it defaults to 0.
 
 use glam::Vec3;
-use sf_weather::sf_sky::{KeyCurve, luminance};
+use ol_weather::ol_sky::{KeyCurve, luminance};
 
 use crate::WeatherType;
 use crate::ini::WeatherIni;
@@ -258,7 +258,7 @@ pub(crate) fn cloud_ambient_curve(ty: WeatherType, w: &mut WeatherIni<'_>) -> Ke
 /// `ty`'s night sky hue over the hour of day (N2, `SkyTerms::night_sky_tint_by_hour`): its
 /// `Sky Sunrise/Day/Sunset/Night Color` through the same interpolator with the `Sky` fades
 /// (`OpenMW` `addSetting("Sky")`, same commit), decoded and normalised to luminance 1. Only
-/// the hue is used: the glow's brightness follows the ambient floor (`sf_sky::NightGlow`).
+/// the hue is used: the glow's brightness follows the ambient floor (`ol_sky::NightGlow`).
 pub(crate) fn sky_tint_curves(ty: WeatherType, w: &mut WeatherIni<'_>) -> [KeyCurve; 3] {
     curves(ty, w, Setting::Sky, 0.0)
 }
@@ -267,7 +267,7 @@ pub(crate) fn sky_tint_curves(ty: WeatherType, w: &mut WeatherIni<'_>) -> [KeyCu
 /// `Sun Sunrise/Day/Sunset/Night Color` through the same interpolator with the `Sun` fades
 /// (`OpenMW` `addSetting("Sun")`, same commit), decoded and normalised to luminance 1. The
 /// night value is what `OpenMW` lights the night with; only the hue is used (the brightness
-/// is `sf_sky::Moonlight`'s, phase-scaled).
+/// is `ol_sky::Moonlight`'s, phase-scaled).
 pub(crate) fn sun_tint_curves(ty: WeatherType, w: &mut WeatherIni<'_>) -> [KeyCurve; 3] {
     curves(ty, w, Setting::Sun, 0.0)
 }

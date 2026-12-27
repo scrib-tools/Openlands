@@ -1,5 +1,5 @@
 [package]
-name = "sf_atmos"
+name = "ol_atmos"
 description = "Bevy-free cloud model: settings and weather presets, tiling noise generators, density math, wind scroll (weather.md)"
 version.workspace = true
 edition.workspace = true

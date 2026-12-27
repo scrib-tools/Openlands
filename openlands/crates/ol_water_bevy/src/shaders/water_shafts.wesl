@@ -1,15 +1,15 @@
-// sf_water_bevy: the underwater light shafts' volume (spec `water-shafts.md` "U6: froxel shafts",
+// ol_water_bevy: the underwater light shafts' volume (spec `water-shafts.md` "U6: froxel shafts",
 // slice U6b1). A camera froxel grid of its own (exponential slices from the eye, the layout of
-// `sf_atmos::froxel`), run on a view under or split by the water (`shafts.rs`):
+// `ol_atmos::froxel`), run on a view under or split by the water (`shafts.rs`):
 // - `inject` (default): per froxel, the key light the water scatters toward the eye,
 //   `σ_s · e_key · φ(cos θ) · exp(−σ_t Kd z) · V · M` × exposure (`V` its CSM × cloud cookie, `M`
 //   the caustics at the froxel's depth, `φ` = 4π × Henyey-Greenstein), 0 in the air above the
-//   surface; then the temporal reprojection with a 3×3 clipped history (as `sf_atmos_bevy`
+//   surface; then the temporal reprojection with a 3×3 clipped history (as `ol_atmos_bevy`
 //   `froxel_inject.wesl`).
 // - `integrate` (`INTEGRATE`): per column, front to back, Hillaire's step per channel with the
 //   body's spectral `σ_t`; texel `s` holds the light from the eye to slice `s`'s far edge.
-// CPU twin: `sf_water::shafts` (`column`, `phase_n`, `water_or_air`); the slice maps, the hash and
-// the clip are `sf_atmos::froxel`'s (keep in step).
+// CPU twin: `ol_water::shafts` (`column`, `phase_n`, `water_or_air`); the slice maps, the hash and
+// the clip are `ol_atmos::froxel`'s (keep in step).
 
 @if(!INTEGRATE) import super::water_common::{WaterParams, waterline_s, caustics_at, caustics_fade, caustics_view_fade, cascade_phase, cascade_uv};
 @if(!INTEGRATE) import super::water_light::{csm_at, cookie_at};
@@ -55,7 +55,7 @@ fn slice_coord(d: f32) -> f32 {
     return clamp(log(d / shafts.near) / log(shafts.far / shafts.near), 0.0, 1.0);
 }
 
-// Henyey-Greenstein × 4π, mean 1 over the sphere (`sf_water::shafts::phase_n`).
+// Henyey-Greenstein × 4π, mean 1 over the sphere (`ol_water::shafts::phase_n`).
 fn phase_n(g: f32, cos_theta: f32) -> f32 {
     let g2 = g * g;
     let denom = max(1.0 + g2 - 2.0 * g * cos_theta, 1e-6);
@@ -69,7 +69,7 @@ fn froxel_ray(uv: vec2<f32>) -> vec3<f32> {
     return normalize(p.xyz / p.w - shafts.camera);
 }
 
-// A froxel's fixed offset, 0..1 per axis: pcg3d. CPU twin: `sf_atmos::froxel::froxel_hash`.
+// A froxel's fixed offset, 0..1 per axis: pcg3d. CPU twin: `ol_atmos::froxel::froxel_hash`.
 @if(!INTEGRATE)
 fn froxel_hash(cell: vec3<u32>) -> vec3<f32> {
     var v = cell * 1664525u + 1013904223u;
@@ -84,7 +84,7 @@ fn froxel_hash(cell: vec3<u32>) -> vec3<f32> {
 }
 
 // Clips `prev` to the box `lo..hi` along the line to its centre (Karis 2014). CPU twin:
-// `sf_atmos::froxel::clip_history`.
+// `ol_atmos::froxel::clip_history`.
 @if(!INTEGRATE)
 fn clip_history(prev: vec4<f32>, lo: vec4<f32>, hi: vec4<f32>) -> vec4<f32> {
     let c = 0.5 * (hi + lo);
@@ -97,7 +97,7 @@ fn clip_history(prev: vec4<f32>, lo: vec4<f32>, hi: vec4<f32>) -> vec4<f32> {
 const FLAG_PER_FROXEL: u32 = 1u;
 const FLAG_CLAMP: u32 = 2u;
 
-// 1 in the water, 0 in the air (`sf_water::shafts::water_or_air`): above `level + band` air, below
+// 1 in the water, 0 in the air (`ol_water::shafts::water_or_air`): above `level + band` air, below
 // `level − band` water, inside the band the sign of the drawn surface's `waterline_s`.
 @if(!INTEGRATE)
 fn water_or_air(p: vec3<f32>) -> f32 {
@@ -189,9 +189,9 @@ fn sample_froxel(id: vec3<u32>) -> vec4<f32> {
     return vec4(shafts.sigma_s * light * shafts.exposure, 0.0);
 }
 
-// Threads per workgroup along x and y: `sf_atmos::froxel::INJECT_GROUP` (keep in step). Each group
+// Threads per workgroup along x and y: `ol_atmos::froxel::INJECT_GROUP` (keep in step). Each group
 // samples a GROUP² block of one slice into `current` and writes its inner TILE², so every written
-// froxel has its 3×3 at hand (`sf_atmos::froxel::inject_cell`).
+// froxel has its 3×3 at hand (`ol_atmos::froxel::inject_cell`).
 const GROUP: u32 = 16u;
 const TILE: u32 = GROUP - 2u;
 @if(!INTEGRATE) var<workgroup> current: array<vec4<f32>, 256>;

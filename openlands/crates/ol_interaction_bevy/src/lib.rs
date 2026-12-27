@@ -1,4 +1,4 @@
-//! Bevy shell for [`sf_interaction`] (`docs/specs/interaction.md` "Point index and focus", "Claims",
+//! Bevy shell for [`ol_interaction`] (`docs/specs/interaction.md` "Point index and focus", "Claims",
 //! "Events", "Tunables"). Slice `IN31a`: the host's claim table and slot index on the fixed tick.
 //!
 //! - [`InteractionPlugin`]: each `FixedUpdate` run, in [`InteractionSystems::Apply`], advances
@@ -28,9 +28,9 @@
 //!   `.after(...)` in `FixedUpdate`.
 //!
 //! - Activation (`IN31b1`, [`activate`] module docs): [`ActivateCommand`] validated in
-//!   [`InteractionSystems::Activate`] (after `Apply`) into `sf_script_bevy::Activated`; after the
+//!   [`InteractionSystems::Activate`] (after `Apply`) into `ol_script_bevy::Activated`; after the
 //!   script slot, [`ActivationSystems`] runs the gates and writes [`UseApproved`] / [`UseRefused`].
-//!   Needs `sf_script_bevy::ScriptsPlugin` (the scripts answer every `Activated`).
+//!   Needs `ol_script_bevy::ScriptsPlugin` (the scripts answer every `Activated`).
 //!
 //! - Focus (`IN31b2`, [`focus`] module docs): the host's [`FocusCandidates`] per player per tick
 //!   become each player's stable [`FocusState`] (target, offered verbs, hold list) in
@@ -38,15 +38,15 @@
 //!   [`FocusState::command`] gives the [`ActivateCommand`] the host writes.
 //!
 //! - Pose slots (`IN2b2`, [`seat`] module docs): the default for an approved use of a
-//!   [`sf_interaction::SlotKind::Pose`] slot by an [`InteractionUser`] character: claim, offer the
-//!   claimed slot to the action layer (`sf_action_bevy::SeatAim`), occupy on `SeatEntered`, release
+//!   [`ol_interaction::SlotKind::Pose`] slot by an [`InteractionUser`] character: claim, offer the
+//!   claimed slot to the action layer (`ol_action_bevy::SeatAim`), occupy on `SeatEntered`, release
 //!   on `SeatExited` / `SeatRefused`, clear the aim when the claim is lost. [`SeatSystems`] orders
-//!   it around `sf_action_bevy::ActionSystems::Step`; [`EndPoseFree`] is the host's capsule test.
+//!   it around `ol_action_bevy::ActionSystems::Step`; [`EndPoseFree`] is the host's capsule test.
 //!
 //! - Swing doors (`IN33`, [`door`] module docs): [`Doors`] registers every resident object with a
-//!   [`sf_interaction::SlotKind::Door`] slot from the [`IndexChange`]s; the default
+//!   [`ol_interaction::SlotKind::Door`] slot from the [`IndexChange`]s; the default
 //!   ([`DoorSystems`]) toggles one on an approved `open` / `close` use, writes [`DoorChanged`] and
-//!   keeps the [`sf_interaction::DOOR_OPEN`] state tag. Each fixed tick, Plan arms and fires the
+//!   keeps the [`ol_interaction::DOOR_OPEN`] state tag. Each fixed tick, Plan arms and fires the
 //!   close-behind and fills [`DoorSweeps`], the host blocks what its bodies hit, and Commit steps
 //!   the rest and writes [`DoorMoved`]. A [`DoorRest`] puts a registered door at rest in a restored
 //!   state (one [`DoorMoved`] with `snap: true`). With the `physics` feature the `door_body` module
@@ -54,12 +54,12 @@
 //!   leaf that would hit a character.
 //!
 //! - Rest (`IN3a`, [`rest`] module docs): the default ([`RestSystems`]) of an approved
-//!   [`sf_interaction::VERB_SLEEP`] use by an [`InteractionUser`] writes one [`RestRequested`];
+//!   [`ol_interaction::VERB_SLEEP`] use by an [`InteractionUser`] writes one [`RestRequested`];
 //!   the rest UI is the host's.
 //!
 //! - Light as state (`IN19b`, [`light`] module docs): [`Lights`] registers every resident object
-//!   with a [`sf_interaction::SlotKind::Light`] slot from the [`IndexChange`]s and keeps its
-//!   [`sf_interaction::LIT`] state tag and its [`GameplayLights`] entry (the AI's lights); the
+//!   with a [`ol_interaction::SlotKind::Light`] slot from the [`IndexChange`]s and keeps its
+//!   [`ol_interaction::LIT`] state tag and its [`GameplayLights`] entry (the AI's lights); the
 //!   default ([`LightSystems`]) runs an approved snuff / relight and writes [`LightChanged`]. A
 //!   [`LightRest`] puts a registered light in its saved state.
 //!
@@ -110,14 +110,14 @@ use std::sync::Arc;
 use bevy_app::{App, FixedUpdate, Plugin, Update};
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time};
-use sf_interaction::{
+use ol_interaction::{
     Claims, Frame, Granted, InteractParams, InteractableDef, InteractionEvent, InvalidReason, Op, PointIndex,
     Refusal, Request, SlotRef, Subject, Tick,
 };
-use sf_script_bevy::{Activated, ActivationOutcome, ScriptSlot};
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world::PlacementId;
+use ol_script_bevy::{Activated, ActivationOutcome, ScriptSlot};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world::PlacementId;
 use smallvec::SmallVec;
 
 pub mod activate;
@@ -275,8 +275,8 @@ pub use states::{
 pub use world_change::{ChangeInbox, ChangeOwners, ChangeOwnership, WorldChangeSystems, WorldChanged};
 pub use seat_clips::{SIT_APPROACH, SIT_ENTER, SIT_EXIT, SIT_LOOP, SeatClipSets, SeatClipSystems, SeatSet, bind_seat_clips, pose_clip_family, sort_pose_clips};
 /// The Bevy-free core, for crates that read or write this shell's messages without their own
-/// dependency on it (`sf_interaction::DoorChanged`, `UserKey`).
-pub use sf_interaction;
+/// dependency on it (`ol_interaction::DoorChanged`, `UserKey`).
+pub use ol_interaction;
 
 // --- Tunables ---------------------------------------------------------------------------------
 
@@ -470,7 +470,7 @@ pub const RULES_EVALS_PER_TICK: Def<u32> = gp_count(def!(count "interact.rules.e
 pub const RULES_WET_THRESHOLD: Def<f32> = gp(def!(float "interact.rules.wet_threshold" = 0.3)
     .range(0.0, 1.0)
     .unit(Unit::Ratio)
-    .help("Surface wetness from which a target counts as wet (sf_surface wetness scale; IN17b)"));
+    .help("Surface wetness from which a target counts as wet (ol_surface wetness scale; IN17b)"));
 pub const RULES_WET_TTL_S: Def<f32> = gp(def!(float "interact.rules.wet_ttl_s" = 120.0)
     .range(5.0, 900.0)
     .unit(Unit::Seconds)
@@ -500,7 +500,7 @@ pub const FIRE_WIND_REF_MPS: Def<f32> = gp(def!(float "interact.fire.wind_ref_mp
 pub const FIRE_RAIN_DOUSE: Def<f32> = gp(def!(float "interact.fire.rain_douse" = 0.6)
     .range(0.0, 1.0)
     .unit(Unit::Ratio)
-    .help("Surface wetness at which rain puts a burning body out (sf_surface wetness scale; IN17c1)"));
+    .help("Surface wetness at which rain puts a burning body out (ol_surface wetness scale; IN17c1)"));
 pub const FIRE_REGION_M: Def<f32> = gp(def!(float "interact.fire.region_m" = 64.0)
     .range(16.0, 256.0)
     .unit(Unit::Meters)
@@ -977,7 +977,7 @@ pub enum InteractionSystems {
 }
 
 /// Hosts [`InteractionClaims`] and [`InteractionIndex`] on the fixed tick and binds [`TUNABLES`]
-/// (module docs). With `sf_tunables_bevy::TunablesPlugin` the values follow the console, files and
+/// (module docs). With `ol_tunables_bevy::TunablesPlugin` the values follow the console, files and
 /// presets live.
 #[derive(Default)]
 pub struct InteractionPlugin;
@@ -1076,9 +1076,9 @@ impl Plugin for InteractionPlugin {
             .configure_sets(Update, SeatSystems::Request.after(ActivationSystems::Default))
             .configure_sets(
                 FixedUpdate,
-                SeatSystems::Offer.after(InteractionSystems::Apply).before(sf_action_bevy::ActionSystems::Step),
+                SeatSystems::Offer.after(InteractionSystems::Apply).before(ol_action_bevy::ActionSystems::Step),
             )
-            .configure_sets(FixedUpdate, SeatSystems::Events.after(sf_action_bevy::ActionSystems::Step))
+            .configure_sets(FixedUpdate, SeatSystems::Events.after(ol_action_bevy::ActionSystems::Step))
             .add_systems(Update, seat::seat_requests.in_set(SeatSystems::Request).in_set(UseReaders))
             .configure_sets(Update, DoorSystems::Default.after(ActivationSystems::Default))
             .add_systems(Update, door::door_default.in_set(DoorSystems::Default).in_set(UseReaders))
@@ -1094,7 +1094,7 @@ impl Plugin for InteractionPlugin {
             .add_systems(Update, light::light_default.in_set(LightSystems).in_set(UseReaders))
             .configure_sets(
                 FixedUpdate,
-                SeatClipSystems.after(SeatSystems::Offer).before(sf_action_bevy::ActionSystems::Step),
+                SeatClipSystems.after(SeatSystems::Offer).before(ol_action_bevy::ActionSystems::Step),
             )
             .add_systems(FixedUpdate, seat::seat_offers.in_set(SeatSystems::Offer).in_set(SeatedRun))
             .add_systems(FixedUpdate, bind_seat_clips.in_set(SeatClipSystems))
@@ -1293,8 +1293,8 @@ fn sync_params(
 /// Orders invalidations by subject then reason (neither is `Ord` in the core).
 fn invalidation_key(m: &InvalidateClaims) -> (u8, u128, u128, u16, u8) {
     let (kind, a, b, c) = match m.subject {
-        Subject::User(sf_interaction::UserKey::Actor(k)) => (0, 0, k.0, 0),
-        Subject::User(sf_interaction::UserKey::Player(k)) => (0, 1, k.0, 0),
+        Subject::User(ol_interaction::UserKey::Actor(k)) => (0, 0, k.0, 0),
+        Subject::User(ol_interaction::UserKey::Player(k)) => (0, 1, k.0, 0),
         Subject::Slot(s) => (1, 0, s.placement.0, u16::from(s.slot)),
         Subject::Owner(p) => (2, 0, p.0, 0),
     };

@@ -15,7 +15,7 @@
 //!   (`getLastRunTypeId`, `isPackageDone`), not this run's pushes, so a run's reads never look at
 //!   its own ops.
 //!
-//! Ours: the push is the call's shape ([`AiPush`]), not a `sf_ai::DirectiveSpec`. The spec needs
+//! Ours: the push is the call's shape ([`AiPush`]), not a `ol_ai::DirectiveSpec`. The spec needs
 //! the world (the escorted actor's key, the actor's worldspace and position), which a run does
 //! not own; [`AiPush::package`] gives the record struct that `mw_ai::packages::directive` maps,
 //! so the host (`MA2c2`) builds the same spec an `AI_*` record would, with a script source.
@@ -23,8 +23,8 @@
 use mw_script::AiCall;
 use mw_script::aifn::{Point, WANDER_IDLES, package_type};
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
-use sf_rpg::ConversationCtx;
+use ol_records::RecordId;
+use ol_rpg::ConversationCtx;
 use tes3::esp::{
     AiEscortPackage, AiFollowPackage, AiPackage, AiTravelPackage, AiWanderPackage, FixedString,
 };

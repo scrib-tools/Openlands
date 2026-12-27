@@ -58,7 +58,7 @@ pub(crate) struct PassState<'scope, 'snatch_guard, 'cmd_enc> {
 
     pub(crate) string_offset: usize,
 
-    /// superfargoth patch (own: bind group walk once): this render pass's memo of bind groups
+    /// openlands patch (own: bind group walk once): this render pass's memo of bind groups
     /// already merged and already init-registered; `None` = stock (switch off, compute passes).
     pub(crate) bind_group_walks: Option<super::bind_group_walk::PassWalks>,
 }
@@ -112,7 +112,7 @@ where
 
         bind_group.validate_dynamic_bindings(index, &state.temp_offsets)?;
 
-        // superfargoth patch (own: bind group walk once): a bind group this pass already
+        // openlands patch (own: bind group walk once): a bind group this pass already
         // merged is not walked again (same uses into a scope that only grows: a no-op).
         if merge_bind_groups
             && super::bind_group_walk::must_merge(
@@ -159,7 +159,7 @@ pub(super) fn flush_bindings_helper(state: &mut PassState) -> Result<(), Destroy
     let pipeline_layout = state.binder.pipeline_layout.as_ref().unwrap();
 
     for (i, bind_group, dynamic_offsets) in entries {
-        // superfargoth patch (own: bind group walk once): a bind group whose init actions this
+        // openlands patch (own: bind group walk once): a bind group whose init actions this
         // pass already registered is not walked again (discards are only recorded when a pass
         // starts, so a repeat clears nothing and only appends duplicate init actions).
         if super::bind_group_walk::must_register_init(

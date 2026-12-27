@@ -1,4 +1,4 @@
-// sf_water_bevy: lens droplets after surfacing (water-underwater.md "W-LENS", slice W-LENS2). Drawn
+// ol_water_bevy: lens droplets after surfacing (water-underwater.md "W-LENS", slice W-LENS2). Drawn
 // on a view whose lens is wet (`lens.rs` `LensUniform::of`), after TAA / DLSS and before bloom, on
 // `post_process_write` at output resolution. Procedural hashed cells, `density` across the screen
 // height and square on screen: static beads, plus running drops sliding down columns at
@@ -10,7 +10,7 @@
 
 // Rain on the screen (screen-rain.md, `drops.rain.x` > 0): drops of its own beside the dive's. Beads land, sit and dry in time
 // slots; bigger ones hold, let go and run down a bent path, losing water, and leave a film that thins. The middle of the picture
-// stays clear. Twins of `sf_water::lens_rain` `run`, `film`, `edge`.
+// stays clear. Twins of `ol_water::lens_rain` `run`, `film`, `edge`.
 
 // The soft waterline (U4e, `drops.line.x` = 1 on such a view) goes under the drops: ported from Sierra
 // Water (https://git.patch.gg/rehan/sierra-water.git at f154e61, MIT, src/waterline.js `glassLine`), with
@@ -133,7 +133,7 @@ fn running(p: vec2<f32>, height: f32, t: f32, wet: f32, speed: f32) -> vec3<f32>
     return d;
 }
 
-// Twins of `sf_water::lens_rain`'s constants.
+// Twins of `ol_water::lens_rain`'s constants.
 const PERIOD_S: f32 = 10.0; // tunables: const (format: procedural pattern, one event per column and slot)
 const HOLD_MIN_S: f32 = 0.6; // tunables: const (format: procedural pattern shape)
 const HOLD_MAX_S: f32 = 3.0; // tunables: const (format: procedural pattern shape)
@@ -248,7 +248,7 @@ fn colour_at(uv: vec2<f32>) -> vec4<f32> {
     return textureSampleLevel(frame_colour, linear_sampler, uv, 0.0);
 }
 
-// Twins of `sf_water::waterline` `SOFT_MIN_PX`, `SOFT_REACH`, `soft_wet`, `soft_mix`, `soft_shade`.
+// Twins of `ol_water::waterline` `SOFT_MIN_PX`, `SOFT_REACH`, `soft_wet`, `soft_mix`, `soft_shade`.
 const SOFT_MIN_PX: f32 = 4.5; // tunables: const (maths: filter footprint floor)
 const SOFT_REACH: f32 = 0.707; // tunables: const (format: the ported filter's footprint)
 // The least screen gradient of the signed height, metres per pixel (no line in view).

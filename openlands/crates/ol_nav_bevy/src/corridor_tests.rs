@@ -7,20 +7,20 @@ use std::time::Duration;
 use bevy::MinimalPlugins;
 use bevy::time::{Fixed, Time, TimeUpdateStrategy};
 use glam::{Affine3A, DVec3, Vec2, Vec3};
-use sf_console_bevy::ConsolePlugin;
-use sf_controller::{
+use ol_console_bevy::ConsolePlugin;
+use ol_controller::{
     CollisionBuilder, CollisionMesh, GroundHit, GroundProbe, HeightSurface, MoverParams, Nearest,
     ProbeQuery, StaticShape, StaticWorld, SurfaceId, TerrainProbe,
 };
-use sf_controller_bevy::{MoveIntent, Mover, SfControllerPlugin};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_ids::ActorKey;
-use sf_nav::{
+use ol_controller_bevy::{MoveIntent, Mover, OlControllerPlugin};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_ids::ActorKey;
+use ol_nav::{
     AgentClass, AgentClassId, AreaDef, AreaId, AreaTable, BuildConfig, MAX_CLASSES, NavBackend,
     NavError, PolyFlags, QueryFilter, RequestId, TileInput, TileKey,
 };
-use sf_nav_recast::{RecastBackend, RecastConfig};
-use sf_world::{Location, WorldspaceId};
+use ol_nav_recast::{RecastBackend, RecastConfig};
+use ol_world::{Location, WorldspaceId};
 
 use super::*;
 
@@ -174,14 +174,14 @@ fn build_room_app_with_tiles() -> (App, Vec<(TileKey, Vec<u8>)>) {
             (Vec3::new(10.0, 0.0, 0.0), Vec3::new(10.6, 3.0, 7.4)),
             (Vec3::new(10.0, 0.0, 8.6), Vec3::new(10.6, 3.0, 16.0)),
         ],
-        sf_nav::LinkRules::NONE,
+        ol_nav::LinkRules::NONE,
     )
 }
 
 /// Blocks (low and high corner) on the floor of a 16 m x 16 m room, baked with `links`.
 pub(super) fn build_app(
     obstacles: &[(Vec3, Vec3)],
-    links: sf_nav::LinkRules,
+    links: ol_nav::LinkRules,
 ) -> (App, Vec<(TileKey, Vec<u8>)>) {
     let mut soup = RoomSoup::default();
     soup.floor(0.0, 0.0, 16.0, 16.0, 0.0);
@@ -203,7 +203,7 @@ pub(super) fn build_grid(
     soup: &RoomSoup,
     statics: StaticWorld,
     size: (i32, i32),
-    links: sf_nav::LinkRules,
+    links: ol_nav::LinkRules,
 ) -> (App, Vec<(TileKey, Vec<u8>)>) {
     let cfg = BuildConfig {
         class: AgentClass {
@@ -255,7 +255,7 @@ pub(super) fn build_grid(
     app.add_plugins((
         MinimalPlugins,
         ConsolePlugin,
-        SfControllerPlugin::<RoomGround>::default(),
+        OlControllerPlugin::<RoomGround>::default(),
         NavPlugin,
         NavQueryPlugin,
         NavCorridorPlugin,

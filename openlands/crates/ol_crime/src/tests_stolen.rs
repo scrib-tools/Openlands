@@ -1,11 +1,11 @@
 //! `LW1` stolen-goods tests (crime.md "Tests", Ledger; "Fences and stolen goods in services").
 
 use glam::{IVec3, Vec3};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_records::RecordId;
-use sf_rpg::service::{Side, TradeLine};
-use sf_rpg::{Attrs, Holder, PlayerId, StackId};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_records::RecordId;
+use ol_rpg::service::{Side, TradeLine};
+use ol_rpg::{Attrs, Holder, PlayerId, StackId};
 
 use crate::{
     CONFISCATE_LABEL, Confiscated, Cooling, FenceRules, MerchantView, NoFences, OwnerKey, REFUSE_LABEL, SaleLine,

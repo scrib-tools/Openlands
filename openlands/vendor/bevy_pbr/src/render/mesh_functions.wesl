@@ -118,7 +118,7 @@ fn mesh_tangent_local_to_world(world_from_local: mat4x4<f32>, vertex_tangent: ve
     }
 }
 
-// superfargoth patch (own, GS: instance fade)
+// openlands patch (own, GS: instance fade)
 /// The dither level of an instance that leaves between the two distances of its tag (`GpuBatchInstanceFade`): 0 whole to 16
 /// gone, the end of a `VisibilityRange`.
 @if(VISIBILITY_RANGE_DITHER)
@@ -142,7 +142,7 @@ fn get_visibility_range_dither_level(instance_index: u32, world_position: vec4<f
 
     let visibility_buffer_index = mesh[instance_index].flags & 0xffffu;
 @if(!MESHLET_MESH_MATERIAL_PASS) {
-    // superfargoth patch (own, GS: instance fade)
+    // openlands patch (own, GS: instance fade)
     // No range at all and still dithered: the instance has its own.
     if (visibility_buffer_index == 0xffffu) {
         return instance_fade_level(mesh[instance_index].tag, length(view.lod_view_world_position.xyz - world_position.xyz));
@@ -154,7 +154,7 @@ fn get_visibility_range_dither_level(instance_index: u32, world_position: vec4<f
 
     let lod_range = visibility_ranges[visibility_buffer_index];
 
-    // superfargoth patch (own, SW-5d: fixed per-view LOD distance): a view with a fixed LOD
+    // openlands patch (own, SW-5d: fixed per-view LOD distance): a view with a fixed LOD
     // distance (`RenderViewLodDistances`) never dithers: whole when the range holds the
     // distance, culled otherwise (CPU twin: `bevy_render::view::resolve_visibility_range`).
     if (view.lod_fixed_distance >= 0.0) {

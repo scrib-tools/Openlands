@@ -3,7 +3,7 @@
 //! "impart base velocity", Jolt `CharacterVirtual` ground velocity). The base is a plain
 //! kinematic platform the fake probe moves: it advances first each tick, then the mover
 //! steps (the base ticks before the characters on it, as in UE and Mover 2.0), and every
-//! down cast that hits it reports its point velocity and yaw rate as `sf_physics` does.
+//! down cast that hits it reports its point velocity and yaw rate as `ol_physics` does.
 
 #![allow(clippy::cast_sign_loss)]
 
@@ -134,7 +134,7 @@ impl GroundProbe for Platform {
         }
     }
 
-    /// The platform's wall, as `sf_physics` reports a moving body: the face it came in by
+    /// The platform's wall, as `ol_physics` reports a moving body: the face it came in by
     /// (the side of its pose before this tick's motion the capsule was on), the signed
     /// separation from that face where the wall is now.
     fn contacts(&self, queries: &[ProbeQuery], out: &mut [Option<GroundHit>]) {

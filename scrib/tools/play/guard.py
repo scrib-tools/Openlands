@@ -1,14 +1,14 @@
 # guard.py: what a held guard takes off a creature's bite (BG-429). Loads a COPY of a saves folder whose newest save stands in Drarayne's
 # house before the rat, walks up to the rat and lets it bite: first with the guard held the whole time, then without one. Nobody swings.
 # Prints the game's own `combat hit` lines of both halves. About a minute.
-#   python bevyrrowind/tools/play/guard.py <user data folder> [bare]
+#   python scrib/tools/play/guard.py <user data folder> [bare]
 import re, shutil, sys, time
 from drive import *
 import m1, m2
 
 
 def hits():
-    log = (ROOT / 'bevyrrowind/target/run_dev.err.log').read_text('utf8', 'replace')
+    log = (ROOT / 'scrib/target/run_dev.err.log').read_text('utf8', 'replace')
     return re.findall(r'combat hit: (\S.*? hit \d+ on .*)', re.sub(r'\x1b\[[0-9;]*m', '', log))
 
 

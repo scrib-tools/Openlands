@@ -1,4 +1,4 @@
-// How the build and skin of a people are read off a game's old bodies (`superfargoth/docs/specs/human-races.md`, code `sf_human::races`).
+// How the build and skin of a people are read off a game's old bodies (`openlands/docs/specs/human-races.md`, code `ol_human::races`).
 //
 // A people itself is a `sf.human.race` in the game's own files, by `<people>.<build>`. What the names mean: `human.ron`.
 // Below it: features no human has (`human-peoples.md`), each a shape a people sets by its name in `shape`. One more needs a `define`.

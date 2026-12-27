@@ -26,7 +26,7 @@ Code opened on 2026-12-25, at these commits. Blocked: slideshare, 80.lv, github.
 
 ## Reuse check
 - Bevy 0.20: `FullscreenMaterial` and the post effects have nothing for drops (checked in W-LENS). No crate was found.
-- **Ours has nearly all of it:** the pass `water_lens` (`sf_water_bevy/src/lens.rs`, `shaders/water_lens.wesl`): after the upscaler, before bloom and tonemapping, so before the interface; refraction, blur, beads, running drops, drying one by one, masked at the
+- **Ours has nearly all of it:** the pass `water_lens` (`ol_water_bevy/src/lens.rs`, `shaders/water_lens.wesl`): after the upscaler, before bloom and tonemapping, so before the interface; refraction, blur, beads, running drops, drying one by one, masked at the
   waterline, skipped while dry. Rain strength: `WaterRain.intensity` (`rain.rs`), 0 indoors. No new pass, no new binding.
 - Hold, release, speed by size and the draining trail: the idea is Community Shaders', the maths is our own (a closed form of the way, so the film needs no memory). No code taken, so no notice.
 
@@ -35,13 +35,13 @@ Code opened on 2026-12-25, at these commits. Blocked: slideshare, 80.lv, github.
 2026-12-25, 15:19, on `docs/reviews/sheet-screen-rain-2026-12-25.html`: "A, B is too distracting. Only outside. Drops should fade as we aim and fight". So: drops near the picture's edges, `centre_clear` 0.75.
 
 ## Design
-**How wet** (`sf_water/src/lens.rs`, Bevy-free). `LensWetness` keeps its dive part as it is and gets `rain`, moved towards a goal: up over `fill_s` (4 s), down over the drying time that exists. Both are drawn, each with its own drops; under water both are 0. Aiming or a fight empties the rain's part over `busy_fade_s` (0.6 s).
+**How wet** (`ol_water/src/lens.rs`, Bevy-free). `LensWetness` keeps its dive part as it is and gets `rain`, moved towards a goal: up over `fill_s` (4 s), down over the drying time that exists. Both are drawn, each with its own drops; under water both are 0. Aiming or a fight empties the rain's part over `busy_fade_s` (0.6 s).
 
     heavy = smoothstep(from, full, intensity)                 from 0.5: a drizzle leaves the lens dry
     hit   = side_share + (1 - side_share) x max(0, dot(-rain direction, view forward))
     goal  = heavy x hit x open_sky
 
-Rain falling straight down hits a level lens with `side_share` (0.35) and one that looks up fully; looking down fades `side_share` to 0. Wind tilts the direction, so facing into a storm is wetter than turning away. The direction is the falling rain's own (`sf_precip_bevy::velocity`).
+Rain falling straight down hits a level lens with `side_share` (0.35) and one that looks up fully; looking down fades `side_share` to 0. Wind tilts the direction, so facing into a storm is wetter than turning away. The direction is the falling rain's own (`ol_precip_bevy::velocity`).
 
 **Under a roof.** The host tells the rain at the camera once a frame (`WaterLensSky`: how heavy, which way, open sky, busy), and `SkyCheck` says when to cast rays up
 against the world's collision (a closure in a resource, as `FireShelter` is, cannot borrow the physics). Asked five times a second, only while it rains, at the camera and at four points 0.5 m around;
@@ -59,7 +59,7 @@ Refraction comes from the slope of the drop. New drops land in time slots by has
 **Tunables** (`water.lens.rain.*`): `enabled`, `strength` (both for the player's options once the look is passed), `from`, `full`, `side_share`, `fill_s`, `busy_fade_s`, `centre_clear`, `run_speed`, `film_s`.
 
 ## Slices
-1. The rule and the seam (`sf_water`, `sf_water_bevy`), fed by the host. Tests: dry gives no uniform and asks for no ray; a roof empties the lens; looking down is drier than up; the dive's own values are unchanged.
+1. The rule and the seam (`ol_water`, `ol_water_bevy`), fed by the host. Tests: dry gives no uniform and asks for no ray; a roof empties the lens; looking down is drier than up; the dive's own values are unchanged.
 2. The drops: hold, release, run, film. Test: at a fixed time the twin's drop moves only down and its film only thins; the shader compiles.
 3. Scene `level-screen-rain`: a storm, an open yard, a porch, a tower to look down from; panel with switch, weather, cameras, strength, clear middle, speed, trails, times (no wind row yet).
 4. After the page's answer: values of the chosen option, fading while aiming if wanted.

@@ -1,15 +1,15 @@
-//! Thin Bevy shell for `sf_combat` (`docs/specs/combat.md` "C1b"). The decisions live in
-//! `sf_combat` (Bevy-free); this crate schedules them beside `sf_action_bevy`.
+//! Thin Bevy shell for `ol_combat` (`docs/specs/combat.md` "C1b"). The decisions live in
+//! `ol_combat` (Bevy-free); this crate schedules them beside `ol_action_bevy`.
 //!
 //! A combatant is an action-driven character (`ActionCharacter` + `ActionBody`) with a
-//! [`Combatant`] (its `sf_combat::Fighter` and `FightState`). Per fixed tick:
-//! 1. [`CombatSystems::Gate`] (before `ActionSystems::Step`): `sf_combat::gate` plus the host's
+//! [`Combatant`] (its `ol_combat::Fighter` and `FightState`). Per fixed tick:
+//! 1. [`CombatSystems::Gate`] (before `ActionSystems::Step`): `ol_combat::gate` plus the host's
 //!    [`Combatant::withheld`] classes into the character's `ActionGate` (`Sense::refused`), and its
 //!    [`EquipLoad`] classified into `ActionLoad` (`Sense::load`, C27).
-//! 2. `sf_action::step` and the mover run (`sf_action_bevy`; Clip moves move the body by their
+//! 2. `ol_action::step` and the mover run (`ol_action_bevy`; Clip moves move the body by their
 //!    root track).
 //! 3. [`CombatSystems::Stats`]: the content refreshes its rules' stat tables (empty here).
-//! 4. [`CombatSystems::Step`]: `sf_combat::step` over every combatant (vitals, sweeps, contact
+//! 4. [`CombatSystems::Step`]: `ol_combat::step` over every combatant (vitals, sweeps, contact
 //!    order, outcomes, reactions, hit-stop), on the bodies' poses before and after the mover, in
 //!    one frame anchored at the first combatant (`WorldPos` deltas, never `Entity`).
 //! 5. [`CombatSystems::Apply`]: presentation messages ([`HitLanded`], [`StaminaFlash`],
@@ -25,11 +25,11 @@
 //! skeleton, or read from a text file of timed points where there are no clips (`SocketTracks::from_ron`), into [`CombatData`]; the content also inserts its compiled sheets there and adds
 //! their rules and slots to `ActionRules`. Gizmos (feature `debug`): [`CombatGizmos`].
 //!
-//! Lock-on ([`lock`], C1c): [`SfLockOnPlugin`] keeps each [`LockOwner`]'s `ActionState::lock`
+//! Lock-on ([`lock`], C1c): [`OlLockOnPlugin`] keeps each [`LockOwner`]'s `ActionState::lock`
 //! before the step and mirrors it to the camera's `LockOn`; [`LockMarkerPlugin`] ([`marker`])
 //! draws the screen-space dot on the locked target. Enemy bars ([`bars`], C30): [`EnemyBarsPlugin`]
 //! picks the enemy whose health bar the HUD shows (lock, swing aim, last hit) and the boss bar.
-//! Projectiles ([`projectile`], C8a): [`projectile::SfProjectilePlugin`] flies them after the step.
+//! Projectiles ([`projectile`], C8a): [`projectile::OlProjectilePlugin`] flies them after the step.
 //! Swings that meet the world ([`swing_world`]), for what is drawn there: [`swing_world::SwingWorldPlugin`].
 
 use std::collections::HashMap;
@@ -37,14 +37,14 @@ use std::marker::PhantomData;
 
 use bevy_app::{App, FixedUpdate, Plugin};
 use bevy_ecs::prelude::*;
-use sf_action::{CharacterId, ClassSet, Refused, SlotKey, TagId};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionGate, ActionLoad, ActionSystems, ActionTick, PlayerControls};
-use sf_anim::{Clip, Skeleton};
-use sf_combat::{
+use ol_action::{CharacterId, ClassSet, Refused, SlotKey, TagId};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionGate, ActionLoad, ActionSystems, ActionTick, PlayerControls};
+use ol_anim::{Clip, Skeleton};
+use ol_combat::{
     Body, CombatCtx, CombatEvent, CombatOutput, CombatRules, DamageType, Dealt, FightState, Fighter, GuardResult, Movesets, Side, SocketTracks, StatusId,
     Tier, Unit,
 };
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 pub mod bar_nodes;
 pub mod bars;
@@ -101,7 +101,7 @@ pub use bar_nodes::{BarKind, EnemyBarNode, EnemyBarStyle};
 pub use bars::{BossBar, BossBarView, CombatHudSettings, EnemyBars, EnemyBarsPlugin, EnemyBarsTuning, Taken, TargetBar};
 pub use flinch::{FlinchFeel, FlinchSystems, Flinching};
 pub use feel::{HitFeelCue, HitFeelSettings, HitMaterial, StruckMaterial, ThudFeel};
-pub use lock::{LockConfig, LockOnAction, LockOwner, SfLockOnPlugin, spawn_lock_action};
+pub use lock::{LockConfig, LockOnAction, LockOwner, OlLockOnPlugin, spawn_lock_action};
 pub use sounds::{BlowSounds, SwingCue};
 pub use standard::StandardCombat;
 pub use marker::{LockMarker, LockMarkerPlugin, LockMarkerShown, LockMarkerStyle, LockMarkerTemplate};
@@ -109,7 +109,7 @@ pub use marker::{LockMarker, LockMarkerPlugin, LockMarkerShown, LockMarkerStyle,
 /// The combat sets in `FixedUpdate` (see the crate docs).
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum CombatSystems {
-    /// Before `ActionSystems::Step`: the lock-on ([`lock`], with [`SfLockOnPlugin`]).
+    /// Before `ActionSystems::Step`: the lock-on ([`lock`], with [`OlLockOnPlugin`]).
     Lock,
     /// After `ActionSystems::Command`, before [`Self::Gate`]: the NPC token book ([`npc`], with [`npc::NpcFightPlugin`]).
     Tokens,
@@ -119,7 +119,7 @@ pub enum CombatSystems {
     Stats,
     /// Vitals, sweeps, contacts, outcomes, reactions and hit-stop.
     Step,
-    /// After [`Self::Step`]: this tick's launches and clears ([`projectile`], with [`projectile::SfProjectilePlugin`]).
+    /// After [`Self::Step`]: this tick's launches and clears ([`projectile`], with [`projectile::OlProjectilePlugin`]).
     Launch,
     /// The host's targets for the flights ([`projectile::ProjectileTargets`]); runs only while something flies or a shooter looks
     /// along its line ([`shot_line`]).
@@ -135,18 +135,18 @@ pub enum CombatSystems {
 }
 
 /// The combat layer with rules `R` (the content's `CombatRules` resource; one monomorphization, in
-/// the game). Needs `sf_action_bevy::SfActionPlugin`.
-pub struct SfCombatPlugin<R> {
+/// the game). Needs `ol_action_bevy::OlActionPlugin`.
+pub struct OlCombatPlugin<R> {
     _rules: PhantomData<fn() -> R>,
 }
 
-impl<R> Default for SfCombatPlugin<R> {
+impl<R> Default for OlCombatPlugin<R> {
     fn default() -> Self {
         Self { _rules: PhantomData }
     }
 }
 
-impl<R: CombatRules + Resource> Plugin for SfCombatPlugin<R> {
+impl<R: CombatRules + Resource> Plugin for OlCombatPlugin<R> {
     fn build(&self, app: &mut App) {
         tuning::add(app);
         app.init_resource::<CombatData>()
@@ -187,11 +187,11 @@ pub struct CombatData {
     pub movesets: Movesets,
     pub sockets: SocketTracks,
     /// The active difficulty row (C28; set by the settings bridge, C28c). `None`: no scaling of damage or windups.
-    pub difficulty: Option<sf_combat::difficulty::DifficultyRow>,
+    pub difficulty: Option<ol_combat::difficulty::DifficultyRow>,
     /// How strong the assists are (`combat.assist.*`; set by the same bridge).
-    pub assist: sf_combat::difficulty::AssistTuning,
+    pub assist: ol_combat::difficulty::AssistTuning,
     /// Whether and how fast fighters lean into their swings (`combat.lean.*`, live); without them: never.
-    pub lean: sf_combat::LeanRules,
+    pub lean: ol_combat::LeanRules,
     /// The last step's events (tests, overlays); cleared each tick.
     pub events: Vec<CombatEvent>,
     /// Record the swept blades ([`CombatData::trails`]); the gizmo toggle sets it.
@@ -206,15 +206,15 @@ pub struct CombatData {
 pub struct TrailRecord {
     pub attacker: Entity,
     /// The swing's start tick (a new swing replaces the attacker's records).
-    pub swing: sf_action::Tick,
+    pub swing: ol_action::Tick,
     pub anchor: WorldPos,
-    pub trail: sf_combat::Trail,
+    pub trail: ol_combat::Trail,
 }
 
 /// A whiff as one log line: who swung what, who stood nearest and why the row landed on no one.
 #[must_use]
-pub fn whiff_line(attacker: &str, mov: &str, hit: u8, defender: &str, reason: sf_combat::WhiffReason, blade: bevy_math::Vec3) -> String {
-    use sf_combat::WhiffReason;
+pub fn whiff_line(attacker: &str, mov: &str, hit: u8, defender: &str, reason: ol_combat::WhiffReason, blade: bevy_math::Vec3) -> String {
+    use ol_combat::WhiffReason;
     let why = match reason {
         WhiffReason::OutOfReach { dist, reach } => format!("out of reach ({dist:.2} m away, the blade reaches {reach:.2} m)"),
         WhiffReason::OutsideWindow { gap } => format!("window closed (the blade met the body only outside the hit window; {:.0} mm off inside it)", gap * 1000.0),
@@ -233,7 +233,7 @@ pub fn whiff_line(attacker: &str, mov: &str, hit: u8, defender: &str, reason: sf
 /// A swing as it begins, for its log line: where the foe stands then, which a hit or whiff line can no longer tell.
 struct Begun {
     who: CharacterId,
-    mov: sf_action::RuleKey,
+    mov: ol_action::RuleKey,
     foe: CharacterId,
     dist_m: f32,
     /// The foe's feet over the swinger's, m.
@@ -264,7 +264,7 @@ impl Begun {
 }
 
 /// One line for each swing that began.
-fn log_begun(begun: &[Begun], ids: &HashMap<CharacterId, Entity>, name: &impl Fn(Entity) -> String, move_name: &impl Fn(sf_action::RuleKey) -> String) {
+fn log_begun(begun: &[Begun], ids: &HashMap<CharacterId, Entity>, name: &impl Fn(Entity) -> String, move_name: &impl Fn(ol_action::RuleKey) -> String) {
     for b in begun {
         if let (Some(&who), Some(&foe)) = (ids.get(&b.who), ids.get(&b.foe)) {
             bevy_log::info!("{}", b.line(&name(who), &move_name(b.mov), &name(foe)));
@@ -284,7 +284,7 @@ pub struct Combatant {
     pub withheld: ClassSet,
     /// Where the body lies while physics holds it: the host writes it each tick before [`CombatSystems::Lock`], `None` as soon as
     /// the body is let go.
-    pub lying: Option<sf_combat::Lying>,
+    pub lying: Option<ol_combat::Lying>,
     /// Feet and yaw after the last combat step (the sweep's "before" pose).
     last: Option<(WorldPos, f32)>,
 }
@@ -302,8 +302,8 @@ impl Combatant {
 
     /// Its hurt shape at [`Self::place`] as what flies tests it: laid along the limbs while physics holds it.
     #[must_use]
-    pub fn hurt(&self) -> sf_combat::HurtShape {
-        self.lying.as_ref().map_or(self.fighter.hurt, |l| sf_combat::laid(&self.fighter.hurt, &l.limbs))
+    pub fn hurt(&self) -> ol_combat::HurtShape {
+        self.lying.as_ref().map_or(self.fighter.hurt, |l| ol_combat::laid(&self.fighter.hurt, &l.limbs))
     }
 }
 
@@ -329,17 +329,17 @@ pub struct HitLanded {
     pub damage: Dealt<DamageType>,
     /// Status buildup per status (C12), for the effects system.
     pub buildup: Dealt<StatusId>,
-    /// The rules' push on the defender's body, N·s (`sf_combat::Outcome::push`): the impulse its physical reaction
+    /// The rules' push on the defender's body, N·s (`ol_combat::Outcome::push`): the impulse its physical reaction
     /// takes at `point`, along the blow. 0: none.
     pub push: f32,
     /// Health damage the blow carried before the defender's guard, armour, resistances and the difficulty
-    /// (`sf_combat::Outcome::raw`).
+    /// (`ol_combat::Outcome::raw`).
     pub raw: f32,
-    /// Health damage the armour alone took off (`sf_combat::Outcome::absorbed`).
+    /// Health damage the armour alone took off (`ol_combat::Outcome::absorbed`).
     pub absorbed: f32,
-    /// A shot's own note (`sf_combat::Shot::note`): what the host wrote on it as it left. A blade has none.
+    /// A shot's own note (`ol_combat::Shot::note`): what the host wrote on it as it left. A blade has none.
     pub note: Option<TagId>,
-    /// The launch a shot came from (`sf_combat::Shot::token`), if its host wrote it there. A blade has none.
+    /// The launch a shot came from (`ol_combat::Shot::token`), if its host wrote it there. A blade has none.
     pub token: Option<u64>,
 }
 
@@ -388,12 +388,12 @@ pub enum CastMoment {
     Cancelled,
 }
 
-/// A shot's moment came in `who`'s move `mov`, row `hit` (`sf_combat::HitSource::Shot`): the host launches it, drawn to
-/// `strength` 0..=1. What it does where it lands: [`sf_combat::Shot::of`] now, [`LandShot`] then.
+/// A shot's moment came in `who`'s move `mov`, row `hit` (`ol_combat::HitSource::Shot`): the host launches it, drawn to
+/// `strength` 0..=1. What it does where it lands: [`ol_combat::Shot::of`] now, [`LandShot`] then.
 #[derive(Message, Clone, Copy, Debug, PartialEq)]
 pub struct ShotReleased {
     pub who: Entity,
-    pub mov: sf_action::RuleKey,
+    pub mov: ol_action::RuleKey,
     pub hit: u8,
     pub strength: f32,
 }
@@ -401,7 +401,7 @@ pub struct ShotReleased {
 /// A shot struck `defender`: the next combat step lands it (a defender without a [`Combatant`] then takes nothing).
 #[derive(Message, Clone, Debug, PartialEq)]
 pub struct LandShot {
-    pub shot: sf_combat::Shot,
+    pub shot: ol_combat::Shot,
     /// Who shot it: the attacker and the blame of the hit's messages, also when it fights no more by then (its entity may be
     /// gone).
     pub by: Entity,
@@ -412,13 +412,13 @@ pub struct LandShot {
 }
 
 /// Bakes the weapon socket track of each slot clip: the socket joint `bone` in root space at
-/// 60 Hz (`sf_anim::sample_socket_track`), with its reach bound. Run once at load.
+/// 60 Hz (`ol_anim::sample_socket_track`), with its reach bound. Run once at load.
 pub fn socket_tracks<'a>(skeleton: &Skeleton, bone: usize, clips: impl IntoIterator<Item = (SlotKey, &'a Clip)>) -> SocketTracks {
     let mut out = SocketTracks::default();
     for (slot, clip) in clips {
         #[allow(clippy::cast_precision_loss)]
-        let hz = sf_action::TICK_HZ as f32;
-        out.insert(slot, sf_anim::sample_socket_track(skeleton, clip, bone, hz));
+        let hz = ol_action::TICK_HZ as f32;
+        out.insert(slot, ol_anim::sample_socket_track(skeleton, clip, bone, hz));
     }
     out
 }
@@ -433,7 +433,7 @@ pub struct EquipLoad(pub f32);
 /// The load tiers the gate classifies [`EquipLoad`] by (`combat.load.*`; the content copies live
 /// tunable values in).
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
-pub struct CombatLoadTiers(pub sf_combat::LoadTiers);
+pub struct CombatLoadTiers(pub ol_combat::LoadTiers);
 
 #[allow(clippy::needless_pass_by_value)]
 fn gate<R: CombatRules + Resource>(
@@ -442,7 +442,7 @@ fn gate<R: CombatRules + Resource>(
     mut fighters: Query<(&Combatant, Option<&EquipLoad>, &mut ActionGate, &mut ActionLoad)>,
 ) {
     for (c, equip, mut g, mut l) in &mut fighters {
-        let refused = sf_combat::gate(&*rules, &c.fighter, &c.fight).union(c.withheld);
+        let refused = ol_combat::gate(&*rules, &c.fighter, &c.fight).union(c.withheld);
         g.set_if_neq(ActionGate(refused));
         l.set_if_neq(ActionLoad(tiers.0.classify(equip.map_or(0.0, |e| e.0))));
     }
@@ -498,14 +498,14 @@ fn step<R: CombatRules + Resource>(
         .filter_map(|l| {
             shooters.insert(l.shot.by.id, l.by);
             let i = entities.iter().position(|&e| e == l.defender)?;
-            Some(sf_combat::ShotContact { shot: l.shot.clone(), defender: units[i].fighter.id, point: anchor.delta_f32(l.at), direction: l.direction })
+            Some(ol_combat::ShotContact { shot: l.shot.clone(), defender: units[i].fighter.id, point: anchor.delta_f32(l.at), direction: l.direction })
         })
         .collect();
     let ctx = CombatCtx { tick: tick.0, movesets: &data.movesets, sockets: &data.sockets, difficulty: data.difficulty.as_ref(), assist: data.assist, lean: data.lean, shots: &shots, trace: data.trace };
     let mut out = CombatOutput::default();
     // What each fighter was doing as the blow came (a hit's log line): the step forces its reaction over it.
     let doing: Vec<_> = units.iter().map(|u| (u.fighter.id, (u.action.mov, u.output.clock.0, u.action.lock.is_some()))).collect();
-    sf_combat::step(&ctx, &mut units, &*rules, &mut out);
+    ol_combat::step(&ctx, &mut units, &*rules, &mut out);
     let begins = units.iter().any(|u| u.fight.swing.as_ref().is_some_and(|s| s.start == tick.0));
     if out.events.is_empty() && !begins && !data.trace && data.trails.is_empty() {
         // Nothing to tell: the data is left alone, not marked as changed.
@@ -523,7 +523,7 @@ fn step<R: CombatRules + Resource>(
     keep_trails(data, &mut out, &ids, &swings, anchor);
     let name = |e: Entity| names.get(e).map_or_else(|_| format!("{e}"), |n| n.as_str().to_owned());
     let movesets = &data.movesets;
-    let move_name = |key: sf_action::RuleKey| movesets.sheets.values().find_map(|s| s.moves.moves.get(&key)).map_or_else(|| format!("{key:?}"), |m| m.id.clone());
+    let move_name = |key: ol_action::RuleKey| movesets.sheets.values().find_map(|s| s.moves.moves.get(&key)).map_or_else(|| format!("{key:?}"), |m| m.id.clone());
     log_begun(&begun, &ids, &name, &move_name);
     for e in &out.events {
         match *e {
@@ -580,7 +580,7 @@ fn step<R: CombatRules + Resource>(
 }
 
 /// Keeps the blade trails of the running swings for the debug view while it asks for them (`CombatData::trace`).
-fn keep_trails(data: &mut CombatData, out: &mut CombatOutput, ids: &HashMap<CharacterId, Entity>, swings: &HashMap<CharacterId, sf_action::Tick>, anchor: WorldPos) {
+fn keep_trails(data: &mut CombatData, out: &mut CombatOutput, ids: &HashMap<CharacterId, Entity>, swings: &HashMap<CharacterId, ol_action::Tick>, anchor: WorldPos) {
     if !data.trace {
         data.trails.clear();
         return;
@@ -624,7 +624,7 @@ fn draw_gizmos(
     bodies: Query<&ActionBody>,
 ) {
     use bevy_color::Color;
-    use sf_combat::SocketSource;
+    use ol_combat::SocketSource;
     if !settings.enabled {
         return;
     }
@@ -648,13 +648,13 @@ fn draw_gizmos(
     for (c, character, gt) in &fighters {
         let spec = data.movesets.spec(c.fighter.moveset, character.state.mov);
         let t = character.output.clock.1;
-        let iframes = spec.is_some_and(|s| s.iframes_at(t) != sf_combat::HitMask::NONE);
+        let iframes = spec.is_some_and(|s| s.iframes_at(t) != ol_combat::HitMask::NONE);
         let hurt = c.fighter.hurt;
         let color = if iframes { Color::srgb(0.2, 0.9, 1.0) } else { Color::srgb(0.2, 1.0, 0.3) };
         // Per-limb hurt shapes, posed as the sweep poses them (the slot's baked track at the move's clock).
-        let mut pose = sf_combat::HurtPose::new();
-        if let Some(set) = sf_combat::hurt_pose(&data.movesets, &data.sockets, c.fighter.moveset, character.state.mov, t, &mut pose) {
-            let mut limbs = sf_combat::PosedLimbs::new();
+        let mut pose = ol_combat::HurtPose::new();
+        if let Some(set) = ol_combat::hurt_pose(&data.movesets, &data.sockets, c.fighter.moveset, character.state.mov, t, &mut pose) {
+            let mut limbs = ol_combat::PosedLimbs::new();
             set.pose(&pose, bevy_math::Vec3::ZERO, 0.0, &mut limbs);
             let scale = hurt.rig_scale;
             for (a, b, r) in limbs {

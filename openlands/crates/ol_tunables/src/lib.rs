@@ -18,7 +18,7 @@
 //! - [`FeatureSwitch`] / [`FeatureSwitches`]: feature switches on bool or choice tunables, with
 //!   their category, cost timers, requirements and availability (`docs/specs/feature-switches.md`).
 //!
-//! `sf_console` uses this store for its variables (re-exported there as `Vars`, `Var`,
+//! `ol_console` uses this store for its variables (re-exported there as `Vars`, `Var`,
 //! `VarId`, `VarSpec`).
 
 mod def;

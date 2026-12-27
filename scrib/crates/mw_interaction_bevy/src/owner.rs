@@ -14,8 +14,8 @@
 use bevy_app::App;
 use bevy_log::info;
 use mw_interaction::owner::{OwnerCounts, OwnerRef, OwnerTable};
-use sf_interaction_bevy::{ChangeOwners, ChangeOwnership};
-use sf_records::{RecordDb, RecordId, SourceId};
+use ol_interaction_bevy::{ChangeOwners, ChangeOwnership};
+use ol_records::{RecordDb, RecordId, SourceId};
 use tes3::esp::{Cell, Npc};
 
 /// The owner table of every merged CELL ref of `db` (the last plugin's version of each ref), walked in

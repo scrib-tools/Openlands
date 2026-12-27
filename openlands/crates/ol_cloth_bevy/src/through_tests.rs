@@ -1,5 +1,5 @@
 //! Lights seen through a sheet (`StandardMaterial::through_*`, vendored `render/pbr_through.wesl`) as numbers: its CPU twin, and drawn by the
-//! real renderer against it (ignored without an adapter: `test -p sf_cloth_bevy --lib -- --ignored through`).
+//! real renderer against it (ignored without an adapter: `test -p ol_cloth_bevy --lib -- --ignored through`).
 
 use std::f32::consts::{LN_2, PI, TAU};
 

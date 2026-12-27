@@ -1,4 +1,4 @@
-//! Bevy plugin for [`sf_sky`]. Spec: `docs/specs/sky-lighting.md`.
+//! Bevy plugin for [`ol_sky`]. Spec: `docs/specs/sky-lighting.md`.
 //!
 //! - [`SkyPlugin`]: advances the game clock ([`GameClock`], `FixedUpdate`), evaluates the sky into
 //!   [`CurrentSky`], and drives Bevy's `Atmosphere`, a sun and a moon
@@ -14,7 +14,7 @@
 //!   ray tracer, which doesn't support point lights yet.
 //! - Night sky (`night.rs`): stars, moons (textured per phase or shaded)
 //!   and the sun's glare, drawn into the sky before any cloud composite.
-//!   The sun disk's drawn size is [`sf_sky::SunDiskLook`], not the light's.
+//!   The sun disk's drawn size is [`ol_sky::SunDiskLook`], not the light's.
 //! - [`SunCascadeHold`]: far sun cascades keep their fit and shadow map while
 //!   the camera stays within 4 m / 3 degrees, up to a max age (`cascade_hold.rs`).
 //! - [`PointShadowBudget`]: shadow maps for the few most important
@@ -101,12 +101,12 @@ use bevy_time::{Fixed, Real, Time};
 use bevy_transform::components::{GlobalTransform, Transform};
 use bevy_transform::TransformSystems;
 
-pub use sf_sky;
-use sf_calendar::CalendarView;
-use sf_render_order_bevy::{DeckShare, SkyIrradiance};
-use sf_sky::{MediumScales, RenderPath, SkyClock, SkyLight, SkySettings, SkyState, Weather};
-use sf_tunables::{AnyDef, Def, Group, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
+pub use ol_sky;
+use ol_calendar::CalendarView;
+use ol_render_order_bevy::{DeckShare, SkyIrradiance};
+use ol_sky::{MediumScales, RenderPath, SkyClock, SkyLight, SkySettings, SkyState, Weather};
+use ol_tunables::{AnyDef, Def, Group, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
 
 pub use cascade_hold::{bind_tunables as bind_cascade_hold_tunables, CascadeHoldStats, HeldSunCascades, MovesInPlace, SunCascadeHold};
 pub use cascades::{cascade_texel_sizes, CascadeSplits};
@@ -147,10 +147,10 @@ impl SkyConfig {
     }
 }
 
-/// The world's one game clock (`sf_ids`, clock.md), a resource here: [`SkyPlugin`] inserts
+/// The world's one game clock (`ol_ids`, clock.md), a resource here: [`SkyPlugin`] inserts
 /// [`SkyPlugin::clock`] when the app has none and advances it on the fixed tick; the sky,
 /// weather, AI, effects and dialogue read views of its instant. Saved as `sf/clock`.
-pub use sf_ids::{self, GameClock, GameInstant};
+pub use ol_ids::{self, GameClock, GameInstant};
 
 /// Current weather (M2: cloud dimming, haze, wind; M6 blends presets here).
 #[derive(Resource, Clone, Copy, Debug, Default)]
@@ -187,13 +187,13 @@ pub struct SkyRenderOptions {
     pub sun_shadow: SunShadow,
     /// Tint of the ambient floor ([`SkySettings::ambient`]) when the weather
     /// gives none, and the reference luminance of the weather's tint
-    /// (`sf_sky::Weather::ambient_tint`, luminance 1 = this one's brightness).
+    /// (`ol_sky::Weather::ambient_tint`, luminance 1 = this one's brightness).
     pub ambient_color: Color,
     /// Use the weather's ambient tint when it has one (default); off keeps
     /// [`Self::ambient_color`] (an A/B switch).
     pub weather_ambient_tint: bool,
-    /// Add the night sky's own glow (`sf_sky::NightGlow`, its hue from
-    /// `sf_sky::Weather::night_sky_tint`) to the atmosphere: the sky, its environment map,
+    /// Add the night sky's own glow (`ol_sky::NightGlow`, its hue from
+    /// `ol_sky::Weather::night_sky_tint`) to the atmosphere: the sky, its environment map,
     /// fog and clouds see it. Off: a black night sky behind the stars (an A/B switch).
     pub night_sky_glow: bool,
     /// Resolution of the medium's density and phase LUTs.
@@ -321,7 +321,7 @@ impl Default for SkyCamera {
 impl SkyCamera {
     /// The view-key bits this sky camera adds to its view (`ATMOSPHERE`, and `ENVIRONMENT_MAP`
     /// with [`Self::environment_light`]): what a look with the sky adds to one without it, for
-    /// the pipeline precache's view looks (BG-224, `sf_world_bevy::ViewLooks`).
+    /// the pipeline precache's view looks (BG-224, `ol_world_bevy::ViewLooks`).
     #[must_use]
     pub fn view_key_bits(&self) -> MeshPipelineKey {
         let mut bits = MeshPipelineKey::ATMOSPHERE;
@@ -424,7 +424,7 @@ impl Plugin for SkyPlugin {
             app.insert_resource(RenderPathSetting(self.render_path));
         }
         // The game's calendar (clock.md "Sky in C3"): the one source of the sky's day and year
-        // length. A game inserts its own (`sf_calendar::main_calendar`); the default otherwise.
+        // length. A game inserts its own (`ol_calendar::main_calendar`); the default otherwise.
         app.init_resource::<CalendarView>()
             .init_resource::<WeatherState>()
             .init_resource::<SkyRenderOptions>()
@@ -444,12 +444,12 @@ impl Plugin for SkyPlugin {
             .add_tunable(&MOON_SKY_SCATTER)
             .bind_component::<bevy_pbr::DirectionalLightAtmosphereScatter, With<MoonLight>>(|scatter, ratio| scatter.0 = ratio);
         // The dusk hold and the cloud deck's light (exposure-tonemap.md "Light that was missing").
-        let _bound = app.add_tunable(&sf_sky::fill::TWILIGHT_STRENGTH).bind_resource(|c: &mut SkyConfig, v| c.0.twilight.strength = v);
-        let _bound = app.add_tunable(&sf_sky::fill::TWILIGHT_HOLD).bind_resource(|c: &mut SkyConfig, v| c.0.twilight.hold_deg = v);
-        let _bound = app.add_tunable(&sf_sky::fill::TWILIGHT_END).bind_resource(|c: &mut SkyConfig, v| c.0.twilight.end_deg = v);
-        let _bound = app.add_tunable(&sf_sky::fill::CLOUD_AMBIENT).bind_resource(|c: &mut SkyConfig, v| c.0.cloud_ambient.nits = v);
-        let _bound = app.add_tunable(&sf_sky::fill::CLOUD_WEATHER_BRIGHTNESS).bind_resource(|c: &mut SkyConfig, v| c.0.cloud_ambient.weather_brightness = v);
-        let _bound = app.add_tunable(&sf_sky::fill::BREAKS).bind_resource(|c: &mut SkyConfig, v| c.0.sun_breaks = v);
+        let _bound = app.add_tunable(&ol_sky::fill::TWILIGHT_STRENGTH).bind_resource(|c: &mut SkyConfig, v| c.0.twilight.strength = v);
+        let _bound = app.add_tunable(&ol_sky::fill::TWILIGHT_HOLD).bind_resource(|c: &mut SkyConfig, v| c.0.twilight.hold_deg = v);
+        let _bound = app.add_tunable(&ol_sky::fill::TWILIGHT_END).bind_resource(|c: &mut SkyConfig, v| c.0.twilight.end_deg = v);
+        let _bound = app.add_tunable(&ol_sky::fill::CLOUD_AMBIENT).bind_resource(|c: &mut SkyConfig, v| c.0.cloud_ambient.nits = v);
+        let _bound = app.add_tunable(&ol_sky::fill::CLOUD_WEATHER_BRIGHTNESS).bind_resource(|c: &mut SkyConfig, v| c.0.cloud_ambient.weather_brightness = v);
+        let _bound = app.add_tunable(&ol_sky::fill::BREAKS).bind_resource(|c: &mut SkyConfig, v| c.0.sun_breaks = v);
         if !app.is_plugin_added::<PointShadowPlugin>() {
             app.add_plugins(PointShadowPlugin);
         }
@@ -509,14 +509,14 @@ impl Plugin for SkyPlugin {
 #[derive(Resource, Default)]
 struct MediumState {
     handle: Handle<ScatteringMedium>,
-    built_from: Option<sf_sky::AtmosphereModel>,
+    built_from: Option<ol_sky::AtmosphereModel>,
     /// The weather inputs of the last [`ScatteringMediumScales`] update.
     scaled_to: MediumScales,
     /// Real time of the last scale update, seconds.
     scaled_at: f64,
 }
 
-/// Medium rebuilds and weather-scale updates (weather.md N1; `sf_diag` and
+/// Medium rebuilds and weather-scale updates (weather.md N1; `ol_diag` and
 /// benches read this).
 #[derive(Resource, Clone, Copy, Debug, Default)]
 pub struct MediumStats {
@@ -538,12 +538,12 @@ const MEDIUM_UPDATE_STEPS: Vec3 = Vec3::new(0.05, 0.02, 0.02);
 /// coefficient (a term that is zero at scale one stays zero at any scale).
 /// Weather-scaled terms stay in at scale zero (dust on a clear day), so dust
 /// arriving changes only the scales, never the asset.
-fn medium_terms(model: &sf_sky::AtmosphereModel) -> impl Iterator<Item = &sf_sky::MediumTerm> {
+fn medium_terms(model: &ol_sky::AtmosphereModel) -> impl Iterator<Item = &ol_sky::MediumTerm> {
     model.terms.iter().filter(|t| t.scattering.max_element() > 0.0 || t.absorption.max_element() > 0.0)
 }
 
 /// The weather's live multipliers on [`build_medium`]'s terms.
-fn medium_scales(model: &sf_sky::AtmosphereModel, scales: &MediumScales) -> ScatteringMediumScales {
+fn medium_scales(model: &ol_sky::AtmosphereModel, scales: &MediumScales) -> ScatteringMediumScales {
     let mut out = ScatteringMediumScales::default();
     for (slot, term) in out.0.iter_mut().zip(medium_terms(model)) {
         let (scattering, absorption) = term.weather_factors(scales);
@@ -554,22 +554,22 @@ fn medium_scales(model: &sf_sky::AtmosphereModel, scales: &MediumScales) -> Scat
 
 /// The model's medium at unit weather scale (base coefficients): weather
 /// reaches it through [`medium_scales`].
-fn build_medium(model: &sf_sky::AtmosphereModel, resolution: u32) -> ScatteringMedium {
+fn build_medium(model: &ol_sky::AtmosphereModel, resolution: u32) -> ScatteringMedium {
     let terms = medium_terms(model).map(|t| ScatteringTerm {
             absorption: t.absorption,
             scattering: t.scattering,
             falloff: match t.falloff {
-                sf_sky::Falloff::Linear => Falloff::Linear,
-                sf_sky::Falloff::Exponential { scale } => Falloff::Exponential { scale },
-                sf_sky::Falloff::Tent { center, width } => Falloff::Tent { center, width },
+                ol_sky::Falloff::Linear => Falloff::Linear,
+                ol_sky::Falloff::Exponential { scale } => Falloff::Exponential { scale },
+                ol_sky::Falloff::Tent { center, width } => Falloff::Tent { center, width },
             },
             phase: match t.phase {
-                sf_sky::Phase::Isotropic => PhaseFunction::Isotropic,
-                sf_sky::Phase::Rayleigh => PhaseFunction::Rayleigh,
-                sf_sky::Phase::Mie { asymmetry } => PhaseFunction::Mie { asymmetry },
+                ol_sky::Phase::Isotropic => PhaseFunction::Isotropic,
+                ol_sky::Phase::Rayleigh => PhaseFunction::Rayleigh,
+                ol_sky::Phase::Mie { asymmetry } => PhaseFunction::Mie { asymmetry },
             },
     });
-    ScatteringMedium::new(resolution, resolution, terms).with_label("sf_sky")
+    ScatteringMedium::new(resolution, resolution, terms).with_label("ol_sky")
 }
 
 #[expect(clippy::too_many_arguments, reason = "system parameters")]
@@ -680,7 +680,7 @@ fn advance_clock(time: Res<Time<Fixed>>, mut clock: ResMut<GameClock>) {
 /// [`SkyConfig`] gets the view's calendar back); writes only on a difference, so [`SkyConfig`]
 /// change detection stays quiet.
 fn sync_calendar(view: Res<CalendarView>, mut config: ResMut<SkyConfig>) {
-    let calendar = sf_sky::Calendar::from(&*view);
+    let calendar = ol_sky::Calendar::from(&*view);
     if config.0.calendar != calendar {
         config.0.calendar = calendar;
     }
@@ -969,8 +969,8 @@ fn apply_lights(
     // CW-8: each light's shadow contrast on a receiver facing it (only computed while on).
     let (sun_contrast, moon_contrast) = if gate.enabled {
         let floor = ambient_color(&sky.0, &options).to_linear();
-        let floor = sf_sky::luminance(Vec3::new(floor.red, floor.green, floor.blue));
-        sf_sky::sun_gate::contrasts(&sky.0, occlusion.0, std::f32::consts::PI * sky.0.flat_ambient() * floor)
+        let floor = ol_sky::luminance(Vec3::new(floor.red, floor.green, floor.blue));
+        ol_sky::sun_gate::contrasts(&sky.0, occlusion.0, std::f32::consts::PI * sky.0.flat_ambient() * floor)
     } else {
         (0.0, 0.0)
     };
@@ -1065,7 +1065,7 @@ pub fn ambient_color(sky: &SkyState, options: &SkyRenderOptions) -> Color {
     match sky.ambient_tint {
         Some(tint) if options.weather_ambient_tint && tint.is_finite() => {
             let reference = options.ambient_color.to_linear();
-            let scale = sf_sky::luminance(Vec3::new(reference.red, reference.green, reference.blue));
+            let scale = ol_sky::luminance(Vec3::new(reference.red, reference.green, reference.blue));
             let c = tint.max(Vec3::ZERO) * scale;
             Color::linear_rgb(c.x, c.y, c.z)
         }
@@ -1085,6 +1085,6 @@ pub fn night_sky_radiance(sky: &SkyState, settings: &SkySettings, options: &SkyR
     let floor = ambient_color(sky, options).to_linear();
     let floor = Vec3::new(floor.red, floor.green, floor.blue);
     let tint = sky.night_sky_tint.filter(|t| t.is_finite()).unwrap_or(floor);
-    let glow = settings.night_glow.zenith(sky.ambient * sf_sky::luminance(floor), tint);
+    let glow = settings.night_glow.zenith(sky.ambient * ol_sky::luminance(floor), tint);
     if glow.is_finite() { glow } else { Vec3::ZERO }
 }

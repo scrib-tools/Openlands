@@ -1,11 +1,11 @@
-# Scrib: one Cargo workspace for the framework (`superfargoth/`) and the game (`bevyrrowind/`).
+# Scrib: one Cargo workspace for the framework (`openlands/`) and the game (`scrib/`).
 # One Cargo.lock, one `[patch.crates-io]`, one target dir. Commands work from any subfolder (cargo walks up).
 [workspace]
 resolver = "3"
-members = ["superfargoth/crates/*", "bevyrrowind/crates/*", "bevyrrowind/apps/*"]
-# `superfargoth/vendor`, `bevyrrowind/vendor`: patched third-party crates (`[patch]` below), not ours to lint or test.
-# `superfargoth/plugins`: the NVIDIA-linking DLSS plugin (`plugins/sf_dlss`) is its own workspace, shipped apart.
-exclude = ["superfargoth/vendor", "bevyrrowind/vendor", "superfargoth/plugins"]
+members = ["openlands/crates/*", "scrib/crates/*", "scrib/apps/*"]
+# `openlands/vendor`, `scrib/vendor`: patched third-party crates (`[patch]` below), not ours to lint or test.
+# `openlands/plugins`: the NVIDIA-linking DLSS plugin (`plugins/ol_dlss`) is its own workspace, shipped apart.
+exclude = ["openlands/vendor", "scrib/vendor", "openlands/plugins"]
 
 [workspace.package]
 version = "0.1.0"
@@ -15,23 +15,23 @@ license = "GPL-3.0-or-later"
 repository = "https://github.com/TODO/scrib"
 
 [workspace.dependencies]
-# Bevy sub-crates: libraries take only what they use (superfargoth ARCHITECTURE §8b rule 6).
+# Bevy sub-crates: libraries take only what they use (openlands ARCHITECTURE §8b rule 6).
 bevy_app = { version = "0.20", default-features = false }
 bevy_asset = { version = "0.20", default-features = false }
 bevy_diagnostic = { version = "0.20", default-features = false }
 bevy_ecs = { version = "0.20", default-features = false }
 bevy_log = { version = "0.20", default-features = false }
 bevy_audio = { version = "0.20", default-features = false }
-# bevy_audio's own decoder crate, same version: sf_audio_bevy tries a sound file at load. Codecs come with bevy_audio's features.
+# bevy_audio's own decoder crate, same version: ol_audio_bevy tries a sound file at load. Codecs come with bevy_audio's features.
 rodio = { version = "0.22", default-features = false }
 bevy_mesh = { version = "0.20", default-features = false }
 bevy_platform = { version = "0.20", default-features = false }
 bevy_reflect = { version = "0.20", default-features = false }
-# App phases (sf_app_bevy, menus.md "App phases").
+# App phases (ol_app_bevy, menus.md "App phases").
 bevy_state = { version = "0.20", default-features = false }
 bevy_time = { version = "0.20", default-features = false }
 bevy_transform = { version = "0.20", default-features = false }
-# Rendering sub-crates (sf_sky_bevy). `bevy_solari` is optional there (`solari` feature).
+# Rendering sub-crates (ol_sky_bevy). `bevy_solari` is optional there (`solari` feature).
 # `bevy_anti_alias` is optional there too (`dlss` feature: DLSS Ray Reconstruction).
 bevy_anti_alias = { version = "0.20", default-features = false }
 bevy_camera = { version = "0.20", default-features = false }
@@ -49,7 +49,7 @@ bevy_solari = { version = "0.20", default-features = false }
 bevy_clipboard = { version = "0.20", default-features = false }
 bevy_remote = { version = "0.20", default-features = false }
 bevy_world_serialization = { version = "0.20", default-features = false }
-# Streaming glue (sf_world_bevy). `bevy_gizmos` is optional there (`debug` feature).
+# Streaming glue (ol_world_bevy). `bevy_gizmos` is optional there (`debug` feature).
 bevy_gizmos = { version = "0.20", default-features = false }
 bevy_image = { version = "0.20", default-features = false }
 bevy_winit = { version = "0.20", default-features = false }
@@ -57,13 +57,13 @@ bevy_material = { version = "0.20", default-features = false }
 bevy_shader = { version = "0.20", default-features = false }
 bevy_shape = { version = "0.20", default-features = false }
 bevy_tasks = { version = "0.20", default-features = false }
-# Game UI glue (sf_ui_bevy): layout, headless widgets' `Activate`, focus and directional navigation.
+# Game UI glue (ol_ui_bevy): layout, headless widgets' `Activate`, focus and directional navigation.
 bevy_input = { version = "0.20", default-features = false }
 bevy_input_focus = { version = "0.20", default-features = false }
 bevy_ui = { version = "0.20", default-features = false }
 bevy_ui_render = { version = "0.20", default-features = false }
 bevy_ui_widgets = { version = "0.20", default-features = false }
-# Dev console overlay (sf_console_bevy `overlay` feature): one-shot mesh ray for click-select, cursor release.
+# Dev console overlay (ol_console_bevy `overlay` feature): one-shot mesh ray for click-select, cursor release.
 bevy_picking = { version = "0.20", default-features = false }
 bevy_text = { version = "0.20", default-features = false }
 bevy_window = { version = "0.20", default-features = false }
@@ -72,26 +72,26 @@ bevy_camera_controller = { version = "0.20", default-features = false }
 # UI input actions and prioritised, input-consuming contexts (ui.md OQ4, chosen 2026-10-18). Allowed ahead
 # of the crate "update all" batch (owner). No `state` feature: we don't drive contexts from bevy_state.
 bevy_enhanced_input = { version = "0.27", default-features = false }
-# UI styling (sf_ui_css only, ui.md R2b): CSS with cascade layers. Pulls Servo's MPL-2.0 `cssparser`/`selectors`,
+# UI styling (ol_ui_css only, ui.md R2b): CSS with cascade layers. Pulls Servo's MPL-2.0 `cssparser`/`selectors`,
 # allowed unmodified (owner 2026-10-11); no other crate may depend on it.
 bevy_flair = { version = "0.9", default-features = false }
-# Grass blades (sf_groundcover_bevy only, groundcover.md "Blades: integration facts (GC-3R)"). Exact pin: struct
+# Grass blades (ol_groundcover_bevy only, groundcover.md "Blades: integration facts (GC-3R)"). Exact pin: struct
 # literals break between 0.20.x releases (its CHANGELOG). Features avian, rapier, debug stay off.
 bevy_grass = { version = "=0.20.6", default-features = false }
-# GPU particles (sf_water_fx_bevy: a waterfall's droplets and mist, water-river-flow.md RF-6; sf_fx_bevy: particles.md). Exact pin: our modifiers are
+# GPU particles (ol_water_fx_bevy: a waterfall's droplets and mist, water-river-flow.md RF-6; ol_fx_bevy: particles.md). Exact pin: our modifiers are
 # text in its shader templates. Never its defaults (`2d`, `gpu_tests`).
 bevy_hanabi = { version = "=0.20.0", default-features = false, features = ["3d"] }
-# declared for a later adoption, not used yet (owner 2026-11-30); first use: superfargoth/docs/specs/audio.md "Backend"
+# declared for a later adoption, not used yet (owner 2026-11-30); first use: openlands/docs/specs/audio.md "Backend"
 # (Firewheel mixer). Would need `cpal` (output) + `wav` + `mp3` (mw_audio resolves .mp3/.wav) + `reflect`.
 bevy_seedling = { version = "=0.9.0", default-features = false }
-# declared for a later adoption, not used yet (owner 2026-11-30); first use: superfargoth/docs/specs/ui.md
+# declared for a later adoption, not used yet (owner 2026-11-30); first use: openlands/docs/specs/ui.md
 # (world-anchored UI, e.g. enemy health bars). No features.
 bevy_ui_anchor = { version = "=0.13.0", default-features = false }
-# declared for a later adoption, not used yet (owner 2026-11-30); first use: superfargoth/docs/specs/ui.md localization
+# declared for a later adoption, not used yet (owner 2026-11-30); first use: openlands/docs/specs/ui.md localization
 # (beside the direct `fluent-bundle` below). No features.
 bevy_fluent = { version = "=0.16.0", default-features = false }
 # Full engine. Framework: examples and tools only (dev-dependency), never a direct library dependency; bevy_grass
-# pulls it into sf_groundcover_bevy as a normal (transitive) dependency.
+# pulls it into ol_groundcover_bevy as a normal (transitive) dependency.
 # Game: no features here; each crate asks for exactly what it uses, the app picks the full set.
 # Unused Bevy features are crates we never compile.
 bevy = { version = "0.20", default-features = false }
@@ -101,86 +101,86 @@ bitflags = "2"
 # blake3 and glam match what Bevy 0.20 uses (bevy_asset, bevy_math): one copy in the tree.
 blake3 = "1.8"
 futures-lite = "2"
-# UI strings (sf_ui, ui.md "Stack decision" 3): Project Fluent's reference crates, Bevy-free.
+# UI strings (ol_ui, ui.md "Stack decision" 3): Project Fluent's reference crates, Bevy-free.
 fluent-bundle = "0.16"
 unic-langid = "0.9"
-# sf_vfs hot reload (M5 A4): lock-free snapshot swap; the watcher crate and channel Bevy 0.20 uses.
+# ol_vfs hot reload (M5 A4): lock-free snapshot swap; the watcher crate and channel Bevy 0.20 uses.
 arc-swap = "1.9"
 async-channel = { version = "2", default-features = false }
 notify-debouncer-full = "0.7"
 # Same version bevy_gltf 0.20 uses. No "import" feature: we never decode images here.
 gltf = { version = "1.4", default-features = false, features = ["utils", "names", "KHR_materials_unlit"] }
 glam = "0.33"
-# Reveal fog bitset (sf_map, map.md "Reuse check"); already in the lock through Bevy.
+# Reveal fog bitset (ol_map, map.md "Reuse check"); already in the lock through Bevy.
 fixedbitset = "0.5"
-# Dialogue topic hyperlinks (sf_rpg, rpg.md "Topic links"); already in the lock through regex.
+# Dialogue topic hyperlinks (ol_rpg, rpg.md "Topic links"); already in the lock through regex.
 aho-corasick = "1.1"
-# BC7 decoder (sf_texture::rewrap decodes a shipped level to fill missing mips, textures.md T2; encode
+# BC7 decoder (ol_texture::rewrap decodes a shipped level to fill missing mips, textures.md T2; encode
 # round-trip tests). Pure Rust, MIT.
 block_compression = { version = "0.11", default-features = false, features = ["bc7"] }
-# DDS header + DX10 header parsing (sf_texture::rewrap). MIT; already in the lock through bevy_image "dds".
+# DDS header + DX10 header parsing (ol_texture::rewrap). MIT; already in the lock through bevy_image "dds".
 ddsfile = "0.6"
-# BC1-BC5 decode, and the BC1 punch-through / BC2 encode intel_tex_2 lacks (sf_texture::rewrap fills missing
+# BC1-BC5 decode, and the BC1 punch-through / BC2 encode intel_tex_2 lacks (ol_texture::rewrap fills missing
 # mips in the source's format). libsquish port, MIT; already in the lock through mw_bake.
 texpresso = "2"
-# A picture's size from its header (sf_ui `backdrop.rs`): the formats a menu picture may come in.
+# A picture's size from its header (ol_ui `backdrop.rs`): the formats a menu picture may come in.
 imagesize = { version = "0.14", default-features = false, features = ["bmp", "dds", "jpeg", "ktx2", "png", "tga", "webp"] }
 indexmap = "2"
-# BC7 encoder at bake (sf_texture, bake.md "De-lighting"): Intel ISPC Texture Compressor kernels, shipped
+# BC7 encoder at bake (ol_texture, bake.md "De-lighting"): Intel ISPC Texture Compressor kernels, shipped
 # prebuilt in the crate (no ISPC at build). MIT/Apache-2.0. 4.5x the pure-Rust port's speed, same quality.
 intel_tex_2 = "0.5"
-# KTX2 header/DFD serialisation (sf_texture writes BC7 KTX2 at bake). The version Bevy 0.20 reads KTX2 with.
+# KTX2 header/DFD serialisation (ol_texture writes BC7 KTX2 at bake). The version Bevy 0.20 reads KTX2 with.
 ktx2 = "0.5"
 log = "0.4"
 lz4_flex = "0.14"
 # Same version Bevy 0.20 uses for meshlets (one copy in the tree). Builds meshoptimizer (C++) with cc.
 meshopt = "0.6.2"
-# Luau runtime (scripting.md R1/R2). Only sf_script depends on it; `send` is an sf_script feature (on by
+# Luau runtime (scripting.md R1/R2). Only ol_script depends on it; `send` is an ol_script feature (on by
 # default) so the L1 spike can A/B it against `NonSend` storage.
 mlua = { version = "0.12.2", default-features = false, features = ["luau"] }
-# WGSL validation in tests (sf_surface_bevy layer.wesl): the naga wgpu already builds.
+# WGSL validation in tests (ol_surface_bevy layer.wesl): the naga wgpu already builds.
 naga = { version = "30", default-features = false }
 # WESL linker (Bevy's shader cache uses it); dev-only: headless shader compile checks.
 wesl = { version = "0.6", default-features = false }
-# Collision queries (sf_controller's static query world): the library under avian and rapier.
+# Collision queries (ol_controller's static query world): the library under avian and rapier.
 # Bevy-free; its math types are glam 0.33 (through glamx), the same glam as ours.
 parry3d = { version = "0.31.1", default-features = false, features = ["required-features", "std", "alloc"] }
-# Rigid-body engine behind the Bevy-free sf_physics (physics.md; ARCHITECTURE §10 2026-10-12). Apache-2.0, no Bevy.
+# Rigid-body engine behind the Bevy-free ol_physics (physics.md; ARCHITECTURE §10 2026-10-12). Apache-2.0, no Bevy.
 # Same parry3d as above. No `parallel` (rayon) until a measured step needs it; no `enhanced-determinism`.
 rapier3d = { version = "0.36.1", default-features = false, features = ["dim3", "f32", "std"] }
-# Recast + Detour in pure Rust behind sf_nav_recast (nav.md; NV0 spike adopted it, exact pin: one author, fast
+# Recast + Detour in pure Rust behind ol_nav_recast (nav.md; NV0 spike adopted it, exact pin: one author, fast
 # churn, upgrades only in the "update all" pass). `libm`: identical floats on every platform (host-authoritative
 # co-op, reproducible bakes); `polyref64`: upstream DT_POLYREF64 tiles. No `crowd`/`tilecache` yet (NV8, NV10),
-# `parallel` only in the bake crate (NV4). Vendored with a small own patch (superfargoth/vendor/README.md).
+# `parallel` only in the bake crate (NV4). Vendored with a small own patch (openlands/vendor/README.md).
 navmesh-rs = { version = "=0.2.6", default-features = false, features = ["libm", "recast", "detour", "polyref64"] }
-# Save/wire format (sf_save) and the game's round-trip tests.
+# Save/wire format (ol_save) and the game's round-trip tests.
 postcard = { version = "1", default-features = false, features = ["use-std"] }
 rayon = "1.12"
-# Playing together (net.md "Crate decision"): messages, and UDP under them. sf_net_bevy only.
-# Downloaded mods in rar (`sf_mods`): Apache-2.0, a young reader; without what writes, repairs or unlocks. UnRAR's own code does not fit the GPL.
+# Playing together (net.md "Crate decision"): messages, and UDP under them. ol_net_bevy only.
+# Downloaded mods in rar (`ol_mods`): Apache-2.0, a young reader; without what writes, repairs or unlocks. UnRAR's own code does not fit the GPL.
 # Held at 0.13.1: from 0.13.2 on it pulls `chrono` on Windows, unmaintained (RUSTSEC-2026-0543), which `deny.toml` refuses.
 rars = { version = "=0.13.1", default-features = false }
 renet = "=2.0.1"
 renet_netcode = "=2.0.1"
-# Same version Bevy 0.20 uses (bevy_asset, bevy_reflect): one copy in the tree. Graph assets (sf_anim_graph).
+# Same version Bevy 0.20 uses (bevy_asset, bevy_reflect): one copy in the tree. Graph assets (ol_anim_graph).
 ron = "0.12"
-# Groundcover override index (sf_groundcover; the version parry3d already pulls in).
+# Groundcover override index (ol_groundcover; the version parry3d already pulls in).
 rstar = { version = "0.13", default-features = false }
-# CPU twin of the longest wave cascade (sf_water; water.md "The water query").
+# CPU twin of the longest wave cascade (ol_water; water.md "The water query").
 rustfft = "6.4"
 semver = { version = "1", features = ["serde"] }
-# Downloaded mods in 7z (`sf_mods`): Apache-2.0, the reader only. Zip: `zip`.
+# Downloaded mods in 7z (`ol_mods`): Apache-2.0, the reader only. Zip: `zip`.
 sevenz-rust2 = { version = "0.27", default-features = false, features = ["deflate", "ppmd"] }
-# Saved-type shape goldens (save.md "Drift guard"); tests only (sf_save_bevy).
+# Saved-type shape goldens (save.md "Drift guard"); tests only (ol_save_bevy).
 serde-reflection = { version = "0.7", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 smallvec = "1"
-# Delaunay triangulation of blend-space samples at bake (sf_anim_graph `bake` feature).
+# Delaunay triangulation of blend-space samples at bake (ol_anim_graph `bake` feature).
 spade = "2.15"
 tempfile = "3"
 thiserror = "2"
-# `sf_human` `convert` only (parametric-human.md "The converter"): NumPy arrays in a zip, and the hash of the file they come from. Without `npyz`'s
+# `ol_human` `convert` only (parametric-human.md "The converter"): NumPy arrays in a zip, and the hash of the file they come from. Without `npyz`'s
 # own `npz` (it pulls an old `zip`); `zip` with nothing but deflate, whose Rust decompressor `flate2` brings.
 # `pest` (under `npyz`) is held at 2.8.6 in Cargo.lock: from 2.9.3 on it pulls `ar_archive_writer`, whose licence `deny.toml` does not list.
 flate2 = "1"
@@ -188,19 +188,19 @@ npyz = { version = "0.9", default-features = false }
 sha2 = "0.10"
 zip = { version = "9", default-features = false, features = ["deflate-flate2"] }
 toml = "1"
-# Bink 1 video decoding (sf_video; video.md "Reuse"). GPL-3.0-or-later, pure Rust.
+# Bink 1 video decoding (ol_video; video.md "Reuse"). GPL-3.0-or-later, pure Rust.
 infinitier_bik_decoder = "0.1.0"
-# FBX import at bake time (sf_anim `fbx` feature): bindings to the single-file ufbx C library, built with `cc`.
+# FBX import at bake time (ol_anim `fbx` feature): bindings to the single-file ufbx C library, built with `cc`.
 ufbx = "0.11.5"
-# Same version Bevy 0.20 renders with: headless GPU twin tests (sf_wind) and FSR 3.1 (sf_upscale).
+# Same version Bevy 0.20 renders with: headless GPU twin tests (ol_wind) and FSR 3.1 (ol_upscale).
 wgpu = { version = "30", default-features = false }
-# FSR 3.1.4 as WGSL with its host code (sf_upscale; upscaler.md). MIT, no dependencies. Exactly this version: the shader
-# corrections in `sf_upscale/src/backend.rs` are exact matches of its text.
+# FSR 3.1.4 as WGSL with its host code (ol_upscale; upscaler.md). MIT, no dependencies. Exactly this version: the shader
+# corrections in `ol_upscale/src/backend.rs` are exact matches of its text.
 sp-fidelity = "=0.3.3"
-# Texture size and format types for images built in code (sf_video_bevy): the wgpu-types bevy_image 0.20 uses.
+# Texture size and format types for images built in code (ol_video_bevy): the wgpu-types bevy_image 0.20 uses.
 wgpu-types = { version = "30", default-features = false, features = ["std"] }
 
-# Game-only third-party crates (bevyrrowind).
+# Game-only third-party crates (scrib).
 # TES3 formats (MIT/Apache). Unstable API: pinned to a commit.
 tes3 = { git = "https://github.com/Greatness7/tes3", rev = "e61ad140b51d889ae5aa30914ba2a20fd51bf2e0", default-features = false }
 clap = { version = "4", features = ["derive"] }
@@ -226,290 +226,290 @@ winreg = "0.56"
 # Framework crates: `version` matches `workspace.package.version` (cargo-deny `wildcards`; crates.io needs it).
 # Feature unification (build-perf.md "Feature unification", BS1c): a feature of a Bevy-using crate that the game
 # turns on anywhere is also turned on here, so every dependent asks for the same set and `test -p A`, `test
-# --workspace` and `build -p bevyrrowind` share one build of it (a different set rebuilds the crate and all above
+# --workspace` and `build -p scrib` share one build of it (a different set rebuilds the crate and all above
 # it). Features that would pull Bevy or bake deps into a Bevy-free core stay on the crates that use them.
-sf_action ={ path = "superfargoth/crates/sf_action", version = "0.1.0" }
-sf_action_bevy = { path = "superfargoth/crates/sf_action_bevy", version = "0.1.0" }
-sf_ai = { path = "superfargoth/crates/sf_ai", version = "0.1.0" }
-sf_ai_bevy = { path = "superfargoth/crates/sf_ai_bevy", version = "0.1.0" }
-# Default features on (sf_anim's `default` is empty): `--workspace` always enables a member's `default`.
-sf_anim = { path = "superfargoth/crates/sf_anim", version = "0.1.0", features = ["gltf", "bvh"] }
+ol_action ={ path = "openlands/crates/ol_action", version = "0.1.0" }
+ol_action_bevy = { path = "openlands/crates/ol_action_bevy", version = "0.1.0" }
+ol_ai = { path = "openlands/crates/ol_ai", version = "0.1.0" }
+ol_ai_bevy = { path = "openlands/crates/ol_ai_bevy", version = "0.1.0" }
+# Default features on (ol_anim's `default` is empty): `--workspace` always enables a member's `default`.
+ol_anim = { path = "openlands/crates/ol_anim", version = "0.1.0", features = ["gltf", "bvh"] }
 # Skeleton gizmos: drawn only while `AnimGizmos.enabled` and the app has Bevy's gizmo plugin.
-sf_anim_bevy = { path = "superfargoth/crates/sf_anim_bevy", version = "0.1.0", features = ["debug"] }
-sf_app_bevy = { path = "superfargoth/crates/sf_app_bevy", version = "0.1.0" }
-sf_anim_graph = { path = "superfargoth/crates/sf_anim_graph", version = "0.1.0", features = ["bake"] }
-sf_atmos = { path = "superfargoth/crates/sf_atmos", version = "0.1.0" }
-sf_arrivals_bevy = { path = "superfargoth/crates/sf_arrivals_bevy", version = "0.1.0" }
-sf_atmos_bevy = { path = "superfargoth/crates/sf_atmos_bevy", version = "0.1.0" }
-sf_audio = { path = "superfargoth/crates/sf_audio", version = "0.1.0" }
-sf_audio_bevy = { path = "superfargoth/crates/sf_audio_bevy", version = "0.1.0", features = ["physics", "projectiles", "settings", "weather"] }
-sf_bake = { path = "superfargoth/crates/sf_bake", version = "0.1.0" }
-sf_base = { path = "superfargoth/crates/sf_base", version = "0.1.0" }
-sf_bigworld = { path = "superfargoth/crates/sf_bigworld", version = "0.1.0" }
-sf_bigworld_bevy = { path = "superfargoth/crates/sf_bigworld_bevy", version = "0.1.0" }
-sf_buoyancy_bevy = { path = "superfargoth/crates/sf_buoyancy_bevy", version = "0.1.0" }
-sf_calendar = { path = "superfargoth/crates/sf_calendar", version = "0.1.0" }
-sf_camera = { path = "superfargoth/crates/sf_camera", version = "0.1.0" }
-sf_camera_bevy = { path = "superfargoth/crates/sf_camera_bevy", version = "0.1.0", features = ["projection"] }
-sf_character = { path = "superfargoth/crates/sf_character", version = "0.1.0", features = ["smooth"] }
-sf_character_bevy = { path = "superfargoth/crates/sf_character_bevy", version = "0.1.0" }
-sf_cloth = { path = "superfargoth/crates/sf_cloth", version = "0.1.0" }
-sf_cloth_bevy = { path = "superfargoth/crates/sf_cloth_bevy", version = "0.1.0" }
-sf_cloth_world_bevy = { path = "superfargoth/crates/sf_cloth_world_bevy", version = "0.1.0" }
-sf_cloth_push_bevy = { path = "superfargoth/crates/sf_cloth_push_bevy", version = "0.1.0" }
-sf_combat = { path = "superfargoth/crates/sf_combat", version = "0.1.0" }
-sf_combat_bevy = { path = "superfargoth/crates/sf_combat_bevy", version = "0.1.0" }
-sf_console = { path = "superfargoth/crates/sf_console", version = "0.1.0" }
-sf_console_bevy = { path = "superfargoth/crates/sf_console_bevy", version = "0.1.0", features = ["overlay"] }
-sf_crafting = { path = "superfargoth/crates/sf_crafting", version = "0.1.0" }
-sf_controller = { path = "superfargoth/crates/sf_controller", version = "0.1.0", features = ["bake", "terrain"] }
-sf_controller_bevy = { path = "superfargoth/crates/sf_controller_bevy", version = "0.1.0", features = ["debug"] }
-sf_coords = { path = "superfargoth/crates/sf_coords", version = "0.1.0" }
-sf_crime = { path = "superfargoth/crates/sf_crime", version = "0.1.0" }
-sf_crime_bevy = { path = "superfargoth/crates/sf_crime_bevy", version = "0.1.0" }
-sf_damage = { path = "superfargoth/crates/sf_damage", version = "0.1.0" }
-sf_death_bevy = { path = "superfargoth/crates/sf_death_bevy", version = "0.1.0" }
-sf_interaction = { path = "superfargoth/crates/sf_interaction", version = "0.1.0" }
-sf_interaction_bevy = { path = "superfargoth/crates/sf_interaction_bevy", version = "0.1.0", features = ["physics"] }
-sf_diag = { path = "superfargoth/crates/sf_diag", version = "0.1.0" }
+ol_anim_bevy = { path = "openlands/crates/ol_anim_bevy", version = "0.1.0", features = ["debug"] }
+ol_app_bevy = { path = "openlands/crates/ol_app_bevy", version = "0.1.0" }
+ol_anim_graph = { path = "openlands/crates/ol_anim_graph", version = "0.1.0", features = ["bake"] }
+ol_atmos = { path = "openlands/crates/ol_atmos", version = "0.1.0" }
+ol_arrivals_bevy = { path = "openlands/crates/ol_arrivals_bevy", version = "0.1.0" }
+ol_atmos_bevy = { path = "openlands/crates/ol_atmos_bevy", version = "0.1.0" }
+ol_audio = { path = "openlands/crates/ol_audio", version = "0.1.0" }
+ol_audio_bevy = { path = "openlands/crates/ol_audio_bevy", version = "0.1.0", features = ["physics", "projectiles", "settings", "weather"] }
+ol_bake = { path = "openlands/crates/ol_bake", version = "0.1.0" }
+ol_base = { path = "openlands/crates/ol_base", version = "0.1.0" }
+ol_bigworld = { path = "openlands/crates/ol_bigworld", version = "0.1.0" }
+ol_bigworld_bevy = { path = "openlands/crates/ol_bigworld_bevy", version = "0.1.0" }
+ol_buoyancy_bevy = { path = "openlands/crates/ol_buoyancy_bevy", version = "0.1.0" }
+ol_calendar = { path = "openlands/crates/ol_calendar", version = "0.1.0" }
+ol_camera = { path = "openlands/crates/ol_camera", version = "0.1.0" }
+ol_camera_bevy = { path = "openlands/crates/ol_camera_bevy", version = "0.1.0", features = ["projection"] }
+ol_character = { path = "openlands/crates/ol_character", version = "0.1.0", features = ["smooth"] }
+ol_character_bevy = { path = "openlands/crates/ol_character_bevy", version = "0.1.0" }
+ol_cloth = { path = "openlands/crates/ol_cloth", version = "0.1.0" }
+ol_cloth_bevy = { path = "openlands/crates/ol_cloth_bevy", version = "0.1.0" }
+ol_cloth_world_bevy = { path = "openlands/crates/ol_cloth_world_bevy", version = "0.1.0" }
+ol_cloth_push_bevy = { path = "openlands/crates/ol_cloth_push_bevy", version = "0.1.0" }
+ol_combat = { path = "openlands/crates/ol_combat", version = "0.1.0" }
+ol_combat_bevy = { path = "openlands/crates/ol_combat_bevy", version = "0.1.0" }
+ol_console = { path = "openlands/crates/ol_console", version = "0.1.0" }
+ol_console_bevy = { path = "openlands/crates/ol_console_bevy", version = "0.1.0", features = ["overlay"] }
+ol_crafting = { path = "openlands/crates/ol_crafting", version = "0.1.0" }
+ol_controller = { path = "openlands/crates/ol_controller", version = "0.1.0", features = ["bake", "terrain"] }
+ol_controller_bevy = { path = "openlands/crates/ol_controller_bevy", version = "0.1.0", features = ["debug"] }
+ol_coords = { path = "openlands/crates/ol_coords", version = "0.1.0" }
+ol_crime = { path = "openlands/crates/ol_crime", version = "0.1.0" }
+ol_crime_bevy = { path = "openlands/crates/ol_crime_bevy", version = "0.1.0" }
+ol_damage = { path = "openlands/crates/ol_damage", version = "0.1.0" }
+ol_death_bevy = { path = "openlands/crates/ol_death_bevy", version = "0.1.0" }
+ol_interaction = { path = "openlands/crates/ol_interaction", version = "0.1.0" }
+ol_interaction_bevy = { path = "openlands/crates/ol_interaction_bevy", version = "0.1.0", features = ["physics"] }
+ol_diag = { path = "openlands/crates/ol_diag", version = "0.1.0" }
 # Every counter plugin compiled in; each still runs only when the app adds it.
-sf_devpanel_bevy = { path = "superfargoth/crates/sf_devpanel_bevy", version = "0.1.0" }
-sf_diag_bevy = { path = "superfargoth/crates/sf_diag_bevy", version = "0.1.0", features = ["assets", "pipelines", "render", "texview", "textures", "views"] }
-sf_effects = { path = "superfargoth/crates/sf_effects", version = "0.1.0" }
-sf_emitters = { path = "superfargoth/crates/sf_emitters", version = "0.1.0" }
-sf_effects_bevy = { path = "superfargoth/crates/sf_effects_bevy", version = "0.1.0" }
-sf_fx = { path = "superfargoth/crates/sf_fx", version = "0.1.0" }
-sf_fx_bevy = { path = "superfargoth/crates/sf_fx_bevy", version = "0.1.0" }
-sf_gi = { path = "superfargoth/crates/sf_gi", version = "0.1.0" }
-sf_gi_bevy = { path = "superfargoth/crates/sf_gi_bevy", version = "0.1.0" }
-sf_gltf = { path = "superfargoth/crates/sf_gltf", version = "0.1.0" }
-sf_groundcover = { path = "superfargoth/crates/sf_groundcover", version = "0.1.0" }
-sf_groundcover_bevy = { path = "superfargoth/crates/sf_groundcover_bevy", version = "0.1.0" }
-sf_heat = { path = "superfargoth/crates/sf_heat", version = "0.1.0" }
-sf_heat_bevy = { path = "superfargoth/crates/sf_heat_bevy", version = "0.1.0" }
-sf_held_page_bevy = { path = "superfargoth/crates/sf_held_page_bevy", version = "0.1.0" }
-sf_human = { path = "superfargoth/crates/sf_human", version = "0.1.0" }
-sf_human_bevy = { path = "superfargoth/crates/sf_human_bevy", version = "0.1.0" }
-sf_skin_bevy = { path = "superfargoth/crates/sf_skin_bevy", version = "0.1.0" }
-sf_ids = { path = "superfargoth/crates/sf_ids", version = "0.1.0" }
-sf_item_pictures_bevy = { path = "superfargoth/crates/sf_item_pictures_bevy", version = "0.1.0" }
-sf_lamp_place_bevy = { path = "superfargoth/crates/sf_lamp_place_bevy", version = "0.1.0" }
-sf_level = { path = "superfargoth/crates/sf_level", version = "0.1.0" }
-sf_level_edit_bevy = { path = "superfargoth/crates/sf_level_edit_bevy", version = "0.1.0" }
-sf_level_bevy = { path = "superfargoth/crates/sf_level_bevy", version = "0.1.0" }
-sf_lod = { path = "superfargoth/crates/sf_lod", version = "0.1.0", features = ["bake"] }
-sf_lod_bevy = { path = "superfargoth/crates/sf_lod_bevy", version = "0.1.0" }
-sf_map = { path = "superfargoth/crates/sf_map", version = "0.1.0" }
-sf_map_bake = { path = "superfargoth/crates/sf_map_bake", version = "0.1.0" }
-sf_map_bevy = { path = "superfargoth/crates/sf_map_bevy", version = "0.1.0" }
-sf_menu_bevy = { path = "superfargoth/crates/sf_menu_bevy", version = "0.1.0" }
-sf_model = { path = "superfargoth/crates/sf_model", version = "0.1.0" }
-sf_model_bevy = { path = "superfargoth/crates/sf_model_bevy", version = "0.1.0" }
-sf_mods = { path = "superfargoth/crates/sf_mods", version = "0.1.0" }
-sf_nav = { path = "superfargoth/crates/sf_nav", version = "0.1.0" }
-sf_nav_bake = { path = "superfargoth/crates/sf_nav_bake", version = "0.1.0" }
-sf_nav_bevy = { path = "superfargoth/crates/sf_nav_bevy", version = "0.1.0", features = ["debug"] }
-sf_nav_recast = { path = "superfargoth/crates/sf_nav_recast", version = "0.1.0" }
-sf_net_bevy = { path = "superfargoth/crates/sf_net_bevy", version = "0.1.0" }
-sf_net = { path = "superfargoth/crates/sf_net", version = "0.1.0" }
-sf_picture_bevy = { path = "superfargoth/crates/sf_picture_bevy", version = "0.1.0" }
-sf_people_bevy = { path = "superfargoth/crates/sf_people_bevy", version = "0.1.0" }
-sf_physics = { path = "superfargoth/crates/sf_physics", version = "0.1.0", features = ["bake"] }
-sf_physics_bevy = { path = "superfargoth/crates/sf_physics_bevy", version = "0.1.0", features = ["debug"] }
-sf_precip_bevy = { path = "superfargoth/crates/sf_precip_bevy", version = "0.1.0" }
-sf_player_bevy = { path = "superfargoth/crates/sf_player_bevy", version = "0.1.0" }
-sf_playtest = { path = "superfargoth/crates/sf_playtest", version = "0.1.0" }
-sf_playtest_bevy = { path = "superfargoth/crates/sf_playtest_bevy", version = "0.1.0" }
-sf_ragdoll = { path = "superfargoth/crates/sf_ragdoll", version = "0.1.0", features = ["bake"] }
-sf_burning_things_bevy = { path = "superfargoth/crates/sf_burning_things_bevy", version = "0.1.0" }
-sf_reactions_bevy = { path = "superfargoth/crates/sf_reactions_bevy", version = "0.1.0" }
-sf_records = { path = "superfargoth/crates/sf_records", version = "0.1.0" }
-sf_render_order_bevy = { path = "superfargoth/crates/sf_render_order_bevy", version = "0.1.0" }
-sf_rockgen = { path = "superfargoth/crates/sf_rockgen", version = "0.1.0", features = ["bake", "collision"] }
-sf_rockgen_bevy = { path = "superfargoth/crates/sf_rockgen_bevy", version = "0.1.0" }
-sf_rpg = { path = "superfargoth/crates/sf_rpg", version = "0.1.0" }
-sf_rpg_ui = { path = "superfargoth/crates/sf_rpg_ui", version = "0.1.0" }
-sf_save = { path = "superfargoth/crates/sf_save", version = "0.1.0" }
-sf_save_bevy = { path = "superfargoth/crates/sf_save_bevy", version = "0.1.0" }
-sf_scatter_bevy = { path = "superfargoth/crates/sf_scatter_bevy", version = "0.1.0" }
-sf_scene = { path = "superfargoth/crates/sf_scene", version = "0.1.0", features = ["bake"] }
-sf_scene_bevy = { path = "superfargoth/crates/sf_scene_bevy", version = "0.1.0" }
-sf_scenekit = { path = "superfargoth/crates/sf_scenekit", version = "0.1.0" }
-sf_scenekit_bevy = { path = "superfargoth/crates/sf_scenekit_bevy", version = "0.1.0" }
-sf_screen_edges_bevy = { path = "superfargoth/crates/sf_screen_edges_bevy", version = "0.1.0" }
-sf_script = { path = "superfargoth/crates/sf_script", version = "0.1.0" }
-sf_script_bevy = { path = "superfargoth/crates/sf_script_bevy", version = "0.1.0" }
-sf_sky = { path = "superfargoth/crates/sf_sky", version = "0.1.0" }
-# `solari` is on in every game build already (sf_gi_bevy needs it); the raster path stays the default without `--rt`.
-sf_sky_bevy = { path = "superfargoth/crates/sf_sky_bevy", version = "0.1.0", features = ["pcss", "solari"] }
-sf_stats = { path = "superfargoth/crates/sf_stats", version = "0.1.0" }
-sf_stats_bevy = { path = "superfargoth/crates/sf_stats_bevy", version = "0.1.0" }
-sf_surface = { path = "superfargoth/crates/sf_surface", version = "0.1.0" }
-sf_surface_bevy = { path = "superfargoth/crates/sf_surface_bevy", version = "0.1.0" }
-sf_swim_bevy = { path = "superfargoth/crates/sf_swim_bevy", version = "0.1.0" }
-sf_terrain = { path = "superfargoth/crates/sf_terrain", version = "0.1.0", features = ["bake"] }
-sf_terrain_bevy = { path = "superfargoth/crates/sf_terrain_bevy", version = "0.1.0" }
-sf_texview_bevy = { path = "superfargoth/crates/sf_texview_bevy", version = "0.1.0" }
-sf_texture = { path = "superfargoth/crates/sf_texture", version = "0.1.0" }
-sf_texture_bevy = { path = "superfargoth/crates/sf_texture_bevy", version = "0.1.0" }
-sf_tunables = { path = "superfargoth/crates/sf_tunables", version = "0.1.0" }
-sf_tunables_bevy = { path = "superfargoth/crates/sf_tunables_bevy", version = "0.1.0" }
-sf_travel = { path = "superfargoth/crates/sf_travel", version = "0.1.0" }
-sf_travel_bevy = { path = "superfargoth/crates/sf_travel_bevy", version = "0.1.0" }
-sf_ui = { path = "superfargoth/crates/sf_ui", version = "0.1.0" }
-sf_ui_bevy = { path = "superfargoth/crates/sf_ui_bevy", version = "0.1.0" }
-sf_ui_css = { path = "superfargoth/crates/sf_ui_css", version = "0.1.0" }
-sf_ui_inventory = { path = "superfargoth/crates/sf_ui_inventory", version = "0.1.0" }
-sf_ui_screens = { path = "superfargoth/crates/sf_ui_screens", version = "0.1.0" }
-sf_vfs = { path = "superfargoth/crates/sf_vfs", version = "0.1.0" }
-sf_stage_bevy = { path = "superfargoth/crates/sf_stage_bevy", version = "0.1.0" }
-sf_shots_bevy = { path = "superfargoth/crates/sf_shots_bevy", version = "0.1.0" }
-sf_ship = { path = "superfargoth/crates/sf_ship", version = "0.1.0" }
-sf_ship_bevy = { path = "superfargoth/crates/sf_ship_bevy", version = "0.1.0" }
-sf_shore = { path = "superfargoth/crates/sf_shore", version = "0.1.0" }
-sf_shore_host_bevy = { path = "superfargoth/crates/sf_shore_host_bevy", version = "0.1.0" }
-sf_shore_bevy = { path = "superfargoth/crates/sf_shore_bevy", version = "0.1.0" }
-sf_view_bevy = { path = "superfargoth/crates/sf_view_bevy", version = "0.1.0" }
-sf_view_picture_bevy = { path = "superfargoth/crates/sf_view_picture_bevy", version = "0.1.0" }
-sf_video = { path = "superfargoth/crates/sf_video", version = "0.1.0" }
-sf_video_bevy = { path = "superfargoth/crates/sf_video_bevy", version = "0.1.0" }
-sf_water = { path = "superfargoth/crates/sf_water", version = "0.1.0" }
-sf_water_host_bevy = { path = "superfargoth/crates/sf_water_host_bevy", version = "0.1.0" }
-sf_water_bevy = { path = "superfargoth/crates/sf_water_bevy", version = "0.1.0" }
-sf_water_fx_bevy = { path = "superfargoth/crates/sf_water_fx_bevy", version = "0.1.0" }
-sf_weather = { path = "superfargoth/crates/sf_weather", version = "0.1.0" }
-sf_weather_bevy = { path = "superfargoth/crates/sf_weather_bevy", version = "0.1.0" }
-sf_weathermap_bevy = { path = "superfargoth/crates/sf_weathermap_bevy", version = "0.1.0" }
-sf_upscale = { path = "superfargoth/crates/sf_upscale", version = "0.1.0" }
-sf_upscale_bevy = { path = "superfargoth/crates/sf_upscale_bevy", version = "0.1.0" }
-sf_wind = { path = "superfargoth/crates/sf_wind", version = "0.1.0" }
-sf_wind_bevy = { path = "superfargoth/crates/sf_wind_bevy", version = "0.1.0" }
-sf_world = { path = "superfargoth/crates/sf_world", version = "0.1.0", features = ["bake"] }
-sf_world_bevy = { path = "superfargoth/crates/sf_world_bevy", version = "0.1.0" }
-sf_mount = { path = "superfargoth/crates/sf_mount", version = "0.1.0" }
-sf_mount_bevy = { path = "superfargoth/crates/sf_mount_bevy", version = "0.1.0" }
-sf_wildlife = { path = "superfargoth/crates/sf_wildlife", version = "0.1.0" }
-sf_wildlife_bevy = { path = "superfargoth/crates/sf_wildlife_bevy", version = "0.1.0" }
-sf_world_host_bevy = { path = "superfargoth/crates/sf_world_host_bevy", version = "0.1.0" }
-sf_worldgen = { path = "superfargoth/crates/sf_worldgen", version = "0.1.0" }
+ol_devpanel_bevy = { path = "openlands/crates/ol_devpanel_bevy", version = "0.1.0" }
+ol_diag_bevy = { path = "openlands/crates/ol_diag_bevy", version = "0.1.0", features = ["assets", "pipelines", "render", "texview", "textures", "views"] }
+ol_effects = { path = "openlands/crates/ol_effects", version = "0.1.0" }
+ol_emitters = { path = "openlands/crates/ol_emitters", version = "0.1.0" }
+ol_effects_bevy = { path = "openlands/crates/ol_effects_bevy", version = "0.1.0" }
+ol_fx = { path = "openlands/crates/ol_fx", version = "0.1.0" }
+ol_fx_bevy = { path = "openlands/crates/ol_fx_bevy", version = "0.1.0" }
+ol_gi = { path = "openlands/crates/ol_gi", version = "0.1.0" }
+ol_gi_bevy = { path = "openlands/crates/ol_gi_bevy", version = "0.1.0" }
+ol_gltf = { path = "openlands/crates/ol_gltf", version = "0.1.0" }
+ol_groundcover = { path = "openlands/crates/ol_groundcover", version = "0.1.0" }
+ol_groundcover_bevy = { path = "openlands/crates/ol_groundcover_bevy", version = "0.1.0" }
+ol_heat = { path = "openlands/crates/ol_heat", version = "0.1.0" }
+ol_heat_bevy = { path = "openlands/crates/ol_heat_bevy", version = "0.1.0" }
+ol_held_page_bevy = { path = "openlands/crates/ol_held_page_bevy", version = "0.1.0" }
+ol_human = { path = "openlands/crates/ol_human", version = "0.1.0" }
+ol_human_bevy = { path = "openlands/crates/ol_human_bevy", version = "0.1.0" }
+ol_skin_bevy = { path = "openlands/crates/ol_skin_bevy", version = "0.1.0" }
+ol_ids = { path = "openlands/crates/ol_ids", version = "0.1.0" }
+ol_item_pictures_bevy = { path = "openlands/crates/ol_item_pictures_bevy", version = "0.1.0" }
+ol_lamp_place_bevy = { path = "openlands/crates/ol_lamp_place_bevy", version = "0.1.0" }
+ol_level = { path = "openlands/crates/ol_level", version = "0.1.0" }
+ol_level_edit_bevy = { path = "openlands/crates/ol_level_edit_bevy", version = "0.1.0" }
+ol_level_bevy = { path = "openlands/crates/ol_level_bevy", version = "0.1.0" }
+ol_lod = { path = "openlands/crates/ol_lod", version = "0.1.0", features = ["bake"] }
+ol_lod_bevy = { path = "openlands/crates/ol_lod_bevy", version = "0.1.0" }
+ol_map = { path = "openlands/crates/ol_map", version = "0.1.0" }
+ol_map_bake = { path = "openlands/crates/ol_map_bake", version = "0.1.0" }
+ol_map_bevy = { path = "openlands/crates/ol_map_bevy", version = "0.1.0" }
+ol_menu_bevy = { path = "openlands/crates/ol_menu_bevy", version = "0.1.0" }
+ol_model = { path = "openlands/crates/ol_model", version = "0.1.0" }
+ol_model_bevy = { path = "openlands/crates/ol_model_bevy", version = "0.1.0" }
+ol_mods = { path = "openlands/crates/ol_mods", version = "0.1.0" }
+ol_nav = { path = "openlands/crates/ol_nav", version = "0.1.0" }
+ol_nav_bake = { path = "openlands/crates/ol_nav_bake", version = "0.1.0" }
+ol_nav_bevy = { path = "openlands/crates/ol_nav_bevy", version = "0.1.0", features = ["debug"] }
+ol_nav_recast = { path = "openlands/crates/ol_nav_recast", version = "0.1.0" }
+ol_net_bevy = { path = "openlands/crates/ol_net_bevy", version = "0.1.0" }
+ol_net = { path = "openlands/crates/ol_net", version = "0.1.0" }
+ol_picture_bevy = { path = "openlands/crates/ol_picture_bevy", version = "0.1.0" }
+ol_people_bevy = { path = "openlands/crates/ol_people_bevy", version = "0.1.0" }
+ol_physics = { path = "openlands/crates/ol_physics", version = "0.1.0", features = ["bake"] }
+ol_physics_bevy = { path = "openlands/crates/ol_physics_bevy", version = "0.1.0", features = ["debug"] }
+ol_precip_bevy = { path = "openlands/crates/ol_precip_bevy", version = "0.1.0" }
+ol_player_bevy = { path = "openlands/crates/ol_player_bevy", version = "0.1.0" }
+ol_playtest = { path = "openlands/crates/ol_playtest", version = "0.1.0" }
+ol_playtest_bevy = { path = "openlands/crates/ol_playtest_bevy", version = "0.1.0" }
+ol_ragdoll = { path = "openlands/crates/ol_ragdoll", version = "0.1.0", features = ["bake"] }
+ol_burning_things_bevy = { path = "openlands/crates/ol_burning_things_bevy", version = "0.1.0" }
+ol_reactions_bevy = { path = "openlands/crates/ol_reactions_bevy", version = "0.1.0" }
+ol_records = { path = "openlands/crates/ol_records", version = "0.1.0" }
+ol_render_order_bevy = { path = "openlands/crates/ol_render_order_bevy", version = "0.1.0" }
+ol_rockgen = { path = "openlands/crates/ol_rockgen", version = "0.1.0", features = ["bake", "collision"] }
+ol_rockgen_bevy = { path = "openlands/crates/ol_rockgen_bevy", version = "0.1.0" }
+ol_rpg = { path = "openlands/crates/ol_rpg", version = "0.1.0" }
+ol_rpg_ui = { path = "openlands/crates/ol_rpg_ui", version = "0.1.0" }
+ol_save = { path = "openlands/crates/ol_save", version = "0.1.0" }
+ol_save_bevy = { path = "openlands/crates/ol_save_bevy", version = "0.1.0" }
+ol_scatter_bevy = { path = "openlands/crates/ol_scatter_bevy", version = "0.1.0" }
+ol_scene = { path = "openlands/crates/ol_scene", version = "0.1.0", features = ["bake"] }
+ol_scene_bevy = { path = "openlands/crates/ol_scene_bevy", version = "0.1.0" }
+ol_scenekit = { path = "openlands/crates/ol_scenekit", version = "0.1.0" }
+ol_scenekit_bevy = { path = "openlands/crates/ol_scenekit_bevy", version = "0.1.0" }
+ol_screen_edges_bevy = { path = "openlands/crates/ol_screen_edges_bevy", version = "0.1.0" }
+ol_script = { path = "openlands/crates/ol_script", version = "0.1.0" }
+ol_script_bevy = { path = "openlands/crates/ol_script_bevy", version = "0.1.0" }
+ol_sky = { path = "openlands/crates/ol_sky", version = "0.1.0" }
+# `solari` is on in every game build already (ol_gi_bevy needs it); the raster path stays the default without `--rt`.
+ol_sky_bevy = { path = "openlands/crates/ol_sky_bevy", version = "0.1.0", features = ["pcss", "solari"] }
+ol_stats = { path = "openlands/crates/ol_stats", version = "0.1.0" }
+ol_stats_bevy = { path = "openlands/crates/ol_stats_bevy", version = "0.1.0" }
+ol_surface = { path = "openlands/crates/ol_surface", version = "0.1.0" }
+ol_surface_bevy = { path = "openlands/crates/ol_surface_bevy", version = "0.1.0" }
+ol_swim_bevy = { path = "openlands/crates/ol_swim_bevy", version = "0.1.0" }
+ol_terrain = { path = "openlands/crates/ol_terrain", version = "0.1.0", features = ["bake"] }
+ol_terrain_bevy = { path = "openlands/crates/ol_terrain_bevy", version = "0.1.0" }
+ol_texview_bevy = { path = "openlands/crates/ol_texview_bevy", version = "0.1.0" }
+ol_texture = { path = "openlands/crates/ol_texture", version = "0.1.0" }
+ol_texture_bevy = { path = "openlands/crates/ol_texture_bevy", version = "0.1.0" }
+ol_tunables = { path = "openlands/crates/ol_tunables", version = "0.1.0" }
+ol_tunables_bevy = { path = "openlands/crates/ol_tunables_bevy", version = "0.1.0" }
+ol_travel = { path = "openlands/crates/ol_travel", version = "0.1.0" }
+ol_travel_bevy = { path = "openlands/crates/ol_travel_bevy", version = "0.1.0" }
+ol_ui = { path = "openlands/crates/ol_ui", version = "0.1.0" }
+ol_ui_bevy = { path = "openlands/crates/ol_ui_bevy", version = "0.1.0" }
+ol_ui_css = { path = "openlands/crates/ol_ui_css", version = "0.1.0" }
+ol_ui_inventory = { path = "openlands/crates/ol_ui_inventory", version = "0.1.0" }
+ol_ui_screens = { path = "openlands/crates/ol_ui_screens", version = "0.1.0" }
+ol_vfs = { path = "openlands/crates/ol_vfs", version = "0.1.0" }
+ol_stage_bevy = { path = "openlands/crates/ol_stage_bevy", version = "0.1.0" }
+ol_shots_bevy = { path = "openlands/crates/ol_shots_bevy", version = "0.1.0" }
+ol_ship = { path = "openlands/crates/ol_ship", version = "0.1.0" }
+ol_ship_bevy = { path = "openlands/crates/ol_ship_bevy", version = "0.1.0" }
+ol_shore = { path = "openlands/crates/ol_shore", version = "0.1.0" }
+ol_shore_host_bevy = { path = "openlands/crates/ol_shore_host_bevy", version = "0.1.0" }
+ol_shore_bevy = { path = "openlands/crates/ol_shore_bevy", version = "0.1.0" }
+ol_view_bevy = { path = "openlands/crates/ol_view_bevy", version = "0.1.0" }
+ol_view_picture_bevy = { path = "openlands/crates/ol_view_picture_bevy", version = "0.1.0" }
+ol_video = { path = "openlands/crates/ol_video", version = "0.1.0" }
+ol_video_bevy = { path = "openlands/crates/ol_video_bevy", version = "0.1.0" }
+ol_water = { path = "openlands/crates/ol_water", version = "0.1.0" }
+ol_water_host_bevy = { path = "openlands/crates/ol_water_host_bevy", version = "0.1.0" }
+ol_water_bevy = { path = "openlands/crates/ol_water_bevy", version = "0.1.0" }
+ol_water_fx_bevy = { path = "openlands/crates/ol_water_fx_bevy", version = "0.1.0" }
+ol_weather = { path = "openlands/crates/ol_weather", version = "0.1.0" }
+ol_weather_bevy = { path = "openlands/crates/ol_weather_bevy", version = "0.1.0" }
+ol_weathermap_bevy = { path = "openlands/crates/ol_weathermap_bevy", version = "0.1.0" }
+ol_upscale = { path = "openlands/crates/ol_upscale", version = "0.1.0" }
+ol_upscale_bevy = { path = "openlands/crates/ol_upscale_bevy", version = "0.1.0" }
+ol_wind = { path = "openlands/crates/ol_wind", version = "0.1.0" }
+ol_wind_bevy = { path = "openlands/crates/ol_wind_bevy", version = "0.1.0" }
+ol_world = { path = "openlands/crates/ol_world", version = "0.1.0", features = ["bake"] }
+ol_world_bevy = { path = "openlands/crates/ol_world_bevy", version = "0.1.0" }
+ol_mount = { path = "openlands/crates/ol_mount", version = "0.1.0" }
+ol_mount_bevy = { path = "openlands/crates/ol_mount_bevy", version = "0.1.0" }
+ol_wildlife = { path = "openlands/crates/ol_wildlife", version = "0.1.0" }
+ol_wildlife_bevy = { path = "openlands/crates/ol_wildlife_bevy", version = "0.1.0" }
+ol_world_host_bevy = { path = "openlands/crates/ol_world_host_bevy", version = "0.1.0" }
+ol_worldgen = { path = "openlands/crates/ol_worldgen", version = "0.1.0" }
 # Feature unification (cargo hakari, .config/hakari.toml): every Bevy library crate, framework and game,
 # depends on it. This is hakari's empty crates.io stub (CC0, never has code), patched below to
-# superfargoth/crates/workspace-hack.
+# openlands/crates/workspace-hack.
 workspace-hack = "=0.1.0"
 
-# Game crates (bevyrrowind): `publish = false`, so path dependencies without `version` (cargo-deny).
-mw_actors = { path = "bevyrrowind/crates/mw_actors" }
-mw_actors_bevy = { path = "bevyrrowind/crates/mw_actors_bevy" }
-mw_ai = { path = "bevyrrowind/crates/mw_ai" }
-mw_combat = { path = "bevyrrowind/crates/mw_combat" }
-mw_crime = { path = "bevyrrowind/crates/mw_crime" }
-mw_crime_bevy = { path = "bevyrrowind/crates/mw_crime_bevy" }
-mw_anim = { path = "bevyrrowind/crates/mw_anim" }
-mw_assets = { path = "bevyrrowind/crates/mw_assets" }
-mw_audio = { path = "bevyrrowind/crates/mw_audio" }
-mw_bake = { path = "bevyrrowind/crates/mw_bake" }
-mw_base = { path = "bevyrrowind/crates/mw_base" }
-mw_boot_bevy = { path = "bevyrrowind/crates/mw_boot_bevy" }
-mw_controls_bevy = { path = "bevyrrowind/crates/mw_controls_bevy" }
-mw_delirium = { path = "bevyrrowind/crates/mw_delirium" }
-mw_delirium_bevy = { path = "bevyrrowind/crates/mw_delirium_bevy" }
-mw_audio_bevy = { path = "bevyrrowind/crates/mw_audio_bevy" }
-mw_devtools_bevy = { path = "bevyrrowind/crates/mw_devtools_bevy" }
-mw_doors_bevy = { path = "bevyrrowind/crates/mw_doors_bevy" }
-mw_environment_bevy = { path = "bevyrrowind/crates/mw_environment_bevy" }
-mw_exterior_bevy = { path = "bevyrrowind/crates/mw_exterior_bevy" }
-mw_playtest_bevy = { path = "bevyrrowind/crates/mw_playtest_bevy" }
-mw_fx_bevy = { path = "bevyrrowind/crates/mw_fx_bevy" }
-mw_game_core = { path = "bevyrrowind/crates/mw_game_core" }
-mw_graphs = { path = "bevyrrowind/crates/mw_graphs" }
-mw_install = { path = "bevyrrowind/crates/mw_install" }
-mw_interaction = { path = "bevyrrowind/crates/mw_interaction" }
-mw_interaction_bevy = { path = "bevyrrowind/crates/mw_interaction_bevy" }
-mw_mods = { path = "bevyrrowind/crates/mw_mods" }
-mw_nif = { path = "bevyrrowind/crates/mw_nif" }
-mw_physics = { path = "bevyrrowind/crates/mw_physics" }
-mw_player_bevy = { path = "bevyrrowind/crates/mw_player_bevy" }
-mw_scripts_bevy = { path = "bevyrrowind/crates/mw_scripts_bevy" }
-mw_rpg_bevy = { path = "bevyrrowind/crates/mw_rpg_bevy" }
-mw_saves_bevy = { path = "bevyrrowind/crates/mw_saves_bevy" }
-mw_viewers_bevy = { path = "bevyrrowind/crates/mw_viewers_bevy" }
-mw_walkers_bevy = { path = "bevyrrowind/crates/mw_walkers_bevy" }
-mw_records = { path = "bevyrrowind/crates/mw_records" }
-mw_records_codec = { path = "bevyrrowind/crates/mw_records_codec" }
-mw_rpg = { path = "bevyrrowind/crates/mw_rpg" }
-mw_script = { path = "bevyrrowind/crates/mw_script" }
-mw_stats = { path = "bevyrrowind/crates/mw_stats" }
-mw_testkit = { path = "bevyrrowind/crates/mw_testkit" }
-mw_ui = { path = "bevyrrowind/crates/mw_ui" }
-mw_crafting = { path = "bevyrrowind/crates/mw_crafting" }
-mw_effects = { path = "bevyrrowind/crates/mw_effects" }
-mw_vfs = { path = "bevyrrowind/crates/mw_vfs" }
-mw_water = { path = "bevyrrowind/crates/mw_water" }
-mw_weather = { path = "bevyrrowind/crates/mw_weather" }
-mw_world = { path = "bevyrrowind/crates/mw_world" }
-mw_worldgen = { path = "bevyrrowind/crates/mw_worldgen" }
+# Game crates (scrib): `publish = false`, so path dependencies without `version` (cargo-deny).
+mw_actors = { path = "scrib/crates/mw_actors" }
+mw_actors_bevy = { path = "scrib/crates/mw_actors_bevy" }
+mw_ai = { path = "scrib/crates/mw_ai" }
+mw_combat = { path = "scrib/crates/mw_combat" }
+mw_crime = { path = "scrib/crates/mw_crime" }
+mw_crime_bevy = { path = "scrib/crates/mw_crime_bevy" }
+mw_anim = { path = "scrib/crates/mw_anim" }
+mw_assets = { path = "scrib/crates/mw_assets" }
+mw_audio = { path = "scrib/crates/mw_audio" }
+mw_bake = { path = "scrib/crates/mw_bake" }
+mw_base = { path = "scrib/crates/mw_base" }
+mw_boot_bevy = { path = "scrib/crates/mw_boot_bevy" }
+mw_controls_bevy = { path = "scrib/crates/mw_controls_bevy" }
+mw_delirium = { path = "scrib/crates/mw_delirium" }
+mw_delirium_bevy = { path = "scrib/crates/mw_delirium_bevy" }
+mw_audio_bevy = { path = "scrib/crates/mw_audio_bevy" }
+mw_devtools_bevy = { path = "scrib/crates/mw_devtools_bevy" }
+mw_doors_bevy = { path = "scrib/crates/mw_doors_bevy" }
+mw_environment_bevy = { path = "scrib/crates/mw_environment_bevy" }
+mw_exterior_bevy = { path = "scrib/crates/mw_exterior_bevy" }
+mw_playtest_bevy = { path = "scrib/crates/mw_playtest_bevy" }
+mw_fx_bevy = { path = "scrib/crates/mw_fx_bevy" }
+mw_game_core = { path = "scrib/crates/mw_game_core" }
+mw_graphs = { path = "scrib/crates/mw_graphs" }
+mw_install = { path = "scrib/crates/mw_install" }
+mw_interaction = { path = "scrib/crates/mw_interaction" }
+mw_interaction_bevy = { path = "scrib/crates/mw_interaction_bevy" }
+mw_mods = { path = "scrib/crates/mw_mods" }
+mw_nif = { path = "scrib/crates/mw_nif" }
+mw_physics = { path = "scrib/crates/mw_physics" }
+mw_player_bevy = { path = "scrib/crates/mw_player_bevy" }
+mw_scripts_bevy = { path = "scrib/crates/mw_scripts_bevy" }
+mw_rpg_bevy = { path = "scrib/crates/mw_rpg_bevy" }
+mw_saves_bevy = { path = "scrib/crates/mw_saves_bevy" }
+mw_viewers_bevy = { path = "scrib/crates/mw_viewers_bevy" }
+mw_walkers_bevy = { path = "scrib/crates/mw_walkers_bevy" }
+mw_records = { path = "scrib/crates/mw_records" }
+mw_records_codec = { path = "scrib/crates/mw_records_codec" }
+mw_rpg = { path = "scrib/crates/mw_rpg" }
+mw_script = { path = "scrib/crates/mw_script" }
+mw_stats = { path = "scrib/crates/mw_stats" }
+mw_testkit = { path = "scrib/crates/mw_testkit" }
+mw_ui = { path = "scrib/crates/mw_ui" }
+mw_crafting = { path = "scrib/crates/mw_crafting" }
+mw_effects = { path = "scrib/crates/mw_effects" }
+mw_vfs = { path = "scrib/crates/mw_vfs" }
+mw_water = { path = "scrib/crates/mw_water" }
+mw_weather = { path = "scrib/crates/mw_weather" }
+mw_world = { path = "scrib/crates/mw_world" }
+mw_worldgen = { path = "scrib/crates/mw_worldgen" }
 
 [patch.crates-io]
-# big_space with dirty-tree pruning in low-precision propagation (superfargoth/vendor/big_space,
-# "superfargoth patch" comments; superfargoth/docs/research/perf/README.md item 2). Drop once upstream has it.
-big_space = { path = "superfargoth/vendor/big_space" }
+# big_space with dirty-tree pruning in low-precision propagation (openlands/vendor/big_space,
+# "openlands patch" comments; openlands/docs/research/perf/README.md item 2). Drop once upstream has it.
+big_space = { path = "openlands/vendor/big_space" }
 # Bevy 0.20.1 with bevyengine/bevy PRs #26149 (`Core3dShadows`: a slim schedule for point/spot shadow
-# views) and #26161 (skip re-rendering unchanged point/spot shadow maps); superfargoth/vendor/README.md.
+# views) and #26161 (skip re-rendering unchanged point/spot shadow maps); openlands/vendor/README.md.
 # Drop on the Bevy release that ships both.
-bevy_core_pipeline = { path = "superfargoth/vendor/bevy_core_pipeline" }
-bevy_pbr = { path = "superfargoth/vendor/bevy_pbr" }
-bevy_render = { path = "superfargoth/vendor/bevy_render" }
+bevy_core_pipeline = { path = "openlands/vendor/bevy_core_pipeline" }
+bevy_pbr = { path = "openlands/vendor/bevy_pbr" }
+bevy_render = { path = "openlands/vendor/bevy_render" }
 # bevy_post_process and bevy_anti_alias 0.20.1 with bevyengine/bevy PRs #26210 and #26211 (a camera with
 # `AutoExposure` renders at its adapted exposure; TAA and DLSS histories follow it); their hunks in the other Bevy
-# crates here are marked too; superfargoth/vendor/README.md. Drop on the Bevy release that ships both.
-bevy_anti_alias = { path = "superfargoth/vendor/bevy_anti_alias" }
-bevy_post_process = { path = "superfargoth/vendor/bevy_post_process" }
-# bevy_grass 0.20.6, own patches for the floating origin (superfargoth/vendor/README.md); unchanged so far.
-bevy_grass = { path = "superfargoth/vendor/bevy_grass" }
-# bevy_hanabi 0.20.0, own patch (superfargoth/vendor/README.md): like effects merged into one batch are each drawn and
+# crates here are marked too; openlands/vendor/README.md. Drop on the Bevy release that ships both.
+bevy_anti_alias = { path = "openlands/vendor/bevy_anti_alias" }
+bevy_post_process = { path = "openlands/vendor/bevy_post_process" }
+# bevy_grass 0.20.6, own patches for the floating origin (openlands/vendor/README.md); unchanged so far.
+bevy_grass = { path = "openlands/vendor/bevy_grass" }
+# bevy_hanabi 0.20.0, own patch (openlands/vendor/README.md): like effects merged into one batch are each drawn and
 # sorted by their own distance (BG-643). Drop when upstream does.
-bevy_hanabi = { path = "superfargoth/vendor/bevy_hanabi" }
+bevy_hanabi = { path = "openlands/vendor/bevy_hanabi" }
 # bevy_light 0.20.1 with bevyengine/bevy#26962, bevy_camera 0.20.1 with #26294 and our dense visibility range table
-# (superfargoth/vendor/README.md): the sun's and the cameras' visibility scans on the main thread.
-bevy_light = { path = "superfargoth/vendor/bevy_light" }
-bevy_camera = { path = "superfargoth/vendor/bevy_camera" }
-# bevy_shader 0.20.1, own patch W2a (superfargoth/vendor/README.md): `ShaderCache::{prepare, finish}` + `ShaderJob`, so
+# (openlands/vendor/README.md): the sun's and the cameras' visibility scans on the main thread.
+bevy_light = { path = "openlands/vendor/bevy_light" }
+bevy_camera = { path = "openlands/vendor/bevy_camera" }
+# bevy_shader 0.20.1, own patch W2a (openlands/vendor/README.md): `ShaderCache::{prepare, finish}` + `ShaderJob`, so
 # shader composition runs outside the pipeline cache's shader lock (bevyengine/bevy#26152). Drop when upstream does.
-bevy_shader = { path = "superfargoth/vendor/bevy_shader" }
-# bevy_solari 0.20.1, own patch (superfargoth/vendor/README.md): the scene bind group exists whenever the TLAS
+bevy_shader = { path = "openlands/vendor/bevy_shader" }
+# bevy_solari 0.20.1, own patch (openlands/vendor/README.md): the scene bind group exists whenever the TLAS
 # has instances, lights or not (probe GI traces lightless interiors; Solari's lighting still skips them), plus
 # read-only scene counts. Drop when upstream builds the bind group without lights.
-bevy_solari = { path = "superfargoth/vendor/bevy_solari" }
+bevy_solari = { path = "openlands/vendor/bevy_solari" }
 # dlss_wgpu 6.0.0 facade with no NVIDIA code: NGX lives in the separately shipped plugin
-# (superfargoth/plugins/sf_dlss), loaded at runtime from <exe>/dlss/; superfargoth/vendor/README.md.
+# (openlands/plugins/ol_dlss), loaded at runtime from <exe>/dlss/; openlands/vendor/README.md.
 # Keep while the game is GPL.
-dlss_wgpu = { path = "superfargoth/vendor/dlss_wgpu" }
-# navmesh-rs 0.2.6, own patch (superfargoth/vendor/README.md): `DetachedQuery` public, so sf_nav_recast keeps each
+dlss_wgpu = { path = "openlands/vendor/dlss_wgpu" }
+# navmesh-rs 0.2.6, own patch (openlands/vendor/README.md): `DetachedQuery` public, so ol_nav_recast keeps each
 # sliced A* in its own job. Drop when upstream exposes detached (or self-owned) sliced A* state.
-navmesh-rs = { path = "superfargoth/vendor/navmesh-rs" }
-# infinitier_bik_decoder 0.1.0, own patch (superfargoth/vendor/README.md): what a damaged Bink stream asks for outside the
+navmesh-rs = { path = "openlands/vendor/navmesh-rs" }
+# infinitier_bik_decoder 0.1.0, own patch (openlands/vendor/README.md): what a damaged Bink stream asks for outside the
 # picture is an error, not a panic. Drop when upstream checks it.
-infinitier_bik_decoder = { path = "superfargoth/vendor/infinitier_bik_decoder" }
-# wgpu-core 30.0.2, own patch (superfargoth/vendor/README.md, docs/research/wgpu-pass-rewalk-2026-11-17.md): an
+infinitier_bik_decoder = { path = "openlands/vendor/infinitier_bik_decoder" }
+# wgpu-core 30.0.2, own patch (openlands/vendor/README.md, docs/research/wgpu-pass-rewalk-2026-11-17.md): an
 # opt-in, default-off switch so a render pass walks each bind group's textures once (`command::bind_group_walk`),
 # plus walk counters. Drop when upstream stops re-walking bind groups on rebind (gfx-rs/wgpu#9738).
-wgpu-core = { path = "superfargoth/vendor/wgpu-core" }
-# wgpu-hal 30.0.2 with gfx-rs/wgpu#11416 (open; superfargoth/vendor/README.md): staging buffers in host memory, not in the
+wgpu-core = { path = "openlands/vendor/wgpu-core" }
+# wgpu-hal 30.0.2 with gfx-rs/wgpu#11416 (open; openlands/vendor/README.md): staging buffers in host memory, not in the
 # card's own when Resizable BAR is on. Drop on the first wgpu release that carries it.
-wgpu-hal = { path = "superfargoth/vendor/wgpu-hal" }
+wgpu-hal = { path = "openlands/vendor/wgpu-hal" }
 # wesl 0.6.0 + wgsl-parse 0.6.0 with webgpu-tools/wesl-rs#320 (merged upstream 2026-10-08, not released): imported
 # modules link in a fixed order, so a shader composes to the same WGSL on every launch and the driver's shader cache
 # hits (it missed on every launch before; docs/ledger/perf.md 2026-12-06). Drop on the first wesl release after 0.6.0.
-wesl = { path = "superfargoth/vendor/wesl" }
-wgsl-parse = { path = "superfargoth/vendor/wgsl-parse" }
+wesl = { path = "openlands/vendor/wesl" }
+wgsl-parse = { path = "openlands/vendor/wgsl-parse" }
 # Our feature-unification crate in place of the crates.io stub (`workspace-hack` above).
-workspace-hack = { path = "superfargoth/crates/workspace-hack" }
+workspace-hack = { path = "openlands/crates/workspace-hack" }
 
 # delirium at the pinned commit with its `=0.20.0` Bevy pins widened to `0.20` (manifest only; sources untouched),
-# so the workspace takes Bevy 0.20.1 (bevyrrowind/vendor/README.md). Game-only, GPL-3.0-only. Drop when the fork's
+# so the workspace takes Bevy 0.20.1 (scrib/vendor/README.md). Game-only, GPL-3.0-only. Drop when the fork's
 # manifest allows 0.20.1.
 [patch."https://github.com/lihogloglo/delirium-physics-no-game"]
-delirium = { path = "bevyrrowind/vendor/delirium" }
+delirium = { path = "scrib/vendor/delirium" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
@@ -529,7 +529,7 @@ needless_pass_by_value = "allow"
 # Trait impls (e.g. Bevy's AssetReader) read best as `async fn` even when synchronous.
 unused_async_trait_impl = "allow"
 
-# Build profiles. See superfargoth/docs/ARCHITECTURE.md "Build performance".
+# Build profiles. See openlands/docs/ARCHITECTURE.md "Build performance".
 #
 # dev: our crates barely optimized (fast to rebuild), dependencies fully
 # optimized (built once, and Bevy is unusably slow at opt-level 0). Line
@@ -567,8 +567,8 @@ opt-level = 0
 [profile.dev.package.mw_records]
 opt-level = 2
 
-# The water solver (`sf_water::network`): minutes of plain arithmetic at opt-level 1, for the player and the tests.
-[profile.dev.package.sf_water]
+# The water solver (`ol_water::network`): minutes of plain arithmetic at opt-level 1, for the player and the tests.
+[profile.dev.package.ol_water]
 opt-level = 3
 
 # Full debug info for stepping through our code in a debugger.
@@ -581,7 +581,7 @@ debug = true
 inherits = "release"
 debug = "line-tables-only"
 
-# `profiling` plus `--features trace` (per-system CPU spans, bevyrrowind/docs/perf.md). Its own
+# `profiling` plus `--features trace` (per-system CPU spans, scrib/docs/perf.md). Its own
 # profile, so switching between the two never rebuilds the other.
 [profile.profiling-trace]
 inherits = "profiling"

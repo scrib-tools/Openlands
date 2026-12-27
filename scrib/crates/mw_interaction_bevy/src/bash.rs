@@ -19,10 +19,10 @@ use std::sync::Arc;
 use bevy_ecs::prelude::*;
 use bevy_log::info;
 use mw_interaction::RecordClass;
-use sf_interaction::InteractableDef;
-use sf_records::RecordId;
-use sf_tunables_bevy::{Id, Tunables};
-use sf_world::Placement;
+use ol_interaction::InteractableDef;
+use ol_records::RecordId;
+use ol_tunables_bevy::{Id, Tunables};
+use ol_world::Placement;
 
 /// `mw.rules.interaction.bash` (`mw_interaction::tunables::BASH`), read when a placement is indexed.
 #[derive(Resource, Clone, Copy, Debug)]
@@ -50,7 +50,7 @@ pub(crate) fn bashable(world: &World, p: &Placement) -> Option<RecordClass> {
     let class = if p.class == mw_world::source::CONTAINER {
         let organic = world.get_resource::<OrganicContainers>().is_some_and(|o| o.0.contains(&p.base.id));
         (!organic).then_some(RecordClass::Container)?
-    } else if p.class == sf_world::PlacementClass::Door {
+    } else if p.class == ol_world::PlacementClass::Door {
         RecordClass::Door
     } else {
         return None;
@@ -74,7 +74,7 @@ pub(crate) fn count(world: &mut World, p: &Placement, def: &InteractableDef) {
         return;
     }
     let mut log = world.get_resource_or_init::<BashLog>();
-    if p.class == sf_world::PlacementClass::Door {
+    if p.class == ol_world::PlacementClass::Door {
         log.doors += 1;
     } else {
         log.containers += 1;

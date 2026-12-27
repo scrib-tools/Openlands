@@ -1,8 +1,8 @@
 // Height fog and ground-fog banks (weather.md "Fog", F2): the uniform and
 // the closed-form optical depth, shared by the cloud trace (which marches the
 // banks' noise) and the composite (which applies the fog per pixel). The CPU
-// twin is `sf_atmos::fog` (change both together). F3's froxels and the
-// transparent materials' `sf_atmos::fog` function build on these terms.
+// twin is `ol_atmos::fog` (change both together). F3's froxels and the
+// transparent materials' `ol_atmos::fog` function build on these terms.
 
 // Field order is the layout: it matches `FogUniform` (render.rs).
 struct Fog {
@@ -34,7 +34,7 @@ struct Fog {
     // 1: the bank modulation is depth-aware (FOG-BANK): the cloud `dist` target's G and A hold
     // (distance, bank) pairs at the trace window's furthest and nearest depth (`bank_edges.wesl`).
     bank_edges: u32,
-    // The height layer's precipitation share, local to the camera (WE-23, `sf_atmos::FogLocal`): the share
+    // The height layer's precipitation share, local to the camera (WE-23, `ol_atmos::FogLocal`): the share
     // and 1 / its horizontal reach (1/m); both 0: one sky-wide layer.
     local_share: f32,
     local_reach_inv: f32,
@@ -43,7 +43,7 @@ struct Fog {
     valley: vec4<f32>,
 };
 
-// Below a layer's base its density stops growing past e^2 × (`sf_atmos::fog::MAX_EXPONENT`).
+// Below a layer's base its density stops growing past e^2 × (`ol_atmos::fog::MAX_EXPONENT`).
 const MAX_EXPONENT: f32 = 2.0;
 
 // Optical depth of the layer `density · e^(−(h − base) / falloff)` along a
@@ -65,7 +65,7 @@ fn layer_depth(density: f32, falloff: f32, base: f32, h0: f32, mu: f32, d: f32) 
 }
 
 // `layer_depth` weighted by `e^(−s / reach)`, `s = t·√(1 − μ²)` the horizontal distance from the camera,
-// over the ray's [t0, t0 + d] (`sf_atmos::FogLayer::optical_depth_local`): an exponential in t, so the
+// over the ray's [t0, t0 + d] (`ol_atmos::FogLayer::optical_depth_local`): an exponential in t, so the
 // same closed form with the rate k·μ + σ / reach.
 fn layer_depth_local(density: f32, falloff: f32, base: f32, h0: f32, mu: f32, t0: f32, d: f32, inv_reach: f32) -> f32 {
     if density <= 0.0 || d <= 0.0 {
@@ -84,7 +84,7 @@ fn layer_depth_local(density: f32, falloff: f32, base: f32, h0: f32, mu: f32, t0
 }
 
 // (height layer, bank layer before the noise) optical depths over the camera ray's [t0, t0 + d], the camera
-// at altitude `h_cam` (`sf_atmos::FogSettings::height_depth`): the height layer's precipitation share
+// at altitude `h_cam` (`ol_atmos::FogSettings::height_depth`): the height layer's precipitation share
 // (`local_share`) fades with the horizontal distance from the camera.
 fn fog_depths(f: Fog, h_cam: f32, mu: f32, t0: f32, d: f32) -> vec2<f32> {
     let h0 = h_cam + mu * t0;

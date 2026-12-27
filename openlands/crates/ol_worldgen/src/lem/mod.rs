@@ -7,7 +7,7 @@
 //! `07840f06fa49df612eccb9258099393bdd900eac`, 2025-09-10). Veloren's solver is itself a Rust port of `FastScape`
 //! (fastscapelib-fortran, GPL-3.0: `StreamPowerLaw.f90`, `find_mult_rec`) and of Cordonnier, Bovy, Braun, "A
 //! versatile, linear complexity algorithm for flow routing in topographies with depressions", Earth Surf. Dynam. 7,
-//! 2019. Notice: `superfargoth/THIRD_PARTY_NOTICES.md` "Veloren (erosion)".
+//! 2019. Notice: `openlands/THIRD_PARTY_NOTICES.md` "Veloren (erosion)".
 //!
 //! Kept (Veloren `erode`, `get_lakes`, `get_multi_rec`, `get_multi_drainage`):
 //!

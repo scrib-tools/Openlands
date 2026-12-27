@@ -1,9 +1,9 @@
-// sf_groundcover_bevy: the groundcover prepass / shadow vertex stage (groundcover.md "Renderers", GC-2;
+// ol_groundcover_bevy: the groundcover prepass / shadow vertex stage (groundcover.md "Renderers", GC-2;
 // `GroundcoverMaterial`, `MaterialExtension::{prepass_vertex_shader, deferred_vertex_shader}`). The prepass
 // fragment stays `StandardMaterial`'s (alpha mask from the base colour texture).
 //
 // Bevy's `bevy_pbr` `prepass/prepass.wesl` `vertex` (Bevy 0.20.0 as vendored in
-// `superfargoth/vendor/bevy_pbr/src/prepass/prepass.wesl` l.80-173) without skinning and morph targets, plus the
+// `openlands/vendor/bevy_pbr/src/prepass/prepass.wesl` l.80-173) without skinning and morph targets, plus the
 // main pass's fade and bend (`groundcover.wesl`; same functions, so depth matches the main pass exactly) and
 // a motion vector that includes the plant's own motion: `previous_world_position` is the same vertex bent by
 // last frame's wind field (`bent_prev`; batch instances never move, so the previous model matrix is the
@@ -21,7 +21,7 @@ import bevy_render::globals::Globals;
 import super::groundcover_common::{unpack_tag, fade_scale, instance_scale, bent_by, bent_prev, press_now, pressed_dir};
 
 // Every prepass view layout (with and without motion vectors, shadow views included) binds Bevy's globals at
-// group 0 binding 1 (`superfargoth/vendor/bevy_pbr/src/prepass/mod.rs` `PrepassPipeline` layouts); no Bevy
+// group 0 binding 1 (`openlands/vendor/bevy_pbr/src/prepass/mod.rs` `PrepassPipeline` layouts); no Bevy
 // WESL module declares it for the prepass (`mesh_view_bindings` has the main pass's binding 11).
 @group(0) @binding(1) var<uniform> globals: Globals;
 

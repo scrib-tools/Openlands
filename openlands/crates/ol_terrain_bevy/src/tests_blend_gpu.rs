@@ -3,7 +3,7 @@
 //! without a validation error (the pipeline layout fits this adapter); and the switch changes nothing of a mesh but its
 //! pipeline: same bind groups, slabs, batches and grouping.
 //!
-//! `cargo test -p sf_terrain_bevy --lib tests_blend_gpu -- --ignored --nocapture`: needs a GPU adapter, opens no window.
+//! `cargo test -p ol_terrain_bevy --lib tests_blend_gpu -- --ignored --nocapture`: needs a GPU adapter, opens no window.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -21,7 +21,7 @@ use bevy::render::{RenderApp, RenderPlugin};
 use bevy::window::ExitCondition;
 use bevy::winit::WinitPlugin;
 
-use sf_terrain::{LayerArrays, LayerCap, MacroProduct, TileProduct};
+use ol_terrain::{LayerArrays, LayerCap, MacroProduct, TileProduct};
 
 use super::{TerrainCamera, TerrainPlugin, TerrainSettings, TerrainTiles, TerrainWorld, TileCoord, WorldspaceId};
 

@@ -6,8 +6,8 @@ use mw_script::ast::VarType;
 use mw_script::{
     Env, FunctionTable, GlobalInstances, Interpreter, MemberLookup, Report, ScriptSet,
 };
-use sf_records::RecordId;
-use sf_rpg::{ActorKey, CharacterRpg, ConversationCtx, PlayerId, WorldRpg};
+use ol_records::RecordId;
+use ol_rpg::{ActorKey, CharacterRpg, ConversationCtx, PlayerId, WorldRpg};
 
 use crate::{
     CrimeCall, GameOp, GameRun, GameView, GlobalNumber, MwWorld, ScriptHost, ScriptReport, ScriptReports, ScriptVar,

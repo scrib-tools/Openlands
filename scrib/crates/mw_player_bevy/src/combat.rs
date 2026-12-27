@@ -1,5 +1,5 @@
 //! The player's combat glue (combat.md "C1b", combat-adapter.md "C1b: game items"): the
-//! framework's `sf_combat_bevy` on the player body, with `mw_combat`'s sword sheet.
+//! framework's `ol_combat_bevy` on the player body, with `mw_combat`'s sword sheet.
 //!
 //! - **Sheet.** [`mw_combat::SWORD_1H`] compiles at startup against the baked slot clips' lengths
 //!   ([`crate::PlayerClips`]); its rules and slots join the player's `ActionRules`, its weapon
@@ -16,7 +16,7 @@
 //!   ([`show_stance`]): its held weapon (`mw_actors_bevy::held::EquippedHeld`, e.g. a level's
 //!   `player_held`) mounts on `Weapon Bone` while drawn and hides while sheathed (the original
 //!   shows no sheaths), and the graph's `stance` follows (`mw_actors_bevy` `feed_stance`).
-//! - **Draw and sheathe clips.** F starts a [`Stance::Changing`] (`sf_character::ReadyChange`)
+//! - **Draw and sheathe clips.** F starts a [`Stance::Changing`] (`ol_character::ReadyChange`)
 //!   timed by the baked clip ([`StanceClips`]: `base_anim`'s `WeaponOneHand` equip / unequip
 //!   sections, the held weapon's class): the readiness flips at its `Equip Attach` /
 //!   `Unequip Detach` key, not at the press. Gameplay time: [`advance_stance`] runs on the fixed
@@ -25,7 +25,7 @@
 //!   over locomotion ([`play_stance`], playhead = the change's elapsed time), so the legs keep
 //!   walking. F during a change is ignored, and on a ladder; [`PutAway`] sheathes without it. No clip baked: the change is instant (the weapon
 //!   pops, as before).
-//! - **Lock-on.** `sf_combat_bevy::SfLockOnPlugin` (line of sight through the physics probe): the
+//! - **Lock-on.** `ol_combat_bevy::OlLockOnPlugin` (line of sight through the physics probe): the
 //!   player body is a `LockOwner`, the lock key ([`spawn_lock`], `Control::LockOn`: middle
 //!   mouse, R3) locks the best `Lockable` (the training dummies) and the third-person camera frames
 //!   it; `LockMarkerPlugin` draws the aim cursor on the target's chest (both views): the HUD
@@ -33,7 +33,7 @@
 //!   (`crate::hud`), so one cursor shows.
 //! - **First person** ([`face_view`]): with the player camera in first person the commands carry
 //!   `face_view`: attacks square up to the view and their `Turn` windows steer onto the soft-aim
-//!   target (`SfLockOnPlugin`'s soft aim: nearest dummy within 3 m and +-30 deg of the view, picked
+//!   target (`OlLockOnPlugin`'s soft aim: nearest dummy within 3 m and +-30 deg of the view, picked
 //!   in the attack's first 1/6 s), and the lock key does nothing (a held lock breaks). Third person
 //!   unlocked soft-aims around the stick or facing.
 //! - **Guard** (combat.md "C2b"): the guard key (right mouse, L1; `Control::Guard`, held) raises
@@ -51,26 +51,26 @@ use bevy_enhanced_input::prelude::*;
 use bevy_log::prelude::*;
 use bevy_time::prelude::*;
 use bevy_time::Fixed;
-use sf_action::{ActionClass, ClassSet};
+use ol_action::{ActionClass, ClassSet};
 use mw_game_core::player::PlayerAvatar;
-use sf_action_bevy::{ActionCharacter, PlayerInput};
-use sf_anim::RootMotionMode;
-use sf_anim_bevy::Animator;
-use sf_anim_graph::{MontageClip, SlotId, SlotRequest};
+use ol_action_bevy::{ActionCharacter, PlayerInput};
+use ol_anim::RootMotionMode;
+use ol_anim_bevy::Animator;
+use ol_anim_graph::{MontageClip, SlotId, SlotRequest};
 use mw_combat::modern::RuleSet;
-use sf_character::{Readiness, ReadyChange, ReadyClip};
-use sf_character_bevy::{CharacterReadiness, CharacterSystems};
-use sf_combat::{
+use ol_character::{Readiness, ReadyChange, ReadyClip};
+use ol_character_bevy::{CharacterReadiness, CharacterSystems};
+use ol_combat::{
     CombatRules, CompiledSheet, Contact, Fighter, Outcome, PoolDelta, RegenState, SocketTracks, Swing, SwingPlan, WeaponShape,
 };
-use sf_combat_bevy::{
-    CombatData, CombatSystems, Combatant, LockMarkerPlugin, LockMarkerTemplate, LockOwner, SfCombatPlugin, SfLockOnPlugin,
+use ol_combat_bevy::{
+    CombatData, CombatSystems, Combatant, LockMarkerPlugin, LockMarkerTemplate, LockOwner, OlCombatPlugin, OlLockOnPlugin,
 };
 /// The enemy bar options (C30), for the test levels' keys.
-pub use sf_combat_bevy::{CombatGizmos, CombatHudSettings};
-use sf_camera::ViewChoice;
-use sf_camera_bevy::PlayerCamera;
-use sf_physics_bevy::Physics;
+pub use ol_combat_bevy::{CombatGizmos, CombatHudSettings};
+use ol_camera::ViewChoice;
+use ol_camera_bevy::PlayerCamera;
+use ol_physics_bevy::Physics;
 
 use crate::avatar::PlayerFeed;
 use crate::{PLAYER_CHARACTER, PlayerBody, PlayerClips};
@@ -98,7 +98,7 @@ impl CombatRules for ModernRules {
     fn can_start(&self, who: &Fighter, class: ActionClass) -> bool {
         self.0.can_start(who, class)
     }
-    fn cost(&self, who: &Fighter, paid: sf_combat::Paid, base: f32, strength: f32) -> PoolDelta {
+    fn cost(&self, who: &Fighter, paid: ol_combat::Paid, base: f32, strength: f32) -> PoolDelta {
         self.0.cost(who, paid, base, strength)
     }
     fn own_difficulty(&self) -> bool {
@@ -132,7 +132,7 @@ impl ArmedClass {
     /// (its own is missing or broken) strikes as the sword does.
     #[must_use]
     pub fn shoots(&self) -> bool {
-        self.row.launcher() && self.sheet.moves.moves.values().any(|m| m.hits.iter().any(|h| h.source == sf_combat::HitSource::Shot))
+        self.row.launcher() && self.sheet.moves.moves.values().any(|m| m.hits.iter().any(|h| h.source == ol_combat::HitSource::Shot))
     }
 }
 
@@ -182,7 +182,7 @@ impl PlayerCombat {
 /// ([`crate::fighter_arms`]). `class` indexes [`PlayerCombat::classes`].
 #[derive(Component, Clone, Debug, Default, PartialEq, Eq)]
 pub struct Wielded {
-    pub weapon: Option<sf_records::RecordId>,
+    pub weapon: Option<ol_records::RecordId>,
     pub class: usize,
 }
 
@@ -224,10 +224,10 @@ impl ClipSource {
 #[allow(clippy::struct_excessive_bools)] // independent switches, one tunable each
 pub struct CombatTuning {
     pub source: ClipSource,
-    /// Shake, kick, cues and rumble of a landed hit ([`sf_combat::feel::ENABLED`]); its numbers are [`Self::feel`].
+    /// Shake, kick, cues and rumble of a landed hit ([`ol_combat::feel::ENABLED`]); its numbers are [`Self::feel`].
     pub hit_feel: bool,
     /// The hit feel table's built-in values (`combat.feel.*`), under its rows.
-    pub feel: sf_combat::FeelTuning,
+    pub feel: ol_combat::FeelTuning,
     pub windows: mw_combat::windows::WindowParams,
     pub accent: mw_combat::accent::AccentParams,
     /// Morrowind poise (C3a-mw): pool formula and the framework's poise numbers.
@@ -238,7 +238,7 @@ pub struct CombatTuning {
     pub weapon_damage: bool,
     /// A creature's attack deals its record's own damage ([`mw_combat::modern::CREATURE_DAMAGE`]; `crate::defense`).
     pub creature_damage: bool,
-    /// Launchers play their own sheet and shoot ([`sf_combat::ranged::ENABLED`]). A draw or a flight under way when it goes
+    /// Launchers play their own sheet and shoot ([`ol_combat::ranged::ENABLED`]). A draw or a flight under way when it goes
     /// off is finished.
     pub ranged: bool,
     /// NPCs shoot theirs too ([`mw_combat::ranged::NPC_ENABLED`]); see [`Self::npcs_shoot`].
@@ -252,8 +252,8 @@ pub struct CombatTuning {
     pub npc: mw_combat::npc::NpcParams,
     /// Equip load (C27): the Morrowind ratio's share and the framework's roll tiers.
     pub load: mw_combat::load::LoadParams,
-    pub load_tiers: sf_combat::LoadTiers,
-    /// A creature move travelling at least this far is the rig's charged lunge (C6f, [`sf_combat::creature::LUNGE_M`]).
+    pub load_tiers: ol_combat::LoadTiers,
+    /// A creature move travelling at least this far is the rig's charged lunge (C6f, [`ol_combat::creature::LUNGE_M`]).
     pub lunge_m: f32,
     /// How far a landed hit is heard (C15, `mw_combat::noise`).
     pub noise: mw_combat::noise::NoiseParams,
@@ -265,15 +265,15 @@ impl Default for CombatTuning {
     fn default() -> Self {
         Self {
             source: ClipSource::default(),
-            hit_feel: sf_combat_bevy::HitFeelSettings::default().enabled,
-            feel: sf_combat::FeelTuning::default(),
+            hit_feel: ol_combat_bevy::HitFeelSettings::default().enabled,
+            feel: ol_combat::FeelTuning::default(),
             windows: mw_combat::windows::WindowParams::default(),
             accent: mw_combat::accent::AccentParams::default(),
             poise: mw_combat::poise::PoiseParams::default(),
             knockdown_impulse_per_mv: mw_combat::react::KNOCKDOWN_IMPULSE_PER_MV.default_value(),
             weapon_damage: mw_combat::modern::WEAPON_DAMAGE.default_value(),
             creature_damage: mw_combat::modern::CREATURE_DAMAGE.default_value(),
-            ranged: sf_combat::ranged::ENABLED.default_value(),
+            ranged: ol_combat::ranged::ENABLED.default_value(),
             ranged_npc: mw_combat::ranged::NPC_ENABLED.default_value(),
             ranged_npc_melee: (mw_combat::ranged::NPC_MELEE_M.default_value(), mw_combat::ranged::NPC_MELEE_S.default_value()),
             creature_limbs: mw_combat::modern::CREATURE_LIMBS.default_value(),
@@ -281,8 +281,8 @@ impl Default for CombatTuning {
             noise: mw_combat::noise::NoiseParams::default(),
             tint: mw_combat::tint::HitTintParams::default(),
             load: mw_combat::load::LoadParams::default(),
-            load_tiers: sf_combat::LoadTiers::default(),
-            lunge_m: sf_combat::creature::LUNGE_M.default_value(),
+            load_tiers: ol_combat::LoadTiers::default(),
+            lunge_m: ol_combat::creature::LUNGE_M.default_value(),
         }
     }
 }
@@ -305,9 +305,9 @@ impl CombatTuning {
     }
 
     /// [`Self::windows`] and [`Self::accent`] from `read` (the tunables store's live values).
-    pub fn read_tunables(&mut self, read: impl Fn(&mw_combat::sf_tunables::Def<f32>) -> f32) {
+    pub fn read_tunables(&mut self, read: impl Fn(&mw_combat::ol_tunables::Def<f32>) -> f32) {
         self.windows = mw_combat::windows::WindowParams::from_values(&read);
-        self.feel = sf_combat::FeelTuning::from_values(&read);
+        self.feel = ol_combat::FeelTuning::from_values(&read);
         self.accent = mw_combat::accent::AccentParams::from_values(&read);
         self.poise = mw_combat::poise::PoiseParams::from_values(&read);
         self.knockdown_impulse_per_mv = read(&mw_combat::react::KNOCKDOWN_IMPULSE_PER_MV);
@@ -315,8 +315,8 @@ impl CombatTuning {
         self.noise = mw_combat::noise::NoiseParams::from_values(&read);
         self.tint = mw_combat::tint::HitTintParams::from_values(&read);
         self.load = mw_combat::load::LoadParams::from_values(&read);
-        self.load_tiers = sf_combat::LoadTiers::from_values(&read);
-        self.lunge_m = read(&sf_combat::creature::LUNGE_M);
+        self.load_tiers = ol_combat::LoadTiers::from_values(&read);
+        self.lunge_m = read(&ol_combat::creature::LUNGE_M);
         self.ranged_npc_melee = (read(&mw_combat::ranged::NPC_MELEE_M), read(&mw_combat::ranged::NPC_MELEE_S));
     }
 }
@@ -324,7 +324,7 @@ impl CombatTuning {
 /// The tunables [`CombatTuning`] reads: the cook's windows, rates and step-in, the reactions, the accents, poise, then
 /// the knockdown push, then the NPC fighters' promotion, then the combat noise, then the hit stagger tints, then the equip load (the game's
 /// share, the framework's tiers).
-pub fn live_tunables() -> impl Iterator<Item = &'static mw_combat::sf_tunables::Def<f32>> {
+pub fn live_tunables() -> impl Iterator<Item = &'static mw_combat::ol_tunables::Def<f32>> {
     mw_combat::windows::TUNABLES
         .into_iter()
         .chain(mw_combat::react::TUNABLES)
@@ -336,26 +336,26 @@ pub fn live_tunables() -> impl Iterator<Item = &'static mw_combat::sf_tunables::
         .chain(mw_combat::tint::TUNABLES)
         .chain(mw_combat::push::TUNABLES)
         .chain(mw_combat::load::TUNABLES)
-        .chain(sf_combat::load::TUNABLES)
+        .chain(ol_combat::load::TUNABLES)
 }
 
 /// The framework's and the game's combat tunables, for the game catalog (`mw_devtools_bevy` `CATALOG`).
 pub use mw_combat::ALL_TUNABLES as MW_COMBAT_TUNABLES;
-pub use sf_combat::ALL_TUNABLES as SF_COMBAT_TUNABLES;
+pub use ol_combat::ALL_TUNABLES as OL_COMBAT_TUNABLES;
 
 /// Registers every combat tunable (BG-126: by the combat plugin, not a test level), so the
 /// console, `--set`, presets and mods reach them.
 pub fn register_tunables(app: &mut App) {
-    use sf_console_bevy::sf_tunables_bevy::TunablesAppExt;
-    app.register_tunables(SF_COMBAT_TUNABLES).register_tunables(MW_COMBAT_TUNABLES);
+    use ol_console_bevy::ol_tunables_bevy::TunablesAppExt;
+    app.register_tunables(OL_COMBAT_TUNABLES).register_tunables(MW_COMBAT_TUNABLES);
 }
 
 /// Copies the live tunables ([`live_tunables`]) into [`CombatTuning`] and the [`ModernRules`] when the store changed (and on
 /// the first frame, so the builtin mod's values replace the declared defaults). What the engine's combat plugins own they
-/// follow themselves (`sf_combat_bevy`, `tuning.rs`).
+/// follow themselves (`ol_combat_bevy`, `tuning.rs`).
 #[allow(clippy::needless_pass_by_value)] // system parameters
 pub fn read_tunables(
-    tunables: Option<Res<sf_console_bevy::sf_tunables_bevy::Tunables>>,
+    tunables: Option<Res<ol_console_bevy::ol_tunables_bevy::Tunables>>,
     mut tuning: ResMut<CombatTuning>,
     rules: Option<ResMut<ModernRules>>,
     mut seen: Local<Option<u64>>,
@@ -365,14 +365,14 @@ pub fn read_tunables(
         return;
     }
     *seen = Some(tunables.revision());
-    let read = |d: &mw_combat::sf_tunables::Def<f32>| tunables.id_of(d).map_or_else(|_| d.default_value(), |id| tunables.read(id));
+    let read = |d: &mw_combat::ol_tunables::Def<f32>| tunables.id_of(d).map_or_else(|_| d.default_value(), |id| tunables.read(id));
     let mut next = *tuning;
     next.read_tunables(read);
-    let switch = |d: &mw_combat::sf_tunables::Def<bool>| tunables.id_of(d).map_or_else(|_| d.default_value(), |id| tunables.read(id));
-    next.hit_feel = switch(&sf_combat::feel::ENABLED);
+    let switch = |d: &mw_combat::ol_tunables::Def<bool>| tunables.id_of(d).map_or_else(|_| d.default_value(), |id| tunables.read(id));
+    next.hit_feel = switch(&ol_combat::feel::ENABLED);
     next.weapon_damage = switch(&mw_combat::modern::WEAPON_DAMAGE);
     next.creature_damage = switch(&mw_combat::modern::CREATURE_DAMAGE);
-    next.ranged = switch(&sf_combat::ranged::ENABLED);
+    next.ranged = switch(&ol_combat::ranged::ENABLED);
     next.ranged_npc = switch(&mw_combat::ranged::NPC_ENABLED);
     next.creature_limbs = switch(&mw_combat::modern::CREATURE_LIMBS);
     if next != *tuning {
@@ -418,7 +418,7 @@ pub fn retune_sheet(
     tuning: Res<CombatTuning>,
     clips: Res<SheetClips>,
     mut cooked: Local<Option<(ClipSource, mw_combat::windows::WindowParams)>>,
-    mut rules: ResMut<sf_action_bevy::ActionRules>,
+    mut rules: ResMut<ol_action_bevy::ActionRules>,
     mut data: ResMut<CombatData>,
     mut player: ResMut<PlayerCombat>,
     rigs: Option<Res<crate::creature_fighters::RigRules>>,
@@ -452,10 +452,10 @@ pub fn retune_sheet(
 #[allow(clippy::needless_pass_by_value)]
 pub fn follow_tuning(
     tuning: Res<CombatTuning>,
-    mut feel: ResMut<sf_combat_bevy::HitFeelSettings>,
+    mut feel: ResMut<ol_combat_bevy::HitFeelSettings>,
     avatar_slots: Option<ResMut<crate::avatar::AvatarSlots>>,
     data: Option<ResMut<CombatData>>,
-    load_tiers: Option<ResMut<sf_combat_bevy::CombatLoadTiers>>,
+    load_tiers: Option<ResMut<ol_combat_bevy::CombatLoadTiers>>,
 ) {
     if let Some(mut tiers) = load_tiers
         && tiers.0 != tuning.load_tiers
@@ -608,7 +608,7 @@ fn compile_sheet(text: &str, clips: &PlayerClips, p: &mw_combat::windows::Window
     let cooked = mw_combat::windows::cook_sheet(&mut def, &|slot| strike_keys(clips, slot), p);
     let shots = mw_combat::windows::cook_shot(&mut def, &|draw, loose| shot_keys(clips, draw, loose), p);
     info!("combat: sheet {} cooks {cooked:?} and shots {shots:?} from the clips' text keys", def.id);
-    match sf_combat::compile(&def, &len) {
+    match ol_combat::compile(&def, &len) {
         Ok(sheet) => {
             for w in &sheet.warnings {
                 warn!("combat sheet {}: {w}", sheet.id);
@@ -634,16 +634,16 @@ pub fn sockets(clips: &PlayerClips, sheet: &CompiledSheet) -> SocketTracks {
         return SocketTracks::default();
     };
     let slots = || clips.slots.iter().filter(|c| sheet.slots.iter().any(|(s, _)| *s == c.slot));
-    let mut out = sf_combat_bevy::socket_tracks(skeleton, bone, slots().map(|c| (sf_action::SlotKey::of(&c.slot), &*c.clip)));
+    let mut out = ol_combat_bevy::socket_tracks(skeleton, bone, slots().map(|c| (ol_action::SlotKey::of(&c.slot), &*c.clip)));
     let Some(set) = hurt_limbs(clips) else {
         warn!("combat: the humanoid skeleton has no cooked ragdoll; hurt volumes are the capsule");
         return out;
     };
     let joints: Vec<usize> = set.joints.iter().map(|&j| usize::from(j)).collect();
     #[allow(clippy::cast_precision_loss)]
-    let hz = sf_action::TICK_HZ as f32;
+    let hz = ol_action::TICK_HZ as f32;
     for c in slots() {
-        out.insert_hurt(sf_action::SlotKey::of(&c.slot), sf_anim::sample_joint_tracks(skeleton, &c.clip, &joints, hz));
+        out.insert_hurt(ol_action::SlotKey::of(&c.slot), ol_anim::sample_joint_tracks(skeleton, &c.clip, &joints, hz));
     }
     info!("combat: {} hurt limbs on {} joints, {} regions; bound radius {:.2} m", set.limbs.len(), set.joints.len(), set.regions.len(), set.bound.2);
     out.set_limbs(sheet.key, set);
@@ -654,32 +654,32 @@ pub fn sockets(clips: &PlayerClips, sheet: &CompiledSheet) -> SocketTracks {
 /// at rest by the stance clip's first frame (else the skeleton's rest pose). `None`: no skeleton
 /// or no ragdoll.
 #[must_use]
-pub fn hurt_limbs(clips: &PlayerClips) -> Option<sf_combat::HurtSet> {
+pub fn hurt_limbs(clips: &PlayerClips) -> Option<ol_combat::HurtSet> {
     Some(rig_limbs(clips.skeleton.as_deref()?, clips.ragdoll.as_deref()?, clips.rest.as_deref()))
 }
 
 /// Any rig's per-limb hurt shapes ([`hurt_limbs`]), a creature's too: `rest` is the clip whose first frame it stands in.
 #[must_use]
-pub fn rig_limbs(skeleton: &sf_anim::Skeleton, ragdoll: &sf_physics_bevy::sf_ragdoll::RagdollDef, rest: Option<&sf_anim::Clip>) -> sf_combat::HurtSet {
-    let shapes = sf_physics_bevy::sf_ragdoll::ShapeSet::from_ragdoll(ragdoll, skeleton);
+pub fn rig_limbs(skeleton: &ol_anim::Skeleton, ragdoll: &ol_physics_bevy::ol_ragdoll::RagdollDef, rest: Option<&ol_anim::Clip>) -> ol_combat::HurtSet {
+    let shapes = ol_physics_bevy::ol_ragdoll::ShapeSet::from_ragdoll(ragdoll, skeleton);
     let all: Vec<usize> = (0..skeleton.len()).collect();
-    let rest: Vec<sf_anim::Trs> = match rest {
-        Some(clip) => sf_anim::sample_joint_tracks(skeleton, clip, &all, 1.0).frame(0).to_vec(),
+    let rest: Vec<ol_anim::Trs> = match rest {
+        Some(clip) => ol_anim::sample_joint_tracks(skeleton, clip, &all, 1.0).frame(0).to_vec(),
         None => skeleton.rest_model().iter().map(|m| {
             let (scale, rotation, translation) = m.to_scale_rotation_translation();
-            sf_anim::Trs { translation, rotation, scale }
+            ol_anim::Trs { translation, rotation, scale }
         }).collect(),
     };
-    sf_combat::HurtSet::from_capsules(shapes.capsules(), ragdoll.regions.clone(), &rest)
+    ol_combat::HurtSet::from_capsules(shapes.capsules(), ragdoll.regions.clone(), &rest)
 }
 
 /// Adds `sheet`'s NPC tactics table (the `text` of the file at `path`, as the VFS serves it) to the fighters' book; the
 /// telegraph lint (C6d) goes to the log. A table that doesn't parse is logged; without the sword's its fighters only steer.
 pub(crate) fn load_npc_tactics(app: &mut App, sheet: &CompiledSheet, path: &str, text: &str) {
-    let floors = sf_combat::lint::TelegraphFloors::default();
-    let Some(tactics) = sf_combat_bevy::npc::load_tactics(path, text, sheet, &floors) else { return };
+    let floors = ol_combat::lint::TelegraphFloors::default();
+    let Some(tactics) = ol_combat_bevy::npc::load_tactics(path, text, sheet, &floors) else { return };
     info!("combat: tactics for {} with {} rows", sheet.id, tactics.rows.len());
-    app.world_mut().get_resource_or_init::<sf_combat_bevy::npc::TacticsBook>().insert(sheet, tactics);
+    app.world_mut().get_resource_or_init::<ol_combat_bevy::npc::TacticsBook>().insert(sheet, tactics);
 }
 
 /// The tactics tables of `classes`' own sheets, those that have a file ([`crate::PlayerFiles::class_tactics`]).
@@ -699,45 +699,45 @@ pub fn load_class_tactics(app: &mut App, classes: &[ArmedClass], files: &crate::
 
 /// The difficulty steps of `text` ([`crate::PlayerFiles::difficulty`]) into what the options and the fight read.
 pub fn load_difficulty(app: &mut App, text: &str) {
-    match sf_combat::difficulty::DifficultyTable::from_ron(text) {
-        Ok(table) => app.world_mut().get_resource_or_init::<sf_combat_bevy::settings::CombatDifficulty>().table = table,
-        Err(e) => warn!("combat: {}: {e}; the framework's steps are used", sf_combat::difficulty::BUILTIN_PATH),
+    match ol_combat::difficulty::DifficultyTable::from_ron(text) {
+        Ok(table) => app.world_mut().get_resource_or_init::<ol_combat_bevy::settings::CombatDifficulty>().table = table,
+        Err(e) => warn!("combat: {}: {e}; the framework's steps are used", ol_combat::difficulty::BUILTIN_PATH),
     }
 }
 
 /// The combat plugin, data and the player's glue systems. Called from [`crate::add`].
 pub fn add(app: &mut App, sheet: Option<CompiledSheet>, clips: &PlayerClips) {
-    if !app.is_plugin_added::<SfCombatPlugin<ModernRules>>() {
-        app.add_plugins(SfCombatPlugin::<ModernRules>::default());
+    if !app.is_plugin_added::<OlCombatPlugin<ModernRules>>() {
+        app.add_plugins(OlCombatPlugin::<ModernRules>::default());
     }
     // The NPC fighters' glue (combat-npc.md "Duelist (C6e)"): whoever gets an `NpcEngage` fights by the tactics below.
-    if !app.is_plugin_added::<sf_combat_bevy::npc::NpcFightPlugin>() {
-        app.add_plugins(sf_combat_bevy::npc::NpcFightPlugin);
+    if !app.is_plugin_added::<ol_combat_bevy::npc::NpcFightPlugin>() {
+        app.add_plugins(ol_combat_bevy::npc::NpcFightPlugin);
     }
-    if !app.is_plugin_added::<SfLockOnPlugin<Physics>>() {
-        app.add_plugins(SfLockOnPlugin::<Physics>::default());
+    if !app.is_plugin_added::<OlLockOnPlugin<Physics>>() {
+        app.add_plugins(OlLockOnPlugin::<Physics>::default());
     }
     // Projectiles in flight (C8a): what flies is launched by its owner (`mw_rpg_bevy::cast::bolts`,
     // `mw_rpg_bevy::shot`). A run over another ground probe has added its own before.
-    if !app.world().contains_resource::<sf_combat_bevy::projectile::Projectiles>() {
-        app.add_plugins(sf_combat_bevy::projectile::SfProjectilePlugin::<Physics>::default());
+    if !app.world().contains_resource::<ol_combat_bevy::projectile::Projectiles>() {
+        app.add_plugins(ol_combat_bevy::projectile::OlProjectilePlugin::<Physics>::default());
     }
     if !app.is_plugin_added::<LockMarkerPlugin>() {
         app.add_plugins(LockMarkerPlugin);
     }
     // The player death cycle (player-death.md); the body carries `DeathCycle` (`spawn_body`).
-    if !app.is_plugin_added::<sf_death_bevy::SfDeathPlugin>() {
-        app.add_plugins(sf_death_bevy::SfDeathPlugin);
+    if !app.is_plugin_added::<ol_death_bevy::OlDeathPlugin>() {
+        app.add_plugins(ol_death_bevy::OlDeathPlugin);
     }
     // Enemy target and boss bars (C30; their options rows come with the settings plugin below).
-    if !app.is_plugin_added::<sf_combat_bevy::EnemyBarsPlugin>() {
-        app.add_plugins(sf_combat_bevy::EnemyBarsPlugin);
+    if !app.is_plugin_added::<ol_combat_bevy::EnemyBarsPlugin>() {
+        app.add_plugins(ol_combat_bevy::EnemyBarsPlugin);
     }
     // Difficulty and assists from the options screen (C28c): the steps are the game's file (a mod's layer wins), there before the
     // plugin makes the options rows of them.
     load_difficulty(app, &clips.files.difficulty);
-    if !app.is_plugin_added::<sf_combat_bevy::settings::CombatSettingsPlugin>() {
-        app.add_plugins(sf_combat_bevy::settings::CombatSettingsPlugin);
+    if !app.is_plugin_added::<ol_combat_bevy::settings::CombatSettingsPlugin>() {
+        app.add_plugins(ol_combat_bevy::settings::CombatSettingsPlugin);
     }
     app.init_resource::<ModernRules>();
     register_tunables(app);
@@ -780,9 +780,9 @@ pub fn add(app: &mut App, sheet: Option<CompiledSheet>, clips: &PlayerClips) {
         .add_systems(Update, ((read_tunables.before(retune_sheet).before(follow_tuning), retune_sheet, follow_tuning).before(CharacterSystems), player_item_use))
         .init_resource::<BladeFits>()
         .add_systems(Update, ((arm, ready_weapon, put_away, show_stance).chain().after(crate::apply_mode).before(CharacterSystems), tag_crosshair, fit_blades.after(CharacterSystems)))
-        .add_systems(RunFixedMainLoop, face_view.in_set(sf_action_bevy::ActionSystems::Gather))
+        .add_systems(RunFixedMainLoop, face_view.in_set(ol_action_bevy::ActionSystems::Gather))
         .add_systems(FixedUpdate, (advance_stance, withhold_item, withhold_cast, withhold_shot).chain().before(CombatSystems::Gate))
-        .add_systems(PostUpdate, play_stance.after(crate::avatar::feed::<Physics>).in_set(sf_anim_bevy::AnimSystems::Probe));
+        .add_systems(PostUpdate, play_stance.after(crate::avatar::feed::<Physics>).in_set(ol_anim_bevy::AnimSystems::Probe));
     #[cfg(feature = "debug")]
     app.add_systems(Update, toggle_gizmos.in_set(mw_game_core::dev_keys::DevLetterKeys));
 }
@@ -807,7 +807,7 @@ pub(crate) fn face_view(cameras: Query<&PlayerCamera>, mut players: Query<&mut P
 }
 
 /// The HUD crosshair, once built, is the lock marker's template (the marker copies its look).
-pub(crate) fn tag_crosshair(mut commands: Commands, huds: Query<&sf_ui_screens::hud::HudParts, Added<sf_ui_screens::hud::HudParts>>) {
+pub(crate) fn tag_crosshair(mut commands: Commands, huds: Query<&ol_ui_screens::hud::HudParts, Added<ol_ui_screens::hud::HudParts>>) {
     for parts in &huds {
         commands.entity(parts.crosshair()).insert(LockMarkerTemplate);
     }
@@ -820,21 +820,21 @@ pub(crate) fn tag_crosshair(mut commands: Commands, huds: Query<&sf_ui_screens::
 pub struct HeldPoints(pub std::sync::Arc<ReadPoints>);
 
 /// [`HeldPoints`]' reader: an item's model vertices in its mount's frame.
-pub type ReadPoints = dyn Fn(&sf_character::HeldItem) -> Option<Vec<bevy_math::Vec3>> + Send + Sync;
+pub type ReadPoints = dyn Fn(&ol_character::HeldItem) -> Option<Vec<bevy_math::Vec3>> + Send + Sync;
 
 /// Fitted blades by sheet, item and model (each read once per sheet, whose segment they are fitted from), and the sheet
 /// each combatant's blade was last fitted from.
 #[derive(Resource, Default)]
 pub struct BladeFits {
-    fits: std::collections::HashMap<(sf_action::MovesetKey, String), WeaponShape>,
-    worn: std::collections::HashMap<Entity, sf_action::MovesetKey>,
+    fits: std::collections::HashMap<(ol_action::MovesetKey, String), WeaponShape>,
+    worn: std::collections::HashMap<Entity, ol_action::MovesetKey>,
 }
 
 /// The blade a combatant swings for what it holds: its sheet's segment refitted to the main-hand
-/// item's reach (`sf_combat::WeaponShape::fit`), the sheet's own when it holds none or no fit.
+/// item's reach (`ol_combat::WeaponShape::fit`), the sheet's own when it holds none or no fit.
 #[must_use]
-pub fn held_blade(sheet: WeaponShape, held: &[sf_character::HeldItem], points: impl Fn(&sf_character::HeldItem) -> Option<Vec<bevy_math::Vec3>>) -> (WeaponShape, Option<sf_records::RecordId>) {
-    let Some(item) = held.iter().find(|h| h.hand == sf_character::Hand::Main && h.drawn.is_some()) else { return (sheet, None) };
+pub fn held_blade(sheet: WeaponShape, held: &[ol_character::HeldItem], points: impl Fn(&ol_character::HeldItem) -> Option<Vec<bevy_math::Vec3>>) -> (WeaponShape, Option<ol_records::RecordId>) {
+    let Some(item) = held.iter().find(|h| h.hand == ol_character::Hand::Main && h.drawn.is_some()) else { return (sheet, None) };
     points(item).and_then(|p| sheet.fit(p)).map_or((sheet, None), |w| (w, Some(item.item.clone())))
 }
 
@@ -847,7 +847,7 @@ pub fn fit_blades(
     points: Option<Res<HeldPoints>>,
     data: Res<CombatData>,
     mut fits: ResMut<BladeFits>,
-    held: Query<Ref<sf_character_bevy::HeldProps>>,
+    held: Query<Ref<ol_character_bevy::HeldProps>>,
     mut combatants: Query<(Entity, &mut Combatant, Option<&Children>)>,
 ) {
     let Some(points) = points else { return };
@@ -863,8 +863,8 @@ pub fn fit_blades(
             }
             let Some(sheet) = data.movesets.sheets.get(&moveset).map(|s| s.weapon) else { continue };
             worn.insert(owner, moveset);
-            let items: Vec<sf_character::HeldItem> = props.props.iter().map(|p| p.item.clone()).collect();
-            let main = items.iter().find(|h| h.hand == sf_character::Hand::Main && h.drawn.is_some()).cloned();
+            let items: Vec<ol_character::HeldItem> = props.props.iter().map(|p| p.item.clone()).collect();
+            let main = items.iter().find(|h| h.hand == ol_character::Hand::Main && h.drawn.is_some()).cloned();
             let weapon = main.map_or(sheet, |item| {
                 *fits.entry((moveset, format!("{}|{}", item.item, item.model))).or_insert_with(|| {
                     let (w, fitted) = held_blade(sheet, std::slice::from_ref(&item), &*points.0);
@@ -883,7 +883,7 @@ pub fn fit_blades(
     }
 }
 
-/// Dev key for the combat gizmos (`sf_combat_bevy::CombatGizmos`; G is the physics colliders).
+/// Dev key for the combat gizmos (`ol_combat_bevy::CombatGizmos`; G is the physics colliders).
 #[cfg(feature = "debug")]
 pub const GIZMOS_KEY: bevy_input::keyboard::KeyCode = bevy_input::keyboard::KeyCode::KeyO;
 
@@ -951,8 +951,8 @@ fn arm(
 
 /// The lock-on action on the player's `PlayerControls` context `body`, bound from `keymap`
 /// (`Control::LockOn`; called with the other bindings, so a rebind respawns it too).
-pub(crate) fn spawn_lock(commands: &mut Commands, keymap: &sf_ui::Keymap, body: Entity) {
-    let lock = sf_combat_bevy::spawn_lock_action(commands, body);
+pub(crate) fn spawn_lock(commands: &mut Commands, keymap: &ol_ui::Keymap, body: Entity) {
+    let lock = ol_combat_bevy::spawn_lock_action(commands, body);
     mw_controls_bevy::bind(commands, keymap, mw_controls_bevy::Control::LockOn, lock, |_, _| {});
 }
 
@@ -969,7 +969,7 @@ fn set_stance(stance: &mut Stance, combatant: &mut Combatant, to: Stance) {
 
 /// The item the use-item press consumes is ready (C32; combat-adapter.md "Consumables (C32)"): the
 /// inventory host keeps it while its quick stack has a piece left and answers the drink's
-/// `sf_combat_bevy::ItemUse`. Without it (or not ready) the press does nothing.
+/// `ol_combat_bevy::ItemUse`. Without it (or not ready) the press does nothing.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct QuickItem {
     pub ready: bool,
@@ -988,7 +988,7 @@ pub fn withhold_item(mut bodies: Query<(&Stance, Option<&QuickItem>, &mut Combat
 /// the piece as the shot leaves; `None` or absent: the draw is withheld.
 #[derive(Component, Clone, Debug, Default, PartialEq, Eq)]
 pub struct ReadiedShot {
-    pub ammo: Option<sf_records::RecordId>,
+    pub ammo: Option<ol_records::RecordId>,
 }
 
 /// Fixed tick, before the combat gate: a launcher without a [`ReadiedShot`] is not drawn. While the player's weapon is not
@@ -1018,10 +1018,10 @@ pub(crate) fn withhold(combatant: &mut Mut<Combatant>, class: ActionClass, refus
 
 /// The spell or power the cast press uses is ready, and how it leaves the hand: the sheet's cast move
 /// whose `variant` names it plays (effects-adapter.md "A5b, as decided"). The spell host keeps it and
-/// answers the move's `sf_combat_bevy::CastCue`. `None` or absent: the press does nothing.
+/// answers the move's `ol_combat_bevy::CastCue`. `None` or absent: the press does nothing.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ReadiedCast {
-    pub variant: Option<sf_action::TagId>,
+    pub variant: Option<ol_action::TagId>,
 }
 
 /// Next readied spell (on the player's `PlayerControls` context); the spell host answers [`NextSpell`].
@@ -1034,10 +1034,10 @@ pub struct NextSpellAction;
 pub struct NextSpell;
 
 /// What [`withhold_cast`] reads and writes on the player's body.
-type CastGate = (Entity, &'static Stance, Option<&'static ReadiedCast>, Option<&'static sf_action_bevy::ActionVariant>, &'static mut Combatant);
+type CastGate = (Entity, &'static Stance, Option<&'static ReadiedCast>, Option<&'static ol_action_bevy::ActionVariant>, &'static mut Combatant);
 
 /// Fixed tick, before the combat gate: `Cast` is withheld without a [`ReadiedCast`] and while a draw or
-/// sheathe plays; the readied variant reaches the action step as [`sf_action_bevy::ActionVariant`].
+/// sheathe plays; the readied variant reaches the action step as [`ol_action_bevy::ActionVariant`].
 #[allow(clippy::needless_pass_by_value)] // system parameters
 pub fn withhold_cast(
     mut commands: Commands,
@@ -1047,7 +1047,7 @@ pub fn withhold_cast(
         let variant = readied.and_then(|r| r.variant);
         withhold(&mut combatant, ActionClass::Cast, variant.is_none() || matches!(stance, Stance::Changing(_)));
         if shown.and_then(|s| s.0) != variant {
-            commands.entity(body).insert(sf_action_bevy::ActionVariant(variant));
+            commands.entity(body).insert(ol_action_bevy::ActionVariant(variant));
         }
     }
 }
@@ -1064,8 +1064,8 @@ pub enum PlayerItemUse {
 /// The framework's item-use messages of a player body, as [`PlayerItemUse`].
 #[allow(clippy::needless_pass_by_value)] // system parameters
 fn player_item_use(
-    mut uses: MessageReader<sf_combat_bevy::ItemUse>,
-    mut cancels: MessageReader<sf_combat_bevy::ItemUseCancelled>,
+    mut uses: MessageReader<ol_combat_bevy::ItemUse>,
+    mut cancels: MessageReader<ol_combat_bevy::ItemUseCancelled>,
     players: Query<(), With<PlayerBody>>,
     mut out: MessageWriter<PlayerItemUse>,
 ) {
@@ -1078,8 +1078,8 @@ fn player_item_use(
 }
 
 /// Whether the body plays an upper-body move (C32: a drink): a draw or sheathe waits for it.
-pub(crate) fn upper_move(rules: Option<&sf_action_bevy::ActionRules>, character: &ActionCharacter) -> bool {
-    rules.and_then(|r| r.rules.get(character.state.mov)).is_some_and(|r| r.rule.layer == sf_action::Layer::Upper)
+pub(crate) fn upper_move(rules: Option<&ol_action_bevy::ActionRules>, character: &ActionCharacter) -> bool {
+    rules.and_then(|r| r.rules.get(character.state.mov)).is_some_and(|r| r.rule.layer == ol_action::Layer::Upper)
 }
 
 /// Starts a draw or sheathe of `clip` towards `to`; a clip of no length ends it at once.
@@ -1098,7 +1098,7 @@ pub struct PutAway;
 fn put_away(
     mut asked: MessageReader<PutAway>,
     combat: Res<PlayerCombat>,
-    rules: Option<Res<sf_action_bevy::ActionRules>>,
+    rules: Option<Res<ol_action_bevy::ActionRules>>,
     mut bodies: Query<(&mut Stance, &mut Combatant, &ActionCharacter, &Wielded), With<PlayerBody>>,
 ) {
     if asked.read().last().is_none() {
@@ -1118,7 +1118,7 @@ fn put_away(
 }
 
 /// The player's body, unless a ladder carries it.
-type OnItsFeet = (With<PlayerBody>, Without<sf_action_bevy::Carried>);
+type OnItsFeet = (With<PlayerBody>, Without<ol_action_bevy::Carried>);
 
 /// F draws a sheathed weapon and sheathes a drawn one (ignored while either plays, during an
 /// upper-body move such as a drink: both play in the upper-body slot, and on a ladder).
@@ -1126,7 +1126,7 @@ type OnItsFeet = (With<PlayerBody>, Without<sf_action_bevy::Carried>);
 fn ready_weapon(
     presses: Query<&ActionEvents, With<Action<ReadyWeaponAction>>>,
     combat: Res<PlayerCombat>,
-    rules: Option<Res<sf_action_bevy::ActionRules>>,
+    rules: Option<Res<ol_action_bevy::ActionRules>>,
     mut bodies: Query<(&mut Stance, &mut Combatant, &ActionCharacter, &Wielded), OnItsFeet>,
 ) {
     if !presses.iter().any(|e| e.contains(ActionEvents::START)) {

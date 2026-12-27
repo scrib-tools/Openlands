@@ -12,7 +12,7 @@
 //! - [`RayQueue`]: the one shared ray queue (sight, light, concern rays), at most
 //!   `max_rays_per_tick` casts, oldest first, overflow carried to the next tick; a sight request casts
 //!   the chest ray, then the head ray only if the chest is blocked (≤ 2), then, for a request given
-//!   [`RayRequest::partial`] points, each of them until one is clear. Results come out in [`ActorKey`] order. The cast itself is the caller's [`LineOfSight`] (physics in `sf_ai_bevy`).
+//!   [`RayRequest::partial`] points, each of them until one is clear. Results come out in [`ActorKey`] order. The cast itself is the caller's [`LineOfSight`] (physics in `ol_ai_bevy`).
 //! - [`SightCache`]: the last line-of-sight result per (observer, target), valid `sight_cache_s`
 //!   unless either side moved more than `cache_move_m`.
 
@@ -20,8 +20,8 @@ use std::collections::{HashMap, VecDeque};
 
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
 
 use crate::perception::{PerceptClock, PerceptTarget};
 use crate::profile::{SightConfig, SightParams};
@@ -29,7 +29,7 @@ use crate::profile::{SightConfig, SightParams};
 // tunables: const (maths: below this distance the target sits at the eye, any direction counts as central)
 const AT_EYE_M: f32 = 1e-4;
 
-/// The sight budget tunables (`ai.perception.*`, bound in `sf_ai_bevy`; ai.md "Tunables" table).
+/// The sight budget tunables (`ai.perception.*`, bound in `ol_ai_bevy`; ai.md "Tunables" table).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SightBudget {
     /// A check whose gain rate (`gain / dt`) is below this queues no rays and gains nothing, 1/s
@@ -51,17 +51,17 @@ pub struct SightBudget {
 impl Default for SightBudget {
     fn default() -> Self {
         Self {
-            // tunables: const (bound from ai.perception.skip_gain in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.perception.skip_gain in ol_ai_bevy; Guess)
             skip_gain: 0.01,
-            // tunables: const (bound from ai.perception.sight_period_s in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.perception.sight_period_s in ol_ai_bevy; Guess)
             sight_period_s: 0.1,
-            // tunables: const (bound from ai.perception.tier1_period_s in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.perception.tier1_period_s in ol_ai_bevy; Guess)
             tier1_period_s: 1.0,
-            // tunables: const (bound from ai.perception.max_rays_per_tick in sf_ai_bevy, Floor tier; Guess)
+            // tunables: const (bound from ai.perception.max_rays_per_tick in ol_ai_bevy, Floor tier; Guess)
             max_rays_per_tick: 24,
-            // tunables: const (bound from ai.perception.sight_cache_s in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.perception.sight_cache_s in ol_ai_bevy; Guess)
             sight_cache_s: 0.25,
-            // tunables: const (bound from ai.perception.cache_move_m in sf_ai_bevy; Guess)
+            // tunables: const (bound from ai.perception.cache_move_m in ol_ai_bevy; Guess)
             cache_move_m: 0.5,
         }
     }
@@ -344,7 +344,7 @@ pub struct LosRay {
     pub to: WorldPos,
 }
 
-/// The caller's ray cast (physics in `sf_ai_bevy`; a fake world in tests). One call per batch, so
+/// The caller's ray cast (physics in `ol_ai_bevy`; a fake world in tests). One call per batch, so
 /// the caller may spread it over workers.
 pub trait LineOfSight {
     /// Sets `clear[i]` to whether `rays[i]` reaches its end unobstructed (`clear.len() == rays.len()`).

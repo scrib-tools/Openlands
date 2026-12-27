@@ -13,7 +13,7 @@ use bevy_render::render_resource::binding_types::{sampler, storage_buffer_read_o
 use bevy_render::render_resource::{
     BindGroupLayoutDescriptor, BindGroupLayoutEntries, Extent3d, SamplerBindingType, ShaderStages, ShaderType, StorageTextureAccess, TextureDimension, TextureFormat, TextureSampleType, TextureUsages,
 };
-use sf_water::Window;
+use ol_water::Window;
 
 use crate::foam_field::{origin_of, FoamSource, WaterFoamSources};
 pub use crate::reactive_tunables::*;

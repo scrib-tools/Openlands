@@ -1,5 +1,5 @@
 //! Shader checks without a GPU or a picture (CONTRIBUTING "Tests and visual checks"): the shore passes are linked by
-//! `wesl` as Bevy's shader cache links them and validated by naga. The resolver is `sf_water_bevy`'s `shader_tests.rs`.
+//! `wesl` as Bevy's shader cache links them and validated by naga. The resolver is `ol_water_bevy`'s `shader_tests.rs`.
 
 use std::borrow::Cow;
 use std::path::PathBuf;
@@ -18,9 +18,9 @@ impl wesl::Resolver for Files {
         };
         let package = package.rsplit('/').next().unwrap_or(package);
         let root = match package {
-            "sf_shore_bevy" => PathBuf::from(CRATE).join("src"),
-            // `shore_bed_fill.wesl` imports `sf_terrain_bevy::shaders::base_height` (`common.wesl`).
-            "sf_terrain_bevy" => PathBuf::from(CRATE).join("../sf_terrain_bevy/src"),
+            "ol_shore_bevy" => PathBuf::from(CRATE).join("src"),
+            // `shore_bed_fill.wesl` imports `ol_terrain_bevy::shaders::base_height` (`common.wesl`).
+            "ol_terrain_bevy" => PathBuf::from(CRATE).join("../ol_terrain_bevy/src"),
             _ => return Err(missing("unknown package")),
         };
         let mut file = root;
@@ -94,51 +94,51 @@ pub(crate) fn compile(module: &str, defs: &[&str]) -> Result<String, String> {
 #[test]
 fn shore_shaders_compile() {
     let mut failures = Vec::new();
-    if let Err(e) = compile("sf_shore_bevy::shaders::shore_water", &["SHORE_SOLVER"]) {
+    if let Err(e) = compile("ol_shore_bevy::shaders::shore_water", &["SHORE_SOLVER"]) {
         failures.push(e);
     }
     for (front, raft) in [(4u32, 2u32), (4, 4), (8, 8), (8, 11)] {
         let constants = format!("const FRONT_BLOCK = {front};\nconst RAFT_BLOCK = {raft};\n");
-        if let Err(e) = compile_with_constants("sf_shore_bevy::shaders::shore_surf", &[], &constants) {
+        if let Err(e) = compile_with_constants("ol_shore_bevy::shaders::shore_surf", &[], &constants) {
             failures.push(e);
         }
     }
     // B1: the flow mip reduction (flow into the query).
-    if let Err(e) = compile("sf_shore_bevy::shaders::shore_surf_flow_reduce", &[]) {
+    if let Err(e) = compile("ol_shore_bevy::shaders::shore_surf_flow_reduce", &[]) {
         failures.push(e);
     }
     // The spray shaders (S5): the sim kernels, the drops and sheets, the copy pass, the landing marks and the veil.
     for module in [
-        "sf_shore_bevy::shaders::shore_spray_sim",
-        "sf_shore_bevy::shaders::shore_spray_drops",
-        "sf_shore_bevy::shaders::shore_spray_copy",
-        "sf_shore_bevy::shaders::shore_spray_landing",
-        "sf_shore_bevy::shaders::shore_spray_veil",
+        "ol_shore_bevy::shaders::shore_spray_sim",
+        "ol_shore_bevy::shaders::shore_spray_drops",
+        "ol_shore_bevy::shaders::shore_spray_copy",
+        "ol_shore_bevy::shaders::shore_spray_landing",
+        "ol_shore_bevy::shaders::shore_spray_veil",
     ] {
         if let Err(e) = compile(module, &[]) {
             failures.push(e);
         }
     }
     // The surf sense pass (S9): `clear` and `sense` with `SenseParams`.
-    if let Err(e) = compile("sf_shore_bevy::shaders::shore_sense", &[]) {
+    if let Err(e) = compile("ol_shore_bevy::shaders::shore_sense", &[]) {
         failures.push(e);
     }
     // The sand solver (S4a): ground (bake, fill, soak, seep) and grid (init, touch, scan, list, evolve).
-    for module in ["sf_shore_bevy::shaders::shore_sand_ground", "sf_shore_bevy::shaders::shore_sand_grid"] {
+    for module in ["ol_shore_bevy::shaders::shore_sand_ground", "ol_shore_bevy::shaders::shore_sand_grid"] {
         if let Err(e) = compile(module, &[]) {
             failures.push(e);
         }
     }
     // The water level map input (M3): the shore window's compose kernel.
-    if let Err(e) = compile("sf_shore_bevy::shaders::shore_level_map", &[]) {
+    if let Err(e) = compile("ol_shore_bevy::shaders::shore_level_map", &[]) {
         failures.push(e);
     }
     // The bed and sand scene fill (C2): the terrain's `base_height` in its group-0 form (`TERRAIN_BLEND`).
     for module in [
-        "sf_shore_bevy::shaders::shore_bed_fill",
-        "sf_shore_bevy::shaders::shore_bed_seed",
-        "sf_shore_bevy::shaders::shore_bed_step",
-        "sf_shore_bevy::shaders::shore_bed_finalize",
+        "ol_shore_bevy::shaders::shore_bed_fill",
+        "ol_shore_bevy::shaders::shore_bed_seed",
+        "ol_shore_bevy::shaders::shore_bed_step",
+        "ol_shore_bevy::shaders::shore_bed_finalize",
     ] {
         if let Err(e) = compile_with_constants(module, &["TERRAIN_BLEND"], "const MATERIAL_BIND_GROUP = 0;\n") {
             failures.push(e);
@@ -146,28 +146,28 @@ fn shore_shaders_compile() {
     }
     // The window's copy-shift strip fills (D2): the water reset (`sea_at` and the anchored grid origin under
     // `SHORE_SOLVER`), the block clear and the three sand strips.
-    if let Err(e) = compile("sf_shore_bevy::shaders::shore_window_water", &["SHORE_SOLVER"]) {
+    if let Err(e) = compile("ol_shore_bevy::shaders::shore_window_water", &["SHORE_SOLVER"]) {
         failures.push(e);
     }
     for module in [
-        "sf_shore_bevy::shaders::shore_window_clear",
-        "sf_shore_bevy::shaders::shore_window_sand",
-        "sf_shore_bevy::shaders::shore_window_bake",
-        "sf_shore_bevy::shaders::shore_window_ground",
+        "ol_shore_bevy::shaders::shore_window_clear",
+        "ol_shore_bevy::shaders::shore_window_sand",
+        "ol_shore_bevy::shaders::shore_window_bake",
+        "ol_shore_bevy::shaders::shore_window_ground",
     ] {
         if let Err(e) = compile(module, &[]) {
             failures.push(e);
         }
     }
     // C3: the ground window publish pass (`shore_ground_window.wesl`: sand height - bed, sand wetness).
-    if let Err(e) = compile("sf_shore_bevy::shaders::shore_ground_window", &[]) {
+    if let Err(e) = compile("ol_shore_bevy::shaders::shore_ground_window", &[]) {
         failures.push(e);
     }
     assert!(failures.is_empty(), "{}", failures.join("\n\n"));
 }
 
 /// Every shader file is registered with the asset server (`embedded_asset!` or `load_shader_library!`): a
-/// `load_embedded_asset!` of an unregistered file finds nothing in the game (as `sf_water_bevy`'s test).
+/// `load_embedded_asset!` of an unregistered file finds nothing in the game (as `ol_water_bevy`'s test).
 #[test]
 fn every_shader_is_registered_with_the_asset_server() {
     let src = format!("{}/src", env!("CARGO_MANIFEST_DIR"));

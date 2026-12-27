@@ -1,5 +1,5 @@
 //! Playing together (net.md "First build"): one player's machine is the host and runs the game; a guest sends its commands there
-//! and gets everybody's poses back. The rules are `sf_net`'s; here are the socket, the systems and the bodies.
+//! and gets everybody's poses back. The rules are `ol_net`'s; here are the socket, the systems and the bodies.
 //!
 //! [`host`], [`join`], [`leave`]; [`Session`] says where one is, [`Happened`] what the player should hear of. While
 //! [`Session::Alone`] no system of this crate runs, but the one that looks for open games between [`look_near`] and [`look_away`].
@@ -8,7 +8,7 @@
 //! (`ActionCharacter`, `ActionBody`, a `Transform`, no `PlayerInput`): their commands arrive in [`ActionSystems::Command`]. On a guest
 //! a [`Person`] has a [`Shown`] and is only drawn: the plugin moves its `Transform`, in the frame of the own body.
 
-// spec: superfargoth/docs/specs/net.md
+// spec: openlands/docs/specs/net.md
 
 use std::io;
 use std::net::SocketAddr;
@@ -16,10 +16,10 @@ use std::net::SocketAddr;
 use bevy_app::{App, AppExit, FixedUpdate, Last, Plugin, RunFixedMainLoop, RunFixedMainLoopSystems};
 use bevy_ecs::prelude::*;
 use bevy_ecs::schedule::common_conditions::on_message;
-use sf_action_bevy::{ActionSystems, ListOthers};
-use sf_net::tunables::SILENCE_S;
-use sf_net::{Hello, Place, PlayerId, PlayerKey, Refusal, Seen, Settings, Stage};
-use sf_tunables_bevy::{Def, Tunables, TunablesAppExt, Type};
+use ol_action_bevy::{ActionSystems, ListOthers};
+use ol_net::tunables::SILENCE_S;
+use ol_net::{Hello, Place, PlayerId, PlayerKey, Refusal, Seen, Settings, Stage};
+use ol_tunables_bevy::{Def, Tunables, TunablesAppExt, Type};
 
 mod guest;
 mod host;
@@ -139,14 +139,14 @@ pub fn leave(world: &mut World) {
     }
 }
 
-/// The systems of this crate (module docs). Needs `SfActionPlugin` and `TimePlugin`.
+/// The systems of this crate (module docs). Needs `OlActionPlugin` and `TimePlugin`.
 pub struct NetPlugin;
 
 impl Plugin for NetPlugin {
     fn build(&self, app: &mut App) {
         let hosting = resource_exists::<Host>;
         let visiting = resource_exists::<Guest>;
-        app.register_tunables(sf_net::TUNABLES)
+        app.register_tunables(ol_net::TUNABLES)
             .init_resource::<Session>()
             .init_resource::<NearGames>()
             .add_message::<Happened>()

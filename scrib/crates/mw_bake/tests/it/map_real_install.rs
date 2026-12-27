@@ -3,8 +3,8 @@
 //! time against the budgets in map.md (5 s, ~54 MiB for 50 km).
 //!
 //! `cargo test --release -p mw_bake --test it map_real_install:: -- --ignored --nocapture`
-//! Env: `MORROWIND_DIR`, `SF_MAP_READ` (profile store, default the bake cache), `SF_MAP_OUT` (store for the map, required),
-//! `SF_MAP_PNG` (folder for the pictures, default `shots/map`), `SF_MAP_LONG_SIDE` (default 4096).
+//! Env: `MORROWIND_DIR`, `OL_MAP_READ` (profile store, default the bake cache), `OL_MAP_OUT` (store for the map, required),
+//! `OL_MAP_PNG` (folder for the pictures, default `shots/map`), `OL_MAP_LONG_SIDE` (default 4096).
 #![allow(clippy::cast_precision_loss, clippy::chunks_exact_to_as_chunks, clippy::cast_lossless)]
 
 use std::path::PathBuf;
@@ -12,28 +12,28 @@ use std::sync::Arc;
 
 use mw_bake::map::{MapReport, NoFiles, ProductView, assemble_image, bake_map, write_png};
 use mw_install::MorrowindInstall;
-use sf_bake::Store;
-use sf_map::MapLayerId;
-use sf_records::RecordId;
-use sf_vfs::Vfs;
+use ol_bake::Store;
+use ol_map::MapLayerId;
+use ol_records::RecordId;
+use ol_vfs::Vfs;
 
 #[test]
-#[ignore = "needs Morrowind.esm and a bake in the profile's store; writes the map into SF_MAP_OUT"]
+#[ignore = "needs Morrowind.esm and a bake in the profile's store; writes the map into OL_MAP_OUT"]
 fn map_of_the_real_exterior() {
     let explicit = std::env::var_os("MORROWIND_DIR").map(PathBuf::from);
     let (install, _) = MorrowindInstall::detect(explicit.as_deref()).expect("Morrowind install");
     let vfs = mw_vfs::mount_install(&install, Vfs::builder()).expect("vfs").vfs;
     let mut db = mw_records::load(&vfs, &install.game_files()).expect("records").db;
-    sf_map::register_kinds(&mut db).unwrap();
-    sf_map_bake::MapStyle::register_kind(&mut db).unwrap();
+    ol_map::register_kinds(&mut db).unwrap();
+    ol_map_bake::MapStyle::register_kind(&mut db).unwrap();
     mw_world::map::register_kinds(&mut db).unwrap();
     let source = db.add_source("map", &[]);
     let text = mw_base::GAME.text("records/map.ron");
-    let outcome = sf_records::apply_record_file(&mut db, source, &text, sf_records::RecordFormat::Ron).expect("map.ron parses");
+    let outcome = ol_records::apply_record_file(&mut db, source, &text, ol_records::RecordFormat::Ron).expect("map.ron parses");
     assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
 
-    let read_root = std::env::var_os("SF_MAP_READ").map_or_else(|| mw_bake::default_cache_root().expect("cache root"), PathBuf::from);
-    let write_root = PathBuf::from(std::env::var_os("SF_MAP_OUT").expect("SF_MAP_OUT: the folder the map is written into (never the profile's store)"));
+    let read_root = std::env::var_os("OL_MAP_READ").map_or_else(|| mw_bake::default_cache_root().expect("cache root"), PathBuf::from);
+    let write_root = PathBuf::from(std::env::var_os("OL_MAP_OUT").expect("OL_MAP_OUT: the folder the map is written into (never the profile's store)"));
     assert_ne!(read_root, write_root, "the map must not be written into the store it reads");
     let read = Store::open(&read_root).expect("profile store");
     let manifest = read.load_manifest(&mw_bake::profile_name(&install)).expect("manifest");
@@ -43,8 +43,8 @@ fn map_of_the_real_exterior() {
 
     let layer = MapLayerId::new("mw.map.layer.exterior");
     let styles = [RecordId::new("mw.map.style.painted"), RecordId::new("mw.map.style.relief")];
-    let out = PathBuf::from(std::env::var_os("SF_MAP_PNG").unwrap_or_else(|| "shots/map".into()));
-    let long_side: u32 = std::env::var("SF_MAP_LONG_SIDE").ok().and_then(|v| v.parse().ok()).unwrap_or(4096);
+    let out = PathBuf::from(std::env::var_os("OL_MAP_PNG").unwrap_or_else(|| "shots/map".into()));
+    let long_side: u32 = std::env::var("OL_MAP_LONG_SIDE").ok().and_then(|v| v.parse().ok()).unwrap_or(4096);
     let reports: Vec<MapReport> = bake_map(write.clone(), Arc::new(NoFiles), Arc::new(db), &view, &layer, &styles).expect("map bakes");
     for r in &reports {
         println!("{r}");

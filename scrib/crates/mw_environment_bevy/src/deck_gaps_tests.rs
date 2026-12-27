@@ -1,5 +1,5 @@
 //! Does a weather's cloud deck let sunlight through (BG-288)? The CPU twin of the cloud shadow map
-//! (`sf_atmos_bevy` `cloud_shadow.wesl`, the v2 calm path: base shape at mip 2, no erosion) over the real
+//! (`ol_atmos_bevy` `cloud_shadow.wesl`, the v2 calm path: base shape at mip 2, no erosion) over the real
 //! presets and the real noise: how much of the ground gets how much of the sun, and what the map's own
 //! average past its edge says instead.
 
@@ -7,10 +7,10 @@
 
 use glam::{Vec2, Vec3};
 use mw_weather::WeatherType;
-use sf_atmos_bevy::sf_atmos::density2::{cloud_base_profile, weather_v2_genus};
-use sf_atmos_bevy::sf_atmos::noise2::{SHAPE2_SIZE, WEATHER2_SIZE, shape_volume2, weather_map2, with_mips};
-use sf_atmos_bevy::sf_atmos::scroll::CloudScroll;
-use sf_atmos_bevy::sf_atmos::{CloudLook, CloudWeather, Shape2};
+use ol_atmos_bevy::ol_atmos::density2::{cloud_base_profile, weather_v2_genus};
+use ol_atmos_bevy::ol_atmos::noise2::{SHAPE2_SIZE, WEATHER2_SIZE, shape_volume2, weather_map2, with_mips};
+use ol_atmos_bevy::ol_atmos::scroll::CloudScroll;
+use ol_atmos_bevy::ol_atmos::{CloudLook, CloudWeather, Shape2};
 
 use crate::light_budget_tests::{DAY, evening, frame, on_screen, shipped_book, sky};
 
@@ -38,7 +38,7 @@ fn axis(u: f32, n: usize) -> (usize, usize, f32) {
 
 impl Noise {
     fn new() -> Self {
-        let mips = with_mips(shape_volume2(sf_atmos_bevy::CloudNoise2::default().shape), SHAPE2_SIZE);
+        let mips = with_mips(shape_volume2(ol_atmos_bevy::CloudNoise2::default().shape), SHAPE2_SIZE);
         let start: usize = (0..MIP).map(|m| (SHAPE2_SIZE as usize >> m).pow(3) * 4).sum();
         let len = (SHAPE2_SIZE as usize >> MIP).pow(3) * 4;
         Self { shape: mips[start..start + len].to_vec(), field: weather_map2() }
@@ -125,8 +125,8 @@ fn shares(noise: &Noise, s: &Shape2, w: (&CloudWeather, f32), l: Vec3) -> [f32; 
 #[test]
 fn the_storm_deck_has_gaps_and_stays_mostly_closed() {
     let (book, sky, noise) = (shipped_book(), sky(), Noise::new());
-    let shape = Shape2 { genus: *book.genus_table(), ..sf_atmos_bevy::CloudShape2::default().0 }.snapped();
-    let clock = sf_sky_bevy::sf_sky::SkyClock::at(DAY, 14.0, &sky.calendar);
+    let shape = Shape2 { genus: *book.genus_table(), ..ol_atmos_bevy::CloudShape2::default().0 }.snapped();
+    let clock = ol_sky_bevy::ol_sky::SkyClock::at(DAY, 14.0, &sky.calendar);
     let f = frame(&book, WeatherType::Thunderstorm, clock);
     let [mean, half, _] = shares(&noise, &shape, (&f.clouds, f.sky.deck_shadow), sky.evaluate(&clock, &f.sky).sun.direction);
     assert!(half > 0.05 && half < 0.5 && mean < 0.5, "over half the sun on {half} of the ground, mean {mean}");
@@ -134,17 +134,17 @@ fn the_storm_deck_has_gaps_and_stays_mostly_closed() {
 
 /// `ty` at `hour` as the game draws it: its frame, the sun, and the map's values over the land, sorted, with their mean.
 struct Land {
-    clock: sf_sky_bevy::sf_sky::SkyClock,
-    f: sf_weather::WeatherFrame,
+    clock: ol_sky_bevy::ol_sky::SkyClock,
+    f: ol_weather::WeatherFrame,
     sun: Vec3,
     values: Vec<f32>,
     mean: f32,
 }
 
 impl Land {
-    fn new(noise: &Noise, ty: WeatherType, clock: sf_sky_bevy::sf_sky::SkyClock, coverage: Option<f32>, thickness: Option<f32>) -> Self {
+    fn new(noise: &Noise, ty: WeatherType, clock: ol_sky_bevy::ol_sky::SkyClock, coverage: Option<f32>, thickness: Option<f32>) -> Self {
         let (book, sky) = (shipped_book(), sky());
-        let shape = Shape2 { genus: *book.genus_table(), ..sf_atmos_bevy::CloudShape2::default().0 }.snapped();
+        let shape = Shape2 { genus: *book.genus_table(), ..ol_atmos_bevy::CloudShape2::default().0 }.snapped();
         let mut f = frame(&book, ty, clock);
         f.clouds.coverage = coverage.unwrap_or(f.clouds.coverage);
         f.clouds.thickness = thickness.unwrap_or(f.clouds.thickness);
@@ -158,7 +158,7 @@ impl Land {
     }
 
     fn at(noise: &Noise, ty: WeatherType, hour: f64) -> Self {
-        Self::new(noise, ty, sf_sky_bevy::sf_sky::SkyClock::at(DAY, hour, &sky().calendar), None, None)
+        Self::new(noise, ty, ol_sky_bevy::ol_sky::SkyClock::at(DAY, hour, &sky().calendar), None, None)
     }
 
     /// The map's value that `share` of the land is under.
@@ -170,10 +170,10 @@ impl Land {
     /// What the renderer takes as the map's mean.
     fn far(&self) -> f32 {
         let deck = sky().evaluate(&self.clock, &self.f.sky).deck;
-        sf_atmos_bevy::sf_atmos::CloudSettings {
+        ol_atmos_bevy::ol_atmos::CloudSettings {
             weather: self.f.clouds,
             look: CloudLook { shadow_strength: deck.shadow, ..CloudLook::default() },
-            deck: sf_atmos_bevy::sf_atmos::deck::DeckLight { sun: deck.sun, breaks: deck.breaks },
+            deck: ol_atmos_bevy::ol_atmos::deck::DeckLight { sun: deck.sun, breaks: deck.breaks },
             ..Default::default()
         }
         .mean_shadow(self.sun.y)
@@ -209,7 +209,7 @@ fn a_storms_far_land_gets_the_decks_mean() {
     for hour in [8.0, 12.0, 14.0, 17.0] {
         check(&Land::at(&noise, WeatherType::Thunderstorm, hour), &format!("{hour} h"));
     }
-    let clock = sf_sky_bevy::sf_sky::SkyClock::at(DAY, 14.0, &sky().calendar);
+    let clock = ol_sky_bevy::ol_sky::SkyClock::at(DAY, 14.0, &sky().calendar);
     for coverage in [0.5, 0.6] {
         check(&Land::new(&noise, WeatherType::Thunderstorm, clock, Some(coverage), None), &format!("coverage {coverage}"));
     }
@@ -225,10 +225,10 @@ fn every_other_weather_keeps_its_light() {
     let (book, sky) = (shipped_book(), sky());
     for ty in WeatherType::ALL {
         for hour in [0.0, 6.0, 9.0, 14.0, 20.0] {
-            let clock = sf_sky_bevy::sf_sky::SkyClock::at(DAY, hour, &sky.calendar);
+            let clock = ol_sky_bevy::ol_sky::SkyClock::at(DAY, hour, &sky.calendar);
             let state = sky.evaluate(&clock, &frame(&book, ty, clock).sky);
             let day = ty == WeatherType::Thunderstorm && state.deck.breaks > 0.0;
-            assert_eq!((state.deck == sf_sky_bevy::sf_sky::DeckTerms::default(), state.sun.deck_share >= 1.0), (!day, !day), "{ty:?} at {hour}");
+            assert_eq!((state.deck == ol_sky_bevy::ol_sky::DeckTerms::default(), state.sun.deck_share >= 1.0), (!day, !day), "{ty:?} at {hour}");
         }
     }
 }
@@ -264,7 +264,7 @@ fn print_sunlit_ground() {
         }
     }
     for coverage in [0.65, 0.6, 0.5, 0.45] {
-        print(&format!("storm, coverage {coverage}"), 14.0, &Land::new(&noise, WeatherType::Thunderstorm, sf_sky_bevy::sf_sky::SkyClock::at(DAY, 14.0, &sky().calendar), Some(coverage), None));
+        print(&format!("storm, coverage {coverage}"), 14.0, &Land::new(&noise, WeatherType::Thunderstorm, ol_sky_bevy::ol_sky::SkyClock::at(DAY, 14.0, &sky().calendar), Some(coverage), None));
     }
 }
 
@@ -274,7 +274,7 @@ fn print_sunlit_ground() {
 #[test]
 fn the_storm_light_scene_shows_sun_and_shade() {
     let (noise, storm) = (Noise::new(), Land::at(&Noise::new(), WeatherType::Thunderstorm, 14.0));
-    let shape = Shape2 { genus: *shipped_book().genus_table(), ..sf_atmos_bevy::CloudShape2::default().0 }.snapped();
+    let shape = Shape2 { genus: *shipped_book().genus_table(), ..ol_atmos_bevy::CloudShape2::default().0 }.snapped();
     let heading = Vec2::new(1_200.0, -140.0).normalize();
     let mut both = 0_u8;
     for drift in 0..20_u8 {
@@ -295,7 +295,7 @@ fn the_storm_light_scene_shows_sun_and_shade() {
 
 /// How much of the sea in view from `eye` toward `heading` lies in the sun and under the deck: 60 degrees wide, 100 m to 3 km out.
 fn sea_in_view(noise: &Noise, storm: &Land, eye: Vec2, heading: Vec2) -> (f32, f32) {
-    let shape = Shape2 { genus: *shipped_book().genus_table(), ..sf_atmos_bevy::CloudShape2::default().0 }.snapped();
+    let shape = Shape2 { genus: *shipped_book().genus_table(), ..ol_atmos_bevy::CloudShape2::default().0 }.snapped();
     let fan: Vec<f32> = (-6_i8..=6)
         .flat_map(|a| (0..12_u8).map(move |d| (f32::from(a) * 5.0, 100.0 * 1.36_f32.powi(i32::from(d)))))
         .map(|(deg, m)| lit(noise, &shape, (&storm.f.clouds, 0.99), eye + Vec2::from_angle(deg.to_radians()).rotate(heading) * m, storm.sun))

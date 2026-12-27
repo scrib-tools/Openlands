@@ -7,8 +7,8 @@ use std::sync::Arc;
 
 use glam::{DQuat, IVec3, Vec2, Vec3};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
-use sf_coords::{WorldPos, WorldTransform, partition_extent, partition_origin};
-use sf_records::RecordId;
+use ol_coords::{WorldPos, WorldTransform, partition_extent, partition_origin};
+use ol_records::RecordId;
 
 use crate::rings::RingRadii;
 use crate::{PlacementId, WorldspaceId};

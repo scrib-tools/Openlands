@@ -6,8 +6,8 @@ use std::f32::consts::FRAC_PI_2;
 use std::sync::Arc;
 
 use glam::{Affine3A, Quat, Vec3};
-use sf_controller::{CollisionBuilder, GroundHit, GroundProbe, ProbeQuery};
-use sf_coords::{WorldPos, WorldTransform};
+use ol_controller::{CollisionBuilder, GroundHit, GroundProbe, ProbeQuery};
+use ol_coords::{WorldPos, WorldTransform};
 
 use crate::tests::{at, ground};
 use crate::{BodyDesc, BodyId, BodyKind, Layer, MeshShape, PhysicsParams, PhysicsWorld, ShapeRef, SurfaceId};

@@ -2,8 +2,8 @@
 //! sets (event only on a change), the state tag, the one-byte rest state and serde.
 
 use glam::Vec3;
-use sf_ids::ActorKey;
-use sf_world::PlacementId;
+use ol_ids::ActorKey;
+use ol_world::PlacementId;
 
 use crate::*;
 

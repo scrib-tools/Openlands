@@ -1,4 +1,4 @@
-//! The lamplighter's round in the game (`AI27e`, `superfargoth/docs/specs/ai-freetime.md` section 5):
+//! The lamplighter's round in the game (`AI27e`, `openlands/docs/specs/ai-freetime.md` section 5):
 //! the walker host of a free-time [`DirectiveKind::Use`] (source [`DirectiveSource::Ambient`]: the
 //! lamp round is the only free-time `Use`), at every tier.
 //!
@@ -15,7 +15,7 @@
 //!   box under it, [`lamp_goal`], down to `ai.ambient.lamp_hang_max_m` below the light), and
 //!   there (the corridor arrived, or the feet within `ai.exec.arrive_dist_m` of that point or of
 //!   the foot) sends an `ActivateCommand` with **`verb: Some(VERB_RELIGHT)`**, never `None` (the
-//!   light's default verb toggles, `sf_interaction_bevy::light`, so `None` would put out a lamp
+//!   light's default verb toggles, `ol_interaction_bevy::light`, so `None` would put out a lamp
 //!   someone lit first), slotless, as its `InteractionUser` (given one if it has none: claim
 //!   priority `priority_ambient`, the NPC tag). Validation refuses a relight on a lit lamp
 //!   (`requires: none [LIT]`). Then the directive finishes (`Completed`), whatever the answer: a
@@ -34,36 +34,36 @@
 //!   directive. Gap (spec section 5): an unloaded lamp keeps its saved state.
 //! - **Dark by day** (`AI27g`): when the free-time rules keep lamps dark by day, the dawn round's
 //!   uses send **`VERB_SNUFF`** instead: the act is read from the clock at the lamp ([`act_now`],
-//!   `sf_ai::lamp_act`; tier 0 at the step's end), never stored, as each night edge ends the round
+//!   `ol_ai::lamp_act`; tier 0 at the step's end), never stored, as each night edge ends the round
 //!   before it. A snuff on a lamp already out is refused and finishes the use like a refused relight.
 
 use std::cell::{LazyCell, RefCell};
 
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
-use sf_ai::{ActivityRef, DirectiveDone, DirectiveId, DirectiveKind, DirectiveSource, DirectiveStack, GameTime, LampAct, LampEnv, StackPolicy};
-use sf_ai_bevy::{AiActor, AiAmbient, AiDirectives, AiExecSettings, AiLogicalBody, AiTierZero};
-use sf_controller_bevy::{Dormant, Mover};
-use sf_coords::WorldPos;
-use sf_ids::{ActorKey, GameInstant};
-use sf_interaction_bevy::sf_interaction::performer::{Channel, Channels};
-use sf_interaction_bevy::sf_interaction::{UserKey, VERB_RELIGHT, VERB_SNUFF};
-use sf_interaction_bevy::{ActivateCommand, InteractionSettings, InteractionUser, Lights};
-use sf_nav::DEFAULT_EXTENT;
-use sf_nav_bevy::{NavCorridor, NavMeshes, NavQueries};
-use sf_script::Handle;
-use sf_sky_bevy::GameClock;
-use sf_world::{Location, PlacementId, WorldspaceId};
-use sf_world_bevy::ActiveWorldspace;
+use ol_ai::{ActivityRef, DirectiveDone, DirectiveId, DirectiveKind, DirectiveSource, DirectiveStack, GameTime, LampAct, LampEnv, StackPolicy};
+use ol_ai_bevy::{AiActor, AiAmbient, AiDirectives, AiExecSettings, AiLogicalBody, AiTierZero};
+use ol_controller_bevy::{Dormant, Mover};
+use ol_coords::WorldPos;
+use ol_ids::{ActorKey, GameInstant};
+use ol_interaction_bevy::ol_interaction::performer::{Channel, Channels};
+use ol_interaction_bevy::ol_interaction::{UserKey, VERB_RELIGHT, VERB_SNUFF};
+use ol_interaction_bevy::{ActivateCommand, InteractionSettings, InteractionUser, Lights};
+use ol_nav::DEFAULT_EXTENT;
+use ol_nav_bevy::{NavCorridor, NavMeshes, NavQueries};
+use ol_script::Handle;
+use ol_sky_bevy::GameClock;
+use ol_world::{Location, PlacementId, WorldspaceId};
+use ol_world_bevy::ActiveWorldspace;
 
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
 
 use crate::directive_drive::{DirectiveDrive, follow_renewals};
 use crate::directives::{AiPackageExtras, Renewing};
-use sf_people_bevy::performer::{Part, WalkerBody, ask_for, displace};
+use ol_people_bevy::performer::{Part, WalkerBody, ask_for, displace};
 use crate::script_ai::{AiRuns, Served, record_runs};
-use sf_people_bevy::slot_use::{npc_tags, priority_of};
+use ol_people_bevy::slot_use::{npc_tags, priority_of};
 use crate::walkers::{ActorSpace, Walker, clear_corridor_goal};
 
 /// `ai.ambient.lamp_hang_max_m`: [`LampSettings::hang_max_m`].
@@ -77,7 +77,7 @@ pub const LAMP_HANG_MAX_M: Def<f32> = def!(float "ai.ambient.lamp_hang_max_m" = 
     .lifetime(Lifetime::Live);
 
 /// `mw.rules.ai.lamps_dark_by_day` (`AI27g`): street lamps are dark by day, the lamplighter's dawn
-/// round puts them out (`sf_ai::AmbientRules::lamps_dark_by_day`). Off = the dusk round only relights
+/// round puts them out (`ol_ai::AmbientRules::lamps_dark_by_day`). Off = the dusk round only relights
 /// what is out, lamps lit all day as in vanilla (the Classic preset turns it off). Registered and read
 /// by the game's free-time rules (`mw_exterior_bevy::ai_ambient`), which rebuild on a change.
 pub const LAMPS_DARK_BY_DAY: Def<bool> = def!(bool "mw.rules.ai.lamps_dark_by_day" = true)
@@ -111,7 +111,7 @@ pub(crate) fn add(app: &mut bevy_app::App) {
 /// The navmesh point a lamp walk goes to (module docs): the nearest in the on-navmesh box
 /// around the lamp's foot, else, for a lamp hung higher than that box reaches, the one nearest
 /// the middle of the box from the foot down `hang_max_m` (as wide as the first).
-pub fn lamp_goal(mesh: &dyn sf_nav::NavBackend, foot: &Location, class: sf_nav::AgentClassId, filter: &sf_nav::QueryFilter, hang_max_m: f32) -> Option<Vec3> {
+pub fn lamp_goal(mesh: &dyn ol_nav::NavBackend, foot: &Location, class: ol_nav::AgentClassId, filter: &ol_nav::QueryFilter, hang_max_m: f32) -> Option<Vec3> {
     let near = mesh.nearest(foot, class, DEFAULT_EXTENT, filter).or_else(|| {
         let half = hang_max_m.max(0.0) * 0.5;
         if half <= DEFAULT_EXTENT.y * 0.5 {
@@ -164,10 +164,10 @@ fn world_pos(p: Vec3) -> WorldPos {
     WorldPos::from_f64(p.as_dvec3())
 }
 
-/// The act at a round's lamp now (`sf_ai::lamp_act`; no free-time rules: light, as before `AI27g`).
+/// The act at a round's lamp now (`ol_ai::lamp_act`; no free-time rules: light, as before `AI27g`).
 #[must_use]
 pub fn act_now(ambient: Option<&AiAmbient>, now: GameInstant) -> LampAct {
-    ambient.map_or(LampAct::Light, |a| sf_ai::lamp_act(a.rules(), a.calendar(), now))
+    ambient.map_or(LampAct::Light, |a| ol_ai::lamp_act(a.rules(), a.calendar(), now))
 }
 
 /// The command of `actor` on `lamp` for `act` (module docs): relight, or snuff (`AI27g`'s dawn

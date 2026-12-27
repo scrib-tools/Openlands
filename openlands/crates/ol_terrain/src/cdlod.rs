@@ -177,7 +177,7 @@ impl CdlodSettings {
     /// `start(l + 1) ≥ range(l) + diagonal + 2·slack`. A LOD's worst case is a selection where it is
     /// the finest (the largest quantum it can see); every LOD at or under [`GATE_REFERENCE_LOD`] then
     /// gives the reference's value, coarser ones less. A bound over worst-case camera placements: the
-    /// measured floor (`sf_terrain_bevy` `measure_morph_start_floor`) sits below it.
+    /// measured floor (`ol_terrain_bevy` `measure_morph_start_floor`) sits below it.
     pub fn crack_free_morph_start(&self, relief: f32, slack_m: f32) -> f32 {
         (self.min_lod..self.max_lod)
             .map(|lod| {
@@ -207,7 +207,7 @@ impl CdlodSettings {
     /// range (where the cover is sub-pixel) or at the host's `reach_m`, whichever is nearer, and
     /// starts at [`RAISE_FADE_START`] / [`RAISE_FADE_END`] of that end. `reach_m` is how far the
     /// cover's inputs are known whatever the camera's place (surface weather's shelter levels and
-    /// the casters that fill them, `sf_surface::view::raise_reach_m`): past it a texel's cover
+    /// the casters that fill them, `ol_surface::view::raise_reach_m`): past it a texel's cover
     /// would change as the camera neared, so the raise is already 0 there.
     pub fn raise_fade_range(&self, reach_m: f32) -> (f32, f32) {
         let end = (RAISE_FADE_END * self.lod0_range).min(reach_m.max(0.0));
@@ -239,7 +239,7 @@ impl CdlodSettings {
     /// `terrain_raise`): `field(filter_m)` is the cover's unweighted raise at the vertex's world
     /// point with its tops prefiltered to `filter_m` meters (`surface_raise_at`), and the vertex
     /// passes the view's one filter width (`filter_m`: SW-6's repose bound,
-    /// `sf_surface::layer::raise_filter_m`, from the covers' depth and the repose tunables), never
+    /// `ol_surface::layer::raise_filter_m`, from the covers' depth and the repose tunables), never
     /// its own spacing or distance: the same world point raises alike on every LOD and at every
     /// distance inside the fade (SW-5c).
     pub fn vertex_raise(&self, lod: i8, d: f32, filter_m: f32, field: impl Fn(f32) -> f32) -> f32 {

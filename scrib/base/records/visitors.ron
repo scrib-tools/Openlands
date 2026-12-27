@@ -1,4 +1,4 @@
-// Who may come by while the player sleeps or waits (`sf.rpg.visitor`; superfargoth/docs/specs/rest.md "Visitors"). One more is
+// Who may come by while the player sleeps or waits (`sf.rpg.visitor`; openlands/docs/specs/rest.md "Visitors"). One more is
 // one more row, here or in a mod. `who`: a list of `sf.rpg.loot`, whose items are people or creatures; none: the region's own list
 // of the game's data. `chance`: of a hundred hours; `areas`: the same for
 // single regions by id, 0 is a safe one (a mod: `patch(.., set: { "areas.My Region": 6.0 })`). `when`: `world.hour`, `world.inside`, `world.region`, `world.place`,

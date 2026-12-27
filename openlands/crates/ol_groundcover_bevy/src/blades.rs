@@ -18,7 +18,7 @@
 //! disable, render layers.
 //!
 //! **Wind (slice GC-3c):** the crate's own wind model is off (`GrassPlugin { wind: false }`); [`sample_blade_wind`]
-//! writes `GrassWindFrame` from the weather's wind (`sf_wind_bevy::WindField`, still air without one) through the
+//! writes `GrassWindFrame` from the weather's wind (`ol_wind_bevy::WindField`, still air without one) through the
 //! pure [`blade_wind_frame`]: direction and strength follow the wind, the gust fronts scroll downwind at the wind
 //! speed, and the look values are the live `groundcover.blades.*` wind tunables ([`BladeWindSettings`]).
 //!
@@ -29,7 +29,7 @@
 //! `GrassSystems::DetectChanges`, so a field spawned or moved is seen the same frame); [`sample_blade_wind`]
 //! (`Update`, in `GrassWindSystems::Sample`).
 //!
-//! Spec: `superfargoth/docs/specs/groundcover.md` "Blades: integration facts (GC-3R)". No game plugin adds this
+//! Spec: `openlands/docs/specs/groundcover.md` "Blades: integration facts (GC-3R)". No game plugin adds this
 //! yet.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -51,12 +51,12 @@ use bevy_platform::collections::{HashMap, HashSet};
 use bevy_tasks::{AsyncComputeTaskPool, Task, futures::check_ready};
 use bevy_time::Time;
 use bevy_transform::components::{GlobalTransform, Transform};
-use sf_coords::WorldPos;
-use sf_groundcover::{GroundSample, Groundcover, Overrides, Rect, RenderKind, ScatterSettings, Scatterer, SpeciesIndex};
-use sf_tunables_bevy::Tunables;
-use sf_wind_bevy::WindField;
-use sf_wind_bevy::sf_wind::Wind;
-use sf_world_bevy::{WorldOrigin, WorldOriginSystems};
+use ol_coords::WorldPos;
+use ol_groundcover::{GroundSample, Groundcover, Overrides, Rect, RenderKind, ScatterSettings, Scatterer, SpeciesIndex};
+use ol_tunables_bevy::Tunables;
+use ol_wind_bevy::WindField;
+use ol_wind_bevy::ol_wind::Wind;
+use ol_world_bevy::{WorldOrigin, WorldOriginSystems};
 
 use crate::ground::GroundSource;
 use crate::tunables::{
@@ -364,7 +364,7 @@ pub struct BladeWindSettings {
 
 impl BladeWindSettings {
     /// The store's values (defaults for anything unregistered).
-    pub fn from_tunables(store: &sf_tunables::Tunables) -> Self {
+    pub fn from_tunables(store: &ol_tunables::Tunables) -> Self {
         Self {
             full_mps: read(store, &BLADES_WIND_FULL),
             max_strength: read(store, &BLADES_WIND_MAX),
@@ -472,7 +472,7 @@ pub struct NearTier {
 
 impl NearTier {
     #[must_use]
-    pub fn from_tunables(store: &sf_tunables::Tunables) -> Self {
+    pub fn from_tunables(store: &ol_tunables::Tunables) -> Self {
         Self {
             density: read(store, &BLADES_NEAR_DENSITY),
             start_m: read(store, &BLADES_NEAR_START),
@@ -521,7 +521,7 @@ struct BladeSettings {
 }
 
 impl BladeSettings {
-    fn from_tunables(store: &sf_tunables::Tunables) -> Self {
+    fn from_tunables(store: &ol_tunables::Tunables) -> Self {
         let render = RenderSettings::from_tunables(store);
         Self {
             block_m: read(store, &BLADES_BLOCK),
@@ -840,7 +840,7 @@ mod tests {
     #[allow(clippy::float_cmp)]
     mod plan {
         use bevy_math::{Vec2, Vec3};
-        use sf_groundcover::{
+        use ol_groundcover::{
             ChannelRule, GroundSample, GroundSampler, Groundcover, Overrides, RangeClass, Rect, RenderKind, RuleTable,
             ScatterSettings, Scatterer, ShadowClass, Span, Species, SpeciesIndex, WeightedSpecies,
         };
@@ -1046,11 +1046,11 @@ mod tests {
         use bevy_grass::GrassWorldOffset;
         use bevy_grass::prelude::{GrassField, GrassStyle, NoGrass};
         use bevy_math::{DVec2, DVec3};
-        use sf_coords::WorldPos;
-        use sf_groundcover::{GroundSample, Overrides, SpeciesIndex};
-        use sf_tunables::{SetBy, Value};
-        use sf_tunables_bevy::{Tunables, TunablesAppExt};
-        use sf_world_bevy::WorldOrigin;
+        use ol_coords::WorldPos;
+        use ol_groundcover::{GroundSample, Overrides, SpeciesIndex};
+        use ol_tunables::{SetBy, Value};
+        use ol_tunables_bevy::{Tunables, TunablesAppExt};
+        use ol_world_bevy::WorldOrigin;
 
         use super::super::{BladeBlock, BladeRuntime, BladeStyles, BladesPlugin, BlockKey};
         use super::plan::cover;
@@ -1349,7 +1349,7 @@ mod tests {
         }
 
         /// One rebuild as a line: sizes, what it redid (against `before`), and each phase in ms (the vendored
-        /// crate's `superfargoth patch (own: rebuild phases)`).
+        /// crate's `openlands patch (own: rebuild phases)`).
         fn rebuild_line(label: &str, t: &bevy_grass::TableStats, before: &bevy_grass::TableStats) -> String {
             let ms = |d: Duration| d.as_secs_f64() * 1000.0;
             let p = t.last_rebuild_phases;
@@ -1494,10 +1494,10 @@ mod tests {
     mod wind {
         use bevy::prelude::*;
         use bevy_grass::prelude::GrassWindFrame;
-        use sf_tunables::{SetBy, Value};
-        use sf_tunables_bevy::{Tunables, TunablesAppExt};
-        use sf_wind_bevy::WindField;
-        use sf_wind_bevy::sf_wind::{Wind, WindSettings};
+        use ol_tunables::{SetBy, Value};
+        use ol_tunables_bevy::{Tunables, TunablesAppExt};
+        use ol_wind_bevy::WindField;
+        use ol_wind_bevy::ol_wind::{Wind, WindSettings};
 
         use super::super::{BladeWindSettings, BladesPlugin, blade_wind_frame};
         use crate::tunables;

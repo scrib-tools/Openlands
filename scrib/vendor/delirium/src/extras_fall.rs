@@ -620,15 +620,15 @@ pub struct SmartFall {
     started: Vec<&'static str>,
     out: Vec<String>,
 }
-const SF_AIR: u8 = 0;
-const SF_LAND: u8 = 1;
-const SF_ROLL: u8 = 2;
+const OL_AIR: u8 = 0;
+const OL_LAND: u8 = 1;
+const OL_ROLL: u8 = 2;
 #[allow(non_snake_case)]
 #[inline]
-fn SF_CRASH() -> u8 { delirium_data::kv!(0 int) }
+fn OL_CRASH() -> u8 { delirium_data::kv!(0 int) }
 #[allow(non_snake_case)]
 #[inline]
-fn SF_DONE() -> u8 { delirium_data::kv!(1 int) }
+fn OL_DONE() -> u8 { delirium_data::kv!(1 int) }
 impl SmartFall {
     fn new(p: &mut P) -> Result<SmartFall, Error> {
         let stiff = (p.f("bodyStiffness", delirium_data::kv!(31))?, p.f("bodydamping", delirium_data::kv!(120))?);
@@ -651,7 +651,7 @@ impl SmartFall {
             p.b(n, false)?;
         }
         Ok(SmartFall { stiff, catch_time, cutoff, end_time, arms, legs, orient, brace, max, normal, balance, fwd_roll, limp, rds,
-                       tumble, axis: Vec3::ZERO, z0: 0.0, state: SF_AIR, t: 0.0, peak: 0.0, air: false, started: vec![], out: vec![] })
+                       tumble, axis: Vec3::ZERO, z0: 0.0, state: OL_AIR, t: 0.0, peak: 0.0, air: false, started: vec![], out: vec![] })
     }
 
     fn to(&mut self, state: u8, name: &str) {
@@ -675,7 +675,7 @@ impl Extra for SmartFall {
     fn tick(&mut self, c: &mut Ctx, dt: f32) {
         self.t += dt;
         let w = weight(c);
-        if self.state == SF_AIR {
+        if self.state == OL_AIR {
             self.peak = self.peak.max(-c.vel.z);
             if self.peak < delirium_data::kv!(12) {
                 return;
@@ -725,21 +725,21 @@ impl Extra for SmartFall {
                 let d = flat(-self.normal);
                 let slope = self.normal.z < delirium_data::kv!(125);
                 if self.limp || self.peak > self.max {
-                    self.to(SF_CRASH(), "crash");
+                    self.to(OL_CRASH(), "crash");
                     if slope {
                         self.start("rollDownStairs", format!("rollDownStairs start=true forcemag={} useCustomRollDir=true customRollDir={},{},{}",
                                                              self.rds, d.x, d.y, d.z));
                     }
                     self.out.push(format!("catchFall start=true useHeadLook=true armsStiffness={} torsoStiffness={} legsStiffness={}                                    forwardMaxArmOffset={} backwardsMinArmOffset={} zAxisSpinReduction=0.5", delirium_data::kv!(31), delirium_data::kv!(31), delirium_data::kv!(21), delirium_data::kv!(28), delirium_data::kv!(60)));
                 } else if self.peak > self.brace {
-                    self.to(SF_ROLL, "roll");
+                    self.to(OL_ROLL, "roll");
                     if slope && !self.fwd_roll {
                         self.start("rollDownStairs", format!("rollDownStairs start=true useCustomRollDir=true customRollDir={},{},{}", d.x, d.y, d.z));
                     } else {
                         self.start("bodyRollUp", "bodyRollUp start=true".into());
                     }
                 } else {
-                    self.to(SF_LAND, "land");
+                    self.to(OL_LAND, "land");
                     self.start("catchFall", "catchFall start=true".into());
                     if self.balance {
                         self.start("bodyBalance", "bodyBalance start=true".into());
@@ -748,11 +748,11 @@ impl Extra for SmartFall {
                 self.stop("pedalLegs");
             }
         } else {
-            if self.state == SF_LAND && self.t >= self.catch_time {
+            if self.state == OL_LAND && self.t >= self.catch_time {
                 self.stop("catchFall");
             }
             if self.t > 0.5 && (c.vel.length() < self.cutoff || self.t >= self.end_time) {
-                self.to(SF_DONE(), "settled");
+                self.to(OL_DONE(), "settled");
                 for s in std::mem::take(&mut self.started) {
                     self.out.push(format!("{s} start=false"));
                 }
@@ -765,7 +765,7 @@ impl Extra for SmartFall {
     }
 
     fn done(&self) -> bool {
-        self.state == SF_DONE()
+        self.state == OL_DONE()
     }
 }
 

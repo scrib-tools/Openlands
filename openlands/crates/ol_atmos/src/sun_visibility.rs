@@ -1,5 +1,5 @@
 //! One sun visibility for all haze (`docs/specs/aerial-shadow.md` "Architecture review", ROADMAP
-//! 1.27 A2, FG-12): the CPU twin of `sf_atmos_bevy`'s sun-visibility pass
+//! 1.27 A2, FG-12): the CPU twin of `ol_atmos_bevy`'s sun-visibility pass
 //! (`shaders/sun_vis_march.wesl`, `sun_vis_resolve.wesl`, `sun_vis_common.wesl`; change both
 //! together).
 //!

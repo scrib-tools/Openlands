@@ -18,7 +18,7 @@
 //! around a pivot leaves the curve flat (UE's `StopSpeedThreshold`).
 
 use serde::{Deserialize, Serialize};
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
 
 use crate::cook::frame_time;
 use crate::{Clip, CurveTrack, RootMotionTrack};

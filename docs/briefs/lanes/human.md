@@ -7,19 +7,19 @@ Inside (read 12:35): 37,105 vertices, 74,000 triangles with UVs per corner, 64 j
 ## Who owns what (nobody edits another row's crate; a need goes into its brief as one line)
 | Row | Owns | Gives the others |
 |---|---|---|
-| `human-core` | `sf_human` (without Bevy), `sf_human_bevy`, the converter, the spec, the level `human` | the cooked file, `HumanModel`, `HumanShape`, the evaluated mesh |
-| `human-measures` | `sf_human/src/measures/` and its data files | named sliders and presets as files |
+| `human-core` | `ol_human` (without Bevy), `ol_human_bevy`, the converter, the spec, the level `human` | the cooked file, `HumanModel`, `HumanShape`, the evaluated mesh |
+| `human-measures` | `ol_human/src/measures/` and its data files | named sliders and presets as files |
 | `human-rig` | the map of joints to our skeletons | the human walks and fights with our clips |
 | `human-lod` | the cook step for detail levels | the same person far away for little |
-| `human-looks` | `sf_skin_bevy`: skin, eyes, hair light | materials for any character |
-| `human-dress` | `sf_human/src/fit/` | clothes, armour and hair follow the body |
+| `human-looks` | `ol_skin_bevy`: skin, eyes, hair light | materials for any character |
+| `human-dress` | `ol_human/src/fit/` | clothes, armour and hair follow the body |
 | `human-creator` | the creator's page and rows | the player builds a person, saved |
 | `human-peoples` | extra shapes as files | pointed ears, tusks, other heads |
 
 **The seam, so that all start at once** (`human-core` pushes these types with their tests as its first commit, within 45 minutes; until then write against this text):
 - `HumanModel`: template positions, triangles, UVs, joints (name, parent, rest), four weights per vertex, vertex groups by name, a list of **shapes**. A shape has a name, a kind (`identity`, `expression`, `extra`), deltas for vertices (sparse or whole) and for joints. An extra shape is a file added beside the model by a game or mod: same type.
-- `HumanShape`: `Vec<(String, f32)>`, like `ShapeWeights` in `sf_character/src/assemble.rs`, which is reused where it fits; stored by name, so that a save survives a new model. Unknown names are ignored with one warning.
+- `HumanShape`: `Vec<(String, f32)>`, like `ShapeWeights` in `ol_character/src/assemble.rs`, which is reused where it fits; stored by name, so that a save survives a new model. Unknown names are ignored with one warning.
 - `evaluate(&HumanModel, &HumanShape) -> positions, normals, joints`: plain sums, off the frame, once per change, cached by its key as `assemble` does. Expressions are live: morph targets on the head part alone, few of them (Bevy has a ceiling), chosen by a file.
-- Then it is an ordinary skinned part of `sf_character`: no second path for people.
+- Then it is an ordinary skinned part of `ol_character`: no second path for people.
 
 Everything is off in the game (`character.human.enabled`), on in its scene. Merge into `claude/after` often: what stands by 18:30 is tonight's; the rest goes on from the handoffs.

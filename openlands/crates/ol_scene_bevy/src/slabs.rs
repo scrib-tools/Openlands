@@ -7,7 +7,7 @@
 //! `ExtractSchedule` reads both for the meshes and materials the main world
 //! asks about and writes the answers back into the main-world
 //! [`ChainSlabTable`] through `ResMut<MainWorld>`: the pattern
-//! `sf_surface_bevy` and `sf_terrain_bevy` already use (`extract_writes`). It
+//! `ol_surface_bevy` and `ol_terrain_bevy` already use (`extract_writes`). It
 //! is read-only on Bevy's render state and adds no ordering of its own
 //! (CONTRIBUTING "Patch Bevy, don't inject into it").
 //!
@@ -41,7 +41,7 @@
 //! a system with `ResMut<MainWorld>`.
 //!
 //! A late answer is never *wrong*, only *absent*, which is exactly what
-//! [`sf_scene::ChainSlabs`] models as `None`. A material whose textures are
+//! [`ol_scene::ChainSlabs`] models as `None`. A material whose textures are
 //! still loading has no binding yet: Bevy retries its preparation until they
 //! arrive, and the id stays pending until then.
 //!
@@ -62,7 +62,7 @@ use bevy_pbr::StandardMaterial;
 use bevy_render::MainWorld;
 use bevy_render::material_bind_groups::RenderMaterialBindings;
 use bevy_render::mesh::allocator::MeshAllocator;
-use sf_scene::{ChainKey, ChainSlabs, ChainSlot, DrawSlabs};
+use ol_scene::{ChainKey, ChainSlabs, ChainSlot, DrawSlabs};
 
 use crate::chains::ChainAssets;
 

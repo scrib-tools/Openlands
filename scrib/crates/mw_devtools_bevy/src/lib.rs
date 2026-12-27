@@ -25,4 +25,4 @@ pub mod camera_pose;
 pub mod remote;
 
 // The panels are the engine's; the old paths keep working.
-pub use sf_devpanel_bevy::{features_panel, perf_panel, switch_probe};
+pub use ol_devpanel_bevy::{features_panel, perf_panel, switch_probe};

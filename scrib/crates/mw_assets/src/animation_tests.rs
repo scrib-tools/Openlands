@@ -202,7 +202,7 @@ fn only_materials_of_played_controllers_are_marked() {
 #[test]
 fn gate_turns_on_and_off_live() {
     let mut app = App::new();
-    app.add_plugins((MinimalPlugins, AssetPlugin::default(), sf_tunables_bevy::TunablesPlugin))
+    app.add_plugins((MinimalPlugins, AssetPlugin::default(), ol_tunables_bevy::TunablesPlugin))
         .init_asset::<StandardMaterial>()
         .init_asset::<NifAnimation>()
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(40)))
@@ -213,7 +213,7 @@ fn gate_turns_on_and_off_live() {
     let material = model(&mut app, scroll());
     user(&mut app, &material, false);
     let set = |app: &mut App, on: &str| {
-        app.world_mut().write_message(sf_tunables_bevy::SetTunable::new("mw.matctrl.gate", on, SetBy::Console));
+        app.world_mut().write_message(ol_tunables_bevy::SetTunable::new("mw.matctrl.gate", on, SetBy::Console));
         app.update();
     };
     // On by default (owner 2026-11-17): start from off to walk the off -> on -> off path.

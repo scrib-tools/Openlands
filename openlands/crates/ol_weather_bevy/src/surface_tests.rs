@@ -2,11 +2,11 @@
 
 use bevy_app::App;
 use bevy_math::DVec2;
-use sf_records::RecordId;
-use sf_sky_bevy::sf_ids::clock::hours_ms;
-use sf_sky_bevy::{GameClock, GameInstant};
-use sf_surface::{CellGrid, WeatherRates};
-use sf_weather::ClimateRaster;
+use ol_records::RecordId;
+use ol_sky_bevy::ol_ids::clock::hours_ms;
+use ol_sky_bevy::{GameClock, GameInstant};
+use ol_surface::{CellGrid, WeatherRates};
+use ol_weather::ClimateRaster;
 
 use crate::tests::storm_app;
 use crate::*;
@@ -61,7 +61,7 @@ fn a_frame_without_a_step_leaves_the_surface_unmarked() {
 #[test]
 fn the_state_is_the_same_as_when_every_frame_wrote_it() {
     let mut app = storm_app();
-    let (mut state, mut grid, mut generation) = (sf_surface::SurfaceState::default(), None::<CellGrid>, 0_u64);
+    let (mut state, mut grid, mut generation) = (ol_surface::SurfaceState::default(), None::<CellGrid>, 0_u64);
     let mut dice = 0x9E37_79B9_7F4A_7C15_u64;
     let mut roll = |n: u32| {
         dice ^= dice << 13;
@@ -78,7 +78,7 @@ fn the_state_is_the_same_as_when_every_frame_wrote_it() {
             7..9 => map(&mut app, if roll(2) == 0 { "ws" } else { "other" }),
             9 => {
                 app.world_mut().resource_mut::<WorldSurface>().restore(None, &WeatherBook::default());
-                (state, generation) = (sf_surface::SurfaceState::default(), generation + 1);
+                (state, generation) = (ol_surface::SurfaceState::default(), generation + 1);
             }
             _ => {}
         }
@@ -97,7 +97,7 @@ fn the_state_is_the_same_as_when_every_frame_wrote_it() {
         let rates = WeatherRates { book: &world.resource::<WeatherRecords>().0, state: &world.resource::<WorldWeather>().0 };
         let grids: Vec<&CellGrid> = grid.iter().collect();
         let now = world.resource::<GameClock>().now.hours();
-        generation += u64::from(sf_surface::advance(&mut state, now, &rates, &grids, &surface.tuning) > 0);
+        generation += u64::from(ol_surface::advance(&mut state, now, &rates, &grids, &surface.tuning) > 0);
         assert_eq!((&surface.state, surface.generation()), (&state, generation), "frame {i}");
         assert_eq!(surface.grid().map(CellGrid::worldspace), grid.as_ref().map(CellGrid::worldspace));
         assert_eq!(marked, before != (state.clone(), generation), "frame {i}");

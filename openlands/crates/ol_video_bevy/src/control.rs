@@ -10,8 +10,8 @@ use bevy_input::keyboard::KeyCode;
 use bevy_input::mouse::MouseButton;
 use bevy_time::{Real, Time};
 use bevy_window::{PrimaryWindow, Window, WindowOccluded};
-use sf_audio::{Bus, DuckRule, DuckTrigger};
-use sf_audio_bevy::AudioDucking;
+use ol_audio::{Bus, DuckRule, DuckTrigger};
+use ol_audio_bevy::AudioDucking;
 
 use crate::{VideoFinished, VideoPauseWhenHidden, VideoPlayer, VideoSkipped};
 
@@ -26,7 +26,7 @@ pub const SKIP_PAD: [GamepadButton; 3] = [
     GamepadButton::Start,
 ];
 
-/// The `sf_audio_bevy` ducking hold on while a sounded video plays.
+/// The `ol_audio_bevy` ducking hold on while a sounded video plays.
 pub const VIDEO_DUCK_HOLD: &str = "video";
 /// How far [`DUCKED_BUSES`] go down under a sounded video: near silence (`OpenMW` pauses them).
 pub const VIDEO_DUCK_DB: f32 = 60.0;

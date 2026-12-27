@@ -1,5 +1,5 @@
 //! Untraced per-stage wall times (`docs/research/cpu-frame-audit-2026-11-15.md` M1), added by
-//! [`crate::FramePhasePlugin`]. All `ms`, [`sf_diag::CounterKind::Sum`]:
+//! [`crate::FramePhasePlugin`]. All `ms`, [`ol_diag::CounterKind::Sum`]:
 //!
 //! - Main thread, `stage/main/<schedule>`: `first`, `pre_update`, `fixed_main_loop`
 //!   (`RunFixedMainLoop`), `update`, `post_update`, `last`. Marker schedules (one system each,
@@ -105,7 +105,7 @@ pub(crate) mod render {
     use bevy_platform::time::Instant;
     use bevy_render::renderer::{RenderGraph, RenderGraphSystems};
     use bevy_render::{Render, RenderApp, RenderSystems};
-    use sf_diag::unit;
+    use ol_diag::unit;
 
     use super::completion_deltas;
     use crate::DiagCounters;

@@ -1,10 +1,10 @@
 //! The sun and moon shadow gate on the sky's lights (ROADMAP 1.25 CW-8; the rule and its
-//! state machine are `sf_sky::sun_gate`). Off by default ([`SunShadowGating`]): the lights
+//! state machine are `ol_sky::sun_gate`). Off by default ([`SunShadowGating`]): the lights
 //! then carry neither [`ShadowGateState`] nor `DirectionalLightShadowFade` and
 //! [`crate::SkyPlugin`] writes them exactly as before.
 //!
 //! On: each frame `apply_lights` asks [`gate_light`] for the light the elevation rule lets
-//! cast. Its shadow contrast on a receiver facing it (`sf_sky::sun_gate::contrasts`: direct light
+//! cast. Its shadow contrast on a receiver facing it (`ol_sky::sun_gate::contrasts`: direct light
 //! times the [`SunLightOcclusion`] of its shadow texture, against both lights' sky fill, the
 //! other light and the flat ambient) gives a target strength; the strength fades toward it
 //! over seconds and goes to `bevy_pbr::DirectionalLightShadowFade` (vendored patch "CW-8":
@@ -15,10 +15,10 @@
 use bevy_app::App;
 use bevy_ecs::prelude::*;
 use bevy_pbr::DirectionalLightShadowFade;
-use sf_sky::sun_gate::{GateState, SunShadowGate, TUNABLES};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_sky::sun_gate::{GateState, SunShadowGate, TUNABLES};
+use ol_tunables_bevy::TunablesAppExt;
 
-/// The gate's settings (`sf_sky::sun_gate` tunables `shadow.sun.gate*`). The game turns it on.
+/// The gate's settings (`ol_sky::sun_gate` tunables `shadow.sun.gate*`). The game turns it on.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
 pub struct SunShadowGating(pub SunShadowGate);
 

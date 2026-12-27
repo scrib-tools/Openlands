@@ -1,4 +1,4 @@
-//! Bevy plugin for [`sf_diag`]. Spec: `docs/specs/diag.md`.
+//! Bevy plugin for [`ol_diag`]. Spec: `docs/specs/diag.md`.
 //!
 //! - [`DiagCounters`]: the counter API for every plugin (always present,
 //!   reporting takes `Res`, never `ResMut`, so it adds no system conflicts).
@@ -25,9 +25,9 @@ use bevy_platform::time::Instant;
 use bevy_time::{Real, Time, TimeSystems};
 use bevy_transform::components::Transform;
 
-pub use sf_diag;
-use sf_diag::views::{ViewFrame, ViewTable};
-use sf_diag::{Counters, DiagError, Phase, Pose, Recorder, Report, Scenario, ScenarioRun};
+pub use ol_diag;
+use ol_diag::views::{ViewFrame, ViewTable};
+use ol_diag::{Counters, DiagError, Phase, Pose, Recorder, Report, Scenario, ScenarioRun};
 
 mod churn;
 pub mod crash;
@@ -136,14 +136,14 @@ pub struct DiagSettings {
     /// Apps may add to it until the scenario ends (e.g. the GPU adapter).
     pub meta: BTreeMap<String, String>,
     /// Frames longer than this are hitches (default: 2.5 × the median
-    /// frame, at least 25 ms; `sf_diag::default_hitch_ms`).
+    /// frame, at least 25 ms; `ol_diag::default_hitch_ms`).
     pub hitch_ms: Option<f64>,
     /// Also write `<scenario>.md`, the human-readable report.
     pub markdown: bool,
-    /// In-process A/B ([`sf_diag::flip_ab`]): the app flips the setting along this schedule (the
+    /// In-process A/B ([`ol_diag::flip_ab`]): the app flips the setting along this schedule (the
     /// measured duration spans it); the end writes `ab.md` and `ab.csv` beside the report.
-    /// Several run one after another ([`sf_diag::flip_ab::in_a_row`]); empty: no A/B.
-    pub ab: Vec<sf_diag::flip_ab::AbSchedule>,
+    /// Several run one after another ([`ol_diag::flip_ab::in_a_row`]); empty: no A/B.
+    pub ab: Vec<ol_diag::flip_ab::AbSchedule>,
 }
 
 impl Default for DiagSettings {
@@ -191,7 +191,7 @@ impl Deref for DiagCounters {
     }
 }
 
-/// The renderer's latest per-view counts ([`sf_diag::views`]), filled by
+/// The renderer's latest per-view counts ([`ol_diag::views`]), filled by
 /// `RenderViewsPlugin` (feature `views`) in the render world and taken at each
 /// frame boundary: measured frames go into the report's per-view breakdown.
 #[derive(Resource, Clone, Default)]
@@ -293,12 +293,12 @@ pub enum DiagSystems {
 }
 
 /// Adds the counter API and, with a scenario, runs it.
-pub struct SfDiagPlugin {
+pub struct OlDiagPlugin {
     settings: DiagSettings,
     scenario: Option<ScenarioRun>,
 }
 
-impl SfDiagPlugin {
+impl OlDiagPlugin {
     pub fn new(settings: DiagSettings) -> Self {
         Self {
             settings,
@@ -313,7 +313,7 @@ impl SfDiagPlugin {
     }
 }
 
-impl Plugin for SfDiagPlugin {
+impl Plugin for OlDiagPlugin {
     fn build(&self, app: &mut App) {
         if !app.world().contains_resource::<DiagCounters>() {
             app.insert_resource(DiagCounters::default());
@@ -361,7 +361,7 @@ fn frame_boundary(
     store: Option<Res<DiagnosticsStore>>,
     scenario: Option<ResMut<DiagScenario>>,
     views: Option<Res<DiagViews>>,
-    tunables: Option<Res<sf_tunables_bevy::Tunables>>,
+    tunables: Option<Res<ol_tunables_bevy::Tunables>>,
     mut pose: ResMut<FlyThroughPose>,
     mut seen: Local<HashMap<String, Instant>>,
     entities: Query<()>,
@@ -395,11 +395,11 @@ fn frame_boundary(
     #[allow(clippy::cast_precision_loss)] // entity counts are far below 2^52
     {
         let count = entities.count();
-        counters.set_named(ENTITIES, sf_diag::unit::COUNT, count as f64);
+        counters.set_named(ENTITIES, ol_diag::unit::COUNT, count as f64);
         if let Some(last) = last_entities.replace(count) {
             counters.add_named(
                 ENTITIES_DELTA,
-                sf_diag::unit::COUNT,
+                ol_diag::unit::COUNT,
                 count as f64 - last as f64,
             );
         }
@@ -436,16 +436,16 @@ fn frame_boundary(
         Recorder::discard(&counters);
     }
     if was == Phase::Warmup && step.phase == Phase::Measure {
-        *wall_start = Some(sf_diag::suite::unix_now());
+        *wall_start = Some(ol_diag::suite::unix_now());
     }
     pose.0 = step.pose;
 
     if step.just_finished {
-        sf_diag::pacing::derive_work(recorder);
-        sf_diag::pacing::derive_work(warmup);
-        let wall = (wall_start.unwrap_or_default(), sf_diag::suite::unix_now());
+        ol_diag::pacing::derive_work(recorder);
+        ol_diag::pacing::derive_work(warmup);
+        let wall = (wall_start.unwrap_or_default(), ol_diag::suite::unix_now());
         // The budget of the quality level the run ended at (none for hand-picked settings).
-        let level = tunables.and_then(|t| Some(t.get(t.id(sf_tunables::presets::GRAPHICS_PRESET.name())?).to_string()));
+        let level = tunables.and_then(|t| Some(t.get(t.id(ol_tunables::presets::GRAPHICS_PRESET.name())?).to_string()));
         let finished = finish(run.scenario(), (recorder, warmup), view_table, wall, &settings, level.as_deref());
         if finished.passed() {
             log::info!("{}", finished.report.summary());
@@ -453,7 +453,7 @@ fn frame_boundary(
             log::warn!("{}", finished.report.summary());
         }
         for error in &finished.errors {
-            log::error!("sf_diag: {error}");
+            log::error!("ol_diag: {error}");
         }
         if settings.exit_on_finish {
             exit.write(if finished.passed() {
@@ -536,7 +536,7 @@ fn finish(
             }
         } else {
             log::warn!(
-                "sf_diag: no baseline at {}; set `update_baseline` to record one",
+                "ol_diag: no baseline at {}; set `update_baseline` to record one",
                 path.display()
             );
         }
@@ -587,7 +587,7 @@ fn finish(
         .filter(|_| settings.update_baseline)
     {
         match report.save(path) {
-            Ok(()) => log::info!("sf_diag: baseline updated at {}", path.display()),
+            Ok(()) => log::info!("ol_diag: baseline updated at {}", path.display()),
             Err(e) => errors.push(format!("writing baseline {}: {e}", path.display())),
         }
     }
@@ -603,10 +603,10 @@ fn finish(
 
 /// `ab.md` and `ab.csv` of the in-process A/Bs, one after another: per kept phase, from the recorder's frame, main busy,
 /// render busy and GPU timed columns, hitches over the report's threshold.
-fn write_ab(abs: &[sf_diag::flip_ab::AbSchedule], scenario: &str, recorder: &Recorder, report: &Report, settings: &DiagSettings, errors: &mut Vec<String>) {
-    use sf_diag::flip_ab;
-    use sf_diag::pacing::{GPU_TIMED, MAIN_BUSY, RENDER_BUSY};
-    let column = |name: &str| recorder.get(name).map(sf_diag::Series::values);
+fn write_ab(abs: &[ol_diag::flip_ab::AbSchedule], scenario: &str, recorder: &Recorder, report: &Report, settings: &DiagSettings, errors: &mut Vec<String>) {
+    use ol_diag::flip_ab;
+    use ol_diag::pacing::{GPU_TIMED, MAIN_BUSY, RENDER_BUSY};
+    let column = |name: &str| recorder.get(name).map(ol_diag::Series::values);
     let cols = flip_ab::Columns {
         frame_ms: recorder.frame_ms(),
         main_ms: column(MAIN_BUSY),
@@ -614,12 +614,12 @@ fn write_ab(abs: &[sf_diag::flip_ab::AbSchedule], scenario: &str, recorder: &Rec
         gpu_ms: column(GPU_TIMED),
     };
     let median = report.frames.as_ref().map_or(0.0, |f| f.stats.median);
-    let hitch_ms = settings.hitch_ms.unwrap_or_else(|| sf_diag::default_hitch_ms(median));
+    let hitch_ms = settings.hitch_ms.unwrap_or_else(|| ol_diag::default_hitch_ms(median));
     let (mut md, mut csv) = (String::new(), String::new());
     for ab in abs {
         let phases = flip_ab::phase_stats(ab, cols, hitch_ms);
         let deltas = flip_ab::deltas(&phases);
-        log::info!("sf_diag: {}", flip_ab::headline(ab, &deltas));
+        log::info!("ol_diag: {}", flip_ab::headline(ab, &deltas));
         if !md.is_empty() {
             md.push('\n');
         }

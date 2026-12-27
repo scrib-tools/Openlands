@@ -1,5 +1,5 @@
-//! Swings at breakable objects (combat-adapter.md "Prop targets (C14)"): the blade's way of every fighter (`sf_combat_bevy`
-//! `BladeSwept`) as a blow of the interaction shell (`sf_interaction_bevy` `Blow`), which finds the object and counts it once.
+//! Swings at breakable objects (combat-adapter.md "Prop targets (C14)"): the blade's way of every fighter (`ol_combat_bevy`
+//! `BladeSwept`) as a blow of the interaction shell (`ol_interaction_bevy` `Blow`), which finds the object and counts it once.
 //!
 //! - **Amount**: the held weapon's record by the swing's direction, condition and Strength ([`attack_stats`], whatever
 //!   `mw.combat.weapon_damage.enabled` says: that switch is about people), times the row's motion value. Bare hands:
@@ -23,16 +23,16 @@ use mw_interaction::weapon_kind;
 use mw_player_bevy::combat::{ModernRules, Wielded};
 use mw_player_bevy::defense::{DefenseRecords, HeldCondition, attack_stats, own_strength};
 use mw_player_bevy::vitals::CombatSheet;
-use sf_combat::projectile::End;
-use sf_combat_bevy::projectile::{ProjectileEnded, ProjectileSpawned, Projectiles};
-use sf_combat_bevy::{CombatSystems, Combatant};
-use sf_combat_bevy::swing_path::{BladeSwept, SwingPathPlugin, SwingPathSystems};
-use sf_coords::WorldPos;
-use sf_interaction_bevy::sf_interaction::{TagId, UserKey};
-use sf_interaction_bevy::{Blow, BlowId, BlowSystems, BlowWay, InteractionUser};
-use sf_stats_bevy::sf_stats::StatOwner;
-use sf_stats_bevy::{StatIndex, StatTableRes, Stats};
-use sf_tunables_bevy::rest::when;
+use ol_combat::projectile::End;
+use ol_combat_bevy::projectile::{ProjectileEnded, ProjectileSpawned, Projectiles};
+use ol_combat_bevy::{CombatSystems, Combatant};
+use ol_combat_bevy::swing_path::{BladeSwept, SwingPathPlugin, SwingPathSystems};
+use ol_coords::WorldPos;
+use ol_interaction_bevy::ol_interaction::{TagId, UserKey};
+use ol_interaction_bevy::{Blow, BlowId, BlowSystems, BlowWay, InteractionUser};
+use ol_stats_bevy::ol_stats::StatOwner;
+use ol_stats_bevy::{StatIndex, StatTableRes, Stats};
+use ol_tunables_bevy::rest::when;
 use tes3::esp::Weapon;
 
 use crate::bash::BashSettings;

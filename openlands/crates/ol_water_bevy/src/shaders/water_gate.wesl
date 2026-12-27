@@ -1,4 +1,4 @@
-// sf_water_bevy: the water chain's visibility gate (CW-10a, `gate.rs`).
+// ol_water_bevy: the water chain's visibility gate (CW-10a, `gate.rs`).
 // `probe`: the camera's water boxes (render space, from the CPU frustum term), drawn depth-only
 // against the view's depth after the opaque pass inside an occlusion query; one 14-vertex
 // triangle strip per box, both faces (the CPU runs every pass when the camera is inside a box).

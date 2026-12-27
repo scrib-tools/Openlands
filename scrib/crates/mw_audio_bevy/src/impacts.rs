@@ -1,8 +1,8 @@
-//! What is heard when things hit each other (superfargoth `docs/specs/audio.md` "Impacts"): the sounds of each surface out of
+//! What is heard when things hit each other (openlands `docs/specs/audio.md` "Impacts"): the sounds of each surface out of
 //! the `sf.audio.impact` records, again when a dev build reloads its records. The physics reports the contacts, while
 //! `audio.impact.enabled` is on; what an item is made of is `mw_walkers_bevy::item_surfaces`.
 //!
-//! A weapon's blow on a breakable object (`sf_interaction_bevy` `BlowLanded`) is no contact of the physics: [`blows`] plays the sound of
+//! A weapon's blow on a breakable object (`ol_interaction_bevy` `BlowLanded`) is no contact of the physics: [`blows`] plays the sound of
 //! the record named by what the object is made of, one a blow and object, under the same switch.
 
 use std::collections::HashMap;
@@ -12,15 +12,15 @@ use bevy_ecs::prelude::*;
 use bevy_log::{info, warn};
 use bevy_math::{IVec3, Vec3};
 use mw_boot_bevy::hot_reload::LiveRecords;
-use sf_audio::ImpactMap;
-use sf_audio_bevy::physics::PhysicsAudioPlugin;
-use sf_audio_bevy::{AudioBank, AudioCues, AudioSystems, ContactAudio, ImpactsOn, PlaySound, PlaySoundScaled, SoundAt};
-use sf_controller_bevy::Surfaces;
-use sf_interaction_bevy::BlowLanded;
-use sf_interaction_bevy::sf_interaction::TagId;
-use sf_records::{RecordDb, RecordId};
-use sf_world_bevy::WorldOrigin;
-use sf_world_bevy::coords::origin_relative;
+use ol_audio::ImpactMap;
+use ol_audio_bevy::physics::PhysicsAudioPlugin;
+use ol_audio_bevy::{AudioBank, AudioCues, AudioSystems, ContactAudio, ImpactsOn, PlaySound, PlaySoundScaled, SoundAt};
+use ol_controller_bevy::Surfaces;
+use ol_interaction_bevy::BlowLanded;
+use ol_interaction_bevy::ol_interaction::TagId;
+use ol_records::{RecordDb, RecordId};
+use ol_world_bevy::WorldOrigin;
+use ol_world_bevy::coords::origin_relative;
 
 /// The surface number of every record's name, by the tag an object says its material with.
 #[derive(Resource, Default)]

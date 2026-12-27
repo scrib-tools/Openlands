@@ -16,12 +16,12 @@
 //! Not saved (per-tick memory, as the board). Bevy glue; the step is [`step`].
 
 use bevy_ecs::prelude::*;
-use sf_ai::{PerceptClock, PerceptTarget};
-use sf_controller_bevy::Mover;
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_interaction::TagId;
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_ai::{PerceptClock, PerceptTarget};
+use ol_controller_bevy::Mover;
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_interaction::TagId;
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 use crate::perception::{Perceivable, PerceivablePose};
 use crate::sight::AiPerceptClock;
@@ -66,7 +66,7 @@ pub struct OwnedPlace {
     pub at: WorldPos,
     /// The owning actor, if one owns it.
     pub owner: Option<ActorKey>,
-    /// The owning group (the same opaque key as `sf_ai::Concern::owner_group`), if one owns it.
+    /// The owning group (the same opaque key as `ol_ai::Concern::owner_group`), if one owns it.
     pub owner_group: Option<u64>,
 }
 

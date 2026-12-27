@@ -1,4 +1,4 @@
-// How a conversation stands on the screen (superfargoth/docs/specs/talk-layout.md); the player picks one in Options, Interface.
+// How a conversation stands on the screen (openlands/docs/specs/talk-layout.md); the player picks one in Options, Interface.
 // One more layout is one more `define` here or in a mod. Every part (Name, Words, Answers, Goodbye) stands in exactly one box.
 // left, top, width, height: percent of the screen above the line of keys. person: where the camera leaves the person, percent
 // of the width (50 is the middle). shares: the room of the words against the answers, in a box that holds both.

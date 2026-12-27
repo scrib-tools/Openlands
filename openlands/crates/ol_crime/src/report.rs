@@ -15,9 +15,9 @@
 //! raises it on sight only for a `Wanted` fact about its own jurisdiction ([`seen_wanted`]).
 
 use serde::{Deserialize, Serialize};
-use sf_ai::AwarenessBand;
-use sf_ids::{ActorKey, PlayerId};
-use sf_records::RecordId;
+use ol_ai::AwarenessBand;
+use ol_ids::{ActorKey, PlayerId};
+use ol_records::RecordId;
 
 use crate::{
     Assessment, BountyCause, CrimeId, CrimeLedger, JurisdictionId, OffenceAttempt, OffenceDef, PlaceView, Recognition,

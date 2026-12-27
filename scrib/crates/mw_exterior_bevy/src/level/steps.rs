@@ -1,6 +1,6 @@
 //! Level step lists (MQ19 capability scene, `docs/specs/test-levels.md` "Step lists"; spec
-//! `bevyrrowind/docs/specs/motion-quality.md` MQ19): a level actor with `steps` runs them in order,
-//! back to back, then again from the first (`sf_level::Step`): walk to a spawn, play a graph slot clip
+//! `scrib/docs/specs/motion-quality.md` MQ19): a level actor with `steps` runs them in order,
+//! back to back, then again from the first (`ol_level::Step`): walk to a spawn, play a graph slot clip
 //! on the whole body, stand.
 //!
 //! - **Walk** (fixed tick, after the reactions and the corridor as `actors::drive`): a one-node
@@ -32,15 +32,15 @@ use std::sync::Arc;
 
 use bevy::gizmos::config::GizmoConfigStore;
 use bevy::prelude::*;
-use sf_anim::{Clip, LocalPose, RootDelta, RootMotionMode};
-use sf_anim_bevy::{AnimSystems, Animator};
-use sf_anim_graph::slot::LOOP_FOREVER;
-use sf_anim_graph::{MontageClip, MontageId, SlotId, SlotRequest};
-use sf_character_bevy::Characters;
-use sf_controller::{Gait, LocomotionIntent, MotionState, PathFollower, PathMode, PathNode};
-use sf_controller_bevy::{ControllerSystems, Held, HeldGrounded, MoveIntent, Mover};
-use sf_coords::WorldPos;
-use sf_level::{Level, Step, next_step};
+use ol_anim::{Clip, LocalPose, RootDelta, RootMotionMode};
+use ol_anim_bevy::{AnimSystems, Animator};
+use ol_anim_graph::slot::LOOP_FOREVER;
+use ol_anim_graph::{MontageClip, MontageId, SlotId, SlotRequest};
+use ol_character_bevy::Characters;
+use ol_controller::{Gait, LocomotionIntent, MotionState, PathFollower, PathMode, PathNode};
+use ol_controller_bevy::{ControllerSystems, Held, HeldGrounded, MoveIntent, Mover};
+use ol_coords::WorldPos;
+use ol_level::{Level, Step, next_step};
 
 /// Height of the missing-clip label above the feet, metres (above a standing head).
 // tunables: const (layout: dev-only label placement in a test level, not gameplay)
@@ -60,7 +60,7 @@ impl Anchor {
     /// A level spawn's anchor: its point, and the yaw a character spawned there faces (the spawner
     /// turns the placement by the content's `turn`, as `actors::LevelActorSpawner` does).
     #[must_use]
-    pub fn of_spawn(spawn: &sf_level::Spawn, turn: Quat) -> Self {
+    pub fn of_spawn(spawn: &ol_level::Spawn, turn: Quat) -> Self {
         Self { pos: WorldPos::from_f64(spawn.at.as_dvec3()), yaw: Mover::yaw_of(Quat::from_rotation_y(spawn.yaw.to_radians()) * turn) }
     }
 }
@@ -113,7 +113,7 @@ fn wrap(a: f32) -> f32 {
 
 /// The level's spawns, by lower-case name.
 #[derive(Resource, Clone, Default)]
-struct StepSpawns(HashMap<String, sf_level::Spawn>);
+struct StepSpawns(HashMap<String, ol_level::Spawn>);
 
 impl StepSpawns {
     fn anchor(&self, name: &str, turn: Quat) -> Option<Anchor> {
@@ -209,7 +209,7 @@ pub fn add(app: &mut App, level: &Level) {
             FixedUpdate,
             walk_and_stand
                 .in_set(ControllerSystems::Drive)
-                .after(sf_nav_bevy::NavSystems::Corridor)
+                .after(ol_nav_bevy::NavSystems::Corridor)
                 .after(mw_walkers_bevy::reaction::ReactionSystems::Apply),
         )
         .add_systems(PostUpdate, play.after(AnimSystems::Evaluate).before(TransformSystems::Propagate))
@@ -229,12 +229,12 @@ fn walk_and_stand(
     time: Res<Time>,
     spawns: Res<StepSpawns>,
     characters: Option<Res<Characters>>,
-    mut actors: Query<(&Mover, &mut MoveIntent, &mut StepScript, Option<&sf_people_bevy::performer::WalkerBody>)>,
+    mut actors: Query<(&Mover, &mut MoveIntent, &mut StepScript, Option<&ol_people_bevy::performer::WalkerBody>)>,
 ) {
     let dt = time.delta_secs();
     let turn = turn(characters.as_deref());
     for (mover, mut intent, mut script, body) in &mut actors {
-        if body.is_some_and(sf_people_bevy::performer::WalkerBody::aborted) {
+        if body.is_some_and(ol_people_bevy::performer::WalkerBody::aborted) {
             continue;
         }
         let script = &mut *script;
@@ -289,7 +289,7 @@ fn place(mover: &mut Mover, transform: &mut Transform, at: Anchor) {
 /// Gives the body back to its mover (and the processing range, which wakes it).
 fn release(commands: &mut Commands, entity: Entity, script: &mut StepScript) {
     if script.held {
-        commands.entity(entity).try_remove::<(Held, HeldGrounded, sf_controller_bevy::Dormant)>();
+        commands.entity(entity).try_remove::<(Held, HeldGrounded, ol_controller_bevy::Dormant)>();
         script.held = false;
     }
 }
@@ -403,7 +403,7 @@ fn play(
 
 /// A red label above each actor with missing clips, facing the camera.
 #[allow(clippy::needless_pass_by_value)]
-fn draw_missing(mut gizmos: Gizmos, cams: Query<(&Camera, &GlobalTransform), Without<sf_view_bevy::Offscreen>>, actors: Query<(&StepScript, &GlobalTransform)>) {
+fn draw_missing(mut gizmos: Gizmos, cams: Query<(&Camera, &GlobalTransform), Without<ol_view_bevy::Offscreen>>, actors: Query<(&StepScript, &GlobalTransform)>) {
     let Some((_, cam)) = cams.iter().find(|(c, _)| c.is_active) else { return };
     let facing = cam.rotation();
     for (script, at) in &actors {
@@ -433,8 +433,8 @@ mod tests {
         let scaled = root_pose(anchor, Vec3::new(1.1, 1.0, 1.1), (Vec3::new(0.0, 0.0, 1.0), 0.0));
         assert!((anchor.pos.delta_f32(scaled.pos) - Vec3::X * 1.1).length() < 1e-5);
         let half = Quat::from_rotation_y(PI);
-        let north = sf_level::Spawn { name: "n".into(), at: Vec3::ZERO, yaw: 0.0, carries: Vec::new() };
-        let south = sf_level::Spawn { name: "s".into(), at: Vec3::ZERO, yaw: 180.0, carries: Vec::new() };
+        let north = ol_level::Spawn { name: "n".into(), at: Vec3::ZERO, yaw: 0.0, carries: Vec::new() };
+        let south = ol_level::Spawn { name: "s".into(), at: Vec3::ZERO, yaw: 180.0, carries: Vec::new() };
         let forward = |a: Anchor| Quat::from_rotation_y(a.yaw) * Vec3::Z;
         assert!((forward(Anchor::of_spawn(&north, half)) - Vec3::NEG_Z).length() < 1e-5, "yaw 0 faces -z");
         assert!((forward(Anchor::of_spawn(&south, half)) - Vec3::Z).length() < 1e-5, "yaw 180 faces +z");

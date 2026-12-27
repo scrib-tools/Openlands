@@ -1,8 +1,8 @@
-# Journal screen logic (`sf_rpg_ui`)
+# Journal screen logic (`ol_rpg_ui`)
 
 Status: **implemented** (journal-ui slice 1, 2026-10-22). Logic only, no rendering: the Bevy-free
-view-model a journal screen binds to. Data comes from `sf_rpg` (rpg.md "Quests", "Journal", known
-topics); widgets, styling and input are `sf_ui_screens` (ui.md). Roadmap: Phase 2.4 / M5 screens.
+view-model a journal screen binds to. Data comes from `ol_rpg` (rpg.md "Quests", "Journal", known
+topics); widgets, styling and input are `ol_ui_screens` (ui.md). Roadmap: Phase 2.4 / M5 screens.
 
 ## Goal
 
@@ -25,14 +25,14 @@ has seen the thing. No text layout here (that needs fonts); a measuring hook sta
   end a page. Line breaking itself comes from the text engine (Bevy 0.20 lays text out with
   parley, whose layout exposes per-line text ranges).
 - **Search.** Case-insensitive substring per term, all terms required (AND), highlights for
-  every occurrence. Folding by `char::to_lowercase`, the same rule as `sf_ui::ListFilter`.
+  every occurrence. Folding by `char::to_lowercase`, the same rule as `ol_ui::ListFilter`.
 
 ## Reuse (Bevy → crates → own)
 
 1. **Bevy** has no pagination or journal; text layout (parley) is the measuring side, Bevy-only.
-2. **Crates.** `sf_ui` (ours, Bevy-free) already has `ListModel` (keyed rows, sort, search over
+2. **Crates.** `ol_ui` (ours, Bevy-free) already has `ListModel` (keyed rows, sort, search over
    fields, exact-match tab filters, windows) and `ViewModel`: the quest list and the topic index
-   are `ListModel`s, letter tabs are an `equals` filter. No `sf_ui` paginator exists yet (no
+   are `ListModel`s, letter tabs are an `equals` filter. No `ol_ui` paginator exists yet (no
    branch or PR as of 2026-10-22), so pagination sits behind a `Paginator` trait here.
    `textwrap` (MIT) wraps by character width, returns strings rather than byte ranges and knows no
    pages; real wrapping comes from parley on the Bevy side, so the fixed-width test measure is ~40
@@ -42,7 +42,7 @@ has seen the thing. No text layout here (that needs fonts); a measuring hook sta
 
 ## Data model
 
-All in `sf_rpg_ui`; deps `sf_rpg`, `sf_ui`, `serde`.
+All in `ol_rpg_ui`; deps `ol_rpg`, `ol_ui`, `serde`.
 
 - **`JournalLabels`** (adapter hook): `quest_name`, `topic_name` (fallback: the id),
   `day_heading(day)` (the calendar is the adapter's), `entry_text(&JournalEntry)` (re-rendered
@@ -86,7 +86,7 @@ All in `sf_rpg_ui`; deps `sf_rpg`, `sf_ui`, `serde`.
 
 ## Tracked quest
 
-Spec DQ-16 (2026-11-26), build DQ-19 (view-models, `sf_rpg_ui`) and DQ-20 (screens). State and rules in
+Spec DQ-16 (2026-11-26), build DQ-19 (view-models, `ol_rpg_ui`) and DQ-20 (screens). State and rules in
 [quests.md](quests.md) (`QuestStatus`, objectives, implicit objective, `PlayerQuests`, `quests.*` tunables); this
 section is the view side. Still read-only over world state; the only writes are `TrackCommand`s on the viewer's own
 `PlayerQuests`.
@@ -102,7 +102,7 @@ section is the view side. Still read-only over world state; the only writes are 
 - `QuestFilter` (`screen.rs:30`): `Active | Done | Failed | All` (`Finished` renamed `Done`); an `equals("status")`
   filter. `QuestSort` gains `Kind` (by `kind`, then name). Morrowind's book uses `Active` and `All` only.
 - **`QuestDetail`** (`JournalScreen` content `Quest(id)`, Modern only): header (name, status, kind, tracked),
-  `objectives: Vec<ObjectiveRow { key, text, status, optional, has_target }>` from `sf_rpg::objectives` (closed
+  `objectives: Vec<ObjectiveRow { key, text, status, optional, has_target }>` from `ol_rpg::objectives` (closed
   objectives after open ones, each group in def order), then the quest's entries as the book (as built). Actions:
   `track(id)` / `untrack(id)` return a `TrackCommand` (greyed when the row is not `Active`).
 - `JournalLabels` (`labels.rs:6`) gains `objective_text(quest, objective) -> Option<String>` (default: the def
@@ -114,12 +114,12 @@ objectives: Vec<ObjectiveLine { text, status }>, revision }>`: per tracked quest
 so the HUD knows when to flash (a just-completed objective shows `Done` for one flash, then leaves). Pure, per
 player; a client builds only its own.
 
-**Screens (DQ-20,** `sf_ui_screens` **+** `mw_ui` **skin).**
+**Screens (DQ-20,** `ol_ui_screens` **+** `mw_ui` **skin).**
 - Journal: a "Quests" tab in Modern showing the filtered list and `QuestDetail` with a Track button; Classic keeps
   the book with its quest pages (as built, DJ-1) and no track action.
   As built 2026-12-22 on the book journal: the Track button and the "(tracked)" rows (quests.md "As built").
   The HUD line below is built too, for one quest with its step instead of an objective list.
-- HUD: a `hud.quest` slot (top right, ui.md "Extension slots"; next to `hud.compass`, `sf_ui_screens/src/hud.rs:145`)
+- HUD: a `hud.quest` slot (top right, ui.md "Extension slots"; next to `hud.compass`, `ol_ui_screens/src/hud.rs:145`)
   showing each `TrackedLine`: quest name, objective lines clamped to `quests.hud.lines` with an ellipsis (Morrowind's
   implicit objective is a whole entry). Visibility by `quests.hud.tracked_line`: `Always`, `OnChange` (shown
   `quests.hud.flash_s` after a revision change), `Off` (Classic). Flash and fade by `quests.hud.flash_s` /

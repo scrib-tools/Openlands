@@ -3,9 +3,9 @@
 //! mark, hidden rows), the interjection line, and the dialogue view listing, focusing and picking
 //! options and showing interjections.
 
-use sf_rpg::options::{OptionRow, OptionState};
-use sf_rpg::rules::{CmpOp, FactKey, FactValue, LineRef, Req, RuleIdx, Test};
-use sf_rpg::{
+use ol_rpg::options::{OptionRow, OptionState};
+use ol_rpg::rules::{CmpOp, FactKey, FactValue, LineRef, Req, RuleIdx, Test};
+use ol_rpg::{
     ActorKey, ConversationCtx, DialogueDb, DialogueOutput, DialogueRules, DialogueSession, PlayerId, RecordId,
     TopicEntry, TopicKind,
 };
@@ -115,8 +115,8 @@ fn an_interjection_names_the_skill() {
 
 #[test]
 fn localized_labels_come_from_fluent_and_keep_fallbacks() {
-    let fr: sf_ui::LanguageIdentifier = "fr".parse().unwrap();
-    let source = sf_ui::L10nSource {
+    let fr: ol_ui::LanguageIdentifier = "fr".parse().unwrap();
+    let source = ol_ui::L10nSource {
         mod_id: "m".into(),
         locale: fr.clone(),
         path: "l10n/fr/m.ftl".into(),
@@ -124,7 +124,7 @@ fn localized_labels_come_from_fluent_and_keep_fallbacks() {
                dialogue-interjection = [{ $skill }] { $text }\n"
             .into(),
     };
-    let (l10n, issues) = sf_ui::Localizer::build(&[fr], &[source], false);
+    let (l10n, issues) = ol_ui::Localizer::build(&[fr], &[source], false);
     assert!(issues.is_empty(), "{issues:?}");
     let labels = OptionLabels::localized(&l10n);
     assert_eq!(labels.failed, OptionLabels::default().failed, "a missing message keeps its fallback");
@@ -158,7 +158,7 @@ fn the_view_lists_focuses_and_picks_options() {
     let (session, out) = DialogueSession::open(&db, &Rules, ctx);
     let mut view = DialogueView::new("Npc");
     view.apply_outputs(&db, &out);
-    view.refresh(&db, session.state(), &[], &sf_rpg::Topics::default());
+    view.refresh(&db, session.state(), &[], &ol_rpg::Topics::default());
 
     view.set_options(vec![view_row(1, "Locked", false), view_row(3, "Leave", true)]);
     assert_eq!(view.options().len(), 2);

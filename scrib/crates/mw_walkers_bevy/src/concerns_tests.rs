@@ -1,4 +1,4 @@
-//! `AI19c` in the game's wiring ([`crate::sight::add`] on `sf_physics_bevy::Physics`): a `WorldChanged`
+//! `AI19c` in the game's wiring ([`crate::sight::add`] on `ol_physics_bevy::Physics`): a `WorldChanged`
 //! the interaction shell writes becomes a concern on the board through [`crate::concerns`], with the feed
 //! table loaded from a record db as [`crate::walkers::add`] loads it, and the `ai.concern.*` tunables set
 //! through the store reach the board.
@@ -7,19 +7,19 @@ use bevy_time::TimePlugin;
 use bevy_app::{App, FixedUpdate, TaskPoolPlugin};
 use bevy_math::Vec3;
 use mw_game_core::player::HOST_KEY;
-use sf_ai::{ConcernObject, PerceptTarget};
-use sf_ai_bevy::{AiActor, AiConcernBoard, AiConcernFeeds};
-use sf_console_bevy::ConsolePlugin;
-use sf_controller_bevy::{MoverParams, Mover};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_interaction_bevy::WorldChanged;
-use sf_interaction_bevy::sf_interaction::{CHANGE_SNUFFED, ChangeDetail, Tick, UserKey, WorldChange};
-use sf_physics::{PhysicsParams, PhysicsWorlds};
-use sf_physics_bevy::Physics;
-use sf_records::RecordDb;
-use sf_tunables_bevy::{SetBy, SetTunable};
-use sf_world::PlacementId;
+use ol_ai::{ConcernObject, PerceptTarget};
+use ol_ai_bevy::{AiActor, AiConcernBoard, AiConcernFeeds};
+use ol_console_bevy::ConsolePlugin;
+use ol_controller_bevy::{MoverParams, Mover};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_interaction_bevy::WorldChanged;
+use ol_interaction_bevy::ol_interaction::{CHANGE_SNUFFED, ChangeDetail, Tick, UserKey, WorldChange};
+use ol_physics::{PhysicsParams, PhysicsWorlds};
+use ol_physics_bevy::Physics;
+use ol_records::RecordDb;
+use ol_tunables_bevy::{SetBy, SetTunable};
+use ol_world::PlacementId;
 
 /// The game's sight and concern wiring on an empty physics world (nothing blocks a ray).
 fn app() -> App {
@@ -34,9 +34,9 @@ fn app() -> App {
 /// The record db as the game builds it: the kinds registered, the framework rows below the mods.
 fn game_db() -> RecordDb {
     let mut db = RecordDb::new();
-    sf_ai::register_concern_kinds(&mut db).unwrap();
+    ol_ai::register_concern_kinds(&mut db).unwrap();
     let base = db.add_source("mw", &[]);
-    let out = sf_ai::apply_default_concerns(&mut db, base).unwrap();
+    let out = ol_ai::apply_default_concerns(&mut db, base).unwrap();
     assert!(out.errors.is_empty(), "{:?}", out.errors);
     db
 }
@@ -44,7 +44,7 @@ fn game_db() -> RecordDb {
 #[test]
 fn a_world_change_becomes_a_concern_its_witness_knows_the_culprit() {
     let mut app = app();
-    assert_eq!(sf_ai_bevy::load_concern_feeds(app.world_mut(), &game_db()), 0);
+    assert_eq!(ol_ai_bevy::load_concern_feeds(app.world_mut(), &game_db()), 0);
     let params = MoverParams::default();
     app.world_mut().spawn((
         Mover::new(WorldPos::ORIGIN, 0.0, params, WorldPos::ORIGIN),
@@ -94,27 +94,27 @@ fn the_concern_tunables_are_registered_by_the_game_and_bind_from_the_store() {
 /// makes owners ignore a seen trespass pushes nothing.
 #[test]
 fn an_owner_investigates_its_opened_door_unless_a_mod_row_says_ignore() {
-    use sf_ai::{DirectiveKind, DirectiveSource, DirectiveStack, GameTime};
-    use sf_ai_bevy::AiDirectives;
-    use sf_ids::{GameClock, GameInstant};
-    use sf_interaction_bevy::sf_interaction::{CHANGE_OPENED, ChangeOwner};
-    use sf_records::{RecordFormat, apply_record_file};
+    use ol_ai::{DirectiveKind, DirectiveSource, DirectiveStack, GameTime};
+    use ol_ai_bevy::AiDirectives;
+    use ol_ids::{GameClock, GameInstant};
+    use ol_interaction_bevy::ol_interaction::{CHANGE_OPENED, ChangeOwner};
+    use ol_records::{RecordFormat, apply_record_file};
 
     const OWNER: ActorKey = ActorKey(2);
     for ignore in [false, true] {
         let mut app = app();
         app.insert_resource(GameClock::new(GameInstant::ZERO, 1.0));
         let mut db = game_db();
-        sf_ai::register_drive_kinds(&mut db).unwrap();
-        let drives = db.add_source("sf_ai drives", &[]);
-        assert!(sf_ai::apply_default_drives(&mut db, drives).unwrap().errors.is_empty());
+        ol_ai::register_drive_kinds(&mut db).unwrap();
+        let drives = db.add_source("ol_ai drives", &[]);
+        assert!(ol_ai::apply_default_drives(&mut db, drives).unwrap().errors.is_empty());
         if ignore {
             let m = db.add_source("a mod", &[]);
             let row = r#"[ define(kind: "sf.ai.concern_rule", id: "trespass.owner.known", value: (rung: Ignore)) ]"#;
             assert!(apply_record_file(&mut db, m, row, RecordFormat::Ron).unwrap().errors.is_empty());
         }
-        assert_eq!(sf_ai_bevy::load_concern_feeds(app.world_mut(), &db), 0);
-        assert!(sf_ai_bevy::load_drives(app.world_mut(), &db));
+        assert_eq!(ol_ai_bevy::load_concern_feeds(app.world_mut(), &db), 0);
+        assert!(ol_ai_bevy::load_drives(app.world_mut(), &db));
         let params = MoverParams::default();
         app.world_mut().spawn((Mover::new(WorldPos::ORIGIN, 0.0, params, WorldPos::ORIGIN), AiActor(OWNER), crate::sight::observer(params.height)));
         let _ = app.world_mut().resource_mut::<AiDirectives>().insert(DirectiveStack::new(OWNER, GameTime::from_instant(GameInstant::ZERO)));
@@ -158,12 +158,12 @@ fn a_guard_investigates_a_trespass_on_a_faction_door_it_does_not_own() {
     use std::sync::Arc;
 
     use mw_ai::relations::MwRelations;
-    use sf_ai::{ConcernRelation, DirectiveKind, DirectiveSource, DirectiveStack, GameTime, RelationOf};
-    use sf_ai_bevy::{AiDirectives, AiRelations};
-    use sf_character_bevy::Character;
-    use sf_ids::{GameClock, GameInstant};
-    use sf_interaction_bevy::sf_interaction::{CHANGE_OPENED, ChangeOwner, TagId};
-    use sf_records::RecordId;
+    use ol_ai::{ConcernRelation, DirectiveKind, DirectiveSource, DirectiveStack, GameTime, RelationOf};
+    use ol_ai_bevy::{AiDirectives, AiRelations};
+    use ol_character_bevy::Character;
+    use ol_ids::{GameClock, GameInstant};
+    use ol_interaction_bevy::ol_interaction::{CHANGE_OPENED, ChangeOwner, TagId};
+    use ol_records::RecordId;
     use tes3::esp::Npc;
 
     const GUARD: ActorKey = ActorKey(2);
@@ -172,17 +172,17 @@ fn a_guard_investigates_a_trespass_on_a_faction_door_it_does_not_own() {
     let mut app = app();
     app.insert_resource(GameClock::new(GameInstant::ZERO, 1.0));
     let mut db = game_db();
-    sf_ai::register_drive_kinds(&mut db).unwrap();
-    let drives = db.add_source("sf_ai drives", &[]);
-    assert!(sf_ai::apply_default_drives(&mut db, drives).unwrap().errors.is_empty());
+    ol_ai::register_drive_kinds(&mut db).unwrap();
+    let drives = db.add_source("ol_ai drives", &[]);
+    assert!(ol_ai::apply_default_drives(&mut db, drives).unwrap().errors.is_empty());
     db.register::<Npc>(mw_actors::NPC_KIND).expect("npc kind");
     let esm = db.add_source("npcs.esm", &[]);
     for (id, class, faction) in [("t_guard", "Guard", ""), ("t_mate", "Pawnbroker", "Hlaalu"), ("t_stranger", "Commoner", "")] {
         let npc = Npc { id: id.into(), name: id.into(), class: class.into(), faction: faction.into(), ..Npc::default() };
         db.define(esm, RecordId::new(id), npc).expect("npc");
     }
-    assert_eq!(sf_ai_bevy::load_concern_feeds(app.world_mut(), &db), 0);
-    assert!(sf_ai_bevy::load_drives(app.world_mut(), &db));
+    assert_eq!(ol_ai_bevy::load_concern_feeds(app.world_mut(), &db), 0);
+    assert!(ol_ai_bevy::load_drives(app.world_mut(), &db));
     app.insert_resource(crate::walkers::WalkerContent { db: Arc::new(db), min_walk: 0.0, max_walk: 0.0, idle_mult: 0.0 });
     let params = MoverParams::default();
     for (key, id, x) in [(GUARD, "t_guard", 0.0), (MATE, "t_mate", 1.0), (STRANGER, "t_stranger", -1.0)] {
@@ -222,7 +222,7 @@ fn a_guard_investigates_a_trespass_on_a_faction_door_it_does_not_own() {
     // AI30: the faction-mate's Bark rung is a `bark.intruder` cue for the rpg host; the guard and the stranger say
     // nothing (an investigation and a glance are silent). Each decides on its own staggered tick.
     let said = |app: &App| {
-        let cues = app.world().resource::<bevy_ecs::message::Messages<sf_ai_bevy::barks::BarkCue>>();
+        let cues = app.world().resource::<bevy_ecs::message::Messages<ol_ai_bevy::barks::BarkCue>>();
         cues.get_cursor().read(cues).map(|c| (c.speaker, c.concept.as_str().to_owned(), c.urgency)).collect::<Vec<_>>()
     };
     for _ in 0..120 {
@@ -233,7 +233,7 @@ fn a_guard_investigates_a_trespass_on_a_faction_door_it_does_not_own() {
     }
     app.world_mut().run_schedule(FixedUpdate);
     let said = said(&app);
-    assert_eq!(said, [(MATE, "bark.intruder".to_owned(), sf_ai_bevy::barks::BarkUrgency::Reaction)]);
+    assert_eq!(said, [(MATE, "bark.intruder".to_owned(), ol_ai_bevy::barks::BarkUrgency::Reaction)]);
     let board = app.world().resource::<AiConcernBoard>();
     let concern = board.board.iter().find(|c| c.object == Some(ConcernObject::Placement(PlacementId(22)))).expect("the trespass").clone();
     assert_eq!(concern.owner, None);
@@ -245,7 +245,7 @@ fn a_guard_investigates_a_trespass_on_a_faction_door_it_does_not_own() {
 }
 
 /// `AI49` through the game's wiring ([`crate::relations`]): with the shipped class rows
-/// (`bevyrrowind/base/records/temperaments.ron`), a guard spawns as `fight`, a savant as `flee`, and an owned door opened
+/// (`scrib/base/records/temperaments.ron`), a guard spawns as `fight`, a savant as `flee`, and an owned door opened
 /// in front of the savant (its own) bends its rung from Confront to Flee; `mw.rules.ai.temperament` off through the
 /// store (Classic) re-ties both with none and the savant's rung is the table's again.
 #[test]
@@ -253,10 +253,10 @@ fn spawned_npcs_get_their_class_temperament_and_classic_turns_it_off() {
     use std::sync::Arc;
 
     use mw_ai::relations::MwRelations;
-    use sf_ai::{Concern, ConcernId, ConcernRelation, RelationOf, Rung};
-    use sf_ai_bevy::{AiConcernRules, AiRelations};
-    use sf_character_bevy::Character;
-    use sf_records::{RecordFormat, RecordId, apply_record_file};
+    use ol_ai::{Concern, ConcernId, ConcernRelation, RelationOf, Rung};
+    use ol_ai_bevy::{AiConcernRules, AiRelations};
+    use ol_character_bevy::Character;
+    use ol_records::{RecordFormat, RecordId, apply_record_file};
     use tes3::esp::Npc;
 
     const GUARD: ActorKey = ActorKey(2);
@@ -272,7 +272,7 @@ fn spawned_npcs_get_their_class_temperament_and_classic_turns_it_off() {
         let npc = Npc { id: id.into(), name: id.into(), class: class.into(), ..Npc::default() };
         db.define(esm, RecordId::new(id), npc).expect("npc");
     }
-    assert_eq!(sf_ai_bevy::load_concern_feeds(app.world_mut(), &db), 0);
+    assert_eq!(ol_ai_bevy::load_concern_feeds(app.world_mut(), &db), 0);
     app.insert_resource(crate::walkers::WalkerContent { db: Arc::new(db), min_walk: 0.0, max_walk: 0.0, idle_mult: 0.0 });
     for (key, id) in [(GUARD, "t_guard"), (SAVANT, "t_savant")] {
         app.world_mut().spawn((AiActor(key), Character::record(mw_actors::NPC_KIND, RecordId::new(id))));
@@ -297,7 +297,7 @@ fn spawned_npcs_get_their_class_temperament_and_classic_turns_it_off() {
             room: None,
             owner: Some(SAVANT),
             owner_group: None,
-            space: sf_world::WorldspaceId::new("w"),
+            space: ol_world::WorldspaceId::new("w"),
             at: WorldPos::ORIGIN,
             culprit: Some(PerceptTarget::Player(HOST_KEY)),
             known_by: vec![SAVANT],
@@ -327,7 +327,7 @@ fn spawned_npcs_get_their_class_temperament_and_classic_turns_it_off() {
 }
 
 /// `MWR1a` through the game's wiring ([`crate::reactions`]): with Morrowind's rows over the framework's
-/// (`bevyrrowind/base/records/reactions.ron`), a Mages Guild member who saw the player open a guild-owned door
+/// (`scrib/base/records/reactions.ron`), a Mages Guild member who saw the player open a guild-owned door
 /// confronts (the framework alone says Bark); `mw.rules.ai.reactions` off through the store (Classic) empties the
 /// tables, so a snuffed lamp in front of the NPC raises nothing, and on again brings the Morrowind row back.
 #[test]
@@ -335,10 +335,10 @@ fn morrowind_rows_answer_faction_property_and_classic_turns_reactions_off() {
     use std::sync::Arc;
 
     use mw_ai::relations::{MwRelations, faction_key};
-    use sf_ai::{Concern, ConcernId, ConcernRelation, RelationOf, Rung};
-    use sf_ai_bevy::{AiConcernRules, AiRelations};
-    use sf_character_bevy::Character;
-    use sf_records::{RecordFormat, RecordId, apply_record_file};
+    use ol_ai::{Concern, ConcernId, ConcernRelation, RelationOf, Rung};
+    use ol_ai_bevy::{AiConcernRules, AiRelations};
+    use ol_character_bevy::Character;
+    use ol_records::{RecordFormat, RecordId, apply_record_file};
     use tes3::esp::Npc;
 
     const MAGE: ActorKey = ActorKey(2);
@@ -376,7 +376,7 @@ fn morrowind_rows_answer_faction_property_and_classic_turns_reactions_off() {
             room: None,
             owner: None,
             owner_group: faction_key("Mages Guild"),
-            space: sf_world::WorldspaceId::new("w"),
+            space: ol_world::WorldspaceId::new("w"),
             at: WorldPos::ORIGIN,
             culprit: Some(PerceptTarget::Player(HOST_KEY)),
             known_by: vec![MAGE],
@@ -428,9 +428,9 @@ fn morrowind_rows_answer_faction_property_and_classic_turns_reactions_off() {
 fn people_get_their_cover_style_and_creatures_none() {
     use std::sync::Arc;
     use crate::relations::GivenCover;
-    use sf_ai_bevy::{AiCoverStyles, AiUsesCover};
-    use sf_character_bevy::Character;
-    use sf_records::{RecordFormat, RecordId, apply_record_file};
+    use ol_ai_bevy::{AiCoverStyles, AiUsesCover};
+    use ol_character_bevy::Character;
+    use ol_records::{RecordFormat, RecordId, apply_record_file};
     use tes3::esp::Npc;
 
     let mut app = app();
@@ -446,7 +446,7 @@ fn people_get_their_cover_style_and_creatures_none() {
         let npc = Npc { id: id.into(), class: class.into(), ..Npc::default() };
         db.define(esm, RecordId::new(id), npc).expect("npc");
     }
-    assert_eq!(sf_ai_bevy::load_concern_feeds(app.world_mut(), &db), 0, "every row names a style there is");
+    assert_eq!(ol_ai_bevy::load_concern_feeds(app.world_mut(), &db), 0, "every row names a style there is");
     app.insert_resource(crate::walkers::WalkerContent { db: Arc::new(db), min_walk: 0.0, max_walk: 0.0, idle_mult: 0.0 });
     let mut spawn = |key: u128, kind: &str, id: &str, given: Option<&str>| {
         let e = app.world_mut().spawn((AiActor(ActorKey(key)), Character::record(kind, RecordId::new(id)))).id();

@@ -1,5 +1,5 @@
 //! BY-4/BY-5: the floaters system in a headless app (`docs/specs/buoyancy.md` "Build rows"): a test
-//! water everywhere at y 0 (calm or bobbing) or a real `sf_water` river ribbon (FL-5a), a fixed box bed
+//! water everywhere at y 0 (calm or bobbing) or a real `ol_water` river ribbon (FL-5a), a fixed box bed
 //! at y -3, 60 Hz fixed steps.
 
 use std::f64::consts::TAU;
@@ -9,14 +9,14 @@ use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
 use glam::{DVec2, Vec3};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_physics::{BodyDesc, BodyId, BodyKind, Layer, PhysicsWorld, ShapeRef};
-use sf_physics_bevy::{Physics, PhysicsFocus, PhysicsPlugin};
-use sf_records::RecordId;
-use sf_water::buoyancy::{stability_radius, submerged_fraction};
-use sf_water::{RiverPoint, WaterBody, WaterKind, WaterQuery, WaterSample, WaterShape, WaterWorld, WaveTerms, WorldspaceWater};
-use sf_world::WorldspaceId;
-use sf_world_bevy::ActiveWorldspace;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_physics::{BodyDesc, BodyId, BodyKind, Layer, PhysicsWorld, ShapeRef};
+use ol_physics_bevy::{Physics, PhysicsFocus, PhysicsPlugin};
+use ol_records::RecordId;
+use ol_water::buoyancy::{stability_radius, submerged_fraction};
+use ol_water::{RiverPoint, WaterBody, WaterKind, WaterQuery, WaterSample, WaterShape, WaterWorld, WaveTerms, WorldspaceWater};
+use ol_world::WorldspaceId;
+use ol_world_bevy::ActiveWorldspace;
 
 use crate::{BuoyancyPlugin, BuoyancySettings, BuoyancyStats, BuoyancySystems, EnteredWater, FloatBody, FloatWater, Floater};
 
@@ -378,12 +378,12 @@ struct OceanWater {
 
 impl OceanWater {
     fn new(wind: f32) -> Self {
-        let mut w = sf_world::Worldspace::new("test");
+        let mut w = ol_world::Worldspace::new("test");
         w.has_terrain = true;
         w.sea_level = Some(0.0);
-        let params = sf_water::SpectrumParams { wind: sf_water::WindInput { speed: wind, toward: glam::Vec2::new(0.6, 0.8) }, ..sf_water::SpectrumParams::default() };
+        let params = ol_water::SpectrumParams { wind: ol_water::WindInput { speed: wind, toward: glam::Vec2::new(0.6, 0.8) }, ..ol_water::SpectrumParams::default() };
         let mut water = WorldspaceWater::new(vec![WaterBody::from_worldspace(&ws(), &w).expect("a sea level")]);
-        water.set_waves(Some(sf_water::WaveTwin::new(&params, &sf_water::Cascades::default(), 1, 1, sf_water::TWIN_RESOLUTION)));
+        water.set_waves(Some(ol_water::WaveTwin::new(&params, &ol_water::Cascades::default(), 1, 1, ol_water::TWIN_RESOLUTION)));
         let mut world = WaterWorld::new();
         world.insert(ws(), water);
         world.step(0.0);
@@ -416,7 +416,7 @@ struct Timings {
     stats: Vec<BuoyancyStats>,
 }
 
-type Probe = (Vec<WorldPos>, Vec<Option<WaterSample>>, Vec<sf_water::buoyancy::PontoonInput>);
+type Probe = (Vec<WorldPos>, Vec<Option<WaterSample>>, Vec<ol_water::buoyancy::PontoonInput>);
 
 /// The plugin's `apply` (switched off) with clocks around `tick::run`; after it (poses only change in
 /// the step), the tick's pontoon points sampled again on their own and their impulses computed again.
@@ -462,12 +462,12 @@ fn timed_apply(
         let s = s.as_ref().unwrap();
         #[allow(clippy::cast_possible_truncation)]
         let depth = (s.height - at.to_f64().y) as f32;
-        inputs.push(sf_water::buoyancy::PontoonInput { volume: 0.125, radius: 0.25, mass: 50.0, body_density: 400.0, depth, v_rel: -s.velocity, hull: None });
+        inputs.push(ol_water::buoyancy::PontoonInput { volume: 0.125, radius: 0.25, mass: 50.0, body_density: 400.0, depth, v_rel: -s.velocity, hull: None });
     }
     let g = -world.params().gravity.y;
     let start = Instant::now();
     for input in inputs.iter() {
-        black_box(sf_water::buoyancy::pontoon_impulse(&settings.maths, black_box(input), g, DT));
+        black_box(ol_water::buoyancy::pontoon_impulse(&settings.maths, black_box(input), g, DT));
     }
     timings.maths.push(start.elapsed().as_secs_f64() * 1e6);
 }
@@ -501,10 +501,10 @@ fn pontoon_build_us(app: &mut App, shape: ShapeRef) -> (usize, f64) {
 /// floaters' tick, the samples and the maths alone, the host's twin step, and the pontoon build cost
 /// per body by shape. Sanity only: nothing frozen, nothing lost or NaN.
 #[test]
-#[ignore = "measurement: floaters' CPU per tick on the ocean (cargo test --release -p sf_buoyancy_bevy floaters_cost -- --ignored --nocapture)"]
+#[ignore = "measurement: floaters' CPU per tick on the ocean (cargo test --release -p ol_buoyancy_bevy floaters_cost -- --ignored --nocapture)"]
 #[allow(clippy::cast_precision_loss)]
 fn floaters_cost_on_the_ocean() {
-    use sf_physics::cook::{FitSettings, fit_render};
+    use ol_physics::cook::{FitSettings, fit_render};
     use std::sync::Arc;
 
     let mut app = app_on(OceanWater::new(12.0));

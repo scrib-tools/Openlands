@@ -15,10 +15,10 @@ use bevy_time::{Real, Time};
 use bevy_ui::ComputedNode;
 use bevy_ui::prelude::*;
 use bevy_ui_widgets::Activate;
-use sf_rpg::{RecordId, StackId};
-use sf_ui_bevy::motion::{FeelFrom, UiFeelEvent};
-use sf_ui_bevy::{RichImages, ScreenStackRes, UiLocalizer, UiScreenRoot};
-use sf_ui_inventory::{GridFrame, GridRowBinding, ItemRow, Verb, VerbRow};
+use ol_rpg::{RecordId, StackId};
+use ol_ui_bevy::motion::{FeelFrom, UiFeelEvent};
+use ol_ui_bevy::{RichImages, ScreenStackRes, UiLocalizer, UiScreenRoot};
+use ol_ui_inventory::{GridFrame, GridRowBinding, ItemRow, Verb, VerbRow};
 
 use crate::carry::{self, Detail};
 use crate::inventory::{
@@ -632,7 +632,7 @@ fn spawn_slot(commands: &mut Commands, column: Entity, index: usize, side: f32, 
             // The border only keeps the room the mark's bar used to take: the mark is its own node.
             BorderColor::all(Color::NONE),
             bevy_ui_widgets::Button,
-            sf_ui_bevy::UiFocusable,
+            ol_ui_bevy::UiFocusable,
             WearSlotCell(index),
             ChildOf(column),
         ))

@@ -1,7 +1,7 @@
 //! Performance measurement in the viewer: benchmark runs (`--bench`), the
 //! window size they render at, A/B switches (`--off`), and the `perf`
 //! subcommands' shared settings. Workflow: `docs/perf.md`; framework side:
-//! `superfargoth/docs/specs/diag.md`. Moved from the app (app-split.md slice 12a); the
+//! `openlands/docs/specs/diag.md`. Moved from the app (app-split.md slice 12a); the
 //! `perf` subcommands (suite runner, sweep, trace and Nsight summaries) stay in the app's `perf/`.
 
 use std::collections::BTreeMap;
@@ -22,21 +22,21 @@ use bevy_render::renderer::RenderAdapterInfo;
 use bevy_window::{MonitorSelection, PresentMode, PrimaryWindow, Window, WindowLevel, WindowMode, WindowOccluded, WindowPosition, WindowResolution};
 use bevy_winit::{UpdateMode, WinitSettings};
 use bevy_world_serialization::WorldAsset;
-use sf_diag_bevy::sf_diag::{Phase, Report, Scenario, unit};
-use sf_diag_bevy::{AssetChurnPlugin, ChurnPlugin, DiagCounters, DiagScenario, DiagSettings, SfDiagPlugin};
-use sf_world_bevy::{PlacementSpawner, PlacementSpawners, SpawnCx};
-use sf_world::{IndexedPlacement, Level, PlacementClass};
+use ol_diag_bevy::ol_diag::{Phase, Report, Scenario, unit};
+use ol_diag_bevy::{AssetChurnPlugin, ChurnPlugin, DiagCounters, DiagScenario, DiagSettings, OlDiagPlugin};
+use ol_world_bevy::{PlacementSpawner, PlacementSpawners, SpawnCx};
+use ol_world::{IndexedPlacement, Level, PlacementClass};
 // Moved to `mw_game_core` (app-split.md slice 1); the old paths keep working.
 pub use mw_game_core::perf::{Off, Part};
 
-pub use sf_devpanel_bevy::{build_label, console_ab, flip_ab, machine};
+pub use ol_devpanel_bevy::{build_label, console_ab, flip_ab, machine};
 pub mod tunables;
 
 /// Default benchmark window, physical pixels (the stored baselines).
 pub const DEFAULT_RESOLUTION: (u32, u32) = (1280, 720);
 
-/// Environment variables read as defaults for the flags of the same name (`BEVYRROWIND_OFF`: `mw_game_core::perf`).
-const ENV_HITCH_MS: &str = "BEVYRROWIND_HITCH_MS";
+/// Environment variables read as defaults for the flags of the same name (`SCRIB_OFF`: `mw_game_core::perf`).
+const ENV_HITCH_MS: &str = "SCRIB_HITCH_MS";
 
 /// Measurement flags shared by interiors and exteriors.
 #[derive(clap::Args, Clone, Debug, Default)]
@@ -49,7 +49,7 @@ pub struct PerfFlags {
     /// envmap (sky environment light only), shadows, lights, particles, nif
     /// (models on the runtime NIF path), farfield (L1-L3 proxies, alias lod),
     /// denoiser (DLSS Ray Reconstruction on `--rt`).
-    /// Env: `BEVYRROWIND_OFF`.
+    /// Env: `SCRIB_OFF`.
     #[arg(long, value_delimiter = ',')]
     pub off: Vec<String>,
     /// Benchmark reports go here (default `target/diag`).
@@ -65,12 +65,12 @@ pub struct PerfFlags {
     #[arg(long, requires = "bench")]
     pub bench_seconds: Option<f64>,
     /// Frames longer than this (ms) are hitches. Default 2.5 × the median
-    /// frame, at least 25 ms. Env: `BEVYRROWIND_HITCH_MS`.
+    /// frame, at least 25 ms. Env: `SCRIB_HITCH_MS`.
     #[arg(long)]
     pub hitch_ms: Option<f64>,
     /// Set a tunable for this run, `name=value` (repeatable; the command-line layer, above mods,
     /// presets and the options, under the console). An unknown name or bad value fails the run.
-    /// `bevyrrowind tunables --md` writes a list of them.
+    /// `scrib tunables --md` writes a list of them.
     #[arg(long = "set", value_name = "NAME=VALUE")]
     pub set: Vec<String>,
     /// Tunables file (TOML, `name = value`; `[section]` tables prefix their keys), applied before
@@ -114,7 +114,7 @@ pub struct Perf {
     pub bench: Option<(Scenario, DiagSettings)>,
     /// `--tunables` files and `--set` (and the user dev file in interactive runs), applied once every
     /// plugin registered its tunables ([`tunables`]).
-    pub tunables: Vec<sf_tunables_bevy::overrides::OverrideSet>,
+    pub tunables: Vec<ol_tunables_bevy::overrides::OverrideSet>,
 }
 
 impl Perf {
@@ -136,7 +136,7 @@ impl Perf {
                 let ab = flip_ab::schedules(&specs, &flags.set)?;
                 if !ab.is_empty() {
                     flip_ab::fit_scenario(&mut scenario, &ab, flags.bench_seconds.is_some())?;
-                    meta.insert("ab".to_owned(), ab.iter().map(sf_diag_bevy::sf_diag::flip_ab::AbSchedule::describe).collect::<Vec<_>>().join("; "));
+                    meta.insert("ab".to_owned(), ab.iter().map(ol_diag_bevy::ol_diag::flip_ab::AbSchedule::describe).collect::<Vec<_>>().join("; "));
                 }
                 if let Some(seconds) = flags.bench_seconds {
                     scenario.measure_seconds(seconds)?;
@@ -205,9 +205,9 @@ impl Perf {
 
     /// Adds the benchmark plugins (with a scenario) and the A/B systems. `more`: the tunables of crates above this one,
     /// which its catalog cannot name.
-    pub fn add_plugins(self, app: &mut App, more: &[sf_tunables_bevy::catalog::TunableList]) -> Result<(), Box<dyn std::error::Error>> {
+    pub fn add_plugins(self, app: &mut App, more: &[ol_tunables_bevy::catalog::TunableList]) -> Result<(), Box<dyn std::error::Error>> {
         let poll = env_flag(std::env::var(ENV_POLL_BEFORE_SUBMIT).ok().as_deref());
-        sf_diag_bevy::set_poll_before_submit(poll);
+        ol_diag_bevy::set_poll_before_submit(poll);
         tunables::add(app, self.tunables, self.bench.is_some(), more);
         let ab = self.bench.as_ref().map(|(_, settings)| settings.ab.clone()).unwrap_or_default();
         if let Some((scenario, mut settings)) = self.bench {
@@ -225,10 +225,10 @@ impl Perf {
                 // StandardMaterial bindless slabs + their resource count (tex-slab, 2026-11-15).
                 MaterialAllocatorDiagnosticPlugin::<StandardMaterial>::default(),
                 SystemInformationDiagnosticsPlugin,
-                SfDiagPlugin::new(settings).with_scenario(scenario)?,
+                OlDiagPlugin::new(settings).with_scenario(scenario)?,
                 ChurnPlugin,
-                sf_diag_bevy::FramePhasePlugin,
-                sf_diag_bevy::RenderViewsPlugin,
+                ol_diag_bevy::FramePhasePlugin,
+                ol_diag_bevy::RenderViewsPlugin,
                 AssetChurnPlugin::<Mesh>::default(),
                 AssetChurnPlugin::<Image>::default(),
                 AssetChurnPlugin::<StandardMaterial>::default(),
@@ -292,7 +292,7 @@ pub const UNFOCUSED: &str = "window/unfocused";
 pub const HIDDEN: &str = "window/hidden";
 /// Set by the suite: a measured frame out of focus or hidden ends the run at once with exit code
 /// [`EXIT_VOID`] and no report (such a run is measured again anyway).
-pub const ENV_STOP_WHEN_DIRTY: &str = "BEVYRROWIND_BENCH_STOP_DIRTY";
+pub const ENV_STOP_WHEN_DIRTY: &str = "SCRIB_BENCH_STOP_DIRTY";
 /// See [`ENV_STOP_WHEN_DIRTY`].
 pub const EXIT_VOID: u8 = 3;
 
@@ -473,7 +473,7 @@ pub fn apply_off(spawners: &mut PlacementSpawners, off: &Off) {
 
 /// Env var choosing a benchmark's present mode: `immediate`, `mailbox`, `fifo`
 /// or `auto-novsync` (default). An A/B switch for frame pacing (perf.md).
-pub const ENV_PRESENT: &str = "BEVYRROWIND_PRESENT";
+pub const ENV_PRESENT: &str = "SCRIB_PRESENT";
 
 fn bench_present_mode() -> PresentMode {
     match std::env::var(ENV_PRESENT).unwrap_or_default().to_ascii_lowercase().as_str() {
@@ -485,15 +485,15 @@ fn bench_present_mode() -> PresentMode {
 }
 
 
-/// Env var `1`: poll the wgpu device just before the main submit (`sf_diag_bevy::set_poll_before_submit`),
+/// Env var `1`: poll the wgpu device just before the main submit (`ol_diag_bevy::set_poll_before_submit`),
 /// so wgpu's deferred destruction is timed as `encode/poll` instead of inside `encode/submit`. A submit-cost
 /// A/B (CW-5b, `docs/reviews/submit-cost-diagnosis-2026-11-16.md` §7); the work moves, it is not removed.
-pub const ENV_POLL_BEFORE_SUBMIT: &str = "BEVYRROWIND_POLL_BEFORE_SUBMIT";
+pub const ENV_POLL_BEFORE_SUBMIT: &str = "SCRIB_POLL_BEFORE_SUBMIT";
 
 /// Env var `1`: a benchmark without `RenderDiagnosticsPlugin` (no GPU pass timers or their query
 /// resolves), CPU gauges kept. Every `render/*/elapsed_gpu` / `elapsed_cpu` column is then empty and
 /// the report's meta says `gpu_timers: off` (CW-5b: does the plugin cost submit time?).
-pub const ENV_NO_GPU_TIMERS: &str = "BEVYRROWIND_NO_GPU_TIMERS";
+pub const ENV_NO_GPU_TIMERS: &str = "SCRIB_NO_GPU_TIMERS";
 
 /// Report metadata key, `off` when [`ENV_NO_GPU_TIMERS`] dropped the GPU timers.
 pub const GPU_TIMERS_META: &str = "gpu_timers";
@@ -510,12 +510,12 @@ pub fn env_flag(value: Option<&str>) -> bool {
 /// the display) or anything else for a normal window of `--resolution`
 /// (diag.md "Frame pacing": a window larger than the display adds
 /// compositor present jitter).
-pub const ENV_WINDOW: &str = "BEVYRROWIND_WINDOW";
+pub const ENV_WINDOW: &str = "SCRIB_WINDOW";
 
 /// Env var `WxH`: render the exterior camera into an offscreen image of
 /// this size and show it scaled to the window. Separates pixel count from
 /// the window's present path in a benchmark (perf.md "Frame pacing").
-pub const ENV_RENDER_SIZE: &str = "BEVYRROWIND_RENDER_SIZE";
+pub const ENV_RENDER_SIZE: &str = "SCRIB_RENDER_SIZE";
 
 /// The offscreen render size from [`ENV_RENDER_SIZE`], if set and valid.
 pub fn render_size() -> Option<(u32, u32)> {

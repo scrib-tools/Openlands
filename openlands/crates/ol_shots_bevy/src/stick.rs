@@ -2,14 +2,14 @@
 //! its flight angle, which the normal prompt takes.
 //!
 //! - **Switch**: `combat.ranged.stick.enabled`, and `combat.ranged.enabled` with it. Off: the arrow is gone, as before.
-//! - **What is left**: the projectile record's `impact` ([`sf_combat::stuck`]). [`land`](crate::flight::land) queues what
+//! - **What is left**: the projectile record's `impact` ([`ol_combat::stuck`]). [`land`](crate::flight::land) queues what
 //!   stays ([`Stopping::stop`]); [`stick`] places it, and only runs while something is queued. What a thing of the game is, the game says ([`ShotItems`]).
 //! - **The piece** is the one that was shot: what it says of itself lies with it. One the game cannot lay down breaks.
 //! - **Tip**: the front bound of the thing, as the game says it ([`ShotItems::bounds`]) or else of the model's body shape (its box also says how far off the wall a bounce starts), read on the task pool, once a model; the shot waits for it. Without a
 //!   shape nobody could take it, so it breaks.
 //! - **Lies as** a placement without a `physics` blob, asleep where it is until something touches it, or one that falls, or one that
 //!   leaves the wall with the velocity and spin of its bounce ([`ItemMotion`]): from there it is physics' own, unless the game says where it comes to rest ([`ShotItems::fallen`]). All count as small ([`SMALL_STATE_OWNER`]): feet and later shots pass them. Not owned by anybody, and `Ephemeral`: time clears it.
-//! - **On what moves**: with `combat.ranged.stick.movers.enabled` what sticks in a placement rides it ([`sf_physics_bevy::Ride`]): it
+//! - **On what moves**: with `combat.ranged.stick.movers.enabled` what sticks in a placement rides it ([`ol_physics_bevy::Ride`]): it
 //!   goes along with a door or a crate, and falls when that is gone. Its place is told from where the thing was on the tick of the hit,
 //!   for the item can come later. Any placement carries one, also a wall: it may break. Off, or in a mover that is no placement: it falls.
 //! - **Kept**: what the player would miss ([`ShotItems::missed`]) lies with no reset stamp and no mark: neither time
@@ -30,21 +30,21 @@ use bevy_log::info;
 use bevy_math::Vec3;
 use bevy_tasks::{AsyncComputeTaskPool, Task, block_on};
 use bevy_transform::components::Transform;
-use sf_action::ClockTime;
-use sf_combat::projectile::{Ended, Impacts};
-use sf_combat::ranged;
-use sf_combat::stuck::{Leaves, Rest, over_cap};
-use sf_controller::{SurfaceId, SurfaceNames};
-use sf_controller_bevy::Surfaces;
-use sf_coords::WorldTransform;
-use sf_physics_bevy::sf_physics::BodyId;
-use sf_physics_bevy::{ItemMotion, Physics, PhysicsBodySource, PhysicsStreaming, RIDES_STATE_OWNER, RideHost, SMALL_STATE_OWNER, STATE_OWNER};
-use sf_records::RecordId;
-use sf_rpg::Attrs;
-use sf_rpg::rules::splitmix64;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world::{Placement, PlacementId, PlacementOverlay, ResetClass, WorldspaceId};
-use sf_world_bevy::{ActiveWorldspace, OverlayReset, Streaming, WorldOverlay};
+use ol_action::ClockTime;
+use ol_combat::projectile::{Ended, Impacts};
+use ol_combat::ranged;
+use ol_combat::stuck::{Leaves, Rest, over_cap};
+use ol_controller::{SurfaceId, SurfaceNames};
+use ol_controller_bevy::Surfaces;
+use ol_coords::WorldTransform;
+use ol_physics_bevy::ol_physics::BodyId;
+use ol_physics_bevy::{ItemMotion, Physics, PhysicsBodySource, PhysicsStreaming, RIDES_STATE_OWNER, RideHost, SMALL_STATE_OWNER, STATE_OWNER};
+use ol_records::RecordId;
+use ol_rpg::Attrs;
+use ol_rpg::rules::splitmix64;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world::{Placement, PlacementId, PlacementOverlay, ResetClass, WorldspaceId};
+use ol_world_bevy::{ActiveWorldspace, OverlayReset, Streaming, WorldOverlay};
 
 use crate::body::BodyShots;
 use crate::look::{FlightLook, HeldLooks};
@@ -162,7 +162,7 @@ impl StoppedShots {
     }
 }
 
-/// Registers what stays in the world ([`crate::SfShotsPlugin`] calls it).
+/// Registers what stays in the world ([`crate::OlShotsPlugin`] calls it).
 pub(crate) fn add(app: &mut App) {
     app.init_resource::<StickSettings>().init_resource::<StoppedShots>().init_resource::<Fronts>().add_systems(
         FixedUpdate,

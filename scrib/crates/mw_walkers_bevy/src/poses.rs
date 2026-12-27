@@ -11,14 +11,14 @@
 //! to it, [`placement_rotation`]). The overlay then loads
 //! the placement with the cell it now stands in, at its next fetch, and `CharacterSpawner` +
 //! `attach` respawn the body there, facing that way. Not on `ActivateCx::discard` (a reload after
-//! a save load: the loaded overlay wins), as `sf_physics_bevy`'s `persist_item`.
+//! a save load: the loaded overlay wins), as `ol_physics_bevy`'s `persist_item`.
 //!
 //! - **Moved** means more than 1e-3 m on the ground plane or 1e-3 rad of yaw (maths tolerance, as
-//!   `sf_physics_bevy`'s `moved_item`), or another worldspace than the placement's. A body that
+//!   `ol_physics_bevy`'s `moved_item`), or another worldspace than the placement's. A body that
 //!   only settled onto the ground at spawn is not moved: the overlay is saved and must not grow
 //!   with every NPC the player walked past. A dead or knocked-down body is written too.
 //! - **Tier 0** (`AI10c2`): a stored actor's body is written like any other; its logical state
-//!   stays in `sf_ai_bevy::AiLogical`, and the respawned body is re-marked by `enter_tier0`
+//!   stays in `ol_ai_bevy::AiLogical`, and the respawned body is re-marked by `enter_tier0`
 //!   (`crate::logical`).
 //! - **Saves** (save.md "One path for unload and save"; the game's save snapshot calls it):
 //!   [`persist_actor_poses`] writes every resident moved actor into a copy of the overlay as its
@@ -45,14 +45,14 @@ use bevy_log::prelude::*;
 use bevy_math::{Quat, Vec3};
 use bevy_time::prelude::*;
 use bevy_transform::components::Transform;
-use sf_action_bevy::ActionBody;
-use sf_ai_bevy::link_cross::{Crossing, LentBody};
-use sf_character_bevy::{CharacterBody, CharacterPlacement, Characters};
-use sf_controller_bevy::{Locomotion, Mover};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_world::{IndexedPlacement, Location, Placement, PlacementId, PlacementOverlay, WorldspaceId};
-use sf_world_bevy::big_space::prelude::CellCoord;
-use sf_world_bevy::{ActivateCx, LoadedModel, PlacementSpawner, SpawnCx, WorldOverlay, WorldspaceRoot, from_grid};
+use ol_action_bevy::ActionBody;
+use ol_ai_bevy::link_cross::{Crossing, LentBody};
+use ol_character_bevy::{CharacterBody, CharacterPlacement, Characters};
+use ol_controller_bevy::{Locomotion, Mover};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_world::{IndexedPlacement, Location, Placement, PlacementId, PlacementOverlay, WorldspaceId};
+use ol_world_bevy::big_space::prelude::CellCoord;
+use ol_world_bevy::{ActivateCx, LoadedModel, PlacementSpawner, SpawnCx, WorldOverlay, WorldspaceRoot, from_grid};
 
 use crate::physics::Dead;
 use crate::walkers::ActorSpace;
@@ -287,7 +287,7 @@ fn pose_in(world: &World, root: Entity) -> Option<(Location, f32)> {
 }
 
 /// `entity`'s frame in its worldspace, composed up to its nearest high-precision (`CellCoord`)
-/// ancestor (`sf_physics_bevy::world_frame`, read from a `&World`).
+/// ancestor (`ol_physics_bevy::world_frame`, read from a `&World`).
 fn frame_in(world: &World, entity: Entity) -> Option<WorldTransform> {
     let mut local = Transform::IDENTITY;
     let mut current = entity;

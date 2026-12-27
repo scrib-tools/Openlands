@@ -26,11 +26,11 @@ use bevy::camera::visibility::RenderLayers;
 use bevy::prelude::*;
 use mw_assets::cooked::{CookedSpawned, TextureCompanions, cooked_material_with};
 use mw_assets::{CookedModelRoot, MaterialMaps, SharedVfs};
-use sf_coords::WorldPos;
-use sf_level::{CameraDef, Level};
-use sf_vfs::{Vfs, VfsPath};
-use sf_world_bevy::big_space::prelude::CellCoord;
-use sf_world_bevy::{WorldspaceRegistry, to_grid};
+use ol_coords::WorldPos;
+use ol_level::{CameraDef, Level};
+use ol_vfs::{Vfs, VfsPath};
+use ol_world_bevy::big_space::prelude::CellCoord;
+use ol_world_bevy::{WorldspaceRegistry, to_grid};
 
 /// The level's name: its swatches and models spawn without any `--lab-*` flag.
 pub const LEVEL: &str = "texture-lab";
@@ -125,8 +125,8 @@ fn model_path(name: &str) -> Option<String> {
 }
 
 /// The source material of a swatch: just the base texture, as a NIF surface with no extras.
-pub fn swatch_source(texture: &str) -> sf_model::Material {
-    sf_model::Material { base_color_texture: Some(texture.to_owned()), ..sf_model::Material::default() }
+pub fn swatch_source(texture: &str) -> ol_model::Material {
+    ol_model::Material { base_color_texture: Some(texture.to_owned()), ..ol_model::Material::default() }
 }
 
 /// A swatch's panel (facing +z), sphere and cube, with UVs, normals and tangents.
@@ -182,7 +182,7 @@ struct Lab {
 /// Adds the lab to a level run (after `level::add`'s worldspace setup).
 pub fn add(app: &mut App, content: LabContent) {
     app.insert_resource(Lab { content, layers: RenderLayers::default(), turntable: true, orbit: true, orbit_time: 0.0, info: true, logged: false })
-        .add_systems(OnEnter(sf_app_bevy::WorldAlive), spawn.after(crate::exterior::WorldSetup))
+        .add_systems(OnEnter(ol_app_bevy::WorldAlive), spawn.after(crate::exterior::WorldSetup))
         .add_systems(Update, (keys, turn, orbit, part_layers, info).chain());
 }
 
@@ -328,8 +328,8 @@ fn part_layers(mut commands: Commands, lab: Res<Lab>, parts: Query<Entity, (Adde
 }
 
 /// Whether a mesh has tangents: from its main-world attributes, else the render world's layout
-/// (`sf_diag_bevy` texture gauge probe; GPU-only cooked meshes). `None`: not known yet.
-fn has_tangents(id: AssetId<Mesh>, meshes: &Assets<Mesh>, probe: Option<&sf_diag_bevy::textures::MeshAttributeProbe>) -> Option<bool> {
+/// (`ol_diag_bevy` texture gauge probe; GPU-only cooked meshes). `None`: not known yet.
+fn has_tangents(id: AssetId<Mesh>, meshes: &Assets<Mesh>, probe: Option<&ol_diag_bevy::textures::MeshAttributeProbe>) -> Option<bool> {
     if let Some(found) = meshes.get(id).and_then(|m| m.try_contains_attribute(Mesh::ATTRIBUTE_TANGENT).ok()) {
         return Some(found);
     }
@@ -404,7 +404,7 @@ fn info(
     meshes: Res<Assets<Mesh>>,
     materials: Res<Assets<StandardMaterial>>,
     maps: Res<MaterialMaps>,
-    probe: Option<Res<sf_diag_bevy::textures::MeshAttributeProbe>>,
+    probe: Option<Res<ol_diag_bevy::textures::MeshAttributeProbe>>,
     swatches: Query<&Swatch>,
     models: Query<(Entity, &LabModel, Option<&CookedSpawned>)>,
     children: Query<&Children>,
@@ -548,7 +548,7 @@ mod tests {
     #[test]
     fn swatch_gets_the_companion_normal_map_and_tangents() {
         let vfs = Vfs::builder()
-            .mount(sf_vfs::MemSource::new("data").with("textures/tx_lab.dds", vec![0u8; 4]).with("textures/tx_lab_n.dds", vec![0u8; 4]).with("textures/tx_bare.dds", vec![0u8; 4]))
+            .mount(ol_vfs::MemSource::new("data").with("textures/tx_lab.dds", vec![0u8; 4]).with("textures/tx_lab_n.dds", vec![0u8; 4]).with("textures/tx_bare.dds", vec![0u8; 4]))
             .build();
         let companions = TextureCompanions::from(BTreeMap::from([("textures/tx_lab".to_owned(), "textures/tx_lab_n.dds".to_owned())]));
         let mut app = App::new();

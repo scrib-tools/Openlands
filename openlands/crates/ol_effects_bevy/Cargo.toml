@@ -1,12 +1,12 @@
 [package]
-name = "sf_effects_bevy"
-description = "Thin Bevy shell for sf_effects: the Effects component (active set + spell book) per character, the fixed-tick EffectSystems sets, EffectCommand in, effect and request messages out, stat ops into sf_stats_bevy (effects.md E4)"
+name = "ol_effects_bevy"
+description = "Thin Bevy shell for ol_effects: the Effects component (active set + spell book) per character, the fixed-tick EffectSystems sets, EffectCommand in, effect and request messages out, stat ops into ol_stats_bevy (effects.md E4)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
-# Minimal Bevy (build-perf.md): the logic lives in `sf_effects`; this crate schedules it.
+# Minimal Bevy (build-perf.md): the logic lives in `ol_effects`; this crate schedules it.
 [lib]
 doctest = false
 
@@ -16,10 +16,10 @@ bevy_ecs = { workspace = true, features = ["std"] }
 bevy_log.workspace = true
 # `Time` (the fixed tick's length) in `FixedUpdate`.
 bevy_time = { workspace = true, features = ["std"] }
-sf_effects.workspace = true
+ol_effects.workspace = true
 # The sheets the effect ops land on (`Stats`, `StatCommand`, `StatTick`, `StatSystems`).
-sf_stats_bevy.workspace = true
-sf_tunables_bevy.workspace = true
+ol_stats_bevy.workspace = true
+ol_tunables_bevy.workspace = true
 workspace-hack.workspace = true
 
 [lints]

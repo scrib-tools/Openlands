@@ -9,7 +9,7 @@
 //! [`StandardEffectRules`] gathers the numbers from the queries and calls the rules.
 
 use serde::{Deserialize, Serialize};
-use sf_stats::{SheetRead, StatIdx, StatKey};
+use ol_stats::{SheetRead, StatIdx, StatKey};
 use smallvec::SmallVec;
 
 use crate::active::SourceClass;

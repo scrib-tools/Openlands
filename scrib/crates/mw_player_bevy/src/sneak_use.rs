@@ -9,13 +9,13 @@
 //!   actors, walkers and fighters alike ([`AiBody`]), that are not with the player ([`crate::screen_edges::is_ally`]; a
 //!   follower who turned on the player counts, as for the screen edges; `OpenMW` skips it).
 //! - **Noticed** comes from the detection the game runs, not a second roll (`mw_ai::awareness::awareness_check` is not
-//!   called): the observer's `sf_ai` awareness meter toward the player (`sf_ai_bevy` sight, one meter per observer,
-//!   `mw_walkers_bevy::sight::add`). Band Alerted is noticed (`superfargoth/docs/specs/crime.md` "Prompt and HUD": the
+//!   called): the observer's `ol_ai` awareness meter toward the player (`ol_ai_bevy` sight, one meter per observer,
+//!   `mw_walkers_bevy::sight::add`). Band Alerted is noticed (`openlands/docs/specs/crime.md` "Prompt and HUD": the
 //!   sneak eye's Detected). A sight contact within [`CONTACT_WINDOW_S`] below Alerted is avoided notice, for an
-//!   observer whose meter can climb (`sf_ai_bevy::perception::concerned`: on watch, hostile, or the player is
+//!   observer whose meter can climb (`ol_ai_bevy::perception::concerned`: on watch, hostile, or the player is
 //!   concerning). An unconcerned observer's meter never rises (`ai.awareness.unconcerned_cap`): its contact is notice,
 //!   as for the screen edges (`screen_edges.rs` `noticed`), so standing in plain view of a passer-by never trains.
-//! - **The sneak eye** (`sf_ui_screens` [`StealthEyeView`], crime.md "Prompt and HUD"; off: `ui.stealth.enabled`) is
+//! - **The sneak eye** (`ol_ui_screens` [`StealthEyeView`], crime.md "Prompt and HUD"; off: `ui.stealth.enabled`) is
 //!   written from the same pass over the same observers, so it never says hidden while the skill says noticed. It shows
 //!   the worst of them at any distance: whoever sees the player can witness a crime. `fSneakUseDist` bounds only the skill.
 //! - **Decided**: the timer banks at most one delay while nobody avoided notice. `OpenMW` lets it grow without bound
@@ -27,18 +27,18 @@ use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time};
 use mw_game_core::player::{HOST_KEY, PlayerBody};
 use mw_walkers_bevy::physics::Dead;
-use sf_action_bevy::{ActionBody, ActionCharacter};
-use sf_ai::{AwarenessBand, AwarenessMeter, Exposure, PerceptTarget};
-use sf_ai_bevy::body::{self, AiBody};
-use sf_ai_bevy::{AiActor, AiAwareness, AiDirectives, AiHostilities, AiPerceptClock, AiPerceptionSettings, AiPerceptionSystems, perception};
-use sf_console_bevy::sf_tunables_bevy::TunablesAppExt;
-use sf_console_bevy::sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_controller::{Gait, MoverMode};
-use sf_controller_bevy::Dormant;
-use sf_coords::WorldPos;
-use sf_records::RecordId;
-use sf_stats_bevy::sf_stats::CauseKind;
-use sf_ui_screens::{EyeState, StealthEye, StealthEyeSettings, StealthEyeView};
+use ol_action_bevy::{ActionBody, ActionCharacter};
+use ol_ai::{AwarenessBand, AwarenessMeter, Exposure, PerceptTarget};
+use ol_ai_bevy::body::{self, AiBody};
+use ol_ai_bevy::{AiActor, AiAwareness, AiDirectives, AiHostilities, AiPerceptClock, AiPerceptionSettings, AiPerceptionSystems, perception};
+use ol_console_bevy::ol_tunables_bevy::TunablesAppExt;
+use ol_console_bevy::ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_controller::{Gait, MoverMode};
+use ol_controller_bevy::Dormant;
+use ol_coords::WorldPos;
+use ol_records::RecordId;
+use ol_stats_bevy::ol_stats::CauseKind;
+use ol_ui_screens::{EyeState, StealthEye, StealthEyeSettings, StealthEyeView};
 use tes3::esp::{GameSetting, GameSettingValue};
 
 use crate::defense::DefenseRecords;
@@ -203,7 +203,7 @@ impl Observers<'_, '_> {
     }
 }
 
-type Sneaker<'a> = (&'a ActionBody, &'a ActionCharacter, Option<&'a CombatSheet>, Has<perception::AiConcerning>, Has<sf_death_bevy::Dead>);
+type Sneaker<'a> = (&'a ActionBody, &'a ActionCharacter, Option<&'a CombatSheet>, Has<perception::AiConcerning>, Has<ol_death_bevy::Dead>);
 
 /// The host player's sneaking each fixed tick into [`SneakClock`] and the Sneak use (module docs), and what the
 /// observers know of it into the HUD's sneak eye while that is on.

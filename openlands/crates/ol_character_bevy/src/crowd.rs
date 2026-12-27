@@ -1,11 +1,11 @@
-//! Crowd LOD, slice CROWD-1 (superfargoth `docs/specs/crowd-lod.md`): the ceiling switch and the
+//! Crowd LOD, slice CROWD-1 (openlands `docs/specs/crowd-lod.md`): the ceiling switch and the
 //! `crowd/*` gauges, no tier machinery yet.
 //!
 //! - [`CrowdSettings::hide_far`]: characters past the `C0` threshold (below 20 reference pixels,
-//!   back above 23 px; `sf_character::crowd`) hide at their root, so their rig, skins, joints and
+//!   back above 23 px; `ol_character::crowd`) hide at their root, so their rig, skins, joints and
 //!   shadows leave the frame while the animator and gameplay keep running. Pinned characters
 //!   ([`crowd_pinned`]) always show. This is the A/B that measures what CROWD-2 can win.
-//! - Gauges per frame (perf reports, `sf_diag_bevy`): characters per would-be tier
+//! - Gauges per frame (perf reports, `ol_diag_bevy`): characters per would-be tier
 //!   (`crowd/c0|c1|c2/count`), their skinned meshes (`crowd/cN/meshes/count`) and palette joints
 //!   (`crowd/cN/joints/count`, one palette per distinct joint binding: the P5 block), pinned and
 //!   switch-hidden counts; from the render world, the skin extract's joints walked
@@ -19,10 +19,10 @@ use bevy_camera::visibility::{Visibility, VisibilitySystems};
 use bevy_ecs::entity::{EntityHashMap, EntityHashSet};
 use bevy_ecs::prelude::*;
 use bevy_mesh::skinning::SkinnedMesh;
-use sf_anim_bevy::{AnimLod, AnimSystems, PhysicsPose};
-use sf_character::crowd::{CrowdBand, far_hidden};
-use sf_diag_bevy::DiagCounters;
-use sf_diag_bevy::sf_diag::unit::{BYTES, COUNT};
+use ol_anim_bevy::{AnimLod, AnimSystems, PhysicsPose};
+use ol_character::crowd::{CrowdBand, far_hidden};
+use ol_diag_bevy::DiagCounters;
+use ol_diag_bevy::ol_diag::unit::{BYTES, COUNT};
 
 use crate::CharacterBody;
 
@@ -76,7 +76,7 @@ pub(crate) fn add(app: &mut App) {
     );
 }
 
-/// Render-world gauges (needs `DiagCounters`, i.e. `SfDiagPlugin`, and a render app).
+/// Render-world gauges (needs `DiagCounters`, i.e. `OlDiagPlugin`, and a render app).
 pub(crate) fn finish(app: &mut App) {
     let Some(counters) = app.world().get_resource::<DiagCounters>().cloned() else { return };
     let Some(render_app) = app.get_sub_app_mut(bevy_render::RenderApp) else { return };

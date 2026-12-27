@@ -1,17 +1,17 @@
 # Owner A/B screenshots: runs each before/after pair with `--screenshot` (the game opens, waits until
 # loaded, saves, exits), then writes and opens a side-by-side page with a drag slider.
 # Owner-run only (agents never launch the game, owner 2026-11-01). Build first:
-#   cargo build -p bevyrrowind --features dev
-#   powershell -File bevyrrowind/tools/ab_shots.ps1            # all pairs
-#   powershell -File bevyrrowind/tools/ab_shots.ps1 -Only delight-office,reach-office
+#   cargo build -p scrib --features dev
+#   powershell -File scrib/tools/ab_shots.ps1            # all pairs
+#   powershell -File scrib/tools/ab_shots.ps1 -Only delight-office,reach-office
 # Output: shots/ab-<date>/ (untracked). Edit $pairs below for other checks.
 
 param([string[]]$Only = @(), [string]$Resolution = '1920x1080', [int]$Settle = 5)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$exe = Join-Path $root 'target\debug\bevyrrowind.exe'
-if (-not (Test-Path $exe)) { throw "no dev build at $exe (cargo build -p bevyrrowind --features dev)" }
+$exe = Join-Path $root 'target\debug\scrib.exe'
+if (-not (Test-Path $exe)) { throw "no dev build at $exe (cargo build -p scrib --features dev)" }
 $sysroot = (& rustc --print sysroot).Trim()
 $env:PATH = "$sysroot\bin;$root\target\debug\deps;$root\target\debug;$env:PATH"
 

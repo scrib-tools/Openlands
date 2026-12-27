@@ -1,5 +1,5 @@
 //! The GPU twin of the runtime tiles (worldgen.md "Pipeline" stage 7, slice G2): `tiles.wgsl` composed with the
-//! clipmap fill passes (`sf_terrain::gpu_fill`) as the runtime builds it, validated by naga, then run headless on
+//! clipmap fill passes (`ol_terrain::gpu_fill`) as the runtime builds it, validated by naga, then run headless on
 //! wgpu (the default adapter, or the WARP software fallback) over clipmap pieces at several levels and compared with
 //! the CPU reference (`GuideTiles::height`, the tiles' own function, and `clipmap::fill_normals` over the CPU
 //! tiles). Skips the GPU half with a message when there is no adapter at all.
@@ -19,15 +19,15 @@
 
 use std::borrow::Cow;
 
-use sf_terrain::TerrainTiles;
-use sf_terrain::clipmap::{self, SampleRect};
-use sf_terrain::gpu_fill::{self, FillKind, FillPlan, FillRequest, FillTarget};
-use sf_terrain::{HeightTile, TileCoord, sample_meters};
-use sf_world::WorldspaceId;
-use sf_worldgen::filter::FilterParams;
-use sf_worldgen::guide::Guide;
-use sf_worldgen::stamps::{Stamp, StampSet};
-use sf_worldgen::tiles::{GuideTiles, TileSettings};
+use ol_terrain::TerrainTiles;
+use ol_terrain::clipmap::{self, SampleRect};
+use ol_terrain::gpu_fill::{self, FillKind, FillPlan, FillRequest, FillTarget};
+use ol_terrain::{HeightTile, TileCoord, sample_meters};
+use ol_world::WorldspaceId;
+use ol_worldgen::filter::FilterParams;
+use ol_worldgen::guide::Guide;
+use ol_worldgen::stamps::{Stamp, StampSet};
+use ol_worldgen::tiles::{GuideTiles, TileSettings};
 use wgpu::util::DeviceExt;
 
 /// Largest height difference GPU vs CPU accepted, metres: float rounding of a 1.5 km relief with 20 m of detail.
@@ -373,8 +373,8 @@ fn gpu_fill_matches_the_cpu_tiles_with_a_stamp() {
 /// against `GuideTiles::macro_albedo`, at fine and coarse macro levels inside, across and outside the stamp.
 #[test]
 fn gpu_macro_matches_the_cpu_with_layers() {
-    use sf_terrain::{LayerInfo, LayerTable, layer_id};
-    use sf_worldgen::layers::{GuideLayerGrid, GuideLayers, NO_LAYER};
+    use ol_terrain::{LayerInfo, LayerTable, layer_id};
+    use ol_worldgen::layers::{GuideLayerGrid, GuideLayers, NO_LAYER};
     let g = || guide(400, 380, 20.0, [-4009.008, 3699.712]);
     let base = tiles(g());
     let [x0, z0, x1, z1] = base.extent_m();

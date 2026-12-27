@@ -1,7 +1,7 @@
 //! Water wiring (M6 W2; water-adapter.md "What replaces `SeaPlaneScaffold`"): the exterior's ocean
-//! from `mw_water::MwWaterSource`, the CPU water query (`sf_water::WaterWorld`, stepped in
+//! from `mw_water::MwWaterSource`, the CPU water query (`ol_water::WaterWorld`, stepped in
 //! `FixedUpdate` before physics, bed = the resident terrain heights) and the GPU ocean
-//! (`sf_water_bevy::WaterPlugin`) on the same seed, cascades and clock. `--water scaffold` keeps
+//! (`ol_water_bevy::WaterPlugin`) on the same seed, cascades and clock. `--water scaffold` keeps
 //! the old flat sea (`SeaPlaneScaffold`) for A/B until WA-1 passes; `--water off` draws none.
 //!
 //! W3 (water-adapter.md "Openness and fetch on one sea plane", "Optics by region", "Interiors"):
@@ -22,70 +22,70 @@ use bevy_math::Vec2;
 use bevy_time::Time;
 use mw_water::{optics, optics_records, MwWaterSource, WaterIni};
 use mw_world::ids;
-use sf_records::RecordDb;
-use sf_terrain_bevy::{TerrainHeightsMap, TerrainOrigin, TerrainSystems};
-use sf_water::{BedHeights, Cascades, OpticsMap, SeaWind, SeaWindSettings, ShoreSettings, WaterWorld, WetMask, WindInput};
-use sf_water_bevy::{OceanSpectrum, WaterFrame, WaterLook, WaterQuality, WaterReflections, WaterRegionsInput, WaterSystems};
-use sf_world::{Worldspace, WorldspaceId};
+use ol_records::RecordDb;
+use ol_terrain_bevy::{TerrainHeightsMap, TerrainOrigin, TerrainSystems};
+use ol_water::{BedHeights, Cascades, OpticsMap, SeaWind, SeaWindSettings, ShoreSettings, WaterWorld, WetMask, WindInput};
+use ol_water_bevy::{OceanSpectrum, WaterFrame, WaterLook, WaterQuality, WaterReflections, WaterRegionsInput, WaterSystems};
+use ol_world::{Worldspace, WorldspaceId};
 #[cfg(test)]
-use sf_world_bevy::ActiveWorldspace;
+use ol_world_bevy::ActiveWorldspace;
 use tes3::esp::{Cell, GameSetting, GameSettingValue, Landscape};
 
 use mw_game_core::exterior::ExteriorCamera;
 /// The sea's wind input (W-WIND): the exterior copies the weather's `WindField` mean wind into it.
-pub use sf_water_bevy::WaterWind;
+pub use ol_water_bevy::WaterWind;
 /// The rain on the water (R1): the exterior feeds the weather's rain into it (0 indoors).
-pub use sf_water_bevy::WaterRain;
+pub use ol_water_bevy::WaterRain;
 /// The water crate's tunables (`water.gate.*`, CW-10a; `water.underwater`, `water.medium.*`, U1), for the app's tunables catalog.
-pub use sf_water_bevy::TUNABLES as WATER_TUNABLES;
+pub use ol_water_bevy::TUNABLES as WATER_TUNABLES;
 /// RF-6: the waterfalls' droplets and mist (`bind_falls`).
-pub use sf_water_fx_bevy::TUNABLES as WATER_SPRAY_TUNABLES;
+pub use ol_water_fx_bevy::TUNABLES as WATER_SPRAY_TUNABLES;
 /// U5b2: the caustics pass's tunables (`bind_caustics`) and the plane depths and fades.
-pub use sf_water_bevy::CAUSTICS_TUNABLES as WATER_CAUSTICS_TUNABLES;
-pub use sf_water::caustics::TUNABLES as WATER_CAUSTICS_LOOK_TUNABLES;
+pub use ol_water_bevy::CAUSTICS_TUNABLES as WATER_CAUSTICS_TUNABLES;
+pub use ol_water::caustics::TUNABLES as WATER_CAUSTICS_LOOK_TUNABLES;
 /// U6b2: the shafts volume's tunables (`bind_shafts`: switch, slices, history) and its near, far
-/// and strength (`sf_water::shafts`).
-pub use sf_water_bevy::SHAFTS_TUNABLES as WATER_SHAFTS_TUNABLES;
-pub use sf_water::shafts::TUNABLES as WATER_SHAFTS_LOOK_TUNABLES;
+/// and strength (`ol_water::shafts`).
+pub use ol_water_bevy::SHAFTS_TUNABLES as WATER_SHAFTS_TUNABLES;
+pub use ol_water::shafts::TUNABLES as WATER_SHAFTS_LOOK_TUNABLES;
 /// TUN-W: the water core's own list (lake/river mesh `water.lake.*`/`water.river.*`, shore
 /// `water.surf*`/`water.shore.*`, breath), the lens' (`water.lens.*`) and the waterline's
 /// (`water.waterline.*`), for the app's tunables catalog.
-pub use sf_water::TUNABLES as WATER_CORE_TUNABLES;
-pub use sf_water::lens::TUNABLES as WATER_LENS_LOOK_TUNABLES;
-pub use sf_water::lens_rain::TUNABLES as WATER_LENS_RAIN_TUNABLES;
-pub use sf_water::waterline::TUNABLES as WATERLINE_TUNABLES;
-/// The water level map's layout (`water.level_map.*`, M1), read into `sf_water::LevelMapLayout`.
-pub use sf_water::level_map::TUNABLES as WATER_LEVEL_MAP_TUNABLES;
+pub use ol_water::TUNABLES as WATER_CORE_TUNABLES;
+pub use ol_water::lens::TUNABLES as WATER_LENS_LOOK_TUNABLES;
+pub use ol_water::lens_rain::TUNABLES as WATER_LENS_RAIN_TUNABLES;
+pub use ol_water::waterline::TUNABLES as WATERLINE_TUNABLES;
+/// The water level map's layout (`water.level_map.*`, M1), read into `ol_water::LevelMapLayout`.
+pub use ol_water::level_map::TUNABLES as WATER_LEVEL_MAP_TUNABLES;
 
 /// TUN-W: every tunables list of the water and swim lane, keyed as the app's catalog keys it
 /// (`mw_devtools_bevy::perf::tunables::CATALOG`); its tests check each def is catalogued and
 /// registered by the water setup.
-pub const LANE_TUNABLES: &[(&str, &[&dyn sf_tunables_bevy::sf_tunables::AnyDef])] = &[
-    ("sf_water", WATER_CORE_TUNABLES),
-    ("sf_water::lens", WATER_LENS_LOOK_TUNABLES),
-    ("sf_water::lens_rain", WATER_LENS_RAIN_TUNABLES),
-    ("sf_water::waterline", WATERLINE_TUNABLES),
-    ("sf_water::caustics", WATER_CAUSTICS_LOOK_TUNABLES),
-    ("sf_water::shafts", WATER_SHAFTS_LOOK_TUNABLES),
-    ("sf_water::level_map", WATER_LEVEL_MAP_TUNABLES),
-    ("sf_water::joins", sf_water::joins::TUNABLES),
-    ("sf_water::buoyancy", sf_water::buoyancy::TUNABLES),
-    ("sf_water::swim", crate::swim::TUNABLES),
-    ("sf_water::breath", crate::breath::TUNABLES),
-    ("sf_water_bevy", WATER_TUNABLES),
-    ("sf_water_fx_bevy", WATER_SPRAY_TUNABLES),
-    ("sf_water_bevy::caustics", WATER_CAUSTICS_TUNABLES),
-    ("sf_water_bevy::shafts", WATER_SHAFTS_TUNABLES),
-    ("sf_buoyancy_bevy", crate::float::TUNABLES),
+pub const LANE_TUNABLES: &[(&str, &[&dyn ol_tunables_bevy::ol_tunables::AnyDef])] = &[
+    ("ol_water", WATER_CORE_TUNABLES),
+    ("ol_water::lens", WATER_LENS_LOOK_TUNABLES),
+    ("ol_water::lens_rain", WATER_LENS_RAIN_TUNABLES),
+    ("ol_water::waterline", WATERLINE_TUNABLES),
+    ("ol_water::caustics", WATER_CAUSTICS_LOOK_TUNABLES),
+    ("ol_water::shafts", WATER_SHAFTS_LOOK_TUNABLES),
+    ("ol_water::level_map", WATER_LEVEL_MAP_TUNABLES),
+    ("ol_water::joins", ol_water::joins::TUNABLES),
+    ("ol_water::buoyancy", ol_water::buoyancy::TUNABLES),
+    ("ol_water::swim", crate::swim::TUNABLES),
+    ("ol_water::breath", crate::breath::TUNABLES),
+    ("ol_water_bevy", WATER_TUNABLES),
+    ("ol_water_fx_bevy", WATER_SPRAY_TUNABLES),
+    ("ol_water_bevy::caustics", WATER_CAUSTICS_TUNABLES),
+    ("ol_water_bevy::shafts", WATER_SHAFTS_TUNABLES),
+    ("ol_buoyancy_bevy", crate::float::TUNABLES),
     ("mw_water::sea_state", SEA_STATE_TUNABLES),
     ("mw_water::optics", WATER_OPTICS_TUNABLES),
     ("mw_environment_bevy::worldgen_water", crate::worldgen_water::TUNABLES),
-    ("sf_controller::swim", crate::swim::SPEED_TUNABLES),
-    ("sf_action::swim", crate::swim::STROKE_TUNABLES),
+    ("ol_controller::swim", crate::swim::SPEED_TUNABLES),
+    ("ol_action::swim", crate::swim::STROKE_TUNABLES),
     ("mw_environment_bevy::water_fx", crate::water_fx::TUNABLES),
 ];
 /// The water surfaces' material: the exterior's catalog warm-up precaches it (pipeline-warmup.md W4b1).
-pub use sf_water_bevy::WaterMaterial;
+pub use ol_water_bevy::WaterMaterial;
 
 /// `--water`: which sea the exterior draws.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, clap::ValueEnum)]
@@ -124,16 +124,16 @@ const DEFAULT_WIND: f32 = 7.0;
 /// One seed for the GPU ocean and the CPU twin (the twin is the GPU's cascade 0 by construction).
 pub const SEED: u32 = 0x5EA0_0001;
 
-/// The engine's host of the water (`sf_water_host_bevy`): the query and its clock, the pools, the cameras, the frame.
-pub use sf_water_host_bevy::level::SeaInput;
-pub use sf_water_host_bevy::{SeaPlace, Water, add_interiors};
-pub(crate) use sf_water_host_bevy::step;
-pub(crate) use sf_water_host_bevy::tunables::{bind_sea_wind, bind_shore};
-use sf_water_host_bevy::{Sea, ShoreOptics, HomeWorldspace, Pool, Pools, WaterHostSystems, WaterOrigin};
+/// The engine's host of the water (`ol_water_host_bevy`): the query and its clock, the pools, the cameras, the frame.
+pub use ol_water_host_bevy::level::SeaInput;
+pub use ol_water_host_bevy::{SeaPlace, Water, add_interiors};
+pub(crate) use ol_water_host_bevy::step;
+pub(crate) use ol_water_host_bevy::tunables::{bind_sea_wind, bind_shore};
+use ol_water_host_bevy::{Sea, ShoreOptics, HomeWorldspace, Pool, Pools, WaterHostSystems, WaterOrigin};
 #[cfg(test)]
-pub(crate) use sf_water_host_bevy::tunables::{bind_caustics, bind_clipmap, bind_flow, bind_foam, bind_gate, bind_lens, bind_level_map, bind_medium, bind_passes, bind_reactive, bind_shafts, bind_whitecaps};
+pub(crate) use ol_water_host_bevy::tunables::{bind_caustics, bind_clipmap, bind_flow, bind_foam, bind_gate, bind_lens, bind_level_map, bind_medium, bind_passes, bind_reactive, bind_shafts, bind_whitecaps};
 #[cfg(test)]
-use sf_water_host_bevy::{add_light_transmittance, feed_cover, medium, sky_light_transmittance};
+use ol_water_host_bevy::{add_light_transmittance, feed_cover, medium, sky_light_transmittance};
 
 /// The folder of river files ([`WaterInputs::with_rivers`]).
 pub const RIVERS_DIR: &str = "water";
@@ -148,11 +148,11 @@ pub struct WaterInputs {
     /// The cell bounds and `REGN` names, for the shore bake's openness-aware optics map (WA-10).
     cells: Option<CellRegions>,
     /// A generated world's lakes and rivers (`worldgen_water`, GW-3).
-    guide: Option<sf_worldgen::water::GuideWater>,
+    guide: Option<ol_worldgen::water::GuideWater>,
     /// The records' running waters (`sf.water.network`) the bake has solved, and the rivers they stand for.
     pub(crate) running: Vec<(crate::water_network::Waters, Vec<String>)>,
     /// The river files some of them stand for, by path: drawn after all where the running water is not there ([`add`]).
-    stood_for: Vec<(String, sf_worldgen::water::GuideWater)>,
+    stood_for: Vec<(String, ol_worldgen::water::GuideWater)>,
     /// The `fSwimHeightScale` game setting, when the records have it (`swim.enter_fraction`, FL-5c2).
     swim_height_scale: Option<f32>,
     /// `fHoldBreathTime` and `fSuffocationDamage`, when the records have them (`swim.breath.*`, SW-8).
@@ -166,14 +166,14 @@ pub struct WaterInputs {
     sea: Option<SeaInput>,
 }
 
-/// The pictures the foam can be cut from (FO-1): every `.png` of [`sf_water_bevy::foam::FOAM_DIR`] in the files, a mod's
+/// The pictures the foam can be cut from (FO-1): every `.png` of [`ol_water_bevy::foam::FOAM_DIR`] in the files, a mod's
 /// beside the game's, as asset paths in name order. One more file is one more choice of `water.foam.texture`.
 #[must_use]
-pub fn foam_textures(vfs: &sf_vfs::Vfs) -> Vec<String> {
-    vfs.read_dir(sf_water_bevy::foam::FOAM_DIR)
+pub fn foam_textures(vfs: &ol_vfs::Vfs) -> Vec<String> {
+    vfs.read_dir(ol_water_bevy::foam::FOAM_DIR)
         .into_iter()
         .filter_map(|entry| match entry {
-            sf_vfs::DirEntry::File(path) if std::path::Path::new(path.as_str()).extension().is_some_and(|e| e.eq_ignore_ascii_case("png")) => Some(path.as_str().to_owned()),
+            ol_vfs::DirEntry::File(path) if std::path::Path::new(path.as_str()).extension().is_some_and(|e| e.eq_ignore_ascii_case("png")) => Some(path.as_str().to_owned()),
             _ => None,
         })
         .collect()
@@ -182,7 +182,7 @@ pub fn foam_textures(vfs: &sf_vfs::Vfs) -> Vec<String> {
 /// The baked ground's shapes (`sf.terrain.ground_shape`) on the `LAND` heights, which know nothing of them: a bed cut
 /// below the sea is sea.
 #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
-pub(crate) fn shape_lands(lands: &mut [((i32, i32), Vec<f32>)], ground: &sf_terrain_bevy::sf_terrain::GroundShapes) {
+pub(crate) fn shape_lands(lands: &mut [((i32, i32), Vec<f32>)], ground: &ol_terrain_bevy::ol_terrain::GroundShapes) {
     use mw_world::convert::{CELL_UNITS, UNIT_METERS_F64};
     use mw_world::terrain::LAND_VERTS;
     if ground.is_empty() {
@@ -218,25 +218,25 @@ impl WaterInputs {
 
     /// A generated world's lakes and rivers (a guide's `water.json`), spawned as mesh bodies (`worldgen_water`).
     #[must_use]
-    pub fn with_guide_water(mut self, guide: Option<sf_worldgen::water::GuideWater>) -> Self {
+    pub fn with_guide_water(mut self, guide: Option<ol_worldgen::water::GuideWater>) -> Self {
         self.guide = guide;
         self
     }
 
     /// The rivers of an authored world (water-river-flow.md RF-V): every `.json` of the files' [`RIVERS_DIR`]
-    /// (`sf_worldgen::water`'s format, a mod's files beside the game's), added to the guide's. A file that does not
+    /// (`ol_worldgen::water`'s format, a mod's files beside the game's), added to the guide's. A file that does not
     /// read is left out with an error.
     #[must_use]
-    pub fn with_rivers(mut self, vfs: &sf_vfs::Vfs) -> Self {
+    pub fn with_rivers(mut self, vfs: &ol_vfs::Vfs) -> Self {
         // The same files also carry the foam's pictures (`foam_textures`).
         self.foam_files = foam_textures(vfs);
         for entry in vfs.read_dir(RIVERS_DIR) {
-            let sf_vfs::DirEntry::File(path) = entry else { continue };
+            let ol_vfs::DirEntry::File(path) = entry else { continue };
             if !std::path::Path::new(path.as_str()).extension().is_some_and(|e| e.eq_ignore_ascii_case("json")) {
                 continue;
             }
             let read = vfs.read(&path).map_err(|e| e.to_string());
-            match read.and_then(|bytes| sf_worldgen::water::GuideWater::from_reader(bytes.as_slice()).map_err(|e| e.to_string())) {
+            match read.and_then(|bytes| ol_worldgen::water::GuideWater::from_reader(bytes.as_slice()).map_err(|e| e.to_string())) {
                 Ok(file) => {
                     info!("rivers: {}: {} rivers, {:.2} km", path.as_str(), file.rivers.len(), file.river_length_m() / 1000.0);
                     if self.running.iter().any(|(_, rivers)| rivers.iter().any(|r| r.eq_ignore_ascii_case(path.as_str()))) {
@@ -254,16 +254,16 @@ impl WaterInputs {
     /// The records' running waters on the baked ground of `store`; before [`Self::with_rivers`]. One the bake has not solved,
     /// or solved for another ground or setting, is left out by [`add`], with the rivers it stands for drawn as before.
     #[must_use]
-    pub fn with_running(mut self, db: &RecordDb, store: &sf_bake::Store, manifest: &sf_bake::Manifest) -> Self {
-        use sf_water::network::world::{WorldWater, baked_ground, kept_in};
+    pub fn with_running(mut self, db: &RecordDb, store: &ol_bake::Store, manifest: &ol_bake::Manifest) -> Self {
+        use ol_water::network::world::{WorldWater, baked_ground, kept_in};
         for (id, water) in db.iter::<WorldWater>() {
             let folder = kept_in(store.root(), id.as_str());
             let worldspace = WorldspaceId::new(&water.worldspace);
             let told = id.clone();
-            let ground = baked_ground(sf_terrain_bevy::sf_terrain::bake::BakedTerrain::new(store.clone(), manifest, worldspace.clone()), move |e| bevy_log::error!("water {told}: ground not read, {e}"));
-            let job = water.job(ground.clone(), &sf_water::NetworkSettings::default());
+            let ground = baked_ground(ol_terrain_bevy::ol_terrain::bake::BakedTerrain::new(store.clone(), manifest, worldspace.clone()), move |e| bevy_log::error!("water {told}: ground not read, {e}"));
+            let job = water.job(ground.clone(), &ol_water::NetworkSettings::default());
             let told = id.clone();
-            let solids = sf_water::solids::kept(store, manifest, &worldspace, move |e| bevy_log::error!("water {told}: what stands in it not read, {e}"));
+            let solids = ol_water::solids::kept(store, manifest, &worldspace, move |e| bevy_log::error!("water {told}: what stands in it not read, {e}"));
             let waters = crate::water_network::Waters { id: id.clone(), worldspace, ground, solids: Some(solids), inflows: job.inflows, outlets: job.outlets, pools: job.pools, cell_m: water.cell_m, folder: Some(folder) };
             self.running.push((waters, water.replaces.clone()));
         }
@@ -280,7 +280,7 @@ impl WaterInputs {
         let crate::breath::BreathGmsts { hold_s: hold_breath, damage_per_s: suffocation, swim_height_scale } = game_settings(db);
         let items = mw_physics::ItemRecords::new(db);
         let mut lands: Vec<((i32, i32), Vec<f32>)> = db.iter::<Landscape>().map(|(_, l)| (l.grid, mw_world::terrain::LandData::decode(l).heights)).collect();
-        shape_lands(&mut lands, &sf_terrain_bevy::sf_terrain::GroundShapes::from_db(db));
+        shape_lands(&mut lands, &ol_terrain_bevy::ol_terrain::GroundShapes::from_db(db));
         let regions: HashMap<(i32, i32), String> =
             db.iter::<Cell>().filter(|(_, c)| !c.is_interior()).filter_map(|(_, c)| Some((c.data.grid, c.region.clone()?))).collect();
         let Some(bounds) = mw_water::cell_bounds(lands.iter().map(|(g, _)| *g).chain(regions.keys().copied())) else {
@@ -296,7 +296,7 @@ impl WaterInputs {
 
 /// The swimming and breath game settings `db` has.
 fn game_settings(db: &RecordDb) -> crate::breath::BreathGmsts {
-    let float = |name: &str| match db.get::<GameSetting>(&sf_records::RecordId::new(name)).map(|g| &g.value) {
+    let float = |name: &str| match db.get::<GameSetting>(&ol_records::RecordId::new(name)).map(|g| &g.value) {
         Some(GameSettingValue::Float(v)) => Some(*v),
         _ => None,
     };
@@ -304,7 +304,7 @@ fn game_settings(db: &RecordDb) -> crate::breath::BreathGmsts {
 }
 
 /// What a start with `db` writes to the `swim.*` tunables ([`add`]), in a store that has them, without an app.
-pub fn set_game_settings(tunables: &mut sf_tunables_bevy::Tunables, db: &RecordDb) {
+pub fn set_game_settings(tunables: &mut ol_tunables_bevy::Tunables, db: &RecordDb) {
     let settings = game_settings(db);
     crate::swim::set_game_settings(tunables, settings.swim_height_scale);
     crate::breath::set_game_settings(tunables, settings);
@@ -318,25 +318,25 @@ type CellRegions = ((i32, i32, i32, i32), HashMap<(i32, i32), String>);
 /// Returns the start's tier (insert it with the plugin).
 pub fn bind_quality(app: &mut App) -> WaterQuality {
     use crate::quality_tunables::{WATER_QUALITY, water_quality};
-    use sf_tunables_bevy::TunablesAppExt;
+    use ol_tunables_bevy::TunablesAppExt;
     let id = app.add_tunable(&WATER_QUALITY).id();
-    let tier = water_quality(app.world().resource::<sf_tunables_bevy::Tunables>().read(id));
+    let tier = water_quality(app.world().resource::<ol_tunables_bevy::Tunables>().read(id));
     let _bound = app.add_tunable(&WATER_QUALITY).bind_resource(|q: &mut WaterQuality, v| *q = water_quality(v));
-    let _cascades = app.add_tunable(&sf_water_bevy::WATER_CASCADES).bind_resource(|c: &mut sf_water_bevy::WaterCascades, v| c.0 = v);
+    let _cascades = app.add_tunable(&ol_water_bevy::WATER_CASCADES).bind_resource(|c: &mut ol_water_bevy::WaterCascades, v| c.0 = v);
     tier
 }
 
 /// `water.swamp_enclosed_below` (WA-10), read once for the shore bake's optics map.
 pub(crate) fn enclosed_below(app: &mut App) -> f32 {
-    use sf_tunables_bevy::TunablesAppExt;
+    use ol_tunables_bevy::TunablesAppExt;
     let id = app.add_tunable(&mw_water::SWAMP_ENCLOSED_BELOW).id();
-    app.world().resource::<sf_tunables_bevy::Tunables>().read(id)
+    app.world().resource::<ol_tunables_bevy::Tunables>().read(id)
 }
 
-/// The falls' droplets and mist (`sf_water_fx_bevy`).
+/// The falls' droplets and mist (`ol_water_fx_bevy`).
 pub(crate) fn bind_spray(app: &mut App) {
-    use sf_water_fx_bevy::{WATER_FALL_MIST_HEIGHT, WATER_FALL_MIST_LIFE_S, WATER_FALL_MIST_OPACITY, WATER_FALL_SHADE_REACH_M, WATER_FALL_SHADE_STEPS, WATER_FALL_SPRAY, WATER_FALL_SPRAY_AMOUNT, WATER_FALL_SPRAY_CAP, WATER_FALL_SPRAY_REACH_M, WATER_FALL_SPRAY_SIZE, WaterSpraySettings as S};
-    use sf_tunables_bevy::TunablesAppExt;
+    use ol_water_fx_bevy::{WATER_FALL_MIST_HEIGHT, WATER_FALL_MIST_LIFE_S, WATER_FALL_MIST_OPACITY, WATER_FALL_SHADE_REACH_M, WATER_FALL_SHADE_STEPS, WATER_FALL_SPRAY, WATER_FALL_SPRAY_AMOUNT, WATER_FALL_SPRAY_CAP, WATER_FALL_SPRAY_REACH_M, WATER_FALL_SPRAY_SIZE, WaterSpraySettings as S};
+    use ol_tunables_bevy::TunablesAppExt;
     app.init_resource::<S>();
     let _spray = app.add_tunable(&WATER_FALL_SPRAY).bind_resource(|f: &mut S, v| f.on = v);
     let _amount = app.add_tunable(&WATER_FALL_SPRAY_AMOUNT).bind_resource(|f: &mut S, v| f.amount = v);
@@ -353,14 +353,14 @@ pub(crate) fn bind_spray(app: &mut App) {
 /// The falls with their spray, for the tests.
 #[cfg(test)]
 fn bind_falls(app: &mut App) {
-    sf_water_host_bevy::tunables::bind_falls(app);
+    ol_water_host_bevy::tunables::bind_falls(app);
     bind_spray(app);
 }
 
 /// `--off underwater` (U3): the camera's medium is still tracked, but the frame is drawn as above
 /// the water (the A/B arm), `WaterMediumSettings::post` false. Follows the `Off` resource whenever it
 /// changes (the command line, and a live A/B toggling it), so it needs no slot in [`add`]'s switches.
-fn underwater_switch(off: Res<mw_game_core::perf::Off>, mut settings: ResMut<sf_water_bevy::WaterMediumSettings>) {
+fn underwater_switch(off: Res<mw_game_core::perf::Off>, mut settings: ResMut<ol_water_bevy::WaterMediumSettings>) {
     let post = !off.has(mw_game_core::perf::Part::Underwater);
     if settings.post != post {
         settings.post = post;
@@ -374,8 +374,8 @@ fn follow_origin(terrain: Res<TerrainOrigin>, mut water: ResMut<WaterOrigin>) {
 
 /// The records' running waters that are kept on disk, and the rivers of those that are not.
 pub(crate) fn add_running(app: &mut App, inputs: &mut WaterInputs) {
-    let runs = sf_tunables_bevy::TunablesAppExt::add_tunable(app, &sf_water::network::world::WORLD_WATERS).id();
-    let runs = app.world().resource::<sf_tunables_bevy::Tunables>().read(runs);
+    let runs = ol_tunables_bevy::TunablesAppExt::add_tunable(app, &ol_water::network::world::WORLD_WATERS).id();
+    let runs = app.world().resource::<ol_tunables_bevy::Tunables>().read(runs);
     let (network_settings, _) = (crate::water_network::settings(app, None), crate::water_network::sheet_settings(app));
     let mut replaced = Vec::new();
     for (waters, rivers) in inputs.running.drain(..).filter(|_| runs) {
@@ -383,7 +383,7 @@ pub(crate) fn add_running(app: &mut App, inputs: &mut WaterInputs) {
             replaced.extend(rivers);
             crate::water_network::add(app, waters);
         } else {
-            bevy_log::warn!("water {}: not solved yet, or out of date: the world keeps its own (run `bevyrrowind bake`)", waters.id);
+            bevy_log::warn!("water {}: not solved yet, or out of date: the world keeps its own (run `scrib bake`)", waters.id);
         }
     }
     for (_, rivers) in inputs.stood_for.drain(..).filter(|(path, _)| !replaced.iter().any(|r| r.eq_ignore_ascii_case(path))) {
@@ -396,13 +396,13 @@ pub(crate) fn add_running(app: &mut App, inputs: &mut WaterInputs) {
 /// shorenormals` = the normal flattens with the displacement, `ShoreSettings::normal_floor` 0).
 /// `shore_waves`: analytic Gerstner waves and swash in the shore band (W-GERSTNER; `--off shorewaves`
 /// = the FFT alone, fading to flat at the shore, `ShoreSettings::shore_waves` 0).
-/// `sea_wind`: the sea follows the weather's wind (W-WIND, `sf_water::SeaWind`; `--off seawind` =
+/// `sea_wind`: the sea follows the weather's wind (W-WIND, `ol_water::SeaWind`; `--off seawind` =
 /// the fixed [`DEFAULT_WIND`]); `--water-wind` overrides both.
 /// `shore_depth`: the shore waves shoal over the bed slope baked from `LAND` (W-GERSTNER-DEPTH;
 /// `--off shoredepth` = the uniform 1:20 `ShoreSettings::beach_slope`, the mask's depths dropped).
-/// `surf_foam`: the breaker foam (SF-1, `sf_water::SurfFoam`; `--off surffoam` = the WA-6 shore band and
+/// `surf_foam`: the breaker foam (SF-1, `ol_water::SurfFoam`; `--off surffoam` = the WA-6 shore band and
 /// the constant contact foam, `ShoreSettings::surf_foam.enabled` false).
-/// `surf_skew`: the surf shape (SF-2, `sf_water::SurfShape`; `--off surfskew` = the symmetric,
+/// `surf_skew`: the surf shape (SF-2, `ol_water::SurfShape`; `--off surfskew` = the symmetric,
 /// physically capped crests, `ShoreSettings::surf_shape.enabled` false).
 #[allow(clippy::too_many_lines)]
 pub fn add(
@@ -487,21 +487,21 @@ pub fn add(
     // The interiors' pools: the engine draws the one of the active worldspace.
     let interior = look_of(optics::INTERIOR);
     let pools = levels.into_iter().map(|(ws, level)| (ws, Pool { level, look: interior, bounds: None })).collect();
-    sf_water_host_bevy::add(app, world, Pools::new(pools));
-    sf_water_host_bevy::add_step(app);
-    app.configure_sets(FixedUpdate, WaterHostSystems::Step.before(sf_physics_bevy::PhysicsSystems::Step));
-    sf_water_host_bevy::add_drawn::<ExteriorCamera>(app);
+    ol_water_host_bevy::add(app, world, Pools::new(pools));
+    ol_water_host_bevy::add_step(app);
+    app.configure_sets(FixedUpdate, WaterHostSystems::Step.before(ol_physics_bevy::PhysicsSystems::Step));
+    ol_water_host_bevy::add_drawn::<ExteriorCamera>(app);
     bind_spray(app);
     app.insert_resource(HomeWorldspace(exterior)).init_resource::<WaterOrigin>()
-        .add_plugins(sf_water_fx_bevy::WaterFxPlugin)
+        .add_plugins(ol_water_fx_bevy::WaterFxPlugin)
         .insert_resource(look)
         .insert_resource(tier)
         .insert_resource(WaterReflections { sspr, ..WaterReflections::default() })
-        .insert_resource(sf_water_bevy::foam::WaterFoamFiles(inputs.foam_files))
+        .insert_resource(ol_water_bevy::foam::WaterFoamFiles(inputs.foam_files))
         .insert_resource(WaterRegionsInput { map: inputs.regions.map(Arc::new), looks });
-    sf_water_host_bevy::add_sea(app, sea, follows);
+    ol_water_host_bevy::add_sea(app, sea, follows);
     if let Some(mask) = mask {
-        sf_water_host_bevy::add_shore(app, mask, settings, by_area);
+        ol_water_host_bevy::add_shore(app, mask, settings, by_area);
     }
     crate::swim::add(app, inputs.swim_height_scale);
     crate::breath::add(app, crate::breath::BreathGmsts { hold_s: inputs.hold_breath, damage_per_s: inputs.suffocation, swim_height_scale: inputs.swim_height_scale });
@@ -515,8 +515,8 @@ pub fn add(
 /// The sea's spectrum at `wind` and its body (the game's ocean at the place's level), as [`add`] makes them; tests build the
 /// same sea.
 #[must_use]
-pub fn sea_parts(place: &SeaPlace, wind: WindInput) -> (sf_water::SpectrumParams, Vec<sf_water::WaterBody>) {
-    sf_water_host_bevy::sea_parts(&MwWaterSource, place, wind)
+pub fn sea_parts(place: &SeaPlace, wind: WindInput) -> (ol_water::SpectrumParams, Vec<ol_water::WaterBody>) {
+    ol_water_host_bevy::sea_parts(&MwWaterSource, place, wind)
 }
 
 /// The game's shore settings before the tunables (`mw_water::shore_settings`).
@@ -540,7 +540,7 @@ pub(crate) fn flooded_interior(name: &str, level: f32) -> (WorldspaceId, WaterWo
 
 /// Leaving the world (menus.md "App phases", F2a): the engine's surfaces and the generated bodies go; the next world spawns its own.
 pub fn despawn_world(world: &mut World) {
-    sf_water_host_bevy::despawn_world(world);
+    ol_water_host_bevy::despawn_world(world);
     let bodies: Vec<Entity> = world.query_filtered::<Entity, With<crate::worldgen_water::GuideWaterBody>>().iter(world).collect();
     for e in bodies {
         world.despawn(e);
@@ -600,7 +600,7 @@ impl SeaState {
     /// Expected Hs of a sea wind `sea_speed` (m/s) on [`Self::fetch`] with the tiles and the growth of `sea`, m (the sea state log line).
     pub fn expected_hs(&self, sea_speed: f32, sea: &OceanSpectrum) -> f32 {
         let wind = WindInput { speed: sea_speed, ..sea.params.wind };
-        sf_water::SpectrumParams { wind, fetch: self.fetch(), ..sea.params }.expected_height(&sea.cascades)
+        ol_water::SpectrumParams { wind, fetch: self.fetch(), ..sea.params }.expected_height(&sea.cascades)
     }
 }
 
@@ -610,7 +610,7 @@ impl SeaState {
 /// breeze; both on the fetch chosen here.
 pub fn add_sea_state(app: &mut App, enabled: bool) {
     use mw_water::{SeaStateCurve, SEA_FETCH_M, SEA_STATE_POINTS};
-    use sf_tunables_bevy::TunablesAppExt;
+    use ol_tunables_bevy::TunablesAppExt;
     if mode() != WaterMode::On {
         return;
     }
@@ -635,12 +635,12 @@ fn apply_fetch(state: Res<SeaState>, frame: Res<WaterFrame>, mut spectrum: ResMu
     spectrum.params.fetch = fetch;
 }
 
-/// Rain rings on the water (R1, `sf_water_bevy::WaterRain`): binds `water.rain_ripple.*` live into
+/// Rain rings on the water (R1, `ol_water_bevy::WaterRain`): binds `water.rain_ripple.*` live into
 /// `WaterRainSettings`. The exterior feeds [`WaterRain`] from the weather (the puddles' rain) while
 /// `--off water_rain` is not given; unfed it stays 0 and the water shows no rings.
 pub fn add_rain(app: &mut App) {
-    use sf_tunables_bevy::TunablesAppExt;
-    use sf_water_bevy::{WaterRainSettings, WATER_RAIN_RIPPLE_FADE_FAR_M, WATER_RAIN_RIPPLE_FADE_NEAR_M, WATER_RAIN_RIPPLE_STRENGTH};
+    use ol_tunables_bevy::TunablesAppExt;
+    use ol_water_bevy::{WaterRainSettings, WATER_RAIN_RIPPLE_FADE_FAR_M, WATER_RAIN_RIPPLE_FADE_NEAR_M, WATER_RAIN_RIPPLE_STRENGTH};
     if mode() != WaterMode::On {
         return;
     }
@@ -652,25 +652,25 @@ pub fn add_rain(app: &mut App) {
 #[cfg(test)]
 mod tests {
     use bevy_app::App;
-    use sf_tunables_bevy::{FeatureSwitches, SetBy, SetTunable, Tunables, TunablesPlugin};
+    use ol_tunables_bevy::{FeatureSwitches, SetBy, SetTunable, Tunables, TunablesPlugin};
 
     /// FS-2b: the medium's bindings register the `water.underwater` switch; it follows a Console-layer set.
     #[test]
     fn underwater_switch_registered() {
         let mut app = App::new();
-        app.add_plugins(TunablesPlugin).init_resource::<sf_water_bevy::WaterMediumSettings>();
+        app.add_plugins(TunablesPlugin).init_resource::<ol_water_bevy::WaterMediumSettings>();
         super::bind_medium(&mut app);
         app.update();
         let running = |app: &App| {
             let switches = app.world().resource::<FeatureSwitches>();
-            assert_eq!(switches.get("water.underwater"), Some(&sf_water_bevy::UNDERWATER), "registered");
+            assert_eq!(switches.get("water.underwater"), Some(&ol_water_bevy::UNDERWATER), "registered");
             switches.running(&app.world().resource::<Tunables>().0, "water.underwater")
         };
         assert!(running(&app), "on by default");
         app.world_mut().write_message(SetTunable::new("water.underwater", "off", SetBy::Console));
         app.update();
         assert!(!running(&app));
-        assert!(!app.world().resource::<sf_water_bevy::WaterMediumSettings>().enabled);
+        assert!(!app.world().resource::<ol_water_bevy::WaterMediumSettings>().enabled);
     }
 
     /// U4a: the waterline switch is registered beside the medium's and follows a set live (the
@@ -678,17 +678,17 @@ mod tests {
     #[test]
     fn waterline_switch_registered_and_live() {
         let mut app = App::new();
-        app.add_plugins(TunablesPlugin).init_resource::<sf_water_bevy::WaterMediumSettings>();
+        app.add_plugins(TunablesPlugin).init_resource::<ol_water_bevy::WaterMediumSettings>();
         super::bind_medium(&mut app);
         app.update();
         let switches = app.world().resource::<FeatureSwitches>();
-        assert_eq!(switches.get("water.waterline"), Some(&sf_water_bevy::WATERLINE), "registered");
-        assert!(app.world().resource::<sf_water_bevy::WaterMediumSettings>().waterline, "on by default");
+        assert_eq!(switches.get("water.waterline"), Some(&ol_water_bevy::WATERLINE), "registered");
+        assert!(app.world().resource::<ol_water_bevy::WaterMediumSettings>().waterline, "on by default");
         for (name, value) in [("water.waterline", "off"), ("water.waterline.grid", "128"), ("water.waterline.iterations", "2")] {
             app.world_mut().write_message(SetTunable::new(name, value, SetBy::Console));
         }
         app.update();
-        let s = *app.world().resource::<sf_water_bevy::WaterMediumSettings>();
+        let s = *app.world().resource::<ol_water_bevy::WaterMediumSettings>();
         assert!(!s.waterline);
         assert_eq!((s.waterline_grid, s.waterline_iterations), (128, 2));
     }
@@ -699,12 +699,12 @@ mod tests {
     #[allow(clippy::float_cmp)] // exact: parsed small decimals
     fn soft_waterline_and_its_kit_are_live() {
         let mut app = App::new();
-        app.add_plugins(TunablesPlugin).init_resource::<sf_water_bevy::WaterMediumSettings>();
+        app.add_plugins(TunablesPlugin).init_resource::<ol_water_bevy::WaterMediumSettings>();
         super::bind_medium(&mut app);
         app.update();
         let switches = app.world().resource::<FeatureSwitches>();
-        assert_eq!(switches.get("water.waterline.soft"), Some(&sf_water_bevy::WATERLINE_SOFT), "registered");
-        assert!(app.world().resource::<sf_water_bevy::WaterMediumSettings>().soft, "on by default");
+        assert_eq!(switches.get("water.waterline.soft"), Some(&ol_water_bevy::WATERLINE_SOFT), "registered");
+        assert!(app.world().resource::<ol_water_bevy::WaterMediumSettings>().soft, "on by default");
         let set = [("water.waterline.soft", "off"), ("water.waterline.soft_band", "0.03"), ("water.waterline.soft_dark", "0.25"), ("water.waterline.soft_sky", "0.5")];
         let text = mw_base::GAME.text("levels/waterline.kit.ron");
         let bound: Vec<&str> = text.split("tunable: \"").skip(1).filter_map(|t| t.split('"').next()).collect();
@@ -713,7 +713,7 @@ mod tests {
             app.world_mut().write_message(SetTunable::new(name, value, SetBy::Console));
         }
         app.update();
-        let s = *app.world().resource::<sf_water_bevy::WaterMediumSettings>();
+        let s = *app.world().resource::<ol_water_bevy::WaterMediumSettings>();
         assert_eq!((s.soft, s.soft_band, s.soft_dark, s.soft_sky), (false, 0.03, 0.25, 0.5));
     }
 
@@ -721,8 +721,8 @@ mod tests {
     #[test]
     #[allow(clippy::float_cmp)] // exact: parsed small decimals
     fn foam_tunables_bind_live() {
-        use sf_water_bevy::foam::WaterFoamSettings;
-        use sf_water_bevy::foam_field::{FoamFieldSettings, FoamRates};
+        use ol_water_bevy::foam::WaterFoamSettings;
+        use ol_water_bevy::foam_field::{FoamFieldSettings, FoamRates};
         let mut app = App::new();
         app.add_plugins(TunablesPlugin).init_resource::<WaterFoamSettings>().init_resource::<FoamFieldSettings>();
         super::bind_foam(&mut app);
@@ -792,11 +792,11 @@ mod tests {
     /// BG-325: `water.whitecaps*` and `water.choppiness` reach `WhitecapSettings`, live both ways.
     #[test]
     fn whitecap_tunables_bind_live() {
-        use sf_water_bevy::crest_light::CrestLightSettings;
-        use sf_water_bevy::far_waves::FarWaveSettings;
-        use sf_water_bevy::long_swell::LongSwellSettings;
-        use sf_water_bevy::sea_join::SeaJoinSettings;
-        use sf_water_bevy::whitecaps::WhitecapSettings;
+        use ol_water_bevy::crest_light::CrestLightSettings;
+        use ol_water_bevy::far_waves::FarWaveSettings;
+        use ol_water_bevy::long_swell::LongSwellSettings;
+        use ol_water_bevy::sea_join::SeaJoinSettings;
+        use ol_water_bevy::whitecaps::WhitecapSettings;
         let mut app = App::new();
         app.add_plugins(TunablesPlugin).init_resource::<WhitecapSettings>().init_resource::<FarWaveSettings>().init_resource::<CrestLightSettings>().init_resource::<LongSwellSettings>().init_resource::<SeaJoinSettings>();
         super::bind_whitecaps(&mut app);
@@ -817,7 +817,7 @@ mod tests {
     #[test]
     #[allow(clippy::float_cmp)] // exact: parsed small decimals
     fn reactive_tunables_bind_live() {
-        use sf_water_bevy::reactive::WaterReactiveSettings;
+        use ol_water_bevy::reactive::WaterReactiveSettings;
         let mut app = App::new();
         app.add_plugins(TunablesPlugin).init_resource::<WaterReactiveSettings>();
         super::bind_reactive(&mut app);
@@ -860,9 +860,9 @@ mod tests {
     #[test]
     #[allow(clippy::float_cmp)] // exact: parsed small decimals
     fn fall_foot_tunables_bind_live() {
-        use sf_water_bevy::fall_foot::WaterFootSettings;
+        use ol_water_bevy::fall_foot::WaterFootSettings;
         let mut app = App::new();
-        app.add_plugins(TunablesPlugin).init_resource::<sf_water_bevy::fall::WaterFallSettings>();
+        app.add_plugins(TunablesPlugin).init_resource::<ol_water_bevy::fall::WaterFallSettings>();
         super::bind_falls(&mut app);
         app.update();
         assert_eq!(*app.world().resource::<WaterFootSettings>(), WaterFootSettings::default(), "defaults bound");
@@ -878,7 +878,7 @@ mod tests {
     #[test]
     #[allow(clippy::float_cmp)] // exact: parsed small decimals
     fn fall_spray_tunables_bind_live() {
-        use sf_water_fx_bevy::WaterSpraySettings;
+        use ol_water_fx_bevy::WaterSpraySettings;
         let mut app = App::new();
         app.add_plugins(TunablesPlugin);
         super::bind_falls(&mut app);
@@ -907,8 +907,8 @@ mod tests {
     /// FO-2: the active worldspace's water reaches the GPU grids once per change, another place under another number.
     #[test]
     fn the_water_under_the_camera_is_handed_over_when_it_changes() {
-        use sf_water::{WaterWorld, WorldspaceWater};
-        use sf_water_bevy::water_map::WaterCoverInput;
+        use ol_water::{WaterWorld, WorldspaceWater};
+        use ol_water_bevy::water_map::WaterCoverInput;
         let mut app = App::new();
         let mut world = WaterWorld::new();
         world.insert(super::ids::exterior(), WorldspaceWater::new(Vec::new()));
@@ -921,7 +921,7 @@ mod tests {
         app.update();
         let second = app.world().resource::<WaterCoverInput>().clone();
         assert!(second.revision != first.revision && second.place == first.place);
-        app.world_mut().resource_mut::<super::ActiveWorldspace>().0 = Some(sf_world::WorldspaceId::new("dry house"));
+        app.world_mut().resource_mut::<super::ActiveWorldspace>().0 = Some(ol_world::WorldspaceId::new("dry house"));
         app.update();
         let house = app.world().resource::<WaterCoverInput>();
         assert!(house.cover.is_none() && house.place != first.place);
@@ -932,15 +932,15 @@ mod tests {
     #[test]
     fn below_switch_registered_and_live() {
         let mut app = App::new();
-        app.add_plugins(TunablesPlugin).init_resource::<sf_water_bevy::WaterMediumSettings>();
+        app.add_plugins(TunablesPlugin).init_resource::<ol_water_bevy::WaterMediumSettings>();
         super::bind_medium(&mut app);
         app.update();
         let switches = app.world().resource::<FeatureSwitches>();
-        assert_eq!(switches.get("water.below"), Some(&sf_water_bevy::BELOW), "registered");
-        assert!(app.world().resource::<sf_water_bevy::WaterMediumSettings>().below, "on by default");
+        assert_eq!(switches.get("water.below"), Some(&ol_water_bevy::BELOW), "registered");
+        assert!(app.world().resource::<ol_water_bevy::WaterMediumSettings>().below, "on by default");
         app.world_mut().write_message(SetTunable::new("water.below", "off", SetBy::Console));
         app.update();
-        assert!(!app.world().resource::<sf_water_bevy::WaterMediumSettings>().below);
+        assert!(!app.world().resource::<ol_water_bevy::WaterMediumSettings>().below);
     }
 
     /// WT-3b: the water-fog-on-translucents switch is registered beside the medium's, on by
@@ -948,15 +948,15 @@ mod tests {
     #[test]
     fn translucent_fog_switch_registered_and_live() {
         let mut app = App::new();
-        app.add_plugins(TunablesPlugin).init_resource::<sf_water_bevy::WaterMediumSettings>();
+        app.add_plugins(TunablesPlugin).init_resource::<ol_water_bevy::WaterMediumSettings>();
         super::bind_medium(&mut app);
         app.update();
         let switches = app.world().resource::<FeatureSwitches>();
-        assert_eq!(switches.get("water.translucent_fog.enabled"), Some(&sf_water_bevy::TRANSLUCENT_FOG), "registered");
-        assert!(app.world().resource::<sf_water_bevy::WaterMediumSettings>().translucent_fog, "on by default");
+        assert_eq!(switches.get("water.translucent_fog.enabled"), Some(&ol_water_bevy::TRANSLUCENT_FOG), "registered");
+        assert!(app.world().resource::<ol_water_bevy::WaterMediumSettings>().translucent_fog, "on by default");
         app.world_mut().write_message(SetTunable::new("water.translucent_fog.enabled", "off", SetBy::Console));
         app.update();
-        assert!(!app.world().resource::<sf_water_bevy::WaterMediumSettings>().translucent_fog);
+        assert!(!app.world().resource::<ol_water_bevy::WaterMediumSettings>().translucent_fog);
     }
 
     /// W-LENS2: the lens switch is registered, on by default, and it and the
@@ -965,18 +965,18 @@ mod tests {
     #[allow(clippy::float_cmp)] // exact: parsed small decimals
     fn lens_switch_and_tunables_live() {
         let mut app = App::new();
-        app.add_plugins(TunablesPlugin).init_resource::<sf_water_bevy::WaterLensSettings>();
+        app.add_plugins(TunablesPlugin).init_resource::<ol_water_bevy::WaterLensSettings>();
         super::bind_lens(&mut app);
         app.update();
         let switches = app.world().resource::<FeatureSwitches>();
-        assert_eq!(switches.get("water.lens"), Some(&sf_water_bevy::LENS), "registered");
-        assert_eq!(*app.world().resource::<sf_water_bevy::WaterLensSettings>(), sf_water_bevy::WaterLensSettings::default());
-        assert!(app.world().resource::<sf_water_bevy::WaterLensSettings>().lens.enabled, "on by default");
+        assert_eq!(switches.get("water.lens"), Some(&ol_water_bevy::LENS), "registered");
+        assert_eq!(*app.world().resource::<ol_water_bevy::WaterLensSettings>(), ol_water_bevy::WaterLensSettings::default());
+        assert!(app.world().resource::<ol_water_bevy::WaterLensSettings>().lens.enabled, "on by default");
         for (name, value) in [("water.lens", "off"), ("water.lens.duration_s", "2"), ("water.lens.full_after_s", "0.5"), ("water.lens.min_wet", "0.25"), ("water.lens.density", "20"), ("water.lens.refract", "0.01"), ("water.lens.blur", "0.002"), ("water.lens.trail_speed", "0.5")] {
             app.world_mut().write_message(SetTunable::new(name, value, SetBy::Console));
         }
         app.update();
-        let l = *app.world().resource::<sf_water_bevy::WaterLensSettings>();
+        let l = *app.world().resource::<ol_water_bevy::WaterLensSettings>();
         assert!(!l.lens.enabled);
         assert_eq!((l.lens.duration_s, l.lens.full_after_s, l.lens.min_wet), (2.0, 0.5, 0.25));
         assert_eq!((l.density, l.refract, l.blur, l.trail_speed), (20, 0.01, 0.002, 0.5));
@@ -985,7 +985,7 @@ mod tests {
     /// Rain on the screen: off by default, the switch and every value follow a set live.
     #[test]
     fn lens_rain_switch_and_tunables_live() {
-        use sf_water_bevy::WaterLensSettings as L;
+        use ol_water_bevy::WaterLensSettings as L;
         let mut app = App::new();
         app.add_plugins(TunablesPlugin).init_resource::<L>();
         super::bind_lens(&mut app);
@@ -1009,7 +1009,7 @@ mod tests {
     /// by default, live both ways.
     #[test]
     fn pass_switches_live() {
-        use sf_water_bevy::WaterPassSettings as P;
+        use ol_water_bevy::WaterPassSettings as P;
         let mut app = App::new();
         app.add_plugins(TunablesPlugin).init_resource::<P>();
         super::bind_passes(&mut app);
@@ -1029,7 +1029,7 @@ mod tests {
     #[test]
     fn the_caustics_kit_binds_registered_tunables() {
         let mut app = App::new();
-        app.add_plugins(TunablesPlugin).init_resource::<sf_water_bevy::WaterCausticsSettings>();
+        app.add_plugins(TunablesPlugin).init_resource::<ol_water_bevy::WaterCausticsSettings>();
         super::bind_caustics(&mut app);
         let text = mw_base::GAME.text("levels/caustics.kit.ron");
         let tunables = app.world().resource::<Tunables>();
@@ -1038,20 +1038,20 @@ mod tests {
         for name in bound {
             assert!(tunables.id(name).is_some(), "{name} not registered");
         }
-        assert_eq!(sf_water_bevy::WATER_CAUSTICS_DEPTH_MODE.default_value(), "mip", "the panel opens on the one-plane mode");
+        assert_eq!(ol_water_bevy::WATER_CAUSTICS_DEPTH_MODE.default_value(), "mip", "the panel opens on the one-plane mode");
         assert!(text.contains("value: \"planes\"") && text.contains("value: \"mip\""));
     }
 
     #[test]
     #[allow(clippy::float_cmp)] // exact: parsed small decimals
     fn caustics_switch_and_tunables_live() {
-        use sf_water_bevy::{CausticsFrame, WaterCausticsSettings as C, WaterQuality};
+        use ol_water_bevy::{CausticsFrame, WaterCausticsSettings as C, WaterQuality};
         let mut app = App::new();
         app.add_plugins(TunablesPlugin).init_resource::<C>();
         super::bind_caustics(&mut app);
         app.update();
         let switches = app.world().resource::<FeatureSwitches>();
-        assert_eq!(switches.get("water.caustics"), Some(&sf_water_bevy::CAUSTICS), "registered");
+        assert_eq!(switches.get("water.caustics"), Some(&ol_water_bevy::CAUSTICS), "registered");
         assert_eq!(*app.world().resource::<C>(), C::default());
         let sun = [(bevy_math::Vec3::splat(1.0e5), bevy_math::Vec3::new(0.0, 0.8, 0.6))];
         let frame = |app: &App| CausticsFrame::of(app.world().resource::<C>(), WaterQuality::High, &sun, 1);
@@ -1096,12 +1096,12 @@ mod tests {
         }
         app.update();
         let one = frame(&app).expect("on");
-        assert_eq!((one.mode, one.dims.planes, one.dims.mips, one.depths[0]), (sf_water_bevy::CausticsDepthMode::Mip, 1, 3, 3.0));
+        assert_eq!((one.mode, one.dims.planes, one.dims.mips, one.depths[0]), (ol_water_bevy::CausticsDepthMode::Mip, 1, 3, 3.0));
         assert_eq!(one.sun_disc_deg, 0.53, "the sun's size reaches the frame the render world draws (BG-297)");
         assert!(!one.mip_downsample, "the chain's debug arm reaches the frame the render world draws (BG-289)");
         assert_eq!(app.world().resource::<C>().look.mip_blend_m, 2.0);
         let switches = app.world().resource::<FeatureSwitches>();
-        assert_eq!(switches.get("water.caustics.every_plane"), Some(&sf_water_bevy::CAUSTICS_EVERY_PLANE), "registered");
+        assert_eq!(switches.get("water.caustics.every_plane"), Some(&ol_water_bevy::CAUSTICS_EVERY_PLANE), "registered");
     }
 
     /// U6b2: the shafts switch is registered, on by default, and it and every shafts tunable follow
@@ -1110,13 +1110,13 @@ mod tests {
     #[test]
     #[allow(clippy::float_cmp)] // exact: parsed small decimals
     fn shafts_switch_and_tunables_live() {
-        use sf_water_bevy::{ShaftsFrame, WaterQuality, WaterShaftsSettings as S};
+        use ol_water_bevy::{ShaftsFrame, WaterQuality, WaterShaftsSettings as S};
         let mut app = App::new();
         app.add_plugins(TunablesPlugin).init_resource::<S>();
         super::bind_shafts(&mut app);
         app.update();
         let switches = app.world().resource::<FeatureSwitches>();
-        assert_eq!(switches.get("water.shafts"), Some(&sf_water_bevy::SHAFTS), "registered");
+        assert_eq!(switches.get("water.shafts"), Some(&ol_water_bevy::SHAFTS), "registered");
         assert_eq!(*app.world().resource::<S>(), S::default());
         let sun = [(bevy_math::Vec3::splat(1.0e5), bevy_math::Vec3::new(0.0, 0.8, 0.6))];
         let frame = |app: &App| ShaftsFrame::of(app.world().resource::<S>(), WaterQuality::High, &sun, 1, bevy_math::IVec3::ZERO);
@@ -1152,10 +1152,10 @@ mod tests {
         use bevy_math::{IVec3, Vec3};
         use bevy_transform::components::GlobalTransform;
         use mw_water::MwWaterSource;
-        use sf_coords::WorldPos;
-        use sf_water::{MediumState, WaterKind, WaterQuery, WaterSource, WaterWorld, WorldspaceWater};
-        use sf_water_bevy::{WaterCamera, WaterMedium, WaterMediumCue, WaterMediumSettings, WaterRegionsInput, WaterWaveHeight};
-        use sf_world::{Worldspace, WorldspaceId};
+        use ol_coords::WorldPos;
+        use ol_water::{MediumState, WaterKind, WaterQuery, WaterSource, WaterWorld, WorldspaceWater};
+        use ol_water_bevy::{WaterCamera, WaterMedium, WaterMediumCue, WaterMediumSettings, WaterRegionsInput, WaterWaveHeight};
+        use ol_world::{Worldspace, WorldspaceId};
 
         let exterior = mw_world::ids::exterior();
         let room = WorldspaceId::new("flooded cave");
@@ -1187,8 +1187,8 @@ mod tests {
             .init_resource::<WaterMediumSettings>()
             .init_resource::<WaterRegionsInput>()
             .init_resource::<WaterWaveHeight>()
-            .init_resource::<sf_terrain_bevy::TerrainOrigin>()
-            .insert_resource(sf_world_bevy::ActiveWorldspace(Some(room)))
+            .init_resource::<ol_terrain_bevy::TerrainOrigin>()
+            .insert_resource(ol_world_bevy::ActiveWorldspace(Some(room)))
             .insert_resource(super::Water { world, time: 0.0 })
             .add_systems(bevy_app::Update, super::medium);
         let camera = app.world_mut().spawn((WaterCamera, GlobalTransform::from_translation(Vec3::new(3.0, 1.0, -4.0)))).id();
@@ -1201,7 +1201,7 @@ mod tests {
     #[allow(clippy::float_cmp)] // exact: parsed small decimals
     fn meniscus_tunables_live() {
         let mut app = App::new();
-        app.add_plugins(TunablesPlugin).init_resource::<sf_water_bevy::WaterMediumSettings>();
+        app.add_plugins(TunablesPlugin).init_resource::<ol_water_bevy::WaterMediumSettings>();
         super::bind_medium(&mut app);
         app.update();
         for (name, value) in [
@@ -1216,7 +1216,7 @@ mod tests {
             app.world_mut().write_message(SetTunable::new(name, value, SetBy::Console));
         }
         app.update();
-        let s = *app.world().resource::<sf_water_bevy::WaterMediumSettings>();
+        let s = *app.world().resource::<ol_water_bevy::WaterMediumSettings>();
         assert_eq!((s.meniscus_px, s.film_strength, s.film_tint, s.refract_px, s.refract_band_px), (5.0, 0.75, 0.5, 1.0, 12.0));
         assert_eq!((s.crest_hs, s.margin_m), (1.5, 0.25));
     }
@@ -1226,14 +1226,14 @@ mod tests {
     /// and a `CommandLine` value (what a scene's `--set` does) still wins over them.
     #[test]
     fn the_base_records_turn_the_unchecked_looks_off() {
-        use sf_tunables_bevy::{TunablesAppExt, Value};
+        use ol_tunables_bevy::{TunablesAppExt, Value};
         let mut app = App::new();
         app.add_plugins(TunablesPlugin);
-        let _ = app.add_tunable(&sf_water_bevy::foam::WATER_FOAM_LOOK);
-        let _ = app.add_tunable(&sf_water_bevy::foam_field::WATER_FOAM_FIELD);
-        let _ = app.add_tunable(&sf_water_bevy::reactive::WATER_REACTIVE);
-        let _ = app.add_tunable(&sf_terrain_bevy::blend::TERRAIN_BLEND_ENABLED);
-        let _ = app.add_tunable(&sf_terrain_bevy::TERRAIN_SAND_LOOK);
+        let _ = app.add_tunable(&ol_water_bevy::foam::WATER_FOAM_LOOK);
+        let _ = app.add_tunable(&ol_water_bevy::foam_field::WATER_FOAM_FIELD);
+        let _ = app.add_tunable(&ol_water_bevy::reactive::WATER_REACTIVE);
+        let _ = app.add_tunable(&ol_terrain_bevy::blend::TERRAIN_BLEND_ENABLED);
+        let _ = app.add_tunable(&ol_terrain_bevy::TERRAIN_SAND_LOOK);
         let rows = [
             ("water.foam.look", Value::Bool(false)),
             ("water.foam.field", Value::Bool(false)),
@@ -1270,9 +1270,9 @@ mod light_transmittance_tests {
     use bevy_app::{App, PostUpdate};
     use bevy_light::DirectionalLight;
     use bevy_math::Vec3;
-    use sf_sky_bevy::sf_sky::{RenderPath, SkyLight};
-    use sf_sky_bevy::{ActiveRenderPath, CurrentSky, MoonLight, SunLight};
-    use sf_water_bevy::WaterLightTransmittance;
+    use ol_sky_bevy::ol_sky::{RenderPath, SkyLight};
+    use ol_sky_bevy::{ActiveRenderPath, CurrentSky, MoonLight, SunLight};
+    use ol_water_bevy::WaterLightTransmittance;
 
     use super::sky_light_transmittance;
 

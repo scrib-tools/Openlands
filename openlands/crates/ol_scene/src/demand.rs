@@ -6,15 +6,15 @@
 //! a bounding sphere (cell-relative, metres) and the textures drawn inside it, each with its UV
 //! density ρ (UV units per metre, the densest use in the cluster; `None` = no data, the streamer's
 //! 1 UV/m fallback). The streamer turns each (cluster, texture) into one
-//! `sf_texture::residency::Demand` with the distance from the eye to the sphere.
+//! `ol_texture::residency::Demand` with the distance from the eye to the sphere.
 //!
 //! **Texture ids** ([`texture_id`]): a stable 64-bit hash (FNV-1a) of the texture's canonical VFS
 //! path **without its extension**: lower case, `/` separators, no empty or `.` segments (the
-//! `sf_vfs::VfsPath` form), then everything from the last segment's last `.` cut. The bake hashes
+//! `ol_vfs::VfsPath` form), then everything from the last segment's last `.` cut. The bake hashes
 //! the reference a material names (`textures/tx_a.dds` → `textures/tx_a`), the runtime the path
 //! it loaded the image from (`textures/tx_a.ktx2`, the same id): a texture cook may change the
 //! served container but never the stem. The streamer wraps it as
-//! `sf_texture::residency::TextureId(texture_id(path))`; give it the VFS path, not an asset-source
+//! `ol_texture::residency::TextureId(texture_id(path))`; give it the VFS path, not an asset-source
 //! URL. Collisions: 64 bits over ~10⁴ textures, ~3·10⁻¹² for a whole install.
 //!
 //! **Format** (little endian, version [`DEMAND_FORMAT`]): magic `SFTD`, version u32, the cell
@@ -28,7 +28,7 @@ use crate::table::Sphere;
 
 /// The bake step that writes [`CellDemand`] (subject: the cell, as `scene.cells`).
 pub const DEMAND_STEP: &str = "texture.demand";
-/// File extension of the product on the `baked://` source (`sf_scene_bevy::texture_demand`).
+/// File extension of the product on the `baked://` source (`ol_scene_bevy::texture_demand`).
 pub const DEMAND_EXT: &str = "sftd";
 /// Magic of the product.
 pub const DEMAND_MAGIC: [u8; 4] = *b"SFTD";
@@ -86,7 +86,7 @@ pub struct DemandCluster {
 /// A cell's `texture.demand` product.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CellDemand {
-    /// The grid cell the cluster centres are relative to (`sf_coords::WorldPos::cell`).
+    /// The grid cell the cluster centres are relative to (`ol_coords::WorldPos::cell`).
     pub origin_cell: IVec3,
     pub clusters: Vec<DemandCluster>,
 }

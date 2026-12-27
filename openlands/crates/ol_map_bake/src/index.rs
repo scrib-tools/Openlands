@@ -3,9 +3,9 @@
 
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
-use sf_map::{MapLayerId, Rect2, TILE_PX, TileId};
-use sf_records::RecordId;
-use sf_texture::ktx2_out::bc7_level_len;
+use ol_map::{MapLayerId, Rect2, TILE_PX, TileId};
+use ol_records::RecordId;
+use ol_texture::ktx2_out::bc7_level_len;
 
 /// Format version of [`MapIndex`].
 pub const INDEX_FORMAT: u32 = 1;

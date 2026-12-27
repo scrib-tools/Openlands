@@ -1,19 +1,19 @@
 //! Making at a table without its window: what one has in the hand is thrown in with the use key; with nothing fitting in the hand
 //! the same key throws in what lies near, and with nothing there either it makes something of what is in. Which verb a table offers
-//! is its record's (`objects.ron`), by three state tags kept here. The rules are the engine's (`sf_crafting::Pot`); what is in lies
+//! is its record's (`objects.ron`), by three state tags kept here. The rules are the engine's (`ol_crafting::Pot`); what is in lies
 //! with the level's changes, so a save has it.
 
 use std::sync::PoisonError;
 
 use bevy::prelude::*;
-use sf_crafting::{Maker, Pot, Refusal};
-use sf_death_bevy::DeathSystems;
-use sf_interaction_bevy::sf_interaction::TagId;
-use sf_interaction_bevy::{ActivationSystems, InteractionStateTags, UseApproved};
-use sf_save_bevy::sf_save::{decode, encode};
-use sf_ui_bevy::{Toasts, UiLocalizer};
-use sf_world::{Placement, PlacementId};
-use sf_world_bevy::WorldOverlay;
+use ol_crafting::{Maker, Pot, Refusal};
+use ol_death_bevy::DeathSystems;
+use ol_interaction_bevy::ol_interaction::TagId;
+use ol_interaction_bevy::{ActivationSystems, InteractionStateTags, UseApproved};
+use ol_save_bevy::ol_save::{decode, encode};
+use ol_ui_bevy::{Toasts, UiLocalizer};
+use ol_world::{Placement, PlacementId};
+use ol_world_bevy::WorldOverlay;
 
 use crate::Feel;
 use crate::death::alive;

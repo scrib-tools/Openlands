@@ -1,5 +1,5 @@
 // Loot lists: what a container or a dead creature holds. One more list, or one more entry, is a record or a line here, or a
-// patch in a mod. All fields: superfargoth/docs/specs/rpg.md "Loot lists".
+// patch in a mod. All fields: openlands/docs/specs/rpg.md "Loot lists".
 // `pick`: One of the entries by `weight` (the rule if it is not named), All of them, or the Highest `level` (nobody here has one).
 // An entry gives an `item`, or draws from another `list`, `count: (from, to)` times. `nothing`: in how many of a hundred draws
 // there is nothing. `when`, on a list or an entry: conditions as in jobs.ron, of quest.<job>.stage, world.dead.<creature> and

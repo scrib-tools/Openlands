@@ -1,5 +1,5 @@
 //! Cloud noise v2 (slice CL-1, `weather/clouds.md` "Port source: cloudscape"): the cloudscape
-//! shape, detail and curl textures ([`sf_atmos::noise2`]), generated off-thread when first wanted
+//! shape, detail and curl textures ([`ol_atmos::noise2`]), generated off-thread when first wanted
 //! and bound in place of the v1 shape and detail while [`NOISE_V2`] is on. Today's density
 //! shader reads the same channels (shape R/G, detail R), so the swap is live; the curl waits for
 //! CL-2's binding. A changed kind regenerates (cloudscape's `noiseDirty`), the v1 textures stay
@@ -12,10 +12,10 @@ use bevy_asset::{Assets, Handle};
 use bevy_ecs::prelude::*;
 use bevy_image::Image;
 use bevy_render::render_resource::{Extent3d, TextureDimension, TextureFormat};
-use sf_atmos::noise2::{mip_levels, with_mips};
-use sf_atmos::{DetailKind, NoiseVolumes2, ShapeKind, CURL_SIZE, DETAIL2_SIZE, SHAPE2_SIZE, WEATHER2_SIZE};
-use sf_tunables::{def, Def, Group, Source};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_atmos::noise2::{mip_levels, with_mips};
+use ol_atmos::{DetailKind, NoiseVolumes2, ShapeKind, CURL_SIZE, DETAIL2_SIZE, SHAPE2_SIZE, WEATHER2_SIZE};
+use ol_tunables::{def, Def, Group, Source};
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::{noise_image, CloudImages};
 
@@ -100,7 +100,7 @@ pub(crate) fn build(app: &mut App) {
     });
 }
 
-/// A `size³` RGBA8 cube whose `data` already carries its mip chain ([`sf_atmos::noise2::with_mips`], CL-3).
+/// A `size³` RGBA8 cube whose `data` already carries its mip chain ([`ol_atmos::noise2::with_mips`], CL-3).
 fn mipped_cube(size: u32, data: Vec<u8>) -> Image {
     let cube = Extent3d { width: size, height: size, depth_or_array_layers: size };
     let mut image = Image::new_uninit(cube, TextureDimension::D3, TextureFormat::Rgba8Unorm, bevy_asset::RenderAssetUsages::RENDER_WORLD);

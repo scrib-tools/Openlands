@@ -22,20 +22,20 @@ use std::collections::BTreeMap;
 
 use bevy_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
-use sf_ai::AiSave;
-use sf_ai::memory::MemoryStore;
-use sf_effects::EffectIdAlloc;
-use sf_rpg::tracked::PlayerQuests;
-use sf_rpg::{PlayerKey, WorldRpg};
-use sf_rpg::rules::DialogueMemorySave;
-use sf_rpg::walk::WalkTalksSave;
-use sf_rpg::service::WorldServices;
-use sf_save::{Family, SectionKey};
-use sf_ids::GameClock;
-use sf_surface::SurfaceSave;
-use sf_weather::WeatherState;
-use sf_wind::WindState;
-use sf_world::PlacementOverlay;
+use ol_ai::AiSave;
+use ol_ai::memory::MemoryStore;
+use ol_effects::EffectIdAlloc;
+use ol_rpg::tracked::PlayerQuests;
+use ol_rpg::{PlayerKey, WorldRpg};
+use ol_rpg::rules::DialogueMemorySave;
+use ol_rpg::walk::WalkTalksSave;
+use ol_rpg::service::WorldServices;
+use ol_save::{Family, SectionKey};
+use ol_ids::GameClock;
+use ol_surface::SurfaceSave;
+use ol_weather::WeatherState;
+use ol_wind::WindState;
+use ol_world::PlacementOverlay;
 
 use crate::SaveSession;
 use crate::section::SaveSection;
@@ -47,7 +47,7 @@ pub use records::{CreatedRecord, RecordOverlay, RecordPatch, SAVE_NAMESPACE, Sav
 pub const OWNER: &str = "sf";
 
 pub const CLOCK: &str = "clock";
-/// v2: the integer game clock (`sf_ids::GameClock`, clock.md); v1 is frozen in [`clock_legacy::v1`].
+/// v2: the integer game clock (`ol_ids::GameClock`, clock.md); v1 is frozen in [`clock_legacy::v1`].
 pub const CLOCK_VERSION: u32 = 2;
 pub const WEATHER: &str = "weather";
 /// v2: `surface` (surface weather W1); v3: patches parked over a place. Older ones are frozen in [`weather_legacy`].
@@ -55,40 +55,40 @@ pub const WEATHER_VERSION: u32 = 3;
 pub const RECORDS: &str = "records";
 pub const RECORDS_VERSION: u32 = 1;
 pub const OVERLAY: &str = "overlay";
-/// v2: the embedded overlay bytes are `sf_world`'s overlay format v2 (reset deltas, `IN15a`); the
-/// stored shape is unchanged and `sf_world` still decodes v1 bytes, so the v1 → v2 step is the
+/// v2: the embedded overlay bytes are `ol_world`'s overlay format v2 (reset deltas, `IN15a`); the
+/// stored shape is unchanged and `ol_world` still decodes v1 bytes, so the v1 → v2 step is the
 /// identity (re-saving writes the newest bytes). v3: overlay format v3 (hidden placements, DQ-7),
 /// the same way.
 pub const OVERLAY_VERSION: u32 = 3;
 pub const RPG: &str = "rpg";
 pub const RPG_VERSION: u32 = 1;
-/// `sf/ai`: every actor's AI state (ai.md "Saves"); shape and version owned by `sf_ai::save`.
-/// v2: tier-0 states (`MA22b`); v1 is frozen in `sf_ai::save::legacy::v1`. v3: `UseNear`
-/// (`AI14b`); v4: the `ambient` source (`AI27a`); older shapes in `sf_ai::save::legacy`.
+/// `sf/ai`: every actor's AI state (ai.md "Saves"); shape and version owned by `ol_ai::save`.
+/// v2: tier-0 states (`MA22b`); v1 is frozen in `ol_ai::save::legacy::v1`. v3: `UseNear`
+/// (`AI14b`); v4: the `ambient` source (`AI27a`); older shapes in `ol_ai::save::legacy`.
 pub const AI: &str = "ai";
-pub const AI_VERSION: u32 = sf_ai::AI_VERSION;
-/// `sf/aimemory`: the deeds and who knows of them (`sf_ai::memory::MemoryStore`).
+pub const AI_VERSION: u32 = ol_ai::AI_VERSION;
+/// `sf/aimemory`: the deeds and who knows of them (`ol_ai::memory::MemoryStore`).
 pub const AI_MEMORY: &str = "aimemory";
 pub const AI_MEMORY_VERSION: u32 = 1;
 /// `sf/crime`: law state per player and the lock/trap/ownership overlay (crime.md "Saves"); shape
-/// and version owned by `sf_crime::save`.
+/// and version owned by `ol_crime::save`.
 pub const CRIME: &str = "crime";
-pub const CRIME_VERSION: u32 = sf_crime::CRIME_VERSION;
+pub const CRIME_VERSION: u32 = ol_crime::CRIME_VERSION;
 /// `sf/services`: merchant purses (services.md "Saves"); shape and version owned by
-/// `sf_rpg::service` ([`sf_rpg::service::SERVICES_SECTION`]).
+/// `ol_rpg::service` ([`ol_rpg::service::SERVICES_SECTION`]).
 pub const SERVICES: &str = "services";
-pub const SERVICES_VERSION: u32 = sf_rpg::service::SERVICES_VERSION;
+pub const SERVICES_VERSION: u32 = ol_rpg::service::SERVICES_VERSION;
 /// `sf/quests`: the quest each player follows (quests.md "Tracked quest").
 pub const QUESTS: &str = "quests";
 pub const QUESTS_VERSION: u32 = 1;
 /// `sf/dialogue`: dialogue memory (dialogue-rules.md "Co-op, determinism, saves"); shape and
-/// version owned by `sf_rpg::rules` ([`sf_rpg::rules::DIALOGUE_SECTION`]).
+/// version owned by `ol_rpg::rules` ([`ol_rpg::rules::DIALOGUE_SECTION`]).
 pub const DIALOGUE: &str = "dialogue";
-pub const DIALOGUE_VERSION: u32 = sf_rpg::rules::DIALOGUE_VERSION;
+pub const DIALOGUE_VERSION: u32 = ol_rpg::rules::DIALOGUE_VERSION;
 /// `sf/walktalk`: open walking talks (dialogue-exchanges.md "Walking talks"); shape and version
-/// owned by `sf_rpg::walk` ([`sf_rpg::walk::WALKTALK_SECTION`]).
+/// owned by `ol_rpg::walk` ([`ol_rpg::walk::WALKTALK_SECTION`]).
 pub const WALKTALK: &str = "walktalk";
-pub const WALKTALK_VERSION: u32 = sf_rpg::walk::WALKTALK_VERSION;
+pub const WALKTALK_VERSION: u32 = ol_rpg::walk::WALKTALK_VERSION;
 /// `sf/effects`: the world's effect state (effects.md "Saves": the host's instance counter).
 pub const EFFECTS: &str = "effects";
 pub const EFFECTS_VERSION: u32 = 1;
@@ -96,7 +96,7 @@ pub const EFFECTS_VERSION: u32 = 1;
 pub const CHARACTER: &str = "character";
 /// v4: `effects` (effects.md E4); v3 is frozen in [`character::legacy::v3`].
 /// v3: `stats` (the stats sheet, stats.md S4); v2 is frozen in [`character::legacy::v2`]: v2
-/// `sf_action::ActionState` gained `forced` and `lock`, and its `ModeState` gained `moveset`
+/// `ol_action::ActionState` gained `forced` and `lock`, and its `ModeState` gained `moveset`
 /// (combat C1a and lock-on); v1 is frozen in [`character::legacy::v1`].
 pub const CHARACTER_VERSION: u32 = 4;
 /// Family of `<mod id>/script`.
@@ -143,7 +143,7 @@ pub fn key(name: &str) -> SectionKey {
 /// and the NPC overlay blobs; this is what belongs to no character.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EffectsWorldSave {
-    /// The host's instance counter (`sf_effects::EffectIdAlloc`, net rule 7).
+    /// The host's instance counter (`ol_effects::EffectIdAlloc`, net rule 7).
     pub ids: EffectIdAlloc,
 }
 
@@ -161,12 +161,12 @@ pub mod clock_legacy {
     /// `sf.clock.v1` (S2 until clock C2): the sky clock, fractional days on 24-hour days.
     pub mod v1 {
         use serde::{Deserialize, Serialize};
-        use sf_ids::{GameClock, GameInstant};
+        use ol_ids::{GameClock, GameInstant};
 
         /// Game milliseconds in a v1 day: every v1 save ran on 24-hour days (clock.md "Save").
         pub const V1_DAY_MS: u64 = 86_400_000;
 
-        /// `sf_sky::SkyClock` as it was saved in v1.
+        /// `ol_sky::SkyClock` as it was saved in v1.
         #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
         pub struct SkyClock {
             pub days: f64,
@@ -206,7 +206,7 @@ pub mod weather_legacy {
     /// `sf.weather.v1` (WE1 until surface weather W1): no `surface`.
     pub mod v1 {
         use serde::{Deserialize, Serialize};
-        use sf_wind::WindState;
+        use ol_wind::WindState;
 
         use super::v2::WeatherState;
 
@@ -227,9 +227,9 @@ pub mod weather_legacy {
     /// `sf.weather.v2` (surface weather W1 until parked patches): no `Override::Park`.
     pub mod v2 {
         use serde::{Deserialize, Serialize};
-        use sf_records::RecordId;
-        use sf_surface::SurfaceSave;
-        use sf_wind::WindState;
+        use ol_records::RecordId;
+        use ol_surface::SurfaceSave;
+        use ol_wind::WindState;
 
         #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
         pub enum Override {
@@ -255,18 +255,18 @@ pub mod weather_legacy {
             pub fn migrate(self) -> super::super::WeatherSave {
                 let overrides = self.weather.overrides.into_iter().map(|o| match o {
                     Override::Force { climate, preset, start, transition_hours, until } => {
-                        sf_weather::Override::Force { climate, preset, start, transition_hours, until }
+                        ol_weather::Override::Force { climate, preset, start, transition_hours, until }
                     }
-                    Override::Weights { climate, from, weights } => sf_weather::Override::Weights { climate, from, weights },
+                    Override::Weights { climate, from, weights } => ol_weather::Override::Weights { climate, from, weights },
                 });
-                let weather = sf_weather::WeatherState { seed: self.weather.seed, overrides: overrides.collect() };
+                let weather = ol_weather::WeatherState { seed: self.weather.seed, overrides: overrides.collect() };
                 super::super::WeatherSave { weather, wind: self.wind, surface: self.surface }
             }
         }
     }
 }
 
-/// `sf/clock` over the game's clock resource (`sf_sky_bevy::GameClock`); the sim tick comes from
+/// `sf/clock` over the game's clock resource (`ol_sky_bevy::GameClock`); the sim tick comes from
 /// and returns to [`SaveSession`].
 pub fn clock(
     get: impl Fn(&World) -> Option<GameClock> + Send + Sync + 'static,
@@ -287,8 +287,8 @@ pub fn clock(
     .order(order::CLOCK)
 }
 
-/// `sf/weather` over the game's weather (`sf_weather_bevy::WorldWeather`) and wind
-/// (`sf_wind_bevy::WindField::state`).
+/// `sf/weather` over the game's weather (`ol_weather_bevy::WorldWeather`) and wind
+/// (`ol_wind_bevy::WindField::state`).
 pub fn weather(
     get: impl Fn(&World) -> Option<WeatherSave> + Send + Sync + 'static,
     set: impl Fn(&mut World, WeatherSave) + Send + Sync + 'static,
@@ -308,7 +308,7 @@ pub fn records(
     SaveSection::value(key(RECORDS), RECORDS_VERSION, get, set).order(order::RECORDS)
 }
 
-/// `sf/overlay` over the game's placement overlay (`sf_world_bevy::WorldOverlay`). `get` returns
+/// `sf/overlay` over the game's placement overlay (`ol_world_bevy::WorldOverlay`). `get` returns
 /// a **copy** with the live state of resident placements flushed in (save.md "One path for unload
 /// and save"), without removing anything. Blob versions come from [`BlobVersions`].
 pub fn overlay(
@@ -364,7 +364,7 @@ pub fn characters(
 }
 
 /// `sf/ai`: every actor's AI state by stable key (ai.md "Saves"; the game wires
-/// `sf_ai_bevy::ai_save` / `ai_load`). `get` returns `None` when no actor has AI state, so such a
+/// `ol_ai_bevy::ai_save` / `ai_load`). `get` returns `None` when no actor has AI state, so such a
 /// world writes no section and a save without one (from before AI5) loads as no AI state; a v1
 /// section loads with its stacks and no tier-0 states; a v2 one (before `UseNear`) a v3 one (before the `ambient` source) a v4 one (before the `reaction` source and `Investigate`) a v5 one (before hostilities, `AI15a`) and a v6 one (before `Do`) as it was. The check refuses a stack that breaks its
 /// invariants, naming the actor, before anything applies.
@@ -374,16 +374,16 @@ pub fn ai(
 ) -> SaveSection {
     SaveSection::value(key(AI), AI_VERSION, get, set)
         .check(|_: &World, v: &AiSave| v.check().map_err(|e| e.to_string()))
-        .typed_step(1, sf_ai::save::legacy::v1::AiSave::migrate)
-        .typed_step(2, sf_ai::save::legacy::v2::AiSave::migrate)
-        .typed_step(3, sf_ai::save::legacy::v3::AiSave::migrate)
-        .typed_step(4, sf_ai::save::legacy::v4::AiSave::migrate)
-        .typed_step(5, sf_ai::save::legacy::v5::AiSave::migrate)
-        .typed_step(6, sf_ai::save::legacy::v6::AiSave::migrate)
+        .typed_step(1, ol_ai::save::legacy::v1::AiSave::migrate)
+        .typed_step(2, ol_ai::save::legacy::v2::AiSave::migrate)
+        .typed_step(3, ol_ai::save::legacy::v3::AiSave::migrate)
+        .typed_step(4, ol_ai::save::legacy::v4::AiSave::migrate)
+        .typed_step(5, ol_ai::save::legacy::v5::AiSave::migrate)
+        .typed_step(6, ol_ai::save::legacy::v6::AiSave::migrate)
         .order(order::AI)
 }
 
-/// `sf/aimemory`: the deeds people know of (ai-memory.md "Saves"; the game wires `sf_ai_bevy::memory`'s `memory_save` /
+/// `sf/aimemory`: the deeds people know of (ai-memory.md "Saves"; the game wires `ol_ai_bevy::memory`'s `memory_save` /
 /// `memory_load`). `None` while nobody did anything; a save without it loads as nobody knowing anything.
 pub fn ai_memory(
     get: impl Fn(&World) -> Option<MemoryStore> + Send + Sync + 'static,
@@ -392,18 +392,18 @@ pub fn ai_memory(
     SaveSection::value(key(AI_MEMORY), AI_MEMORY_VERSION, get, set).order(order::AI_MEMORY)
 }
 
-/// `sf/crime` (crime.md "Saves"; the game wires `sf_crime_bevy::crime_save` / `crime_load`): law
+/// `sf/crime` (crime.md "Saves"; the game wires `ol_crime_bevy::crime_save` / `crime_load`): law
 /// state per player key and the sparse overlay of changed locks, traps and ownership. `get` returns
 /// `None` when there is nothing, so such a world writes no section and a save without one loads as
 /// content state with no stolen goods. The check refuses an unordered overlay or a jurisdiction
 /// listed twice, before anything applies. A v1 section loads with nobody known to fight for the law.
 pub fn crime(
-    get: impl Fn(&World) -> Option<sf_crime::CrimeSave> + Send + Sync + 'static,
-    set: impl Fn(&mut World, sf_crime::CrimeSave) + Send + Sync + 'static,
+    get: impl Fn(&World) -> Option<ol_crime::CrimeSave> + Send + Sync + 'static,
+    set: impl Fn(&mut World, ol_crime::CrimeSave) + Send + Sync + 'static,
 ) -> SaveSection {
     SaveSection::value(key(CRIME), CRIME_VERSION, get, set)
-        .check(|_: &World, v: &sf_crime::CrimeSave| v.check().map_err(|e| e.to_string()))
-        .typed_step(1, sf_crime::save::legacy::v1::CrimeSave::migrate)
+        .check(|_: &World, v: &ol_crime::CrimeSave| v.check().map_err(|e| e.to_string()))
+        .typed_step(1, ol_crime::save::legacy::v1::CrimeSave::migrate)
         .order(order::CRIME)
 }
 
@@ -429,8 +429,8 @@ pub fn services(
 }
 
 /// `sf/dialogue` (dialogue-rules.md "Co-op, determinism, saves"): dialogue memory with ticks as
-/// ages ([`sf_rpg::rules::DialogueMemory::to_save`] at the host's tick), rebased on load by
-/// [`sf_rpg::rules::DialogueMemory::restore`]. `get` returns `None` for an empty memory, so such a
+/// ages ([`ol_rpg::rules::DialogueMemory::to_save`] at the host's tick), rebased on load by
+/// [`ol_rpg::rules::DialogueMemory::restore`]. `get` returns `None` for an empty memory, so such a
 /// world writes no section; a save without one loads an empty memory. No check: rule ids no rule
 /// has any more stay as dormant data.
 pub fn dialogue(
@@ -441,8 +441,8 @@ pub fn dialogue(
 }
 
 /// `sf/walktalk` (dialogue-exchanges.md "Walking talks"): every open walking talk, pauses as ages
-/// ([`sf_rpg::DialogueSession::to_walk_save`]); the game restores each **paused**
-/// ([`sf_rpg::DialogueSession::restore_walking`]), so it resumes when its player catches up. `get`
+/// ([`ol_rpg::DialogueSession::to_walk_save`]); the game restores each **paused**
+/// ([`ol_rpg::DialogueSession::restore_walking`]), so it resumes when its player catches up. `get`
 /// returns `None` when no walking talk is open, so such a world writes no section; a save without
 /// one loads none. Standing conversations are never saved (they block saving). No check: a talk
 /// whose speaker is gone ends on the host's first tick.
@@ -455,7 +455,7 @@ pub fn walktalk(
 
 /// `sf/effects` (effects.md "Saves"): the host's effect instance counter. A save without the
 /// section (from before effects) loads the default counter; restored active sets move it past
-/// their instances (`sf_effects::EffectsSave::restore`), so no live id is reissued. No check: any
+/// their instances (`ol_effects::EffectsSave::restore`), so no live id is reissued. No check: any
 /// counter is valid.
 pub fn effects(
     get: impl Fn(&World) -> Option<EffectsWorldSave> + Send + Sync + 'static,

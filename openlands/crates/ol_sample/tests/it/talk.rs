@@ -2,13 +2,13 @@
 
 use bevy::input::ButtonState;
 use bevy::input::keyboard::{Key, KeyboardInput, NativeKey};
-use sf_records::{RecordFormat, apply_record_file};
-use sf_rpg::rules::DialogueTick;
-use sf_sample::{Belongings, Standing, Story, StorySave};
-use sf_rpg::talk::{TalkCause, TalkClosed};
-use sf_tunables::SetBy;
-use sf_tunables_bevy::SetTunable;
-use sf_ui_screens::DialogueScreen;
+use ol_records::{RecordFormat, apply_record_file};
+use ol_rpg::rules::DialogueTick;
+use ol_sample::{Belongings, Standing, Story, StorySave};
+use ol_rpg::talk::{TalkCause, TalkClosed};
+use ol_tunables::SetBy;
+use ol_tunables_bevy::SetTunable;
+use ol_ui_screens::DialogueScreen;
 
 use super::*;
 
@@ -23,7 +23,7 @@ impl Run {
         let world = self.app.world_mut();
         let mut screen = world.query::<&mut DialogueScreen>().iter_mut(world).next()?;
         let view = &mut screen.view;
-        let line = view.entries().rev().find_map(|e| if let sf_rpg_ui::EntryKind::Line(l) = &e.kind { Some(l.text()) } else { None });
+        let line = view.entries().rev().find_map(|e| if let ol_rpg_ui::EntryKind::Line(l) = &e.kind { Some(l.text()) } else { None });
         let topics = view.topic_order().to_vec().iter().filter_map(|t| view.topics().get(t).map(|r| r.name.clone())).collect();
         Some((line.unwrap_or_default(), view.options().iter().map(|o| (o.text(), o.enabled)).collect(), topics))
     }
@@ -116,7 +116,7 @@ fn a_stone_is_given_to_her_for_a_plank_and_she_remembers() {
 
     // Written as a save writes it and read back, she still knows.
     let save = run.app.world().resource::<Story>().save(DialogueTick(500));
-    let read = sf_save::decode::<StorySave>(&sf_save::encode(&save)).expect("it is read");
+    let read = ol_save::decode::<StorySave>(&ol_save::encode(&save)).expect("it is read");
     assert_eq!(read, save);
     run.app.insert_resource(Story::load(read, DialogueTick(500)));
     run.tap(KeyCode::Escape);

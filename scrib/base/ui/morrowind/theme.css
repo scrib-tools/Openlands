@@ -1,4 +1,4 @@
-/* Morrowind theme (builtin mod `bevyrrowind`, layer `theme`): the stock sf_ui screens restyled
+/* Morrowind theme (builtin mod `scrib`, layer `theme`): the stock ol_ui screens restyled
    with Morrowind's own palette, menu textures and OpenMW's Mystic Cards font. Served at
    `ui/themes/morrowind/theme.css`; the `--mw-*` colour tokens above this comment are generated
    from the install's Morrowind.ini `[FontColor]` (ui_theme.rs). A mod retunes one token with a
@@ -6,7 +6,7 @@
 
 @font-face {
     font-family: "Mystic Cards";
-    src: url("sf_ui_content://ui/themes/morrowind/MysticCards.ttf");
+    src: url("ol_ui_content://ui/themes/morrowind/MysticCards.ttf");
 }
 
 :root {
@@ -24,7 +24,7 @@
 }
 
 /* ---------------------------------------------------------------- buttons
-   Every button gets `.sf-button` (sf_ui_css), so these rules are the one button look; reuse
+   Every button gets `.sf-button` (ol_ui_css), so these rules are the one button look; reuse
    them for new screens and style a part class only where it differs. Morrowind's buttons are
    text that changes colour, ini [FontColor] normal / over / pressed: `:hover` and the pad or
    keyboard focus (`:focus-visible`) take "over", the press (`:active`) takes "pressed".
@@ -100,7 +100,7 @@
 
 /* Worn or held: OpenMW's equipped frame behind the icon (mwgui/itemwidget.cpp:171-190 @ 4e718b5). */
 .sf-inventory-cell.equipped {
-    background-image: url("sf_ui_content://textures/menu_icon_equip.dds");
+    background-image: url("ol_ui_content://textures/menu_icon_equip.dds");
     -bevy-image-mode: stretch;
     -bevy-image-visual-box: border-box;
 }
@@ -379,13 +379,13 @@
 .sf-reading-book {
     width: 146vh;
     padding: 3vh 14.5vh 1vh 14.5vh;
-    background-image: url("sf_ui_content://textures/tx_menubook.dds");
+    background-image: url("ol_ui_content://textures/tx_menubook.dds");
 }
 
 .sf-reading-scroll {
     width: 108vh;
     padding: 24vh 9vh 2vh 12vh;
-    background-image: url("sf_ui_content://textures/scroll.dds");
+    background-image: url("ol_ui_content://textures/scroll.dds");
 }
 
 .sf-reader-scroll {
@@ -651,7 +651,7 @@
 
 /* ---------------------------------------------------------------- inventory, Carry view
    The quiet style (inventory.md "Style"): no frames, near-black plates, one accent for the focus and only for it, three text
-   sizes. The scrim and layout are the framework's (`sf_ui_screens` carry.rs). */
+   sizes. The scrim and layout are the framework's (`ol_ui_screens` carry.rs). */
 
 :root {
     --quiet-text: rgb(238, 240, 244);
@@ -765,12 +765,12 @@
 
 /* The change's direction, without colour too. */
 .sf-carry-arrow {
-    background-image: url("sf_ui_content://framework/ui/icons/up.png");
+    background-image: url("ol_ui_content://framework/ui/icons/up.png");
     -bevy-image-color: var(--quiet-text);
 }
 
 .sf-carry-arrow.down {
-    background-image: url("sf_ui_content://framework/ui/icons/down.png");
+    background-image: url("ol_ui_content://framework/ui/icons/down.png");
 }
 
 .sf-carry-arrow.better {

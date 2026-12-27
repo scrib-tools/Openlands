@@ -20,7 +20,7 @@ use bevy_input::keyboard::KeyboardInput;
 use bevy_input::mouse::MouseWheel;
 use bevy_input_focus::{InputFocus, InputFocusVisible};
 use bevy_ui::{ComputedNode, UiGlobalTransform};
-use sf_ui_bevy::{FileDragAndDrop, GamepadFamily, InputMode, ScreenStackRes, UiActionEvent, UiKeymap, UiLocalizer, UiNavEvent, UiPart, UiRebindEvent, UiSettings};
+use ol_ui_bevy::{FileDragAndDrop, GamepadFamily, InputMode, ScreenStackRes, UiActionEvent, UiKeymap, UiLocalizer, UiNavEvent, UiPart, UiRebindEvent, UiSettings};
 
 use crate::{ScreenColors, ScreenLabels, ServiceLabels};
 
@@ -78,7 +78,7 @@ screens! {
         moved laid_out::<crate::ContainerScreen>.or_else(key_pressed).or_else(resource_changed::<crate::InventoryGridStyle>).or_else(crate::container::screen_resized);
     Trade: crate::TradeScreen [crate::trade::TradeParts], told crate::trade::closes;
     ServiceList: crate::ServiceListScreen [crate::service_list::ServiceListParts], told crate::service_list::closes;
-    Keybinds: crate::KeybindsScreen [crate::keybinds::KeybindsParts], moved resource_changed::<sf_ui_bevy::UiRebinder>;
+    Keybinds: crate::KeybindsScreen [crate::keybinds::KeybindsParts], moved resource_changed::<ol_ui_bevy::UiRebinder>;
     SaveLoad: crate::SaveLoadScreen [crate::saveload::SaveLoadParts];
     Pause: crate::PauseMenuScreen [crate::pause_menu::PauseMenuParts];
     Death: crate::DeathScreen [crate::death_screen::DeathScreenParts];
@@ -208,7 +208,7 @@ pub(crate) fn focus_moved(focus: Res<InputFocus>, visible: Option<Res<InputFocus
             .is_some_and(|(part, node)| part.is_some_and(|p| p.is_changed()) || node.is_some_and(|n| n.is_changed()))
 }
 
-/// Run condition: a key was pressed; it may have told its name (`sf_ui_bevy::device`), which changes the glyphs without
+/// Run condition: a key was pressed; it may have told its name (`ol_ui_bevy::device`), which changes the glyphs without
 /// marking the keymap.
 pub(crate) fn key_pressed(mut keys: MessageReader<KeyboardInput>) -> bool {
     keys.read().count() > 0

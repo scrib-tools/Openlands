@@ -1,4 +1,4 @@
-// Two made-up peoples for the scene `level-human-races` (superfargoth docs/specs/human-races.md): what a people is, on the plain figure of
+// Two made-up peoples for the scene `level-human-races` (openlands docs/specs/human-races.md): what a people is, on the plain figure of
 // square tubes. Nobody in the game is one of them. One more people is one more `define`, here or in a mod; the scene's panel lists it.
 // `shape`: the middle person, weights of sliders. `spread`: one standard deviation between persons. `skin`: the tone (linear red, green, blue), how
 // much lighter or darker persons are, and by region (`human_races.ron`) its share of the tone.

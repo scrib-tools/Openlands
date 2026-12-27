@@ -3,11 +3,11 @@
 //! them (static-scene.md, "Streaming").
 //!
 //! The hook keeps this crate free of the static scene's own types: the scene
-//! plugin (`sf_scene_bevy`) implements [`CellScene`] and inserts [`SceneCells`];
+//! plugin (`ol_scene_bevy`) implements [`CellScene`] and inserts [`SceneCells`];
 //! streaming calls it from its stages, so a cell's table load shares the
 //! in-flight caps, the byte budget and the reveal-at-once rule of every other
-//! level step. The dependency goes one way: `sf_world_bevy` must never depend on
-//! `sf_scene_bevy`.
+//! level step. The dependency goes one way: `ol_world_bevy` must never depend on
+//! `ol_scene_bevy`.
 //!
 //! **Interlock the game side must honour.** A scene cell and a near precombine
 //! would draw the same placements twice, and `spawn_precombine` builds its
@@ -27,15 +27,15 @@ use std::sync::Arc;
 use bevy_asset::UntypedHandle;
 use bevy_ecs::prelude::*;
 use bevy_math::IVec3;
-use sf_coords::WorldPos;
-use sf_world::{Level, PlacementId, WorldspaceId};
+use ol_coords::WorldPos;
+use ol_world::{Level, PlacementId, WorldspaceId};
 
 /// What [`CellScene::upload`] gets.
 pub struct SceneCellCx<'a> {
     pub worldspace: &'a WorldspaceId,
     pub cell: IVec3,
     /// Centre of the cell's grid cell: the frame its table's values are
-    /// relative to (`sf_scene::cell_offset`).
+    /// relative to (`ol_scene::cell_offset`).
     pub cell_origin: WorldPos,
     /// The level this load is reaching (always [`Level::Near`] while only the
     /// near ring has a scene).

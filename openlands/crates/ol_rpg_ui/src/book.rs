@@ -78,7 +78,7 @@ pub struct Page {
     pub slices: Vec<PageSlice>,
 }
 
-/// Flows blocks into pages. `sf_ui` has no paginator yet; when it gets one, it implements this.
+/// Flows blocks into pages. `ol_ui` has no paginator yet; when it gets one, it implements this.
 pub trait Paginator {
     fn paginate(&self, blocks: &[Block]) -> Vec<Page>;
 }

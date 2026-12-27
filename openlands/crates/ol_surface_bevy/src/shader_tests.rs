@@ -1,7 +1,7 @@
 //! Shader checks without a GPU or a picture (CONTRIBUTING "Tests and visual checks"): the real
 //! modules are linked by `wesl` with each preset's shader defs, as Bevy's shader cache does
 //! (`bevy_shader` `shader_cache.rs`), and validated by naga. Covered: the `StandardMaterial`
-//! fragment of the vendored `bevy_pbr` (patch "SW" calling `sf_surface_bevy::view`), the
+//! fragment of the vendored `bevy_pbr` (patch "SW" calling `ol_surface_bevy::view`), the
 //! terrain main pass and the far proxies and impostors, with and without `SURFACE_WEATHER`.
 //! Plus the binding numbers against the patch and the wet and puddle constants against the CPU
 //! twin.
@@ -40,7 +40,7 @@ impl Files {
         let vendor = crates.join("../vendor");
         match package {
             "bevy_pbr" | "bevy_render" | "bevy_core_pipeline" => Some(vendor.join(package).join("src")),
-            "sf_surface_bevy" | "sf_terrain_bevy" | "sf_lod_bevy" | "sf_render_order_bevy" | "sf_bigworld_bevy" => Some(crates.join(package).join("src")),
+            "ol_surface_bevy" | "ol_terrain_bevy" | "ol_lod_bevy" | "ol_render_order_bevy" | "ol_bigworld_bevy" => Some(crates.join(package).join("src")),
             _ => None,
         }
     }
@@ -116,7 +116,7 @@ fn compile_with(module: &str, defs: &[&str], strip: bool) -> Result<String, Stri
     Ok(wgsl)
 }
 
-/// The forward main pass defs per preset (`bevyrrowind` Low / High / Ultra shapes: Low has no
+/// The forward main pass defs per preset (`scrib` Low / High / Ultra shapes: Low has no
 /// SSAO, contact shadows or prepasses; High adds them, atmosphere and fog; Ultra the GI probes).
 pub(crate) const LOW: &[&str] = &[
     "VERTEX_POSITIONS",
@@ -167,9 +167,9 @@ fn shaders_compile_per_preset_with_and_without_surface_weather() {
             let jobs: [(&str, Vec<&str>); 5] = [
                 ("bevy_pbr::render::pbr", defs(&[])),
                 ("bevy_pbr::render::pbr", defs(&["SKINNED"])),
-                ("sf_terrain_bevy::shaders::terrain", defs(&[])),
-                ("sf_lod_bevy::shaders::proxy", defs(&[])),
-                ("sf_lod_bevy::shaders::impostor", defs(&[])),
+                ("ol_terrain_bevy::shaders::terrain", defs(&[])),
+                ("ol_lod_bevy::shaders::proxy", defs(&[])),
+                ("ol_lod_bevy::shaders::impostor", defs(&[])),
             ];
             for (module, d) in jobs {
                 match compile(module, &d) {
@@ -266,7 +266,7 @@ fn terrain_blend_links_per_preset_at_the_patch_bindings() {
         }
     }
     // The ground itself (its `specialize` strips the def) keeps its material group.
-    let ground = compile("sf_terrain_bevy::shaders::terrain", &with(HIGH, &[])).unwrap_or_else(|e| panic!("{e}"));
+    let ground = compile("ol_terrain_bevy::shaders::terrain", &with(HIGH, &[])).unwrap_or_else(|e| panic!("{e}"));
     for (name, binding) in bindings {
         if !declared(&ground, 3, name, binding) {
             failures.push(format!("terrain.wesl: {name} not in the material group"));
@@ -299,7 +299,7 @@ fn dithered_lods_link_with_the_fixed_lod_distance() {
 #[test]
 fn view_module_declares_every_binding() {
     for defs in [with(HIGH, &[]), with(HIGH, &["SURFACE_WEATHER"])] {
-        let wgsl = compile_with("sf_surface_bevy::view", &defs, false).unwrap_or_else(|e| panic!("{e}"));
+        let wgsl = compile_with("ol_surface_bevy::view", &defs, false).unwrap_or_else(|e| panic!("{e}"));
         for decl in ["var surface_cover: texture_2d_array<f32>", "var surface_cover_sampler: sampler", "var surface_trail: texture_2d<f32>", "var surface_trail_previous: texture_2d<f32>", "var surface_prints: texture_2d<f32>"] {
             assert!(wgsl.contains(decl), "{decl} missing:\n{wgsl}");
         }
@@ -310,8 +310,8 @@ fn view_module_declares_every_binding() {
 /// lit material of a view with surface weather reads the result.
 #[test]
 fn sky_visibility_links_and_matches_the_terrain() {
-    compile_with("sf_surface_bevy::sky_visibility", &[], false).unwrap_or_else(|e| panic!("{e}"));
-    let terrain = include_str!("../../sf_terrain_bevy/src/shaders/common.wesl");
+    compile_with("ol_surface_bevy::sky_visibility", &[], false).unwrap_or_else(|e| panic!("{e}"));
+    let terrain = include_str!("../../ol_terrain_bevy/src/shaders/common.wesl");
     let ours = include_str!("sky_visibility.wesl");
     let value = |src: &str, name: &str| {
         let line = src.lines().find(|l| l.starts_with(&format!("const {name}:"))).unwrap_or_else(|| panic!("{name}"));
@@ -320,7 +320,7 @@ fn sky_visibility_links_and_matches_the_terrain() {
     for name in ["P_CAMERA", "P_ORIGIN", "P_VALID", "P_HEIGHT", "HEIGHT_LEVELS", "SIZE"] {
         assert_eq!(value(ours, name), value(terrain, name), "{name}");
     }
-    for module in ["bevy_pbr::render::pbr", "sf_terrain_bevy::shaders::terrain", "sf_lod_bevy::shaders::proxy"] {
+    for module in ["bevy_pbr::render::pbr", "ol_terrain_bevy::shaders::terrain", "ol_lod_bevy::shaders::proxy"] {
         for sw in [false, true] {
             let wgsl = compile(module, &with(HIGH, if sw { &["SURFACE_WEATHER"] } else { &[] })).unwrap_or_else(|e| panic!("{e}"));
             assert_eq!(wgsl.contains("surface_sky_visibility"), sw, "{module}");
@@ -373,13 +373,13 @@ fn view_bindings_match_the_bevy_pbr_patch() {
     );
 }
 
-/// The wet constants in `layer.wesl` and the shared rain rings (`sf_render_order_bevy::rain_rings`,
-/// R1) are the CPU twin's (`sf_surface::layer`).
+/// The wet constants in `layer.wesl` and the shared rain rings (`ol_render_order_bevy::rain_rings`,
+/// R1) are the CPU twin's (`ol_surface::layer`).
 #[test]
 fn wet_constants_match_the_cpu_twin() {
     let wgsl = include_str!("layer.wesl");
-    let rings = include_str!("../../sf_render_order_bevy/src/rain_rings.wesl");
-    for (name, value) in sf_surface::layer::SHADER_CONSTANTS {
+    let rings = include_str!("../../ol_render_order_bevy/src/rain_rings.wesl");
+    for (name, value) in ol_surface::layer::SHADER_CONSTANTS {
         let decl = format!("const {name}: f32 = ");
         let line = wgsl
             .lines()
@@ -391,12 +391,12 @@ fn wet_constants_match_the_cpu_twin() {
     }
     assert!(
         wgsl.contains("return (1.0 - metallic) * saturate((perceptual_roughness - POROSITY_ROUGH_LOW) / POROSITY_ROUGH_SPAN);"),
-        "the porosity formula is sf_surface::layer::porosity's"
+        "the porosity formula is ol_surface::layer::porosity's"
     );
 }
 
 /// The trail ring pass (W6a) parses and validates as naga reads it, and its uniform is the
-/// size `sf_surface::trail::TrailPass::slots` packs (the stamp array's length is `MAX_STAMPS`).
+/// size `ol_surface::trail::TrailPass::slots` packs (the stamp array's length is `MAX_STAMPS`).
 #[test]
 fn trail_pass_compiles_and_matches_the_cpu_twin() {
     let src = include_str!("trail.wgsl");
@@ -406,14 +406,14 @@ fn trail_pass_compiles_and_matches_the_cpu_twin() {
         .unwrap_or_else(|e| panic!("{e:?}"));
     let params = module.types.iter().find(|(_, t)| t.name.as_deref() == Some("TrailParams")).expect("TrailParams");
     let naga::TypeInner::Struct { span, .. } = params.1.inner else { panic!("TrailParams is a struct") };
-    assert_eq!(span as usize, sf_surface::trail::PARAM_SLOTS * 16);
-    assert!(src.contains(&format!("stamps: array<Stamp, {}>", sf_surface::trail::MAX_STAMPS)));
+    assert_eq!(span as usize, ol_surface::trail::PARAM_SLOTS * 16);
+    assert!(src.contains(&format!("stamps: array<Stamp, {}>", ol_surface::trail::MAX_STAMPS)));
     // The press spread's tap layout (GC-T3) is the twin's.
-    assert!(src.contains(&format!("const SPREAD_TAPS: u32 = {}u;", sf_surface::deform::SPREAD_TAPS)));
-    assert!(src.contains(&format!("const SPREAD_REACH: f32 = {:?};", sf_surface::deform::SPREAD_REACH)));
+    assert!(src.contains(&format!("const SPREAD_TAPS: u32 = {}u;", ol_surface::deform::SPREAD_TAPS)));
+    assert!(src.contains(&format!("const SPREAD_REACH: f32 = {:?};", ol_surface::deform::SPREAD_REACH)));
     // The layer's lip height is the twin's (the debug view scales by it).
     let layer = include_str!("layer.wesl");
-    assert!(layer.contains(&format!("const TRAIL_LIP_HEIGHT: f32 = {:?};", sf_surface::trail::LIP_HEIGHT)));
+    assert!(layer.contains(&format!("const TRAIL_LIP_HEIGHT: f32 = {:?};", ol_surface::trail::LIP_HEIGHT)));
 }
 
 /// GC-M3: the press reader (`surface_press_at`, via `surface_press_now` / `surface_press_then`) links and
@@ -424,7 +424,7 @@ fn trail_pass_compiles_and_matches_the_cpu_twin() {
 #[test]
 fn press_reader_reads_the_press_only_ring() {
     for defs in [with(HIGH, &["SURFACE_WEATHER"]), with(HIGH, &["SURFACE_WEATHER_PREPASS"])] {
-        let wgsl = compile_with("sf_surface_bevy::view", &defs, false).unwrap_or_else(|e| panic!("{e}"));
+        let wgsl = compile_with("ol_surface_bevy::view", &defs, false).unwrap_or_else(|e| panic!("{e}"));
         // The root module keeps its names; the imported layer functions come mangled, the name inside.
         for f in ["fn surface_press_now(", "fn surface_press_then(", "surface_press_slope_at(", "surface_press_at(", "surface_ring_lookup("] {
             assert!(wgsl.contains(f), "{f} missing");
@@ -445,16 +445,16 @@ fn press_reader_reads_the_press_only_ring() {
     }
     assert!(body("surface_ring_at").contains("if place.w <= 0.0 {"), "the ring's R/G/B keep the depth gate");
     assert!(layer.contains(&format!("const TRAIL_EDGE_FADE_M: f32 = {:?};", crate::trail::RING_EDGE_FADE_M)));
-    assert!(layer.contains(&format!("const TRAIL_PRESS_FLOOR: f32 = {:?};", sf_surface::trail::PRESS_FLOOR)));
+    assert!(layer.contains(&format!("const TRAIL_PRESS_FLOOR: f32 = {:?};", ol_surface::trail::PRESS_FLOOR)));
 }
 
 /// GC-T1: the pass runs on the frames that release press decay, for the bound after the last
-/// press stamp (`sf_surface::trail::press_bound` recovery times), then stops with nothing else
+/// press stamp (`ol_surface::trail::press_bound` recovery times), then stops with nothing else
 /// to do; the press sits in the header slot `TrailPass::slots` packs it in.
 #[test]
 #[allow(clippy::cast_precision_loss)]
 fn trail_pass_runs_until_the_press_has_decayed() {
-    use sf_surface::trail::{HEADER_SLOTS, PRESS_STEP, Press, PressClock, press_bound};
+    use ol_surface::trail::{HEADER_SLOTS, PRESS_STEP, Press, PressClock, press_bound};
     let src = include_str!("trail.wgsl");
     let press_slot = src.find("    press: vec4<f32>,").expect("TrailParams.press");
     assert!(src.find("    ground: vec4<f32>,").unwrap() < press_slot && press_slot < src.find("    stamps: array").unwrap());
@@ -488,7 +488,7 @@ fn trail_pass_runs_until_the_press_has_decayed() {
 #[test]
 fn exposure_pass_compiles_and_matches_the_layer() {
     use crate::exposure::Undersides;
-    use sf_surface::view::ExposureMode;
+    use ol_surface::view::ExposureMode;
     let src = include_str!("exposure.wgsl");
     let module = naga::front::wgsl::parse_str(src).unwrap_or_else(|e| panic!("{}", e.emit_to_string(src)));
     naga::valid::Validator::new(naga::valid::ValidationFlags::all(), naga::valid::Capabilities::all())
@@ -513,14 +513,14 @@ fn exposure_pass_compiles_and_matches_the_layer() {
     assert!(layer.contains("textureGather(1, pack, shelter_sampler, uv) - height"), "the far level's leaves from its G");
     assert!(layer.contains("textureGather(2, pack, shelter_sampler, uv)"), "the lag from the pack's B");
     assert!(layer.contains("return vec3(now, eased * below_top, edge);"), "the lag eases what lies under the top only");
-    // SW-5e: the hand-over is `sf_surface::view::shown_exposure` in the layer and the pass, and
+    // SW-5e: the hand-over is `ol_surface::view::shown_exposure` in the layer and the pass, and
     // the fade start is the CPU twin's.
     assert!(layer.contains("return saturate(mix(near.x, outer, near_fade) + near.y);"));
     assert!(layer.contains("outer = saturate(mix(f.x, 1.0, smoothstep(SHELTER_FADE_START, 1.0, f.z)) + f.y);"));
     assert!(src.contains("shown = v.a + (outer - v.a) * fade_of(src, n) + v.b;"));
     assert!(src.contains("let now = fresh + (outer - fresh) * fade_of(a, n);"));
     assert!(src.contains("shown[k] = v.a + (1.0 - v.a) * fade_of(c, m.x) + v.b;"));
-    assert!(src.contains(&format!("const SHELTER_FADE_START: f32 = {:?};", sf_surface::view::SHELTER_FADE_START)));
+    assert!(src.contains(&format!("const SHELTER_FADE_START: f32 = {:?};", ol_surface::view::SHELTER_FADE_START)));
 }
 
 /// W6b: the terrain's main pass and prepass displace by one function (`common::terrain_raise`
@@ -535,16 +535,16 @@ fn terrain_passes_share_one_displacement() {
         Some(&wgsl[start..end])
     }
     let prepass: &[&'static str] = &["DEPTH_PREPASS", "MOTION_VECTOR_PREPASS", "NORMAL_PREPASS", "PREPASS_FRAGMENT"];
-    let main = compile("sf_terrain_bevy::shaders::terrain", &with(HIGH, &["SURFACE_WEATHER"])).unwrap_or_else(|e| panic!("{e}"));
-    let pre = compile("sf_terrain_bevy::shaders::terrain_prepass", &with(prepass, &["SURFACE_WEATHER_PREPASS"]))
+    let main = compile("ol_terrain_bevy::shaders::terrain", &with(HIGH, &["SURFACE_WEATHER"])).unwrap_or_else(|e| panic!("{e}"));
+    let pre = compile("ol_terrain_bevy::shaders::terrain_prepass", &with(prepass, &["SURFACE_WEATHER_PREPASS"]))
         .unwrap_or_else(|e| panic!("{e}"));
     let (a, b) = (body(&main).expect("main pass displaces"), body(&pre).expect("prepass displaces"));
     assert_eq!(a, b, "one displacement function");
     assert!(pre.contains("previous_world_position"), "motion vectors from last frame's surface");
     for (module, defs) in [
-        ("sf_terrain_bevy::shaders::terrain", with(HIGH, &[])),
-        ("sf_terrain_bevy::shaders::terrain_prepass", with(prepass, &[])),
-        ("sf_terrain_bevy::shaders::terrain_prepass", vec!["DEPTH_PREPASS", "UNCLIPPED_DEPTH_ORTHO_EMULATION"]),
+        ("ol_terrain_bevy::shaders::terrain", with(HIGH, &[])),
+        ("ol_terrain_bevy::shaders::terrain_prepass", with(prepass, &[])),
+        ("ol_terrain_bevy::shaders::terrain_prepass", vec!["DEPTH_PREPASS", "UNCLIPPED_DEPTH_ORTHO_EMULATION"]),
     ] {
         let wgsl = compile(module, &defs).unwrap_or_else(|e| panic!("{e}"));
         assert!(body(&wgsl).is_none(), "{module} {defs:?}: displaced without surface weather");
@@ -566,7 +566,7 @@ fn terrain_accumulates_on_the_undisplaced_ground() {
         let end = start + wgsl[start..].find("\n}\n").expect("fn end");
         &wgsl[start..end]
     }
-    let main = compile("sf_terrain_bevy::shaders::terrain", &with(HIGH, &["SURFACE_WEATHER"])).unwrap_or_else(|e| panic!("{e}"));
+    let main = compile("ol_terrain_bevy::shaders::terrain", &with(HIGH, &["SURFACE_WEATHER"])).unwrap_or_else(|e| panic!("{e}"));
     let layer = body(&main, "apply_surface_layer");
     let calls = |f: &str| layer.lines().filter(|l| l.contains(&format!("{f}("))).map(str::trim).collect::<Vec<_>>();
     for (f, min) in [("surface_exposure", 2), ("surface_facing_wet", 1), ("surface_cover_up", 1)] {
@@ -591,7 +591,7 @@ fn terrain_accumulates_on_the_undisplaced_ground() {
 }
 
 /// SW-6: the raise's bury, filter width and prefilter level in `layer.wesl` are the CPU twin's
-/// (`sf_surface::layer::{cover_bury, bury_gain, raise_filter_m, prefilter_level}`; the slope
+/// (`ol_surface::layer::{cover_bury, bury_gain, raise_filter_m, prefilter_level}`; the slope
 /// bound is tested there, `raise_tests.rs`), the raise's tops read the drift at that level and the
 /// look's mean, and the noise atlas carries the mip chain the level needs.
 #[test]
@@ -613,12 +613,12 @@ fn raise_filter_matches_the_cpu_twin() {
     assert!(tops.contains("surface_prefilter_level(filter_m, COVER_DRIFT_TILE_M / f32(textureDimensions(noise).x))"));
     assert!(tops.contains("surface_cover_drift_at(noise, samp, xz, level)"));
     assert!(tops.contains("surface_cover_look_mean(cover, cover_sampler, u.cover_uv.xy, COVER_SNOW)"));
-    assert_eq!(sf_surface::layer::bury_gain().to_bits(), (1.5 / (1.0 - sf_surface::layer::COVER_TOP_MAX)).to_bits());
+    assert_eq!(ol_surface::layer::bury_gain().to_bits(), (1.5 / (1.0 - ol_surface::layer::COVER_TOP_MAX)).to_bits());
     let view = include_str!("view.wesl");
     assert!(view.contains("return surface_raise_filter_m(depth, tan_repose, min_m, base_texel_m);"));
-    let n = sf_surface::view::NOISE_SIZE as usize;
+    let n = ol_surface::view::NOISE_SIZE as usize;
     let texels: usize = (0..=n.trailing_zeros()).map(|l| (n >> l) * (n >> l)).sum();
-    assert_eq!(sf_surface::view::noise_atlas_mips().len(), texels);
+    assert_eq!(ol_surface::view::noise_atlas_mips().len(), texels);
 }
 
 /// GC-3d2: the ring pass runs once per frame in the root `RenderGraph` schedule before
@@ -644,7 +644,7 @@ fn kickup_links_the_view_fog() {
     for base in [LOW, HIGH] {
         for extra in [&["MESH_PIPELINE"][..], &["MESH_PIPELINE", "VISIBILITY_RANGE_DITHER"]] {
             let defs = with(base, extra);
-            match compile("sf_surface_bevy::kickup", &defs) {
+            match compile("ol_surface_bevy::kickup", &defs) {
                 Ok(wgsl) if !wgsl.contains("view_medium_length") || !wgsl.contains("froxel_fog_lookup") => {
                     failures.push(format!("kickup {defs:?}: view_fog not linked"));
                 }
@@ -656,7 +656,7 @@ fn kickup_links_the_view_fog() {
     assert!(failures.is_empty(), "{}", failures.join("\n\n"));
 }
 
-/// BG-296 P2: the puddles' level, shoreline and relief in the shaders are the CPU twin's (`sf_surface::layer`
+/// BG-296 P2: the puddles' level, shoreline and relief in the shaders are the CPU twin's (`ol_surface::layer`
 /// `puddle_level`, `puddle_soft`, `relief_soft`, `relief_share`); objects keep their own height and the whole
 /// film; the ground computes its relief only while puddles can stand on it, with no texture fetch.
 #[test]
@@ -672,11 +672,11 @@ fn puddle_level_matches_the_cpu_twin() {
         assert!(layer.contains(line), "{line}");
     }
     assert!(include_str!("view.wesl").contains("s.relief = s.height;"), "objects: unchanged");
-    let ground = include_str!("../../sf_terrain_bevy/src/shaders/surface.wesl");
-    assert!(ground.contains(&format!("const RELIEF_MIN: f32 = {:?};", sf_surface::layer::RELIEF_MIN)));
+    let ground = include_str!("../../ol_terrain_bevy/src/shaders/surface.wesl");
+    assert!(ground.contains(&format!("const RELIEF_MIN: f32 = {:?};", ol_surface::layer::RELIEF_MIN)));
     let block = ground.split("if want_relief {").nth(1).unwrap().split("relief = mix(0.5, max(0.5 + 0.5 * rise / max(range, RELIEF_MIN), 0.0), near);").next().unwrap();
     assert!(block.len() < 900 && !block.contains("texture"), "the relief is arithmetic on what is already read");
-    assert!(include_str!("../../sf_terrain_bevy/src/shaders/blend.wesl").contains("dist, lod, shade, false);"));
+    assert!(include_str!("../../ol_terrain_bevy/src/shaders/blend.wesl").contains("dist, lod, shade, false);"));
 }
 
 /// C3: every terrain pass displaces by the ground window (`common::ground_window_at`, layer 3) when the material's
@@ -694,11 +694,11 @@ fn ground_window_links_in_every_terrain_pass() {
     }
     let prepass: &[&'static str] = &["DEPTH_PREPASS", "MOTION_VECTOR_PREPASS", "NORMAL_PREPASS", "PREPASS_FRAGMENT"];
     let jobs: [(&str, Vec<&str>); 5] = [
-        ("sf_terrain_bevy::shaders::terrain", with(HIGH, &["GROUND_WINDOW"])),
-        ("sf_terrain_bevy::shaders::terrain", with(HIGH, &["GROUND_WINDOW", "SURFACE_WEATHER"])),
-        ("sf_terrain_bevy::shaders::terrain_prepass", with(prepass, &["GROUND_WINDOW"])),
-        ("sf_terrain_bevy::shaders::terrain_prepass", with(&["DEPTH_PREPASS"], &["GROUND_WINDOW"])),
-        ("sf_terrain_bevy::shaders::terrain_prepass", with(&["DEPTH_PREPASS", "UNCLIPPED_DEPTH_ORTHO_EMULATION"], &["GROUND_WINDOW"])),
+        ("ol_terrain_bevy::shaders::terrain", with(HIGH, &["GROUND_WINDOW"])),
+        ("ol_terrain_bevy::shaders::terrain", with(HIGH, &["GROUND_WINDOW", "SURFACE_WEATHER"])),
+        ("ol_terrain_bevy::shaders::terrain_prepass", with(prepass, &["GROUND_WINDOW"])),
+        ("ol_terrain_bevy::shaders::terrain_prepass", with(&["DEPTH_PREPASS"], &["GROUND_WINDOW"])),
+        ("ol_terrain_bevy::shaders::terrain_prepass", with(&["DEPTH_PREPASS", "UNCLIPPED_DEPTH_ORTHO_EMULATION"], &["GROUND_WINDOW"])),
     ];
     for (module, defs) in jobs {
         let wgsl = compile(module, &defs).unwrap_or_else(|e| panic!("{e}"));
@@ -716,8 +716,8 @@ fn ground_window_links_in_every_terrain_pass() {
     }
     // Without the def, the ground window (and its material bindings) are not linked.
     for (module, defs) in [
-        ("sf_terrain_bevy::shaders::terrain", with(HIGH, &[])),
-        ("sf_terrain_bevy::shaders::terrain_prepass", with(prepass, &[])),
+        ("ol_terrain_bevy::shaders::terrain", with(HIGH, &[])),
+        ("ol_terrain_bevy::shaders::terrain_prepass", with(prepass, &[])),
     ] {
         let wgsl = compile(module, &defs).unwrap_or_else(|e| panic!("{e}"));
         assert!(body(&wgsl, "ground_window_at").is_none(), "{module} {defs:?}: linked without the def");
@@ -729,8 +729,8 @@ fn ground_window_links_in_every_terrain_pass() {
 /// def nothing of it is linked.
 #[test]
 fn the_canopy_links_in_every_terrain_pass_and_only_under_its_def() {
-    const MAIN: &str = "sf_terrain_bevy::shaders::terrain";
-    const PREPASS: &str = "sf_terrain_bevy::shaders::terrain_prepass";
+    const MAIN: &str = "ol_terrain_bevy::shaders::terrain";
+    const PREPASS: &str = "ol_terrain_bevy::shaders::terrain_prepass";
     let prepass: &[&'static str] = &["DEPTH_PREPASS", "MOTION_VECTOR_PREPASS", "NORMAL_PREPASS", "PREPASS_FRAGMENT"];
     let shadow: &[&'static str] = &["DEPTH_PREPASS", "UNCLIPPED_DEPTH_ORTHO_EMULATION"];
     let ground: &[&'static str] = &["GROUND_WINDOW"];
@@ -779,7 +779,7 @@ fn sand_look_links_in_the_terrain_material_and_the_bake_validates() {
     }
     for (base, weather) in [(LOW, &[][..]), (HIGH, &[][..]), (HIGH, &["SURFACE_WEATHER"][..])] {
         let defs = with(&with(base, &["GROUND_WINDOW", "SAND_LOOK"]), weather);
-        let wgsl = compile("sf_terrain_bevy::shaders::terrain", &defs).unwrap_or_else(|e| panic!("{e}"));
+        let wgsl = compile("ol_terrain_bevy::shaders::terrain", &defs).unwrap_or_else(|e| panic!("{e}"));
         for name in ["sand_look", "sand_state_at", "sand_far_state", "sand_surface", "sand_shade", "sand_shadeFilm", "sand_wetting", "sand_moistAlbedo", "sand_submerged_at", "ground_water_at"] {
             assert!(body(&wgsl, name).is_some(), "{name} not linked with {defs:?}");
         }
@@ -807,12 +807,12 @@ fn sand_look_links_in_the_terrain_material_and_the_bake_validates() {
         }
     }
     // Without the defs the sand look and its bindings are not linked.
-    let plain = compile("sf_terrain_bevy::shaders::terrain", &with(HIGH, &[])).unwrap_or_else(|e| panic!("{e}"));
+    let plain = compile("ol_terrain_bevy::shaders::terrain", &with(HIGH, &[])).unwrap_or_else(|e| panic!("{e}"));
     assert!(body(&plain, "sand_look").is_none() && !plain.contains("sand_shade") && !plain.contains("sand_grain_color"));
     // The look library and the bake shader validate whole (no dead-code stripping): every function and entry point.
-    let look = compile_with("sf_terrain_bevy::shaders::terrain_sand", &[], false).unwrap_or_else(|e| panic!("{e}"));
+    let look = compile_with("ol_terrain_bevy::shaders::terrain_sand", &[], false).unwrap_or_else(|e| panic!("{e}"));
     assert!(look.contains("fn sand_surface(") && look.contains("fn sand_shade(") && look.contains("fn sand_ripplePhasor("));
-    let bake = compile_with("sf_terrain_bevy::shaders::sand_bake", &[], false).unwrap_or_else(|e| panic!("{e}"));
+    let bake = compile_with("ol_terrain_bevy::shaders::sand_bake", &[], false).unwrap_or_else(|e| panic!("{e}"));
     for entry in [
         "bake_grainTile", "bake_finish", "bake_detailTile", "bake_shrink8", "bake_shrink16", "bake_noiseTile",
         "bake_measure", "bake_summarise", "bake_balance", "bake_rippleSeed", "bake_rippleRelax", "bake_ripplePack",

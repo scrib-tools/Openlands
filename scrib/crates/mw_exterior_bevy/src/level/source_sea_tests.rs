@@ -8,10 +8,10 @@ use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use mw_environment_bevy::water::Water;
 use mw_environment_bevy::water_network::{NetworkStatus, WaterNetworks};
-use sf_coords::WorldPos;
-use sf_scenekit_bevy::sf_scenekit::Kit;
-use sf_water::{WaterQuery, WaterWorld};
-use sf_world_bevy::WorldspaceRegistry;
+use ol_coords::WorldPos;
+use ol_scenekit_bevy::ol_scenekit::Kit;
+use ol_water::{WaterQuery, WaterWorld};
+use ol_world_bevy::WorldspaceRegistry;
 
 const LEVEL: &str = "source-sea";
 
@@ -24,9 +24,9 @@ fn the_river_rests_from_its_spring_to_the_sea() {
     let level = Arc::new(crate::level::find(LEVEL).expect("the level parses").1);
     let ws = crate::level::worldspace(LEVEL);
     let dir = tempfile::tempdir().expect("a folder");
-    let store = sf_bake::Store::open(dir.path()).expect("a store");
+    let store = ol_bake::Store::open(dir.path()).expect("a store");
     let mut app = App::new();
-    app.add_plugins((MinimalPlugins, AssetPlugin::default(), sf_tunables_bevy::TunablesPlugin))
+    app.add_plugins((MinimalPlugins, AssetPlugin::default(), ol_tunables_bevy::TunablesPlugin))
         .init_asset::<Mesh>()
         .init_asset::<StandardMaterial>()
         .init_asset::<Image>()
@@ -106,7 +106,7 @@ fn the_scene_its_panel_and_its_shore_are_there() {
 /// What the shipped record asks for under water exists, says so, and ends by itself where nobody stops it.
 #[test]
 fn the_shipped_effects_under_water_are_in_water() {
-    use sf_fx_bevy::sf_fx::{SpeedStep, WaterFx};
+    use ol_fx_bevy::ol_fx::{SpeedStep, WaterFx};
     let library = super::effects::tests::library("");
     let db = mw_mods::base_record_db();
     let below = WaterFx::of(&db).and_then(|fx| fx.below.clone()).expect("something is to be seen under water");

@@ -13,9 +13,9 @@ use bevy::render::camera::camera_system;
 use bevy::render::texture::ManualTextureViews;
 use bevy::ui::UiScale;
 use bevy::window::{PrimaryWindow, WindowEvent, WindowPlugin};
-use sf_map::{MapLayer, MapLayerId, MapParams, PinId, Rect2, RevealGrid, TileId};
-use sf_ui_bevy::page::{Page, PageAim, PagePointer, Pages};
-use sf_ui_bevy::{Device, InputMode, UiNavEvent};
+use ol_map::{MapLayer, MapLayerId, MapParams, PinId, Rect2, RevealGrid, TileId};
+use ol_ui_bevy::page::{Page, PageAim, PagePointer, Pages};
+use ol_ui_bevy::{Device, InputMode, UiNavEvent};
 
 use super::*;
 use super::tests_legend::{legend_ui, line};
@@ -28,7 +28,7 @@ fn layer() -> MapLayer {
         bounds_m: Rect2::new(Vec2::splat(-2048.0), Vec2::splat(2048.0)),
         reveal_cell_m: None,
         m_per_px: 1.0,
-        style: sf_records::RecordId::new("plain"),
+        style: ol_records::RecordId::new("plain"),
     }
 }
 
@@ -53,7 +53,7 @@ fn shown(ui: &Ui, entity: Entity) -> bool {
 }
 
 fn name(text: &str, priority: u8, at: Vec2) -> MapLabel {
-    MapLabel { id: sf_records::RecordId::new(text), priority, text: text.into(), at }
+    MapLabel { id: ol_records::RecordId::new(text), priority, text: text.into(), at }
 }
 
 /// The names one can read now.

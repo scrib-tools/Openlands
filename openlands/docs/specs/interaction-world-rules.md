@@ -1,4 +1,4 @@
-# Interaction (d): world rules (`sf_interaction`)
+# Interaction (d): world rules (`ol_interaction`)
 
 Status: design 2026-11-25 (IN28). Part (d) of the interaction spec: its shared core (defs, slot kinds, events, tick
 and net rules), "Budgets" and "Build slices" (IN4, IN18, IN36, IN19, IN17, IN39-IN41, IN44) stay in
@@ -13,7 +13,7 @@ Lane roadmap: [interaction](../../../docs/roadmaps/interaction.md) decisions 6-8
 > weather's wind, blocked by `Wet` (surface wetness); settlement buildings never catch from spread (authored stages
 > only). `Lit` is a state tag: snuff/relight, the light follows, `LightChanged`; the shell's `GameplayLights` list is
 > what the host copies into the AI's light inputs. Interaction noise is the shell's own `InteractionNoise` message
-> (loudness = material reach × impact speed); the host maps it to `sf_ai_bevy`'s `NoiseEvent`. No core names `sf_ai`.
+> (loudness = material reach × impact speed); the host maps it to `ol_ai_bevy`'s `NoiseEvent`. No core names `ol_ai`.
 <!-- /agent-summary -->
 
 ## Scope
@@ -35,7 +35,7 @@ pub struct RuleResult {
     pub remove: SmallVec<[TagId; 2]>,       // water on Burning: remove Burning, add Wet
     pub damage: Option<(TagId, f32)>,       // damage kind + amount (per hit, or per s while held) → DestructionRules
     pub stage: Option<u8>,                  // force a destruction stage (Charred), (b)
-    pub effect: Option<TagId>,              // sf_effects id, seeded per client
+    pub effect: Option<TagId>,              // ol_effects id, seeded per client
     pub change: Option<TagId>,              // WorldChange kind
     pub noise: Option<TagId>,               // noise kind ("Noise")
 }
@@ -56,12 +56,12 @@ pub struct Flammable { pub ignite_heat: f32, pub fuel_s: f32, pub burnt_stage: O
   tick)` (rule 4); only state changes replicate.
 
 **As built (IN17a, 2026-11-27).** `InteractableDef::material: Option<TagId>` (`#[serde(default)]`: older data loads
-`None`), gone from `DestructibleDef`. `sf_interaction/src/states.rs`: `ObjectStates` (per placement a tag-sorted list
+`None`), gone from `DestructibleDef`. `ol_interaction/src/states.rs`: `ObjectStates` (per placement a tag-sorted list
 plus a `(tick, placement, tag)` deadline set), `add(placement, tag, Ttl, now, params) -> bool` (Secs = whole ticks at
 `interact.tick_hz`, at least one; refresh keeps the later expiry, `UntilRemoved` wins), `remove`, `has`, `tags`, `expire(now)`
 (`expires <= now`, sorted). 4 exact tests (`tests_states.rs`). Rules, save codec and replication: IN17b on.
 
-**As built (IN17b, 2026-11-27).** `sf_interaction/src/rules.rs`: `InteractionRule`, `RuleResult` (serde-default
+**As built (IN17b, 2026-11-27).** `ol_interaction/src/rules.rs`: `InteractionRule`, `RuleResult` (serde-default
 fields), `MaterialDef`, `Flammable`, `Rules` (record order), `Cause { placement, material, source }` queued in a
 `RuleQueue` and `step_rules(&mut ObjectStates, &mut RuleQueue, &Rules, now, &InteractParams) -> Vec<RuleEvent>`:
 expiries first, then causes in (queued tick, placement, material, sorted source) order; the target filter sees the
@@ -80,10 +80,10 @@ incl. all 120 orders of 5 causes). No system gathers causes yet; save codec and 
   with no source near. Burning lasts `fuel_s`, deals its rule's damage per second (`DestructionRules`), then swaps to
   `burnt_stage` (`Charred`) or the last destruction stage.
 - **Wind.** `wind(θ) = max(0, 1 + interact.fire.wind_bias × cos θ × min(|w| / interact.fire.wind_ref_mps, 1))`, `w`
-  the weather's mean wind (`sf_weather`, pure from seed and clock; gusts are presentation), θ the angle to the source →
+  the weather's mean wind (`ol_weather`, pure from seed and clock; gusts are presentation), θ the angle to the source →
   target direction. Fire runs downwind, creeps upwind.
 - **Wet blocks it.** Outdoors a target gets `Wet` (TTL `interact.rules.wet_ttl_s`, refreshed) while the surface
-  wetness at it (`sf_surface::sample`, SU1) passes `interact.rules.wet_threshold`, and on water contact; `Wet` takes no
+  wetness at it (`ol_surface::sample`, SU1) passes `interact.rules.wet_threshold`, and on water contact; `Wet` takes no
   heat, and a burning object past `interact.fire.rain_douse` goes out (rain stops it: IN17's verify). Indoors (the
   host's interior flag) rain never wets; outdoors a roof is one upward ray per fire candidate, cached while it rests.
 - **Extinguish.** Rule rows (water, frost, smother, the adapter's spells) remove `Burning` and add `Wet`.
@@ -98,7 +98,7 @@ incl. all 120 orders of 5 causes). No system gathers causes yet; save codec and 
 - **Static vegetation** (trees, shrubs) is ground-cell fuel, not a fire carrier: a burnt cell tints, and swaps its
   instances to a charred variant through the static-scene overlay when the adapter gives one.
 
-**As built (IN17c1, 2026-11-27).** `sf_interaction/src/fire.rs`: `step_fire(&mut Fire, &mut ObjectStates, &[FireBody
+**As built (IN17c1, 2026-11-27).** `ol_interaction/src/fire.rs`: `step_fire(&mut Fire, &mut ObjectStates, &[FireBody
 { placement, pos, flammable, wetness }], &FireEnv { wind }, now, params)`: douses (wetness >= `rain_douse`: `Burning` off,
 `Wet` for `wet_ttl_s`), burn-outs (`fuel_s` from the tick first seen `Burning`, then `Charred`, `Burnt { stage }`), then
 heat from the start-of-tick burning set: `falloff(d) = 1 - d / spread_radius_m` (linear; our choice), jitter `j` from
@@ -116,10 +116,10 @@ so with room for every check the result is bit-exact IN17c1. `Flammable::structu
 
 ### Rules and fire shell (IN39, spec 2026-11-27)
 
-**Checks.** Bevy 0.20: `FixedUpdate`, messages, resources; nothing fire-shaped. Our crates: `sf_effects` is the
-actors' magic-effect step (`sf_effects/src/lib.rs:1`), not flames; `sf_surface_bevy`'s shelter is a GPU depth capture
-(`lib.rs:8`), no CPU query; `sf_weather` gives the mean wind (`map.rs:305` `wind()`); the shell depends on none of
-them (render stacks; the `DeformGround` closure pattern, `sf_surface_bevy/src/deform.rs:178`, instead). Crates:
+**Checks.** Bevy 0.20: `FixedUpdate`, messages, resources; nothing fire-shaped. Our crates: `ol_effects` is the
+actors' magic-effect step (`ol_effects/src/lib.rs:1`), not flames; `ol_surface_bevy`'s shelter is a GPU depth capture
+(`lib.rs:8`), no CPU query; `ol_weather` gives the mean wind (`map.rs:305` `wind()`); the shell depends on none of
+them (render stacks; the `DeformGround` closure pattern, `ol_surface_bevy/src/deform.rs:178`, instead). Crates:
 `bevy_hanabi` (MIT/Apache GPU particles) shows no Bevy 0.20 release (README table ends at 0.18, read 2026-11-27, U),
 so the flame presenter starts from the pack's flame meshes and is its own row's reuse check. Industry: Far Cry 2's
 fire ([Lévesque interview](https://gamedeveloper.com/game-platforms/interview-how-i-far-cry-2-i-s-fire-fuels-spreads):
@@ -134,7 +134,7 @@ industry-audit.md when IN39b lands).
 **Host inputs** (resources the game fills; the shell never names weather, surface or physics):
 `InteractionRules(Rules)`; `FireWeather { wind: Vec2, indoors: bool }` (mean wind at the player, the active space's
 interior flag); `FireWetness`, `FireShelter`, `FireZones`: `Option<Arc<dyn Fn(Vec3) -> f32 | bool + Send + Sync>>`
-(`sf_surface::sample`'s wet channel; one upward ray on the host's physics probe; the adapter's settlement zones).
+(`ol_surface::sample`'s wet channel; one upward ray on the host's physics probe; the adapter's settlement zones).
 Unset closures = dry, open sky, wild. Materials: `InteractionMaterials` (IN18b, shared). **No new registry** (review):
 a placement's def and frame are already `InteractionDefs` (`activate.rs:57`) and `InteractionFrames::current`
 (`lib.rs:458`), both kept by `step` in `Apply` from every `IndexChange`. The fire shell keeps only `FireCandidates`
@@ -168,7 +168,7 @@ dedups `host` too), `RuleEvent { .., culprit, source }` (expiries: `None`, empty
 core `force_stage` takes the hit's `kind` too (`force_stage(def, state, index, kind)`), so the `ignore_external` gate
 is the core's; "gone" = a reached stage has no model. Tests: `tests_rules.rs` deferred culprit/source, host-owned
 `Lit`; `tests_destroy.rs` a 37-health def where `37 - 33.3` leaves the fraction above 0.1 and `force_stage` reaches it.
-**As built (IN39a2, 2026-11-27).** `sf_interaction_bevy/src/rules.rs`: `gather -> step -> route` chained in `RuleSystems`
+**As built (IN39a2, 2026-11-27).** `ol_interaction_bevy/src/rules.rs`: `gather -> step -> route` chained in `RuleSystems`
 (`HOST_OWNED = [LIT]`; door tags later), `InteractionRuleQueue` keeps deferred causes; the shell `LightChanged` gained a
 second field, the rule cause (`None` for a use), so `from_light` gets it; `PropStage` runs after the tick's `PropDamage`
 in `DestroySystems::Damage`; damage/stage kind = the source's first tag (`RULE_SOURCE` without one), rule noise =
@@ -188,7 +188,7 @@ takes its `RuleApplied` culprit and source tag; a heat ignition inherits the nea
 start within `interact.fire.spread_radius_m` (the ones that could heat it; distance, then placement; none in reach: no
 culprit). `Ignited` (heat, or `RuleApplied` Added(`BURNING`), built as a `FireEvent`) and `Burnt` -> `from_fire` (site from
 `ChangeOwners`, at the body) into the change inbox; Doused and Burnt forget the entry after their event.
-**As built (IN39b, 2026-11-27).** `sf_interaction_bevy/src/fire.rs`: `track -> rule_lit -> step` chained in `FireSystems`;
+**As built (IN39b, 2026-11-27).** `ol_interaction_bevy/src/fire.rs`: `track -> rule_lit -> step` chained in `FireSystems`;
 `InteractionFire(Fire)`, `FireCandidates` (material + cached `sheltered` / `in_settlement`), `FireCulprits`; closures
 `SampleAt` / `ProbeAt` as `Option<Arc<..>>`. Shelter is asked only outdoors with a wetness closure set, the zone only for
 a `structure` material; `Wet` is refreshed only on a body not burning (a burning one is the core's `rain_douse`); the
@@ -221,14 +221,14 @@ remaining u32` LE per state; replaces the placement's states, `forget` drops the
 (`FIRE_REST_LEN` 10: version, flags burning / heats-late / queued, heat f32, elapsed u32). The shell tick restarts at 0
 each session, so `since` = load tick - elapsed saturates at 0 and the rest is a per-body burn credit the fuel test adds:
 burn-out stays exact at any load tick. 4 exact tests (`tests_states.rs`, `tests_fire.rs`).
-**As built (IN39d2, 2026-11-27).** `sf_interaction_bevy` `states.rs` in `ObjectStateSystems` (after `FireSystems`): blob
+**As built (IN39d2, 2026-11-27).** `ol_interaction_bevy` `states.rs` in `ObjectStateSystems` (after `FireSystems`): blob
 `[1, fire 10 bytes, states bytes]`, empty = fresh (the host drops its entry). A write when a placement's state tags or
 queued flag differ from its last blob (a TTL refresh or heat alone writes none); an `IndexChange::unload` writes the last
 blob, then drops states, fire and the mirrored tags (a destroyed one keeps them); `ObjectStatesRest` restores, mirrors, no echo. Culprits are not
 saved. Left: a flush of resident placements before a save (mid-residence TTLs are those of the last write). 3 headless tests.
 
 **Later rows (game, `mw_interaction_bevy`).** IN39e: the host fills `FireWeather`, `FireWetness`, `FireShelter`,
-`FireZones` (sf_weather, sf_surface, its probe, IN41's zones). IN39f: the presenter (flame model + smoke per
+`FireZones` (ol_weather, ol_surface, its probe, IN41's zones). IN39f: the presenter (flame model + smoke per
 `BurningObjects` within `interact.fire.effect_lod_m`, shadowless point lights on the `light` ones, char from the stage
 swap), owner check IN-39. **New tunables** (rows below): `interact.fire.damage_per_s`; `lights_max`, `light_radius_m`
 (IN39c) and `effect_lod_m` (IN39f) get declared with their rows.
@@ -256,19 +256,19 @@ fetch, the surface-wetness pattern; no per-blade state). Saved as a sparse list 
   glow on or off on `LightChanged`.
 - **AI light, never from the GPU.** The shell keeps **`GameplayLights`**: per light-bearing placement in resident cells
   `{ placement, pos, space, radius_m, intensity, lit }` (moving owners and held props follow; burning fire lights join),
-  updated on load, unload, `LightChanged` and moves. Its fields match `sf_ai::LightSource` (`sf_ai/src/light.rs:110`),
-  but the type is the shell's, so `sf_interaction(_bevy)` never names `sf_ai`. **The host wires it:** the system that
-  writes `AiLightInputs` (`sf_ai_bevy/src/light.rs`; Bevyrrowind `MA16`, `mw_walkers_bevy/src/light_inputs.rs`) copies
+  updated on load, unload, `LightChanged` and moves. Its fields match `ol_ai::LightSource` (`ol_ai/src/light.rs:110`),
+  but the type is the shell's, so `ol_interaction(_bevy)` never names `ol_ai`. **The host wires it:** the system that
+  writes `AiLightInputs` (`ol_ai_bevy/src/light.rs`; Scrib `MA16`, `mw_walkers_bevy/src/light_inputs.rs`) copies
   the active space's entries into `sources` in place of its own placed-light list and record "on" flag; equipped
   lights (equipment, not interaction props) stay the host's. `LightChanged` reaches the darkness concern the same way.
 
-**As built (IN19a, 2026-11-27).** `sf_interaction/src/light.rs`: `SlotKind::Light(LightDef)`, `LIT`, `VERB_SNUFF` /
+**As built (IN19a, 2026-11-27).** `ol_interaction/src/light.rs`: `SlotKind::Light(LightDef)`, `LIT`, `VERB_SNUFF` /
 `VERB_RELIGHT`, `LightState::{initial, tag, use_verb, set}` (`use_verb` refuses `AlreadyUnlit` / `AlreadyLit` /
 `NotALightVerb` and changes nothing; `set` for rules emits only on a change), `LightChanged`, the one-byte rest state
 (`LIGHT_STATE_OWNER` = `light`, bytes 0/1, others rejected). `at` is the world-frame `Vec3` of the core. Tests:
 `tests_light.rs` (6 exact). Next: the shell (IN19b).
 
-**As built (IN19b, 2026-11-27).** `sf_interaction_bevy/src/light.rs`: `Lights` (first `Light` slot; a re-insert keeps
+**As built (IN19b, 2026-11-27).** `ol_interaction_bevy/src/light.rs`: `Lights` (first `Light` slot; a re-insert keeps
 the state, else `lit_default`), the `Lit` tag and `GameplayLights { placement, pos, radius_m, intensity, lit }` kept in
 the same system on insert, move, remove, use and `LightRest` (a restore, no event). Default after
 `ActivationSystems::Default`: snuff / relight (no verb toggles), culprit = the actor's `InteractionUser`. The state gate is
@@ -294,22 +294,22 @@ waits for its type (AI28). Tests: `tests_light.rs` (6, whole pipeline).
   sound pressure ∝ impact speed, inverse-distance law). Doors, bashes and picks use their reach tunables × the
   material's reach ratio. One object's impacts within `interact.noise.merge_s` merge into the loudest; at most
   `interact.noise.per_tick_max` per tick (loudest kept).
-- **The message.** `sf_interaction_bevy` writes **`InteractionNoise { tick, at, space, kind: TagId, loudness_m,
+- **The message.** `ol_interaction_bevy` writes **`InteractionNoise { tick, at, space, kind: TagId, loudness_m,
   maker: Option<UserKey>, reveals_maker, case }`** on `FixedUpdate`, before the host's perception step.
 - **Decision: the host reports it to perception** (UE `ReportNoiseEvent`: gameplay code that makes a noise reports it
-  to the perception system, which owns the stimulus type). Our perception vocabulary is `sf_ai_bevy::NoiseEvent`
+  to the perception system, which owns the stimulus type). Our perception vocabulary is `ol_ai_bevy::NoiseEvent`
   (`hearing.rs:51`), and the host already reports gait and landing noises with it (AI8c2,
   `mw_walkers_bevy/src/noise_emitters.rs`); its emitter maps `InteractionNoise` one to one (`TagId` → its
   `NoiseKindId` table, `maker` → `PerceptTarget`, fields copied). Rejected: the shell writing `NoiseEvent` itself (a
-  shell dependency on `sf_ai_bevy`, a cycle once `sf_ai_bevy` runs `UseSlot` on interaction claims, IN8, and AI compile
-  weight on every interaction build); a shared vocabulary crate (moves `NoiseKindId`, `PerceptTarget` out of `sf_ai`
+  shell dependency on `ol_ai_bevy`, a cycle once `ol_ai_bevy` runs `UseSlot` on interaction claims, IN8, and AI compile
+  weight on every interaction build); a shared vocabulary crate (moves `NoiseKindId`, `PerceptTarget` out of `ol_ai`
   for one field copy).
 - **Distraction, not blame.** A thrown or dropped prop's noise names the thrower as `maker` (an actor never hears its
   own noise) with `reveals_maker = false`: listeners fill their `Distraction` slot (ai.md), never the thrower's entry.
   The landing also emits `WorldChange::Landed { culprit }`: a witness who saw the throw (crime `WitnessQuery`,
   world-reactions.md) raises `Nuisance` (AI28); IN36 makes a seen hit on a person an assault.
 
-**As built (IN18a, 2026-11-27).** `sf_interaction/src/noise.rs`: `loudness_m(reach, v, params) -> Option<f32>` (none
+**As built (IN18a, 2026-11-27).** `ol_interaction/src/noise.rs`: `loudness_m(reach, v, params) -> Option<f32>` (none
 under `min_speed_mps`, for a silent material or non-finite input; `max`/`min`, so a NaN tunable is silent, never a
 panic); `Noise { source, at, kind, loudness_m, maker, reveals_maker, case: NoiseCase }` (the shell adds tick + space);
 `NoiseMerge::step(tick, noises)`: one per object a tick (its loudest), inside the object's `merge_s` window (from its
@@ -318,7 +318,7 @@ then the `per_tick_max` loudest; a cut noise opens no window; a total order on e
 on `InteractParams`, bound in `bind_rules`. 5 exact tests (`tests_noise.rs`). The material reach ratio for doors,
 bashes and picks is the shell's (IN18b).
 
-**As built (IN18b, 2026-11-27).** `sf_interaction_bevy/src/noise.rs`: `InteractionMaterials` (host-filled
+**As built (IN18b, 2026-11-27).** `ol_interaction_bevy/src/noise.rs`: `InteractionMaterials` (host-filled
 `MaterialDef`s by id; a material's ratio = its `impact_reach_m` / `interact.noise.material_ref_m`, the reference
 material the door, bash and pick reaches are set for; none or unknown = 1), `NoiseInbox` (the tick's `Noise`s + the
 merge; later bash and pick rows `push`), `InteractionNoise` written in `NoiseSystems::Emit` (after `DoorSystems::Commit`,
@@ -329,7 +329,7 @@ known material, kind its `noise`; a body in `Thrown` gives `ThrownLanding` namin
 `PROJECTILE`, `HELD` silent; a changed active world clears the windows. `space` is `None` (the active worldspace). Not
 yet: the `Drop` case (dropper within `reveal_m`). 4 headless exact tests (`tests_noise.rs`).
 
-**As built (IN18c, 2026-11-27).** `mw_interaction_bevy/src/noise.rs` (`sf_ai_bevy` has no interaction edge, so no
+**As built (IN18c, 2026-11-27).** `mw_interaction_bevy/src/noise.rs` (`ol_ai_bevy` has no interaction edge, so no
 cycle): each `InteractionNoise` -> one `NoiseEvent` (`at` as `WorldPos`, `space`, `loudness_m`, `reveals_maker` copied;
 `maker` -> `PerceptTarget`, same keys; no `notify`), stamped with the perception clock's tick (the stamp every `NoiseEvent`
 carries), kinds from `InteractionNoiseKinds` (`noise.door`, `noise.break`, `noise.object` from id 256, disjoint from the
@@ -341,19 +341,19 @@ door/destroy/impact steps before hearing, which the physics order does not promi
 without one): in Seyda Neen the NPC nearest a listed dock crate (`chargen_crate_01_misc01`, boat guard 2.4 m) hears a
 whole landing (Impact 8.8 m) and the player's break (Break 20 m) as its distraction (no entry: neither names anyone), and
 the NPC nearest a swing door (`chargen door hall`, door guard 2.8 m) becomes Curious of the player from one toggle
-(level 0.29), each through the game's hooks, the bridge and `sf_ai_bevy` hearing. Open on the AI side: nothing in the
+(level 0.29), each through the game's hooks, the bridge and `ol_ai_bevy` hearing. Open on the AI side: nothing in the
 game acts on a distraction yet (ai.md "Noise": investigate the spot), so drops and breaks are heard but not visited.
 
 ## Reuse check (CONTRIBUTING rule 0)
 
 - **Bevy 0.20:** `FixedUpdate`, messages and observers, `Image` assets for the burn texture; no chemistry, fire or
-  gameplay light. Glue only. **Rapier:** contacts come through `sf_physics` `PhysicsEvent::Contact` (solver impulse + normal speed change), not
+  gameplay light. Glue only. **Rapier:** contacts come through `ol_physics` `PhysicsEvent::Contact` (solver impulse + normal speed change), not
   `ContactForceEvent` (fires every step a resting load passes its force threshold; destruction spec "Impacts (IN4)").
-- **Our crates:** `sf_surface` (wetness), `sf_weather` (mean wind), fire presentation is the host's (IN39f; `sf_effects` is the actors' magic-effect step, not flames), the terrain
-  and groundcover shaders (burn lookup), `sf_ai_bevy` `NoiseEvent` and `AiLightInputs` (host-mapped).
+- **Our crates:** `ol_surface` (wetness), `ol_weather` (mean wind), fire presentation is the host's (IN39f; `ol_effects` is the actors' magic-effect step, not flames), the terrain
+  and groundcover shaders (burn lookup), `ol_ai_bevy` `NoiseEvent` and `AiLightInputs` (host-mapped).
 - **Crates:** no chemistry or fire-spread crate (research §7); `bevy_hanabi` for particles is the presenter's check (IN39f; no Bevy 0.20 release seen 2026-11-27).
 - **Projects:** OpenMW has no fire spread or snuffing (lights are records with an off-by-default flag); nothing to
-  port. So: **our own** rules in `sf_interaction`, thin systems in `sf_interaction_bevy`.
+  port. So: **our own** rules in `ol_interaction`, thin systems in `ol_interaction_bevy`.
 
 ## Industry comparison
 
@@ -376,7 +376,7 @@ Gaps go in [industry-audit.md](industry-audit.md) when built (none known).
 | Name | Unit | Default | Range | Source | Net |
 |---|---|---|---|---|---|
 | `interact.rules.evals_per_tick` | count | 64 | 8-1024 | Guess | Gameplay |
-| `interact.rules.wet_threshold` | ratio | 0.3 | 0-1 | Guess (sf_surface wetness scale) | Gameplay |
+| `interact.rules.wet_threshold` | ratio | 0.3 | 0-1 | Guess (ol_surface wetness scale) | Gameplay |
 | `interact.rules.wet_ttl_s` | s | 120 | 5-900 | Guess | Gameplay |
 | `interact.fire.region_m` | m | 64 | 16-256 | Guess | Gameplay |
 | `interact.fire.burning_max` | count | 24 | 2-128 | Guess (Industry: Far Cry 2 capped fires [M]) | Gameplay |
@@ -428,8 +428,8 @@ they size the grid). Material values, rule rows and `LightDef` are mod data, not
   [perf.md](../../../docs/ledger/perf.md).
 
 **As built (IN44, 2026-12-01).** Headless `#[ignore = "measurement: ..."]` tests, CPU only (no game run; GPU and the
-burn grid wait for the fire presenter and IN40, both parked): `sf_interaction/src/tests_measure.rs` (claims tick +
-batch, fire step idle and blaze, release) and `sf_interaction_bevy/src/tests_debris.rs` `measure_debris` (whole fixed
+burn grid wait for the fire presenter and IN40, both parked): `ol_interaction/src/tests_measure.rs` (claims tick +
+batch, fire step idle and blaze, release) and `ol_interaction_bevy/src/tests_debris.rs` `measure_debris` (whole fixed
 tick with physics, dev profile). Over budget: claims past ~300 actors (BG-140), fire idle and blaze (BG-141), debris
 bodies under a break stream (BG-142); numbers in the perf ledger.
 

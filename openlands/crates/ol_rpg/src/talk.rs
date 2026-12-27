@@ -1,5 +1,5 @@
 //! Asking the dialogue host to open a conversation, and hearing when it ends (`DQ-15c`,
-//! `bevyrrowind/docs/specs/dialogue-crime-hooks.md` "Arrest hand-off"). A system that is not the
+//! `scrib/docs/specs/dialogue-crime-hooks.md` "Arrest hand-off"). A system that is not the
 //! player's activation (crime's arrest) writes a [`TalkRequest`]; the
 //! host opens the window as activation does, so the greeting is the ordinary selection, and
 //! answers every request and every conversation it opened with one [`TalkClosed`]: at once with

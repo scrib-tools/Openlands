@@ -5,7 +5,7 @@
 //! [`MAX_TILES_PER_MESH`](crate::MAX_TILES_PER_MESH) = 2^13, leaving bits 33..48 free.
 
 use navmesh_rs::detour;
-use sf_nav::{PolyRef, TileRef};
+use ol_nav::{PolyRef, TileRef};
 
 /// Detour's poly bits (20) plus the tile bits a mesh uses (13).
 const SLOT_SHIFT: u32 = 33;

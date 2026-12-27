@@ -75,7 +75,7 @@ impl ExtractComponent<RenderApp> for ScreenEdges {
 
 impl FullscreenMaterial for ScreenEdges {
     fn fragment_shader() -> ShaderRef {
-        "embedded://sf_screen_edges_bevy/screen_edges.wesl".into()
+        "embedded://ol_screen_edges_bevy/screen_edges.wesl".into()
     }
 
     fn schedule_configs(system: ScheduleConfigs<BoxedSystem>) -> ScheduleConfigs<BoxedSystem> {

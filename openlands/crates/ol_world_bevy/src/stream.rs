@@ -1,4 +1,4 @@
-//! The engine side of streaming: drives `sf_world::Scheduler` each frame.
+//! The engine side of streaming: drives `ol_world::Scheduler` each frame.
 //!
 //! - *fetch*: index page (decoded-page cache) plus overlay, on the IO task
 //!   pool; the level step's placements come back ([`LevelContent::step`]).
@@ -27,13 +27,13 @@ use bevy_tasks::futures_lite::future;
 use bevy_tasks::{IoTaskPool, Task};
 use bevy_transform::components::Transform;
 use big_space::prelude::{CellCoord, FloatingOrigin, Stationary};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_diag_bevy::DiagCounters;
-use sf_diag_bevy::sf_diag::{Counters, unit};
-use sf_model::LodScreen;
-use sf_model_bevy::{CookedModelAsset, SfMeshLoaderSettings, baked_path};
-use sf_vfs::VfsPath;
-use sf_world::{
+use ol_coords::{WorldPos, WorldTransform};
+use ol_diag_bevy::DiagCounters;
+use ol_diag_bevy::ol_diag::{Counters, unit};
+use ol_model::LodScreen;
+use ol_model_bevy::{CookedModelAsset, SfMeshLoaderSettings, baked_path};
+use ol_vfs::VfsPath;
+use ol_world::{
     Anchor, AnchorId, AnchorRole, CellDirectory, DoorLink, IndexPage, IndexReader, IndexedPlacement, Level,
     LevelContent, Location, PageCache, Partition, PlacementId, PlacementOverlay, RayTracedWorldspaces, Request, RequestId, RequestKind, RingConfig,
     Scheduler, SchedulerConfig, Stage, StageStep, TickInput, Worldspace, WorldspaceId, WorldspaceState,
@@ -129,10 +129,10 @@ pub struct StreamingConfig {
     pub pipeline_compile_threads: Option<usize>,
     /// LOD chains (placements or precombine buckets) re-ranged per frame after
     /// a [`Self::lod`] change ([`crate::lod_live`]; `lod.live.chains_per_frame`,
-    /// `sf_world::lod_screen::LOD_LIVE_BUDGET`).
+    /// `ol_world::lod_screen::LOD_LIVE_BUDGET`).
     pub lod_live_budget: usize,
     /// Placements [`Streaming::spawn_when_ready`] spawns a frame once their models are in
-    /// (`stream.pending_spawns_per_frame`, [`sf_world::STREAM_PENDING_SPAWNS`]; at least one).
+    /// (`stream.pending_spawns_per_frame`, [`ol_world::STREAM_PENDING_SPAWNS`]; at least one).
     pub pending_spawns_per_frame: usize,
     /// Show a revealed near cell's batches over several frames (`stream.reveal.spread`, whose value
     /// replaces this one on the first frame); off: all at once.
@@ -158,10 +158,10 @@ impl Default for StreamingConfig {
             one_texture_set: false, // tunables: const (bench-only A/B arm switch, `--off texvariety`; not a quality or feel value)
             gpu_cull_statics: false,
             pipeline_compile_threads: None,
-            lod_live_budget: sf_world::lod_screen::LOD_LIVE_BUDGET.default_value() as usize,
-            pending_spawns_per_frame: sf_world::STREAM_PENDING_SPAWNS.default_value() as usize,
-            reveal_spread: sf_world::STREAM_REVEAL_SPREAD.default_value(),
-            reveal_batches_per_frame: sf_world::STREAM_REVEAL_BATCHES.default_value() as usize,
+            lod_live_budget: ol_world::lod_screen::LOD_LIVE_BUDGET.default_value() as usize,
+            pending_spawns_per_frame: ol_world::STREAM_PENDING_SPAWNS.default_value() as usize,
+            reveal_spread: ol_world::STREAM_REVEAL_SPREAD.default_value(),
+            reveal_batches_per_frame: ol_world::STREAM_REVEAL_BATCHES.default_value() as usize,
         }
     }
 }
@@ -270,7 +270,7 @@ pub struct DoorLinks(pub Vec<DoorLink>);
 impl DoorLinks {
     /// The link named `id` ([`DoorLink::find`]: a linear scan, for
     /// occasional lookups).
-    pub fn get(&self, id: sf_world::LinkId) -> Option<&DoorLink> {
+    pub fn get(&self, id: ol_world::LinkId) -> Option<&DoorLink> {
         DoorLink::find(&self.0, id)
     }
 }
@@ -676,7 +676,7 @@ impl Streaming {
     }
 
     /// The scheduler, for grid products that ride it (`Scheduler::ensure_product`: navmesh tiles,
-    /// `sf_nav_bevy`), run after [`crate::StreamingSystems::Drive`], and for tests that drive it
+    /// `ol_nav_bevy`), run after [`crate::StreamingSystems::Drive`], and for tests that drive it
     /// by hand without the streaming systems (cell levels for gates downstream, e.g. physics'
     /// collision-ready check). Cells never need it: the streaming systems drive them.
     pub fn scheduler_mut(&mut self) -> &mut Scheduler {
@@ -688,13 +688,13 @@ impl Streaming {
     }
 
     /// The streaming selection gate at run time (CW-2, `select.gate` live; see
-    /// [`sf_world::Scheduler::set_select_gate`]).
-    pub fn set_select_gate(&mut self, quanta: sf_world::GateQuanta) {
+    /// [`ol_world::Scheduler::set_select_gate`]).
+    pub fn set_select_gate(&mut self, quanta: ol_world::GateQuanta) {
         self.scheduler.set_select_gate(quanta);
         self.rt.config.scheduler.select_gate = quanta;
     }
 
-    /// The LOD screen (`lod.bias`, `lod.size_cull.*` live, `sf_world::lod_screen`): placements
+    /// The LOD screen (`lod.bias`, `lod.size_cull.*` live, `ol_world::lod_screen`): placements
     /// spawned from now on use it, and the LOD chains already resident are re-ranged in place over
     /// the next frames, [`StreamingConfig::lod_live_budget`] chains a frame ([`crate::lod_live`]).
     pub fn set_lod_screen(&mut self, screen: LodScreen) {
@@ -744,7 +744,7 @@ impl Streaming {
     /// ([`cached_material`]): what a streamed placement with that material will bind.
     pub(crate) fn template_material(
         &mut self,
-        desc: &sf_model::Material,
+        desc: &ol_model::Material,
         materials: &mut Assets<StandardMaterial>,
         mapper: &ModelMaterials,
         asset_server: &AssetServer,
@@ -770,7 +770,7 @@ impl Streaming {
     }
 
     /// How many of each kind of thing the runtime holds, by name: a long test's check that none of them grows
-    /// (`sf_diag_bevy::Levels`).
+    /// (`ol_diag_bevy::Levels`).
     pub fn held(&self) -> [(&'static str, usize); 16] {
         [
             ("fetches", self.fetches.len()),
@@ -1191,9 +1191,9 @@ impl Streaming {
         let p = self.pending.remove(i).expect("in range");
         let id = p.placement.placement.id;
         if warn {
-            log::warn!("sf_world_bevy: queued spawn of {id:?} dropped: {why}");
+            log::warn!("ol_world_bevy: queued spawn of {id:?} dropped: {why}");
         } else {
-            log::debug!("sf_world_bevy: queued spawn of {id:?} dropped: {why}");
+            log::debug!("ol_world_bevy: queued spawn of {id:?} dropped: {why}");
         }
         self.rt.release_models(p.model.as_slice());
         self.rt.stats.pending_dropped += 1;
@@ -1398,7 +1398,7 @@ impl Streaming {
         let with_cells: HashSet<&WorldspaceId> = self.rt.cells.keys().map(|(ws, _)| ws).collect();
         for ws in done.iter().filter(|ws| !with_cells.contains(ws)) {
             if WorldspaceRegistry::release_in(world, ws) {
-                log::debug!("sf_world_bevy: released worldspace {ws} (its render layers are free again)");
+                log::debug!("ol_world_bevy: released worldspace {ws} (its render layers are free again)");
             }
         }
     }
@@ -1414,7 +1414,7 @@ impl Streaming {
         let mut anchors = Vec::new();
         let mut seen = HashMap::new();
         let guard_s = self.rt.config.origin_shift_guard_s;
-        let max_local = sf_coords::GRID_CELL / 2.0 + GRID_SWITCH;
+        let max_local = ol_coords::GRID_CELL / 2.0 + GRID_SWITCH;
         self.shift_soon = false;
         self.cooldown = self.cooldown.saturating_sub(1);
         for (entity, anchor, cell, transform, parent, is_origin) in anchor_q.iter(world) {
@@ -1479,7 +1479,7 @@ impl Streaming {
             return;
         }
         let Some(reader) = world.get_resource::<WorldIndexSource>().map(|r| r.0.clone()) else {
-            log::error!("sf_world_bevy: no WorldIndexSource resource; can't stream {ws}");
+            log::error!("ol_world_bevy: no WorldIndexSource resource; can't stream {ws}");
             self.unavailable.insert(ws.clone());
             return;
         };
@@ -1508,11 +1508,11 @@ impl Streaming {
                     self.scheduler.add_worldspace(dir, overrides.as_ref());
                 }
                 Ok(None) => {
-                    log::warn!("sf_world_bevy: worldspace {ws} has no baked index");
+                    log::warn!("ol_world_bevy: worldspace {ws} has no baked index");
                     self.unavailable.insert(ws);
                 }
                 Err(e) => {
-                    log::error!("sf_world_bevy: loading the index of {ws}: {e}");
+                    log::error!("ol_world_bevy: loading the index of {ws}: {e}");
                     self.unavailable.insert(ws);
                 }
             }
@@ -1557,7 +1557,7 @@ impl Streaming {
                     let undone = o.reconcile(&ws, partition, cell, indexed, reset.now_ms, |_, d| reset.window(d));
                     let trimmed = o.trim(&ws, partition, cell, indexed, reset.rules.cell_cap, |_, d| reset.window(d).is_some());
                     if !undone.is_empty() || !trimmed.is_empty() {
-                        log::info!("sf_world_bevy: {} expired and {} over-cap changes reset in {ws} cell {cell}", undone.len(), trimmed.len());
+                        log::info!("ol_world_bevy: {} expired and {} over-cap changes reset in {ws} cell {cell}", undone.len(), trimmed.len());
                     }
                     read(&o)
                 }
@@ -1618,7 +1618,7 @@ impl Streaming {
         for id in done {
             let task = self.fetches.remove(&id).expect("listed above");
             let Fetched { placements, indexed, hidden } = future::block_on(task).unwrap_or_else(|e| {
-                log::error!("sf_world_bevy: fetch failed: {e}");
+                log::error!("ol_world_bevy: fetch failed: {e}");
                 self.rt.stats.fetch_errors += 1;
                 Fetched::default()
             });
@@ -1820,7 +1820,7 @@ impl Runtime {
                 slot.ray_tracing_lod = ray_tracing_lod; // still queued: load it with variants
             } else {
                 self.stats.ray_tracing_misses += 1;
-                log::debug!("sf_world_bevy: {model} already loaded without ray-tracing variants");
+                log::debug!("ol_world_bevy: {model} already loaded without ray-tracing variants");
             }
         }
     }
@@ -1897,7 +1897,7 @@ impl Runtime {
                             if let Some(reason) = &asset.skipped {
                                 LoadedModel::Uncooked(reason.as_str().into())
                             } else if asset.skin.is_some() {
-                                // Deforming models spawn through sf_model_bevy::spawn_skinned
+                                // Deforming models spawn through ol_model_bevy::spawn_skinned
                                 // (character/actor path), not the static template.
                                 LoadedModel::Uncooked("skinned".into())
                             } else {
@@ -1916,7 +1916,7 @@ impl Runtime {
                         None => continue,
                     },
                     Some(RecursiveDependencyLoadState::Failed(e)) => {
-                        log::debug!("sf_world_bevy: {model} is not cooked: {e}");
+                        log::debug!("ol_world_bevy: {model} is not cooked: {e}");
                         LoadedModel::Uncooked(e.to_string().into())
                     }
                     _ => continue,
@@ -2230,7 +2230,7 @@ impl Runtime {
             let resident = self.cells.get(&key).and_then(|c| c.groups.get(&Level::Near)).is_some_and(|g| g.entity == pending.group);
             if !resident {
                 // Its unload released the model ref with the group's models.
-                log::debug!("sf_world_bevy: promotion in cell {} dropped: the cell left Near", pending.cell);
+                log::debug!("ol_world_bevy: promotion in cell {} dropped: the cell left Near", pending.cell);
                 continue;
             }
             let placements = pending.placements.clone();
@@ -2240,7 +2240,7 @@ impl Runtime {
                 continue;
             }
             if matches!(self.loaded_model(p), Some(LoadedModel::Uncooked(_))) {
-                log::debug!("sf_world_bevy: promotion of {:?} dropped: its model is not cooked", p.placement.id);
+                log::debug!("ol_world_bevy: promotion of {:?} dropped: its model is not cooked", p.placement.id);
                 continue;
             }
             let has_model = p.placement.model.is_some() && spawners.for_class(p.placement.class).is_some_and(|s| s.needs_model(p));
@@ -2251,13 +2251,13 @@ impl Runtime {
             }
             let model = self.loaded_model(p);
             let Some(spawner) = spawners.spawner_for(p, model) else {
-                log::debug!("sf_world_bevy: promotion of {:?} dropped: no spawner for it", p.placement.id);
+                log::debug!("ol_world_bevy: promotion of {:?} dropped: no spawner for it", p.placement.id);
                 continue;
             };
             // Scene-covered placements are cooked statics: a spawner that
             // prepares its own asset is out of scope (B5a-2).
             if spawner.prepare(world.resource::<AssetServer>(), p, model).is_some() {
-                log::debug!("sf_world_bevy: promotion of {:?} dropped: its spawner prepares an asset", p.placement.id);
+                log::debug!("ol_world_bevy: promotion of {:?} dropped: its spawner prepares an asset", p.placement.id);
                 continue;
             }
             self.spawn_promoted(world, spawners, &pending, p);
@@ -2269,20 +2269,20 @@ impl Runtime {
     fn accept_promotion(&mut self, world: &World, spawners: &PlacementSpawners, r: PromoteToEntity) {
         let partition = self.info(&r.worldspace).partition;
         let Some(group) = self.cells.get_mut(&(r.worldspace.clone(), r.cell)).and_then(|c| c.groups.get_mut(&Level::Near)) else {
-            log::debug!("sf_world_bevy: promotion of {:?} dropped: cell {} of {} is not at Near", r.placement, r.cell, r.worldspace);
+            log::debug!("ol_world_bevy: promotion of {:?} dropped: cell {} of {} is not at Near", r.placement, r.cell, r.worldspace);
             return;
         };
         if !group.covered.contains(&r.placement) {
             let why = if group.members.contains(&r.placement) { "a precombine member" } else { "not drawn by the scene" };
-            log::debug!("sf_world_bevy: promotion of {:?} in cell {} dropped: {why}", r.placement, r.cell);
+            log::debug!("ol_world_bevy: promotion of {:?} in cell {} dropped: {why}", r.placement, r.cell);
             return;
         }
         let Some(index) = group.placements.iter().position(|p| p.placement.id == r.placement) else {
-            log::debug!("sf_world_bevy: promotion of {:?} in cell {} dropped: not a placement of the load", r.placement, r.cell);
+            log::debug!("ol_world_bevy: promotion of {:?} in cell {} dropped: not a placement of the load", r.placement, r.cell);
             return;
         };
         if !group.promoted.insert(r.placement) {
-            log::debug!("sf_world_bevy: promotion of {:?} in cell {} dropped: already promoted", r.placement, r.cell);
+            log::debug!("ol_world_bevy: promotion of {:?} in cell {} dropped: already promoted", r.placement, r.cell);
             return;
         }
         let p = &group.placements[index];
@@ -2652,7 +2652,7 @@ fn load_page(reader: &dyn IndexReader, cache: &Mutex<PageCache>, ws: &Worldspace
 /// folded with `fold`) and cached. The catalog warm-up ([`crate::CatalogWarmup`]) takes the same
 /// path, so its specimens bind the material streaming will draw.
 pub(crate) fn cached_material(
-    desc: &sf_model::Material,
+    desc: &ol_model::Material,
     materials: &mut Assets<StandardMaterial>,
     cache: &mut HashMap<String, Handle<StandardMaterial>>,
     (mapper, fold): (&ModelMaterials, Option<crate::matclass::FoldRules>),
@@ -2697,9 +2697,9 @@ fn build_template(
 
 #[cfg(test)]
 mod ends_tests {
-    use sf_coords::{WorldPos, WorldTransform};
-    use sf_vfs::VfsPath;
-    use sf_world::{IndexedPlacement, LevelContent, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, RingConfig};
+    use ol_coords::{WorldPos, WorldTransform};
+    use ol_vfs::VfsPath;
+    use ol_world::{IndexedPlacement, LevelContent, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, RingConfig};
 
     use super::Ends;
 
@@ -2723,7 +2723,7 @@ mod ends_tests {
     fn unrepresented_placements_keep_their_ring() {
         let rings = RingConfig::default();
         let ends = Ends {
-            lod: sf_model::LodScreen::default(),
+            lod: ol_model::LodScreen::default(),
             rings,
             content: LevelContent { far_min_radius: f32::INFINITY, proxies: true },
             handoff: Some((400.0, 100.0)),

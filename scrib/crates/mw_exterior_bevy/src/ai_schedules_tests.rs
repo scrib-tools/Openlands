@@ -4,12 +4,12 @@ use bevy::ecs::system::RunSystemOnce;
 use mw_ai::schedules::{SCHEDULES, register_schedule_kinds, town_of};
 use mw_walkers_bevy::directives::{Renewing, seed_stack};
 use mw_walkers_bevy::schedule_edges::seed_schedule;
-use sf_ai::{ActorKey, DirectiveKind, DirectiveSource, DirectiveStack, GameTime};
-use sf_ai_bevy::{AiDirectives, AiLogical, AiScheduleEdges, AiSchedules, apply_schedule_edges};
-use sf_records::{RecordFormat, RecordId, SourceId, apply_record_file};
-use sf_sky_bevy::GameInstant;
-use sf_tunables_bevy::Value;
-use sf_world::Location;
+use ol_ai::{ActorKey, DirectiveKind, DirectiveSource, DirectiveStack, GameTime};
+use ol_ai_bevy::{AiDirectives, AiLogical, AiScheduleEdges, AiSchedules, apply_schedule_edges};
+use ol_records::{RecordFormat, RecordId, SourceId, apply_record_file};
+use ol_sky_bevy::GameInstant;
+use ol_tunables_bevy::Value;
+use ol_world::Location;
 use tes3::esp::{Cell, Npc};
 
 use super::*;
@@ -21,7 +21,7 @@ impl mw_ai::packages::PackageResolver for NoTargets {
     fn actor(&self, _: &str) -> Option<ActorKey> {
         None
     }
-    fn placement(&self, _: &str) -> Option<sf_world::PlacementId> {
+    fn placement(&self, _: &str) -> Option<ol_world::PlacementId> {
         None
     }
 }
@@ -40,7 +40,7 @@ fn real_db() -> Option<(&'static mw_install::MorrowindInstall, RecordDb)> {
     Some((mw_testkit::install()?, mw_testkit::fresh_records()?))
 }
 
-/// `db` with the builtin mod's schedule records applied (`bevyrrowind/base/records/schedules.ron`).
+/// `db` with the builtin mod's schedule records applied (`scrib/base/records/schedules.ron`).
 fn db_with_schedules(db: &mut RecordDb) -> &RecordDb {
     register_schedule_kinds(db).unwrap();
     let builtin = db.add_source("mw", &[]);
@@ -97,7 +97,7 @@ fn real_install_a_balmora_shopkeeper_keeps_hours_unless_the_switch_is_off() {
     let Scheduled { key, npc, post: home, .. } =
         balmora_scheduled(db, &rules).into_iter().find(|s| s.pattern == "mw.shop").expect("a scheduled Balmora shopkeeper");
     let sched = rules.index().schedules[&key].clone();
-    let bed = sched.windows.iter().find(|w| matches!(w.act, sf_ai::WindowAct::Use { .. })).expect("a bed window").place.clone();
+    let bed = sched.windows.iter().find(|w| matches!(w.act, ol_ai::WindowAct::Use { .. })).expect("a bed window").place.clone();
     eprintln!("{npc} ({key:?}): post {:?}, bed {:?}", home.pos, bed);
 
     let mut app = switch_app(rules, cal);
@@ -185,8 +185,8 @@ fn real_install_balmora_scheduled_npcs_reach_a_bed_they_can_lie_in() {
 
     use mw_ai::PathGrids;
     use mw_walkers_bevy::door_openers::Opener;
-    use sf_nav::{RouteRules, TraverseTimes};
-    use sf_world::LinkId;
+    use ol_nav::{RouteRules, TraverseTimes};
+    use ol_world::LinkId;
 
     use crate::nav_links::{ApproachCounts, DOOR_APPROACH_M, door_openers, door_states, link_rules, refused_doors};
 
@@ -219,7 +219,7 @@ fn real_install_balmora_scheduled_npcs_reach_a_bed_they_can_lie_in() {
     let scheduled = balmora_scheduled(db, &rules);
     for s in &scheduled {
         let sched = &rules.index().schedules[&s.key];
-        let bed = sched.windows.iter().find(|w| matches!(w.act, sf_ai::WindowAct::Use { .. })).map(|w| &w.place);
+        let bed = sched.windows.iter().find(|w| matches!(w.act, ol_ai::WindowAct::Use { .. })).map(|w| &w.place);
         // Who owns no bed in town stays by its post at night; every other pattern has a bed.
         assert_eq!(bed.is_none(), NO_BED.contains(&s.pattern.as_str()), "{} ({}): bed window {bed:?}", s.npc, s.pattern);
         let Some(bed) = bed else { continue };
@@ -232,7 +232,7 @@ fn real_install_balmora_scheduled_npcs_reach_a_bed_they_can_lie_in() {
         let lie = defs.as_ref().map(|defs| {
             bed_id.as_ref().and_then(|id| defs.get(&RecordId::new(id))).is_some_and(|def| def.slots.iter().any(|slot| slot.clips.0 == BED_LIE))
         });
-        let doors = |r: &Option<sf_nav::WorldRoute>| r.as_ref().map_or_else(|| "no route".to_owned(), |r| format!("{} door(s)", r.legs.len()));
+        let doors = |r: &Option<ol_nav::WorldRoute>| r.as_ref().map_or_else(|| "no route".to_owned(), |r| format!("{} door(s)", r.legs.len()));
         eprintln!(
             "{} {}: {} -> bed in {} ({}): {} ({} without the owner rule), bed.lie {lie:?}",
             s.pattern,
@@ -251,7 +251,7 @@ fn real_install_balmora_scheduled_npcs_reach_a_bed_they_can_lie_in() {
         let route = route.unwrap_or_else(|| panic!("{} ({}): no route from its post to its bed", s.npc, s.pattern));
         for leg in &route.legs {
             assert!(
-                openers.state_for(leg.link, states.state(leg.link), Some(&opener)) != sf_nav::DoorState::Locked,
+                openers.state_for(leg.link, states.state(leg.link), Some(&opener)) != ol_nav::DoorState::Locked,
                 "{}: the route takes a door it may not open",
                 s.npc
             );
@@ -273,7 +273,7 @@ fn real_install_balmora_scheduled_npcs_reach_a_bed_they_can_lie_in() {
 /// install.
 #[test]
 fn real_install_balmora_shops_close_on_staggered_minutes_and_the_tunable_rebuilds_them() {
-    use sf_ai::ScheduleRules;
+    use ol_ai::ScheduleRules;
 
     let Some((_, mut db)) = real_db() else { return };
     let db = db_with_schedules(&mut db);
@@ -300,7 +300,7 @@ fn real_install_balmora_shops_close_on_staggered_minutes_and_the_tunable_rebuild
     assert_eq!(closing(&app), [20 * 60].into_iter().collect(), "no stagger: all at 20:00");
     let shop = balmora_scheduled(db, &app.world().resource::<ScheduleSwitch>().rules).into_iter().find(|s| s.pattern == "mw.shop").expect("a shop");
     let live = app.world().resource::<AiSchedules>().rules().schedule_of(shop.key).expect("scheduled").windows[0].to;
-    assert_eq!(live, sf_ai::DayMinute::hm(20, 0), "AiSchedules replaced: the running rules are the new ones");
+    assert_eq!(live, ol_ai::DayMinute::hm(20, 0), "AiSchedules replaced: the running rules are the new ones");
 }
 
 /// AIX-3 live reload: a placed shopkeeper (an extender, as the AI lab feeds its cast) on `mw.shop`; the record
@@ -326,7 +326,7 @@ fn a_record_reload_moves_a_pattern_s_hours_live_and_a_broken_one_keeps_the_old()
     let (before, after) = (db_of(text), db_of(&edited));
     let cal = crate::ai_ambient::ai_calendar(&before).unwrap();
     let shopkeeper = ActorKey(7);
-    let place = |x: f64| Location::new(sf_world::WorldspaceId::new("t.lab"), sf_coords::WorldPos::from_f64(bevy::math::DVec3::new(x, 0.0, 0.0)));
+    let place = |x: f64| Location::new(ol_world::WorldspaceId::new("t.lab"), ol_coords::WorldPos::from_f64(bevy::math::DVec3::new(x, 0.0, 0.0)));
     let feed = IndexExtender(Arc::new(move |db: &RecordDb, cal: &CalendarView, index: &mut ScheduleIndex| {
         let safety = mw_ai::schedules::QuestSafety::build(db);
         let npc = Npc { id: "t_shopkeeper".into(), ..Npc::default() };
@@ -341,7 +341,7 @@ fn a_record_reload_moves_a_pattern_s_hours_live_and_a_broken_one_keeps_the_old()
     assert!(switch.rebuild(&before).is_empty());
     app.insert_resource(switch.wanted(true).unwrap()).insert_resource(switch);
     let post_ends = |app: &App| app.world().resource::<AiSchedules>().rules().schedule_of(shopkeeper).map(|s| s.windows[0].to);
-    assert_eq!(post_ends(&app), Some(sf_ai::schedule::DayMinute::hm(20, 0)), "the shipped pattern");
+    assert_eq!(post_ends(&app), Some(ol_ai::schedule::DayMinute::hm(20, 0)), "the shipped pattern");
 
     let reload = |app: &mut App, db: RecordDb, errors: Vec<String>| {
         app.insert_resource(LiveRecords(Arc::new(db)));
@@ -349,7 +349,7 @@ fn a_record_reload_moves_a_pattern_s_hours_live_and_a_broken_one_keeps_the_old()
         app.world_mut().run_system_once(reload_schedules).unwrap();
     };
     reload(&mut app, after, Vec::new());
-    assert_eq!(post_ends(&app), Some(sf_ai::schedule::DayMinute::hm(22, 0)), "the edited pattern, live");
+    assert_eq!(post_ends(&app), Some(ol_ai::schedule::DayMinute::hm(22, 0)), "the edited pattern, live");
     let s = app.world().resource::<AiSchedules>().rules().schedule_of(shopkeeper).cloned().unwrap();
     let mut at = cal.start_instant();
     at.0 = (at.0 / cal.day_ms() + 3) * cal.day_ms() + 21 * cal.day_ms() / 24;
@@ -357,5 +357,5 @@ fn a_record_reload_moves_a_pattern_s_hours_live_and_a_broken_one_keeps_the_old()
     assert_eq!(span.end.0 % cal.day_ms(), 22 * cal.day_ms() / 24, "21:00 is in the post window, which ends at 22:00");
 
     reload(&mut app, RecordDb::new(), vec!["mw: records/schedules.ron: parse failed".into()]);
-    assert_eq!(post_ends(&app), Some(sf_ai::schedule::DayMinute::hm(22, 0)), "a broken reload keeps the old schedules");
+    assert_eq!(post_ends(&app), Some(ol_ai::schedule::DayMinute::hm(22, 0)), "a broken reload keeps the old schedules");
 }

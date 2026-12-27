@@ -1,8 +1,8 @@
 // Far-field shadows past the cascades (weather.md "Distant shadows", tier
 // 2; far-field.md "Far shadows"): the terrain's shadow-height map (one
-// fetch; sf_terrain_bevy's `FarShadowMap`, handed over by the app) through
+// fetch; ol_terrain_bevy's `FarShadowMap`, handed over by the app) through
 // Bevy's `PbrInput::directional_shadow_factor`, with the same dithered
-// cascade end as the terrain (mirrors sf_terrain_bevy's far_shadow.wesl:
+// cascade end as the terrain (mirrors ol_terrain_bevy's far_shadow.wesl:
 // band, dither and the lighting-position move must stay identical so
 // proxies, impostors and terrain change over together).
 

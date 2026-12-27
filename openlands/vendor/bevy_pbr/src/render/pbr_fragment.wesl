@@ -547,7 +547,7 @@ pbr_input.material.uv_transform = uv_transform;
         pbr_input.specular_occlusion = specular_occlusion;
 
         // N (normal vector)
-        // superfargoth patch (own, PA-13: sheen). Outside the normal's block below: a camera with a normal
+        // openlands patch (own, PA-13: sheen). Outside the normal's block below: a camera with a normal
         // prepass leaves that out.
 @if(STANDARD_MATERIAL_SHEEN && BINDLESS) {
         pbr_input.material.sheen_color = pbr_bindings::material_array[material_indices[slot].material].sheen_color;
@@ -558,7 +558,7 @@ pbr_input.material.uv_transform = uv_transform;
         pbr_input.material.sheen_roughness = pbr_bindings::material.sheen_roughness;
 }
 
-        // superfargoth patch (own, BG-634: light seen through)
+        // openlands patch (own, BG-634: light seen through)
 @if(STANDARD_MATERIAL_LIGHT_THROUGH && BINDLESS) {
         pbr_input.material.through_gaps = pbr_bindings::material_array[material_indices[slot].material].through_gaps;
         pbr_input.material.through_glow = pbr_bindings::material_array[material_indices[slot].material].through_glow;

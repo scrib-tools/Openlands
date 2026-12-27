@@ -2,9 +2,9 @@
 //! slice `AI12a`).
 
 use glam::DVec3;
-use sf_coords::WorldPos;
-use sf_nav::{DoorState, LinkKind, LinkSide, RouteLeg};
-use sf_world::{LinkId, Location, WorldspaceId};
+use ol_coords::WorldPos;
+use ol_nav::{DoorState, LinkKind, LinkSide, RouteLeg};
+use ol_world::{LinkId, Location, WorldspaceId};
 
 use crate::*;
 

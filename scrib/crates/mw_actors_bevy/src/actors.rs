@@ -1,4 +1,4 @@
-//! Morrowind characters for `sf_character_bevy`: `mw_actors` recipes
+//! Morrowind characters for `ol_character_bevy`: `mw_actors` recipes
 //! (NPC_ / CREA), cooked body parts from the bake (`mesh.cook`), the baked
 //! animation (`mw_bake::anim::AnimLibrary`), NIF-path materials, the
 //! smooth-body probe poses (`mw_actors::probes`; B toggles smooth ↔ vanilla
@@ -19,14 +19,14 @@ use bevy_pbr::prelude::*;
 use bevy_time::prelude::*;
 use mw_actors::MwActors;
 use mw_bake::anim::AnimLibrary;
-use sf_anim_bevy::AnimAsset;
-use sf_bake::{Manifest, Store};
-use sf_character::{CharacterRecipe, CharacterSource, PartLookup, SlotRegistry};
-use sf_character_bevy::{CharacterContent, CharacterSettings, Characters, ClothCollider, ClothSettings, ClothStats, SfCharacterPlugin};
-use sf_model::Cooked;
-use sf_model::steps::{MeshCookStep, MeshRestStep, MeshRigStep};
-use sf_records::RecordDb;
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim_bevy::AnimAsset;
+use ol_bake::{Manifest, Store};
+use ol_character::{CharacterRecipe, CharacterSource, PartLookup, SlotRegistry};
+use ol_character_bevy::{CharacterContent, CharacterSettings, Characters, ClothCollider, ClothSettings, ClothStats, OlCharacterPlugin};
+use ol_model::Cooked;
+use ol_model::steps::{MeshCookStep, MeshRestStep, MeshRigStep};
+use ol_records::RecordDb;
+use ol_vfs::{Vfs, VfsPath};
 
 pub struct MwCharacters {
     actors: MwActors,
@@ -52,7 +52,7 @@ impl MwCharacters {
 
     /// A product of `step` for `model`, decoded.
     fn product(&self, step: &str, model: &VfsPath) -> Result<Cooked, String> {
-        let digest = self.manifest.get(step, model.as_str()).ok_or_else(|| format!("{} is not baked (run `bevyrrowind bake`)", model.as_str()))?;
+        let digest = self.manifest.get(step, model.as_str()).ok_or_else(|| format!("{} is not baked (run `scrib bake`)", model.as_str()))?;
         let bytes = self.store.get(&digest).map_err(|e| format!("{}: {e}", model.as_str()))?;
         Cooked::from_bytes(&bytes).map_err(|e| format!("{}: {e}", model.as_str()))
     }
@@ -79,7 +79,7 @@ impl CharacterContent for MwCharacters {
             .manifest
             .get(MeshRigStep::ID, model.as_str())
             .or_else(|| self.manifest.get(MeshCookStep::ID, model.as_str()))
-            .ok_or_else(|| format!("{} is not baked (run `bevyrrowind bake`)", model.as_str()))?;
+            .ok_or_else(|| format!("{} is not baked (run `scrib bake`)", model.as_str()))?;
         let bytes = self.store.get(&digest).map_err(|e| format!("{}: {e}", model.as_str()))?;
         Cooked::from_bytes(&bytes).map_err(|e| format!("{}: {e}", model.as_str()))
     }
@@ -123,7 +123,7 @@ impl CharacterContent for MwCharacters {
         AnimAsset::new(a.skeleton, a.graph, a.clips).map_err(|e| e.to_string())
     }
 
-    fn material(&self, material: &sf_model::Material, assets: &AssetServer) -> StandardMaterial {
+    fn material(&self, material: &ol_model::Material, assets: &AssetServer) -> StandardMaterial {
         mw_assets::cooked::cooked_material(material, &self.vfs, assets)
     }
 
@@ -133,13 +133,13 @@ impl CharacterContent for MwCharacters {
     }
 
     /// Part slots onto first-person roles (`mw_actors::slots::view_role`).
-    fn view_role(&self, slot: sf_character::SlotId) -> sf_character::ViewRole {
+    fn view_role(&self, slot: ol_character::SlotId) -> ol_character::ViewRole {
         self.actors.view_role(slot)
     }
     /// Robes (Chest parts) and skirts (`mw_physics::MwClothRules`): `None`
     /// (drawn as authored) unless `--cloth robes`.
-    fn cloth_spec(&self, id: &sf_records::RecordId, part: &sf_character::BodyPart) -> Option<sf_character::ClothSpec> {
-        sf_character::ClothRules::cloth(&self.cloth, id, part)
+    fn cloth_spec(&self, id: &ol_records::RecordId, part: &ol_character::BodyPart) -> Option<ol_character::ClothSpec> {
+        ol_character::ClothRules::cloth(&self.cloth, id, part)
     }
 
     /// The skeleton's `ragdoll.cook` capsules below the line (pelvis, legs, tail) on
@@ -148,9 +148,9 @@ impl CharacterContent for MwCharacters {
         let skeleton = recipe.skeleton.as_str();
         let ragdoll = self
             .manifest
-            .get(sf_ragdoll::RAGDOLL_COOK, skeleton)
+            .get(ol_ragdoll::RAGDOLL_COOK, skeleton)
             .and_then(|d| self.store.get(&d).ok())
-            .and_then(|b| sf_ragdoll::RagdollDef::from_bytes(&b).ok());
+            .and_then(|b| ol_ragdoll::RagdollDef::from_bytes(&b).ok());
         let profile = self.animation.profile(skeleton).ok().flatten();
         if let (Some(r), Some(p)) = (ragdoll, profile) {
             r.cloth_colliders(&p, &animation.skeleton.rest_model(), below)
@@ -187,7 +187,7 @@ pub fn add_content(app: &mut App, content: Arc<MwCharacters>) {
     crate::actor_fx::add(app, Arc::clone(&content.vfs));
     crate::held::add(app, Arc::clone(&content));
     crate::actor_particles::add(app, Arc::clone(&content.vfs));
-    app.add_plugins(SfCharacterPlugin).insert_resource(Characters::new(content)).add_systems(
+    app.add_plugins(OlCharacterPlugin).insert_resource(Characters::new(content)).add_systems(
         Update,
         ((toggle_bodies, toggle_cloth, crate::faces::talk_key.before(crate::faces::drive_faces)).in_set(DevLetterKeys).run_if(a_key_went_down), cloth_log),
     );

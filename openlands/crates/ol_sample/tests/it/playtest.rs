@@ -5,17 +5,17 @@ use std::process::Command;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
-use sf_action_bevy::InputTaken;
-use sf_physics_bevy::Physics;
-use sf_camera_bevy::PlayerCamera;
-use sf_playtest::{About, EventLog, Expect, Hands, Playthrough, Progress, Skill, Spot, Start, State, Step, Travel};
-use sf_playtest_bevy::{
+use ol_action_bevy::InputTaken;
+use ol_physics_bevy::Physics;
+use ol_camera_bevy::PlayerCamera;
+use ol_playtest::{About, EventLog, Expect, Hands, Playthrough, Progress, Skill, Spot, Start, State, Step, Travel};
+use ol_playtest_bevy::{
     Guide, Host, Jumps, Line, Listed, Now, Outcome, Play, Playtest, PlaytestAppExt, PlaytestPlugin, Rule, Tally, Verb, batch, begin, leave_unsaved,
 };
-use sf_save_bevy::{LoadRequest, SaveConfig};
-use sf_ui_bevy::{ScreenStackRes, Toasts, UiLocalizer};
+use ol_save_bevy::{LoadRequest, SaveConfig};
+use ol_ui_bevy::{ScreenStackRes, Toasts, UiLocalizer};
 
-use sf_combat_bevy::{Combatant, CombatantDied};
+use ol_combat_bevy::{Combatant, CombatantDied};
 
 use super::*;
 
@@ -110,11 +110,11 @@ fn what_is_closed_after_the_picture_is_gone_in_the_next() {
     let files = files(r#"(description: "d", start: Level("duel"), seed: 1, skill: "careful", steps: [
         (do: "press", with: Key("ui.open_menu"), expect: [Not(Screen("pause"))], limit: 120)])"#);
     let run = as_played("shut", &files, Path::new("")).once(host(&files.0, |app| {
-        app.add_systems(Last, |world: &mut World| world.resource_mut::<ScreenStackRes>().0.clear(sf_ui::Layer::Menu));
+        app.add_systems(Last, |world: &mut World| world.resource_mut::<ScreenStackRes>().0.clear(ol_ui::Layer::Menu));
     }));
     let run = run.expect("it plays");
     let at = |opens: bool| {
-        let is = |e: &&sf_playtest::Event| matches!(&e.what, sf_playtest::What::Screen { name, open } if name == "pause" && *open == opens);
+        let is = |e: &&ol_playtest::Event| matches!(&e.what, ol_playtest::What::Screen { name, open } if name == "pause" && *open == opens);
         run.log.0.iter().find(is).unwrap_or_else(|| panic!("opens: {opens}\n{}", lines(&run.log))).tick.0
     };
     assert_eq!(at(false), at(true) + 1, "{}", lines(&run.log));
@@ -158,10 +158,10 @@ fn the_job_is_played_with_jumps_twice_the_same_and_sooner() {
     same(&one.log, &run().log);
     let spent = |log: &EventLog| {
         let mut before = 0;
-        let steps = log.0.iter().filter(|e| matches!(e.what, sf_playtest::What::Step { .. })).enumerate();
+        let steps = log.0.iter().filter(|e| matches!(e.what, ol_playtest::What::Step { .. })).enumerate();
         steps.map(|(i, e)| { let took = e.tick.0 - std::mem::replace(&mut before, e.tick.0); if ways.contains(&(i + 1)) { took } else { 0 } }).sum::<u32>()
     };
-    let last = |log: &EventLog| log.0.iter().rfind(|e| matches!(e.what, sf_playtest::What::Step { .. })).map_or(0, |e| e.tick.0);
+    let last = |log: &EventLog| log.0.iter().rfind(|e| matches!(e.what, ol_playtest::What::Step { .. })).map_or(0, |e| e.tick.0);
     println!("on foot {} ticks, {} of them on the way; with jumps {}, {}", last(&on_foot), spent(&on_foot), last(&one.log), spent(&one.log));
     assert!(2 * spent(&one.log) < spent(&on_foot));
 }
@@ -203,7 +203,7 @@ fn the_job_is_done_with_a_death_by_rule() {
     let one = run();
     assert_eq!(one.state, State::Passed, "{}\n{}", one.report.unwrap_or_default(), lines(&one.log));
     same(&one.log, &run().log);
-    let last = |log: &EventLog| log.0.iter().rfind(|e| matches!(e.what, sf_playtest::What::Step { .. })).map_or(0, |e| e.tick.0);
+    let last = |log: &EventLog| log.0.iter().rfind(|e| matches!(e.what, ol_playtest::What::Step { .. })).map_or(0, |e| e.tick.0);
     println!("fought and walked: {} ticks; by rule: {}", last(&fought), last(&one.log));
 
     // One who does not fight dies without a word of the fighting: the log has the death all the same, once.
@@ -228,10 +228,10 @@ fn the_job_is_done_with_a_death_by_rule() {
     };
     let run = as_played("quiet", &quiet, Path::new("")).once(host(&quiet.0, silent)).expect("every step has its verb");
     assert_eq!(run.state, State::Passed, "{}\n{}", run.report.unwrap_or_default(), lines(&run.log));
-    assert_eq!(run.log.0.iter().filter(|e| matches!(e.what, sf_playtest::What::Died { .. })).count(), 1, "{}", lines(&run.log));
+    assert_eq!(run.log.0.iter().filter(|e| matches!(e.what, ol_playtest::What::Died { .. })).count(), 1, "{}", lines(&run.log));
     // Within its own step: a later one that waits for such a death must not meet this one.
-    let place = |is: fn(&sf_playtest::What) -> bool| run.log.0.iter().rposition(|e| is(&e.what));
-    assert!(place(|w| matches!(w, sf_playtest::What::Died { .. })) < place(|w| matches!(w, sf_playtest::What::Step { .. })), "{}", lines(&run.log));
+    let place = |is: fn(&ol_playtest::What) -> bool| run.log.0.iter().rposition(|e| is(&e.what));
+    assert!(place(|w| matches!(w, ol_playtest::What::Died { .. })) < place(|w| matches!(w, ol_playtest::What::Step { .. })), "{}", lines(&run.log));
 
     // Nobody of that name, a thing the game does not count, a game without the rule: each says so.
     let step = |step: &str| files(&format!(r#"(description: "d", start: Level("duel"), seed: 1, skill: "careful", steps: [{step}])"#));
@@ -276,7 +276,7 @@ fn quests(more: &[(&str, &str)], reports: &Path, alone: bool) -> (Vec<Line>, u32
     let made_up = more.iter().map(|(name, text)| ((*name).to_owned(), Playthrough::parse(name, text)));
     let read = |(name, play): (String, Result<Playthrough, _>)| {
         let files = play.and_then(|p| Skill::read(content.vfs(), &p.skill).map(|s| (p, s)));
-        (name, files.map_err(|e: sf_playtest::FileError| e.to_string()))
+        (name, files.map_err(|e: ol_playtest::FileError| e.to_string()))
     };
     let mut listed: Vec<Listed> = named.map(read).collect();
     let own = listed.len();
@@ -681,7 +681,7 @@ fn the_view_turns_to_a_place_and_the_body_jumps() {
     let seen = seen.lock().expect("one writer");
     let ((first, ground), (yaw, feet)) = (seen[0], seen[seen.len() - 1]);
     let to = Vec3::new(-30.0, 0.0, 40.0) - feet;
-    let off = |yaw: f32| sf_controller::forward(yaw).angle_between(to.with_y(0.0)).to_degrees();
+    let off = |yaw: f32| ol_controller::forward(yaw).angle_between(to.with_y(0.0)).to_degrees();
     assert!(off(first) > 30.0 && off(yaw) < 10.0, "{:.0} degrees off at first, {:.0} at the end", off(first), off(yaw));
     let highest = seen.iter().map(|(_, at)| at.y).fold(f32::MIN, f32::max);
     assert!(highest > ground.y + 0.3, "the feet rose {:.2} m", highest - ground.y);
@@ -770,8 +770,8 @@ fn how_often_each_skill_wins() {
         for seed in 0..SEEDS {
             let (state, log) = play(&duel(skill, u64::from(seed)));
             won += u32::from(state == State::Passed);
-            ends.push(log.0.iter().rfind(|e| matches!(e.what, sf_playtest::What::Died { .. })).map_or(0, |e| e.tick.0));
-            taken.push(log.0.iter().filter(|e| matches!(&e.what, sf_playtest::What::Hit { on, .. } if on.name == "player")).count());
+            ends.push(log.0.iter().rfind(|e| matches!(e.what, ol_playtest::What::Died { .. })).map_or(0, |e| e.tick.0));
+            taken.push(log.0.iter().filter(|e| matches!(&e.what, ol_playtest::What::Hit { on, .. } if on.name == "player")).count());
         }
         // Wilson's 95 % interval.
         let (n, p, z) = (f64::from(SEEDS), f64::from(won) / f64::from(SEEDS), 1.96_f64);

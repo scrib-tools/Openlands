@@ -1,4 +1,4 @@
-// How a careful player fights here (fields: sf_playtest `Skill`): the guard up for a blow, two swings after it. All numbers are guesses.
+// How a careful player fights here (fields: ol_playtest `Skill`): the guard up for a blow, two swings after it. All numbers are guesses.
 (
     reaction_ticks: 15,
     reaction_spread_ticks: 4,

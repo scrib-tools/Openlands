@@ -21,7 +21,7 @@ use bevy_shader::ShaderRef;
 use crate::mesh::{ATTRIBUTE_WATER_FALL, ATTRIBUTE_WATER_FLOW, ATTRIBUTE_WATER_RIVERNESS, ATTRIBUTE_WATER_SHEET};
 use crate::WaterImages;
 
-const SHADER: &str = "embedded://sf_water_bevy/shaders/water_material.wesl";
+const SHADER: &str = "embedded://ol_water_bevy/shaders/water_material.wesl";
 
 /// The local swell around a shore square (`WaterParams::local_swell`; WGSL `LocalSwell` in `water_local_swell.wesl`):
 /// Swash's `sea_at` components (`LongWaves.pack`), the square's frame and depths, and the step for motion vectors.
@@ -39,14 +39,14 @@ pub struct LocalSwellUniform {
     /// (local +X in render xz, local +Z in render xz).
     pub axes: Vec4,
     /// (the previous frame's time step s for the motion vectors, the components' breaking reach m
-    /// ([`sf_water::local_swell::envelope`]), 0, 0).
+    /// ([`ol_water::local_swell::envelope`]), 0, 0).
     pub step: Vec4,
 }
 
 /// Everything the water shaders need besides textures (`water_common.wesl` `WaterParams`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, ShaderType)]
 pub struct WaterParams {
-    /// Origin phase (m) of cascades 0 (xy) and 1 (zw): `sf_water::origin_phase`.
+    /// Origin phase (m) of cascades 0 (xy) and 1 (zw): `ol_water::origin_phase`.
     pub phase01: Vec4,
     /// Origin phase of cascades 2 and 3.
     pub phase23: Vec4,
@@ -70,9 +70,9 @@ pub struct WaterParams {
     pub bounds: Vec4,
     /// Shore field: render-space XZ of its corner, 1 / its extent (m).
     pub shore: Vec4,
-    /// (range m, swell ramp m, chop ramp m, chop floor): `sf_water::ShoreSettings`.
+    /// (range m, swell ramp m, chop ramp m, chop floor): `ol_water::ShoreSettings`.
     pub shore2: Vec4,
-    /// (time s, shore foam band m, shore normal floor (`sf_water::ShoreSettings::normal_floor`),
+    /// (time s, shore foam band m, shore normal floor (`ol_water::ShoreSettings::normal_floor`),
     /// shore foam of the body's own look).
     pub misc2: Vec4,
     /// Optics map: render-space XZ of cell (0, 0)'s centre, 1 / cell size, on 0/1.
@@ -83,22 +83,22 @@ pub struct WaterParams {
     /// A sloping water's mirror ([`crate::WATER_REFLECTION_SLIP`]): (how far its image may slip, radians; 0 = a level surface;
     /// the same for a level surface that does not lie in the mirrored plane, 0 = it does; 0, 0).
     pub mirror: Vec4,
-    /// Shore waves (W-GERSTNER, `sf_water::ShoreWaves`): (ω of the three trains rad/s, the previous
+    /// Shore waves (W-GERSTNER, `ol_water::ShoreWaves`): (ω of the three trains rad/s, the previous
     /// frame's time s, for the motion vectors).
     pub swash: Vec4,
     /// (offshore amplitude m, swash amplitude m, beach slope, band m); amplitude and swash 0 = off.
     pub swash2: Vec4,
     /// (land margin m, variation 0-1, noise origin x, z m: the floating origin modulo
-    /// `sf_water::shore_waves::NOISE_PERIOD`).
+    /// `ol_water::shore_waves::NOISE_PERIOD`).
     pub swash3: Vec4,
     /// A sea-state transition (W-WIND, `ShoreWaves::blend`): (ω of the trains crossfaded from ×3,
     /// weight of `swash.xyz` against them; 1 = none).
     pub swash4: Vec4,
-    /// Shore foam (WA-6): (breaking ratio of a full band, `sf_water::ShoreSettings::foam_full_breaking`;
+    /// Shore foam (WA-6): (breaking ratio of a full band, `ol_water::ShoreSettings::foam_full_breaking`;
     /// breaker foam on 0/1 (SF-1, `--off surffoam` = 0); its lace's noise origin x, z m: the floating
-    /// origin modulo `sf_water::shore_waves::NOISE_PERIOD`, on every surface).
+    /// origin modulo `ol_water::shore_waves::NOISE_PERIOD`, on every surface).
     pub shore3: Vec4,
-    /// Breaker foam (SF-1, `sf_water::SurfFoam`): (birth start, birth full, bore decay rad, front rad).
+    /// Breaker foam (SF-1, `ol_water::SurfFoam`): (birth start, birth full, bore decay rad, front rad).
     pub surf: Vec4,
     /// (lace cells per noise period, lace width fresh, aged, feather; cells).
     pub surf2: Vec4,
@@ -131,7 +131,7 @@ pub struct WaterParams {
     pub fall: Vec4,
     /// (how far the white pattern has fallen m, and the strands', periods; relief; a strand's width m).
     pub fall2: Vec4,
-    /// Surf shape (SF-2, `sf_water::SurfShape`; its height gain is already in `swash2.x`): (break
+    /// Surf shape (SF-2, `ol_water::SurfShape`; its height gain is already in `swash2.x`): (break
     /// sharpness exponent when on, 0 = off (`--off surfskew`); breaker γ; steepen start; bore start;
     /// breaking ratios).
     pub shape: Vec4,
@@ -186,7 +186,7 @@ pub struct WaterParams {
     /// Swash shore patches (`SHORE`, S3a): the typical wavenumber k (m^-1) of each FFT cascade, for Swash's
     /// `ocean_attenuation` (`WindWaves.ts:115`: `ocean_tiles[c].w = sqrt(from * to)`).
     pub chop_k: Vec4,
-    /// The shore square's local frame in render space: `(at.x, at.z, domain size m, 0)` (`sf_shore::ShoreFrame`).
+    /// The shore square's local frame in render space: `(at.x, at.z, domain size m, 0)` (`ol_shore::ShoreFrame`).
     pub shore_frame: Vec4,
     /// `(local +X in world xz, local +Z in world xz)`: `ShoreFrame::ex`, `ShoreFrame::ez`.
     pub shore_axes: Vec4,
@@ -267,14 +267,14 @@ pub struct WaterExt {
     #[texture(106)]
     #[sampler(107)]
     pub reflection: Handle<Image>,
-    /// `sf_water::ShoreField::encode_rgba16f` (`Rgba16Float`), or a 1x1 open-sea texel.
+    /// `ol_water::ShoreField::encode_rgba16f` (`Rgba16Float`), or a 1x1 open-sea texel.
     #[texture(110, visibility(vertex, fragment))]
     #[sampler(111, visibility(vertex, fragment))]
     pub shore: Handle<Image>,
     /// Optics index per map cell (`R8Uint`), or a 1x1 zero.
     #[texture(112, sample_type = "u_int")]
     pub regions: Handle<Image>,
-    /// The bed slope (`sf_water::ShoreField::encode_slope_r16f`, `R16Float`; W-GERSTNER-DEPTH) over
+    /// The bed slope (`ol_water::ShoreField::encode_slope_r16f`, `R16Float`; W-GERSTNER-DEPTH) over
     /// the shore field's extent, or a 1x1 beach slope; sampled with the shore sampler.
     #[texture(113, visibility(vertex, fragment))]
     pub shore_bed: Handle<Image>,
@@ -288,7 +288,7 @@ pub struct WaterExt {
     #[texture(116)]
     #[sampler(117)]
     pub ripples: Handle<Image>,
-    /// The foam texture (`sf_water::foam_pattern`: pattern R, its slope GB), read with the ripples' sampler.
+    /// The foam texture (`ol_water::foam_pattern`: pattern R, its slope GB), read with the ripples' sampler.
     #[texture(118)]
     pub foam: Handle<Image>,
     /// The carried foam ([`WaterImages::foam_field`]), read with the reflection's sampler (linear, clamped).
@@ -406,10 +406,10 @@ pub(crate) fn riverness_attribute(mesh: bool, layout: &MeshVertexBufferLayoutRef
 }
 
 /// The shader def of a flowing mesh body that also carries its ribbon coordinates (`UV_0`: metres across from the
-/// centre line, metres along; `sf_water::river_mesh`): the river's own ripples (FL-2).
+/// centre line, metres along; `ol_water::river_mesh`): the river's own ripples (FL-2).
 pub(crate) const WATER_RIBBON_DEF: &str = "WATER_RIBBON";
 /// The shader def of a flowing mesh body without ribbon coordinates (one mesh for a whole network, RF-6b): the same ripples laid
-/// out along the current itself, whatever way it turns (`sf_water::flow_normals::headings`).
+/// out along the current itself, whatever way it turns (`ol_water::flow_normals::headings`).
 pub(crate) const WATER_CURRENT_DEF: &str = "WATER_CURRENT";
 /// The ribbon coordinates' shader location (`water_material.wesl` `WaterMeshVertex`), next to
 /// [`RIVERNESS_LOCATION`]. (Bevy's pipeline also gives `UV_0` its own location; the water reads this one.)
@@ -487,9 +487,9 @@ pub(crate) fn specialize_water(descriptor: &mut RenderPipelineDescriptor, layout
         }
     }
     // The water is in no depth prepass: view maps built from it (sky visibility) give it the layer of
-    // its own surface (`sf_render_order_bevy::RefractivePlanes`, filled by `drive`), BG-279.
+    // its own surface (`ol_render_order_bevy::RefractivePlanes`, filled by `drive`), BG-279.
     if let Some(fragment) = descriptor.fragment.as_mut() {
-        fragment.shader_defs.push(sf_render_order_bevy::REFRACTIVE_DEF.into());
+        fragment.shader_defs.push(ol_render_order_bevy::REFRACTIVE_DEF.into());
         fragment.shader_defs.push(OWN_SPECULAR_AA_DEF.into());
     }
     // Waves show their back faces at grazing angles (and from below, W5).

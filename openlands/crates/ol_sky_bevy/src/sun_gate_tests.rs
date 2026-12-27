@@ -10,8 +10,8 @@ use bevy_ecs::prelude::*;
 use bevy_light::DirectionalLight;
 use bevy_light::atmosphere::ScatteringMedium;
 use bevy_pbr::DirectionalLightShadowFade;
-use sf_sky::sun_gate::SunShadowGate;
-use sf_sky::{KeyCurve, SkySettings, Weather};
+use ol_sky::sun_gate::SunShadowGate;
+use ol_sky::{KeyCurve, SkySettings, Weather};
 
 use crate::*;
 

@@ -17,21 +17,21 @@ use bevy_math::{DVec3, IVec3, Quat, Vec3};
 use bevy_mesh::MeshPlugin;
 use bevy_pbr::StandardMaterial;
 use bevy_time::TimePlugin;
-use sf_ai_bevy::{AiActor, AiBodilessStats, AiLinkCrossed, AiLogical};
-use sf_character_bevy::CharacterPlacement;
-use sf_controller_bevy::{Mover, MoverParams};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_ids::{ActorKey, GameInstant};
-use sf_nav::{GridBackend, GridCell, GridConfig, LinkSide, PolyFlags};
-use sf_nav_bevy::NavMeshes;
-use sf_sky_bevy::GameClock;
-use sf_tunables_bevy::TunablesPlugin;
-use sf_world::{
+use ol_ai_bevy::{AiActor, AiBodilessStats, AiLinkCrossed, AiLogical};
+use ol_character_bevy::CharacterPlacement;
+use ol_controller_bevy::{Mover, MoverParams};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_ids::{ActorKey, GameInstant};
+use ol_nav::{GridBackend, GridCell, GridConfig, LinkSide, PolyFlags};
+use ol_nav_bevy::NavMeshes;
+use ol_sky_bevy::GameClock;
+use ol_tunables_bevy::TunablesPlugin;
+use ol_world::{
     IndexParams, IndexedPlacement, Level, LinkId, Location, MemoryIndex, Partition, Placement, PlacementClass, PlacementFlags, PlacementId,
     RecordRef, RingConfig, RingRadii, SchedulerConfig, WorldspaceId,
 };
-use sf_world_bevy::big_space::prelude::FloatingOrigin;
-use sf_world_bevy::{
+use ol_world_bevy::big_space::prelude::FloatingOrigin;
+use ol_world_bevy::{
     ActiveWorldspace, PlacementSpawner, PlacementSpawners, SpawnCx, Streaming, StreamingAnchor, StreamingConfig, StreamingSystems,
     WorldIndexSource, WorldOverlay, WorldStreamingPlugin, WorldspaceRegistry, to_grid,
 };
@@ -133,9 +133,9 @@ pub(crate) struct Scene {
 }
 
 fn index_of(ws: WorldspaceId, params: &IndexParams, placements: Vec<Placement>, index: &mut MemoryIndex) {
-    let (pages, _) = sf_world::build_pages(params, placements, &|_| None);
-    let directory = sf_world::build_directory(ws, params, &pages);
-    index.insert(&sf_world::WorldIndex { directory, pages, stats: sf_world::IndexStats::default() });
+    let (pages, _) = ol_world::build_pages(params, placements, &|_| None);
+    let directory = ol_world::build_directory(ws, params, &pages);
+    index.insert(&ol_world::WorldIndex { directory, pages, stats: ol_world::IndexStats::default() });
 }
 
 /// The streaming app with both worldspaces indexed, the exterior's anchors on the walker (its

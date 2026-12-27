@@ -4,8 +4,8 @@
 //! the host applies. The game's runner is [`MwResults`](crate::MwResults) (`runner.rs`):
 //! `mw_script`'s native interpreter while Luau is parked (owner 2026-10-18).
 
-use sf_records::RecordId;
-use sf_rpg::ConversationCtx;
+use ol_records::RecordId;
+use ol_rpg::ConversationCtx;
 use thiserror::Error;
 
 /// The op targets and the ops a run produces live in the game API ([`crate::api`]); a result

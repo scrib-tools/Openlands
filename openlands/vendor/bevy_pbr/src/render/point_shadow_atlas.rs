@@ -1,4 +1,4 @@
-//! superfargoth patch (own, CW-13b: 2D point shadow atlas), ROADMAP 1.25 CW-13.
+//! openlands patch (own, CW-13b: 2D point shadow atlas), ROADMAP 1.25 CW-13.
 //! Audit & design: `docs/reviews/shadow-audit-2026-11-19.md` §7.
 //!
 //! Unified cached 2D Shadow Atlas for point lights (Doom 2016 / Unity HDRP / UE Cached Whole-Scene
@@ -6,7 +6,7 @@
 //! - Two persistent 2D `Depth32Float` textures: **Static Atlas** (`4096²` High) for cached static
 //!   geometry and **Live Atlas** (`2048²` High) for active mover faces and moving lights (torches).
 //! - Variable power-of-two tiles (`512² / 256² / 128²`) packed by the host's buddy allocator
-//!   (`sf_sky::shadow_atlas`), with empty-face omission (`atlas_kind == 0`, zero texture fetch)
+//!   (`ol_sky::shadow_atlas`), with empty-face omission (`atlas_kind == 0`, zero texture fetch)
 //!   and a widened guard-band projection (`guard_texels`) preventing 2×2 PCF seam bleed.
 //! - Zero `RootNonCameraView` schedules and zero cube-array layer cap (42-cube limit lifted when
 //!   enabled; stock cube array shrinks to 1×1×6 dummy).
@@ -93,13 +93,13 @@ pub struct PointShadowAtlasConfig {
     pub guard_texels: f32,
     /// Rotated 4-tap PCF filter radius in tile texels (`0.0` = crisp 1-tap 2x2 HW PCF).
     pub soft_pcf_radius: f32,
-    // superfargoth patch (own, shadow fix F4: world-size lamp kernel)
+    // openlands patch (own, shadow fix F4: world-size lamp kernel)
     /// Tile size at which `soft_pcf_radius` holds; every tile scales it by `tile / this`, so the
     /// penumbra keeps its world size across tiers ([`atlas_tile_pcf_radius`]). `0`: one radius
     /// on every tile.
     pub pcf_ref_tile_px: u32,
     pub max_lamps: u32,
-    // superfargoth patch (own, shadow fix F8: lamp bias in tile texels)
+    // openlands patch (own, shadow fix F8: lamp bias in tile texels)
     /// Constant depth bias in texels of each tile at the receiver (`0`: the light's own
     /// `shadow_depth_bias` in meters only).
     pub depth_bias_texels: f32,
@@ -107,7 +107,7 @@ pub struct PointShadowAtlasConfig {
     pub slope_bias: f32,
     /// Cap of the slope term in tile texels.
     pub slope_bias_max_texels: f32,
-    // superfargoth patch (own, O6: one pass for all atlas faces)
+    // openlands patch (own, O6: one pass for all atlas faces)
     /// All faces drawn from clear share one compute pass and one render pass per atlas, instead of
     /// one of each per face. Same draws in the same order; only the passes around them go.
     pub merge_passes: bool,
@@ -212,7 +212,7 @@ pub struct AtlasPointShadowReport {
     pub plan: u64,
     /// Static capture faces drawn with all pipelines ready and nothing pending.
     pub confirmed: u8,
-    // superfargoth patch (own, local-shadows v2 L2: dynamic-draw confirmation)
+    // openlands patch (own, local-shadows v2 L2: dynamic-draw confirmation)
     /// Live Atlas faces (`draw_to_live`) of `plan` drawn with all pipelines ready and nothing
     /// pending. A face drawn in `plan` but in neither mask came out incomplete.
     pub confirmed_live: u8,
@@ -221,7 +221,7 @@ pub struct AtlasPointShadowReport {
 }
 
 /// Main-world + render-world shared feedback channel for the 2D Shadow Atlas.
-// superfargoth patch (own, local-shadows v2 fit, 2026-11-30): one report per plan, not per light.
+// openlands patch (own, local-shadows v2 fit, 2026-11-30): one report per plan, not per light.
 // The render world finalizes plan N+1 before the main world drains plan N (pipelined rendering),
 // so a single entry per light lost every confirmation of a light drawn in consecutive plans (a
 // lamp over a walking NPC never confirmed its static faces).
@@ -296,9 +296,9 @@ pub struct GpuShadowAtlasTile {
     pub uv_offset: Vec2,
     pub uv_scale: f32,
     /// Packed `{ atlas_kind: u2 (0=empty, 1=static, 2=live), tile_px: u11 (0..2047), pcf_radius_q4: u4 (0.25 px steps, 0..3.75), inv_guard_tan_q15: u15 }`
-    /// (superfargoth patch (own, shadow fix F4): was `pcf_radius_q3: u3, inv_guard_tan_q16: u16`).
+    /// (openlands patch (own, shadow fix F4): was `pcf_radius_q3: u3, inv_guard_tan_q16: u16`).
     pub flags_and_size: u32,
-    // superfargoth patch (own, shadow fix F8): the tile's bias terms ([`PointShadowAtlasConfig`]).
+    // openlands patch (own, shadow fix F8): the tile's bias terms ([`PointShadowAtlasConfig`]).
     pub depth_bias_texels: f32,
     pub slope_bias: f32,
     pub slope_bias_max_texels: f32,
@@ -323,13 +323,13 @@ pub fn atlas_guard_inv_tan(tile_px: u32, guard_texels: f32) -> f32 {
     1.0 / atlas_guard_tan_half(tile_px, guard_texels)
 }
 
-// superfargoth patch (own, shadow fix F4: world-size lamp kernel)
+// openlands patch (own, shadow fix F4: world-size lamp kernel)
 /// The largest PCF radius a tile record holds (4 bits in 0.25-texel steps).
 pub const ATLAS_MAX_PCF_RADIUS: f32 = 3.75;
 
 /// The PCF radius in texels of a `tile_px` tile: `soft_pcf_radius` scaled by
 /// `tile_px / pcf_ref_tile_px` (`0`: as is), capped at [`ATLAS_MAX_PCF_RADIUS`]. Mirrors
-/// `sf_sky::shadow_atlas::ShadowAtlasConfig::pcf_radius_texels`.
+/// `ol_sky::shadow_atlas::ShadowAtlasConfig::pcf_radius_texels`.
 #[must_use]
 pub fn atlas_tile_pcf_radius(tile_px: u32, soft_pcf_radius: f32, pcf_ref_tile_px: u32) -> f32 {
     let r = if pcf_ref_tile_px > 0 {
@@ -529,7 +529,7 @@ pub struct PointShadowAtlasGpu {
     merge_passes: bool,
     soft_pcf_radius: f32,
     pcf_ref_tile_px: u32,
-    /// superfargoth patch (own, shadow fix F8): `(depth texels, slope, slope cap texels)`.
+    /// openlands patch (own, shadow fix F8): `(depth texels, slope, slope cap texels)`.
     tile_bias: (f32, f32, f32),
 }
 
@@ -844,7 +844,7 @@ impl PointShadowAtlasPrepare<'_, '_> {
         };
 
         let lost = gpu.atlas_reallocated;
-        // superfargoth patch (own, local-shadows v2 L2): only `lost` here; a plan's report is
+        // openlands patch (own, local-shadows v2 L2): only `lost` here; a plan's report is
         // written whole by `finalize_point_shadow_atlas_views`, so the main world never drains
         // a plan number without its confirmations.
         if let Some(feedback) = self.feedback.as_ref().filter(|_| lost) {
@@ -891,7 +891,7 @@ impl PointShadowAtlasPrepare<'_, '_> {
             } else {
                 GpuShadowAtlasTile::default()
             };
-            // superfargoth patch (own, shadow fix F8): the bias terms, in this tile's texels.
+            // openlands patch (own, shadow fix F8): the bias terms, in this tile's texels.
             let tile = if tile.flags_and_size & 3 == ATLAS_KIND_EMPTY {
                 tile
             } else {
@@ -1280,7 +1280,7 @@ pub fn finalize_point_shadow_atlas_views(
 /// Runs in the render graph, before [`record_point_shadow_atlas`] draws: reports every face drawn
 /// this frame to [`PointShadowAtlasFeedback`], its plan, and the face in `confirmed` (static) or
 /// `confirmed_live` (Live Atlas) when it comes out complete.
-// superfargoth patch (own, local-shadows v2 fit, 2026-11-30): split from
+// openlands patch (own, local-shadows v2 fit, 2026-11-30): split from
 // `finalize_point_shadow_atlas_views`, which ran before `prepare_preprocess_bind_groups`: a view
 // skipped last frame had no `PreprocessBindGroups` yet, so a face drawn alone (one plan, not two
 // running) was always reported incomplete and redrawn forever (census: 4 of 16 lamps).
@@ -1295,7 +1295,7 @@ pub fn report_point_shadow_atlas_draws(
         Res<GpuPreprocessingSupport>,
     ),
 ) {
-    // superfargoth patch (own, local-shadows v2 L2): every drawn face is reported, static and
+    // openlands patch (own, local-shadows v2 L2): every drawn face is reported, static and
     // live, complete or not, all under one lock (a plan's report is never drained half-written).
     let mut drawn: Vec<(Entity, u64, u8, bool, bool)> = Vec::new();
     for (view, atlas, has_preprocess_bind_groups) in &views {
@@ -1303,7 +1303,7 @@ pub fn report_point_shadow_atlas_draws(
             continue;
         }
         let retained = view.retained_view_entity;
-        // superfargoth patch (own, SH-44: truthful shadow completeness): `DrawMesh` skips
+        // openlands patch (own, SH-44: truthful shadow completeness): `DrawMesh` skips
         // every mesh while GPU preprocessing can't run for the view (its compute pipelines
         // still compiling at load, or no preprocess bind groups yet), so such a draw is empty.
         let meshes_drawn = preprocess_pipelines.as_deref().is_none_or(|pipelines| {
@@ -1464,7 +1464,7 @@ pub fn record_point_shadow_atlas(params: PointShadowAtlasRenderParams, mut ctx: 
 
     // 2. Static captures & indirect moving-lamp draws. Their indirect parameters are built first
     //    (`IndirectParametersBuffers` is global per phase, each view owns a range of it).
-    // superfargoth patch (own, O6: one pass for all atlas faces): static captures share one compute
+    // openlands patch (own, O6: one pass for all atlas faces): static captures share one compute
     // and one render pass, live ones the next pair; unmerged, every face opens its own two. A
     // frame that resizes many lamps draws 20 to 30 faces, and each pass costs its trackers' merge.
     let indirect: Vec<&AtlasDrawJob> =

@@ -6,7 +6,7 @@ index f35f60d..e7ccfa5 100644
                  ScatteringMediumPlugin,
                  AtmospherePlugin,
                  GpuClusteringPlugin,
-+                // superfargoth patch (own: lamp shadow filter)
++                // openlands patch (own: lamp shadow filter)
 +                bevy_render::extract_component::ExtractComponentPlugin::<PointSpotShadowsHardware2x2>::default(),
              ));
  
@@ -19,7 +19,7 @@ index 05c268f..ee3bd39 100644
  #[derive(Resource, Deref, DerefMut, Default, Debug, Clone)]
  pub struct ViewKeyCache(HashMap<RetainedViewEntity, MeshPipelineKey>);
  
-+// superfargoth patch (own: lamp shadow filter)
++// openlands patch (own: lamp shadow filter)
 +/// Add to a camera so point and spot light shadows use the 2x2 hardware filter
 +/// ([`ShadowFilteringMethod::Hardware2x2`]) while directional lights keep the camera's
 +/// [`ShadowFilteringMethod`]. Forward and prepass pipelines only (not deferred lighting, meshlets).
@@ -34,7 +34,7 @@ index 05c268f..ee3bd39 100644
              Has<ExtractedAtmosphere>,
              Has<ScreenSpaceReflectionsUniform>,
              Has<ContactShadows>,
-+            Has<PointSpotShadowsHardware2x2>, // superfargoth patch (own: lamp shadow filter)
++            Has<PointSpotShadowsHardware2x2>, // openlands patch (own: lamp shadow filter)
          ),
      )>,
      mut seen_views: Local<HashSet<RetainedViewEntity>>,
@@ -43,7 +43,7 @@ index 05c268f..ee3bd39 100644
          distance_fog,
          (has_environment_maps, has_irradiance_volumes),
 -        (has_oit, has_atmosphere, has_ssr, has_contact_shadows),
-+        (has_oit, has_atmosphere, has_ssr, has_contact_shadows, has_point_spot_hw2x2), // superfargoth patch (own: lamp shadow filter)
++        (has_oit, has_atmosphere, has_ssr, has_contact_shadows, has_point_spot_hw2x2), // openlands patch (own: lamp shadow filter)
      ) in views.iter_mut()
      {
          seen_views.insert(view.retained_view_entity);
@@ -51,7 +51,7 @@ index 05c268f..ee3bd39 100644
              view_key |= MeshPipelineKey::ATMOSPHERE;
          }
  
-+        // superfargoth patch (own: lamp shadow filter)
++        // openlands patch (own: lamp shadow filter)
 +        if has_point_spot_hw2x2 {
 +            view_key |= MeshPipelineKey::POINT_SPOT_SHADOWS_HARDWARE_2X2;
 +        }
@@ -64,7 +64,7 @@ index 05c268f..ee3bd39 100644
          const PREPASS_READS_MATERIAL            = 1 << 23;
          const CONTACT_SHADOWS                   = 1 << 24;
 -        const LAST_FLAG                         = Self::CONTACT_SHADOWS.bits();
-+        const POINT_SPOT_SHADOWS_HARDWARE_2X2   = 1 << 25; // superfargoth patch (own: lamp shadow filter)
++        const POINT_SPOT_SHADOWS_HARDWARE_2X2   = 1 << 25; // openlands patch (own: lamp shadow filter)
 +        const LAST_FLAG                         = Self::POINT_SPOT_SHADOWS_HARDWARE_2X2.bits();
  
          const ALL_PREPASS_BITS                  = Self::DEPTH_PREPASS.bits()
@@ -73,7 +73,7 @@ index 05c268f..ee3bd39 100644
              shader_defs.push("LIGHTMAP_BICUBIC_SAMPLING".into());
          }
  
-+        // superfargoth patch (own: lamp shadow filter)
++        // openlands patch (own: lamp shadow filter)
 +        if key.contains(MeshPipelineKey::POINT_SPOT_SHADOWS_HARDWARE_2X2) {
 +            shader_defs.push("POINT_SPOT_SHADOW_FILTER_HARDWARE_2X2".into());
 +        }
@@ -89,7 +89,7 @@ index 5065e10..767d99d 100644
          @else   // LIGHTMAP
          let enable_diffuse = true;
  
-+        // superfargoth patch (own: shadow early-out): light first, then fetch the shadow only where
++        // openlands patch (own: shadow early-out): light first, then fetch the shadow only where
 +        // it isn't multiplied by zero (out of range, facing away). Exact: no visible change.
 +        let light_contrib = lighting::point_light(light_id, &lighting_input, enable_diffuse, true);
          var shadow: f32 = 1.0;
@@ -102,7 +102,7 @@ index 5065e10..767d99d 100644
  
          @if(CONTACT_SHADOWS && DEPTH_PREPASS)
 -        if contact_shadow_enabled && (in.flags & MESH_FLAGS_SHADOW_RECEIVER_BIT) != 0u && shadow > 0.0 &&
-+        if contact_shadow_enabled && lit && (in.flags & MESH_FLAGS_SHADOW_RECEIVER_BIT) != 0u && shadow > 0.0 && // superfargoth patch (own: shadow early-out): `lit`
++        if contact_shadow_enabled && lit && (in.flags & MESH_FLAGS_SHADOW_RECEIVER_BIT) != 0u && shadow > 0.0 && // openlands patch (own: shadow early-out): `lit`
                  (view_bindings::clustered_lights.data[light_id].flags &
                      mesh_view_types::POINT_LIGHT_FLAGS_CONTACT_SHADOWS_ENABLED_BIT) != 0u {
              let L = normalize(view_bindings::clustered_lights.data[light_id].position_radius.xyz - in.world_position.xyz);
@@ -117,7 +117,7 @@ index 5065e10..767d99d 100644
          @else   // LIGHTMAP
          let enable_diffuse = true;
  
-+        // superfargoth patch (own: shadow early-out): as for point lights (also outside the cone).
++        // openlands patch (own: shadow early-out): as for point lights (also outside the cone).
 +        let light_contrib = lighting::spot_light(light_id, &lighting_input, enable_diffuse);
          var shadow: f32 = 1.0;
 -        if ((in.flags & MESH_FLAGS_SHADOW_RECEIVER_BIT) != 0u
@@ -131,7 +131,7 @@ index 5065e10..767d99d 100644
  
          @if(CONTACT_SHADOWS && DEPTH_PREPASS)
 -        if contact_shadow_enabled && (in.flags & MESH_FLAGS_SHADOW_RECEIVER_BIT) != 0u && shadow > 0.0 &&
-+        if contact_shadow_enabled && lit && (in.flags & MESH_FLAGS_SHADOW_RECEIVER_BIT) != 0u && shadow > 0.0 && // superfargoth patch (own: shadow early-out): `lit`
++        if contact_shadow_enabled && lit && (in.flags & MESH_FLAGS_SHADOW_RECEIVER_BIT) != 0u && shadow > 0.0 && // openlands patch (own: shadow early-out): `lit`
                  (view_bindings::clustered_lights.data[light_id].flags &
                      mesh_view_types::POINT_LIGHT_FLAGS_CONTACT_SHADOWS_ENABLED_BIT) != 0u {
              let L = normalize(view_bindings::clustered_lights.data[light_id].position_radius.xyz - in.world_position.xyz);
@@ -146,7 +146,7 @@ index 5065e10..767d99d 100644
          @else   // LIGHTMAP
          let enable_diffuse = true;
  
-+        // superfargoth patch (own: sun shadow early-out): light first (N·L and the atmosphere
++        // openlands patch (own: sun shadow early-out): light first (N·L and the atmosphere
 +        // transmittance are exactly 0 on back faces and with the sun below the horizon), then fetch the
 +        // cascades and march the contact shadow only where the result isn't multiplied by zero. `lit` is
 +        // taken after the cascade debug overlay, which is never 0, so that view still fetches everywhere.
@@ -166,7 +166,7 @@ index 5065e10..767d99d 100644
  
          @if(CONTACT_SHADOWS && DEPTH_PREPASS)
 -        if contact_shadow_enabled && (in.flags & MESH_FLAGS_SHADOW_RECEIVER_BIT) != 0u && shadow > 0.0 &&
-+        if contact_shadow_enabled && lit && (in.flags & MESH_FLAGS_SHADOW_RECEIVER_BIT) != 0u && shadow > 0.0 && // superfargoth patch (own: sun shadow early-out): `lit`
++        if contact_shadow_enabled && lit && (in.flags & MESH_FLAGS_SHADOW_RECEIVER_BIT) != 0u && shadow > 0.0 && // openlands patch (own: sun shadow early-out): `lit`
                  (view_bindings::lights.directional_lights[i].flags &
                      mesh_view_types::DIRECTIONAL_LIGHT_FLAGS_CONTACT_SHADOWS_ENABLED_BIT) != 0u {
              let L = view_bindings::lights.directional_lights[i].direction_to_light;
@@ -184,7 +184,7 @@ index 5065e10..767d99d 100644
          // R = vec3<f32>(0.0) // doesn't really matter
          // F_ab = vec2<f32>(0.1)
          // F0 = vec3<f32>(0.0)
-+        // superfargoth patch (own: sun shadow early-out): the transmitted lobe shades with -N, so it
++        // openlands patch (own: sun shadow early-out): the transmitted lobe shades with -N, so it
 +        // gets its own gate (a leaf's sunlit side skips it, its shaded side fetches it).
 +        let transmitted_light_contrib =
 +            lighting::directional_light(i, &transmissive_lighting_input, enable_diffuse);
@@ -210,7 +210,7 @@ index 224fb0c..bf42f03 100644
      frag_coord_xy: vec2<f32>,
  ) -> f32 {
 -    @if(SHADOW_FILTER_METHOD_GAUSSIAN)
-+    // superfargoth patch (own: lamp shadow filter): 2x2 hardware PCF for point lights.
++    // openlands patch (own: lamp shadow filter): 2x2 hardware PCF for point lights.
 +    @if(POINT_SPOT_SHADOW_FILTER_HARDWARE_2X2)
 +    return sample_shadow_cubemap_hardware(light_local, depth, light_id);
 +    @elif(SHADOW_FILTER_METHOD_GAUSSIAN)
@@ -225,7 +225,7 @@ index 51610cd..442a2c9 100644
      mesh_view_bindings as view_bindings,
      shadow_sampling::{
          SPOT_SHADOW_TEXEL_SIZE, sample_shadow_cubemap, sample_shadow_cubemap_pcss,
-+        sample_shadow_map_hardware, // superfargoth patch (own: lamp shadow filter)
++        sample_shadow_map_hardware, // openlands patch (own: lamp shadow filter)
          sample_shadow_map, sample_shadow_map_pcss,
      }
  };
@@ -233,7 +233,7 @@ index 51610cd..442a2c9 100644
          );
      }
  
-+    // superfargoth patch (own: lamp shadow filter): 2x2 hardware PCF for spot lights, directional keeps the view's filter.
++    // openlands patch (own: lamp shadow filter): 2x2 hardware PCF for spot lights, directional keeps the view's filter.
 +    @if(POINT_SPOT_SHADOW_FILTER_HARDWARE_2X2)
 +    return sample_shadow_map_hardware(shadow_uv, depth, array_index);
 +    @else

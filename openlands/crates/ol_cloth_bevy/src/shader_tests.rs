@@ -1,6 +1,6 @@
 //! Shader checks without a graphics card (CONTRIBUTING "Tests and visual checks"): the cloth stages are linked by `wesl` against the
-//! vendored `bevy_pbr` modules, `sf_wind_bevy`'s wind module and `sf_cloth`'s shape as Bevy's shader cache does, and validated by naga, per
-//! def set (the harness is `sf_groundcover_bevy`'s `shader_tests.rs`). Plus: the uniform and the tag match Rust.
+//! vendored `bevy_pbr` modules, `ol_wind_bevy`'s wind module and `ol_cloth`'s shape as Bevy's shader cache does, and validated by naga, per
+//! def set (the harness is `ol_groundcover_bevy`'s `shader_tests.rs`). Plus: the uniform and the tag match Rust.
 
 use std::borrow::Cow;
 use std::path::PathBuf;
@@ -29,8 +29,8 @@ const SORTED_FRAGMENT_MAX_COUNT = 8;
 const SCREEN_SPACE_SPECULAR_TRANSMISSION_BLUR_TAPS = 8;
 const TONEMAPPING_LUT_TEXTURE_BINDING_INDEX = 20;
 const TONEMAPPING_LUT_SAMPLER_BINDING_INDEX = 21;
-const SF_WIND_GROUP = 3;
-const SF_WIND_BINDING = {WIND_BINDING};
+const OL_WIND_GROUP = 3;
+const OL_WIND_BINDING = {WIND_BINDING};
 "
     )
 }
@@ -62,19 +62,19 @@ impl wesl::Resolver for Files {
         if package == "constants" && path.components.is_empty() {
             return Ok(Cow::Owned(constants()));
         }
-        // `sf_wind::field` is `sf_wind::WESL` (registered under that path by `sf_wind_bevy`).
-        if package == "sf_wind" && path.components == ["field"] {
-            return Ok(Cow::Owned(read(crates().join("sf_wind/src/shaders/sf_wind.wesl"))));
+        // `ol_wind::field` is `ol_wind::WESL` (registered under that path by `ol_wind_bevy`).
+        if package == "ol_wind" && path.components == ["field"] {
+            return Ok(Cow::Owned(read(crates().join("ol_wind/src/shaders/ol_wind.wesl"))));
         }
         // Registered under that path by the plugin.
-        if package == "sf_cloth" && path.components == ["shape"] {
-            return Ok(Cow::Borrowed(sf_cloth::WESL));
+        if package == "ol_cloth" && path.components == ["shape"] {
+            return Ok(Cow::Borrowed(ol_cloth::WESL));
         }
         let mut file = match package {
             "bevy_pbr" | "bevy_render" | "bevy_core_pipeline" => vendor(package),
-            "sf_cloth_bevy" => PathBuf::from(CRATE).join("src"),
-            "sf_wind_bevy" => crates().join("sf_wind_bevy/src"),
-            "sf_surface_bevy" => crates().join("sf_surface_bevy/src"),
+            "ol_cloth_bevy" => PathBuf::from(CRATE).join("src"),
+            "ol_wind_bevy" => crates().join("ol_wind_bevy/src"),
+            "ol_surface_bevy" => crates().join("ol_surface_bevy/src"),
             _ => return Err(missing("unknown package")),
         };
         for c in &path.components {
@@ -121,14 +121,14 @@ fn compile(module: &str, defs: &[&str]) -> Result<naga::Module, String> {
     Ok(parsed)
 }
 
-const MAIN: &str = "sf_cloth_bevy::shaders::cloth";
-const PREPASS: &str = "sf_cloth_bevy::shaders::cloth_prepass";
+const MAIN: &str = "ol_cloth_bevy::shaders::cloth";
+const PREPASS: &str = "ol_cloth_bevy::shaders::cloth_prepass";
 
 /// A main-pass pipeline (Bevy 0.20 `mesh.rs` vertex defs; the instance index output is always on).
 const BASE: &[&str] =
     &["MESH_PIPELINE", "VERTEX_POSITIONS", "VERTEX_NORMALS", "VERTEX_UVS", "VERTEX_UVS_A", "VERTEX_OUTPUT_INSTANCE_INDEX"];
 
-/// The view features the game turns on (`sf_rockgen_bevy`'s HIGH set).
+/// The view features the game turns on (`ol_rockgen_bevy`'s HIGH set).
 const HIGH: &[&str] = &[
     "DEPTH_PREPASS",
     "NORMAL_PREPASS",
@@ -227,7 +227,7 @@ fn buffers_match_rust() {
     let expected = [("cloth", 0), ("corner", 192), ("across", 208), ("down", 224), ("normal", 240), ("hold", 256)];
     assert_eq!(offsets, expected.map(|(name, at)| (name.to_owned(), at)));
     assert_eq!(bound(102).size(module.to_ctx()), 16, "a list of vec4");
-    assert_eq!(bound(WIND_BINDING).size(module.to_ctx()) as usize, sf_wind_bevy::DATA_BYTES);
+    assert_eq!(bound(WIND_BINDING).size(module.to_ctx()) as usize, ol_wind_bevy::DATA_BYTES);
 }
 
 /// `cloth_seed` reads the bits [`crate::tag`] writes.
@@ -235,9 +235,9 @@ fn buffers_match_rust() {
 fn tag_layout_matches() {
     assert_eq!(crate::tag(0xabcd, 0x12), 0x0012_abcd);
     let shader = read(PathBuf::from(CRATE).join("src/shaders/cloth_common.wesl"));
-    let points = format!("const CLOTH_SLOT_POINTS: u32 = {}u;", sf_cloth::MAX_PARTICLES);
+    let points = format!("const CLOTH_SLOT_POINTS: u32 = {}u;", ol_cloth::MAX_PARTICLES);
     for has in ["f32(tag & 0xffffu) / 65536.0", "(tag >> 16u) & 0xffu", "(1u + 2u * CLOTH_SLOT_POINTS)", points.as_str()] {
         assert!(shader.contains(has), "{has}");
     }
-    assert_eq!(crate::near::SLOT_VEC4S, 1 + 2 * sf_cloth::MAX_PARTICLES);
+    assert_eq!(crate::near::SLOT_VEC4S, 1 + 2 * ol_cloth::MAX_PARTICLES);
 }

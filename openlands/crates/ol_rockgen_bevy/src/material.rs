@@ -1,7 +1,7 @@
 //! [`RockMaterial`]: Bevy's `StandardMaterial` (forward) extended by a world-axis triplanar projection of one
 //! PBR texture set (`shaders/rock.wesl`), so rock meshes need no UVs (rockgen.md "Materials").
 //!
-//! Non-bindless (one bind group per material, as `sf_lod_bevy`'s proxies): a rock field uses a handful of
+//! Non-bindless (one bind group per material, as `ol_lod_bevy`'s proxies): a rock field uses a handful of
 //! materials (texture sets × LOD levels), so batching across materials is not worth the bindless layout yet.
 
 use bevy_asset::{Asset, Handle};
@@ -16,7 +16,7 @@ use bevy_shader::ShaderRef;
 use crate::tunables as t;
 
 /// The embedded main-pass shader.
-pub const ROCK_SHADER: &str = "embedded://sf_rockgen_bevy/shaders/rock.wesl";
+pub const ROCK_SHADER: &str = "embedded://ol_rockgen_bevy/shaders/rock.wesl";
 
 // Flag bits of [`RockParams::flags`] (`rock.wesl` FLAG_*).
 pub const FLAG_ALBEDO: u32 = 1;
@@ -128,7 +128,7 @@ impl Default for RockMaterialSettings {
 
 impl RockMaterialSettings {
     /// The store's values (a def nobody registered keeps its default).
-    pub fn from_tunables(store: &sf_tunables::Tunables) -> Self {
+    pub fn from_tunables(store: &ol_tunables::Tunables) -> Self {
         Self {
             blend_sharpness: crate::read(store, &t::BLEND_SHARPNESS),
             hex_tiling: crate::read(store, &t::HEX_TILING),

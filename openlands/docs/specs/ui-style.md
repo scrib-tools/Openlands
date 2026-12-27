@@ -1,11 +1,11 @@
 # The look of every screen: "quiet"
 
 Decided by the owner on 2026-12-15 and again on 2026-12-25, after Red Dead Redemption 2. The rules here are the shared parts of
-`sf_ui_screens/src/kit.rs` and `widgets.rs` and the tokens of the theme `quiet`. A screen takes the parts and the tokens and sets **no
+`ol_ui_screens/src/kit.rs` and `widgets.rs` and the tokens of the theme `quiet`. A screen takes the parts and the tokens and sets **no
 colour, size, gap or font of its own**. Something missing: one line for lane `menu` in `docs/briefs/ui/<part>.md`; build it in
 your screen until it comes.
 
-A game may draw the same parts in other colours by a theme based on `quiet`; the shipped game does (`bevyrrowind/docs/specs/ui-golden.md`), so a colour is always a token.
+A game may draw the same parts in other colours by a theme based on `quiet`; the shipped game does (`scrib/docs/specs/ui-golden.md`), so a colour is always a token.
 
 A screen fills the window, or it is an object in the world (a book, a map in the hands). No small window floats over the game. The one exception is a
 question with yes and no.
@@ -25,7 +25,7 @@ question with yes and no.
 Gaps, `kit::GAP`: 4 inside a part, 8 between parts, 24 between groups, 48 between columns. No other number.
 Lengths of anything that holds text are `text_px`, so they grow with the player's text size.
 
-**The window's size.** The sizes here are for 1920x1080. On a larger window everything is drawn larger by the same share (`sf_ui::window_growth`),
+**The window's size.** The sizes here are for 1920x1080. On a larger window everything is drawn larger by the same share (`ol_ui::window_growth`),
 on a smaller one it keeps its size. Write px, not `vh`, for anything that holds text.
 
 ## Text: three sizes
@@ -80,7 +80,7 @@ frames from pictures, no small video behind a menu.
 
 ## Motion and sound
 
-Nothing moves on hover or focus. **No screen has sounds or a way in of its own**: `sf_ui_screens/src/feel.rs` tells what happened, and a
+Nothing moves on hover or focus. **No screen has sounds or a way in of its own**: `ol_ui_screens/src/feel.rs` tells what happened, and a
 `ui.feel` row says what it plays.
 
 | Row | When |
@@ -98,11 +98,11 @@ A screen without the kit's grid puts `ScreenBody` on its root. The bag keeps its
 
 The theme `quiet` is several sheets (`sheets` of the `ui.theme` record), applied in order: `theme.css` (tokens, what the old sheet needs
 taken off), `kit.css` (the shared parts), then one per part: `menu`, `pause`, `options`, `start`, `loot`, `talk`, `services`, `books`, `creation`, `person`,
-`magic`, `hud`, all in `bevyrrowind/base/ui/themes/quiet/`. A lane edits only its own. A rule there names the screen (`.sf-pause .sf-row`) and uses tokens.
+`magic`, `hud`, all in `scrib/base/ui/themes/quiet/`. A lane edits only its own. A rule there names the screen (`.sf-pause .sf-row`) and uses tokens.
 
 The old look (theme `morrowind`) stays a choice in Options: its colours, pictures and frames on the same grid. It is not kept up beyond readable text.
 
 ## Where to see it
 
-The page "shared parts" of the demo table (`sf_ui_screens/src/demo/sizes.rs`, `kit_page`) shows every part in every state. The clip test runs it at
+The page "shared parts" of the demo table (`ol_ui_screens/src/demo/sizes.rs`, `kit_page`) shows every part in every state. The clip test runs it at
 all text sizes under both sheets.

@@ -2,8 +2,8 @@
 //! joint fewer.
 
 use glam::{Affine3A, EulerRot, Mat4, Quat, Vec3};
-use sf_anim::{LocalPose, ModelPose, Skeleton, SourceJoint, Trs, local_to_model};
-use sf_character::{HumanoidBone, RigMap};
+use ol_anim::{LocalPose, ModelPose, Skeleton, SourceJoint, Trs, local_to_model};
+use ol_character::{HumanoidBone, RigMap};
 
 use crate::sample::made_up;
 use crate::{EvaluatedHuman, HumanModel, HumanRig, HumanShape, JointMap, evaluate, rig};
@@ -114,7 +114,7 @@ fn skinned(model: &HumanModel, who: &EvaluatedHuman, rig: &HumanRig, skeleton: &
         .iter()
         .map(|j| Mat4::from(pose.mats[skeleton.find(&j.name).expect("a joint of the skeleton")]) * Mat4::from_cols_array(&j.inverse_bind))
         .collect();
-    let at = |(p, s): (&[f32; 3], &sf_model::SkinVertex)| {
+    let at = |(p, s): (&[f32; 3], &ol_model::SkinVertex)| {
         (0..4).map(|i| palette[usize::from(s.joints[i])].transform_point3(Vec3::from(*p)) * s.weights[i]).sum::<Vec3>() * rig.scale
     };
     who.positions.iter().zip(&model.skin).map(at).collect()

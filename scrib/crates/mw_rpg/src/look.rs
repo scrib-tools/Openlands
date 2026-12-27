@@ -10,8 +10,8 @@
 
 use std::collections::HashMap;
 
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::look::{FULL, LookItem, LookRules};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::look::{FULL, LookItem, LookRules};
 use tes3::esp::{Armor, ArmorType, Clothing, ClothingType};
 
 /// Morrowind's body zones, bit `i` of [`LookItem::zones`].

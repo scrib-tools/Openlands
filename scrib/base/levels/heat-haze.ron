@@ -1,6 +1,6 @@
-// Synthetic test level (docs/specs/test-levels.md): hot air in front of straight lines (superfargoth heat-haze.md; visual check HAZE-1).
+// Synthetic test level (docs/specs/test-levels.md): hot air in front of straight lines (openlands heat-haze.md; visual check HAZE-1).
 // Meters, y up, x east, z south. What each kind of hot air looks like is its record in `records/heat.ron`. There are no flames: the
-// boxes and the dark slab only mark where it is hot. Open with `bevyrrowind scene level-heat-haze`.
+// boxes and the dark slab only mark where it is hot. Open with `scrib scene level-heat-haze`.
 (
     name: "heat-haze",
     description: "four plumes of hot air in front of a barred wall, a post before the largest, and a 30 m hot slab seen at a flat angle",

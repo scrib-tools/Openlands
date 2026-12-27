@@ -1,5 +1,5 @@
 //! W2 (audit 2026-12-20): the water's thin film on its ground (`water_thin_film.wesl`, Swash `water.wgsl:130,167,171`)
-//! run on the GPU against its CPU twin (`sf_water::{film_level, film_cover, film_shows}`) along a transect from dry
+//! run on the GPU against its CPU twin (`ol_water::{film_level, film_cover, film_shows}`) along a transect from dry
 //! ground into 2 m of water: the cover is 0 on dry ground and 1 in the water, the drawn level rides 0.8 mm above a film,
 //! and dry ground with no foam draws nothing.
 
@@ -69,7 +69,7 @@ fn the_thin_film_covers_water_and_leaves_dry_ground_on_the_gpu_as_on_the_cpu() {
     for (q, o) in queries.iter().zip(&out) {
         let [level, ground, foam, _] = *q;
         let depth = level - ground;
-        let (want_level, want_cover, want_shows) = (sf_water::film_level(level, ground), sf_water::film_cover(depth), sf_water::film_shows(sf_water::film_cover(depth), foam));
+        let (want_level, want_cover, want_shows) = (ol_water::film_level(level, ground), ol_water::film_cover(depth), ol_water::film_shows(ol_water::film_cover(depth), foam));
         assert!((o[0] - want_level).abs() < 1e-6, "level at {q:?}: GPU {} CPU {want_level}", o[0]);
         assert!((o[1] - want_cover).abs() < 1e-5, "cover at {q:?}: GPU {} CPU {want_cover}", o[1]);
         assert_eq!(o[2] > 0.5, want_shows, "shows at {q:?}");

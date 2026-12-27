@@ -1,5 +1,5 @@
-//! `sf_character::AssembledMesh` → Bevy `Mesh`: the same attribute mapping
-//! as `sf_model_bevy::skinned_submesh_to_mesh` (bake.md "Bevy mapping"), for
+//! `ol_character::AssembledMesh` → Bevy `Mesh`: the same attribute mapping
+//! as `ol_model_bevy::skinned_submesh_to_mesh` (bake.md "Bevy mapping"), for
 //! a merged outfit mesh instead of one cooked submesh.
 
 use bevy_asset::RenderAssetUsages;
@@ -7,8 +7,8 @@ use bevy_math::{Mat4, Vec3};
 use bevy_mesh::morph::{MAX_MORPH_WEIGHTS, MorphAttributes};
 use bevy_mesh::skinning::SkinnedMeshInverseBindposes;
 use bevy_mesh::{Indices, Mesh, PrimitiveTopology, VertexAttributeValues};
-use sf_character::{AssembledMesh, AssembledOutfit};
-use sf_model_bevy::{MAX_JOINTS, compression_args};
+use ol_character::{AssembledMesh, AssembledOutfit};
+use ol_model_bevy::{MAX_JOINTS, compression_args};
 
 /// Why an assembled outfit can't become Bevy meshes.
 #[derive(Debug, thiserror::Error)]

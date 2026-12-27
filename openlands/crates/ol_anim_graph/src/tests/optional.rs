@@ -219,7 +219,7 @@ fn adding_an_optional_source_recompiles_the_graph() {
     let products: Arc<RwLock<HashMap<String, Vec<u8>>>> = Arc::default();
     let anims: Arc<RwLock<HashMap<String, Vec<u8>>>> = Arc::default();
     products.write().unwrap().insert(skel.into(), s.to_bytes());
-    anims.write().unwrap().insert(sf_anim::steps::anim_subject(skel, "anims/loco.glb", "walk"), cycle(&s, "walk", 1.0, 1.2, 0.5, 0.5).to_bytes());
+    anims.write().unwrap().insert(ol_anim::steps::anim_subject(skel, "anims/loco.glb", "walk"), cycle(&s, "walk", 1.0, 1.2, 0.5, 0.5).to_bytes());
     let files = Arc::new(Files::default());
     let graph = r#"(clips: {"walk": "anims/loco.glb#walk", "walk_byo": (source: "byo/ual.glb#Walk_Loop", optional: true, fallback: Clip("walk"))},
         nodes: {"w": Clip(clip: "walk_byo")}, layers: [(node: "w")])"#;
@@ -227,7 +227,7 @@ fn adding_an_optional_source_recompiles_the_graph() {
     let dir = tempfile::tempdir().unwrap();
     let session = || {
         let mut baker = Baker::new(Store::open(dir.path()).unwrap(), files.clone());
-        baker.register(Stub(sf_anim::steps::SKELETON_COOK, products.clone())).register(Stub(sf_anim::steps::ANIM_COOK, anims.clone()));
+        baker.register(Stub(ol_anim::steps::SKELETON_COOK, products.clone())).register(Stub(ol_anim::steps::ANIM_COOK, anims.clone()));
         AnimGraphCompileStep::register(Arc::new(ByoRules), &mut baker);
         baker
     };
@@ -252,7 +252,7 @@ fn adding_an_optional_source_recompiles_the_graph() {
     anims
         .write()
         .unwrap()
-        .insert(sf_anim::steps::anim_subject(skel, "byo/ual.glb", "Walk_Loop"), cycle(&s, "Walk_Loop", 1.1, 1.3, 0.5, 0.5).to_bytes());
+        .insert(ol_anim::steps::anim_subject(skel, "byo/ual.glb", "Walk_Loop"), cycle(&s, "Walk_Loop", 1.1, 1.3, 0.5, 0.5).to_bytes());
     let added = session();
     assert_eq!(added.bake(std::slice::from_ref(&key)).failures().count(), 0);
     assert_eq!(added.step_stats()[ANIMGRAPH_COMPILE].built, 1);
@@ -293,7 +293,7 @@ fn data_clips_add_slots_without_a_graph_edit_and_recompile_on_change() {
     let anims: Arc<RwLock<HashMap<String, Vec<u8>>>> = Arc::default();
     products.write().unwrap().insert(skel.into(), s.to_bytes());
     for (file, clip) in [("anims/loco.glb", "walk"), ("anims/sit.glb", "sit_a"), ("anims/sit.glb", "sit_b")] {
-        anims.write().unwrap().insert(sf_anim::steps::anim_subject(skel, file, clip), cycle(&s, clip, 1.0, 1.2, 0.5, 0.5).to_bytes());
+        anims.write().unwrap().insert(ol_anim::steps::anim_subject(skel, file, clip), cycle(&s, clip, 1.0, 1.2, 0.5, 0.5).to_bytes());
     }
     let files = Arc::new(Files::default());
     files.0.write().unwrap().insert("anims/sit.glb".into(), b"glb".to_vec());
@@ -304,7 +304,7 @@ fn data_clips_add_slots_without_a_graph_edit_and_recompile_on_change() {
     let dir = tempfile::tempdir().unwrap();
     let session = || {
         let mut baker = Baker::new(Store::open(dir.path()).unwrap(), files.clone());
-        baker.register(Stub(sf_anim::steps::SKELETON_COOK, products.clone())).register(Stub(sf_anim::steps::ANIM_COOK, anims.clone()));
+        baker.register(Stub(ol_anim::steps::SKELETON_COOK, products.clone())).register(Stub(ol_anim::steps::ANIM_COOK, anims.clone()));
         AnimGraphCompileStep::register(Arc::new(DataRules(data.clone())), &mut baker);
         baker
     };

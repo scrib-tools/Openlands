@@ -1,4 +1,4 @@
-//! Buying spells on `sf_rpg::service`'s list path (services-adapter.md "Spell purchase", slice A5): the seller's spells the
+//! Buying spells on `ol_rpg::service`'s list path (services-adapter.md "Spell purchase", slice A5): the seller's spells the
 //! player lacks as priced rows ([`spell_entries`]) and the purchase re-checked now ([`spell_purchase`]).
 //! [`crate::MwServiceRules`] calls these for `mw.spells` with the host's [`SpellSale`]; the host applies the effects
 //! (`mw_rpg_bevy` `dialogue/services.rs`: `Grant` teaches the spell).
@@ -9,8 +9,8 @@
 //! seller's pool, the list again). The price is [`crate::spell_price`].
 
 use mw_stats::MwGmst;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::service::{EntryDetail, EntryId, EntryRefusal, EntryState, LabelRef, ServiceEffect, ServiceEntry};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::service::{EntryDetail, EntryId, EntryRefusal, EntryState, LabelRef, ServiceEffect, ServiceEntry};
 use tes3::esp::{Npc, Race, Spell, SpellType};
 
 use crate::services::{BarterTerms, SpellPriceIn, spell_price};

@@ -13,7 +13,7 @@
 //! placed past its loop's end would play out to the clip's end and park
 //! there, frozen (walkers5: torch-bearers' frozen walk lanes).
 
-use sf_anim::{Clip, SyncMarker};
+use ol_anim::{Clip, SyncMarker};
 
 /// The section a playhead loops in.
 pub(crate) fn loop_span(clip: &Clip, looping: bool) -> (f32, f32) {

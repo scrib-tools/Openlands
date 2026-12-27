@@ -187,7 +187,7 @@ impl RenderVisibilityRanges {
     }
 }
 
-// superfargoth patch (own): incremental VisibilityRange extraction (O(changed + removed)
+// openlands patch (own): incremental VisibilityRange extraction (O(changed + removed)
 // instead of clearing and re-hashing all ~28k VisibilityRange entities on ExtractSchedule).
 /// Extracts changed and removed [`VisibilityRange`] components from the main
 /// world to the render world and updates [`RenderVisibilityRanges`] incrementally.

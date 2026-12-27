@@ -1,11 +1,11 @@
 //! IN-THROW is reachable (scene `level-perception-throw`): the shipped level has things to pick up within a throw of the
 //! guard, and an average player's throw of any of them passes the gates of `interact.impact.*`, falling included. The grab
-//! by the prompt and the strike itself are tested in `mw_interaction_bevy` `carry` and `sf_interaction_bevy` `tests_strike`.
+//! by the prompt and the strike itself are tested in `mw_interaction_bevy` `carry` and `ol_interaction_bevy` `tests_strike`.
 
 use bevy::math::Vec3;
 use mw_physics::{DEFAULT_STRENGTH, holder_limits};
-use sf_interaction_bevy::sf_interaction::{InteractParams, body_damage};
-use sf_physics_bevy::sf_physics::CarryParams;
+use ol_interaction_bevy::ol_interaction::{InteractParams, body_damage};
+use ol_physics_bevy::ol_physics::CarryParams;
 
 /// How far from the guard the player stands at the items, metres: a throw at chest height lands about this far.
 const NEAR_M: f32 = 3.0;

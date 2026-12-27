@@ -1,5 +1,5 @@
 //! `view --model <nif> --skinned --animate [--skeleton <nif>]`: a cooked
-//! skinned model on an `sf_anim_bevy` rig, playing its baked graph
+//! skinned model on an `ol_anim_bevy` rig, playing its baked graph
 //! (`mw_bake::anim::AnimLibrary`: skeleton, compiled graph, clips).
 //! Creatures use their own NIF as skeleton (`mw_creature` graph); body parts
 //! take `--skeleton meshes/base_anim.nif` (`mw_humanoid`).
@@ -10,7 +10,7 @@
 //! H `hit`, J `knockdown`, X `dead`; G skeleton gizmos, L cycles the LOD
 //! tier (auto, A0-A3). Events (footsteps, attack windows) are logged.
 //!
-//! Until `sf_character_bevy` assembles dressed actors this is the viewer
+//! Until `ol_character_bevy` assembles dressed actors this is the viewer
 //! path for animated actors; it replaces `skinned_view`'s NIF skeleton.
 
 use std::collections::HashMap;
@@ -19,15 +19,15 @@ use std::sync::Arc;
 use bevy::prelude::*;
 use mw_assets::SharedVfs;
 use mw_bake::anim::AnimLibrary;
-use sf_anim_bevy::{AnimAsset, AnimEvent, AnimGizmos, AnimLod, AnimRootMotion, AnimTier, Animator, SkeletonBinding, spawn_rig};
-use sf_bake::{Manifest, Store};
-use sf_model_bevy::{CookedModelAsset, resolve_joints, spawn_skinned};
+use ol_anim_bevy::{AnimAsset, AnimEvent, AnimGizmos, AnimLod, AnimRootMotion, AnimTier, Animator, SkeletonBinding, spawn_rig};
+use ol_bake::{Manifest, Store};
+use ol_model_bevy::{CookedModelAsset, resolve_joints, spawn_skinned};
 
 pub struct AnimViewPlugin;
 
 impl Plugin for AnimViewPlugin {
     fn build(&self, app: &mut App) {
-        app.add_plugins(sf_anim_bevy::SfAnimPlugin)
+        app.add_plugins(ol_anim_bevy::OlAnimPlugin)
             .insert_resource(AnimGizmos { enabled: true })
             .init_resource::<Drive>()
             .add_systems(Startup, gizmos_on_top)
@@ -53,7 +53,7 @@ impl AnimViews {
     }
 
     /// The third-person graph baked for `skeleton` (first-person graphs and
-    /// view models are left for `sf_character_bevy`).
+    /// view models are left for `ol_character_bevy`).
     fn asset(&mut self, skeleton: &str) -> Result<Arc<AnimAsset>, String> {
         let library = &self.library;
         self.assets
@@ -63,7 +63,7 @@ impl AnimViews {
                 let (graph, subject) = graphs
                     .iter()
                     .find(|(g, _)| !g.contains("first_person"))
-                    .ok_or_else(|| format!("no graph baked for {skeleton} (run `bevyrrowind bake`; baked: {graphs:?})"))?;
+                    .ok_or_else(|| format!("no graph baked for {skeleton} (run `scrib bake`; baked: {graphs:?})"))?;
                 let a = library.load(subject, graph).map_err(|e| e.to_string())?;
                 info!("anim view: {skeleton}: {graph}, {} joints, {} clips", a.skeleton.len(), a.clips.len());
                 AnimAsset::new(a.skeleton, a.graph, a.clips).map(Arc::new).map_err(|e| e.to_string())

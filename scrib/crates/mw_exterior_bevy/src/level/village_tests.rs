@@ -1,10 +1,10 @@
 //! The village (`levels/village.ron`, owner check IN-VILLAGE) over the real install and the last bake (skips without them).
 
 use bevy::math::Vec3;
-use sf_people_bevy::doing::LifePlaces;
-use sf_ai::ActorKey;
-use sf_ai_bevy::{AiActor, AiDirectives, AiSchedules};
-use sf_scenekit_bevy::{ActiveKit, KitActions};
+use ol_people_bevy::doing::LifePlaces;
+use ol_ai::ActorKey;
+use ol_ai_bevy::{AiActor, AiDirectives, AiSchedules};
+use ol_scenekit_bevy::{ActiveKit, KitActions};
 
 use super::live::{HZ, LiveLevel};
 
@@ -40,7 +40,7 @@ fn the_village_loads_and_its_people_choose() {
     let mut choosing = 0;
     for (name, key) in &people {
         assert!(schedules.rules().schedule_of(*key).is_some(), "{name} keeps no hours");
-        let doing = stacks.get(*key).and_then(sf_ai::doing_of);
+        let doing = stacks.get(*key).and_then(ol_ai::doing_of);
         println!("{name}: {}", doing.map_or("nothing", |d| d.activity.as_str()));
         choosing += usize::from(doing.is_some());
     }
@@ -69,7 +69,7 @@ fn the_village_loads_and_its_people_choose() {
         live.press(row);
     }
     let world = live.app.world_mut();
-    let things = world.query::<&sf_physics_bevy::ItemPivot>().iter(world).count();
+    let things = world.query::<&ol_physics_bevy::ItemPivot>().iter(world).count();
     println!("{things} things in the world (without any nobody can drink)");
     // What they are at in the evening, by chance: printed only.
     let mut seen = std::collections::BTreeMap::<String, usize>::new();
@@ -78,7 +78,7 @@ fn the_village_loads_and_its_people_choose() {
             live.app.update();
         }
         let stacks = live.app.world().resource::<AiDirectives>();
-        for d in people.iter().filter_map(|(_, key)| stacks.get(*key).and_then(sf_ai::doing_of)) {
+        for d in people.iter().filter_map(|(_, key)| stacks.get(*key).and_then(ol_ai::doing_of)) {
             *seen.entry(d.activity.as_str().to_owned()).or_default() += 1;
         }
     }

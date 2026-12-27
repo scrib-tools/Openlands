@@ -1,5 +1,5 @@
 //! The trample's CPU twin (slice GC-M3; `shaders/groundcover_common.wesl` `trample_of`, `trample`, `pressed`):
-//! mesh groundcover pushed down and aside by the trail ring's press (A, GC-T1; `sf_surface_bevy::view`
+//! mesh groundcover pushed down and aside by the trail ring's press (A, GC-T1; `ol_surface_bevy::view`
 //! `surface_press_now` / `surface_press_then`). One press per instance, read at its root (every vertex of a
 //! plant agrees): the press and its forward differences one ring texel to +X and +Z, three fetches when pressed
 //! (one when not), and the same again from last frame's ring for the prepass's motion vectors.
@@ -9,7 +9,7 @@
 //! usual interactive-foliage bend: a per-instance tilt about the root driven by an interaction map around the
 //! camera). The push runs down the press gradient, away from the
 //! foot or body; where the press has no slope (a stamp's centre, under a lying body) each plant falls its own
-//! way, by its wind phase, blended in at the weight of the press's resolution (`sf_surface::trail::PRESS_FLOOR`),
+//! way, by its wind phase, blended in at the weight of the press's resolution (`ol_surface::trail::PRESS_FLOOR`),
 //! so the direction turns smoothly instead of snapping.
 
 use bevy_math::{Vec2, Vec3};

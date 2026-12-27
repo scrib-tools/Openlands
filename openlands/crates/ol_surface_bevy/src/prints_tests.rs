@@ -4,11 +4,11 @@
 use bevy_camera::Camera;
 use bevy_math::{IVec2, IVec4, Vec2, Vec3, Vec4};
 use bevy_transform::components::GlobalTransform;
-use sf_records::RecordId;
-use sf_surface::print::{Held, Look, MAX_MARKS, Memory, PICTURE_SIZE, PRINT_PARAM_SLOTS, PRINT_RING_SIZE, Part, Picture, PrintShape, print_window_min};
-use sf_surface::trail::FOOT_HALF_M;
-use sf_tunables::{AnyDef, SetBy, Value};
-use sf_tunables_bevy::{Tunables, TunablesPlugin};
+use ol_records::RecordId;
+use ol_surface::print::{Held, Look, MAX_MARKS, Memory, PICTURE_SIZE, PRINT_PARAM_SLOTS, PRINT_RING_SIZE, Part, Picture, PrintShape, print_window_min};
+use ol_surface::trail::FOOT_HALF_M;
+use ol_tunables::{AnyDef, SetBy, Value};
+use ol_tunables_bevy::{Tunables, TunablesPlugin};
 
 use crate::prints::{PRINTS_ENABLED, PRINTS_MEMORY, PRINTS_RELIEF, PRINTS_SCALE, PrintFrame, PrintMark, PrintSettings, PrintShapes};
 use crate::{SurfaceOrigin, SurfaceUniform, SurfaceWeatherCamera};
@@ -113,16 +113,16 @@ fn prints_pass_compiles_and_matches_the_cpu_twin() {
     let naga::TypeInner::Struct { span, .. } = params.1.inner else { panic!("PrintParams is a struct") };
     assert_eq!(span as usize, PRINT_PARAM_SLOTS * 16);
     assert!(src.contains(&format!("marks: array<Mark, {MAX_MARKS}>")));
-    assert!(src.contains(&format!("const ZONE_FADE: f32 = {:?};", sf_surface::print::ZONE_FADE)));
+    assert!(src.contains(&format!("const ZONE_FADE: f32 = {:?};", ol_surface::print::ZONE_FADE)));
     let layer = include_str!("layer.wesl");
     for (name, value) in [
-        ("ZONE_GAIN", sf_surface::print::ZONE_GAIN),
-        ("OPAQUE_M", sf_surface::print::PRINT_OPAQUE_M),
-        ("MAX_SLOPE", sf_surface::print::PRINT_MAX_SLOPE),
+        ("ZONE_GAIN", ol_surface::print::ZONE_GAIN),
+        ("OPAQUE_M", ol_surface::print::PRINT_OPAQUE_M),
+        ("MAX_SLOPE", ol_surface::print::PRINT_MAX_SLOPE),
     ] {
         assert!(layer.contains(&format!("const PRINT_{name}: f32 = {value:?};")), "{name}");
     }
-    assert!(src.contains(&format!("const ZONE_GAIN: f32 = {:?};", sf_surface::print::ZONE_GAIN)));
+    assert!(src.contains(&format!("const ZONE_GAIN: f32 = {:?};", ol_surface::print::ZONE_GAIN)));
 }
 
 /// The real pass on an adapter gives the CPU twin's ring: fresh marks, a move of the window with

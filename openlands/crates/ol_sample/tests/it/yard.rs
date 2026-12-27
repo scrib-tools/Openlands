@@ -1,7 +1,7 @@
 //! The yard (`records/yard.ron`): its door is locked without the key and opens with it, the quest goes from Finn over Gwen to the
 //! reward, his for the truth or hers for the lie, and counts too when she was freed first.
 
-use sf_interaction_bevy::Doors;
+use ol_interaction_bevy::Doors;
 
 use super::*;
 

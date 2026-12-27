@@ -1,8 +1,8 @@
-//! What the code says to the graphs (`bevyrrowind/base/animation/graphs/*.animgraph.ron`): their files, the parameters
+//! What the code says to the graphs (`scrib/base/animation/graphs/*.animgraph.ron`): their files, the parameters
 //! it sets, the slots it plays clips in and the states it looks at. What a graph does with them (clips, conditions,
 //! blends) is in the files, and nothing here may say it again.
 
-use sf_anim_graph::asset::{GraphAsset, NodeSpec, parse_graph};
+use ol_anim_graph::asset::{GraphAsset, NodeSpec, parse_graph};
 
 /// Which graph a body gets.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -61,7 +61,7 @@ pub mod params {
     /// Turn rate in place, rad/s, positive to the left.
     pub const TURN: &str = "turn";
     /// Humanoids with turn clips ([`super::gaits::TURNS`]), Float: the turn in place to play (its place in the list + 1),
-    /// 0 none. The host that sets it draws the turn ([`sf_controller_bevy`](../../sf_controller_bevy) `TurnClipNames`).
+    /// 0 none. The host that sets it draws the turn ([`ol_controller_bevy`](../../ol_controller_bevy) `TurnClipNames`).
     pub const TURN_CLIP: &str = "turn_clip";
     /// [`super::Stance`] as a number ([`super::sent`]).
     pub const STANCE: &str = "stance";
@@ -254,9 +254,9 @@ impl Stance {
     /// staff and spear → [`TwoWide`](Self::TwoWide); crossbow →
     /// [`Crossbow`](Self::Crossbow). Ammunition is never wielded
     /// (hand-to-hand).
-    pub fn of_weapon(readiness: sf_character::Readiness, weapon: Option<tes3::esp::WeaponType>) -> Self {
+    pub fn of_weapon(readiness: ol_character::Readiness, weapon: Option<tes3::esp::WeaponType>) -> Self {
         use tes3::esp::WeaponType as W;
-        if readiness == sf_character::Readiness::Sheathed {
+        if readiness == ol_character::Readiness::Sheathed {
             return Self::None;
         }
         match weapon {

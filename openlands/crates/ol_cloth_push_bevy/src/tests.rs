@@ -5,15 +5,15 @@ use std::time::Duration;
 use bevy::prelude::*;
 use bevy::render::storage::ShaderBuffer;
 use bevy::time::TimeUpdateStrategy;
-use sf_action::{CharacterId, RuleKey, TagId, Tick};
-use sf_cloth_bevy::{Cloth, ClothLibrary, ClothPlugin};
-use sf_combat::projectile::{Impacts, Launch, ProjectileSpec, WorldHit};
-use sf_controller::MoverParams;
-use sf_physics::{BodyDesc, BodyKind, CharacterShape, Layer, ShapeRef};
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_wind_bevy::{WindField, WindPlugin};
-use sf_world::WorldspaceId;
+use ol_action::{CharacterId, RuleKey, TagId, Tick};
+use ol_cloth_bevy::{Cloth, ClothLibrary, ClothPlugin};
+use ol_combat::projectile::{Impacts, Launch, ProjectileSpec, WorldHit};
+use ol_controller::MoverParams;
+use ol_physics::{BodyDesc, BodyKind, CharacterShape, Layer, ShapeRef};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_wind_bevy::{WindField, WindPlugin};
+use ol_world::WorldspaceId;
 
 use super::*;
 
@@ -40,7 +40,7 @@ fn flag(frame_ms: u64) -> (App, Entity) {
         .init_asset::<ShaderBuffer>()
         .add_plugins((WindPlugin::default(), ClothPlugin, ClothPushPlugin));
     let mut db = RecordDb::new();
-    sf_cloth::register_kinds(&mut db).unwrap();
+    ol_cloth::register_kinds(&mut db).unwrap();
     let source = db.add_source("test", &[]);
     assert!(apply_record_file(&mut db, source, PENNON, RecordFormat::Ron).unwrap().errors.is_empty());
     assert!(app.world_mut().resource_mut::<ClothLibrary>().0.refill(&db).is_empty());
@@ -168,7 +168,7 @@ fn physics(kind: BodyKind, from: WorldPos, speed: Vec3) -> impl FnOnce(&mut App)
         let mut physics = Physics::default();
         let params = physics.params.clone();
         let world = physics.worlds.get_or_create(&ws, WorldPos::ORIGIN, &params);
-        let id = world.insert(&BodyDesc::new(kind, sf_coords::WorldTransform::from_pos(from), ShapeRef::Sphere(0.15), Layer::PROP));
+        let id = world.insert(&BodyDesc::new(kind, ol_coords::WorldTransform::from_pos(from), ShapeRef::Sphere(0.15), Layer::PROP));
         world.set_velocity(id, speed, Vec3::ZERO);
         physics.worlds.set_active(Some(ws));
         app.insert_resource(physics).add_systems(FixedUpdate, (|mut p: ResMut<Physics>| p.worlds.step()).in_set(PhysicsSystems::Step));

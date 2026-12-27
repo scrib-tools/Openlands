@@ -1,6 +1,6 @@
-//! The Morrowind navmesh adapter (`superfargoth/docs/specs/nav.md` "Bake", "Doors";
+//! The Morrowind navmesh adapter (`openlands/docs/specs/nav.md` "Bake", "Doors";
 //! `docs/specs/ai-adapter.md` "Navigation"): [`MwNavSource`], the [`NavGeometrySource`] the
-//! framework's `nav.*` steps (`sf_nav_bake`) bake from, and [`bake_nav`], the `bevyrrowind bake`
+//! framework's `nav.*` steps (`ol_nav_bake`) bake from, and [`bake_nav`], the `scrib bake`
 //! pass.
 //!
 //! - **Regions**: one per worldspace, origin the world origin (every Morrowind worldspace fits
@@ -58,24 +58,24 @@ use glam::{Quat, Vec2, Vec3, Vec3Swizzles};
 use mw_ai::pathgrid::{CellKey, PathGrids};
 use mw_world::{MwWorldSource, SourceOptions, ids};
 use serde::{Deserialize, Serialize};
-use sf_action::{CharacterParams, Origin, RuleSet, RuleSetBuilder};
-use sf_bake::{BakeError, Baker, DecodeStats, Decoded, PlanCx, ProductKey, RunCx, Step, StepStats};
-use sf_controller::steps::COLLISION_COOK;
-use sf_controller::{CollisionMesh, MoverParams};
-use sf_coords::WorldPos;
-use sf_nav::agents::{Agent, Agents, KIND};
-use sf_nav::{
+use ol_action::{CharacterParams, Origin, RuleSet, RuleSetBuilder};
+use ol_bake::{BakeError, Baker, DecodeStats, Decoded, PlanCx, ProductKey, RunCx, Step, StepStats};
+use ol_controller::steps::COLLISION_COOK;
+use ol_controller::{CollisionMesh, MoverParams};
+use ol_coords::WorldPos;
+use ol_nav::agents::{Agent, Agents, KIND};
+use ol_nav::{
     AgentClass, AgentClassId, AreaDef, AreaId, AreaTable, AreaVolume, BuildConfig, DoorApproach,
     LinkRules, MAX_CLASSES, NavDoorId, NavLinks, PolyFlags, RouteBuildRules, TileInput,
 };
-use sf_nav_bake::links::{link_rules, links_enabled, traverse_envelope};
-use sf_nav_bake::{DoorVolume, NavBake, NavBakeConfig, NavGeometrySource, NavRegion, NavTileBounds, NavTileSource, route_build_rules};
-use sf_records::{RecordDb, RecordId};
-use sf_terrain::TileCoord;
-use sf_terrain::bake::{TILE_STEP, parse_tile_subject, tile_subject};
-use sf_tunables::Tunables;
-use sf_vfs::{Vfs, VfsPath};
-use sf_world::{Location, Placement, PlacementClass, PlacementFlags, PlacementId, WorldspaceId};
+use ol_nav_bake::links::{link_rules, links_enabled, traverse_envelope};
+use ol_nav_bake::{DoorVolume, NavBake, NavBakeConfig, NavGeometrySource, NavRegion, NavTileBounds, NavTileSource, route_build_rules};
+use ol_records::{RecordDb, RecordId};
+use ol_terrain::TileCoord;
+use ol_terrain::bake::{TILE_STEP, parse_tile_subject, tile_subject};
+use ol_tunables::Tunables;
+use ol_vfs::{Vfs, VfsPath};
+use ol_world::{Location, Placement, PlacementClass, PlacementFlags, PlacementId, WorldspaceId};
 use live::{AGENTS_STEP, AGENTS_SUBJECT, AgentsStep, SPACE_STEP, SpaceFacts, SpaceStep};
 use tes3::esp::{Cell, GameSetting, GameSettingValue, Landscape};
 
@@ -95,8 +95,8 @@ const DOOR_FLOOR_SLACK: f32 = 0.5;
 pub const APPROACH_RADIUS: f32 = 6.0;
 /// `fSwimHeightScale` when the game settings don't have it (`Morrowind.esm`'s value).
 const DEFAULT_SWIM_HEIGHT_SCALE: f32 = 0.9;
-/// Level-0 terrain sample spacing, meters (`sf_terrain` `BASE_SPACING`).
-const TERRAIN_SPACING: f32 = sf_terrain::BASE_SPACING;
+/// Level-0 terrain sample spacing, meters (`ol_terrain` `BASE_SPACING`).
+const TERRAIN_SPACING: f32 = ol_terrain::BASE_SPACING;
 /// Bump when this module's geometry rules change (part of every cell product).
 /// 2: activators and containers are geometry (NV16).
 const RULES_VERSION: u32 = 2;
@@ -120,18 +120,18 @@ const BASE_AGENTS: &str = "records/nav_agents.ron";
 pub fn agents(db: Option<&RecordDb>) -> Agents {
     let slope = MoverParams::default().max_slope_deg;
     if let Some(db) = db {
-        return sf_nav::agents::agents(db, slope);
+        return ol_nav::agents::agents(db, slope);
     }
     let mut db = RecordDb::new();
     let failed = base_agents(&mut db);
-    let mut out = sf_nav::agents::agents(&db, slope);
+    let mut out = ol_nav::agents::agents(&db, slope);
     out.refused.extend(failed.into_iter().map(|why| (RecordId::new(BASE_AGENTS), why)));
     out
 }
 
 /// Reads the shipped agents into `db`; what failed.
 fn base_agents(db: &mut RecordDb) -> Vec<String> {
-    if let Err(e) = sf_nav::agents::register_kinds(db) {
+    if let Err(e) = ol_nav::agents::register_kinds(db) {
         return vec![e.to_string()];
     }
     let source = db.add_source("mw", &[]);
@@ -139,7 +139,7 @@ fn base_agents(db: &mut RecordDb) -> Vec<String> {
         Ok(text) => text,
         Err(e) => return vec![e.to_string()],
     };
-    match sf_records::apply_record_file(db, source, &text, sf_records::RecordFormat::Ron) {
+    match ol_records::apply_record_file(db, source, &text, ol_records::RecordFormat::Ron) {
         Ok(outcome) => outcome.errors.iter().map(ToString::to_string).collect(),
         Err(e) => vec![e.to_string()],
     }
@@ -191,7 +191,7 @@ impl LinkMoves {
 fn move_rules(vfs: &Vfs) -> Result<RuleSet, String> {
     // A rule may name one of another file, so each file is judged with the lowest (the framework's) version of the other,
     // and a mod's that breaks the set is left out for the one below it.
-    let paths = [sf_action::BASE_RULES_PATH, sf_action::TRAVERSAL_RULES_PATH];
+    let paths = [ol_action::BASE_RULES_PATH, ol_action::TRAVERSAL_RULES_PATH];
     let build = |texts: &[String; 2]| {
         let mut set = RuleSetBuilder::new();
         for text in texts {
@@ -240,7 +240,7 @@ impl NavSetup {
     /// As [`LinkMoves::new`].
     pub fn new(vfs: &Vfs, t: &Tunables) -> Result<Self, String> {
         let moves = links_enabled(t).then(|| LinkMoves::new(vfs, t)).transpose()?;
-        Ok(Self { moves, routes: route_build_rules(t), start_radius: sf_nav_bake::area::start_radius(t) })
+        Ok(Self { moves, routes: route_build_rules(t), start_radius: ol_nav_bake::area::start_radius(t) })
     }
 }
 
@@ -426,7 +426,7 @@ impl NavSpace {
             None => return None,
         };
         #[allow(clippy::cast_precision_loss, reason = "512 quads")]
-        let tile = sf_terrain::TILE_QUADS as f32 * TERRAIN_SPACING;
+        let tile = ol_terrain::TILE_QUADS as f32 * TERRAIN_SPACING;
         for &(tx, tz) in input.terrain {
             let o = WorldPos::ORIGIN.delta_f32(TileCoord::new(0, tx, tz).origin()).xz();
             for x in cell_range(o.x, o.x + tile - 1e-3, NAV_CELL) {
@@ -592,7 +592,7 @@ const LIVE_SHARE: usize = 8; // tunables: const (the capacity of a cache, no par
 pub(crate) struct GeometryCache {
     cells: Decoded<NavCell>,
     meshes: Decoded<Option<CollisionMesh>>,
-    heights: Decoded<sf_terrain::HeightTile>,
+    heights: Decoded<ol_terrain::HeightTile>,
 }
 
 impl Default for GeometryCache {
@@ -625,9 +625,9 @@ impl GeometryCache {
         })
     }
 
-    fn height(&self, cx: &mut RunCx<'_>, subject: &str) -> Result<Arc<sf_terrain::HeightTile>, BakeError> {
+    fn height(&self, cx: &mut RunCx<'_>, subject: &str) -> Result<Arc<ol_terrain::HeightTile>, BakeError> {
         self.heights.read(cx, (TILE_STEP, subject), |b| {
-            let tile = sf_terrain::TileProduct::from_bytes(b).map_err(|e| e.to_string())?.height_tile();
+            let tile = ol_terrain::TileProduct::from_bytes(b).map_err(|e| e.to_string())?.height_tile();
             let size = 4 * tile.heights.len();
             Ok((tile, size))
         })
@@ -715,9 +715,9 @@ fn push_mesh(input: &mut TileInput, mesh: &CollisionMesh, o: &NavObject, b: &Nav
 /// Appends the terrain tile's triangles over `b` (canonical main diagonal, +Y up), but for those with all three corners under
 /// `seabed`. Every vertex stays: heights are counted from the lowest one, so the tile's other ground keeps its own. True when
 /// there is ground here at all, left out or not.
-fn push_terrain(input: &mut TileInput, tile: &sf_terrain::HeightTile, b: &NavTileBounds, seabed: f32) -> bool {
+fn push_terrain(input: &mut TileInput, tile: &ol_terrain::HeightTile, b: &NavTileBounds, seabed: f32) -> bool {
     let origin = WorldPos::ORIGIN.delta_f32(tile.coord.origin());
-    let quads = sf_terrain::TILE_QUADS;
+    let quads = ol_terrain::TILE_QUADS;
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss, clippy::cast_precision_loss, reason = "clamped sample indices")]
     let range = |lo: f32, hi: f32, o: f32| {
         let i0 = ((lo - o) / TERRAIN_SPACING).floor().clamp(0.0, quads as f32) as usize;
@@ -1042,26 +1042,26 @@ pub fn bake_nav_of(baker: &mut Baker, db: &RecordDb, world: Arc<NavWorld>, setup
         report.failures.push((ProductKey::new(KIND, ""), Arc::new(BakeError::Other(why))));
     }
     let classes = build_configs(&agents.list, setup.moves.as_ref());
-    let backend = match sf_nav_recast::RecastBackend::new(sf_nav_recast::RecastConfig::new(classes.clone())) {
+    let backend = match ol_nav_recast::RecastBackend::new(ol_nav_recast::RecastConfig::new(classes.clone())) {
         Ok(b) => b,
         Err(e) => {
-            report.failures.push((ProductKey::new(sf_nav_bake::TILES, ""), Arc::new(BakeError::Other(e.to_string()))));
+            report.failures.push((ProductKey::new(ol_nav_bake::TILES, ""), Arc::new(BakeError::Other(e.to_string()))));
             return report;
         }
     };
-    let cfg = NavBakeConfig { classes, areas: areas(), backend_tag: sf_nav_recast::BAKE_TAG.into() };
+    let cfg = NavBakeConfig { classes, areas: areas(), backend_tag: ol_nav_recast::BAKE_TAG.into() };
     baker.register(AgentsStep::new(&cfg));
     let bake = match NavBake::new(source.clone(), Arc::new(backend), cfg) {
         Ok(b) => b,
         Err(e) => {
-            report.failures.push((ProductKey::new(sf_nav_bake::TILES, ""), Arc::new(BakeError::Other(e.to_string()))));
+            report.failures.push((ProductKey::new(ol_nav_bake::TILES, ""), Arc::new(BakeError::Other(e.to_string()))));
             return report;
         }
     };
     bake.register(baker);
     report.prepare = started.elapsed();
     // The links, and what a tile built later needs ([`live`]).
-    let mut lists: Vec<ProductKey> = [sf_nav_bake::LINKS, SPACE_STEP]
+    let mut lists: Vec<ProductKey> = [ol_nav_bake::LINKS, SPACE_STEP]
         .iter()
         .flat_map(|step| worldspaces.iter().map(|ws| ProductKey::new(*step, ws.as_str())))
         .collect();

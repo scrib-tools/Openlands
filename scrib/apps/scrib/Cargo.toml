@@ -1,6 +1,6 @@
 [package]
-name = "bevyrrowind"
-description = "Morrowind on superfargoth"
+name = "scrib"
+description = "Morrowind on Openlands"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -11,12 +11,12 @@ publish = false
 # skips Bevy entirely, plus Bevy's dev tools and asset hot reloading.
 # `cargo dev ...` (alias in .cargo/config.toml) turns it on. Never ship it.
 # `bevy/embedded_watcher`: shaders registered with `embedded_asset!` hot reload (Bevy's `embedded_asset!` docs; `bevy/dev` lacks it).
-# It builds its own full Bevy, beside the one `cargo test -p <any>` and `build -p bevyrrowind` share (both stay
+# It builds its own full Bevy, beside the one `cargo test -p <any>` and `build -p scrib` share (both stay
 # cached: switching rebuilds nothing). Not unifiable without changing shipped builds: `remote` sets
 # `bevy_tasks`/`bevy_platform` `async-io` (Bevy's executor then blocks on async-io's reactor) at Bevy's root,
 # `bevy/dynamic_linking` also sets `bevy_diagnostic/dynamic_linking` (no sysinfo), `bevy/dev` sets `file_watcher`
-# and `debug`. superfargoth/docs/build-perf.md "Feature unification" (build-speed BS1b, 2026-11-11).
-dev = ["bevy/dynamic_linking", "bevy/dev", "mw_viewers_bevy/clip_preview", "mw_game_core/dev", "mw_player_bevy/debug", "sf_ai_bevy/debug", "mw_boot_bevy/dev", "mw_audio_bevy/dev", "mw_interaction_bevy/dev", "sf_vfs/watch", "remote", "bevy/embedded_watcher"]
+# and `debug`. openlands/docs/build-perf.md "Feature unification" (build-speed BS1b, 2026-11-11).
+dev = ["bevy/dynamic_linking", "bevy/dev", "mw_viewers_bevy/clip_preview", "mw_game_core/dev", "mw_player_bevy/debug", "ol_ai_bevy/debug", "mw_boot_bevy/dev", "mw_audio_bevy/dev", "mw_interaction_bevy/dev", "ol_vfs/watch", "remote", "bevy/embedded_watcher"]
 # Delirium on by default again (2026-11-19): the no-game fork's own stand-in engine numbers replace the GTA IV program
 # it read from 2026-11-10 to 2026-11-19 (`mw_delirium::sim::install`). `--no-default-features` builds without it.
 default = ["delirium"]
@@ -32,17 +32,17 @@ delirium_push = ["delirium", "mw_exterior_bevy/delirium_push"]
 remote = ["bevy/bevy_remote", "mw_environment_bevy/remote", "mw_devtools_bevy/remote", "mw_viewers_bevy/remote"]
 # Ray-traced lighting (`view --rt`): Bevy Solari. Off by default: it forces
 # the deferred renderer at startup and needs a ray-tracing GPU.
-solari = ["sf_sky_bevy/solari", "bevy/bevy_solari", "mw_environment_bevy/solari"]
+solari = ["ol_sky_bevy/solari", "bevy/bevy_solari", "mw_environment_bevy/solari"]
 # NVIDIA DLSS: Super Resolution on the raster path (`view --dlss <quality>`) and,
 # with `solari`, Ray Reconstruction denoising `--rt`. Builds without NVIDIA's SDK; at
-# runtime needs the separate DLSS package in <exe>/dlss/ (../superfargoth/plugins/sf_dlss);
+# runtime needs the separate DLSS package in <exe>/dlss/ (../openlands/plugins/ol_dlss);
 # build.rs copies a locally built one there (dev only). "Ultra": `--features solari,dlss`.
-dlss = ["bevy/dlss", "sf_sky_bevy/dlss", "mw_environment_bevy/dlss", "mw_devtools_bevy/dlss"]
+dlss = ["bevy/dlss", "ol_sky_bevy/dlss", "mw_environment_bevy/dlss", "mw_devtools_bevy/dlss"]
 # CPU time per system: Chrome trace (`TRACE_CHROME=<file>`; `perf trace`), or Tracy.
 # Build into its own profile so the plain profiling exe stays: docs/perf.md.
 trace = ["bevy/trace_chrome"]
-# The same spans without the trace file: `BEVYRROWIND_SYSTEM_TIMES=<file>` sums them per system
-# (`sf_diag_bevy::system_times`, docs/perf.md).
+# The same spans without the trace file: `SCRIB_SYSTEM_TIMES=<file>` sums them per system
+# (`ol_diag_bevy::system_times`, docs/perf.md).
 system-times = ["bevy/trace", "bevy/debug"]
 tracy = ["bevy/trace_tracy"]
 
@@ -50,8 +50,8 @@ tracy = ["bevy/trace_tracy"]
 # Only what `src/` names directly; the game's systems come in through the `mw_*_bevy` crates
 # below (app-split.md slice 14a pruned the rest).
 # No Bevy feature the library crates don't already ask for (audio: mw_exterior_bevy, codecs: mw_audio_bevy):
-# the app is outside the hack, so one more here makes `build -p bevyrrowind` compile its own Bevy
-# (.config/hakari.toml, superfargoth/docs/build-perf.md "Feature unification").
+# the app is outside the hack, so one more here makes `build -p scrib` compile its own Bevy
+# (.config/hakari.toml, openlands/docs/build-perf.md "Feature unification").
 bevy = { workspace = true, features = ["3d", "ui", "dds", "tga", "bmp"] }
 clap.workspace = true
 glam.workspace = true
@@ -91,35 +91,35 @@ mw_weather.workspace = true
 mw_world.workspace = true
 mw_worldgen.workspace = true
 # Only for its `debug` feature under `dev` (AI plan + perception gizmos, AI3/AI26); the walkers pull it in.
-sf_ai_bevy.workspace = true
+ol_ai_bevy.workspace = true
 # `playtest <name>` (playtest.md): the test player, its game verbs, and when the world has streamed in.
 mw_playtest_bevy.workspace = true
-sf_app_bevy.workspace = true
-sf_playtest.workspace = true
-sf_playtest_bevy.workspace = true
-sf_world_bevy.workspace = true
-sf_atmos_bevy.workspace = true
-sf_bake.workspace = true
-sf_character_bevy = { workspace = true, features = ["world"] }
-sf_diag_bevy = { workspace = true, features = ["assets", "render"] }
+ol_app_bevy.workspace = true
+ol_playtest.workspace = true
+ol_playtest_bevy.workspace = true
+ol_world_bevy.workspace = true
+ol_atmos_bevy.workspace = true
+ol_bake.workspace = true
+ol_character_bevy = { workspace = true, features = ["world"] }
+ol_diag_bevy = { workspace = true, features = ["assets", "render"] }
 # Synthetic test levels (`level.rs`, TS1).
-sf_level.workspace = true
-sf_interaction.workspace = true
-sf_mods.workspace = true
-sf_records.workspace = true
+ol_level.workspace = true
+ol_interaction.workspace = true
+ol_mods.workspace = true
+ol_records.workspace = true
 # `view world:` library rocks (RG-P5a): `placed::read_libraries` of the baked `rockgen.library` products; `bake` and
 # `collision` are already on through mw_boot_bevy, so no new feature set.
-sf_rockgen = { workspace = true }
+ol_rockgen = { workspace = true }
 # `pcss`, `solari`: on for every member at the root workspace entry (feature unification).
-sf_sky_bevy.workspace = true
+ol_sky_bevy.workspace = true
 # `view world:` ground layers (WG-X3): the exterior bake's layer table and arrays (`bake::BakedTerrain`); `bake` is
 # already on through mw_bake, so no new feature set.
-sf_terrain = { workspace = true }
-sf_ui.workspace = true
-sf_vfs.workspace = true
+ol_terrain = { workspace = true }
+ol_ui.workspace = true
+ol_vfs.workspace = true
 # `view world:` (worldgen slice G1): runtime terrain tiles from a guide (Bevy-free).
-sf_worldgen.workspace = true
-sf_world = { workspace = true }
+ol_worldgen.workspace = true
+ol_world = { workspace = true }
 tes3 = { workspace = true, features = ["esp"] }
 # Test-scene registry (`scenes.ron`, `src/scenes.rs`); both already in the graph through Bevy.
 ron = "0.12"
@@ -130,22 +130,22 @@ toml.workspace = true
 # `travel_reach_tests.rs`: the whole game headless, a trip bought through its screens.
 mw_rpg.workspace = true
 mw_rpg_bevy.workspace = true
-sf_camera.workspace = true
-sf_camera_bevy.workspace = true
-sf_rpg.workspace = true
-sf_rpg_ui.workspace = true
-sf_travel_bevy.workspace = true
-sf_ui_bevy.workspace = true
-sf_ui_screens.workspace = true
+ol_camera.workspace = true
+ol_camera_bevy.workspace = true
+ol_rpg.workspace = true
+ol_rpg_ui.workspace = true
+ol_travel_bevy.workspace = true
+ol_ui_bevy.workspace = true
+ol_ui_screens.workspace = true
 tempfile.workspace = true
 # `tests/made_up_install.rs`: a content file and models written there.
 tes3 = { workspace = true, features = ["esp", "nif"] }
 # WA-11/WA-12's reachability tests (`src/waterline_reach_tests.rs`): the waterline drive and the lens over the real
 # coast; all four already in the graph through mw_environment_bevy (same entries, no new features).
 mw_water.workspace = true
-sf_coords.workspace = true
-sf_water.workspace = true
-sf_water_bevy.workspace = true
+ol_coords.workspace = true
+ol_water.workspace = true
+ol_water_bevy.workspace = true
 
 [lints]
 workspace = true

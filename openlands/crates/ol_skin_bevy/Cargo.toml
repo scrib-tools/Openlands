@@ -1,5 +1,5 @@
 [package]
-name = "sf_skin_bevy"
+name = "ol_skin_bevy"
 description = "Skin, eyes and hair that answer to light, on any character (skin-eyes-hair.md)"
 version.workspace = true
 edition.workspace = true
@@ -26,15 +26,15 @@ bevy_render.workspace = true
 bevy_shader.workspace = true
 ron.workspace = true
 serde.workspace = true
-sf_base.workspace = true
-sf_tunables.workspace = true
-sf_tunables_bevy.workspace = true
+ol_base.workspace = true
+ol_tunables.workspace = true
+ol_tunables_bevy.workspace = true
 thiserror.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]
 bevy = { workspace = true, features = ["3d", "png", "tonemapping_luts"] }
-# Shader checks without a graphics card (as sf_groundcover_bevy's).
+# Shader checks without a graphics card (as ol_groundcover_bevy's).
 naga = { workspace = true, features = ["wgsl-in"] }
 wesl = { workspace = true, features = ["naga-ext"] }
 # `render_tests.rs`: which adapter there is.

@@ -593,7 +593,7 @@ fn get_height(fx: f32, fy: f32, fz: f32, ics: f32, ch: f32, radius: i32, hp: &He
 const EV_UNDEF: i32 = -1;
 const EV_HULL: i32 = -2;
 
-// superfargoth patch (own: faster detail mesh, same bytes): upstream re-triangulates a polygon
+// openlands patch (own: faster detail mesh, same bytes): upstream re-triangulates a polygon
 // from nothing and measures every sample against every triangle for each point it adds. Points
 // are only ever appended, so both keep their work here instead: an edge's best point is carried
 // on from the points already looked at, an edge is found by its two points, and a sample is

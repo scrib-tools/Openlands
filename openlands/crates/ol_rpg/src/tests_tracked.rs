@@ -1,6 +1,6 @@
 //! The tracked quest's rules and the steps records, on a made-up journal.
 
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
 
 use super::{PlayerQuests, QuestNames, QuestSteps, StepText, TrackCommand, current_step, register_kinds};
 use crate::quest::{EntryDraft, GameTime, StageFlags};

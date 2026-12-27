@@ -3,14 +3,14 @@
 //! save from before effects loads with the default counter and no effects. The shape goldens are
 //! `tests/shapes/sf.effects.v1.json` and `sf.character.v4.json` (`tests_formats.rs`).
 
-use sf_effects::{
+use ol_effects::{
     ActiveSet, Archetype, EffectCtx, EffectDef, EffectEntry, EffectIdAlloc, EffectOp, EffectOut,
     EffectTable, EffectsSave, InstanceFlags, LayerRule, Range, RollSeed, SourceClass, SourceRef,
     SpellBook, StatTarget, TestRules,
 };
-use sf_records::RecordId;
-use sf_save::SaveFile;
-use sf_stats::{ActorKey, StatDef, StatKind, StatOwner, StatTable};
+use ol_records::RecordId;
+use ol_save::SaveFile;
+use ol_stats::{ActorKey, StatDef, StatKind, StatOwner, StatTable};
 
 use crate::sections::{self, EffectsWorldSave};
 use crate::tests::{FxWorld, Party, app, load, new_game, play, save, state, wire};
@@ -65,7 +65,7 @@ fn effects() -> EffectsSave {
         rolls: RollSeed(1),
     };
     let target = StatOwner::Actor(ActorKey(1));
-    sf_effects::apply(
+    ol_effects::apply(
         &defs,
         &stats,
         &TestRules::default(),
@@ -80,7 +80,7 @@ fn effects() -> EffectsSave {
         &mut out,
     );
     for tick in 10..13 {
-        sf_effects::tick(
+        ol_effects::tick(
             &defs,
             &stats,
             &mut set,

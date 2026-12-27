@@ -1,4 +1,4 @@
-//! The bench's CPU slot writer, a local copy of the groundcover pattern (`sf_groundcover_bevy/src/render.rs`): the
+//! The bench's CPU slot writer, a local copy of the groundcover pattern (`ol_groundcover_bevy/src/render.rs`): the
 //! main world queues byte runs in [`CeilingUploads`], [`extract_ceiling_uploads`] moves them into the render world,
 //! and [`publish_ceiling`] (`GpuInstanceBatchSystems::Publish`, `RenderGraph` schedule) writes them into each
 //! batch's output buffer with `RenderQueue::write_buffer`, in queue order, in chunks of at most [`CHUNK_BYTES`]. A

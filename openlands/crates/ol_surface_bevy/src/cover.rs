@@ -6,7 +6,7 @@
 //! Slices, in [`CoverChannel::ALL`] order, two per channel: `2c` albedo (sRGB-encoded bytes:
 //! the shader decodes after sampling, one format for the whole array) with height in alpha,
 //! `2c + 1` normal X, Y (tangent space, +Y up; Z reconstructed), roughness, AO. 512² with the full
-//! mip chain (`sf_terrain::bake::mip_chain`, the terrain layer arrays' filter). With no layer
+//! mip chain (`ol_terrain::bake::mip_chain`, the terrain layer arrays' filter). With no layer
 //! at all the array is a 1×1, one-slice neutral placeholder; a channel without a layer has
 //! neutral slices and `1 / tiling` 0 in its uniform slot ([`cover_slots`]), which the layer
 //! reads as "no cover look".
@@ -26,9 +26,9 @@ use bevy_math::Vec4;
 use bevy_render::render_resource::{
     Extent3d, TextureDimension, TextureFormat, TextureViewDescriptor, TextureViewDimension,
 };
-pub use sf_surface::cover::{CoverChannel, SurfaceLayer};
-pub use sf_terrain::bake::LayerImage;
-use sf_terrain::bake::{MapKind, mip_chain};
+pub use ol_surface::cover::{CoverChannel, SurfaceLayer};
+pub use ol_terrain::bake::LayerImage;
+use ol_terrain::bake::{MapKind, mip_chain};
 
 use crate::{SurfaceGpu, SurfaceOrigin, SurfaceStats, SurfaceUniform};
 

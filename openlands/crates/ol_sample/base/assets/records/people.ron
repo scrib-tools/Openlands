@@ -2,7 +2,7 @@
 // one more `sample.person` and one line in the level; one more topic or choice is one more `sf.dialogue.rule`.
 // `name`: a key of l10n/ or the words themselves. `height`, `radius`: meters. `material`: as in a level.
 //
-// A rule (superfargoth/docs/specs/dialogue-rules.md): the one with the highest `priority`, then the most `criteria` met, speaks.
+// A rule (openlands/docs/specs/dialogue-rules.md): the one with the highest `priority`, then the most `criteria` met, speaks.
 //   concept   Greeting; Topic("x"), listed while a rule under it can speak; Named("option.<set>"), a choice under the
 //             lines whose `options` name that set; or Named of any other name, the answer a choice's `then` asks for.
 //   line      `response` is the key of the words in l10n/; `topic` groups lines and is free outside topics.

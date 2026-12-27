@@ -2,9 +2,9 @@
 //! panel of its own. Reach: the panel binds the game's catalog, the scene's command line turns the storm sea on, its cameras stand over
 //! the waves. (Sun in a gap over its view: `mw_environment_bevy` `deck_gaps_tests`.)
 
-use sf_scenekit_bevy::sf_scenekit::{Kit, Row};
-use sf_tunables_bevy::overrides::{apply_overrides, parse_set};
-use sf_tunables_bevy::{SetBy, Value};
+use ol_scenekit_bevy::ol_scenekit::{Kit, Row};
+use ol_tunables_bevy::overrides::{apply_overrides, parse_set};
+use ol_tunables_bevy::{SetBy, Value};
 
 const SCENE: &str = "level-open-sea-storm";
 const KIT: &str = "open-sea-storm";

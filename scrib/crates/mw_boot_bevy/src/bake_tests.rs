@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 use std::sync::{Mutex, PoisonError};
 
-use sf_ui::setup_parts::SetupPartDef;
+use ol_ui::setup_parts::SetupPartDef;
 
 use super::*;
 use crate::first_start::tests::{Machine, shipped_parts};
@@ -11,7 +11,7 @@ use crate::first_start::tests::{Machine, shipped_parts};
 static STEPS: Mutex<BTreeSet<&'static str>> = Mutex::new(BTreeSet::new());
 
 /// The steps a bake in this process had registered at its end.
-pub(super) fn saw_steps(baker: &sf_bake::Baker) {
+pub(super) fn saw_steps(baker: &ol_bake::Baker) {
     STEPS.lock().unwrap_or_else(PoisonError::into_inner).extend(baker.step_ids());
 }
 
@@ -21,7 +21,7 @@ fn every_work_and_every_step_of_a_bake_has_one_part_in_the_record() {
     let machine = Machine::new();
     let install = MorrowindInstall::open(machine.at("game")).unwrap();
     let progress = Progress::default();
-    let ended = run(&install, Some(machine.at("bake")), &sf_tunables::Tunables::default(), true, |_| sf_terrain::LayerCap::default(), &progress);
+    let ended = run(&install, Some(machine.at("bake")), &ol_tunables::Tunables::default(), true, |_| ol_terrain::LayerCap::default(), &progress);
     // Without land there is no scene: its steps are the only ones a chain registers later than at its start.
     assert!(ended.unwrap_err().to_string().contains("static scene not baked"));
 
@@ -44,7 +44,7 @@ fn every_work_and_every_step_of_a_bake_has_one_part_in_the_record() {
         assert!(part.work.iter().all(|w| works.contains(w)) && part.steps.iter().all(|s| steps.contains(s.as_str())), "{part:?}");
     }
     let failures = progress.failures();
-    assert!(failures.iter().any(|f| f.step == "scene") && failures.iter().any(|f| f.step == sf_terrain::bake::LAYERS_STEP), "{failures:#?}");
+    assert!(failures.iter().any(|f| f.step == "scene") && failures.iter().any(|f| f.step == ol_terrain::bake::LAYERS_STEP), "{failures:#?}");
     for failure in &failures {
         assert_eq!(owners(|p| &p.steps, &failure.step) + owners(|p| &p.work, &failure.step), 1, "{failure:?}");
     }
@@ -63,18 +63,18 @@ fn what_is_left_keeps_its_old_products_and_the_bake_is_not_called_whole_until_it
         assert!(shipped_parts().iter().any(|p| p.can_wait && p.work.contains(work) && p.steps.iter().any(|s| s == step)), "{work}: {step}");
     }
     assert_eq!(left_steps(&works).len(), mw_bake::early::LATER.len() + 1);
-    let old = |step: &str| (sf_bake::ProductKey::new(step, "old"), store.put(step.as_bytes(), false).unwrap());
-    let before = sf_bake::Manifest { products: left_steps(&works).into_iter().map(old).collect() };
+    let old = |step: &str| (ol_bake::ProductKey::new(step, "old"), store.put(step.as_bytes(), false).unwrap());
+    let before = ol_bake::Manifest { products: left_steps(&works).into_iter().map(old).collect() };
     store.save_manifest(&profile, &before).unwrap();
     let bake = |left: &[String]| {
         let progress = Progress::default();
         assert!(progress.leave(left));
-        let ended = run(&install, Some(machine.at("bake")), &sf_tunables::Tunables::default(), false, |_| sf_terrain::LayerCap::default(), &progress);
+        let ended = run(&install, Some(machine.at("bake")), &ol_tunables::Tunables::default(), false, |_| ol_terrain::LayerCap::default(), &progress);
         assert!(ended.unwrap_err().to_string().contains("static scene not baked"));
         assert_eq!(progress.passed_by(), left);
         store.load_manifest(&profile).unwrap()
     };
-    let content = || sf_bake::Digest(crate::mods::profile_identity().unwrap().fingerprint);
+    let content = || ol_bake::Digest(crate::mods::profile_identity().unwrap().fingerprint);
     let now = bake(&works);
     assert!(before.products.iter().all(|(key, digest)| now.products.get(key) == Some(digest) && store.verify(digest).unwrap()));
     assert_ne!(store.profile_fingerprint(&profile), Some(content()));
@@ -135,7 +135,7 @@ fn island(machine: &Machine) -> MorrowindInstall {
 /// Every object's bytes and date, by its path.
 fn objects(machine: &Machine) -> std::collections::BTreeMap<String, (Vec<u8>, std::time::SystemTime)> {
     let root = machine.at("bake/objects");
-    let files = sf_bake::folder_files(&root).unwrap().unwrap();
+    let files = ol_bake::folder_files(&root).unwrap().unwrap();
     files.into_iter().map(|f| (f.path.clone(), (std::fs::read(root.join(&f.path)).unwrap(), root.join(&f.path).metadata().unwrap().modified().unwrap()))).collect()
 }
 
@@ -144,9 +144,9 @@ fn a_whole_bake_is_stamped_and_a_damaged_product_of_a_part_prepared_again_is_mad
     let machine = Machine::new();
     let install = island(&machine);
     let profile = mw_bake::profile_name(&install);
-    let bake = |progress: &Progress| run(&install, Some(machine.at("bake")), &sf_tunables::Tunables::default(), false, |_| sf_terrain::LayerCap::default(), progress);
+    let bake = |progress: &Progress| run(&install, Some(machine.at("bake")), &ol_tunables::Tunables::default(), false, |_| ol_terrain::LayerCap::default(), progress);
     let open = || Store::open(machine.at("bake")).unwrap();
-    let whole = || (open().has_finish(&profile), open().profile_fingerprint(&profile) == Some(sf_bake::Digest(crate::mods::profile_identity().unwrap().fingerprint)));
+    let whole = || (open().has_finish(&profile), open().profile_fingerprint(&profile) == Some(ol_bake::Digest(crate::mods::profile_identity().unwrap().fingerprint)));
     let usual = Progress::default();
     bake(&usual).unwrap();
     assert_eq!(whole(), (true, true));
@@ -168,7 +168,7 @@ fn a_whole_bake_is_stamped_and_a_damaged_product_of_a_part_prepared_again_is_mad
     let parts = shipped_parts();
     let ground = &parts.iter().find(|p| p.id == "ground").unwrap().steps;
     let before = objects(&machine);
-    let (_, digest) = first.products.iter().find(|(k, _)| k.step == sf_terrain::bake::TILE_STEP).unwrap();
+    let (_, digest) = first.products.iter().find(|(k, _)| k.step == ol_terrain::bake::TILE_STEP).unwrap();
     let path = format!("{}/{}", &digest.hex()[..2], &digest.hex()[2..]);
     let file = machine.at("bake/objects").join(&path);
     let mut bytes = before[&path].0.clone();

@@ -7,18 +7,18 @@ use bevy::window::{MonitorSelection, WindowMode, WindowResolution};
 use mw_boot_bevy::first_start::{Setup, ask_restart};
 use mw_boot_bevy::setup_app::{SetupEnd, SetupEnded, add, add_page, add_source};
 use mw_devtools_bevy::perf::tunables::OverrideSet;
-use sf_ui::setup::{SetupPlan, SetupRun};
+use ol_ui::setup::{SetupPlan, SetupRun};
 
 use crate::Result;
 
 /// The game's own window (`perf.rs` `window`): the whole screen, one unit a pixel.
 fn window() -> Window {
     let mode = WindowMode::BorderlessFullscreen(MonitorSelection::Primary);
-    Window { title: "Bevyrrowind".into(), mode, resolution: WindowResolution::new(1280, 720).with_scale_factor_override(1.0), ..default() }
+    Window { title: "Scrib".into(), mode, resolution: WindowResolution::new(1280, 720).with_scale_factor_override(1.0), ..default() }
 }
 
 fn log_layer(app: &mut App) -> Option<BoxedLayer> {
-    sf_diag_bevy::crash::log_layer(app)
+    ol_diag_bevy::crash::log_layer(app)
 }
 
 /// `add`: what stands in the window. `headless` (the test): no window of the system's and no graphics.
@@ -80,7 +80,7 @@ mod tests {
         app.finish();
         app.cleanup();
         (0..5).for_each(|_| app.update());
-        let mut screens = app.world_mut().query::<&sf_ui_screens::SetupScreen>();
+        let mut screens = app.world_mut().query::<&ol_ui_screens::SetupScreen>();
         assert_eq!(screens.iter(app.world()).count(), 1);
         assert_eq!(ended.get(), None, "no records: a fault to read, never the game");
     }
@@ -91,9 +91,9 @@ mod tests {
         app.finish();
         app.cleanup();
         (0..5).for_each(|_| app.update());
-        let mut pages = app.world_mut().query::<&sf_ui_screens::StartPage>();
+        let mut pages = app.world_mut().query::<&ol_ui_screens::StartPage>();
         let model = &pages.single(app.world()).unwrap().model;
-        assert_eq!((model.title.as_str(), model.version.as_str(), model.play), ("Bevyrrowind", env!("CARGO_PKG_VERSION"), false));
+        assert_eq!((model.title.as_str(), model.version.as_str(), model.play), ("Scrib", env!("CARGO_PKG_VERSION"), false));
         assert_eq!(ended.get(), None, "no records: a fault to read, never the game");
     }
 }

@@ -1,5 +1,5 @@
-//! Spawning a loaded skinned model: the seed of `sf_anim_bevy` /
-//! `sf_character_bevy`, kept small on purpose (no animation runtime).
+//! Spawning a loaded skinned model: the seed of `ol_anim_bevy` /
+//! `ol_character_bevy`, kept small on purpose (no animation runtime).
 //!
 //! The pattern is `bevy_gltf`'s: mesh entities carry `Mesh3d`,
 //! `SkinnedMesh { inverse_bindposes, joints }` (joint entities in palette
@@ -19,7 +19,7 @@ use bevy_mesh::Mesh3d;
 use bevy_mesh::morph::MeshMorphWeights;
 use bevy_mesh::skinning::SkinnedMesh;
 use bevy_transform::components::Transform;
-use sf_model::Model;
+use ol_model::Model;
 
 use crate::CookedModelAsset;
 use crate::skinned::{CookedSkin, gather_weights};
@@ -72,7 +72,7 @@ pub fn resolve_joints(
 /// **Scaffold** (`rest skeleton`): spawns `model`'s node tree under `parent`
 /// as named joint entities at their rest transforms and returns them by
 /// name (the first node of a repeated name wins). This stands in for the rig
-/// asset `sf_anim_bevy` will spawn (animation.md); removal: replace callers
+/// asset `ol_anim_bevy` will spawn (animation.md); removal: replace callers
 /// with that skeleton and resolve joints against it the same way.
 pub fn spawn_rest_skeleton(
     commands: &mut Commands,
@@ -156,7 +156,7 @@ pub fn spawn_skinned(
 }
 
 /// Copies changed [`ModelMorphWeights`] into the meshes'
-/// `MeshMorphWeights::Value`. Registered by [`crate::SfModelPlugin`].
+/// `MeshMorphWeights::Value`. Registered by [`crate::OlModelPlugin`].
 pub fn sync_morph_weights(
     roots: Query<&ModelMorphWeights, Changed<ModelMorphWeights>>,
     mut meshes: Query<(&MorphWeightSource, &mut MeshMorphWeights)>,

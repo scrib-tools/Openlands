@@ -3,7 +3,7 @@
 //!
 //! - **Profile**: token counts as offsets on the Normal counts (`combat.npc.tokens.*`), a skill
 //!   scale, the rate NPC windups run at, and damage to and by player characters. No rubber-banding
-//!   and no health scale. The shipped table (`superfargoth/base/framework/combat/difficulty.ron`: story, normal, hard) is data.
+//!   and no health scale. The shipped table (`openlands/base/framework/combat/difficulty.ron`: story, normal, hard) is data.
 //! - **Assists** (per player): slower windups of NPC moves aimed at that player, wider parry and
 //!   perfect-dodge windows, presses latched a little before an `accept` window opens. Their
 //!   strengths are the `combat.assist.*` tunables.
@@ -11,8 +11,8 @@
 //!   grants obey the new cap ([`crate::tokens::step`] reads the caps every tick).
 
 use serde::{Deserialize, Serialize};
-use sf_action::{RATE_ONE, TICK_HZ};
-use sf_tunables::{Def, Net, Unit, def};
+use ol_action::{RATE_ONE, TICK_HZ};
+use ol_tunables::{Def, Net, Unit, def};
 
 use crate::npc_react::{ReactTuning, effective_skill};
 use crate::tokens::{TokenCaps, TokenTuning};
@@ -45,10 +45,10 @@ pub const EARLY_BUFFER: Def<bool> = def!(bool "combat.assist.early_buffer.enable
 /// The assist strengths.
 pub const TUNABLES: [&Def<f32>; 4] = [&WINDUP_RATE, &PARRY_SCALE, &PERFECT_DODGE_SCALE, &BUFFER_EARLY_S];
 
-/// The shipped table's path in the framework's base folder (`superfargoth/base/`).
+/// The shipped table's path in the framework's base folder (`openlands/base/`).
 pub const BUILTIN_PATH: &str = "framework/combat/difficulty.ron";
 /// The shipped table's text, read at run time.
-static BUILTIN: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| sf_base::FRAMEWORK.text(BUILTIN_PATH));
+static BUILTIN: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| ol_base::FRAMEWORK.text(BUILTIN_PATH));
 
 /// One difficulty profile (host-wide).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

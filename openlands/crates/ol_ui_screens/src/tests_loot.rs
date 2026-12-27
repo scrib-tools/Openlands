@@ -1,14 +1,14 @@
 //! The container screen as the player reads it: the focused item's panel between the two grids, its comparison, the footer.
 
 use super::*;
-use sf_rpg::StackId;
-use sf_ui_bevy::UiAction;
+use ol_rpg::StackId;
+use ol_ui_bevy::UiAction;
 
 /// The demo chest beside a bag of `stacks`, with the bag's records and every icon there.
 fn open_loot(stacks: usize, chest: demo::DemoContainer) -> (Ui, Entity) {
     let mut ui = Ui::with(|app| {
         app.init_resource::<ContainerIntents>().add_systems(Update, collect_container.after(ScreenSystems::Sync));
-        let mut images = app.world_mut().get_resource_or_init::<sf_ui_bevy::RichImages>();
+        let mut images = app.world_mut().get_resource_or_init::<ol_ui_bevy::RichImages>();
         for name in ["weapon", "armor", "food", "misc", "all", "gear"] {
             images.insert(format!("demo/{name}.png"), Handle::default());
         }
@@ -76,8 +76,8 @@ fn the_panel_compares_a_chests_blade_with_the_worn_one() {
 #[test]
 fn equal_ids_on_both_sides_show_the_right_item() {
     // The bag's first stacks are blades: the chest's one gets the id of one of them.
-    let mut loadout = sf_rpg::Loadout::new();
-    loadout.add(sf_rpg::RecordId::new("blade_901"), 1, sf_rpg::Attrs::new()).unwrap();
+    let mut loadout = ol_rpg::Loadout::new();
+    loadout.add(ol_rpg::RecordId::new("blade_901"), 1, ol_rpg::Attrs::new()).unwrap();
     let (mut ui, root) = open_loot(12, demo::DemoContainer { loadout });
     let blade = stack_named(&ui, root, ContainerSide::Container, "blade 901");
     assert_eq!(blade, worn_blade(&ui, root), "the case this is about");
@@ -175,7 +175,7 @@ fn large_text_and_a_long_name_keep_the_grids_level_and_the_panel_still() {
 
 #[test]
 fn an_empty_chest_says_so() {
-    let (mut ui, root) = open_loot(3, demo::DemoContainer { loadout: sf_rpg::Loadout::new() });
+    let (mut ui, root) = open_loot(3, demo::DemoContainer { loadout: ol_rpg::Loadout::new() });
     let empty = |ui: &Ui, side| {
         let e = container(ui, root).1.empty(side);
         shown(ui, e).then(|| ui.text_of(e))
@@ -221,7 +221,7 @@ fn the_line_of_keys_says_what_the_keys_do() {
 /// The one part named `class` under `root`, and its words.
 fn one(ui: &Ui, root: Entity, class: &str) -> (Entity, String) {
     let all = with_class(ui, root, class);
-    let e = *all.iter().find(|e| ui.world().get::<sf_ui_bevy::UiPart>(**e).is_some_and(|p| p.0 == class)).unwrap_or_else(|| panic!("no {class}"));
+    let e = *all.iter().find(|e| ui.world().get::<ol_ui_bevy::UiPart>(**e).is_some_and(|p| p.0 == class)).unwrap_or_else(|| panic!("no {class}"));
     (e, ui.text_of(e))
 }
 
@@ -284,7 +284,7 @@ fn a_drag_sets_the_amount_within_the_stack_and_moves_nothing() {
 /// The trade window's box has the name and the drag too, though the window only spawns and syncs it.
 #[test]
 fn the_trades_amount_box_has_a_name_and_a_drag() {
-    use sf_rpg_ui::{TradeNav, TradePane};
+    use ol_rpg_ui::{TradeNav, TradePane};
     let mut ui = Ui::new();
     let root = ui.open("container", tests_services::trade_screen());
     ui.frames(2);

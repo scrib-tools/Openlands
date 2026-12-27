@@ -6,9 +6,9 @@
 
 use bevy_transform::components::GlobalTransform;
 use bevy_window::{PrimaryWindow, Window};
-use sf_console_bevy::{ConsoleOpen, ConsolePlugin, ConsoleSubmit, DevConsole};
-use sf_tunables_bevy::sf_tunables::{Def, Lifetime, SetBy, def};
-use sf_tunables_bevy::{AnyDef, Tunables, TunablesAppExt, TunablesPlugin, Value};
+use ol_console_bevy::{ConsoleOpen, ConsolePlugin, ConsoleSubmit, DevConsole};
+use ol_tunables_bevy::ol_tunables::{Def, Lifetime, SetBy, def};
+use ol_tunables_bevy::{AnyDef, Tunables, TunablesAppExt, TunablesPlugin, Value};
 
 use super::*;
 use crate::perf_panel::PerfFrameFeed;

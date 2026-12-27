@@ -4,9 +4,9 @@
 //! speaker's [`PROTOCOL`] in two plain bytes that never move, so builds that share nothing else still tell each other that.
 
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
-use sf_action::{Command, Tick};
-use sf_coords::WorldPos;
-use sf_ids::{MAX_PLAYERS, PlayerId, PlayerKey};
+use ol_action::{Command, Tick};
+use ol_coords::WorldPos;
+use ol_ids::{MAX_PLAYERS, PlayerId, PlayerKey};
 
 use crate::pose::Pose;
 

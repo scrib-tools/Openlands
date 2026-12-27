@@ -5,14 +5,14 @@ use std::sync::Arc;
 use bevy_app::App;
 use bevy_ecs::prelude::*;
 use bevy_math::{Affine3A, IVec3, Vec3};
-use sf_controller::{CollisionBuilder, StaticShape, SurfaceId};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_physics::{BodyDesc, Layer, ShapeRef};
-use sf_tunables::{SetBy, Value};
-use sf_tunables_bevy::Tunables;
-use sf_vfs::VfsPath;
-use sf_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
-use sf_world_bevy::{ActivateCx, ActiveWorldspace, PlacementSpawner, SpawnCx, WorldspaceRegistry};
+use ol_controller::{CollisionBuilder, StaticShape, SurfaceId};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_physics::{BodyDesc, Layer, ShapeRef};
+use ol_tunables::{SetBy, Value};
+use ol_tunables_bevy::Tunables;
+use ol_vfs::VfsPath;
+use ol_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
+use ol_world_bevy::{ActivateCx, ActiveWorldspace, PlacementSpawner, SpawnCx, WorldspaceRegistry};
 
 use crate::stream::UNUSED_TRIANGLES;
 use crate::{Physics, PhysicsHook, PhysicsPlugin, PhysicsShapeSource, PhysicsStreaming};
@@ -26,7 +26,7 @@ fn app(ws: &WorldspaceId) -> App {
     app
 }
 
-fn slab(ws: &WorldspaceId, app: &mut App) -> sf_physics::BodyId {
+fn slab(ws: &WorldspaceId, app: &mut App) -> ol_physics::BodyId {
     let desc = BodyDesc::fixed(WorldTransform::IDENTITY, ShapeRef::Box(Vec3::ONE), Layer::STATIC);
     app.world_mut().resource_mut::<Physics>().insert(ws, &desc)
 }

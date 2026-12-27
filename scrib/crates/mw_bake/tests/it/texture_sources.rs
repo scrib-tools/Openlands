@@ -17,9 +17,9 @@ use mw_bake::delight::{DelightReport, Role, TextureUse};
 use mw_bake::texture_profiles::TextureSources;
 use mw_bake::textures::{TEXTURE_ALTERNATES, decode_rgba};
 use mw_vfs::BsaSource;
-use sf_bake::{BakeError, Baker, Digest, Input, Inputs, Store};
-use sf_texture::{Bc7Quality, BlockFormat, ChannelMap, SourceY, encode_level, write_ktx2};
-use sf_vfs::{DirSource, Vfs, VfsPath};
+use ol_bake::{BakeError, Baker, Digest, Input, Inputs, Store};
+use ol_texture::{Bc7Quality, BlockFormat, ChannelMap, SourceY, encode_level, write_ktx2};
+use ol_vfs::{DirSource, Vfs, VfsPath};
 
 const SIZE: u32 = 16;
 /// The colour of the copy in the BSA, the loose folder and the mod; distinct in R too (L8 reads R).

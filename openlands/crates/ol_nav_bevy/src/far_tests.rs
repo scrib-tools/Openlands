@@ -2,13 +2,13 @@
 //! (`ai.nav.corridor.far_retry_s`). The ground is a loop of 8 m tiles with a gap in its near side: the only way round leads over
 //! the far side, 12 m from anything the walker's answer names.
 
-use sf_bake::Store;
-use sf_controller::{MoverParams, StaticWorld};
-use sf_controller_bevy::{MoveIntent, Mover};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_nav::{ClassTiling, LinkRules, RegionFrame, RingLayout, TileKey, TileState};
-use sf_tunables_bevy::{SetBy, Tunables};
+use ol_bake::Store;
+use ol_controller::{MoverParams, StaticWorld};
+use ol_controller_bevy::{MoveIntent, Mover};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_nav::{ClassTiling, LinkRules, RegionFrame, RingLayout, TileKey, TileState};
+use ol_tunables_bevy::{SetBy, Tunables};
 
 use crate::corridor::CORRIDOR_FAR_RETRY_S;
 use crate::corridor_tests::{H, RoomSoup, build_grid, filter, loc, wpos, ws};

@@ -33,9 +33,9 @@ use bevy_mesh::skinning::SkinnedMesh;
 use bevy_mesh::Mesh3d;
 use bevy_pbr::{MeshMaterial3d, StandardMaterial};
 use bevy_transform::components::Transform;
-use sf_character::ViewRole;
-use sf_model_bevy::NoRayTracing;
-use sf_skin_bevy::{BodyPart, Undressed};
+use ol_character::ViewRole;
+use ol_model_bevy::NoRayTracing;
+use ol_skin_bevy::{BodyPart, Undressed};
 
 use crate::stage::StageCopy;
 use crate::stage_double::Twin;
@@ -149,7 +149,7 @@ impl RoleLayers {
     }
 }
 
-/// On a character root: the shadow-only layers of its world (`sf_world_bevy`
+/// On a character root: the shadow-only layers of its world (`ol_world_bevy`
 /// `WorldspaceLayers::shadow_only`), carried by that world's lights and by no camera. The
 /// character's own lights (its [`crate::HeldLightSlot`]s and what the host hangs under them)
 /// carry them besides the root's layers, and [`RoleLayer::shadow`] parts take them. Written by
@@ -185,7 +185,7 @@ pub struct CharacterLayerSystems;
 type Roots<'a> =
     (Entity, Ref<'a, RoleLayers>, Option<Ref<'a, RenderLayers>>, Option<Ref<'a, ShadowLayers>>, Option<Ref<'a, CharacterBody>>, Option<Ref<'a, HeldProps>>);
 
-/// A part's own material, also while it is drawn with a look of `sf_skin_bevy`, and that look's name.
+/// A part's own material, also while it is drawn with a look of `ol_skin_bevy`, and that look's name.
 type Own<'a> = (Option<&'a MeshMaterial3d<StandardMaterial>>, Option<&'a Undressed>, Option<&'a BodyPart>);
 
 /// The material a part came with: what it is drawn with, or what a look took off it.

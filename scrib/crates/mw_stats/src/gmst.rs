@@ -2,7 +2,7 @@
 //! reads them with `static const` locals, so a snapshot per new game matches). A missing GMST
 //! falls back to its Morrowind.esm value and is reported.
 
-use sf_records::{RecordDb, RecordId};
+use ol_records::{RecordDb, RecordId};
 use tes3::esp::{GameSetting, GameSettingValue};
 
 macro_rules! gmsts {

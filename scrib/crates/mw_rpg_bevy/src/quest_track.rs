@@ -1,17 +1,17 @@
-//! The quest the host player follows (superfargoth quests.md "Tracked quest"): [`Rpg::quests`] kept with the world, and
+//! The quest the host player follows (openlands quests.md "Tracked quest"): [`Rpg::quests`] kept with the world, and
 //! its line on the HUD.
 
 use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use mw_boot_bevy::hot_reload::LiveRecords;
 use mw_ui::book::{BookOptions, parse_with};
-use sf_records::RecordId;
-use sf_rpg::tracked::{PlayerQuests, QuestSteps, StepText, TrackCommand, current_step};
-use sf_rpg_ui::JournalLabels;
-use sf_rpg_ui::tracked_line::{FADE_S, FLASH_S, LINES, TRACKED_LINE, TrackedLine};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_ui_bevy::UiLocalizer;
-use sf_ui_screens::{QuestLine, QuestLineSettings, QuestLineView, ScreenSystems, TrackAsked};
+use ol_records::RecordId;
+use ol_rpg::tracked::{PlayerQuests, QuestSteps, StepText, TrackCommand, current_step};
+use ol_rpg_ui::JournalLabels;
+use ol_rpg_ui::tracked_line::{FADE_S, FLASH_S, LINES, TRACKED_LINE, TrackedLine};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_ui_bevy::UiLocalizer;
+use ol_ui_screens::{QuestLine, QuestLineSettings, QuestLineView, ScreenSystems, TrackAsked};
 
 use crate::dialogue::Rpg;
 use crate::stats::MwStats;

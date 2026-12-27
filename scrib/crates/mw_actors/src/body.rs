@@ -6,7 +6,7 @@
 //! it at spawn (apps/openmw/mwworld/containerstore.cpp `fill`, inventorystore.cpp `autoEquip`, commit
 //! 4e718b50); a corpse's search shows that store (apps/openmw/mwclass/npc.cpp 798-845, creature.cpp 441-458).
 
-use sf_records::{RecordDb, RecordId};
+use ol_records::{RecordDb, RecordId};
 use tes3::esp::{Creature, CreatureFlags, Npc, Race, RaceFlags};
 
 use crate::equip::{EquipRules, auto_equip, npc_skills};

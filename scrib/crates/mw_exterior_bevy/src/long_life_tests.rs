@@ -1,6 +1,6 @@
 //! A long life of the session: a new game, an evening's play, a save, a trip through a door and back, a rest, a death and
 //! the load after it, the main menu and Continue, round after round in one run of the game. After the warm-up nothing may
-//! be held more of than before (`sf_diag_bevy::Levels` names what is).
+//! be held more of than before (`ol_diag_bevy::Levels` names what is).
 //!
 //! Real: the main menu, the phases, the world's setup and its teardown, streaming and the fade over a made-up index, the
 //! save files, the rest and death screens with their hosts, and the content and the play of `come_back_tests.rs`.
@@ -8,7 +8,7 @@
 //! Stood in for: the player's body (a bare one, put in as the world is built and swapped at a load, as `mw_player_bevy`
 //! does), the fight that kills it (its death is said; `mw_player_bevy` has the fights), the walk to the door (the travel is
 //! asked for), the time (50 ms a frame) and the fade's seconds (none, but in the test of a fade cut short). Left out: the
-//! render world, models (the index holds none; `sf_world_bevy`'s long life has them), people with bodies, and the
+//! render world, models (the index holds none; `ol_world_bevy`'s long life has them), people with bodies, and the
 //! dialogue host that empties `Rpg`'s queues each frame (its test app does not fit on this one).
 
 use std::sync::Arc;
@@ -21,21 +21,21 @@ use mw_game_core::player::{PlayerBody, PlayerMode};
 use mw_rpg_bevy::dialogue::Rpg;
 use mw_rpg_bevy::rest::{RestEnded, RestOpen, RestPending};
 use mw_walkers_bevy::script_ai::AiRuns;
-use sf_app_bevy::bevy_state::prelude::State;
-use sf_app_bevy::{AppPhase, WorldAlive};
-use sf_camera_bevy::PlayerCamera;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_death_bevy::{DeathCycle, DeathPhase, PlayerDeath, SfDeathPlugin};
-use sf_diag_bevy::Levels;
-use sf_effects_bevy::EffectCommand;
-use sf_save_bevy::sf_save::SaveReason;
-use sf_save_bevy::{LeaveRequest, LeaveTo, LoadDone, LoadRequest, SaveGate, SaveRequest, SaveSession};
-use sf_stats_bevy::StatCommand;
-use sf_travel_bevy::{ActiveTrips, SfTravelPlugin};
-use sf_ui_bevy::ScreenStackRes;
-use sf_ui_screens::{DeathChoice, DeathScreen, DeathScreenEvent, RestChoice, RestScreen, RestScreenEvent};
-use sf_world::{IndexParams, Location, MemoryIndex, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
-use sf_world_bevy::{
+use ol_app_bevy::bevy_state::prelude::State;
+use ol_app_bevy::{AppPhase, WorldAlive};
+use ol_camera_bevy::PlayerCamera;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_death_bevy::{DeathCycle, DeathPhase, PlayerDeath, OlDeathPlugin};
+use ol_diag_bevy::Levels;
+use ol_effects_bevy::EffectCommand;
+use ol_save_bevy::ol_save::SaveReason;
+use ol_save_bevy::{LeaveRequest, LeaveTo, LoadDone, LoadRequest, SaveGate, SaveRequest, SaveSession};
+use ol_stats_bevy::StatCommand;
+use ol_travel_bevy::{ActiveTrips, OlTravelPlugin};
+use ol_ui_bevy::ScreenStackRes;
+use ol_ui_screens::{DeathChoice, DeathScreen, DeathScreenEvent, RestChoice, RestScreen, RestScreenEvent};
+use ol_world::{IndexParams, Location, MemoryIndex, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
+use ol_world_bevy::{
     FadeTransition, RevealGate, StartTravel, Streaming, StreamingConfig, TravelArrived, WorldIndexSource, WorldStreamingPlugin, WorldspaceRegistry,
 };
 
@@ -70,9 +70,9 @@ fn index_of(places: &[(WorldspaceId, u16)]) -> MemoryIndex {
             class: PlacementClass::Dynamic,
             flags: PlacementFlags::empty(),
         });
-        let (pages, _) = sf_world::build_pages(&params, things.collect::<Vec<_>>(), &|_: &sf_vfs::VfsPath| None);
-        let directory = sf_world::build_directory(space.clone(), &params, &pages);
-        index.insert(&sf_world::WorldIndex { directory, pages, stats: sf_world::IndexStats::default() });
+        let (pages, _) = ol_world::build_pages(&params, things.collect::<Vec<_>>(), &|_: &ol_vfs::VfsPath| None);
+        let directory = ol_world::build_directory(space.clone(), &params, &pages);
+        index.insert(&ol_world::WorldIndex { directory, pages, stats: ol_world::IndexStats::default() });
     }
     index
 }
@@ -114,15 +114,15 @@ impl Life {
                 app.add_plugins(bevy::mesh::MeshPlugin);
             }
             app.init_asset::<StandardMaterial>()
-                .add_plugins((WorldStreamingPlugin { config: StreamingConfig::default() }, SfTravelPlugin, SfDeathPlugin))
+                .add_plugins((WorldStreamingPlugin { config: StreamingConfig::default() }, OlTravelPlugin, OlDeathPlugin))
                 .insert_resource(WorldIndexSource(Arc::new(index())))
-                .insert_resource(sf_world_bevy::ActiveWorldspace(Some(valley())))
+                .insert_resource(ol_world_bevy::ActiveWorldspace(Some(valley())))
                 .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(50)))
-                .insert_resource(sf_death_bevy::DeathTiming { beat_s: 0.0, fade_s: 0.0 })
+                .insert_resource(ol_death_bevy::DeathTiming { beat_s: 0.0, fade_s: 0.0 })
                 .init_resource::<mw_player_bevy::Focus>()
-                .init_resource::<sf_scene_bevy::SceneSpaces>()
-                .init_resource::<sf_scene_bevy::SceneInbox>()
-                .init_resource::<sf_scene_bevy::SceneUploads>()
+                .init_resource::<ol_scene_bevy::SceneSpaces>()
+                .init_resource::<ol_scene_bevy::SceneInbox>()
+                .init_resource::<ol_scene_bevy::SceneUploads>()
                 .add_systems(Update, respawn.before(mw_player_bevy::arrive))
                 .add_systems(OnEnter(WorldAlive), enter.after(crate::exterior::WorldSetup));
             mw_rpg_bevy::rest::add(app);
@@ -172,7 +172,7 @@ impl Life {
         let traveler = w.query_filtered::<Entity, With<mw_doors_bevy::DoorUser>>().single(w).unwrap();
         let to = Location::new(to, WorldPos::new(IVec3::ZERO, Vec3::new(4.0, 2.0, 0.0)));
         w.write_message(StartTravel { traveler, to: to.clone(), rotation: Quat::IDENTITY, reload: false, party: false });
-        self.until("through the door", move |w| w.resource::<sf_world_bevy::ActiveWorldspace>().0.as_ref() == Some(&to.worldspace) && quiet(w));
+        self.until("through the door", move |w| w.resource::<ol_world_bevy::ActiveWorldspace>().0.as_ref() == Some(&to.worldspace) && quiet(w));
     }
 
     fn rest(&mut self) {
@@ -194,8 +194,8 @@ impl Life {
     fn die(&mut self, choice: DeathChoice) {
         let w = self.world();
         let who = w.query_filtered::<Entity, With<PlayerBody>>().single(w).expect("one body");
-        w.entity_mut(who).insert(sf_combat_bevy::Combatant::new(fallen()));
-        w.write_message(sf_combat_bevy::CombatantDied { who, killer: None });
+        w.entity_mut(who).insert(ol_combat_bevy::Combatant::new(fallen()));
+        w.write_message(ol_combat_bevy::CombatantDied { who, killer: None });
         self.until("on the death screen", |w| w.resource::<PlayerDeath>().phase() == DeathPhase::Screen && w.query::<&DeathScreen>().iter(w).count() == 1);
         let w = self.world();
         let screen = w.query_filtered::<Entity, With<DeathScreen>>().single(w).unwrap();
@@ -218,11 +218,11 @@ fn quiet(w: &World) -> bool {
 }
 
 /// A fighter with no health left.
-fn fallen() -> sf_combat::Fighter {
-    use sf_combat::{Defense, Fighter, HurtShape, Offense, PoiseSpec, Pool, Tier, Vitals, WeaponShape};
+fn fallen() -> ol_combat::Fighter {
+    use ol_combat::{Defense, Fighter, HurtShape, Offense, PoiseSpec, Pool, Tier, Vitals, WeaponShape};
     Fighter {
-        id: sf_action::CharacterId(1),
-        moveset: sf_action::MovesetKey::of("test"),
+        id: ol_action::CharacterId(1),
+        moveset: ol_action::MovesetKey::of("test"),
         vitals: Vitals { health: Pool { cur: 0.0, max: 100.0 }, stamina: Pool::full(100.0), poise: None },
         weapon: WeaponShape { a: Vec3::ZERO, b: Vec3::Z, radius: 0.05 },
         hurt: HurtShape::from_capsule(0.3, 1.8),
@@ -256,7 +256,7 @@ fn levels(w: &World) -> Levels {
         .hold("Assets<Font>", assets::<Font>)
         .hold("Assets<TextureAtlasLayout>", assets::<TextureAtlasLayout>)
         .hold("AI runs", |w| w.resource::<AiRuns>().0.len())
-        .hold("AI directives", |w| w.resource::<sf_ai_bevy::AiDirectives>().len())
+        .hold("AI directives", |w| w.resource::<ol_ai_bevy::AiDirectives>().len())
         .hold("trips", |w| usize::from(!w.resource::<ActiveTrips>().is_empty()))
         .hold("open screens", |w| w.resource::<ScreenStackRes>().0.visible().count())
         .hold("save blockers", |w| w.resource::<SaveGate>().blockers().count())
@@ -343,7 +343,7 @@ fn a_rest_cut_short_by_the_main_menu_is_not_given_later() {
     let mut life = Life::new(&roots.path("rest"));
     life.begin(NEW_GAME);
     life.save();
-    life.world().resource_mut::<sf_save_bevy::SaveOnExit>().on = false;
+    life.world().resource_mut::<ol_save_bevy::SaveOnExit>().on = false;
     life.ask_rest();
     life.until("darkening for the rest", |w| blacks(w) == 1);
     assert!(life.world().resource::<RestPending>().0.is_some(), "the rest still waits for its cut");
@@ -375,16 +375,16 @@ fn a_save_from_a_place_that_is_gone_ends_at_the_main_menu() {
     assert_eq!(blacks(life.world()), 0, "the main menu is under the fade's black");
     assert!(told_gone(life.world()), "the player is told why");
     life.begin(NEW_GAME);
-    life.world().resource_mut::<sf_save_bevy::SaveOnExit>().on = false;
+    life.world().resource_mut::<ol_save_bevy::SaveOnExit>().on = false;
     life.leave();
     life.world().insert_resource(WorldIndexSource(Arc::new(index())));
     life.begin(CONTINUE);
-    assert_eq!(life.world().resource::<sf_world_bevy::ActiveWorldspace>().0, Some(cellar()));
+    assert_eq!(life.world().resource::<ol_world_bevy::ActiveWorldspace>().0, Some(cellar()));
 }
 
 /// The notice about a place that is gone is up.
 fn told_gone(w: &World) -> bool {
-    let (toasts, l) = (w.resource::<sf_ui_bevy::Toasts>(), w.resource::<sf_ui_bevy::UiLocalizer>());
+    let (toasts, l) = (w.resource::<ol_ui_bevy::Toasts>(), w.resource::<ol_ui_bevy::UiLocalizer>());
     assert!(l.0.has("place-gone"), "the sentence is in the language file");
     let text = l.0.format("place-gone", None);
     toasts.queue().visible().iter().any(|t| t.text == text)
@@ -411,7 +411,7 @@ fn save_files(root: &std::path::Path) -> std::collections::BTreeMap<std::path::P
 /// A disk that takes its time to say that the cellar is not there.
 struct Slow(MemoryIndex);
 
-impl sf_world::IndexReader for Slow {
+impl ol_world::IndexReader for Slow {
     fn directory(&self, ws: &WorldspaceId) -> Result<Option<Vec<u8>>, String> {
         if *ws == cellar() {
             std::thread::sleep(Duration::from_millis(30));
@@ -448,7 +448,7 @@ fn a_load_in_play_into_a_place_that_is_gone_costs_no_save() {
         let before = save_files(&root);
         assert!(before.contains_key(&there));
 
-        life.world().resource_mut::<sf_save_bevy::Autosave>().interval = Some(Duration::from_millis(100));
+        life.world().resource_mut::<ol_save_bevy::Autosave>().interval = Some(Duration::from_millis(100));
         life.world().write_message(LoadRequest::path(there.clone()));
         life.0.update();
         for _ in 0..400 {
@@ -456,7 +456,7 @@ fn a_load_in_play_into_a_place_that_is_gone_costs_no_save() {
                 break;
             }
             life.world().write_message(SaveRequest::quick());
-            if leaves && life.world().resource::<sf_world_bevy::ActiveWorldspace>().0 == Some(cellar()) {
+            if leaves && life.world().resource::<ol_world_bevy::ActiveWorldspace>().0 == Some(cellar()) {
                 life.world().write_message(LeaveRequest(LeaveTo::FrontEnd));
             }
             life.0.update();
@@ -472,7 +472,7 @@ fn a_load_in_play_into_a_place_that_is_gone_costs_no_save() {
 
         // In the valley saving works again.
         life.world().resource_mut::<FadeTransition>().max_hold_secs = 5.0;
-        life.world().resource_mut::<sf_save_bevy::Autosave>().interval = None;
+        life.world().resource_mut::<ol_save_bevy::Autosave>().interval = None;
         life.begin(NEW_GAME);
         life.save();
         life.leave();
@@ -480,7 +480,7 @@ fn a_load_in_play_into_a_place_that_is_gone_costs_no_save() {
         life.world().insert_resource(WorldIndexSource(Arc::new(index())));
         life.begin(NEW_GAME);
         life.world().write_message(LoadRequest::path(there));
-        life.until("in the cellar", |w| w.resource::<sf_world_bevy::ActiveWorldspace>().0 == Some(cellar()) && quiet(w));
+        life.until("in the cellar", |w| w.resource::<ol_world_bevy::ActiveWorldspace>().0 == Some(cellar()) && quiet(w));
         assert_eq!(life.phase(), AppPhase::InGame);
         life.save();
     }
@@ -490,13 +490,13 @@ fn a_load_in_play_into_a_place_that_is_gone_costs_no_save() {
 #[derive(Resource, Default)]
 struct ValleyFloor(bool);
 
-impl sf_controller::GroundProbe for ValleyFloor {
-    fn probe(&self, queries: &[sf_controller::ProbeQuery], out: &mut [Option<sf_controller::GroundHit>]) {
+impl ol_controller::GroundProbe for ValleyFloor {
+    fn probe(&self, queries: &[ol_controller::ProbeQuery], out: &mut [Option<ol_controller::GroundHit>]) {
         out.fill(None);
         if self.0 {
             for (query, out) in queries.iter().zip(out) {
                 let down = query.dir.y < -0.5;
-                *out = down.then(|| sf_controller::GroundHit::new(query.origin.offset(query.dir), Vec3::Y, 1.0, sf_controller::SurfaceId(0)));
+                *out = down.then(|| ol_controller::GroundHit::new(query.origin.offset(query.dir), Vec3::Y, 1.0, ol_controller::SurfaceId(0)));
             }
         }
     }
@@ -510,9 +510,9 @@ fn a_door_into_a_place_that_is_gone_brings_the_player_back() {
     let root = roots.path("a door to nowhere");
     for (stood, leaves) in [(true, false), (true, true), (false, false)] {
         let mut life = Life::new(&root);
-        life.0.init_resource::<ValleyFloor>().init_resource::<sf_physics_bevy::Physics>();
+        life.0.init_resource::<ValleyFloor>().init_resource::<ol_physics_bevy::Physics>();
         life.0.add_systems(Update, mw_player_bevy::follow_worldspace);
-        life.0.add_systems(First, |active: Res<sf_world_bevy::ActiveWorldspace>, mut floor: ResMut<ValleyFloor>| {
+        life.0.add_systems(First, |active: Res<ol_world_bevy::ActiveWorldspace>, mut floor: ResMut<ValleyFloor>| {
             floor.0 = active.0 == Some(valley());
         });
         mw_player_bevy::add_ground_guards::<ValleyFloor>(&mut life.0);
@@ -525,8 +525,8 @@ fn a_door_into_a_place_that_is_gone_brings_the_player_back() {
         life.save();
         if stood {
             let w = life.world();
-            let mut body = w.query_filtered::<&mut sf_action_bevy::ActionBody, With<PlayerBody>>().single_mut(w).expect("one body");
-            body.loco.grounded = Some(sf_controller::GroundHit::new(body.loco.position, Vec3::Y, 0.1, sf_controller::SurfaceId(0)));
+            let mut body = w.query_filtered::<&mut ol_action_bevy::ActionBody, With<PlayerBody>>().single_mut(w).expect("one body");
+            body.loco.grounded = Some(ol_controller::GroundHit::new(body.loco.position, Vec3::Y, 0.1, ol_controller::SurfaceId(0)));
             life.0.update();
         }
         assert_eq!(life.world().resource::<mw_player_bevy::ArrivalSpot>().has_way_back(), stood);
@@ -536,7 +536,7 @@ fn a_door_into_a_place_that_is_gone_brings_the_player_back() {
         let traveler = w.query_filtered::<Entity, With<mw_doors_bevy::DoorUser>>().single(w).unwrap();
         let to = Location::new(cellar(), WorldPos::new(IVec3::ZERO, Vec3::new(4.0, 2.0, 0.0)));
         w.write_message(StartTravel { traveler, to, rotation: Quat::IDENTITY, reload: false, party: true });
-        life.until("in the place that is gone", |w| w.resource::<sf_world_bevy::ActiveWorldspace>().0 == Some(cellar()));
+        life.until("in the place that is gone", |w| w.resource::<ol_world_bevy::ActiveWorldspace>().0 == Some(cellar()));
         life.world().write_message(SaveRequest::quick());
         if !stood {
             life.until("at the main menu", |w| *w.resource::<State<AppPhase>>().get() == AppPhase::Frontend);
@@ -553,14 +553,14 @@ fn a_door_into_a_place_that_is_gone_brings_the_player_back() {
             let exit = save_files(&root).into_iter().filter_map(new).find(|file| is_exit(file)).expect("an exit save");
             life.begin(NEW_GAME);
             life.world().write_message(LoadRequest::path(exit));
-            life.until("loaded in the valley", |w| w.resource::<sf_world_bevy::ActiveWorldspace>().0 == Some(valley()) && quiet(w));
+            life.until("loaded in the valley", |w| w.resource::<ol_world_bevy::ActiveWorldspace>().0 == Some(valley()) && quiet(w));
             assert_eq!(life.phase(), AppPhase::InGame);
             life.leave();
             continue;
         }
         life.until("back in the valley", |w| {
             assert_eq!(*w.resource::<State<AppPhase>>().get(), AppPhase::InGame, "the game goes on");
-            w.resource::<sf_world_bevy::ActiveWorldspace>().0 == Some(valley()) && quiet(w)
+            w.resource::<ol_world_bevy::ActiveWorldspace>().0 == Some(valley()) && quiet(w)
         });
         crate::pause_menu::tests::frames(&mut life.0, 3);
         assert_eq!(life.phase(), AppPhase::InGame);

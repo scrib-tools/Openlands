@@ -57,7 +57,7 @@ pub enum LookError {
 }
 
 impl HumanLook {
-    /// In the VFS and in [`sf_base::FRAMEWORK`].
+    /// In the VFS and in [`ol_base::FRAMEWORK`].
     pub const PATH: &str = "framework/human/human.ron";
 
     pub fn parse(text: &str) -> Result<Self, LookError> {
@@ -73,7 +73,7 @@ impl HumanLook {
 
     /// The framework's own file from disk. A game reads [`Self::PATH`] through its VFS, where a mod's wins.
     pub fn framework() -> Result<Self, LookError> {
-        Self::parse(&sf_base::FRAMEWORK.read(Self::PATH)?)
+        Self::parse(&ol_base::FRAMEWORK.read(Self::PATH)?)
     }
 
     #[must_use]

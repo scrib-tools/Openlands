@@ -9,13 +9,13 @@
 //! producers are tested in `tests_door`, `tests_destroy` and `tests_impact`.
 
 use glam::{Quat, Vec3};
-use sf_ids::PlayerKey;
-use sf_interaction::{
+use ol_ids::PlayerKey;
+use ol_interaction::{
     BreakAction, ClipFamily, DOOR_OPEN, DestructibleDef, DoorDef, IkTargets, MaterialDef, NoiseCase, Occupancy,
     SlotDef, SlotKind, Stage, TagFilter, TagId, Tick, UserKey, VERB_OPEN, VerbDef,
 };
-use sf_records::RecordId;
-use sf_tunables_bevy::TunablesPlugin;
+use ol_records::RecordId;
+use ol_tunables_bevy::TunablesPlugin;
 use smallvec::{SmallVec, smallvec};
 
 use super::*;
@@ -125,7 +125,7 @@ pub(super) fn now(app: &App) -> Tick {
 
 fn toggle(app: &mut App, placement: PlacementId, open: bool, user: Option<UserKey>) {
     let t = now(app);
-    app.world_mut().write_message(DoorChanged(sf_interaction::DoorChanged { placement, open, user, tick: t }));
+    app.world_mut().write_message(DoorChanged(ol_interaction::DoorChanged { placement, open, user, tick: t }));
 }
 
 #[test]
@@ -174,7 +174,7 @@ fn a_break_is_one_noise_at_the_object_with_its_material_reach_times_the_speed_ca
     let p = app.world().resource::<InteractionSettings>().0;
     let t = now(&app);
     let destroyed = |stage: u8| {
-        Destroyed(sf_interaction::Destroyed {
+        Destroyed(ol_interaction::Destroyed {
             tick: t,
             placement: JAR,
             stage,
@@ -184,7 +184,7 @@ fn a_break_is_one_noise_at_the_object_with_its_material_reach_times_the_speed_ca
             culprit: Some(player()),
             overkill: 0.0,
             removes: stage == 1,
-            kind: sf_interaction::DAMAGE_IMPACT,
+            kind: ol_interaction::DAMAGE_IMPACT,
         })
     };
     // Two stages crossed by one hit: one noise.
@@ -210,11 +210,11 @@ fn a_break_is_one_noise_at_the_object_with_its_material_reach_times_the_speed_ca
 #[cfg(feature = "physics")]
 mod physics {
     use bevy_app::First;
-    use sf_coords::{WorldPos, WorldTransform};
-    use sf_physics_bevy::sf_physics::{BodyDesc, BodyId, BodyKind, Layer, PhysicsEvent, ShapeRef, SurfaceId};
-    use sf_physics_bevy::{CarryFeedback, CarryOutcome, Physics, PhysicsBody, PhysicsEvents, PhysicsStreaming};
-    use sf_script_bevy::PLAYER;
-    use sf_world::WorldspaceId;
+    use ol_coords::{WorldPos, WorldTransform};
+    use ol_physics_bevy::ol_physics::{BodyDesc, BodyId, BodyKind, Layer, PhysicsEvent, ShapeRef, SurfaceId};
+    use ol_physics_bevy::{CarryFeedback, CarryOutcome, Physics, PhysicsBody, PhysicsEvents, PhysicsStreaming};
+    use ol_script_bevy::PLAYER;
+    use ol_world::WorldspaceId;
 
     use super::*;
 
@@ -287,7 +287,7 @@ mod physics {
         assert_eq!(n.at, Vec3::new(0.0, 0.1, 0.0));
         assert_eq!(n.maker, None);
         assert!(!n.reveals_maker);
-        assert_eq!(n.loudness_m.to_bits(), sf_interaction::loudness_m(15.0, 5.0, &p).unwrap().to_bits());
+        assert_eq!(n.loudness_m.to_bits(), ol_interaction::loudness_m(15.0, 5.0, &p).unwrap().to_bits());
         for speed in [2.0, 1.5] {
             assert!(frame(&mut app, vec![contact(jar, ground, speed)]).is_empty(), "a quieter bounce at {speed} m/s");
         }

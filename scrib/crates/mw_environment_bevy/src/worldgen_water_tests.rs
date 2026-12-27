@@ -13,15 +13,15 @@ use bevy_ecs::prelude::*;
 use bevy_mesh::{Mesh, VertexAttributeValues};
 use bevy_transform::components::Transform;
 use glam::{DVec2, DVec3, Vec3};
-use sf_coords::WorldPos;
-use sf_water::{
+use ol_coords::WorldPos;
+use ol_water::{
     BedHeights, Capsule, Join, JoinEnd, JoinSettings, JoinStart, WaterBody, WaterKind, WaterQuery, WaterSample, WaterShape, WaterWorld, WorldspaceWater,
 };
-use sf_water_bevy::{WaterLook, WaterMeshSurface};
-use sf_world::Worldspace;
-use sf_world_bevy::WorldspaceRegistry;
-use sf_world_bevy::big_space::prelude::CellCoord;
-use sf_worldgen::water::{GuideWater, Lake, River};
+use ol_water_bevy::{WaterLook, WaterMeshSurface};
+use ol_world::Worldspace;
+use ol_world_bevy::WorldspaceRegistry;
+use ol_world_bevy::big_space::prelude::CellCoord;
+use ol_worldgen::water::{GuideWater, Lake, River};
 
 use super::{GuideWaterBody, RIBBON_CHUNK, Resolved, RiverFlow, add, guide_bodies, river_spline, river_speeds};
 
@@ -90,7 +90,7 @@ fn world_vertices(app: &mut App, kind: GuideWaterBody) -> (Vec<(DVec2, f32)>, Me
         .find(|(k, ..)| **k == kind)
         .map(|(_, s, c, t)| (s.clone(), *c, *t))
         .expect("a body of this kind");
-    let origin = sf_world_bevy::from_grid(&coord, &transform).to_f64();
+    let origin = ol_world_bevy::from_grid(&coord, &transform).to_f64();
     let mesh = world.resource::<Assets<Mesh>>().get(&surface.mesh).expect("mesh asset").clone();
     let Some(VertexAttributeValues::Float32x3(positions)) = mesh.attribute(Mesh::ATTRIBUTE_POSITION) else { panic!("positions") };
     let out = positions.iter().map(|p| (DVec2::new(origin.x + f64::from(p[0]), origin.z + f64::from(p[2])), p[1])).collect();
@@ -143,7 +143,7 @@ fn guide_water_spawns_lakes_and_rivers() {
     assert_eq!(near(&river, DVec2::new(200.0, -100.0)), Some(18.0), "middle centre at 18 m");
     assert_eq!(near(&river, DVec2::new(250.0, -200.0)), Some(15.0), "mouth centre at 15 m");
     assert!(river.iter().all(|(_, y)| (15.0..=20.0).contains(y)), "river levels within the guide's");
-    let Some(VertexAttributeValues::Float32x2(flow)) = mesh.attribute(sf_water_bevy::mesh::ATTRIBUTE_WATER_FLOW) else {
+    let Some(VertexAttributeValues::Float32x2(flow)) = mesh.attribute(ol_water_bevy::mesh::ATTRIBUTE_WATER_FLOW) else {
         panic!("river flow attribute")
     };
     assert_eq!(flow.len(), river.len(), "one flow per vertex");
@@ -249,7 +249,7 @@ fn measure_real_river_speeds() {
         println!("no water.json in {dir}");
         return;
     };
-    let foam = sf_water_bevy::WaterFlowSettings::default();
+    let foam = ol_water_bevy::WaterFlowSettings::default();
     for (arm, flow) in [("jarrett", RiverFlow::default()), ("manning", RiverFlow { steep_n: false, ..RiverFlow::default() })] {
         let mut v: Vec<f64> = guide.rivers.iter().flat_map(|r| river_speeds(&r.points, &flow)).collect();
         let above = |t: f32| v.iter().filter(|&&s| s > f64::from(t)).count() as f64 / v.len().max(1) as f64 * 100.0;
@@ -291,10 +291,10 @@ fn river_speed_clamped_and_continuous() {
 /// The flow shading's `water.flow.*` and `water.join.fade` reach `WaterFlowSettings`, live.
 #[test]
 fn flow_tunables_bind_live() {
-    use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-    use sf_water_bevy::WaterFlowSettings;
+    use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+    use ol_water_bevy::WaterFlowSettings;
     let mut app = App::new();
-    app.add_plugins(TunablesPlugin).init_resource::<WaterFlowSettings>().init_resource::<sf_water_bevy::WaterShow>();
+    app.add_plugins(TunablesPlugin).init_resource::<WaterFlowSettings>().init_resource::<ol_water_bevy::WaterShow>();
     crate::water::bind_flow(&mut app);
     app.update();
     assert_eq!(*app.world().resource::<WaterFlowSettings>(), WaterFlowSettings::default(), "defaults bound");
@@ -329,9 +329,9 @@ fn flow_tunables_bind_live() {
         app.world_mut().write_message(SetTunable::new(name, value, SetBy::Console));
     }
     app.update();
-    assert_eq!(app.world().resource::<sf_water_bevy::WaterShow>().0, 8, "the last part");
-    let falls = sf_water_bevy::fall::WaterFallSettings { shown: false, white: 1.0, holes: 0.2, strand_m: 0.8, streak: 5.0, relief: 0.1 };
-    assert_eq!(*app.world().resource::<sf_water_bevy::fall::WaterFallSettings>(), falls, "every water.fall.* tunable arrives");
+    assert_eq!(app.world().resource::<ol_water_bevy::WaterShow>().0, 8, "the last part");
+    let falls = ol_water_bevy::fall::WaterFallSettings { shown: false, white: 1.0, holes: 0.2, strand_m: 0.8, streak: 5.0, relief: 0.1 };
+    assert_eq!(*app.world().resource::<ol_water_bevy::fall::WaterFallSettings>(), falls, "every water.fall.* tunable arrives");
     let f = *app.world().resource::<WaterFlowSettings>();
     let want = WaterFlowSettings {
         cycle_s: 3.0,
@@ -414,8 +414,8 @@ fn guide_bodies_records() {
     let (lake, river) = (&bodies[0], &bodies[1]);
     assert_eq!((lake.kind, lake.level, lake.priority), (WaterKind::Lake, 120.0, 20));
     assert_eq!((river.kind, river.level, river.priority), (WaterKind::River, 130.0, 30));
-    assert_eq!(lake.waves, sf_water::WaveTerms::for_kind(WaterKind::Lake));
-    assert_eq!(river.waves, sf_water::WaveTerms::FLAT);
+    assert_eq!(lake.waves, ol_water::WaveTerms::for_kind(WaterKind::Lake));
+    assert_eq!(river.waves, ol_water::WaveTerms::FLAT);
     for b in &bodies {
         assert_eq!(b.worldspace, mw_world::ids::exterior());
         assert_eq!(b.optics.as_ref().map(|r| r.id.as_str()), Some(super::LOOK));
@@ -623,7 +623,7 @@ fn join_fade_reaches_the_river_mesh() {
     let dir = guide_dir("joinmesh", Some(JSON));
     let mut app = run(&dir, 2);
     let (river, mesh) = world_vertices(&mut app, GuideWaterBody::River);
-    let Some(VertexAttributeValues::Float32(ness)) = mesh.attribute(sf_water_bevy::mesh::ATTRIBUTE_WATER_RIVERNESS) else {
+    let Some(VertexAttributeValues::Float32(ness)) = mesh.attribute(ol_water_bevy::mesh::ATTRIBUTE_WATER_RIVERNESS) else {
         panic!("river-ness attribute")
     };
     assert_eq!(ness.len(), river.len(), "one river-ness per vertex");
@@ -632,7 +632,7 @@ fn join_fade_reaches_the_river_mesh() {
     assert_eq!([at(-60.0), at(-30.0), at(-10.0), at(10.0), at(30.0)], [1.0, 1.0, 1.0, 1.0, 0.0]);
     assert!(ness.iter().all(|v| (0.0..=1.0).contains(v)), "{ness:?}");
     let (_, lake) = world_vertices(&mut app, GuideWaterBody::Lake);
-    assert!(lake.attribute(sf_water_bevy::mesh::ATTRIBUTE_WATER_RIVERNESS).is_none(), "a lake's mesh carries no river-ness");
+    assert!(lake.attribute(ol_water_bevy::mesh::ATTRIBUTE_WATER_RIVERNESS).is_none(), "a lake's mesh carries no river-ness");
     let _ = std::fs::remove_dir_all(dir);
 }
 
@@ -689,7 +689,7 @@ fn the_river_panel_binds_the_flow() {
     let bound: Vec<&str> = text.split("tunable: \"").skip(1).filter_map(|t| t.split('"').next()).collect();
     assert_eq!(bound.first(), Some(&"water.guide.bed_flow"));
     for name in bound {
-        assert!(sf_water_bevy::TUNABLES.iter().chain(super::TUNABLES).any(|t| t.name() == name), "{name} is not a flow tunable");
+        assert!(ol_water_bevy::TUNABLES.iter().chain(super::TUNABLES).any(|t| t.name() == name), "{name} is not a flow tunable");
     }
 }
 
@@ -701,7 +701,7 @@ fn the_bed_shapes_the_current_until_switched_off() {
     let river = River { points, ..GuideWater::from_reader(WATER_JSON.as_bytes()).expect("parses").rivers.remove(0) };
     let guide = GuideWater { lakes: Vec::new(), rivers: vec![river], ..GuideWater::from_reader(WATER_JSON.as_bytes()).expect("parses") };
     // A bed 3 m under the sea in the middle of the river, rising to the surface at its banks.
-    let mut mask = sf_water::WetMask::new(64, 200, 2.0, DVec2::new(-64.0, -40.0));
+    let mut mask = ol_water::WetMask::new(64, 200, 2.0, DVec2::new(-64.0, -40.0));
     #[allow(clippy::cast_possible_truncation)]
     let depth = (0..200 * 64).map(|i| (3.0 - 0.4 * (f64::from(i % 64) * 2.0 - 64.0).abs()) as f32).collect();
     mask.depth = Some(depth);
@@ -736,7 +736,7 @@ fn the_bed_shapes_the_current_until_switched_off() {
         };
         let (middle, edge) = (felt(0.0), felt(8.0));
         let (river, mesh) = world_vertices(app, GuideWaterBody::River);
-        let Some(VertexAttributeValues::Float32x2(flow)) = mesh.attribute(sf_water_bevy::mesh::ATTRIBUTE_WATER_FLOW) else { panic!("flow") };
+        let Some(VertexAttributeValues::Float32x2(flow)) = mesh.attribute(ol_water_bevy::mesh::ATTRIBUTE_WATER_FLOW) else { panic!("flow") };
         let drawn = |x: f64| {
             let near = |i: &usize| river[*i].0.distance(DVec2::new(x, 100.0));
             f64::from(flow[(0..river.len()).min_by(|a, b| near(a).total_cmp(&near(b))).expect("vertices")][1])
@@ -780,7 +780,7 @@ fn a_parked_world_gets_no_second_lake() {
 }
 
 /// The installed game's wet mask, as `WaterInputs::build` makes it.
-fn installed_mask() -> sf_water::WetMask {
+fn installed_mask() -> ol_water::WetMask {
     use tes3::esp::{Plugin, TES3Object};
     let (install, _) = mw_install::MorrowindInstall::detect(None).expect("a Morrowind install");
     let mut lands = std::collections::BTreeMap::new();
@@ -840,9 +840,9 @@ fn measure_shipped_river_currents() {
         let settings = super::settings(&mut App::new());
         for spline in &resolved.splines {
             let t = Instant::now();
-            let field = sf_water::FlowField::solve(spline, &settings.river, &settings.field, &|p| mask.depth_at(p).map(|d| -d)).expect("a river");
+            let field = ol_water::FlowField::solve(spline, &settings.river, &settings.field, &|p| mask.depth_at(p).map(|d| -d)).expect("a river");
             println!("{file}: {:.1} m3/s, {} sections, {} sweeps, {:.1} ms", field.discharge, field.sections(), field.sweeps, t.elapsed().as_secs_f64() * 1e3);
-            let samples = sf_water::river_samples(spline, &settings.river, DVec2::ZERO);
+            let samples = ol_water::river_samples(spline, &settings.river, DVec2::ZERO);
             for (i, s) in samples.iter().enumerate().step_by(std::env::var("RIVER_SECTION").map_or(samples.len() / 16, |_| 2)) {
                 let across = [-0.9, -0.6, -0.3, 0.0, 0.3, 0.6, 0.9].map(|u: f64| u * s.width * 0.5);
                 let depth = across.map(|o| mask.depth_at(s.center + s.tangent.perp() * o).map_or(f64::NAN, |d| s.height + d));

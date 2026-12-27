@@ -1,21 +1,21 @@
-//! Morrowind groundcover data (slice GC-2b2; spec `bevyrrowind/docs/specs/groundcover-adapter.md` "First species
-//! set"): the species, rule table and LTEX → rule channel table in `bevyrrowind/base/data/groundcover.ron`, and their
+//! Morrowind groundcover data (slice GC-2b2; spec `scrib/docs/specs/groundcover-adapter.md` "First species
+//! set"): the species, rule table and LTEX → rule channel table in `scrib/base/data/groundcover.ron`, and their
 //! resolution against a baked [`LayerTable`]. Bevy-free; the wiring slice wraps [`ChannelMap::pairs`] into the
 //! renderer's layer → channel remap and loads [`GroundcoverData::model_keys`].
 //!
-//! Terrain layer records are the LTEX editor ids (`terrain::layer_for`), stored lowercase by `sf_records`; the data
+//! Terrain layer records are the LTEX editor ids (`terrain::layer_for`), stored lowercase by `ol_records`; the data
 //! names them as the ESMs spell them, so matching ignores ASCII case.
 
 use std::collections::{BTreeSet, HashMap};
 
 use serde::Deserialize;
-use sf_groundcover::{BuildError, Groundcover, RenderKind, RuleTable, Species};
-use sf_terrain::{LayerId, LayerTable};
+use ol_groundcover::{BuildError, Groundcover, RenderKind, RuleTable, Species};
+use ol_terrain::{LayerId, LayerTable};
 use thiserror::Error;
 
 use crate::model_path;
 
-/// The shipped data file's path in the game's base folder (`bevyrrowind/base/data/groundcover.ron`).
+/// The shipped data file's path in the game's base folder (`scrib/base/data/groundcover.ron`).
 pub const BUILTIN_PATH: &str = "data/groundcover.ron";
 /// Its text, read at run time.
 pub static BUILTIN: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| mw_base::GAME.text(BUILTIN_PATH));
@@ -39,7 +39,7 @@ pub struct GroundcoverData {
     pub channels: Vec<ChannelNames>,
 }
 
-pub use sf_groundcover::styles::{BladeOverrides, BladeStyleDef, GroundTintOverrides, Srgb, SubSpeciesDef, VariationOverrides};
+pub use ol_groundcover::styles::{BladeOverrides, BladeStyleDef, GroundTintOverrides, Srgb, SubSpeciesDef, VariationOverrides};
 
 #[derive(Debug, Error)]
 pub enum GroundcoverDataError {
@@ -67,7 +67,7 @@ pub enum GroundcoverDataError {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ChannelMap {
     /// `(layer, channel)` for every layer whose record the data names, sorted by layer id. Layers left out feed no
-    /// channel. Sparse because a [`LayerId`] is the record's 32-bit hash (`sf_terrain::layer_id`), not an index.
+    /// channel. Sparse because a [`LayerId`] is the record's 32-bit hash (`ol_terrain::layer_id`), not an index.
     pub pairs: Vec<(LayerId, u16)>,
     /// LTEX names the data lists that no layer in the table carries (a missing plugin or a typo), in data order.
     pub unmatched: Vec<String>,
@@ -90,7 +90,7 @@ impl GroundcoverData {
         Ok(data)
     }
 
-    /// The shipped `bevyrrowind/base/data/groundcover.ron`.
+    /// The shipped `scrib/base/data/groundcover.ron`.
     pub fn builtin() -> Result<Self, GroundcoverDataError> {
         Self::parse(&BUILTIN)
     }
@@ -193,7 +193,7 @@ fn model_keys_of(s: &Species) -> Vec<&str> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sf_terrain::{LayerInfo, layer_id};
+    use ol_terrain::{LayerInfo, layer_id};
 
     fn table(records: &[&str]) -> LayerTable {
         LayerTable {

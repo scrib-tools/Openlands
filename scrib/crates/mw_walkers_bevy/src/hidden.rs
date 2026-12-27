@@ -27,12 +27,12 @@ use bevy_ecs::message::MessageReader;
 use bevy_ecs::prelude::*;
 use bevy_log::debug;
 use bevy_math::IVec3;
-use sf_tunables_bevy::rest::when;
-use sf_ai_bevy::{AiActor, AiLogical};
-use sf_character_bevy::CharacterPlacement;
-use sf_ids::ActorKey;
-use sf_world::{IndexedPlacement, Level, Placement, PlacementClass, PlacementId, WorldspaceId};
-use sf_world_bevy::{HiddenPlacements, PlacementSpawners, StreamCell, Streaming, StreamingSystems, TravelArrived, WorldOverlay};
+use ol_tunables_bevy::rest::when;
+use ol_ai_bevy::{AiActor, AiLogical};
+use ol_character_bevy::CharacterPlacement;
+use ol_ids::ActorKey;
+use ol_world::{IndexedPlacement, Level, Placement, PlacementClass, PlacementId, WorldspaceId};
+use ol_world_bevy::{HiddenPlacements, PlacementSpawners, StreamCell, Streaming, StreamingSystems, TravelArrived, WorldOverlay};
 
 use crate::poses::{ResidentActors, held_placement};
 use crate::script_fights::ScriptFight;

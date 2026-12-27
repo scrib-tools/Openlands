@@ -11,17 +11,17 @@ use bevy::MinimalPlugins;
 use bevy_app::App;
 use bevy_ecs::prelude::*;
 use glam::Vec3;
-use sf_action::{ActionState, CharacterId, CharacterParams, RuleKey};
-use sf_action_bevy::{ActionBody, ActionCharacter};
-use sf_combat::npc::NpcIntent;
-use sf_combat_bevy::npc::{FighterIntent, NpcEngage, NpcLook, NpcSteer};
-use sf_controller::{GroundHit, MoverParams, SurfaceId};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_nav::{AgentClassId, NavError};
-use sf_nav_bevy::NavCorridor;
-use sf_world::{Location, WorldspaceId};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_action::{ActionState, CharacterId, CharacterParams, RuleKey};
+use ol_action_bevy::{ActionBody, ActionCharacter};
+use ol_combat::npc::NpcIntent;
+use ol_combat_bevy::npc::{FighterIntent, NpcEngage, NpcLook, NpcSteer};
+use ol_controller::{GroundHit, MoverParams, SurfaceId};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_nav::{AgentClassId, NavError};
+use ol_nav_bevy::NavCorridor;
+use ol_world::{Location, WorldspaceId};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use crate::link_cross::LinkCrossSettings;
 use crate::sight_tests::{CHEST, EYE, HEAD, PLAYER, Walls, app as sight_app, mover, step, wpos};
@@ -108,7 +108,7 @@ fn nobody_fights_a_target_that_has_fallen() {
     steps(&mut app, 30);
     assert!(app.world().get::<AiCombat>(npc).is_some(), "it fights");
 
-    app.world_mut().entity_mut(target).insert(sf_combat_bevy::Combatant::new(crate::link_cross_tests::dead()));
+    app.world_mut().entity_mut(target).insert(ol_combat_bevy::Combatant::new(crate::link_cross_tests::dead()));
     app.world_mut().entity_mut(other).insert(crate::AiFightsOnSight(PLAYER));
     hit(&mut app, npc, target);
     for i in 0..60 {
@@ -120,7 +120,7 @@ fn nobody_fights_a_target_that_has_fallen() {
     assert!(w.get::<NpcEngage>(npc).is_none_or(|e| e.target.is_none()) && w.get::<AiEngaged>(npc).is_none(), "its body stands down too");
     assert!(!w.resource::<AiHostilities>().hostile(ActorKey(2), PLAYER), "nobody new turns on a body");
 
-    app.world_mut().entity_mut(target).remove::<sf_combat_bevy::Combatant>();
+    app.world_mut().entity_mut(target).remove::<ol_combat_bevy::Combatant>();
     steps(&mut app, 30);
     assert!(app.world().get::<AiCombat>(npc).is_some(), "the enemy is up again");
 }
@@ -133,15 +133,15 @@ fn a_fighter_is_a_foe_until_it_is_hostile_to_nobody() {
         let npc = fighter(&mut app, 1);
         let mut combatant = crate::link_cross_tests::dead();
         combatant.hostile = spawned;
-        app.world_mut().entity_mut(npc).insert(sf_combat_bevy::Combatant::new(combatant));
+        app.world_mut().entity_mut(npc).insert(ol_combat_bevy::Combatant::new(combatant));
         let target = player(&mut app, Vec3::new(0.0, 0.0, 4.0));
         step(&mut app);
         hit(&mut app, npc, target);
         steps(&mut app, 30);
         assert!(app.world().get::<NpcEngage>(npc).is_some_and(|g| g.target.is_some()));
-        // Combat's own step (`sf_combat_bevy::npc`).
-        app.world_mut().get_mut::<sf_combat_bevy::Combatant>(npc).unwrap().fighter.hostile = true;
-        let is = |app: &App| app.world().get::<sf_combat_bevy::Combatant>(npc).unwrap().fighter.hostile;
+        // Combat's own step (`ol_combat_bevy::npc`).
+        app.world_mut().get_mut::<ol_combat_bevy::Combatant>(npc).unwrap().fighter.hostile = true;
+        let is = |app: &App| app.world().get::<ol_combat_bevy::Combatant>(npc).unwrap().fighter.hostile;
 
         *app.world_mut().get_mut::<crate::AiAwareness>(npc).unwrap() = crate::AiAwareness::default();
         step(&mut app);
@@ -180,7 +180,7 @@ fn a_walker_asks_to_be_promoted_only_inside_its_ring() {
     steps(&mut app, 30);
     assert!(app.world().get::<AiCombat>(npc).is_some());
     assert!(app.world().get::<NpcEngage>(npc).is_none(), "4 m off a 1 m ring: the walkers walk it there");
-    app.world_mut().get_mut::<sf_controller_bevy::Mover>(npc).unwrap().loco.position = wpos(Vec3::new(0.0, 0.0, 3.2));
+    app.world_mut().get_mut::<ol_controller_bevy::Mover>(npc).unwrap().loco.position = wpos(Vec3::new(0.0, 0.0, 3.2));
     steps(&mut app, 30);
     let w = app.world();
     assert_eq!(w.get::<NpcEngage>(npc), Some(&NpcEngage { target: Some(PLAYER_ID) }), "inside the ring: promote me");
@@ -293,7 +293,7 @@ fn a_fighter_with_its_back_turned_looks_to_the_steps_it_hears() {
         player(&mut app, Vec3::new(0.0, 0.0, -2.0));
         for _ in 0..60 {
             app.world_mut().write_message(crate::NoiseEvent {
-                kind: sf_ai::NoiseKindId(0),
+                kind: ol_ai::NoiseKindId(0),
                 at: behind,
                 loudness_m: 12.0,
                 source: Some(PLAYER),
@@ -319,8 +319,8 @@ fn a_fighter_with_its_back_turned_looks_to_the_steps_it_hears() {
 #[test]
 fn a_fighter_whose_routine_walks_it_is_steered_by_its_intent_until_it_fights() {
     use crate::{AiWalking, AiWalks, AiWary};
-    use sf_controller::{Gait, LocomotionIntent};
-    use sf_controller_bevy::MoveIntent;
+    use ol_controller::{Gait, LocomotionIntent};
+    use ol_controller_bevy::MoveIntent;
     let mut app = app();
     let npc = fighter(&mut app, 1);
     app.world_mut().entity_mut(npc).insert(crate::AiWatchful);
@@ -328,7 +328,7 @@ fn a_fighter_whose_routine_walks_it_is_steered_by_its_intent_until_it_fights() {
         let intent = LocomotionIntent { desired_velocity: Vec3::X * speed, desired_facing: facing, gait, stop: None };
         app.world_mut().entity_mut(npc).insert((AiWalks, MoveIntent(intent)));
         app.world_mut().write_message(crate::NoiseEvent {
-            kind: sf_ai::NoiseKindId(0),
+            kind: ol_ai::NoiseKindId(0),
             at: wpos(Vec3::new(0.0, 0.0, -2.0)),
             loudness_m: 12.0,
             source: Some(PLAYER),
@@ -379,8 +379,8 @@ fn a_fighter_whose_routine_walks_it_is_steered_by_its_intent_until_it_fights() {
 #[test]
 fn a_fighter_in_flight_is_not_walked_by_its_routine() {
     use crate::{AiFleeRequest, AiFlight, AiFlightConfig, AiWalking, AiWalks};
-    use sf_controller::{Gait, LocomotionIntent};
-    use sf_controller_bevy::MoveIntent;
+    use ol_controller::{Gait, LocomotionIntent};
+    use ol_controller_bevy::MoveIntent;
     let mut app = app();
     app.world_mut().resource_mut::<AiFlightConfig>().enabled = true;
     let npc = fighter(&mut app, 1);
@@ -419,13 +419,13 @@ fn two_people_who_mean_to_fight_come_to_blows() {
     // Longer than an unseen foe is remembered.
     steps(&mut app, 60 * 60);
     let w = app.world();
-    assert_eq!(w.get::<AiCombat>(one).map(|f| f.target.target), Some(sf_ai::PerceptTarget::Actor(ActorKey(2))), "it still sees whom it fights");
+    assert_eq!(w.get::<AiCombat>(one).map(|f| f.target.target), Some(ol_ai::PerceptTarget::Actor(ActorKey(2))), "it still sees whom it fights");
     let marked = |e| w.get::<crate::AiChallenged>(e).is_some();
     assert_eq!([marked(one), marked(two), marked(bystander)], [false, true, false]);
     assert!(w.get::<crate::AiAwareness>(bystander).unwrap().0.at_rest(), "nobody else looks");
 
     // The host made it a fighter: the other finds its character.
-    app.world_mut().entity_mut(two).remove::<sf_controller_bevy::Mover>().insert(action_body(102, Vec3::new(0.0, 0.0, 0.8)));
+    app.world_mut().entity_mut(two).remove::<ol_controller_bevy::Mover>().insert(action_body(102, Vec3::new(0.0, 0.0, 0.8)));
     steps(&mut app, 5);
     assert_eq!(app.world().get::<NpcEngage>(one), Some(&NpcEngage { target: Some(CharacterId(102)) }));
 

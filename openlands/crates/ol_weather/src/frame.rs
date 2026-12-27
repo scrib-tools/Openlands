@@ -6,11 +6,11 @@ use std::f32::consts::TAU;
 use glam::{DVec2, Vec2};
 use smallvec::SmallVec;
 
-use sf_atmos::fog::KOSCHMIEDER;
-use sf_atmos::{CloudWeather, FogSettings};
-use sf_records::RecordId;
-use sf_sky::{KeyCurve, Weather};
-use sf_wind::{Wind, WindSource};
+use ol_atmos::fog::KOSCHMIEDER;
+use ol_atmos::{CloudWeather, FogSettings};
+use ol_records::RecordId;
+use ol_sky::{KeyCurve, Weather};
+use ol_wind::{Wind, WindSource};
 
 use crate::book::{BookPreset, ClimateIx, PrecipIx, PresetIx, WeatherBook};
 use crate::hash::{self, salt};
@@ -141,12 +141,12 @@ pub struct StormFrame {
 #[derive(Clone, Debug, PartialEq)]
 pub struct WeatherFrame {
     /// Sky medium, cloud cover dimming, and the ground wind target
-    /// (`sky.wind`; `sf_wind_bevy::WindField.state.wind`).
+    /// (`sky.wind`; `ol_wind_bevy::WindField.state.wind`).
     pub sky: Weather,
     pub clouds: CloudWeather,
     /// The sculpted clouds its weathers bring themselves ([`crate::CloudTerms::forms`]): the heaviest such weather's, and how
     /// much of the sky's weather has some, 0..1.
-    pub own_forms: Option<sf_atmos::OwnForms>,
+    pub own_forms: Option<ol_atmos::OwnForms>,
     pub own_share: f32,
     /// Weather part of the fog; look fields are `FogSettings::default()`.
     pub fog: FogSettings,
@@ -258,7 +258,7 @@ struct Acc {
     clouds: CloudTerms,
     /// Weight of the weathers with sculpted clouds of their own, and the heaviest one's.
     w_own: f32,
-    own: Option<(sf_atmos::OwnForms, f32)>,
+    own: Option<(ol_atmos::OwnForms, f32)>,
     fog: FogTerms,
     haze: f32,
     dust: f32,
@@ -490,7 +490,7 @@ pub fn evaluate_into(book: &WeatherBook, state: &WeatherState, input: &WeatherIn
         overcast_dimming: acc.dimming * ns,
         deck_light: if acc.w_sky > 0.0 { acc.deck_light.map(|v| v * ns) } else { [1.0; 2] },
         sun_breaks: acc.sun_breaks * ns,
-        deck_shadow: if acc.w_sky > 0.0 { acc.deck_shadow * ns } else { sf_sky::DECK_SHADOW },
+        deck_shadow: if acc.w_sky > 0.0 { acc.deck_shadow * ns } else { ol_sky::DECK_SHADOW },
         deck_sun: if acc.w_sky > 0.0 { acc.deck_sun * ns } else { 1.0 },
         eye_dark: if acc.w_sky > 0.0 { acc.eye_dark * ns } else { 1.0 },
         fog_light: if acc.w_sky > 0.0 { acc.fog_light * ns } else { 1.0 },

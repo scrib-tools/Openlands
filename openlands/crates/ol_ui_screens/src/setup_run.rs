@@ -1,4 +1,4 @@
-//! What stands between the first start's steps (`sf_ui::setup::SetupRun`) and the setup screen: [`SetupPlugin`] polls the run,
+//! What stands between the first start's steps (`ol_ui::setup::SetupRun`) and the setup screen: [`SetupPlugin`] polls the run,
 //! reads the folders of the list, answers the screen's intents and tells the host the end ([`SetupEvent`]).
 //!
 //! A host starts a [`SetupRun`]; when that is not [`SetupState::Finished`] at once, it adds this plugin, inserts
@@ -9,11 +9,11 @@ use std::path::PathBuf;
 use bevy_app::{App, Plugin, Update};
 use bevy_ecs::prelude::*;
 use bevy_log::warn;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_ui::progress::{EstimateRules, KNOWN_AFTER_S, KNOWN_AFTER_SHARE, UNKNOWN_MOST, WEIGHT_S};
-use sf_ui::setup::{SetupKind, SetupNow, SetupReason, SetupRun, SetupState};
-use sf_ui::setup_folders::{FolderBrowser, FolderSpot};
-use sf_ui_bevy::UiLocalizer;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_ui::progress::{EstimateRules, KNOWN_AFTER_S, KNOWN_AFTER_SHARE, UNKNOWN_MOST, WEIGHT_S};
+use ol_ui::setup::{SetupKind, SetupNow, SetupReason, SetupRun, SetupState};
+use ol_ui::setup_folders::{FolderBrowser, FolderSpot};
+use ol_ui_bevy::UiLocalizer;
 
 use crate::ScreenSystems;
 use crate::setup_screen::{SetupFolder, SetupFolderPage, SetupIntent, SetupPage, SetupScreen, SetupScreenEvent, SetupScreenModel};
@@ -27,7 +27,7 @@ pub enum SetupEvent {
     Quit,
 }
 
-/// The estimate's tunables ([`sf_ui::progress::PROGRESS_TUNABLES`]).
+/// The estimate's tunables ([`ol_ui::progress::PROGRESS_TUNABLES`]).
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
 pub struct SetupRules(pub EstimateRules);
 
@@ -222,7 +222,7 @@ impl SetupDriver {
     }
 }
 
-/// The systems of [`SetupDriver`] (module docs), and the estimate's tunables. Needs [`crate::SfScreensPlugin`].
+/// The systems of [`SetupDriver`] (module docs), and the estimate's tunables. Needs [`crate::OlScreensPlugin`].
 pub struct SetupPlugin;
 
 impl Plugin for SetupPlugin {

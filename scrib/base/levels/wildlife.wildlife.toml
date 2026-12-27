@@ -1,4 +1,4 @@
-# The animals of the level `wildlife` (`sf_wildlife::kinds`): made-up kinds, each a plain stand-in of its own size and colour.
+# The animals of the level `wildlife` (`ol_wildlife::kinds`): made-up kinds, each a plain stand-in of its own size and colour.
 # Lengths in m, speeds in m/s, hours of the world's day (an hour is two minutes here). One more kind: one more [[kind]].
 format = 1
 

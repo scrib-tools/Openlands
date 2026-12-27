@@ -1,4 +1,4 @@
-//! What needs no running game; the rest is played in `sf_sample` (`tests/it/playtest.rs`).
+//! What needs no running game; the rest is played in `ol_sample` (`tests/it/playtest.rs`).
 
 use super::*;
 

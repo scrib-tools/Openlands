@@ -1,5 +1,5 @@
 //! Combat vitals from character stats (stats.md "Consumers" and "Per-tick pipeline", S5;
-//! stats-adapter.md "Consumers"): the sheet is the truth, `sf_combat::Vitals` a per-tick copy.
+//! stats-adapter.md "Consumers"): the sheet is the truth, `ol_combat::Vitals` a per-tick copy.
 //!
 //! - **Link.** A [`Combatant`] gets a [`CombatSheet`] once its sheet exists ([`link_sheets`]): the
 //!   player body's is the [`PlayerCharacter`]'s (`mw_rpg_bevy::stats`, [`HOST_KEY`]), any other
@@ -34,10 +34,10 @@ use bevy_ecs::entity_disabling::Disabled;
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
 use mw_game_core::player::{HOST_KEY, PlayerBody, PlayerCharacter};
-use sf_combat::{Pool, Vitals};
-use sf_combat_bevy::{CombatSystems, Combatant, CombatantDied, EquipLoad};
-use sf_stats_bevy::sf_stats::{Cause, CauseKind, Role, SheetRead, StatEvent, StatIdx, StatKind, StatOp, StatOwner, StatTable};
-use sf_stats_bevy::{PendingStatEvents, StatIndex, StatMessage, StatRules, StatSystems, StatTableRes, StatTick, Stats};
+use ol_combat::{Pool, Vitals};
+use ol_combat_bevy::{CombatSystems, Combatant, CombatantDied, EquipLoad};
+use ol_stats_bevy::ol_stats::{Cause, CauseKind, Role, SheetRead, StatEvent, StatIdx, StatKind, StatOp, StatOwner, StatTable};
+use ol_stats_bevy::{PendingStatEvents, StatIndex, StatMessage, StatRules, StatSystems, StatTableRes, StatTick, Stats};
 
 /// A combatant's character sheet: its owner and the vitals the last refresh wrote.
 #[derive(Component, Clone, Copy, Debug, PartialEq)]
@@ -334,10 +334,10 @@ pub(crate) mod testing {
 
     use bevy_app::App;
     use bevy_ecs::entity::Entity;
-    use sf_stats_bevy::sf_stats::{
+    use ol_stats_bevy::ol_stats::{
         ApplyCtx, Cause, CauseKind, Inputs, Rebase, Role, Settle, Sheet, StatDef, StatIdx, StatKind, StatOp, StatOwner, StatTable, TestModel,
     };
-    use sf_stats_bevy::{SfStatsPlugin, StatRules, StatTableRes, Stats};
+    use ol_stats_bevy::{OlStatsPlugin, StatRules, StatTableRes, Stats};
 
     pub const HEALTH: StatIdx = StatIdx(0);
     pub const MAGICKA: StatIdx = StatIdx(1);
@@ -355,7 +355,7 @@ pub(crate) mod testing {
         let roles = [(Role::Health, "health".into()), (Role::Mana, "magicka".into()), (Role::Stamina, "fatigue".into())];
         let table = StatTable::new(defs, &roles).expect("table builds");
         let model = TestModel { regen: vec![(FATIGUE, FATIGUE_REGEN)], ..TestModel::default() }.rules();
-        app.add_plugins(SfStatsPlugin).insert_resource(StatTableRes(Arc::new(table))).insert_resource(StatRules(Arc::new(model)));
+        app.add_plugins(OlStatsPlugin).insert_resource(StatTableRes(Arc::new(table))).insert_resource(StatRules(Arc::new(model)));
     }
 
     /// A full sheet with these maxima (health, magicka, fatigue).
@@ -370,7 +370,7 @@ pub(crate) mod testing {
             StatOp::SetBase { stat: FATIGUE, value: fatigue },
         ];
         let ctx = ApplyCtx { owner, cause: Cause { kind: CauseKind::Rules, source: None, tick: 0 }, inputs: &inputs };
-        assert_eq!(sf_stats_bevy::sf_stats::apply(table, rules, &mut s, &ops, &ctx, &mut Vec::new()), 0);
+        assert_eq!(ol_stats_bevy::ol_stats::apply(table, rules, &mut s, &ops, &ctx, &mut Vec::new()), 0);
         s.settle(table, rules, &inputs, Settle::NewCharacter);
         Stats::new(owner, s, inputs)
     }

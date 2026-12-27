@@ -1,5 +1,5 @@
-//! The rest and wait screen (`superfargoth/docs/specs/rest.md` "Screen"), full screen and quiet
-//! (`superfargoth/docs/specs/ui-style.md`): a title, the time beside it, and one column: a note (what resting does here, or
+//! The rest and wait screen (`openlands/docs/specs/rest.md` "Screen"), full screen and quiet
+//! (`openlands/docs/specs/ui-style.md`): a title, the time beside it, and one column: a note (what resting does here, or
 //! why it is refused), the hours in words over a slider with a button for less and one for more, and the entries Rest (only
 //! when sleeping is offered) and Wait. The screen knows no rules and no words of its own: the app fills every text in
 //! [`RestScreenModel`] (it rewords the hours line from [`RestScreen::hours`]) and carries out the [`RestScreenEvent`]s.
@@ -15,7 +15,7 @@ use bevy_input_focus::{FocusCause, InputFocus};
 use bevy_math::CompassOctant;
 use bevy_ui::prelude::*;
 use bevy_ui_widgets::{Activate, SliderRange, SliderStep, SliderValue, ValueChange};
-use sf_ui_bevy::{ScreenStackRes, UiNavEvent, UiOwnsFocus, UiScreenRoot};
+use ol_ui_bevy::{ScreenStackRes, UiNavEvent, UiOwnsFocus, UiScreenRoot};
 
 use crate::keyed::KeyedChildren;
 use crate::kit::{self, GAP};

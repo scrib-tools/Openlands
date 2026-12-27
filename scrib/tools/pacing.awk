@@ -9,7 +9,7 @@ NR==1 { for (i=1;i<=NF;i++) c[$i]=i; next }
   ms[n]=$c["assets/Mesh/added"]+0; sp[n]=$c["stream/spawn/items"]+$c["stream/despawn/items"];
   os[n]=$c["world/origin_shifts"]+0 }
 function med(a,  i,m,t){ m=0; for(i=1;i<=n;i++) if (a[i]!="") t[++m]=a[i]+0; asort(t); return m? t[int((m+1)/2)] : 0 }
-# stutters: frames > 1.5 x median of the previous 60 finite values (sf_diag pacing::stutters)
+# stutters: frames > 1.5 x median of the previous 60 finite values (ol_diag pacing::stutters)
 function stut(a, r, fl,  i,j,k,m,t,cnt,q,h){ cnt=0; h=0
   for(i=1;i<=n;i++){ if (a[i]=="" || r[i]=="") continue
     if (h>=8){ m=0; delete t; for(j=1;j<=h;j++) t[++m]=q[j]; asort(t); k=(m%2)? t[(m+1)/2] : (t[m/2]+t[m/2+1])/2; if (a[i]+0>1.5*k) { cnt++; fl[i]=1 } }

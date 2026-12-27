@@ -3,8 +3,8 @@
 
 use bevy::math::{DVec2, DVec3};
 use mw_environment_bevy::weather::WeatherSetup;
-use sf_scenekit_bevy::sf_scenekit::Kit;
-use sf_weather_bevy::sf_weather::WeatherMap;
+use ol_scenekit_bevy::ol_scenekit::Kit;
+use ol_weather_bevy::ol_weather::WeatherMap;
 
 /// `view`'s default `--day`, and the scene's hour.
 const HOURS: f64 = 172.0 * 24.0 + 10.0;
@@ -26,7 +26,7 @@ fn a_foggy_region_lies_to_the_east() {
     assert!(scene.contains("\"--set\", \"sky.fog.valley=false\""));
     let mut book = (*setup.book).clone();
     book.valley_fog = false;
-    let mut map = WeatherMap::new(setup.raster().expect("regions"), sf_weather_bevy::sf_weather::MAP_SIZE, 64.0);
+    let mut map = WeatherMap::new(setup.raster().expect("regions"), ol_weather_bevy::ol_weather::MAP_SIZE, 64.0);
     assert!(!map.update(&book, &setup.state, HOURS, 10.0, eye).uniform, "regions differ");
     for d in [1_000.0, 1_250.0, 1_500.0] {
         let t = map.texel_at(eye + DVec2::X * d).expect("in the window");
@@ -43,8 +43,8 @@ fn the_panel_binds_the_game() {
     for name in kit.tunables() {
         assert!(catalog.id(name).is_some(), "{name} is not in the game's catalog");
     }
-    assert!(kit.tunables().any(|t| t == sf_atmos_bevy::CLOUD_NEAR_EDGES.name()));
-    assert!(sf_atmos_bevy::CLOUD_NEAR_EDGES.default_value());
+    assert!(kit.tunables().any(|t| t == ol_atmos_bevy::CLOUD_NEAR_EDGES.name()));
+    assert!(ol_atmos_bevy::CLOUD_NEAR_EDGES.default_value());
     assert!(kit.quick_keys().is_empty());
     assert_eq!(kit.checks.iter().map(|c| c.id.as_str()).collect::<Vec<_>>(), ["FG-14"]);
 }

@@ -7,8 +7,8 @@ use std::time::Duration;
 use bevy_app::{App, Update};
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use mw_controls_bevy::Control;
-use sf_records::RecordDb;
-use sf_ui_bevy::{MessageBoxes, Toasts, UiKeymap};
+use ol_records::RecordDb;
+use ol_ui_bevy::{MessageBoxes, Toasts, UiKeymap};
 use tes3::esp::{Class, GlobalValue, GlobalVariable, Race, Script, StartScript};
 
 use super::{Rpg, global_scripts, id, show_events};
@@ -44,7 +44,7 @@ fn a_script_message_names_the_player_and_a_global() {
     rpg.set_player_identity(Some(&PlayerIdentity { name: "Ilbe".into(), race: id("zq_folk"), class: id("zq_trade"), ..Default::default() }));
     rpg.set_player_cell("Low Dock");
     let mut keymap = mw_controls_bevy::keymap();
-    keymap.set(&Control::Jump.id(), sf_ui::Device::Kbm, &["key:KeyP"]).unwrap();
+    keymap.set(&Control::Jump.id(), ol_ui::Device::Kbm, &["key:KeyP"]).unwrap();
     let mut app = App::new();
     app.add_plugins(TimePlugin)
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))

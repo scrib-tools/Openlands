@@ -6,11 +6,11 @@ Code is the source of truth.
 
 ## W3 (2026-11-05): wetness on every lit material, `bevy_pbr` patch "SW"
 
-- **Patch "SW"** (vendored `bevy_pbr`, `superfargoth patch (own, SW)`; README row): `render/surface_weather.rs`
+- **Patch "SW"** (vendored `bevy_pbr`, `openlands patch (own, SW)`; README row): `render/surface_weather.rs`
   (`SurfaceWeatherView(SurfaceWeatherBindings { uniform, cells, shelter, noise, sampler, shelter_sampler })`, binding
   consts 43-48), the view key/def in `render/mesh.rs`, layout + bind group entries in `render/mesh_view_bindings.rs`
   (the uniform is `uniform_buffer_sized(false, None)`: bevy_pbr knows nothing of its layout), and in `render/pbr.wesl`
-  an `@if(SURFACE_WEATHER)` import of `sf_surface_bevy::view::apply_surface_weather_standard`, called after
+  an `@if(SURFACE_WEATHER)` import of `ol_surface_bevy::view::apply_surface_weather_standard`, called after
   `apply_decals`, before lighting. The provider declares the WGSL bindings (`view.wesl`; a test checks the numbers
   against the consts). The def is pushed by `MeshPipeline::specialize` only, so prepass and shadow pipelines never see
   it; the deferred lighting pipeline just carries the bindings in its layout.
@@ -19,10 +19,10 @@ Code is the source of truth.
   `SurfaceWeatherCamera` get the component once the three GPU images exist, and lose it when unmarked (interiors: no def,
   zero cost). The W2 `ShaderBuffer` uniform is gone.
 - **Scaffold removed:** `TerrainMaterial` bindings 113-118, `TerrainMaterialKey`, `hook_terrain`, the `@if` bindings in
-  `terrain.wesl`, `tag_terrain`, and `sf_surface_bevy`'s dependency on `sf_terrain_bevy`. The game glue
+  `terrain.wesl`, `tag_terrain`, and `ol_surface_bevy`'s dependency on `ol_terrain_bevy`. The game glue
   (`mw_exterior_bevy` `surface_glue`, `no_surface_shelter_terrain`) copies `TerrainOrigin` into `SurfaceOrigin`, mirrors
   `TerrainCamera` as `SurfaceWeatherCamera` and tags `TerrainPatch` with `NoSurfaceShelter`.
-- **Layer** (`layer.wesl`, CPU twin `sf_surface::layer`):
+- **Layer** (`layer.wesl`, CPU twin `ol_surface::layer`):
   - Exposure: Clockwork `surfaceExposure` shape: nine `textureGather`s cover a 6×6-texel tent (0.75 m), cover ramps from
     0.12 m to 0.35 m above the point (ROOF_NEAR/FULL re-calibrated) plus the slope's rise over two texels; lookup
     0.35 m out along the normal (W2). Replaces W2's 3×3 hard compare with 5 cm bias. Leaf hold and the `radius > 3` far
@@ -39,8 +39,8 @@ Code is the source of truth.
   - Debug view `porosity` added (`surface debug porosity`).
 - **Switches:** `SurfaceSettings { layer, wet, shelter }` mask the flags (`--off surface`, `--off wet`) or skip the
   shelter map (`--off shelter`, and the Low preset); the hook stays compiled in.
-- **Tests:** `sf_surface` layer twins (porosity heuristic, Lagarde identities, monotonic wetting, facing);
-  `sf_surface_bevy` `shader_tests`: `wesl` links the real modules (vendored `bevy_pbr`/`bevy_render`/`bevy_core_pipeline`
+- **Tests:** `ol_surface` layer twins (porosity heuristic, Lagarde identities, monotonic wetting, facing);
+  `ol_surface_bevy` `shader_tests`: `wesl` links the real modules (vendored `bevy_pbr`/`bevy_render`/`bevy_core_pipeline`
   sources, our crates' WESL; Bevy's `canonical_path` rule) for the StandardMaterial fragment (static, skinned), terrain,
   proxy and impostor at Low/High/Ultra defs, with and without `SURFACE_WEATHER`, and naga validates each (30 compiles,
   ~2 s); binding numbers vs the patch; WGSL wet constants vs the twin; headless plugin (A/B switches, interior).
@@ -58,7 +58,7 @@ Code is the source of truth.
   4 layers enabled per quarter of rain intensity (mips were "unsatisfying"). Open worlds have no painted sites, so ours
   takes the site from a pool score (Clockwork's noise, plus terrain concavity) and keeps Lagarde's level/height
   shoreline and water surface; rings are procedural (no texture, binding or mip problem) with Lagarde's layering.
-- **Layer** (`layer.wesl`, twin `sf_surface::layer`): runs when the wet or puddle flag is on. Puddle state `p` = cell G
+- **Layer** (`layer.wesl`, twin `ol_surface::layer`): runs when the wet or puddle flag is on. Puddle state `p` = cell G
   where the true surface is level (`smoothstep(cos 6°, cos 3°, level_up)`, owner 2026-11-06; was 4°/2°), times exposure (none under roofs; under leaves
   smaller puddles and fewer rings). Pool = noise atlas G at a 64 m tile + `0.35·saturate(basin / 0.1 m)`. Water depth
   `(pool − 1 + 0.3·p)/0.1 − height`, puddle = `smoothstep(0, 0.1, depth)`: lows (terrain layer height, object albedo
@@ -79,9 +79,9 @@ Code is the source of truth.
   `surface_puddles_on()` and `N.y > 0.9`.
 - **Switches**: `SurfaceSettings.puddles` (`--off puddles`, off on Low) masks `FLAG_PUDDLE`. No new bindings or patch
   hunks (SW unchanged); no shader def per layer yet (runtime flag only).
-- **Tests**: `sf_surface` `puddles_fill_from_the_lows_and_dry_back`, `standing_water_is_a_mirror_with_water_f0`,
+- **Tests**: `ol_surface` `puddles_fill_from_the_lows_and_dry_back`, `standing_water_is_a_mirror_with_water_f0`,
   `rings_follow_rain_and_stay_in_their_band` (incl. origin-grid divisibility, whole cycles at the wrap);
-  `sf_surface_bevy` `puddle_switch_and_ring_clock` (mask, rain, clock holds), constants twin (31 consts), preset
+  `ol_surface_bevy` `puddle_switch_and_ring_clock` (mask, rain, clock holds), constants twin (31 consts), preset
   compiles now also require `surface_ripples` (and `terrain_ground` for terrain, `surface_face_up` for pbr) with
   the def on.
 - **Origin shift (fix 2026-11-06)**: streak tiles are 256/12 and 256/14 m; hash grids (drops, glints) wrap their cell
@@ -98,10 +98,10 @@ Code is the source of truth.
 
 ## W2b fix (2026-11-06): shelter views draw the camera's render layers (SW-2)
 
-- `sf_sky_bevy::sun_view` `spawn_view`: an anchor's view takes the owning camera's render-world `RenderLayers` (Bevy's
+- `ol_sky_bevy::sun_view` `spawn_view`: an anchor's view takes the owning camera's render-world `RenderLayers` (Bevy's
   `extract_cameras` copies them), a light's view the light's (`view_layers`, test `an_anchor_view_draws_the_camera_layers`);
   before, an anchor view got layer 0 and `queue_shadows` dropped every caster on a worldspace layer (maps empty, exposure 1).
-  `sf_surface_bevy` `split_casters` keeps only casters whose layers meet the camera's (`SurfaceStats.shelter_casters` honest).
+  `ol_surface_bevy` `split_casters` keeps only casters whose layers meet the camera's (`SurfaceStats.shelter_casters` honest).
 - Fix 2026-11-06 (SW-5/SW-6 "resets"): Bevy extracts a mesh only while some view's `ViewVisibility` holds it, so a redraw
   drew only casters in the camera's or the sun cascades' frusta and the cover flipped at each redraw. `mark_casters_visible`
   (`CheckVisibility`, after `SurfaceSystems`) marks the redraw's casters (out of `VisibilityRange` excepted), as a light
@@ -110,7 +110,7 @@ Code is the source of truth.
 
 ## W6a (2026-11-06): trail ring, stamps, refill, prints in the shading (no displacement yet)
 
-- **Ring** (`sf_surface_bevy::trail`, CPU twin `sf_surface::trail`): 1024² `Rgba16Float` (R depression m ≤ 0, G lip m ≥ 0;
+- **Ring** (`ol_surface_bevy::trail`, CPU twin `ol_surface::trail`): 1024² `Rgba16Float` (R depression m ≤ 0, G lip m ≥ 0;
   B, A spare: rg16float is not a core storage format) at 6.25 cm over 64 m, toroidal, window = camera's world texel −512
   (whole texels; `window_min`), address = world texel mod 1024. Two textures, ping-pong: the pass reads last frame's,
   writes the other (W6b's previous ring). Mesh-view binding **52** (patch "SW"), sampled bilinear with the repeating
@@ -154,7 +154,7 @@ Code is the source of truth.
 ## W6b (2026-11-06): the cover raised as geometry, motion vectors, knee-deep snow
 
 - **Height:** visual terrain = ground + Σ channels `coverage · amount · max(d + trail_height(R, G, d, ring), 0)`
-  (`layer.wesl` `surface_cover_raise`, twin `sf_surface::trail::cover_raise`): amount = cell × slope ramp (ground normal)
+  (`layer.wesl` `surface_cover_raise`, twin `ol_surface::trail::cover_raise`): amount = cell × slope ramp (ground normal)
   × exposure (the full shelter + canopy tent at the ground point), coverage = the shading's height blend
   (`surface_cover_coverage`, twin `layer::cover_coverage`: drift, the look's height, the surface's lows) at the vertex
   (`surface_raise_coverage`: look and layer heights prefiltered to the vertex spacing, `common::layer_blend_height`), d
@@ -163,8 +163,8 @@ Code is the source of truth.
   bare ground (coverage 0) stays down. Morrowind's records: snow 0.45 m (knee deep), ash 0.03 m
   (`mw_weather::cover::{SNOW,ASH}_DEPTH_M`, record `max_depth_m`; framework default stays 0.15 / 0.03). The 2 mm refill
   quantum still moves a 0.45 m print in half float (0.24 mm step; test).
-- **One function, both passes:** `sf_surface_bevy::view::surface_raise_at(p, n, base, texel_m)` (x now, y now without
-  prints, z last frame) under `common::terrain_raise(t)` (`sf_terrain_bevy` `common.wesl`), on LOD ≤ 0, weighted by
+- **One function, both passes:** `ol_surface_bevy::view::surface_raise_at(p, n, base, texel_m)` (x now, y now without
+  prints, z last frame) under `common::terrain_raise(t)` (`ol_terrain_bevy` `common.wesl`), on LOD ≤ 0, weighted by
   `TerrainVertex::raise_w` = `raise_fade` (twin `CdlodSettings::raise_fade`): 1 to 0.375 × LOD 0's range (18 m), a
   smoothstep to exactly 0 at 0.9 × (43.2 m), by the vertex's 3D distance (equal at shared seam vertices; LOD 1 always lies
   past LOD 0's range). Fix 2026-11-06 (SW-6 ring edge): it was the detail weight `near_w`, a linear 0.45 m drop over LOD
@@ -199,12 +199,12 @@ Code is the source of truth.
 
 ## W7 (2026-11-06): kick-up puffs in snow and ash
 
-- **Burst pool** (canonical GPU-instanced bursts, no particle crate: `bevy_hanabi` is not on Bevy 0.20): `sf_surface::kickup`
-  (Bevy-free twin) + `sf_surface_bevy::kickup` / `kickup.wesl`. A fixed ring of 64 bursts × 12 sprites, one draw of a fixed
+- **Burst pool** (canonical GPU-instanced bursts, no particle crate: `bevy_hanabi` is not on Bevy 0.20): `ol_surface::kickup`
+  (Bevy-free twin) + `ol_surface_bevy::kickup` / `kickup.wesl`. A fixed ring of 64 bursts × 12 sprites, one draw of a fixed
   quad mesh (`DrawBand::Overlay { order: -3 }`, under the precipitation boxes); the CPU writes only the bursts (render position,
   age, facing, strength, kind, seed) into a 3.2 KB uniform; hidden while none lives.
 - **Source:** the same `TrailStamp` foot-downs as W6 (own `MessageReader`; `mw_exterior_bevy::trails` now stamps while trails
-  *or* kick-up is on). A stamp within 30 m throws when its cell's snow or ash (`sf_surface::sample`) is ≥ 0.15 and that look
+  *or* kick-up is on). A stamp within 30 m throws when its cell's snow or ash (`ol_surface::sample`) is ≥ 0.15 and that look
   is drawn (`SurfaceUniform::cover[c].x > 0`). Strength = cover ramp × pace (`StepClock`: distance to the last print a step
   away over the time between; stand 0.35, sprint 1) × foot size.
 - **Sprites (closed form):** radial spray biased along the facing, then the exact linear-drag solution toward the wind under

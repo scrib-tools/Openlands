@@ -1,17 +1,17 @@
-// sf_groundcover_bevy: what the groundcover vertex stages share (groundcover.md "Renderers", GC-2;
+// ol_groundcover_bevy: what the groundcover vertex stages share (groundcover.md "Renderers", GC-2;
 // `GroundcoverMaterial`, `material.rs`): the extension's uniform, the instance tag, the dithered
 // distance fade, the wind bend (main bending from the wind field plus per-instance detail motion, GC-M2) and the
-// trample (GC-M3: plants pushed down and aside by the trail ring's press, `sf_surface_bevy::view`).
+// trample (GC-M3: plants pushed down and aside by the trail ring's press, `ol_surface_bevy::view`).
 // The extension is non-bindless: its uniform is material binding 100 and the wind buffer 101
-// (`SF_WIND_BINDING`, set in `GroundcoverWind::specialize`).
+// (`OL_WIND_BINDING`, set in `GroundcoverWind::specialize`).
 
-import sf_wind_bevy::wind::{wind, wind_sample_gusty, wind_sample_prev_gusty};
+import ol_wind_bevy::wind::{wind, wind_sample_gusty, wind_sample_prev_gusty};
 // The trail ring's press (GC-M3): the view's surface weather bindings (vendored bevy_pbr patch "SW"), in the main
 // pass and the prepass of the same views; none indoors or in shadow views, where nothing is pressed.
 @if(SURFACE_WEATHER || SURFACE_WEATHER_PREPASS)
-import sf_surface_bevy::view::{surface_press_now, surface_press_then};
+import ol_surface_bevy::view::{surface_press_now, surface_press_then};
 @if(SURFACE_WEATHER || SURFACE_WEATHER_PREPASS)
-import sf_surface_bevy::layer::TRAIL_PRESS_FLOOR;
+import ol_surface_bevy::layer::TRAIL_PRESS_FLOOR;
 
 const TAU: f32 = 6.28318530718;
 // Phase multipliers that decorrelate the cross sway and the flutter from the along-wind sway of the same
@@ -50,7 +50,7 @@ struct GroundcoverParams {
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> groundcover: GroundcoverParams;
 
-// `sf_groundcover::Tag`: bits 0-7 wind phase, 8-15 tint, 16-23 fade seed, 24-31 batch slot.
+// `ol_groundcover::Tag`: bits 0-7 wind phase, 8-15 tint, 16-23 fade seed, 24-31 batch slot.
 struct GroundcoverTag {
     phase: f32,
     tint: f32,

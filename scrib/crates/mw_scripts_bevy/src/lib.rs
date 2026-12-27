@@ -1,6 +1,6 @@
-//! Mod scripts in the streamed view (ROADMAP M5 L2; superfargoth `docs/specs/scripting.md`
+//! Mod scripts in the streamed view (ROADMAP M5 L2; openlands `docs/specs/scripting.md`
 //! "Execution model", "Entity handles"): the profile's script contexts run in
-//! `sf_script_bevy`'s slots, placements entering R0 become script handles, and E (the
+//! `ol_script_bevy`'s slots, placements entering R0 become script handles, and E (the
 //! activate key) activates the player's focus (`player::Focus`, a physics ray). Unhandled
 //! activations of a door open it (`doors.rs`); scripts' spawns and despawns (`WorldCommand`, M5 L3) are applied by the
 //! `LiveSpawn` scaffold below; `core.game_time()` follows the game clock.
@@ -25,15 +25,15 @@ use bevy_transform::components::Transform;
 use mw_game_core::doors::DoorUser;
 use mw_game_core::player::{FocusUpdate, PlayerBody, PlayerMode};
 use mw_player_bevy::{Focus, UsePresses};
-use sf_coords::WorldPos;
-use sf_script::{ContextConfig, Handle, Limits, ScriptRuntime, ScriptSource};
-use sf_script_bevy::{
+use ol_coords::WorldPos;
+use ol_script::{ContextConfig, Handle, Limits, ScriptRuntime, ScriptSource};
+use ol_script_bevy::{
     ActivationOutcome, Placed, ScriptFact, ScriptPlacements, ScriptSlot, Scripts, ScriptsPlugin,
     WorldCommand, table,
 };
-use sf_vfs::Vfs;
-use sf_world::{IndexedPlacement, Level, Placement, PlacementClass, PlacementId, WorldspaceId};
-use sf_world_bevy::{
+use ol_vfs::Vfs;
+use ol_world::{IndexedPlacement, Level, Placement, PlacementClass, PlacementId, WorldspaceId};
+use ol_world_bevy::{
     ActivateCx, CellLoaded, LoadedModel, PlacementSpawner, PlacementSpawners, SpawnCx, Streaming, WorldOverlay, WorldPosOf,
     WorldspaceRegistry,
 };
@@ -66,7 +66,7 @@ fn configs() -> Vec<ContextConfig> {
                 limits,
                 seed: 0,
                 // Profile `[settings.<id>]` reach scripts with the settings registry (U1/U6).
-                settings: sf_script::StateValue::table(),
+                settings: ol_script::StateValue::table(),
             }
         })
         .collect();
@@ -107,7 +107,7 @@ pub fn add(app: &mut App, vfs: Arc<Vfs>, auto_activate: u32) {
 }
 
 /// `core.game_time()`: game hours since the game clock's epoch (clock.md).
-fn game_clock(time: Option<Res<sf_sky_bevy::GameClock>>, mut scripts: ResMut<Scripts>) {
+fn game_clock(time: Option<Res<ol_sky_bevy::GameClock>>, mut scripts: ResMut<Scripts>) {
     scripts.bypass_change_detection().runtime.set_game_time(time.map(|t| t.now.hours()));
 }
 
@@ -126,7 +126,7 @@ struct LiveSpawned(HashMap<Handle, Entity>);
 /// overlay and drops the live holder. Limits: only records already seen in R0 this session can be
 /// spawned (the template gives the model), activation hooks (colliders) don't run for live
 /// spawns, and a despawned *baked* placement stays visible until its cell reloads. Removal path:
-/// `sf_world_bevy` streaming re-applies overlay changes to loaded cells (a "dirty cell" refetch),
+/// `ol_world_bevy` streaming re-applies overlay changes to loaded cells (a "dirty cell" refetch),
 /// then commands only edit the overlay and the real spawners and hooks do the rest.
 fn apply_world_commands(world: &mut World, reader: &mut SystemState<MessageReader<'static, 'static, WorldCommand>>) {
     let commands: Vec<WorldCommand> = reader.get_mut(world).map(|mut r| r.read().cloned().collect()).unwrap_or_default();
@@ -186,7 +186,7 @@ fn live_spawn(world: &mut World, handle: Handle, record: &str, ws: &WorldspaceId
         model: None,
         max_distance: 1000.0,
         end_band: 0.0,
-        end: sf_world_bevy::EndInputs::fixed(1000.0, 0.0),
+        end: ol_world_bevy::EndInputs::fixed(1000.0, 0.0),
         lod: &lod,
     };
     let entities = spawner.spawn(world, &cx, &IndexedPlacement { placement, radius });
@@ -239,7 +239,7 @@ pub const LIVE_CLASSES: [PlacementClass; 3] = [PlacementClass::Dynamic, Placemen
 const ROOTED_CLASSES: [PlacementClass; 1] = [mw_world::source::CONTAINER];
 
 /// The `Static` records whose placements are live like a container (`IN38c2`: the breakable
-/// decorative urns and pots, superfargoth `interaction-destruction.md` "Static removal"), by
+/// decorative urns and pots, openlands `interaction-destruction.md` "Static removal"), by
 /// record id text: they join [`ActivePlacements`] at R0 and spawn under a [`LiveRoot`] when
 /// drawn as an entity. Every other static stays out of both. The host fills it from the
 /// breakables table; empty (the default) leaves statics as they were.
@@ -374,7 +374,7 @@ fn track_player(
 
 /// `CellLoaded` → `"cell_loaded"` `{ worldspace, x, y, z, level }` (streaming cell) in the `Update` slot.
 fn cell_facts(mut loaded: MessageReader<CellLoaded>, mut facts: MessageWriter<ScriptFact>) {
-    use sf_script::StateValue::{Number, Str};
+    use ol_script::StateValue::{Number, Str};
     for c in loaded.read() {
         facts.write(ScriptFact {
             slot: ScriptSlot::Update,

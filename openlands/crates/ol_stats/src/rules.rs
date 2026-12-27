@@ -9,7 +9,7 @@ use crate::sheet::SheetRead;
 use crate::table::StatIdx;
 
 /// External numbers the content's models need, supplied by the caller (no clock or RNG inside
-/// `sf_stats`, net rule 4). What `extra` holds is the content's convention.
+/// `ol_stats`, net rule 4). What `extra` holds is the content's convention.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Inputs {
     /// For models that need randomness: a hash of (owner, tick) from the host.

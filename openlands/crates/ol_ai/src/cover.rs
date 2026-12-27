@@ -24,11 +24,11 @@ pub use style::{COVER_KIND, COVER_OF_KIND, CoverDef, CoverOfDef, CoverStyleId, C
 pub(crate) use style::register_cover_kinds;
 
 use glam::Vec3;
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 use crate::sight::mix64;
 
-/// The tunables `ai.cover.*` (declared and bound in `sf_ai_bevy`).
+/// The tunables `ai.cover.*` (declared and bound in `ol_ai_bevy`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CoverConfig {
     /// Radius of the near ring, m; the far one is searched when the near one has nothing.

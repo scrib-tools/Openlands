@@ -5,14 +5,14 @@
 
 use bevy_transform::components::Transform;
 use glam::Vec3;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_ids::PlayerKey;
-use sf_interaction::{BreakAction, DestructibleDef, Stage, TagId, UserKey};
-use sf_physics_bevy::sf_physics::{BodyDesc, Layer, ShapeRef};
-use sf_physics_bevy::{Physics, PhysicsBody, PhysicsFocus, PhysicsStreaming, PhysicsSystems};
-use sf_records::RecordId;
-use sf_tunables_bevy::TunablesPlugin;
-use sf_world::WorldspaceId;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_ids::PlayerKey;
+use ol_interaction::{BreakAction, DestructibleDef, Stage, TagId, UserKey};
+use ol_physics_bevy::ol_physics::{BodyDesc, Layer, ShapeRef};
+use ol_physics_bevy::{Physics, PhysicsBody, PhysicsFocus, PhysicsStreaming, PhysicsSystems};
+use ol_records::RecordId;
+use ol_tunables_bevy::TunablesPlugin;
+use ol_world::WorldspaceId;
 use smallvec::{SmallVec, smallvec};
 
 use super::*;
@@ -290,7 +290,7 @@ fn a_fading_piece_keeps_its_size_and_sinks_by_its_height() {
 
 /// `IN44` measurement: µs per fixed tick (destruction shell, debris spawn and fade, and the physics
 /// step of the one active world) with 4000 pots resident, at three break rates. Run with
-/// `cargo test -p sf_interaction_bevy --features physics measure_debris -- --ignored --nocapture`.
+/// `cargo test -p ol_interaction_bevy --features physics measure_debris -- --ignored --nocapture`.
 #[test]
 #[ignore = "measurement: µs per fixed tick of breaks + debris + physics step: idle, a break every 0.5 s, breaks_per_tick every tick"]
 #[allow(clippy::cast_precision_loss)]

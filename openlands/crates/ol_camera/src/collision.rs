@@ -4,8 +4,8 @@
 
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
-use sf_controller::{GroundProbe, ProbeQuery};
-use sf_coords::WorldPos;
+use ol_controller::{GroundProbe, ProbeQuery};
+use ol_coords::WorldPos;
 
 use crate::{ease_factor, smoothstep};
 

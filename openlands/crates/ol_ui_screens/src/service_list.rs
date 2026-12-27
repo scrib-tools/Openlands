@@ -1,4 +1,4 @@
-//! The service list screen (services.md "Screens"), over `sf_rpg_ui`'s [`ServiceListView`], full screen and quiet
+//! The service list screen (services.md "Screens"), over `ol_rpg_ui`'s [`ServiceListView`], full screen and quiet
 //! (ui-style.md): the service's name and the player's gold at the top, the priced rows at the left, at the right everything
 //! about the focused one ([`detail_of`]), under both one line for what came of the last purchase or the progress of one that
 //! passes time. A row that cannot be had stays in the list as dead text and says why at the right. Rows with lasting effects
@@ -27,9 +27,9 @@ use bevy_picking::events::PointerOver;
 use bevy_picking::pointer::{PointerId, PointerLocation};
 use bevy_ui::prelude::*;
 use bevy_ui_widgets::Activate;
-use sf_rpg::service::{EntryDetail, EntryId, EntryRefusal, LabelRef};
-use sf_rpg_ui::{ListNav, ListOutcome, ListToast, RowReason, ServiceListView, ServiceRow};
-use sf_ui_bevy::{RichImages, ScreenStackRes, UiAction, UiActionEvent, UiHandlesBack, UiNavEvent, UiOwnsFocus, UiScreenRoot};
+use ol_rpg::service::{EntryDetail, EntryId, EntryRefusal, LabelRef};
+use ol_rpg_ui::{ListNav, ListOutcome, ListToast, RowReason, ServiceListView, ServiceRow};
+use ol_ui_bevy::{RichImages, ScreenStackRes, UiAction, UiActionEvent, UiHandlesBack, UiNavEvent, UiOwnsFocus, UiScreenRoot};
 
 use crate::kit::{self, GAP, Row};
 use crate::labels::ScreenLabels;
@@ -247,7 +247,7 @@ pub(crate) fn spawn_service_list(
 /// Everything said of `row`: why it cannot be had, the list's note, what one gets, what it costs.
 fn detail_of(row: &ServiceRow, name: &str, gold: u64, texts: &ListTexts, labels: &ServiceLabels) -> ListDetail {
     let line = |name: &str, value: String| DetailLine { name: name.to_owned(), value, ..DetailLine::default() };
-    let words = |key: &sf_rpg::RecordId| labels.text(key).lines().filter(|l| !l.trim().is_empty()).map(|l| line(l, String::new())).collect();
+    let words = |key: &ol_rpg::RecordId| labels.text(key).lines().filter(|l| !l.trim().is_empty()).map(|l| line(l, String::new())).collect();
     let gets = match &row.entry.detail {
         EntryDetail::Stat { current, next, .. } => {
             vec![line(&labels.level, labels.level_change.replace("{from}", &current.to_string()).replace("{to}", &next.to_string()))]

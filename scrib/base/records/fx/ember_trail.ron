@@ -1,4 +1,4 @@
-// A trail of embers behind something that moves (`sf.fx.effect`, superfargoth/docs/specs/particles.md "File"): by the metre, so it is
+// A trail of embers behind something that moves (`sf.fx.effect`, openlands/docs/specs/particles.md "File"): by the metre, so it is
 // as dense at any speed. It ends with what it follows; the last embers live on. Every value is a Guess until the owner looked.
 [
   define(kind: "sf.fx.effect", id: "ember_trail", value: (

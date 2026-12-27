@@ -3,7 +3,7 @@
 //! ([`ChargenWindowsScreen::turned`]).
 //!
 //! The slider: drag it or press its track, left and right while it has the focus, the wheel over it or over the picture (down is
-//! on, as in the original: [`sf_ui::turn`]), the scroll stick sideways wherever the focus is.
+//! on, as in the original: [`ol_ui::turn`]), the scroll stick sideways wherever the focus is.
 //!
 //! The full screen ([`crate::chargen_screen`]) has no slider: its figure turns by the wheel, a drag and the scroll stick, and goes round.
 //!
@@ -18,8 +18,8 @@ use bevy_picking::pointer::PointerButton;
 use bevy_text::Justify;
 use bevy_ui::prelude::*;
 use bevy_ui_widgets::{Button, ScrollArea, SliderRange, SliderStep, SliderValue, ValueChange};
-use sf_ui::turn::{LAST, PAGE, STICK};
-use sf_ui_bevy::{ScreenStackRes, UiFocusable, UiScreenRoot, UiScrollEvent, WHEEL_LINE};
+use ol_ui::turn::{LAST, PAGE, STICK};
+use ol_ui_bevy::{ScreenStackRes, UiFocusable, UiScreenRoot, UiScrollEvent, WHEEL_LINE};
 
 use crate::chargen_screen::ChargenScreen;
 use crate::chargen_windows::{ChargenFigure, ChargenWindowsPart, ChargenWindowsParts, ChargenWindowsScreen};

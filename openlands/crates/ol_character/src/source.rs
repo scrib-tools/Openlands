@@ -1,7 +1,7 @@
 //! The adapter interface: game records in, character recipes and rig maps out.
 
-use sf_records::RecordId;
-use sf_vfs::VfsPath;
+use ol_records::RecordId;
+use ol_vfs::VfsPath;
 
 use crate::records::{CharacterRecipe, HeldItem, WearableRef};
 use crate::assemble::ShapeWeights;
@@ -22,7 +22,7 @@ pub struct Person {
 }
 
 /// Runtime state layered over a base record: what the character wears and
-/// holds now. Owned by gameplay (`sf_rpg` later; a component in M3).
+/// holds now. Owned by gameplay (`ol_rpg` later; a component in M3).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct CharacterState {
     /// Equipped items in equip order. `None` keeps the base record's own

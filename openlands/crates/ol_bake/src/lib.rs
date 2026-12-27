@@ -853,7 +853,7 @@ impl Baker {
     ) -> Result<Digest, BakeError> {
         let plan = match prep {
             Prep::Override(path, fp) => {
-                return Ok(KeyHasher::new("sf_bake/override/1").str(path).digest(fp).finish());
+                return Ok(KeyHasher::new("ol_bake/override/1").str(path).digest(fp).finish());
             }
             Prep::Plan(plan) => plan,
         };
@@ -866,7 +866,7 @@ impl Baker {
             .map(|input| Ok((input, self.fingerprint(input, chain, handover)?)))
             .collect::<Result<_, BakeError>>()?;
 
-        let mut h = KeyHasher::new("sf_bake/key/1");
+        let mut h = KeyHasher::new("ol_bake/key/1");
         h.str(step.id()).u32(step.version()).str(&key.subject);
         for (name, value) in &plan.params {
             h.str(name).bytes(value);

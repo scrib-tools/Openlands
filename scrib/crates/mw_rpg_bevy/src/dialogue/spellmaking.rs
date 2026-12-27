@@ -29,18 +29,18 @@ use mw_crafting::spellmaking::{self as rules, AddRefusal, Change};
 use mw_effects::{MwEffectInfo, MwEffects, effect_label, flag, map_spell};
 use mw_game_core::player::HOST_KEY;
 use mw_rpg::{BarterTerms, MwService, MwSheets, MwTradeHost, barter_offer};
-use sf_audio_bevy::{PlaySound, SoundAt};
-use sf_effects_bevy::sf_effects::SourceDef;
-use sf_effects_bevy::{EffectIndex, Effects};
-use sf_records::RecordId;
-use sf_rpg::service::ServiceEventKind;
-use sf_rpg::{ActorKey, PlayerId};
-use sf_stats_bevy::StatTick;
-use sf_stats_bevy::sf_stats::StatOwner;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
-use sf_ui_bevy::{ScreenStackRes, Toasts, UiLocalizer};
-use sf_ui_screens::{ComposeIntent, ComposeOption, ComposeQuestion, ComposeRow, ComposeScreenEvent, ComposeScreenModel, ComposeTotal, ComposeValue, ScreenSystems};
+use ol_audio_bevy::{PlaySound, SoundAt};
+use ol_effects_bevy::ol_effects::SourceDef;
+use ol_effects_bevy::{EffectIndex, Effects};
+use ol_records::RecordId;
+use ol_rpg::service::ServiceEventKind;
+use ol_rpg::{ActorKey, PlayerId};
+use ol_stats_bevy::StatTick;
+use ol_stats_bevy::ol_stats::StatOwner;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
+use ol_ui_bevy::{ScreenStackRes, Toasts, UiLocalizer};
+use ol_ui_screens::{ComposeIntent, ComposeOption, ComposeQuestion, ComposeRow, ComposeScreenEvent, ComposeScreenModel, ComposeTotal, ComposeValue, ScreenSystems};
 use tes3::esp::{Effect, EffectRange, Spell};
 
 use super::spellmaking_screen::SPELLMAKING;
@@ -266,7 +266,7 @@ impl Maker<'_, '_> {
         self.magic.as_ref().map(|m| &*m.0)
     }
 
-    fn say(&self, key: &str, args: &[(&str, sf_ui::FluentValue<'static>)]) -> String {
+    fn say(&self, key: &str, args: &[(&str, ol_ui::FluentValue<'static>)]) -> String {
         say(self.localizer.as_deref().map(|l| &l.0), key, args)
     }
 

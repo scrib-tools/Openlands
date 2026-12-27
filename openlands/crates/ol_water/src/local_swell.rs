@@ -1,7 +1,7 @@
 //! The local swell around a square of open sea (`shore-sim.md` S3b; water-look doc 2.5, 3): Swash's `sea_at`, one
 //! function for the rim of a shallow-water solver and for the open sea around it, ported from `src/ocean/seaSample.ts`
 //! (`SEA_WGSL`, `sea_at` `:82-168`) at commit `339d120` (MIT, Copyright (c) 2026 Zicore), in `f32` as the GPU computes
-//! it. `sf_water_bevy/src/shaders/water_local_swell.wesl` is the WESL twin; the tests hold the two together.
+//! it. `ol_water_bevy/src/shaders/water_local_swell.wesl` is the WESL twin; the tests hold the two together.
 //!
 //! Changes from Swash: `DOMAIN_SIZE`, `SHELF_DEPTH`, `FAR_DEPTH` are [`LocalSwell`]'s (the level's square and its
 //! measured depths); `scene_shelter` is 1 (no land in the swell's path, `shore-sim.md` "Local frame and placement");
@@ -14,7 +14,7 @@
 //! unbroken rim height would break; 0 keeps Swash's pure shoaling gain).
 
 // A verbatim port keeps Swash's one-letter names (k, q, z, ...) and literals (6.2831853, 19.7392088) as written, as
-// `sf_shore::sea` does; docs quote Swash's identifiers as written.
+// `ol_shore::sea` does; docs quote Swash's identifiers as written.
 #![allow(
     clippy::many_single_char_names,
     clippy::similar_names,
@@ -42,7 +42,7 @@ const G: f32 = 9.81;
 /// is a sea's significant height). // tunables: const (a physical limit, as in water_local_swell.wesl)
 const BREAKS_AT: f32 = 0.78;
 /// Highest nome q of the cnoidal profile (`SWELL_PEAK`, `longwaves.ts:108`; also the cap in `swell_shape`).
-const SWELL_PEAK: f32 = 0.15; // tunables: const (Swash's profile cap, as in sf_shore::swell)
+const SWELL_PEAK: f32 = 0.15; // tunables: const (Swash's profile cap, as in ol_shore::swell)
 
 /// What `sea_at` returns (`struct SeaSample`, `seaSample.ts:70-76`).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -264,7 +264,7 @@ pub fn sea_breaking(domain: f32, shelf: f32, far: f32, reach: f32, wave: &[[f32;
 
 /// The local swell around a shore square: the components `LongWaves.pack` gives the solver's rim, the square's frame
 /// and the depths `sea_at` reads. One function, `sea_at`, is the solver's rim and the open sea around it, so the seam
-/// closes by construction (`seaSample.ts:1-12`). The GPU's uniform is `WaterParams::local_swell` (`sf_water_bevy`).
+/// closes by construction (`seaSample.ts:1-12`). The GPU's uniform is `WaterParams::local_swell` (`ol_water_bevy`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct LocalSwell {
     /// Middle of the square, world XZ, m.

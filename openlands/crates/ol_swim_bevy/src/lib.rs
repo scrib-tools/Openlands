@@ -1,5 +1,5 @@
-//! Swimming on the host's water (spec `docs/specs/swimming.md`): the systems that run `sf_water`'s pure rules on the bodies of
-//! `sf_controller_bevy` and `sf_action_bevy` each fixed tick.
+//! Swimming on the host's water (spec `docs/specs/swimming.md`): the systems that run `ol_water`'s pure rules on the bodies of
+//! `ol_controller_bevy` and `ol_action_bevy` each fixed tick.
 //!
 //! - [`swim`]: who swims, wades, drifts or walks on the water ([`swim::SwimPlugin`]).
 //! - [`breath`]: who holds their breath under water, and drowns ([`breath::BreathPlugin`]).
@@ -11,15 +11,15 @@
 //! - Whose sheet: a body's is on the body itself or on a child of it. For a body whose sheet is on some other entity the host puts
 //!   [`SheetElsewhere`] on the body.
 //! - Who sinks, [`Sinks`] on the body: everybody swims by default.
-//! - Who drowns, [`Drowns`] on the body or a child of it: nobody by default. A game without `sf_stats` sheets takes the harm from
+//! - Who drowns, [`Drowns`] on the body or a child of it: nobody by default. A game without `ol_stats` sheets takes the harm from
 //!   [`Drowning`].
 
 use bevy_ecs::prelude::*;
 use bevy_ecs::relationship::RelationshipTarget;
-use sf_effects_bevy::sf_effects::EffectKey;
-use sf_water::{Capsule, Immersion, WaterQuery};
-use sf_world::WorldspaceId;
-use sf_world_bevy::ActiveWorldspace;
+use ol_effects_bevy::ol_effects::EffectKey;
+use ol_water::{Capsule, Immersion, WaterQuery};
+use ol_world::WorldspaceId;
+use ol_world_bevy::ActiveWorldspace;
 
 pub mod breath;
 pub mod swim;
@@ -55,7 +55,7 @@ impl Place<'_> {
     }
 }
 
-/// The effects (keys of the host's `sf_effects` table) that change what a body does in water. `None`: the game has no such effect.
+/// The effects (keys of the host's `ol_effects` table) that change what a body does in water. `None`: the game has no such effect.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub struct SwimEffects {
     /// Its running magnitude is percent on top of the swim stroke ([`swim`]).

@@ -11,20 +11,20 @@ use mw_player_bevy::dummy::{self, Sparring};
 use mw_player_bevy::fighter_arms::Quiver;
 use mw_rpg_bevy::dialogue::Rpg;
 use mw_rpg_bevy::shot::ShotsInFlight;
-use sf_action::{ActionState, CharacterId, CharacterParams, RuleKey};
-use sf_action_bevy::{ActionBody, ActionCharacter};
-use sf_character::{Hand, HeldItem};
-use sf_character_bevy::Character;
-use sf_combat::tokens::TokenKind;
-use sf_combat_bevy::npc::TokenLedger;
-use sf_combat_bevy::npc_shot::Launcher;
-use sf_combat_bevy::{Combatant, HitLanded};
-use sf_controller::{Locomotion, MoverParams};
-use sf_coords::WorldPos;
-use sf_level::Level;
-use sf_records::RecordId;
-use sf_rpg::{Attrs, Holder, PlayerId, RpgCommand};
-use sf_tunables_bevy::{SetBy, SetTunable};
+use ol_action::{ActionState, CharacterId, CharacterParams, RuleKey};
+use ol_action_bevy::{ActionBody, ActionCharacter};
+use ol_character::{Hand, HeldItem};
+use ol_character_bevy::Character;
+use ol_combat::tokens::TokenKind;
+use ol_combat_bevy::npc::TokenLedger;
+use ol_combat_bevy::npc_shot::Launcher;
+use ol_combat_bevy::{Combatant, HitLanded};
+use ol_controller::{Locomotion, MoverParams};
+use ol_coords::WorldPos;
+use ol_level::Level;
+use ol_records::RecordId;
+use ol_rpg::{Attrs, Holder, PlayerId, RpgCommand};
+use ol_tunables_bevy::{SetBy, SetTunable};
 use tes3::esp::WeaponType;
 
 const LEVEL: &str = "archer";
@@ -81,7 +81,7 @@ fn yard(npc: bool, arrows: u32) -> Yard {
         assert_eq!(yard.app.world().get::<EquippedHeld>(avatar).expect("it holds something").0, [weapon]);
         let mut character = yard.app.world_mut().get_mut::<Character>(avatar).unwrap();
         let Character::Record { state, .. } = &mut *character else { unreachable!() };
-        let model = sf_vfs::VfsPath::new("a.nif").unwrap();
+        let model = ol_vfs::VfsPath::new("a.nif").unwrap();
         state.held = Some(vec![HeldItem { item: RecordId::new(weapon), model, hand: Hand::Main, drawn: None, sheathed: None, light: None }]);
     }
     yard
@@ -125,7 +125,7 @@ impl Yard {
         let sword = self.app.world().resource::<PlayerCombat>().sheet.as_ref().unwrap().key;
         self.get::<Combatant>().unwrap().fighter.moveset == sword
             && self.get::<ActionCharacter>().unwrap().state.mode.moveset == Some(sword)
-            && self.get::<Combatant>().unwrap().withheld == sf_action::ClassSet::EMPTY
+            && self.get::<Combatant>().unwrap().withheld == ol_action::ClassSet::EMPTY
             && self.get::<Wielded>().is_none()
             && self.get::<Launcher>().is_none()
     }

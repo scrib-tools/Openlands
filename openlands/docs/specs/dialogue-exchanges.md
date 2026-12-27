@@ -1,7 +1,7 @@
 # Exchanges and walking talks: living conversations (DQ-44)
 
-Status: spec (DQ-44, 2026-12-01), reviewed DQ-44-REV 2026-12-01 (fixes under "Review"). Crates: `sf_rpg` (exchange runner,
-hearing, walking session; Bevy-free), `sf_save_bevy` (`sf/walktalk`), `sf_rpg_ui` + `sf_ui_screens` (walking presenter),
+Status: spec (DQ-44, 2026-12-01), reviewed DQ-44-REV 2026-12-01 (fixes under "Review"). Crates: `ol_rpg` (exchange runner,
+hearing, walking session; Bevy-free), `ol_save_bevy` (`sf/walktalk`), `ol_rpg_ui` + `ol_ui_screens` (walking presenter),
 `mw_rpg_bevy` (Morrowind host, exchange subtitles). Part of
 `dialogue-rules.md` ("Exchanges" points here) and `dialogue-presentation.md` ("Walking" points here); split out for size,
 as `dialogue-checks.md` was. Research: `docs/research/gameplay-2026-11-30/dialogue-beyond.md` §3 (sources [9]-[17] there,
@@ -28,15 +28,15 @@ not repeated); the walking pause is decided from the standard (lane roadmap sect
 ## Today (verified in code 2026-12-01)
 
 - `BarkCue { speaker, concept, urgency, context, tick, follow_up }` has **one speaker**; `BarkQueue::run` resolves each cue
-  against the nearest player within `barks.range_m` and queries with `listener: Holder::Player` (`sf_rpg/src/barks/mod.rs:37-49,
+  against the nearest player within `barks.range_m` and queries with `listener: Holder::Player` (`ol_rpg/src/barks/mod.rs:37-49,
   383-391, 472`). A rule's `then` with `FollowWho::Listener` is **dropped** ("a bark's listener is a player, who never
   barks", `:482-490`); `FollowWho::Speaker` becomes a delayed follow-up cue that waits for a busy speaker (`gates`, `:439-454`).
   A busy speaker drops any non-follow-up cue, whatever its urgency; pre-emption only happens at the `max_concurrent` cap
   (`:414-423`). There is no `speaking(actor)` query (`playing` is private).
 - `LineRef { topic, response }` is two record ids (`rules/rule.rs:175`): the text lives in the adapter's dialogue db
-  (Morrowind INFO, or a pack's `labels` by response id: `bevyrrowind/base/dialogue/checks.ron`).
+  (Morrowind INFO, or a pack's `labels` by response id: `scrib/base/dialogue/checks.ron`).
 - Bark lines reach the screen as the game's toast subtitle (`mw_rpg_bevy/src/dialogue/barks.rs`, macros expanded, result
-  script run); `sf_rpg_ui` has no Barks presenter yet (DQ-29a).
+  script run); `ol_rpg_ui` has no Barks presenter yet (DQ-29a).
 - Pre-interned `event.*` keys stop at `MARGIN = FactKey(10)` (`rules/facts.rs:248-265`); memory facts read as
   `memory.<scope>.<name>`, split at the first dot, so `memory.player.heard.x` is the name `heard.x` in the player scope
   (`facts.rs:399-403`).
@@ -49,7 +49,7 @@ not repeated); the walking pause is decided from the standard (lane roadmap sect
   `resume.window_s`) and cues `talk.interrupted` (`interrupt.rs:99-185`). The game's walk-away detector closes the window past
   `dialogue.interrupt.leave_range_m` (`mw_rpg_bevy/src/dialogue/walk_away.rs`).
 - `DialogueEffect::{Disposition, Stat, Fact, Gold}` on rules (`rules/rule.rs:265-274`, DQ-41c). No topic-teaching effect.
-- AI: NPC memory and gossip swaps (AI13/AI43, `ai-memory.md` "Gossip") are **not built on this branch** (`sf_ai/src` has no
+- AI: NPC memory and gossip swaps (AI13/AI43, `ai-memory.md` "Gossip") are **not built on this branch** (`ol_ai/src` has no
   memory module); paired-slot chatter (AI42, `followers.md` "Remarks") is not built. Escort pace: `followers.md` "Escort"
   (`escort_wait_m`, `escort_resume_m`), spec only.
 
@@ -60,7 +60,7 @@ not repeated); the walking pause is decided from the standard (lane roadmap sect
 2. **Crates:** the survey in dialogue-rules.md "Reuse check" 2 (Yarn Spinner, `bevy_fact_rule_event`, rule engines) holds: none
    chains rule queries across two speakers over our facts. Yarn Spinner stays the authored-scene tool (Stage 6); a scripted
    multi-speaker scene is a DQ-35 scene, not an exchange.
-3. **Own:** ~300 lines in `sf_rpg::exchange` (runner, hearing) and ~200 in the session's walking mode, reusing `RuleDb::select`,
+3. **Own:** ~300 lines in `ol_rpg::exchange` (runner, hearing) and ~200 in the session's walking mode, reusing `RuleDb::select`,
    `DialogueMemory`, `BarkQueue`'s per-actor line lock and DQ-31a's resume record. OpenMW: Morrowind has no NPC-to-NPC talk
    (research §3 "Missing" 5); Mudcrab has no dialogue.
 
@@ -82,7 +82,7 @@ not repeated); the walking pause is decided from the standard (lane roadmap sect
 ### Exchange contract in: `ChatCue` (DQ-45a)
 
 ```rust
-pub struct ChatCue {                       // sf_rpg::exchange; Message behind the `bevy` feature
+pub struct ChatCue {                       // ol_rpg::exchange; Message behind the `bevy` feature
     pub a: ActorKey,                       // opens: queries `concept` first
     pub b: ActorKey,                       // answers
     pub concept: RecordId,                 // `chat.<kind>`: chat.idle, chat.weather, chat.gossip, a pack's own
@@ -241,7 +241,7 @@ dialogue.walk.pause_m`. A mounted leader uses the same mode when travel's mount 
 ### Presentation (DQ-45c, DQ-46b)
 
 - **Exchange lines:** the game shows `ExchangeLine`s the way it shows bark lines today (`mw_rpg_bevy/src/dialogue/barks.rs`:
-  speaker name + subtitle toast, macros expanded), for `duration_s`, only for players in `heard` (DQ-45c). When `sf_rpg_ui`
+  speaker name + subtitle toast, macros expanded), for `duration_s`, only for players in `heard` (DQ-45c). When `ol_rpg_ui`
   gains its Barks presenter (DQ-29a, not this loop) it takes both.
 - **Walking presenter** (`PresenterKind::Walking`, DQ-46b): HUD subtitles (pager of dialogue-presentation.md "Pacing"),
   the reply panel of DQ-39 widgets for choices and option rows, no camera takeover, no HUD hide; a paused talk shows nothing
@@ -281,7 +281,7 @@ Prefix `exchanges.` / `dialogue.walk.`; Net G (gameplay, host) unless marked. A 
 
 ## Tests (exact unless marked)
 
-- **DQ-45a** (`sf_rpg/src/tests_exchange.rs`, synthetic rules `chat.t` -> `then Listener` x 3): a 4-line chain plays A, B, A,
+- **DQ-45a** (`ol_rpg/src/tests_exchange.rs`, synthetic rules `chat.t` -> `then Listener` x 3): a 4-line chain plays A, B, A,
   B with each line due at the previous end + gap (ticks asserted); B speaking a 2 s bark (< `wait_s`) delays its line to the
   bark's end, never overlapping; a 5 s bark (> `wait_s`) ends the exchange; despawning B mid-chain cancels with no further
   query; 10 cues at once: at most `max_concurrent` run, `queries` per tick ≤ `max_queries_per_tick`, the rest start as slots
@@ -317,36 +317,36 @@ Prefix `exchanges.` / `dialogue.walk.`; Net G (gameplay, host) unless marked. A 
 
 | ID | Deliverable + test | Crates | Depends | Verify |
 |---|---|---|---|---|
-| DQ-45a | `ChatCue`, `ExchangeRunner`, `ExchangeLine`, `ExchangeTick`, `LineTiming`, event keys 12-16, `BarkQueue::hold`/`speaking`/`cut_held`, chat load checks. Tests DQ-45a | `sf_rpg` | DQ-25a, DQ-31a | `cargo test -p sf_rpg`; clippy `sf_rpg` + dependents |
-| DQ-45b | Hearing per line, `record_heard`, `RuleDb::heard_read`, `DialogueEffect::Learn` (+ its arm in the game's effect map, `AddTopic`), `event.overheard`. Tests DQ-45b | `sf_rpg`, `mw_rpg_bevy` (one arm) | DQ-45a | `cargo test -p sf_rpg -p mw_rpg_bevy` |
-| DQ-45c | Morrowind host: `ExchangeHost` over actors (rapier ear ray, `line_timing` from INFO/pack labels), runner system, exchange subtitles on the bark toast path, `bevyrrowind/base/dialogue/chat.ron` (2 showcase chains, labels), talk-lab cue key; DJ-16 registered | `mw_rpg_bevy`, `bevyrrowind` data, talk-lab level | DQ-45b | headless real install; DJ-16 |
-| DQ-46a | `SessionMode::Walking`, `WalkCursor`, pause/resume (distance + host), deadline freeze, `ResumeRecord.next`, `claim_walking` + mode-aware `blocks_save`, `sf/walktalk` v1. Tests DQ-46a | `sf_rpg`, `sf_save_bevy` | DQ-31a | `cargo test -p sf_rpg -p sf_save_bevy` |
-| DQ-46b | Walking presenter + escort contract (`WalkingTalks`) + game host (`OpenWalking`, walk-away skip, the walking talk beside `Talk`) | `sf_rpg_ui`, `sf_ui_screens`, `sf_ai`, `mw_rpg_bevy` | DQ-46a, DQ-29b, AI38 | not this lane until AI38 |
+| DQ-45a | `ChatCue`, `ExchangeRunner`, `ExchangeLine`, `ExchangeTick`, `LineTiming`, event keys 12-16, `BarkQueue::hold`/`speaking`/`cut_held`, chat load checks. Tests DQ-45a | `ol_rpg` | DQ-25a, DQ-31a | `cargo test -p ol_rpg`; clippy `ol_rpg` + dependents |
+| DQ-45b | Hearing per line, `record_heard`, `RuleDb::heard_read`, `DialogueEffect::Learn` (+ its arm in the game's effect map, `AddTopic`), `event.overheard`. Tests DQ-45b | `ol_rpg`, `mw_rpg_bevy` (one arm) | DQ-45a | `cargo test -p ol_rpg -p mw_rpg_bevy` |
+| DQ-45c | Morrowind host: `ExchangeHost` over actors (rapier ear ray, `line_timing` from INFO/pack labels), runner system, exchange subtitles on the bark toast path, `scrib/base/dialogue/chat.ron` (2 showcase chains, labels), talk-lab cue key; DJ-16 registered | `mw_rpg_bevy`, `scrib` data, talk-lab level | DQ-45b | headless real install; DJ-16 |
+| DQ-46a | `SessionMode::Walking`, `WalkCursor`, pause/resume (distance + host), deadline freeze, `ResumeRecord.next`, `claim_walking` + mode-aware `blocks_save`, `sf/walktalk` v1. Tests DQ-46a | `ol_rpg`, `ol_save_bevy` | DQ-31a | `cargo test -p ol_rpg -p ol_save_bevy` |
+| DQ-46b | Walking presenter + escort contract (`WalkingTalks`) + game host (`OpenWalking`, walk-away skip, the walking talk beside `Talk`) | `ol_rpg_ui`, `ol_ui_screens`, `ol_ai`, `mw_rpg_bevy` | DQ-46a, DQ-29b, AI38 | not this lane until AI38 |
 
 ## Review (DQ-44-REV, 2026-12-01)
 
-Checked against `sf_rpg` barks, interrupt, dialogue, rules and the game's dialogue host. Fixes: (1) line references in
+Checked against `ol_rpg` barks, interrupt, dialogue, rules and the game's dialogue host. Fixes: (1) line references in
 "Today" corrected (`:472`, `:482-490`, `:439-454`); (2) a busy speaker drops every non-follow-up cue and pre-emption only
 happens at the cap, so "a higher bark pre-empts the exchange" needed its own rule: holds live beside `playing`, an
 `Ambient` cue drops, a higher one cuts the hold (`cut_held`); (3) `LineRef` is ids, so the host returns `LineTiming`
 (voice or text length); (4) `ExchangeTick` named, with `learned`; (5) event keys 11-15 appended, not reordered;
 (6) chat rules may not hold player-scoped `once` or writes (the query's player is only the nearest); (7) the `heard`
 memory name and the builder scan made concrete; (8) `Learn` breaks the game's exhaustive effect match: DQ-45b carries
-the arm; (9) there is no `sf_rpg_ui` Barks presenter: exchange subtitles go on the game's toast path in DQ-45c, so
-DQ-45b is `sf_rpg` only; (10) an unsourced BG3 claim about topics dropped; (11) deadline freeze, one walking talk per
+the arm; (9) there is no `ol_rpg_ui` Barks presenter: exchange subtitles go on the game's toast path in DQ-45c, so
+DQ-45b is `ol_rpg` only; (10) an unsourced BG3 claim about topics dropped; (11) deadline freeze, one walking talk per
 player beside the game's single `Talk`, host pause on another conversation, `claim_walking`; (12) the walk-away skip and
 `OpenWalking` moved to DQ-46b's host part (nothing opens a walking talk before it); (13) tests made exact (bark lengths
 against `wait_s`, the 30 m case inside `run_range_m`, hold/cut, deadline freeze).
 
 ## As built
 
-- **DQ-45a (2026-12-01).** `sf_rpg::exchange`: `ChatCue`, `ExchangeRunner` (`push`, `run`, `cancel`, `exchange_of`),
+- **DQ-45a (2026-12-01).** `ol_rpg::exchange`: `ChatCue`, `ExchangeRunner` (`push`, `run`, `cancel`, `exchange_of`),
   `ExchangeLine`, `ExchangeTick { lines, fired, ended, queries }`, `LineTiming`, `ExchangeHost: BarkHost`, `ExchangeParams`
   and the `exchanges.*` tunables (hearing ones wait for DQ-45b; `ExchangeLine.heard` and `ExchangeTick.learned` too).
   `BarkQueue::hold`/`speaking`, `BarkTick.cut_held`; `RuleError::Chat` (no effects at all until `Learn` exists). Event keys
   are **12-16**, not 11-15: `frame::SPEAKER_CAN_SPEAK` already held 11, and appending keeps every index. `finished` was
   not built: lines are paced from `LineTiming` alone. Admission runs before stepping, so a cue's first line plays the tick
-  it starts; a `max_concurrent` of 0 runs none. Tests `sf_rpg/src/tests_exchange.rs` (16, exact).
+  it starts; a `max_concurrent` of 0 runs none. Tests `ol_rpg/src/tests_exchange.rs` (16, exact).
 - **DQ-45b (2026-12-01).** Hearing per line (`ExchangeParams::hearers`, tunables `exchanges.hear_m`, `occluded_mul`; the
   ray is cast only past the occluded range), `ExchangeLine.heard`, `ExchangeTick.learned`, `event.overheard` (0 or 1 on
   every line), `RuleDb::heard_read` (criteria and requires, both sides of a fact comparison), `HEARD_PREFIX`,
@@ -355,11 +355,11 @@ against `wait_s`, the 30 m case inside `run_range_m`, hold/cut, deadline freeze)
   only). Tests: 9 more in `tests_exchange.rs` + `mw_rpg_bevy` `learn_effect_is_add_topic`.
 - **DQ-45c (2026-12-01).** Game host `mw_rpg_bevy::dialogue::exchanges`: `ExchangeSettings` (the `exchanges.*` tunables
   live, plus the game's `mw.exchanges.ear_height_m`), `run_exchanges` on `FixedUpdate` after `run_barks` (same queue,
-  memory, tick), `ExchangeWorld` (host player only; the ray on `sf_physics_bevy::Physics` from the player's `WorldPos`
+  memory, tick), `ExchangeWorld` (host player only; the ray on `ol_physics_bevy::Physics` from the player's `WorldPos`
   anchor; `line_timing` text-only, Morrowind gives no voice length), toasts "Name: line" for the host player in `heard`,
-  `Learn` through the game's effect map; `run_barks` cancels on `cut_held`. Pack `bevyrrowind/base/dialogue/chat.ron` (2 chains,
+  `Learn` through the game's effect map; `run_barks` cancels on `cut_held`. Pack `scrib/base/dialogue/chat.ron` (2 chains,
   `DialoguePack::builtin_chat`); talk lab: Fargoth + Hrisskar, key `0`. Tests: 3 in `exchanges_tests.rs` (real install).
-- **DQ-46a (2026-12-01).** `sf_rpg::walk`: `SessionMode` (on the session; `DialogueSession` is `PartialEq` only now, the
+- **DQ-46a (2026-12-01).** `ol_rpg::walk`: `SessionMode` (on the session; `DialogueSession` is `PartialEq` only now, the
   mode carries metres), `WalkState::Paused { since, host }` (a host pause is never resumed by distance nor timed out),
   `WalkCursor { next, playing, due, played }`, `WalkParams`/`WalkEnv`, `WalkTick { out, fired, change: Option<WalkChange>,
   queries }` (`Paused { cut }`, `Resumed`, `End`, `Done`: one per tick); `open_walking(ctx, pause_m, resume_m, first, now)` plays its first line on the first `walk_tick` (needs the
@@ -368,8 +368,8 @@ against `wait_s`, the 30 m case inside `run_range_m`, hold/cut, deadline freeze)
   `interrupt`); chain out = goodbye + `Done`. `LinePacing` shared with exchanges. `Conversations::claim_walking`/`is_walking`
   (one per player, `DialogueError::WalkingTalkOpen`; `claim` on it turns it standing), `ResumeRecord.next`,
   `sf/walktalk` v1 (`WalkTalksSave`, `paused_age` in ticks; a pending choice is not saved: the talk reloads at its next
-  step). Tests: 8 in `sf_rpg/src/tests_walking.rs`, 2 in `sf_save_bevy` `tests_dialogue.rs` + shape `sf.walktalk.v1`.
+  step). Tests: 8 in `ol_rpg/src/tests_walking.rs`, 2 in `ol_save_bevy` `tests_dialogue.rs` + shape `sf.walktalk.v1`.
 
-**Gossip aloud (AI42b, 2026-12-25).** `sf_ai_bevy::memory` makes the cue from a real swap (`AiNewsTold::cue`); `ExchangeLine::context` carries what
+**Gossip aloud (AI42b, 2026-12-25).** `ol_ai_bevy::memory` makes the cue from a real swap (`AiNewsTold::cue`); `ExchangeLine::context` carries what
 the cue was about, so a presenter can name who told it; `ExchangeRunner::partner_of` says whom somebody faces. The `exchanges.*` settings are the
-engine's (`sf_ui_screens::talk_host::bind_exchanges`), used by both hosts. The sample's host is `sf_sample/src/chat.rs`; Morrowind sends no gossip yet.
+engine's (`ol_ui_screens::talk_host::bind_exchanges`), used by both hosts. The sample's host is `ol_sample/src/chat.rs`; Morrowind sends no gossip yet.

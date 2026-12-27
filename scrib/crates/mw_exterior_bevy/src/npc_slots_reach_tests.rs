@@ -10,17 +10,17 @@
 
 use std::collections::BTreeMap;
 
-use sf_action::SlotKey;
-use sf_interaction_bevy::SeatClipSets;
-use sf_interaction_bevy::sf_interaction::SlotKind;
-use sf_records::RecordId;
+use ol_action::SlotKey;
+use ol_interaction_bevy::SeatClipSets;
+use ol_interaction_bevy::ol_interaction::SlotKind;
+use ol_records::RecordId;
 
 const CELL: &str = "Balmora, Eight Plates";
 /// No family carries this name: `resolve` then answers from the slot's own family only.
 const NO_FALLBACK: &str = "";
 const BED_LIE: &str = "bed.lie";
 
-/// `sf_interaction_bevy/src/seat.rs` `band_cm` (private there).
+/// `ol_interaction_bevy/src/seat.rs` `band_cm` (private there).
 pub(crate) fn band_cm(band: f32) -> u16 {
     let cm = (band * 100.0).round();
     if cm.is_nan() || cm <= 0.0 {
@@ -44,12 +44,12 @@ pub(crate) struct Body {
 impl Body {
     /// The slot's own family has a seated loop at the nearest band, and its clip loads.
     pub(crate) fn plays(&self, family: &str, band: u16) -> bool {
-        let Some(key) = self.sets.resolve(family, band).and_then(sf_interaction_bevy::SeatSet::seated) else { return false };
+        let Some(key) = self.sets.resolve(family, band).and_then(ol_interaction_bevy::SeatSet::seated) else { return false };
         self.loadable.iter().any(|name| SlotKey::of(name) == key)
     }
 }
 
-pub(crate) fn bodies(store: &sf_bake::Store, manifest: &sf_bake::Manifest) -> Vec<Body> {
+pub(crate) fn bodies(store: &ol_bake::Store, manifest: &ol_bake::Manifest) -> Vec<Body> {
     let library = mw_bake::anim::AnimLibrary::new(store.clone(), manifest.clone());
     let families = mw_player_bevy::pose_clip_families(&crate::sit_repro_tests::base_db());
     mw_graphs::HUMANOID_SETS

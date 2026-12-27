@@ -7,12 +7,12 @@ use bevy::camera::visibility::RenderLayers;
 use bevy::mesh::morph::MeshMorphWeights;
 use bevy::mesh::skinning::{SkinnedMesh, SkinnedMeshInverseBindposes};
 use bevy::prelude::*;
-use sf_character_bevy::{OnStage, SfCharacterPlugin, StageCopy, ViewCopy};
-use sf_human::fit::Paint;
-use sf_human::races::{Race, RaceMember, Races, SkinTones};
-use sf_human::{Deltas, HumanLook, HumanShape, Shape, ShapeKind, evaluate, sample};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_view_bevy::stage_layers;
+use ol_character_bevy::{OnStage, OlCharacterPlugin, StageCopy, ViewCopy};
+use ol_human::fit::Paint;
+use ol_human::races::{Race, RaceMember, Races, SkinTones};
+use ol_human::{Deltas, HumanLook, HumanShape, Shape, ShapeKind, evaluate, sample};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_view_bevy::stage_layers;
 
 use crate::{Human, HumanBody, HumanLibrary, HumanMaterials, HumanPlugin, HumanStats, MADE_UP};
 
@@ -217,7 +217,7 @@ fn a_model_that_is_missing_shows_the_made_up_one_and_a_new_library_makes_people_
     let joints = body(&app, who).joints().to_vec();
 
     // The cooked file appears in a folder the host names.
-    let folder = std::env::temp_dir().join(format!("sf_human_bevy_{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!("ol_human_bevy_{}", std::process::id()));
     std::fs::create_dir_all(&folder).unwrap();
     let mut model = sample::made_up();
     model.name = "tall".to_owned();
@@ -346,7 +346,7 @@ fn a_surface_with_a_light_is_a_body_part_and_a_hidden_one_is_gone() {
     let mut human = Human { worn: vec!["hair".to_owned(), "shirt".to_owned()], ..Human::default() };
     let who = person(&mut app, human.clone());
     let parts = |app: &App| {
-        let mut names: Vec<_> = body(app, who).meshes().map(|m| app.world().get::<sf_skin_bevy::BodyPart>(m).map(|p| p.0.clone())).collect();
+        let mut names: Vec<_> = body(app, who).meshes().map(|m| app.world().get::<ol_skin_bevy::BodyPart>(m).map(|p| p.0.clone())).collect();
         names.sort();
         names.dedup();
         names
@@ -381,7 +381,7 @@ fn copies(app: &mut App) -> Vec<(Entity, Entity)> {
 #[test]
 fn a_person_on_stage_has_a_copy_of_every_mesh_in_every_frame() {
     let mut app = app(true);
-    app.add_plugins(SfCharacterPlugin);
+    app.add_plugins(OlCharacterPlugin);
     let who = person(&mut app, Human::default());
     app.world_mut().entity_mut(who).insert(RenderLayers::none());
     wait(&mut app);

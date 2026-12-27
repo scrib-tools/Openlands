@@ -5,8 +5,8 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError, RecordId};
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_records::{RecordDb, RecordError, RecordId};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 use crate::catalog::{Better, InventoryTab, StatDef};
 use crate::view::InventorySort;
@@ -139,7 +139,7 @@ pub const BODY_TAKES_GLOW: Def<f32> = def!(float "ui.inventory.body_takes_glow" 
     .lifetime(Lifetime::Live);
 
 /// Every tunable this crate declares: the game catalog lists it, the screen's host registers it.
-pub const TUNABLES: &[&dyn sf_tunables::AnyDef] = &[
+pub const TUNABLES: &[&dyn ol_tunables::AnyDef] = &[
     &CAMERA_BLEND_S, &CELL_PX, &SCROLL_EASE_S, &OPEN_S, &FOCUS_S, &EQUIP_FLY_S, &USE_POP_S, &DROP_S,
     &REFUSE_S, &REPEAT_DELAY_S, &REPEAT_INTERVAL_S, &VIEW_SWITCH_S, &SLOT_HOVER_S, &SCROLL_GLIDE_S, &DRAG_START_PX,
     &STAGE_IDLE, &STAGE_IDLE_PACE, &STAGE_SHOT_SLACK_M, &BODY_SLACK_PX, &BODY_TAKES_GLOW,
@@ -156,7 +156,7 @@ pub const STAGE_IDLE_KIND: &str = "inv.stage_idle";
 
 /// Registers the inventory kinds with `db`, and the feel rows its screens play (`ui.feel`).
 pub fn register_kinds(db: &mut RecordDb) -> Result<(), RecordError> {
-    sf_ui::motion::register_feel_kind(db)?;
+    ol_ui::motion::register_feel_kind(db)?;
     db.register_serde::<FramingDef>(FRAMING_KIND)?;
     db.register_serde::<BackdropDef>(BACKDROP_KIND)?;
     db.register_serde::<StageIdleDef>(STAGE_IDLE_KIND)?;
@@ -407,7 +407,7 @@ pub struct BackdropDef {
     /// The colour over the place (and under the image).
     #[serde(default)]
     pub colour: [f32; 3],
-    /// A picture over it, as an item's icon is named (`sf_ui_content://...`).
+    /// A picture over it, as an item's icon is named (`ol_ui_content://...`).
     #[serde(default)]
     pub image: Option<String>,
     /// Factor on `stage.backdrop.dim`: 1 is the slider's own value, 0 shows the place as it is.

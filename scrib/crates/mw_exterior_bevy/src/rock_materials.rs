@@ -1,6 +1,6 @@
 //! Rock materials from adapter data (rockgen.md "(f) Placement in the game" step 7, slice RG-P4): the texture of
-//! each rock class (`bevyrrowind/base/worldgen/rock_textures.toml`, [`RockTextureTable`]) built into one
-//! [`RockMaterial`] per class and LOD ([`material_set`], the [`RockMaterialSet`] `sf_rockgen_bevy::RockSpawner`
+//! each rock class (`scrib/base/worldgen/rock_textures.toml`, [`RockTextureTable`]) built into one
+//! [`RockMaterial`] per class and LOD ([`material_set`], the [`RockMaterialSet`] `ol_rockgen_bevy::RockSpawner`
 //! draws library rocks with). One builder for the game and the rock lab (`level/rock_lab.rs`): a texture goes
 //! through the statics' material path ([`rock_textures`]: `cooked_material_with` over the bake's companions) at the
 //! terrain's land-texture tiling ([`terrain_tiling_m`]), and a class's tint darkens it ([`lod_materials`]).
@@ -10,10 +10,10 @@ use std::collections::{BTreeMap, HashMap};
 use bevy::prelude::*;
 use mw_assets::cooked::{TextureCompanions, cooked_material_with};
 use serde::Deserialize;
-use sf_rockgen_bevy::{ClassTable, RockMaterial, RockMaterialSet, RockMaterialSettings, RockTextures, rock_material};
-use sf_vfs::Vfs;
+use ol_rockgen_bevy::{ClassTable, RockMaterial, RockMaterialSet, RockMaterialSettings, RockTextures, rock_material};
+use ol_vfs::Vfs;
 
-/// The shipped table's path in the game's base folder (`bevyrrowind/base/worldgen/rock_textures.toml`).
+/// The shipped table's path in the game's base folder (`scrib/base/worldgen/rock_textures.toml`).
 pub const SHIPPED_ROCK_TEXTURES_PATH: &str = "worldgen/rock_textures.toml";
 /// The shipped table's text, read at run time.
 pub static SHIPPED_ROCK_TEXTURES: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| mw_base::GAME.text(SHIPPED_ROCK_TEXTURES_PATH));
@@ -36,7 +36,7 @@ struct RawTable {
 }
 
 impl RockTextureTable {
-    /// Parses and checks a table: unknown keys, a class that is not built in (`sf_rockgen::ClassTable::builtin`) or an empty
+    /// Parses and checks a table: unknown keys, a class that is not built in (`ol_rockgen::ClassTable::builtin`) or an empty
     /// texture are errors.
     pub fn parse(text: &str) -> Result<Self, String> {
         let raw: RawTable = toml::from_str(text).map_err(|e| format!("rock_textures: {e}"))?;

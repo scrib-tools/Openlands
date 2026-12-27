@@ -8,15 +8,15 @@ use std::sync::Arc;
 use mw_exterior_bevy::worldgen::WorldgenContent;
 use mw_worldgen::scatter_models::{self, GameModel};
 use mw_worldgen::world_scatter::{BRIDGE_LIST, FIELD_LISTS, HOUSE_LIST, bridges, fields, houses, placements};
-use sf_rockgen::Libraries;
-use sf_worldgen::bridges::{Bridge, BridgesFile};
-use sf_worldgen::buildings::Buildings;
-use sf_worldgen::filter::FilterParams;
-use sf_worldgen::roads::RoadNetwork;
-use sf_worldgen::scatter::Params;
-use sf_worldgen::water::GuideWater;
-use sf_worldgen::world::models::ModelTable;
-use sf_worldgen::world::scatter::{self, WorldScatter};
+use ol_rockgen::Libraries;
+use ol_worldgen::bridges::{Bridge, BridgesFile};
+use ol_worldgen::buildings::Buildings;
+use ol_worldgen::filter::FilterParams;
+use ol_worldgen::roads::RoadNetwork;
+use ol_worldgen::scatter::Params;
+use ol_worldgen::water::GuideWater;
+use ol_worldgen::world::models::ModelTable;
+use ol_worldgen::world::scatter::{self, WorldScatter};
 
 /// `ws` with the models `listed` ([`mw_worldgen::scatter_models`]) gives its world, as `game` resolves them; a world without
 /// any, or a list that does not hold (said on the console), stays as it is.
@@ -64,7 +64,7 @@ pub(crate) fn own_scatter(
     // A guide of another tool has no scatter to miss.
     let seed = scatter::seed(dir).ok()??;
     let d = dir.display();
-    if !dir.join(sf_worldgen::scatter_product::DIR).is_dir() {
+    if !dir.join(ol_worldgen::scatter_product::DIR).is_dir() {
         eprintln!("warning: world:{d}: no rocks or plants; make them with `scrib-worldgen world-scatter {d}`");
         return None;
     }
@@ -119,7 +119,7 @@ pub(crate) fn own_scatter(
 }
 
 /// The kinds of bridge and the bridges of the world folder `dir` on the shown ground; `None` without roads or kinds.
-fn world_bridges(dir: &Path, ground: &dyn Fn(f64, f64) -> f64) -> sf_worldgen::Result<Option<(BridgesFile, Vec<Bridge>)>> {
+fn world_bridges(dir: &Path, ground: &dyn Fn(f64, f64) -> f64) -> ol_worldgen::Result<Option<(BridgesFile, Vec<Bridge>)>> {
     let (Some(kinds), Some(mut roads)) = (BridgesFile::read(dir)?, RoadNetwork::read(dir)?) else { return Ok(None) };
     let water = GuideWater::read(dir)?.unwrap_or_default();
     let all = kinds.build(&mut roads, &water, ground);
@@ -129,9 +129,9 @@ fn world_bridges(dir: &Path, ground: &dyn Fn(f64, f64) -> f64) -> sf_worldgen::R
 #[cfg(test)]
 mod tests {
     use mw_exterior_bevy::worldgen::{EYE_M, content_index, content_models, index_line, start_view};
-    use sf_rockgen::{Aabb, Library, RockLods, Variant};
-    use sf_worldgen::tiles::GuideTiles;
-    use sf_worldgen::world::{WorldRequest, run_world, scatter::start_m};
+    use ol_rockgen::{Aabb, Library, RockLods, Variant};
+    use ol_worldgen::tiles::GuideTiles;
+    use ol_worldgen::world::{WorldRequest, run_world, scatter::start_m};
 
     use super::*;
 
@@ -143,7 +143,7 @@ mod tests {
     fn libs() -> Libraries {
         let bounds = Aabb { min: [-1.0, -0.8, -0.5], max: [1.0, 0.8, 0.5] };
         let one = || Library { key: 1, size_m: 2.0, variants: vec![Variant { seed: 1, lods: RockLods { lods: Vec::new(), bounds, hash: 1 }, hull: None }] };
-        Libraries::new(sf_rockgen::ClassTable::builtin().iter().map(|c| (c.name.clone(), one())))
+        Libraries::new(ol_rockgen::ClassTable::builtin().iter().map(|c| (c.name.clone(), one())))
     }
 
     /// A baked folder in, what streams out: every layer indexed with bounds, a look per plant model, a start on the
@@ -151,7 +151,7 @@ mod tests {
     #[test]
     fn a_baked_folder_streams_its_scatter_and_starts_on_the_ground() {
         let tmp = tempfile::tempdir().unwrap();
-        let worlds = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../superfargoth/base/framework/worldgen/worlds");
+        let worlds = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../openlands/base/framework/worldgen/worlds");
         std::fs::write(tmp.path().join("small.toml"), RECIPE).unwrap();
         for (from, to) in [("skerry_sound.geology.toml", "rocks.toml"), ("skerry_sound.species.toml", "plants.toml")] {
             std::fs::copy(worlds.join(from), tmp.path().join(to)).unwrap();
@@ -178,7 +178,7 @@ mod tests {
         assert!(content.about.starts_with("seed 5: rocks "), "{}", content.about);
         assert!(content.placements.is_empty() && content.extra.len() == 4 && content.extra.iter().all(|(_, l)| !l.is_empty()));
         let models = content.all().filter_map(|p| p.model.as_ref());
-        let plants: Vec<_> = models.filter(|m| m.as_str().starts_with(sf_worldgen::standin::PREFIX)).collect();
+        let plants: Vec<_> = models.filter(|m| m.as_str().starts_with(ol_worldgen::standin::PREFIX)).collect();
         assert!(!plants.is_empty() && plants.iter().all(|m| content.standins.contains_key(*m)));
         let near = |c: &WorldgenContent, r: f64| {
             c.all().map(|p| p.transform.pos.to_f64()).filter(|p| (p.x - eye.x).hypot(p.z - eye.z) < r).count()

@@ -1,5 +1,5 @@
 //! The tier allocator on the fixed tick (slice `AI9b`; `docs/specs/ai.md` "Tiers and budget"): the
-//! `sf_ai::alloc` core ([`Allocator`]) over the simulated set, its `ai.alloc.*` / `sim.cpu_tier`
+//! `ol_ai::alloc` core ([`Allocator`]) over the simulated set, its `ai.alloc.*` / `sim.cpu_tier`
 //! tunables bound into [`AiAllocSettings`], each actor's [`AiTier`] and the [`AiAllocStats`]
 //! for `ai.stats`. Host only (tiers are host-authoritative, like sight).
 //!
@@ -25,9 +25,9 @@
 //!   on every read, so a change to the tunable or the host applies on the next tick.
 //!
 //! - **Decide cadence** (slice `AI9g`): [`AiTier::decides_at`] says whether a tick is one of the
-//!   actor's decide ticks (`sf_ai::decide_due` from its staggered `first_decide_tick` on the
+//!   actor's decide ticks (`ol_ai::decide_due` from its staggered `first_decide_tick` on the
 //!   tier's `ai.alloc.*_decide_s` period); hosts read it through [`AiDecideGate`] and pass it as
-//!   `sf_ai::ExecContext::decide`, so the HTN planner's periodic work runs at Full 0.15 s / Reduced
+//!   `ol_ai::ExecContext::decide`, so the HTN planner's periodic work runs at Full 0.15 s / Reduced
 //!   1 s while operators and events run every tick. [`AiDecideStats`] counts the plans per tier
 //!   over the last second (rolled here, on the allocator's tick) for the `ai.tiers` line.
 
@@ -37,14 +37,14 @@ use bevy_app::{App, FixedUpdate, Plugin};
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
 use bevy_time::{Fixed, Time};
-use sf_ai::{
+use ol_ai::{
     ActorKey, AllocConfig, AllocInput, AllocStats, Allocator, CpuTier, PerceptTarget, Pin, Tier, TierCaps,
     decide_due, first_decide_after, seconds_to_ticks,
 };
-use sf_controller_bevy::{ControllerSystems, Dormant, Mover};
-use sf_coords::WorldPos;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Type, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_controller_bevy::{ControllerSystems, Dormant, Mover};
+use ol_coords::WorldPos;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Type, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::AiActor;
 use crate::perception::{Perceivable, PerceivablePose};
@@ -286,7 +286,7 @@ pub struct AiTier {
 
 impl AiTier {
     /// Whether `tick` (on [`AiAllocStats::tick`]'s clock) is one of this actor's decide ticks:
-    /// `sf_ai::decide_due` on its tier's period from `first_decide_tick` (so a tier change restarts
+    /// `ol_ai::decide_due` on its tier's period from `first_decide_tick` (so a tier change restarts
     /// the cadence at the new tier's first tick). Never for tier 0 (events only, no planner).
     pub fn decides_at(&self, tick: u64, config: &AllocConfig, tick_s: f32) -> bool {
         config

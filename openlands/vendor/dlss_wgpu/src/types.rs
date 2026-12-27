@@ -1,4 +1,4 @@
-//! superfargoth patch: public types (upstream module `nvsdk_ngx`, the bindgen bindings) reduced to
+//! openlands patch: public types (upstream module `nvsdk_ngx`, the bindgen bindings) reduced to
 //! their mapping onto the plugin ABI (`abi.rs`). No NVIDIA headers or constants: the plugin maps the
 //! ABI values to NGX ones.
 
@@ -23,7 +23,7 @@ pub enum DlssPerfQualityMode {
 }
 
 impl DlssPerfQualityMode {
-    /// superfargoth patch: ABI `QUALITY_*` value (upstream: `NVSDK_NGX_PerfQuality_Value`).
+    /// openlands patch: ABI `QUALITY_*` value (upstream: `NVSDK_NGX_PerfQuality_Value`).
     pub(crate) fn as_quality(&self, upscaled_resolution: [u32; 2]) -> u32 {
         match self {
             Self::Auto => {
@@ -52,7 +52,7 @@ impl DlssPerfQualityMode {
 bitflags::bitflags! {
     /// Flags for creating a DLSS context.
     ///
-    /// superfargoth patch: bits are the ABI `CREATE_*` values (same numbers as NGX's flags).
+    /// openlands patch: bits are the ABI `CREATE_*` values (same numbers as NGX's flags).
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
     pub struct DlssFeatureFlags: u32 {
         /// Use an HDR texture for the color input instead of an SDR texture.
@@ -156,7 +156,7 @@ pub enum DlssError {
     Unknown(u32),
 }
 
-/// superfargoth patch: maps a plugin [`Status`] (upstream: `check_ngx_result`).
+/// openlands patch: maps a plugin [`Status`] (upstream: `check_ngx_result`).
 pub fn check(status: Status) -> Result<(), DlssError> {
     match status.code {
         abi::STATUS_SUCCESS => Ok(()),
@@ -184,13 +184,13 @@ pub fn check(status: Status) -> Result<(), DlssError> {
     }
 }
 
-/// superfargoth patch: the plugin, or [`DlssError::NotInitialized`] (only reachable if a caller
+/// openlands patch: the plugin, or [`DlssError::NotInitialized`] (only reachable if a caller
 /// ignores [`crate::FeatureSupport`], which is all-false without a plugin).
 pub(crate) fn plugin() -> Result<&'static crate::plugin::Plugin, DlssError> {
     crate::plugin::get().ok_or(DlssError::NotInitialized)
 }
 
-/// superfargoth patch: raw Vulkan handles of a view (upstream built an `NVSDK_NGX_Resource_VK`
+/// openlands patch: raw Vulkan handles of a view (upstream built an `NVSDK_NGX_Resource_VK`
 /// here; the plugin does that now).
 pub fn texture_to_resource(texture_view: &TextureView, adapter: &Adapter) -> Resource {
     // SAFETY: as upstream: raw handle extraction from wgpu's Vulkan backend (the only backend this

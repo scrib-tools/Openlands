@@ -1,5 +1,5 @@
 //! nav.md "Build plan" NV3: headless plugin smoke over a small test bake (synthetic floor, box and
-//! ramp through `sf_nav_recast`), gizmo layers on for a few frames. Exact: the `nav.stats` tile
+//! ramp through `ol_nav_recast`), gizmo layers on for a few frames. Exact: the `nav.stats` tile
 //! counts, the command lines, the BRP answer, the tile and path-point counts the gizmos drew.
 //! No visual judgement (rule: owner checks visuals).
 #![allow(
@@ -11,16 +11,16 @@
 use bevy::MinimalPlugins;
 use glam::{DVec3, Vec3};
 use serde_json::json;
-use sf_console_bevy::sf_console::Level;
-use sf_console_bevy::{ConsolePlugin, ConsoleSubmit, DevConsole};
-use sf_coords::WorldPos;
-use sf_nav::{
+use ol_console_bevy::ol_console::Level;
+use ol_console_bevy::{ConsolePlugin, ConsoleSubmit, DevConsole};
+use ol_coords::WorldPos;
+use ol_nav::{
     AgentClass, AgentClassId, AreaDef, AreaId, AreaTable, BuildConfig, Goal, GridBackend, GridCell,
     GridConfig, MAX_CLASSES, NavBackend, PathQuery, PathStatus, PolyFlags, QueryFilter, TileInput,
     TileKey,
 };
-use sf_nav_recast::{RecastBackend, RecastConfig};
-use sf_world::{Location, WorldspaceId};
+use ol_nav_recast::{RecastBackend, RecastConfig};
+use ol_world::{Location, WorldspaceId};
 
 use super::*;
 
@@ -49,7 +49,7 @@ fn table() -> AreaTable {
     .unwrap()
 }
 
-/// 0.2 m voxels, 40 per tile: 8 m tiles (as `sf_nav_recast`'s tests).
+/// 0.2 m voxels, 40 per tile: 8 m tiles (as `ol_nav_recast`'s tests).
 fn cfg(id: AgentClassId) -> BuildConfig {
     BuildConfig {
         class: AgentClass {
@@ -59,7 +59,7 @@ fn cfg(id: AgentClassId) -> BuildConfig {
             max_climb: 0.4,
             max_slope_deg: 45.0,
             can_swim: false,
-            links: sf_nav::LinkRules::NONE,
+            links: ol_nav::LinkRules::NONE,
         },
         cell_size: 0.2,
         cell_height: 0.1,
@@ -247,7 +247,7 @@ fn smoke_over_a_test_bake() {
     let note = if cfg!(feature = "debug") {
         ""
     } else {
-        " (no gizmos: sf_nav_bevy is built without feature `debug`)"
+        " (no gizmos: ol_nav_bevy is built without feature `debug`)"
     };
     assert_eq!(
         run(&mut app, "nav.draw tiles"),

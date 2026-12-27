@@ -11,8 +11,8 @@ use std::collections::BTreeMap;
 use std::time::Instant;
 
 use smallvec::SmallVec;
-use sf_records::RecordId;
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_records::RecordId;
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 use crate::ids::{ActorKey, Holder, PlayerId};
 use crate::recall::{self, BARK_RECALL, GREET_CONCEPT, KnownView, RecallEnv, RecallParams, RecallSource};

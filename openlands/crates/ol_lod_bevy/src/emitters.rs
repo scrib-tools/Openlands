@@ -1,5 +1,5 @@
 //! Emitter classes on blended far proxies (`docs/specs/emitters.md` E1c): the bake keeps each classed group's class
-//! name and full-strength colour (`sf_lod::cluster::blend_emitter`); the host sets each class's live terms in
+//! name and full-strength colour (`ol_lod::cluster::blend_emitter`); the host sets each class's live terms in
 //! [`FarEmitterTerms`] (switch, sliders, records), and the shared blend materials follow it
 //! (`runtime::update_materials`). A class with no terms there draws exactly as an unclassed group.
 
@@ -7,7 +7,7 @@ use std::collections::HashMap;
 use std::sync::{LazyLock, PoisonError, RwLock};
 
 use bevy_ecs::prelude::*;
-use sf_emitters::Terms;
+use ol_emitters::Terms;
 
 /// An interned emitter class name, so material keys stay `Copy` and hashable.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]

@@ -13,13 +13,13 @@ use bevy::text::TextPlugin;
 use bevy::time::TimeUpdateStrategy;
 use bevy::ui::UiPlugin;
 use bevy_enhanced_input::prelude::*;
-use sf_rpg::barks::BarkUrgency;
-use sf_rpg::replies::{REPLY_IGNORE, ReplyEnd, ReplyOffer, ReplyOption, ReplyResolved};
-use sf_rpg::rules::{DialogueTick, LineRef};
-use sf_rpg::{ActorKey, Deadline, PlayerId, RecordId};
-use sf_rpg_ui::ReplyPanel;
-use sf_ui::ActionDef;
-use sf_ui_bevy::{SfUiPlugin, UiKeymap, UiRegistryRes, UiScreenRoot, UiTextPlugin};
+use ol_rpg::barks::BarkUrgency;
+use ol_rpg::replies::{REPLY_IGNORE, ReplyEnd, ReplyOffer, ReplyOption, ReplyResolved};
+use ol_rpg::rules::{DialogueTick, LineRef};
+use ol_rpg::{ActorKey, Deadline, PlayerId, RecordId};
+use ol_rpg_ui::ReplyPanel;
+use ol_ui::ActionDef;
+use ol_ui_bevy::{OlUiPlugin, UiKeymap, UiRegistryRes, UiScreenRoot, UiTextPlugin};
 
 use crate::*;
 
@@ -88,10 +88,10 @@ impl Ui {
             PickingPlugin,
             InteractionPlugin,
             EnhancedInputPlugin,
-            SfUiPlugin,
+            OlUiPlugin,
             UiTextPlugin,
         ))
-        .add_plugins(SfScreensPlugin)
+        .add_plugins(OlScreensPlugin)
         .insert_resource(UiRegistryRes(demo::registry()))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(16)));
         app.world_mut().spawn((
@@ -152,7 +152,7 @@ impl Ui {
             .flatten()
             .map(|row| {
                 let kids = w.get::<Children>(*row).expect("row parts");
-                let picked = w.get::<sf_ui_css::UiClass>(*row).is_some_and(|c| c.0.contains("picked"));
+                let picked = w.get::<ol_ui_css::UiClass>(*row).is_some_and(|c| c.0.contains("picked"));
                 (text(kids[0]), text(kids[1]), picked)
             })
             .collect()
@@ -224,7 +224,7 @@ fn a_row_out_of_reach_is_muted_until_the_player_is_near() {
         let w = ui.app.world();
         let row = w.get::<Children>(ui.parts().rows()).expect("rows")[2];
         let label = w.get::<Children>(row).expect("row parts")[1];
-        let disabled = w.get::<sf_ui_css::UiClass>(row).is_some_and(|c| c.0.contains("disabled"));
+        let disabled = w.get::<ol_ui_css::UiClass>(row).is_some_and(|c| c.0.contains("disabled"));
         (w.get::<TextColor>(label).expect("color").0, disabled)
     };
     let near = look(&ui);

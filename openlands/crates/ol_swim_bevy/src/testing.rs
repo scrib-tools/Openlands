@@ -2,10 +2,10 @@
 
 use bevy_ecs::prelude::*;
 use glam::DVec2;
-use sf_effects_bevy::sf_effects::{Archetype, EffectDef, EffectKey, EffectTable, StatTarget};
-use sf_records::RecordId;
-use sf_water::{WaterBody, WaterKind, WaterQuery, WaterShape, WaterWorld, WaveTerms, WorldspaceWater};
-use sf_world::WorldspaceId;
+use ol_effects_bevy::ol_effects::{Archetype, EffectDef, EffectKey, EffectTable, StatTarget};
+use ol_records::RecordId;
+use ol_water::{WaterBody, WaterKind, WaterQuery, WaterShape, WaterWorld, WaveTerms, WorldspaceWater};
+use ol_world::WorldspaceId;
 
 use crate::{SwimEffects, SwimWater};
 

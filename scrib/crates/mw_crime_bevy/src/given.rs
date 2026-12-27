@@ -1,4 +1,4 @@
-//! Law that a made place brings with it (a test level: superfargoth test-levels.md "Whose things are whose"): what the
+//! Law that a made place brings with it (a test level: openlands test-levels.md "Whose things are whose"): what the
 //! cells of the content say of their refs, for things no cell holds. [`give`] once, after [`crate::add`]; without the
 //! crime host it does nothing.
 
@@ -7,12 +7,12 @@ use std::sync::Arc;
 use bevy_ecs::prelude::*;
 use bevy_log::warn;
 use mw_crime::{MwCellKey, MwPrisonMarker, MwResolvedBy, clean, jurisdiction_id, lock_from_content, trap_from_content};
-use sf_coords::WorldPos;
-use sf_crime::{ObjectLaw, Owner, Ownership, PlaceView, StandardLockRules};
-use sf_crime_bevy::{CrimeHostSettings, ObjectLaws};
-use sf_ids::ActorKey;
-use sf_records::RecordId;
-use sf_world::{PlacementId, WorldspaceId};
+use ol_coords::WorldPos;
+use ol_crime::{ObjectLaw, Owner, Ownership, PlaceView, StandardLockRules};
+use ol_crime_bevy::{CrimeHostSettings, ObjectLaws};
+use ol_ids::ActorKey;
+use ol_records::RecordId;
+use ol_world::{PlacementId, WorldspaceId};
 
 use crate::MwCrimeContent;
 use crate::bounty::MwJurisdictions;
@@ -76,7 +76,7 @@ pub fn give(world: &mut World, things: &[(PlacementId, GivenThing)], law: Option
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sf_crime::JurisdictionRules;
+    use ol_crime::JurisdictionRules;
 
     #[test]
     fn a_made_place_has_owners_locks_a_law_a_jail_and_a_chest_for_stolen_goods() {

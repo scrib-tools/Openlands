@@ -75,13 +75,13 @@ shifts move nothing.
 - Textures: A `Rgba16Float` coverage, type, wetness, storm; B `Rgba16Float` base, thickness, density,
   erosion; C `Rgba8Unorm` cirrus, precipitation intensity, fog scale, precipitation look. ~1.3 MB.
 - A **resolve compute pass** writes them from raster + table: per texel, `border_blend` weights (the
-  `sf_weather` function, WGSL twin) over the two table rows. Runs when the table changed past an epsilon or
+  `ol_weather` function, WGSL twin) over the two table rows. Runs when the table changed past an epsilon or
   the map recentered (at most every frame); 65 k threads.
 - **Uniform fast path**: when every row in range is the same climate state (the common clear day), a
   flag keeps today's uniform scalars and skips the map fetches.
 
 **4. Clouds read the map.** `weather_sample(p)` takes coverage/type/wetness/storm (and base/thickness)
-from one bilinear fetch of A (and B) at `p.xz` instead of uniforms; `sf_atmos::weather_at` keeps its math
+from one bilinear fetch of A (and B) at `p.xz` instead of uniforms; `ol_atmos::weather_at` keeps its math
 (the map sample replaces the scalars), so the CPU twin and gameplay "is this in cloud" still agree. The
 shell becomes the **envelope** of the map's base/top (a neighbour's cumulonimbus is taller than our fair
 deck); `h` is normalized by the local base/thickness and the step comes from the local thickness, so a thin
@@ -150,7 +150,7 @@ with the energy-conserving per-segment form (Hillaire 2015, Frostbite): `exp(-τ
 `J·(1 - exp(-τ))`. Deviation: our edge is far narrower than the industry's km falloff (owner: small world); the
 noise keeps it ragged, the analytic march keeps it stable.
 
-**Design** (`sf_atmos::storm`, CPU twin; `cloud_trace.wesl` `far_weather_shaped`; `--off stormshape` = WE4d).
+**Design** (`ol_atmos::storm`, CPU twin; `cloud_trace.wesl` `far_weather_shaped`; `--off stormshape` = WE4d).
 1. *Rain where the cloud is.* Shaft extinction = the map's precipitation (minus the camera's) × **rain cores**
    (the clouds' weather noise above the coverage threshold by a margin, max the storm cells: rain under thick
    cells, none under thin cloud or gaps) × a **vertical profile** (fades in under the base, thins toward sea
@@ -166,8 +166,8 @@ noise keeps it ragged, the analytic march keeps it stable.
    narrowest edge the map places without aliasing, and |noise| + edge/2 < band/2 keeps the displaced edge
    inside the band. The game overrides in metres through its adapter.
 
-**As built (cw-1, 2026-11-12), part A.** `sf_atmos::storm` (`StormShape`, `fitted(band)`, `sharpen_border`,
-`rain_core`, `curtain_profile`, `integrate`; exact tests); `sf_atmos_bevy::FarStormShape` → `CloudFrame` →
+**As built (cw-1, 2026-11-12), part A.** `ol_atmos::storm` (`StormShape`, `fitted(band)`, `sharpen_border`,
+`rain_core`, `curtain_profile`, `integrate`; exact tests); `ol_atmos_bevy::FarStormShape` → `CloudFrame` →
 `Clouds.storm_*` (band from `MapGpuGeometry::band_m`); trace `far_weather_shaped` (WE4d `far_weather` kept for
 `--off stormshape`, `mw_game_core` `Part::StormShape`, set in `mw_exterior_bevy` with 64 m / ±48 m). Per sample:
 B, D, 4 D taps, A, 2 weather-noise fetches, 1 edge-noise fetch, C, transmittance LUT; 17 samples (WE4d: 8).
@@ -185,7 +185,7 @@ hand-off:* `h` is half the band within 128 m, sharpening to the narrow edge by 2
 the camera term was already the raw band), so the far rain fades in with the near FX. (3) *Curtain top:* full to the
 base, fading out up to the visible base `base + ½·mix(.07,.22,kind)·thickness` (440 m above the base on a 4 km storm
 deck). (4) *Cores:* `lo = max(threshold − 0.05, 0.4)` (was `max(threshold + 0.2, 0.5)`): at map coverage 0.45 field
-0.7 rains 0.78, 0.8 full; field 0.5 (under a third of cover) stays dry. Tests (`sf_atmos::storm`): edge ≥ spacing up to
+0.7 rains 0.78, 0.8 full; field 0.5 (under a third of cover) stays dry. Tests (`ol_atmos::storm`): edge ≥ spacing up to
 the band, the band exactly at half-width, density at each fixed sample changes no faster than the near FX walking in
 (CW-1: 4×), march error vs a fine reference halved near the edge (far, where the spacing outgrows the band, only ~20 %
 less: the residual), curtain to the visible base, core gate at 0.45. Expected < 0.02 ms (a few ALU per sample), not
@@ -210,11 +210,11 @@ the in-layer segment and lerp), A-only fetches (B every 8 samples), and 8 shaft 
 
 ### Slices (1-2 steps each; one build agent each)
 
-- **WE4a** (built, we4a 2026-10-19: "WE4a as built" below) `sf_weather::WeatherMap` (Bevy-free): climate raster type over WE3's border grid, per-climate
+- **WE4a** (built, we4a 2026-10-19: "WE4a as built" below) `ol_weather::WeatherMap` (Bevy-free): climate raster type over WE3's border grid, per-climate
   table (`evaluate` at weight 1), `site_at(pos)` and `sample(pos)` (CPU twin of the resolve).
   *Verify:* tests: map at the camera = `evaluate(site)` (1e-5, continuous channels) on a 2 m border walk;
   same seed → same table; table cost ≤ 0.02 ms for 16 climates (release). **Needs WE3's border grid (we3b2).**
-- **WE4b** `sf_atmos_bevy` weather map: textures, resolve pass, clouds + shadow map read it, envelope
+- **WE4b** `ol_atmos_bevy` weather map: textures, resolve pass, clouds + shadow map read it, envelope
   shell, uniform fast path, plume anchor hook. *Verify:* `clouds` example `--split clear,storm` (two
   climates side by side) screenshot from the clear side; GPU-timer A/B uniform vs split (gate above).
 - **WE4c** App: region raster (dilated sea), `site_at` replaces the camera lookup, BRP/flag force per

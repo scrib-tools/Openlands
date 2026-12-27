@@ -23,7 +23,7 @@ use std::sync::Arc;
 use glam::{IVec3, Vec2, Vec3};
 use rustfft::num_complex::Complex32;
 use rustfft::{Fft, FftPlanner};
-use sf_coords::{GRID_CELL, WorldPos};
+use ol_coords::{GRID_CELL, WorldPos};
 
 use crate::spectrum::{H0, SpectrumParams, signed};
 

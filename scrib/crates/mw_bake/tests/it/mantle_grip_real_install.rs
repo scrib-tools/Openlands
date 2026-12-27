@@ -1,5 +1,5 @@
 //! Hands on the lip (action.md B2b) end to end: the real baked humanoid graph plays the UAL2
-//! mantles progress-driven along their warp (planned by `sf_action` with the shipped rules, as the
+//! mantles progress-driven along their warp (planned by `ol_action` with the shipped rules, as the
 //! game does), with the grip targets and weights fed to its hand IK the way
 //! `mw_player_bevy::grip` feeds them. Sanity only (rule 5): finite, the held hands not inside the
 //! box. Distances are printed by the ignored measurement (`-- --ignored --nocapture`).
@@ -15,17 +15,17 @@ use mw_bake::sources::AnimSources;
 use mw_graphs::names::{ik, params as p, slots};
 use mw_graphs::{HUMANOID_SETS, Template};
 use mw_install::MorrowindInstall;
-use sf_action::{
+use ol_action::{
     ActionClass, ActionOutput, ActionState, BASE_RULES, CharacterId, CharacterParams, Command,
     EventKind, LEFT, LedgeGrip, Obstacle, ObstacleClass, Origin, RIGHT, RuleKey, RuleSetBuilder,
     Sense, SlotInfo, SlotTable, StepCtx, TRAVERSAL_RULES, Tick, WarpState,
 };
-use sf_anim::{Clip, ContactKind, RootMotionMode, RootPath, RootPose, Side, Skeleton};
-use sf_anim_graph::steps::{ANIMGRAPH_COMPILE, graph_subject};
-use sf_anim_graph::{CompiledGraph, IkTarget, MontageClip, SlotRequest};
-use sf_bake::{Baker, ProductKey, Store};
-use sf_character::HumanoidBone as B;
-use sf_vfs::Vfs;
+use ol_anim::{Clip, ContactKind, RootMotionMode, RootPath, RootPose, Side, Skeleton};
+use ol_anim_graph::steps::{ANIMGRAPH_COMPILE, graph_subject};
+use ol_anim_graph::{CompiledGraph, IkTarget, MontageClip, SlotRequest};
+use ol_bake::{Baker, ProductKey, Store};
+use ol_character::HumanoidBone as B;
+use ol_vfs::Vfs;
 
 const WAIST: &str = "traverse.mantle.waist";
 const HIGH: &str = "traverse.mantle.high";
@@ -93,7 +93,7 @@ fn bake() -> Option<Baked> {
     )))
     .unwrap();
     let skeleton = Skeleton::from_bytes(&bytes(&ProductKey::new(
-        sf_anim::steps::SKELETON_COOK,
+        ol_anim::steps::SKELETON_COOK,
         set.skeleton,
     )))
     .unwrap();
@@ -124,12 +124,12 @@ fn ledge(dist: f32, height: f32) -> Obstacle {
     }
 }
 
-/// The warp `sf_action` plans for a jump forward at the ledge with the baked clip of `slot`.
+/// The warp `ol_action` plans for a jump forward at the ledge with the baked clip of `slot`.
 fn plan(clip: &Arc<Clip>, slot: &str, dist: f32, height: f32) -> Option<WarpState> {
     plan_with(clip, slot, ledge(dist, height))
 }
 
-/// The warp `sf_action` plans for a jump forward at `obstacle` with the baked clip of `slot`.
+/// The warp `ol_action` plans for a jump forward at `obstacle` with the baked clip of `slot`.
 fn plan_with(clip: &Arc<Clip>, slot: &str, obstacle: Obstacle) -> Option<WarpState> {
     let mut b = RuleSetBuilder::new();
     b.add_ron(&Origin::Framework, &BASE_RULES)
@@ -164,7 +164,7 @@ fn plan_with(clip: &Arc<Clip>, slot: &str, obstacle: Obstacle) -> Option<WarpSta
         obstacle: Some(obstacle),
         ..Sense::default()
     };
-    sf_action::step(&ctx, &mut state, &cmd, &sense, &mut out);
+    ol_action::step(&ctx, &mut state, &cmd, &sense, &mut out);
     let started = out
         .events
         .iter()
@@ -382,7 +382,7 @@ fn measure_mantle_hands_against_their_targets() {
 
 /// The hand's baked contact placed by the end-aligned root (the clip's end on the warp target),
 /// to the hold's target.
-fn end_aligned_gap(clip: &Clip, w: &WarpState, h: &sf_action::HandHold, i: usize) -> f32 {
+fn end_aligned_gap(clip: &Clip, w: &WarpState, h: &ol_action::HandHold, i: usize) -> f32 {
     let side = if (i == LEFT) ^ h.mirrored {
         Side::Left
     } else {

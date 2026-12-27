@@ -2,12 +2,12 @@
 //! never an endless loop, never far more memory than the file has bytes.
 //!
 //! ```text
-//! Broken::new("sf_x.things").text(GOOD, |bytes| read(bytes).map_err(|e| e.to_string()));
+//! Broken::new("ol_x.things").text(GOOD, |bytes| read(bytes).map_err(|e| e.to_string()));
 //! ```
 //!
 //! Each copy is read on a thread that is named after it, so a stack overflow names it too; one that never ends or takes
 //! gigabytes ends the test program, named first. The printed `seed` and `case` bring one copy back:
-//! `SF_DAMAGE=<seed>:<case> cargo test -p sf_x <test>`.
+//! `OL_DAMAGE=<seed>:<case> cargo test -p ol_x <test>`.
 //!
 //! spec: none (a tool that only tests link: damaged files for the readers that already exist)
 
@@ -78,7 +78,7 @@ impl Broken {
     }
 
     fn failures(&self, good: &[u8], make: Make, read: &Read<'_>) -> Vec<String> {
-        let only = std::env::var("SF_DAMAGE").ok();
+        let only = std::env::var("OL_DAMAGE").ok();
         let only = only.as_deref().and_then(|v| v.split_once(':')).and_then(|(s, c)| Some((s.parse().ok()?, c.parse().ok()?)));
         let (seed, cases) = only.map_or((self.seed, 0..self.cases), |(s, c): (u64, u64)| (s, c..c + 1));
         if let Err(e) = self.run(format!("{}, the good file", self.reader), good, read) {
@@ -89,7 +89,7 @@ impl Broken {
             let mut dice = Dice(Dice(seed ^ case.rotate_left(32)).roll());
             // The first is the empty file.
             let (file, what) = if case == 0 { (Vec::new(), "empty".to_owned()) } else { make(good, &mut dice) };
-            match self.run(format!("{}, SF_DAMAGE={seed}:{case}, {what}", self.reader), &file, read) {
+            match self.run(format!("{}, OL_DAMAGE={seed}:{case}, {what}", self.reader), &file, read) {
                 Ok(fine) => refused += u32::from(!fine),
                 Err(e) => out.push(e),
             }
@@ -168,7 +168,7 @@ mod tests {
     #[test]
     fn a_panic_much_memory_and_a_reader_that_takes_everything_are_told() {
         let told = failures(|b| if b.contains(&b'(') { Ok(()) } else { panic!("no bracket") });
-        assert!(told[0].starts_with("test, SF_DAMAGE=1:0, empty: panicked: no bracket"), "{told:?}");
+        assert!(told[0].starts_with("test, OL_DAMAGE=1:0, empty: panicked: no bracket"), "{told:?}");
         let told = failures(|b| {
             drop(careful(b).is_err().then(|| vec![0u8; 100 << 20]));
             careful(b)

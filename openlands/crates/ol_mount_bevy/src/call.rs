@@ -1,4 +1,4 @@
-//! Calling a mount: [`Whistle`] makes the one its caller rode last come and wait beside them (`sf_mount::come`).
+//! Calling a mount: [`Whistle`] makes the one its caller rode last come and wait beside them (`ol_mount::come`).
 //!
 //! It goes along the navmesh ([`NavCorridor`]) where there is one; without a way on it, straight, as far as it dares. It stops
 //! trying where it gets no further, and as soon as somebody gets on.
@@ -6,15 +6,15 @@
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3Swizzles;
 use bevy_time::Time;
-use sf_action_bevy::ActionBody;
-use sf_controller_bevy::MoveIntent;
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_mount::come as reins_of;
-use sf_nav::AgentClassId;
-use sf_nav_bevy::{NavBody, NavCorridor, NavMeshes, NavQueries};
-use sf_world::Location;
-use sf_world_bevy::ActiveWorldspace;
+use ol_action_bevy::ActionBody;
+use ol_controller_bevy::MoveIntent;
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_mount::come as reins_of;
+use ol_nav::AgentClassId;
+use ol_nav_bevy::{NavBody, NavCorridor, NavMeshes, NavQueries};
+use ol_world::Location;
+use ol_world_bevy::ActiveWorldspace;
 
 use crate::{Mount, MountSettings, Riding};
 
@@ -129,7 +129,7 @@ pub(crate) fn come(
                 q.cancel_actor(key(&m));
             }
             if m.rider.is_none() {
-                m.reins = sf_mount::Reins { slower: true, ..sf_mount::Reins::default() };
+                m.reins = ol_mount::Reins { slower: true, ..ol_mount::Reins::default() };
             }
             commands.entity(e).try_remove::<OnItsWay>();
             continue;

@@ -7,7 +7,7 @@ Status: spec 2026-10-28 (owner: "make a proper doc, then implement straight away
 <!-- agent-summary -->
 > **Agent summary.** An offline pipeline that turns activity recipes (prompt + constraints + furniture band + props)
 > into many clips: NVIDIA Kimodo (text + constraints) for activities, MotionBricks (in-betweening) for links, SOMA BVH
-> out, our existing BVH import + `sf_character` retarget onto `base_anim`, and a review renderer that plays each clip on
+> out, our existing BVH import + `ol_character` retarget onto `base_anim`, and a review renderer that plays each clip on
 > a real Morrowind NPC with the real furniture and props, frame-stepped into MP4s. Slices MG1-MG8 below.
 > Read: "Pipeline", then your slice. Tools: [scrib-motiongen](https://github.com/scrib-tools/scrib-motiongen) (Python, its own repo since 2026-11-23), Rust in `mw_bake`, app `clip-preview`.
 <!-- /agent-summary -->
@@ -19,7 +19,7 @@ NPCs that sit, lean, sweep, farm, drink, sleep and talk, in the hundreds of vari
 Morrowind's own furniture heights and race sizes, hold Morrowind props, and play on the Morrowind rig. The owner
 judges every clip visually on a real NPC, so review must be fast and in context.
 
-Non-goals here: the runtime activity system (interaction points, claims, schedules, `sf_interaction`, `sf_ai`:
+Non-goals here: the runtime activity system (interaction points, claims, schedules, `ol_interaction`, `ol_ai`:
 separate specs), runtime generation (open: motion-quality.md Q5, MQ16 measures), shipping weights.
 
 ## Decisions
@@ -112,7 +112,7 @@ the `from` pose to the `to` pose; the body keeps model + correction. Ends 0/0, w
 
 ### Import onto the Morrowind rig (MG3)
 
-- New source in `bevyrrowind/base/animation/sources.ron`: `generated` (folder `animation packs/generated`,
+- New source in `scrib/base/animation/sources.ron`: `generated` (folder `animation packs/generated`,
   BVH, unit/up from the Kimodo export; SPDX `LicenseRef-generated-nvidia-open-model`, `private_only` until the
   owner decides). `auto_map` must map SOMA-77 names (Hips, Spine1, Spine2, Chest, Neck1/2, Head, Left/RightShoulder,
   Arm, ForeArm, Hand, fingers, Left/RightLeg = thigh, ...) to the humanoid map; fingers map when the target has
@@ -122,7 +122,7 @@ the `from` pose to the `to` pose; the body keeps model + correction. Ends 0/0, w
 
 ### Furniture and race census (MG4)
 
-- `bevyrrowind furniture-census [--json <path>]`: every `STAT`/`ACTI`/`CONT`/`FURN`-like record whose id or mesh
+- `scrib furniture-census [--json <path>]`: every `STAT`/`ACTI`/`CONT`/`FURN`-like record whose id or mesh
   matches the seat/table/bed/bench/stool/counter/shelf/bar patterns (list in the tool), with the baked collision's
   top surfaces: seat height (highest horizontal surface ≤ 0.8 m with a ≥ 0.25 m square footprint), table/counter top,
   bed top, footprint, mesh scale in refs (`XSCL`) distribution, ref counts per cell type. Clustered into bands
@@ -131,7 +131,7 @@ the `from` pose to the `to` pose; the body keeps model + correction. Ends 0/0, w
 
 ### Review renderer (MG5-MG7)
 
-`bevyrrowind clip-preview --clip <bvh> [--npc <id>] [--furniture <record id> [--at x,y,z,yaw]] [--prop
+`scrib clip-preview --clip <bvh> [--npc <id>] [--furniture <record id> [--at x,y,z,yaw]] [--prop
 <class>=<record id>] [--camera orbit|front|side] [--out <dir>] [--fps 30]` (dev feature):
 - MG5 **capture**: a minimal level (flat floor, noon light, no streaming), one NPC (default a Dunmer commoner,
   `--npc` any `NPC_`), the clip cooked and retargeted **in process** (the same Bevy-free cook + retarget calls the
@@ -140,7 +140,7 @@ the `from` pose to the `to` pose; the body keeps model + correction. Ends 0/0, w
   `--batch <list>` mode renders many clips in one process (one load, one window).
 - MG6 **furniture**: place a real `STAT` mesh by record id at the band's reference position (the seat under the
   clip's seated pelvis, from the provenance constraints), with its collision drawn on F-key debug only.
-- MG7 **props** (superseded 2026-12-03 by [interaction-object-use](../../../superfargoth/docs/specs/interaction-object-use.md): grips per use as pack records, hot-reloaded, exported to motiongen; the text below is the old plan): a prop table (scrib-motiongen `motiongen/props.toml` → `mw` record ids: tankard `misc_com_tankard_01`,
+- MG7 **props** (superseded 2026-12-03 by [interaction-object-use](../../../openlands/docs/specs/interaction-object-use.md): grips per use as pack records, hot-reloaded, exported to motiongen; the text below is the old plan): a prop table (scrib-motiongen `motiongen/props.toml` → `mw` record ids: tankard `misc_com_tankard_01`,
   broom `misc_com_broom_01`, book, quill, pick, basket, cloth...) with a grip socket per class (bone, offset,
   rotation, two-handed second-hand point). Attach = a child entity on the hand bone; the second hand is a
   `FullBodyIk` effector (only in preview until the runtime activity system lands). Spawn/despawn at phase events.
@@ -262,7 +262,7 @@ metadata on those clips, not a second naming scheme.
   keyframes, MotionBricks in-betweening between two given poses); AN44 measures which hits hubs best. Unconstrained
   takes are allowed only through the bake's hub snap and gate (AN45: blend the last/first frames into the exact hub,
   reject above a tunable hub error, beside the foot-slide gate).
-- **Runtime** (no new system: existing `sf_anim_graph` and `sf_action` parts): the enter piece is warped onto the slot
+- **Runtime** (no new system: existing `ol_anim_graph` and `ol_action` parts): the enter piece is warped onto the slot
   frame (`Interaction` move rule's Warp, action.md); prop pieces play as layers with masks over the seated or standing
   body; IK pins hands and feet to the slot's contact points (`IkTargets`, two-bone / `FullBodyIk`); every piece
   boundary is an inertialized switch (the residual after the snap is millimetres and degrees, so it never pops).
@@ -270,7 +270,7 @@ metadata on those clips, not a second naming scheme.
   foot/pelvis position error in the character frame (cm), at the piece's first and last frame.
 
 Reuse check: Bevy 0.20's `AnimationGraph` has blends and masks but no posture/transition contract; our own
-`sf_anim_graph` already has slots, masks, inertialization and warp. No crate implements a posture graph. Industry:
+`ol_anim_graph` already has slots, masks, inertialization and warp. No crate implements a posture graph. Industry:
 hubs are Snap-Together Motion's "hub nodes" (Gleicher et al., SIGGRAPH 2003: clips snapped to shared poses so any
 order plays); The Sims' posture graph (postures and carry as separate tracks); RDR2/GTA scenario clip sets (enter,
 idle, exit per scenario, base idle as the junction); UE5 Smart Objects + Contextual Animation + Motion Warping for the
@@ -280,7 +280,7 @@ section fixes the rule and the format.
 ### Interaction families (AN25, 2026-11-26)
 
 The contract AN26 (sit/stand), AN28 (doors), AN30 (beds, lean) and AN31 (reactions) are briefed from. Names are the
-interaction spec's (`superfargoth/docs/specs/interaction.md` "Definitions": `<kind>.<family>.{enter.<side>,loop,exit.<side>}`;
+interaction spec's (`openlands/docs/specs/interaction.md` "Definitions": `<kind>.<family>.{enter.<side>,loop,exit.<side>}`;
 sides Front/Back/Left/Right, ladder Bottom/Top) and AN43's hubs; only the hub ids marked **new** are added. A **piece**
 is one clip, a **family** one slot clip set. A hub is shared across families: a chair `exit` ends on `stand.idle`, the
 hub a door `enter` starts on.
@@ -374,7 +374,7 @@ hubcheck: ends 0.0 deg / 0.0 cm on all 136; slide p95 median 22 (enter.front) / 
 to a prop height offline with a pelvis offset plus leg IK goals (UE5 IK Retargeter pelvis offset + IK goals, Contextual
 Animation's per-height sets), leaving runtime IK only the last few cm. No generator we have keeps a high seat
 (Kimodo ignores `pelvis_height`), and regenerating per band would multiply the takes. So:
-- **`ClipRules::pelvis_fit`** (`sf_anim`, a cook rule like `loop_cut`): `target_m` = the hub's pelvis height (band +
+- **`ClipRules::pelvis_fit`** (`ol_anim`, a cook rule like `loop_cut`): `target_m` = the hub's pelvis height (band +
   0.05, the `sit.chair` offset), `hub` = the piece's seated end (enter Last, exit and loops First). Lift = target minus
   the hub frame's pelvis; per-frame weight from the pelvis height itself (standing frames 0, hub frame 1, loops 1
   throughout), so no timing tunable; legs re-solved by two-bone IK onto their pre-lift ankles (out of reach: they
@@ -384,10 +384,10 @@ Animation's per-height sets), leaving runtime IK only the last few cm. No genera
   (`body_joint`: the hips; on the Morrowind biped the legs hang under `Bip01 Spine`, which the fit used to move
   alone, BG-179). Every piece at one hub gets the same lift from the same hub frame, so junctions stay exact.
 - **Mirrored sides at the cook** (candidate `mirror`, the rig's mirror pairs; the graph's `Mirror` node math moved to
-  `sf_anim`): `.right` slots are cooked clips, so the shell picks clips by name only (UE mirror data tables, baked).
+  `ol_anim`): `.right` slots are cooked clips, so the shell picks clips by name only (UE mirror data tables, baked).
 - **Slot names** (contract with interaction-4, 2026-11-26): `<family>[.<style>].b<band cm>.{enter.<side>, loop,
   loop.fidget, exit.<side>}` (`seat.chair.b48.enter.front`, `seat.stool.b64.loop`, `seat.chair.old.b48.exit.left`).
-  `sf_interaction_bevy` writes `SeatClips { family, band_cm, enter, exit }` on the user; the animation shell binds the
+  `ol_interaction_bevy` writes `SeatClips { family, band_cm, enter, exit }` on the user; the animation shell binds the
   fixed `interact.sit.*` action slots to the nearest-band set of that family (no set: `seat.chair`, nearest band).
   `mw_interaction::def_for` emits `seat.stool` (backless single seat) and `seat.floor` (band under ~0.3 m).
 - **Picks** (provisional until ANIM-9): per piece the non-gated take with the lowest foot-slide p95.

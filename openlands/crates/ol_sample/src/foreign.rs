@@ -3,9 +3,9 @@
 
 use std::collections::BTreeSet;
 
-use sf_interaction_bevy::sf_interaction::data::DefData;
-use sf_level::{Land, LandDraw, Level};
-use sf_records::{RecordDb, RecordId};
+use ol_interaction_bevy::ol_interaction::data::DefData;
+use ol_level::{Land, LandDraw, Level};
+use ol_records::{RecordDb, RecordId};
 
 use crate::items::Item;
 use crate::{Container, Creature, Person};

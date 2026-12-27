@@ -18,7 +18,7 @@ use mw_bake::sources::AnimSources;
 use mw_graphs::HUMANOID_SETS;
 use mw_graphs::sources::SourcesManifest;
 use mw_install::MorrowindInstall;
-use sf_vfs::{Vfs, VfsPath};
+use ol_vfs::{Vfs, VfsPath};
 
 /// Families, most specific first (`seat.chair.old` before `seat.chair`).
 const FAMILIES: [&str; 5] = ["seat.chair.old", "seat.chair", "seat.stool", "seat.bench", "seat.floor"];

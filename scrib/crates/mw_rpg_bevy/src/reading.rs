@@ -1,4 +1,4 @@
-//! Reading books and scrolls: the text of a `BOOK` record on `sf_ui_bevy`'s reader (`RichReader`), over the menu the
+//! Reading books and scrolls: the text of a `BOOK` record on `ol_ui_bevy`'s reader (`RichReader`), over the menu the
 //! player came from.
 //!
 //! - **Ask** ([`ReadOpen`]): an approved use of a book in the world on its primary use or `read` ([`request_reads`];
@@ -8,7 +8,7 @@
 //! - **Place**: an open book or a sheet on a dark ground over the whole screen, a share of the screen's height, so it is as large on every screen.
 //! - **Images**: the first path of `image_candidates` the VFS has, from the UI content source.
 //! - **Take** (a book in the world only): the same [`TakeRequest`] as a plain take, so theft and quest hooks see it.
-//! - **In the hands** (`reading.hand.enabled`, off; `superfargoth/docs/specs/journal-in-hand.md` point 11): a text of the world
+//! - **In the hands** (`reading.hand.enabled`, off; `openlands/docs/specs/journal-in-hand.md` point 11): a text of the world
 //!   opens on a page the player holds ([`READING_PAGE`] on the page record [`BOOK_PAGE`] or [`NOTE_PAGE`]) and time runs on. A
 //!   note is one sheet, turned like a book's when it is long. The copy it is read from is not drawn meanwhile ([`Lifted`]): it
 //!   stays where it lies, for scripts, saves and everybody else. From the bag, over another menu, and without free hands it is
@@ -32,22 +32,22 @@ use bevy_ui::prelude::*;
 use mw_game_core::player::{HOST_KEY, PlayerCharacter};
 use mw_interaction::{DefaultAction, runs_default};
 use mw_ui::book;
-use sf_interaction_bevy::sf_interaction::UserKey;
-use sf_interaction_bevy::{ActivationSystems, PlayerFocus, UseApproved};
-use sf_records::RecordId;
-use sf_rpg::PlayerId;
-use sf_script_bevy::{PLAYER, ScriptPlacements, ScriptSlot};
-use sf_stats_bevy::sf_stats::{CauseKind, IncreaseSource, StatOp, StatOwner};
-use sf_stats_bevy::{StatCommand, StatSystems, Stats};
-use sf_rpg_ui::READING_IN_HAND;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_ui::{ImageRef, PageView};
-use sf_ui_bevy::{ReaderAction, ReaderEvent, ReaderLabels, RichImages, RichReader, ScreenStackRes, UiLocalizer, UiRegistryRes, UiScreenRoot};
-use sf_ui_screens::ScreenSystems;
-use sf_ui_screens::reading::{Paper, spawn_reading};
-use sf_ui_screens::widgets::{ScreenColors, part};
-use sf_vfs::VfsPath;
-use sf_world::PlacementId;
+use ol_interaction_bevy::ol_interaction::UserKey;
+use ol_interaction_bevy::{ActivationSystems, PlayerFocus, UseApproved};
+use ol_records::RecordId;
+use ol_rpg::PlayerId;
+use ol_script_bevy::{PLAYER, ScriptPlacements, ScriptSlot};
+use ol_stats_bevy::ol_stats::{CauseKind, IncreaseSource, StatOp, StatOwner};
+use ol_stats_bevy::{StatCommand, StatSystems, Stats};
+use ol_rpg_ui::READING_IN_HAND;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_ui::{ImageRef, PageView};
+use ol_ui_bevy::{ReaderAction, ReaderEvent, ReaderLabels, RichImages, RichReader, ScreenStackRes, UiLocalizer, UiRegistryRes, UiScreenRoot};
+use ol_ui_screens::ScreenSystems;
+use ol_ui_screens::reading::{Paper, spawn_reading};
+use ol_ui_screens::widgets::{ScreenColors, part};
+use ol_vfs::VfsPath;
+use ol_world::PlacementId;
 use tes3::esp::{Book, BookType};
 
 use crate::dialogue::key_words::KeyWords;
@@ -184,7 +184,7 @@ pub(crate) fn image_url(source: &str, exists: impl Fn(&str) -> bool) -> String {
         return source.to_owned();
     }
     let path = book::image_candidates(&ImageRef::new(source)).into_iter().find(|p| exists(p)).unwrap_or_else(|| source.to_owned());
-    format!("sf_ui_content://{path}")
+    format!("ol_ui_content://{path}")
 }
 
 /// Approved player uses of books become [`ReadOpen`]s (module docs).

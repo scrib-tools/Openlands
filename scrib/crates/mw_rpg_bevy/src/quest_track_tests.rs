@@ -4,14 +4,14 @@ use std::sync::Arc;
 
 use bevy_app::{App, First, Last};
 use bevy_ecs::prelude::*;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{EntryDraft, GameTime, RpgCommand, StageFlags};
-use sf_rpg::tracked::TrackCommand;
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{EntryDraft, GameTime, RpgCommand, StageFlags};
+use ol_rpg::tracked::TrackCommand;
 use mw_boot_bevy::hot_reload::LiveRecords;
-use sf_rpg::tracked::PlayerQuests;
-use sf_rpg_ui::tracked_line::TrackedLine;
-use sf_tunables_bevy::Tunables;
-use sf_ui_screens::{JournalSource, QuestLineSettings, QuestLineView, ScreenLabels, TrackAsked};
+use ol_rpg::tracked::PlayerQuests;
+use ol_rpg_ui::tracked_line::TrackedLine;
+use ol_tunables_bevy::Tunables;
+use ol_ui_screens::{JournalSource, QuestLineSettings, QuestLineView, ScreenLabels, TrackAsked};
 use tes3::esp::{Dialogue, DialogueInfo, DialogueType2, QuestState};
 
 use super::{Followed, LastShown, add};
@@ -127,10 +127,10 @@ fn line(app: &App) -> (Option<String>, u32) {
 /// The records with `steps`, as a saved file leaves them.
 fn save_steps(app: &mut App, steps: &[(i32, &str)]) {
     let mut db = RecordDb::new();
-    sf_rpg::tracked::register_kinds(&mut db).unwrap();
+    ol_rpg::tracked::register_kinds(&mut db).unwrap();
     let src = db.add_source("test", &[]);
-    let steps = steps.iter().map(|(from, text)| sf_rpg::tracked::QuestStep { from: *from, text: (*text).into() }).collect();
-    db.define(src, RecordId::new(KETTLE), sf_rpg::tracked::QuestSteps { steps }).unwrap();
+    let steps = steps.iter().map(|(from, text)| ol_rpg::tracked::QuestStep { from: *from, text: (*text).into() }).collect();
+    db.define(src, RecordId::new(KETTLE), ol_rpg::tracked::QuestSteps { steps }).unwrap();
     app.insert_resource(LiveRecords(Arc::new(db)));
     app.update();
 }

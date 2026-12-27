@@ -19,11 +19,11 @@ use mw_bake::anim::{self, HumanoidTarget, MwAnimRules, cook_library_clip, librar
 use mw_bake::sources::AnimSources;
 use mw_graphs::HUMANOID_SETS;
 use mw_install::MorrowindInstall;
-use sf_anim::{
+use ol_anim::{
     BoundSource, Clip, ClipRules, CookSettings, LocalPose, Looping, RigHints, RootMotionMode, RootMotionRules, Skeleton, SourceClip, Trs,
 };
-use sf_character::{HumanoidBone as B, RetargetOptions, RigMap};
-use sf_vfs::{Vfs, VfsPath};
+use ol_character::{HumanoidBone as B, RetargetOptions, RigMap};
+use ol_vfs::{Vfs, VfsPath};
 
 const RATE: f32 = 30.0;
 /// A step over this in one 1/30 s frame is a snap.
@@ -176,7 +176,7 @@ fn bone_axis(skeleton: &Skeleton, joint: Option<usize>) -> Vec3 {
 
 /// The whole take cooked as `cook_library_clip` cooks it, keeping the
 /// intermediate layers, plus the retarget without leg IK.
-fn layers(take: &Take, target: &HumanoidTarget, fk_rig: &sf_anim::RetargetRig, check: bool) -> Result<Layers, String> {
+fn layers(take: &Take, target: &HumanoidTarget, fk_rig: &ol_anim::RetargetRig, check: bool) -> Result<Layers, String> {
     let manifest = mw_graphs::sources::SourcesManifest::builtin();
     let library = &manifest.sources[take.source];
     let name = take.path.file_name().unwrap().to_string_lossy().into_owned();
@@ -190,7 +190,7 @@ fn layers(take: &Take, target: &HumanoidTarget, fk_rig: &sf_anim::RetargetRig, c
     let (skeleton, _) = Skeleton::with_rules(joints_in, &skeleton_rules).map_err(|e| e.to_string())?;
     let (map, source_rig) = library_rig(&skeleton, take.source).ok_or("no humanoid rig")?;
     let hints = RigHints { profile: map.profile(&skeleton).ok(), ..RigHints::default() };
-    let profile = sf_anim::detect_profile(&skeleton, &hints).map_err(|e| e.to_string())?;
+    let profile = ol_anim::detect_profile(&skeleton, &hints).map_err(|e| e.to_string())?;
     let rules = rules();
     let retarget_root = library.root_from_pelvis.then(|| rules.root_motion.clone());
     let mut cook_rules = rules.clone();
@@ -204,9 +204,9 @@ fn layers(take: &Take, target: &HumanoidTarget, fk_rig: &sf_anim::RetargetRig, c
     }
     .ok_or("no clip")?;
     let settings = CookSettings::default();
-    let cooked = sf_anim::cook_clip_for(&skeleton, Some(&profile), src, &cook_rules, &settings).map_err(|e| e.to_string())?;
-    let retarget = |rig: &sf_anim::RetargetRig| -> Result<Clip, String> {
-        let r = sf_anim::Retargeter::new(&skeleton, &source_rig, &target.skeleton, rig).map_err(|e| e.to_string())?;
+    let cooked = ol_anim::cook_clip_for(&skeleton, Some(&profile), src, &cook_rules, &settings).map_err(|e| e.to_string())?;
+    let retarget = |rig: &ol_anim::RetargetRig| -> Result<Clip, String> {
+        let r = ol_anim::Retargeter::new(&skeleton, &source_rig, &target.skeleton, rig).map_err(|e| e.to_string())?;
         match &retarget_root {
             Some(root) => r.clip_with_root(&cooked, root, &settings),
             None => r.clip(&cooked, &settings),
@@ -218,7 +218,7 @@ fn layers(take: &Take, target: &HumanoidTarget, fk_rig: &sf_anim::RetargetRig, c
     if check {
         // This file's IK layer is the bake's clip (`cook_library_clip`).
         let mut ours = ik.clone();
-        sf_anim::transfer_contacts(&cooked.meta.contacts, &target.skeleton, &target.profile, &mut ours);
+        ol_anim::transfer_contacts(&cooked.meta.contacts, &target.skeleton, &target.profile, &mut ours);
         let mut baked = cook_library_clip(take.source, &take.path, take.clip.as_deref(), &rules, target)?;
         baked.name.clone_from(&ours.name);
         assert!(baked.to_bytes() == ours.to_bytes(), "{}: the replicated cook differs from cook_library_clip", take.label);

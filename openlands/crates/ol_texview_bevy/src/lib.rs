@@ -1,5 +1,5 @@
 //! The dev texture viewer: Unreal's `vis` for the textures systems register in
-//! [`DebugTextures`] (`sf_diag_bevy` feature `texview`). Console:
+//! [`DebugTextures`] (`ol_diag_bevy` feature `texview`). Console:
 //!
 //! - `tex list`: name, size, format and description of every registered texture.
 //! - `tex show <name> [r|g|b|a|rgb] [min max]`: draws it in the bottom-right corner. A name may be
@@ -27,9 +27,9 @@ use bevy_image::{Image, ImageSampler};
 use bevy_render::render_resource::{TextureAspect, TextureFormat, TextureSampleType};
 use bevy_ui::widget::ImageNode;
 use bevy_ui::{GlobalZIndex, Node, PositionType, Val};
-use sf_console_bevy::ConsoleAppExt;
-use sf_console_bevy::sf_console::{ArgKind, CommandSpec, Log, Param};
-use sf_diag_bevy::texview::{DebugTexture, DebugTextures};
+use ol_console_bevy::ConsoleAppExt;
+use ol_console_bevy::ol_console::{ArgKind, CommandSpec, Log, Param};
+use ol_diag_bevy::texview::{DebugTexture, DebugTextures};
 
 mod render;
 

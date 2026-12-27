@@ -4,14 +4,14 @@
 //! empty memory writes no section; a newer `sf/dialogue` is refused before anything applies. The
 //! shape golden is `tests/shapes/sf.dialogue.v1.json` (`tests_formats.rs`).
 
-use sf_rpg::ActorKey;
-use sf_rpg::rules::{
+use ol_rpg::ActorKey;
+use ol_rpg::rules::{
     DIALOGUE_SECTION, DialogueMemory, DialogueMemorySave, DialogueTick, FactValue, MemScope, MemScopeKey, MemoryView,
 };
-use sf_rpg::rules::{FollowUp, FollowWho};
-use sf_rpg::walk::{WALKTALK_SECTION, WalkSave, WalkState, WalkTalksSave};
-use sf_rpg::{ConversationCtx, DialogueSession, PlayerId, RecordId, ShownLine};
-use sf_save::{SaveFile, SectionFlags};
+use ol_rpg::rules::{FollowUp, FollowWho};
+use ol_rpg::walk::{WALKTALK_SECTION, WalkSave, WalkState, WalkTalksSave};
+use ol_rpg::{ConversationCtx, DialogueSession, PlayerId, RecordId, ShownLine};
+use ol_save::{SaveFile, SectionFlags};
 
 use crate::sections;
 use crate::tests::{DIALOGUE_PARAMS, Dialogue, HERO, WalkTalks, app, load, new_game, play, save, wire, with_extra};

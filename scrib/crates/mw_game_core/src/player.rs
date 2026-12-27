@@ -1,11 +1,11 @@
-//! The player's shared pieces (`apps/bevyrrowind/src/player.rs` holds the systems).
+//! The player's shared pieces (`apps/scrib/src/player.rs` holds the systems).
 
 use bevy_ecs::component::Component;
 use bevy_ecs::entity::Entity;
 use bevy_ecs::resource::Resource;
 use bevy_ecs::schedule::SystemSet;
-use sf_coords::WorldPos;
-use sf_ids::PlayerKey;
+use ol_coords::WorldPos;
+use ol_ids::PlayerKey;
 
 /// Where `Focus` is updated: E's activation (`scripts.rs`) runs after it.
 #[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]

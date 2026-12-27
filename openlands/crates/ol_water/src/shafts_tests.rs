@@ -1,10 +1,10 @@
-//! Exact tests of `sf_water::shafts` (spec `water-shafts.md` U6 "Tests", slice U6a).
+//! Exact tests of `ol_water::shafts` (spec `water-shafts.md` U6 "Tests", slice U6a).
 
 #![allow(clippy::float_cmp)] // exact values are the point where the maths is exact
 #![allow(clippy::many_single_char_names)] // the spec's notation
 
 use glam::{Affine3A, Vec2, Vec3};
-use sf_atmos::froxel::FroxelSettings;
+use ol_atmos::froxel::FroxelSettings;
 
 use crate::WaterOptics;
 use crate::caustics::flat_refracted;

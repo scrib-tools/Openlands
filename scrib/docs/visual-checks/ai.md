@@ -1,8 +1,8 @@
-# Visual checks: NPC AI (superfargoth `docs/specs/ai.md`, prefix `AI-`)
+# Visual checks: NPC AI (openlands `docs/specs/ai.md`, prefix `AI-`)
 
 ## Synthetic scenes (framework examples, no game data)
 
-### AI-1: AI debug overlay on a synthetic trace (`cargo run -p sf_ai_bevy --example ai_overlay --features debug`, slice AI3)
+### AI-1: AI debug overlay on a synthetic trace (`cargo run -p ol_ai_bevy --example ai_overlay --features debug`, slice AI3)
 Status: **awaiting owner** (built and headless-tested 2026-11-09; nothing decides in game before AI4/AI6, so the
 trace is pushed at startup: the overlay shows only what the store holds). Backtick opens the console, WASD flies.
 1. Click the left capsule, type `ai.select`: amber ring at its feet; above its head, facing the camera, four lines:
@@ -36,8 +36,8 @@ with interpolation, and their physics capsules now follow the tick pose (the old
 4. Fly the camera into a walker's path: it still steps around the camera.
 
 ### AI-2: wanderers run the HTN wander/idle methods over the navmesh (`owner_launch.sh view "Balmora" --hour 12`, slice MA3)
-Status: **confirmed by owner 2026-11-18 (Balmora): nobody frozen, NPCs follow the drawn paths, log line OK, `nav.draw paths` correct.** Rhythm (point 3) not commented. Ground wanderers now plan with `mw_ai::methods` (HTN over `sf_ai`) and walk
-`sf_nav` navmesh paths (`NavCorridor`); the pathgrid is only a fallback (fliers, unbaked cells).
+Status: **confirmed by owner 2026-11-18 (Balmora): nobody frozen, NPCs follow the drawn paths, log line OK, `nav.draw paths` correct.** Rhythm (point 3) not commented. Ground wanderers now plan with `mw_ai::methods` (HTN over `ol_ai`) and walk
+`ol_nav` navmesh paths (`NavCorridor`); the pathgrid is only a fallback (fliers, unbaked cells).
 Log: `ai: N wanderers on navmesh, M on pathgrid fallback (since start: X navmesh walks arrived, ...)`: N most wanderers, X rising.
 1. Street wanderers walk smooth paths to points near their spawn, stop, sometimes fidget, then walk again.
 2. Nobody stands frozen for long, walks into walls, or leaves its area. `nav.draw paths` shows the paths.
@@ -45,7 +45,7 @@ Log: `ai: N wanderers on navmesh, M on pathgrid fallback (since start: X navmesh
    not OpenMW's per-tick re-roll; say if NPCs fidget too often or too rarely.)
 
 ### AI-3: perception gizmos and NPCs noticing the player (AI26 + AI8, 2026-11-25)
-- Kind: game, dev build (`dev` now enables `sf_ai_bevy/debug`). `owner_launch.sh view "Seyda Neen" --hour 12`, then
+- Kind: game, dev build (`dev` now enables `ol_ai_bevy/debug`). `owner_launch.sh view "Seyda Neen" --hour 12`, then
   again at `--hour 23`. Third person (F11). Console: `ai.perception on`, `ai.select` + click an NPC.
 - Look for: grey cones with ground arcs at each NPC; walking into a cone turns it yellow → orange → red with
   "<band> N%" rising; a sphere where it last saw you and "LKP ... s ago" growing behind cover; "search held" + ring
@@ -157,7 +157,7 @@ Log: `ai: N wanderers on navmesh, M on pathgrid fallback (since start: X navmesh
 - Status: **FAIL 2026-12-01** (owner, exe main 7406906a, scene level-ai): Q1 yes (waits at the door while watched); Q2 no, it was not inside The Eight Plates (BG-162). Owner: NPCs should not wait for the player to look away; they go through in view.
 
 ### AI-20: an NPC told to sit takes a free seat in the lab and sits on it (AI14h, 2026-11-29; in the lab AIL-4, 2026-12-01)
-- Kind: game test scene, dev build. **Bake first** (`bevyrrowind bake`: a stale bake loads 0 seat clips, BG-84).
+- Kind: game test scene, dev build. **Bake first** (`scrib bake`: a stale bake loads 0 seat clips, BG-84).
   `owner_launch.sh scene level-ai` (AI lab, noon, clear, labels on). Later in-context check, once this passes: The
   Eight Plates, `ai.use seat` from the console.
 - Do: aim at Fargoth near the start, Select nearest (Alt+5), then Sit on a free seat (Alt+9): the toast answers

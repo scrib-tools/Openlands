@@ -33,7 +33,7 @@ ours is a Guess.
 ## Reuse check
 
 - **Bevy 0.20**: no combat layer. Ours, reused: the dodge's `IFrames` windows (`MoveSpec.iframes`, `iframes_at`), the
-  `Evaded` branch of `resolve` (`sf_combat` step.rs), the rules seam, `Outcome.attacker` / `Vitals::apply`, the C28
+  `Evaded` branch of `resolve` (`ol_combat` step.rs), the rules seam, `Outcome.attacker` / `Vitals::apply`, the C28
   assist (`perfect_dodge_ticks`), the action layer's `Accept` / `Cancel` windows.
 - **Crates**: `leafwing_abilities` (C24's survey: pools, charges, cooldowns; no evasion timing in its docs). Nothing to
   adopt for a window judged at impact.
@@ -58,12 +58,12 @@ ours is a Guess.
 
 ## Design
 
-### Detection (`sf_combat` step, the `Evaded` branch of `resolve`)
+### Detection (`ol_combat` step, the `Evaded` branch of `resolve`)
 
 When `iframes_at(t)` covers the hit, before returning: the defender's move is category `Dodge`, its covering window is
 `[a, b)` (the first `iframes` entry with `a <= t < b` that covers the row's flags), and `FightState.perfect_spent` is
 false. `t` is the defender's move clock this tick (`d.output.clock.1`, as `iframes_at` reads it) and `a` a window
-start on that clock: `ClockTime`, 1000 units per tick at rate 1 (`sf_action` ids.rs), not ticks. Perfect when
+start on that clock: `ClockTime`, 1000 units per tick at rate 1 (`ol_action` ids.rs), not ticks. Perfect when
 `t - a < ClockTime::from_ticks(ticks)`, `ticks = perfect_dodge_ticks(base, assists, tuning)` (C28a; `base` from
 `combat.dodge.perfect_s`, rounded to ticks: 0.13 s = 8; `assists` the defender's: `Unit` carries no assists today (`player` only),
 so C26b adds `Unit.assists: Assists`, filled by the host from C28c's `CombatAssists`, default none for NPCs). The sword
@@ -82,12 +82,12 @@ counter_ticks: u32 }`. `StandardRules`: `PoolDelta { stamina: refund × dodge_co
 defender has a focus pool; until C24b lands, no focus field: the stamina part only) }`, `counter: {Light, Heavy}`,
 `counter_ticks` from `combat.dodge.counter_s`.
 
-### Counter window (`sf_action` + host)
+### Counter window (`ol_action` + host)
 
 - `FightState.counter: Option<(ClassSet, Tick)>` (classes, last tick): set by the reward, cleared when it runs out or a
   move starts (the counter attack itself, or anything else).
 - `Sense.counter: ClassSet` (per tick, not saved, as `Sense.refused`): the host fills it from `FightState.counter`.
-  `sf_action`'s step ORs it into the running move's gates right after `gates_of(cur, state)` (step.rs item 3, before
+  `ol_action`'s step ORs it into the running move's gates right after `gates_of(cur, state)` (step.rs item 3, before
   presses latch), as an extra `Accept(set)` + `Cancel(set)` for that tick; the `held` override (a `Physics` owner,
   seated) still empties `accept` after it. The combat step runs after the action step, so the window opens on the
   tick after the perfect contact. A Light or Heavy press then starts its move out of the dodge's recovery at once. The chooser then picks as usual (the Light
@@ -96,14 +96,14 @@ defender has a focus pool; until C24b lands, no focus field: the stamina part on
   author a dedicated counter move this way (ranked above the openers); Morrowind ships none (no clip), so the normal
   attacks start.
 
-### Presentation (`sf_combat_bevy`, game)
+### Presentation (`ol_combat_bevy`, game)
 
-Today `sf_combat_bevy` drops `Evaded` (lib.rs, `CombatEvent::Evaded { .. } | CombatEvent::Missed { .. } => {}`):
+Today `ol_combat_bevy` drops `Evaded` (lib.rs, `CombatEvent::Evaded { .. } | CombatEvent::Missed { .. } => {}`):
 C26c forwards `Evaded { perfect: true }` as a `PerfectDodge { who, attacker }` message (plain evades stay dropped).
 The host shows the confirmation (a short cue the hit feel table can name,
 C29, and in `level-sparring` the line's "perfect dodge" flash). Presentation never feeds gameplay.
 
-Tunables (`def!` consts in `sf_combat::dodge`, tunables.md, all `Guess`):
+Tunables (`def!` consts in `ol_combat::dodge`, tunables.md, all `Guess`):
 
 | Key | Unit | Range | Default | Source |
 |---|---|---|---|---|
@@ -114,17 +114,17 @@ Tunables (`def!` consts in `sf_combat::dodge`, tunables.md, all `Guess`):
 
 ## Interfaces
 
-`sf_action`: `Sense.counter`, `Entry.counter`. `sf_combat`: `CombatRules::perfect_dodge`, `Reward`,
+`ol_action`: `Sense.counter`, `Entry.counter`. `ol_combat`: `CombatRules::perfect_dodge`, `Reward`,
 `FightState.perfect_spent`, `FightState.counter`, `CombatEvent::Evaded.perfect`, tunables `combat.dodge.*`.
-`sf_combat_bevy`: `Sense.counter` from `FightState.counter` (beside `Sense.refused`), `Unit.assists` from
+`ol_combat_bevy`: `Sense.counter` from `FightState.counter` (beside `Sense.refused`), `Unit.assists` from
 `CombatAssists`, the `PerfectDodge` message. The new `Evaded` field breaks no match (the three test matches use `{ .. }`).
 
 ## Tests
 
-- `sf_action` (C26a): with `Sense.counter = {Light}`, a Light press during a dodge's recovery (no authored cancel)
+- `ol_action` (C26a): with `Sense.counter = {Light}`, a Light press during a dodge's recovery (no authored cancel)
   starts the Light on that tick; with an empty set it waits for the sheet's cancel; a rule with `counter: true` starts
   only with its class in the set and outranks the opener.
-- `sf_combat` (C26b), exact on a harness duel (rate-1 dodge, so one tick = `ClockTime::TICK`): a sweep reaching the
+- `ol_combat` (C26b), exact on a harness duel (rate-1 dodge, so one tick = `ClockTime::TICK`): a sweep reaching the
   dodger on the window's tick `ticks - 1` is perfect, on tick `ticks` is not; a sweep overlapping 5 ticks pays once (one `perfect: true`, then `false`); stamina after =
   before + 0.5 × the dodge cost; with `wide_dodge`, the edge moves to `a + 1.5 × ticks - 1` (C28a scaled); i-frames of a
   non-`Dodge` move never perfect; Classic never; the counter lasts exactly `counter_s` and a move start clears it.
@@ -143,11 +143,11 @@ first person the roll is today's roll seen from the eyes (C18's side dash is not
 
 ## Review (C26-R, 2026-12-01)
 
-Checked against `sf_combat` step.rs (`resolve`'s `Evaded` branch reads `iframes_at(d.output.clock.1)` and returns
+Checked against `ol_combat` step.rs (`resolve`'s `Evaded` branch reads `iframes_at(d.output.clock.1)` and returns
 before the rules; the evaded pair stays unspent, and `tests/combat.rs` logs one `Evaded` per overlapping tick; `Unit`
 has `player`, no assists; the `started` branch resets the swing), sheet.rs (`iframes` as `(ClockTime, ClockTime,
-HitMask)`), `sf_action` ids.rs (`ClockTime` 1000 per tick) and step.rs (`gates_of`, the `held` override, presses latch
-on `g.accept`), difficulty.rs (`perfect_dodge_ticks(base: u32, ..)`), `sf_combat_bevy` lib.rs (drops `Evaded`) and
+HitMask)`), `ol_action` ids.rs (`ClockTime` 1000 per tick) and step.rs (`gates_of`, the `held` override, presses latch
+on `g.accept`), difficulty.rs (`perfect_dodge_ticks(base: u32, ..)`), `ol_combat_bevy` lib.rs (drops `Evaded`) and
 settings.rs (`CombatAssists`), `sword_1h.ron` (rolls and backstep, `iframes` from 0.02 s), `mw_player_bevy::dummy`
 (the partner's Light schedule) and the CB-6 entry (Shift tap roll / backstep, Tab view). Fixed: windows are compared on
 the move clock (`ClockTime`), not in ticks; `Evaded` is dropped by the shell today, so C26c adds a `PerfectDodge`
@@ -156,6 +156,6 @@ the Heavy wording; the check's keys and its first-person caveat. No name clash f
 
 ## Build plan (all gated on CB-1r and C3c)
 
-- **C26a** `sf_action`: `Sense.counter`, `Entry.counter`. Tests above.
-- **C26b** `sf_combat`: detection, `perfect_dodge`, `Reward`, counter state, event field, tunables. Tests above.
-- **C26c** `sf_combat_bevy` bridge, the lab's flash, CB-6b with its reachability test.
+- **C26a** `ol_action`: `Sense.counter`, `Entry.counter`. Tests above.
+- **C26b** `ol_combat`: detection, `perfect_dodge`, `Reward`, counter state, event field, tunables. Tests above.
+- **C26c** `ol_combat_bevy` bridge, the lab's flash, CB-6b with its reachability test.

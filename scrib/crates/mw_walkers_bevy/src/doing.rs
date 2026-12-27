@@ -1,12 +1,12 @@
-//! What Morrowind's records say about somebody whose schedule window picks an activity ([`sf_people_bevy::doing`], the host):
+//! What Morrowind's records say about somebody whose schedule window picks an activity ([`ol_people_bevy::doing`], the host):
 //! the class, faction and rank an offer's `when` may read, and the record's id for the log.
 
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
-use sf_character_bevy::Character;
-use sf_interaction_bevy::sf_interaction::life::FactValue;
-use sf_people_bevy::doing::{HOUR_FACT, PersonFacts};
-use sf_records::{RecordDb, RecordId};
+use ol_character_bevy::Character;
+use ol_interaction_bevy::ol_interaction::life::FactValue;
+use ol_people_bevy::doing::{HOUR_FACT, PersonFacts};
+use ol_records::{RecordDb, RecordId};
 use tes3::esp::Npc;
 
 use crate::walkers::WalkerContent;

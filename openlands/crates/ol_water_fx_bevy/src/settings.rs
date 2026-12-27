@@ -1,7 +1,7 @@
 //! What the host binds: the spray's tunables and [`WaterSpraySettings`].
 
 use bevy_ecs::prelude::*;
-use sf_tunables::{AnyDef, Def, Group, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Group, Source, Unit, def};
 
 /// `water.fall.spray`.
 pub const WATER_FALL_SPRAY: Def<bool> = def!(bool "water.fall.spray" = true)

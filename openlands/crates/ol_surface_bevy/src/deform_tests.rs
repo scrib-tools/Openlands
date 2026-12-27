@@ -14,7 +14,7 @@ use bevy_math::{DVec2, Vec2, Vec3, Vec4};
 use bevy_mesh::Mesh3d;
 use bevy_mesh::skinning::SkinnedMesh;
 use bevy_transform::components::GlobalTransform;
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 use crate::deform::{DeformerFrame, ground_grid};
 use crate::tests::app;
@@ -31,7 +31,7 @@ fn snow_under(app: &mut App, at: Vec3) {
     let world = app.world().resource::<SurfaceOrigin>().0.offset(at).to_f64();
     let mut s = app.world_mut().resource_mut::<WorldSurface>();
     let ws = s.grid().expect("the map's cell grid").worldspace().clone();
-    s.state.set_cell(&ws, sf_surface::cell_of(DVec2::new(world.x, world.z)), sf_surface::Channel::Snow, 1.0);
+    s.state.set_cell(&ws, ol_surface::cell_of(DVec2::new(world.x, world.z)), ol_surface::Channel::Snow, 1.0);
     s.touch();
 }
 
@@ -71,7 +71,7 @@ fn capture_draws_only_deformer_meshes() {
     assert!(visible(&app, body) && visible(&app, item), "extracted although no view sees them");
     // (The rock and the far body are the shelter's casters once snow lies: its view marks them, not the capture.)
     let req = app.world().resource::<DeformerFrame>().0.clone().unwrap();
-    assert_eq!((req.size, req.subview), (sf_surface::deform::MAX_CAPTURE_SIZE, DEFORM_SUBVIEW), "the request names the whole target: the shadow pass draws over all of it");
+    assert_eq!((req.size, req.subview), (ol_surface::deform::MAX_CAPTURE_SIZE, DEFORM_SUBVIEW), "the request names the whole target: the shadow pass draws over all of it");
     assert_eq!(stats_of(&app).deform_casters, 2);
     // This frame's ring pass merges last frame's capture.
     assert!(app.world().resource::<TrailFrame>().capture.is_none());
@@ -177,8 +177,8 @@ fn ground_grid_reads_the_hook_in_render_space() {
 )]
 fn stamps_and_capture_land_under_the_actor_across_a_recentre() {
     use bevy_math::{IVec2, IVec3, Mat4};
-    use sf_surface::deform::MAX_CAPTURE_SIZE;
-    use sf_surface::trail::{FOOT_HALF_M, RING_SIZE, RING_TEXEL_M, TrailPass};
+    use ol_surface::deform::MAX_CAPTURE_SIZE;
+    use ol_surface::trail::{FOOT_HALF_M, RING_SIZE, RING_TEXEL_M, TrailPass};
     let mut app = app();
     app.world_mut().resource_mut::<SurfaceOrigin>().0 = WorldPos::new(IVec3::new(1, 1, 0), Vec3::ZERO);
     let focus = Vec3::new(37.3, -211.6, 100.7);
@@ -199,7 +199,7 @@ fn stamps_and_capture_land_under_the_actor_across_a_recentre() {
     // The foot print: the deepest ring texel holds the foot's world point.
     let f = app.world().resource::<TrailFrame>().clone();
     assert_eq!(f.stamps.len(), 1);
-    let pass = TrailPass { corner: f.corner, depth_m: f.depth_m, new_min: f.new_min, old_min: None, refill_m: 0.0, stamps: f.stamps.clone(), capture: None, press: sf_surface::trail::Press::default() };
+    let pass = TrailPass { corner: f.corner, depth_m: f.depth_m, new_min: f.new_min, old_min: None, refill_m: 0.0, stamps: f.stamps.clone(), capture: None, press: ol_surface::trail::Press::default() };
     let r = pass.run(&vec![[0.0; 2]; (n * n) as usize]);
     // The print's texels (the ring wraps far from them) centre on the foot's texel, which is
     // printed to the full depth.
@@ -237,7 +237,7 @@ fn stamps_and_capture_land_under_the_actor_across_a_recentre() {
     };
     let before = corner_world(&app, cap.corner);
     app.world_mut().resource_mut::<SurfaceOrigin>().0 = WorldPos::new(IVec3::new(2, 1, 0), Vec3::ZERO);
-    let shift = Vec3::new(-sf_coords::GRID_CELL, 0.0, 0.0);
+    let shift = Vec3::new(-ol_coords::GRID_CELL, 0.0, 0.0);
     for (e, at) in [(cam, focus + Vec3::new(0.0, 1.6, 3.0)), (root, focus), (leg, focus + Vec3::new(-0.1, 0.3, 0.1))] {
         *app.world_mut().get_mut::<GlobalTransform>(e).unwrap() = GlobalTransform::from_translation(at + shift);
     }

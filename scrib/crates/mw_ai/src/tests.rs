@@ -2,10 +2,10 @@ use std::collections::BTreeSet;
 
 use glam::{DVec3, Vec3};
 use mw_world::convert::{UNIT_METERS_F64, meters};
-use sf_controller::{
+use ol_controller::{
     HeightSurface, KinematicMover, Locomotion, MoveInput, MoverParams, RootMotion, TerrainProbe,
 };
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 use tes3::esp::{PathGrid, PathGridPoint};
 
 use crate::*;
@@ -393,7 +393,7 @@ fn stuck_walks_are_given_up_and_replanned() {
         walked += usize::from(out.walking);
         if s.stuck_count() == 1 && first_give_up.is_none() {
             first_give_up = Some(i);
-            assert!(!out.walking && out.intent == sf_controller::LocomotionIntent::IDLE);
+            assert!(!out.walking && out.intent == ol_controller::LocomotionIntent::IDLE);
         }
     }
     let first = first_give_up.expect("a stuck walk was given up");
@@ -542,13 +542,13 @@ fn an_idle_never_repeats_back_to_back() {
 #[test]
 #[allow(clippy::too_many_lines)]
 fn htn_wander_on_navmesh_stays_within_radius_and_rolls_exact_idles() {
-    use sf_ai::{ExecConfig, ExecContext, NavCommand, NavMoveState, PlanOutcome, TraceEntry};
-    use sf_controller::{PathFollower, PathMode};
-    use sf_nav::{
+    use ol_ai::{ExecConfig, ExecContext, NavCommand, NavMoveState, PlanOutcome, TraceEntry};
+    use ol_controller::{PathFollower, PathMode};
+    use ol_nav::{
         AgentClassId, AreaId, CorridorConfig, Goal, GridBackend, GridCell, GridConfig, JobState,
         NavBackend, PathCorridor, PathJob, PathQuery, PolyFlags, QueryFilter, SliceBudget,
     };
-    use sf_world::{Location, WorldspaceId};
+    use ol_world::{Location, WorldspaceId};
 
     let vocab = WanderVocabulary::build();
     let ws = WorldspaceId::new("test_room");
@@ -792,8 +792,8 @@ fn htn_wander_on_navmesh_stays_within_radius_and_rolls_exact_idles() {
 /// the navmesh `MoveTo` and picks a pathgrid walk in fallback mode instead of standing forever.
 #[test]
 fn navmesh_walk_left_mid_way_continues_on_the_pathgrid() {
-    use sf_ai::{ExecConfig, ExecContext, NavCommand, NavMoveState};
-    use sf_world::{Location, WorldspaceId};
+    use ol_ai::{ExecConfig, ExecContext, NavCommand, NavMoveState};
+    use ol_world::{Location, WorldspaceId};
 
     let graph = interior(&lattice(5, 256));
     let home = graph.position(12);
@@ -829,14 +829,14 @@ fn navmesh_walk_left_mid_way_continues_on_the_pathgrid() {
 #[test]
 #[allow(clippy::too_many_lines)]
 fn navmesh_give_ups_remember_the_goal_not_pathgrid_edges() {
-    use sf_ai::{
+    use ol_ai::{
         ExecConfig, ExecContext, NavCommand, NavMoveState, PathFailure, PathState,
     };
-    use sf_nav::{
+    use ol_nav::{
         AgentClassId, AreaId, Goal, GridBackend, GridCell, GridConfig, JobState, NavBackend,
         PathCorridor, PathJob, PathQuery, PolyFlags, QueryFilter, SliceBudget,
     };
-    use sf_world::{Location, WorldspaceId};
+    use ol_world::{Location, WorldspaceId};
 
     let ws = WorldspaceId::new("test_room");
     let (class, area, filter) = (AgentClassId(0), AreaId(1), QueryFilter::default());
@@ -989,8 +989,8 @@ fn an_actor_that_keeps_a_post_walks_back_to_it_off_the_navmesh() {
 /// attends to somebody, and not away from its post.
 #[test]
 fn an_actor_turned_on_its_post_turns_back() {
-    use sf_ai::{ExecConfig, ExecContext, FaceTarget, NavMoveState};
-    use sf_world::Location;
+    use ol_ai::{ExecConfig, ExecContext, FaceTarget, NavMoveState};
+    use ol_world::Location;
 
     let post = interior(&grid(&[[500, 500, 0]], &[])).position(0);
     let mut planner = WanderPlanner::new(no_idles(0.0), post);
@@ -1027,8 +1027,8 @@ fn an_actor_turned_on_its_post_turns_back() {
 /// counts each tick, so the same idles end on the same ticks. For a wanderer, and for one on post that something turns away.
 #[test]
 fn resting_through_an_idle_changes_nothing() {
-    use sf_ai::{ExecConfig, ExecContext, NavCommand, NavMoveState};
-    use sf_world::{Location, WorldspaceId};
+    use ol_ai::{ExecConfig, ExecContext, NavCommand, NavMoveState};
+    use ol_world::{Location, WorldspaceId};
 
     let graph = interior(&lattice(5, 128));
     let home = graph.position(12);

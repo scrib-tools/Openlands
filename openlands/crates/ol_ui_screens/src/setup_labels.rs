@@ -1,7 +1,7 @@
 //! The setup screen's own words ([`SetupLabels`]), and which of them a state is told in.
 
 use bevy_ecs::prelude::Resource;
-use sf_ui::setup::{SetupReason, SetupWhy};
+use ol_ui::setup::{SetupReason, SetupWhy};
 
 /// Fixed words of the setup screen ([`crate::SetupScreen`]), in the way of [`crate::ServiceLabels`]: English here, their Fluent ids in
 /// `stock_words.rs`. Everything about one step (its name, its note, its stages) is its record's.
@@ -149,7 +149,7 @@ impl SetupLabels {
         }
     }
 
-    /// The time left: `minutes` as [`sf_ui::progress::minutes_shown`] gives them, none while it is not known.
+    /// The time left: `minutes` as [`ol_ui::progress::minutes_shown`] gives them, none while it is not known.
     #[must_use]
     pub fn left(&self, minutes: Option<u32>, at_most: bool) -> String {
         let many = match (minutes, at_most) {

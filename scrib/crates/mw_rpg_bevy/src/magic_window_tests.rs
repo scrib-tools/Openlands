@@ -8,14 +8,14 @@ use bevy_ecs::prelude::*;
 use bevy_time::{Time, TimePlugin, TimeUpdateStrategy, Virtual};
 use mw_effects::{MagnitudeUnit, MwModernEffectRules};
 use mw_game_core::player::HOST_KEY;
-use sf_effects_bevy::sf_effects::{CastModel, CastPlan, CastQuery, EffectOp, EffectRules};
-use sf_effects_bevy::{EffectCommand, EffectRulesRes};
-use sf_combat_bevy::{CastCue, CastMoment};
-use sf_records::RecordId;
-use sf_rpg::{Attrs, StackId};
-use sf_stats_bevy::sf_stats::StatOwner;
-use sf_ui_bevy::{ScreenStackRes, Toasts, UiLocalizer};
-use sf_ui_screens::{ListRow, ListRowChosen, ListScreen, SheetScreen};
+use ol_effects_bevy::ol_effects::{CastModel, CastPlan, CastQuery, EffectOp, EffectRules};
+use ol_effects_bevy::{EffectCommand, EffectRulesRes};
+use ol_combat_bevy::{CastCue, CastMoment};
+use ol_records::RecordId;
+use ol_rpg::{Attrs, StackId};
+use ol_stats_bevy::ol_stats::StatOwner;
+use ol_ui_bevy::{ScreenStackRes, Toasts, UiLocalizer};
+use ol_ui_screens::{ListRow, ListRowChosen, ListScreen, SheetScreen};
 use tes3::esp::{AttributeId2, Effect, EffectId, EffectId2, EffectRange, MagicEffect, SkillId2, Spell, SpellData, SpellType};
 
 use super::{MAGIC, MagicOpen};
@@ -47,7 +47,7 @@ fn with_a_bag() -> (App, Entity) {
 }
 
 /// As [`with_a_bag`], with `more` records.
-pub(crate) fn with_a_bag_of(more: impl FnOnce(&mut sf_records::RecordDb)) -> (App, Entity) {
+pub(crate) fn with_a_bag_of(more: impl FnOnce(&mut ol_records::RecordDb)) -> (App, Entity) {
     let mut db = magic_db([]);
     let records = Arc::get_mut(&mut db).expect("not shared yet");
     items_tests::define_items(records);
@@ -60,7 +60,7 @@ pub(crate) fn with_a_bag_of(more: impl FnOnce(&mut sf_records::RecordDb)) -> (Ap
 }
 
 /// The host with the real UI and the shipped words over `db`, and what `more` adds: plugins cannot come later.
-fn playing_over(db: Arc<sf_records::RecordDb>, more: impl FnOnce(&mut App)) -> App {
+fn playing_over(db: Arc<ol_records::RecordDb>, more: impl FnOnce(&mut App)) -> App {
     use bevy::prelude::*;
     let mut app = App::new();
     app.add_plugins(TimePlugin)
@@ -69,11 +69,11 @@ fn playing_over(db: Arc<sf_records::RecordDb>, more: impl FnOnce(&mut App)) -> A
     crate::stats::add(&mut app, Some(db));
     app.add_plugins((TransformPlugin, AssetPlugin::default(), ImagePlugin::default(), bevy::image::TextureAtlasPlugin, bevy::text::TextPlugin, bevy::ui::UiPlugin))
         .add_plugins((bevy::input::InputPlugin, PickingPlugin, InteractionPlugin, bevy_enhanced_input::prelude::EnhancedInputPlugin))
-        .add_plugins((sf_ui_bevy::SfUiPlugin, sf_ui_bevy::UiTextPlugin, sf_ui_screens::SfScreensPlugin))
-        .insert_resource(sf_ui_bevy::UiRegistryRes(sf_ui::UiRegistry::build(&sf_records::RecordDb::new()).0));
-    let en: sf_ui::LanguageIdentifier = "en".parse().unwrap();
-    let words = sf_ui::L10nSource { mod_id: "bevyrrowind".into(), locale: en.clone(), path: "l10n/en/bevyrrowind.ftl".into(), text: mw_base::GAME.text("l10n/en/bevyrrowind.ftl") };
-    let (localizer, issues) = sf_ui::Localizer::build(&[en], &[words], false);
+        .add_plugins((ol_ui_bevy::OlUiPlugin, ol_ui_bevy::UiTextPlugin, ol_ui_screens::OlScreensPlugin))
+        .insert_resource(ol_ui_bevy::UiRegistryRes(ol_ui::UiRegistry::build(&ol_records::RecordDb::new()).0));
+    let en: ol_ui::LanguageIdentifier = "en".parse().unwrap();
+    let words = ol_ui::L10nSource { mod_id: "scrib".into(), locale: en.clone(), path: "l10n/en/scrib.ftl".into(), text: mw_base::GAME.text("l10n/en/scrib.ftl") };
+    let (localizer, issues) = ol_ui::Localizer::build(&[en], &[words], false);
     assert!(issues.is_empty(), "{issues:?}");
     app.insert_resource(UiLocalizer(localizer));
     super::add(&mut app);
@@ -157,8 +157,8 @@ fn cost_and_chance_show_and_chance_only_below_certain() {
 #[test]
 fn an_empty_book_says_so() {
     let mut app = playing();
-    let mut books = app.world_mut().query::<&mut sf_effects_bevy::Effects>();
-    books.iter_mut(app.world_mut()).for_each(|mut e| e.book = sf_effects_bevy::sf_effects::SpellBook::default());
+    let mut books = app.world_mut().query::<&mut ol_effects_bevy::Effects>();
+    books.iter_mut(app.world_mut()).for_each(|mut e| e.book = ol_effects_bevy::ol_effects::SpellBook::default());
     open(&mut app);
     let model = app.world_mut().query::<&ListScreen>().single(app.world()).unwrap().model.clone();
     assert_eq!((model.rows().count(), model.empty.as_str()), (0, "You know no spell you can cast."));
@@ -203,7 +203,7 @@ fn a_spell_whose_effect_is_switched_off_says_so() {
     frames(&mut app);
     open(&mut app);
     for on in [false, true, false] {
-        let mut t = app.world_mut().resource_mut::<sf_tunables_bevy::Tunables>();
+        let mut t = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
         let id = t.id("magic.souls.enabled").expect("registered");
         t.set_text(id, if on { "true" } else { "false" }).expect("a switch value");
         frames(&mut app);
@@ -244,9 +244,9 @@ fn the_character_window_leaves_the_magic_window_alone() {
     open(&mut app);
     let before = rows(&mut app);
     // As if both were there: neither host writes into the other's.
-    let other = app.world_mut().spawn((sf_ui_bevy::UiScreenRoot(crate::character_sheet::CHARACTER.into()), SheetScreen::default())).id();
+    let other = app.world_mut().spawn((ol_ui_bevy::UiScreenRoot(crate::character_sheet::CHARACTER.into()), SheetScreen::default())).id();
     app.update();
-    let magic = app.world_mut().query::<(Entity, &sf_ui_bevy::UiScreenRoot)>().iter(app.world()).find(|(_, r)| r.0.as_str() == MAGIC).unwrap().0;
+    let magic = app.world_mut().query::<(Entity, &ol_ui_bevy::UiScreenRoot)>().iter(app.world()).find(|(_, r)| r.0.as_str() == MAGIC).unwrap().0;
     let titles = |app: &App| {
         let title = app.world().get::<ListScreen>(magic).unwrap().model.title.clone();
         (title, app.world().get::<SheetScreen>(other).unwrap().model.heading.clone())

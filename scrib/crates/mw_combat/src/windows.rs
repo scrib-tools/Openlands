@@ -13,9 +13,9 @@
 //! rest stay sheet rows. Bevy-free, and free of the animation crates: the caller passes the section's raw key lines
 //! (`(group seconds, "<what>")`, the part after `<Group>:`).
 
-use sf_action::ActionClass;
-use sf_combat::{At, HitDef, MoveDef, SheetDef, WindowDef};
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_action::ActionClass;
+use ol_combat::{At, HitDef, MoveDef, SheetDef, WindowDef};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 /// `Hit(0)` stays open this long after the `Hit` key (played s).
 pub const HIT_TAIL: Def<f32> = def!(float "mw.combat.clips.hit_tail_s" = 0.033)
@@ -492,7 +492,7 @@ pub fn cook_sheet(def: &mut SheetDef, keys_of: &dyn Fn(&str) -> Option<AttackKey
     let turn = def.defaults.turn;
     let mut cooked = Vec::new();
     for (name, mv) in &mut def.moves {
-        if mv.category != sf_action::Category::Attack {
+        if mv.category != ol_action::Category::Attack {
             continue;
         }
         let [strike, follow, ..] = mv.slots.as_slice() else { continue };
@@ -598,7 +598,7 @@ mod tests {
                 "shoot.bow.hold" => 0.0,
                 _ => 1.2,
             });
-            let sheet = sf_combat::compile(&def, &len).expect("compiles");
+            let sheet = ol_combat::compile(&def, &len).expect("compiles");
             assert!(sheet.warnings.is_empty(), "{:?}", sheet.warnings);
             for m in ["roll", "roll_mid", "roll_heavy", "roll_fat", "backstep", "backstep_fat", "use", "cast_self", "cast_touch", "cast_target"] {
                 assert!(sheet.moves.moves.contains_key(&sheet.rule_key(m)), "{m} comes from the sword's sheet");
@@ -624,10 +624,10 @@ mod tests {
             "shoot.crossbow.hold" => 0.0,
             _ => 1.2,
         });
-        let sheet = sf_combat::compile(&def, &len).expect("compiles");
+        let sheet = ol_combat::compile(&def, &len).expect("compiles");
         assert!(sheet.warnings.is_empty(), "{:?}", sheet.warnings);
         let draw = sheet.moves.moves[&sheet.rule_key("draw")].draw.unwrap();
-        assert!(draw.strength(draw.min) >= 1.0 && draw.reload > sf_action::ClockTime::ZERO);
+        assert!(draw.strength(draw.min) >= 1.0 && draw.reload > ol_action::ClockTime::ZERO);
         assert!(sheet.rules.iter().any(|r| r.commit && r.hold));
     }
 
@@ -641,10 +641,10 @@ mod tests {
         assert_eq!(def.moves["draw"], authored.moves["draw"]);
         assert!(approx_windows(&def.moves["loose"].windows, &authored.moves["loose"].windows), "{:?}", def.moves["loose"].windows);
         assert_eq!(def.moves["loose"].hits, authored.moves["loose"].hits);
-        let sheet = sf_combat::compile(&def, &|_| Some(1.4)).expect("compiles");
+        let sheet = ol_combat::compile(&def, &|_| Some(1.4)).expect("compiles");
         assert!(sheet.warnings.is_empty(), "{:?}", sheet.warnings);
         let draw = sheet.moves.moves[&sheet.rule_key("draw")].draw.unwrap();
-        assert!((draw.strength(draw.min) - 0.5).abs() < 1e-6 && draw.strength(draw.full) >= 1.0 && draw.reload == sf_action::ClockTime::ZERO);
+        assert!((draw.strength(draw.min) - 0.5).abs() < 1e-6 && draw.strength(draw.full) >= 1.0 && draw.reload == ol_action::ClockTime::ZERO);
         assert!(sheet.rules.iter().any(|r| r.commit && r.hold));
     }
 
@@ -813,7 +813,7 @@ mod tests {
         ] {
             let c = cook_attack(&k, FollowSize::Small, 360.0, &p);
             assert_eq!(c.phases.len(), 4);
-            let w = sf_action::TimeWarp::from_phases(&c.phases, 1.0).unwrap();
+            let w = ol_action::TimeWarp::from_phases(&c.phases, 1.0).unwrap();
             let hit = w.move_at(k.hit);
             assert!((hit - want).abs() < 5e-4, "{k:?}: hit at {hit} s, want {want}");
         }
@@ -836,10 +836,10 @@ mod tests {
             s if s.starts_with("react.") => Some(0.6),
             _ => Some(1.0),
         };
-        let sheet = sf_combat::compile(&def, &lens).expect("compiles");
+        let sheet = ol_combat::compile(&def, &lens).expect("compiles");
         let spec = &sheet.moves.moves[&sheet.rule_key("light1")];
-        let w = sf_action::TimeWarp::from_phases(&c.phases, 1.0).unwrap();
-        let ct = sf_action::ClockTime::from_secs;
+        let w = ol_action::TimeWarp::from_phases(&c.phases, 1.0).unwrap();
+        let ct = ol_action::ClockTime::from_secs;
         assert_eq!(spec.warp, w);
         assert_eq!(spec.slots[0].len, ct(w.move_at(0.8)), "strike slot ends at the Hit key's move time");
         assert_eq!(spec.length, ct(w.move_at(0.8 + 0.333)));
@@ -912,11 +912,11 @@ mod tests {
             }
             Some(if slot.starts_with("react.") { 0.6 } else { 1.0 })
         };
-        let sheet = sf_combat::compile(&def, &lens).expect("the cooked sheet compiles");
+        let sheet = ol_combat::compile(&def, &lens).expect("the cooked sheet compiles");
         for (strike, moves) in [("attack.sword_1h.slash", ["light1", "heavy2"]), ("attack.sword_1h.chop", ["light3", "heavy1"])] {
             assert_eq!(sheet.slots.iter().filter(|(s, _)| s == strike).count(), 1, "{strike}");
             for m in moves {
-                assert_eq!(sheet.moves.moves[&sheet.rule_key(m)].slots[0].key, sf_action::SlotKey::of(strike), "{m}");
+                assert_eq!(sheet.moves.moves[&sheet.rule_key(m)].slots[0].key, ol_action::SlotKey::of(strike), "{m}");
             }
         }
     }

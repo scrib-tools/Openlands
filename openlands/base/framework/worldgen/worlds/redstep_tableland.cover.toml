@@ -1,4 +1,4 @@
-# Grass of the Redstep Tableland (made up). Format: sf_worldgen::world::cover. Every number is a Guess: nobody has
+# Grass of the Redstep Tableland (made up). Format: ol_worldgen::world::cover. Every number is a Guess: nobody has
 # judged the look.
 format = 1
 road_m = 0.4

@@ -1,14 +1,14 @@
 //! Link rules from the shipped move rules and the tunables (nav.md "Links").
 
 use glam::Vec3;
-use sf_action::{BASE_RULES, CharacterParams, Origin, RuleSet, RuleSetBuilder, TRAVERSAL_RULES};
-use sf_controller::MoverParams;
-use sf_nav::{
+use ol_action::{BASE_RULES, CharacterParams, Origin, RuleSet, RuleSetBuilder, TRAVERSAL_RULES};
+use ol_controller::MoverParams;
+use ol_nav::{
     AgentClass, AgentClassId, AreaDef, AreaId, AreaTable, BuildConfig, LinkReport, MAX_CLASSES,
     NavBackend, PolyFlags, TileInput, TraverseEnvelope, TraverseKind,
 };
-use sf_nav_recast::{RecastBackend, RecastConfig};
-use sf_tunables::{SetBy, Tunables};
+use ol_nav_recast::{RecastBackend, RecastConfig};
+use ol_tunables::{SetBy, Tunables};
 
 use super::links::{TUNABLES, link_rules, links_enabled, traverse_envelope};
 

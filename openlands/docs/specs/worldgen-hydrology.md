@@ -3,8 +3,8 @@
 What: rivers and lakes of a generated world as a proper stage of the default chain, anchor-aware, audited, cached.
 Repos and crates: `scrib-worldgen` (AGPL-3.0-or-later) `crates/water` (bin `worldgen-water`) and its vendored Magna
 Urbis (MU) `vendor/magna-urbis/rust/crates/terrain`; Scrib (GPL) reads the products through files only:
-`sf_worldgen::water` (reader), `mw_environment_bevy` (bodies, FL-5a), `bevyrrowind/tools` (chain), adapter data in
-`bevyrrowind/worldgen/`. Research: `../research/worldgen-suite-2026-11-26.md` §5 row 2, §6, §8 WG-W1;
+`ol_worldgen::water` (reader), `mw_environment_bevy` (bodies, FL-5a), `scrib/tools` (chain), adapter data in
+`scrib/worldgen/`. Research: `../research/worldgen-suite-2026-11-26.md` §5 row 2, §6, §8 WG-W1;
 `scrib-worldgen/docs/research/magna-urbis-terrain-2026-11-24.md` §2, §4. Ledger `docs/ledger/worldgen.md` (WR-1, WR-2,
 HC-0/1, S-2). Status: **specced 2026-11-26**. Parent spec: `worldgen.md` stage 5.
 
@@ -34,11 +34,11 @@ cut through), audited, cached by content hash, its products the contract of the 
 | MU keeps every height <= 0 (sea) unchanged and floors land at `min(h, 0.1)`; valley cuts never take land under the sea (V) | MU `conditioning.rs:797-802`, `incision.rs:236-240` |
 | A MU course ends only at a confluence, a drawn lake, the sea or the map edge; `outlet` = the MU cell index of its end (V) | MU `mod.rs:227`, `rivers/network.rs:1843` |
 | MU has no keep-out input (V, research grep) | `magna-urbis-terrain-2026-11-24.md:50` |
-| Runtime stamp blend: `w >= 1` returns the stamp height exactly; else `h + (h_s - h)·w`, detail × `(1 - w)` (V) | `sf_worldgen/src/tiles.rs:415-432` |
+| Runtime stamp blend: `w >= 1` returns the stamp height exactly; else `h + (h_s - h)·w`, detail × `(1 - w)` (V) | `ol_worldgen/src/tiles.rs:415-432` |
 | Stamp weight: 1 on the footprint, `1 - smootherstep(d / band)` across the band; band `clamp(0.5 R, 30, 150)` m (V) | `mw_worldgen/src/anchor.rs:83-85, 160-165, 600-601` |
 | `worldgen-x10` writes the guide and its stamps; it never runs or expects water (V) | `mw_worldgen/src/x10.rs:1-8, 488-545` |
 | Chain run by hand: x10 (HC-1 curve) -> volcano -> anchors -> derive (Balmora 2.0) -> water -> roads -> settle; no chain script (grep `worldgen-water`) (V) | adapter spec `worldgen-adapter.md:141-144`; ledger HC-1, S-2 |
-| Reader keeps rivers `id, kind, points`, lakes `id, level_m, outline, holes`; drops `joins`, `outlet`, `clipped`, lake `kind` (V) | `sf_worldgen/src/water.rs:5-9, 22-44` |
+| Reader keeps rivers `id, kind, points`, lakes `id, level_m, outline, holes`; drops `joins`, `outlet`, `clipped`, lake `kind` (V) | `ol_worldgen/src/water.rs:5-9, 22-44` |
 | The game reads `water.json` and appends guide lakes and rivers to the water query (FL-5a) (V) | `mw_environment_bevy/src/water.rs:273`, `worldgen_water.rs:304` |
 | Roads read `heights.f32` and `water.json`, never the stamps (grep `stamps` in `crates/roads/src`: none) (V) | `scrib-worldgen/crates/roads/src/raster.rs:72-118` |
 
@@ -53,14 +53,14 @@ first part whole (`condition_and_water`, V); the walls are what we add.
 
 ## Reuse check
 
-- **Bevy 0.20:** not applicable, offline tool. At runtime the products go through existing systems: `sf_water`
+- **Bevy 0.20:** not applicable, offline tool. At runtime the products go through existing systems: `ol_water`
   bodies (FL-5a) and the terrain stamp blend (`tiles.rs`).
 - **Crates:** MU's `terrain` crate (AGPL-3.0-only, rev 21e2217, vendored; `serde`, `rayon`) is the adopted tool (owner
   2026-11-24: research is how to use it, never whether). WhiteboxTools (Rust, MIT, maintained; U on version) has D8,
   breach and fill but no river network, meanders or lakes: not needed. No other Rust crate builds river networks
   (research §4; `water-bodies.md` reuse table).
-- **Ours:** `crates/water` (wrapper: frame, lake tracing, level fit, basin lakes), `sf_worldgen::stamps` (weights),
-  `sf_worldgen::water` (reader). `sf_worldgen::stream` routes but makes no rivers or lakes (research
+- **Ours:** `crates/water` (wrapper: frame, lake tracing, level fit, basin lakes), `ol_worldgen::stamps` (weights),
+  `ol_worldgen::water` (reader). `ol_worldgen::stream` routes but makes no rivers or lakes (research
   `magna-urbis-terrain` §4 row 5).
 
 ## Industry comparison
@@ -86,12 +86,12 @@ the anchors bit-exact" for every later step.
 
 | # | Command (repo) | Product folder | Adds or changes |
 |---|---|---|---|
-| 1 | `bevyrrowind worldgen-x10 --height-curve bevyrrowind/worldgen/x10-heights.toml` (Scrib) | `x10h` | `heights.f32`, `meta.json`, regions, markers |
-| 2 | `scrib-worldgen stamp-volcano --params bevyrrowind/worldgen/x10-volcano.toml` (Scrib `sf_worldgen` CLI) | `x10hv/s55` | `heights.f32` |
-| 3 | `bevyrrowind worldgen-x10 --heights x10hv/s55` (Scrib) | `x10hs` | `stamps.json/.f32`, `anchors.json`, census |
-| 4 | `bevyrrowind worldgen-layers` (Scrib) | `x10hs` | `layers.json/.u16` (source LTEX, reads no heights, `layers.rs:1-12`) |
-| 5 | `bevyrrowind worldgen-derive` (Scrib; adapter's town choices, e.g. Balmora 2.0) | `x10hs-b2` | stamps dropped or appended |
-| 6 | **`worldgen-water --recipe bevyrrowind/worldgen/water-x10.toml`** (scrib-worldgen) | `x10hs-b2w` | `heights.f32` carved, `water.json`, `flow_area.f32`, `meta.json` `water_from` |
+| 1 | `scrib worldgen-x10 --height-curve scrib/worldgen/x10-heights.toml` (Scrib) | `x10h` | `heights.f32`, `meta.json`, regions, markers |
+| 2 | `scrib-worldgen stamp-volcano --params scrib/worldgen/x10-volcano.toml` (Scrib `ol_worldgen` CLI) | `x10hv/s55` | `heights.f32` |
+| 3 | `scrib worldgen-x10 --heights x10hv/s55` (Scrib) | `x10hs` | `stamps.json/.f32`, `anchors.json`, census |
+| 4 | `scrib worldgen-layers` (Scrib) | `x10hs` | `layers.json/.u16` (source LTEX, reads no heights, `layers.rs:1-12`) |
+| 5 | `scrib worldgen-derive` (Scrib; adapter's town choices, e.g. Balmora 2.0) | `x10hs-b2` | stamps dropped or appended |
+| 6 | **`worldgen-water --recipe scrib/worldgen/water-x10.toml`** (scrib-worldgen) | `x10hs-b2w` | `heights.f32` carved, `water.json`, `flow_area.f32`, `meta.json` `water_from` |
 | 7 | `worldgen-roads` (scrib-worldgen) | `x10hs-b2w` | `roads.json` |
 | 8 | `settle` (scrib-worldgen) | `mods/<town>` | town |
 
@@ -110,7 +110,7 @@ equals the whole run" rule does not apply: the stage is one global pass by neces
 ### Anchor masking and rerouting
 
 Let `h` be the guide's generated heights, `(h_s, w)` the stamp height and weight at a sample (bilinear, largest
-weight wins, `sf_worldgen/src/stamps.rs:14-17`), and `G = h + (h_s - h)·w` the ground the runtime shows (`tiles.rs:431`
+weight wins, `ol_worldgen/src/stamps.rs:14-17`), and `G = h + (h_s - h)·w` the ground the runtime shows (`tiles.rs:431`
 without detail; `G = h_s` where `w >= 1`).
 
 1. **Input:** MU runs on `G` (sea at 0), so courses see the real ground around kept places, lift included.
@@ -184,9 +184,9 @@ bank rule `macroplan/harbour.rs:234`, research §6), not hydrology; this stage o
 - Bed profile: FL-1's analytic cross profile; the stage owes the centre level and width per point and the terrain `R`
   under them (FL-3 obstacles). `outlet` stays a pass-through MU cell index (`network.rs:1843`): no reader uses it.
 
-## Adapter data (Bevyrrowind)
+## Adapter data (Scrib)
 
-- `bevyrrowind/worldgen/water-x10.toml`: the recipe moved from `scrib-worldgen/recipes/water-x10s.toml` (game data
+- `scrib/worldgen/water-x10.toml`: the recipe moved from `scrib-worldgen/recipes/water-x10s.toml` (game data
   leaves the tool repo; the tool keeps a generic fixture recipe), plus the probe: `[[audit.basin]] name = "red-mountain
   crater"`, `centre_m = [2974.5, 9852.2]` (crater floor, `x10-volcano.toml:15-17`, guide frame U), `radius_m = 700`
   (`x10-volcano.toml:42`), `max_depth_change_m = 5`.
@@ -204,7 +204,7 @@ bank rule `macroplan/harbour.rs:234`, research §6), not hydrology; this stage o
 - **WG-W1d** `ends_in`, `starts_in`, dangling `joins` removed.
 - **WG-W1e** `flow_area.f32` (MU accumulation, m², guide grid, sea 0) for WG-E1b moisture and scatter wetness.
 - **WG-W1f** `water_from.stamps_blake3` and `key`, thread-count determinism test.
-- **WG-W1g** `bevyrrowind/tools/worldgen_x10_chain.sh` with the `.chain-key` skip, reading the adapter recipes.
+- **WG-W1g** `scrib/tools/worldgen_x10_chain.sh` with the `.chain-key` skip, reading the adapter recipes.
 
 ## Build rows
 
@@ -216,7 +216,7 @@ bank rule `macroplan/harbour.rs:234`, research §6), not hydrology; this stage o
 | WG-W1d | end records + joins | `crates/water` (`run.rs`) | W1b | Y-confluence + lake + mouth fixture: `ends_in` sea, lake and river each found where built, every `joins` resolves, a tributary ends within one sample of its receiver | counts on x10hs-b2w printed |
 | WG-W1e | `flow_area.f32` | `crates/water` (`run.rs`) | W1b | cone fixture: area at the outlet = land area within 1 cell; monotone downstream along a course | file size = guide samples × 4 |
 | WG-W1f | provenance key | `crates/water` (`run.rs`, tests) | W1b | same key and byte-identical folder twice and on 1 vs 4 rayon threads; one changed byte in `stamps.f32` changes the key | `cargo test -p water` |
-| WG-W1g | default chain | Scrib `bevyrrowind/tools/worldgen_x10_chain.sh`, `bevyrrowind/worldgen/water-x10.toml` | W1c, W1f | second run logs `cached` for every step and leaves every product's blake3 unchanged | owner check TN-2 round 4 |
+| WG-W1g | default chain | Scrib `scrib/tools/worldgen_x10_chain.sh`, `scrib/worldgen/water-x10.toml` | W1c, W1f | second run logs `cached` for every step and leaves every product's blake3 unchanged | owner check TN-2 round 4 |
 
 Order: W1a, W1b, then W1c, W1d, W1e, W1f in any order, W1g last. Co-op: the products are offline files, the same on
 every peer; nothing runs during play.

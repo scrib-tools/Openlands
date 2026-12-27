@@ -2,9 +2,9 @@
 
 use bevy::prelude::World;
 use mw_environment_bevy::water::Water;
-use sf_coords::WorldPos;
-use sf_water::WaterQuery;
-use sf_world::WorldspaceId;
+use ol_coords::WorldPos;
+use ol_water::WaterQuery;
+use ol_world::WorldspaceId;
 
 /// Metres of water over `at`; `None` where there is none, or `at` is over it.
 pub fn water_over(world: &World, worldspace: &WorldspaceId, at: WorldPos) -> Option<f32> {
@@ -18,8 +18,8 @@ pub fn water_over(world: &World, worldspace: &WorldspaceId, at: WorldPos) -> Opt
 mod tests {
     use bevy::math::DVec3;
 
-    use sf_water::{WaterSource, WaterWorld};
-    use sf_world::Worldspace;
+    use ol_water::{WaterSource, WaterWorld};
+    use ol_world::Worldspace;
 
     use super::*;
 

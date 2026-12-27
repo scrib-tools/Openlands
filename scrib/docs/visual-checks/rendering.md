@@ -2,25 +2,25 @@
 
 Open visual checks: far field, ghostfence, DLSS, render order, synthetic scenes, particles (FF, GF, DL, RO, FX). Index and how-to: [`../visual-checks.md`](../visual-checks.md).
 
-## Far field (superfargoth `far-field.md`, "Measured on Morrowind")
+## Far field (openlands `far-field.md`, "Measured on Morrowind")
 
 Screenshots: `D:\Gamedev\Bevyrrowind\shots\farfield\` (`balmora_a*`,
 `redmtn_view*`, `summit_vivec*`, `ebonheart_night*`, `handoff_forest*`).
 
 ### FF-2: Far-field levels
-- Kind: game location. Run: `.\bevyrrowind scene balmora`, press F5.
+- Kind: game location. Run: `.\scrib scene balmora`, press F5.
 - Look for: L1 green from ~400 m, L2 blue from ~2 km, L3 purple beyond; no
   untinted gap and no patch that flickers between levels while flying.
 - A/B: F5 on/off.
-- Status: awaiting owner (render-opt 2026-10-28: `ImpostorSet` now holds per-level `[Handle<ImpostorMaterial>; 3]` sharing GPU texture arrays plus an emissive debug boost so F5 tints L1 green, L2 blue, and L3 purple cleanly through aerial haze; check `.\bevyrrowind scene summit-vivec --far-tint`).
+- Status: awaiting owner (render-opt 2026-10-28: `ImpostorSet` now holds per-level `[Handle<ImpostorMaterial>; 3]` sharing GPU texture arrays plus an emissive debug boost so F5 tints L1 green, L2 blue, and L3 purple cleanly through aerial haze; check `.\scrib scene summit-vivec --far-tint`).
 - Source: farfield-lod.
 - Owner 2026-10-30 (Shift+F6; F5 is quicksave now): every distant asset is green up to the horizon; no blue or purple
   seen, so L2/L3 still look never selected (hard-problems.md second tier). Status: rejected.
 
-## Ghostfence (superfargoth `weather/distant-shadows.md`, bug B)
+## Ghostfence (openlands `weather/distant-shadows.md`, bug B)
 
 ### GF-1: Ghostfence appears complete, never late
-- Kind: game location. Run: `.\bevyrrowind scene ghostfence-far` (day, plus `--hour 22` for night) and fly
+- Kind: game location. Run: `.\scrib scene ghostfence-far` (day, plus `--hour 22` for night) and fly
   toward Ghostgate (the camera starts ~1.9 km south-west, 120 m up, facing it).
 - Look for: the glowing fence field is visible as a wall from the start (L2/L1 blended proxy, no ring pop),
   stays visible while flying in, and the near NIF panel replaces it via stipple dissolve over one lead band
@@ -56,7 +56,7 @@ Screenshots: `D:\Gamedev\Bevyrrowind\shots\farfield\` (`balmora_a*`,
 - Built: the fence is its own light (class `forcefield`), tinted blue by the class `tint` (starting guess 0.25, 0.45, 1.0, luminance
   divided out so the brightness stays), near panels and far copies alike. A light record with no model gets no distant dot (the 207
   fence lights, the coast and mushroom lights); lanterns, torches and street lights keep theirs. The scene forces the volumetric fog on.
-- Scene: `scene ghostfence-far` (14:00, 1.9 km out; the far bake reruns once, run `bevyrrowind bake` first). Panel (Insert): "Emitter
+- Scene: `scene ghostfence-far` (14:00, 1.9 km out; the far bake reruns once, run `scrib bake` first). Panel (Insert): "Emitter
   classes" classic = before, classes = now; "Forcefield" nits, floor, tint red/green/blue; "Volumetric fog" on/off. Fly in with W
   past 400 m. Night: `--hour 23`.
 - Run 3 (2026-12-15): dots gone, blue near and far, no jump; failed on the fog (drawn over the fog bank, weak glow). Fixed for run 4:
@@ -64,17 +64,17 @@ Screenshots: `D:\Gamedev\Bevyrrowind\shots\farfield\` (`balmora_a*`,
 - Questions (yes/no): 1. in Foggy and Cloudy, does the fence disappear into the fog exactly like the land beside it, far and near?
   2. in Rain, does it too (a fence inside a distant curtain is still open, BG-293)? 3. does the fog glow read right, at which value?
 - Guard: `mw_environment_bevy` `every_weather_fogs_blended_and_solid_surfaces_alike`.
-- Reach: `mw_assets` `the_ghostfence_surfaces_resolve_to_the_self_lit_forcefield_class` (real NIF); `sf_lod_bevy`
+- Reach: `mw_assets` `the_ghostfence_surfaces_resolve_to_the_self_lit_forcefield_class` (real NIF); `ol_lod_bevy`
   `host_emitter_terms_rewrite_the_blend_proxy_material`; `mw_devtools_bevy` `the_ghostfence_scene_forces_the_froxel_fog_on_over_a_saved_off`;
   `mw_bake` `far_lights_real_install` (counts of dots). Needs a bake (far copies and dots).
   Status: awaiting owner.
 
-## DLSS (superfargoth `sky-lighting.md`; `.sessions/dlss.md`)
+## DLSS (openlands `sky-lighting.md`; `.sessions/dlss.md`)
 
 Screenshots: `D:\Gamedev\Bevyrrowind\shots\dlss\`.
 
 ### DL-2: Super Resolution at 1440p
-- Kind: game location. Run: `.\bevyrrowind scene dlss-balmora-1440`
+- Kind: game location. Run: `.\scrib scene dlss-balmora-1440`
 - Look for: as sharp as native (F4 to off) when still and when flying;
   frame time drops ~12 to ~9 ms.
 - A/B: F4.
@@ -82,17 +82,17 @@ Screenshots: `D:\Gamedev\Bevyrrowind\shots\dlss\`.
 - Source: dlss.
 
 ### DL-3: Ray-traced Census Office with Ray Reconstruction
-- Kind: game location. Run: `.\bevyrrowind scene census-rt` (raster
-  baseline: `.\bevyrrowind scene census`).
+- Kind: game location. Run: `.\scrib scene census-rt` (raster
+  baseline: `.\scrib scene census`).
 - Look for: clean, stable bounce lighting without crawling noise; brightness
   close to raster.
-- A/B: `.\bevyrrowind scene census-rt --off denoiser` (noisy); F4 changes the
+- A/B: `.\scrib scene census-rt --off denoiser` (noisy); F4 changes the
   RR quality.
 - Status: confirmed by owner 2026-10-19 (round 14, solari,dlss build): the Census Office looks nice. Feels very smooth (owner). Gaps: no characters (`--rt` still opens the single-cell viewer, which spawns no actors, and Solari 0.20 traces static BLASes only: skinned meshes need a compute skin cache). Phase 1.10.
 - Source: dlss.
 
 ### DL-4: Rug-edge black bands under RT
-- Kind: game location. Run: `.\bevyrrowind scene census-rt`, look at the floor where rugs end.
+- Kind: game location. Run: `.\scrib scene census-rt`, look at the floor where rugs end.
 - Look for: black bands along rug edges, with and without the denoiser.
   Believed to be content (rug geometry), not DLSS.
 - A/B: `--off denoiser`.
@@ -104,16 +104,16 @@ Screenshots: `D:\Gamedev\Bevyrrowind\shots\dlss\`.
   DLSS plugin package, which falls back to TAA).
 - Look for: the app quits at the first frame: `Device::create_bind_group 'sky_motion'`: the view depth texture has
   `COPY_SRC | RENDER_ATTACHMENT`, no `TEXTURE_BINDING`. With RR on it runs (the RR path makes depth bindable).
-- Status: awaiting owner (render-opt 2026-10-28: guarded `sf_render_order_bevy/src/sky_motion.rs` `prepare` on `TextureUsages::TEXTURE_BINDING` so `view "Seyda Neen, Census and Excise Office" --rt --off denoiser` runs without wgpu validation panic).
+- Status: awaiting owner (render-opt 2026-10-28: guarded `ol_render_order_bevy/src/sky_motion.rs` `prepare` on `TextureUsages::TEXTURE_BINDING` so `view "Seyda Neen, Census and Excise Office" --rt --off denoiser` runs without wgpu validation panic).
 - Source: dlss-plugin-2.
 
 ## Synthetic scenes (framework examples)
 
-Run from `D:\Gamedev\Bevyrrowind\superfargoth`; they bake their data on
+Run from `D:\Gamedev\Bevyrrowind\openlands`; they bake their data on
 first run (cached afterwards). Each isolates one system on generated
 content, so a bug seen here isn't Morrowind content.
 
-## Haze and dust (superfargoth `weather/distant-shadows.md` "Aerial perspective and haze" N1/N2; ROADMAP M6 F1; `.sessions/m6-f1.md`)
+## Haze and dust (openlands `weather/distant-shadows.md` "Aerial perspective and haze" N1/N2; ROADMAP M6 F1; `.sessions/m6-f1.md`)
 
 The `--clouds` weather now also sets the atmosphere's aerosol haze and an absorbing dust/ash term (table in
 `weather-adapter.md` "Haze and dust"); `--haze <x>` and `--dust <x>` fix them for A/B. The C key's genera use the
@@ -127,7 +127,7 @@ Status: **step 1 confirmed by owner 2026-10-19** (no flame/glow shadow blobs in 
 4. Ghostfence (`view "Ghostgate" --hour 12`): the field casts no shadow.
 
 ### RO-B: Fire/torch smoke not drawn in front of the sky, or not hiding objects behind it (owner report)
-- Kind: game location. Run: `.\bevyrrowind scene hi-balmora-night` and `.\bevyrrowind scene particles-census-fire`;
+- Kind: game location. Run: `.\scrib scene hi-balmora-night` and `.\scrib scene particles-census-fire`;
   look at torch/brazier smoke with the sky (and then a wall or NPC) behind it.
 - Seen by owner 2026-10-21 (bw-owner10, AU-2 and PA-4): smoke sometimes goes missing in front of the sky and/or does
   not hide the objects behind it properly. Render order (translucent sort vs sky/clouds/fog passes), Phase 1. Not the
@@ -139,7 +139,7 @@ Status: **step 1 confirmed by owner 2026-10-19** (no flame/glow shadow blobs in 
 - Owner 2026-10-30 (`scene hi-balmora-night`, dev copy): torch smoke now draws over everything, but its blending looks
   wrong, like the Ghostfence (GF-1): it seems not to show over darker things. Hard to describe; looks like a blend-mode
   issue (additive vs alpha?). Status: partial.
-- Owner 2026-11-15 (`view "Sadrith Mora" --hour 21.25 --weather foggy`, owner shots `Documents/ShareX/Screenshots/2026-11/bevyrrowind_hUnUMC5zsg.jpg`, `bevyrrowind_oQU4iWEVPc.png`): looking through torch smoke, distant mushrooms/rocks that the fog hides elsewhere show unfogged, at full contrast, inside the plume. Hypothesis (not tested): the fog composite (render-order.md step 8, fogs by depth) sees the smoke's near depth at those pixels (a particle depth write or prepass), so the background is fogged as if it were at the smoke's distance; industry: blended particles never write depth and fog themselves (render-order rule 1). Status: known bug.
+- Owner 2026-11-15 (`view "Sadrith Mora" --hour 21.25 --weather foggy`, owner shots `Documents/ShareX/Screenshots/2026-11/scrib_hUnUMC5zsg.jpg`, `scrib_oQU4iWEVPc.png`): looking through torch smoke, distant mushrooms/rocks that the fog hides elsewhere show unfogged, at full contrast, inside the plume. Hypothesis (not tested): the fog composite (render-order.md step 8, fogs by depth) sees the smoke's near depth at those pixels (a particle depth write or prepass), so the background is fogged as if it were at the smoke's distance; industry: blended particles never write depth and fog themselves (render-order rule 1). Status: known bug.
 - Diagnosis + fix 2026-11-15 (bugfix-11-15): no depth or blend bug (smoke is NIF 0xED alpha blend, no depth write, no prepass). Cause:
   smoke was lit as a PBR surface (no Morrowind light saturation), so near its torch it was a dark veil: invisible over dark walls, and
   in lit froxel fog it replaced the bright fog veil (the "unfogged hole"). Now lit as a volume (no N·L, Bevy point/spot/sun lights,
@@ -223,7 +223,7 @@ Status: **step 1 confirmed by owner 2026-10-19** (no flame/glow shadow blobs in 
   per-texture alpha class (`texture.alpha_class` → `mw_bake::scene::runtime_alpha`), so foliage, fences and
   grates enter the GPU table while glass and gauze stay sorted entities. A misclassified texture would show up
   as one surface drawn with the wrong edges.
-- Kind: game location, A/B. Needs the S3b `--scene` path and a current `bevyrrowind bake` (start log:
+- Kind: game location, A/B. Needs the S3b `--scene` path and a current `scrib bake` (start log:
   `alpha classes: N cutout candidates`). Runs: `view "Seyda Neen" --hour 14` and `view "Balmora" --hour 14`,
   each default and restarted with `--scene`.
 - Look for: no missing vegetation, hedges, fences, grates or tree cards with `--scene` on; and no candidate
@@ -234,11 +234,11 @@ Status: **step 1 confirmed by owner 2026-10-19** (no flame/glow shadow blobs in 
 ### SC-scene: Statics drawn by the static scene (static-scene S3b C2, 2026-11-11)
 - Why: `--scene` draws exterior statics from the baked GPU table (one batch per material/slab, slots retained) instead
   of entities + precombine. First time it runs in the game: anything wrong shows as missing, doubled or misplaced statics.
-- Kind: game location, A/B. Needs a current `bevyrrowind bake` (log: `static scene: N cell tables`, `N chains`).
+- Kind: game location, A/B. Needs a current `scrib bake` (log: `static scene: N cell tables`, `N chains`).
   Runs: `view "Balmora" --hour 14`, default then restarted with `--scene`; then walk/fly ≥ 300 m in one direction with `--scene`.
 - Look for: every building, rock, fence and tree present with `--scene` (none missing, none flickering or z-fighting
   as a double draw); after crossing ~256 m nothing jumps or drifts (origin shift, O1); doors, containers, lights and
-  scripted objects still entities (interactable); cutouts as SC-foliage. Log: no `sf_scene_bevy` errors, no `is full` warning.
+  scripted objects still entities (interactable); cutouts as SC-foliage. Log: no `ol_scene_bevy` errors, no `is full` warning.
 - Status: owner 2026-11-11: "seems perfect": nothing missing or popping; a subtle flicker now and then, maybe shadows or fog
   (unattributed: compare in sc-noscene); felt faster, no FPS counter in the overlay to tell. Log: 883 `batch ... @exterior is
   full (4096 slots)` warnings (the overflow spawns as entities, so the batch is undersized for Balmora, and the warn-once
@@ -254,7 +254,7 @@ Status: **step 1 confirmed by owner 2026-10-19** (no flame/glow shadow blobs in 
   GPU busy 77-96% off vs 63-88% on (more CPU-bound). The on runs log 81 `batch ... is full (4096 slots)` warnings
   (overflow spawns as entities, so both paths run at once). Audit 2026-11-11 (traced, incl. 32k slots, no overflow:
   still +1.8 ms): per-frame O(ranges) CPU in the GS port + per-frame `extract_chain_slabs`; capacity is secondary.
-  `superfargoth/docs/research/static-scene-perf-audit-2026-11-11.md`.
+  `openlands/docs/research/static-scene-perf-audit-2026-11-11.md`.
 
 ### SC-lamps: Lamp shadows of statics drawn by the static scene (static-scene fix 5, 2026-11-12)
 - Why: the point-light shadow cache only knew `Mesh3d` casters; scene batches are now static casters (capture after the
@@ -269,15 +269,15 @@ Status: **step 1 confirmed by owner 2026-10-19** (no flame/glow shadow blobs in 
   hangs in the air; it disappears and reappears as a batch every ~200 m of travel (grass or cell streaming, unknown).
 - 2026-11-11 later (scene-audit): not reproduced. A scripted climb to 700 m and the owner's own flight (to 595 m, coast and
   open water, BRP capture of every new mesh) showed nothing floating; vertical origin shifts move all statics correctly.
-  Intermittent. Capture tool: `node bevyrrowind/tools/brp_capture_meshes.mjs <out.jsonl> [port]`; rerun when it shows again.
-- 2026-11-19 (owner, `scene ghostfence-far`, static scene on, shot `Documents/ShareX/Screenshots/2026-11/bevyrrowind_FQdvI9BooR.jpg`):
+  Intermittent. Capture tool: `node scrib/tools/brp_capture_meshes.mjs <out.jsonl> [port]`; rerun when it shows again.
+- 2026-11-19 (owner, `scene ghostfence-far`, static scene on, shot `Documents/ShareX/Screenshots/2026-11/scrib_FQdvI9BooR.jpg`):
   clusters of rocks, trees and structures hanging in the sky toward Red Mountain, untinted by Shift+F6 (so not far-field
   nodes or impostors). Camera at 404 m, origin in vertical cell 2; the shot came 6 s after an upward origin shift
   (`origin shift ... rebase [0, 256, 0]`), and earlier vertical shifts matched the moments things appeared. BRP: none of the
   14,787 `Mesh3d` entities floats (only terrain tiles sit above 280 m, by design), so it is GPU-placed geometry: static scene
-  slots or groundcover (2026-11-11 also seen with the static scene off). The `sf_scene_bevy` shift test only covers X shifts.
+  slots or groundcover (2026-11-11 also seen with the static scene off). The `ol_scene_bevy` shift test only covers X shifts.
   Next: owner flies down/up across 384 m and 128 m and says whether clusters jump at the crossings; then the same in
-  `sc-noscene`; then a vertical-shift test in `sf_scene_bevy` residency_tests (and groundcover if scene-off repeats).
+  `sc-noscene`; then a vertical-shift test in `ol_scene_bevy` residency_tests (and groundcover if scene-off repeats).
 - 2026-11-26 (world-bugs): cause found for the 2026-11-19 sighting (static scene on): a streamed-out cell never wrote its
   batch slots inactive and `batch_ranges` lent the freed holes to the neighbour range, so stale slots kept drawing with the
   neighbour's mesh and no shift rewrote them (+256 m after a +Y shift). Fixed headlessly (F2, ledger statics 2026-11-26).
@@ -315,8 +315,8 @@ Status: **step 1 confirmed by owner 2026-10-19** (no flame/glow shadow blobs in 
   to B (stock Bevy) and back, and the line at the bottom names the live arm. The first switch compiles shaders
   (the line says so) and may blink once: judge from the second switch on.
 - Log first: `[A/B] arm A (...): far.impostor.depth_equal = on` at the start, one `[A/B] arm ...` line per Tab;
-  `sf_lod_bevy: far field of ...: ... N impostor models` with N > 0, and no line
-  `sf_lod_bevy: ... impostor parts have a main-pass pipeline and no prepass pipeline`.
+  `ol_lod_bevy: far field of ...: ... N impostor models` with N > 0, and no line
+  `ol_lod_bevy: ... impostor parts have a main-pass pipeline and no prepass pipeline`.
 - Look for (yes/no): 1. Switching with Tab (from the second switch on), do the trees past ~400 m stay the same
   (shape, edges, brightness)? 2. In arm A, flying toward them (W) through the 350-450 m band: is any far tree
   missing, see-through or holed? 3. In arm A, any flicker on the far trees while turning the camera?
@@ -354,8 +354,8 @@ Status: **step 1 confirmed by owner 2026-10-19** (no flame/glow shadow blobs in 
 - Look for: at night the handle shows its plain wood/metal texture, not glowing; by day not black. Status: confirmed by owner 2026-11-16 (`scene hi-balmora-night`): handles no longer over-bright.
 
 ### PP-1: F3 perf panel shows honest live numbers (CW-17, 2026-11-16)
-- Kind: game location, release build (`cargo build --release -p bevyrrowind`, no `dev`). Any exterior, e.g.
-  `view "Balmora" --hour 12` or `scene hi-balmora-night`; flags none (start with env `BEVYRROWIND_PANEL_GPU_TIMERS=1` for GPU times).
+- Kind: game location, release build (`cargo build --release -p scrib`, no `dev`). Any exterior, e.g.
+  `view "Balmora" --hour 12` or `scene hi-balmora-night`; flags none (start with env `SCRIB_PANEL_GPU_TIMERS=1` for GPU times).
 - Press F3: compact panel top-right (frame ms + fps, p99, max; main, render, GPU; bound by). F3 again: full (main
   stages, top GPU passes, views by kind, lamp faces culled, lights, encoders/submits, entities, preset, non-default
   tunables). F3 again: off. Console `flip perfpanel` does the same as compact/off.
@@ -378,8 +378,8 @@ Status: **step 1 confirmed by owner 2026-10-19** (no flame/glow shadow blobs in 
 - Status: confirmed 2026-11-16 (Balmora 22:00, release): cycling works. Owner follow-up: presets belong in the options menu, no shortcut (T5d). Day half not run. Source: tunables-t5b.
 
 ### PP-3: F3 perf panel graphs: frame-time graph, thread bars, pass bars (CW-17b, 2026-11-16)
-- Kind: game location, release build (`cargo build --release -p bevyrrowind`). `view "Balmora" --hour 22`; flags none
-  (env `BEVYRROWIND_PANEL_GPU_TIMERS=1` for the GPU line, bars and passes). Fullscreen 1440p, then once `--resolution 1280x720`.
+- Kind: game location, release build (`cargo build --release -p scrib`). `view "Balmora" --hour 22`; flags none
+  (env `SCRIB_PANEL_GPU_TIMERS=1` for the GPU line, bars and passes). Fullscreen 1440p, then once `--resolution 1280x720`.
 - F3 compact (top right, dark translucent): frame line (mean, med, p99, max), "bound by" in its colour, the frame-time
   graph (last 600 frames: columns coloured main orange / render blue / GPU green / none grey, main/render/GPU lines on
   top, dashed 8.3 ms white and 11 ms red target lines, 25 ms scale, magenta mark on spikes above it), legend + "last N s",
@@ -455,10 +455,10 @@ Status: **step 1 confirmed by owner 2026-10-19** (no flame/glow shadow blobs in 
   to crush a bit the blacks). I guess finetuning will be for later." Look sliders not used.
 - Status: switches confirmed; defaults unchanged until the fine-tuning sitting (in a real place, never the grey level).
 
-## Particle effects (superfargoth `particles.md`)
+## Particle effects (openlands `particles.md`)
 
 ### UP-1: FSR next to DLSS and TAA (upscaler.md U5, 2026-12-25)
-- Kind: test scene. Run: `bevyrrowind scene level-upscale` (10:00, clear, camera `front`; the scene asks for `render.upscaler=fsr` at Quality,
+- Kind: test scene. Run: `scrib scene level-upscale` (10:00, clear, camera `front`; the scene asks for `render.upscaler=fsr` at Quality,
   the game keeps `dlss`). Needs a build with `--features dlss` to compare with DLSS; without it that choice is TAA.
 - Do: Insert: Upscaler `dlss` / `fsr`, Quality (`taa` = no upscaler), FSR sharpens; cameras `fence`, `leaves`, `cables`, `particles`.
 - Questions: (1) Standing still, are fences, wires and cables calm and whole with fsr, about as with dlss? (2) Walking sideways, and at the
@@ -468,7 +468,7 @@ Status: **step 1 confirmed by owner 2026-10-19** (no flame/glow shadow blobs in 
 
 ### CLO-1: Cloth in the wind (2026-12-24)
 
-- **Open:** `bevyrrowind scene level-cloth-lab` (18:30, clear). Cameras: overview, flag, banner, tent wall, sail, lamp, corner. Panel (Insert): on / off,
+- **Open:** `scrib scene level-cloth-lab` (18:30, clear). Cameras: overview, flag, banner, tent wall, sail, lamp, corner. Panel (Insert): on / off,
   camera, strength; near cloth on / off, its distance and flutter; send a ball, an arrow or a walker through the banner, a ball through the flag; wind speed 0-25 m/s, gustiness, direction, back to the level's own wind.
 - **Built:** kinds of cloth from `records/cloth/`, bent by the wind in the vertex shader; near ones swing and are pushed, by what is sent and by the
   player's body (F11); all their numbers are guesses.
@@ -479,26 +479,26 @@ Status: **step 1 confirmed by owner 2026-10-19** (no flame/glow shadow blobs in 
   with a capsule too). Log: "level: 6 cloths", no "does not hang".
 
 ### CLO-2: Cloth with a soft edge (PA-13, 2026-12-26)
-- Kind: test scene. Run: `bevyrrowind scene level-cloth-lab` (18:30, clear; the scene turns `cloth.sheen.enabled` on, it stays off in the game).
+- Kind: test scene. Run: `scrib scene level-cloth-lab` (18:30, clear; the scene turns `cloth.sheen.enabled` on, it stays off in the game).
 - Do: Insert: Go to camera "banner edge, lit", "banner edge, shaded", "tent edge, lit", then sail and overview; "Fuzz that shines from the side" on / off; "How bright".
 - Questions: (1) Seen from the side, more like woven stuff with it on? (2) Right for its kind: a glow on the wool banner, a thin line on the flag, little on the
   canvas? (3) Nowhere too bright, and head on the same as before?
 - Known: clothes do not have it yet.
 - Log: no shader error. Cost: console, camera still: `ab cloth.sheen.enabled false,true`.
-- Reachable (headless): `mw_exterior_bevy` `level/cloth_tests.rs`; drawn against its twin: `sf_cloth_bevy` `sheen_tests.rs`. Not proven: the look, the cost. Status: awaiting owner.
+- Reachable (headless): `mw_exterior_bevy` `level/cloth_tests.rs`; drawn against its twin: `ol_cloth_bevy` `sheen_tests.rs`. Not proven: the look, the cost. Status: awaiting owner.
 
 ### CLO-3: Lights behind cloth show in it (BG-634, 2026-12-26)
-- Kind: test scene. Run: `bevyrrowind scene level-cloth-lab` (18:30, clear; the scene turns `cloth.through.enabled` on, it stays off in the game).
+- Kind: test scene. Run: `scrib scene level-cloth-lab` (18:30, clear; the scene turns `cloth.through.enabled` on, it stays off in the game).
 - Do: Insert: Go to camera "sun behind the flag", "sun behind the banner", "sun behind the sail", then "tent wall" and "lamp"; "They show in it: a glow, and the sun's
   disc" on / off; the three sliders below it.
 - Questions: (1) Does the sun show in the flag as you wanted, disc and glow? (2) Right for its kind: clear in the flag, fainter in the sail, no disc in the canvas?
   (3) The lamp in the booth: a glow and no disc? (4) Still right when the cloth moves: no flicker, no smear?
 - Known: the cloth stays solid, so nothing but lights shows through. The rays around the sun (sun glare) go out behind cloth.
 - Log: no shader error. Cost: console, camera still: `ab cloth.through.enabled false,true`.
-- Reachable (headless): `mw_exterior_bevy` `level/cloth_tests.rs`; drawn against its twin: `sf_cloth_bevy` `through_tests.rs`. Not proven: the look, the cost. Status: awaiting owner.
+- Reachable (headless): `mw_exterior_bevy` `level/cloth_tests.rs`; drawn against its twin: `ol_cloth_bevy` `through_tests.rs`. Not proven: the look, the cost. Status: awaiting owner.
 
 ### FX-1: Every particle effect on its stand (CHAIN-2b, 2026-12-22)
-- Kind: test scene. Run: `bevyrrowind scene level-particles` (19:00, clear, camera `front`; the scene turns `fx.enabled` on, it stays off
+- Kind: test scene. Run: `scrib scene level-particles` (19:00, clear, camera `front`; the scene turns `fx.enabled` on, it stays off
   in the game). Every file in `records/fx/` has a stand with its name and plays every 2.5 s; trails go round a circle, then end.
 - Do: Insert: Go to camera `left`, `middle`, `right`; Particle effects on / off; How many particles. The first round waits for the shaders.
   Spell effects are white here (in play the spell's colour), splashes play without water.
@@ -508,26 +508,26 @@ Status: **step 1 confirmed by owner 2026-10-19** (no flame/glow shadow blobs in 
 - Reachable (headless): `mw_exterior_bevy` `level/effects_tests.rs`. Not proven: the look. Status: awaiting owner.
 
 ### FX-4: Rain that strikes the ground (2026-12-26)
-- Kind: test scene. Run: `bevyrrowind scene level-rain-lands` (21:00, rain, among the torches; the scene turns splashes, lamp light on the drops and flames with depth on, they
+- Kind: test scene. Run: `scrib scene level-rain-lands` (21:00, rain, among the torches; the scene turns splashes, lamp light on the drops and flames with depth on, they
   stay off in the game). Rough.
 - Do: Insert, first section "Rain": Weather "Drizzle", "Rain", "Thunderstorm"; "Falling rain takes the light" on and off. Look at the ground two or three steps ahead; crouch; look straight down; go close to a torch and away from it. Splashes
   on and off; "How large a drop's splash is"; "How clearly it shows".
 - Questions: (1) Does a drop's impact read as water thrown up, not as a circle? (2) Right size and number? (3) By a torch: do the splashes and the falling drops near it take its light, those far away not?
   (4) From right above and on the roof's edge: still right?
 - Known: the same splash on dry stone, mud and water film; lamps behind a wall count too. Log: no `particle effects:` error. Cost: `ab weather.precip.landing false,true`, `ab weather.precip.lamps false,true`, camera still.
-- Reachable (on the card): `sf_fx_bevy` `coronet_tests.rs`, `landing_tests.rs`; `sf_precip_bevy` `the_drops_know_the_lamps_near_the_eye`. Not proven: the look, the cost. Status: awaiting owner.
+- Reachable (on the card): `ol_fx_bevy` `coronet_tests.rs`, `landing_tests.rs`; `ol_precip_bevy` `the_drops_know_the_lamps_near_the_eye`. Not proven: the look, the cost. Status: awaiting owner.
 
 ### FX-3: Flames with depth (2026-12-26)
-- Kind: test scene. Run: `bevyrrowind scene level-fire` (19:00, clear, camera `torches`, then `front`, `hundred`), with `mw.particles.stand_ins=true` for the hundred. Rough.
+- Kind: test scene. Run: `scrib scene level-fire` (19:00, clear, camera `torches`, then `front`, `hundred`), with `mw.particles.stand_ins=true` for the hundred. Rough.
 - Do: Insert, first section: "Flames with depth" on and off; "How bright"; walk round a torch, look at it from above, turn away and back.
 - Questions: (1) Does it look like fire, near and far? (2) Bright enough; white-hot, or more orange? (3) Does the camp fire read as a fire of logs or as one big torch?
   (4) Are the torches different enough; does any vanish or jump?
 - Known: smoke, splashes and the lamps' flicker are as before (slices 2 to 4). Log: no `particle effects:` error. Cost: `ab fx.flame.volume false,true`, camera still.
-- Reachable (headless and on the card): `sf_fx_bevy` `flame_tests.rs`, `mw_exterior_bevy` `level::burning`. Status: the owner, 2026-12-26: (1) "yes", (2) "looks alright", (3) "like a fire of log I think",
+- Reachable (headless and on the card): `ol_fx_bevy` `flame_tests.rs`, `mw_exterior_bevy` `level::burning`. Status: the owner, 2026-12-26: (1) "yes", (2) "looks alright", (3) "like a fire of log I think",
   (4) "yeah". Look passed; the cost is not measured, so off in the game.
 
 ### FX-2: Fire and smoke, the old way and on the graphics card (2026-12-24)
-- Kind: test scene. Run: `bevyrrowind scene level-fire` (19:00, clear, camera `front`; the scene turns `mw.particles.gpu` on, it stays off in
+- Kind: test scene. Run: `scrib scene level-fire` (19:00, clear, camera `front`; the scene turns `mw.particles.gpu` on, it stays off in
   the game). Made-up emitters of the kind models have: two torches, one at a wall, a fire, a chimney, a hundred torches behind. New smoke
   (`smoke_column`): on the chimney further right, and at the wall over a lamp.
 - Do: Insert: On the graphics card off / on at each camera (`front`, `torches`, `chimney`, `hundred`). Everything begins anew at the switch.
@@ -539,10 +539,10 @@ Status: **step 1 confirmed by owner 2026-10-19** (no flame/glow shadow blobs in 
 - Log: `level: 108 effects stand`, no `level:` error. Cost: console, camera `hundred` still: `ab mw.particles.gpu false,true`.
 - Reachable (headless): `mw_exterior_bevy` `level/burning_tests.rs`. Not proven: the look. Status: awaiting owner.
 
-## Heat haze (superfargoth `heat-haze.md`)
+## Heat haze (openlands `heat-haze.md`)
 
 ### HAZE-1: Hot air bends what is behind it (HH-2, 2026-12-25)
-- Kind: test scene. Run: `bevyrrowind scene level-heat-haze` (12:00, clear, camera `plumes`; the scene turns `heat.enabled` on, it stays off
+- Kind: test scene. Run: `scrib scene level-heat-haze` (12:00, clear, camera `plumes`; the scene turns `heat.enabled` on, it stays off
   in the game). Hot air over four orange boxes before a wall with dark bars, a blue post before the largest, a 30 m hot slab. No flames.
 - Do: Insert: Go to camera `post`, `slab`; Heat haze on / off; How strong; How fast it rises.
 - Questions: (1) Does the air over the boxes read as heat, not as water or glass? (2) Does the blue post stay straight and sharp, no smear
@@ -551,27 +551,27 @@ Status: **step 1 confirmed by owner 2026-10-19** (no flame/glow shadow blobs in 
 - Reachable (headless): `mw_exterior_bevy` `level/heat_tests.rs`. Not proven: the look, a real card. Status: awaiting owner.
 
 ### ENV-CLOUDS-1: Clouds in the light and reflections from the sky (2026-12-25)
-- Kind: test scene. Run: `bevyrrowind scene level-env-clouds` (13:00, cloudy, camera `metal`; the scene turns `sky.clouds.env.enabled` on, it stays
+- Kind: test scene. Run: `scrib scene level-env-clouds` (13:00, cloudy, camera `metal`; the scene turns `sky.clouds.env.enabled` on, it stays
   off in the game). A metal block and pillar, white and dark blocks, still water.
 - Do: Insert: the switch on / off; Go to camera `water`, `white`; Extra flat light under clouds.
 - Questions: (1) With the switch on, do metal and water show the clouds overhead? (2) Do they stay calm, no flicker, no visible edges? (3) Is the
   ground about as bright as such a sky should make it?
 - Log: no shader error. Cost: `ab sky.clouds.env.enabled false,true`, camera still (GPU spans `clouds_env`, `clouds_env_apply`). Status: awaiting owner.
 
-## Falling leaves (superfargoth `docs/specs/fall-leaves.md`)
+## Falling leaves (openlands `docs/specs/fall-leaves.md`)
 
 ### LEAF-1: Leaves and needles fall from the trees (2026-12-25) (FAILED 2026-12-26: no leaf is seen, BG-655)
-- Kind: test scene. Run: `bevyrrowind scene level-fall-leaves` (10:00, clear, camera `glade`; the scene turns `fx.leaves.enabled` on, it stays off in the game).
+- Kind: test scene. Run: `scrib scene level-fall-leaves` (10:00, clear, camera `glade`; the scene turns `fx.leaves.enabled` on, it stays off in the game).
 - Do: Insert: Wind 0 to 15; Season autumn, winter; How many; Go to camera `ground`, `under`.
 - Questions: (1) Do they read as leaves and needles by how they rock, turn and drift? (2) Is a gust a flurry, and calm air about right? (3) Do they lie
   flat on the slope and go quietly?
 - Log: no shader error, no `sf.fx.shed` or `sf.fx.effect` refused. Cost: console, camera still: `ab fx.leaves.enabled false,true`.
 - Reachable (headless): `mw_exterior_bevy` `level/fall_leaves_tests.rs`. Not proven: the look, a real card. Status: awaiting owner.
 
-## Sun glare (superfargoth `docs/specs/sun-glare.md`)
+## Sun glare (openlands `docs/specs/sun-glare.md`)
 
 ### GLARE-1: A low sun bleeds over what stands before it (2026-12-25)
-- Kind: test scene. Run: `bevyrrowind scene level-sun-glare` (19:00, clear, camera `tree`; the scene turns `sky.sun_glare.enabled` on, it stays off
+- Kind: test scene. Run: `scrib scene level-sun-glare` (19:00, clear, camera `tree`; the scene turns `sky.sun_glare.enabled` on, it stays off
   in the game).
 - Do: Insert: Go to camera `roof`, `pillars` (walk sideways), `wall`; Glare on / off; Strength; Reach; Time to follow the sun.
 - Questions: (1) Does the tree look seen through a lens, not cut out of paper? (2) Does the glare come and go softly at the pillars, no flicker?
@@ -579,30 +579,30 @@ Status: **step 1 confirmed by owner 2026-10-19** (no flame/glow shadow blobs in 
 - Log: no shader error. Cost: console, camera still: `ab sky.sun_glare.enabled false,true`.
 - Reachable (headless): `mw_exterior_bevy` `level/sun_glare_tests.rs`. Not proven: the look, a real card. Status: dropped, the owner kept today's look (2026-12-25).
 
-## Night vision and steady highlights (superfargoth `exposure-tonemap.md`, `textures.md`)
+## Night vision and steady highlights (openlands `exposure-tonemap.md`, `textures.md`)
 
 ### NV-1: Moonlight that feels like night (PA-14, 2026-12-26)
-- Kind: test scene. Run: `bevyrrowind scene level-night-colour` (1:00, clear, both moons full, camera `colours`; the scene turns `render.night_vision.enabled` on, it
+- Kind: test scene. Run: `scrib scene level-night-colour` (1:00, clear, both moons full, camera `colours`; the scene turns `render.night_vision.enabled` on, it
   stays off in the game).
 - Do: Insert: "Night as the eye sees it" on / off; Go to camera `lamp`, `both`, `moons`; "How much of it".
 - What it does: the night gets bluer and up to about a stop brighter; reds stay as they are, so they look darker beside the rest. Nothing gets darker in itself.
 - Questions: (1) On, does it look like night, and off more like a dim day? (2) Are red and orange still fine, or too dark? (3) Does the light round the lamp stay
   warm? (4) Right strength?
 - Log: no shader error. Cost: console, camera still: `ab render.night_vision.enabled false,true`.
-- Reachable (headless): `mw_exterior_bevy` `level/look_labs_tests.rs`; drawn against its twin: `sf_sky_bevy` `view_patch_tests.rs`. Not proven: the look, the cost. Status: awaiting owner.
+- Reachable (headless): `mw_exterior_bevy` `level/look_labs_tests.rs`; drawn against its twin: `ol_sky_bevy` `view_patch_tests.rs`. Not proven: the look, the cost. Status: awaiting owner.
 
 ### GLIT-1: Small shiny things stop glittering (PA-7, 2026-12-26)
-- Kind: test scene. Run: `bevyrrowind scene level-glitter-lab` (19:00, clear, camera `all`; the scene turns `render.specular_aa.enabled` on, it stays off in the game).
+- Kind: test scene. Run: `scrib scene level-glitter-lab` (19:00, clear, camera `all`; the scene turns `render.specular_aa.enabled` on, it stays off in the game).
 - Do: move slowly sideways and forward; Insert: "Small shiny things stop glittering" on / off; Go to camera `near`, `far`, `large ball`.
 - Questions: (1) Do rods and small balls sparkle less, near and far? (2) Do they still look like polished metal? (3) Is the large ball the same on and off?
 - Later, in the game: wet stone and armour in rain.
 - Log: no shader error. Cost: console, camera still: `ab render.specular_aa.enabled false,true`.
-- Reachable (headless): `mw_exterior_bevy` `level/look_labs_tests.rs`; drawn: `sf_sky_bevy` `view_patch_tests.rs`. Not proven: the look, the cost. Status: awaiting owner.
+- Reachable (headless): `mw_exterior_bevy` `level/look_labs_tests.rs`; drawn: `ol_sky_bevy` `view_patch_tests.rs`. Not proven: the look, the cost. Status: awaiting owner.
 
-## Wild animals (superfargoth `sf_wildlife`)
+## Wild animals (openlands `ol_wildlife`)
 
 ### WILD-1: Animals that live by themselves (world-life, 2026-12-25) (almost, 2026-12-26: BG-662 to 664)
-- Kind: test scene. Run: `bevyrrowind scene level-wildlife` (10:00, clear; the player stands south of a pond; the scene turns `wildlife.enabled`
+- Kind: test scene. Run: `scrib scene level-wildlife` (10:00, clear; the player stands south of a pond; the scene turns `wildlife.enabled`
   on, it stays off in the game). Seven large brown animals, six small light ones, a dark hunter: plain blocks with swinging legs.
 - Do: wait two or three minutes, then walk up to a herd. Insert: what they do now, on / off, how long they stand and drink.
 - Questions: (1) Do they wander, stand and drink like animals? (2) Do they run at the right distance, and calm down? (3) Is the hunt to be
@@ -611,7 +611,7 @@ Status: **step 1 confirmed by owner 2026-10-19** (no flame/glow shadow blobs in 
 - Reachable (headless): `mw_exterior_bevy` `level/wildlife_tests.rs`. Not proven: the look, a real card, the cost. Status: awaiting owner.
 
 ### WILD-2: Big animals warn, then charge; hunters kill (owner's answer B, 2026-12-25) (almost, 2026-12-26: BG-664)
-- Kind: test scene, the same one: `bevyrrowind scene level-wildlife`. The large brown ones no longer run from the player.
+- Kind: test scene, the same one: `scrib scene level-wildlife`. The large brown ones no longer run from the player.
 - Do: walk up to one; the herd turns to you and rears. Go away once, the second time stay; then strike one. Insert: how long they warn, days until a killed one is back.
 - Questions: (1) Is the warning easy to see, and long enough to go? (2) Left alone when you go, one charge and one blow when you stay: fair?
   (3) Struck, does it fight back, and run once badly hurt? (4) Does the dark hunter catch a small one and eat?

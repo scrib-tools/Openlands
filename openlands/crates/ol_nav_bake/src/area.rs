@@ -2,11 +2,11 @@
 //! others are still made. The host names the places and runs the two parts; its last products are the same either way.
 
 use glam::Vec3Swizzles;
-use sf_coords::WorldPos;
-use sf_nav::TileKey;
-use sf_nav::ring::tile_distance;
-use sf_tunables::{AnyDef, Def, Lifetime, Scope, Source, Tunables, Unit, def};
-use sf_world::WorldspaceId;
+use ol_coords::WorldPos;
+use ol_nav::TileKey;
+use ol_nav::ring::tile_distance;
+use ol_tunables::{AnyDef, Def, Lifetime, Scope, Source, Tunables, Unit, def};
+use ol_world::WorldspaceId;
 
 use crate::NavBake;
 

@@ -4,10 +4,10 @@ use bevy_app::App;
 use bevy_ecs::prelude::*;
 use mw_actors::{CREATURE_KIND, NPC_KIND};
 use mw_game_core::player::PlayerBody;
-use sf_character_bevy::Character;
-use sf_records::RecordId;
-use sf_swim_bevy::Drowns;
-use sf_tunables_bevy::TunablesPlugin;
+use ol_character_bevy::Character;
+use ol_records::RecordId;
+use ol_swim_bevy::Drowns;
+use ol_tunables_bevy::TunablesPlugin;
 
 #[test]
 fn the_player_and_npc_records_are_marked_as_long_as_they_are_one() {

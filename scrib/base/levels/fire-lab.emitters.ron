@@ -1,4 +1,4 @@
-// Made-up model emitters for the level `fire-lab`: what a model of 2002 has inside, said as an effect (superfargoth particles.md
+// Made-up model emitters for the level `fire-lab`: what a model of 2002 has inside, said as an effect (openlands particles.md
 // "File"). A model's emitter knows no wind, no drag and one size of card. Name to effect; the level plays them with `as_model: true`.
 {
   "old_torch": (emitters: [(

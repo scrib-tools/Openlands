@@ -1,7 +1,7 @@
 //! Continuous stride warp (pose audit F6 + F8): `StrideWarp`'s weight and ratio springs carry a
 //! state without a `Match` player (a jump), and the foot ops fade out past their LOD cut-off
 //! instead of resetting the same update. Sanity asserts only; the per-frame curves are printed.
-//! `cargo test -p sf_anim_graph --all-features --lib stride_warp_eases -- --nocapture`.
+//! `cargo test -p ol_anim_graph --all-features --lib stride_warp_eases -- --nocapture`.
 
 use super::*;
 

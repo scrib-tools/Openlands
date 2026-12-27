@@ -8,7 +8,7 @@
 
 use std::collections::VecDeque;
 
-use sf_action::{Command, CommandFeed, LockRequest, PlayerId, Tick};
+use ol_action::{Command, CommandFeed, LockRequest, PlayerId, Tick};
 
 use crate::tunables::Settings;
 use crate::wire::sound;
@@ -126,7 +126,7 @@ fn both(first: &Command, second: &Command) -> Command {
 #[cfg(test)]
 mod tests {
     use glam::Vec2;
-    use sf_action::{ActionClass, ButtonEdges, ClassSet};
+    use ol_action::{ActionClass, ButtonEdges, ClassSet};
 
     use super::*;
 
@@ -191,7 +191,7 @@ mod tests {
         assert_eq!((last.tick, ack), (Tick(1199), Some(Tick(192))), "it is as near as before");
         assert_eq!(feed.waiting(), 2);
         let stood = taken[7..].iter().filter(|(c, _)| c.stick == Vec2::ZERO).count();
-        assert_eq!(stood, 20 - 2 - 6, "of a break of 20 the reserve hid two and the repeats (sf_action's REPEAT_MISSING_TICKS) six");
+        assert_eq!(stood, 20 - 2 - 6, "of a break of 20 the reserve hid two and the repeats (ol_action's REPEAT_MISSING_TICKS) six");
     }
 
     #[test]

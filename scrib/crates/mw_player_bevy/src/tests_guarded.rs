@@ -5,15 +5,15 @@
 use bevy_app::{App, Last};
 use bevy_ecs::prelude::*;
 use bevy_enhanced_input::prelude::{ActionMock, MockSpan, TriggerState};
-use sf_action::ActionClass;
-use sf_action_bevy::{ActionCharacter, PlayerAction};
-use sf_audio_bevy::PlaySound;
-use sf_camera::ViewChoice;
-use sf_combat::{GuardResult, npc::Tactics};
-use sf_combat_bevy::npc::{NpcEngage, NpcTuning, TacticsBook};
-use sf_combat_bevy::{EnemyBars, HitLanded, Taken};
-use sf_console_bevy::sf_tunables_bevy::Value;
-use sf_fx::{FxPlace, FxRequest};
+use ol_action::ActionClass;
+use ol_action_bevy::{ActionCharacter, PlayerAction};
+use ol_audio_bevy::PlaySound;
+use ol_camera::ViewChoice;
+use ol_combat::{GuardResult, npc::Tactics};
+use ol_combat_bevy::npc::{NpcEngage, NpcTuning, TacticsBook};
+use ol_combat_bevy::{EnemyBars, HitLanded, Taken};
+use ol_console_bevy::ol_tunables_bevy::Value;
+use ol_fx::{FxPlace, FxRequest};
 
 use crate::combat::PlayerCombat;
 use crate::tests::{action, mock};
@@ -41,7 +41,7 @@ fn stage(view: ViewChoice, guards: bool) -> (App, Entity, Entity) {
         }));
         told.lit.extend(bars.target.and_then(|t| t.taken));
     });
-    for mut cam in app.world_mut().query::<&mut sf_camera_bevy::PlayerCamera>().iter_mut(app.world_mut()) {
+    for mut cam in app.world_mut().query::<&mut ol_camera_bevy::PlayerCamera>().iter_mut(app.world_mut()) {
         cam.settings.view = view;
     }
     let sheet = app.world().resource::<PlayerCombat>().sheet.clone().unwrap();
@@ -146,14 +146,14 @@ fn a_real_blow_lights_the_foes_bar_and_a_miss_does_not() {
         set(&mut app, "combat.hud.taken.fade_s", Value::Float(0.0));
         frames(&mut app, 2);
         let hit = strike(&mut app, npc, 1, 6)[0].1;
-        let pool = app.world().get::<sf_combat_bevy::Combatant>(npc).unwrap().fighter.vitals.health;
+        let pool = app.world().get::<ol_combat_bevy::Combatant>(npc).unwrap().fighter.vitals.health;
         let lit = std::mem::take(&mut app.world_mut().resource_mut::<Told>().lit);
         assert_eq!(lit.len(), if on { 13 } else { 0 }, "{view:?} {on}: 0.2 s from the blow's own tick");
         for t in lit {
             assert!((t.from - 1.0).abs() < 1e-5 && ((t.from - t.to) * pool.max - hit.damage.total()).abs() < 1e-3, "{t:?} of {hit:?}");
         }
-        let far = app.world().get::<sf_action_bevy::ActionBody>(npc).unwrap().loco.position.offset(bevy_math::Vec3::Z * 2.0);
-        app.world_mut().get_mut::<sf_action_bevy::ActionBody>(npc).unwrap().loco.position = far;
+        let far = app.world().get::<ol_action_bevy::ActionBody>(npc).unwrap().loco.position.offset(bevy_math::Vec3::Z * 2.0);
+        app.world_mut().get_mut::<ol_action_bevy::ActionBody>(npc).unwrap().loco.position = far;
         let before = app.world().resource::<Log>().hits.len();
         strike(&mut app, npc, usize::MAX, 1);
         assert_eq!((app.world().resource::<Log>().hits.len(), app.world().resource::<Told>().lit.len()), (before, 0), "a miss");

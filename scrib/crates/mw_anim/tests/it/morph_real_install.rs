@@ -4,8 +4,8 @@
 
 use mw_anim::{Animation, KfAnimImporter};
 use mw_install::MorrowindInstall;
-use sf_anim::AnimImporter;
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim::AnimImporter;
+use ol_vfs::{Vfs, VfsPath};
 
 fn install() -> Option<Vfs> {
     let Ok((install, _)) = MorrowindInstall::detect(None) else {

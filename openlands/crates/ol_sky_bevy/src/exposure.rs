@@ -1,4 +1,4 @@
-//! The one owner of the camera's exposure (exposure-tonemap.md "Exposure", `sf_sky::exposure`): every
+//! The one owner of the camera's exposure (exposure-tonemap.md "Exposure", `ol_sky::exposure`): every
 //! camera that shows the sky ([`crate::SkyCamera`]) or states its place ([`CameraPlace`]).
 //!
 //! `Exposure` is always the place's reference EV100 (or the fixed one). In the `auto` mode the camera
@@ -18,10 +18,10 @@ use bevy_ecs::prelude::*;
 use bevy_image::Image;
 use bevy_post_process::auto_exposure::{AutoExposure, AutoExposureAnchor, AutoExposurePlugin, AutoExposureState};
 use bevy_render::render_resource::{Extent3d, TextureDimension, TextureFormat};
-use sf_sky::exposure::{self, Anchor, ExposureMode, ExposurePlace, ExposureSettings, meter_weight};
-use sf_sky::{ExposureRange, RenderPath};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world_bevy::{FadePhase, FadeTransition};
+use ol_sky::exposure::{self, Anchor, ExposureMode, ExposurePlace, ExposureSettings, meter_weight};
+use ol_sky::{ExposureRange, RenderPath};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world_bevy::{FadePhase, FadeTransition};
 
 use crate::{ActiveRenderPath, CurrentSky, SkyCamera, SkyConfig, SkySystems};
 

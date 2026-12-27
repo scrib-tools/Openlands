@@ -10,15 +10,15 @@ use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use mw_environment_bevy::water::Water;
 use mw_environment_bevy::water_network::NetworkStatus;
-use sf_coords::WorldPos;
-use sf_scenekit_bevy::sf_scenekit::Kit;
-use sf_terrain_bevy::sf_terrain::{TileCoord, layer_id};
-use sf_world_bevy::WorldspaceRegistry;
-use sf_water::{WaterQuery, WaterSample, WaterWorld};
+use ol_coords::WorldPos;
+use ol_scenekit_bevy::ol_scenekit::Kit;
+use ol_terrain_bevy::ol_terrain::{TileCoord, layer_id};
+use ol_world_bevy::WorldspaceRegistry;
+use ol_water::{WaterQuery, WaterSample, WaterWorld};
 
 const LEVEL: &str = "coast-lab";
 
-fn level() -> Arc<sf_level::Level> {
+fn level() -> Arc<ol_level::Level> {
     Arc::new(crate::level::find(LEVEL).expect("the coast lab parses and validates").1)
 }
 
@@ -27,15 +27,15 @@ fn status(app: &App) -> &NetworkStatus {
 }
 
 /// The level's land and water as the game adds them, run until the water rests; kept in `store`.
-fn at_rest(level: &Arc<sf_level::Level>, store: &sf_bake::Store) -> App {
+fn at_rest(level: &Arc<ol_level::Level>, store: &ol_bake::Store) -> App {
     let ws = crate::level::worldspace(LEVEL);
     let mut app = App::new();
-    app.add_plugins((MinimalPlugins, AssetPlugin::default(), sf_tunables_bevy::TunablesPlugin))
+    app.add_plugins((MinimalPlugins, AssetPlugin::default(), ol_tunables_bevy::TunablesPlugin))
         .init_asset::<Mesh>()
         .init_asset::<StandardMaterial>()
         .init_asset::<Image>()
         .init_resource::<WorldspaceRegistry>()
-        .init_resource::<sf_water_bevy::RestBodies>()
+        .init_resource::<ol_water_bevy::RestBodies>()
         .insert_resource(Water { world: WaterWorld::new(), time: 0.0 });
     crate::level::land::add(&mut app, level, &ws, store);
     WorldspaceRegistry::ensure_in(app.world_mut(), &ws);
@@ -53,7 +53,7 @@ fn at_rest(level: &Arc<sf_level::Level>, store: &sf_bake::Store) -> App {
 #[test]
 fn the_coast_lab_is_terrain_land_a_sea_a_lake_and_a_river() {
     let level = level();
-    assert_eq!(level.land_draw, sf_level::LandDraw::Terrain, "the coast land draws through the terrain");
+    assert_eq!(level.land_draw, ol_level::LandDraw::Terrain, "the coast land draws through the terrain");
     let land = level.land.as_ref().expect("a land");
     assert_eq!(land.ground_layer.as_deref(), Some("ai_grass_02"));
     assert_eq!(land.rock_layer.as_deref(), Some("rock_coastal"));
@@ -102,7 +102,7 @@ fn the_coast_labs_river_rests_from_the_lake_to_the_sea() {
     let level = level();
     let ws = crate::level::worldspace(LEVEL);
     let dir = tempfile::tempdir().expect("a folder");
-    let store = sf_bake::Store::open(dir.path()).expect("a store");
+    let store = ol_bake::Store::open(dir.path()).expect("a store");
     let app = at_rest(&level, &store);
     let solved = status(&app);
     let rest = solved.rest.clone().expect("at rest");
@@ -129,10 +129,10 @@ fn the_coast_labs_river_rests_from_the_lake_to_the_sea() {
     assert!(river_velocity > 0.05, "the river runs: {river_velocity:.3} m/s");
     // J4 reach: the resting river reached the water level map's rest bodies, and its flattened rest field
     // samples the query's level and current at mid river.
-    let rest_bodies = app.world().resource::<sf_water_bevy::RestBodies>();
+    let rest_bodies = app.world().resource::<ol_water_bevy::RestBodies>();
     let rest = rest_bodies.bodies().iter().find_map(|b| match &b.source {
-        sf_water_bevy::RestBodySource::Network(rest) => Some(rest),
-        sf_water_bevy::RestBodySource::Shape(_) => None,
+        ol_water_bevy::RestBodySource::Network(rest) => Some(rest),
+        ol_water_bevy::RestBodySource::Shape(_) => None,
     });
     let rest = rest.expect("the resting river is in the map's rest bodies");
     let sampled = rest.sample(DVec2::new(110.0, 105.0)).expect("the rest field has the river at mid river");
@@ -172,7 +172,7 @@ fn the_coast_labs_river_rests_from_the_lake_to_the_sea() {
 #[test]
 fn every_levels_layer_names_are_in_the_real_layer_table() {
     let Some(bake) = mw_testkit::bake() else { return };
-    let baked = sf_terrain_bevy::sf_terrain::bake::BakedTerrain::new(bake.store.clone(), &bake.manifest, mw_bake::world::exterior());
+    let baked = ol_terrain_bevy::ol_terrain::bake::BakedTerrain::new(bake.store.clone(), &bake.manifest, mw_bake::world::exterior());
     let table = baked.layer_table().expect("the bake has a layer table").expect("it decodes");
     let known: std::collections::HashSet<String> = table.layers.iter().map(|l| l.record.to_ascii_lowercase()).collect();
     let mut checked = 0;
@@ -192,8 +192,8 @@ fn the_coast_labs_scene_loads_terrain_sea_network_and_panel() {
     let level = level();
     let ws = crate::level::worldspace(LEVEL);
     let dir = tempfile::tempdir().expect("a folder");
-    let store = sf_bake::Store::open(dir.path()).expect("a store");
-    let manifest = sf_bake::Manifest::default();
+    let store = ol_bake::Store::open(dir.path()).expect("a store");
+    let manifest = ol_bake::Manifest::default();
     // Terrain: the level's provider serves its worldspace and its layer maps name the three layer records
     // (grass and sand on the beach's tile, rock on the headland's); that the bake holds those records is
     // `every_levels_layer_names_are_in_the_real_layer_table`.
@@ -231,10 +231,10 @@ fn the_coast_labs_scene_loads_terrain_sea_network_and_panel() {
     let layer = under.expect("the beach under the window has a layer");
     assert_eq!(layer, "sand", "the layer under the shore window");
     let look = mw_environment_bevy::terrain_shading::surface_look(mw_world::terrain::surface_for(layer, "").id.as_str());
-    assert_eq!(look, sf_terrain_bevy::sf_terrain::SurfaceLook::Sand, "the layer's surface type is sand");
-    let mut shadings = sf_terrain_bevy::sf_terrain::LayerShadings::default();
+    assert_eq!(look, ol_terrain_bevy::ol_terrain::SurfaceLook::Sand, "the layer's surface type is sand");
+    let mut shadings = ol_terrain_bevy::ol_terrain::LayerShadings::default();
     shadings.with_surfaces([(layer.to_owned(), look)]);
-    assert_eq!(shadings.of(layer).surface, Some(sf_terrain_bevy::sf_terrain::SurfaceLook::Sand), "the terrain material sees sand");
+    assert_eq!(shadings.of(layer).surface, Some(ol_terrain_bevy::ol_terrain::SurfaceLook::Sand), "the terrain material sees sand");
     // Scene entry.
     let scenes = mw_base::GAME.text("scenes.ron");
     assert!(scenes.contains("name: \"level-coast\""), "scene level-coast");
@@ -244,14 +244,14 @@ fn the_coast_labs_scene_loads_terrain_sea_network_and_panel() {
 
 /// "No texture anywhere" (owner look 2026-12-20): every layer id of the coast lab's tiles, as the game's terrain
 /// provider gives them, resolves to its own slice of the real bake's layer arrays (the table the terrain material
-/// draws with, `sf_terrain_bevy` `slots`), never the fallback slot 0 nor the fill layer.
+/// draws with, `ol_terrain_bevy` `slots`), never the fallback slot 0 nor the fill layer.
 #[test]
 fn the_coast_labs_layer_ids_resolve_to_their_slices_of_the_real_layer_arrays() {
     let Some(bake) = mw_testkit::bake() else { return };
     let level = level();
     let ws = crate::level::worldspace(LEVEL);
     let tiles = crate::level::terrain::provider(&level, &ws, &bake.store, &bake.manifest).expect("a Terrain level has tiles");
-    let cap = sf_terrain_bevy::sf_terrain::LayerCap { max_edge: Some(sf_terrain_bevy::sf_terrain::LayerCap::MIN_EDGE), budget: None };
+    let cap = ol_terrain_bevy::ol_terrain::LayerCap { max_edge: Some(ol_terrain_bevy::ol_terrain::LayerCap::MIN_EDGE), budget: None };
     let arrays = tiles.layers_capped(None, &cap).expect("the level's provider gives the bake's layer arrays").expect("they decode");
     let table = &arrays.table;
     let fill = table.fill_layer.and_then(|id| table.slice_of(id));
@@ -278,25 +278,25 @@ fn the_coast_labs_layer_ids_resolve_to_their_slices_of_the_real_layer_arrays() {
 #[test]
 fn the_camera_row_offers_the_levels_cameras_and_moves_the_view() {
     use bevy_camera_controller::free_camera::{FreeCamera, FreeCameraState};
-    use sf_scenekit_bevy::sf_scenekit::KitValue;
-    use sf_scenekit_bevy::{ActiveKit, KitActions};
+    use ol_scenekit_bevy::ol_scenekit::KitValue;
+    use ol_scenekit_bevy::{ActiveKit, KitActions};
 
     let level = level();
     let mut app = App::new();
-    app.add_plugins(sf_tunables_bevy::TunablesPlugin).init_resource::<sf_scenekit_bevy::KitToast>();
+    app.add_plugins(ol_tunables_bevy::TunablesPlugin).init_resource::<ol_scenekit_bevy::KitToast>();
     crate::level::kit::add(&mut app, Some(LEVEL));
     let kit = app.world().resource::<ActiveKit>().kit.clone();
-    let row = kit.rows().find(|r| matches!(r, sf_scenekit_bevy::sf_scenekit::Row::Choice { options_from: Some(f), .. } if f == crate::level::kit::CAMERAS)).expect("a camera row").clone();
-    assert_eq!(kit.rows().next().map(sf_scenekit_bevy::sf_scenekit::Row::id), Some(row.id()), "the camera row is the panel's first");
+    let row = kit.rows().find(|r| matches!(r, ol_scenekit_bevy::ol_scenekit::Row::Choice { options_from: Some(f), .. } if f == crate::level::kit::CAMERAS)).expect("a camera row").clone();
+    assert_eq!(kit.rows().next().map(ol_scenekit_bevy::ol_scenekit::Row::id), Some(row.id()), "the camera row is the panel's first");
     assert!(app.world().resource::<KitActions>().has_options(crate::level::kit::CAMERAS));
-    let offered = sf_scenekit_bevy::resolved(app.world(), &row);
-    let sf_scenekit_bevy::sf_scenekit::Row::Choice { options, .. } = offered else { unreachable!() };
+    let offered = ol_scenekit_bevy::resolved(app.world(), &row);
+    let ol_scenekit_bevy::ol_scenekit::Row::Choice { options, .. } = offered else { unreachable!() };
     let names: Vec<_> = level.cameras.iter().map(|c| c.name.clone()).collect();
     assert!(names.len() >= 2 && options == names, "the options are the level's cameras: {options:?}");
 
     let cam = app.world_mut().spawn((Transform::default(), GlobalTransform::default(), FreeCamera::default(), FreeCameraState::default())).id();
     let want = &level.cameras[1];
-    let msg = sf_scenekit_bevy::press(app.world_mut(), row.id(), Some(KitValue::Index(1))).expect("the row presses");
+    let msg = ol_scenekit_bevy::press(app.world_mut(), row.id(), Some(KitValue::Index(1))).expect("the row presses");
     assert!(msg.contains(&want.name), "the toast names the camera: {msg}");
     let t = app.world().get::<Transform>(cam).unwrap();
     assert!((t.translation - want.eye).length() < 1e-3, "{:?} vs {:?}", t.translation, want.eye);

@@ -1,4 +1,4 @@
-//! Bevy shell for [`sf_ai`] (`docs/specs/ai.md`). Slice AI3 is the debugger, built before any
+//! Bevy shell for [`ol_ai`] (`docs/specs/ai.md`). Slice AI3 is the debugger, built before any
 //! behaviour so every later slice can be watched the day it lands (UE's Gameplay Debugger, Guerrilla's
 //! in-game HTN view): nothing in game decides yet (AI4 directives, AI6 executors, AI7 drives), so
 //! today it shows what the trace store holds and says so when that is nothing.
@@ -10,7 +10,7 @@
 //! - [`AiActor`]: the stable [`ActorKey`] of an entity the AI runs (placement or spawn id, never the
 //!   `Entity`); [`AiSelected`]: the actor the overlay shows; [`AiDirectives`]: every actor's
 //!   directive stack by key (AI4), the `sf/ai` save section's state ([`ai_save`] / [`ai_load`],
-//!   AI5; `sf_save_bevy::sections::ai` registers it, so this crate needs no save dependency).
+//!   AI5; `ol_save_bevy::sections::ai` registers it, so this crate needs no save dependency).
 //! - Console (`console.md`): `ai.select [id|off]` (no id: the console's click-selection, feature
 //!   `debug`), `ai.trace [n] [id]`, `ai.directives [id]` (AI4: the stack, top first),
 //!   `ai.tiers` (provisional until the AI9 allocator), `ai.stats`;
@@ -22,15 +22,15 @@
 //!   ([`sight`]); components, tunables and record kinds in [`perception`]; light exposure (`AI8d2`)
 //!   from the host's [`AiLightInputs`] in [`light`]; the target's visibility from crime's
 //!   [`AiDetectionRules`] and its [`AiVisibilityFactors`] (`LW4b1`) in [`detection`]; hearing (`AI8c1`): [`NoiseEvent`]s to the
-//!   listeners' meters through the host's [`NoisePropagation`] (`AI8c3`: through doors by the [`sf_nav_bevy::NavWorldGraph`]), in [`hearing`].
-//! - Tiers (AI9b): [`AiAllocPlugin`] (added by [`AiPlugin`]) runs the `sf_ai` tier allocator on the
+//!   listeners' meters through the host's [`NoisePropagation`] (`AI8c3`: through doors by the [`ol_nav_bevy::NavWorldGraph`]), in [`hearing`].
+//! - Tiers (AI9b): [`AiAllocPlugin`] (added by [`AiPlugin`]) runs the `ol_ai` tier allocator on the
 //!   fixed tick over the simulated set and writes each actor's [`AiTier`] and [`AiAllocStats`];
 //!   the host writes [`AiInView`] and [`AiPin`]; tunables `sim.cpu_tier`, `ai.alloc.*` in [`alloc`].
 //! - Tier 0 (AI10c1): [`AiLogicalPlugin`] (added by [`AiPlugin`]) keeps the logical states in
 //!   [`AiLogical`] (tier 0 in fact iff stored), holds queued bodies at tier 0 and builds the
 //!   promotion queue; the game steps and promotes through [`AiTierZero`] in [`logical`].
 //!   Schedules (`AI11c`): the game inserts [`AiSchedules`] (its rules + calendar); [`AiTierZero`]
-//!   steps tier 0 through [`sf_ai::ScheduledEnv`], so window edges are tier-0 events.
+//!   steps tier 0 through [`ol_ai::ScheduledEnv`], so window edges are tier-0 events.
 //!   Tiers 1-2 (`AI11d`): the game's system in [`AiScheduleSystems::Edges`] calls
 //!   [`AiScheduleTick::apply`] ([`schedule`]).
 //! - BRP: [`brp_trace`] answers [`BRP_TRACE_METHOD`] with the store as JSON. This crate doesn't add
@@ -49,11 +49,11 @@ use bevy_app::{App, Plugin};
 use bevy_ecs::prelude::*;
 use serde::Deserialize;
 use serde_json::{Value, json};
-use sf_ai::{
+use ol_ai::{
     ActorKey, AiSave, DirectiveStack, LoadReport, Library, MethodId, OperatorId, PlanOutcome, StateKeys, TaskId, Trace,
     SavedLogical, TraceNames, TraceStore, format_directives, format_trace_with,
 };
-use sf_records::RecordDb;
+use ol_records::RecordDb;
 
 pub mod alloc;
 pub mod barks;
@@ -240,7 +240,7 @@ mod think_tests;
 mod tier_tests;
 
 /// The BRP method [`brp_trace`] answers.
-pub const BRP_TRACE_METHOD: &str = "sf_ai/trace";
+pub const BRP_TRACE_METHOD: &str = "ol_ai/trace";
 
 /// Lines `ai.trace` prints when no count is given.
 pub const DEFAULT_TRACE_LINES: usize = 8;
@@ -321,7 +321,7 @@ impl Default for AiLibrary {
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct AiActor(pub ActorKey);
 
-/// Every actor's directive stack (AI4; `sf_ai::directive`), keyed by [`ActorKey`]: the host's one
+/// Every actor's directive stack (AI4; `ol_ai::directive`), keyed by [`ActorKey`]: the host's one
 /// copy, whether or not the actor's entity is spawned (AI5). Tier 0 keeps every actor logically
 /// alive in every worldspace, so a stack never unloads with its cell and streaming can't
 /// disagree with a save; an [`AiActor`] entity finds its stack by key. The `sf/ai` section
@@ -401,7 +401,7 @@ impl AiDirectives {
                     Ok(stack) => {
                         self.stacks.insert(actor, stack);
                     }
-                    Err(e) => log::error!(target: "sf_ai", "sf/ai: actor {}: {e}; record defaults instead", actor_hex(actor)),
+                    Err(e) => log::error!(target: "ol_ai", "sf/ai: actor {}: {e}; record defaults instead", actor_hex(actor)),
                 }
             }
             if let Some(l) = a.logical {
@@ -412,7 +412,7 @@ impl AiDirectives {
     }
 }
 
-/// `get` of the `sf/ai` section (`sf_save_bevy::sections::ai`): every directive stack, every
+/// `get` of the `sf/ai` section (`ol_save_bevy::sections::ai`): every directive stack, every
 /// tier-0 state ([`AiLogical`]) and every hostility list ([`AiHostilities`], `AI15a2`); `None` when
 /// there are none, so a world without AI writes no section (and loads back as one).
 pub fn ai_save(world: &World) -> Option<AiSave> {
@@ -458,23 +458,23 @@ pub struct AiSelected(pub Option<ActorKey>);
 /// game's behaviour (e.g. its searcher); a game that wants it drawn inserts and updates this
 /// component, and nothing here reads it otherwise (presentation never feeds gameplay). Optional.
 #[derive(Component, Clone, Copy, Debug, PartialEq)]
-pub struct AiDebugGoal(pub sf_coords::WorldPos);
+pub struct AiDebugGoal(pub ol_coords::WorldPos);
 
 fn empty_library() -> Library {
-    Library::from_defs(std::iter::empty(), std::iter::empty(), &StateKeys::new(), &sf_ai::Operators::new())
+    Library::from_defs(std::iter::empty(), std::iter::empty(), &StateKeys::new(), &ol_ai::Operators::new())
         .expect("an empty HTN library always builds")
 }
 
 /// Builds the HTN library from `db`'s `sf.ai.task` / `sf.ai.method` records (registered with
-/// `sf_ai::register_kinds` before mods load) against the vocabulary the executors and
+/// `ol_ai::register_kinds` before mods load) against the vocabulary the executors and
 /// perception declare, and stores it in [`AiLibrary`]. On errors it logs one `error` line per
-/// problem (target `sf_ai`, text from [`report_lines`]), keeps an **empty** library (NPCs plan
+/// problem (target `ol_ai`, text from [`report_lines`]), keeps an **empty** library (NPCs plan
 /// nothing rather than half a library) and returns `false`; the app keeps running.
-pub fn load_library(world: &mut World, db: &RecordDb, keys: &StateKeys, operators: &sf_ai::Operators) -> bool {
+pub fn load_library(world: &mut World, db: &RecordDb, keys: &StateKeys, operators: &ol_ai::Operators) -> bool {
     let (library, report) = match Library::build(db, keys, operators) {
         Ok(library) => {
             log::info!(
-                target: "sf_ai",
+                target: "ol_ai",
                 "HTN library: {} tasks, {} methods",
                 library.task_count(),
                 library.method_count()
@@ -483,7 +483,7 @@ pub fn load_library(world: &mut World, db: &RecordDb, keys: &StateKeys, operator
         }
         Err(report) => {
             for line in report_lines(&report) {
-                log::error!(target: "sf_ai", "{line}");
+                log::error!(target: "ol_ai", "{line}");
             }
             (empty_library(), Some(report))
         }
@@ -614,8 +614,8 @@ pub fn outcome_name(outcome: PlanOutcome) -> String {
     snake_name(&outcome)
 }
 
-/// A unit enum's serde name (`snake_case` in `sf_ai`). Through serde rather than a `match`, so a
-/// variant `sf_ai` adds later (`AI2b` backtracking, ...) prints without a change here.
+/// A unit enum's serde name (`snake_case` in `ol_ai`). Through serde rather than a `match`, so a
+/// variant `ol_ai` adds later (`AI2b` backtracking, ...) prints without a change here.
 pub(crate) fn snake_name<T: serde::Serialize>(value: &T) -> String {
     match serde_json::to_value(value) {
         Ok(Value::String(s)) => s,
@@ -650,7 +650,7 @@ pub fn brp_trace(world: &World, params: Option<Value>) -> Result<Value, String> 
         }
         None => None,
     };
-    let traces = &world.get_resource::<AiTraces>().ok_or("sf_ai: AiPlugin is not in this app")?.0;
+    let traces = &world.get_resource::<AiTraces>().ok_or("ol_ai: AiPlugin is not in this app")?.0;
     let selected = world.get_resource::<AiSelected>().and_then(|s| s.0);
     let mut actors = Vec::new();
     for (actor, trace) in traces.iter().filter(|(a, _)| only.is_none_or(|o| o == *a)) {
@@ -674,8 +674,8 @@ pub fn brp_trace(world: &World, params: Option<Value>) -> Result<Value, String> 
 /// the error is mapped. In the app that owns BRP:
 ///
 /// ```ignore
-/// RemotePlugin::default().with_method_main(sf_ai_bevy::BRP_TRACE_METHOD,
-///     |In(p): In<Option<Value>>, w: &World| sf_ai_bevy::brp_trace_system(In(p), w)
+/// RemotePlugin::default().with_method_main(ol_ai_bevy::BRP_TRACE_METHOD,
+///     |In(p): In<Option<Value>>, w: &World| ol_ai_bevy::brp_trace_system(In(p), w)
 ///         .map_err(|message| BrpError { code: error_codes::INVALID_PARAMS, message, data: None }))
 /// ```
 pub fn brp_trace_system(In(params): In<Option<Value>>, world: &World) -> Result<Value, String> {

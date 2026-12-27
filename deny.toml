@@ -1,5 +1,5 @@
-# cargo-deny policy for the Scrib workspace (superfargoth + bevyrrowind): `cargo deny check` from the
-# repo root (superfargoth/README.md "Dependency policy").
+# cargo-deny policy for the Scrib workspace (openlands + scrib): `cargo deny check` from the
+# repo root (openlands/README.md "Dependency policy").
 # Config reference: https://embarkstudios.github.io/cargo-deny/checks/cfg.html
 
 [graph]
@@ -30,7 +30,7 @@ ignore = [
 
 [licenses]
 version = 2
-# Ours is GPL-3.0-or-later (superfargoth/CLAUDE.md "Crate licences", owner 2026-10-25): GPL-3.0-compatible licences
+# Ours is GPL-3.0-or-later (openlands/CLAUDE.md "Crate licences", owner 2026-10-25): GPL-3.0-compatible licences
 # only. GPL-2.0-only (incompatible) and AGPL (network clause) are never listed.
 allow = [
     "GPL-3.0-only",
@@ -52,7 +52,7 @@ allow = [
 ]
 confidence-threshold = 0.93
 # MPL-2.0 is allowed only for unmodified crates.io dependencies (owner decision 2026-10-11), and only
-# for the crates named here, all pulled in by `bevy_flair` (sf_ui_css). A new MPL crate fails the check
+# for the crates named here, all pulled in by `bevy_flair` (ol_ui_css). A new MPL crate fails the check
 # until it is reviewed and added. Never patch or vendor these (`[patch.crates-io]`, vendor/).
 exceptions = [
     { crate = "cssparser", allow = ["MPL-2.0"] },
@@ -60,7 +60,7 @@ exceptions = [
     { crate = "cssparser-macros", allow = ["MPL-2.0"] },
     { crate = "dtoa-short", allow = ["MPL-2.0"] },
     { crate = "selectors", allow = ["MPL-2.0"] },
-    # The game (bevyrrowind app): `dirs` (bake cache dir) pulls option-ext through dirs-sys, and the
+    # The game (scrib app): `dirs` (bake cache dir) pulls option-ext through dirs-sys, and the
     # Bevy `mp3` feature pulls Symphonia's MP3 decoder. Unmodified crates.io deps, same rule as above.
     { crate = "option-ext", allow = ["MPL-2.0"] },
     { crate = "symphonia", allow = ["MPL-2.0"] },

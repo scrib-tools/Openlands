@@ -1,4 +1,4 @@
-//! Projectiles that stay in the bodies they struck (combat-delivery.md "Stick, in a body"): the shell of [`sf_combat::lodge`].
+//! Projectiles that stay in the bodies they struck (combat-delivery.md "Stick, in a body"): the shell of [`ol_combat::lodge`].
 //!
 //! - **Which**: a flight that ends on a body, with a spec that says so (`Impacts::body`), waits until its hit is accepted: a
 //!   [`HitLanded`] with its token on that body, which can come ticks later. No guard met it: [`ShotTaken`]. Guarded, or never
@@ -18,11 +18,11 @@ use bevy_camera::visibility::Visibility;
 use bevy_ecs::prelude::*;
 use bevy_math::{Affine3A, Quat, Vec3};
 use bevy_transform::components::{GlobalTransform, Transform};
-use sf_combat::lodge::{self, BodyJoint, FLESH_M, Lodging, MAX_LODGED, MAX_LODGED_PER_BODY, OFF_AXIS};
-use sf_combat::projectile::{End, Ended, Touch};
-use sf_combat::stuck::over_cap;
-use sf_combat::{GuardResult, SocketSource};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_combat::lodge::{self, BodyJoint, FLESH_M, Lodging, MAX_LODGED, MAX_LODGED_PER_BODY, OFF_AXIS};
+use ol_combat::projectile::{End, Ended, Touch};
+use ol_combat::stuck::over_cap;
+use ol_combat::{GuardResult, SocketSource};
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::{CombatData, CombatSystems, Combatant, HitLanded};
 

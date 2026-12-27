@@ -3,16 +3,16 @@
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
-use sf_action::{ActionState, CharacterId, PlayerId, RuleKey};
-use sf_camera_bevy::PlayerCamera;
-use sf_combat_bevy::CombatData;
-use sf_coords::WorldPos;
-use sf_death_bevy::DeathCycle;
-use sf_interaction_bevy::InteractionSettings;
-use sf_level::{Level, Spawn};
-use sf_physics_bevy::PhysicsFocus;
-use sf_player_bevy::{PlayerSpawn, view_of};
-use sf_ui_bevy::UiKeymap;
+use ol_action::{ActionState, CharacterId, PlayerId, RuleKey};
+use ol_camera_bevy::PlayerCamera;
+use ol_combat_bevy::CombatData;
+use ol_coords::WorldPos;
+use ol_death_bevy::DeathCycle;
+use ol_interaction_bevy::InteractionSettings;
+use ol_level::{Level, Spawn};
+use ol_physics_bevy::PhysicsFocus;
+use ol_player_bevy::{PlayerSpawn, view_of};
+use ol_ui_bevy::UiKeymap;
 
 use crate::fight::{self, Cast, Figure};
 use crate::{ActiveLevel, Feel, controls, foes, usable};
@@ -102,7 +102,7 @@ impl Entrance<'_, '_> {
         }
         controls::spawn(&mut self.commands, &self.controls.0, body);
         // A fresh one too: it cuts to the new place.
-        let mut camera = view_of(body, sf_camera::Look::new(yaw, 0.0));
+        let mut camera = view_of(body, ol_camera::Look::new(yaw, 0.0));
         camera.params.orbit.distance.normal = self.feel.distance;
         if let Ok(mut old) = self.cameras.single_mut() {
             *old = camera;

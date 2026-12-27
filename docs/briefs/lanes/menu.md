@@ -1,8 +1,8 @@
 **FIRST, 25th 12:00: the talk screen, before every other row.** The owner called today's "atrociously ugly" and picked from a sketch: "Golden column could work, but it's best to offer the ability to switch to future players", "the bar can be shown but it should be named differently [...] 'disposition' or something like that." Branch `claude/after-talk` from `origin/claude/after`; into `claude/after` by 15:30.
-1. **The layout is a file.** Where the person's words, the topics, the services, the bar and goodbye stand, how wide, framed or not, on which side the camera leaves the person: one layout sheet or record per layout, one more layout needs a file and no Rust. Today it is Rust: `SHARES`, `CLEAR`, `ground()` in `superfargoth/crates/sf_ui_screens/src/dialogue.rs`.
+1. **The layout is a file.** Where the person's words, the topics, the services, the bar and goodbye stand, how wide, framed or not, on which side the camera leaves the person: one layout sheet or record per layout, one more layout needs a file and no Rust. Today it is Rust: `SHARES`, `CLEAR`, `ground()` in `openlands/crates/ol_ui_screens/src/dialogue.rs`.
 2. **`golden column`, the default:** the person stands at the left, seen from the front and lit; at the right one framed column with the words on top, topics and services in the same frame, goodbye at its foot. Nothing over the face. Readable at 720p and 4K, by mouse, keys and pad.
 3. **Options, Interface: "Conversation layout"**, changed live. Then the second, `face to face`: the words as a subtitle below, topics beside the person. Then the third, `band`: face above, one wide frame below. The first must be good before the second begins.
-4. **The bar** (`ui.dialogue.standing`) on by default, named "Disposition", with its number; today only the number shows (`dialogue-standing` in `l10n/en/bevyrrowind.ftl`).
+4. **The bar** (`ui.dialogue.standing`) on by default, named "Disposition", with its number; today only the number shows (`dialogue-standing` in `l10n/en/scrib.ftl`).
 5. Colours and frames come from the theme; lane `screens` makes the golden one now (`claude/after-golden`), do not touch its files. A scene in the sample with a made-up person and all three layouts on its panel.
 
 # V1, READY by 2026-12-24 20:00, before everything else (owner, 2026-12-24, 17:20): three small rows on #22
@@ -20,10 +20,10 @@ Your order: `docs/briefs/lane-menu/ORDER.md` on the branch `claude/lane-menu`. I
 # New first row (2026-12-23, 14:30), before what is left of your order: the first start
 The owner answered the sheet about the first start (it exists only on the laptop; what you need is here). It counts for version 1: READY by 2026-12-24 20:00.
 - **Decided by the owner:** it happens inside the game, no separate launcher. While it prepares, the player sees the progress only. No making of a character there, now or later: that happens in the world.
-- **Not yours:** the preparation itself (`bevyrrowind bake`, 19 minutes today, "none of that has ever been optimized"). It is being made much faster at the same time, by others: do not
-  edit the steps in `mw_bake`, nor `sf_bake`'s planner and store. Put no number of minutes in any text: the time left is always computed.
-- **Before you build:** `bevyrrowind/docs/specs/setup.md` (a draft: correct it with these decisions; downloads, licences and mod list import are not part of this row), the heading "What bakes
-  when" of `superfargoth/docs/specs/bake.md`, `mw_install/src/lib.rs` (it already finds Steam, GOG and the registry), the check at the start in `apps/bevyrrowind/src/main.rs` ("no baked products").
+- **Not yours:** the preparation itself (`scrib bake`, 19 minutes today, "none of that has ever been optimized"). It is being made much faster at the same time, by others: do not
+  edit the steps in `mw_bake`, nor `ol_bake`'s planner and store. Put no number of minutes in any text: the time left is always computed.
+- **Before you build:** `scrib/docs/specs/setup.md` (a draft: correct it with these decisions; downloads, licences and mod list import are not part of this row), the heading "What bakes
+  when" of `openlands/docs/specs/bake.md`, `mw_install/src/lib.rs` (it already finds Steam, GOG and the registry), the check at the start in `apps/scrib/src/main.rs` ("no baked products").
 
 What the player gets:
 1. A start without prepared data opens this screen instead of the menu. Found: the folder is shown, one button starts. Not found: it says where it looked, and a folder can be picked, typed or
@@ -34,11 +34,11 @@ What the player gets:
 4. Nothing changed: straight to the menu. A mod was added or removed: the same screen, for that part only. From Options: "Prepare again".
 
 How it is cut:
-- The framework (`superfargoth/`) gets a list of steps as data (a check, an action, required or not), a small type for progress (stage, done, total, seconds; sent from a background thread, with
+- The framework (`openlands/`) gets a list of steps as data (a check, an action, required or not), a small type for progress (stage, done, total, seconds; sent from a background thread, with
   a way to stop) and the screen, in the theme, by mouse, keys and pad. It names no game. Morrowind's steps and texts are the adapter's and its files (Fluent).
 - `mw_boot_bevy/src/bake.rs` `run` only reports each phase's begin, count and end to that type and asks it whether to stop: small edits, in a commit of their own, because the others change this file too.
 - Tests with made-up steps: not found, wrong folder, a failure and another try, stopped and gone on, nothing to do, one more step added by a file alone. A clickable sketch under `docs/reviews/`.
-- The command `bevyrrowind bake` stays as it is for developers, with the same progress as lines.
+- The command `scrib bake` stays as it is for developers, with the same progress as lines.
 In two slices, each READY for itself: first the steps, the progress and the screen with made-up steps; then the real ones.
 
 # New row (2026-12-23, 22:35), right after the first start: character creation exactly as in the original
@@ -51,6 +51,6 @@ The owner's answer to the sheet of 946dbf14f: "we should port the exact same as 
   so one line changes it.
 - **Slice 2, the opening:** the original's own scripts open them, on the ship and in the census office (`EnableNameMenu`, `EnableRaceMenu`, `EnableClassMenu`, `EnableBirthMenu`, `EnableStatReviewMenu` and what the
   chargen scripts need besides). No such instruction was found in our Rust code by name on 2026-12-23: check first, then add them to the script runner. New Game then starts on the ship.
-- It is content and adapter work in `bevyrrowind/`; the framework names no game. Today's tabbed screen stays, switchable in the record file, and is what version 1 ships with unless a slice is READY and green by
+- It is content and adapter work in `scrib/`; the framework names no game. Today's tabbed screen stays, switchable in the record file, and is what version 1 ships with unless a slice is READY and green by
   2026-12-24 20:00. Tests: each way to a class, going back, the same numbers as OpenMW for a race, class and sign. No looks until the owner's sitting on the 25th.
 

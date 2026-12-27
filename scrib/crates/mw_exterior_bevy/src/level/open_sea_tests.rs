@@ -2,14 +2,14 @@
 //! no land and no shore, deep water under both cameras. Reach: the panel binds the game's catalog and has the camera row,
 //! the scene turns whitecaps on at its start, and the game's own row leaves them off.
 
-use sf_scenekit_bevy::sf_scenekit::{Kit, Row};
-use sf_tunables_bevy::overrides::{apply_overrides, parse_set};
-use sf_tunables_bevy::{SetBy, Value};
+use ol_scenekit_bevy::ol_scenekit::{Kit, Row};
+use ol_tunables_bevy::overrides::{apply_overrides, parse_set};
+use ol_tunables_bevy::{SetBy, Value};
 
 const LEVEL: &str = "open-sea";
 const SCENE: &str = "level-open-sea";
 
-fn level() -> sf_level::Level {
+fn level() -> ol_level::Level {
     crate::level::find(LEVEL).expect("the open-sea level parses and validates").1
 }
 
@@ -64,7 +64,7 @@ fn the_open_seas_panel_binds_and_whitecaps_are_on_by_the_scene_only() {
     assert!(kit.quick_keys().is_empty(), "panel only, no keys");
     assert_eq!(kit.checks.iter().map(|c| c.id.as_str()).collect::<Vec<_>>(), ["WA-47"]);
     // The game's value: off. The scene's command line turns them on.
-    let get = |store: &sf_tunables_bevy::sf_tunables::Tunables, name: &str| store.get(store.id(name).unwrap_or_else(|| panic!("{name}"))).clone();
+    let get = |store: &ol_tunables_bevy::ol_tunables::Tunables, name: &str| store.get(store.id(name).unwrap_or_else(|| panic!("{name}"))).clone();
     let records = mw_base::GAME.text("records/tunables.ron");
     for name in ["water.whitecaps", "water.sea_far_waves", "water.crest_light", "water.sea_long_swell"] {
         let row = &records[records.find(&format!("id: \"{name}\"")).expect("the game's row")..];

@@ -2,7 +2,7 @@
 //! wait, travel, training, jail).
 //!
 //! Ported from `OpenMW` (GPL-3.0, fine in this repo) `apps/openmw/mwmechanics/aiwander.cpp` at
-//! commit `b8285cc95d19e080fe0532f9f5154b0c3f727735` (`bevyrrowind/docs/specs/ai-adapter.md`
+//! commit `b8285cc95d19e080fe0532f9f5154b0c3f727735` (`scrib/docs/specs/ai-adapter.md`
 //! "Fast-forward (rest, wait)"), with `pathgrid.cpp` (`PathgridGraph::isPointConnected`,
 //! `getNeighbouringPoints`) at the same commit:
 //! - [`allowed_positions`] is `fillAllowedPositions` (:865-922) with `addNonPathGridAllowedPoints`,
@@ -11,7 +11,7 @@
 //!   component of the node nearest the spawn; exactly one such node adds the spawn and one point
 //!   along each of its edges; then the position closest to the spawn is removed (it is "where the
 //!   actor already is": the roll never picks it).
-//! - [`MorrowindFastForward`] (`sf_ai::FastForwardRules`, its body [`MorrowindFastForward::place`]) is
+//! - [`MorrowindFastForward`] (`ol_ai::FastForwardRules`, its body [`MorrowindFastForward::place`]) is
 //!   `AiWander::fastForward` (:770-849): the front directive
 //!   only, a `StayNear` with a radius above 0; one `rollDice` over the allowed positions; when an
 //!   actor stands within 60 units of the pick, a random neighbour of the pathgrid node nearest the
@@ -37,12 +37,12 @@
 use std::sync::Arc;
 
 use mw_world::convert::meters;
-use sf_ai::{
+use ol_ai::{
     ActivityRef, ActorKey, DirectiveDone, DirectiveStack, FastForwardRules, LogicalCtx, LogicalState,
 };
-use sf_coords::WorldPos;
-use sf_ids::GameInstant;
-use sf_world::Location;
+use ol_coords::WorldPos;
+use ol_ids::GameInstant;
+use ol_world::Location;
 
 use crate::pathgrid::{CellKey, PathGraph, PathGrids};
 
@@ -127,7 +127,7 @@ impl MorrowindFastForward {
     }
 
     /// The rule ([`FastForwardRules::after_fast_forward`]): call once after `state` was stepped to
-    /// the span's end (`state.at`), as `sf_ai::fast_forward` does. A placed actor is left a `StayNear` waiter at its new point at
+    /// the span's end (`state.at`), as `ol_ai::fast_forward` does. A placed actor is left a `StayNear` waiter at its new point at
     /// `state.at` (no route, progress 0, activity `Wait`), its `until` rebuilt by a `step` to the
     /// same instant. Anything but a wanderer is left as tier 0 stepped it.
     pub fn place(

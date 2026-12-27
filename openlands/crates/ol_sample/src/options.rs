@@ -1,14 +1,14 @@
-//! The options and the keys: the engine's screens (`sf_ui_screens`) over rows that are tunables (`sf_ui_bevy::TunableRowsPlugin`,
+//! The options and the keys: the engine's screens (`ol_ui_screens`) over rows that are tunables (`ol_ui_bevy::TunableRowsPlugin`,
 //! `records/options.ron`) and over the keymap. What the player changed is kept beside the saves, per game, as they are.
 
 use bevy::prelude::*;
-use sf_mods::Profile;
-use sf_save_bevy::SaveConfig;
-use sf_tunables_bevy::Tunables;
-use sf_ui::{SettingsStore, UiRegistry};
-use sf_ui_bevy::{TunableRowsPlugin, UiKeymap, UiProfile, UiRegistryRes, UiSettingsStore, keep_tunable_rows};
-use sf_ui_screens::open_options::open_keybinds;
-use sf_ui_screens::{OptionsChange, OptionsEvent, ScreenSystems};
+use ol_mods::Profile;
+use ol_save_bevy::SaveConfig;
+use ol_tunables_bevy::Tunables;
+use ol_ui::{SettingsStore, UiRegistry};
+use ol_ui_bevy::{TunableRowsPlugin, UiKeymap, UiProfile, UiRegistryRes, UiSettingsStore, keep_tunable_rows};
+use ol_ui_screens::open_options::open_keybinds;
+use ol_ui_screens::{OptionsChange, OptionsEvent, ScreenSystems};
 
 use crate::controls::CONTEXT;
 

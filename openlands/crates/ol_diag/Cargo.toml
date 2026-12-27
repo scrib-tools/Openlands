@@ -1,6 +1,6 @@
 [package]
-name = "sf_diag"
-description = "Benchmark and diagnostics core for superfargoth: counters, frame stats, gates, reports, camera paths"
+name = "ol_diag"
+description = "Benchmark and diagnostics core for openlands: counters, frame stats, gates, reports, camera paths"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

@@ -4,10 +4,10 @@ use std::time::Duration;
 
 use bevy_ecs::system::RunSystemOnce;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
-use sf_effects_bevy::SourceTableRes;
-use sf_effects_bevy::sf_effects::Range;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_ui_screens::ComposeOption;
+use ol_effects_bevy::SourceTableRes;
+use ol_effects_bevy::ol_effects::Range;
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_ui_screens::ComposeOption;
 
 use super::*;
 use crate::created::CreatedRecords;
@@ -173,8 +173,8 @@ fn a_spell_whose_words_no_longer_fit_stays_in_the_book() {
     assert!(!source(&app, &id).unwrap().effects.is_empty(), "the words fit again, and so does the spell");
 }
 
-fn magic_rows(app: &mut App) -> Vec<sf_ui_screens::ListRow> {
-    app.world_mut().query::<&sf_ui_screens::ListScreen>().single(app.world()).unwrap().model.rows().cloned().collect()
+fn magic_rows(app: &mut App) -> Vec<ol_ui_screens::ListRow> {
+    app.world_mut().query::<&ol_ui_screens::ListScreen>().single(app.world()).unwrap().model.rows().cloned().collect()
 }
 
 /// The owner, 2026-12-25: anywhere outside a fight, and free. The world waits meanwhile, and the new spell is ready all the same.
@@ -189,7 +189,7 @@ fn the_magic_window_makes_a_spell_that_is_ready_though_the_world_waits() {
     ticks(&mut app);
     let first = magic_rows(&mut app).remove(0);
     assert_eq!((first.name.as_str(), first.act.as_str(), first.muted), ("Make a spell", "Make a spell", false));
-    app.world_mut().write_message(sf_ui_screens::ListRowChosen { screen: MAGIC.into(), key: first.key.clone() });
+    app.world_mut().write_message(ol_ui_screens::ListRowChosen { screen: MAGIC.into(), key: first.key.clone() });
     ticks(&mut app);
     assert!(is_open(&app));
     say_words(&mut app, &["Self", "Mend"]);
@@ -220,17 +220,17 @@ fn the_magic_window_makes_a_spell_that_is_ready_though_the_world_waits() {
 #[test]
 fn nobody_makes_a_spell_in_a_fight() {
     use crate::magic_window::{MAGIC, MagicOpen};
-    use sf_ai_bevy::{AiActor, AiHostilities};
+    use ol_ai_bevy::{AiActor, AiHostilities};
     let mut app = app();
     say_words(&mut app, &["Self", "Mend"]);
     assert!(shown_now(&mut app).ready);
     app.init_resource::<AiHostilities>();
-    let key = sf_rpg::ActorKey(7);
+    let key = ol_rpg::ActorKey(7);
     app.world_mut().spawn(AiActor(key));
-    let now = sf_ai::PerceptClock { tick: 0, tick_s: 1.0 / 60.0 };
-    let cfg = sf_ai_bevy::AiCombatConfig::default().0;
-    let target = sf_ai::PerceptTarget::Player(HOST_KEY);
-    let _ = app.world_mut().resource_mut::<AiHostilities>().entry(key).add(target, sf_ai::HostileReason::Script, now, &cfg);
+    let now = ol_ai::PerceptClock { tick: 0, tick_s: 1.0 / 60.0 };
+    let cfg = ol_ai_bevy::AiCombatConfig::default().0;
+    let target = ol_ai::PerceptTarget::Player(HOST_KEY);
+    let _ = app.world_mut().resource_mut::<AiHostilities>().entry(key).add(target, ol_ai::HostileReason::Script, now, &cfg);
     ticks(&mut app);
     let now = shown_now(&mut app);
     assert!(!now.ready && now.note.contains("fighting"), "{now:?}");
@@ -242,7 +242,7 @@ fn nobody_makes_a_spell_in_a_fight() {
     ticks(&mut app);
     let first = magic_rows(&mut app).remove(0);
     assert!(first.muted && first.detail.notes[0].contains("fighting"));
-    app.world_mut().write_message(sf_ui_screens::ListRowChosen { screen: MAGIC.into(), key: first.key });
+    app.world_mut().write_message(ol_ui_screens::ListRowChosen { screen: MAGIC.into(), key: first.key });
     ticks(&mut app);
     assert!(!is_open(&app));
 }

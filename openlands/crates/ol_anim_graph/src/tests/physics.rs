@@ -1,6 +1,6 @@
 //! The physics stage runs after the procedural ops (pose audit F4 / S5): a ragdoll fading in
 //! over a walk with its leg ops on. Sanity asserts only; the foot's distance to the ragdoll's
-//! foot is printed. `cargo test -p sf_anim_graph --all-features --lib physics -- --nocapture`.
+//! foot is printed. `cargo test -p ol_anim_graph --all-features --lib physics -- --nocapture`.
 
 use super::*;
 
@@ -36,14 +36,14 @@ fn physics_blends_after_the_ops() {
             None => x,
         })
         .collect();
-    let mut phys_model = sf_anim::ModelPose::new(rest.len());
+    let mut phys_model = ol_anim::ModelPose::new(rest.len());
     let mut phys_local = LocalPose::new(rest.len());
     for (j, &t) in physics.iter().enumerate() {
         phys_local.set(j, t);
     }
-    sf_anim::local_to_model(&rig.skeleton, &phys_local, &mut phys_model, &glam::Affine3A::IDENTITY);
+    ol_anim::local_to_model(&rig.skeleton, &phys_local, &mut phys_model, &glam::Affine3A::IDENTITY);
     let (foot, hand) = (rig.joint("foot_l"), rig.joint("hand_l"));
-    let mut model = sf_anim::ModelPose::new(rest.len());
+    let mut model = ol_anim::ModelPose::new(rest.len());
     let (warm, fade) = (60usize, 18usize); // 1 s of walking, then 0.3 s at 60 Hz
     let mut checked_half = false;
     for k in 0..warm + fade + 12 {
@@ -73,7 +73,7 @@ fn physics_blends_after_the_ops() {
         }
         checked_half |= (w - 0.5).abs() < 1e-6;
         // The model pose follows the final local pose.
-        sf_anim::local_to_model(&rig.skeleton, &out.pose, &mut model, &glam::Affine3A::IDENTITY);
+        ol_anim::local_to_model(&rig.skeleton, &out.pose, &mut model, &glam::Affine3A::IDENTITY);
         assert!(out.model.translation(foot).distance(model.translation(foot)) < 1e-5, "stale model pose");
         if k >= warm {
             let d = out.model.translation(foot).distance(phys_model.translation(foot));

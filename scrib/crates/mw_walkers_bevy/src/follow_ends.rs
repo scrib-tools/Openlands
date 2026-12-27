@@ -13,10 +13,10 @@
 use std::collections::BTreeMap;
 
 use bevy_ecs::prelude::*;
-use sf_ai::{DirectiveId, DirectiveKind, DirectiveSource, DirectiveStack};
-use sf_ai_bevy::AiDirectives;
-use sf_ids::ActorKey;
-use sf_world::Location;
+use ol_ai::{DirectiveId, DirectiveKind, DirectiveSource, DirectiveStack};
+use ol_ai_bevy::AiDirectives;
+use ol_ids::ActorKey;
+use ol_world::Location;
 
 /// The end points of the follow orders scripts gave (module docs).
 #[derive(Resource, Clone, Debug, Default, PartialEq)]

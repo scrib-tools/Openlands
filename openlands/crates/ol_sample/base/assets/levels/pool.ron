@@ -1,4 +1,4 @@
-// A pool to swim in, 4 m deep: `cargo run -p sf_sample pool`. Its water is one line, `water`; the basin is boxes round a floor (a `Ground` is
+// A pool to swim in, 4 m deep: `cargo run -p ol_sample pool`. Its water is one line, `water`; the basin is boxes round a floor (a `Ground` is
 // only 1 m thick). Format: start.ron.
 (
     name: "pool",

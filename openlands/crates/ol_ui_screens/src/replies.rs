@@ -1,8 +1,8 @@
 //! The quick-reply panel on the HUD (quick-replies.md "Presentation", DQ-39d): under the bark
-//! subtitle (the toast column, `sf_ui_bevy::notify`), bottom-centre, one row per option
+//! subtitle (the toast column, `ol_ui_bevy::notify`), bottom-centre, one row per option
 //! (`<key> <label>`) and one shrinking bar over the offer's window. A picked row stays
 //! highlighted, an ignored panel fades, then it closes: the view-model
-//! ([`sf_rpg_ui::ReplyPanel`]) decides, this widget only draws it. The panel never takes the
+//! ([`ol_rpg_ui::ReplyPanel`]) decides, this widget only draws it. The panel never takes the
 //! cursor, the camera or the clock.
 //!
 //! The game's reply host writes [`ReplyPanelView`] (a new panel per offer, the host's tick, the
@@ -17,10 +17,10 @@ use bevy_ecs::prelude::*;
 use bevy_text::TextColor;
 use bevy_time::Time;
 use bevy_ui::prelude::*;
-use sf_rpg::rules::DialogueTick;
-use sf_rpg_ui::ReplyPanel;
-use sf_ui::ActionRef;
-use sf_ui_bevy::{GamepadFamily, InputMode, UiKeymap, UnderToasts};
+use ol_rpg::rules::DialogueTick;
+use ol_rpg_ui::ReplyPanel;
+use ol_ui::ActionRef;
+use ol_ui_bevy::{GamepadFamily, InputMode, UiKeymap, UnderToasts};
 
 use crate::hud::HudScreen;
 use crate::kit::{GAP, reading_width};
@@ -88,7 +88,7 @@ pub(crate) fn spawn_reply_panel(mut commands: Commands, colors: Res<ScreenColors
         let panel = commands
             .spawn((
                 part("sf-hud-replies"),
-                sf_ui_bevy::HudPart::new("hud.replies"),
+                ol_ui_bevy::HudPart::new("hud.replies"),
                 UnderToasts,
                 Node {
                     position_type: PositionType::Absolute,
@@ -265,7 +265,7 @@ fn spawn_row(commands: &mut Commands, rows: Entity, shown: &ShownRow, look: RowL
     let row = commands
         .spawn((
             Name::new("sf-hud-replies-row"),
-            sf_ui_bevy::UiPart("sf-hud-replies-row"),
+            ol_ui_bevy::UiPart("sf-hud-replies-row"),
             classes("sf-hud-replies-row", &[("picked", *picked), ("passed", passed), ("disabled", *too_far)]),
             Node {
                 column_gap: text_px(GAP[1] * 2.0),

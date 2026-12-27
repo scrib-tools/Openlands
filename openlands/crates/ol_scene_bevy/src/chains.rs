@@ -1,5 +1,5 @@
 //! A chain's geometry on the Bevy side: its `scene.chains` product (an
-//! `sf_model` `.sfmesh`, read by `sf_model_bevy`'s loader), one mesh per
+//! `ol_model` `.sfmesh`, read by `ol_model_bevy`'s loader), one mesh per
 //! chain level, and its material.
 
 use std::collections::HashMap;
@@ -9,9 +9,9 @@ use bevy_asset::{AssetId, AssetServer, Assets, Handle, LoadState, RecursiveDepen
 use bevy_ecs::prelude::Resource;
 use bevy_mesh::Mesh;
 use bevy_pbr::StandardMaterial;
-use sf_model_bevy::{CookedModelAsset, baked_path};
-use sf_scene::{CHAINS_EXT, CHAINS_STEP, ChainEntry};
-use sf_world_bevy::ModelMaterials;
+use ol_model_bevy::{CookedModelAsset, baked_path};
+use ol_scene::{CHAINS_EXT, CHAINS_STEP, ChainEntry};
+use ol_world_bevy::ModelMaterials;
 
 /// One resident chain's assets, held by `SpaceState::chains` at the chain's slot.
 #[derive(Clone, Debug)]
@@ -32,7 +32,7 @@ pub struct ChainAssets {
 
 impl ChainAssets {
     /// Whether its instances blend into the ground under `rules`.
-    pub fn blends(&self, rules: &sf_world::terrain_blend::TerrainBlendRules) -> bool {
+    pub fn blends(&self, rules: &ol_world::terrain_blend::TerrainBlendRules) -> bool {
         rules.blends(&self.model, self.y.1 - self.y.0)
     }
 
@@ -58,13 +58,13 @@ pub struct MaterialMaker<'a> {
     pub materials: &'a mut Assets<StandardMaterial>,
     pub cache: &'a mut ChainMaterials,
     pub mapper: &'a ModelMaterials,
-    pub fold: Option<sf_world_bevy::matclass::FoldRules>,
+    pub fold: Option<ol_world_bevy::matclass::FoldRules>,
 }
 
 /// The chain's material: its product's `materials[0]` through
 /// [`ModelMaterials`] and, unless matclass is off, `matclass::fold`, made once
 /// per `ChainEntry::material_key`. The same steps in the same order as
-/// `sf_world_bevy`'s `build_template`, so a chain's material folds into the
+/// `ol_world_bevy`'s `build_template`, so a chain's material folds into the
 /// class its entity-path twin does.
 pub fn chain_material(
     maker: &mut MaterialMaker<'_>,
@@ -80,7 +80,7 @@ pub fn chain_material(
             let desc = asset.materials.first().cloned().unwrap_or_default();
             let mut made = (mapper.0)(&desc, asset_server);
             if let Some(rules) = *fold {
-                sf_world_bevy::matclass::fold(&mut made, rules);
+                ol_world_bevy::matclass::fold(&mut made, rules);
             }
             materials.add(made)
         })

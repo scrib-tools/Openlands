@@ -9,7 +9,7 @@ use std::borrow::Cow;
 use bevy_math::{DVec2, IVec3, UVec4, Vec4};
 use bevy_render::render_resource::encase::UniformBuffer;
 use bevy_render::render_resource::ShaderType;
-use sf_water::level_map::{Axis, LevelMapLayout, Strip};
+use ol_water::level_map::{Axis, LevelMapLayout, Strip};
 use wesl::syntax::{ModulePath, PathOrigin};
 use wgpu::util::DeviceExt;
 
@@ -78,7 +78,7 @@ struct Twin;
 
 impl wesl::Resolver for Twin {
     fn resolve_source<'a>(&'a self, path: &ModulePath) -> Result<Cow<'a, str>, wesl::error::ResolveError> {
-        if matches!(&path.origin, PathOrigin::Package(p) if p == "sf_water_bevy") && path.components == ["shaders", "level_map_test"] {
+        if matches!(&path.origin, PathOrigin::Package(p) if p == "ol_water_bevy") && path.components == ["shaders", "level_map_test"] {
             return Ok(Cow::Borrowed(HARNESS));
         }
         Files.resolve_source(path)
@@ -89,7 +89,7 @@ impl wesl::Resolver for Twin {
 }
 
 fn compile_module(device: &wgpu::Device, components: &[&str]) -> wgpu::ShaderModule {
-    let path = ModulePath { origin: PathOrigin::Package("sf_water_bevy".into()), components: components.iter().map(|s| (*s).to_string()).collect() };
+    let path = ModulePath { origin: PathOrigin::Package("ol_water_bevy".into()), components: components.iter().map(|s| (*s).to_string()).collect() };
     let options = wesl::CompileOptions { imports: true, condcomp: true, visibility: false, strip: true, ..Default::default() };
     let wgsl = wesl::compile(&path, &options, &Twin).unwrap_or_else(|e| panic!("{}", e.diagnostic().render_plain())).to_string();
     device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("level map"), source: wgpu::ShaderSource::Wgsl(Cow::Owned(wgsl)) })

@@ -22,7 +22,7 @@ mod save;
 #[cfg(test)]
 mod tests;
 
-use sf_records::{RecordDb, RecordError};
+use ol_records::{RecordDb, RecordError};
 
 pub use anchors::{RecallAnchors, RecallPlan, plan_recall};
 pub use gates::*;

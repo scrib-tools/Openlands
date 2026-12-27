@@ -1,4 +1,4 @@
-// superfargoth patch (own, GS: change detection): new file.
+// openlands patch (own, GS: change detection): new file.
 //! Per-batch cache of resolved geometry ranges, so that
 //! `prepare_gpu_batched_mesh_draws` resolves a batch's ranges against the
 //! `MeshAllocator` and `RenderMaterialBindings` only when something they depend

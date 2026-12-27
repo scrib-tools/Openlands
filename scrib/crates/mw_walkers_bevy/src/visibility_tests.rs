@@ -1,5 +1,5 @@
 //! Headless App tests of the player's visibility (`MA18`, [`crate::visibility`]) through the game's
-//! sight wiring ([`crate::sight::add`] on `sf_physics_bevy::Physics`): the player body (`PlayerBody`
+//! sight wiring ([`crate::sight::add`] on `ol_physics_bevy::Physics`): the player body (`PlayerBody`
 //! with its `ActionBody` and `ActionCharacter`, its mode set by hand: no chooser in the app) and the
 //! host's sheet (`PlayerCharacter` + `Stats` on a one-stat table). The dim room is an interior whose
 //! ambient puts the player in half light, as the perception lab's dark lane does.
@@ -13,22 +13,22 @@ use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use mw_game_core::player::{HOST_KEY, PlayerBody, PlayerCharacter};
-use sf_action::{ActionState, CharacterId, CharacterParams, Mode, RuleKey};
-use sf_action_bevy::{ActionBody, ActionCharacter};
-use sf_ai::{PerceptTarget, Stance, StatId};
-use sf_ai_bevy::{AiActor, AiAwareness, AiLightExposure, AiVisibilityFactors};
-use sf_controller::Locomotion;
-use sf_controller_bevy::{Mover, MoverParams};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_ids::ActorKey;
-use sf_physics::{BodyDesc, Layer, PhysicsParams, PhysicsWorlds, ShapeRef};
-use sf_physics_bevy::Physics;
-use sf_stats_bevy::sf_stats::{
+use ol_action::{ActionState, CharacterId, CharacterParams, Mode, RuleKey};
+use ol_action_bevy::{ActionBody, ActionCharacter};
+use ol_ai::{PerceptTarget, Stance, StatId};
+use ol_ai_bevy::{AiActor, AiAwareness, AiLightExposure, AiVisibilityFactors};
+use ol_controller::Locomotion;
+use ol_controller_bevy::{Mover, MoverParams};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_ids::ActorKey;
+use ol_physics::{BodyDesc, Layer, PhysicsParams, PhysicsWorlds, ShapeRef};
+use ol_physics_bevy::Physics;
+use ol_stats_bevy::ol_stats::{
     ApplyCtx, Cause, CauseKind, Inputs, Settle, Sheet, StatDef, StatIdx, StatKind, StatOp, StatOwner, StatTable, TestModel,
 };
-use sf_stats_bevy::{StatTableRes, Stats};
-use sf_world::WorldspaceId;
-use sf_world_bevy::ActiveWorldspace;
+use ol_stats_bevy::{StatTableRes, Stats};
+use ol_world::WorldspaceId;
+use ol_world_bevy::ActiveWorldspace;
 
 use super::SNEAK_SKILL;
 use crate::light_inputs::LightRecords;
@@ -88,7 +88,7 @@ fn sheet(app: &mut App) -> Entity {
     let mut s = Sheet::new(&table);
     let ctx = ApplyCtx { owner, cause: Cause { kind: CauseKind::Rules, source: None, tick: 0 }, inputs: &inputs };
     let ops = [StatOp::SetBase { stat: SNEAK_IDX, value: SNEAK }];
-    assert_eq!(sf_stats_bevy::sf_stats::apply(&table, &rules, &mut s, &ops, &ctx, &mut Vec::new()), 0);
+    assert_eq!(ol_stats_bevy::ol_stats::apply(&table, &rules, &mut s, &ops, &ctx, &mut Vec::new()), 0);
     s.settle(&table, &rules, &inputs, Settle::NewCharacter);
     app.insert_resource(StatTableRes(Arc::new(table)));
     app.world_mut().spawn((PlayerCharacter { key: HOST_KEY }, Stats::new(owner, s, inputs))).id()
@@ -98,7 +98,7 @@ fn sheet(app: &mut App) -> Entity {
 fn guard(app: &mut App) -> Entity {
     let params = MoverParams::default();
     app.world_mut()
-        .spawn((Mover::new(WorldPos::ORIGIN, 0.0, params, WorldPos::ORIGIN), AiActor(ActorKey(7)), crate::sight::observer(params.height), sf_ai_bevy::AiWatchful))
+        .spawn((Mover::new(WorldPos::ORIGIN, 0.0, params, WorldPos::ORIGIN), AiActor(ActorKey(7)), crate::sight::observer(params.height), ol_ai_bevy::AiWatchful))
         .id()
 }
 
@@ -206,8 +206,8 @@ fn measure_awareness_standing_and_sneaking_in_half_light() {
 
 /// The concern kinds on the board, sorted.
 fn concern_kinds(app: &App) -> Vec<String> {
-    let feeds = app.world().resource::<sf_ai_bevy::AiConcernFeeds>();
-    let board = app.world().resource::<sf_ai_bevy::AiConcernBoard>();
+    let feeds = app.world().resource::<ol_ai_bevy::AiConcernFeeds>();
+    let board = app.world().resource::<ol_ai_bevy::AiConcernBoard>();
     let mut v: Vec<String> = board.board.iter().map(|c| feeds.table.name(c.kind).unwrap().to_owned()).collect();
     v.sort();
     v
@@ -218,9 +218,9 @@ fn concern_kinds(app: &App) -> Vec<String> {
 /// player, known by the guard who sees it, and both end when the weapon is sheathed and the player stands up.
 #[test]
 fn the_players_drawn_weapon_and_sneak_become_concerns_and_end_with_them() {
-    use sf_ai::ConcernObject;
-    use sf_character::Readiness;
-    use sf_character_bevy::CharacterReadiness;
+    use ol_ai::ConcernObject;
+    use ol_character::Readiness;
+    use ol_character_bevy::CharacterReadiness;
     let mut app = app(false);
     let _ = guard(&mut app);
     let p = player(&mut app, Mode::Normal);
@@ -232,7 +232,7 @@ fn the_players_drawn_weapon_and_sneak_become_concerns_and_end_with_them() {
     app.world_mut().entity_mut(avatar).insert(CharacterReadiness(Readiness::Drawn));
     app.update();
     assert_eq!(concern_kinds(&app), ["weapon_drawn"]);
-    let board = app.world().resource::<sf_ai_bevy::AiConcernBoard>();
+    let board = app.world().resource::<ol_ai_bevy::AiConcernBoard>();
     let drawn = board.board.iter().next().unwrap();
     assert_eq!(drawn.object, Some(ConcernObject::Actor(PLAYER)));
     assert!(drawn.knows_culprit(ActorKey(7)), "the guard facing the player saw it");
@@ -247,8 +247,8 @@ fn the_players_drawn_weapon_and_sneak_become_concerns_and_end_with_them() {
 
 #[test]
 fn states_list_each_shown_state_exactly() {
-    use sf_ai_bevy::{ACTOR_SNEAKING, ACTOR_WEAPON_DRAWN, AiActorStates};
-    use sf_character::Readiness;
+    use ol_ai_bevy::{ACTOR_SNEAKING, ACTOR_WEAPON_DRAWN, AiActorStates};
+    use ol_character::Readiness;
     use crate::actor_states::states;
     assert_eq!(states(Mode::Normal, Readiness::Sheathed), AiActorStates(vec![]));
     assert_eq!(states(Mode::Normal, Readiness::Drawn), AiActorStates(vec![ACTOR_WEAPON_DRAWN]));
@@ -264,10 +264,10 @@ fn states_list_each_shown_state_exactly() {
 #[test]
 #[allow(clippy::default_trait_access)] // the slot's SmallVecs: this crate does not depend on smallvec
 fn standing_by_a_guards_bed_becomes_loitering_with_the_guard_as_owner() {
-    use sf_ai_bevy::{AiLoiterConfig, AiOwnedNear};
-    use sf_interaction_bevy::sf_interaction::{ChangeOwner, Frame, IndexedSlot, KindTag, SlotRef, TagFilter, TagId};
-    use sf_interaction_bevy::{ChangeOwners, ChangeOwnership, InteractionIndex};
-    use sf_world::PlacementId;
+    use ol_ai_bevy::{AiLoiterConfig, AiOwnedNear};
+    use ol_interaction_bevy::ol_interaction::{ChangeOwner, Frame, IndexedSlot, KindTag, SlotRef, TagFilter, TagId};
+    use ol_interaction_bevy::{ChangeOwners, ChangeOwnership, InteractionIndex};
+    use ol_world::PlacementId;
     let mut app = app(false);
     let _ = guard(&mut app);
     let p = player(&mut app, Mode::Normal);
@@ -302,7 +302,7 @@ fn standing_by_a_guards_bed_becomes_loitering_with_the_guard_as_owner() {
         app.update();
     }
     assert_eq!(concern_kinds(&app), ["loitering"]);
-    let board = app.world().resource::<sf_ai_bevy::AiConcernBoard>();
+    let board = app.world().resource::<ol_ai_bevy::AiConcernBoard>();
     let c = board.board.iter().next().unwrap();
     assert_eq!((c.owner, c.owner_group), (Some(ActorKey(7)), None));
     assert!(c.knows_culprit(ActorKey(7)), "the guard facing the player saw it");
@@ -316,7 +316,7 @@ fn standing_by_a_guards_bed_becomes_loitering_with_the_guard_as_owner() {
 /// as owner, so its own temperament picks the rung; it ends when the guard steps away.
 #[test]
 fn standing_in_a_guards_face_becomes_crowding_with_the_guard_as_owner() {
-    use sf_ai_bevy::{AiPersonalSpace, AiPersonalSpaceConfig};
+    use ol_ai_bevy::{AiPersonalSpace, AiPersonalSpaceConfig};
     let mut app = app(false);
     let g = guard(&mut app);
     let p = player(&mut app, Mode::Normal);
@@ -329,7 +329,7 @@ fn standing_in_a_guards_face_becomes_crowding_with_the_guard_as_owner() {
         app.update();
     }
     assert_eq!(concern_kinds(&app), ["crowding"]);
-    let board = app.world().resource::<sf_ai_bevy::AiConcernBoard>();
+    let board = app.world().resource::<ol_ai_bevy::AiConcernBoard>();
     assert_eq!(board.board.iter().next().unwrap().owner, Some(ActorKey(7)));
     app.world_mut().get_mut::<Mover>(g).unwrap().loco.position = WorldPos::ORIGIN;
     app.update();

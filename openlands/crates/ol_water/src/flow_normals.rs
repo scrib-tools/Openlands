@@ -19,7 +19,7 @@
 //!   `sqrt(w0² + w1²)` (Heitz & Neyret 2018; formula read in Burley, "On Histogram-Preserving Blending", JCGT 8(4) 2019, eq. 2).
 //!   [`current_share`] calms the pattern with the current.
 //!
-//! The fragment shader's twins are in `sf_water_bevy`'s `water_material.wesl`.
+//! The fragment shader's twins are in `ol_water_bevy`'s `water_material.wesl`.
 
 use rustfft::num_complex::Complex32;
 use rustfft::{Fft, FftPlanner};

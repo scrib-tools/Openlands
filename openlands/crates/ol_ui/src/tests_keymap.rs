@@ -352,7 +352,7 @@ fn profile_tables_hold_only_changed_devices() {
     assert_eq!(again.bound(&ui("confirm"), Device::Gamepad), ["pad:South"]);
 
     // Through a profile.
-    let mut profile = sf_mods::Profile::default();
+    let mut profile = ol_mods::Profile::default();
     assert!(k.save_to(&mut profile));
     assert!(!k.save_to(&mut profile), "unchanged");
     let mut third = keymap();

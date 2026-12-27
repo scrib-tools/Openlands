@@ -16,13 +16,13 @@ use bevy_log::{error, warn};
 use bevy_math::{Mat4, Vec3};
 use bevy_time::Time;
 use bevy_transform::components::{GlobalTransform, Transform};
-use sf_coords::WorldPos;
-use sf_fx::{Budget, EffectDef, Emission, EmitterDef, Facing, Light, Load, Shape, Spawn};
-use sf_render_order_bevy::{DrawBand, EyeMedium, Lamp, Landing, LightItem, SceneDepth, SkyIrradiance, TranslucentFog, lamp_light, light_of, light_pairs, strongest, view_ambient};
-use sf_view_bevy::{GameView, Offscreen};
-use sf_wind_bevy::{WindField, WindOrigin};
-use sf_world_bevy::big_space::grid::cell::CellCoord;
-use sf_world_bevy::{WorldPosOf, WorldspaceRoot, to_grid};
+use ol_coords::WorldPos;
+use ol_fx::{Budget, EffectDef, Emission, EmitterDef, Facing, Light, Load, Shape, Spawn};
+use ol_render_order_bevy::{DrawBand, EyeMedium, Lamp, Landing, LightItem, SceneDepth, SkyIrradiance, TranslucentFog, lamp_light, light_of, light_pairs, strongest, view_ambient};
+use ol_view_bevy::{GameView, Offscreen};
+use ol_wind_bevy::{WindField, WindOrigin};
+use ol_world_bevy::big_space::grid::cell::CellCoord;
+use ol_world_bevy::{WorldPosOf, WorldspaceRoot, to_grid};
 
 use crate::effects::{Key, LAMPS, Lamps, Lands, Numbers, Variant};
 use crate::ready::Compiling;
@@ -343,7 +343,7 @@ impl Pool {
     }
 
     /// What runs takes the new numbers. A shader or a card of another kind means another instance; the particles of the old one stay.
-    fn reload(&mut self, library: &sf_fx::Library, server: Option<&AssetServer>) {
+    fn reload(&mut self, library: &ol_fx::Library, server: Option<&AssetServer>) {
         self.said.clear();
         let mut grown: HashMap<u64, (Arc<PlayFx>, Arc<EffectDef>, usize, WorldPos)> = HashMap::new();
         for i in 0..self.runs.len() {
@@ -561,7 +561,7 @@ pub(crate) fn take(
             }
         };
         let Some(effect) = around.library.0.get(&play.effect).cloned() else {
-            pool.say(format!("there is no {} {}", sf_fx::KIND, play.effect.as_str()));
+            pool.say(format!("there is no {} {}", ol_fx::KIND, play.effect.as_str()));
             continue;
         };
         if play.key.is_none() && !effect.ends() && matches!(play.at, FxPlace::World(_)) {

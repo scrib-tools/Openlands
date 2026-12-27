@@ -6,16 +6,16 @@
 //! pelvis is over the seat. Prints the joins (largest joint rotation between a piece's last frame and the
 //! next one's first) and the landing numbers. Every chain of the level is checked on its own furniture: the
 //! hand-fitted one (actor 0) and the MQ22 automatic key-pose one (actor 1, `*.auto.*` slots, green set).
-//! Skips without an install or a bake (run `bevyrrowind bake`).
+//! Skips without an install or a bake (run `scrib bake`).
 
 use std::sync::Arc;
 
 use bevy::math::{Affine3A, Quat, Vec3};
 use mw_bake::anim::AnimLibrary;
-use sf_anim::{Clip, LocalPose, Skeleton};
-use sf_coords::WorldPos;
-use sf_level::{Level, Step};
-use sf_records::RecordId;
+use ol_anim::{Clip, LocalPose, Skeleton};
+use ol_coords::WorldPos;
+use ol_level::{Level, Step};
+use ol_records::RecordId;
 use tes3::esp::{Npc, NpcFlags, Race, RaceFlags};
 
 use super::steps::{Anchor, largest_rotation, root_pose};
@@ -160,8 +160,8 @@ fn check_chain(
     level: &Level,
     chain: &Chain,
     content: &mw_testkit::Vanilla,
-    store: &sf_bake::Store,
-    manifest: &sf_bake::Manifest,
+    store: &ol_bake::Store,
+    manifest: &ol_bake::Manifest,
 ) {
     let actor = &level.actors[chain.actor];
     let steps = actor

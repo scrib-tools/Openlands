@@ -1,13 +1,13 @@
 //! The tunables of a knockdown (feature `ragdoll`; knockdown.md): how long a body stays down and which way it gets up.
-//! The rule is [`sf_ragdoll::rise`]; [`crate::ragdoll`] asks it.
+//! The rule is [`ol_ragdoll::rise`]; [`crate::ragdoll`] asks it.
 
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
-use sf_ragdoll::rise::DownTime;
-use sf_tunables::{AnyDef, Def, Net, Source, Unit, def};
-use sf_tunables_bevy::Tunables;
+use ol_ragdoll::rise::DownTime;
+use ol_tunables::{AnyDef, Def, Net, Source, Unit, def};
+use ol_tunables_bevy::Tunables;
 
-// spec: superfargoth/docs/specs/knockdown.md
+// spec: openlands/docs/specs/knockdown.md
 pub const ENABLED: Def<bool> = def!(bool "body.down.enabled" = false)
     .help("A knocked-down body gets up from the side it lies on, after the time down the values below give; off: always the same way")
     .source(Source::Guess)

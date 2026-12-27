@@ -95,7 +95,7 @@ fn weather_ambient_tint_reaches_the_camera_at_the_same_luminance() {
     app.update();
     let after = light(&app);
     let d = default.to_linear();
-    let lum = sf_sky::luminance(Vec3::new(d.red, d.green, d.blue));
+    let lum = ol_sky::luminance(Vec3::new(d.red, d.green, d.blue));
     let c = after.color.to_linear();
     assert!((Vec3::new(c.red, c.green, c.blue) - Vec3::splat(lum)).abs().max_element() < 1e-6, "{c:?}");
     assert_eq!(after.brightness, before.brightness, "brightness untouched");
@@ -121,12 +121,12 @@ fn night_sky_glow_reaches_the_atmosphere_tied_to_the_floor() {
     let floor = |app: &App| {
         let l = app.world().get::<AmbientLight>(camera).expect("ambient light");
         let c = l.color.to_linear();
-        l.brightness * sf_sky::luminance(Vec3::new(c.red, c.green, c.blue))
+        l.brightness * ol_sky::luminance(Vec3::new(c.red, c.green, c.blue))
     };
     let (z, horizon) = glow(&app);
-    assert!((horizon - sf_sky::NIGHT_SKY_HORIZON_RATIO).abs() < 1e-6);
+    assert!((horizon - ol_sky::NIGHT_SKY_HORIZON_RATIO).abs() < 1e-6);
     assert!(floor(&app) > 0.0, "night floor");
-    assert!((sf_sky::luminance(z) - sf_sky::NIGHT_SKY_GLOW_RATIO * floor(&app)).abs() < 1e-6, "{z}");
+    assert!((ol_sky::luminance(z) - ol_sky::NIGHT_SKY_GLOW_RATIO * floor(&app)).abs() < 1e-6, "{z}");
     let d = SkyRenderOptions::default().ambient_color.to_linear();
     let hue = |c: Vec3| c / c.max_element();
     assert!((hue(z) - hue(Vec3::new(d.red, d.green, d.blue))).abs().max_element() < 1e-5, "no weather hue: the floor's");
@@ -136,7 +136,7 @@ fn night_sky_glow_reaches_the_atmosphere_tied_to_the_floor() {
     app.update();
     let (red, _) = glow(&app);
     assert!((hue(red) - hue(Vec3::new(0.9, 0.1, 0.1))).abs().max_element() < 1e-5, "{red}");
-    assert!((sf_sky::luminance(red) - sf_sky::luminance(z)).abs() < 1e-6);
+    assert!((ol_sky::luminance(red) - ol_sky::luminance(z)).abs() < 1e-6);
 
     app.world_mut().resource_mut::<SkyRenderOptions>().night_sky_glow = false;
     app.update();
@@ -199,9 +199,9 @@ fn budget_app(budget: PointShadowBudget) -> (App, Vec<Entity>) {
 fn budget_app_with_atlas(budget: PointShadowBudget, atlas: bool) -> (App, Vec<Entity>) {
     let mut app = app(0.0);
     {
-        use sf_tunables::Type;
-        let mut tunables = app.world_mut().resource_mut::<sf_tunables_bevy::Tunables>();
-        if let Ok(id) = tunables.id_of(&sf_sky::shadow_atlas::ENABLED) {
+        use ol_tunables::Type;
+        let mut tunables = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
+        if let Ok(id) = tunables.id_of(&ol_sky::shadow_atlas::ENABLED) {
             tunables.set(id.untyped(), atlas.to_value()).expect("bool");
         }
     }
@@ -688,14 +688,14 @@ fn medium_weather_moves_scales_not_the_asset() {
 /// The CPU bake of a medium rebuild (only an atmosphere model change now): P1's per-term unit
 /// LUTs (`bevy_pbr::MediumLutData::bake`, what `GpuScatteringMedium::prepare_asset` runs on the
 /// render thread) against stock Bevy's `falloff x phase x terms` loops, at the default 256².
-/// `cargo test --release -p sf_sky_bevy medium_rebuild_cost -- --ignored --nocapture`
+/// `cargo test --release -p ol_sky_bevy medium_rebuild_cost -- --ignored --nocapture`
 #[test]
 #[ignore = "timing; run in release"]
 #[expect(clippy::cast_precision_loss, reason = "LUT indices")]
 fn medium_rebuild_cost() {
     use bevy_color::ColorToComponents;
     use bevy_math::Vec4;
-    let model = sf_sky::AtmosphereModel::earth();
+    let model = ol_sky::AtmosphereModel::earth();
     let medium = build_medium(&model, 256);
     let runs = 20;
     let start = std::time::Instant::now();
@@ -856,7 +856,7 @@ fn moon_light_follows_the_moonlight_setting() {
     let (dim, _, cascades) = moon(&mut app);
     assert!(dim > 0.0 && dim.is_finite());
     assert_eq!(cascades, MOON_CASCADES.num_cascades);
-    app.world_mut().resource_mut::<SkyConfig>().0.moonlight = sf_sky::Moonlight { full_lux: 100.0, artistic: true };
+    app.world_mut().resource_mut::<SkyConfig>().0.moonlight = ol_sky::Moonlight { full_lux: 100.0, artistic: true };
     app.update();
     let (bright, color, _) = moon(&mut app);
     // One Earth moon of 1 lx: the gain is 100.
@@ -873,7 +873,7 @@ fn the_sky_calendar_follows_the_calendar_view() {
     let default = CalendarView::default();
     assert_eq!(app.world().resource::<SkyConfig>().day_ms(), default.day_ms());
 
-    let record = sf_calendar::Calendar { hours_per_day: 30.0, ..Default::default() };
+    let record = ol_calendar::Calendar { hours_per_day: 30.0, ..Default::default() };
     let view = CalendarView::new(&record).unwrap();
     let day_ms = view.day_ms();
     app.insert_resource(view);
@@ -1097,7 +1097,7 @@ fn the_sky_tells_its_light_by_day_and_only_under_the_sky() {
     eprintln!("noon: clear {clear} lx, overcast {grey} lx, flat {} nits, the old guess {} lx", sky.flat_ambient(), 0.25 * sky.sun.ground_illuminance() * sky.sun.elevation.sin());
     assert!(clear.z > clear.x && clear.min_element() > 0.0, "a clear sky is blue: {clear}");
     assert!(grey.min_element() > 0.0, "{grey}");
-    assert!((sf_sky::luminance(grey) - sky.sun.sky_fill - sky.moon.sky_fill).abs() < 1e-3 * sky.sun.sky_fill, "the same light as the lamps' shadows are weighed by");
+    assert!((ol_sky::luminance(grey) - sky.sun.sky_fill - sky.moon.sky_fill).abs() < 1e-3 * sky.sun.sky_fill, "the same light as the lamps' shadows are weighed by");
 
     app.world_mut().entity_mut(camera).remove::<SkyCamera>();
     app.update();

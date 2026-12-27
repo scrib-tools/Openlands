@@ -1,5 +1,5 @@
 //! Climbing a ladder (`IN43`, `docs/specs/interaction-ladders.md`), pure: where a body is on a ladder's chain and what an
-//! input makes of it. Nothing here knows who climbs: the shell (`sf_interaction_bevy::ladder`) gives a player's stick or
+//! input makes of it. Nothing here knows who climbs: the shell (`ol_interaction_bevy::ladder`) gives a player's stick or
 //! an operator's.
 
 use glam::Vec3;

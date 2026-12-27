@@ -1,4 +1,4 @@
-//! The dev Features panel (slice FS-UI1; spec `superfargoth/docs/specs/feature-switches.md` "Dev
+//! The dev Features panel (slice FS-UI1; spec `openlands/docs/specs/feature-switches.md` "Dev
 //! Features panel"; UE's show flags menu, Unity's Rendering Debugger): every registered feature
 //! switch by category, each row a toggle. Ctrl+F3, release included
 //! ([`crate::keys`], or the game's own key).
@@ -11,7 +11,7 @@
 //!   same way but takes a record, a template and the router's covered-screen rules for a dev
 //!   overlay that needs none of them.
 //! - **Writes the `Console` layer only** (never saved): a row's toggle is
-//!   `sf_console_bevy::features::set_feature` (the console's `toggle`), "reset all" peels the
+//!   `ol_console_bevy::features::set_feature` (the console's `toggle`), "reset all" peels the
 //!   console layer of every switch set there ([`PeelTunable`]), so the preset look comes back.
 //!   The answer line shows under the header. A switch not built this run answers why and changes
 //!   nothing.
@@ -40,8 +40,8 @@ use bevy_ui::prelude::Text;
 use bevy_ui_widgets::Activate;
 use bevy_window::{CursorGrabMode, CursorOptions, PrimaryWindow};
 use bevy_color::Color;
-use sf_scenekit_bevy::{ControlsPause, paused_after};
-use sf_tunables_bevy::{
+use ol_scenekit_bevy::{ControlsPause, paused_after};
+use ol_tunables_bevy::{
     Category, FeatureSwitches, FeatureToggled, Id, PeelTunable, SetBy, TunableSystems, Tunables, TunablesAppExt,
 };
 
@@ -367,7 +367,7 @@ fn set_note(world: &mut World, note: String) {
 fn toggle(world: &mut World, name: &'static str) {
     let answer = if world.contains_resource::<Tunables>() {
         world.resource_scope(|world, tunables: Mut<Tunables>| {
-            sf_console_bevy::features::set_feature(world, &tunables.0, name, None)
+            ol_console_bevy::features::set_feature(world, &tunables.0, name, None)
         })
     } else {
         None

@@ -1,6 +1,6 @@
 //! What the host binds: the mounts' tunables.
 
-use sf_tunables::{AnyDef, Cost, Def, Effect, FeatureSwitch, Group, Source, Unit, def};
+use ol_tunables::{AnyDef, Cost, Def, Effect, FeatureSwitch, Group, Source, Unit, def};
 
 macro_rules! knob {
     ($(#[$doc:meta])* $name:ident, $id:literal = $default:literal, $lo:literal..$hi:literal, $unit:ident, $help:literal) => {
@@ -37,6 +37,6 @@ knob!(/// The whistle on a button that does something else at a tap.
 pub const TUNABLES: &[&dyn AnyDef] = &[&MOUNTS_ENABLED, &MOUNTS_CLIMB_S, &MOUNTS_HIPS, &MOUNTS_SIT_BLEND_S, &MOUNTS_HANDS_APART_M, &MOUNTS_STRIDE, &MOUNTS_SWING_DEG, &MOUNTS_CALL_M, &MOUNTS_GIVE_UP_S, &MOUNTS_WHISTLE_HOLD_S];
 
 /// The switch, for the panel.
-// spec: superfargoth/docs/specs/mounts.md
+// spec: openlands/docs/specs/mounts.md
 pub const MOUNTS: FeatureSwitch =
-    FeatureSwitch::new(&MOUNTS_ENABLED).label("Mounts").effect(Effect::Skips).cost(&[Cost::Cpu("sf_mount_bevy::step"), Cost::Cpu("sf_mount_bevy::stand_in::draw")]).at(file!(), line!());
+    FeatureSwitch::new(&MOUNTS_ENABLED).label("Mounts").effect(Effect::Skips).cost(&[Cost::Cpu("ol_mount_bevy::step"), Cost::Cpu("ol_mount_bevy::stand_in::draw")]).at(file!(), line!());

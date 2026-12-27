@@ -4,7 +4,7 @@
 //! Our own modifiers: hanabi's shaders are templates that take text. Properties are only readable in its init and update stages (the
 //! render stage binds them but declares no index, its `properties.rs:170`), so the light is written into each particle there
 //! (`hdr_color`) and the render stage only exposes it. The fog's params travel the same way (`f32x4_0`); its volume is the effect's
-//! one texture, the froxel volume every translucent samples ([`sf_render_order_bevy::TranslucentFog`]), read with the same function.
+//! one texture, the froxel volume every translucent samples ([`ol_render_order_bevy::TranslucentFog`]), read with the same function.
 
 use std::borrow::Cow;
 
@@ -88,7 +88,7 @@ impl RenderModifier for Code {
     fn apply_render(&self, _: &mut Module, to: &mut RenderContext) -> Result<(), ExprError> {
         to.set_needs_uv();
         // `material_texture_0` is the volume ([`asset`]'s one texture slot).
-        to.render_extra += &sf_render_order_bevy::particle_fog_text();
+        to.render_extra += &ol_render_order_bevy::particle_fog_text();
         match self.kind {
             Kind::Drops => {
                 to.vertex_code += &include_str!("shaders/drops_vertex.wgsl").replace("SHUTTER_S", SHUTTER_S);
@@ -129,7 +129,7 @@ pub(crate) struct Look {
     pub life: f32,
     pub alpha: f32,
     pub rise: f32,
-    /// [`sf_render_order_bevy::TranslucentFog::params`].
+    /// [`ol_render_order_bevy::TranslucentFog::params`].
     pub fog: Vec4,
 }
 

@@ -1,7 +1,7 @@
 //! Named UI actions and their rebindable bindings (ui.md "Input", "Keybinds").
 //!
 //! Every action is a `bevy_enhanced_input` action on a UI context entity. The
-//! player's bindings live in [`UiKeymap`] (the Bevy-free `sf_ui::Keymap`, as
+//! player's bindings live in [`UiKeymap`] (the Bevy-free `ol_ui::Keymap`, as
 //! input names); [`UiBindings`] is its engine form. A keymap change rebuilds
 //! `UiBindings`, which respawns the actions of every UI context, so a rebind
 //! (menu open included) applies at once to open and future screens.
@@ -11,7 +11,7 @@ use bevy_ecs::system::EntityCommands;
 use bevy_enhanced_input::prelude::*;
 use bevy_input::gamepad::GamepadAxis;
 use bevy_math::Vec2;
-use sf_ui::{ActionDef, ActionRef, Keymap, PressMode};
+use ol_ui::{ActionDef, ActionRef, Keymap, PressMode};
 
 use crate::profile::{BINDINGS_CONTEXT, parse_inputs, validate_input};
 use crate::router::{UiInputContexts, UiScreenInput};
@@ -173,9 +173,9 @@ impl UiKeymap {
     pub fn glyph(
         &self,
         action: UiAction,
-        device: sf_ui::Device,
-        family: sf_ui::PadFamily,
-    ) -> Option<sf_ui::Glyph> {
+        device: ol_ui::Device,
+        family: ol_ui::PadFamily,
+    ) -> Option<ol_ui::Glyph> {
         self.0.glyph(&action.id(), device, family)
     }
 }
@@ -200,7 +200,7 @@ pub fn is_vertical_axis(binding: &Binding) -> bool {
 }
 
 /// The input condition for an action's hold / toggle mode
-/// ([`sf_ui::PressMode`]): toggle is `bevy_enhanced_input`'s [`Toggle`] on
+/// ([`ol_ui::PressMode`]): toggle is `bevy_enhanced_input`'s [`Toggle`] on
 /// the action entity (a press switches it on, the next one off); hold, or no
 /// choice, is the plain input state (`None`).
 pub fn press_condition(keymap: &Keymap, action: &ActionRef) -> Option<Toggle> {

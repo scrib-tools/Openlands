@@ -1,6 +1,6 @@
-# Effects adapter: Morrowind's MGEF, SPEL, ALCH, ENCH, INGR on `sf_effects`
+# Effects adapter: Morrowind's MGEF, SPEL, ALCH, ENCH, INGR on `ol_effects`
 
-Status (2026-11-08): **agreed** (owner 2026-11-08, defaults taken). A1 written 2026-11-08, compiled + unit tests + pedantic clippy 2026-11-09; UNTESTED in game (owner test pass 2026-11-10). A2 potions 2026-11-10 (headless tests; HUD icons not built). A3 start spells 2026-11-10 (headless tests; autocalc spells are A3b). A5a cast rules + host cast path 2026-11-10 (headless tests; cast input is A5b). Framework: `../../../superfargoth/docs/specs/effects.md`.
+Status (2026-11-08): **agreed** (owner 2026-11-08, defaults taken). A1 written 2026-11-08, compiled + unit tests + pedantic clippy 2026-11-09; UNTESTED in game (owner test pass 2026-11-10). A2 potions 2026-11-10 (headless tests; HUD icons not built). A3 start spells 2026-11-10 (headless tests; autocalc spells are A3b). A5a cast rules + host cast path 2026-11-10 (headless tests; cast input is A5b). Framework: `../../../openlands/docs/specs/effects.md`.
 Ported from OpenMW `ca5e2576bfeb8fa64b53fdc8a31fefc360decc2f` (paths under `apps/openmw/` unless noted; line numbers
 approximate). Magic effect semantics are content mechanics: one implementation, ported 1:1 (ARCHITECTURE §1b; where
 OpenMW deliberately differs from vanilla, follow vanilla). Cast chance, resist roll, reflect/absorb rolls, ingredient
@@ -9,7 +9,7 @@ eating and magnitude rolls are rules (classic = OpenMW, modern = framework defau
 
 ## Crates
 
-- **`mw_effects`** (new, Bevy-free; deps `sf_effects`, `mw_stats`, `mw_records`/`tes3`; hakari `final-excludes`):
+- **`mw_effects`** (new, Bevy-free; deps `ol_effects`, `mw_stats`, `mw_records`/`tes3`; hakari `final-excludes`):
   MGEF table, source mapping (SPEL/ALCH/ENCH/INGR → `SourceDef`), magnitude stats, `OpenMwEffectRules` (classic),
   `MwModernEffectRules` (modern defaults with Morrowind numbers), request handlers' pure parts, `MwGmst` additions.
 - Glue (no new Bevy crate): `mw_rpg_bevy` (`effects`: table setup, `Effects` on the player, NPCs, creatures at spawn,
@@ -183,9 +183,9 @@ effects.
 
 The drink's path (C32) is the pattern, so nothing new is invented.
 
-**(a) Framework, built (headless tests in `sf_combat/tests/combat.rs` `a_cast_plays_the_move_of_the_readied_variant_...`):**
+**(a) Framework, built (headless tests in `ol_combat/tests/combat.rs` `a_cast_plays_the_move_of_the_readied_variant_...`):**
 `ActionClass::Cast`; a sheet move's `cast: (release: s)` (class `[Cast]`) and `variant: ["name", ...]`; `Sense::variant` from the
-component `sf_action_bevy::ActionVariant` picks the move (names are the game's); `sf_combat_bevy::CastCue { who, at: Start | Release |
+component `ol_action_bevy::ActionVariant` picks the move (names are the game's); `ol_combat_bevy::CastCue { who, at: Start | Release |
 Cancelled }`. The host latches what it casts at `Start`, casts at `Release`.
 
 **(b) Host, built 2026-12-22** (`mw_player_bevy` `combat.rs` `ReadiedCast`, `withhold_cast`; `mw_rpg_bevy` `cast/readied.rs`; tests `the_cast_key_plays_the_readied_spells_move`, `the_readied_spell_is_cast_at_the_moves_release`; in the game: a self power and a heal). Release 0.93 s of a 2.0 s clip, the same for the three. A cast that would be refused withholds the move and the press says why (the step plans again at the release). One more way to cast needs: a file. Left: casts tried on an NPC, hostility and crime of a harmful touch, a glow. As planned:

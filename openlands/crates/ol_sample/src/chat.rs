@@ -1,4 +1,4 @@
-//! People talk among themselves, the engine's (`sf_rpg::exchange`, dialogue-exchanges.md): who passes on news (`word.rs`) says it aloud,
+//! People talk among themselves, the engine's (`ol_rpg::exchange`, dialogue-exchanges.md): who passes on news (`word.rs`) says it aloud,
 //! and whoever stands near reads along. The two turn to each other, and back when they are done. What they say is a rule of the concept
 //! `chat.gossip.<deed>` (`records/deeds.ron`).
 
@@ -6,20 +6,20 @@ use std::time::Instant;
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
-use sf_action_bevy::ActionBody;
-use sf_ai_bevy::{AiActor, AiNewsTold, AiPerceptionSystems, AiStands};
-use sf_controller::{GroundProbe, ProbeQuery};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_interaction_bevy::InteractionTick;
-use sf_physics_bevy::Physics;
-use sf_records::RecordId;
-use sf_rpg::PlayerId;
-use sf_rpg::barks::{BarkHost, BarkQueue};
-use sf_rpg::exchange::{ExchangeHost, ExchangeRunner, LineTiming};
-use sf_rpg::rules::{DialogueTick, LineRef};
-use sf_ui_bevy::Subtitles;
-use sf_ui_screens::talk_host::{self, ExchangeSettings};
+use ol_action_bevy::ActionBody;
+use ol_ai_bevy::{AiActor, AiNewsTold, AiPerceptionSystems, AiStands};
+use ol_controller::{GroundProbe, ProbeQuery};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_interaction_bevy::InteractionTick;
+use ol_physics_bevy::Physics;
+use ol_records::RecordId;
+use ol_rpg::PlayerId;
+use ol_rpg::barks::{BarkHost, BarkQueue};
+use ol_rpg::exchange::{ExchangeHost, ExchangeRunner, LineTiming};
+use ol_rpg::rules::{DialogueTick, LineRef};
+use ol_ui_bevy::Subtitles;
+use ol_ui_screens::talk_host::{self, ExchangeSettings};
 use smallvec::SmallVec;
 
 use crate::foes::EYES;

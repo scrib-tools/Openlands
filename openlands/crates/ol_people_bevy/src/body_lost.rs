@@ -1,4 +1,4 @@
-//! What an NPC's uses leave behind when its body leaves the walker's hands (superfargoth `interaction-activities.md`,
+//! What an NPC's uses leave behind when its body leaves the walker's hands (openlands `interaction-activities.md`,
 //! "Ending"): a fight promotes it to an action character (its [`Mover`] goes), a death, a knockdown or another physics
 //! layer holds it ([`Held`]), it despawns. The hosts of the uses no longer step it then, so the ends are here, at once:
 //!
@@ -13,13 +13,13 @@
 use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use bevy_log::info;
-use sf_ai_bevy::{AiLogicalBody, clear_corridor_goal};
-use sf_ai_bevy::link_cross::LentBody;
-use sf_anim_bevy::Animator;
-use sf_controller_bevy::{Held, Mover};
-use sf_interaction_bevy::{ActiveUse, InterruptCause, InterruptUse};
-use sf_nav_bevy::{NavCorridor, NavQueries};
-use sf_physics_bevy::{CarryInput, Holder, PhysicsSystems};
+use ol_ai_bevy::{AiLogicalBody, clear_corridor_goal};
+use ol_ai_bevy::link_cross::LentBody;
+use ol_anim_bevy::Animator;
+use ol_controller_bevy::{Held, Mover};
+use ol_interaction_bevy::{ActiveUse, InterruptCause, InterruptUse};
+use ol_nav_bevy::{NavCorridor, NavQueries};
+use ol_physics_bevy::{CarryInput, Holder, PhysicsSystems};
 
 use crate::activity::{ActivityInPlace, ActivityOver, Outcome, WalkerActivity};
 use crate::errand::WalkerErrand;

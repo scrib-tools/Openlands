@@ -725,7 +725,7 @@ pub(crate) struct EffectDrawBatch {
     ///
     /// Note: a merged effect batch has one draw batch for each of its effects.
     pub effect_batch_index: EffectBatchIndex,
-    // superfargoth patch (own: a draw of its own for each merged effect): which of the batch's
+    // openlands patch (own: a draw of its own for each merged effect): which of the batch's
     // `effect_data` this one draws, so that each is sorted by its own place.
     pub effect_index: usize,
     /// Position of the emitter so we can compute distance to camera.

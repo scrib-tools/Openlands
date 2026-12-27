@@ -8,19 +8,19 @@ use mw_player_bevy::vitals::CombatSheet;
 use mw_player_bevy::PLAYER_CHARACTER;
 use mw_rpg_bevy::cast::readied::PickSpell;
 use mw_rpg_bevy::effects::test_records::{NPC, words_db};
-use sf_action::{ActionState, CharacterParams, RuleKey, ViewDir};
-use sf_action_bevy::{ActionBody, ActionCharacter};
-use sf_character_bevy::Character;
-use sf_combat_bevy::{CastCue, CastMoment, HitLanded};
-use sf_controller::{Locomotion, MoverParams};
-use sf_controller_bevy::Mover;
-use sf_coords::WorldPos;
-use sf_effects_bevy::EffectIndex;
-use sf_records::RecordId;
-use sf_scenekit_bevy::press;
-use sf_stats_bevy::sf_stats::{Role, StatOwner};
-use sf_stats_bevy::{StatTableRes, Stats};
-use sf_tunables_bevy::{SetBy, SetTunable};
+use ol_action::{ActionState, CharacterParams, RuleKey, ViewDir};
+use ol_action_bevy::{ActionBody, ActionCharacter};
+use ol_character_bevy::Character;
+use ol_combat_bevy::{CastCue, CastMoment, HitLanded};
+use ol_controller::{Locomotion, MoverParams};
+use ol_controller_bevy::Mover;
+use ol_coords::WorldPos;
+use ol_effects_bevy::EffectIndex;
+use ol_records::RecordId;
+use ol_scenekit_bevy::press;
+use ol_stats_bevy::ol_stats::{Role, StatOwner};
+use ol_stats_bevy::{StatTableRes, Stats};
+use ol_tunables_bevy::{SetBy, SetTunable};
 use tes3::esp::WeaponType;
 
 const PLAYER: StatOwner = StatOwner::Player(HOST_KEY);
@@ -93,14 +93,14 @@ impl Yard {
             defender: self.player,
             hit: 0,
             point: WorldPos::ORIGIN,
-            kind: sf_action::TagId::of("slash"),
-            tier: sf_combat::Tier::Small,
-            side: sf_combat::Side::Front,
-            guard: sf_combat::GuardResult::Unguarded,
-            feel: sf_action::TagId::of("medium"),
+            kind: ol_action::TagId::of("slash"),
+            tier: ol_combat::Tier::Small,
+            side: ol_combat::Side::Front,
+            guard: ol_combat::GuardResult::Unguarded,
+            feel: ol_action::TagId::of("medium"),
             credit: None,
-            damage: sf_combat::Dealt::default(),
-            buildup: sf_combat::Dealt::default(),
+            damage: ol_combat::Dealt::default(),
+            buildup: ol_combat::Dealt::default(),
             push: 0.0,
             raw: 0.0,
             absorbed: 0.0,
@@ -173,7 +173,7 @@ fn the_panel_opens_the_window_for_a_spell_from_words() {
     let mut yard = yard();
     let said = press(yard.app.world_mut(), "make", None).expect("the row runs");
     assert!(format!("{said:?}").contains("make a spell"), "{said:?}");
-    yard.app.world_mut().resource_mut::<sf_effects_bevy::WordsEnabled>().0 = false;
+    yard.app.world_mut().resource_mut::<ol_effects_bevy::WordsEnabled>().0 = false;
     let said = press(yard.app.world_mut(), "make", None).expect("the row runs");
     assert!(format!("{said:?}").contains("magic-words-off"), "{said:?}");
 }

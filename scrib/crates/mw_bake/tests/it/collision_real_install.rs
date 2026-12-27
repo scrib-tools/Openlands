@@ -4,7 +4,7 @@
 
 use mw_bake::collision::{NoCollision, Source, collision_of};
 use mw_install::MorrowindInstall;
-use sf_vfs::{Vfs, VfsPath};
+use ol_vfs::{Vfs, VfsPath};
 
 #[test]
 fn vanilla_models_take_the_expected_collision_source() {

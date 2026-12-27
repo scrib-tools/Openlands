@@ -1,6 +1,6 @@
 //! Throughput of the terrain bake functions on a synthetic 6×6 km world.
 //!
-//! `cargo run -p sf_terrain --release --example bake_throughput`
+//! `cargo run -p ol_terrain --release --example bake_throughput`
 //!
 //! Source: 52×52 tiles of 64 quads at 128/70 m spacing (a typical legacy
 //! heightfield density), 16×16 layer texels and 65² tint samples per tile,
@@ -14,9 +14,9 @@ use std::time::Instant;
 
 use glam::{DVec3, UVec2, Vec2};
 use rayon::prelude::*;
-use sf_coords::WorldPos;
-use sf_records::RecordId;
-use sf_terrain::{
+use ol_coords::WorldPos;
+use ol_records::RecordId;
+use ol_terrain::{
     BlockBounds, EncodedHeights, FOOTPRINT_FEATHER, Footprint, FootprintMask, HeightTile, LayerId, LayerMap,
     LayerParams, SourceLayers, SourceMosaic, SourceTile, SourceTileId, SourceTint, TileCoord, Triangulation,
     constrain, downsample, downsample_layers, resample_layers, resample_tint, top_level, upsample,
@@ -75,7 +75,7 @@ fn main() {
                 spacing,
                 size: UVec2::splat(n),
                 heights,
-                surface: Triangulation::Alternating(sf_terrain::Diagonal::Main),
+                surface: Triangulation::Alternating(ol_terrain::Diagonal::Main),
                 layers: Some(layers),
                 tint: Some(tint),
             };

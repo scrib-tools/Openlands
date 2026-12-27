@@ -1,6 +1,6 @@
 [package]
-name = "sf_anim_bevy"
-description = "Bevy glue for sf_anim / sf_anim_graph: rig spawning, the Probe → Evaluate → Apply schedule, bone write-back, events as messages and observers, animation LOD tiers and budget, gizmos, counters"
+name = "ol_anim_bevy"
+description = "Bevy glue for ol_anim / ol_anim_graph: rig spawning, the Probe → Evaluate → Apply schedule, bone write-back, events as messages and observers, animation LOD tiers and budget, gizmos, counters"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -25,24 +25,24 @@ bevy_math = { workspace = true, features = ["std"] }
 bevy_time = { workspace = true, features = ["std"] }
 bevy_transform = { workspace = true, features = ["std", "bevy-support"] }
 glam.workspace = true
-sf_anim.workspace = true
-sf_anim_graph.workspace = true
-# Counters (`anim/...`) when the app runs `SfDiagPlugin`.
-sf_diag_bevy.workspace = true
+ol_anim.workspace = true
+ol_anim_graph.workspace = true
+# Counters (`anim/...`) when the app runs `OlDiagPlugin`.
+ol_diag_bevy.workspace = true
 # Physics tint tunables (`anim.tint.*`) bound by `TintPlugin`.
-sf_tunables_bevy.workspace = true
+ol_tunables_bevy.workspace = true
 # `GameView`: the camera that shows the game, next to off-screen ones.
-sf_view_bevy.workspace = true
+ol_view_bevy.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]
 bevy = { workspace = true, features = ["3d", "png", "tonemapping_luts"] }
-# `bvh` too: the game builds sf_anim with it (mw_bake), so `test -p sf_anim_bevy` reuses that build.
-sf_anim = { workspace = true }
-sf_anim_graph = { workspace = true }
-sf_bake.workspace = true
-sf_model.workspace = true
-sf_model_bevy.workspace = true
+# `bvh` too: the game builds ol_anim with it (mw_bake), so `test -p ol_anim_bevy` reuses that build.
+ol_anim = { workspace = true }
+ol_anim_graph = { workspace = true }
+ol_bake.workspace = true
+ol_model.workspace = true
+ol_model_bevy.workspace = true
 tempfile.workspace = true
 
 [[example]]

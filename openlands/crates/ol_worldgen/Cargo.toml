@@ -1,6 +1,6 @@
 [package]
-name = "sf_worldgen"
-description = "Bevy-free world generation for superfargoth: guide grids, resampling, macro stream-power and thermal erosion, hillshade previews, the scrib-worldgen recipe runner"
+name = "ol_worldgen"
+description = "Bevy-free world generation for openlands: guide grids, resampling, macro stream-power and thermal erosion, hillshade previews, the scrib-worldgen recipe runner"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -21,19 +21,19 @@ rayon.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 # Runtime tiles (`tiles`, slice G1): canonical tiles and the provider trait; Bevy-free like this crate.
-sf_terrain.workspace = true
+ol_terrain.workspace = true
 # What a world's grass file grows (`world::cover`); Bevy-free too.
-sf_groundcover.workspace = true
-sf_world.workspace = true
+ol_groundcover.workspace = true
+ol_world.workspace = true
 thiserror.workspace = true
 # GeoTIFF elevation tiles for `import-dem` (MIT, image-rs); DEFLATE (Copernicus COGs) and LZW only.
 tiff = { version = "0.11", default-features = false, features = ["deflate", "lzw"] }
 toml.workspace = true
-# The shipped climate classes and rock regimes (`superfargoth/base/framework/worldgen/`), read at run time.
-sf_base.workspace = true
+# The shipped climate classes and rock regimes (`openlands/base/framework/worldgen/`), read at run time.
+ol_base.workspace = true
 
 [dev-dependencies]
-sf_damage.workspace = true
+ol_damage.workspace = true
 glam.workspace = true
 tempfile.workspace = true
 # GPU twin of the runtime tiles (tests/gpu_twin.rs): naga validates the composed fill shader, a headless wgpu

@@ -1,4 +1,4 @@
-//! Bevy glue for `sf_physics` (physics.md "Stepping and the floating origin",
+//! Bevy glue for `ol_physics` (physics.md "Stepping and the floating origin",
 //! "Streaming").
 //!
 //! - [`PhysicsPlugin`] steps the **active worldspace's** world in
@@ -16,7 +16,7 @@
 //!   the task pool) and deactivation removes them; terrain heightfield chunks
 //!   (64 m, 0.5 m) follow the active worldspace's R0 cells. Insertion runs
 //!   under a per-frame time budget.
-//! - Counters (`physics/...`) when the app runs `SfDiagPlugin`; collider
+//! - Counters (`physics/...`) when the app runs `OlDiagPlugin`; collider
 //!   wireframes with the `debug` feature ([`PhysicsDebug`]).
 //! - The dead and who fell out of the world ([`fallen`], feature `controller`), for action-driven bodies.
 //! - Body proxies ([`proxies`], feature `controller`): per-bone kinematic
@@ -28,17 +28,17 @@ use bevy_app::{App, First, FixedUpdate, Plugin, PostUpdate, Update};
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time};
 use bevy_transform::components::Transform;
-use sf_coords::WorldPos;
-use sf_diag_bevy::DiagCounters;
-use sf_diag_bevy::sf_diag::unit;
-use sf_controller::{GroundHit, GroundProbe, HeightSurface, Nearest, ProbeQuery, TerrainProbe};
-use sf_physics::{BodyDesc, BodyId, Layer, PhysicsEvent, PhysicsParams, PhysicsWorld, PhysicsWorlds};
-use sf_terrain_bevy::TerrainHeightsMap;
-use sf_terrain_bevy::sf_terrain::TerrainHeights;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world::WorldspaceId;
-use sf_world_bevy::big_space::prelude::{BigSpaceSystems, CellCoord};
-use sf_world_bevy::{ActiveWorldspace, StreamingAnchor, StreamingSystems, WorldspaceRegistry, from_grid, transform_to_grid};
+use ol_coords::WorldPos;
+use ol_diag_bevy::DiagCounters;
+use ol_diag_bevy::ol_diag::unit;
+use ol_controller::{GroundHit, GroundProbe, HeightSurface, Nearest, ProbeQuery, TerrainProbe};
+use ol_physics::{BodyDesc, BodyId, Layer, PhysicsEvent, PhysicsParams, PhysicsWorld, PhysicsWorlds};
+use ol_terrain_bevy::TerrainHeightsMap;
+use ol_terrain_bevy::ol_terrain::TerrainHeights;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world::WorldspaceId;
+use ol_world_bevy::big_space::prelude::{BigSpaceSystems, CellCoord};
+use ol_world_bevy::{ActiveWorldspace, StreamingAnchor, StreamingSystems, WorldspaceRegistry, from_grid, transform_to_grid};
 
 pub mod carry;
 #[cfg(feature = "controller")]
@@ -59,9 +59,9 @@ pub mod knockdown;
 pub mod ragdoll;
 /// The knockdown's tunables, for a catalog that is written the same with and without `ragdoll`: none without it.
 #[cfg(feature = "ragdoll")]
-pub const KNOCKDOWN_TUNABLES: &[&dyn sf_tunables::AnyDef] = knockdown::TUNABLES;
+pub const KNOCKDOWN_TUNABLES: &[&dyn ol_tunables::AnyDef] = knockdown::TUNABLES;
 #[cfg(not(feature = "ragdoll"))]
-pub const KNOCKDOWN_TUNABLES: &[&dyn sf_tunables::AnyDef] = &[];
+pub const KNOCKDOWN_TUNABLES: &[&dyn ol_tunables::AnyDef] = &[];
 #[cfg(feature = "controller")]
 pub mod proxies;
 #[cfg(all(test, feature = "controller"))]
@@ -92,11 +92,11 @@ pub use proxies::{BodyProxies, ProxyHolder, ProxyStats, ShapeCounters, ShapeSyst
 #[cfg(feature = "debug")]
 pub use debug::PhysicsDebug;
 pub use carry::{CarryFeedback, CarryInput, CarryOutcome, HeldAttach, HeldPoses, Holder, TickView};
-pub use sf_physics;
+pub use ol_physics;
 #[cfg(feature = "ragdoll")]
 pub use ragdoll::{LYING_REST_GET_UP, Ragdoll, RagdollConfig, RagdollFailed, RagdollGotUp,RagdollLoader, RagdollAtRest, RagdollMode, RagdollSource, RagdollStats, Ragdolls, WayUp, clip_root_body, ways_up, FrameQuery, move_frame, world_frame};
 #[cfg(any(feature = "ragdoll", feature = "controller"))]
-pub use sf_ragdoll;
+pub use ol_ragdoll;
 pub use rides::{RIDES_STATE_OWNER, Ride, RideHost};
 pub use stream::{
     BodyLoader, CollisionReady, ItemBase, ItemBody, ItemContent, ItemMotion, ItemPivot, KinematicPlacements, PhysicsBodySource, PhysicsHook, PhysicsShapeSource,
@@ -161,14 +161,14 @@ pub struct Physics {
 pub const GROUND_LAYERS: Layer = Layer::WORLD.union(Layer::PROP);
 
 /// The controller's ground on physics ([`GROUND_LAYERS`] of the active
-/// world): the host's `SfControllerPlugin::<Physics>` probes it.
+/// world): the host's `OlControllerPlugin::<Physics>` probes it.
 ///
 /// With the active worldspace's heights known, terrain is read through
 /// `TerrainProbe` (the exact heights the renderer uses, no marching) and
 /// composed with the bodies' `STATIC | PROP` by `Nearest`; the heightfield
 /// chunks stay for bodies. A sphere or capsule cast against a heightfield
 /// costs about 13 µs, as much as all of a walker's other casts together
-/// (P5 follow-up, `sf_physics` `probe_bench`).
+/// (P5 follow-up, `ol_physics` `probe_bench`).
 impl GroundProbe for Physics {
     fn probe(&self, queries: &[ProbeQuery], out: &mut [Option<GroundHit>]) {
         match (self.worlds.active_world(), &self.terrain) {
@@ -455,7 +455,7 @@ fn write_back(
     }
 }
 
-fn set_grid_pose(pose: &sf_coords::WorldTransform, cell: &mut Mut<CellCoord>, t: &mut Mut<Transform>) {
+fn set_grid_pose(pose: &ol_coords::WorldTransform, cell: &mut Mut<CellCoord>, t: &mut Mut<Transform>) {
     let (c, nt) = transform_to_grid(pose);
     if **cell != c {
         **cell = c;

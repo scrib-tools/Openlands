@@ -44,7 +44,7 @@ fn specular_transmissive_light(world_position: vec4<f32>, frag_coord: vec3<f32>,
 
     // Scale / offset position so that coordinate is in right space for sampling transmissive background texture
     let subview_position = (clip_exit_position.xy / clip_exit_position.w) * vec2<f32>(0.5, -0.5) + 0.5;
-    // superfargoth patch (bevyengine/bevy#26235)
+    // openlands patch (bevyengine/bevy#26235)
     let viewport_origin = view_bindings::view.main_pass_viewport.xy;
     let viewport_size = view_bindings::view.main_pass_viewport.zw;
     let full_size = vec2<f32>(textureDimensions(view_bindings::view_transmission_texture));

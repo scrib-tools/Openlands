@@ -1,11 +1,11 @@
 //! Ground too deep to walk to is left out of the tiles: the shore, the swim surface and what stands on the seabed are as they
 //! were with it. A made-up coast: hills that go under water at x 0 and down past the limit, a slab sunk below it, and a pier.
 
-use sf_bake::Store;
-use sf_nav::{Goal, NavBackend, PathQuery, PathResult, PathStatus, QueryFilter, TileGeometry, TileKey};
-use sf_nav_bake::{TILES, tile_subject as nav_tile_subject};
-use sf_nav_recast::{RecastBackend, RecastConfig};
-use sf_terrain::{BlockBounds, EncodedHeights, HeightTile, TileProduct};
+use ol_bake::Store;
+use ol_nav::{Goal, NavBackend, PathQuery, PathResult, PathStatus, QueryFilter, TileGeometry, TileKey};
+use ol_nav_bake::{TILES, tile_subject as nav_tile_subject};
+use ol_nav_recast::{RecastBackend, RecastConfig};
+use ol_terrain::{BlockBounds, EncodedHeights, HeightTile, TileProduct};
 
 use super::tests::{FLOOR, FakeCollision, NoInputs, WALL, bounds_of, meshes, placed, rule_files, ws};
 use super::*;
@@ -28,8 +28,8 @@ fn ground() -> HeightTile {
     let mut tile = HeightTile::flat(TileCoord::new(0, 0, 0), 0.0);
     let origin = WorldPos::ORIGIN.delta_f32(tile.coord.origin());
     #[allow(clippy::cast_precision_loss, reason = "513 samples")]
-    for j in 0..sf_terrain::TILE_SAMPLES {
-        for i in 0..sf_terrain::TILE_SAMPLES {
+    for j in 0..ol_terrain::TILE_SAMPLES {
+        for i in 0..ol_terrain::TILE_SAMPLES {
             tile.set(i, j, height(origin.x + i as f32 * TERRAIN_SPACING, origin.z + j as f32 * TERRAIN_SPACING));
         }
     }
@@ -140,8 +140,8 @@ fn on_ground(x: f32, z: f32) -> Vec3 {
 #[test]
 fn the_shore_and_the_swim_surface_are_as_they_were_with_the_seabed() {
     let mut t = Tunables::default();
-    t.register_all(sf_nav_bake::links::TUNABLES).unwrap();
-    let moves = LinkMoves::new(&rule_files(&sf_action::TRAVERSAL_RULES), &t).unwrap();
+    t.register_all(ol_nav_bake::links::TUNABLES).unwrap();
+    let moves = LinkMoves::new(&rule_files(&ol_action::TRAVERSAL_RULES), &t).unwrap();
     for moves in [None, Some(&moves)] {
         let cfg = &build_configs(&agents(None).list, moves)[0];
         let (with, without) = (loaded(cfg, f32::NEG_INFINITY), loaded(cfg, LIMIT));
@@ -216,7 +216,7 @@ fn the_open_sea_is_swum_in_and_a_sunken_deck_walked_on() {
     let ground = ground();
     for key in keys() {
         let bytes = baker.store().get(&baker.product(&ProductKey::new(TILES, nav_tile_subject(&key))).unwrap()).unwrap();
-        let blob = sf_nav::BakedTile::decode(&bytes).unwrap().expect("no tile is empty").blob;
+        let blob = ol_nav::BakedTile::decode(&bytes).unwrap().expect("no tile is empty").blob;
         assert!(blob == b.build_tile(&input(&ground, &key, cfg, LIMIT), cfg, &areas()).unwrap(), "{key:?} as gathered here");
         b.add_tile(key, &blob).unwrap();
     }
@@ -250,7 +250,7 @@ fn a_records_height_error_changes_the_tiles() {
         let mut db = RecordDb::new();
         assert_eq!(base_agents(&mut db), Vec::<String>::new());
         let source = db.add_source("made up", &[]);
-        let outcome = sf_records::apply_record_file(&mut db, source, more, sf_records::RecordFormat::Ron).unwrap();
+        let outcome = ol_records::apply_record_file(&mut db, source, more, ol_records::RecordFormat::Ron).unwrap();
         assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
         let cfg = &build_configs(&agents(Some(&db)).list, None)[0];
         let b = RecastBackend::new(RecastConfig::new(vec![cfg.clone()])).unwrap();

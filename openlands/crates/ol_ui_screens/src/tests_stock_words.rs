@@ -1,7 +1,7 @@
 //! The stock words follow the game's strings (`stock_words.rs`).
 
-use sf_ui::{L10nSource, LanguageIdentifier, Localizer};
-use sf_ui_bevy::UiLocalizer;
+use ol_ui::{L10nSource, LanguageIdentifier, Localizer};
+use ol_ui_bevy::UiLocalizer;
 
 use super::*;
 

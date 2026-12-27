@@ -3,7 +3,7 @@
 //! Ported from `OpenMW` @ `00c983a732bc910914db6693f82f9d4a0664ba89` (GPL-3.0), `apps/openmw/mwgui/race.cpp`: a thousand places,
 //! the angle (`onHeadRotate`), the step of a press and of the wheel (`onPreviewScroll`).
 
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 /// The slider's last place; the first is 0.
 pub const LAST: f32 = 999.0; // tunables: const (the range of a value)
@@ -35,7 +35,7 @@ pub const STICK: Def<f32> = def!(float "ui.turn.stick" = 0.3)
     .lifetime(Lifetime::Live);
 
 /// Every tunable of turning a picture.
-pub const TURN_TUNABLES: &[&dyn sf_tunables::AnyDef] = &[&PAGE, &STICK];
+pub const TURN_TUNABLES: &[&dyn ol_tunables::AnyDef] = &[&PAGE, &STICK];
 
 #[cfg(test)]
 mod tests {

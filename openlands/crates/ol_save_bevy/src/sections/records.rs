@@ -3,8 +3,8 @@
 //! and runtime patches to existing records as field-path operations, the same ops mods use
 //! (mods.md "Native record files").
 //!
-//! Values are stored as [`SavedValue`], a frozen copy of `sf_records::Value`'s shape, so the save
-//! format doesn't follow `sf_records`' in-memory enum: a change there is a conversion here, not a
+//! Values are stored as [`SavedValue`], a frozen copy of `ol_records::Value`'s shape, so the save
+//! format doesn't follow `ol_records`' in-memory enum: a change there is a conversion here, not a
 //! silent format change.
 //!
 //! The fields inside a value are the record type's own, and `RECORDS_VERSION` does not follow them: a
@@ -13,12 +13,12 @@
 
 use ron::extensions::Extensions;
 use serde::{Deserialize, Serialize};
-use sf_records::{PatchOp, RecordDb, RecordError, RecordId, SourceId, Value, ValueError};
+use ol_records::{PatchOp, RecordDb, RecordError, RecordId, SourceId, Value, ValueError};
 
 /// Prefix of ids created in play.
 pub const SAVE_NAMESPACE: &str = "save:";
 
-/// A record value in the save (mirrors `sf_records::Value`; RON text keeps only its text).
+/// A record value in the save (mirrors `ol_records::Value`; RON text keeps only its text).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum SavedValue {
     Unit,
@@ -84,7 +84,7 @@ impl SavedValue {
             Self::Enum { variant, payload } => {
                 Value::Enum { variant: variant.clone(), payload: payload.as_ref().map(|p| Box::new(p.to_value())) }
             }
-            Self::Ron { text, extensions } => Value::Raw(sf_records::Raw {
+            Self::Ron { text, extensions } => Value::Raw(ol_records::Raw {
                 text: text.clone(),
                 offset: 0,
                 extensions: Extensions::from_bits_truncate(usize::try_from(*extensions).unwrap_or(0)),
@@ -93,7 +93,7 @@ impl SavedValue {
     }
 }
 
-/// One field-path operation (mirrors `sf_records::PatchOp`).
+/// One field-path operation (mirrors `ol_records::PatchOp`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum SavedOp {
     Set { path: String, value: SavedValue },

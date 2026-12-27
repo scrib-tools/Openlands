@@ -2,8 +2,8 @@
 //! picture moved, where, by which sign); how it looks is the owner's.
 //!
 //! Everything in the scene is painted with its own place on the screen, so a pixel says where it was read from.
-//! Ignored on the server, whose software adapter gives no picture back in time (`sf_fx_bevy`'s are too). Run them on a card or on
-//! lavapipe: `test -p sf_heat_bevy --lib -- --ignored app_tests`.
+//! Ignored on the server, whose software adapter gives no picture back in time (`ol_fx_bevy`'s are too). Run them on a card or on
+//! lavapipe: `test -p ol_heat_bevy --lib -- --ignored app_tests`.
 
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -21,8 +21,8 @@ use bevy::render::{RenderApp, RenderPlugin};
 use bevy::shader::ShaderCacheError;
 use bevy::time::TimeUpdateStrategy;
 use bevy::window::ExitCondition;
-use sf_records::RecordId;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_records::RecordId;
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use crate::tests::{FIRE, LAVA, library};
 use crate::{HeatPicture, HeatPlugin, HeatSource, HotGround};

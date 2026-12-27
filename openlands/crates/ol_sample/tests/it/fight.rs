@@ -1,9 +1,9 @@
 //! Fighting: walked up to, hit until it is dead; out of reach and with a screen open nothing; one more creature; wrong names.
 
-use sf_action_bevy::PhysicsHeld;
-use sf_combat_bevy::{Combatant, EnemyBars};
-use sf_records::{RecordFormat, RecordId, apply_record_file};
-use sf_sample::{Blade, Creature, Figure};
+use ol_action_bevy::PhysicsHeld;
+use ol_combat_bevy::{Combatant, EnemyBars};
+use ol_records::{RecordFormat, RecordId, apply_record_file};
+use ol_sample::{Blade, Creature, Figure};
 
 use super::*;
 

@@ -1,6 +1,6 @@
 //! Sky core (Bevy-free). Spec: `docs/specs/sky-lighting.md`.
 //!
-//! - [`SkyClock`] and [`Calendar`]: the sky's view of the game clock (`sf_ids::GameClock`) as
+//! - [`SkyClock`] and [`Calendar`]: the sky's view of the game clock (`ol_ids::GameClock`) as
 //!   days since an epoch.
 //! - [`Orbit`]: sun and moon positions from time of day, season, latitude
 //!   and axial tilt.
@@ -25,7 +25,7 @@
 //! - [`shadow_atlas`]: the 2D shadow atlas buddy allocator, resolution-tier policy, guard-band
 //!   math, and tunables.
 //!
-//! The Bevy glue lives in `sf_sky_bevy`.
+//! The Bevy glue lives in `ol_sky_bevy`.
 
 mod atmosphere;
 pub mod cascade_hold;

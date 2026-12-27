@@ -7,7 +7,7 @@
 //! A level's `shore` line pins the window: no follow, no release.
 
 use glam::{IVec2, Vec2};
-use sf_level::{Land, Level};
+use ol_level::{Land, Level};
 
 use crate::frame::{ShoreFrame, ShorePlacement};
 use crate::level::ShoreSetup;
@@ -36,7 +36,7 @@ pub trait CoastProbe {
     fn ground(&self, world: Vec2) -> f32;
 }
 
-/// The generic coast probe: a level's terrain heights (`sf_level::Land`) and its sea's rest level and direction.
+/// The generic coast probe: a level's terrain heights (`ol_level::Land`) and its sea's rest level and direction.
 pub struct TerrainCoast<'a> {
     pub land: Option<&'a Land>,
     pub sea_level: f32,
@@ -147,7 +147,7 @@ impl WindowFrame {
     }
 }
 
-/// A grid move in water cells (`sf_shore::window::plan_move`): the grid's centre moves this many cells along its
+/// A grid move in water cells (`ol_shore::window::plan_move`): the grid's centre moves this many cells along its
 /// local x and z axes (D2; shared by the CPU side and the GPU copy-shift).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Shift {
@@ -277,7 +277,7 @@ impl ShoreHost for LevelCoast {
         // A level drawn through the terrain fills the bed and scene map on the GPU (`fill_bed` on the strips); the
         // CPU work here is the objects' raster and the strip's bed from the land (the host's CPU copy: rim targets and
         // audio map). Greybox levels also get the scene map from the CPU.
-        if matches!(self.level.land_draw, sf_level::LandDraw::Terrain) {
+        if matches!(self.level.land_draw, ol_level::LandDraw::Terrain) {
             Some(crate::strip_fill_objects(&self.level, frame, cells, self.sea_level, shift))
         } else {
             Some(strip_fill(&self.level, frame, cells, self.sea_level, shift))

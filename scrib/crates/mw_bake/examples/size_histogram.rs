@@ -3,17 +3,17 @@
 //! ring or far-field handoff that ends them today, from the baked index.
 //!
 //! `cargo run --release -p mw_bake --example size_histogram [-- <Morrowind folder>]`
-//! (after `bevyrrowind bake`).
+//! (after `scrib bake`).
 #![allow(clippy::cast_precision_loss, clippy::cast_possible_truncation, clippy::cast_sign_loss)]
 
 use std::collections::BTreeMap;
 
 use mw_install::MorrowindInstall;
 use mw_world::ids;
-use sf_bake::Store;
-use sf_model::LodScreen;
-use sf_world::bake::BakedIndex;
-use sf_world::{CellDirectory, IndexPage, IndexReader, PlacementClass};
+use ol_bake::Store;
+use ol_model::LodScreen;
+use ol_world::bake::BakedIndex;
+use ol_world::{CellDirectory, IndexPage, IndexReader, PlacementClass};
 
 /// (name, `min_pixels`, `min_draw_distance`, `bias`), as the app's presets.
 const PRESETS: [(&str, f32, f32, f32); 4] =
@@ -31,7 +31,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let manifest = store.load_manifest(&mw_bake::profile_name(&install))?;
     let index = BakedIndex::new(store, std::sync::Arc::new(manifest));
     let ext = ids::exterior();
-    let dir = CellDirectory::from_bytes(&index.directory(&ext)?.ok_or("no exterior index: run `bevyrrowind bake`")?)?;
+    let dir = CellDirectory::from_bytes(&index.directory(&ext)?.ok_or("no exterior index: run `scrib bake`")?)?;
     // (class, far eligible, radius)
     let mut placements = Vec::new();
     for page in &dir.pages {
@@ -68,7 +68,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for (name, min_pixels, floor, bias) in PRESETS {
         let screen = LodScreen { min_pixels, min_draw_distance: floor, bias, ..LodScreen::default() };
         let d1 = D1 * bias;
-        // R1 unload with a far field (sf_lod_bevy::far_streaming_config).
+        // R1 unload with a far field (ol_lod_bevy::far_streaming_config).
         let r1 = d1 * (1.0 + BAND) + 208.0;
         let min_kept = d1 / 4.0 / screen.focal_px();
         let mut counts = [0usize; BUCKETS.len() + 1];

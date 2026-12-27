@@ -3,7 +3,7 @@
 use std::f32::consts::{PI, TAU};
 
 use glam::{Quat, Vec3};
-use sf_records::RecordDb;
+use ol_records::RecordDb;
 
 use super::*;
 use crate::measures::{Book, Point};
@@ -60,7 +60,7 @@ pub(super) fn model() -> HumanModel {
     let count = u32::try_from(positions.len()).unwrap();
     let mut m = HumanModel {
         name: "egg".to_owned(),
-        skin: vec![sf_model::SkinVertex { joints: [0; 4], weights: [1.0, 0.0, 0.0, 0.0] }; positions.len()],
+        skin: vec![ol_model::SkinVertex { joints: [0; 4], weights: [1.0, 0.0, 0.0, 0.0] }; positions.len()],
         joints: vec![Joint { name: "head".to_owned(), parent: None, position: [0.0, 1.6, 0.0], rotation: [0.0, 0.0, 0.0, 1.0] }],
         corners: (0..count).zip(&uvs).map(|(vertex, uv)| Corner { vertex, uv: *uv }).collect(),
         surfaces: vec![Surface { name: "skin".to_owned(), triangles }],

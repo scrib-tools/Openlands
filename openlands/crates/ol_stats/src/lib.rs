@@ -22,7 +22,7 @@ pub use ops::{ApplyCtx, Cause, CauseKind, Life, StatEvent, StatOp, StatOwner, Ti
 pub use rules::{DerivedModel, IncreaseSource, Inputs, LevelOffer, LevelingModel, Refused, Rules, SkillUseModel};
 pub use save::{CounterSave, LoadReport, PoolSave, SheetSave, ValueSave};
 pub use sheet::{Layer, Membership, ModOp, Modifier, PoolStat, Settle, Sheet, SheetRead, SourceId, SourceKind, ValueStat};
-pub use sf_ids::{ActorKey, PlayerKey};
+pub use ol_ids::{ActorKey, PlayerKey};
 pub use table::{Rebase, Role, RoleMap, StatDef, StatIdx, StatKey, StatKind, StatTable, TableError};
 pub use test_model::TestModel;
 

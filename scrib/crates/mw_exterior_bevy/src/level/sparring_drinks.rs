@@ -14,11 +14,11 @@ use bevy::prelude::*;
 use mw_player_bevy::combat::{PlayerItemUse, QuickItem};
 use mw_rpg_bevy::dialogue::Rpg;
 use mw_rpg_bevy::item_use::UseItemRequest;
-use sf_action::{ActionClass, PlayerId};
-use sf_action_bevy::PlayerInput;
-use sf_level::Level;
-use sf_records::RecordId;
-use sf_scenekit_bevy::KitAppExt;
+use ol_action::{ActionClass, PlayerId};
+use ol_action_bevy::PlayerInput;
+use ol_level::Level;
+use ol_records::RecordId;
+use ol_scenekit_bevy::KitAppExt;
 
 /// Morrowind's standard restore-health potion (`ALCH`; the real-record test proves it is there).
 pub const POTION: &str = "p_restore_health_s";
@@ -80,7 +80,7 @@ mod tests {
     /// CB-17 is reachable over the real install: the sparring level runs this scaffold (`level.rs`), and the
     /// potion it stocks is an `ALCH` record with a restore-health effect, the inventory host's drink path
     /// (`mw_rpg_bevy::item_use`: an `Alchemy` record is drunk, anything else equips). What the drink does in the
-    /// fight (sip tick, interruption): `sf_combat` combat.rs "Consumables mid-fight (C32)"; the press, the quick
+    /// fight (sip tick, interruption): `ol_combat` combat.rs "Consumables mid-fight (C32)"; the press, the quick
     /// item and `PlayerItemUse`: `mw_player_bevy` `a_ready_quick_item_drinks_and_sends_one_item_use`.
     #[test]
     fn real_install_the_sparring_potion_is_a_restore_health_drink() {

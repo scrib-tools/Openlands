@@ -1,6 +1,6 @@
 # second.py: only the last fight of m4.py, the second smuggler, from the save a run of it left at the cave's way in (a copy: the run's own
 # stays). About two minutes.
-#   python bevyrrowind/tools/play/second.py <target/play/m4-...> [console line ...]
+#   python scrib/tools/play/second.py <target/play/m4-...> [console line ...]
 import re, shutil, sys, time
 from pathlib import Path
 from drive import *

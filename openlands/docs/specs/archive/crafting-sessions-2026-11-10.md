@@ -6,7 +6,7 @@ Status: spec written 2026-11-10; nothing built. Builds on [effects.md](../effect
 `SpellBook`, `ItemModel`), [services.md](../services.md) (`ServiceShape::Custom`, `Currency`, `Purse`, `DealVeto`,
 the host-owned session shape), [rpg.md](../rpg.md) (items, `Attrs`, `RpgCommand`), [stats.md](../stats.md) "Consumers"
 (`UseSkill`), [save.md](../save.md) (`sf/records`), [rule-hooks.md](../rule-hooks.md) (pure rules), [net.md](../net.md)
-"Net-ready rules". First user: Bevyrrowind ROADMAP 2.7 ([crafting-adapter.md](../../../../bevyrrowind/docs/specs/crafting-adapter.md)).
+"Net-ready rules". First user: Bevyrrowind ROADMAP 2.7 ([crafting-adapter.md](../../../../scrib/docs/specs/crafting-adapter.md)).
 
 <!-- agent-summary -->
 > **Agent summary.** One generic crafting session for "combine inputs, get an item or a record": the adapter

@@ -35,7 +35,7 @@ struct PreviousMeshInput {
     world_from_local: mat3x4<f32>,
 };
 
-// superfargoth patch (bevyengine/bevy#25978)
+// openlands patch (bevyengine/bevy#25978)
 /// Information about each mesh instance needed to cull it on GPU.
 struct MeshCullingData {
     /// The 3D center of the AABB in model space.

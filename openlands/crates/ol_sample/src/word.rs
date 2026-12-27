@@ -1,22 +1,22 @@
-//! Word gets round, the engine's (`sf_ai_bevy::memory`): the death of a creature whose record names a `deed` is a deed of the
+//! Word gets round, the engine's (`ol_ai_bevy::memory`): the death of a creature whose record names a `deed` is a deed of the
 //! player who killed it. People who saw it remember, and tell those they stand with. What they say of it is `talk.rs`.
 
 use std::collections::BTreeMap;
 
 use bevy::prelude::*;
-use sf_action_bevy::ActionBody;
-use sf_ai::memory::{Deed, FACT_KIND_KIND, FactKinds};
-use sf_ai_bevy::memory::today;
-use sf_ai_bevy::{AiActor, AiDeedDone, AiMemory, AiMemoryPlugin, AiMemorySettings, AiMingles, AiNewsTold, AiObserver, AiStands};
-use sf_combat_bevy::{CombatSystems, CombatantDied};
-use sf_coords::WorldPos;
-use sf_ids::{ActorKey, GameClock};
-use sf_physics_bevy::Physics;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::PlayerKey;
-use sf_rpg::exchange::ChatCue;
-use sf_rpg::recall::FactRef;
-use sf_rpg::rules::DialogueTick;
+use ol_action_bevy::ActionBody;
+use ol_ai::memory::{Deed, FACT_KIND_KIND, FactKinds};
+use ol_ai_bevy::memory::today;
+use ol_ai_bevy::{AiActor, AiDeedDone, AiMemory, AiMemoryPlugin, AiMemorySettings, AiMingles, AiNewsTold, AiObserver, AiStands};
+use ol_combat_bevy::{CombatSystems, CombatantDied};
+use ol_coords::WorldPos;
+use ol_ids::{ActorKey, GameClock};
+use ol_physics_bevy::Physics;
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::PlayerKey;
+use ol_rpg::exchange::ChatCue;
+use ol_rpg::recall::FactRef;
+use ol_rpg::rules::DialogueTick;
 
 use crate::fight::Placed;
 use crate::foes::EYES;
@@ -82,7 +82,7 @@ pub(crate) struct Word<'w, 's> {
 
 impl Word<'_, '_> {
     /// `None` while people remember nothing (`ai.memory.enabled`).
-    pub(crate) fn recall(&self) -> Option<sf_ai::memory::Recall<'_>> {
+    pub(crate) fn recall(&self) -> Option<ol_ai::memory::Recall<'_>> {
         self.memory.recall(&self.settings, today(self.clock.as_deref()))
     }
 

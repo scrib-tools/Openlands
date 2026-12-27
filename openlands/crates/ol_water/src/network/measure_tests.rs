@@ -129,7 +129,7 @@ fn measure_river_start() {
 /// The water's numbers in one word.
 fn digest(water: &Network) -> String {
     let bytes = postcard::to_stdvec(&(&water.water, &water.discharge)).expect("plain numbers");
-    sf_bake::Digest::of(&bytes).hex()[..16].to_owned()
+    ol_bake::Digest::of(&bytes).hex()[..16].to_owned()
 }
 
 /// A level's water as the host runs it, solved, then read back: `NETWORK_LEVEL` names the level file.
@@ -137,7 +137,7 @@ fn digest(water: &Network) -> String {
 #[ignore = "measurement: a level's land, solved and loaded"]
 fn measure_level() {
     let Ok(path) = std::env::var("NETWORK_LEVEL") else { return println!("SKIPPED: no NETWORK_LEVEL") };
-    let level = Arc::new(sf_level::Level::parse(&std::fs::read_to_string(path).expect("a file")).expect("a level"));
+    let level = Arc::new(ol_level::Level::parse(&std::fs::read_to_string(path).expect("a file")).expect("a level"));
     let land = level.land.as_ref().expect("a land");
     let water = land.water.as_ref().expect("its water");
     let of = level.clone();

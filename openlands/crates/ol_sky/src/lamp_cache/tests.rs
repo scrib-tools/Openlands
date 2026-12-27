@@ -1,7 +1,7 @@
 //! Exact tests of the lamp cache policy (spec `lamp-shadow-cache.md` S1 row).
 
 use super::*;
-use sf_tunables::Tunables;
+use ol_tunables::Tunables;
 
 const A: LampKey = LampKey(1);
 const B: LampKey = LampKey(2);
@@ -748,7 +748,7 @@ fn tunables_register_and_fill_the_config() {
         LampCacheConfig::default()
     );
     let id = t.id_of(&MAX_MOVER_FACES_PER_FRAME).unwrap();
-    t.write(id, 20, sf_tunables::SetBy::Console).unwrap();
+    t.write(id, 20, ol_tunables::SetBy::Console).unwrap();
     assert_eq!(
         LampCacheConfig::from_tunables(&t)
             .unwrap()

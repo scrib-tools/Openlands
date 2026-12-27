@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
 
 use crate::loot::{LootAsk, LootIssue, LootTables, register_kinds, seed};
 use crate::rules::{FactValue, NoResolver};

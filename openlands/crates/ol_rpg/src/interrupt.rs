@@ -18,8 +18,8 @@
 
 use std::collections::BTreeMap;
 
-use sf_records::RecordId;
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_records::RecordId;
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 use crate::barks::{BarkCue, BarkUrgency};
 use crate::dialogue::{Conversations, DialogueSession, SessionState, ShownLine};

@@ -1,13 +1,13 @@
 //! Writes the weather map of a made-up world as one HTML file (weather/patches.md "The weather map"):
-//! `cargo run -p sf_weather --example weather_page -- <out.html> [world.ron] [records.ron]`.
+//! `cargo run -p ol_weather --example weather_page -- <out.html> [world.ron] [records.ron]`.
 //! The world is a drawing: one letter per square, a legend from letters to climates. A new one needs
 //! two text files, no code.
 
 use glam::DVec2;
 use serde::Deserialize;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_weather::chart::{ChartInput, page};
-use sf_weather::{ClimateDrawing, WeatherBook, WeatherState};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_weather::chart::{ChartInput, page};
+use ol_weather::{ClimateDrawing, WeatherBook, WeatherState};
 
 #[derive(Deserialize)]
 struct World {
@@ -32,7 +32,7 @@ fn main() -> Result<(), Failed> {
     let records = read("records.ron")?;
 
     let mut db = RecordDb::new();
-    sf_weather::register_kinds(&mut db)?;
+    ol_weather::register_kinds(&mut db)?;
     let source = db.add_source("world", &[]);
     let applied = apply_record_file(&mut db, source, &records, RecordFormat::Ron).map_err(|e| format!("{e:?}"))?;
     if !applied.errors.is_empty() {
@@ -55,7 +55,7 @@ fn main() -> Result<(), Failed> {
         state: &WeatherState::new(world.seed),
         raster: &raster,
         places: &places,
-        name: &|id| sf_weather::chart::plain_name(id),
+        name: &|id| ol_weather::chart::plain_name(id),
         from: 0.0,
         days: world.days,
         step_hours: 0.5,

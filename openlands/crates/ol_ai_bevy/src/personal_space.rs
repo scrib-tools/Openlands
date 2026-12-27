@@ -20,12 +20,12 @@
 //! Not saved (per-tick memory, as the board). Bevy glue; the steps are [`step_crowd`] and [`step_tail`].
 
 use bevy_ecs::prelude::*;
-use sf_ai::{DirectiveKind, PerceptClock};
-use sf_controller_bevy::Mover;
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_interaction::TagId;
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_ai::{DirectiveKind, PerceptClock};
+use ol_controller_bevy::Mover;
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_interaction::TagId;
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 use crate::{AiActor, AiDirectives};
 use crate::loiter::actor_key;

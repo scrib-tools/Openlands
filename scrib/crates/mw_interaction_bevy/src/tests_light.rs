@@ -19,14 +19,14 @@ use bevy_transform::components::Transform;
 use glam::{DVec3, Quat, Vec3};
 use mw_assets::ParticleMaterial;
 use mw_interaction::{LIGHT_SLOT, LightFacts, light_interactable};
-use sf_interaction::{LIGHT_STATE_OWNER, LightState, VERB_RELIGHT, VERB_SNUFF};
-use sf_interaction_bevy::{GameplayLights, IndexChange, LightRest, Lights, UseApproved};
-use sf_records::RecordId;
-use sf_script_bevy::sf_script::Handle;
-use sf_script_bevy::{Activated, PLAYER};
-use sf_tunables_bevy::{SetBy, Tunables};
-use sf_world::{IndexedPlacement, Level, PlacementClass, PlacementId};
-use sf_world_bevy::{ActivateCx, EndInputs, LoadedModel, PlacementSpawner, SpawnCx, StreamingConfig, WorldOverlay};
+use ol_interaction::{LIGHT_STATE_OWNER, LightState, VERB_RELIGHT, VERB_SNUFF};
+use ol_interaction_bevy::{GameplayLights, IndexChange, LightRest, Lights, UseApproved};
+use ol_records::RecordId;
+use ol_script_bevy::ol_script::Handle;
+use ol_script_bevy::{Activated, PLAYER};
+use ol_tunables_bevy::{SetBy, Tunables};
+use ol_world::{IndexedPlacement, Level, PlacementClass, PlacementId};
+use ol_world_bevy::{ActivateCx, EndInputs, LoadedModel, PlacementSpawner, SpawnCx, StreamingConfig, WorldOverlay};
 use tes3::esp::{Light, LightFlags};
 
 use crate::light::{DarkMaterials, LightAnchor, LightAnchors, LightFactsTable, LightHook, LitMaterial, PartsLookedAt, ResidentLights, SnuffSwitch, light_facts};
@@ -115,7 +115,7 @@ fn changes(app: &App, id: PlacementId) -> Vec<IndexChange> {
     sent::<IndexChange>(app).into_iter().filter(|c| c.placement() == id).collect()
 }
 
-fn approve(app: &mut App, verb: sf_interaction::TagId) {
+fn approve(app: &mut App, verb: ol_interaction::TagId) {
     let activation = Activated { target: Handle(CANDLE.0), actor: PLAYER, verb: Some(verb.0) };
     app.world_mut().write_message(UseApproved { activation, verb: Some(verb), slot: None });
     app.update();

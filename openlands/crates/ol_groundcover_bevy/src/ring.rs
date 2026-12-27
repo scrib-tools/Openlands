@@ -9,7 +9,7 @@
 use std::cmp::Ordering;
 use std::collections::BTreeSet;
 
-use sf_groundcover::TileKey;
+use ol_groundcover::TileKey;
 
 /// One ring's geometry.
 #[derive(Clone, Copy, Debug, PartialEq)]

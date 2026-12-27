@@ -3,8 +3,8 @@
 //! fact itself is answered by `View::look` (`dialogue.rs`) from what the player wears, as
 //! `PcClothingModifier`.
 
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{Def, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{Def, Net, Scope, Source, Unit, def};
 
 use super::Rpg;
 use mw_rpg::MwLookRules;
@@ -44,15 +44,15 @@ mod tests {
 
     use mw_rpg::look::look_value;
     use mw_rpg::{MwEquipRules, MwView, NoSheets};
-    use sf_records::RecordDb;
-    use sf_rpg::rules::{FactPath, FactSpec, FactTable, FactValue, NoResolver};
-    use sf_rpg::{Attrs, PlayerId};
+    use ol_records::RecordDb;
+    use ol_rpg::rules::{FactPath, FactSpec, FactTable, FactValue, NoResolver};
+    use ol_rpg::{Attrs, PlayerId};
     use tes3::esp::{Clothing, ClothingData, ClothingType, FixedString, Npc};
 
     use super::super::{View, id};
     use super::*;
 
-    fn clothing(db: &mut RecordDb, src: sf_records::SourceId, name: &str, clothing_type: ClothingType, value: u16) {
+    fn clothing(db: &mut RecordDb, src: ol_records::SourceId, name: &str, clothing_type: ClothingType, value: u16) {
         let c = Clothing { id: name.into(), data: ClothingData { clothing_type, value, ..Default::default() }, ..Default::default() };
         db.define(src, id(name), c).unwrap();
     }
@@ -107,6 +107,6 @@ mod tests {
         // The tunable rebuilds the values live.
         rpg.set_look_full_gold(10.0);
         assert_eq!(look(&rpg, PlayerId::HOST), mean(&[look_value(10, 10.0), look_value(4, 10.0)]));
-        assert!((look_value(10, 10.0) - sf_rpg::look::FULL).abs() < 1e-4, "10 gold is full at 10");
+        assert!((look_value(10, 10.0) - ol_rpg::look::FULL).abs() < 1e-4, "10 gold is full at 10");
     }
 }

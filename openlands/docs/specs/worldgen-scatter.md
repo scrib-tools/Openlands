@@ -1,7 +1,7 @@
 # Worldgen scatter v2: forest and flora structure (WG-E2; rocks WG-E3)
 
 Stage 8 of [worldgen.md](worldgen.md) ("Nature scatter"), rewritten so vegetation reads as forest. Crates:
-`sf_worldgen` (generic, Bevy-free) and `mw_worldgen` (adapter data), both Scrib GPL; nothing in `scrib-worldgen`.
+`ol_worldgen` (generic, Bevy-free) and `mw_worldgen` (adapter data), both Scrib GPL; nothing in `scrib-worldgen`.
 Research: `../research/scatter-ecology-2026-11-26.md` (WG-R; its "Verified" section wins). Status: specced 2026-11-26.
 Marks: V read in source, U from a summary, D derived by us.
 
@@ -24,7 +24,7 @@ whole run, bitwise, on any thread count.
   (`151`), budget (`173`, `189`).
 - Caller: `mw_worldgen::flora::scatter_world` learns per region from the source's nature references
   (`flora.rs:204-283`) and runs `Scatter` (`flora.rs:416`) **at world load** (`view world:<dir>` ->
-  `apps/bevyrrowind/src/world.rs:289` -> `flora::extra`, `flora.rs:475-497`). Two groups, flora and rocks
+  `apps/scrib/src/world.rs:289` -> `flora::extra`, `flora.rs:475-497`). Two groups, flora and rocks
   (`flora.rs:56-60`). Wet-ground references skipped (`flora.rs:230-235`; 38,572, ledger).
 - Climate (WG-E1, ledger 2026-11-26): `climate::{temperature, precipitation, moisture}`, `climate_classes` (12
   Whittaker classes), `climate_override`, `ClimateFile` are built. WG-E1c3 (rasters in the guide product) is not: the
@@ -42,7 +42,7 @@ a cell model with no per-tree positions: it supports this choice and gives the h
 
 ## Reuse check
 
-- **Bevy 0.20:** not applicable, offline CPU stage. Output reaches the screen through `sf_bigworld` (species the
+- **Bevy 0.20:** not applicable, offline CPU stage. Output reaches the screen through `ol_bigworld` (species the
   adapter flags) or placements (`big-world-rendering.md` "Hooks").
 - **Crates** (crates.io 2026-11-26, WG-R §6, V): `fast_poisson` 1.0.2, `faster_poisson` 1.3.0, `bluenoise` 0.2.2
   (single-region Poisson disk, own RNG, not tile-hash-stable), `poisson` 0.10.1 (2019), `map_scatter` 0.4.1 (not
@@ -272,9 +272,9 @@ groundcover. Groundcover avoids trunks through `BigworldFootprints`.
 **Stage rules** (`worldgen.md:172`): reads heights and water, writes neither: wet/dry audit zero, anchors bit-exact.
 **Co-op:** the product is an offline file, the same on every peer.
 
-## Adapter data (Bevyrrowind)
+## Adapter data (Scrib)
 
-- `bevyrrowind/worldgen/scatter_species.toml`: one row per species plus a `[columns]` table (unit, range, source per
+- `scrib/worldgen/scatter_species.toml`: one row per species plus a `[columns]` table (unit, range, source per
   column; the WG-E1c2 `[override_columns]` pattern). **One canopy tree species** to start (owner 2026-11-18); the
   source's shrubs and flora as understorey and ground rows. Species are data (owner 2026-11-11: generic, not pack-tuned).
 - **Learned** (`mw_worldgen::flora`): species and model, size bounds (scale range x extent), pose (`align`,
@@ -344,20 +344,20 @@ own group and `t_g` (pass 10; WG-R §9.3), debris cut first (with tiers: whole g
 seconds: measured by E3m; runtime 0 ms from the stage (same product file).
 
 **Mesh pick (recipe data).** Per rock unit and context, weighted entries of two kinds: a pack's own rock models stay
-in the scatter next to the library (owner 2026-11-26, question 3). A **library class** (`sf_rockgen`
+in the scatter next to the library (owner 2026-11-26, question 3). A **library class** (`ol_rockgen`
 `classes.rs:44-157`, 9 classes) fits any `s`: variant `hash(instance, 2) mod N` (`rockgen.md:119-120`), scale `s /
 class size` (`rockgen.md:364`). A **pack model** (a model the adapter supplies with its longest axis and allowed
 scale range) is eligible only when `s` lies in `axis x [scale_min, scale_max]`, drawn at scale `s / axis`, with its
 own collision. Entry by `hash(instance, 1)`: the kind first (a pack model with chance `rock.pack_model_share` when
 both kinds fit; classes alone carry a size no model covers; models alone carry it unless the share is 0), then the
 entry by weight within its kind (0 = library only, 1 = a pack model wherever one fits: the A/B arms; E3e). No stretch:
-`aspect_spread` varies shape, hulls stay exact (`sf_physics` statics). One size law and one pose rule for both kinds.
+`aspect_spread` varies shape, hulls stay exact (`ol_physics` statics). One size law and one pose rule for both kinds.
 
 **Pose.** Uniform yaw; up = v1 `align` blend + up to `tilt_jitter_deg`. Sink = `lerp(sink_small, sink_large, t)` of
 the short axis, `t = ln(s / s_min) / ln(s_max / s_min)` (WG-R 10-40 %, `rockgen.md:156` 20-40 %): small stones sit
 deep, big blocks high. Loose rocks above `loose_slope_max_deg` drop; outcrop parents are exempt.
 
-**Adapter data (Bevyrrowind).** Rock rows and `[rock_units]` in `scatter_species.toml` for the six units of
+**Adapter data (Scrib).** Rock rows and `[rock_units]` in `scatter_species.toml` for the six units of
 `worldgen/geology.toml`. **Learned** from the 33,017 rock references (`flora.rs:86-113`): a field-stone region prior,
 pose `align`, `offset_m`. **Authored:** classes per unit and context, from the
 typology table (`rockgen.md` "(e) Typology", RG-9; talus / outcrop / field): basalt_flow `talus`, `jagged` /
@@ -380,37 +380,37 @@ for WG-E1c3 and WG-V1b. Order a to h, then i, j, m; then the density fix o.1, o.
 
 | Slice | Deliverable | Repo and crates (claims) | Depends | Test | Verify |
 |---|---|---|---|---|---|
-| WG-E2a | species file `SpeciesFile::parse_toml`, `[columns]` check, declared values | Scrib `sf_worldgen` (`scatter_species.rs`) | none | round trip; bad range or column rejected; census passes | `test -p sf_worldgen` |
-| WG-E2b | `Fields` trait, neutral and grid providers, hat suitability | Scrib `sf_worldgen` (`scatter_fields.rs`) | E2a | exact hats on fixture points; share monotone on a ramp | same |
-| WG-E2c | stand mosaic and edge band with forced clearings | Scrib `sf_worldgen` (`scatter_stand.rs`) | E2b | classes partition; band width exact on a disc; tile alone | same |
-| WG-E2d | Thomas candidates across the halo, size marks | Scrib `sf_worldgen` (`scatter.rs`) | E2c | tile alone bitwise; g(r) > 1.5 at clump scale; size slope within 10 % | same |
-| WG-E2e | bounded-round competition, bucket grid | Scrib `sf_worldgen` (`scatter.rs`) | E2d | no winners closer than `R_ij`; g(r) ~0 below 0.8 R; tile alone; threads | same |
-| WG-E2f | lower layers by light, footprint obstacles | Scrib `sf_worldgen` (`scatter.rs`) | E2e | none in a trunk footprint; mean L higher than at uniform points | same |
-| WG-E2g | inland water exclusion, shore hat | Scrib `sf_worldgen` (`scatter.rs`) | E2f | nothing in lake, river, footprint, excluded cell | same |
-| WG-E2h | rank budget by group (v1 deletion moved to E2i) | Scrib `sf_worldgen` (`scatter.rs`) | E2g | budgets nest exactly; group shares; v1 tests ported | same + clippy dependents |
-| WG-E2i | adapter: species TOML, learned priors, four groups, product `Fields`; the v1 Bernoulli path deleted | Scrib `mw_worldgen` (`flora.rs`), `bevyrrowind/worldgen/scatter_species.toml` | E2h, WG-E1c3, WG-V1b | `tests_flora` tile alone; region prior exact | `test -p mw_worldgen` |
-| WG-E2j | hash-cached product in the guide folder, read at load | Scrib `sf_worldgen` (`scatter_product.rs`), `mw_worldgen` | E2i | same hash twice; seed change rebuilds; read == computed | same |
+| WG-E2a | species file `SpeciesFile::parse_toml`, `[columns]` check, declared values | Scrib `ol_worldgen` (`scatter_species.rs`) | none | round trip; bad range or column rejected; census passes | `test -p ol_worldgen` |
+| WG-E2b | `Fields` trait, neutral and grid providers, hat suitability | Scrib `ol_worldgen` (`scatter_fields.rs`) | E2a | exact hats on fixture points; share monotone on a ramp | same |
+| WG-E2c | stand mosaic and edge band with forced clearings | Scrib `ol_worldgen` (`scatter_stand.rs`) | E2b | classes partition; band width exact on a disc; tile alone | same |
+| WG-E2d | Thomas candidates across the halo, size marks | Scrib `ol_worldgen` (`scatter.rs`) | E2c | tile alone bitwise; g(r) > 1.5 at clump scale; size slope within 10 % | same |
+| WG-E2e | bounded-round competition, bucket grid | Scrib `ol_worldgen` (`scatter.rs`) | E2d | no winners closer than `R_ij`; g(r) ~0 below 0.8 R; tile alone; threads | same |
+| WG-E2f | lower layers by light, footprint obstacles | Scrib `ol_worldgen` (`scatter.rs`) | E2e | none in a trunk footprint; mean L higher than at uniform points | same |
+| WG-E2g | inland water exclusion, shore hat | Scrib `ol_worldgen` (`scatter.rs`) | E2f | nothing in lake, river, footprint, excluded cell | same |
+| WG-E2h | rank budget by group (v1 deletion moved to E2i) | Scrib `ol_worldgen` (`scatter.rs`) | E2g | budgets nest exactly; group shares; v1 tests ported | same + clippy dependents |
+| WG-E2i | adapter: species TOML, learned priors, four groups, product `Fields`; the v1 Bernoulli path deleted | Scrib `mw_worldgen` (`flora.rs`), `scrib/worldgen/scatter_species.toml` | E2h, WG-E1c3, WG-V1b | `tests_flora` tile alone; region prior exact | `test -p mw_worldgen` |
+| WG-E2j | hash-cached product in the guide folder, read at load | Scrib `ol_worldgen` (`scatter_product.rs`), `mw_worldgen` | E2i | same hash twice; seed change rebuilds; read == computed | same |
 | WG-E2m | measurement: stems/ha and cover per class, counts, seconds | Scrib `mw_worldgen` (test only) | E2j | `#[ignore = "measurement: scatter v2 counts and seconds"]` | ledger line |
-| WG-E2o.1 | Design 4 weight-once form: canopy `lambda = T w / m x g` from a `CanopyTargets` input (per class id: `T`, `m`, `g`), `s = g / m` clamp, world `kappa_max`; lower layers `su` once; the 6 new species-file declared values | Scrib `sf_worldgen` (`scatter.rs`, `scatter_species.rs`) | E2n | neutral fields, two classes side by side (T 100 and 400, `m` from a fine grid mean in the test, `g` 1), 4 km2 each: candidates/ha of each class's land within 3 Thomas sd of `T`, sd `= sqrt(T A (1 + offspring_mean)) / A` (3 sd ~5.4 % at T 100; REVIEW: 5 % on 1 km2 at T 50 was ~1 sd); a class with `m` below `1 / intensity_scale_max` gets `T m s_max` and its flag; halving `su` halves the candidates (not quarters) of a lower-layer species, and of canopy with `m` held and no mosaic clearings; tile alone bitwise | `test -p sf_worldgen` + clippy dependents |
-| WG-E2o.2 | class census + calibration (Design 4), `calibration.toml` write/read | Scrib `sf_worldgen` (new `scatter_calib.rs`, `tests_scatter_calib.rs`) | E2o.1 | census: two-class fixture, `A` exact, `m` == brute mean, same on 1 and N threads; calibration: a target below the ceiling reaches `W` within `calib_tol`; a target above it is flagged within `calib_iters`; same inputs same `g` | same |
-| WG-E2o.3 | adapter wiring: `mw_worldgen::flora` runs census + calibration before the passes, class names to ids, warnings to the bake log, `calibration.toml` beside the product | Scrib `mw_worldgen` (`flora.rs`, `tests_flora.rs`) | E2o.2, E2j | fixture guide: class means exact; a target change makes the product stale; a read product has its calibration file | `test -p mw_worldgen` + clippy `bevyrrowind` |
+| WG-E2o.1 | Design 4 weight-once form: canopy `lambda = T w / m x g` from a `CanopyTargets` input (per class id: `T`, `m`, `g`), `s = g / m` clamp, world `kappa_max`; lower layers `su` once; the 6 new species-file declared values | Scrib `ol_worldgen` (`scatter.rs`, `scatter_species.rs`) | E2n | neutral fields, two classes side by side (T 100 and 400, `m` from a fine grid mean in the test, `g` 1), 4 km2 each: candidates/ha of each class's land within 3 Thomas sd of `T`, sd `= sqrt(T A (1 + offspring_mean)) / A` (3 sd ~5.4 % at T 100; REVIEW: 5 % on 1 km2 at T 50 was ~1 sd); a class with `m` below `1 / intensity_scale_max` gets `T m s_max` and its flag; halving `su` halves the candidates (not quarters) of a lower-layer species, and of canopy with `m` held and no mosaic clearings; tile alone bitwise | `test -p ol_worldgen` + clippy dependents |
+| WG-E2o.2 | class census + calibration (Design 4), `calibration.toml` write/read | Scrib `ol_worldgen` (new `scatter_calib.rs`, `tests_scatter_calib.rs`) | E2o.1 | census: two-class fixture, `A` exact, `m` == brute mean, same on 1 and N threads; calibration: a target below the ceiling reaches `W` within `calib_tol`; a target above it is flagged within `calib_iters`; same inputs same `g` | same |
+| WG-E2o.3 | adapter wiring: `mw_worldgen::flora` runs census + calibration before the passes, class names to ids, warnings to the bake log, `calibration.toml` beside the product | Scrib `mw_worldgen` (`flora.rs`, `tests_flora.rs`) | E2o.2, E2j | fixture guide: class means exact; a target change makes the product stale; a read product has its calibration file | `test -p mw_worldgen` + clippy `scrib` |
 | WG-E2o.m | measurement: winners/ha per class vs target, lower-layer counts, bake s, product size | `mw_worldgen` (test only) | E2o.3 | re-run `canopy_density_trace_on_x10s`, `scatter_v2_counts_and_seconds_on_x10s` | ledger line; a class off > 25 % sets its `size_max_m` row or parks the look |
 | WG-E2o.d | diagnosis: calibration `reached` vs the world at the same `g`, term by term | `mw_worldgen` (test only) | E2o.m | `canopy_density_trace_on_x10s` gap table | ledger line naming the cause and the fix row |
 | WG-E2o.e | spec: calibration tiles = a hash-ordered sample of the class's tiles (one world order), `W` = class winners / class land with no rescale (`m_t` reported), joint check at the final `g` reopening converged classes out of tol (Design 4) | docs (`worldgen-scatter.md`) | E2o.d | n/a | ledger line |
-| WG-E2o.f | build E2o.e: `calib_tiles` sample, no `bias`, joint check loop, `m_t` + tiles + joint checks in `calibration.toml` | Scrib `sf_worldgen` (`scatter_calib.rs`, `tests_scatter_calib.rs`) | E2o.e | two-class fixture whose purest tiles differ in weight from the class mean, class land above `calib_area_ha`: `reached` within `calib_tol` of the class's winners/ha over its whole land at the kept `g` (fails with the purest-tile choice); a class converging first on mixed tiles is re-measured and reopened; same on 1 and N threads; same inputs same `g`; then `canopy_density_trace_on_x10s`: reached vs world (census land) per class, tiles per class, calibration s | `test -p sf_worldgen -p mw_worldgen` + clippy dependents; ledger line |
+| WG-E2o.f | build E2o.e: `calib_tiles` sample, no `bias`, joint check loop, `m_t` + tiles + joint checks in `calibration.toml` | Scrib `ol_worldgen` (`scatter_calib.rs`, `tests_scatter_calib.rs`) | E2o.e | two-class fixture whose purest tiles differ in weight from the class mean, class land above `calib_area_ha`: `reached` within `calib_tol` of the class's winners/ha over its whole land at the kept `g` (fails with the purest-tile choice); a class converging first on mixed tiles is re-measured and reopened; same on 1 and N threads; same inputs same `g`; then `canopy_density_trace_on_x10s`: reached vs world (census land) per class, tiles per class, calibration s | `test -p ol_worldgen -p mw_worldgen` + clippy dependents; ledger line |
 | WG-E2o.g | spec: calibration sample size from the sampling error (E2o.f: tundra 0.88, rainforest 0.91, taiga 1.14 of the world on 37-40 pure tiles): the inventory sample-size rule `n = (z CV / E)^2` (Cochran 1977, U) on the measured between-tile CV of the first run, the sample extended along the same order (prefix kept), its tunables and cost on x10s | docs (`worldgen-scatter.md` Design 4, Tunables) | E2o.f | n/a | ledger line (done 2026-11-27) |
-| WG-E2o.h | build E2o.g: pilot (`calib_tiles_min`), one sizing of converged classes from the pilot's residuals, sized samples in the joint checks, `CV_r` / `rse` / pilot tiles / cap flag in `calibration.toml`, 3 declared values | Scrib `sf_worldgen` (`scatter_calib.rs`, `tests_scatter_calib.rs`, `scatter_species.rs`) | E2o.g | fixture: a class with high between-tile CV gets more tiles than a uniform one, `n` == the formula on the pilot residuals, pilot is a prefix of the sized sample, reached within tol of the whole class, cap respected + warning, 1 vs N threads; then `canopy_density_trace_on_x10s`: reached / world within `calib_tol` for every class not flagged, calibration s | `test -p sf_worldgen -p mw_worldgen` + clippy dependents; ledger line |
-| WG-E2p | full radius round a focus at load (Design 10), one global remainder budget | Scrib `sf_worldgen` (`scatter.rs` `Params` + `budget_cut_layers` remainder form), `mw_worldgen` (`flora.rs` `place`, `extra`), app `world.rs` (pass the eye of `:89` to the content fn and on at `:291`; `--set scatter.full_radius_m` read like `scatter.budget`) | E2o.3 | inside the radius == unbudgeted set; total == `max(budget, inside)` capped by the set; outside nests with the budget; no focus == today's cut | `test -p mw_worldgen` + clippy `bevyrrowind` |
-| WG-E2q | stand cap per tile at load (`canopy_stems_per_ha_max`, Design 10), before the radius and budget | Scrib `sf_worldgen` (value moved from `scatter_species.rs` to `scatter.rs` `Params`: out of the product hash), `mw_worldgen` (`flora.rs` `place`), app `world.rs` (`--set` like `scatter.budget`) | E2p | no tile above the cap, inside the radius too; the cap's survivors are the lowest ranks; cap 2000 == uncapped on a 400/ha fixture; a cap change reads the product (no rebuild) | same |
-| WG-E3a | rock columns, `[rock_units]` table (entries: library class or pack model) | Scrib `sf_worldgen` (`scatter_species.rs`) | E2a | round trip; bad weight or unknown entry kind rejected | `test -p sf_worldgen` |
-| WG-E3b | talus candidates, Pareto sizes | Scrib `sf_worldgen` (`scatter_rocks.rs`) | E2e, E3a | size slope within 10 % of D; size-distance Spearman > 0.08 (beta 0.4; was 0.3, unreachable with the exponential run-out, see As built), rising with beta, ~0 (beta 0); none above the shadow line; tile alone | same |
+| WG-E2o.h | build E2o.g: pilot (`calib_tiles_min`), one sizing of converged classes from the pilot's residuals, sized samples in the joint checks, `CV_r` / `rse` / pilot tiles / cap flag in `calibration.toml`, 3 declared values | Scrib `ol_worldgen` (`scatter_calib.rs`, `tests_scatter_calib.rs`, `scatter_species.rs`) | E2o.g | fixture: a class with high between-tile CV gets more tiles than a uniform one, `n` == the formula on the pilot residuals, pilot is a prefix of the sized sample, reached within tol of the whole class, cap respected + warning, 1 vs N threads; then `canopy_density_trace_on_x10s`: reached / world within `calib_tol` for every class not flagged, calibration s | `test -p ol_worldgen -p mw_worldgen` + clippy dependents; ledger line |
+| WG-E2p | full radius round a focus at load (Design 10), one global remainder budget | Scrib `ol_worldgen` (`scatter.rs` `Params` + `budget_cut_layers` remainder form), `mw_worldgen` (`flora.rs` `place`, `extra`), app `world.rs` (pass the eye of `:89` to the content fn and on at `:291`; `--set scatter.full_radius_m` read like `scatter.budget`) | E2o.3 | inside the radius == unbudgeted set; total == `max(budget, inside)` capped by the set; outside nests with the budget; no focus == today's cut | `test -p mw_worldgen` + clippy `scrib` |
+| WG-E2q | stand cap per tile at load (`canopy_stems_per_ha_max`, Design 10), before the radius and budget | Scrib `ol_worldgen` (value moved from `scatter_species.rs` to `scatter.rs` `Params`: out of the product hash), `mw_worldgen` (`flora.rs` `place`), app `world.rs` (`--set` like `scatter.budget`) | E2p | no tile above the cap, inside the radius too; the cap's survivors are the lowest ranks; cap 2000 == uncapped on a 400/ha fixture; a cap change reads the product (no rebuild) | same |
+| WG-E3a | rock columns, `[rock_units]` table (entries: library class or pack model) | Scrib `ol_worldgen` (`scatter_species.rs`) | E2a | round trip; bad weight or unknown entry kind rejected | `test -p ol_worldgen` |
+| WG-E3b | talus candidates, Pareto sizes | Scrib `ol_worldgen` (`scatter_rocks.rs`) | E2e, E3a | size slope within 10 % of D; size-distance Spearman > 0.08 (beta 0.4; was 0.3, unreachable with the exponential run-out, see As built), rising with beta, ~0 (beta 0); none above the shadow line; tile alone | same |
 | WG-E3c | outcrop clusters, field stones | same file | E3b | children <= ratio x parent; g(r) > 1.5 at sigma; tile alone | same |
-| WG-E3d | rock layer first in the passes | Scrib `sf_worldgen` (`scatter.rs`) | E3c | no pair under `R_ij`; none on water, roads, footprints; no tree in a rock | same |
+| WG-E3d | rock layer first in the passes | Scrib `ol_worldgen` (`scatter.rs`) | E3c | no pair under `R_ij`; none on water, roads, footprints; no tree in a rock | same |
 | WG-E3e | mesh pick (both entry kinds) and pose | `scatter_rocks.rs` | E3d | entry shares within 3 sigma; no pack model outside its scale range; share 0 = library only; sink exact | same + clippy dependents |
 | WG-E3f.1 | adapter rock rows and units, learned rock models as pack-model entries (weight by unit share), field-stone prior | Scrib `mw_worldgen` (`flora.rs` `learn`, `flora_rocks.rs`), `scatter_species.toml` | E3e, E2i | shipped units == geology units, built classes only; every learned rock model an entry with axis, scale range, exact weight; prior exact, mean 1 | `test -p mw_worldgen` |
-| WG-E3f.2 | field-stone prior hook on the parent intensity (`None` == today) | Scrib `sf_worldgen` (`scatter_rocks.rs`) | E3f.1 | tile alone; prior 0.5 halves within 3 sigma; `None` bitwise | `test -p sf_worldgen` + clippy dependents |
+| WG-E3f.2 | field-stone prior hook on the parent intensity (`None` == today) | Scrib `ol_worldgen` (`scatter_rocks.rs`) | E3f.1 | tile alone; prior 0.5 halves within 3 sigma; `None` bitwise | `test -p ol_worldgen` + clippy dependents |
 | WG-E3f.3 | game `RockGround`: `geology/` product, else the region's largest unit share | Scrib `mw_worldgen` (`flora_rocks.rs`) | E3f.1 | product unit and cliff exact; region default without it; tile alone | `test -p mw_worldgen` |
-| WG-E3f.4 | wiring: rock layer in the passes, `pick` at load, Model rocks to `extra`, library rocks kept in `FloraRun`, product inputs | Scrib `mw_worldgen` (`flora.rs`) | E3f.2, E3f.3 | tile alone; share 0 no Model placement; rocks counted per group | `test -p mw_worldgen` + clippy `bevyrrowind` |
+| WG-E3f.4 | wiring: rock layer in the passes, `pick` at load, Model rocks to `extra`, library rocks kept in `FloraRun`, product inputs | Scrib `mw_worldgen` (`flora.rs`) | E3f.2, E3f.3 | tile alone; share 0 no Model placement; rocks counted per group | `test -p mw_worldgen` + clippy `scrib` |
 | WG-E3m | measurement: rocks/ha, size slope, share, seconds | `mw_worldgen` (test only) | E3f.4, E2j | `#[ignore = "measurement: rocks"]` | ledger line |
 
 ## As built
@@ -460,7 +460,7 @@ for WG-E1c3 and WG-V1b. Order a to h, then i, j, m; then the density fix o.1, o.
   the field-stone parent bound is `fs_max x region_prior_max / field_child_mean` and each parent is also kept with
   `prior.max(0).min(pmax) / pmax` at its point (NaN or negative: none); without one both factors are exactly 1, so the
   stones are today's bit for bit (digest pinned in the test). Talus and outcrops take no prior. Not set by the game yet (E3f.4).
-- **WG-E3f.3** (2026-11-27, `sf_worldgen::geology::GeologyGrid::read` (unit names, `unit.u8`, `cliff.u8`, each file's
+- **WG-E3f.3** (2026-11-27, `ol_worldgen::geology::GeologyGrid::read` (unit names, `unit.u8`, `cliff.u8`, each file's
   size and blake3 against `meta.json`); `mw_worldgen` `flora_rocks.rs` `guide_geology`, `Ground`): the product's
   nearest-sample unit and cliff (its frame must be the guide's), else no cliff and per region its largest unit share
   (ties: first name); slope/aspect from the guide heights, height the final ground. Not used by the passes yet (E3f.4).
@@ -476,13 +476,13 @@ for WG-E1c3 and WG-V1b. Order a to h, then i, j, m; then the density fix o.1, o.
   table): x10s 2.21 M rocks (talus 0.13 M, outcrop 0.90 M, field 1.19 M), 9-26 /ha per unit, pack models 25 % (outcrop 50 %,
   field 7 %); fitted D talus 1.51, outcrop 1.81, field 1.99 (declared 2); rock layer +44 s on the first load (296 vs 252 s),
   `rocks.bin` 159 MB; at budget 200k rocks keep 8 % (16,286). Numbers: ledger.
-- **World walk, data half** (2026-12-22, `sf_worldgen::standin`, `world::scatter` `start_m` / `on_ground_of` / `place_from`;
+- **World walk, data half** (2026-12-22, `ol_worldgen::standin`, `world::scatter` `start_m` / `on_ground_of` / `place_from`;
   `mw_worldgen` `world_scatter.rs`): a world folder's own rocks and plants as index placements, a list and a class per
   layer (`SCATTER_PLANTS`; rocks by the library-rock path), plants as model `standin/<species>`, posed on the ground of
   the shown filter. A `[[species]]` row may carry `look` (shape and colours of its stand-in; none = its layer's);
   `scatter.start_clear_m` (load value) keeps the start free. Not wired: no spawner, no `view world:` content, no
   layer switches yet. One rock in ~1100 leaves the ground when sunk: the shown ground steps by a metre within cm.
-- **World walk, a game's own models** (2026-12-24, `world::models`, `sf_scatter_bevy::beside_models`): chosen at load, the product
+- **World walk, a game's own models** (2026-12-24, `world::models`, `ol_scatter_bevy::beside_models`): chosen at load, the product
   is unchanged. A `ModelTable` gives a species weighted models (drawn by the plant's hash) and a rock class models that join
   its lists as pack-model entries. Scale is uniform: size mark over the height the model stands over the ground, held inside
   its scale range. An unknown model keeps the stand-in or the library rock. They draw as statics, in the layer's class.

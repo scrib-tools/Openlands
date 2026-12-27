@@ -1,4 +1,4 @@
-// Rain on the screen (scene `level-screen-rain`; superfargoth screen-rain.md): a yard under the open sky, a porch to step under in the
+// Rain on the screen (scene `level-screen-rain`; openlands screen-rain.md): a yard under the open sky, a porch to step under in the
 // east, a tower with stairs in the west to look down from. Posts and a wall in plain colours stand in the north, so that a drop shows
 // what it bends. The weather is the panel's (`screen-rain.kit.ron`). All made up.
 // Meters, y up, x east, z south.

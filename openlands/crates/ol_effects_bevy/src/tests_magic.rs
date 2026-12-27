@@ -6,12 +6,12 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use bevy_time::{Fixed, TimePlugin, TimeUpdateStrategy};
-use sf_effects::{
+use ol_effects::{
     Archetype, BrokenBy, CastInput, CastStep, Casting, Conditions, EffectDef, EffectEntry, EffectKey, PoolMode, Range, RecordId,
     RollSeed, SourceClass, SourceDef, StatTarget, Toward, Trigger, TriggerFact, When,
 };
-use sf_stats_bevy::StatRules;
-use sf_stats_bevy::sf_stats::StatIdx;
+use ol_stats_bevy::StatRules;
+use ol_stats_bevy::ol_stats::StatIdx;
 
 use crate::tests::{HERO, RAT, rules, spawn, table};
 use crate::*;
@@ -31,10 +31,10 @@ fn trigger(on: When, then: &str, to: Toward) -> Vec<Trigger> {
 pub(crate) fn app() -> App {
     let hurt = Archetype::Pool { pool: StatTarget::Fixed("health".into()), mode: PoolMode::Hurt };
     let mut quiet = EffectDef::new("quiet", Archetype::Mark);
-    quiet.grants.push(Tag::new(sf_effects::SILENCED));
+    quiet.grants.push(Tag::new(ol_effects::SILENCED));
     let defs = EffectTable::new(vec![EffectDef::new("sting", hurt), EffectDef::new("ward", Archetype::Mark), quiet]).unwrap();
-    let held = Casting::Held { wind_up_s: 0.0, every_s: 0.1, longest_s: 9.0, breaks: sf_effects::Breaks::Hit };
-    let slow = Casting::WindUp { seconds: 0.5, breaks: sf_effects::Breaks::Stagger };
+    let held = Casting::Held { wind_up_s: 0.0, every_s: 0.1, longest_s: 9.0, breaks: ol_effects::Breaks::Hit };
+    let slow = Casting::WindUp { seconds: 0.5, breaks: ol_effects::Breaks::Stagger };
     let sources = vec![
         SourceDef { casting: Some(held), ..source("stream", "sting", Range::Touch, 0.0) },
         SourceDef { casting: Some(slow), ..source("slow", "sting", Range::Touch, 0.0) },
@@ -44,7 +44,7 @@ pub(crate) fn app() -> App {
         source("hush", "quiet", Range::OnSelf, 9.0),
     ];
     let mut app = App::new();
-    app.add_plugins((TimePlugin, sf_tunables_bevy::TunablesPlugin, SfEffectsPlugin))
+    app.add_plugins((TimePlugin, ol_tunables_bevy::TunablesPlugin, OlEffectsPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .insert_resource(Time::<Fixed>::from_hz(60.0))
         .insert_resource(StatTableRes(Arc::new(table())))
@@ -112,7 +112,7 @@ fn lands(app: &mut App, id: &str) {
         class: def.class,
         caster: Some(HERO),
         entries: def.effects,
-        flags: sf_effects::InstanceFlags::default(),
+        flags: ol_effects::InstanceFlags::default(),
         rolls: RollSeed(1),
     };
     app.world_mut().write_message(EffectCommand::new(HERO, vec![op]));
@@ -161,7 +161,7 @@ fn a_ward_answers_and_its_limits_come_from_the_tunables() {
         stings(app, RAT) - before
     };
     let set = |app: &mut App, name: &str, value: &str| {
-        app.world_mut().write_message(sf_tunables_bevy::SetTunable::new(name, value, sf_tunables_bevy::SetBy::Console));
+        app.world_mut().write_message(ol_tunables_bevy::SetTunable::new(name, value, ol_tunables_bevy::SetBy::Console));
         updates(app, 2);
     };
     let echoes = |app: &mut App| {

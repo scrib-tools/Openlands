@@ -6,13 +6,13 @@ use std::collections::{BTreeMap, BTreeSet};
 use bevy::math::DVec3;
 use mw_graphs::names::params as gp;
 use mw_walkers_bevy::mannerism::{Falling, MannerismRun};
-use sf_anim_bevy::Animator;
-use sf_controller_bevy::Mover;
-use sf_coords::WorldPos;
-use sf_interaction_bevy::{Lights, ObjectUseData};
-use sf_weather_bevy::sf_precip_bevy::Precip;
-use sf_weather_bevy::{CurrentWeather, WorldWeatherMap};
-use sf_world_bevy::{ActiveWorldspace, StreamingAnchor, to_grid};
+use ol_anim_bevy::Animator;
+use ol_controller_bevy::Mover;
+use ol_coords::WorldPos;
+use ol_interaction_bevy::{Lights, ObjectUseData};
+use ol_weather_bevy::ol_precip_bevy::Precip;
+use ol_weather_bevy::{CurrentWeather, WorldWeatherMap};
+use ol_world_bevy::{ActiveWorldspace, StreamingAnchor, to_grid};
 
 use super::*;
 use crate::level::live::{HZ, LiveLevel};
@@ -212,8 +212,8 @@ fn rain_falls_in_no_other_level() {
     let street = crate::level::worldspace(LEVEL);
     let mut app = App::new();
     app.insert_resource(WorldWeatherMap::new(raster))
-        .init_resource::<sf_weather_bevy::WeatherSite>()
-        .init_resource::<sf_terrain_bevy::TerrainOrigin>()
+        .init_resource::<ol_weather_bevy::WeatherSite>()
+        .init_resource::<ol_terrain_bevy::TerrainOrigin>()
         .init_resource::<Precip>()
         .add_systems(Update, crate::exterior::weather_site);
     let mut falls = |ws: &WorldspaceId, rainy: bool| {
@@ -236,7 +236,7 @@ fn rain_falls_in_no_other_level() {
 /// The kit's options are the lab's states, on keys Alt+5 to Alt+7.
 #[test]
 fn the_kit_offers_the_streets_states() {
-    use sf_scenekit_bevy::sf_scenekit::Row;
+    use ol_scenekit_bevy::ol_scenekit::Row;
     let kit = crate::level::kit::find(LEVEL).expect("parses").expect("the street has a kit");
     let options = |id: &str| kit.rows().find_map(|r| if let Row::Choice { id: i, options, .. } = r { (i == id).then(|| options.clone()) } else { None }).expect("a choice");
     assert_eq!(options("weather"), WEATHERS.map(|(n, _)| n.to_owned()));

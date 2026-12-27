@@ -15,4 +15,4 @@ CB_NO_PROGRESS_THRESHOLD=6
 CB_SAME_ERROR_THRESHOLD=5
 CB_OUTPUT_DECLINE_THRESHOLD=70
 CB_PERMISSION_DENIAL_THRESHOLD=4
-ALLOWED_TOOLS="Read,Write,Edit,Glob,Grep,TodoWrite,WebSearch,WebFetch,Bash(bash bevyrrowind/tools/cargo_turn.sh *),Bash(node tools/tunables-census.mjs *),Bash(cargo tree *),Bash(cargo deny *),Bash(cargo hakari *),Bash(git add *),Bash(git commit *),Bash(git status),Bash(git status *),Bash(git diff *),Bash(git log *),Bash(git show *),Bash(git stash *),Bash(grep *),Bash(rg *),Bash(ls *),Bash(head *),Bash(tail *),Bash(wc *),Bash(sed -n *),Bash(find *)"
+ALLOWED_TOOLS="Read,Write,Edit,Glob,Grep,TodoWrite,WebSearch,WebFetch,Bash(bash scrib/tools/cargo_turn.sh *),Bash(node tools/tunables-census.mjs *),Bash(cargo tree *),Bash(cargo deny *),Bash(cargo hakari *),Bash(git add *),Bash(git commit *),Bash(git status),Bash(git status *),Bash(git diff *),Bash(git log *),Bash(git show *),Bash(git stash *),Bash(grep *),Bash(rg *),Bash(ls *),Bash(head *),Bash(tail *),Bash(wc *),Bash(sed -n *),Bash(find *)"

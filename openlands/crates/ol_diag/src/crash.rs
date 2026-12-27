@@ -39,7 +39,7 @@ pub struct CrashConfig {
     pub settings: CrashSettings,
 }
 
-/// What can change while running (`diag.crash.*`, `sf_diag_bevy::crash`).
+/// What can change while running (`diag.crash.*`, `ol_diag_bevy::crash`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CrashSettings {
     pub enabled: bool,

@@ -11,7 +11,7 @@ use super::*;
 
 const HUT: &str = "Reed Hut";
 
-fn game() -> (Rpg, sf_rpg::ActorKey) {
+fn game() -> (Rpg, ol_rpg::ActorKey) {
     let mut db = RecordDb::new();
     mw_records::register_kinds(&mut db).unwrap();
     let src = db.add_source("reeds.esm", &[]);
@@ -26,7 +26,7 @@ fn game() -> (Rpg, sf_rpg::ActorKey) {
     let mut rpg = Rpg::new(Arc::new(db)).unwrap();
     let mut app = App::new();
     super::super::global_scripts::add(&mut app, &mut rpg);
-    (rpg, sf_rpg::ActorKey(placement_id("reeds.esm", 1).0))
+    (rpg, ol_rpg::ActorKey(placement_id("reeds.esm", 1).0))
 }
 
 fn run(rpg: &mut Rpg, line: &str) {

@@ -1,4 +1,4 @@
-//! The far forest's crown texture (spec `superfargoth/docs/specs/big-world-rendering.md` "T2 in the terrain", rule 2):
+//! The far forest's crown texture (spec `openlands/docs/specs/big-world-rendering.md` "T2 in the terrain", rule 2):
 //! a stand from above, made in code. The ground's shader compares its heights with the cover, `h > 1 - C`, so they are
 //! ranks and not metres: on every mip each value is as common as any other, and exactly `C` of the texels pass.
 

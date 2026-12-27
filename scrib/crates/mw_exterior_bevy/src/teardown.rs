@@ -9,7 +9,7 @@
 //!   spawn; the water's ocean and pool go through `mw_environment_bevy::water::despawn_world`.
 //! - **Resources.** Those holding world `Entity`s or per-world state get fresh values:
 //!   `Streaming` (same config), `WorldspaceRegistry` (empty, layers from 1 again), the static
-//!   scene (`sf_scene_bevy::reset_scene`: its batches are not under the roots, and its cells
+//!   scene (`ol_scene_bevy::reset_scene`: its batches are not under the roots, and its cells
 //!   would stay committed, since replacing `Streaming` streams nothing out),
 //!   `ActiveWorldspace` and the player's start (as the app built them), `WorldOverlay`,
 //!   `FadeTransition` (a fade under way ends, with its black node), the player's mode (no body), `RestoreBody`, `ArrivalSpot`, `Focus`; and
@@ -28,10 +28,10 @@
 
 use bevy::prelude::*;
 use mw_game_core::player::PlayerMode;
-use sf_app_bevy::bevy_state::prelude::{OnExit, State};
-use sf_app_bevy::{AppPhase, WorldAlive};
-use sf_save_bevy::{SaveGate, abandon_session};
-use sf_world_bevy::{ActiveWorldspace, FadeTransition, Streaming, WorldOverlay, WorldspaceRegistry, WorldspaceRoot};
+use ol_app_bevy::bevy_state::prelude::{OnExit, State};
+use ol_app_bevy::{AppPhase, WorldAlive};
+use ol_save_bevy::{SaveGate, abandon_session};
+use ol_world_bevy::{ActiveWorldspace, FadeTransition, Streaming, WorldOverlay, WorldspaceRegistry, WorldspaceRoot};
 
 /// What a new world starts from: the values the app was built with.
 #[derive(Resource)]
@@ -83,13 +83,13 @@ fn tear_down(world: &mut World) {
     }
     abandon_session(world);
     mw_saves_bevy::forget_rest(world);
-    if let Some(mut trips) = world.get_resource_mut::<sf_travel_bevy::ActiveTrips>() {
+    if let Some(mut trips) = world.get_resource_mut::<ol_travel_bevy::ActiveTrips>() {
         trips.clear();
     }
-    if let Some(mut boxes) = world.get_resource_mut::<sf_ui_bevy::MessageBoxes>() {
+    if let Some(mut boxes) = world.get_resource_mut::<ol_ui_bevy::MessageBoxes>() {
         boxes.clear();
     }
-    // Parked worldspaces (CW-9, `sf_world_bevy` park.rs) are disabled: named so they go too.
+    // Parked worldspaces (CW-9, `ol_world_bevy` park.rs) are disabled: named so they go too.
     let roots: Vec<Entity> = world.query_filtered::<Entity, (With<WorldspaceRoot>, Allow<bevy::ecs::entity_disabling::Disabled>)>().iter(world).collect();
     let count = roots.len();
     for root in roots {
@@ -101,10 +101,10 @@ fn tear_down(world: &mut World) {
     let config = world.resource::<Streaming>().config().clone();
     world.insert_resource(Streaming::new(config));
     // With `Streaming` replaced, no cell streams out through the scene hook: reset the scene too.
-    sf_scene_bevy::reset_scene(world);
+    ol_scene_bevy::reset_scene(world);
     // Nor does anything leave the interaction index: what the objects became must not meet the next world's save.
     mw_interaction_bevy::forget_world(world);
-    sf_burning_things_bevy::forget_world(world);
+    ol_burning_things_bevy::forget_world(world);
     world.insert_resource(WorldspaceRegistry::default());
     world.insert_resource(WorldOverlay::default());
     FadeTransition::reset(world);
@@ -128,8 +128,8 @@ fn tear_down(world: &mut World) {
 
 #[cfg(test)]
 mod tests {
-    use sf_app_bevy::bevy_state::prelude::NextState;
-    use sf_world_bevy::StreamingConfig;
+    use ol_app_bevy::bevy_state::prelude::NextState;
+    use ol_world_bevy::StreamingConfig;
 
     use super::*;
     use mw_game_core::exterior::ExteriorCamera;
@@ -155,9 +155,9 @@ mod tests {
             .init_resource::<mw_player_bevy::ArrivalSpot>()
             .init_resource::<mw_player_bevy::Focus>()
             // The static scene's per-run state, as `ScenePlugin` adds it (F3).
-            .init_resource::<sf_scene_bevy::SceneSpaces>()
-            .init_resource::<sf_scene_bevy::SceneInbox>()
-            .init_resource::<sf_scene_bevy::SceneUploads>();
+            .init_resource::<ol_scene_bevy::SceneSpaces>()
+            .init_resource::<ol_scene_bevy::SceneInbox>()
+            .init_resource::<ol_scene_bevy::SceneUploads>();
         crate::phase::add(&mut app, true);
         test_world_setup(&mut app);
         add(&mut app);
@@ -200,7 +200,7 @@ mod tests {
     #[test]
     fn leaving_the_world_tears_it_down() {
         let mut app = app();
-        app.init_resource::<sf_ui_bevy::MessageBoxes>();
+        app.init_resource::<ol_ui_bevy::MessageBoxes>();
         app.update();
         assert_eq!(*app.world().resource::<State<AppPhase>>().get(), AppPhase::Frontend);
         app.update();
@@ -215,19 +215,19 @@ mod tests {
             // A stale body from the first world must not survive into the next.
             app.world_mut().resource_mut::<PlayerMode>().body = Some(Entity::PLACEHOLDER);
             // F3: a scene batch (top-level, not under a root) and its queued zero-fill.
-            let batch = app.world_mut().spawn(sf_scene_bevy::SceneBatch { space: 0, batch: 0 }).id();
-            let fill = sf_scene_bevy::BatchZeroFill { space: 0, batch: 0, entity: batch, slots: 1 };
-            app.world_mut().resource_mut::<sf_scene_bevy::SceneUploads>().zero_fills.push(fill);
-            let mut boxes = app.world_mut().resource_mut::<sf_ui_bevy::MessageBoxes>();
-            boxes.show("Rest here?", vec!["Yes".into(), "No".into()], &sf_ui_bevy::MessageBoxConfig::default());
+            let batch = app.world_mut().spawn(ol_scene_bevy::SceneBatch { space: 0, batch: 0 }).id();
+            let fill = ol_scene_bevy::BatchZeroFill { space: 0, batch: 0, entity: batch, slots: 1 };
+            app.world_mut().resource_mut::<ol_scene_bevy::SceneUploads>().zero_fills.push(fill);
+            let mut boxes = app.world_mut().resource_mut::<ol_ui_bevy::MessageBoxes>();
+            boxes.show("Rest here?", vec!["Yes".into(), "No".into()], &ol_ui_bevy::MessageBoxConfig::default());
             go(&mut app, AppPhase::Frontend);
             app.update();
-            assert!(app.world().resource::<sf_ui_bevy::MessageBoxes>().0.is_empty(), "round {round}: no box");
+            assert!(app.world().resource::<ol_ui_bevy::MessageBoxes>().0.is_empty(), "round {round}: no box");
             assert_eq!(entities(&mut app), frontend, "round {round}: back to the front end's entities");
             assert_eq!(cameras(&mut app), 0);
             assert_eq!(app.world().resource::<WorldspaceRegistry>().iter().count(), 0, "round {round}: registry empty");
             assert!(app.world().resource::<PlayerMode>().body.is_none(), "round {round}: no stale body");
-            assert!(app.world().resource::<sf_scene_bevy::SceneUploads>().zero_fills.is_empty(), "round {round}: scene reset");
+            assert!(app.world().resource::<ol_scene_bevy::SceneUploads>().zero_fills.is_empty(), "round {round}: scene reset");
         }
     }
 }

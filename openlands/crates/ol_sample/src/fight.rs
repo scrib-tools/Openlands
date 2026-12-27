@@ -1,6 +1,6 @@
 //! Fighting: a `placed` line of the level names a creature (`records/creatures.ron`), who stands there and can be beaten; one
 //! with `senses` attacks (`foes.rs`). Both
-//! it and the player fight on the engine's combat (`sf_combat_bevy`): what they can do is a moveset sheet (`combat/*.ron`), how
+//! it and the player fight on the engine's combat (`ol_combat_bevy`): what they can do is a moveset sheet (`combat/*.ron`), how
 //! long it lasts `animation/slots.ron`, and since there are no clips, where the weapon and the body go meanwhile
 //! `animation/weapon.ron` and `animation/body.ron`. What a creature throws is an item (`shots.rs`). Who has no health left, or fell out of the level, is dead ([`fall`]).
 
@@ -8,31 +8,31 @@ use std::collections::BTreeMap;
 
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
-use sf_ai::PerceptionProfile;
-use sf_action::{ActionClass, ActionState, BASE_RULES, CharacterId, CharacterParams, ClassSet, MovesetKey, Origin, RuleKey, RuleSetBuilder, SlotInfo, SlotKey, SlotTable, WindowKind};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionRules, ActionSystems};
-use sf_camera_bevy::Lockable;
-use sf_combat::lint::{SheetWarning, TelegraphFloors, telegraph};
-use sf_combat::npc::Tactics;
-use sf_combat::projectile::{PROJECTILE_KIND, ProjectileSpec};
-use sf_combat::{CompiledSheet, Defense, Fighter, HitSource, HurtShape, Offense, Pool, PoiseSpec, Side, SocketSource, SocketTracks, Tier, Vitals, WeaponShape};
-use sf_combat_bevy::npc::TacticsBook;
-use sf_combat_bevy::projectile::ClearProjectiles;
-use sf_ai_bevy::{AiCombatSystems, AiHostilities};
-use sf_combat_bevy::{CombatData, CombatSystems, Combatant, CombatantDied, SfCombatPlugin, StandardCombat};
-use sf_death_bevy::SfDeathPlugin;
-use sf_controller::{Locomotion, MoverParams};
-use sf_ids::ActorKey;
-use sf_ui_bevy::UiLocalizer;
-use sf_ui_screens::{HudBar, HudView, ScreenSystems};
-use sf_coords::WorldPos;
-use sf_level::Material;
-use sf_interaction_bevy::InteractionUser;
-use sf_physics_bevy::{BodyFellOut, CorpseShape, lie_down, report_fallen};
-use sf_records::{RecordDb, RecordId};
-use sf_swim_bevy::breath::Breath;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world::PlacementId;
+use ol_ai::PerceptionProfile;
+use ol_action::{ActionClass, ActionState, BASE_RULES, CharacterId, CharacterParams, ClassSet, MovesetKey, Origin, RuleKey, RuleSetBuilder, SlotInfo, SlotKey, SlotTable, WindowKind};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionRules, ActionSystems};
+use ol_camera_bevy::Lockable;
+use ol_combat::lint::{SheetWarning, TelegraphFloors, telegraph};
+use ol_combat::npc::Tactics;
+use ol_combat::projectile::{PROJECTILE_KIND, ProjectileSpec};
+use ol_combat::{CompiledSheet, Defense, Fighter, HitSource, HurtShape, Offense, Pool, PoiseSpec, Side, SocketSource, SocketTracks, Tier, Vitals, WeaponShape};
+use ol_combat_bevy::npc::TacticsBook;
+use ol_combat_bevy::projectile::ClearProjectiles;
+use ol_ai_bevy::{AiCombatSystems, AiHostilities};
+use ol_combat_bevy::{CombatData, CombatSystems, Combatant, CombatantDied, OlCombatPlugin, StandardCombat};
+use ol_death_bevy::OlDeathPlugin;
+use ol_controller::{Locomotion, MoverParams};
+use ol_ids::ActorKey;
+use ol_ui_bevy::UiLocalizer;
+use ol_ui_screens::{HudBar, HudView, ScreenSystems};
+use ol_coords::WorldPos;
+use ol_level::Material;
+use ol_interaction_bevy::InteractionUser;
+use ol_physics_bevy::{BodyFellOut, CorpseShape, lie_down, report_fallen};
+use ol_records::{RecordDb, RecordId};
+use ol_swim_bevy::breath::Breath;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world::PlacementId;
 
 use crate::items::{self, Held, Item};
 use crate::search::Search;
@@ -175,7 +175,7 @@ impl Fights {
         rules.add_ron(&Origin::Framework, &BASE_RULES);
         let mut data = CombatData { sockets, ..CombatData::default() };
         for (path, text) in &files.sheets {
-            let sheet = sf_combat::load(text, &len).map_err(|e| format!("{path}: {}", list(&e)))?;
+            let sheet = ol_combat::load(text, &len).map_err(|e| format!("{path}: {}", list(&e)))?;
             // A slot nobody timed is only a warning there: a game with clips may lack one.
             if !sheet.warnings.is_empty() {
                 return Err(format!("{path}: {} (animation/slots.ron)", list(&sheet.warnings)));
@@ -246,12 +246,12 @@ impl Fights {
 
     /// Needs the engine's action plugin.
     pub(crate) fn add(self, app: &mut App) {
-        for def in sf_combat::ALL_TUNABLES.iter().filter(|d| obeyed(d.name())) {
+        for def in ol_combat::ALL_TUNABLES.iter().filter(|d| obeyed(d.name())) {
             app.register_tunables(&[*def]);
         }
         foes::add(app, self.book);
         shots::add(app, self.flights);
-        app.add_plugins((SfCombatPlugin::<StandardCombat>::default(), SfDeathPlugin))
+        app.add_plugins((OlCombatPlugin::<StandardCombat>::default(), OlDeathPlugin))
             .init_resource::<StandardCombat>()
             .init_resource::<Returned>()
             .insert_resource(self.rules)

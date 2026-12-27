@@ -51,7 +51,7 @@ pub(super) fn finer(mut m: HumanModel, times: u32) -> HumanModel {
                 }
             }
             joints.resize(4, (0, 0.0));
-            m.skin.push(sf_model::SkinVertex { joints: std::array::from_fn(|k| joints[k].0), weights: std::array::from_fn(|k| joints[k].1) });
+            m.skin.push(ol_model::SkinVertex { joints: std::array::from_fn(|k| joints[k].0), weights: std::array::from_fn(|k| joints[k].1) });
         }
         for g in &mut m.groups {
             let more: Vec<u32> = (old..).zip(&pairs).filter(|(_, p)| p.iter().all(|&v| g.vertices.contains(&u32::try_from(v).unwrap()))).map(|(v, _)| u32::try_from(v).unwrap()).collect();
@@ -111,7 +111,7 @@ pub(super) fn faults(model: &HumanModel, body: &EvaluatedHuman, worn: &Worn, set
         });
         place.push((r * turn(&joint.name), t));
     }
-    let pose = |p: Vec3, s: &sf_model::SkinVertex| -> Vec3 {
+    let pose = |p: Vec3, s: &ol_model::SkinVertex| -> Vec3 {
         s.joints.iter().zip(s.weights).map(|(&j, w)| (place[usize::from(j)].1 + place[usize::from(j)].0 * (p - Vec3::from(body.joints[usize::from(j)]))) * w).sum()
     };
     let (positions, _) = vectors(body);

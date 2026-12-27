@@ -1,4 +1,4 @@
-//! Dev hot re-bake of animation content (MQ21, `bevyrrowind/docs/specs/motion-quality.md`): when the
+//! Dev hot re-bake of animation content (MQ21, `scrib/docs/specs/motion-quality.md`): when the
 //! clip slot manifest (`animation/sources.ron`, through the VFS) or a library clip file changes, the
 //! running game re-bakes animation and swaps the changed graphs in, with no Rust build and no restart.
 //!
@@ -6,7 +6,7 @@
 //! sets whose graph has a manifest slot. The store is content-addressed, so only the products whose
 //! inputs changed run (a swapped slot's `anim.retarget` per skeleton, the graphs that name it); the
 //! rest are cache hits, and [`HotBakeOutcome`] counts both. It saves the profile manifest as
-//! `bevyrrowind bake` does, so the next launch starts from it. Bevy-free and blocking: the game runs
+//! `scrib bake` does, so the next launch starts from it. Bevy-free and blocking: the game runs
 //! it on a worker thread (`mw_exterior_bevy::anim_hot`).
 
 use std::collections::BTreeSet;
@@ -14,12 +14,12 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use mw_install::MorrowindInstall;
-use sf_anim::steps::ANIM_RETARGET;
-use sf_anim_graph::CompiledGraph;
-use sf_anim_graph::steps::{ANIMGRAPH_COMPILE, graph_subject};
-use sf_bake::{Baker, Manifest, ProductKey, Store};
-use sf_records::RecordDb;
-use sf_vfs::Vfs;
+use ol_anim::steps::ANIM_RETARGET;
+use ol_anim_graph::CompiledGraph;
+use ol_anim_graph::steps::{ANIMGRAPH_COMPILE, graph_subject};
+use ol_bake::{Baker, Manifest, ProductKey, Store};
+use ol_records::RecordDb;
+use ol_vfs::Vfs;
 
 use crate::VfsInputs;
 use crate::anim::{ActorSets, actor_sets, bake_animation};
@@ -117,7 +117,7 @@ impl HotAnimBake {
             let key = ProductKey::new(ANIMGRAPH_COMPILE, graph_subject(graph, skeleton));
             let Some(new) = fresh.products.get(&key) else { continue };
             let old = self.last.products.get(&key);
-            let decode = |d: &sf_bake::Digest| self.setup.store.get(d).ok().and_then(|b| CompiledGraph::from_bytes(&b).ok());
+            let decode = |d: &ol_bake::Digest| self.setup.store.get(d).ok().and_then(|b| CompiledGraph::from_bytes(&b).ok());
             let Some(after) = decode(new) else { continue };
             // A graph names its clips by product: one cooked differently (a rule of its slot, a clip it joins) leaves the graph as it
             // was, and the running game still has to take it.
@@ -133,7 +133,7 @@ impl HotAnimBake {
         let (graphs_built, _) = built(ANIMGRAPH_COMPILE);
 
         self.last.merge(&fresh);
-        // Reloaded first: a `bevyrrowind bake` may have saved since the game started.
+        // Reloaded first: a `scrib bake` may have saved since the game started.
         let mut saved = self.setup.store.load_manifest(&self.setup.profile).unwrap_or_default();
         saved.merge(&fresh);
         self.setup.store.save_manifest(&self.setup.profile, &saved).map_err(|e| format!("saving the profile manifest: {e}"))?;

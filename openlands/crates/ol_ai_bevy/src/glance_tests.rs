@@ -8,9 +8,9 @@
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use glam::Vec3;
-use sf_ai::{ConcernId, ConcernIn, ConcernObject, NoticeAct, Noticed, RaiseOutcome, Rung, Tier};
-use sf_ids::ActorKey;
-use sf_world::{Location, PlacementId};
+use ol_ai::{ConcernId, ConcernIn, ConcernObject, NoticeAct, Noticed, RaiseOutcome, Rung, Tier};
+use ol_ids::ActorKey;
+use ol_world::{Location, PlacementId};
 
 use crate::glance::{self, AiGlanceConfig, AiGlances};
 use crate::sight_tests::{PLAYER, wpos};
@@ -84,7 +84,7 @@ fn step(app: &mut App, tick: u64) {
 }
 
 fn looks_at(app: &App, body: Entity) -> Option<Vec3> {
-    app.world().resource::<AiGlances>().at(body).map(|p| sf_coords::WorldPos::ORIGIN.delta_f32(p))
+    app.world().resource::<AiGlances>().at(body).map(|p| ol_coords::WorldPos::ORIGIN.delta_f32(p))
 }
 
 #[test]
@@ -150,7 +150,7 @@ fn a_concern_about_the_player_keeps_the_player_target() {
 
 #[test]
 fn glance_s_binds_from_the_store() {
-    use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+    use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
     use crate::sight_tests::Walls;
     use crate::{AiConcernPlugin, AiSightPlugin};
     let mut app = App::new();

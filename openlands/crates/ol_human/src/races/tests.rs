@@ -1,9 +1,9 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use sf_character::HumanoidBone;
-use sf_model::SkinVertex;
-use sf_records::{RecordDb, RecordFormat, apply_record_file, glob};
+use ol_character::HumanoidBone;
+use ol_model::SkinVertex;
+use ol_records::{RecordDb, RecordFormat, apply_record_file, glob};
 
 use super::{
     Built, OldBody, OldJoint, OldPart, Race, RaceFitter, RaceRow, RaceRule, RaceWish, SkinTones, apply_race_records, race_rule_of, page, read_tones, register_race_kinds,
@@ -15,7 +15,7 @@ use crate::measures::{Book, Sliders, fit};
 use crate::{HumanModel, HumanShape, JointMap, evaluate};
 
 fn map() -> JointMap {
-    ron::from_str(&sf_base::FRAMEWORK.read("framework/human/gnm_joints.ron").unwrap()).unwrap()
+    ron::from_str(&ol_base::FRAMEWORK.read("framework/human/gnm_joints.ron").unwrap()).unwrap()
 }
 
 fn own_rule() -> RaceRule {

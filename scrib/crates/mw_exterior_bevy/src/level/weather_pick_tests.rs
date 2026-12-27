@@ -3,14 +3,14 @@
 
 use bevy::time::TimeUpdateStrategy;
 use mw_game_core::exterior::ExteriorCamera;
-use sf_precip_bevy::Precip;
-use sf_scenekit_bevy::{ActiveKit, KitToast, press};
-use sf_sky_bevy::{GameClock, SkyConfig};
-use sf_tunables_bevy::{TunablesAppExt, TunablesPlugin};
-use sf_weather_bevy::sf_precip_bevy;
-use sf_weather_bevy::{CurrentWeather, WeatherPlugin, WeatherSite, WeatherSystems, WorldWeatherMap};
-use sf_world_bevy::ActiveWorldspace;
-use sf_fx_bevy::{FxRequest, PlayFx};
+use ol_precip_bevy::Precip;
+use ol_scenekit_bevy::{ActiveKit, KitToast, press};
+use ol_sky_bevy::{GameClock, SkyConfig};
+use ol_tunables_bevy::{TunablesAppExt, TunablesPlugin};
+use ol_weather_bevy::ol_precip_bevy;
+use ol_weather_bevy::{CurrentWeather, WeatherPlugin, WeatherSite, WeatherSystems, WorldWeatherMap};
+use ol_world_bevy::ActiveWorldspace;
+use ol_fx_bevy::{FxRequest, PlayFx};
 
 use super::*;
 
@@ -28,16 +28,16 @@ fn stand() -> App {
         .insert_resource(TimeUpdateStrategy::ManualDuration(std::time::Duration::from_millis(16)))
         .insert_resource(GameClock::default())
         .init_resource::<SkyConfig>()
-        .init_resource::<sf_sky_bevy::WeatherState>()
+        .init_resource::<ol_sky_bevy::WeatherState>()
         .init_resource::<Precip>()
-        .init_resource::<sf_terrain_bevy::TerrainOrigin>()
+        .init_resource::<ol_terrain_bevy::TerrainOrigin>()
         .init_resource::<KitToast>()
         .insert_resource(map)
         .insert_resource(ActiveWorldspace(Some(ws.clone())))
         .add_plugins(WeatherPlugin { book: setup.book.clone(), state: setup.state.clone() })
         .init_resource::<WeatherSite>()
         .add_systems(Update, crate::exterior::weather_site.before(WeatherSystems::Evaluate));
-    app.add_tunable(&sf_fx_bevy::sf_fx::FX_ENABLED);
+    app.add_tunable(&ol_fx_bevy::ol_fx::FX_ENABLED);
     add(&mut app, &ws, of_kit(&kit).expect("the panel has a weather row"));
     app.insert_resource(ActiveKit { scene: "level-fire".into(), kit });
     let world = app.world_mut().spawn(Transform::default()).id();
@@ -75,7 +75,7 @@ fn the_rain_scene_switches_on_what_it_shows() {
     for said in ["level: \"fire-lab\"", "\"rain\"", "\"weather.precip.landing=true\"", "\"weather.precip.lamps=true\"", "\"FX-4\""] {
         assert!(scene.contains(said), "{said}");
     }
-    assert!(!sf_precip_bevy::PRECIP_LAMPS.default_value() && !sf_weather_bevy::PRECIP_LANDING.default_value());
+    assert!(!ol_precip_bevy::PRECIP_LAMPS.default_value() && !ol_weather_bevy::PRECIP_LANDING.default_value());
 }
 
 #[test]
@@ -111,7 +111,7 @@ fn it_rains_from_drizzle_to_storm_and_the_switch_reaches_the_effects() {
 fn the_picked_rain_reaches_what_reacts() {
     let mut app = stand();
     crate::reacts::add(&mut app);
-    let rain = |app: &App| app.world().resource::<sf_reactions_bevy::Rain>().0;
+    let rain = |app: &App| app.world().resource::<ol_reactions_bevy::Rain>().0;
     pick_weather(&mut app, "Rain");
     assert!(rain(&app) > 0.0);
     pick_weather(&mut app, "Clear");

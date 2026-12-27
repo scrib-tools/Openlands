@@ -4,7 +4,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use mlua::Value;
-use sf_vfs::{MemSource, Vfs};
+use ol_vfs::{MemSource, Vfs};
 
 use crate::*;
 
@@ -53,7 +53,7 @@ impl ApiModule for EntityTestModule {
         Ok(t)
     }
     fn types(&self) -> &'static str {
-        "declare sf_test: {}\n"
+        "declare ol_test: {}\n"
     }
     fn handle_types(&self) -> &'static str {
         "  function double(self): number\n"
@@ -247,7 +247,7 @@ fn type_definitions_declare_handle_methods_and_modules() {
     rt.register_module(Box::new(EntityTestModule));
     let defs = rt.type_definitions();
     assert!(defs.contains("declare class Handle") && defs.contains("function double(self): number"), "{defs}");
-    for name in ["sf_core", "sf_events", "sf_timers", "sf_interfaces", "on_load", "LoadInfo"] {
+    for name in ["ol_core", "ol_events", "ol_timers", "ol_interfaces", "on_load", "LoadInfo"] {
         assert!(defs.contains(name), "{name} missing:\n{defs}");
     }
 }

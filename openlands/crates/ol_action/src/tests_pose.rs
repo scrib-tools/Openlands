@@ -5,7 +5,7 @@
 use std::f32::consts::PI;
 
 use glam::Vec3;
-use sf_anim::RootPose;
+use ol_anim::RootPose;
 
 use super::*;
 use crate::tests_seat::{ENTER, LOOP, Run, SLOT, WorldSeat, press, slots, yaw_diff};

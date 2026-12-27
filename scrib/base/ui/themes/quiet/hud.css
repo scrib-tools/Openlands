@@ -1,5 +1,5 @@
 /* Theme `quiet`: HUD, prompts, notices, message boxes, subtitles, loading screen. Kept by lane `tools`. Applied after kit.css, so a rule here wins over one of the same weight there. Only
-   what the shared parts of kit.css and the old sheet's HUD part (shadows, the picked row) do not give; colours, sizes and gaps are its tokens (superfargoth/docs/specs/ui-style.md). */
+   what the shared parts of kit.css and the old sheet's HUD part (shadows, the picked row) do not give; colours, sizes and gaps are its tokens (openlands/docs/specs/ui-style.md). */
 
 /* A side note over the world reads as text, not as the muted grey of a screen. */
 .sf-hud-mark,

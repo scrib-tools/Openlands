@@ -13,15 +13,15 @@ use bevy_ecs::prelude::*;
 use bevy_transform::components::Transform;
 use glam::{DVec3, Quat, Vec2, Vec3};
 use mw_interaction::door_def;
-use sf_coords::WorldTransform;
-use sf_interaction::{DOOR_OPEN, DOOR_STATE_OWNER, DoorState, InvalidReason, VERB_CLOSE};
-use sf_interaction_bevy::{DoorPivot, DoorPivots, DoorRest, Doors, IndexChange, InteractionStateTags, UseApproved};
-use sf_physics_bevy::KinematicPlacements;
-use sf_records::RecordId;
-use sf_script_bevy::sf_script::Handle;
-use sf_script_bevy::{Activated, PLAYER};
-use sf_world::{DoorLink, IndexedPlacement, Level, LinkEnd, PlacementClass, PlacementId, WorldspaceId};
-use sf_world_bevy::{
+use ol_coords::WorldTransform;
+use ol_interaction::{DOOR_OPEN, DOOR_STATE_OWNER, DoorState, InvalidReason, VERB_CLOSE};
+use ol_interaction_bevy::{DoorPivot, DoorPivots, DoorRest, Doors, IndexChange, InteractionStateTags, UseApproved};
+use ol_physics_bevy::KinematicPlacements;
+use ol_records::RecordId;
+use ol_script_bevy::ol_script::Handle;
+use ol_script_bevy::{Activated, PLAYER};
+use ol_world::{DoorLink, IndexedPlacement, Level, LinkEnd, PlacementClass, PlacementId, WorldspaceId};
+use ol_world_bevy::{
     ActivateCx, DoorLinks, EndInputs, LoadedModel, ModelTemplate, PlacementSpawner, SpawnCx, StreamingConfig, WorldOverlay,
 };
 
@@ -226,8 +226,8 @@ fn a_travel_door_is_left_to_the_inner_spawner() {
     let mut app = door_app();
     let end = |door: Option<PlacementId>| LinkEnd {
         worldspace: ws(),
-        frame: WorldTransform::from_pos(sf_coords::WorldPos::ORIGIN),
-        arrival: WorldTransform::from_pos(sf_coords::WorldPos::ORIGIN),
+        frame: WorldTransform::from_pos(ol_coords::WorldPos::ORIGIN),
+        arrival: WorldTransform::from_pos(ol_coords::WorldPos::ORIGIN),
         door,
         extent: Vec2::ZERO,
     };

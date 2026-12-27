@@ -1,5 +1,5 @@
 //! Which ARMO/CLOT items an NPC wears from its inventory, before gameplay
-//! (`sf_rpg`) owns equipment: the original engine's auto-equip rules, as
+//! (`ol_rpg`) owns equipment: the original engine's auto-equip rules, as
 //! `OpenMW` documents them (`InventoryStore::autoEquipArmor`,
 //! `Armor::getEffectiveArmorRating`, `autoCalculateSkills`).
 //!
@@ -11,7 +11,7 @@
 //! refuse items with a head or foot part. Shields and weapons are held items
 //! (not here); leveled-list inventory entries are skipped.
 
-use sf_records::{RecordDb, RecordId};
+use ol_records::{RecordDb, RecordId};
 use tes3::esp::{
     Armor, ArmorType, BipedObjectType, Class, Clothing, ClothingType, GameSetting, GameSettingValue, Npc, NpcFlags, Race, Skill, SkillId,
 };

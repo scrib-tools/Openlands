@@ -1,25 +1,25 @@
 //! The host half of the reacting water (RF-5): through the real systems (`swim_bodies`, the floaters, `feed_bodies`) the player in
 //! the water, wading or swimming, is in `WaterBodies` every frame, on dry ground it is not, a dropped item is while it falls and
 //! floats, and once settled it moves at less than `water.reactive.rest_mps` against the water, which is the rule that makes
-//! `sf_water_bevy::reactive::follow` drop it (`foam_field_app_tests.rs` proves that drop with a resting body). A flat lake at y 0
+//! `ol_water_bevy::reactive::follow` drop it (`foam_field_app_tests.rs` proves that drop with a resting body). A flat lake at y 0
 //! over a bed at y -3.5 (`float_tests.rs`).
 
 use bevy_app::App;
 use bevy_ecs::prelude::*;
 use glam::Vec3;
 use mw_game_core::player::PlayerBody;
-use sf_action_bevy::ActionBody;
-use sf_controller_bevy::{Locomotion, MoverMode, MoverParams, SfControllerPlugin};
-use sf_coords::WorldPos;
-use sf_physics_bevy::Physics;
-use sf_water_bevy::reactive::{WaterBodies, WaterBody, WaterReactiveSettings};
-use sf_water_bevy::WaterQuality;
+use ol_action_bevy::ActionBody;
+use ol_controller_bevy::{Locomotion, MoverMode, MoverParams, OlControllerPlugin};
+use ol_coords::WorldPos;
+use ol_physics_bevy::Physics;
+use ol_water_bevy::reactive::{WaterBodies, WaterBody, WaterReactiveSettings};
+use ol_water_bevy::WaterQuality;
 
 use crate::float::tests::{app, cooked_box, exterior, item, run, wake};
 
 fn world() -> App {
     let mut app = app(&exterior());
-    app.add_plugins(SfControllerPlugin::<Physics>::default())
+    app.add_plugins(OlControllerPlugin::<Physics>::default())
         .init_resource::<WaterQuality>()
         .init_resource::<WaterReactiveSettings>()
         .init_resource::<WaterBodies>();

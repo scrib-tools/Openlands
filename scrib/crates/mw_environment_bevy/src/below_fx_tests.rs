@@ -1,8 +1,8 @@
 //! A made-up person of the fixture's walk stands under a made-up pool: whose bubbles are asked for, headless. Nothing is drawn.
 
-use sf_fx::{FxPlace, PlayFx};
-use sf_render_order_bevy::EyeMedium;
-use sf_tunables_bevy::SetBy;
+use ol_fx::{FxPlace, PlayFx};
+use ol_render_order_bevy::EyeMedium;
+use ol_tunables_bevy::SetBy;
 
 use super::*;
 use crate::shadow_tunables::set_layer;

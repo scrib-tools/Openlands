@@ -1,4 +1,4 @@
-// sf_shore_bevy: the shore window as an input of the water level map (M3; `shore-sim.md` "Water: one surface",
+// ol_shore_bevy: the shore window as an input of the water level map (M3; `shore-sim.md` "Water: one surface",
 // `water-seams.md` M3). For every texel of every map level that lies inside the window, it reads the simulated
 // surface and writes the map's channels: A = (level, ground, weight, body index) and B = (flow x, flow z, foam,
 // sea share). Levels and ground are relative to the main water's sea level uniform (`LevelMapUniform::shape.w`).
@@ -11,9 +11,9 @@
 //   level's texel size);
 // - the flow texture's xy is the depth-averaged flow in the square's local axes (`src/sim/surf.wgsl:204`); the
 //   map's channel B carries world XZ (as the rest input writes), so the window's `axes` turn it from local to
-//   world (`ex * x + ez * z`, the same as `sf_shore::ShoreSurface::at`); the foam texture's x is the foam amount
+//   world (`ex * x + ez * z`, the same as `ol_shore::ShoreSurface::at`); the foam texture's x is the foam amount
 //   (`src/render/underwater/medium.wgsl:99` samples it the same way).
-// Ours: the map's texel grid and priority input (`sf_water_bevy::level_map`), the sea-level offset, ground =
+// Ours: the map's texel grid and priority input (`ol_water_bevy::level_map`), the sea-level offset, ground =
 // level - depth, mesh share 0 (the clipmap draws the window), sea share 1 (the window on open sea is sea water).
 // J5 (BG-328, owner 2026-12-20, amended): over a held rim (a river or lake crossing the window's edge, J2 rim kind 2)
 // the map holds the river, never the sea: weight 1, level mixed from the rim target's held level to the sim by the
@@ -25,7 +25,7 @@
 import package::shaders::shore_common::sample_smooth;
 
 struct LevelMapUniform {
-    // Mirror of `sf_water_bevy::level_map::LevelMapUniform` (`water_level_map.wesl`): per level, render-space XZ
+    // Mirror of `ol_water_bevy::level_map::LevelMapUniform` (`water_level_map.wesl`): per level, render-space XZ
     // of the low corner of local texel (0, 0), its texel size in metres, the texture address of that texel; then
     // (levels, texels, finest m, sea level render-space Y).
     origins: array<vec4<f32>, 14>,
@@ -55,15 +55,15 @@ struct ShoreLevelUniform {
 // The second foam side and which side is finished (x: 0 or 1), written after the solver's steps of the frame.
 @group(0) @binding(8) var foam_tex_1: texture_2d<f32>;
 @group(0) @binding(9) var<uniform> foam_side: vec4<u32>;
-// The solver's rim targets (J2, `sf_shore::RimTargets`, one texel per cell): (held level relative to the still sea,
+// The solver's rim targets (J2, `ol_shore::RimTargets`, one texel per cell): (held level relative to the still sea,
 // local current x, z, kind). Read by the nearest cell.
 @group(0) @binding(10) var rim_targets: texture_2d<f32>;
-// J5-look: the held water's share `1 - S` over the square (`sf_shore::RimTargets::river_share`, a coarse grid over the
+// J5-look: the held water's share `1 - S` over the square (`ol_shore::RimTargets::river_share`, a coarse grid over the
 // same square, bilinear): 1 on a river's held rim, falling to 0 toward the sea over `shore.join.reach_widths` river
 // widths; 0 everywhere without held water (the sea's share 1, as before).
 @group(0) @binding(11) var river_share: texture_2d<f32>;
 
-// The rim kind of held water (`sf_shore::HELD`).
+// The rim kind of held water (`ol_shore::HELD`).
 // tunables: const (format: the rim targets' kind code)
 const RIM_HELD = 2.0;
 

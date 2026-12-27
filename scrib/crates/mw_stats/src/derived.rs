@@ -15,7 +15,7 @@
 //! difference from the formula is kept as an offset counter (`magicka.offset`, `fatigue.offset`),
 //! so the max follows attribute changes by their delta instead of snapping.
 
-use sf_stats::{DerivedModel, Inputs, SheetRead, StatIdx, StatOp};
+use ol_stats::{DerivedModel, Inputs, SheetRead, StatIdx, StatOp};
 use smallvec::SmallVec;
 
 use crate::gmst::MwGmst;

@@ -1,12 +1,12 @@
 //! The flinch of a light hit (`docs/specs/combat-hit-feel.md` "Flinch"): a [`HitLanded`] that poise held against puts a
 //! [`Flinching`] on whoever was struck, player or not, and it runs out on frame time. The host shows its weights on the body
-//! ([`sf_combat::flinch::PARAMS`]); a camera that follows the body tilts in first person ([`PlayerCamera::set_tilt`]).
+//! ([`ol_combat::flinch::PARAMS`]); a camera that follows the body tilts in first person ([`PlayerCamera::set_tilt`]).
 //! Presentation: nothing of the fight reads it, it is never saved, and without a struck body nothing here runs.
 
 use bevy_ecs::prelude::*;
 use bevy_time::Time;
-use sf_camera_bevy::PlayerCamera;
-use sf_combat::flinch::{Flinch, FlinchTuning, flinches};
+use ol_camera_bevy::PlayerCamera;
+use ol_combat::flinch::{Flinch, FlinchTuning, flinches};
 
 use crate::{Combatant, HitLanded};
 

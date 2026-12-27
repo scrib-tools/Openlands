@@ -23,7 +23,7 @@ use std::sync::Arc;
 
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
-use sf_bake::{BakeError, Digest, Manifest, PlanCx, ProductKey, RunCx, Step, Store};
+use ol_bake::{BakeError, Digest, Manifest, PlanCx, ProductKey, RunCx, Step, Store};
 
 use crate::{AlphaMode, Cooked, CookedModel, Material};
 

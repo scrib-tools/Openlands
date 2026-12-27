@@ -21,7 +21,7 @@ use bevy_transform::components::{GlobalTransform, Transform};
 use big_space::plugin::{BigSpaceCorePlugin, BigSpaceMinimalPlugins, BigSpaceSystems, BigSpaceTimingStatsPlugin};
 use big_space::prelude::{BigSpace, CellCoord, FloatingOrigin};
 use big_space::stationary::BigSpaceStationaryPlugin;
-use sf_world::WorldspaceId;
+use ol_world::WorldspaceId;
 
 use crate::coords::world_grid;
 
@@ -64,10 +64,10 @@ impl WorldspaceRoot {
 /// - `world`: its content (meshes, terrain, water), drawn by its cameras, lit and shadowed by its lights.
 /// - `shadow`, the next layer: **shadow-only**. Its lights carry it and no camera does, so a mesh
 ///   on it alone casts shadows (raster: Bevy pairs a light with casters by `RenderLayers`; ray
-///   traced: `sf_sky_bevy` traces what the lights' layers meet) without being drawn. Bevy 0.20
+///   traced: `ol_sky_bevy` traces what the lights' layers meet) without being drawn. Bevy 0.20
 ///   has no shadow-only flag (UE `bCastHiddenShadow`, Unity `ShadowsOnly`); this is that, per
 ///   worldspace so another worldspace's lights never pick it up. First user: the first-person
-///   body's head (`sf_character_bevy::RoleLayer::SHADOW`).
+///   body's head (`ol_character_bevy::RoleLayer::SHADOW`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct WorldspaceLayers {
     pub world: usize,
@@ -116,7 +116,7 @@ pub fn dynamic_layer(n: usize) -> RenderLayers {
 
 /// Pairs that fit Bevy's inline `RenderLayers` block below the reserved layers (1..=60; 0 is shared).
 const INLINE_PAIRS: usize = 30;
-const _: () = assert!(*sf_view_bevy::RESERVED_LAYERS.start() == 2 * INLINE_PAIRS + 1);
+const _: () = assert!(*ol_view_bevy::RESERVED_LAYERS.start() == 2 * INLINE_PAIRS + 1);
 
 /// Holds a root's `FloatingOrigin` while no camera of that worldspace does.
 #[derive(Component, Clone, Copy, Debug, Default)]
@@ -170,7 +170,7 @@ impl WorldspaceRegistry {
 
     /// Pairs ever allocated (in use or free): the highest layer in use is at most `2 * this`.
     pub fn pairs_allocated(&self) -> usize {
-        let skipped = if self.next_layer > 2 * INLINE_PAIRS { sf_view_bevy::RESERVED_LAYERS.count() } else { 0 };
+        let skipped = if self.next_layer > 2 * INLINE_PAIRS { ol_view_bevy::RESERVED_LAYERS.count() } else { 0 };
         (self.next_layer - skipped) / 2
     }
 
@@ -232,12 +232,12 @@ impl WorldspaceRegistry {
         if let Some(world) = self.free.pop_front() {
             return world;
         }
-        // Past the inline pairs: over the layers kept for views (`sf_view_bevy::RESERVED_LAYERS`).
-        let first = if self.next_layer == 2 * INLINE_PAIRS { sf_view_bevy::RESERVED_LAYERS.end() + 1 } else { self.next_layer + 1 };
+        // Past the inline pairs: over the layers kept for views (`ol_view_bevy::RESERVED_LAYERS`).
+        let first = if self.next_layer == 2 * INLINE_PAIRS { ol_view_bevy::RESERVED_LAYERS.end() + 1 } else { self.next_layer + 1 };
         let layers = WorldspaceLayers::of(first);
         self.next_layer = layers.shadow;
         if self.pairs_allocated() > INLINE_PAIRS && !std::mem::replace(&mut self.warned_spill, true) {
-            log::warn!("sf_world_bevy: more than {INLINE_PAIRS} worldspaces loaded at once; render layers past 63 spill to the heap");
+            log::warn!("ol_world_bevy: more than {INLINE_PAIRS} worldspaces loaded at once; render layers past 63 spill to the heap");
         }
         layers.world
     }

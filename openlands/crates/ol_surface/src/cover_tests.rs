@@ -3,7 +3,7 @@
 
 #![allow(clippy::float_cmp)]
 
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
 
 use crate::cover::{ActiveLayers, CoverChannel, LAYER_KIND, SurfaceLayer, register_kinds};
 

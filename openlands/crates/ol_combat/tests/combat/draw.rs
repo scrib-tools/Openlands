@@ -2,7 +2,7 @@
 //! cancels a draw, and what a shot does where it lands.
 
 use super::*;
-use sf_combat::{IncludeDef, Shot, ShotContact, SheetDef};
+use ol_combat::{IncludeDef, Shot, ShotContact, SheetDef};
 
 /// The draw reads 30 ticks to its least and 60 to its full; the shot leaves in the loose's sixth tick.
 const TWANGER: &str = r#"moves: {
@@ -273,7 +273,7 @@ fn a_reload_refuses_the_draws_classes_for_its_seconds_from_the_shot() {
             w.run(&[let_go(ActionClass::Heavy)]);
         }
         let shot = w.tick;
-        let share = |w: &World| w.actors[0].fight.reload(w.actors[0].fighter.moveset).map(sf_combat::Reload::share);
+        let share = |w: &World| w.actors[0].fight.reload(w.actors[0].fighter.moveset).map(ol_combat::Reload::share);
         assert!(share(&w).unwrap() < 0.01);
         while !w.started(0, w.key("draw")) {
             assert!(w.tick.0 - shot.0 < 400, "never ready");
@@ -302,14 +302,14 @@ fn a_reload_runs_on_through_a_dodge_and_another_weapon() {
     }
     // Another sheet in the hand is free; the first one's reload goes on meanwhile.
     let own = w.actors[0].fighter.moveset;
-    w.actors[0].fighter.moveset = sf_action::MovesetKey::of("another");
+    w.actors[0].fighter.moveset = ol_action::MovesetKey::of("another");
     assert!(!gate(&w).contains(ActionClass::Heavy));
     for _ in 0..30 {
         w.idle();
     }
     w.actors[0].fighter.moveset = own;
     let left = w.actors[0].fight.reload(own).expect("still loading").left;
-    assert_eq!(left, sf_action::ClockTime::from_ticks(120 - 1 - 60));
+    assert_eq!(left, ol_action::ClockTime::from_ticks(120 - 1 - 60));
     // A load forgets it: a save keeps no fight.
     w.actors[0].fight = FightState::default();
     assert!(!gate(&w).contains(ActionClass::Heavy));
@@ -352,7 +352,7 @@ fn a_stagger_ends_a_draw_or_a_loose_before_its_shot() {
 }
 
 fn shot(w: &World, by: &Fighter, attack: f32) -> Shot {
-    Shot::of(&w.movesets, by, false, (w.key("loose"), 0), 0.25, sf_combat::ShotPower::new(attack)).expect("the loose has a shot row")
+    Shot::of(&w.movesets, by, false, (w.key("loose"), 0), 0.25, ol_combat::ShotPower::new(attack)).expect("the loose has a shot row")
 }
 
 /// The shot carries its own numbers: the shooter has no swing, stands behind the victim, is dead or gone.
@@ -421,7 +421,7 @@ fn a_sheet_takes_named_moves_and_reactions_from_another() {
     assert_eq!((&d.reactions, &d.guard_break), (&sword.reactions, &sword.guard_break));
     // Its own move of the name wins.
     let mut d = bare();
-    let own = sf_combat::MoveDef { cost: 77.0, ..sword.moves[&name].clone() };
+    let own = ol_combat::MoveDef { cost: 77.0, ..sword.moves[&name].clone() };
     d.moves.insert(name.clone(), own.clone());
     d.include = vec![include("sword", &[&name])];
     d.resolve(&read).unwrap();
@@ -437,6 +437,6 @@ fn a_sheet_takes_named_moves_and_reactions_from_another() {
     assert!(d.resolve(&|_| Ok(again.clone())).unwrap_err().to_string().contains("circle"));
 }
 
-fn load_def(d: &SheetDef) -> Result<CompiledSheet, Vec<sf_combat::SheetError>> {
-    sf_combat::compile(d, &clip_len)
+fn load_def(d: &SheetDef) -> Result<CompiledSheet, Vec<ol_combat::SheetError>> {
+    ol_combat::compile(d, &clip_len)
 }

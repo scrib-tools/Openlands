@@ -24,14 +24,14 @@ use std::sync::Arc;
 
 use bevy::prelude::*;
 use mw_environment_bevy::weather::{force_everywhere, hold_everywhere};
-use sf_records::{file_edit, RecordId};
-use sf_scenekit_bevy::sf_scenekit::KitValue;
-use sf_scenekit_bevy::{KitAppExt, set_open};
-use sf_sky_bevy::sf_ids::clock::MS_PER_HOUR;
-use sf_sky_bevy::GameClock;
-use sf_tunables_bevy::{PeelTunable, SetBy, SetTunable};
-use sf_weather_bevy::sf_weather::{CloudTerms, PresetIx};
-use sf_weather_bevy::{WeatherRecords, WorldWeatherMap};
+use ol_records::{file_edit, RecordId};
+use ol_scenekit_bevy::ol_scenekit::KitValue;
+use ol_scenekit_bevy::{KitAppExt, set_open};
+use ol_sky_bevy::ol_ids::clock::MS_PER_HOUR;
+use ol_sky_bevy::GameClock;
+use ol_tunables_bevy::{PeelTunable, SetBy, SetTunable};
+use ol_weather_bevy::ol_weather::{CloudTerms, PresetIx};
+use ol_weather_bevy::{WeatherRecords, WorldWeatherMap};
 
 /// The level this module drives.
 pub const LEVEL: &str = "cloud-lab";
@@ -166,7 +166,7 @@ pub fn add(app: &mut App) {
     register(app);
 }
 
-fn address(book: &Arc<sf_weather_bevy::sf_weather::WeatherBook>) -> usize {
+fn address(book: &Arc<ol_weather_bevy::ol_weather::WeatherBook>) -> usize {
     Arc::as_ptr(book) as usize
 }
 
@@ -274,7 +274,7 @@ fn is_edited(world: &World, id: &RecordId) -> bool {
 }
 
 /// Runs `change` on the picked weather in the live book (copy on write: the book is swapped, as a records reload does).
-fn edit(world: &mut World, change: impl FnOnce(&mut sf_weather_bevy::sf_weather::WeatherBook, PresetIx)) -> String {
+fn edit(world: &mut World, change: impl FnOnce(&mut ol_weather_bevy::ol_weather::WeatherBook, PresetIx)) -> String {
     let Some(id) = world.get_resource::<CloudLab>().and_then(|l| l.pick.clone()) else { return "pick a weather first".to_owned() };
     let Some(mut records) = world.get_resource_mut::<WeatherRecords>() else { return "no weather in this run".to_owned() };
     let book = Arc::make_mut(&mut records.0);
@@ -364,10 +364,10 @@ fn start(world: &mut World) {
         return;
     }
     world.resource_mut::<CloudLab>().started = true;
-    let launched = world.get_resource::<sf_weather_bevy::WorldWeather>().and_then(|w| {
+    let launched = world.get_resource::<ol_weather_bevy::WorldWeather>().and_then(|w| {
         w.0.overrides.iter().find_map(|o| match o {
-            sf_weather_bevy::sf_weather::Override::Force { preset, .. } => Some(preset.clone()),
-            sf_weather_bevy::sf_weather::Override::Weights { .. } | sf_weather_bevy::sf_weather::Override::Park(_) => None,
+            ol_weather_bevy::ol_weather::Override::Force { preset, .. } => Some(preset.clone()),
+            ol_weather_bevy::ol_weather::Override::Weights { .. } | ol_weather_bevy::ol_weather::Override::Park(_) => None,
         })
     });
     let id = launched.unwrap_or_else(|| START.preset_id());
@@ -437,12 +437,12 @@ pub(crate) mod tests {
     use std::sync::Arc;
 
     use bevy::prelude::*;
-    use sf_records::{apply_record_file, RecordDb, RecordFormat, RecordId};
-    use sf_scenekit_bevy::sf_scenekit::{Bind, Kit, KitValue, Row};
-    use sf_scenekit_bevy::{current, press, ActiveKit, KitActions, KitToast};
-    use sf_sky_bevy::GameClock;
-    use sf_weather_bevy::sf_weather::WeatherBook;
-    use sf_weather_bevy::{WeatherRecords, WorldWeather, WorldWeatherMap};
+    use ol_records::{apply_record_file, RecordDb, RecordFormat, RecordId};
+    use ol_scenekit_bevy::ol_scenekit::{Bind, Kit, KitValue, Row};
+    use ol_scenekit_bevy::{current, press, ActiveKit, KitActions, KitToast};
+    use ol_sky_bevy::GameClock;
+    use ol_weather_bevy::ol_weather::WeatherBook;
+    use ol_weather_bevy::{WeatherRecords, WorldWeather, WorldWeatherMap};
 
     use super::{genus_options, hold, is_edited, live_text, register, track, weather_options, CloudLab, Looks, ACTIONS, GENERA, LOOKS, WEATHERS};
 
@@ -516,7 +516,7 @@ pub(crate) mod tests {
     fn the_panel_lists_every_weather_and_binds_only_what_exists() {
         let app = app(&db_with(&shipped()), temp_file("reach"));
         let kit = app.world().resource::<ActiveKit>().kit.clone();
-        let lists = [sf_atmos_bevy::TUNABLES, sf_weather_bevy::TUNABLES, mw_environment_bevy::look::TUNABLES, sf_sky_bevy::sf_sky::exposure::TUNABLES];
+        let lists = [ol_atmos_bevy::TUNABLES, ol_weather_bevy::TUNABLES, mw_environment_bevy::look::TUNABLES, ol_sky_bevy::ol_sky::exposure::TUNABLES];
         let mut known: Vec<&str> = lists.iter().flat_map(|l| l.iter().map(|d| d.name())).collect();
         known.extend(mw_devtools_bevy::live_switches::LIVE.iter().map(|l| l.def.name()));
         let actions = app.world().resource::<KitActions>().clone();
@@ -567,14 +567,14 @@ pub(crate) mod tests {
             assert_eq!((own.set.count, own.sheet), (4, sheet), "{weather}");
             assert!(weather_options(app.world()).contains(&super::weather_name(&id)), "{weather} has a button");
         }
-        assert!(book.form_recipes().len() <= (sf_atmos_bevy::sf_atmos::forms::MAX_FORM_SLOTS / sf_atmos_bevy::sf_atmos::forms::FORM_SEEDS) as usize);
+        assert!(book.form_recipes().len() <= (ol_atmos_bevy::ol_atmos::forms::MAX_FORM_SLOTS / ol_atmos_bevy::ol_atmos::forms::FORM_SEEDS) as usize);
     }
 
     /// Every shipped form is there once its creases are cut: a full core, and cloud from its base up. Prints what each covers
     /// (`--nocapture`).
     #[test]
     fn every_shipped_form_keeps_a_body() {
-        use sf_atmos_bevy::sf_atmos::forms::{bake_form, FormAtlas, FORM_SEEDS, FORM_SIZE};
+        use ol_atmos_bevy::ol_atmos::forms::{bake_form, FormAtlas, FORM_SEEDS, FORM_SIZE};
         let app = app(&db_with(&shipped()), temp_file("bodies"));
         let book = book(&app);
         let [nx, ny, nz] = FORM_SIZE;
@@ -599,16 +599,16 @@ pub(crate) mod tests {
     /// them on the sliders, and the next pick leaves nothing of it behind.
     #[test]
     fn a_look_sets_its_values_and_leaves_nothing_behind() {
-        use sf_tunables_bevy::{TunableRefused, Tunables, TunablesAppExt, TunablesPlugin};
+        use ol_tunables_bevy::{TunableRefused, Tunables, TunablesAppExt, TunablesPlugin};
         let mut app = app(&db_with(&shipped()), temp_file("looks"));
         app.add_plugins(TunablesPlugin);
-        app.register_tunables(sf_atmos_bevy::TUNABLES);
+        app.register_tunables(ol_atmos_bevy::TUNABLES);
         app.update();
         let looks = app.world().resource::<Looks>().offered.clone();
         assert!(looks.len() >= 3);
         let values = |app: &App| -> Vec<String> {
             let t = app.world().resource::<Tunables>();
-            sf_atmos_bevy::TUNABLES.iter().map(|d| format!("{:?}", t.get(t.id(d.name()).unwrap()))).collect()
+            ol_atmos_bevy::TUNABLES.iter().map(|d| format!("{:?}", t.get(t.id(d.name()).unwrap()))).collect()
         };
         let game = values(&app);
         for (i, look) in looks.iter().enumerate().rev() {
@@ -740,7 +740,7 @@ pub(crate) mod tests {
     /// the clock runs a whole day on; the clock set back past the pick by a key (no lab action) does not bring Cloudy back.
     #[test]
     fn the_pick_holds_while_the_clock_runs_after_the_hour_was_dragged() {
-        use sf_sky_bevy::sf_ids::clock::MS_PER_HOUR;
+        use ol_sky_bevy::ol_ids::clock::MS_PER_HOUR;
         let mut app = app(&db_with(&shipped()), temp_file("hold"));
         press(app.world_mut(), "hour", Some(KitValue::Float(20.0))).unwrap();
         let cloudy = pick_weather(&mut app, "mw_weather/cloudy");

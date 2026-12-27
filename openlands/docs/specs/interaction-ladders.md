@@ -8,12 +8,12 @@ As built 2026-12-22 for the player. (decided by the agents, owner to confirm)
 - **Record**: a slot of kind `Ladder((chain, rung_spacing, clips))` with a verb and two `entrances` (`Bottom`, `Top`), in the object's frame.
   The chain is where the feet go, bottom to top, about a body's radius off the rungs. Example: `touch/ladder` in the game's
   `records/touch.ron`. One more ladder needs: a file. `rung_spacing` is not read yet (no hands).
-- **Core** `sf_interaction::ladder`: `LadderRide` (place on the chain, speed), its ends, the way the climber faces. No player types.
-- **Shell** `sf_interaction_bevy::ladder`: a use claims the slot (one rider), the body glides onto the nearer end, forward and back of
+- **Core** `ol_interaction::ladder`: `LadderRide` (place on the chain, speed), its ends, the way the climber faces. No player types.
+- **Shell** `ol_interaction_bevy::ladder`: a use claims the slot (one rider), the body glides onto the nearer end, forward and back of
   the stick as the view has them go up and down, a push past an end steps off at that entrance if `EndPoseFree` allows it. A jump
   lets go; so do a forced move (a hit), a teleport, a lost claim or def. A second use gets off within `interact.ladder.end_m` of
   an end. Every step is one `LadderReport`.
-- **The body** is `sf_action_bevy::Carried`: put at a point each tick, no gravity, steering or collision, drawn between ticks, sensed as
+- **The body** is `ol_action_bevy::Carried`: put at a point each tick, no gravity, steering or collision, drawn between ticks, sensed as
   standing (so a fall counts from the let-go). The climb lane's `Operated` goes with it. Its `traversal_to` did not fit: it belongs
   to a warp move with one fixed end and a clip.
 - **Save**: `Carried::rest` is the nearest free entrance; `ActionBody::resting` is what a save writes.

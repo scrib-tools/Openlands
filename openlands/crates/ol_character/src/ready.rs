@@ -9,7 +9,7 @@
 //! animation (net-ready: presentation never feeds gameplay). The clip plays from the same
 //! elapsed time. The framework names no event: the content passes its own key name.
 
-use sf_anim::Clip;
+use ol_anim::Clip;
 
 use crate::Readiness;
 

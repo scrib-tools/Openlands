@@ -1,6 +1,6 @@
 //! Where a swing meets the world (presentation only: it reads the fight and nothing of the fight reads it).
 //!
-//! `sf_combat`'s sweep tests bodies alone and stops early where none is near, so this looks for itself: while a hit row of a swing
+//! `ol_combat`'s sweep tests bodies alone and stops early where none is near, so this looks for itself: while a hit row of a swing
 //! is open, one ray a tick ([`CombatSystems::Apply`]) from the body's axis at the height of the hilt to the blade's tip. From the
 //! axis and not from the hilt, because the hand of somebody who stands close may already be in the wall. The first thing that never
 //! moves (a static, the terrain) is one [`SwingMetWorld`], and the swing is done; a swing that has landed on a body stays silent.
@@ -13,11 +13,11 @@ use std::marker::PhantomData;
 use bevy_app::{App, FixedUpdate, Plugin};
 use bevy_ecs::prelude::*;
 use bevy_math::{Quat, Vec3};
-use sf_action::Tick;
-use sf_action_bevy::{ActionBody, ActionCharacter};
-use sf_combat::{HitSource, SocketSource};
-use sf_controller::{GroundProbe, ProbeQuery, SurfaceId};
-use sf_coords::WorldPos;
+use ol_action::Tick;
+use ol_action_bevy::{ActionBody, ActionCharacter};
+use ol_combat::{HitSource, SocketSource};
+use ol_controller::{GroundProbe, ProbeQuery, SurfaceId};
+use ol_coords::WorldPos;
 
 use crate::{CombatData, CombatSystems, Combatant};
 
@@ -35,7 +35,7 @@ pub struct SwingMetWorld {
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct SwingWorldSystems;
 
-/// Swings against the ground probe `G` (the one `SfActionPlugin` uses). Needs `SfCombatPlugin`.
+/// Swings against the ground probe `G` (the one `OlActionPlugin` uses). Needs `OlCombatPlugin`.
 pub struct SwingWorldPlugin<G> {
     _ground: PhantomData<fn() -> G>,
 }

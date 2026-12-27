@@ -5,19 +5,19 @@
 
 use bevy_app::FixedUpdate;
 use mw_rpg_bevy::stats::MwStats;
-use sf_crime::{LawStance, ladder_stance};
-use sf_stats_bevy::sf_stats::{CauseKind, StatOp, StatOwner};
-use sf_crime_bevy::{ArrestRequest, CrimeArrests, CrimeJurisdictions};
-use sf_rpg::Attrs;
-use sf_rpg::rules::DialogueTick;
-use sf_tunables_bevy::{SetBy, SetTunable};
+use ol_crime::{LawStance, ladder_stance};
+use ol_stats_bevy::ol_stats::{CauseKind, StatOp, StatOwner};
+use ol_crime_bevy::{ArrestRequest, CrimeArrests, CrimeJurisdictions};
+use ol_rpg::Attrs;
+use ol_rpg::rules::DialogueTick;
+use ol_tunables_bevy::{SetBy, SetTunable};
 
 use super::*;
 use crate::arrest::MwLaw;
 use crate::bounty::MwJurisdictions;
 use crate::tests_bounty::{app as bounty_app, go_to, guard_saw_theft, stat, ticks};
 
-fn j(s: &str) -> sf_crime::JurisdictionId {
+fn j(s: &str) -> ol_crime::JurisdictionId {
     mw_crime::jurisdiction_id(s)
 }
 
@@ -92,7 +92,7 @@ fn count(app: &App, holder: Holder, item: &str) -> u64 {
     }
 }
 
-fn confront(app: &mut App, guard: ActorKey) -> sf_crime::ArrestSession {
+fn confront(app: &mut App, guard: ActorKey) -> ol_crime::ArrestSession {
     app.world_mut().write_message(ArrestRequest::Confront { player: PlayerId::HOST, guard, jurisdiction: j("hlaalu") });
     ticks(app, 1);
     app.world().resource::<CrimeArrests>().session(PlayerId::HOST).cloned().expect("the guard arrests")
@@ -179,7 +179,7 @@ fn guard_in(db: &RecordDb, town: &str) -> (ActorKey, RecordId, String) {
 /// What one greeting choice of a Balmora guard did: the player's gold after it, `GetPCInJail`.
 fn choose(rpg: &mut Rpg, guard: ActorKey, value: i32, sheets: &mw_rpg_bevy::dialogue::WorldSheets<'_>) -> (u64, bool) {
     let (mut talk, mut view) = rpg.open(guard, sheets).expect("the guard talks");
-    rpg.request(&mut talk, &mut view, &sf_rpg_ui::DialogueRequest::Choose(value), sheets);
+    rpg.request(&mut talk, &mut view, &ol_rpg_ui::DialogueRequest::Choose(value), sheets);
     (rpg.state.pc.loadout.count(&RecordId::new(mw_rpg_bevy::inventory::GOLD)), rpg.pc_in_jail(PlayerId::HOST))
 }
 
@@ -253,25 +253,25 @@ fn a_balmora_guard_offers_pay_and_jail_to_a_player_with_a_console_bounty() {
 
 #[derive(Resource, Default)]
 struct Talks {
-    asked: Vec<sf_rpg::talk::TalkRequest>,
-    events: Vec<sf_crime_bevy::ArrestEvent>,
+    asked: Vec<ol_rpg::talk::TalkRequest>,
+    events: Vec<ol_crime_bevy::ArrestEvent>,
     heat: usize,
 }
 
 #[allow(clippy::needless_pass_by_value)]
 fn gather_talks(
     mut seen: ResMut<Talks>,
-    mut asked: MessageReader<sf_rpg::talk::TalkRequest>,
-    mut events: MessageReader<sf_crime_bevy::ArrestEvent>,
-    mut effects: MessageReader<sf_crime_bevy::LawEffect>,
+    mut asked: MessageReader<ol_rpg::talk::TalkRequest>,
+    mut events: MessageReader<ol_crime_bevy::ArrestEvent>,
+    mut effects: MessageReader<ol_crime_bevy::LawEffect>,
 ) {
     seen.asked.extend(asked.read().copied());
     seen.events.extend(events.read().cloned());
-    seen.heat += effects.read().filter(|e| matches!(e.0, sf_crime::CrimeEffect::Heat(_))).count();
+    seen.heat += effects.read().filter(|e| matches!(e.0, ol_crime::CrimeEffect::Heat(_))).count();
 }
 
-fn closed(guard: ActorKey, opened: bool) -> sf_rpg::talk::TalkClosed {
-    sf_rpg::talk::TalkClosed { speaker: guard, player: PlayerId::HOST, cause: sf_rpg::talk::TalkCause::Arrest, opened }
+fn closed(guard: ActorKey, opened: bool) -> ol_rpg::talk::TalkClosed {
+    ol_rpg::talk::TalkClosed { speaker: guard, player: PlayerId::HOST, cause: ol_rpg::talk::TalkCause::Arrest, opened }
 }
 
 /// `LW14c` over the real install: a guard's arrest opens his talk; closing it unsettled resists (heat), a talk the
@@ -289,7 +289,7 @@ fn an_arrest_opens_the_guards_talk_and_walking_away_resists() {
     guard_saw_theft(&mut app, "hlaalu", 150);
     let map = app.world().resource::<MwJurisdictions>().0.clone();
     let guard = hlaalu_guard(&db, &map);
-    let talk = sf_rpg::talk::TalkRequest { speaker: guard, player: PlayerId::HOST, cause: sf_rpg::talk::TalkCause::Arrest };
+    let talk = ol_rpg::talk::TalkRequest { speaker: guard, player: PlayerId::HOST, cause: ol_rpg::talk::TalkCause::Arrest };
 
     // The guard's arrest opens his arrest greeting, once.
     let _ = confront(&mut app, guard);
@@ -297,7 +297,7 @@ fn an_arrest_opens_the_guards_talk_and_walking_away_resists() {
     assert_eq!(app.world().resource::<Talks>().asked, vec![talk]);
 
     // Another conversation's close, or another speaker's, changes nothing.
-    app.world_mut().write_message(sf_rpg::talk::TalkClosed { cause: sf_rpg::talk::TalkCause::Activate, ..closed(guard, true) });
+    app.world_mut().write_message(ol_rpg::talk::TalkClosed { cause: ol_rpg::talk::TalkCause::Activate, ..closed(guard, true) });
     app.world_mut().write_message(closed(ActorKey(1), true));
     ticks(&mut app, 2);
     assert!(app.world().resource::<CrimeArrests>().session(PlayerId::HOST).is_some());
@@ -314,7 +314,7 @@ fn an_arrest_opens_the_guards_talk_and_walking_away_resists() {
     app.world_mut().write_message(closed(guard, false));
     ticks(&mut app, 2);
     assert!(app.world().resource::<CrimeArrests>().session(PlayerId::HOST).is_none(), "dismissed");
-    assert!(app.world().resource::<Talks>().events.iter().any(|e| matches!(e, sf_crime_bevy::ArrestEvent::Dismissed { .. })));
+    assert!(app.world().resource::<Talks>().events.iter().any(|e| matches!(e, ol_crime_bevy::ArrestEvent::Dismissed { .. })));
     assert_eq!(app.world().resource::<Talks>().heat, 1);
 
     // Paying in the talk settles at the call; its close in the same tick adds nothing.

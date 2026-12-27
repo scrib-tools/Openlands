@@ -2,8 +2,8 @@
 //! formula of `docs/specs/combat-classic.md`. None says who wins a fight.
 
 use glam::{Vec2, Vec3};
-use sf_action::{ActionClass, CharacterId, ClassSet, RuleKey, TICK_HZ, TagId};
-use sf_combat::{CombatRules, Contact, DamageSplit, DefenderState, Fighter, HitMask, Outcome, Paid, RegenState, ShotPower, Side, StandardRules, Tier};
+use ol_action::{ActionClass, CharacterId, ClassSet, RuleKey, TICK_HZ, TagId};
+use ol_combat::{CombatRules, Contact, DamageSplit, DefenderState, Fighter, HitMask, Outcome, Paid, RegenState, ShotPower, Side, StandardRules, Tier};
 
 use crate::classic::{ClassicParams, Held, Kind, PersonStats, drawn, hit_chance, in_range, resist_normal};
 use crate::modern::{AttackStats, CombatStats, DefendStats, ModernRules, NORMAL, NaturalAttacks, PHYSICAL, RuleSet, SILVER, WeaponStats};
@@ -13,7 +13,7 @@ const D: CharacterId = CharacterId(2);
 
 /// 100 health, 200 fatigue (100 stamina).
 fn fighter(id: CharacterId) -> Fighter {
-    let sheet = sf_combat::load(&crate::SWORD_1H, &crate::tests::first_candidates).expect("sword_1h compiles");
+    let sheet = ol_combat::load(&crate::SWORD_1H, &crate::tests::first_candidates).expect("sword_1h compiles");
     crate::fighter(id, &sheet, 100.0, 200.0, (0.3, 1.8), true)
 }
 
@@ -481,12 +481,12 @@ fn the_settings_come_from_the_records() {
 }
 
 /// The same shot at one that stands and at one the sheet's knockdown has on the ground, through the whole combat step: 20,
-/// then 20 x 1.5. Whether it may be struck at all is the flight's to say (`sf_combat_bevy`).
+/// then 20 x 1.5. Whether it may be struck at all is the flight's to say (`ol_combat_bevy`).
 #[test]
 fn a_shot_at_one_that_lies_takes_half_again_in_the_step() {
-    use sf_action::{ActionOutput, ActionState, Tick};
-    use sf_combat::{Body, CombatCtx, CombatOutput, FightState, Movesets, Shot, ShotContact, SocketTracks, Unit};
-    let sheet = sf_combat::load(&crate::SWORD_1H, &crate::tests::first_candidates).expect("sword_1h compiles");
+    use ol_action::{ActionOutput, ActionState, Tick};
+    use ol_combat::{Body, CombatCtx, CombatOutput, FightState, Movesets, Shot, ShotContact, SocketTracks, Unit};
+    let sheet = ol_combat::load(&crate::SWORD_1H, &crate::tests::first_candidates).expect("sword_1h compiles");
     let down = sheet.reactions.lookup(Tier::Knockdown, Side::Front).expect("the sheet has a knockdown");
     let light = sheet.rule_key("light1");
     let shot = Shot {
@@ -518,12 +518,12 @@ fn a_shot_at_one_that_lies_takes_half_again_in_the_step() {
             lying: None,
             swing_pitch: None,
             player: false,
-            assists: sf_combat::difficulty::Assists::default(),
+            assists: ol_combat::difficulty::Assists::default(),
             foe: None,
         }];
         let sockets = SocketTracks::default();
-        let ctx = CombatCtx { tick: Tick(100), movesets, sockets: &sockets, difficulty: None, assist: sf_combat::difficulty::AssistTuning::default(), shots: &shots, lean: sf_combat::LeanRules::default(), trace: false };
-        sf_combat::step(&ctx, &mut unit, &rules, &mut CombatOutput::default());
+        let ctx = CombatCtx { tick: Tick(100), movesets, sockets: &sockets, difficulty: None, assist: ol_combat::difficulty::AssistTuning::default(), shots: &shots, lean: ol_combat::LeanRules::default(), trace: false };
+        ol_combat::step(&ctx, &mut unit, &rules, &mut CombatOutput::default());
         100.0 - who.vitals.health.cur
     };
     near(lost(RuleKey::of("loco"), &movesets), 20.0);

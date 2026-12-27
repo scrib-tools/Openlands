@@ -3,9 +3,9 @@
 
 use bevy::math::DVec2;
 use bevy::prelude::*;
-use sf_atmos_bevy::{CloudCamera, CloudsOrigin};
-use sf_scenekit_bevy::KitAppExt;
-use sf_weather_bevy::CallLightning;
+use ol_atmos_bevy::{CloudCamera, CloudsOrigin};
+use ol_scenekit_bevy::KitAppExt;
+use ol_weather_bevy::CallLightning;
 
 /// The kit's name.
 pub const KIT: &str = "lightning";

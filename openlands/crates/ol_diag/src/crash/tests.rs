@@ -9,11 +9,11 @@ fn config(dir: &Path) -> CrashConfig {
 /// Runs `test` of this binary again as a process that installs the hook on `dir` (the hook is the process's).
 fn child(test: &str, dir: &Path) {
     let exe = std::env::current_exe().unwrap();
-    let _ = std::process::Command::new(exe).args([&format!("crash::tests::{test}"), "--exact"]).env("SF_CRASH_CHILD", dir).output().unwrap();
+    let _ = std::process::Command::new(exe).args([&format!("crash::tests::{test}"), "--exact"]).env("OL_CRASH_CHILD", dir).output().unwrap();
 }
 
 fn child_dir() -> Option<PathBuf> {
-    std::env::var_os("SF_CRASH_CHILD").map(PathBuf::from)
+    std::env::var_os("OL_CRASH_CHILD").map(PathBuf::from)
 }
 
 fn panic_on_worker(text: &'static str) {
@@ -148,9 +148,9 @@ fn a_report_names_no_user_and_no_folder_of_theirs() {
         ("C:/Users/tolvane rix/AppData/Local/game/saves/My Hero/1.sav", "<saves>"),
         (r"D:\Mine\Game\Data Files\a.esm!", "<game data>/Data Files/a.esm!"),
         (r"C:\Users\TOLVAN~1\AppData\Local\Temp\q", "<user folder>/Temp/q"),
-        (r"at E:\Private\Deep\sf_x\one.txt:3", "at <path>/sf_x/one.txt:3"),
+        (r"at E:\Private\Deep\ol_x\one.txt:3", "at <path>/ol_x/one.txt:3"),
         (r"\\nas\share\deep\a.txt", "<path>/deep/a.txt"),
-        ("at /home/tolvane/p/crates/sf_x/src/y.rs:12:3", "at <user folder>/sf_x/src/y.rs:12:3"),
+        ("at /home/tolvane/p/crates/ol_x/src/y.rs:12:3", "at <user folder>/ol_x/src/y.rs:12:3"),
         ("/Users/other/.cargo/registry/src/idx-1/bevy_app-0.20.1/src/app.rs:9", "<registry>/bevy_app-0.20.1/src/app.rs:9"),
         ("file:///C:/Users/Jane%20Doe/a.txt", "file:/<user folder>/a.txt"),
         ("hello TOLVANE, meshes/x/a.nif and/or https://a.b/c/d", "hello <user>, meshes/x/a.nif and/or https://a.b/c/d"),

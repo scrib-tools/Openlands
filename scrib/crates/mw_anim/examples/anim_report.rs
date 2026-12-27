@@ -1,5 +1,5 @@
 //! Lists the animation groups, sections and events of a Morrowind `.kf` /
-//! `.nif` file. Stand-in for `bevyrrowind anim <kf>` until the app gets the
+//! `.nif` file. Stand-in for `scrib anim <kf>` until the app gets the
 //! subcommand (a thin wrapper over [`mw_anim::report`]).
 //!
 //! `cargo run -p mw_anim --example anim_report -- meshes/xbase_anim.kf [--events] [--group <name>]`
@@ -9,7 +9,7 @@
 
 use mw_anim::{Animation, ReportOptions, report};
 use mw_install::MorrowindInstall;
-use sf_vfs::{Vfs, VfsPath};
+use ol_vfs::{Vfs, VfsPath};
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();

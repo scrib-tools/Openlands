@@ -1,5 +1,5 @@
 //! Bashing (interaction-adapter.md "Bashing (`IN37c`)", row `IN37c1`): the game's side of the shell's
-//! bash (`sf_interaction::bash`, IN37a/b). Pure:
+//! bash (`ol_interaction::bash`, IN37a/b). Pure:
 //!
 //! - [`blow`]: the host player's [`Blow`] from [`BlowFacts`] (strength, readiness, the right-hand
 //!   weapon): armed `best_max x condition / max x str_term`, kind by [`weapon_kind`]; fists
@@ -17,8 +17,8 @@
 //! Modern only: the shell reads [`BashParams::enabled`] (`mw.rules.interaction.bash`); Classic turns it
 //! off (no verb, no blows).
 
-use sf_interaction::{BashRules, Blow, InteractableDef, TagFilter, TagId, VERB_BASH, VerbDef};
-use sf_records::RecordId;
+use ol_interaction::{BashRules, Blow, InteractableDef, TagFilter, TagId, VERB_BASH, VerbDef};
+use ol_records::RecordId;
 use smallvec::{SmallVec, smallvec};
 use tes3::esp::WeaponType;
 
@@ -34,7 +34,7 @@ pub use crate::tunables::BashParams;
 // tunables: const (ordering: bash is a deliberate pick, never the press, interaction-adapter.md)
 pub const BASH_PRIORITY: i16 = POSE_VERB_PRIORITY - 1;
 
-/// Crime's lock tag (`sf_crime_bevy` mirrors `LockState` into the target's state tags, crime-locks.md
+/// Crime's lock tag (`ol_crime_bevy` mirrors `LockState` into the target's state tags, crime-locks.md
 /// "The gate"): `bash` requires it.
 pub const LOCKED: TagId = TagId::of("locked");
 

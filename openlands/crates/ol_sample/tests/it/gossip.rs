@@ -1,10 +1,10 @@
 //! Word gets round: the goat is killed before its owner's eyes, and who only heard of it says from whom; unseen, nobody knows.
 
-use sf_ai_bevy::memory::{AiMemory, AiMemorySettings};
-use sf_combat_bevy::Combatant;
-use sf_anim_bevy::Animator;
-use sf_sample::Standing;
-use sf_ui_bevy::Subtitles;
+use ol_ai_bevy::memory::{AiMemory, AiMemorySettings};
+use ol_combat_bevy::Combatant;
+use ol_anim_bevy::Animator;
+use ol_sample::Standing;
+use ol_ui_bevy::Subtitles;
 
 use super::*;
 
@@ -35,9 +35,9 @@ impl Run {
     /// Through how many mouths each came to know of a deed.
     fn knows(&mut self) -> Vec<(String, u8)> {
         let world = self.app.world_mut();
-        let people: Vec<_> = world.query::<&Standing>().iter(world).map(|p| (p.id.to_string(), sf_ids::ActorKey(p.placement.0))).collect();
+        let people: Vec<_> = world.query::<&Standing>().iter(world).map(|p| (p.id.to_string(), ol_ids::ActorKey(p.placement.0))).collect();
         let (memory, settings) = (world.resource::<AiMemory>(), world.resource::<AiMemorySettings>());
-        let recall = memory.recall(settings, sf_rpg::GameTime::default()).expect("people remember here");
+        let recall = memory.recall(settings, ol_rpg::GameTime::default()).expect("people remember here");
         let mut all: Vec<_> = people.into_iter().filter_map(|(id, key)| Some((id, recall.store.known(key, &recall.rules).first()?.hops))).collect();
         all.sort();
         all
@@ -67,7 +67,7 @@ fn unseen_nobody_ever_knows() {
     let mut run = yard(Some("at: (-12.0, 0.0, -20.0)"));
     let goat = run.creature(Vec3::new(-12.0, 0.0, -20.0));
     let player = run.player;
-    run.app.world_mut().write_message(sf_combat_bevy::CombatantDied { who: goat, killer: Some(player) });
+    run.app.world_mut().write_message(ol_combat_bevy::CombatantDied { who: goat, killer: Some(player) });
     run.app.world_mut().get_mut::<ActionBody>(player).expect("a body").loco.position = WorldPos::from_f64(bevy::math::DVec3::new(-12.0, 0.1, -18.5));
     run.frames(400);
     assert!(run.knows().is_empty(), "{:?}", run.knows());
@@ -88,7 +88,7 @@ fn a_save_remembers_what_people_know() {
     assert_eq!(knew, [("sample/cora".to_owned(), 0)]);
     run.tap(KeyCode::F5);
     run.frames(60);
-    run.app.world_mut().resource_mut::<AiMemory>().store = sf_ai::memory::MemoryStore::default();
+    run.app.world_mut().resource_mut::<AiMemory>().store = ol_ai::memory::MemoryStore::default();
     assert!(run.knows().is_empty());
     run.tap(KeyCode::F9);
     run.frames(120);

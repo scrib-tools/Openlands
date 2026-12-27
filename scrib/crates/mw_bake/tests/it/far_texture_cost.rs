@@ -7,16 +7,16 @@ use std::time::Instant;
 
 use glam::{DVec3, Quat, Vec3};
 use mw_bake::far::MwTextures;
-use sf_bake::{BakeError, Baker, Digest, Input, Inputs, PlanCx, ProductKey, RunCx, Step, Store};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_lod::bake::{FarBake, L1_STEP, POLICY_STEP, PolicyProduct, TEXTURE_STEP};
-use sf_lod::{FarBakeSettings, FarPolicy, FarSource, ModelSummary, TextureDecoder};
-use sf_model::steps::{Importers, MeshCookStep, MeshRestStep, ModelInfoStep};
-use sf_model::{CookSettings, Cooked, ImportError, Material, MeshData, Model, ModelImporter, Node};
-use sf_texture::{BlockFormat, write_ktx2};
-use sf_vfs::VfsPath;
-use sf_world::bake::WorldBake;
-use sf_world::{Fingerprint, IndexParams, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, RegionId, WorldSource, WorldspaceId};
+use ol_bake::{BakeError, Baker, Digest, Input, Inputs, PlanCx, ProductKey, RunCx, Step, Store};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_lod::bake::{FarBake, L1_STEP, POLICY_STEP, PolicyProduct, TEXTURE_STEP};
+use ol_lod::{FarBakeSettings, FarPolicy, FarSource, ModelSummary, TextureDecoder};
+use ol_model::steps::{Importers, MeshCookStep, MeshRestStep, ModelInfoStep};
+use ol_model::{CookSettings, Cooked, ImportError, Material, MeshData, Model, ModelImporter, Node};
+use ol_texture::{BlockFormat, write_ktx2};
+use ol_vfs::VfsPath;
+use ol_world::bake::WorldBake;
+use ol_world::{Fingerprint, IndexParams, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, RegionId, WorldSource, WorldspaceId};
 
 const MODELS: usize = 200;
 const TEXTURES: usize = 40;
@@ -112,7 +112,7 @@ fn files() -> HashMap<String, Vec<u8>> {
     let mut state = 7u32;
     for t in 0..TEXTURES {
         let format = if t % 2 == 0 { BlockFormat::Bc7Srgb } else { BlockFormat::Bc1Srgb };
-        let blocks: Vec<u8> = (0..sf_texture::level_len(format, EDGE, EDGE))
+        let blocks: Vec<u8> = (0..ol_texture::level_len(format, EDGE, EDGE))
             .map(|_| {
                 state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
                 state.to_be_bytes()[0]
@@ -190,7 +190,7 @@ fn texture_averages_old_and_new() {
             assert_eq!(far.bake_worldspaces(&baker, &ws).failures().count(), 0);
         } else {
             let dir = baker.store().get(&baker.product(&ProductKey::new("world.dir", "t/ext")).expect("dir")).expect("bytes");
-            let cells = sf_world::CellDirectory::from_bytes(&dir).expect("decodes").cells;
+            let cells = ol_world::CellDirectory::from_bytes(&dir).expect("decodes").cells;
             let nodes: Vec<ProductKey> = cells
                 .iter()
                 .map(|c| ProductKey::new(L1_STEP, format!("t/ext/{},{},{}", c.cell.x, c.cell.y, c.cell.z)))

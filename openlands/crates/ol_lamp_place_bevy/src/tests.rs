@@ -10,18 +10,18 @@ use bevy_light::PointLight;
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
 use bevy_transform::components::{GlobalTransform, Transform};
 use glam::Vec3;
-use sf_controller::{GroundHit, GroundProbe, ProbeQuery};
-use sf_coords::WorldPos;
-use sf_sky::lamp_sight::DayAccess;
-use sf_sky::{SkyClock, SkySettings, Weather};
-use sf_sky_bevy::{
+use ol_controller::{GroundHit, GroundProbe, ProbeQuery};
+use ol_coords::WorldPos;
+use ol_sky::lamp_sight::DayAccess;
+use ol_sky::{SkyClock, SkySettings, Weather};
+use ol_sky_bevy::{
     BudgetedShadow, CurrentSky, LampsAskingPlace, NoLightProxy, PointShadowBudget, PointShadowPlugin, ShadowContrastGate, ShadowPlace, ShadowQualityPlugin, ShadowSlot,
     SkyCamera,
 };
-use sf_tunables::{Def, Type};
-use sf_tunables_bevy::{Tunables, TunablesPlugin};
-use sf_world::WorldspaceId;
-use sf_world_bevy::{WorldspaceRoot, to_grid};
+use ol_tunables::{Def, Type};
+use ol_tunables_bevy::{Tunables, TunablesPlugin};
+use ol_world::WorldspaceId;
+use ol_world_bevy::{WorldspaceRoot, to_grid};
 
 use crate::{LampPlacePlugin, LampPlaceSettings, PLACE_PER_FRAME, PLACE_REACH, PLACE_REFRESH, PLACE_SPREAD, TUNABLES, place_of};
 
@@ -38,7 +38,7 @@ impl GroundProbe for Boxes {
                 let (enter, leave) = (a.min(b).max_element(), a.max(b).min_element());
                 (enter <= leave && leave >= 0.0).then_some(enter.max(0.0)).filter(|d| *d <= q.max)
             });
-            *out = nearest.reduce(f32::min).map(|d| GroundHit::new(q.origin.offset(q.dir * d), Vec3::Y, d, sf_controller::SurfaceId::DEFAULT));
+            *out = nearest.reduce(f32::min).map(|d| GroundHit::new(q.origin.offset(q.dir * d), Vec3::Y, d, ol_controller::SurfaceId::DEFAULT));
         }
     }
 }
@@ -105,11 +105,11 @@ fn noon_app(by_sight: bool, lumens: f32) -> (App, [Entity; 2]) {
         .insert_resource(Boxes(vec![ground(), roof(20.0)]));
     let settings = SkySettings::default();
     app.insert_resource(CurrentSky(settings.evaluate(&SkyClock::at(172.0, 12.0, &settings.calendar), &Weather::default())));
-    set(&mut app, &sf_sky_bevy::LAMP_COUNT, 4);
-    set(&mut app, &sf_sky_bevy::LAMP_FADE, [100.0, 200.0]);
+    set(&mut app, &ol_sky_bevy::LAMP_COUNT, 4);
+    set(&mut app, &ol_sky_bevy::LAMP_FADE, [100.0, 200.0]);
     // Bevy's own cube maps: the atlas waits for a render world before a shadow shows.
-    set(&mut app, &sf_sky::shadow_atlas::ENABLED, false);
-    set(&mut app, &sf_sky_bevy::DAY_GATE_BY_SIGHT, by_sight);
+    set(&mut app, &ol_sky::shadow_atlas::ENABLED, false);
+    set(&mut app, &ol_sky_bevy::DAY_GATE_BY_SIGHT, by_sight);
     let camera = (Camera3d::default(), SkyCamera::default(), GlobalTransform::from_xyz(10.0, 2.0, 0.0));
     app.world_mut().spawn(camera);
     let root = app.world_mut().spawn((WorldspaceRoot { id: WorldspaceId::new("made_up"), layer: 0 }, Transform::IDENTITY)).id();

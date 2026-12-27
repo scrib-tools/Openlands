@@ -46,7 +46,7 @@ fn in_stages(bake: &TerrainBake, baker: &Baker, edge: u32) -> Vec<(ProductKey, A
 }
 
 /// The products, the failures in their order, and the seconds.
-fn bake(pack: &Arc<Pack>, hole: Option<u64>, edge: u32, stages: bool) -> (sf_bake::Manifest, Vec<String>, f64) {
+fn bake(pack: &Arc<Pack>, hole: Option<u64>, edge: u32, stages: bool) -> (ol_bake::Manifest, Vec<String>, f64) {
     let dir = tempfile::tempdir().unwrap();
     let land = Synthetic::new();
     let source = Arc::new(Holed(land.clone(), hole));
@@ -78,7 +78,7 @@ fn one_bake_makes_and_refuses_what_the_stages_did() {
     }
 }
 
-/// `cargo test -p sf_terrain --features bake --lib -- --ignored --nocapture one_bake_time`
+/// `cargo test -p ol_terrain --features bake --lib -- --ignored --nocapture one_bake_time`
 #[test]
 #[ignore = "measurement: every terrain product in stages and in one bake"]
 fn one_bake_time() {

@@ -1,6 +1,6 @@
 //! Display text the content pack supplies (journal-ui.md "Data model").
 
-use sf_rpg::{JournalEntry, RecordId};
+use ol_rpg::{JournalEntry, RecordId};
 
 /// Adapter hook: names, dates and localised text for the journal screen.
 pub trait JournalLabels {

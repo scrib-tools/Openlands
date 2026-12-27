@@ -507,7 +507,7 @@ impl SpecializedRenderPipeline for VolumetricFogPipeline {
         {
             shader_defs.push("ATMOSPHERE".into());
         }
-        // superfargoth patch (own, CW-13b: 2D point shadow atlas)
+        // openlands patch (own, CW-13b: 2D point shadow atlas)
         if key
             .mesh_pipeline_view_key
             .contains(MeshPipelineViewLayoutKey::POINT_SHADOW_ATLAS)

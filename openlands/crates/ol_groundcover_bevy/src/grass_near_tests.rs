@@ -6,7 +6,7 @@
 #![allow(clippy::float_cmp, clippy::cast_precision_loss, clippy::cast_possible_truncation, clippy::cast_sign_loss)]
 
 use bevy_grass::prelude::GrassSettings;
-use bevy_grass::superfargoth_test::{TILE_POINTS, candidates_needed, chunk_layout, layer_keep, near_boost};
+use bevy_grass::openlands_test::{TILE_POINTS, candidates_needed, chunk_layout, layer_keep, near_boost};
 
 use crate::blades::{NearTier, with_near_tier};
 

@@ -5,10 +5,10 @@
 use std::sync::Arc;
 
 use glam::{Vec2, Vec3};
-use sf_anim::{Clip, EventEdge, RootDelta, Skeleton};
-use sf_anim_graph::body::BodyTuning;
-use sf_anim_graph::slot::LATE_CLIP;
-use sf_anim_graph::{
+use ol_anim::{Clip, EventEdge, RootDelta, Skeleton};
+use ol_anim_graph::body::BodyTuning;
+use ol_anim_graph::slot::LATE_CLIP;
+use ol_anim_graph::{
     BindError, Binding, CompiledGraph, GraphInstance, GraphOutput, GroundSample, IkTarget, MontageClip, MontageId, NodeKind, ParamType, Params,
     SlotError, SlotNotice, SlotRequest, UpdateInputs, WarpTarget,
 };

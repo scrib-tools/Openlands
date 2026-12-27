@@ -11,7 +11,7 @@
 //! The cycle is sampled once at the switch, [`SAMPLES`] poses; no search after it.
 
 use glam::Vec3;
-use sf_anim::LocalPose;
+use ol_anim::LocalPose;
 
 use super::{Binding, Cx, GraphInstance, GraphOutput, NodeState, UpdateInputs, argmax, joint_in_model, mapped, write_curves};
 use crate::compiled::{CompiledGraph, NodeKind, PlayerNode};

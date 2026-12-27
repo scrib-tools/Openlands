@@ -1,4 +1,4 @@
-//! What an NPC fighter fights with (superfargoth combat-delivery.md "Ranged fighters (C8e)"): the class of the weapon it holds
+//! What an NPC fighter fights with (openlands combat-delivery.md "Ranged fighters (C8e)"): the class of the weapon it holds
 //! gives it its sheet, as [`Wielded`] does for the player.
 //!
 //! - **Who**: the sparring partner and the promoted `NPC_`s; creatures keep their rig's sheet.
@@ -28,15 +28,15 @@ use bevy_time::prelude::*;
 use mw_actors::held::{self, HeldContext, LevelledSeed};
 use mw_actors_bevy::held::EquippedHeld;
 use mw_combat::weapon_classes::WeaponClass;
-use sf_ai_bevy::{AiCombat, AiCombatConfig, AiCombatReach, AiCombatSystems};
-use sf_action::ActionClass;
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionSystems};
-use sf_character_bevy::Character;
-use sf_combat_bevy::Combatant;
-use sf_combat::npc::shooting_m;
-use sf_combat_bevy::npc::{NpcEngage, NpcTuning, TacticsBook};
-use sf_combat_bevy::npc_shot::Launcher;
-use sf_records::{RecordDb, RecordId};
+use ol_ai_bevy::{AiCombat, AiCombatConfig, AiCombatReach, AiCombatSystems};
+use ol_action::ActionClass;
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionSystems};
+use ol_character_bevy::Character;
+use ol_combat_bevy::Combatant;
+use ol_combat::npc::shooting_m;
+use ol_combat_bevy::npc::{NpcEngage, NpcTuning, TacticsBook};
+use ol_combat_bevy::npc_shot::Launcher;
+use ol_records::{RecordDb, RecordId};
 use tes3::esp::{Npc, Weapon};
 
 use crate::combat::{ArmedClass, CombatTuning, PlayerCombat, ReadiedShot, Wielded, withhold};

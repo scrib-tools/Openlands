@@ -2,13 +2,13 @@
 //! is bound; a blow's button sends the message the cue reads, and the health buttons change the health.
 
 use mw_devtools_bevy::perf::tunables::catalog_store;
-use sf_scenekit_bevy::sf_scenekit::{Bind, Kit};
+use ol_scenekit_bevy::ol_scenekit::{Bind, Kit};
 
 use super::*;
 
 #[test]
 fn the_screen_edges_panel_binds_the_game_and_there_is_someone_to_sneak_past() {
-    let level = sf_level::Level::parse(&mw_base::GAME.text("levels/screen-edges.ron")).expect("the level parses");
+    let level = ol_level::Level::parse(&mw_base::GAME.text("levels/screen-edges.ron")).expect("the level parses");
     assert_eq!(level.name, LEVEL);
     let start = level.spawn("start").expect("a start").at;
     let [guard] = level.actors.as_slice() else { panic!("one guard") };

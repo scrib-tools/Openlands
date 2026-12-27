@@ -40,13 +40,13 @@ import package::{
 };
 import bevy_render::maths::{PI, orthonormalize, quat_rotate};
 
-// superfargoth patch (own, BL): skin, eyes and hair (the module is sf_skin_bevy's; only its material sets the def).
+// openlands patch (own, BL): skin, eyes and hair (the module is ol_skin_bevy's; only its material sets the def).
 @if(BODY_LIGHT)
-import sf_skin_bevy::shaders::body_light::body_direct;
+import ol_skin_bevy::shaders::body_light::body_direct;
 @if(STANDARD_MATERIAL_SHEEN)
-import package::render::pbr_sheen::with_sheen; // superfargoth patch (own, PA-13: sheen)
+import package::render::pbr_sheen::with_sheen; // openlands patch (own, PA-13: sheen)
 @if(STANDARD_MATERIAL_LIGHT_THROUGH)
-import package::render::pbr_through::{LightThrough, through_glow, through_sun}; // superfargoth patch (own, BG-634: light seen through)
+import package::render::pbr_through::{LightThrough, through_glow, through_sun}; // openlands patch (own, BG-634: light seen through)
 
 const LAYER_BASE: u32 = 0;
 const LAYER_CLEARCOAT: u32 = 1;
@@ -114,12 +114,12 @@ struct LightingInput {
     @if(STANDARD_MATERIAL_ANISOTROPY)
     Ba: vec3<f32>,
 
-    // superfargoth patch (own, PA-13: sheen)
+    // openlands patch (own, PA-13: sheen)
     /// The fuzz of cloth: its colour times its share of the light at this NdotV, its roughness.
     @if(STANDARD_MATERIAL_SHEEN)
     sheen: vec4<f32>,
 
-    // superfargoth patch (own, BG-634: light seen through)
+    // openlands patch (own, BG-634: light seen through)
     /// The glow and the sun of what comes through; zero on the side that the light falls on.
     @if(STANDARD_MATERIAL_LIGHT_THROUGH)
     through: LightThrough,
@@ -789,13 +789,13 @@ fn point_light(
 @else   // STANDARD_MATERIAL_CLEARCOAT
     color_times_NdotL = diffuse * derived_input.NdotL + specular_light * specular_derived_input.NdotL;
 
-    // superfargoth patch (own, BL)
+    // openlands patch (own, BL)
 @if(BODY_LIGHT)
     color_times_NdotL = body_direct(N, V, L, L_spec, diffuse_color, (*input).F0_dielectric.x, brdf_roughness, specular_intensity);
-    // superfargoth patch (own, PA-13: sheen)
+    // openlands patch (own, PA-13: sheen)
 @if(STANDARD_MATERIAL_SHEEN)
     color_times_NdotL = with_sheen(color_times_NdotL, N, V, L, (*input).layers[LAYER_BASE].NdotV, (*input).sheen);
-    // superfargoth patch (own, BG-634: light seen through)
+    // openlands patch (own, BG-634: light seen through)
 @if(STANDARD_MATERIAL_LIGHT_THROUGH) {
     if (enable_diffuse && (*input).through.sharpness > 0.0) {
         color_times_NdotL += through_glow((*input).through, V, L, derived_input.NdotL);
@@ -928,13 +928,13 @@ fn directional_light(
 @else   // STANDARD_MATERIAL_CLEARCOAT
     color = (diffuse + specular_light) * derived_input.NdotL;
 
-    // superfargoth patch (own, BL)
+    // openlands patch (own, BL)
 @if(BODY_LIGHT)
     color = body_direct(N, V, L, L, diffuse_color, (*input).F0_dielectric.x, roughness, 1.0);
-    // superfargoth patch (own, PA-13: sheen)
+    // openlands patch (own, PA-13: sheen)
 @if(STANDARD_MATERIAL_SHEEN)
     color = with_sheen(color, N, V, L, NdotV, (*input).sheen);
-    // superfargoth patch (own, BG-634: light seen through): and the disc of a sun.
+    // openlands patch (own, BG-634: light seen through): and the disc of a sun.
 @if(STANDARD_MATERIAL_LIGHT_THROUGH) {
     if (enable_diffuse && (*input).through.sharpness > 0.0) {
         color += through_glow((*input).through, V, L, derived_input.NdotL);
@@ -1178,7 +1178,7 @@ fn rect_light(
 @if(ATMOSPHERE)
 fn sample_transmittance_lut(r: f32, mu: f32) -> vec3<f32> {
     let uv = transmittance_lut_r_mu_to_uv(view_bindings::atmosphere, r, mu);
-    // superfargoth patch (bevy #26208, transmittance part): the LUT stores optical depth.
+    // openlands patch (bevy #26208, transmittance part): the LUT stores optical depth.
     return exp(-textureSampleLevel(
         view_bindings::atmosphere_transmittance_texture,
         view_bindings::atmosphere_transmittance_sampler, uv, 0.0).rgb);

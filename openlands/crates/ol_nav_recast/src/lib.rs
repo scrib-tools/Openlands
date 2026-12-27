@@ -1,4 +1,4 @@
-//! [`RecastBackend`]: `sf_nav`'s [`NavBackend`] over `navmesh-rs` (pure Rust Recast + Detour,
+//! [`RecastBackend`]: `ol_nav`'s [`NavBackend`] over `navmesh-rs` (pure Rust Recast + Detour,
 //! recastnavigation `9f4ce644`; nav.md "Reuse", NV0 spike). Bevy-free. Built in NV2:
 //!
 //! - **Meshes**: one Detour `NavMesh` per (worldspace, agent class, nav region), created on its
@@ -48,21 +48,21 @@ use std::sync::Mutex;
 
 use glam::{Vec2, Vec3};
 use navmesh_rs::detour::{self, DetachedQuery, NavMesh, NavMeshParams, NavMeshQuery};
-use sf_coords::WorldPos;
-use sf_nav::{
+use ol_coords::WorldPos;
+use ol_nav::{
     AgentClassId, AreaId, AreaTable, BakedLink, BlobPoly, BlobTile, BuildConfig, DebugPoly,
     DebugTri, JobState, LinkReport, NavBackend, NavError, NavPoint, NavRay, PathJob, PolyEdge,
     PolyFlags, PolyRef, PolyState, QueryFilter, SliceBudget, SurfaceMove, TileGeometry, TileInput,
     TileKey, TileRef, TileSide, TileSummary, TraverseKind,
 };
-use sf_world::{Location, WorldspaceId};
+use ol_world::{Location, WorldspaceId};
 
 use crate::filter::DtFilter;
 use crate::refs::MeshTag;
 
-/// Names this backend's tile format and bake settings for the bake's cache key (`sf_nav_bake`
+/// Names this backend's tile format and bake settings for the bake's cache key (`ol_nav_bake`
 /// `NavBakeConfig::backend_tag`). Bump the suffix when `build.rs` changes what a tile holds.
-pub const BAKE_TAG: &str = "navmesh-rs 0.2.6 dnav7 poly64; sf_nav_recast build 3";
+pub const BAKE_TAG: &str = "navmesh-rs 0.2.6 dnav7 poly64; ol_nav_recast build 3";
 
 /// Most tiles one mesh holds at once (Detour slots): 2^13 = 8,192 tiles, ~120 MiB of humanoid
 /// tiles at NV0's ~15 KiB each, past the High residency budget (nav.md "Budgets").
@@ -774,11 +774,11 @@ impl NavBackend for RecastBackend {
     }
 
     fn set_poly_state(&mut self, polys: &[PolyRef], state: PolyState) -> Result<(), NavError> {
-        if state.area.index() >= sf_nav::MAX_AREAS {
+        if state.area.index() >= ol_nav::MAX_AREAS {
             return Err(NavError::InvalidConfig(format!(
                 "area id {} outside 0..{}",
                 state.area.0,
-                sf_nav::MAX_AREAS
+                ol_nav::MAX_AREAS
             )));
         }
         if let Some(&p) = polys.iter().find(|&&p| self.resolve(p).is_none()) {

@@ -1,10 +1,10 @@
-//! SW-11a (`superfargoth/docs/specs/swimming.md` SW-11): the owner check WA-18 is reachable on the
+//! SW-11a (`openlands/docs/specs/swimming.md` SW-11): the owner check WA-18 is reachable on the
 //! real Seyda Neen coast. Over the installed game's records and its collision bake (the same
 //! `collision.cook` products the game's ground world loads, `mw_walkers_bevy/src/walkers.rs`
 //! `CollisionSource`), around every dock placement of the cells about Seyda Neen it finds water
 //! points where the sea at its level (`water.rs` `add`: exterior `sea_level` 0) swims the player
 //! by the game's swim rule (`enter_fraction` from `fSwimHeightScale`), and asserts that the shell's
-//! context probe (as `sf_action_bevy` `sense_obstacle` runs it) finds from some of them a `Mantle`
+//! context probe (as `ol_action_bevy` `sense_obstacle` runs it) finds from some of them a `Mantle`
 //! whose lip lies in the climb-out rule's band. It prints the best spot (the WA-18 camera start).
 //! Ignored: needs a Morrowind install and the game's bake (skips with a line when either is missing).
 
@@ -14,13 +14,13 @@ use std::sync::Arc;
 use glam::Vec3;
 use mw_world::convert::{CELL_UNITS, UNIT_METERS_F64, meters};
 use mw_world::terrain::LandData;
-use sf_controller::steps::COLLISION_COOK;
-use sf_controller::{
+use ol_controller::steps::COLLISION_COOK;
+use ol_controller::{
     Affordance, CollisionMesh, ContextParams, ContextProbes, ContextQuery, ContextRequest, GroundProbe, HeightSurface, Nearest,
     ProbeQuery, StaticShape, StaticWorld, TerrainProbe,
 };
-use sf_coords::{WorldPos, WorldTransform};
-use sf_water::{Capsule, SwimParams, WaterBody, WaterQuery, WaterWorld, WorldspaceWater, swim_medium};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_water::{Capsule, SwimParams, WaterBody, WaterQuery, WaterWorld, WorldspaceWater, swim_medium};
 use tes3::esp::{GameSetting, GameSettingValue, Landscape};
 
 /// The cells searched: Seyda Neen (-2, -9) and its eight neighbours.
@@ -33,10 +33,10 @@ const SEARCH_M: f32 = 14.0;
 const STEP_M: f32 = 1.0;
 /// Headings tried at each point.
 const HEADINGS: u16 = 16;
-/// The shell's obstacle probe reach (`sf_action_bevy/src/lib.rs` `OBSTACLE_RANGE_M`, private there).
+/// The shell's obstacle probe reach (`ol_action_bevy/src/lib.rs` `OBSTACLE_RANGE_M`, private there).
 const OBSTACLE_RANGE_M: f32 = 1.5;
 /// `traverse.swim.climb_out`'s probe band, lip over the feet in capsule heights
-/// (`sf_action/src/traversal_rules.ron`, `Obstacle(classes: [Mantle], height: (0.72, 1.25))`).
+/// (`ol_action/src/traversal_rules.ron`, `Obstacle(classes: [Mantle], height: (0.72, 1.25))`).
 const BAND: (f32, f32) = (0.72, 1.25);
 /// Open sky wanted over a swimmer point (not under a deck), metres above the feet.
 const OVERHEAD_M: f32 = 3.0;
@@ -101,7 +101,7 @@ struct Coast {
 }
 
 impl GroundProbe for Coast {
-    fn probe(&self, queries: &[ProbeQuery], out: &mut [Option<sf_controller::GroundHit>]) {
+    fn probe(&self, queries: &[ProbeQuery], out: &mut [Option<ol_controller::GroundHit>]) {
         Nearest(&[&self.terrain, &self.statics]).probe(queries, out);
     }
 }
@@ -122,25 +122,25 @@ fn seyda_neen_docks_are_swimmable_and_climbable() {
         eprintln!("no Morrowind install detected; skipping");
         return;
     };
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).unwrap().vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).unwrap().vfs;
     let content = mw_records::load(&vfs, &install.game_files()).unwrap();
     let db = &content.db;
     let Some(root) = mw_bake::default_cache_root() else {
         eprintln!("no bake cache root; skipping");
         return;
     };
-    let Ok(store) = sf_bake::Store::open(root) else {
+    let Ok(store) = ol_bake::Store::open(root) else {
         eprintln!("bake cache does not open; skipping");
         return;
     };
     let Ok(manifest) = store.load_manifest(&mw_bake::profile_name(&install)) else {
-        eprintln!("no bake manifest for this install (run `bevyrrowind bake`); skipping");
+        eprintln!("no bake manifest for this install (run `scrib bake`); skipping");
         return;
     };
 
     // The game's swim rule on the records' fSwimHeightScale (`swim.rs` `add`).
     let mut swim = SwimParams::default();
-    if let Some(GameSettingValue::Float(v)) = db.get::<GameSetting>(&sf_records::RecordId::new("fSwimHeightScale")).map(|g| &g.value) {
+    if let Some(GameSettingValue::Float(v)) = db.get::<GameSetting>(&ol_records::RecordId::new("fSwimHeightScale")).map(|g| &g.value) {
         swim.enter_fraction = v.clamp(0.0, 1.0);
     }
     let mover = mw_player_bevy::feel::mover_params();
@@ -187,7 +187,7 @@ fn seyda_neen_docks_are_swimmable_and_climbable() {
 
     // The sea as the game builds it: the exterior at sea level 0, no waves (calm).
     let exterior = mw_world::ids::exterior();
-    let mut ws = sf_world::Worldspace::new("exterior");
+    let mut ws = ol_world::Worldspace::new("exterior");
     ws.has_terrain = true;
     ws.sea_level = Some(0.0);
     let mut water = WaterWorld::new();

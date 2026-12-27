@@ -1,8 +1,8 @@
 use std::f32::consts::FRAC_PI_2;
 
 use glam::{DVec3, IVec3, Quat, Vec2, Vec3};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_records::{RecordDb, RecordId};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_records::{RecordDb, RecordId};
 
 use super::{path, ws};
 use crate::*;
@@ -129,7 +129,7 @@ fn placement_groups_load_from_a_record_file() {
             ],
         )),
     ]"#;
-    let outcome = sf_records::apply_record_file(&mut db, source, text, sf_records::RecordFormat::Ron).unwrap();
+    let outcome = ol_records::apply_record_file(&mut db, source, text, ol_records::RecordFormat::Ron).unwrap();
     assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
     assert_eq!(outcome.defined, 1);
     let g = db.get::<PlacementGroup>(&"town.a".into()).unwrap();

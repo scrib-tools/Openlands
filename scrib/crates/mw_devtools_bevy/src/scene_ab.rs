@@ -15,8 +15,8 @@ use bevy_input::prelude::*;
 use bevy_text::prelude::*;
 use bevy_ui::prelude::*;
 use mw_game_core::scenes::SceneAb;
-use sf_tunables_bevy::sf_tunables::Lifetime;
-use sf_tunables_bevy::{SetBy, TunableId, Tunables, Value};
+use ol_tunables_bevy::ol_tunables::Lifetime;
+use ol_tunables_bevy::{SetBy, TunableId, Tunables, Value};
 
 /// Switches arms.
 pub const KEY: KeyCode = KeyCode::Tab;
@@ -54,7 +54,7 @@ pub struct Arms {
 impl Arms {
     /// The arm whose value is in effect; `None` when something else set a third value.
     #[must_use]
-    pub fn live(&self, tunables: &sf_tunables_bevy::sf_tunables::Tunables) -> Option<Arm> {
+    pub fn live(&self, tunables: &ol_tunables_bevy::ol_tunables::Tunables) -> Option<Arm> {
         let now = tunables.get(self.id);
         if *now == self.values[0] {
             Some(Arm::A)
@@ -78,7 +78,7 @@ impl Arms {
 ///
 /// # Errors
 /// What is wrong, as one line for the scene's author.
-pub fn resolve(tunables: &sf_tunables_bevy::sf_tunables::Tunables, ab: &SceneAb) -> Result<Arms, String> {
+pub fn resolve(tunables: &ol_tunables_bevy::ol_tunables::Tunables, ab: &SceneAb) -> Result<Arms, String> {
     let name = &ab.set;
     let id = tunables.id(name).ok_or_else(|| format!("ab: no such tunable {name:?}"))?;
     let var = tunables.var(id);
@@ -96,7 +96,7 @@ pub fn resolve(tunables: &sf_tunables_bevy::sf_tunables::Tunables, ab: &SceneAb)
 
 /// The on-screen line: the live arm and its label, then the key.
 #[must_use]
-pub fn line(ab: &SceneAb, arms: &Arms, tunables: &sf_tunables_bevy::sf_tunables::Tunables, compiling: bool) -> String {
+pub fn line(ab: &SceneAb, arms: &Arms, tunables: &ol_tunables_bevy::ol_tunables::Tunables, compiling: bool) -> String {
     let mut out = match arms.live(tunables) {
         Some(Arm::A) => format!("A: {}", ab.a.label),
         Some(Arm::B) => format!("B: {}", ab.b.label),
@@ -182,7 +182,7 @@ fn key(
     input: Res<ButtonInput<KeyCode>>,
     state: Res<SceneAbState>,
     tunables: Option<ResMut<Tunables>>,
-    console: Option<Res<sf_console_bevy::ConsoleOpen>>,
+    console: Option<Res<ol_console_bevy::ConsoleOpen>>,
 ) {
     if !input.just_pressed(KEY) || console.is_some_and(|c| c.0) {
         return;

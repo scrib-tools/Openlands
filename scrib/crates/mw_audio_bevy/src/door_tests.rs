@@ -6,13 +6,13 @@ use bevy_ecs::message::Messages;
 use bevy_math::Vec3;
 use bevy_transform::components::GlobalTransform;
 use mw_audio::DoorSounds;
-use sf_audio_bevy::{PlaySound, SoundAt};
-use sf_interaction_bevy::DoorChanged;
-use sf_interaction_bevy::sf_interaction::{self as core, Tick};
-use sf_records::RecordId;
-use sf_script::Handle;
-use sf_script_bevy::{Placed, ScriptPlacements};
-use sf_world::PlacementId;
+use ol_audio_bevy::{PlaySound, SoundAt};
+use ol_interaction_bevy::DoorChanged;
+use ol_interaction_bevy::ol_interaction::{self as core, Tick};
+use ol_records::RecordId;
+use ol_script::Handle;
+use ol_script_bevy::{Placed, ScriptPlacements};
+use ol_world::PlacementId;
 
 use crate::{MwAudio, swing_door_sounds};
 

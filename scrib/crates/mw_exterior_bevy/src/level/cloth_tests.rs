@@ -3,19 +3,19 @@
 
 use bevy::time::TimeUpdateStrategy;
 use mw_fx_bevy::GameClothPlugin;
-use sf_scenekit_bevy::sf_scenekit::Kit;
-use sf_scenekit_bevy::{KitActions, ScenekitPlugin};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_weather_bevy::{WeatherOverrides, WindPin};
-use sf_wind_bevy::sf_wind::Wind;
-use sf_wind_bevy::{WindField, WindPlugin};
-use sf_world_bevy::big_space::plugin::BigSpaceMinimalPlugins;
-use sf_world_bevy::big_space::prelude::FloatingOrigin;
+use ol_scenekit_bevy::ol_scenekit::Kit;
+use ol_scenekit_bevy::{KitActions, ScenekitPlugin};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_weather_bevy::{WeatherOverrides, WindPin};
+use ol_wind_bevy::ol_wind::Wind;
+use ol_wind_bevy::{WindField, WindPlugin};
+use ol_world_bevy::big_space::plugin::BigSpaceMinimalPlugins;
+use ol_world_bevy::big_space::prelude::FloatingOrigin;
 
-use sf_cloth_bevy::{ClothPusher, NearCloths};
-use sf_level::{LevelMover, LevelWind, MoverShape, Points};
-use sf_physics::CharacterShape;
-use sf_physics_bevy::CharacterCapsule;
+use ol_cloth_bevy::{ClothPusher, NearCloths};
+use ol_level::{LevelMover, LevelWind, MoverShape, Points};
+use ol_physics::CharacterShape;
+use ol_physics_bevy::CharacterCapsule;
 
 use super::*;
 
@@ -42,7 +42,7 @@ fn show_from(level: &Level, camera: usize) -> App {
         .init_asset::<StandardMaterial>()
         .init_resource::<WorldspaceRegistry>()
         .init_resource::<WeatherOverrides>()
-        .add_plugins((WindPlugin::default(), GameClothPlugin(None), sf_cloth_push_bevy::ClothPushPlugin));
+        .add_plugins((WindPlugin::default(), GameClothPlugin(None), ol_cloth_push_bevy::ClothPushPlugin));
     add(&mut app, level, &ws);
     crate::level::wind::add(&mut app, level, &ws);
     crate::level::movers::add(&mut app, level, &ws);
@@ -52,7 +52,7 @@ fn show_from(level: &Level, camera: usize) -> App {
     let sees = bevy::camera::visibility::RenderLayers::layer(entry.layer);
     app.world_mut().spawn((FloatingOrigin, Camera3d::default(), sees, to_grid(WorldPos::from_f64(level.cameras[camera].eye.as_dvec3())), ChildOf(entry.root)));
     app.world_mut().write_message(SetTunable::new("cloth.enabled", "true", SetBy::Console));
-    // As the weather does each frame (`sf_weather_bevy`'s `apply_wind`).
+    // As the weather does each frame (`ol_weather_bevy`'s `apply_wind`).
     let blows = app.world().resource::<WeatherOverrides>().wind.over(Wind::default());
     app.world_mut().resource_mut::<WindField>().state.wind = blows;
     for _ in 0..3 {
@@ -108,7 +108,7 @@ fn the_scene_turns_cloth_on_and_the_panel_binds() {
     let scene = &scenes[scenes.find("name: \"level-cloth-lab\"").expect("the scene")..];
     let scene = &scene[..scene.find("\n        ),").expect("its end")];
     assert!(scene.contains("level: \"cloth-lab\"") && scene.contains("\"cloth.enabled=true\"") && scene.contains("\"CLO-1\""));
-    assert!(!sf_cloth_bevy::sf_cloth::ENABLED.default_value(), "off in the game");
+    assert!(!ol_cloth_bevy::ol_cloth::ENABLED.default_value(), "off in the game");
     let kit: Kit = crate::level::kit::find(LEVEL).expect("the kit parses").expect("the level has a kit");
     let mut app = show(&level());
     app.add_plugins(ScenekitPlugin);
@@ -121,12 +121,12 @@ fn the_scene_turns_cloth_on_and_the_panel_binds() {
     let pinned = |app: &App| app.world().resource::<WeatherOverrides>().wind;
     let own = pinned(&app);
     for (row, value) in [("speed", 12.0), ("gusts", 0.0), ("toward", 90.0)] {
-        sf_scenekit_bevy::press(app.world_mut(), row, Some(KitValue::Float(value))).expect(row);
+        ol_scenekit_bevy::press(app.world_mut(), row, Some(KitValue::Float(value))).expect(row);
     }
     let WindPin { speed_mps, toward, gustiness } = pinned(&app);
     assert_eq!((speed_mps, gustiness), (Some(12.0), Some(0.0)));
     assert!((toward.unwrap() - Vec2::NEG_X).length() < 1e-6);
-    sf_scenekit_bevy::press(app.world_mut(), "own", None).expect("own");
+    ol_scenekit_bevy::press(app.world_mut(), "own", None).expect("own");
     assert_eq!(pinned(&app), own);
 }
 
@@ -136,8 +136,8 @@ fn the_sun_stands_low_behind_the_cloth() {
     let scenes = mw_base::GAME.text("scenes.ron");
     let scene = &scenes[scenes.find("name: \"level-cloth-lab\"").expect("the scene")..];
     let hour: f64 = scene[scene.find("hour: ").expect("its hour") + 6..].split(',').next().unwrap().parse().expect("a number");
-    let sky = sf_sky_bevy::sf_sky::SkySettings::default();
-    let sun = sky.evaluate(&sf_sky_bevy::sf_sky::SkyClock::at(172.0, hour, &sky.calendar), &sf_sky_bevy::sf_sky::Weather::default()).sun.direction;
+    let sky = ol_sky_bevy::ol_sky::SkySettings::default();
+    let sun = sky.evaluate(&ol_sky_bevy::ol_sky::SkyClock::at(172.0, hour, &sky.calendar), &ol_sky_bevy::ol_sky::Weather::default()).sun.direction;
     println!("the sun is at {sun}");
     assert!(sun.x < -0.8 && (0.1..0.35).contains(&sun.y), "{sun}");
 }
@@ -150,9 +150,9 @@ fn three_cameras_look_through_the_cloth_at_the_sun() {
     let scene = &scenes[scenes.find("name: \"level-cloth-lab\"").expect("the scene")..];
     let scene = &scene[..scene.find("\n        ),").expect("its end")];
     assert!(scene.contains("\"cloth.through.enabled=true\"") && scene.contains("\"CLO-3\""));
-    assert!(!sf_cloth_bevy::sf_cloth::THROUGH.default_value(), "off in the game");
-    let sky = sf_sky_bevy::sf_sky::SkySettings::default();
-    let sun = sky.evaluate(&sf_sky_bevy::sf_sky::SkyClock::at(172.0, 18.5, &sky.calendar), &sf_sky_bevy::sf_sky::Weather::default()).sun.direction;
+    assert!(!ol_cloth_bevy::ol_cloth::THROUGH.default_value(), "off in the game");
+    let sky = ol_sky_bevy::ol_sky::SkySettings::default();
+    let sun = sky.evaluate(&ol_sky_bevy::ol_sky::SkyClock::at(172.0, 18.5, &sky.calendar), &ol_sky_bevy::ol_sky::Weather::default()).sun.direction;
     let level = level();
     for name in ["flag", "banner", "sail"] {
         let c = level.cameras.iter().find(|c| c.name == format!("sun behind the {name}")).expect("the camera");
@@ -162,7 +162,7 @@ fn three_cameras_look_through_the_cloth_at_the_sun() {
         // From the eye to the sun there is no post, bar or wall.
         for step in 1..=400_u16 {
             let at = c.eye + sun * (f32::from(step) * 0.05);
-            for o in level.objects.iter().filter(|o| !matches!(o.shape, sf_level::Shape::Ground { .. })) {
+            for o in level.objects.iter().filter(|o| !matches!(o.shape, ol_level::Shape::Ground { .. })) {
                 let (width, length) = o.shape.footprint();
                 let half = 0.5 * Vec3::new(width, o.shape.height(), length);
                 let from = o.rotation().inverse() * (at - o.at) - Vec3::Y * half.y;
@@ -255,7 +255,7 @@ fn the_panel_sends_each_mover_through_the_cloth() {
         let (cloth, still) = (find_cloth(&mut app, name), find_cloth(&mut calm, name));
         let (rests, _) = points(&calm, still);
         let (low, high) = rests.iter().fold((Vec3::MAX, Vec3::MIN), |(l, h), p| (l.min(*p), h.max(*p)));
-        let said = sf_scenekit_bevy::press(app.world_mut(), "send", Some(KitValue::Index(line))).expect("the row");
+        let said = ol_scenekit_bevy::press(app.world_mut(), "send", Some(KitValue::Index(line))).expect("the row");
         assert!(said.contains(&mover.name) && !said.contains("no cloth"), "{said}");
         assert_eq!(there(&mut app), 1);
         let (mut met, mut farthest, mut frames) = (0, 0.0_f32, 0_u16);
@@ -302,7 +302,7 @@ fn the_movers_ways_are_clear() {
             t += 1.0;
             for on in (0..=16_u8).map(|k| at + mover.ends()[0].lerp(mover.ends()[1], f32::from(k) / 16.0)) {
                 assert!(on.y - mover.radius() >= -1e-4, "{} is in the floor", mover.name);
-                for o in level.objects.iter().filter(|o| !matches!(o.shape, sf_level::Shape::Ground { .. })) {
+                for o in level.objects.iter().filter(|o| !matches!(o.shape, ol_level::Shape::Ground { .. })) {
                     let (width, length) = o.shape.footprint();
                     let half = 0.5 * Vec3::new(width, o.shape.height(), length);
                     let from = o.rotation().inverse() * (on - o.at) - Vec3::Y * half.y;
@@ -323,20 +323,20 @@ fn movers_fly_together_and_one_more_line_is_one_more_button() {
     app.add_plugins(ScenekitPlugin);
     crate::level::kit::add(&mut app, Some(LEVEL));
     let kit: Kit = crate::level::kit::find(LEVEL).expect("the kit parses").expect("the level has a kit");
-    let row = sf_scenekit_bevy::resolved(app.world(), kit.row("send").expect("the row"));
-    let sf_scenekit_bevy::sf_scenekit::Row::Choice { options, .. } = row else { panic!("a choice") };
+    let row = ol_scenekit_bevy::resolved(app.world(), kit.row("send").expect("the row"));
+    let ol_scenekit_bevy::ol_scenekit::Row::Choice { options, .. } = row else { panic!("a choice") };
     assert_eq!(options, level.movers.iter().map(|m| m.name.clone()).collect::<Vec<_>>());
     let last = options.len() - 1;
     for line in [last, last, 0] {
-        sf_scenekit_bevy::press(app.world_mut(), "send", Some(KitValue::Index(line))).expect("sent");
+        ol_scenekit_bevy::press(app.world_mut(), "send", Some(KitValue::Index(line))).expect("sent");
         app.update();
     }
     let world = app.world_mut();
     assert_eq!(world.query::<&ClothPusher>().iter(world).count(), 3);
     // From the overview no cloth swings by itself: the panel says so instead of a silent miss.
-    let said = sf_scenekit_bevy::press(world, "send", Some(KitValue::Index(0))).expect("sent");
+    let said = ol_scenekit_bevy::press(world, "send", Some(KitValue::Index(0))).expect("sent");
     assert!(said.contains("no cloth"), "{said}");
-    assert!(sf_scenekit_bevy::press(world, "send", Some(KitValue::Index(99))).is_ok_and(|s| s.starts_with("nothing")));
+    assert!(ol_scenekit_bevy::press(world, "send", Some(KitValue::Index(99))).is_ok_and(|s| s.starts_with("nothing")));
 }
 
 /// A body with a capsule in the physics, as the player's, pushes the banner it walks through; without its capsule (no-clip) it does not.

@@ -6,10 +6,10 @@
 
 use bevy_ecs::prelude::*;
 use bevy_math::Vec4;
-use sf_tunables::{def, Def, Group, Source};
+use ol_tunables::{def, Def, Group, Source};
 
 /// `water.sea_far_waves`.
-// spec: superfargoth/docs/specs/storm-sea.md
+// spec: openlands/docs/specs/storm-sea.md
 pub const WATER_SEA_FAR_WAVES: Def<bool> = def!(bool "water.sea_far_waves" = true)
     .help("Waves stand out to the horizon's edge; off: the sea goes flat a few hundred metres away")
     .source(Source::Reference("docs/reviews/storm-sea-diagnosis-2026-12-21.md, section 5, slice 3"))

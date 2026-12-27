@@ -21,7 +21,7 @@
       ],
     ),
   )),
-  // `stages`: the phases of `bevyrrowind bake`, in its order (mw_boot_bevy bake.rs). `places` and `distance` are many parts side by
+  // `stages`: the phases of `scrib bake`, in its order (mw_boot_bevy bake.rs). `places` and `distance` are many parts side by
   // side and weigh what the longest way through them does. Weights are guesses beside each other, about seconds,
   // until a whole run is timed: the command prints what each phase took.
   define(kind: "ui.setup_step", id: "world", value: (

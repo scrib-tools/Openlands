@@ -10,9 +10,9 @@ use bevy_mesh::Mesh;
 use bevy_pbr::StandardMaterial;
 use bevy::time::TimePlugin;
 use bevy_transform::components::{GlobalTransform, Transform};
-use sf_scene::demand::{DemandCluster, DemandTexture};
-use sf_scene::Sphere as DemandSphere;
-use sf_texture_bevy::{ImageRebindPlugin, TextureCapPlugin, TextureStreamPlugin, TextureStreamSystems};
+use ol_scene::demand::{DemandCluster, DemandTexture};
+use ol_scene::Sphere as DemandSphere;
+use ol_texture_bevy::{ImageRebindPlugin, TextureCapPlugin, TextureStreamPlugin, TextureStreamSystems};
 
 use super::*;
 use crate::residency::SpaceState;
@@ -62,7 +62,7 @@ fn place(app: &mut App, camera: Entity, eye: Vec3, target: Vec3) {
 
 #[test]
 fn a_cluster_in_view_promotes_its_texture_and_one_behind_wants_nothing() {
-    let dir = std::env::temp_dir().join(format!("sf_scene_texture_demand_{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ol_scene_texture_demand_{}", std::process::id()));
     std::fs::create_dir_all(dir.join("textures")).unwrap();
     std::fs::write(dir.join("textures/chart.ktx2"), stream::chart::level_chart(SIDE, true, [128, 128, 128])).unwrap();
     let mut app = app(&dir);
@@ -72,7 +72,7 @@ fn a_cluster_in_view_promotes_its_texture_and_one_behind_wants_nothing() {
     let ws = WorldspaceId::new("test");
     let origin_cell = IVec3::new(1, 0, 0);
     let local = Vec3::new(10.0, 0.0, 10.0);
-    let centre = sf_scene::cell_offset(origin_cell, WorldPos::new(IVec3::ZERO, Vec3::ZERO)) + local;
+    let centre = ol_scene::cell_offset(origin_cell, WorldPos::new(IVec3::ZERO, Vec3::ZERO)) + local;
     let cell = CellDemand {
         origin_cell,
         clusters: vec![DemandCluster {
@@ -81,7 +81,7 @@ fn a_cluster_in_view_promotes_its_texture_and_one_behind_wants_nothing() {
         }],
     };
     let demand = app.world_mut().resource_mut::<Assets<DemandAsset>>().add(DemandAsset(cell));
-    app.world_mut().resource_mut::<SceneSpaces>().0.insert(ws.clone(), SpaceState::new(sf_scene::SpaceConfig::default(), IVec3::ZERO));
+    app.world_mut().resource_mut::<SceneSpaces>().0.insert(ws.clone(), SpaceState::new(ol_scene::SpaceConfig::default(), IVec3::ZERO));
     app.world_mut().resource_mut::<SceneDemand>().cells.insert((ws, origin_cell), demand);
 
     let image: Handle<Image> = app.world().resource::<AssetServer>().load("textures/chart.ktx2");

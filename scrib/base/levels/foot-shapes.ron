@@ -1,4 +1,4 @@
-// Foot shapes (scene `level-foot-shapes`; superfargoth foot-shapes.md): flat ground under snow with a row of prints of every shape,
+// Foot shapes (scene `level-foot-shapes`; openlands foot-shapes.md): flat ground under snow with a row of prints of every shape,
 // toes away from the start camera. From the left: boot, bare foot, paw, claw, hoof. Beside them people walk up and down: Fargoth in shoes on
 // the left, Elone with bare feet on the right, and outside of Elone the Khajiit Ajira. Shaped prints are drawn within about 6 m of the
 // camera, so everything is near it. One more row is one more line in `prints`. Meters, y up, x east, z south.

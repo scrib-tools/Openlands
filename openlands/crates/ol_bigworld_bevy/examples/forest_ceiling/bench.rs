@@ -7,9 +7,9 @@
 //! is printed as `bw2 ceiling |` lines (`key=value`, single spaces) when it ends. An arm's bytes are built only when
 //! its turn comes, so at most one arm's bytes exist at a time.
 //!
-//! GPU total per frame: the top-level spans' timings ([`is_top_level`], the rule of `sf_diag`'s
+//! GPU total per frame: the top-level spans' timings ([`is_top_level`], the rule of `ol_diag`'s
 //! `PassTiming::is_top_level`, so nested spans are not counted twice), each carried forward to frames without a new
-//! measurement (the rule of `sf_diag::pacing::derive_work`).
+//! measurement (the rule of `ol_diag::pacing::derive_work`).
 
 use std::collections::{BTreeMap, HashMap};
 
@@ -18,9 +18,9 @@ use bevy::platform::time::Instant;
 use bevy::prelude::*;
 use bevy::render::renderer::{RenderAdapterInfo, RenderDevice};
 use bevy::window::PrimaryWindow;
-use sf_diag_bevy::DiagCounters;
-use sf_diag_bevy::sf_diag::PassTiming;
-use sf_diag_bevy::sf_diag::pacing::{MAIN_BUSY, RENDER_BUSY};
+use ol_diag_bevy::DiagCounters;
+use ol_diag_bevy::ol_diag::PassTiming;
+use ol_diag_bevy::ol_diag::pacing::{MAIN_BUSY, RENDER_BUSY};
 
 use crate::fill::{StandView, parse_arm, parse_spec};
 use crate::stats::Series;
@@ -40,7 +40,7 @@ const PREFIX: &str = "bw2 ceiling |";
 /// Fixture: Bevy's render diagnostics prefix and GPU timing suffix (`render/<span path>/elapsed_gpu`).
 const RENDER_PREFIX: &str = "render/";
 const GPU_SUFFIX: &str = "/elapsed_gpu";
-/// Fixture: the render thread's whole-schedule counter (`sf_diag_bevy` phases).
+/// Fixture: the render thread's whole-schedule counter (`ol_diag_bevy` phases).
 const RENDER_THREAD: &str = "render/thread/ms";
 
 /// One arm's phase.
@@ -99,7 +99,7 @@ pub fn gpu_span(path: &str) -> Option<&str> {
     path.strip_suffix(GPU_SUFFIX).map(|p| p.strip_prefix(RENDER_PREFIX).unwrap_or(p))
 }
 
-/// Whether a span is top level (`sf_diag`'s rule: no `/` in its path below `render/`).
+/// Whether a span is top level (`ol_diag`'s rule: no `/` in its path below `render/`).
 pub fn is_top_level(span: &str) -> bool {
     PassTiming {
         span: span.to_owned(),

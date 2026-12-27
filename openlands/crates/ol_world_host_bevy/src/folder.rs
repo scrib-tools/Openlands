@@ -6,11 +6,11 @@ use std::path::Path;
 use std::sync::Arc;
 
 use bevy_math::{DVec2, DVec3, IVec3};
-use sf_terrain_bevy::sf_terrain::{BLOCKS, BlockBounds, TerrainTiles, TileCoord};
-use sf_world::{IndexParams, Partition, WorldIndex, WorldspaceId, build_directory, build_pages_over, ground_cells};
-use sf_worldgen::filter::FilterParams;
-use sf_worldgen::tiles::GuideTiles;
-use sf_worldgen::world::scatter;
+use ol_terrain_bevy::ol_terrain::{BLOCKS, BlockBounds, TerrainTiles, TileCoord};
+use ol_world::{IndexParams, Partition, WorldIndex, WorldspaceId, build_directory, build_pages_over, ground_cells};
+use ol_worldgen::filter::FilterParams;
+use ol_worldgen::tiles::GuideTiles;
+use ol_worldgen::world::scatter;
 
 use crate::filter::{WORLDGEN_SHARP, WorldgenTiles, summary};
 
@@ -41,7 +41,7 @@ pub fn ground_index(tiles: &dyn TerrainTiles, [x0, z0, x1, z1]: [f64; 4]) -> Opt
     let known: RefCell<HashMap<(i32, i32), Option<BlockBounds>>> = RefCell::default();
     let heights = |[a, b]: [DVec2; 2]| {
         let mid = a.midpoint(b);
-        let IVec3 { x, z, .. } = params.partition.cell_of(sf_coords::WorldPos::from_f64(DVec3::new(mid.x, 0.0, mid.y)));
+        let IVec3 { x, z, .. } = params.partition.cell_of(ol_coords::WorldPos::from_f64(DVec3::new(mid.x, 0.0, mid.y)));
         let tile = (x.div_euclid(side), z.div_euclid(side));
         let mut known = known.borrow_mut();
         let bounds = known.entry(tile).or_insert_with(|| tiles.block_bounds(TileCoord::new(LEVEL, tile.0, tile.1)));
@@ -105,9 +105,9 @@ impl WorldFolder {
 
 #[cfg(test)]
 mod tests {
-    use sf_coords::WorldPos;
-    use sf_world::Aabb;
-    use sf_worldgen::world::{WorldRequest, run_world};
+    use ol_coords::WorldPos;
+    use ol_world::Aabb;
+    use ol_worldgen::world::{WorldRequest, run_world};
 
     use super::*;
 

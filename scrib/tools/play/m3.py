@@ -1,6 +1,6 @@
 # m3.py: milestone 3, played with keys and mouse only: from New Game into the smugglers' cave outside the first village. Lose a fight there
 # (guarded first, then not), die, load, try again: cast at her, win with the sword, walk out. PASS or FAIL per step, exit code 1 on a fail.
-#   python bevyrrowind/tools/play/m3.py [--guarded] [console line ...]
+#   python scrib/tools/play/m3.py [--guarded] [console line ...]
 # `--guarded`: the cast of the last fight waits behind the guard for the end of her chain, as the swings do. Easier than without: count apart.
 import re, sys, time
 from drive import *
@@ -14,7 +14,7 @@ HIT = re.compile(r'combat hit: (.+?) hit \d+ on (.+?): ([\d.]+) (.*)')
 
 
 def log():
-    return re.sub(r'\x1b\[[0-9;]*m', '', (ROOT / 'bevyrrowind/target/run_dev.err.log').read_text('utf8', 'replace'))
+    return re.sub(r'\x1b\[[0-9;]*m', '', (ROOT / 'scrib/target/run_dev.err.log').read_text('utf8', 'replace'))
 
 
 def hits_by(name):

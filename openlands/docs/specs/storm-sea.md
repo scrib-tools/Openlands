@@ -2,7 +2,7 @@
 
 Status: slices 1 to 5 and 7 built, all off in the game. The owner passed the white caps and the waves to the horizon on 2026-12-25; the storm itself did not
 pass, so slices D0 to D5 follow. Why it stayed meek: `docs/reviews/storm-sea-look-2026-12-25.md`.
-Crates: `sf_water` (spectrum, whitecap law, CPU twin), `sf_water_bevy` (`whitecaps.rs`, `far_waves.rs`, `crest_light.rs`, `long_swell.rs`, `sea_join.rs`).
+Crates: `ol_water` (spectrum, whitecap law, CPU twin), `ol_water_bevy` (`whitecaps.rs`, `far_waves.rs`, `crest_light.rs`, `long_swell.rs`, `sea_join.rs`).
 Levels `open-sea` (WA-47) and `swash-lab` (WA-43). Why the sea was meek: `docs/reviews/storm-sea-diagnosis-2026-12-21.md`; numbers of
 each slice: `docs/ledger/water.md`. The rest of the water is `water.md`.
 
@@ -75,12 +75,12 @@ What follows for ours:
 | D2 | The short waves hear the wind: a factor on the tail of the spectrum from a set wavelength down; the height of the sea is held | `water.sea_wind_chop`, `.strength` | after D1 |
 | D3 | What no wave draws goes into roughness, by footprint, tier and wind | `water.wind_roughness` | with D2 |
 | D4 | (was 8) Whitecap foam spreads and softens while it fades, and is drawn out along the wind | `water.whitecaps.spread`, `.streak` | after D3 |
-| D5 | (was 9) Spray: mist off breaking crests and long low streaks along the wind, as `sf_fx` particles born where the whitecap map is thick | `water.spray` | after D4 |
+| D5 | (was 9) Spray: mist off breaking crests and long low streaks along the wind, as `ol_fx` particles born where the whitecap map is thick | `water.spray` | after D4 |
 
 Slice 7's proof without a screen: the same crest is brighter against the sun than with it, equal at night and in shadow, flat water unchanged, and with
 the switch off every pixel is today's.
 
 ## Tests
 
-`sf_water` `whitecaps`, `spectrum`; `sf_water_bevy` `far_waves_gpu_tests`, `whitecaps_gpu_tests`, `local_swell_gpu_tests`, `crest_light_gpu_tests`, `long_swell`;
-`sf_shore_bevy` `sea_drive_tests`; `mw_exterior_bevy` `open_sea_tests`, `open_sea_storm_tests`.
+`ol_water` `whitecaps`, `spectrum`; `ol_water_bevy` `far_waves_gpu_tests`, `whitecaps_gpu_tests`, `local_swell_gpu_tests`, `crest_light_gpu_tests`, `long_swell`;
+`ol_shore_bevy` `sea_drive_tests`; `mw_exterior_bevy` `open_sea_tests`, `open_sea_storm_tests`.

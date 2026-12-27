@@ -5,11 +5,11 @@ use bevy_ecs::prelude::*;
 use bevy_ecs::system::RunSystemOnce;
 use bevy_ui::prelude::*;
 use mw_rpg::ATTR_CHARGE;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{ActorKey, AttrValue, Attrs, CharacterRpg, PlayerId, StackId};
-use sf_ui_bevy::{ScreenStackRes, UiPart, UiRegistryRes};
-use sf_ui_screens::{ContainerParts, ContainerScreen, ContainerSide, InventoryScreen};
-use sf_world::PlacementId;
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{ActorKey, AttrValue, Attrs, CharacterRpg, PlayerId, StackId};
+use ol_ui_bevy::{ScreenStackRes, UiPart, UiRegistryRes};
+use ol_ui_screens::{ContainerParts, ContainerScreen, ContainerSide, InventoryScreen};
+use ol_world::PlacementId;
 use tes3::esp::{
     Armor, AttributeId2, Book, Clothing, ClothingData, ClothingType, Effect, EffectId2, EffectRange, EnchantType, Enchanting, EnchantingData, SkillId2,
     Weapon,
@@ -74,7 +74,7 @@ pub(crate) fn playing_with(define: impl FnOnce(&mut RecordDb)) -> App {
     app.world_mut().resource_mut::<UiRegistryRes>().0.extend_screens(&mw_boot_bevy::ui_screens::screens());
     app.add_message::<ContainerOpened>().init_resource::<PcSlots>().init_resource::<CarryMemory>().add_systems(
         bevy_app::Update,
-        (open_containers.before(sf_ui_screens::ScreenSystems::Spawn), (sync_open, compare_focus, compare_loot, remember).chain().before(sf_ui_screens::ScreenSystems::Sync)),
+        (open_containers.before(ol_ui_screens::ScreenSystems::Spawn), (sync_open, compare_focus, compare_loot, remember).chain().before(ol_ui_screens::ScreenSystems::Sync)),
     );
     switch(&mut app, [true; 3]);
     app
@@ -306,8 +306,8 @@ fn a_chests_weapon_is_compared_with_the_held_one() {
 /// A thing is drawn from the same side in a chest as in the bag: the picture rules see the same item.
 #[test]
 fn a_chest_and_the_bag_choose_the_same_picture() {
-    use sf_rpg::ItemStack;
-    use sf_ui_inventory::{ItemCatalog, PictureSubject};
+    use ol_rpg::ItemStack;
+    use ol_ui_inventory::{ItemCatalog, PictureSubject};
 
     use super::{carry_info, inventory_data};
     let app = playing();

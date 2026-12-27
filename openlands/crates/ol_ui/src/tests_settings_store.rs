@@ -1,7 +1,7 @@
 //! The store's change log and the `Machine` scope's file (menus.md "Settings v2").
 
-use sf_mods::{ModId, Profile};
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_mods::{ModId, Profile};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
 
 use crate::*;
 

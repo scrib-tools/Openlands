@@ -1,10 +1,10 @@
 # sitting.py: opens the test levels of the owner's sitting (docs/reviews/sitting-2026-12-24.md) and proves that what a row asks can be done
 # there: the body moves, the row's switch takes both values, no error in the log. No verdict on the look.
-#   python bevyrrowind/tools/play/sitting.py sparring|sun|person|touch|swash|coast|fire|cloth|porch|world|wade|haze|upscale|weather|archery|forest|camp|raised|sea|wild|breakin|'lab <level>'      one level each, under a minute
+#   python scrib/tools/play/sitting.py sparring|sun|person|touch|swash|coast|fire|cloth|porch|world|wade|haze|upscale|weather|archery|forest|camp|raised|sea|wild|breakin|'lab <level>'      one level each, under a minute
 import os, re, sys, threading, time
 from drive import *
 
-LOG = ROOT / 'bevyrrowind/target/run_dev.err.log'
+LOG = ROOT / 'scrib/target/run_dev.err.log'
 log = lambda: re.sub(r'\x1b\[[0-9;]*m', '', LOG.read_text('utf8', 'replace'))
 said = lambda n: [l[28:200] for l in log().splitlines()[n:] if ' INFO ' in l or ' WARN ' in l]
 
@@ -86,7 +86,7 @@ def jump(x, z, at):
     """Puts the player down at (x, z) through the free camera, looking at `at`: these objects stand too close for steps."""
     press('F11')
     time.sleep(.2)
-    call('bevyrrowind/set', {'camera': f'{x},1.7,{z},{at[0]},{at[1]},{at[2]}'})
+    call('scrib/set', {'camera': f'{x},1.7,{z},{at[0]},{at[1]},{at[2]}'})
     time.sleep(.3)
     press('F11')
     time.sleep(.8)
@@ -119,7 +119,7 @@ def touch():
 
 def view(name, eye, at, wait=2):
     """The free camera at `eye` looking at `at` (a level opens on it), then a picture."""
-    call('bevyrrowind/set', {'camera': ','.join(map(str, (*eye, *at)))})
+    call('scrib/set', {'camera': ','.join(map(str, (*eye, *at)))})
     time.sleep(wait)
     shot('sitting-' + name)
 
@@ -269,7 +269,7 @@ def put(x, y, z):
     """The player lets go of the free camera at this point, eye height, and falls or swims from there."""
     press('F11')
     time.sleep(.2)
-    call('bevyrrowind/set', {'camera': f'{x},{y},{z},{x + 5},{y},{z}'})
+    call('scrib/set', {'camera': f'{x},{y},{z},{x + 5},{y},{z}'})
     time.sleep(.3)
     press('F11')
     time.sleep(.5)
@@ -371,7 +371,7 @@ def breakin():
 def lab(level):
     """Any level of its own: opens it, flips every on/off switch of its panel both ways, takes a picture."""
     base = Path(os.environ.get('SCRIB_DEV_EXE', '')).parent / 'base/game'
-    base = base if (base / 'scenes.ron').exists() else ROOT / 'bevyrrowind/base'
+    base = base if (base / 'scenes.ron').exists() else ROOT / 'scrib/base'
     scenes = (base / 'scenes.ron').read_text('utf8')
     at = scenes.find(f'name: "{level}"')
     if at < 0:

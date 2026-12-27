@@ -5,21 +5,21 @@ use std::sync::Arc;
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::RunSystemOnce;
 use bevy_transform::prelude::*;
-use sf_anim::fixtures::{biped, gait};
-use sf_anim::{ClipRules, CookSettings, cook_clip};
-use sf_anim_bevy::{AnimAsset, Animator, spawn_rig};
-use sf_anim_graph::{CompileSource, compile_str};
-use sf_bake::ProductKey;
-use sf_character::OutfitKey;
-use sf_character_bevy::{CharacterBody, OutfitCacheKey, SmoothBodies};
+use ol_anim::fixtures::{biped, gait};
+use ol_anim::{ClipRules, CookSettings, cook_clip};
+use ol_anim_bevy::{AnimAsset, Animator, spawn_rig};
+use ol_anim_graph::{CompileSource, compile_str};
+use ol_bake::ProductKey;
+use ol_character::OutfitKey;
+use ol_character_bevy::{CharacterBody, OutfitCacheKey, SmoothBodies};
 
-struct Walk(sf_anim::Clip);
+struct Walk(ol_anim::Clip);
 
 impl CompileSource for Walk {
-    fn clip(&mut self, reference: &str) -> Result<(ProductKey, sf_anim::Clip), String> {
+    fn clip(&mut self, reference: &str) -> Result<(ProductKey, ol_anim::Clip), String> {
         Ok((ProductKey::new("anim.cook", reference), self.0.clone()))
     }
-    fn subgraph(&mut self, _: &str) -> Result<sf_anim_graph::asset::GraphAsset, String> {
+    fn subgraph(&mut self, _: &str) -> Result<ol_anim_graph::asset::GraphAsset, String> {
         Err("none".into())
     }
 }

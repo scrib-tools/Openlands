@@ -13,15 +13,15 @@ use std::collections::BTreeMap;
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use glam::DVec3;
-use sf_ai::{
+use ol_ai::{
     ActorKey, AmbientInput, AmbientRules, DirectiveDone, DirectiveEnd, DirectiveId, DirectiveKind, DirectiveSource, DirectiveSpec,
     DirectiveStack, GameTime, LampEnv, LogicalCtx, LogicalEnv, LogicalState, LogicalTransitions, ModernPolicy, NightEdges, RouteRef,
     ShelterEnv, leave_at,
 };
-use sf_calendar::{Calendar, CalendarView};
-use sf_coords::WorldPos;
-use sf_ids::GameInstant;
-use sf_world::{Location, PlacementId, WorldspaceId};
+use ol_calendar::{Calendar, CalendarView};
+use ol_coords::WorldPos;
+use ol_ids::GameInstant;
+use ol_world::{Location, PlacementId, WorldspaceId};
 
 use crate::ambient::apply_ambient_edges_noting;
 use crate::{

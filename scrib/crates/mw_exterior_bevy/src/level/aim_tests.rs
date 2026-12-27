@@ -5,9 +5,9 @@ use bevy::ecs::system::RunSystemOnce;
 use mw_doors_bevy::DoorUser;
 use mw_game_core::player::PlayerMode;
 use mw_player_bevy::Focus;
-use sf_records::RecordDb;
-use sf_script_bevy::ScriptPlacements;
-use sf_world_bevy::FadeTransition;
+use ol_records::RecordDb;
+use ol_script_bevy::ScriptPlacements;
+use ol_world_bevy::FadeTransition;
 
 use super::*;
 
@@ -53,7 +53,7 @@ const YARD: &str = r#"(name: "yard", cameras: [(name: "all", eye: (5.0, 5.0, 5.0
 #[test]
 fn the_ray_finds_the_level_objects_that_name_a_def() {
     let level = Level::parse(YARD).expect("the level parses");
-    let points = sf_level_bevy::points::points(&level);
+    let points = ol_level_bevy::points::points(&level);
     let of = |def: &str| points.iter().find(|p| p.def.as_str() == def).map(|p| p.placement.0).expect("a point");
     let mut app = App::new();
     stand(&mut app, level);

@@ -112,7 +112,7 @@ const VISIBILITY_RANGE_UNIFORM_BUFFER_SIZE: u32 = 64u;
 @group(0) @binding(38) var dfg_lut_sampler: sampler;
 }
 
-// superfargoth patch (own, GI): DDGI probe atlases (render/gi_probes.wesl, render/gi_probes.rs).
+// openlands patch (own, GI): DDGI probe atlases (render/gi_probes.wesl, render/gi_probes.rs).
 @if(GI_PROBES) {
 @group(0) @binding(39) var gi_probe_irradiance_atlas: texture_2d<f32>;
 @group(0) @binding(40) var gi_probe_visibility_atlas: texture_2d<f32>;
@@ -120,7 +120,7 @@ const VISIBILITY_RANGE_UNIFORM_BUFFER_SIZE: u32 = 64u;
 @group(0) @binding(42) var<uniform> gi_probe_volume: types::GiProbeVolume;
 }
 
-// superfargoth patch (own, CW-13b: 2D point shadow atlas): Static + Live 2D depth atlases and per-face tile table
+// openlands patch (own, CW-13b: 2D point shadow atlas): Static + Live 2D depth atlases and per-face tile table
 // (bindings 43-53 are reserved for surface weather).
 @if(POINT_SHADOW_ATLAS) {
 @group(0) @binding(54) var point_shadow_atlas_static: texture_depth_2d;

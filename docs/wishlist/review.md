@@ -15,9 +15,9 @@ Scope: the 279 table rows marked `built` or `partial` with evidence `V` (or `V/D
 | 3 | 07 | Hearing through doors | "only the player's steps and landings make noise; no impacts" | Wrong: `mw_interaction_bevy/src/noise.rs` (added at its `lib.rs:196`) sends doors, breaks, impacts and thrown landings to NPC hearing. Still missing: combat and NPC noise. |
 | 4 | 08 | Rebinding, gamepad, hold/toggle | "rebind screen is a dev key" | Wrong: Options "Key bindings" opens it (`mw_exterior_bevy/src/pause_menu.rs:338`); F10 is a shortcut. |
 | 5 | 03 | Fast travel and door loads behind a fade | title claimed fast travel | Retitled to door loads and teleports. No player fast travel exists; travel has a price formula only (`mw_rpg/src/services.rs:432`) and the service list sells training only. |
-| 6 | 01 | Many shadowed local lights | path under `sf_sky_bevy` | `point_shadow_atlas.rs` is in vendored `bevy_pbr`. |
+| 6 | 01 | Many shadowed local lights | path under `ol_sky_bevy` | `point_shadow_atlas.rs` is in vendored `bevy_pbr`. |
 | 7 | 01 | Occlusion culling | `exterior.rs:1061` | `:1068`. |
-| 8 | 02 | Snow and ash cover | `sf_surface` `shelter.rs` | `sf_surface_bevy/src/shelter.rs`. |
+| 8 | 02 | Snow and ash cover | `ol_surface` `shelter.rs` | `ol_surface_bevy/src/shelter.rs`. |
 
 ## What was checked, and how deep
 

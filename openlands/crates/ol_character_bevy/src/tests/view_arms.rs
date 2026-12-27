@@ -1,7 +1,7 @@
 //! First-person arms ([`crate::ViewArms`]) on the synthetic biped.
 
 use bevy::camera::visibility::RenderLayers;
-use sf_anim_bevy::{AnimEvent, Animator, SkeletonBinding};
+use ol_anim_bevy::{AnimEvent, Animator, SkeletonBinding};
 
 use super::*;
 use crate::{ArmsBody, ArmsTrail, ViewArms};

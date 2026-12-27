@@ -1,4 +1,4 @@
-//! `MWScript` weather functions as `sf_weather` calls (weather-adapter.md
+//! `MWScript` weather functions as `ol_weather` calls (weather-adapter.md
 //! "Scripting"). The `MWScript` → Luau layer (M5)
 //! calls these with the game clock (`now`, game hours); they act on the
 //! save state ([`WeatherState`]), so a script's change is saved and replays
@@ -7,7 +7,7 @@
 //! `GetMasserPhase`, `GetSecundaPhase`, `TurnMoonRed` and `TurnMoonWhite`
 //! are sky functions (the moons), not weather: they don't map here.
 
-use sf_weather::{WeatherBook, WeatherFrame, WeatherState};
+use ol_weather::{WeatherBook, WeatherFrame, WeatherState};
 
 use crate::visual::WIND_SPEED_RANGE;
 use crate::{WeatherType, climate_id};

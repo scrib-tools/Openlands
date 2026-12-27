@@ -1,5 +1,5 @@
 //! Publishing the sand solver's state as the terrain's ground window (`shore-sim.md` C3): after the sand step the
-//! render world draws `shore_ground_window.wesl` into the terrain's `GroundWindow` textures (`sf_terrain_bevy`):
+//! render world draws `shore_ground_window.wesl` into the terrain's `GroundWindow` textures (`ol_terrain_bevy`):
 //! `delta` (`RG32F`) = sand height minus the undisturbed bed (`scene.x`) and the water's depth on it, `wet` (`RGBA16F`) = the sand state
 //! (moisture, film, ripple strength, packing). Both the sand grid and the ground window cover the grid's square with the same normalized texel
 //! grid, so the pass only resamples; the terrain applies the frame's fade and edge mask (`ground_window_at`).

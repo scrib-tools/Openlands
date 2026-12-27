@@ -1,10 +1,10 @@
-// Animation sources (bevyrrowind/docs/specs/animation-sources.md "Import profile").
-// The bake reads these files from the user's library folder (BEVYRROWIND_ANIM_SOURCES,
+// Animation sources (scrib/docs/specs/animation-sources.md "Import profile").
+// The bake reads these files from the user's library folder (SCRIB_ANIM_SOURCES,
 // default `<repo>/animation packs`), then the repo's bundled folder
-// (`bevyrrowind/assets/animation/quaternius`, Git LFS): the CC0 Quaternius packs ship
+// (`scrib/assets/animation/quaternius`, Git LFS): the CC0 Quaternius packs ship
 // in the repo (owner 2026-10-27); the others are bring-your-own, never downloaded.
 // A slot's candidates are tried in order (first whose file is present and
-// holds the clip), then its fallback. Slot names: superfargoth action.md
+// holds the clip), then its fallback. Slot names: openlands action.md
 // "Move taxonomy" (`kind.family.variant`).
 (
   // Retarget pose of the Morrowind humanoid target (UE5 "Edit Retarget Pose"),
@@ -32,7 +32,7 @@
       license: CC0,
       page: "https://quaternius.itch.io/universal-animation-library",
       attribution: Some("Universal Animation Library by Quaternius (CC0)"),
-      // Bundled (bevyrrowind/assets/animation/quaternius/PROVENANCE.md). The `_RM` export:
+      // Bundled (scrib/assets/animation/quaternius/PROVENANCE.md). The `_RM` export:
       // every clip keeps its root-bone travel (the plain UAL1.glb holds the root still).
       files: [
         (name: "UAL1_RM.glb", sha256: "9caacb49bc1bf22457d9152288f2e5c37ff52e6546706bdf7755102108c55a53"),
@@ -256,7 +256,7 @@
       root_from_pelvis: true,
       // BG-193 (owner 2026-12-03, motion-quality.md Goal 1): generated takes skate, so the cook locks each planted
       // foot over its contact run and rejects a take it can't clean (the slot then plays its next candidate or its
-      // fallback; the bake prints `rejected:` lines). `sf_anim` foot_lock.rs; values from the tunables.
+      // fallback; the bake prints `rejected:` lines). `ol_anim` foot_lock.rs; values from the tunables.
       foot_lock: Some(()),
       // Retarget pose (UE5 "Edit Retarget Pose"): Kimodo walks hold the clavicles
       // 10.5 deg below its level T-pose (mean over the 24 loco1 walk.cycle takes, both
@@ -470,7 +470,7 @@
     // leg pin then bent the left knee 30 deg away from the enter's end and the exit's start (MQ19 join log).
     // `pelvis_fit` lays the lying hub's pelvis at top + 0.09 m (0.61: the supine hip-joint depth, Guess): the
     // retarget to a Morrowind body lifted it ~5.6 cm off the mattress (BG-179). The feet rest on the mattress,
-    // above the fit's foot band, so they ride the lift with the body (`sf_anim` `pelvis_fit.rs` "Feet").
+    // above the fit's foot band, so they ride the lift with the body (`ol_anim` `pelvis_fit.rs` "Feet").
     "bed.lie.b52.enter.left": (graph: "humanoid", candidates: [(source: "generated", file: Some("bedchain/bed.lie.enter.left.k4/bed.lie.enter.left.k4.02.bvh"), clip: "bed.lie.enter.left.k4.02")], pelvis_fit: Some((target_m: 0.61, hub: Last)), fallback: Drop),
     "bed.lie.b52.loop": (graph: "humanoid", candidates: [(source: "generated", file: Some("bedchain/_poses/bed.lie.b52.bvh"), clip: "bed.lie.b52")], looping: Whole, contacts: false, pelvis_fit: Some((target_m: 0.61, hub: First)), fallback: Drop),
     "bed.lie.b52.exit.left": (graph: "humanoid", candidates: [(source: "generated", file: Some("bedchain/bed.lie.exit.left.k4/bed.lie.exit.left.k4.00.bvh"), clip: "bed.lie.exit.left.k4.00")], pelvis_fit: Some((target_m: 0.61, hub: First)), fallback: Drop),
@@ -562,7 +562,7 @@
       vertical: true,
       fallback: Drop,
     ),
-    // Free run (superfargoth parkour.md; rules `framework/rules/freerun.ron`): the mover carries the body, so the root's
+    // Free run (openlands parkour.md; rules `framework/rules/freerun.ron`): the mover carries the body, so the root's
     // travel is dropped. A wall run has one clip per side of the wall. The roll ends where its travel does (1.1 s): the
     // rest is standing up, and the whole of it plays in the rule's 0.6 s.
     "move.slide.start": (graph: "humanoid", candidates: [(source: "quaternius_ual2", clip: "Slide_Start")], root: Progress, fallback: Drop),
@@ -897,7 +897,7 @@
       root: Drive,
       fallback: Clip("pose:jump_attack_1h"),
     ),
-    // Object use (AN27/AN29, OU5; superfargoth interaction-object-use.md): the use clip families of
+    // Object use (AN27/AN29, OU5; openlands interaction-object-use.md): the use clip families of
     // object_use.ron, in place (the walker drives the playhead). Marks are the recipes' key times: carries hold from
     // the first frame (`attach` 0); pick-up grasps at 1.3 s, put-down lets go at 1.5 s, drink tilts 1.4-2.6 s;
     // the chair's hands take the backrest at 1.0 s and let go at 1.9 s (its linear slide in between, IN9b2).

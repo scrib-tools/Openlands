@@ -41,20 +41,20 @@ all external claims are U** (not read in full); several are press coverage of sh
 
 ## Feature table
 
-`sf/` = `superfargoth/crates/`. Size: S days, M 1-2 weeks, L 1-2 months, XL more.
+`sf/` = `openlands/crates/`. Size: S days, M 1-2 weeks, L 1-2 months, XL more.
 
 ### Sky, time, clouds, fog
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
-| Physical atmosphere, aerial perspective, sky light | RDR2, UE5 | built | `sf/sf_sky_bevy/src/lib.rs`, vendored `bevy_pbr` | V | sun visibility pass cost unmeasured | | |
-| Clock, calendar, sun path with latitude and axial tilt | all | built | `sf_sky/src/celestial.rs`, `sf_calendar` | V | | | |
-| Night sky: stars, phased textured moons, moonlight, airglow | RDR2 | built | `sf_sky/src/night.rs`, `mw_weather` moons | V | glow artefact (NS-3); night brightness still being tuned (EX-1) | S | |
+| Physical atmosphere, aerial perspective, sky light | RDR2, UE5 | built | `sf/ol_sky_bevy/src/lib.rs`, vendored `bevy_pbr` | V | sun visibility pass cost unmeasured | | |
+| Clock, calendar, sun path with latitude and axial tilt | all | built | `ol_sky/src/celestial.rs`, `ol_calendar` | V | | | |
+| Night sky: stars, phased textured moons, moonlight, airglow | RDR2 | built | `ol_sky/src/night.rs`, `mw_weather` moons | V | glow artefact (NS-3); night brightness still being tuned (EX-1) | S | |
 | Aurora, rainbow, milky way, meteors | RDR2, GTA VI | missing | no aurora or rainbow code | V | extra sky layer, mod-authorable | S-M | sky layer record |
-| Volumetric clouds with cloud shadows, cirrus | Nubis, RDR2 | built | `sf_atmos`, `sf_atmos_bevy` shaders | V | look: noise shape, no cloud types, shimmer (CL-1..7, WE-15) | M | |
-| Regional weather seen from afar (storm cells, rain curtains) | HFW, GTA VI | partial | `sf_weather/src/map.rs`, `weather_map.rs` | V | shimmer behind fog and cloud (WE-10) | M | H3 draw order |
+| Volumetric clouds with cloud shadows, cirrus | Nubis, RDR2 | built | `ol_atmos`, `ol_atmos_bevy` shaders | V | look: noise shape, no cloud types, shimmer (CL-1..7, WE-15) | M | |
+| Regional weather seen from afar (storm cells, rain curtains) | HFW, GTA VI | partial | `ol_weather/src/map.rs`, `weather_map.rs` | V | shimmer behind fog and cloud (WE-10) | M | H3 draw order |
 | Fly-through, voxel or authored clouds; plumes; ground-level cloud | Nubis3, TotK | missing | WISHLIST §5 | D | no envelope or voxel volumes | L | flight (06) |
-| Height fog, ground banks, froxel fog and god rays | RDR2, UE5 | built | `sf_atmos_bevy` (`fog*.wesl`, `froxel_*.wesl`) | V | fog missing on some far objects (1.31); gone at night (FG-8) | S | |
+| Height fog, ground banks, froxel fog and god rays | RDR2, UE5 | built | `ol_atmos_bevy` (`fog*.wesl`, `froxel_*.wesl`) | V | fog missing on some far objects (1.31); gone at night (FG-8) | S | |
 | Local fog volumes (mods, interiors, swamps) | UE5 | missing | | D | only global and bank fog | S-M | record type |
 | Fog that swirls around actors | Crimson Desert | missing | | D | no flow injection | M | wind or actor field |
 
@@ -62,26 +62,26 @@ all external claims are U** (not read in full); several are press coverage of sh
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
-| Data-driven weather: presets, climates, deterministic forecast, mods | all | built | `sf_weather` (`records.rs`, `state.rs`), `mw_weather` | V | few presets (mist, drizzle, supercell listed as candidates) | S | |
+| Data-driven weather: presets, climates, deterministic forecast, mods | all | built | `ol_weather` (`records.rs`, `state.rs`), `mw_weather` | V | few presets (mist, drizzle, supercell listed as candidates) | S | |
 | Simulated weather (humidity, temperature, fronts) | AC Atmos, Crimson Desert | missing | slots draw from climate weights | V | no temperature; weather does not follow elevation | L | seasons spec |
-| Rain, snow, ash, dust particles blocked by roofs | all | built | `sf_precip_bevy` (`occlusion.rs`) | V | no splashes or textured drops; smears under upscaling (RO-7) | S-M | motion mask (01) |
+| Rain, snow, ash, dust particles blocked by roofs | all | built | `ol_precip_bevy` (`occlusion.rs`) | V | no splashes or textured drops; smears under upscaling (RO-7) | S-M | motion mask (01) |
 | Rain on lens, drips and runoff on surfaces | GTA VI, CP2077 | missing | | D | | M | |
-| Lightning: flash, in-cloud glow, delayed thunder | all | partial | `sf_weather_bevy/src/fx.rs` | V | no visible bolt, shadowless, strikes nothing | M | 09 |
+| Lightning: flash, in-cloud glow, delayed thunder | all | partial | `ol_weather_bevy/src/fx.rs` | V | no visible bolt, shadowless, strikes nothing | M | 09 |
 | Hurricanes, tornadoes, flying debris | GTA VI | missing | one storm wind source | D | | L | physics (06), VFX (01) |
-| Shared wind field | AC, Crimson Desert | partial | `sf_wind`; read by grass, rain, clouds, water, kick-up | V | **trees and static foliage do not sway** (WD2/WD3); no cloth or hair | M | 03, 05 |
-| Wetness, puddles, rain rings | RDR2 | built | `sf_surface`, `sf_surface_bevy` (`layer.wesl`) | V | puddles reflect sky only (no SSR) | M | 01 SSR |
-| Snow and ash cover with shelter, altitude snow lines | RDR2, AC | built | `sf_surface/src/grid.rs`, `sf_surface_bevy/src/shelter.rs` | V | roof drip edges (SW-6b); ash look unchecked | S | |
-| Deep-snow deformation, footprints, kick-up puffs | RDR2, GoW | built | `sf_surface_bevy` (`deform.rs`, `trail.rs`, `kickup.rs`) | V | mud not authored; small creatures leave no trace | S | |
+| Shared wind field | AC, Crimson Desert | partial | `ol_wind`; read by grass, rain, clouds, water, kick-up | V | **trees and static foliage do not sway** (WD2/WD3); no cloth or hair | M | 03, 05 |
+| Wetness, puddles, rain rings | RDR2 | built | `ol_surface`, `ol_surface_bevy` (`layer.wesl`) | V | puddles reflect sky only (no SSR) | M | 01 SSR |
+| Snow and ash cover with shelter, altitude snow lines | RDR2, AC | built | `ol_surface/src/grid.rs`, `ol_surface_bevy/src/shelter.rs` | V | roof drip edges (SW-6b); ash look unchecked | S | |
+| Deep-snow deformation, footprints, kick-up puffs | RDR2, GoW | built | `ol_surface_bevy` (`deform.rs`, `trail.rs`, `kickup.rs`) | V | mud not authored; small creatures leave no trace | S | |
 | Character and gear wetness, mud, snow on clothes | RDR2, KCD2 | specced | W8; shader hook `instance_wet` unfed | V | actors stay dry in rain | S-M | 10 |
 | Seasons: vegetation, snow, daylight, weather odds | AC Shadows, KCD2 | missing | `Climate` has no season; only sun path varies | V | needs records, foliage tint, snow policy | L | calendar, 03 |
-| Weather sound and ambience | all | built | `sf_audio_bevy/src/weather.rs` | V | indoor muffling is 12 | | |
-| Weather affects gameplay (hearing, sight, slip, fire, strikes, NPC shelter) | TotK, GTA VI | partial | `AiWeatherMask` (`sf_ai_bevy/src/hearing.rs`) has **no game writer**; scripts read weather | V | no gameplay system reads weather or surface state | M-L | 07, 09 |
+| Weather sound and ambience | all | built | `ol_audio_bevy/src/weather.rs` | V | indoor muffling is 12 | | |
+| Weather affects gameplay (hearing, sight, slip, fire, strikes, NPC shelter) | TotK, GTA VI | partial | `AiWeatherMask` (`ol_ai_bevy/src/hearing.rs`) has **no game writer**; scripts read weather | V | no gameplay system reads weather or surface state | M-L | 07, 09 |
 
 ### Water
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
-| FFT ocean with CPU twin query, wind-driven sea state | SoT, Crimson Desert | built | `sf_water` (`spectrum.rs`, `query.rs`), `water_fft.wesl` | V | no tides | S tides | |
+| FFT ocean with CPU twin query, wind-driven sea state | SoT, Crimson Desert | built | `ol_water` (`spectrum.rs`, `query.rs`), `water_fft.wesl` | V | no tides | S tides | |
 | Storm sea: breaking crests, whitecaps, spray | SoT, HFW | partial | Jacobian whitecaps; no spray | V | owner: meek (WA-10); separate session | L | VFX |
 | Shore: depth colour, Gerstner shore waves, breaker foam, wet sand | HFW, UE5 | partial | `shore.rs`, `shore_waves.rs` | V | surf failed check (WA-9); no wet sand | M | owner look |
 | Refraction, absorption, crest scattering, screen-space reflections | all | built | `water_material.wesl`, `water_sspr.wesl` | V | off-screen reflections fall to sky | M | probe |
@@ -90,9 +90,9 @@ all external claims are U** (not read in full); several are press coverage of sh
 | Water bodies at any height: lakes, pools, rivers with flow and joins | UE5 | built | `body_mesh.rs`, `joins.rs`, `flow.rs` | V | guide rivers wade-deep (no carved bed); interior pools are drawn but not in the CPU query | M | 03 terrain |
 | River shear, flow normal map, solved flow | UE5, Naughty Dog | specced | FL-1..3 | D | ripples dance in place | M | |
 | Waterfalls | all | specced | FL-6; no code | V | | M | VFX |
-| Rain rings on water | all | built | `sf_water_bevy/src/rain.rs` | V | rings under shelter | S | shelter map |
+| Rain rings on water | all | built | `ol_water_bevy/src/rain.rs` | V | rings under shelter | S | shelter map |
 | Interactive ripples, wakes, splashes | UE5, Crimson Desert | specced | water.md R2-R4; no code | V | water ignores actors | M | VFX |
-| Swimming and currents | all | partial | `mw_environment_bevy/src/swim.rs`, `sf_water/src/swim.rs` | V | no swimming in interior water; no swim animation, dive or breath | M | 05, 06 |
+| Swimming and currents | all | partial | `mw_environment_bevy/src/swim.rs`, `ol_water/src/swim.rs` | V | no swimming in interior water; no swim animation, dive or breath | M | 05, 06 |
 | Buoyancy (items, corpses, boats) | TotK, SoT, GTA | specced | water.md "Buoyancy", ROADMAP 3.7; no code | V | nothing floats | M | physics |
 | Hull water masking, flooding, simulated shallow water | SoT, UE5, Crimson Desert | missing | | D | boats would fill with water | L | 06 |
 

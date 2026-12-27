@@ -3,8 +3,8 @@
 use std::f32::consts::FRAC_PI_2;
 
 use glam::{Quat, Vec3};
-use sf_interaction::Side;
-use sf_records::RecordId;
+use ol_interaction::Side;
+use ol_records::RecordId;
 
 use crate::tests_defs::families;
 use crate::defs::{Basis, Facing, Measured, def_for};

@@ -1,6 +1,6 @@
 //! "Still no sand texture" on `level-swash` (owner look run 4, 2026-12-20): the swash lab's beach drawn by the real
 //! terrain material on a GPU, over the real bake's layer arrays and the install's layer surfaces, with the ground window
-//! framed on the shore square as `sf_shore_bevy` publishes it. Read back as numbers (`TerrainDebug::probe`: splat share
+//! framed on the shore square as `ol_shore_bevy` publishes it. Read back as numbers (`TerrainDebug::probe`: splat share
 //! `near`, splat weight sum, sand layer share, Swash sand look weight) at two sand points inside the square and two on the
 //! same beach outside it. Where the albedo comes from follows: the macro colour (1 - near), the sand layer's texture
 //! (near x sand x (1 - look)) or Swash's procedural sand look (look). The look's maps are checked to be the baked ones
@@ -24,7 +24,7 @@ use bevy::window::ExitCondition;
 use bevy::render::RenderApp;
 use bevy::render::render_asset::RenderAssets;
 use bevy::render::texture::GpuImage;
-use sf_terrain_bevy::{GroundWindow, GroundWindowFrame, LAYER_LEVELS, SandLook, SandMaps, TerrainCamera, TerrainDebug, TerrainLayerShading, TerrainMaterial, TerrainPlugin, TerrainSettings, TerrainStats, TerrainWorld};
+use ol_terrain_bevy::{GroundWindow, GroundWindowFrame, LAYER_LEVELS, SandLook, SandMaps, TerrainCamera, TerrainDebug, TerrainLayerShading, TerrainMaterial, TerrainPlugin, TerrainSettings, TerrainStats, TerrainWorld};
 
 const LEVEL: &str = "swash-lab";
 /// Pixels of a side of the probe picture (64 x 8 bytes: rows without padding).
@@ -111,7 +111,7 @@ fn the_swash_labs_sand_draws_the_look_in_the_square_and_its_texture_outside() {
     let keep = |read: On<ReadbackComplete>, mut pixels: Query<&mut Pixels>| pixels.get_mut(read.entity).unwrap().0.clone_from(&read.data);
     app.world_mut().entity_mut(camera).insert(Readback::texture(image)).observe(keep);
 
-    // The shore square framed as `sf_shore_bevy` publishes it (the zero sand state).
+    // The shore square framed as `ol_shore_bevy` publishes it (the zero sand state).
     let shore = level.shore.expect("the shore window");
     {
         let mut window = app.world_mut().resource_mut::<GroundWindow>();

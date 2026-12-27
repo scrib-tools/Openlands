@@ -4,20 +4,20 @@
 
 use bevy_app::{App, FixedUpdate};
 use bevy_time::{Fixed, Time};
-use sf_ai::AwarenessBand;
-use sf_coords::WorldPos;
-use sf_crime::{
+use ol_ai::AwarenessBand;
+use ol_coords::WorldPos;
+use ol_crime::{
     Amount, BountyRule, CancelCause, CrimeEffect, CrimeId, ExpelRule, JurisdictionId, JurisdictionRules, LawActorView,
     OffenceAttempt, OffenceCtx, OffenceDef, OffenceTable, PlaceView, ReactionIn, ReactionRules, Recognition, ReportIn,
     ReportRules, ReportState, ReportTarget, Response, RoleAmounts, StopBy, StopIn, Witness, WitnessQuery,
     WitnessRequest, WitnessRule, WitnessView, assess,
 };
-use sf_ids::{ActorKey, PlayerId};
-use sf_interaction_bevy::{InteractionPlugin, InteractionTick};
-use sf_records::RecordId;
-use sf_script_bevy::sf_script::ScriptRuntime;
-use sf_script_bevy::{Scripts, ScriptsPlugin};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_ids::{ActorKey, PlayerId};
+use ol_interaction_bevy::{InteractionPlugin, InteractionTick};
+use ol_records::RecordId;
+use ol_script_bevy::ol_script::ScriptRuntime;
+use ol_script_bevy::{Scripts, ScriptsPlugin};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use super::*;
 use crate::reports::{DESCRIBE_AT, IDENTIFY_AT, REPORT_TIMEOUT_S};
@@ -148,7 +148,7 @@ pub(crate) struct Got {
     pub(crate) effects: Vec<CrimeEffect>,
 }
 
-type Report = sf_crime::Report;
+type Report = ol_crime::Report;
 
 #[allow(clippy::needless_pass_by_value)]
 fn gather(
@@ -218,7 +218,7 @@ fn write_theft(app: &mut App, offender: PlayerId, j: &str, tick_now: u64) {
     }));
 }
 
-pub(crate) fn update(app: &mut App, report: sf_crime::ReportId, event: sf_crime::ReportEvent) {
+pub(crate) fn update(app: &mut App, report: ol_crime::ReportId, event: ol_crime::ReportEvent) {
     app.world_mut().write_message(ReportUpdate { report, event });
     tick(app);
 }
@@ -248,10 +248,10 @@ fn a_delivered_report_sets_the_bounty_in_the_crimes_jurisdiction_once() {
     assert_eq!((report.jurisdiction.clone(), report.crime), (jur("a"), CrimeId(1)));
     assert!(g.effects.is_empty(), "no bounty at sight");
 
-    update(&mut app, report.id, sf_crime::ReportEvent::Started { guard: GUARD });
+    update(&mut app, report.id, ol_crime::ReportEvent::Started { guard: GUARD });
     assert!(got(&mut app).effects.is_empty(), "no bounty on the way");
     // A guard of B receives it: the bounty still lands in A, the crime's.
-    update(&mut app, report.id, sf_crime::ReportEvent::Arrived { guard: B_GUARD });
+    update(&mut app, report.id, ol_crime::ReportEvent::Arrived { guard: B_GUARD });
     let g = got(&mut app);
     assert_eq!(g.changed, vec![ReportState::Delivered]);
     assert_eq!(set_bounty(&g.effects), vec![(jur("a"), 15)], "5 before + a quarter of 40");
@@ -272,7 +272,7 @@ fn a_guard_witness_delivers_on_the_next_tick_and_two_reports_charge_once() {
     // The tick after the attempt's: the guard's own report, in B (no bounty there before).
     assert_eq!(set_bounty(&g.effects), vec![(jur("b"), 10)]);
     let passer = app.world().resource::<CrimeLaw>().reports().next().expect("the passer's report").id;
-    update(&mut app, passer, sf_crime::ReportEvent::Arrived { guard: GUARD });
+    update(&mut app, passer, ol_crime::ReportEvent::Arrived { guard: GUARD });
     let g = got(&mut app);
     assert!(set_bounty(&g.effects).is_empty(), "the same crime is charged once");
     assert!(g.committed.is_empty());
@@ -281,16 +281,16 @@ fn a_guard_witness_delivers_on_the_next_tick_and_two_reports_charge_once() {
 
 #[test]
 fn a_stopped_reporter_files_nothing() {
-    let cancel: [(sf_crime::ReportEvent, CancelCause); 2] = [
-        (sf_crime::ReportEvent::ReporterDied, CancelCause::Dead),
-        (sf_crime::ReportEvent::ReporterDowned, CancelCause::Downed),
+    let cancel: [(ol_crime::ReportEvent, CancelCause); 2] = [
+        (ol_crime::ReportEvent::ReporterDied, CancelCause::Dead),
+        (ol_crime::ReportEvent::ReporterDowned, CancelCause::Downed),
     ];
     for (event, cause) in cancel {
         let mut app = app(vec![(PASSER, 1.0)]);
         steal_in(&mut app, "a");
         let id = got(&mut app).filed[0].id;
         update(&mut app, id, event);
-        update(&mut app, id, sf_crime::ReportEvent::Arrived { guard: GUARD });
+        update(&mut app, id, ol_crime::ReportEvent::Arrived { guard: GUARD });
         let g = got(&mut app);
         assert_eq!(g.changed, vec![ReportState::Cancelled(cause)]);
         assert!(g.effects.is_empty() && g.committed.is_empty(), "{cause:?} files nothing");
@@ -310,7 +310,7 @@ fn a_stopped_reporter_files_nothing() {
     app.world_mut().write_message(LawCommand::StopReport { report: id, by: StopBy::Bribe { gold: 50 } });
     tick(&mut app);
     assert_eq!(got(&mut app).changed, vec![ReportState::Cancelled(CancelCause::Bribed)]);
-    update(&mut app, id, sf_crime::ReportEvent::Arrived { guard: GUARD });
+    update(&mut app, id, ol_crime::ReportEvent::Arrived { guard: GUARD });
     assert!(got(&mut app).effects.is_empty());
 }
 
@@ -344,7 +344,7 @@ fn the_timeout_tunable_cancels_a_report_that_never_arrives() {
 
 fn app_classic() -> App {
     let mut app = app(vec![(PASSER, 1.0)]);
-    app.world_mut().resource_mut::<CrimeLawRules>().on_timeout = sf_crime::TimeoutPolicy::Deliver;
+    app.world_mut().resource_mut::<CrimeLawRules>().on_timeout = ol_crime::TimeoutPolicy::Deliver;
     app.world_mut().write_message(SetTunable::new(REPORT_TIMEOUT_S.name(), "30", SetBy::Console));
     app.update();
     app
@@ -357,7 +357,7 @@ fn a_description_holds_until_identify_and_pardon_ends_it_all() {
     steal_in(&mut app, "a");
     let report = got(&mut app).filed[0].clone();
     assert_eq!(report.recognition, Recognition::Description);
-    update(&mut app, report.id, sf_crime::ReportEvent::Arrived { guard: GUARD });
+    update(&mut app, report.id, ol_crime::ReportEvent::Arrived { guard: GUARD });
     let g = got(&mut app);
     assert!(set_bounty(&g.effects).is_empty(), "a description charges nothing at delivery");
     assert_eq!(app.world().resource::<CrimeLaw>().ledger(PlayerId::HOST, &jur("a")).unwrap().held, vec![(CrimeId(1), 10)]);
@@ -372,7 +372,7 @@ fn a_description_holds_until_identify_and_pardon_ends_it_all() {
     tick(&mut app);
     let g = got(&mut app);
     assert!(matches!(&g.effects[..], [CrimeEffect::Pardon(p)] if p.through == CrimeId(2) && p.jurisdiction == jur("a")));
-    update(&mut app, late, sf_crime::ReportEvent::Arrived { guard: GUARD });
+    update(&mut app, late, ol_crime::ReportEvent::Arrived { guard: GUARD });
     assert!(set_bounty(&got(&mut app).effects).is_empty(), "pardoned");
 }
 
@@ -393,15 +393,15 @@ fn the_recognition_tunables_decide_identified_or_described() {
 #[test]
 fn reports_and_ledgers_survive_a_save_round_trip() {
     let mut app = app(vec![(PASSER, 1.0)]);
-    app.world_mut().resource_mut::<CrimeView>().players = vec![tests_host::player(PlayerId::HOST, 1, sf_script_bevy::PLAYER)];
+    app.world_mut().resource_mut::<CrimeView>().players = vec![tests_host::player(PlayerId::HOST, 1, ol_script_bevy::PLAYER)];
     steal_in(&mut app, "a");
     let saved = crime_save(app.world()).expect("a section");
     let before = app.world().resource::<CrimeLaw>().clone();
     let mut b = self::app(vec![(PASSER, 1.0)]);
-    b.world_mut().resource_mut::<CrimeView>().players = vec![tests_host::player(PlayerId::HOST, 1, sf_script_bevy::PLAYER)];
+    b.world_mut().resource_mut::<CrimeView>().players = vec![tests_host::player(PlayerId::HOST, 1, ol_script_bevy::PLAYER)];
     crime_load(b.world_mut(), saved);
     assert_eq!(*b.world().resource::<CrimeLaw>(), before);
     let id = before.reports().next().expect("open report").id;
-    update(&mut b, id, sf_crime::ReportEvent::Arrived { guard: GUARD });
+    update(&mut b, id, ol_crime::ReportEvent::Arrived { guard: GUARD });
     assert_eq!(set_bounty(&got(&mut b).effects), vec![(jur("a"), 15)], "the loaded report delivers");
 }

@@ -7,9 +7,9 @@
 
 use std::borrow::Cow;
 
-use sf_shore::splash::{BurstKind, Splashes, SprayBurst};
-use sf_shore::ShoreSettings;
-use sf_tunables::Tunables;
+use ol_shore::splash::{BurstKind, Splashes, SprayBurst};
+use ol_shore::ShoreSettings;
+use ol_tunables::Tunables;
 
 use crate::spray::{
     CAPACITY, GRID, LANDING_SIZE, PHASE_SIZE, RINGS, SPECKS, SPRAY_FRAME_SIZE, SPRAY_LANDING_FRAME_SIZE, SPRAY_VIEW_SIZE,
@@ -102,7 +102,7 @@ fn spray_uniforms_and_phase_table_match_swash() {
     assert_eq!(u32::from_le_bytes(b[16..20].try_into().expect("4")), RINGS);
     assert_eq!(SPRAY_LANDING_FRAME_SIZE, 32);
 
-    let table = phase_table(sf_shore::tunables::SPRAY_PHASE_RAYS.default_value() as usize);
+    let table = phase_table(ol_shore::tunables::SPRAY_PHASE_RAYS.default_value() as usize);
     assert_eq!(table.len(), PHASE_SIZE * 4);
     let mut max = 0.0f32;
     for px in table.as_chunks::<4>().0 {
@@ -165,11 +165,11 @@ impl Rig {
     fn new(settings: ShoreSettings) -> Option<Self> {
         let mut sim = crate::gpu_tests::Sim::new(crate::gpu_tests::beach_setup(), settings)?;
         let (device, queue) = (sim.device.clone(), sim.queue.clone());
-        let mut spray = SprayGpu::new(&device, &queue, sf_shore::tunables::SPRAY_PHASE_RAYS.default_value() as usize);
-        let veil_module = module(&device, "spray.veil", "sf_shore_bevy::shaders::shore_spray_veil");
+        let mut spray = SprayGpu::new(&device, &queue, ol_shore::tunables::SPRAY_PHASE_RAYS.default_value() as usize);
+        let veil_module = module(&device, "spray.veil", "ol_shore_bevy::shaders::shore_spray_veil");
         let veil_make = compute(&device, &veil_module, "veil_make", &raw_layout(&device, &veil_make_layout()));
         let veil_shrink = compute(&device, &veil_module, "veil_shrink", &raw_layout(&device, &veil_shrink_layout()));
-        let sim_module = module(&device, "spray.sim", "sf_shore_bevy::shaders::shore_spray_sim");
+        let sim_module = module(&device, "spray.sim", "ol_shore_bevy::shaders::shore_spray_sim");
         let sim_l = raw_layout(&device, &sim_layout());
         let sim_args_l = raw_layout(&device, &sim_args_layout());
         let begin = compute(&device, &sim_module, "spray_begin", &sim_args_l);
@@ -177,7 +177,7 @@ impl Rig {
         let emit = compute(&device, &sim_module, "spray_emit", &sim_l);
         let surf = compute(&device, &sim_module, "spray_surf", &sim_l);
         let finish = compute(&device, &sim_module, "spray_finish", &sim_args_l);
-        let landing_module = module(&device, "spray.landing", "sf_shore_bevy::shaders::shore_spray_landing");
+        let landing_module = module(&device, "spray.landing", "ol_shore_bevy::shaders::shore_spray_landing");
         let landing_l = raw_layout(&device, &landing_layout());
         let blend = wgpu::BlendState {
             color: wgpu::BlendComponent { src_factor: wgpu::BlendFactor::One, dst_factor: wgpu::BlendFactor::One, operation: wgpu::BlendOperation::Add },
@@ -436,8 +436,8 @@ impl Rig {
         let on = |format, blend| wgpu::ColorTargetState { format, blend, write_mask: wgpu::ColorWrites::ALL };
         let half = wgpu::TextureFormat::Rgba16Float;
         let (strip, list) = (wgpu::PrimitiveTopology::TriangleStrip, wgpu::PrimitiveTopology::TriangleList);
-        let copies = module(&device, "spray.copy", "sf_shore_bevy::shaders::shore_spray_copy");
-        let drops = module(&device, "spray.drops", "sf_shore_bevy::shaders::shore_spray_drops");
+        let copies = module(&device, "spray.copy", "ol_shore_bevy::shaders::shore_spray_copy");
+        let drops = module(&device, "spray.drops", "ol_shore_bevy::shaders::shore_spray_drops");
         let copy = render(&device, &copies, "spray.copy", "spray_copy_vs", "spray_copy_fs", &raw_layout(&device, &copy_layout()), list, on(half, None));
         let drop = render(&device, &drops, "spray.drop", "spray_drop_vs", "spray_drop_fs", &raw_layout(&device, &drop_layout()), strip, on(half, Some(over)));
         let sheet = render(&device, &drops, "spray.sheet", "spray_sheet_vs", "spray_sheet_fs", &raw_layout(&device, &sheet_layout()), list, on(half, Some(over)));

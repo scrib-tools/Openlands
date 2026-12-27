@@ -1,4 +1,4 @@
-//! Fire and smoke (`docs/specs/particles.md`): the effects of `records/effects.ron` are the engine's to draw (`sf_fx_bevy`), and a lamp whose
+//! Fire and smoke (`docs/specs/particles.md`): the effects of `records/effects.ron` are the engine's to draw (`ol_fx_bevy`), and a lamp whose
 //! kind has a `sample.flame` record burns with one while it is on. One more flame is one more record.
 
 use std::collections::BTreeMap;
@@ -7,13 +7,13 @@ use bevy::asset::AssetApp;
 use bevy::asset::io::AssetSourceBuilder;
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
-use sf_fx_bevy::{FxLibrary, FxPlugin, FxSource, StandingFx};
-use sf_records::{RecordDb, RecordId};
+use ol_fx_bevy::{FxLibrary, FxPlugin, FxSource, StandingFx};
+use ol_records::{RecordDb, RecordId};
 
 /// The record kind of a flame.
 pub const FLAME_KIND: &str = "sample.flame";
 
-/// The engine's own files as pictures an effect can name: `engine://framework/fx/torch.png`. The game's are `sf_ui_content://<path>`.
+/// The engine's own files as pictures an effect can name: `engine://framework/fx/torch.png`. The game's are `ol_ui_content://<path>`.
 const ENGINE_SOURCE: &str = "engine";
 
 /// What burns where a kind of lamp has its light (`sample.flame`, its id the kind's).
@@ -79,7 +79,7 @@ pub struct EnginePictures;
 
 impl Plugin for EnginePictures {
     fn build(&self, app: &mut App) {
-        match sf_base::FRAMEWORK.dir() {
+        match ol_base::FRAMEWORK.dir() {
             Ok(folder) => {
                 app.register_asset_source(ENGINE_SOURCE, AssetSourceBuilder::platform_default(&folder.to_string_lossy(), None));
             }

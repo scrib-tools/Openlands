@@ -1,10 +1,10 @@
-//! The point in `bevyrrowind bake` from which the game may start (bake.md "What bakes when"), and what comes behind it.
+//! The point in `scrib bake` from which the game may start (bake.md "What bakes when"), and what comes behind it.
 
 use std::io;
 
 use mw_world::ids;
-use sf_bake::{Baker, Manifest, Store};
-use sf_terrain::bake::BakedTerrain;
+use ol_bake::{Baker, Manifest, Store};
+use ol_terrain::bake::BakedTerrain;
 
 /// The steps the bake runs behind the point: the game starts without them, and no step before the point reads them.
 /// - The far field: without it the plugin is left out as with `--off farfield`; large things are drawn one by one to the far
@@ -22,19 +22,19 @@ pub const LATER: [&str; 13] = joined([FAR, MAP, WATER]);
 
 /// The far field's steps in [`LATER`].
 const FAR: &[&str] = &[
-    sf_lod::products::TEXTURE_STEP,
-    sf_lod::products::POLICY_STEP,
-    sf_lod::products::IMPOSTOR_STEP,
-    sf_lod::products::L1_STEP,
-    sf_lod::products::L2_STEP,
-    sf_lod::products::L3_STEP,
-    sf_lod::products::DIR_STEP,
-    sf_lod::products::NEAR_STEP,
+    ol_lod::products::TEXTURE_STEP,
+    ol_lod::products::POLICY_STEP,
+    ol_lod::products::IMPOSTOR_STEP,
+    ol_lod::products::L1_STEP,
+    ol_lod::products::L2_STEP,
+    ol_lod::products::L3_STEP,
+    ol_lod::products::DIR_STEP,
+    ol_lod::products::NEAR_STEP,
 ];
 /// The map's.
-const MAP: &[&str] = &[sf_map_bake::MAP_INDEX, sf_map_bake::MAP_PX, sf_map_bake::MAP_TILE, sf_map_bake::MAP_REGIONS];
+const MAP: &[&str] = &[ol_map_bake::MAP_INDEX, ol_map_bake::MAP_PX, ol_map_bake::MAP_TILE, ol_map_bake::MAP_REGIONS];
 /// The running waters'.
-const WATER: &[&str] = &[sf_water::solids::STEP];
+const WATER: &[&str] = &[ol_water::solids::STEP];
 
 /// The `lists` one after another; does not compile unless they come to `N`.
 const fn joined<const N: usize, const M: usize>(lists: [&[&'static str]; M]) -> [&'static str; N] {
@@ -67,7 +67,7 @@ pub fn steps_of(work: &str) -> &'static [&'static str] {
 #[must_use]
 pub fn opens(store: &Store, manifest: &Manifest) -> bool {
     let exterior = ids::exterior();
-    manifest.get(sf_world::bake::DIR_STEP, exterior.as_str()).is_some() && !BakedTerrain::new(store.clone(), manifest, exterior.clone()).tiles().is_empty()
+    manifest.get(ol_world::bake::DIR_STEP, exterior.as_str()).is_some() && !BakedTerrain::new(store.clone(), manifest, exterior.clone()).tiles().is_empty()
 }
 
 /// Saves what `baker` made so far as `profile`'s manifest and says that the game may start: `true`, once a bake. When the
@@ -95,9 +95,9 @@ pub fn may_start(baker: &Baker, profile: &str, also: &[&str], partly: Option<&st
 mod tests {
     use std::sync::Arc;
 
-    use sf_bake::{BakeError, Digest, Inputs, PlanCx, ProductKey, RunCx, Step};
-    use sf_terrain::TileCoord;
-    use sf_terrain::bake::{TILE_STEP, tile_subject};
+    use ol_bake::{BakeError, Digest, Inputs, PlanCx, ProductKey, RunCx, Step};
+    use ol_terrain::TileCoord;
+    use ol_terrain::bake::{TILE_STEP, tile_subject};
 
     use super::*;
 
@@ -133,7 +133,7 @@ mod tests {
 
     fn baked(store: &Store, keys: &[ProductKey]) -> Baker {
         let mut baker = Baker::new(store.clone(), Arc::new(NoInputs));
-        for step in [sf_world::bake::DIR_STEP, TILE_STEP, "mesh", "rocks", LATER[0]] {
+        for step in [ol_world::bake::DIR_STEP, TILE_STEP, "mesh", "rocks", LATER[0]] {
             baker.register(Echo(step));
         }
         baker.bake(keys);
@@ -145,7 +145,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let store = Store::open(dir.path()).unwrap();
         let world = ids::exterior();
-        let index = ProductKey::new(sf_world::bake::DIR_STEP, world.as_str());
+        let index = ProductKey::new(ol_world::bake::DIR_STEP, world.as_str());
         let ground = ProductKey::new(TILE_STEP, tile_subject(&world, TileCoord::new(0, 0, 0)));
         let key = |step: &str| ProductKey::new(step, "x");
         // The old bake, whole.

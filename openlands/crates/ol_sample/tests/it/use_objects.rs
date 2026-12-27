@@ -1,7 +1,7 @@
 //! The lamp: walked to, turned on and off, one more in the text.
 
-use sf_interaction_bevy::Lights;
-use sf_records::{RecordFormat, apply_record_file};
+use ol_interaction_bevy::Lights;
+use ol_records::{RecordFormat, apply_record_file};
 
 use super::*;
 

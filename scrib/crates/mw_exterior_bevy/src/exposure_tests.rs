@@ -9,15 +9,15 @@ use bevy::mesh::MeshPlugin;
 use bevy::post_process::auto_exposure::{AutoExposure, AutoExposureState};
 use mw_doors_bevy::{DoorUser, WorldLinks};
 use mw_game_core::perf::Off;
-use sf_app_bevy::AppPhasePlugin;
-use sf_app_bevy::bevy_state::app::StatesPlugin;
-use sf_app_bevy::bevy_state::prelude::NextState;
-use sf_save_bevy::LoadError;
-use sf_sky_bevy::sf_sky::SkySettings;
-use sf_sky_bevy::{CurrentSky, ExposureReadout, GameClock, SkyCamera, SkyPlugin};
-use sf_tunables_bevy::{SetTunable, TunablesPlugin};
-use sf_world::{Location, WorldspaceId};
-use sf_world_bevy::{ActiveWorldspace, FadeTransition, StartTravel, WorldStreamingPlugin, WorldspaceRegistry, to_grid};
+use ol_app_bevy::AppPhasePlugin;
+use ol_app_bevy::bevy_state::app::StatesPlugin;
+use ol_app_bevy::bevy_state::prelude::NextState;
+use ol_save_bevy::LoadError;
+use ol_sky_bevy::ol_sky::SkySettings;
+use ol_sky_bevy::{CurrentSky, ExposureReadout, GameClock, SkyCamera, SkyPlugin};
+use ol_tunables_bevy::{SetTunable, TunablesPlugin};
+use ol_world::{Location, WorldspaceId};
+use ol_world_bevy::{ActiveWorldspace, FadeTransition, StartTravel, WorldStreamingPlugin, WorldspaceRegistry, to_grid};
 
 use super::*;
 
@@ -61,7 +61,7 @@ fn lab(measured: bool, room: &WorldspaceId, env: mw_world::CellEnvironment) -> L
 fn spawn_camera(app: &mut App, ws: &WorldspaceId) -> Entity {
     let root = WorldspaceRegistry::ensure_in(app.world_mut(), ws).root;
     app.insert_resource(ActiveWorldspace(Some(ws.clone())));
-    let (cell, transform) = to_grid(sf_coords::WorldPos::ORIGIN);
+    let (cell, transform) = to_grid(ol_coords::WorldPos::ORIGIN);
     app.world_mut().spawn((SkyCamera::default(), DoorUser, cell, transform, ChildOf(root))).id()
 }
 
@@ -90,7 +90,7 @@ impl Lab {
 
     /// Through a door, until the screen shows the other side.
     fn travel(&mut self, to: &WorldspaceId) {
-        let to = Location::new(to.clone(), sf_coords::WorldPos::ORIGIN);
+        let to = Location::new(to.clone(), ol_coords::WorldPos::ORIGIN);
         self.app.world_mut().write_message(StartTravel { traveler: self.camera, to, rotation: Quat::IDENTITY, reload: false, party: false });
         self.app.update();
         for _ in 0..500 {
@@ -189,9 +189,9 @@ fn entering_the_game_and_loading_a_save_are_cuts() {
     assert!(lab.took_reset(), "in the game");
     lab.app.update();
     assert!(!lab.took_reset(), "once");
-    let report = sf_save_bevy::LoadReport { passed_over: Vec::new(),
+    let report = ol_save_bevy::LoadReport { passed_over: Vec::new(),
         path: "a.sfsave".into(),
-        meta: sf_save_bevy::sf_save::SaveMeta::default(),
+        meta: ol_save_bevy::ol_save::SaveMeta::default(),
         migrated: Vec::new(),
         dormant: Vec::new(),
         skipped: Vec::new(),
@@ -221,13 +221,13 @@ fn the_game_reads_its_own_clear_weather_as_usual() {
     let refused = mw_environment_bevy::shadow_tunables::apply_mod_records(&mut lab.app.world_mut().resource_mut::<Tunables>(), mw_environment_bevy::shadow_tunables::base_records());
     assert!(!refused.iter().any(|r| r.contains("exposure.")), "{refused:?}");
     lab.app.update();
-    let eye = lab.app.world().resource::<sf_sky_bevy::CameraExposureConfig>().0;
+    let eye = lab.app.world().resource::<ol_sky_bevy::CameraExposureConfig>().0;
     let mut sky = SkySettings::default();
     mw_assets::LightCalibration::default().apply_sky(&mut sky);
     let range = sky.exposure_range;
     // Where the eye settles for `metered` at `hour`, and the schedule's own value.
     let settled = |hour: f64, reference: f32, metered: f32| {
-        let now = sky.evaluate(&sf_sky_bevy::sf_sky::SkyClock::at(172.0, hour, &sky.calendar), &sf_sky_bevy::sf_sky::Weather::default());
+        let now = sky.evaluate(&ol_sky_bevy::ol_sky::SkyClock::at(172.0, hour, &sky.calendar), &ol_sky_bevy::ol_sky::Weather::default());
         assert!((now.ev100 - reference).abs() < 0.05, "{hour}:00: the sun the reading was taken under, {} for {reference}", now.ev100);
         eye.settled(&eye.outdoors(reference, now.celestial.sun.elevation_deg()), &range, metered)
     };
@@ -236,7 +236,7 @@ fn the_game_reads_its_own_clear_weather_as_usual() {
         assert!((ev - reference).abs() < 0.3, "{hour}:00: {ev} for the schedule's {reference}");
     }
     for metered in ROOMS {
-        let room = eye.indoors(&sf_sky_bevy::sf_sky::ExposurePlace::default(), &range);
+        let room = eye.indoors(&ol_sky_bevy::ol_sky::ExposurePlace::default(), &range);
         let ev = eye.settled(&room, &range, metered);
         assert!((ev - room.reference_ev100).abs() < 0.3, "a room: {ev}");
     }

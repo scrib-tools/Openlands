@@ -2,12 +2,12 @@
 //! for whoever crosses it, and goes on past it or around it. The test moves the body over.
 
 use glam::Vec3;
-use sf_controller::MoverParams;
-use sf_controller_bevy::{MoveIntent, Mover};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_nav::{CorridorLink, DEFAULT_EXTENT, LinkRules, TileKey, TraverseEnvelope, TraverseKind};
-use sf_world::Location;
+use ol_controller::MoverParams;
+use ol_controller_bevy::{MoveIntent, Mover};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_nav::{CorridorLink, DEFAULT_EXTENT, LinkRules, TileKey, TraverseEnvelope, TraverseKind};
+use ol_world::Location;
 
 use super::corridor_tests::{GROUND, H, build_app, filter, loc, ws, xyz};
 use super::*;
@@ -160,7 +160,7 @@ fn a_dear_link_loses_to_a_walk_and_no_opt_in_means_no_link() {
 fn a_ledge_above_a_walkers_reach_is_walked_around() {
     for (mantle_m, climbs) in [(0.95, false), (1.05, true)] {
         let (mut app, e, _) = shelf(true);
-        let limits = sf_nav::LinkLimits { mantle_m, ..sf_nav::LinkLimits::NONE };
+        let limits = ol_nav::LinkLimits { mantle_m, ..ol_nav::LinkLimits::NONE };
         nav_mut(&mut app, e).filter.links.limits = Some(limits);
         let (far, link) = arrive(&mut app, e);
         assert_eq!((link, far > 14.0), (climbs, !climbs), "reach {mantle_m}: z {far}");

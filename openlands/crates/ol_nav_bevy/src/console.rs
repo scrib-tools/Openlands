@@ -5,12 +5,12 @@
 use bevy_app::App;
 use bevy_ecs::prelude::World;
 use glam::DVec3;
-use sf_console_bevy::ConsoleAppExt;
-use sf_console_bevy::sf_console::{ArgKind, CommandSpec, Param};
+use ol_console_bevy::ConsoleAppExt;
+use ol_console_bevy::ol_console::{ArgKind, CommandSpec, Param};
 
-use sf_coords::WorldPos;
-use sf_nav::{Goal, PathQuery, PathStatus, QueryFilter};
-use sf_world::Location;
+use ol_coords::WorldPos;
+use ol_nav::{Goal, PathQuery, PathStatus, QueryFilter};
+use ol_world::Location;
 
 use crate::link_view;
 use crate::{NavDebugPaths, NavDraw, NavDrawFrame, NavMeshes, NavStats, NavWorldGraphStats, PathLayer};
@@ -42,7 +42,7 @@ fn not_built(layer: &str) -> Option<&'static str> {
 pub(crate) const NO_GIZMOS: &str = if cfg!(feature = "debug") {
     ""
 } else {
-    " (no gizmos: sf_nav_bevy is built without feature `debug`)"
+    " (no gizmos: ol_nav_bevy is built without feature `debug`)"
 };
 
 /// The walk from `from` to `to` in the shown worldspace over the resident tiles, as one line of

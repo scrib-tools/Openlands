@@ -1,13 +1,13 @@
 //! A person on a game's own skeleton, so that every clip of the game plays on it (`docs/specs/human-rig.md`).
 //!
-//! Both rigs stand in the same T-pose ([`sf_character::auto_align`]). There the person's joints give the skeleton's bones their
+//! Both rigs stand in the same T-pose ([`ol_character::auto_align`]). There the person's joints give the skeleton's bones their
 //! lengths, and the inverse binds lead from the model's own pose to the skeleton's joints. The mesh is left as it is.
 
 use glam::{Affine3A, Mat4, Quat, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_anim::{Bound, HandsFit, LegFit, Proportions, Skeleton, SkeletonError, Sole, SourceJoint, Trs, TwistShare};
-use sf_character::{HumanoidBone, Limb, RetargetOptions, RigMap, RigMapError, Side};
-use sf_model::CookedJoint;
+use ol_anim::{Bound, HandsFit, LegFit, Proportions, Skeleton, SkeletonError, Sole, SourceJoint, Trs, TwistShare};
+use ol_character::{HumanoidBone, Limb, RetargetOptions, RigMap, RigMapError, Side};
+use ol_model::CookedJoint;
 
 use crate::{EvaluatedHuman, HumanModel, TwistRig};
 
@@ -22,7 +22,7 @@ pub struct JointMap {
 }
 
 impl JointMap {
-    /// Of the framework's own model, in the VFS and in [`sf_base::FRAMEWORK`].
+    /// Of the framework's own model, in the VFS and in [`ol_base::FRAMEWORK`].
     pub const PATH: &str = "framework/human/gnm_joints.ron";
 
     pub fn parse(text: &str) -> Result<Self, ron::error::SpannedError> {
@@ -31,7 +31,7 @@ impl JointMap {
 
     /// The framework's own file from disk. A game reads [`Self::PATH`] through its VFS, where a mod's wins.
     pub fn framework() -> Result<Self, String> {
-        let text = sf_base::FRAMEWORK.read(Self::PATH).map_err(|e| e.to_string())?;
+        let text = ol_base::FRAMEWORK.read(Self::PATH).map_err(|e| e.to_string())?;
         Self::parse(&text).map_err(|e| format!("{}: {e}", Self::PATH))
     }
 }

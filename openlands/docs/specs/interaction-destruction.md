@@ -1,4 +1,4 @@
-# Interaction (b): destruction (`sf_interaction`)
+# Interaction (b): destruction (`ol_interaction`)
 
 Status: design 2026-11-11, updated 2026-11-25 (IN27; moved out of [interaction.md](interaction.md) for size). Part
 (b) of the interaction spec: its shared core (defs, events, tick and net rules, the `interact.debris.*` tunables),
@@ -69,14 +69,14 @@ Chunks are debris (same LOD, cap and seed); the saved state is still the stage i
 
 **Tier 3: buildings** (IN13, **parked**, owner 2026-11-11). Open-world buildings are huge statics in the static
 scene and interior cells behind doors; structural collapse (Red Faction, The Finals) needs a structural graph, nav
-patches and interior consistency, a hard problem (`bevyrrowind/docs/hard-problems.md`). Owner direction: the outer
+patches and interior consistency, a hard problem (`scrib/docs/hard-problems.md`). Owner direction: the outer
 shell fractures and the linked interior's contents spawn and are destroyed too; it needs its own brainstorm. Towns
 burn only through authored stages (owner 2026-11-25). The known cheap route is **authored damage states** (quest or
 siege set pieces, a breachable wall) as stage swaps with large debris and an authored nav link switch (nav.md link
 flags), which is how most open worlds ship it; Teardown confirms the network rule (event + seed, not data).
 
-**Dependencies**: combat prop targets (sf_combat C2c/C3), physics contact events (sf_physics), effects (sf_effects),
-container contents (sf_rpg inventory), crime `LockState` (IN37), static-scene promotion for statics (crates and
+**Dependencies**: combat prop targets (ol_combat C2c/C3), physics contact events (ol_physics), effects (ol_effects),
+container contents (ol_rpg inventory), crime `LockState` (IN37), static-scene promotion for statics (crates and
 barrels are containers, so entities already: no scene work for tier 1). **Cost**: a break is one swap plus N debris
 bodies within the caps above, zero bodies beyond the LOD distance; measured on the 4060 laptop in IN44 (ms per
 preset). **Nav**: a removed crate frees space (no carving default); a breached wall flips an authored link.
@@ -89,17 +89,17 @@ placements; a removed object is an overlay removal; reset classes per [world-rea
 
 ## Shell and game (IN1b, IN1c, IN38b; spec IN1-S 2026-11-27, review IN1-REV 2026-11-27)
 
-Pattern: the light shell (`sf_interaction_bevy/src/light.rs`, IN19b) and its game hook (`mw_interaction_bevy`
+Pattern: the light shell (`ol_interaction_bevy/src/light.rs`, IN19b) and its game hook (`mw_interaction_bevy`
 `light.rs`, IN19c). The shell owns state and events; every model, item, sound and save byte is the host's.
 
-**Core additions** (IN1b, `sf_interaction` `destroy.rs`; IN1a has no event type yet). `Destroyed { tick: Tick,
+**Core additions** (IN1b, `ol_interaction` `destroy.rs`; IN1a has no event type yet). `Destroyed { tick: Tick,
 placement, stage: u8, point: Vec3, dir: Vec3, seed: u64, culprit: Option<UserKey>, overkill: f32, removes: bool }`,
 the core event the shell wraps like `DoorChanged` / `LightChanged` (`pub struct Destroyed(pub
-sf_interaction::Destroyed)`); "Net" above names its first six fields. `break_seed(placement, tick,
+ol_interaction::Destroyed)`); "Net" above names its first six fields. `break_seed(placement, tick,
 stage) -> u64`: `h = 0; for w in [placement.0 >> 64, placement.0 as u64, tick.0, stage] { h = splitmix64(h ^ w) }`
 (`PlacementId` is a `u128`; splitmix64 is a few lines, no hash crate). Pure, so the seed is tested exactly in core.
 
-**Registry** (IN1b, `sf_interaction_bevy` `destroy.rs`). `Destructibles(BTreeMap<PlacementId, Destructible { def:
+**Registry** (IN1b, `ol_interaction_bevy` `destroy.rs`). `Destructibles(BTreeMap<PlacementId, Destructible { def:
 Arc<InteractableDef>, object: Frame, state: DestructState, gone: bool }>)` (`object` is for area sources: fire and
 explosion radii, IN17), kept by `destroy::register` in the `InteractionSystems::Apply` chain after `light::register`
 (same tick, send order): an `IndexChange::Insert` whose def has `destructible` registers it (`DestructState::intact`);
@@ -127,14 +127,14 @@ on an `ignore_external` def (Bethesda's flag: only a quest breaks it).
 **Whose the spill is (C14), as built.** A spilled piece belongs to whom the container belonged: the host tells the pieces, crime gives each the
 container's ownership (`ObjectLaws::pass_on`, saved as a change without a base). What a player put in is not told.
 
-**Blows (C14), as built.** `sf_interaction_bevy` `blow.rs` (`physics`): a `Blow { id, amount, kind, culprit, rays, radius, way }` on
+**Blows (C14), as built.** `ol_interaction_bevy` `blow.rs` (`physics`): a `Blow { id, amount, kind, culprit, rays, radius, way }` on
 every tick a weapon can hit; each ray is a sphere cast, the first body stops it; one `PropDamage` per `BlowId` and object, and a
 `BlowLanded` (point, normal, material) for its look and sound (the host's: a record per material name in `sf.fx.surface` and
 `sf.audio.impact`; where the swing's wall ray meets the same fixed body, the object's effect stands alone). `BlowWay::Swing` also meets what stands low under the way: at most
 `interact.blow.low_m` (m, 0-3, `Guess` 1.6, 0 = off) below it, within its reach, nothing between it and the hilt (a level swing at
 1.25 m passes 0.45 m over a 0.8 m crate). `BlowWay::Flight` (for what flies) is spent on the first object: the host writes one from tick to tick
 over the whole flight, for a flight passes light loose things and only its end is a hit in combat. Written by who knows the weapon, from combat's `BladeSwept`
-(`sf_combat_bevy` `swing_path.rs`). Person hits are untouched. Only registered destructibles (a swing at a locked door is no bash).
+(`ol_combat_bevy` `swing_path.rs`). Person hits are untouched. Only registered destructibles (a swing at a locked door is no bash).
 
 **Order** (`FixedUpdate`, host, `DestroySystems::{Damage, Release}` chained after `InteractionSystems::Apply`):
 
@@ -162,7 +162,7 @@ a breakable placement's def (the registry then registers it from the `Insert`), 
 activation sends `DestructRest` after the `Insert` from the overlay's bytes.
 
 **Host stage hook** (IN38b2, `mw_rpg_bevy` `breakable.rs`: the crate that owns container contents and
-`take_placement`, and depends on `sf_interaction_bevy` already), ordered `.after(DestroySystems::Release)`, on
+`take_placement`, and depends on `ol_interaction_bevy` already), ordered `.after(DestroySystems::Release)`, on
 `Destroyed`, by `def.stages[stage]`: a model swap re-sends `IndexChange::Insert` with the broken def; `None` removes the
 placement live (deactivation hooks, overlay removal, despawned visuals); `on_break` spills the contents as placed items
 keeping their owner, damaged by `overkill` through the adapter's curve, rolls `loot`, places `salvage`; plays
@@ -172,7 +172,7 @@ through `ActivePlacements` (`mw_scripts_bevy` `lib.rs:233`), which holds only `D
 `CONTAINER` to `ActivePlacements` and a removal that despawns its spawned entity. MISC pottery is `Dynamic` already.
 Decorative `STAT` urns are static-scene instances: their removal is its own row (IN38c, after IN38b2). **Split
 (IN38b2, 2026-11-27):** the spill, loot, salvage and effect are IN38b3: a live item into a loaded cell goes through
-`Streaming::spawn_into` (`sf_world_bevy` `stream.rs`), which refuses a placement whose model is not loaded and starts
+`Streaming::spawn_into` (`ol_world_bevy` `stream.rs`), which refuses a placement whose model is not loaded and starts
 no load, so spilled items would show only at the cell's next fetch; the model load comes first. Until then a broken
 container's store stays keyed by its placement (nothing lost). The
 deactivation hook (`mw_interaction_bevy` `index.rs:91`) writes `IndexChange::unload` too: ordered after `Release`, the
@@ -183,11 +183,11 @@ Crime's vandalism hook and noise (IN28) read `Destroyed` too. Classic rules: no 
 `PropDamage { amount: def.health, kind: blunt }` at the player's `PlayerFocus` placement, so one press runs every
 stage of a one-stage crate; the build slice greps the game's dev key table for a free key.
 
-**Debris** (IN1c, `sf_interaction_bevy` `debris.rs` behind a new `physics` feature, `sf_physics_bevy` an optional
-dependency: the `sf_audio_bevy` `physics` pattern. `sf_physics_bevy` brings `sf_terrain_bevy`, `sf_world_bevy`,
+**Debris** (IN1c, `ol_interaction_bevy` `debris.rs` behind a new `physics` feature, `ol_physics_bevy` an optional
+dependency: the `ol_audio_bevy` `physics` pattern. `ol_physics_bevy` brings `ol_terrain_bevy`, `ol_world_bevy`,
 `bevy_camera` and `bevy_asset`, which the shell's claims, doors and lights don't need; the feature is set once on the
 root `[workspace.dependencies]` entry, and IN1c runs `tools/bevy_variants.sh` plus the selection `-p
-sf_interaction_bevy --features physics`, all plain ones in group [1]). Every client (host included) runs it on
+ol_interaction_bevy --features physics`, all plain ones in group [1]). Every client (host included) runs it on
 `Destroyed`; never gameplay, never saved:
 
 - **Gate**: `debris_lod(distance from the client's viewpoint, interact.debris.lod_m)`; the viewpoint is
@@ -208,7 +208,7 @@ sf_interaction_bevy --features physics`, all plain ones in group [1]). Every cli
 
 **Reuse check.** Bevy 0.20: buffered `Message`s (send order, readable from `FixedUpdate`, several readers) carry
 every step, as `IndexChange` and `LightChanged` do; observers and `EntityEvent` need a target entity, and a static
-placement has none before promotion, so they don't fit. Crates: physics is `sf_physics` (rapier) already; avian or a
+placement has none before promotion, so they don't fit. Crates: physics is `ol_physics` (rapier) already; avian or a
 second rapier for debris would be a second world; runtime fracture crates stay rejected (tier 1 needs none).
 
 **Industry comparison.** Bethesda `DEST` (Creation Kit): stages by health percent, a model per stage, a debris form
@@ -245,7 +245,7 @@ Owner 2026-11-11 (interaction.md "Owner answers" 1): contents spill on the floor
 strength, "a vaporised crate leaves little". The Morrowind table has no `loot` and no `salvage` (IN38a: the contents
 are the loot) and the break effect is IN1c's debris, so IN38b3 is the spill only: three rows, one deliverable each.
 
-**IN38b3a, framework: a queued spawn that waits for its model** (`sf_world_bevy` `stream.rs`, additive: the NPC-AI
+**IN38b3a, framework: a queued spawn that waits for its model** (`ol_world_bevy` `stream.rs`, additive: the NPC-AI
 lane's `spawn_into` (AI10c3c1, `stream.rs:727`, used by `mw_walkers_bevy` `bodiless.rs`) keeps its signature and
 refusals). `Streaming::spawn_when_ready(ws, cell, placement) -> Queued | Refused`: refused like `spawn_into` (cell
 not resident, id already covered or listed, no spawner for the class) except for a model that is not loaded; queued
@@ -263,7 +263,7 @@ small). Test (headless exact, new `tests_pending.rs`, not `tests.rs`: the NPC-AI
 `Queued`, no entity, the model's users +1; once it settles -> exactly one entity, listed in an Active cell; the cell
 unloads first -> dropped, users back; the fetch got it first -> dropped, one entity; the per-frame cap holds.
 
-**IN38b3b, framework: an item starts moving when its overlay says so** (`sf_physics_bevy` `stream.rs`). The `physics`
+**IN38b3b, framework: an item starts moving when its overlay says so** (`ol_physics_bevy` `stream.rs`). The `physics`
 state blob (`STATE_VERSION` 1: asleep flag + linear and angular velocity, `stream.rs:112`) is written on deactivation
 (`stream.rs:415`) and read by nobody: an item that left a cell mid-flight comes back asleep where it was. The blob gets
 a public encoder/decoder (`ItemMotion { asleep, linear, angular }`, used by that writer) and item activation reads it:
@@ -322,9 +322,9 @@ refnum on drop"; U: search summary of the diff)
 Decorative `STAT` urns and pots (IN38a's `Source::Static` breakables, counted at startup since IN38b1) are scriptless
 and unreferenced, so both batched paths take them: the static scene (default) draws them as instance slots with no
 entity, the near precombine (`--off scene`, the A/B arm) merges them into a cell mesh. Their collider is not batched:
-`PhysicsHook::activate` (`sf_physics_bevy` `stream.rs:395`) queues a `Fixed` body per placement on activation, which
-covered placements still get (`CellScene::covered` docs, `sf_world_bevy` `scene.rs`), and `deactivate` removes it.
-Persistence is solved: an overlay-removed placement is not drawn at the next fetch (scene B5b, `sf_scene_bevy`
+`PhysicsHook::activate` (`ol_physics_bevy` `stream.rs:395`) queues a `Fixed` body per placement on activation, which
+covered placements still get (`CellScene::covered` docs, `ol_world_bevy` `scene.rs`), and `deactivate` removes it.
+Persistence is solved: an overlay-removed placement is not drawn at the next fetch (scene B5b, `ol_scene_bevy`
 `residency.rs:986`; precombine `valid_members` drops the whole merge and spawns per placement). The live half is missing.
 
 **Industry: instance buffers remove an instance, merged meshes exclude what can change.** UE's instanced static meshes
@@ -335,7 +335,7 @@ editing or disabling a precombined reference breaks the cell's precombine, and t
 may change out of the merge (disabled refs; scrap-recipe statics reportedly; community knowledge, U) [7]. So: hide the
 instance in the scene, keep breakables out of the precombine at bake time.
 
-**IN38c1, framework: hide a scene-drawn placement** (`sf_world_bevy` `stream.rs` + `scene.rs`, `sf_scene_bevy`
+**IN38c1, framework: hide a scene-drawn placement** (`ol_world_bevy` `stream.rs` + `scene.rs`, `ol_scene_bevy`
 `residency.rs`). `Streaming::hide_covered(&mut self, world: &mut World, ws, cell, id) -> bool`: true when the cell's
 near group draws `id` through its scene and has not promoted it: the id joins the group's `promoted` set (a later
 `PromoteToEntity` is refused as "already promoted"; one way, dies with the group like a promotion) and
@@ -343,7 +343,7 @@ near group draws `id` through its scene and has not promoted it: the id joins th
 a precombine member, not covered, already promoted or hidden). `CellScene::hidden` defaults to nothing; `SceneHook`
 writes the same `PromotePlacement` as `promoted` (every table instance of the placement inactive, all its LOD chains;
 `scene/promoted` counts both). Removal needs no model and no entity, so it is immediate, unlike a promotion. Test
-(headless exact, `sf_scene_bevy` `residency_tests.rs` with its fixture): hiding a covered placement queues one inactive
+(headless exact, `ol_scene_bevy` `residency_tests.rs` with its fixture): hiding a covered placement queues one inactive
 write per instance and returns true; a second hide and a later promotion of it change nothing; a placement the scene
 does not draw, or a cell not resident, returns false with no write; release then re-acquire draws it again unless the
 overlay removed it (B5b).
@@ -386,21 +386,21 @@ listing via search summary); https://dev.epicgames.com/documentation/unreal-engi
 "Damage in" (2): a thrown jar breaks on a wall, a crate dropped on a jar breaks it, a bottle knocked off a counter may
 break itself. Host only (clients get `Destroyed`); damage only, no noise (IN18b reads the same contacts itself).
 
-**Trigger: `PhysicsEvent::Contact`, not `ContactForce`.** `ContactForce` (`sf_physics` `body.rs:144`, `world.rs:696`)
+**Trigger: `PhysicsEvent::Contact`, not `ContactForce`.** `ContactForce` (`ol_physics` `body.rs:144`, `world.rs:696`)
 is rapier's contact-force event: it fires every step the pair's summed force passes `contact_force_threshold` (200 N
 default, `body.rs:240`) [8], so a 30 kg crate resting on a floor (294 N) reports each step it is awake, and the force
-spreads over steps for soft hits (the PH-10 lesson, `sf_physics_bevy` `character.rs:348`). `Contact` (`body.rs:171`)
+spreads over steps for soft hits (the PH-10 lesson, `ol_physics_bevy` `character.rs:348`). `Contact` (`body.rs:171`)
 is the pair's solver normal `impulse` (N·s) this step plus `speed`, the normal velocity change it caused (`impulse ×
 (1/m_a + 1/m_b)`, fixed side infinite mass), reported only for awake dynamic `Layer::MOVING` bodies at `speed` or
 `slide` >= 0.3 m/s, never for bodies still settling, each pair once (`world.rs` `contact_reports`). A resting or
 sliding body changes its normal velocity by `g·dt` (0.16 m/s at 60 Hz) a step, so a speed gate removes it whatever its
-mass. It is the event impact audio already reads (`sf_audio_bevy` `physics.rs:31`). Measured: a ball dropped 2 m
-(6.3 m/s) reports a first `speed` in 5.5-7.5 m/s, then goes quiet within 30 steps (`sf_physics` `contact_tests.rs:46`;
+mass. It is the event impact audio already reads (`ol_audio_bevy` `physics.rs:31`). Measured: a ball dropped 2 m
+(6.3 m/s) reports a first `speed` in 5.5-7.5 m/s, then goes quiet within 30 steps (`ol_physics` `contact_tests.rs:46`;
 bodies have no restitution by default, so `speed` is the approach speed). A speculative contact can leave a small
 remainder of one landing to the next step: below the speed gate it is dropped, so a hit's damage is that of its main
 step (the dead zone is per event, a known small loss).
 
-**Core** (IN4a, `sf_interaction` `impact.rs`, pure): `impact_damage(impulse_ns, speed_mps, &InteractParams) -> f32`
+**Core** (IN4a, `ol_interaction` `impact.rs`, pure): `impact_damage(impulse_ns, speed_mps, &InteractParams) -> f32`
 = `interact.impact.damage_per_ns × (impulse_ns − interact.impact.impulse_min_ns)` when `speed_mps >=
 interact.impact.speed_min_mps` and the impulse passes the dead zone, else 0; non-finite input -> 0. `DAMAGE_IMPACT =
 TagId::of("impact")` beside `DAMAGE_SCRIPT` (`destroy.rs:37`). **Both bodies take the same raw amount** (Newton's third
@@ -415,39 +415,39 @@ damage to players and NPCs from collision energy) have a minimum linear speed an
 energy, ours impulse (review IN4-REV: impulse is what the solver reports and what a fixed target feels). Our three tunables are those three knobs (scale, dead zone, speed floor); the mass floor is
 not needed (a light body's impulse is small already).
 
-**Shell** (IN4b, `sf_interaction_bevy` `impact.rs`, `physics` feature, `FixedUpdate`, `.after(PhysicsSystems::Step)
+**Shell** (IN4b, `ol_interaction_bevy` `impact.rs`, `physics` feature, `FixedUpdate`, `.after(PhysicsSystems::Step)
 .before(DestroySystems::Damage)`; no ordering cycle: nothing orders `Damage` before `Step`; in the game `Step` already runs after `Apply` through
-`DoorSystems::Commit` -> `door_body::move_bodies` (`sf_interaction_bevy`), and debris and the game's
+`DoorSystems::Commit` -> `door_body::move_bodies` (`ol_interaction_bevy`), and debris and the game's
 `apply_breaks` (`mw_rpg_bevy` `breakable.rs:82`) run after `Release`, so they stay after `Step` too):
 
-- **This step's events only.** `PhysicsEvents` (`sf_physics_bevy` `lib.rs:168`) holds the whole frame's steps and is
+- **This step's events only.** `PhysicsEvents` (`ol_physics_bevy` `lib.rs:168`) holds the whole frame's steps and is
   cleared in `First`; its readers today run in `Update`. The shell keeps an `ImpactCursor(usize)` resource reset to 0
   in `First` and reads `events.0[cursor..]`, then sets it to `len`: two steps in one frame never read the same event.
 - **Body -> placement.** `PhysicsStreaming` maps placement -> body only (`stream.rs:289` `body(ws, id)`); the shell
   builds a `BTreeMap<BodyId, PlacementId>` from `Destructibles` (not `gone`) and `ActiveWorldspace` on a step with at
   least one gated contact (the destructibles of loaded cells, a few hundred: negligible), so no change in
-  `sf_physics_bevy`. A body on neither side registered -> nothing.
+  `ol_physics_bevy`. A body on neither side registered -> nothing.
 - **Filters.** A pair where either side is a debris-shell piece (an entity with `DebrisPiece` and its `PhysicsBody`,
   `debris.rs:71`: cosmetic, never gameplay), on `PROJECTILE` (combat's hit path, C14, would count it twice) or on
   `HELD` (the carry spring pressing into a wall is a push, not an impact; a released body is back on its own layer,
-  `sf_physics` `carry.rs:482`) gives no damage (`PhysicsWorld::layer`, `world.rs:410`). **Not the `DEBRIS` layer:**
-  streaming puts every loose item under `debris_mass` 15 kg and `debris_extent` 0.6 m on `DEBRIS` (`sf_physics_bevy`
+  `ol_physics` `carry.rs:482`) gives no damage (`PhysicsWorld::layer`, `world.rs:410`). **Not the `DEBRIS` layer:**
+  streaming puts every loose item under `debris_mass` 15 kg and `debris_extent` 0.6 m on `DEBRIS` (`ol_physics_bevy`
   `stream.rs:565-570`, `lib.rs:111`), so the bottles and pots this section is for are `DEBRIS` bodies (review
   IN4-REV: the spec's first layer filter would have dropped them all). `RAGDOLL` and `POWERED` count (a body falling
-  onto a jar). Character pushes are impulses outside the solver (`sf_physics` `character.rs:12`, capsule inset), so
+  onto a jar). Character pushes are impulses outside the solver (`ol_physics` `character.rs:12`, capsule inset), so
   walking into a jar is no contact with the capsule; a jar pushed at run speed into a wall is a real wall impact
   (about 5 m/s x 0.4 kg = 2 N·s, 0.75 at the defaults: a glass item may chip, not break), tuned by the gate.
 - **Out.** Per registered side, `PropDamage { placement, amount: impact_damage(impulse, speed), kind: DAMAGE_IMPACT,
   point, dir, culprit: None }`, `point` the event's `WorldPos` in interaction frames (`point.to_f64().as_vec3()`, the
   inverse of `debris.rs:143` `world_pos`), `dir` the contact normal into that side (`normal` for `b`, `-normal` for `a`); zero
   amounts are not sent. The damage step's total-key sort (above, "Order") makes the result independent of event order.
-- **Culprit (IN4c, built; was `None` in IN4b).** `CarryFeedback { holder, outcome: Thrown }` (`sf_physics_bevy` `carry.rs:99`)
+- **Culprit (IN4c, built; was `None` in IN4b).** `CarryFeedback { holder, outcome: Thrown }` (`ol_physics_bevy` `carry.rs:99`)
   names no body, so a thrown body's thrower is unknown; IN18's "Thrown landing" noise needs the same link. Row IN4c
   (later, with the carry owner): the thrown `BodyId` in the feedback, a `Thrown(BodyId -> (UserKey, tick))` table in the
   shell kept until the body sleeps, its key as the culprit (vandalism reads `Destroyed.culprit`).
 - **Needs** `PhysicsParams::contact_report_layers` non-empty (default `Layer::MOVING`); empty: no impacts, no cost.
 
-**Tunables** (`interact.impact.*`, on `InteractParams`, bound in `sf_interaction_bevy`, interaction.md table):
+**Tunables** (`interact.impact.*`, on `InteractParams`, bound in `ol_interaction_bevy`, interaction.md table):
 
 | Key | Unit | Default | Range | Source | Kind |
 |---|---|---|---|---|---|
@@ -506,7 +506,7 @@ wood says nothing of its lock; the threshold axis is new.
 | Cyberpunk 2077 | "force open" doors gated by the Body attribute (one check, no blows) | **departs**: a strength gate only through `threshold` (a weak blow never forces a strong door) |
 | Skyrim, KCD2, Morrowind/OpenMW | no forcing: pick, key or spell | **departs** (owner); Classic preset keeps bash off (interaction-adapter.md) |
 
-**Core** (`sf_interaction/src/bash.rs`, pure):
+**Core** (`ol_interaction/src/bash.rs`, pure):
 
 ```rust
 pub const VERB_BASH: TagId = TagId::of("bash");
@@ -533,7 +533,7 @@ force, result, point, seed }` is the core event. `from_bashed(&Bashed, &ChangeSi
 from the change). Two users bashing one lock in one tick: `fold_tick` keeps the first change ("other kinds once"),
 crime still gets both `Bashed` (review).
 
-**Shell** (`sf_interaction_bevy/src/bash.rs`, `BashSystems`):
+**Shell** (`ol_interaction_bevy/src/bash.rs`, `BashSystems`):
 
 - **Inputs, host-filled:** `BashRules` (resource; default neutral: factor 1, threshold 0, risks 0) and `BashBlows`, a
   closure `UserKey -> Option<Blow>` (the FireWetness pattern; unfilled or `None` = the use does nothing).
@@ -566,12 +566,12 @@ crime still gets both `Bashed` (review).
 - **Net:** host-authoritative; clients get `Bashed` (seed included) and play the swing; the result never comes from a
   client.
 
-**Crime's side (LW6, crime lane, not IN37):** `sf_crime_bevy` reads `Bashed` for every target with an `ObjectLaw` and
+**Crime's side (LW6, crime lane, not IN37):** `ol_crime_bevy` reads `Bashed` for every target with an `ObjectLaw` and
 sends `LockRequest::Force { object, damage: lock_damage }`, a zero damage included (an attempt: `UnlockAttempted`,
 trespass when owned); on `Forced` it writes `CHANGE_LOCK_BROKEN` into the change inbox and, on a placement with a door
 slot, one `ScriptActivate { verb: open }` with the basher as actor (a `Handle`: the `InteractionUser` whose `user` is
 the culprit gives its `actor`; the gate now passes, the door default swings it open). The dependency stays one-way:
-crime's host reads interaction's message. Review 2026-11-27: `sf_crime(_bevy)` has no `LockState`, `ObjectLaw` or
+crime's host reads interaction's message. Review 2026-11-27: `ol_crime(_bevy)` has no `LockState`, `ObjectLaw` or
 `LockRequest` yet (LW3), so this is the contract LW6 builds to.
 
 **Game (`mw_interaction(_bevy)`):** fills `BashBlows` from Strength and the readied weapon: OpenMW's melee blow
@@ -597,8 +597,8 @@ removes it as broken.
 
 | Row | Deliverable | Claims | Test (exact) |
 |---|---|---|---|
-| IN37a | core `bash`, `Blow`, `BashRules`, `BashResult`, `Bashed`, `bash_seed`, `from_bashed` + `ChangeDetail::Force` | `sf_interaction/src/{bash.rs,lib.rs,world_change.rs,tests_bash.rs}` | under threshold 0 damage, over = floor(f); kind factor; fists self damage, armed wear only; risk capped; NaN = zero; seed stable; mapper field for field |
-| IN37b | shell: `BashRules`/`BashBlows` resources, verb queue, `PropDamage` hits, land, `Bashed`, noise, change, destructible `PropDamage`, 3 tunables | `sf_interaction_bevy/src/{bash.rs,lib.rs,tests_bash.rs}` | headless: press -> one `Bashed` at land tick with the result; second press in recovery dropped; requires lost before land -> none; out of reach -> none; culprit hit on a non-destructible lock -> `Bashed` same tick, impact none; locked destructible -> `PropDamage` too; one noise, one `WorldChanged` |
+| IN37a | core `bash`, `Blow`, `BashRules`, `BashResult`, `Bashed`, `bash_seed`, `from_bashed` + `ChangeDetail::Force` | `ol_interaction/src/{bash.rs,lib.rs,world_change.rs,tests_bash.rs}` | under threshold 0 damage, over = floor(f); kind factor; fists self damage, armed wear only; risk capped; NaN = zero; seed stable; mapper field for field |
+| IN37b | shell: `BashRules`/`BashBlows` resources, verb queue, `PropDamage` hits, land, `Bashed`, noise, change, destructible `PropDamage`, 3 tunables | `ol_interaction_bevy/src/{bash.rs,lib.rs,tests_bash.rs}` | headless: press -> one `Bashed` at land tick with the result; second press in recovery dropped; requires lost before land -> none; out of reach -> none; culprit hit on a non-destructible lock -> `Bashed` same tick, impact none; locked destructible -> `PropDamage` too; one noise, one `WorldChanged` |
 | IN37c | game: `BashBlows`, `BashRules` from `mw.rules.interaction.bash_*` (adapter "Bashing (IN37c)", rows IN37c1-4), `bash` verb on locked DOOR/CONT (Modern), apply self damage, wear, contents rolls | `mw_interaction(_bevy)` | exact: blow for Strength 50 + a max-14 weapon at full and half condition, fists; verb only when `locked`; seeded contents rolls remove the expected items |
 | IN37d | presenter: the readied weapon's power attack clip (Morrowind clips) for the swing, impact sparks or splinters; owner look | `mw_interaction_bevy` presenter | owner check (visual-checks entry) |
 
@@ -612,18 +612,18 @@ Cyberpunk 2077 Body door gate: common knowledge, no source read (U).
 
 ## As built (IN1a, 2026-11-27)
 
-`sf_interaction::destroy` (`destroy.rs`): `DestructState { health, stage }` (stage = stages reached, 0 intact),
+`ol_interaction::destroy` (`destroy.rs`): `DestructState { health, stage }` (stage = stages reached, 0 intact),
 `apply_damage(def, state, damage) -> Hit { state, crossed, overkill }`: health floors at 0; every stage from the current
 one with `health / def.health <= at` is crossed in def order (descending `at`, the cook's job), several per hit, never
 twice; overkill = damage past zero / `def.health`; zero, negative or non-finite damage is a no-op. `debris_lod` (inclusive,
 NaN = no bodies), `BreakQueue<T>` (`take_tick(n)`, FIFO carry-over), rest state `[v1, stage, health f32 LE]` under owner
 `destruct` (stage past the def is the shell's to clamp). `interact.debris.{lod_m, breaks_per_tick}` bound in
-`sf_interaction_bevy`; `awake_max` / `fade_s` wait for the shell (IN1b). Tests: `tests_destroy.rs` (6).
+`ol_interaction_bevy`; `awake_max` / `fade_s` wait for the shell (IN1b). Tests: `tests_destroy.rs` (6).
 
 ## As built (IN1b, 2026-11-27)
 
 Core: `Destroyed` (stage = index into `stages`), `DAMAGE_SCRIPT`, `splitmix64`, `break_seed` (`destroy.rs`). Shell
-`sf_interaction_bevy/src/destroy.rs`: `Destructibles` (`register` last in the Apply chain), `DestructionRules`
+`ol_interaction_bevy/src/destroy.rs`: `Destructibles` (`register` last in the Apply chain), `DestructionRules`
 (`(kind, material)`, factor 1 when absent or the def has no material), `PropDamage`, `DestructRest`, `DestructChanged`,
 `Destroyed`, `PendingBreaks`; `DestroySystems::{Damage, Release}` chained after Apply. A hit that changes nothing writes
 no `DestructChanged`. `awake_max` / `fade_s` stay with IN1c. Tests: core 7 (+ splitmix64 reference value and fixed
@@ -631,7 +631,7 @@ seeds), shell `tests_destroy.rs` (8).
 
 ## As built (IN1c, 2026-11-27)
 
-`sf_interaction_bevy` `debris.rs` behind `physics` (optional `sf_physics_bevy`, `sf_world_bevy`, `sf_records`,
+`ol_interaction_bevy` `debris.rs` behind `physics` (optional `ol_physics_bevy`, `ol_world_bevy`, `ol_records`,
 `bevy_transform`; on at the root entry, all plain selections in Bevy group [1]): `DebrisSets` (record -> `DebrisPieceDef
 { shape, local, mass }`), `DebrisPiece` + `DebrisFading`, `DebrisSystems::{Fade, Spawn}` after `Release` and
 `PhysicsSystems::Step`, run only with `Physics` + `PhysicsFocus`. Launch = `set_velocity` (exact speed whatever the mass
@@ -670,18 +670,18 @@ through the uncooked hook without a root: they would stay drawn until the cell r
 
 ## As built (IN38b3a, 2026-11-27)
 
-`sf_world_bevy` `stream.rs`: `Streaming::spawn_when_ready(world, spawners, ws, cell, placement) -> SpawnWhenReady`
+`ol_world_bevy` `stream.rs`: `Streaming::spawn_when_ready(world, spawners, ws, cell, placement) -> SpawnWhenReady`
 (`Queued | Refused`; refusals as `spawn_into`'s minus the model, plus an id already queued), one model user taken at
 once; `drain_pending` after the main-thread stages (skipped on origin-guard frames, like them): entries wait on a
 stage in flight or the model (plus one settle frame outside burst, as loads and promotions), drop on a changed or
 gone near group, an id the cell holds (`holds`, shared with `spawn_into`), or no spawner for the resolved model
 (warn); spawns go through `place` (`spawn_into`'s tail, the user passing to the near group). `pending_spawns()`,
-`StreamStats::pending_dropped`. Tunable `stream.pending_spawns_per_frame` (`sf_world::STREAM_PENDING_SPAWNS`, bound
+`StreamStats::pending_dropped`. Tunable `stream.pending_spawns_per_frame` (`ol_world::STREAM_PENDING_SPAWNS`, bound
 live in `mw_exterior_bevy` `restream.rs`). Tests: `tests_pending.rs` (6 headless exact).
 
 ## As built (IN38b3b, 2026-11-27)
 
-`sf_physics_bevy` `stream.rs`: public `ItemMotion { asleep, linear, angular }` with `encode` / `decode` (v1, 26 bytes;
+`ol_physics_bevy` `stream.rs`: public `ItemMotion { asleep, linear, angular }` with `encode` / `decode` (v1, 26 bytes;
 `decode` refuses another version, length or a non-finite velocity) and `ItemMotion::DROPPED` (awake, zero velocity: the
 spill's blob); the deactivation writer uses `encode`. Item activation decodes the overlay blob into `Pending`; an awake
 one inserts `Dynamic { asleep: false }` with CCD (never `Held`, whatever `ItemBody::hold`) and `set_velocity` right
@@ -699,26 +699,26 @@ pure per-stack rule; Live queues each item through `Streaming::spawn_when_ready`
 its position (new accessor). The host passes the live params as `SpillSource(fn(&World) -> SpillParams)`
 (`mw_interaction_bevy::breakable::spill_params`): `mw_rpg_bevy` takes no dependency on that shell. Take reads `mw.loose`
 before the removal forgets it. Tests: `mw_interaction` `tests_breakable.rs` (4 exact), `mw_rpg_bevy` `tests_breakable.rs`
-(4 headless exact); the "live once the model settles" half stays covered by `sf_world_bevy` `tests_pending.rs` (a
+(4 headless exact); the "live once the model settles" half stays covered by `ol_world_bevy` `tests_pending.rs` (a
 `Streaming` with cooked models is not built in `mw_rpg_bevy` tests).
 
 ## As built (IN38c1, 2026-11-27)
 
-`Streaming::hide_covered` (`sf_world_bevy` `stream.rs`, after `partition`) checks the cell's Near group's `covered`
+`Streaming::hide_covered` (`ol_world_bevy` `stream.rs`, after `partition`) checks the cell's Near group's `covered`
 set, inserts the id into `promoted` (shared with promotions, so either one refuses the other) and calls
-`CellScene::hidden` (new default no-op, `scene.rs`); `SceneHook::hidden` (`sf_scene_bevy` `residency.rs`) forwards to
-`promoted` (one `PromotePlacement`). Tests: `sf_world_bevy` `tests.rs` `hide_covered_is_one_way_and_only_for_what_the_scene_draws`
+`CellScene::hidden` (new default no-op, `scene.rs`); `SceneHook::hidden` (`ol_scene_bevy` `residency.rs`) forwards to
+`promoted` (one `PromotePlacement`). Tests: `ol_world_bevy` `tests.rs` `hide_covered_is_one_way_and_only_for_what_the_scene_draws`
 (recording `TestScene`: one `hidden`, second hide false, promotion after it dropped, uncovered / not resident / unknown
-false); `sf_scene_bevy` `residency_tests.rs` `hidden_queues_one_inactive_write_per_instance_and_stays_gone_with_the_overlay`.
+false); `ol_scene_bevy` `residency_tests.rs` `hidden_queues_one_inactive_write_per_instance_and_stays_gone_with_the_overlay`.
 
 ## As built (IN38c2, 2026-11-27)
 
 `BreakablesTable::build` lists `STAT` breakables (counted apart in `BreakCounts::statics`); `static_ids(db)` and
 `insert_records`'s return give their ids, which the host puts in `mw_scripts_bevy::LiveStatics(Arc<HashSet<String>>)`
-(record id text: the crate takes no `sf_records` edge). `ScriptHandleHook`'s `liveness` makes a listed static live and
+(record id text: the crate takes no `ol_records` edge). `ScriptHandleHook`'s `liveness` makes a listed static live and
 rooted. `mw_rpg_bevy` `take_out`: a `Static` from `remove_live` then `hide_static` (`Streaming::hide_covered` under
 `resource_scope`, no-op without `Streaming`). Tests: `mw_scripts_bevy` `tests.rs` (listed vs unlisted), `mw_rpg_bevy`
-`tests_breakable.rs` (scene- and entity-drawn urn); the hide's true half is `sf_world_bevy`'s (no streamed cell here).
+`tests_breakable.rs` (scene- and entity-drawn urn); the hide's true half is `ol_world_bevy`'s (no streamed cell here).
 
 ## As built (IN38c3, 2026-11-27)
 
@@ -729,23 +729,23 @@ hashed into the fingerprint and `RULES_VERSION` 3 -> 4, so `lod.near` re-bakes o
 
 ## As built (IN4a, 2026-11-27)
 
-`sf_interaction` `impact.rs` `impact_damage(impulse_ns, speed_mps, &InteractParams)` as "Impacts (IN4)" Core; a finite
+`ol_interaction` `impact.rs` `impact_damage(impulse_ns, speed_mps, &InteractParams)` as "Impacts (IN4)" Core; a finite
 impulse whose damage overflows f32 saturates at `f32::MAX` (it still breaks), a NaN tunable gives 0. `DAMAGE_IMPACT` in
-`destroy.rs`; `impact_{speed_min_mps, impulse_min_ns, damage_per_ns}` on `InteractParams`, bound in `sf_interaction_bevy`
+`destroy.rs`; `impact_{speed_min_mps, impulse_min_ns, damage_per_ns}` on `InteractParams`, bound in `ol_interaction_bevy`
 (`bind_rules`). Tests `tests_impact.rs` (4 exact): speed gate, dead zone + two linear points, non-finite, same bits.
 
 ## As built (IN4b, 2026-11-27)
 
-`sf_interaction_bevy` `impact.rs` (`physics` feature): `ImpactCursor` (reset in `First`), `ImpactSystems` as "Shell",
+`ol_interaction_bevy` `impact.rs` (`physics` feature): `ImpactCursor` (reset in `First`), `ImpactSystems` as "Shell",
 run only with `Physics`, `PhysicsEvents` and `PhysicsStreaming`; the body map is built from the active world only on a
-step with a nonzero hit. New seam `PhysicsStreaming::insert_placed(ws, placement, body)` (`sf_physics_bevy`
+step with a nonzero hit. New seam `PhysicsStreaming::insert_placed(ws, placement, body)` (`ol_physics_bevy`
 `stream.rs`): a host-spawned body `body()` finds (tests use it). Tests `tests_impact.rs` (6 headless exact): every
 frame's hits equal the spec's from that frame's own contacts (3 m drop breaks 1 hp, 0.2 m none, fixed target only, a
 `DEBRIS` bottle counts, two steps a frame each event once), no hit from unregistered/`DebrisPiece`/`PROJECTILE`/`HELD`.
 
 ## As built (IN4c, 2026-11-27)
 
-`sf_physics_bevy` `CarryOutcome::Thrown { body, speed }` (the thrown body). `sf_interaction_bevy` `impact.rs`: `Thrown`
+`ol_physics_bevy` `CarryOutcome::Thrown { body, speed }` (the thrown body). `ol_interaction_bevy` `impact.rs`: `Thrown`
 (body -> `ThrownBy { user, tick }` in the throw's world) fed in `ImpactSystems` from `CarryFeedback` of a holder with an
 `InteractionUser` (the game's player body has one, `mw_interaction_bevy` `input.rs`), pruned after the step when the body
 sleeps, is `HELD` again or is gone, cleared on a world change; a side's culprit is the other body's thrower, else its
@@ -754,7 +754,7 @@ own. 2 headless exact tests: thrown -> every hit on both sides carries the throw
 
 ## As built (IN37a, 2026-11-27)
 
-`sf_interaction/src/bash.rs`: `VERB_BASH`, `Blow`, `BashRules` (derived `Default` = neutral: factor 1, threshold 0, no
+`ol_interaction/src/bash.rs`: `VERB_BASH`, `Blow`, `BashRules` (derived `Default` = neutral: factor 1, threshold 0, no
 costs), `BashResult`, `bash` (threshold `>=` passes; a non-finite product is no blow, `as u32` saturates), `Bashed`
 (culprit a `UserKey`, never none), `bash_seed` (words placement hi/lo, user kind 0 actor / 1 player, key hi/lo, tick).
 `world_change.rs`: `ChangeDetail::Force(u32)`, `from_bashed`. Tests `tests_bash.rs` (7 exact): thresholds, neutral
@@ -762,8 +762,8 @@ default, fists vs armed costs, raw-force capped risk, NaN/inf/negative/zero, fix
 
 ## As built (IN37b, 2026-11-27)
 
-`sf_interaction_bevy/src/bash.rs`: `InteractionBashRules(BashRules)`, `BashBlows(Box<BlowOf>)` (default none), `BashPending`
-(blows + each user's last landed tick, pruned past recovery), shell message `Bashed(sf_interaction::Bashed)`, `NOISE_BASH`,
+`ol_interaction_bevy/src/bash.rs`: `InteractionBashRules(BashRules)`, `BashBlows(Box<BlowOf>)` (default none), `BashPending`
+(blows + each user's last landed tick, pruned past recovery), shell message `Bashed(ol_interaction::Bashed)`, `NOISE_BASH`,
 `BashSystems::{Press (Update), Hits, Land}` chained `FireSystems -> Hits -> Land -> DestroySystems::Damage`. A user with no
 `ActionBody` is in reach; a press whose user left is dropped; land's destructible `PropDamage` has `dir` feet -> point (no
 body: zero); the change's `at` is the object origin. Params: `bash_windup_s/recover_s/reach_m` + `ticks_ceil` (a 1e-3 tick

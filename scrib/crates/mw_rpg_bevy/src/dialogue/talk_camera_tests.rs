@@ -4,15 +4,15 @@ use std::sync::Arc;
 
 use bevy_app::Update;
 use mw_rpg::NoSheets;
-use sf_people_bevy::performer::Part;
-use sf_controller::{Locomotion, MoverParams};
-use sf_ai::PerceptTarget;
-use sf_interaction_bevy::sf_interaction::performer::{Ask, Strength};
-use sf_records::RecordDb;
-use sf_rpg::ActorKey;
-use sf_rpg::talk::TalkCause;
-use sf_ui_bevy::UiScreenRoot;
-use sf_ui_screens::DialogueScreen;
+use ol_people_bevy::performer::Part;
+use ol_controller::{Locomotion, MoverParams};
+use ol_ai::PerceptTarget;
+use ol_interaction_bevy::ol_interaction::performer::{Ask, Strength};
+use ol_records::RecordDb;
+use ol_rpg::ActorKey;
+use ol_rpg::talk::TalkCause;
+use ol_ui_bevy::UiScreenRoot;
+use ol_ui_screens::DialogueScreen;
 use tes3::esp::Npc;
 
 use super::super::{Rpg, id};
@@ -45,7 +45,7 @@ fn the_camera_has_the_speaker_while_the_talk_is_open() {
     let player = app.world_mut().spawn((PlayerBody, body, Transform::IDENTITY, GlobalTransform::from_translation(drawn), head(1.7))).id();
     let speaker = app
         .world_mut()
-        .spawn((Talkable, CharacterPlacement(sf_world::PlacementId(SPEAKER)), GlobalTransform::from_translation(drawn + Vec3::new(0.0, 0.5, 1.5)), head(1.4)))
+        .spawn((Talkable, CharacterPlacement(ol_world::PlacementId(SPEAKER)), GlobalTransform::from_translation(drawn + Vec3::new(0.0, 0.5, 1.5)), head(1.4)))
         .id();
     let camera = app.world_mut().spawn(PlayerCamera::new(player)).id();
     let shown = |app: &mut App| {

@@ -18,7 +18,7 @@ pub enum FollowPace {
     Run,
 }
 
-/// The distances (m, feet to feet) and speeds of following; the defaults are `ai.follow.*`'s (`sf_ai_bevy::follow`).
+/// The distances (m, feet to feet) and speeds of following; the defaults are `ai.follow.*`'s (`ol_ai_bevy::follow`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FollowTuning {
     /// Stops this far from the leader...
@@ -50,7 +50,7 @@ pub struct FollowTuning {
 }
 
 /// How far behind the one an escort leads may fall (m, feet to feet, on top of half the escort's size); the defaults
-/// are `ai.escort.*`'s (`sf_ai_bevy::follow`).
+/// are `ai.escort.*`'s (`ol_ai_bevy::follow`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct EscortTuning {
     /// A walking escort stops and waits past this...

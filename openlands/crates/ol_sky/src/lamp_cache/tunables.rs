@@ -1,7 +1,7 @@
 //! The cache's tunables (`shadow.lamp.cache.*`, `docs/specs/tunables.md`) and the
 //! [`LampCacheConfig`] they fill. Spec: `docs/specs/lamp-shadow-cache.md` "Tunables".
 
-use sf_tunables::{AnyDef, Def, Group, RegisterError, Source, Tunables, Unit, def};
+use ol_tunables::{AnyDef, Def, Group, RegisterError, Source, Tunables, Unit, def};
 
 use super::MAX_TILES;
 

@@ -1,6 +1,6 @@
 [package]
-name = "sf_ui_screens"
-description = "Stock game screens on sf_ui_bevy: dialogue, journal, inventory grid, trade and service list, keybinds and HUD, bound to the Bevy-free view-models (ui.md \"Screens\")"
+name = "ol_ui_screens"
+description = "Stock game screens on ol_ui_bevy: dialogue, journal, inventory grid, trade and service list, keybinds and HUD, bound to the Bevy-free view-models (ui.md \"Screens\")"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -31,27 +31,27 @@ bevy_time = { workspace = true, features = ["std"] }
 bevy_transform = { workspace = true, features = ["std", "bevy-support"] }
 bevy_ui.workspace = true
 bevy_ui_widgets.workspace = true
-# "press to use" prompts on the HUD (`sf_action::Prompt`).
-sf_action.workspace = true
+# "press to use" prompts on the HUD (`ol_action::Prompt`).
+ol_action.workspace = true
 # The map view-model (camera, tiles, declutter): Bevy-free.
-sf_map.workspace = true
+ol_map.workspace = true
 # `bevy`: `TalkClosed` is a message (`talk_host.rs`).
-sf_rpg = { workspace = true, features = ["bevy"] }
+ol_rpg = { workspace = true, features = ["bevy"] }
 # Dialogue window and journal view-models.
-sf_rpg_ui.workspace = true
-sf_ui.workspace = true
-sf_ui_bevy.workspace = true
-# `UiClass`, the class list theme sheets select on (flair stays inside sf_ui_css).
-sf_ui_css.workspace = true
-sf_ui_inventory.workspace = true
+ol_rpg_ui.workspace = true
+ol_ui.workspace = true
+ol_ui_bevy.workspace = true
+# `UiClass`, the class list theme sheets select on (flair stays inside ol_ui_css).
+ol_ui_css.workspace = true
+ol_ui_inventory.workspace = true
 # The player's theme (`theme.rs`).
-sf_tunables_bevy.workspace = true
+ol_tunables_bevy.workspace = true
 # The demo screens' records (`demo`, always compiled: a test-only feature made `test --workspace` build this
 # crate and the game crates above it differently from the game; build-perf.md "Feature unification").
-sf_records.workspace = true
-# The start page's mods (`start_mod_host.rs`); in the graph through `sf_ui`.
-sf_mods.workspace = true
-sf_tunables.workspace = true
+ol_records.workspace = true
+# The start page's mods (`start_mod_host.rs`); in the graph through `ol_ui`.
+ol_mods.workspace = true
+ol_tunables.workspace = true
 # Their folder is watched: Bevy's own watcher crate and version.
 notify-debouncer-full.workspace = true
 workspace-hack.workspace = true
@@ -61,7 +61,7 @@ bevy = { workspace = true, features = ["ui"] }
 ron.workspace = true
 # The start page's test scene: its panel, and its file.
 serde.workspace = true
-sf_scenekit_bevy.workspace = true
+ol_scenekit_bevy.workspace = true
 tempfile.workspace = true
 
 [lints]

@@ -1,6 +1,6 @@
-//! Rest and wait (`superfargoth/docs/specs/rest.md`): whether a player may pass hours here, and how.
+//! Rest and wait (`openlands/docs/specs/rest.md`): whether a player may pass hours here, and how.
 //! Bevy-free and game-agnostic: the host measures the [`RestConditions`] (water, ground, enemies, the place's
-//! rule, a bed) and owns the screen, the time skip and the stat rules (`sf_stats` `DerivedModel::rest`).
+//! rule, a bed) and owns the screen, the time skip and the stat rules (`ol_stats` `DerivedModel::rest`).
 //!
 //! Ported from `OpenMW` (commit `4e718b5`): `apps/openmw/mwworld/worldimp.cpp` `World::canRest` (the flags) and
 //! `apps/openmw/mwgui/waitdialog.cpp` `WaitDialog::setPtr` (the verdict):
@@ -12,7 +12,7 @@
 //! **Interruptions**: [`RestPlan::interrupt_at`] stops the skip early; [`crate::visitors`] says when somebody comes by.
 
 use serde::{Deserialize, Serialize};
-use sf_ids::clock::MS_PER_HOUR;
+use ol_ids::clock::MS_PER_HOUR;
 
 /// What the host measured about the player when the rest was asked for.
 #[allow(clippy::struct_excessive_bools, reason = "independent facts the host measured, read by one rule")]

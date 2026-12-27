@@ -9,7 +9,7 @@
 // shard, new crates included, because every shard computes the same cut from the same checkout.
 //
 // Features: cargo resolves them per command, and nine framework crates get features only from game crates
-// (sf_rockgen `bake`/`collision` from mw_boot_bevy, sf_controller `terrain`, sf_vfs `bevy`...). A shard without
+// (ol_rockgen `bake`/`collision` from mw_boot_bevy, ol_controller `terrain`, ol_vfs `bevy`...). A shard without
 // those game crates would compile such a crate bare and skip its feature-gated tests, so each shard passes the
 // features the whole workspace resolves for its own crates (`--features crate/feature`, from `cargo metadata`):
 // every crate's tests run with what `cargo test --workspace` gives them. (Cargo's own answer,

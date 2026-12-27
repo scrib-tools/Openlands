@@ -6,10 +6,10 @@ use std::sync::Arc;
 use mw_actors::Look::{Hair, Head};
 use mw_actors::{MwActors, PartModel, wearable_id};
 use mw_game_core::player::PlayerAvatar;
-use sf_character::{Person, ShapeWeights};
-use sf_character_bevy::Character;
-use sf_records::{RecordFormat, apply_record_file};
-use sf_ui_screens::ChargenPart;
+use ol_character::{Person, ShapeWeights};
+use ol_character_bevy::Character;
+use ol_records::{RecordFormat, apply_record_file};
+use ol_ui_screens::ChargenPart;
 use tes3::esp::{Armor, BipedObject, BipedObjectType, Bodypart, BodypartData, BodypartFlags, BodypartId, BodypartType, ClassData, RaceData};
 
 use super::*;
@@ -32,7 +32,7 @@ pub(crate) fn flow_file() -> String {
 pub(crate) fn db(more: &[Bodypart]) -> Arc<RecordDb> {
     let mut shared = test_records::spell_db(&[]);
     let db = Arc::get_mut(&mut shared).expect("not shared yet");
-    sf_rpg::chargen::register_kinds(db).unwrap();
+    ol_rpg::chargen::register_kinds(db).unwrap();
     let src = db.add_source("looks", &[]);
     for name in ["Hill Folk", "Marsh Folk"] {
         let data = RaceData { flags: RaceFlags::PLAYABLE, ..RaceData::default() };
@@ -157,18 +157,18 @@ fn a_head_is_called_by_its_number() {
 /// covers is the game's own answer.
 struct Names(MwActors);
 
-pub(crate) fn names(db: Arc<RecordDb>) -> sf_character_bevy::Characters {
-    let actors = MwActors::with_probe(db, Arc::new(sf_vfs::Vfs::builder().build()), Box::new(|_| Some(PartModel::new(true))));
-    sf_character_bevy::Characters::new(Arc::new(Names(actors)))
+pub(crate) fn names(db: Arc<RecordDb>) -> ol_character_bevy::Characters {
+    let actors = MwActors::with_probe(db, Arc::new(ol_vfs::Vfs::builder().build()), Box::new(|_| Some(PartModel::new(true))));
+    ol_character_bevy::Characters::new(Arc::new(Names(actors)))
 }
 
-impl sf_character::CharacterSource for Names {
-    fn recipe(&self, _: &str, _: &RecordId, state: &sf_character::CharacterState) -> Result<sf_character::CharacterRecipe, sf_character::CharacterError> {
+impl ol_character::CharacterSource for Names {
+    fn recipe(&self, _: &str, _: &RecordId, state: &ol_character::CharacterState) -> Result<ol_character::CharacterRecipe, ol_character::CharacterError> {
         let person = state.person.clone().expect("the picks");
         let path = |p: &str| VfsPath::new(p).unwrap();
-        Ok(sf_character::CharacterRecipe {
+        Ok(ol_character::CharacterRecipe {
             skeleton: path("a.nif"),
-            rig: sf_character::RigRef::Profile(path("a.nif")),
+            rig: ol_character::RigRef::Profile(path("a.nif")),
             base: vec![person.race],
             head: person.head,
             hair: person.hair,
@@ -176,30 +176,30 @@ impl sf_character::CharacterSource for Names {
             held: state.held.clone().expect("empty hands"),
             scale: bevy_math::Vec3::ONE,
             graph: path("a.ron"),
-            tint: sf_character::TintParams::default(),
+            tint: ol_character::TintParams::default(),
             shape: ShapeWeights::default(),
             first_person: None,
         })
     }
-    fn rig_maps(&self) -> Vec<(VfsPath, sf_character::RigMap)> {
+    fn rig_maps(&self) -> Vec<(VfsPath, ol_character::RigMap)> {
         Vec::new()
     }
 }
 
-impl sf_character_bevy::CharacterContent for Names {
-    fn source(&self) -> &dyn sf_character::CharacterSource {
+impl ol_character_bevy::CharacterContent for Names {
+    fn source(&self) -> &dyn ol_character::CharacterSource {
         self
     }
-    fn parts(&self) -> &dyn sf_character::PartLookup {
+    fn parts(&self) -> &dyn ol_character::PartLookup {
         &self.0
     }
-    fn slots(&self) -> &sf_character::SlotRegistry {
+    fn slots(&self) -> &ol_character::SlotRegistry {
         self.0.slots()
     }
-    fn cooked(&self, _: &VfsPath) -> Result<sf_model::Cooked, String> {
+    fn cooked(&self, _: &VfsPath) -> Result<ol_model::Cooked, String> {
         Err("no models".into())
     }
-    fn animation(&self, _: &sf_character::CharacterRecipe) -> Result<sf_anim_bevy::AnimAsset, String> {
+    fn animation(&self, _: &ol_character::CharacterRecipe) -> Result<ol_anim_bevy::AnimAsset, String> {
         Err("no clips".into())
     }
 }
@@ -265,7 +265,7 @@ fn chargen_faces_passed_by_a_held_key_get_no_body_and_the_last_one_does() {
 /// `ui.chargen.body_rest_s` from the store: none is a body for each one passed, a long one waits longer.
 #[test]
 fn chargen_the_rest_before_a_body_is_a_tunable() {
-    use sf_tunables_bevy::{SetBy, Tunables, TunablesPlugin, Value};
+    use ol_tunables_bevy::{SetBy, Tunables, TunablesPlugin, Value};
     let (mut app, screen) = seven_faces();
     app.add_plugins(TunablesPlugin);
     let set = |app: &mut App, to| {
@@ -360,7 +360,7 @@ fn the_figure_takes_off_what_covers_head_or_hair_and_the_player_does_not() {
 #[test]
 fn a_step_is_framed_by_its_row_or_the_whole_body() {
     let mut db = RecordDb::new();
-    sf_ui_inventory::register_kinds(&mut db).unwrap();
+    ol_ui_inventory::register_kinds(&mut db).unwrap();
     let src = db.add_source("t", &[]);
     let row = |id: &str, slot: &str, fov: f32| format!("define(kind: \"inv.framing\", id: \"{id}\", value: (slots: [\"{slot}\"], offset: (0.0, 1.0, 1.0), aim: (0.0, 1.0, 0.0), fov_deg: {fov:?})),");
     let text = format!("[{}{}{}]", row("near", "chargen_nose", 20.0), row("all", "chargen", 30.0), row("hat", "hat", 40.0));

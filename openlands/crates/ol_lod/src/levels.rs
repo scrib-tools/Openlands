@@ -9,7 +9,7 @@
 
 use std::ops::Range;
 
-use sf_model::LodScreen;
+use ol_model::LodScreen;
 
 use crate::node::{FIRST_LEVEL, LAST_LEVEL};
 

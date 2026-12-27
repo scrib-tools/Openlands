@@ -1,11 +1,11 @@
 //! Service list view-model: synthetic training and travel rows, host answers by hand.
 
-use sf_rpg::service::{
+use ol_rpg::service::{
     EntryDetail, EntryId, EntryRefusal, EntryState, LabelRef, ServiceEntry, ServiceEventKind, ServiceKind,
     ServiceRequest,
 };
-use sf_rpg::{ActorKey, RecordId};
-use sf_ui::{UiValue, ViewModel};
+use ol_rpg::{ActorKey, RecordId};
+use ol_ui::{UiValue, ViewModel};
 
 use super::*;
 

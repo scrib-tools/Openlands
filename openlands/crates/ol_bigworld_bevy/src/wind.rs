@@ -1,6 +1,6 @@
 //! The wind in the trees (big-world-rendering.md "Wind"): `bigworld.wind.*`, the near trees' material while it blows
 //! ([`WindyTreeMaterial`]) and what a mesh knows of it per vertex ([`ATTRIBUTE_TREE_WIND`]). The field is the shared one of
-//! `sf_wind_bevy`; the rule is `shaders/tree_wind.wesl`, the same for meshes and cards. Off, the near trees keep their plain
+//! `ol_wind_bevy`; the rule is `shaders/tree_wind.wesl`, the same for meshes and cards. Off, the near trees keep their plain
 //! `StandardMaterial`s.
 
 use bevy_app::{App, Plugin};
@@ -15,12 +15,12 @@ use bevy_reflect::TypePath;
 use bevy_render::render_resource::{AsBindGroup, RenderPipelineDescriptor, ShaderType, SpecializedMeshPipelineError};
 use bevy_render::storage::ShaderBuffer;
 use bevy_shader::{ShaderRef, load_shader_library};
-use sf_bigworld::{TreeFrame, ViewScale, tunables, wind_paint};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_wind_bevy::{WindShadersPlugin, wind_shader_defs};
+use ol_bigworld::{TreeFrame, ViewScale, tunables, wind_paint};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_wind_bevy::{WindShadersPlugin, wind_shader_defs};
 
-const SHADER: &str = "embedded://sf_bigworld_bevy/shaders/near_tree.wesl";
-const PREPASS_SHADER: &str = "embedded://sf_bigworld_bevy/shaders/near_tree_prepass.wesl";
+const SHADER: &str = "embedded://ol_bigworld_bevy/shaders/near_tree.wesl";
+const PREPASS_SHADER: &str = "embedded://ol_bigworld_bevy/shaders/near_tree_prepass.wesl";
 
 /// Material binding of [`TreeWind::wind`].
 const WIND_BINDING: u32 = 101;
@@ -121,7 +121,7 @@ impl TreeWindParams {
 pub struct TreeWind {
     #[uniform(100)]
     pub params: TreeWindParams,
-    /// `sf_wind_bevy::WindBuffer`.
+    /// `ol_wind_bevy::WindBuffer`.
     #[storage(101, read_only)]
     pub wind: Handle<ShaderBuffer>,
 }

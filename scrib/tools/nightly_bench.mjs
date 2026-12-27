@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // nightly_bench.mjs: benches the profiling build that is already there and says when the frame got slower than on the last good
-// night (superfargoth/docs/specs/frame-budget.md section 6). Builds nothing. Node >= 18, no dependencies.
+// night (openlands/docs/specs/frame-budget.md section 6). Builds nothing. Node >= 18, no dependencies.
 //
-//   node bevyrrowind/tools/nightly_bench.mjs               one night: about 7 game windows, 4 more when something looks slower
-//   node bevyrrowind/tools/nightly_bench.mjs --dry-run     what it would run, and why; starts and writes nothing
-//   node bevyrrowind/tools/nightly_bench.mjs --exe <path>  another build than target/profiling/bevyrrowind.exe
-//   node bevyrrowind/tools/nightly_bench.mjs --brief       the last night in one line, nothing when all is well (for a session hook)
-//   node bevyrrowind/tools/nightly_bench.mjs --self-test   the rules, on a made-up launcher
+//   node scrib/tools/nightly_bench.mjs               one night: about 7 game windows, 4 more when something looks slower
+//   node scrib/tools/nightly_bench.mjs --dry-run     what it would run, and why; starts and writes nothing
+//   node scrib/tools/nightly_bench.mjs --exe <path>  another build than target/profiling/scrib.exe
+//   node scrib/tools/nightly_bench.mjs --brief       the last night in one line, nothing when all is well (for a session hook)
+//   node scrib/tools/nightly_bench.mjs --self-test   the rules, on a made-up launcher
 //
 // A night: the same program as last time (SHA-256) ends it at once. Else a private copy beside the build (the DLSS files are
 // there) runs `perf suite` over SCENARIOS at PRESETS, one run each. The suite does the quiet checks; `--stop-when-busy` ends it
@@ -59,7 +59,7 @@ function writeHistory(file, rows) {
 
 const linesOf = (text) => new Map((text || "").split("; ").filter(Boolean).map((p) => [p.slice(0, p.lastIndexOf("=")), Number(p.slice(p.lastIndexOf("=") + 1))]));
 
-// The numbers of one run's report (`sf_diag` Report).
+// The numbers of one run's report (`ol_diag` Report).
 function numbers(report) {
   const stat = (name) => report.counters?.[name]?.per_frame?.median;
   const fixed = (v) => (Number.isFinite(v) ? v.toFixed(3) : "");
@@ -124,7 +124,7 @@ function confirmed(v) {
 }
 
 function suiteArgs(tag, scenarios, exe, out, extra) {
-  return ["perf", "suite", tag, ...scenarios, "--resolution", RESOLUTION, "--env", "BEVYRROWIND_WINDOW=borderless", "--exe", exe, "--out", out,
+  return ["perf", "suite", tag, ...scenarios, "--resolution", RESOLUTION, "--env", "SCRIB_WINDOW=borderless", "--exe", exe, "--out", out,
     "--max-wait-min", String(MAX_WAIT_MIN), "--stop-when-busy", "--retries", "0", ...extra];
 }
 const nightArgs = (tag, exe, out) => suiteArgs(tag, SCENARIOS, exe, out, PRESETS.flatMap((p) => ["--arm", `${p}:--arg=--quality --arg=${p}`]));
@@ -474,7 +474,7 @@ function main() {
   const known = args.filter((a, i) => a !== "--dry-run" && a !== "--exe" && args[i - 1] !== "--exe");
   if (known.length) { console.error(`unknown: ${known.join(" ")} (see the head of this file)`); return 2; }
   const target = process.env.CARGO_TARGET_DIR || join(root, "target");
-  const exe = resolve(args.includes("--exe") ? args[args.indexOf("--exe") + 1] : join(target, "profiling", process.platform === "win32" ? "bevyrrowind.exe" : "bevyrrowind"));
+  const exe = resolve(args.includes("--exe") ? args[args.indexOf("--exe") + 1] : join(target, "profiling", process.platform === "win32" ? "scrib.exe" : "scrib"));
   const status = night({
     root, exe, now: new Date(), sha: hashFile, log: console.log,
     git: (...a) => { const r = spawnSync("git", a, { cwd: root, encoding: "utf8" }); return r.status === 0 ? r.stdout.trim() : ""; },
@@ -485,11 +485,11 @@ function main() {
       if (!pid) return false;
       try { process.kill(pid, 0); return true; } catch (e) { return e.code === "EPERM"; }
     },
-    // Scenario paths are relative to bevyrrowind/.
+    // Scenario paths are relative to scrib/.
     launch: (program, a, logFile) => {
       const fd = openSync(logFile, "w");
       try {
-        const r = spawnSync(program, a, { cwd: join(root, "bevyrrowind"), stdio: ["ignore", fd, fd], windowsHide: true });
+        const r = spawnSync(program, a, { cwd: join(root, "scrib"), stdio: ["ignore", fd, fd], windowsHide: true });
         if (r.error) appendFileSync(logFile, `${r.error.message}\n`);
       } finally { closeSync(fd); }
     },

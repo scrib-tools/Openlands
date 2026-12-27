@@ -2,7 +2,7 @@
 //! part of the boulder library's bake key (`Lifetime::Bake`). Shape values shape collision too, so they are
 //! host-authoritative (`Net::Gameplay`); mesh resolution and LOD values are presentation.
 
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Source, Unit, def};
 
 pub const SIZE: Def<f32> = def!(float "rockgen.boulder.size_m" = 2.0)
     .range(0.2, 40.0)

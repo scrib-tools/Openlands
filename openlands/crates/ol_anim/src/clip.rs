@@ -43,7 +43,7 @@ pub enum RootMotionMode {
     /// The playhead is set from outside each update (the action clock: action.md "Motion
     /// owners", animation-layers.md R11b item 2) and the root output is not applied: the
     /// gameplay root comes from a [`crate::WarpPlan`] (or the clip's root at that progress).
-    /// Montage slots only (`sf_anim_graph::GraphInstance::set_slot_progress`); a graph player
+    /// Montage slots only (`ol_anim_graph::GraphInstance::set_slot_progress`); a graph player
     /// node treats it as `Ignore`.
     Progress,
 }

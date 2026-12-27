@@ -7,7 +7,7 @@ use std::sync::{Arc, RwLock};
 
 use glam::{Affine3A, Quat, Vec3};
 use serde::Serialize;
-use sf_bake::{BakeError, Baker, Digest, Input, Inputs, ProductKey, Store};
+use ol_bake::{BakeError, Baker, Digest, Input, Inputs, ProductKey, Store};
 
 use crate::fixtures::{biped, sampled};
 use crate::mirror::{Axis, mirror_side};

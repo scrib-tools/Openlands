@@ -1,7 +1,7 @@
 //! Mesh conversion and LOD range checks (exact: they are data, not look).
 
 use bevy_mesh::{Indices, Mesh, VertexAttributeValues};
-use sf_rockgen::{BoulderParams, generate_boulder};
+use ol_rockgen::{BoulderParams, generate_boulder};
 
 use crate::{ClassTable, RockLodSettings, class_params, lod_ranges, params_from_tunables, rock_mesh};
 
@@ -41,7 +41,7 @@ fn rock_mesh_conversion_is_sane() {
                 assert_eq!(*p, [q[0], q[2], -q[1]], "{name} LOD{k}: (x, y, z) -> (x, z, -y)");
             }
         }
-        // sf_rockgen's +Z is the short axis (of the class's box): here the vertical extent is the smallest, up to
+        // ol_rockgen's +Z is the short axis (of the class's box): here the vertical extent is the smallest, up to
         // the surface noise when the two smaller aspects tie (a round cross-section, e.g. `bomb`: no short axis to
         // put up). The exact (x, y, z) -> (x, z, -y) check above pins the convention itself.
         let positions = attribute(&rock_mesh(&lods.lods[0]), Mesh::ATTRIBUTE_POSITION);
@@ -76,8 +76,8 @@ fn lod_ranges_chain() {
 /// With no store values set, the store's parameters are the declared defaults.
 #[test]
 fn tunable_defaults_are_boulder_defaults() {
-    let mut store = sf_tunables::Tunables::default();
-    store.register_all(sf_rockgen::boulder::tunables::TUNABLES).expect("register");
+    let mut store = ol_tunables::Tunables::default();
+    store.register_all(ol_rockgen::boulder::tunables::TUNABLES).expect("register");
     assert_eq!(params_from_tunables(&store), BoulderParams::default().clamped());
-    assert_eq!(params_from_tunables(&sf_tunables::Tunables::default()), BoulderParams::default().clamped(), "unregistered: defaults");
+    assert_eq!(params_from_tunables(&ol_tunables::Tunables::default()), BoulderParams::default().clamped(), "unregistered: defaults");
 }

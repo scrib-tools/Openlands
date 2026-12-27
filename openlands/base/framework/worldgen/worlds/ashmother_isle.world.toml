@@ -1,5 +1,5 @@
 # A volcano in a warm sea: one cone with a crater, an old collapsed shoulder, a flat apron to live on (made up; words:
-# sf_worldgen::world). Every number is a Guess unless it says otherwise: nobody has judged the look yet.
+# ol_worldgen::world). Every number is a Guess unless it says otherwise: nobody has judged the look yet.
 format = 1
 name = "Ashmother Isle"
 seed = 7207

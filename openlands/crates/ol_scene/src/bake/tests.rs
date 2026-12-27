@@ -1,8 +1,8 @@
 use glam::{IVec3, Quat, Vec3};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_model::{Aabb as ModelAabb, CookSettings, CookedLod, CookedSubmesh, MeshData, Model, Node, cook};
-use sf_vfs::VfsPath;
-use sf_world::{PlacementId as WorldId, RecordRef};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_model::{Aabb as ModelAabb, CookSettings, CookedLod, CookedSubmesh, MeshData, Model, Node, cook};
+use ol_vfs::VfsPath;
+use ol_world::{PlacementId as WorldId, RecordRef};
 
 use super::*;
 use crate::eligibility::ClassKind;
@@ -422,7 +422,7 @@ fn land_minimum_of_a_streaming_cell() {
 #[test]
 fn per_placement_switches_bar_a_placement_whatever_the_adapter_says() {
     // `Rules` answers only the record questions (class, script, reference): `NO_LOD`,
-    // `NEAR_ONLY` and `DISABLED` are `sf_world` data, so the framework applies them itself.
+    // `NEAR_ONLY` and `DISABLED` are `ol_world` data, so the framework applies them itself.
     assert_eq!(
         BARRED,
         PlacementFlags::EDITOR_ONLY | PlacementFlags::NO_LOD | PlacementFlags::NEAR_ONLY | PlacementFlags::DISABLED

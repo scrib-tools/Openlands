@@ -1,8 +1,8 @@
 //! The files, the runner and the decisions, without a game.
 
 use glam::{DVec3, Vec2, Vec3};
-use sf_action::{ActionClass, CharacterId, LockRequest, Tick, ViewDir};
-use sf_vfs::{MemSource, Vfs};
+use ol_action::{ActionClass, CharacterId, LockRequest, Tick, ViewDir};
+use ol_vfs::{MemSource, Vfs};
 
 use super::*;
 

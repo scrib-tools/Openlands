@@ -8,8 +8,8 @@
 use std::fmt::Write as _;
 
 use glam::{Affine3A, EulerRot, Quat, Vec3};
-use sf_anim::{AnimImporter, BoundSource, BvhAnimImporter, Retargeter, Skeleton, SkeletonRules, SourceJoint, Trs};
-use sf_character::{HumanoidBone, RetargetOptions, auto_map};
+use ol_anim::{AnimImporter, BoundSource, BvhAnimImporter, Retargeter, Skeleton, SkeletonRules, SourceJoint, Trs};
+use ol_character::{HumanoidBone, RetargetOptions, auto_map};
 
 struct J {
     bvh: String,

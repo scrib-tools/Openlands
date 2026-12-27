@@ -1,6 +1,6 @@
 //! Conditions: criteria with all, any and not (condition.rs).
 
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 use super::{Condition, FactPath, FactTable, FactValue, NoResolver, Outside, RuleError, Sym, sym};
 

@@ -119,7 +119,7 @@ pub struct Content {
     #[serde(default)]
     pub records: Vec<String>,
     /// Script entry points, run in order at context start. Must live under
-    /// `scripts/<mod id>/` (`sf_script`'s per-mod namespace).
+    /// `scripts/<mod id>/` (`ol_script`'s per-mod namespace).
     #[serde(default)]
     pub scripts: Vec<String>,
 }

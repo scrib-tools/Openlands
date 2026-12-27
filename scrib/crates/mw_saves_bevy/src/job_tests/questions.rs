@@ -5,7 +5,7 @@
 
 use std::path::Path;
 
-use sf_save_bevy::sf_save::{SaveFile, SectionKey};
+use ol_save_bevy::ol_save::{SaveFile, SectionKey};
 
 use super::game::{Content, Game, Records};
 

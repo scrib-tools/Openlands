@@ -22,7 +22,7 @@
 
 use crate::sun_visibility::{cloud_term, jitter, march, mask_cloud_front, March, Medium};
 
-/// Bevy's Earth medium (`sf_sky` `earth()`): Rayleigh scattering (channel mean) and scale height,
+/// Bevy's Earth medium (`ol_sky` `earth()`): Rayleigh scattering (channel mean) and scale height,
 /// Mie scattering and absorption at sea level and scale height.
 const RAYLEIGH: f32 = (5.802e-6 + 13.558e-6 + 33.1e-6) / 3.0;
 const RAYLEIGH_H: f32 = 8000.0;

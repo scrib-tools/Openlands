@@ -3,7 +3,7 @@
 //! gestures, rolls its idles with them off, is walked round, and goes back to its placement and the yaw it has there,
 //! whatever took it away or turned it.
 
-use sf_people_bevy::Scripted;
+use ol_people_bevy::Scripted;
 use std::sync::Arc;
 
 use bevy_app::{App, Update};
@@ -13,24 +13,24 @@ use bevy_transform::components::Transform;
 use mw_ai::placed::PlacedActors;
 use mw_game_core::player::{HOST_KEY, PlayerBody};
 use mw_graphs::names::params as gp;
-use sf_action_bevy::ActionBody;
-use sf_ai::ActorKey;
-use sf_ai::alloc::Pin;
-use sf_ai::PerceptTarget;
-use sf_ai_bevy::{AiActor, AiAwareness, AiDirectives, AiPerceptClock, AiPerceptionSettings, AiPin, AiSchedules, AiTimeSkips, Perceivable};
-use sf_anim_bevy::{AnimAsset, AnimLod, AnimTier, Animator, SfAnimPlugin};
-use sf_character::{CharacterState, OutfitKey};
-use sf_character_bevy::{Character, CharacterBody, CharacterPlacement, OutfitCacheKey, SmoothBodies};
-use sf_controller::Locomotion;
-use sf_controller_bevy::{Avoider, ControllerSettings, Dormant, Mover, MoverParams};
-use sf_coords::WorldPos;
-use sf_interaction_bevy::sf_interaction::performer::Channels;
-use sf_ids::GameInstant;
-use sf_nav_bevy::NavWorldGraph;
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_sky_bevy::GameClock;
-use sf_world::PlacementId;
-use sf_world_bevy::{ActiveWorldspace, WorldspaceRoot};
+use ol_action_bevy::ActionBody;
+use ol_ai::ActorKey;
+use ol_ai::alloc::Pin;
+use ol_ai::PerceptTarget;
+use ol_ai_bevy::{AiActor, AiAwareness, AiDirectives, AiPerceptClock, AiPerceptionSettings, AiPin, AiSchedules, AiTimeSkips, Perceivable};
+use ol_anim_bevy::{AnimAsset, AnimLod, AnimTier, Animator, OlAnimPlugin};
+use ol_character::{CharacterState, OutfitKey};
+use ol_character_bevy::{Character, CharacterBody, CharacterPlacement, OutfitCacheKey, SmoothBodies};
+use ol_controller::Locomotion;
+use ol_controller_bevy::{Avoider, ControllerSettings, Dormant, Mover, MoverParams};
+use ol_coords::WorldPos;
+use ol_interaction_bevy::ol_interaction::performer::Channels;
+use ol_ids::GameInstant;
+use ol_nav_bevy::NavWorldGraph;
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_sky_bevy::GameClock;
+use ol_world::PlacementId;
+use ol_world_bevy::{ActiveWorldspace, WorldspaceRoot};
 use tes3::esp::{AiPackage, AiTravelPackage, AiWanderPackage, Cell, CellData, CellFlags, Npc, Reference};
 
 use super::drive_tests::{app_with, home, nav_ws, spawn_wanderer, wrap};
@@ -45,7 +45,7 @@ use crate::directive_drive::DirectiveDrive;
 use crate::greeting::Greeting;
 use crate::head_track::{HeadTrackSettings, track_heads};
 use crate::mannerism::{Falling, Mannerisms};
-use sf_people_bevy::performer::{Part, WalkerBody, displace};
+use ol_people_bevy::performer::{Part, WalkerBody, displace};
 use crate::post::Placed;
 
 const HZ: usize = 60;
@@ -107,7 +107,7 @@ fn spawns(app: &mut App, db: Arc<RecordDb>) {
     app.insert_resource(Placed(PlacedActors::build(&db)))
         .insert_resource(WalkerContent { db, min_walk: 100.0, max_walk: 200.0, idle_mult: 0.75 })
         .init_resource::<crate::directives::PendingPackages>()
-        .add_plugins(SfAnimPlugin)
+        .add_plugins(OlAnimPlugin)
         .add_systems(Update, (attach, crate::directives::seed_directives).chain());
     dress(app);
 }
@@ -124,7 +124,7 @@ fn days(db: Arc<RecordDb>, hour: u64) -> App {
 }
 
 fn at_hour(hour: u64) -> GameInstant {
-    GameInstant(hour * sf_ids::clock::MS_PER_HOUR)
+    GameInstant(hour * ol_ids::clock::MS_PER_HOUR)
 }
 
 fn secs(app: &mut App, secs: usize) {
@@ -148,7 +148,7 @@ fn place(app: &mut App, id: &str, key: u128, body: Arc<AnimAsset>) -> Entity {
 fn place_at(app: &mut App, id: &str, key: u128, body: Arc<AnimAsset>, (at, yaw): (WorldPos, f32)) -> Entity {
     let world = app.world_mut();
     let root = world.spawn((WorldspaceRoot { id: nav_ws(), layer: 0 }, Transform::IDENTITY)).id();
-    let (coord, local) = sf_world_bevy::to_grid(at);
+    let (coord, local) = ol_world_bevy::to_grid(at);
     let cell = world.spawn((coord, Transform::IDENTITY, ChildOf(root))).id();
     let body = world.spawn((Transform::IDENTITY, Animator::new(body), AnimLod::forced(AnimTier::A0))).id();
     let outfit = OutfitCacheKey { skeleton: "meshes/base_anim.nif".into(), outfit: OutfitKey(0), lod: 0, shape: 0, bodies: SmoothBodies::default(), roles: false };
@@ -424,7 +424,7 @@ fn an_npc_loaded_while_away_ends_at_its_real_post() {
         let e = place_at(&mut app, KEEPER, keeper_key(), asset("other"), (away(), YAW + 2.0));
         if rests {
             let from = app.world().resource::<GameClock>().now;
-            app.world_mut().resource_mut::<GameClock>().skip(8 * sf_ids::clock::MS_PER_HOUR);
+            app.world_mut().resource_mut::<GameClock>().skip(8 * ol_ids::clock::MS_PER_HOUR);
             let to = app.world().resource::<GameClock>().now;
             app.world_mut().resource_mut::<AiTimeSkips>().record(from, to);
             for _ in 0..3 {
@@ -458,9 +458,9 @@ fn a_shopkeeper_back_at_eight_ends_at_its_placed_spot_and_yaw() {
     for awake in [true, false] {
         let db = records();
         let mut app = days(db.clone(), 12);
-        let cal = sf_calendar::CalendarView::new(&sf_calendar::Calendar::default()).unwrap();
+        let cal = ol_calendar::CalendarView::new(&ol_calendar::Calendar::default()).unwrap();
         let mut index = mw_ai::ScheduleIndex::default();
-        let in_room = |p: WorldPos| sf_world::Location::new(nav_ws(), p);
+        let in_room = |p: WorldPos| ol_world::Location::new(nav_ws(), p);
         let (key, npc) = (ActorKey(keeper_key()), db.get::<Npc>(&RecordId::new(KEEPER)).unwrap());
         let bed = in_room(home().offset(Vec3::new(-9.0, 0.0, 8.0)));
         index.insert_placed(&db, &cal, &mw_ai::schedules::QuestSafety::default(), key, npc, &RecordId::new("mw.shop"), &in_room(home()), Some(&bed)).unwrap();
@@ -516,7 +516,7 @@ fn a_post_reached_after_a_travel_is_where_the_walk_ended() {
 /// level's scripted actor is given none.
 #[test]
 fn a_scripted_body_is_given_no_walker() {
-    use sf_ai::{DirectiveKind, DirectiveSource, DirectiveSpec};
+    use ol_ai::{DirectiveKind, DirectiveSource, DirectiveSpec};
     let mut app = app(records());
     let free = place(&mut app, DRIFTER, 8, asset("other"));
     let scripted = place(&mut app, DRIFTER, 9, asset("other"));
@@ -526,7 +526,7 @@ fn a_scripted_body_is_given_no_walker() {
         for key in [8, 9] {
             let mut dirs = app.world_mut().resource_mut::<AiDirectives>();
             let stack = dirs.get_mut(ActorKey(key)).unwrap();
-            let kind = DirectiveKind::StayNear { home: sf_world::Location::new(nav_ws(), home()), radius };
+            let kind = DirectiveKind::StayNear { home: ol_world::Location::new(nav_ws(), home()), radius };
             let _ = stack.push(DirectiveSpec::new(kind, DirectiveSource::Script), stack.clock(), &mw_ai::MorrowindPolicy, &mut Vec::new());
         }
         for _ in 0..3 {
@@ -537,7 +537,7 @@ fn a_scripted_body_is_given_no_walker() {
         assert!(app.world().get::<Walker>(scripted).is_none() && app.world().get::<Avoider>(scripted).is_none());
     }
     // The hands' host follows: with its walker a body is a person's, and no longer once a script takes it over.
-    let person = |app: &App| app.world().get::<sf_people_bevy::Person>(free).is_some();
+    let person = |app: &App| app.world().get::<ol_people_bevy::Person>(free).is_some();
     assert!(person(&app));
     app.world_mut().entity_mut(free).remove::<Walker>().insert(Scripted);
     assert!(!person(&app));
@@ -577,7 +577,7 @@ fn a_shopkeeper_of_the_install_makes_gestures_and_classic_rolls_his_idles() {
     }
     let lit = idle(&mut app);
     assert!((2.0..=9.0).contains(&lit), "with a torch he rolls his idles: {lit}");
-    app.world_mut().entity_mut(e).remove::<sf_character_bevy::HeldProps>();
+    app.world_mut().entity_mut(e).remove::<ol_character_bevy::HeldProps>();
     assert!(gesture(&mut app, e, 60).is_some(), "without it his gestures");
 
     set(&mut app, "mw.rules.ai.mannerisms", "false");
@@ -700,8 +700,8 @@ fn post_crowd_tick_cost() {
 /// clip for.
 #[test]
 fn a_spawned_walker_has_the_link_moves_its_body_can_play() {
-    use sf_action::{BASE_RULES, ObstacleClass, Origin, ProbeNeed, RuleSetBuilder, SlotTable, TRAVERSAL_RULES};
-    use sf_action_bevy::ActionRules;
+    use ol_action::{BASE_RULES, ObstacleClass, Origin, ProbeNeed, RuleSetBuilder, SlotTable, TRAVERSAL_RULES};
+    use ol_action_bevy::ActionRules;
     let mut b = RuleSetBuilder::new();
     b.add_ron(&Origin::Framework, &BASE_RULES).add_ron(&Origin::Framework, &TRAVERSAL_RULES);
     let rules = b.build().expect("the rules load");
@@ -711,7 +711,7 @@ fn a_spawned_walker_has_the_link_moves_its_body_can_play() {
     };
     let (mantle, vault) = (slots_of(ObstacleClass::Mantle), slots_of(ObstacleClass::Vault));
     let mut db = RecordDb::new();
-    sf_ai::register_move_kinds(&mut db).unwrap();
+    ol_ai::register_move_kinds(&mut db).unwrap();
     let src = db.add_source("moves", &[]);
     let out = apply_record_file(&mut db, src, &mw_base::GAME.text("records/moves.ron"), RecordFormat::Ron).unwrap();
     assert!(out.errors.is_empty(), "{:?}", out.errors);
@@ -720,12 +720,12 @@ fn a_spawned_walker_has_the_link_moves_its_body_can_play() {
     app.insert_resource(ActionRules { rules, slots: Box::new(SlotTable::new()) });
     let both: Vec<&str> = mantle.iter().chain(&vault).map(String::as_str).collect();
     let mantles: Vec<&str> = mantle.iter().map(String::as_str).collect();
-    let still = |c: &mut sf_anim::Clip| c.root_motion = None;
-    let moves = |c: &mut sf_anim::Clip| c.root_motion = Some(sf_anim::RootMotionTrack { frames: vec![[0.0; 4]; 256], attitude: Vec::new() });
+    let still = |c: &mut ol_anim::Clip| c.root_motion = None;
+    let moves = |c: &mut ol_anim::Clip| c.root_motion = Some(ol_anim::RootMotionTrack { frames: vec![[0.0; 4]; 256], attitude: Vec::new() });
     let bodies = [asset_of(&both, moves), asset_of(&mantles, moves), asset_of(&both, still), asset("other")];
     let got: Vec<_> = (90..).zip(bodies).map(|(key, body)| {
         let e = place(&mut app, KEEPER, key, body);
-        let limits = app.world().get::<sf_nav_bevy::NavCorridor>(e).expect("a corridor").filter.links.limits.expect("limits");
+        let limits = app.world().get::<ol_nav_bevy::NavCorridor>(e).expect("a corridor").filter.links.limits.expect("limits");
         app.world_mut().despawn(e);
         assert!(limits.drop_m > 0.0, "a drop needs no clip");
         (limits.mantle_m > 2.25, limits.mantle_m > 0.0, limits.vault)

@@ -1,6 +1,6 @@
 // Milestone 3.
-// Format and verbs: superfargoth/docs/specs/playtest.md; `talk`, `buy`, `rest`, `go_in`: mw_playtest_bevy. Words are keys of l10n/ where there is
-// one, people their records, keys `<context>.<action>`. Never played yet: written after bevyrrowind/tools/play/m3.py, without an install.
+// Format and verbs: openlands/docs/specs/playtest.md; `talk`, `buy`, `rest`, `go_in`: mw_playtest_bevy. Words are keys of l10n/ where there is
+// one, people their records, keys `<context>.<action>`. Never played yet: written after scrib/tools/play/m3.py, without an install.
 (
     description: "Into the cave outside the first village: death without a guard, the load after it, the fight won, and out again",
     start: MainMenu,

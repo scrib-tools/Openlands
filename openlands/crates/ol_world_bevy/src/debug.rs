@@ -9,7 +9,7 @@ use bevy_shape::Aabb3d;
 use bevy_math::{Isometry3d, Quat, Vec3};
 use bevy_transform::components::Transform;
 use big_space::prelude::{CellCoord, Grid};
-use sf_world::{AnchorRole, Level, RequestKind, Stage};
+use ol_world::{AnchorRole, Level, RequestKind, Stage};
 
 use crate::coords::{cell_ivec, from_grid, origin_relative};
 use crate::stream::{ActiveWorldspace, Streaming, StreamingAnchor};

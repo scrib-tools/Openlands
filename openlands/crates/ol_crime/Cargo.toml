@@ -1,6 +1,6 @@
 [package]
-name = "sf_crime"
-description = "Bevy-free crime core for superfargoth (crime.md): the stealth detection rules seam and its modern default (`StandardDetection`), ownership rules and the stolen-goods ledger with its services veto, locks and traps, offences with assess and the crime ledger"
+name = "ol_crime"
+description = "Bevy-free crime core for openlands (crime.md): the stealth detection rules seam and its modern default (`StandardDetection`), ownership rules and the stolen-goods ledger with its services veto, locks and traps, offences with assess and the crime ledger"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -13,19 +13,19 @@ doctest = false
 [dependencies]
 serde.workspace = true
 # `VisibilityFactors`, `Stance`, `StatId`: the sight inputs crime turns into concealment (crime.md decision 6).
-sf_ai.workspace = true
+ol_ai.workspace = true
 # `WorldPos`: where a stolen lot was taken (cooling by distance).
-sf_coords.workspace = true
+ol_coords.workspace = true
 # `ActorKey`: owners, victims, merchants.
-sf_ids.workspace = true
+ol_ids.workspace = true
 # `RecordId`: items, factions, globals.
-sf_records.workspace = true
+ol_records.workspace = true
 # `DealVeto`, `TradeLine`: the services veto of stolen goods (crime.md "Fences").
-sf_rpg.workspace = true
+ol_rpg.workspace = true
 # `StatKey`: a jurisdiction's bounty counter, stat changes in settlement effects (Bevy-free).
-sf_stats.workspace = true
-# `PlacementId` (an offence's subject), `WorldspaceId` (a place): already in the tree through `sf_rpg`.
-sf_world.workspace = true
+ol_stats.workspace = true
+# `PlacementId` (an offence's subject), `WorldspaceId` (a place): already in the tree through `ol_rpg`.
+ol_world.workspace = true
 
 [dev-dependencies]
 # `IVec3`/`Vec3` to build `WorldPos` fixtures.

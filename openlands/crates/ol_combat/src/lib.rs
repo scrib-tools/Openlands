@@ -1,12 +1,12 @@
 //! Bevy-free melee combat core (`docs/specs/combat.md`): moveset sheets compiled into
-//! `sf_action` move rules and a combat move table, fighters and vitals, hit and hurt volumes with
+//! `ol_action` move rules and a combat move table, fighters and vitals, hit and hurt volumes with
 //! sub-stepped weapon sweeps, the contact order, the [`CombatRules`] seam with the modern
 //! [`StandardRules`], reaction tiers and hit-stop,
 //! and the NPC attack token pools ([`tokens`], C6a) and move picker ([`npc`], C6b; combat-npc.md).
 //!
-//! Slice C1a. The feel layer (this crate and `sf_action`) owns timing and never computes damage;
+//! Slice C1a. The feel layer (this crate and `ol_action`) owns timing and never computes damage;
 //! rules decide numbers; content supplies sheets, clips and stats. Per fixed tick, a host runs
-//! [`gate`] into `Sense::refused`, `sf_action::step`, its mover, then [`step`].
+//! [`gate`] into `Sense::refused`, `ol_action::step`, its mover, then [`step`].
 //!
 //! Values (regen 45/s, x0.5 guarding, at least five sweep sub-steps, hit-stop curve) follow the spec, whose
 //! research cites the MIT ELDEN-RING-Combat-Rewrite reference (`docs/research/combat/`); no code
@@ -20,7 +20,7 @@ pub mod area;
 pub mod creature;
 pub mod difficulty;
 /// The tunables crate, for readers of this crate's `Def`s (the Bevy shell's `NpcTuning`).
-pub use sf_tunables;
+pub use ol_tunables;
 pub mod feel;
 pub mod field;
 pub mod flinch;
@@ -68,7 +68,7 @@ pub use poise::{PoiseResult, PoiseSpec, PoiseTuning, escalate};
 
 /// Every tunable this crate declares (tunables spec "Compile time"): the game catalog lists it and
 /// the combat host registers it (BG-126).
-pub const ALL_TUNABLES: &[&dyn sf_tunables::AnyDef] = &[
+pub const ALL_TUNABLES: &[&dyn ol_tunables::AnyDef] = &[
     &shot::MIN_POINT, &shot::TRACE_MAX,
     &aim::REACH_M, &aim::CONE_DEG, &aim::WINDOW_S,
     &area::LOS, &area::LOS_LIFT_M, &area::MAX_CANDIDATES,

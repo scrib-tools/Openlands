@@ -23,8 +23,8 @@
 //! ([`WalkTalksSave`]) and load paused. Bevy-free, host-only, on the fixed tick.
 
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_records::RecordId;
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 use crate::dialogue::{ConversationCtx, DialogueDb, DialogueOutput, DialogueRules, DialogueSession, SessionState, ShownLine};
 use crate::exchange::{LinePacing, LineTiming};
@@ -35,7 +35,7 @@ use crate::rules::{
     RuleIdx, Selection, event, secs_to_ticks,
 };
 
-/// The save section ([`WalkTalksSave`]); `sf_save_bevy` registers it.
+/// The save section ([`WalkTalksSave`]); `ol_save_bevy` registers it.
 pub const WALKTALK_SECTION: &str = "sf/walktalk";
 /// Schema version of [`WALKTALK_SECTION`].
 pub const WALKTALK_VERSION: u32 = 1;

@@ -6,9 +6,9 @@ use bevy::camera::{RenderTargetInfo, Viewport};
 use bevy::prelude::*;
 use bevy::render::render_resource::ShaderType;
 use bevy::time::TimeUpdateStrategy;
-use sf_heat::HeatDef;
-use sf_records::{RecordDb, RecordId};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_heat::HeatDef;
+use ol_records::{RecordDb, RecordId};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 use wesl::syntax::{ModulePath, PathOrigin};
 
 use crate::{HeatLibrary, HeatPicture, HeatPlugin, HeatSource, HeatStats, HotGround};
@@ -28,7 +28,7 @@ impl wesl::Resolver for Files {
 /// Linked as Bevy's shader cache does, validated by naga, and its uniform has the layout the Rust side writes.
 #[test]
 fn the_shader_compiles_and_reads_what_is_written() {
-    let path = ModulePath { origin: PathOrigin::Package("sf_heat_bevy".into()), components: vec!["shaders".into(), "haze".into()] };
+    let path = ModulePath { origin: PathOrigin::Package("ol_heat_bevy".into()), components: vec!["shaders".into(), "haze".into()] };
     let options = wesl::CompileOptions { imports: true, condcomp: true, visibility: false, strip: true, ..Default::default() };
     let wgsl = wesl::compile(&path, &options, &Files).map_err(|e| e.diagnostic().render_plain()).expect("links").to_string();
     let module = naga::front::wgsl::parse_str(&wgsl).map_err(|e| e.emit_to_string(&wgsl)).expect("parses");
@@ -52,12 +52,12 @@ pub(crate) const LAVA: HeatDef = HeatDef::Layer { depth_m: 0.5, bend_mrad: 40.0,
 
 pub(crate) fn library(all: &[(&str, HeatDef)]) -> HeatLibrary {
     let mut db = RecordDb::new();
-    sf_heat::register_kinds(&mut db).unwrap();
+    ol_heat::register_kinds(&mut db).unwrap();
     let source = db.add_source("test", &[]);
     for (id, def) in all {
         db.define(source, RecordId::new(id), *def).unwrap();
     }
-    HeatLibrary(sf_heat::Library::of(&db))
+    HeatLibrary(ol_heat::Library::of(&db))
 }
 
 /// An app without a renderer, its eye at `eye`, looking along -Z, and a fire 10 m before it.
@@ -143,7 +143,7 @@ fn a_camera_it_cannot_be_drawn_through_has_none() {
     assert!(!with(|c| c.get_mut::<Camera>().unwrap().viewport = Some(Viewport::default())));
     assert!(!with(|c| c.get_mut::<Camera>().unwrap().computed.clip_from_view = bevy::math::proj::orthographic(-5.0, 5.0, -5.0, 5.0, 0.1, 100.0)));
     assert!(!with(|c| {
-        c.insert(sf_view_bevy::Offscreen);
+        c.insert(ol_view_bevy::Offscreen);
     }));
 }
 
@@ -175,7 +175,7 @@ fn every_tunable_reaches_the_picture() {
     for (name, value) in [("heat.strength", "2.0"), ("heat.grain", "2.0"), ("heat.max_sources", "0"), ("heat.min_px", "64")] {
         tune(&mut app, name, value);
         assert_ne!(picture(&app, camera), Some(plain), "{name}");
-        app.world_mut().write_message(sf_tunables_bevy::PeelTunable { name: name.into(), layer: None });
+        app.world_mut().write_message(ol_tunables_bevy::PeelTunable { name: name.into(), layer: None });
         app.update();
         app.update();
         assert_eq!(picture(&app, camera), Some(plain), "{name} taken back");

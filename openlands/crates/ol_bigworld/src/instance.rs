@@ -1,4 +1,4 @@
-//! The 16-byte tile instance format (spec `superfargoth/docs/specs/big-world-rendering.md` "Data flow"): a tile's
+//! The 16-byte tile instance format (spec `openlands/docs/specs/big-world-rendering.md` "Data flow"): a tile's
 //! instances, quantised against the tile, packed into four little-endian `u32` words each and uploaded as one GPU
 //! pool block in the order given.
 //!

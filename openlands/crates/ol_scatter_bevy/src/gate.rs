@@ -7,10 +7,10 @@ use bevy_asset::{AssetServer, UntypedHandle};
 use bevy_ecs::prelude::*;
 use bevy_log::info;
 use bevy_time::{Real, Time};
-use sf_tunables::{Def, Type};
-use sf_tunables_bevy::Tunables;
-use sf_world::{IndexedPlacement, PlacementClass, PlacementId};
-use sf_world_bevy::{ActivateCx, LoadedModel, PlacementSpawner, PlacementSpawners, SpawnCx, StaticGpuCulling, Streaming};
+use ol_tunables::{Def, Type};
+use ol_tunables_bevy::Tunables;
+use ol_world::{IndexedPlacement, PlacementClass, PlacementId};
+use ol_world_bevy::{ActivateCx, LoadedModel, PlacementSpawner, PlacementSpawners, SpawnCx, StaticGpuCulling, Streaming};
 
 use crate::tunables;
 
@@ -40,12 +40,12 @@ pub struct ScatterView {
 
 impl Default for ScatterView {
     fn default() -> Self {
-        Self::of(&sf_tunables::Tunables::default())
+        Self::of(&ol_tunables::Tunables::default())
     }
 }
 
 /// A def's value in `store`, or its default when nobody registered it.
-fn read<T: Type + Sync + Copy>(store: &sf_tunables::Tunables, def: &Def<T>) -> T
+fn read<T: Type + Sync + Copy>(store: &ol_tunables::Tunables, def: &Def<T>) -> T
 where
     for<'a> T::Read<'a>: Into<T>,
 {
@@ -55,7 +55,7 @@ where
 impl ScatterView {
     /// The values `store` holds.
     #[must_use]
-    pub fn of(store: &sf_tunables::Tunables) -> Self {
+    pub fn of(store: &ol_tunables::Tunables) -> Self {
         Self {
             show: [&tunables::SHOW_ROCKS, &tunables::SHOW_CANOPY, &tunables::SHOW_UNDERSTOREY, &tunables::SHOW_GROUND].map(|d| read(store, d)),
             density: read(store, &tunables::DENSITY),

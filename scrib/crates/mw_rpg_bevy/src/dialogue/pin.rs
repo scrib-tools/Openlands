@@ -11,9 +11,9 @@
 
 use bevy_app::{App, PostUpdate};
 use bevy_ecs::prelude::*;
-use sf_ai::Pin;
-use sf_ai_bevy::{AiActor, AiPin};
-use sf_rpg::ActorKey;
+use ol_ai::Pin;
+use ol_ai_bevy::{AiActor, AiPin};
+use ol_rpg::ActorKey;
 
 use super::ActiveTalk;
 
@@ -63,11 +63,11 @@ mod tests {
     use bevy_app::FixedUpdate;
     use bevy_time::{Fixed, Time};
     use mw_rpg::NoSheets;
-    use sf_ai::{Tier, TierCaps};
-    use sf_ai_bevy::{AiAllocPlugin, AiAllocSettings, AiTier};
-    use sf_controller_bevy::{Mover, MoverParams};
-    use sf_coords::WorldPos;
-    use sf_records::RecordDb;
+    use ol_ai::{Tier, TierCaps};
+    use ol_ai_bevy::{AiAllocPlugin, AiAllocSettings, AiTier};
+    use ol_controller_bevy::{Mover, MoverParams};
+    use ol_coords::WorldPos;
+    use ol_records::RecordDb;
     use tes3::esp::Npc;
 
     use super::super::{Rpg, id};
@@ -120,7 +120,7 @@ mod tests {
 
     fn open(app: &mut App, speaker: ActorKey) {
         let (talk, _) = app.world_mut().resource_mut::<Rpg>().open(speaker, &NoSheets).unwrap();
-        app.insert_resource(ActiveTalk { talk, screen: Entity::PLACEHOLDER, cause: sf_rpg::talk::TalkCause::Activate });
+        app.insert_resource(ActiveTalk { talk, screen: Entity::PLACEHOLDER, cause: ol_rpg::talk::TalkCause::Activate });
         frame(app);
     }
 

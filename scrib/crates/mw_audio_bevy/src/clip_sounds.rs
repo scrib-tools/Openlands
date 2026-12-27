@@ -1,5 +1,5 @@
 //! The sounds a fighter's own clips name (`Sound: <id>` text keys, `mw_anim::events::SOUND`), on the body: the pull and the
-//! release of a shot, as the clip has them (superfargoth combat-delivery.md "Sounds of a shot"). For a body whose weapon class
+//! release of a shot, as the clip has them (openlands combat-delivery.md "Sounds of a shot"). For a body whose weapon class
 //! shoots; a melee class's clips stay as silent as they were.
 //!
 //! - Only a move's clip (a montage) is heard. It fires each key once whatever else blends, so its weight is not asked: a key in
@@ -9,10 +9,10 @@
 use bevy_ecs::prelude::*;
 use bevy_log::debug;
 use mw_player_bevy::combat::{ArmedClass, PlayerCombat, Wielded};
-use sf_anim_bevy::AnimEvent;
-use sf_audio_bevy::{PlaySound, SoundAt};
-use sf_character_bevy::ViewArms;
-use sf_records::RecordId;
+use ol_anim_bevy::AnimEvent;
+use ol_audio_bevy::{PlaySound, SoundAt};
+use ol_character_bevy::ViewArms;
+use ol_records::RecordId;
 
 use crate::steps::stepper;
 

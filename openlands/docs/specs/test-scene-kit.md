@@ -1,7 +1,7 @@
-# Test scene kit (`sf_scenekit`, `sf_scenekit_bevy`)
+# Test scene kit (`ol_scenekit`, `ol_scenekit_bevy`)
 
 Status: draft spec (2026-12-01, BG-125). Research: `docs/research/test-scene-kit-2026-12-01.md` (sources there).
-Crates: `sf_scenekit` (Bevy-free: rows, RON parse, validation, confirmation text), `sf_scenekit_bevy` (thin: bevy_ui panel,
+Crates: `ol_scenekit` (Bevy-free: rows, RON parse, validation, confirmation text), `ol_scenekit_bevy` (thin: bevy_ui panel,
 input seam, toast). Game-agnostic: no game's formats, IDs or keys here (the game adds its keymap through a hook).
 
 ## Goal
@@ -122,8 +122,8 @@ sitting per day). The questions are the entry's own; the kit never judges.
 | ID | Deliverable | Headless test |
 |---|---|---|
 | TK-1 | Quiet scene overlay: `help` off for every scene run; scene line only (`live_ab.rs`) | `scene_overlay_is_one_line_without_global_info`: overlay text for a scene run has no `\n`, no "snow", "ash", "terrain", "cloud" |
-| TK-2 | `sf_scenekit` core: `Kit` RON types, validation, value/confirmation formatting | parse fixture; duplicate id, unknown tunable, quick key outside `Alt+1..9`, empty section each fail with a named error; `format_change("Poise","120","150")` equals `"Poise: 120 -> 150"` |
-| TK-3 | `sf_scenekit_bevy` panel from rows (generalising `cloud_lab/panel.rs`), tunable-bound slider/toggle/choice/readout | app with a kit of 4 rows spawns 4 widgets; setting a `SliderValue` writes the tunable and posts one toast; setting the tunable by console moves the widget; a drag is not pulled back |
+| TK-2 | `ol_scenekit` core: `Kit` RON types, validation, value/confirmation formatting | parse fixture; duplicate id, unknown tunable, quick key outside `Alt+1..9`, empty section each fail with a named error; `format_change("Poise","120","150")` equals `"Poise: 120 -> 150"` |
+| TK-3 | `ol_scenekit_bevy` panel from rows (generalising `cloud_lab/panel.rs`), tunable-bound slider/toggle/choice/readout | app with a kit of 4 rows spawns 4 widgets; setting a `SliderValue` writes the tunable and posts one toast; setting the tunable by console moves the widget; a drag is not pulled back |
 | TK-4 | Open/close chord, cursor and `PlayerMode` seam, pointer gating | chord press sets `paused` and cursor visible; second press restores the prior `paused` (also when it was already true); Esc closes |
 | TK-5 | Toast and scene line (one line, confirmation 3 s) | a change shows the toast text for `scenekit.toast_s` then clears; line never exceeds one line at 1440p width with 9 quick keys |
 | TK-6 | Collision guard: quick keys vs game keymap and dev keys, one test per scene kit found under `levels/` | for every `levels/*.kit.ron`: no quick key and not the open chord is in `mw_controls_bevy`'s default bindings or the dev set (fails when someone binds Alt+3 to a game action) |

@@ -1,4 +1,4 @@
-/* Theme `quiet`: the shared parts, by role (superfargoth/docs/specs/ui-style.md; the parts: sf_ui_screens `kit.rs`, `widgets.rs`). Kept by
+/* Theme `quiet`: the shared parts, by role (openlands/docs/specs/ui-style.md; the parts: ol_ui_screens `kit.rs`, `widgets.rs`). Kept by
    lane `menu`. Every size, gap and colour a screen may use is a token here or in theme.css; a screen's own file sets none of its own. */
 
 :root {

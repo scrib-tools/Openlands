@@ -1,4 +1,4 @@
-// sf_water_bevy: Swash's `sea_at` on the GPU (S3b; water-look doc 2.5, 3, 5): the swell in WGSL, one function for the
+// ol_water_bevy: Swash's `sea_at` on the GPU (S3b; water-look doc 2.5, 3, 5): the swell in WGSL, one function for the
 // open sea around a shore square and for the rim blend of our `SHORE` vertex. Verbatim from Swash
 // `src/ocean/seaSample.ts` (`SEA_WGSL`, `sea_at` `:82-168`) and `src/shaders/ocean.wgsl:222-233` (`ocean_attenuation`)
 // at commit `339d120` (MIT, Copyright (c) 2026 Zicore).
@@ -7,7 +7,7 @@
 // world numbers through `domain_size()`, `shelf_depth()`, `far_depth()`. Ours read them from `LocalSwell`
 // (`WaterParams::local_swell`), so the same function runs for any square: the level's `DOMAIN_SIZE`, `SHELF_DEPTH`,
 // `FAR_DEPTH` are uniforms. `scene_shelter` is 1 (no land in the swell's path, `shore-sim.md` "Local frame and
-// placement"). `sf_water::local_swell` is the CPU twin; `sf_shore_bevy::shaders::shore_sea` is the solver's copy.
+// placement"). `ol_water::local_swell` is the CPU twin; `ol_shore_bevy::shaders::shore_sea` is the solver's copy.
 
 struct LocalSwell {
     // wave: kx, kz, omega, phase; amp: amplitude times gain, c / h, direction x and z (`longwaves.ts:184-191`).
@@ -101,7 +101,7 @@ struct SeaSample {
 // groundswell at the peak period (ocean/longwaves.ts), with most of the energy. Inside the square all of
 // this is the shelf swell of the solver's rim.
 // ours (sea state into the square, `shore-sim.md` "Sea state at the rim"): the height gain beyond the rim, the CPU's
-// `sf_water::local_swell::envelope`: min(shoal Hf, gamma h) / min(Hf, gamma h_rim) written with reach = Hf / gamma (the
+// `ol_water::local_swell::envelope`: min(shoal Hf, gamma h) / min(Hf, gamma h_rim) written with reach = Hf / gamma (the
 // depth at which the unbroken rim swell breaks). 1 at the rim, `shoal` while nothing breaks; reach 0 = `shoal`.
 fn swell_envelope(shelf: f32, reach: f32, depth: f32, shoal: f32) -> f32 {
     if (reach <= 0.0) { return shoal; }
@@ -196,11 +196,11 @@ fn sea_at(ls: LocalSwell, xz: vec2<f32>, footprint: f32) -> SeaSample {
     return SeaSample(s.x * gain, s.yz * gain, s.w * gain * gain, v * gain);
 }
 
-// ours: crest-to-trough height over depth at which a single wave breaks (McCowan 1894), as `sf_water::local_swell`'s.
+// ours: crest-to-trough height over depth at which a single wave breaks (McCowan 1894), as `ol_water::local_swell`'s.
 const BREAKS_AT: f32 = 0.78;
 
 // ours: where the waves of `sea_at` break on the way in: (breaking ratio 0..1, phase of the local wave, 0 at its crest and falling
-// with time). CPU twin `sf_water::local_swell::sea_breaking`.
+// with time). CPU twin `ol_water::local_swell::sea_breaking`.
 fn sea_breaking(ls: LocalSwell, xz: vec2<f32>) -> vec2<f32> {
     let om = sea_wave(ls, 0).z;
     let shelf = shelf_depth(ls);
@@ -245,7 +245,7 @@ fn local_swell_earlier(ls: LocalSwell, dt: f32) -> LocalSwell {
 }
 
 // Swash `src/shaders/ocean.wgsl:222-233`; `k` is Swash's `ocean_tiles[c].w` (ours: `water.chop_k`, the typical
-// wavenumber of our cascade bands, `sf_water_bevy` `chop_k`).
+// wavenumber of our cascade bands, `ol_water_bevy` `chop_k`).
 fn ocean_attenuation(depth: f32, foam: f32, shelter: f32, k: vec4<f32>) -> vec4<f32> {
     let kd = min(k * max(depth, 0.0), vec4<f32>(20.0));
     let w = sqrt(kd * tanh(kd));

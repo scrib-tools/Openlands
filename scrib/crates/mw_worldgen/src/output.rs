@@ -171,7 +171,7 @@ pub fn read_meta(dir: &Path) -> Result<Meta, DumpError> {
 }
 
 /// The `worldgen-dump` command body: dump, write, and the printed report.
-pub fn run(db: &sf_records::RecordDb, out: &Path, bin_m: f32) -> Result<String, DumpError> {
+pub fn run(db: &ol_records::RecordDb, out: &Path, bin_m: f32) -> Result<String, DumpError> {
     let started = Instant::now();
     let dump = dump(db, bin_m)?;
     let meta = write(&dump, out)?;

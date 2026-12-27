@@ -45,7 +45,7 @@ pub trait ApiModule: Send + Sync + 'static {
     fn version(&self) -> semver::Version;
     /// Builds the module table in `lua`. The runtime makes it read-only.
     fn install(&self, lua: &Lua, cx: &InstallCx<'_>) -> mlua::Result<Table>;
-    /// Luau declarations for `.d.luau` generation: `declare sf_<name>: { ... }` plus any `type`
+    /// Luau declarations for `.d.luau` generation: `declare ol_<name>: { ... }` plus any `type`
     /// aliases the module's functions use.
     fn types(&self) -> &'static str;
     /// Method declarations this module adds to `Handle` (`function position(self): ...`), one
@@ -60,7 +60,7 @@ fn data_mut(lua: &Lua) -> mlua::Result<mlua::AppDataRefMut<'_, CtxData>> {
         .ok_or_else(|| mlua::Error::runtime("script context data missing"))
 }
 
-/// Logs through the `log` crate under target `sf_script`, prefixed with the context id.
+/// Logs through the `log` crate under target `ol_script`, prefixed with the context id.
 pub(crate) fn log_fn(lua: &Lua) -> mlua::Result<Function> {
     lua.create_function(|lua, args: Variadic<Value>| {
         let parts: Vec<String> = args
@@ -68,7 +68,7 @@ pub(crate) fn log_fn(lua: &Lua) -> mlua::Result<Function> {
             .map(|v| v.to_string().unwrap_or_else(|_| v.type_name().into()))
             .collect();
         let id = data_mut(lua)?.id.clone();
-        log::info!(target: "sf_script", "[{id}] {}", parts.join("\t"));
+        log::info!(target: "ol_script", "[{id}] {}", parts.join("\t"));
         Ok(())
     })
 }
@@ -136,7 +136,7 @@ impl ApiModule for CoreModule {
     }
     fn types(&self) -> &'static str {
         "type LoadInfo = {\n  reason: \"start\" | \"reload\" | \"restore\",\n  version: string,\n  old_version: string?,\n}\n\
-         declare sf_core: {\n  api_version: string,\n  mod_id: string,\n  version: string,\n  \
+         declare ol_core: {\n  api_version: string,\n  mod_id: string,\n  version: string,\n  \
          log: (...any) -> (),\n  random: (m: number?, n: number?) -> number,\n  \
          -- This mod's persistent plain-data table (saved, kept across hot reloads).\n  \
          storage: () -> { [any]: any },\n  \
@@ -194,7 +194,7 @@ impl ApiModule for EventsModule {
     }
     fn types(&self) -> &'static str {
         "type ActivatedPayload = { target: Handle, actor: Handle }\n\
-         declare sf_events: {\n  \
+         declare ol_events: {\n  \
          -- Engine facts (no colon: \"activated\", \"cell_loaded\", \"update\", ...) or mod events \"<mod_id>:<name>\".\n  \
          -- Return \"handled\" from an \"activated\" handler to suppress the default action.\n  \
          on: (name: string, handler: (payload: any) -> any) -> (),\n  \
@@ -265,7 +265,7 @@ impl ApiModule for TimersModule {
         Ok(t)
     }
     fn types(&self) -> &'static str {
-        "declare sf_timers: {\n  \
+        "declare ol_timers: {\n  \
          -- At context start: name a callback (timers are saved by name with plain-data payloads).\n  \
          register: (name: string, callback: (payload: any) -> ()) -> (),\n  \
          after: (seconds: number, name: string, payload: any?) -> number,\n  \

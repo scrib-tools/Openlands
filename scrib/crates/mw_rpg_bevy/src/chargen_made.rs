@@ -12,9 +12,9 @@
 use std::sync::Arc;
 
 use bevy_ecs::prelude::*;
-use sf_records::{RecordDb, RecordId, SourceId};
-use sf_rpg::chargen::FormValues;
-use sf_ui_bevy::{Toasts, UiLocalizer};
+use ol_records::{RecordDb, RecordId, SourceId};
+use ol_rpg::chargen::FormValues;
+use ol_ui_bevy::{Toasts, UiLocalizer};
 use tes3::esp::{AttributeId, Class, ClassData, ClassFlags, SkillId, Specialization};
 
 use crate::chargen::PlayerIdentity;
@@ -92,7 +92,7 @@ pub fn with_class(stats: &MwStats, class: &Class) -> MwStats {
 
 /// The living player `key` becomes the new character `identity` ([`crate::stats::apply_identity`]); where it names
 /// [`DRAFT`], `made` is the class and becomes a record first; when it cannot, the player is told.
-pub fn become_new(world: &mut World, key: sf_rpg::PlayerKey, mut identity: PlayerIdentity, made: Option<&Class>) -> Result<(), String> {
+pub fn become_new(world: &mut World, key: ol_rpg::PlayerKey, mut identity: PlayerIdentity, made: Option<&Class>) -> Result<(), String> {
     if let Some(class) = made.filter(|_| identity.class == RecordId::new(DRAFT)) {
         let made = crate::created::get_or_create(world, CLASS.0, CLASS.1, class);
         if made.is_err() {

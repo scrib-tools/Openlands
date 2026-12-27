@@ -1,20 +1,20 @@
 //! The level `ship`: one stands on a ship that rides the swell, and works it.
 
 use bevy::prelude::*;
-use sf_action_bevy::ActionBody;
-use sf_physics_bevy::{Physics, PhysicsBody};
-use sf_ship_bevy::sf_ship::{Controls, Trim};
-use sf_ship_bevy::{Helm, Ship};
-use sf_water::WaterQuery;
-use sf_water_host_bevy::Water;
+use ol_action_bevy::ActionBody;
+use ol_physics_bevy::{Physics, PhysicsBody};
+use ol_ship_bevy::ol_ship::{Controls, Trim};
+use ol_ship_bevy::{Helm, Ship};
+use ol_water::WaterQuery;
+use ol_water_host_bevy::Water;
 
 use crate::Run;
-use sf_sample::{Content, Player};
+use ol_sample::{Content, Player};
 
 #[test]
 fn one_stays_on_the_deck_of_a_ship_under_sail_on_the_swell_with_a_dry_hold() {
     let content = Content::load("ship").expect("it loads");
-    let ws = sf_world::WorldspaceId::new(&content.level.name);
+    let ws = ol_world::WorldspaceId::new(&content.level.name);
     let mut run = Run::new(content);
     // Under sail, as its crew would set it (that they can: the test below).
     run.frames(2);
@@ -130,8 +130,8 @@ impl Run {
 /// Off through the gap in the rail and back by the ladder, on either side of a ship that rides the swell.
 #[test]
 fn one_who_fell_off_climbs_back_aboard_by_the_ladder_on_either_side() {
-    use sf_controller::MoverMode;
-    use sf_action_bevy::Carried;
+    use ol_controller::MoverMode;
+    use ol_action_bevy::Carried;
     for side in [1.0_f32, -1.0] {
         let mut run = Run::new(Content::load("ship").expect("it loads"));
         run.frames(120);
@@ -164,7 +164,7 @@ fn one_who_fell_off_climbs_back_aboard_by_the_ladder_on_either_side() {
 /// The options' "wheel only": from the wheel alone the anchored ship is under way, and stops when one lets go.
 #[test]
 fn with_the_wheel_only_one_sails_and_stops_from_the_wheel() {
-    use sf_tunables_bevy::{SetBy, SetTunable};
+    use ol_tunables_bevy::{SetBy, SetTunable};
     let mut run = Run::new(Content::load("ship").expect("it loads"));
     run.app.world_mut().write_message(SetTunable::new("ship.wheel_only", "true", SetBy::Console));
     run.frames(120);

@@ -10,15 +10,15 @@ use std::time::Instant;
 use bevy::time::{Fixed, Time};
 use bevy_app::FixedUpdate;
 use glam::{DVec3, Vec3};
-use sf_ai::{
+use ol_ai::{
     AwarenessBand, PerceptClock, PerceptTarget, PerceptionProfile, PerceptionStates, SightCheck, SightPoint, resolve,
     sight_gain,
 };
-use sf_controller::{GroundHit, GroundProbe, MoverParams, ProbeQuery, SurfaceId};
-use sf_controller_bevy::Mover;
-use sf_coords::WorldPos;
-use sf_ids::{ActorKey, PlayerKey};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_controller::{GroundHit, GroundProbe, MoverParams, ProbeQuery, SurfaceId};
+use ol_controller_bevy::Mover;
+use ol_coords::WorldPos;
+use ol_ids::{ActorKey, PlayerKey};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use super::*;
 
@@ -138,7 +138,7 @@ pub(crate) fn expected_gain_seen(app: &App, obs: Entity, obs_at: Vec3, tgt_at: V
     let period = s.budget.sight_period_ticks(tick_s);
     let check = SightCheck {
         observer: wpos(obs_at).offset(Vec3::Y * EYE),
-        facing: sf_controller::forward(0.0),
+        facing: ol_controller::forward(0.0),
         target: wpos(tgt_at).offset(Vec3::Y * CHEST),
         seen_before: seen_recently(meter, PLAYER, tick, period),
         kept: meter.keeps(PLAYER, wpos(tgt_at), s.sight.keep_m),

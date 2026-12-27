@@ -14,10 +14,10 @@ use bevy_ecs::prelude::*;
 use bevy_log::{error, info};
 use bevy_time::{Fixed, Time};
 use bevy_transform::components::Transform;
-use sf_water::{Cascades, OpticsMap, SeaWind, ShoreField, ShoreSettings, ShoreWaves, SpectrumParams, WaterBody, WaterSource, WaveTwin, WetMask, WindInput, WorldspaceWater};
-use sf_water_bevy::{OceanSpectrum, OceanSurface, WaterRegionsInput, WaterShoreInput, WaterSurfFoam, WaterWind};
-use sf_world::Worldspace;
-use sf_world_bevy::WorldspaceRegistry;
+use ol_water::{Cascades, OpticsMap, SeaWind, ShoreField, ShoreSettings, ShoreWaves, SpectrumParams, WaterBody, WaterSource, WaveTwin, WetMask, WindInput, WorldspaceWater};
+use ol_water_bevy::{OceanSpectrum, OceanSurface, WaterRegionsInput, WaterShoreInput, WaterSurfFoam, WaterWind};
+use ol_world::Worldspace;
+use ol_world_bevy::WorldspaceRegistry;
 
 use crate::{SeaPlace, Water, step};
 

@@ -1,4 +1,4 @@
-//! The character window's host (ui-adapter.md U-P7): the player's sheet as `sf_ui_screens::sheet_screen` rows. Which
+//! The character window's host (ui-adapter.md U-P7): the player's sheet as `ol_ui_screens::sheet_screen` rows. Which
 //! stats, in which sections: `sf.stats.section` records (`records/character_sheet.ron`); names: the stat table's GMSTs; what a stat
 //! does: Fluent `stat-<key>-about`, a skill's words and its governing attribute: the content's `Skill` record. The level's row tells
 //! what the next level would give; while the menu may offer one, choosing it asks for the level-up as the pause menu does.
@@ -15,13 +15,13 @@ use bevy_enhanced_input::prelude::{Action, ActionEvents};
 use bevy_log::warn;
 use mw_controls_bevy::CharacterAction;
 use mw_game_core::player::HOST_KEY;
-use sf_records::{RecordDb, RecordId};
-use sf_stats_bevy::sf_stats::page::SheetSection;
-use sf_stats_bevy::sf_stats::{SheetRead, StatDef, StatIdx, StatOwner};
-use sf_stats_bevy::{StatIndex, StatRules, Stats};
-use sf_ui::{FluentArgs, FluentValue, Layer, Localizer};
-use sf_ui_bevy::{ScreenStackRes, UiLocalizer, UiRegistryRes, UiScreenRoot};
-use sf_ui_screens::{DetailBlock, DetailLine, LoadingScreen, ScreenSystems, SheetRow, SheetRowChosen, SheetScreen, SheetScreenModel, SheetSectionView, SheetTone};
+use ol_records::{RecordDb, RecordId};
+use ol_stats_bevy::ol_stats::page::SheetSection;
+use ol_stats_bevy::ol_stats::{SheetRead, StatDef, StatIdx, StatOwner};
+use ol_stats_bevy::{StatIndex, StatRules, Stats};
+use ol_ui::{FluentArgs, FluentValue, Layer, Localizer};
+use ol_ui_bevy::{ScreenStackRes, UiLocalizer, UiRegistryRes, UiScreenRoot};
+use ol_ui_screens::{DetailBlock, DetailLine, LoadingScreen, ScreenSystems, SheetRow, SheetRowChosen, SheetScreen, SheetScreenModel, SheetSectionView, SheetTone};
 use tes3::esp::{Birthsign, Class, GameSetting, GameSettingValue, Race, Skill};
 
 use crate::chargen::PlayerIdentity;

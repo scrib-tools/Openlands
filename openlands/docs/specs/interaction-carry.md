@@ -1,4 +1,4 @@
-# Interaction (a): moving and carrying (`sf_interaction`)
+# Interaction (a): moving and carrying (`ol_interaction`)
 
 Status: design 2026-11-11, updated 2026-11-25 (IN27; moved out of [interaction.md](interaction.md) for size). Part
 (a) of the interaction spec: its shared core (defs, claims, hand claims, events, tick and net rules, the
@@ -30,7 +30,7 @@ pub struct CarryClass { pub id: RecordId, pub clips: ClipFamily /* carry.one_han
   (the `Weapon Bone`-style attach of first-person.md "Held" and MG7a), hands on the def's grip points by IK, collision
   against the holder filtered (contact-pair filter, physics.md), the class's carry clip set. Throw: the class's throw
   clip releases the prop at its contact event with the built throw impulse (physics.md "Carry and throw").
-- **First person** (player): the built spring stays (`sf_physics` `carry.rs`: soft 6-DOF joint from a kinematic
+- **First person** (player): the built spring stays (`ol_physics` `carry.rs`: soft 6-DOF joint from a kinematic
   hand, force cap, drag when too heavy, throw impulse). Switching camera keeps the link; the prop blends to the socket
   or the spring target over `interact.carry.present_blend_s`.
 - **Mass and class gates**: `HolderLimits` (from strength, the adapter's) decide carry vs drag vs refuse for player
@@ -77,11 +77,11 @@ last (IN9).
 
 ### As built (IN35, 2026-12-03)
 
-- **Link.** `sf_interaction_bevy::HeldProp { prop, class, gates }` on the holder, beside the physics carrier's grab
+- **Link.** `ol_interaction_bevy::HeldProp { prop, class, gates }` on the holder, beside the physics carrier's grab
   (the one link: saves, net, AI and hand-overs read it; the name is the spec's, distinct from
-  `sf_character_bevy::HeldProp`, the equipped-item props). The game's `mw_interaction_bevy/src/held.rs` `link` puts it
+  `ol_character_bevy::HeldProp`, the equipped-item props). The game's `mw_interaction_bevy/src/held.rs` `link` puts it
   on the player body when the carrier grabs: the item is the pivot whose body it holds (`PhysicsStreaming::body`), its
-  class comes from the data layers' bindings on the pivot's new `sf_physics_bevy::ItemBase` (base record + model).
+  class comes from the data layers' bindings on the pivot's new `ol_physics_bevy::ItemBase` (base record + model).
 - **Class gates** are data: `sf.interact.carry_class` records (`speed_mul` 0.2-1.0, `can_sprint`, `can_roll`; a bad
   `speed_mul` is clamped with one issue) named by a use's `carry_class`; the `<class>.carry` use's gates are the link's.
   Replaces the illustrative `CarryClass` struct's role (its clips and hands are the use's now). Applied in both views by
@@ -92,7 +92,7 @@ last (IN9).
   `mw_player_bevy/src/held.rs`) feeds the runtime the
   drawn skeleton's hand and body-point bones and the use clip's marks and playhead, plays the clip on the graph's
   upper (or full, the use's `layer`) montage slot, and after the graph evaluates puts the prop on this frame's hand bone
-  (`HeldAttach`): `sf_physics::Carrier::set_attached` makes the carried body kinematic on that pose (no spring, no
+  (`HeldAttach`): `ol_physics::Carrier::set_attached` makes the carried body kinematic on that pose (no spring, no
   break check; drop and throw take the pose's velocity), and it is drawn there. First person, a drag or no carry use:
   the spring. A camera switch sends `StopUse` (new: ends a run as `UseOutcome::Stopped`, no rules) or starts the use
   again; the grab and the `HeldProp` stay. The prop moves between the two over `interact.carry.present_blend_s`
@@ -100,9 +100,9 @@ last (IN9).
   world origin (`UseSpace`); hand IK targets go back to character space with the frame their bones were sampled in, so
   the body's move between frames never drags the hand. A use ending on its own releases through the carrier
   (`CarryInput::Release { velocity }`: dropped with the hand's velocity × `interact.use.drop_velocity_mul`).
-- **Fingers.** A post-pose step in the framework: `sf_anim_bevy::PoseOverride` (joint local rotations slerped over the
+- **Fingers.** A post-pose step in the framework: `ol_anim_bevy::PoseOverride` (joint local rotations slerped over the
   graph's pose by weight, after Evaluate, before the bones are written); the host resolves each grip's
-  `sf.anim.hand_pose` on the body's skeleton (`sf_interaction_bevy::hand_pose_rotations`: rest × delta, the left hand
+  `sf.anim.hand_pose` on the body's skeleton (`ol_interaction_bevy::hand_pose_rotations`: rest × delta, the left hand
   through the family's `mirror` map; a clip pose source is reported, not built). No graph layer and no `mw_graphs`
   change: any host and any skeleton use it the same way.
 - **Not built:** drag in third person keeps the spring (the drag clip and hand IK are IN6's furniture); `stow` drops;
@@ -120,9 +120,9 @@ last (IN9).
 
 ### As built (IN9a NPC held props, 2026-12-03)
 
-- **The same link.** A walker asked `sf_people_bevy::npc_hold::HoldProp { holder, prop }` gets a physics `Holder`
+- **The same link.** A walker asked `ol_people_bevy::npc_hold::HoldProp { holder, prop }` gets a physics `Holder`
   on first use (limits from the pack's default Strength: NPC attributes do not reach physics yet) and its carrier
-  grabs the item's body directly (new `sf_physics_bevy::CarryInput::GrabBody { holder, body }`, no pick ray). The
+  grabs the item's body directly (new `ol_physics_bevy::CarryInput::GrabBody { holder, body }`, no pick ray). The
   link is the player's (`HeldProp`, class and gates from the data); the carry use starts at once and the shared host
   (`mw_walkers_bevy/src/held_host.rs` `HeldHostPlugin`: sample, clip, place, fingers; each host writes its body's
   `HeldDrawn`) puts the prop on the walker's hand, kinematic, never the spring. `LetGo { holder, at: None }` puts it
@@ -138,7 +138,7 @@ last (IN9).
 
 ### As built (IN45 Give, 2026-12-03)
 
-- **One link, handed over.** `sf_people_bevy::npc_hold::GiveProp { giver, receiver }`: the giver's
+- **One link, handed over.** `ol_people_bevy::npc_hold::GiveProp { giver, receiver }`: the giver's
   `CarryInput::Release` (at rest) then the receiver's `CarryInput::GrabBody` of the same body, the same frame
   (`apply_inputs` reads them in order), so the prop is never loose and never held twice. Any two holders: walkers and
   the player body (its `Holder`); the receiver's link (IN35 player, IN9a walker) starts its own carry use, the giver's
@@ -153,7 +153,7 @@ last (IN9).
 ### As built (IN6a furniture promotion, 2026-12-03)
 
 - **Only what the pull-out needs** (IN9b): a static furniture placement becomes a kinematic body its owner moves; no
-  player carry or drag of furniture (rest of IN6). Framework `sf_interaction_bevy::furniture` (`physics` feature):
+  player carry or drag of furniture (rest of IN6). Framework `ol_interaction_bevy::furniture` (`physics` feature):
   the game lists its movable R0 pieces in `Furniture` (worldspace, streaming cell, placement) and unlists them with
   `furniture::leave` before the physics hook removes the body. `PromoteFurniture { placement }` turns the `Fixed`
   body kinematic (`PhysicsWorld::set_fixed_kinematic`, new) and writes `PromoteToEntity` for its cell (static-scene
@@ -193,7 +193,7 @@ holder are untouched. A cell that is not Active takes nothing: the piece stays i
 - **Only what IN9c needs:** a listed piece becomes a dynamic body a carrier grabs, and rests again on sleep; the
   player's furniture carry and drag input stays open (rest of IN6). `LoosenFurniture { placement }` (framework
   `furniture.rs`, `FurnitureSystems::Drive`): a `Resident` or `Rested` piece's `Fixed` body goes dynamic
-  (`PhysicsWorld::set_fixed_dynamic`, sf_physics, additive: a mesh collider becomes its **convex hull**, as every
+  (`PhysicsWorld::set_fixed_dynamic`, ol_physics, additive: a mesh collider becomes its **convex hull**, as every
   shipped engine requires of dynamic bodies, mesh against mesh having no contacts; awake, CCD on) and moves to the
   props' layer (a static layer meets no static); a resident one is promoted to an entity as in IN6a. State
   `PieceState::Loose { body, layer }`. Refused `NotListed`, `NoBody`, `NotStatic` (a use moves it).
@@ -205,7 +205,7 @@ holder are untouched. A cell that is not Active takes nothing: the piece stays i
   `HELD` layer, and asleep is fixed where it lies (mesh and static layer back), `Rested`; then as IN6a: slots follow
   (`IndexChange::Move`; the claims test their tolerances), overlay `move_to`, one `FurnitureRested`. `leave` fixes a
   loose piece where it stands and writes the overlay.
-- **NPC hold** (`sf_people_bevy/src/npc_hold.rs`): `HoldProp`'s prop may be a piece's `FurniturePivot`; the
+- **NPC hold** (`ol_people_bevy/src/npc_hold.rs`): `HoldProp`'s prop may be a piece's `FurniturePivot`; the
   pending hold loosens it once and grabs it (`GrabBody`) when it is loose; a refused loosen refuses the hold. The
   link takes the class from the furniture registry (`held_host::class_prop`); the class's `carry` use (pack:
   `chair.carry`, `stool.carry`) puts it on the hands, kinematic. `LetGo { at }` puts it upright on the spot; it
@@ -216,7 +216,7 @@ holder are untouched. A cell that is not Active takes nothing: the piece stays i
 ### As built (IN9b chair pull-out, NPC side, 2026-12-03)
 
 - **The pull-out is a use, chained to the seat by data.** The slot's object is a listed movable piece (IN6a); its
-  class's use whose `then` is `slot:<the slot's verb>` leads in (`sf_interaction_bevy::furniture::lead_in`: the
+  class's use whose `then` is `slot:<the slot's verb>` leads in (`ol_interaction_bevy::furniture::lead_in`: the
   pack's `chair.pull_out`), and that use's new `on_leave` field names the use that undoes it after the exit
   (`chair.push_in`, slide `+z` 0.4 m; `sf.interact.use` `on_leave`, validated like `then`). This replaces the
   2026-11-11 `pre_move: Slide` on the entrance: the slide is the use's prop track (OU2), so it follows the clip's
@@ -227,20 +227,20 @@ holder are untouched. A cell that is not Active takes nothing: the piece stays i
   the use's frame is the seat's facing; when the use ends the moves stop and the piece rests. `keep_claims`: the
   rest re-anchors the claims (`InteractionFrames::reanchor`) instead of ending them (`OwnerMoved`, 0.25 m default):
   the user's own claim on the seat survives its own pull.
-- **Walker host** (`sf_people_bevy/src/lead_in.rs`, called from `slot_use.rs`): on arrival (claim occupied) the
+- **Walker host** (`ol_people_bevy/src/lead_in.rs`, called from `slot_use.rs`): on arrival (claim occupied) the
   walker runs the lead-in through the shared held host (use space at the chair's body, prop frame = the seat
   slot's facing, bounds = the body's box seen from that frame, `bounds_in`), stands facing the chair, and starts the
   sit pose once the use ended and the chair rested where the index has it (the slot frame moved with it). After the
   exit it runs `on_leave` from where it stands and reports the exit (releasing the claim) once the chair rested. A
   lead-in cut short (pre-empted) is stopped where it is. **No clip on the body's graph: the walker warns and sits on
   the unmoved chair** (an untimed slide would jump and never release).
-- **Player side** (2026-12-03): the framework's pose-slot default (`sf_interaction_bevy/src/seat.rs`, module docs
+- **Player side** (2026-12-03): the framework's pose-slot default (`ol_interaction_bevy/src/seat.rs`, module docs
   "Lead-in"; `physics` feature) looks the lead-in up once on the grant (`lead_of`: listed piece, class use whose
   `then` is the slot's verb) and, instead of the aim, puts a `SeatLead { slot, use_id, seat, leave, done }` on the
   user (phase `LeadIn`, report `LeadIn`); the seat is offered (entry side picked on the moved chair) once the host
   wrote `done`. A lead-in that ran leaves its `on_leave` for the exit: `SeatExited` puts the undo in a new
   `SeatLead` (phase `LeadOut`, report `LeadOut`) and the `Release` and `Exited` wait for its `done`. A use dropped
-  while a lead runs removes it. The host is the walkers' (`sf_people_bevy::lead_in::seat_leads::<B: LeadBody>`, the
+  while a lead runs removes it. The host is the walkers' (`ol_people_bevy::lead_in::seat_leads::<B: LeadBody>`, the
   same `LeadIns` start/poll/stop): the player registers it over its avatar feed (`mw_player_bevy/src/held.rs`), so
   the same no-clip rule holds (warns naming the family, sits on the unmoved chair; `done: Some(false)`, no undo).
   The player's input is not locked while the pull-out plays (the body can walk off; the seat is then offered from
@@ -254,7 +254,7 @@ holder are untouched. A cell that is not Active takes nothing: the piece stays i
   `chair.pull_out` and `chair.push_in` at `(0, 0, -0.85)`, yaw 0, grips swapped for a user behind the backrest
   (`left` at `back_top` +0.18 x, `right` -0.18 x, palm rotations with them), all Guess (clip session 2026-12-03).
   Clips are authored in place: walkers take no clip root motion.
-- **Walkers** (`sf_people_bevy/src/slot_use.rs`, `sf_people_bevy/src/lead_in.rs` `LeadIns::plan`): the lead-in is planned when the
+- **Walkers** (`ol_people_bevy/src/slot_use.rs`, `ol_people_bevy/src/lead_in.rs` `LeadIns::plan`): the lead-in is planned when the
   entrance is picked (no clip of its family: no plan, warned, the walker goes straight to the entrance); with a
   spot on the navmesh the approach corridor goes to the spot, the use runs there facing the spot's yaw, then the
   walker walks to the entrance picked again on the moved chair's frame and sits. After the exit it walks to the same
@@ -262,7 +262,7 @@ holder are untouched. A cell that is not Active takes nothing: the piece stays i
   path: the use runs where the walker stands.
 - **Seat users** (`seat_leads`): the body is aligned onto the spot first (`SeatLeadAlign`; a straight kinematic move
   of the `ActionBody` / mover at `interact.use.align_mps`, turning at `interact.use.align_turn_dps`, both Guess, wired
-  and catalogued with `sf_interaction_bevy::TUNABLES`): UE's motion-warp alignment to an interaction's start pose.
+  and catalogued with `ol_interaction_bevy::TUNABLES`): UE's motion-warp alignment to an interaction's start pose.
   The seat is then offered from the spot, so the action layer's sit approach walks to the moved entrance.
 - **Not built:** the alignment is straight, not pathed (a user in front of the chair glides around it, through its
   collider); the player's input is not locked while aligning.
@@ -285,7 +285,7 @@ guard never reach the chooser (no swing, no guard). Industry comparison: Dragon'
 "Release" with E drops at your feet, a mouse button throws (allthings.how, "How to grab and carry ... on PC", read
 2026-12-01); Half-Life 2's gravity gun drops gently on Secondary Fire and throws hard on Primary Fire
 (uhs-hints.com/uhsweb/hints/halflife2/633, read 2026-12-01). The first-person spring and the third-person `HeldProp`
-both take these keys. **As built (2026-12-01):** shell `sf_interaction_bevy/src/focus.rs` (`class_second`,
+both take these keys. **As built (2026-12-01):** shell `ol_interaction_bevy/src/focus.rs` (`class_second`,
 `class_slots`); game `mw_interaction_bevy/src/carry.rs` (hide focus, put down, grab) + `input.rs`
 (`def_less_words`); `mw_walkers_bevy/src/physics.rs` `carry_commands`; HUD `mw_player_bevy/src/hud.rs`
 `carry_prompt`. The free camera keeps the dev keys (hold left mouse, `V`). Grab uses the carrier's own view ray, as the

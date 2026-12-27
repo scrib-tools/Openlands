@@ -29,7 +29,7 @@ Ours is Overgrowth's rule (it needs no clip, so every rig and mod has it) with t
 
 ## Reuse check
 Bevy has no foot placement. Nothing to link: ALS is Unreal C++, Overgrowth a script of its engine. The rule is small and belongs to the one owner of
-the feet, `FootPlacement` (`sf_anim_graph/src/procedural.rs`), beside its locks. Ideas only, no code taken over. In the engine already: locks, `hold`, probes,
+the feet, `FootPlacement` (`ol_anim_graph/src/procedural.rs`), beside its locks. Ideas only, no code taken over. In the engine already: locks, `hold`, probes,
 distance-matched players, `stop.rs`; the clips of 3 are the owner's kept takes (ANIM-21).
 
 ## Owner
@@ -45,13 +45,13 @@ stops and pivots wanted; 2026-12-08, the turn clips: "it's good but they have th
 - Tunables `anim.steps.*`: `on`, `min_m` (under it the foot just stays), `time_s`, `height` (share of the way), `height_max_m`.
 - Presentation only: nothing reaches the tick state.
 
-### As built (2026-12-25, `sf_anim_graph/src/foot_steps.rs`)
+### As built (2026-12-25, `ol_anim_graph/src/foot_steps.rs`)
 - *Wait* and *rest* are one state, a foot on its spot; each update asks anew whether it has to go. At most a third of the legs is in the air (one of two).
 - A switch with every foot off the ground (a landing) starts no steps. A foot whose heel is up stands on its toe, not its ankle.
 - A foot twisted 70 degrees (twice `hold_angle`) under a fast turn goes at once, as a stretched leg does.
 - The end goes on at the drawn foot's own speed: let go from rest, the glide took it over at twice the change of speed.
 
-## Design of 2, as built (2026-12-25, `sf_anim_graph/src/instance/starts.rs`)
+## Design of 2, as built (2026-12-25, `ol_anim_graph/src/instance/starts.rs`)
 Switch `anim.steps.start_phase`, off. Decided by the agents, owner to confirm.
 - When: a looping gait's first update, no gait and no member of its sync group before it, a foot on the ground in the last pose. Walk <-> run keeps its join.
 - What: the cycle is sampled at 32 poses once; of 64 points the one with the least squared foot distance wins (Holden's measure, over one cycle). A foot in the air counts
@@ -59,7 +59,7 @@ Switch `anim.steps.start_phase`, off. Decided by the agents, owner to confirm.
 - The first swing lacks the rise the cycle had before that point, so the foot is lifted over its way by the settle step's rule (`height`, `height_max_m`), at the clip's own pace.
 - A tie keeps the first point found, so a crowd's variety holds. Under a `Mirror` node: as before.
 
-## Design of 3: the engine's half, as built (2026-12-25, `sf_anim_graph/src/instance/parts.rs`)
+## Design of 3: the engine's half, as built (2026-12-25, `ol_anim_graph/src/instance/parts.rs`)
 Decided by the agents, owner to confirm. The game's half is below.
 - The first and the last step are states, each one distance-matched `Clip` cut from the gait's own clip (`Start` curve before the loop, `Stop` after it).
 - `WayFits(share)` (condition): the metres gone or left lie on the target's curve within that first share of its moving time, and the body goes the way
@@ -71,8 +71,8 @@ Decided by the agents, owner to confirm. The game's half is below.
 - A part that is an optional clip and has no distance curve (cooked in place) drops as a missing clip does.
 
 ### The game's half, as built (2026-12-25)
-- Switch `anim.steps.clip_parts`, off; a graph names it by a parameter's `switch` (`sf_anim_bevy/src/param_switch.rs`).
-- Metres: `sf_controller_bevy/src/way.rs` `WayMeter`, one for walkers (`feed_animators`) and the player (`mw_player_bevy/src/avatar.rs`): gone since the body
+- Switch `anim.steps.clip_parts`, off; a graph names it by a parameter's `switch` (`ol_anim_bevy/src/param_switch.rs`).
+- Metres: `ol_controller_bevy/src/way.rs` `WayMeter`, one for walkers (`feed_animators`) and the player (`mw_player_bevy/src/avatar.rs`): gone since the body
   stood; left = `stop_offset` with the ground's springs, and what the drawn root is behind the mover. It counts only while the intent asks for no motion.
 - Curves: `mw_anim::distance_rules`, for the `@head` and `@tail` of walk, run and sneak groups. The next bake cooks them (both rule versions 5).
 - Rows: `mw_humanoid.animgraph.ron`, states `walk_off.*` and `walk_out.*` for the stances `none`, `1h`, `2w` and the first step of `2c`, whose walks begin and end in

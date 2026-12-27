@@ -39,7 +39,7 @@ Facts only, from the stock 0.20.0 source (`~/.cargo/registry/src/*/<crate>-0.20.
   filter per joint), and `prepare_skins` writes the whole staging buffer every frame (it must: after the swap,
   `current_buffer` holds the data of two frames ago). Propagation (stock and our big_space path) assigns
   `GlobalTransform` to a whole dirty subtree, so `Changed` also fires for equal values.
-- Patch CW-7 (vendor README, `superfargoth patch (own, CW-7: skip unchanged skins)`, opt-in main-world
+- Patch CW-7 (vendor README, `openlands patch (own, CW-7: skip unchanged skins)`, opt-in main-world
   `SkinUploadSettings` `skin.rs:207`): a block is walked only if its joints' common ancestor has `GlobalTransform`
   or `TransformTreeChanged` changed (`QuerySkinTree` :973, gate in `extract_changed_joints_inner` :690; needs
   `StaticTransformOptimizations::Enabled`); a walked block counts as changed only if a matrix differs from staging;

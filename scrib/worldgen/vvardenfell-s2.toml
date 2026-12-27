@@ -1,6 +1,6 @@
-# WG-S2 look test: Vvardenfell at S = 10 (specs: superfargoth/docs/specs/worldgen.md, bevyrrowind/docs/specs/worldgen-adapter.md).
-# Run from the repo root:  target/release/scrib-worldgen run bevyrrowind/worldgen/vvardenfell-s2.toml
-# Input: the WG-S1 guide (`bevyrrowind worldgen-dump --out target/worldgen/vvardenfell`), derived from the player's
+# WG-S2 look test: Vvardenfell at S = 10 (specs: openlands/docs/specs/worldgen.md, scrib/docs/specs/worldgen-adapter.md).
+# Run from the repo root:  target/release/scrib-worldgen run scrib/worldgen/vvardenfell-s2.toml
+# Input: the WG-S1 guide (`scrib worldgen-dump --out target/worldgen/vvardenfell`), derived from the player's
 # install, never shipped. Output: target/worldgen/s2/ (README.md there has the numbers).
 # Every value: { v, unit, min, max, source }. `Guess` = not measured yet; the owner's rating of this test settles them.
 

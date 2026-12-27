@@ -1,7 +1,7 @@
 //! `AI10c3b3`: the real [`rehome_crossers`] against a real `Streaming` (`WorldStreamingPlugin` over
 //! an in-memory index, the actor class spawner wrapped in `ActorPoseHook`), so the body's survival
 //! of its home cell's unload and the absence of a twin at its reload are the runtime's, not a
-//! stand-in's. The recipe (rings, anchors, levels) is `sf_world_bevy`'s `two_cells` test fixture.
+//! stand-in's. The recipe (rings, anchors, levels) is `ol_world_bevy`'s `two_cells` test fixture.
 
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, PoisonError};
@@ -15,17 +15,17 @@ use bevy_mesh::MeshPlugin;
 use bevy_pbr::StandardMaterial;
 use bevy_time::TimePlugin;
 use bevy_transform::components::Transform;
-use sf_action_bevy::ActionBody;
-use sf_character::OutfitKey;
-use sf_character_bevy::{CharacterBody, CharacterPlacement, OutfitCacheKey, SmoothBodies};
-use sf_controller_bevy::{Mover, MoverParams};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_world::{
+use ol_action_bevy::ActionBody;
+use ol_character::OutfitKey;
+use ol_character_bevy::{CharacterBody, CharacterPlacement, OutfitCacheKey, SmoothBodies};
+use ol_controller_bevy::{Mover, MoverParams};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_world::{
     IndexParams, IndexedPlacement, Level, MemoryIndex, Partition, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, RingConfig, RingRadii,
     SchedulerConfig, WorldspaceId,
 };
-use sf_world_bevy::big_space::prelude::FloatingOrigin;
-use sf_world_bevy::{
+use ol_world_bevy::big_space::prelude::FloatingOrigin;
+use ol_world_bevy::{
     ActiveWorldspace, PlacementSpawner, PlacementSpawners, SpawnCx, StreamCell, Streaming, StreamingAnchor, StreamingConfig, StreamingSystems,
     WorldIndexSource, WorldOverlay, WorldStreamingPlugin, WorldspaceRegistry, to_grid,
 };
@@ -116,10 +116,10 @@ fn scene() -> Scene {
     let params = IndexParams { far_min_radius: f32::MAX, ..IndexParams::default() };
     assert_eq!(params.partition, PARTITION);
     let placements = std::iter::once(actor(ID, HOME_X)).chain(FILLERS.iter().map(|(id, x)| actor(*id, *x)));
-    let (pages, _) = sf_world::build_pages(&params, placements, &|_| None);
-    let directory = sf_world::build_directory(ws(), &params, &pages);
+    let (pages, _) = ol_world::build_pages(&params, placements, &|_| None);
+    let directory = ol_world::build_directory(ws(), &params, &pages);
     let mut index = MemoryIndex::new();
-    index.insert(&sf_world::WorldIndex { directory, pages, stats: sf_world::IndexStats::default() });
+    index.insert(&ol_world::WorldIndex { directory, pages, stats: ol_world::IndexStats::default() });
 
     let ring = RingRadii::new(20.0, 30.0);
     let rings = RingConfig { active: ring, near: ring, far: RingRadii::new(100.0, 120.0), ..RingConfig::default() };

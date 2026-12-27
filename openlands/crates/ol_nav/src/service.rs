@@ -1,6 +1,6 @@
 //! The path query service (nav.md "Routing", "Query service"; NV6): requests in a priority queue
 //! feed sliced [`PathJob`]s under a node budget, and results land at the next tick boundary in
-//! [`RequestId`] order. Bevy-free: `sf_nav_bevy` runs it on the fixed tick against `NavMeshes`.
+//! [`RequestId`] order. Bevy-free: `ol_nav_bevy` runs it on the fixed tick against `NavMeshes`.
 //!
 //! - **Requests** are `(RequestId = (ActorKey, seq), class, from, goal, filter, priority, tick)`:
 //!   [`QueryService::request`] stamps the id; `seq` is the service's submission counter, unique
@@ -39,8 +39,8 @@ use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 
 use glam::Vec3;
-use sf_ids::ActorKey;
-use sf_world::Location;
+use ol_ids::ActorKey;
+use ol_world::Location;
 
 use crate::{
     AgentClassId, Goal, JobState, NavBackend, NavError, NavRing, PathJob, PathQuery, PathResult,
@@ -82,7 +82,7 @@ impl PathPriority {
     }
 }
 
-/// The service's per-tick caps (the host binds them from tunables, `sf_nav_bevy`).
+/// The service's per-tick caps (the host binds them from tunables, `ol_nav_bevy`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct QueryBudget {
     /// Expansions per job slice at most (Detour's `maxIter`).

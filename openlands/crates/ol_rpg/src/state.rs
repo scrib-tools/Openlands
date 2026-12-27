@@ -1,7 +1,7 @@
 //! World and character state, commands and events (rpg.md "Commands and events").
 
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
+use ol_records::RecordId;
 use thiserror::Error;
 
 use crate::equip::Loadout;

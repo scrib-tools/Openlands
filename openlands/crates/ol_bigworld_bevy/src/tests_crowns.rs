@@ -3,9 +3,9 @@
 use std::sync::Arc;
 
 use bevy_math::{DVec3, Vec3};
-use sf_coords::WorldPos;
-use sf_fx::{Crown, SheddingCrowns};
-use sf_records::RecordId;
+use ol_coords::WorldPos;
+use ol_fx::{Crown, SheddingCrowns};
+use ol_records::RecordId;
 
 use crate::tests_near::{World, world};
 use crate::{CanopyForest, ForestSheds};
@@ -40,7 +40,7 @@ fn the_near_trees_that_shed_are_listed_while_somebody_wants_them() {
     // Every one stands where a tree of the forest does, and is as large.
     let of = w.app.world().resource::<CanopyForest>().clone();
     let mut trees = Vec::new();
-    for key in [(0, 0), (0, 1), (1, 0), (1, 1)].map(|(x, z)| sf_bigworld::TileKey::new(x, z)) {
+    for key in [(0, 0), (0, 1), (1, 0), (1, 1)].map(|(x, z)| ol_bigworld::TileKey::new(x, z)) {
         let first = trees.len();
         of.source.tile(key, 256.0, &mut trees);
         for t in &mut trees[first..] {
@@ -59,7 +59,7 @@ fn the_near_trees_that_shed_are_listed_while_somebody_wants_them() {
         assert!(c.middle.to_f64().distance(eye) <= f64::from(REACH) + 0.01);
         assert!(c.ground.1.distance(Vec3::new(-0.5, 1.0, 0.0).normalize()) < 1e-3, "{}", c.ground.1);
     }
-    let within = |t: &&sf_bigworld::Instance| {
+    let within = |t: &&ol_bigworld::Instance| {
         let up = Vec3::Y * (20.0 - 4.5) * t.scale;
         t.species == 1 && (Vec3::from(t.pos) + up).distance(eye.as_vec3()) < REACH - 0.01
     };

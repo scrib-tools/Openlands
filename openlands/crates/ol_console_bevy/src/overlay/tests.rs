@@ -9,7 +9,7 @@ use bevy_shape::{Cuboid, Ray3d};
 use bevy_transform::TransformPlugin;
 use bevy_transform::components::Transform;
 use bevy_ui::{ComputedNode, Display, Node, UiGlobalTransform};
-use sf_console::VarSpec;
+use ol_console::VarSpec;
 
 use super::*;
 use crate::{ConsoleAppExt, ConsolePlugin, PickHit};
@@ -564,7 +564,7 @@ fn a_click_through_the_window_reaches_the_pickers() {
         .spawn((Camera3d::default(), seen_by(0), Transform::from_translation(eye)));
     // A portrait's camera and the interface's, both drawn later.
     app.world_mut()
-        .spawn((Camera3d::default(), sf_view_bevy::Offscreen, seen_by(5)));
+        .spawn((Camera3d::default(), ol_view_bevy::Offscreen, seen_by(5)));
     app.world_mut().spawn((seen_by(9), Transform::default()));
     app.update();
 

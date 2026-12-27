@@ -1,7 +1,7 @@
 //! What a player changes while arranging the HUD (ui.md "HUD layout", edit mode): the draft over the arrangement in use, its
-//! undo, and the tunables of the screen. Plain logic, no engine; the screen is `sf_ui_screens::hud_edit`.
+//! undo, and the tunables of the screen. Plain logic, no engine; the screen is `ol_ui_screens::hud_edit`.
 
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 use crate::hud_layout::{HudLayoutDef, HudPlace};
 

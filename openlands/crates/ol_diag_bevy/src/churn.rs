@@ -66,7 +66,7 @@ fn asset_churn<A: bevy_asset::Asset>(
     });
     for (name, count) in names.iter().zip(n) {
         if count > 0 {
-            counters.add_named(name, sf_diag::unit::COUNT, f64::from(count));
+            counters.add_named(name, ol_diag::unit::COUNT, f64::from(count));
         }
     }
 }
@@ -86,10 +86,10 @@ impl Plugin for PipelineChurnPlugin {
     fn build(&self, _app: &mut App) {}
 
     fn finish(&self, app: &mut App) {
-        // `DiagCounters` (inserted by `SfDiagPlugin::build`) is one shared
+        // `DiagCounters` (inserted by `OlDiagPlugin::build`) is one shared
         // registry: the render world reports into the same `Arc`.
         let Some(counters) = app.world().get_resource::<DiagCounters>().cloned() else {
-            log::warn!("sf_diag: PipelineChurnPlugin needs SfDiagPlugin first");
+            log::warn!("ol_diag: PipelineChurnPlugin needs OlDiagPlugin first");
             return;
         };
         let Some(render_app) = app.get_sub_app_mut(bevy_render::RenderApp) else {
@@ -115,18 +115,18 @@ fn pipeline_churn(
         if total > *known {
             counters.add_named(
                 "pipelines/created",
-                sf_diag::unit::COUNT,
+                ol_diag::unit::COUNT,
                 (total - *known) as f64,
             );
         }
-        counters.set_named("pipelines/waiting", sf_diag::unit::COUNT, waiting as f64);
-        counters.set_named("pipelines/total", sf_diag::unit::COUNT, total as f64);
+        counters.set_named("pipelines/waiting", ol_diag::unit::COUNT, waiting as f64);
+        counters.set_named("pipelines/total", ol_diag::unit::COUNT, total as f64);
     }
     *known = total;
 }
 
 /// Adds the churn counters available in this build: entities are always
-/// recorded by `SfDiagPlugin`; this adds pipelines (feature `render`).
+/// recorded by `OlDiagPlugin`; this adds pipelines (feature `render`).
 /// Asset churn is per type: add [`AssetChurnPlugin`] for each.
 #[derive(Default)]
 pub struct ChurnPlugin;

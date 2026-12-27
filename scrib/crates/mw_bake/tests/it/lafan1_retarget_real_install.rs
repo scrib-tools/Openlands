@@ -21,9 +21,9 @@ use std::fmt::Write as _;
 use glam::{Affine3A, Quat, Vec3};
 use mw_bake::sources::AnimSources;
 use mw_install::MorrowindInstall;
-use sf_anim::{AnimSource, BoundSource, Retargeter, Skeleton, SkeletonRules, Trs};
-use sf_character::{HumanoidBone as B, RetargetOptions, RigMap};
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim::{AnimSource, BoundSource, Retargeter, Skeleton, SkeletonRules, Trs};
+use ol_character::{HumanoidBone as B, RetargetOptions, RigMap};
+use ol_vfs::{Vfs, VfsPath};
 
 const TARGET: &str = "meshes/base_anim.nif";
 const GET_UPS: [&str; 4] = ["getup.supine", "getup.prone", "getup.side_left", "getup.side_right"];
@@ -124,7 +124,7 @@ fn install() -> Option<Vfs> {
     Some(mw_vfs::mount_install(&install, Vfs::builder()).unwrap().vfs)
 }
 
-fn target_side(vfs: &Vfs) -> (Side, sf_anim::RetargetRig) {
+fn target_side(vfs: &Vfs) -> (Side, ol_anim::RetargetRig) {
     let bytes = vfs.read(&VfsPath::new(TARGET).unwrap()).unwrap();
     let skeleton = mw_anim::rig::skeleton(&mw_nif::load(&bytes).unwrap()).unwrap();
     let map = mw_anim::rig::humanoid(&skeleton).unwrap().map;
@@ -142,14 +142,14 @@ fn import(sources: &AnimSources, source: &str, file: &str) -> Option<AnimSource>
     Some(importer.import(&path, &std::fs::read(real).unwrap()).unwrap())
 }
 
-fn rig(src: &AnimSource, target: (Side, sf_anim::RetargetRig)) -> Rig {
+fn rig(src: &AnimSource, target: (Side, ol_anim::RetargetRig)) -> Rig {
     let rules = SkeletonRules { root_motion_joint: src.root_motion.clone(), ..SkeletonRules::default() };
     let (skeleton, _) = Skeleton::with_rules(src.skeleton.as_ref().unwrap(), &rules).unwrap();
     let (map, source_rig) = mw_bake::anim::library_rig(&skeleton, "lafan1").expect("a humanoid source rig");
     let (target, target_rig) = target;
     let retargeter = Retargeter::new(&skeleton, &source_rig, &target.skeleton, &target_rig).unwrap();
     let target_ref = model_of(&target.skeleton, retargeter.target_retarget_pose()).iter().map(rot).collect();
-    let (_, align) = sf_character::auto_align(&skeleton, &map);
+    let (_, align) = ol_character::auto_align(&skeleton, &map);
     let report = format!("source auto-align: facing {:.1}°, {} joints rotated", align.facing_correction_deg, align.rotated.len());
     Rig { source: Side { skeleton, map }, target, retargeter, target_ref, report }
 }

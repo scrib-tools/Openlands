@@ -1,9 +1,9 @@
-// sf_character_bevy: the view model's prepass vertex stage (first-person.md "View model", FP-2b;
+// ol_character_bevy: the view model's prepass vertex stage (first-person.md "View model", FP-2b;
 // `ViewModelMaterial`, `MaterialExtension::{prepass_vertex_shader, deferred_vertex_shader}`).
 //
 // A copy of Bevy's `bevy_pbr` `prepass/prepass.wesl` `vertex` (and its `morph_vertex`,
 // `morph_prev_vertex`), Bevy 0.20.0 as vendored in
-// `superfargoth/vendor/bevy_pbr/src/prepass/prepass.wesl` l.20-173. RE-SYNC on every Bevy update:
+// `openlands/vendor/bevy_pbr/src/prepass/prepass.wesl` l.20-173. RE-SYNC on every Bevy update:
 // diff that file and port its changes here (and in `view_model.wesl`). The changes:
 // - `out.world_position` (vendor l.92) is the pseudo-world position (`view_model_world`): the
 //   prepass fragments read it only for motion vectors (vendor `prepass.wesl` l.187;

@@ -3,8 +3,8 @@
 //! write no sheet: stat changes leave as ops with one `Cause { kind: Effect, source }` per
 //! effect; casts read the caster's sheet through the cast model only.
 
-use sf_records::RecordId;
-use sf_stats::{Cause, CauseKind, Layer, ModOp, Modifier, Role, SheetRead, SourceId, StatIdx, StatOp, StatTable};
+use ol_records::RecordId;
+use ol_stats::{Cause, CauseKind, Layer, ModOp, Modifier, Role, SheetRead, SourceId, StatIdx, StatOp, StatTable};
 use smallvec::SmallVec;
 
 use crate::active::{

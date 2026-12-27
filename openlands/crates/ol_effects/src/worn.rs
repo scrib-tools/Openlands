@@ -2,7 +2,7 @@
 //! that make them equal. One comparison, so no path that loses an item (taken off, sold, dropped, broken, scripted away)
 //! has to know about effects, and a loaded character is put right by the same step.
 
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 use crate::active::{ActiveSet, ActorRef, InstanceFlags, ItemKey, SourceClass, SourceRef};
 use crate::op::{EffectList, EffectOp, EndReason, RollSeed};

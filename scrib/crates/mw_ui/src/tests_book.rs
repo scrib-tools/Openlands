@@ -1,6 +1,6 @@
 //! `mw_ui::book` on synthetic markup (our own text, never vanilla book text).
 
-use sf_ui::{Align, Block, ImageRef, Inline, OBJECT_REPLACEMENT, Paragraph, Rgba8, RichDoc, RunStyle};
+use ol_ui::{Align, Block, ImageRef, Inline, OBJECT_REPLACEMENT, Paragraph, Rgba8, RichDoc, RunStyle};
 
 use crate::book::{
     BookOptions, BookReport, FAMILY_DAEDRIC, bookart_path, font_color, image_candidates,

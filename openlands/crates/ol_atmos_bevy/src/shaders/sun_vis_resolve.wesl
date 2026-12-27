@@ -6,7 +6,7 @@
 // (Rgba16Float): R = V_atmo (what `render_sky` reads, `bevy_pbr::AtmosphereLightShafts`), G = V_fog
 // (the composite's fog sun term), B = the texel's scene distance (0: sky; the readers take texels
 // of their pixel's kind, `sun_vis_common.wesl` `sun_vis_read`). CPU twin:
-// `sf_atmos::sun_visibility::resolve_kinds`.
+// `ol_atmos::sun_visibility::resolve_kinds`.
 
 import bevy_core_pipeline::fullscreen_vertex_shader::FullscreenVertexOutput;
 import bevy_pbr::atmosphere::functions::uv_to_ray_direction;
@@ -35,7 +35,7 @@ fn resolve(in: FullscreenVertexOutput) -> @location(0) vec4<f32> {
             if all(puv >= vec2(0.0)) && all(puv <= vec2(1.0)) {
                 // The box and the mean over this frame's neighbours of the texel's own kind (sky
                 // or geometry; itself at least): a silhouette texel's neighbours hold the other
-                // kind of ray (BG-291, `sf_atmos::sun_visibility::resolve_kinds`).
+                // kind of ray (BG-291, `ol_atmos::sun_visibility::resolve_kinds`).
                 var lo = value;
                 var hi = value;
                 var sum = vec2(0.0);

@@ -1,5 +1,5 @@
 //! Playing together (feature `net`; net.md "First build"): the command line or the menus (`net/screens.rs`) open the game or knock at
-//! one, the engine's `sf_net_bevy` does the rest. Here are what both sides must have the same, the bodies of the others and the words.
+//! one, the engine's `ol_net_bevy` does the rest. Here are what both sides must have the same, the bodies of the others and the words.
 //!
 //! A visit is never saved: it would be the newest save, and Continue would lead into it instead of the player's own game.
 //!
@@ -11,22 +11,22 @@ use std::ops::DerefMut;
 use std::path::{Path, PathBuf};
 
 use bevy::prelude::*;
-use sf_action::{ActionState, CharacterId, RuleKey};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionSystems};
-use sf_app_bevy::AppPhase;
-use sf_camera_bevy::PlayerCamera;
-use sf_combat_bevy::{CombatData, CombatSystems, Combatant};
-use sf_controller_bevy::Locomotion;
-use sf_coords::WorldPos;
-use sf_level::Level;
-use sf_menu_bevy::leave::ToFrontEnd;
-use sf_mods::LoadedProfile;
-use sf_net::{Difference, Hello, MAX_PLAYERS, Module, Place, PlayerId, PlayerKey, Refusal, Stage, StageName};
-use sf_net_bevy::{Arrival, Happened, HostConfig, NearConfig, NetPlugin, OwnBody, Person, Session, Shown};
-use sf_save_bevy::{LoadDone, SaveGate};
-use sf_ui::{FluentArgs, Localizer};
-use sf_ui_bevy::{Toasts, UiLocalizer};
-use sf_ui_screens::{NameTag, NameTagsPlugin};
+use ol_action::{ActionState, CharacterId, RuleKey};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionSystems};
+use ol_app_bevy::AppPhase;
+use ol_camera_bevy::PlayerCamera;
+use ol_combat_bevy::{CombatData, CombatSystems, Combatant};
+use ol_controller_bevy::Locomotion;
+use ol_coords::WorldPos;
+use ol_level::Level;
+use ol_menu_bevy::leave::ToFrontEnd;
+use ol_mods::LoadedProfile;
+use ol_net::{Difference, Hello, MAX_PLAYERS, Module, Place, PlayerId, PlayerKey, Refusal, Stage, StageName};
+use ol_net_bevy::{Arrival, Happened, HostConfig, NearConfig, NetPlugin, OwnBody, Person, Session, Shown};
+use ol_save_bevy::{LoadDone, SaveGate};
+use ol_ui::{FluentArgs, Localizer};
+use ol_ui_bevy::{Toasts, UiLocalizer};
+use ol_ui_screens::{NameTag, NameTagsPlugin};
 
 use crate::fight::{self, Cast};
 use crate::{Content, Feel, Gait, Other, Player, player};
@@ -173,7 +173,7 @@ impl Plugin for Together {
             .add_observer(look)
             // The transport ends a line that is silent for seconds, as a loading screen is.
             .add_systems(OnEnter(AppPhase::InGame), begin)
-            .add_systems(OnExit(AppPhase::InGame), (sf_net_bevy::leave, |gate: Option<ResMut<SaveGate>>| visit(gate, false)))
+            .add_systems(OnExit(AppPhase::InGame), (ol_net_bevy::leave, |gate: Option<ResMut<SaveGate>>| visit(gate, false)))
             .add_systems(FixedUpdate, no_swings.after(ActionSystems::Command).after(fight::let_go).before(CombatSystems::Gate))
             .add_message::<LoadDone>()
             .add_systems(Update, (tell, walk, loaded.run_if(on_message::<LoadDone>)));
@@ -187,7 +187,7 @@ fn begin(world: &mut World) {
         Some(Meeting::Host(port)) => open(world, &[port], "net-closed"),
         Some(Meeting::Join(address)) => {
             let who = world.resource::<Together>().who.clone();
-            let told = match address_of(&address).map(|at| sf_net_bevy::join(world, at, who)) {
+            let told = match address_of(&address).map(|at| ol_net_bevy::join(world, at, who)) {
                 Some(Ok(())) => {
                     visit(world.get_resource_mut(), true);
                     "net-joining"
@@ -209,10 +209,10 @@ fn open(world: &mut World, ports: &[u16], closed: &str) {
     let Together { who, starts, .. } = world.resource::<Together>().clone();
     for port in ports {
         let config = HostConfig { port: *port, name: who.name.clone(), key: who.key, stage: who.stage.clone(), starts: starts.clone(), near: Some(near()) };
-        match sf_net_bevy::host(world, config) {
+        match ol_net_bevy::host(world, config) {
             Ok(port) => {
                 let mut together = world.resource_mut::<Together>();
-                (together.port, together.at) = (port, sf_net_bevy::own_address());
+                (together.port, together.at) = (port, ol_net_bevy::own_address());
                 say_now(world, "net-open", &[("port", &port.to_string())]);
                 return;
             }
@@ -239,7 +239,7 @@ fn visit(gate: Option<impl DerefMut<Target = SaveGate>>, on: bool) {
 fn loaded(mut done: MessageReader<LoadDone>, session: Res<Session>, gate: Option<ResMut<SaveGate>>, mut commands: Commands) {
     if done.read().any(|d| d.0.is_ok()) {
         if matches!(*session, Session::Joining | Session::Joined(_)) {
-            commands.queue(sf_net_bevy::leave);
+            commands.queue(ol_net_bevy::leave);
         }
         visit(gate, false);
     }

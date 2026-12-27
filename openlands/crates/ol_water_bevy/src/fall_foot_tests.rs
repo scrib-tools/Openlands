@@ -5,7 +5,7 @@
 use bevy_app::{App, Update};
 use bevy_math::{DVec3, Vec2, Vec3};
 use bevy_transform::components::GlobalTransform;
-use sf_water::network::foot::Foot;
+use ol_water::network::foot::Foot;
 
 use super::*;
 

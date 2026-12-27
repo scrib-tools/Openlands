@@ -1,21 +1,21 @@
-# NPC schedules: `sf.ai.schedule`, `ScheduleRules`, window edges (`sf_ai`, AI11)
+# NPC schedules: `sf.ai.schedule`, `ScheduleRules`, window edges (`ol_ai`, AI11)
 
 Part of [ai.md](ai.md) ("Directives"). A schedule says **where an actor should be and what it does there at each hour**:
 shops open at dawn and close at night, people walk home and sleep. It does so only by pushing `Schedule` directives
 onto the actor's stack at window edges; everything else (walking, doors, tier 0, reactions, quests) is the stack's.
 Research: [ai-schedules-2026-11-29.md](../research/ai-schedules-2026-11-29.md) (AI11-R; its sources are cited there,
 most read as search summaries, marked U). The Morrowind patterns, anchors and validator are the adapter's
-([ai-adapter.md](../../../bevyrrowind/docs/specs/ai-adapter.md) "Schedules for vanilla NPCs", slice MA8).
+([ai-adapter.md](../../../scrib/docs/specs/ai-adapter.md) "Schedules for vanilla NPCs", slice MA8).
 
 ## Reuse check
 
-- **Bevy 0.20:** no game-time scheduling. Game time is our `sf_sky_bevy::GameClock` (`now: GameInstant`), the calendar
-  `sf_calendar::CalendarView` (Bevy-free; `date(instant)` gives weekday, hour, minute; `day_ms()`; days may be out of
+- **Bevy 0.20:** no game-time scheduling. Game time is our `ol_sky_bevy::GameClock` (`now: GameInstant`), the calendar
+  `ol_calendar::CalendarView` (Bevy-free; `date(instant)` gives weekday, hour, minute; `day_ms()`; days may be out of
   the week, a day need not be 24 h). Bevy's `Time<Fixed>` is wall time, not game time.
 - **Crates** (AI11-R search): `bevy_ingame_clock` (its own clock), `bevy_cronjob` (wall-clock cron),
   `saddle-world-day-night` (git only, a `TimeActive` marker by hour). None reads our clock or calendar, none pushes
   onto a directive stack, none can be stepped by tier 0 out of frame time. Built here, on `CalendarView` +
-  `DirectiveStack` + the tier-0 window-edge hooks that already exist (`sf_ai/src/logical.rs`, `LogicalEnv::
+  `DirectiveStack` + the tier-0 window-edge hooks that already exist (`ol_ai/src/logical.rs`, `LogicalEnv::
   next_window_edge` / `on_window_edge`, called by `LogicalState::step`, default `None`).
 - **Industry:** a schedule is a list of time windows each naming a place and a behaviour (Skyrim package schedules,
   Gothic `TA_Min(npc, start, stop, state, waypoint)`, Cyberpunk community periods; research finding 1). Interrupts sit
@@ -51,9 +51,9 @@ pub struct WindowDef {
 ```
 
 - **Minutes of the calendar day, not `GameTime.minute`.** `GameTime` days are 1,440-minute bookkeeping days
-  (`sf_rpg/src/quest.rs` 64-67); a calendar day is `hours_per_day` hours. Every edge is computed with `CalendarView`:
-  `from`, `to` lie in `0..=hours_per_day * 60`. The `sf_ai` core takes `&CalendarView` (adds the Bevy-free
-  `sf_calendar` dependency; both crates in hakari `final-excludes`).
+  (`ol_rpg/src/quest.rs` 64-67); a calendar day is `hours_per_day` hours. Every edge is computed with `CalendarView`:
+  `from`, `to` lie in `0..=hours_per_day * 60`. The `ol_ai` core takes `&CalendarView` (adds the Bevy-free
+  `ol_calendar` dependency; both crates in hakari `final-excludes`).
 - **Days.** `All` = every day. A weekday list applies only on days whose `Date::weekday` is in it; a day out of the week
   (festival, `weekday: None`) gets only `All` windows. A weekday list on a calendar without weekdays is a load error.
 - **A window that crosses midnight belongs to the day it starts on** (research "What this means"): Monday 22:00-02:00
@@ -89,7 +89,7 @@ pub struct ResolvedSchedule { pub id: RecordId, pub windows: Vec<ResolvedWindow>
 
 ## Edges: one function, `reconcile`
 
-`sf_ai::schedule::reconcile(stack, sched: Option<&ResolvedSchedule>, cal, t, policy, events)` makes the stack agree
+`ol_ai::schedule::reconcile(stack, sched: Option<&ResolvedSchedule>, cal, t, policy, events)` makes the stack agree
 with the window active at `t`, and is the only thing that pushes or cancels `Schedule` directives:
 
 0. `stack.advance(t)` first, so a pair whose `Until` is `t` ends `Expired`, not `Cancelled` (tier 0 calls the edge
@@ -120,7 +120,7 @@ with the window active at `t`, and is the only thing that pushes or cancels `Sch
   state's `until` (the due index), so a promoted state has every edge `<= now`; the edge system's next span starts
   there, and a repeat of an edge already pushed changes nothing.
 - **The clock moving back is not handled.** Only `GameClock::set_hour` does it, a dev tool that "stalls timers set
-  later than the new instant" (`sf_ids/src/clock.rs` 166-167); the stack ignores a `now` before its clock
+  later than the new instant" (`ol_ids/src/clock.rs` 166-167); the stack ignores a `now` before its clock
   (`directive.rs` 555-557). The edge system sets `last = now` and pushes nothing; schedules resume when the clock
   passes the old instant, like every other timer.
 
@@ -130,19 +130,19 @@ with the window active at `t`, and is the only thing that pushes or cancels `Sch
   are vetoed anyway when the validator sees the script (MA8).
 - **Graceful edge.** The push happens at the edge, always (tier equivalence needs it). What the body does first is the
   executors': an actor on a slot (seated, in bed) plays the slot's exit before walking (AI14 `UseSlot`); an actor in
-  talk or trade is pinned (`sf_ai::alloc::Pin::Dialogue`) and walks once the pin releases. The schedule never waits
+  talk or trade is pinned (`ol_ai::alloc::Pin::Dialogue`) and walks once the pin releases. The schedule never waits
   for them.
 
 ## Tiers and fast-forward: the same pushes, no teleport
 
-- **Tier 0.** `sf_ai::schedule::ScheduledEnv { inner, rules, cal }` wraps the host `LogicalEnv`: `next_window_edge`
+- **Tier 0.** `ol_ai::schedule::ScheduledEnv { inner, rules, cal }` wraps the host `LogicalEnv`: `next_window_edge`
   returns the actor's next `start` or `end` strictly after `after` (from `ResolvedSchedule` + `cal`), `on_window_edge`
-  calls `reconcile`. `sf_ai_bevy`'s `StoreEnv` (`logical.rs` 251-303) wraps through it, so a game writes no schedule
+  calls `reconcile`. `ol_ai_bevy`'s `StoreEnv` (`logical.rs` 251-303) wraps through it, so a game writes no schedule
   code. `step` already takes the edge as an event among arrivals and deadlines (`logical.rs` 330-338, 420-424).
 - **Fast-forward** (rest, wait, travel: `fast_forward`, `logical.rs` 452-462; MA7b demotes every awake body for the
   span) steps every event in order, so **a 3 h wait gives the same pushes, in the same order, and the same final stack
   as 3 h of play.** That is AI11's acceptance test (research "What this means"), at tier 0 and across tiers.
-- **Tiers 1-2.** `sf_ai_bevy` `apply_schedule_edges`, run by the game's system through `AiScheduleTick::apply` with its own stack policy and event sink (as Step; AI11d as built) (`FixedUpdate`, set `AiScheduleSystems::Edges`, **after
+- **Tiers 1-2.** `ol_ai_bevy` `apply_schedule_edges`, run by the game's system through `AiScheduleTick::apply` with its own stack policy and event sink (as Step; AI11d as built) (`FixedUpdate`, set `AiScheduleSystems::Edges`, **after
   `AiLogicalSystems::Promote` and before the game's directive drive**): for every stack in `AiDirectives` not in the
   tier-0 store, if `now >= next_edge[actor]` it calls `reconcile(edge)` for each edge in `(last, now]` in order, then
   caches the next edge. `last` is the previous tick's `now` (one `GameInstant`, not saved); the half-open span pushes
@@ -191,15 +191,15 @@ define(kind: "sf.ai.place", id: "net_loft", value: (offers: {
 define(kind: "sf.ai.offer_group", id: "regatta", value: (on: false)),   // no record: on
 ```
 
-- **Where the types live.** Places, offers and the choice are the brain's: `sf_ai::place`. Whether a body can play an
-  activity and a place can fill its roles is the interaction core's: `sf_interaction::life::can`. Neither crate knows the
+- **Where the types live.** Places, offers and the choice are the brain's: `ol_ai::place`. Whether a body can play an
+  activity and a place can fill its roles is the interaction core's: `ol_interaction::life::can`. Neither crate knows the
   other; activities cross as record ids and the host joins them in one trait, `OfferWorld { fact, can }`.
 - **Choosing** (`survey`, `choose`): of every area within the window's radius, each offer is checked for occasion, kind of
   thing, rest after a failure, group, hours, room (`Crowd`), `when`, then playable and fillable; one open offer is picked by
   weight, seeded by actor and minute. First the activity, each with the weight it has in the area where it weighs most, then
   the area it is done in: ten overlapping streets offer what one does (2026-12-08; before, each counted its `about` again).
   `at_once` stays per area.
-- **The directive** (`DirectiveKind::Do`, `sf_ai::doing`) is pushed like any window's and carries the choice (`Doing`), so
+- **The directive** (`DirectiveKind::Do`, `ol_ai::doing`) is pushed like any window's and carries the choice (`Doing`), so
   `reconcile` is unchanged and a save holds it. `step_do`, on the host's decide tick, drops a choice that is done, failed, at
   the end of its stay or closed, and chooses again. A failure rests that activity in that area for `ai.slots.repick_s`; so
   does one done sooner than that after it was chosen. Nothing fits: the stay, looked at again after `repick_s`.
@@ -209,7 +209,7 @@ define(kind: "sf.ai.offer_group", id: "regatta", value: (on: false)),   // no re
   The length is rolled from the actor and the minute of its choice, so nothing more is saved; after a load it is
   counted from the new arrival.
 - **Out of view** it is its stay and keeps its choice (LF-12 gives it progress: `LogicalTransitions::transition`, `Do` arm).
-- **As built in a game** (pass B1, `sf_people_bevy/src/doing.rs`). `decide` runs on the fixed tick after the schedule edges and
+- **As built in a game** (pass B1, `ol_people_bevy/src/doing.rs`). `decide` runs on the fixed tick after the schedule edges and
   before the directives serve, only for drawn bodies in view whose `Do` has something to decide. The crowd is read off the
   stacks, the offer table is built once per animation asset (again on a records reload or a change of `perform.stand_ins`),
   an area's slots and things are counted when somebody asks. The activity host (`activity.rs`) performs the choice as it does a
@@ -221,7 +221,7 @@ define(kind: "sf.ai.offer_group", id: "regatta", value: (on: false)),   // no re
 - **An activity with no base and no role** wants nothing of the body: while it is the choice, the window's stay and its gestures
   go on (the host starts nothing), so a place can offer "nothing in particular" with a weight and a length like the rest.
 - **Which areas there are** is the game's: it fills `LifePlaces.areas` from its own rules and keeps those a level named
-  (the showcase: `mw.ai.place_rule`, `bevyrrowind/crates/mw_ai/src/places.rs`, rules and offers in its `places.ron`).
+  (the showcase: `mw.ai.place_rule`, `scrib/crates/mw_ai/src/places.rs`, rules and offers in its `places.ron`).
 
 ## Saves, net, debug
 
@@ -236,12 +236,12 @@ define(kind: "sf.ai.offer_group", id: "regatta", value: (on: false)),   // no re
 
 A window's times and radius are content (`sf.ai.schedule`), not engine tunables; the edge check has no budget,
 distance or threshold. One tunable, the stagger below: `ai.schedule.offset_max_s` (1200 s = 20 game min, range
-0-3600, Guess, Live; `sf_ai_bevy::schedule::SCHEDULE_TUNABLES`, in the game's catalog).
+0-3600, Guess, Live; `ol_ai_bevy::schedule::SCHEDULE_TUNABLES`, in the game's catalog).
 
 ## Stagger (AIX-1, owner 2026-12-01 "staggered business hours")
 
 Everyone on a pattern switches on the same minute: at 20:00 every shop in a town empties at once. Each actor's
-resolved windows move by its own offset, `sf_ai::stagger_minutes(actor, max)`: whole minutes in `-max..=max` from
+resolved windows move by its own offset, `ol_ai::stagger_minutes(actor, max)`: whole minutes in `-max..=max` from
 `actor_hash` alone, so the same on every load and in every save (nothing stored). `ResolvedSchedule::shifted` moves
 every window by it, wrapping round the calendar day (`to` stays in `1..=day`; a start pushed past midnight takes the
 next weekday, before it the previous one); a whole-day window stays. All windows move together, so a valid schedule
@@ -255,10 +255,10 @@ size is a Guess, tuned by play.
 
 | Row | Deliverable | Files | Test (exact) |
 |---|---|---|---|
-| AI11a | `sf.ai.schedule` kind, `ScheduleDef` load + errors, `ResolvedSchedule`, `active_window(cal, t)`, `next_edge(cal, after)` | `sf_ai/src/schedule.rs`, `lib.rs`, `Cargo.toml` (+`sf_calendar`) | edge table: plain window, midnight crossing (Mon 22-02 on Tue), weekday list vs out-of-week day, 26 h calendar day, `24:00`; each load error message |
-| AI11b | `ScheduleRules`, `NoSchedules`, `reconcile` (pair push, stale cancel, idempotent) | `sf_ai/src/schedule.rs` | exact stacks: push at start, nothing twice, expiry at end, a quest above serves first and the routine serves after it, the old pair ends `Expired` (not `Cancelled`) at an edge it shares with the next window, a pair of another schedule id cancelled, `None` cancels every `Schedule` directive and nothing else |
-| AI11c | `ScheduledEnv` (tier-0 hooks), `StoreEnv` wraps it, `AiSchedules` resource (rules + `CalendarView`) | `sf_ai/src/schedule.rs`, `sf_ai_bevy/src/logical.rs`, `sf_ai_bevy/src/lib.rs` | `sf_ai`: 3 h `fast_forward` = 180 one-minute `step`s (same `DirectiveDone` sequence, same stack, same position) across two edges and a door route |
-| AI11d | `apply_schedule_edges` (tiers 1-2, after `AiLogicalSystems::Promote`), next-edge cache, reconcile on demote, rules change (+ wake tier 0), `last = now` on a backward clock | `sf_ai_bevy/src/schedule.rs` (new), `lib.rs`, `logical.rs` | headless `App`: ticks across 08:00 push once; a forward jump over two edges gives both pushes and ends in order; a body demoted at 08:00 holds the 08:00 pair; a tier-0 actor is not reconciled by this system; `set_hour` back pushes nothing; a rules swap to `NoSchedules` empties the `Schedule` entries |
+| AI11a | `sf.ai.schedule` kind, `ScheduleDef` load + errors, `ResolvedSchedule`, `active_window(cal, t)`, `next_edge(cal, after)` | `ol_ai/src/schedule.rs`, `lib.rs`, `Cargo.toml` (+`ol_calendar`) | edge table: plain window, midnight crossing (Mon 22-02 on Tue), weekday list vs out-of-week day, 26 h calendar day, `24:00`; each load error message |
+| AI11b | `ScheduleRules`, `NoSchedules`, `reconcile` (pair push, stale cancel, idempotent) | `ol_ai/src/schedule.rs` | exact stacks: push at start, nothing twice, expiry at end, a quest above serves first and the routine serves after it, the old pair ends `Expired` (not `Cancelled`) at an edge it shares with the next window, a pair of another schedule id cancelled, `None` cancels every `Schedule` directive and nothing else |
+| AI11c | `ScheduledEnv` (tier-0 hooks), `StoreEnv` wraps it, `AiSchedules` resource (rules + `CalendarView`) | `ol_ai/src/schedule.rs`, `ol_ai_bevy/src/logical.rs`, `ol_ai_bevy/src/lib.rs` | `ol_ai`: 3 h `fast_forward` = 180 one-minute `step`s (same `DirectiveDone` sequence, same stack, same position) across two edges and a door route |
+| AI11d | `apply_schedule_edges` (tiers 1-2, after `AiLogicalSystems::Promote`), next-edge cache, reconcile on demote, rules change (+ wake tier 0), `last = now` on a backward clock | `ol_ai_bevy/src/schedule.rs` (new), `lib.rs`, `logical.rs` | headless `App`: ticks across 08:00 push once; a forward jump over two edges gives both pushes and ends in order; a body demoted at 08:00 holds the 08:00 pair; a tier-0 actor is not reconciled by this system; `set_hour` back pushes nothing; a rules swap to `NoSchedules` empties the `Schedule` entries |
 | AI11f | Morrowind policy for `Schedule` pushes (no `cancelOther`, inserted above the top `Record`/`Schedule` entry) + `Schedule`-source `GoTo` skips the travel range | `mw_ai/src/policy.rs`, `mw_walkers_bevy/src/directive_drive.rs` | exact stacks: a pair over two record wanders keeps both, `GoTo` on top, `StayNear` next; a script `AiTravel` on top cancels the pair (vanilla); a `Fight` stays above a later pair; tier 2: a `Schedule` `GoTo` 150 m away walks, a `Script` one stands |
 | AI11e | game wiring: walker drive after `AiScheduleSystems::Edges`, `seed_directives` reconciles | `mw_walkers_bevy/src/directive_drive.rs`, `directives.rs`, `lib.rs` | headless over the real record db (skip without data): a Balmora NPC given a test schedule (work 08-20 at a Balmora interior) at 07:59 gets the `GoTo` pair at 08:00, its first leg a Balmora door, its record wander still below; first loaded at 10:00 it gets it on seed |
 
@@ -266,8 +266,8 @@ Adapter rows (MA8: patterns, anchors, validator report, `ai.schedules` setting) 
 
 ## Review (AI11-REV, 2026-11-29)
 
-Checked against `sf_ai` `logical.rs` / `directive.rs`, `sf_ai_bevy` `logical.rs`, `mw_ai` `policy.rs`,
-`mw_walkers_bevy` `directive_drive.rs` / `directives.rs`, `sf_ids` `clock.rs`, `.config/hakari.toml`. Fixed: (1) the
+Checked against `ol_ai` `logical.rs` / `directive.rs`, `ol_ai_bevy` `logical.rs`, `mw_ai` `policy.rs`,
+`mw_walkers_bevy` `directive_drive.rs` / `directives.rs`, `ol_ids` `clock.rs`, `.config/hakari.toml`. Fixed: (1) the
 pair could not exist under `MorrowindPolicy` and a push wiped the record packages (adapter rule + AI11f); (2) the
 102.4 m travel range would stall schedule walks at tier 2 (AI11f); (3) "reconcile when the clock moves back"
 cannot work, since the stack ignores a past `now` (dropped, dev-only); (4) the old pair ended `Cancelled` at a shared
@@ -275,26 +275,26 @@ edge (`advance` first); (5) a body demoted in the tick of an edge missed it (rec
 `Promote`, which also makes skips need no special case; promote needs no call); (6) overlap vs midnight rule
 contradicted each other; calendar-dependent errors move to resolve time; (7) tier-2 gaps keep a first-serve home
 (Morrowind patterns tile the day). Confirmed: tier-0 edge hooks exist and feed `until`; `Step` before `Promote`;
-`sf_ai` and `sf_calendar` both in hakari `final-excludes`; `CalendarView` is `Clone`; seed runs once per actor.
+`ol_ai` and `ol_calendar` both in hakari `final-excludes`; `CalendarView` is `Clone`; seed runs once per actor.
 Sources: research is search summaries only (U); no claim here rests on more than its row says.
 
 ## As built
 
-- **AI11a** (`sf_ai/src/schedule.rs`, tests `tests_schedule.rs`): `ScheduleDef` / `WindowDef` (serde `try_from`:
+- **AI11a** (`ol_ai/src/schedule.rs`, tests `tests_schedule.rs`): `ScheduleDef` / `WindowDef` (serde `try_from`:
   `from == to`, an empty `days` list, a bad radius refused at load; unknown fields refused), `DayMinute` as `"HH:MM"`,
   `resolve(id, def, &CalendarView, place)` (weekday names matched ignoring ASCII case; "no weeks" = no weekdays or no
   epoch weekday; overlap conservative across festival days), `active_window` (checks yesterday, today and tomorrow:
-  a rounded start may precede its day) and `next_edge` (scans up to a year and a week). `sf_ai` now depends on
-  `sf_calendar`.
-- **AI11b** (`sf_ai/src/schedule.rs`): `ScheduleRules::schedule_of`, `NoSchedules`, `reconcile(stack, sched, cal, t,
+  a rounded start may precede its day) and `next_edge` (scans up to a year and a week). `ol_ai` now depends on
+  `ol_calendar`.
+- **AI11b** (`ol_ai/src/schedule.rs`): `ScheduleRules::schedule_of`, `NoSchedules`, `reconcile(stack, sched, cal, t,
   policy, events) -> Reconciled { cancelled, pushed }` as specced (advance, cancel foreign or stale `Schedule`
   entries, push `StayNear` then `GoTo` so the `GoTo` serves first under `ModernPolicy`). The "ours" test is origin +
   `Until(end)`, so a pair already finished in part (the `GoTo` arrived) is not pushed again.
-- **AI11c** (`sf_ai/src/schedule.rs`, `sf_ai_bevy/src/logical.rs`): `ScheduledEnv { inner, rules, cal }` delegates the
+- **AI11c** (`ol_ai/src/schedule.rs`, `ol_ai_bevy/src/logical.rs`): `ScheduledEnv { inner, rules, cal }` delegates the
   host env and answers the edge hooks (`next_edge`, `reconcile`; `inner`'s own hooks shadowed). `AiSchedules` (rules +
   the `CalendarView` they were resolved against, `env(inner)`) is inserted by the game; `AiTierZero::step` and
-  `fast_forward` wrap `ctx.env` through it, so `StoreEnv` wraps `ScheduledEnv`. `sf_ai_bevy` now depends on `sf_calendar`.
-- **AI11d** (`sf_ai_bevy/src/schedule.rs`): `apply_schedule_edges` + `AiScheduleTick::apply(now, policy, events)`, run by
+  `fast_forward` wrap `ctx.env` through it, so `StoreEnv` wraps `ScheduledEnv`. `ol_ai_bevy` now depends on `ol_calendar`.
+- **AI11d** (`ol_ai_bevy/src/schedule.rs`): `apply_schedule_edges` + `AiScheduleTick::apply(now, policy, events)`, run by
   the game's system in `AiScheduleSystems::Edges` (after `Promote`, before `ControllerSystems::Drive`) with its own policy,
   so record renewals keep their extras. `AiScheduleEdges` caches each tier 1-2 stack's next edge (first seen:
   `next_edge(now)`); edges before the stack's clock are skipped. Demote catch-up is there (a cached key now in the store:
@@ -309,12 +309,12 @@ Sources: research is search summaries only (U); no claim here rests on more than
   an 08:00 `GoTo` in that tick) runs `AiScheduleTick::apply` through `Renewing`; renewed repeats move their extras and
   homes (`follow_renewed`, shared with tier 0), the edges' ends feed `AiRuns`. `seed_schedule` gives a fresh stack the
   window `now` falls in; `ai_load` clears `AiScheduleEdges`. Nothing pushes until the game inserts `AiSchedules` (MA8).
-- **AIX-1** (`sf_ai/src/schedule.rs`, `sf_ai_bevy/src/schedule.rs`, `mw_ai/src/schedules.rs`,
+- **AIX-1** (`ol_ai/src/schedule.rs`, `ol_ai_bevy/src/schedule.rs`, `mw_ai/src/schedules.rs`,
   `mw_exterior_bevy/src/ai_schedules.rs`): `stagger_minutes` + `ResolvedSchedule::shifted` ("Stagger");
   `MorrowindSchedules::staggered(index, max, cal)` keeps the index on the patterns' minutes and answers the shifted
   copies; `ai_schedules::add` registers `ai.schedule.offset_max_s` and builds staggered, `sync_stagger` rebuilds on a new
   value (before the switch's sync) and replaces `AiSchedules`. Mw rules gain `Who::Npc(id)` and `Who::Cell(name)`.
-- **LF-3 pass A** (`sf_ai/src/place.rs`, `doing.rs`, `schedule.rs`, `directive.rs`; `sf_interaction/src/life/can.rs`): "Doing
+- **LF-3 pass A** (`ol_ai/src/place.rs`, `doing.rs`, `schedule.rs`, `directive.rs`; `ol_interaction/src/life/can.rs`): "Doing
   something at a place" as written above. `register_schedule_kinds` registers the two new kinds too. `sf/ai` is v7 (`Do`
   appended; v6 frozen). Offers name activities only: scenes come with LF-9. Nobody switches or saves `GroupSwitches`,
   names areas, keeps `Stock` or calls `step_do` in the game yet (pass B): there a `Do` wanders as its stay.

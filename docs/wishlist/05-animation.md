@@ -42,18 +42,18 @@ a search summary only, so all external claims are U** (not read in full).
 
 ## Feature table
 
-`sf/` = `superfargoth/crates/`, `mw/` = `bevyrrowind/crates/`. AN/B/C IDs are `docs/roadmaps/anim.md`. Size: S days,
+`sf/` = `openlands/crates/`, `mw/` = `scrib/crates/`. AN/B/C IDs are `docs/roadmaps/anim.md`. Size: S days,
 M 1-2 weeks, L 1-2 months, XL more.
 
 ### Runtime and pipeline
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
-| Data-driven pose graph: states, blend spaces, layers, additive, slots, inertialization, mirror | UE AnimBP | built | `sf/sf_anim_graph/src` | V | graphs are authored in Rust/RON, no visual editor | L | 14 |
-| Parallel evaluation, LOD tiers, animation budget | UE, REDengine | built | `sf/sf_anim_bevy/src/{lib,lod}.rs` | V | no occlusion skip, pose sharing or GPU far crowd (04) | M | 04 |
-| Quantized compressed clips, cook-time loop cut, mirror, distance curves | ACL, UE | built | `sf/sf_anim/src/{clip,cook,loop_cut,mirror,distance}.rs` | V | | | |
-| Animation streaming under a budget | REDengine | missing | no clip streaming found in `sf_anim_bevy` | V | fine at today's clip count only | M | content growth |
-| Retargeting onto any rig, retarget-pose edits | UE IK Retargeter | built | `sf/sf_anim/src/retarget.rs`, `sf_character/src/align.rs` | V | no arm-vs-body collision (AN2) | M | |
+| Data-driven pose graph: states, blend spaces, layers, additive, slots, inertialization, mirror | UE AnimBP | built | `sf/ol_anim_graph/src` | V | graphs are authored in Rust/RON, no visual editor | L | 14 |
+| Parallel evaluation, LOD tiers, animation budget | UE, REDengine | built | `sf/ol_anim_bevy/src/{lib,lod}.rs` | V | no occlusion skip, pose sharing or GPU far crowd (04) | M | 04 |
+| Quantized compressed clips, cook-time loop cut, mirror, distance curves | ACL, UE | built | `sf/ol_anim/src/{clip,cook,loop_cut,mirror,distance}.rs` | V | | | |
+| Animation streaming under a budget | REDengine | missing | no clip streaming found in `ol_anim_bevy` | V | fine at today's clip count only | M | content growth |
+| Retargeting onto any rig, retarget-pose edits | UE IK Retargeter | built | `sf/ol_anim/src/retarget.rs`, `ol_character/src/align.rs` | V | no arm-vs-body collision (AN2) | M | |
 | Generated-clip factory and review tool | none at this scale (own approach) | partial | sibling `scrib-motiongen`; `mw/mw_viewers_bevy/src/clip_preview` | V/D | review is the bottleneck; in-context playback (AN11), fitted gates (AG3) | M | owner picks |
 
 ### Locomotion
@@ -61,13 +61,13 @@ M 1-2 weeks, L 1-2 months, XL more.
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
 | Walk/jog/sprint blend, speed match, stride warp, sync groups | UE Lyra | partial | `mw/mw_graphs/src/build.rs` | V | owner: generated cycles still bad; weak arm swing, jog skate, no usable new sprint (D) | M | AN6 |
-| Starts, stops, pivots by distance matching | UE, GTA | partial | `sf/sf_anim_graph/src/distance.rs`, `sf/sf_controller/src/stop.rs` | V/D | machinery built, no state or clip uses it (B4) | M | AN6 clips |
+| Starts, stops, pivots by distance matching | UE, GTA | partial | `sf/ol_anim_graph/src/distance.rs`, `sf/ol_controller/src/stop.rs` | V/D | machinery built, no state or clip uses it (B4) | M | AN6 clips |
 | Turn in place, orientation warp, acceleration lean | UE, RDR2 | partial | `OrientationWarp` op exists, unused by game graphs | V | capsule spins under the legs (A5, AN7) | M | AN6 |
 | Motion matching | TLOU2, UE | missing | parked (no shippable dataset) | D | | XL | large consistent clip set |
-| Locomotion styles per person (age, injury, drunk, load, mood) | RDR2, GTA | partial | `sf/sf_anim_graph/src/style*`, `set_style` | V | core and switch built, only tests call it; no style clips or posture/limp ops (AN15-22) | L | AN6 |
-| Foot placement and slope posture (humanoid) | UE Foot Placement | partial | `FootPlacement`, `Lean` ops; `sf_controller_bevy::FootProbes` | V | strafe lock slide (AN1e), steep slopes; walk unsigned by owner | M | |
+| Locomotion styles per person (age, injury, drunk, load, mood) | RDR2, GTA | partial | `sf/ol_anim_graph/src/style*`, `set_style` | V | core and switch built, only tests call it; no style clips or posture/limp ops (AN15-22) | L | AN6 |
+| Foot placement and slope posture (humanoid) | UE Foot Placement | partial | `FootPlacement`, `Lean` ops; `ol_controller_bevy::FootProbes` | V | strafe lock slide (AN1e), steep slopes; walk unsigned by owner | M | |
 | Creature and quadruped foot IK, gait adaptation | RDR2, Horizon | missing | `FootPlacement` is humanoid-template only | V | parked by owner (IN26); creatures float or sink on slopes | L | |
-| Swim, jump, mantle and vault with hands on the lip | AC, Crimson Desert | partial | swim states; `Owner::Warp` in `sf_action`; `mw/mw_player_bevy/src/grip.rs` | V | no ladders or free climbing (08) | M | 08 |
+| Swim, jump, mantle and vault with hands on the lip | AC, Crimson Desert | partial | swim states; `Owner::Warp` in `ol_action`; `mw/mw_player_bevy/src/grip.rs` | V | no ladders or free climbing (08) | M | 08 |
 
 ### Actions and interaction
 
@@ -87,7 +87,7 @@ M 1-2 weeks, L 1-2 months, XL more.
 | Active ragdoll, knockdown, get-up pick | Euphoria (RDR2, GTA) | built | `mw/mw_delirium(_bevy)` (GPL-3.0-only, humans) | V | beasts use limp/powered Rapier; framework has no own active ragdoll (06) | S | 06 |
 | Standing physical stagger and stumble (partial drive) | GTA, UE Physics Control | specced | AN39-42; no `PhysicsTint` code | V | cost measured about 0.8 ms flat for 2-5 bodies on worker threads (D) | M | AN40 |
 | Tails, ears, loose chains | UE AnimDynamics | built | `SpringBones` op on the rig profile's tails | V | no hair or accessory chains declared | S | rig data |
-| Cloth: robes, skirts | RDR2, Crimson Desert | partial | XPBD lattice `sf/sf_anim/src/cloth.rs`, `--cloth robes` | V | off by default (owner chose authored skin); no wind input, self-collision or capes; cooked at load | M | 06, bake |
+| Cloth: robes, skirts | RDR2, Crimson Desert | partial | XPBD lattice `sf/ol_anim/src/cloth.rs`, `--cloth robes` | V | off by default (owner chose authored skin); no wind input, self-collision or capes; cooked at load | M | 06, bake |
 | Strand or card hair with motion | Indiana Jones, GTA VI | missing | hair is a rigid head part | V | | XL | 01, hair assets |
 | ML or corrective deformers, muscle, helper bones | UE ML Deformer | missing | | V | joints collapse on Morrowind bodies | L | 10 |
 
@@ -95,7 +95,7 @@ M 1-2 weeks, L 1-2 months, XL more.
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
-| Blink and mouth morphs | all | partial | `mw/mw_actors_bevy/src/faces.rs`, `sf_character_bevy/src/morph.rs` | V | **voice never moves mouths:** `mw_audio_bevy` computes `LipSync` loudness but nothing writes `Talking`; only the dev Y key does | S | |
+| Blink and mouth morphs | all | partial | `mw/mw_actors_bevy/src/faces.rs`, `ol_character_bevy/src/morph.rs` | V | **voice never moves mouths:** `mw_audio_bevy` computes `LipSync` loudness but nothing writes `Talking`; only the dev Y key does | S | |
 | Visemes from audio or text | Cyberpunk (JALI), MetaHuman | missing | | V | one loudness-driven shape range | L | face rig |
 | Expressions and emotion | Horizon, Cyberpunk | missing | | V | needs a face rig vanilla heads lack | XL | 10 |
 | Head tracking at the player | all | built | `LookAt` op, `mw/mw_walkers_bevy/src/head_track.rs` | V | wiki still says no target is set (stale) | S | |

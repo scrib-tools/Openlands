@@ -16,7 +16,7 @@ use std::collections::BTreeMap;
 
 use glam::{Quat, Vec3};
 use mw_install::MorrowindInstall;
-use sf_vfs::Vfs;
+use ol_vfs::Vfs;
 use tes3::nif::{NiKeyframeData, NiRotKey, NiStream};
 
 use mw_anim::convert::{SNAP_CHORD, SNAP_DURATION, SNAP_SPEED_RATIO};
@@ -32,7 +32,7 @@ fn quantiles(v: &mut [f32]) -> String {
 }
 
 /// Largest distance of a cubic curve outside the box of each segment's keys.
-fn overshoot(curve: &sf_anim::Curve<Vec3>) -> f32 {
+fn overshoot(curve: &ol_anim::Curve<Vec3>) -> f32 {
     let mut worst = 0.0_f32;
     for i in 1..curve.times.len() {
         let (t0, t1) = (curve.times[i - 1], curve.times[i]);

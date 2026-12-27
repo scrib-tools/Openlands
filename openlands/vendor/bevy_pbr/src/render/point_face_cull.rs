@@ -1,4 +1,4 @@
-//! superfargoth patch (own: point shadow face culling), ROADMAP 1.25 CW-3b.
+//! openlands patch (own: point shadow face culling), ROADMAP 1.25 CW-3b.
 //!
 //! A shadowed point light renders six cube faces. A face can only matter on screen if a
 //! visible receiver samples it: a point `P` samples face `f` when the direction `P - L`
@@ -43,7 +43,7 @@ pub const MAX_POINT_SHADOW_FACE_MARGIN_DEG: f32 = 30.0;
 /// behaviour (every face of a shadowed light is a candidate for drawing).
 ///
 /// The game inserts it; the framework's tunable `shadow.lamp.face_cull.margin_deg`
-/// (`sf_sky_bevy`) writes `margin_deg`.
+/// (`ol_sky_bevy`) writes `margin_deg`.
 #[derive(Resource, Clone, Copy, Debug, PartialEq)]
 pub struct PointShadowFaceCull {
     /// Cull cube faces no camera can see receivers of.
@@ -64,7 +64,7 @@ impl Default for PointShadowFaceCull {
 }
 
 /// Render-world counts of point-light cube faces for the frame just decided
-/// ([`crate::skip_unchanged_shadow_views`]); bench gauges `views/lamp_face/*` (`sf_diag_bevy`).
+/// ([`crate::skip_unchanged_shadow_views`]); bench gauges `views/lamp_face/*` (`ol_diag_bevy`).
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct PointShadowFaceStats {
     /// Point and spot shadow views (cube faces and spot views) this frame.

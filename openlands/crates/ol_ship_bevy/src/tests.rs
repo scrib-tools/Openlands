@@ -4,12 +4,12 @@ use std::time::Duration;
 
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
 use glam::{Quat, Vec3};
-use sf_buoyancy_bevy::BuoyancyPlugin;
-use sf_coords::WorldPos;
-use sf_physics_bevy::PhysicsPlugin;
-use sf_ship::{Anchor, Displaces, Glide, Part, Rudder, Sail, Trim};
-use sf_water::{WaterBody, WaterKind, WaterQuery, WaterShape, WaterWorld, WaveTerms, WorldspaceWater};
-use sf_world_bevy::ActiveWorldspace;
+use ol_buoyancy_bevy::BuoyancyPlugin;
+use ol_coords::WorldPos;
+use ol_physics_bevy::PhysicsPlugin;
+use ol_ship::{Anchor, Displaces, Glide, Part, Rudder, Sail, Trim};
+use ol_water::{WaterBody, WaterKind, WaterQuery, WaterShape, WaterWorld, WaveTerms, WorldspaceWater};
+use ol_world_bevy::ActiveWorldspace;
 
 use super::*;
 

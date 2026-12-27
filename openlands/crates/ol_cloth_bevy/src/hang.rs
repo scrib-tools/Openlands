@@ -16,10 +16,10 @@ use bevy_mesh::{Indices, Mesh, Mesh3d, MeshTag, PrimitiveTopology};
 use bevy_pbr::MeshMaterial3d;
 use bevy_render::storage::ShaderBuffer;
 use bevy_transform::components::{GlobalTransform, Transform};
-use sf_cloth::{ClothFit, ClothKind, ClothMesh};
-use sf_coords::WorldPos;
-use sf_records::RecordId;
-use sf_wind_bevy::{WindBuffer, WindOrigin};
+use ol_cloth::{ClothFit, ClothKind, ClothMesh};
+use ol_coords::WorldPos;
+use ol_records::RecordId;
+use ol_wind_bevy::{WindBuffer, WindOrigin};
 
 use crate::material::{self, ClothUniform};
 use crate::near::{self, NearCloths};
@@ -30,7 +30,7 @@ use crate::{ATTRIBUTE_CLOTH, ClothLibrary, ClothMaterial, ClothSettings, ClothWi
 #[derive(Component, Clone, Debug, PartialEq)]
 #[require(Transform, Visibility)]
 pub struct Cloth {
-    /// Which kind (a record of kind [`sf_cloth::KIND`]).
+    /// Which kind (a record of kind [`ol_cloth::KIND`]).
     pub kind: RecordId,
     pub look: ClothLook,
     /// A piece of a model instead of a made mesh.
@@ -156,7 +156,7 @@ pub(crate) fn seed(at: WorldPos) -> u16 {
 
 /// A ball no part of it leaves, as a box in the mesh's own space.
 pub(crate) fn bounds(kind: &ClothKind, fit: &ClothFit, scale: f32, settings: &ClothSettings) -> Aabb {
-    let reach = sf_cloth::reach(kind, (fit.size.0 * scale, fit.size.1 * scale), &settings.bend);
+    let reach = ol_cloth::reach(kind, (fit.size.0 * scale, fit.size.1 * scale), &settings.bend);
     let center = fit.corner + (fit.across * reach.center_m.0 + fit.down * reach.center_m.1) / scale;
     Aabb { center: center.into(), half_extents: Vec3A::splat(reach.radius_m / scale + fit.off) }
 }
@@ -252,8 +252,8 @@ pub(crate) fn hang(
             (None, Some(buffers)) => drawn
                 .still_air
                 .get_or_insert_with(|| {
-                    let mut still = ShaderBuffer::new(vec![[0.0_f32; 4]; sf_wind_bevy::DATA_VEC4S], RenderAssetUsages::default());
-                    still.label = "sf_cloth still air".into();
+                    let mut still = ShaderBuffer::new(vec![[0.0_f32; 4]; ol_wind_bevy::DATA_VEC4S], RenderAssetUsages::default());
+                    still.label = "ol_cloth still air".into();
                     buffers.add(still)
                 })
                 .clone(),

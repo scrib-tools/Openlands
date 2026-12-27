@@ -45,7 +45,7 @@
 
 use glam::{Affine3A, Mat3, Quat, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_anim::{Skeleton, Trs};
+use ol_anim::{Skeleton, Trs};
 
 use crate::humanoid::{Finger, HumanoidBone, Limb, Side};
 use crate::rig::{JointName, RigMap, model_of};

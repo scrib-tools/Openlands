@@ -2,23 +2,23 @@
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File tools/perf_nsys.ps1 -Name balmora1
 #       [-Scenario balmora] [-Resolution 1280x720] [-Delay 35] [-Duration 8]
-#       [-Off terrain,shadows] [-Exe target/profiling/bevyrrowind.exe] [-Cpu] [-DryRun]
+#       [-Off terrain,shadows] [-Exe target/profiling/scrib.exe] [-Cpu] [-DryRun]
 #
-# Runs a suite scenario (`bevyrrowind perf list`) under `nsys profile` with
+# Runs a suite scenario (`scrib perf list`) under `nsys profile` with
 # WGPU_DEBUG=1, so wgpu emits a Vulkan debug label per pass; records
 # `Duration` seconds after `Delay` (inside the measured window: standing
 # scenarios are stretched to Delay + Duration + 15 s), then writes, under
 # target/perf/nsys/:
 #   <Name>.nsys-rep                       the capture (open in the Nsight GUI)
 #   <Name>_vulkan_gpu_marker_sum.csv      GPU time per pass label (nsys stats)
-#   <Name>-passes.md                      per-frame table (bevyrrowind perf nsys)
-#   <Name>/                               the run's sf_diag report (frame times, hitches)
+#   <Name>-passes.md                      per-frame table (scrib perf nsys)
+#   <Name>/                               the run's ol_diag report (frame times, hitches)
 #
 # nsys registers its Vulkan layer in the registry, so the capture must run
 # elevated: the script asks once (UAC prompt; someone must be at the
 # machine), runs `nsys profile` in the elevated window, and does the rest
 # here. Nothing else needs admin. Like the suite, it waits until no
-# cargo/rustc/bevyrrowind process runs. CPU sampling is off unless -Cpu
+# cargo/rustc/scrib process runs. CPU sampling is off unless -Cpu
 # (it makes the import slow and Rust symbols are not resolved on Windows).
 param(
     [Parameter(Mandatory = $true)][string]$Name,
@@ -37,12 +37,12 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 $nsys = 'C:\Program Files\NVIDIA Corporation\Nsight Systems 2026.5.1\target-windows-x64\nsys.exe'
-if (-not $Exe) { $Exe = Join-Path $root 'target\profiling\bevyrrowind.exe' }
+if (-not $Exe) { $Exe = Join-Path $root 'target\profiling\scrib.exe' }
 $out = Join-Path $root 'target\perf\nsys'
 $rep = Join-Path $out $Name
 
 if (-not (Test-Path $nsys)) { throw "Nsight Systems not found at $nsys" }
-if (-not (Test-Path $Exe)) { throw "$Exe not built: cargo build --profile profiling -p bevyrrowind" }
+if (-not (Test-Path $Exe)) { throw "$Exe not built: cargo build --profile profiling -p scrib" }
 
 # The game's arguments: the scenario, plus a window long enough to capture in.
 $gameArgs = @(& $Exe perf args $Scenario)
@@ -65,7 +65,7 @@ function Quote([string[]]$a) { ($a | ForEach-Object { if ($_ -match '[\s,"]') { 
 if ($Capture) {
     # Elevated: capture only.
     $env:WGPU_DEBUG = '1'
-    # Where nsys finds bevyrrowind.pdb to name sampled functions (-Cpu).
+    # Where nsys finds scrib.pdb to name sampled functions (-Cpu).
     $env:_NT_SYMBOL_PATH = Split-Path -Parent $Exe
     New-Item -ItemType Directory -Force $out | Out-Null
     & $nsys @profileArgs *> "$rep-nsys.log"
@@ -81,7 +81,7 @@ if ($DryRun) {
 
 # A quiet machine, as the suite requires.
 while ($true) {
-    $busy = Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -in @('cargo', 'rustc', 'bevyrrowind', 'ovid') }
+    $busy = Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -in @('cargo', 'rustc', 'scrib', 'ovid') }
     if (-not $busy) { break }
     Write-Output "waiting: $((($busy | Select-Object -ExpandProperty ProcessName -Unique) -join ', ')) running"
     Start-Sleep -Seconds 10

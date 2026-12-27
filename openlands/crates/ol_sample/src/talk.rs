@@ -7,34 +7,34 @@ use std::collections::{BTreeMap, BTreeSet};
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
-use sf_action_bevy::TICK_HZ;
-use sf_ai::memory::FactKinds;
-use sf_combat_bevy::Combatant;
-use sf_death_bevy::DeathSystems;
-use sf_interaction_bevy::sf_interaction::TagId;
-use sf_interaction_bevy::{ActivationSystems, InteractionTick, UseApproved};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::barks::{BarkBudget, BarkHost, BarkLine, BarkQueue};
-use sf_rpg::exchange::{ExchangeLine, ExchangeRunner};
-use sf_rpg::loot::{LootAsk, LootTables};
-use sf_rpg::options::{OptionEnv, line_set};
-use sf_rpg::recall::{self, FactRef, KnowsKey, RecallEnv, RecallIssue, RecallParams};
-use sf_rpg::rules::{
+use ol_action_bevy::TICK_HZ;
+use ol_ai::memory::FactKinds;
+use ol_combat_bevy::Combatant;
+use ol_death_bevy::DeathSystems;
+use ol_interaction_bevy::ol_interaction::TagId;
+use ol_interaction_bevy::{ActivationSystems, InteractionTick, UseApproved};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::barks::{BarkBudget, BarkHost, BarkLine, BarkQueue};
+use ol_rpg::exchange::{ExchangeLine, ExchangeRunner};
+use ol_rpg::loot::{LootAsk, LootTables};
+use ol_rpg::options::{OptionEnv, line_set};
+use ol_rpg::recall::{self, FactRef, KnowsKey, RecallEnv, RecallIssue, RecallParams};
+use ol_rpg::rules::{
     Concept, DialogueEffect, DialogueMemory, DialogueMemorySave, DialogueTick, FactKey, FactSpec, FactValue, Facts, LineRef, MemoryParams, NoResolver, Query as RuleQuery,
     QueryCtx, QuestField, Req, Rule, RuleDb, RuleDbBuilder, RuleDef, RuleIdx, Selection, Test, event, quest_fact, sym,
 };
-use sf_rpg::talk::{TalkCause, TalkClosed};
-use sf_rpg::tracked::PlayerQuests;
-use sf_rpg::{
+use ol_rpg::talk::{TalkCause, TalkClosed};
+use ol_rpg::tracked::PlayerQuests;
+use ol_rpg::{
     ActorKey, Attrs, ConversationCtx, DialogueDb, DialogueOutput, DialogueRules, DialogueSession, Holder, PlayerId, PlayerKey, RpgCommand, TopicEntry,
     TopicKind, WorldRpg,
 };
-use sf_rpg_ui::{DialogueRequest, DialogueView, OptionLabels, option_rows};
-use sf_tunables_bevy::{TunableSystems, TunablesAppExt};
-use sf_ui::{FluentArgs, Localizer};
-use sf_ui_bevy::{UiCommands, UiLocalizer};
-use sf_ui_screens::ScreenSystems;
-use sf_ui_screens::talk_host::{self, DIALOGUE_SCREEN, MemorySettings, OpenTalk, OptionSettings, TalkEnd, TalkWindow};
+use ol_rpg_ui::{DialogueRequest, DialogueView, OptionLabels, option_rows};
+use ol_tunables_bevy::{TunableSystems, TunablesAppExt};
+use ol_ui::{FluentArgs, Localizer};
+use ol_ui_bevy::{UiCommands, UiLocalizer};
+use ol_ui_screens::ScreenSystems;
+use ol_ui_screens::talk_host::{self, DIALOGUE_SCREEN, MemorySettings, OpenTalk, OptionSettings, TalkEnd, TalkWindow};
 
 use crate::Player;
 use crate::chat::Room;

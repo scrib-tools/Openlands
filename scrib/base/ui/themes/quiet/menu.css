@@ -1,5 +1,5 @@
 /* Theme `quiet`: the main menu. Kept by lane `menu`. Applied after kit.css, so a rule here wins over one of the same weight there. Only
-   what the shared parts of kit.css do not give; colours, sizes and gaps are its tokens (superfargoth/docs/specs/ui-style.md). */
+   what the shared parts of kit.css do not give; colours, sizes and gaps are its tokens (openlands/docs/specs/ui-style.md). */
 
 /* The column of the modern look on the grid of a full screen: its edge, room for the line of keys, the three text sizes. The base sheet
    keeps the layout, so the same menu stands under the old theme too. */

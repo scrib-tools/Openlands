@@ -22,7 +22,7 @@ use bevy_render::sync_world::MainEntity;
 use bevy_render::view::Msaa;
 use bevy_transform::components::Transform;
 use bevy_world_serialization::WorldAsset;
-use sf_view_bevy::{Offscreen, offscreen_layers};
+use ol_view_bevy::{Offscreen, offscreen_layers};
 
 use crate::framing::frame;
 use crate::model::{self, Part};
@@ -33,7 +33,7 @@ use crate::view::{Lamp, Shot};
 /// a model has radius 1 here.
 const STUDIO: Vec3 = Vec3::new(0.0, -4096.0, 0.0); // tunables: const (layout: a place no world uses)
 
-/// After the game's cameras. Never below them: `sf_diag_bevy` takes the lowest for the main view.
+/// After the game's cameras. Never below them: `ol_diag_bevy` takes the lowest for the main view.
 const ORDER: isize = 100; // tunables: const (layout: camera order)
 
 /// What the render world is asked and answers: can all these meshes be drawn in that camera's view? One question per

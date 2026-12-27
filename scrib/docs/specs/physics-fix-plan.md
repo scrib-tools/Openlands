@@ -9,7 +9,7 @@ slices", "Systemic gaps") and [OpenMW research](../research/openmw-physics-2026-
 ## Root causes (high confidence, from code reading; each slice's red-first test confirms its own)
 
 - **Collision readiness is blind to un-activated cells.** The scheduler activates placements under a time budget
-  (`sf_physics_bevy/src/stream.rs:1208`); `collision_loading` and the item gate see only activated ones. Walkers
+  (`ol_physics_bevy/src/stream.rs:1208`); `collision_loading` and the item gate see only activated ones. Walkers
   check `covers(.., Level::Active)` (`walkers.rs:500-503`); the player and items don't.
 - **New contacts wake sleepers** (rapier `narrow_phase/contacts.rs:363`), including a freshly inserted static: an
   item settles, its table arrives frames later, it wakes and moves (S1).
@@ -42,12 +42,12 @@ in code, below); holes: diagnosis and slice 13 proposal below.
 
 1. **G1 collision-ready covers un-activated cells**: `stream.rs` `collision_loading` + `apply_inserts` item gate
    use `covers(ws, pos, margin, Level::Active)` + no pending static under the item; fix stale doc `stream.rs:224`.
-2. **S4-a player arrival gate**: marker in `sf_action_bevy` that `move_bodies` skips, inserted on `TravelArrived`
+2. **S4-a player arrival gate**: marker in `ol_action_bevy` that `move_bodies` skips, inserted on `TravelArrived`
    and on save restore, removed when G1 is clear around the feet; fade holds while set; two-stage ground find on
    release. Test: body restored before its floor exists does not fall.
 3. **S4-b player safety net**: `last_ground` set on arrival; world `kill_height()`; interior void guard (OpenMW
    `Scene::playerMoved`). Test: body over a hole returns to the arrival spot.
-4. **S1-a items asleep until disturbed**: per-body `undisturbed` flag in `sf_physics/src/world.rs`, re-settle on a
+4. **S1-a items asleep until disturbed**: per-body `undisturbed` flag in `ol_physics/src/world.rs`, re-settle on a
    wake caused only by fixed/undisturbed partners. Tests: late static does not wake placed items; a thrown ball
    still knocks the cup.
 5. **S3-a cell collision census** (`mw_bake/examples/collision_report.rs`): names the Census Office floor model,
@@ -55,7 +55,7 @@ in code, below); holes: diagnosis and slice 13 proposal below.
    **Result 2026-10-26:** no walkable hole in the office's baked collision (74 authored RootCollisionNode floor/wall
    modules, 9 LOD0 fallbacks, 52 NC-flagged decor; only unreachable tops and ceiling-height reversed winding). The
    owner's fall is most likely the runtime arrival/streaming path (fixed by slices 1-3); recheck with the owner.
-   Tool: `SF_COLLISION_CELL="<cell>" cargo run --release -p mw_bake --example collision_report`.
+   Tool: `OL_COLLISION_CELL="<cell>" cargo run --release -p mw_bake --example collision_report`.
 6. **S3-n NIF collision rules parity** with OpenMW `bulletnifloader.cpp:110-326`: unit tests per rule in `mw_bake`
    / `mw_nif`, fix any rule we break. Bake side, after 5.
 7. **S3-b fallback = full LOD0 triangles** (bump rules version so the bake re-runs); measure Balmora insert ms and
@@ -71,10 +71,10 @@ in code, below); holes: diagnosis and slice 13 proposal below.
     items pass through the player and the carry exclusion is dead code).
 12. **S1-b character capsules disturb only through their push pass** (diagnosis PH-D, 2026-11-28; ROADMAP 3.3 "props
     jump on room entry"; code read only, not reproduced in game). Cause: `PhysicsWorld::disturbs`
-    (`sf_physics/src/world.rs:566-576`) counts any kinematic body faster than `STANDING` 0.05 m/s as gameplay, so
+    (`ol_physics/src/world.rs:566-576`) counts any kinematic body faster than `STANDING` 0.05 m/s as gameplay, so
     `settle_quiet_wakes` (`:869-903`) releases the placed items it touches, and an infinite-mass kinematic then shoves
     them. On room entry every NPC capsule moves in its first ticks: movers wake from `Dormant` at the record feet
-    (`mw_walkers_bevy/src/walkers.rs:531-547`), the capsule goes in after that tick (`sf_physics_bevy/src/character.rs:
+    (`mw_walkers_bevy/src/walkers.rs:531-547`), the capsule goes in after that tick (`ol_physics_bevy/src/character.rs:
     323-336`), then the ground find drops it onto the floor (owner report PH-13). A snap of only 0.83 mm per 60 Hz tick
     already passes 0.05 m/s. The capsule is inset 3 cm (`character.rs:10-11, 71`) precisely so it never shoves what the
     mover rests against, but `disturbs` lets it. The push pass is gameplay's real disturbance: it is capped at
@@ -85,8 +85,8 @@ in code, below); holes: diagnosis and slice 13 proposal below.
     carry hand, body proxies) keep the speed rule, and `STANDING` becomes a tunable. Test, red first: a placed item
     resting on a floor, a `BodyDesc::character` capsule inserted 5 cm into it, then moved down 1 cm per step for 5
     steps with no `push` call: the item stays within 1e-5 m of its pose and asleep. Today it moves. The existing
-    `npc_capsule_overlap_does_not_launch_items` (`sf_physics/src/tests.rs:279`) walks its capsule by target alone. Its
-    second half now also calls `w.push(..)` with the walk velocity, as `sf_physics_bevy::character::capsules` does, and
+    `npc_capsule_overlap_does_not_launch_items` (`ol_physics/src/tests.rs:279`) walks its capsule by target alone. Its
+    second half now also calls `w.push(..)` with the walk velocity, as `ol_physics_bevy::character::capsules` does, and
     still pushes the item more than 0.2 m. PH-13 (place actors on the ground on activation, OpenMW's arrival ground
     find) is a separate row and removes the drop itself.
     **Built 2026-11-29 (physics fix pass):** `disturbs` returns false for `Layer::CHARACTER` kinematics; the speed
@@ -105,7 +105,7 @@ room or standing still never shoves anything (slice 12); the item the player car
 only). Crates: rapier's `KinematicCharacterController` (`apply_impulse_to_dynamic_bodies`, a character mass) and
 `bevy_tnua` (floating dynamic capsule) would each replace our batched `KinematicMover`, which physics.md
 "Controller" keeps (root motion, ORCA, 150 characters in 0.1 ms); nothing to adopt for the capsule itself, which is
-one rapier kinematic body our NPC path already builds. Ours: the NPC path (`sf_physics_bevy/src/character.rs`
+one rapier kinematic body our NPC path already builds. Ours: the NPC path (`ol_physics_bevy/src/character.rs`
 `capsules`), opened to any host-fed character. **Industry:** UE `CharacterMovementComponent`: the character's
 `UCapsuleComponent` is a kinematic collider simulated bodies hit; CMC pushes what it walks into with
 `PushForceFactor` / `TouchForceFactor` (`bEnablePhysicsInteraction`), never by the capsule's own contact; carried
@@ -117,7 +117,7 @@ collision object (box or cylinder from the "Bounding Box" node or the actor's ha
 no simulated clutter, so no push. Ours matches Jolt's inner body exactly; push = CMC/Jolt capped force.
 
 **Design.**
-- **One character path.** `sf_physics_bevy::character` gets a public component `CharacterCapsule { feet, lead,
+- **One character path.** `ol_physics_bevy::character` gets a public component `CharacterCapsule { feet, lead,
   shape, intent }` (feet after the tick, this tick's motion to lead by, mover radius/height, intended velocity). The
   `capsules` system (now in `PhysicsSystems::Capsules`, `FixedUpdate`, after the movers) treats each entity with one
   exactly like a `Mover`: same `Capsules` map, inset capsule (`BodyDesc::character`), target led by one tick, push
@@ -139,9 +139,9 @@ no simulated clutter, so no push. Ours matches Jolt's inner body exactly; push =
   takes NPC bodies.
 - Defaults: the NPCs' (`PushParams`: 400 N, 4 cm reach, 3 cm inset; impact 1 N s). No new tunable.
 
-**As built 2026-11-29:** `sf_physics_bevy::CharacterCapsule` + `PhysicsSystems::Capsules` + `holder_bodies`
-(`character.rs`); `Carrier::set_holder_body` / `clearing` and `PhysicsWorld::bodies_overlap` (`sf_physics`); game
-feed `mw_walkers_bevy::physics::action_capsules`. Tests: `sf_physics_bevy` `capsule_tests` (thrown ball stops at
+**As built 2026-11-29:** `ol_physics_bevy::CharacterCapsule` + `PhysicsSystems::Capsules` + `holder_bodies`
+(`character.rs`); `Carrier::set_holder_body` / `clearing` and `PhysicsWorld::bodies_overlap` (`ol_physics`); game
+feed `mw_walkers_bevy::physics::action_capsules`. Tests: `ol_physics_bevy` `capsule_tests` (thrown ball stops at
 the capsule + impact; walking push moves a 0.5 kg item, every push <= 400 N x dt; held item inside the holder's
 capsule untouched, dropped one stays excluded until clear), `mw_walkers_bevy` `action_bodies_get_the_movers_capsule`.
 
@@ -165,7 +165,7 @@ tick catches up. Owner question kept (below), asked in PH-18.
 Slice 5's census (Census Office) found no walkable hole in the *baked* collision, so a hole the player meets is one
 of these runtime or content classes (code read 2026-11-29 plus one headless probe):
 
-1. **Static dropped without a shape, silently.** `sf_physics_bevy/src/stream.rs` `apply_inserts`: a placement whose
+1. **Static dropped without a shape, silently.** `ol_physics_bevy/src/stream.rs` `apply_inserts`: a placement whose
    shape load returns `None` (no `collision.cook` in the profile manifest for that model, a failed cook, bytes that
    don't decode, or a mesh parry rejects in `StaticShape::new`) is removed from the queue with no log or counter. The
    census bakes its own products, so it would not see a manifest that lacks one at runtime.
@@ -175,7 +175,7 @@ of these runtime or content classes (code read 2026-11-29 plus one headless prob
    far side can still be inserting for a moment. Mostly exteriors.
 3. **Authored collision that doesn't cover the visible floor** (`RootCollisionNode` content): the census's floor-gap
    column measures it per cell; OpenMW has the same hole (vanilla behaviour), so it is a content fix or a bake rule.
-4. **Back-faced triangles are one-sided for bodies.** `MeshShape` uses `TriMeshFlags::ORIENTED` (`sf_physics/src/
+4. **Back-faced triangles are one-sided for bodies.** `MeshShape` uses `TriMeshFlags::ORIENTED` (`ol_physics/src/
    shape.rs:20`). Headless probe 2026-11-29: a 0.1 m box dropped on a floor quad wound downward falls through (0.5
    -> -8.5 m in 1.4 s, then the kill-height recovery), wound upward it rests at 0.1 m; ray, sphere and capsule casts
    hit both windings, so the **player** stands on it but **items, corpses and thrown things** fall through reversed

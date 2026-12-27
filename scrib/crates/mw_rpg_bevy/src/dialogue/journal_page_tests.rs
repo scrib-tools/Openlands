@@ -17,27 +17,27 @@ use bevy::time::TimeUpdateStrategy;
 use bevy::ui::UiScale;
 use bevy::window::{PrimaryWindow, WindowEvent};
 use mw_game_core::player::{PlayerBody, PlayerMode};
-use sf_action::{ActionState, BASE_RULES, CharacterId, CharacterParams, RuleKey, RuleSet, SlotInfo, SlotTable};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionRules};
-use sf_calendar::CalendarView;
-use sf_camera_bevy::{CameraFrame, PlayerCamera, SfCameraPlugin};
-use sf_controller::{GroundHit, GroundProbe, Locomotion, MoverParams, ProbeQuery};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_held_page_bevy::{HeldPagePlugin, HeldPageSystems, HolderStruck, PageInHands, PageTaken};
-use sf_interaction_bevy::sf_interaction::Frame;
-use sf_interaction_bevy::sf_interaction::data::Vocabulary;
-use sf_interaction_bevy::{
+use ol_action::{ActionState, BASE_RULES, CharacterId, CharacterParams, RuleKey, RuleSet, SlotInfo, SlotTable};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionRules};
+use ol_calendar::CalendarView;
+use ol_camera_bevy::{CameraFrame, PlayerCamera, OlCameraPlugin};
+use ol_controller::{GroundHit, GroundProbe, Locomotion, MoverParams, ProbeQuery};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_held_page_bevy::{HeldPagePlugin, HeldPageSystems, HolderStruck, PageInHands, PageTaken};
+use ol_interaction_bevy::ol_interaction::Frame;
+use ol_interaction_bevy::ol_interaction::data::Vocabulary;
+use ol_interaction_bevy::{
     ActiveUse, HeldProp, HolderBody, HolderBones, InteractionPlugin as ObjectUsePlugin, ObjectUseData, ObjectUser, UseClock, UseProp, rebuild_object_use_data,
 };
-use sf_physics_bevy::HeldAttach;
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_rpg::{EntryDraft, GameTime, RpgCommand, StageFlags};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_ui::{L10nSource, LanguageIdentifier, Localizer};
-use sf_ui_bevy::page::{Page, PageSurface};
-use sf_ui_bevy::UiLocalizer;
-use sf_ui_screens::journal::{JournalButton, JournalIntent, JournalPanel, JournalParts};
-use sf_ui_screens::{JournalLayout, JournalUiPlugin};
+use ol_physics_bevy::HeldAttach;
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_rpg::{EntryDraft, GameTime, RpgCommand, StageFlags};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_ui::{L10nSource, LanguageIdentifier, Localizer};
+use ol_ui_bevy::page::{Page, PageSurface};
+use ol_ui_bevy::UiLocalizer;
+use ol_ui_screens::journal::{JournalButton, JournalIntent, JournalPanel, JournalParts};
+use ol_ui_screens::{JournalLayout, JournalUiPlugin};
 
 use super::super::{Rpg, services, words};
 use super::*;
@@ -75,8 +75,8 @@ impl Game {
             .init_asset::<StandardMaterial>()
             .init_asset::<bevy::mesh::skinning::SkinnedMeshInverseBindposes>()
             .add_plugins((bevy::input::InputPlugin, VisibilityPlugin, PointerInputPlugin, PickingPlugin, InteractionPlugin, bevy::ui_widgets::ButtonPlugin))
-            .add_plugins((bevy_enhanced_input::prelude::EnhancedInputPlugin, TunablesPlugin, sf_ui_bevy::SfUiPlugin, sf_ui_bevy::UiTextPlugin))
-            .add_plugins((sf_ui_screens::SfScreensPlugin, JournalUiPlugin::<Rpg>::default(), ObjectUsePlugin, HeldPagePlugin, SfCameraPlugin::<Air>::default()))
+            .add_plugins((bevy_enhanced_input::prelude::EnhancedInputPlugin, TunablesPlugin, ol_ui_bevy::OlUiPlugin, ol_ui_bevy::UiTextPlugin))
+            .add_plugins((ol_ui_screens::OlScreensPlugin, JournalUiPlugin::<Rpg>::default(), ObjectUsePlugin, HeldPagePlugin, OlCameraPlugin::<Air>::default()))
             .init_resource::<ManualTextureViews>()
             .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(20)))
             .insert_resource(UiScale(ui_scale))
@@ -99,7 +99,7 @@ impl Game {
         mw_controls_bevy::add(&mut app);
 
         let mut db = RecordDb::new();
-        sf_interaction_bevy::sf_interaction::data::register_kinds(&mut db).unwrap();
+        ol_interaction_bevy::ol_interaction::data::register_kinds(&mut db).unwrap();
         for (name, text) in [("shipped", mw_base::GAME.text("records/object_use.ron")), ("made up", HANDS.to_owned())] {
             let source = db.add_source(name, &[]);
             assert!(apply_record_file(&mut db, source, &text, RecordFormat::Ron).unwrap().errors.is_empty());
@@ -305,7 +305,7 @@ fn off_busy_or_carrying_opens_the_flat_one_which_pauses() {
     game.character().state.mode.combat = false;
     let prop = game.app.world_mut().spawn_empty().id();
     let body = game.body;
-    game.app.world_mut().entity_mut(body).insert(HeldProp { prop, class: None, gates: sf_interaction_bevy::sf_interaction::object_use::CarryGates::default() });
+    game.app.world_mut().entity_mut(body).insert(HeldProp { prop, class: None, gates: ol_interaction_bevy::ol_interaction::object_use::CarryGates::default() });
     flat(&mut game, "carrying");
     game.app.world_mut().entity_mut(body).remove::<HeldProp>();
     game.app.world_mut().resource_mut::<PlayerMode>().on = false;
@@ -371,15 +371,15 @@ fn new_words_and_the_calendar_reach_an_open_journal() {
         };
         assert!(read(&mut game).contains("Day 1"), "{in_hand}: {}", read(&mut game));
         let mut db = RecordDb::new();
-        sf_calendar::register_kinds(&mut db).unwrap();
+        ol_calendar::register_kinds(&mut db).unwrap();
         let source = db.add_source("shipped", &[]);
         apply_record_file(&mut db, source, &mw_base::GAME.text("records/calendar.ron"), RecordFormat::Ron).unwrap();
-        game.app.insert_resource(CalendarView::new(&sf_calendar::main_calendar(&db)).unwrap());
+        game.app.insert_resource(CalendarView::new(&ol_calendar::main_calendar(&db)).unwrap());
         let month = |game: &Game| game.app.world().resource::<Rpg>().words.months[7].clone();
         let dated = read(&mut game);
         assert!(dated.contains(&month(&game)) && dated.contains("(Day 1)"), "{in_hand}: {dated}");
         let locale: LanguageIdentifier = "en".parse().unwrap();
-        let text = mw_base::GAME.text("l10n/en/bevyrrowind.ftl").replace("(Day {", "(Sunrise {");
+        let text = mw_base::GAME.text("l10n/en/scrib.ftl").replace("(Day {", "(Sunrise {");
         let source = L10nSource { mod_id: "other".into(), locale: locale.clone(), path: "other.ftl".into(), text };
         game.app.insert_resource(UiLocalizer(Localizer::build(&[locale], &[source], false).0));
         let renamed = read(&mut game);

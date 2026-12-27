@@ -8,7 +8,7 @@
 //! rains them again.
 
 use glam::{DVec2, IVec2};
-use sf_weather::{LivePatch, Site, SurfaceRates};
+use ol_weather::{LivePatch, Site, SurfaceRates};
 
 use crate::{CELL_M, CellGrid, ClimateSurface, RateSource, SurfaceTuning, Worldspace, unit};
 

@@ -6,8 +6,8 @@
 use bevy_ecs::prelude::*;
 use bevy_enhanced_input::prelude::*;
 use bevy_math::Vec2;
-use sf_action_bevy::PlayerControls;
-use sf_camera::LookSpeed;
+use ol_action_bevy::PlayerControls;
+use ol_camera::LookSpeed;
 
 /// Look input this frame, radians: `x` turns right, `y` looks up. The bindings carry the units:
 /// a [`LookDevice`] on each brings its modifiers and follows [`LookInput`].

@@ -15,8 +15,8 @@ use bevy_render::sync_world::MainEntity;
 use bevy_render::view::RetainedViewEntity;
 use bevy_shape::ViewFrustum;
 use bevy_transform::components::Transform;
-use sf_sky::SkySettings;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_sky::SkySettings;
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use crate::*;
 

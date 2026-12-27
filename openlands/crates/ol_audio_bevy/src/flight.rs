@@ -1,6 +1,6 @@
-//! The projectile bridge (`projectiles` feature; audio.md "Flights"): what a flight of `sf_combat_bevy::projectile` sounds like, by
-//! the `sf_audio::FlightSounds` its launcher sends along ([`FlightSound`]). It lives here, behind a feature like the weather and the
-//! physics: the origin's frame and the emitters are here already, while `sf_combat_bevy` would take in the whole audio stack.
+//! The projectile bridge (`projectiles` feature; audio.md "Flights"): what a flight of `ol_combat_bevy::projectile` sounds like, by
+//! the `ol_audio::FlightSounds` its launcher sends along ([`FlightSound`]). It lives here, behind a feature like the weather and the
+//! physics: the origin's frame and the emitters are here already, while `ol_combat_bevy` would take in the whole audio stack.
 //!
 //! - **Release**: once, on whoever let it go.
 //! - **Loop**: on an entity of our own that is where the flight is, no part of what is drawn: it needs no look, and ends with the
@@ -17,14 +17,14 @@ use bevy_ecs::prelude::*;
 use bevy_log::warn;
 use bevy_math::{IVec3, Vec3};
 use bevy_transform::components::{GlobalTransform, Transform};
-use sf_audio::{CueBank, FLIGHT_MAX_LOOPS, FlightSounds, SoundBank};
-use sf_combat::projectile::End;
-use sf_combat_bevy::projectile::{ProjectileEnded, Projectiles};
-use sf_controller_bevy::{SurfaceId, SurfaceNames, Surfaces};
-use sf_records::RecordId;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world_bevy::WorldOrigin;
-use sf_world_bevy::coords::origin_relative;
+use ol_audio::{CueBank, FLIGHT_MAX_LOOPS, FlightSounds, SoundBank};
+use ol_combat::projectile::End;
+use ol_combat_bevy::projectile::{ProjectileEnded, Projectiles};
+use ol_controller_bevy::{SurfaceId, SurfaceNames, Surfaces};
+use ol_records::RecordId;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world_bevy::WorldOrigin;
+use ol_world_bevy::coords::origin_relative;
 
 use crate::{AudioBank, AudioCues, AudioEvent, AudioSystems, LoopEmitter, PlaySound, SoundAt, any_new, listener_pos, tell};
 
@@ -79,7 +79,7 @@ impl Sounding {
     }
 }
 
-/// Plays the sounds of flights (add it with [`crate::SfAudioPlugin`]); without `SfProjectilePlugin` it does nothing.
+/// Plays the sounds of flights (add it with [`crate::OlAudioPlugin`]); without `OlProjectilePlugin` it does nothing.
 pub struct FlightAudioPlugin;
 
 impl Plugin for FlightAudioPlugin {

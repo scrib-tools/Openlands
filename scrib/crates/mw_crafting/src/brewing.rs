@@ -2,7 +2,7 @@
 //! game's own rows are `base/records/brewing.ron`; a mod adds a look by patching the list.
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError, RecordId};
+use ol_records::{RecordDb, RecordError, RecordId};
 
 use crate::alchemy::Look;
 
@@ -28,8 +28,8 @@ pub struct Brewing {
     pub failed: Option<RecordId>,
 }
 
-/// Registers [`BREWING_KIND`] and the kinds of `sf_crafting`: a brew is staged by one of its ways ([`crate::alchemy::WAY`]).
+/// Registers [`BREWING_KIND`] and the kinds of `ol_crafting`: a brew is staged by one of its ways ([`crate::alchemy::WAY`]).
 pub fn register_kind(db: &mut RecordDb) -> Result<(), RecordError> {
     db.register_serde::<Brewing>(BREWING_KIND)?;
-    sf_crafting::register_kinds(db)
+    ol_crafting::register_kinds(db)
 }

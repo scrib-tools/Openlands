@@ -5,9 +5,9 @@
 use glam::{Affine3A, Quat, Vec3};
 use mw_anim::rig::{self, BodyGroup, CreatureMover};
 use mw_install::MorrowindInstall;
-use sf_anim::{AnimImporter, GltfAnimImporter, LegKind, LimbKind, LimbSolver, Retargeter, RigTemplate, Side, Skeleton, Trs};
-use sf_character::{HumanoidBone as B, RetargetOptions, RigMap};
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim::{AnimImporter, GltfAnimImporter, LegKind, LimbKind, LimbSolver, Retargeter, RigTemplate, Side, Skeleton, Trs};
+use ol_character::{HumanoidBone as B, RetargetOptions, RigMap};
+use ol_vfs::{Vfs, VfsPath};
 
 const HUMANOIDS: [&str; 4] = ["meshes/base_anim.nif", "meshes/base_anim_female.nif", "meshes/base_animkna.nif", "meshes/base_anim.1st.nif"];
 
@@ -132,7 +132,7 @@ fn masks_partition_the_skeleton_into_the_four_groups() {
 }
 
 fn quaternius_universal() -> Skeleton {
-    let bytes = include_bytes!("../../../../../superfargoth/crates/sf_character/tests/data/quaternius_universal_rig.gltf");
+    let bytes = include_bytes!("../../../../../openlands/crates/ol_character/tests/data/quaternius_universal_rig.gltf");
     let src = GltfAnimImporter.import("quaternius_universal_rig.gltf", bytes).expect("fixture imports");
     Skeleton::new(&src.skeleton.expect("skin joints")).expect("valid").0
 }
@@ -145,7 +145,7 @@ fn quaternius_universal() -> Skeleton {
 fn retarget_round_trip_quaternius_bip01() {
     let Some((_, vfs)) = install() else { return };
     let s = quaternius_universal();
-    let (mut sm, sr): (RigMap, _) = sf_character::auto_map(&s);
+    let (mut sm, sr): (RigMap, _) = ol_character::auto_map(&s);
     assert!(sr.is_clean(), "{sr:#?}");
     sm.auto_align(&s);
     let options = RetargetOptions { ik_legs: false };

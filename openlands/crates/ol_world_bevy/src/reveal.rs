@@ -9,7 +9,7 @@
 //!   `StandardMaterial` textures loaded on the CPU side (or failed: they never will be);
 //! - **assets**: resident, shown meshes within the radius whose mesh or material (with its
 //!   textures) is not prepared in the render world, plus visible meshes with a material but no
-//!   pipeline yet ([`sf_diag_bevy::PendingSample::near_unprepared`] and `unprepared`);
+//!   pipeline yet ([`ol_diag_bevy::PendingSample::near_unprepared`] and `unprepared`);
 //! - **pipelines**: visible main-pass, shadow-view and prepass draws whose pipeline is queued or
 //!   compiling, plus any pipeline still compiling (`PipelineCache::waiting_pipelines`, which
 //!   covers the non-material ones), plus the shown set's pending specimens
@@ -25,9 +25,9 @@
 //!   volume, ground collision) for at most [`RevealGate::gates_max_secs`] after cells and
 //!   textures, as before W1; the last frames settling ([`SETTLE_FRAMES`]) count here too.
 //!
-//! The render-world terms arrive one frame late through [`sf_diag_bevy::PendingDraws`]
-//! (`sf_diag_bevy::PendingDrawsPlugin`, public render resources only); while a hold runs the gate
-//! sets a [`sf_diag_bevy::RevealProbe`] (focus and radius) so the render world counts the near
+//! The render-world terms arrive one frame late through [`ol_diag_bevy::PendingDraws`]
+//! (`ol_diag_bevy::PendingDrawsPlugin`, public render resources only); while a hold runs the gate
+//! sets a [`ol_diag_bevy::RevealProbe`] (focus and radius) so the render world counts the near
 //! meshes and the shadow views. All terms must stay clear for [`SETTLE_FRAMES`] frames.
 //!
 //! Caps (a broken shader or a texture that never uploads must not hang the game): the textures,
@@ -46,7 +46,7 @@ use bevy_ecs::name::Name;
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
 use bevy_time::{Real, Time};
-use sf_diag_bevy::{PendingDraws, PendingSample, Reveal, RevealCover, RevealProbe, RevealTerm};
+use ol_diag_bevy::{PendingDraws, PendingSample, Reveal, RevealCover, RevealProbe, RevealTerm};
 
 use crate::catalog_warm::CatalogWarmup;
 use crate::fade::NearTextures;
@@ -91,9 +91,9 @@ impl Default for RevealGate {
             max_secs: 10.0,
             gates_max_secs: 1.5,
             radius_m: 48.0,
-            precompile: sf_world::warmup::PRECOMPILE.default_value(),
-            precompile_max_secs: sf_world::warmup::PRECOMPILE_MAX_S.default_value(),
-            words_after_secs: sf_world::warmup::WORDS_AFTER_S.default_value(),
+            precompile: ol_world::warmup::PRECOMPILE.default_value(),
+            precompile_max_secs: ol_world::warmup::PRECOMPILE_MAX_S.default_value(),
+            words_after_secs: ol_world::warmup::WORDS_AFTER_S.default_value(),
             hold: None,
             stepped: false,
             last: None,
@@ -452,7 +452,7 @@ pub struct RevealStatus {
 }
 
 /// The gate plus what it reads, for a client system (the fade, the app's `Loading`). Writes the
-/// [`Reveal`] message (`sf_diag_bevy::RevealWatchPlugin` logs the `reveal:` line) and the cap
+/// [`Reveal`] message (`ol_diag_bevy::RevealWatchPlugin` logs the `reveal:` line) and the cap
 /// warning. In an app without a [`RevealGate`] (no `WorldStreamingPlugin`: unit-test apps) the
 /// client's own readiness decides.
 #[derive(SystemParam)]
@@ -460,7 +460,7 @@ pub struct RevealCheck<'w, 's> {
     gate: Option<ResMut<'w, RevealGate>>,
     pending: Option<Res<'w, PendingDraws>>,
     near: NearTextures<'w, 's>,
-    cameras: Query<'w, 's, (Entity, &'static Camera), sf_view_bevy::GameView>,
+    cameras: Query<'w, 's, (Entity, &'static Camera), ol_view_bevy::GameView>,
     names: Query<'w, 's, &'static Name>,
     time: Option<Res<'w, Time<Real>>>,
     reveals: Option<ResMut<'w, Messages<Reveal>>>,
@@ -549,7 +549,7 @@ impl RevealCheck<'_, '_> {
                     let pending_holds: Vec<&str> = self.holds.as_ref().map(|h| h.pending().collect()).unwrap_or_default();
                     let holds =
                         if pending_holds.is_empty() { String::new() } else { format!("; holds: {}", pending_holds.join(", ")) };
-                    log::warn!("sf_world_bevy: reveal gate: {} \"{}\" {warning}{holds}{shown_pending}{near}; revealing", reveal.kind, reveal.place);
+                    log::warn!("ol_world_bevy: reveal gate: {} \"{}\" {warning}{holds}{shown_pending}{near}; revealing", reveal.kind, reveal.place);
                 }
                 if let Some(reveals) = self.reveals.as_mut() {
                     reveals.write(reveal);
@@ -563,7 +563,7 @@ impl RevealCheck<'_, '_> {
 /// Drops an abandoned hold and clears the probe once no hold runs (`Last`).
 pub(crate) fn end_reveal_frame(mut gate: ResMut<RevealGate>, pending: Option<Res<PendingDraws>>, precache: Option<Res<Precache>>) {
     if gate.end_frame() {
-        log::info!("sf_world_bevy: reveal gate: a hold was abandoned (its cover ended without a reveal)");
+        log::info!("ol_world_bevy: reveal gate: a hold was abandoned (its cover ended without a reveal)");
     }
     if let Some(precache) = precache
         && !gate.is_holding()

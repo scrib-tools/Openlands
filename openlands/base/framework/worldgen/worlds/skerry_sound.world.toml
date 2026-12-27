@@ -1,4 +1,4 @@
-# A wet coast of drowned ice valleys (made up; module docs of sf_worldgen::world list the words).
+# A wet coast of drowned ice valleys (made up; module docs of ol_worldgen::world list the words).
 # Every number is a Guess unless it says otherwise: nobody has judged the look yet.
 format = 1
 name = "Skerry Sound"

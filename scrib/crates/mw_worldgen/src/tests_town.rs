@@ -5,9 +5,9 @@
 #![allow(clippy::float_cmp)]
 
 use glam::{DVec3, Quat, Vec3};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_world::{PlacementClass, PlacementFlags, PlacementGroup};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_world::{PlacementClass, PlacementFlags, PlacementGroup};
 
 use crate::kit::{self, KitJson, KitKind, KitModel};
 use crate::town::{self, PlacementsFile, TownArgs};
@@ -132,7 +132,7 @@ fn town_mod_reads_back_as_the_flora_conversion() {
     assert_eq!((a.key.as_str(), b.key.as_str()), ("i0", "i2"));
     assert_eq!((&*a.base.kind, a.base.id.as_str()), ("STAT", "ex_test_b_01"), "the first base tag");
     assert_eq!((&*b.base.kind, b.base.id.as_str()), ("ACTI", "ex_test_tower"));
-    assert_eq!(a.model.as_ref().map(sf_vfs::VfsPath::as_str), Some(HOUSE));
+    assert_eq!(a.model.as_ref().map(ol_vfs::VfsPath::as_str), Some(HOUSE));
     assert_eq!((a.class, b.class), (PlacementClass::Static, PlacementClass::Custom(2)));
     assert_eq!((a.flags, b.flags), (PlacementFlags::empty(), PlacementFlags::empty()));
     // The flora conversion as any native record carries it (`WorldTransform`'s serde form normalizes the rotation

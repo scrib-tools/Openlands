@@ -1,8 +1,8 @@
 //! Morrowind wander/idle HTN method set (`docs/specs/ai-adapter.md` "Wander and idle", slice MA3)
 //! and [`WanderDriver`], replacing the M3 `PathWalkScaffold`.
 //!
-//! Decomposes the root compound task [`TASK_WANDER`] (`"wander"`) through [`sf_ai::htn::Library`]
-//! into exactly one of three methods, executed by [`sf_ai::exec::PlanRunner`]:
+//! Decomposes the root compound task [`TASK_WANDER`] (`"wander"`) through [`ol_ai::htn::Library`]
+//! into exactly one of three methods, executed by [`ol_ai::exec::PlanRunner`]:
 //! - [`METHOD_WANDER_IDLE`] when [`STATE_HAS_IDLE`] (an `Idle2..=9` fidget was rolled) ->
 //!   [`TASK_DO_IDLE`] (`"wait"` with the fidget's group);
 //! - [`METHOD_WANDER_WALK`] when [`STATE_HAS_WALK_GOAL`] -> [`TASK_DO_WALK`] (`"move_to"`);
@@ -18,9 +18,9 @@
 //! wander distance is non-zero, else stand.
 //!
 //! Two execution modes share the same HTN vocabulary, world state, and `PlanRunner`:
-//! 1. **HTN + `sf_nav` mode ([`WanderDriver::step_htn`])**: for ground movers on a resident
+//! 1. **HTN + `ol_nav` mode ([`WanderDriver::step_htn`])**: for ground movers on a resident
 //!    navmesh tile. Emits [`ExecOutput`] (`NavCommand::MoveTo` / `NavCommand::Stop`) consumed by
-//!    `sf_nav_bevy::NavCorridor`.
+//!    `ol_nav_bevy::NavCorridor`.
 //! 2. **Pathgrid fallback mode ([`WanderDriver::update_fallback`])**: for fliers/swimmers or cells
 //!    without a resident navmesh tile (`ai-adapter.md`: "Fallback when a worldspace has no
 //!    navmesh: the pathgrid route"; `ai.md`: "Fliers skip the navmesh"). Runs `Wait` through
@@ -29,7 +29,7 @@
 
 use std::sync::{Arc, OnceLock};
 
-use sf_ai::{
+use ol_ai::{
     BitKey, ExecConfig, ExecContext, ExecGait, ExecOutput, IntKey, Library, MethodDef, MethodId,
     FaceTarget, MoveOperatorIds, NavCommand, NavMoveState, OP_FACE, OP_MOVE_TO, OP_WAIT,
     OperatorBindings, OperatorKind,
@@ -37,10 +37,10 @@ use sf_ai::{
     htn::{EffectDef, PredicateDef, SubtaskDef},
     register_move_operators, wrap_angle,
 };
-use sf_controller::{LocomotionIntent, PathFollower, PathMode, PathNode};
-use sf_coords::WorldPos;
-use sf_records::RecordId;
-use sf_world::{Location, WorldspaceId};
+use ol_controller::{LocomotionIntent, PathFollower, PathMode, PathNode};
+use ol_coords::WorldPos;
+use ol_records::RecordId;
+use ol_world::{Location, WorldspaceId};
 
 use crate::pathgrid::PathGraph;
 use crate::wander::{WanderPlanner, WanderStep};
@@ -386,7 +386,7 @@ impl FallbackWalk {
     }
 }
 
-/// Morrowind `AI_W` wander driver over [`sf_ai::exec::PlanRunner`] (`MA3`).
+/// Morrowind `AI_W` wander driver over [`ol_ai::exec::PlanRunner`] (`MA3`).
 ///
 /// It counts no duration (`MA2d4`): the `AI_W` duration is the directive's `Limit` on the actor's
 /// stack, the one count `OpenMW` keeps too (`aiwander.cpp` @ 5f3aafb, 233-234 and 378: the
@@ -725,7 +725,7 @@ impl WanderDriver {
         Some(out)
     }
 
-    /// Steps the wander driver in HTN + `sf_nav` mode (`NavCorridor` executes `MoveTo`).
+    /// Steps the wander driver in HTN + `ol_nav` mode (`NavCorridor` executes `MoveTo`).
     pub fn step_htn(
         &mut self,
         graph: Option<&PathGraph>,

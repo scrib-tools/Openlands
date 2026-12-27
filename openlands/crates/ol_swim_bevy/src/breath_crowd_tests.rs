@@ -8,13 +8,13 @@ use bevy_app::{App, FixedUpdate, Last};
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use glam::Vec3;
-use sf_action_bevy::ActionBody;
-use sf_controller_bevy::{Dormant, Locomotion, Mover, MoverMode, MoverParams};
-use sf_coords::WorldPos;
-use sf_stats_bevy::sf_stats::{ActorKey, ApplyCtx, Cause, CauseKind, Inputs, Rebase, Role, Settle, Sheet, StatDef, StatIdx, StatKind, StatOp, StatOwner, StatTable, TestModel};
-use sf_stats_bevy::{SfStatsPlugin, StatCommand, StatRules, StatTableRes, Stats};
-use sf_tunables_bevy::{SetBy, Tunables, TunablesPlugin};
-use sf_world_bevy::ActiveWorldspace;
+use ol_action_bevy::ActionBody;
+use ol_controller_bevy::{Dormant, Locomotion, Mover, MoverMode, MoverParams};
+use ol_coords::WorldPos;
+use ol_stats_bevy::ol_stats::{ActorKey, ApplyCtx, Cause, CauseKind, Inputs, Rebase, Role, Settle, Sheet, StatDef, StatIdx, StatKind, StatOp, StatOwner, StatTable, TestModel};
+use ol_stats_bevy::{OlStatsPlugin, StatCommand, StatRules, StatTableRes, Stats};
+use ol_tunables_bevy::{SetBy, Tunables, TunablesPlugin};
+use ol_world_bevy::ActiveWorldspace;
 
 use super::{Breath, BreathPlugin, BreathSettings, Drowns, breathe};
 use crate::swim::InWater;
@@ -39,7 +39,7 @@ pub(super) fn app() -> App {
     let def = StatDef { key: "health".into(), kind: StatKind::Pool { depleted_below: 1.0, rebase: Rebase::KeepCurrent }, group: "test".into(), public: false, label: String::new() };
     let table = StatTable::new(vec![def], &[(Role::Health, "health".into())]).expect("table builds");
     let mut app = App::new();
-    app.add_plugins((TimePlugin, TunablesPlugin, SfStatsPlugin))
+    app.add_plugins((TimePlugin, TunablesPlugin, OlStatsPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(frame))
         .insert_resource(Time::<Fixed>::from_duration(frame))
         .insert_resource(StatTableRes(Arc::new(table)))
@@ -65,7 +65,7 @@ pub(super) fn spawn(app: &mut App, n: u32, drowns: bool, depth: f32, led: bool) 
     let (table, rules) = (&app.world().resource::<StatTableRes>().0, &app.world().resource::<StatRules>().0);
     let (inputs, mut sheet) = (Inputs::default(), Sheet::new(table));
     let ctx = ApplyCtx { owner, cause: Cause { kind: CauseKind::Rules, source: None, tick: 0 }, inputs: &inputs };
-    assert_eq!(sf_stats_bevy::sf_stats::apply(table, rules, &mut sheet, &[StatOp::SetBase { stat: HEALTH, value: 100.0 }], &ctx, &mut Vec::new()), 0);
+    assert_eq!(ol_stats_bevy::ol_stats::apply(table, rules, &mut sheet, &[StatOp::SetBase { stat: HEALTH, value: 100.0 }], &ctx, &mut Vec::new()), 0);
     sheet.settle(table, rules, &inputs, Settle::NewCharacter);
     let e = app.world_mut().spawn(Stats::new(owner, sheet, inputs)).id();
     if drowns {

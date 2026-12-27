@@ -1,5 +1,5 @@
 use glam::{IVec3, Vec2, Vec3};
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 use crate::{MAX_SHELTERS, MAX_SOURCES, PERIOD, Wind, WindFrame, WindSettings, WindShelter, WindSource, WindState, nearest_shelters};
 

@@ -80,7 +80,7 @@ fn format_2_round_trips_exactly() {
     assert!(json.starts_with("{\n  \"format\": 2,"), "{json}");
     assert_eq!(SitesFile::from_reader(json.as_bytes()).unwrap(), file);
 
-    let dir = std::env::temp_dir().join(format!("sf_worldgen_sites_rt_{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ol_worldgen_sites_rt_{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("sites.json");
     file.write(&path).unwrap();

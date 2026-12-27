@@ -15,8 +15,8 @@ use bevy::render::settings::WgpuSettings;
 use bevy::render::{RenderApp, RenderPlugin};
 use bevy::window::ExitCondition;
 use bevy_math::DVec2;
-use sf_water::network::{FootPoint, LipEdge, LipPoint};
-use sf_water::{Fall, FallSheet, SheetSettings};
+use ol_water::network::{FootPoint, LipEdge, LipPoint};
+use ol_water::{Fall, FallSheet, SheetSettings};
 
 use crate::fall::{RUN_MPS, WaterFallSettings, sheet_mesh, slots};
 use crate::{WaterCamera, WaterFrame, WaterLook, WaterMeshSurface, WaterPlugin};
@@ -66,7 +66,7 @@ fn a_falling_sheet_is_no_mirror() {
     let camera = world.spawn((WaterCamera, GlobalTransform::from_translation(eye), frustum)).id();
     schedule.run(&mut world);
     assert!(world.get::<crate::WaterGate>(camera).expect("gated").in_frustum(), "the fall counts as water in view");
-    assert!(world.resource::<crate::render::WaterRender>().sspr.is_none() && world.resource::<sf_render_order_bevy::RefractivePlanes>().0.is_empty());
+    assert!(world.resource::<crate::render::WaterRender>().sspr.is_none() && world.resource::<ol_render_order_bevy::RefractivePlanes>().0.is_empty());
     let pool = world.resource_mut::<Assets<Mesh>>().add(Plane3d::default().mesh().size(6.0, 6.0).build());
     world.spawn((WaterMeshSurface::still(pool, WaterLook::default()), Transform::IDENTITY, GlobalTransform::IDENTITY, InheritedVisibility::VISIBLE));
     schedule.run(&mut world);

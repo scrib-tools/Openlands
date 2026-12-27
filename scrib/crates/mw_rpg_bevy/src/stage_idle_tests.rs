@@ -9,11 +9,11 @@ use std::time::Duration;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use mw_graphs::names::{params, slots};
-use sf_anim_bevy::{AnimEvent, AnimPreview, AnimStats, SkeletonBinding};
-use sf_anim_graph::{MontageClip, SlotRequest};
-use sf_character::{CharacterState, Readiness};
-use sf_character_bevy::{Character, CharacterReadiness, StageCopy};
-use sf_ui_screens::InventoryLayout;
+use ol_anim_bevy::{AnimEvent, AnimPreview, AnimStats, SkeletonBinding};
+use ol_anim_graph::{MontageClip, SlotRequest};
+use ol_character::{CharacterState, Readiness};
+use ol_character_bevy::{Character, CharacterReadiness, StageCopy};
+use ol_ui_screens::InventoryLayout;
 
 use super::*;
 use crate::wear_camera::headless_tests::{Rig, open, open_as, open_with};
@@ -75,11 +75,11 @@ impl Rig {
 
     fn rows(&mut self, rows: &str) {
         let mut db = RecordDb::new();
-        sf_ui_inventory::register_kinds(&mut db).unwrap();
-        let framework = include_str!("../../../../superfargoth/base/framework/records/inventory.ron");
+        ol_ui_inventory::register_kinds(&mut db).unwrap();
+        let framework = include_str!("../../../../openlands/base/framework/records/inventory.ron");
         let mut read = |name: &str, text: &str| {
             let source = db.add_source(name, &[]);
-            sf_records::apply_record_file(&mut db, source, text, sf_records::RecordFormat::Ron).unwrap().errors
+            ol_records::apply_record_file(&mut db, source, text, ol_records::RecordFormat::Ron).unwrap().errors
         };
         read("framework", framework);
         read("base", include_str!("../../../base/records/inventory.ron"));

@@ -4,11 +4,11 @@
 
 use bevy_app::App;
 use bevy_ecs::prelude::*;
-use sf_ai::{ActorKey, CpuTier, TRACE_LEN};
-use sf_console_bevy::ConsoleAppExt;
-use sf_console_bevy::sf_console::{ArgKind, CommandSpec, Param};
+use ol_ai::{ActorKey, CpuTier, TRACE_LEN};
+use ol_console_bevy::ConsoleAppExt;
+use ol_console_bevy::ol_console::{ArgKind, CommandSpec, Param};
 
-use sf_combat_bevy::npc::{FighterIntent, NpcEngage};
+use ol_combat_bevy::npc::{FighterIntent, NpcEngage};
 
 use crate::alloc::CPU_TIER_CHOICES;
 use crate::body::{AiBody, loco};
@@ -276,7 +276,7 @@ fn traced_tiers_text(store: &AiTraces) -> String {
 fn select(world: &mut World, key: ActorKey) -> String {
     world.resource_mut::<AiTraces>().watch(key);
     world.resource_mut::<AiSelected>().0 = Some(key);
-    let entries = world.resource::<AiTraces>().get(key).map_or(0, sf_ai::Trace::len);
+    let entries = world.resource::<AiTraces>().get(key).map_or(0, ol_ai::Trace::len);
     format!("selected actor {}: watched, trace {entries}/{TRACE_LEN}", actor_hex(key))
 }
 
@@ -284,7 +284,7 @@ fn select(world: &mut World, key: ActorKey) -> String {
 #[cfg(feature = "debug")]
 fn clicked_actor(world: &World) -> Result<ActorKey, String> {
     let entity = world
-        .get_resource::<sf_console_bevy::overlay::ConsoleSelection>()
+        .get_resource::<ol_console_bevy::overlay::ConsoleSelection>()
         .and_then(|s| s.0)
         .ok_or(NO_ACTOR)?;
     world
@@ -295,5 +295,5 @@ fn clicked_actor(world: &World) -> Result<ActorKey, String> {
 
 #[cfg(not(feature = "debug"))]
 fn clicked_actor(_: &World) -> Result<ActorKey, String> {
-    Err("give the actor's key (hex); the clicked reference needs sf_ai_bevy's `debug` feature".to_owned())
+    Err("give the actor's key (hex); the clicked reference needs ol_ai_bevy's `debug` feature".to_owned())
 }

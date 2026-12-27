@@ -1,6 +1,6 @@
 //! `MA15b`: a landed hit ([`HitLanded`], written in `CombatSystems::Apply` as the combat step does)
-//! reaches the defender's perception through [`sf_ai_bevy::damage`] with the game's real sight wiring
-//! ([`crate::sight::add`] on `sf_physics_bevy::Physics`, the `AI-13` harness): an NPC hit from
+//! reaches the defender's perception through [`ol_ai_bevy::damage`] with the game's real sight wiring
+//! ([`crate::sight::add`] on `ol_physics_bevy::Physics`, the `AI-13` harness): an NPC hit from
 //! behind by a player it never saw is Alerted toward the player on the hit's tick, the player's
 //! feet its last-known position, and its next sight check is forced.
 
@@ -8,18 +8,18 @@ use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
 use mw_game_core::player::{HOST_KEY, PlayerBody};
-use sf_action::TagId;
-use sf_action_bevy::ActionBody;
-use sf_ai::{AwarenessBand, PerceptTarget};
-use sf_ai_bevy::{AiActor, AiAwareness, AiPerceptClock, AiSightTimer};
-use sf_combat::{Dealt, GuardResult, Side, Tier};
-use sf_combat_bevy::{CombatSystems, HitLanded};
-use sf_controller::Locomotion;
-use sf_controller_bevy::{MoveIntent, Mover, MoverParams};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_ids::ActorKey;
-use sf_physics::{BodyDesc, Layer, PhysicsParams, PhysicsWorlds, ShapeRef};
-use sf_physics_bevy::Physics;
+use ol_action::TagId;
+use ol_action_bevy::ActionBody;
+use ol_ai::{AwarenessBand, PerceptTarget};
+use ol_ai_bevy::{AiActor, AiAwareness, AiPerceptClock, AiSightTimer};
+use ol_combat::{Dealt, GuardResult, Side, Tier};
+use ol_combat_bevy::{CombatSystems, HitLanded};
+use ol_controller::Locomotion;
+use ol_controller_bevy::{MoveIntent, Mover, MoverParams};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_ids::ActorKey;
+use ol_physics::{BodyDesc, Layer, PhysicsParams, PhysicsWorlds, ShapeRef};
+use ol_physics_bevy::Physics;
 
 use super::ActorSpace;
 use super::drive_tests::{app_with, home, nav_ws};
@@ -81,7 +81,7 @@ fn hit(attacker: Entity, defender: Entity, point: WorldPos) -> HitLanded {
         tier: Tier::Small,
         side: Side::Back,
         guard: GuardResult::Unguarded,
-        feel: sf_combat::feel::MEDIUM,
+        feel: ol_combat::feel::MEDIUM,
         credit: Some(attacker),
         damage: Dealt::default(),
         buildup: Dealt::default(),

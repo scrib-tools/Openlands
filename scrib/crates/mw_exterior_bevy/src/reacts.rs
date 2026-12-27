@@ -1,8 +1,8 @@
-//! What of this game's world reacts to magic besides its bodies (`sf_reactions_bevy`; bodies and bolts: `mw_rpg_bevy::cast::world`).
+//! What of this game's world reacts to magic besides its bodies (`ol_reactions_bevy`; bodies and bolts: `mw_rpg_bevy::cast::world`).
 //!
 //! - **A level's objects** ([`of`]): one with `tags` is a carrier of them.
 //! - **The game's own** ([`bodies`]): crates, furniture and lights of the bake, by the material of their def (`sf.effects.thing`).
-//! - **What can be used** ([`thing`]): one with a def too burns, breaks and is lit as its records say (`sf_burning_things_bevy`).
+//! - **What can be used** ([`thing`]): one with a def too burns, breaks and is lit as its records say (`ol_burning_things_bevy`).
 //! - **Rain** ([`rain`]): what falls and wets the ground, however the weather came. Kept while the camera is indoors, as the
 //!   weather is; a roof keeps it off.
 //! - **Grass** ([`grow`]): ground where the groundcover grows, outdoors, and a level's lawns ([`Lawn`]) can catch fire; plants are
@@ -15,20 +15,20 @@ use std::sync::Arc;
 use bevy::prelude::*;
 use mw_environment_bevy::swim::InWater;
 use mw_interaction_bevy::ResidentFurniture;
-use sf_burning_things_bevy::{Bodies, Body, BurningThingsPlugin, Thing};
+use ol_burning_things_bevy::{Bodies, Body, BurningThingsPlugin, Thing};
 use mw_world::ids;
-use sf_effects_bevy::sf_effects::Tag;
-use sf_groundcover::{GroundSample, ScatterSettings, Scatterer};
-use sf_groundcover_bevy::{Cleared, GroundcoverSource};
-use sf_level::Object;
-use sf_level_bevy::place::PlacedAs;
-use sf_level_bevy::points::Point;
-use sf_reactions_bevy::{Bathed, Carrying, Growth, Rain, ReactionSettings, ReactionSystems, Reacts, StartOver, Turf, TurfCell, WorldRulesRes};
-use sf_scenekit_bevy::KitAppExt;
-use sf_weather_bevy::sf_weather::SurfaceChannel;
-use sf_weather_bevy::{CurrentWeather, WeatherRecords};
-use sf_world::PlacementId;
-use sf_world_bevy::ActiveWorldspace;
+use ol_effects_bevy::ol_effects::Tag;
+use ol_groundcover::{GroundSample, ScatterSettings, Scatterer};
+use ol_groundcover_bevy::{Cleared, GroundcoverSource};
+use ol_level::Object;
+use ol_level_bevy::place::PlacedAs;
+use ol_level_bevy::points::Point;
+use ol_reactions_bevy::{Bathed, Carrying, Growth, Rain, ReactionSettings, ReactionSystems, Reacts, StartOver, Turf, TurfCell, WorldRulesRes};
+use ol_scenekit_bevy::KitAppExt;
+use ol_weather_bevy::ol_weather::SurfaceChannel;
+use ol_weather_bevy::{CurrentWeather, WeatherRecords};
+use ol_world::PlacementId;
+use ol_world_bevy::ActiveWorldspace;
 
 /// The least height of a carrier: ground has none of its own, and feet hover a little over it.
 // tunables: const (error handling: feet hover a little over the ground they stand on)
@@ -173,11 +173,11 @@ mod tests {
     #[test]
     fn grass_grows_where_the_groundcover_does() {
         let cover = mw_world::groundcover::GroundcoverData::builtin().unwrap().build().unwrap();
-        let ground = sf_groundcover_bevy::FnGround(|x: f64, z: f64, out: &mut GroundSample| {
+        let ground = ol_groundcover_bevy::FnGround(|x: f64, z: f64, out: &mut GroundSample| {
             let grass = if x > 0.0 { 1.0 } else { 0.0 };
             *out = GroundSample { height: 7.0, water_distance: if z > 0.0 { 5.0 } else { -5.0 }, valid: true, channels: vec![grass], ..GroundSample::blank() };
         });
-        let source = GroundcoverSource { cover: Arc::new(cover), overrides: Arc::new(sf_groundcover::Overrides::none()), ground: Arc::new(ground) };
+        let source = GroundcoverSource { cover: Arc::new(cover), overrides: Arc::new(ol_groundcover::Overrides::none()), ground: Arc::new(ground) };
         assert_eq!(wild(&source, 3.0, 3.0), Some(Growth { height: 7.0, tags: vec![Tag::new(GRASS)] }));
         assert_eq!((wild(&source, -3.0, 3.0), wild(&source, 3.0, -3.0)), (None, None));
     }
@@ -186,7 +186,7 @@ mod tests {
     fn an_object_with_tags_is_a_carrier_as_wide_as_its_footprint() {
         let level = |objects: &str| {
             let text = format!("(name: \"zz\", cameras: [(name: \"c\", eye: (0.0, 2.0, 5.0), target: (0.0, 0.0, 0.0))], objects: [{objects}])");
-            sf_level::Level::parse(&text).expect("the level parses")
+            ol_level::Level::parse(&text).expect("the level parses")
         };
         let l = level("(shape: Ground(size: (2.0, 4.0)), tags: [\"zz.pond\"]), (shape: Box(size: (1.0, 1.2, 0.8)), dynamic: Some(5.0), tags: [\"zz.box\"]), (shape: Ground(size: (9.0, 9.0)))");
         let pond = of(&l.objects[0], PlacedAs::Still).expect("it has a tag");

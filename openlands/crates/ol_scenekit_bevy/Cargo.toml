@@ -1,6 +1,6 @@
 [package]
-name = "sf_scenekit_bevy"
-description = "Bevy plugin for sf_scenekit: the test scene panel (bevy_ui_widgets rows bound to tunables or actions, tabs, Checks), its open chord and player-controls seam, the scene line, the toast and the sf.scenekit/press BRP method (test-scene-kit.md)"
+name = "ol_scenekit_bevy"
+description = "Bevy plugin for ol_scenekit: the test scene panel (bevy_ui_widgets rows bound to tunables or actions, tabs, Checks), its open chord and player-controls seam, the scene line, the toast and the sf.scenekit/press BRP method (test-scene-kit.md)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -31,8 +31,8 @@ bevy_ui_widgets.workspace = true
 bevy_window = { workspace = true, features = ["std"] }
 # The BRP params.
 serde_json.workspace = true
-sf_scenekit.workspace = true
-sf_tunables_bevy.workspace = true
+ol_scenekit.workspace = true
+ol_tunables_bevy.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]

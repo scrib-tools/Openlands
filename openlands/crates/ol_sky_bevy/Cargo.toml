@@ -1,6 +1,6 @@
 [package]
-name = "sf_sky_bevy"
-description = "Bevy plugin for sf_sky: atmosphere, sun and moon lights, exposure, raster/Solari render path, point-light proxies"
+name = "ol_sky_bevy"
+description = "Bevy plugin for ol_sky: atmosphere, sun and moon lights, exposure, raster/Solari render path, point-light proxies"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -46,33 +46,33 @@ bevy_transform = { workspace = true, features = ["std", "bevy-support"] }
 # `plugin_available` for the "DLSS unavailable" warning (already in the graph via bevy_anti_alias/dlss).
 dlss_wgpu = { version = "6.0.0", optional = true }
 log.workspace = true
-sf_model_bevy.workspace = true
-sf_render_order_bevy = { path = "../sf_render_order_bevy", version = "0.1.0" }
+ol_model_bevy.workspace = true
+ol_render_order_bevy = { path = "../ol_render_order_bevy", version = "0.1.0" }
 # Gauges of the lamp shadow cache (`lamp_cache/*`, CW-4 S3).
-sf_diag_bevy.workspace = true
+ol_diag_bevy.workspace = true
 # The calendar view resource (`CalendarView`, clock.md "Sky in C3").
-sf_calendar = { workspace = true, features = ["bevy"] }
+ol_calendar = { workspace = true, features = ["bevy"] }
 # The game clock resource (`GameClock`, clock.md).
-sf_ids = { workspace = true, features = ["bevy"] }
-sf_sky.workspace = true
+ol_ids = { workspace = true, features = ["bevy"] }
+ol_sky.workspace = true
 # `big_space` grids (re-exported): the lamp cache removes floating-origin shifts from lamp moves (F2).
-sf_world_bevy.workspace = true
+ol_world_bevy.workspace = true
 # Tunable declarations (`def!`) of the point-shadow budget's contrast gate.
-sf_tunables.workspace = true
+ol_tunables.workspace = true
 # Registers and binds the lamp shadow tunables (`shadow.lamp.face_cull.margin_deg`, CW-3b).
-sf_tunables_bevy.workspace = true
+ol_tunables_bevy.workspace = true
 # `GameView`: the camera that shows the game, next to off-screen ones.
-sf_view_bevy.workspace = true
+ol_view_bevy.workspace = true
 # FSR 3.1 on a camera (`Upscaling::Fsr`).
-sf_upscale_bevy.workspace = true
+ol_upscale_bevy.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]
-sf_coords.workspace = true
-sf_world.workspace = true
+ol_coords.workspace = true
+ol_world.workspace = true
 bevy = { workspace = true, features = ["3d", "png", "tonemapping_luts"] }
 # Shader compile checks (no GPU, no picture): wesl links the vendored bevy_pbr modules (patch N1:
-# the flat ambient lights diffuse only) as Bevy's shader cache does; naga validates (as sf_surface_bevy's).
+# the flat ambient lights diffuse only) as Bevy's shader cache does; naga validates (as ol_surface_bevy's).
 naga = { workspace = true, features = ["wgsl-in"] }
 wesl = { workspace = true, features = ["naga-ext"] }
 

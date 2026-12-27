@@ -1,4 +1,4 @@
-//! The four map steps (map.md "Map bake") on `sf_bake`, over the adapter's [`MapSource`]:
+//! The four map steps (map.md "Map bake") on `ol_bake`, over the adapter's [`MapSource`]:
 //!
 //! - `map.index`, subject `<layer>|<style>`: the tile grid under the size budget ([`MapIndex`]).
 //! - `map.px` (internal), subject `<layer>|<style>|<level>|<x>|<y>`: one tile as RGBA8 sRGB, 256 px.
@@ -15,10 +15,10 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Instant;
 
 use glam::Vec2;
-use sf_bake::{BakeError, Baker, Digest, PlanCx, ProductKey, RunCx, Step};
-use sf_map::{MapLayerId, Rect2, RevealGrid, TILE_PX, TileId};
-use sf_records::RecordId;
-use sf_texture::ktx2_out::{Bc7Quality, encode_bc7, write_ktx2_bc7};
+use ol_bake::{BakeError, Baker, Digest, PlanCx, ProductKey, RunCx, Step};
+use ol_map::{MapLayerId, Rect2, RevealGrid, TILE_PX, TileId};
+use ol_records::RecordId;
+use ol_texture::ktx2_out::{Bc7Quality, encode_bc7, write_ktx2_bc7};
 
 use crate::index::{
     INDEX_FORMAT, MapIndex, RegionAnchor, authored_image_path, authored_tile_path, index_subject, parse_index_subject, parse_tile_subject,
@@ -131,7 +131,7 @@ fn region_lookup(cells: &RegionCells, at: Vec2) -> u16 {
 }
 
 impl MapBake {
-    fn layer(&self, cx: &mut RunCx<'_>, id: &MapLayerId) -> Result<sf_map::MapLayer, BakeError> {
+    fn layer(&self, cx: &mut RunCx<'_>, id: &MapLayerId) -> Result<ol_map::MapLayer, BakeError> {
         self.source.layer(cx, id)?.ok_or_else(|| BakeError::Other(format!("map layer {:?} does not exist", id.0.as_str())))
     }
 

@@ -44,7 +44,7 @@ read in full); several are press coverage or vendor claims.
 
 ## Feature table
 
-`sf/` = `superfargoth/crates/`. Size: S days, M 1-2 weeks, L 1-2 months, XL more.
+`sf/` = `openlands/crates/`. Size: S days, M 1-2 weeks, L 1-2 months, XL more.
 
 ### Lighting, GI, shadows, reflections
 
@@ -52,27 +52,27 @@ read in full); several are press coverage or vendor claims.
 |---|---|---|---|---|---|---|---|
 | Physical lights, GPU clustered shading | all | built | `mw_assets/src/lights.rs` (records to `PointLight`) | V | no light draw-distance budget beyond shadows | S | |
 | Area lights (rect, tube, textured) | UE5 MegaLights | missing | Bevy `RectLight` unused | V | no area light placed or authored | S raster, M shadowed | content hook |
-| Sun cascades, soft (PCSS), far-cascade hold | UE5 VSM | built | `sf/sf_sky_bevy` (`cascades.rs`, `cascade_hold.rs`), vendored `bevy_pbr` | V | no static caster caching or virtual shadow pages; no object shadows past 160-280 m | L | caster rules (audit J4) |
-| Distant terrain shadow | RDR2, Decima | built | `sf/sf_terrain_bevy/src/far_map.rs` | V | terrain only: far forests and towns cast nothing | M | 03 far field |
+| Sun cascades, soft (PCSS), far-cascade hold | UE5 VSM | built | `sf/ol_sky_bevy` (`cascades.rs`, `cascade_hold.rs`), vendored `bevy_pbr` | V | no static caster caching or virtual shadow pages; no object shadows past 160-280 m | L | caster rules (audit J4) |
+| Distant terrain shadow | RDR2, Decima | built | `sf/ol_terrain_bevy/src/far_map.rs` | V | terrain only: far forests and towns cast nothing | M | 03 far field |
 | Screen-space contact shadows | Days Gone, UE5 | built | vendored `bevy_pbr` `contact_shadows.rs` | V | screen-only casters | | |
-| Many shadowed local lights | MegaLights, RTXDI | partial | 2D shadow atlas + cache: `sf_sky_bevy/src/shadow_atlas.rs`, vendored `bevy_pbr/src/render/point_shadow_atlas.rs` | V | tens of lamps, not hundreds; unmapped lamps light through walls | XL | Solari punctual lights or own stochastic pass |
-| Dynamic diffuse GI, raster | AC Shadows, idTech 8, Lumen | partial | probes `sf_gi_bevy`; plugin added only if the session starts in an interior (`exterior.rs:474-481`); ray-query GPU | V | none for a game started outdoors, no exterior cascades; owner GI-1/2: too weak to judge | L | gi.md |
+| Many shadowed local lights | MegaLights, RTXDI | partial | 2D shadow atlas + cache: `ol_sky_bevy/src/shadow_atlas.rs`, vendored `bevy_pbr/src/render/point_shadow_atlas.rs` | V | tens of lamps, not hundreds; unmapped lamps light through walls | XL | Solari punctual lights or own stochastic pass |
+| Dynamic diffuse GI, raster | AC Shadows, idTech 8, Lumen | partial | probes `ol_gi_bevy`; plugin added only if the session starts in an interior (`exterior.rs:474-481`); ray-query GPU | V | none for a game started outdoors, no exterior cascades; owner GI-1/2: too weak to judge | L | gi.md |
 | GI without RT hardware | KCD2 SVOGI, Lumen software | missing | Low tier = cell ambient + sky env map | V | AMD/older GPUs have no bounce light | L | probe atlas tracer swap (gi.md) |
-| Path-traced Ultra tier | Cyberpunk Overdrive | partial | Solari switch `sf_sky_bevy/src/path.rs`, feature `solari`; lamps as emissive spheres (`proxy.rs`) | V | no native point/spot lights, DLSS RR only denoiser, known bug DL-4 (black bands at rug edges) | M (wait for 0.21) | Bevy upgrade |
+| Path-traced Ultra tier | Cyberpunk Overdrive | partial | Solari switch `ol_sky_bevy/src/path.rs`, feature `solari`; lamps as emissive spheres (`proxy.rs`) | V | no native point/spot lights, DLSS RR only denoiser, known bug DL-4 (black bands at rug edges) | M (wait for 0.21) | Bevy upgrade |
 | Sky ambient and sky reflections | all | built | `AtmosphereEnvironmentMapLight`, `env_refresh.rs` | V | one global probe: interiors and shade reflect open sky | | |
 | Local reflection probes | UE5, RAGE | missing | gi.md puts them out of scope | D | wrong specular indoors | M | GI, bake or runtime capture |
-| Screen-space / RT hybrid reflections | AC Shadows, Crimson Desert | partial | water only: SSPR `sf_water_bevy/src/shaders/water_sspr.wesl` | V | no SSR on wet streets, metal, glass; Bevy `ScreenSpaceReflections` unused | S try, L hybrid | deferred or prepass cost |
-| Ambient occlusion (screen space) | all | built | GTAO per preset, `sf_sky_bevy/src/quality.rs` | V | RT AO absent | | |
+| Screen-space / RT hybrid reflections | AC Shadows, Crimson Desert | partial | water only: SSPR `ol_water_bevy/src/shaders/water_sspr.wesl` | V | no SSR on wet streets, metal, glass; Bevy `ScreenSpaceReflections` unused | S try, L hybrid | deferred or prepass cost |
+| Ambient occlusion (screen space) | all | built | GTAO per preset, `ol_sky_bevy/src/quality.rs` | V | RT AO absent | | |
 
 ### Materials and textures
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
-| Metal-rough PBR, pack maps, BC texture cook | all | built | `sf_texture`, `mw_bake`, `mw_assets/src/cooked.rs` | V | vanilla has albedo only | | |
+| Metal-rough PBR, pack maps, BC texture cook | all | built | `ol_texture`, `mw_bake`, `mw_assets/src/cooked.rs` | V | vanilla has albedo only | | |
 | Albedo de-lighting of legacy art | RTX Remix tools | built | `mw_bake/src/delight.rs` (audit #35 still says missing: stale) | V | terrain layers not de-lit | S | |
 | PBR generation for legacy textures | RTX Remix PBRFusion | missing | WISHLIST §10 | D | no height, roughness or metal for vanilla | L | bake step, owner look |
-| Texture streaming under a VRAM budget | UE5, id Tech | partial | planner `sf_texture/src/residency.rs`, baked demand data; no streamer (S4) | V | HD packs will exceed 8 GB | L | textures.md S4 |
-| Layered materials (coat, wetness, dirt, cloth) | UE Substrate | partial | surface weather layer `sf/sf_surface_bevy`; Bevy coat/anisotropy never set | V | no authored layer stack or material graph | XL | 14 tools |
+| Texture streaming under a VRAM budget | UE5, id Tech | partial | planner `ol_texture/src/residency.rs`, baked demand data; no streamer (S4) | V | HD packs will exceed 8 GB | L | textures.md S4 |
+| Layered materials (coat, wetness, dirt, cloth) | UE Substrate | partial | surface weather layer `sf/ol_surface_bevy`; Bevy coat/anisotropy never set | V | no authored layer stack or material graph | XL | 14 tools |
 | Skin, eye and cloth shading | RAGE, Decima, UE | missing | `StandardMaterial` only | V | no subsurface skin, eye or fabric model | M-L | 10 characters; Bevy |
 | Strand or good card hair | GTA VI, IJGC | missing | | V | no hair shading at all | L (cards M) | 10, assets |
 | Foliage back-lighting | Decima, RDR2 | built | `diffuse_transmission` 0.5, `mw_assets/src/lib.rs:502` | V | | | |
@@ -84,24 +84,24 @@ read in full); several are press coverage or vendor claims.
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
-| GPU-driven draws, instancing, bindless | UE5, Anvil | built | stock Bevy 0.20; GPU culling check `sf_world_bevy/src/lib.rs:222` | V | render-thread cost still grows with views (15) | | |
+| GPU-driven draws, instancing, bindless | UE5, Anvil | built | stock Bevy 0.20; GPU culling check `ol_world_bevy/src/lib.rs:222` | V | render-thread cost still grows with views (15) | | |
 | Occlusion culling | UE5 HZB | partial | `OcclusionCulling` only with `--prepass` (`exterior.rs:1068`) | V | measured no win with default setup | M | prepass cost |
-| TAA | all | built | `sf_sky_bevy/src/upscale.rs` | V | | | |
-| DLSS Super Resolution + Ray Reconstruction | all PC AAA | built | `upscale.rs`, `plugins/sf_dlss` (opt-in build) | V | DLSS 4.5 model/preset choice not exposed (D) | S | SDK bump |
+| TAA | all | built | `ol_sky_bevy/src/upscale.rs` | V | | | |
+| DLSS Super Resolution + Ray Reconstruction | all PC AAA | built | `upscale.rs`, `plugins/ol_dlss` (opt-in build) | V | DLSS 4.5 model/preset choice not exposed (D) | S | SDK bump |
 | Vendor-neutral upscaler (FSR/XeSS/own) | Decima PICO, all PC | missing | ROADMAP 1.24 | V | AMD/Intel get native TAA; MIT wgpu ports of FSR 3.1 reported ([bevy_framegen](https://docs.rs/bevy_framegen/latest/bevy_framegen/), U) | M | check maturity, licence |
 | Motion vectors / reactive mask for transparents | all | partial | opaque and water motion vectors; RO-7, audit R3 | D | rain, particles smear under upscaling | M | vendored DLSS node |
 | Frame generation | DLSS/FSR/XeSS | missing | | V | | M after upscaler | stable 60+ base, UI split |
 | Low-latency mode (Reflex, Anti-Lag) | all PC AAA | missing | | V | needed before frame generation | M | wgpu/plugin hook |
-| Exposure and eye adaptation | UE5 histogram + local | partial | sun-elevation EV schedule `sf_sky/src/sky.rs`; E1 night tunables; X1-X3, E3 specced | V | no metering, no weather bias | M | exposure-tonemap.md |
+| Exposure and eye adaptation | UE5 histogram + local | partial | sun-elevation EV schedule `ol_sky/src/sky.rs`; E1 night tunables; X1-X3, E3 specced | V | no metering, no weather bias | M | exposure-tonemap.md |
 | Local exposure | UE 5.1+ | missing | spec non-goal for now | D | crushed or blown interiors/exteriors | M | Bevy |
 | Tonemapper choice and colour grading | all | partial | Bevy default TonyMcMapface; E2 specced | V | no grade, LUTs or per-volume grading | S | |
 | HDR display output | all console/PC AAA | missing | not in Bevy 0.20 | V | wgpu exposes surface colour spaces ([docs](https://wgpu.rs/doc/wgpu/enum.SurfaceColorSpace.html), U); UI and tonemap must follow | M-L | Bevy |
 | Bloom | all | built | `mw_environment_bevy/src/quality_tunables.rs` | V | | | |
-| Depth of field, motion blur, lens effects | all | missing | Bevy has them; unused (a `motion_blur` comfort flag in `sf_camera` has no reader) | V | dialogue and cinematic look | S | 11 cinematics |
+| Depth of field, motion blur, lens effects | all | missing | Bevy has them; unused (a `motion_blur` comfort flag in `ol_camera` has no reader) | V | dialogue and cinematic look | S | 11 cinematics |
 | Sharpening, SMAA "crisp" option | most PC | missing | MSAA on Low only | V | | S | |
-| GPU VFX system (spells, fire, debris, lit) | UE Niagara | partial | CPU NIF particles drawn by GPU `mw_assets/src/particles.rs`; GPU rain/snow `sf_precip_bevy` | V | no authoring graph, GPU sim, collision, soft depth fade | L | 14; crate check |
+| GPU VFX system (spells, fire, debris, lit) | UE Niagara | partial | CPU NIF particles drawn by GPU `mw_assets/src/particles.rs`; GPU rain/snow `ol_precip_bevy` | V | no authoring graph, GPU sim, collision, soft depth fade | L | 14; crate check |
 | Order-independent transparency | UE5 | missing | Bevy OIT unused | V | sorting errors with layered effects | S try | cost |
-| Quality presets, live switches, perf gates | all PC AAA | built | `mw_exterior_bevy/src/quality_presets.rs`, `sf_tunables` | V | no first-run auto-detect or dynamic resolution | M | |
+| Quality presets, live switches, perf gates | all PC AAA | built | `mw_exterior_bevy/src/quality_presets.rs`, `ol_tunables` | V | no first-run auto-detect or dynamic resolution | M | |
 | 120 fps target (8.3 ms, High, 4060 laptop) | | partial | ROADMAP 1.22, 1.25 | D | walk scenes still above target | L | CPU frame plan |
 
 ## Christmas list

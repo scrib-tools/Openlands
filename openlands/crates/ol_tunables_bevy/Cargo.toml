@@ -1,6 +1,6 @@
 [package]
-name = "sf_tunables_bevy"
-description = "Bevy plugin for sf_tunables: the registry as a resource, registration from plugins, set/peel messages, bindings into settings resources and components, a change run condition, --set / tunables-file parsing, BRP list/get/set/reset"
+name = "ol_tunables_bevy"
+description = "Bevy plugin for ol_tunables: the registry as a resource, registration from plugins, set/peel messages, bindings into settings resources and components, a change run condition, --set / tunables-file parsing, BRP list/get/set/reset"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -26,8 +26,8 @@ bevy_remote = { workspace = true, optional = true }
 # The BRP handlers' JSON (pure functions, tested without bevy_remote).
 serde_json.workspace = true
 # `sf.tunable` / `sf.tunable_preset` records read from a loaded record store (presets).
-sf_records.workspace = true
-sf_tunables.workspace = true
+ol_records.workspace = true
+ol_tunables.workspace = true
 # `--tunables <file.toml>`.
 toml.workspace = true
 workspace-hack.workspace = true
@@ -37,8 +37,8 @@ workspace-hack.workspace = true
 bevy = { workspace = true }
 # A mod's file on disk, edited, through the load pipeline to the bound resource (`tests_place`).
 semver.workspace = true
-sf_mods.workspace = true
-sf_vfs.workspace = true
+ol_mods.workspace = true
+ol_vfs.workspace = true
 tempfile.workspace = true
 
 [lints]

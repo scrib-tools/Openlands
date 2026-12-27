@@ -1,9 +1,9 @@
-//! `bevyrrowind data export object-use <file>` (superfargoth interaction-object-use.md "Generator side", OU4): the
+//! `scrib data export object-use <file>` (openlands interaction-object-use.md "Generator side", OU4): the
 //! **resolved** object-use table (code defaults + every enabled mod's layer) as TOML, for scrib-motiongen to read on
 //! every run, so the generator places hands and props from the same grips the game uses and a mod's grip change
 //! reaches generation too.
 //!
-//! The file holds each kind's record data in its own file schema (`sf_interaction::object_use` `*Data`), keyed by
+//! The file holds each kind's record data in its own file schema (`ol_interaction::object_use` `*Data`), keyed by
 //! record id, for the records that pass validation only (a skipped one is listed as a comment). A `[reference]`
 //! section resolves every class keypoint and every grip's palm frame on one fixed box, so a reader that evaluates
 //! the keypoint expressions itself (motiongen, in Python) can prove it matches the game's maths.
@@ -15,11 +15,11 @@ use clap::{Subcommand, ValueEnum};
 use glam::Vec3;
 use mw_install::MorrowindInstall;
 use serde::Serialize;
-use sf_interaction::object_use::{
+use ol_interaction::object_use::{
     Bounds, CARRY_CLASS_KIND, CarryClassData, GripHand, HAND_FRAME_KIND, HAND_POSE_KIND, HandFrameData, HandPoseData,
     ObjectUseTable, PROP_CLASS_KIND, PropClassData, USE_KIND, UseData,
 };
-use sf_records::RecordDb;
+use ol_records::RecordDb;
 
 use crate::Result;
 
@@ -87,7 +87,7 @@ pub fn object_use(db: &RecordDb) -> Result<(String, usize)> {
     root.insert("reference".into(), toml::Value::Table(reference(&table)));
 
     let mut text = String::new();
-    let _ = writeln!(text, "# Resolved object-use table (bevyrrowind data export object-use; superfargoth interaction-object-use.md).");
+    let _ = writeln!(text, "# Resolved object-use table (scrib data export object-use; openlands interaction-object-use.md).");
     let _ = writeln!(text, "# Generated: do not edit. Kinds: {PROP_CLASS_KIND}, {USE_KIND}, {HAND_POSE_KIND}, {HAND_FRAME_KIND}, {CARRY_CLASS_KIND}.");
     let _ = writeln!(text, "# Frames: class frame +Y up, metres; rotations [x, y, z] Euler degrees applied X, Y, Z.");
     let mut skipped: Vec<String> = issues.iter().map(|i| format!("{} {} ({})", i.record_kind, i.record.as_str(), i.field)).collect();
@@ -159,7 +159,7 @@ fn reference(table: &ObjectUseTable) -> toml::Table {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sf_records::RecordId;
+    use ol_records::RecordId;
 
     /// The export of the builtin mod's records parses back into the same record data (round trip), holds the
     /// pull-out's grips, and resolves the chair's backrest keypoint on the reference box.

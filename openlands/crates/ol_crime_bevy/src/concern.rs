@@ -13,17 +13,17 @@
 //!
 //! Every change goes out as [`ConcernChanged`]; a change of `CrimeView::current` as
 //! [`JurisdictionEntered`] (the spec's event, for the HUD and single-value readers). The game puts its
-//! perception marker (`sf_ai_bevy::AiConcerning`) on the player's perceivable entity from
+//! perception marker (`ol_ai_bevy::AiConcerning`) on the player's perceivable entity from
 //! [`CrimeConcerns::concerning`]. Trespassing (Stage 4 zones) joins the same state later.
 
 use std::collections::BTreeMap;
 
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time};
-use sf_crime::JurisdictionId;
-use sf_ids::PlayerId;
-use sf_interaction_bevy::InteractionTick;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
+use ol_crime::JurisdictionId;
+use ol_ids::PlayerId;
+use ol_interaction_bevy::InteractionTick;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
 
 use crate::host::CrimeView;
 use crate::reports::OffenceAssessed;

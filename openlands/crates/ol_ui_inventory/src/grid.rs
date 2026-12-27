@@ -3,13 +3,13 @@
 //!
 //! Unreal's `UTileView` is a `UListView` whose entries are laid out in tiles; the same reuse
 //! here: the visible stacks (tab, search and sort already applied) are chunked into grid rows,
-//! held as a keyed `sf_ui::ListModel` (key = grid row index), and `sf_ui::VirtualList` windows,
+//! held as a keyed `ol_ui::ListModel` (key = grid row index), and `ol_ui::VirtualList` windows,
 //! scrolls and pools those rows exactly as it does list rows. Focus stays the inventory's keyed
 //! focus ([`InventoryView::focus`]), so it survives sorting, filtering and a change of column
 //! count; left/right move it by one stack, up/down by one grid row.
 
-use sf_rpg::StackId;
-use sf_ui::{UiValue, ViewModel, VirtualList};
+use ol_rpg::StackId;
+use ol_ui::{UiValue, ViewModel, VirtualList};
 
 use crate::view::InventoryView;
 
@@ -67,7 +67,7 @@ pub struct GridFrame {
 /// Grid layout and virtualization over an [`InventoryView`].
 pub struct InventoryGrid {
     columns: usize,
-    rows: sf_ui::ListModel<usize, GridRow>,
+    rows: ol_ui::ListModel<usize, GridRow>,
     nav: VirtualList<usize>,
     /// (list version, columns) the rows were chunked for.
     built: Option<(u64, usize)>,
@@ -85,7 +85,7 @@ impl InventoryGrid {
     pub fn new(columns: usize, cell_extent: f32, viewport: f32) -> Self {
         Self {
             columns: columns.max(1),
-            rows: sf_ui::ListModel::new(),
+            rows: ol_ui::ListModel::new(),
             nav: VirtualList::new(cell_extent, viewport),
             built: None,
             row_count: 0,

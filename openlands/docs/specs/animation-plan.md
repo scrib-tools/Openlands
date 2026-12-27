@@ -6,29 +6,29 @@ Execution order for ROADMAP Phase 3 items 3.1, 3.2 and 3.4, ordered by "characte
 Design lives in [animation-layers.md](animation-layers.md) ("Decided shape (R11b)", layers 1-4), [animation.md](animation.md), [action.md](action.md)
 (phases A-F), [locomotion.md](locomotion.md) and `../research/animation/12-delirium-physics.md` (R0-R9).
 This file only orders the work and states the acceptance tests. Each slice is one fresh agent: 1-2
-steps, about 60 tool calls, headless tests, a `level-anim-*` scene (test level `bevyrrowind/levels/anim-lab.ron`)
+steps, about 60 tool calls, headless tests, a `level-anim-*` scene (test level `scrib/levels/anim-lab.ron`)
 and a visual-checks entry for the owner ("awaiting owner"). Mark slices `[x]` when their tests passed, and
 `[~]` while they're started.
 
 Rules for every slice: research first; reuse Bevy, then crates, then our own; logic in Bevy-free crates;
-no GPL-derived code in superfargoth; every cargo command through `bevyrrowind/tools/cargo_turn.sh ... -j 4`;
+no GPL-derived code in openlands; every cargo command through `scrib/tools/cargo_turn.sh ... -j 4`;
 tests and pedantic clippy clean for the crates touched; out-of-scope bugs are logged, not chased.
 
 | # | Slice | Items | Acceptance |
 |---|---|---|---|
 | 1 | **Test level** `anim-lab`: walk loop, ramps, stairs, ledges + wall, props, drops, idles/reactions dummies, named cameras, `level-anim-*` scenes | lab | Level loads in the level parse test; scenes open; visual checks `AL-*` |
-| 2 | **R0 ragdoll write-back**: the skinned mesh follows the capsules (`sf_ragdoll` `local_pose`, `sf_physics_bevy` `read_back`, `sf_anim_bevy` `write_bones`) | 3.2, PH-2 | Headless test: cooked humanoid ragdoll dropped on a slope with the entity frame moved, yawed, race-scaled and cell-rebased mid-fall; every body's world pose matches its bone's world transform after write-back (≤ 1 cm, ≤ 2°). Failing first. PH-2 re-entered on `level-anim-drop` |
+| 2 | **R0 ragdoll write-back**: the skinned mesh follows the capsules (`ol_ragdoll` `local_pose`, `ol_physics_bevy` `read_back`, `ol_anim_bevy` `write_bones`) | 3.2, PH-2 | Headless test: cooked humanoid ragdoll dropped on a slope with the entity frame moved, yawed, race-scaled and cell-rebased mid-fall; every body's world pose matches its bone's world transform after write-back (≤ 1 cm, ≤ 2°). Failing first. PH-2 re-entered on `level-anim-drop` |
 | 3 | **Idle and crowd variety**: per-character phase offset and rate jitter on idles/locomotion, idle fidget selection without repeats (animation.md open question 8) | CH-1, CH-3 | Unit tests: deterministic per seed, no two neighbours in phase, fidget never repeats twice in a row; `level-anim-idles` |
 | 4 | **Foot-slide and penetration metric** (Bevy-free, from contact curves + ground probes, as animation.md "Verification" promises), then fix the clip contact bugs it finds (strafe contacts, "one leg constant contact" on flat ground) | SB-5, WK-3 | Metric unit-tested on synthetic clips; headless run on the lab loop reports slide (cm/step) per gait; contact fix lowers it (numbers in locomotion.md) |
 | 5 | **Feet on stairs and slopes**: per-girdle FootPlacement (animation.md audit row 2), pelvis drop from the lower foot, step-aware probes | WK-4, SB-5 | Headless: feet within 2 cm of the step/slope surface at contact frames on the lab stairs and 10/20/30° ramps; `level-anim-stairs` |
-| 6 | **R2 reaction controller core** (`sf_ragdoll::react`, Bevy-free): hit → strength/region-weight timeline, Tracking → Stagger → Falling → Down → GettingUp | 3.2 | Unit tests per transition, deterministic per seed; data in RON |
+| 6 | **R2 reaction controller core** (`ol_ragdoll::react`, Bevy-free): hit → strength/region-weight timeline, Tracking → Stagger → Falling → Down → GettingUp | 3.2 | Unit tests per transition, deterministic per seed; data in RON |
 | 7 | **R3 powered falls on authored clips**: `KnockDown`/`Hit*` clips as drive targets at reduced strength, fall collides with stairs/walls; get-up from pose (`ROLL_TO_BACK` scaffold removed) | PH-9 | Headless: knockdown on the lab slope tracks the clip (pelvis error gate) and settles; `level-anim-drop` |
-| 8 | **A2 fixed tick + interpolation** (`sf_action_bevy`): commands on the fixed tick, transform interpolation, render-body correction spring | 3.1 | action.md A2 acceptance: walk/jump at 30/60/144 fps, no jitter |
-| 9 | **B1 Progress root mode + chain warp** (`sf_anim_graph`) | 3.1 | action.md B1: 2-clip chain ends within 2 cm / 2°; refusal above ratio |
+| 8 | **A2 fixed tick + interpolation** (`ol_action_bevy`): commands on the fixed tick, transform interpolation, render-body correction spring | 3.1 | action.md A2 acceptance: walk/jump at 30/60/144 fps, no jitter |
+| 9 | **B1 Progress root mode + chain warp** (`ol_anim_graph`) | 3.1 | action.md B1: 2-clip chain ends within 2 cm / 2°; refusal above ratio |
 | 10 | **B2 mantle/vault/step-up + minimal `clip.annotate`** | 3.1 | action.md B2: lab ledges 0.5-1.6 m, feet within 2 cm; `level-anim-ledges` |
 | 11 | **Doc diet**: animation.md (108 KB), locomotion.md, character.md split into design + archive (ROADMAP 0.4) | 0.4 | Each spec ≤ ~25 KB, history in `archive/` |
 
-Not here: smooth-body seams SB-1/2/3 (`sf_character` smooth, a character slice of its own), AP-2 particle
+Not here: smooth-body seams SB-1/2/3 (`ol_character` smooth, a character slice of its own), AP-2 particle
 curves, HI-3 torch orientation, SN-2/3 (model/morph checks): re-verified in one owner pass after slices 2-5.
 Combat (3.5), R4-R8 and the B3+ traversal phases come after this plan.
 
@@ -41,7 +41,7 @@ Combat (3.5), R4-R8 and the B3+ traversal phases come after this plan.
 - [x] 4b strafe/back slide: lock-drift metric, toe-aware stance velocity, per-gait stride speed
 - [x] 5 feet on stairs and slopes (stairs left for 5b): ramps gated (sole within 2 cm), toe probes + slope clearance; stairs ignored (comfy-up toe 5 cm: lock vs heel-strike; steep flight needs grade-aware stride, 5b)
 - [ ] 5b stairs (owner 2026-10-22: look fine in the lab; low priority, measure only): foot lock follows toe roll in stance; steep-stair stride (owner call); map MW toe bones
-- [x] 6 R2 reaction controller core (`sf_ragdoll::react` + thin wiring in `sf_physics_bevy`; stagger/weight outputs consumed in R3)
+- [x] 6 R2 reaction controller core (`ol_ragdoll::react` + thin wiring in `ol_physics_bevy`; stagger/weight outputs consumed in R3)
 
 ## Owner pass 2026-10-22 (anim-lab, after slices 1-6): open issues
 
@@ -69,7 +69,7 @@ AN-4 (freeze, lost capsule) confirmed fixed by the owner. Same rule: find the ca
 - **AN-10 Get-up spin:** fixed AF2-3 (`ROLL_TO_BACK` rolled face-down bodies about the frame's up axis, a 180° heading flip; now about the root body's long axis). no horizontal slide anymore, but characters often spin fast between the lying pose
   and the first frame of the stand-up clip (heading mismatch between the ragdoll and the clip's start).
 - **AN-11 Ragdoll torso:** the torso rotates freely with the hips and bends unnaturally; check every joint's
-  constraint (limits, axes, twist/swing, spine chain). **Fixed (run 2, awaiting owner):** axes were right (AngX = twist about the bone, AngY/Z = swing across it); the spine allowed 30/30 degrees per segment, now 15/15 (`sf_ragdoll` cook, `ragdoll.cook` v2); test `spine_segments_allow_only_a_little_bend_and_twist`.
+  constraint (limits, axes, twist/swing, spine chain). **Fixed (run 2, awaiting owner):** axes were right (AngX = twist about the bone, AngY/Z = swing across it); the spine allowed 30/30 degrees per segment, now 15/15 (`ol_ragdoll` cook, `ragdoll.cook` v2); test `spine_segments_allow_only_a_little_bend_and_twist`.
 - **AN-12 Guar box too small** (not tall enough). Creature shapes must fit their models.
 - **AN-13 Guar hit by the ball loops forever** fixed AF2-1 (no `Knockout@tail`: `knockout_end` dropped with its transitions, so `knockout` had no exit; it now exits to locomotion when the flag clears) between falling and standing up.
 - **AN-14 Dead stays dead:** fixed AF2-1 (a live knockdown ragdoll ignored the host's replaced death request; it now goes to the controller's terminal Dead). an actor killed while knocked down must not stand up.
@@ -99,7 +99,7 @@ AN-4 (freeze, lost capsule) confirmed fixed by the owner. Same rule: find the ca
   was the lightest body (2.9 kg, inertia ~0.005 kg·m² under two 9.9 kg thighs), so the joint rows were ill-conditioned and
   limits gave way (spine 25° past its 15° limit at a 120 N·s chest hit, 95° and stuck flipped at 300). Now core bodies weigh
   at least their heaviest child (cook, `ragdoll.cook` v3) and every body gets an inertia floor `mass · reach²` (inertia
-  conditioning, `RagdollSettings::inertia_floor`, `sf_physics` `BodyDesc::min_inertia`); limb cones tightened (arms 80/45,
+  conditioning, `RagdollSettings::inertia_floor`, `ol_physics` `BodyDesc::min_inertia`); limb cones tightened (arms 80/45,
   legs 60/20, hands/feet 35/15, head 40/30). Test `falls_keep_joints_in_limits_and_the_torso_from_spinning`.
   Open: asymmetric swing ranges with anatomical frames (hip flexion vs extension, shoulder), data-overridable per limb kind.
 - **AN-21 Slope-aware walking (owner: shorter steps uphill, longer down, a subtle lean).** Done af3-slope (awaiting owner):
@@ -114,7 +114,7 @@ AN-4 (freeze, lost capsule) confirmed fixed by the owner. Same rule: find the ca
 - **AN-22 Leg snap.** Owner: "sometimes a leg will have a weird movement (like a sudden snap rotation)"; also seen
   before in anim-lab, so likely not the generated clips. Suspects to diagnose first: two-bone IK pole flip near full
   extension (knee pole from the animated knee), foot lock release/re-plant, or retarget twist on the thigh. Repro:
-  `clip-preview` MP4s (`bevyrrowind/shots/clip-preview/`), step frame by frame and note the frame; then anim-lab.
+  `clip-preview` MP4s (`scrib/shots/clip-preview/`), step frame by frame and note the frame; then anim-lab.
   **Measured** (2026-10-28, `mw_bake` test `leg_snap::measure_leg_snaps`, 522 takes on `base_anim`, 30 Hz): 3123 flags in
   49% of takes. Source 2712 (Quaternius 2410: fast kicks/jumps, real motion), seam 70 (53 already in the source),
   cook 0, retarget FK 2, **retarget leg IK 339 in 118 takes** (282 in generated sit/kneel/bed enter/exit; 91% swing, not

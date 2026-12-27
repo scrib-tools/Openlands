@@ -1,5 +1,5 @@
 // The near trees in the wind, prepass and shadow maps: Bevy's `prepass/prepass.wesl` `vertex` (Bevy 0.20.0 as vendored in
-// `superfargoth/vendor/bevy_pbr/src/prepass/prepass.wesl` l.68-173) without skinning and morph targets, moved exactly as in
+// `openlands/vendor/bevy_pbr/src/prepass/prepass.wesl` l.68-173) without skinning and morph targets, moved exactly as in
 // the main pass (`near_tree.wesl`), and a motion vector that holds the tree's own motion. The fragment is the standard
 // material's. RE-SYNC on every Bevy update.
 
@@ -11,7 +11,7 @@ import bevy_render::globals::Globals;
 import super::near_tree_common::near_move;
 
 // Every prepass view layout binds Bevy's globals here, no Bevy module declares it for the prepass
-// (`sf_groundcover_bevy`'s `groundcover_prepass.wesl` found it).
+// (`ol_groundcover_bevy`'s `groundcover_prepass.wesl` found it).
 @group(0) @binding(1) var<uniform> globals: Globals;
 
 @vertex

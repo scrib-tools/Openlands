@@ -3,9 +3,9 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use sf_human::fit::{GarmentFile, Paint};
-use sf_human::measures::{Axis, Book, Measure, Population, Reading, Slider, Sliders, Unit, fit};
-use sf_human::{Handle, HumanModel, HumanShape, Pull, evaluate, sample};
+use ol_human::fit::{GarmentFile, Paint};
+use ol_human::measures::{Axis, Book, Measure, Population, Reading, Slider, Sliders, Unit, fit};
+use ol_human::{Handle, HumanModel, HumanShape, Pull, evaluate, sample};
 
 use crate::library::ReadyModel;
 use crate::make::{Made, Wish, make};
@@ -107,7 +107,7 @@ fn a_game_pulls_a_feature_out_of_every_model() {
     let mut library = folder(tmp.path(), &model(), None);
     assert!(library.model("quux").model.shape("zz_horn").is_none());
     let pull = |group: &str| Pull { within: vec![group.to_owned()], handles: vec![Handle { on: Vec::new(), pick: [0.0, 1.0, 0.0], by: [0.0, 0.1, 0.0], reach: 0.05 }], both_sides: true };
-    let mut races = sf_human::races::Races::clone(library.races());
+    let mut races = ol_human::races::Races::clone(library.races());
     races.pulls.insert("zz_horn".to_owned(), pull("head"));
     races.pulls.insert("zz_fin".to_owned(), pull("back fin"));
     library.set_races(races);

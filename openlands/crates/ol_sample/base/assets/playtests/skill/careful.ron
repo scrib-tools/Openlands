@@ -1,5 +1,5 @@
 // Waits out of reach, backs off from nearly every blow it sees coming, and swings only after one (fields: `Skill` in
-// superfargoth/crates/sf_playtest/src/skill.rs). One more kind of player is one more file here. All numbers are guesses.
+// openlands/crates/ol_playtest/src/skill.rs). One more kind of player is one more file here. All numbers are guesses.
 (
     reaction_ticks: 15,
     reaction_spread_ticks: 4,

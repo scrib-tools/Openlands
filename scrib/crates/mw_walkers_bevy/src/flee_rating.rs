@@ -5,7 +5,7 @@
 //!
 //! - **When** ([`flee_by_rating`]): each fixed tick between the hits and the combat drive, for every enemy the actor is
 //!   hostile to and knows the place of: struck, on sight or by script. The request drops that hostility and
-//!   `sf_ai_bevy::flight` runs it.
+//!   `ol_ai_bevy::flight` runs it.
 //! - **Health** from the actor's stats sheet, whole without one. Flee is the sheet's modified one
 //!   (`SetFlee` counts; [`FightSetting::flee`]), the record's without a sheet.
 //! - **Gaps**: what it could attack with is not weighed (as `OpenMW`'s fists, rating 0); an actor without a corridor (a
@@ -15,18 +15,18 @@
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use mw_ai::settings::{FleeGmst, FleeInput, aggro_distance_units, flee_rating, wants_to_flee};
-use sf_action_bevy::ActionBody;
-use sf_ai_bevy::body::{AiHurry, AiStandBefore};
-use sf_ai_bevy::combat::answer_hits;
-use sf_ai_bevy::flight::start_flights;
-use sf_ai_bevy::{
+use ol_action_bevy::ActionBody;
+use ol_ai_bevy::body::{AiHurry, AiStandBefore};
+use ol_ai_bevy::combat::answer_hits;
+use ol_ai_bevy::flight::start_flights;
+use ol_ai_bevy::{
     AiActor, AiAwareness, AiCombatSystems, AiFightsOnSight, AiFleeRequest, AiFlight, AiFlightConfig, AiHostilities, AiPin, AiRelations, AiSeeks, AiWalks,
     end_fight,
 };
-use sf_controller_bevy::Mover;
-use sf_nav_bevy::{NavCorridor, NavQueries};
-use sf_stats_bevy::sf_stats::Role;
-use sf_stats_bevy::{StatTableRes, Stats};
+use ol_controller_bevy::Mover;
+use ol_nav_bevy::{NavCorridor, NavQueries};
+use ol_stats_bevy::ol_stats::Role;
+use ol_stats_bevy::{StatTableRes, Stats};
 
 use crate::fight_sight::{FightSetting, feet};
 use crate::physics::Dead;
@@ -46,7 +46,7 @@ fn end_fights_of_the_dead(died: On<Add<Dead>>, pins: Query<Option<&AiPin>>, mut 
     e.try_remove::<(AiHurry, AiStandBefore, AiSeeks, AiWalks, AiFightsOnSight)>();
 }
 
-/// The dead run from nobody: the flight goes (and with it what `sf_ai_bevy` put on the actor), and the corridor's goal.
+/// The dead run from nobody: the flight goes (and with it what `ol_ai_bevy` put on the actor), and the corridor's goal.
 #[allow(clippy::needless_pass_by_value, clippy::type_complexity)] // system parameters
 fn end_flights_of_the_dead(
     mut dead: Query<(Entity, Option<&mut NavCorridor>), (With<Dead>, With<AiFlight>)>,

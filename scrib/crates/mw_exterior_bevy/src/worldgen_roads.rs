@@ -1,11 +1,11 @@
 //! Road ribbons in a generated world (slice GR-1b): when the guide folder has `roads.json`
-//! (`sf_worldgen::roads`, format v1), every segment's draped ribbon is built off the main thread on the
+//! (`ol_worldgen::roads`, format v1), every segment's draped ribbon is built off the main thread on the
 //! terrain's own height function (the app passes `GuideTiles::height` at level 0) and spawned as one mesh
 //! entity per ribbon chunk, at its world position under the floating origin (a high-precision child of the
 //! worldspace root: `CellCoord` + `Transform`, like every static), with its own [`Aabb`] so Bevy culls it.
 //!
 //! The ribbon recipe is the industry road-spline one (UE Landscape Splines' spline meshes, Horizon-style decal
-//! ribbons; `sf_worldgen::roads` module doc): a conforming strip `lift_m` above the ground, its edges faded
+//! ribbons; `ol_worldgen::roads` module doc): a conforming strip `lift_m` above the ground, its edges faded
 //! through the vertex colour alpha, drawn alpha-blended with a depth bias ([`ROAD_DEPTH_BIAS`]) so it never
 //! z-fights the terrain, and casting no shadow. The material is the game's cooked one of a Morrowind road
 //! `LTEX` texture the app picks ([`RoadTextures`]: a paved one for paved/flagstone/cobble surfaces, a dirt road
@@ -37,16 +37,16 @@ use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
 use bevy::tasks::{AsyncComputeTaskPool, Task, futures::check_ready};
 use mw_assets::SharedVfs;
-use sf_vfs::{DirEntry, Vfs};
+use ol_vfs::{DirEntry, Vfs};
 use mw_assets::cooked::{TextureCompanions, cooked_material_with};
-use sf_coords::WorldPos;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Source, Unit, def};
-use sf_world::WorldspaceId;
-use sf_world_bevy::{WorldspaceRegistry, to_grid};
-use sf_worldgen::bridges::BridgesFile;
-use sf_worldgen::water::GuideWater;
-use sf_worldgen::roads::{RibbonChunk, RibbonParams, RoadNetwork, Segment, ribbon};
+use ol_coords::WorldPos;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Source, Unit, def};
+use ol_world::WorldspaceId;
+use ol_world_bevy::{WorldspaceRegistry, to_grid};
+use ol_worldgen::bridges::BridgesFile;
+use ol_worldgen::water::GuideWater;
+use ol_worldgen::roads::{RibbonChunk, RibbonParams, RoadNetwork, Segment, ribbon};
 
 #[cfg(test)]
 #[path = "worldgen_roads_tests.rs"]
@@ -118,9 +118,9 @@ pub struct WorldgenRoad {
     pub segment: u32,
 }
 
-/// Shortens the guide's crossings to what its bridges cover (`sf_worldgen::bridges`; the bridges themselves come with the
+/// Shortens the guide's crossings to what its bridges cover (`ol_worldgen::bridges`; the bridges themselves come with the
 /// world's placements), so the ribbon runs up to each deck.
-fn under_bridges(network: &mut RoadNetwork, roads: &WorldgenRoads) -> sf_worldgen::Result<()> {
+fn under_bridges(network: &mut RoadNetwork, roads: &WorldgenRoads) -> ol_worldgen::Result<()> {
     let Some(kinds) = BridgesFile::read(&roads.guide_dir)? else { return Ok(()) };
     let water = GuideWater::read(&roads.guide_dir)?.unwrap_or_default();
     kinds.build(network, &water, &|x, y| (roads.height)(x, -y));
@@ -390,7 +390,7 @@ fn road_material(
 ) -> StandardMaterial {
     let cooked = match (texture, vfs, companions, server) {
         (Some(t), Some(vfs), Some(companions), Some(server)) => {
-            let source = sf_model::Material { base_color_texture: Some(t.to_owned()), ..sf_model::Material::default() };
+            let source = ol_model::Material { base_color_texture: Some(t.to_owned()), ..ol_model::Material::default() };
             cooked_material_with(&source, &vfs.0, companions, server)
         }
         _ => StandardMaterial { base_color: Color::srgb(0.42, 0.36, 0.28), perceptual_roughness: 0.95, ..StandardMaterial::default() },

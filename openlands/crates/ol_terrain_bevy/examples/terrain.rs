@@ -3,14 +3,14 @@
 //! layers, the sky plugin's sun and atmosphere.
 //!
 //! ```text
-//! cargo run -p sf_terrain_bevy --example terrain --features bevy/dynamic_linking -- [options]
+//! cargo run -p ol_terrain_bevy --example terrain --features bevy/dynamic_linking -- [options]
 //!   --size-km N          world edge (default 16)
 //!   --screenshot <png>   render, save, exit
 //!   --camera x,y,z,tx,ty,tz   camera and target in meters; a y written as +h is h above the ground
 //!   --lod --wire         debug views
 //!   --hour H             time of day (default 10)
 //!   --res WxH            window size (default 1920x1080)
-//!   --flythrough         sf_diag scenario: 60 m/s path, report in ./diag
+//!   --flythrough         ol_diag scenario: 60 m/s path, report in ./diag
 //!   --rebake             ignore the cache
 //! ```
 //!
@@ -39,11 +39,11 @@ use bevy::render::diagnostic::RenderDiagnosticsPlugin;
 use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy::window::WindowResolution;
 use glam::DVec3;
-use sf_sky_bevy::sf_sky::{RenderPath, SkySettings};
-use sf_sky_bevy::{GameClock, SkyCamera, SkyConfig, SkyPlugin, SkyRenderOptions};
-use sf_terrain_bevy::{TerrainCamera, TerrainDebug, TerrainPlugin, TerrainSettings, TerrainStats, TerrainWorld};
+use ol_sky_bevy::ol_sky::{RenderPath, SkySettings};
+use ol_sky_bevy::{GameClock, SkyCamera, SkyConfig, SkyPlugin, SkyRenderOptions};
+use ol_terrain_bevy::{TerrainCamera, TerrainDebug, TerrainPlugin, TerrainSettings, TerrainStats, TerrainWorld};
 
-#[path = "../../sf_terrain/examples/synthetic/mod.rs"]
+#[path = "../../ol_terrain/examples/synthetic/mod.rs"]
 mod synthetic;
 use synthetic::{bake, world_height};
 
@@ -134,7 +134,7 @@ fn main() {
     let mut app = App::new();
     app.add_plugins(DefaultPlugins.set(WindowPlugin {
         primary_window: Some(Window {
-            title: "sf_terrain".into(),
+            title: "ol_terrain".into(),
             resolution: WindowResolution::new(args.res.0, args.res.1).with_scale_factor_override(1.0),
             present_mode: bevy::window::PresentMode::AutoNoVsync,
             ..default()
@@ -171,26 +171,26 @@ fn main() {
     if args.flythrough {
         let s = size;
         let h = |x: f64, z: f64| world_height(x, z, s);
-        let keys: Vec<sf_diag_bevy::sf_diag::Keyframe> =
+        let keys: Vec<ol_diag_bevy::ol_diag::Keyframe> =
             [(0.25, 0.45), (0.33, 0.5), (0.4, 0.45), (0.45, 0.55), (0.38, 0.62)]
                 .iter()
                 .map(|&(u, v)| {
                     let (x, z) = (u * s, v * s);
-                    sf_diag_bevy::sf_diag::Keyframe::at(DVec3::new(x, h(x, z).max(0.0) + 120.0, z))
+                    ol_diag_bevy::ol_diag::Keyframe::at(DVec3::new(x, h(x, z).max(0.0) + 120.0, z))
                 })
                 .collect();
-        let scenario = sf_diag_bevy::sf_diag::Scenario {
+        let scenario = ol_diag_bevy::ol_diag::Scenario {
             name: "terrain_flythrough".into(),
-            warmup: sf_diag_bevy::sf_diag::Warmup { seconds: 3.0, frames: 60 },
-            measure: sf_diag_bevy::sf_diag::Measure::Path { keyframes: keys, speed: 60.0 },
+            warmup: ol_diag_bevy::ol_diag::Warmup { seconds: 3.0, frames: 60 },
+            measure: ol_diag_bevy::ol_diag::Measure::Path { keyframes: keys, speed: 60.0 },
             gates: Vec::new(),
             spike_factor: 1.5,
-            tolerance: sf_diag_bevy::sf_diag::Tolerance::default(),
+            tolerance: ol_diag_bevy::ol_diag::Tolerance::default(),
             ab: None,
             budgets: std::collections::BTreeMap::new(),
             level_gates: std::collections::BTreeMap::new(),
         };
-        let plugin = sf_diag_bevy::SfDiagPlugin::new(sf_diag_bevy::DiagSettings {
+        let plugin = ol_diag_bevy::OlDiagPlugin::new(ol_diag_bevy::DiagSettings {
             output_dir: PathBuf::from("diag"),
             exit_on_finish: true,
             ..default()
@@ -233,7 +233,7 @@ fn setup(mut commands: Commands, args: Res<Args>, size: Res<WorldSize>) {
         cam.insert(DepthPrepass);
     }
     if args.flythrough {
-        cam.insert(sf_diag_bevy::FlyThroughCamera);
+        cam.insert(ol_diag_bevy::FlyThroughCamera);
     }
 }
 
@@ -323,7 +323,7 @@ fn title(
         store.get(&FrameTimeDiagnosticsPlugin::FPS).and_then(bevy::diagnostic::Diagnostic::smoothed).unwrap_or(0.0);
     let p = cam.translation;
     window.title = format!(
-        "sf_terrain  {fps:.0} fps  terrain GPU {:.2} ms  patches {}  tiles {} (+{})  levels {}  select {:.2} ms  update {:.2} ms  up {} KiB  ({:.0}, {:.0}, {:.0})",
+        "ol_terrain  {fps:.0} fps  terrain GPU {:.2} ms  patches {}  tiles {} (+{})  levels {}  select {:.2} ms  update {:.2} ms  up {} KiB  ({:.0}, {:.0}, {:.0})",
         gpu_ms(&store),
         stats.patches,
         stats.resident_tiles,
@@ -340,8 +340,8 @@ fn title(
 
 fn terrain_counters(
     stats: Res<TerrainStats>,
-    counters: Res<sf_diag_bevy::DiagCounters>,
-    mut scenario: Option<ResMut<sf_diag_bevy::DiagScenario>>,
+    counters: Res<ol_diag_bevy::DiagCounters>,
+    mut scenario: Option<ResMut<ol_diag_bevy::DiagScenario>>,
 ) {
     counters.add_named("terrain/select/ms", "ms", f64::from(stats.select_ms));
     counters.add_named("terrain/update/ms", "ms", f64::from(stats.update_ms));
@@ -362,7 +362,7 @@ fn screenshot(
     mut shot: Local<Option<u32>>,
     mut frames: Local<u32>,
     shots: Query<(), With<Screenshot>>,
-    patches: Query<(&sf_terrain_bevy::TerrainPatch, &ViewVisibility)>,
+    patches: Query<(&ol_terrain_bevy::TerrainPatch, &ViewVisibility)>,
     mut exit: MessageWriter<AppExit>,
 ) {
     let Some(path) = &args.screenshot else { return };

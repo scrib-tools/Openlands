@@ -23,7 +23,7 @@ use bevy_render::view::{ExtractedView, Msaa, ViewTarget, prepare_view_targets};
 use bevy_render::{ExtractSchedule, MainWorld, Render, RenderApp, RenderStartup, RenderSystems};
 use bevy_tasks::{AsyncComputeTaskPool, Task, futures::check_ready};
 use bevy_time::Time;
-use sf_upscale::{ExposureSource, FsrUpscaler, UpscaleError, UpscaleInputs, required_features, size};
+use ol_upscale::{ExposureSource, FsrUpscaler, UpscaleError, UpscaleInputs, required_features, size};
 
 use crate::{FsrSupport, FsrUpscaling};
 

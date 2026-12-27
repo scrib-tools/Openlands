@@ -1,13 +1,13 @@
 //! nav.md "Streaming": the layout's tile sets and its mapping to the scheduler's grids, and the
 //! outcome table, exact. 8 m tiles for class 0 and 16 m for class 1, so the expected sets are
-//! worked out by hand in each test. Planning (hysteresis, caps, anchors) is `sf_world`'s grid
+//! worked out by hand in each test. Planning (hysteresis, caps, anchors) is `ol_world`'s grid
 //! products, tested there.
 
 use glam::{DVec3, Vec2};
-use sf_coords::WorldPos;
-use sf_world::{Location, WorldspaceId};
+use ol_coords::WorldPos;
+use ol_world::{Location, WorldspaceId};
 
-use sf_world::{ProductGrid, ProductTile};
+use ol_world::{ProductGrid, ProductTile};
 
 use crate::{
     AgentClassId, ClassTiling, NavRing, RegionFrame, RingCounts, RingLayout, TileKey, TileState,

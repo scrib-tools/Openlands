@@ -1,7 +1,7 @@
 # Owner's answers to the pages, 2026-12-25 15:19 (typed in the first sounds window). Their words in quotes; numbers are those of for-owner.md
 - 17 moss: B, "not moss inside lived in houses, but outside okay".
 - 16 footprints: B, "Mud ground and sand as well yes. Note that we have the wetness system taken from swash that should become the generic thing no ?"
-  Read in code for it: there are two. `sf_surface` = coarse weather state (rain wetness, puddles, snow, ash; no shore in it); the shore's window has its own fine sand state (moisture, film, ripples) that wets the ground near the sea only (wiki water-shore.md:29, :49). So the direction is one generic wet ground: rain, waves, rivers write, materials, prints, steps and fire read. It needs its own research and spec row; prints must not grow a third one.
+  Read in code for it: there are two. `ol_surface` = coarse weather state (rain wetness, puddles, snow, ash; no shore in it); the shore's window has its own fine sand state (moisture, film, ripples) that wets the ground near the sea only (wiki water-shore.md:29, :49). So the direction is one generic wet ground: rain, waves, rivers write, materials, prints, steps and fire read. It needs its own research and spec row; prints must not grow a third one.
 - 15 ground snow: B, "okay to the special boots and nords being less affected (needs to be tunable)".
 - 14 armour: B, "ideally hair should appear under but we don't have a hair system yet".
 - 13 rain on the screen: A, "B is too distracting. Only outside. Drops should fade as we aim and fight".

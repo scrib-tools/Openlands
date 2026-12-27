@@ -29,11 +29,11 @@ use std::sync::Arc;
 
 use bevy_app::App;
 use bevy_ecs::prelude::*;
-use sf_interaction_bevy::sf_interaction::life::Mark;
-use sf_interaction_bevy::sf_interaction::use_run::{ClipMark, MARK_ATTACH, MARK_CONTACT, MARK_RELEASE, UseTimeline, contact_mark};
-use sf_records::RecordId;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
+use ol_interaction_bevy::ol_interaction::life::Mark;
+use ol_interaction_bevy::ol_interaction::use_run::{ClipMark, MARK_ATTACH, MARK_CONTACT, MARK_RELEASE, UseTimeline, contact_mark};
+use ol_records::RecordId;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
 
 /// `perform.stand_ins`: [`StandInSettings::on`].
 pub const PERFORM_STAND_INS: Def<bool> = def!(bool "perform.stand_ins" = cfg!(debug_assertions))

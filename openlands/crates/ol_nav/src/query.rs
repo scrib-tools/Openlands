@@ -8,7 +8,7 @@ use std::fmt;
 
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
-use sf_world::{Location, WorldspaceId};
+use ol_world::{Location, WorldspaceId};
 
 use crate::{AgentClassId, NavError, PolyRef, QueryFilter};
 

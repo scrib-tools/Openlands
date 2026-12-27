@@ -1,13 +1,13 @@
 //! Library rocks as streamed placements (spec `rockgen.md` "(f) Placement in the game", point 6, slice RG-P3).
 //!
 //! [`RockSpawner`] is the [`PlacementSpawner`] of the content pack's library-rock class: a placement whose model id
-//! is `rockgen/<class>/<index>` ([`sf_rockgen::placed::model_id`]) draws variant `index` of `class` with one entity
+//! is `rockgen/<class>/<index>` ([`ol_rockgen::placed::model_id`]) draws variant `index` of `class` with one entity
 //! per LOD level. Every variant's LOD meshes are built once, when the spawner is made, and shared by every rock of
 //! that variant (one `Mesh` and one material handle per level batch into one instanced draw); per class one
 //! [`RockMaterial`] per level. The ids are never mounted, so [`PlacementSpawner::needs_model`] is false.
 //!
 //! Ranges: the rock LOD law ([`lod_ranges`] over the rock's size, `rockgen.lod.*`), the last kept level ended at
-//! the placement's (size-culled) end with its fade band, as [`sf_world_bevy::chain_ranges`] ends a static chain,
+//! the placement's (size-culled) end with its fade band, as [`ol_world_bevy::chain_ranges`] ends a static chain,
 //! and every bound snapped by [`shared_range`] (Bevy's 65535 range slots). The parts carry no `LodPart`: a live
 //! `LodScreen` change does not re-range them (rocks follow their own law). Parts sit directly under the cell's
 //! level entity with the placement's transform, as the framework's statics do (no extra root entity per rock).
@@ -21,9 +21,9 @@ use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
 use bevy_mesh::{Mesh, Mesh3d, MeshTag};
 use bevy_pbr::MeshMaterial3d;
-use sf_rockgen::placed::{Libraries, parse_model_id};
-use sf_world::IndexedPlacement;
-use sf_world_bevy::{PlacementSpawner, SpawnCx, StaticGpuCulling, shared_range};
+use ol_rockgen::placed::{Libraries, parse_model_id};
+use ol_world::IndexedPlacement;
+use ol_world_bevy::{PlacementSpawner, SpawnCx, StaticGpuCulling, shared_range};
 
 use crate::{RockLodSettings, RockMaterial, lod_ranges, rock_mesh};
 
@@ -68,8 +68,8 @@ pub struct RockSpawner {
     settings: RockLodSettings,
 }
 
-/// `sf_rockgen` bounds (+Z the short axis) in Bevy's frame: (x, y, z) -> (x, z, -y), as [`rock_mesh`].
-fn engine_aabb(b: &sf_rockgen::Aabb) -> Aabb {
+/// `ol_rockgen` bounds (+Z the short axis) in Bevy's frame: (x, y, z) -> (x, z, -y), as [`rock_mesh`].
+fn engine_aabb(b: &ol_rockgen::Aabb) -> Aabb {
     Aabb::from_min_max(Vec3::new(b.min[0], b.min[2], -b.max[1]), Vec3::new(b.max[0], b.max[2], -b.min[1]))
 }
 

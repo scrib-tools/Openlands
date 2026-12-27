@@ -44,7 +44,7 @@ use mw_script::functions::Function;
 use mw_script::interp::{CrimeFn, Host, MessageArg, ScriptOp};
 use mw_script::{AiCall, AskCall, InstanceHost, LocalKey, MoveCall, PlaceCall, PlaceRead, StatCall, WorldRead};
 use mw_ui::message::MessageArg as UiArg;
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 use crate::activation::{ActivationFlags, UseRule};
 use crate::api::{self, Checkpoint, GameOp, GameRun, GameView, Target};

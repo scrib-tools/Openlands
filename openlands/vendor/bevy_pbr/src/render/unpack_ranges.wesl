@@ -1,4 +1,4 @@
-// superfargoth patch (bevyengine/bevy#25978): new file.
+// openlands patch (bevyengine/bevy#25978): new file.
 // Expands GPU-authored instance-batch range entries into PreprocessWorkItems.
 
 import bevy_render::occlusion_culling::mesh_preprocess_types::PreprocessWorkItem;

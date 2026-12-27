@@ -1,5 +1,5 @@
 //! Morrowind's modern combat rules (C13a; `docs/specs/combat-adapter.md` "Damage types, armour and
-//! resistances", "Swing types", "Poise (modern)" hit poise, "Skill mapping"): `sf_combat::StandardRules`
+//! resistances", "Swing types", "Poise (modern)" hit poise, "Skill mapping"): `ol_combat::StandardRules`
 //! with a per-character stats table the record mapping fills (C13b).
 //!
 //! - **Physical damage**: `max[swing] × condition × str_term × mv × strength × hit chance`. `swing` is the
@@ -24,9 +24,9 @@
 
 use std::collections::HashMap;
 
-use sf_action::{ActionClass, CharacterId, TagId};
-use sf_combat::{CombatRules, Contact, DamagePacket, DamageType, Fighter, Outcome, PoolDelta, RegenState, ShotPower, StandardRules, Swing, SwingPlan, add_capped, packet_sum};
-use sf_tunables::{Def, Net, Source, def};
+use ol_action::{ActionClass, CharacterId, TagId};
+use ol_combat::{CombatRules, Contact, DamagePacket, DamageType, Fighter, Outcome, PoolDelta, RegenState, ShotPower, StandardRules, Swing, SwingPlan, add_capped, packet_sum};
+use ol_tunables::{Def, Net, Source, def};
 
 use crate::poise::ArmourPart;
 
@@ -161,7 +161,7 @@ pub struct WeaponStats {
     pub silver: bool,
 }
 
-/// [`sf_combat::ShotPower::traits`]: a normal weapon, a silver one.
+/// [`ol_combat::ShotPower::traits`]: a normal weapon, a silver one.
 pub const NORMAL: u32 = 1;
 pub const SILVER: u32 = 2;
 
@@ -573,7 +573,7 @@ impl CombatRules for ModernRules {
         }
     }
 
-    fn cost(&self, who: &Fighter, paid: sf_combat::Paid, base: f32, strength: f32) -> PoolDelta {
+    fn cost(&self, who: &Fighter, paid: ol_combat::Paid, base: f32, strength: f32) -> PoolDelta {
         match self.set {
             RuleSet::Morrowind => self.classic_cost(who, paid, base, strength),
             RuleSet::Modern => self.standard.cost(who, paid, base, strength),
@@ -596,14 +596,14 @@ impl CombatRules for ModernRules {
 mod tests {
     use super::*;
     use glam::Vec3;
-    use sf_action::RuleKey;
-    use sf_combat::{DamageSplit, DefenderState, HitMask, Side};
+    use ol_action::RuleKey;
+    use ol_combat::{DamageSplit, DefenderState, HitMask, Side};
 
     const A: CharacterId = CharacterId(1);
     const D: CharacterId = CharacterId(2);
 
     fn fighters() -> (Fighter, Fighter) {
-        let sheet = sf_combat::load(&crate::SWORD_1H, &crate::tests::first_candidates).expect("sword_1h compiles");
+        let sheet = ol_combat::load(&crate::SWORD_1H, &crate::tests::first_candidates).expect("sword_1h compiles");
         (crate::fighter(A, &sheet, 100.0, 200.0, (0.3, 1.8), true), crate::fighter(D, &sheet, 100.0, 200.0, (0.3, 1.8), true))
     }
 
@@ -670,7 +670,7 @@ mod tests {
         let of = |luck| bite.damage(TagId::of("attack2"), luck).unwrap();
         assert!(near(of(0.0), 1.0) && near(of(1.0), 9.0));
         // Over many swings: even over the range, not the top of it.
-        let swings: Vec<f32> = (0..2000).map(|t| of(sf_combat::swing_luck(A, sf_action::Tick(t * 37)))).collect();
+        let swings: Vec<f32> = (0..2000).map(|t| of(ol_combat::swing_luck(A, ol_action::Tick(t * 37)))).collect();
         let mean = swings.iter().sum::<f32>() / 2000.0;
         assert!((mean - 5.0).abs() < 0.3, "{mean}");
         assert!(swings.iter().any(|d| *d < 1.5) && swings.iter().any(|d| *d > 8.5));

@@ -13,17 +13,17 @@
 //! mirrored. So a shape ends `max_change / side_slope` from its bed. Every `raise` applies first, then every `lower` on
 //! that ground, the largest change winning: the order of records never matters, and a bed cuts a dyke across it.
 //!
-//! Not height stamps (`sf_worldgen::stamps`): a stamp holds final heights, so it would put the old ground back where a
+//! Not height stamps (`ol_worldgen::stamps`): a stamp holds final heights, so it would put the old ground back where a
 //! mod moved it, and nobody can edit one by hand. The frame is theirs (x east, y north, metres). The type lives here
-//! because `sf_worldgen` depends on this crate: a generated world can use it without this crate knowing the generator.
+//! because `ol_worldgen` depends on this crate: a generated world can use it without this crate knowing the generator.
 
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError};
-use sf_tunables::presets::{TunableRecord, apply_mod_values};
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Tunables, def};
-use sf_world::WorldspaceId;
+use ol_records::{RecordDb, RecordError};
+use ol_tunables::presets::{TunableRecord, apply_mod_values};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Tunables, def};
+use ol_world::WorldspaceId;
 
 use crate::tile::{HeightTile, TILE_QUADS, TILE_SAMPLES, TileCoord, sample_meters};
 

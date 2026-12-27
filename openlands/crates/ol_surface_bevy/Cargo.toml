@@ -1,11 +1,11 @@
 [package]
-name = "sf_surface_bevy"
-description = "Surface weather on the GPU (surface-weather.md W2-W4): the cell window texture, the vertical shelter depth map, the noise atlas, SurfaceUniform, the cover layer array, the mesh-view bindings of the vendored bevy_pbr patch SW and the `sf_surface_bevy::layer` WESL module (wetness, puddles)"
+name = "ol_surface_bevy"
+description = "Surface weather on the GPU (surface-weather.md W2-W4): the cell window texture, the vertical shelter depth map, the noise atlas, SurfaceUniform, the cover layer array, the mesh-view bindings of the vendored bevy_pbr patch SW and the `ol_surface_bevy::layer` WESL module (wetness, puddles)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
-# Thin (build-perf.md rule 6): the window, shelter and noise logic is Bevy-free (sf_surface::view).
+# Thin (build-perf.md rule 6): the window, shelter and noise logic is Bevy-free (ol_surface::view).
 [lib]
 doctest = false
 
@@ -39,25 +39,25 @@ bevy_shader.workspace = true
 # Time: the rain rings' animation clock (W4).
 bevy_time = { workspace = true, features = ["std"] }
 bevy_transform = { workspace = true, features = ["std", "bevy-support"] }
-# Counters (`surface/...`) when the app runs `SfDiagPlugin`.
-sf_diag_bevy.workspace = true
+# Counters (`surface/...`) when the app runs `OlDiagPlugin`.
+ol_diag_bevy.workspace = true
 # WorldPos (the floating origin the shelter map follows).
-sf_coords.workspace = true
+ol_coords.workspace = true
 # TranslucentFog, DrawBand: the kick-up puffs fog themselves and draw in the overlay band (W7).
-sf_render_order_bevy.workspace = true
+ol_render_order_bevy.workspace = true
 # The shelter subview (`sun_view`, as WE-5's precipitation occlusion map).
-sf_sky_bevy.workspace = true
+ol_sky_bevy.workspace = true
 # RecordId: the shape a print names (foot-shapes.md).
-sf_records.workspace = true
-sf_surface.workspace = true
-# Def: the far shelter level's tunables (SW-5e; already in the closure through sf_sky_bevy).
-sf_tunables.workspace = true
-# The sky visibility's live tunables and switch (in the closure through sf_sky_bevy).
-sf_tunables_bevy.workspace = true
+ol_records.workspace = true
+ol_surface.workspace = true
+# Def: the far shelter level's tunables (SW-5e; already in the closure through ol_sky_bevy).
+ol_tunables.workspace = true
+# The sky visibility's live tunables and switch (in the closure through ol_sky_bevy).
+ol_tunables_bevy.workspace = true
 # `mip_chain` (the terrain layer arrays' filter) packs the cover layer array (W5a).
-sf_terrain = { workspace = true }
+ol_terrain = { workspace = true }
 # WorldSurface (the state), WorldWeatherMap (raster), WeatherSite, SurfaceDebug.
-sf_weather_bevy.workspace = true
+ol_weather_bevy.workspace = true
 workspace-hack.workspace = true
 
 [lints]
@@ -69,7 +69,7 @@ futures-lite.workspace = true
 wgpu = { workspace = true, features = ["std", "wgsl", "dx12", "vulkan", "metal"] }
 # The GPU sanity test of the sky visibility renders a small scene (ignored: needs an adapter).
 bevy = { workspace = true, features = ["3d", "png", "tonemapping_luts"] }
-sf_wind_bevy.workspace = true
+ol_wind_bevy.workspace = true
 # Shader compile checks (no GPU, no picture): wesl links the real modules (vendored bevy_pbr with
 # patch SW, terrain, far proxies, ours) per def set, as Bevy's shader cache does; naga validates.
 naga = { workspace = true, features = ["wgsl-in"] }

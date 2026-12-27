@@ -14,9 +14,9 @@
 //! smoothed over `diag.panel.window_s` and redrawn every `diag.panel.refresh_s`, the graph from
 //! per-frame samples redrawn every `diag.panel.graph_refresh_s`:
 //! - frame: `Time<Real>` delta (mean, median, p99, max over the window; per frame in the graph);
-//! - main / render thread busy: `sf_diag_bevy::FramePhasePlugin` (`main/busy/ms`,
+//! - main / render thread busy: `ol_diag_bevy::FramePhasePlugin` (`main/busy/ms`,
 //!   `render/busy/ms`), main stages (`stage/main/*`), encoders and submits (`encode/*`, CW-5b);
-//! - views by kind and lamp faces culled: `sf_diag_bevy::RenderViewsPlugin` (`views/*`);
+//! - views by kind and lamp faces culled: `ol_diag_bevy::RenderViewsPlugin` (`views/*`);
 //! - GPU: Bevy's `RenderDiagnosticsPlugin` (`render/<pass>/elapsed_gpu`), only when it runs
 //!   (`diag.panel.gpu_timers`, or the GI's timer); the GPU frame is the sum of the top-level timed
 //!   passes (partial: untimed passes are missing);
@@ -24,7 +24,7 @@
 //!   and the tunables set above the preset: read at refresh from the world.
 //!
 //! Cost: the two gauge plugins are added to every interactive run and the panel owns them. Hidden
-//! (or `diag.panel.gauges` off), they are off (`sf_diag_bevy::set_gauges_live(false)`: one
+//! (or `diag.panel.gauges` off), they are off (`ol_diag_bevy::set_gauges_live(false)`: one
 //! run-condition check per marker system, the encode hook returns at once; the vendored encoder
 //! timer still stamps each `finish`) and the shared `DiagCounters` is out of the main world, so
 //! nothing that reports into it (scene, static-material and script gauges) runs; the panel's own
@@ -51,11 +51,11 @@ use bevy_time::TimeSystems;
 use bevy_time::prelude::*;
 use bevy_ui::UiScale;
 use bevy_window::{PrimaryWindow, Window};
-use sf_diag_bevy::sf_diag::CounterKind;
-use sf_diag_bevy::sf_diag::pacing::{MAIN_BUSY, RENDER_BUSY};
-use sf_diag_bevy::{DiagCounters, DiagViews, FramePhasePlugin, RenderViewsPlugin};
-use sf_tunables_bevy::sf_tunables::{Def, Lifetime, Source, Unit, def};
-use sf_tunables_bevy::{AnyDef, Id, Tunables, TunablesAppExt};
+use ol_diag_bevy::ol_diag::CounterKind;
+use ol_diag_bevy::ol_diag::pacing::{MAIN_BUSY, RENDER_BUSY};
+use ol_diag_bevy::{DiagCounters, DiagViews, FramePhasePlugin, RenderViewsPlugin};
+use ol_tunables_bevy::ol_tunables::{Def, Lifetime, Source, Unit, def};
+use ol_tunables_bevy::{AnyDef, Id, Tunables, TunablesAppExt};
 
 use self::graph::{FrameSample, GraphSpec, History, Palette, bar_fraction, draw_graph, draw_sparkline, rgba, series_columns};
 use self::ui::{Look, PanelUi, UiWrite, View};
@@ -99,15 +99,15 @@ pub const MAX_TUNABLES: Def<u32> = def!(count "diag.panel.max_tunables" = 24)
 
 /// `diag.panel.gauges`: the frame-phase and view gauges while the panel is shown.
 pub const GAUGES: Def<bool> = def!(bool "diag.panel.gauges" = true)
-    .help("Perf panel (F3): main/render busy, stages, encoders and views while shown (sf_diag_bevy FramePhasePlugin + RenderViewsPlugin, as in benchmarks); always off while hidden; off: frame time only")
+    .help("Perf panel (F3): main/render busy, stages, encoders and views while shown (ol_diag_bevy FramePhasePlugin + RenderViewsPlugin, as in benchmarks); always off while hidden; off: frame time only")
     .source(Source::Guess);
 
 /// `diag.panel.gpu_timers`: Bevy's GPU pass timers in interactive runs. Plugins are added before
 /// the command line applies (`--set` lands in `finish`), so this one is read at registration: its
-/// default, or `SF_PANEL_GPU_TIMERS=1`.
+/// default, or `OL_PANEL_GPU_TIMERS=1`.
 pub const GPU_TIMERS: Def<bool> = def!(bool "diag.panel.gpu_timers" = false)
     .lifetime(Lifetime::Restart)
-    .env_alias("SF_PANEL_GPU_TIMERS")
+    .env_alias("OL_PANEL_GPU_TIMERS")
     .help("Perf panel (F3): add Bevy's RenderDiagnosticsPlugin for GPU pass times. Always on once added, shown or not (timestamp queries per pass, a resolve and a readback per frame; CW-5b: may cost submit time)")
     .source(Source::Guess);
 
@@ -369,7 +369,7 @@ impl Plugin for PerfPanelPlugin {
     fn cleanup(&self, app: &mut App) {
         if app.world().resource::<PanelState>().owned.is_some() {
             app.world_mut().remove_resource::<DiagCounters>();
-            sf_diag_bevy::set_gauges_live(false);
+            ol_diag_bevy::set_gauges_live(false);
         }
     }
 }
@@ -421,7 +421,7 @@ fn apply_mode(mut commands: Commands, panel: Res<PerfPanel>, demand: Res<PerfGau
             } else {
                 commands.remove_resource::<DiagCounters>();
             }
-            sf_diag_bevy::set_gauges_live(live);
+            ol_diag_bevy::set_gauges_live(live);
         }
     }
     let was_on = state.ui.is_some();
@@ -540,7 +540,7 @@ fn look(mode: PanelMode, tunables: &Tunables, ids: &Ids, window: Option<&Window>
         window.map_or(1080, Window::physical_height),
         window.map_or(1.0, Window::scale_factor),
         ui_scale,
-        window.map_or(1.0, |w| sf_ui_bevy::window_growth((w.width(), w.height()))),
+        window.map_or(1.0, |w| ol_ui_bevy::window_growth((w.width(), w.height()))),
     );
     let [main, render, gpu, wait, target, target_p99, clip] = ids.colours.map(|id| rgba(tunables.read(id), 1.0));
     Look {
@@ -729,7 +729,7 @@ fn snapshot(state: &PanelState, tunables: &Tunables) -> Snapshot {
 /// The overall graphics preset's level (`sf.graphics_preset`); when it reads `custom`, the most common
 /// group level and the `sg.*` groups that differ from it (`custom (high; shadows custom, post low)`).
 pub(crate) fn preset_label(tunables: &Tunables) -> Option<String> {
-    use sf_tunables_bevy::sf_tunables::presets::{CUSTOM, DRIVERS, GRAPHICS_PRESET};
+    use ol_tunables_bevy::ol_tunables::presets::{CUSTOM, DRIVERS, GRAPHICS_PRESET};
     let level = |name: &str| tunables.id(name).map(|id| tunables.text(id).to_owned());
     let overall = level(GRAPHICS_PRESET.name())?;
     if overall != CUSTOM {

@@ -23,13 +23,13 @@ use bevy_ecs::prelude::*;
 use bevy_time::Time;
 use bevy_transform::components::Transform;
 use glam::Vec3;
-use sf_coords::WorldTransform;
-use sf_interaction::motion::offset;
-use sf_interaction::data::ObjectFacts;
-use sf_interaction::{Frame, Motion, MotionState};
-use sf_physics_bevy::sf_physics::{BodyId, Layer};
-use sf_physics_bevy::{Physics, PhysicsStreaming, PhysicsSystems};
-use sf_world::{PlacementId, WorldspaceId};
+use ol_coords::WorldTransform;
+use ol_interaction::motion::offset;
+use ol_interaction::data::ObjectFacts;
+use ol_interaction::{Frame, Motion, MotionState};
+use ol_physics_bevy::ol_physics::{BodyId, Layer};
+use ol_physics_bevy::{Physics, PhysicsStreaming, PhysicsSystems};
+use ol_world::{PlacementId, WorldspaceId};
 
 use crate::{
     DoorRest, IndexChange, InteractionData, InteractionDefs, InteractionSettings, InteractionStateTags, LightRest,

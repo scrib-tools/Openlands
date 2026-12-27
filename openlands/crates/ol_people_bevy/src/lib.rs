@@ -13,7 +13,7 @@
 //! A game marks who the AI moves ([`Person`]) and whom a script moves ([`Scripted`]); records, clips and dialogue stay its own.
 
 use bevy_ecs::prelude::*;
-use sf_physics_bevy::sf_physics::HolderLimits;
+use ol_physics_bevy::ol_physics::HolderLimits;
 
 pub mod activity;
 pub mod body_lost;

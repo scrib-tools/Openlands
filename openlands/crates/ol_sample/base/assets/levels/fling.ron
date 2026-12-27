@@ -1,4 +1,4 @@
-// A bare yard with one that throws, to try by hand: `cargo run -p sf_sample fling`. What misses can be picked up.
+// A bare yard with one that throws, to try by hand: `cargo run -p ol_sample fling`. What misses can be picked up.
 (
     name: "fling",
     description: "Ground, the player and the flinger, nothing else",

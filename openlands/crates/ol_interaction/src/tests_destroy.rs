@@ -2,8 +2,8 @@
 //! overkill), the debris distance gate, the break queue's overflow to the next tick and the rest
 //! state codec; `IN1b`: the break seed (splitmix64 reference value, fixed seeds, the u128 high word too).
 
-use sf_records::RecordId;
-use sf_world::PlacementId;
+use ol_records::RecordId;
+use ol_world::PlacementId;
 use smallvec::smallvec;
 
 use crate::*;

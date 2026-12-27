@@ -1,4 +1,4 @@
-//! The mods of the start page over `sf_mods`: what a host gives ([`StartModHost`]), and the list that answers the page's switches, order,
+//! The mods of the start page over `ol_mods`: what a host gives ([`StartModHost`]), and the list that answers the page's switches, order,
 //! Save and Undo. The folder is read on a thread of its own, at the start, when it is asked for and when something in it changed.
 //!
 //! The profile is the player's: only Save writes it, whole or not at all, and only what it says of the mods. One that does not read is told and
@@ -12,9 +12,9 @@ use std::time::{Duration, Instant};
 
 use bevy_log::warn;
 use notify_debouncer_full::notify::{Event, EventKind, RecommendedWatcher, RecursiveMode, Watcher, recommended_watcher};
-use sf_mods::{AddedMods, ModId, ModList, ModRepository, ModRow, Profile};
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_ui::setup::Folders;
+use ol_mods::{AddedMods, ModId, ModList, ModRepository, ModRow, Profile};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_ui::setup::Folders;
 
 use crate::start_labels::StartLabels;
 use crate::start_mods::{StartMod, StartMods};
@@ -30,13 +30,13 @@ pub const MODS_SETTLE_S: Def<f32> = def!(float "ui.setup.mods_settle_s" = 0.6)
     .lifetime(Lifetime::Live);
 
 /// Every tunable of the start page.
-pub const START_TUNABLES: &[&dyn sf_tunables::AnyDef] = &[&MODS_SETTLE_S];
+pub const START_TUNABLES: &[&dyn ol_tunables::AnyDef] = &[&MODS_SETTLE_S];
 
 /// What [`StartModHost::read`] found.
 pub struct InstalledMods {
     pub repo: ModRepository,
     pub profile: Profile,
-    /// What lies in the folder and could not be made a mod of ([`sf_mods::add_archives`]), a line each in words for the player.
+    /// What lies in the folder and could not be made a mod of ([`ol_mods::add_archives`]), a line each in words for the player.
     pub refused: Vec<String>,
 }
 
@@ -54,7 +54,7 @@ pub struct StartModHost {
     pub fixed: Vec<ModId>,
     /// The mods that are there and the profile this start has, for the folders the player chose. An error is in words for the player.
     pub read: Arc<Read>,
-    /// Copies the mods of a folder, or the one in an archive, into [`Self::folder`] ([`sf_mods::add_mods`], with the adapters [`Self::read`] has).
+    /// Copies the mods of a folder, or the one in an archive, into [`Self::folder`] ([`ol_mods::add_mods`], with the adapters [`Self::read`] has).
     pub add: Arc<Add>,
     /// Opens a folder in the system's file window; none: this system has none.
     pub show: Option<Arc<Show>>,
@@ -198,7 +198,7 @@ impl StartModRun {
     /// Writes the switches and the order into the profile, when they are others than there.
     pub fn save(&mut self) -> Result<(), String> {
         let Some(shown) = self.shown.as_mut().filter(|s| s.list.changed()) else { return Ok(()) };
-        let words = |e: sf_mods::ProfileError| e.to_string();
+        let words = |e: ol_mods::ProfileError| e.to_string();
         let path = Profile::path_in(&self.host.profiles, &shown.profile.name);
         // What the file says beside its mods stays, as it is there now.
         let mut profile = if path.try_exists().map_err(|e| e.to_string())? { Profile::load(&path).map_err(words)? } else { shown.profile.clone() };

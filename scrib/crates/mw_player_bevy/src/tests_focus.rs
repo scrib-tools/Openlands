@@ -1,9 +1,9 @@
 //! Whose body the focus ray hits: the loaded placements are walked when the thing looked at changes, not every frame, and
 //! what is remembered is never wrong. The ray is the game's ([`add_focus`]), the placements and bodies are made up.
 
-use sf_physics::{BodyDesc, ShapeRef};
-use sf_script_bevy::Placed;
-use sf_world_bevy::WorldspaceRegistry;
+use ol_physics::{BodyDesc, ShapeRef};
+use ol_script_bevy::Placed;
+use ol_world_bevy::WorldspaceRegistry;
 
 use super::*;
 
@@ -48,7 +48,7 @@ fn rig() -> (App, BodyId) {
         .insert_resource(PlayerMode { on: true, paused: false, body: None, last_ground: None });
     add_focus(&mut app, Some(Arc::new(RecordDb::new())));
     let root = WorldspaceRegistry::ensure_in(app.world_mut(), &ws("yard")).root;
-    app.world_mut().spawn((mw_doors_bevy::DoorUser, sf_world_bevy::big_space::prelude::CellCoord::default(), Transform::default(), GlobalTransform::default(), ChildOf(root)));
+    app.world_mut().spawn((mw_doors_bevy::DoorUser, ol_world_bevy::big_space::prelude::CellCoord::default(), Transform::default(), GlobalTransform::default(), ChildOf(root)));
     let body = a_box(&mut app, "yard");
     for i in 0..CROWD {
         load(&mut app, 100 + i, "crowd", "yard");
@@ -163,9 +163,9 @@ fn a_name_is_looked_up_once_per_thing_and_language() {
     assert_eq!(look(&mut app), ("GONG".to_owned(), 1));
     assert_eq!(look(&mut app), ("GONG".to_owned(), 0));
     let words = |app: &mut App, text: &str| {
-        let locale: sf_ui::LanguageIdentifier = "en".parse().unwrap();
-        let source = sf_ui::L10nSource { mod_id: "test".into(), locale: locale.clone(), path: "test.ftl".into(), text: text.into() };
-        app.insert_resource(sf_ui_bevy::UiLocalizer(sf_ui::Localizer::build(&[locale], &[source], false).0));
+        let locale: ol_ui::LanguageIdentifier = "en".parse().unwrap();
+        let source = ol_ui::L10nSource { mod_id: "test".into(), locale: locale.clone(), path: "test.ftl".into(), text: text.into() };
+        app.insert_resource(ol_ui_bevy::UiLocalizer(ol_ui::Localizer::build(&[locale], &[source], false).0));
     };
     words(&mut app, "object-gong = Brass gong\n");
     assert_eq!(look(&mut app), ("Brass gong".to_owned(), 1), "the words came");

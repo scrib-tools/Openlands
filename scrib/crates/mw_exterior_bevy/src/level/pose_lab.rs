@@ -2,7 +2,7 @@
 //! IN-POSE): one piece per pose clip family with a baked loop (chair, stool, bench, prayer stool, bed, bar counter,
 //! a wall lean spot) and one NPC. The player uses each piece through the game's own prompts (Sit, Lie, Lean); the
 //! NPC visits the pieces in turn through the path NPCs use today, the walker host's `UseNear`
-//! (`sf_people_bevy::slot_use`), one stop per press.
+//! (`ol_people_bevy::slot_use`), one stop per press.
 //!
 //! Controls: the scene kit (`levels/pose-lab.kit.ron`, Insert; quick keys Alt+5 and Alt+6, free in the
 //! game's bindings). The kit's toast confirms every press and says when the NPC's use starts and ends:
@@ -10,7 +10,7 @@
 //! - **Stand** (`stand`, Alt+6): the NPC gets up and waits.
 //!
 //! The wall lean spot is the base mod's unbound `mw/lean_wall` def on a level object's `interact` hook
-//! ([`sf_level_bevy::points`]): the NPC uses it; the player cannot focus it (the mat has no collider), so the player's lean is the bar
+//! ([`ol_level_bevy::points`]): the NPC uses it; the player cannot focus it (the mat has no collider), so the player's lean is the bar
 //! counter's.
 //!
 //! The log (and the kit's toast) names each use by piece: `pose lab: NPC sits on the stool` / `NPC left the stool`
@@ -21,18 +21,18 @@
 use bevy::prelude::*;
 use mw_ai::MorrowindPolicy;
 use mw_interaction_bevy::input::{PLAYER_USER, verb_prompt};
-use sf_people_bevy::slot_use::WalkerSlotUse;
+use ol_people_bevy::slot_use::WalkerSlotUse;
 use mw_walkers_bevy::walkers::{ActorSpace, Walker};
-use sf_ai::slot_use::SlotPhase;
-use sf_ai::{ActorKey, DirectiveId, DirectiveKind, DirectiveSource, DirectiveSpec, GameTime, SlotWant};
-use sf_ai_bevy::{AiActor, AiDirectives, AiLogical};
-use sf_coords::WorldPos;
-use sf_interaction_bevy::sf_interaction::Side;
-use sf_interaction_bevy::{InteractionDefs, InteractionIndex, SeatClipSets, SeatReport, SeatStep};
-use sf_level::Level;
-use sf_scenekit_bevy::{KitAppExt, KitToast};
-use sf_sky_bevy::GameClock;
-use sf_world::Location;
+use ol_ai::slot_use::SlotPhase;
+use ol_ai::{ActorKey, DirectiveId, DirectiveKind, DirectiveSource, DirectiveSpec, GameTime, SlotWant};
+use ol_ai_bevy::{AiActor, AiDirectives, AiLogical};
+use ol_coords::WorldPos;
+use ol_interaction_bevy::ol_interaction::Side;
+use ol_interaction_bevy::{InteractionDefs, InteractionIndex, SeatClipSets, SeatReport, SeatStep};
+use ol_level::Level;
+use ol_scenekit_bevy::{KitAppExt, KitToast};
+use ol_sky_bevy::GameClock;
+use ol_world::Location;
 
 use crate::level::actors::LevelActor;
 

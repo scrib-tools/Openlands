@@ -3,11 +3,11 @@
 //! every decision rate (tier invariance), claims, and the `Reaction` investigation it pushes.
 
 use glam::DVec3;
-use sf_coords::WorldPos;
-use sf_ids::{ActorKey, PlayerKey};
-use sf_records::RecordDb;
-use sf_rpg::GameTime;
-use sf_world::{Location, PlacementId, WorldspaceId};
+use ol_coords::WorldPos;
+use ol_ids::{ActorKey, PlayerKey};
+use ol_records::RecordDb;
+use ol_rpg::GameTime;
+use ol_world::{Location, PlacementId, WorldspaceId};
 
 use crate::*;
 
@@ -93,7 +93,7 @@ impl Arbiter {
         let _ = CombatInputs::register(&mut inputs);
         let mut db = RecordDb::new();
         register_drive_kinds(&mut db).unwrap();
-        let source = db.add_source("sf_ai", &[]);
+        let source = db.add_source("ol_ai", &[]);
         let out = apply_default_drives(&mut db, source).unwrap();
         assert!(out.errors.is_empty(), "{:?}", out.errors);
         let drives = Drives::build(&db, &inputs).unwrap();
@@ -226,7 +226,7 @@ fn a_concern_claimed_by_another_gets_a_glance_and_the_winner_pushes_one_investig
     let t0 = GameTime { day: 0, minute: 600 };
     let mut stack = DirectiveStack::new(OWNER, t0);
     let mut ev = Vec::new();
-    stack.push(DirectiveSpec::new(DirectiveKind::Custom(sf_records::RecordId::new("work")), DirectiveSource::Schedule), t0, &ModernPolicy, &mut ev);
+    stack.push(DirectiveSpec::new(DirectiveKind::Custom(ol_records::RecordId::new("work")), DirectiveSource::Schedule), t0, &ModernPolicy, &mut ev);
     let name = w.feeds.name(n.kind).unwrap().to_owned();
     let id = push_investigation(&n, &name, &mut w.board, &mut stack, t0, &cfg, &ModernPolicy, &mut ev).unwrap();
     let top = stack.top().unwrap();
@@ -234,7 +234,7 @@ fn a_concern_claimed_by_another_gets_a_glance_and_the_winner_pushes_one_investig
     assert_eq!(top.spec.kind, DirectiveKind::Investigate(n.at.clone()));
     assert_eq!(top.spec.source, DirectiveSource::Reaction);
     assert_eq!(top.spec.limit, Some(Limit::For { minutes: cfg.investigate_min }));
-    assert_eq!(top.spec.origin.as_ref().map(sf_records::RecordId::as_str), Some("trespass"));
+    assert_eq!(top.spec.origin.as_ref().map(ol_records::RecordId::as_str), Some("trespass"));
     assert_eq!(w.board.get(first).unwrap().claimed_by, Some(OWNER));
 
     // Another actor noticing it now glances, and could not push.

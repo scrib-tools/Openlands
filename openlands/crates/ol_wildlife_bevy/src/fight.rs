@@ -2,15 +2,15 @@
 
 use bevy_ecs::prelude::*;
 use bevy_math::{DVec2, Vec3};
-use sf_action::TagId;
-use sf_action_bevy::ActionCharacter;
-use sf_combat::{Dealt, GuardResult, HitMask, Side, Tier};
-use sf_combat_bevy::harm::lose_health;
-use sf_combat_bevy::{CombatData, Combatant, CombatantDied, HitLanded};
-use sf_coords::WorldPos;
-use sf_ids::GameClock;
-use sf_interaction_bevy::{Blow, BlowId, BlowWay};
-use sf_wildlife::herd::{Manner, Strike, Who};
+use ol_action::TagId;
+use ol_action_bevy::ActionCharacter;
+use ol_combat::{Dealt, GuardResult, HitMask, Side, Tier};
+use ol_combat_bevy::harm::lose_health;
+use ol_combat_bevy::{CombatData, Combatant, CombatantDied, HitLanded};
+use ol_coords::WorldPos;
+use ol_ids::GameClock;
+use ol_interaction_bevy::{Blow, BlowId, BlowWay};
+use ol_wildlife::herd::{Manner, Strike, Who};
 use std::collections::BTreeMap;
 
 use crate::{Herds, Stood, Wildlife, WildlifeLosses, WildlifeSettings, instant};
@@ -97,7 +97,7 @@ pub(crate) fn bites(
             guard: GuardResult::Unguarded,
             feel: kind,
             credit: None,
-            damage: Dealt::from_packet(&[(sf_ids::DamageType::default(), damage)]),
+            damage: Dealt::from_packet(&[(ol_ids::DamageType::default(), damage)]),
             buildup: Dealt::default(),
             push: 0.0,
             raw: damage,

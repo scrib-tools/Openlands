@@ -2,7 +2,7 @@
 
 A game or a mod has people with old heads: a few hundred triangles and a painted picture. This part finds the numbers of the ready-made human
 ([`parametric-human.md`](parametric-human.md)) that come nearest to such a head, and its colours. Once per head, off the game, one text file each.
-For any game and any model. Code: `sf_human::faces`; data: `framework/records/human_faces.ron`.
+For any game and any model. Code: `ol_human::faces`; data: `framework/records/human_faces.ron`.
 
 ## Owner
 - 2026-12-25, 13:40: "the google model to adapt to each character (having each Morrowind face fed into the model might be enough for it to tune it and
@@ -26,8 +26,8 @@ Opened 2026-12-25. The survey of tools and licences is `docs/research/gnm-fittin
 - Not opened: Unreal's Mesh to MetaHuman (pages blocked in this session). No project was found that did this for old game heads.
 
 ## Reuse check
-- `sf_human`: `Deltas`, `evaluate`, the named points (`sf.human.point`, 68 of the face are Google's own), the Cholesky of `measures`.
-- `parry3d` (in the workspace) has nearest point on a mesh; an old head has a few hundred triangles, a plain loop is enough and keeps `sf_human` light.
+- `ol_human`: `Deltas`, `evaluate`, the named points (`sf.human.point`, 68 of the face are Google's own), the Cholesky of `measures`.
+- `parry3d` (in the workspace) has nearest point on a mesh; an old head has a few hundred triangles, a plain loop is enough and keeps `ol_human` light.
 - `eos`, `scalismo`, `menpo3d`: C++, Scala, Python. The solve is one small linear system; the way is theirs, the code ours.
 - `image` (already used by `mw_bake`) packs the page's pictures, in the tool only.
 
@@ -67,7 +67,7 @@ A person with `Human::head` has the head's skin colour on all toned skin, with t
 On six real heads Google's own fitter (its points and its losses, from one picture of the front) gave faces the owner knew again; our own quick fit made every mouth too narrow (laptop, 2026-12-25).
 Its result is a head of Google's **head** model, whose numbers mean nothing for the **body** model: `README_BODY.md` "Compatibility", read at 69a73d4, says so, and that the body's
 `head` group has the same 17,821 vertices. So `Fitter::follow_head` takes the places, not the numbers:
-1. `<head>.fitted.obj`: the vertices at rest, in the order of the body's group `head`, which is not the head model's (`superfargoth/tools/head_order.py` finds it by place; `superfargoth/tools/fit_heads.py` writes it; any program or a sculptor may). Another count of vertices is refused.
+1. `<head>.fitted.obj`: the vertices at rest, in the order of the body's group `head`, which is not the head model's (`openlands/tools/head_order.py` finds it by place; `openlands/tools/fit_heads.py` writes it; any program or a sculptor may). Another count of vertices is refused.
 2. Every looked-at place of the skin is held to its own vertex, `sigma` apart, all together worth `places` separate ones (`fitted` in the record), and the face's numbers, turn, shift and size are solved as
    for points. No nearest place is searched, so a mouth cannot slide.
 3. The numbers stay; the old head is laid on that face by turn, shift and size alone. Size, colours and `error` come from there.

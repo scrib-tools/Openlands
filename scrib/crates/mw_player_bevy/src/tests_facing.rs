@@ -5,9 +5,9 @@
 //! `gait_heading`.
 
 use bevy_time::TimeUpdateStrategy;
-use sf_anim_bevy::Animator;
-use sf_camera_bevy::SfCameraPlugin;
-use sf_controller::{Gait, wrap_angle};
+use ol_anim_bevy::Animator;
+use ol_camera_bevy::OlCameraPlugin;
+use ol_controller::{Gait, wrap_angle};
 use std::time::Duration;
 
 use super::*;
@@ -79,7 +79,7 @@ fn settled(app: &mut App, player: Entity, cam: Entity, animator: Entity, stick_d
 fn the_drawn_body_faces_its_travel_at_every_gait() {
     for (gait, stick, sprint) in [(Gait::Walk, 0.59, false), (Gait::Run, 1.0, false), (Gait::Sprint, 1.0, true)] {
         let (mut app, player) = app_setup(60, &mw_controls_bevy::keymap(), |app| {
-            app.add_plugins(SfCameraPlugin::<Statics>::default()).add_systems(PostUpdate, avatar::feed::<Statics>);
+            app.add_plugins(OlCameraPlugin::<Statics>::default()).add_systems(PostUpdate, avatar::feed::<Statics>);
         });
         app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f32(1.0 / FPS)));
         let animator = app.world_mut().spawn((Animator::new(asset()), Transform::default())).id();

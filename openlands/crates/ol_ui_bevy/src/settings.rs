@@ -2,7 +2,7 @@
 //!
 //! - [`SettingChanged`]: one message per effective change of a [`UiSettingsStore`] value,
 //!   whoever wrote it (options screen, presets, scripts, a load). [`emit_setting_changes`]
-//!   drains the store's change log (`sf_ui::SettingsStore::take_changes`) once per frame in
+//!   drains the store's change log (`ol_ui::SettingsStore::take_changes`) once per frame in
 //!   `PostUpdate`; writes made in `Update` or earlier arrive the same frame. Consumers are
 //!   ordinary systems, one per setting family, owned by the crate that applies them; order
 //!   after [`emit_setting_changes`] to apply the same frame, or read in the next frame's `Update`.
@@ -10,7 +10,7 @@
 //!   the profile. [`load_machine_settings`] reads it into the store at app build and inserts
 //!   [`UiMachineSettings`]; [`sync_machine_settings`] writes it back on the profile's rule
 //!   (when the player leaves the menus, or on exit).
-//! - **Trial** (`apply = Confirm`): [`tick_setting_trial`] counts `sf_ui::SettingsStore`'s trial
+//! - **Trial** (`apply = Confirm`): [`tick_setting_trial`] counts `ol_ui::SettingsStore`'s trial
 //!   down in real time and puts the old values back at its end, whether or not the screen that
 //!   started it is still open. Consumers need nothing for it: an apply and a revert are both
 //!   [`SettingChanged`]; a keep changes no value, so it says nothing.
@@ -28,7 +28,7 @@ use std::path::PathBuf;
 use bevy_app::AppExit;
 use bevy_ecs::prelude::*;
 use bevy_time::{Real, Time};
-use sf_ui::{Layer, MachineFileError, SettingError, SettingKey, SettingValue};
+use ol_ui::{Layer, MachineFileError, SettingError, SettingKey, SettingValue};
 
 use crate::{ScreenStackRes, UiSettingsStore};
 

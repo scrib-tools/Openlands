@@ -32,17 +32,17 @@ falling leaves were blocked in that run: known only from search summaries, so no
 | Ceiling | per chunk | the game's | the game's | a tunable |
 
 ## Reuse check
-- **`sf_fx` / `sf_fx_bevy` (bevy_hanabi)**: birth in a box, drag toward the wind, light, fog, fade, budget and `FxRequest::Amount` are there. The leaf code of all three
+- **`ol_fx` / `ol_fx_bevy` (bevy_hanabi)**: birth in a box, drag toward the wind, light, fog, fade, budget and `FxRequest::Amount` are there. The leaf code of all three
   projects is a few lines tied to blocks: the ideas are taken, no code (Veloren GPL-3.0, Falling Leaves MIT, Particular LGPL-3.0).
-- **Missing in `sf_fx`, all generic:**
-  1. A card that turns freely in space: today `Facing` is `Camera`, `Velocity` or `Upright` (`sf_fx/src/def.rs`).
+- **Missing in `ol_fx`, all generic:**
+  1. A card that turns freely in space: today `Facing` is `Camera`, `Velocity` or `Upright` (`ol_fx/src/def.rs`).
   2. A swing aside while falling, in the file.
   3. Ground: a plane told by who asks, on which a particle comes to rest for some seconds. The rain's map (`Shape::Landing`) exists only while something falls from the sky.
   4. The shape's size told by who asks: `PlayFx::size` also scales the cards, so a large crown would shed large leaves.
 - **Not `StandingFx`**: it shares instances and is born burning, but takes no `Amount`, and the gust needs one.
-- **Where the trees are:** `CanopyForest` in `sf_bigworld_bevy` for planted woods (position, species, scale of each; the tiles are private to `near.rs`). A level's or a game's single
+- **Where the trees are:** `CanopyForest` in `ol_bigworld_bevy` for planted woods (position, species, scale of each; the tiles are private to `near.rs`). A level's or a game's single
   trees are the host's to list.
-- **Wind:** `WindField::sample` at the crown (`sf_wind_bevy`). **Roof:** for a listed tree the host says it. The rain's shelter map must not decide: the crown itself is in it.
+- **Wind:** `WindField::sample` at the crown (`ol_wind_bevy`). **Roof:** for a listed tree the host says it. The rain's shelter map must not decide: the crown itself is in it.
 
 ## Owner
 2026-12-25, on a list of ideas: "let's do 1-2-3 and moss on stones + archers and mages that take cover" (1 = leaves and needles falling from trees in the wind).
@@ -55,12 +55,12 @@ Morrowind shouldn't have season weather (it should be an option)". So `fx.leaves
 `effect` (a `sf.fx.effect`), `per_s` (leaves a second from a crown of 100 m² seen from above in still air), `gust` ((m/s, times) steps, mixed between), `seasons` (name, times; one not named: 1),
 `rain` (times), `tint`. The effect's file says the rest: how it looks, falls, swings, and lies.
 
-**The rule** (`sf_fx/src/shed.rs`, no Bevy): crown, record, wind, season, rain -> births a second. `Sheds` holds the checked records.
+**The rule** (`ol_fx/src/shed.rs`, no Bevy): crown, record, wind, season, rain -> births a second. `Sheds` holds the checked records.
 
-**Where crowns are** (`SheddingCrowns`, `sf_fx/src/crowns.rs`): it says around where and how far crowns are wanted (none while leaves are off); whoever knows trees lists
+**Where crowns are** (`SheddingCrowns`, `ol_fx/src/crowns.rs`): it says around where and how far crowns are wanted (none while leaves are off); whoever knows trees lists
 them when that changes. A tree under a roof is not listed.
 
-**Who asks** (`sf_weather_bevy/src/leaves.rs`, beside the rain's `landing.rs`: wind, rain, season and `sf_fx` are there already, so no new crate). The nearest
+**Who asks** (`ol_weather_bevy/src/leaves.rs`, beside the rain's `landing.rs`: wind, rain, season and `ol_fx` are there already, so no new crate). The nearest
 `fx.leaves.max_crowns` within `fx.leaves.reach_m` get one keyed `Play` each; `Amount` is sent only when it changed by a tenth. A tree that leaves the list is
 stopped, its leaves in the air live on. The births are scaled down so that no more than `fx.leaves.max` could live at once. Off: nothing is listed or asked.
 `SeasonPin` puts a season in place of the calendar's, for a scene's panel.
@@ -70,10 +70,10 @@ stopped, its leaves in the air live on. The births are scaled down so that no mo
 **Tunables:** `fx.leaves.enabled`, `.seasons`, `.amount`, `.reach_m`, `.max_crowns`, `.max`. Presentation only: nothing in the game reads it.
 
 ## Slices
-1. `sf_fx`, `sf_fx_bevy`: the four missing words, each with a drawn test on llvmpipe; files without them make the same shaders as before. Lane `touch` works in these crates: new shader files, small additions.
-2. Built: the rule, the record, who asks; `sf_weather_bevy/src/leaves_tests.rs`.
+1. `ol_fx`, `ol_fx_bevy`: the four missing words, each with a drawn test on llvmpipe; files without them make the same shaders as before. Lane `touch` works in these crates: new shader files, small additions.
+2. Built: the rule, the record, who asks; `ol_weather_bevy/src/leaves_tests.rs`.
 3. Built: scene `level-fall-leaves`: planted trees (`scatter`, `species.sheds` names a kind), a broad one and a conifer, a slope; wind, season and the options on the panel.
-4. Built (with 3): `CanopyForest`'s near trees as crowns (`sf_bigworld_bevy/src/crowns.rs`), sized as the stand-in's; `ForestSheds` says what a kind sheds. 5. Morrowind's trees named in a file of `bevyrrowind/base`.
+4. Built (with 3): `CanopyForest`'s near trees as crowns (`ol_bigworld_bevy/src/crowns.rs`), sized as the stand-in's; `ForestSheds` says what a kind sheds. 5. Morrowind's trees named in a file of `scrib/base`.
 
 ## Not in it
 A carpet of leaves that stays, leaves kicked up by feet, bare trees in winter.

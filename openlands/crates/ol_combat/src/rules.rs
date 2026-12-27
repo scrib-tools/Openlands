@@ -14,7 +14,7 @@
 
 use glam::{Vec2, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_action::{ActionClass, CharacterId, RuleKey, TICK_HZ, TagId, Tick};
+use ol_action::{ActionClass, CharacterId, RuleKey, TICK_HZ, TagId, Tick};
 use smallvec::SmallVec;
 
 use crate::fighter::Fighter;
@@ -145,7 +145,7 @@ fn bearing(facing: Vec3, direction: Vec3) -> f32 {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Paid {
     /// A move of these classes starts.
-    Start(sf_action::ClassSet),
+    Start(ol_action::ClassSet),
     /// A hit row's window opens, landed or not; `drawn`, `luck`: as [`Contact`]'s.
     Swing { drawn: Option<f32>, luck: f32 },
     Jump,

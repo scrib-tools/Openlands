@@ -1,5 +1,5 @@
 //! The glare as numbers: who has one (headless), and drawn by the real renderer on any adapter, a CPU one too (ignored on the server,
-//! as the other drawn tests: `test -p sf_sky_bevy --lib -- --ignored sun_glare`). How it looks is the owner's.
+//! as the other drawn tests: `test -p ol_sky_bevy --lib -- --ignored sun_glare`). How it looks is the owner's.
 
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -13,7 +13,7 @@ use bevy::render::render_resource::{CachedPipelineState, TextureFormat, TextureU
 use bevy::shader::ShaderCacheError;
 use bevy::time::TimeUpdateStrategy;
 use bevy::window::ExitCondition;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use super::{SunGlare, drawn_size};
 use crate::{CurrentSky, SkyCamera, SkyConfig, WeatherState};
@@ -47,7 +47,7 @@ fn only_a_camera_with_the_sun_in_its_picture_has_a_glare_and_only_while_it_is_on
     with_sun(&mut app);
     let mut camera = |look: Vec3, sky: bool| {
         let mut camera = Camera::default();
-        camera.computed.clip_from_view = sf_sky::glam::camera::rh::proj::directx::perspective_infinite_reverse(1.0, 1.5, 0.1);
+        camera.computed.clip_from_view = ol_sky::glam::camera::rh::proj::directx::perspective_infinite_reverse(1.0, 1.5, 0.1);
         let e = app.world_mut().spawn((camera, Projection::from(PerspectiveProjection::default()), Msaa::Off, Transform::default().looking_to(look, Vec3::Y))).id();
         let mut e_mut = app.world_mut().entity_mut(e);
         if sky {
@@ -87,7 +87,7 @@ fn the_players_switch_and_slider_reach_the_glow_in_the_sky_and_over_things() {
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, TunablesPlugin));
     super::build(&mut app);
-    let share = |app: &App, sun_glare: f32| app.world().resource::<super::SunGlow>().share(&sf_sky::Weather { sun_glare, ..Default::default() });
+    let share = |app: &App, sun_glare: f32| app.world().resource::<super::SunGlow>().share(&ol_sky::Weather { sun_glare, ..Default::default() });
     app.update();
     assert_eq!((share(&app, 1.0), share(&app, 0.4)), (1.0, 0.4), "untouched: as the weather gives it");
     tune(&mut app, "sky.sun_glow.strength", "2.0");

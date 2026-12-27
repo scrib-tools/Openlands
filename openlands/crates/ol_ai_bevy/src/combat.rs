@@ -3,7 +3,7 @@
 //! and its HTN root read [`AiHostilities`] (`AI15b`), the fighter glue presses combat's buttons (`AI15c`).
 //!
 //! - **Hits** ([`answer_hits`], [`AiCombatSystems`], after [`AiPerceptionSystems::Damage`]): each [`AiDamaged`]
-//!   is answered by the victim's temperament through the `attacked` concern row ([`sf_ai::answer_attack`]):
+//!   is answered by the victim's temperament through the `attacked` concern row ([`ol_ai::answer_attack`]):
 //!   fight back adds or refreshes an `Attacked` hostile (threat += [`AiDamaged::harm`]); flee writes an
 //!   [`AiFleeRequest`] ([`crate::flight`] runs it); cower adds nothing (the damage already raised awareness).
 //!   A hit from no known source (a trap) makes no one hostile.
@@ -13,9 +13,9 @@
 //! - **Concern**: sight and footsteps of a hostile target climb to Alerted ([`crate::concerned`], `MA4g`).
 //! - **Store**: by actor key, as [`crate::AiDirectives`], so a hostile NPC that streams out and back is still
 //!   hostile; [`crate::ai_save`] / [`crate::ai_load`] carry it (`sf/ai` v6). A load rebases the clock readings
-//!   ([`sf_ai::Hostilities::rebase`]: the perception clock is per session).
+//!   ([`ol_ai::Hostilities::rebase`]: the perception clock is per session).
 //! - **The fight** (`AI15b`, [`decide_combat`]): each actor with a hostile it can engage (band Searching or Alerted)
-//!   scores it ([`sf_ai::choose_target`], every `ai.combat.retarget_s` or at once when the target is gone), fills the
+//!   scores it ([`ol_ai::choose_target`], every `ai.combat.retarget_s` or at once when the target is gone), fills the
 //!   combat drive's inputs and runs the drive arbiter over [`crate::AiDrives`] (the directive and notice drives
 //!   score too). While `combat` wins the actor carries [`AiCombat`] (target, method, its last known position, the
 //!   ring radius) and [`AiPin`]`(Pin::Combat)`; the host's movement acts it out (walkers: `mw_walkers_bevy::reaction`;
@@ -29,16 +29,16 @@ use std::collections::BTreeMap;
 
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
-use sf_ai::{
+use ol_ai::{
     ActorKey, ArbiterState, AttackAnswer, CombatConfig, CombatMethod, CombatTarget, Hostilities, PerceptClock, PerceptTarget, Pin,
     TargetCandidate, answer_attack, arbitrate, choose_target, combat_method, engageable, target_score,
 };
-use sf_combat_bevy::Combatant;
-use sf_controller_bevy::Dormant;
-use sf_coords::WorldPos;
-use sf_rpg::rules::DialogueTick;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_combat_bevy::Combatant;
+use ol_controller_bevy::Dormant;
+use ol_coords::WorldPos;
+use ol_rpg::rules::DialogueTick;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::body::AiBody;
 use crate::alloc::AiPin;
@@ -52,7 +52,7 @@ use crate::rest::{CombatStage, combat_awake};
 use crate::sight::{AiPerceptClock, AiPerceptionSystems};
 use crate::{AiActor, AiConcernFeeds, AiConcernRules, AiDamaged, AiDirectives};
 
-/// The concern kind a hit raises for its victim (shipped in `superfargoth/base/framework/records/sf_ai_concerns.ron`).
+/// The concern kind a hit raises for its victim (shipped in `openlands/base/framework/records/ol_ai_concerns.ron`).
 // tunables: const (a record id, not a trade-off)
 pub const ATTACKED_KIND: &str = "attacked";
 

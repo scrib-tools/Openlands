@@ -7,12 +7,12 @@ use bevy::math::{Quat, Vec2, Vec3};
 use mw_ai::LampRounds;
 use mw_ai::lab::{AiLabData, vfs_path};
 use mw_ai::schedules::{QuestSafety, ScheduleIndex, register_schedule_kinds};
-use sf_ai::ActorKey;
-use sf_calendar::{Calendar, CalendarView};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_level::Level;
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_world::{DoorLink, LinkEnd};
+use ol_ai::ActorKey;
+use ol_calendar::{Calendar, CalendarView};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_level::Level;
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_world::{DoorLink, LinkEnd};
 use tes3::esp::{AiPackage, AiWanderPackage, Npc};
 
 use super::{LabCx, LabIndexes, feed, load};
@@ -157,12 +157,12 @@ fn each_feed_lands_in_its_index_and_unknown_names_are_report_lines() {
 
 #[test]
 fn a_mods_lab_file_wins_and_a_typo_in_it_is_an_error() {
-    let empty = sf_vfs::Vfs::builder().build();
+    let empty = ol_vfs::Vfs::builder().build();
     let (lab, path) = ("ai-lab", vfs_path("ai-lab"));
     assert_eq!(load(&empty, lab), Ok(Some(AiLabData::builtin(lab).unwrap())));
     assert_eq!(load(&empty, "no such level"), Ok(None));
-    let modded = sf_vfs::Vfs::builder().mount(sf_vfs::MemSource::new("mod").with(&path, "(edge_lead_min: 9)")).build();
+    let modded = ol_vfs::Vfs::builder().mount(ol_vfs::MemSource::new("mod").with(&path, "(edge_lead_min: 9)")).build();
     assert_eq!(load(&modded, lab).map(|d| d.map(|d| d.edge_lead_min)), Ok(Some(9)));
-    let typo = sf_vfs::Vfs::builder().mount(sf_vfs::MemSource::new("mod").with(&path, "(edge_lead_mn: 9)")).build();
+    let typo = ol_vfs::Vfs::builder().mount(ol_vfs::MemSource::new("mod").with(&path, "(edge_lead_mn: 9)")).build();
     assert!(load(&typo, lab).unwrap_err().contains("edge_lead_mn"));
 }

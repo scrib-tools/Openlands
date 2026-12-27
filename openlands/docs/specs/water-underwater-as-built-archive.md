@@ -5,7 +5,7 @@ the wiki page `docs/wiki/engine/terrain-and-water.md` and the code are. Sections
 
 ## U4a: waterline in the post (`Split` draws)
 
-- **As built U4a1 (2026-11-28).** `sf_water/src/waterline.rs`: `waterline_s(p0, iterations, displaced)` (`displaced(x0)` =
+- **As built U4a1 (2026-11-28).** `ol_water/src/waterline.rs`: `waterline_s(p0, iterations, displaced)` (`displaced(x0)` =
   `(dx, absolute height, dz)`; 0 iterations = no inversion), `grid_ndc(i, w)` (w < 2 taken as 2), `grid_dims(grid, aspect)`
   (rows `ceil(grid / aspect)`, at least 2; bad aspect = 1); defs `WATERLINE_GRID` / `WATERLINE_ITERATIONS` in
   `waterline::TUNABLES`, not registered yet (U4a3 binds them). Tests `waterline_tests.rs` (7): the spec's cases plus a
@@ -16,7 +16,7 @@ the wiki page `docs/wiki/engine/terrain-and-water.md` and the code are. Sections
   `water_velocity.wesl` keeps its own chain (two frames, previous cascades). Test `clipmap_vertex_draws_the_shared_surface`.
 - **As built U4a3 (2026-11-28).** The grid is a **fragment pass**, not a compute dispatch: `R16Float` is a render attachment
   on every adapter but a storage texture only with an optional feature (wgpu-types 29 `format.rs`). `render.rs`
-  `underwater_pass` draws `water_waterline.wesl` (`waterline_s` in `water_common.wesl`, the twin of `sf_water`'s, through
+  `underwater_pass` draws `water_waterline.wesl` (`waterline_s` in `water_common.wesl`, the twin of `ol_water`'s, through
   `surface_at`) into the view's grid (`GRID_FORMAT`, re-made on a resize), then the post. `UnderwaterUniform` gains `line`
   (mode `LINE_WHOLE` / `LINE_GRID` / `LINE_FLAT`, flat level, steps, grid) and `grid` (size + texel steps, filled in prepare
   from the view's aspect). Grid = camera in the ocean, with the passes' params (`WaterRender::params`, the ocean's when
@@ -29,7 +29,7 @@ the wiki page `docs/wiki/engine/terrain-and-water.md` and the code are. Sections
 
 ## U4b: no double fog, plane exit distance
 
-- **As built U4b1 (2026-11-28).** `sf_water/src/underwater.rs` `fog_distance(scene_d, s, h, p0, dir)` (exit clamped ≥ 0,
+- **As built U4b1 (2026-11-28).** `ol_water/src/underwater.rs` `fog_distance(scene_d, s, h, p0, dir)` (exit clamped ≥ 0,
   ε = `EXIT_MIN_RISE` 1e-6, a maths guard) and `below_source(live_depth, snap_depth: Option<f32>) -> BelowSource`:
   reverse-Z device depths, `Snapshot` when `live <= snap`, `Live` when nearer or no snapshot. Tests `underwater_tests.rs`
   (5, exact as "Test" above + eye above the line → no exit). WESL twin in U4b2.
@@ -44,7 +44,7 @@ the wiki page `docs/wiki/engine/terrain-and-water.md` and the code are. Sections
 
 ## U4c: meniscus band
 
-- **As built U4c (2026-11-28).** `sf_water::waterline` `meniscus_weight` / `refract_offset` (exact tests, + the strip
+- **As built U4c (2026-11-28).** `ol_water::waterline` `meniscus_weight` / `refract_offset` (exact tests, + the strip
   reads above the line in order) and the five tunables; `water_underwater.wesl` twins, film on both paths (blend path:
   in-scatter mixed toward the film, transmittance × (1 − w)), refraction on the replace path only, live colour now
   filterable and read with the grid sampler. `sg.water` membership is `WaterQuality::waterline_refraction` (High/Ultra),
@@ -52,7 +52,7 @@ the wiki page `docs/wiki/engine/terrain-and-water.md` and the code are. Sections
 
 ## U4d: CPU/GPU agreement, band from the wave height
 
-- **As built U4d (2026-11-28).** `sf_water::waterline` `Drive {Off, Waterline, Deep}`, `drive` (edges inclusive to the
+- **As built U4d (2026-11-28).** `ol_water::waterline` `Drive {Off, Waterline, Deep}`, `drive` (edges inclusive to the
   waterline), `band`, `significant_height(m0)` + `crest_hs`, `margin_m`; `CameraMedium` keeps `gap_lo`/`gap_hi` (`+inf`
   = no water). `Hs` is read from the uploaded `h0` bytes (`texel_variance`, max of a transition's two ends) into
   `WaterWaveHeight`, the shore term from the blended `ShoreWaves`; no `× WaveTerms.amplitude`: `SpectrumParams.amplitude`
@@ -61,7 +61,7 @@ the wiki page `docs/wiki/engine/terrain-and-water.md` and the code are. Sections
 
 ## U2: surface seen from below (Snell window, TIR)
 
-- **As built U2 (2026-11-28).** `sf_water::underwater` `snell(cos_i) -> Snell { r, cos_t }`, `WATER_IOR` 1.333; WESL twins
+- **As built U2 (2026-11-28).** `ol_water::underwater` `snell(cos_i) -> Snell { r, cos_t }`, `WATER_IOR` 1.333; WESL twins
   `snell`, `medium_at_infinity` in `water_common.wesl`. The branch runs on a back face only while the eye is below the
   shaded point (`camera.y < world.y`): a back face seen from above (grazing wave) keeps the front shading. The light comes
   from `WaterBelow` (main world: `surface_light` = `ambient + sun × (1 + sky_fill)`, the post's `sun + ambient`, first water
@@ -70,12 +70,12 @@ the wiki page `docs/wiki/engine/terrain-and-water.md` and the code are. Sections
 
 ## W-LENS: lens droplets after surfacing
 
-- **As built W-LENS1 (2026-11-28).** `sf_water::lens` `LensWetness { wet, under_s, under }::update(cue, dt, &LensSettings)`
+- **As built W-LENS1 (2026-11-28).** `ol_water::lens` `LensWetness { wet, under_s, under }::update(cue, dt, &LensSettings)`
   (the cue is processed first; the dive frame counts toward `under_s`, the surfacing frame does not dry; switch off keeps
   `wet = 0`) + `LensSettings { enabled, duration_s, full_after_s, min_wet }` and the seven look tunables (`lens::TUNABLES`,
-  not yet registered: W-LENS2 binds them with the pass; `water.lens` stays a feature switch for `sf_water_bevy`).
+  not yet registered: W-LENS2 binds them with the pass; `water.lens` stays a feature switch for `ol_water_bevy`).
   Tests `lens_tests.rs`, exact at dt = 1/64.
-- **As built W-LENS2 (2026-11-28).** `sf_water_bevy/src/lens.rs`: `WaterLens` (required by `WaterCamera`) stepped in
+- **As built W-LENS2 (2026-11-28).** `ol_water_bevy/src/lens.rs`: `WaterLens` (required by `WaterCamera`) stepped in
   `PostUpdate` after `WaterSystems::Medium` from the camera's `Underwater` cue on the host's water clock (`WaterFrame::time`
   delta); `WaterLensSettings` (switch + the seven tunables, bound by `mw_environment_bevy` `bind_lens`); `LensUniform::of`
   extracted only while wet and on. Pass `water_lens.wesl` (beads, running drops with trail beads left on the lens, hash >

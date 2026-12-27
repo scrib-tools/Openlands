@@ -1,4 +1,4 @@
-//! Morrowind's held-item rules on `sf_character_bevy`'s props
+//! Morrowind's held-item rules on `ol_character_bevy`'s props
 //! (actors-adapter.md "Held items as built"; character.md "Held items").
 //!
 //! - **Torches when dark.** Actors re-ask `mw_actors` for their held items
@@ -34,12 +34,12 @@ use mw_actors::held::{DayCycle, HeldContext, LevelledSeed, exterior_dark};
 use mw_assets::LightCalibration;
 use mw_assets::lights::AnimatedLight;
 use bevy_light::NotShadowCaster;
-use sf_sky_bevy::{BudgetedShadow, CarriedLight};
+use ol_sky_bevy::{BudgetedShadow, CarriedLight};
 use mw_graphs::Stance;
 use mw_world::LightAnimation;
-use sf_character::{Hand, Readiness};
-use sf_character_bevy::{Character, CharacterBody, CharacterReadiness, CharacterSystems, HeldLightSlot, HeldProps};
-use sf_records::{RecordDb, RecordId};
+use ol_character::{Hand, Readiness};
+use ol_character_bevy::{Character, CharacterBody, CharacterReadiness, CharacterSystems, HeldLightSlot, HeldProps};
+use ol_records::{RecordDb, RecordId};
 use tes3::esp::{Armor, Clothing, Light, LightFlags, Weapon};
 
 use crate::actors::MwCharacters;
@@ -73,7 +73,7 @@ impl Default for HeldLightBudget {
 }
 
 /// Carried lights' shadow importance over placed ones
-/// (`sf_sky_bevy::shadow_importance`, which falls with distance squared): 1, ranked
+/// (`ol_sky_bevy::shadow_importance`, which falls with distance squared): 1, ranked
 /// like a lamp (shadows2 2026-10-20). It was 4 ("twice nearer") with one shadowed
 /// light: the shadow hopped between passing torch-bearers (owner: flicker, SH-13).
 pub const TORCH_SHADOW_PRIORITY: f32 = 1.0;
@@ -274,7 +274,7 @@ fn self_light_props(
 
 /// Dark by the sky clock and `cycle` (exterior rule; interiors' ambient rule needs the
 /// actor's cell: follow-up).
-fn clock_dark(time: Option<&sf_sky_bevy::GameClock>, config: Option<&sf_sky_bevy::SkyConfig>, cycle: DayCycle) -> bool {
+fn clock_dark(time: Option<&ol_sky_bevy::GameClock>, config: Option<&ol_sky_bevy::SkyConfig>, cycle: DayCycle) -> bool {
     match (time, config) {
         (Some(t), Some(c)) => exterior_dark(c.sky_clock(t).hour(&c.0.calendar), cycle),
         _ => false,
@@ -283,7 +283,7 @@ fn clock_dark(time: Option<&sf_sky_bevy::GameClock>, config: Option<&sf_sky_bevy
 
 /// The held override for an actor: the dark loadout while dark, else the
 /// recipe's own (daylight) one.
-fn held_override(rules: &MwCharacters, kind: &str, id: &RecordId, dark: bool) -> Option<Vec<sf_character::HeldItem>> {
+fn held_override(rules: &MwCharacters, kind: &str, id: &RecordId, dark: bool) -> Option<Vec<ol_character::HeldItem>> {
     if !dark {
         return None;
     }
@@ -294,8 +294,8 @@ fn carry_lights_when_dark(
     rules: Res<HeldRules>,
     mut darkness: ResMut<HeldDarkness>,
     cycle: Res<HeldDayCycle>,
-    time: Option<Res<sf_sky_bevy::GameClock>>,
-    config: Option<Res<sf_sky_bevy::SkyConfig>>,
+    time: Option<Res<ol_sky_bevy::GameClock>>,
+    config: Option<Res<ol_sky_bevy::SkyConfig>>,
     mut characters: Query<(Entity, &mut Character, Option<Ref<EquippedHeld>>)>,
     mut let_go: RemovedComponents<EquippedHeld>,
 ) {
@@ -349,7 +349,7 @@ fn light_held_slots(
         let mut e = commands.spawn((light, HeldTorch, CarriedLight, BudgetedShadow { priority: TORCH_SHADOW_PRIORITY }, reach, Transform::IDENTITY, Visibility::Inherited, ChildOf(entity)));
         // The slot's light layers from the first frame (the worldspace's content and shadow-only
         // layers: Bevy pairs a light only with the casters and views sharing its `RenderLayers`,
-        // so the carrier's first-person head casts too); `sf_character_bevy`'s layer propagation
+        // so the carrier's first-person head casts too); `ol_character_bevy`'s layer propagation
         // keeps them in step when the carrier changes worldspace.
         if let Some(layers) = layers {
             e.insert(layers.clone());
@@ -360,13 +360,13 @@ fn light_held_slots(
         // The held prop (the slot's parent, holding the torch's meshes) casts nothing into its own
         // light's shadow (F8, `shadow.lamp.bias.texel`): its head around the flame would stripe.
         if let Ok(prop) = parents.get(entity) {
-            e.insert(sf_sky_bevy::LampFixture(prop.parent()));
+            e.insert(ol_sky_bevy::LampFixture(prop.parent()));
         }
         let entity = e.id();
         if info.animation != LightAnimation::Steady {
             e.insert((
                 AnimatedLight { intensity: light.intensity, animation: info.animation, seed: u32::try_from(entity.to_bits() & u64::from(u32::MAX)).unwrap_or(0) },
-                sf_sky_bevy::SteadyIntensity(light.intensity),
+                ol_sky_bevy::SteadyIntensity(light.intensity),
             ));
         }
     }
@@ -424,7 +424,7 @@ fn torch_info(db: &RecordDb, slot: &HeldLightSlot) -> Option<mw_world::LightInfo
 /// Keeps the [`HeldLightBudget`] nearest held lights to the camera lit.
 fn budget_held_lights(
     budget: Res<HeldLightBudget>,
-    cameras: Query<&GlobalTransform, sf_view_bevy::GameView>,
+    cameras: Query<&GlobalTransform, ol_view_bevy::GameView>,
     mut torches: Query<(Entity, &GlobalTransform, &ChildOf, &mut Visibility), With<HeldTorch>>,
     props: Query<&InheritedVisibility>,
 ) {
@@ -452,7 +452,7 @@ fn feed_stance(
         (&CharacterBody, Option<&CharacterReadiness>, Option<&HeldProps>),
         Or<(Changed<CharacterBody>, Changed<CharacterReadiness>, Changed<HeldProps>)>,
     >,
-    mut animators: Query<&mut sf_anim_bevy::Animator>,
+    mut animators: Query<&mut ol_anim_bevy::Animator>,
 ) {
     for (body, readiness, props) in &characters {
         let readiness = readiness.map_or(Readiness::Sheathed, |r| r.0);
@@ -475,11 +475,11 @@ mod tests {
         let db = RecordDb::new();
         let slot = HeldLightSlot {
             item: RecordId::new("torch"),
-            light: sf_character::HeldLight { attach_node: None, color: Vec3::new(1.0, 0.6, 0.3), radius: 3.0 },
+            light: ol_character::HeldLight { attach_node: None, color: Vec3::new(1.0, 0.6, 0.3), radius: 3.0 },
         };
         let info = torch_info(&db, &slot).expect("no record: the slot's own light");
         assert!((info.radius - 3.0).abs() < 1e-6 && info.animation == LightAnimation::Steady);
-        let dark = HeldLightSlot { light: sf_character::HeldLight { radius: 0.0, ..slot.light.clone() }, ..slot };
+        let dark = HeldLightSlot { light: ol_character::HeldLight { radius: 0.0, ..slot.light.clone() }, ..slot };
         assert!(torch_info(&db, &dark).is_none());
     }
 
@@ -580,9 +580,9 @@ mod tests {
 
     #[test]
     fn torch_arm_follows_a_shown_off_hand_light() {
-        let mount = sf_character::Mount::at("Shield Bone");
-        let light = sf_character::HeldLight { attach_node: None, color: Vec3::ONE, radius: 3.0 };
-        let mut torch = sf_character::HeldItem::always(RecordId::new("torch"), sf_vfs::VfsPath::new("l/t.nif").unwrap(), Hand::Off, mount);
+        let mount = ol_character::Mount::at("Shield Bone");
+        let light = ol_character::HeldLight { attach_node: None, color: Vec3::ONE, radius: 3.0 };
+        let mut torch = ol_character::HeldItem::always(RecordId::new("torch"), ol_vfs::VfsPath::new("l/t.nif").unwrap(), Hand::Off, mount);
         torch.light = Some(light);
         assert!(torch.shows_off_hand_light(Readiness::Sheathed) && torch.shows_off_hand_light(Readiness::Drawn));
         torch.drawn = None; // hidden while a two-hander is drawn
@@ -593,9 +593,9 @@ mod tests {
 
     #[test]
     fn darkness_follows_the_clock() {
-        let config = sf_sky_bevy::SkyConfig::default();
+        let config = ol_sky_bevy::SkyConfig::default();
         let at = |hour: f64| {
-            let mut t = sf_sky_bevy::GameClock::default();
+            let mut t = ol_sky_bevy::GameClock::default();
             t.set_hour(hour, config.day_ms());
             clock_dark(Some(&t), Some(&config), DayCycle::default())
         };
@@ -609,11 +609,11 @@ mod tests {
     fn torches_follow_the_day_cycle_resource() {
         use bevy_ecs::system::RunSystemOnce;
         let dir = std::env::temp_dir().join(format!("mw_actors_bevy_held_cycle_{}", std::process::id()));
-        let store = sf_bake::Store::open(&dir).expect("temp store");
+        let store = ol_bake::Store::open(&dir).expect("temp store");
         let db = Arc::new(RecordDb::new());
-        let content = Arc::new(MwCharacters::new(db, Arc::new(sf_vfs::Vfs::builder().build()), store, sf_bake::Manifest::default(), mw_physics::ClothMode::default()));
-        let config = sf_sky_bevy::SkyConfig::default();
-        let mut clock = sf_sky_bevy::GameClock::default();
+        let content = Arc::new(MwCharacters::new(db, Arc::new(ol_vfs::Vfs::builder().build()), store, ol_bake::Manifest::default(), mw_physics::ClothMode::default()));
+        let config = ol_sky_bevy::SkyConfig::default();
+        let mut clock = ol_sky_bevy::GameClock::default();
         clock.set_hour(21.5, config.day_ms());
         let applied = |cycle: Option<DayCycle>| {
             let mut world = World::new();
@@ -640,8 +640,8 @@ mod tests {
         let src = db.add_source("people", &[]);
         let id = RecordId::new("somebody");
         db.define(src, id.clone(), tes3::esp::Npc { id: "somebody".into(), ..Default::default() }).unwrap();
-        let vfs = Arc::new(sf_vfs::Vfs::builder().build());
-        let content = MwCharacters::new(Arc::new(db), vfs, sf_bake::Store::open(&dir).unwrap(), sf_bake::Manifest::default(), mw_physics::ClothMode::default());
+        let vfs = Arc::new(ol_vfs::Vfs::builder().build());
+        let content = MwCharacters::new(Arc::new(db), vfs, ol_bake::Store::open(&dir).unwrap(), ol_bake::Manifest::default(), mw_physics::ClothMode::default());
         let mut app = App::new();
         app.insert_resource(HeldRules(Arc::new(content))).init_resource::<HeldDarkness>().init_resource::<HeldDayCycle>().add_systems(Update, carry_lights_when_dark);
         let who = app.world_mut().spawn((Character::record("NPC_", id), EquippedHeld::default())).id();
@@ -671,8 +671,8 @@ mod tests {
         db.define(src, id("zorp"), zorp).unwrap();
         db.define(src, id("zorps"), LeveledCreature { id: "zorps".into(), creatures: vec![("zorp".into(), 1)], ..Default::default() }).unwrap();
         db.define(src, id("flat_stick"), Weapon { id: "flat_stick".into(), ..Default::default() }).unwrap();
-        let vfs = Arc::new(sf_vfs::Vfs::builder().build());
-        let content = MwCharacters::new(Arc::new(db), vfs, sf_bake::Store::open(&dir).unwrap(), sf_bake::Manifest::default(), mw_physics::ClothMode::default());
+        let vfs = Arc::new(ol_vfs::Vfs::builder().build());
+        let content = MwCharacters::new(Arc::new(db), vfs, ol_bake::Store::open(&dir).unwrap(), ol_bake::Manifest::default(), mw_physics::ClothMode::default());
         let mut app = App::new();
         app.insert_resource(HeldRules(Arc::new(content))).init_resource::<HeldDarkness>().init_resource::<HeldDayCycle>().add_systems(Update, carry_lights_when_dark);
         let holders = [("CREA", "zorp"), ("LEVC", "zorps")].map(|(kind, name)| app.world_mut().spawn((Character::record(kind, id(name)), EquippedHeld::default())).id());
@@ -693,7 +693,7 @@ mod tests {
             app.insert_resource(HeldLightBudget { max: 1 }).add_systems(Update, budget_held_lights);
             let world = app.world_mut();
             let at = |x: f32| GlobalTransform::from_xyz(x, 0.0, 0.0);
-            let studio = |world: &mut World| world.spawn((sf_view_bevy::Offscreen, Camera3d::default(), at(100.0))).id();
+            let studio = |world: &mut World| world.spawn((ol_view_bevy::Offscreen, Camera3d::default(), at(100.0))).id();
             let early = studio_first.then(|| studio(world));
             world.spawn((Camera3d::default(), at(0.0)));
             let studio = early.unwrap_or_else(|| studio(world));

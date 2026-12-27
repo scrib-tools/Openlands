@@ -1,21 +1,21 @@
 # Water: ocean, water bodies at any height, rivers, underwater, buoyancy (M6)
 
-Status: draft (2026-10-13, m6-spec). W1 `sf_water` core built (2026-10-13, m6-w1): see "As built (W1)".
-Crates (new): `sf_water` (Bevy-free: records, CPU water query, wave spectrum + CPU twin, buoyancy
+Status: draft (2026-10-13, m6-spec). W1 `ol_water` core built (2026-10-13, m6-w1): see "As built (W1)".
+Crates (new): `ol_water` (Bevy-free: records, CPU water query, wave spectrum + CPU twin, buoyancy
 math, bake steps `water.shore`, `water.hydro`, `water.flow`; no caustics bake since U5-S 2026-11-28),
-`sf_water_bevy` (thin Rust, heavy WESL: FFT compute, surface mesh, water pass, water-level clipmap,
+`ol_water_bevy` (thin Rust, heavy WESL: FFT compute, surface mesh, water pass, water-level clipmap,
 reflections, underwater, caustics raster (water-caustics.md U5), dynamic ripples).
-Touches: `sf_physics` (a per-step force API), `sf_surface_bevy` (the surface hook learns "below water":
-wet band; caustics are applied by the water material and the underwater post, U5), `sf_atmos_bevy` (no water medium: shafts are a water-owned froxel volume in `sf_water_bevy`, U6; the water pass calls the fog
-function), `sf_precip_bevy` (ripples and splashes on water), `sf_controller` (`Swim` gets its surface
-from the query), `sf_world` (`Worldspace::sea_level` becomes the default ocean body).
-Adapter spec (first content pack): `../../../bevyrrowind/docs/specs/water-adapter.md`.
+Touches: `ol_physics` (a per-step force API), `ol_surface_bevy` (the surface hook learns "below water":
+wet band; caustics are applied by the water material and the underwater post, U5), `ol_atmos_bevy` (no water medium: shafts are a water-owned froxel volume in `ol_water_bevy`, U6; the water pass calls the fog
+function), `ol_precip_bevy` (ripples and splashes on water), `ol_controller` (`Swim` gets its surface
+from the query), `ol_world` (`Worldspace::sea_level` becomes the default ocean body).
+Adapter spec (first content pack): `../../../scrib/docs/specs/water-adapter.md`.
 Related: `weather.md` (wind, precipitation, surface state, fog, budgets), `terrain.md` ("Water"),
 `physics.md`, `locomotion.md` ("Swim"), ARCHITECTURE §7.2, WISHLIST §4.
 
 <!-- agent-summary -->
-> **Agent summary (2026-10-26).** Status: draft; W1 `sf_water` core built, `sf_water_bevy` has FFT ocean surface, material, refraction snapshot and motion vectors (ROADMAP water polish item is marked [p]). Designed, not built: W4 reflections, W5 underwater, W6 buoyancy, W7 rivers, water bodies at any height.
-> Crates: `sf_water` (Bevy-free: records, CPU `WaterQuery`, spectrum, bake steps), `sf_water_bevy`; adapter `water-adapter.md`; `mw_water`. Decisions: render order opaque, water, other translucents, precipitation last ("Render order"); water casts no shadow (Open questions 2); buoyancy runs on CPU via `sf_physics` ("Buoyancy"). Hard problem H3 covers draw order.
+> **Agent summary (2026-10-26).** Status: draft; W1 `ol_water` core built, `ol_water_bevy` has FFT ocean surface, material, refraction snapshot and motion vectors (ROADMAP water polish item is marked [p]). Designed, not built: W4 reflections, W5 underwater, W6 buoyancy, W7 rivers, water bodies at any height.
+> Crates: `ol_water` (Bevy-free: records, CPU `WaterQuery`, spectrum, bake steps), `ol_water_bevy`; adapter `water-adapter.md`; `mw_water`. Decisions: render order opaque, water, other translucents, precipitation last ("Render order"); water casts no shadow (Open questions 2); buoyancy runs on CPU via `ol_physics` ("Buoyancy"). Hard problem H3 covers draw order.
 > Read next: "The water query" and "Ocean surface" for code; "Water pass, refraction, reflections" for rendering; "Render order" for pass placement.
 <!-- /agent-summary -->
 
@@ -34,7 +34,7 @@ wading, a boat that floats" runs within the weather.md budgets.
 4. **Rivers that flow to the sea**, derived at bake time when the content has no river data.
 5. **Underwater**: absorption and scattering, light shafts, a clean camera transition through the
    surface (including a camera split by the waterline).
-6. **Buoyancy** on the CPU through `sf_physics`: a boat floats and rocks; wooden items float, iron sinks.
+6. **Buoyancy** on the CPU through `ol_physics`: a boat floats and rocks; wooden items float, iron sinks.
 7. **Hooks** for wading, character wetness, footsteps and splashes, all from the query.
 8. **Large worlds**: exact under the floating origin; nothing jumps on an origin shift.
 
@@ -49,14 +49,14 @@ Moved to [history](archive/water-history.md#research-summary-2026-10-13).
 
 | Need | Bevy | Crate | Ours, and why |
 |---|---|---|---|
-| Wave spectrum, FFT, cascades, foam | none | `bevy-aqua` (0.19, no origin, GPU queries) | **Ours, porting aqua's code** (MIT/Apache) into `sf_water_bevy` shaders; GodotOceanWaves as reference |
+| Wave spectrum, FFT, cascades, foam | none | `bevy-aqua` (0.19, no origin, GPU queries) | **Ours, porting aqua's code** (MIT/Apache) into `ol_water_bevy` shaders; GodotOceanWaves as reference |
 | CPU wave twin | n/a | `rustfft` | **`rustfft`** for the lowest cascade(s) |
 | Water shading (absorption, scattering, refraction) | transmission (colour only, no depth, no MVs) | aqua's optics | **Ours**: a water material drawn after a colour + depth snapshot (UE Single Layer Water structure) using Bevy's PBR lighting functions |
 | Sky reflection | `AtmosphereEnvironmentMapLight` (used) | n/a | n/a |
 | Local reflections | SSR (needs deferred + depth prepass) | aqua planar cameras | **Ours: SSPR** for the water plane (built W-SSPR, "SSPR as built"), environment map and light probes as fallback |
 | Water bodies, query | none | aqua (one sea level, GPU) | **Ours** (§10 decision 4) |
 | Rivers without data | none | none (WhiteboxTools is an MIT application, not a library) | **Ours**: priority-flood + D8 in `water.hydro` (~300 lines) |
-| Buoyancy | none | none on rapier | **Ours**: pontoons from the body's collider, impulses through `sf_physics` (buoyancy.md) |
+| Buoyancy | none | none on rapier | **Ours**: pontoons from the body's collider, impulses through `ol_physics` (buoyancy.md) |
 | Underwater fog | `DistanceFog` (no medium) | aqua (homogeneous, no waterline closure) | **Ours**: water-owned shaft froxels (High+, U6) + an analytic post |
 
 ## Canonical technique (overview)
@@ -67,7 +67,7 @@ UE/Crest/HDRP structure, sized to Bevy:
 Bake:  terrain heights ─► water.shore (per tile: shore distance, openness)   water.hydro ─► water.flow
        body collider ─► pontoons (attach)  adapter WaterSource ─► WaterBody records
 CPU:   WeatherFrame.wind ─► Spectrum (h0) ─► GPU upload + CPU twin (cascade 0, rustfft) at 60 Hz
-       WaterQuery (bodies BVH + twin + flow) ─► buoyancy forces ─► sf_physics step
+       WaterQuery (bodies BVH + twin + flow) ─► buoyancy forces ─► ol_physics step
                                              ─► swim/wade, character wetness, cues, camera medium
 GPU:   compute: FFT cascades (amortized) · foam accumulate · water-level clipmap (on move)
                 · dynamic ripples (iWave, 32 m around the camera)
@@ -75,14 +75,14 @@ GPU:   compute: FFT cascades (amortized) · foam accumulate · water-level clipm
        opaque (terrain/WorldMaterial hook: wet band below/at the waterline)
        water snapshot (opaque colour + depth) · SSPR (compute: project + resolve)
        water pass (Bevy transmissive phase): clipmap surface, refraction, absorption/scattering, reflections, foam
-       Bevy render_sky · sf_atmos composite (clouds, froxel fog) over opaque and water by depth
+       Bevy render_sky · ol_atmos composite (clouds, froxel fog) over opaque and water by depth
        water velocity (motion vectors) · underwater post (when the camera is below or split)
        transparents (precipitation, particles) · post (bloom, tonemap, DLSS/TAA)
 ```
 
 ## Data model
 
-Records (`sf_records` kinds; adapters generate them, mods patch them field by field):
+Records (`ol_records` kinds; adapters generate them, mods patch them field by field):
 
 ```rust
 pub struct WaterBody {
@@ -115,7 +115,7 @@ pub struct WaterSample {              // the CPU query result
 }
 ```
 
-`Worldspace::sea_level: Option<f32>` (streaming.md) stays as the shorthand: `sf_water` turns it into an
+`Worldspace::sea_level: Option<f32>` (streaming.md) stays as the shorthand: `ol_water` turns it into an
 `Ocean` body (exteriors) or a `Bounds` pool (interiors) unless the content's `WaterSource` lists bodies
 itself. That keeps every existing worldspace record valid.
 
@@ -148,7 +148,7 @@ pub trait WaterQuery {
 ## Ocean surface
 
 **Spectrum.** JONSWAP with fetch + TMA depth correction + Donelan-Banner spreading + optional swell
-(Horvath 2015), from the weather's 10 m wind (`sf_wind::Wind`, through `sf_water::SeaWind`, "Weather coupling") and a per-body fetch. Cascades are
+(Horvath 2015), from the weather's 10 m wind (`ol_wind::Wind`, through `ol_water::SeaWind`, "Weather coupling") and a per-body fetch. Cascades are
 square tiles with **power-of-two sizes in metres** (default 4: 256, 64, 16, 4 m; 256² High, 128² Low),
 each band-limited so they don't double-count energy (boundary at the wavelength `size(i+1)/2`, W1). **Weather changes**: the FFT is linear, so a
 weather transition blends `h0 = mix(h0_a, h0_b, w)` (two spectra, re-uploaded when `w` moves 2 %); the
@@ -219,7 +219,7 @@ height clipmap gives the bed.
   analytic Gerstner trains take over and roll in along the baked shoreward direction, crests on the
   shore-distance iso-lines (parallel to the shoreline), plus a **swash** that lifts and drops the water
   on the beach; `--off shorewaves` (`ShoreSettings::shore_waves` 0) = the FFT alone. CPU twin and the
-  reference for every law: `sf_water::shore_waves` (module docs); GPU `water_common.wesl`
+  reference for every law: `ol_water::shore_waves` (module docs); GPU `water_common.wesl`
   `shore_waves` in the vertex draw, the velocity redraw (now and at the previous frame's time) and the
   fragment normal (slopes added to the cascades', trains filtered by the pixel footprint); the CPU
   `WaterQuery` adds the same term (`set_shore_waves`).
@@ -270,7 +270,7 @@ height clipmap gives the bed.
     attenuation and wave shoaling from a sea-floor depth cache rendered from the terrain; Jeschke and
     Wojtan 2018 ("Water Surface Wavelets") and UE5 Water's depth inputs likewise take real bathymetry,
     not a slope constant; ours bakes it once from the same heights (no runtime depth render).
-  - *Surf plan (2026-11-17, owner go; research `superfargoth/docs/research/surf-and-foam-2026-11-17.md`):* the shore is
+  - *Surf plan (2026-11-17, owner go; research `openlands/docs/research/surf-and-foam-2026-11-17.md`):* the shore is
     tame because the breaker cap allows a 1 m swell to stand only ~25 m out (where LOD and `swell_ramp` hide it) and the
     Gerstner crest is symmetric; the foam is ugly because it is a fixed band, not born from breaking. Canonical technique
     (Crest, UE5 Water, Outerra, Horizon, Atlas, Sea of Thieves): a depth/shore field decides where waves break, the breaker
@@ -289,7 +289,7 @@ height clipmap gives the bed.
     (`mw_environment_bevy` `water.rs` `shore_tunables`): `water.surf_foam.*` live into `WaterSurfFoam`; `water.surf.*`
     and `water.shore.foam_full_breaking` are baked into the shore field, so read at load and marked `Restart`. Likewise
     `water.lake.*` / `water.river.*` (`worldgen_water::settings`). Every lane list is in the app catalog (wiki).
-    *Foam look (2026-11-17, WA-9 failed: "painted, wrong scale"; research `superfargoth/docs/research/foam-look-2026-11-17.md`):*
+    *Foam look (2026-11-17, WA-9 failed: "painted, wrong scale"; research `openlands/docs/research/foam-look-2026-11-17.md`):*
     one 1.4 m procedural lace shaded flat is the cause. Recipe: a generated tileable 1024² RGBA8 foam texture (three bubble
     sizes, clump density, packed height/normal; ours, no licence risk; no usable CC0 sea-foam found), the existing masks
     threshold it with a feather (Crest pattern), three world scales 2.5 m / 7.3 m rotated / 23 m each fading to its mean
@@ -301,7 +301,7 @@ height clipmap gives the bed.
   (aqua's shoreline foam), plus **contact foam** where the scene depth behind the water is within a few
   cm of the surface (rocks, piers, boats, legs);
 - **wet band** on land: the surface hook darkens and smooths terrain within the swash height above the
-  level (`sf_surface`'s wetness, so it also dries).
+  level (`ol_surface`'s wetness, so it also dries).
 
 **Depth colour** (the water pass, per pixel): view path length `L` through water from the snapshot
 depth (refracted ray, clamped), Beer-Lambert `T = exp(−σt·L)` per channel; single-scattering
@@ -329,7 +329,7 @@ perspective, clouds and fog run after the water and cover it by its depth.
    Fresnel; refraction = snapshot colour at `uv + normal.xz·strength·saturate(depth_behind)`, rejected
    (falls back to the unrefracted uv) when the sampled depth is in front of the water; depth colour;
    foam; rain ripple normals (weather/precipitation-surface.md's ripple atlas × rain intensity); dynamic ripple normals;
-   flow-advected normals (rivers). No fog of its own: aerial perspective and `sf_atmos` fog are
+   flow-advected normals (rivers). No fog of its own: aerial perspective and `ol_atmos` fog are
    applied after it by its depth, like terrain (render-order.md "Depth contract").
 4. **Velocity**: the water mesh is drawn again into the motion-vector texture (displacement now vs the
    previous frame's, kept one frame), depth-tested, colour off. Without it DLSS/TAA would smear waves
@@ -361,10 +361,10 @@ packs the source offset with screen-Y order (needs an upright camera, and too fe
 source coordinates at 1440p+); we store the source's **height above the plane** (inverted float
 bits, `atomicMax`), exact at any resolution since every source of a target lies on one reflected
 ray whose height grows with distance, and the resolve rebuilds the source from the target's own
-ray and that height (`sf_water::sspr`, CPU reference + tests). Passes (`sf_water_bevy`
+ray and that height (`ol_water::sspr`, CPU reference + tests). Passes (`ol_water_bevy`
 `water_sspr.wesl`, `PassStage::Reflection`): clear the hash, `project`, `resolve` (hole fill from
 the 4-neighbours, then ±2 rows; screen-edge fade of the source as confidence; output premultiplied
-`Rgba16Float`). Plane: `sf_water::reflection_plane` (nearest shown body below the camera; none
+`Rgba16Float`). Plane: `ol_water::reflection_plane` (nearest shown body below the camera; none
 underwater); only the surface at that level reads it. Water draw: the reflected ray of a normal
 blended 0.6 toward the wave normal (`WaterReflections::wave_distortion`) is looked up at the pixel of
 its mirror direction, blurred vertically with roughness², faded out at roughness 0.45-0.65 and
@@ -403,7 +403,7 @@ sunlight (they're lit as if dry); the water pass's transmittance covers the view
 for M6.
 
 **Visibility gate, CW-10a as built (2026-11-17, opt-in `water.gate.visible`, not measured):** the chain runs only for cameras that
-can see water. CPU frustum term (`sf_water_bevy/src/gate.rs`): wet-leaf quadtree of the shore field (`sf_water::WetTiles`, 8-texel
+can see water. CPU frustum term (`ol_water_bevy/src/gate.rs`): wet-leaf quadtree of the shore field (`ol_water::WetTiles`, 8-texel
 leaves, wet at distance >= -margin), the open-sea strips around the field and the shown bodies, grown by `water.gate.margin_m`, tested
 against the frustum planes and a view-pyramid SAT; none: no snapshot/SSPR/velocity for that camera, FFT at `water.gate.idle_fft_s`
 with every cascade while no camera sees water, re-entry with every cascade and the `prev_displacement` copy after the FFT. GPU
@@ -427,14 +427,14 @@ precipitation** last.
 | Step | Node / phase | What | Sort |
 |---|---|---|---|
 | 1 | `main_opaque_pass_3d` (Opaque3d, AlphaMask3d) | terrain, statics, impostor/proxy meshes | binned |
-| 2 | sky, `sf_atmos` fog composite | froxel fog on opaque pixels | (fullscreen) |
+| 2 | sky, `ol_atmos` fog composite | froxel fog on opaque pixels | (fullscreen) |
 | 3 | `water_snapshot` (after everything before the transparent pass) | colour + depth copy for refraction | (fullscreen) |
 | 4 | `main_transparent_pass_3d` (Transparent3d), band **Refractive** | ocean + water surfaces (Blend, depth-write) | `AlwaysOnTop` = drawn first |
-| 5 | same phase, band **Sorted** (default) | blended NIF meshes and leaves swapped to `FroxelFogMaterial` (`transparent_fog.rs`), additive NIF particles / flames (`AlphaMode::Add`), `sf_lod_bevy` impostor light sprites (Add) | Bevy: view depth of mesh AABB centre + `depth_bias`, back to front |
-| 6 | same phase, band **Overlay** | `sf_precip_bevy` boxes (64 m, 24 m, 8 m) | `OVERLAY_BASE` + order: after every sorted draw, far box first |
+| 5 | same phase, band **Sorted** (default) | blended NIF meshes and leaves swapped to `FroxelFogMaterial` (`transparent_fog.rs`), additive NIF particles / flames (`AlphaMode::Add`), `ol_lod_bevy` impostor light sprites (Add) | Bevy: view depth of mesh AABB centre + `depth_bias`, back to front |
+| 6 | same phase, band **Overlay** | `ol_precip_bevy` boxes (64 m, 24 m, 8 m) | `OVERLAY_BASE` + order: after every sorted draw, far box first |
 | 7 | `water_velocity` (after the transparent pass) | water motion vectors for DLSS/TAA | (redraw) |
 
-**One policy, one place:** `sf_render_order_bevy` (`DrawBand` component, a render system in
+**One policy, one place:** `ol_render_order_bevy` (`DrawBand` component, a render system in
 `RenderSystems::PhaseSort` before Bevy's `sort_phase_system::<Transparent3d>` rewriting the sorting info
 of tagged draws). Never order draws with a per-material `depth_bias` sort hack. A new shader-placed or
 camera-local translucent (its mesh AABB centre isn't where it draws) must take a band.
@@ -444,7 +444,7 @@ origin) and the precipitation boxes (seed-space positions, at the origin) are bo
 so their keys differed only by `forward · (0.5, -3.5, 0.5)`: looking down at the sea drew the rain first
 and the water (near-opaque refracted colour, depth-write) erased it. Every world-placed translucent vs the
 water was arbitrary the same way (the water key was the distance to the world origin). Test:
-`sf_render_order_bevy` `bevy_keys_alone_flip_water_and_rain_with_pitch` + the band-order test.
+`ol_render_order_bevy` `bevy_keys_alone_flip_water_and_rain_with_pitch` + the band-order test.
 
 **Known gaps:** translucents *under* the water are not in the snapshot (they draw after it and fail the
 water's depth): accepted (UE has the same limit). World-placed particles stay in the Sorted band (smoke
@@ -513,11 +513,11 @@ built), waterline per pixel (U4a mask in the post, U4b no double fog + exit dist
 wave height), surface from below (U2: Snell window, TIR), lens droplets (W-LENS), caustics (U5), froxel shafts (U6).
 The "Underwater (when below)" budget row below stays here; per-slice costs are in that file.
 
-## Buoyancy (CPU, `sf_physics`)
+## Buoyancy (CPU, `ol_physics`)
 
 Moved to [buoyancy.md](buoyancy.md) (2026-11-27, BY-S): spherical pontoons from the body's collider at attach (no
 bake), buoyancy + damping-ratio and quadratic drag relative to the water's velocity (flow carries floaters), a
-side-effect-free impulse path in `sf_physics`, the floaters system in `sf_buoyancy_bevy` (`FixedUpdate`, after the
+side-effect-free impulse path in `ol_physics`, the floaters system in `ol_buoyancy_bevy` (`FixedUpdate`, after the
 host's water step, before the physics step), a pontoon budget with farthest-freeze, corpse density at the adapter.
 The old sketch (bake, `add_force_at`) is in [archive/water-history.md](archive/water-history.md).
 
@@ -527,7 +527,7 @@ the surface from the query; wading speed scales by immersion (adapter curve).
 ## Wading, wetness and interaction hooks
 
 - `WaterQuery::immersion(capsule)` gives depth, submerged fraction and the surface point for actors.
-- **Character wetness** (weather/precipitation-surface.md "Surface state", `sf_surface`): wet line = the highest immersion
+- **Character wetness** (weather/precipitation-surface.md "Surface state", `ol_surface`): wet line = the highest immersion
   over the last minutes, drying per hour; the character material darkens and smooths below it.
 - **Dynamic ripples** (iWave/Crest dynamic waves): a 256² wave-equation grid at 0.125 m (32 m) around
   the camera, toroidal, on the GPU; actors' feet and legs, floating bodies, thrown items and raindrops
@@ -537,9 +537,9 @@ the surface from the query; wading speed scales by immersion (adapter curve).
   footsteps take the `water` variant below 0.3 m depth, `wade` deeper; `underwater` and
   `surface_break` cues for the camera.
 - **AI**: the query's `depth` lets pathing treat deep water as swim-only (M7).
-- **Ripples plan (2026-11-17, owner go; research `superfargoth/docs/research/water-ripples-2026-11-17.md`):** rain does
-  **not** inject into the grid (thousands of splats at 0.125 m over 32 m): rain rings reuse the procedural ring code (R1 draft: moved to the shared WESL module `sf_render_order_bevy::rain_rings`, `rain_ripples`; was
-  `surface_ripples` in `sf_surface_bevy/src/layer.wesl`; Clockwork port, already in THIRD_PARTY_NOTICES), shared by puddles and water,
+- **Ripples plan (2026-11-17, owner go; research `openlands/docs/research/water-ripples-2026-11-17.md`):** rain does
+  **not** inject into the grid (thousands of splats at 0.125 m over 32 m): rain rings reuse the procedural ring code (R1 draft: moved to the shared WESL module `ol_render_order_bevy::rain_rings`, `rain_ripples`; was
+  `surface_ripples` in `ol_surface_bevy/src/layer.wesl`; Clockwork port, already in THIRD_PARTY_NOTICES), shared by puddles and water,
   with slopes added to the water normal, × a host-fed `WaterRain { intensity }`. *Reuse:* Bevy none; no maintained,
   licence-clear iWave crate; Crest (MIT) reference only; OpenMW ripples are a flipbook/particle, nothing to port. Slices:
   **R1** rain rings on water (`--off water_rain`, est. 0.03-0.06 ms); **R2** the iWave grid above, normals only (`--off
@@ -572,10 +572,10 @@ weights; Tessendorf's linearity makes `mix(h0_a, h0_b, w)` exact). Seas respond 
 swell. Same here.
 
 **As built.** Input: the weather's mean wind at the 10 m WMO reference height
-(`sf_wind::Wind::velocity`, set by `apply_wind`; gusts are a field pattern on top, not in it): the
-exterior copies it into `sf_water_bevy::WaterWind::weather`. Morrowind's `Wind Speed` 0-1 maps to a
+(`ol_wind::Wind::velocity`, set by `apply_wind`; gusts are a field pattern on top, not in it): the
+exterior copies it into `ol_water_bevy::WaterWind::weather`. Morrowind's `Wind Speed` 0-1 maps to a
 1-15 m/s mean (`mw_weather::WIND_SPEED_RANGE`), so a clear morning is ~2-3 m/s, storms 8-15 m/s.
-`sf_water::SeaWind`: first-order low-pass (τ 30 s, game clock), then one linear transition at a time
+`ol_water::SeaWind`: first-order low-pass (τ 30 s, game clock), then one linear transition at a time
 (6 s) toward the filtered wind once it moves ≥ max(0.15 m/s, 3 %) or 3° (direction kept below
 0.5 m/s): that is the rate limit (≤ 1 re-init per 6 s, none in a steady wind). First weather, a clock
 reset or the override snap. GPU: `h0` array holds 2 × 4 layers (sea state, transition's `from`),
@@ -588,11 +588,11 @@ periods differ, so lerping ω would jump phase), GPU `swash4` mirrors it. `--wat
 `SeaWind::with_fixed`; `--off seawind` = no `SeaWind` (the fixed 7 m/s). Cost: GPU one extra `h0`
 texel pair per bin only while a transition runs (≪ 0.01 ms), shore-band trains evaluated twice
 during it; an 8 MB `h0` re-upload per transition (expected ≤ 0.5 ms once, not measured). Tests:
-`sf_water/src/sea_wind_tests.rs`.
+`ol_water/src/sea_wind_tests.rs`.
 
 ## Performance budgets (1440p; RTX 4060 Laptop / RTX 3070 desktop, GPU ms)
 
-Added to weather.md's table; budgets, not measurements. Each feature lands with an `sf_diag` counter
+Added to weather.md's table; budgets, not measurements. Each feature lands with an `ol_diag` counter
 (`water/fft/gpu_ms`, `water/pass/gpu_ms`, …) and an A/B (`--off water|sspr|underwater|ripples`).
 
 | Feature | Low | Medium | High | Ultra |
@@ -620,10 +620,10 @@ scheduling ≤ 0.02 ms.
 
 | Crate | Bevy? | Contents | Depends on |
 |---|---|---|---|
-| `sf_water` | no | records, `WaterQuery` + body BVH, spectrum (JONSWAP/TMA/spreading), CPU twin (`rustfft`), buoyancy maths (pontoon caps, drag; buoyancy.md), `WaterSource`/`WaterOpticsSource` hooks; feature `bake`: `water.shore`, `water.hydro`, `water.flow`; `caustics` (U5 maths + CPU twin, no bake) | `sf_coords`, `sf_records`, `sf_terrain` (heights), `sf_wind` (`WindState`), `glam`, `rustfft`, `sf_bake` (feature) |
-| `sf_water_bevy` | thin Rust, heavy WESL | `WaterPlugin`: FFT compute, clipmap mesh, snapshot + SSPR + water draw + velocity + underwater nodes, water-level clipmap, dynamic ripples, WESL module `sf_water::sample` (surface hook, precipitation; neither the module nor the level clipmap is built yet, U6 reads the camera body instead), underwater shaft froxels (U6), camera medium (floaters: `sf_buoyancy_bevy`, buoyancy.md) | `sf_water`, `sf_wind_bevy`, `sf_terrain_bevy` (clipmap binding), `sf_world_bevy` (origin) |
+| `ol_water` | no | records, `WaterQuery` + body BVH, spectrum (JONSWAP/TMA/spreading), CPU twin (`rustfft`), buoyancy maths (pontoon caps, drag; buoyancy.md), `WaterSource`/`WaterOpticsSource` hooks; feature `bake`: `water.shore`, `water.hydro`, `water.flow`; `caustics` (U5 maths + CPU twin, no bake) | `ol_coords`, `ol_records`, `ol_terrain` (heights), `ol_wind` (`WindState`), `glam`, `rustfft`, `ol_bake` (feature) |
+| `ol_water_bevy` | thin Rust, heavy WESL | `WaterPlugin`: FFT compute, clipmap mesh, snapshot + SSPR + water draw + velocity + underwater nodes, water-level clipmap, dynamic ripples, WESL module `ol_water::sample` (surface hook, precipitation; neither the module nor the level clipmap is built yet, U6 reads the camera body instead), underwater shaft froxels (U6), camera medium (floaters: `ol_buoyancy_bevy`, buoyancy.md) | `ol_water`, `ol_wind_bevy`, `ol_terrain_bevy` (clipmap binding), `ol_world_bevy` (origin) |
 
-Wide and shallow: `sf_water` is a leaf the controller, surface and AI can read without Bevy. The
+Wide and shallow: `ol_water` is a leaf the controller, surface and AI can read without Bevy. The
 surface hook, precipitation and fog read the water-level clipmap through a WESL module and a bind
 group resource, not a crate dependency on the water plugin (the app wires the resource, as it does for
 `FarShadowInput`). Bevy features: `bevy_pbr`, `bevy_core_pipeline`, `bevy_render`.

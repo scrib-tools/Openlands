@@ -1,6 +1,6 @@
 // The foam field (water-river-flow.md RF-4, FO-2): one fixed tick of one tier. A texel holds (all foam, the fresh part of it, the
 // water's level over `base`, its depth). Foam is carried by the water under it, born from a list of sources, dies at two rates.
-// The texture stays in the world: a moved window reads itself back `shift` texels further (`sf_water::Window`).
+// The texture stays in the world: a moved window reads itself back `shift` texels further (`ol_water::Window`).
 // After Crest (MIT) through bevy-aqua 98d755f `bevy-aqua-foam/src/foam.wgsl:69-233` (MIT OR Apache-2.0: trace back, coarser tier
 // where this one has nothing, none on dry ground), ocean-renderer-godot-csharp bea668b `foam_field.glsl:76-132` (MIT: all foam and
 // its fresh part, the wash at the moving water's edge) and tekano/shoreline c567748 `simulation.js:121-159` (MIT: foam from the
@@ -38,7 +38,7 @@ struct FoamSource {
     age: vec4<f32>,
 }
 
-// Below this depth a texel holds no water at all (`sf_water::CoverMap`: -100; `foam_field.rs` `UNKNOWN`).
+// Below this depth a texel holds no water at all (`ol_water::CoverMap`: -100; `foam_field.rs` `UNKNOWN`).
 const NO_WATER = -50.0;
 const UNKNOWN = -1000.0;
 

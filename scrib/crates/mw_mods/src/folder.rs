@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use sf_mods::{MANIFEST_FILE, is_numbered};
+use ol_mods::{MANIFEST_FILE, is_numbered};
 
 /// The folders Morrowind reads its files from.
 const FOLDERS: [&str; 9] = ["bookart", "fonts", "icons", "meshes", "music", "sound", "splash", "textures", "video"];

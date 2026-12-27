@@ -10,21 +10,21 @@ use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use bevy_time::prelude::*;
 use glam::{Affine3A, Vec2, Vec3};
-use sf_action::{
+use ol_action::{
     ActionState, BASE_RULES, CharacterId, CharacterParams, Command, Forced, MoveKind, MovesetKey, Origin, RootPath, RuleKey, RuleSetBuilder, SlotInfo, SlotTable, TRAVERSAL_RULES,
 };
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionRules, ActionSystems, ActionTick, Operated, PhysicsHeld, SfActionPlugin};
-use sf_combat::{Defense, Fighter, HurtShape, Offense, PoiseSpec, Pool, Tier, Vitals, WeaponShape};
-use sf_combat_bevy::Combatant;
-use sf_anim::{Contact, ContactKind, RootPose, Side};
-use sf_console_bevy::ConsolePlugin;
-use sf_controller::{CollisionBuilder, GroundHit, GroundProbe, Locomotion, MoverMode, MoverParams, ProbeQuery, StaticShape, StaticWorld, SurfaceId};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_ids::ActorKey;
-use sf_nav::{AgentClass, AgentClassId, AreaDef, AreaId, AreaTable, BuildConfig, LinkRules, MAX_CLASSES, NavBackend, PolyFlags, QueryFilter, TileInput, TileKey, TraverseEnvelope, TraverseKind};
-use sf_nav_bevy::{CorridorBody, NavCorridor, NavCorridorPlugin, NavCorridorSettings, NavMeshes, NavPlugin, NavQueries, NavQueryPlugin, step_corridor};
-use sf_nav_recast::{RecastBackend, RecastConfig};
-use sf_world::{Location, WorldspaceId};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionRules, ActionSystems, ActionTick, Operated, PhysicsHeld, OlActionPlugin};
+use ol_combat::{Defense, Fighter, HurtShape, Offense, PoiseSpec, Pool, Tier, Vitals, WeaponShape};
+use ol_combat_bevy::Combatant;
+use ol_anim::{Contact, ContactKind, RootPose, Side};
+use ol_console_bevy::ConsolePlugin;
+use ol_controller::{CollisionBuilder, GroundHit, GroundProbe, Locomotion, MoverMode, MoverParams, ProbeQuery, StaticShape, StaticWorld, SurfaceId};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_ids::ActorKey;
+use ol_nav::{AgentClass, AgentClassId, AreaDef, AreaId, AreaTable, BuildConfig, LinkRules, MAX_CLASSES, NavBackend, PolyFlags, QueryFilter, TileInput, TileKey, TraverseEnvelope, TraverseKind};
+use ol_nav_bevy::{CorridorBody, NavCorridor, NavCorridorPlugin, NavCorridorSettings, NavMeshes, NavPlugin, NavQueries, NavQueryPlugin, step_corridor};
+use ol_nav_recast::{RecastBackend, RecastConfig};
+use ol_world::{Location, WorldspaceId};
 
 use crate::link_cross::{Crossing, LinkCrossPlugin, LinkQueue};
 
@@ -43,7 +43,7 @@ impl GroundProbe for Boxes {
 /// A root track: straight to a point in a time, with the hands it plants.
 struct Track(Vec3, f32, Vec<Contact>);
 
-/// The vault clip's right hand on the wall (as `sf_action_bevy`'s mantle tests have it).
+/// The vault clip's right hand on the wall (as `ol_action_bevy`'s mantle tests have it).
 fn plant() -> Contact {
     let local = Vec3::new(-0.178, 1.29, 0.504);
     Contact { kind: ContactKind::Hand, side: Side::Right, limb: "arm".into(), joint: "hand".into(), start: 0.133, end: 0.3, position: Vec3::Z * 0.626 + local, local }
@@ -161,7 +161,7 @@ pub(crate) fn yard_with(blocks: &[Block], unseen: &[Block], kinds: &[TraverseKin
     backend.add_tile(TileKey { ws: ws(), class: H, region: 0, x: 0, z: 0 }, &blob).unwrap();
 
     let mut app = App::new();
-    app.add_plugins((MinimalPlugins, ConsolePlugin, NavPlugin, NavQueryPlugin, NavCorridorPlugin, SfActionPlugin::<Boxes>::default(), LinkCrossPlugin))
+    app.add_plugins((MinimalPlugins, ConsolePlugin, NavPlugin, NavQueryPlugin, NavCorridorPlugin, OlActionPlugin::<Boxes>::default(), LinkCrossPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .insert_resource(Boxes(statics))
         .insert_resource(rules())

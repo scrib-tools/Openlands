@@ -2,7 +2,7 @@
 //! its entries back while it does not know them all yet (a front end still reading the saves): shown at once in the right
 //! order and with the right focus, instead of moving when the answer comes.
 
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 /// How the main menu presents its entries; the entries and what they do are the same.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -54,4 +54,4 @@ pub const MAIN_MENU_WAIT_S: Def<f32> = def!(float "ui.main_menu.wait_s" = 0.5)
     .lifetime(Lifetime::Live);
 
 /// Every tunable of the main menu.
-pub const MAIN_MENU_TUNABLES: &[&dyn sf_tunables::AnyDef] = &[&MAIN_MENU_LOOK, &MAIN_MENU_WAIT_S];
+pub const MAIN_MENU_TUNABLES: &[&dyn ol_tunables::AnyDef] = &[&MAIN_MENU_LOOK, &MAIN_MENU_WAIT_S];

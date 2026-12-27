@@ -2,11 +2,11 @@
 //! LOD bias and the size-based draw distance (industry-audit.md J1) a host copies into its streaming
 //! `LodScreen`, and the budget of the live re-range. Each streamed placement's LOD switch distances and
 //! draw end are computed from the screen when it spawns; its LOD parts keep the inputs, so a change
-//! re-ranges the resident ones in place over the next frames (`sf_world_bevy` `lod_live`, the UE
+//! re-ranges the resident ones in place over the next frames (`ol_world_bevy` `lod_live`, the UE
 //! `r.ViewDistanceScale` / Unity `lodBias` behaviour): `Lifetime::Live`.
-//! Defaults are `sf_model::LodScreen::default()`'s (the High preset).
+//! Defaults are `ol_model::LodScreen::default()`'s (the High preset).
 
-use sf_tunables::{Def, Group, Lifetime, Source, Unit, def};
+use ol_tunables::{Def, Group, Lifetime, Source, Unit, def};
 
 /// `lod.bias`: `LodScreen::bias`, the global multiplier on LOD switch distances and the size-culling
 /// distance (UE `r.ViewDistanceScale`, Bethesda `fLODFadeOutMultObjects`).

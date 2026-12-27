@@ -3,8 +3,8 @@
 
 use bevy::camera::visibility::RenderLayers;
 use bevy::prelude::*;
-use sf_coords::WorldPos;
-use sf_wind_bevy::WindOrigin;
+use ol_coords::WorldPos;
+use ol_wind_bevy::WindOrigin;
 
 use crate::tests::{app, cloth, drawn, fill, kinds, tune};
 use crate::*;
@@ -147,7 +147,7 @@ fn pushed(thing: Option<ClothPusher>, way: f32, shift: Vec3, end: End) -> Vec<Ve
     let pusher = thing;
     let thing = thing.map(|p| app.world_mut().spawn((p, Transform::from_translation(from))).id());
     // A wind along the sheet, so that it is where the thing goes.
-    app.world_mut().resource_mut::<sf_wind_bevy::WindField>().state.wind.velocity = Vec2::new(12.0, 0.0);
+    app.world_mut().resource_mut::<ol_wind_bevy::WindField>().state.wind.velocity = Vec2::new(12.0, 0.0);
     for _ in 0..60 {
         app.update();
     }
@@ -254,7 +254,7 @@ fn a_told_way_keeps_to_its_layers() {
     let after = |tells: Option<Option<RenderLayers>>| {
         let (mut app, _) = near_app();
         let one = flag(&mut app, 4.0);
-        app.world_mut().resource_mut::<sf_wind_bevy::WindField>().state.wind.velocity = Vec2::new(12.0, 0.0);
+        app.world_mut().resource_mut::<ol_wind_bevy::WindField>().state.wind.velocity = Vec2::new(12.0, 0.0);
         for _ in 0..60 {
             app.update();
         }

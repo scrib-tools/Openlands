@@ -48,8 +48,8 @@ use bevy_image::Image;
 use bevy_mesh::Mesh;
 use bevy_pbr::StandardMaterial;
 use bevy_platform::time::Instant;
-use sf_model::catalog::{Catalog, CatalogEntry, Representative};
-use sf_model_bevy::{CookedModelAsset, baked_path};
+use ol_model::catalog::{Catalog, CatalogEntry, Representative};
+use ol_model_bevy::{CookedModelAsset, baked_path};
 
 use crate::precache::{Precache, Specimen, SpecimenFlags, specimen_flags};
 use crate::reveal::RevealGate;
@@ -408,7 +408,7 @@ fn begin(world: &World, catalog: &Catalog, loader: Option<&RepresentativeLoader>
 }
 
 /// What a loaded representative gives: its submesh's mesh, the material description, skinned.
-fn pick(asset: &CookedModelAsset, rep: &Representative) -> Result<(Handle<Mesh>, sf_model::Material, bool), String> {
+fn pick(asset: &CookedModelAsset, rep: &Representative) -> Result<(Handle<Mesh>, ol_model::Material, bool), String> {
     if let Some(reason) = &asset.skipped {
         return Err(format!("not cooked ({reason})"));
     }

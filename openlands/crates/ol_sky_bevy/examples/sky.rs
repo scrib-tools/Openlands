@@ -1,8 +1,8 @@
 //! Sky, sun, moon and the raster / ray-traced switch on a small test scene.
 //!
 //! ```text
-//! cargo run -p sf_sky_bevy --features solari --example sky
-//! cargo run -p sf_sky_bevy --features solari --example sky -- \
+//! cargo run -p ol_sky_bevy --features solari --example sky
+//! cargo run -p ol_sky_bevy --features solari --example sky -- \
 //!     --screenshot noon.png --time 12 [--path rt] [--day 172] [--frames 90]
 //! ```
 //!
@@ -18,8 +18,8 @@ use bevy::prelude::*;
 use bevy::render::occlusion_culling::OcclusionCulling;
 use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy::window::WindowResolution;
-use sf_sky_bevy::sf_sky::{RenderPath, SkySettings};
-use sf_sky_bevy::{
+use ol_sky_bevy::ol_sky::{RenderPath, SkySettings};
+use ol_sky_bevy::{
     ActiveRenderPath, CurrentSky, NoRayTracing, RayTracingSupport, RenderPathSetting, SkyCamera,
     GameClock, SkyConfig, SkyPlugin,
 };
@@ -74,7 +74,7 @@ fn main() {
     App::new()
         .add_plugins(DefaultPlugins.set(WindowPlugin {
             primary_window: Some(Window {
-                title: "sf_sky".into(),
+                title: "ol_sky".into(),
                 resolution: WindowResolution::new(1280, 720).with_scale_factor_override(1.0),
                 ..default()
             }),
@@ -273,7 +273,7 @@ fn status(
     #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let (h, m) = (s.hour as u32, (s.hour.fract() * 60.0) as u32);
     window.title = format!(
-        "sf_sky  {h:02}:{m:02}  x{:.0}{}  sun {:.1}°  moon {:.1}° ({:.0}%)  EV {:.1}  {:?}{}",
+        "ol_sky  {h:02}:{m:02}  x{:.0}{}  sun {:.1}°  moon {:.1}° ({:.0}%)  EV {:.1}  {:?}{}",
         clock.time_scale,
         if clock.paused { " paused" } else { "" },
         s.celestial.sun.elevation_deg(),

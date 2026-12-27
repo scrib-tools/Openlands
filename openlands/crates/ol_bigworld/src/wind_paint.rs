@@ -1,6 +1,6 @@
 //! What the wind does to each vertex of a tree ([`wind_paint`]), found from its geometry alone: branches swing by where they
 //! are, leaf cards move about their stalk. The trunk's own sway needs nothing per vertex. Read by
-//! `sf_bigworld_bevy/src/shaders/tree_wind.wesl`.
+//! `ol_bigworld_bevy/src/shaders/tree_wind.wesl`.
 
 use std::collections::HashMap;
 

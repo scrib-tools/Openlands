@@ -1,6 +1,6 @@
 //! Bevy-free water core (water.md): water body records, the directional wave spectrum and its
 //! cascades, the CPU wave twin, and the [`WaterQuery`] that rendering, buoyancy, swimming, wetness,
-//! sound and AI share. The GPU side (FFT cascades, surface, water pass) is `sf_water_bevy` (W2).
+//! sound and AI share. The GPU side (FFT cascades, surface, water pass) is `ol_water_bevy` (W2).
 //!
 //! Waves are a pure function of `(seed, spectrum inputs, time, absolute XZ)`: saves store nothing
 //! for water, and the floating origin never moves a wave ([`twin::tile_coords`]).
@@ -100,7 +100,7 @@ pub use local_swell::{FAR_RAMP_M, LocalSwell, SWELL_COUNT};
 pub use medium::{CameraMedium, MediumCues, MediumState, NearPlane, optics_index_at};
 pub use network::{Fall, FallColumn, FallSheet, FootPoint, LipEdge, LipPoint, SheetSettings, Network, NetworkInput, NetworkMesh, NetworkSample, NetworkSettings};
 pub use network::rest::{NetworkRest, ShapeKind, ShapeRest};
-pub use sf_records::RecordId;
+pub use ol_records::RecordId;
 pub use query::{
     BedHeights, Capsule, DrySpaces, Immersion, SimSample, SimSurface, WaterQuery, WaterSample, WaterWorld,
     WorldspaceWater,
@@ -124,12 +124,12 @@ pub use volume::{DryVolumes, Placement, Volume, VolumeError, VolumeShape};
 pub use wet_tiles::WetTiles;
 pub use window::Window;
 
-use sf_coords::WorldPos;
-pub use sf_world::WorldspaceId;
-use sf_world::{RecordRef, Worldspace};
+use ol_coords::WorldPos;
+pub use ol_world::WorldspaceId;
+use ol_world::{RecordRef, Worldspace};
 
 /// This crate's tunables (declared beside their settings structs, whose `Default`s read them).
-pub const TUNABLES: &[&dyn sf_tunables::AnyDef] = &[
+pub const TUNABLES: &[&dyn ol_tunables::AnyDef] = &[
     &body_mesh::LAKE_MAX_TRIANGLE_M2,
     &body_mesh::LAKE_MIN_ANGLE_DEG,
     &body_mesh::LAKE_MAX_STEINER,

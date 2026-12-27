@@ -9,7 +9,7 @@
 //! the largest entries.
 
 use serde::{Deserialize, Serialize};
-pub use sf_ids::{DamageType, StatusId};
+pub use ol_ids::{DamageType, StatusId};
 use smallvec::{Array, SmallVec};
 
 /// Most damage types one hit carries.

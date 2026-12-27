@@ -4,16 +4,16 @@
 //! restarts there, so a drift would be a pop), and each furniture piece, placed as `steps.rs` places it, lands on
 //! its box: seated pelvis over the seat, back on the wall, hands on the counter, no joint centre deep in a box from
 //! the enter's end through the loop. Prints per clip its length and end drift, per station the landing numbers.
-//! Skips without an install or a bake (run `bevyrrowind bake`).
+//! Skips without an install or a bake (run `scrib bake`).
 
 use std::fmt::Write as _;
 use std::sync::Arc;
 
 use bevy::math::{Quat, Vec3};
 use mw_bake::anim::AnimLibrary;
-use sf_anim::{Clip, LocalPose};
-use sf_level::{Level, Step};
-use sf_records::RecordId;
+use ol_anim::{Clip, LocalPose};
+use ol_level::{Level, Step};
+use ol_records::RecordId;
 use tes3::esp::{Npc, NpcFlags, Race, RaceFlags};
 
 use super::steps::{Anchor, largest_rotation, root_pose};

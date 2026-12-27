@@ -4,13 +4,13 @@
 //! behind a door.
 //!
 //! ```text
-//! cargo run -p sf_world_bevy --example stream --features bevy/dynamic_linking -- [options]
+//! cargo run -p ol_world_bevy --example stream --features bevy/dynamic_linking -- [options]
 //!   --at <x,y,z>          start position (meters; default near the origin)
 //!   --look-at <x,y,z>     start looking at a point
 //!   --yaw <deg> --pitch <deg>
 //!   --screenshot <png>    wait for streaming to settle, save, exit
 //!   --rings               ring overlay (F1 toggles)
-//!   --scenario run|fly    sf_diag fly-through (7 / 60 m/s), writes target/diag/<name>.json
+//!   --scenario run|fly    ol_diag fly-through (7 / 60 m/s), writes target/diag/<name>.json
 //!   --anchor <x,y,z>      streaming anchors stay here (the camera only looks)
 //!   --town <i>            start above town i, looking at it
 //!   --bake-only           bake and print timings, then exit
@@ -45,21 +45,21 @@ use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy::transform::TransformPlugin;
 use bevy::window::{PresentMode, WindowResolution};
 use glam::DVec3;
-use sf_bake::{BakeError, Baker, Digest, Input, Inputs, Manifest, ProductKey, Store};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_diag_bevy::sf_diag::{Gate, Keyframe, Measure, Scenario, Warmup};
-use sf_diag_bevy::{DiagScenario, DiagSettings, FlyThroughPose, SfDiagPlugin};
-use sf_model::steps::{Importers, MeshCookStep, ModelInfoStep};
-use sf_model::{CookSettings, ImportError, LodPolicy, Material as ModelMaterial, MeshData, Model, ModelImporter, Node};
-use sf_model_bevy::{BAKED_SOURCE, BakedManifest, baked_source};
-use sf_vfs::VfsPath;
-use sf_world::bake::{BakedIndex, WorldBake};
-use sf_world::{
+use ol_bake::{BakeError, Baker, Digest, Input, Inputs, Manifest, ProductKey, Store};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_diag_bevy::ol_diag::{Gate, Keyframe, Measure, Scenario, Warmup};
+use ol_diag_bevy::{DiagScenario, DiagSettings, FlyThroughPose, OlDiagPlugin};
+use ol_model::steps::{Importers, MeshCookStep, ModelInfoStep};
+use ol_model::{CookSettings, ImportError, LodPolicy, Material as ModelMaterial, MeshData, Model, ModelImporter, Node};
+use ol_model_bevy::{BAKED_SOURCE, BakedManifest, baked_source};
+use ol_vfs::VfsPath;
+use ol_world::bake::{BakedIndex, WorldBake};
+use ol_world::{
     DoorLink, Fingerprint, IndexParams, IndexedPlacement, LinkEnd, Partition, Placement, PlacementClass, PlacementFlags,
     PlacementId, RecordRef, RegionId, RingOverrides, RingRadii, WorldSource, Worldspace, WorldspaceId,
 };
-use sf_world_bevy::big_space::prelude::{CellCoord, FloatingOrigin};
-use sf_world_bevy::{
+use ol_world_bevy::big_space::prelude::{CellCoord, FloatingOrigin};
+use ol_world_bevy::{
     ActiveWorldspace, DoorLinks, FadeTransition, PlacementSpawner, PlacementSpawners, SpawnCx, StartTravel, StaticSpawner,
     Streaming, StreamingAnchor, StreamingConfig, StreamingDebug, StreamingSystems, WorldIndexSource, WorldPosOf,
     WorldStreamingPlugin, WorldspaceRecords, WorldspaceRegistry, to_grid,
@@ -503,7 +503,7 @@ fn bake() -> World {
     let files: HashMap<String, Vec<u8>> =
         models().into_iter().map(|(k, m)| (k.to_owned(), postcard::to_stdvec(&m).expect("models serialize"))).collect();
     let model_paths: Vec<String> = files.keys().cloned().collect();
-    let dir = std::env::temp_dir().join("sf_world_stream_example");
+    let dir = std::env::temp_dir().join("ol_world_stream_example");
     let store = Store::open(&dir).expect("bake store");
     let mut baker = Baker::new(store.clone(), Arc::new(Files(files)));
     let importers = Importers::new().with(Arc::new(PostcardImporter));
@@ -596,7 +596,7 @@ fn main() {
             .disable::<TransformPlugin>()
             .set(WindowPlugin {
                 primary_window: Some(Window {
-                    title: "sf_world stream".into(),
+                    title: "ol_world stream".into(),
                     resolution: WindowResolution::new(1280, 720).with_scale_factor_override(1.0),
                     present_mode: PresentMode::AutoNoVsync,
                     ..default()
@@ -621,9 +621,9 @@ fn main() {
         apply_transform: false,
         ..default()
     };
-    settings.meta.insert("example".into(), "sf_world_bevy/stream".into());
+    settings.meta.insert("example".into(), "ol_world_bevy/stream".into());
     settings.meta.insert("profile".into(), if cfg!(debug_assertions) { "dev" } else { "release" }.into());
-    let mut diag = SfDiagPlugin::new(settings);
+    let mut diag = OlDiagPlugin::new(settings);
     if let Some(name) = &args.scenario {
         let paths = app.world().resource::<Paths>();
         diag = diag.with_scenario(scenario(name, &paths.towns)).expect("valid scenario");
@@ -820,7 +820,7 @@ fn door_travel(
             if d.x.hypot(d.z) < 2.5 && d.y.abs() < 3.0 {
                 near_any = true;
                 if armed.unwrap_or(true) {
-                    travel.write(StartTravel { traveler: cam, to: sf_world::Location::new(to.worldspace.clone(), to.arrival.pos), rotation: to.arrival.rotation, reload: false, party: false });
+                    travel.write(StartTravel { traveler: cam, to: ol_world::Location::new(to.worldspace.clone(), to.arrival.pos), rotation: to.arrival.rotation, reload: false, party: false });
                     *armed = Some(false);
                 }
             }
@@ -864,7 +864,7 @@ fn status(
     let p = loc.pos.to_f64();
     let s = streaming.stats();
     window.title = format!(
-        "sf_world stream | {fps:.0} fps | {} | ({:.1}, {:.1}, {:.1}) | cells {} | requests {} | placements {} | models {}",
+        "ol_world stream | {fps:.0} fps | {} | ({:.1}, {:.1}, {:.1}) | cells {} | requests {} | placements {} | models {}",
         loc.worldspace,
         p.x,
         p.y,

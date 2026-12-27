@@ -1,6 +1,6 @@
 //! Which water lies under a window that follows the camera (water-river-flow.md RF-4 "Water under the grid"), for every GPU grid on
 //! the water: the foam field, ripples round the player. The host says what water there is ([`WaterCoverInput`]); each tier's map
-//! (`sf_water::CoverMap`: level, depth, current, agitation, sea) is made on a thread of its own and uploaded once when it is
+//! (`ol_water::CoverMap`: level, depth, current, agitation, sea) is made on a thread of its own and uploaded once when it is
 //! done; until then the last one stays. A frame without a new map costs a comparison.
 
 use std::thread::JoinHandle;
@@ -11,8 +11,8 @@ use bevy_image::Image;
 use bevy_math::{DVec2, DVec3};
 use bevy_render::render_resource::{Extent3d, TextureDimension, TextureFormat, TextureUsages};
 use bevy_transform::components::GlobalTransform;
-use sf_tunables::{def, Def, Group, Source, Unit};
-use sf_water::{Cover, Window};
+use ol_tunables::{def, Def, Group, Source, Unit};
+use ol_water::{Cover, Window};
 
 use crate::foam_field::{origin_of, FoamFieldSettings, FIELD_PX};
 use crate::{WaterCamera, WaterFrame};
@@ -35,7 +35,7 @@ pub const WATER_MAP_REFRESH_S: Def<f32> = def!(float "water.map.refresh_s" = 2.0
 pub struct WaterCoverInput {
     /// Another number: another place (nothing of the old one is kept).
     pub place: u64,
-    /// Another number: the water or the ground under it changed (`sf_water::WorldspaceWater::revision`).
+    /// Another number: the water or the ground under it changed (`ol_water::WorldspaceWater::revision`).
     pub revision: u64,
     /// `None`: no water here.
     pub cover: Option<Cover>,
@@ -118,7 +118,7 @@ pub struct WaterMaps {
 }
 
 impl WaterMaps {
-    /// Where map `k` (0 = near) lies and its texture: two layers, as `sf_water::CoverMap::layers`.
+    /// Where map `k` (0 = near) lies and its texture: two layers, as `ol_water::CoverMap::layers`.
     #[must_use]
     pub fn tier(&self, k: usize) -> Option<(Laid, AssetId<Image>)> {
         self.tiers.get(k)?.shown.as_ref().map(|(l, h)| (*l, h.id()))

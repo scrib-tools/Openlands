@@ -1,10 +1,10 @@
-//! The level on the engine's host (`sf_level_bevy::place`): what is pushed moves, what is used is aimed at where it went.
+//! The level on the engine's host (`ol_level_bevy::place`): what is pushed moves, what is used is aimed at where it went.
 
 use bevy::camera::visibility::RenderLayers;
-use sf_level_bevy::place::LevelProp;
-use sf_physics_bevy::{Physics, PhysicsBody};
-use sf_sample::LampPlugin;
-use sf_world_bevy::{ActiveWorldspace, WorldspaceRegistry, dynamic_layer};
+use ol_level_bevy::place::LevelProp;
+use ol_physics_bevy::{Physics, PhysicsBody};
+use ol_sample::LampPlugin;
+use ol_world_bevy::{ActiveWorldspace, WorldspaceRegistry, dynamic_layer};
 
 use super::*;
 
@@ -36,7 +36,7 @@ fn a_pushed_prop_moves_and_is_used_where_it_went() {
     assert!((body - before).length() > 1.0, "pushed, it stands at {body}");
     assert!((drawn - body).length() < 0.02, "it is drawn at {drawn}, its body is at {body}");
     // Where it stood at first is out of reach now.
-    let reach = run.app.world().resource::<sf_sample::Feel>().use_reach;
+    let reach = run.app.world().resource::<ol_sample::Feel>().use_reach;
     assert!((run.feet() - before).with_y(0.0).length() > reach, "too near where it was, {}", run.feet());
     assert!(run.prompt().is_some() || run.until(&[KeyCode::KeyW, WALK], 60, |r| r.prompt().is_some()), "no prompt at {}, it is at {body}", run.feet());
 }

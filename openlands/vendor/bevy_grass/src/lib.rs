@@ -56,16 +56,16 @@ mod ground;
 #[cfg(test)]
 mod mirror;
 mod packed;
-/// superfargoth patch (own: raw image reads): the mask and height reads, so the
+/// openlands patch (own: raw image reads): the mask and height reads, so the
 /// workspace can test them (cargo cannot test a vendored, non-member crate).
 #[doc(hidden)]
-pub mod superfargoth_test {
+pub mod openlands_test {
     pub use crate::packed::{
         mask_words, pack_mask, pack_mask_per_texel, read_heights, read_heights_per_texel,
     };
-    // superfargoth patch (own: stable tables): the tables' offsets and writes.
+    // openlands patch (own: stable tables): the tables' offsets and writes.
     pub use crate::fields::{FieldView, TablesView, WrittenView, tables_view};
-    // superfargoth patch (own: partial upload): what the render world uploads.
+    // openlands patch (own: partial upload): what the render world uploads.
     pub use crate::render::resources::{
         BufferPlan, CHUNK_BYTES, FIELD_BYTES, UploadPlan, UploadedState,
     };
@@ -87,7 +87,7 @@ pub mod superfargoth_test {
         )
     }
 
-    // superfargoth patch (own: near tier): the Rust twins of the cull's
+    // openlands patch (own: near tier): the Rust twins of the cull's
     // candidate count and the near ring's keep.
     /// Tiles per side and candidate density of a 16 m chunk of a style
     /// `density` (blades per m²).
@@ -116,7 +116,7 @@ pub mod superfargoth_test {
     /// Candidates per tile copy, per layer.
     pub const TILE_POINTS: u32 = crate::shader_model::TILE_POINTS;
 
-    // superfargoth patch (own: trample source): the CPU twin of the press
+    // openlands patch (own: trample source): the CPU twin of the press
     // lookup, which passes run, and the uniform the shader reads.
     pub use crate::trample_source::{built_in_trample_passes, trample_texture_push};
 
@@ -148,7 +148,7 @@ mod style;
 mod style_file;
 mod sun;
 mod trample;
-mod trample_source; // superfargoth patch (own: trample source)
+mod trample_source; // openlands patch (own: trample source)
 pub mod wind;
 
 pub use api::{
@@ -163,17 +163,17 @@ pub use edit::{
     GrassRegrowth, GrassSample, GrassSampler,
 };
 pub use far::{FarGrass, FarGrassMaterial, FarGrassPlugin, FarGrassUniform};
-// superfargoth patch (own: world offset)
+// openlands patch (own: world offset)
 pub use fields::{GrassWorldOffset, field_seed};
 pub use physics::{GrassColliderBounds, GrassColliderSystems, GrassInteractorFromCollider};
 pub use render::platform::GrassSupport;
-// superfargoth patch (own: trample source)
+// openlands patch (own: trample source)
 pub use render::trample_source::GrassTrampleSource;
 pub use trample_source::{
     GrassGenerateSystems, GrassTrampleLookup, GrassTramplePlacement, GrassTrampleTexture,
 };
 pub use settings::{GrassQuality, GrassSettings, GrassShadows};
-pub use stats::{GpuStats, GrassDiagnostics, GrassStats, RebuildPhases, TableStats}; // superfargoth patch (own: rebuild phases): `RebuildPhases`
+pub use stats::{GpuStats, GrassDiagnostics, GrassStats, RebuildPhases, TableStats}; // openlands patch (own: rebuild phases): `RebuildPhases`
 pub use style_file::{GrassStyleFileError, GrassStyleFilePlugin, GrassStyleLoader};
 pub use sun::{GrassLightFrame, GrassLightPlugin, GrassLightSystems};
 pub use wind::{GrassWind, GrassWindFrame, GrassWindPlugin, GrassWindSystems};
@@ -433,7 +433,7 @@ fn register_types(app: &mut App) {
         .register_type::<GrassQuality>()
         .register_type::<GrassShadows>()
         .register_type::<GrassSupport>()
-        // superfargoth patch (own: trample source)
+        // openlands patch (own: trample source)
         .register_type::<GrassTrampleTexture>();
 }
 

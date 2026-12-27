@@ -18,15 +18,15 @@ use bevy_mesh::{Indices, Mesh, Mesh3d, PrimitiveTopology};
 use bevy_pbr::{MeshMaterial3d, StandardMaterial, SurfaceGrowthReceiver};
 use bevy_render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use glam::{Quat, Vec3};
-use sf_controller::{CollisionMesh, SurfaceId, SurfaceNames};
-use sf_controller_bevy::Surfaces;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction_bevy::{DoorBodies, DoorBody, DoorPivot, InteractionData, Mover, Movers, Resolved};
-use sf_level::{Land, LandDraw, Level, Material, MeshData, Object, Shape};
-use sf_physics::{BodyDesc, BodyId, BodyKind, Layer, MeshShape, ShapeRef};
-use sf_physics_bevy::{Physics, PhysicsBody, PhysicsStreaming};
-use sf_world::{PlacementId, WorldspaceId};
-use sf_world_bevy::{WorldspaceRegistry, to_grid};
+use ol_controller::{CollisionMesh, SurfaceId, SurfaceNames};
+use ol_controller_bevy::Surfaces;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction_bevy::{DoorBodies, DoorBody, DoorPivot, InteractionData, Mover, Movers, Resolved};
+use ol_level::{Land, LandDraw, Level, Material, MeshData, Object, Shape};
+use ol_physics::{BodyDesc, BodyId, BodyKind, Layer, MeshShape, ShapeRef};
+use ol_physics_bevy::{Physics, PhysicsBody, PhysicsStreaming};
+use ol_world::{PlacementId, WorldspaceId};
+use ol_world_bevy::{WorldspaceRegistry, to_grid};
 
 use crate::points::{Point, points};
 
@@ -189,7 +189,7 @@ impl LevelHost<'_, '_> {
                 continue;
             }
             let pose = WorldTransform { pos: at, rotation: object.rotation(), scale: Vec3::ONE };
-            // One whose def is a door's: its body and its mesh follow the leaf (`sf_interaction_bevy::door_body`).
+            // One whose def is a door's: its body and its mesh follow the leaf (`ol_interaction_bevy::door_body`).
             let swings = point.as_ref().filter(|p| self.interaction.as_deref_mut().is_some_and(|data| is_door(data, p)));
             let mut body = None;
             let mut leaf = swings.map(|_| DoorBody::streamed(ws.clone(), pose));
@@ -221,7 +221,7 @@ impl LevelHost<'_, '_> {
                 spawned.insert(DoorPivot { worldspace: ws.clone(), id: p.placement, origin, doorway: middle(&data) });
                 PlacedAs::Door
             } else if let (Some(p), Some(movers)) = (&point, self.movers.as_deref_mut()) {
-                // One with a def: it moves as its record says (`sf_interaction_bevy::motion`), now or after a live reload.
+                // One with a def: it moves as its record says (`ol_interaction_bevy::motion`), now or after a live reload.
                 let mover = Mover::new(spawned.id(), transform);
                 movers.insert(p.placement, if let Some(id) = body { mover.with_body(ws.clone(), pose, id) } else { mover });
                 PlacedAs::Mover

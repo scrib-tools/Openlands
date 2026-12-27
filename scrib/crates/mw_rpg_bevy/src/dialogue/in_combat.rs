@@ -15,14 +15,14 @@ use mw_game_core::player::HOST_KEY;
 use mw_interaction::activation::DefaultAction;
 use mw_interaction::runs_default;
 use mw_walkers_bevy::physics::Dead;
-use sf_ai::PerceptTarget;
-use sf_ai_bevy::AiHostilities;
-use sf_character_bevy::CharacterPlacement;
-use sf_interaction_bevy::sf_interaction::TagId;
-use sf_interaction_bevy::{ActivationSystems, PendingUses, UseRefused};
-use sf_rpg::ActorKey;
-use sf_script_bevy::{PLAYER, ScriptPlacements};
-use sf_ui_bevy::Toasts;
+use ol_ai::PerceptTarget;
+use ol_ai_bevy::AiHostilities;
+use ol_character_bevy::CharacterPlacement;
+use ol_interaction_bevy::ol_interaction::TagId;
+use ol_interaction_bevy::{ActivationSystems, PendingUses, UseRefused};
+use ol_rpg::ActorKey;
+use ol_script_bevy::{PLAYER, ScriptPlacements};
+use ol_ui_bevy::Toasts;
 
 use super::persuasion::gmst_text;
 use super::{Rpg, id};
@@ -83,12 +83,12 @@ mod tests {
     use std::sync::Arc;
 
     use mw_interaction::activation::verb;
-    use sf_ai::{CombatConfig, HostileReason, PerceptClock};
-    use sf_interaction_bevy::{InteractionPlugin, ScriptActivate, UseApproved};
-    use sf_records::RecordDb;
-    use sf_script_bevy::sf_script::Handle;
-    use sf_script_bevy::{Activated, ActivationOutcome, Placed};
-    use sf_world::PlacementId;
+    use ol_ai::{CombatConfig, HostileReason, PerceptClock};
+    use ol_interaction_bevy::{InteractionPlugin, ScriptActivate, UseApproved};
+    use ol_records::RecordDb;
+    use ol_script_bevy::ol_script::Handle;
+    use ol_script_bevy::{Activated, ActivationOutcome, Placed};
+    use ol_world::PlacementId;
     use tes3::esp::{GameSetting, GameSettingValue, Npc};
 
     use super::*;

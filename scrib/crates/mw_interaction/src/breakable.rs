@@ -32,9 +32,9 @@ use std::sync::Arc;
 
 use glam::{Quat, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_interaction::{BreakAction, DestructibleDef, Stage, TagId, splitmix64};
-use sf_records::RecordId;
-use sf_rpg::Attrs;
+use ol_interaction::{BreakAction, DestructibleDef, Stage, TagId, splitmix64};
+use ol_records::RecordId;
+use ol_rpg::Attrs;
 use smallvec::{SmallVec, smallvec};
 
 use crate::break_class::BreakClass;
@@ -43,7 +43,7 @@ use crate::tunables::{BreakParams, SpillParams};
 
 /// Material tags (the IN41 material rows' names).
 pub mod material {
-    use sf_interaction::TagId;
+    use ol_interaction::TagId;
 
     pub const WOOD: TagId = TagId::of("wood");
     pub const CLAY: TagId = TagId::of("clay");
@@ -54,7 +54,7 @@ pub mod material {
 /// `PropDamage` kind tags the adapter's sources write (combat C14 folds its damage type and hit
 /// class into one of these, combat-adapter.md "Prop targets").
 pub mod kind {
-    use sf_interaction::TagId;
+    use ol_interaction::TagId;
 
     pub const BLUNT: TagId = TagId::of("blunt");
     pub const BLADE: TagId = TagId::of("blade");

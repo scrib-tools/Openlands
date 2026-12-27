@@ -3,7 +3,7 @@
 //!
 //! Per take (Kimodo SOMA-77 loco1 BVH walk/run/start, the `.free` walk, UAL1
 //! `Walk_Loop`) on its own rig and retargeted onto the Morrowind humanoid
-//! ([`sf_anim::Retargeter`] with `HumanoidTarget::rig`, the bake's and
+//! ([`ol_anim::Retargeter`] with `HumanoidTarget::rig`, the bake's and
 //! `clip-preview`'s path), and Morrowind's own `WalkForward`/`RunForward`
 //! played natively as the reference, per arm over the middle half of the
 //! clip: upper-arm abduction in the frontal plane (outward +), forward/back
@@ -29,9 +29,9 @@ use mw_bake::anim::{HumanoidTarget, MwAnimRules, library_rig};
 use mw_bake::sources::AnimSources;
 use mw_graphs::HUMANOID_SETS;
 use mw_install::MorrowindInstall;
-use sf_anim::{Clip, ClipRules, CookSettings, LocalPose, Looping, RetargetRig, RigHints, RootMotionMode, RootMotionRules, Skeleton, Trs};
-use sf_character::{HumanoidBone as B, RigMap};
-use sf_vfs::{DirEntry, Vfs, VfsPath};
+use ol_anim::{Clip, ClipRules, CookSettings, LocalPose, Looping, RetargetRig, RigHints, RootMotionMode, RootMotionRules, Skeleton, Trs};
+use ol_character::{HumanoidBone as B, RigMap};
+use ol_vfs::{DirEntry, Vfs, VfsPath};
 
 const RATE: f32 = 30.0;
 
@@ -445,7 +445,7 @@ fn measure_take(take: &Take, target: &HumanoidTarget, tbody: &Body, torso: Optio
     let (skeleton, _) = Skeleton::with_rules(joints_in, &skeleton_rules).map_err(|e| e.to_string())?;
     let (map, source_rig) = library_rig(&skeleton, take.source).ok_or("no humanoid rig")?;
     let hints = RigHints { profile: map.profile(&skeleton).ok(), ..RigHints::default() };
-    let profile = sf_anim::detect_profile(&skeleton, &hints).map_err(|e| e.to_string())?;
+    let profile = ol_anim::detect_profile(&skeleton, &hints).map_err(|e| e.to_string())?;
     let mut cook_rules = rules();
     if library.root_from_pelvis {
         cook_rules.root_motion.extract = false;
@@ -456,8 +456,8 @@ fn measure_take(take: &Take, target: &HumanoidTarget, tbody: &Body, torso: Optio
         None => imported.clips.first(),
     }
     .ok_or("no clip")?;
-    let cooked = sf_anim::cook_clip_for(&skeleton, Some(&profile), src, &cook_rules, &CookSettings::default()).map_err(|e| e.to_string())?;
-    let r = sf_anim::Retargeter::new(&skeleton, &source_rig, &target.skeleton, &target.rig).map_err(|e| e.to_string())?;
+    let cooked = ol_anim::cook_clip_for(&skeleton, Some(&profile), src, &cook_rules, &CookSettings::default()).map_err(|e| e.to_string())?;
+    let r = ol_anim::Retargeter::new(&skeleton, &source_rig, &target.skeleton, &target.rig).map_err(|e| e.to_string())?;
     let sbody = Body::new(&skeleton, &map);
 
     println!("\n== {} ({:.2} s)", take.label, cooked.duration);
@@ -559,14 +559,14 @@ fn cook_take(source: &str, path: &Path) -> Result<(Skeleton, Clip), String> {
     skeleton_rules.root_motion_joint.clone_from(&imported.root_motion);
     let (skeleton, _) = Skeleton::with_rules(imported.skeleton.as_ref().ok_or("no skeleton")?, &skeleton_rules).map_err(|e| e.to_string())?;
     let (map, _) = library_rig(&skeleton, source).ok_or("no humanoid rig")?;
-    let profile = sf_anim::detect_profile(&skeleton, &RigHints { profile: map.profile(&skeleton).ok(), ..RigHints::default() }).map_err(|e| e.to_string())?;
+    let profile = ol_anim::detect_profile(&skeleton, &RigHints { profile: map.profile(&skeleton).ok(), ..RigHints::default() }).map_err(|e| e.to_string())?;
     let mut cook_rules = rules();
     if library.root_from_pelvis {
         cook_rules.root_motion.extract = false;
         cook_rules.root_motion.anchor_end = false;
     }
     let src = imported.clips.first().ok_or("no clip")?;
-    let cooked = sf_anim::cook_clip_for(&skeleton, Some(&profile), src, &cook_rules, &CookSettings::default()).map_err(|e| e.to_string())?;
+    let cooked = ol_anim::cook_clip_for(&skeleton, Some(&profile), src, &cook_rules, &CookSettings::default()).map_err(|e| e.to_string())?;
     Ok((skeleton, cooked))
 }
 
@@ -626,7 +626,7 @@ fn native(vfs: &Vfs, target: &HumanoidTarget, tbody: &Body, torso: Option<&Torso
         return;
     };
     let src = anim.source_clip(&g);
-    let clip = sf_anim::cook_clip_for(&target.skeleton, None, &src, &mw_anim::clip_rules(&g), &CookSettings::default()).unwrap();
+    let clip = ol_anim::cook_clip_for(&target.skeleton, None, &src, &mw_anim::clip_rules(&g), &CookSettings::default()).unwrap();
     println!("\n== MW native {group} ({:.2} s)", clip.duration);
     let rows: Vec<[ArmM; 2]> = frame_times(clip.duration)
         .iter()

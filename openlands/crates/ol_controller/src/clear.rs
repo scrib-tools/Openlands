@@ -3,7 +3,7 @@
 //! body stops at the nearest free place on that side.
 
 use glam::Vec3;
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 use crate::mover::MoverParams;
 use crate::probe::GroundProbe;

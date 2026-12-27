@@ -1,7 +1,7 @@
 //! Ground shapes on the synthetic land of `bake_tests`.
 
-use sf_bake::{Manifest, ProductKey};
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_bake::{Manifest, ProductKey};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
 
 use super::*;
 use crate::ground_shapes::{GROUND_SHAPES, GroundShapes, register_kinds};
@@ -18,7 +18,7 @@ const DYKE: &str = r#"define(kind: "sf.terrain.ground_shape", id: "a_dyke", valu
 fn shapes(records: &[&str]) -> GroundShapes {
     let mut db = RecordDb::new();
     register_kinds(&mut db).unwrap();
-    db.register_serde::<sf_tunables::presets::TunableRecord>(sf_tunables::presets::TUNABLE_KIND).unwrap();
+    db.register_serde::<ol_tunables::presets::TunableRecord>(ol_tunables::presets::TUNABLE_KIND).unwrap();
     let source = db.add_source("test", &[]);
     let out = apply_record_file(&mut db, source, &format!("[{}]", records.concat()), RecordFormat::Ron).unwrap();
     assert!(out.errors.is_empty(), "{:?}", out.errors);

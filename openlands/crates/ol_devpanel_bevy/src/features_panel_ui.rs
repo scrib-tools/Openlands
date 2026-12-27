@@ -25,7 +25,7 @@ use bevy_ecs::prelude::*;
 use bevy_text::prelude::*;
 use bevy_ui::prelude::*;
 use bevy_ui_widgets::{Button, ScrollArea};
-use sf_tunables_bevy::{Category, SetBy};
+use ol_tunables_bevy::{Category, SetBy};
 
 use crate::features_panel_model::{AbCell, DELTA_HEADING, DeltaCell, Row, tab_label};
 
@@ -190,7 +190,7 @@ pub(super) fn spawn(commands: &mut Commands, look: Look) -> PanelUi {
             },
             BackgroundColor(Color::srgba(0.02, 0.025, 0.03, look.alpha)),
             GlobalZIndex(Z),
-            sf_console_bevy::overlay::BlocksPick,
+            ol_console_bevy::overlay::BlocksPick,
         ))
         .id();
     let header = commands.spawn((row_node(), ChildOf(root))).id();

@@ -72,7 +72,7 @@ the mesh node's transform is ignored (the glTF rule). `skinned: true` with
 no `skin` still means "skinned, not readable yet": the model is skipped as
 before, so an importer can flag skins before it reads them.
 
-**Cook** (`sf_model::skin`). A model with any skin or morph target cooks to
+**Cook** (`ol_model::skin`). A model with any skin or morph target cooks to
 `Cooked::Skinned(CookedSkinned)`:
 
 1. **No flatten, one group per source mesh** (a *part*, with its node path
@@ -157,7 +157,7 @@ loops over every target for every vertex in every pass. So:
   it (position and normal; normals stay unnormalized as in Bevy's
   `morph_vertex`, skinning normalizes); `apply_block` is the runtime formula.
 
-**Bevy mapping** (`sf_model_bevy`, built 2026-10-12: `skinned.rs` maps,
+**Bevy mapping** (`ol_model_bevy`, built 2026-10-12: `skinned.rs` maps,
 `spawn.rs` spawns; per submesh = one `Mesh`):
 
 | Cooked | Bevy 0.20 |
@@ -165,9 +165,9 @@ loops over every target for every vertex in every pass. So:
 | `Vertex` position, normal, uv, color | `ATTRIBUTE_POSITION` `Float32x3`, `ATTRIBUTE_NORMAL` `Float32x3`, `ATTRIBUTE_UV_0` `Float32x2`, `ATTRIBUTE_COLOR` `Float32x4` (u8 / 255, only if `has_colors`) |
 | `SkinVertex::joints` / `weights` | `ATTRIBUTE_JOINT_INDEX` `Uint16x4` / `ATTRIBUTE_JOINT_WEIGHT` `Float32x4` |
 | `joints[*].inverse_bind` | one `SkinnedMeshInverseBindposes` (`Mat4::from_cols_array`) per model, shared by its submeshes; `joints[*].name` → skeleton joint entities in `SkinnedMesh::joints` (same order) |
-| `DecodedSubmesh` after `bake_shapes(default weights)` | the base vertices (a plain model bakes `Shape` targets at their default weight; a character's are baked by `sf_character::assemble` at the recipe's weights) |
+| `DecodedSubmesh` after `bake_shapes(default weights)` | the base vertices (a plain model bakes `Shape` targets at their default weight; a character's are baked by `ol_character::assemble` at the recipe's weights) |
 | remaining `targets` (all `Expression`), `morphs` | `Mesh::set_morph_targets(Vec<MorphAttributes>)`: for block `k`, vertex `v`: `morphs[k·n + v]` → `MorphAttributes { position, normal, tangent: ZERO }` (target-major, the order `bevy_gltf` builds); `set_morph_target_names` from `morph_targets[targets[k]].name` |
-| weights | one model-wide weight vector (by target name, driven by `sf_anim` curves); each morphing mesh entity gets `MeshMorphWeights::Value` with its own targets' weights gathered through `targets` (`MeshMorphWeights::Reference` only works when a mesh carries the full list in order, as glTF primitives do) |
+| weights | one model-wide weight vector (by target name, driven by `ol_anim` curves); each morphing mesh entity gets `MeshMorphWeights::Value` with its own targets' weights gathered through `targets` (`MeshMorphWeights::Reference` only works when a mesh carries the full list in order, as glTF primitives do) |
 
 No morph data on a submesh with empty `targets` (never call
 `set_morph_targets`). Limits checked at load: 256 joints per `SkinnedMesh`
@@ -179,7 +179,7 @@ textures (`MorphTargetImage::new`); above any of them the load fails with
 **As built (skinloader, 2026-10-12).** The loader returns the same
 `CookedModelAsset` with `skin: Some(CookedSkin)` (palette names, one
 labeled `inverse_bindposes` asset, morph target infos, per-mesh target
-lists); static consumers (`sf_world_bevy` streaming, `mw_assets` cooked
+lists); static consumers (`ol_world_bevy` streaming, `mw_assets` cooked
 spawn) treat a skinned asset as uncooked. `spawn_skinned(root, asset, lod,
 joints, material)` copies `bevy_gltf` 0.20's spawn (`loader/mod.rs`): mesh
 entities with `Mesh3d`, `SkinnedMesh { inverse_bindposes, joints }` and
@@ -197,7 +197,7 @@ reports every missing one). Findings from Bevy 0.20's source:
   meshes batch and go through multi-draw indirect like static ones
   (`no_automatic_skin_batching` / `no_automatic_morph_batching` only add
   `NoAutomaticBatching` on uniform-buffer platforms, WebGL 2). So the
-  per-material merge in `sf_character::assemble` pays off; nothing in the
+  per-material merge in `ol_character::assemble` pays off; nothing in the
   mapping needs to change for MDI.
 - **Compression.** `MeshCompressionArgs::regular()` also quantizes joint
   weights to unorm16; joint indices stay `Uint16x4`. Same position-compression
@@ -205,10 +205,10 @@ reports every missing one). Findings from Bevy 0.20's source:
 - **Morph weights.** `MeshMorphWeights::Value` is read directly by
   `extract_morphs`; the model-wide vector lives in `ModelMorphWeights` on the
   model root and `sync_morph_weights` (PostUpdate) gathers it per mesh. That
-  component is the seam `sf_anim_bevy` curves will write into.
+  component is the seam `ol_anim_bevy` curves will write into.
 - **Skeleton.** `spawn_rest_skeleton` (named scaffold) spawns an
-  `sf_model::Model`'s node tree as named joint entities at rest; it stands in
-  for `sf_anim_bevy`'s rig spawn. The app's `--skinned` view instead binds to
+  `ol_model::Model`'s node tree as named joint entities at rest; it stands in
+  for `ol_anim_bevy`'s rig spawn. The app's `--skinned` view instead binds to
   the NIF runtime scene's named nodes.
 - **Ray tracing.** No Solari variants for skinned models (Solari 0.20 traces
   static BLASes only).

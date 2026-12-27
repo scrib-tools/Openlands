@@ -13,15 +13,15 @@ use mw_interaction::activation::{RecordClass, primary};
 use mw_interaction_bevy::PackVocabulary;
 use mw_interaction_bevy::carry::class_second;
 use mw_interaction_bevy::data::rebuild;
-use sf_interaction_bevy::sf_interaction::data::register_kinds;
-use sf_interaction_bevy::sf_interaction::TagId;
-use sf_interaction_bevy::sf_interaction::data::ObjectFacts;
-use sf_interaction_bevy::{InteractionData, InteractionDataChanged, ObjectUseChanged, ObjectUseData};
-use sf_nav::{Goal, NavBackend, PathQuery, PathStatus, QueryFilter};
-use sf_nav_recast::{RecastBackend, RecastConfig};
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_scenekit_bevy::{ActiveKit, ScenekitPlugin, press};
-use sf_world::Location;
+use ol_interaction_bevy::ol_interaction::data::register_kinds;
+use ol_interaction_bevy::ol_interaction::TagId;
+use ol_interaction_bevy::ol_interaction::data::ObjectFacts;
+use ol_interaction_bevy::{InteractionData, InteractionDataChanged, ObjectUseChanged, ObjectUseData};
+use ol_nav::{Goal, NavBackend, PathQuery, PathStatus, QueryFilter};
+use ol_nav_recast::{RecastBackend, RecastConfig};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_scenekit_bevy::{ActiveKit, ScenekitPlugin, press};
+use ol_world::Location;
 
 use super::*;
 
@@ -34,7 +34,7 @@ fn real_db() -> Option<RecordDb> {
     mw_testkit::fresh_records()
 }
 
-fn level() -> sf_level::Level {
+fn level() -> ol_level::Level {
     crate::level::find(LEVEL).expect("the grip lab level").1
 }
 
@@ -50,7 +50,7 @@ fn the_grip_lab_kit_answers_each_press() {
     add(&mut app);
     app.update();
     let kit = app.world().resource::<ActiveKit>().kit.clone();
-    let actions = app.world().resource::<sf_scenekit_bevy::KitActions>();
+    let actions = app.world().resource::<ol_scenekit_bevy::KitActions>();
     kit.check_bindings(|_| false, |a| actions.has(a)).expect("every row is an action");
     for id in ACTIONS {
         assert!(actions.has(id), "{id}");
@@ -122,14 +122,14 @@ fn every_prop_on_the_grip_lab_table_offers_carry_and_rides_a_carry_use() {
 #[test]
 fn the_grip_lab_npc_reaches_the_bucket_and_the_player() {
     // The errand picks the prop up within `ai.errand.reach_m` (its declared default).
-    let reach = sf_ai_bevy::AiErrandSettings::default().reach_m;
+    let reach = ol_ai_bevy::AiErrandSettings::default().reach_m;
     let level = level();
     let ws = crate::level::worldspace(&level.name);
     let dir = tempfile::tempdir().unwrap();
-    let nav = crate::level::nav::build(&level, &[], &ws, sf_bake::Store::open(dir.path()).unwrap()).unwrap();
+    let nav = crate::level::nav::build(&level, &[], &ws, ol_bake::Store::open(dir.path()).unwrap()).unwrap();
     let mut backend = RecastBackend::new(RecastConfig::new(mw_bake::nav::base_classes())).unwrap();
     assert_eq!(crate::level::nav::insert(&mut backend, &nav), 0);
-    let at = |v: Vec3| Location::new(ws.clone(), sf_coords::WorldPos::from_f64(v.as_dvec3()));
+    let at = |v: Vec3| Location::new(ws.clone(), ol_coords::WorldPos::from_f64(v.as_dvec3()));
     let spawn = |n: &str| level.spawns.iter().find(|s| s.name == n).unwrap_or_else(|| panic!("spawn {n}")).at;
     let bucket = level.placed.iter().find(|p| p.name.as_deref() == Some("bucket")).unwrap().at;
     let filter = QueryFilter::for_class(&mw_bake::nav::areas(), mw_bake::nav::HUMANOID);

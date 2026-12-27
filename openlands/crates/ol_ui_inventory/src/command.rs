@@ -5,7 +5,7 @@
 //! The builders below check the same rules as [`Loadout::split`] / [`Loadout::merge`], so
 //! an action the screen offers doesn't fail on the host (the host still checks).
 
-use sf_rpg::{InventoryError, Loadout, RpgCommand, StackId};
+use ol_rpg::{InventoryError, Loadout, RpgCommand, StackId};
 
 use crate::view::InventoryView;
 

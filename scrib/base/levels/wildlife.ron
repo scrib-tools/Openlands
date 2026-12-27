@@ -1,6 +1,6 @@
-// spec: superfargoth/docs/specs/wildlife.md
-// Wild animals round a pond (superfargoth `sf_wildlife`; visual check WILD-1). Who lives here is `wildlife.wildlife.toml` beside this
-// file: one more herd is three lines there. Meters, y up, x east, z south. Open with `bevyrrowind scene level-wildlife`.
+// spec: openlands/docs/specs/wildlife.md
+// Wild animals round a pond (openlands `ol_wildlife`; visual check WILD-1). Who lives here is `wildlife.wildlife.toml` beside this
+// file: one more herd is three lines there. Meters, y up, x east, z south. Open with `scrib scene level-wildlife`.
 (
     name: "wildlife",
     description: "a meadow with a pond, a hill and rocks, where made-up animals graze, drink, flee and hunt",

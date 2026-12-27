@@ -3,14 +3,14 @@
 
 use std::collections::HashMap;
 
-use sf_ids::ActorKey;
-use sf_interaction::{
+use ol_ids::ActorKey;
+use ol_interaction::{
     ClipFamily, IkTargets, Occupancy, SlotDef, SlotKind, SlotTerms, TagFilter, TagId, UserKey, VerbDef,
 };
-use sf_records::RecordId;
-use sf_script_bevy::sf_script::{ContextConfig, Handle, ScriptRuntime, ScriptSource, StateValue, storage_value};
-use sf_script_bevy::{PLAYER, Placed, ScriptPlacements, Scripts, ScriptsPlugin};
-use sf_tunables_bevy::TunablesPlugin;
+use ol_records::RecordId;
+use ol_script_bevy::ol_script::{ContextConfig, Handle, ScriptRuntime, ScriptSource, StateValue, storage_value};
+use ol_script_bevy::{PLAYER, Placed, ScriptPlacements, Scripts, ScriptsPlugin};
+use ol_tunables_bevy::TunablesPlugin;
 use smallvec::{SmallVec, smallvec};
 
 use super::*;
@@ -188,7 +188,7 @@ fn app() -> App {
 /// A player command (priority 30, no tags).
 fn cmd(target: PlacementId, verb: Option<TagId>) -> ActivateCommand {
     ActivateCommand {
-        user: UserKey::Player(sf_ids::PlayerKey(1)),
+        user: UserKey::Player(ol_ids::PlayerKey(1)),
         actor: PLAYER,
         target,
         verb,

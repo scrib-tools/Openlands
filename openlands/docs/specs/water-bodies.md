@@ -2,10 +2,10 @@
 
 Status: specced 2026-11-26 (this file); nothing built. Parent spec: [water.md](water.md) (data model, query, budgets,
 "Water bodies at any height", "Rivers: baked flow to the sea"). Underwater: [water-underwater.md](water-underwater.md).
-Research: `superfargoth/docs/research/water-types-2026-11-26.md` (causes C1-C8, industry, owner answers §8).
+Research: `openlands/docs/research/water-types-2026-11-26.md` (causes C1-C8, industry, owner answers §8).
 Ledger: `docs/ledger/water.md` (G-W5/6/7 river speed). Wiki: `docs/wiki/engine/terrain-and-water.md`.
-Adapter: `../../../bevyrrowind/docs/specs/water-adapter.md` "Generated water (FL)".
-Crates: `sf_water` (Bevy-free), `sf_water_bevy`, `sf_worldgen` (guide reader), `sf_controller` (current drift);
+Adapter: `../../../scrib/docs/specs/water-adapter.md` "Generated water (FL)".
+Crates: `ol_water` (Bevy-free), `ol_water_bevy`, `ol_worldgen` (guide reader), `ol_controller` (current drift);
 game: `mw_environment_bevy` (`worldgen_water.rs`, `water.rs`, new `swim.rs`). Lanes: FL-4, FL-5 = worldgen-2.
 
 <!-- agent-summary -->
@@ -30,17 +30,17 @@ never changed by the wader**.
 
 | What | Where |
 |---|---|
-| Guide reader keeps rivers `id, kind, points [x,y,w,level]`, lakes `id, level_m, outline, holes`; `joins`, `outlet`, `mu_id`, `clipped`, lake `kind` ignored | `sf_worldgen/src/water.rs:7-8, 23-45` |
+| Guide reader keeps rivers `id, kind, points [x,y,w,level]`, lakes `id, level_m, outline, holes`; `joins`, `outlet`, `mu_id`, `clipped`, lake `kind` ignored | `ol_worldgen/src/water.rs:7-8, 23-45` |
 | MU writes those keys: `RiverOut { kind, mu_id, joins, outlet, clipped, points }`, `LakeOut { kind open/closed, from_course }` | `scrib-worldgen/crates/water/src/run.rs:28-61`; MU `Line.joins/outlet` `vendor/magna-urbis/rust/crates/terrain/src/vector_water/rivers.rs:46-58` |
 | Speed per point: Manning, Jarrett on steep reaches, window average, 3 m/s cap (G-W7) | `mw_environment_bevy/src/worldgen_water.rs:147-197` |
 | Bake: lake `lake_mesh` (no flow), river `river_mesh`; spawned as `WaterMeshSurface`; **no `WaterBody`** | `worldgen_water.rs:256-290, 313-320` |
-| River ribbon: `flow = s.tangent * s.flow_speed`, the same on every column | `sf_water/src/body_mesh.rs:443-461` (params 194-232) |
-| Mesh bodies are flat (no vertex displacement); flow rotated by the transform | `sf_water_bevy/src/shaders/water_material.wesl:85-104` |
-| `WATER_FLOW` two-phase advection of the **ocean slope cascades**; slope gain rises with speed; speed foam | `water_material.wesl:256-298, 372-374`; tunables `sf_water_bevy/src/flow.rs:18-78`, bound `mw_environment_bevy/src/water.rs:190` |
-| Query: `Polygon` and `Ribbon` supported, flow = segment direction × lerped speed, no cross profile; ocean dry where bed ≥ surface, other bodies not | `sf_water/src/query.rs:302-320, 414-437, 361-371` |
-| River waves already flat on the CPU: `WaveTerms::of(River) = FLAT` | `sf_water/src/records.rs:72` |
+| River ribbon: `flow = s.tangent * s.flow_speed`, the same on every column | `ol_water/src/body_mesh.rs:443-461` (params 194-232) |
+| Mesh bodies are flat (no vertex displacement); flow rotated by the transform | `ol_water_bevy/src/shaders/water_material.wesl:85-104` |
+| `WATER_FLOW` two-phase advection of the **ocean slope cascades**; slope gain rises with speed; speed foam | `water_material.wesl:256-298, 372-374`; tunables `ol_water_bevy/src/flow.rs:18-78`, bound `mw_environment_bevy/src/water.rs:190` |
+| Query: `Polygon` and `Ribbon` supported, flow = segment direction × lerped speed, no cross profile; ocean dry where bed ≥ surface, other bodies not | `ol_water/src/query.rs:302-320, 414-437, 361-371` |
+| River waves already flat on the CPU: `WaveTerms::of(River) = FLAT` | `ol_water/src/records.rs:72` |
 | Query bodies built once: `source.bodies(..)` then `WorldspaceWater::new(bodies)` | `mw_environment_bevy/src/water.rs:262-267` |
-| Swim: `MoverMode::Swim { surface }` surface clamp; set from the water query by `mw_environment_bevy/src/swim.rs` since FL-5c (2026-11-26; creature scaffold `Fly` for pure swimmers still there) | `sf_controller/src/mover.rs:225-229, 1083-1089`; `mw_walkers_bevy/src/walkers.rs:443-447` |
+| Swim: `MoverMode::Swim { surface }` surface clamp; set from the water query by `mw_environment_bevy/src/swim.rs` since FL-5c (2026-11-26; creature scaffold `Fly` for pure swimmers still there) | `ol_controller/src/mover.rs:225-229, 1083-1089`; `mw_walkers_bevy/src/walkers.rs:443-447` |
 | Nav swim level from `fSwimHeightScale` (OpenMW `getSwimLevel`) | `mw_bake/src/nav.rs:17-20, 73` |
 | Graph `swimming` parameter: declared, written by no system (grep) | `mw_graphs/src/build.rs:100-101` |
 | x10s-b2w `water.json` (2026-11-26): 95 rivers (max 1490 points, ~5 m apart, 18 516 segments), 186 lakes, 77 rivers with `joins`, 49 with `outlet`; steep runs (grade > 0.5) grouped: 142 drops > 2 m, p10/50/90 3.8/19.4/182 m, max 1127 m | node count over the file |
@@ -66,7 +66,7 @@ current: velocity relative to the water (the swimmer drifts with it). Wakes: a d
 | `bevy_hanabi` | 0.20.0 is out for Bevy 0.20 and declared in the root `Cargo.toml` (2026-12-16) | spray and mist (`water-river-flow.md` RF-6 "Falls") |
 | `salva` and SPH crates | particle fluids, wrong tool for a 2D height grid | no |
 | Flow-map generators | Houdini, Maya tools; no Rust crate | own bake (FL-3): Jacobi/multigrid Laplace, ~200 lines |
-| Character current | `sf_controller` mover already sweeps a horizontal displacement | extend (FL-5b), no new crate |
+| Character current | `ol_controller` mover already sweeps a horizontal displacement | extend (FL-5b), no new crate |
 
 ## Industry comparison
 
@@ -89,26 +89,26 @@ current: velocity relative to the water (the swimmer drifts with it). Wakes: a d
 
 > 2026-12-16: superseded by RF-1 ([water-river-flow.md](water-river-flow.md)) once rivers have a carved bed.
 
-`sf_water::RiverProfile { bank_floor, exponent }` and `profile(u) = max(floor, 1 − |2u − 1|^p)` (u = 0..1 bank to bank).
+`ol_water::RiverProfile { bank_floor, exponent }` and `profile(u) = max(floor, 1 − |2u − 1|^p)` (u = 0..1 bank to bank).
 `river_mesh` (`body_mesh.rs:443-461`) writes `flow = tangent * speed * profile(u)` per column (direction unchanged);
 `contains()` for `Ribbon` (`query.rs:421-436`) scales the speed by the same profile from the lateral offset, through
 `WorldspaceWater::set_river_profile` (like `set_bed`), so the swimmer feels what is drawn. Test (exact): centre = v, edge
 = floor × v, all columns parallel to the tangent, monotone in |u − ½|; query at the centre and at 0.9 of the half width
-returns the mesh's values; `body_mesh_tests` pass. Crate `sf_water`. Cost 0 GPU, 0 bake.
+returns the mesh's values; `body_mesh_tests` pass. Crate `ol_water`. Cost 0 GPU, 0 bake.
 
 ### FL-2: river flow normal texture, no ocean waves on rivers
 
 > 2026-12-16: build it with RF-3's three additions ([water-river-flow.md](water-river-flow.md)).
 
-`sf_water::flow_normals(seed, px, streak) -> Vec<[u8; 4]>`: a tileable RGBA8 texture (XY slope, Z foam break-up mask),
-two noise octaves stretched along +V (the flow), generated once at start (< 1 s, deterministic). `sf_water_bevy` binds it
+`ol_water::flow_normals(seed, px, streak) -> Vec<[u8; 4]>`: a tileable RGBA8 texture (XY slope, Z foam break-up mask),
+two noise octaves stretched along +V (the flow), generated once at start (< 1 s, deterministic). `ol_water_bevy` binds it
 for `WATER_FLOW` bodies: the tap loop (`water_material.wesl:281-291`) reads this texture (two taps × two octaves at
 `normal_tile_m` and `normal_tile_m / 3.7`) instead of the slope cascades; no whitecap term; slope gain becomes
 `1 / (1 + normal_fall · speed / foam_full)` (replaces `water.flow.normal_gain`, `flow.rs:50`, Vlachos); speed foam ×
 the texture's foam mask. Lakes keep the short cascades (`WaveTerms::of(Lake)`). Switch `--off waterflowtex` (game
 `mw_game_core/src/perf.rs` part list, `perf.rs:305-320` style) falls back to today's path. Test: generator exact
 (tileable: row 0 continues row px−1 within one gradient step, mean slope 0 ± 1/255, same seed same bytes); naga compile of
-both defs (`shader_tests.rs`); CPU twin of the phases (`flow_tests.rs`) unchanged. Crates `sf_water`, `sf_water_bevy`
+both defs (`shader_tests.rs`); CPU twin of the phases (`flow_tests.rs`) unchanged. Crates `ol_water`, `ol_water_bevy`
 (+ the switch row in `mw_game_core`, bind in `mw_environment_bevy/src/water.rs:190`). Cost on river pixels: 4 fetches
 instead of 2 × n cascades (8 on High): −0.03..+0.02 ms.
 
@@ -117,7 +117,7 @@ instead of 2 × n cascades (8 on High): −0.03..+0.02 ms.
 > 2026-12-16: the solver is RF-1's streamfunction, not a potential flow × profile (that product loses water); the bake
 > product, atlas and reads below stand ([water-river-flow.md](water-river-flow.md)).
 
-`sf_water::flow_field` (Bevy-free, feature `bake`): per river, rasterise its ribbon (and the lake margins it touches) at
+`ol_water::flow_field` (Bevy-free, feature `bake`): per river, rasterise its ribbon (and the lake margins it touches) at
 `texel_m` on a world grid; obstacles = terrain above the local surface inside the mask; solve a potential flow (Laplace
 of φ, φ = 1 at the inflow edge, 0 at the outflow, Neumann at banks and obstacles; multigrid, tolerance tunable);
 velocity = −∇φ normalised × the point speed × FL-1's profile from the bank distance. Store per river resampled in
@@ -126,8 +126,8 @@ reads it by UV (no water-level clipmap needed) and `contains()` reads the same t
 (water.md), fingerprinted on `water.json` + terrain; built on a worker at first load, never in play. Speed source stays
 Manning/Jarrett (owner: speed good after G-W7). Switch `--off flowfield` (vertex flow). Test (exact, synthetic): straight
 channel uniform ±2 %, 90° bend inner/outer speed ratio > 1, island splits and re-merges with divergence < 2 %; bake ms on
-x10s-b2w printed by an `#[ignore = "measurement: ..."]` test (est. 20-60 s, 1.3 M texels). Crates `sf_water`,
-`sf_water_bevy`, `mw_environment_bevy`. Cost +0.05-0.10 ms (one fetch per tap).
+x10s-b2w printed by an `#[ignore = "measurement: ..."]` test (est. 20-60 s, 1.3 M texels). Crates `ol_water`,
+`ol_water_bevy`, `mw_environment_bevy`. Cost +0.05-0.10 ms (one fetch per tap).
 
 ### FL-4: joins (worldgen-2)
 
@@ -135,12 +135,12 @@ FL-4a and FL-4b are written for the worldgen-2 lane in "Build rows". Wired 2026-
 `mw_environment_bevy/src/worldgen_water.rs` `resolved()` resolves the joins once at start, the query bodies and the mesh
 bake share its splines, log line `worldgen water joins: ...`; slice 2 (worldgen-10) added the mesh attribute and the shader fade (as built
 below). Design: the reader keeps `mu_id`, `joins`, `outlet`,
-`clipped` (rivers) and `kind`, `from_course` (lakes); `sf_water::joins` resolves each river end: **tributary** (`joins`
+`clipped` (rivers) and `kind`, `from_course` (lakes); `ol_water::joins` resolves each river end: **tributary** (`joins`
 names another river's `mu_id`): last point projected onto the receiver's centreline if within `snap_max_m`, level =
 min(own, receiver's there); **mouth** (end inside a lake polygon, or at sea level over the ocean): mixing zone;
 **inlet** (first point inside a lake, `lake_link` or an open lake's outflow): mixing zone from the lake edge.
 `RiverPoint` gains `river_ness: f32` (serde default 1): 1 → 0 over `mix_widths × width` toward the join, smoothstep.
-**As built (FL-4a, 2026-11-26, `sf_water::joins::resolve`):** the zone lies only where the receiver's water already
+**As built (FL-4a, 2026-11-26, `ol_water::joins::resolve`):** the zone lies only where the receiver's water already
 is, so a river never thins over its own dry bed (UE's Water plugin blends river into lake or ocean over the overlap of
 the two bodies): the *overlap run* is the trailing run of points inside the lake at its level, within the receiver
 river's half width, or at sea level (leading run for an inlet); `river_ness` is 1 at the run's first point and falls
@@ -156,7 +156,7 @@ inlet/outlet zones; constants, an overlap rule). Bed carving under the ribbon st
 "generated rivers refactor"), not FL-4.
 **As built (FL-4b slice 2, 2026-11-26):** `river_mesh` writes `river_ness` per vertex (`BodyMesh::river_ness`,
 interpolated like the speed and clamped between its two control points; lakes 1); the ribbon carries it as
-`sf_water_bevy::mesh::ATTRIBUTE_WATER_RIVERNESS` (`Float32`, location 11, def `WATER_RIVERNESS`, independent of the
+`ol_water_bevy::mesh::ATTRIBUTE_WATER_RIVERNESS` (`Float32`, location 11, def `WATER_RIVERNESS`, independent of the
 flow). The water draw is opaque and writes depth, so coverage is a dithered discard, before any shading read:
 `cover = 1 − water.join.fade × (1 − river_ness)`, discarded where `cover ≤` noise. The flow needs no second multiply
 (`joins` scaled the point speeds). Reuse check: the noise is Bevy's `interleaved_gradient_noise`
@@ -191,12 +191,12 @@ last fades fully on its own 27.7 m run (zone 24.5 m). No change to the join rule
   like `inherited`: zero on load, save shape unchanged): the step adds
   `current.xz · dt` to the horizontal displacement before the sweep in every mode (walls and banks stop the drift); the
   intent stays relative to the water.
-- **FL-5c** (built 2026-11-26, worldgen-3 rule, worldgen-4 system; `enter_fraction` = `fSwimHeightScale` itself, the share of the height `OpenMW` swims at; the `Mod` layer carries it): `sf_water::swim::medium(&Immersion, swimming: bool, &SwimParams) -> Medium { swim, surface, current }`
+- **FL-5c** (built 2026-11-26, worldgen-3 rule, worldgen-4 system; `enter_fraction` = `fSwimHeightScale` itself, the share of the height `OpenMW` swims at; the `Mod` layer carries it): `ol_water::swim::medium(&Immersion, swimming: bool, &SwimParams) -> Medium { swim, surface, current }`
   (pure: enter at `swim.enter_fraction`, leave below `swim.exit_fraction`, current = horizontal sample velocity × gain,
   × `wade_gain × fraction` when wading, clamped) and the game system `mw_environment_bevy/src/swim.rs` in `FixedUpdate`,
   `ControllerSystems::Drive`: for every awake `Mover` (capsule from `MoverParams::radius/height`), `immersion()` →
   `Ground` ↔ `Swim { surface }` and `loco.current`; movers in `Fly` (creature scaffold) are left alone. Since the WA-16
-  failure (2026-11-26, worldgen-9: the player's body is an `sf_action_bevy::ActionBody`, not a `Mover`, and never swam) a
+  failure (2026-11-26, worldgen-9: the player's body is an `ol_action_bevy::ActionBody`, not a `Mover`, and never swam) a
   second system `swim_bodies` runs the same rule on every `ActionBody` before `ActionSystems::Move`. The adapter maps
   `fSwimHeightScale` to `enter_fraction` with the nav bake's rule (`mw_bake/src/nav.rs:17-20`). Applies to every body in
   the query, one rule: the player swims wherever `WaterQuery` has water, the classic sea and interior pools included
@@ -204,18 +204,18 @@ last fades fully on its own 27.7 m run (zone 24.5 m). No change to the join rule
 
 ### FL-6: waterfalls at drops > 2 m
 
-- **FL-6a**: `sf_water::waterfall::detect(&[RiverPoint], &FallParams) -> Vec<Fall { lip, foot, top, bottom, width,
+- **FL-6a**: `ol_water::waterfall::detect(&[RiverPoint], &FallParams) -> Vec<Fall { lip, foot, top, bottom, width,
   speed }>`: consecutive segments with grade > `min_grade` grouped into one fall, kept when the summed drop >
   `min_drop_m`; also river-end-to-receiver steps from FL-4 (end level above the receiver by > `min_drop_m`).
   `river_mesh` takes the falls and leaves their steep strips undrawn (no ramp). Test (exact, synthetic profiles): a 3 m
   step is one fall, a 1.5 m step none, three steep segments in a row one fall with the summed drop, a gentle 30 m descent
   over 1 km none; the guide-file test prints the count on x10s-b2w (142 by the 2026-11-26 file).
-- **FL-6b**: per fall a curtain mesh lip → foot (`sf_water`, Bevy-free): ballistic arc from the lip speed where it clears
+- **FL-6b**: per fall a curtain mesh lip → foot (`ol_water`, Bevy-free): ballistic arc from the lip speed where it clears
   the terrain, else hugging the slope `offset_m` above it; `WATER_FALL` def of the water material: FL-2's texture
   stretched along the fall, scrolling at `min(√(2 g h), cap)`, aerated white rising with the drop, thin alpha edges;
   plunge foam disc on the receiver (`plunge_radius_k × width`); mist: our instanced soft cards for the nearest
   `max_full` falls within `far_m`, others curtain only. Switch `--off waterfalls`. Test: curtain sanity (no NaN, monotone
-  downward, ends at the foot level ± 1 cm), naga compile; look → WA-14. Crates `sf_water`, `sf_water_bevy`,
+  downward, ends at the foot level ± 1 cm), naga compile; look → WA-14. Crates `ol_water`, `ol_water_bevy`,
   `mw_environment_bevy`.
 
 ### FL-7: wading rings and a short wake (flow unchanged)
@@ -228,26 +228,26 @@ grid with amplitude decaying to 0 over `wake_s`, so the rings trail downstream. 
 `ring_gain`. Presentation only (`Update`, reads positions and the query, writes nothing gameplay reads). The flow field,
 the mesh flow and the query are never modified. Switch `--off wadewake`. Test (exact, CPU): a point in a 1 m/s river is
 1 m downstream after 1 s ± 1 cm and expires at `wake_s`; sanity on the grid: energy < 1 % after 2 × `wake_s`, no NaN.
-Crates `sf_water` (wake points), `sf_water_bevy`. Cost inside the R2 row (+0.005 ms splats); CPU ≤ 0.02 ms.
+Crates `ol_water` (wake points), `ol_water_bevy`. Cost inside the R2 row (+0.005 ms splats); CPU ≤ 0.02 ms.
 
 ## Build rows
 
 | Slice | Deliverable | Crates (claims) | Depends | Test | Verify |
 |---|---|---|---|---|---|
-| FL-1 | bank shear in mesh + query | `sf_water` | - | exact profile + query agree | WA-13 |
-| FL-2 | river flow normal texture, cascades off on rivers | `sf_water`, `sf_water_bevy`, switch row `mw_game_core`, bind `mw_environment_bevy` | - | generator exact, naga | WA-13, `perf ab --off waterflowtex` |
-| FL-3 | solved flow field product | `sf_water` (bake), `sf_water_bevy`, `mw_environment_bevy` | FL-1 | synthetic exact, bake ms printed | WA-13, `--off flowfield` |
-| FL-4a | **worldgen-2.** Reader keeps join keys; `sf_water::joins` (snap, mixing zones, `river_ness` on `RiverPoint`) | `sf_worldgen` (`src/water.rs:23-45`, doc 7-8), `sf_water` (`records.rs:19-29`, new `joins.rs`): claim `sf_water` from meta | - | exact: Y confluence ends on the receiver's centreline at equal level; mouth/inlet `river_ness` 1→0 monotone over the zone; reader round-trips the keys; the guide-file test (`worldgen_water_tests.rs:150`, skips without a guide) prints resolved/unresolved joins (77 `joins`, 49 `outlet` expected) | `cargo test -p sf_worldgen -p sf_water` |
-| FL-4b | **worldgen-2.** Mesh attribute + shader fade + wiring | `sf_water` (`body_mesh.rs` attribute), `sf_water_bevy` (`mesh.rs` `ATTRIBUTE_WATER_RIVERNESS`, `material.rs:194-227` layout, `water_material.wesl`), `mw_environment_bevy` (`worldgen_water.rs:256-290` calls `joins`, priorities) | FL-4a | naga both defs; mesh test: attribute per vertex = its point's `river_ness` | WA-13 joins part (owner) |
+| FL-1 | bank shear in mesh + query | `ol_water` | - | exact profile + query agree | WA-13 |
+| FL-2 | river flow normal texture, cascades off on rivers | `ol_water`, `ol_water_bevy`, switch row `mw_game_core`, bind `mw_environment_bevy` | - | generator exact, naga | WA-13, `perf ab --off waterflowtex` |
+| FL-3 | solved flow field product | `ol_water` (bake), `ol_water_bevy`, `mw_environment_bevy` | FL-1 | synthetic exact, bake ms printed | WA-13, `--off flowfield` |
+| FL-4a | **worldgen-2.** Reader keeps join keys; `ol_water::joins` (snap, mixing zones, `river_ness` on `RiverPoint`) | `ol_worldgen` (`src/water.rs:23-45`, doc 7-8), `ol_water` (`records.rs:19-29`, new `joins.rs`): claim `ol_water` from meta | - | exact: Y confluence ends on the receiver's centreline at equal level; mouth/inlet `river_ness` 1→0 monotone over the zone; reader round-trips the keys; the guide-file test (`worldgen_water_tests.rs:150`, skips without a guide) prints resolved/unresolved joins (77 `joins`, 49 `outlet` expected) | `cargo test -p ol_worldgen -p ol_water` |
+| FL-4b | **worldgen-2.** Mesh attribute + shader fade + wiring | `ol_water` (`body_mesh.rs` attribute), `ol_water_bevy` (`mesh.rs` `ATTRIBUTE_WATER_RIVERNESS`, `material.rs:194-227` layout, `water_material.wesl`), `mw_environment_bevy` (`worldgen_water.rs:256-290` calls `joins`, priorities) | FL-4a | naga both defs; mesh test: attribute per vertex = its point's `river_ness` | WA-13 joins part (owner) |
 | FL-5a | **worldgen-2, first.** Guide bodies in `WaterQuery` | `mw_environment_bevy` (`worldgen_water.rs` new `guide_bodies`, `water.rs:262-264`) | - | exact (`worldgen_water_tests.rs`, flat `BedHeights` stub at 117 m): river point → kind River, velocity = segment direction × lerped speed (± 1e-4), height = lerped level; lake (level 120) → kind Lake, depth 3.0; land above sea outside both → `None`; capsule immersion fraction exact; sample ns on x10s-b2w printed (`#[ignore = "measurement: ..."]`, ≤ 2 µs) | `cargo test -p mw_environment_bevy` |
-| FL-5b | **worldgen-2.** Current drift in the mover | `sf_controller` (`mover.rs:281-305` field, step displacement near 1083): check `.sessions` heads for a claim | - | exact: a `Swim` mover with zero intent, current (1,0,0) moves 1.000 m in 60 ticks of 1/60 s; against a wall it stops at skin; intent adds; serde default 0 | `cargo test -p sf_controller` |
-| FL-5c | **worldgen-2.** Swim medium + game system | `sf_water` (new `swim.rs`, tunable defs), `mw_environment_bevy` (new `swim.rs`; direct dep `sf_controller_bevy`, already in its graph via `sf_physics_bevy`: `cargo hakari generate --diff`, `tools/bevy_variants.sh`) | FL-5a, FL-5b | exact: hysteresis enter 0.9 / stay 0.85 / leave 0.6; current clamp; headless app (MinimalPlugins + `Water` with one guide river + one `Mover`): after 60 ticks the mover is `Swim` and drifted speed × 1 s ± 2 cm downstream; a `Fly` mover untouched | `cargo test -p sf_water -p mw_environment_bevy`; WA-16 |
-| FL-6a | fall detection, ribbon split | `sf_water` | FL-4a (join steps) | synthetic exact, count printed | - |
-| FL-6b | curtain, plunge foam, mist | `sf_water`, `sf_water_bevy`, `mw_environment_bevy` | FL-6a, FL-2 | curtain sanity, naga | WA-14, `perf ab --off waterfalls` |
-| FL-7 | wake points + leg rings into R2 | `sf_water`, `sf_water_bevy` | R2, R3, FL-5a | wake drift exact, grid sanity | WA-15, `--off wadewake` |
+| FL-5b | **worldgen-2.** Current drift in the mover | `ol_controller` (`mover.rs:281-305` field, step displacement near 1083): check `.sessions` heads for a claim | - | exact: a `Swim` mover with zero intent, current (1,0,0) moves 1.000 m in 60 ticks of 1/60 s; against a wall it stops at skin; intent adds; serde default 0 | `cargo test -p ol_controller` |
+| FL-5c | **worldgen-2.** Swim medium + game system | `ol_water` (new `swim.rs`, tunable defs), `mw_environment_bevy` (new `swim.rs`; direct dep `ol_controller_bevy`, already in its graph via `ol_physics_bevy`: `cargo hakari generate --diff`, `tools/bevy_variants.sh`) | FL-5a, FL-5b | exact: hysteresis enter 0.9 / stay 0.85 / leave 0.6; current clamp; headless app (MinimalPlugins + `Water` with one guide river + one `Mover`): after 60 ticks the mover is `Swim` and drifted speed × 1 s ± 2 cm downstream; a `Fly` mover untouched | `cargo test -p ol_water -p mw_environment_bevy`; WA-16 |
+| FL-6a | fall detection, ribbon split | `ol_water` | FL-4a (join steps) | synthetic exact, count printed | - |
+| FL-6b | curtain, plunge foam, mist | `ol_water`, `ol_water_bevy`, `mw_environment_bevy` | FL-6a, FL-2 | curtain sanity, naga | WA-14, `perf ab --off waterfalls` |
+| FL-7 | wake points + leg rings into R2 | `ol_water`, `ol_water_bevy` | R2, R3, FL-5a | wake drift exact, grid sanity | WA-15, `--off wadewake` |
 
 Order (research §7 with the owner's FL-5 first): FL-5a, FL-5b, FL-5c, FL-1, FL-2, FL-4a, FL-4b, FL-3, FL-6a, FL-6b, FL-7.
-Worldgen-2 rows read only guide data (`water.json` through `sf_worldgen::water`) and never Morrowind records; the
+Worldgen-2 rows read only guide data (`water.json` through `ol_worldgen::water`) and never Morrowind records; the
 scene for checks is the TN-2 guide `world:C:/cargo-target/scrib/worldgen/x10s-b2w`.
 
 ## Net-ready
@@ -259,7 +259,7 @@ value. A remote player is just another `Mover`. Rings, wake points, curtains, pl
 
 ## Tunables
 
-Declared with `def!` (unit, range, source) as `sf_water_bevy/src/flow.rs:18-78`; `Guess` counted; census must pass.
+Declared with `def!` (unit, range, source) as `ol_water_bevy/src/flow.rs:18-78`; `Guess` counted; census must pass.
 Look values stay `Dev` (no own options row: tunables.md open question 1, groups only); `water.fall.max_full` and
 `water.fall.mist` are `sg.water` members; `water.fall.mist` is `Player` and gets a graphics-page row "Waterfall mist"
 once per-feature rows are allowed. Switches are game `--off` parts: `waterflowtex`, `flowfield`, `waterfalls`, `wadewake`.
@@ -304,7 +304,7 @@ Retired by FL-2: `water.flow.normal_gain`. Constants (maths/layout): g = 9.81, p
 
 ## Performance
 
-Estimates (research §6, none measured), RTX 4060 laptop, High, 1440p + DLSS Q; each lands with an `sf_diag` counter and a
+Estimates (research §6, none measured), RTX 4060 laptop, High, 1440p + DLSS Q; each lands with an `ol_diag` counter and a
 `perf ab` arm on its switch. Against water.md "Performance budgets": rivers and lakes sit in the "Water draw" row (High
 0.5), wakes in "Water-level clipmap + dynamic ripples" (0.08), waterfalls in the new "Waterfalls (when visible)" row.
 
@@ -323,7 +323,7 @@ effect expected.
 
 ## Verification (owner visual checks)
 
-Planned in `bevyrrowind/docs/visual-checks/terrain-water.md`: **WA-13** river without sea waves, shear, joins (after
+Planned in `scrib/docs/visual-checks/terrain-water.md`: **WA-13** river without sea waves, shear, joins (after
 FL-1, FL-2; joins part awaiting owner since FL-4b, scene `river-join-ab`); **WA-14** waterfall (after FL-6b); **WA-15** wading rings + wake (after FL-7);
 **WA-16** swimming in the current (after FL-5c).
 

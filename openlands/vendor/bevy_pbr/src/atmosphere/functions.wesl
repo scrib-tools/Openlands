@@ -117,7 +117,7 @@ fn sky_view_lut_uv_to_zenith_azimuth(r: f32, uv: vec2<f32>) -> vec2<f32> {
 // LUT SAMPLING
 
 /// Optical depth from radius `r` along zenith cosine `mu` to the top of the atmosphere.
-/// superfargoth patch (bevy #26208, transmittance part): the transmittance LUT stores optical
+/// openlands patch (bevy #26208, transmittance part): the transmittance LUT stores optical
 /// depth, because the transmittance of grazing rays under weather haze underflows f16.
 fn sample_optical_depth_lut(r: f32, mu: f32) -> vec3<f32> {
     let uv = transmittance_lut_r_mu_to_uv(atmosphere, r, mu);
@@ -140,12 +140,12 @@ fn sample_sky_view_lut(r: f32, ray_dir_as: vec3<f32>) -> vec3<f32> {
     return textureSampleLevel(sky_view_lut, atmosphere_lut_sampler, uv, 0.0).rgb;
 }
 
-// superfargoth patch (own, N2: sky glow): the sky's own radiance along a ray from radius `r`
+// openlands patch (own, N2: sky glow): the sky's own radiance along a ray from radius `r`
 // at zenith cosine `mu` (`AtmosphereSettings::airglow`). A van Rhijn profile 1/sqrt(1 - k²
 // sin²z) with k² = 1 - 1/H², so the zenith is `airglow` and the horizon H times it (H =
 // `airglow_horizon`). A ray that hits the ground sees the ground lit by that sky: albedo ×
 // irradiance / π = albedo × airglow × 2H / (H + 1) (the profile's closed-form cosine
-// integral). CPU twin: `sf_sky::night_glow` (tests there).
+// integral). CPU twin: `ol_sky::night_glow` (tests there).
 fn airglow(r: f32, mu: f32) -> vec3<f32> {
     let h = max(settings.airglow_horizon, 1.0);
     if ray_intersects_ground(r, mu) {
@@ -196,7 +196,7 @@ const SCATTERING_DENSITY: f32 = 1.0;
 /// calling with `component = 0.0` will return the atmosphere's absorption density,
 /// while calling with `component = 1.0` will return the atmosphere's scattering density.
 ///
-/// superfargoth patch (own, P1b): stock single fetch. The LUT is the view's combined medium
+/// openlands patch (own, P1b): stock single fetch. The LUT is the view's combined medium
 /// LUT (`AtmosphereTextures::medium_density_lut`), written on the GPU from the unit LUTs and the
 /// live scales by `medium_lut.wesl` whenever the static LUTs recompute.
 fn sample_density_lut(r: f32, component: f32) -> vec3<f32> {
@@ -213,7 +213,7 @@ const PHASE_MAPPING_N: f32 = 0.5;
 /// of the light direction and the incoming view vector.
 /// Nonlinear phase mapping to mitigate banding in low-resolution LUTs.
 ///
-/// superfargoth patch (own, P1b): stock single fetch of the view's combined LUT
+/// openlands patch (own, P1b): stock single fetch of the view's combined LUT
 /// (`AtmosphereTextures::medium_scattering_lut`, `medium_lut.wesl`).
 fn sample_scattering_lut(r: f32, neg_LdotV: f32) -> vec3<f32> {
     let normalized_altitude = (r - atmosphere.inner_radius) / (atmosphere.outer_radius - atmosphere.inner_radius);
@@ -247,14 +247,14 @@ fn sample_local_inscattering(local_scattering: vec3<f32>, ray_dir: vec3<f32>, wo
         let psi_ms = sample_multiscattering_lut(local_r, mu_light);
         let multiscattering_factor = psi_ms * local_scattering;
 
-        // superfargoth patch (own, E1b: directional atmosphere scatter): the light's share of
+        // openlands patch (own, E1b: directional atmosphere scatter): the light's share of
         // the sky (single + multiple scattering), 1 = stock.
         inscattering += (*light).color.rgb * (*light).atmosphere_scatter * (scattering_factor + multiscattering_factor);
     }
     return inscattering;
 }
 
-/// superfargoth patch (own, AS: aerial shadow): `sample_local_inscattering` with the single
+/// openlands patch (own, AS: aerial shadow): `sample_local_inscattering` with the single
 /// scattering of the light toward `shadow_dir` (the light whose `direction_to_light` is within
 /// `dot > 0.99` of it; a zero `shadow_dir` matches none) times `shadow_visibility` (0 = in the
 /// shadow, 1 = lit). The multiple-scattering term stays unshadowed (the sky's isotropic fill).
@@ -542,7 +542,7 @@ fn raymarch_atmosphere(
         for (var light_i: u32 = 0u; light_i < lights.n_directional_lights; light_i++) {
             let light = &lights.directional_lights[light_i];
             let light_dir = (*light).direction_to_light;
-            // superfargoth patch (own, E1b: directional atmosphere scatter): the virtual planet
+            // openlands patch (own, E1b: directional atmosphere scatter): the virtual planet
             // ground below the horizon is part of the sky the light lights, so it scales too.
             let light_color = (*light).color.rgb * (*light).atmosphere_scatter;
             let transmittance_to_ground = exp(-optical_depth);

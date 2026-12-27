@@ -2,7 +2,7 @@
 
 #![allow(clippy::float_cmp)]
 
-use sf_effects::SourceClass;
+use ol_effects::SourceClass;
 use tes3::esp::{EffectId2, EffectRange, EnchantType, Enchanting, EnchantingData, EnchantingFlags};
 
 use crate::tests::{effects, entry};

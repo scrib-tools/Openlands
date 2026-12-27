@@ -6,8 +6,8 @@ use std::cmp::Reverse;
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_ids::{ActorKey, PlayerKey};
-use sf_world::PlacementId;
+use ol_ids::{ActorKey, PlayerKey};
+use ol_world::PlacementId;
 use smallvec::SmallVec;
 
 use crate::def::{SlotDef, TagFilter, TagId};

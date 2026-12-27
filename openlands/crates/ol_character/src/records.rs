@@ -3,8 +3,8 @@
 //! patch them like any record.
 
 use glam::{Affine3A, Vec3, Vec4};
-use sf_records::{RecordDb, RecordError, RecordId};
-use sf_vfs::VfsPath;
+use ol_records::{RecordDb, RecordError, RecordId};
+use ol_vfs::VfsPath;
 
 use crate::rig::JointName;
 use crate::slots::SlotId;

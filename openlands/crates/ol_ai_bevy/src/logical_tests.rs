@@ -4,22 +4,22 @@
 //!
 //! Fakes: straight-line routes ([`Env`]), a seen half-space ([`Views`]: x above a line is in
 //! view), a test clock ([`Clock`], advanced by hand: `GameClock` is a resource only with
-//! `sf_ids/bevy`, which this crate does not enable), and test systems in
+//! `ol_ids/bevy`, which this crate does not enable), and test systems in
 //! [`AiLogicalSystems::Step`] / [`AiLogicalSystems::Promote`] calling [`AiTierZero`].
 
 use bevy::time::{Fixed, Time};
 use bevy_app::FixedUpdate;
 use glam::{DVec3, Vec3};
-use sf_ai::{
+use ol_ai::{
     DirectiveDone, DirectiveEnd, DirectiveId, DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, EnteredFrom, FastForwardRules,
     GameTime,
     LogicalCtx, LogicalEnv, LogicalState, LogicalTransitions, ModernPolicy, Placement, PlayerViews, PromoteConfig, PromoteEnv,
     RouteRef, Tier, TierCaps,
 };
-use sf_controller_bevy::Mover;
-use sf_coords::WorldPos;
-use sf_ids::{ActorKey, GameClock, GameInstant};
-use sf_world::{Location, PlacementId, WorldspaceId};
+use ol_controller_bevy::Mover;
+use ol_coords::WorldPos;
+use ol_ids::{ActorKey, GameClock, GameInstant};
+use ol_world::{Location, PlacementId, WorldspaceId};
 
 use super::*;
 use crate::sight_tests::mover;
@@ -398,7 +398,7 @@ fn demoted_at_its_body_then_promoted_again() {
 #[test]
 fn ai_stats_prints_the_tier_zero_line() {
     let mut app = App::new();
-    app.add_plugins((bevy::MinimalPlugins, sf_console_bevy::ConsolePlugin, AiPlugin { timings: false }));
+    app.add_plugins((bevy::MinimalPlugins, ol_console_bevy::ConsolePlugin, AiPlugin { timings: false }));
     app.update();
     app.world_mut().resource_mut::<Time<bevy::time::Virtual>>().pause();
     let mut app = with_shell(app, BIG, Views { seen_x: 5.0 });
@@ -420,7 +420,7 @@ fn ai_stats_prints_the_tier_zero_line() {
 #[test]
 fn ai_stats_prints_the_bodiless_and_links_lines_only_when_the_game_inserts_them() {
     let mut app = App::new();
-    app.add_plugins((bevy::MinimalPlugins, sf_console_bevy::ConsolePlugin, AiPlugin { timings: false }));
+    app.add_plugins((bevy::MinimalPlugins, ol_console_bevy::ConsolePlugin, AiPlugin { timings: false }));
     app.update();
     let last = |app: &mut App| tests::info(&tests::run(app, "ai.stats")).last().map(|l| (*l).to_owned());
     assert!(last(&mut app).is_some_and(|l| l.starts_with("logical: ")), "no bodiless line without the resource");
@@ -430,12 +430,12 @@ fn ai_stats_prints_the_bodiless_and_links_lines_only_when_the_game_inserts_them(
     app.insert_resource(AiLinkStats { crossed: 3, held_seen: 4, refused: 1 });
     assert_eq!(last(&mut app).as_deref(), Some("links: 3 crossed, 4 held seen, 1 refused"));
     // AI27c: free time, once the game inserts its rules; the keys after the host's first reading.
-    let night = sf_ai::NightEdges { dusk_h: 19.0, dawn_h: 6.0 };
-    let cal = sf_calendar::CalendarView::new(&sf_calendar::Calendar::default()).unwrap();
-    app.insert_resource(AiAmbient::new(sf_ai::NoAmbientRules(night), cal));
+    let night = ol_ai::NightEdges { dusk_h: 19.0, dawn_h: 6.0 };
+    let cal = ol_calendar::CalendarView::new(&ol_calendar::Calendar::default()).unwrap();
+    app.insert_resource(AiAmbient::new(ol_ai::NoAmbientRules(night), cal));
     assert_eq!(last(&mut app).as_deref(), Some("ambient: no reading; 0 picks, 0 left cover, 0 tier-0 woken"));
-    let input = sf_ai::AmbientInput { storm: 0.9, rain: 0.0, hour: 22.0 };
-    app.world_mut().resource_mut::<AiAmbient>().read(input, &sf_ai::AmbientConfig::default(), GameInstant(0));
+    let input = ol_ai::AmbientInput { storm: 0.9, rain: 0.0, hour: 22.0 };
+    app.world_mut().resource_mut::<AiAmbient>().read(input, &ol_ai::AmbientConfig::default(), GameInstant(0));
     assert_eq!(last(&mut app).as_deref(), Some("ambient: storm on, rain off, night on; 0 picks, 0 left cover, 0 tier-0 woken"));
 }
 
@@ -444,15 +444,15 @@ fn promote_per_tick_is_live() {
     assert_eq!(AiPromoteSettings::default().config, PromoteConfig::default());
     assert_eq!(PROMOTE_TUNABLES.len(), 4);
     let mut app = App::new();
-    app.add_plugins((bevy::MinimalPlugins, sf_tunables_bevy::TunablesPlugin));
+    app.add_plugins((bevy::MinimalPlugins, ol_tunables_bevy::TunablesPlugin));
     app.insert_resource(Time::<Fixed>::from_hz(HZ));
     let mut app = with_shell(app, BIG, Views { seen_x: 0.0 });
     app.update();
     app.world_mut().resource_mut::<Time<bevy::time::Virtual>>().pause();
-    app.world_mut().write_message(sf_tunables_bevy::SetTunable::new(
+    app.world_mut().write_message(ol_tunables_bevy::SetTunable::new(
         "ai.tier.promote_per_tick",
         "1",
-        sf_tunables_bevy::SetBy::Console,
+        ol_tunables_bevy::SetBy::Console,
     ));
     app.update();
     assert_eq!(app.world().resource::<AiPromoteSettings>().config.per_tick, 1);
@@ -508,7 +508,7 @@ fn a_saved_tier_zero_store_loads_exactly_and_carries_on_identically() {
     b.world_mut().resource_mut::<Clock>().0 = a.world().resource::<Clock>().0;
     // Stale state the load must replace.
     store_state(&mut b, ActorKey(99), loc(1.0, 1.0));
-    // (The codec's byte round trip is `sf_ai`'s and `sf_save_bevy`'s test.)
+    // (The codec's byte round trip is `ol_ai`'s and `ol_save_bevy`'s test.)
     ai_load(b.world_mut(), saved.clone());
     // Every state with its due instant (the due index is `(due, key)` of exactly these).
     assert_eq!(ai_save(b.world()), Some(saved.clone()));
@@ -721,19 +721,19 @@ fn in_the_dark_every_waiting_entry_is_placed_in_one_tick() {
 
 // --- AI11c: tier 0 steps through `AiSchedules` --------------------------------------------------
 
-struct Only(ActorKey, sf_ai::ResolvedSchedule);
+struct Only(ActorKey, ol_ai::ResolvedSchedule);
 
-impl sf_ai::ScheduleRules for Only {
-    fn schedule_of(&self, actor: ActorKey) -> Option<&sf_ai::ResolvedSchedule> {
+impl ol_ai::ScheduleRules for Only {
+    fn schedule_of(&self, actor: ActorKey) -> Option<&ol_ai::ResolvedSchedule> {
         (actor == self.0).then_some(&self.1)
     }
 }
 
 #[test]
 fn tier_zero_pushes_the_window_pair_at_its_edge_through_ai_schedules() {
-    use sf_ai::{DayMinute, PlaceRef, ScheduleDef, WindowAct, WindowDef};
+    use ol_ai::{DayMinute, PlaceRef, ScheduleDef, WindowAct, WindowDef};
     let key = ActorKey(0x5C);
-    let cal = sf_calendar::CalendarView::new(&sf_calendar::Calendar::default()).unwrap();
+    let cal = ol_calendar::CalendarView::new(&ol_calendar::Calendar::default()).unwrap();
     // The clock starts at 01:00; the window 01:05-02:00 at x 40.
     let def = ScheduleDef {
         windows: vec![WindowDef {
@@ -745,7 +745,7 @@ fn tier_zero_pushes_the_window_pair_at_its_edge_through_ai_schedules() {
             act: WindowAct::Stay { radius_m: 3.0 },
         }],
     };
-    let sched = sf_ai::schedule::resolve(sf_records::RecordId::new("test.sched"), &def, &cal, |p| match p {
+    let sched = ol_ai::schedule::resolve(ol_records::RecordId::new("test.sched"), &def, &cal, |p| match p {
         PlaceRef::At(l) => Some(l.clone()),
         PlaceRef::Anchor(_) => None,
     })

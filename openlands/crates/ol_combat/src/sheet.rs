@@ -14,12 +14,12 @@ use std::collections::{BTreeMap, HashMap};
 use glam::Vec3;
 use serde::de::{self, Deserializer};
 use serde::{Deserialize, Serialize, Serializer};
-use sf_action::{
+use ol_action::{
     ActionClass, Category, ClassSet, ClockTime, Entry, Exit, ExitOn, ExitTo, Layer, LoadClass, LookRule, StickSide, MoveKind, MoveRule, MovesetKey, Origin, Owner, Prev, RuleKey, RuleSetBuilder, SlotInfo, SlotKey,
     SlotTable, SquareUp, TagId, TimeWarp, Window, WindowKind, WindowPolicy,
 };
 
-pub use sf_action::HitMask;
+pub use ol_action::HitMask;
 
 use crate::packet::{DAMAGE_TYPES, DamageSplit, DamageType};
 use crate::react::{ReactionTable, Side, Tier};
@@ -417,7 +417,7 @@ pub struct ReactionDef {
     /// window, the reaction plays out.
     #[serde(default)]
     pub free: Option<f32>,
-    /// A knockdown (C2c): the reaction is a physics takeover ([`sf_action::Owner::Physics`]).
+    /// A knockdown (C2c): the reaction is a physics takeover ([`ol_action::Owner::Physics`]).
     /// `slot` is the pose until the physics layer takes the body (and the pose it holds when
     /// none does; `rate` and `free` are unused), the fighter is invulnerable while down, and the
     /// hand-back plays this get-up.
@@ -900,7 +900,7 @@ pub fn compile(def: &SheetDef, clip_len: &dyn Fn(&str) -> Option<f32>) -> Result
             }
             // Whole ticks: `raise: 0.067` is the spec's 4 frames.
             #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss, clippy::cast_precision_loss)]
-            Some(g) => Some(GuardSpec { raise: ClockTime::from_ticks((g.raise * sf_action::TICK_HZ as f32).round() as u32), arc_cos: g.arc.to_radians().cos() }),
+            Some(g) => Some(GuardSpec { raise: ClockTime::from_ticks((g.raise * ol_action::TICK_HZ as f32).round() as u32), arc_cos: g.arc.to_radians().cos() }),
             None => None,
         };
         // Windows in move time.

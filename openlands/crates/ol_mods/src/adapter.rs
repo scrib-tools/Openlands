@@ -8,8 +8,8 @@ use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use sf_records::{RecordDb, SourceId};
-use sf_vfs::{SourceIndex, Vfs, VfsPath, VfsSource};
+use ol_records::{RecordDb, SourceId};
+use ol_vfs::{SourceIndex, Vfs, VfsPath, VfsSource};
 
 use crate::native::{TUNABLES_FOLDER, is_tunables_file};
 use crate::{IssueKind, ModId, ModIssue, ModManifest};

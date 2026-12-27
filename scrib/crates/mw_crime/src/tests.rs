@@ -1,9 +1,9 @@
 //! `A0` tests (crime-adapter.md "Tests"; synthetic refs and GMSTs, then the real install).
 
-use sf_crime::{LockConfig, LockState, ObjectLaw, Owner, Ownership, StandardLockRules, TrapState};
-use sf_ids::ActorKey;
-use sf_records::{RecordDb, RecordId, SourceId};
-use sf_world::PlacementId;
+use ol_crime::{LockConfig, LockState, ObjectLaw, Owner, Ownership, StandardLockRules, TrapState};
+use ol_ids::ActorKey;
+use ol_records::{RecordDb, RecordId, SourceId};
+use ol_world::PlacementId;
 use tes3::esp::{GameSetting, GameSettingValue};
 
 use crate::{MwCrimeGmst, RefLaw, RefLawCounts, RefLawRow, ZERO_LOCK, lock_from_content, ownership, trap_from_content};
@@ -124,7 +124,7 @@ pub(crate) fn install_db() -> Option<RecordDb> {
         eprintln!("no Morrowind install detected; skipping");
         return None;
     };
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).unwrap().vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).unwrap().vfs;
     Some(mw_records::load(&vfs, &install.game_files()).unwrap().db)
 }
 
@@ -154,6 +154,6 @@ fn gmst_fallbacks_match_the_install() {
 /// `OpenMW`'s use kinds: `Security_DisarmTrap` 0, `Security_PickLock` 1 (`loadskil.hpp:69-70`).
 #[test]
 fn security_use_kinds_follow_the_skill_record() {
-    assert_eq!(crate::security_use_kind(sf_crime::AttemptKind::Probe), 0);
-    assert_eq!(crate::security_use_kind(sf_crime::AttemptKind::Pick), 1);
+    assert_eq!(crate::security_use_kind(ol_crime::AttemptKind::Probe), 0);
+    assert_eq!(crate::security_use_kind(ol_crime::AttemptKind::Pick), 1);
 }

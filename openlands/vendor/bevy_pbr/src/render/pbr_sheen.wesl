@@ -1,4 +1,4 @@
-// superfargoth patch (own, PA-13: sheen)
+// openlands patch (own, PA-13: sheen)
 //! The soft bright edge of cloth: the light its fuzz of short fibres sends on, strongest where the cloth is seen from the side.
 //!
 //! Zeltner, Burley and Chiang 2022, "Practical Multiple-Scattering Sheen Using Linearly Transformed Cosines": the lobe is a

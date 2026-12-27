@@ -1,5 +1,5 @@
-# LF-A1: Vvardenfell's rock units for the geology map (`sf_worldgen::geology`, read by `scrib-worldgen geology`).
-# Specs: superfargoth/docs/specs/landforms.md "Data model" (fields), bevyrrowind/docs/specs/worldgen-adapter.md
+# LF-A1: Vvardenfell's rock units for the geology map (`ol_worldgen::geology`, read by `scrib-worldgen geology`).
+# Specs: openlands/docs/specs/landforms.md "Data model" (fields), scrib/docs/specs/worldgen-adapter.md
 # "Landforms (LF-A)" (units, regions, sources). Glue and checks: `mw_worldgen::geology`.
 #
 # Units are stand-ins for Vvardenfell's volcanic geology. Sources per value, in the comment after it:

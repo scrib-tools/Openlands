@@ -2,7 +2,7 @@
 
 Status: spec (2026-11-26); AN33 built 2026-12-01. Split from [combat-adapter.md](combat-adapter.md) on 2026-11-26 (size); quoted
 section names that are not in this file are sections of [combat-adapter.md](combat-adapter.md). Framework side:
-[combat.md](../../../superfargoth/docs/specs/combat.md) (sheets, windows), [action.md](../../../superfargoth/docs/specs/action.md)
+[combat.md](../../../openlands/docs/specs/combat.md) (sheets, windows), [action.md](../../../openlands/docs/specs/action.md)
 (motion owners). Rows: anim roadmap AN33, AN33b, AN34, AN35, AN37; combat roadmap C3b, C4, C6f. Inputs: AN32a (humanoids), AN32b
 (creatures).
 
@@ -22,8 +22,8 @@ Every combat slot ends with a Morrowind clip fallback (`ClipFallback::Clip`) unl
 Owner 2026-11-25 (anim decision 9): Morrowind's clips; UAL, Quaternius, Kimodo combat clips rejected. Input AN32a
 (humanoids; creatures: AN32b). Clip s from the section's `Start`; `.` = `mw.combat.clips.`. Today (V): UAL first, Morrowind
 as fallback (`sources.ron:335-545`); `<G>@<s>` = `Start`..last follow stop (`mw_graphs/src/source.rs:114-125`); one `rate`
-per move (`sf_action/src/step.rs:590-591`); no `Charge` kind (`windows.rs:32-48`); reactions whole, rate 1, no windows
-(`sf_combat/src/sheet.rs:646-690`).
+per move (`ol_action/src/step.rs:590-591`); no `Charge` kind (`windows.rs:32-48`); reactions whole, rate 1, no windows
+(`ol_combat/src/sheet.rs:646-690`).
 
 **Keys to a move (AN33).** Phases: anticipation `Start`..`Min Attack` (0.07-0.33 s), charge `Min Attack`..`Max Attack`
 (0.13-0.33), strike `Max Attack`..`Hit` (0.20-0.40), recovery = ONE `<Size> Follow Start`..`Stop` (0.20-0.53). The follow
@@ -45,28 +45,28 @@ Attack`..`Hit` (owner Q2 2026-11-25). The cook writes times only; `mv`, `tier`, 
 | `Step(.step.max_m, .step.stop_<kind>_m, .step.cone_deg)` (C4w; stop by the strike slot's swing kind, slash / thrust / chop, BG-123) | `Min Attack` | `Hit` |
 
 **Per-phase rate and accents (AN34).** Rate = clip s per played s, per phase, × the sheet `rate`. A monotone
-piecewise-linear `TimeWarp` (move time ↔ clip time) replaces the scalar in `Owner::Clip` (`sf_action/src/rule.rs:86-91`)
+piecewise-linear `TimeWarp` (move time ↔ clip time) replaces the scalar in `Owner::Clip` (`ol_action/src/rule.rs:86-91`)
 and `MoveSpec` (`sheet.rs:294`, `slot_at` 309-312, slot lengths 508); `MoveDef.phases: [(clip_s, rate)]`, absent = one
 rate. One map feeds root, slot progress, sweeps and both shells; montage slots already take the playhead from the action
-clock (`sf_anim_graph/src/instance.rs:756`). Windows are authored in clip time and converted at sheet load to move-time
-`ClockTime` (1/60000 s, `sf_action/src/ids.rs:84-104`): the 60 Hz tick sees move time only, a window opens on the first
+clock (`ol_anim_graph/src/instance.rs:756`). Windows are authored in clip time and converted at sheet load to move-time
+`ClockTime` (1/60000 s, `ol_action/src/ids.rs:84-104`): the 60 Hz tick sees move time only, a window opens on the first
 tick whose `(t0, t1]` reaches it; a rate change reloads the sheet (no bake). Defaults: light hit at 0.589 s (1H slash),
 0.378 (1H thrust), 0.567 (2H chop), 0.333 (spear thrust); ER R1 0.37 (dagger) to 0.63 s (spear) ("ER" = `AtomechLLC/
 game-animation-library` `frame-data/elden-ring.json`, patch 1.17.3, game files, 30 fps). **Accents** (presentation): the
 clip's `Max Attack` pose over its `Start` pose, weight to `.accent.antic` by `Max Attack` (held while charging), 0 at `Hit`;
 its `Hit` pose over `Max Attack`, peak `.accent.over` at `Hit`, out over `.accent.over_s`: two one-frame additive clips per
-section (`AdditiveBase::Time`, `sf_anim/src/cook.rs:114-119`), the graph's `Additive` node with a `Float` param, upper-body
-mask (`sf_anim_graph/src/asset.rs:385-392`).
+section (`AdditiveBase::Time`, `ol_anim/src/cook.rs:114-119`), the graph's `Additive` node with a `Float` param, upper-body
+mask (`ol_anim_graph/src/asset.rs:385-392`).
 
 **Reactions (AN35).** `Hit1-5` have no inner keys, direction or strength (U). Tier = clip + rate + free point (played s
 where `Cancel(Move, Dodge, Guard, Light, Heavy)` opens; idle, it plays out); lengths from Veloren's stuns 0.4 / 0.7 / 1.5 /
-3.0 s ("Poise (modern)"). Reaction entries are `(slot, rate, free_s)` (`sf_combat::ReactionDef`, AN35).
+3.0 s ("Poise (modern)"). Reaction entries are `(slot, rate, free_s)` (`ol_combat::ReactionDef`, AN35).
 
 | Tier | Clip | Rate | Free | Over it |
 |---|---|---|---|---|
 | Additive | none | - | - | `HitReact` springs (`asset.rs:1021`) |
 | Small | Hit1 front, Hit2 left, Hit3 right, Hit4 back (today's data) | 1.6 | 0.4 | `HitReact` gives the side |
-| Medium / Large | Hit5 | 1.2 / 0.75 | 0.7 / end (1.33) | Stagger tint ([physics-tint.md](../../../superfargoth/docs/specs/physics-tint.md) "Hits", AN41a) |
+| Medium / Large | Hit5 | 1.2 / 0.75 | 0.7 / end (1.33) | Stagger tint ([physics-tint.md](../../../openlands/docs/specs/physics-tint.md) "Hits", AN41a) |
 | Knockdown, Death | takeover ("Ragdoll routing"); refused or Classic: `Knockdown` 2.667 s, Death1-5 | 1 | end | get-up `Knockout@tail` |
 | Downed (C22), classic knockout | `Knockout`, loop 1.000-1.733 held while down | 1 | tail end | OpenMW loops while fatigue < 0 (`character.cpp` 421) |
 
@@ -81,7 +81,7 @@ Morrowind pose (AN37). **Ranged:** "Ranged weapons (C8b data)" is confirmed (bow
 **Sets:** one sheet per class. Female uses the male file; beast differs in HandToHand only (slash hit 0.600 vs 0.533; chop
 0.067 / 0.267 / 0.533 vs 0.133 / 0.333 / 0.667); first person in WeaponTwoHand chop only (hit 0.867 vs 0.800). Each set's
 clip cooks key-aligned: a piecewise retime from its own keys onto the male ones (new `ClipRules.retime`,
-`sf_anim/src/cook.rs:231`; identity when they match). Classic plays each set's own keys.
+`ol_anim/src/cook.rs:231`; identity when they match). Classic plays each set's own keys.
 
 **Missing moves (AN37 input).** AN37 key poses (Morrowind poses first, Kimodo too; owner Q1 2026-11-25): backstep, parry,
 riposte, kick, weapon guard 1H / 2H, `parried` (attacker; `Hit5` until then), jumping attack (C3c). Roll: UAL `Roll` (CB-6)
@@ -89,7 +89,7 @@ until beaten. Not needed: side dodge (roll + backstep, ER; UAL side hops rejecte
 (ER swings carry through a guard), a directional hit (`HitReact` over Hit1-5), a charged clip (`.rate.charge_heavy` + Large
 follow + accents), a running attack (the section from `Max Attack` + a run-in `Warp`, C3c), a get-up (`Knockout@tail`, AN-6).
 
-**As built (AN37 data + bake, 2026-12-01).** Nine `PoseSeq` RON moves in `bevyrrowind/base/animation/poses/` (builtin VFS layer
+**As built (AN37 data + bake, 2026-12-01).** Nine `PoseSeq` RON moves in `scrib/base/animation/poses/` (builtin VFS layer
 `animation/poses/<name>.pose.ron`, a mod replaces one): `backstep` (0.5 s, 1.4 m back), `parry_1h`, `riposte_1h` (0.8 m lunge),
 `kick`, `guard_1h`, `guard_2h` (from `Idle2c`), `guard_shield` (`Shield` at 0.333), `parried`, `jump_attack_1h` (1.6 m, 0.45 m
 up); bases are Morrowind clips (`Idle1h`, `WeaponOneHand@<swing>.strike` first and last frame). Graph clip `pose:<name>` →
@@ -133,7 +133,7 @@ time (rate 1, `Charge` waits for C3b); six `mw.combat.*` tunables. `mw_graphs::a
 
 **As built (AN34 warp, 2026-12-01).** `CookedAttack.phases` = antic from 0, charge from `Min Attack`, strike from `Max
 Attack`, recovery from `Hit` at `.rate.*` (an empty phase dropped); `apply` writes them as `MoveDef.phases`, the sheet
-converts the cooked clip-time windows through `sf_action::TimeWarp`. Tests (`mw_combat` windows): hit at 0.589 / 0.378 /
+converts the cooked clip-time windows through `ol_action::TimeWarp`. Tests (`mw_combat` windows): hit at 0.589 / 0.378 /
 0.567 / 0.333 s; a cooked `light1` compiles slot ends, hit row and `slot_at` through the warp. Accents: AN34b below.
 
 **As built (AN34b accents, 2026-12-01).** `<G>@<s>.antic` / `.over` (`mw_graphs::attack_part`, the bake's `GroupInfo.attack_parts`,
@@ -156,7 +156,7 @@ phase rate 1, hit feel switch, the cook's `windows` + `accent` params); `retune_
 `mw.combat.clips.*` + `.accent.*` tunables registered live. Tests: `the_combat_tuning_re_cooks_the_sheet_in_play`, the lab's
 key test and `real_install_the_sparring_gate_is_reachable`. Owner check CB-1r.
 
-**As built (AN35, 2026-12-01).** Sheet entries are `sf_combat::ReactionDef { slot, rate, free }` (`reactions`, `guard_hit`,
+**As built (AN35, 2026-12-01).** Sheet entries are `ol_combat::ReactionDef { slot, rate, free }` (`reactions`, `guard_hit`,
 `guard_break`): the forced move plays at `TimeWarp::uniform(rate)`, a `Cancel(REACTION_FREE)` window from `free` to the end
 (none past the end: a warning), regeneration from `free`. `mw_combat::react::cook_reactions` (from `windows::cook_sheet`,
 `WindowParams.react`, live in the gate; `Raw` = rate 1) fills Small / Medium / Large by tier and `guard_hit` at `.block.rate`.
@@ -200,7 +200,7 @@ follows. `.` = `mw.combat.clips.`; tactics and the lunge rule: combat-adapter.md
 
 Attack clips (2026-11-26): Bevy 0.20's `ActiveAnimation` has one `speed` per clip (`bevy_animation-0.20.0/src/lib.rs:526,
 677-682`), no warp inside a clip; our
-montage slots take the playhead from the action clock, so the warp is ours, in `sf_action`/`sf_combat`. crates.io: no
+montage slots take the playhead from the action clock, so the warp is ours, in `ol_action`/`ol_combat`. crates.io: no
 crate maps text keys to gameplay windows. OpenMW `character.cpp` @ `4e718b5`: the key semantics (classic seam).
 ReAnimation (github.com/fallchildren/OpenMWReAnimation): alternates keep the vanilla keys driving timing, as here.
 

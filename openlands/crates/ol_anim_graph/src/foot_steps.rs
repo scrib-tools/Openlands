@@ -7,14 +7,14 @@
 //! those of ALS-Refactored (commit 2520189). Ideas only, no code taken over.
 
 use glam::{Quat, Vec3};
-use sf_anim::ModelPose;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_anim::ModelPose;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
 
 use crate::asset::FootGuards;
 use crate::compiled::Leg;
 use crate::procedural::{LegState, ProceduralCx, Spring, horizontal, kept, rise_cap, yaw_about_y};
 
-// spec: superfargoth/docs/specs/foot-steps.md
+// spec: openlands/docs/specs/foot-steps.md
 /// `anim.steps.on`: [`StepTuning::on`]. Off until the owner's look and cost.
 pub const STEPS_ON: Def<bool> = def!(bool "anim.steps.on" = false)
     .help("A standing foot that has to go elsewhere (a stop, a turn on the spot) steps there instead of gliding")

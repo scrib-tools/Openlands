@@ -1,5 +1,5 @@
 //! The path query service on the fixed tick (nav.md "Routing", "Query service"; NV6):
-//! [`NavQueryPlugin`] runs [`sf_nav::QueryService`] against [`NavMeshes`] once per fixed tick.
+//! [`NavQueryPlugin`] runs [`ol_nav::QueryService`] against [`NavMeshes`] once per fixed tick.
 //!
 //! - Callers (the AI's `MoveTo`, AI6) hold [`NavQueries`]: [`NavQueries::request`] stamps the
 //!   current tick and returns the [`RequestId`]; [`NavQueries::take`] hands the reply over once it
@@ -31,13 +31,13 @@ use std::time::Instant;
 use bevy_app::{App, FixedFirst, FixedUpdate, Plugin};
 use bevy_ecs::prelude::*;
 use bevy_tasks::ComputeTaskPool;
-use sf_ids::ActorKey;
-use sf_nav::{
+use ol_ids::ActorKey;
+use ol_nav::{
     FullCoverage, NavCoverage, PathPriority, PathQuery, PathReply, QueryBudget, QueryService, QueryTotals,
     RequestId, TickBatch,
 };
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::{BakedNavRing, NavCounters, NavMeshes, NavSystems};
 
@@ -292,7 +292,7 @@ fn run_queries(
 }
 
 /// One task per slice on the compute pool (serial when there is no pool).
-fn run_parallel(batch: &mut TickBatch, backend: &dyn sf_nav::NavBackend) {
+fn run_parallel(batch: &mut TickBatch, backend: &dyn ol_nav::NavBackend) {
     let Some(pool) = ComputeTaskPool::try_get() else {
         batch.run_serial(backend);
         return;

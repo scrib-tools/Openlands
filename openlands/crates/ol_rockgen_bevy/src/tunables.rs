@@ -3,7 +3,7 @@
 //! change); the LOD distances apply when a rock spawns. The hex-tiling defaults are the terrain's
 //! (`terrain.hex_tiling.*`, Mikkelsen 2022), so rocks and ground break up their repeats the same way.
 
-use sf_tunables::{AnyDef, Def, Lifetime, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Lifetime, Source, Unit, def};
 
 pub const BLEND_SHARPNESS: Def<f32> = def!(float "rockgen.material.blend_sharpness" = 6.0)
     .range(1.0, 16.0)

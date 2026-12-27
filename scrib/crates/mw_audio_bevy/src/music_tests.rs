@@ -11,16 +11,16 @@ use bevy_ecs::prelude::*;
 use bevy_time::TimeUpdateStrategy;
 use mw_boot_bevy::hot_reload::LiveRecords;
 use mw_game_core::player::HOST_KEY;
-use sf_ai::PerceptTarget;
-use sf_ai::combat::{CombatMethod, CombatTarget};
-use sf_ai_bevy::combat::AiCombat;
-use sf_audio_bevy::{AudioEvent, Music, MusicVoice};
-use sf_controller_bevy::{Dormant, Held};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_vfs::{MemSource, Vfs};
+use ol_ai::PerceptTarget;
+use ol_ai::combat::{CombatMethod, CombatTarget};
+use ol_ai_bevy::combat::AiCombat;
+use ol_audio_bevy::{AudioEvent, Music, MusicVoice};
+use ol_controller_bevy::{Dormant, Held};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_vfs::{MemSource, Vfs};
 
 /// Seconds a frame.
 const FRAME_S: f32 = 1.0;
@@ -33,7 +33,7 @@ fn mood(id: &str, value: &str) -> String {
 fn records(more: &str) -> Arc<RecordDb> {
     let mut db = RecordDb::new();
     mw_records::register_kinds(&mut db).unwrap();
-    sf_audio::register_kinds(&mut db).unwrap();
+    ol_audio::register_kinds(&mut db).unwrap();
     let src = db.add_source("test", &[]);
     for text in [mw_base::GAME.text("records/music.ron"), format!("[{more}]")] {
         let outcome = apply_record_file(&mut db, src, &text, RecordFormat::Ron).unwrap();
@@ -47,7 +47,7 @@ fn app(on: bool) -> App {
     let src = files.iter().fold(MemSource::new("test"), |src, f| src.with(&format!("music/{f}.mp3"), "no sound"));
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, TunablesPlugin)).insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f32(FRAME_S)));
-    app.add_message::<sf_anim_bevy::AnimEvent>();
+    app.add_message::<ol_anim_bevy::AnimEvent>();
     crate::add(&mut app, Some(records("")), &Arc::new(Vfs::builder().mount(src).build()));
     app.finish();
     app.cleanup();
@@ -109,7 +109,7 @@ fn a_fight_starts_and_ends_battle_music() {
 fn off_nothing_but_the_explore_music_plays() {
     let mut app = app(false);
     fighter(&mut app, PLAYER);
-    app.world_mut().spawn(sf_death_bevy::Dead);
+    app.world_mut().spawn(ol_death_bevy::Dead);
     seconds(&mut app, 3);
     assert_eq!(playing(&app), Some("explore"));
     // Live, both ways.
@@ -152,7 +152,7 @@ fn npcs_fighting_each_other_do_not() {
 fn player_death_plays_once() {
     let mut app = app(true);
     fighter(&mut app, PLAYER);
-    app.world_mut().spawn(sf_death_bevy::Dead);
+    app.world_mut().spawn(ol_death_bevy::Dead);
     started(&mut app);
     app.update();
     assert_eq!(started(&mut app), ["music/special/mw_death.mp3"], "over the fight's");

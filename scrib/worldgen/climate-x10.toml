@@ -1,7 +1,7 @@
 # WG-E1: climate of the "same map at 10x" island (guide x10hs-b2w: 3329 x 3073 samples at 18.288 m, 60.9 x 56.2 km,
-# 31.9 % land, summit 5.5 km). Spec: superfargoth/docs/specs/worldgen.md stage 6. Code: sf_worldgen::climate,
+# 31.9 % land, summit 5.5 km). Spec: openlands/docs/specs/worldgen.md stage 6. Code: ol_worldgen::climate,
 # climate_map. Run from the repo root:
-#   target/release/scrib-worldgen climate --base <guide> --params bevyrrowind/worldgen/climate-x10.toml --out <dir>
+#   target/release/scrib-worldgen climate --base <guide> --params scrib/worldgen/climate-x10.toml --out <dir>
 # Every value: { v, unit, min, max, source }. `Guess` = tuned on numbers only (WG-E1c3b, docs/ledger/worldgen.md
 # 2026-11-26), the owner's look settles them. Values not listed as tuned below are the framework defaults.
 #

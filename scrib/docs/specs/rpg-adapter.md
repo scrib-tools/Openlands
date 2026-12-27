@@ -1,14 +1,14 @@
 # Morrowind RPG adapter (`mw_rpg`)
 
 Status: **implemented** (rpg-core slice 2, 2026-10-21; result scripts W3, 2026-10-23, see
-"As built (W3)"). Framework spec: `../superfargoth/docs/specs/rpg.md` (`sf_rpg`). Roadmap: Phase 2.4.
+"As built (W3)"). Framework spec: `../openlands/docs/specs/rpg.md` (`ol_rpg`). Roadmap: Phase 2.4.
 Behaviour reference: OpenMW (GPL, fine in this repo) and UESP's Morrowind modding pages. The
 "verify" marks below are resolved in "OpenMW findings" at the end; where they disagree, the
 findings (and the code) win.
 
 ## Goal
 
-Map Morrowind's dialogue database (DIAL/INFO), journal topics, items and equipment onto `sf_rpg`,
+Map Morrowind's dialogue database (DIAL/INFO), journal topics, items and equipment onto `ol_rpg`,
 evaluate INFO filters, expand text macros, and hand result scripts to the script runtime, so the
 Phase 2 acceptance flow runs: talk to Fargoth → his ring → journal entry → save/load.
 
@@ -98,9 +98,9 @@ ignored, so the topic shows and the refusal applies; verify).
 
 After a `Line` output the host runs the INFO's `script_text` as the speaker (scripting-adapter.md
 rule 9), context player = the talking player. Results run in `mw_script`'s native interpreter
-over the W1 AST (the Luau translation W1/W2 is superseded by the interpreter, DQ-1 2026-11-25: scripting-adapter.md); the runner binds these functions to `sf_rpg` commands and session callbacks:
+over the W1 AST (the Luau translation W1/W2 is superseded by the interpreter, DQ-1 2026-11-25: scripting-adapter.md); the runner binds these functions to `ol_rpg` commands and session callbacks:
 
-| MWScript | `sf_rpg` |
+| MWScript | `ol_rpg` |
 |---|---|
 | `Journal id n` | `SetStage { quest: id, stage: n, flags from INFO n (QSTF/QSTR), entry: INFO n text }` |
 | `SetJournalIndex id n` / `GetJournalIndex id` | `SetStage` without entry / `QuestLog::stage` |
@@ -158,7 +158,7 @@ choices offered → choose 2 without the ring → response 3 → give the player
 
 ## Quests (DQ-18)
 
-Maps journal topics onto the framework quest model (`superfargoth/docs/specs/quests.md`). Behaviour from OpenMW
+Maps journal topics onto the framework quest model (`openlands/docs/specs/quests.md`). Behaviour from OpenMW
 `apps/openmw/mwdialogue/quest.cpp`, `journalimp.cpp`, `apps/openmw/mwgui/journalviewmodel.cpp` at 4e718b50.
 
 - **`QuestDb` from `MwJournalDb`** (`mw_rpg/src/db.rs:46`): one `QuestDef` per journal topic. `name` = its `QSTN`
@@ -185,7 +185,7 @@ Maps journal topics onto the framework quest model (`superfargoth/docs/specs/que
 
 ## Rule compilation (DQ-24) and Voice barks (DQ-25)
 
-Maps INFO filters onto the framework rule database (`superfargoth/docs/specs/dialogue-rules.md`). Behaviour from
+Maps INFO filters onto the framework rule database (`openlands/docs/specs/dialogue-rules.md`). Behaviour from
 OpenMW `apps/openmw/mwdialogue/filter.cpp` (`testActor` :83, `testPlayer` :166, `testSelectStructs` :209,
 `testDisposition` :218, `list` :736-786) and `dialoguemanagerimp.cpp` (greeting :168-175, topic list :352-358,
 service refusal :597-603, `say` :625-664) at 4e718b50.
@@ -238,7 +238,7 @@ for NPCs swimming and for knocked-down actors, shows the subtitle, plays the INF
 the actor (:625-664). As built: `mw_audio/src/voice.rs` `select` (first INFO through `MwDialogueRules`, no choice
 pending) and `VoiceDirector::begin` (one line per actor). DQ-25b: `select` becomes a `Best` query with
 `event.choice = 0` (OpenMW; the test counts INFOs whose pick changes), the voice INFO's result script runs as the
-speaker, and `VoiceDirector` stays the one-line gate behind `sf_rpg::barks`.
+speaker, and `VoiceDirector` stays the one-line gate behind `ol_rpg::barks`.
 
 | Voice DIAL | Concept | OpenMW trigger (4e718b50) | Our emitter |
 |---|---|---|---|
@@ -274,7 +274,7 @@ arrest hand-off (`TalkRequest`): [dialogue-crime-hooks.md](dialogue-crime-hooks.
 
 ## Presentation (DQ-26)
 
-Framework: `superfargoth/docs/specs/dialogue-presentation.md`. **Presets:** Classic = `Classic` presenter (today's
+Framework: `openlands/docs/specs/dialogue-presentation.md`. **Presets:** Classic = `Classic` presenter (today's
 window, camera on the player, talk from voice loudness); Modern Morrowind = `Cinematic`. **Topics** are the choice
 panel (services, then known topics in name order, Goodbye); a result script's `Choice` replaces them, as in the
 window. Keywords stay clickable in subtitles (same `TopicLinker`, OpenMW rules below). **Voiced vs text:** INFOs with a
@@ -346,7 +346,7 @@ a raw `mw.raw.<n>` fallback for ids the dotted form cannot carry: 0 on the insta
 ~0.17 s; equivalence exact over 902,268 queries (142 speakers x 3 states x every topic), 0.70 µs/query vs 2.51 for
 `accepts` (debug test build).
 
-**DQ-24b (2026-12-01).** `sf_rpg::DialogueRules` gained `select` / `select_greeting` (default: the first-accepted
+**DQ-24b (2026-12-01).** `ol_rpg::DialogueRules` gained `select` / `select_greeting` (default: the first-accepted
 scan; `DialogueDb::select*` delegate), so the session, `available_topics` and `choose` need no change. `mw_rpg::
 MwRuleDialogue` (`rule_dialogue.rs`) answers them, `fallback` (Info Refusal), `speaker_answers` and `service_refusal`
 with rule queries (`MwRules::topic_pick` / `info_refusal`); text and `accepts` stay on `MwDialogueRules`, the oracle.

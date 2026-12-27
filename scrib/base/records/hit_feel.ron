@@ -1,4 +1,4 @@
-// What a landed hit feels and looks like (`sf.combat.hit_feel`, superfargoth/docs/specs/combat-hit-feel.md "Data"). A dev build takes a
+// What a landed hit feels and looks like (`sf.combat.hit_feel`, openlands/docs/specs/combat-hit-feel.md "Data"). A dev build takes a
 // saved file at the next hit. One more material is one more row, under any id; which effect a row names is a Guess until the owner looked.
 //
 // `class`: the attacker's weapon weight (light, medium, heavy, unarmed); `tier`: Additive, Small, Medium, Large, Knockdown, Death;

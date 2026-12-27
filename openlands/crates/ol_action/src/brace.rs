@@ -43,7 +43,7 @@
 //! +X the character's left), meters.
 
 use glam::{Mat3, Quat, Vec3};
-use sf_controller::{CharacterFrame, GroundHit, GroundProbe, ProbeQuery};
+use ol_controller::{CharacterFrame, GroundHit, GroundProbe, ProbeQuery};
 
 use crate::grip::{LEFT, RIGHT};
 
@@ -117,7 +117,7 @@ pub struct BraceBody {
 }
 
 /// A hand's palm axes in the hand joint's own frame (unit, orthogonal), from the rig's rest
-/// pose (e.g. `sf_character::RigMap::palm_axes`).
+/// pose (e.g. `ol_character::RigMap::palm_axes`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PalmFrame {
     /// Direction the fingers point.

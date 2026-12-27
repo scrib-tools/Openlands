@@ -1,9 +1,9 @@
-//! `bevyrrowind mods ...`: inspects and edits profiles. The profile loading every command goes
+//! `scrib mods ...`: inspects and edits profiles. The profile loading every command goes
 //! through (`--profile`, `--user-data`) lives in `mw_boot_bevy::mods` (app-split.md slice 2).
 
 use clap::Subcommand;
 use mw_install::MorrowindInstall;
-use sf_mods::ModId;
+use ol_mods::ModId;
 
 use mw_boot_bevy::mods::{load, open};
 
@@ -41,16 +41,16 @@ fn id(raw: &str) -> Result<ModId> {
 /// Whether the last bake ran with this profile fingerprint, and ended with nothing left to look at again.
 fn bake_status(install: &MorrowindInstall, fingerprint: &[u8; 32]) -> String {
     let Ok(root) = mw_boot_bevy::bake::cache_root(None) else { return "no bake cache".into() };
-    let Ok(store) = sf_bake::Store::open(&root) else { return "no bake cache".into() };
+    let Ok(store) = ol_bake::Store::open(&root) else { return "no bake cache".into() };
     let profile = mw_bake::profile_name(install);
     match store.profile_fingerprint(&profile) {
         Some(stored) if stored.0 == *fingerprint && !store.has_finish(&profile) => {
-            "baked, but something failed or could not be read (`bevyrrowind bake` looks again)".into()
+            "baked, but something failed or could not be read (`scrib bake` looks again)".into()
         }
         Some(stored) if stored.0 == *fingerprint => "up to date".into(),
-        Some(_) if store.ended_without(&profile, &sf_bake::Digest(*fingerprint)) => "up to date, but for what was left for later (`bevyrrowind bake` makes it)".into(),
-        Some(_) => "stale (run `bevyrrowind bake`)".into(),
-        None => "no fingerprint stored (run `bevyrrowind bake`)".into(),
+        Some(_) if store.ended_without(&profile, &ol_bake::Digest(*fingerprint)) => "up to date, but for what was left for later (`scrib bake` makes it)".into(),
+        Some(_) => "stale (run `scrib bake`)".into(),
+        None => "no fingerprint stored (run `scrib bake`)".into(),
     }
 }
 
@@ -71,7 +71,7 @@ pub fn run(install: &MorrowindInstall, command: ModsCommand) -> Result {
             let mods = open(install, false)?;
             let loaded = load(&mods);
             for (i, m) in loaded.mods.iter().enumerate() {
-                let layers: Vec<&str> = m.layers.clone().map(|s| loaded.vfs.source(sf_vfs::SourceIndex(s)).label()).collect();
+                let layers: Vec<&str> = m.layers.clone().map(|s| loaded.vfs.source(ol_vfs::SourceIndex(s)).label()).collect();
                 println!("{i:>3}  {:<28} {}", m.id().as_str(), layers.join(", "));
             }
             Ok(())
@@ -82,7 +82,7 @@ pub fn run(install: &MorrowindInstall, command: ModsCommand) -> Result {
             let only = only.as_deref().map(id).transpose()?;
             print!("{}", loaded.render_report(only.as_ref(), conflicts));
             let fingerprint = mods.fingerprint(&loaded);
-            let hex = sf_bake::Digest(fingerprint).hex();
+            let hex = ol_bake::Digest(fingerprint).hex();
             println!("\nprofile fingerprint {}…: bake {}", &hex[..12], bake_status(install, &fingerprint));
             Ok(())
         }
@@ -90,7 +90,7 @@ pub fn run(install: &MorrowindInstall, command: ModsCommand) -> Result {
             let mut mods = open(install, false)?;
             let new = id(&raw)?;
             if mods.repo.get(&new).is_none() {
-                return Err(format!("no installed mod {new} (see `bevyrrowind mods list`)").into());
+                return Err(format!("no installed mod {new} (see `scrib mods list`)").into());
             }
             let profile = &mut mods.profile;
             profile.enabled.retain(|m| *m != new);

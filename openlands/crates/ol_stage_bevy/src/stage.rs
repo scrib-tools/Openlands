@@ -16,17 +16,17 @@ use bevy_time::{Real, Time};
 use bevy_transform::components::{GlobalTransform, Transform};
 use bevy_ui::ComputedNode;
 use bevy_ui_render::prelude::MaterialNode;
-use sf_character_bevy::{OnStage, StageCopy};
-use sf_picture_bevy::{DrawProbe, Lamp, LightSet};
-use sf_texture_bevy::TextureStreamer;
-use sf_tunables_bevy::Tunables;
-use sf_view_bevy::{Offscreen, stage_layers};
+use ol_character_bevy::{OnStage, StageCopy};
+use ol_picture_bevy::{DrawProbe, Lamp, LightSet};
+use ol_texture_bevy::TextureStreamer;
+use ol_tunables_bevy::Tunables;
+use ol_view_bevy::{Offscreen, stage_layers};
 
 use crate::look::{Look, StageMaterial};
 use crate::shot::{Damped, StageLens, StageShot};
 use crate::tunables::Rules;
 
-/// After the game's cameras (`sf_diag_bevy` takes the lowest for the main view), before the picture studio's.
+/// After the game's cameras (`ol_diag_bevy` takes the lowest for the main view), before the picture studio's.
 const ORDER: isize = 99; // tunables: const (layout: camera order)
 /// Nothing of a body is nearer to a shot's eye, or further from it.
 pub(crate) const NEAR: f32 = 0.05; // tunables: const (layout: the stage holds one body)

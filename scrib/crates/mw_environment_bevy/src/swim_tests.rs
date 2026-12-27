@@ -1,8 +1,8 @@
 //! FL-5c2: movers in a guide river over flat ground swim and drift with its flow; flyers, dry ground and
 //! leaving the water behave; `fSwimHeightScale` reaches the bound rule.
 //!
-//! The ground probe is an empty `Physics` (no hits): the flat-ground probe of `sf_controller_bevy`'s tests
-//! needs `sf_controller`'s probe types, which this crate does not depend on. Nothing here needs ground: a
+//! The ground probe is an empty `Physics` (no hits): the flat-ground probe of `ol_controller_bevy`'s tests
+//! needs `ol_controller`'s probe types, which this crate does not depend on. Nothing here needs ground: a
 //! swimmer and a flyer have no gravity, a dry walker just falls, still `Ground`.
 #![allow(clippy::float_cmp)] // exact: tunable values copied through
 
@@ -12,14 +12,14 @@ use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use glam::{DVec3, Vec3};
-use sf_action_bevy::ActionBody;
-use sf_controller_bevy::{Locomotion, LocomotionIntent, MoveIntent, Mover, MoverMode, MoverParams, SfControllerPlugin};
-use sf_coords::WorldPos;
-use sf_physics_bevy::Physics;
-use sf_tunables_bevy::TunablesPlugin;
-use sf_water::{JoinSettings, WaterWorld, WorldspaceWater};
-use sf_world_bevy::ActiveWorldspace;
-use sf_worldgen::water::{GuideWater, River};
+use ol_action_bevy::ActionBody;
+use ol_controller_bevy::{Locomotion, LocomotionIntent, MoveIntent, Mover, MoverMode, MoverParams, OlControllerPlugin};
+use ol_coords::WorldPos;
+use ol_physics_bevy::Physics;
+use ol_tunables_bevy::TunablesPlugin;
+use ol_water::{JoinSettings, WaterWorld, WorldspaceWater};
+use ol_world_bevy::ActiveWorldspace;
+use ol_worldgen::water::{GuideWater, River};
 
 use super::{SwimSettings, add};
 use crate::water::Water;
@@ -62,7 +62,7 @@ fn app(swim_height_scale: Option<f32>) -> App {
     app.add_plugins((TimePlugin, TunablesPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(frame))
         .insert_resource(Time::<Fixed>::from_duration(frame))
-        .add_plugins(SfControllerPlugin::<Physics>::default())
+        .add_plugins(OlControllerPlugin::<Physics>::default())
         .init_resource::<Physics>()
         .insert_resource(ActiveWorldspace::default())
         .insert_resource(Water { world, time: 0.0 })
@@ -145,7 +145,7 @@ fn a_flooded_interior_swims() {
     run_ticks(&mut app, 1);
     let loco = |app: &App, e: Entity| app.world().get::<ActionBody>(e).expect("the body").loco.clone();
     let wet_loco = loco(&app, wet);
-    // `surface` is the water over the feet (`sf_water::swim::SwimMedium::surface`): 2.0 - 0.4.
+    // `surface` is the water over the feet (`ol_water::swim::SwimMedium::surface`): 2.0 - 0.4.
     assert!(matches!(wet_loco.mode, MoverMode::Swim { surface } if (surface - 1.6).abs() <= 1e-3), "{:?}", wet_loco.mode);
     assert_eq!(wet_loco.current, Vec3::ZERO, "a still pool: no current");
     assert_eq!(loco(&app, dry).mode, MoverMode::Ground, "feet on the level: dry");
@@ -195,8 +195,8 @@ fn swim_height_scale_sets_enter_fraction() {
 /// A mod's line stands over the game setting, and gives it back when it is removed.
 #[test]
 fn a_removed_line_gives_the_game_setting_back() {
-    use sf_tunables_bevy::Tunables;
-    use sf_tunables_bevy::sf_tunables::presets::{RecordValue, TunableRecord, reload_mod_values};
+    use ol_tunables_bevy::Tunables;
+    use ol_tunables_bevy::ol_tunables::presets::{RecordValue, TunableRecord, reload_mod_values};
     let mut a = app(Some(0.9));
     let line = TunableRecord { value: RecordValue::Float(0.5), source: String::new(), at: String::new() };
     let mut seen = Vec::new();

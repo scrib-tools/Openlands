@@ -18,7 +18,7 @@ use bevy_ecs::prelude::*;
 use bevy_math::IVec3;
 use bevy_transform::components::Transform;
 use big_space::prelude::CellCoord;
-use sf_world::{AnchorRole, Location, Partition};
+use ol_world::{AnchorRole, Location, Partition};
 
 use crate::coords::from_grid;
 use crate::stream::{ActiveWorldspace, StreamingAnchor, WorldspaceRecords};
@@ -62,8 +62,8 @@ pub fn track_player_place(
 mod tests {
     use bevy_app::{App, Update};
     use bevy_math::{DVec3, IVec3};
-    use sf_coords::WorldPos;
-    use sf_world::{Partition, Worldspace, WorldspaceId};
+    use ol_coords::WorldPos;
+    use ol_world::{Partition, Worldspace, WorldspaceId};
 
     use super::*;
     use crate::coords::to_grid;

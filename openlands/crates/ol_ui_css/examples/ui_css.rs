@@ -1,10 +1,10 @@
 //! A menu styled by three mod sheets in load order (ROADMAP M5 U2 Verify).
 //!
-//! `cargo run -p sf_ui_css --example ui_css --features bevy/file_watcher` opens a window (the
+//! `cargo run -p ol_ui_css --example ui_css --features bevy/file_watcher` opens a window (the
 //! feature turns on hot reload; Cargo.toml says why it's on the command line). The mods are
 //! `base_ui` (look and tokens), `bright_buttons` (loads later, so its button colour wins) and `broken_mod` (one
 //! invalid value, reported against it in the HUD). Edit
-//! `crates/sf_ui_css/examples/assets/ui/bright_buttons/style.css` and save: the menu restyles.
+//! `crates/ol_ui_css/examples/assets/ui/bright_buttons/style.css` and save: the menu restyles.
 //! Arrows/d-pad move focus; using a gamepad switches the root `input` attribute and the focus ring.
 //!
 //! `--autotest [dir]` works on a temporary copy of the assets: it waits for the styled menu and the
@@ -20,12 +20,12 @@ use bevy::prelude::*;
 use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy::ui_widgets::Button;
 use bevy_enhanced_input::prelude::EnhancedInputPlugin;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_ui::{UiRegistry, register_kinds};
-use sf_ui_bevy::{
-    InputMode, ScreenStackRes, SfUiPlugin, UiDefaultFocus, UiFocusable, UiRegistryRes, UiScreenRoot,
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_ui::{UiRegistry, register_kinds};
+use ol_ui_bevy::{
+    InputMode, ScreenStackRes, OlUiPlugin, UiDefaultFocus, UiFocusable, UiRegistryRes, UiScreenRoot,
 };
-use sf_ui_css::{UiClass, UiCssPlugin, UiCssReport, UiCssSheets, UiCssSourcePlugin};
+use ol_ui_css::{UiClass, UiCssPlugin, UiCssReport, UiCssSheets, UiCssSourcePlugin};
 
 const SCREENS: &str = r#"
 [[define]]
@@ -76,7 +76,7 @@ fn main() -> AppExit {
         DefaultPlugins
             .set(WindowPlugin {
                 primary_window: Some(Window {
-                    title: "sf_ui_css: ui_css".into(),
+                    title: "ol_ui_css: ui_css".into(),
                     ..default()
                 }),
                 ..default()
@@ -86,12 +86,12 @@ fn main() -> AppExit {
                 ..default()
             }),
         EnhancedInputPlugin,
-        SfUiPlugin,
+        OlUiPlugin,
         UiCssPlugin,
     ))
     .insert_resource(UiRegistryRes(registry))
     .insert_resource(stack)
-    // In a game: `sf_ui_css::mods_from_profile(&loaded)`, i.e. each mod's `[ui] styles` in load order.
+    // In a game: `ol_ui_css::mods_from_profile(&loaded)`, i.e. each mod's `[ui] styles` in load order.
     .insert_resource(UiCssSheets {
         mods: [
             ("base_ui", "ui/base_ui/style.css"),

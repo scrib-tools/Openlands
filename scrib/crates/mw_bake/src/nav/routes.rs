@@ -1,5 +1,5 @@
-//! The Morrowind [`RouteSource`] of `nav.routes` (`NV12c2`; `bevyrrowind/docs/specs/ai-adapter.md`
-//! "Route source", `superfargoth/docs/specs/nav.md` "Route graph").
+//! The Morrowind [`RouteSource`] of `nav.routes` (`NV12c2`; `scrib/docs/specs/ai-adapter.md`
+//! "Route source", `openlands/docs/specs/nav.md` "Route graph").
 //!
 //! One [`RouteInput`] for the exterior worldspace; interiors (those that behave like exteriors
 //! too) give none.
@@ -28,13 +28,13 @@ use mw_ai::nav::{DOOR_APPROACH_M, approach_point};
 use mw_ai::pathgrid::{CellKey, PathGraph, PathGrids};
 use mw_world::convert::{CELL_UNITS, UNIT_METERS_F64};
 use mw_world::ids;
-use sf_bake::{BakeError, Baker, PlanCx, ProductKey, RunCx};
-use sf_coords::WorldPos;
-use sf_nav::{EdgeKind, LinkSide, RouteBuildRules, RouteNodeKind};
-use sf_nav_bake::{RouteBake, RouteInput, RouteSource, decode_routes};
-use sf_records::RecordDb;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_world::{DoorLink, LinkEnd, LinkId, WorldspaceId};
+use ol_bake::{BakeError, Baker, PlanCx, ProductKey, RunCx};
+use ol_coords::WorldPos;
+use ol_nav::{EdgeKind, LinkSide, RouteBuildRules, RouteNodeKind};
+use ol_nav_bake::{RouteBake, RouteInput, RouteSource, decode_routes};
+use ol_records::RecordDb;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_world::{DoorLink, LinkEnd, LinkId, WorldspaceId};
 use tes3::esp::Cell;
 
 #[cfg(test)]

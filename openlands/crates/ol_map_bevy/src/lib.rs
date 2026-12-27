@@ -1,4 +1,4 @@
-//! Bevy shell for [`sf_map`] (`docs/specs/map.md` "Reveal and discovery (MAP1)", slice `MAP1b`).
+//! Bevy shell for [`ol_map`] (`docs/specs/map.md` "Reveal and discovery (MAP1)", slice `MAP1b`).
 //! Headless: no screen, no compass, nothing wired into a game here.
 //!
 //! - **State:** [`MapRevealRes`] holds the core's [`MapReveal`] (host state, saved) and is the
@@ -21,20 +21,20 @@ use std::collections::BTreeMap;
 use bevy_app::{App, FixedUpdate, Plugin};
 use bevy_ecs::prelude::*;
 use glam::Vec2;
-use sf_ids::PlayerId;
-use sf_map::{
+use ol_ids::PlayerId;
+use ol_map::{
     DiscoverySource, MapBook, MapCommand, MapCtx, MapError, MapLayerId, MapParams, MapReveal, NoRaster, PinId, PlaceDiscovered,
     RegionRaster,
 };
-use sf_records::RecordId;
-use sf_tunables_bevy::TunablesAppExt;
+use ol_records::RecordId;
+use ol_tunables_bevy::TunablesAppExt;
 
 pub mod save;
 #[cfg(test)]
 mod tests;
 
 pub use save::{MAP_SECTION_ORDER, forget_map, map_section};
-pub use sf_map::TUNABLES;
+pub use ol_map::TUNABLES;
 
 /// The core's host state as a resource; also what travel asks (module docs).
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
@@ -125,13 +125,13 @@ pub struct MapCommandDone {
 pub struct MapSystems;
 
 /// Registers the messages, resources, tunable bindings and [`apply_map`]. Add `TunablesPlugin` and,
-/// for saves, `SfSavePlugin` with [`map_section`].
+/// for saves, `OlSavePlugin` with [`map_section`].
 #[derive(Default)]
 pub struct MapPlugin;
 
 macro_rules! bind {
     ($app:ident, $def:ident, $field:ident) => {
-        let _ = $app.add_tunable(&sf_map::$def).bind_resource(|s: &mut MapSettings, v| s.0.$field = v);
+        let _ = $app.add_tunable(&ol_map::$def).bind_resource(|s: &mut MapSettings, v| s.0.$field = v);
     };
 }
 

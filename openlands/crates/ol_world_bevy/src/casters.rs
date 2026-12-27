@@ -26,8 +26,8 @@ use std::collections::HashMap;
 use bevy_app::{App, Plugin};
 use bevy_ecs::prelude::*;
 use bevy_math::{IVec3, Vec3, Vec4};
-use sf_coords::WorldPos;
-use sf_world::WorldspaceId;
+use ol_coords::WorldPos;
+use ol_world::WorldspaceId;
 
 /// Static casters changed inside this box (render space of this frame, the rendered worldspace).
 #[derive(Message, Clone, Copy, Debug, PartialEq)]
@@ -130,7 +130,7 @@ impl BatchedStaticCasters {
             .iter()
             .filter(move |((ws, _), _)| worldspace.as_ref().is_none_or(|w| w == ws))
             .filter_map(move |(_, cell)| {
-                let offset = sf_scene::cell_offset(cell.origin_cell, frame);
+                let offset = ol_scene::cell_offset(cell.origin_cell, frame);
                 let local = center - offset;
                 let nearest = local.clamp(cell.min, cell.max);
                 ((nearest - local).length_squared() <= radius * radius).then_some((cell, offset, local))
@@ -172,7 +172,7 @@ mod tests {
         let near: Vec<_> = index.spheres_near(Some(&ws), IVec3::new(1, 0, 0), Vec3::new(2.0, 0.0, 0.0), 2.0).collect();
         assert_eq!(near, vec![(Vec3::ZERO, 1.0)]);
         // From the next cell's frame the same sphere sits one cell over.
-        let offset = sf_scene::cell_offset(IVec3::new(1, 0, 0), WorldPos::new(IVec3::ZERO, Vec3::ZERO));
+        let offset = ol_scene::cell_offset(IVec3::new(1, 0, 0), WorldPos::new(IVec3::ZERO, Vec3::ZERO));
         let there: Vec<_> = index.spheres_near(Some(&ws), IVec3::ZERO, offset, 0.5).collect();
         assert_eq!(there.len(), 1);
         assert!((there[0].0 - offset).length() < 1e-4);

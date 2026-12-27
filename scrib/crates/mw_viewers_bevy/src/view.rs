@@ -1,4 +1,4 @@
-//! `bevyrrowind view <cell>`: renders one cell with a free-fly camera.
+//! `scrib view <cell>`: renders one cell with a free-fly camera.
 //!
 //! Static models load cooked from the bake cache (`baked://mesh.cook/...`)
 //! when the profile has them; animated, skinned, light-carrying, and
@@ -6,7 +6,7 @@
 //!
 //! With `--screenshot`, waits until every model and texture has loaded,
 //! lets the renderer settle, saves a PNG, and exits. That's the automated
-//! visual check for rendering changes. With `--bench`, runs an `sf_diag`
+//! visual check for rendering changes. With `--bench`, runs an `ol_diag`
 //! scenario (warm-up held until everything is loaded) and exits with its
 //! verdict.
 
@@ -21,17 +21,17 @@ use bevy::camera::Exposure;
 use bevy_camera_controller::free_camera::{FreeCamera, FreeCameraPlugin};
 use bevy::prelude::*;
 use bevy::render::view::screenshot::{Screenshot, save_to_disk};
-use sf_diag_bevy::{GateStatus, ReadyGate};
+use ol_diag_bevy::{GateStatus, ReadyGate};
 use bevy::world_serialization::{WorldAsset, WorldAssetRoot};
 use mw_assets::{CookedLodSettings, CookedMaterials, CookedModelRoot, CookedSpawned, MwAssetsPlugin};
 use mw_world::{BaseKind, Placement};
-use sf_bake::{Manifest, Store};
-use sf_diag_bevy::{DiagScenario, FlyThroughCamera};
-use sf_model::steps::MeshCookStep;
-use sf_model_bevy::{BAKED_SOURCE, BakedManifest, baked_source};
-use sf_sky_bevy::sf_sky::RenderPath;
-use sf_sky_bevy::{RenderPathCamera, SkyPlugin, SkyRenderOptions};
-use sf_vfs::Vfs;
+use ol_bake::{Manifest, Store};
+use ol_diag_bevy::{DiagScenario, FlyThroughCamera};
+use ol_model::steps::MeshCookStep;
+use ol_model_bevy::{BAKED_SOURCE, BakedManifest, baked_source};
+use ol_sky_bevy::ol_sky::RenderPath;
+use ol_sky_bevy::{RenderPathCamera, SkyPlugin, SkyRenderOptions};
+use ol_vfs::Vfs;
 use mw_devtools_bevy::ready::Loading;
 
 pub struct ViewOptions {
@@ -62,7 +62,7 @@ pub struct ViewOptions {
 pub struct SkinnedView {
     /// The skeleton NIF; `None`: each model's own nodes.
     pub skeleton: Option<String>,
-    /// `--animate`: an `sf_anim_bevy` rig playing the baked graph (`anim_view`).
+    /// `--animate`: an `ol_anim_bevy` rig playing the baked graph (`anim_view`).
     pub animate: bool,
 }
 
@@ -86,7 +86,7 @@ struct Scene {
     bench: bool,
     /// LOD level cooked models give the ray tracer (ray-traced path only).
     ray_tracing_lod: Option<usize>,
-    /// The camera's render path and upscaling are managed by `sf_sky_bevy`.
+    /// The camera's render path and upscaling are managed by `ol_sky_bevy`.
     managed: bool,
 }
 
@@ -95,7 +95,7 @@ struct Capture {
     path: PathBuf,
     settle: f32,
     taken_at: Option<f32>,
-    /// Loaded and GPU pipelines compiled ([`sf_diag_bevy::ReadyGate`]); `ready_at` is when it passed.
+    /// Loaded and GPU pipelines compiled ([`ol_diag_bevy::ReadyGate`]); `ready_at` is when it passed.
     gate: ReadyGate,
     ready_at: Option<f32>,
     /// `--screenshot-anyway`: shoot on a gate timeout instead of failing.
@@ -137,7 +137,7 @@ pub fn run(vfs: Arc<Vfs>, options: ViewOptions) -> Result<(), Box<dyn std::error
     println!("{} of {} models load cooked", cooked.len(), unique.len());
 
     let mut app = App::new();
-    app.register_asset_source(AssetSourceId::Default, sf_vfs::bevy::asset_source(vfs.clone()));
+    app.register_asset_source(AssetSourceId::Default, ol_vfs::bevy::asset_source(vfs.clone()));
     if let Some(baked) = options.baked {
         let extensions = BTreeMap::from([(MeshCookStep::ID.to_owned(), mw_bake::SFMESH_EXT.to_owned())]);
         app.register_asset_source(BAKED_SOURCE, baked_source(baked.store, BakedManifest::new(baked.manifest), extensions));
@@ -217,13 +217,13 @@ pub fn run(vfs: Arc<Vfs>, options: ViewOptions) -> Result<(), Box<dyn std::error
 /// 2026-11-30: static fill 0 %, live 100 %, 18 faces without a tile).
 fn mark_static(commands: &mut Commands, root: Entity, kind: BaseKind) {
     if kind != BaseKind::Door {
-        commands.entity(root).insert(sf_sky_bevy::lamp_cache::LampShadowMobility::Static);
+        commands.entity(root).insert(ol_sky_bevy::lamp_cache::LampShadowMobility::Static);
     }
 }
 
 /// NIF-animated nodes move under their static root (the nearest mark wins), as in the game.
 fn animated_nodes_move(add: On<Add<mw_assets::NodeAnimation>>, mut commands: Commands) {
-    commands.entity(add.entity).try_insert(sf_sky_bevy::lamp_cache::LampShadowMobility::Movable);
+    commands.entity(add.entity).try_insert(ol_sky_bevy::lamp_cache::LampShadowMobility::Movable);
 }
 
 fn spawn(
@@ -407,7 +407,7 @@ fn despawn_point_lights(mut commands: Commands, lights: Query<Entity, Added<Poin
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sf_sky_bevy::lamp_cache::LampShadowMobility;
+    use ol_sky_bevy::lamp_cache::LampShadowMobility;
 
     /// BG-113: every placed model but a door is lamp-shadow world geometry; a NIF-animated node
     /// under it moves.

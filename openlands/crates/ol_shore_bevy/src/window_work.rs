@@ -9,9 +9,9 @@ use std::time::Instant;
 
 use bevy_tasks::{AsyncComputeTaskPool, Task, TaskPool, futures::check_ready};
 use glam::IVec2;
-use sf_audio::surf::ShoreMap;
-use sf_shore::window::ShoreHost;
-use sf_shore::{RimTargets, Shift, ShoreFrame, ShoreSettings, ShoreSetup, StripFill};
+use ol_audio::surf::ShoreMap;
+use ol_shore::window::ShoreHost;
+use ol_shore::{RimTargets, Shift, ShoreFrame, ShoreSettings, ShoreSetup, StripFill};
 
 use crate::audio::shore_map_from_bed;
 use crate::render::{ShoreHeldWater, grid_rim};

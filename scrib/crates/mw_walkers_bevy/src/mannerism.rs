@@ -1,5 +1,5 @@
-//! NPCs that stand about make small everyday gestures that fit the moment (L1 part B; superfargoth
-//! `interaction-activities.md` "Mannerisms"): the records and the choice are `sf_interaction::mannerism`, this is the host.
+//! NPCs that stand about make small everyday gestures that fit the moment (L1 part B; openlands
+//! `interaction-activities.md` "Mannerisms"): the records and the choice are `ol_interaction::mannerism`, this is the host.
 //!
 //! - **The body.** [`Part::Gesture`] is the lowest part: it borrows its record's channels and both hands (the clip plays on
 //!   the whole body, the torch arm too), only while nobody else has or keeps one of them and the NPC stands, and gives them
@@ -26,32 +26,32 @@ use bevy_log::debug;
 use bevy_math::Vec3;
 use bevy_time::Time;
 use mw_game_core::player::{PlayerBody, PlayerCharacter};
-use sf_action_bevy::ActionBody;
-use sf_ai_bevy::{AiActor, AiAmbient, AiAwareness, AiLogicalBody, AiPerceptClock, AiPerceptionSettings, AiPin};
-use sf_anim_bevy::Animator;
-use sf_anim_graph::MontageId;
-use sf_controller::LocomotionIntent;
-use sf_controller_bevy::{Avoider, ControllerSettings, ControllerSystems, Dormant, Held, MoveIntent, Mover, MoverMode};
-use sf_coords::WorldPos;
-use sf_sky_bevy::GameClock;
-use sf_interaction_bevy::mannerism::MannerismSettings;
-use sf_interaction_bevy::sf_interaction::data::ClipSettle;
-use sf_interaction_bevy::sf_interaction::mannerism::{Facts, Mannerism, Person};
-use sf_interaction_bevy::sf_interaction::performer::{Ask, Channel, Channels, Strength};
-use sf_interaction_bevy::{Lights, ObjectUseData};
-use sf_records::RecordId;
-use sf_stats_bevy::{StatTableRes, Stats};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
-use sf_world_bevy::coords::WorldPosOf;
+use ol_action_bevy::ActionBody;
+use ol_ai_bevy::{AiActor, AiAmbient, AiAwareness, AiLogicalBody, AiPerceptClock, AiPerceptionSettings, AiPin};
+use ol_anim_bevy::Animator;
+use ol_anim_graph::MontageId;
+use ol_controller::LocomotionIntent;
+use ol_controller_bevy::{Avoider, ControllerSettings, ControllerSystems, Dormant, Held, MoveIntent, Mover, MoverMode};
+use ol_coords::WorldPos;
+use ol_sky_bevy::GameClock;
+use ol_interaction_bevy::mannerism::MannerismSettings;
+use ol_interaction_bevy::ol_interaction::data::ClipSettle;
+use ol_interaction_bevy::ol_interaction::mannerism::{Facts, Mannerism, Person};
+use ol_interaction_bevy::ol_interaction::performer::{Ask, Channel, Channels, Strength};
+use ol_interaction_bevy::{Lights, ObjectUseData};
+use ol_records::RecordId;
+use ol_stats_bevy::{StatTableRes, Stats};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
+use ol_world_bevy::coords::WorldPosOf;
 
 use crate::ambient::{AmbientShelters, roof_query};
 use crate::head_track::{HeadCandidate, HeadTrackSettings, engaged_with_player, fallen, host_hidden_magnitudes, notices, seen_player, sight_window};
-use sf_people_bevy::in_view::AiViewer;
-use sf_people_bevy::body_lost::BodyLost;
-use sf_people_bevy::performer::{HostSystems, Part, WalkerBody};
-use sf_people_bevy::standing::{self, How};
-use sf_combat_bevy::Combatant;
+use ol_people_bevy::in_view::AiViewer;
+use ol_people_bevy::body_lost::BodyLost;
+use ol_people_bevy::performer::{HostSystems, Part, WalkerBody};
+use ol_people_bevy::standing::{self, How};
+use ol_combat_bevy::Combatant;
 use crate::walkers::{ActorSpace, Ground, Walker};
 
 pub const MANNERISMS: Def<bool> = def!(bool "mw.rules.ai.mannerisms" = true)
@@ -61,7 +61,7 @@ pub const MANNERISMS: Def<bool> = def!(bool "mw.rules.ai.mannerisms" = true)
     .net(Net::Gameplay)
     .lifetime(Lifetime::Live);
 
-/// The switch (the game's catalog lists it; the numbers are `sf_interaction_bevy::mannerism`'s).
+/// The switch (the game's catalog lists it; the numbers are `ol_interaction_bevy::mannerism`'s).
 pub const TUNABLES: &[&dyn AnyDef] = &[&MANNERISMS];
 
 /// Whether NPCs make them, bound from [`MANNERISMS`].
@@ -240,7 +240,7 @@ impl About<'_, '_> {
 
     /// Hour of the day, 0 to 24.
     fn hour(&self) -> f32 {
-        let ms = self.ambient.as_ref().map_or(24 * sf_ids::clock::MS_PER_HOUR, |a| a.calendar().day_ms()).max(1);
+        let ms = self.ambient.as_ref().map_or(24 * ol_ids::clock::MS_PER_HOUR, |a| a.calendar().day_ms()).max(1);
         let Some(clock) = &self.clock else { return 12.0 };
         #[expect(clippy::cast_precision_loss, clippy::cast_possible_truncation, reason = "a day's milliseconds as a share")]
         let share = ((clock.now.0 % ms) as f64 / ms as f64) as f32;
@@ -472,7 +472,7 @@ fn release_on_remove(removed: On<Remove<MannerismRun>>, mut runs: Query<(&Manner
 pub(crate) fn add(app: &mut App) {
     app.init_resource::<MannerismRule>().init_resource::<Falling>().init_resource::<MannerismLooks>();
     let _ = app.add_tunable(&MANNERISMS).bind_resource(|r: &mut MannerismRule, v| r.0 = v);
-    sf_interaction_bevy::mannerism::add_tunables(app);
+    ol_interaction_bevy::mannerism::add_tunables(app);
     app.add_systems(
         FixedUpdate,
         (
@@ -481,7 +481,7 @@ pub(crate) fn add(app: &mut App) {
                 drive_mannerisms,
             )
                 .chain().in_set(HostSystems::Gesture).run_if(resource_exists::<ObjectUseData>),
-            hold.in_set(sf_ai_bevy::AiThinkSystems).in_set(ControllerSystems::Drive)
+            hold.in_set(ol_ai_bevy::AiThinkSystems).in_set(ControllerSystems::Drive)
                 .after(crate::reaction::ReactionSystems::Apply)
                 .before(crate::greeting::GreetSystems::Hold)
                 .run_if(any_with_component::<MannerismRun>),

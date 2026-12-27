@@ -1,4 +1,4 @@
-//! Deterministic instance sources (spec `superfargoth/docs/specs/big-world-rendering.md` "Data flow"): pure
+//! Deterministic instance sources (spec `openlands/docs/specs/big-world-rendering.md` "Data flow"): pure
 //! functions that fill a tile with its [`Instance`]s on demand, so a tile is never stored, only regenerated.
 //!
 //! [`SyntheticForest`] is the built-in source for tests, benches and example scenes: one tree per cell of a jittered

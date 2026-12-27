@@ -1,6 +1,6 @@
 //! CPU twin of the per-view cull and LOD pass (static-scene.md §4, "Per-view culling and LOD").
 //!
-//! The GPU pass (`sf_scene_bevy`, later slices) is tested against this: same inputs, same work
+//! The GPU pass (`ol_scene_bevy`, later slices) is tested against this: same inputs, same work
 //! items. In the spec's order: (1) layer mask (per table, format v2) and active flag, (2) sphere
 //! vs frustum, (3) terrain horizon, (4) sub-pixel, (5) LOD; Hi-Z occlusion (6) is GPU only.
 //! [`cull_cell`] first tests the table's layers and the cell's AABB against the frustum and the
@@ -12,8 +12,8 @@
 //! - **Perspective** (the camera, lamp cube faces): the coarsest level whose error `e` (metres)
 //!   satisfies `e² · (pixels_per_radian / lod_px)² ≤ d²`, `d` the distance from the eye to the
 //!   bounding sphere (0 inside it). `pixels_per_radian` is
-//!   `sf_model::lod::LodScreen::focal_px`'s `H / (2 tan(fov_y / 2))` (copied, not imported:
-//!   `sf_model` builds meshoptimizer), from the view's **internal** resolution under an upscaler.
+//!   `ol_model::lod::LodScreen::focal_px`'s `H / (2 tan(fov_y / 2))` (copied, not imported:
+//!   `ol_model` builds meshoptimizer), from the view's **internal** resolution under an upscaler.
 //! - **Orthographic** (sun cascades, §8): no distance term, because an orthographic projection
 //!   has none: the coarsest level with `e · texels_per_metre ≤ lod_px`, one level for the whole
 //!   cascade per chain (per chain and instance scale, below).
@@ -31,7 +31,7 @@ use crate::eligibility::Promotions;
 use crate::table::{Aabb, InstanceFlags, StaticCellTableView, StaticInstance};
 use crate::PlacementId;
 
-/// Pixels per radian at the screen centre: `height_px / (2 tan(fov_y / 2))` (`sf_model`
+/// Pixels per radian at the screen centre: `height_px / (2 tan(fov_y / 2))` (`ol_model`
 /// `LodScreen::focal_px`). Pass the internal (pre-upscale) height.
 pub fn pixels_per_radian(height_px: f32, fov_y: f32) -> f32 {
     height_px / (2.0 * (fov_y * 0.5).tan())
@@ -112,7 +112,7 @@ impl ScenePreset {
     /// **Off ([`Self::lod_px`] worth of pixels in main views, 0 in shadow views.)** A
     /// main-view-style size cutoff applied to casters was measured on this project and reverted
     /// the same day — "its cascades refit with the view, so small casters lost and regained
-    /// shadows as the camera turned" (`bevyrrowind/docs/perf.md:55-57`) — and what ships
+    /// shadows as the camera turned" (`scrib/docs/perf.md:55-57`) — and what ships
     /// elsewhere is a *per-cascade* threshold over a stable cascade fit (Unity 6.6 small-mesh
     /// culling; UE's `r.Nanite.ShadowRaster.PixelsPerEdgeScaling` is a per-cascade LOD bias).
     /// The orthographic test in [`cull_instance`] is that rule's cascade-texel form and stays

@@ -3,7 +3,7 @@
 //! [`CloudShadowLight`], each view's params come out of its projection exactly, and the render
 //! world marks a camera for the passes only while the occlusion is on (no marker = no
 //! `bevy_pbr::AtmosphereLightShafts` = the stock `render_sky`). No GPU: the shaders are checked in
-//! `shader_tests.rs`, the formulas in `sf_atmos::shafts`.
+//! `shader_tests.rs`, the formulas in `ol_atmos::shafts`.
 
 use bevy::MinimalPlugins;
 use bevy_app::App;
@@ -15,7 +15,7 @@ use bevy_pbr::AtmosphereSettings;
 use bevy_render::sync_world::RenderEntity;
 use bevy_render::MainWorld;
 use bevy_transform::components::{GlobalTransform, Transform};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use super::*;
 
@@ -138,7 +138,7 @@ fn every_registered_tunable_is_listed() {
     for name in ["sky.shafts.enabled", "sky.shafts.lobe_g", "sky.shafts.bloom", "sky.shafts.bloom_tint", "sky.shafts.bloom_radius"] {
         assert!(listed.contains(&name), "{name}");
     }
-    let store = app.world().resource::<sf_tunables_bevy::Tunables>();
+    let store = app.world().resource::<ol_tunables_bevy::Tunables>();
     for name in &listed {
         if name.starts_with("sky.shafts.") {
             assert!(store.0.id(name).is_some(), "{name} registered by shafts::build");

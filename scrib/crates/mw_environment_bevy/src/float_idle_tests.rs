@@ -1,12 +1,12 @@
 //! What the floaters' two watchers cost, counted: nothing while nothing woke and nobody fell.
 
 use glam::Vec3;
-use sf_buoyancy_bevy::Floater;
+use ol_buoyancy_bevy::Floater;
 
 use super::tests::{app, corpse_app, cooked_box, exterior, item, wake};
 use super::{CorpseFloat, CorpseFloater, attach, attach_corpses};
 use crate::counts::runs;
-use sf_physics_bevy::Ragdoll;
+use ol_physics_bevy::Ragdoll;
 
 /// Fifty crates that lie asleep: a hundred ticks, no run. One wakes: it floats, and with it asleep to the watcher again none.
 #[test]

@@ -1,9 +1,9 @@
-//! What a swing that meets a wall, a tree or a rock shows (superfargoth `docs/specs/particles.md` "Who asks") and sounds like: one effect
+//! What a swing that meets a wall, a tree or a rock shows (openlands `docs/specs/particles.md` "Who asks") and sounds like: one effect
 //! per swing, at the contact, out of the surface, and its cues on whoever swung (at arm's length). Which: the surface's `sf.fx.surface`
 //! record (`base/records/surface_fx.ron`) and its `sf.combat.surface_sound` (`blow_sounds.ron`), read from the live records at every
 //! blow. Presentation only, and nobody looks for a wall while neither is on (`fx.enabled` and `fx.hits.enabled`, `combat.sound.enabled`).
 //!
-//! A blow on a breakable object (`sf_interaction_bevy` `BlowLanded`: a swing, an arrow, a throw) shows the record named by what the object
+//! A blow on a breakable object (`ol_interaction_bevy` `BlowLanded`: a swing, an arrow, a throw) shows the record named by what the object
 //! is made of. A fixed one is a wall to the swing as well: whose body the swing met at the contact tells, and the object's own effect stays, its sound too (`mw_audio_bevy` `impacts`).
 //!
 //! A level's object names its surface, a model has it by its textures (`mw_walkers_bevy::texture_surfaces`); the rest and the terrain are
@@ -15,19 +15,19 @@ use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
 use mw_boot_bevy::hot_reload::LiveRecords;
-use sf_audio_bevy::{PlaySound, SoundAt};
-use sf_combat::sounds::SurfaceSoundDef;
-use sf_combat_bevy::BlowSounds;
-use sf_combat_bevy::swing_world::{SwingMetWorld, SwingWorldPlugin, SwingWorldSystems};
-use sf_console_bevy::sf_tunables_bevy::Tunables;
-use sf_controller::{GroundProbe, ProbeQuery};
-use sf_controller_bevy::Surfaces;
-use sf_fx::{FX_ENABLED, FxPlace, FxRequest, PlayFx, SurfaceFx};
-use sf_interaction_bevy::sf_interaction::TagId;
-use sf_interaction_bevy::{BLOW_LAYERS, BashSystems, BlowLanded, BlowSystems};
-use sf_physics_bevy::{Physics, PhysicsStreaming};
-use sf_records::{RecordDb, RecordId};
-use sf_world::PlacementId;
+use ol_audio_bevy::{PlaySound, SoundAt};
+use ol_combat::sounds::SurfaceSoundDef;
+use ol_combat_bevy::BlowSounds;
+use ol_combat_bevy::swing_world::{SwingMetWorld, SwingWorldPlugin, SwingWorldSystems};
+use ol_console_bevy::ol_tunables_bevy::Tunables;
+use ol_controller::{GroundProbe, ProbeQuery};
+use ol_controller_bevy::Surfaces;
+use ol_fx::{FX_ENABLED, FxPlace, FxRequest, PlayFx, SurfaceFx};
+use ol_interaction_bevy::ol_interaction::TagId;
+use ol_interaction_bevy::{BLOW_LAYERS, BashSystems, BlowLanded, BlowSystems};
+use ol_physics_bevy::{Physics, PhysicsStreaming};
+use ol_records::{RecordDb, RecordId};
+use ol_world::PlacementId;
 
 use crate::hit_feel::{HitsShow, add_switch};
 
@@ -78,13 +78,13 @@ impl Told<'_> {
 
 /// The cues of a blow on the surface `name`: its own record's, else the default's.
 fn cues<'a>(db: &'a RecordDb, name: &str) -> &'a [String] {
-    [name, sf_fx::DEFAULT].iter().find_map(|n| db.get::<SurfaceSoundDef>(&RecordId::new(n))).map_or(&[], |s| s.hit.as_slice())
+    [name, ol_fx::DEFAULT].iter().find_map(|n| db.get::<SurfaceSoundDef>(&RecordId::new(n))).map_or(&[], |s| s.hit.as_slice())
 }
 
 /// The effect of a blow on something made of `material`: the record whose name's tag that is, else the default's.
 fn of_material(db: &RecordDb, material: Option<TagId>) -> Option<&RecordId> {
     let named = material.and_then(|m| db.iter::<SurfaceFx>().map(|(id, _)| id.as_str()).find(|name| TagId::of(name) == m));
-    SurfaceFx::hit(db, named.unwrap_or(sf_fx::DEFAULT))
+    SurfaceFx::hit(db, named.unwrap_or(ol_fx::DEFAULT))
 }
 
 /// Whether the fixed thing met at `m` is one of `struck`. Asked before the tick's damage: what it broke still stands.

@@ -5,17 +5,17 @@ use std::time::Duration;
 
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
 use glam::{Vec2, Vec3};
-use sf_action::{ActionClass, ActionState, BASE_RULES, CharacterId, CharacterParams, Origin, RuleKey, RuleSetBuilder, SlotInfo, SlotTable, ViewDir};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionRules, ActionSystems, Carried, Operated, SfActionPlugin};
-use sf_controller::{GroundHit, GroundProbe, Locomotion, MoverParams, ProbeQuery, SurfaceId};
-use sf_coords::WorldPos;
-use sf_ids::PlayerKey;
-use sf_interaction::data::{ObjectFacts, Vocabulary, register_kinds};
-use sf_interaction::{Side, SlotRef, TagId, UserKey};
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_script_bevy::sf_script::Handle;
-use sf_script_bevy::{PLAYER, ScriptsPlugin};
-use sf_tunables_bevy::TunablesPlugin;
+use ol_action::{ActionClass, ActionState, BASE_RULES, CharacterId, CharacterParams, Origin, RuleKey, RuleSetBuilder, SlotInfo, SlotTable, ViewDir};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionRules, ActionSystems, Carried, Operated, OlActionPlugin};
+use ol_controller::{GroundHit, GroundProbe, Locomotion, MoverParams, ProbeQuery, SurfaceId};
+use ol_coords::WorldPos;
+use ol_ids::PlayerKey;
+use ol_interaction::data::{ObjectFacts, Vocabulary, register_kinds};
+use ol_interaction::{Side, SlotRef, TagId, UserKey};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_script_bevy::ol_script::Handle;
+use ol_script_bevy::{PLAYER, ScriptsPlugin};
+use ol_tunables_bevy::TunablesPlugin;
 use smallvec::SmallVec;
 
 use super::*;
@@ -59,7 +59,7 @@ fn keys(mut keys: ResMut<Keys>, mut bodies: Query<&mut ActionCharacter>) {
         c.command.stick = keys.0;
         // It looks along the ladder's way, -z.
         c.command.view = ViewDir { yaw: std::f32::consts::PI, pitch: 0.0 };
-        c.command.buttons = sf_action::ButtonEdges::default();
+        c.command.buttons = ol_action::ButtonEdges::default();
         if let Some(k) = keys.1.take() {
             c.command.buttons.pressed.insert(k);
         }
@@ -89,7 +89,7 @@ pub(super) fn rig(records: &str, id: &str, placement: PlacementId, z: f32) -> (A
         (id: "hurt", kind: Forced, category: Forced, slots: ["hurt"]),
         (id: "down", kind: Forced, category: Forced, slots: ["hurt"], owner: Physics, exits: [(on: HandBack, to: Rule("loco"))]),
     ]"#);
-    app.add_plugins((TimePlugin, TunablesPlugin, ScriptsPlugin, InteractionPlugin, SfActionPlugin::<Loft>::default()))
+    app.add_plugins((TimePlugin, TunablesPlugin, ScriptsPlugin, InteractionPlugin, OlActionPlugin::<Loft>::default()))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .insert_resource(ActionRules { rules: rules.build().expect("base rules"), slots: Box::new(slots) })
         .insert_resource(Loft)
@@ -242,7 +242,7 @@ fn a_blow_or_the_hosts_word_lets_go() {
         frames(&mut app, 3);
         assert!(!free(&app, e) && feet(&app, e).y > 1.3, "someone else's word is not for it");
         if blow {
-            let hurt = sf_action::Forced { rule: RuleKey::of("hurt"), side: 0 };
+            let hurt = ol_action::Forced { rule: RuleKey::of("hurt"), side: 0 };
             app.world_mut().get_mut::<ActionCharacter>(e).expect("one").state.forced = Some(hurt);
         } else {
             app.world_mut().write_message(LetGoOfLadder { entity: e });

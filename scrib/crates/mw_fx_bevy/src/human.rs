@@ -1,4 +1,4 @@
-//! The adjustable human in the game (superfargoth `docs/specs/parametric-human.md`): [`HumanPlugin`] with its look, its wardrobe,
+//! The adjustable human in the game (openlands `docs/specs/parametric-human.md`): [`HumanPlugin`] with its look, its wardrobe,
 //! the joints and the parts of the body read through the VFS (a mod's file wins), again when a dev build sees one saved, and with the folder of the converted models.
 
 use std::fmt::Display;
@@ -9,12 +9,12 @@ use bevy_app::{App, Plugin, PreUpdate};
 use bevy_ecs::prelude::*;
 use bevy_log::warn;
 use mw_boot_bevy::hot_reload::{DataChanged, LiveRecords, RecordsChanged};
-use sf_human_bevy::sf_human::fit::Wardrobe;
-use sf_human_bevy::sf_human::races::Races;
-use sf_human_bevy::sf_human::{HumanLook, JointMap, Parts};
-use sf_human_bevy::{HumanLibrary, HumanPlugin};
-use sf_records::RecordDb;
-use sf_vfs::{Vfs, VfsPath};
+use ol_human_bevy::ol_human::fit::Wardrobe;
+use ol_human_bevy::ol_human::races::Races;
+use ol_human_bevy::ol_human::{HumanLook, JointMap, Parts};
+use ol_human_bevy::{HumanLibrary, HumanPlugin};
+use ol_records::RecordDb;
+use ol_vfs::{Vfs, VfsPath};
 
 #[cfg(test)]
 #[path = "human_tests.rs"]

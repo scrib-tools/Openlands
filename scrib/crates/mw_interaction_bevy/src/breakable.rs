@@ -1,4 +1,4 @@
-//! Breakables into the destruction shell (crate docs, "Breakables"; superfargoth
+//! Breakables into the destruction shell (crate docs, "Breakables"; openlands
 //! `docs/specs/interaction-destruction.md` "Game wiring" and "Dev source", slice `IN38b1`).
 //!
 //! - **Records** ([`BreakablesTable`]): every breakable `CONT`, `MISC` and `STAT` record by id, classified
@@ -34,11 +34,11 @@ use mw_interaction::breakable::{Source, kind};
 use mw_interaction::{
     BreakClasses, BreakFacts, BreakParams, Breakable, Eligibility, Refusal, damage_rules, destructible_def, without_disable_calls,
 };
-use sf_interaction::{DESTRUCT_STATE_OWNER, DestructState, InteractableDef};
-use sf_interaction_bevy::{DestructChanged, DestructRest, Destructibles, DestructionRules, PlayerFocus, PropDamage};
-use sf_records::{RecordDb, RecordId};
-use sf_world::{PlacementId, ResetClass};
-use sf_world_bevy::{OverlayReset, WorldOverlay};
+use ol_interaction::{DESTRUCT_STATE_OWNER, DestructState, InteractableDef};
+use ol_interaction_bevy::{DestructChanged, DestructRest, Destructibles, DestructionRules, PlayerFocus, PropDamage};
+use ol_records::{RecordDb, RecordId};
+use ol_world::{PlacementId, ResetClass};
+use ol_world_bevy::{OverlayReset, WorldOverlay};
 use smallvec::SmallVec;
 use tes3::esp::{Cell, Container, ContainerFlags, DialogueInfo, FilterType, MiscItem, Script, Static};
 
@@ -219,14 +219,14 @@ pub fn insert_records(app: &mut bevy_app::App, db: &RecordDb) -> HashSet<String>
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
 pub struct BreakSettings(pub BreakParams);
 
-type FloatDef = sf_tunables_bevy::Def<f32>;
+type FloatDef = ol_tunables_bevy::Def<f32>;
 /// The [`BreakParams`] field a float tunable sets.
 type FieldOf = fn(&mut BreakParams) -> &mut f32;
 
 /// Binds every `mw.rules.interaction.break*` tunable to [`BreakSettings`].
 pub(crate) fn bind_settings(app: &mut bevy_app::App) {
     use mw_interaction::tunables as t;
-    use sf_tunables_bevy::TunablesAppExt;
+    use ol_tunables_bevy::TunablesAppExt;
     app.init_resource::<BreakSettings>();
     let _ = app.add_tunable(&t::BREAK).bind_resource(|s: &mut BreakSettings, v| s.0.enabled = v);
     let floats: [(&FloatDef, FieldOf); 19] = [
@@ -350,7 +350,7 @@ pub fn dev_break(
     if !keys.is_some_and(|k| k.just_pressed(DEV_BREAK_KEY)) {
         return;
     }
-    let Some(placement) = focus.get(PLAYER_USER).and_then(sf_interaction_bevy::FocusState::target) else { return };
+    let Some(placement) = focus.get(PLAYER_USER).and_then(ol_interaction_bevy::FocusState::target) else { return };
     let Some(d) = registry.get(placement).filter(|d| !d.gone) else {
         info!("interact: dev break: the focused placement is not breakable");
         return;

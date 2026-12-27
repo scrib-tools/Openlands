@@ -1,7 +1,7 @@
 //! **Ground layers of a guide, format v1** (spec `worldgen-adapter.md` "Same map at 10× (WG-X)" step 5, slice
 //! WG-X3): a material layer grid an adapter writes into a guide folder, so a generated world draws the game's own
 //! terrain layers instead of the fallback look. Generic: a layer is a record id string, hashed into an
-//! `sf_terrain::LayerId` exactly as the terrain bake hashes its layer records (`sf_terrain::layer_id`), so the
+//! `ol_terrain::LayerId` exactly as the terrain bake hashes its layer records (`ol_terrain::layer_id`), so the
 //! ids index the layer arrays of any bake that has those records.
 //!
 //! A guide folder may hold:
@@ -11,7 +11,7 @@
 //!   "dims": [w, h], "spacing_m", "blend_m", "offset" }`. `origin_m` is the guide-frame position (x east, y north,
 //!   metres) of texel (0, 0)'s **north-west corner**; row 0 is the north edge, so texel (c, r) covers
 //!   `x ∈ [x0 + c·s, x0 + (c + 1)·s]`, `y ∈ [y0 − (r + 1)·s, y0 − r·s]`. `blend_m` is the tent radius the layer
-//!   maps blend texels over (`sf_terrain::LayerParams::blend_radius`). `offset` indexes `layers.u16`. The global
+//!   maps blend texels over (`ol_terrain::LayerParams::blend_radius`). `offset` indexes `layers.u16`. The global
 //!   grid covers the guide; a stamp's grid lies in the same (world) frame, used where that stamp's weight is
 //!   over one half (`crate::stamps`). `colors` (optional): `{ <palette name>: [r, g, b] }`, sRGB 0 to 1, what stands for
 //!   a name that is no layer record. Extra keys are ignored.
@@ -19,7 +19,7 @@
 //!   little-endian, row-major, north up.
 //!
 //! **Tiles.** [`LayerField::layer_map`] builds a tile's `LayerMap` at any level from the global grid
-//! (`sf_terrain::resample_layer_grid`) and, sample by sample, from the grid of the stamp whose weight there is
+//! (`ol_terrain::resample_layer_grid`) and, sample by sample, from the grid of the stamp whose weight there is
 //! over one half. A pure function of the tile's coordinate: bitwise the same on any thread.
 //!
 //! **Macro look.** [`LayerField::with_means`] takes each layer's mean albedo (the bake's `LayerTable`) and builds
@@ -34,7 +34,7 @@ use std::fs::File;
 use std::io::BufReader;
 use std::path::Path;
 
-use sf_terrain::{LayerGrid, LayerId, LayerMap, LayerParams, LayerTable, TileCoord, layer_id, sample_meters};
+use ol_terrain::{LayerGrid, LayerId, LayerMap, LayerParams, LayerTable, TileCoord, layer_id, sample_meters};
 
 use crate::stamps::{Stamp, StampSet};
 use crate::{Error, Result};
@@ -115,7 +115,7 @@ impl GuideLayerGrid {
 /// The ground layers of a guide (format v1).
 #[derive(Debug, Clone, PartialEq)]
 pub struct GuideLayers {
-    /// Layer record ids (`sf_terrain::layer_id` hashes them).
+    /// Layer record ids (`ol_terrain::layer_id` hashes them).
     pub palette: Vec<String>,
     /// Where no texel names a layer.
     pub default_layer: String,
@@ -285,7 +285,7 @@ impl GuideLayers {
     }
 }
 
-/// One grid ready for tiles: its `sf_terrain` grid and blend.
+/// One grid ready for tiles: its `ol_terrain` grid and blend.
 struct FieldGrid {
     grid: LayerGrid,
     params: LayerParams,
@@ -472,7 +472,7 @@ impl LayerField {
         &self.layers
     }
 
-    /// The palette's layer ids (`sf_terrain::layer_id` of each record).
+    /// The palette's layer ids (`ol_terrain::layer_id` of each record).
     pub fn ids(&self) -> &[LayerId] {
         &self.ids
     }
@@ -522,7 +522,7 @@ impl LayerField {
     /// Tile `c`'s rectangle in the guide frame.
     fn tile_rect(c: TileCoord) -> [f64; 4] {
         let (gx0, gz0) = c.first_sample();
-        let span = (sf_terrain::TILE_QUADS as i64) << c.level;
+        let span = (ol_terrain::TILE_QUADS as i64) << c.level;
         let (x0, x1) = (sample_meters(gx0), sample_meters(gx0 + span));
         let (z0, z1) = (sample_meters(gz0), sample_meters(gz0 + span));
         [x0, -z1, x1, -z0]
@@ -531,8 +531,8 @@ impl LayerField {
     /// The layer map of tile `c` (any level): the global grid's, and where a stamp's weight is over
     /// [`STAMP_LAYER_WEIGHT`] that stamp's grid's (module docs "Tiles").
     pub fn layer_map(&self, c: TileCoord, stamps: Option<&StampSet>) -> Result<LayerMap> {
-        let err = |e: sf_terrain::TerrainError| Error::Invalid(format!("layer map {c:?}: {e}"));
-        let global = sf_terrain::resample_layer_grid(c, &self.global.grid, &self.global.params).map_err(err)?;
+        let err = |e: ol_terrain::TerrainError| Error::Invalid(format!("layer map {c:?}: {e}"));
+        let global = ol_terrain::resample_layer_grid(c, &self.global.grid, &self.global.params).map_err(err)?;
         let Some(set) = stamps else { return Ok(global) };
         let cands = Self::candidates(set, Self::tile_rect(c));
         if cands.iter().all(|&k| self.stamps.get(k).is_none_or(Option::is_none)) {
@@ -541,11 +541,11 @@ impl LayerField {
         let maps: Vec<Option<LayerMap>> = cands
             .iter()
             .map(|&k| {
-                self.stamps.get(k).and_then(Option::as_ref).map(|g| sf_terrain::resample_layer_grid(c, &g.grid, &g.params)).transpose()
+                self.stamps.get(k).and_then(Option::as_ref).map(|g| ol_terrain::resample_layer_grid(c, &g.grid, &g.params)).transpose()
             })
             .collect::<std::result::Result<_, _>>()
             .map_err(err)?;
-        let n = sf_terrain::LAYER_SAMPLES;
+        let n = ol_terrain::LAYER_SAMPLES;
         let mut samples = Vec::with_capacity(n * n);
         let mut any = false;
         for j in 0..n {

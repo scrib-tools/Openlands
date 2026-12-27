@@ -6,7 +6,7 @@ Open visual checks: player, inventory, saves, input, dialogue and journal, conso
 
 
 
-### FP-1: First person shows your body and arms, head hidden (`cargo dev view "Seyda Neen"`, 10:00; 3.4b, superfargoth first-person.md)
+### FP-1: First person shows your body and arms, head hidden (`cargo dev view "Seyda Neen"`, 10:00; 3.4b, openlands first-person.md)
 - Kind: game location, player mode, default flags. Tab to first person; F readies the weapon (if the player carries one), F again sheathes.
 - Look for: looking ahead, no face, hair or helmet in view (no inside-of-head polygons at the screen edges); looking down,
   chest, legs and feet; your arms and hands (and the drawn weapon) in their third-person pose, following the clips.
@@ -36,13 +36,13 @@ Open visual checks: player, inventory, saves, input, dialogue and journal, conso
   question 4: accept, blend, or `fov_body = fov_world`?). Report the toggle's default you want.
 - Status: awaiting owner (built 2026-11-10, not run here: no GPU).
 
-### FP-4: The new first-person view against the old (`bevyrrowind scene level-first-person`, noon, clear; superfargoth first-person-eye.md FE1/FE2/FE4)
+### FP-4: The new first-person view against the old (`scrib scene level-first-person`, noon, clear; openlands first-person-eye.md FE1/FE2/FE4)
 - Kind: test scene, player mode. You start on the ground in first person, facing north; Insert for the panel; its first row switches the old and the new view live, the rows below tune the eye and the feel layers (0 is off).
 - Look for: walk the course in order (open floor: turn and strafe; hill; stairs up and down; the corridor and its corner, brush the walls; vault the 1 m wall; mantle the 1.6 m block; stairs to the 4 m platform and drop from its edges at 4, 2 and 1 m). Look down at your feet at times. Flip the first row at the same spot.
 - Questions: (1) walking, looking down, strafing and in the corridor, no body part and no cut-open surface in view? (2) the body turns believably with the view? (3) landings, steps and turns have weight without making you sick? (4) the new view is better than the old?
 - Status: owner 2026-12-17: 1 yes ("much better", no clipping), 2 "yeah I guess", 3 no ("not sure what I'm supposed to see"; "the feel of the camera isn't great"), 4 yes; second round: arms, sneak height, speed, status overlays.
 
-### FP-5: First person, round two: the camera's feel (`bevyrrowind scene level-first-person`, noon, clear; first-person-eye.md "Round two" FR1)
+### FP-5: First person, round two: the camera's feel (`scrib scene level-first-person`, noon, clear; first-person-eye.md "Round two" FR1)
 - Kind: test scene, player mode. You start in first person (Tab switches), Insert = panel (first row: the view before the redesign against the new one; "All camera motion together" turns every layer down, not the sneaking height).
 - Look for: run and sprint on the open floor (each foot lifts and tips the view a little, 2.8 cm and 0.4 deg; a nod when the run starts; the view leans into a strafe; it widens as soon as the sprint starts); the stairs up and down; sneak, also under the 1.9 m beam; jump, then drop from 1, 2, 4 and 8 m.
 - Run 2 (BG-529), first: (a) panel row "Walking and running", as before against calmer: is the calmer view right? (b) stopping, does the view stay where it is? (c) do empty hands show in a sprint only, and far enough apart?
@@ -51,7 +51,7 @@ Open visual checks: player, inventory, saves, input, dialogue and journal, conso
 - Owner on the first half, 2026-12-17: sneaking height right; landing "okay", the arm clipped from very high; wider view "good but it's taking too long to start".
 - Status: awaiting owner.
 
-### FP-6: First person, a still eye (`bevyrrowind scene level-first-person`, noon, clear; superfargoth first-person-steady-eye.md)
+### FP-6: First person, a still eye (`scrib scene level-first-person`, noon, clear; openlands first-person-steady-eye.md)
 - Kind: test scene, player mode. You start in first person with the new view on; Insert = panel, its first row switches today's view and the new one live.
 - Look for: walk, run, sprint and stop on the open floor; quick looks round standing still; left to right and back; stairs; sneak; drops of 1, 2, 4 and 8 m.
 - Questions: (1) is the elastic band gone: stopping, starting, looking round, does the view stay where you put it? (2) does a change of direction go straight there? (3) is the wider view in a sprint right (12 %)?
@@ -59,7 +59,7 @@ Open visual checks: player, inventory, saves, input, dialogue and journal, conso
 - Reach: `an_eye_of_its_own_adds_nothing`, `the_first_person_panel_binds_the_game`.
 - Status: passed 2026-12-26: "1- yes, much better. I should have the slider to tweak the movement though. No feedback when I land from a jump too." 2 yes, 3 "yes at 0.15". Arms: BG-644.
 
-### FP-7: First person, how much the view moves (`bevyrrowind scene level-first-person`, noon, clear; first-person-steady-eye.md slice 2)
+### FP-7: First person, how much the view moves (`scrib scene level-first-person`, noon, clear; first-person-steady-eye.md slice 2)
 - Kind: test scene, player mode, in first person. Insert = panel, its first row is the slider, live; in the game: Options, Graphics, Screen, "Head bob".
 - Look for: walk, run and jump on the open floor with the slider at 0, in the middle and at the end; the drops of 1, 2, 4 and 8 m.
 - Questions: (1) in the middle, do you feel the landing of a plain jump? (2) is the middle right for walking and running? (3) is the end of the slider strong enough?
@@ -67,7 +67,7 @@ Open visual checks: player, inventory, saves, input, dialogue and journal, conso
 - Reach: `a_landing_is_felt_as_the_slider_says`, `the_first_person_panel_binds_the_game`.
 - Status: awaiting owner.
 
-### FR-1: Screen edges: sprint, hurt, hidden (`bevyrrowind scene level-screen-edges`, noon, clear; first-person-eye.md "Screen edges")
+### FR-1: Screen edges: sprint, hurt, hidden (`scrib scene level-screen-edges`, noon, clear; first-person-eye.md "Screen edges")
 - Kind: test scene, player mode. F11 drops the player, Tab = first person, Insert = panel (four blows, health nearly dead / full, the three strengths, the hour).
 - Look for: sprint in first person (soft blur at the edges, none in third); the four blows (dark red on that side, under a second); health nearly dead (a faint ring that stays); sneak up behind the guard (darker, greyer edges), walk round into his sight (they lift), hide behind the wall (they come back as he loses you); the hour at 23, sneak again.
 - Questions: (1) sprinting, is the blur there without getting in the way, and gone soon after? (2) does the red tell you which side the blow came from, and is the one at low health faint enough to play with? (3) do the edges tell you that you are hidden, and lift when the guard sees you? (4) at night, can you still tell that the edges are darker?
@@ -113,35 +113,35 @@ Open visual checks: player, inventory, saves, input, dialogue and journal, conso
 - Owner 2026-10-25: save/load works. BUG: on load the player sometimes spawns too low and falls through the floor
   into the void. Also seen: an invisible hole in the Census Office floor. Both in the physics fix plan (2026-10-26).
 
-### SV-3: Save on quit (release start: `bevyrrowind` with no arguments) (awaiting owner)
+### SV-3: Save on quit (release start: `scrib` with no arguments) (awaiting owner)
 - New game, walk somewhere, take an item. Esc, Quit, Yes. Start again, Continue. Then the same with Main menu, and with the window's X.
 - 1. Do you stand where you left, with the item, each time? 2. Does the question say the game is saved first? 3. Does the wait feel short enough?
 - Proven headless: `leaving_a_release_game_saves_first` (`mw_exterior_bevy`).
 
-### SV-4: Saves are titled by the place you stand in (release start: `bevyrrowind` with no arguments) (awaiting owner)
+### SV-4: Saves are titled by the place you stand in (release start: `scrib` with no arguments) (awaiting owner)
 - Save in a town, walk out into the wild and save again, then save inside a house. Esc, Load: look at the three titles.
 - 1. Does each title name the place (town, region, house)? 2. Can you tell your saves apart by it?
 - Proven headless: `the_place_label_follows_the_players_cell` (`mw_saves_bevy`). Older saves keep their old title.
 
-### SV-5: Automatic saves and their options (release start: `bevyrrowind` with no arguments) (awaiting owner)
+### SV-5: Automatic saves and their options (release start: `scrib` with no arguments) (awaiting owner)
 - Esc, Options, Gameplay: set "Autosave Every" to 5. Go through a door, rest an hour, then play on for 5 minutes. Esc, Load.
 - 1. Is there an autosave for the door, the rest and the timer, and never more than three? 2. Are the four options clear? 3. Did you notice a hitch when it saved?
 - Proven headless: `the_autosave_options_reach_the_save_plugin` (`mw_rpg_bevy`), `a_rest_autosaves_once_and_a_load_drops_it` (`mw_saves_bevy`). A `view` or `scene` run never saves by itself.
 
-### SV-6: A damaged save never dead-ends (release start: `bevyrrowind` with no arguments) (awaiting owner)
+### SV-6: A damaged save never dead-ends (release start: `scrib` with no arguments) (awaiting owner)
 Built: Continue, quickload and the death screen go past a save that does not load and name it; the Load screen offers
 another. Prepare: copy the saves folder; make two manual saves; cut the newer `.sfsave` short in an editor.
 Do: Continue; then Main menu, Load, choose the damaged one. Asks: does a line name the damaged save and the one loaded? Does
 Load ask before loading another? Is the wording plain? Reached headless: `continue_goes_past_a_damaged_save_and_never_dead_ends`.
 
-### SV-7: A save shows a picture of the place (release start: `bevyrrowind` with no arguments) (awaiting owner)
+### SV-7: A save shows a picture of the place (release start: `scrib` with no arguments) (awaiting owner)
 - Backquote console: `set save.thumbnail.on on` (off by default; `reset save.thumbnail.on` after). Close it. Esc, Save, New save. Walk elsewhere,
   F5. Esc, Load: look at the two rows. Once more with DLSS or TAA switched (F4), and indoors.
 - 1. Is each picture the place you stood in when you saved? 2. Is it free of menus, HUD and console? 3. Are colours and brightness those of the game?
 - Hitch: F3 twice (graph), stand still, F5 five times with the switch on, five times off. Does the graph jump higher with it on? Log, per
   save: `save picture: 256x144 after <n> ms`; `too late for its save` means the save went without one (likeliest at the first). GPU time: pass `view_picture`.
 - Proven headless: `a_save_gets_the_view_it_asked_for_or_goes_without` (`mw_saves_bevy`), `the_picture_is_taken_after_post_processing_and_before_the_ui`
-  (`sf_view_picture_bevy`). The pass itself never ran: no GPU there.
+  (`ol_view_picture_bevy`). The pass itself never ran: no GPU there.
 
 ### SV-2: Save/load screens from the pause menu (`cargo dev view "Seyda Neen, Census and Excise Office"`, player mode)
 - Esc, Save: the save screen over the paused game, "New save" on top. Confirm it (select, confirm again): toast
@@ -194,7 +194,7 @@ Load ask before loading another? Is the wording plain? Reached headless: `contin
 - Do: Start, Options, A, then Key bindings: push the right stick down and up, the list scrolls and the focus stays; d-pad down brings it
   back. B until play. Select: push the right stick in circles, the map glides. B. Talk to somebody (X), ask a few topics, right
   stick up: the talk scrolls back. During all this no mouse cursor shows; move the mouse: it is back.
-- Reach: `sf_ui_screens` `tests_stick` (a pad's stick through the game's bindings), `mw_player_bevy`
+- Reach: `ol_ui_screens` `tests_stick` (a pad's stick through the game's bindings), `mw_player_bevy`
   `the_pad_hides_the_menu_cursor_and_the_mouse_brings_it_back`. Value: `ui.scroll.stick_speed`.
 - Questions: (1) Does every long list and text move? (2) Is the speed right, for lists and for the map? (3) Does the cursor go
   and come back at the right moments?
@@ -205,21 +205,21 @@ Load ask before loading another? Is the wording plain? Reached headless: `contin
   LB and RB for the zoom. Y: the bag has its own line and no second one. Move the mouse in a menu: the line names keys, without Select; click Back in it; press a pad button: its buttons are back.
   Start, Options: on a slider row there is no Select, on a switch there is. Talk to someone: B says Goodbye. Open a chest: X How many?, Y Take all.
 - Look for: is each word true and clear, does the line hide anything at the bottom of a menu, does it fit on one line in a trade?
-- Reach: `sf_ui_screens` `tests_legend` (`every_stock_screen_names_its_buttons`), `mw_rpg_bevy` `an_override_turns_the_legend_off`.
+- Reach: `ol_ui_screens` `tests_legend` (`every_stock_screen_names_its_buttons`), `mw_rpg_bevy` `an_override_turns_the_legend_off`.
 - Questions: (1) Does each button do what the line says? (2) Does the line cover anything you need?
 
-### SNK-1: An eye says whether the sneaking player is seen (`bevyrrowind scene level-sneak-eye`, noon, clear) (passed 2026-12-26, the dark edges stay)
+### SNK-1: An eye says whether the sneaking player is seen (`scrib scene level-sneak-eye`, noon, clear) (passed 2026-12-26, the dark edges stay)
 - Kind: test level, awaiting owner (built 2026-12-23, "searched for" 2026-12-25, not run: no display). F11 drops the player at the start; Insert has the switch and the times.
 - Do: sneak. Right of the grey wall: behind the guard, round into his sight, then behind the orange wall and wait. Left: behind the other man,
   then in front of him, close and far (whoever sees you can witness a theft, so the eye is open at any distance). Draw a weapon
   in front of the guard: the eye stays open. Stand up.
 - Look for: shut, half open, searched for (further open, the pupil looks from side to side while the guard comes to look), wide open; it opens at once and closes half a second after things got quieter; no eye while standing, swimming or dead.
 - Reach: `mw_player_bevy` `sneak_use::tests` (a guard, one who took up arms, a passer-by near and far, a follower, the dead, the switch), `mw_exterior_bevy` `level::sneak_eye_tests`,
-  `sf_ui_screens` `stealth_eye::tests`. Off in the game: `--set ui.stealth.enabled=true`. Not checked: the drawn shape, a real person's sight in the level.
+  `ol_ui_screens` `stealth_eye::tests`. Off in the game: `--set ui.stealth.enabled=true`. Not checked: the drawn shape, a real person's sight in the level.
 - Questions: (1) Can you tell the four apart without looking at it? (2) Does it say what you expect of both men? (3) Is the place right?
   (4) With the eye on, do you still want the dark edges?
 
-## Dialogue and journal (superfargoth `journal-ui.md`, `ui.md`; ROADMAP 2.4 / 2.2; `.sessions/dialogue2.md`)
+## Dialogue and journal (openlands `journal-ui.md`, `ui.md`; ROADMAP 2.4 / 2.2; `.sessions/dialogue2.md`)
 
 ### UI-1: UI fix pass 1: message box cursor, dialogue links, walk-away (`view "Seyda Neen" --open-ui message`)
 - Built 2026-11-29 (ui-pass): BG-46 cursor on a lone message box, BG-47/48 dialogue links, BG-49 walk-away (icons:
@@ -314,7 +314,7 @@ Load ask before loading another? Is the wording plain? Reached headless: `contin
 - Known gaps: followers stay behind (and cost nothing); no spell sound for the guild guides; an operator who dies is not replaced.
 - Status: awaiting owner.
 
-## Dev console (superfargoth `console.md`; ROADMAP 1.13; `.sessions/console.md`)
+## Dev console (openlands `console.md`; ROADMAP 1.13; `.sessions/console.md`)
 
 
 ### PM-1: Escape menu and options (`cargo dev view "Seyda Neen"`, player mode)
@@ -330,11 +330,11 @@ Load ask before loading another? Is the wording plain? Reached headless: `contin
 
 
 
-### MM-1: Release start: main menu with no world behind it, New game (`bevyrrowind` with no arguments)
-- Build `cargo build -p bevyrrowind --features dev`, run `target/debug/bevyrrowind.exe` (no subcommand).
+### MM-1: Release start: main menu with no world behind it, New game (`scrib` with no arguments)
+- Build `cargo build -p scrib --features dev`, run `target/debug/scrib.exe` (no subcommand).
 - **Switch the new menu on first:** Options > Interface > Main menu style > Modern (applies at once; Classic, the menu as it was, is the default).
 - Front end (menu lane, 2026-12-22): text entries at the lower left over a drawn dark background, **no world** behind it: no terrain, sky,
-  NPCs or HUD, window title stays "Bevyrrowind". Vanilla's small menu video shows only with "Main menu background" (the row under it) on Original
+  NPCs or HUD, window title stays "Scrib". Vanilla's small menu video shows only with "Main menu background" (the row under it) on Original
   (Automatic takes it only if it is sharp). One entry is lit, by keys, pad or a moving mouse. Esc does nothing.
 - With a save, Continue comes first, already lit, and names the save it opens: place, date and hour, time played. With
   `save.thumbnail.on = true` in `<user data>/tunables.toml` (off by default) and a save made since, its picture is at the lower right while Continue is lit.
@@ -366,7 +366,7 @@ Load ask before loading another? Is the wording plain? Reached headless: `contin
   play. Then again by keys or pad: Q / E or the bumpers pick a part, Enter / A takes hold, the directions move it, T / LT shows the grid. Restart: it is still so.
 - Look for: a named box round every part, hidden ones too; the part jumps onto edges, middle and other parts when dragged near; the panel is never over the picked part.
 - Known: a part in the middle of the panel's own edge is under it, pick that one with the arrows of the row Part; crosshair and enemy bars only fade.
-- Reach: `mw_exterior_bevy` `hud_edit_reach_tests` (from Esc and from Start to Keep, read by a new game), `sf_ui_screens` `tests_hud_edit` (mouse).
+- Reach: `mw_exterior_bevy` `hud_edit_reach_tests` (from Esc and from Start to Keep, read by a new game), `ol_ui_screens` `tests_hud_edit` (mouse).
 - Questions: 1. Is it clear at once how to move a part? 2. Does the jump help, or get in the way? 3. Is the panel out of your way? 4. Is a held direction too slow
   or too fast?
 
@@ -385,12 +385,12 @@ Load ask before loading another? Is the wording plain? Reached headless: `contin
 - Do: Window Mode to Windowed, Window Size a step or two, Apply, and answer nothing for 15 s. Apply again and Keep. Switch
   Vertical Sync. Quit, start again. Then back to Borderless, Keep.
 - Look for: Window Size is grey while Borderless; a window in the middle of the monitor, its title bar on screen. Log: `display:`, one line a change.
-- Reach: `mw_exterior_bevy` `display_page_goes_from_esc_to_another_window_and_back`, `sf_ui_bevy` `tests_display`.
+- Reach: `mw_exterior_bevy` `display_page_goes_from_esc_to_another_window_and_back`, `ol_ui_bevy` `tests_display`.
 - Questions: (1) Did the unanswered window go back to borderless by itself? (2) Did the kept one have the size you picked?
   (3) Did the second start open in that window at once? (4) Is Borderless again exactly the whole monitor?
 - Monitor (2026-12-23, awaiting owner; needs two monitors, best with different scaling): with one connected the row is grey and says why. With two,
   pick the other, Apply, answer nothing for 15 s; again and Keep, once Borderless and once Windowed. Quit, start again. Then unplug it while playing, plug it in.
-  Reach: `sf_ui_bevy` `display_a_chosen_monitor_gets_the_window_and_an_absent_one_does_not`, `display_a_saved_monitor_gets_the_window_in_the_first_frame`.
+  Reach: `ol_ui_bevy` `display_a_chosen_monitor_gets_the_window_and_an_absent_one_does_not`, `display_a_saved_monitor_gets_the_window_in_the_first_frame`.
   Questions: (5) Did the unanswered game come back to the first monitor? (6) Is the window in the middle of the other one, at the size picked? (7) At the
   second start, is the jump from the first monitor to the other bothersome? (8) Unplugged, is the game on the remaining monitor, and back after plugging in?
 
@@ -408,14 +408,14 @@ Load ask before loading another? Is the wording plain? Reached headless: `contin
 - Same release start as LK-1 (no arguments), on the title screen; art from the install's `menu_<id>{,_over,_pressed}.dds`.
 - No panel or frame: a column of New Game / Load Game (only with a save) / Options / Exit art, centred, 24 px from the
   bottom, neighbours an even ~48 px apart, no art clipped. Continue (only with a save) is gold text above, same width.
-- Mouse hover or arrows/d-pad show the "over" art, holding the button the "pressed" art. "Bevyrrowind 0.1.0" bottom-right
+- Mouse hover or arrows/d-pad show the "over" art, holding the button the "pressed" art. "Scrib 0.1.0" bottom-right
   (a black shadow may be missing). Without the art, entries fall back to text, none blank. Owner question: keep Continue?
 - Owner 2026-11-11: keep Continue, but it must match the other entries' style (or the others align to Continue; prettier later). Logged, not fixed.
 
 ### PL-6: Recovery delay after jumping down from a high box (owner report)
 - Kind: synthetic. `scene level-anim-ledges`, F11; stand on a high box, Space off it toward the ground, keep W held.
 - Seen 2026-10-30: after the impact the character waits before it runs again.
-- Cause (code read, not run): rule `land.hard` (`sf_action/src/base_rules.ron`): touchdown faster than 9 m/s down (about a
+- Cause (code read, not run): rule `land.hard` (`ol_action/src/base_rules.ron`): touchdown faster than 9 m/s down (about a
   4 m drop, reached by jumping off a ~2-3 m box) plays `air.land.hard` Committed with `steer: false` until the clip ends.
   Feel question for the owner: raise the threshold, shorten/cancel the clip on input, or roll out of it (Elden Ring only
   locks on big falls).
@@ -427,7 +427,7 @@ Load ask before loading another? Is the wording plain? Reached headless: `contin
 ### PL-7: Player foot placement on slopes and stairs (P-IK1, 2026-11-11)
 - Kind: synthetic. `cargo dev scene level-flat-slopes` (cameras `ramps`, `stairs`) and `cargo dev scene level-anim-stairs`,
   F11 player, Tab third person, 12:00. K is the A/B (log `walker foot placement on/off`; it switches walkers and player).
-- Before: the player got no ground samples (diagnosis `superfargoth/docs/research/ik-feel-diagnosis-2026-11-11.md`):
+- Before: the player got no ground samples (diagnosis `openlands/docs/research/ik-feel-diagnosis-2026-11-11.md`):
   feet sank or floated 8-34 cm on ramps and treads, planted feet skated, no hip drop, trunk upright on ramps.
 - Walk and run up and down the 10/20/30° ramps and the three stairs; stop and turn sharply on a ramp. Look for: feet on
   the ramp and on each tread (no sinking, no floating; the sim proxy floats a foot ~15 cm on 0.15 m treads at walk:
@@ -443,7 +443,7 @@ Load ask before loading another? Is the wording plain? Reached headless: `contin
   stop steps or a Sekiro-like system), not symptom fixes.
 
 ### WALK-0: A/B ladder on the player's walk, one op off at a time (3.4c A0, 2026-11-12)
-- Kind: synthetic. `cargo dev scene level-flat-slopes` (run `bevyrrowind bake` first: graph format 10), 10:00, camera `overview`
+- Kind: synthetic. `cargo dev scene level-flat-slopes` (run `scrib bake` first: graph format 10), 10:00, camera `overview`
   then `ramps`; F11 player, Tab third person, orbit to the side. Backquote console, one at a time, `on <name>` to restore:
   `off speed_match` (clips at their authored rate: walk 0.92 -> 1, run 1.41 -> 1, the stride warp takes the rest up to its cap, feet may skate), `off stride_warp` (steps at
   authored length), `off foot_placement` (= K: no foot IK, player and walkers), `off lean` (no slope trunk lean; ramps),
@@ -472,14 +472,14 @@ Load ask before loading another? Is the wording plain? Reached headless: `contin
 - Status: confirmed 2026-11-23 (owner: "seems to be working fine"). Source: feature-toggles (MF-1a..MF-6). Unblocks PP-4.
 
 ### PL-10: Slope lean: small, only while moving, head level, arms hang (lean-fix, 2026-11-25)
-- Kind: synthetic. Bake first (`bevyrrowind bake`: graph format 12). `cargo dev scene level-flat-slopes` (cameras `ramps`,
+- Kind: synthetic. Bake first (`scrib bake`: graph format 12). `cargo dev scene level-flat-slopes` (cameras `ramps`,
   `stairs`), F11 player, Tab third person, 12:00; walk then jog up and down the 10/20/30 deg ramps; NPC walkers share it.
 - Before (owner PL-7 2026-11-11, again 2026-11-25): trunk tipped up to 26 deg, head pitched with it (+23 deg at 30 deg),
   hands ~11 cm behind the back. Now (headless, 30 deg up): walk trunk +5.8, head -0.2, hands 1.1 cm forward; jog trunk
   +2.3, head -2.6. Round 2 (owner: "much better", but the lean showed standing, not walking: the first cut faded out
   at 2.5-6.5 m/s): now none standing, whole from 1.2 m/s; 30 deg up walk trunk +5.8, jog +4.6, head level. Look for: a
   slight lean into the slope while walking and jogging, none standing still, the head ahead, arms hanging naturally.
-- Tune: `Lean` in `bevyrrowind/base/animation/graphs/mw_humanoid.animgraph.ron` (up 0.3, max 0.15 rad, rise 0.2-1.2 m/s, counter head 0.9, upper arms 0.85).
+- Tune: `Lean` in `scrib/base/animation/graphs/mw_humanoid.animgraph.ron` (up 0.3, max 0.15 rad, rise 0.2-1.2 m/s, counter head 0.9, upper arms 0.85).
   Not changed: the Kimodo walk's own backward arm swing on flat ground (clip style, separate issue).
 - Status: confirmed 2026-11-25 round 2 ("slope thing is all good"; round 1: "much better", lean only showed standing). Source: gameplay-roadmaps lean-fix (`docs/research/gameplay-2026-11-25/anim-diagnosis.md` §1).
 
@@ -492,7 +492,7 @@ Load ask before loading another? Is the wording plain? Reached headless: `contin
 - Status: awaiting owner. Source: gameplay-roadmaps-15 (2.1f).
 
 ### DJ-15: Quick replies when an NPC greets you (DQ-39d, 2026-12-01)
-- Kind: test scene. `bevyrrowind scene level-talk-lab` (camera `talk`, noon, clear): an Imperial guard, Arrille (trader)
+- Kind: test scene. `scrib scene level-talk-lab` (camera `talk`, noon, clear): an Imperial guard, Arrille (trader)
   and Elone (scout) from the real records, 20 m apart; F11 walks the player, one line of keys at the top.
 - Do: walk up to the guard; when he greets you, pick a reply with 1-4 (D-pad); wait 20 s, then let the trader's offer run
   out; walk up to the scout and walk on past 15 m; later pick "I'd like a word." on the guard.
@@ -506,16 +506,16 @@ Load ask before loading another? Is the wording plain? Reached headless: `contin
   (readability + gamepad). Source: quick-replies.md (DQ-39).
 
 ### DJ-8a: The camera shows who you talk to (2026-12-25)
-- Kind: test scene. `bevyrrowind scene level-talk-lab`; F11 walks; panel (Insert) row "The camera shows who you talk to" (`camera.talk.on`).
+- Kind: test scene. `scrib scene level-talk-lab`; F11 walks; panel (Insert) row "The camera shows who you talk to" (`camera.talk.on`).
 - Do: in third person talk to the trader; again with a wall behind you, and standing very close; then in first person. Switch the row while talking.
 - Questions (yes/no): 1. Does the person stand in the clear middle, with nothing of your own back before them? 2. Is the way in and out
   calm? 3. In first person, does the look settle on them without a jerk?
   4. In the game: talk from behind to someone who sits (Arrille). Do you see their face?
-- Proof: `sf_camera` `tests_talk`, `sf_camera_bevy` `tests_talk` (both views, walls, back again), `mw_rpg_bevy` `talk_camera` (the open talk screen).
+- Proof: `ol_camera` `tests_talk`, `ol_camera_bevy` `tests_talk` (both views, walls, back again), `mw_rpg_bevy` `talk_camera` (the open talk screen).
 - Status: awaiting owner. Source: dialogue-presentation.md "As built: the first shot".
 
 ### DJ-11: Checks and gated options in dialogue (DQ-42b, 2026-12-01)
-- Kind: test scene. `bevyrrowind scene level-talk-lab` (camera `talk`, noon, clear); talk to Arrille, the trader on the
+- Kind: test scene. `scrib scene level-talk-lab` (camera `talk`, noon, clear); talk to Arrille, the trader on the
   yellow pad: under his greeting (and "latest rumors") three options: a Mercantile gate, a Speechcraft check with its odds,
   "Never mind.". Scene kit (TK-9): Insert (pad L3+R3) opens the panel; its Lab tab has the buttons **Skills +5** (Alt+5)
   and **Forget checks** (Alt+6); a toast confirms each; its Checks tab asks this entry's questions (Yes / No / Skip + a note).
@@ -530,7 +530,7 @@ Load ask before loading another? Is the wording plain? Reached headless: `contin
 - Status: FAIL 2026-12-01 (owner, panel clicks dead so answered in chat): Q1 no (impossible options such as "pay 1000 gold" not greyed, BG-131; the Mercantile option could not be picked); Q2 not judged (Skills +5 never changed the odds, BG-130); Q3, Q4 not reachable (same cause). Also: quick replies only on the first greeting (BG-129). Picking the Speechcraft check and "Never mind." worked. Source: dialogue-checks.md (DQ-40..42b); the persuasion odds join with DQ-43a.
 
 ### DJ-16: Two NPCs talk to each other, heard near, not far (DQ-45c, 2026-12-01)
-- Kind: test scene. `bevyrrowind scene level-talk-lab` (camera `talk`, noon, clear): Fargoth and Hrisskar stand 3 m apart
+- Kind: test scene. `scrib scene level-talk-lab` (camera `talk`, noon, clear): Fargoth and Hrisskar stand 3 m apart
   on the white pad behind the trader, 16 m off the lane. Panel button **The pair chats** (Alt+7) makes them start their next chat (two
   short chats in turn; a toast confirms). Their lines show as toasts, "Name: line", only while you are in earshot (15 m).
 - Do: press The pair chats from the start; walk to about 10 m in front of them (closer, they may greet you, which ends the chat); press it
@@ -545,7 +545,7 @@ Load ask before loading another? Is the wording plain? Reached headless: `contin
 - Status: FAIL 2026-12-01 (owner): Q1 partly (they do talk in turns, but Fargoth keeps wandering and the two never face each other, BG-132); Q4 no ("Dwemer" not learned, BG-133); Q2, Q3 not answered. Source: dialogue-exchanges.md (DQ-44..45c).
 
 ### DJ-7: NPCs speak their Morrowind voice lines (DQ-25b, 2026-12-01)
-- Kind: test scene. `bevyrrowind scene level-talk-lab` (camera `talk`, noon, clear, sound on: `owner_launch.sh --sound`):
+- Kind: test scene. `scrib scene level-talk-lab` (camera `talk`, noon, clear, sound on: `owner_launch.sh --sound`):
   the Imperial guard, Arrille and Elone from the real records, 20 m apart. Panel buttons: **Theft seen** (Alt+8) the NPC nearest you saw a
   theft, **Fight starts** (Alt+9) it starts a fight (stand-ins for crime's witnesses and the AI's combat start, not built yet); a toast confirms.
 - Do: walk up to the guard and let him greet you; press Alt+8, then Alt+8 again at once; wait ~6 s, Alt+8; then Alt+9. Repeat
@@ -566,11 +566,11 @@ Load ask before loading another? Is the wording plain? Reached headless: `contin
   it, then "Track this quest" (mouse, arrow keys or pad). Try `on_change`: the line comes for 4 s after a change, then fades.
 - Questions (yes/no): 1. Is the line readable and out of the way? 2. Is a whole journal entry, cut, good enough as the step?
   3. Always on, or only after a change? (which one) 4. Is it right that the game picks the next quest itself until you stop?
-- Proof: `sf_ui_screens` `tests_quests` (5), `mw_rpg_bevy` `quest_track` (5), synthetic quests. Not proven headless: the theme's
+- Proof: `ol_ui_screens` `tests_quests` (5), `mw_rpg_bevy` `quest_track` (5), synthetic quests. Not proven headless: the theme's
   font and look, and this walk through real data.
 - Status: awaiting owner. Source: quests.md "Tracked quest".
 
-### CR-1: After a crash the main menu says where the report is (`cargo dev`, the release start; superfargoth diag.md "Crash report")
+### CR-1: After a crash the main menu says where the report is (`cargo dev`, the release start; openlands diag.md "Crash report")
 - Kind: the game itself, dev build. New game or Continue, then backquote console `crash.test`: the game ends at once, unsaved.
   Start it again the same way; quit it; start it a third time.
 - Look for: the second start shows one line over the main menu, long enough to read and whole on screen, with the path of the
@@ -590,7 +590,7 @@ Load ask before loading another? Is the wording plain? Reached headless: `contin
   `a_scripts_journal_entry_shows_once_outside_a_talk`), made-up records. Not proven headless: the look, this walk through real data.
 - Status: awaiting owner. Source: `docs/wiki/engine/rpg-and-scripting.md` "What a quest did, told".
 
-## Inventory (ROADMAP 2.2c, INV1; `superfargoth/docs/specs/inventory.md`)
+## Inventory (ROADMAP 2.2c, INV1; `openlands/docs/specs/inventory.md`)
 
 ### INV1: the character screen (`cargo dev scene level-inventory`, 12:00, default flags)
 - Kind: test scene (`levels/inventory.ron`, kit `inventory.kit.ron`), awaiting owner. Press I (pad Y): the screen opens. Esc or I closes it. Insert opens the panel: Add 1,000 items, Fill past capacity, Move to a tight corner (then I again), Back to the middle.
@@ -617,7 +617,7 @@ Built: cells, slots and the large picture show the item's model, drawn once and 
 3. When you open the bag a second time, are the pictures there at once, with no visible swap?
 4. Is the large picture of the focused item sharp and well lit?
 
-Reach: `mw_rpg_bevy` `item_pictures::gpu_tests` (every item of the pack has a picture), `sf_item_pictures_bevy` tests. Views are rows `inv.icon_rule` in `base/records/inventory.ron`. Awaiting owner.
+Reach: `mw_rpg_bevy` `item_pictures::gpu_tests` (every item of the pack has a picture), `ol_item_pictures_bevy` tests. Views are rows `inv.icon_rule` in `base/records/inventory.ron`. Awaiting owner.
 
 ### INV-5: eating ingredients (`cargo dev scene level-inventory`, 12:00, default flags)
 
@@ -648,7 +648,7 @@ Reach: `mw_rpg_bevy` `wear_camera::headless_tests` (copies of every part while W
 ### INV-W3: tabs, page turn, whole body first, scrollbar (`cargo dev scene level-inventory`, 12:00, default flags)
 
 Press I (pad Y): two tabs, Character and Bag, at the top; click the other or press T (pad LT). In the Character view touch nothing first. Press Insert, Add 1,000 items, close the panel, put the mouse on the bar at the right of the list. On a slot of the Character view press R (pad Y): the bag shows only what fits it (chip at the top, R or a click clears; Character returns to the slot). Kit, List: Scrollbar widening; Feel: Change view.
-Reach: `inventory_lab_tests.rs` `real_install_every_feel_row_has_its_sound_and_its_time` (the two page sounds and their files), `sf_ui_screens` `slide_tests`, `carry_scrollbar_glides_between_thin_and_wide`, `see_all_cuts_the_bag_to_the_slot_and_the_character_tab_returns_to_it`.
+Reach: `inventory_lab_tests.rs` `real_install_every_feel_row_has_its_sound_and_its_time` (the two page sounds and their files), `ol_ui_screens` `slide_tests`, `carry_scrollbar_glides_between_thin_and_wide`, `see_all_cuts_the_bag_to_the_slot_and_the_character_tab_returns_to_it`.
 1. Do the two tabs tie the character and the bag together?
 2. Does the page slide with a page-turn sound, and does it feel quick?
 3. Does the Character view open on the whole body, and go to a piece only when you point at one?
@@ -675,7 +675,7 @@ Insert: section Feel, one slider per time. Reduced motion: Options, Interface. R
 - Kind: test scene (`levels/inventory.ron`, kit `inventory.kit.ron`), awaiting owner; replaces INV1's layout. Insert opens the panel: Add 1,000 items; I (pad Y) opens the inventory, I or Esc closes it.
 - Look for: over the dimmed room, category icons and the sort order on top, a grid of icons (a count when above 1, a green dot = just picked up, a ring = worn, no names), the focused item on the right (picture, name, one number with its difference to what is worn, one line), verbs, load and gold at the bottom. C or right stick click changes the order.
 - Expected for now: pictures are Morrowind's 32 px icons enlarged (P1), nothing animates (C2), the world behind is only dimmed, the camera stays where it was (W1).
-- Reach: `mw_exterior_bevy` `level::inventory_lab` tests (tabs, icons, sorts and verbs over the game's content), `mw_rpg_bevy` `the_carry_view_marks_compares_and_remembers`, `sf_ui_screens` `carry_*`.
+- Reach: `mw_exterior_bevy` `level::inventory_lab` tests (tabs, icons, sorts and verbs over the game's content), `mw_rpg_bevy` `the_carry_view_marks_compares_and_remembers`, `ol_ui_screens` `carry_*`.
 - Answered (owner 2026-12-16, two looks): readable yes, C sorts, "the quiet look will do for now".
 - Third look (owner 2026-12-16): "everything is much better"; asked for the scrollbar to widen from its centre and for the two category keys beside the band.
 - Questions (those two): (1) Does the scrollbar widen to both sides? (2) Do the two keys beside the categories match your keyboard, and is that clear?
@@ -691,7 +691,7 @@ Run 1 (2026-12-20), a held *More* on V: owner "not sure having a specific button
 - Kind: test scene, awaiting owner (2026-12-20, run 2). Open the inventory (I, pad Y); Bag view.
 - Do: focus the second dagger, then a potion, then a piece of armour; try the Character view (T) with an item focused.
 - Look for: under the item's line, small: Weight and Value (Condition too on a worn-down weapon or armour); no key, nothing to hold.
-- Reach: `sf_ui_screens` `carry_facts_line_follows_the_focus`; rows `inv.stat` (`facts`) in `records/inventory.ron`.
+- Reach: `ol_ui_screens` `carry_facts_line_follows_the_focus`; rows `inv.stat` (`facts`) in `records/inventory.ron`.
 - Questions: (1) Are weight and value readable without getting in the way? (2) Does the line follow the focus? (3) Is it there in the Character view too?
 
 ### INV-7: carried weight counts (`cargo dev scene level-inventory`, 12:00, default flags)
@@ -708,14 +708,14 @@ Confirmed (owner 2026-12-16: "everything is perfect"). Press I, then T. Drag fro
 Questions are in `inventory.kit.ron` (INV-W5). The pack has two helmets, two pairs of boots, a robe, a shield, a torch and three rings.
 
 ### MAP-P1: pins on the map (`cargo dev view "Seyda Neen"`, 10:00, default flags)
-- Kind: in the real world (a test level has no map), awaiting owner (2026-12-22). Needs a baked map: `bevyrrowind bake --only-map` once.
+- Kind: in the real world (a test level has no map), awaiting owner (2026-12-22). Needs a baked map: `scrib bake --only-map` once.
 - Do: M. Right click somewhere, then right click the pin. Then move the map with the arrow keys and press Enter, or use a pad: left stick, A. Close and open the map; save, load, open it again.
 - Look for: a small red dot with a dark rim where you clicked, staying on its place when the map moves and zooms. Bottom right one line: the button and "Pin" or "Remove pin". The thin ring in the middle is there with keys or a pad only.
-- Reach: `sf_ui_screens` `a_right_press_pins_the_spot_and_again_removes_it`, `the_ring_is_there_only_without_a_mouse`; `mw_rpg_bevy` `a_pad_pins_the_middle_of_the_map_and_takes_it_away`; `mw_saves_bevy` `a_pin_survives_save_and_load`.
+- Reach: `ol_ui_screens` `a_right_press_pins_the_spot_and_again_removes_it`, `the_ring_is_there_only_without_a_mouse`; `mw_rpg_bevy` `a_pad_pins_the_middle_of_the_map_and_takes_it_away`; `mw_saves_bevy` `a_pin_survives_save_and_load`.
 - Questions: (1) Is a pin easy to see, and to tell from the arrow and the target? (2) Does removing one work where you expect it? (3) Is it clear with a pad that the ring is where the pin goes? (4) Is right click the button you want for it?
 - Not seen by the builder.
 
-### DJ-19: how much a person likes you (`bevyrrowind scene level-talk-lab`, camera `talk`, noon, clear)
+### DJ-19: how much a person likes you (`scrib scene level-talk-lab`, camera `talk`, noon, clear)
 - Kind: test scene, awaiting owner (2026-12-23). On in this scene, off in the game (`ui.dialogue.standing`). Insert: "How much they like you (talk window)" shows and hides it in the open window.
 - Do: F11, walk to Arrille, talk. Persuasion: Admire a few times, a bribe. Barter: buy something at the asked price. Goodbye, then talk again.
 - Look for: under the name a thin bar in the text's colour and "NN/100"; both move at once; after Goodbye only part of it lasts. Off: no gap.
@@ -723,30 +723,30 @@ Questions are in `inventory.kit.ron` (INV-W5). The pack has two helmets, two pai
 - Questions: (1) Is it clear without a word that this is how much the person likes you? (2) Does it move at once after Admire, a bribe and a deal? (3) Is it quiet enough, and easy to read? (4) Do you want it on in the game?
 - Not seen by the builder.
 
-### DJ-20: a light on the person talked to (`bevyrrowind scene level-talk-night`, camera `talk`, midnight, clear)
+### DJ-20: a light on the person talked to (`scrib scene level-talk-night`, camera `talk`, midnight, clear)
 - Kind: test scene, awaiting owner (2026-12-25). On in this scene, off in the game (`light.face.enabled`).
 - Do: F11, walk to Arrille, talk. Insert: "Light on who you talk to, in the dark" switches it during the talk, the slider makes it brighter.
 - Look for: a soft warm light on the face from beside the camera; it comes and goes softly; the ground behind stays as it was. By day there is none.
-- Reach: `sf_sky_bevy` `face_light::tests`, `mw_rpg_bevy` `the_camera_has_the_speaker_while_the_talk_is_open`, `mw_exterior_bevy` `the_talk_lab_kit_sends_each_lab_command_and_confirms_it`.
+- Reach: `ol_sky_bevy` `face_light::tests`, `mw_rpg_bevy` `the_camera_has_the_speaker_while_the_talk_is_open`, `mw_exterior_bevy` `the_talk_lab_kit_sends_each_lab_command_and_confirms_it`.
 - Questions: (1) Can you read the face with it, and does the night still look like night? (2) Does it come and go softly? (3) Is what stands behind the person left as it was?
 - Not seen by the builder.
 
-### UI-START: the start page (`cargo run -p sf_ui_screens --example start_page`)
+### UI-START: the start page (`cargo run -p ol_ui_screens --example start_page`)
 - Kind: test scene over a made-up game, awaiting owner (2026-12-24). No Morrowind needed. The page in the game: UI-START-GAME.
 - Do: Insert opens the panel with one row, State: First time, Preparing, Part left for later, Part failed, Mod added, Everything ready. Click through them and use the page's buttons, also with keys or a pad. Quit ends the example.
 - Look for: one large button (Play, Prepare or Cancel) that Enter presses. Preparing takes about two minutes and moves; Cancel stops it. Details: "Try again" on the failed part, "Skip for now" on Far coast and Night lamps in First time. Mods: "Add mods" brings two more, one press each; moving "Better ropes" under "Full rigging" changes who loses files (Details of a mod).
 - Details starts with the game's folder: "Another folder" takes the next of the file (the second has a long path and lacks something), and every ready part is "To check". No such button in Preparing.
 - What has no place in the example (Play, the mods folder) says so on one line at the bottom.
-- Its texts are in `superfargoth/crates/sf_ui_screens/examples/start_page/harbour.ron`; press a state again after saving the file.
-- Reach: `cargo test -p sf_ui_screens --example start_page` (the panel, all six states, every button).
+- Its texts are in `openlands/crates/ol_ui_screens/examples/start_page/harbour.ron`; press a state again after saving the file.
+- Reach: `cargo test -p ol_ui_screens --example start_page` (the panel, all six states, every button).
 - Questions: (1) Is it clear in every state what to press next? (2) Does Details tell you enough about a part that failed or was left for later? (3) Can you add, switch and order mods without being told how? (4) Do you want this page at every start of the game?
 - Not seen by the builder.
 
-### UI-START-GAME: the start page before the real game (`bevyrrowind --setup page`)
+### UI-START-GAME: the start page before the real game (`scrib --setup page`)
 - Kind: the game itself, awaiting owner (2026-12-24). Needs Morrowind; look at UI-START first. Off in the game unless started this way.
 - Do: Details, then Mods. Add a mod's folder, press "Save and play"; when the game asks for it, let it prepare. In the game: main menu, Options, Gameplay, "Prepare the world again" leads to the old screen.
 - To keep it: `ui.setup.start_page = true` in `tunables.toml` of the user data folder. Then every start opens it, "Prepare the world again" too.
 - Look for: the page is there at once and says that it checks; Play leads to the game's main menu and never back to the page; the window closes and opens once in between.
-- Reach: `cargo test -p mw_boot_bevy --lib setup_app`, `cargo test -p bevyrrowind --bin bevyrrowind setup`.
+- Reach: `cargo test -p mw_boot_bevy --lib setup_app`, `cargo test -p scrib --bin scrib setup`.
 - Questions: (1) Is the page there at once with your real game? (2) Are your mods listed with the right names, and is the one you switched off gone in the game? (3) Should every start open it?
 - Not seen by the builder, and never run over a real Morrowind.

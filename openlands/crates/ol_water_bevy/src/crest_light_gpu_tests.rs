@@ -41,7 +41,7 @@ impl wesl::Resolver for Harness {
 fn glow(cases: &[(Vec4, Vec3, Vec3, f32, f32)]) -> Option<Vec<f32>> {
     let adapter = crate::foam_gpu_tests::adapter()?;
     let (device, queue) = futures_lite::future::block_on(adapter.request_device(&wgpu::DeviceDescriptor::default())).ok()?;
-    let path = ModulePath { origin: PathOrigin::Package("sf_water_bevy".into()), components: vec!["shaders".into(), "crest_light_test".into()] };
+    let path = ModulePath { origin: PathOrigin::Package("ol_water_bevy".into()), components: vec!["shaders".into(), "crest_light_test".into()] };
     let options = wesl::CompileOptions { imports: true, condcomp: true, visibility: false, strip: true, ..Default::default() };
     let wgsl = wesl::compile(&path, &options, &Harness).unwrap_or_else(|e| panic!("{}", e.diagnostic().render_plain())).to_string();
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: None, source: wgpu::ShaderSource::Wgsl(Cow::Owned(wgsl)) });

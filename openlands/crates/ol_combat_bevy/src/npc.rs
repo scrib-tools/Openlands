@@ -1,5 +1,5 @@
 //! NPC fighters' Bevy glue (combat-npc.md "Duelist (C6e)", "The C6 ↔ AI15 boundary"): the caller of the Bevy-free
-//! fight brain (`sf_combat::npc` picker, `npc_react` reactions, `tokens` pools).
+//! fight brain (`ol_combat::npc` picker, `npc_react` reactions, `tokens` pools).
 //!
 //! Whoever decides *whether* and *whom* to fight (the AI's combat drive, a test level's duelist) puts an [`NpcEngage`]
 //! on an action character with a [`Combatant`]; optionally an [`NpcSteer`] says where it wants to stand. Per fixed
@@ -17,7 +17,7 @@
 //! it dodges out of the draw.
 //!
 //! Tables: [`TacticsBook`] by sheet id (content RON; [`load_tactics`] parses and logs the telegraph lint, C6d).
-//! Tunables: [`NpcTuning`], rebuilt from the store by `tuning.rs` (`combat.npc.*`, declared in `sf_combat`).
+//! Tunables: [`NpcTuning`], rebuilt from the store by `tuning.rs` (`combat.npc.*`, declared in `ol_combat`).
 
 use std::collections::HashMap;
 
@@ -25,16 +25,16 @@ use bevy_app::{App, FixedUpdate, Plugin};
 use bevy_ecs::prelude::*;
 use bevy_log::{debug, warn};
 use bevy_math::{Vec2, Vec3};
-use sf_action::{ActionClass, ActionState, Category, CharacterId, ClockTime, Command, MovesetKey, RuleKey, Tick, ViewDir};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionSystems, ActionTick, Operated};
-use sf_combat::lead::{LeadTuning, turned};
-use sf_combat::lint::{TelegraphFloors, telegraph};
-use sf_combat::npc::{Answer, NpcIntent, NpcState, PickInput, PickTuning, Running, Standing, Tactics, TargetPhase, TargetView, blade_heights, blade_reach, pick, shooting_m, standing};
-use sf_combat::npc_react::{DodgeSide, ParryTiming, ReactInput, ReactTuning, Reaction, Seen, Swing, TargetTrace, delay_ticks, effective_skill, react, shot_error};
-use sf_combat::tokens::{ReleaseReason, TokenBook, TokenEvent, TokenRelease, TokenRequest, TokenTuning, step as token_step};
-use sf_combat::{CompiledSheet, DrawSpec, HitSource, HurtShape, MoveSpec, SocketSource, Tier, WeaponShape};
-use sf_controller::MoverMode;
-use sf_coords::WorldPos;
+use ol_action::{ActionClass, ActionState, Category, CharacterId, ClockTime, Command, MovesetKey, RuleKey, Tick, ViewDir};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionSystems, ActionTick, Operated};
+use ol_combat::lead::{LeadTuning, turned};
+use ol_combat::lint::{TelegraphFloors, telegraph};
+use ol_combat::npc::{Answer, NpcIntent, NpcState, PickInput, PickTuning, Running, Standing, Tactics, TargetPhase, TargetView, blade_heights, blade_reach, pick, shooting_m, standing};
+use ol_combat::npc_react::{DodgeSide, ParryTiming, ReactInput, ReactTuning, Reaction, Seen, Swing, TargetTrace, delay_ticks, effective_skill, react, shot_error};
+use ol_combat::tokens::{ReleaseReason, TokenBook, TokenEvent, TokenRelease, TokenRequest, TokenTuning, step as token_step};
+use ol_combat::{CompiledSheet, DrawSpec, HitSource, HurtShape, MoveSpec, SocketSource, Tier, WeaponShape};
+use ol_controller::MoverMode;
+use ol_coords::WorldPos;
 
 use crate::rest::{FightStage, fights_awake};
 use crate::npc_shot::{HoldsFire, Launcher, ShotAim, ShotRun, passes_now, played, shot_at};
@@ -176,7 +176,7 @@ impl TokenLedger {
     }
 }
 
-/// The NPC fight tunables (`combat.npc.*`, declared in `sf_combat`; live by `tuning.rs`).
+/// The NPC fight tunables (`combat.npc.*`, declared in `ol_combat`; live by `tuning.rs`).
 #[derive(Resource, Clone, Copy, Debug, PartialEq)]
 pub struct NpcTuning {
     pub pick: PickTuning,
@@ -194,22 +194,22 @@ pub struct NpcTuning {
 
 impl Default for NpcTuning {
     fn default() -> Self {
-        Self::from_values(sf_combat::sf_tunables::Def::default_value, sf_combat::sf_tunables::Def::default_value)
+        Self::from_values(ol_combat::ol_tunables::Def::default_value, ol_combat::ol_tunables::Def::default_value)
     }
 }
 
 impl NpcTuning {
     /// From tunable values (`read` for `f32`, `count` for `u32`).
     #[must_use]
-    pub fn from_values(read: impl Fn(&sf_combat::sf_tunables::Def<f32>) -> f32, count: impl Fn(&sf_combat::sf_tunables::Def<u32>) -> u32) -> Self {
+    pub fn from_values(read: impl Fn(&ol_combat::ol_tunables::Def<f32>) -> f32, count: impl Fn(&ol_combat::ol_tunables::Def<u32>) -> u32) -> Self {
         Self {
             pick: PickTuning::from_values(&read, &count),
             react: ReactTuning::from_values(&read),
             tokens: TokenTuning::from_values(&read, &count),
-            floors: TelegraphFloors { light_s: read(&sf_combat::lint::LIGHT_S), heavy_s: read(&sf_combat::lint::HEAVY_S) },
+            floors: TelegraphFloors { light_s: read(&ol_combat::lint::LIGHT_S), heavy_s: read(&ol_combat::lint::HEAVY_S) },
             lead: LeadTuning::from_values(&read, &count),
-            strafe: read(&sf_combat::npc::DUELIST_STRAFE),
-            turn_limit_deg: read(&sf_combat::npc::TURN_LIMIT_DEG),
+            strafe: read(&ol_combat::npc::DUELIST_STRAFE),
+            turn_limit_deg: read(&ol_combat::npc::TURN_LIMIT_DEG),
             seed: 0,
         }
     }
@@ -270,7 +270,7 @@ pub fn load_tactics(path: &str, text: &str, sheet: &CompiledSheet, floors: &Tele
 #[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct NpcFightSystems;
 
-/// The NPC fight glue (module docs). Needs `SfCombatPlugin`.
+/// The NPC fight glue (module docs). Needs `OlCombatPlugin`.
 pub struct NpcFightPlugin;
 
 impl Plugin for NpcFightPlugin {
@@ -292,7 +292,7 @@ pub(crate) fn step_tokens(tick: Res<ActionTick>, tuning: Res<NpcTuning>, data: R
     if ledger.idle() {
         return;
     }
-    let tokens = data.difficulty.as_ref().map_or(tuning.tokens, |row| sf_combat::difficulty::token_caps(row, &tuning.tokens));
+    let tokens = data.difficulty.as_ref().map_or(tuning.tokens, |row| ol_combat::difficulty::token_caps(row, &tuning.tokens));
     let TokenLedger { book, requests, releases } = &mut *ledger;
     let events = token_step(book, &tokens, requests, releases, tick.0);
     requests.clear();
@@ -538,7 +538,7 @@ pub(crate) fn fight(
             let geometry = ms
                 .and_then(|m| tables.tables.get(&m))
                 .and_then(|t| t.row_of(mov).zip(spec).map(|(row, spec)| t.tactics.reach_of(row, spec, None)))
-                .or_else(|| spec.map(|s| sf_combat::npc::MoveReach::of(s, tactics.geometry.travel_m, tactics.geometry.sweep_m, tactics.geometry.arc_deg)))
+                .or_else(|| spec.map(|s| ol_combat::npc::MoveReach::of(s, tactics.geometry.travel_m, tactics.geometry.sweep_m, tactics.geometry.arc_deg)))
                 .unwrap_or_default();
             Swing {
                 attacker: tgt.id,
@@ -727,7 +727,7 @@ pub(crate) fn fight(
         brain.standing.clear();
         brain.standing.extend(standing(tactics, &reach, tgt.radius));
         // A fighter turns on the spot for its attacks, not for a camera: its own limit, inside its narrowest arc.
-        ch.params.view_turn_limit = sf_combat::npc::turn_limit(tuning.turn_limit_deg, tactics, &reach);
+        ch.params.view_turn_limit = ol_combat::npc::turn_limit(tuning.turn_limit_deg, tactics, &reach);
         let health = combatant.fighter.vitals.health;
         let input = PickInput {
             who: me.id,

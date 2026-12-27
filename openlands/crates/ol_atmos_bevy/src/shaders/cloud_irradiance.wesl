@@ -1,11 +1,11 @@
 // The v2 clouds' ambient (CL-4, weather/clouds.md Design 4; port of cloudscape 3bd765e1 `FS_IRR`
 // :725-760, MIT): the sky's hemisphere irradiance / π at two altitudes above the ground, texel 0
-// at 200 m and texel 1 at 3 km (`sf_atmos::light2::IRRADIANCE_HEIGHTS_M`), into a 2×1 texture the
+// at 200 m and texel 1 at 3 km (`ol_atmos::light2::IRRADIANCE_HEIGHTS_M`), into a 2×1 texture the
 // trace lerps by the sample's height fraction. The sky radiance per direction is Bevy's own
 // raymarch (`raymarch_atmosphere` over the transmittance, multiscattering and medium LUTs, as the
 // sky-view LUT) plus its night glow (`airglow`), so the clouds' sky light is the sky we draw; that
 // glow is the night floor cloudscape adds by hand. 48 Fibonacci directions uniform in z
-// (`sf_atmos::light2::irradiance_over_pi`, the CPU twin).
+// (`ol_atmos::light2::irradiance_over_pi`, the CPU twin).
 //
 // Two passes, same sum: `irradiance` writes one direction per texel (48×2: x the direction, y the
 // altitude), `irradiance_sum` adds each row into the 2×1 texture. One fragment marching all 48
@@ -21,14 +21,14 @@ import super::cloud_common::Clouds;
 
 @group(1) @binding(0) var<uniform> clouds: Clouds;
 
-// Keep in step with `sf_atmos::light2::IRRADIANCE_DIRECTIONS` (the width of the directions texture).
+// Keep in step with `ol_atmos::light2::IRRADIANCE_DIRECTIONS` (the width of the directions texture).
 const DIRECTIONS: u32 = 48u;
 const GOLDEN_ANGLE: f32 = 2.3999632; // tunables: const (maths: π(3 − √5), the Fibonacci spiral)
 
 // One direction of one altitude: L·z, summed by `irradiance_sum`.
 @fragment
 fn irradiance(in: FullscreenVertexOutput) -> @location(0) vec4<f32> {
-    // `sf_atmos::light2::IRRADIANCE_HEIGHTS_M`.
+    // `ol_atmos::light2::IRRADIANCE_HEIGHTS_M`.
     let height = select(3000.0, 200.0, u32(in.position.y) == 0u);
     let r = atmosphere.inner_radius + height;
     let pos = vec3(0.0, r, 0.0);

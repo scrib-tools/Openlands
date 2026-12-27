@@ -2,22 +2,22 @@
 //! bodies ([`ActionBody`]: the player, fighters) and [`Mover`]s (townspeople, animals). Neither is in the other's world cast,
 //! so each tick the standing ones of each side are listed for the other: [`OtherBodies`] before the action bodies move,
 //! [`BlockingBodies`] before the movers do. Whoever walks into the other goes back, at most as far as it came
-//! (`sf_controller::block_by`): a body that stands still is never pushed. The movers run after the action bodies in the
+//! (`ol_controller::block_by`): a body that stands still is never pushed. The movers run after the action bodies in the
 //! tick, so what an action body meets is one tick old: 2 cm at a walk.
 //!
 //! Live switches ([`TUNABLES`]): the blocking, and the slide off an edge of every body of both kinds.
 
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
-use sf_action_bevy::{ActionBody, ActionSystems, ListOthers, NoClip, OtherBodies, OtherBody, PhysicsHeld};
-use sf_controller_bevy::{BlockingBodies, BlockingBody, ControllerSystems, Held, Mover};
-use sf_controller::EDGE_SLIDE;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
-use sf_tunables_bevy::{Tunables, TunablesAppExt};
-use sf_world::WorldspaceId;
-use sf_world_bevy::ActiveWorldspace;
+use ol_action_bevy::{ActionBody, ActionSystems, ListOthers, NoClip, OtherBodies, OtherBody, PhysicsHeld};
+use ol_controller_bevy::{BlockingBodies, BlockingBody, ControllerSystems, Held, Mover};
+use ol_controller::EDGE_SLIDE;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
+use ol_tunables_bevy::{Tunables, TunablesAppExt};
+use ol_world::WorldspaceId;
+use ol_world_bevy::ActiveWorldspace;
 
-/// The worldspace a [`Mover`] lives in ([`WorldPos`](sf_coords::WorldPos) carries none). One without it is taken to be where
+/// The worldspace a [`Mover`] lives in ([`WorldPos`](ol_coords::WorldPos) carries none). One without it is taken to be where
 /// the action bodies are, as in a game with a single space.
 #[derive(Component, Clone, Debug)]
 pub struct BodySpace(pub WorldspaceId);
@@ -88,10 +88,10 @@ fn list_action_bodies(tunables: Option<Res<Tunables>>, bodies: Query<&ActionBody
 #[cfg(test)]
 mod tests {
     use bevy_math::Vec3;
-    use sf_controller::MoverParams;
-    use sf_controller_bevy::Locomotion;
-    use sf_coords::WorldPos;
-    use sf_tunables::{SetBy, Value};
+    use ol_controller::MoverParams;
+    use ol_controller_bevy::Locomotion;
+    use ol_coords::WorldPos;
+    use ol_tunables::{SetBy, Value};
 
     use super::*;
 

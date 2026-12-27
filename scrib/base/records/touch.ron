@@ -1,7 +1,7 @@
 // The touch lab's objects (test level `touch-lab`, scene `level-touch-lab`; IN49b): what each does when used, all of it
 // here. No binding names these defs, so no object of the real game has them; the level's objects ask for them by id
 // (`interact: Some("touch/bell")`). One more object: a def and its outcomes here, an object in
-// `levels/touch-lab.ron`, its name `object-touch-<id>` and its texts `touch-...` in `l10n/en/bevyrrowind.ftl`.
+// `levels/touch-lab.ron`, its name `object-touch-<id>` and its texts `touch-...` in `l10n/en/scrib.ftl`.
 // `clip`: a slot of `animation/sources.ron` the player's body plays; without one the free hand reaches to the object.
 // `opens`: a screen of the game, by the name it gave itself (`rest`, `alchemy`); it keeps its own rules.
 // `effect`: a `records/fx/` record, at the object. A dev build takes a saved change while it runs.

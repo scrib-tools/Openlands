@@ -19,7 +19,7 @@
 //!   has an offer, above on-foot and below the UI, consuming their inputs (so toggle-view and
 //!   use-secondary on the D-pad pause meanwhile).
 //!
-//! Not yet: interrupts (a crime, somebody else's fight) cancel through `sf_rpg::interrupt` once a game trigger
+//! Not yet: interrupts (a crime, somebody else's fight) cancel through `ol_rpg::interrupt` once a game trigger
 //! calls it (DQ-31c); the Classic preset (no offers) once a rules preset exists. The HUD panel
 //! is fed by `reply_panel.rs` (DQ-39d).
 
@@ -29,16 +29,16 @@ use bevy_enhanced_input::prelude::*;
 use bevy_log::{debug, warn};
 use bevy_time::{Fixed, Time};
 use mw_rpg::MwFacts;
-use sf_ai_bevy::AiHostilities;
-use sf_records::RecordId;
-use sf_rpg::barks::{BarkCut, BarkLine, BarkQueue};
-use sf_rpg::replies::{self as r, PickRejected, ReplyCommand, ReplyEnd, ReplyHost, ReplyOffers, ReplyParams, ReplyResolved, ReplyStep};
-use sf_rpg::rules::{DialogueMemory, DialogueTick, LineRef};
+use ol_ai_bevy::AiHostilities;
+use ol_records::RecordId;
+use ol_rpg::barks::{BarkCut, BarkLine, BarkQueue};
+use ol_rpg::replies::{self as r, PickRejected, ReplyCommand, ReplyEnd, ReplyHost, ReplyOffers, ReplyParams, ReplyResolved, ReplyStep};
+use ol_rpg::rules::{DialogueMemory, DialogueTick, LineRef};
 use mw_rpg::MwSheets;
-use sf_rpg::talk::TalkCause;
-use sf_rpg::{ActorKey, ConversationCtx, PlayerId};
-use sf_ui::{ActionDef, ActionRef, Keymap};
-use sf_ui_bevy::{ScreenStackRes, UiKeymap, UiRegistryRes, keymap_bindings};
+use ol_rpg::talk::TalkCause;
+use ol_rpg::{ActorKey, ConversationCtx, PlayerId};
+use ol_ui::{ActionDef, ActionRef, Keymap};
+use ol_ui_bevy::{ScreenStackRes, UiKeymap, UiRegistryRes, keymap_bindings};
 
 use super::barks::{BarkWorld, Host, fixed_hz, run_barks};
 use super::in_combat::fights_player;
@@ -51,7 +51,7 @@ pub const CONTEXT: &str = "quick_replies";
 /// Evaluation priority of the reply context: above on-foot (default 0), below the UI's, so an
 /// open menu takes the digits and the D-pad first.
 // tunables: const (an evaluation order relative to the UI contexts, not a feel or cost value)
-pub const CONTEXT_PRIORITY: usize = sf_ui_bevy::UI_CONTEXT_PRIORITY - 1;
+pub const CONTEXT_PRIORITY: usize = ol_ui_bevy::UI_CONTEXT_PRIORITY - 1;
 
 /// The `dialogue.replies.*` tunables, bound live.
 #[derive(Resource, Clone, Copy, Debug, PartialEq)]
@@ -71,7 +71,7 @@ impl Default for ReplySettings {
             window_s: r::WINDOW_S.default_value(),
             gap_s: r::GAP_S.default_value(),
             leave_m: r::LEAVE_M.default_value(),
-            confirm_s: sf_rpg_ui::CONFIRM_S.default_value(),
+            confirm_s: ol_rpg_ui::CONFIRM_S.default_value(),
         }
     }
 }
@@ -99,13 +99,13 @@ pub(crate) fn add(app: &mut App) {
 
 /// The host alone (headless tests): settings, offers, messages and the fixed-tick system.
 pub(crate) fn add_host(app: &mut App) {
-    use sf_tunables_bevy::TunablesAppExt;
+    use ol_tunables_bevy::TunablesAppExt;
     app.init_resource::<ReplySettings>().init_resource::<LeaveRange>();
     let _ = app.add_tunable(&r::MAX).bind_resource(|s: &mut ReplySettings, v| s.max = v);
     let _ = app.add_tunable(&r::WINDOW_S).bind_resource(|s: &mut ReplySettings, v| s.window_s = v);
     let _ = app.add_tunable(&r::GAP_S).bind_resource(|s: &mut ReplySettings, v| s.gap_s = v);
     let _ = app.add_tunable(&r::LEAVE_M).bind_resource(|s: &mut ReplySettings, v| s.leave_m = v);
-    let _ = app.add_tunable(&sf_rpg_ui::CONFIRM_S).bind_resource(|s: &mut ReplySettings, v| s.confirm_s = v);
+    let _ = app.add_tunable(&ol_rpg_ui::CONFIRM_S).bind_resource(|s: &mut ReplySettings, v| s.confirm_s = v);
     let hz = app.world().get_resource::<Time<Fixed>>().map_or(super::DEFAULT_TICK_HZ, fixed_hz);
     let settings = *app.world().resource::<ReplySettings>();
     app.insert_resource(ReplyOffers::new(settings.params(app.world().resource::<LeaveRange>().0, hz)))
@@ -283,10 +283,10 @@ pub struct ReplyKey(pub usize);
 
 /// The actions' defaults (quick-replies.md "Presentation": digits on the keyboard, the D-pad on
 /// a pad, since every face button is taken on foot).
-pub fn defs() -> [ActionDef; sf_rpg::replies::MAX_OPTIONS] {
-    const DEFAULTS: [[&str; 2]; sf_rpg::replies::MAX_OPTIONS] =
+pub fn defs() -> [ActionDef; ol_rpg::replies::MAX_OPTIONS] {
+    const DEFAULTS: [[&str; 2]; ol_rpg::replies::MAX_OPTIONS] =
         [["key:Digit1", "pad:DPadLeft"], ["key:Digit2", "pad:DPadUp"], ["key:Digit3", "pad:DPadRight"], ["key:Digit4", "pad:DPadDown"]];
-    std::array::from_fn(|i| ActionDef::button(CONTEXT, sf_rpg_ui::REPLY_ACTIONS[i], DEFAULTS[i]))
+    std::array::from_fn(|i| ActionDef::button(CONTEXT, ol_rpg_ui::REPLY_ACTIONS[i], DEFAULTS[i]))
 }
 
 /// Registers the reply actions in `keymap` (a profile's rebinds load over them).
@@ -319,7 +319,7 @@ fn spawn_controls(commands: &mut Commands, keymap: &Keymap) {
         ))
         .id();
     let settings = ActionSettings { require_reset: true, consume_input: true, ..Default::default() };
-    for (i, name) in sf_rpg_ui::REPLY_ACTIONS.into_iter().enumerate() {
+    for (i, name) in ol_rpg_ui::REPLY_ACTIONS.into_iter().enumerate() {
         let action = commands
             .spawn((ActionOf::<QuickReplyControls>::new(context), Action::<ReplyAction>::new(), ReplyKey(i), settings))
             .id();

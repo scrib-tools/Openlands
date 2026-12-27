@@ -1,7 +1,7 @@
 //! The tunables of the world's reactions (magic.md "The world reacts").
 
 use bevy_ecs::prelude::*;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
 
 /// `magic.world.enabled`.
 pub const ENABLED: Def<bool> = def!(bool "magic.world.enabled" = false)

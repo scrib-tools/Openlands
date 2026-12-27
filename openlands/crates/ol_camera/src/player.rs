@@ -1,7 +1,7 @@
 //! What the player sets about their own view (camera.md "Player view settings"): how fast the look turns, per device, which
 //! way up is, and the field of view. Live tunables ([`TUNABLES`]); an options row named after one sets it.
 
-use sf_controller::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_controller::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
 
 use crate::eye::knob;
 

@@ -1,6 +1,6 @@
 //! Recall anchors (travel.md "Teleport anchors and gates"): set, recall through the instant executor.
 
-use sf_ids::PlayerId;
+use ol_ids::PlayerId;
 
 use crate::book::QuoteCtx;
 use crate::model::{Pose, RecallAnchor, TravelCost};

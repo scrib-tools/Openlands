@@ -1,9 +1,9 @@
 # Visual checks: worldgen
 
 Open visual checks for world generation (WG-*). Index and how-to: [`../visual-checks.md`](../visual-checks.md).
-Specs: `superfargoth/docs/specs/worldgen.md`, `../specs/worldgen-adapter.md`.
+Specs: `openlands/docs/specs/worldgen.md`, `../specs/worldgen-adapter.md`.
 
-### RG-3: rock lab, procedural boulders + triplanar rock material (`bash bevyrrowind/tools/owner_launch.sh scene level-rock-lab`; built 2026-11-22)
+### RG-3: rock lab, procedural boulders + triplanar rock material (`bash scrib/tools/owner_launch.sh scene level-rock-lab`; built 2026-11-22)
 
 Status: owner 2026-11-22: "correct rocks in the same family", but they read like river rocks, "smooth and eroded, big granite boulders": next = sharp/angular families (crease normals, feature-preserving meshing, volcanic classes). Was: awaiting owner. Scene `level-rock-lab` (`levels/rock-lab.ron`, 09:00 clear; cameras `wide` (start), `small`, `big`,
 `slope`, `far`, `top`; `--rock-textures a,b` swaps the set). Four columns, one per class (x = -36 block, -12 platy, 12
@@ -17,7 +17,7 @@ texture sit on the rock without visible seams or stretching on vertical faces, a
 the plate; LOD switches (L, then `far`): dithered, no pops. Log: `rock-lab texture ...: albedo/normal/orm` per texture
 (a texture with no cooked companion shows albedo only) and `rock-lab: N rocks generated in S s`. No colliders yet (RG-2).
 
-### RG-8a: hero formations + proportion spread in the rock lab (`bash bevyrrowind/tools/owner_launch.sh scene level-rock-lab --camera forms`; built 2026-11-23)
+### RG-8a: hero formations + proportion spread in the rock lab (`bash scrib/tools/owner_launch.sh scene level-rock-lab --camera forms`; built 2026-11-23)
 
 Status: owner 2026-11-23 "good" (first look; tuning per formation open).
 Scene: row at z = -135 beyond the plateau, x = -84..84 (since RG-9g -105..105, tor added): hoodoo 14 m, pinnacle 30 m, sea_stack 24 m, volcanic_neck 36 m,
@@ -26,7 +26,7 @@ Look for: each reads as its analogue (Bryce hoodoo, aiguille, Old Harry, Devils 
 foot, no holes or spikes; boulder columns now mix long, stubby and flat rocks (`set rockgen.boulder.aspect_spread 0` = old).
 Known: arch rib faceted; pinnacle tip and neck joints soft at `resolution_max` 128 (192 sharpens).
 
-### RG-9g: tor formation in the rock lab (`bash bevyrrowind/tools/owner_launch.sh scene level-rock-lab --camera tor`; built 2026-11-27 on `wt/ecosystems`)
+### RG-9g: tor formation in the rock lab (`bash scrib/tools/owner_launch.sh scene level-rock-lab --camera tor`; built 2026-11-27 on `wt/ecosystems`)
 
 Status: awaiting owner (needs `wt/ecosystems` merged; batch with RG-9b-9f in the same launch).
 Scene: formation row at z = -135, now 6 formations at x = -105..105 (arch at 63, tor at 105); camera `tor` (also in
@@ -38,7 +38,7 @@ Tor = 4 rounded granite corestones, 10 m tall, stacked on flat joints, each shif
 2. Does each block rest on the one below (none floating, none sunk through)? (yes/no)
 3. No holes, slits or spikes at the joints between blocks? (yes/no)
 
-### RG-9f: spatter rock class in the rock lab (`bash bevyrrowind/tools/owner_launch.sh scene level-rock-lab --camera spatter`; built 2026-11-27 on `wt/ecosystems`)
+### RG-9f: spatter rock class in the rock lab (`bash scrib/tools/owner_launch.sh scene level-rock-lab --camera spatter`; built 2026-11-27 on `wt/ecosystems`)
 
 Status: awaiting owner (needs `wt/ecosystems` merged; batch with RG-9b-9e in the same launch).
 Scene: since RG-9f 21 class columns (eroded x -220..-154, sharp -132..-44, typology -22..132, tafoni 154, bedded 176,
@@ -50,7 +50,7 @@ Spatter = 5 flattened lava clots welded into one lump (`blobs`, `blob_flatten`, 
 2. Do they sit as one rock (no floating or separate pieces)? (yes/no)
 3. No holes, slits or spikes where two clots meet? (yes/no)
 
-### RG-9e: entablature rock class in the rock lab (`bash bevyrrowind/tools/owner_launch.sh scene level-rock-lab --camera entablature`; built 2026-11-27 on `wt/ecosystems`)
+### RG-9e: entablature rock class in the rock lab (`bash scrib/tools/owner_launch.sh scene level-rock-lab --camera entablature`; built 2026-11-27 on `wt/ecosystems`)
 
 Status: awaiting owner (needs `wt/ecosystems` merged; batch with RG-9b/RG-9c/RG-9d in the same launch).
 Scene: since RG-9e 20 class columns (eroded x -209..-143, sharp -121..-33, typology -11..143, tafoni 165, bedded 187,
@@ -61,7 +61,7 @@ Entablature = 3 fans of 6 thin columns each, every fan's columns leaning 25 deg 
 2. Do they read as one fractured basalt mass, not separate column bundles stuck together? (yes/no)
 3. No holes, slits or spikes where two fans meet? (yes/no)
 
-### RG-9d: bedded rock class in the rock lab (`bash bevyrrowind/tools/owner_launch.sh scene level-rock-lab --camera bedded`; built 2026-11-27 on `wt/ecosystems`)
+### RG-9d: bedded rock class in the rock lab (`bash scrib/tools/owner_launch.sh scene level-rock-lab --camera bedded`; built 2026-11-27 on `wt/ecosystems`)
 
 Status: awaiting owner (needs `wt/ecosystems` merged; batch with RG-9b/RG-9c in the same launch).
 Scene: since RG-9d 19 class columns (eroded x -198..-132, sharp -110..-22, typology 0..154, tafoni 176, bedded 198; floor
@@ -71,7 +71,7 @@ into 4 beds of random hardness, soft beds recessed by up to 0.06 of the size (`b
 2. Do they read as layered sedimentary rock (sandstone/siltstone outcrop), not stacked separate slabs? (yes/no)
 3. No holes, slits or spikes along the bed lines? (yes/no)
 
-### RG-9c: tafoni rock class in the rock lab (`bash bevyrrowind/tools/owner_launch.sh scene level-rock-lab --camera tafoni`; built 2026-11-27 on `wt/ecosystems`)
+### RG-9c: tafoni rock class in the rock lab (`bash scrib/tools/owner_launch.sh scene level-rock-lab --camera tafoni`; built 2026-11-27 on `wt/ecosystems`)
 
 Status: awaiting owner (needs `wt/ecosystems` merged; batch with RG-9b in the same launch).
 Scene: since RG-9c 18 class columns (eroded x -187..-121, sharp -99..-11, typology 11..165, tafoni 187); camera
@@ -81,19 +81,19 @@ weighted to the sides and under overhangs (`pit_side_bias` 0.9, `pit_size_spread
 2. Do they read as honeycomb/cavernous weathered soft rock rather than scoria? (yes/no)
 3. No holes through the rock or spikes at the cavity rims? (yes/no)
 
-### RG-9b: eight typology rock classes in the rock lab (`bash bevyrrowind/tools/owner_launch.sh scene level-rock-lab --camera typology`; built 2026-11-27 on `wt/ecosystems`)
+### RG-9b: eight typology rock classes in the rock lab (`bash scrib/tools/owner_launch.sh scene level-rock-lab --camera typology`; built 2026-11-27 on `wt/ecosystems`)
 
 Status: awaiting owner (needs `wt/ecosystems` merged; batch with WG-E3).
 Scene: 17 class columns 22 m apart (since RG-9c 18: eroded x -187..-121, sharp -99..-11, typology 11..165 in the order frost_block, bomb,
 column_segment, beach_column, soft_block, ventifact, river_cobble, crust_plate); cameras `typology`, `typology_near`
 (also `eroded`, `sharp`, re-aimed); hour 9, clear. Keys Z class, R seed, X texture, I info. Numbers are Guess
-(`sf_rockgen/src/classes.toml`). Known: ventifact facets are not biased to one side; HUD class list still names the first 9.
+(`ol_rockgen/src/classes.toml`). Known: ventifact facets are not biased to one side; HUD class list still names the first 9.
 1. Does each new class read as its analogue (frost-shattered block, volcanic bomb, basalt column piece, surf-worn column,
    soft tuff block, wind-cut stone, flat river cobble, lava crust plate)? (yes/no, name the ones that do not)
 2. Is any new class too close to its parent to be worth keeping (bomb/river_cobble vs cobble, soft_block/ventifact vs block)?
 3. Do all rocks sit on the ground and the widened slope, with no holes or spikes?
 
-### RG-4: sharp rock families in the rock lab (`bash bevyrrowind/tools/owner_launch.sh scene level-rock-lab --camera sharp`; built 2026-11-22)
+### RG-4: sharp rock families in the rock lab (`bash scrib/tools/owner_launch.sh scene level-rock-lab --camera sharp`; built 2026-11-22)
 
 Status: owner 2026-11-22: "they look amazing, excited to see more types"; edge snap **off** (`Q`, RG-3 bevels, rounded
 edges) "much better" than snapped hard edges -> flip `rockgen.boulder.edge_snap` default to false (queued slice);
@@ -104,7 +104,7 @@ cameras `sharp`, `sharp_near`, `eroded`. Keys N crease, Q edge snap, Z class, R 
 Look for: flat fracture faces and crisp-reading edges on the sharp classes, scoria pits + darker tint, no holes or
 spikes, eroded family unchanged. Known: 1-9 % wrong-way LOD0 triangles on sharp classes with snap on only (0 with snap off).
 
-### WG-S2: 10x Vvardenfell erosion look test (images; `target/release/scrib-worldgen.exe run bevyrrowind/worldgen/vvardenfell-s2.toml`)
+### WG-S2: 10x Vvardenfell erosion look test (images; `target/release/scrib-worldgen.exe run scrib/worldgen/vvardenfell-s2.toml`)
 
 Status: partial (owner 2026-11-18): A1 and A2 show many parallel straight lines ("feels like a motherboard": D8 single-flow channels on smooth upscaled slopes); hillshades are hard to judge, owner asked for a 3D scene → WG-S2b routing fix + WG-V viewer. Open `target/worldgen/s2/sheet-*.png` (overview, red-mountain, ashlands,
 bitter-coast, west-gash; 12 × 12 km crops, 20 m grid, light 315°/45°, true vertical scale). Arms left to right:
@@ -117,7 +117,7 @@ elimination (reject / maybe / keep). Is A2's Red Mountain shape right? Does per-
 
 ### WG-V: 3D terrain viewer (`owner_launch.sh worldgen-view <arm dirs>`; built 2026-11-18, `mw_viewers_bevy::worldgen_view`)
 
-Status: viewer works (owner 2026-11-18, 144 fps); terrain verdict: A2/A3 rejected: "mountain pulled upward (vertices)", many evenly spaced grooves "like a bad definition problem", scale hard to read; "this ain't it at all, rethink entirely". Screenshot: owner ShareX bevyrrowind_c7Yd8shYSQ.jpg. Keys: WASD + mouse, Space/Q up-down,
+Status: viewer works (owner 2026-11-18, 144 fps); terrain verdict: A2/A3 rejected: "mountain pulled upward (vertices)", many evenly spaced grooves "like a bad definition problem", scale hard to read; "this ain't it at all, rethink entirely". Screenshot: owner ShareX scrib_c7Yd8shYSQ.jpg. Keys: WASD + mouse, Space/Q up-down,
 Shift ×5, wheel = fly speed, **G walk** (1.7 m eye), **1-9 switch arm, same camera**, `[` `]` sun azimuth, `,` `.` sun
 elevation, H HUD, F10 quit. Starts 15 km south of the peak at 500 m. Look for: the WG-S2 questions in 3D (real land or
 blobs, the volcano's shape, parallel channels); also whether the viewer itself is good enough to judge terrain on
@@ -139,7 +139,7 @@ switching to a higher arm lifts it.
 
 ### WG-G: generated island in the game renderer (G1 2026-11-18, G2 2026-11-19)
 
-Launch: `bash bevyrrowind/tools/owner_launch.sh view "world:D:/Gamedev/Bevyrrowind/target/worldgen/vo/V3"` (camera
+Launch: `bash scrib/tools/owner_launch.sh view "world:D:/Gamedev/Bevyrrowind/target/worldgen/vo/V3"` (camera
 11 km south of the summit, 400 m up). Look for: gullies and ridges down to ~1-2 m when walking; console
 `worldgen.filter false/true` shows what the filter adds; hitches while flying vs the `--off gputerrain` arm; clouds
 (base ~3.1 km) with the 5.5 km summit through them. Placeholders: flat height/slope colours, no shore foam.
@@ -147,7 +147,7 @@ Launch: `bash bevyrrowind/tools/owner_launch.sh view "world:D:/Gamedev/Bevyrrowi
 
 ### WG-X: Vvardenfell 10x, same map (2026-11-19, spec `worldgen-adapter.md` "Same map at 10x")
 
-Launch: `bash bevyrrowind/tools/owner_launch.sh view "world:D:/Gamedev/Bevyrrowind/target/worldgen/x10v/<arm>"` (arms s55,
+Launch: `bash scrib/tools/owner_launch.sh view "world:D:/Gamedev/Bevyrrowind/target/worldgen/x10v/<arm>"` (arms s55,
 s45, s55c; bare base `target/worldgen/x10`). Look for: Red Mountain's height and prominence, the apron (gentle rise from
 the lowlands), Morrowind's crater and foyadas still recognisable on top; north side is steep by geometry (coast 10 km).
 - Owner 2026-11-19 (bare x10 base, no volcano, no content): "I think it works"; wants the volcano higher with a gentle slope → X1 arms.
@@ -164,7 +164,7 @@ the lowlands), Morrowind's crater and foyadas still recognisable on top; north s
 ### WG-X7a: Terrain ground texture anti-tiling (Mikkelsen 2022 hex-tiling, 2026-11-20)
 
 Status: **confirmed (owner 2026-11-20)**: "world of difference", all live toggles (`terrain.hex_tiling`, `.rot_strength`, `.contrast`, `.scale`) work. Kept on by default.
-Launch: `bash bevyrrowind/tools/owner_launch.sh view "world:D:/Gamedev/Bevyrrowind/target/worldgen/x10s" --hour 12` (also applies to classic Seyda Neen / Balmora).
+Launch: `bash scrib/tools/owner_launch.sh view "world:D:/Gamedev/Bevyrrowind/target/worldgen/x10s" --hour 12` (also applies to classic Seyda Neen / Balmora).
 Live A/B in console (`~`): `set terrain.hex_tiling off` vs `set terrain.hex_tiling on`; also live: `set terrain.hex_tiling.rot_strength 0` (offset-only vs full rotation `1`), `set terrain.hex_tiling.contrast 7`, `set terrain.hex_tiling.scale 1`.
 Look for: repeating tile grid gone across large 10x single-layer expanses (hillsides around Balmora, Ashlands, Red Mountain apron); lighting on bumpy rock/dirt normals stays consistent (no inverted or wobbling highlights from rotated tiles); no seams at hex borders or when crossing 1024 m floating-origin shifts; height-blended layer transitions stay crisp. Check cobblestone/paved roads in Balmora under `rot_strength 1` vs `0`.
 
@@ -185,7 +185,7 @@ Look for:
 
 ### LF-2b: eroded fault scarps, taller and fewer, no dents on faces (2026-11-22, lf-2b, spec `landforms.md` As built LF-2b)
 
-Status: owner 2026-11-22, spots 1-3: Ashlands 143 m reads as a natural rise ("alright"); Ashlands 135 m and Molag Amur 100 m "nice and very vertical" (not quite vertical) but very smooth, wants hard edges (cliff bands RG-5/6, lip restore LF-5, assets); Grazelands 33 m: smooth from a distance, close up the face gets a jagged sawtooth (grass teeth along the top and bottom of the rock face; owner screenshots ShareX bevyrrowind_9WHYE0MHrB.jpg far, bevyrrowind_qjvL1Kl8CS.jpg near): bug diagnosed 2026-11-22 (ledger worldgen): full-strength runtime gullies on a face whose base slope (max 38 deg) never reaches the 40 deg steep fade, and the slope-driven cliff rock outlines the gully walls; fix slices queued (material mask from base slope, gully cap on low scarps). Launch `owner_launch.sh view "world:D:/Gamedev/Bevyrrowind/target/worldgen/lf2b-scarps" --hour 12`
+Status: owner 2026-11-22, spots 1-3: Ashlands 143 m reads as a natural rise ("alright"); Ashlands 135 m and Molag Amur 100 m "nice and very vertical" (not quite vertical) but very smooth, wants hard edges (cliff bands RG-5/6, lip restore LF-5, assets); Grazelands 33 m: smooth from a distance, close up the face gets a jagged sawtooth (grass teeth along the top and bottom of the rock face; owner screenshots ShareX scrib_9WHYE0MHrB.jpg far, scrib_qjvL1Kl8CS.jpg near): bug diagnosed 2026-11-22 (ledger worldgen): full-strength runtime gullies on a face whose base slope (max 38 deg) never reaches the 40 deg steep fade, and the slope-driven cliff rock outlines the gully walls; fix slices queued (material mask from base slope, gully cap on low scarps). Launch `owner_launch.sh view "world:D:/Gamedev/Bevyrrowind/target/worldgen/lf2b-scarps" --hour 12`
 (A/B: `lf2-scarps` = the LF-2 blades; `x10s` = the base). 32 faults (LF-2: 80), throw 85-143 m in the Ashlands, 85-100 m
 West Gash / Molag Amur, 25-33 m Grazelands. Faces cut into triangular facets by ravines (chutes) every 50-300 m, a debris
 cone below each ravine mouth, face 60-75 deg by rock, height varying along the face, long tapered ends; this world's
@@ -254,7 +254,7 @@ Known: regional roads don't join the town (S-2d diagnosis), bridges are gaps (no
 
 Status: **PASS** (owner 2026-11-26, all questions together: "yeah it seems alright"; the 4 m road meeting a ~2 m lane is
 accepted for now). Both proof lines seen (guide 178 segments, `balmora2-medina.json` 443 segments). The log's one
-`ERROR sf_terrain_bevy::gpu_fill: ... Shader import not yet available.` at startup is harmless (an import still loading,
+`ERROR ol_terrain_bevy::gpu_fill: ... Shader import not yet available.` at startup is harmless (an import still loading,
 `pipelines ready` 0.28 s later; ROADMAP 1.33).
 Launch: `owner_launch.sh view "world:C:/cargo-target/scrib/worldgen/x10hs-b2w" --hour 12 --camera -2915,+35,2486,-2906,+2,2427`
 (the south-west road, 60 m before its join; the two other joins: east road from the south at engine x,z -2501,2422, from the
@@ -301,7 +301,7 @@ Known: the climate makes most of Bitter Coast (76 %) and Ascadian Isles (84 %) s
 5. Does Grazelands read as open land with scattered trees, not a thin spray?
 
 ### WG-E3: scatter v2 rocks on x10s (built 2026-11-27 on `wt/ecosystems`, rows E3a-E3m + RG-P1..P6 + RG-9a-g, RG-9k; specs `worldgen-scatter.md` Rocks, `rockgen.md` "(e)", "(f)")
-Status: **awaiting owner; first look 2026-11-27 (exe main 5b29ccaa, West Gash camera, before RG-9k): "doesn't look good at all, very sparse", placement questions deferred; density fix for later (owner: not for the running loops)** (launch after `wt/ecosystems` merges to main and `bevyrrowind bake` has written the rockgen
+Status: **awaiting owner; first look 2026-11-27 (exe main 5b29ccaa, West Gash camera, before RG-9k): "doesn't look good at all, very sparse", placement questions deferred; density fix for later (owner: not for the running loops)** (launch after `wt/ecosystems` merges to main and `scrib bake` has written the rockgen
 libraries; log `worldgen rocks library: 21 classes baked`). RG-9k changed the scatter inputs, so the arm's first load
 reruns the passes and rewrites `scatter/` (~5-9 min, once). Arm: the WG-E2 folder `x10hs-b2w-e2` (its `scatter/` product
 serves both checks). It has no `geology/` product: no placed fault scarps, talus only from faces >= 50 deg, each region's
@@ -329,9 +329,9 @@ toggle comes first if question 5 is no); moss, lichen and cover colours (RG-9h, 
 5. Do the source game's rock models and the generated rocks sit together without one kind looking out of place?
 
 ### WG-G1: a world from one recipe, on foot (built 2026-12-22; specs `worldgen.md` WG-G1, `worldgen-scatter.md` "As built")
-Status: **awaiting owner.** Rocks need `bevyrrowind bake`'s rock libraries, the viewer the Morrowind install.
+Status: **awaiting owner.** Rocks need `scrib bake`'s rock libraries, the viewer the Morrowind install.
 Bake (since 2026-12-25 the whole world, water to fields; about 2 minutes): in `scrib-worldgen`, branch `claude/lane-world`: `bash tools/bake-world.sh skerry_sound`
-Launch: `bash bevyrrowind/tools/owner_launch.sh scene world-walk` (10:00, clear, on foot; Insert: density, one switch per layer; F11 flies).
+Launch: `bash scrib/tools/owner_launch.sh scene world-walk` (10:00, clear, on foot; Insert: density, one switch per layer; F11 flies).
 The others, baked the same way by their folder's name: scene `world-walk-dry` (`redstep_tableland`), `world-walk-volcano` (`ashmother_isle`).
 Stand-ins: a plant without a row in `scatter_models.toml` (`look` in the species file). Log: `worldgen scatter: seed ..., start ...`, no shader errors.
 Reachable: `world_walk.rs` `a_baked_folder_streams_its_scatter_and_starts_on_the_ground`, `tests_world_scatter.rs` (start, walkable patch, counts).
@@ -353,7 +353,7 @@ Bridges (bake again first; plain planks on posts, page `docs/reviews/sheet-bridg
 11. Can you walk over a bridge from bank to bank without a step or a gap?
 
 ### WG-P-look: generated wilderness sites (planned 2026-11-26, after WG-P3b; spec `sites.md`)
-Not built yet: nothing to launch. Launch then: `bash bevyrrowind/tools/owner_launch.sh view "world:target/worldgen/x10s"`
+Not built yet: nothing to launch. Launch then: `bash scrib/tools/owner_launch.sh view "world:target/worldgen/x10s"`
 with the site mod enabled (exact mod flag at P3b); camera at three sites from the `reach` census: a crag ruin, an
 ash-plain camp, a roadside shrine; noon, clear weather.
 1. Do sites sit on ground that suits them (ruins on crags and islets, camps on open plains)?
@@ -364,7 +364,7 @@ ash-plain camp, a roadside shrine; noon, clear weather.
    open question 3 is decided here.)
 
 ### WG-LU-look: rural land use (planned 2026-11-26, after WG-LU3; spec `worldgen-landuse.md`)
-Not built yet: nothing to launch. Launch then: `bash bevyrrowind/tools/owner_launch.sh view "<generated hamlet with >= 3
+Not built yet: nothing to launch. Launch then: `bash scrib/tools/owner_launch.sh view "<generated hamlet with >= 3
 farms, Ascadian Isles class>"` at 10:00, then a kept town (Pelagiad surroundings, outside the anchor band), default
 flags. Look at the land between the houses and the farms, then the town's edge.
 1. Do the fields read as worked land (crop rows, bare strips, pasture), not as painted patches?

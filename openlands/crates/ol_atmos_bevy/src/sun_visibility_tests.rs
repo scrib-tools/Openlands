@@ -2,7 +2,7 @@
 //! [`SunVisibility`], the per-view values come out of the settings exactly, the aerial hook masks
 //! the sun with no lobe, and the render world marks a camera for the pass only while it is on with
 //! a sun and Bevy's atmosphere. No GPU: the shaders are checked in `shader_tests.rs`, the march in
-//! `sf_atmos::sun_visibility`.
+//! `ol_atmos::sun_visibility`.
 
 use bevy::MinimalPlugins;
 use bevy_app::App;
@@ -12,7 +12,7 @@ use bevy_math::Vec3;
 use bevy_pbr::AtmosphereSettings;
 use bevy_render::sync_world::RenderEntity;
 use bevy_render::MainWorld;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use super::*;
 
@@ -41,7 +41,7 @@ fn the_tunables_reach_the_settings() {
         SunVisibility { enabled: false, samples: 24, adaptive: false, max_distance_m: 3000.0, history: 0.5, sky: false, sky_distance_m: 8000.0 }
     );
     let listed: Vec<&str> = TUNABLES.iter().map(|d| d.name()).collect();
-    let store = app.world().resource::<sf_tunables_bevy::Tunables>();
+    let store = app.world().resource::<ol_tunables_bevy::Tunables>();
     for name in ["sky.sun_vis.enabled", "sky.sun_vis.samples", "sky.sun_vis.adaptive_samples", "sky.sun_vis.max_distance_m", "sky.sun_vis.history", "sky.sun_vis.sky", "sky.sun_vis.sky_distance_m"] {
         assert!(listed.contains(&name), "{name} in TUNABLES");
         assert!(store.0.id(name).is_some(), "{name} registered");
@@ -72,9 +72,9 @@ fn the_aerial_hook_masks_the_sun_with_no_lobe() {
     // Sky shafts: the sky masks the march's reach, never before the pass writes its result.
     assert_eq!(aerial_hook(sun, true, 32_000.0).sky_distance, 32_000.0);
     assert_eq!(aerial_hook(sun, false, 32_000.0).sky_distance, 0.0);
-    // `lobe_g` 0: the occlusion's lobe is 1 at every angle (`sf_atmos::shafts::lobe`).
+    // `lobe_g` 0: the occlusion's lobe is 1 at every angle (`ol_atmos::shafts::lobe`).
     for cos in [-1.0, 0.0, 0.5, 1.0] {
-        assert_eq!(sf_atmos::shafts::lobe(on.lobe_g, cos), 1.0);
+        assert_eq!(ol_atmos::shafts::lobe(on.lobe_g, cos), 1.0);
     }
 }
 

@@ -1,6 +1,6 @@
 # Framework specs
 
-Specs for `sf_*` systems. Same template and rules as `../../../bevyrrowind/docs/specs/README.md`,
+Specs for `ol_*` systems. Same template and rules as `../../../scrib/docs/specs/README.md`,
 plus: no game-specific content (both parts are GPL-3.0-or-later since 2026-10-25; the old "no GPL-derived material" rule no longer applies).
 
 **Every spec has an "Industry comparison" section** (rule since 2026-10-12,

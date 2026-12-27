@@ -161,7 +161,7 @@ fn a_joint_carrying_legs_on_both_sides_is_their_girdle() {
 #[test]
 fn detects_the_quaternius_humanoids_and_round_trips_through_ron() {
     for (file, thigh, toe) in [("quaternius_universal_rig.gltf", "thigh_l", "ball_l"), ("quaternius_ual1_rig.gltf", "DEF-thigh.L", "DEF-toe.L")] {
-        let path = format!("{}/../sf_character/tests/data/{file}", env!("CARGO_MANIFEST_DIR"));
+        let path = format!("{}/../ol_character/tests/data/{file}", env!("CARGO_MANIFEST_DIR"));
         let src = GltfAnimImporter.import(file, &std::fs::read(path).unwrap()).unwrap();
         let (s, _) = Skeleton::with_rules(&src.skeleton.unwrap(), &SkeletonRules::default()).unwrap();
         let p = detect_profile(&s, &RigHints::default()).unwrap();

@@ -20,13 +20,13 @@ use std::time::Duration;
 
 use bevy::prelude::*;
 use mw_saves_bevy::{PictureRead, SAVELOAD};
-use sf_save_bevy::sf_save::SaveMeta;
-use sf_save_bevy::{LoadError, SaveConfig, SavePictures, SaveStorage, VerifyDone, VerifyRequest};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_ui_bevy::{ScreenStackRes, UiLocalizer};
-use sf_ui_screens::MainMenuScreen;
+use ol_save_bevy::ol_save::SaveMeta;
+use ol_save_bevy::{LoadError, SaveConfig, SavePictures, SaveStorage, VerifyDone, VerifyRequest};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_ui_bevy::{ScreenStackRes, UiLocalizer};
+use ol_ui_screens::MainMenuScreen;
 
-use sf_ui::MainMenuLook;
+use ol_ui::MainMenuLook;
 
 use crate::main_menu::{CONTINUE_FROM, MenuArt, model};
 
@@ -36,14 +36,14 @@ pub(crate) struct Wait(Duration);
 
 impl Default for Wait {
     fn default() -> Self {
-        Self(Duration::from_secs_f32(sf_ui::MAIN_MENU_WAIT_S.default_value()))
+        Self(Duration::from_secs_f32(ol_ui::MAIN_MENU_WAIT_S.default_value()))
     }
 }
 
 /// With the main menu (`main_menu::add`).
 pub(crate) fn add(app: &mut App) {
     app.init_resource::<Wait>();
-    let _ = app.add_tunable(&sf_ui::MAIN_MENU_WAIT_S).bind_resource(|w: &mut Wait, v| w.0 = Duration::from_secs_f32(v.max(0.0)));
+    let _ = app.add_tunable(&ol_ui::MAIN_MENU_WAIT_S).bind_resource(|w: &mut Wait, v| w.0 = Duration::from_secs_f32(v.max(0.0)));
 }
 
 /// What the entries say of the saves.
@@ -144,7 +144,7 @@ impl MenuSaves {
         switched
     }
 
-    pub(crate) fn offer(&self, localizer: Option<&UiLocalizer>, calendar: Option<&sf_calendar::CalendarView>) -> Offer {
+    pub(crate) fn offer(&self, localizer: Option<&UiLocalizer>, calendar: Option<&ol_calendar::CalendarView>) -> Offer {
         match &self.known {
             None if self.waited => Offer::None,
             None => Offer::Waiting,
@@ -175,7 +175,7 @@ type Files<'w> = (Option<Res<'w, SaveStorage>>, Option<Res<'w, SaveConfig>>, Opt
 pub(crate) fn follow_saves(
     stack: Res<ScreenStackRes>,
     (time, wait): (Res<Time<Real>>, Res<Wait>),
-    (localizer, calendar): (Option<Res<UiLocalizer>>, Option<Res<sf_calendar::CalendarView>>),
+    (localizer, calendar): (Option<Res<UiLocalizer>>, Option<Res<ol_calendar::CalendarView>>),
     (storage, config, pictures, images): Files,
     mut done: MessageReader<VerifyDone>,
     mut verify: MessageWriter<VerifyRequest>,

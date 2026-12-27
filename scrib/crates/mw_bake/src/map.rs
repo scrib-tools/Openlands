@@ -1,4 +1,4 @@
-//! The world map bake over Morrowind's data (`superfargoth/docs/specs/map.md` "Map bake", `bevyrrowind/docs/specs/ui-adapter.md`
+//! The world map bake over Morrowind's data (`openlands/docs/specs/map.md` "Map bake", `scrib/docs/specs/ui-adapter.md`
 //! "Map (MAP5)"): [`MwMapSource`], the framework's `MapSource` over
 //!
 //! - the exterior's records ([`mw_world::map::MapWorld`]: bounds, places, regions, water levels),
@@ -10,7 +10,7 @@
 //!
 //! **Reading is separate from writing.** The source reads the terrain and routes from a [`ProductView`] (a store and a
 //! manifest, read only), and the map steps live on their own `Baker`, which writes into whatever store the caller gives it:
-//! the profile's own store in `bevyrrowind bake`, a separate folder for a trial run. Every product the source reads is a
+//! the profile's own store in `scrib bake`, a separate folder for a trial run. Every product the source reads is a
 //! recorded input (`bake.product` records, fingerprinted by the view's manifest digest), so a changed terrain tile re-bakes
 //! the tiles under it and nothing else. The map steps are an extra `Baker`: no other step's key can change.
 
@@ -34,16 +34,16 @@ use std::time::Instant;
 use glam::Vec2;
 use mw_world::ids;
 use mw_world::map::MapWorld;
-use sf_bake::{BakeError, Baker, Digest, HashedFile, Inputs, Manifest, ProductKey, RunCx, Store};
-use sf_coords::WorldPos;
-use sf_map::{LAYER_KIND, MapLayer, MapLayerId, MapPlace, MapRegion, Rect2, TILE_PX, TileId};
-use sf_map_bake::{
+use ol_bake::{BakeError, Baker, Digest, HashedFile, Inputs, Manifest, ProductKey, RunCx, Store};
+use ol_coords::WorldPos;
+use ol_map::{LAYER_KIND, MapLayer, MapLayerId, MapPlace, MapRegion, Rect2, TILE_PX, TileId};
+use ol_map_bake::{
     BakeParams, Grid, LayerBake, MAP_PX, MapIndex, MapSource, MapStyle, RoadPath, STYLE_KIND, bake_layer, register_steps, tile_subject,
 };
-use sf_nav_bake::{ROUTES, decode_routes};
-use sf_records::{RecordDb, RecordId};
-use sf_terrain::bake::BakedTerrain;
-use sf_terrain::{BASE_SPACING, HeightTile, TILE_QUADS, TILE_SAMPLES, TileCoord};
+use ol_nav_bake::{ROUTES, decode_routes};
+use ol_records::{RecordDb, RecordId};
+use ol_terrain::bake::BakedTerrain;
+use ol_terrain::{BASE_SPACING, HeightTile, TILE_QUADS, TILE_SAMPLES, TileCoord};
 
 /// Record kind of a baked product the source read (`<step>|<subject>`, fingerprinted by the view's manifest).
 pub const PRODUCT_KIND: &str = "bake.product";
@@ -177,7 +177,7 @@ impl MwMapSource {
     }
 
     fn record_tile(&self, cx: &mut RunCx<'_>, c: TileCoord) -> Result<(), BakeError> {
-        self.read_product(cx, sf_terrain::bake::tile_step(c), &sf_terrain::bake::tile_subject(&ids::exterior(), c))
+        self.read_product(cx, ol_terrain::bake::tile_step(c), &ol_terrain::bake::tile_subject(&ids::exterior(), c))
     }
 
     /// Baked heights of `grid`, from the finest level whose spacing is within `grid.step_m`.
@@ -191,7 +191,7 @@ impl MwMapSource {
         for j in 0..grid.h {
             for i in 0..grid.w {
                 let p = grid.at(i, j);
-                // Absolute metres + 128 is the sample lattice's origin (sf_terrain::tile::global_coords).
+                // Absolute metres + 128 is the sample lattice's origin (ol_terrain::tile::global_coords).
                 let (gx, gz) = (f64::from(p.x) + 128.0, f64::from(p.y) + 128.0);
                 let (tx, tz) = ((gx / f64::from(extent)).floor() as i32, (gz / f64::from(extent)).floor() as i32);
                 let coord = TileCoord::new(level, tx, tz);
@@ -448,8 +448,8 @@ type Names = BTreeMap<String, String>;
 
 #[cfg(test)]
 mod tests {
-    use sf_map::{MapLayer, PlaceKind};
-    use sf_map_bake::{MAP_INDEX, MAP_REGIONS, RegionCells, index_subject, regions_subject};
+    use ol_map::{MapLayer, PlaceKind};
+    use ol_map_bake::{MAP_INDEX, MAP_REGIONS, RegionCells, index_subject, regions_subject};
     use tes3::esp::{Cell, Landscape, Region};
 
     use super::*;
@@ -471,7 +471,7 @@ mod tests {
     fn db(shade: f32) -> RecordDb {
         let mut db = RecordDb::new();
         mw_records::register_kinds(&mut db).unwrap();
-        sf_map::register_kinds(&mut db).unwrap();
+        ol_map::register_kinds(&mut db).unwrap();
         MapStyle::register_kind(&mut db).unwrap();
         mw_world::map::register_kinds(&mut db).unwrap();
         let s = db.add_source("t", &[]);
@@ -486,7 +486,7 @@ mod tests {
         db.define(s, RecordId::new(LAYER), layer).unwrap();
         db.define(s, RecordId::new(STYLE), style(shade)).unwrap();
         db.define(s, RecordId::new("any"), mw_world::map::PlaceRule { order: 1, kind: "k".into(), ..Default::default() }).unwrap();
-        db.define(s, RecordId::new("k"), PlaceKind { icon: String::new(), label_class: String::new(), label_priority: 1, zoom_min: None, zoom_max: None, compass: sf_map::CompassRule::Never, reveals_footprint: false }).unwrap();
+        db.define(s, RecordId::new("k"), PlaceKind { icon: String::new(), label_class: String::new(), label_priority: 1, zoom_min: None, zoom_max: None, compass: ol_map::CompassRule::Never, reveals_footprint: false }).unwrap();
         db
     }
 

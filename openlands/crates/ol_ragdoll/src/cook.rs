@@ -1,5 +1,5 @@
 //! `ragdoll.cook`: a [`RagdollDef`] from a skeleton's rest pose and rig
-//! profile (physics.md "`sf_ragdoll`"). The industry's auto-setup (UE's
+//! profile (physics.md "`ol_ragdoll`"). The industry's auto-setup (UE's
 //! Physics Asset tool, Unity's Ragdoll Wizard) does the same from bone
 //! lengths: one capsule per major bone, cone/twist limits at ball joints,
 //! hinges at knees and elbows, adjacent and initially overlapping bodies
@@ -14,7 +14,7 @@ use std::f32::consts::PI;
 
 use glam::{Mat3, Quat, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_anim::{LimbKind, RigProfile, Side, Skeleton};
+use ol_anim::{LimbKind, RigProfile, Side, Skeleton};
 
 use crate::{Capsule, RagBody, RagJoint, RagJointKind, RagdollDef};
 

@@ -1,12 +1,12 @@
 //! The main (title) menu of a release start (ROADMAP 2.2, visual check MM-1): the stock
-//! `sf_ui_screens` main menu in the front end, with **no world** behind it (menus.md "App
+//! `ol_ui_screens` main menu in the front end, with **no world** behind it (menus.md "App
 //! phases", `phase.rs`).
 //!
 //! - **Open**: on entering `AppPhase::Frontend` when `ExteriorOptions::start_in_main_menu` is set
-//!   (running `bevyrrowind` with no subcommand). Dev runs (`view`, `scene`) never open it.
+//!   (running `scrib` with no subcommand). Dev runs (`view`, `scene`) never open it.
 //! - **New game** asks who the player is first (`mw_rpg_bevy::chargen_screen` over the menu; Back returns to it), unless the
 //!   content has no creation flow or says `skip`. The confirmed character replaces the baseline's.
-//! - **Leaving**: a new game restores the new-game baseline (`sf_save_bevy::apply_baseline`,
+//! - **Leaving**: a new game restores the new-game baseline (`ol_save_bevy::apply_baseline`,
 //!   captured on the first `Frontend` entry), closes the menu and enters `Loading` (the world
 //!   builds at the new-game start). Continue, or a save chosen in the save/load screen, closes
 //!   the menus and enters `Loading` with a [`LoadingSave`]: the world builds at the save's place
@@ -21,13 +21,13 @@
 //!   exists (`OpenMW` hides `loadgame` rather than disabling it), and Continue says which one it opens
 //!   (`menu_saves.rs`, off the frame). No Credits (no credits screen yet).
 //! - **Look** (`ui.main_menu.look`, the option "Main menu style"): classic or modern, one menu, two presentations
-//!   (`sf_ui_screens` `MainMenuLook`, `theme.css` `.classic` / `.modern`). A change applies at once ([`follow_look`]).
+//!   (`ol_ui_screens` `MainMenuLook`, `theme.css` `.classic` / `.modern`). A change applies at once ([`follow_look`]).
 //! - **Name**: the modern look writes the game's name over the entries, from the content's Fluent file (`main-menu-title`),
 //!   so the menu is whole without any picture.
 //! - **Art**, in the classic look only (in the modern one every entry is text; `OpenMW`'s `ImageButton`): New game, Load, Options and Quit show
 //!   `textures/menu_<newgame|loadgame|options|exitgame>.dds` with `_over` and `_pressed` instead
 //!   of their labels when all three files are in the VFS (else the label, never an empty entry);
-//!   Continue (ours, no art) stays text. The version text (`Bevyrrowind <version>`) sits
+//!   Continue (ours, no art) stays text. The version text (`Scrib <version>`) sits
 //!   bottom-right; the theme sheet sizes and places both (`theme.css` "main menu").
 //!   Continue takes the newest save of any reason (`OpenMW`'s "return" does the same) that loads, checked before the
 //!   world is built ([`continue_checked`]); Load opens the save/load screen in Load mode
@@ -44,18 +44,18 @@ use mw_rpg_bevy::chargen_screen::{self, ChargenConfirmed, OpenChargen};
 use mw_rpg_bevy::stats::MwStats;
 use mw_saves_bevy::menu::{DeferLoads, LoadChosen};
 use mw_saves_bevy::{OpenSaveLoad, SAVELOAD};
-use sf_app_bevy::AppPhase;
-use sf_app_bevy::bevy_state::prelude::{NextState, OnEnter, OnExit, in_state};
-use sf_save_bevy::{LoadSource, SaveConfig, SaveStorage, VerifyDone, VerifyRequest};
+use ol_app_bevy::AppPhase;
+use ol_app_bevy::bevy_state::prelude::{NextState, OnEnter, OnExit, in_state};
+use ol_save_bevy::{LoadSource, SaveConfig, SaveStorage, VerifyDone, VerifyRequest};
 
 use crate::menu_saves::{MenuSaves, Offer, follow_saves};
 use crate::phase::LoadingSave;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_ui::MainMenuLook;
-use sf_ui_bevy::{ScreenStackRes, UiLocalizer, UiRegistryRes, UiScreenRoot};
-use sf_ui_screens::open_options::open_options;
-use sf_ui_screens::{MainMenuEntry, MainMenuEvent, MainMenuImages, MainMenuModel, MainMenuScreen, SaveLoadMode, ScreenSystems};
-use sf_vfs::{Vfs, VfsPath};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_ui::MainMenuLook;
+use ol_ui_bevy::{ScreenStackRes, UiLocalizer, UiRegistryRes, UiScreenRoot};
+use ol_ui_screens::open_options::open_options;
+use ol_ui_screens::{MainMenuEntry, MainMenuEvent, MainMenuImages, MainMenuModel, MainMenuScreen, SaveLoadMode, ScreenSystems};
+use ol_vfs::{Vfs, VfsPath};
 
 /// The main menu's screen id.
 pub const MAIN_MENU: &str = "main_menu";
@@ -92,7 +92,7 @@ pub fn add(app: &mut App, open: bool) {
     app.add_message::<VerifyRequest>().add_message::<VerifyDone>().init_resource::<ContinuePending>();
     app.add_message::<OpenChargen>().add_message::<ChargenConfirmed>();
     app.insert_resource(FrontEnd).init_resource::<Look>();
-    let _ = app.add_tunable(&sf_ui::MAIN_MENU_LOOK).bind_resource(|l: &mut Look, v| l.0 = MainMenuLook::from_id(v));
+    let _ = app.add_tunable(&ol_ui::MAIN_MENU_LOOK).bind_resource(|l: &mut Look, v| l.0 = MainMenuLook::from_id(v));
     crate::menu_backdrop::add(app);
     crate::menu_saves::add(app);
     // The new-game baseline: the content's pristine state, before any world exists (New game), with whom and what the
@@ -100,7 +100,7 @@ pub fn add(app: &mut App, open: bool) {
     // The save/load screen over the front end hands its Load choices back (`load_chosen`).
     app.add_systems(OnEnter(AppPhase::Frontend), (
         mw_rpg_bevy::dialogue::sync_overlay.run_if(resource_exists::<mw_rpg_bevy::dialogue::Rpg>),
-        sf_save_bevy::capture_baseline,
+        ol_save_bevy::capture_baseline,
         open_main_menu,
         defer_loads,
     ).chain())
@@ -132,8 +132,8 @@ fn continue_checked(
     mut pending: ResMut<ContinuePending>,
     mut stack: ResMut<ScreenStackRes>,
     mut phase: ResMut<NextState<AppPhase>>,
-    (localizer, calendar): (Option<Res<UiLocalizer>>, Option<Res<sf_calendar::CalendarView>>),
-    mut toasts: Option<ResMut<sf_ui_bevy::Toasts>>,
+    (localizer, calendar): (Option<Res<UiLocalizer>>, Option<Res<ol_calendar::CalendarView>>),
+    mut toasts: Option<ResMut<ol_ui_bevy::Toasts>>,
 ) {
     for done in done.read().filter(|d| d.source == CONTINUE_FROM) {
         if !std::mem::take(&mut pending.0) || !matches!(*phase, NextState::Unchanged) {
@@ -225,7 +225,7 @@ pub(crate) fn model(look: MainMenuLook, localizer: Option<&UiLocalizer>, saves: 
     }
     let mut model = MainMenuModel::new(entries).with_quit(QUIT);
     model.title_text = name(look, localizer);
-    model.version = format!("Bevyrrowind {}", env!("CARGO_PKG_VERSION"));
+    model.version = format!("Scrib {}", env!("CARGO_PKG_VERSION"));
     model
 }
 
@@ -351,7 +351,7 @@ fn host_main_menu(
                 info!("main menu: load (the save list over the menu)");
                 open_saves.write(OpenSaveLoad(SaveLoadMode::Load));
             }
-            OPTIONS => commands.run_system_cached_with(open_options, sf_ui::PHASE_FRONTEND),
+            OPTIONS => commands.run_system_cached_with(open_options, ol_ui::PHASE_FRONTEND),
             QUIT => {
                 info!("main menu: quit");
                 exit.write(AppExit::Success);
@@ -366,7 +366,7 @@ fn host_main_menu(
 /// their own is made after the baseline, which empties the list of made records.
 fn start_new_game(commands: &mut Commands, stack: &mut ScreenStackRes, phase: &mut NextState<AppPhase>, character: Option<ChargenConfirmed>) {
     commands.queue(move |world: &mut World| {
-        match sf_save_bevy::apply_baseline(world) {
+        match ol_save_bevy::apply_baseline(world) {
             Ok(()) => info!("main menu: new game from baseline"),
             Err(e) => error!("main menu: new game: the baseline did not apply: {e}"),
         }
@@ -387,9 +387,9 @@ fn start_new_game(commands: &mut Commands, stack: &mut ScreenStackRes, phase: &m
 /// with people who think and a player who can be hurt. Said whatever is so now: a word no tick has heard yet (the console
 /// over the main menu) comes before this one, and the last counts.
 fn lift_console_switches(world: &mut World) {
-    use sf_stats_bevy::{KeepHealth, sf_stats::StatOwner};
-    if world.contains_resource::<Messages<sf_ai_bevy::RunAi>>() {
-        world.write_message(sf_ai_bevy::RunAi(true));
+    use ol_stats_bevy::{KeepHealth, ol_stats::StatOwner};
+    if world.contains_resource::<Messages<ol_ai_bevy::RunAi>>() {
+        world.write_message(ol_ai_bevy::RunAi(true));
     }
     if world.contains_resource::<Messages<KeepHealth>>() {
         world.write_message(KeepHealth { owner: StatOwner::Player(HOST_KEY), on: false });
@@ -449,11 +449,11 @@ pub(crate) mod tests {
     use std::path::PathBuf;
 
     use bevy::ecs::message::Messages;
-    use sf_app_bevy::AppPhasePlugin;
-    use sf_app_bevy::bevy_state::prelude::State;
-    use sf_save_bevy::sf_save::SaveReason;
-    use sf_save_bevy::{LoadDone, SaveDone, SaveRequest, SfSavePlugin};
-    use sf_ui_screens::{MainMenuParts, SaveLoadScreen};
+    use ol_app_bevy::AppPhasePlugin;
+    use ol_app_bevy::bevy_state::prelude::State;
+    use ol_save_bevy::ol_save::SaveReason;
+    use ol_save_bevy::{LoadDone, SaveDone, SaveRequest, OlSavePlugin};
+    use ol_ui_screens::{MainMenuParts, SaveLoadScreen};
 
     use super::*;
     use crate::pause_menu::tests::{app_with, app_with_first, frames, open, paused, roots, tap};
@@ -514,29 +514,29 @@ pub(crate) mod tests {
     #[test]
     fn a_new_game_thinks_and_can_be_hurt_again() {
         use bevy::app::{FixedPreUpdate, FixedUpdate};
-        use sf_stats_bevy::{HealthKeepers, KeepHealth, SfStatsPlugin, sf_stats::StatOwner};
+        use ol_stats_bevy::{HealthKeepers, KeepHealth, OlStatsPlugin, ol_stats::StatOwner};
         let player = StatOwner::Player(HOST_KEY);
         let mut app = app_with(|app| {
             app.add_plugins(AppPhasePlugin::default());
-            if !app.is_plugin_added::<SfStatsPlugin>() {
-                app.add_plugins(SfStatsPlugin);
+            if !app.is_plugin_added::<OlStatsPlugin>() {
+                app.add_plugins(OlStatsPlugin);
             }
-            if !app.world().contains_resource::<sf_ai_bevy::AiThinking>() {
-                sf_ai_bevy::think::add(app);
+            if !app.world().contains_resource::<ol_ai_bevy::AiThinking>() {
+                ol_ai_bevy::think::add(app);
             }
             add(app, true);
         });
-        let switches = |app: &App| (app.world().resource::<sf_ai_bevy::AiThinking>().0, app.world().resource::<HealthKeepers>().contains(player));
+        let switches = |app: &App| (app.world().resource::<ol_ai_bevy::AiThinking>().0, app.world().resource::<HealthKeepers>().contains(player));
         let tick = |app: &mut App| {
             app.world_mut().run_schedule(FixedPreUpdate);
             app.world_mut().run_schedule(FixedUpdate);
         };
-        app.world_mut().write_message(sf_ai_bevy::RunAi(false));
+        app.world_mut().write_message(ol_ai_bevy::RunAi(false));
         app.world_mut().write_message(KeepHealth { owner: player, on: true });
         tick(&mut app);
         assert_eq!(switches(&app), (false, true), "as `tai` and `tgm` leave them");
         // Said again over the menu, heard by no tick yet.
-        app.world_mut().write_message(sf_ai_bevy::RunAi(false));
+        app.world_mut().write_message(ol_ai_bevy::RunAi(false));
         app.world_mut().write_message(KeepHealth { owner: player, on: true });
         choose(&mut app, NEW_GAME);
         frames(&mut app, 2);
@@ -572,8 +572,8 @@ pub(crate) mod tests {
 
     #[allow(clippy::needless_pass_by_value)] // system parameters
     fn record_requests(
-        mut requests: MessageReader<sf_save_bevy::LoadRequest>,
-        streaming: Res<sf_world_bevy::Streaming>,
+        mut requests: MessageReader<ol_save_bevy::LoadRequest>,
+        streaming: Res<ol_world_bevy::Streaming>,
         runs: Res<DriveRuns>,
         mut seen: ResMut<Requests>,
     ) {
@@ -595,12 +595,12 @@ pub(crate) mod tests {
     pub(crate) fn release_with(root: &std::path::Path, extra: impl FnOnce(&mut App)) -> App {
         let config = SaveConfig { root: root.to_path_buf(), background: false, ..default() };
         app_with(|app| {
-            app.add_plugins(SfSavePlugin { config })
-                .insert_resource(sf_world_bevy::WorldOverlay::default())
-                .insert_resource(sf_sky_bevy::GameClock::default())
-                .insert_resource(sf_world_bevy::Streaming::new(sf_world_bevy::StreamingConfig::default()))
-                .init_resource::<sf_world_bevy::ActiveWorldspace>()
-                .init_resource::<sf_world_bevy::FadeTransition>();
+            app.add_plugins(OlSavePlugin { config })
+                .insert_resource(ol_world_bevy::WorldOverlay::default())
+                .insert_resource(ol_sky_bevy::GameClock::default())
+                .insert_resource(ol_world_bevy::Streaming::new(ol_world_bevy::StreamingConfig::default()))
+                .init_resource::<ol_world_bevy::ActiveWorldspace>()
+                .init_resource::<ol_world_bevy::FadeTransition>();
             mw_saves_bevy::register(app);
             mw_saves_bevy::menu::add(app);
             crate::phase::add(app, true);
@@ -608,10 +608,10 @@ pub(crate) mod tests {
             app.init_resource::<Loads>()
                 .init_resource::<Requests>()
                 .init_resource::<DriveRuns>()
-                .add_systems(Update, (record_loads, record_requests.before(sf_world_bevy::StreamingSystems::Drive)))
+                .add_systems(Update, (record_loads, record_requests.before(ol_world_bevy::StreamingSystems::Drive)))
                 .add_systems(
                     Update,
-                    (|mut runs: ResMut<DriveRuns>| runs.0 += 1).in_set(sf_world_bevy::StreamingSystems::Drive),
+                    (|mut runs: ResMut<DriveRuns>| runs.0 += 1).in_set(ol_world_bevy::StreamingSystems::Drive),
                 );
             extra(app);
         })
@@ -621,10 +621,10 @@ pub(crate) mod tests {
     #[test]
     fn a_new_game_hides_whom_the_skipped_chargen_hides() {
         use mw_rpg_bevy::dialogue::{GlobalScripts, Rpg};
-        use sf_records::RecordId;
+        use ol_records::RecordId;
         use tes3::esp::{Cell, Dialogue, DialogueInfo, DialogueType2, Npc, Reference};
         const OFFICER: &str = "chargen captain";
-        let mut db = sf_records::RecordDb::new();
+        let mut db = ol_records::RecordDb::new();
         mw_records::register_kinds(&mut db).unwrap();
         let src = db.add_source("test", &[]);
         db.define(src, RecordId::new(OFFICER), Npc { id: OFFICER.into(), ..Default::default() }).unwrap();
@@ -646,10 +646,10 @@ pub(crate) mod tests {
             app.insert_resource(scripts).insert_resource(rpg);
         });
         let officer = mw_world::ids::placement_id("test", 1);
-        let hidden = |app: &App| app.world().resource::<sf_world_bevy::WorldOverlay>().0.read().unwrap().is_disabled(officer);
+        let hidden = |app: &App| app.world().resource::<ol_world_bevy::WorldOverlay>().0.read().unwrap().is_disabled(officer);
         assert!(hidden(&app));
         // A game played and left, as after Main menu from the pause menu.
-        app.world().resource::<sf_world_bevy::WorldOverlay>().0.write().unwrap().set_disabled(officer, false);
+        app.world().resource::<ol_world_bevy::WorldOverlay>().0.write().unwrap().set_disabled(officer, false);
         choose(&mut app, NEW_GAME);
         frames(&mut app, 2);
         assert_eq!(phase(&app), AppPhase::Loading);
@@ -658,16 +658,16 @@ pub(crate) mod tests {
     }
 
     fn fade_secs(app: &App) -> f32 {
-        app.world().resource::<sf_world_bevy::FadeTransition>().fade_secs
+        app.world().resource::<ol_world_bevy::FadeTransition>().fade_secs
     }
 
     /// A quicksave, then a manual save (the newest: Continue takes any reason, quickload only
     /// quicksaves), written by an earlier run into `root`. Returns (quick, manual) files.
     pub(crate) fn earlier_run(root: &std::path::Path) -> (PathBuf, PathBuf) {
         let mut app = App::new();
-        app.add_plugins(SfSavePlugin { config: SaveConfig { root: root.to_path_buf(), background: false, ..default() } })
-            .insert_resource(sf_world_bevy::WorldOverlay::default())
-            .insert_resource(sf_sky_bevy::GameClock::default());
+        app.add_plugins(OlSavePlugin { config: SaveConfig { root: root.to_path_buf(), background: false, ..default() } })
+            .insert_resource(ol_world_bevy::WorldOverlay::default())
+            .insert_resource(ol_sky_bevy::GameClock::default());
         mw_saves_bevy::register(&mut app);
         let mut save = |request: SaveRequest| {
             app.world_mut().write_message(request);
@@ -732,8 +732,8 @@ pub(crate) mod tests {
         assert!(app.world().resource::<DriveRuns>().0 > 0, "streaming runs once placed");
         // No worldspace in the reduced app: the burst `phase.rs` arms never ends without the
         // streaming plugin, so the app stays in Loading.
-        assert!(app.world().resource::<sf_world_bevy::Streaming>().in_burst(), "the start burst is armed");
-        assert!((fade_secs(&app) - sf_world_bevy::FadeTransition::default().fade_secs).abs() < f32::EPSILON, "the fade-out restored");
+        assert!(app.world().resource::<ol_world_bevy::Streaming>().in_burst(), "the start burst is armed");
+        assert!((fade_secs(&app) - ol_world_bevy::FadeTransition::default().fade_secs).abs() < f32::EPSILON, "the fade-out restored");
         let _ = std::fs::remove_dir_all(&root);
     }
 
@@ -757,8 +757,8 @@ pub(crate) mod tests {
         assert!(open(&app, MAIN_MENU) && paused(&app), "the main menu again");
         assert_eq!(roots(&mut app, MAIN_MENU), 1);
         assert_eq!(app.world().resource::<DriveRuns>().0, 0, "streaming never ran");
-        assert!(!app.world().resource::<sf_world_bevy::Streaming>().in_burst());
-        assert!((fade_secs(&app) - sf_world_bevy::FadeTransition::default().fade_secs).abs() < f32::EPSILON, "the fade-out restored");
+        assert!(!app.world().resource::<ol_world_bevy::Streaming>().in_burst());
+        assert!((fade_secs(&app) - ol_world_bevy::FadeTransition::default().fade_secs).abs() < f32::EPSILON, "the fade-out restored");
         let _ = std::fs::remove_dir_all(&root);
     }
 
@@ -768,7 +768,7 @@ pub(crate) mod tests {
     fn continue_goes_past_a_damaged_save_and_never_dead_ends() {
         let root = temp_root("damaged");
         let (quick, manual) = earlier_run(&root);
-        let toasts = |app: &App| app.world().resource::<sf_ui_bevy::Toasts>().queue().visible().iter().map(|t| t.text.clone()).collect::<Vec<_>>();
+        let toasts = |app: &App| app.world().resource::<ol_ui_bevy::Toasts>().queue().visible().iter().map(|t| t.text.clone()).collect::<Vec<_>>();
         std::fs::write(&manual, b"not a save").expect("damage the save");
         let mut app = release_with_saves(&root);
         choose(&mut app, CONTINUE);
@@ -801,9 +801,9 @@ pub(crate) mod tests {
             let mut app = release_with(&root, |app| {
                 let mut db = std::sync::Arc::into_inner(mw_rpg_bevy::effects::test_records::db(&[])).expect("the only handle");
                 let src = db.add_source("test", &[]);
-                sf_rpg::chargen::register_kinds(&mut db).expect("the flow kind");
-                let flow = sf_records::RecordId::new(mw_rpg_bevy::chargen::NEW_GAME_FLOW);
-                db.define(src, flow, sf_rpg::chargen::ChargenFlow::default()).expect("a flow");
+                ol_rpg::chargen::register_kinds(&mut db).expect("the flow kind");
+                let flow = ol_records::RecordId::new(mw_rpg_bevy::chargen::NEW_GAME_FLOW);
+                db.define(src, flow, ol_rpg::chargen::ChargenFlow::default()).expect("a flow");
                 mw_rpg_bevy::stats::add(app, Some(std::sync::Arc::new(db)));
                 chargen_screen::add(app);
                 app.init_resource::<Answers>()
@@ -845,7 +845,7 @@ pub(crate) mod tests {
         use mw_rpg_bevy::chargen_made::DRAFT;
         use mw_rpg_bevy::created::{CreatedRecords, get_or_create};
         use mw_rpg_bevy::effects::test_records::{CASTER_RACE, people_db};
-        use sf_records::RecordId;
+        use ol_records::RecordId;
         use tes3::esp::Class;
         let root = temp_root("own-class");
         let class = |name: &str| Class { name: name.into(), ..Class::default() };
@@ -855,7 +855,7 @@ pub(crate) mod tests {
             mw_rpg_bevy::inventory::add(app, Some(db.clone()));
             mw_rpg_bevy::stats::add(app, Some(db));
         });
-        sf_save_bevy::capture_baseline(app.world_mut());
+        ol_save_bevy::capture_baseline(app.world_mut());
         get_or_create(app.world_mut(), "CLAS", "class", &class("Pebble Counter")).expect("the last game's");
         let identity = PlayerIdentity { name: "Made Up".into(), race: RecordId::new(CASTER_RACE), class: RecordId::new(DRAFT), ..PlayerIdentity::default() };
         app.world_mut().write_message(ChargenConfirmed { identity, new_game: true, made: Some(class("Reed Counter")) });
@@ -873,7 +873,7 @@ pub(crate) mod tests {
     /// A damaged save chosen by hand: nothing loads until the player takes the good one the screen names; deleted, it is gone.
     #[test]
     fn a_damaged_save_chosen_by_hand_asks_before_loading_another() {
-        use sf_ui_screens::{SaveLoadChoice, SaveLoadEvent};
+        use ol_ui_screens::{SaveLoadChoice, SaveLoadEvent};
         let root = temp_root("offer");
         let (quick, manual) = earlier_run(&root);
         std::fs::write(&manual, b"not a save").expect("damage the save");
@@ -901,8 +901,8 @@ pub(crate) mod tests {
     /// An overwritten save, damaged: deleted from the list, its good backup takes its place and loads. Deleted again, it is gone.
     #[test]
     fn deleting_a_damaged_save_brings_back_its_good_backup() {
-        use sf_save_bevy::sf_save::with_suffix;
-        use sf_ui_screens::{SaveLoadChoice, SaveLoadEvent};
+        use ol_save_bevy::ol_save::with_suffix;
+        use ol_ui_screens::{SaveLoadChoice, SaveLoadEvent};
         let root = temp_root("backup");
         let (_, manual) = earlier_run(&root);
         let bak = with_suffix(&manual, "bak");
@@ -925,7 +925,7 @@ pub(crate) mod tests {
         delete(&mut app, damaged.id.clone());
         let restored = row(&app).expect("the backup, under the save's name");
         assert!(!restored.damaged && !bak.exists() && manual.is_file());
-        assert!(sf_save_bevy::sf_save::verifies(&sf_save_bevy::sf_save::StdFs, &manual));
+        assert!(ol_save_bevy::ol_save::verifies(&ol_save_bevy::ol_save::StdFs, &manual));
         delete(&mut app, restored.id);
         assert!(row(&app).is_none() && !manual.exists() && !bak.exists());
         let _ = std::fs::remove_dir_all(&root);
@@ -959,7 +959,7 @@ pub(crate) mod tests {
         let screen = app.world_mut().query_filtered::<Entity, With<SaveLoadScreen>>().single(app.world()).expect("save/load screen");
         let list = &app.world().resource::<mw_saves_bevy::menu::SaveList>().0;
         let id = list.iter().find(|(_, path)| **path == manual).map(|(id, _)| id.clone()).expect("the manual save listed");
-        app.world_mut().write_message(sf_ui_screens::SaveLoadEvent { screen, choice: sf_ui_screens::SaveLoadChoice::Load(id) });
+        app.world_mut().write_message(ol_ui_screens::SaveLoadEvent { screen, choice: ol_ui_screens::SaveLoadChoice::Load(id) });
         frames(&mut app, 4);
         assert_eq!(phase(&app), AppPhase::Loading);
         assert!(!open(&app, SAVELOAD) && !open(&app, MAIN_MENU) && !paused(&app), "the menus close");
@@ -981,15 +981,15 @@ pub(crate) mod tests {
     #[test]
     fn release_front_end_has_no_world_until_new_game() {
         let mut app = app_with(|app| {
-            app.insert_resource(sf_world_bevy::Streaming::new(sf_world_bevy::StreamingConfig::default()))
-                .init_resource::<sf_world_bevy::ActiveWorldspace>()
+            app.insert_resource(ol_world_bevy::Streaming::new(ol_world_bevy::StreamingConfig::default()))
+                .init_resource::<ol_world_bevy::ActiveWorldspace>()
                 .init_resource::<DriveRuns>()
-                .add_systems(OnEnter(sf_app_bevy::WorldAlive), |mut commands: Commands| {
+                .add_systems(OnEnter(ol_app_bevy::WorldAlive), |mut commands: Commands| {
                     commands.spawn(WorldProbe);
                 })
                 .add_systems(
                     Update,
-                    (|mut runs: ResMut<DriveRuns>| runs.0 += 1).in_set(sf_world_bevy::StreamingSystems::Drive),
+                    (|mut runs: ResMut<DriveRuns>| runs.0 += 1).in_set(ol_world_bevy::StreamingSystems::Drive),
                 );
             crate::phase::add(app, true);
             add(app, true);
@@ -1005,7 +1005,7 @@ pub(crate) mod tests {
 
         choose(&mut app, NEW_GAME);
         frames(&mut app, 3);
-        assert!(app.world().get_resource::<State<sf_app_bevy::WorldAlive>>().is_some());
+        assert!(app.world().get_resource::<State<ol_app_bevy::WorldAlive>>().is_some());
         assert_eq!(world(&mut app), 1, "the world set up once");
         assert!(app.world().resource::<DriveRuns>().0 > 0, "streaming runs");
         assert_eq!(cameras(&mut app), 0, "the front end's camera is gone");
@@ -1013,11 +1013,11 @@ pub(crate) mod tests {
         // No worldspace active: no directory to wait for; the burst it arms never ends without
         // the streaming plugin, so the reduced app stays in Loading.
         assert_eq!(phase(&app), AppPhase::Loading);
-        assert!(app.world().resource::<sf_world_bevy::Streaming>().in_burst(), "the start burst is armed");
+        assert!(app.world().resource::<ol_world_bevy::Streaming>().in_burst(), "the start burst is armed");
     }
 
     fn set_look(app: &mut App, look: &str) {
-        use sf_tunables_bevy::{SetBy, Tunables, Value};
+        use ol_tunables_bevy::{SetBy, Tunables, Value};
         let mut tunables = app.world_mut().resource_mut::<Tunables>();
         let id = tunables.id("ui.main_menu.look").expect("registered");
         tunables.set_noted(id, Value::Str(look.to_owned()), SetBy::User, None).expect("a look");
@@ -1025,7 +1025,7 @@ pub(crate) mod tests {
 
     /// A release start over an in-memory VFS of `files`.
     fn release_with_vfs(files: &[(&str, &[u8])]) -> App {
-        let source = files.iter().fold(sf_vfs::MemSource::new("test"), |s, (path, bytes)| s.with(path, bytes.to_vec()));
+        let source = files.iter().fold(ol_vfs::MemSource::new("test"), |s, (path, bytes)| s.with(path, bytes.to_vec()));
         let vfs = std::sync::Arc::new(Vfs::builder().mount(source).build());
         app_with(|app| {
             app.insert_resource(mw_assets::SharedVfs(vfs));
@@ -1053,8 +1053,8 @@ pub(crate) mod tests {
     /// The menu under the shipped sheet as the game serves it, through the real cascade, with the shipped fonts. The window is
     /// 1600x1000.
     fn release_with_sheet(look: &str) -> App {
-        let framework = sf_vfs::DirSource::scan("framework", concat!(env!("CARGO_MANIFEST_DIR"), "/../../../superfargoth/base")).expect("the framework's files");
-        let game = sf_vfs::DirSource::scan("game", concat!(env!("CARGO_MANIFEST_DIR"), "/../../base")).expect("the game's files");
+        let framework = ol_vfs::DirSource::scan("framework", concat!(env!("CARGO_MANIFEST_DIR"), "/../../../openlands/base")).expect("the framework's files");
+        let game = ol_vfs::DirSource::scan("game", concat!(env!("CARGO_MANIFEST_DIR"), "/../../base")).expect("the game's files");
         let vfs = std::sync::Arc::new(Vfs::builder().mount(framework).mount(game).mount(mw_boot_bevy::ui_theme::source(None)).build());
         app_with_first(
             |app| mw_boot_bevy::ui_theme::add_source(app, vfs),
@@ -1064,7 +1064,7 @@ pub(crate) mod tests {
                 app.add_plugins(WindowPlugin { primary_window: None, exit_condition: bevy::window::ExitCondition::DontExit, ..default() });
                 mw_boot_bevy::ui_theme::add(app, &db);
                 // As `quality_presets::apply` does; a value waits for a tunable that is registered later.
-                let mut tunables = app.world_mut().resource_mut::<sf_tunables_bevy::Tunables>();
+                let mut tunables = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
                 let _ = mw_environment_bevy::shadow_tunables::apply_mod_records(&mut tunables, &db);
                 app.add_plugins(AppPhasePlugin::default());
                 add(app, true);
@@ -1125,14 +1125,14 @@ pub(crate) mod tests {
     fn continues_line_has_no_missing_sign() {
         use bevy::text::{ComputedTextBlock, FontSource};
         let mut app = release_with_sheet("modern");
-        let meta = sf_save_bevy::sf_save::SaveMeta { location_label: "Grey Harbour".into(), play_time_ms: 120_000, ..Default::default() };
+        let meta = ol_save_bevy::ol_save::SaveMeta { location_label: "Grey Harbour".into(), play_time_ms: 120_000, ..Default::default() };
         let line = mw_saves_bevy::menu::continue_line(None, None, std::path::Path::new("x"), &meta);
         assert!(line.contains('\u{b7}'), "{line}");
         let root = app.world_mut().query_filtered::<Entity, With<MainMenuScreen>>().single(app.world()).expect("one main menu");
         app.world_mut().get_mut::<MainMenuScreen>(root).expect("the menu").model.entries[0].detail = line;
         frames(&mut app, 2);
         let entry = app.world().get::<MainMenuParts>(root).expect("drawn").entry(NEW_GAME).expect("listed");
-        let text = app.world().get::<sf_ui_screens::MainMenuEntryArt>(entry).expect("its parts").detail();
+        let text = app.world().get::<ol_ui_screens::MainMenuEntryArt>(entry).expect("its parts").detail();
         // (in the theme's font, signs, boxes)
         let drawn = |app: &App| {
             let themed = app.world().get::<TextFont>(text).expect("text").font != FontSource::default();
@@ -1219,7 +1219,7 @@ pub(crate) mod tests {
         }
         frames(&mut app, 5);
         let parts = app.world().get::<MainMenuParts>(root).expect("the menu is drawn");
-        let detail = app.world().get::<sf_ui_screens::MainMenuEntryArt>(entry).expect("its parts").detail();
+        let detail = app.world().get::<ol_ui_screens::MainMenuEntryArt>(entry).expect("its parts").detail();
         let rect = |e: Entity| rect(&app, e);
         let (shot, column, version, detail) = (rect(parts.picture()), rect(entry), rect(parts.version()), rect(detail));
         assert!((shot.size() - Vec2::new(420.0, 236.25)).abs().max_element() < 1.0, "{shot:?}");
@@ -1238,7 +1238,7 @@ pub(crate) mod tests {
         let slopes: Vec<f32> = stops[1..].windows(2).map(|s| (s[0].1 - s[1].1) / (s[1].0 - s[0].0)).collect();
         let steepest = slopes.iter().copied().fold(0.0, f32::max);
         assert!(slopes.iter().all(|s| *s > 0.0) && slopes[0] < steepest && slopes[slopes.len() - 1] < steepest, "{slopes:?}");
-        let issues = &app.world().resource::<sf_ui_css::UiCssReport>().issues;
+        let issues = &app.world().resource::<ol_ui_css::UiCssReport>().issues;
         assert!(issues.is_empty(), "{issues:?}");
     }
 
@@ -1286,7 +1286,7 @@ pub(crate) mod tests {
         assert_eq!(images(QUIT).as_ref().map(|i| art_paths(i)[0].clone()).as_deref(), Some("textures/menu_exitgame.dds"));
         assert!(images(OPTIONS).is_none(), "a missing file: the label, not an empty entry");
         assert_eq!(screen.model.entry(OPTIONS).map(|e| e.label.as_str()), Some("Options"));
-        assert!(screen.model.version.starts_with("Bevyrrowind "), "the version text: {}", screen.model.version);
+        assert!(screen.model.version.starts_with("Scrib "), "the version text: {}", screen.model.version);
 
         // The art the menu found stays with it (Load, listed once saves exist, would take its own).
         let mut q = app.world_mut().query::<&MenuArt>();

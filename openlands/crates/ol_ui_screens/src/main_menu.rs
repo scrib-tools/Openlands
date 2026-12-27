@@ -47,11 +47,11 @@ use bevy_text::TextColor;
 use bevy_ui::Pressed;
 use bevy_ui::prelude::*;
 use bevy_ui_widgets::Activate;
-use sf_ui::MainMenuLook;
-use sf_ui_bevy::{
+use ol_ui::MainMenuLook;
+use ol_ui_bevy::{
     ScreenStackRes, UiAction, UiActionEvent, UiHandlesBack, UiNavEvent, UiOwnsFocus, UiScreenRoot,
 };
-use sf_ui_css::UiClass;
+use ol_ui_css::UiClass;
 
 use crate::keyed::KeyedChildren;
 use crate::labels::ScreenLabels;

@@ -17,9 +17,9 @@ use bevy_ecs::entity::EntityHashSet;
 use bevy_ecs::entity_disabling::Disabled;
 use bevy_ecs::prelude::*;
 use mw_rpg::{MwSheets, PlayerStanding, player_standing};
-use sf_rpg::{ActorKey, PlayerId};
+use ol_rpg::{ActorKey, PlayerId};
 use mw_walkers_bevy::fight_sight::{FightSetting, FightSettingSystems};
-use sf_character_bevy::CharacterPlacement;
+use ol_character_bevy::CharacterPlacement;
 
 use super::{DialogueSheets, Rpg, key};
 
@@ -77,7 +77,7 @@ fn sheet_ratings(sheets: &DialogueSheets, actor: ActorKey) -> Option<(i32, i32)>
 mod tests {
     use std::sync::Arc;
 
-    use sf_records::{RecordDb, RecordId};
+    use ol_records::{RecordDb, RecordId};
 
     use super::super::{DispositionCtx, DispositionModel};
     use super::*;

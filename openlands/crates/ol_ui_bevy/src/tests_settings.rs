@@ -5,15 +5,15 @@ use std::path::Path;
 use bevy::input::InputPlugin;
 use bevy::prelude::*;
 use bevy_enhanced_input::prelude::*;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_ui::{SettingKey, SettingValue, SettingsStore, UiRegistry};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_ui::{SettingKey, SettingValue, SettingsStore, UiRegistry};
 
 use crate::*;
 
 /// `m.res` (Machine choice), `m.subs` (Profile bool) and `m.hat` (Machine, on trial for 2 s).
 fn registry() -> UiRegistry {
     let mut db = RecordDb::new();
-    sf_ui::register_kinds(&mut db).unwrap();
+    ol_ui::register_kinds(&mut db).unwrap();
     let src = db.add_source("m", &[]);
     let text = r#"
 [[define]]
@@ -45,7 +45,7 @@ fn collect(mut changes: MessageReader<SettingChanged>, mut seen: ResMut<Seen>) {
 
 fn start(machine_file: Option<&Path>) -> App {
     let mut app = App::new();
-    app.add_plugins((MinimalPlugins, InputPlugin, EnhancedInputPlugin, SfUiPlugin))
+    app.add_plugins((MinimalPlugins, InputPlugin, EnhancedInputPlugin, OlUiPlugin))
         .init_resource::<Seen>()
         .add_systems(Last, collect);
     app.insert_resource(UiSettingsStore(SettingsStore::new(&registry())));
@@ -165,7 +165,7 @@ fn a_corrupt_machine_file_loads_defaults_and_reports_it() {
     world.insert_resource(UiSettingsStore(SettingsStore::new(&registry())));
     let err = load_machine_settings(&mut world, path.clone()).unwrap_err();
     assert!(
-        matches!(err, sf_ui::MachineFileError::Parse { .. }),
+        matches!(err, ol_ui::MachineFileError::Parse { .. }),
         "{err}"
     );
     assert_eq!(

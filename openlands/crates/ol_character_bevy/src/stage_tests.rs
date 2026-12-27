@@ -15,7 +15,7 @@ use bevy::render::pipelined_rendering::PipelinedRenderingPlugin;
 use bevy::render::render_resource::{TextureFormat, TextureUsages};
 use bevy::render::view::Msaa;
 use bevy::window::ExitCondition;
-use sf_view_bevy::{Offscreen, stage_layers};
+use ol_view_bevy::{Offscreen, stage_layers};
 
 use crate::stage::{OnStage, StageCopy, sync_stage_copies};
 

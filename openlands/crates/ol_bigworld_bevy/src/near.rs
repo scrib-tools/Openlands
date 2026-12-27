@@ -23,13 +23,13 @@ use bevy_mesh::{Indices, Mesh, PrimitiveTopology};
 use bevy_pbr::gpu_instance_batch::{GpuBatchInstanceFade, GpuBatchedMesh3d, GpuInstanceBatchPlugin, instance_fade_tag};
 use bevy_pbr::{MeshMaterial3d, StandardMaterial};
 use bevy_transform::TransformSystems;
-use sf_bigworld::{CanopySpecies, Instance, RingSettings, StandInShape, TileKey, TreeFrame, ViewScale, stand_in, tunables};
-use sf_coords::WorldPos;
-use sf_diag_bevy::{DiagCounters, sf_diag::unit};
-use sf_model::{LodScreen, lod_ranges};
-use sf_terrain_bevy::{TerrainCamera, TerrainOrigin, TerrainSystems};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_wind_bevy::WindBuffer;
+use ol_bigworld::{CanopySpecies, Instance, RingSettings, StandInShape, TileKey, TreeFrame, ViewScale, stand_in, tunables};
+use ol_coords::WorldPos;
+use ol_diag_bevy::{DiagCounters, ol_diag::unit};
+use ol_model::{LodScreen, lod_ranges};
+use ol_terrain_bevy::{TerrainCamera, TerrainOrigin, TerrainSystems};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_wind_bevy::WindBuffer;
 
 use crate::CanopyForest;
 use crate::models::{self, TreeLodScreen, TreeModel, TreeStand};
@@ -38,7 +38,7 @@ use crate::upload::{self, SLOT_BYTES, SlotUploads, SlotWrite, WriteTarget};
 use crate::view::{self, MainPassHeights, ViewData};
 use crate::wind::{self, TreeWind, TreeWindLook, TreeWindParams, TreeWindSettings, WindyTreeMaterial};
 
-/// The near trees' settings, each field one tunable of `sf_bigworld::tunables`.
+/// The near trees' settings, each field one tunable of `ol_bigworld::tunables`.
 #[derive(Resource, Clone, Debug, PartialEq)]
 pub struct NearTreesSettings {
     pub enabled: bool,
@@ -291,7 +291,7 @@ impl Near {
         for (look, model) in looks.iter().zip(&forest.models).filter_map(|(l, m)| Some((l, m.as_ref()?))) {
             let ends = lod_ranges(&look.errors, screen, f32::INFINITY);
             let each: Vec<String> = model.lods.iter().zip(ends).map(|(l, r)| format!("{} to {:.0} m", l.triangles, r.end)).collect();
-            log::info!("sf_bigworld_bevy: tree model {}: triangles by LOD level: {}", model.name, each.join(", "));
+            log::info!("ol_bigworld_bevy: tree model {}: triangles by LOD level: {}", model.name, each.join(", "));
         }
         Self {
             species: forest.species.clone(),

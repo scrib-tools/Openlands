@@ -4,17 +4,17 @@
 //! expires and the record wander serves again. A cleared cache (a load) pushes nothing twice.
 
 use bevy_app::App;
-use sf_ai::schedule::resolve;
-use sf_ai::{
+use ol_ai::schedule::resolve;
+use ol_ai::{
     ActorKey, DayMinute, DirectiveSource, DirectiveStatus, PlaceRef, ResolvedSchedule, ScheduleDef, ScheduleRules, WindowAct,
     WindowDef,
 };
-use sf_ai_bevy::{AiScheduleEdges, AiSchedules};
-use sf_calendar::{Calendar, CalendarView};
-use sf_ids::GameInstant;
-use sf_records::RecordId;
-use sf_sky_bevy::GameClock;
-use sf_world::Location;
+use ol_ai_bevy::{AiScheduleEdges, AiSchedules};
+use ol_calendar::{Calendar, CalendarView};
+use ol_ids::GameInstant;
+use ol_records::RecordId;
+use ol_sky_bevy::GameClock;
+use ol_world::Location;
 
 use crate::directive_drive::DirectiveDrive;
 use super::directive_drive_tests::{TRAVEL, spawn, stack};

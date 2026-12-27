@@ -15,11 +15,11 @@ use std::collections::BTreeMap;
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
-use sf_ai::AwarenessBand;
-use sf_coords::WorldPos;
-use sf_ids::{ActorKey, PlayerId};
-use sf_records::RecordId;
-use sf_world::{PlacementId, WorldspaceId};
+use ol_ai::AwarenessBand;
+use ol_coords::WorldPos;
+use ol_ids::{ActorKey, PlayerId};
+use ol_records::RecordId;
+use ol_world::{PlacementId, WorldspaceId};
 
 /// A jurisdiction: the id of its `crime.jurisdiction` record (or the game's one default).
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -304,7 +304,7 @@ pub struct Witness {
     pub visibility: f32,
 }
 
-/// Who observed an offence, now. One implementation, `sf_ai_bevy`'s event-time query (`AI8b`,
+/// Who observed an offence, now. One implementation, `ol_ai_bevy`'s event-time query (`AI8b`,
 /// `LW9`); tests use a fake; no stand-in (decision 7).
 pub trait WitnessQuery {
     fn witnesses(&self, q: &WitnessRequest) -> Vec<Witness>;

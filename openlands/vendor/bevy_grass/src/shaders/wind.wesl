@@ -27,14 +27,14 @@ struct Wind {
     flutter: f32,
     /// How much stronger gusts are than the wind between them.
     gust_contrast: f32,
-    // superfargoth patch (own: world offset): the world XZ of the render-space
+    // openlands patch (own: world offset): the world XZ of the render-space
     // origin. Add it to a render-space root only for texture lookups that must
     // not jump when a floating origin moves (whole 256 m steps, exact in f32;
     // millimetre precision within +-64 km), never for a blade's position.
     world_offset: vec2<f32>,
 }
 
-// superfargoth patch (own: world offset)
+// openlands patch (own: world offset)
 /// The world XZ of render-space XZ `at`, for the gust and patch lookups.
 fn wind_world_xz(wind: Wind, at: vec2<f32>) -> vec2<f32> {
     return at + wind.world_offset;
@@ -62,7 +62,7 @@ const GUST_TURN = mat2x2<f32>(175.0, 131.0, -131.0, 175.0) * (1.0 / GUST_WRAP);
 /// The gusts at world XZ `at`: two layers of the scrolling gust texture,
 /// 0 to 1.
 fn wind_gust(wind: Wind, gusts: texture_2d<f32>, gust_sampler: sampler, at: vec2<f32>) -> f32 {
-    // superfargoth patch (own: world offset): `at` is render space; the
+    // openlands patch (own: world offset): `at` is render space; the
     // gusts are looked up at its world XZ (the blades, their previous frame
     // and the far grass alike).
     let uv = wind_world_xz(wind, at) / max(wind.gust_scale, 0.01) - wind.gust_offset;

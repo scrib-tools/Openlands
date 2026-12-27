@@ -6,13 +6,13 @@ use std::time::Instant;
 
 use glam::{DVec2, DVec3};
 use mw_bake::nav::{CELL_STEP, NavCell, NavObject, cell_subject};
-use sf_controller::CollisionMesh;
-use sf_controller::steps::COLLISION_COOK;
-use sf_terrain::bake::BakedTerrain;
-use sf_water::network::save::{GroundFn, is_kept, solve_or_load};
-use sf_water::network::world::{WorldWater, baked_ground, kept_in, register_kinds};
-use sf_water::solids::{Solid, SolidTile, solid_ground};
-use sf_water::{Network, NetworkSettings};
+use ol_controller::CollisionMesh;
+use ol_controller::steps::COLLISION_COOK;
+use ol_terrain::bake::BakedTerrain;
+use ol_water::network::save::{GroundFn, is_kept, solve_or_load};
+use ol_water::network::world::{WorldWater, baked_ground, kept_in, register_kinds};
+use ol_water::solids::{Solid, SolidTile, solid_ground};
+use ol_water::{Network, NetworkSettings};
 
 /// Ground this much above the sea is the brook's: the river below its head stands under it.
 const ABOVE_RIVER: f64 = 2.5;
@@ -25,19 +25,19 @@ fn at(x: f64, y: f64) -> DVec2 {
 }
 
 /// The records of a file of `base`, with `kinds` known.
-pub(crate) fn base_records(file: &str, kinds: impl Fn(&mut sf_records::RecordDb)) -> sf_records::RecordDb {
-    let mut db = sf_records::RecordDb::default();
+pub(crate) fn base_records(file: &str, kinds: impl Fn(&mut ol_records::RecordDb)) -> ol_records::RecordDb {
+    let mut db = ol_records::RecordDb::default();
     kinds(&mut db);
     let base = db.add_source("base", &[]);
-    let applied = sf_records::apply_record_file(&mut db, base, &mw_base::GAME.text(file), sf_records::RecordFormat::Ron).expect("the file reads");
+    let applied = ol_records::apply_record_file(&mut db, base, &mw_base::GAME.text(file), ol_records::RecordFormat::Ron).expect("the file reads");
     assert!(applied.errors.is_empty(), "{:?}", applied.errors);
     db
 }
 
 /// What the kept bake has standing in the world, less what hands can take, and with what `placements.ron` says since.
 pub(crate) struct Stuff {
-    store: sf_bake::Store,
-    manifest: sf_bake::Manifest,
+    store: ol_bake::Store,
+    manifest: ol_bake::Manifest,
     out: std::collections::BTreeSet<u128>,
     /// Left out by the file.
     gone: std::collections::BTreeSet<u128>,
@@ -49,19 +49,19 @@ pub(crate) struct Stuff {
 }
 
 impl Stuff {
-    pub fn new(install: &mw_install::MorrowindInstall, store: sf_bake::Store, manifest: sf_bake::Manifest) -> Self {
-        let vfs = mw_vfs::mount_install(install, sf_vfs::Vfs::builder()).expect("the install mounts").vfs;
+    pub fn new(install: &mw_install::MorrowindInstall, store: ol_bake::Store, manifest: ol_bake::Manifest) -> Self {
+        let vfs = mw_vfs::mount_install(install, ol_vfs::Vfs::builder()).expect("the install mounts").vfs;
         let db = mw_records::load(&vfs, &install.game_files()).expect("the records load").db;
         let source = mw_world::MwWorldSource::build(&db, &mw_world::SourceOptions::default());
-        let out: std::collections::BTreeSet<u128> = source.all_placements(&mw_world::ids::exterior()).filter(|p| p.class == sf_world::PlacementClass::Dynamic).map(|p| p.id.0).collect();
+        let out: std::collections::BTreeSet<u128> = source.all_placements(&mw_world::ids::exterior()).filter(|p| p.class == ol_world::PlacementClass::Dynamic).map(|p| p.id.0).collect();
         let changes = base_records("records/placements.ron", |db| mw_world::changes::register_kinds(db).expect("registers once"));
         // For surveys: KEEP=<number>,... leaves these in as if the file did not name them.
         let keep: Vec<u32> = std::env::var("KEEP").map(|k| k.split(',').filter_map(|n| n.parse().ok()).collect()).unwrap_or_default();
         let gone = changes.iter::<mw_world::changes::PlacementChange>().filter(|(_, c)| c.remove && !keep.contains(&c.reference)).map(|(_, c)| mw_world::ids::placement_id(&c.file, c.reference).0).collect();
         let shift: std::collections::HashMap<u128, DVec3> = changes.iter::<mw_world::changes::PlacementChange>().map(|(_, c)| (mw_world::ids::placement_id(&c.file, c.reference).0, DVec3::new(c.shift.0, c.shift.2, -c.shift.1))).collect();
         let moved = source.all_placements(&mw_world::ids::exterior()).filter_map(|p| Some((p.id.0, (p.transform.pos.to_f64(), *shift.get(&p.id.0)?)))).collect();
-        let numbers: std::collections::HashMap<u128, u32> = db.iter::<tes3::esp::Cell>().flat_map(|(_, cell)| cell.references.keys()).map(|&(source, number)| (mw_world::ids::placement_id(&db.source(sf_records::SourceId(source)).name, number).0, number)).collect();
-        let nodes = mw_ai::pathgrid::PathGrids::build(&db).grids.iter().filter(|(k, _)| matches!(k, mw_ai::pathgrid::CellKey::Exterior(..))).flat_map(|(_, g)| g.positions().map(sf_coords::WorldPos::to_f64).collect::<Vec<_>>()).collect();
+        let numbers: std::collections::HashMap<u128, u32> = db.iter::<tes3::esp::Cell>().flat_map(|(_, cell)| cell.references.keys()).map(|&(source, number)| (mw_world::ids::placement_id(&db.source(ol_records::SourceId(source)).name, number).0, number)).collect();
+        let nodes = mw_ai::pathgrid::PathGrids::build(&db).grids.iter().filter(|(k, _)| matches!(k, mw_ai::pathgrid::CellKey::Exterior(..))).flat_map(|(_, g)| g.positions().map(ol_coords::WorldPos::to_f64).collect::<Vec<_>>()).collect();
         Self { store, manifest, out, gone, numbers, moved, nodes }
     }
 
@@ -98,8 +98,8 @@ impl Stuff {
     }
 }
 
-fn course(shapes: &sf_records::RecordDb, id: &str) -> Vec<DVec2> {
-    let shape = shapes.get::<sf_terrain::GroundShape>(&sf_records::RecordId::new(id)).unwrap_or_else(|| panic!("no {id}"));
+fn course(shapes: &ol_records::RecordDb, id: &str) -> Vec<DVec2> {
+    let shape = shapes.get::<ol_terrain::GroundShape>(&ol_records::RecordId::new(id)).unwrap_or_else(|| panic!("no {id}"));
     shape.points.iter().map(|p| at(p.x, p.y)).collect()
 }
 
@@ -122,8 +122,8 @@ fn near(water: &Network, p: DVec2, r: f64) -> Option<(f64, f64, f64)> {
 fn surface(water: &Network, ground: &GroundFn) {
     const STEP: f64 = 0.125;
     let drawn = water.mesh(&|p| ground(p), DVec2::ZERO).raster(STEP);
-    let wet: std::collections::BTreeMap<(i32, i32), sf_water::network::NetworkCell> = water.cells().filter(|c| c.water.depth > 0.02 && c.size < 0.6).map(|c| (((c.centre.x * 2.0).floor() as i32, (c.centre.y * 2.0).floor() as i32), c)).collect();
-    let brook = |c: &sf_water::network::NetworkCell| c.bed > ABOVE_RIVER && c.centre.distance(at(-112.0, 65.0)) > 45.0;
+    let wet: std::collections::BTreeMap<(i32, i32), ol_water::network::NetworkCell> = water.cells().filter(|c| c.water.depth > 0.02 && c.size < 0.6).map(|c| (((c.centre.x * 2.0).floor() as i32, (c.centre.y * 2.0).floor() as i32), c)).collect();
+    let brook = |c: &ol_water::network::NetworkCell| c.bed > ABOVE_RIVER && c.centre.distance(at(-112.0, 65.0)) > 45.0;
     // As near ground is drawn, then as it is from about 48 m and 96 m on.
     for spacing in [0.5, 1.0, 2.0] {
         let land = |p: DVec2| {
@@ -208,7 +208,7 @@ fn sections(water: &Network, bare: &GroundFn, ground: &GroundFn, stuff: &Stuff, 
 fn the_odai_runs_from_its_spring_to_the_sea_and_leaves_the_road_dry() {
     let Ok((install, _)) = mw_install::MorrowindInstall::detect(None) else { return println!("no Morrowind install detected; skipping") };
     let Some(root) = mw_bake::default_cache_root().filter(|r| r.exists()) else { return println!("no bake kept; skipping") };
-    let store = sf_bake::Store::open(root.clone()).expect("store");
+    let store = ol_bake::Store::open(root.clone()).expect("store");
     let manifest = store.load_manifest(&mw_bake::profile_name(&install)).expect("manifest");
     let baked = BakedTerrain::new(store.clone(), &manifest, mw_world::ids::exterior());
     if baked.tiles().is_empty() {
@@ -218,12 +218,12 @@ fn the_odai_runs_from_its_spring_to_the_sea_and_leaves_the_road_dry() {
     let heard = trouble.clone();
     let land = baked_ground(baked, move |e| heard.lock().expect("lock").push(e));
     let heard = trouble.clone();
-    let kept = sf_water::solids::kept(&store, &manifest, &mw_world::ids::exterior(), move |e| heard.lock().expect("lock").push(e));
+    let kept = ol_water::solids::kept(&store, &manifest, &mw_world::ids::exterior(), move |e| heard.lock().expect("lock").push(e));
     let stuff = Arc::new(Stuff::new(&install, store, manifest));
 
     let waters = base_records("records/waters.ron", |db| register_kinds(db).expect("registers once"));
-    let shapes = base_records("records/ground_shapes.ron", |db| sf_terrain::ground_shapes::register_kinds(db).expect("registers once"));
-    let odai = waters.get::<WorldWater>(&sf_records::RecordId::new("odai")).expect("the Odai");
+    let shapes = base_records("records/ground_shapes.ron", |db| ol_terrain::ground_shapes::register_kinds(db).expect("registers once"));
+    let odai = waters.get::<WorldWater>(&ol_records::RecordId::new("odai")).expect("the Odai");
     let threads = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
     let ground = solid_ground(land.clone(), kept, odai.cell_m.expect("its cell"));
     let mut job = odai.job(ground.clone(), &NetworkSettings { threads, ..NetworkSettings::default() });
@@ -235,7 +235,7 @@ fn the_odai_runs_from_its_spring_to_the_sea_and_leaves_the_road_dry() {
         let v: Vec<f64> = c.split(',').map(|x| x.parse().unwrap()).collect();
         (job.settings.cell_m, job.settings.steps) = (v[0], v[1] as u32);
         folder = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("odai-{c}"));
-        let (under, cut) = (land.clone(), sf_terrain::GroundShapes::from_db(&shapes));
+        let (under, cut) = (land.clone(), ol_terrain::GroundShapes::from_db(&shapes));
         let land: GroundFn = Arc::new(move |p: DVec2| under(p).map(|h| f64::from(cut.height(&mw_world::ids::exterior(), p.x, -p.y, h as f32))));
         job.ground = land.clone();
         if std::env::var("BARE").is_err() {
@@ -254,17 +254,17 @@ fn the_odai_runs_from_its_spring_to_the_sea_and_leaves_the_road_dry() {
             let f: Vec<f64> = from.split(',').map(|x| x.parse().unwrap()).collect();
             folder = folder.with_extension(from.replace(',', "_"));
             let discharge = job.inflows.iter().map(|i| i.discharge).sum();
-            job.inflows = vec![sf_water::network::Inflow { area: sf_water::network::Area::Disc { centre: at(f[0], f[1]), radius: 4.0 }, discharge }];
+            job.inflows = vec![ol_water::network::Inflow { area: ol_water::network::Area::Disc { centre: at(f[0], f[1]), radius: 4.0 }, discharge }];
         }
         if v.len() > 2 {
             job.inflows.truncate(1);
-            job.outlets = vec![sf_water::network::Outlet { area: sf_water::network::Area::Disc { centre: at(-152.0, -80.0), radius: 5.0 }, level: Some(0.6) }, sf_water::network::Outlet { area: sf_water::network::Area::Band { from: at(-160.0, -70.0), to: at(-148.0, -96.0), half_width: 1.5 }, level: Some(0.6) }];
+            job.outlets = vec![ol_water::network::Outlet { area: ol_water::network::Area::Disc { centre: at(-152.0, -80.0), radius: 5.0 }, level: Some(0.6) }, ol_water::network::Outlet { area: ol_water::network::Area::Band { from: at(-160.0, -70.0), to: at(-148.0, -96.0), half_width: 1.5 }, level: Some(0.6) }];
         }
     }
     let ground = job.ground.clone();
     let bare = land.clone();
     if !tuning && !is_kept(&job, &folder) {
-        return println!("the Odai is not baked with this solver; run `bevyrrowind bake`; skipping");
+        return println!("the Odai is not baked with this solver; run `scrib bake`; skipping");
     }
     let t = Instant::now();
     let answer = solve_or_load(&job, &folder);
@@ -340,7 +340,7 @@ fn the_odai_runs_from_its_spring_to_the_sea_and_leaves_the_road_dry() {
     // What stands in the river: water where its inside is, and how fast it runs past it.
     let mut inside: std::collections::BTreeMap<String, (f64, f64)> = std::collections::BTreeMap::new();
     let mut beside: std::collections::BTreeMap<String, (DVec3, f64, f64, f64, f64)> = std::collections::BTreeMap::new();
-    let mut squares: std::collections::BTreeMap<(i32, i32), Vec<sf_water::network::NetworkCell>> = std::collections::BTreeMap::new();
+    let mut squares: std::collections::BTreeMap<(i32, i32), Vec<ol_water::network::NetworkCell>> = std::collections::BTreeMap::new();
     for c in water.cells().filter(|c| c.water.depth > 0.05) {
         squares.entry(SolidTile::containing(c.centre)).or_default().push(c);
     }

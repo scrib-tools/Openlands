@@ -100,10 +100,10 @@ bitflags::bitflags! {
         const DISTANCE_FOG                     = 1 << 14;
         const AREA_LIGHT_LUTS                  = 1 << 15;
         const VIEW_TRANSMISSION_TEXTURE        = 1 << 16;
-        const GI_PROBES                        = 1 << 17; // superfargoth patch (own, GI)
-        const SURFACE_WEATHER                  = 1 << 18; // superfargoth patch (own, SW)
-        const POINT_SHADOW_ATLAS               = 1 << 19; // superfargoth patch (own, CW-13b: 2D point shadow atlas)
-        const TERRAIN_BLEND                    = 1 << 20; // superfargoth patch (own, TB)
+        const GI_PROBES                        = 1 << 17; // openlands patch (own, GI)
+        const SURFACE_WEATHER                  = 1 << 18; // openlands patch (own, SW)
+        const POINT_SHADOW_ATLAS               = 1 << 19; // openlands patch (own, CW-13b: 2D point shadow atlas)
+        const TERRAIN_BLEND                    = 1 << 20; // openlands patch (own, TB)
     }
 }
 
@@ -187,19 +187,19 @@ impl From<MeshPipelineKey> for MeshPipelineViewLayoutKey {
         if value.contains(MeshPipelineKey::VIEW_TRANSMISSION_TEXTURE) {
             result |= MeshPipelineViewLayoutKey::VIEW_TRANSMISSION_TEXTURE;
         }
-        // superfargoth patch (own, GI)
+        // openlands patch (own, GI)
         if value.contains(MeshPipelineKey::GI_PROBES) {
             result |= MeshPipelineViewLayoutKey::GI_PROBES;
         }
-        // superfargoth patch (own, SW)
+        // openlands patch (own, SW)
         if value.contains(MeshPipelineKey::SURFACE_WEATHER) {
             result |= MeshPipelineViewLayoutKey::SURFACE_WEATHER;
         }
-        // superfargoth patch (own, CW-13b: 2D point shadow atlas)
+        // openlands patch (own, CW-13b: 2D point shadow atlas)
         if value.contains(MeshPipelineKey::POINT_SHADOW_ATLAS) {
             result |= MeshPipelineViewLayoutKey::POINT_SHADOW_ATLAS;
         }
-        // superfargoth patch (own, TB)
+        // openlands patch (own, TB)
         if value.contains(MeshPipelineKey::TERRAIN_BLEND) {
             result |= MeshPipelineViewLayoutKey::TERRAIN_BLEND;
         }
@@ -395,7 +395,7 @@ fn layout_entries(
             (16, uniform_buffer::<ContactShadowsUniform>(true)),
         ));
     }
-    // superfargoth patch (own, GI): DDGI probe atlases, sampler, volume constants.
+    // openlands patch (own, GI): DDGI probe atlases, sampler, volume constants.
     if layout_key.contains(MeshPipelineViewLayoutKey::GI_PROBES) {
         entries = entries.extend_with_indices((
             (
@@ -413,15 +413,15 @@ fn layout_entries(
             ),
         ));
     }
-    // superfargoth patch (own, SW): surface weather bindings 43-53 (render/surface_weather.rs).
+    // openlands patch (own, SW): surface weather bindings 43-53 (render/surface_weather.rs).
     if layout_key.contains(MeshPipelineViewLayoutKey::SURFACE_WEATHER) {
         entries = super::surface_weather_layout_entries(entries);
     }
-    // superfargoth patch (own, CW-13b: 2D point shadow atlas): bindings 54-56 (render/point_shadow_atlas.rs).
+    // openlands patch (own, CW-13b: 2D point shadow atlas): bindings 54-56 (render/point_shadow_atlas.rs).
     if layout_key.contains(MeshPipelineViewLayoutKey::POINT_SHADOW_ATLAS) {
         entries = super::point_shadow_atlas_layout_entries(entries);
     }
-    // superfargoth patch (own, TB): bindings 100-110 and 113 (render/terrain_blend.rs).
+    // openlands patch (own, TB): bindings 100-110 and 113 (render/terrain_blend.rs).
     if layout_key.contains(MeshPipelineViewLayoutKey::TERRAIN_BLEND) {
         entries = super::terrain_blend_layout_entries(entries);
     }
@@ -709,9 +709,9 @@ pub fn prepare_mesh_view_bind_groups(
         (
             Option<&RenderViewLightProbes<EnvironmentMapLight>>,
             Option<&RenderViewLightProbes<IrradianceVolume>>,
-            Option<&super::GiProbeVolumeView>, // superfargoth patch (own, GI)
-            Option<&super::SurfaceWeatherView>, // superfargoth patch (own, SW)
-            Option<&super::TerrainBlendView>, // superfargoth patch (own, TB)
+            Option<&super::GiProbeVolumeView>, // openlands patch (own, GI)
+            Option<&super::SurfaceWeatherView>, // openlands patch (own, SW)
+            Option<&super::TerrainBlendView>, // openlands patch (own, TB)
         ),
         Has<ExtractedAtmosphere>,
         (
@@ -746,7 +746,7 @@ pub fn prepare_mesh_view_bind_groups(
         Res<Bluenoise>,
         Res<AreaLightLuts>,
         Res<DfgLut>,
-        // superfargoth patch (own, CW-13b: 2D point shadow atlas)
+        // openlands patch (own, CW-13b: 2D point shadow atlas)
         Option<Res<super::PointShadowAtlasGpu>>,
     ),
     // TODO: Figure out how to reuse the memory. `BindGroupEntry` is non-send on wasm with atomics.
@@ -784,7 +784,7 @@ pub fn prepare_mesh_view_bind_groups(
             atmosphere_textures,
             atmosphere_buffer,
             tonemapping,
-            (render_view_environment_maps, render_view_irradiance_volumes, gi_probes, surface_weather, terrain_blend), // superfargoth patch (own, GI; own, SW; own, TB)
+            (render_view_environment_maps, render_view_irradiance_volumes, gi_probes, surface_weather, terrain_blend), // openlands patch (own, GI; own, SW; own, TB)
             has_atmosphere,
             (
                 view_uniform_offset,
@@ -868,7 +868,7 @@ pub fn prepare_mesh_view_bind_groups(
                     .extend_with_indices(((16, contact_shadows_buffer.0.binding().unwrap()),));
             }
 
-            // superfargoth patch (own, GI)
+            // openlands patch (own, GI)
             if let Some(super::GiProbeVolumeView(gi)) = gi_probes {
                 layout_key |= MeshPipelineViewLayoutKey::GI_PROBES;
                 entries = entries.extend_with_indices((
@@ -879,19 +879,19 @@ pub fn prepare_mesh_view_bind_groups(
                 ));
             }
 
-            // superfargoth patch (own, SW)
+            // openlands patch (own, SW)
             if let Some(super::SurfaceWeatherView(sw)) = surface_weather {
                 layout_key |= MeshPipelineViewLayoutKey::SURFACE_WEATHER;
                 entries = super::surface_weather_bind_entries(entries, sw);
             }
 
-            // superfargoth patch (own, CW-13b: 2D point shadow atlas)
+            // openlands patch (own, CW-13b: 2D point shadow atlas)
             if let Some(atlas) = point_shadow_atlas.as_deref().filter(|a| a.is_ready()) {
                 layout_key |= MeshPipelineViewLayoutKey::POINT_SHADOW_ATLAS;
                 entries = super::point_shadow_atlas_bind_entries(entries, atlas);
             }
 
-            // superfargoth patch (own, TB)
+            // openlands patch (own, TB)
             if let Some(super::TerrainBlendView(tb)) = terrain_blend {
                 layout_key |= MeshPipelineViewLayoutKey::TERRAIN_BLEND;
                 entries = super::terrain_blend_bind_entries(entries, tb);

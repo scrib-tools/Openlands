@@ -8,10 +8,10 @@ use bevy_shader::Shader;
 use bevy_time::TimePlugin;
 use bevy_transform::TransformPlugin;
 use mw_mods::base_record_db;
-use sf_cloth_bevy::Hung;
-use sf_cloth_bevy::sf_cloth::{ClothKind, ClothParts, ENABLED, KIND};
-use sf_records::{RecordFormat, RecordId, apply_record_file};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_cloth_bevy::Hung;
+use ol_cloth_bevy::ol_cloth::{ClothKind, ClothParts, ENABLED, KIND};
+use ol_records::{RecordFormat, RecordId, apply_record_file};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use super::*;
 
@@ -65,7 +65,7 @@ fn every_shipped_file_is_a_kind_that_hangs() {
     let (all, mut cloths, mut rules) = (base_record_db(), Vec::new(), 0);
     for file in files {
         let mut db = RecordDb::new();
-        sf_cloth_bevy::sf_cloth::register_kinds(&mut db).unwrap();
+        ol_cloth_bevy::ol_cloth::register_kinds(&mut db).unwrap();
         let source = db.add_source("file", &[]);
         let applied = apply_record_file(&mut db, source, &mw_base::GAME.text(&file), RecordFormat::Ron).unwrap();
         assert!(applied.errors.is_empty(), "{file}: {:?}", applied.errors);

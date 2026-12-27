@@ -5,10 +5,10 @@ use bevy_app::{App, FixedUpdate, Update};
 use bevy_ecs::change_detection::Tick;
 use bevy_ecs::prelude::*;
 use bevy_ecs::schedule::{InternedScheduleLabel, ScheduleLabel, Schedules};
-use sf_coords::WorldTransform;
-use sf_interaction::TagId;
-use sf_interaction_bevy::{FurnitureRested, IndexChange};
-use sf_world::PlacementId;
+use ol_coords::WorldTransform;
+use ol_interaction::TagId;
+use ol_interaction_bevy::{FurnitureRested, IndexChange};
+use ol_world::PlacementId;
 
 use crate::furniture_carry::{self, TOO_HEAVY};
 use crate::tests_furniture_carry::{COUNTER, PIECE, frames, refused, room, tap_second};

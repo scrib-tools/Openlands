@@ -9,10 +9,10 @@ use bevy_color::Alpha;
 use bevy_text::{Justify, LineBreak, TextColor, TextLayout};
 use bevy_ui::prelude::*;
 use bevy_ui_widgets::{ScrollArea, SliderRange, SliderStep, SliderValue, ValueChange};
-use sf_rpg_ui::{CountTarget, TradePane};
-use sf_ui_bevy::{ScreenStackRes, UiScreenRoot};
-use sf_ui_css::UiClass;
-use sf_ui_inventory::QuantityPicker;
+use ol_rpg_ui::{CountTarget, TradePane};
+use ol_ui_bevy::{ScreenStackRes, UiScreenRoot};
+use ol_ui_css::UiClass;
+use ol_ui_inventory::QuantityPicker;
 
 use super::{CountFor, InventoryButton, InventoryScreen, screen_corner};
 use crate::container::{ContainerScreen, ContainerSide};
@@ -272,7 +272,7 @@ impl Counts<'_, '_> {
             // The trade's picker is moved by steps only.
             let view = &mut self.trades.get_mut(screen).ok()?.into_inner().view;
             let picker = view.count_dialog()?.picker;
-            let _ = view.nav(sf_rpg_ui::TradeNav::Step(i64::from(to) - i64::from(picker.value())));
+            let _ = view.nav(ol_rpg_ui::TradeNav::Step(i64::from(to) - i64::from(picker.value())));
             return Some(view.count_dialog()?.picker.value());
         };
         picker.set(to);

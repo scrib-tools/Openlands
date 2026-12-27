@@ -1,8 +1,8 @@
 // Synthetic test level (docs/specs/test-levels.md): what the sky lights and what mirrors it, under a closed cloud deck
 // (visual check ENV-CLOUDS-1).
-// spec: superfargoth/docs/specs/clouds-in-sky-light.md
+// spec: openlands/docs/specs/clouds-in-sky-light.md
 // Meters, y up, x east, z south.
-// Open with `bevyrrowind scene level-env-clouds`; the switch is on the panel (Insert).
+// Open with `scrib scene level-env-clouds`; the switch is on the panel (Insert).
 (
     name: "env-clouds",
     description: "still water, a metal block, a metal pillar and white blocks under an overcast sky: clouds in the sky's light and reflections",

@@ -103,7 +103,7 @@ fn anchor_footprints_move_rigidly() {
 
 #[test]
 fn run_on_a_guide_folder_writes_verdicts_and_census() {
-    let dir = std::env::temp_dir().join(format!("sf_worldgen_reach_run_{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ol_worldgen_reach_run_{}", std::process::id()));
     write_fixture(&dir);
     let req = request(&dir);
 
@@ -189,7 +189,7 @@ fn site_table_rows_become_rules() {
     assert!(err("[[row]]\nid = \"a\"\nslope_max_deg = -1\n").contains("slope_max_deg"));
     assert!(err("[[row]]\nid = \"a\"\ndistance_m = { anchor = -2 }\n").contains("distance_m.anchor"));
 
-    let dir = std::env::temp_dir().join(format!("sf_worldgen_reach_table_{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ol_worldgen_reach_table_{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let p = dir.join("sites.toml");
     std::fs::write(&p, "[[row]]\nid = 7\n").unwrap();
@@ -201,7 +201,7 @@ fn site_table_rows_become_rules() {
 
 #[test]
 fn a_road_row_from_the_table_reseats_onto_the_road() {
-    let dir = std::env::temp_dir().join(format!("sf_worldgen_reach_road_row_{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ol_worldgen_reach_road_row_{}", std::process::id()));
     write_fixture(&dir);
     // One wayside shrine 40 m off the road (y = -100); its row wants it within 30 m.
     let sites = serde_json::json!({ "format": 2, "seed": 1, "guide_blake3": "g", "table_blake3": "t",

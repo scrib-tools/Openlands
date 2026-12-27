@@ -3,7 +3,7 @@
 //! placements at their coarsest LOD (streaming.md's original behavior).
 //!
 //! The hook keeps this crate free of the far field's own types: the far
-//! field plugin (`sf_lod_bevy`) implements [`CellProxies`] and inserts
+//! field plugin (`ol_lod_bevy`) implements [`CellProxies`] and inserts
 //! [`FarProxies`]; streaming calls it from its stages, so proxy loads share
 //! the in-flight caps, spawn budget and reveal-at-once rule of every other
 //! level step.
@@ -13,8 +13,8 @@ use std::sync::Arc;
 use bevy_camera::visibility::RenderLayers;
 use bevy_ecs::prelude::*;
 use bevy_math::IVec3;
-use sf_coords::WorldPos;
-use sf_world::WorldspaceId;
+use ol_coords::WorldPos;
+use ol_world::WorldspaceId;
 
 /// What [`CellProxies::spawn`] gets.
 pub struct ProxySpawnCx<'a> {

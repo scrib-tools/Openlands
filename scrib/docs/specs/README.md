@@ -1,8 +1,8 @@
 # Specs
 
 One file per major system, written **before** the system is built, and
-kept current while it is. Framework systems (`sf_*`) get their spec in
-`superfargoth/docs/specs/` instead, so it stays adapter-free (both parts are GPL-3.0-or-later since 2026-10-25).
+kept current while it is. Framework systems (`ol_*`) get their spec in
+`openlands/docs/specs/` instead, so it stays adapter-free (both parts are GPL-3.0-or-later since 2026-10-25).
 
 A spec is short (one to three pages). Template:
 
@@ -10,7 +10,7 @@ A spec is short (one to three pages). Template:
 # <System>
 
 Status: draft | agreed | implemented (date)
-Crates: sf_x, mw_y
+Crates: ol_x, mw_y
 
 ## Goal
 What it must do, in a few sentences. Non-goals.
@@ -25,7 +25,7 @@ engines that fit: Bethesda Creation, RAGE, Decima, Frostbite, Anvil,
 OpenMW), with citations, and per technique: we match / we differ (why) /
 we lack it (gap, priority). Check every scaling cost: what grows with
 entity count, view distance, or views (cameras, shadow cascades).
-Required since 2026-10-12 (superfargoth `docs/specs/industry-audit.md`).
+Required since 2026-10-12 (openlands `docs/specs/industry-audit.md`).
 
 ## Data model
 Durable representation first: components, records, assets, save data.

@@ -1,4 +1,4 @@
-//! Creature lab (MQ25, `bevyrrowind/docs/specs/motion-quality.md` "MQ25"): the creatures of `level-creature`
+//! Creature lab (MQ25, `scrib/docs/specs/motion-quality.md` "MQ25"): the creatures of `level-creature`
 //! on the real game data. Skips (passes) without a Morrowind install.
 //!
 //! - `dump_creature_skeletons` (ignored, a tool): writes each lab creature's game skeleton (joint names, parents,
@@ -9,8 +9,8 @@
 use std::fmt::Write as _;
 
 use mw_install::MorrowindInstall;
-use sf_records::RecordDb;
-use sf_vfs::{Vfs, VfsPath};
+use ol_records::RecordDb;
+use ol_vfs::{Vfs, VfsPath};
 use tes3::esp::Creature;
 
 /// The lab's creature records (`levels/creature-lab.ron`).
@@ -27,7 +27,7 @@ fn install() -> Option<(MorrowindInstall, Vfs, RecordDb)> {
 }
 
 fn model_of(db: &RecordDb, id: &str) -> Option<String> {
-    let crea = db.get::<Creature>(&sf_records::RecordId::new(id))?;
+    let crea = db.get::<Creature>(&ol_records::RecordId::new(id))?;
     mw_bake::model_path(&crea.mesh)
 }
 

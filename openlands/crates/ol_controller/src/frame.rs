@@ -1,8 +1,8 @@
 //! World ↔ character-space conversions for animation inputs.
 
 use glam::{Quat, Vec3};
-use sf_anim::RootDelta;
-use sf_coords::WorldPos;
+use ol_anim::RootDelta;
+use ol_coords::WorldPos;
 
 use crate::probe::{GroundHit, ProbeQuery};
 
@@ -58,7 +58,7 @@ impl CharacterFrame {
 
 /// A drawn root pose at the end of a fixed tick: what render interpolation blends. One
 /// mechanism for every fixed-tick body (the action layer's `ActionBody`, the
-/// `sf_controller_bevy` movers): the drawn root is `prev.lerp(curr, overstep_fraction)`.
+/// `ol_controller_bevy` movers): the drawn root is `prev.lerp(curr, overstep_fraction)`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TickPose {
     pub position: WorldPos,

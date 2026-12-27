@@ -2,7 +2,7 @@
 
 use std::cell::Cell;
 
-use sf_audio::{DuckRule, DuckTrigger};
+use ol_audio::{DuckRule, DuckTrigger};
 
 use super::*;
 

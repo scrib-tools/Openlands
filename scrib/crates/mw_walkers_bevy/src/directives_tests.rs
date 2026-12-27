@@ -8,16 +8,16 @@ use bevy_ecs::prelude::*;
 use bevy_math::IVec3;
 use mw_game_core::player::HOST_KEY;
 use mw_world::ids::exterior;
-use sf_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, Limit};
-use sf_ai_bevy::{AiActor, AiDirectives};
-use sf_character::CharacterState;
-use sf_character_bevy::{Character, CharacterPlacement};
-use sf_controller_bevy::{Mover, MoverParams};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_records::{RecordDb, RecordId};
-use sf_world::{IndexedPlacement, Location, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef};
-use sf_world_bevy::{ActivateCx, PlacementSpawner, SpawnCx};
+use ol_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, Limit};
+use ol_ai_bevy::{AiActor, AiDirectives};
+use ol_character::CharacterState;
+use ol_character_bevy::{Character, CharacterPlacement};
+use ol_controller_bevy::{Mover, MoverParams};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_records::{RecordDb, RecordId};
+use ol_world::{IndexedPlacement, Location, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef};
+use ol_world_bevy::{ActivateCx, PlacementSpawner, SpawnCx};
 use tes3::esp::{
     AiActivatePackage, AiFollowPackage, AiPackage, AiTravelPackage, AiWanderPackage, Creature, FixedString, Npc,
 };
@@ -200,7 +200,7 @@ fn lever(id: u128, flags: PlacementFlags) -> IndexedPlacement {
         id: PlacementId(id),
         base: RecordRef::new("ACTI", LEVER),
         model: None,
-        transform: sf_coords::WorldTransform::IDENTITY,
+        transform: ol_coords::WorldTransform::IDENTITY,
         class: PlacementClass::Custom(2),
         flags,
     };
@@ -266,15 +266,15 @@ fn renewing_notes_each_repeat_and_the_extras_follow() {
 }
 
 /// `AI11e`: the rules giving actor 11 work 08:00-20:00 near (10, 0, 0) of the exterior.
-fn work_for_11() -> sf_ai_bevy::AiSchedules {
-    use sf_ai::{ActorKey as Key, DayMinute, PlaceRef, ResolvedSchedule, ScheduleDef, ScheduleRules, WindowAct, WindowDef};
+fn work_for_11() -> ol_ai_bevy::AiSchedules {
+    use ol_ai::{ActorKey as Key, DayMinute, PlaceRef, ResolvedSchedule, ScheduleDef, ScheduleRules, WindowAct, WindowDef};
     struct Only(ResolvedSchedule);
     impl ScheduleRules for Only {
         fn schedule_of(&self, actor: Key) -> Option<&ResolvedSchedule> {
             (actor == Key(11)).then_some(&self.0)
         }
     }
-    let cal = sf_calendar::CalendarView::new(&sf_calendar::Calendar::default()).unwrap();
+    let cal = ol_calendar::CalendarView::new(&ol_calendar::Calendar::default()).unwrap();
     let at = Location::new(exterior(), mw_world::convert::world_pos([10.0, 0.0, 0.0]));
     let window =
         WindowDef { days: None, from: DayMinute::hm(8, 0), to: DayMinute::hm(20, 0), place: PlaceRef::At(at), occasion: None, act: WindowAct::Stay { radius_m: 3.0 } };
@@ -283,15 +283,15 @@ fn work_for_11() -> sf_ai_bevy::AiSchedules {
         PlaceRef::Anchor(_) => None,
     };
     let def = ScheduleDef { windows: vec![window] };
-    let sched = sf_ai::schedule::resolve(RecordId::new("test.work"), &def, &cal, place).unwrap().unwrap();
-    sf_ai_bevy::AiSchedules::new(Only(sched), cal)
+    let sched = ol_ai::schedule::resolve(RecordId::new("test.work"), &def, &cal, place).unwrap().unwrap();
+    ol_ai_bevy::AiSchedules::new(Only(sched), cal)
 }
 
 /// The wanderer (`AI_W`, `AI_T`) first loaded at `hour` with the work window's rules: its stack
 /// as (kind, source) top first, and whether the wander's extras still find it.
 fn seeded_at(hour: u64) -> (Vec<(&'static str, DirectiveSource)>, bool) {
     let mut app = app();
-    app.insert_resource(sf_sky_bevy::GameClock::new(sf_ids::GameInstant(hour * 3_600_000), 0.0)).insert_resource(work_for_11());
+    app.insert_resource(ol_sky_bevy::GameClock::new(ol_ids::GameInstant(hour * 3_600_000), 0.0)).insert_resource(work_for_11());
     let e = spawn(&mut app, mw_actors::NPC_KIND, WANDERER, 11, WorldPos::ORIGIN);
     app.update();
     let s = stack(&app, 11);

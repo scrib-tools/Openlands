@@ -1,6 +1,6 @@
 use ddsfile::{AlphaMode, Caps2, D3D10ResourceDimension, D3DFormat, Dds, DxgiFormat, NewD3dParams, NewDxgiParams};
 use image::ExtendedColorType;
-use sf_texture::{Bc7Quality, BlockFormat, decode_level, encode_level, write_ktx2};
+use ol_texture::{Bc7Quality, BlockFormat, decode_level, encode_level, write_ktx2};
 
 use super::*;
 
@@ -368,7 +368,7 @@ fn texels_decoded_alone_are_those_of_the_whole_picture() {
             (BlockFormat::Bc5, DxgiFormat::BC5_UNorm),
             (BlockFormat::Bc7, DxgiFormat::BC7_UNorm_sRGB),
         ] {
-            let blocks = noise(sf_texture::level_len(format, w, h));
+            let blocks = noise(ol_texture::level_len(format, w, h));
             files.push((format!("{format:?}.dds"), dx10(dxgi, &blocks, w, h)));
             files.push((format!("{format:?}.ktx2"), write_ktx2(format, w, h, &[&blocks])));
         }
@@ -380,13 +380,13 @@ fn texels_decoded_alone_are_those_of_the_whole_picture() {
         files.push(("rgb.png".into(), png.into_inner()));
         for (name, bytes) in files {
             let whole = decode_rgba(&name, &bytes).unwrap_or_else(|e| panic!("{name} {w}x{h}: {e}"));
-            let whole = sf_lod::TextureImage { width: whole.width, height: whole.height, rgba: whole.rgba }.mean_texels();
-            let alone = decode_texels(&name, &bytes, sf_lod::mean_stride).unwrap_or_else(|e| panic!("{name} {w}x{h}: {e}"));
+            let whole = ol_lod::TextureImage { width: whole.width, height: whole.height, rgba: whole.rgba }.mean_texels();
+            let alone = decode_texels(&name, &bytes, ol_lod::mean_stride).unwrap_or_else(|e| panic!("{name} {w}x{h}: {e}"));
             assert!(whole.0 == alone, "{name} {w}x{h}");
-            assert_eq!(alone.len() / 4, texels.div_ceil(sf_lod::mean_stride(texels)));
+            assert_eq!(alone.len() / 4, texels.div_ceil(ol_lod::mean_stride(texels)));
         }
-        strides.insert(sf_lod::mean_stride(texels));
+        strides.insert(ol_lod::mean_stride(texels));
     }
     assert_eq!(Vec::from_iter(strides), [1, 4, 5, 10, 16, 32, 64]);
-    assert!(decode_texels("cut.dds", &dds(D3DFormat::DXT1, &[7; 8], 4, 4)[..130], sf_lod::mean_stride).is_err());
+    assert!(decode_texels("cut.dds", &dds(D3DFormat::DXT1, &[7; 8], 4, 4)[..130], ol_lod::mean_stride).is_err());
 }

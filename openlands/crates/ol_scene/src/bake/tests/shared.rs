@@ -4,9 +4,9 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 
 use glam::DVec3;
-use sf_bake::StepStats;
-use sf_model::steps::CookedModels;
-use sf_model::uv_density::{MeshUvDensityStep, UvDensity};
+use ol_bake::StepStats;
+use ol_model::steps::CookedModels;
+use ol_model::uv_density::{MeshUvDensityStep, UvDensity};
 
 use super::*;
 use crate::demand::DEMAND_STEP;

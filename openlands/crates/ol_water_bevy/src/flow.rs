@@ -9,13 +9,13 @@
 //! Zero flow (lakes, a still ribbon) and meshes without the attribute shade exactly as before.
 //!
 //! A river whose mesh also carries its ribbon coordinates (`UV_0`: metres across, metres along) reads its own
-//! ripples instead of the sea's cascades (FL-2 + RF-3, `sf_water::flow_normals`, shader def `WATER_RIBBON`): two layers of
+//! ripples instead of the sea's cascades (FL-2 + RF-3, `ol_water::flow_normals`, shader def `WATER_RIBBON`): two layers of
 //! one frozen texture, a broad one drawn out along the river and a fine one drawn out across it, carried only by
 //! the flow and laid out along the river's bends. `water.flow.ripples` off reads the cascades as before.
 //!
 //! A mesh that carries a flow but no ribbon coordinates (a network's one mesh, RF-6b: lakes, rivers, islands, deltas) gets
 //! `WATER_CURRENT`: the same two layers read along the two directions nearest to the current
-//! (`sf_water::flow_normals::headings`, [`WATER_FLOW_DIRECTIONS`]), in metres of the mesh, taking over from the wind's small waves as
+//! (`ol_water::flow_normals::headings`, [`WATER_FLOW_DIRECTIONS`]), in metres of the mesh, taking over from the wind's small waves as
 //! the water speeds up ([`WATER_FLOW_RIPPLE_FULL_MPS`]).
 //!
 //! [`phases`] is the CPU twin of the shader's `flow_phases`; [`slots`] fills the uniform.
@@ -25,7 +25,7 @@ use bevy_ecs::prelude::*;
 use bevy_image::{Image, ImageAddressMode, ImageFilterMode, ImageSampler, ImageSamplerDescriptor};
 use bevy_math::Vec4;
 use bevy_render::render_resource::{Extent3d, TextureDimension, TextureFormat, TextureUsages};
-use sf_tunables::{def, Def, Group, Source, Unit};
+use ol_tunables::{def, Def, Group, Source, Unit};
 
 /// `water.flow.cycle_s`: one advection cycle; each phase's offset grows over it, then wraps.
 pub const WATER_FLOW_CYCLE_S: Def<f32> = def!(float "water.flow.cycle_s" = 2.0)
@@ -95,7 +95,7 @@ pub const WATER_FLOW_FOAM: Def<f32> = def!(float "water.flow.foam" = 0.6)
     .source(Source::Guess)
     .group(Group::Water);
 
-/// `water.flow.ripples`: rivers read their own ripples ([`sf_water::flow_normals`]); off = the sea's waves slid along.
+/// `water.flow.ripples`: rivers read their own ripples ([`ol_water::flow_normals`]); off = the sea's waves slid along.
 pub const WATER_FLOW_RIPPLES: Def<bool> = def!(bool "water.flow.ripples" = true)
     .help("Rivers draw their own ripples, carried only by the current (off = the sea's waves slid along the river)")
     .source(Source::Industry("Vlachos 2010 (Portal 2): a flow normal map; UE5 Water: river materials scroll their own normal maps along the spline"))
@@ -278,17 +278,17 @@ pub(crate) fn slots(time: f64, s: &WaterFlowSettings) -> [Vec4; 6] {
     [
         Vec4::new(clock.min(cycle), cycle, s.advect_scale.max(0.0), s.phase_noise.clamp(0.0, 1.0)),
         Vec4::new(crate::lace_cells(s.noise_cell_m), s.normal_gain.max(0.0), start, full),
-        Vec4::new(s.foam.clamp(0.0, 1.0), if s.join_fade.is_finite() { s.join_fade.clamp(0.0, 1.0) } else { 1.0 }, f32::from(u8::from(s.ripples)), finite(s.ripple_slope, 0.0, 0.0) * sf_water::flow_normals::FLOW_SLOPE_SIGMAS),
+        Vec4::new(s.foam.clamp(0.0, 1.0), if s.join_fade.is_finite() { s.join_fade.clamp(0.0, 1.0) } else { 1.0 }, f32::from(u8::from(s.ripples)), finite(s.ripple_slope, 0.0, 0.0) * ol_water::flow_normals::FLOW_SLOPE_SIGMAS),
         Vec4::new(broad, broad / streak, fine / streak, fine),
         Vec4::new(drifted(broad / streak), drifted(fine), drift, streak.recip()),
         Vec4::new(s.directions.clamp(1, 360) as f32, finite(s.ripple_full_mps, 1e-3, 1.0), 0.0, 0.0),
     ]
 }
 
-/// The river ripples' texture ([`sf_water::flow_normals`]), tiled, its mips blended, sharp at low angles
+/// The river ripples' texture ([`ol_water::flow_normals`]), tiled, its mips blended, sharp at low angles
 /// ([`WATER_FLOW_ANISOTROPY`]).
 pub(crate) fn ripples_image(anisotropy: u32) -> Image {
-    let t = sf_water::flow_normals(sf_water::flow_normals::FLOW_SEED, sf_water::flow_normals::FLOW_TEXELS);
+    let t = ol_water::flow_normals(ol_water::flow_normals::FLOW_SEED, ol_water::flow_normals::FLOW_TEXELS);
     let size = Extent3d { width: t.px, height: t.px, depth_or_array_layers: 1 };
     let mut image = Image::new_uninit(size, TextureDimension::D2, TextureFormat::Rgba8Snorm, RenderAssetUsages::all());
     image.data = Some(t.data.iter().flatten().map(|v| v.to_ne_bytes()[0]).collect());
@@ -300,7 +300,7 @@ pub(crate) fn ripples_image(anisotropy: u32) -> Image {
 
 /// A grey, square, tiling picture as the foam texture (a blank one when it has another shape).
 pub(crate) fn foam_image(grey: &[u8], px: u32) -> Image {
-    let t = sf_water::foam_pattern::foam_pattern(grey, px).unwrap_or(sf_water::foam_pattern::FoamPattern { px: 1, mips: 1, data: vec![127, 127, 127, 255] });
+    let t = ol_water::foam_pattern::foam_pattern(grey, px).unwrap_or(ol_water::foam_pattern::FoamPattern { px: 1, mips: 1, data: vec![127, 127, 127, 255] });
     let mut image = Image::new_uninit(Extent3d { width: t.px, height: t.px, depth_or_array_layers: 1 }, TextureDimension::D2, TextureFormat::Rgba8Unorm, RenderAssetUsages::all());
     image.data = Some(t.data);
     image.texture_descriptor.mip_level_count = t.mips;

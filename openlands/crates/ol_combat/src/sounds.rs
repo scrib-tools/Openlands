@@ -6,8 +6,8 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_action::TagId;
-use sf_tunables::{Def, Net, Source, Unit, def};
+use ol_action::TagId;
+use ol_tunables::{Def, Net, Source, Unit, def};
 
 pub const ENABLED: Def<bool> = def!(bool "combat.sound.enabled" = true)
     .help("Blows are heard: swings, hits by what is struck and with what, guards, walls")

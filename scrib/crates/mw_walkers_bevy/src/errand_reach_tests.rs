@@ -1,4 +1,4 @@
-//! Errands through reach and place (superfargoth `interaction-object-use.md` "Reach and place"; review fix pass A of
+//! Errands through reach and place (openlands `interaction-object-use.md` "Reach and place"; review fix pass A of
 //! wt/reach-place): walkers drawn by this build's humanoid graph with the baked use clips, on the errand harness (a
 //! flat 40 m navmesh room) with physics and the base mod's object uses. A cup taken from a 0.80 m table and set on
 //! another table's put-down slot goes through the pick-up and the put-down uses (their stand poses and reach) and lands
@@ -6,7 +6,7 @@
 //! it there with no reach and the errand still ends; a cup on the floor (pick-up out of the reach) is taken by the
 //! carry's attach and the errand does not hang; a cup received through a hand-over and put down later is set on the
 //! surface below it, never let go from the air. After each, no stand pose or refusal is left on the walker. Skips
-//! without an install or the clip library (`BEVYRROWIND_ANIM_SOURCES` in a worktree).
+//! without an install or the clip library (`SCRIB_ANIM_SOURCES` in a worktree).
 
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
@@ -16,27 +16,27 @@ use bevy_ecs::prelude::*;
 use bevy_math::{Quat, Vec3};
 use bevy_time::TimeUpdateStrategy;
 use bevy_transform::components::Transform;
-use sf_ai::errand::ErrandResult;
-use sf_anim_bevy::{AnimAsset, AnimLod, AnimTier, Animator, SfAnimPlugin};
-use sf_controller_bevy::Mover;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_ids::GameInstant;
-use sf_interaction_bevy::sf_interaction::data::{Vocabulary, register_kinds};
-use sf_interaction_bevy::sf_interaction::{Frame, IndexedSlot, KindTag, SlotRef, TagFilter, TagId};
-use sf_interaction_bevy::{InteractionIndex, InteractionPlugin, rebuild_interaction_data, rebuild_object_use_data};
-use sf_physics_bevy::{CarryInput, Holder, ItemPivot, Physics, PhysicsPlugin, PhysicsStreaming};
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_sky_bevy::GameClock;
-use sf_tunables_bevy::TunablesPlugin;
-use sf_world::PlacementId;
-use sf_world_bevy::ActiveWorldspace;
-use sf_world_bevy::big_space::prelude::CellCoord;
+use ol_ai::errand::ErrandResult;
+use ol_anim_bevy::{AnimAsset, AnimLod, AnimTier, Animator, OlAnimPlugin};
+use ol_controller_bevy::Mover;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_ids::GameInstant;
+use ol_interaction_bevy::ol_interaction::data::{Vocabulary, register_kinds};
+use ol_interaction_bevy::ol_interaction::{Frame, IndexedSlot, KindTag, SlotRef, TagFilter, TagId};
+use ol_interaction_bevy::{InteractionIndex, InteractionPlugin, rebuild_interaction_data, rebuild_object_use_data};
+use ol_physics_bevy::{CarryInput, Holder, ItemPivot, Physics, PhysicsPlugin, PhysicsStreaming};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_sky_bevy::GameClock;
+use ol_tunables_bevy::TunablesPlugin;
+use ol_world::PlacementId;
+use ol_world_bevy::ActiveWorldspace;
+use ol_world_bevy::big_space::prelude::CellCoord;
 
 use super::directive_drive_tests::{HZ, spawn};
 use super::drive_tests::{app_with, home, nav_ws};
 use super::held_real_tests::{current_humanoid, running, spawn_item, spawn_table};
-use sf_people_bevy::errand::{ErrandDone, ErrandTarget, StartErrand, WalkerErrand};
-use sf_people_bevy::npc_hold::{GiveProp, ReachRefused, UseAlign, UseHeld};
+use ol_people_bevy::errand::{ErrandDone, ErrandTarget, StartErrand, WalkerErrand};
+use ol_people_bevy::npc_hold::{GiveProp, ReachRefused, UseAlign, UseHeld};
 
 static OBJECT_USE: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| mw_base::GAME.text("records/object_use.ron"));
 const KEY: u128 = 0x3a;
@@ -82,7 +82,7 @@ fn setup_with(asset: &Arc<AnimAsset>, patches: &str) -> (App, Entity) {
         if !app.is_plugin_added::<TunablesPlugin>() {
             app.add_plugins(TunablesPlugin);
         }
-        app.add_plugins((PhysicsPlugin::default(), InteractionPlugin, SfAnimPlugin))
+        app.add_plugins((PhysicsPlugin::default(), InteractionPlugin, OlAnimPlugin))
             .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
             .insert_resource(ActiveWorldspace(Some(nav_ws())))
             .insert_resource(GameClock::new(GameInstant(0), 1.0))
@@ -307,7 +307,7 @@ fn a_given_cup_put_down_later_is_set_on_the_surface_below_it() {
     let player = app
         .world_mut()
         .spawn((
-            Mover::new(player_at, 0.0, sf_controller_bevy::MoverParams::default(), WorldPos::ORIGIN),
+            Mover::new(player_at, 0.0, ol_controller_bevy::MoverParams::default(), WorldPos::ORIGIN),
             Holder::new(crate::walkers::walker_limits()),
             CellCoord::default(),
             Transform::from_translation(player_at.to_f64().as_vec3() + Vec3::Y * 1.6),
@@ -328,7 +328,7 @@ fn a_given_cup_put_down_later_is_set_on_the_surface_below_it() {
         running(&app, walker).as_deref() == Some("cup.carry")
     });
     assert!(carried, "the walker carries the given cup");
-    assert!(app.world().get::<sf_people_bevy::npc_hold::TakenFrom>(walker).is_none(), "a given cup was taken from no rest pose");
+    assert!(app.world().get::<ol_people_bevy::npc_hold::TakenFrom>(walker).is_none(), "a given cup was taken from no rest pose");
     app.world_mut().write_message(UseHeld { holder: walker, use_id: RecordId::new("cup.put_down") });
     let mut lows = Vec::new();
     for _ in 0..600 {
@@ -354,7 +354,7 @@ fn a_given_cup_put_down_later_is_set_on_the_surface_below_it() {
 /// docs, "Walks"), so the align's length is the arrival's slack, printed, not this check.
 #[test]
 fn a_left_handed_errand_pick_up_aligns_onto_the_errands_own_stand_pose() {
-    use sf_nav_bevy::NavCorridor;
+    use ol_nav_bevy::NavCorridor;
     let Some(asset) = asset() else { return };
     let left = r#"[ patch(kind: "sf.interact.use", id: "cup.pick_up", set: { "hands": left }) ]"#;
     let mut goals = Vec::new();

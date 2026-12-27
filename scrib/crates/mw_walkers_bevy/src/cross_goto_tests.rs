@@ -1,4 +1,4 @@
-//! `AI12d`: a `GoTo` into another worldspace walks its route's first leg (`sf_ai::leg_operators`:
+//! `AI12d`: a `GoTo` into another worldspace walks its route's first leg (`ol_ai::leg_operators`:
 //! `MoveTo(depart)`, `Traverse`) and holds at the door while a player sees it (`AI12e2`: crosses
 //! the first tick it is unseen), on the directive drive's harness ([`super::directive_drive_tests`]:
 //! a flat 40 m navmesh room in `nav_room`) with one fade door from the room to an interior
@@ -10,23 +10,23 @@ use std::sync::Arc;
 
 use bevy_app::App;
 use bevy_math::{DVec3, Quat, Vec2, Vec3};
-use sf_ai::{DirectiveKind, DirectiveStatus, ExecGait, OperatorKind, leg_operators};
-use sf_ai_bevy::AiLinkStats;
-use sf_character::CharacterState;
-use sf_character_bevy::Character;
-use sf_controller_bevy::Mover;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_nav::{DoorState, LinkFlags, LinkSide, WorldGraph};
-use sf_nav_bevy::{NavDoorStates, NavWorldGraph};
-use sf_records::{RecordDb, RecordId};
-use sf_world::{DoorLink, LinkEnd, LinkId, Location, WorldspaceId};
-use sf_world_bevy::ActiveWorldspace;
+use ol_ai::{DirectiveKind, DirectiveStatus, ExecGait, OperatorKind, leg_operators};
+use ol_ai_bevy::AiLinkStats;
+use ol_character::CharacterState;
+use ol_character_bevy::Character;
+use ol_controller_bevy::Mover;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_nav::{DoorState, LinkFlags, LinkSide, WorldGraph};
+use ol_nav_bevy::{NavDoorStates, NavWorldGraph};
+use ol_records::{RecordDb, RecordId};
+use ol_world::{DoorLink, LinkEnd, LinkId, Location, WorldspaceId};
+use ol_world_bevy::ActiveWorldspace;
 use tes3::esp::Creature;
 
 use super::directive_drive_tests::{HZ, spawn, stack};
 use super::drive_tests::{SPEED, home, nav_ws};
 use crate::directive_drive::DirectiveDrive;
-use sf_people_bevy::in_view::{AiViewer, View};
+use ol_people_bevy::in_view::{AiViewer, View};
 use crate::link_cross::LinkCrossStats;
 use crate::walkers::WalkerContent;
 
@@ -83,7 +83,7 @@ fn drive(app: &App, e: bevy_ecs::entity::Entity) -> &DirectiveDrive {
 
 /// Whether a part has its pose (the wander is paused).
 fn moved(app: &App, e: bevy_ecs::entity::Entity) -> bool {
-    app.world().get::<sf_people_bevy::performer::WalkerBody>(e).unwrap().moved()
+    app.world().get::<ol_people_bevy::performer::WalkerBody>(e).unwrap().moved()
 }
 
 /// An NPC (no creature record) with an `AI_T` into the interior walks to the door and, the door

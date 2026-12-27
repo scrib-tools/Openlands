@@ -176,9 +176,9 @@ impl Plugin for ViewPlugin {
             .add_plugins((
                 ExtractComponentPlugin::<Msaa>::default(),
                 ExtractComponentPlugin::<OcclusionCulling>::default(),
-                // superfargoth patch (own, FLICKER-1: origin rebase)
+                // openlands patch (own, FLICKER-1: origin rebase)
                 ExtractComponentPlugin::<OriginRebase>::default(),
-                // superfargoth patch (own, PA-7: specular anti-aliasing)
+                // openlands patch (own, PA-7: specular anti-aliasing)
                 ExtractComponentPlugin::<SpecularAntialiasing>::default(),
                 RenderVisibilityRangePlugin,
             ));
@@ -226,7 +226,7 @@ impl Plugin for ViewPlugin {
     }
 }
 
-// superfargoth patch (own, FLICKER-1: origin rebase)
+// openlands patch (own, FLICKER-1: origin rebase)
 /// A floating-origin (world-origin rebasing) shift, as this camera's motion vectors see it.
 ///
 /// When the app re-expresses every render-space position relative to a new origin `O_new`
@@ -244,7 +244,7 @@ impl Plugin for ViewPlugin {
 #[extract_app(RenderApp)]
 pub struct OriginRebase(pub Vec3);
 
-// superfargoth patch (own, PA-7: specular anti-aliasing)
+// openlands patch (own, PA-7: specular anti-aliasing)
 /// Widens the specular highlight where the shading normal turns faster than the pixels can show
 /// (small, curved or bumpy shiny things), so that it stops sparkling as the camera moves.
 ///
@@ -610,7 +610,7 @@ pub struct ColorGradingGlobal {
     /// The default value is 0.2 to 0.7.
     pub midtones_range: Range<f32>,
 
-    // superfargoth patch (own, PA-14: night vision)
+    // openlands patch (own, PA-14: night vision)
     /// How the eye sees in the dark: what the rods add to the cones' colour, a blue-grey light
     /// (`tonemapping/night_vision.wesl`).
     ///
@@ -634,7 +634,7 @@ pub struct ColorGradingUniform {
     pub exposure: f32,
     pub hue: f32,
     pub post_saturation: f32,
-    // superfargoth patch (own, PA-14: night vision)
+    // openlands patch (own, PA-14: night vision)
     pub night_vision: Vec4,
 }
 
@@ -704,7 +704,7 @@ impl Default for ColorGradingGlobal {
             hue: 0.0,
             post_saturation: 1.0,
             midtones_range: 0.2..0.7,
-            // superfargoth patch (own, PA-14: night vision)
+            // openlands patch (own, PA-14: night vision)
             night_vision: Vec4::ZERO,
         }
     }
@@ -758,7 +758,7 @@ impl ColorGrading {
 #[derive(Default, Resource, Debug)]
 pub struct RenderShadowLodOrigin(pub Vec3);
 
-// superfargoth patch (own, SW-5: per-view LOD origin)
+// openlands patch (own, SW-5: per-view LOD origin)
 /// A render-world resource (optional): views, by [`RetainedViewEntity`], that resolve
 /// visibility ranges (LODs: GPU culling and the dither) from a point of their own instead of
 /// their camera's. A view that must not change with the camera (a cached lamp shadow face)
@@ -769,7 +769,7 @@ pub struct RenderShadowLodOrigin(pub Vec3);
 #[derive(Default, Resource, Debug, Clone)]
 pub struct RenderViewLodOrigins(pub HashMap<RetainedViewEntity, Vec3>);
 
-// superfargoth patch (own, SW-5d: fixed per-view LOD distance)
+// openlands patch (own, SW-5d: fixed per-view LOD distance)
 /// A render-world resource (optional): views, by [`RetainedViewEntity`], that resolve every
 /// mesh's visibility range (LOD: GPU culling and the dither) as if the mesh stood this many
 /// world units from the viewer, wherever it is. A view that must draw the same level of every
@@ -782,7 +782,7 @@ pub struct RenderViewLodOrigins(pub HashMap<RetainedViewEntity, Vec3>);
 #[derive(Default, Resource, Debug, Clone)]
 pub struct RenderViewLodDistances(pub HashMap<RetainedViewEntity, f32>);
 
-// superfargoth patch (own, SW-5d: fixed per-view LOD distance)
+// openlands patch (own, SW-5d: fixed per-view LOD distance)
 /// The CPU twin of the shaders' visibility-range rule (`mesh_preprocess.wesl` culling,
 /// `mesh_functions::get_visibility_range_dither_level`), kept for tests: `lod_range` is a range
 /// as the GPU stores it (start margin, end margin), `camera_distance` the mesh's distance from
@@ -870,15 +870,15 @@ pub struct ViewUniform {
     pub color_grading: ColorGradingUniform,
     pub mip_bias: f32,
     pub frame_count: u32,
-    // superfargoth patch (own, FLICKER-1: origin rebase)
+    // openlands patch (own, FLICKER-1: origin rebase)
     /// [`OriginRebase`] of this view's camera (zero for views without one).
     pub origin_rebase: Vec3,
-    // superfargoth patch (own, SW-5d: fixed per-view LOD distance)
+    // openlands patch (own, SW-5d: fixed per-view LOD distance)
     /// The view's [`RenderViewLodDistances`] entry: every mesh resolves its visibility range at
     /// this distance, undithered. Negative (`-1.0`): off, ranges resolve from
     /// `lod_view_world_position` as stock.
     pub lod_fixed_distance: f32,
-    // superfargoth patch (own, PA-7: specular anti-aliasing)
+    // openlands patch (own, PA-7: specular anti-aliasing)
     /// [`SpecularAntialiasing`] of this view's camera: variance, threshold (zero: off).
     pub specular_aa: Vec2,
 }
@@ -1007,7 +1007,7 @@ impl From<ColorGrading> for ColorGradingUniform {
             exposure: component.global.exposure,
             hue: component.global.hue,
             post_saturation: component.global.post_saturation,
-            // superfargoth patch (own, PA-14: night vision)
+            // openlands patch (own, PA-14: night vision)
             night_vision: component.global.night_vision,
         }
     }
@@ -1030,7 +1030,7 @@ impl From<ColorGrading> for ColorGradingUniform {
 #[derive(Component, Default)]
 pub struct NoIndirectDrawing;
 
-// superfargoth patch (#26161 + own: skip view preprocessing)
+// openlands patch (#26161 + own: skip view preprocessing)
 /// A render-world marker for a root view whose output from the last frame is
 /// still valid, so its preprocessing and render schedule don't need to run this
 /// frame.
@@ -1321,19 +1321,19 @@ pub fn prepare_view_uniforms(
             Option<&TemporalJitter>,
             Option<&MipBias>,
             Option<&MainPassResolutionOverride>,
-            // superfargoth patch (own, FLICKER-1: origin rebase)
+            // openlands patch (own, FLICKER-1: origin rebase)
             Option<&OriginRebase>,
-            // superfargoth patch (own, PA-7: specular anti-aliasing)
+            // openlands patch (own, PA-7: specular anti-aliasing)
             Option<&SpecularAntialiasing>,
         ),
-        // superfargoth patch (own: skip view preprocessing)
+        // openlands patch (own: skip view preprocessing)
         Without<SkipRootViewRendering>,
     >,
     frame_count: Res<FrameCount>,
     shadow_lod_origin: Option<Res<RenderShadowLodOrigin>>,
-    // superfargoth patch (own, SW-5: per-view LOD origin)
+    // openlands patch (own, SW-5: per-view LOD origin)
     view_lod_origins: Option<Res<RenderViewLodOrigins>>,
-    // superfargoth patch (own, SW-5d: fixed per-view LOD distance)
+    // openlands patch (own, SW-5d: fixed per-view LOD distance)
     view_lod_distances: Option<Res<RenderViewLodDistances>>,
 ) {
     let view_iter = views.iter();
@@ -1390,7 +1390,7 @@ pub fn prepare_view_uniforms(
 
         // Determine the position of the camera used for resolving visibility
         // ranges (LODs).
-        // superfargoth patch (own, SW-5: per-view LOD origin): a listed view's own origin wins.
+        // openlands patch (own, SW-5: per-view LOD origin): a listed view's own origin wins.
         let own_lod_origin = view_lod_origins
             .as_deref()
             .and_then(|o| o.0.get(&extracted_view.retained_view_entity).copied());
@@ -1431,7 +1431,7 @@ pub fn prepare_view_uniforms(
             }
         };
 
-        // superfargoth patch (own, SW-5d: fixed per-view LOD distance): a listed view's fixed
+        // openlands patch (own, SW-5d: fixed per-view LOD distance): a listed view's fixed
         // distance (never negative), else off.
         let lod_fixed_distance = view_lod_distances
             .as_deref()
@@ -1458,11 +1458,11 @@ pub fn prepare_view_uniforms(
                 color_grading: extracted_view.color_grading.clone().into(),
                 mip_bias: mip_bias.unwrap_or(&MipBias(0.0)).0,
                 frame_count: frame_count.0,
-                // superfargoth patch (own, FLICKER-1: origin rebase)
+                // openlands patch (own, FLICKER-1: origin rebase)
                 origin_rebase: origin_rebase.map_or(Vec3::ZERO, |r| r.0),
-                // superfargoth patch (own, SW-5d: fixed per-view LOD distance)
+                // openlands patch (own, SW-5d: fixed per-view LOD distance)
                 lod_fixed_distance,
-                // superfargoth patch (own, PA-7: specular anti-aliasing)
+                // openlands patch (own, PA-7: specular anti-aliasing)
                 specular_aa: specular_aa.map_or(Vec2::ZERO, |s| vec2(s.variance, s.threshold)),
             }),
         };

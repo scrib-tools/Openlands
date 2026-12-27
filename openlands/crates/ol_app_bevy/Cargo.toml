@@ -1,5 +1,5 @@
 [package]
-name = "sf_app_bevy"
+name = "ol_app_bevy"
 description = "The app's phases (Boot, Frontend, Loading, InGame) as Bevy states, `WorldAlive` for gating world plugins (menus.md \"App phases\"), and the main-loop schedules' executor switches"
 version.workspace = true
 edition.workspace = true
@@ -17,8 +17,8 @@ bevy_ecs = { workspace = true, features = ["std"] }
 bevy_log.workspace = true
 bevy_state = { workspace = true, features = ["std", "bevy_app"] }
 # The schedule executor switches (`executors`).
-sf_tunables.workspace = true
-sf_tunables_bevy.workspace = true
+ol_tunables.workspace = true
+ol_tunables_bevy.workspace = true
 workspace-hack.workspace = true
 
 [lints]

@@ -9,27 +9,27 @@ use bevy::input::{ButtonState, gamepad::{Gamepad, GamepadButton}, keyboard::{Key
 use bevy::math::DVec3;
 use bevy::prelude::*;
 use mw_game_core::player::{PlayerBody, PlayerMode};
-use sf_action::{ActionState, CharacterId, CharacterParams, RuleKey};
-use sf_action_bevy::ActionCharacter;
-use sf_bake::{Manifest, ProductKey, Store};
-use sf_camera_bevy::{CameraFrame, PlayerCamera};
-use sf_coords::WorldPos;
-use sf_held_page_bevy::{HeldPagePlugin, HolderStruck, PageInHands, PageTaken};
-use sf_interaction_bevy::sf_interaction::Frame;
-use sf_interaction_bevy::sf_interaction::data::Vocabulary;
-use sf_interaction_bevy::{ActiveUse, HolderBody, HolderBones, InteractionPlugin as ObjectUsePlugin, ObjectUseData, ObjectUser, UseClock, rebuild_object_use_data};
+use ol_action::{ActionState, CharacterId, CharacterParams, RuleKey};
+use ol_action_bevy::ActionCharacter;
+use ol_bake::{Manifest, ProductKey, Store};
+use ol_camera_bevy::{CameraFrame, PlayerCamera};
+use ol_coords::WorldPos;
+use ol_held_page_bevy::{HeldPagePlugin, HolderStruck, PageInHands, PageTaken};
+use ol_interaction_bevy::ol_interaction::Frame;
+use ol_interaction_bevy::ol_interaction::data::Vocabulary;
+use ol_interaction_bevy::{ActiveUse, HolderBody, HolderBones, InteractionPlugin as ObjectUsePlugin, ObjectUseData, ObjectUser, UseClock, rebuild_object_use_data};
 use mw_world::map::{CELL_M, PlaceRule};
-use sf_map::{MapLayer, MapLayerId, PlaceKind, Rect2, TileId};
-use sf_map_bake::{INDEX_FORMAT, MapIndex, index_subject, tile_subject};
-use sf_map_bevy::{MapBookRes, MapExplorers, MapMarks, MapRevealRes, MapSpot};
-use sf_model_bevy::{BAKED_SOURCE, BakedManifest, baked_source};
-use sf_records::{RecordDb, RecordId};
-use sf_texture::ktx2_out::{Bc7Quality, bc7_ktx2};
-use sf_tunables_bevy::{SetBy, SetTunable};
-use sf_ui_bevy::page::PageSurface;
-use sf_ui_bevy::{ScreenStackRes, UiRegistryRes};
-use sf_ui_screens::{MapScreen, MapScreenParts};
-use sf_world_bevy::{
+use ol_map::{MapLayer, MapLayerId, PlaceKind, Rect2, TileId};
+use ol_map_bake::{INDEX_FORMAT, MapIndex, index_subject, tile_subject};
+use ol_map_bevy::{MapBookRes, MapExplorers, MapMarks, MapRevealRes, MapSpot};
+use ol_model_bevy::{BAKED_SOURCE, BakedManifest, baked_source};
+use ol_records::{RecordDb, RecordId};
+use ol_texture::ktx2_out::{Bc7Quality, bc7_ktx2};
+use ol_tunables_bevy::{SetBy, SetTunable};
+use ol_ui_bevy::page::PageSurface;
+use ol_ui_bevy::{ScreenStackRes, UiRegistryRes};
+use ol_ui_screens::{MapScreen, MapScreenParts};
+use ol_world_bevy::{
     ActiveWorldspace, FadeCutHooks, FadeTransition, PlayerPlace, PlayerPlaceSource, StartBlackout, StreamingConfig, WorldStreamingPlugin, WorldspaceId, to_grid,
 };
 
@@ -48,7 +48,7 @@ fn land() -> Rect2 {
 
 fn records() -> RecordDb {
     let mut db = RecordDb::new();
-    sf_map::register_kinds(&mut db).unwrap();
+    ol_map::register_kinds(&mut db).unwrap();
     let source = db.add_source("made up", &[]);
     let layer = MapLayer { id: MapLayerId::new(""), bounds_m: land(), reveal_cell_m: None, m_per_px: 1.0, style: RecordId::new(STYLE) };
     db.define(source, RecordId::new(LAYER), layer).unwrap();
@@ -66,7 +66,7 @@ fn records() -> RecordDb {
     }
     db.define(source, RecordId::new("any"), PlaceRule { kind: "spot".into(), ..PlaceRule::default() }).unwrap();
     // No zoom range: without a window the map has no size, so no zoom.
-    let kind = PlaceKind { label_priority: 1, zoom_min: None, icon: String::new(), label_class: String::new(), zoom_max: None, compass: sf_map::CompassRule::Never, reveals_footprint: false };
+    let kind = PlaceKind { label_priority: 1, zoom_min: None, icon: String::new(), label_class: String::new(), zoom_max: None, compass: ol_map::CompassRule::Never, reveals_footprint: false };
     db.define(source, RecordId::new("spot"), kind).unwrap();
     db
 }
@@ -138,15 +138,15 @@ fn starting_with(data: Option<MapData>, source: Option<(Store, Manifest)>, extra
         app.register_asset_source(BAKED_SOURCE, baked_source(store, BakedManifest::new(manifest), extensions));
     }
     let mut hud = RecordDb::new();
-    sf_ui::register_kinds(&mut hud).unwrap();
+    ol_ui::register_kinds(&mut hud).unwrap();
     let base = hud.add_source("made up", &[]);
     let text = "[[define]]\nkind = \"ui.screen\"\nid = \"hud\"\nvalue = { layer = \"Hud\", implementation = { Template = \"hud\" } }\n";
-    sf_records::apply_record_file(&mut hud, base, text, sf_records::RecordFormat::Toml).unwrap();
+    ol_records::apply_record_file(&mut hud, base, text, ol_records::RecordFormat::Toml).unwrap();
     app.add_plugins((MinimalPlugins, TransformPlugin, AssetPlugin::default(), ImagePlugin::default(), bevy::image::TextureAtlasPlugin, bevy::text::TextPlugin, bevy::ui::UiPlugin))
         .add_plugins((bevy::input::InputPlugin, PickingPlugin, InteractionPlugin, bevy_enhanced_input::prelude::EnhancedInputPlugin))
-        .add_plugins((sf_ui_bevy::SfUiPlugin, sf_ui_bevy::UiTextPlugin, sf_ui_screens::SfScreensPlugin, sf_tunables_bevy::TunablesPlugin))
+        .add_plugins((ol_ui_bevy::OlUiPlugin, ol_ui_bevy::UiTextPlugin, ol_ui_screens::OlScreensPlugin, ol_tunables_bevy::TunablesPlugin))
         .register_asset_loader(ImageLoader::new(CompressedImageFormats::BC))
-        .insert_resource(UiRegistryRes(sf_ui::UiRegistry::build(&hud).0))
+        .insert_resource(UiRegistryRes(ol_ui::UiRegistry::build(&hud).0))
         .insert_resource(PlayerMode { on: true, paused: false, body: None, last_ground: None })
         .insert_resource(mw_controls_bevy::strings())
         .init_resource::<PlayerPlace>();
@@ -174,7 +174,7 @@ fn screen(app: &mut App) -> &MapScreen {
 }
 
 fn stand(app: &mut App, worldspace: WorldspaceId, x: f64, z: f64) {
-    let at = sf_world::Location::new(worldspace, WorldPos::from_f64(DVec3::new(x, 5.0, z)));
+    let at = ol_world::Location::new(worldspace, WorldPos::from_f64(DVec3::new(x, 5.0, z)));
     app.world_mut().resource_mut::<PlayerPlace>().location = Some(at);
     app.update();
 }
@@ -200,7 +200,7 @@ fn without_a_map_or_a_living_game_nothing_opens() {
     press(&mut app, KeyCode::KeyM);
     assert!(!open(&app));
     app.update();
-    assert_eq!(app.world_mut().query::<&sf_ui_bevy::ToastView>().iter(app.world()).count(), 1, "one line says there is none");
+    assert_eq!(app.world_mut().query::<&ol_ui_bevy::ToastView>().iter(app.world()).count(), 1, "one line says there is none");
     let mut app = playing(Some(unbaked()), None);
     app.world_mut().resource_mut::<PlayerMode>().on = false;
     press(&mut app, KeyCode::KeyM);
@@ -296,7 +296,7 @@ fn a_new_game_covers_the_map_and_a_load_brings_its_own_cover() {
     assert!(first.count() > 0);
     // Indoors, so nothing is explored anew.
     stand(&mut app, WorldspaceId::new("some cellar"), 7.0, 7.0);
-    sf_map_bevy::forget_map(app.world_mut());
+    ol_map_bevy::forget_map(app.world_mut());
     app.update();
     assert_eq!(screen(&mut app).explored().count(), 0, "a new game");
     app.insert_resource(saved);
@@ -365,7 +365,7 @@ fn a_load_indoors_marks_where_the_player_went_in() {
     let saved = app.world().resource::<MapRevealRes>().clone();
     let outside = app.world().resource::<MapMarks>().here.clone();
     stand(&mut app, WorldspaceId::new("some cellar"), 7.0, 7.0);
-    sf_map_bevy::forget_map(app.world_mut());
+    ol_map_bevy::forget_map(app.world_mut());
     app.update();
     assert_eq!(app.world().resource::<MapMarks>().here, None, "a new game indoors: no arrow");
     app.insert_resource(saved);
@@ -463,7 +463,7 @@ fn too_many_pins_says_so() {
     let (mut app, pad) = on_a_pad();
     app.world_mut().write_message(SetTunable::new("map.pins.max", "1", SetBy::Console));
     app.update();
-    let toasts = |app: &mut App| app.world_mut().query::<&sf_ui_bevy::ToastView>().iter(app.world()).count();
+    let toasts = |app: &mut App| app.world_mut().query::<&ol_ui_bevy::ToastView>().iter(app.world()).count();
     tap(&mut app, pad, GamepadButton::South);
     assert_eq!((pins(&app).len(), toasts(&mut app)), (1, 0));
     tap(&mut app, pad, GamepadButton::DPadRight);
@@ -515,10 +515,10 @@ fn with_hands() -> (App, Entity, Entity) {
             });
     });
     let mut db = RecordDb::new();
-    sf_interaction_bevy::sf_interaction::data::register_kinds(&mut db).unwrap();
+    ol_interaction_bevy::ol_interaction::data::register_kinds(&mut db).unwrap();
     for (name, text) in [("shipped", mw_base::GAME.text("records/object_use.ron")), ("made up", HANDS.to_owned())] {
         let source = db.add_source(name, &[]);
-        assert!(sf_records::apply_record_file(&mut db, source, &text, sf_records::RecordFormat::Ron).unwrap().errors.is_empty());
+        assert!(ol_records::apply_record_file(&mut db, source, &text, ol_records::RecordFormat::Ron).unwrap().errors.is_empty());
     }
     assert!(rebuild_object_use_data(app.world_mut(), &db, &Vocabulary::default()));
     let character = ActionCharacter::new(CharacterId(1), ActionState::new(RuleKey::of("loco")), CharacterParams::default());
@@ -601,7 +601,7 @@ fn with_the_switch_off_or_no_free_hands_it_is_flat() {
 fn the_arrow_on_the_sheet_is_where_the_player_looked() {
     let (mut app, _, camera) = with_hands();
     stand(&mut app, mw_world::ids::exterior(), 1.0, 2.0);
-    app.world_mut().get_mut::<PlayerCamera>(camera).unwrap().set_look(sf_camera::Look::new(std::f32::consts::FRAC_PI_2, 0.0));
+    app.world_mut().get_mut::<PlayerCamera>(camera).unwrap().set_look(ol_camera::Look::new(std::f32::consts::FRAC_PI_2, 0.0));
     press(&mut app, KeyCode::KeyM);
     let here = |app: &mut App| screen(app).here.unwrap().1;
     let before = here(&mut app);

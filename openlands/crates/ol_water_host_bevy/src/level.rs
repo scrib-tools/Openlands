@@ -1,12 +1,12 @@
-//! A level file's `sea` (`sf_level::LevelSea`) as the host takes it: where it is, its wind, and the shore and the bed of its land.
+//! A level file's `sea` (`ol_level::LevelSea`) as the host takes it: where it is, its wind, and the shore and the bed of its land.
 
 use std::sync::Arc;
 
 use bevy_math::DVec2;
-use sf_coords::WorldPos;
-use sf_level::Level;
-use sf_water::{BedHeights, WetMask, WindInput};
-use sf_world::WorldspaceId;
+use ol_coords::WorldPos;
+use ol_level::Level;
+use ol_water::{BedHeights, WetMask, WindInput};
+use ol_world::WorldspaceId;
 
 use crate::SeaPlace;
 

@@ -6,7 +6,7 @@ use bevy::MinimalPlugins;
 use bevy::asset::{AssetApp, AssetPlugin};
 use bevy_light::atmosphere::ScatteringMedium;
 use bevy_pbr::AtmosphereSettings;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use crate::*;
 
@@ -82,7 +82,7 @@ fn the_cloud_ambient_follows_its_tunables_and_never_the_glow() {
     assert!((ambient(&app, camera) / deck - 2.0).abs() < 1e-5, "without the weather's 0.5");
     set(&mut app, "sky.cloud.weather_brightness", "1");
     set(&mut app, "sky.cloud.ambient_nits", "3000");
-    assert!((ambient(&app, camera) / deck - 3000.0 / sf_sky::fill::CLOUD_AMBIENT.default_value()).abs() < 1e-5);
+    assert!((ambient(&app, camera) / deck - 3000.0 / ol_sky::fill::CLOUD_AMBIENT.default_value()).abs() < 1e-5);
     set(&mut app, "sky.cloud.ambient_nits", "0");
     assert_eq!(ambient(&app, camera), 0.0, "0: off");
 }

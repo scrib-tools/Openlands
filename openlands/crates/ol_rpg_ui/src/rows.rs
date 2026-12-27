@@ -1,10 +1,10 @@
-//! Quest list and topic index rows (journal-ui.md "Quests", "Topics"): `sf_ui` view-models,
-//! held in `sf_ui::ListModel`s by the screen.
+//! Quest list and topic index rows (journal-ui.md "Quests", "Topics"): `ol_ui` view-models,
+//! held in `ol_ui::ListModel`s by the screen.
 
 use std::collections::HashMap;
 
-use sf_rpg::{RecordId, WorldRpg};
-use sf_ui::{UiValue, ViewModel};
+use ol_rpg::{RecordId, WorldRpg};
+use ol_ui::{UiValue, ViewModel};
 
 use crate::labels::{self, JournalLabels};
 use crate::seen::JournalSeen;

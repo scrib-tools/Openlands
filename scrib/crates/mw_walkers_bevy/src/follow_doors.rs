@@ -38,21 +38,21 @@ use bevy_log::info;
 use bevy_math::Vec3;
 use mw_game_core::doors::ARRIVAL_EYE_M;
 use mw_game_core::player::{HOST_KEY, PlayerBody};
-use sf_action_bevy::ActionBody;
-use sf_ai::{DirectiveKind, DirectiveStack, FaceTarget, PerceptTarget};
-use sf_ai_bevy::body::{AiBody, loco};
-use sf_ai_bevy::{AiActor, AiDirectives, AiFlight, AiHostilities, AiLogical};
-use sf_character_bevy::{CharacterPlacement, Characters};
-use sf_controller_bevy::{Dormant, Mover};
-use sf_coords::WorldPos;
-use sf_ids::{ActorKey, GameInstant};
-use sf_nav::{AgentClassId, DEFAULT_EXTENT, NavBackend, QueryFilter};
-use sf_nav_bevy::{NavCorridor, NavMeshes};
-use sf_sky_bevy::GameClock;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_world::{IndexedPlacement, Level, Location, Placement, PlacementId, WorldspaceId};
-use sf_world_bevy::{ActiveWorldspace, FadeTransition, PlacementSpawners, StartTravel, Streaming, TravelArrived, WorldOverlay};
+use ol_action_bevy::ActionBody;
+use ol_ai::{DirectiveKind, DirectiveStack, FaceTarget, PerceptTarget};
+use ol_ai_bevy::body::{AiBody, loco};
+use ol_ai_bevy::{AiActor, AiDirectives, AiFlight, AiHostilities, AiLogical};
+use ol_character_bevy::{CharacterPlacement, Characters};
+use ol_controller_bevy::{Dormant, Mover};
+use ol_coords::WorldPos;
+use ol_ids::{ActorKey, GameInstant};
+use ol_nav::{AgentClassId, DEFAULT_EXTENT, NavBackend, QueryFilter};
+use ol_nav_bevy::{NavCorridor, NavMeshes};
+use ol_sky_bevy::GameClock;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_world::{IndexedPlacement, Level, Location, Placement, PlacementId, WorldspaceId};
+use ol_world_bevy::{ActiveWorldspace, FadeTransition, PlacementSpawners, StartTravel, Streaming, TravelArrived, WorldOverlay};
 
 use crate::crossing::BodyCell;
 use crate::hidden::is_hidden;
@@ -201,8 +201,8 @@ pub fn add(app: &mut App) {
     app.add_systems(
         bevy_app::Update,
         (
-            note_party.before(sf_world_bevy::StreamingSystems::Transition).run_if(resource_exists::<FadeTransition>),
-            cross_with_leader.after(sf_world_bevy::StreamingSystems::Transition).after(crate::crossing::rehome_crossers),
+            note_party.before(ol_world_bevy::StreamingSystems::Transition).run_if(resource_exists::<FadeTransition>),
+            cross_with_leader.after(ol_world_bevy::StreamingSystems::Transition).after(crate::crossing::rehome_crossers),
         ),
     );
 }

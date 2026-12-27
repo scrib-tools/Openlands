@@ -16,22 +16,22 @@ use std::sync::Arc;
 
 use bevy_math::{Quat, Vec3};
 use mw_ai::MorrowindPolicy;
-use sf_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, SlotWant};
-use sf_ai_bevy::{AiActor, AiAwareness, AiDirectives};
-use sf_anim_bevy::{AnimAsset, Animator};
-use sf_controller_bevy::Mover;
-use sf_ids::{ActorKey, GameInstant};
-use sf_interaction_bevy::sf_interaction::data::{ObjectFacts, register_kinds};
-use sf_interaction_bevy::sf_interaction::{Frame, InteractableDef, Side, SlotKind, TagId, UserKey, compose};
-use sf_interaction_bevy::{IndexChange, InteractionClaims, InteractionData, InteractionPlugin, Resolved, SeatClipSets};
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_sky_bevy::GameClock;
-use sf_world::{Location, PlacementId};
+use ol_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, SlotWant};
+use ol_ai_bevy::{AiActor, AiAwareness, AiDirectives};
+use ol_anim_bevy::{AnimAsset, Animator};
+use ol_controller_bevy::Mover;
+use ol_ids::{ActorKey, GameInstant};
+use ol_interaction_bevy::ol_interaction::data::{ObjectFacts, register_kinds};
+use ol_interaction_bevy::ol_interaction::{Frame, InteractableDef, Side, SlotKind, TagId, UserKey, compose};
+use ol_interaction_bevy::{IndexChange, InteractionClaims, InteractionData, InteractionPlugin, Resolved, SeatClipSets};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_sky_bevy::GameClock;
+use ol_world::{Location, PlacementId};
 
 use super::drive_tests::{app_with, home, nav_ws, spawn_wanderer};
 use super::slot_use_tests::{HZ, held, using};
 use crate::directive_drive::DirectiveDrive;
-use sf_people_bevy::slot_use::WalkerSlotUse;
+use ol_people_bevy::slot_use::WalkerSlotUse;
 
 static INTERACTION: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| mw_base::GAME.text("records/interaction.ron"));
 /// The lab's pieces: (name, record, origin lift m, yaw deg) as `levels/pose-lab.ron` places them.
@@ -87,7 +87,7 @@ fn load() -> Option<Real> {
     Some(Real { asset, sets, pieces })
 }
 
-/// `sf_interaction_bevy/src/seat.rs` `yaw_of`: facing of a world rotation (yaw 0 faces +Z).
+/// `ol_interaction_bevy/src/seat.rs` `yaw_of`: facing of a world rotation (yaw 0 faces +Z).
 fn yaw_of(rotation: Quat) -> f32 {
     let f = rotation * Vec3::Z;
     f.x.atan2(f.z)
@@ -122,13 +122,13 @@ fn run(real: &Real, name: &str, def: &Arc<InteractableDef>, (lift, yaw_deg): (f3
     app.world_mut().resource_mut::<AiDirectives>().insert(stack);
     app.world_mut().entity_mut(e).insert((AiActor(ActorKey(KEY)), DirectiveDrive::default(), AiAwareness::default()));
 
-    let set = real.sets.resolve(&slot.clips.0, sf_people_bevy::slot_use::band_cm(slot.band));
-    let names = |key: Option<sf_action::SlotKey>| {
-        key.and_then(|k| real.asset.graph.slot_clips.iter().find(|(n, _)| sf_action::SlotKey::of(n) == k)).map(|(n, _)| n.clone())
+    let set = real.sets.resolve(&slot.clips.0, ol_people_bevy::slot_use::band_cm(slot.band));
+    let names = |key: Option<ol_action::SlotKey>| {
+        key.and_then(|k| real.asset.graph.slot_clips.iter().find(|(n, _)| ol_action::SlotKey::of(n) == k)).map(|(n, _)| n.clone())
     };
     let side = slot.entrances.first().map_or(Side::Front, |e| e.side);
     let enter = names(set.and_then(|s| s.enter(side))).unwrap_or_else(|| "procedural blend".to_owned());
-    let looped = names(set.and_then(sf_interaction_bevy::SeatSet::seated));
+    let looped = names(set.and_then(ol_interaction_bevy::SeatSet::seated));
     let mut line = format!("{name} slot {want} ({}, tag {tag}): enter {enter}, loop {looped:?};", slot.clips.0);
     // Sit: up to 30 s, then hold 2 s (past the enter).
     let mut seated = None;

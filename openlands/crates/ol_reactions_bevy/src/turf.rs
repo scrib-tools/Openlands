@@ -10,8 +10,8 @@ use std::sync::Arc;
 
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
-use sf_coords::WorldPos;
-use sf_effects::{GROUND, Tag, WorldRules, WorldStates};
+use ol_coords::WorldPos;
+use ol_effects::{GROUND, Tag, WorldRules, WorldStates};
 
 /// What grows at a point of the active worldspace.
 #[derive(Clone, Debug, PartialEq)]

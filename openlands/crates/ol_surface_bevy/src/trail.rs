@@ -5,18 +5,18 @@
 //! - **Main world** ([`update_trails`]): the host writes [`TrailStamp`] messages (presentation
 //!   only: they never feed gameplay); the stamps within [`STAMP_RANGE_M`] of the camera (nearest
 //!   [`MAX_STAMPS`]), the ring window around the camera, the ring depth (the deepest cover look,
-//!   `SurfaceUniform::cover[c].y`) and the refill (`sf_surface::trail::Refill`, from the weather's
+//!   `SurfaceUniform::cover[c].y`) and the refill (`ol_surface::trail::Refill`, from the weather's
 //!   snow and ash fall at the camera over game hours) go to [`TrailFrame`]; the uniform gets the
 //!   ring's placement (slots `trail`, `trail_cells`).
 //! - **Render world** ([`TrailGpu`]): two `Rgba16Float` 1024² textures (current, previous; W6b
 //!   reads both for motion vectors), one compute pass (`trail.wgsl`, the twin of
-//!   `sf_surface::trail::TrailPass::run`) when there is work ([`TrailFrame::has_work`]: stamps, a
+//!   `ol_surface::trail::TrailPass::run`) when there is work ([`TrailFrame::has_work`]: stamps, a
 //!   refill quantum, a capture, released press decay, the window moved); otherwise nothing runs
 //!   and the current ring stays bound. Mesh-view binding 52 holds the current ring (sampled with
 //!   the cells' repeating, filtering sampler: the ring is a torus). B holds the deformer ceiling
 //!   (S1a, [`crate::deform`]): the pass merges last frame's capture. A holds the press (GC-T1):
 //!   feet press it within [`TrailPressSettings::radius_m`], it springs back over
-//!   [`TrailPressSettings::recovery_s`] (`sf_surface::trail::PressClock`, frame seconds); the
+//!   [`TrailPressSettings::recovery_s`] (`ol_surface::trail::PressClock`, frame seconds); the
 //!   deformer capture presses it under bodies (GC-T2b) and around them within
 //!   [`TrailPressSettings::spread_m`] (GC-T3).
 //! - **Ring readers** ([`TrailViews`], GC-3d2): the render world's two rings and where each lies,
@@ -54,14 +54,14 @@ use bevy_render::{Extract, Render, RenderStartup, RenderSystems};
 use bevy_shader::Shader;
 use bevy_time::Time;
 use bevy_transform::components::GlobalTransform;
-use sf_coords::WorldPos;
-use sf_diag_bevy::texview::{DebugTexture, DebugTextureAppExt};
-use sf_surface::trail::{
+use ol_coords::WorldPos;
+use ol_diag_bevy::texview::{DebugTexture, DebugTextureAppExt};
+use ol_surface::trail::{
     MAX_STAMPS, Press, PressClock, RING_SIZE, RING_TEXEL_M, Refill, STAMP_RANGE_M, Stamp, TrailPass, refill_rate_m_per_h,
     window_min,
 };
-use sf_tunables::{Def, Source, Unit, def};
-use sf_weather_bevy::CurrentWeather;
+use ol_tunables::{Def, Source, Unit, def};
+use ol_weather_bevy::CurrentWeather;
 
 use crate::{SurfaceOrigin, SurfaceSettings, SurfaceStats, SurfaceUniform, SurfaceWeatherCamera};
 
@@ -101,9 +101,9 @@ pub const PRESS_SPREAD_M: Def<f32> = def!(float "surface.trail.press_spread_m" =
 pub struct TrailPressSettings {
     pub recovery_s: f32,
     pub radius_m: f32,
-    /// The deformer capture's press height (GC-T2b, `sf_surface::deform::press_of`).
+    /// The deformer capture's press height (GC-T2b, `ol_surface::deform::press_of`).
     pub height_m: f32,
-    /// The deformer capture's press spread (GC-T3, `sf_surface::deform::Capture::spread_press_at`).
+    /// The deformer capture's press spread (GC-T3, `ol_surface::deform::Capture::spread_press_at`).
     pub spread_m: f32,
 }
 
@@ -196,7 +196,7 @@ pub struct TrailFrame {
     pub stamps: Vec<Stamp>,
     /// The deformer capture to merge (S1a, [`crate::deform`]): last frame's request, drawn by
     /// last frame's shadow pass (this frame's draws after the ring pass), and its target.
-    pub capture: Option<(sf_surface::deform::Capture, AssetId<Image>)>,
+    pub capture: Option<(ol_surface::deform::Capture, AssetId<Image>)>,
     /// The press decay released this frame and the stamps' press reach (GC-T1).
     pub press: Press,
     /// The deformer capture's press height this frame (m, GC-T2b): [`TrailPressSettings::height_m`]
@@ -210,7 +210,7 @@ pub struct TrailFrame {
 impl TrailFrame {
     /// Whether the ring pass has work this frame with the ring holding the window `held`:
     /// stamps, a refill quantum, a capture to merge, released press decay (until the last press
-    /// is under the floor, `sf_surface::trail::PressClock`), or the window moved.
+    /// is under the floor, `ol_surface::trail::PressClock`), or the window moved.
     pub fn has_work(&self, held: Option<IVec2>) -> bool {
         !self.stamps.is_empty() || self.refill_m > 0.0 || self.capture.is_some() || self.press.dt_s > 0.0 || held != Some(self.new_min)
     }
@@ -401,7 +401,7 @@ impl FromWorld for TrailGpu {
             &BindGroupLayoutEntries::sequential(
                 ShaderStages::COMPUTE,
                 (
-                    uniform_buffer_sized(false, NonZeroU64::new((sf_surface::trail::PARAM_SLOTS * 16) as u64)),
+                    uniform_buffer_sized(false, NonZeroU64::new((ol_surface::trail::PARAM_SLOTS * 16) as u64)),
                     texture_2d(TextureSampleType::Float { filterable: false }),
                     texture_storage_2d(FORMAT, StorageTextureAccess::WriteOnly),
                     texture_depth_2d(),
@@ -443,7 +443,7 @@ pub(crate) fn build(app: &mut bevy_app::App) {
     ));
     if let Some(mut shaders) = app.world_mut().get_resource_mut::<Assets<Shader>>() {
         shaders
-            .insert(&TRAIL_SHADER, Shader::from_wgsl(include_str!("trail.wgsl"), "embedded://sf_surface_bevy/trail.wgsl"))
+            .insert(&TRAIL_SHADER, Shader::from_wgsl(include_str!("trail.wgsl"), "embedded://ol_surface_bevy/trail.wgsl"))
             .expect("uuid handles always insert");
     }
     let Some(render_app) = app.get_sub_app_mut(bevy_render::RenderApp) else { return };

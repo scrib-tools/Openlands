@@ -35,11 +35,11 @@ use bevy_app::{App, FixedUpdate, PostUpdate, Update};
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time, Virtual};
 use bevy_transform::components::Transform;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_physics::{BodyId, CarryEnd, Carrier, GrabMode, GrabResult, HolderLimits};
-use sf_world::WorldspaceId;
-use sf_world_bevy::big_space::prelude::CellCoord;
-use sf_world_bevy::from_grid;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_physics::{BodyId, CarryEnd, Carrier, GrabMode, GrabResult, HolderLimits};
+use ol_world::WorldspaceId;
+use ol_world_bevy::big_space::prelude::CellCoord;
+use ol_world_bevy::from_grid;
 
 use crate::{Physics, PhysicsSystems};
 
@@ -72,7 +72,7 @@ pub struct TickView(pub Option<WorldTransform>);
 /// Third person (IN35): the pose the holder's carried body rides this frame (the prop on its hand, from the
 /// host's object-use runtime), `None` for the spring (first person). The host writes it every frame before
 /// [`crate::PhysicsSystems::HeldPoses`]; the carried body is kinematic on it while it is `Some`
-/// ([`sf_physics::Carrier::set_attached`]) and is drawn there.
+/// ([`ol_physics::Carrier::set_attached`]) and is drawn there.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq)]
 pub struct HeldAttach(pub Option<WorldTransform>);
 

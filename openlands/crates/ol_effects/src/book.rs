@@ -6,9 +6,9 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_ids::GameInstant;
-use sf_records::RecordId;
-use sf_stats::StatKey;
+use ol_ids::GameInstant;
+use ol_records::RecordId;
+use ol_stats::StatKey;
 use smallvec::SmallVec;
 
 use crate::active::{SourceClass, SourceRef};
@@ -19,8 +19,8 @@ use crate::op::EffectList;
 use crate::trigger::{Trigger, When};
 
 /// The world clock in game minutes since the game started: what power recharges count. A
-/// view of the host's one clock (`sf_ids::GameInstant`, clock.md), rounded down; the same
-/// minutes as `sf_rpg::GameTime::total_minutes`.
+/// view of the host's one clock (`ol_ids::GameInstant`, clock.md), rounded down; the same
+/// minutes as `ol_rpg::GameTime::total_minutes`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct GameMinutes(pub u64);
 

@@ -6,9 +6,9 @@ use std::sync::Arc;
 use bevy::ecs::schedule::Schedules;
 use bevy::prelude::*;
 use mw_rpg_bevy::effects::test_records::spell_db;
-use sf_ai_bevy::link_cross::LinkQueue;
-use sf_bake::{Manifest, Store};
-use sf_tunables_bevy::TunablesPlugin;
+use ol_ai_bevy::link_cross::LinkQueue;
+use ol_bake::{Manifest, Store};
+use ol_tunables_bevy::TunablesPlugin;
 
 #[test]
 fn the_games_fixed_tick_has_no_cycle() {

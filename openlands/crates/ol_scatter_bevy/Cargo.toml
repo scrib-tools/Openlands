@@ -1,12 +1,12 @@
 [package]
-name = "sf_scatter_bevy"
+name = "ol_scatter_bevy"
 description = "Scattered plants and rocks as streamed placements: stand-in plants drawn from shared unit meshes, a live gate per layer (on or off, density)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
-# Thin Bevy crate over `sf_worldgen::standin` (ARCHITECTURE §8b rules 1 and 6, minimal Bevy features;
+# Thin Bevy crate over `ol_worldgen::standin` (ARCHITECTURE §8b rules 1 and 6, minimal Bevy features;
 # spec `docs/specs/worldgen-scatter.md` "As built", world part).
 [lib]
 doctest = false
@@ -28,20 +28,20 @@ bevy_pbr.workspace = true
 bevy_time = { workspace = true, features = ["std"] }
 bevy_transform = { workspace = true, features = ["std", "bevy-support"] }
 # The upload of instance slots.
-sf_bigworld_bevy.workspace = true
-sf_tunables.workspace = true
-sf_tunables_bevy.workspace = true
-sf_vfs.workspace = true
-sf_world.workspace = true
-sf_world_bevy.workspace = true
-sf_worldgen.workspace = true
+ol_bigworld_bevy.workspace = true
+ol_tunables.workspace = true
+ol_tunables_bevy.workspace = true
+ol_vfs.workspace = true
+ol_world.workspace = true
+ol_world_bevy.workspace = true
+ol_worldgen.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]
-# The gate through the real streaming, headless (as sf_world_bevy's own tests).
+# The gate through the real streaming, headless (as ol_world_bevy's own tests).
 bevy = { workspace = true, features = ["3d"] }
-sf_coords.workspace = true
-sf_model = { path = "../sf_model", version = "0.1.0" }
+ol_coords.workspace = true
+ol_model = { path = "../ol_model", version = "0.1.0" }
 
 [lints]
 workspace = true

@@ -2,7 +2,7 @@
 //! `anchors.json`, spec `worldgen-adapter.md` "Same map at 10× (WG-X)", step 6, slice WG-X4).
 //!
 //! Each reference is matched by its key (`Placement.id`, 32 hex digits) against the anchors' member keys
-//! (`sf_worldgen::anchors`) and moved through its anchor, `x, y: S·c + (p − c)`:
+//! (`ol_worldgen::anchors`) and moved through its anchor, `x, y: S·c + (p − c)`:
 //!
 //! - a member of a **stamped** anchor: height + L (the stamp is the source terrain + L, so it sits as authored);
 //! - a member of a **point** anchor (no stamp): the final ground at its new place (`ground`, the runtime CPU twin)
@@ -13,14 +13,14 @@
 //! - everything else is dropped (nature outside footprints comes back by scatter, WG-X5).
 //!
 //! Rotation, scale, class and flags are kept. Frames: source and guide metres x east, y north; engine
-//! `(X, Y, Z) = (x, height, −y)` (`sf_worldgen::tiles` "Frames").
+//! `(X, Y, Z) = (x, height, −y)` (`ol_worldgen::tiles` "Frames").
 
 use std::collections::{BTreeMap, HashMap};
 
 use glam::DVec3;
 use mw_worldgen::classify::Class;
-use sf_world::Placement;
-use sf_worldgen::anchors::AnchorTransform;
+use ol_world::Placement;
+use ol_worldgen::anchors::AnchorTransform;
 
 /// Bucket edge of the footprint lookup grid, metres.
 // tunables: const (a lookup structure's bucket size: no look, feel or cost beyond the load-time search)
@@ -162,8 +162,8 @@ pub(crate) fn remap<'a>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sf_world::{PlacementClass, PlacementFlags, PlacementId, RecordRef};
-    use sf_worldgen::anchors::{AnchorPlace, Footprint};
+    use ol_world::{PlacementClass, PlacementFlags, PlacementId, RecordRef};
+    use ol_worldgen::anchors::{AnchorPlace, Footprint};
 
     const S: f64 = 10.0;
 
@@ -260,7 +260,7 @@ mod tests {
         let (out, _) = remap(refs.iter().map(|p| (p, Class::HumanMade)), &t, &|_, _| 500.0, &mut |_, _| Some(20.0));
         let pages: std::collections::BTreeSet<[i32; 3]> = out
             .iter()
-            .map(|p| sf_world::Partition::page_of(sf_world::Partition::STREAMING.cell_of(p.transform.pos)).to_array())
+            .map(|p| ol_world::Partition::page_of(ol_world::Partition::STREAMING.cell_of(p.transform.pos)).to_array())
             .collect();
         let content = mw_exterior_bevy::worldgen::WorldgenContent { placements: out, extra: Vec::new(), ..Default::default() };
         let index = mw_exterior_bevy::worldgen::content_index(&mw_world::ids::exterior(), Some(&content), &|_| None);
@@ -281,7 +281,7 @@ mod tests {
     #[test]
     fn library_rock_indexes_with_its_variant_bounds() {
         use mw_exterior_bevy::worldgen::{WorldgenContent, content_index, content_models, index_line};
-        let model = sf_vfs::VfsPath::new("rockgen/boulder/0").unwrap();
+        let model = ol_vfs::VfsPath::new("rockgen/boulder/0").unwrap();
         let rock = Placement {
             id: PlacementId(7),
             base: RecordRef::new("rockgen", "boulder"),
@@ -291,7 +291,7 @@ mod tests {
             flags: PlacementFlags::empty(),
         };
         let rock = mw_exterior_bevy::worldgen::placed_at(rock, DVec3::new(500.0, 20.0, -300.0));
-        let info = sf_world::ModelInfo {
+        let info = ol_world::ModelInfo {
             min: glam::Vec3::new(-1.0, -0.5, -2.0),
             max: glam::Vec3::new(1.0, 0.5, 2.0),
             bytes: 0,

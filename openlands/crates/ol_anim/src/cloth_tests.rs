@@ -227,7 +227,7 @@ fn seeded_lattice_is_at_rest_frame() {
 }
 
 /// Cost per robe update at 60 fps (4 substeps), release only:
-/// `cargo test -p sf_anim --release --lib cloth -- --ignored --nocapture`.
+/// `cargo test -p ol_anim --release --lib cloth -- --ignored --nocapture`.
 #[test]
 #[ignore = "timing; run in release"]
 fn cost_per_robe() {

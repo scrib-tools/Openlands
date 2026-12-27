@@ -1,11 +1,11 @@
-//! SW-PUD1 is reachable (superfargoth surface-weather.md "Puddle water level"): from the scene `puddles`' camera, over the last
+//! SW-PUD1 is reachable (openlands surface-weather.md "Puddle water level"): from the scene `puddles`' camera, over the last
 //! bake's ground, cobbled level ground stands in view with water in its gaps and dry tops, by the shader's CPU twin.
 //!
 //! `cargo test -p mw_exterior_bevy --lib puddle_reach -- --ignored --nocapture`: needs an install and its bake.
 
 use glam::DVec3;
-use sf_surface_bevy::sf_surface::layer::{self, PuddleLook};
-use sf_terrain_bevy::sf_terrain::bake::BakedTerrain;
+use ol_surface_bevy::ol_surface::layer::{self, PuddleLook};
+use ol_terrain_bevy::ol_terrain::bake::BakedTerrain;
 
 use crate::terrain_blend_reach_tests::{Corner, hits, scene_camera};
 
@@ -22,8 +22,8 @@ fn the_scene_s_camera_sees_cobbles_with_water_in_the_gaps() {
     let table = baked.layer_table().expect("a layer table").expect("it decodes");
     let corner = Corner::load(bake, PLACE, REACH + 20.0);
     let ground = |x: f64, z: f64| corner.ground(x, z).unwrap_or(0.0);
-    let noise = sf_surface_bevy::sf_surface::view::noise_atlas();
-    let size = f64::from(sf_surface_bevy::sf_surface::view::NOISE_SIZE);
+    let noise = ol_surface_bevy::ol_surface::view::noise_atlas();
+    let size = f64::from(ol_surface_bevy::ol_surface::view::NOISE_SIZE);
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let pool_noise = |x: f64, z: f64| {
         let at = |v: f64, o: f64| ((v / f64::from(layer::POOL_TILE_M) + o).rem_euclid(1.0) * size) as usize;
@@ -100,10 +100,10 @@ fn the_scene_s_camera_sees_cobbles_with_water_in_the_gaps() {
 #[test]
 fn the_panel_s_rows_bind_live_tunables() {
     assert!(mw_base::GAME.text("scenes.ron").contains(r#"kit: "puddles""#));
-    let kit = sf_scenekit_bevy::sf_scenekit::Kit::parse(&mw_base::GAME.text("levels/puddles.kit.ron")).expect("the kit parses");
+    let kit = ol_scenekit_bevy::ol_scenekit::Kit::parse(&mw_base::GAME.text("levels/puddles.kit.ron")).expect("the kit parses");
     let names: Vec<&str> = kit.tunables().collect();
     assert_eq!(names.len(), 4);
     for name in names {
-        assert!(sf_surface_bevy::TUNABLES.iter().any(|d| d.name() == name), "{name}");
+        assert!(ol_surface_bevy::TUNABLES.iter().any(|d| d.name() == name), "{name}");
     }
 }

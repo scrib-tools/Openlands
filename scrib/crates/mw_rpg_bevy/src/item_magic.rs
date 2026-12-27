@@ -12,10 +12,10 @@ use bevy_ecs::system::SystemParam;
 use mw_actors::held::is_ammo;
 use mw_boot_bevy::hot_reload::LiveRecords;
 use mw_effects::{EnchantTrigger, MwEnchantment};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::ItemStack;
-use sf_ui_inventory::{ItemCatalog, ItemInfo, StatDef};
-use sf_ui_screens::DetailBlock;
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::ItemStack;
+use ol_ui_inventory::{ItemCatalog, ItemInfo, StatDef};
+use ol_ui_screens::DetailBlock;
 use tes3::esp::Weapon;
 
 use crate::cast::items::{ItemSettings, magic_of};

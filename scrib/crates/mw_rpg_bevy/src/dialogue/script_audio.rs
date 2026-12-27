@@ -2,21 +2,21 @@
 //! at 4e718b50). Result, global and local scripts' `PlaySound`, `Say` and `StreamMusic` leave
 //! the RPG host as messages, never state:
 //!
-//! - **`PlaySound "id"`** (`OpPlaySound`: 2D, no environment) -> `sf_audio_bevy::PlaySound` of the
+//! - **`PlaySound "id"`** (`OpPlaySound`: 2D, no environment) -> `ol_audio_bevy::PlaySound` of the
 //!   sound record's cue (`mw_audio` makes every SOUN record a cue of the same id) at the listener.
 //! - **`[ref->]Say "file" "text"`** (`OpSay`) -> [`ScriptSay`]: the speaker (`None`: the player),
 //!   the voice path under `sound/` and the subtitle, which also shows as one (`OpSay` shows
 //!   it as a message box when subtitles are on). The voice plays only where an audio consumer
 //!   reads [`ScriptSay`] (none yet: `docs/bugs.md`).
 //! - **`StreamMusic "file"`** (`OpStreamMusic`) -> [`ScriptMusic`]: the track under `music/`
-//!   (`sf_audio`'s music player has no "play this track" request yet: `docs/bugs.md`).
+//!   (`ol_audio`'s music player has no "play this track" request yet: `docs/bugs.md`).
 
 use bevy_app::App;
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
 use mw_rpg::{ResultEffect, Target};
-use sf_audio_bevy::{PlaySound, SoundAt};
-use sf_rpg::ActorKey;
+use ol_audio_bevy::{PlaySound, SoundAt};
+use ol_rpg::ActorKey;
 
 /// `Say`: `speaker` speaks the voice file `path` (a normalized VFS path under `sound/`) with
 /// `subtitle`. `speaker`: the actor's key (its placement id), `None` for the player.
@@ -91,10 +91,10 @@ mod tests {
     use bevy_app::{App, Update};
     use bevy_ecs::prelude::*;
     use mw_rpg::NoSheets;
-    use sf_audio_bevy::{PlaySound, SoundAt};
-    use sf_records::{RecordDb, RecordId};
-    use sf_rpg::ActorKey;
-    use sf_ui_bevy::{MessageBoxes, Toasts};
+    use ol_audio_bevy::{PlaySound, SoundAt};
+    use ol_records::{RecordDb, RecordId};
+    use ol_rpg::ActorKey;
+    use ol_ui_bevy::{MessageBoxes, Toasts};
 
     use super::{ScriptMusic, ScriptSay};
     use crate::dialogue::{Rpg, id};

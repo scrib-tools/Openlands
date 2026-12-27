@@ -1,13 +1,13 @@
 //! Typing with a pad (`docs/specs/pad-typing.md`): the letters on the screen as `ui.type_keys` records, and [`Typist`], what the
-//! keys do to a text. Plain logic, no engine; `sf_ui_screens::type_screen` draws it.
+//! keys do to a text. Plain logic, no engine; `ol_ui_screens::type_screen` draws it.
 
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError};
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, def};
+use ol_records::{RecordDb, RecordError};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, def};
 
-// spec: superfargoth/docs/specs/pad-typing.md
+// spec: openlands/docs/specs/pad-typing.md
 /// `ui.typing.enabled`: confirm on a text field opens the letters on the screen while the pad is in use.
 pub const ENABLED: Def<bool> = def!(bool "ui.typing.enabled" = true)
     .help("With a pad, confirm on a text field opens a keyboard on the screen; off, a pad can only take the suggested name")
@@ -27,7 +27,7 @@ pub const KEYS: Def<&'static str> = def!(text "ui.typing.keys" = "qwerty")
 /// `options_from` of a setting whose choices are the loaded letters.
 pub const TYPE_KEYS_OPTIONS: &str = "typing.keys";
 
-pub const TYPING_TUNABLES: &[&dyn sf_tunables::AnyDef] = &[&ENABLED, &KEYS];
+pub const TYPING_TUNABLES: &[&dyn ol_tunables::AnyDef] = &[&ENABLED, &KEYS];
 
 /// Record kind of [`TypeKeysDef`].
 pub const TYPE_KEYS_KIND: &str = "ui.type_keys";
@@ -309,7 +309,7 @@ mod tests {
         let base = db.add_source("framework", &[]);
         let own = r#"[define(kind: "ui.type_keys", id: "runes", value: (small: ["xy"], capitals: ["XY"], symbols: ["12"]))]"#;
         for text in [include_str!("../../../base/framework/records/type_keys.ron"), own] {
-            let out = sf_records::apply_record_file(&mut db, base, text, sf_records::RecordFormat::Ron).unwrap();
+            let out = ol_records::apply_record_file(&mut db, base, text, ol_records::RecordFormat::Ron).unwrap();
             assert!(out.errors.is_empty(), "{:?}", out.errors);
         }
         let (good, issues) = type_keys(&db);

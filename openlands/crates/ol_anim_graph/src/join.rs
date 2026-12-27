@@ -15,7 +15,7 @@
 //! that length the furthest joint goes a tenth of the distance too far, none further than a fifth of it.
 
 use serde::{Deserialize, Serialize};
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
 
 /// Between gaits, and into and out of them.
 pub const GAIT: &str = "gait";

@@ -20,7 +20,7 @@
 use std::f32::consts::{PI, TAU};
 
 use glam::{Vec2, Vec3};
-use sf_tunables::Source;
+use ol_tunables::Source;
 
 use crate::boulder::{BoulderParams, scaled};
 use crate::columns::{ColumnSpec, column_cluster};

@@ -2,14 +2,14 @@
 
 use bevy_app::TaskPoolPlugin;
 use bevy_time::TimePlugin;
-use sf_human_bevy::HumanSettings;
-use sf_tunables_bevy::TunablesPlugin;
+use ol_human_bevy::HumanSettings;
+use ol_tunables_bevy::TunablesPlugin;
 
 use super::*;
 
 /// The framework's folder, and over it a mod's `human.ron` of this text.
 fn vfs(folder: &Path, text: Option<&str>) -> Arc<Vfs> {
-    let layer = |id: &str, dir: &Path| sf_vfs::DirSource::scan(id, dir).expect("the folder reads");
+    let layer = |id: &str, dir: &Path| ol_vfs::DirSource::scan(id, dir).expect("the folder reads");
     let mut all = Vfs::builder().mount(layer("framework", framework()));
     if let Some(text) = text {
         let file = folder.join(HumanLook::PATH);
@@ -23,7 +23,7 @@ fn vfs(folder: &Path, text: Option<&str>) -> Arc<Vfs> {
 /// The framework's base folder, beside the game's.
 fn framework() -> &'static Path {
     static DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
-    DIR.get_or_init(|| mw_base::GAME.dir().unwrap().join("../../superfargoth/base"))
+    DIR.get_or_init(|| mw_base::GAME.dir().unwrap().join("../../openlands/base"))
 }
 
 const MOD: &str = r#"(live: ["quux_grin"], surfaces: [], other: (color: (0.1, 0.2, 0.3), roughness: 0.4))"#;
@@ -57,7 +57,7 @@ fn a_mods_look_wins_a_saved_one_counts_and_a_bad_one_changes_nothing() {
 #[test]
 fn a_mods_wardrobe_is_the_one_that_is_worn_from() {
     let tmp = tempfile::tempdir().unwrap();
-    let text = mw_base::GAME.dir().unwrap().join("../../superfargoth/base").join(Wardrobe::PATH);
+    let text = mw_base::GAME.dir().unwrap().join("../../openlands/base").join(Wardrobe::PATH);
     let text = std::fs::read_to_string(text).unwrap().replace("\"shirt\"", "\"quux_vest\"");
     let app = &mut App::new();
     app.add_plugins((TaskPoolPlugin::default(), TimePlugin, TunablesPlugin, GameHumanPlugin(vfs(tmp.path(), None), None)));
@@ -66,7 +66,7 @@ fn a_mods_wardrobe_is_the_one_that_is_worn_from() {
     let file = tmp.path().join(Wardrobe::PATH);
     std::fs::create_dir_all(file.parent().unwrap()).unwrap();
     std::fs::write(&file, text).unwrap();
-    let all = Vfs::builder().mount(sf_vfs::DirSource::scan("framework", framework()).unwrap()).mount(sf_vfs::DirSource::scan("a mod", tmp.path()).unwrap());
+    let all = Vfs::builder().mount(ol_vfs::DirSource::scan("framework", framework()).unwrap()).mount(ol_vfs::DirSource::scan("a mod", tmp.path()).unwrap());
     app.world_mut().write_message(DataChanged { files: vec![Wardrobe::PATH.to_owned()], vfs: Arc::new(all.build()) });
     app.update();
     assert!(has(app, "quux_vest") && !has(app, "shirt"));
@@ -84,7 +84,7 @@ fn a_mods_joints_are_the_ones_people_are_moved_by() {
     let file = tmp.path().join(JointMap::PATH);
     std::fs::create_dir_all(file.parent().unwrap()).unwrap();
     std::fs::write(&file, text).unwrap();
-    let all = Vfs::builder().mount(sf_vfs::DirSource::scan("framework", framework()).unwrap()).mount(sf_vfs::DirSource::scan("a mod", tmp.path()).unwrap());
+    let all = Vfs::builder().mount(ol_vfs::DirSource::scan("framework", framework()).unwrap()).mount(ol_vfs::DirSource::scan("a mod", tmp.path()).unwrap());
     app.world_mut().write_message(DataChanged { files: vec![JointMap::PATH.to_owned()], vfs: Arc::new(all.build()) });
     app.update();
     assert!(has(app, "quux_knee") && !has(app, "left_knee"));

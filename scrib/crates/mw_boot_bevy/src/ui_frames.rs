@@ -1,5 +1,5 @@
 //! Morrowind's 8-piece menu frames as one image each, mounted at start as a top VFS layer
-//! (`bevyrrowind/docs/specs/ui-adapter.md` "Menu art for `mw_classic`").
+//! (`scrib/docs/specs/ui-adapter.md` "Menu art for `mw_classic`").
 //!
 //! Bevy's 9-slice (`TextureSlicer`) takes one image; Morrowind ships each frame as eight pieces
 //! (`menu_thick_border_top`, `..._top_left_corner`, ...), which `MyGUI` composes at runtime. The
@@ -10,16 +10,16 @@
 //! `-bevy-image-mode: sliced(..)` with the measured insets, edges tiled), which the theme sheet
 //! imports ([`crate::ui_theme`]; the builtin mod serves an empty one underneath). The theme `golden` has a sheet for each frame set
 //! (`ui.frames` records, [`Pieces`]) in [`GOLDEN_DIR`], over the thin lines of the theme it is based on
-//! (`bevyrrowind/docs/specs/ui-golden.md`: size, sharpness, texture packs, frame sets).
+//! (`scrib/docs/specs/ui-golden.md`: size, sharpness, texture packs, frame sets).
 
 use std::sync::Arc;
 use std::time::Instant;
 
 use mw_bake::textures::{Rgba8, decode_rgba};
 use mw_bake::ui_frames::{self, FramePieces, Insets, PIECE_SUFFIXES, PackedFrame};
-use sf_records::RecordDb;
-use sf_ui::UiRegistry;
-use sf_vfs::{MemSource, Vfs, VfsPath};
+use ol_records::RecordDb;
+use ol_ui::UiRegistry;
+use ol_vfs::{MemSource, Vfs, VfsPath};
 
 /// The generated stylesheet's VFS path (imported by the theme sheet).
 pub const FRAMES_CSS: &str = "ui/themes/morrowind/frames.css";
@@ -84,7 +84,7 @@ pub struct Pieces {
 /// The frame sets of `db`.
 pub fn sets(db: &RecordDb) -> Vec<Pieces> {
     let (looks, _) = UiRegistry::build(db);
-    let set = |d: &sf_ui::Def<String, sf_ui::records::FramesDef>| Pieces { id: d.id.clone(), folder: d.def.folder.trim_end_matches('/').to_owned(), strip: d.def.strip };
+    let set = |d: &ol_ui::Def<String, ol_ui::records::FramesDef>| Pieces { id: d.id.clone(), folder: d.def.folder.trim_end_matches('/').to_owned(), strip: d.def.strip };
     looks.frame_sets().map(set).collect()
 }
 
@@ -276,7 +276,7 @@ fn rule(set: &FrameSet, on: &[&str], path: &str, insets: Insets, more: &str) -> 
     let scale = ART_PX * set.thick as f32 / top as f32;
     let center = if set.center.is_some() { format!("tile({scale:?})") } else { "stretch".to_owned() };
     format!(
-        "{} {{\n    background-image: url(\"sf_ui_content://{path}\");\n    \
+        "{} {{\n    background-image: url(\"ol_ui_content://{path}\");\n    \
          -bevy-image-mode: sliced({top}px {right}px {bottom}px {left}px {center} tile({scale:?}) {scale:?});\n    \
          -bevy-image-visual-box: border-box;\n{more}}}\n",
         on.join(", ")

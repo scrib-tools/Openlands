@@ -12,7 +12,7 @@
 //! running drive (IAUS "commitment"/inertia) and a **minimum commit time**. The `Directive` drive
 //! may carry a **floor**: content wins unless a reaction clearly beats it (ai.md "Drives").
 //!
-//! - Records (mod-patchable, `sf_records` serde kinds): [`CONSIDERATION_KIND`]
+//! - Records (mod-patchable, `ol_records` serde kinds): [`CONSIDERATION_KIND`]
 //!   ([`ConsiderationDef`]) and [`DRIVE_KIND`] ([`DriveDef`]). Every tunable (bookends, curve
 //!   parameters, weight, momentum, commit ticks, floor) lives in them; no defaults in code.
 //! - [`Drives::build`] resolves input names against the adapter's [`Inputs`] vocabulary and
@@ -39,7 +39,7 @@ use std::collections::HashMap;
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError, RecordId};
+use ol_records::{RecordDb, RecordError, RecordId};
 
 use crate::directive::Serving;
 use crate::htn::At;

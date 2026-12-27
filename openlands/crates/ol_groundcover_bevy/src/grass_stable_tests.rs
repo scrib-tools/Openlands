@@ -14,7 +14,7 @@ use bevy::camera::visibility::VisibilitySystems;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use bevy_grass::prelude::{GrassField, GrassGround, GrassPlugin, GrassStyle};
-use bevy_grass::superfargoth_test::{
+use bevy_grass::openlands_test::{
     BufferPlan, CHUNK_BYTES, FIELD_BYTES, FieldView, TablesView, UploadPlan, WrittenView, tables_view, upload_plan,
     uploaded_state,
 };

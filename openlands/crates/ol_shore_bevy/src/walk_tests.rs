@@ -21,13 +21,13 @@ use bevy::render::settings::WgpuSettings;
 use bevy::render::{RenderApp, RenderPlugin};
 use bevy::window::ExitCondition;
 use glam::{DVec2, IVec3};
-use sf_level::Level;
-use sf_shore::window::WindowState;
-use sf_shore::{LevelCoast, RimTargets, ShoreSettings, ShoreSetup, StripFill, entering_rects};
-use sf_tunables::SetBy;
-use sf_tunables_bevy::Tunables;
-use sf_water_bevy::foam_swash::WaterFoamLook;
-use sf_water_bevy::{WaterFrame, WaterLocalSwell};
+use ol_level::Level;
+use ol_shore::window::WindowState;
+use ol_shore::{LevelCoast, RimTargets, ShoreSettings, ShoreSetup, StripFill, entering_rects};
+use ol_tunables::SetBy;
+use ol_tunables_bevy::Tunables;
+use ol_water_bevy::foam_swash::WaterFoamLook;
+use ol_water_bevy::{WaterFrame, WaterLocalSwell};
 
 use crate::render::{ShoreFrameOut, test_read_bed, test_rim, test_shift_count, test_solver_alive, test_window};
 use crate::{ShoreLevel, ShorePlugin};
@@ -103,7 +103,7 @@ fn a_40_m_walk_along_the_beach_moves_the_window_and_keeps_the_sea() {
     app.insert_resource(WaterFrame::default());
     {
         let mut store = app.world_mut().resource_mut::<Tunables>();
-        let id = store.id_of(&sf_shore::tunables::WINDOW_FADE_S).expect("registered");
+        let id = store.id_of(&ol_shore::tunables::WINDOW_FADE_S).expect("registered");
         store.write(id, 0.5_f32, SetBy::User).expect("in range");
     }
     let settings = ShoreSettings::read(&mut app.world_mut().resource_mut::<Tunables>().0).expect("reads");
@@ -140,7 +140,7 @@ fn a_40_m_walk_along_the_beach_moves_the_window_and_keeps_the_sea() {
         let z = 5.0 * step as f32;
         app.world_mut().entity_mut(cam).insert(GlobalTransform::from_translation(eye_at(z)));
         // Pending: a move's checks wait for its readback in the moved frame.
-        let mut pending: Option<sf_shore::ShoreFrame> = None;
+        let mut pending: Option<ol_shore::ShoreFrame> = None;
         let step_began = Instant::now();
         while step_began.elapsed() < Duration::from_millis(1500) || pending.is_some() {
             assert!(step_began.elapsed() < Duration::from_secs(30), "step {step}: the moved grid's readback never arrived");
@@ -168,7 +168,7 @@ fn a_40_m_walk_along_the_beach_moves_the_window_and_keeps_the_sea() {
                 assert!(test_rim(app.world()).is_some_and(|r| *r == fresh_rim), "move {moves}: the rim targets equal a fresh build");
                 // The terrain path's CPU share on the same move (objects raster + the strip's bed).
                 let t = Instant::now();
-                let objects = sf_shore::strip_fill_objects(&level, &frame, cells, sea, shift);
+                let objects = ol_shore::strip_fill_objects(&level, &frame, cells, sea, shift);
                 worst_objects = worst_objects.max(t.elapsed());
                 assert!(objects.bed.iter().all(|(r, v)| v.len() as u32 == (r[2] - r[0]) * (r[3] - r[1])), "the terrain path's strip carries its bed");
                 // GPU: the bed on the entering strips and the sand scene map everywhere equal the moved grid's land.
@@ -231,7 +231,7 @@ fn a_40_m_walk_along_the_beach_moves_the_window_and_keeps_the_sea() {
     let before = app.world().resource::<ShoreFrameOut>().grid_frame.expect("frame");
     let look = app.world().resource::<WaterFoamLook>().at;
     let swell = app.world().resource::<WaterLocalSwell>().swell.at;
-    let cell = sf_coords::GRID_CELL;
+    let cell = ol_coords::GRID_CELL;
     app.world_mut().insert_resource(WaterFrame { origin_cell: IVec3::new(1, 0, -1), ..WaterFrame::default() });
     app.world_mut().entity_mut(cam).insert(GlobalTransform::from_translation(eye_at(40.0) - Vec3::new(cell, 0.0, -cell)));
     for _ in 0..20 {

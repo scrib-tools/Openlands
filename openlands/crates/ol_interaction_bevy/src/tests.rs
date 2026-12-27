@@ -4,12 +4,12 @@
 //! an owner's moves add up from where it was claimed (`OwnerMoved`), a re-insert ends holds on the
 //! slots it switches off (`SlotDisabled`).
 
-use sf_ids::{ActorKey, PlayerKey};
-use sf_interaction::{
+use ol_ids::{ActorKey, PlayerKey};
+use ol_interaction::{
     ClipFamily, EventKind, IkTargets, Occupancy, SlotDef, SlotKind, SlotTerms, TagFilter, TagId, UserKey, VerbDef,
 };
-use sf_records::RecordId;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_records::RecordId;
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 use smallvec::{SmallVec, smallvec};
 
 use super::*;

@@ -26,13 +26,13 @@
 use std::fmt;
 
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
-use sf_calendar::CalendarView;
-use sf_ids::GameInstant;
-use sf_ids::clock::MS_PER_MINUTE;
-use sf_ids::ActorKey;
-use sf_records::{RecordDb, RecordError, RecordId};
-use sf_rpg::GameTime;
-use sf_world::{Location, PlacementId};
+use ol_calendar::CalendarView;
+use ol_ids::GameInstant;
+use ol_ids::clock::MS_PER_MINUTE;
+use ol_ids::ActorKey;
+use ol_records::{RecordDb, RecordError, RecordId};
+use ol_rpg::GameTime;
+use ol_world::{Location, PlacementId};
 
 use crate::directive::{
     DirectiveDone, DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, Limit, SlotWant, StackPolicy,
@@ -40,7 +40,7 @@ use crate::directive::{
 use crate::doing::DoNear;
 use crate::logical::{LogicalEnv, RouteRef};
 
-/// `sf_records` kind of schedules.
+/// `ol_records` kind of schedules.
 pub const SCHEDULE_KIND: &str = "sf.ai.schedule";
 
 /// Registers [`SCHEDULE_KIND`] and what a `Do` window resolves through ([`crate::place`]'s kinds). Call once before

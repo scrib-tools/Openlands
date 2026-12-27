@@ -1,30 +1,30 @@
 //! Throwing: a creature whose `fight` names an item in `throws` throws it at the player, as long as it has some. The engine draws, aims
-//! and flies it (`sf_combat_bevy`, `sf_shots_bevy`); here is what the sample says of its items ([`ShotItems`]). What misses lies in
+//! and flies it (`ol_combat_bevy`, `ol_shots_bevy`); here is what the sample says of its items ([`ShotItems`]). What misses lies in
 //! the world as any other item (`items.rs`). How many are left goes with the body: a new one has all of them again.
 
 use std::collections::BTreeMap;
 use std::sync::{Arc, PoisonError};
 
 use bevy::prelude::*;
-use sf_action_bevy::{ActionBody, ActionSystems};
-use sf_combat::lead::Ballistics;
-use sf_combat::projectile::ProjectileSpec;
-use sf_combat::{Shot, ShotPower};
-use sf_combat_bevy::lodge::ShotTaken;
-use sf_combat_bevy::npc_shot::Launcher;
-use sf_combat_bevy::projectile::SfProjectilePlugin;
-use sf_combat_bevy::{CombatData, Combatant, ShotReleased};
-use sf_controller::{GroundProbe, ProbeQuery};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_physics::Layer;
-use sf_physics_bevy::Physics;
-use sf_records::RecordId;
-use sf_rpg::{ActorKey, Attrs};
-use sf_shots_bevy::flight::Loosed;
-use sf_shots_bevy::look::StandIn;
-use sf_shots_bevy::{ItemsShot, SfShotsPlugin, ShotItems, ShotSettings, body::STICK};
-use sf_world::{Placement, PlacementId, PlacementOverlay, WorldspaceId};
-use sf_world_bevy::WorldOverlay;
+use ol_action_bevy::{ActionBody, ActionSystems};
+use ol_combat::lead::Ballistics;
+use ol_combat::projectile::ProjectileSpec;
+use ol_combat::{Shot, ShotPower};
+use ol_combat_bevy::lodge::ShotTaken;
+use ol_combat_bevy::npc_shot::Launcher;
+use ol_combat_bevy::projectile::OlProjectilePlugin;
+use ol_combat_bevy::{CombatData, Combatant, ShotReleased};
+use ol_controller::{GroundProbe, ProbeQuery};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_physics::Layer;
+use ol_physics_bevy::Physics;
+use ol_records::RecordId;
+use ol_rpg::{ActorKey, Attrs};
+use ol_shots_bevy::flight::Loosed;
+use ol_shots_bevy::look::StandIn;
+use ol_shots_bevy::{ItemsShot, OlShotsPlugin, ShotItems, ShotSettings, body::STICK};
+use ol_world::{Placement, PlacementId, PlacementOverlay, WorldspaceId};
+use ol_world_bevy::WorldOverlay;
 
 use crate::items::{Items, Laid, placement};
 
@@ -45,7 +45,7 @@ pub struct Throws {
 pub(crate) fn add(app: &mut App, flights: Flights) {
     app.insert_resource(flights)
         .insert_resource(ItemsShot(Arc::new(Thrown)))
-        .add_plugins((SfProjectilePlugin::<Physics>::default(), SfShotsPlugin))
+        .add_plugins((OlProjectilePlugin::<Physics>::default(), OlShotsPlugin))
         .add_systems(FixedUpdate, ready.before(ActionSystems::Command));
 }
 

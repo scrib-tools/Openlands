@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 use bevy_app::{App, PostUpdate, TaskPoolPlugin, Update};
 use bevy_ecs::prelude::*;
 use bevy_ecs::schedule::{MultiThreadedExecutor, Schedule, SingleThreadedExecutor};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use super::*;
 

@@ -3,7 +3,7 @@
 //!
 //! Each layer holds a stack of open screens. Input goes to the top screen of
 //! the highest layer that takes input and has a screen open; closing it
-//! falls back to the next screen or layer. `sf_ui_bevy` turns the target's
+//! falls back to the next screen or layer. `ol_ui_bevy` turns the target's
 //! input context into the input crate's active context with the highest
 //! priority, so its actions shadow everything below.
 

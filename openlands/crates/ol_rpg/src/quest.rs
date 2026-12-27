@@ -4,8 +4,8 @@ use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde::{Deserialize, Serialize};
-use sf_ids::GameInstant;
-use sf_records::RecordId;
+use ol_ids::GameInstant;
+use ol_records::RecordId;
 
 /// A quest's progress. An unknown quest is `QuestState::default()`: stage 0, not finished.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -95,7 +95,7 @@ impl QuestLog {
 }
 
 /// Game time of an entry: days since the game started and minute of the day. The calendar
-/// (month names, year) is the adapter's. A minute view of the world clock (`sf_ids::GameInstant`,
+/// (month names, year) is the adapter's. A minute view of the world clock (`ol_ids::GameInstant`,
 /// clock.md), rounded down; its days are 1,440-minute bookkeeping days whatever the calendar, so
 /// ordering and [`GameTime::total_minutes`] always agree with the instant.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]

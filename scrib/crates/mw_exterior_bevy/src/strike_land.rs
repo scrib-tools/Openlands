@@ -1,4 +1,4 @@
-//! What lightning strikes in the exterior (`sf_weather::StrikeLand`): the baked terrain and the tall objects placed on it,
+//! What lightning strikes in the exterior (`ol_weather::StrikeLand`): the baked terrain and the tall objects placed on it,
 //! read once from the world's data in a startup task. Never the streamed part, so every co-op peer picks the same target.
 //!
 //! An object counts by the top of its model's bounds; the bolt's foot is the ground under its middle, so the object hides
@@ -6,7 +6,7 @@
 //!
 //! A generated world has its own ground and no objects here yet: its trees and houses are no targets.
 //!
-//! The same ground goes to the weather map: rain and storms that travel follow it (`sf_weather::GroundEffect`).
+//! The same ground goes to the weather map: rain and storms that travel follow it (`ol_weather::GroundEffect`).
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -14,14 +14,14 @@ use std::sync::Arc;
 use bevy::math::{DVec2, DVec3, I64Vec2};
 use bevy::prelude::*;
 use bevy::tasks::{AsyncComputeTaskPool, Task, block_on, poll_once};
-use sf_bake::{Manifest, Store};
-use sf_coords::WorldPos;
-use sf_terrain_bevy::sf_terrain::bake::BakedTerrain;
-use sf_terrain_bevy::sf_terrain::{ResidentTile, TerrainHeights};
-use sf_weather_bevy::{StrikeGroundLand, WorldWeatherMap};
-use sf_weather_bevy::sf_weather::{StrikeLand, StrikePoint};
-use sf_world::{IndexReader, WorldspaceId, placement_bounds};
-use sf_world_bevy::{WorldIndexSource, WorldspaceRecords};
+use ol_bake::{Manifest, Store};
+use ol_coords::WorldPos;
+use ol_terrain_bevy::ol_terrain::bake::BakedTerrain;
+use ol_terrain_bevy::ol_terrain::{ResidentTile, TerrainHeights};
+use ol_weather_bevy::{StrikeGroundLand, WorldWeatherMap};
+use ol_weather_bevy::ol_weather::{StrikeLand, StrikePoint};
+use ol_world::{IndexReader, WorldspaceId, placement_bounds};
+use ol_world_bevy::{WorldIndexSource, WorldspaceRecords};
 
 use crate::groundcover_statics::{is_standing, read_placements};
 use crate::worldgen_roads::GroundHeight;
@@ -166,8 +166,8 @@ fn hand_over(mut commands: Commands, mut reading: ResMut<Reading>, map: Option<R
 
 #[cfg(test)]
 mod tests {
-    use sf_records::RecordId;
-    use sf_weather_bevy::sf_weather::{Climate, ClimateRaster, WeatherBook};
+    use ol_records::RecordId;
+    use ol_weather_bevy::ol_weather::{Climate, ClimateRaster, WeatherBook};
 
     use super::*;
 

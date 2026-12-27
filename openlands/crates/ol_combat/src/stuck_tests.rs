@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use sf_action::CharacterId;
+use ol_action::CharacterId;
 
 use super::*;
 use crate::projectile::ProjectileId;

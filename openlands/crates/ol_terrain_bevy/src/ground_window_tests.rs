@@ -4,8 +4,8 @@
 #![allow(clippy::float_cmp, clippy::cast_precision_loss, clippy::cast_possible_truncation, clippy::many_single_char_names)]
 
 use bevy_math::Vec2;
-use sf_coords::WorldPos;
-use sf_tunables::{SetBy, Tunables};
+use ol_coords::WorldPos;
+use ol_tunables::{SetBy, Tunables};
 
 use crate::ground_window::{GroundWindowFrame, sample_delta};
 use crate::{GROUND_WINDOW_TEXELS, TERRAIN_GROUND_WINDOW, TERRAIN_GROUND_WINDOW_MARGIN_M, TUNABLES, TerrainSettings, params, set_ground_window};
@@ -90,7 +90,7 @@ fn ground_window_params_follow_the_origin_and_the_tunables() {
 
     // Tunables: declared, catalogued, defaults, and an override changes the fade the layer draws.
     for d in [
-        &TERRAIN_GROUND_WINDOW as &dyn sf_tunables::AnyDef,
+        &TERRAIN_GROUND_WINDOW as &dyn ol_tunables::AnyDef,
         &TERRAIN_GROUND_WINDOW_MARGIN_M,
         &crate::TERRAIN_SAND_LOOK,
     ] {
@@ -103,7 +103,7 @@ fn ground_window_params_follow_the_origin_and_the_tunables() {
     assert!((settings.ground_window_fade(2.0) - 1.0).abs() < 1e-6, "clamped");
     let mut store = Tunables::default();
     for d in [
-        &TERRAIN_GROUND_WINDOW as &dyn sf_tunables::AnyDef,
+        &TERRAIN_GROUND_WINDOW as &dyn ol_tunables::AnyDef,
         &TERRAIN_GROUND_WINDOW_MARGIN_M,
         &crate::TERRAIN_SAND_LOOK,
     ] {

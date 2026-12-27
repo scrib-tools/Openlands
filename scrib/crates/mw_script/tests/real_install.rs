@@ -302,7 +302,7 @@ fn vanilla_corpus_parses() {
 }
 
 /// W2: every live script and every dialogue result translates to Luau, compiles in a sandboxed
-/// `sf_script` context, and runs once (a script's first tick, each result once) against the
+/// `ol_script` context, and runs once (a script's first tick, each result once) against the
 /// `mw` runtime skeleton with no host; prints the coverage report. Counts only.
 #[test]
 #[allow(clippy::cast_precision_loss, clippy::too_many_lines)]
@@ -361,7 +361,7 @@ fn vanilla_corpus_translates_and_runs() {
     let t1 = Instant::now();
     let mut bytecode_bytes = 0;
     for (_, m) in &modules {
-        bytecode_bytes += sf_script::mlua::chunk::Compiler::new()
+        bytecode_bytes += ol_script::mlua::chunk::Compiler::new()
             .set_optimization_level(2)
             .compile(m)
             .map_or(0, |b| b.len());

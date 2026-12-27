@@ -1,6 +1,6 @@
 //! The host's concern board (`AI19c`; world-reactions.md "Pipeline" 2-3): the world's lasting changes
-//! (`sf_interaction`'s [`WorldChange`]s) become [`sf_ai::Concern`]s NPCs may notice, through the data
-//! table of [`sf_ai::concern_feed`] ([`AiConcernFeeds`]), on the fixed tick in [`AiConcernSystems`].
+//! (`ol_interaction`'s [`WorldChange`]s) become [`ol_ai::Concern`]s NPCs may notice, through the data
+//! table of [`ol_ai::concern_feed`] ([`AiConcernFeeds`]), on the fixed tick in [`AiConcernSystems`].
 //!
 //! - **In** ([`AiConcernInbox`]): the host pushes each tick's changes (the game forwards `WorldChanged`),
 //!   with their worldspace (`None` = the board's active one, [`AiConcernBoard::active`]).
@@ -26,16 +26,16 @@ use std::marker::PhantomData;
 
 use bevy_app::{App, FixedUpdate, Plugin};
 use bevy_ecs::prelude::*;
-use sf_ai::{
+use ol_ai::{
     ActorKey, ConcernBoard, ConcernConfig, ConcernFeeds, ConcernIn, ConcernObject, ConcernRules, Feed, NoticeConfig, PerceptTarget,
 };
-use sf_controller::GroundProbe;
-use sf_coords::WorldPos;
-use sf_interaction::{ChangeOwner, TagId, UserKey, WorldChange};
-use sf_records::RecordDb;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world::{PlacementId, WorldspaceId};
+use ol_controller::GroundProbe;
+use ol_coords::WorldPos;
+use ol_interaction::{ChangeOwner, TagId, UserKey, WorldChange};
+use ol_records::RecordDb;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world::{PlacementId, WorldspaceId};
 
 use crate::sight::{AiPerceptClock, AiPerceptionSystems};
 use crate::witness::AiWitnesses;
@@ -104,7 +104,7 @@ pub const CONCERN_TUNABLES: &[&dyn AnyDef] = &[
     &crate::glance::GLANCE_S,
 ];
 
-/// How NPCs notice concerns (`AI20b`, [`sf_ai::notice`]): the rate limit and the investigation length, from the
+/// How NPCs notice concerns (`AI20b`, [`ol_ai::notice`]): the rate limit and the investigation length, from the
 /// tunables store.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
 pub struct AiNoticeConfig(pub NoticeConfig);
@@ -157,19 +157,19 @@ impl AiConcernFeeds {
 }
 
 impl Default for AiConcernFeeds {
-    /// The framework defaults ([`sf_ai::DEFAULT_CONCERNS`]).
+    /// The framework defaults ([`ol_ai::DEFAULT_CONCERNS`]).
     fn default() -> Self {
         Self::new(ConcernFeeds::defaults())
     }
 }
 
-/// The loaded concern rules (`AI20a`, [`sf_ai::concern_rules`]): the rung an observer takes per concern kind,
+/// The loaded concern rules (`AI20a`, [`ol_ai::concern_rules`]): the rung an observer takes per concern kind,
 /// relation and culprit knowledge.
 #[derive(Resource, Clone, Debug, PartialEq)]
 pub struct AiConcernRules(pub ConcernRules);
 
 impl Default for AiConcernRules {
-    /// The framework defaults ([`sf_ai::DEFAULT_CONCERNS`]).
+    /// The framework defaults ([`ol_ai::DEFAULT_CONCERNS`]).
     fn default() -> Self {
         Self(ConcernRules::defaults())
     }
@@ -177,17 +177,17 @@ impl Default for AiConcernRules {
 
 /// Reads `db`'s concern kinds, feeds and rules into [`AiConcernFeeds`] and [`AiConcernRules`], its cover styles into
 /// [`crate::AiCoverStyles`] and its call-outs into [`crate::AiCallouts`]; a refused row
-/// logs one error line (target `sf_ai`). Returns the number refused. The host applies
-/// [`sf_ai::DEFAULT_CONCERNS`] below its mods first (a db without them loads empty tables: no concerns).
+/// logs one error line (target `ol_ai`). Returns the number refused. The host applies
+/// [`ol_ai::DEFAULT_CONCERNS`] below its mods first (a db without them loads empty tables: no concerns).
 pub fn load_concern_feeds(world: &mut World, db: &RecordDb) -> usize {
     let (table, mut errors) = ConcernFeeds::from_db(db);
     let (rules, rule_errors) = ConcernRules::from_db(db, &table);
     errors.extend(rule_errors);
-    let (styles, style_errors) = sf_ai::CoverStyles::from_db(db);
+    let (styles, style_errors) = ol_ai::CoverStyles::from_db(db);
     errors.extend(style_errors);
     errors.extend(world.get_resource_or_init::<crate::AiCallouts>().read(db));
     for e in &errors {
-        log::error!(target: "sf_ai", "{e}");
+        log::error!(target: "ol_ai", "{e}");
     }
     world.insert_resource(AiConcernFeeds::new(table));
     world.insert_resource(AiConcernRules(rules));
@@ -304,7 +304,7 @@ fn room_key(home: PlacementId) -> u64 {
     (home.0 as u64) ^ ((home.0 >> 64) as u64)
 }
 
-/// The concern's group-owner key of a [`ChangeOwner::Group`] tag (`AI21c`; `sf_ai::Concern::owner_group`):
+/// The concern's group-owner key of a [`ChangeOwner::Group`] tag (`AI21c`; `ol_ai::Concern::owner_group`):
 /// the tag's value, so a host relation hook keys its groups with the same `TagId`.
 #[must_use]
 pub fn group_key(tag: TagId) -> u64 {

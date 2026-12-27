@@ -12,8 +12,8 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
-use sf_interaction::TagId;
-use sf_records::{RecordDb, RecordError, RecordId};
+use ol_interaction::TagId;
+use ol_records::{RecordDb, RecordError, RecordId};
 
 use crate::breakable::{BreakFacts, Breakable, Eligibility, Refusal, Source};
 use crate::material::Material;
@@ -261,7 +261,7 @@ impl BreakClasses {
         let mut issues: Vec<String> = register_kinds(&mut db).err().iter().map(ToString::to_string).collect();
         for (n, text) in files.iter().enumerate() {
             let source = db.add_source(n.to_string(), &[]);
-            match sf_records::apply_record_file(&mut db, source, text, sf_records::RecordFormat::Ron) {
+            match ol_records::apply_record_file(&mut db, source, text, ol_records::RecordFormat::Ron) {
                 Ok(outcome) => issues.extend(outcome.errors.iter().map(|e| format!("{e:?}"))),
                 Err(e) => issues.push(format!("{e:?}")),
             }

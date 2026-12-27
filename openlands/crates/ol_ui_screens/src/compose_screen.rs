@@ -1,4 +1,4 @@
-//! A composing screen (`superfargoth/docs/specs/crafting.md` "UI"), full screen and quiet (`ui-style.md`): at the left what can go
+//! A composing screen (`openlands/docs/specs/crafting.md` "UI"), full screen and quiet (`ui-style.md`): at the left what can go
 //! in, in the middle what is in it, one entry open with its values under it, at the right a name, what it comes to and Make. The
 //! screen knows no rules and no words: the app fills [`ComposeScreenModel`] and answers each [`ComposeScreenEvent`] with a new one.
 //!
@@ -24,7 +24,7 @@ use bevy_picking::events::PointerPress;
 use bevy_text::{EditableText, Justify, TextLayout};
 use bevy_ui::prelude::*;
 use bevy_ui_widgets::{Activate, SliderRange, SliderStep, SliderValue, ValueChange};
-use sf_ui_bevy::{ScreenStackRes, UiAction, UiActionEvent, UiHandlesBack, UiNavEvent, UiOwnsFocus, UiScreenRoot};
+use ol_ui_bevy::{ScreenStackRes, UiAction, UiActionEvent, UiHandlesBack, UiNavEvent, UiOwnsFocus, UiScreenRoot};
 
 use crate::keyed::KeyedChildren;
 use crate::labels::ScreenLabels;

@@ -1,8 +1,8 @@
-// Synthetic test level (docs/specs/test-levels.md): one enemy who shoots (superfargoth combat-delivery.md "Ranged fighters
+// Synthetic test level (docs/specs/test-levels.md): one enemy who shoots (openlands combat-delivery.md "Ranged fighters
 // (C8e)"; visual check CB-28). Meters, y up, x east, z south; spawn yaw in degrees, 0 faces -z. The player drops under the camera (spawn `start`)
 // looking at `sparring-archer`, a sparring partner (mw_player_bevy `dummy.rs`) 15 m ahead with the bow and the arrows its spawn point
 // `carries`; nothing stands between them. The wall is 2 m ahead to the right: a step behind it is out of its sight, but the archer does not look
-// yet, it shoots into the wall. Open with `bevyrrowind scene level-archer`.
+// yet, it shoots into the wall. Open with `scrib scene level-archer`.
 (
     name: "archer",
     description: "60 m floor; the player with a sword, a sparring partner with a bow and 60 arrows 15 m ahead on open ground, one wall to hide behind",

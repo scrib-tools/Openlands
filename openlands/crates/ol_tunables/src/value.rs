@@ -1,5 +1,5 @@
 //! Typed values and kinds: parsing, validation, completion candidates. Shared by tunables and
-//! console arguments (`sf_console` re-exports them).
+//! console arguments (`ol_console` re-exports them).
 
 use std::fmt;
 

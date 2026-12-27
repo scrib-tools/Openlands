@@ -20,12 +20,12 @@
 
 use std::collections::BTreeMap;
 
-use sf_rpg::service::{
+use ol_rpg::service::{
     MerchantMoney, ServiceEventKind, ServiceRequest, SessionId, Side, TradeConfig, TradeLine,
     TradeRefusal,
 };
-use sf_rpg::{Holder, Loadout, RecordId, RpgEvent, SlotTable, StackId};
-use sf_ui_inventory::{InventoryView, ItemCatalog, QuantityPicker, SyncReport};
+use ol_rpg::{Holder, Loadout, RecordId, RpgEvent, SlotTable, StackId};
+use ol_ui_inventory::{InventoryView, ItemCatalog, QuantityPicker, SyncReport};
 
 /// One of the two panes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

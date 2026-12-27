@@ -1,10 +1,10 @@
 //! What a projectile sounds like, as data (audio.md "Flights"): record kind [`FLIGHT_KIND`]. Which record a flight uses is the
-//! host's (its ammunition, a spell); `sf_audio_bevy`'s projectile bridge plays it.
+//! host's (its ammunition, a spell); `ol_audio_bevy`'s projectile bridge plays it.
 
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 /// Record kind of a projectile's sounds; the record id is whatever the host names its projectiles by.
 pub const FLIGHT_KIND: &str = "sf.audio.flight";
@@ -63,7 +63,7 @@ impl FlightSounds {
 
 #[cfg(test)]
 mod tests {
-    use sf_records::{RecordDb, RecordFormat};
+    use ol_records::{RecordDb, RecordFormat};
 
     use super::*;
     use crate::register_kinds;
@@ -80,7 +80,7 @@ mod tests {
         register_kinds(&mut db).unwrap();
         for (i, text) in files.iter().enumerate() {
             let src = db.add_source(format!("test{i}"), &[]);
-            let outcome = sf_records::apply_record_file(&mut db, src, text, RecordFormat::Ron).unwrap();
+            let outcome = ol_records::apply_record_file(&mut db, src, text, RecordFormat::Ron).unwrap();
             assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
         }
         db
@@ -120,7 +120,7 @@ mod tests {
         let mut db = db(&[]);
         let src = db.add_source("test", &[]);
         let text = r#"[define(kind: "sf.audio.flight", id: "zing", value: (whistle: "twang"))]"#;
-        let refused = sf_records::apply_record_file(&mut db, src, text, RecordFormat::Ron).map_or(true, |o| !o.errors.is_empty());
+        let refused = ol_records::apply_record_file(&mut db, src, text, RecordFormat::Ron).map_or(true, |o| !o.errors.is_empty());
         assert!(refused && db.get::<FlightSounds>(&RecordId::new("zing")).is_none());
     }
 }

@@ -9,9 +9,9 @@ use bevy::ecs::message::Messages;
 use bevy::ecs::schedule::Schedule;
 use bevy::prelude::*;
 use glam::{Affine3A, IVec3, Vec3};
-use sf_scene::{Aabb, InstanceFlags, LodChain, LodLevel, MaterialClass, Sphere, SpaceConfig, StaticCellTable, StaticInstance};
-use sf_world::{PlacementId, WorldspaceId};
-use sf_world_bevy::{BatchedStaticCasters, StaticCastersChanged, WorldOrigin};
+use ol_scene::{Aabb, InstanceFlags, LodChain, LodLevel, MaterialClass, Sphere, SpaceConfig, StaticCellTable, StaticInstance};
+use ol_world::{PlacementId, WorldspaceId};
+use ol_world_bevy::{BatchedStaticCasters, StaticCastersChanged, WorldOrigin};
 
 use crate::residency::{PromotePlacement, SceneSpaces, SpaceState};
 use crate::shadows::{ReportedCells, report_shadow_casters};

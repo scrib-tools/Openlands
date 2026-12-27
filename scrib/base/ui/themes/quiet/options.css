@@ -1,5 +1,5 @@
 /* Theme `quiet`: Options and key bindings. Kept by lane `life`. Applied after kit.css, so a rule here wins over one of the same weight there. Only
-   what the shared parts of kit.css do not give; colours, sizes and gaps are its tokens (superfargoth/docs/specs/ui-style.md). */
+   what the shared parts of kit.css do not give; colours, sizes and gaps are its tokens (openlands/docs/specs/ui-style.md). */
 
 /* ---------------------------------------------------------------- the controls of a row
    Values and marks in the text's greys; the accent stays the focus's. The slider's node is higher than its line, so it is easy to hit:

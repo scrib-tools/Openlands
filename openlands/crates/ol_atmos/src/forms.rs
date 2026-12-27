@@ -5,7 +5,7 @@
 //! (c) 2026 Lovis Odin, commit ca81df11, `engine/forms.mjs` `scaffold` and `cumulus`' `head`), generalized to data: its
 //! kilometres are our unit box, its functions per cloud are [`FormGroup`]s. Its renderer is not ported.
 //!
-//! CPU twin of `form_envelope`, `form_set`, `form_strength` and `form_base` in `sf_atmos_bevy/src/shaders/cloud_density.wesl`:
+//! CPU twin of `form_envelope`, `form_set`, `form_strength` and `form_base` in `ol_atmos_bevy/src/shaders/cloud_density.wesl`:
 //! change both together.
 
 use glam::{Vec2, Vec3};

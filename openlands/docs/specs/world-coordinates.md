@@ -1,7 +1,7 @@
 # World coordinates
 
 Status: agreed (2026-10-11)
-Crates: `sf_coords` (new, Bevy-free), `sf_world_bevy` (big_space glue)
+Crates: `ol_coords` (new, Bevy-free), `ol_world_bevy` (big_space glue)
 
 ## Goal
 
@@ -53,7 +53,7 @@ Cells are 3D (big_space's model). Worlds are mostly flat, so `cell.y` is
 usually 0 or ±1. 2D columns would save nothing and would rule out tall and
 flying content.
 
-## Data model (`sf_coords`, Bevy-free)
+## Data model (`ol_coords`, Bevy-free)
 
 Depends only on `glam` (the version `bevy_math` uses) and `serde`. It
 changes rarely, so many crates may depend on it (ARCHITECTURE §8b rule 3).
@@ -74,8 +74,8 @@ impl WorldPos {
 
 pub struct WorldTransform { pub pos: WorldPos, pub rotation: Quat, pub scale: Vec3 }
 
-// In sf_world (streaming.md), because they name a record kind sf_world owns
-// and sf_coords stays free of sf_records:
+// In ol_world (streaming.md), because they name a record kind ol_world owns
+// and ol_coords stays free of ol_records:
 pub struct WorldspaceId(pub RecordId);           // a `Worldspace` record
 pub struct Location { pub worldspace: WorldspaceId, pub pos: WorldPos }
 ```
@@ -95,7 +95,7 @@ so a future change can be migrated.
 
 ## Interfaces
 
-**Bevy side (`sf_world_bevy`).**
+**Bevy side (`ol_world_bevy`).**
 - Each loaded worldspace is one `BigSpace` root with one `Grid(256, 32)`
   (streaming.md: one root per worldspace).
 - High-precision entities (stream cells, dynamic objects, actors, cameras)
@@ -111,7 +111,7 @@ so a future change can be migrated.
 
 **Shaders.** Tiling, noise, wind, wave phase, and scatter seeds need stable
 world coordinates, but they only get origin-relative positions. Each frame,
-`sf_world_bevy` writes a `WorldOrigin` uniform: the origin cell, plus for
+`ol_world_bevy` writes a `WorldOrigin` uniform: the origin cell, plus for
 each period `P` in {1024, 16384} m the phase `(cell · 256) mod P`
 (computed in integers on the CPU). A shader that needs a pattern with
 period dividing `P` uses `rel_pos + phase_P`. The result is continuous
@@ -135,13 +135,13 @@ origin phase or forked. Check this before adopting.
 
 ## Verification
 
-- `sf_coords` unit tests: `from_f64`/`to_f64` round-trip within 1 µm up to
+- `ol_coords` unit tests: `from_f64`/`to_f64` round-trip within 1 µm up to
   10⁸ m; canonical normalization at every boundary (±128, −0.0); `delta`
   exact across i32 extremes; golden-byte serialization.
 - Glue test (headless Bevy): two entities at x = 10⁶ m and 10⁶ m + 1 mm are
   1 mm apart in origin-relative `GlobalTransform`; a shader-phase test checks
   continuity across an origin move.
-- `sf_diag` precision scene: a camera at (500 km, 0, 500 km) orbits a mesh
+- `ol_diag` precision scene: a camera at (500 km, 0, 500 km) orbits a mesh
   with 1 mm detail. No visible jitter; screenshot checked.
 - Perf counter: transform propagation cost with 200k `Stationary` statics
   (target ≈ 0 ms/frame).
@@ -150,9 +150,9 @@ origin phase or forked. Check this before adopting.
 
 - big_space 0.14 is a release candidate. Pin `=0.14.0-rc.0` and move to
   0.14.0 when it ships. If upstream stalls, the surface we use is small
-  enough to own (it sits behind `sf_world_bevy`).
+  enough to own (it sits behind `ol_world_bevy`).
 
-## Implementation notes (`sf_world_bevy`, 2026-10-11)
+## Implementation notes (`ol_world_bevy`, 2026-10-11)
 
 - **`Stationary` (answered by reading big_space 0.14.0-rc.0's source).** A
   `Stationary` entity is processed for one frame, then skips recentering,
@@ -172,7 +172,7 @@ origin phase or forked. Check this before adopting.
   change-tick pruning like Bevy's static-scene optimization), so it scales
   with resident entity count.
 - `Stationary` needs `BigSpaceStationaryPlugin`, which isn't in
-  `BigSpaceMinimalPlugins`. `sf_world_bevy` adds minimal + stationary +
+  `BigSpaceMinimalPlugins`. `ol_world_bevy` adds minimal + stationary +
   timing plugins, not `BigSpaceDefaultPlugins`: that group adds
   `BigSpaceValidationPlugin` whenever `debug_assertions` are on (dev
   builds), which walks the whole hierarchy every frame.
@@ -185,7 +185,7 @@ origin phase or forked. Check this before adopting.
   Moving entities may overshoot their cell by the 32 m switching
   threshold before big_space recenters them; `from_grid` renormalizes.
 - The `WorldOrigin` uniform is a render-world `UniformBuffer`
-  (`WorldOriginBuffer`) plus the WESL module `sf_world_bevy::world_origin`
+  (`WorldOriginBuffer`) plus the WESL module `ol_world_bevy::world_origin`
   (struct and `world_mod_1k` / `world_mod_16k` helpers). Consumers bind
   the buffer in their own pipelines; Bevy has no extensible global view
   binding.

@@ -1,8 +1,8 @@
 //! A made-up game's bodies in a made-up lake: one without any effect told of, one whose sheet is on another entity.
 
-use sf_coords::WorldPos;
-use sf_water::swim::WADE_MIN_FACTOR;
-use sf_controller_bevy::{MoverMode, SWIM_SPEED_SCALE};
+use ol_coords::WorldPos;
+use ol_water::swim::WADE_MIN_FACTOR;
+use ol_controller_bevy::{MoverMode, SWIM_SPEED_SCALE};
 
 use super::crowd_tests::{app, drink, loco, looked, made, place, spawn};
 use super::transition;

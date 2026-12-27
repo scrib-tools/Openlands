@@ -3,8 +3,8 @@
 use std::time::Duration;
 
 use bevy::prelude::*;
-use sf_arrivals_bevy::ArrivalGate;
-use sf_tunables_bevy::{Tunables, Value};
+use ol_arrivals_bevy::ArrivalGate;
+use ol_tunables_bevy::{Tunables, Value};
 
 use super::*;
 use crate::tests_pending::{AWAY_X, IN_A_X, PLATE, SPILL, Spilled, at_x, cell_of, item};
@@ -111,7 +111,7 @@ fn an_override_changes_the_pacing_live() {
         let gate = app.world().resource::<ArrivalGate>().clone();
         let mut first = Box::pin(gate.admit(2 << 20));
         let mut second = Box::pin(gate.admit(1));
-        let poll = |a: std::pin::Pin<&mut sf_arrivals_bevy::Admission>| a.poll(&mut std::task::Context::from_waker(std::task::Waker::noop())).is_pending();
+        let poll = |a: std::pin::Pin<&mut ol_arrivals_bevy::Admission>| a.poll(&mut std::task::Context::from_waker(std::task::Waker::noop())).is_pending();
         assert!(!poll(first.as_mut()));
         poll(second.as_mut())
     };

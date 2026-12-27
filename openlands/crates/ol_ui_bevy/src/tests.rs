@@ -9,8 +9,8 @@ use bevy_enhanced_input::prelude::*;
 use bevy_input_focus::InputFocus;
 use bevy_math::CompassOctant;
 use bevy_ui_widgets::Activate;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_ui::{Layer, UiRegistry, register_kinds};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_ui::{Layer, UiRegistry, register_kinds};
 
 use crate::*;
 
@@ -73,7 +73,7 @@ struct Harness {
 impl Harness {
     fn new() -> Self {
         let mut app = App::new();
-        app.add_plugins((MinimalPlugins, InputPlugin, EnhancedInputPlugin, SfUiPlugin))
+        app.add_plugins((MinimalPlugins, InputPlugin, EnhancedInputPlugin, OlUiPlugin))
             .insert_resource(UiRegistryRes(registry()))
             .init_resource::<Seen>()
             .init_resource::<Activated>()
@@ -652,11 +652,11 @@ fn a_typed_letter_names_its_key() {
 }
 
 #[derive(Resource, Default)]
-struct Rebinds(Vec<sf_ui::RebindEvent>);
+struct Rebinds(Vec<ol_ui::RebindEvent>);
 
 #[test]
 fn capture_rebinds_without_firing_ui_actions() {
-    use sf_ui::{RebindEvent, Resolution, SlotRef};
+    use ol_ui::{RebindEvent, Resolution, SlotRef};
     let mut h = Harness::new();
     h.app.init_resource::<Rebinds>().add_systems(
         Update,

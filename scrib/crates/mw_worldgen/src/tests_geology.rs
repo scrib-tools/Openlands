@@ -2,8 +2,8 @@
 
 use std::path::Path;
 
-use sf_worldgen::geology::GeologyTable;
-use sf_worldgen::guide::{Guide, RegionMap};
+use ol_worldgen::geology::GeologyTable;
+use ol_worldgen::guide::{Guide, RegionMap};
 
 use crate::geology::{AdapterGeology, TABLE_FILE, coverage_report, uncovered};
 
@@ -127,13 +127,13 @@ fn region_coverage_counts_land_per_region() {
 fn vvardenfell_table_on_x10s() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
     let base = root.join("target/worldgen/x10s");
-    let text = std::fs::read_to_string(root.join("bevyrrowind/worldgen").join(TABLE_FILE)).unwrap();
+    let text = std::fs::read_to_string(root.join("scrib/worldgen").join(TABLE_FILE)).unwrap();
     let g = AdapterGeology::from_toml(&text).unwrap();
     let guide = Guide::read(&base).unwrap();
     let cov = g.region_coverage(&guide);
     println!("LF-A1 region coverage on x10s:\n{}", coverage_report(&cov));
     assert!(uncovered(&cov).is_empty(), "land regions without a row: {:?}", uncovered(&cov));
-    let layers = sf_worldgen::layers::GuideLayers::read(&base).unwrap().expect("x10s has layers.json");
+    let layers = ol_worldgen::layers::GuideLayers::read(&base).unwrap().expect("x10s has layers.json");
     let resolved = g.resolved_toml(&layers.palette).unwrap();
     let out = root.join("target/worldgen/lf-a1");
     std::fs::create_dir_all(&out).unwrap();

@@ -1259,7 +1259,7 @@ pub fn run_place(req: &PlaceRequest) -> Result<(PlaceReport, f64)> {
     std::fs::write(req.out.join("heights.f32"), &raw)?;
     let mut meta: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(req.base.join("meta.json"))?)?;
     if let Some(obj) = meta.as_object_mut() {
-        obj.insert("producer".into(), "scrib-worldgen place (sf_worldgen::placed, LF-2b)".into());
+        obj.insert("producer".into(), "scrib-worldgen place (ol_worldgen::placed, LF-2b)".into());
         obj.insert("heights_blake3".into(), rep.hash.clone().into());
         obj.insert("heights_from".into(), req.base.display().to_string().into());
         obj.insert(

@@ -1,6 +1,6 @@
 use glam::{Vec2, Vec3};
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_tunables::{Tunables, Value};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_tunables::{Tunables, Value};
 
 use super::*;
 

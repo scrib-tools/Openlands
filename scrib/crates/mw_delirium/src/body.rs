@@ -4,7 +4,7 @@
 //! `e44cb38d54bd79d8f2b54cc863a0df36df7e0542` (github.com/YoucefNabil/skyrim-delirium), which builds one from the
 //! Skyrim skeleton's joint positions; its Spine3 rule (halfway from the chest bone to the neck) comes from the same
 //! repository's `tools/skel_joints.py`. Changes: the joint positions and bone rotations are read from an
-//! [`sf_anim::Skeleton`] (Morrowind's `Bip01` bones through the humanoid rig map) instead of a JSON dump; segment
+//! [`ol_anim::Skeleton`] (Morrowind's `Bip01` bones through the humanoid rig map) instead of a JSON dump; segment
 //! masses, the arms-out angle and the torque scale are [`Options`]; the per-part bone table ([`PartTable`]) replaces
 //! their plugin's rig text file; the self-checks moved into the tests. The numbers (Winter segment masses, part sizes,
 //! joint ranges, strengths) are theirs.
@@ -15,8 +15,8 @@
 
 use delirium::prelude::*;
 use delirium_physics::character::{BuildPart, Character, FORMAT, Frame, Joint, JointLimit, Part};
-use sf_anim::Skeleton;
-use sf_character::HumanoidBone as B;
+use ol_anim::Skeleton;
+use ol_character::HumanoidBone as B;
 
 use crate::pose::{PartBone, PartTable};
 use crate::{authoring_from_model, authoring_point};
@@ -98,7 +98,7 @@ impl Body {
     }
 }
 
-/// Builds the character from a humanoid skeleton in model space (`sf_anim` convention: Y up, facing +Z, metres), read in
+/// Builds the character from a humanoid skeleton in model space (`ol_anim` convention: Y up, facing +Z, metres), read in
 /// its rest pose. The skeleton must auto-map as a humanoid ([`mw_anim::rig::humanoid`]).
 ///
 /// # Errors

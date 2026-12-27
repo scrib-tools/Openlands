@@ -35,13 +35,13 @@ Code opened on 2026-12-25, at these commits. Articles on 80.lv, slides on slides
 How much moss, and whether on houses too: `docs/reviews/sheet-moss-2026-12-25.html`, no answer yet. Every option needs slices 1 to 3.
 
 ## Design
-**The look.** `CoverChannel` gets `Moss` (`sf_surface/src/cover.rs`); the arrays of two become `CoverChannel::ALL.len()` in `ActiveLayers`, `CoverLayers`, `pack`, `cover_slots`. The array has slices 4 and 5 only when a moss look is loaded.
+**The look.** `CoverChannel` gets `Moss` (`ol_surface/src/cover.rs`); the arrays of two become `CoverChannel::ALL.len()` in `ActiveLayers`, `CoverLayers`, `pack`, `cover_slots`. The array has slices 4 and 5 only when a moss look is loaded.
 Code that means weather cover (raise, trails, kick-up) keeps to snow and ash by name.
 
-**How mossy a place is.** `Climate` (`sf_weather/src/records.rs`) gets `moss: f32` (0 to 1, default 0), blended over borders by `ClimateRaster::site_at`. A cell's value is worked out when it enters the window; it is no state and not saved.
+**How mossy a place is.** `Climate` (`ol_weather/src/records.rs`) gets `moss: f32` (0 to 1, default 0), blended over borders by `ClimateRaster::site_at`. A cell's value is worked out when it enters the window; it is no state and not saved.
 Snow, ash, wet and puddle fill the cells texture, so binding 44 becomes an array of two layers (layer 1, R = moss): no new binding, the same torus and sampler. A generated world may later multiply it by its soil moisture.
 
-**The mask,** one function `surface_moss_amount` with a CPU twin in `sf_surface/src/layer.rs`, called alike for terrain and statics:
+**The mask,** one function `surface_moss_amount` with a CPU twin in `ol_surface/src/layer.rs`, called alike for terrain and statics:
 
     facing = max(ramp(up), side_share x ramp(dot(n, shade_dir)) x (1 - |up|))     0 on faces that look down
     damp   = place x (1 + leaf_gain x leaves overhead) x dry_under_roof(exposure)
@@ -62,7 +62,7 @@ bare instead of a door green. Leaves: only opaque materials take moss, not cut-o
 **Tunables** (`surface.moss.*`, group of the surface layer): `enabled`, `amount` (over the climates), `threshold`, `side_share`, `leaf_gain`, `patch_m`. The look's picture, tiling and `ground_share` stay in its file.
 
 ## Slices
-1. `sf_surface`: channel, mask twin, `Climate.moss`, cell values. Tests: down-facing 0, people 0, the same place and normal give stone and ground the same amount at `ground_share` 1, a border blends.
-2. `sf_surface_bevy` and the patch: cells array, slices 4 and 5, uniform slots (after those of the footprints), flag, shader, switch. Test: with the switch off, slots and picture are unchanged.
+1. `ol_surface`: channel, mask twin, `Climate.moss`, cell values. Tests: down-facing 0, people 0, the same place and normal give stone and ground the same amount at `ground_share` 1, a border blends.
+2. `ol_surface_bevy` and the patch: cells array, slices 4 and 5, uniform slots (after those of the footprints), flag, shader, switch. Test: with the switch off, slots and picture are unchanged.
 3. Scene `level-moss`: boulders, a wall on all four sides, a trunk, a stone half in the ground, a crate that is carried; left half damp, right half dry; panel with switch, amount, side share.
 4. After the page's answer: values of the chosen option; the values of Morrowind's regions, in its own files.

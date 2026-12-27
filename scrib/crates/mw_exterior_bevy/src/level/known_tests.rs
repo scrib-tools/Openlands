@@ -13,19 +13,19 @@ use mw_rpg_bevy::cast::bolt_look::BoltLook;
 use mw_rpg_bevy::cast::bolts::BoltsInFlight;
 use mw_rpg_bevy::cast::readied::Readied;
 use mw_rpg_bevy::effects::test_records::{TARGET_SPELL, spell_db, words_db};
-use sf_action::{ActionState, CharacterId, CharacterParams, RuleKey, TagId, ViewDir};
-use sf_action_bevy::{ActionBody, ActionCharacter};
-use sf_character_bevy::Character;
-use sf_combat_bevy::projectile::{ProjectileEnded, SfProjectilePlugin};
-use sf_combat_bevy::{CastCue, CastMoment};
-use sf_controller::{Locomotion, MoverParams};
-use sf_controller_bevy::Mover;
-use sf_coords::WorldPos;
-use sf_effects_bevy::Effects;
-use sf_physics_bevy::Physics;
-use sf_scenekit_bevy::{ActiveKit, ScenekitPlugin, press};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_world_bevy::{ActiveWorldspace, WorldspaceRegistry};
+use ol_action::{ActionState, CharacterId, CharacterParams, RuleKey, TagId, ViewDir};
+use ol_action_bevy::{ActionBody, ActionCharacter};
+use ol_character_bevy::Character;
+use ol_combat_bevy::projectile::{ProjectileEnded, OlProjectilePlugin};
+use ol_combat_bevy::{CastCue, CastMoment};
+use ol_controller::{Locomotion, MoverParams};
+use ol_controller_bevy::Mover;
+use ol_coords::WorldPos;
+use ol_effects_bevy::Effects;
+use ol_physics_bevy::Physics;
+use ol_scenekit_bevy::{ActiveKit, ScenekitPlugin, press};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_world_bevy::{ActiveWorldspace, WorldspaceRegistry};
 
 use super::super::{ActiveLevel, LevelSetup, worldspace};
 use super::*;
@@ -54,7 +54,7 @@ fn range() -> Range {
     open(level, spell_db(&[("rat", 20)]))
 }
 
-fn open(level: Level, db: Arc<sf_records::RecordDb>) -> Range {
+fn open(level: Level, db: Arc<ol_records::RecordDb>) -> Range {
     let ws = worldspace(&level.name);
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, AssetPlugin::default(), TunablesPlugin))
@@ -67,14 +67,14 @@ fn open(level: Level, db: Arc<sf_records::RecordDb>) -> Range {
         .init_resource::<ButtonInput<KeyCode>>()
         .init_resource::<WorldspaceRegistry>()
         .init_resource::<Physics>()
-        .init_resource::<sf_controller_bevy::Surfaces>()
+        .init_resource::<ol_controller_bevy::Surfaces>()
         .init_resource::<Ends>()
         // As `exterior::run` starts a level.
         .insert_resource(ActiveWorldspace(Some(ws.clone())));
     mw_rpg_bevy::stats::add(&mut app, Some(db));
     // The sparring partners', as the player's plugin has them.
-    sf_tunables_bevy::TunablesAppExt::register_tunables(&mut app, mw_player_bevy::dummy::TUNABLES);
-    app.add_plugins(SfProjectilePlugin::<Physics>::default());
+    ol_tunables_bevy::TunablesAppExt::register_tunables(&mut app, mw_player_bevy::dummy::TUNABLES);
+    app.add_plugins(OlProjectilePlugin::<Physics>::default());
     add(&mut app, &level);
     let kit = crate::level::kit::find(&level.name).expect("the kit parses").expect("the level has a kit");
     app.insert_resource(ActiveKit { scene: "level-spell-range".into(), kit }).add_plugins(ScenekitPlugin);
@@ -180,7 +180,7 @@ fn the_panel_is_bound_and_fill_gives_the_magicka_back() {
     let mut range = range();
     range.switch(true);
     let world = range.app.world();
-    let (kit, tunables, actions) = (&world.resource::<ActiveKit>().kit, world.resource::<sf_tunables_bevy::Tunables>(), world.resource::<sf_scenekit_bevy::KitActions>());
+    let (kit, tunables, actions) = (&world.resource::<ActiveKit>().kit, world.resource::<ol_tunables_bevy::Tunables>(), world.resource::<ol_scenekit_bevy::KitActions>());
     kit.check_bindings(|t| tunables.id(t).is_some(), |a| actions.has(a)).expect("every row is bound");
     let magicka = |range: &Range| {
         let table = range.app.world().resource::<StatTableRes>().0.clone();
@@ -238,7 +238,7 @@ fn the_spell_words_level_teaches_its_four_spells() {
     let book = &world.get::<Effects>(player).unwrap().book;
     assert!(known.len() == 4 && known.iter().all(|id| book.knows(id)));
     assert_eq!((world.resource::<Readied>().source.as_ref(), range.offered()), (known.first(), Some(TagId::of("target"))));
-    let (kit, tunables, actions) = (&world.resource::<ActiveKit>().kit, world.resource::<sf_tunables_bevy::Tunables>(), world.resource::<sf_scenekit_bevy::KitActions>());
+    let (kit, tunables, actions) = (&world.resource::<ActiveKit>().kit, world.resource::<ol_tunables_bevy::Tunables>(), world.resource::<ol_scenekit_bevy::KitActions>());
     kit.check_bindings(|t| tunables.id(t).is_some(), |a| actions.has(a)).expect("every row is bound");
     let scenes = mw_base::GAME.text("scenes.ron");
     let scene = scenes.split("name: \"level-spell-words\"").nth(1).expect("the scene").split("name: \"").next().unwrap();
@@ -249,8 +249,8 @@ fn the_spell_words_level_teaches_its_four_spells() {
 /// from the start view the people the brief names.
 #[test]
 fn the_spell_shapes_level_shows_whom_each_shape_strikes() {
-    use sf_combat::field::{Field, Looks, Strike, strike};
-    use sf_combat::projectile::Target;
+    use ol_combat::field::{Field, Looks, Strike, strike};
+    use ol_combat::projectile::Target;
     let level = crate::level::find("spell-shapes").expect("the level loads").1;
     let known: Vec<RecordId> = level.player_known.iter().map(|id| RecordId::new(id)).collect();
     let stands: Vec<(String, Vec3)> = level.actors.iter().map(|a| (a.spawn.clone(), level.spawn(&a.spawn).expect("a spawn").at)).collect();
@@ -261,7 +261,7 @@ fn the_spell_shapes_level_shows_whom_each_shape_strikes() {
     let world = range.app.world();
     let player = world.resource::<EffectIndex>().get(StatOwner::Player(HOST_KEY)).unwrap();
     assert!(known.len() == 4 && known.iter().all(|id| world.get::<Effects>(player).unwrap().book.knows(id)));
-    let (kit, tunables, actions) = (&world.resource::<ActiveKit>().kit, world.resource::<sf_tunables_bevy::Tunables>(), world.resource::<sf_scenekit_bevy::KitActions>());
+    let (kit, tunables, actions) = (&world.resource::<ActiveKit>().kit, world.resource::<ol_tunables_bevy::Tunables>(), world.resource::<ol_scenekit_bevy::KitActions>());
     // The particles' own switch is registered where they are drawn.
     kit.check_bindings(|t| t.starts_with("fx.") || tunables.id(t).is_some(), |a| actions.has(a)).expect("every row is bound");
     let scenes = mw_base::GAME.text("scenes.ron");
@@ -271,16 +271,16 @@ fn the_spell_shapes_level_shows_whom_each_shape_strikes() {
     }
 
     let at = |v: Vec3| WorldPos::ORIGIN.offset(v);
-    let hurt = sf_combat::HurtShape::from_capsule(0.3, 1.8);
+    let hurt = ol_combat::HurtShape::from_capsule(0.3, 1.8);
     let targets: Vec<Target> = (2u64..).zip(&stands).map(|(id, (_, feet))| Target { id: CharacterId(id), feet: at(*feet), prev_feet: at(*feet), yaw: 0.0, hurt, evading: false }).collect();
     // The level's one wall, 1.8 m to the left.
     let wall = |from: WorldPos, dir: Vec3, len: f32| Some((-1.65 - at(Vec3::ZERO).delta_f32(from).x) / dir.x).filter(|d| (0.0..=len).contains(d));
     let struck = |spell: &str| -> Vec<&str> {
         let field = match world.resource::<SourceTableRes>().0.get(&RecordId::new(spell)).unwrap().travel.clone().unwrap() {
-            sf_effects_bevy::sf_effects::Shape::Around { radius_m } => Field::Around { radius_m },
-            sf_effects_bevy::sf_effects::Shape::Cone { angle_deg, length_m } => Field::Cone { angle_deg, length_m },
-            sf_effects_bevy::sf_effects::Shape::Beam { length_m, radius_m } => Field::Beam { length_m, radius_m },
-            sf_effects_bevy::sf_effects::Shape::AtPoint { range_m, radius_m } => Field::AtPoint { range_m, radius_m },
+            ol_effects_bevy::ol_effects::Shape::Around { radius_m } => Field::Around { radius_m },
+            ol_effects_bevy::ol_effects::Shape::Cone { angle_deg, length_m } => Field::Cone { angle_deg, length_m },
+            ol_effects_bevy::ol_effects::Shape::Beam { length_m, radius_m } => Field::Beam { length_m, radius_m },
+            ol_effects_bevy::ol_effects::Shape::AtPoint { range_m, radius_m } => Field::AtPoint { range_m, radius_m },
             other => panic!("{spell}: {other:?}"),
         };
         let s = Strike { field, from: at(Vec3::Y * 1.35), dir: Vec3::NEG_Z, grow_m: 0.0, owner: CharacterId(1), spares_owner: true };

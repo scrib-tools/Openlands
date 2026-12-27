@@ -1,5 +1,5 @@
 // Synthetic test level (docs/specs/test-levels.md): obstacles for the context probes
-// (superfargoth locomotion.md "Context probes": step / vault / mantle / climb by height
+// (openlands locomotion.md "Context probes": step / vault / mantle / climb by height
 // and depth, gaps, a beam, a wall). Colours band the heights: green step-ish, yellow
 // vault range, orange mantle range, red high mantle / climb, blue platforms, grey walls.
 // Meters, y up, x east, z south; `at` = footprint center at the bottom.

@@ -127,7 +127,7 @@ fn a_file_that_does_not_hold_is_refused_and_says_where() {
 
 #[test]
 fn a_games_record_takes_a_name_and_a_nameless_one_keeps_its_colour() {
-    use sf_terrain::{LayerInfo, LayerTable, layer_id};
+    use ol_terrain::{LayerInfo, LayerTable, layer_id};
     let (tmp, r) = world(RECIPE, GROUND);
     r.unwrap();
     let l = GuideLayers::read(&tmp.path().join("out")).unwrap().unwrap();

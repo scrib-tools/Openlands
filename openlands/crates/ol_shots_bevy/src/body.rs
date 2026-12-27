@@ -23,16 +23,16 @@ use bevy_ecs::system::SystemParam;
 use bevy_log::info;
 use bevy_math::Vec3;
 use bevy_transform::components::Transform;
-use sf_anim_bevy::{Animator, SkeletonBinding};
-use sf_character_bevy::{CharacterBody, Dressed};
-use sf_combat::projectile::Impacts;
-use sf_combat_bevy::CombatSystems;
-use sf_combat_bevy::lodge::{LodgeJoint, LodgeProjectile, Lodged, ShotTaken};
-use sf_combat_bevy::projectile::ClearProjectiles;
-use sf_controller_bevy::Mover;
-use sf_physics_bevy::PhysicsBodySource;
-use sf_records::RecordId;
-use sf_rpg::{ActorKey, Attrs};
+use ol_anim_bevy::{Animator, SkeletonBinding};
+use ol_character_bevy::{CharacterBody, Dressed};
+use ol_combat::projectile::Impacts;
+use ol_combat_bevy::CombatSystems;
+use ol_combat_bevy::lodge::{LodgeJoint, LodgeProjectile, Lodged, ShotTaken};
+use ol_combat_bevy::projectile::ClearProjectiles;
+use ol_controller_bevy::Mover;
+use ol_physics_bevy::PhysicsBodySource;
+use ol_records::RecordId;
+use ol_rpg::{ActorKey, Attrs};
 
 use crate::ItemsShot;
 use crate::look::{Bodies, HeldLooks, StandIn, drawable};
@@ -117,7 +117,7 @@ pub struct KeptPiece {
     pub item: RecordId,
 }
 
-/// Registers what stays in bodies ([`crate::SfShotsPlugin`] calls it).
+/// Registers what stays in bodies ([`crate::OlShotsPlugin`] calls it).
 pub(crate) fn add(app: &mut App) {
     let due = |shots: Res<BodyShots>| shots.due();
     app.init_resource::<BodyShots>()

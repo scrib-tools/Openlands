@@ -5,7 +5,7 @@
 // the floor mat in front of it, the object's `interact` hook). One NPC from the real records visits each piece in turn
 // from the kit (`pose-lab.kit.ron`); the player uses the game's own prompts. Meters, y up, x east, z south; yaw in
 // degrees, 0 faces -z. Morrowind furniture has its origin at mid-height (BG-212): each `placed` y lifts the model's
-// lowest visible point onto the floor (checked by `level/pose_lab_tests.rs`). Open with `bevyrrowind scene
+// lowest visible point onto the floor (checked by `level/pose_lab_tests.rs`). Open with `scrib scene
 // level-pose-lab`.
 (
     name: "pose-lab",

@@ -1,7 +1,7 @@
 //! One fighter's cover in one fight: its states and when it leaves a place (docs/specs/ranged-cover.md "In the fight", "Leaving").
 
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
 
 use super::{CoverConfig, CoverDef, CoverDesk, CoverPlace, die, flat_m};
 use crate::perception::PerceptClock;

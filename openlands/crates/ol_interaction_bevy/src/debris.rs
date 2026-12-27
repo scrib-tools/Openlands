@@ -1,6 +1,6 @@
 //! Cosmetic break debris (`docs/specs/interaction-destruction.md` "Shell and game", slice `IN1c`;
 //! `physics` feature). Every client (host included) runs it on [`Destroyed`]; never gameplay, never
-//! saved. The pieces are `sf_physics` bodies; the host gives them a mesh (the framework never loads
+//! saved. The pieces are `ol_physics` bodies; the host gives them a mesh (the framework never loads
 //! a model) and a place in its render grid on `Added<DebrisPiece>`.
 //!
 //! - **Gate**: `debris_lod(distance from PhysicsFocus to the hit, interact.debris.lod_m)`; no focus,
@@ -34,13 +34,13 @@ use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time};
 use bevy_transform::components::Transform;
 use glam::{Mat3, Quat, Vec3};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction::{Frame, debris_lod, splitmix64};
-use sf_physics_bevy::sf_physics::{BodyDesc, BodyKind, ITEM_DAMPING, Layer, ShapeRef};
-use sf_physics_bevy::{Physics, PhysicsBody, PhysicsFocus, PhysicsStreaming, PhysicsSystems};
-use sf_records::RecordId;
-use sf_world::PlacementId;
-use sf_world_bevy::transform_to_grid;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction::{Frame, debris_lod, splitmix64};
+use ol_physics_bevy::ol_physics::{BodyDesc, BodyKind, ITEM_DAMPING, Layer, ShapeRef};
+use ol_physics_bevy::{Physics, PhysicsBody, PhysicsFocus, PhysicsStreaming, PhysicsSystems};
+use ol_records::RecordId;
+use ol_world::PlacementId;
+use ol_world_bevy::transform_to_grid;
 
 use crate::{DestroySystems, Destroyed, Destructibles, InteractionSettings};
 

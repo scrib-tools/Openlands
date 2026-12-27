@@ -12,15 +12,15 @@ use std::time::Instant;
 
 use glam::{Vec2, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_bake::{BakeError, Baker, Digest, Inputs, ProductKey, RunCx, StepStats, Store};
-use sf_coords::WorldPos;
-use sf_nav::{
+use ol_bake::{BakeError, Baker, Digest, Inputs, ProductKey, RunCx, StepStats, Store};
+use ol_coords::WorldPos;
+use ol_nav::{
     AgentClass, AgentClassId, AreaDef, AreaId, AreaTable, AreaVolume, BakedTile, BuildConfig,
     DoorApproach, MAX_CLASSES, NavBackend, NavDoorId, NavLinks,
     PolyFlags, TileInput,
 };
-use sf_nav_recast::{BAKE_TAG, RecastBackend, RecastConfig};
-use sf_world::{Location, WorldspaceId};
+use ol_nav_recast::{BAKE_TAG, RecastBackend, RecastConfig};
+use ol_world::{Location, WorldspaceId};
 
 use crate::{
     DoorVolume, NavBake, NavBakeConfig, NavGeometrySource, NavRegion, NavTileBounds,
@@ -320,7 +320,7 @@ pub(crate) fn classes(cs_humanoid: f32, cells: u16) -> Vec<BuildConfig> {
                 max_climb: 0.4,
                 max_slope_deg: 45.0,
                 can_swim: false,
-                links: sf_nav::LinkRules::NONE,
+                links: ol_nav::LinkRules::NONE,
             },
             cell_size: cs_humanoid,
             cell_height: 0.1,
@@ -336,7 +336,7 @@ pub(crate) fn classes(cs_humanoid: f32, cells: u16) -> Vec<BuildConfig> {
                 max_climb: 0.6,
                 max_slope_deg: 45.0,
                 can_swim: false,
-                links: sf_nav::LinkRules::NONE,
+                links: ol_nav::LinkRules::NONE,
             },
             cell_size: 0.5,
             cell_height: 0.2,
@@ -475,7 +475,7 @@ fn small_town() -> Town {
 
 #[test]
 fn subjects_round_trip() {
-    let key = sf_nav::TileKey {
+    let key = ol_nav::TileKey {
         ws: WorldspaceId::new("a/b"),
         class: LARGE,
         region: 3,
@@ -516,11 +516,11 @@ fn rerun_is_a_full_cache_hit() {
 /// The humanoid class with links up to a mantle of `top` m.
 fn climbing(top: f32) -> Vec<BuildConfig> {
     let mut c = classes(0.3, 64);
-    c[0].class.links = sf_nav::LinkRules {
-        envelope: sf_nav::TraverseEnvelope {
+    c[0].class.links = ol_nav::LinkRules {
+        envelope: ol_nav::TraverseEnvelope {
             mantle: (0.5, top),
             max_drop: 2.0,
-            ..sf_nav::TraverseEnvelope::NONE
+            ..ol_nav::TraverseEnvelope::NONE
         },
         spacing_m: 1.0,
         dedupe_m: 0.5,

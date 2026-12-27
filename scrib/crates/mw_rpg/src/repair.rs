@@ -1,4 +1,4 @@
-//! Merchant repair on `sf_rpg::service`'s list path (services-adapter.md "Merchant repair", slice A6): the player's
+//! Merchant repair on `ol_rpg::service`'s list path (services-adapter.md "Merchant repair", slice A6): the player's
 //! damaged weapons and armour as priced rows ([`repair_entries`]) and the purchase re-checked now ([`repair_purchase`]).
 //! [`crate::MwServiceRules`] calls these for `mw.repair`; the host applies the effects (`mw_rpg_bevy`
 //! `dialogue/services.rs`).
@@ -10,12 +10,12 @@
 //! list again). The price is [`crate::repair_price`].
 //!
 //! Full health is no [`ATTR_HEALTH`] attribute: clearing it lets the stack join its undamaged pieces (`restack`), and a
-//! worn one keep its id and slot (`sf_rpg::Loadout::set_attr`).
+//! worn one keep its id and slot (`ol_rpg::Loadout::set_attr`).
 
 use mw_stats::MwGmst;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::service::{EntryDetail, EntryId, EntryRefusal, EntryState, LabelRef, ServiceEffect, ServiceEntry};
-use sf_rpg::{Holder, Loadout, PlayerId, StackId};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::service::{EntryDetail, EntryId, EntryRefusal, EntryState, LabelRef, ServiceEffect, ServiceEntry};
+use ol_rpg::{Holder, Loadout, PlayerId, StackId};
 use tes3::esp::{Armor, Weapon};
 
 use crate::barter::{ATTR_HEALTH, MwItemClass, item_health, trade_item};

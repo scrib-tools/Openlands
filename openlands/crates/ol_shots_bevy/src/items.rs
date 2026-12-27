@@ -4,12 +4,12 @@ use std::sync::Arc;
 
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
-use sf_combat_bevy::ShotReleased;
-use sf_combat_bevy::lodge::ShotTaken;
-use sf_coords::WorldTransform;
-use sf_records::RecordId;
-use sf_rpg::{ActorKey, Attrs};
-use sf_world::{Placement, PlacementId, PlacementOverlay, WorldspaceId};
+use ol_combat_bevy::ShotReleased;
+use ol_combat_bevy::lodge::ShotTaken;
+use ol_coords::WorldTransform;
+use ol_records::RecordId;
+use ol_rpg::{ActorKey, Attrs};
+use ol_world::{Placement, PlacementId, PlacementOverlay, WorldspaceId};
 
 use crate::body::STICK;
 use crate::flight::Loosed;
@@ -30,7 +30,7 @@ pub trait ShotItems: Send + Sync + 'static {
     fn bounds(&self, _world: &World, _item: &RecordId) -> Option<[Vec3; 2]> {
         None
     }
-    /// The model of `item` as [`PhysicsBodySource`](sf_physics_bevy::PhysicsBodySource) is asked for its shape.
+    /// The model of `item` as [`PhysicsBodySource`](ol_physics_bevy::PhysicsBodySource) is asked for its shape.
     fn body_model(&self, world: &World, item: &RecordId) -> Option<String>;
     /// Where a piece comes to rest that does not stay `from` where it is: it dropped or bounced off. `None`: physics moves it there.
     fn fallen(&self, _world: &World, _worldspace: &WorldspaceId, _from: &WorldTransform) -> Option<WorldTransform> {

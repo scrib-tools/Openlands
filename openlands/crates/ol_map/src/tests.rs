@@ -4,9 +4,9 @@
 #![expect(clippy::cast_precision_loss, reason = "small test counts")]
 
 use glam::Vec2;
-use sf_ids::PlayerId;
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_tunables::{SetBy, Tunables};
+use ol_ids::PlayerId;
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_tunables::{SetBy, Tunables};
 
 use crate::*;
 

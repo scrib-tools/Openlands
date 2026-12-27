@@ -33,7 +33,7 @@ const SAMPLE: &str = r#"{
 }"#;
 
 fn temp_dir(tag: &str) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(format!("sf_worldgen_roads_{tag}_{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ol_worldgen_roads_{tag}_{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
@@ -271,13 +271,13 @@ fn degenerate_segment_gives_empty_ribbon() {
     assert!(r.chunks.is_empty() && r.spans.is_empty());
 }
 
-/// Prints the ribbon size of a real network: `SF_ROADS_GUIDE=<guide dir> cargo test -p sf_worldgen roads_measure
+/// Prints the ribbon size of a real network: `OL_ROADS_GUIDE=<guide dir> cargo test -p ol_worldgen roads_measure
 /// -- --ignored --nocapture`.
 #[test]
 #[ignore = "measurement: ribbon vertex/chunk counts and build time of a real roads.json"]
 fn roads_measure() {
-    let Ok(dir) = std::env::var("SF_ROADS_GUIDE") else {
-        eprintln!("SF_ROADS_GUIDE unset");
+    let Ok(dir) = std::env::var("OL_ROADS_GUIDE") else {
+        eprintln!("OL_ROADS_GUIDE unset");
         return;
     };
     let net = RoadNetwork::read(Path::new(&dir)).unwrap().expect("roads.json");

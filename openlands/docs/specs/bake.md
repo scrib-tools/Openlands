@@ -2,14 +2,14 @@
 
 Status: agreed (2026-10-11); built (M2). "Inventory" and "What bakes when" drafted 2026-11-11 (bake-policy), owner
 questions open at the end.
-Crates: `sf_bake` (new, Bevy-free: step graph, cache, CLI helpers),
-`sf_model` (new, Bevy-free: neutral model and the `.sfmesh` container),
-`sf_model_bevy` (new: `.sfmesh` asset loader and the `baked://` asset source)
+Crates: `ol_bake` (new, Bevy-free: step graph, cache, CLI helpers),
+`ol_model` (new, Bevy-free: neutral model and the `.sfmesh` container),
+`ol_model_bevy` (new: `.sfmesh` asset loader and the `baked://` asset source)
 
 <!-- agent-summary -->
 > **Agent summary (2026-11-11).** Built: step graph, content-addressed cache with traces, planner on rayon, CLI helpers, `.sfmesh`, `baked://` source. Policy ("What bakes when"): four tiers, runtime / setup bake / incremental at start / never lazy; every derived artifact is in "Inventory" with its cost, class (gameplay or presentation) and what happens when it's missing. Budget: first bake <= 3 min on the owner's laptop (ceiling 5), then nothing at start; a mod change rebakes only what it touches, behind the start screen, never in play.
-> Crates / key types: `sf_bake` (Bevy-free), `sf_model`, `sf_model_bevy`; `BakeStep` (`ID`, `VERSION`, `plan`, `run`). Decisions: constructive-trace build system over a blake3 object store, LZ4 objects; Bevy `AssetProcessor` is not the engine; one append-only trace log (was one file per trace until 2026-11-11); meshopt for LODs. Co-op compares a gameplay digest, never files.
-> Read next: "Inventory"; "What bakes when"; "Data model" for keys and traces; "Execution" for scheduling and the concurrency rule; `bake-mesh-cook.md`; game side `bevyrrowind/docs/specs/bake-adapter.md` "What bakes when (Morrowind)"; "Gaps and owner questions".
+> Crates / key types: `ol_bake` (Bevy-free), `ol_model`, `ol_model_bevy`; `BakeStep` (`ID`, `VERSION`, `plan`, `run`). Decisions: constructive-trace build system over a blake3 object store, LZ4 objects; Bevy `AssetProcessor` is not the engine; one append-only trace log (was one file per trace until 2026-11-11); meshopt for LODs. Co-op compares a gameplay digest, never files.
+> Read next: "Inventory"; "What bakes when"; "Data model" for keys and traces; "Execution" for scheduling and the concurrency rule; `bake-mesh-cook.md`; game side `scrib/docs/specs/bake-adapter.md` "What bakes when (Morrowind)"; "Gaps and owner questions".
 <!-- /agent-summary -->
 
 ## Goal
@@ -24,7 +24,7 @@ full profile (vanilla + expansions, everything in "Inventory") targets **≤ 3 m
 laptop (Ryzen 7 7435HS 8C/16T, RTX 4060 Laptop, NVMe). It was 2 min on an "RTX 3070-class" machine (2026-10-11), but
 measured products already take ~1.5 min with navmesh, static scene and warm-up to come (owner question 1). Then a
 start bakes nothing; a mod change or game update re-bakes only what it touches. A step that would break the budget
-moves to the GPU or gets cheaper; per-step timings are an `sf_diag` gate, and a breach is a bug.
+moves to the GPU or gets cheaper; per-step timings are an `ol_diag` gate, and a breach is a bug.
 
 Baking exists to make the runtime faster and prettier. Anything that costs
 frame time at runtime and can be precomputed within the budget is
@@ -75,7 +75,7 @@ object hash. Params: settings that change the output.
 the static key, the dynamic inputs read during `run` with their fingerprints, and the output object hash; a hit
 when the static key matches and every dynamic input still has its fingerprint.
 
-**Store**, under a game-chosen cache root (never inside a mod folder; Morrowind: `%LOCALAPPDATA%/bevyrrowind/bake`):
+**Store**, under a game-chosen cache root (never inside a mod folder; Morrowind: `%LOCALAPPDATA%/scrib/bake`):
 `objects/ab/cdef…` (blake3-addressed, LZ4 via `lz4_flex` unless already compressed: decode speed over ratio, since
 streaming reads them in play); `traces.log` (every trace in one append-only log, last record per key wins, loaded into memory on first use, compacted when half dead; Ninja `.ninja_log` / Bazel action cache; legacy `traces/<step>/` files are read and migrated, 2026-11-11 NV4f);
 `profiles/<profile>.manifest` ((step, subject) → object, loaded once at startup) and `.fingerprint` beside it;
@@ -88,7 +88,7 @@ example `lod/<model path>/<n>.sfmesh`). If the VFS has a file there, that
 file *is* the product, fingerprinted like any input. Mods can ship
 hand-made LODs.
 
-**`sf_model`** (Bevy-free) is the neutral model importers produce and steps consume; `.sfmesh` is its cooked
+**`ol_model`** (Bevy-free) is the neutral model importers produce and steps consume; `.sfmesh` is its cooked
 container (LOD table, meshopt-encoded streams); `ModelImporter` maps legacy formats into it:
 [history](archive/bake-history.md#sf_model-and-modelimporter-moved-2026-11-11-bake-policy).
 
@@ -101,26 +101,26 @@ Every derived artifact, 2026-11-11. Costs: cold, release, owner's laptop, 16 thr
 (dev-loop 2026-10-12 and later per-system runs; CPU-s = step time summed over threads). Class: **G** gameplay (the
 simulation reads it; co-op peers must agree), **P** presentation (may differ per machine). "If missing" is the
 runtime's behaviour when the product is absent or stale ("Missing or stale at runtime"). Every built step runs in
-`bevyrrowind bake` today; exceptions are in italics.
+`scrib bake` today; exceptions are in italics.
 
-**Baked products (`sf_bake` steps).**
+**Baked products (`ol_bake` steps).**
 
 | Artifact (steps) | Crate | Input → output | Cold cost | Disk | Invalidated by | Class | If missing |
 |---|---|---|---|---|---|---|---|
-| Model info, cooked meshes + LODs (`model.info`, `mesh.cook`, `mesh.rest`, `mesh.rig`) | `sf_model`, importer `mw_bake` | model file → bounds/flags; `.sfmesh` LOD chain; skinned rest/rig | 22.4 s wall with collision (`mesh.cook` 27.8 CPU-s) | in the 793 MB below | model bytes, importer + step version | P (bounds feed the index) | runtime NIF import, LOD0 (built) |
-| Static collision (`collision.cook`) | `sf_controller`, rules `mw_bake::collision` | collision node / LOD1 → collision source | 2.8 CPU-s | small | model bytes, rules version | G | runtime path unverified: treat as required |
-| Item bodies, supports, settle check (`body.cook`, `support.cook`, `items.check`) | `sf_physics`, `mw_bake::body` | item models, placements → convex bodies, support data, settle report | unmeasured | unmeasured | models, placements | G | required |
-| Ragdolls (`ragdoll.cook`) | `sf_ragdoll` | skeleton + parts → ragdoll | 9 ms median per part | small | skeleton, rules | G | ragdoll off (corpse plays death clip) |
-| World index (`world.region/layout/page/dir`) | `sf_world` | placement records + bounds → 1 km pages, door links | 3.0 s (source 0.58 + index 2.4) | small | placements, `model.info` | G | required: exterior can't stream (built: error) |
-| Terrain (`terrain.tile/pyramid/macro/layer_table/layers`) | `sf_terrain` | heights + layers + textures → tiles, pyramid, macro albedo, KTX2 arrays | 6.2 s wall (CPU: pyramid 24.4, tile 11.7, macro 10.7) | in 793 MB | land records, layer textures, quality tier | heights G, layers P | required |
-| RT terrain proxy (`terrain.rt_proxy`) | `sf_terrain` | tile → static mesh | 8.7 CPU-s | small | tile | P (Ultra) | Solari without terrain |
-| Far field (`lod.policy/impostor/node/near/dir`) | `sf_lod` | models + placements → L1-L3 proxies, impostor atlases, near buckets, lights | 15.2 s (CPU: policy 12.5, impostor 5.5) | ~230 MiB meshes + 80 MiB RGBA8 atlases | placements, models, versions (no preset: J1) | P | no distant land |
-| Static scene (`scene.chains`, `scene.cells`) *(built, not wired (scene-coord C1))* | `sf_scene`, `mw_bake::scene` | static placements → per-cell instance tables + chains | unmeasured | ~80 B/instance + chains | placements, cooked meshes, material keys | P | statics as entities (today's path) |
-| Animation (`skeleton.cook`, `rig.profile`, `anim.cook`, `anim.retarget`, `animgraph.compile`, `mw.anim.groups`, `mw.anim.source_clips`) *(tests bake their own cache)* | `sf_anim`, `sf_anim_graph`, `mw_bake::anim` | skeletons, KF files, graphs, BYO clip libraries → clips, compiled graphs | 9.0 s wall (was 13.5) | unmeasured | KF/skeleton bytes, graph files, BYO library contents | G (root motion, hit windows) | required |
+| Model info, cooked meshes + LODs (`model.info`, `mesh.cook`, `mesh.rest`, `mesh.rig`) | `ol_model`, importer `mw_bake` | model file → bounds/flags; `.sfmesh` LOD chain; skinned rest/rig | 22.4 s wall with collision (`mesh.cook` 27.8 CPU-s) | in the 793 MB below | model bytes, importer + step version | P (bounds feed the index) | runtime NIF import, LOD0 (built) |
+| Static collision (`collision.cook`) | `ol_controller`, rules `mw_bake::collision` | collision node / LOD1 → collision source | 2.8 CPU-s | small | model bytes, rules version | G | runtime path unverified: treat as required |
+| Item bodies, supports, settle check (`body.cook`, `support.cook`, `items.check`) | `ol_physics`, `mw_bake::body` | item models, placements → convex bodies, support data, settle report | unmeasured | unmeasured | models, placements | G | required |
+| Ragdolls (`ragdoll.cook`) | `ol_ragdoll` | skeleton + parts → ragdoll | 9 ms median per part | small | skeleton, rules | G | ragdoll off (corpse plays death clip) |
+| World index (`world.region/layout/page/dir`) | `ol_world` | placement records + bounds → 1 km pages, door links | 3.0 s (source 0.58 + index 2.4) | small | placements, `model.info` | G | required: exterior can't stream (built: error) |
+| Terrain (`terrain.tile/pyramid/macro/layer_table/layers`) | `ol_terrain` | heights + layers + textures → tiles, pyramid, macro albedo, KTX2 arrays | 6.2 s wall (CPU: pyramid 24.4, tile 11.7, macro 10.7) | in 793 MB | land records, layer textures, quality tier | heights G, layers P | required |
+| RT terrain proxy (`terrain.rt_proxy`) | `ol_terrain` | tile → static mesh | 8.7 CPU-s | small | tile | P (Ultra) | Solari without terrain |
+| Far field (`lod.policy/impostor/node/near/dir`) | `ol_lod` | models + placements → L1-L3 proxies, impostor atlases, near buckets, lights | 15.2 s (CPU: policy 12.5, impostor 5.5) | ~230 MiB meshes + 80 MiB RGBA8 atlases | placements, models, versions (no preset: J1) | P | no distant land |
+| Static scene (`scene.chains`, `scene.cells`) *(built, not wired (scene-coord C1))* | `ol_scene`, `mw_bake::scene` | static placements → per-cell instance tables + chains | unmeasured | ~80 B/instance + chains | placements, cooked meshes, material keys | P | statics as entities (today's path) |
+| Animation (`skeleton.cook`, `rig.profile`, `anim.cook`, `anim.retarget`, `animgraph.compile`, `mw.anim.groups`, `mw.anim.source_clips`) *(tests bake their own cache)* | `ol_anim`, `ol_anim_graph`, `mw_bake::anim` | skeletons, KF files, graphs, BYO clip libraries → clips, compiled graphs | 9.0 s wall (was 13.5) | unmeasured | KF/skeleton bytes, graph files, BYO library contents | G (root motion, hit windows) | required |
 | Legacy scripts (`mwscript.translate`, `mwscript.coverage`) | `mw_bake::script` | MWScript + dialogue results → Luau + bytecode | gate ≤ 2 s, unmeasured | small | script records, translator version | G | required |
-| De-lit albedo + alpha classes (`texture.roles`, `texture.delight(.index)`, `texture.alpha_class(.index)`) | `mw_bake::delight`, `sf_texture` | albedo textures → de-lit BC7 KTX2 with coverage mips | 34 s wall (395 CPU-s) | unmeasured (estimate 0.3-0.6 GB) | texture bytes, strength, cutoff, algorithm version | P | originals (built: fingerprint-gated layer) |
-| Navmesh (`nav.tiles`, `nav.links`, `nav.routes`) *(framework steps built NV4a; game wiring NV4b)* | `sf_nav_bake` | cooked collision + terrain + water + doors → Detour tiles, links, route graph | estimate 30-60 s, both classes (NV4 measures) | unmeasured | collision products, heights, door records, class config | G | AI without navmesh (nav.md must define: pathgrid or direct steer) |
-| Map tiles (`map.tiles`) *(planned, MAP2a/b)* | `sf_map_bake`, `mw_bake` | terrain height pyramid + layer colour + water mask + route graph + place footprints → BC7 KTX2 tile pyramid per map layer | target 5 s wall | ~52 MiB per 50 km layer (`map.bake.max_mib`) | terrain, water, routes, places, `MapStyle`, step version | P | no world map (screen shows places only) |
+| De-lit albedo + alpha classes (`texture.roles`, `texture.delight(.index)`, `texture.alpha_class(.index)`) | `mw_bake::delight`, `ol_texture` | albedo textures → de-lit BC7 KTX2 with coverage mips | 34 s wall (395 CPU-s) | unmeasured (estimate 0.3-0.6 GB) | texture bytes, strength, cutoff, algorithm version | P | originals (built: fingerprint-gated layer) |
+| Navmesh (`nav.tiles`, `nav.links`, `nav.routes`) *(framework steps built NV4a; game wiring NV4b)* | `ol_nav_bake` | cooked collision + terrain + water + doors → Detour tiles, links, route graph | estimate 30-60 s, both classes (NV4 measures) | unmeasured | collision products, heights, door records, class config | G | AI without navmesh (nav.md must define: pathgrid or direct steer) |
+| Map tiles (`map.tiles`) *(planned, MAP2a/b)* | `ol_map_bake`, `mw_bake` | terrain height pyramid + layer colour + water mask + route graph + place footprints → BC7 KTX2 tile pyramid per map layer | target 5 s wall | ~52 MiB per 50 km layer (`map.bake.max_mib`) | terrain, water, routes, places, `MapStyle`, step version | P | no world map (screen shows places only) |
 | Reserved: pipeline warm-up *(not built (first-sight specialisation))* | wgpu / Bevy, `pipeline-warmup.md` (parallel session) | material/mesh key catalog → driver pipeline blobs | unmeasured; budget slot 20 s | per GPU | GPU, driver, wgpu version, shader set, material catalog | P, per machine | compile on first sight (hitch) |
 | Planned, unbuilt | | shoreline field (water M6), erosion and PBR maps (M7) | | | | P | |
 
@@ -131,14 +131,14 @@ and scripts are not in that number.
 
 | Artifact | Where | Cost | Why not baked |
 |---|---|---|---|
-| Record database, load order merge, VFS index | `sf_mods`, `sf_records`, `sf_vfs` | 0.27 s at load | cheap; the fingerprint that keys every bake comes from here |
-| Profile fingerprint | `sf_mods` + `filehash.memo` | stats only when unchanged | it is the cache check |
-| Native Luau scripts | `sf_script` | µs per file at load | cheaper than a cache read (mods.md) |
+| Record database, load order merge, VFS index | `ol_mods`, `ol_records`, `ol_vfs` | 0.27 s at load | cheap; the fingerprint that keys every bake comes from here |
+| Profile fingerprint | `ol_mods` + `filehash.memo` | stats only when unchanged | it is the cache check |
+| Native Luau scripts | `ol_script` | µs per file at load | cheaper than a cache read (mods.md) |
 | Audio | `bevy_audio` | decoded while playing | streaming decode is the industry default for music and VO |
-| Video (Bink) | `sf_video` | decoded while playing | |
+| Video (Bink) | `ol_video` | decoded while playing | |
 | GI | `gi.md` | per frame | dynamic probes, nothing bakes (owner 2026-11-01) |
 | Character outfits (merged bodies) | `character.md` | per spawn, in-memory LRU | combinatorial; pre-baking common outfits is character.md question 3 |
-| Nav runtime patches (door flags, later TileCache carves) | `sf_nav` | per event, budgeted | nav.md: patches are not "baking during play" |
+| Nav runtime patches (door flags, later TileCache carves) | `ol_nav` | per event, budgeted | nav.md: patches are not "baking during play" |
 | Other textures (normal, glow, non-de-lit albedo) | Bevy loader | at load | **gap**: uncompressed TGA/DDS upload as RGBA8; designed as `texture.cook` in [textures.md](textures.md) §5 (gap 8) |
 
 ## What bakes when
@@ -146,7 +146,7 @@ and scripts are not in that number.
 **Tiers.**
 
 1. **Runtime** (the table above): cheap, per-instance, per-frame or per-machine-state work. Never cached on disk.
-2. **Setup bake**: every product in "Inventory", baked once per profile on the setup screen (`bevyrrowind/docs/specs/setup.md`)
+2. **Setup bake**: every product in "Inventory", baked once per profile on the setup screen (`scrib/docs/specs/setup.md`)
    before the main menu. There is no "lazy" product class and no "bake only if the preset needs it" class: the
    products are preset-independent (far field J1, LOD selection, mip choice are runtime choices), so a preset change
    never bakes. The few bake params (de-light strength, terrain layer size) change only from an Options control that
@@ -198,7 +198,7 @@ are inputs), file bytes, game data version (content hashes; no version string), 
 versions (object format versions included), bake params. A code change without a `VERSION` bump goes unnoticed
 (gap 7; UE's version GUIDs share the failure mode).
 
-**Progress reporting.** The plan pass knows every product before it runs, so `sf_bake` emits
+**Progress reporting.** The plan pass knows every product before it runs, so `ol_bake` emits
 `BakeEvent::{Planned { step, total }, Done { step, built }, Failed { step, subject, error }, Phase(name)}` on a
 channel the setup screen polls (Bevy-free core, thin UI): one bar weighted by expected cost (`stats/<step>.ron`,
 defaults from the table above), per-phase rows, an ETA, "Cancel". Cancel is safe and resumable (atomic writes: a
@@ -241,7 +241,7 @@ Earlier pipeline comparison (J9): [history](archive/bake-history.md#industry-com
 
 Albedo painted for renderers without bounce light carries baked shading that GI lights twice; the bake divides it
 out (owner 2026-11-05: on by default, strength 0.5; research `docs/research/delighting-2026-11-05.md`). Port of
-openmw-rtx `ShadingMap` (commit `f2f8b2d`) in `sf_texture::delight`: a blurred 32x32 luminance grid per texture,
+openmw-rtx `ShadingMap` (commit `f2f8b2d`) in `ol_texture::delight`: a blurred 32x32 luminance grid per texture,
 divided out at the chosen strength. Algorithm, limits and cost: [history](archive/bake-history.md#de-lighting-algorithm-moved-2026-11-11-bake-policy).
 
 Products (`texture.roles`, `texture.delight`, `texture.delight.index`, BC7 KTX2 with coverage-preserving mips via
@@ -255,7 +255,7 @@ de-lit, cold 34 s wall (395 CPU-s), warm 0.5 s.
   dependency-counting scheduler (cargo's job queue; Bazel and Buck2 never park a worker on an unfinished
   dependency). Dynamic reads resolve inline; cycles are errors; a failed product doesn't stop unrelated ones.
 - **Concurrency (rule, 2026-10-12).** Nothing in a bake blocks on work that runs on the rayon pool (a worker waiting
-  in `join` steals jobs that may wait on its lock: the `animcook` deadlock, `sf_bake/tests/concurrency.rs`). A
+  in `join` steals jobs that may wait on its lock: the `animcook` deadlock, `ol_bake/tests/concurrency.rs`). A
   product's slot is never waited on (the thread builds it itself; `StepStats::duplicates` counts these); inputs are
   fingerprinted sequentially; step memos block only on sequential initializers. Full rule:
   [history](archive/bake-history.md#concurrency-rule-full-text-moved-2026-11-11-bake-policy).
@@ -263,7 +263,7 @@ de-lit, cold 34 s wall (395 CPU-s), warm 0.5 s.
   session: a host may run independent chains at once, each on its own thread outside the pool (`std::thread::scope`). All
   share the pool, so it gains only while a chain works on its own thread or ends in one long product (`docs/ledger/build.md`
   2026-12-23), not for two wide chains or products that wait on the disk. A chain starts after those it reads from have
-  ended. A retry after a disk fault forgets only what its own call met. `sf_bake::run_chains` runs a list of named chains,
+  ended. A retry after a disk fault forgets only what its own call met. `ol_bake::run_chains` runs a list of named chains,
   each after those it names, at most `bake.chains_at_once` at once (4; 1 = one after another in the order of the list, the
   A/B arm; not in the stamp). The game's bake uses it: `mw_boot_bevy/src/bake.rs` `run` has the list and why each waits.
 - **Memory of overlaps** (by reading, 16 threads). `terrain.layers` holds its layers while its threads take other work, so
@@ -271,11 +271,11 @@ de-lit, cold 34 s wall (395 CPU-s), warm 0.5 s.
   four floats a texel, the chain and the blocks: some 32 bytes a texel, 130 MiB at 2048², 530 MiB at 4096², on 16 threads
   2.1 and 8.3 GiB. Together over 8 GiB with 4096² packs: the textures wait for the ground. Beside navmesh (caches of
   288 MiB, tiles of one thread each) and items the threads are shared, not added.
-- **Nothing changed** (2026-12-23, `sf_bake::finish`). A host that can name everything its bake reads in one cheap digest
+- **Nothing changed** (2026-12-23, `ol_bake::finish`). A host that can name everything its bake reads in one cheap digest
   skips the traces: `profiles/<p>.finish` holds that stamp, the manifest's hash, the files beside the objects and what was
   refused, written last by a run without a failure and removed before the next one writes. The stamp holds the
   executable's hash, not the step versions: keys and plan parameters are code and bump none. Objects are listed, not read.
-- **Running a step over a finished bake** (`Baker::pin(steps, manifest, store)`, `sf_bake/src/pin.rs`): every product of
+- **Running a step over a finished bake** (`Baker::pin(steps, manifest, store)`, `ol_bake/src/pin.rs`): every product of
   those steps comes from that manifest and store, read by object name (its trace log is never opened), and is never
   produced; one the bake lacks is `BakeError::NotInBake`. The baker's own products and traces go to its own store, with
   the usual keys, so two processes never write one log. `product_inline` works on the calling thread alone. First user:
@@ -287,10 +287,10 @@ de-lit, cold 34 s wall (395 CPU-s), warm 0.5 s.
 - **Game start**: "What bakes when" (tiers 2-4, "Missing or stale at runtime").
 - **Pipeline warm-up**: owned by `pipeline-warmup.md` (research `../research/shader-precompile-2026-11-11.md`); this spec reserves its slot in the
   budget, its progress row on the setup screen and `gpu/<adapter key>/` in the store. Its key is the machine's
-  (GPU, driver, wgpu version, shader set, material catalog), not content, so it is not an `sf_bake` step.
+  (GPU, driver, wgpu version, shader set, material catalog), not content, so it is not an `ol_bake` step.
 - **Cold start** (WISHLIST §0: < 10 s after the first bake): load the manifest, validate traces through stat keys.
-- **Loading.** `sf_model_bevy`'s `baked://` asset source resolves (step, subject) through the manifest; not an
-  `sf_vfs` layer, so a re-bake swaps the manifest without rebuilding the VFS index.
+- **Loading.** `ol_model_bevy`'s `baked://` asset source resolves (step, subject) through the manifest; not an
+  `ol_vfs` layer, so a re-bake swaps the manifest without rebuilding the VFS index.
 
 ## Store layout: one file per product or packs
 
@@ -299,7 +299,7 @@ is not in our code or in Linux's file calls; if there is one, it is Windows' vir
 
 - **Rule, written before the numbers.** A product costs about 4 ms of a thread for its step plus the store. Packs are built when
   they take 10 % off: 0.4 ms of thread time a product. A cheaper cure with the same files when it takes 20 % off the store's own.
-- **Measured** (`sf_bake/src/store_layout_tests.rs`, sizes and their source there; 4-core Linux, ext4, files in the system's
+- **Measured** (`ol_bake/src/store_layout_tests.rs`, sizes and their source there; 4-core Linux, ext4, files in the system's
   cache, test build, median of 5 rounds: 50,000 products of 422 MB, then 250,000 of 2.1 GB).
 
   | 4 threads at work, µs of one a product | files, 50,000 | packs, 50,000 | files, 250,000 | packs, 250,000 |
@@ -323,7 +323,7 @@ is not in our code or in Linux's file calls; if there is one, it is Windows' vir
   16 threads. Other people's machines, not a measurement of ours.
 - **An older sign from the laptop itself** ("Gaps" 11, 2026-11-11): 48,000 files, 42 s of wall for 6 s of step CPU on one thread,
   so up to about 0.75 ms a file outside the steps, over the rule. It does not say how much of that is the scanner or reading.
-- **Settled on the laptop:** `STORE_LAYOUT_PRODUCTS=10000 cargo test -p sf_bake --lib store_layout --
+- **Settled on the laptop:** `STORE_LAYOUT_PRODUCTS=10000 cargo test -p ol_bake --lib store_layout --
   --ignored --nocapture`: its last line against 400 µs. Once more with `TEMP` in a folder the scanner leaves out: the difference
   is the scanner.
 - **What a crash leaves today.** A bake that dies leaves no half object under a name (temporary file, then rename), and no
@@ -357,7 +357,7 @@ is not in our code or in Linux's file calls; if there is one, it is Windows' vir
 
 ## Verification
 
-- Unit tests (`sf_bake`): hits, an invalidation matrix (file, record, param, version), early cut-off, dynamic reads,
+- Unit tests (`ol_bake`): hits, an invalidation matrix (file, record, param, version), early cut-off, dynamic reads,
   cycles, overrides, failure isolation, gc, stat memo, atomic writes:
   [list](archive/bake-history.md#unit-test-list-moved-2026-11-11-bake-policy).
 - Determinism: baking with 1 and N threads produces identical manifests. Planned: same gameplay digest on two machines.
@@ -365,7 +365,7 @@ is not in our code or in Linux's file calls; if there is one, it is Windows' vir
   `model.info`/`mesh.cook` and the index pages that reference it. The CLI
   prints the counts.
 - Budget gate: the full first bake on the owner's laptop finishes in ≤ 3 min (ceiling 5), per-step timings in
-  `sf_diag`; no-op bake ≤ 2.5 s (measured 1.75 s, 2026-10-12). Per-step numbers: `bevyrrowind/docs/specs/bake-adapter.md`;
+  `ol_diag`; no-op bake ≤ 2.5 s (measured 1.75 s, 2026-10-12). Per-step numbers: `scrib/docs/specs/bake-adapter.md`;
   the 2026-10-12 gate run is in the [history](archive/bake-history.md#dev-loop-gates-2026-10-12-moved-2026-11-11-bake-policy).
 - LOD quality: the CLI reports error and reduction per level. An
   LOD-colored debug view and crossfade screenshots in the viewer (owner's checks);
@@ -378,12 +378,12 @@ Decisions of 2026-10-11 (LOD0 cook for static models, one file per trace, LZ4, m
 
 Gaps (2026-11-11, found by this audit; log, don't chase):
 
-1. **No start check in the game.** `bevyrrowind` loads the manifest without comparing fingerprints
-   (`apps/bevyrrowind/src/main.rs` view/exterior options); only `mods` reports "stale". Tier 3 needs it.
+1. **No start check in the game.** `scrib` loads the manifest without comparing fingerprints
+   (`apps/scrib/src/main.rs` view/exterior options); only `mods` reports "stale". Tier 3 needs it.
 2. **Profile identity.** `mw_bake::profile_name` hashes only the install's archives and content files, so two
-   `sf_mods` profiles share one manifest and overwrite it; "switching back is instant" doesn't hold (bake-adapter.md).
+   `ol_mods` profiles share one manifest and overwrite it; "switching back is instant" doesn't hold (bake-adapter.md).
 3. Done 2026-12-23: independent chains run side by side ("Execution").
-4. **No progress events** in `sf_bake` (stats are printed at the end), and no per-step cost model.
+4. **No progress events** in `ol_bake` (stats are printed at the end), and no per-step cost model.
 5. **No `bake gc` subcommand** and no auto-gc (the live store grew to 2.5 GB by 2026-10-12).
 6. **No step class (G/P)** and no gameplay digest (co-op).
 7. **No golden-digest test per step** to catch a changed output without a `VERSION` bump.
@@ -392,7 +392,7 @@ Gaps (2026-11-11, found by this audit; log, don't chase):
    one served layer with de-light), [textures.md](textures.md) §5, slices T1-T3; residency (streaming) is §6 there.
 9. **Impostor atlases are RGBA8** (80 MiB): BC7 them ([textures.md](textures.md) slice T7).
 10. **Unmeasured**: cold input hashing, physics steps, scene cells, script translation, animation and de-light disk
-    sizes. A full `bevyrrowind bake --cache <empty>` on the owner's laptop with all steps records them.
+    sizes. A full `scrib bake --cache <empty>` on the owner's laptop with all steps records them.
 11. **Small-file I/O**: the store is one file per object and trace (48k files for 793 MB); with Defender the cold
     bake is I/O-bound (6 s of step CPU in a 42 s single-thread wall). If terrain, nav and scene push counts up, pack
     objects into append-only pack files (git-style) and batch trace writes. Designed, measured on Linux only: "Store layout".
@@ -400,7 +400,7 @@ Gaps (2026-11-11, found by this audit; log, don't chase):
 
 Left open by the work on the bake's speed (2026-12-23; from reading or made-up content, nothing timed on an install):
 
-13. **`lod.l1`** spends its time in the simplifier (`sf_lod`), not in decoding: the next place to look.
+13. **`lod.l1`** spends its time in the simplifier (`ol_lod`), not in decoding: the next place to look.
 14. **Navmesh tiles away from the start** still hold back "the game may start"; they can follow once play builds missing tiles.
 15. **`load_content`** was not touched: with many loose files the check "nothing changed" may take more than 3 s.
 16. **The "nothing changed" check** can miss a mod file edited through another hard link (size and date come from the folder's

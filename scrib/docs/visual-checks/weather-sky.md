@@ -2,38 +2,38 @@
 
 Open visual checks: weather, fog, clouds, sky, night sky, haze (WE, FG, SK, NS). Index and how-to: [`../visual-checks.md`](../visual-checks.md).
 
-## Distant shadows (superfargoth `weather/distant-shadows.md`, "Near-term visual fixes", bug A)
+## Distant shadows (openlands `weather/distant-shadows.md`, "Near-term visual fixes", bug A)
 
 The shadows session (2026-10-12) moved the sun's cascades to 504 m (2048² after shadows2; 4096² cost +1.4 ms)
 and added a terrain far shadow past them. Screenshots: `shots\shadows\`
 (`before_*`, `after_*`, `north_1830_on/off.png`). Cost measured +2.5 ms at
 1440p (over budget; being cut).
 
-## Sky (superfargoth `sky-lighting.md`)
+## Sky (openlands `sky-lighting.md`)
 
 ### SK-2: Night and moon
-- Kind: game location. Run: `.\bevyrrowind scene sky-night`
+- Kind: game location. Run: `.\scrib scene sky-night`
 - Look for: moonlit, readable night, not grey-washed; town lights carry it.
   Known: no stars (M6), the moon disk has no phase shape.
 - Status: deferred 2026-10-19 (phase0): recheck after the Phase 1 night brightness fix (LT-1 rejected).
 - Source: sky-lighting.
 
-## Clouds (superfargoth `weather/clouds.md`, "Clouds"; `.sessions/clouds.md`, `.sessions/clouds2.md`)
+## Clouds (openlands `weather/clouds.md`, "Clouds"; `.sessions/clouds.md`, `.sessions/clouds2.md`)
 
 Volumetric clouds are on by default in exteriors. `--clouds <name>` picks a genus (clear,
 fair, cumulus, stratocumulus, altocumulus, altostratus, cirrus, overcast, storm) or a
 Morrowind weather (cloudy, foggy, rain, thunderstorm, ashstorm, blight, snow, blizzard;
 each with its `Cloud Speed`); default fair. `--off clouds` drops them (the A/B). In the
 viewer, Shift+C toggles them (F10 until 2026-10-25) and C cycles the nine genera live. Hours: `[` `]` or `--hour`.
-Synthetic scene (no game data): `cargo run --release -p sf_atmos_bevy --example clouds --
---preset <genus> --scale 0.5 --view sky|sun|shadow|up` in superfargoth.
+Synthetic scene (no game data): `cargo run --release -p ol_atmos_bevy --example clouds --
+--preset <genus> --scale 0.5 --view sky|sun|shadow|up` in openlands.
 
 S1 rework (2026-10-13): cloud size and height both at half real scale (fair cumulus a few
 hundred meters wide, base 600 m), clouds move (Morrowind `Cloud Speed` x 10 m/s: cloudy
 20 m/s) and re-form, cloud shadows now actually reach the ground (the light texture was
 silently disabled), and the sun is fully hidden behind thick cloud.
 
-## Night sky and sun disk (superfargoth `sky-lighting.md` "Night sky and drawn bodies"; `.sessions/nightsky.md`)
+## Night sky and sun disk (openlands `sky-lighting.md` "Night sky and drawn bodies"; `.sessions/nightsky.md`)
 
 ### NS-2: Stars fade in at dusk (`scene ns-dusk-stars`)
 - Kind: game location. Procedural star field (framework), hidden by the sky's brightness, the atmosphere near the
@@ -65,7 +65,7 @@ silently disabled), and the sun is fully hidden behind thick cloud.
 - Owner 2026-11-17 (Balmora from 22:00, clock running): Masser only appears ~02:30, already high; near the horizon its
   disk is invisible but its light (the halo at that spot) shows; no Secunda. Cause (code, not render order): the disk's
   opacity is OpenMW's `earlyMoonShadowAlpha` (`mw_weather/src/moons.rs:457`): hidden below `Fade End Angle` (Masser 40°,
-  Secunda 30°), plain disk up to 50°; the moon's light and atmosphere halo (`sf_sky_bevy` moon light) ignore that alpha.
+  Secunda 30°), plain disk up to 50°; the moon's light and atmosphere halo (`ol_sky_bevy` moon light) ignore that alpha.
   Status: failed (disk/halo mismatch; Secunda not seen). Design question to the owner: moons from the horizon (modern)
   vs OpenMW's fade (classic preset). Owner 2026-11-17: visible from the horizon (DECISIONS.md); OpenMW fade only for Classic.
   Next slice: drop the horizon fade from the modern moon alpha (keep the daytime fade), check the halo and disk agree; and
@@ -79,8 +79,8 @@ silently disabled), and the sun is fully hidden behind thick cloud.
   never jumps or pops. Also `scene ns-moons-quarter` (Secunda high, half lit). Status: awaiting owner.
 - Owner 2026-11-17 (NS-3b run, Balmora day 173 03:30): Secunda finally seen, very faint (the night reads too bright, a
   "day for night" look). Masser's glow is white, should take the texture's reddish colour; Secunda has no glow at all.
-  Cause (code): the glow is Bevy's atmosphere scattering the single `MoonLight` (`sf_sky_bevy/src/lib.rs:501`), which
-  points at the brightest moon only (`sf_sky/src/sky.rs:361` `moonlight`) and is coloured by the weather's moonlight hue,
+  Cause (code): the glow is Bevy's atmosphere scattering the single `MoonLight` (`ol_sky_bevy/src/lib.rs:501`), which
+  points at the brightest moon only (`ol_sky/src/sky.rs:361` `moonlight`) and is coloured by the weather's moonlight hue,
   not the moon. Status: moonrise confirmed; glow failed (colour, Secunda); night brightness logged (separate).
 - Fix 2026-11-17 (NS-3c, dev build): each moon draws its own small glow in the night pass (as the sun glare), hue = its phase
   texture's alpha-weighted average (a texture mod changes it), strength = its own light at this phase x transmittance
@@ -106,23 +106,23 @@ silently disabled), and the sun is fully hidden behind thick cloud.
   objectionable (fix: moonlit cirrus fill, or fading the high layer at night).
 - Source: nightsky.
 
-## Haze and dust (superfargoth `weather/distant-shadows.md` "Aerial perspective and haze" N1/N2; ROADMAP M6 F1; `.sessions/m6-f1.md`)
+## Haze and dust (openlands `weather/distant-shadows.md` "Aerial perspective and haze" N1/N2; ROADMAP M6 F1; `.sessions/m6-f1.md`)
 
 The `--clouds` weather now also sets the atmosphere's aerosol haze and an absorbing dust/ash term (table in
 `weather-adapter.md` "Haze and dust"); `--haze <x>` and `--dust <x>` fix them for A/B. The C key's genera use the
 fair-weather look. Near fog, ground fog banks and god rays are F2/F3, not this check.
 
 ### WE-5: Ash/blight storm ignores terrain and objects, wrong direction (owner report)
-- Kind: game location. Run: `.\bevyrrowind scene summit-vivec` (or any ashstorm/blight weather near Red Mountain).
+- Kind: game location. Run: `.\scrib scene summit-vivec` (or any ashstorm/blight weather near Red Mountain).
 - Seen by owner 2026-10-19 (round 3): the blight storm (maybe other weather effects too) is not occluded by terrain or
   objects: it draws over them. Also the ash storm should blow from Red Mountain (Morrowind storms have a source;
   we2b already derives the summit storm source from LAND), which it doesn't seem to.
 - Also (owner 2026-10-19, round 6): in some weathers the clouds extend very high into the sky (deck base/thickness, WE4b local heights?).
 - Status: occlusion part fixed, awaiting owner (storm-occlusion 2026-10-25). Cause (owner 2026-10-21, confirmed in code):
   the map always looked straight down and terrain was opted out, so nothing upwind sheltered near-flat ash (fall 1 m/s).
-  Fix (`sf_precip_bevy` occlusion.rs): the map looks along the strongest kind's travel direction (never flatter than
+  Fix (`ol_precip_bevy` occlusion.rs): the map looks along the strongest kind's travel direction (never flatter than
   15°, lee ≈ 3.7 obstacle heights), eye 100 m upwind; terrain is an occluder again; rain stays ~top-down.
-  Check: `.\bevyrrowind scene wk-balmora --weather ashstorm` (A/B `--off precipocc`): street in the lee of houses
+  Check: `.\scrib scene wk-balmora --weather ashstorm` (A/B `--off precipocc`): street in the lee of houses
   and hills shows little/no ash, open ground and the `fg-redmtn-ashstorm` hillside (70 m up) still streak. Rain under
   roofs unchanged (`--weather rain`). Tall clouds fixed 2026-10-28 (render-opt: Morrowind storm cloud deck thickness capped to 1.6 km in `mw_weather/src/visual.rs`, plus dry-weather `PrecipOcclusion` skip), awaiting owner. Storm direction from Red Mountain: Phase 4.
 - Owner 2026-10-30 (`scene summit-vivec --weather ashstorm`): occlusion works. Too much shelter: on rugged ground you are
@@ -162,10 +162,10 @@ fair-weather look. Near fog, ground fog banks and god rays are F2/F3, not this c
 - Status: fog fix confirmed (owner 2026-11-06, `--hour 22`: "better"); causes 1 and 3 open.
 
 ### WE-10: Local storm seen from outside: cloud curtain and noisy border (owner 2026-11-06)
-- Kind: game location. Run: `.\bevyrrowind scene we3-ridge`, then BRP `bevyrrowind/set {"weather": "ashstorm", "region": "Ashlands Region", "transition_hours": 0}` (look north) or `"rain"` / `"thunderstorm"` in `"Ascadian Isles Region"` (look east/south-east).
+- Kind: game location. Run: `.\scrib scene we3-ridge`, then BRP `scrib/set {"weather": "ashstorm", "region": "Ashlands Region", "transition_hours": 0}` (look north) or `"rain"` / `"thunderstorm"` in `"Ascadian Isles Region"` (look east/south-east).
 - Seen: from outside, the storm is a wall from the deck down to the ground, cut by a straight vertical edge at the region border; the
   deck and the curtain's edges shimmer with dither noise on a still camera.
-- Cause (research `bevyrrowind/docs/research/cloud-weather-edges-2026-11-06.md`): 256 m border band cuts a solid deck; far shafts fill the
+- Cause (research `scrib/docs/research/cloud-weather-edges-2026-11-06.md`): 256 m border band cuts a solid deck; far shafts fill the
   whole region with the in-storm extinction (ash opaque ~300 m in); shape noise in height-fraction space stretches vertically;
   8 far steps up to 1.9 km long and a 50/50 cloud history leave the jitter unconverged. Over the far sea the curtain stops (as WE-7).
 - Look for, after the fix: the storm deck thins out over kilometres, rain hangs under the rain cells, no vertical wall, no shimmer.
@@ -192,7 +192,7 @@ fair-weather look. Near fog, ground fog banks and god rays are F2/F3, not this c
 
 ### FG-12: Sun glow shows through terrain (owner report)
 - Kind: game location (worldgen canyon, `view`, 18.09 h, High + DLSS). Look up a canyon at the low sun hidden behind the
-  ridge: a round warm glow sits on the shadowed rock face, centred on the hidden sun (ShareX `bevyrrowind_VAW8Nx8GCT.jpg`).
+  ridge: a round warm glow sits on the shadowed rock face, centred on the hidden sun (ShareX `scrib_VAW8Nx8GCT.jpg`).
 - Not the sky glare: `night.wesl` draws it at the far plane, depth-tested. Candidates, all unshadowed forward-lobe
   in-scatter toward the sun: (1) analytic fog past the froxel range adds `key_seen * fog_phase` with no visibility
   (`cloud_composite.wesl:152`); (2) Bevy's aerial perspective (stock, no sun shadowing); (3) froxel shadow term ~1
@@ -212,7 +212,7 @@ fair-weather look. Near fog, ground fog banks and god rays are F2/F3, not this c
 - S3a built 2026-11-22 (light shaft occlusion): same spot; the halo in front of the hidden sun should be gone, with a
   clean edge along the ridge line, and haze lit from the side unchanged. No visible rays yet (S3b). A/B: console
   `set sky.shafts.enabled false`; knobs `sky.shafts.*` (e.g. `occlusion`, `length`).
-- Owner 2026-11-22 (S3a, 18.79 h, ShareX `bevyrrowind_2bohrMdsQH.jpg`): "godrays are nice now", but a very dark disc
+- Owner 2026-11-22 (S3a, 18.79 h, ShareX `scrib_2bohrMdsQH.jpg`): "godrays are nice now", but a very dark disc
   surrounded by glow sits on the cliff where the sun hides. Cause (code): `render_sky` multiplies the whole aerial
   in-scatter (Rayleigh, multiple scattering, all of it) by `1 - 0.95 (1 - o) lobe`; o = 0 at the sun's spot, so all haze
   goes (dark hole), and the HG(0.8) lobe (~15 deg) is narrower than the real Mie halo, which stays outside it (ring).
@@ -313,11 +313,11 @@ fair-weather look. Near fog, ground fog banks and god rays are F2/F3, not this c
   against the sky (roofs, trees, poles)? 3. any new flicker along outlines while the camera turns?
 - Reach: headless `the_sky_shafts_switch_flips_the_sky_live` (sky shafts reach the sky's mask, on by default); shader
   tests `render_sky_compiles_with_and_without_the_light_shaft_occlusion`, `composite_reads_the_sun_visibility`; twin
-  `sf_atmos` `a_pixel_reads_texels_of_its_own_kind`. Status: failed (owner 2026-12-15: "it's not fixed, I think the
+  `ol_atmos` `a_pixel_reads_texels_of_its_own_kind`. Status: failed (owner 2026-12-15: "it's not fixed, I think the
   ground fog is the problem now"; the blocks are tile-sized steps on a bright band along a far ridge: BG-291 reopened).
 
 ### SW-7: Kick-up puffs in snow and ash (surface-weather.md W7)
-- Kind: game location. `powershell -File bevyrrowind/tools/run_dev.ps1 view "Skaal Village" --hour 12 --weather snow`, console
+- Kind: game location. `powershell -File scrib/tools/run_dev.ps1 view "Skaal Village" --hour 12 --weather snow`, console
   `surface set snow 1`; walk, then run, then sprint over open snow (third person), look at the feet. Ash: `view "Ghostgate"
   --hour 12 --weather ashstorm`, `surface set ash 1`. Night: same at `--hour 23`. A/B: restart with `--off kickup`.
 - Look for: each foot-down throws a small white-blue puff of powder (short arc, ~0.5 s, bigger when running); ash puffs are
@@ -361,7 +361,7 @@ fair-weather look. Near fog, ground fog banks and god rays are F2/F3, not this c
   Status: known bug (creatures), logged.
 
 ### SW-6: Knee-deep snow and footprints (surface-weather.md W6a prints + W6b raised geometry)
-- Kind: game location. `powershell -File bevyrrowind/tools/run_dev.ps1 view "Skaal Village" --hour 12 --weather snow`,
+- Kind: game location. `powershell -File scrib/tools/run_dev.ps1 view "Skaal Village" --hour 12 --weather snow`,
   console `surface set snow 1`; walk (third person) over open snowy ground, look back. `surface debug trails`: prints blue,
   lips red, ring edge purple; `surface debug off`. Live A/B: `off trails` / `on trails`, `off cover` / `on cover`.
 - Look for: the snow stands ~knee deep (0.45 m) over the ground within ~20 m, easing down to the ground by ~24 m (no
@@ -387,7 +387,7 @@ fair-weather look. Near fog, ground fog banks and god rays are F2/F3, not this c
 - Owner 2026-11-06 (after both fixes): resets still there (canopy shelter pops in/out near trees, see SW-5). Still only
   separate footprints: knee-deep characters should plough a continuous trail with their shins. Status: failed (resets,
   trails); ring edge and paving not reported.
-- Logged, not checked: the rain occlusion map (`sf_precip_bevy/src/occlusion.rs`) likely drops casters outside every
+- Logged, not checked: the rain occlusion map (`ol_precip_bevy/src/occlusion.rs`) likely drops casters outside every
   view the same way the shelter map did (fixed in 30319aa).
 - Fix 2026-11-15 (bugfix-11-15, raise only): the raise was coverage x amount x depth with coverage at the vertex (cobble/grout  heights averaged to their mean), so drift patches rose stones and all. Now raise = depth x saturate((amount - top)/(1 - top)),  top = the layer's 90th-percentile height (baked, terrain layer table v4) mixed with drift: snow fills the grout first (shading),  the ground rises only once the stones are buried. Look for: a terrain road at `surface set snow 0.4`: snow in the grout, stones  and feet at ground level; `snow 1`: the full knee-deep raise with prints. Status: raise awaiting owner (shelter resets: SW-5).
 - Owner 2026-11-16 (Skaal `surface set snow 1`): raise maybe: better (only snow rises), but it reads as an extruded mesh, a
@@ -401,7 +401,7 @@ fair-weather look. Near fog, ground fog banks and god rays are F2/F3, not this c
   trails (SW-8), ash depth, SW-6b drip lines.
 
 ### SW-5: Snow and ash cover (surface-weather.md W5)
-- Kind: game location. Ash: `powershell -File bevyrrowind/tools/run_dev.ps1 view "Ghostgate" --hour 12 --weather ashstorm`,
+- Kind: game location. Ash: `powershell -File scrib/tools/run_dev.ps1 view "Ghostgate" --hour 12 --weather ashstorm`,
   console `surface set ash 1` (full), `surface set ash 0.4` (thin), `surface clear`. Snow: `view "Skaal Village" --hour 12
   --weather snow`, `surface set snow 1` / `0.4`. P pauses the clock (cover melts or washes over game hours).
 - Look for: ground, roofs and flat tops of statics covered in the snow/ash look; steep slopes and walls bare (~37-63° fade);
@@ -467,7 +467,7 @@ fair-weather look. Near fog, ground fog banks and god rays are F2/F3, not this c
   (shelter offsets and resets gone). Open: ash in Ghostgate not rechecked; easing removal still to ask.
 
 ### WE-13: Local storm seen from outside (CW-1, distant-weather.md "CW-1 Storm shape"; follows WE-10)
-- Kind: game location. `bash bevyrrowind/tools/owner_launch.sh scene we3-ridge`, then BRP `bevyrrowind/set {"weather":
+- Kind: game location. `bash scrib/tools/owner_launch.sh scene we3-ridge`, then BRP `scrib/set {"weather":
   "thunderstorm", "region": "Ascadian Isles Region", "transition_hours": 0}` (look east/south-east) and `"ashstorm"` in
   `"Ashlands Region"` (look north); still camera, then pan slowly. A/B: relaunch with `--off stormshape` (old region column).
 - Look for: a storm cell with a ragged, cloud-shaped rain curtain hanging under its thick clouds, thinner toward the
@@ -489,7 +489,7 @@ fair-weather look. Near fog, ground fog banks and god rays are F2/F3, not this c
   between rain top and cloud); dry gaps still where the deck is thin. Status: confirmed with follow-up (owner 2026-11-13, we3-ridge thunderstorm: rain transition smooth walking in, the curtain is visible now, shimmer of objects behind the curtain much better with some left (later)).
 
 ### WE-15: Storm cloud shape (S3, clouds.md "Storm cloud shape"; follows WE-13 "cylinder")
-- Scene: `scene we3-ridge` at 14:00, then BRP `bevyrrowind/set {"weather":"thunderstorm","region":"Ascadian Isles Region",
+- Scene: `scene we3-ridge` at 14:00, then BRP `scrib/set {"weather":"thunderstorm","region":"Ascadian Isles Region",
   "transition_hours":0}`; look east/south-east. Still camera, then a slow pan. A/B: relaunch with `--off cbshape` (old profile).
 - Look for: towering, domed storm cells whose tops taper toward their rims, flat anvil shelves spreading near the top of
   the big cores, a ragged (wispy) base, sides that slope down at the region edge; not the footprint extruded straight up.
@@ -539,7 +539,7 @@ fair-weather look. Near fog, ground fog banks and god rays are F2/F3, not this c
   thin edges near the sun with `strong`; the sun-away side unchanged. Answer: keep strong (yes/no)?
 - Status: planned (after CL-5).
 
-## Exposure and tonemapping (superfargoth `exposure-tonemap.md`)
+## Exposure and tonemapping (openlands `exposure-tonemap.md`)
 
 ### EX-1: Night darkness, three arms (E0, launch flags only, no build)
 - Game location: `view "Balmora" --day 173 --hour 3.5 --weather clear`, clock paused (P); look at the street, the
@@ -657,12 +657,12 @@ weather against RDR2 references by live tuning.
 
 ## SW-PUD1: puddle level under the stone tops (owner 2026-12-15; `.sessions/puddle-level.md`)
 
-- Kind: game location (Caldera's streets are terrain: layers `WG_cobblestones` and `WG_mainroad_01`, both with a pack `_nh`; re-bake first so the layers carry the `_nh` height, TR-REL1). Run: `bash bevyrrowind/tools/owner_launch.sh view "Caldera" --hour 15 --weather rain`, console `surface set puddle 1` if the street is dry, stand on the cobbles at eye height and look down the street; the kit panel (Insert) of scene `tx2-west-gash` also carries the slider "Puddle level" (`surface.puddle.level_cap`), or set it in the console.
+- Kind: game location (Caldera's streets are terrain: layers `WG_cobblestones` and `WG_mainroad_01`, both with a pack `_nh`; re-bake first so the layers carry the `_nh` height, TR-REL1). Run: `bash scrib/tools/owner_launch.sh view "Caldera" --hour 15 --weather rain`, console `surface set puddle 1` if the street is dry, stand on the cobbles at eye height and look down the street; the kit panel (Insert) of scene `tx2-west-gash` also carries the slider "Puddle level" (`surface.puddle.level_cap`), or set it in the console.
 - What was built: the water level is capped under the tops (default 0.6 of the relief); terrain hollows lift the cap and flood the tops; slider 0..1.5 (1.5 = the old look).
 - Status: passed run 2 (owner 2026-12-15, scene `puddles`: all four questions yes, "everything looks great, well done"); run 1 failed ("water still covers everything and doesn't go in the cracks"), BG-296. Questions: (1) In rain on Caldera's cobbles, do the stone tops stand out of the water with the gaps shining? (2) Does a hollow in the road (a dip) still read as a puddle that covers the stones? (3) With the slider at 1.5 do the cobbles drown as before (proves the control)? (4) Is the default level about right, or which slider value do you want?
-- Run 2 (2026-12-15, **awaiting owner**): `bash bevyrrowind/tools/owner_launch.sh scene puddles` (console `surface set puddle 1` if the street is still dry). Built: the level is a share of the stones' own relief, wet stones keep their relief, only hollows over 10 cm flood. Panel: switch new / old film; old look = switch "old" and water level 1.5. Yes/no: the 4 questions in the kit. Reachable: `mw_exterior_bevy` `puddle_reach_tests` (ignored, needs the bake). Known: with ground relief raised the water surface still follows the stones.
+- Run 2 (2026-12-15, **awaiting owner**): `bash scrib/tools/owner_launch.sh scene puddles` (console `surface set puddle 1` if the street is still dry). Built: the level is a share of the stones' own relief, wet stones keep their relief, only hollows over 10 cm flood. Panel: switch new / old film; old look = switch "old" and water level 1.5. Yes/no: the 4 questions in the kit. Reachable: `mw_exterior_bevy` `puddle_reach_tests` (ignored, needs the bake). Known: with ground relief raised the water surface still follows the stones.
 
-### WE-27: Weather that travels (`scene level-weather-lab`; superfargoth `weather/patches.md`)
+### WE-27: Weather that travels (`scene level-weather-lab`; openlands `weather/patches.md`)
 - Kind: synthetic level, climates of its own (`levels/weather-lab.climates.ron`); off in the game (`weather.moving`). Camera `tower`, 10:00.
 - Do: panel (Insert), "Go to when the next one comes": rain, then thunderstorm, then fog; "Now" says what is over you. "Let one stand here"
   keeps one over you for four hours; three sliders change how often they come, their size and their speed. The camera

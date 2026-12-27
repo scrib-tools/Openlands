@@ -1,5 +1,5 @@
-//! Usable objects in the world that reacts (`superfargoth/docs/specs/fire-and-things.md`): joins `sf_reactions_bevy` (states and what
-//! meets them) and `sf_interaction_bevy` (verbs, breakables, lamps), which do not know each other. What happens is content.
+//! Usable objects in the world that reacts (`openlands/docs/specs/fire-and-things.md`): joins `ol_reactions_bevy` (states and what
+//! meets them) and `ol_interaction_bevy` (verbs, breakables, lamps), which do not know each other. What happens is content.
 //!
 //! - **A thing** ([`Thing`]) beside its `Reacts`: this carrier is that placed object.
 //! - **Tags**: the tag of a state that runs is a tag of the object, so a verb can ask `none: ["state.burning"]`.
@@ -17,15 +17,15 @@ use std::collections::BTreeMap;
 use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use glam::Vec3;
-use sf_coords::WorldPos;
-use sf_interaction::TagId;
-use sf_interaction_bevy::{
+use ol_coords::WorldPos;
+use ol_interaction::TagId;
+use ol_interaction_bevy::{
     DebrisSystems, DestroySystems, Destroyed, IndexChange, InteractionStateTags, InteractionSystems, LightChanged, LightRest, Lights, OutcomeRequested, PropDamage,
     SetLight,
 };
-use sf_reactions_bevy::{Carrying, ReactionSettings, ReactionSystems, Reacts, StatesChanged, Stimulus, Tell, Told, WorldRulesRes, Worn};
-use sf_world::PlacementId;
-use sf_world_bevy::{WorldPosOf, WorldspaceRegistry};
+use ol_reactions_bevy::{Carrying, ReactionSettings, ReactionSystems, Reacts, StatesChanged, Stimulus, Tell, Told, WorldRulesRes, Worn};
+use ol_world::PlacementId;
+use ol_world_bevy::{WorldPosOf, WorldspaceRegistry};
 
 mod stand;
 #[cfg(test)]
@@ -59,7 +59,7 @@ pub enum BurningThings {
     Follow,
 }
 
-/// On top of `SfReactionsPlugin` and `SfInteractionPlugin`.
+/// On top of `OlReactionsPlugin` and `OlInteractionPlugin`.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct BurningThingsPlugin;
 

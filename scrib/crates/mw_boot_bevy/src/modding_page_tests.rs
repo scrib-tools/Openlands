@@ -11,14 +11,14 @@ use bevy::picking::{InteractionPlugin, PickingPlugin};
 use bevy::prelude::*;
 use bevy::text::FontSource;
 use bevy_enhanced_input::prelude::EnhancedInputPlugin;
-use sf_tunables_bevy::{SetBy, Tunables, TunablesPlugin, Value};
-use sf_ui::SettingsStore;
-use sf_ui::backdrop::{BackdropFile, BackdropMode, pick_backdrop, picture_size};
-use sf_ui_bevy::{HudLayout, SfUiPlugin, UiScreenRoot, UiSettings, UiSettingsStore, UiTextPlugin};
-use sf_ui_css::{UiCssReport, UiCssState};
-use sf_ui_screens::hud::HudParts;
-use sf_ui_screens::{HudScreen, PauseMenuScreen, SfScreensPlugin};
-use sf_vfs::VfsPath;
+use ol_tunables_bevy::{SetBy, Tunables, TunablesPlugin, Value};
+use ol_ui::SettingsStore;
+use ol_ui::backdrop::{BackdropFile, BackdropMode, pick_backdrop, picture_size};
+use ol_ui_bevy::{HudLayout, OlUiPlugin, UiScreenRoot, UiSettings, UiSettingsStore, UiTextPlugin};
+use ol_ui_css::{UiCssReport, UiCssState};
+use ol_ui_screens::hud::HudParts;
+use ol_ui_screens::{HudScreen, PauseMenuScreen, OlScreensPlugin};
+use ol_vfs::VfsPath;
 
 use super::hud_part_mod_tests::CREST;
 use super::mod_tests::{choices, options, pick, with_a_mod};
@@ -29,7 +29,7 @@ const PAGE: &str = "../../../docs/wiki/engine/modding-the-interface.md";
 const FONTS: &str = ".ttf";
 const PICTURES: &str = ".png";
 /// How an address in a sheet starts.
-const SOURCE: &str = "sf_ui_content://";
+const SOURCE: &str = "ol_ui_content://";
 
 /// The fenced blocks of `page` by the file the line before each names, `` `mods/lantern/mod.toml`: ``. A block without such a line, or a
 /// file named twice, fails: nobody would test it.
@@ -54,8 +54,8 @@ fn media(text: &str) -> impl Iterator<Item = &str> {
 
 /// The page's mod, loaded. The page says which fonts and pictures it wants, not what is in them: a real font, and pictures whose header
 /// says 2560x1440.
-fn loaded(dir: &Path, blocks: &BTreeMap<String, String>) -> sf_mods::LoadedProfile {
-    let font = std::fs::read(sf_base::FRAMEWORK.dir().unwrap().join("framework/ui/fonts/fallback/DejaVuSans.ttf")).unwrap();
+fn loaded(dir: &Path, blocks: &BTreeMap<String, String>) -> ol_mods::LoadedProfile {
+    let font = std::fs::read(ol_base::FRAMEWORK.dir().unwrap().join("framework/ui/fonts/fallback/DejaVuSans.ttf")).unwrap();
     let mut picture = CREST.to_vec();
     picture[16..20].copy_from_slice(&2560u32.to_be_bytes());
     picture[20..24].copy_from_slice(&1440u32.to_be_bytes());
@@ -72,19 +72,19 @@ fn loaded(dir: &Path, blocks: &BTreeMap<String, String>) -> sf_mods::LoadedProfi
 }
 
 /// The stock screens, the HUD and the pause menu under the game's theme with the mod in the profile, as the game puts them together.
-fn app(loaded: &sf_mods::LoadedProfile) -> App {
+fn app(loaded: &ol_mods::LoadedProfile) -> App {
     let mut app = App::new();
     add_source(&mut app, loaded.vfs.clone());
     app.add_plugins((MinimalPlugins, TransformPlugin, AssetPlugin::default(), WindowPlugin::default(), ImagePlugin::default(), bevy::image::TextureAtlasPlugin))
         .add_plugins((bevy::text::TextPlugin, bevy::ui::UiPlugin, InputPlugin, PickingPlugin, InteractionPlugin, EnhancedInputPlugin))
-        .add_plugins((TunablesPlugin, SfUiPlugin, UiTextPlugin, SfScreensPlugin))
+        .add_plugins((TunablesPlugin, OlUiPlugin, UiTextPlugin, OlScreensPlugin))
         .init_resource::<ManualTextureViews>()
         .insert_resource(UiSettingsStore(SettingsStore::new(&options())));
     add(&mut app, &loaded.records);
-    app.world_mut().resource_mut::<UiCssSheets>().mods = sf_ui_css::mods_from_profile(loaded);
-    let values = sf_tunables_bevy::presets::mod_values(&loaded.records);
+    app.world_mut().resource_mut::<UiCssSheets>().mods = ol_ui_css::mods_from_profile(loaded);
+    let values = ol_tunables_bevy::presets::mod_values(&loaded.records);
     let values = values.iter().map(|(name, value, owner)| (name.as_str(), value, owner));
-    let refused = sf_tunables::presets::apply_mod_values(&mut app.world_mut().resource_mut::<Tunables>(), values);
+    let refused = ol_tunables::presets::apply_mod_values(&mut app.world_mut().resource_mut::<Tunables>(), values);
     assert!(refused.iter().all(|r| !r.contains("(mod lantern)")), "{refused:?}");
     let size = UVec2::new(1920, 1080);
     let computed = ComputedCameraValues { target_info: Some(RenderTargetInfo { physical_size: size, scale_factor: 1.0 }), ..default() };
@@ -165,13 +165,13 @@ fn the_theme(app: &mut App) {
 
 /// The part stands at the new distance from the edges (`values.ron`: 4 % of 1080), with its picture in the mod; the layout is one of the
 /// choices, moves it and the game's own parts.
-fn the_hud(app: &mut App, loaded: &sf_mods::LoadedProfile) {
-    use sf_ui::hud_layout::{Anchor9, HudShown, hud_layouts, hud_parts, place_of};
+fn the_hud(app: &mut App, loaded: &ol_mods::LoadedProfile) {
+    use ol_ui::hud_layout::{Anchor9, HudShown, hud_layouts, hud_parts, place_of};
     let near = |v: Val, to: f32| matches!(v, Val::Px(v) if (v - to).abs() < 0.51);
     let node = hud_part(app, "hud.lantern");
     assert!(near(node.right, 43.2) && near(node.top, 103.2), "{:?} {:?}", node.right, node.top);
     let parts = hud_parts(&loaded.records);
-    let Some(sf_ui::HudShows::Image(picture)) = &parts["hud.lantern"].shows else { panic!("no picture") };
+    let Some(ol_ui::HudShows::Image(picture)) = &parts["hud.lantern"].shows else { panic!("no picture") };
     assert!(loaded.vfs.contains(&VfsPath::new(picture).unwrap()), "{picture}");
 
     assert!(choices(app, "ui.hud.layout").contains(&("by_lamplight".to_owned(), "By lamplight".to_owned())), "{:?}", choices(app, "ui.hud.layout"));
@@ -189,8 +189,8 @@ fn the_hud(app: &mut App, loaded: &sf_mods::LoadedProfile) {
 }
 
 /// The background is the one both looks of the main menu take: there, wide enough, before the game's own.
-fn the_background(loaded: &sf_mods::LoadedProfile) {
-    let rows = sf_ui::backdrops(&loaded.records, &BTreeMap::new());
+fn the_background(loaded: &ol_mods::LoadedProfile) {
+    let rows = ol_ui::backdrops(&loaded.records, &BTreeMap::new());
     let files: Vec<BackdropFile> = rows
         .iter()
         .map(|row| match loaded.vfs.open(&VfsPath::new(&row.path).unwrap()) {
@@ -199,7 +199,7 @@ fn the_background(loaded: &sf_mods::LoadedProfile) {
             Err(_) => BackdropFile::Size(3840, 2160),
         })
         .collect();
-    let sharp = u32::try_from(sf_ui::backdrop::SHARP_PX.default_value()).unwrap();
+    let sharp = u32::try_from(ol_ui::backdrop::SHARP_PX.default_value()).unwrap();
     for mode in [BackdropMode::Automatic, BackdropMode::FirstFound] {
         let row = &rows[pick_backdrop(mode, &rows, &files, sharp).expect("a background")];
         assert_eq!(row.path, "ui/lantern/street.png", "{mode:?}");
@@ -231,7 +231,7 @@ fn every_example_of_the_modding_page_does_what_it_says() {
     let dir = tempfile::tempdir().unwrap();
     let loaded = loaded(dir.path(), &blocks);
     // That a mod changes a value of the game's is listed as a conflict, and is what it wants here.
-    let own = |i: &&sf_mods::ModIssue| i.mod_id.as_ref().is_some_and(|id| id.as_str() == "lantern") && !matches!(i.kind, sf_mods::IssueKind::RecordConflict { .. });
+    let own = |i: &&ol_mods::ModIssue| i.mod_id.as_ref().is_some_and(|id| id.as_str() == "lantern") && !matches!(i.kind, ol_mods::IssueKind::RecordConflict { .. });
     let faults: Vec<_> = loaded.report.issues.iter().filter(own).collect();
     assert!(faults.is_empty(), "{faults:?}");
     let mut app = app(&loaded);
@@ -251,5 +251,5 @@ fn the_examples_are_found_in_the_text() {
     assert_eq!(found, [("kite/a.css".to_owned(), "a {\n}\n".to_owned()), ("kite/b.ron".to_owned(), "[]\n".to_owned())].into());
     assert_eq!(blocks(&page.replace('\n', "\r\n")), found);
     assert!(std::panic::catch_unwind(|| blocks("Words:\n```css\na {}\n```\n")).is_err());
-    assert_eq!(media("src: url(\"sf_ui_content://ui/a.ttf\"); Image(\"ui/b.png\"), \"ui/c.css\"").collect::<Vec<_>>(), ["ui/a.ttf", "ui/b.png"]);
+    assert_eq!(media("src: url(\"ol_ui_content://ui/a.ttf\"); Image(\"ui/b.png\"), \"ui/c.css\"").collect::<Vec<_>>(), ["ui/a.ttf", "ui/b.png"]);
 }

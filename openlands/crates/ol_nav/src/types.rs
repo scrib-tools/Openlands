@@ -5,7 +5,7 @@
 //! leave memory (nav.md "Co-op and saves" rule 7), saves and the wire carry `Location`s.
 
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
-use sf_world::{Location, WorldspaceId};
+use ol_world::{Location, WorldspaceId};
 
 use crate::{LinkRules, NavError};
 
@@ -218,11 +218,11 @@ pub struct NavLinkId(pub u64);
 
 /// A doorway the bake gave its own polygons (nav.md "Doors"): the adapter's stable id (a hash of
 /// the door's record and placement), so the runtime door overlay finds its polygons. Joins the
-/// `sf_world::LinkId` ends with NV11.
+/// `ol_world::LinkId` ends with NV11.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct NavDoorId(pub u64);
 
-/// How an agent crosses an off-mesh link. `Door(LinkId)` arrives with `sf_world::LinkId` (NV11).
+/// How an agent crosses an off-mesh link. `Door(LinkId)` arrives with `ol_world::LinkId` (NV11).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum TraverseKind {
     Walk,

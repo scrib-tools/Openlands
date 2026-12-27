@@ -6,17 +6,17 @@
 //! (exposure-tonemap.md "Night darkness", slice E1), bound to the exterior's `SkyConfig` by
 //! [`add_night_tunables`]. The three calibration ones carry framework names but are declared here,
 //! with the game's values as their defaults, the way `mw_environment_bevy::quality_tunables` declares
-//! framework-named values: their framework home (`sf_sky_bevy`, which owns `SkyConfig`) doesn't
+//! framework-named values: their framework home (`ol_sky_bevy`, which owns `SkyConfig`) doesn't
 //! declare or bind them yet; once it does, these become the builtin mod's `sf.tunable` records.
 
 use bevy::light::GlobalAmbientLight;
 use bevy::prelude::*;
 use mw_world::{LightAnimation, LightInfo};
-use sf_sky_bevy::sf_sky::NIGHT_GLOW_RATIO;
-use sf_sky_bevy::{BudgetedShadow, GiSkipEmissive, ShadowReach, SkyConfig};
-use sf_tunables_bevy::overrides::Refusal;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Group, Id, Net, Scope, Source, Type, Unit, def};
-use sf_tunables_bevy::{OverrideRefusals, SetBy, TunableSystems, Tunables, TunablesAppExt};
+use ol_sky_bevy::ol_sky::NIGHT_GLOW_RATIO;
+use ol_sky_bevy::{BudgetedShadow, GiSkipEmissive, ShadowReach, SkyConfig};
+use ol_tunables_bevy::overrides::Refusal;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Group, Id, Net, Scope, Source, Type, Unit, def};
+use ol_tunables_bevy::{OverrideRefusals, SetBy, TunableSystems, Tunables, TunablesAppExt};
 
 /// Marks a model's `AttachLight` node.
 #[derive(Component, Clone, Copy, Debug, Default, Reflect)]
@@ -56,7 +56,7 @@ pub struct LightCalibration {
     /// map (lights.md "Reach follows shadow state", 2026-11-05): short, so an
     /// unshadowed lamp doesn't light the next room through the wall. `OpenMW`'s
     /// GL path uses 1.75, Clockwork 1.0; the budget blends between the two
-    /// reaches with the shadow fade ([`sf_sky_bevy::ShadowReach`]).
+    /// reaches with the shadow fade ([`ol_sky_bevy::ShadowReach`]).
     pub unshadowed_range_scale: f32,
     /// Ambient luminance for a white cell ambient color (nits).
     pub ambient_nits: f32,
@@ -138,17 +138,17 @@ impl Default for LightCalibration {
 
 impl LightCalibration {
     /// The exposure range every view keeps to: [`Self::exposure_floor_ev100`] up.
-    pub fn exposure_range(&self) -> sf_sky_bevy::sf_sky::ExposureRange {
-        sf_sky_bevy::sf_sky::ExposureRange { min_ev100: self.exposure_floor_ev100, ..Default::default() }
+    pub fn exposure_range(&self) -> ol_sky_bevy::ol_sky::ExposureRange {
+        ol_sky_bevy::ol_sky::ExposureRange { min_ev100: self.exposure_floor_ev100, ..Default::default() }
     }
 
     /// The exterior sky under this calibration: the exposure floor (the range's top stays), the
     /// night ambient floor and the moonlight. The floor's own curve fades out by -4°; the
     /// framework's dusk hold (`exposure.twilight.*`) keeps it on screen until the sky takes over.
-    pub fn apply_sky(&self, sky: &mut sf_sky_bevy::sf_sky::SkySettings) {
+    pub fn apply_sky(&self, sky: &mut ol_sky_bevy::ol_sky::SkySettings) {
         sky.exposure_range.min_ev100 = self.exposure_floor_ev100;
-        sky.ambient = sf_sky_bevy::sf_sky::KeyCurve::new(vec![(sf_sky_bevy::sf_sky::fill::NIGHT_DEG, self.night_ambient_nits), (-4.0, 0.0)]);
-        sky.moonlight = sf_sky_bevy::sf_sky::Moonlight { full_lux: self.full_moonlight_lux(), artistic: true };
+        sky.ambient = ol_sky_bevy::ol_sky::KeyCurve::new(vec![(ol_sky_bevy::ol_sky::fill::NIGHT_DEG, self.night_ambient_nits), (-4.0, 0.0)]);
+        sky.moonlight = ol_sky_bevy::ol_sky::Moonlight { full_lux: self.full_moonlight_lux(), artistic: true };
     }
 
     /// The full moons' illuminance above the atmosphere, lux ([`Self::moonlight_floor_ratio`]):
@@ -277,7 +277,7 @@ fn sync_night_sky(tunables: Res<Tunables>, ids: Res<NightIds>, sky: Option<ResMu
 /// otherwise stripe the room with its own bars. Only while
 /// `shadow.lamp.fixture_out` is off (BG-79: it also erases a candle or a hand
 /// this close): on, the light's own model is left out of its shadow
-/// ([`sf_sky_bevy::LampFixture`]) and `shadow.lamp.near_m` holds.
+/// ([`ol_sky_bevy::LampFixture`]) and `shadow.lamp.near_m` holds.
 pub const SHADOW_NEAR_Z: f32 = 0.25; // tunables: const (fixture: the fixture_out off arm, BG-79)
 
 /// Spawns the light for a placement. With a `model` root, the light starts
@@ -294,14 +294,14 @@ pub fn spawn_light(
     let mut entity = commands.spawn((light, BudgetedShadow::default(), calibration.reach(info.radius), Visibility::Inherited));
     if info.animation != LightAnimation::Steady {
         // The shadow budget's contrast gate reads the steady intensity, not the flicker.
-        entity.insert((AnimatedLight { intensity: light.intensity, animation: info.animation, seed }, sf_sky_bevy::SteadyIntensity(light.intensity)));
+        entity.insert((AnimatedLight { intensity: light.intensity, animation: info.animation, seed }, ol_sky_bevy::SteadyIntensity(light.intensity)));
     }
     let id = entity.id();
     match model {
         Some(root) => {
             // Its own model casts nothing into its shadow (F8: the cage, the candle, the torch's
             // head around the flame), so the near plane can come down (`shadow.lamp.near_m`).
-            commands.entity(id).try_insert((Transform::IDENTITY, ChildOf(root), sf_sky_bevy::LampFixture(root)));
+            commands.entity(id).try_insert((Transform::IDENTITY, ChildOf(root), ol_sky_bevy::LampFixture(root)));
             commands.entity(root).try_insert(CarriedLight(id));
         }
         None => {
@@ -346,7 +346,7 @@ pub struct EmitterNode;
 pub struct EnclosurePart;
 
 /// On a placed light: its model's [`EnclosurePart`]s, mirrored to the framework's
-/// [`sf_sky_bevy::LampEnclosure`] while [`EmitterAttach`] is on.
+/// [`ol_sky_bevy::LampEnclosure`] while [`EmitterAttach`] is on.
 #[derive(Component, Clone, Debug, Default)]
 pub struct EnclosureParts(pub Vec<Entity>);
 
@@ -410,7 +410,7 @@ pub(crate) fn attach_lights(
 }
 
 /// Files each new [`EnclosurePart`] on its placed light ([`EnclosureParts`], and the framework's
-/// [`sf_sky_bevy::LampEnclosure`] while the switch is on).
+/// [`ol_sky_bevy::LampEnclosure`] while the switch is on).
 pub(crate) fn collect_enclosures(
     mut commands: Commands,
     switch: Res<EmitterAttach>,
@@ -430,7 +430,7 @@ pub(crate) fn collect_enclosures(
         all.extend(parts);
         let mut e = commands.entity(light);
         if switch.on {
-            e.try_insert(sf_sky_bevy::LampEnclosure(all.clone()));
+            e.try_insert(ol_sky_bevy::LampEnclosure(all.clone()));
         }
         e.try_insert(EnclosureParts(all));
     }
@@ -457,10 +457,10 @@ pub(crate) fn switch_emitters(
         e.try_insert((ChildOf(home), Transform::IDENTITY));
         match parts.get(light.0) {
             Ok(p) if switch.on => {
-                e.try_insert(sf_sky_bevy::LampEnclosure(p.0.clone()));
+                e.try_insert(ol_sky_bevy::LampEnclosure(p.0.clone()));
             }
             _ => {
-                e.try_remove::<sf_sky_bevy::LampEnclosure>();
+                e.try_remove::<ol_sky_bevy::LampEnclosure>();
             }
         }
     }
@@ -529,7 +529,7 @@ mod tests {
     #[test]
     fn apply_sky_sets_the_moonlight_from_the_floor() {
         let calibration = LightCalibration::default();
-        let mut sky = sf_sky_bevy::sf_sky::SkySettings::default();
+        let mut sky = ol_sky_bevy::ol_sky::SkySettings::default();
         calibration.apply_sky(&mut sky);
         assert!(sky.moonlight.artistic);
         let want = FULL_MOONLIGHT_FLOOR_RATIO * std::f32::consts::PI * calibration.night_ambient_nits;
@@ -549,18 +549,18 @@ mod tests {
     /// An exterior-like app: tunables, the night binding and a sky config.
     fn night_app(start: &LightCalibration) -> App {
         let mut app = App::new();
-        app.add_plugins(sf_tunables_bevy::TunablesPlugin).insert_resource(*start).insert_resource(SkyConfig(sf_sky_bevy::sf_sky::SkySettings::default()));
+        app.add_plugins(ol_tunables_bevy::TunablesPlugin).insert_resource(*start).insert_resource(SkyConfig(ol_sky_bevy::ol_sky::SkySettings::default()));
         add_night_tunables(&mut app, start);
         app.update();
         app
     }
 
     fn set(app: &mut App, name: &str, value: &str) {
-        app.world_mut().write_message(sf_tunables_bevy::SetTunable::new(name, value, SetBy::Console));
+        app.world_mut().write_message(ol_tunables_bevy::SetTunable::new(name, value, SetBy::Console));
         app.update();
     }
 
-    fn sky(app: &App) -> &sf_sky_bevy::sf_sky::SkySettings {
+    fn sky(app: &App) -> &ol_sky_bevy::ol_sky::SkySettings {
         &app.world().resource::<SkyConfig>().0
     }
 
@@ -586,7 +586,7 @@ mod tests {
 
         set(&mut app, "exposure.min_ev100", "5");
         assert_eq!(sky(&app).exposure_range.min_ev100, 5.0);
-        assert_eq!(sky(&app).exposure_range.max_ev100, sf_sky_bevy::sf_sky::ExposureRange::default().max_ev100, "the top stays");
+        assert_eq!(sky(&app).exposure_range.max_ev100, ol_sky_bevy::ol_sky::ExposureRange::default().max_ev100, "the top stays");
         assert_eq!(app.world().resource::<LightCalibration>().exposure_floor_ev100, 5.0);
 
         set(&mut app, "sky.night.ambient_nits", "2");
@@ -702,11 +702,11 @@ mod tests {
     #[test]
     fn a_lamp_lights_from_its_emitter_and_the_switch_moves_it_live() {
         let mut app = App::new();
-        app.add_plugins(sf_tunables_bevy::TunablesPlugin);
+        app.add_plugins(ol_tunables_bevy::TunablesPlugin);
         add_emitter_attach(&mut app);
         let light = app.world_mut().spawn(PointLight::default()).id();
         let root = app.world_mut().spawn(CarriedLight(light)).id();
-        app.world_mut().entity_mut(light).insert((ChildOf(root), sf_sky_bevy::LampFixture(root)));
+        app.world_mut().entity_mut(light).insert((ChildOf(root), ol_sky_bevy::LampFixture(root)));
         app.update();
         // The model spawns: a hook arm, the glass (enclosure) and the emitter node at the glass.
         let model = app.world_mut().spawn(ChildOf(root)).id();
@@ -715,7 +715,7 @@ mod tests {
         let emitter = app.world_mut().spawn((ChildOf(model), EmitterNode, Transform::from_xyz(0.0, -0.36, 0.0))).id();
         app.update();
         let parent = |app: &App| app.world().get::<ChildOf>(light).map(ChildOf::parent);
-        let enclosure = |app: &App| app.world().get::<sf_sky_bevy::LampEnclosure>(light).map(|e| e.0.clone());
+        let enclosure = |app: &App| app.world().get::<ol_sky_bevy::LampEnclosure>(light).map(|e| e.0.clone());
         assert_eq!(parent(&app), Some(emitter), "the light at the emitter");
         assert_eq!(enclosure(&app), Some(vec![glass]), "only the glass is left out");
         set(&mut app, "light.attach.emitter", "false");

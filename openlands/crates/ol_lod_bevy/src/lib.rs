@@ -6,7 +6,7 @@
 //! Engine first: proxies are `Mesh3d` + `StandardMaterial` (vertex colors,
 //! extended only by the far shadow map: [`ProxyMaterial`])
 //! entities and every swap between levels is a Bevy `VisibilityRange`
-//! crossfade with `sf_lod`'s lead bands. Custom materials exist only where
+//! crossfade with `ol_lod`'s lead bands. Custom materials exist only where
 //! Bevy has nothing: [`ImpostorMaterial`] and [`LightSpriteMaterial`].
 //!
 //! ```ignore
@@ -45,12 +45,12 @@ use bevy_asset::{AssetApp, embedded_asset};
 use bevy_ecs::prelude::*;
 use bevy_pbr::MaterialPlugin;
 use bevy_shader::load_shader_library;
-use sf_lod::products::{NEAR_STEP, node_subject};
-use sf_lod::{FarLevels, NodeKey};
-use sf_model_bevy::baked_path;
-use sf_tunables::{AnyDef, Def, Group, Lifetime, Source, Unit, def};
-use sf_world::{GateQuanta, RingRadii, WorldspaceId};
-use sf_world_bevy::{FarProxies, Precombines, StreamingConfig, StreamingSystems};
+use ol_lod::products::{NEAR_STEP, node_subject};
+use ol_lod::{FarLevels, NodeKey};
+use ol_model_bevy::baked_path;
+use ol_tunables::{AnyDef, Def, Group, Lifetime, Source, Unit, def};
+use ol_world::{GateQuanta, RingRadii, WorldspaceId};
+use ol_world_bevy::{FarProxies, Precombines, StreamingConfig, StreamingSystems};
 
 /// Far-field settings. `levels.handoff` and `band` are replaced by the
 /// baked values of each worldspace's directory; the screen (pixel error,
@@ -66,7 +66,7 @@ pub struct FarFieldSettings {
     /// depth at the reference screen (L1; L2 and L3 get 1.5× and 2×), so the
     /// finer representation wins wherever both draw in a lead band.
     pub proxy_depth_offset_px: f32,
-    /// CW-2 selection gate (`sf_world::select_gate`): the residency pass re-runs only once the camera
+    /// CW-2 selection gate (`ol_world::select_gate`): the residency pass re-runs only once the camera
     /// moved [`FAR_SELECT_MOVE_M`] or a node, the cells' residency or these settings changed (see
     /// `runtime::residency_pass`); while on, nodes count as needing their children that much early.
     /// Off by default until the owner's A/B.
@@ -140,7 +140,7 @@ impl Default for FarFieldSettings {
             l1_shadows: true,
             light_min_pixels: 2.5,
             proxy_depth_offset_px: 2.0,
-            select_gate: Self::select_gate_quanta(sf_world::SELECT_GATE.default_value()),
+            select_gate: Self::select_gate_quanta(ol_world::SELECT_GATE.default_value()),
             emissive_nits: 1.0, // tunables: const (unit conversion: linear emissive to nits, the host sets its exposure calibration)
             emissive_exposure_weight: 0.0, // tunables: const (external contract: Bevy exposure mode paired with emissive_nits)
             impostor_depth_equal: IMPOSTOR_DEPTH_EQUAL.default_value(),
@@ -158,7 +158,7 @@ pub struct FarFieldDebug {
 
 /// The terrain's far shadow map for proxies and impostors (weather.md
 /// "Distant shadows", tier 2). The host copies it in (e.g. from
-/// `sf_terrain_bevy::FarShadowMap`); without it they keep the cascades only.
+/// `ol_terrain_bevy::FarShadowMap`); without it they keep the cascades only.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub struct FarShadowInput {
     /// `Rg16Float`: (shadow height − base, occluder distance), meters.
@@ -197,9 +197,9 @@ pub struct FarFieldStats {
     pub select_ms: f64,
 }
 
-/// File extensions of far-field products for `sf_model_bevy::baked_source`.
+/// File extensions of far-field products for `ol_model_bevy::baked_source`.
 pub fn baked_extensions() -> impl Iterator<Item = (String, String)> {
-    sf_lod::products::EXTENSIONS.iter().map(|(s, e)| ((*s).to_owned(), (*e).to_owned()))
+    ol_lod::products::EXTENSIONS.iter().map(|(s, e)| ((*s).to_owned(), (*e).to_owned()))
 }
 
 /// Streaming rings for a far field (far-field.md, "Residency"): R1 just past
@@ -247,9 +247,9 @@ impl Plugin for FarFieldPlugin {
 
         let shared = runtime::FarShared::default();
         let levels = &self.settings.levels;
-        if !app.is_plugin_added::<sf_render_order_bevy::RenderOrderPlugin>() {
+        if !app.is_plugin_added::<ol_render_order_bevy::RenderOrderPlugin>() {
             // `TranslucentFog`, which the light sprites and blended proxies sample.
-            app.add_plugins(sf_render_order_bevy::RenderOrderPlugin);
+            app.add_plugins(ol_render_order_bevy::RenderOrderPlugin);
         }
         app.add_plugins((
             MaterialPlugin::<ImpostorMaterial>::default(),

@@ -3,7 +3,7 @@
 
 use glam::DVec3;
 use mw_world::convert::{UNIT_METERS_F64, meters};
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 use tes3::esp::{PathGrid, PathGridPoint};
 
 use crate::fast_forward::allowed_positions;
@@ -123,19 +123,19 @@ fn one_allowed_node_without_edges_keeps_only_the_node() {
     assert_positions(&got, &[g.position(0)]);
 }
 
-// --- The rule (`MorrowindFastForward` through `sf_ai::fast_forward`) ---
+// --- The rule (`MorrowindFastForward` through `ol_ai::fast_forward`) ---
 
 mod rule {
     use std::sync::Arc;
 
-    use sf_ai::{
+    use ol_ai::{
         ActivityRef, ActorKey, DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, FastForwardRules,
         GameTime, LogicalCtx, LogicalEnv, LogicalState, LogicalTransitions, ModernFastForward, ModernPolicy, RouteRef,
         fast_forward,
     };
-    use sf_coords::WorldPos;
-    use sf_ids::GameInstant;
-    use sf_world::{Location, PlacementId, WorldspaceId};
+    use ol_coords::WorldPos;
+    use ol_ids::GameInstant;
+    use ol_world::{Location, PlacementId, WorldspaceId};
 
     use super::{assert_positions, graph, meters, mw};
     use crate::fast_forward::{MorrowindFastForward, allowed_positions};

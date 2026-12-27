@@ -1,4 +1,4 @@
-//! The trail ring's press drives the blades (slice GC-3d2): the glue between `sf_surface_bevy`'s ring
+//! The trail ring's press drives the blades (slice GC-3d2): the glue between `ol_surface_bevy`'s ring
 //! ([`TrailViews`], render world) and the vendored `bevy_grass` external trample source
 //! ([`GrassTrampleSource`], own patch "trample source"), generic for any game with both plugins.
 //!
@@ -19,16 +19,16 @@ use bevy_grass::{GrassGenerateSystems, GrassTrampleLookup, GrassTramplePlacement
 use bevy_math::{IVec4, UVec2, Vec4, Vec4Swizzles};
 use bevy_render::renderer::RenderGraph;
 use bevy_render::{Extract, ExtractSchedule, Render, RenderSystems};
-use sf_surface_bevy::sf_surface::trail::PRESS_FLOOR;
-use sf_surface_bevy::trail::{RING_EDGE_FADE_M, RING_EDGE_MARGIN_M};
-use sf_surface_bevy::{TrailPassSystems, TrailPlacement, TrailViews};
-use sf_tunables_bevy::Tunables;
+use ol_surface_bevy::ol_surface::trail::PRESS_FLOOR;
+use ol_surface_bevy::trail::{RING_EDGE_FADE_M, RING_EDGE_MARGIN_M};
+use ol_surface_bevy::{TrailPassSystems, TrailPlacement, TrailViews};
+use ol_tunables_bevy::Tunables;
 
 use crate::read;
 use crate::tunables::TRAMPLE_AMOUNT;
 
 /// The ring channel that holds the press (A, GC-T1).
-// tunables: const (format: the ring's channel layout, `sf_surface_bevy::trail`)
+// tunables: const (format: the ring's channel layout, `ol_surface_bevy::trail`)
 const PRESS_CHANNEL: u32 = 3;
 
 /// A ring placement (`SurfaceUniform::trail` layout: `place` xy corner, z texels/m; `cells` xy first texel,

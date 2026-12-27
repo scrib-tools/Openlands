@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use glam::{Mat4, Vec3};
-use sf_character::AssembledMesh;
+use ol_character::AssembledMesh;
 
 use crate::sample::made_up;
 use crate::{Deltas, EvaluatedHuman, HumanFigure, HumanLook, HumanModel, HumanShape, LookError, Mix, Shape, ShapeKind, SurfaceLook, evaluate, figure};
@@ -35,7 +35,7 @@ fn drawn(model: &HumanModel, who: &EvaluatedHuman, figure: &HumanFigure, mesh: &
         .iter()
         .map(|j| Mat4::from_translation(who.joints[usize::from(model.joint(&j.name).unwrap())].into()) * Mat4::from_cols_array(&j.inverse_bind))
         .collect();
-    let at = |(v, s): (&sf_model::Vertex, &sf_model::SkinVertex)| {
+    let at = |(v, s): (&ol_model::Vertex, &ol_model::SkinVertex)| {
         let sum = |f: &dyn Fn(&Mat4) -> Vec3| (0..4).map(|i| f(&palette[usize::from(s.joints[i])]) * s.weights[i]).sum::<Vec3>();
         (sum(&|m| m.transform_point3(v.position.into())), sum(&|m| m.transform_vector3(v.normal.into())))
     };
@@ -171,9 +171,9 @@ fn a_weight_of_the_person_moves_mesh_and_joints() {
     let made = |shape: &HumanShape| figure(&m, &evaluate(&m, shape), &look(&["mouth_open"])).unwrap().outfit;
     let (rest, tall) = (made(&person(&[])), made(&person(&[("legs", 1.0)])));
     // Each thigh lifts what stands above both knees.
-    let top = |o: &sf_character::AssembledOutfit| o.bind_bounds().unwrap().1[1];
+    let top = |o: &ol_character::AssembledOutfit| o.bind_bounds().unwrap().1[1];
     assert!((top(&tall) - top(&rest) - 0.4).abs() < 1e-4);
-    let height = |o: &sf_character::AssembledOutfit| -o.joints[usize::from(m.joint("head").unwrap())].inverse_bind[13];
+    let height = |o: &ol_character::AssembledOutfit| -o.joints[usize::from(m.joint("head").unwrap())].inverse_bind[13];
     assert!((height(&tall) - height(&rest) - 0.4).abs() < 1e-4);
     let feet = m.joint("left_foot").unwrap();
     assert_eq!(tall.joints[usize::from(feet)], rest.joints[usize::from(feet)]);

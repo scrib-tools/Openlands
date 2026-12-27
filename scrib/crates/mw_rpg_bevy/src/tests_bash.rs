@@ -17,16 +17,16 @@ use mw_interaction::breakable::kind;
 use mw_interaction::tunables as t;
 use mw_rpg::{ATTR_HEALTH, MwEquipRules, MwSlot, item_health};
 use mw_stats::attr;
-use sf_character::Readiness;
-use sf_character_bevy::CharacterReadiness;
-use sf_interaction_bevy::sf_interaction::{self, BashResult, Blow, Tick, UserKey, bash_seed};
-use sf_interaction_bevy::{BashBlows, Bashed, InteractionBashRules};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{ActorKey, AttrValue, Attrs};
-use sf_stats_bevy::sf_stats::{Cause, CauseKind, StatEvent, StatOp};
-use sf_stats_bevy::{StatMessage, StatRules, Stats};
-use sf_tunables_bevy::{SetBy, Tunables, TunablesPlugin};
-use sf_world::PlacementId;
+use ol_character::Readiness;
+use ol_character_bevy::CharacterReadiness;
+use ol_interaction_bevy::ol_interaction::{self, BashResult, Blow, Tick, UserKey, bash_seed};
+use ol_interaction_bevy::{BashBlows, Bashed, InteractionBashRules};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{ActorKey, AttrValue, Attrs};
+use ol_stats_bevy::ol_stats::{Cause, CauseKind, StatEvent, StatOp};
+use ol_stats_bevy::{StatMessage, StatRules, Stats};
+use ol_tunables_bevy::{SetBy, Tunables, TunablesPlugin};
+use ol_world::PlacementId;
 use tes3::esp::{Alchemy, MiscItem, Weapon, WeaponType};
 
 use crate::bash::{PLAYER_USER, fragile_losses};
@@ -88,7 +88,7 @@ fn blow_of(app: &App, user: UserKey) -> Option<Blow> {
     (app.world().resource::<BashBlows>().0)(user)
 }
 
-fn force_kind(app: &App) -> (f32, sf_interaction::TagId, bool) {
+fn force_kind(app: &App) -> (f32, ol_interaction::TagId, bool) {
     let b = blow_of(app, PLAYER_USER).expect("the player swings");
     (b.force, b.kind, b.bare_handed)
 }
@@ -165,7 +165,7 @@ fn contents_db() -> Arc<RecordDb> {
     let src = db.add_source("contents", &[]);
     mw_interaction::break_class::register_kinds(&mut db).unwrap();
     let shipped = mw_base::GAME.text("records/breakables.ron");
-    sf_records::apply_record_file(&mut db, src, &shipped, sf_records::RecordFormat::Ron).unwrap();
+    ol_records::apply_record_file(&mut db, src, &shipped, ol_records::RecordFormat::Ron).unwrap();
     db.define(src, RecordId::new(POTION), Alchemy { id: POTION.into(), ..Default::default() }).unwrap();
     db.define(src, RecordId::new(GLASS), MiscItem { id: GLASS.into(), ..Default::default() }).unwrap();
     let mut sword = Weapon { id: SWORD.into(), ..Default::default() };
@@ -178,7 +178,7 @@ fn contents_db() -> Arc<RecordDb> {
 /// One landed blow of `culprit` on [`CHEST`] with `result`, then a few frames (one fixed tick or more).
 #[allow(clippy::default_trait_access, reason = "the point (unused here) is a glam Vec3; glam is not a dep of this crate")]
 fn land(app: &mut App, culprit: UserKey, result: BashResult) {
-    let b = sf_interaction::Bashed {
+    let b = ol_interaction::Bashed {
         tick: Tick(9),
         placement: CHEST,
         culprit,
@@ -279,7 +279,7 @@ fn chest_app() -> App {
     let db = contents_db();
     crate::stats::add(&mut app, Some(db.clone()));
     let mut rpg = Rpg::new(db).expect("rpg host");
-    let mut store = sf_rpg::CharacterRpg::default();
+    let mut store = ol_rpg::CharacterRpg::default();
     for (item, count) in [(POTION, 3), (GLASS, 1), (SWORD, 1)] {
         store.loadout.add(RecordId::new(item), count, Attrs::new()).expect("stored");
     }

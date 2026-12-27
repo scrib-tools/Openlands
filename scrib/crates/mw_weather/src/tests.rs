@@ -1,5 +1,5 @@
 use super::*;
-use sf_weather::{OneShotSet, WeatherBook, WeatherInput, WeatherState};
+use ol_weather::{OneShotSet, WeatherBook, WeatherInput, WeatherState};
 use tes3::esp::FixedString;
 
 fn region(id: &str, chances: [u8; 10]) -> Region {
@@ -329,7 +329,7 @@ fn records_land_in_a_synthetic_source_that_mods_patch() {
 
 // -- we2b: visual fields match the app's scaffold tables -------------------------
 
-/// The app's tables as of we2b (`apps/bevyrrowind/src/exterior.rs`:
+/// The app's tables as of we2b (`apps/scrib/src/exterior.rs`:
 /// `CLOUD_CHOICES` genus and speed, `SKY_*` haze/dust, `FogLook`
 /// visibility, height, banks, `banks_day`), copied so WE3's switch-over can be
 /// checked against them: (type, genus, cloud speed, haze, dust, visibility,
@@ -351,9 +351,9 @@ const APP_TABLE: [AppRow; 10] = [
 ];
 
 use crate::visual::{BANK_DENSITY, BANK_FALLOFF, ground_fog, morning_haze, mw_clouds};
-use sf_weather::sf_atmos::fog::extinction_for_visibility;
-use sf_weather::sf_atmos::CloudPreset;
-use sf_weather::sf_sky::KeyCurve;
+use ol_weather::ol_atmos::fog::extinction_for_visibility;
+use ol_weather::ol_atmos::CloudPreset;
+use ol_weather::ol_sky::KeyCurve;
 
 fn by_hour(c: &KeyCurve, h: f32) -> f32 {
     if c.keys().is_empty() {
@@ -457,7 +457,7 @@ fn wind_storm_and_flash_from_the_ini() {
     assert_eq!(cap(WeatherType::Clear), 20.0);
     assert_eq!(cap(WeatherType::Thunderstorm), 35.0);
     for ty in [WeatherType::Ashstorm, WeatherType::Blight, WeatherType::Snow, WeatherType::Blizzard] {
-        assert_eq!(cap(ty), sf_weather::UNCAPPED_DEG, "{}", ty.name());
+        assert_eq!(cap(ty), ol_weather::UNCAPPED_DEG, "{}", ty.name());
     }
     let thunder = preset_of(&w, WeatherType::Thunderstorm)
         .lightning
@@ -472,14 +472,14 @@ fn wind_storm_and_flash_from_the_ini() {
             .is_none()
     );
     let source = climate_of(&w, "Red Mountain Region").storm_source.unwrap();
-    let calm = sf_weather::sf_wind::Wind {
+    let calm = ol_weather::ol_wind::Wind {
         velocity: glam::Vec2::ZERO,
         gustiness: 0.0,
         ..Default::default()
     };
-    let mut state = sf_weather::sf_wind::WindState::new(calm);
+    let mut state = ol_weather::ol_wind::WindState::new(calm);
     state.add_source(source).unwrap();
-    let settings = sf_weather::sf_wind::WindSettings::default();
+    let settings = ol_weather::ol_wind::WindSettings::default();
     state.advance(1.0, &settings);
     let center = source.center.to_f64();
     for dir in [
@@ -488,7 +488,7 @@ fn wind_storm_and_flash_from_the_ini() {
         glam::DVec3::Z,
         glam::DVec3::NEG_Z,
     ] {
-        let pos = sf_coords::WorldPos::from_f64(center + dir * 1_000.0);
+        let pos = ol_coords::WorldPos::from_f64(center + dir * 1_000.0);
         let v = state.velocity_at(&settings, pos, 10.0);
         let out = glam::Vec2::new(v.x, v.z).dot(glam::Vec2::new(dir.x as f32, dir.z as f32));
         assert!(out > 0.5, "{dir}: {v}");
@@ -575,7 +575,7 @@ fn mwscript_weather_functions_map_to_the_state() {
     // GetWindSpeed → the frame's wind, back on the ini's 0..1 scale.
     let climates = [(book.climate(&climate_id(isles)).unwrap(), 1.0)];
     let hours = now + 5.0;
-    let frame = sf_weather::evaluate(
+    let frame = ol_weather::evaluate(
         &book,
         &state,
         &WeatherInput {
@@ -717,14 +717,14 @@ fn sound_paths_become_vfs_paths() {
 
 #[test]
 fn night_ambient_tint_blends_between_weathers() {
-    use sf_weather::sf_sky::luminance;
+    use ol_weather::ol_sky::luminance;
     let w = MwWeather::build(&content_db(None), None);
     let book = WeatherBook::new(w.presets.clone(), w.climates.clone(), w.precip_kinds.clone());
     let isles = "Ascadian Isles Region";
     let climates = [(book.climate(&climate_id(isles)).unwrap(), 1.0)];
     let tint = |state: &WeatherState, hours: f64| {
         let input = WeatherInput { hours, prev_hours: hours, hour_of_day: 23.0, altitude: 0.0, climates: &climates };
-        sf_weather::evaluate(&book, state, &input).sky.ambient_tint.expect("presets carry a tint")
+        ol_weather::evaluate(&book, state, &input).sky.ambient_tint.expect("presets carry a tint")
     };
     let night = |ty: WeatherType| {
         let s = &preset_of(&w, ty).sky;
@@ -753,7 +753,7 @@ fn night_ambient_tint_blends_between_weathers() {
 #[test]
 fn cover_layers_pick_land_textures() {
     use crate::cover::{ASH_LAYER, SNOW_LAYER, active_layers, cover_layers};
-    use sf_surface::cover::{CoverChannel, SurfaceLayer};
+    use ol_surface::cover::{CoverChannel, SurfaceLayer};
     use tes3::esp::LandscapeTexture;
 
     let ltex_db = |ltex: &[(&str, &str)]| {
@@ -816,7 +816,7 @@ fn cover_layers_pick_land_textures() {
 fn the_shipped_moss_needs_no_picture_of_the_install() {
     let mut db = content_db(None);
     let source = MwWeather::build(&db, None).define_into(&mut db, &[]).unwrap();
-    let applied = sf_records::apply_record_file(&mut db, source, &base_file(SURFACE_LOOKS), sf_records::RecordFormat::Ron).unwrap();
+    let applied = ol_records::apply_record_file(&mut db, source, &base_file(SURFACE_LOOKS), ol_records::RecordFormat::Ron).unwrap();
     assert!(applied.errors.is_empty(), "{:?}", applied.errors);
     let [snow, ash, moss] = cover::active_layers().resolve(&db, &RecordId::new("any worldspace"));
     assert_eq!((snow, ash), (None, None));
@@ -838,7 +838,7 @@ fn shipped_cloud_book() -> WeatherBook {
     let mut db = content_db(None);
     let source = MwWeather::build(&db, None).define_into(&mut db, &[SourceId(0)]).unwrap();
     for file in [EXTRA_PRESET_RECORDS, CLOUD_RECORDS] {
-        let applied = sf_records::apply_record_file(&mut db, source, &base_file(file), sf_records::RecordFormat::Ron).unwrap();
+        let applied = ol_records::apply_record_file(&mut db, source, &base_file(file), ol_records::RecordFormat::Ron).unwrap();
         assert!(applied.errors.is_empty(), "{file}: {:?}", applied.errors);
     }
     WeatherBook::from_db(&db)

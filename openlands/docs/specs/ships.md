@@ -19,8 +19,8 @@ research of 25 November says of them was not checked again; no claim on the page
 ## Reuse check
 
 - Bevy: no physics. Crates: no ship or buoyancy crate for rapier (buoyancy.md, 2026-11-27); not searched again.
-- Ours, used as they are: `sf_buoyancy_bevy` (pontoons, water forces), `sf_water::DryVolumes` (moves), based movement of `sf_controller`,
-  `sf_interaction` slots, `sf_wind`.
+- Ours, used as they are: `ol_buoyancy_bevy` (pontoons, water forces), `ol_water::DryVolumes` (moves), based movement of `ol_controller`,
+  `ol_interaction` slots, `ol_wind`.
 - Hull triangles (Kerner) are not built: a hull's pontoons are a grid the file states. Swap them if the owner misses slamming.
 
 ## Owner
@@ -33,9 +33,9 @@ research of 25 November says of them was not checked again; no claim on the page
 
 ## Design
 
-- **`sf_ship`** (no Bevy): `ShipDef`, a file. `parts` are boxes one can stand on; `float` is the box that displaces water, cut in cells; `mass_kg`;
+- **`ol_ship`** (no Bevy): `ShipDef`, a file. `parts` are boxes one can stand on; `float` is the box that displaces water, cut in cells; `mass_kg`;
   `dry` are the rooms without water. One more ship needs a file. Later `sails`, `keel`, `rudder`, `anchor`, as values in the same file.
-- **`sf_ship_bevy`**: a dynamic body of the parts, a `Floater` with the cells as pontoons, and after each physics step the ship's dry rooms put where
+- **`ol_ship_bevy`**: a dynamic body of the parts, a `Floater` with the cells as pontoons, and after each physics step the ship's dry rooms put where
   the hull is. Later the forces of the controls, before the step, as impulses.
 - **Controls are numbers**: sail set 0..1, sail angle, wheel, anchor. A thing one uses only changes its number, so a second person, a test or
   the net can do the same.
@@ -53,16 +53,16 @@ research of 25 November says of them was not checked again; no claim on the page
 - **The rudder** pushes the stern sideways by the square of the water's speed past it, as far as it is under water: no way on, no turning.
 - **The anchor** catches when it is all the way down and the bed is no deeper than its chain. Then the bow is pulled back, level,
   beyond the slack; more than `holds_n` drags it along the bed.
-- `sf_ship::sail` is pure: controls, wind and motion in, pushes at points out. The host gives the wind (`ShipWind`).
+- `ol_ship::sail` is pure: controls, wind and motion in, pushes at points out. The host gives the wind (`ShipWind`).
 
 ### Crew (slice 3)
 
 - **A station is data** in `ShipDef::stations`: `(name, place: (size, at), interact: "<def>", works: [(what: Wheel | Anchor | Set(sail) | Yard(sail),
   by: Ahead | Right, per_s)])`. Its box is solid like a part of the hull. `per_s` under 0 works the other way round.
-- **Taking one is a held use** (`sf_interaction_bevy/src/held.rs`): the record's `sf.interact.outcome` is `held: (until: [Jump, Hit])` and adds a state
+- **Taking one is a held use** (`ol_interaction_bevy/src/held.rs`): the record's `sf.interact.outcome` is `held: (until: [Jump, Hit])` and adds a state
   (`manned` in the sample); a second verb that `requires` the state removes it. Without `Move` in `until` the stick is free for the station.
-- `sf_ship_bevy::crew` (`CrewPlugin`; the host puts `Stations::of(def, name)` on the ship). `work`, in `ActionSystems::Command` after
-  `InteractionSystems::Apply`: the stick of whoever holds a station, read against their view, goes to `sf_ship::Station::work` and no longer to
+- `ol_ship_bevy::crew` (`CrewPlugin`; the host puts `Stations::of(def, name)` on the ship). `work`, in `ActionSystems::Command` after
+  `InteractionSystems::Apply`: the stick of whoever holds a station, read against their view, goes to `ol_ship::Station::work` and no longer to
   their feet. The deck carries someone who stands still, so no `Carried`. Everything stays where it was left.
 - **Its place** follows the hull: `berth`, before the interaction step, inserts a station the index lacks (start, changed data, a world left and
   entered) and moves the others. A ship that is gone takes them along. Someone carried out of reach lets go.
@@ -70,7 +70,7 @@ research of 25 November says of them was not checked again; no claim on the page
 
 ### Wheel only (the owner's option A)
 
-- `ship.wheel_only`, off: a choice of the player (a row in the sample's options), for every ship. `sf_ship::alone`, pure.
+- `ship.wheel_only`, off: a choice of the player (a row in the sample's options), for every ship. `ol_ship::alone`, pure.
 - Whoever holds a station that works the wheel pushes ahead to go (anchor up, sails down), back to slow and stop (sails up, then the anchor),
   sideways to steer; the wheel comes back by itself. Each control moves at the pace of its own station. The other stations still work.
 - Yards turn to half way between the wind the ship feels and the bow, which pulls ahead the most (tested against every other angle).
@@ -79,7 +79,7 @@ research of 25 November says of them was not checked again; no claim on the page
 
 ### Aboard (slice 4)
 
-- **A ladder is a station that works nothing**, its record a `Ladder` slot (`sf_interaction_bevy::ladder`). `berth` moves its frame with the hull,
+- **A ladder is a station that works nothing**, its record a `Ladder` slot (`ol_interaction_bevy::ladder`). `berth` moves its frame with the hull,
   and the climber hangs on that frame, so they ride along (`reanchor`: a claim ends when its
   object moves too far, and a ship's way is not that). Its foot lies under water, where a swimmer reaches it; its top entrance is on deck.
 - The sample's ship has a gap in the rail above each: one walks or jumps off there.
@@ -89,7 +89,7 @@ research of 25 November says of them was not checked again; no claim on the page
 
 1. `ship-float`: a hull of data floats, rolls, comes to rest; its rooms are dry wherever it goes.
 2. `ship-sail`: forces from the wind. Tests: no wind, no thrust; dead into the wind it stops; the anchor holds; left mirrors right.
-3. `ship-crew`: wheel, ropes, anchor through `sf_interaction`.
+3. `ship-crew`: wheel, ropes, anchor through `ol_interaction`.
 4. `ship-aboard`: walk the rolling deck, fall off, climb back by a ladder on the hull (built); people of the game on deck (not: the sample's
    people are fixed bodies); IN11c3a.
 5. The drawn sea is cut out of the dry rooms (water-volumes V3).

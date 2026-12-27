@@ -1,5 +1,5 @@
 //! Free time in the shell (slice `AI27c`, `docs/specs/ai-freetime.md` sections 1-2): the ambient
-//! keys the host writes, the edge system that runs `sf_ai`'s free-time pick for actors with a body
+//! keys the host writes, the edge system that runs `ol_ai`'s free-time pick for actors with a body
 //! (tiers 1-2), the weather edges of tier-0 actors, and the `ai.ambient.*` / `ai.shelter.*`
 //! tunables.
 //!
@@ -30,17 +30,17 @@ use std::collections::BTreeSet;
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
-use sf_ai::{
+use ol_ai::{
     ActorKey, AmbientChange, AmbientConfig, AmbientEnv, AmbientInput, AmbientKeys, AmbientRules, DirectiveDone, DirectiveStack,
     FreeTime, FreeTimeConfig, GameTime, LampEnv, LogicalEnv, ShelterEnv, StackPolicy, end_shelter, is_shelter, leave_at,
 };
-use sf_calendar::CalendarView;
-use sf_controller_bevy::ControllerSystems;
-use sf_ids::GameInstant;
-use sf_ids::clock::MS_PER_MINUTE;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Type, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world::Location;
+use ol_calendar::CalendarView;
+use ol_controller_bevy::ControllerSystems;
+use ol_ids::GameInstant;
+use ol_ids::clock::MS_PER_MINUTE;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Type, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world::Location;
 
 use crate::AiDirectives;
 use crate::AiPerceptionSystems;

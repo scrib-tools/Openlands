@@ -4,19 +4,19 @@
 use std::sync::Arc;
 
 use bevy_math::DVec2;
-pub use sf_ids::clock::day_ms;
-use sf_level::Level;
-use sf_wildlife::herd::Land;
-use sf_wildlife::kinds::WildlifeFile;
-use sf_wildlife::mind::Minds;
-use sf_world::WorldspaceId;
+pub use ol_ids::clock::day_ms;
+use ol_level::Level;
+use ol_wildlife::herd::Land;
+use ol_wildlife::kinds::WildlifeFile;
+use ol_wildlife::mind::Minds;
+use ol_world::WorldspaceId;
 
 use crate::Wildlife;
 
 /// The land of a level.
 #[derive(Clone, Debug)]
 pub struct LevelLand {
-    land: sf_level::Land,
+    land: ol_level::Land,
     water: Option<f64>,
 }
 

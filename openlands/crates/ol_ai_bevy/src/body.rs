@@ -4,9 +4,9 @@
 //! discovery, tier allocation) keep reading `Mover` and skip a fighter, as the walkers' own systems do.
 
 use bevy_ecs::query::AnyOf;
-use sf_action_bevy::ActionBody;
-use sf_controller::{Locomotion, MoverParams};
-use sf_controller_bevy::Mover;
+use ol_action_bevy::ActionBody;
+use ol_controller::{Locomotion, MoverParams};
+use ol_controller_bevy::Mover;
 
 /// The actor walks its directives this many times faster than its walk (a guard after a thief); the host's directive drive
 /// reads it, whoever gives the reason puts it on and takes it off.
@@ -17,7 +17,7 @@ pub struct AiHurry(pub f32);
 /// walking on. The host's directive drive reads it; whoever gives the reason keeps the point current and takes it off,
 /// and the walk goes on.
 #[derive(bevy_ecs::component::Component, Clone, Copy, Debug, PartialEq)]
-pub struct AiStandBefore(pub sf_coords::WorldPos);
+pub struct AiStandBefore(pub ol_coords::WorldPos);
 
 /// A walker's or a fighter's body (module docs).
 pub type AiBody = AnyOf<(&'static Mover, &'static ActionBody)>;

@@ -143,7 +143,7 @@ fn the_shipped_kinds_read() {
 #[ignore = "measurement: needs a baked world folder"]
 fn facts_of_a_baked_worlds_bridges() {
     let dir = std::path::PathBuf::from(std::env::var("SCRIB_WORLD").expect("SCRIB_WORLD=<folder>"));
-    let tiles = crate::tiles::GuideTiles::open(&dir, sf_world::WorldspaceId::new("bridges")).unwrap();
+    let tiles = crate::tiles::GuideTiles::open(&dir, ol_world::WorldspaceId::new("bridges")).unwrap();
     let mut roads = RoadNetwork::read(&dir).unwrap().unwrap();
     let water = GuideWater::read(&dir).unwrap().unwrap();
     let crossings = roads.segments.iter().flat_map(|s| &s.crossings).filter(|c| c.kind.is_deck()).count();

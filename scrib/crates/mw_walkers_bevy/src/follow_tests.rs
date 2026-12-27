@@ -7,17 +7,17 @@ use bevy_math::Vec3;
 use mw_ai::MorrowindPolicy;
 use mw_ai::packages::{NOWHERE, PackageExtra};
 use mw_game_core::player::{HOST_KEY, PlayerBody};
-use sf_action_bevy::ActionBody;
-use sf_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, yaw_toward};
-use sf_ai_bevy::{AiActor, AiLogical, AiTimeSkips};
-use sf_controller::Locomotion;
-use sf_controller_bevy::{Dormant, Mover, MoverParams};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_sky_bevy::GameClock;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_world::{Location, WorldspaceId};
-use sf_world_bevy::ActiveWorldspace;
+use ol_action_bevy::ActionBody;
+use ol_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, yaw_toward};
+use ol_ai_bevy::{AiActor, AiLogical, AiTimeSkips};
+use ol_controller::Locomotion;
+use ol_controller_bevy::{Dormant, Mover, MoverParams};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_sky_bevy::GameClock;
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_world::{Location, WorldspaceId};
+use ol_world_bevy::ActiveWorldspace;
 use tes3::esp::{AiEscortPackage, AiFollowPackage, AiPackage, FixedString};
 
 use super::Walker;
@@ -26,7 +26,7 @@ use super::drive_tests::{SPEED, app_with, home, nav_ws, spawn_wanderer, wrap};
 use crate::directive_drive::DirectiveDrive;
 use crate::directives::AiPackageExtras;
 use crate::follow_ends::FollowEnds;
-use sf_people_bevy::performer::WalkerBody;
+use ol_people_bevy::performer::WalkerBody;
 use crate::script_ai::{AiPackageKind, AiRuns, ScriptAiPush};
 
 const STAND_M: f32 = 3.66;
@@ -308,7 +308,7 @@ fn a_follower_left_behind_waits_where_it_was_and_follows_again() {
         wait(&mut app, 2);
         assert!(app.world().resource::<AiLogical>().contains(ActorKey(1)), "tier 0 holds it");
         let from = app.world().resource::<GameClock>().now;
-        let to = from.plus(8 * sf_ids::clock::MS_PER_HOUR);
+        let to = from.plus(8 * ol_ids::clock::MS_PER_HOUR);
         app.world_mut().resource_mut::<GameClock>().now = to;
         app.world_mut().resource_mut::<AiTimeSkips>().record(from, to);
         wait(&mut app, 2);
@@ -356,7 +356,7 @@ fn an_escort_leads_waits_goes_on_and_arrives() {
     app.world_mut().entity_mut(e).insert(Dormant);
     wait(&mut app, 1);
     let from = app.world().resource::<GameClock>().now;
-    let later = from.plus(8 * sf_ids::clock::MS_PER_HOUR);
+    let later = from.plus(8 * ol_ids::clock::MS_PER_HOUR);
     app.world_mut().resource_mut::<GameClock>().now = later;
     app.world_mut().resource_mut::<AiTimeSkips>().record(from, later);
     wait(&mut app, 1);
@@ -401,7 +401,7 @@ fn an_escort_to_another_cell_waits_until_its_hours_are_over() {
     let moved = feet(&app, e).delta_f32(stood).with_y(0.0).length();
     assert!(escorts(&app, 1) && moved < 0.05 && speed(&app, e) < 0.01, "{moved} m, {:?}", stack(&app, 1));
     let now = app.world().resource::<GameClock>().now;
-    app.world_mut().resource_mut::<GameClock>().now = now.plus(3 * sf_ids::clock::MS_PER_HOUR);
+    app.world_mut().resource_mut::<GameClock>().now = now.plus(3 * ol_ids::clock::MS_PER_HOUR);
     wait(&mut app, 1);
     assert!(!escorts(&app, 1));
 }
@@ -413,7 +413,7 @@ fn the_escort_distances_are_live_tunables() {
     wait(&mut app, 1);
     app.world_mut().write_message(SetTunable::new("ai.escort.wait_m", "2.0", SetBy::Console));
     wait(&mut app, 1);
-    let set = app.world().resource::<sf_ai_bevy::AiEscortSettings>().0.wait_m;
+    let set = app.world().resource::<ol_ai_bevy::AiEscortSettings>().0.wait_m;
     assert!((set - 2.0).abs() < 1e-6, "{set}");
     lead(&mut app, 1, 0, "", at(15.0, 15.0));
     wait(&mut app, 14);

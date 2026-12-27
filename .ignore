@@ -5,8 +5,8 @@
 **/archive/
 **/research/
 docs/briefs/
-bevyrrowind/docs/test-pass-handoffs/
+scrib/docs/test-pass-handoffs/
 **/*-history.md
-superfargoth/docs/specs/weather/history.md
-superfargoth/docs/DECISIONS-superseded.md
-bevyrrowind/docs/CHANGELOG.md
+openlands/docs/specs/weather/history.md
+openlands/docs/DECISIONS-superseded.md
+scrib/docs/CHANGELOG.md

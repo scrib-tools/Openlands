@@ -1,4 +1,4 @@
-//! Dialogue and the journal in the game (ROADMAP 2.4 / 2.2): the stock `sf_ui_screens` dialogue
+//! Dialogue and the journal in the game (ROADMAP 2.4 / 2.2): the stock `ol_ui_screens` dialogue
 //! window and journal, driven by `mw_rpg` sessions and the result runner.
 //!
 //! - [`Rpg`] (Bevy-free core, a resource): the game's `MwView` + `MwWorld` over the live state
@@ -30,49 +30,49 @@ use mw_rpg::checks::PackTexts;
 use mw_rpg::replies::PackReplies;
 use mw_walkers_bevy::script_ai::{AiPackageKind, AiRuns, ScriptAiPush};
 use mw_walkers_bevy::script_fights::ScriptFight;
-use sf_ai::PerceptTarget;
+use ol_ai::PerceptTarget;
 use mw_script::aifn::package_type;
 use serde::{Deserialize, Serialize};
-use sf_character_bevy::death::CharacterDied;
-use sf_character_bevy::{Character, CharacterPlacement};
+use ol_character_bevy::death::CharacterDied;
+use ol_character_bevy::{Character, CharacterPlacement};
 use mw_interaction::{DefaultAction, runs_default};
-use sf_interaction_bevy::{ActivationSystems, UseApproved};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{
+use ol_interaction_bevy::{ActivationSystems, UseApproved};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{
     ActorKey, CharacterRpg, ConversationCtx, DialogueOutput, DialogueSession,
     Holder, JournalEntry, PlayerId, RpgCommand, RpgEvent, SessionState, WorldRpg,
 };
-use sf_rpg::service::{ServiceEvent, ServiceSessions, WorldServices};
-use sf_rpg::talk::TalkCause;
-use sf_rpg_ui::{DialogueRequest, DialogueView, JournalLabels, JournalSeen};
-use sf_script_bevy::{PLAYER, ScriptPlacements};
-use sf_tunables_bevy::sf_tunables::{Def, Lifetime, Net, Scope, Source, def};
-use sf_ui::Layer;
-use sf_ui_bevy::{
-    MessageBoxConfig, MessageBoxes, ScreenStackRes, SfUiPlugin, UiRegistryRes,
+use ol_rpg::service::{ServiceEvent, ServiceSessions, WorldServices};
+use ol_rpg::talk::TalkCause;
+use ol_rpg_ui::{DialogueRequest, DialogueView, JournalLabels, JournalSeen};
+use ol_script_bevy::{PLAYER, ScriptPlacements};
+use ol_tunables_bevy::ol_tunables::{Def, Lifetime, Net, Scope, Source, def};
+use ol_ui::Layer;
+use ol_ui_bevy::{
+    MessageBoxConfig, MessageBoxes, ScreenStackRes, OlUiPlugin, UiRegistryRes,
     UiTextPlugin,
 };
 #[cfg(test)]
-use sf_ui_screens::DialogueRequestEvent;
-use sf_ui_screens::{
+use ol_ui_screens::DialogueRequestEvent;
+use ol_ui_screens::{
     JournalSeenChanged, JournalSource,
-    JournalUiPlugin, QuestLinePlugin, ScreenSystems, SfScreensPlugin,
+    JournalUiPlugin, QuestLinePlugin, ScreenSystems, OlScreensPlugin,
     talk_host::{Conversation, DIALOGUE_SCREEN, OpenTalk, TalkEnd, TalkWindow},
 };
 use tes3::esp::{FilterComparison, FilterFunction, FilterType, FilterValue, GlobalValue, GlobalVariable, Npc, Script};
-use sf_world::PlacementId;
-use sf_world_bevy::{WorldOverlay, WorldPosOf};
+use ol_world::PlacementId;
+use ol_world_bevy::{WorldOverlay, WorldPosOf};
 use bevy_ecs::system::SystemParam;
 use mw_game_core::player::HOST_KEY;
 use mw_stats::{MwGmst, MwTable};
-use sf_rpg::PlayerKey;
-use sf_rpg::rules::{FactPath, FactValue, Outside};
-use sf_stats_bevy::sf_stats::{CauseKind, Rules, Sheet, StatOwner};
-use sf_stats_bevy::{StatCommand, StatIndex, StatRules, StatTick, Stats};
-use sf_tunables_bevy::rest::when;
+use ol_rpg::PlayerKey;
+use ol_rpg::rules::{FactPath, FactValue, Outside};
+use ol_stats_bevy::ol_stats::{CauseKind, Rules, Sheet, StatOwner};
+use ol_stats_bevy::{StatCommand, StatIndex, StatRules, StatTick, Stats};
+use ol_tunables_bevy::rest::when;
 
-use sf_effects_bevy::sf_effects::SourceClass;
-use sf_effects_bevy::{EffectTableRes, Effects, SourceTableRes};
+use ol_effects_bevy::ol_effects::SourceClass;
+use ol_effects_bevy::{EffectTableRes, Effects, SourceTableRes};
 
 use crate::cast::EffectsOff;
 use crate::cast::bolts::BoltSettings;
@@ -242,7 +242,7 @@ pub struct DerivedDisposition {
 impl DerivedDisposition {
     /// The formula's input with this base and modifier. Not ours yet, so 0 / false:
     /// TODO(crime system, ROADMAP crime): `crime_modifier` (`getCrimeDispositionModifier`);
-    /// TODO(effect runtime, `sf_effects`): `diseased` (common or blight) and `charm` (Charm
+    /// TODO(effect runtime, `ol_effects`): `diseased` (common or blight) and `charm` (Charm
     /// magnitude on the speaker); TODO(combat stance, `mw_player_bevy::combat`): `weapon_drawn`.
     fn input(cx: &DispositionCtx<'_>, base: i32, modifier: i32) -> Option<DispositionInput> {
         let extras = DispositionExtras { base, modifier, ..DispositionExtras::default() };
@@ -430,13 +430,13 @@ pub struct Rpg {
     /// Spells scripts gave and took since the last fixed tick ([`services::teach_spells`]; not saved).
     spell_orders: Vec<script_reads::SpellOrder>,
     /// Whom and what scripts put elsewhere, and the player last ([`script_places`]).
-    pub(crate) placed: Vec<(sf_world::WorldspaceId, sf_world::Placement)>,
+    pub(crate) placed: Vec<(ol_world::WorldspaceId, ol_world::Placement)>,
     player_placed: Option<script_places::PlayerPlaced>,
     /// AI package pushes scripts made (`MA2c2`), sent as [`ScriptAiPush`] messages by
     /// `send_ai_pushes`; the walkers stack them on the next fixed tick.
     ai_pushes: Vec<ScriptAiPush>,
     /// What answers asked of the world outside the talk, sent as [`checks::WorldEffect`] messages.
-    world_effects: Vec<sf_rpg::rules::DialogueEffect>,
+    world_effects: Vec<ol_rpg::rules::DialogueEffect>,
     /// Fights scripts started and stopped, in call order, sent as [`ScriptFight`] messages by `send_ai_pushes`.
     fights: Vec<ScriptFight>,
     /// Whom and what scripts hid or showed, for their bodies in the loaded cells ([`crate::hidden`]).
@@ -451,7 +451,7 @@ pub struct Rpg {
     /// Merchant purses on the game clock, saved as `sf/services` (`mw_saves_bevy`).
     pub services: WorldServices,
     /// The quest the host player follows ([`crate::quest_track`]), saved as `sf/quests` (`mw_saves_bevy`).
-    pub quests: sf_rpg::tracked::PlayerQuests,
+    pub quests: ol_rpg::tracked::PlayerQuests,
     /// Open trade sessions, by id and player (not saved: staged items never moved).
     sessions: ServiceSessions,
     /// Service events for the screens since the last [`Rpg::take_service_events`].
@@ -474,12 +474,12 @@ pub struct Rpg {
     /// The game clock's instant at the last [`services::sync_clock`] (clock.md): what journal
     /// stamps, purses and [`Rpg::game_time`] read. `None` without a clock (headless): the
     /// `MWScript` calendar globals until C3 derives them from the clock.
-    clock: Option<sf_sky_bevy::GameInstant>,
+    clock: Option<ol_sky_bevy::GameInstant>,
     /// The clock and a calendar were present at the last [`services::sync_clock`]: the `MWScript`
     /// date globals follow the clock, and services passing time only skip it (C3b-2).
     clock_calendar: bool,
     /// The game's calendar ([`services::sync_clock`]), for the journal's day headings.
-    calendar: Option<sf_calendar::CalendarView>,
+    calendar: Option<ol_calendar::CalendarView>,
     /// Counts what replaces the words or the calendar: an open journal writes its headings again ([`JournalSource::labels_version`]).
     labels_version: u64,
     /// Global scripts' locals as dialogue results, the console and the globals' own tick read
@@ -644,7 +644,7 @@ impl MwView for View<'_> {
         if player != PlayerId::HOST {
             return FactValue::Missing;
         }
-        sf_rpg::look::look_fact(&self.c.look, sf_rpg::look::worn(&self.s.pc.loadout), path)
+        ol_rpg::look::look_fact(&self.c.look, ol_rpg::look::worn(&self.s.pc.loadout), path)
     }
 
     fn outside(&self) -> Option<&Outside> {
@@ -833,7 +833,7 @@ impl JournalSource for Rpg {
     }
 
     fn can_track(&self, quest: &RecordId) -> bool {
-        sf_rpg::tracked::can_track(quest, &self.state.world, self.journal_db())
+        ol_rpg::tracked::can_track(quest, &self.state.world, self.journal_db())
     }
 }
 
@@ -951,7 +951,7 @@ impl Rpg {
             script_uses: script_uses::ScriptUses::default(),
             crime: crime_hooks::CrimeHooks::default(),
             services: WorldServices::default(),
-            quests: sf_rpg::tracked::PlayerQuests::default(),
+            quests: ol_rpg::tracked::PlayerQuests::default(),
             sessions: ServiceSessions::new(),
             service_events: Vec::new(),
             vetoed_sales: Vec::new(),
@@ -970,7 +970,7 @@ impl Rpg {
             lists_rolled: 0,
             show_quest_notices: notices::NOTICES.default_value(),
             show_persuasion_odds: persuasion::SHOW_ODDS.default_value(),
-            show_standing: sf_rpg_ui::SHOW_STANDING.default_value(),
+            show_standing: ol_rpg_ui::SHOW_STANDING.default_value(),
             words: words::DialogueWords::default(),
             lab_skills,
             stolen_vet: None,
@@ -1622,7 +1622,7 @@ impl Rpg {
 #[derive(Component)]
 pub struct Talkable;
 
-/// The open conversation, its screen and why it was opened (sent back in [`sf_rpg::talk::TalkClosed`]).
+/// The open conversation, its screen and why it was opened (sent back in [`ol_rpg::talk::TalkClosed`]).
 type ActiveTalk = OpenTalk<Talk>;
 
 impl Conversation for Talk {
@@ -1642,12 +1642,12 @@ pub(crate) fn talks_with(world: &World, actor: ActorKey) -> bool {
 struct JournalSeenStore(JournalSeen);
 
 /// The framework's dialogue tunables, for the game catalog (`mw_devtools_bevy` `CATALOG`).
-pub use sf_rpg::TUNABLES as RPG_TUNABLES;
-pub use sf_rpg_ui::TUNABLES as RPG_UI_TUNABLES;
+pub use ol_rpg::TUNABLES as RPG_TUNABLES;
+pub use ol_rpg_ui::TUNABLES as RPG_UI_TUNABLES;
 
-/// The game side's dialogue tunables (the framework's are `sf_rpg::TUNABLES` and
-/// `sf_rpg_ui::TUNABLES`); the game catalog lists all three.
-pub const TUNABLES: &[&dyn sf_tunables_bevy::AnyDef] =
+/// The game side's dialogue tunables (the framework's are `ol_rpg::TUNABLES` and
+/// `ol_rpg_ui::TUNABLES`); the game catalog lists all three.
+pub const TUNABLES: &[&dyn ol_tunables_bevy::AnyDef] =
     &[
         &checks::PERCENT_PER_POINT,
         &DEV_LETTER_KEYS,
@@ -1661,21 +1661,21 @@ pub const TUNABLES: &[&dyn sf_tunables_bevy::AnyDef] =
 /// Registers every dialogue tunable (the systems' own bindings come with their `add`) and binds
 /// the ones [`Rpg`] reads.
 pub(crate) fn register_tunables(app: &mut App) {
-    use sf_tunables_bevy::TunablesAppExt;
-    app.register_tunables(sf_rpg::TUNABLES).register_tunables(sf_rpg_ui::TUNABLES).register_tunables(TUNABLES);
+    use ol_tunables_bevy::TunablesAppExt;
+    app.register_tunables(ol_rpg::TUNABLES).register_tunables(ol_rpg_ui::TUNABLES).register_tunables(TUNABLES);
     app.init_resource::<mw_game_core::dev_keys::DevKeys>();
     let _ = app.add_tunable(&DEV_LETTER_KEYS).bind_resource(|k: &mut mw_game_core::dev_keys::DevKeys, v| k.on = v);
     let _ = app.add_tunable(&persuasion::SHOW_ODDS).bind_resource(|r: &mut Rpg, v| r.show_persuasion_odds = v);
     let _ = app.add_tunable(&notices::NOTICES).bind_resource(|r: &mut Rpg, v| r.show_quest_notices = v);
-    let _ = app.add_tunable(&sf_rpg_ui::SHOW_STANDING).bind_resource(|r: &mut Rpg, v| r.show_standing = v);
+    let _ = app.add_tunable(&ol_rpg_ui::SHOW_STANDING).bind_resource(|r: &mut Rpg, v| r.show_standing = v);
 }
 
 /// The pack's dialogue files from `vfs` (a mod's file at the same path wins), the base folder's
 /// without one. A VFS missing one (the builtin mod not mounted, a deleted file) is warned about.
-pub fn pack_texts(vfs: Option<&sf_vfs::Vfs>) -> PackTexts {
+pub fn pack_texts(vfs: Option<&ol_vfs::Vfs>) -> PackTexts {
     let Some(vfs) = vfs else { return PackTexts::builtin() };
     let read = |path: &str| {
-        let p = sf_vfs::VfsPath::new(path).ok()?;
+        let p = ol_vfs::VfsPath::new(path).ok()?;
         vfs.read(&p).ok().and_then(|bytes| String::from_utf8(bytes).ok())
     };
     let (texts, missing) = PackTexts::read(&read);
@@ -1689,7 +1689,7 @@ pub fn pack_texts(vfs: Option<&sf_vfs::Vfs>) -> PackTexts {
 /// loaded records (`None`: no actors, no dialogue). `open_ui`: `--open-ui`, a screen opened at
 /// start for dev screenshots ([`OpenAtStart`]). `vfs`: the mounted profile, which serves the
 /// pack's dialogue files ([`pack_texts`]).
-pub fn add(app: &mut App, db: Option<Arc<RecordDb>>, open_ui: Option<String>, vfs: Option<&sf_vfs::Vfs>) {
+pub fn add(app: &mut App, db: Option<Arc<RecordDb>>, open_ui: Option<String>, vfs: Option<&ol_vfs::Vfs>) {
     let Some(db) = db else { return };
     let hz = app.world().get_resource::<bevy_time::Time<bevy_time::Fixed>>().map_or(DEFAULT_TICK_HZ, barks::fixed_hz);
     let mut rpg = match Rpg::new_with(Arc::clone(&db), hz, &pack_texts(vfs)) {
@@ -1725,7 +1725,7 @@ pub fn add(app: &mut App, db: Option<Arc<RecordDb>>, open_ui: Option<String>, vf
     words::add(app);
     register_tunables(app);
     rest_letter_keys(app);
-    app.add_plugins((SfUiPlugin, UiTextPlugin, SfScreensPlugin, QuestLinePlugin, JournalUiPlugin::<Rpg>::default()))
+    app.add_plugins((OlUiPlugin, UiTextPlugin, OlScreensPlugin, QuestLinePlugin, JournalUiPlugin::<Rpg>::default()))
         .add_message::<UseApproved>()
         .add_message::<ServiceEventMessage>()
         .add_message::<SaleVetoed>()
@@ -1800,7 +1800,7 @@ fn player_key(player: PlayerId) -> Option<PlayerKey> {
     (player == PlayerId::HOST).then_some(HOST_KEY)
 }
 
-/// The live character sheets dialogue reads ([`MwSheets`] over `sf_stats_bevy`): a player's
+/// The live character sheets dialogue reads ([`MwSheets`] over `ol_stats_bevy`): a player's
 /// by its key, an actor's by its placement key ([`key`]), through `StatIndex`. Without stats
 /// (no records) every sheet function is neutral.
 #[derive(SystemParam)]
@@ -2009,7 +2009,7 @@ pub(crate) fn rest_letter_keys(app: &mut App) {
 /// (`is_npc`) whose verb runs dialogue (its primary use or `talk`, [`mw_interaction::runs_default`]).
 fn talk_target<'a>(
     approved: impl IntoIterator<Item = &'a UseApproved>,
-    is_npc: impl Fn(sf_script_bevy::sf_script::Handle) -> bool,
+    is_npc: impl Fn(ol_script_bevy::ol_script::Handle) -> bool,
 ) -> Option<ActorKey> {
     approved
         .into_iter()
@@ -2041,7 +2041,7 @@ fn talk_on_activate(
         return;
     };
     // A dead body is searched, never talked to (`body_loot.rs`).
-    let alive = |h: sf_script_bevy::sf_script::Handle| !crate::body_loot::is_dead_body(dead.iter(), h.0);
+    let alive = |h: ol_script_bevy::ol_script::Handle| !crate::body_loot::is_dead_body(dead.iter(), h.0);
     let talk_to = talk_target(approved.read(), |h| alive(h) && placements.get(h).is_some_and(|p| rpg.is_npc(&id(&p.record))));
     let Some(speaker) = talk_to else { return };
     if active.is_some() || menu_open(&stack) {
@@ -2055,7 +2055,7 @@ fn talk_on_activate(
 }
 
 /// Opens the dialogue window on `speaker` for `cause`. `false`: no conversation (an unknown
-/// speaker); otherwise its [`sf_rpg::talk::TalkClosed`] follows when it ends (at once if the window could not go
+/// speaker); otherwise its [`ol_rpg::talk::TalkClosed`] follows when it ends (at once if the window could not go
 /// on the stack: `end_closed_talk` settles it on the next pass).
 fn open_dialogue(
     commands: &mut Commands,
@@ -2167,7 +2167,7 @@ fn host_dialogue(
 
 /// The conversation ends with its window, settled as goodbye settles it ([`Rpg::end_talk`];
 /// Back closes it without one), once, whoever closed it ([`TalkEnd::settle`]). Tells whoever opened it
-/// ([`sf_rpg::talk::TalkClosed`] with its cause, when the app registers the message: `talk_requests::add`).
+/// ([`ol_rpg::talk::TalkClosed`] with its cause, when the app registers the message: `talk_requests::add`).
 fn end_closed_talk(
     mut ending: TalkEnd<Talk>,
     mut rpg: ResMut<Rpg>,
@@ -2184,11 +2184,11 @@ fn end_closed_talk(
     });
 }
 
-/// Test apps: the framework's router (`SfUiPlugin`, as [`add`] adds it), which despawns closed
+/// Test apps: the framework's router (`OlUiPlugin`, as [`add`] adds it), which despawns closed
 /// screens' roots.
 #[cfg(test)]
 pub(crate) fn add_ui_router(app: &mut App) {
-    app.add_plugins((bevy_time::TimePlugin, bevy_input::InputPlugin, EnhancedInputPlugin, SfUiPlugin));
+    app.add_plugins((bevy_time::TimePlugin, bevy_input::InputPlugin, EnhancedInputPlugin, OlUiPlugin));
 }
 
 /// Test apps: the ways the dialogue window closes.
@@ -2235,7 +2235,7 @@ pub(crate) fn close_dialogue(app: &mut App, dialogue: Entity, how: DialogueClose
     open
 }
 
-/// Result scripts' sheet changes go to `sf_stats_bevy` as commands, applied on its next fixed
+/// Result scripts' sheet changes go to `ol_stats_bevy` as commands, applied on its next fixed
 /// tick (stats.md S7). Checked before taking, so `Rpg` isn't marked changed every frame. An open conversation
 /// rebuilds its lists after that tick ([`Talk::sheets_sent`]).
 fn send_stat_commands(mut rpg: ResMut<Rpg>, active: Option<ResMut<ActiveTalk>>, tick: Option<Res<StatTick>>, mut commands: Commands) {
@@ -2374,8 +2374,8 @@ mod tests {
     use super::*;
     use crate::stats::NewGameSheets;
     use mw_install::MorrowindInstall;
-    use sf_rpg::Attrs;
-    use sf_rpg_ui::{Alphabet, DialogueMode, JournalScreen};
+    use ol_rpg::Attrs;
+    use ol_rpg_ui::{Alphabet, DialogueMode, JournalScreen};
 
     const FARGOTH: ActorKey = ActorKey(1);
     const ARRILLE: ActorKey = ActorKey(2);
@@ -2384,7 +2384,7 @@ mod tests {
     #[derive(Resource, Default)]
     struct Locked(bool);
 
-    fn lock_gate(locked: Res<Locked>, mut pending: ResMut<sf_interaction_bevy::PendingUses>) {
+    fn lock_gate(locked: Res<Locked>, mut pending: ResMut<ol_interaction_bevy::PendingUses>) {
         if locked.0 {
             for u in pending.uses_mut() {
                 u.refuse(mw_interaction::TagId::of("locked"));
@@ -2416,7 +2416,7 @@ mod tests {
             app.update();
             let mut rpg = app.world_mut().resource_mut::<Rpg>();
             assert!(rpg.add_actor(drarayne, &id("drarayne thelas"), "Balmora"));
-            rpg.state.world.quests.set_stage(quest.clone(), 30, sf_rpg::StageFlags::default());
+            rpg.state.world.quests.set_stage(quest.clone(), 30, ol_rpg::StageFlags::default());
             rpg.state.world.topics.learn(id("cave rat"));
             let before = rpg.state.pc.loadout.count(&gold);
             let (mut talk, mut view) = rpg.open(drarayne, &NoSheets).unwrap();
@@ -2430,10 +2430,10 @@ mod tests {
     #[test]
     fn an_approved_use_of_an_npc_talks_and_a_refused_one_does_not() {
         use mw_interaction::activation::verb;
-        use sf_script_bevy::sf_script::Handle;
-        use sf_script_bevy::{Activated, ActivationOutcome};
+        use ol_script_bevy::ol_script::Handle;
+        use ol_script_bevy::{Activated, ActivationOutcome};
         let mut app = App::new();
-        app.add_plugins(sf_interaction_bevy::InteractionPlugin)
+        app.add_plugins(ol_interaction_bevy::InteractionPlugin)
             .init_resource::<Locked>()
             .init_resource::<Spoke>()
             .add_systems(Update, lock_gate.in_set(ActivationSystems::Gates))
@@ -2474,13 +2474,13 @@ mod tests {
     }
 
     fn last_text(view: &DialogueView) -> String {
-        view.entries().rev().find_map(|e| match &e.kind { sf_rpg_ui::EntryKind::Line(l) => Some(l.text()), _ => None }).unwrap_or_default()
+        view.entries().rev().find_map(|e| match &e.kind { ol_rpg_ui::EntryKind::Line(l) => Some(l.text()), _ => None }).unwrap_or_default()
     }
 
     /// The journal screen's view-model over the game's [`JournalSource`] after the ring flow:
     /// the quest under its name, finished, both entries in the book, the ring topic indexed.
     fn journal_after_the_ring(rpg: &Rpg, quest: &RecordId, ring: &RecordId) {
-        use sf_rpg_ui::{BookContent, FixedWidthMeasure, JournalCtx, LinePaginator, PageMetrics};
+        use ol_rpg_ui::{BookContent, FixedWidthMeasure, JournalCtx, LinePaginator, PageMetrics};
         let paginator = LinePaginator::new(FixedWidthMeasure { columns: 40 }, PageMetrics::default());
         let ctx = JournalCtx { world: JournalSource::world(rpg), labels: JournalSource::labels(rpg), paginator: &paginator };
         let mut screen = JournalScreen::new(Alphabet::default(), 2, JournalSeen::default());
@@ -2491,7 +2491,7 @@ mod tests {
         }
         assert!(screen.page_count() >= 1);
         assert!(screen.quest_list().is_empty(), "the active list hides the finished quest");
-        screen.set_quest_filter(sf_rpg_ui::QuestFilter::Finished);
+        screen.set_quest_filter(ol_rpg_ui::QuestFilter::Finished);
         assert_eq!(screen.quest_list(), std::slice::from_ref(quest));
         let row = screen.quest_model().get(quest).cloned().unwrap();
         assert_eq!(row.name, "Fargoth's Ring");
@@ -2512,7 +2512,7 @@ mod tests {
             eprintln!("no Morrowind install detected; skipping");
             return;
         };
-        let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).unwrap().vfs;
+        let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).unwrap().vfs;
         let content = mw_records::load(&vfs, &install.game_files()).unwrap();
         let db = Arc::new(content.db);
         let sheets = NewGameSheets::from_db(db.clone()).unwrap();
@@ -2574,7 +2574,7 @@ mod tests {
             eprintln!("no Morrowind install detected; skipping");
             return;
         };
-        let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).unwrap().vfs;
+        let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).unwrap().vfs;
         let content = mw_records::load(&vfs, &install.game_files()).unwrap();
         let db = Arc::new(content.db);
         let sheets = NewGameSheets::from_db(db.clone()).unwrap();
@@ -2621,7 +2621,7 @@ mod tests {
             eprintln!("no Morrowind install detected; skipping");
             return;
         };
-        let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).unwrap().vfs;
+        let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).unwrap().vfs;
         let content = mw_records::load(&vfs, &install.game_files()).unwrap();
         let db = Arc::new(content.db);
         let (quest, package, directions, gold) =
@@ -2652,7 +2652,7 @@ mod tests {
             eprintln!("no Morrowind install detected; skipping");
             return;
         };
-        let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).unwrap().vfs;
+        let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).unwrap().vfs;
         let content = mw_records::load(&vfs, &install.game_files()).unwrap();
         let db = Arc::new(content.db);
         let sheets = NewGameSheets::from_db(db.clone()).unwrap();

@@ -39,19 +39,19 @@ use bevy_ecs::prelude::*;
 use bevy_ecs::schedule::common_conditions::on_message;
 use bevy_log::prelude::*;
 use mw_game_core::player::HOST_KEY;
-use sf_combat_bevy::CombatSystems;
-use sf_effects_bevy::sf_effects::{EffectEvent, EffectOp, EffectRequest, RollSeed};
-use sf_effects_bevy::{
+use ol_combat_bevy::CombatSystems;
+use ol_effects_bevy::ol_effects::{EffectEvent, EffectOp, EffectRequest, RollSeed};
+use ol_effects_bevy::{
     CastCommand, EffectCommand, EffectIndex, EffectMessage, EffectRequestMessage, EffectSystems, Effects,
     SourceTableRes, WordsEnabled,
 };
-use sf_records::RecordId;
-use sf_rpg::PlayerId;
-use sf_effects_bevy::sf_effects::{CastInput, CastQuery, EffectKey, SourceClass};
-use sf_effects_bevy::EffectTableRes;
-use sf_stats_bevy::sf_stats::{CauseKind, Role, StatOp, StatOwner};
-use sf_stats_bevy::{StatCommand, StatIndex, StatTableRes, StatTick, Stats};
-use sf_tunables_bevy::rest::when;
+use ol_records::RecordId;
+use ol_rpg::PlayerId;
+use ol_effects_bevy::ol_effects::{CastInput, CastQuery, EffectKey, SourceClass};
+use ol_effects_bevy::EffectTableRes;
+use ol_stats_bevy::ol_stats::{CauseKind, Role, StatOp, StatOwner};
+use ol_stats_bevy::{StatCommand, StatIndex, StatTableRes, StatTick, Stats};
+use ol_tunables_bevy::rest::when;
 
 use crate::effects::{MwEffectGmstRes, MwEffectsRes};
 

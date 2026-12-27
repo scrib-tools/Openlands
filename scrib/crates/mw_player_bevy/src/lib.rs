@@ -1,6 +1,6 @@
-//! The player character in the streamed view (ROADMAP 2.1; superfargoth `docs/specs/action.md`
-//! A2 slice 2, `camera.md` D1): `sf_action_bevy` moves it on the fixed tick (interpolated,
-//! correction spring), `sf_camera_bevy` orbits the view camera around it (collision push-in
+//! The player character in the streamed view (ROADMAP 2.1; openlands `docs/specs/action.md`
+//! A2 slice 2, `camera.md` D1): `ol_action_bevy` moves it on the fixed tick (interpolated,
+//! correction spring), `ol_camera_bevy` orbits the view camera around it (collision push-in
 //! against the physics world, first/third-person toggle, zoom), and the focus ray picks what
 //! E activates, with the HUD's "press to use" prompt ([`hud`]: bars, compass, crosshair).
 //!
@@ -14,7 +14,7 @@
 //!   cell, else to the floor under the camera ([`floor_below`]), not onto the roof.
 //! - **Entities.** The body ([`PlayerBody`]: `ActionCharacter`, `ActionBody`, `PlayerInput`,
 //!   the `PlayerControls` context with the bindings below) is a `big_space` child of the active
-//!   worldspace grid; after the interpolation [`sf_player_bevy::regrid`] keeps its `CellCoord` canonical and
+//!   worldspace grid; after the interpolation [`ol_player_bevy::regrid`] keeps its `CellCoord` canonical and
 //!   `frame_origin` on its cell. The view camera (the streaming camera, `doors::DoorUser`) gets
 //!   a `PlayerCamera` following it. The capsule is the invisible gameplay shape; the visible
 //!   body is the dressed `player` record playing the humanoid graph ([`avatar`]: locomotion
@@ -32,10 +32,10 @@
 //!   interaction shell (`mw_interaction_bevy`, `IN32c1`), which also gives furniture its verb
 //!   prompt. `mw_interaction_bevy` latches the interact keys (`IN47c2`; `--activate` presses into [`UsePresses`]), never while paused;
 //!   the shell turns each press into one `ActivateCommand` on the next fixed tick, validated
-//!   into `sf_script_bevy::Activated { target, actor: PLAYER }`; unhandled outcomes run the
+//!   into `ol_script_bevy::Activated { target, actor: PLAYER }`; unhandled outcomes run the
 //!   default action (`doors.rs` opens doors; dialogue consumes NPCs; seats seat the player).
 //! - **Seam.** [`PlayerMode::paused`] suspends the controls and frees the cursor (menus,
-//!   dialogue). Movement and camera feel are modern (`sf_action` rules); a classic
+//!   dialogue). Movement and camera feel are modern (`ol_action` rules); a classic
 //!   `mw_rules` controller would replace the rules and params, not this module.
 //!
 //! Bindings come from the player's keymap (`controls.rs`: defaults, gamepad, hold / toggle,
@@ -110,33 +110,33 @@ use bevy_shape::{Capsule3d, Cuboid};
 use bevy_time::prelude::*;
 use bevy_transform::prelude::*;
 use bevy_enhanced_input::prelude::*;
-use sf_action::{
+use ol_action::{
     ActionClass, ActionState, CharacterId, CharacterParams, Origin, RootPath, RuleKey, RuleSetBuilder, SlotInfo,
     SlotTable,
 };
-use sf_action_bevy::{
+use ol_action_bevy::{
     ActionBody, ActionCharacter, ActionInputPlugin, ActionRules, ActionSystems, AwaitingGround, PhysicsHandBack, PlayerAction, PlayerControls,
-    PlayerId, SfActionPlugin,
+    PlayerId, OlActionPlugin,
 };
-use sf_anim::{Clip, Skeleton};
-use sf_camera::Look;
-use sf_camera_bevy::{CameraAction, PlayerCamera, SfCameraPlugin};
-use sf_character_bevy::CharacterPlacement;
-use sf_combat::CompiledSheet;
-use sf_console_bevy::ConsoleOpen;
-use sf_interaction_bevy::aim::{self, AimBody};
-use sf_interaction_bevy::sf_interaction::data::ClipFamilies;
-use sf_controller::{GroundHit, GroundProbe, Locomotion, MoverParams, ProbeQuery};
-use sf_controller_bevy::{AvoidObstacle, Mover};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_physics::{BodyId, Layer, PhysicsWorld};
-use sf_physics_bevy::{BodyFellOut, CorpseShape, Physics, PhysicsStreaming, report_fallen};
-use sf_player_bevy::{CursorHold, Hearing, MoveInputs, PlayerSpawn, Rebind, spawn_camera_controls, spawn_player_controls, view_of};
-use sf_records::{RecordDb, RecordId};
-use sf_script::Handle as ScriptHandle;
-use sf_script_bevy::{ScriptPlacements, ScriptSlot};
-use sf_world::{Location, PlacementId, WorldspaceId};
-use sf_world_bevy::{ActiveWorldspace, FadePhase, FadeTransition, StartTravel, StreamingSystems, TravelArrived, WorldPosOf, from_grid, to_grid};
+use ol_anim::{Clip, Skeleton};
+use ol_camera::Look;
+use ol_camera_bevy::{CameraAction, PlayerCamera, OlCameraPlugin};
+use ol_character_bevy::CharacterPlacement;
+use ol_combat::CompiledSheet;
+use ol_console_bevy::ConsoleOpen;
+use ol_interaction_bevy::aim::{self, AimBody};
+use ol_interaction_bevy::ol_interaction::data::ClipFamilies;
+use ol_controller::{GroundHit, GroundProbe, Locomotion, MoverParams, ProbeQuery};
+use ol_controller_bevy::{AvoidObstacle, Mover};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_physics::{BodyId, Layer, PhysicsWorld};
+use ol_physics_bevy::{BodyFellOut, CorpseShape, Physics, PhysicsStreaming, report_fallen};
+use ol_player_bevy::{CursorHold, Hearing, MoveInputs, PlayerSpawn, Rebind, spawn_camera_controls, spawn_player_controls, view_of};
+use ol_records::{RecordDb, RecordId};
+use ol_script::Handle as ScriptHandle;
+use ol_script_bevy::{ScriptPlacements, ScriptSlot};
+use ol_world::{Location, PlacementId, WorldspaceId};
+use ol_world_bevy::{ActiveWorldspace, FadePhase, FadeTransition, StartTravel, StreamingSystems, TravelArrived, WorldPosOf, from_grid, to_grid};
 
 // Moved to `mw_game_core` (app-split.md slice 1); the old paths keep working.
 pub use focus_bodies::{FocusBodies, FocusBody};
@@ -181,7 +181,7 @@ const INTERIOR_VOID_MARGIN_M: f32 = 2.0;
 /// The player's character id on commands (NPCs don't run the action layer yet).
 pub const PLAYER_CHARACTER: CharacterId = CharacterId(1);
 
-/// The traversal slots the player's rules use (`sf_action::TRAVERSAL_RULES`).
+/// The traversal slots the player's rules use (`ol_action::TRAVERSAL_RULES`).
 pub const TRAVERSAL_SLOTS: &[&str] = &["traverse.mantle.waist", "traverse.mantle.high", "traverse.vault"];
 
 /// Every slot the player plays a baked clip in: [`TRAVERSAL_SLOTS`], the combat sheet's
@@ -206,7 +206,7 @@ pub fn player_slots_with(files: &PlayerFiles) -> Vec<String> {
     out
 }
 
-/// The clip slots of the rules that keep their own speed ([`sf_action::Drive`]), a wall run's also per side of the wall
+/// The clip slots of the rules that keep their own speed ([`ol_action::Drive`]), a wall run's also per side of the wall
 /// (`<slot>.left`, `<slot>.right`). One more such move brings its slots by its record.
 fn drive_slots(files: &PlayerFiles) -> Vec<String> {
     let mut set = RuleSetBuilder::new();
@@ -217,7 +217,7 @@ fn drive_slots(files: &PlayerFiles) -> Vec<String> {
     let mut out = Vec::new();
     for r in rules.iter() {
         match r.rule.drive {
-            Some(sf_action::Drive::WallRun { .. }) => out.extend(r.rule.slots.iter().flat_map(|s| [s.clone(), format!("{s}.left"), format!("{s}.right")])),
+            Some(ol_action::Drive::WallRun { .. }) => out.extend(r.rule.slots.iter().flat_map(|s| [s.clone(), format!("{s}.left"), format!("{s}.right")])),
             Some(_) => out.extend(r.rule.slots.iter().cloned()),
             None => {}
         }
@@ -238,18 +238,18 @@ pub fn pose_clip_families(db: &RecordDb) -> ClipFamilies {
 }
 
 /// Whether `name` is one of the game's pose clip slots (sit, lie, lean): a slot named by the contract of
-/// [`sf_interaction_bevy::SeatClipSets`] (interaction.md "Using a slot" 6) whose family `families` names
+/// [`ol_interaction_bevy::SeatClipSets`] (interaction.md "Using a slot" 6) whose family `families` names
 /// ([`pose_clip_families`]). The host loads every baked one with [`player_slots`].
 #[must_use]
 pub fn is_pose_clip(name: &str, families: &ClipFamilies) -> bool {
-    sf_interaction_bevy::pose_clip_family(name).is_some_and(|f| families.names(f))
+    ol_interaction_bevy::pose_clip_family(name).is_some_and(|f| families.names(f))
 }
 
 /// The pose clips among the baked slots `names` to load ([`is_pose_clip`]), with one warning for those whose family
 /// no loaded def names (a verb could never play them: a renamed family, or a name the contract reads otherwise,
 /// `lean.wall.auto.loop`). Returns (load, unknown); called once per load.
 pub fn pose_clips_to_load<'a>(names: impl IntoIterator<Item = &'a str>, families: &ClipFamilies) -> (Vec<&'a str>, Vec<&'a str>) {
-    let (load, unknown) = sf_interaction_bevy::sort_pose_clips(names, families);
+    let (load, unknown) = ol_interaction_bevy::sort_pose_clips(names, families);
     if !unknown.is_empty() {
         let known: Vec<&str> = families.named().collect();
         bevy_log::warn!("player clips: {} baked pose clip slot(s) of a family no loaded def names, never played: {unknown:?} (families: {known:?})", unknown.len());
@@ -261,8 +261,8 @@ pub fn pose_clips_to_load<'a>(names: impl IntoIterator<Item = &'a str>, families
 /// stool without clips sits as a chair, a table station leans as a bar's; the builtin mod's
 /// `sf.interact.clip_fallback` records).
 #[must_use]
-pub fn pose_clip_sets<'a>(names: impl IntoIterator<Item = &'a str>, families: &ClipFamilies) -> sf_interaction_bevy::SeatClipSets {
-    sf_interaction_bevy::SeatClipSets::from_names(names, "").with_fallbacks(families)
+pub fn pose_clip_sets<'a>(names: impl IntoIterator<Item = &'a str>, families: &ClipFamilies) -> ol_interaction_bevy::SeatClipSets {
+    ol_interaction_bevy::SeatClipSets::from_names(names, "").with_fallbacks(families)
 }
 
 /// A baked slot clip: its length and root track (action.md B2a; a cooked clip is a `RootPath`).
@@ -275,7 +275,7 @@ pub struct SlotClip {
 }
 
 /// The data files the player's combat and rules are built from, read through the VFS so a mod's layer wins
-/// (`bevyrrowind/docs/specs/base-content.md` slice 4): the sword sheet, its NPC tactics and the framework's
+/// (`scrib/docs/specs/base-content.md` slice 4): the sword sheet, its NPC tactics and the framework's
 /// base, traversal and seat move rules.
 #[derive(Clone, Debug)]
 pub struct PlayerFiles {
@@ -290,8 +290,8 @@ pub struct PlayerFiles {
     /// How an NPC fights with the sheets of [`Self::movesets`], by the sheet's name
     /// ([`mw_combat::weapon_classes::tactics_path`]); those without a file are not here.
     pub class_tactics: std::collections::BTreeMap<String, String>,
-    /// The move rule files, in the order they are added: [`sf_action::BASE_RULES_PATH`], [`sf_action::TRAVERSAL_RULES_PATH`],
-    /// [`sf_action::SEAT_RULES_PATH`], [`sf_action::FREERUN_RULES_PATH`].
+    /// The move rule files, in the order they are added: [`ol_action::BASE_RULES_PATH`], [`ol_action::TRAVERSAL_RULES_PATH`],
+    /// [`ol_action::SEAT_RULES_PATH`], [`ol_action::FREERUN_RULES_PATH`].
     pub rules: [String; 4],
     /// [`mw_graphs::first_person::FIRST_PERSON_PATH`].
     pub first_person: String,
@@ -300,7 +300,7 @@ pub struct PlayerFiles {
     /// The creature tactics files by lowercase skeleton name (`combat/creatures/<skeleton>.ron`,
     /// [`mw_combat::creature::tactics_path`]); a rig with one fights by it, else by the generated default.
     pub creature_tactics: std::collections::BTreeMap<String, String>,
-    /// [`sf_combat::difficulty::BUILTIN_PATH`]: the difficulty steps of the options screen (story, normal, hard) and what each changes.
+    /// [`ol_combat::difficulty::BUILTIN_PATH`]: the difficulty steps of the options screen (story, normal, hard) and what each changes.
     pub difficulty: String,
 }
 
@@ -308,17 +308,17 @@ impl PlayerFiles {
     /// The files as the VFS (a mod's layers over the base folders) serves them. One that is missing or cannot be read
     /// is one log line with its path and its layer's name, and the shipped file in its place; the others stay the mod's.
     #[must_use]
-    pub fn from_vfs(vfs: &sf_vfs::Vfs) -> Self {
-        let layer = |p: &sf_vfs::VfsPath| vfs.resolve(p).map_or_else(|| "no layer".to_owned(), |i| vfs.source(i).label().to_owned());
+    pub fn from_vfs(vfs: &ol_vfs::Vfs) -> Self {
+        let layer = |p: &ol_vfs::VfsPath| vfs.resolve(p).map_or_else(|| "no layer".to_owned(), |i| vfs.source(i).label().to_owned());
         let text = |path: &str| -> Result<String, String> {
-            let p = sf_vfs::VfsPath::new(path).map_err(|e| format!("{path}: {e}"))?;
+            let p = ol_vfs::VfsPath::new(path).map_err(|e| format!("{path}: {e}"))?;
             let bytes = vfs.read(&p).map_err(|e| format!("{path} ({}): {e}", layer(&p)))?;
             let text = String::from_utf8(bytes).map_err(|e| format!("{path} ({}): {e}", layer(&p)))?;
             Ok(text.strip_prefix('\u{feff}').map(str::to_owned).unwrap_or(text))
         };
         // The VFS's text when `check` can read it, else the shipped one.
         let sound = |path: &str, shipped: &str, check: &dyn Fn(&str) -> Result<(), String>| -> String {
-            let named = |e: String| format!("{path} ({}): {e}", sf_vfs::VfsPath::new(path).map_or_else(|_| "?".into(), |p| layer(&p)));
+            let named = |e: String| format!("{path} ({}): {e}", ol_vfs::VfsPath::new(path).map_or_else(|_| "?".into(), |p| layer(&p)));
             text(path).and_then(|t| check(&t).map(|()| t).map_err(named)).unwrap_or_else(|e| {
                 bevy_log::warn!("player files: {e}; the shipped file is used");
                 shipped.to_owned()
@@ -347,7 +347,7 @@ impl PlayerFiles {
         }
         // Rules may name rules of another file, so each of the VFS's joins the set only if the whole still builds.
         let mut rules = shipped.rules.clone();
-        for (i, path) in [sf_action::BASE_RULES_PATH, sf_action::TRAVERSAL_RULES_PATH, sf_action::SEAT_RULES_PATH, sf_action::FREERUN_RULES_PATH].into_iter().enumerate() {
+        for (i, path) in [ol_action::BASE_RULES_PATH, ol_action::TRAVERSAL_RULES_PATH, ol_action::SEAT_RULES_PATH, ol_action::FREERUN_RULES_PATH].into_iter().enumerate() {
             let with = |t: &str| {
                 let mut set = RuleSetBuilder::new();
                 for (j, text) in rules.iter().enumerate() {
@@ -358,7 +358,7 @@ impl PlayerFiles {
             let kept = sound(path, &rules[i], &with);
             rules[i] = kept;
         }
-        let table = |t: &str| sf_combat::npc::Tactics::from_ron(t).map(drop).map_err(|e| e.to_string());
+        let table = |t: &str| ol_combat::npc::Tactics::from_ron(t).map(drop).map_err(|e| e.to_string());
         let class_tactics = movesets
             .keys()
             .filter_map(|name| {
@@ -381,13 +381,13 @@ impl PlayerFiles {
                 mw_graphs::first_person::FirstPersonBody::parse(t).map(drop)
             }),
             creature_sheet: sound(mw_combat::CREATURE_SHEET_PATH, &shipped.creature_sheet, &|t| {
-                sf_combat::SheetDef::from_ron(t).map(drop).map_err(|e| e.to_string())
+                ol_combat::SheetDef::from_ron(t).map(drop).map_err(|e| e.to_string())
             }),
             creature_tactics: vfs
                 .read_dir(mw_combat::CREATURE_TACTICS_DIR)
                 .into_iter()
                 .filter_map(|e| match e {
-                    sf_vfs::DirEntry::File(p) if std::path::Path::new(p.file_name()).extension().is_some_and(|x| x.eq_ignore_ascii_case("ron")) => Some(p),
+                    ol_vfs::DirEntry::File(p) if std::path::Path::new(p.file_name()).extension().is_some_and(|x| x.eq_ignore_ascii_case("ron")) => Some(p),
                     _ => None,
                 })
                 .filter_map(|p| {
@@ -395,8 +395,8 @@ impl PlayerFiles {
                     Some((p.file_name().trim_end_matches(".ron").to_ascii_lowercase(), t))
                 })
                 .collect(),
-            difficulty: sound(sf_combat::difficulty::BUILTIN_PATH, &shipped.difficulty, &|t| {
-                sf_combat::difficulty::DifficultyTable::from_ron(t).map(drop)
+            difficulty: sound(ol_combat::difficulty::BUILTIN_PATH, &shipped.difficulty, &|t| {
+                ol_combat::difficulty::DifficultyTable::from_ron(t).map(drop)
             }),
         }
     }
@@ -405,7 +405,7 @@ impl PlayerFiles {
     ///
     /// # Errors
     /// [`mw_combat::read_sheet`]'s.
-    pub fn sheet(&self, text: &str) -> Result<sf_combat::SheetDef, sf_combat::SheetError> {
+    pub fn sheet(&self, text: &str) -> Result<ol_combat::SheetDef, ol_combat::SheetError> {
         mw_combat::read_sheet(text, &|name| {
             if mw_combat::weapon_classes::sheet_path(name) == mw_combat::SWORD_1H_PATH {
                 return Ok(self.sword_1h.clone());
@@ -414,7 +414,7 @@ impl PlayerFiles {
         })
     }
 
-    /// The shipped files straight from the base folders (`mw_base::GAME`, `sf_base::FRAMEWORK`), for tests and viewers
+    /// The shipped files straight from the base folders (`mw_base::GAME`, `ol_base::FRAMEWORK`), for tests and viewers
     /// that have no VFS.
     #[must_use]
     pub fn from_base() -> Self {
@@ -427,11 +427,11 @@ impl PlayerFiles {
             movesets,
             classes,
             tactics: mw_combat::SWORD_1H_TACTICS.clone(),
-            rules: [sf_action::BASE_RULES.clone(), sf_action::TRAVERSAL_RULES.clone(), sf_action::SEAT_RULES.clone(), sf_action::FREERUN_RULES.clone()],
+            rules: [ol_action::BASE_RULES.clone(), ol_action::TRAVERSAL_RULES.clone(), ol_action::SEAT_RULES.clone(), ol_action::FREERUN_RULES.clone()],
             first_person: mw_graphs::first_person::builtin_first_person(),
             creature_sheet: mw_combat::CREATURE_SHEET.clone(),
             creature_tactics: mw_combat::creature::shipped_tactics(),
-            difficulty: mw_base::GAME.text(sf_combat::difficulty::BUILTIN_PATH),
+            difficulty: mw_base::GAME.text(ol_combat::difficulty::BUILTIN_PATH),
         }
     }
 }
@@ -455,7 +455,7 @@ pub struct PlayerClips {
     pub skeleton: Option<Arc<Skeleton>>,
     /// The skeleton's cooked ragdoll (`ragdoll.cook`): the source of the per-limb hurt shapes
     /// (character-shapes.md S1). `None`: the fighters' hurt volume is their capsule.
-    pub ragdoll: Option<Arc<sf_physics_bevy::sf_ragdoll::RagdollDef>>,
+    pub ragdoll: Option<Arc<ol_physics_bevy::ol_ragdoll::RagdollDef>>,
     /// The stance clip whose first frame poses the hurt shapes while no combat slot plays
     /// (Morrowind: the drawn one-hand idle, `Idle1h`). `None`: the skeleton's rest pose.
     pub rest: Option<Arc<Clip>>,
@@ -498,7 +498,7 @@ pub fn add(app: &mut App, db: Option<Arc<RecordDb>>, start_on: bool, start: Play
     bevy_log::info!("player: {} attack slot clips carry accents (Morrowind sections)", avatar_slots.accent_count());
     let seat_sets = pose_clip_sets(clips.slots.iter().map(|c| c.slot.as_str()), &clips.families);
     mw_controls_bevy::add(app);
-    app.add_plugins((SfActionPlugin::<Physics>::default(), ActionInputPlugin, SfCameraPlugin::<Physics>::default()))
+    app.add_plugins((OlActionPlugin::<Physics>::default(), ActionInputPlugin, OlCameraPlugin::<Physics>::default()))
         .insert_resource(rules_with_rigs(&clips.files, &clips.slots, sheet.as_ref(), &class_sheets))
         .insert_resource(avatar_slots)
         .insert_resource(seat_sets)
@@ -514,7 +514,7 @@ pub fn add(app: &mut App, db: Option<Arc<RecordDb>>, start_on: bool, start: Play
                 apply_mode,
                 rebind,
                 // The death cycle sees the respawn (a dead body gone) the same frame, its commands applied.
-                respawn_on_load.before(sf_death_bevy::DeathSystems),
+                respawn_on_load.before(ol_death_bevy::DeathSystems),
                 arrive,
                 follow_worldspace,
                 obstacle,
@@ -525,16 +525,16 @@ pub fn add(app: &mut App, db: Option<Arc<RecordDb>>, start_on: bool, start: Play
                 .chain(),
         )
         .add_systems(Update, swim_keys::swim_sneak_hold.after(rebind))
-        .add_systems(RunFixedMainLoop, sf_player_bevy::regrid::<PlayerBody>.in_set(RunFixedMainLoopSystems::AfterFixedMainLoop).after(ActionSystems::Interpolate))
-        .add_systems(PostUpdate, (avatar::link, avatar::feed::<Physics>, grip::feed).chain().in_set(sf_anim_bevy::AnimSystems::Probe));
+        .add_systems(RunFixedMainLoop, ol_player_bevy::regrid::<PlayerBody>.in_set(RunFixedMainLoopSystems::AfterFixedMainLoop).after(ActionSystems::Interpolate))
+        .add_systems(PostUpdate, (avatar::link, avatar::feed::<Physics>, grip::feed).chain().in_set(ol_anim_bevy::AnimSystems::Probe));
     add_ground_guards::<Physics>(app);
     unstuck::add(app);
     held::add(app);
     held_page::add(app);
     add_focus(app, db);
     // FP-2b: the view copies' material (first person with `ComfortSettings::view_model`).
-    if !app.is_plugin_added::<sf_character_bevy::ViewModelPlugin>() {
-        app.add_plugins(sf_character_bevy::ViewModelPlugin);
+    if !app.is_plugin_added::<ol_character_bevy::ViewModelPlugin>() {
+        app.add_plugins(ol_character_bevy::ViewModelPlugin);
     }
     avatar::add_first_person(app);
     dodge_sprint::add(app);
@@ -621,9 +621,9 @@ pub fn rules_with_rigs(files: &PlayerFiles, clips: &[SlotClip], sheet: Option<&C
             slots = slots.with(&c.slot, info);
         } else if TRAVERSAL_SLOTS.contains(&c.slot.as_str()) {
             slots = slots.with(&c.slot, SlotInfo::once(c.clip.duration));
-        } else if sf_interaction_bevy::pose_clip_family(&c.slot).is_some() && !own.contains(&c.slot) {
+        } else if ol_interaction_bevy::pose_clip_family(&c.slot).is_some() && !own.contains(&c.slot) {
             // A seat clip is timed under its own name: the seat rules reach it through the
-            // character's aliases (`interact.sit.*`, `sf_action::Aliased`).
+            // character's aliases (`interact.sit.*`, `ol_action::Aliased`).
             let info = if c.slot.split('.').any(|s| s == "loop") { SlotInfo::looping() } else { SlotInfo::once(c.clip.duration) };
             slots = slots.with(&c.slot, info);
         }
@@ -640,7 +640,7 @@ pub fn rules_with_rigs(files: &PlayerFiles, clips: &[SlotClip], sheet: Option<&C
     };
     let mut rules = framework(&files.rules);
     for sheet in sheet.into_iter().chain(rigs) {
-        sheet.add_rules(&mut rules, &Origin::Mod("bevyrrowind".into()));
+        sheet.add_rules(&mut rules, &Origin::Mod("scrib".into()));
     }
     let rules = rules.build().unwrap_or_else(|errors| {
         for e in errors {
@@ -653,7 +653,7 @@ pub fn rules_with_rigs(files: &PlayerFiles, clips: &[SlotClip], sheet: Option<&C
 }
 
 /// The capsule mesh with a facing marker, drawn only when the app runs without dressed characters
-/// (no `sf_character_bevy::Characters`: headless tests, runs with characters off): the dressed body is [`avatar`].
+/// (no `ol_character_bevy::Characters`: headless tests, runs with characters off): the dressed body is [`avatar`].
 #[derive(Resource)]
 struct PlayerVisual {
     capsule: Handle<Mesh>,
@@ -674,7 +674,7 @@ fn setup(mut commands: Commands, mut meshes: ResMut<Assets<Mesh>>, mut materials
 
 /// The player's actions on `body` (its `PlayerControls` context), bound from `keymap`
 /// (`controls.rs`).
-pub fn spawn_controls(commands: &mut Commands, keymap: &sf_ui::Keymap, body: Entity) {
+pub fn spawn_controls(commands: &mut Commands, keymap: &ol_ui::Keymap, body: Entity) {
     use mw_controls_bevy::{Control, bind};
     let moves = MoveInputs {
         right: Control::MoveRight.id(),
@@ -732,7 +732,7 @@ fn rebind(mut controls: Rebind, mode: Res<PlayerMode>) {
 fn spawn_body(
     commands: &mut Commands,
     visual: &PlayerVisual,
-    keymap: &sf_ui::Keymap,
+    keymap: &ol_ui::Keymap,
     (feet, yaw): (WorldPos, f32),
     root: Entity,
     dressed: bool,
@@ -760,11 +760,11 @@ fn spawn_body(
             // With the feed: one entry, a bundle has at most 15.
             (
                 avatar::PlayerFeed::default(),
-                sf_camera_bevy::EyeAnchor::default(),
-                sf_camera_bevy::EyeBody::default(),
-                sf_death_bevy::DeathCycle,
+                ol_camera_bevy::EyeAnchor::default(),
+                ol_camera_bevy::EyeBody::default(),
+                ol_death_bevy::DeathCycle,
                 // The player's place (cell rules: rest, dialogue) follows the body.
-                sf_world_bevy::PlayerPlaceSource,
+                ol_world_bevy::PlayerPlaceSource,
             ),
             cell,
             transform,
@@ -840,11 +840,11 @@ fn apply_mode(
     mut start: ResMut<PlayerStart>,
     mut spot: ResMut<ArrivalSpot>,
     physics: Res<Physics>,
-    collision: sf_physics_bevy::CollisionReady,
+    collision: ol_physics_bevy::CollisionReady,
     settled: Option<Res<mw_game_core::exterior::Settled>>,
     visual: Res<PlayerVisual>,
-    characters: Option<Res<sf_character_bevy::Characters>>,
-    keymap: Res<sf_ui_bevy::UiKeymap>,
+    characters: Option<Res<ol_character_bevy::Characters>>,
+    keymap: Res<ol_ui_bevy::UiKeymap>,
     positions: WorldPosOf,
     mut cams: Query<(Entity, &GlobalTransform, &ChildOf, &mut FreeCameraState), With<mw_doors_bevy::DoorUser>>,
 ) {
@@ -928,7 +928,7 @@ impl ArrivalSpot {
 /// a merge; player-death.md "Revive"): the old body goes and a fresh one takes its place, as
 /// Unreal's `GameMode::RestartPlayer` spawns a new pawn rather than repairing the old one. Every
 /// piece of runtime control state the old body carried goes with it, whatever put it there: a
-/// death (`sf_death_bevy` sees the dead body gone and ends the cycle), a knockdown a physics layer
+/// death (`ol_death_bevy` sees the dead body gone and ends the cycle), a knockdown a physics layer
 /// holds (`Downed`, `PhysicsHeld`; the layer drops a takeover whose body is gone), a reaction, a
 /// held input (BG-342). [`arrive`], next in the chain, then puts the saved action and mover state
 /// on it; the combat glue arms it and the stats link fills its vitals from the loaded sheet.
@@ -938,10 +938,10 @@ pub(crate) fn respawn_on_load(
     mut arrived: MessageReader<TravelArrived>,
     mut mode: ResMut<PlayerMode>,
     visual: Res<PlayerVisual>,
-    characters: Option<Res<sf_character_bevy::Characters>>,
-    keymap: Res<sf_ui_bevy::UiKeymap>,
+    characters: Option<Res<ol_character_bevy::Characters>>,
+    keymap: Res<ol_ui_bevy::UiKeymap>,
     mut cams: Query<&mut PlayerCamera>,
-    old: Query<(&ActionBody, &ChildOf, Has<sf_death_bevy::Dead>), With<PlayerBody>>,
+    old: Query<(&ActionBody, &ChildOf, Has<ol_death_bevy::Dead>), With<PlayerBody>>,
 ) {
     // Only a load's own move ([`TravelArrived::reload`]): a door travel carries the body along as
     // it is (one that arrives after the player died during its fade-out leaves the corpse dead).
@@ -1017,7 +1017,7 @@ fn await_ground<P: GroundProbe + Resource>(
     mut commands: Commands,
     time: Res<Time<Real>>,
     mut waited: Local<f32>,
-    collision: sf_physics_bevy::CollisionReady,
+    collision: ol_physics_bevy::CollisionReady,
     active: Res<ActiveWorldspace>,
     probe: Res<P>,
     mut mode: ResMut<PlayerMode>,
@@ -1268,9 +1268,9 @@ fn obstacle(mut bodies: Query<(&ActionBody, &mut AvoidObstacle), With<PlayerBody
 }
 
 /// [`PlayerMode::paused`] switches the player's input context off. A dead body's stays off
-/// (`sf_death_bevy` owns it until the player is back).
+/// (`ol_death_bevy` owns it until the player is back).
 #[allow(clippy::needless_pass_by_value)] // system parameters
-fn controls_active(mode: Res<PlayerMode>, mut bodies: Hearing<(With<PlayerBody>, Without<sf_death_bevy::Dead>)>) {
+fn controls_active(mode: Res<PlayerMode>, mut bodies: Hearing<(With<PlayerBody>, Without<ol_death_bevy::Dead>)>) {
     bodies.set(!mode.paused);
 }
 
@@ -1470,8 +1470,8 @@ pub(crate) struct Aimable<'w, 's> {
     listed: Res<'w, FocusBodies>,
     actors: Query<'w, 's, Movers, Without<PlayerBody>>,
     corpses: Query<'w, 's, Corpses, (With<mw_walkers_bevy::physics::Dead>, Without<Mover>)>,
-    mounts: Query<'w, 's, &'static sf_mount_bevy::Mount>,
-    riding: Option<Res<'w, sf_mount_bevy::MountSettings>>,
+    mounts: Query<'w, 's, &'static ol_mount_bevy::Mount>,
+    riding: Option<Res<'w, ol_mount_bevy::MountSettings>>,
 }
 
 impl Aimable<'_, '_> {
@@ -1577,7 +1577,7 @@ fn update_focus(
     positions: WorldPosOf,
     mut names: Local<HashMap<String, Option<Activatable>>>,
     (bodies, rules): (Query<&ActionCharacter, With<PlayerBody>>, Option<Res<ActionRules>>),
-    localizer: Option<Res<sf_ui_bevy::UiLocalizer>>,
+    localizer: Option<Res<ol_ui_bevy::UiLocalizer>>,
     (mut last, mut called): (Local<LastOwner>, Local<LastName>),
     #[cfg(test)] (mut scans, mut words): (Option<ResMut<OwnerScans>>, Option<ResMut<WordsBuilt>>),
 ) {
@@ -1655,7 +1655,7 @@ struct WordsBuilt(usize);
 
 impl LastName {
     /// The name of `body` in `localizer`'s words; `built` is told when it was looked up.
-    fn of(&mut self, body: &FocusBody, localizer: Option<&Res<sf_ui_bevy::UiLocalizer>>, built: impl FnOnce()) -> &str {
+    fn of(&mut self, body: &FocusBody, localizer: Option<&Res<ol_ui_bevy::UiLocalizer>>, built: impl FnOnce()) -> &str {
         let written = localizer.map(DetectChanges::last_changed);
         if !self.0.as_ref().is_some_and(|(b, w, _)| b == body && *w == written) {
             built();

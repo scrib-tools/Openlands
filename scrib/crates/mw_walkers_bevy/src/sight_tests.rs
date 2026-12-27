@@ -1,5 +1,5 @@
 //! Headless App tests of the game's sight wiring (`MA14`, [`crate::sight::add`]) on the game's ground,
-//! `sf_physics_bevy::Physics`: a placed actor as `attach` makes it (mover, `AiActor`, the observer
+//! `ol_physics_bevy::Physics`: a placed actor as `attach` makes it (mover, `AiActor`, the observer
 //! from [`crate::sight::observer`]) faces the player body (`PlayerBody` + `ActionBody`, made a target
 //! by the wiring). Its awareness of the host player rises over a second of fixed ticks; a static wall
 //! collider between them keeps it at zero.
@@ -11,16 +11,16 @@ use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use mw_game_core::player::{HOST_KEY, PlayerBody};
-use sf_action_bevy::ActionBody;
-use sf_ai::PerceptTarget;
-use sf_ai_bevy::{AiActor, AiAwareness, Perceivable};
-use sf_controller::Locomotion;
-use sf_controller_bevy::{Mover, MoverParams};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_ids::ActorKey;
-use sf_physics::{BodyDesc, Layer, PhysicsParams, PhysicsWorlds, ShapeRef};
-use sf_physics_bevy::Physics;
-use sf_world::WorldspaceId;
+use ol_action_bevy::ActionBody;
+use ol_ai::PerceptTarget;
+use ol_ai_bevy::{AiActor, AiAwareness, Perceivable};
+use ol_controller::Locomotion;
+use ol_controller_bevy::{Mover, MoverParams};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_ids::ActorKey;
+use ol_physics::{BodyDesc, Layer, PhysicsParams, PhysicsWorlds, ShapeRef};
+use ol_physics_bevy::Physics;
+use ol_world::WorldspaceId;
 
 const HZ: f64 = 60.0;
 const PLAYER: PerceptTarget = PerceptTarget::Player(HOST_KEY);
@@ -60,7 +60,7 @@ fn guard(app: &mut App) -> Entity {
         .spawn((
             Mover::new(WorldPos::ORIGIN, 0.0, params, WorldPos::ORIGIN),
             AiActor(ActorKey(7)),
-            crate::sight::observer(params.height), sf_ai_bevy::AiWatchful,
+            crate::sight::observer(params.height), ol_ai_bevy::AiWatchful,
         ))
         .id()
 }

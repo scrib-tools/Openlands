@@ -4,12 +4,12 @@
 //! kinds), so the scene's switch has something to move.
 
 use mw_assets::emitters::{SOURCE_EMISSIVE, SOURCE_GLOW_MAP};
-use sf_emitters::Classes;
+use ol_emitters::Classes;
 use tes3::esp::{Cell, CellFlags};
 
 /// Source kinds of a model's emitting materials, as `mw_assets` tags them (lit surfaces only).
-fn emitting(vfs: &sf_vfs::Vfs, model: &str) -> Vec<(&'static str, Option<String>)> {
-    let Ok(path) = sf_vfs::VfsPath::new(model) else { return Vec::new() };
+fn emitting(vfs: &ol_vfs::Vfs, model: &str) -> Vec<(&'static str, Option<String>)> {
+    let Ok(path) = ol_vfs::VfsPath::new(model) else { return Vec::new() };
     let Ok(bytes) = vfs.read(&path) else { return Vec::new() };
     let Ok(nif) = mw_nif::load(&bytes) else { return Vec::new() };
     nif.materials
@@ -101,7 +101,7 @@ fn in_view<'a>(game: &mw_testkit::Vanilla, cells: impl Iterator<Item = &'a Cell>
             if dist > radius || angle > half_angle {
                 continue;
             }
-            let Ok(vpath) = sf_vfs::VfsPath::new(path) else { continue };
+            let Ok(vpath) = ol_vfs::VfsPath::new(path) else { continue };
             let Ok(bytes) = game.vfs.read(&vpath) else { continue };
             let Ok(model) = mw_nif::load(&bytes) else { continue };
             let mut forms: Vec<String> = (0..model.materials.len())
@@ -137,7 +137,7 @@ fn emitter_forms_in_view_of_the_scene_cameras() {
     }
     // Carried lights the scenes' walkers hold (not placements).
     for path in ["meshes/l/light_com_torch_01.nif", "meshes/l/light_com_lantern_01.nif", "meshes/l/light_de_lantern_14.nif"] {
-        let Some(bytes) = sf_vfs::VfsPath::new(path).ok().and_then(|p| game.vfs.read(&p).ok()) else { continue };
+        let Some(bytes) = ol_vfs::VfsPath::new(path).ok().and_then(|p| game.vfs.read(&p).ok()) else { continue };
         let Ok(model) = mw_nif::load(&bytes) else { continue };
         let forms: Vec<String> = (0..model.materials.len()).filter_map(|i| form(&model, i)).collect();
         eprintln!("carried {path}: {}", forms.join(" "));
@@ -149,7 +149,7 @@ fn emitter_forms_in_view_of_the_scene_cameras() {
     flames.sort();
     flames.dedup();
     for path in &flames {
-        let Some(bytes) = sf_vfs::VfsPath::new(path).ok().and_then(|p| game.vfs.read(&p).ok()) else { continue };
+        let Some(bytes) = ol_vfs::VfsPath::new(path).ok().and_then(|p| game.vfs.read(&p).ok()) else { continue };
         let Ok(model) = mw_nif::load(&bytes) else { continue };
         for p in &model.particles {
             let m = &model.materials[p.material];
@@ -177,7 +177,7 @@ fn emitter_forms_in_view_of_the_scene_cameras() {
         if !models.insert(path.clone()) {
             continue;
         }
-        let Some(bytes) = sf_vfs::VfsPath::new(&path).ok().and_then(|p| game.vfs.read(&p).ok()) else { continue };
+        let Some(bytes) = ol_vfs::VfsPath::new(&path).ok().and_then(|p| game.vfs.read(&p).ok()) else { continue };
         let Ok(model) = mw_nif::load(&bytes) else { continue };
         for f in (0..model.materials.len()).filter_map(|i| form(&model, i)) {
             *counts.entry(f).or_default() += 1;
@@ -195,7 +195,7 @@ fn the_ghostfence_surfaces_resolve_to_the_self_lit_forcefield_class() {
     assert!(refused.is_empty(), "{refused:?}");
     let class = classes.get("forcefield").expect("the base mod's forcefield class");
     assert!(class.self_lit, "the forcefield class is self-lit");
-    let path = sf_vfs::VfsPath::new("meshes/x/ex_gg_fence_s_01.nif").expect("path");
+    let path = ol_vfs::VfsPath::new("meshes/x/ex_gg_fence_s_01.nif").expect("path");
     let nif = mw_nif::load(&game.vfs.read(&path).expect("the fence model is in the install")).expect("the fence parses");
     let textures: Vec<Option<String>> = nif.materials.iter().map(|m| m.base_texture.clone()).collect();
     eprintln!("ghostfence ex_gg_fence_s_01: base textures {textures:?}, emissive {:?}", nif.materials.iter().map(|m| m.emissive).collect::<Vec<_>>());
@@ -206,7 +206,7 @@ fn the_ghostfence_surfaces_resolve_to_the_self_lit_forcefield_class() {
     }
 }
 
-/// For `sf.fx.stand_in` records (`bevyrrowind/base/records/fx_stand_ins.ron`): the pictures of all emitters of all models, how many models have
+/// For `sf.fx.stand_in` records (`scrib/base/records/fx_stand_ins.ron`): the pictures of all emitters of all models, how many models have
 /// each, how high they reach, and what [`mw_assets::gpu_particles::convert`] says of them.
 #[test]
 #[ignore = "measurement: prints the particle emitters of every model by picture"]
@@ -214,7 +214,7 @@ fn every_emitter_of_the_models() {
     use bevy::prelude::{AlphaMode, StandardMaterial};
     let Some(game) = mw_testkit::game() else { return };
     let mut by_picture = std::collections::BTreeMap::<String, (usize, f32, f32, std::collections::BTreeMap<String, usize>, String)>::new();
-    for path in game.vfs.paths().filter(|p| sf_records::glob("*.nif", p.as_str())) {
+    for path in game.vfs.paths().filter(|p| ol_records::glob("*.nif", p.as_str())) {
         let Ok(bytes) = game.vfs.read(path) else { continue };
         let Ok(model) = mw_nif::load(&bytes) else { continue };
         for system in &model.particles {
@@ -240,7 +240,7 @@ fn every_emitter_of_the_models() {
 #[ignore = "measurement: prints each emitter of fire, sparks and smoke by model"]
 fn every_fire_and_smoke_by_model() {
     let Some(game) = mw_testkit::game() else { return };
-    for path in game.vfs.paths().filter(|p| sf_records::glob("*.nif", p.as_str())) {
+    for path in game.vfs.paths().filter(|p| ol_records::glob("*.nif", p.as_str())) {
         let Ok(bytes) = game.vfs.read(path) else { continue };
         let Ok(model) = mw_nif::load(&bytes) else { continue };
         let told = model.particles.iter().filter_map(|system| {

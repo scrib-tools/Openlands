@@ -1,7 +1,7 @@
-//! Bevy plugin for [`sf_tunables`]. Spec: `docs/specs/tunables.md` "Live in Bevy".
+//! Bevy plugin for [`ol_tunables`]. Spec: `docs/specs/tunables.md` "Live in Bevy".
 //!
 //! - [`Tunables`]: the registry as a resource, the one store (the console's variables live in
-//!   it too, `sf_console_bevy`). Reads by [`Id`] / [`TunableId`] are an index, fine every frame.
+//!   it too, `ol_console_bevy`). Reads by [`Id`] / [`TunableId`] are an index, fine every frame.
 //! - Plugins register through [`TunablesAppExt`] (in any order relative to [`TunablesPlugin`]):
 //!   `app.register_tunables(TUNABLES)`, or `app.add_tunable(&DEF)` and **bind** it into a field
 //!   of a settings resource or component the systems already read
@@ -36,8 +36,8 @@ use bevy_ecs::prelude::*;
 use bevy_ecs::query::QueryFilter;
 use bevy_log::{info, warn};
 
-pub use sf_tunables;
-pub use sf_tunables::{AnyDef, Def, Id, SetBy, SetOutcome, TunableId, Type, Value};
+pub use ol_tunables;
+pub use ol_tunables::{AnyDef, Def, Id, SetBy, SetOutcome, TunableId, Type, Value};
 
 pub mod brp;
 pub mod catalog;
@@ -49,7 +49,7 @@ pub mod rest;
 pub use catalog::Catalog;
 pub use feature::{FeatureSwitches, FeatureToggled, feature_on};
 pub use presets::{PresetApplied, Presets, PresetsPlugin};
-pub use sf_tunables::{
+pub use ol_tunables::{
     Availability, Category, Cost, Effect, FeatureSwitch, OffValue, SwitchError, SwitchState,
 };
 
@@ -92,17 +92,17 @@ impl Plugin for TunablesPlugin {
 
 /// Every registered tunable: the core store as a resource.
 #[derive(Resource, Default, Debug)]
-pub struct Tunables(pub sf_tunables::Tunables);
+pub struct Tunables(pub ol_tunables::Tunables);
 
 impl Deref for Tunables {
-    type Target = sf_tunables::Tunables;
-    fn deref(&self) -> &sf_tunables::Tunables {
+    type Target = ol_tunables::Tunables;
+    fn deref(&self) -> &ol_tunables::Tunables {
         &self.0
     }
 }
 
 impl DerefMut for Tunables {
-    fn deref_mut(&mut self) -> &mut sf_tunables::Tunables {
+    fn deref_mut(&mut self) -> &mut ol_tunables::Tunables {
         &mut self.0
     }
 }
@@ -110,7 +110,7 @@ impl DerefMut for Tunables {
 /// Where requests apply and changes are reported ([`TunableSystems::Apply`]), then where bindings
 /// copy values into their resources and components ([`TunableSystems::Bind`]); both in
 /// `PreUpdate`, so a value set this frame reaches this frame's `Update`. The console runs before
-/// `Apply` (`sf_console_bevy`).
+/// `Apply` (`ol_console_bevy`).
 #[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum TunableSystems {
     Apply,
@@ -356,7 +356,7 @@ impl Plugin for CommandLineOverrides {
     }
 }
 
-/// Where deprecated environment aliases ([`sf_tunables::Def::env_alias`]) are read from when a
+/// Where deprecated environment aliases ([`ol_tunables::Def::env_alias`]) are read from when a
 /// tunable is registered: the process environment by default; tests insert
 /// [`TunableEnv::from_pairs`] before registering.
 #[derive(Resource)]
@@ -459,7 +459,7 @@ fn register_or_check(tunables: &mut Tunables, def: &dyn AnyDef) -> Option<Tunabl
 
 /// One [`TunableBuilder::bind_resource`] binding: copies its tunable into `R` when the value's
 /// generation is not the one it last applied (never applied: due).
-type ResourceBind<R> = Box<dyn for<'w> FnMut(&sf_tunables::Tunables, &mut ResMut<'w, R>) + Send + Sync>;
+type ResourceBind<R> = Box<dyn for<'w> FnMut(&ol_tunables::Tunables, &mut ResMut<'w, R>) + Send + Sync>;
 
 /// Every binding into resource `R`, in registration order.
 #[derive(Resource)]

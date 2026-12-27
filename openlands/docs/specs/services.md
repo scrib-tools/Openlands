@@ -1,10 +1,10 @@
-# NPC services and trade (`sf_rpg::service`, `sf_rpg_ui`, `sf_ui_screens`)
+# NPC services and trade (`ol_rpg::service`, `ol_rpg_ui`, `ol_ui_screens`)
 
-Status: SV1 built 2026-11-08 (services-sv1); SV2 (`sf_rpg_ui` view-models) and SV3a (`sf_ui_screens` screens) written 2026-11-08, compiled + unit tests + pedantic clippy 2026-11-09; UNTESTED in game (owner test pass 2026-11-10). See "As built". SV3b+ (host wiring) not started. Builds on [rpg.md](rpg.md) (items,
+Status: SV1 built 2026-11-08 (services-sv1); SV2 (`ol_rpg_ui` view-models) and SV3a (`ol_ui_screens` screens) written 2026-11-08, compiled + unit tests + pedantic clippy 2026-11-09; UNTESTED in game (owner test pass 2026-11-10). See "As built". SV3b+ (host wiring) not started. Builds on [rpg.md](rpg.md) (items,
 `Holder`, `RpgCommand`, dialogue session), [stats.md](stats.md) "Consumers" (`StatOp::UseSkill`/`RaiseSkill`),
 [rule-hooks.md](rule-hooks.md) "Declaring a rule" (formulas are pure `fn(&In) -> Out`), [ui.md](ui.md) "Stock
 screens" (container screen) and "Inventory logic (U5)", [net.md](net.md) "Net-ready rules" and "Time, pause and
-rest". First user: Bevyrrowind ROADMAP 2.7 ([services-adapter.md](../../../bevyrrowind/docs/specs/services-adapter.md)).
+rest". First user: Scrib ROADMAP 2.7 ([services-adapter.md](../../../scrib/docs/specs/services-adapter.md)).
 
 <!-- agent-summary -->
 > **Agent summary.** Generic NPC services: an actor exposes `ServiceOffer`s (opaque `ServiceKind` + a screen
@@ -47,7 +47,7 @@ Bethesda's engines and OpenMW share one shape, and we keep it:
 
 ## Design
 
-### Offers and kinds (`sf_rpg::service`, Bevy-free)
+### Offers and kinds (`ol_rpg::service`, Bevy-free)
 
 ```rust
 /// Opaque service id from content ("trade", "train", "travel"...). The framework never matches on it.
@@ -184,7 +184,7 @@ never buy at a quoted price that no longer holds. Rows are recomputed after each
 
 Every price and roll goes through the adapter's rules, each a pure `fn(&In) -> Out` whose `In` holds every number
 it reads, GMSTs included (rule-hooks.md "Declaring a rule"); `ServiceRules::quote`/`haggle`/`entries` only gather
-inputs and call them. Rolls are **input fields**: the host draws them from `sf_rng`-style seeding on
+inputs and call them. Rolls are **input fields**: the host draws them from `ol_rng`-style seeding on
 `(provider ActorKey, session id, attempts, tick)` (net rule 4), never inside a rule. The framework ships:
 
 - `FixedPrice { sell_ratio }`: buy = base value, sell = `floor(base * sell_ratio)`, no haggle (Elden Ring). The
@@ -237,7 +237,7 @@ Item, stat and clock changes produce their own events (`ItemsChanged`, `SkillRai
 
 Both fill the window (`kit::full_screen`, ui-style.md) and have no Close or Cancel button: Back is a key.
 
-**Trade screen** (`sf_ui_screens::TradeScreen`, logic `sf_rpg_ui::TradeView`), three equal columns:
+**Trade screen** (`ol_ui_screens::TradeScreen`, logic `ol_rpg_ui::TradeView`), three equal columns:
 
 - Left the provider's stock, right the player's items, each with its gold in the heading. A row: picture, name (and how many), the host's quote. A stack that is
   not traded or wholly in the deal is dead text that says so in the place of its price, and can still be focused (Skyrim hides them; this teaches what a merchant takes).
@@ -247,7 +247,7 @@ Both fill the window (`kit::full_screen`, ui-style.md) and have no Close or Canc
 - Haggle (only when `TradeConfig::haggle`): `-` and `+` beside the balance (left/right by 1, LB/RB by 10%); `+` makes the sum shown larger. Off: the balance is fixed.
 - Refusals ("not enough gold", "merchant can't afford", the haggle line) stay until something else is staged.
 
-**Service list screen** (`sf_ui_screens::ServiceListScreen`, logic `sf_rpg_ui::ServiceListView`): rows (picture, name, price) at the left, the focused one at the right
+**Service list screen** (`ol_ui_screens::ServiceListScreen`, logic `ol_rpg_ui::ServiceListView`): rows (picture, name, price) at the left, the focused one at the right
 (why not, what one gets, price, gold left), one line under both for the last purchase. `ListTexts`: a list's own words for "nothing here", "bought", Confirm (`act`) and
 a `note` said of every row; `ServiceListScreen::pictures` is the host's. Entries with lasting or costly effects (`Teleport`, `PassTime` over 1 hour) ask first
 (modern flow; Morrowind buys on click). A purchase with `PassTime` shows the progress (training's 2-hour bar) the host drives.
@@ -278,13 +278,13 @@ followers only. Owner question 1.
 
 ## Saves
 
-- New section **`sf/services`** (owner `sf_rpg`, version 1): `WorldServices { purses }`. Purses keyed by
+- New section **`sf/services`** (owner `ol_rpg`, version 1): `WorldServices { purses }`. Purses keyed by
   `ActorKey`; a purse for an actor that no longer exists is dropped on load with a warning.
 - Sessions are not saved. Saving with a service screen open closes it first (the save menu is a separate screen
   in single-player; in co-op the host cancels open sessions in the save snapshot only, since staged items never
   moved, nothing is lost).
 - Restocking stacks and "already bought" spells are ordinary inventory and character state.
-- As built 2026-11-10: `sf_save_bevy::sections::services`, wired in `mw_saves_bevy`; the load-side drop of missing
+- As built 2026-11-10: `ol_save_bevy::sections::services`, wired in `mw_saves_bevy`; the load-side drop of missing
   actors' purses is not built ([archive/services-history.md](archive/services-history.md) "Saves (as built)").
 
 ## Performance
@@ -314,7 +314,7 @@ price (Skyrim does not; not planned).
 
 ## Tests
 
-Bevy-free, exact assertions, synthetic records (`sf_rpg` tests):
+Bevy-free, exact assertions, synthetic records (`ol_rpg` tests):
 
 - **Offers**: a fake `ServiceRules` with three offers yields them in order; refusal returns a line and opens nothing.
 - **Session math**: stage 3 + 2 lines both sides; `merchant_offer` is the signed sum; unstage restores; staging
@@ -332,21 +332,21 @@ Bevy-free, exact assertions, synthetic records (`sf_rpg` tests):
 - **Saves**: `WorldServices` serde round trip and shape golden; a purse for a missing actor drops on load.
 - **Co-op** (headless, two `PlayerId`s): the second player's `Open` on a claimed provider fails `Busy`; quotes for
   player 1 and 2 differ when their stats differ.
-- UI view-models (`sf_rpg_ui`): staging via A/X/drag yields the right `Stage` requests; disabled rows keep tooltips.
+- UI view-models (`ol_rpg_ui`): staging via A/X/drag yields the right `Stage` requests; disabled rows keep tooltips.
 
 ## Build plan (one deliverable per slice)
 
 | Slice | Deliverable |
 |---|---|
-| **SV1** | `sf_rpg::service`: kinds, offers, `ServiceRules` trait, `TradeSession` (stage, quote, accept, settlement), `Purse` + lazy restock, `FixedPrice`, `MoveStack`/`SetStackAttr`, `sf/services` save section; tests above; bench for 1,000-stack quoting |
-| **SV2** | `sf_rpg_ui`: `TradeView` (two `InventoryView`s, deal bar model, price column) and `ServiceListView`; dialogue view-model service buttons |
-| **SV3** | `sf_ui_screens`: `TradeScreen` on the container parts, `ServiceListScreen`; host wiring of `ServiceRequest`/`ServiceEvent` in the game crate; visual check (gamepad + mouse) |
+| **SV1** | `ol_rpg::service`: kinds, offers, `ServiceRules` trait, `TradeSession` (stage, quote, accept, settlement), `Purse` + lazy restock, `FixedPrice`, `MoveStack`/`SetStackAttr`, `sf/services` save section; tests above; bench for 1,000-stack quoting |
+| **SV2** | `ol_rpg_ui`: `TradeView` (two `InventoryView`s, deal bar model, price column) and `ServiceListView`; dialogue view-model service buttons |
+| **SV3** | `ol_ui_screens`: `TradeScreen` on the container parts, `ServiceListScreen`; host wiring of `ServiceRequest`/`ServiceEvent` in the game crate; visual check (gamepad + mouse) |
 | SV4+ | adapter slices (services-adapter.md "Build plan") |
 
 ## As built (SV1, SV2, SV3a)
 
-SV1 (`sf_rpg::service`, `tests_service.rs`) and SV2 (`sf_rpg_ui`: `TradeView` in `trade.rs`, `ServiceListView` in
-`service_list.rs`; `tests_trade.rs`, `tests_service_list.rs`), SV3a (`sf_ui_screens`: `trade.rs`, `service_list.rs`, `tests_services.rs`) written 2026-11-08 without compiling: UNTESTED (owner
+SV1 (`ol_rpg::service`, `tests_service.rs`) and SV2 (`ol_rpg_ui`: `TradeView` in `trade.rs`, `ServiceListView` in
+`service_list.rs`; `tests_trade.rs`, `tests_service_list.rs`), SV3a (`ol_ui_screens`: `trade.rs`, `service_list.rs`, `tests_services.rs`) written 2026-11-08 without compiling: UNTESTED (owner
 test pass 2026-11-10). Build decisions (SV1: no `base_value`, integer `sell_permille`, `MerchantMoney`, splitmix64
 seed...; SV2: price column as a per-pane quote map, not `ItemRow::price`; the SV3 host contract):
 [archive/services-history.md](archive/services-history.md).

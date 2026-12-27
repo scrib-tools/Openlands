@@ -10,9 +10,9 @@ use mw_actors::MwActors;
 use mw_actors::equip::EquipSlot;
 use mw_anim::rig::CreatureMover;
 use mw_install::MorrowindInstall;
-use sf_character::{BodyPart, CharacterRecipe, CharacterSource, CharacterState, Outfit, PartKind, PartLookup, View, resolve_recipe};
-use sf_records::RecordId;
-use sf_vfs::Vfs;
+use ol_character::{BodyPart, CharacterRecipe, CharacterSource, CharacterState, Outfit, PartKind, PartLookup, View, resolve_recipe};
+use ol_records::RecordId;
+use ol_vfs::Vfs;
 use tes3::esp::{Creature, Npc};
 
 fn setup() -> Option<(MwActors, Arc<Vfs>)> {
@@ -154,7 +154,7 @@ fn npcs_and_creatures_dress_from_the_records() {
 /// Model-space bounds (min, max) of a rigid part on the rest skeleton: the
 /// joint's rest transform, the part's offset (mirror and authored root),
 /// then the part's own nodes, as `CookedSkinned::rigid` places it.
-fn rigid_bounds(vfs: &Vfs, skeleton: &sf_anim::Skeleton, part: &BodyPart) -> Option<(glam::Vec3, glam::Vec3)> {
+fn rigid_bounds(vfs: &Vfs, skeleton: &ol_anim::Skeleton, part: &BodyPart) -> Option<(glam::Vec3, glam::Vec3)> {
     let PartKind::Rigid { joint, offset } = &part.kind else { return None };
     let rest = skeleton.rest_model()[skeleton.find(joint.as_str()).unwrap_or_else(|| panic!("no joint {joint}"))];
     let model = mw_nif::load(&vfs.read(&part.model).unwrap()).unwrap();
@@ -179,7 +179,7 @@ fn rigid_bounds(vfs: &Vfs, skeleton: &sf_anim::Skeleton, part: &BodyPart) -> Opt
 #[test]
 fn rigid_parts_keep_their_root_transform_and_close_the_leg() {
     let Some((a, vfs)) = setup() else { return };
-    let skeleton = mw_anim::rig::skeleton(&mw_nif::load(&vfs.read(&sf_vfs::VfsPath::new("meshes/base_anim.nif").unwrap()).unwrap()).unwrap()).unwrap();
+    let skeleton = mw_anim::rig::skeleton(&mw_nif::load(&vfs.read(&ol_vfs::VfsPath::new("meshes/base_anim.nif").unwrap()).unwrap()).unwrap()).unwrap();
     let (_, v) = dress(&a, &vfs, "fargoth", None);
     let bounds = |s: &str| {
         let p = slot(&v, s).unwrap_or_else(|| panic!("fargoth has nothing on {s}: {v:?}"));

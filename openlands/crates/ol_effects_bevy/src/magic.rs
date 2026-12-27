@@ -1,4 +1,4 @@
-//! Casts that take time and triggers (magic.md "Casting", "Triggers") on the fixed tick; the rules are `sf_effects`'.
+//! Casts that take time and triggers (magic.md "Casting", "Triggers") on the fixed tick; the rules are `ol_effects`'.
 //!
 //! The host writes what happens to a caster ([`CastCommand`]) and in combat ([`TriggerFactMessage`]), before
 //! [`crate::EffectSystems::Commands`] for the same tick, and shows what [`CastStepMessage`] says.
@@ -7,11 +7,11 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use bevy_ecs::prelude::*;
 use bevy_log::warn;
-use sf_effects::{
+use ol_effects::{
     ActorRef, Body, CastClock, CastEnv, CastInput, CastStep, EffectEnv, EffectEvent, Released, SILENCED, Tag,
     RecordId, TriggerClock, TriggerEnv, TriggerFact, cast_failed, cast_input, cast_time, every, fire, refusal, release_op,
 };
-use sf_stats_bevy::Stats;
+use ol_stats_bevy::Stats;
 
 use crate::{EffectCommand, EffectIndex, Effects, PendingEffectOut, SourceTableRes, Tables, TriggerLimitsRes};
 

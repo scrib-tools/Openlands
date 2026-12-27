@@ -20,7 +20,7 @@
 //!   [`CrimeEffect`]s as [`LawEffect`]s, the stream the game already applies (bounty, pardon), plus
 //!   gold, confiscation, holster, heat, the fight and the sentence for the rows that apply them.
 //! - **Heat** ([`CrimeArrestSettings::heat`], the `crime.heat.on_*` tunables): `Flee` and `Resist`
-//!   raise it here; AI29 raises `SeenWanted` itself with [`sf_crime::seen_wanted`] over the same
+//!   raise it here; AI29 raises `SeenWanted` itself with [`ol_crime::seen_wanted`] over the same
 //!   config.
 //! - Warnings whose guard no longer stands at `Warn` (paid, pardoned, the bounty grew) are dropped
 //!   each tick. Sessions and warnings are not saved (crime.md "Saves": the guard re-offers on sight).
@@ -32,14 +32,14 @@ use std::sync::Arc;
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
 use bevy_time::{Fixed, Time};
-use sf_crime::{
+use ol_crime::{
     ArrestIn, ArrestKind, ArrestOptionDef, ArrestRefusal, ArrestSession, CrimeLedger, HeatConfig, JailClock,
     Jurisdiction, JurisdictionId, LawCtx, LawRules, LawStance, Settle, StandardLadder, StandardLaw, Warning,
 };
-use sf_ids::{ActorKey, PlayerId};
-use sf_interaction_bevy::InteractionTick;
-use sf_records::RecordId;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
+use ol_ids::{ActorKey, PlayerId};
+use ol_interaction_bevy::InteractionTick;
+use ol_records::RecordId;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
 
 use crate::host::CrimeView;
 use crate::reports::{CrimeLaw, LawEffect};
@@ -47,7 +47,7 @@ use crate::reports::{CrimeLaw, LawEffect};
 // --- Tunables ---------------------------------------------------------------------------------
 
 /// Gameplay metadata (net `Gameplay`, scope `Dev`, source `Guess`, live).
-const fn gp<T: sf_tunables::Type>(d: Def<T>) -> Def<T> {
+const fn gp<T: ol_tunables::Type>(d: Def<T>) -> Def<T> {
     d.source(Source::Guess).scope(Scope::Dev).net(Net::Gameplay).lifetime(Lifetime::Live)
 }
 
@@ -158,8 +158,8 @@ pub struct CrimeJurisdictions {
     pub clock: JailClock,
     /// The murder offence: on record, it allows kill on sight (Modern).
     pub murder: Option<RecordId>,
-    /// What serving a sentence costs (`crate::jail`); `None`: [`sf_crime::StandardJail`].
-    pub jail: Option<Arc<dyn sf_crime::JailRules>>,
+    /// What serving a sentence costs (`crate::jail`); `None`: [`ol_crime::StandardJail`].
+    pub jail: Option<Arc<dyn ol_crime::JailRules>>,
 }
 
 impl Default for CrimeJurisdictions {

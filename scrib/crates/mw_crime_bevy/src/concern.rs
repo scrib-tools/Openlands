@@ -1,15 +1,15 @@
-//! The player's concern on its body (crime roadmap `LW-AI1`; superfargoth `crime.md`, ai.md "Who sight
+//! The player's concern on its body (crime roadmap `LW-AI1`; openlands `crime.md`, ai.md "Who sight
 //! concerns", `MA4g`): the host's `CrimeConcerns` decides whether the player concerns every observer
 //! (wanted where it stands, caught offending); [`mirror_concern`] keeps a marker on the player's body,
 //! the entity the AI's sight perceives (`mw_walkers_bevy` puts `Perceivable` on `PlayerBody`).
 //!
-//! The marker is `sf_ai_bevy::AiConcerning` in the game. [`crate::add`] registers it.
+//! The marker is `ol_ai_bevy::AiConcerning` in the game. [`crate::add`] registers it.
 
 use bevy_ecs::prelude::*;
 use bevy_log::info;
 use mw_game_core::player::PlayerBody;
-use sf_crime_bevy::{ConcernChanged, CrimeConcerns};
-use sf_ids::PlayerId;
+use ol_crime_bevy::{ConcernChanged, CrimeConcerns};
+use ol_ids::PlayerId;
 
 /// Puts `M` on the host player's body while it concerns every observer, removes it after (module docs).
 /// A new body (the free camera's comes and goes) gets it on the next tick.

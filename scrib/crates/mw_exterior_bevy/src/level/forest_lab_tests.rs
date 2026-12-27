@@ -12,15 +12,15 @@ use bevy::asset::io::AssetSourceBuilder;
 use bevy::prelude::*;
 use glam::DVec2;
 use mw_assets::SharedVfs;
-use sf_bigworld_bevy::sf_bigworld::{Instance, InstanceSource, TileKey, tunables};
-use sf_bigworld_bevy::{CanopyForest, ForestDensity};
-use sf_level::{Land, Level};
-use sf_model::{Aabb, Cooked, CookedLod, CookedModel, CookedSubmesh, Material, Vertex};
-use sf_records::{RecordDb, RecordId};
-use sf_scenekit_bevy::sf_scenekit::Kit;
-use sf_terrain_bevy::sf_terrain::{TerrainTiles, TileCoord};
-use sf_vfs::{MemSource, Vfs};
-use sf_world_bevy::ModelMaterials;
+use ol_bigworld_bevy::ol_bigworld::{Instance, InstanceSource, TileKey, tunables};
+use ol_bigworld_bevy::{CanopyForest, ForestDensity};
+use ol_level::{Land, Level};
+use ol_model::{Aabb, Cooked, CookedLod, CookedModel, CookedSubmesh, Material, Vertex};
+use ol_records::{RecordDb, RecordId};
+use ol_scenekit_bevy::ol_scenekit::Kit;
+use ol_terrain_bevy::ol_terrain::{TerrainTiles, TileCoord};
+use ol_vfs::{MemSource, Vfs};
+use ol_world_bevy::ModelMaterials;
 use tes3::esp::Static;
 
 use super::scatter::{self, LevelTrees};
@@ -111,7 +111,7 @@ fn made_up_tree() -> CookedModel {
     let trunk = quad.map(|[u, v]| vertex([0.4 * u - 0.2, 8.0 * v, 0.0], [u, v]));
     let (one, both) = ([0, 2, 1, 0, 3, 2], [0, 2, 1, 0, 3, 2, 0, 1, 2, 0, 2, 3]);
     let part = |material, at: &[Vertex], index: &[u32]| CookedSubmesh::encode(material, at, index).expect("encodes");
-    let leaves = Material { base_color_texture: Some("leaf.tga".into()), alpha: sf_model::AlphaMode::Mask(0.5), ..Material::default() };
+    let leaves = Material { base_color_texture: Some("leaf.tga".into()), alpha: ol_model::AlphaMode::Mask(0.5), ..Material::default() };
     CookedModel {
         bounds: Aabb { min: [-2.0, 0.0, -2.0], max: [2.0, 8.0, 2.0] },
         has_normals: true,
@@ -137,10 +137,10 @@ fn the_forest_shows_the_models_the_bake_has() {
     let vfs = Vfs::builder().mount(MemSource::new("made up").with("textures/leaf.tga", leaf)).build();
 
     let mut app = App::new();
-    app.register_asset_source(sf_model_bevy::BAKED_SOURCE, AssetSourceBuilder::new(move || Box::new(MemoryAssetReader { root: files.clone() })));
+    app.register_asset_source(ol_model_bevy::BAKED_SOURCE, AssetSourceBuilder::new(move || Box::new(MemoryAssetReader { root: files.clone() })));
     app.add_plugins((MinimalPlugins, AssetPlugin::default())).init_asset::<Image>().init_asset::<Shader>().init_asset::<Mesh>().init_asset::<StandardMaterial>();
     let mapped = |m: &Material, _: &AssetServer| StandardMaterial { perceptual_roughness: if m.base_color_texture.is_some() { 0.3 } else { 0.6 }, ..default() };
-    app.add_plugins(sf_bigworld_bevy::CanopyPlugin).insert_resource(SharedVfs(Arc::new(vfs))).insert_resource(ModelMaterials(Arc::new(mapped)));
+    app.add_plugins(ol_bigworld_bevy::CanopyPlugin).insert_resource(SharedVfs(Arc::new(vfs))).insert_resource(ModelMaterials(Arc::new(mapped)));
     let mut level = level();
     let species = &mut level.land.as_mut().and_then(|l| l.scatter.as_mut()).expect("a scatter").species;
     let paths = ["meshes/f/one.nif", "Meshes\\F\\Two.nif", "flora_unknown"];
@@ -186,7 +186,7 @@ fn the_forest_shows_the_models_the_bake_has() {
 fn the_level_plants_a_far_forest_that_follows_the_density_tunable() {
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, AssetPlugin::default())).init_asset::<Image>().init_asset::<Shader>();
-    app.add_plugins(sf_bigworld_bevy::CanopyPlugin);
+    app.add_plugins(ol_bigworld_bevy::CanopyPlugin);
     scatter::add(&mut app, &crate::level::find("coast-lab").expect("a level without trees").1);
     app.update();
     assert!(!app.world().contains_resource::<CanopyForest>(), "no scatter, no forest");
@@ -205,9 +205,9 @@ fn the_level_plants_a_far_forest_that_follows_the_density_tunable() {
     let (before, source) = (count(&app), app.world().resource::<CanopyForest>().source.clone());
     app.update();
     assert!(Arc::ptr_eq(&source, &app.world().resource::<CanopyForest>().source), "planted once");
-    let mut store = app.world_mut().resource_mut::<sf_tunables_bevy::Tunables>();
+    let mut store = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
     let id = store.0.id_of(&tunables::DENSITY_SCALE).expect("registered by the plugin");
-    store.0.write(id, 0.5, sf_tunables_bevy::SetBy::Console).expect("in range");
+    store.0.write(id, 0.5, ol_tunables_bevy::SetBy::Console).expect("in range");
     app.update();
     app.update();
     let after = count(&app);
@@ -243,7 +243,7 @@ fn the_cards_of_every_camera_fit_the_pool() {
     #[allow(clippy::cast_precision_loss, reason = "two species")]
     let crown = species.iter().map(|s| s.crown).sum::<f32>() / species.len() as f32;
     for lines in [960.0, 1440.0] {
-        let view = sf_bigworld_bevy::sf_bigworld::ViewScale::new(lines, std::f32::consts::FRAC_PI_3);
+        let view = ol_bigworld_bevy::ol_bigworld::ViewScale::new(lines, std::f32::consts::FRAC_PI_3);
         let [start, end] = [tunables::AGGREGATE_SWITCH_PX, tunables::AGGREGATE_END_PX].map(|px| view.distance(crown, px.default_value()));
         // Every tile with all 220 trees a hectare, clearings and tops too: more than there can be.
         let per_tile = 1.12 * 220.0 * TILE_M * TILE_M / 1e4;
@@ -253,7 +253,7 @@ fn the_cards_of_every_camera_fit_the_pool() {
             let clusters: u32 = (-n..=n)
                 .flat_map(|x| (-n..=n).map(move |z| TileKey::new(middle.x + x, middle.z + z)))
                 .map(|key| key.distance_to(f64::from(c.eye.x), f64::from(c.eye.z), TILE_M) as f32)
-                .map(|away| (per_tile * sf_bigworld_bevy::sf_bigworld::canopy_math::keep(away, start, end) / 128.0).ceil() as u32)
+                .map(|away| (per_tile * ol_bigworld_bevy::ol_bigworld::canopy_math::keep(away, start, end) / 128.0).ceil() as u32)
                 .sum();
             assert!(clusters < tunables::IMPOSTOR_MAX_CLUSTERS.default_value(), "{} at {lines} lines: {clusters}", c.name);
         }
@@ -345,18 +345,18 @@ fn the_scene_starts_among_trees_that_are_drawn_as_meshes() {
     }
 
     let mut app = App::new();
-    app.add_plugins((MinimalPlugins, AssetPlugin::default(), sf_tunables_bevy::TunablesPlugin)).init_asset::<Mesh>().init_asset::<StandardMaterial>().init_asset::<Shader>();
-    app.add_plugins(sf_bigworld_bevy::NearTreesPlugin);
-    app.world_mut().write_message(sf_tunables_bevy::SetTunable::new("bigworld.mesh.enabled", "true", sf_tunables_bevy::SetBy::Console));
+    app.add_plugins((MinimalPlugins, AssetPlugin::default(), ol_tunables_bevy::TunablesPlugin)).init_asset::<Mesh>().init_asset::<StandardMaterial>().init_asset::<Shader>();
+    app.add_plugins(ol_bigworld_bevy::NearTreesPlugin);
+    app.world_mut().write_message(ol_tunables_bevy::SetTunable::new("bigworld.mesh.enabled", "true", ol_tunables_bevy::SetBy::Console));
     let mut view = Camera::default();
     view.computed.target_info = Some(bevy::camera::RenderTargetInfo { physical_size: UVec2::new(1707, 960), scale_factor: 1.0 });
     let lens = Projection::Perspective(PerspectiveProjection { fov: std::f32::consts::FRAC_PI_3, ..default() });
     let place = Transform::from_translation(camera.eye).looking_at(camera.target, Vec3::Y);
-    app.world_mut().spawn((view, lens, sf_terrain_bevy::TerrainCamera, place, GlobalTransform::from(place)));
+    app.world_mut().spawn((view, lens, ol_terrain_bevy::TerrainCamera, place, GlobalTransform::from(place)));
     scatter::add(&mut app, &level);
     app.finish();
     app.cleanup();
-    let stats = |app: &App| *app.world().resource::<sf_bigworld_bevy::NearTreesStats>();
+    let stats = |app: &App| *app.world().resource::<ol_bigworld_bevy::NearTreesStats>();
     for _ in 0..5000 {
         app.update();
         if stats(&app).complete && stats(&app).drawn > 0 {
@@ -374,11 +374,11 @@ fn the_scene_starts_among_trees_that_are_drawn_as_meshes() {
 fn coarse_tiles_hold_the_hills_between_their_samples() {
     let land = land();
     let tiles = super::terrain::LevelTiles::new(crate::level::worldspace("forest-lab"), land.clone());
-    let c = TileCoord::containing(sf_coords::WorldPos::from_f64(glam::DVec3::new(100.0, 0.0, 100.0)), 6);
+    let c = TileCoord::containing(ol_coords::WorldPos::from_f64(glam::DVec3::new(100.0, 0.0, 100.0)), 6);
     let tile = tiles.tile(c).expect("on the land").expect("a tile");
     let (x0, z0) = c.first_sample();
     let block = f64::from(c.spacing()) * 16.0;
-    let corner = DVec2::new(sf_terrain_bevy::sf_terrain::sample_meters(x0), sf_terrain_bevy::sf_terrain::sample_meters(z0));
+    let corner = DVec2::new(ol_terrain_bevy::ol_terrain::sample_meters(x0), ol_terrain_bevy::ol_terrain::sample_meters(z0));
     for k in 0..4000_u32 {
         let q = DVec2::new(f64::from(k % 61) * 0.523, f64::from(k % 67) * 0.477);
         let (lo, hi) = tile.bounds.get(q.x as usize, q.y as usize);

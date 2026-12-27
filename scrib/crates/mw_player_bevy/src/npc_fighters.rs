@@ -3,16 +3,16 @@
 //!
 //! - **Promotion** ([`promote`], fixed tick, before `ActionSystems::Command`): a living, non-`Dormant` `NPC_` walker
 //!   (a dressed root with a `Mover`, no `ActionDriven`) within `mw.combat.npc.promote_radius_m` of a body whose
-//!   [`Stance`] is drawn or drawing, or one the AI engaged with a target (`sf_combat_bevy::npc::NpcEngage`, written by
-//!   `sf_ai_bevy::fighter`, `AI15c`: an NPC that chose to fight). In one command its `Mover` (same `Locomotion`, `MoverParams`, `frame_origin`)
+//!   [`Stance`] is drawn or drawing, or one the AI engaged with a target (`ol_combat_bevy::npc::NpcEngage`, written by
+//!   `ol_ai_bevy::fighter`, `AI15c`: an NPC that chose to fight). In one command its `Mover` (same `Locomotion`, `MoverParams`, `frame_origin`)
 //!   becomes an `ActionBody`, with `ActionCharacter` (the player's sheet as moveset), a `Combatant` (its own sheet's
 //!   health and fatigue, **not hostile**: the AI sets that), `walkers::ActionDriven` (so `walkers::attach` doesn't
 //!   rebuild a walker), [`NpcFighter`] and a `PlayerFeed` on its own animator. Order: by placement key. Ids: from
 //!   [`NPC_FIGHTER_IDS`], never reused. A walker a shot struck ([`StruckByShot`]) is promoted too, however far the weapon, and so is one
 //!   another person means to fight ([`AiChallenged`]). Every walker system queries `Mover`, so they skip it; what it was at (a seat, a
-//!   cup in the hand) ends with the `Mover` (`mw_walkers_bevy` `body_lost.rs`), a turn clip too (`sf_controller_bevy`
+//!   cup in the hand) ends with the `Mover` (`mw_walkers_bevy` `body_lost.rs`), a turn clip too (`ol_controller_bevy`
 //!   `end_turn`; the body is drawn on from where it was, `ActionBody::drawn_at`). One in a slot's pose stands up beside it.
-//!   Who follows or leads somebody walks on as a fighter while it has no fight (`sf_ai_bevy::fighter`, `AiWalks`).
+//!   Who follows or leads somebody walks on as a fighter while it has no fight (`ol_ai_bevy::fighter`, `AiWalks`).
 //! - **Demotion** ([`demote`]): alive, not `Downed`, not engaged with a target, in its idle move, with no drawn weapon within the radius +
 //!   `mw.combat.npc.demote_margin_m` for `mw.combat.npc.demote_s`: the action components and `ActionDriven` go, and
 //!   `walkers::attach` rebuilds the walker where it stands (the wander restarts).
@@ -23,7 +23,7 @@
 //!   layer (Delirium's dying window and fall, BG-168), the root is only marked `Dead`; else a `walkers::physics::Kill`
 //!   with the killing blow (the death move's push, else none), which the walkers answer with the `dead` clip and the
 //!   limp ragdoll (`Dead`). Either way the corpse loses its action components but keeps `ActionDriven` (`attach`
-//!   doesn't filter `Dead`), and lies down as the engine has it (`sf_physics_bevy::lie_down`: in nobody's way; its
+//!   doesn't filter `Dead`), and lies down as the engine has it (`ol_physics_bevy::lie_down`: in nobody's way; its
 //!   `CorpseShape` is what the focus ray finds to search, `mw_rpg_bevy::body_loot`).
 //!   One killed in the middle of a mantle or vault falls clear of it first.
 //! - **The dressed character** ([`Dressed`]): a combatant's own `Character` (a promoted NPC) or its avatar child's
@@ -37,27 +37,27 @@ use bevy_ecs::query::QueryData;
 use bevy_log::prelude::*;
 use bevy_math::prelude::*;
 use bevy_time::prelude::*;
-use sf_people_bevy::performer::WalkerBody;
+use ol_people_bevy::performer::WalkerBody;
 use mw_walkers_bevy::physics::{Dead, Kill};
-use sf_people_bevy::slot_use::WalkerSlotUse;
+use ol_people_bevy::slot_use::WalkerSlotUse;
 use mw_walkers_bevy::walkers::ActionDriven;
-use sf_action::{ActionState, CharacterId, CharacterParams, RuleKey};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionSystems, ActionTick, PhysicsHandBack};
-use sf_ai::Pin;
-use sf_ai_bevy::{AiChallenged, AiPin};
-use sf_ai_bevy::link_cross::{LentBody, LinkCrossPlugin};
-use sf_anim_bevy::{AnimLod, AnimTier};
-use sf_character::Readiness;
-pub use sf_character_bevy::Dressed;
-use sf_character_bevy::{Character, CharacterBody, CharacterPlacement, CharacterReadiness};
-use sf_combat_bevy::lock::Lockable;
-use sf_combat_bevy::npc::NpcEngage;
-use sf_combat_bevy::{CombatSystems, Combatant, CombatantDied};
-use sf_controller_bevy::{Dormant, Held, Mover};
-use sf_coords::WorldPos;
-use sf_nav_bevy::NavCorridor;
-use sf_physics_bevy::lie_down;
-use sf_stats_bevy::Stats;
+use ol_action::{ActionState, CharacterId, CharacterParams, RuleKey};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionSystems, ActionTick, PhysicsHandBack};
+use ol_ai::Pin;
+use ol_ai_bevy::{AiChallenged, AiPin};
+use ol_ai_bevy::link_cross::{LentBody, LinkCrossPlugin};
+use ol_anim_bevy::{AnimLod, AnimTier};
+use ol_character::Readiness;
+pub use ol_character_bevy::Dressed;
+use ol_character_bevy::{Character, CharacterBody, CharacterPlacement, CharacterReadiness};
+use ol_combat_bevy::lock::Lockable;
+use ol_combat_bevy::npc::NpcEngage;
+use ol_combat_bevy::{CombatSystems, Combatant, CombatantDied};
+use ol_controller_bevy::{Dormant, Held, Mover};
+use ol_coords::WorldPos;
+use ol_nav_bevy::NavCorridor;
+use ol_physics_bevy::lie_down;
+use ol_stats_bevy::Stats;
 
 use crate::avatar::PlayerFeed;
 use crate::combat::{CombatTuning, Stance};
@@ -95,7 +95,7 @@ pub(crate) struct Falls;
 const FALL_TICKS: u32 = 180;
 
 /// A shot struck this walker: it becomes a fighter on the next tick, so the hit can land.
-pub use sf_combat_bevy::projectile::StruckByShot;
+pub use ol_combat_bevy::projectile::StruckByShot;
 
 /// The next promoted NPC's character id.
 #[derive(Resource, Clone, Copy, Debug, PartialEq, Eq)]

@@ -23,14 +23,14 @@
 //!   nearest first (id on ties), through the cells the radius touches.
 //!
 //! Not saved (world-reactions.md: rebuilt on load from overlay deltas and facts). Bevy-free; the host
-//! board, its data table and the tunables are `sf_ai_bevy` (`AI19c`).
+//! board, its data table and the tunables are `ol_ai_bevy` (`AI19c`).
 
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_coords::{WorldPos, partition_extent};
-use sf_ids::ActorKey;
-use sf_world::{PlacementId, WorldspaceId};
+use ol_coords::{WorldPos, partition_extent};
+use ol_ids::ActorKey;
+use ol_world::{PlacementId, WorldspaceId};
 
 use crate::ids::ConcernKindId;
 use crate::perception::{PerceptClock, PerceptTarget};
@@ -143,7 +143,7 @@ pub enum RaiseOutcome {
     Invalid,
 }
 
-/// Board tunables (`ai.concern.*`, bound in `sf_ai_bevy`, `AI19c`).
+/// Board tunables (`ai.concern.*`, bound in `ol_ai_bevy`, `AI19c`).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ConcernConfig {
     /// Concerns per cell at most.
@@ -157,11 +157,11 @@ pub struct ConcernConfig {
 impl Default for ConcernConfig {
     fn default() -> Self {
         Self {
-            // tunables: const (bound from ai.concern.cap_per_cell in sf_ai_bevy, AI19c)
+            // tunables: const (bound from ai.concern.cap_per_cell in ol_ai_bevy, AI19c)
             cap_per_cell: 16,
-            // tunables: const (bound from ai.concern.cell_shift in sf_ai_bevy, AI19c)
+            // tunables: const (bound from ai.concern.cell_shift in ol_ai_bevy, AI19c)
             cell_shift: -1,
-            // tunables: const (bound from ai.concern.known_cap in sf_ai_bevy, AI19c)
+            // tunables: const (bound from ai.concern.known_cap in ol_ai_bevy, AI19c)
             known_cap: 32,
         }
     }

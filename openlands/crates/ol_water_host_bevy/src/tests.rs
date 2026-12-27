@@ -1,7 +1,7 @@
 //! A made-up world: a cistern, a cellar and a dry attic.
 
 use bevy_time::TimePlugin;
-use sf_water::WaterBody;
+use ol_water::WaterBody;
 
 use super::*;
 
@@ -72,7 +72,7 @@ fn the_pool_keeps_its_place_when_the_origin_moves() {
     app.insert_resource(WaterOrigin(IVec3::new(1, -1, 0)));
     app.update();
     let surface = shown(&mut app)[0].1;
-    assert_eq!((surface.level, surface.bounds), (2.0 + sf_coords::GRID_CELL, Some([Vec2::new(-sf_coords::GRID_CELL, 0.0), Vec2::new(8.0 - sf_coords::GRID_CELL, 8.0)])));
+    assert_eq!((surface.level, surface.bounds), (2.0 + ol_coords::GRID_CELL, Some([Vec2::new(-ol_coords::GRID_CELL, 0.0), Vec2::new(8.0 - ol_coords::GRID_CELL, 8.0)])));
 }
 
 #[test]
@@ -91,9 +91,9 @@ const SEA_LEVEL: f32 = 4.0;
 /// An app with one sea at [`SEA_LEVEL`] in "coast", under a wind of 10 m/s along +x; `active` the place one is in.
 fn at_sea(active: &str) -> App {
     let place = SeaPlace { worldspace: id("coast"), level: SEA_LEVEL };
-    let wind = sf_water::WindInput { speed: 10.0, toward: Vec2::X };
+    let wind = ol_water::WindInput { speed: 10.0, toward: Vec2::X };
     let (params, bodies) = sea_parts(&Plain, &place, wind);
-    let sea = Sea { place, params, cascades: sf_water::Cascades::default(), seed: 3, shore: sf_water::ShoreSettings::default() };
+    let sea = Sea { place, params, cascades: ol_water::Cascades::default(), seed: 3, shore: ol_water::ShoreSettings::default() };
     let mut world = WaterWorld::new();
     world.insert(id("coast"), sea.water(bodies));
     let mut app = App::new();
@@ -107,7 +107,7 @@ fn at_sea(active: &str) -> App {
 }
 
 fn height(app: &App) -> f64 {
-    let at = sf_coords::WorldPos::new(IVec3::ZERO, bevy_math::Vec3::new(5.0, 0.0, 7.0));
+    let at = ol_coords::WorldPos::new(IVec3::ZERO, bevy_math::Vec3::new(5.0, 0.0, 7.0));
     app.world().resource::<Water>().world.sample(&id("coast"), at).expect("it is sea").height
 }
 
@@ -136,9 +136,9 @@ fn a_shore_reaches_the_query_the_waves_and_the_optics() {
     let mut app = at_sea("coast");
     let hi = bevy_math::DVec2::splat(200.0);
     // Land where x > 100, a beach of 1:10 before it.
-    let mask = sf_water::WetMask::from_ground(-hi, hi, 5.0, f64::from(SEA_LEVEL), |p| Some(f64::from(SEA_LEVEL) + (p.x - 100.0) * 0.1));
-    let optics: ShoreOptics = Box::new(|field| Some(sf_water::OpticsMap { width: field.width, height: 1, cell: field.texel, origin: field.origin, index: vec![0; field.width] }));
-    add_shore(&mut app, std::sync::Arc::new(mask), sf_water::ShoreSettings::default(), Some(optics));
+    let mask = ol_water::WetMask::from_ground(-hi, hi, 5.0, f64::from(SEA_LEVEL), |p| Some(f64::from(SEA_LEVEL) + (p.x - 100.0) * 0.1));
+    let optics: ShoreOptics = Box::new(|field| Some(ol_water::OpticsMap { width: field.width, height: 1, cell: field.texel, origin: field.origin, index: vec![0; field.width] }));
+    add_shore(&mut app, std::sync::Arc::new(mask), ol_water::ShoreSettings::default(), Some(optics));
     let end = std::time::Instant::now() + std::time::Duration::from_secs(60);
     while app.world().contains_resource::<sea::ShoreBake>() && std::time::Instant::now() < end {
         std::thread::sleep(std::time::Duration::from_millis(10));
@@ -146,9 +146,9 @@ fn a_shore_reaches_the_query_the_waves_and_the_optics() {
     }
     let world = app.world();
     assert!(!world.contains_resource::<sea::ShoreBake>(), "it has ended");
-    let field = world.resource::<sf_water_bevy::WaterShoreInput>().field.clone().expect("the drawn waves have it");
+    let field = world.resource::<ol_water_bevy::WaterShoreInput>().field.clone().expect("the drawn waves have it");
     assert!(world.resource::<Water>().world.get(&id("coast")).is_some_and(|w| w.shore().is_some()), "the query has it");
-    assert_eq!(world.resource::<sf_water_bevy::WaterRegionsInput>().map.as_ref().map(|m| m.width), Some(field.width));
+    assert_eq!(world.resource::<ol_water_bevy::WaterRegionsInput>().map.as_ref().map(|m| m.width), Some(field.width));
     let ((near, _), (far, _)) = (field.sample(90.0, 0.0), field.sample(-100.0, 0.0));
     assert!(near < far, "{near} m and {far} m from the shore");
 }

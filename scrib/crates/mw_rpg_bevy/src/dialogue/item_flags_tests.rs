@@ -10,8 +10,8 @@ use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use mw_rpg::MwSlot;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{Attrs, PlayerId, StackId};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{Attrs, PlayerId, StackId};
 use tes3::esp::{
     Book, Clothing, ClothingType, Dialogue, DialogueInfo, DialogueType2, GlobalValue, GlobalVariable, MiscItem, Script, Weapon,
     WeaponType,

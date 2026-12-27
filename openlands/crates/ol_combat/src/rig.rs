@@ -1,4 +1,4 @@
-//! A template sheet cut to one rig (C6f; `bevyrrowind/docs/specs/combat-adapter.md` "Creature fighters: design").
+//! A template sheet cut to one rig (C6f; `scrib/docs/specs/combat-adapter.md` "Creature fighters: design").
 //!
 //! A template names clips ("Attack1", "Hit1"); [`for_rig`] gives one rig its own copy: every slot becomes `<id>/<clip>`
 //! (slot tables are keyed by name alone, so each rig needs names of its own), and a move or reaction whose clip the rig

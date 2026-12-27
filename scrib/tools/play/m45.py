@@ -1,6 +1,6 @@
 # m45.py: milestones 4 and 5 in short: ten lessons, the level-up, then a theft before a guard, his arrest and the fine. A new game each
 # run; gold and health come from the console and places from a jump, so it proves the steps, not the walk. About two and a half minutes.
-#   python bevyrrowind/tools/play/m45.py [train level_up steal: only these parts; jail: in a run of its own]
+#   python scrib/tools/play/m45.py [train level_up steal: only these parts; jail: in a run of its own]
 import math
 import sys
 import time
@@ -26,7 +26,7 @@ def beside_place(at):
     x, y, z = at
     press('F11')
     time.sleep(.3)
-    call('bevyrrowind/set', {'camera': f'{x - 1.2},{y + 1.7},{z + 1.2},{x},{y + 1.6},{z}'})
+    call('scrib/set', {'camera': f'{x - 1.2},{y + 1.7},{z + 1.2},{x},{y + 1.6},{z}'})
     time.sleep(.4)
     press('F11')
     time.sleep(1.5)

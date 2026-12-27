@@ -1,21 +1,21 @@
-# Static scene: a retained, GPU-driven static world (`sf_scene`, `sf_scene_bevy`)
+# Static scene: a retained, GPU-driven static world (`ol_scene`, `ol_scene_bevy`)
 
 Status: **building** (owner go 2026-11-08: "a future proof engine that can work flawlessly and fast"; no quick fixes).
 Built: **S1a**, **S1c**, **S3a2** `[x]`; **S0**, **S1b**, **S2**, **S3a** `[~]`, each with an owner run open (Slices).
-**S3b is next** and has not started: `sf_scene_bevy` does not exist, and its work order is
+**S3b is next** and has not started: `ol_scene_bevy` does not exist, and its work order is
 [scene-runtime-plan.md](scene-runtime-plan.md) (steps B1-B6 + C1/C2). S4-S8 not started; **S9 still waits for the
 owner's sign-off**.
 
 **Patch "GS" is complete** (S3a2, `main` 2026-11-10): range unpacking inside `early_gpu_preprocess` so every shadow
 schedule unpacks its own ranges, the `is_active` gate un-nested, N geometry ranges per batch, N indirect slots per
-`IndirectBatchSet`. **`sf_scene` core A1-A6 — the Bevy-free half of S3b — is built and tested**: format v3,
+`IndirectBatchSet`. **`ol_scene` core A1-A6 — the Bevy-free half of S3b — is built and tested**: format v3,
 `ChainRegistry`, `SlotAllocator`, `SceneSpace`/`CellPlan`/`BatchKey`/`batch_ranges`, and the `scene.chains` bake step.
 As built, with every `file:line`: [archive/static-scene-history.md](archive/static-scene-history.md).
 
 **UNTESTED (owner test pass 2026-11-10).** All of it compiles and its unit tests pass on the laptop; **none of it has
 run in the game, and the owner's test pass has not happened.** A green unit test there proves little: there is no
 Morrowind install on that machine, and ~100 install-gated tests in the repo pass having asserted nothing. **Nothing has
-ever been baked** — `bake_scene` is still not called from `bevyrrowind bake` (scene-runtime-plan.md step C1).
+ever been baked** — `bake_scene` is still not called from `scrib bake` (scene-runtime-plan.md step C1).
 
 Corrected 2026-11-09 against three documents that hold the evidence for every citation below: the
 [S3a port audit](../research/s3a-port-audit-2026-11-09.md), the
@@ -27,12 +27,12 @@ ported upstream PR can express. Corrected again 2026-11-10 against the code as b
 **Doc budget: an accepted exception, revisit at S9.** The house budget is 25 KB; this spec is over it and the overage is
 normative — the contract for a nine-slice system carrying a vendored renderer fork, with §4's cull and LOD math the one
 rule a CPU twin and a GPU pass must both be held to. Mechanism lives where it has an authoritative home instead (§2 →
-the `sf_scene::table`/`::chain` module docs, §3 → [scene-runtime-plan.md](scene-runtime-plan.md), §6 →
+the `ol_scene::table`/`::chain` module docs, §3 → [scene-runtime-plan.md](scene-runtime-plan.md), §6 →
 [gs-patch-plan.md](gs-patch-plan.md), history → [archive/static-scene-history.md](archive/static-scene-history.md)).
 
-Replaces, once complete, per-entity statics (`sf_world_bevy` `lod_live::spawn_levels`) and the near-cell
+Replaces, once complete, per-entity statics (`ol_world_bevy` `lod_live::spawn_levels`) and the near-cell
 precombine ([precombine.md](precombine.md)); absorbs far-field selection ([far-field.md](far-field.md)). Hard problem H1
-(`bevyrrowind/docs/hard-problems.md`). Research: [spud-code-2026-11-08](../research/spud-code-2026-11-08.md).
+(`scrib/docs/hard-problems.md`). Research: [spud-code-2026-11-08](../research/spud-code-2026-11-08.md).
 
 ## Goal
 
@@ -121,11 +121,11 @@ gate now has its own `@if(FRUSTUM_CULLING)` statement (`vendor/bevy_pbr/src/rend
 with its own note at `:190-211` saying it is defence in depth, not a fix). Statics still rest on the `Culling`
 hardware floor below, and the floor is the whole of the answer.
 
-### 2. Data model (bake output, `sf_scene`, Bevy-free)
+### 2. Data model (bake output, `ol_scene`, Bevy-free)
 
 Per streaming cell, a `StaticCellTable`, baked by a new `scene.cells` step keyed by the cell's records + mod-set hash
 ([bake.md](bake.md)), versioned, **read as an owned buffer and parsed in place** by `StaticCellTableView` (§3).
-**Every field, the byte layout and the S1a-S1c history are in the `sf_scene::table` and `sf_scene::chain` module
+**Every field, the byte layout and the S1a-S1c history are in the `ol_scene::table` and `ol_scene::chain` module
 docs** — authoritative, and where an implementer looks — and in
 [archive/static-scene-history.md](archive/static-scene-history.md). The decisions they implement:
 
@@ -139,7 +139,7 @@ docs** — authoritative, and where an implementer looks — and in
   sharing a material share one bindless slot (§5). A chain is one (model, part), levels finest first, a level without
   the part repeating the finer one.
 - **Format v3 and the `scene.chains` bake step — built (A2, A6).** A chain's `mesh_key` is a **blake3 hash and is not
-  invertible** (`sf_scene/src/bake.rs:141-143`), which is *why* v3 was needed: a v2 table could not tell the runtime
+  invertible** (`ol_scene/src/bake.rs:141-143`), which is *why* v3 was needed: a v2 table could not tell the runtime
   which model a chain came from, so there was no path from a baked table to a mesh without a format change. v3 spends
   the last reserved bytes on a **model index and part per chain** plus a **model-names section**, and carries the chain
   layout version in the header; **v3 has no reserved bytes left** (`table.rs:42,94`). The model section exists for
@@ -149,12 +149,12 @@ docs** — authoritative, and where an implementer looks — and in
   chain, with one LOD level per chain level**, read through the existing `baked://` source and `SfMeshLoader`, so a
   level is just a `Handle<Mesh>` and a geometry range is `{ mesh: meshes[level], first_index: 0, index_count: 0 }`.
   **There is no runtime concatenate-and-rebase**: that work has no streaming stage and no budget, and the table's level
-  records and the uploaded geometry now come from one function (`chain_layout`). The module doc of `sf_scene::chain`
-  (`chain.rs:14-15`) still assigns the buffer build to "the runtime (`sf_scene_bevy`)" and is **stale**; the bake owns
+  records and the uploaded geometry now come from one function (`chain_layout`). The module doc of `ol_scene::chain`
+  (`chain.rs:14-15`) still assigns the buffer build to "the runtime (`ol_scene_bevy`)" and is **stale**; the bake owns
   it. Format, bake step and costs: scene-runtime-plan.md §3. Taking the format break was safe once and **never
-  again**: nothing has ever been baked — `bake_scene` is still not called by `bevyrrowind bake`.
+  again**: nothing has ever been baked — `bake_scene` is still not called by `scrib bake`.
 - **Reserved means rejected on read**: `material_override` ≠ 0, `FAR_ONLY` (S7) and `OCCLUDER` (S6) make a baked table
-  an error (`InstanceFlags::NOT_BAKED`, `sf_scene/src/table.rs:135,563`); `INACTIVE` is runtime-only (§1), likewise.
+  an error (`InstanceFlags::NOT_BAKED`, `ol_scene/src/table.rs:135,563`); `INACTIVE` is runtime-only (§1), likewise.
   The instance flags are `CASTS_SHADOW` (bit 0) plus those three; every other bit is reserved, **bits 1 and 4
   included** (once `ALPHA_MASKED` and `WIND`, dropped in S1c-a): masking and wind are pure functions of the chain's
   material, so readers take them from the chain's `MaterialClass::traits`, never from a per-instance copy that could
@@ -165,8 +165,8 @@ docs** — authoritative, and where an implementer looks — and in
   behind it.
 
 A `LodChain` is **one allocation** in Bevy's mesh allocator, its levels **concatenated, not vertex-shared**:
-`sf_model::cook` ends each level with `optimize_vertex_fetch` (`sf_model/src/cook.rs:449-455`), so `chain_layout`
-increments `vertex_base` per level (`sf_scene/src/chain.rs:76-95`) and a chain costs **≈ 1.7-2× its LOD0 vertex
+`ol_model::cook` ends each level with `optimize_vertex_fetch` (`ol_model/src/cook.rs:449-455`), so `chain_layout`
+increments `vertex_base` per level (`ol_scene/src/chain.rs:76-95`) and a chain costs **≈ 1.7-2× its LOD0 vertex
 memory** (architecture review S1). **Coordinator decision 2026-11-09: accept the concatenation; `mesh.cook` does not
 change.** Per-level vertex-fetch optimisation is a real GPU win, each level keeps its own `base_vertex` in
 `draw_indexed_indirect` so selecting a level is still selecting an index range, and the property the design needs — a
@@ -174,14 +174,14 @@ chain is one allocation, so **LOD never changes the instance or its batch** — 
 because meshoptimizer's `simplify` returns indices into the original array; we traded that for fetch locality. The cost
 is in the Memory risk, not a re-cook.)
 
-### 3. The GPU scene (`sf_scene_bevy`)
+### 3. The GPU scene (`ol_scene_bevy`)
 
 The CPU half's work order is [scene-runtime-plan.md](scene-runtime-plan.md); the decisions:
 
 - **Two instance buffers, not one, and the spec means the first wherever it says "table".** Conflating them is why the
   reviews' B3/S10 looked unsolvable (scene-runtime-plan.md §1.1).
   - The **scene buffer** is ours, one per space, owned by a `StaticScene`: the table's **80 B instance records
-    verbatim** (`sf_scene/src/table.rs:32`) — cell-relative transform, sphere, placement, global chain slot, flags —
+    verbatim** (`ol_scene/src/table.rs:32`) — cell-relative transform, sphere, placement, global chain slot, flags —
     written once per cell at stream-in by `StaticCellTableView::write_remapped` (`table.rs:425`), allocated by a
     first-fit `SlotAllocator` (`alloc.rs:64`), **one contiguous range per resident cell**, plus `cell → slot range`.
   - The **batch outputs** are the vendored port's, one per batch: **64 B `GpuMeshInstance` slots**
@@ -190,26 +190,26 @@ The CPU half's work order is [scene-runtime-plan.md](scene-runtime-plan.md); the
     permanent, not interim.
   - The 80 B record **is not** the 64 B slot, so a verbatim upload to the port was never possible: the scene buffer is
     the **input** to the cull of §4, the batch outputs are its **result**. **Origin shifts never touch the scene
-    buffer** (records are cell-relative; `sf_scene/src/lib.rs:52-55`).
+    buffer** (records are cell-relative; `ol_scene/src/lib.rs:52-55`).
 - **Stream-in:** the streaming scheduler ([streaming.md](streaming.md) "Scheduler and budgets") uploads a cell's table
   into a contiguous range within the per-frame upload budget. No *placement* entity spawns; the chain geometry it needs
   is work the budget must still carry. **Stream-out:** the range is released after the frames in flight are done.
-- **No in-place read:** `sf_bake::Store::get` returns an owned, decompressed `Vec<u8>` (`sf_bake/src/store.rs:76`), so a
+- **No in-place read:** `ol_bake::Store::get` returns an owned, decompressed `Vec<u8>` (`ol_bake/src/store.rs:76`), so a
   table is read as an **owned buffer** that `StaticCellTableView` parses in place. `CellsStep::compress() -> false`
-  (`sf_scene/src/bake.rs:617`) is the prerequisite and is in place; a borrowing or mmap `Store` API would be its own
-  `sf_bake` slice and **nobody owns one**.
+  (`ol_scene/src/bake.rs:617`) is the prerequisite and is in place; a borrowing or mmap `Store` API would be its own
+  `ol_bake` slice and **nobody owns one**.
 - **Mesh allocator slabs can move** (`meshes_displaced_by_slab_growth`, `bevy_render/src/mesh/allocator.rs:285-296`,
   documented as *not* the full set of changed buffers): instances store a chain **slot**, **never a raw mesh-allocator
   offset**, and offsets are resolved per frame from the allocator through a small chain table. The rule rests on the
   allocator's own contract, not on any one bug (the withdrawn #26456 citation: archive): **resolve per frame, never
   cache an offset. Do not "simplify" this later.**
-- **The global chain table has an owner: `sf_scene::chains::ChainRegistry`** (A3, built — `chains.rs:157`), a
+- **The global chain table has an owner: `ol_scene::chains::ChainRegistry`** (A3, built — `chains.rs:157`), a
   refcounted map from mesh key to a **dense chain slot**, so a chain outlives any one cell that referenced it and a
   slot is freed only when the last reference goes. What the review left open (B3) and S3b must still answer: **what the
   pass does with an instance whose chain mesh is not yet in `MeshAllocator`** — today a garbage index range, so
   readiness is a **gate**, not a free action (Budgets).
 - **Instance-slot fragmentation: first fit, settled by measurement against this spec's first answer.**
-  **Decision 2026-11-10: first fit (`sf_scene::alloc::SlotAllocator`) allocates the scene records, the per-batch
+  **Decision 2026-11-10: first fit (`ol_scene::alloc::SlotAllocator`) allocates the scene records, the per-batch
   output slots and the chain table.** It reverses the 2026-11-09 decision (a segregated size-class allocator per
   batch, chosen on a convergence argument that A4 disproved); `ClassAllocator` stays in the tree, tested, carrying
   the corrected verdict in its doc comment, since its a-priori ceiling and 64-slot-aligned block starts may earn it a
@@ -241,14 +241,14 @@ instance in this order:
    from each loaded cell's land minimum (S1b), so it needs no extra bake;
 4. **sub-pixel:** projected radius under `size_cull_px` → drop. The radius is in the view's **own** units: screen
    pixels in a perspective view (`ppr·r/√(d²−r²)`), **cascade map texels** in an orthographic one
-   (`r · texels_per_metre`), since an orthographic projection has no distance term (`sf_scene/src/cull.rs`,
+   (`r · texels_per_metre`), since an orthographic projection has no distance term (`ol_scene/src/cull.rs`,
    `texels_per_metre` / `pick_level_ortho`). **`size_cull_px` is a projected *radius*, not a diameter**
    (`cull.rs:228-232`, and the perspective test at `cull.rs:358-363` compares `ppr·r` against it), so High = 1 px
    radius = **2 px diameter** — exactly J1's `s_min = 2` applied to `2r` (streaming.md "Rings", `:199-200`).
    The presets below are therefore already in J1's units: **do not later "fix" High to 2.** `size_cull_px` is a **per-view** knob: `lod_px` in the presets for the
    main view, **0 (off) in shadow views** until the owner's visual check, because that cutoff in shadow views was tried
    and **reverted the same day** — cascades refit with the view, so small casters lost and regained shadows as the
-   camera turned (`bevyrrowind/docs/perf.md:55-57`). Unity ships per-cascade thresholds and UE a per-cascade Nanite LOD
+   camera turned (`scrib/docs/perf.md:55-57`). Unity ships per-cascade thresholds and UE a per-cascade Nanite LOD
    bias, so the knob's shape is right; only the default is conservative, and a caster size rule needs a stable cascade
    fit and its own measured slice;
 5. **LOD:** the coarsest level with `e² · (pixels_per_radian / lod_px)² ≤ d²`, where `d` is the distance from the
@@ -262,7 +262,7 @@ instance in this order:
    scales can take different levels in one cascade;
 6. **occlusion** (main view, **forward path only**): Bevy's two-pass Hi-Z (`OcclusionCulling`,
    `bevy_render/src/occlusion_culling/mod.rs:73`). Bevy declares it **incompatible with deferred shading**
-   (`occlusion_culling/mod.rs:47-49`) and `sf_sky_bevy/src/path.rs:372` already strips it when the deferred prepass
+   (`occlusion_culling/mod.rs:47-49`) and `ol_sky_bevy/src/path.rs:372` already strips it when the deferred prepass
    goes on (`:403` restores it), so step 6 runs in no other view and on no other path; steps 1-5 and Bevy's own frustum
    cull are unaffected by the shading path (architecture review S8);
 7. emit a work item: (batch set, chain, level, instance) — one geometry range per (chain, level) group, which is what
@@ -299,9 +299,9 @@ In a GPU-driven renderer the draw count is the number of **batch sets** (pipelin
 Our statics today carry the union of NIF materials (`CookedMaterials` dedups identical ones only).
 
 - **Material classes** are the axes of **material state**, and only of material state: **alpha mode** (opaque or
-  masked) × **wind** × **two-sidedness** — the **8 classes as built** (`sf_scene::MaterialClass`,
-  `sf_scene/src/material.rs:16-25`, bit-packed `two_sided | masked<<1 | wind<<2` at `material.rs:54`, the same axis set
-  `sf_world_bevy::matclass` keys on). Two-sidedness is material state: it is a bit of the material's own pipeline key
+  masked) × **wind** × **two-sidedness** — the **8 classes as built** (`ol_scene::MaterialClass`,
+  `ol_scene/src/material.rs:16-25`, bit-packed `two_sided | masked<<1 | wind<<2` at `material.rs:54`, the same axis set
+  `ol_world_bevy::matclass` keys on). Two-sidedness is material state: it is a bit of the material's own pipeline key
   (`StandardMaterialKey::CULL_BACK`, `vendor/bevy_pbr/src/pbr_material.rs:1256`, consumed at `:1600-1607`).
 - **GI and surface weather are not class axes, and cannot be** — a correction to make before S3b keys batches off
   classes. `MeshPipelineKey::GI_PROBES` (`1<<26`) and `SURFACE_WEATHER` (`1<<27`)
@@ -309,7 +309,7 @@ Our statics today carry the union of NIF materials (`CookedMaterials` dedups ide
   the view's own state (`mesh.rs:489` and `:494`), never read off a material. They therefore multiply pipelines
   *within* a view, uniformly across every material in it, and can never split a material class (port audit B2).
   Target ≤ ~16 classes for all statics; leaf diffuse transmission is the one split S2 could not fold
-  (`bevyrrowind/docs/perf.md:302`) and needs its own class in that count.
+  (`scrib/docs/perf.md:302`) and needs its own class in that count.
 - **The batch key is (space, material class, vertex slab, index slab, material bind group)** — coordinator decision 5,
   2026-11-09 — because one indirect draw binds one vertex buffer, one index buffer and one material bind group. The
   class is one factor of the key, not the key: **slabs per class is a quantity S3b measures**, never an assumption
@@ -325,7 +325,7 @@ Our statics today carry the union of NIF materials (`CookedMaterials` dedups ide
 ### 6. Drawing through Bevy (vendored patch "GS")
 
 Built on #25978's model, rebased onto our vendored `bevy_render`/`bevy_pbr` (0.20.0 + patches,
-`superfargoth/vendor/README.md`). **This section is the decisions; the mechanism — hunks, shaders, sizes and every
+`openlands/vendor/README.md`). **This section is the decisions; the mechanism — hunks, shaders, sizes and every
 `file:line` — is [gs-patch-plan.md](gs-patch-plan.md)**, its work order. Spec: what and why. Patch plan: how.
 
 - **A batch entity per (space, material class, vertex slab, index slab, material bind group)**, because one indirect
@@ -393,7 +393,7 @@ are GPU-side only. **Measure the lamp cache before and after S3b with that in mi
 
 **Lamp cache and batches (closed 2026-11-12, perf audit fix 5).** A batch entity is a **static caster** of the lamp
 cache: `classify_lights` runs after the port's public set `GpuBatchedLightVisibility`, so batches go into capture face
-lists and out of cached ones, and `sf_scene_bevy::shadows` sends `sf_shadow_cache_bevy::ShadowCastersChanged` (the
+lists and out of cached ones, and `ol_scene_bevy::shadows` sends `ol_shadow_cache_bevy::ShadowCastersChanged` (the
 cell's table bounds) when a cell commits, streams out or promotes a placement, which recaptures the lamps it reaches.
 
 ### 9. Far field on the same table
@@ -419,7 +419,7 @@ RT-only proxy set as entities near the camera (as today's `RayTracingMesh` level
 
 ### 11. Everything else that touched static entities
 
-- **Physics:** unchanged; colliders already live in the physics world keyed by placement id (`sf_physics_bevy/src/stream.rs:132`).
+- **Physics:** unchanged; colliders already live in the physics world keyed by placement id (`ol_physics_bevy/src/stream.rs:132`).
 - **Picking, activation, console:** a CPU query over the loaded tables (sphere/ray), returning the placement id;
   activation promotes (§1).
 - **Mods:** tables are bake output, so "everything is a mod" holds. A mod changing a placement's record rebakes its cell
@@ -460,33 +460,33 @@ measured residency and never grown per cell (§3).
 
 ## Crates
 
-- `sf_scene` (Bevy-free): table format and reader, eligibility and promotion rules (adapter hook), LOD pick math, a CPU
+- `ol_scene` (Bevy-free): table format and reader, eligibility and promotion rules (adapter hook), LOD pick math, a CPU
   twin of the cull for tests, slot allocator. Builds cold in seconds (build-perf.md).
-- `sf_scene_bevy`: streaming integration, GPU buffers, cull shaders, batch entities, debug views.
-- `superfargoth/vendor` patch "GS": the #25978 base plus our additions (§6), own-fork maintained, upstreamable,
+- `ol_scene_bevy`: streaming integration, GPU buffers, cull shaders, batch entities, debug views.
+- `openlands/vendor` patch "GS": the #25978 base plus our additions (§6), own-fork maintained, upstreamable,
   MIT/Apache, no GPL lines.
 - Adapter (`mw_world` / `mw_exterior_bevy`): the eligibility hook (scripts, record kinds) and the material class map.
 
 ## Verification
 
-- **Exact tests** (`sf_scene`, the authoritative list being its own test modules): table round trip and versioning;
+- **Exact tests** (`ol_scene`, the authoritative list being its own test modules): table round trip and versioning;
   slot allocator; the perspective LOD pick (resolution and FOV scaling, monotone with distance); the **orthographic**
-  LOD pick, frustum and sub-pixel cull, all three already tested (`sf_scene/src/cull/tests.rs:386,411,434,462`); CPU
+  LOD pick, frustum and sub-pixel cull, all three already tested (`ol_scene/src/cull/tests.rs:386,411,434,462`); CPU
   cull twin vs hand-built cases (frustum, horizon, sub-pixel); eligibility and promotion.
 - **GPU vs CPU twin:** a headless test reads back per-view work items for a fixed camera and compares them with the twin
   (counts and ids, no images).
 - **Measurement** (`#[ignore = "measurement: ..."]` and the perf suite): per-view instances, work items, batch sets,
   bind groups, render-thread ms, GPU cull ms, per-view output-buffer bytes; before (S0 baseline) and after each slice,
   ×3 runs.
-- **Visual checks** for the owner (`bevyrrowind/docs/visual-checks/`): LOD swaps at eye height and in flight, shadows
+- **Visual checks** for the owner (`scrib/docs/visual-checks/`): LOD swaps at eye height and in flight, shadows
   per cascade, DLSS ghosting on wind-swayed foliage, horizon culling on ridges, promotion of a grabbed object. Agents do
   not judge images (CONTRIBUTING "Tests and visual checks").
 
 ## Slices
 
 **S0-S3a2 are built** — **S0** `[~]`, **S1a** `[x]`, **S1b** `[~]`, **S1c** `[x]`, **S2** `[~]`, **S3a** `[~]`,
-**S3a2** `[x]` — and so are `sf_scene` core **A1-A6** (the Bevy-free half of S3b). What each delivered is in
-[archive/static-scene-history.md](archive/static-scene-history.md) and `bevyrrowind/docs/test-pass-handoffs/`
+**S3a2** `[x]` — and so are `ol_scene` core **A1-A6** (the Bevy-free half of S3b). What each delivered is in
+[archive/static-scene-history.md](archive/static-scene-history.md) and `scrib/docs/test-pass-handoffs/`
 (`s0-instrument.md`, `s2-material-classes.md`, `s3a-gpu-batch.md`). **None of it has run in the game**: the owner's
 runs and the 2026-11-10 test pass are still open (status block).
 
@@ -494,7 +494,7 @@ runs and the 2026-11-10 test pass are still open (status block).
 |---|---|---|
 | S3a2 `[x]` | Patch "GS" extension, two agent slices ([gs-patch-plan.md](gs-patch-plan.md) §3), **complete on `main` 2026-11-10, untested in game**: N geometry ranges per batch sharing one batch set with the AABB per range, N indirect slots per `IndirectBatchSet`; range unpacking inside `early_gpu_preprocess`; counters that see instance batches; `is_active` un-nested (§1) | done: ranges draw the geometry they name; `Core3d`, `Core3dShadows` and the lamp view unpack their own ranges; `batch_set_count` counts statics |
 | S3a3 **parked** | Per-view per-instance level selection — the GPU count → atomic bump-allocate → scatter pass (gs-patch-plan §4) — and the per-batch generation counter the lamp skip hash reads (§8); may fold into S4. **S3b's cull, horizon, sub-pixel cull and per-view LOD all wait on it** (§4) | a view's instances draw their own levels; per-view output sized by survivors; no stale cached lamp face |
-| S3b **next** | Scrib runtime on the port ([scene-runtime-plan.md](scene-runtime-plan.md) steps B1-B6 + C1/C2). The Bevy-free half — **A1-A6**: format v3, `scene.chains`, `ChainRegistry`, `SlotAllocator`, `SceneSpace`/`CellPlan`/`BatchKey`/`batch_ranges` — **is built**; what remains is the crate `sf_scene_bevy`, which **does not exist yet**: batch entities fed from the baked tables, the streaming seam, and `bake_scene` + `bake_chains` actually called from `bevyrrowind bake` (C1 — **nothing has ever been baked**). Main view only, opaque class, no LOD | one town's opaque statics drawn from the table; slabs per class and batch sets per view measured; judged on **CPU ms per view**, not on GPU time (§4) |
+| S3b **next** | Scrib runtime on the port ([scene-runtime-plan.md](scene-runtime-plan.md) steps B1-B6 + C1/C2). The Bevy-free half — **A1-A6**: format v3, `scene.chains`, `ChainRegistry`, `SlotAllocator`, `SceneSpace`/`CellPlan`/`BatchKey`/`batch_ranges` — **is built**; what remains is the crate `ol_scene_bevy`, which **does not exist yet**: batch entities fed from the baked tables, the streaming seam, and `bake_scene` + `bake_chains` actually called from `scrib bake` (C1 — **nothing has ever been baked**). Main view only, opaque class, no LOD | one town's opaque statics drawn from the table; slabs per class and batch sets per view measured; judged on **CPU ms per view**, not on GPU time (§4) |
 | S4 | All classes, LOD ranges, pixel-error presets, motion vectors; the far-field lead bands **stay** (an explicit per-instance draw-distance end in the cull) | statics fully on the table in the main view, no holes at far-field handoffs |
 | S5 | Shadow views (cascades, lamp faces) + far shadows | shadows from the table; per-view cost flat |
 | S6 | Horizon + Hi-Z occlusion (forward path, §4 step 6); Solari decision (§10) | numbers; decision logged |
@@ -515,8 +515,8 @@ mesh entities did not move the frame once already (§Why), so "no change" is a p
   automatically with one startup `warn!`. The Steam Deck (RDNA2, Vulkan) supports culling, so the floor does not touch
   the owner's performance floor. The failure is adapter-wide or a deliberate camera setting, never per view: our
   inherited shadow views take the camera's flag, clamped by `GpuPreprocessingSupport`
-  (`sf_sky_bevy/src/sun_view.rs:230-231,254-255`, `sf_shadow_cache_bevy/src/render.rs:518,546-549`), which corrects the
-  port audit's A9 framing. (`bevyrrowind/docs/perf.md:53-54` still names our extra sun views as `NoIndirectDrawing`;
+  (`ol_sky_bevy/src/sun_view.rs:230-231,254-255`, `ol_shadow_cache_bevy/src/render.rs:518,546-549`), which corrects the
+  port audit's A9 framing. (`scrib/docs/perf.md:53-54` still names our extra sun views as `NoIndirectDrawing`;
   that line predates the inheritance above and is stale.)
 - **Motion vectors** for wind-swayed foliage need the prepass to evaluate two times; verify DLSS ghosting (owner).
 - **Bindless limits** on the 4060 Laptop with a 10x texture-count stress set (the showcase plus mods is one data point); atlases only if measured.
@@ -526,7 +526,7 @@ mesh entities did not move the frame once already (§Why), so "no change" is a p
 - **Eligibility errors** (a scripted static treated as static) show as "can't interact": promotion on any record or
   script reference must be conservative.
 - **Open, for the owner (decide before S9): `NO_LOD` placements.** The bake bars them from the scene entirely —
-  `BARRED` copies precombine's bar set (`sf_scene/src/bake.rs:69-70`) — so they stay entities for ever and pay exactly
+  `BARRED` copies precombine's bar set (`ol_scene/src/bake.rs:69-70`) — so they stay entities for ever and pay exactly
   the per-entity cost this system exists to remove. But `NO_LOD` means "keep full detail at every distance", which the
   static scene could honour by **pinning level 0** instead. Flagged, not decided.
 - **Open, for the owner: are interiors in the static scene at all?** (§11.) The case for leaving them out for now (owner rule 2026-11-30: judge by large interiors, which can hold tens of thousands of statics, not by the showcase's): a door crossing cycles a whole worldspace

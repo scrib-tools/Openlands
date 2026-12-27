@@ -1,5 +1,5 @@
-//! Rigid-body physics (ROADMAP M4; superfargoth physics.md, physics-adapter.md):
-//! `sf_physics_bevy` on the streamed world.
+//! Rigid-body physics (ROADMAP M4; openlands physics.md, physics-adapter.md):
+//! `ol_physics_bevy` on the streamed world.
 //!
 //! - R0 statics and doors become `Fixed` colliders from their `collision.cook`
 //!   shapes: [`hook`] wraps their spawners after `exterior.rs` builds them.
@@ -17,7 +17,7 @@
 //! - `V` throws a 3 kg ball from the camera (PH-1 without a player
 //!   controller); the 8 newest stay.
 //! - `--physics-debug` (or `G`) draws collider wireframes around the camera.
-//! - Characters (P5, `sf_physics_bevy` feature `controller`): the walkers'
+//! - Characters (P5, `ol_physics_bevy` feature `controller`): the walkers'
 //!   mover probes this physics world (statics, terrain chunks, props), each
 //!   mover has a kinematic capsule that thrown and falling bodies hit, and
 //!   characters push debris and props with capped impulses.
@@ -28,7 +28,7 @@
 //! - Deaths ([`kill`]; the console's `kill` on the character in view,
 //!   [`kill_in_view`], PH-2/PH-16): the host's [`RagdollTakeover`] hook first
 //!   (Delirium for human walkers in the app: they fall and stay dead), else
-//!   (P7, `sf_physics_bevy` feature `ragdoll`) the graph's `dead`
+//!   (P7, `ol_physics_bevy` feature `ragdoll`) the graph's `dead`
 //!   state plays the death clip and after [`DEATH_HANDOFF`] it goes limp
 //!   (the `ragdoll.cook` product of its skeleton). Those corpses are `RAGDOLL`
 //!   bodies the carry driver drags by the grabbed limb.
@@ -38,12 +38,12 @@
 //!   [`KNOCKDOWN_IMPULSE`] knock a walker down: the host's
 //!   [`RagdollTakeover`] hook first (Delirium for human walkers in the app),
 //!   else the powered ragdoll (up by one of its graph's own ways:
-//!   `sf_physics_bevy::ways_up`); lighter ones kick the graph's
+//!   `ol_physics_bevy::ways_up`); lighter ones kick the graph's
 //!   `HitReact` springs. An impact is the incoming body's momentum at first
-//!   contact (`sf_physics::impact_impulse`), never the solver's contact
+//!   contact (`ol_physics::impact_impulse`), never the solver's contact
 //!   force: walking into a ball lying on the street is no hit. A root with an `ActionBody` (combat's
 //!   promoted NPC fighters) only gets the `HitReact` kick: combat owns its falls, no hook, no knockdown.
-//! - `BEVYRROWIND_AUTO` ([`Auto`]): scripted kills, throws and screenshots
+//! - `SCRIB_AUTO` ([`Auto`]): scripted kills, throws and screenshots
 //!   for agents verifying without a keyboard.
 //! - Library rocks (`rockgen/<class>/<index>` ids, RG-P5b): [`add_rock_shapes`] answers them from the variant hulls.
 //! - Stand-in trees (`standin/<species>` ids): [`add_plant_shapes`] answers them with their trunks.
@@ -74,32 +74,32 @@ use bevy_time::prelude::*;
 use bevy_transform::prelude::*;
 use bevy_render::view::screenshot::{Screenshot, save_to_disk};
 use mw_physics::ItemRecords;
-use sf_bake::{Manifest, Store};
-use sf_controller::{CollisionMesh, StaticShape, SurfaceId};
-use sf_coords::WorldTransform;
-use sf_physics::steps::{BODY_COOK, Hold, ITEMS_CHECK, ItemChecks, SUPPORT_COOK};
-use sf_physics::{BodyDesc, BodyKind, BodyShape, CharacterShape, Layer, ShapeRef};
-use sf_physics_bevy::{
+use ol_bake::{Manifest, Store};
+use ol_controller::{CollisionMesh, StaticShape, SurfaceId};
+use ol_coords::WorldTransform;
+use ol_physics::steps::{BODY_COOK, Hold, ITEMS_CHECK, ItemChecks, SUPPORT_COOK};
+use ol_physics::{BodyDesc, BodyKind, BodyShape, CharacterShape, Layer, ShapeRef};
+use ol_physics_bevy::{
     CarryFeedback, CarryInput, CharacterCapsule, CharacterStats, Holder, TickView, ItemBody, ItemContent, Physics, PhysicsBody, PhysicsBodySource, PhysicsDebug, PhysicsPlugin, PhysicsShapeSource,
     PhysicsSettings, PhysicsStats, PhysicsStreaming, hook_items, hook_physics,
 };
 use crate::item_surfaces::ItemSurfaces;
 use crate::texture_surfaces::TextureSurfaces;
-use sf_action_bevy::{ActionBody, ActionCharacter, AwaitingGround, NoClip};
+use ol_action_bevy::{ActionBody, ActionCharacter, AwaitingGround, NoClip};
 use mw_game_core::dev_keys::DevLetterKeys;
-use sf_anim_bevy::{Animator, Hit};
-use sf_character_bevy::CharacterBody;
-use sf_controller_bevy::{Dormant, Held};
-use sf_interaction_bevy::HeldProp;
-use sf_controller_bevy::Mover;
-use sf_controller::balance::Footing;
-use sf_physics_bevy::stumble::{CHEST_AT, Footings, LostBalance, Shove, Stumbling};
-use sf_physics_bevy::{BodyProxies, ImpactOnCharacter, Ragdoll, RagdollFailed, RagdollGotUp, RagdollMode, RagdollSource, RagdollStats, ways_up};
-use sf_ragdoll::{RAGDOLL_COOK, RagdollDef, RagdollPolicy};
-use sf_records::RecordDb;
-use sf_world::{Placement, PlacementClass, WorldspaceId};
-use sf_world_bevy::big_space::prelude::CellCoord;
-use sf_world_bevy::{ActiveWorldspace, PlacementSpawners, WorldPosOf, from_grid, transform_to_grid};
+use ol_anim_bevy::{Animator, Hit};
+use ol_character_bevy::CharacterBody;
+use ol_controller_bevy::{Dormant, Held};
+use ol_interaction_bevy::HeldProp;
+use ol_controller_bevy::Mover;
+use ol_controller::balance::Footing;
+use ol_physics_bevy::stumble::{CHEST_AT, Footings, LostBalance, Shove, Stumbling};
+use ol_physics_bevy::{BodyProxies, ImpactOnCharacter, Ragdoll, RagdollFailed, RagdollGotUp, RagdollMode, RagdollSource, RagdollStats, ways_up};
+use ol_ragdoll::{RAGDOLL_COOK, RagdollDef, RagdollPolicy};
+use ol_records::RecordDb;
+use ol_world::{Placement, PlacementClass, WorldspaceId};
+use ol_world_bevy::big_space::prelude::CellCoord;
+use ol_world_bevy::{ActiveWorldspace, PlacementSpawners, WorldPosOf, from_grid, transform_to_grid};
 
 /// Adds physics to the streamed viewer. `db` gives item weights and the
 /// carryable lights (without it, items weigh their volume × 400 kg/m³).
@@ -138,43 +138,43 @@ pub fn add(app: &mut App, store: Store, manifest: Manifest, debug: bool, db: Opt
         .init_resource::<Balls>()
         .add_message::<HandedBack>()
         .add_message::<Kill>()
-        .add_message::<sf_character_bevy::death::CharacterDied>()
+        .add_message::<ol_character_bevy::death::CharacterDied>()
         .insert_resource(Auto::from_env())
         .add_systems(PostStartup, hook.in_set(PhysicsHooked))
         .init_resource::<FpsCap>()
         // Carried items are drawn against the camera's final pose of the frame (S2-a).
-        .configure_sets(PostUpdate, sf_physics_bevy::PhysicsSystems::HeldPoses.after(sf_camera_bevy::CameraSystems::Rig))
+        .configure_sets(PostUpdate, ol_physics_bevy::PhysicsSystems::HeldPoses.after(ol_camera_bevy::CameraSystems::Rig))
         .add_systems(
             Update,
             (
                 (toggle_debug, ball_key.before(throw_ball)).in_set(DevLetterKeys),
                 auto.before(throw_ball).before(knockdown),
                 throw_ball,
-                (crate::deaths::lay_out_dead.after(sf_character_bevy::CharacterSystems), kills, knockdown, got_up, ragdoll_log).chain(),
+                (crate::deaths::lay_out_dead.after(ol_character_bevy::CharacterSystems), kills, knockdown, got_up, ragdoll_log).chain(),
                 (crate::deaths::remember_deaths, crate::deaths::remember_death_poses),
-                peaks.after(sf_physics_bevy::PhysicsSystems::WriteBack),
-                shapes_log.after(sf_physics_bevy::ShapeSystems::Activate),
-                (attach_holder, carry_keys).chain().before(sf_physics_bevy::PhysicsSystems::Carry),
-                carry_feedback.after(sf_physics_bevy::PhysicsSystems::Carry),
+                peaks.after(ol_physics_bevy::PhysicsSystems::WriteBack),
+                shapes_log.after(ol_physics_bevy::ShapeSystems::Activate),
+                (attach_holder, carry_keys).chain().before(ol_physics_bevy::PhysicsSystems::Carry),
+                carry_feedback.after(ol_physics_bevy::PhysicsSystems::Carry),
             ),
         )
         // The player's hand follows its tick pose (S2-b): after the move; the next tick's hands
         // record it (IN11b: the physics step runs before the movers).
-        .add_systems(FixedUpdate, player_tick_view.after(sf_action_bevy::ActionSystems::Move))
+        .add_systems(FixedUpdate, player_tick_view.after(ol_action_bevy::ActionSystems::Move))
         .add_systems(
             FixedUpdate,
-            carry_commands.after(sf_action_bevy::ActionSystems::Sample).before(sf_action_bevy::ActionSystems::Command),
+            carry_commands.after(ol_action_bevy::ActionSystems::Sample).before(ol_action_bevy::ActionSystems::Command),
         )
         // Action-driven bodies (the player) get the movers' capsule, fed after their move
         // (physics-fix-plan.md slice 11).
         .add_systems(
             FixedUpdate,
-            action_capsules.after(sf_action_bevy::ActionSystems::Move).before(sf_physics_bevy::PhysicsSystems::Capsules),
+            action_capsules.after(ol_action_bevy::ActionSystems::Move).before(ol_physics_bevy::PhysicsSystems::Capsules),
         )
         // Action-driven bodies on a moving base ride this step's motion (IN11b).
         .add_systems(
             FixedUpdate,
-            action_bases.after(sf_physics_bevy::PhysicsSystems::Step).before(sf_action_bevy::ActionSystems::Move),
+            action_bases.after(ol_physics_bevy::PhysicsSystems::Step).before(ol_action_bevy::ActionSystems::Move),
         )
         .add_systems(Last, cap_fps);
 }
@@ -186,7 +186,7 @@ pub fn add(app: &mut App, store: Store, manifest: Manifest, debug: bool, db: Opt
 pub const DEATH_HANDOFF: f32 = 0.4;
 
 /// A dead character ([`kill`]).
-pub use sf_controller_bevy::Dead;
+pub use ol_controller_bevy::Dead;
 
 /// `ragdoll.cook` products by skeleton subject (cached); skeletons whose
 /// policy keeps the death clip get none.
@@ -273,7 +273,7 @@ struct Victim<'a> {
 /// hands the body to physics after [`DEATH_HANDOFF`]. A powered-ragdoll knockdown dies in its
 /// ragdoll. `point`/`impulse` (N·s, world): the killing blow, zero for none. Either way the root
 /// gets [`Dead`]; false: not killed (held by a layer that declined).
-fn kill(v: Victim, point: sf_coords::WorldPos, impulse: Vec3, takeover: Option<&RagdollTakeover>, animators: &mut Query<&mut Animator>, commands: &mut Commands) -> bool {
+fn kill(v: Victim, point: ol_coords::WorldPos, impulse: Vec3, takeover: Option<&RagdollTakeover>, animators: &mut Query<&mut Animator>, commands: &mut Commands) -> bool {
     if !v.down
         && let Some(take) = takeover
     {
@@ -304,7 +304,7 @@ pub struct Kill {
     /// The dressed root (its `CharacterBody` entity).
     pub root: Entity,
     /// Where the killing blow landed.
-    pub point: sf_coords::WorldPos,
+    pub point: ol_coords::WorldPos,
     /// N·s, world: the blow's direction times its momentum (zero for none).
     pub impulse: Vec3,
 }
@@ -368,7 +368,7 @@ pub enum TakeoverKind {
     /// A corpse laid out again in the rest pose it kept (`crate::deaths::lay_out_dead`; save.md "Dead actors"): the
     /// body already shows that pose at full physics weight. The layer takes it lying still, as its own corpses end
     /// (no fall, nothing stepped); declined: the limp ragdoll spawns asleep in that pose
-    /// (`sf_physics_bevy::RagdollAtRest`).
+    /// (`ol_physics_bevy::RagdollAtRest`).
     Rest,
 }
 
@@ -381,16 +381,16 @@ pub struct PhysicsTakeover<'a> {
     /// Its skeleton subject (`CharacterBody::skeleton`).
     pub skeleton: &'a str,
     /// A layer can hold the character and place it again at its hand-back: the root carries a [`Mover`] (a walker),
-    /// or it or its parent an `sf_action_bevy::ActionBody` (an action character: the player, a dummy, a fighter).
+    /// or it or its parent an `ol_action_bevy::ActionBody` (an action character: the player, a dummy, a fighter).
     pub placed: bool,
     /// Something already holds the root ([`Held`]: a layer's takeover, or dead).
     pub held: bool,
     /// Where the impact landed.
-    pub point: sf_coords::WorldPos,
+    pub point: ol_coords::WorldPos,
     /// N·s, world: the impact's direction times its momentum (a death with no blow: zero).
     pub impulse: Vec3,
     /// The struck skeleton joint, when the impact landed on one of the root's body proxies
-    /// (`sf_physics_bevy::BodyProxies`, character-shapes.md S3); `None`: its capsule, or no blow.
+    /// (`ol_physics_bevy::BodyProxies`, character-shapes.md S3); `None`: its capsule, or no blow.
     pub joint: Option<u16>,
     /// A hit, a knockdown or a death.
     pub kind: TakeoverKind,
@@ -407,7 +407,7 @@ pub struct RagdollTakeover(pub Arc<TakeRagdoll>);
 
 /// A physics layer handed a character back to its animation (C2c, combat-adapter.md "Ragdoll routing"): the powered
 /// ragdoll got it up (or could not spawn: back on its feet), or the host forwards another layer's hand-back (Delirium,
-/// `mw_exterior_bevy`). Combat ends its knockdown move on it (`sf_action_bevy::PhysicsHandBack`).
+/// `mw_exterior_bevy`). Combat ends its knockdown move on it (`ol_action_bevy::PhysicsHandBack`).
 #[derive(Message, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct HandedBack {
     /// The character's root.
@@ -571,7 +571,7 @@ fn ragdoll_log(stats: Res<RagdollStats>, mut last: Local<(usize, usize)>, mut pe
 /// item under the crosshair is carried (or dragged when it is heavier than the
 /// carry mass) and dropped or thrown by [`carry_keys`] and [`carry_commands`];
 /// `[` and `]` turn it. Limits from Strength
-/// [`mw_physics::DEFAULT_STRENGTH`] (`BEVYRROWIND_STRENGTH` overrides it). PH-4.
+/// [`mw_physics::DEFAULT_STRENGTH`] (`SCRIB_STRENGTH` overrides it). PH-4.
 /// The body's holder sees from its [`TickView`] ([`player_tick_view`]), not
 /// from the camera: in third person the hand is in front of the body.
 fn attach_holder(
@@ -580,7 +580,7 @@ fn attach_holder(
     bodies: Query<Entity, (With<mw_game_core::player::PlayerBody>, Without<Holder>)>,
 ) {
     let limits = || {
-        let strength = std::env::var("BEVYRROWIND_STRENGTH").ok().and_then(|s| s.parse().ok()).unwrap_or(mw_physics::DEFAULT_STRENGTH);
+        let strength = std::env::var("SCRIB_STRENGTH").ok().and_then(|s| s.parse().ok()).unwrap_or(mw_physics::DEFAULT_STRENGTH);
         let limits = mw_physics::holder_limits(strength);
         info!("carry: Strength {strength} -> {limits:?}");
         limits
@@ -594,7 +594,7 @@ fn attach_holder(
 }
 
 /// Action-driven bodies standing on a body re-read its motion since the ground cast after the
-/// physics step (`sf_physics_bevy::refresh_base_motion`, this tick's dt; the movers get it from
+/// physics step (`ol_physics_bevy::refresh_base_motion`, this tick's dt; the movers get it from
 /// the framework).
 #[allow(clippy::needless_pass_by_value)]
 fn action_bases(physics: Res<Physics>, time: Res<Time>, mut bodies: Query<&mut ActionBody>) {
@@ -602,7 +602,7 @@ fn action_bases(physics: Res<Physics>, time: Res<Time>, mut bodies: Query<&mut A
     let dt = time.delta_secs();
     for mut body in &mut bodies {
         if body.loco.grounded.is_some_and(|g| g.body.is_some()) {
-            sf_physics_bevy::refresh_base_motion(w, &mut body.loco, dt);
+            ol_physics_bevy::refresh_base_motion(w, &mut body.loco, dt);
         }
     }
 }
@@ -646,12 +646,12 @@ fn action_capsules(
 /// state only (a remote player's would come from its replicated commands).
 #[allow(clippy::needless_pass_by_value)]
 fn player_tick_view(
-    cameras: Query<&sf_camera_bevy::PlayerCamera>,
+    cameras: Query<&ol_camera_bevy::PlayerCamera>,
     mut bodies: Query<(&ActionBody, &ActionCharacter, &mut TickView), With<mw_game_core::player::PlayerBody>>,
 ) {
     let fp = cameras.iter().next().map(|c| c.params.first_person).unwrap_or_default();
     for (body, character, mut view) in &mut bodies {
-        let look = sf_camera::Look::new(character.command.view.yaw, character.command.view.pitch);
+        let look = ol_camera::Look::new(character.command.view.yaw, character.command.view.pitch);
         let ahead = Vec3::new(look.yaw.sin(), 0.0, look.yaw.cos()) * fp.eye_forward;
         let pos = body.poses().1.position.offset(Vec3::Y * fp.eye_height + ahead);
         view.0 = Some(WorldTransform { pos, rotation: look.rotation(), scale: Vec3::ONE });
@@ -704,8 +704,8 @@ fn carry_keys(
 
 /// The button classes a carrying character's command loses: its hands are full (no swing, no
 /// guard). Attack throws, guard puts down ([`carry_commands`]).
-const CARRY_WITHHELD: [sf_action::ActionClass; 3] =
-    [sf_action::ActionClass::Light, sf_action::ActionClass::Heavy, sf_action::ActionClass::Guard];
+const CARRY_WITHHELD: [ol_action::ActionClass; 3] =
+    [ol_action::ActionClass::Light, ol_action::ActionClass::Heavy, ol_action::ActionClass::Guard];
 
 /// While an action-driven character's holder carries something (the player's body), this tick's
 /// attack press throws it and its guard press puts it down (IN-CARRY-KEYS, interaction-carry.md
@@ -723,7 +723,7 @@ pub(crate) fn carry_commands(
     mut bodies: Query<CarryBody>,
     mut input: MessageWriter<CarryInput>,
 ) {
-    use sf_action::ActionClass;
+    use ol_action::ActionClass;
     for (e, h, mut character, held, gated) in &mut bodies {
         let gates = held.filter(|_| h.carrier.held().is_some()).map(|p| p.gates);
         // What it holds slows it by its carry class, and a dragged thing by its weight too.
@@ -769,7 +769,7 @@ type CarryBody<'a> = (Entity, &'a Holder, &'a mut ActionCharacter, Option<&'a He
 /// A carry-gated character's mode profiles before [`carry_commands`] scaled their speed.
 #[derive(Component, Clone, Copy, Debug)]
 pub struct GatedProfiles {
-    pub base: [sf_action::ModeProfile; 3],
+    pub base: [ol_action::ModeProfile; 3],
     /// The factor on them now.
     pub speed: f32,
 }
@@ -794,9 +794,9 @@ fn carry_feedback(
     }
 }
 
-/// `BEVYRROWIND_FPS_CAP=<fps>`: a dev frame limiter (sleep, then spin) for
+/// `SCRIB_FPS_CAP=<fps>`: a dev frame limiter (sleep, then spin) for
 /// the PH-4 carry check at 30, 60 and 144 fps. Use a non-vsync present mode
-/// (`BEVYRROWIND_PRESENT=mailbox`) for caps above the display rate.
+/// (`SCRIB_PRESENT=mailbox`) for caps above the display rate.
 #[derive(Resource)]
 struct FpsCap {
     frame: Option<std::time::Duration>,
@@ -805,7 +805,7 @@ struct FpsCap {
 
 impl Default for FpsCap {
     fn default() -> Self {
-        let fps: Option<f64> = std::env::var("BEVYRROWIND_FPS_CAP").ok().and_then(|s| s.parse().ok()).filter(|f| *f > 0.0);
+        let fps: Option<f64> = std::env::var("SCRIB_FPS_CAP").ok().and_then(|s| s.parse().ok()).filter(|f| *f > 0.0);
         Self { frame: fps.map(|f| std::time::Duration::from_secs_f64(1.0 / f)), last: None }
     }
 }
@@ -833,7 +833,7 @@ fn cap_fps(mut cap: ResMut<FpsCap>) {
 struct MadeItems(Arc<RwLock<Option<Arc<RecordDb>>>>);
 
 impl MadeItems {
-    fn weight(&self, id: &sf_records::RecordId) -> Option<f32> {
+    fn weight(&self, id: &ol_records::RecordId) -> Option<f32> {
         let db = self.0.read().unwrap_or_else(std::sync::PoisonError::into_inner);
         db.as_ref().and_then(|db| mw_physics::record_weight(db, id))
     }
@@ -928,7 +928,7 @@ fn hook(spawners: Option<ResMut<PlacementSpawners>>) {
 struct Balls {
     live: VecDeque<Entity>,
     /// A throw asked for by the dev hook ([`auto`]): from, velocity.
-    request: Option<(sf_coords::WorldPos, Vec3)>,
+    request: Option<(ol_coords::WorldPos, Vec3)>,
     /// `V` went down: a throw from the camera.
     key: bool,
     look: Option<(Handle<Mesh>, Handle<StandardMaterial>)>,
@@ -951,7 +951,7 @@ fn ball_key(keys: Res<ButtonInput<KeyCode>>, holders: Query<&Holder>, mut balls:
 #[allow(clippy::needless_pass_by_value, clippy::too_many_arguments)]
 fn throw_ball(
     mut commands: Commands,
-    camera: Query<(&CellCoord, &Transform, &ChildOf, Option<&RenderLayers>), sf_view_bevy::GameView>,
+    camera: Query<(&CellCoord, &Transform, &ChildOf, Option<&RenderLayers>), ol_view_bevy::GameView>,
     active: Res<ActiveWorldspace>,
     mut physics: ResMut<Physics>,
     mut balls: ResMut<Balls>,
@@ -1097,10 +1097,10 @@ fn peaks(
 /// The body proxies' `shapes:` line (character-shapes.md "Budget and measurement", S0): once per closed
 /// `ShapeWindow` (about a second) while a set is live or one went in or out.
 #[allow(clippy::needless_pass_by_value)]
-fn shapes_log(window: Option<Res<sf_physics_bevy::ShapeWindow>>) {
+fn shapes_log(window: Option<Res<ol_physics_bevy::ShapeWindow>>) {
     if let Some(window) = window
         && window.fresh
-        && let Some(last) = window.last.filter(sf_physics_bevy::ShapeCounters::active)
+        && let Some(last) = window.last.filter(ol_physics_bevy::ShapeCounters::active)
     {
         info!("{last}");
     }
@@ -1111,7 +1111,7 @@ fn shapes_log(window: Option<Res<sf_physics_bevy::ShapeWindow>>) {
 /// Seconds `ball_at_nearest` waits after framing a new target before it throws.
 const AUTO_FRAME_DELAY: f32 = 0.5;
 
-/// `BEVYRROWIND_AUTO="kill_nearest@3,ball_at_nearest@6,shot:shots/a.png@7,exit@12"`: actions at
+/// `SCRIB_AUTO="kill_nearest@3,ball_at_nearest@6,shot:shots/a.png@7,exit@12"`: actions at
 /// seconds after the start settled. `kill_nearest` is [`kill`] on the living character nearest the
 /// camera; `ball_at_nearest[:speed]` throws the `V` ball (default 12 m/s, 3 kg) on a ballistic
 /// arc at the chest of the nearest living, standing one (`:2` stays under the knockdown
@@ -1137,7 +1137,7 @@ enum AutoAction {
 
 impl Auto {
     fn from_env() -> Self {
-        let Ok(spec) = std::env::var("BEVYRROWIND_AUTO") else { return Self::default() };
+        let Ok(spec) = std::env::var("SCRIB_AUTO") else { return Self::default() };
         let mut actions = Vec::new();
         for item in spec.split(',').map(str::trim).filter(|s| !s.is_empty()) {
             let Some((what, at)) = item.rsplit_once('@') else { continue };
@@ -1150,14 +1150,14 @@ impl Auto {
                 "shot" if !arg.is_empty() => AutoAction::Shot(arg.into()),
                 "exit" => AutoAction::Exit,
                 _ => {
-                    warn!("BEVYRROWIND_AUTO: unknown action {item:?}");
+                    warn!("SCRIB_AUTO: unknown action {item:?}");
                     continue;
                 }
             };
             actions.push((at, action));
         }
         actions.sort_by(|a, b| a.0.total_cmp(&b.0));
-        info!("BEVYRROWIND_AUTO: {actions:?}");
+        info!("SCRIB_AUTO: {actions:?}");
         Self { actions, start: None, focus: None }
     }
 }
@@ -1197,7 +1197,7 @@ fn auto(
     };
     while auto.actions.first().is_some_and(|(at, _)| now - start >= *at) {
         let (at, action) = auto.actions.remove(0);
-        info!("BEVYRROWIND_AUTO @{at}: {action:?}");
+        info!("SCRIB_AUTO @{at}: {action:?}");
         match action {
             AutoAction::KillNearest => {
                 if let Some((_, root, body)) = nearest(true)
@@ -1208,7 +1208,7 @@ fn auto(
                     kill(victim, feet.offset(Vec3::Y), Vec3::ZERO, takeover.as_deref(), &mut animators, &mut commands);
                     auto.focus = Some(root);
                 } else {
-                    info!("BEVYRROWIND_AUTO: nobody within 60 m");
+                    info!("SCRIB_AUTO: nobody within 60 m");
                 }
             }
             AutoAction::BallAtNearest(speed) => {
@@ -1237,7 +1237,7 @@ fn auto(
                 let velocity = aim * speed.max(0.5) + lead + Vec3::Y * (9.81 * flight / 2.0);
                 view.translation += eye.delta_f32(from);
                 balls.request = Some((chest.offset(-aim * reach), velocity));
-                info!("BEVYRROWIND_AUTO: ball at {root}, {speed} m/s over {reach:.1} m");
+                info!("SCRIB_AUTO: ball at {root}, {speed} m/s over {reach:.1} m");
             }
             AutoAction::Look => {}
             AutoAction::Shot(path) => {
@@ -1268,7 +1268,7 @@ fn auto(
 
 /// Where the framing camera sits relative to a character's feet: 4 m back
 /// toward the current eye, 1.8 m up.
-fn frame_offset(eye: sf_coords::WorldPos, feet: sf_coords::WorldPos) -> Vec3 {
+fn frame_offset(eye: ol_coords::WorldPos, feet: ol_coords::WorldPos) -> Vec3 {
     let back = feet.delta_f32(eye);
     let flat = Vec3::new(back.x, 0.0, back.z).normalize_or(Vec3::Z);
     flat * 4.0 + Vec3::Y * 1.8

@@ -13,21 +13,21 @@ use mw_player_bevy::combat::Wielded;
 use mw_player_bevy::vitals::CombatSheet;
 use mw_rpg::{MwEquipRules, MwSlot};
 use mw_walkers_bevy::physics::Dead;
-use sf_action::TagId;
-use sf_character::{Hand, HeldItem};
-use sf_character_bevy::{Character, CharacterPlacement};
-use sf_combat::{GuardResult, Side, Tier};
-use sf_combat_bevy::HitLanded;
-use sf_effects_bevy::sf_effects::{Archetype, EffectDef, EffectRequest, EffectTable, ItemKey, RequestPhase, RollSeed, Tag};
-use sf_effects_bevy::{EffectRequestMessage, EffectTableRes};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{ActorKey, Attrs, PlayerId};
-use sf_sky_bevy::GameClock;
-use sf_stats_bevy::sf_stats::{CauseKind, StatOp, StatOwner};
-use sf_stats_bevy::{StatCommand, StatTableRes};
-use sf_tunables_bevy::Tunables;
-use sf_ui_bevy::Toasts;
-use sf_world::PlacementId;
+use ol_action::TagId;
+use ol_character::{Hand, HeldItem};
+use ol_character_bevy::{Character, CharacterPlacement};
+use ol_combat::{GuardResult, Side, Tier};
+use ol_combat_bevy::HitLanded;
+use ol_effects_bevy::ol_effects::{Archetype, EffectDef, EffectRequest, EffectTable, ItemKey, RequestPhase, RollSeed, Tag};
+use ol_effects_bevy::{EffectRequestMessage, EffectTableRes};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{ActorKey, Attrs, PlayerId};
+use ol_sky_bevy::GameClock;
+use ol_stats_bevy::ol_stats::{CauseKind, StatOp, StatOwner};
+use ol_stats_bevy::{StatCommand, StatTableRes};
+use ol_tunables_bevy::Tunables;
+use ol_ui_bevy::Toasts;
+use ol_world::PlacementId;
 use tes3::esp::{
     AttributeId2, Creature, CreatureFlags, Effect, EffectId2, EffectRange, EnchantType, Enchanting, EnchantingData, FixedString, Npc, SkillId2, Weapon,
     WeaponData, WeaponType,
@@ -137,7 +137,7 @@ impl Rig {
         self.run();
     }
 
-    pub(super) fn stat_op(&mut self, owner: StatOwner, key: &str, op: impl Fn(sf_stats_bevy::sf_stats::StatIdx) -> StatOp) {
+    pub(super) fn stat_op(&mut self, owner: StatOwner, key: &str, op: impl Fn(ol_stats_bevy::ol_stats::StatIdx) -> StatOp) {
         let stat = self.app.world().resource::<StatTableRes>().0.find(key).unwrap();
         self.app.world_mut().write_message(StatCommand::new(owner, CauseKind::Rules, vec![op(stat)]));
     }
@@ -168,15 +168,15 @@ impl Rig {
             attacker,
             defender,
             hit: 0,
-            point: sf_coords::WorldPos::ORIGIN,
+            point: ol_coords::WorldPos::ORIGIN,
             kind: TagId::of("slash"),
             tier: Tier::Small,
             side: Side::Front,
             guard,
             feel: TagId::of("medium"),
             credit: Some(attacker),
-            damage: sf_combat::Dealt::default(),
-            buildup: sf_combat::Dealt::default(),
+            damage: ol_combat::Dealt::default(),
+            buildup: ol_combat::Dealt::default(),
             push: 0.0,
         });
     }
@@ -366,7 +366,7 @@ fn an_npc_strikes_with_what_it_has_in_hand() {
     let guard = r.spawn("NPC_", GUARD, 2);
     let (base, cost) = (r.strength(guard), r.cost(guard));
     let hold = |r: &mut Rig, item: &str| {
-        let model = sf_vfs::VfsPath::new("a.nif").unwrap();
+        let model = ol_vfs::VfsPath::new("a.nif").unwrap();
         let held = HeldItem { item: RecordId::new(item), model, hand: Hand::Main, drawn: None, sheathed: None, light: None };
         let mut character = r.app.world_mut().get_mut::<Character>(guard).unwrap();
         let Character::Record { state, .. } = &mut *character else { panic!("a record") };
@@ -393,7 +393,7 @@ fn a_killing_blow_casts_on_the_dead_and_is_no_attack_on_them() {
     #[derive(Resource, Default)]
     struct Hurt(usize);
     let mut r = rig();
-    r.app.init_resource::<Hurt>().add_systems(Update, |mut m: MessageReader<sf_ai_bevy::AiDamaged>, mut h: ResMut<Hurt>| h.0 += m.read().count());
+    r.app.init_resource::<Hurt>().add_systems(Update, |mut m: MessageReader<ol_ai_bevy::AiDamaged>, mut h: ResMut<Hurt>| h.0 += m.read().count());
     // Both drains ask the game for something instead, as trapping a soul will.
     let table = r.app.world().resource::<EffectTableRes>().0.clone();
     let blade = r.app.world().resource::<Enchantments>().0[&RecordId::new("test_strike_e")].clone();

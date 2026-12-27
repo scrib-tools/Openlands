@@ -7,14 +7,14 @@ use std::sync::Arc;
 
 use bevy_app::App;
 use glam::{DVec3, Quat, Vec3};
-use sf_interaction::data::{VerbData, Vocabulary, register_kinds};
-use sf_interaction::{
+use ol_interaction::data::{VerbData, Vocabulary, register_kinds};
+use ol_interaction::{
     ClipFamily, Frame, IkTargets, InteractableDef, InvalidReason, Occupancy, Op, Request, SlotDef, SlotKind, SlotRef,
     SlotTerms, TagFilter, TagId, VERB_CLOSE, VERB_OPEN, VerbDef,
 };
-use sf_interaction_bevy::{ClaimRequest, IndexChange, InteractionClaims, InteractionDefs};
-use sf_records::{RecordDb, RecordFormat, RecordId, SourceId, apply_record_file};
-use sf_world::PlacementId;
+use ol_interaction_bevy::{ClaimRequest, IndexChange, InteractionClaims, InteractionDefs};
+use ol_records::{RecordDb, RecordFormat, RecordId, SourceId, apply_record_file};
+use ol_world::PlacementId;
 use smallvec::SmallVec;
 
 use crate::door::DoorHook;
@@ -165,7 +165,7 @@ fn a_data_seat_keeps_its_other_uses_with_sitting_off() {
 #[test]
 fn a_door_layer_removing_close_leaves_open() {
     let mut app = data_app();
-    app.init_resource::<sf_physics_bevy::KinematicPlacements>().init_resource::<sf_world_bevy::WorldOverlay>();
+    app.init_resource::<ol_physics_bevy::KinematicPlacements>().init_resource::<ol_world_bevy::WorldOverlay>();
     assert!(rebuild(&mut app, r#"[define(kind: "sf.interact.def", id: "in_door_01", value: (verbs: { "close": None }))]"#));
     let hook = DoorHook(Arc::new(Nothing));
     let door = crate::tests_door::door();
@@ -251,8 +251,8 @@ const LABELS: &str = r#"[
 
 /// The focused target's prompt verb after aiming at `id` (resident, its record loaded).
 fn prompted(app: &mut App, id: PlacementId, record: &str) -> Option<String> {
-    let placed = sf_script_bevy::Placed { record: record.into(), worldspace: "test".into(), position: [0.0; 3], radius: 0.5 };
-    app.world_mut().resource_mut::<sf_script_bevy::ScriptPlacements>().loaded.insert(sf_script_bevy::sf_script::Handle(id.0), placed);
+    let placed = ol_script_bevy::Placed { record: record.into(), worldspace: "test".into(), position: [0.0; 3], radius: 0.5 };
+    app.world_mut().resource_mut::<ol_script_bevy::ScriptPlacements>().loaded.insert(ol_script_bevy::ol_script::Handle(id.0), placed);
     crate::tests::aim(app, id);
     tick(app, 1);
     app.update();
@@ -263,7 +263,7 @@ fn prompted(app: &mut App, id: PlacementId, record: &str) -> Option<String> {
 fn a_mod_verb_and_a_relabelled_row_verb_show_their_labels_on_the_prompt() {
     let mut app = app(); // the pack's own vocabulary
     assert!(rebuild(&mut app, LABELS));
-    assert!(app.world().resource::<sf_interaction_bevy::InteractionData>().issues().is_empty());
+    assert!(app.world().resource::<ol_interaction_bevy::InteractionData>().issues().is_empty());
     let sign = placement(SIGN, "furn_de_signpost_01", DVec3::ZERO, Quat::IDENTITY);
     residency(&mut app, &sign, true);
     tick(&mut app, 1);
@@ -307,7 +307,7 @@ fn a_two_seat_bench_shows_sit_once() {
 /// once, by name ("Sit", "Lean"), not one row per seat.
 #[test]
 fn the_hold_list_names_each_action_once() {
-    use sf_player_bevy::{ButtonEdges, InteractButtons};
+    use ol_player_bevy::{ButtonEdges, InteractButtons};
     let mut app = data_app();
     let mut lean = seat(0.0);
     lean.verb.verb = TagId::of("lean");
@@ -326,7 +326,7 @@ fn the_hold_list_names_each_action_once() {
     tick(&mut app, 1);
     assert_eq!(prompted(&mut app, BENCH, "furn_bench_01").as_deref(), Some("Sit"));
     let verbs: Vec<TagId> =
-        app.world().resource::<sf_interaction_bevy::PlayerFocus>().get(PLAYER_USER).expect("focus").verbs().iter().map(|c| c.verb).collect();
+        app.world().resource::<ol_interaction_bevy::PlayerFocus>().get(PLAYER_USER).expect("focus").verbs().iter().map(|c| c.verb).collect();
     assert_eq!(verbs, [TagId::of("sit"), TagId::of("lean")], "one choice per action");
 
     let hold = usize::try_from(app.world().resource::<InteractionClaims>().0.params().focus_hold_ticks()).expect("ticks fit");
@@ -356,13 +356,13 @@ fn the_rebuild_also_builds_the_object_use_table() {
         define(kind: "sf.interact.use", id: "cup.carry", value: (grips: { "main": (at: "body", curl: 0.7) }, clips: "use.carry.cup")),
     ]"#;
     rebuild(&mut app, text);
-    let data = app.world().resource::<sf_interaction_bevy::ObjectUseData>();
+    let data = app.world().resource::<ol_interaction_bevy::ObjectUseData>();
     let carry = data.get(&RecordId::new("cup.carry")).expect("built");
-    assert!((carry.grip(sf_interaction::object_use::GripHand::Main).unwrap().curl - 0.7).abs() < f32::EPSILON);
+    assert!((carry.grip(ol_interaction::object_use::GripHand::Main).unwrap().curl - 0.7).abs() < f32::EPSILON);
     let generation = data.generation();
     rebuild(&mut app, &text.replace("curl: 0.7", "curl: 0.4"));
-    let data = app.world().resource::<sf_interaction_bevy::ObjectUseData>();
+    let data = app.world().resource::<ol_interaction_bevy::ObjectUseData>();
     assert_eq!(data.generation(), generation + 1);
     let carry = data.get(&RecordId::new("cup.carry")).expect("built");
-    assert!((carry.grip(sf_interaction::object_use::GripHand::Main).unwrap().curl - 0.4).abs() < f32::EPSILON);
+    assert!((carry.grip(ol_interaction::object_use::GripHand::Main).unwrap().curl - 0.4).abs() < f32::EPSILON);
 }

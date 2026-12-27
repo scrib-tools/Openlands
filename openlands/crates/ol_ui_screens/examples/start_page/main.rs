@@ -1,4 +1,4 @@
-//! The start page over a made-up game: `cargo run -p sf_ui_screens --example start_page`.
+//! The start page over a made-up game: `cargo run -p ol_ui_screens --example start_page`.
 //!
 //! Insert opens the panel with the page's states. The buttons do what they would in a game (`harbour.rs`); what has no
 //! place here (Play, the mods folder) says so on one line, and Quit ends the example. The parts, the mods and the states are in `harbour.ron`,
@@ -9,11 +9,11 @@ mod harbour;
 use bevy::input_focus::InputFocusVisible;
 use bevy::prelude::*;
 use bevy_enhanced_input::prelude::EnhancedInputPlugin;
-use sf_scenekit_bevy::sf_scenekit::{Kit, KitValue, OPEN_KEY};
-use sf_scenekit_bevy::{ActiveKit, KitAppExt, KitToast, ScenekitPlugin};
-use sf_tunables_bevy::{SetBy, Tunables, TunablesPlugin};
-use sf_ui_bevy::{ScreenStackRes, SfUiPlugin, UiRegistryRes, UiScreenRoot, UiTextPlugin};
-use sf_ui_screens::{LegendShown, ScreenSystems, SfScreensPlugin, StartAct, StartPage, StartPageEvent, demo};
+use ol_scenekit_bevy::ol_scenekit::{Kit, KitValue, OPEN_KEY};
+use ol_scenekit_bevy::{ActiveKit, KitAppExt, KitToast, ScenekitPlugin};
+use ol_tunables_bevy::{SetBy, Tunables, TunablesPlugin};
+use ol_ui_bevy::{ScreenStackRes, OlUiPlugin, UiRegistryRes, UiScreenRoot, UiTextPlugin};
+use ol_ui_screens::{LegendShown, ScreenSystems, OlScreensPlugin, StartAct, StartPage, StartPageEvent, demo};
 
 use harbour::{Harbour, Reply, Scene};
 
@@ -27,7 +27,7 @@ struct Shown {
 
 fn main() -> AppExit {
     let mut app = App::new();
-    app.add_plugins(DefaultPlugins.set(WindowPlugin { primary_window: Some(Window { title: "sf_ui_screens: start page".into(), ..default() }), ..default() }));
+    app.add_plugins(DefaultPlugins.set(WindowPlugin { primary_window: Some(Window { title: "ol_ui_screens: start page".into(), ..default() }), ..default() }));
     if let Err(error) = scene(&mut app) {
         error!("{error}");
         return AppExit::error();
@@ -45,7 +45,7 @@ fn scene(app: &mut App) -> Result<(), String> {
     let mut stack = ScreenStackRes::default();
     stack.0.push(&registry, "start").map_err(|e| format!("the screen: {e:?}"))?;
     let names = scene.states.iter().map(|s| s.name.clone()).collect();
-    app.add_plugins((TunablesPlugin, EnhancedInputPlugin, SfUiPlugin, UiTextPlugin, SfScreensPlugin, ScenekitPlugin))
+    app.add_plugins((TunablesPlugin, EnhancedInputPlugin, OlUiPlugin, UiTextPlugin, OlScreensPlugin, ScenekitPlugin))
         .insert_resource(UiRegistryRes(registry))
         .insert_resource(stack)
         .insert_resource(InputFocusVisible(true))

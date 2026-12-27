@@ -62,7 +62,7 @@ fn pump(app: &mut App, until: impl Fn(&mut App) -> bool) -> bool {
 
 #[test]
 fn a_near_draw_promotes_from_the_floor_and_moving_away_demotes() {
-    let dir = std::env::temp_dir().join(format!("sf_texture_stream_{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ol_texture_stream_{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("chart.ktx2"), stream::chart::level_chart(SIDE, true, [128, 128, 128])).unwrap();
     let mut app = app(&dir);
@@ -139,7 +139,7 @@ fn a_near_draw_promotes_from_the_floor_and_moving_away_demotes() {
 /// lab's panels stayed at their floor).
 #[test]
 fn a_near_draw_promotes_with_bevy_visibility_running() {
-    let dir = std::env::temp_dir().join(format!("sf_texture_stream_vis_{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ol_texture_stream_vis_{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("chart.ktx2"), stream::chart::level_chart(SIDE, true, [128, 128, 128])).unwrap();
     let mut app = App::new();

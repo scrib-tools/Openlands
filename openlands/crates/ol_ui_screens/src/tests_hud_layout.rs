@@ -1,4 +1,4 @@
-//! The HUD's parts under a layout (`sf_ui_bevy::hud_layout`), over the nodes the screens really spawn.
+//! The HUD's parts under a layout (`ol_ui_bevy::hud_layout`), over the nodes the screens really spawn.
 #![allow(clippy::float_cmp, clippy::cast_precision_loss)] // exact values copied, not computed; screen sizes
 
 use bevy::camera::{ComputedCameraValues, RenderTargetInfo, Viewport};
@@ -8,11 +8,11 @@ use bevy::prelude::*;
 use bevy::text::TextPlugin;
 use bevy::ui::UiPlugin;
 use bevy_enhanced_input::prelude::EnhancedInputPlugin;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_tunables_bevy::{SetBy, Tunables, Value};
-use sf_ui::hud_layout::{Anchor9, HudPlace, HudShown, register_hud_kinds};
-use sf_ui::{HudLayoutDef, ToastConfig};
-use sf_ui_bevy::{HudBoxes, HudLayout, HudPart, HudShaped, SfUiPlugin, Subtitles, Toasts, UiPart, UiTextPlugin};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_tunables_bevy::{SetBy, Tunables, Value};
+use ol_ui::hud_layout::{Anchor9, HudPlace, HudShown, register_hud_kinds};
+use ol_ui::{HudLayoutDef, ToastConfig};
+use ol_ui_bevy::{HudBoxes, HudLayout, HudPart, HudShaped, OlUiPlugin, Subtitles, Toasts, UiPart, UiTextPlugin};
 
 use crate::*;
 
@@ -33,13 +33,13 @@ pub(crate) fn app(size: UVec2, ui_scale: f32, parts: &[&str]) -> App {
         PickingPlugin,
         InteractionPlugin,
         EnhancedInputPlugin,
-        SfUiPlugin,
+        OlUiPlugin,
         UiTextPlugin,
-        SfScreensPlugin,
+        OlScreensPlugin,
         QuestLinePlugin,
     ));
     let mut tunables = app.world_mut().resource_mut::<Tunables>();
-    let size_of_interface = tunables.id_of(&sf_ui::INTERFACE_SIZE).unwrap().untyped();
+    let size_of_interface = tunables.id_of(&ol_ui::INTERFACE_SIZE).unwrap().untyped();
     tunables.set_noted(size_of_interface, Value::Float(ui_scale.into()), SetBy::Mod, None).unwrap();
     set_records(&mut app, parts, "");
     app.world_mut().spawn((
@@ -228,7 +228,7 @@ fn a_reset_puts_the_nodes_back() {
     lay(&mut app, &[]);
     let node = app.world_mut().get_mut::<Node>(quest).unwrap();
     assert_eq!(node.top, px(99));
-    node.into_inner().top = percent(sf_ui_bevy::HUD_EDGE_PERCENT);
+    node.into_inner().top = percent(ol_ui_bevy::HUD_EDGE_PERCENT);
     assert_eq!(looks(&mut app), before);
     // Only larger: it stays where it hangs.
     let bars = drawn(&mut app, "hud.bars");
@@ -304,7 +304,7 @@ fn a_part_that_never_shows_draws_nothing_and_its_own_code_goes_on() {
 #[test]
 fn a_moved_subtitle_column_is_not_lifted() {
     let mut app = app(SCREENS[1], 1.0, &PARTS);
-    let under = app.world_mut().spawn((sf_ui_bevy::notify::UnderToasts, HudPart::new("hud.replies"), Node { position_type: PositionType::Absolute, bottom: px(0), width: px(200), height: px(400), ..default() })).id();
+    let under = app.world_mut().spawn((ol_ui_bevy::notify::UnderToasts, HudPart::new("hud.replies"), Node { position_type: PositionType::Absolute, bottom: px(0), width: px(200), height: px(400), ..default() })).id();
     frames(&mut app, 3);
     let lifted = drawn(&mut app, "hud.subtitles");
     assert!(lifted.max.y < 700.0, "{lifted:?}");
@@ -325,7 +325,7 @@ fn a_moved_subtitle_column_is_not_lifted() {
 #[test]
 fn a_subtitle_never_lies_on_the_list_of_verbs() {
     let mut app = app(SCREENS[1], 1.0, &PARTS);
-    let list = app.world_mut().spawn((sf_ui_bevy::ClearOfToasts, Node { position_type: PositionType::Absolute, top: px(700), width: px(200), height: px(100), ..default() })).id();
+    let list = app.world_mut().spawn((ol_ui_bevy::ClearOfToasts, Node { position_type: PositionType::Absolute, top: px(700), width: px(200), height: px(100), ..default() })).id();
     frames(&mut app, 3);
     let rest = drawn(&mut app, "hud.subtitles");
     assert!(rest.min.y > 800.0, "{rest:?}");
@@ -392,9 +392,9 @@ fn a_records_part_comes_and_goes_with_its_record() {
     let picture = app.world().get::<Children>(crest).unwrap()[0];
     let server = app.world().resource::<AssetServer>();
     let path = server.get_path(app.world().get::<ImageNode>(picture).unwrap().image.id()).unwrap();
-    assert_eq!(path.to_string(), "sf_ui_content://ui/harbour/crest.png");
+    assert_eq!(path.to_string(), "ol_ui_content://ui/harbour/crest.png");
     let bar_node = app.world().get::<Children>(app.world().get::<Children>(oil).unwrap()[0]).unwrap()[1];
-    let class = |node: Entity| app.world().get::<sf_ui_css::UiClass>(node).unwrap().0.clone();
+    let class = |node: Entity| app.world().get::<ol_ui_css::UiClass>(node).unwrap().0.clone();
     assert!(class(bar_node).contains("sf-hud-bar oil"), "a theme's rule for the bar holds: {}", class(bar_node));
     assert_eq!(class(oil), "sf-hud-part hud-lamp_oil");
     assert_eq!(app.world().get::<StatBar>(bar_node).unwrap().current, 2.0);
@@ -446,11 +446,11 @@ fn a_records_text_follows_the_language() {
     let mut app = app(SCREENS[1], 1.0, &[]);
     set_records(&mut app, &PARTS, TIDE);
     let say = |app: &mut App, text: &str| {
-        let en: sf_ui::LanguageIdentifier = "en".parse().unwrap();
-        let source = sf_ui::L10nSource { mod_id: "harbour".into(), locale: en.clone(), path: "harbour.ftl".into(), text: format!("harbour-motto = {text}\n") };
-        let (localizer, issues) = sf_ui::Localizer::build(&[en], &[source], false);
+        let en: ol_ui::LanguageIdentifier = "en".parse().unwrap();
+        let source = ol_ui::L10nSource { mod_id: "harbour".into(), locale: en.clone(), path: "harbour.ftl".into(), text: format!("harbour-motto = {text}\n") };
+        let (localizer, issues) = ol_ui::Localizer::build(&[en], &[source], false);
         assert!(issues.is_empty(), "{issues:?}");
-        app.insert_resource(sf_ui_bevy::UiLocalizer(localizer));
+        app.insert_resource(ol_ui_bevy::UiLocalizer(localizer));
         frames(app, 2);
     };
     say(&mut app, "Mind the tide");

@@ -8,7 +8,7 @@ use mw_bake::census;
 use mw_bake::interact::{self, InteractReport};
 use mw_install::MorrowindInstall;
 use mw_interaction::{FurnitureParams, Kind, MeasureParams};
-use sf_vfs::{Vfs, VfsPath};
+use ol_vfs::{Vfs, VfsPath};
 
 #[test]
 #[ignore = "measurement: def counts per kind on the install"]

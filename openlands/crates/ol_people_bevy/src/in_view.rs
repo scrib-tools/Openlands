@@ -1,5 +1,5 @@
 //! Which AI actors a player can see, for the tier allocator (`MA20a`; `ai.md` "Tiers and budget"):
-//! the host writes `sf_ai_bevy`'s [`AiInView`] on every awake actor inside any player viewer's view
+//! the host writes `ol_ai_bevy`'s [`AiInView`] on every awake actor inside any player viewer's view
 //! frustum, widened by [`MARGIN_M`] and cut at [`MAX_M`] (UE `MassLOD` / Significance Manager
 //! viewers).
 //!
@@ -29,13 +29,13 @@ use bevy_camera::{PerspectiveProjection, Projection};
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
 use bevy_math::{Quat, Vec3};
-use sf_ai_bevy::{AiActor, AiAllocSystems, AiInView};
-use sf_camera_bevy::PlayerCamera;
-use sf_controller_bevy::{Dormant, Mover};
-use sf_coords::WorldPos;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world::{Location, WorldspaceId};
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_ai_bevy::{AiActor, AiAllocSystems, AiInView};
+use ol_camera_bevy::PlayerCamera;
+use ol_controller_bevy::{Dormant, Mover};
+use ol_coords::WorldPos;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world::{Location, WorldspaceId};
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
 
 // --- Tunables ---------------------------------------------------------------------------------
 

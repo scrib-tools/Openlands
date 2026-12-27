@@ -1,9 +1,9 @@
-# superfargoth & Bevyrrowind: Vision and Architecture
+# openlands & Scrib: Vision and Architecture
 
-Live status and what's next: `../bevyrrowind/docs/ROADMAP.md`. Decisions: [DECISIONS.md](DECISIONS.md).
+Live status and what's next: `../scrib/docs/ROADMAP.md`. Decisions: [DECISIONS.md](DECISIONS.md).
 Engine baseline: **Bevy 0.20** (released 2026-10-08), Rust 2024 edition.
 
-**superfargoth** is the framework (this repo). **Bevyrrowind** is the
+**openlands** is the framework (this repo). **Scrib** is the
 Morrowind content pack and game built on it.
 
 ---
@@ -44,7 +44,7 @@ Mechanics fall into two groups:
 1. **Content mechanics: one implementation, shared by both.** What Morrowind's quests, NPCs and items need
    to work at all: MWScript (every function), dialogue filters and result scripts, magic effect semantics,
    levelled lists, factions, crime and bounty, journal. The modern game runs Morrowind's content, so it
-   needs these exactly as Morrowind defines them. **Port them from OpenMW** (bevyrrowind only, GPL; cite the
+   needs these exactly as Morrowind defines them. **Port them from OpenMW** (scrib only, GPL; cite the
    OpenMW file and commit in a comment) rather than re-deriving them from UESP: OpenMW already solved the
    edge cases. Where OpenMW deliberately differs from vanilla (its own fixes and opinions), follow vanilla.
 2. **Feel systems: modern implementation first, classic one later behind the same seam.** Combat
@@ -102,12 +102,12 @@ One repository since 2026-10-25 (the `scrib` repo), two parts with a one-way dep
 
 ```
 ┌──────────────────────────────────────┐
-│ superfargoth/ (framework)            │  GPL-3.0-or-later (since 2026-10-25)
+│ openlands/ (framework)            │  GPL-3.0-or-later (since 2026-10-25)
 │ generic ARPG engine on Bevy          │  no Morrowind types
 └──────────────────▲───────────────────┘
                    │ depends on (never the reverse)
 ┌──────────────────┴───────────────────┐
-│ bevyrrowind/ (game)                  │  GPL-3.0-or-later
+│ scrib/ (game)                  │  GPL-3.0-or-later
 │ Morrowind adapter + rules + game exe │  may borrow OpenMW code freely
 └──────────────────────────────────────┘
 ```
@@ -116,13 +116,13 @@ One repository since 2026-10-25 (the `scrib` repo), two parts with a one-way dep
   until then; it went GPL so GPL projects (Mudcrab, OpenMW, Skyrim Community
   Shaders, Rust rewrites) can be reused directly. Ported code keeps provenance
   (source file + commit, `THIRD_PARTY_NOTICES.md`). Morrowind-specific code,
-  OpenMW ports included, still lives in bevyrrowind (§1b, §2 litmus test):
+  OpenMW ports included, still lives in scrib (§1b, §2 litmus test):
   the split is architectural, not a licence wall.
 - **Additional permission (GPLv3 §7) for GPU vendor runtimes**
   (`LICENSE-EXCEPTION.md`). It covers only our own code: ported third-party
   GPL code doesn't carry it, so **the game binary never contains NVIDIA
   code**. DLSS goes through `vendor/dlss_wgpu` (a drop-in facade with no NVIDIA
-  code) and a separately shipped plugin package (`plugins/sf_dlss` + NVIDIA's
+  code) and a separately shipped plugin package (`plugins/ol_dlss` + NVIDIA's
   DLLs) that the player installs; without it the game runs, DLSS unsupported.
 - Vendored Bevy patches stay MIT OR Apache-2.0 with no GPL-derived lines, so
   they can go upstream. MIT and Apache-2.0 dependencies are GPLv3-compatible.
@@ -139,11 +139,11 @@ Snapshot of 2026-10-10; versions may have moved since (see Cargo.toml).
 |---|---|---|---|
 | Engine | `bevy` 0.20 | — | Solari: atmosphere, env maps, directional + emissive lights. Point/spot lights planned. |
 | TES3 formats | `Greatness7/tes3` (git, MIT) | n/a | Reads and writes ESP/ESM/NIF/KF/BSA; active (Sep 2026). Pin a commit. |
-| Physics | `rapier3d` 0.36 (direct, Bevy-free `sf_physics`) | n/a | Decided 2026-10-12 (§10, specs/physics.md): same parry3d as our probes, per-axis joint motors, own floating-origin rebase. `avian3d` 0.8 is the fallback. |
+| Physics | `rapier3d` 0.36 (direct, Bevy-free `ol_physics`) | n/a | Decided 2026-10-12 (§10, specs/physics.md): same parry3d as our probes, per-axis joint motors, own floating-origin rebase. `avian3d` 0.8 is the fallback. |
 | Lua | `mlua` 0.12, **Luau** | n/a | Sandboxed by design, 5.1-compatible, optional native codegen, type checker for mod authors. |
-| Char. controller | own (`sf_controller`) | — | Kinematic mover kept for M4 (§10 2026-10-12); `bevy_tnua` not adopted. |
-| VFX | `bevy_hanabi` 0.20.0 (waterfall spray, `sf_water_fx_bevy`, 2026-12-17) | 0.20 | GPU particles: spells, hits, splashes next (ROADMAP CHAIN-2b, owner 2026-12-22). Rain, snow and ash don't need it (weather/precipitation-surface.md). |
-| Clouds, fog, weather | own (`sf_atmos_bevy` et al., spec `weather.md`) | — | No built-in clouds or height fog in Bevy; we use its `Atmosphere` (aerial perspective) and `DirectionalLightTexture` (cloud shadows). Nubis math ported from the owner's Megalophobia (license gate in weather.md). |
+| Char. controller | own (`ol_controller`) | — | Kinematic mover kept for M4 (§10 2026-10-12); `bevy_tnua` not adopted. |
+| VFX | `bevy_hanabi` 0.20.0 (waterfall spray, `ol_water_fx_bevy`, 2026-12-17) | 0.20 | GPU particles: spells, hits, splashes next (ROADMAP CHAIN-2b, owner 2026-12-22). Rain, snow and ash don't need it (weather/precipitation-surface.md). |
+| Clouds, fog, weather | own (`ol_atmos_bevy` et al., spec `weather.md`) | — | No built-in clouds or height fog in Bevy; we use its `Atmosphere` (aerial perspective) and `DirectionalLightTexture` (cloud shadows). Nubis math ported from the owner's Megalophobia (license gate in weather.md). |
 | IK | own | — | Existing crates are stale (Bevy 0.8–0.14). |
 | Grass, ocean, terrain | own | — | No maintained crates for 0.20. These are core to the vision anyway. |
 
@@ -158,7 +158,7 @@ milestone). We are on Bevy 0.20.1 (UP-1). For 0.19, the main crates ported withi
 | `bevy_3d_tiles` | far-field evaluation (M2) | yes | 0.6.0 / 0.20 (loop setup's crates.io check 2026-11-30; adoption re-check parked by the owner 2026-11-30) |
 | `avian3d` | physics fallback (M4; rapier3d chosen, §10 2026-10-12) | yes | 0.8.0 / 0.20 |
 | `bevy_tnua` | not adopted (own kinematic mover, §10 2026-10-12) | yes | 0.33.2 / 0.20 |
-| `bevy_hanabi` | GPU VFX: splashes, magic (M5–M6); rain/snow/ash don't need it (weather/precipitation-surface.md) | yes | 0.20.0 / 0.20 (MIT OR Apache-2.0, MSRV 1.97.1); used by `sf_water_fx_bevy` (RF-6, 2026-12-17); compiles on our 0.20.1 (`3d`); Bevy `bevy_render`, `bevy_core_pipeline`, `bevy_asset`, `bevy_log`, `x11`: subset of the app's, no second Bevy |
+| `bevy_hanabi` | GPU VFX: splashes, magic (M5–M6); rain/snow/ash don't need it (weather/precipitation-surface.md) | yes | 0.20.0 / 0.20 (MIT OR Apache-2.0, MSRV 1.97.1); used by `ol_water_fx_bevy` (RF-6, 2026-12-17); compiles on our 0.20.1 (`3d`); Bevy `bevy_render`, `bevy_core_pipeline`, `bevy_asset`, `bevy_log`, `x11`: subset of the app's, no second Bevy |
 | `bevy_seedling` | audio backend candidate (Firewheel; audio.md) | yes | 0.9.0 / 0.20 (MIT OR Apache-2.0); declared, not wired (UP-6); compiles (`cpal`, `wav`, `mp3`, `reflect`); Bevy sub-crates only, no second Bevy; pulls 3 MPL-2.0 crates (deny exceptions at adoption) and duplicates cpal/symphonia unless it replaces `bevy_audio` (audio.md) |
 | `bevy_mod_outline` | console selection outline (console.md) | yes | 0.14.0 / ^0.20.1 (MIT OR Apache-2.0); the console swap is parked (owner 2026-11-30) |
 | `bevy-aqua` | water reference (M6) | no | 0.1.3 / 0.19 |
@@ -194,48 +194,48 @@ be an engine team early, as with Godot, but on better primitives.
 
 ## 5. Framework architecture
 
-Framework crates use the `sf_` prefix; Bevyrrowind crates use `mw_`.
-Built so far (M0): `sf_vfs`, `sf_records`, `sf_mods`.
+Framework crates use the `ol_` prefix; Scrib crates use `mw_`.
+Built so far (M0): `ol_vfs`, `ol_records`, `ol_mods`.
 
 ### 5.1 Foundation
 
 | Crate | Responsibility |
 |---|---|
-| `sf_vfs` | Layered virtual filesystem. Sources (loose dirs, zip, adapter-provided archives such as BSA) are registered in priority order; last layer wins. Paths normalized once. Read-only and lock-free after the index is built. Feeds Bevy's `AssetSource`. |
-| `sf_records` | Typed record database. Records are Rust types (`Reflect` + serde) grouped by kind. Layered overlays with provenance (which mod set which field), field-level patches, and a conflict report. A runtime-change overlay feeds saves. |
-| `sf_mods` | Mod manifest (id, version, `api_version`, dependencies, load-after hints, content roots), load-order resolution, profiles, enable/disable. |
-| `sf_script` | Luau runtime: one isolated environment per mod, curated versioned API, event bus, timers, hot reload, serializable script state for saves. |
-| `sf_save` | Save format: record overlay + entity state + script state; versioned with migrations. |
-| `sf_diag` | Benchmark scenes, frame/stream/VRAM counters, automated fly-throughs, CSV/JSON reports. |
+| `ol_vfs` | Layered virtual filesystem. Sources (loose dirs, zip, adapter-provided archives such as BSA) are registered in priority order; last layer wins. Paths normalized once. Read-only and lock-free after the index is built. Feeds Bevy's `AssetSource`. |
+| `ol_records` | Typed record database. Records are Rust types (`Reflect` + serde) grouped by kind. Layered overlays with provenance (which mod set which field), field-level patches, and a conflict report. A runtime-change overlay feeds saves. |
+| `ol_mods` | Mod manifest (id, version, `api_version`, dependencies, load-after hints, content roots), load-order resolution, profiles, enable/disable. |
+| `ol_script` | Luau runtime: one isolated environment per mod, curated versioned API, event bus, timers, hot reload, serializable script state for saves. |
+| `ol_save` | Save format: record overlay + entity state + script state; versioned with migrations. |
+| `ol_diag` | Benchmark scenes, frame/stream/VRAM counters, automated fly-throughs, CSV/JSON reports. |
 
 ### 5.2 World
 
 | Crate | Responsibility |
 |---|---|
-| `sf_world` | World partition: worldspaces (exterior grid plus interiors), a streaming scheduler with per-frame budgets and priority (frustum, velocity prediction), activation and eviction, interior/exterior transitions. Content arrives through a `WorldSource` trait implemented by adapters. |
-| `sf_terrain` | GPU heightfield terrain: CDLOD/clipmap meshing, splat material on texture arrays (bindless), triplanar cliffs, macro variation, a deformation stack (§7.4), physics heightfield colliders per tile. |
-| `sf_foliage` | HD grass (§7.1), scattered small props, trees with impostors. |
-| `sf_water` | FFT ocean, shoreline, lakes, rivers, underwater, buoyancy queries (§7.2). |
-| `sf_sky` | Bevy `Atmosphere`, volumetric clouds, weather state machine with blended presets, wetness, wind field shared by grass, cloth, particles, and clouds. |
-| `sf_lod` | Offline HLOD merging, octahedral impostors, distant lights (proven Godotwind tiers, rebuilt on GPU-driven rendering). |
+| `ol_world` | World partition: worldspaces (exterior grid plus interiors), a streaming scheduler with per-frame budgets and priority (frustum, velocity prediction), activation and eviction, interior/exterior transitions. Content arrives through a `WorldSource` trait implemented by adapters. |
+| `ol_terrain` | GPU heightfield terrain: CDLOD/clipmap meshing, splat material on texture arrays (bindless), triplanar cliffs, macro variation, a deformation stack (§7.4), physics heightfield colliders per tile. |
+| `ol_foliage` | HD grass (§7.1), scattered small props, trees with impostors. |
+| `ol_water` | FFT ocean, shoreline, lakes, rivers, underwater, buoyancy queries (§7.2). |
+| `ol_sky` | Bevy `Atmosphere`, volumetric clouds, weather state machine with blended presets, wetness, wind field shared by grass, cloth, particles, and clouds. |
+| `ol_lod` | Offline HLOD merging, octahedral impostors, distant lights (proven Godotwind tiers, rebuilt on GPU-driven rendering). |
 
 ### 5.3 Actors and gameplay
 
 | Crate | Responsibility |
 |---|---|
-| `sf_anim` | Bevy animation graphs with layers, masks, and additive blending. Solvers for two-bone IK, look-at, foot placement and pelvis adjustment, hand IK for interactions. Physical hit reactions; ragdoll handoff to physics. Animation events (Morrowind text keys map onto these). |
-| `sf_character` | Character assembly from parts (body, head, hair, equipment slots), skeleton retargeting, first and third person. |
-| `sf_controller` | Player and NPC locomotion on physics: kinematic controller, swimming, climbing hooks. |
-| `sf_interaction` | Activation, grab/carry/throw (Oblivion-style), doors, containers. |
-| `sf_rpg` | *Generic* RPG primitives: attributes, effects, inventory, dialogue (condition-filtered response database + session state, not a graph; `specs/rpg.md`), quests, journal, factions. The **rules** (formulas, leveling, combat math) are supplied by the content pack as a rules plugin, never hardcoded. |
-| `sf_ai` | Navmesh generation per streamed tile, behavior layer (schedules, goals, perception). Takes content goals (escort, follow, travel, wander, fight) through a seam so a classic Morrowind package executor can replace the modern behaviour (§1b). |
-| `sf_ui` | Game UI (spec `ui.md`): bevy_ui + headless `bevy_ui_widgets` with our styled widget kit, CommonUI-style layers and input routing, MVVM view-models, two themes and two layout presets, CSS styling via `bevy_flair` layered by mod load order, extension slots, settings registry; HUD, menus, dialogue, journal, all scriptable. Feathers for dev tools only. Crates: `sf_ui` (Bevy-free), `sf_rpg_ui` (Bevy-free RPG screen view-models over `sf_rpg`: dialogue window, journal), `sf_ui_inventory` (Bevy-free item-list logic: inventory, container, barter), `sf_ui_bevy`, `sf_ui_css`, `sf_ui_screens`, `sf_ui_lua`, `sf_devui`. |
+| `ol_anim` | Bevy animation graphs with layers, masks, and additive blending. Solvers for two-bone IK, look-at, foot placement and pelvis adjustment, hand IK for interactions. Physical hit reactions; ragdoll handoff to physics. Animation events (Morrowind text keys map onto these). |
+| `ol_character` | Character assembly from parts (body, head, hair, equipment slots), skeleton retargeting, first and third person. |
+| `ol_controller` | Player and NPC locomotion on physics: kinematic controller, swimming, climbing hooks. |
+| `ol_interaction` | Activation, grab/carry/throw (Oblivion-style), doors, containers. |
+| `ol_rpg` | *Generic* RPG primitives: attributes, effects, inventory, dialogue (condition-filtered response database + session state, not a graph; `specs/rpg.md`), quests, journal, factions. The **rules** (formulas, leveling, combat math) are supplied by the content pack as a rules plugin, never hardcoded. |
+| `ol_ai` | Navmesh generation per streamed tile, behavior layer (schedules, goals, perception). Takes content goals (escort, follow, travel, wander, fight) through a seam so a classic Morrowind package executor can replace the modern behaviour (§1b). |
+| `ol_ui` | Game UI (spec `ui.md`): bevy_ui + headless `bevy_ui_widgets` with our styled widget kit, CommonUI-style layers and input routing, MVVM view-models, two themes and two layout presets, CSS styling via `bevy_flair` layered by mod load order, extension slots, settings registry; HUD, menus, dialogue, journal, all scriptable. Feathers for dev tools only. Crates: `ol_ui` (Bevy-free), `ol_rpg_ui` (Bevy-free RPG screen view-models over `ol_rpg`: dialogue window, journal), `ol_ui_inventory` (Bevy-free item-list logic: inventory, container, barter), `ol_ui_bevy`, `ol_ui_css`, `ol_ui_screens`, `ol_ui_lua`, `ol_devui`. |
 
 ### 5.4 Tools
 
-`sf_viewer` (asset and record browser), `sf_bake` (CLI around the asset
+`ol_viewer` (asset and record browser), `ol_bake` (CLI around the asset
 processor: HLOD, impostors, navmesh, terrain tiles), benchmark scenes, and the dev
-console (`sf_console` + `sf_console_bevy`, spec `specs/console.md`: typed variables and
+console (`ol_console` + `ol_console_bevy`, spec `specs/console.md`: typed variables and
 commands every plugin registers, live switches).
 
 ## 6. Mod system
@@ -272,7 +272,7 @@ sandboxing. Possibly WASM later, if Lua proves too slow for some mods.
   slots with frame budgets, and script state is serialized into saves.
 - **Hot reload** in dev builds.
 
-### 6.3 Compatibility layers (bevyrrowind repo only)
+### 6.3 Compatibility layers (scrib repo only)
 
 - **MWScript → Luau transpiler.** Original scripts are compiled at bake time
   into Lua that calls the framework API plus an `mw` compatibility library.
@@ -308,7 +308,7 @@ and writes the same profile files the CLI uses.
   acceleration structure (too many dynamic instances). It is lit from the
   same probes/irradiance as everything else, plus contact shadows and a
   terrain-shadow term.
-- **Wind** comes from `sf_sky`'s shared wind field, so grass, clouds, rain,
+- **Wind** comes from `ol_sky`'s shared wind field, so grass, clouds, rain,
   and cloth agree.
 
 ### 7.2 Ocean and water
@@ -331,21 +331,21 @@ Original sketch moved to [archive](archive/architecture-feature-designs.md#75-li
 
 Original sketch moved to [archive](archive/architecture-feature-designs.md#76-animation); current design: [animation](specs/animation.md).
 
-## 8. Bevyrrowind repo (Morrowind content pack)
+## 8. Scrib repo (Morrowind content pack)
 
 | Crate | Responsibility |
 |---|---|
 | `mw_install` | **(built)** Install detection (env var, registry, Steam libraries) and `Morrowind.ini` parsing. |
-| `mw_vfs` | **(built)** BSA archive source for `sf_vfs`; mounts Morrowind.bsa, ini archives, then loose `Data Files`. |
-| `mw_records` | **(built)** ESM/ESP → `sf_records` with Morrowind merge rules (cell reference merging, deletions, topic-scoped INFO), load order from masters. Uses `tes3` directly; no wrapper crate. |
+| `mw_vfs` | **(built)** BSA archive source for `ol_vfs`; mounts Morrowind.bsa, ini archives, then loose `Data Files`. |
+| `mw_records` | **(built)** ESM/ESP → `ol_records` with Morrowind merge rules (cell reference merging, deletions, topic-scoped INFO), load order from masters. Uses `tes3` directly; no wrapper crate. |
 | `mw_assets` | NIF → Bevy scene loader: geometry, materials, skinning, controllers (keyframe/vis/UV/alpha), particles, billboards, switch nodes, collision. DDS/TGA. |
 | `mw_world` | `WorldSource` impl over the loaded records; coordinate mapper (Z-up, ~1.42 cm per unit); LAND → terrain tiles; LTEX → terrain layers and grass rules; doors → transitions. |
 | `mw_rules` | Classic rule set (§1b), ported from OpenMW: hit chance and damage, skill gain, leveling, persuasion, barter, spell chance, alchemy; classic AI package execution. Plugs into the feel-system seams; built after the modern versions exist. Content mechanics shared by both rule sets live in `mw_script` / `mw_rpg` / magic effects, not here. |
 | `mw_rpg` | DIAL/INFO filtering semantics, topic links, journal, equipment rules (`rpg-adapter.md`; OpenMW reuse allowed here). |
 | `mw_script` | MWScript compiler → Luau + `mw` compatibility library. |
 | `mw_openmw_lua` | OpenMW-Lua API compatibility (later). |
-| `mw_weather` | Morrowind weather presets (ash storm, blight, snow) as `sf_sky` data. |
-| `bevyrrowind` | The game binary: settings, install detection, launcher. |
+| `mw_weather` | Morrowind weather presets (ash storm, blight, snow) as `ol_sky` data. |
+| `scrib` | The game binary: settings, install detection, launcher. |
 
 ## 8b. Build performance
 
@@ -359,7 +359,7 @@ Historical scope labels (priority order is now the ROADMAP phases, see the note 
 |---|---|---|
 | M0 | Both workspaces, VFS, record DB, mod manifest, MW install detection, ESM → records, record browser | Morrowind.esm + Tribunal + Bloodmoon load, with a conflict report and timing |
 | M1 | NIF loader + DDS, interior cell rendering (raster), material dedup, benchmark harness | Seyda Neen Census Office renders correctly |
-| M2 | Exteriors at scale: grid coordinates (`big_space`), worldspaces + door links, `sf_terrain` clipmap from LAND (upsampled), streaming rings with budgets, bake pipeline (`sf_bake`) with LODs, atmosphere + sun, Solari toggle | Fly over Vvardenfell within the §0 frame-time targets |
+| M2 | Exteriors at scale: grid coordinates (`big_space`), worldspaces + door links, `ol_terrain` clipmap from LAND (upsampled), streaming rings with budgets, bake pipeline (`ol_bake`) with LODs, atmosphere + sun, Solari toggle | Fly over Vvardenfell within the §0 frame-time targets |
 | M3 | Characters + animation: assembly, retarget to a standard rig, layered graph, blend spaces, root motion, IK (feet, look-at, hands) | NPCs walk the streets with feet on the ground |
 | M4 | Physics: rigid-body items, controller, carry/throw, ragdolls (powered), cloth (capes, robes) | Knock a table's contents over; a dead guard ragdolls; robes move |
 | M5 | Mods + Lua: runtime, curated API, mod pipeline end to end, MWScript → Luau; game UI slice (`ui.md`): HUD, virtualized inventory, settings + mod settings, message box, both themes and presets, `.bsn` layouts | A Lua mod and a texture mod both work, hot reload works; a theme mod, a CSS patch and a Lua inventory column work together, gamepad-only |

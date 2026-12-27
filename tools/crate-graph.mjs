@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // crate-graph.mjs: the shape of our crate graph and what a manifest change would do to it. Tables of
-// superfargoth/docs/specs/crate-graph.md (ROADMAP 1.14, R1-R3), reprinted from today's tree. Nothing compiles: only
+// openlands/docs/specs/crate-graph.md (ROADMAP 1.14, R1-R3), reprinted from today's tree. Nothing compiles: only
 // `cargo metadata`, `cargo tree` and `git` run. Node >= 18, no dependencies. Run from anywhere:
 //
 //   node tools/crate-graph.mjs rank [--top N] [--also a,b] [--since DATE]
@@ -12,7 +12,7 @@
 //   node tools/crate-graph.mjs --help
 //
 // Graph: workspace crates of `cargo metadata --filter-platform x86_64-pc-windows-msvc`, normal and build edges as the
-// app build (`bevyrrowind`) resolves them (dev edges are left out, `workspace-hack` is left out). One run is ~1 s; `rank`
+// app build (`scrib`) resolves them (dev edges are left out, `workspace-hack` is left out). One run is ~1 s; `rank`
 // adds one `git log` per crate and `edges` one `git grep` per crate (both a few seconds).
 
 import { execFileSync } from "node:child_process";
@@ -20,17 +20,17 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const APP = "bevyrrowind";
+const APP = "scrib";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
 const TARGET = "x86_64-pc-windows-msvc";
-const DEFAULT_SELECTIONS = ["mw_walkers_bevy", "mw_bake", "mw_graphs", "mw_boot_bevy", "sf_ai_bevy", "sf_interaction_bevy"];
-const SPEC_ROWS = ["sf_tunables", "sf_bake", "sf_model"]; // the "..." rows of the spec's rank table
-const SPEC_HOT = ["sf_world_bevy", "sf_interaction", "sf_world", "sf_ai", "sf_sky_bevy", "mw_walkers_bevy", "sf_anim", "sf_sky",
-  "sf_scene", "sf_interaction_bevy", "sf_rpg", "sf_anim_graph", "sf_controller", "mw_game_core", "mw_bake", "mw_graphs",
-  "sf_model", "sf_bake", "mw_doors_bevy"];
+const DEFAULT_SELECTIONS = ["mw_walkers_bevy", "mw_bake", "mw_graphs", "mw_boot_bevy", "ol_ai_bevy", "ol_interaction_bevy"];
+const SPEC_ROWS = ["ol_tunables", "ol_bake", "ol_model"]; // the "..." rows of the spec's rank table
+const SPEC_HOT = ["ol_world_bevy", "ol_interaction", "ol_world", "ol_ai", "ol_sky_bevy", "mw_walkers_bevy", "ol_anim", "ol_sky",
+  "ol_scene", "ol_interaction_bevy", "ol_rpg", "ol_anim_graph", "ol_controller", "mw_game_core", "mw_bake", "mw_graphs",
+  "ol_model", "ol_bake", "mw_doors_bevy"];
 
-const HELP = `crate-graph.mjs: the crate graph of this workspace (spec: superfargoth/docs/specs/crate-graph.md). No compile.
+const HELP = `crate-graph.mjs: the crate graph of this workspace (spec: openlands/docs/specs/crate-graph.md). No compile.
 
 Graph: workspace crates from 'cargo metadata --format-version 1 --filter-platform ${TARGET}'; an edge is a normal or
 build dependency between two workspace crates (dev edges and workspace-hack left out). depth = longest dependency path from
@@ -138,12 +138,12 @@ function analyse(graph) {
 // source lines per edge: lines of <dependent>/src that name the dependency as `dep::` or `dep;`
 function edgeUses(graph, dirs) {
   const uses = new Map(); // "a>b" -> lines
-  const re = /\b((?:sf|mw)_[a-z0-9_]+|bevyrrowind)(?:::|;)/g;
+  const re = /\b((?:ol|mw)_[a-z0-9_]+|scrib)(?:::|;)/g;
   for (const [a, deps] of graph) {
     const counts = new Map();
     let out = "";
     try {
-      out = run("git", ["grep", "-h", "-I", "-E", String.raw`\b((sf|mw)_[a-z0-9_]+|bevyrrowind)(::|;)`, "--", `${dirs.get(a)}/src/*.rs`]);
+      out = run("git", ["grep", "-h", "-I", "-E", String.raw`\b((ol|mw)_[a-z0-9_]+|scrib)(::|;)`, "--", `${dirs.get(a)}/src/*.rs`]);
     } catch { /* no match or no src */ }
     for (const line of out.split("\n")) {
       const names = new Set([...line.matchAll(re)].map((m) => m[1]));
@@ -296,13 +296,13 @@ const PRESETS = {
   "d3-bake": {
     steps: [
       { op: "thin", max: 1 },
-      { op: "crate", name: "mw_baked", deps: ["sf_bake", "sf_vfs", "sf_anim", "sf_nav", "sf_model"] },
+      { op: "crate", name: "mw_baked", deps: ["ol_bake", "ol_vfs", "ol_anim", "ol_nav", "ol_model"] },
       { op: "redirect", from: "mw_bake", to: "mw_baked", except: [APP] },
       ...Object.entries({
-        sf_world: ["sf_bake", "sf_model"], sf_terrain: ["sf_bake", "sf_texture"], sf_controller: ["sf_model"],
-        sf_physics: ["sf_bake", "sf_model", "sf_world", "sf_terrain"], sf_scene: ["sf_bake", "sf_model", "sf_terrain", "sf_world"],
-        sf_lod: ["sf_bake"],
-      }).map(([c, moves]) => ({ op: "extract", crate: c, name: `${c}_bake`, moves, users: [APP, "mw_bake", "sf_world_bevy", "sf_lod_bevy", "sf_terrain_bevy", "sf_surface_bevy", "mw_walkers_bevy", "mw_exterior_bevy"] })),
+        ol_world: ["ol_bake", "ol_model"], ol_terrain: ["ol_bake", "ol_texture"], ol_controller: ["ol_model"],
+        ol_physics: ["ol_bake", "ol_model", "ol_world", "ol_terrain"], ol_scene: ["ol_bake", "ol_model", "ol_terrain", "ol_world"],
+        ol_lod: ["ol_bake"],
+      }).map(([c, moves]) => ({ op: "extract", crate: c, name: `${c}_bake`, moves, users: [APP, "mw_bake", "ol_world_bevy", "ol_lod_bevy", "ol_terrain_bevy", "ol_surface_bevy", "mw_walkers_bevy", "mw_exterior_bevy"] })),
     ],
   },
 };
@@ -373,7 +373,7 @@ function cmdSimulate(argv) {
 
 // ---------- size gate
 
-// tunables: const (policy limit, owner 2026-12-13). Measured in bevyrrowind/docs/research/build-speed-2026-12-13.md:
+// tunables: const (policy limit, owner 2026-12-13). Measured in scrib/docs/research/build-speed-2026-12-13.md:
 // edit-then-test time scales with crate size, 5.5 s at 2.1k lines, 25-27 s at 27.7k, 41-52 s at 38.6k.
 const MAX_CRATE_LINES = 12000;
 const SIZE_BASELINE = "tools/crate-size-baseline.json";
@@ -413,7 +413,7 @@ function cmdSize(argv) {
     const bad = [];
     for (const [n, l] of sizes) {
       const b = base.crates[n]?.lines ?? MAX_CRATE_LINES;
-      if (l > MAX_CRATE_LINES && l > b) bad.push(`${n}: ${l} lines, over the ${MAX_CRATE_LINES} limit${base.crates[n] ? ` and over its baseline ${b}` : ""}. Split it (superfargoth/docs/specs/crate-splits.md), or shrink it back.`);
+      if (l > MAX_CRATE_LINES && l > b) bad.push(`${n}: ${l} lines, over the ${MAX_CRATE_LINES} limit${base.crates[n] ? ` and over its baseline ${b}` : ""}. Split it (openlands/docs/specs/crate-splits.md), or shrink it back.`);
     }
     if (bad.length) { console.error(bad.join("\n")); process.exit(1); }
     const fell = sizes.some(([n, l]) => l > MAX_CRATE_LINES && l < (base.crates[n]?.lines ?? Infinity)) || Object.keys(base.crates).some((n) => (cur.get(n) ?? 0) <= MAX_CRATE_LINES);

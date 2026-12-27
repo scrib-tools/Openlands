@@ -1,4 +1,4 @@
-//! Smooth-bodies survey on real Morrowind data (superfargoth
+//! Smooth-bodies survey on real Morrowind data (openlands
 //! `docs/specs/smooth-bodies.md`, "Survey"): every playable race × sex
 //! naked, plus armor and clothing outfits on three bodies, in seven poses
 //! (elbows 90°, knees 90°, shoulders raised, two walk and two run frames).
@@ -23,15 +23,15 @@ use std::time::Instant;
 use glam::{Affine3A, Quat, Vec3};
 use mw_actors::MwActors;
 use mw_install::MorrowindInstall;
-use sf_anim::{BoundSource, Skeleton, Trs};
-use sf_character::{
+use ol_anim::{BoundSource, Skeleton, Trs};
+use ol_character::{
     CharacterSource, CharacterState, PartKind, PartLookup, SeamLink, SkinSurface, SmoothSettings, View, guard_seams, penetration, resolve_recipe, seam_openings,
     skinning_matrices,
     smooth_body,
 };
-use sf_model::{CookSettings, Cooked, CookedSkinned, ModelImporter};
-use sf_records::{RecordDb, RecordId};
-use sf_vfs::{Vfs, VfsPath};
+use ol_model::{CookSettings, Cooked, CookedSkinned, ModelImporter};
+use ol_records::{RecordDb, RecordId};
+use ol_vfs::{Vfs, VfsPath};
 use tes3::esp::{Armor, Clothing, Npc, NpcFlags, Race, RaceFlags};
 
 /// Outfits (item ids): light, medium and heavy armor, a robe, a skirt, everyday clothing.
@@ -147,7 +147,7 @@ fn main() {
             let mut p = parts.to_vec();
             let report = smooth_body(&mut p, &rig.parents, &settings);
             let unguarded = p.clone();
-            let guard = if guard_on { guard_seams(parts, &mut p, &report.seams, &skinnings, GUARD_TOLERANCE, settings.band) } else { sf_character::GuardReport::default() };
+            let guard = if guard_on { guard_seams(parts, &mut p, &report.seams, &skinnings, GUARD_TOLERANCE, settings.band) } else { ol_character::GuardReport::default() };
             (p, unguarded, report, guard)
         };
         let t = Instant::now();
@@ -314,7 +314,7 @@ fn probe(case: &Case, rig: &Rig, smooth: &[SkinSurface], seams: &[SeamLink], joi
     let pivot = Vec3::from(rig.rest[j].translation);
     let axis = (pivot - Vec3::from(rig.rest[parent].translation)).normalize();
     let sub: Vec<bool> = (0..rig.names.len()).map(|k| std::iter::successors(Some(k), |&x| rig.parents[x]).any(|x| x == j)).collect();
-    let on = |s: &sf_model::SkinVertex| s.joints.iter().zip(s.weights).filter(|(jj, _)| sub[usize::from(**jj)]).map(|x| x.1).sum::<f32>();
+    let on = |s: &ol_model::SkinVertex| s.joints.iter().zip(s.weights).filter(|(jj, _)| sub[usize::from(**jj)]).map(|x| x.1).sum::<f32>();
     let t = |p: Vec3| (p - pivot).dot(axis);
     let r = |p: Vec3| (p - pivot).reject_from(axis).length();
     let near: Vec<usize> = (0..case.parts.len()).filter(|&i| case.parts[i].positions.iter().any(|p| p.distance(pivot) < 0.15)).collect();
@@ -389,7 +389,7 @@ fn load_case(
         let path = part.model.as_str().to_owned();
         if !cooked.contains_key(&path) {
             let model = mw_bake::NifImporter.import(&path, &vfs.read(&part.model).ok()?).ok()?;
-            cooked.insert(path.clone(), sf_model::cook(&model, &CookSettings::default()).ok()?);
+            cooked.insert(path.clone(), ol_model::cook(&model, &CookSettings::default()).ok()?);
         }
         let skinned = match (&part.kind, &cooked[&path]) {
             (PartKind::Rigid { joint, offset }, c) => CookedSkinned::rigid(c, joint, *offset).ok()?,
@@ -430,7 +430,7 @@ fn clip_path(skeleton: &str, vfs: &Vfs) -> Option<String> {
     [own, "meshes/xbase_anim.kf".to_owned()].into_iter().find(|p| VfsPath::new(p).is_ok_and(|v| vfs.read(&v).is_ok()))
 }
 
-/// Seam opening (per link, `sf_character::seam_openings`: the metric the
+/// Seam opening (per link, `ol_character::seam_openings`: the metric the
 /// guard uses) and pokes of one set in one pose.
 fn measure(set: &[SkinSurface], seams: &[SeamLink], pairs: &[(usize, usize)], skinning: &[Affine3A]) -> PoseStats {
     let posed: Vec<Vec<Vec3>> = set.iter().map(|s| s.posed(skinning)).collect();
@@ -532,7 +532,7 @@ fn write_obj(path: &std::path::Path, set: &[SkinSurface], skinning: &[Affine3A])
 
 /// Rigid on one joint (a segmented piece), as `smooth_body` classifies parts.
 fn is_rigid(s: &SkinSurface) -> bool {
-    let joint = |v: &sf_model::SkinVertex| v.weights.iter().position(|w| *w >= 0.999).map(|k| v.joints[k]);
+    let joint = |v: &ol_model::SkinVertex| v.weights.iter().position(|w| *w >= 0.999).map(|k| v.joints[k]);
     let first = s.skin.first().and_then(joint);
     first.is_some() && s.skin.iter().all(|v| joint(v) == first)
 }

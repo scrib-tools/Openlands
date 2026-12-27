@@ -25,7 +25,7 @@ use std::collections::HashMap;
 #[cfg(feature = "render")]
 use std::sync::{LazyLock, Mutex, PoisonError};
 
-use sf_diag::{Counters, unit};
+use ol_diag::{Counters, unit};
 
 /// One recording system's names and this frame's totals.
 struct PerName {
@@ -190,7 +190,7 @@ pub(crate) fn report(counters: &Counters) {
     });
     frame.report(counters);
     drop(frame);
-    // Render-pass bind group walks (vendored wgpu-core, `superfargoth patch (own: bind group walk once)`):
+    // Render-pass bind group walks (vendored wgpu-core, `openlands patch (own: bind group walk once)`):
     // how often a pass merged a bind group into its usage scope and registered its init actions, how
     // often the switch skipped a repeat, and the texture entries each walked or would have walked.
     let w = bevy_render::renderer::encode_timing::take_bind_group_walk_counts();

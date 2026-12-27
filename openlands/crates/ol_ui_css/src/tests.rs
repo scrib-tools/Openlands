@@ -13,7 +13,7 @@ use bevy::prelude::*;
 use bevy::render::texture::ManualTextureViews;
 use bevy::text::{ComputedTextBlock, FontSize, FontSource, TextPlugin};
 use bevy::ui::UiPlugin;
-use sf_ui_bevy::{Device, InputMode, UiScreenRoot};
+use ol_ui_bevy::{Device, InputMode, UiScreenRoot};
 
 use crate::{LayerKind, UiCssPlugin, UiCssReport, UiCssSheets, UiCssSourcePlugin};
 
@@ -28,7 +28,7 @@ pub(crate) fn app(content: &Dir) -> App {
 
 fn app_from(source: AssetSourceBuilder, assets: AssetPlugin) -> App {
     let mut app = unfinished(source, assets);
-    app.add_plugins((sf_ui_bevy::HudLayoutPlugin, sf_ui_bevy::text_size::TextSizePlugin));
+    app.add_plugins((ol_ui_bevy::HudLayoutPlugin, ol_ui_bevy::text_size::TextSizePlugin));
     app.finish();
     app
 }
@@ -167,9 +167,9 @@ fn input_attribute_follows_the_device() {
         "#target { left: 1px; }\n[input=gamepad] #target { left: 2px; }\n.preset-pc #target { top: 3px; }",
     );
     let mut app = app(&content);
-    let mut db = sf_records::RecordDb::new();
-    sf_ui::register_kinds(&mut db).unwrap();
-    app.insert_resource(sf_ui_bevy::UiRegistryRes(sf_ui::UiRegistry::build(&db).0));
+    let mut db = ol_records::RecordDb::new();
+    ol_ui::register_kinds(&mut db).unwrap();
+    app.insert_resource(ol_ui_bevy::UiRegistryRes(ol_ui::UiRegistry::build(&db).0));
     app.insert_resource(mods(&[("a", "ui/a/style.css")]));
     spawn_screen(&mut app);
     assert!(
@@ -231,7 +231,7 @@ fn a_themes_font_borrows_missing_signs_from_the_fallback_folder() {
     let content = Dir::new(Path::new("").to_path_buf());
     content.insert_asset_text(
         Path::new("ui/a/style.css"),
-        "@font-face { font-family: \"Plain\"; src: url(\"sf_ui_content://ui/a/plain.ttf\"); }\n\
+        "@font-face { font-family: \"Plain\"; src: url(\"ol_ui_content://ui/a/plain.ttf\"); }\n\
          #label { font-family: \"Plain\"; font-size: 20px; }",
     );
     content.insert_asset(Path::new("ui/a/plain.ttf"), bevy::text::DEFAULT_FONT_DATA.to_vec());
@@ -258,7 +258,7 @@ fn a_themes_font_borrows_missing_signs_from_the_fallback_folder() {
         *font != FontSource::default()
     };
     assert!(run_until(&mut app, |app| styled(app) && drawn(app) == (2, 0)), "{:?}", drawn(&app));
-    assert_eq!(app.world().resource::<sf_ui_bevy::FallbackFonts>().0.len(), 1);
+    assert_eq!(app.world().resource::<ol_ui_bevy::FallbackFonts>().0.len(), 1);
 }
 
 /// Notices and subtitles stand under no screen: the sheet's font and size reach them all the same.
@@ -267,15 +267,15 @@ fn a_notice_is_in_the_sheets_font() {
     let content = Dir::new(Path::new("").to_path_buf());
     content.insert_asset_text(
         Path::new("ui/a/style.css"),
-        "@font-face { font-family: \"Plain\"; src: url(\"sf_ui_content://ui/a/plain.ttf\"); }\n\
+        "@font-face { font-family: \"Plain\"; src: url(\"ol_ui_content://ui/a/plain.ttf\"); }\n\
          :root { font-family: \"Plain\"; font-size: 23px; }",
     );
     content.insert_asset(Path::new("ui/a/plain.ttf"), bevy::text::DEFAULT_FONT_DATA.to_vec());
     let mut app = unfinished(source(&content), AssetPlugin::default());
-    app.add_plugins(sf_ui_bevy::UiTextPlugin);
+    app.add_plugins(ol_ui_bevy::UiTextPlugin);
     app.finish();
     app.insert_resource(mods(&[("a", "ui/a/style.css")]));
-    app.world_mut().resource_mut::<sf_ui_bevy::Toasts>().push("The bell rings");
+    app.world_mut().resource_mut::<ol_ui_bevy::Toasts>().push("The bell rings");
     let styled = |app: &mut App| {
         let mut texts = app.world_mut().query::<(&Text, &TextFont)>();
         texts.iter(app.world()).any(|(t, f)| t.0 == "The bell rings" && f.font != FontSource::default() && f.font_size == bevy::text::FontSize::Px(23.0))
@@ -289,12 +289,12 @@ fn a_sheets_colour_leaves_the_next_pages_words_unseen() {
     let content = Dir::new(Path::new("").to_path_buf());
     content.insert_asset_text(Path::new("ui/a/style.css"), "#page { color: #ff0000; }\n[input=gamepad] #page { color: #00ff00; }");
     let mut app = unfinished(source(&content), AssetPlugin::default());
-    app.add_plugins(sf_ui_bevy::UiTextPlugin);
+    app.add_plugins(ol_ui_bevy::UiTextPlugin);
     app.finish();
     app.insert_resource(mods(&[("a", "ui/a/style.css")]));
     let world = app.world_mut();
     let read = world.spawn(TextSpan::new("The road was ")).id();
-    let unseen = world.spawn((TextSpan::new("longer"), TextColor(Color::NONE), sf_ui_bevy::ReaderTail)).id();
+    let unseen = world.spawn((TextSpan::new("longer"), TextColor(Color::NONE), ol_ui_bevy::ReaderTail)).id();
     let words = world.spawn(Text::default()).add_children(&[read, unseen]).id();
     let page = world.spawn((Name::new("page"), Node::default())).add_child(words).id();
     world.spawn((UiScreenRoot("book".into()), Node::default())).add_child(page);
@@ -316,16 +316,16 @@ fn a_theme_over_its_base_restyles_live_and_leaves_nothing() {
     content.insert_asset_text(Path::new("plain.css"), "#target { left: 10px; }");
     content.insert_asset_text(Path::new("warm.css"), ".theme-warm #target { left: 20px; top: 5px; }");
     let mut app = app(&content);
-    let mut db = sf_records::RecordDb::new();
-    sf_ui::register_look_kinds(&mut db).unwrap();
+    let mut db = ol_records::RecordDb::new();
+    ol_ui::register_look_kinds(&mut db).unwrap();
     let source = db.add_source("zoo", &[]);
     let rows = r#"[define(kind: "ui.theme", id: "plain", value: (name: "a", stylesheet: "plain.css")),
         define(kind: "ui.theme", id: "warm", value: (name: "b", stylesheet: "warm.css", based_on: "plain"))]"#;
-    sf_records::apply_record_file(&mut db, source, rows, sf_records::RecordFormat::Ron).unwrap();
-    app.insert_resource(sf_ui_bevy::UiRegistryRes(sf_ui::UiRegistry::build(&db).0));
+    ol_records::apply_record_file(&mut db, source, rows, ol_records::RecordFormat::Ron).unwrap();
+    app.insert_resource(ol_ui_bevy::UiRegistryRes(ol_ui::UiRegistry::build(&db).0));
     spawn_screen(&mut app);
     for (theme, want) in [("plain", (Val::Px(10.0), Val::Auto)), ("warm", (Val::Px(20.0), Val::Px(5.0))), ("plain", (Val::Px(10.0), Val::Auto))] {
-        app.world_mut().resource_mut::<sf_ui_bevy::UiSettings>().theme = theme.into();
+        app.world_mut().resource_mut::<ol_ui_bevy::UiSettings>().theme = theme.into();
         let seen = |app: &mut App| {
             let mut q = app.world_mut().query::<(&Name, &Node)>();
             q.iter(app.world()).find(|(n, _)| n.as_str() == "target").map(|(_, n)| (n.left, n.top))
@@ -342,16 +342,16 @@ fn the_sheet_of_the_frame_set_follows_the_pick() {
     content.insert_asset_text(Path::new("frames/bark.css"), "#target { left: 20px; }");
     content.insert_asset_text(Path::new("frames/reed.css"), "#target { left: 30px; }");
     let mut app = app(&content);
-    let mut db = sf_records::RecordDb::new();
-    sf_ui::register_look_kinds(&mut db).unwrap();
+    let mut db = ol_records::RecordDb::new();
+    ol_ui::register_look_kinds(&mut db).unwrap();
     let source = db.add_source("zoo", &[]);
     let row = r#"[define(kind: "ui.theme", id: "plain", value: (name: "a", stylesheet: "plain.css", sheets: ["frames/{frames}.css"]))]"#;
-    sf_records::apply_record_file(&mut db, source, row, sf_records::RecordFormat::Ron).unwrap();
-    app.insert_resource(sf_ui_bevy::UiRegistryRes(sf_ui::UiRegistry::build(&db).0));
-    app.world_mut().resource_mut::<sf_ui_bevy::UiSettings>().theme = "plain".into();
+    ol_records::apply_record_file(&mut db, source, row, ol_records::RecordFormat::Ron).unwrap();
+    app.insert_resource(ol_ui_bevy::UiRegistryRes(ol_ui::UiRegistry::build(&db).0));
+    app.world_mut().resource_mut::<ol_ui_bevy::UiSettings>().theme = "plain".into();
     spawn_screen(&mut app);
     for (frames, want) in [("", 10.0), ("bark", 20.0), ("reed", 30.0), ("", 10.0)] {
-        frames.clone_into(&mut app.world_mut().resource_mut::<sf_ui_bevy::UiSettings>().frames);
+        frames.clone_into(&mut app.world_mut().resource_mut::<ol_ui_bevy::UiSettings>().frames);
         let left = |app: &mut App| {
             let mut q = app.world_mut().query::<(&Name, &Node)>();
             q.iter(app.world()).find(|(n, _)| n.as_str() == "target").map(|(_, n)| n.left)
@@ -367,8 +367,8 @@ fn the_sheet_of_the_frame_set_follows_the_pick() {
 fn a_part_the_player_moved_stays_there_when_the_theme_is_saved() {
     use bevy::asset::io::{AssetSourceEvent, AssetWatcher};
     use bevy::camera::{ComputedCameraValues, RenderTargetInfo, Viewport};
-    use sf_ui::hud_layout::{Anchor9, HudPlace};
-    use sf_ui_bevy::{HudLayout, HudPart};
+    use ol_ui::hud_layout::{Anchor9, HudPlace};
+    use ol_ui_bevy::{HudLayout, HudPart};
     struct Watched;
     impl AssetWatcher for Watched {}
 
@@ -391,11 +391,11 @@ fn a_part_the_player_moved_stays_there_when_the_theme_is_saved() {
             ..default()
         },
     ));
-    let mut db = sf_records::RecordDb::new();
-    sf_ui::register_hud_kinds(&mut db).unwrap();
+    let mut db = ol_records::RecordDb::new();
+    ol_ui::register_hud_kinds(&mut db).unwrap();
     let base = db.add_source("zoo", &[]);
     let row = r#"[define(kind: "ui.hud_part", id: "hud.tide", value: ())]"#;
-    assert!(sf_records::apply_record_file(&mut db, base, row, sf_records::RecordFormat::Ron).unwrap().errors.is_empty());
+    assert!(ol_records::apply_record_file(&mut db, base, row, ol_records::RecordFormat::Ron).unwrap().errors.is_empty());
     app.world_mut().resource_mut::<HudLayout>().set_records(&db);
     let screen = spawn_screen(&mut app);
     let part = app.world().get::<Children>(screen).unwrap()[0];
@@ -404,7 +404,7 @@ fn a_part_the_player_moved_stays_there_when_the_theme_is_saved() {
     assert!(run_until(&mut app, |app| node(app).left == Val::Px(10.0)), "{:?}", node(&app));
 
     let place = HudPlace { anchor: Some(Anchor9::TopLeft), offset: Some((200.0, 100.0)), ..default() };
-    app.world_mut().resource_mut::<HudLayout>().set_player(sf_ui::HudLayoutDef { parts: [("hud.tide".to_owned(), place)].into(), ..default() });
+    app.world_mut().resource_mut::<HudLayout>().set_player(ol_ui::HudLayoutDef { parts: [("hud.tide".to_owned(), place)].into(), ..default() });
     (0..5).for_each(|_| app.update());
     let moved = node(&app);
     assert!(matches!(moved.left, Val::Px(x) if x > 100.0), "{moved:?}");
@@ -418,7 +418,7 @@ fn a_part_the_player_moved_stays_there_when_the_theme_is_saved() {
     let now = node(&app);
     assert_eq!((now.left, now.top), (moved.left, moved.top));
 
-    app.world_mut().resource_mut::<HudLayout>().set_player(sf_ui::HudLayoutDef::default());
+    app.world_mut().resource_mut::<HudLayout>().set_player(ol_ui::HudLayoutDef::default());
     (0..5).for_each(|_| app.update());
     let own = node(&app);
     assert_eq!((own.left, own.top), (Val::Px(30.0), Val::Px(10.0)));
@@ -435,7 +435,7 @@ fn the_text_size_goes_over_the_sheets_sizes() {
     let word = app.world_mut().spawn((Name::new("word"), Text::new("word"))).id();
     app.world_mut().spawn((UiScreenRoot("menu".into()), Node::default())).add_child(word);
     let size = |app: &App| app.world().get::<TextFont>(word).unwrap().font_size;
-    app.world_mut().resource_mut::<sf_ui_bevy::UiSettings>().text_scale = 1.5;
+    app.world_mut().resource_mut::<ol_ui_bevy::UiSettings>().text_scale = 1.5;
     assert!(run_until(&mut app, |app| size(app) == FontSize::Px(30.0)), "{:?}", size(&app));
     app.insert_resource(InputMode(Device::Gamepad));
     assert!(run_until(&mut app, |app| size(app) == FontSize::Vh(7.5)), "{:?}", size(&app));
@@ -443,7 +443,7 @@ fn the_text_size_goes_over_the_sheets_sizes() {
         app.update();
         assert_eq!(size(&app), FontSize::Vh(7.5));
     }
-    app.world_mut().resource_mut::<sf_ui_bevy::UiSettings>().text_scale = 1.0;
+    app.world_mut().resource_mut::<ol_ui_bevy::UiSettings>().text_scale = 1.0;
     app.update();
     assert_eq!(size(&app), FontSize::Vh(5.0));
 }

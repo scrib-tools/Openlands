@@ -1,6 +1,6 @@
 [package]
-name = "sf_upscale_bevy"
-description = "Bevy plugin for sf_upscale: FSR 3.1 on a camera, for every GPU, beside DLSS (upscaler.md)"
+name = "ol_upscale_bevy"
+description = "Bevy plugin for ol_upscale: FSR 3.1 on a camera, for every GPU, beside DLSS (upscaler.md)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -21,7 +21,7 @@ bevy_shader.workspace = true
 bevy_tasks.workspace = true
 bevy_time = { workspace = true, features = ["std"] }
 log.workspace = true
-sf_upscale.workspace = true
+ol_upscale.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]

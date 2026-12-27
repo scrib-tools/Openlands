@@ -1,4 +1,4 @@
-//! The test player in a running game (spec: `superfargoth/docs/specs/playtest.md`; its Bevy-free half: `sf_playtest`).
+//! The test player in a running game (spec: `openlands/docs/specs/playtest.md`; its Bevy-free half: `ol_playtest`).
 //!
 //! Per tick of the player ([`PlayerTick`]):
 //! 1. [`Sight`] is filled with what a person could see of the last tick (characters in the view's cone and range with nothing solid
@@ -38,20 +38,20 @@ use bevy_enhanced_input::prelude::ContextActivity;
 use bevy_input::InputSystems;
 use bevy_time::{Fixed, Real, Time, Virtual};
 use log::{error, info};
-use sf_action::{ActionClass, CharacterId, ClockTime, Tick};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionTick, InputTaken, PlayerControls, PlayerInput};
-use sf_camera::Look;
-use sf_camera_bevy::PlayerCamera;
-use sf_combat::npc::TargetPhase;
-use sf_combat_bevy::npc::{NpcTuning, phase_of};
-use sf_combat_bevy::{CombatData, Combatant, CombatantDied, HitLanded, LockOwner};
-use sf_controller::{GroundProbe, ProbeQuery};
-use sf_playtest::{Choose, ChooseArgs, Count, Dice, Doing, EventLog, Expect, Frames, Hands, Me, Playthrough, Progress, Report, Runner, Seen, Spot, Travel, Sight, Skill, State, Step, What, Who, Words};
-use sf_diag_bevy::{DiagCounters, FramePhasePlugin};
-use sf_ui_bevy::UiLocalizer;
+use ol_action::{ActionClass, CharacterId, ClockTime, Tick};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionTick, InputTaken, PlayerControls, PlayerInput};
+use ol_camera::Look;
+use ol_camera_bevy::PlayerCamera;
+use ol_combat::npc::TargetPhase;
+use ol_combat_bevy::npc::{NpcTuning, phase_of};
+use ol_combat_bevy::{CombatData, Combatant, CombatantDied, HitLanded, LockOwner};
+use ol_controller::{GroundProbe, ProbeQuery};
+use ol_playtest::{Choose, ChooseArgs, Count, Dice, Doing, EventLog, Expect, Frames, Hands, Me, Playthrough, Progress, Report, Runner, Seen, Spot, Travel, Sight, Skill, State, Step, What, Who, Words};
+use ol_diag_bevy::{DiagCounters, FramePhasePlugin};
+use ol_ui_bevy::UiLocalizer;
 
 /// For a host that asks which screen hears the keys.
-pub use sf_ui_bevy;
+pub use ol_ui_bevy;
 pub use leave::leave_unsaved;
 pub use play::{Host, LOADS_MOST, Line, Listed, Outcome, Play, Run, batch};
 
@@ -405,7 +405,7 @@ fn seed_foes(world: &mut World, seed: u64) {
 }
 
 /// The test player (module docs); does nothing before [`begin`]. `G` is the ground probe its eyes are stopped by (the one
-/// `sf_action_bevy::SfActionPlugin` has).
+/// `ol_action_bevy::OlActionPlugin` has).
 pub struct PlaytestPlugin<G> {
     _ground: PhantomData<fn() -> G>,
 }
@@ -428,7 +428,7 @@ impl<G: GroundProbe + Resource> Plugin for PlaytestPlugin<G> {
         if !app.is_plugin_added::<FramePhasePlugin>() {
             app.add_plugins(FramePhasePlugin);
         }
-        sf_diag_bevy::set_gauges_live(true);
+        ol_diag_bevy::set_gauges_live(true);
         let plays = |test: Option<Res<Playtest>>| test.is_some_and(|t| !t.waits);
         app.init_schedule(PlayerTick)
             .add_systems(First, frames::measure.run_if(begun))
@@ -480,10 +480,10 @@ fn look<G: GroundProbe + Resource>(
     let (Ok((_, mine, body, fighter, _)), Some(camera)) = (bodies.get(me), cameras.iter().find(|c| c.follow == me)) else { return };
     let look = camera.look();
     let locked = mine.state.lock.map(|t| CharacterId(t.0));
-    test.sight.me = Me { alive: !fighter.fighter.dead(), dead: fighter.fighter.dead(), view: sf_action::ViewDir { yaw: look.yaw, pitch: look.pitch }, can_lock, locked, at: body.loco.position.to_f64() };
+    test.sight.me = Me { alive: !fighter.fighter.dead(), dead: fighter.fighter.dead(), view: ol_action::ViewDir { yaw: look.yaw, pitch: look.pitch }, can_lock, locked, at: body.loco.position.to_f64() };
     let feet = body.loco.position;
     let eye = feet.offset(fighter.fighter.hurt.head);
-    let ahead = sf_controller::forward(look.yaw);
+    let ahead = ol_controller::forward(look.yaw);
     for (_, character, body, other, name) in bodies.iter().filter(|b| b.0 != me) {
         let to = feet.delta_f32(body.loco.position);
         let flat = to.with_y(0.0);
@@ -558,7 +558,7 @@ fn act(world: &mut World) {
             None => Progress::Going,
         };
         if let (None, Some(heard)) = (&hands.key, world.get_resource::<HeardAsKeys>()) {
-            hands.key = heard.0.iter().find(|(class, _)| hands.held.contains(*class)).map(|(_, key)| sf_playtest::Key::Action(key.clone()));
+            hands.key = heard.0.iter().find(|(class, _)| hands.held.contains(*class)).map(|(_, key)| ol_playtest::Key::Action(key.clone()));
         }
         keys.typing |= hands.key.is_some();
         let asked = keys.asked.get_or_insert_default();
@@ -635,7 +635,7 @@ fn press(
     for class in buttons {
         if hands.held.contains(class) { input.sampler.press(class) } else { input.sampler.release(class) }
     }
-    if hands.lock != sf_action::LockRequest::None {
+    if hands.lock != ol_action::LockRequest::None {
         input.sampler.request_lock(hands.lock);
     }
     if let Some(view) = hands.view {

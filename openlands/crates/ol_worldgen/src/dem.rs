@@ -818,7 +818,7 @@ mod tests {
     fn guide_round_trip() {
         let tile = decode(fixture(false).f32_tiff(plane));
         let imp = import(&[tile], &params(25.0, 2000.0)).unwrap();
-        let dir = std::env::temp_dir().join(format!("sf_worldgen_dem_{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ol_worldgen_dem_{}", std::process::id()));
         write_guide(&dir, &imp, serde_json::json!({ "name": "fixture" })).unwrap();
         let g = Guide::read(&dir).unwrap();
         assert_eq!((g.w, g.h), (imp.w, imp.h));

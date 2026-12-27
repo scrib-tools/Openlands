@@ -1,6 +1,6 @@
-// Synthetic test level (docs/specs/test-levels.md): colours under two full moons, and the same beside a lamp (superfargoth
+// Synthetic test level (docs/specs/test-levels.md): colours under two full moons, and the same beside a lamp (openlands
 // exposure-tonemap.md "Night vision"; visual check NV-1). Meters, y up, x east, z south. The moons stand in the north-west, so the cameras look
-// south at the sides they light. Open with `bevyrrowind scene level-night-colour`.
+// south at the sides they light. Open with `scrib scene level-night-colour`.
 (
     name: "night-colour",
     description: "blocks in seven colours before a grey wall in the moonlight, three of them again beside a lamp",

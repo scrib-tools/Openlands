@@ -5,7 +5,7 @@
 
 use glam::Vec2;
 use rayon::prelude::*;
-use sf_level::Level;
+use ol_level::Level;
 
 use crate::frame::ShoreFrame;
 use crate::sand::{body_maps_rect, sand_cells_for, signed_shore_distance};

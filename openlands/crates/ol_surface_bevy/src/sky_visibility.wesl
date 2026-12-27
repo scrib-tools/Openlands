@@ -45,7 +45,7 @@ struct SkyParams {
 @group(0) @binding(2) var depth_texture: texture_depth_2d;
 @group(0) @binding(3) var near_pack: texture_2d<f32>;
 @group(0) @binding(4) var far_pack: texture_2d<f32>;
-// The terrain's height clipmap and its parameters (`sf_terrain_bevy` `shaders/common.wesl`; a test
+// The terrain's height clipmap and its parameters (`ol_terrain_bevy` `shaders/common.wesl`; a test
 // checks the slots below against it). `P_VALID` 0: no terrain.
 @group(0) @binding(5) var terrain_heights: texture_2d_array<f32>;
 @group(0) @binding(6) var<storage, read> terrain_params: array<vec4<u32>>;

@@ -8,21 +8,21 @@ use std::sync::{Arc, PoisonError};
 
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
-use sf_action::ActionClass;
-use sf_action_bevy::{ActionBody, ActionCharacter};
-use sf_controller::{CollisionMesh, GroundProbe, SurfaceId};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction_bevy::sf_interaction::data::{DefData, ObjectFacts};
-use sf_interaction_bevy::sf_interaction::{Frame, InvalidReason, TagId};
-use sf_interaction_bevy::{ActivationSystems, IndexChange, InteractionData, InteractionSystems, InteractionUser, PlayerFocus, Resolved, UseApproved};
-use sf_level::{Level, Material, Shape};
-use sf_physics::{BodyDesc, Layer, MeshShape, ShapeRef};
-use sf_physics_bevy::{ItemPivot, Physics, SMALL_STATE_OWNER};
-use sf_player_bevy::{DropSettings, drop_place};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{Attrs, CharacterRpg, EquipPlacement, EquipRules, Holder, ItemStack, PlayerId, RpgCommand, SlotId, StackId};
-use sf_world::{IndexedPlacement, Partition, Placement, PlacementClass, PlacementFlags, PlacementId, PlacementOverlay, RecordRef, WorldspaceId};
-use sf_world_bevy::{ActiveWorldspace, WorldOverlay};
+use ol_action::ActionClass;
+use ol_action_bevy::{ActionBody, ActionCharacter};
+use ol_controller::{CollisionMesh, GroundProbe, SurfaceId};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction_bevy::ol_interaction::data::{DefData, ObjectFacts};
+use ol_interaction_bevy::ol_interaction::{Frame, InvalidReason, TagId};
+use ol_interaction_bevy::{ActivationSystems, IndexChange, InteractionData, InteractionSystems, InteractionUser, PlayerFocus, Resolved, UseApproved};
+use ol_level::{Level, Material, Shape};
+use ol_physics::{BodyDesc, Layer, MeshShape, ShapeRef};
+use ol_physics_bevy::{ItemPivot, Physics, SMALL_STATE_OWNER};
+use ol_player_bevy::{DropSettings, drop_place};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{Attrs, CharacterRpg, EquipPlacement, EquipRules, Holder, ItemStack, PlayerId, RpgCommand, SlotId, StackId};
+use ol_world::{IndexedPlacement, Partition, Placement, PlacementClass, PlacementFlags, PlacementId, PlacementOverlay, RecordRef, WorldspaceId};
+use ol_world_bevy::{ActiveWorldspace, WorldOverlay};
 
 use crate::usable::{Usable, Usables};
 use crate::people::People;
@@ -245,7 +245,7 @@ fn put_down(
         // No room anywhere round the character: it stays in the hand.
         let Some(pos) = room(&world.probe(Layer::STATIC), at, yaw, &item.shape, &feel) else { continue };
         let there = placement(&id, WorldTransform { pos, rotation: Quat::from_rotation_y(yaw), scale: Vec3::ONE });
-        let down = sf_player_bevy::put_down(&mut overlay.0.write().unwrap_or_else(PoisonError::into_inner), &mut has.0.loadout, stack, 1, |overlay| {
+        let down = ol_player_bevy::put_down(&mut overlay.0.write().unwrap_or_else(PoisonError::into_inner), &mut has.0.loadout, stack, 1, |overlay| {
             let id = overlay.spawn(ws.clone(), there.clone());
             Some(Placement { id, ..there })
         });
@@ -306,7 +306,7 @@ pub(crate) fn lay(
         };
         let at = Frame { translation: WorldPos::ORIGIN.delta_f32(p.transform.pos), rotation: p.transform.rotation };
         let place = Transform::from_translation(at.translation).with_rotation(at.rotation);
-        // By the pivot the look of what flew here knows that this one is drawn (`sf_shots_bevy::look`).
+        // By the pivot the look of what flew here knows that this one is drawn (`ol_shots_bevy::look`).
         let pivot = ItemPivot { worldspace: ws.clone(), id: p.id, origin: WorldPos::ORIGIN };
         let owner = commands.spawn((Name::new(p.base.id.to_string()), Lying(p.clone()), pivot, Look::of(item), place, Visibility::default())).id();
         offer(&mut data, &mut index, (ITEM_KIND, &item.interact), p.id, at, owner);
@@ -330,7 +330,7 @@ pub(crate) fn offer(data: &mut InteractionData, index: &mut MessageWriter<IndexC
 }
 
 /// A body that stands still: what is put down cannot fall.
-pub(crate) fn solid(physics: &mut Physics, ws: &WorldspaceId, shape: &Shape, pose: WorldTransform) -> Option<sf_physics::BodyId> {
+pub(crate) fn solid(physics: &mut Physics, ws: &WorldspaceId, shape: &Shape, pose: WorldTransform) -> Option<ol_physics::BodyId> {
     let mesh = shape.mesh();
     let (triangles, surfaces) = (mesh.triangles(), vec![SurfaceId::DEFAULT; mesh.indices.len() / 3]);
     let shape = MeshShape::new(&CollisionMesh { positions: mesh.positions, triangles, surfaces })?;

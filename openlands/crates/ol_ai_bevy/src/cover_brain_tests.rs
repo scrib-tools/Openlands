@@ -1,27 +1,27 @@
 //! Cover with nothing stood in for (docs/specs/ranged-cover.md "Tests"): sight, the combat drive, the shooting brain and its tokens
-//! ([`sf_combat_bevy::npc::NpcFightPlugin`]) move bodies on the navmesh of [`crate::link_cross_tests`]. The sheet and its bow are
+//! ([`ol_combat_bevy::npc::NpcFightPlugin`]) move bodies on the navmesh of [`crate::link_cross_tests`]. The sheet and its bow are
 //! made up; a shot that leaves flies nowhere.
 
 use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use glam::Vec3;
-use sf_action::{BASE_RULES, CharacterId, Origin, RuleSetBuilder, SlotInfo, SlotTable};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionRules, ActionTick};
-use sf_ai::{CombatMethod, CoverPhase, CoverStyles, register_concern_kinds};
-use sf_combat::lead::Ballistics;
-use sf_combat::npc::Tactics;
-use sf_combat::projectile::{Impacts, ProjectileSpec};
-use sf_combat::tokens::TokenKind;
-use sf_combat::CompiledSheet;
-use sf_combat_bevy::npc::{NpcBrain, NpcFightPlugin, TacticsBook, TokenLedger};
-use sf_combat_bevy::npc_shot::Launcher;
-use sf_combat_bevy::projectile::SfProjectilePlugin;
-use sf_combat_bevy::{CombatData, CombatSystems, Combatant, SfCombatPlugin, StandardCombat};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_nav_bevy::NavCorridor;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_tunables_bevy::{SetBy, SetTunable};
+use ol_action::{BASE_RULES, CharacterId, Origin, RuleSetBuilder, SlotInfo, SlotTable};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionRules, ActionTick};
+use ol_ai::{CombatMethod, CoverPhase, CoverStyles, register_concern_kinds};
+use ol_combat::lead::Ballistics;
+use ol_combat::npc::Tactics;
+use ol_combat::projectile::{Impacts, ProjectileSpec};
+use ol_combat::tokens::TokenKind;
+use ol_combat::CompiledSheet;
+use ol_combat_bevy::npc::{NpcBrain, NpcFightPlugin, TacticsBook, TokenLedger};
+use ol_combat_bevy::npc_shot::Launcher;
+use ol_combat_bevy::projectile::OlProjectilePlugin;
+use ol_combat_bevy::{CombatData, CombatSystems, Combatant, OlCombatPlugin, StandardCombat};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_nav_bevy::NavCorridor;
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_tunables_bevy::{SetBy, SetTunable};
 
 use crate::cover::{AiCover, AiCoverStyles, AiUsesCover};
 use crate::link_cross_tests::{Block, Boxes, block, dead, feet, walker, yard_with};
@@ -62,7 +62,7 @@ struct Sheet(CompiledSheet);
 /// A floor with these walls, the whole fight on it, and the foe.
 fn yard(blocks: &[Block]) -> (App, Entity) {
     let mut app = yard_with(&[&[block(0.0, 0.0, 24.0, 24.0, 0.0)], blocks].concat(), &[], &[]);
-    let sheet = sf_combat::load(SHEET, &|slot: &str| slot.starts_with("shoot.").then_some(1.0)).unwrap();
+    let sheet = ol_combat::load(SHEET, &|slot: &str| slot.starts_with("shoot.").then_some(1.0)).unwrap();
     let mut rules = RuleSetBuilder::new();
     rules.add_ron(&Origin::Framework, &BASE_RULES);
     sheet.add_rules(&mut rules, &Origin::Mod("test".into()));
@@ -77,7 +77,7 @@ fn yard(blocks: &[Block]) -> (App, Entity) {
     app.insert_resource(ActionRules { rules: rules.build().unwrap(), slots: Box::new(sheet.fill(base)) })
         .insert_resource(data)
         .init_resource::<StandardCombat>()
-        .add_plugins((SfCombatPlugin::<StandardCombat>::default(), SfProjectilePlugin::<Boxes>::default(), NpcFightPlugin, AiSightPlugin::<Boxes>::default(), AiConcernPlugin::<Boxes>::default()))
+        .add_plugins((OlCombatPlugin::<StandardCombat>::default(), OlProjectilePlugin::<Boxes>::default(), NpcFightPlugin, AiSightPlugin::<Boxes>::default(), AiConcernPlugin::<Boxes>::default()))
         .configure_sets(FixedUpdate, AiPerceptionSystems::Sight.after(CombatSystems::Apply));
     app.world_mut().resource_mut::<TacticsBook>().insert(&sheet, Tactics::from_ron(TABLE).unwrap());
     app.insert_resource(Sheet(sheet));
@@ -101,7 +101,7 @@ fn body(app: &mut App, id: u64, at: Vec3, yaw: f32, hostile: bool) -> Entity {
     let (key, weapon) = (app.world().resource::<Sheet>().0.key, app.world().resource::<Sheet>().0.weapon);
     let mut fighter = dead();
     (fighter.id, fighter.moveset, fighter.weapon, fighter.hostile) = (CharacterId(id), key, weapon, hostile);
-    (fighter.vitals.health, fighter.vitals.stamina) = (sf_combat::Pool::full(100.0), sf_combat::Pool::full(100.0));
+    (fighter.vitals.health, fighter.vitals.stamina) = (ol_combat::Pool::full(100.0), ol_combat::Pool::full(100.0));
     let mut e = app.world_mut().entity_mut(e);
     e.insert(Combatant::new(fighter));
     e.get_mut::<NavCorridor>().unwrap().clear_goal();

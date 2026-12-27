@@ -17,7 +17,7 @@ list is done, add the STOP item.
 **No hardcoding (CONTRIBUTING "No hardcoded tunables" and "Declared is not enough").** Every distance, timing,
 threshold, count, budget or feel value is a declared tunable AND wired: in the game `CATALOG`, registered by the system's
 plugin (never only by a test level), read back from the store, with a headless override test. Content is data through
-`sf_vfs` / `sf_mods`; player text is Fluent; UI look values are `ui.theme` tokens. Run `node tools/tunables-census.mjs
+`ol_vfs` / `ol_mods`; player text is Fluent; UI look values are `ui.theme` tokens. Run `node tools/tunables-census.mjs
 --check` per row and keep your crates' "unsure" count from rising.
 
 ## Each pass
@@ -46,16 +46,16 @@ plugin (never only by a test level), read back from the store, with a headless o
    REAL content (record db, the scene's cell or arm) must prove the player can reach what the check asks: the records
    are in the table, the verb is offered with its binding, the system runs on that scene; the entry names that test.
    No proof possible = say so in the entry. Then: build it, register its scene in
-   `bevyrrowind/docs/visual-checks/<system>.md` + the index line in `visual-checks.md` (status "awaiting owner",
+   `scrib/docs/visual-checks/<system>.md` + the index line in `visual-checks.md` (status "awaiting owner",
    camera, time, flags, 2-4 yes/no questions), list it in QUESTIONS.md, continue. Never launch the game.
 5. Verify, every compiling command through the queue, from the worktree root, output filtered:
-   `bash bevyrrowind/tools/cargo_turn.sh test -p <crates> 2>&1 | grep -E "^(error|warning|test result)" -A6` and
-   `bash bevyrrowind/tools/cargo_turn.sh clippy -p <crates and their dependents> --all-targets -- -D warnings 2>&1 | grep -E "^(error|warning)" -A6`
+   `bash scrib/tools/cargo_turn.sh test -p <crates> 2>&1 | grep -E "^(error|warning|test result)" -A6` and
+   `bash scrib/tools/cargo_turn.sh clippy -p <crates and their dependents> --all-targets -- -D warnings 2>&1 | grep -E "^(error|warning)" -A6`
    (dependents: `cargo tree -i <crate> -e normal --depth 1`), and `node tools/tunables-census.mjs --check`. This
    worktree's first Bevy build takes ~10 min plus queue waits (other sessions share the queue): run long builds with
    the Bash tool's background mode and wait for them; that is expected, not a failure.
-   A row that adds or changes a field of a saved type (anything `sf_save_bevy` stores: `sf_action` state,
-   `sf_controller::Locomotion`, stats, effects, rpg) also runs `test -p sf_save_bevy`: the save format is not
+   A row that adds or changes a field of a saved type (anything `ol_save_bevy` stores: `ol_action` state,
+   `ol_controller::Locomotion`, stats, effects, rpg) also runs `test -p ol_save_bevy`: the save format is not
    self-describing, so `#[serde(default)]` breaks every frozen golden. Per-tick memory is `#[serde(skip)]`; real
    state needs a section version bump (2026-11-29: SW-4's `BodyMemory::swimming` broke 11 save tests on CI).
 6. Green: the row's "As built" note in its spec (2-4 lines), one ledger line (`docs/ledger/<system>.md`, format in

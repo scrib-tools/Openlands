@@ -6,7 +6,7 @@ use std::borrow::Cow;
 
 use bevy_math::{DVec2, DVec3, Vec2, Vec3};
 use bevy_render::render_resource::encase::{StorageBuffer, UniformBuffer};
-use sf_water::Window;
+use ol_water::Window;
 use wgpu::util::DeviceExt;
 
 use crate::reactive::{BodyGpu, Pushing, ReactiveTick, WaterBody, WaterReactiveSettings};
@@ -35,7 +35,7 @@ fn pool(cell: impl Fn(DVec2) -> [f32; 3]) -> Option<Pool> {
         return None;
     };
     let (device, queue) = futures_lite::future::block_on(adapter.request_device(&wgpu::DeviceDescriptor::default())).ok()?;
-    let wgsl = crate::shader_tests::compile("sf_water_bevy::shaders::water_reactive", &[]).expect("links");
+    let wgsl = crate::shader_tests::compile("ol_water_bevy::shaders::water_reactive", &[]).expect("links");
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: None, source: wgpu::ShaderSource::Wgsl(Cow::Owned(wgsl)) });
     let pipelines = ["carry", "settle"].map(|entry| {
         device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor { label: None, layout: None, module: &module, entry_point: Some(entry), compilation_options: wgpu::PipelineCompilationOptions::default(), cache: None })
@@ -276,7 +276,7 @@ fn the_slope_round_a_wader_by_speed_and_depth() {
 /// A fall's foot at the middle of a 1.5 m deep pool, `seconds` of it, ticked at 60 Hz: the height 2 m away, once a tick. `pulse_s`
 /// 0: a steady push at the pulses' top instead.
 fn plunge_series(pulse_s: f64, seconds: u32) -> Option<Vec<f32>> {
-    use sf_water::network::foot::Foot;
+    use ol_water::network::foot::Foot;
     let mut p = pool(|_| [1.5, 0.0, 0.0])?;
     let foot = Foot { from: DVec3::new(-0.5, 0.0, 0.0), to: DVec3::new(0.5, 0.0, 0.0), width: 1.0, unit: 1.0, drop: 4.0, speed: 8.0, thickness: 0.12, depth: 1.5 };
     let mut out = Vec::new();

@@ -1,10 +1,10 @@
 //! The reveal gate (pipeline-warmup.md §5.4, W1): exact, GPU-free. The render world's terms
-//! are fed as [`PendingSample`]s, as `sf_diag_bevy::PendingDrawsPlugin` would store them.
+//! are fed as [`PendingSample`]s, as `ol_diag_bevy::PendingDrawsPlugin` would store them.
 
 #![allow(clippy::float_cmp)] // exact: sums of DT (1/8 s) are exact in binary
 
 use bevy::prelude::*;
-use sf_diag_bevy::{PendingDraws, PendingSample, Reveal, RevealProbe};
+use ol_diag_bevy::{PendingDraws, PendingSample, Reveal, RevealProbe};
 
 use super::*;
 
@@ -349,8 +349,8 @@ fn the_precompile_has_its_own_cap() {
 /// and the background compiles' limit in play.
 #[test]
 fn warmup_tunable_overrides_reach_the_gate_and_the_play_limit() {
-    use sf_tunables_bevy::Tunables;
-    use sf_tunables_bevy::sf_tunables::Type as _;
+    use ol_tunables_bevy::Tunables;
+    use ol_tunables_bevy::ol_tunables::Type as _;
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, AssetPlugin::default(), bevy::mesh::MeshPlugin))
         .init_asset::<StandardMaterial>()
@@ -372,10 +372,10 @@ fn warmup_tunable_overrides_reach_the_gate_and_the_play_limit() {
     {
         let mut tunables = app.world_mut().resource_mut::<Tunables>();
         for (def, value) in [
-            (tunables.id_of(&sf_world::warmup::PRECOMPILE).expect("registered").untyped(), false.to_value()),
-            (tunables.id_of(&sf_world::warmup::PRECOMPILE_MAX_S).expect("registered").untyped(), 30.0_f32.to_value()),
-            (tunables.id_of(&sf_world::warmup::WORDS_AFTER_S).expect("registered").untyped(), 4.0_f32.to_value()),
-            (tunables.id_of(&sf_world::warmup::PLAY_IN_FLIGHT).expect("registered").untyped(), 2_u32.to_value()),
+            (tunables.id_of(&ol_world::warmup::PRECOMPILE).expect("registered").untyped(), false.to_value()),
+            (tunables.id_of(&ol_world::warmup::PRECOMPILE_MAX_S).expect("registered").untyped(), 30.0_f32.to_value()),
+            (tunables.id_of(&ol_world::warmup::WORDS_AFTER_S).expect("registered").untyped(), 4.0_f32.to_value()),
+            (tunables.id_of(&ol_world::warmup::PLAY_IN_FLIGHT).expect("registered").untyped(), 2_u32.to_value()),
         ] {
             tunables.set(def, value).expect("in range");
         }
@@ -392,13 +392,13 @@ fn warmup_tunable_overrides_reach_the_gate_and_the_play_limit() {
     assert_eq!(limit(&app), Some(crate::precache_limit(threads, false, 2).idle), "the override reaches the precache");
 
     // The catalog ahead of any play (a main menu): its share of the threads, and play's limit once that ends.
-    app.init_asset::<Image>().init_asset::<sf_model_bevy::CookedModelAsset>();
+    app.init_asset::<Image>().init_asset::<ol_model_bevy::CookedModelAsset>();
     crate::catalog_warm_tests::set_pending_catalog(&mut app);
     app.world_mut().resource_mut::<CatalogWarmup>().start_ahead();
     app.update();
     assert!(app.world().resource::<CatalogWarmup>().runs_ahead());
     assert_eq!(limit(&app), Some(crate::ahead_limit(threads, 0.5).idle), "half of the threads by default");
-    let share = app.world().resource::<Tunables>().id_of(&sf_world::warmup::AHEAD_SHARE).expect("registered").untyped();
+    let share = app.world().resource::<Tunables>().id_of(&ol_world::warmup::AHEAD_SHARE).expect("registered").untyped();
     app.world_mut().resource_mut::<Tunables>().set(share, 1.0_f32.to_value()).expect("in range");
     app.update();
     app.update();
@@ -432,9 +432,9 @@ fn precompile_client(mut reveal: RevealCheck, ask: Res<Precompiling>, mut seen: 
 /// and never holds an ask that does not precompile (a door).
 #[test]
 fn the_precompile_switch_acts_through_the_reveal_check() {
-    use sf_model_bevy::CookedModelAsset;
-    use sf_tunables_bevy::Tunables;
-    use sf_tunables_bevy::sf_tunables::Type as _;
+    use ol_model_bevy::CookedModelAsset;
+    use ol_tunables_bevy::Tunables;
+    use ol_tunables_bevy::ol_tunables::Type as _;
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, AssetPlugin::default(), bevy::mesh::MeshPlugin))
         .init_asset::<StandardMaterial>()
@@ -461,7 +461,7 @@ fn the_precompile_switch_acts_through_the_reveal_check() {
     // The switch off: the same ask no longer waits for it.
     {
         let mut tunables = app.world_mut().resource_mut::<Tunables>();
-        let def = tunables.id_of(&sf_world::warmup::PRECOMPILE).expect("registered").untyped();
+        let def = tunables.id_of(&ol_world::warmup::PRECOMPILE).expect("registered").untyped();
         tunables.set(def, false.to_value()).expect("in range");
     }
     assert!(frames(&mut app, 30) > 0, "the override stops the wait");

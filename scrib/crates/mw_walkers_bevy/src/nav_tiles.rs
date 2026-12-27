@@ -10,11 +10,11 @@ use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use bevy_log::warn;
 use mw_bake::nav::live::{CannotBuild, LIVE_DIR, SpaceFacts, can_build, other_tiles, space_of, tile_builder};
-use sf_bake::{Manifest, Store};
-use sf_nav::{BuildConfig, TileKey};
-use sf_nav_bake::{TileBuilder, region_has_tile};
-use sf_nav_bevy::rebuild::{LiveTiles, MadeTile, NoTile, make_tile};
-use sf_world::WorldspaceId;
+use ol_bake::{Manifest, Store};
+use ol_nav::{BuildConfig, TileKey};
+use ol_nav_bake::{TileBuilder, region_has_tile};
+use ol_nav_bevy::rebuild::{LiveTiles, MadeTile, NoTile, make_tile};
+use ol_world::WorldspaceId;
 
 /// Builds what `products` lacks into a store of its own under the bake's.
 pub struct GameTiles {

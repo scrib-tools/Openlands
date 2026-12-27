@@ -1,5 +1,5 @@
 [package]
-name = "sf_scenekit"
+name = "ol_scenekit"
 description = "Bevy-free test scene kit: a scene's controls as RON data (sections of slider, toggle, choice, button, A/B and readout rows bound to tunables or named actions, check questions), validation, value and confirmation text, the scene line (test-scene-kit.md)"
 version.workspace = true
 edition.workspace = true
@@ -12,7 +12,7 @@ doctest = false
 ron.workspace = true
 serde.workspace = true
 # The kit's own tunables (toast seconds, panel size, colours, the open chord).
-sf_tunables.workspace = true
+ol_tunables.workspace = true
 thiserror.workspace = true
 
 [lints]

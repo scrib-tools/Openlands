@@ -1,4 +1,4 @@
-//! Bevy video player over `sf_video` (`superfargoth/docs/specs/video.md`, "Design" and "Build plan" V2).
+//! Bevy video player over `ol_video` (`openlands/docs/specs/video.md`, "Design" and "Build plan" V2).
 //!
 //! A [`VideoPlayer`] component on a UI entity plays a video into that entity's [`ImageNode`]:
 //!
@@ -7,7 +7,7 @@
 //!   `Rgba8UnormSrgb` [`Image`] of the video's size and sets it on the [`ImageNode`] (required by
 //!   [`VideoPlayer`], so one is added if missing).
 //! - **Decode thread.** A plain `std::thread` decodes ahead and converts each frame to RGBA8 with
-//!   [`sf_video::yuv420_to_rgba8`], into a bounded queue of [`QUEUE_FRAMES`] frames; a full queue blocks the
+//!   [`ol_video::yuv420_to_rgba8`], into a bounded queue of [`QUEUE_FRAMES`] frames; a full queue blocks the
 //!   thread, so it never runs more than that far ahead. Shown frames' buffers go back to it for reuse.
 //! - **Clock.** With an audio track (and `bevy_audio`'s `AudioPlugin` in the app), the audio is the
 //!   master clock (video.md "Canonical technique"): the decode thread pushes the PCM into a ring
@@ -21,7 +21,7 @@
 //!   `Assets::get_mut`, which queues `AssetEvent::Modified`; Bevy 0.20's render-asset extraction then clones
 //!   the image and `GpuImage::prepare_asset` writes the data into the existing texture (same descriptor,
 //!   `COPY_DST`) instead of creating a new one.
-//! - **End.** With `looped`, the thread calls [`VideoSource::seek_start`](sf_video::VideoSource::seek_start)
+//! - **End.** With `looped`, the thread calls [`VideoSource::seek_start`](ol_video::VideoSource::seek_start)
 //!   at the end of the stream and carries on, timestamps continuing past the first pass. A pass ends at the
 //!   later of its last frame's end and its audio's end; the shorter one is padded (audio with silence, video
 //!   by holding the last frame), so sound and picture restart together. Without `looped`, the last frame
@@ -45,11 +45,11 @@
 //!   invisible, or `WindowOccluded` where winit reports it), stops pulling frames: the decode thread
 //!   blocks on its full queue, the real-time clock stops (shifted on resume) and the audio sink is paused
 //!   (the device stops pulling, so the audio clock stops too). It resumes where it was.
-//! - **Ducking** (V3b). While any open, unpaused player has a sound track, `sf_audio_bevy`'s
-//!   [`AudioDucking`](sf_audio_bevy::AudioDucking) hold [`VIDEO_DUCK_HOLD`] is on: rules added on first
+//! - **Ducking** (V3b). While any open, unpaused player has a sound track, `ol_audio_bevy`'s
+//!   [`AudioDucking`](ol_audio_bevy::AudioDucking) hold [`VIDEO_DUCK_HOLD`] is on: rules added on first
 //!   use duck [`DUCKED_BUSES`] (music, ambience with its weather child, SFX, voice) by
 //!   [`VIDEO_DUCK_DB`], near silence, as `OpenMW` pauses all but the movie's sound. Released when none plays.
-//!   No `AudioDucking` resource (no `SfAudioPlugin`): nothing ducks.
+//!   No `AudioDucking` resource (no `OlAudioPlugin`): nothing ducks.
 //!
 //! [`InheritedVisibility`]: bevy_camera::visibility::InheritedVisibility
 
@@ -58,7 +58,7 @@ mod control;
 #[cfg(test)]
 mod tests_audio;
 
-pub use sf_video;
+pub use ol_video;
 pub use audio::{VideoAudio, VideoAudioSource, VideoAudioStream};
 pub use control::{DUCKED_BUSES, SKIP_KEYS, SKIP_MOUSE, SKIP_PAD, VIDEO_DUCK_DB, VIDEO_DUCK_HOLD};
 
@@ -79,9 +79,9 @@ use bevy_image::Image;
 use bevy_log::warn;
 use bevy_time::{Real, Time};
 use bevy_ui::widget::ImageNode;
-use sf_audio::Bus;
-use sf_audio_bevy::AudioMixer;
-use sf_video::{Frame, VideoDecoders, VideoInfo, VideoSource, yuv420_to_rgba8};
+use ol_audio::Bus;
+use ol_audio_bevy::AudioMixer;
+use ol_video::{Frame, VideoDecoders, VideoInfo, VideoSource, yuv420_to_rgba8};
 use wgpu_types::{Extent3d, TextureDimension, TextureFormat};
 
 use audio::{AudioFeed, AudioRing};
@@ -92,7 +92,7 @@ pub const QUEUE_FRAMES: usize = 3;
 /// Adds the [`VideoDecoderRegistry`] (unless the app inserted one first), the [`VideoFinished`] message
 /// and the player systems in [`VideoSystems`] (`Update`). Needs `Assets<Image>` (Bevy's `ImagePlugin`)
 /// and `Time<Real>` (`TimePlugin`). With `bevy_audio`'s `AudioPlugin` in the app (any order), it registers
-/// [`VideoAudioStream`] and plays audio tracks on [`Bus::Movie`] (gain from `sf_audio_bevy`'s
+/// [`VideoAudioStream`] and plays audio tracks on [`Bus::Movie`] (gain from `ol_audio_bevy`'s
 /// [`AudioMixer`] when present, else full); without it videos play silent on the real-time clock.
 #[derive(Default)]
 pub struct VideoPlugin;
@@ -190,7 +190,7 @@ impl Drop for PlayerAudio {
 }
 
 impl VideoPlayer {
-    /// A player for the whole video file in `bytes` (read through `sf_vfs` by the caller); with `looped`
+    /// A player for the whole video file in `bytes` (read through `ol_vfs` by the caller); with `looped`
     /// it restarts at the end and never finishes.
     #[must_use]
     pub fn new(bytes: impl Into<Arc<[u8]>>, looped: bool) -> Self {
@@ -352,7 +352,7 @@ impl Msg {
 }
 
 /// Where audio tracks go: the source assets (registered only with `bevy_audio`'s `AudioPlugin`) and the
-/// mixer (only with `sf_audio_bevy`'s plugin).
+/// mixer (only with `ol_audio_bevy`'s plugin).
 #[derive(SystemParam)]
 struct AudioOut<'w, 's> {
     streams: Option<ResMut<'w, Assets<VideoAudioStream>>>,
@@ -557,7 +557,7 @@ fn start(
     let audio = audio_out.start(entity, &info);
     let feed = audio.as_ref().map(|a| AudioFeed::new(Arc::clone(&a.ring)));
     std::thread::Builder::new()
-        .name("sf_video decode".to_owned())
+        .name("ol_video decode".to_owned())
         .spawn(move || decode_loop(source, looped, &tx, &recycled, feed))
         .map_err(|e| format!("decode thread failed to start: {e}"))?;
 

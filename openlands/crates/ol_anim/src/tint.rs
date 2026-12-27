@@ -14,7 +14,7 @@
 use std::collections::BTreeMap;
 
 use glam::Vec3;
-use sf_tunables::{AnyDef, Def, Unit, def};
+use ol_tunables::{AnyDef, Def, Unit, def};
 
 /// What kind of tint.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -642,16 +642,16 @@ impl TintBook {
 
 pub const ENABLED: Def<bool> = def!(bool "anim.tint.enabled" = true)
     .help("Physics tints on (Classic preset: off, every request plays its fallback)")
-    .source(sf_tunables::Source::Owner("2026-11-26 decision 10"));
+    .source(ol_tunables::Source::Owner("2026-11-26 decision 10"));
 pub const CAP: Def<u32> = def!(count "anim.tint.cap" = 5)
     .range(0, 16)
     .unit(Unit::Count)
     .help("Tinted bodies plus live physics takeovers at once; also the provider's pre-built agent pool")
-    .source(sf_tunables::Source::Measured("physics 2026-12-01 AN40b count test"));
+    .source(ol_tunables::Source::Measured("physics 2026-12-01 AN40b count test"));
 pub const MAX_TIER: Def<u32> = def!(count "anim.tint.max_tier" = 1)
     .range(0, 1)
     .help("Highest animation LOD tier that gets a tint (0 = A0, 1 = A1)")
-    .source(sf_tunables::Source::Owner("2026-11-26 decision 10"));
+    .source(ol_tunables::Source::Owner("2026-11-26 decision 10"));
 pub const MAX_DISTANCE_M: Def<f32> = def!(float "anim.tint.gate.max_distance_m" = 15.0)
     .range(0.0, 40.0)
     .unit(Unit::Meters)
@@ -672,7 +672,7 @@ pub const ABORT_BLEND_S: Def<f32> = def!(float "anim.tint.abort_blend_s" = 0.3)
     .range(0.1, 0.5)
     .unit(Unit::Seconds)
     .help("Inertialization out of a failed tint's shown pose")
-    .source(sf_tunables::Source::Reference("mw_delirium_bevy HAND_BACK_BLEND"));
+    .source(ol_tunables::Source::Reference("mw_delirium_bevy HAND_BACK_BLEND"));
 pub const MAX_S: Def<f32> = def!(float "anim.tint.max_s" = 3.0)
     .range(0.5, 6.0)
     .unit(Unit::Seconds)
@@ -684,7 +684,7 @@ pub const STEP_DIVISOR: Def<u32> = def!(count "anim.tint.step_divisor" = 1)
 pub const BAND_MIN_NS: Def<f32> = def!(float "anim.tint.band.min_ns" = 10.0)
     .range(1.0, 30.0)
     .help("Physics impulse (N s) from which a hit on a capable character asks for a Stagger instead of the HitReact kick")
-    .source(sf_tunables::Source::Measured("mw_delirium_bevy HitRules::takeover"));
+    .source(ol_tunables::Source::Measured("mw_delirium_bevy HitRules::takeover"));
 pub const BAND_MAX_NS: Def<f32> = def!(float "anim.tint.band.max_ns" = 25.0)
     .range(10.0, 100.0)
     .help("Physics impulse (N s) from which the hit goes to the game's takeover instead of a Stagger (10 = today's behaviour, the A/B arm)");

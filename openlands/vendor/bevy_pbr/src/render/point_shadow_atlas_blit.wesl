@@ -1,4 +1,4 @@
-// superfargoth patch (own, CW-13b: 2D point shadow atlas)
+// openlands patch (own, CW-13b: 2D point shadow atlas)
 // Fullscreen triangle depth-clear and Static->Live depth-blit shader for sub-rects
 // of the 2D shadow atlases (constrained via viewport + scissor_rect).
 

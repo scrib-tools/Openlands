@@ -1,7 +1,7 @@
 //! `FootPlacement` turn unplant (P-IK5, UE Foot Placement plant settings' unplant angle): a
 //! planted foot under a body yawing past `guards.unplant_angle` releases, below it holds, and the
 //! release fades (no pop, nothing non-finite).
-//! `cargo test -p sf_anim_graph --all-features --lib unplant -- --nocapture`.
+//! `cargo test -p ol_anim_graph --all-features --lib unplant -- --nocapture`.
 
 use super::*;
 

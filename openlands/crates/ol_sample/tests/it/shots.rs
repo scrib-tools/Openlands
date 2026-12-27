@@ -3,13 +3,13 @@
 use std::collections::BTreeSet;
 
 use bevy::world_serialization::WorldAsset;
-use sf_combat_bevy::Combatant;
-use sf_combat_bevy::projectile::Projectiles;
-use sf_records::{RecordFormat, RecordId, apply_record_file};
-use sf_sample::{Creature, Items, Lying, Throws};
-use sf_shots_bevy::look::{FlightBody, FlightLook, StandIn};
-use sf_tunables::SetBy;
-use sf_tunables_bevy::SetTunable;
+use ol_combat_bevy::Combatant;
+use ol_combat_bevy::projectile::Projectiles;
+use ol_records::{RecordFormat, RecordId, apply_record_file};
+use ol_sample::{Creature, Items, Lying, Throws};
+use ol_shots_bevy::look::{FlightBody, FlightLook, StandIn};
+use ol_tunables::SetBy;
+use ol_tunables_bevy::SetTunable;
 
 use super::*;
 

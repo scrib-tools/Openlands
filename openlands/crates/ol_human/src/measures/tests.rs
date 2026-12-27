@@ -1,4 +1,4 @@
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
 
 use super::{Book, Ruler, Sliders, apply_default_records, fit, register_kinds};
 use crate::sample::made_up;
@@ -265,7 +265,7 @@ fn the_frameworks_own_records_read_and_stand_on_the_made_up_human() {
         assert!(
             s.holds
                 .iter()
-                .all(|p| b.measures.keys().any(|m| sf_records::glob(p, m))),
+                .all(|p| b.measures.keys().any(|m| ol_records::glob(p, m))),
             "{name} holds what nothing measures"
         );
         assert!(s.range.0 < 0.0 && s.range.1 > 0.0);

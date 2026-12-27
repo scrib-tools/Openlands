@@ -1,11 +1,11 @@
-// sf_cloth_bevy: what the cloth vertex stages share (cloth.md "Drawing"; `ClothWind`, `material.rs`): the uniform of one kind of
-// cloth in one size and look, how the mesh's transform hangs it, its wind, and its shape (`sf_cloth::shape`).
-// Not bindless: the uniform is material binding 100, the wind buffer 101 (`SF_WIND_BINDING`), the near cloths' 102.
+// ol_cloth_bevy: what the cloth vertex stages share (cloth.md "Drawing"; `ClothWind`, `material.rs`): the uniform of one kind of
+// cloth in one size and look, how the mesh's transform hangs it, its wind, and its shape (`ol_cloth::shape`).
+// Not bindless: the uniform is material binding 100, the wind buffer 101 (`OL_WIND_BINDING`), the near cloths' 102.
 //
 // The mesh's own vertex positions are not used: a vertex is its cloth coordinates (u, v, metres off the sheet).
 
-import sf_cloth::shape::{CLOTH_NORMAL_STEP, ClothAir, ClothFrame, ClothParams, ClothPatch, ClothPoint, cloth_bend, cloth_off_sheet, cloth_patch};
-import sf_wind_bevy::wind::{wind_sample, wind_sample_prev};
+import ol_cloth::shape::{CLOTH_NORMAL_STEP, ClothAir, ClothFrame, ClothParams, ClothPatch, ClothPoint, cloth_bend, cloth_off_sheet, cloth_patch};
+import ol_wind_bevy::wind::{wind_sample, wind_sample_prev};
 
 struct ClothHung {
     cloth: ClothParams,
@@ -36,7 +36,7 @@ fn cloth_place(world_from_local: mat4x4<f32>) -> ClothPlace {
     return place;
 }
 
-// `sf_cloth_bevy::tag`: bits 0-15 the seed, 16-23 a simulation slot (0 = none).
+// `ol_cloth_bevy::tag`: bits 0-15 the seed, 16-23 a simulation slot (0 = none).
 fn cloth_seed(tag: u32) -> f32 {
     return f32(tag & 0xffffu) / 65536.0;
 }

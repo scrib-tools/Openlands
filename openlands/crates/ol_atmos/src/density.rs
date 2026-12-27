@@ -1,7 +1,7 @@
 //! The Nubis density model (Schneider 2015/2017) as ported from
 //! Megalophobia's `cloud_density.wgsl`, plus the weather-map lookup.
 //!
-//! This is the CPU twin of `sf_atmos_bevy/src/shaders/cloud_common.wesl`:
+//! This is the CPU twin of `ol_atmos_bevy/src/shaders/cloud_common.wesl`:
 //! change both together. Tests pin the shapes; gameplay can ask "is this
 //! point in cloud" with the same answer the renderer draws.
 

@@ -1,15 +1,15 @@
 //! The settings bridge (`settings` feature): the framework's built-in volume settings
-//! (`sf.audio_<bus>_volume`, `sf.audio_<bus>_muted`, `sf_ui`'s audio page) become
+//! (`sf.audio_<bus>_volume`, `sf.audio_<bus>_muted`, `ol_ui`'s audio page) become
 //! [`AudioVolumes`] whenever the settings store changes. The store itself is saved to the player
-//! profile by `sf_ui_bevy`, so a slider moved in the options menu is heard within the frame and
+//! profile by `ol_ui_bevy`, so a slider moved in the options menu is heard within the frame and
 //! kept across launches. Behind a feature so the audio plugin builds and tests without the UI
-//! stack; the app turns it on and adds [`SettingsAudioPlugin`] next to `SfUiPlugin`.
+//! stack; the app turns it on and adds [`SettingsAudioPlugin`] next to `OlUiPlugin`.
 
 use bevy_app::{App, Plugin, Update};
 use bevy_ecs::prelude::*;
-use sf_audio::{Bus, VolumeSettings};
-use sf_ui::{SettingsStore, audio_muted_key, audio_volume_key};
-use sf_ui_bevy::UiSettingsStore;
+use ol_audio::{Bus, VolumeSettings};
+use ol_ui::{SettingsStore, audio_muted_key, audio_volume_key};
+use ol_ui_bevy::UiSettingsStore;
 
 use crate::{AudioSystems, AudioVolumes};
 
@@ -54,17 +54,17 @@ mod tests {
 
     use bevy_app::App;
     use bevy_time::{TimePlugin, TimeUpdateStrategy};
-    use sf_audio::{SoundBank, slider_to_gain};
-    use sf_records::RecordDb;
-    use sf_ui::{AUDIO_BUSES, SettingValue, UiRegistry};
+    use ol_audio::{SoundBank, slider_to_gain};
+    use ol_records::RecordDb;
+    use ol_ui::{AUDIO_BUSES, SettingValue, UiRegistry};
 
     use super::*;
-    use crate::{AudioMixer, SfAudioPlugin};
+    use crate::{AudioMixer, OlAudioPlugin};
 
     #[test]
     fn every_menu_bus_has_its_settings() {
         let names: Vec<&str> = Bus::USER.iter().map(|b| b.name()).collect();
-        assert_eq!(names, AUDIO_BUSES, "sf_ui's audio page lists sf_audio's menu buses");
+        assert_eq!(names, AUDIO_BUSES, "ol_ui's audio page lists ol_audio's menu buses");
         let (registry, _) = UiRegistry::build(&RecordDb::new());
         for bus in Bus::USER {
             assert!(registry.setting(&audio_volume_key(bus.name())).is_some(), "{bus:?}");
@@ -77,7 +77,7 @@ mod tests {
         let mut app = App::new();
         app.add_plugins(TimePlugin)
             .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(16)))
-            .add_plugins((SfAudioPlugin { bank: SoundBank::default(), playback: false, vfs: None }, SettingsAudioPlugin));
+            .add_plugins((OlAudioPlugin { bank: SoundBank::default(), playback: false, vfs: None }, SettingsAudioPlugin));
         let (registry, _) = UiRegistry::build(&RecordDb::new());
         app.insert_resource(UiSettingsStore(SettingsStore::new(&registry)));
         app.update();
@@ -108,7 +108,7 @@ mod tests {
         let mut app = App::new();
         app.add_plugins(TimePlugin)
             .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(16)))
-            .add_plugins((SfAudioPlugin { bank: SoundBank::default(), playback: false, vfs: None }, SettingsAudioPlugin))
+            .add_plugins((OlAudioPlugin { bank: SoundBank::default(), playback: false, vfs: None }, SettingsAudioPlugin))
             .insert_resource(crate::SessionMute(true));
         let (registry, _) = UiRegistry::build(&RecordDb::new());
         let store = SettingsStore::new(&registry);

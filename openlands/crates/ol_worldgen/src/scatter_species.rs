@@ -1417,10 +1417,10 @@ fn regime_names(map: &BTreeMap<String, String>, classes: &BTreeMap<String, Entry
     Ok(names)
 }
 
-/// [`default_rock_regimes`]'s file in the framework's base folder (`superfargoth/base/`).
+/// [`default_rock_regimes`]'s file in the framework's base folder (`openlands/base/`).
 pub const ROCK_REGIMES_PATH: &str = "framework/worldgen/rock_regimes.toml";
 /// Its text, read at run time.
-pub static ROCK_REGIMES_TEXT: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| sf_base::FRAMEWORK.text(ROCK_REGIMES_PATH));
+pub static ROCK_REGIMES_TEXT: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| ol_base::FRAMEWORK.text(ROCK_REGIMES_PATH));
 
 /// The framework's weathering regimes of its own climate class table (`rock_regimes.toml`; `rockgen.md` "(e)
 /// Typology": frost, arid, semi-arid, temperate, wet), regime name per class name.

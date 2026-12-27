@@ -4,17 +4,17 @@ use std::time::Duration;
 
 use bevy_ecs::message::Messages;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
-use sf_action::CharacterId;
-use sf_audio::SoundFile;
-use sf_combat::projectile::{Impacts, Launch, ProjectileSpec};
-use sf_combat_bevy::projectile::{ClearProjectiles, LaunchProjectile, ProjectileTokens, SfProjectilePlugin};
-use sf_controller::{GroundHit, GroundProbe, ProbeQuery};
-use sf_coords::WorldPos;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_action::CharacterId;
+use ol_audio::SoundFile;
+use ol_combat::projectile::{Impacts, Launch, ProjectileSpec};
+use ol_combat_bevy::projectile::{ClearProjectiles, LaunchProjectile, ProjectileTokens, OlProjectilePlugin};
+use ol_controller::{GroundHit, GroundProbe, ProbeQuery};
+use ol_coords::WorldPos;
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use super::*;
 use crate::counts::{of, runs};
-use crate::{CueInstance, SfAudioPlugin, Voice};
+use crate::{CueInstance, OlAudioPlugin, Voice};
 
 const WALL_M: f32 = 10.0;
 
@@ -57,10 +57,10 @@ impl Range {
         app.add_plugins((TimePlugin, TunablesPlugin))
             .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
             .insert_resource(Time::<Fixed>::from_hz(60.0))
-            .add_plugins((SfAudioPlugin { bank, playback: false, vfs: None }, FlightAudioPlugin));
+            .add_plugins((OlAudioPlugin { bank, playback: false, vfs: None }, FlightAudioPlugin));
         // Without projectiles the bridge does nothing.
         app.update();
-        app.add_plugins(SfProjectilePlugin::<Wall>::default()).init_resource::<Wall>().init_resource::<Surfaces>();
+        app.add_plugins(OlProjectilePlugin::<Wall>::default()).init_resource::<Wall>().init_resource::<Surfaces>();
         app.world_mut().spawn((SpatialListener::new(0.2), GlobalTransform::default()));
         let shooter = app.world_mut().spawn(GlobalTransform::default()).id();
         app.update();

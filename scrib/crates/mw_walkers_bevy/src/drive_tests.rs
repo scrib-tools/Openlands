@@ -1,5 +1,5 @@
 //! Headless App tests for the game's wander drive (`MA3`, [`add_drive`]): the real [`drive`]
-//! system on the fixed tick with `sf_nav_bevy`'s queries and [`NavCorridor`] and the controller's
+//! system on the fixed tick with `ol_nav_bevy`'s queries and [`NavCorridor`] and the controller's
 //! mover over a flat floor. A ground wanderer on a resident navmesh runs the HTN methods and walks
 //! its `MoveTo` goals through the corridor; one in a worldspace without navmesh walks the
 //! pathgrid fallback (its intent restored after the corridor's idle write).
@@ -13,13 +13,13 @@ use bevy_math::Vec3;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use bevy_math::DVec3;
 use mw_ai::{CellKey, PathGrids, Wander, WanderDriver, WanderPlanner};
-use sf_controller::{GroundHit, GroundProbe, HeightSurface, ProbeQuery, TerrainProbe};
-use sf_controller_bevy::{Avoider, MoveIntent, Mover, MoverParams, SfControllerPlugin};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_nav::{GridBackend, GridCell, GridConfig, NavBackend, PolyFlags, QueryFilter};
-use sf_nav_bevy::{NavCorridor, NavCorridorPlugin, NavMeshes, NavPlugin, NavQueryPlugin};
-use sf_world::WorldspaceId;
+use ol_controller::{GroundHit, GroundProbe, HeightSurface, ProbeQuery, TerrainProbe};
+use ol_controller_bevy::{Avoider, MoveIntent, Mover, MoverParams, OlControllerPlugin};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_nav::{GridBackend, GridCell, GridConfig, NavBackend, PolyFlags, QueryFilter};
+use ol_nav_bevy::{NavCorridor, NavCorridorPlugin, NavMeshes, NavPlugin, NavQueryPlugin};
+use ol_world::WorldspaceId;
 
 use super::{
     ActorSpace, GroundOnPhysics, MwGround, Pathgrids, Walker, WanderModes, add_drive,
@@ -90,17 +90,17 @@ pub(super) fn app_with(extra: impl FnOnce(&mut App)) -> App {
 
 /// The console's `ai.run on|off`: asked for here, turned by the next fixed tick.
 pub(super) fn run_ai(app: &mut App, on: bool) {
-    app.world_mut().write_message(sf_ai_bevy::RunAi(on));
+    app.world_mut().write_message(ol_ai_bevy::RunAi(on));
 }
 
-/// The wander drive over the navmesh `nav`, its movers on the ground `G` (the game's: `sf_physics_bevy::Physics`, then
+/// The wander drive over the navmesh `nav`, its movers on the ground `G` (the game's: `ol_physics_bevy::Physics`, then
 /// `physics`); `extra` inserts `G` and adds plugins or resources before the first update.
 pub(super) fn app_over<G: GroundProbe + Resource>(nav: Box<dyn NavBackend>, physics: bool, extra: impl FnOnce(&mut App)) -> App {
     let mut app = App::new();
     app.add_plugins((
         TaskPoolPlugin::default(),
         TimePlugin,
-        SfControllerPlugin::<G>::default(),
+        OlControllerPlugin::<G>::default(),
         NavPlugin,
         NavQueryPlugin,
         NavCorridorPlugin,
@@ -112,7 +112,7 @@ pub(super) fn app_over<G: GroundProbe + Resource>(nav: Box<dyn NavBackend>, phys
     .init_resource::<MwGround>()
     .insert_resource(GroundOnPhysics(physics));
     // The switch of `ai.run`, which `AiPlugin` brings in the game.
-    sf_ai_bevy::think::add_switch(&mut app);
+    ol_ai_bevy::think::add_switch(&mut app);
     add_drive(&mut app, mw_ai::wander_library());
     extra(&mut app);
     app.update();
@@ -232,7 +232,7 @@ fn wanderers_run_htn_over_the_navmesh_and_the_pathgrid_fallback_off_it() {
 /// the drive wrote `IDLE`, dropping the facing, and the turn never finished).
 #[test]
 fn a_face_step_turns_the_navmesh_walker_and_succeeds() {
-    use sf_ai::{ExecConfig, FaceTarget};
+    use ol_ai::{ExecConfig, FaceTarget};
 
     let mut app = app();
     let e = spawn_wanderer(&mut app, &nav_ws(), home(), 1, 11);
@@ -280,7 +280,7 @@ fn a_standing_walker_asks_the_navmesh_once() {
             still += 1;
         } else if let Some(last) = spot.replace(stood) {
             assert_eq!(asked(&app), before + 1);
-            assert!(last.delta_f32(stood).length() > sf_people_bevy::mesh_memo::SAME_PLACE_M, "tick {tick}: asked twice from one spot");
+            assert!(last.delta_f32(stood).length() > ol_people_bevy::mesh_memo::SAME_PLACE_M, "tick {tick}: asked twice from one spot");
         }
     }
     assert!(still > 1000 && asked(&app) > 100, "{still} ticks asked nothing, {} asked", asked(&app));
@@ -295,8 +295,8 @@ fn a_standing_walker_asks_the_navmesh_once() {
 /// the planner chooses again. A mesh that changes under it is still asked, and its trace still gets an entry a tick.
 #[test]
 fn who_stands_out_an_idle_steps_no_planner() {
-    use sf_ai::OperatorStatus;
-    use sf_ai_bevy::{AiActor, AiExecTick, AiTraces};
+    use ol_ai::OperatorStatus;
+    use ol_ai_bevy::{AiActor, AiExecTick, AiTraces};
 
     let mut app = app();
     let homes = [home(), home().offset(Vec3::new(200.0, 0.0, 200.0))];
@@ -351,8 +351,8 @@ fn what_waits_for_a_cause_does_not_run() {
         IntoSystem::into_system(system).system_type()
     }
     let waits = [
-        ("errand::start_errands", id(sf_people_bevy::errand::start_errands)),
-        ("errand::drive_errands", id(sf_people_bevy::errand::drive_errands::<Walker, crate::reaction::Reaction>)),
+        ("errand::start_errands", id(ol_people_bevy::errand::start_errands)),
+        ("errand::drive_errands", id(ol_people_bevy::errand::drive_errands::<Walker, crate::reaction::Reaction>)),
         ("script_ai::apply_script_pushes", id(crate::script_ai::apply_script_pushes)),
         ("script_ai::clear_dead_runs", id(crate::script_ai::clear_dead_runs)),
         ("link_cross::cross_bodies", id(crate::link_cross::cross_bodies)),
@@ -394,8 +394,8 @@ pub(super) fn wrap(a: f32) -> f32 {
 /// second, the Full one at most every 0.15 s (9 ticks). Phase 2, 1 m walks only: both walk.
 #[test]
 fn the_wander_plans_on_its_tier_cadence() {
-    use sf_ai::{Pin, Tier, TierCaps};
-    use sf_ai_bevy::{AiActor, AiAllocSettings, AiAllocStats, AiDecideStats, AiPin, AiTier};
+    use ol_ai::{Pin, Tier, TierCaps};
+    use ol_ai_bevy::{AiActor, AiAllocSettings, AiAllocStats, AiDecideStats, AiPin, AiTier};
 
     /// `ticks` updates: plans (full, reduced, events) summed over the closed one-second windows,
     /// and each walker's farthest distance from its home.

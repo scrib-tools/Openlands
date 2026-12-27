@@ -40,22 +40,22 @@ use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
 
 use glam::{DVec3, Quat, Vec3};
-use sf_coords::{WorldPos, WorldTransform};
+use ol_coords::{WorldPos, WorldTransform};
 use mw_world::source::ROCK_LIBRARY;
-use sf_rockgen::Libraries;
-use sf_rockgen::placed::model_id;
-use sf_vfs::VfsPath;
-use sf_world::{ModelInfo, Placement, PlacementFlags, PlacementId, RecordRef};
-use sf_worldgen::geology::{GeologyGrid, GeologyTable};
-use sf_worldgen::scatter::{Params, WaterMask};
-use sf_worldgen::scatter_fields::Fields;
-use sf_worldgen::scatter_rocks::{RockCandidate, RockGround, RockKey, RockValues, pick};
-use sf_worldgen::scatter_species::{EntryPlace, RockEntry, SpeciesFile};
+use ol_rockgen::Libraries;
+use ol_rockgen::placed::model_id;
+use ol_vfs::VfsPath;
+use ol_world::{ModelInfo, Placement, PlacementFlags, PlacementId, RecordRef};
+use ol_worldgen::geology::{GeologyGrid, GeologyTable};
+use ol_worldgen::scatter::{Params, WaterMask};
+use ol_worldgen::scatter_fields::Fields;
+use ol_worldgen::scatter_rocks::{RockCandidate, RockGround, RockKey, RockValues, pick};
+use ol_worldgen::scatter_species::{EntryPlace, RockEntry, SpeciesFile};
 
 use super::{FloraRun, Grid, Learned, World};
 use crate::{DumpError, RegionMap};
 
-/// The shipped geology table's path in the game's base folder (`bevyrrowind/base/worldgen/geology.toml`).
+/// The shipped geology table's path in the game's base folder (`scrib/base/worldgen/geology.toml`).
 pub const SHIPPED_GEOLOGY_PATH: &str = "worldgen/geology.toml";
 /// Its text, read at run time; a guide folder's own copy wins ([`RockSource::read`]).
 pub static SHIPPED_GEOLOGY: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| mw_base::GAME.text(SHIPPED_GEOLOGY_PATH));
@@ -518,7 +518,7 @@ pub fn resolve_library_rocks(rocks: &[RockPlacement], libs: &Libraries) -> Libra
     out
 }
 
-/// A rockgen box (x, y, z up) in the engine frame (`[x, y, z] -> [x, z, -y]`, as `sf_rockgen_bevy` `rock_mesh`).
+/// A rockgen box (x, y, z up) in the engine frame (`[x, y, z] -> [x, z, -y]`, as `ol_rockgen_bevy` `rock_mesh`).
 #[must_use]
 pub fn engine_bounds(min: [f32; 3], max: [f32; 3]) -> (Vec3, Vec3) {
     (Vec3::new(min[0], min[2], -max[1]), Vec3::new(max[0], max[2], -min[1]))
@@ -530,13 +530,13 @@ pub(crate) fn rock_id(k: &RockKey) -> PlacementId {
     PlacementId::from_key(ROCK_ID_NAMESPACE, &key_bytes(k))
 }
 
-/// The library rocks of a world folder's own scatter ([`sf_worldgen::world::scatter`]) as library placements: the same sink, up
+/// The library rocks of a world folder's own scatter ([`ol_worldgen::world::scatter`]) as library placements: the same sink, up
 /// axis and scale as a flora run's.
 // Poses are f32 in the placement.
 #[allow(clippy::cast_possible_truncation)]
 #[must_use]
-pub fn world_rocks(rocks: &[sf_worldgen::world::scatter::Rock], libs: &Libraries) -> LibraryPlacements {
-    use sf_worldgen::world::scatter::RockMesh as Mesh;
+pub fn world_rocks(rocks: &[ol_worldgen::world::scatter::Rock], libs: &Libraries) -> LibraryPlacements {
+    use ol_worldgen::world::scatter::RockMesh as Mesh;
     let placed: Vec<RockPlacement> = rocks
         .iter()
         .filter_map(|r| {

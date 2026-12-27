@@ -1,6 +1,6 @@
 //! The registry: named, typed tunables with one optional value per layer, the effective value
 //! being the strongest layer set, and change tracking. Spec: `docs/specs/tunables.md`
-//! "Values: layers". `sf_console` re-exports it as its variable store (`Vars`, `Var`, `VarId`,
+//! "Values: layers". `ol_console` re-exports it as its variable store (`Vars`, `Var`, `VarId`,
 //! `VarSpec`).
 
 use std::collections::{BTreeMap, HashMap};

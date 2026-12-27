@@ -9,13 +9,13 @@
 //! its value with the next change of a tunable.
 
 use bevy_ecs::prelude::*;
-use sf_tunables_bevy::Tunables;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Value, def};
+use ol_tunables_bevy::Tunables;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Value, def};
 
 use crate::Animator;
 
 /// `anim.gait.new_loops`: graphs that hold a second set of gait loops play it.
-// spec: superfargoth/docs/specs/animation-style.md
+// spec: openlands/docs/specs/animation-style.md
 pub const NEW_LOOPS: Def<bool> = def!(bool "anim.gait.new_loops" = false)
     .help("Everybody walks, jogs and sprints with the new set of loops, where the game has them (off: the ones it had)")
     .source(Source::Guess)
@@ -24,7 +24,7 @@ pub const NEW_LOOPS: Def<bool> = def!(bool "anim.gait.new_loops" = false)
     .lifetime(Lifetime::Live);
 
 /// `anim.steps.clip_parts`: graphs that hold the first and the last step of a gait as states of their own play them.
-// spec: superfargoth/docs/specs/foot-steps.md
+// spec: openlands/docs/specs/foot-steps.md
 pub const CLIP_PARTS: Def<bool> = def!(bool "anim.steps.clip_parts" = false)
     .help("A body that sets off or stops plays the first and the last step of its own walk, where the walk has them and the way fits (off: it goes straight into the loop and out of it)")
     .source(Source::Guess)

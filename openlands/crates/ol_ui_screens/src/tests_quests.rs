@@ -13,11 +13,11 @@ use bevy::time::TimeUpdateStrategy;
 use bevy::ui::UiPlugin;
 use bevy::ui_widgets::Activate;
 use bevy_enhanced_input::prelude::*;
-use sf_rpg::tracked::{PlayerQuests, QuestNames, can_track};
-use sf_rpg::{RecordId, WorldRpg};
-use sf_rpg_ui::tracked_line::TrackedLine;
-use sf_rpg_ui::{Alphabet, BookContent, JournalLabels, JournalScreen, JournalSeen, QuestFilter};
-use sf_ui_bevy::{ScreenStackRes, SfUiPlugin, UiRegistryRes, UiScreenRoot, UiTextPlugin};
+use ol_rpg::tracked::{PlayerQuests, QuestNames, can_track};
+use ol_rpg::{RecordId, WorldRpg};
+use ol_rpg_ui::tracked_line::TrackedLine;
+use ol_rpg_ui::{Alphabet, BookContent, JournalLabels, JournalScreen, JournalSeen, QuestFilter};
+use ol_ui_bevy::{ScreenStackRes, OlUiPlugin, UiRegistryRes, UiScreenRoot, UiTextPlugin};
 
 use crate::demo::DemoWorld;
 use crate::hud::HudParts;
@@ -73,10 +73,10 @@ fn game() -> App {
         PickingPlugin,
         InteractionPlugin,
         EnhancedInputPlugin,
-        SfUiPlugin,
+        OlUiPlugin,
         UiTextPlugin,
     ))
-    .add_plugins((SfScreensPlugin, QuestLinePlugin, JournalUiPlugin::<Game>::default()))
+    .add_plugins((OlScreensPlugin, QuestLinePlugin, JournalUiPlugin::<Game>::default()))
     .insert_resource(UiRegistryRes(demo::registry()))
     .insert_resource(Game { demo: demo::world(14, 4), quests: PlayerQuests::default() })
     .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(16)))

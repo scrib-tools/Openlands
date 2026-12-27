@@ -1,4 +1,4 @@
-//! Saving and loading, the engine's (`sf_save_bevy`): one key writes a quicksave, one loads the newest. The engine's sections hold
+//! Saving and loading, the engine's (`ol_save_bevy`): one key writes a quicksave, one loads the newest. The engine's sections hold
 //! what lies where, what people remember and what they said, and the jobs; [`State`] is the rest. A load replaces all of it: the
 //! player and every creature get a fresh body, as after a death.
 
@@ -8,24 +8,24 @@ use std::path::{Path, PathBuf};
 use bevy::prelude::*;
 use bevy_enhanced_input::prelude::*;
 use serde::{Deserialize, Serialize};
-use sf_action_bevy::ActionBody;
-use sf_ai_bevy::memory::{memory_load, memory_save};
-use sf_combat_bevy::Combatant;
-use sf_coords::WorldPos;
-use sf_crafting::Notebook;
-use sf_interaction_bevy::{InteractionTick, UseApproved};
-use sf_mods::ModId;
-use sf_rpg::rules::DialogueTick;
-use sf_rpg::{CharacterRpg, PlayerKey};
-use sf_save_bevy::sf_save::{SaveReason, SectionKey};
-use sf_save_bevy::{
-    Autosave, LoadDone, LoadError, LoadRequest, LoadSource, SaveAppExt, SaveConfig, SaveDone, SaveError, SaveIdentity, SaveRequest, SaveSection, SaveSession, SfSavePlugin, capture_baseline, read, sections,
+use ol_action_bevy::ActionBody;
+use ol_ai_bevy::memory::{memory_load, memory_save};
+use ol_combat_bevy::Combatant;
+use ol_coords::WorldPos;
+use ol_crafting::Notebook;
+use ol_interaction_bevy::{InteractionTick, UseApproved};
+use ol_mods::ModId;
+use ol_rpg::rules::DialogueTick;
+use ol_rpg::{CharacterRpg, PlayerKey};
+use ol_save_bevy::ol_save::{SaveReason, SectionKey};
+use ol_save_bevy::{
+    Autosave, LoadDone, LoadError, LoadRequest, LoadSource, SaveAppExt, SaveConfig, SaveDone, SaveError, SaveIdentity, SaveRequest, SaveSection, SaveSession, OlSavePlugin, capture_baseline, read, sections,
 };
-use sf_ui::Layer;
-use sf_ui_bevy::{GameKeys, ScreenStackRes, Spare, Toasts, UiLocalizer};
-use sf_ui_screens::{CraftScreenEvent, DeathScreenEvent, DialogueRequestEvent, SheetRowChosen};
-use sf_world::PlacementId;
-use sf_world_bevy::WorldOverlay;
+use ol_ui::Layer;
+use ol_ui_bevy::{GameKeys, ScreenStackRes, Spare, Toasts, UiLocalizer};
+use ol_ui_screens::{CraftScreenEvent, DeathScreenEvent, DialogueRequestEvent, SheetRowChosen};
+use ol_world::PlacementId;
+use ol_world_bevy::WorldOverlay;
 
 use crate::fight::{self, Placed, Returned};
 use crate::items::{Belongings, Laid};
@@ -100,8 +100,8 @@ pub(crate) fn place(root: &Path, game: Option<&ModId>) -> PathBuf {
 /// Saves of `level` go below `root`; one of another level is not this game's.
 pub(crate) fn add(app: &mut App, root: PathBuf, game: Option<&ModId>, level: &str) {
     let root = place(&root, game);
-    let content_id = game.map_or_else(|| format!("sf_sample/{level}"), |id| format!("sf_sample/{id}/{level}"));
-    app.add_plugins(SfSavePlugin { config: SaveConfig { root, ..default() } })
+    let content_id = game.map_or_else(|| format!("ol_sample/{level}"), |id| format!("ol_sample/{id}/{level}"));
+    app.add_plugins(OlSavePlugin { config: SaveConfig { root, ..default() } })
         .insert_resource(SaveIdentity { content_id, ..default() })
         // Only what the player asks for.
         .insert_resource(Autosave { enabled: false, ..default() })
@@ -144,7 +144,7 @@ pub(crate) fn add(app: &mut App, root: PathBuf, game: Option<&ModId>, level: &st
         .add_systems(PostUpdate, bind)
         // What a new game brings back (`menu.rs`).
         .add_systems(PostStartup, capture_baseline)
-        .add_systems(Update, (keys, tell.after(sf_menu_bevy::leave::LeaveSystems)).chain());
+        .add_systems(Update, (keys, tell.after(ol_menu_bevy::leave::LeaveSystems)).chain());
 }
 
 fn now(world: &World) -> DialogueTick {

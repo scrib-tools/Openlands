@@ -1,13 +1,13 @@
-//! Lightning from the frame's strikes: one envelope per strike ([`sf_weather::Strokes`]) drives its bolt, the light on
+//! Lightning from the frame's strikes: one envelope per strike ([`ol_weather::Strokes`]) drives its bolt, the light on
 //! the land, the glow in the clouds and the rain.
 //!
 //! - [`CallLightning`]: a strike called by a spell, a quest or a test; `evaluate` adds it to the frame's own.
 //! - [`apply_lightning`]: the live strikes ([`LightningFlash`]), each kept under the flash limit
-//!   ([`sf_weather::FlashBudget`]); a shadowless directional light from the strongest one's azimuth; the clouds' `glows`;
+//!   ([`ol_weather::FlashBudget`]); a shadowless directional light from the strongest one's azimuth; the clouds' `glows`;
 //!   the thunder `distance / 343` s later.
 //! - [`draw_bolts`]: a bolt is two ribbons facing the camera (the main channel and its branches, whose light differs:
 //!   later strokes run down the main channel only), additive and unlit, in the fog and the clouds in front of it
-//!   (`sf_atmos_bevy::FroxelFogMaterial`). The pool's pipeline compiles behind the loading screen: outdoors, its first
+//!   (`ol_atmos_bevy::FroxelFogMaterial`). The pool's pipeline compiles behind the loading screen: outdoors, its first
 //!   frames draw a black bolt.
 
 use std::sync::Arc;
@@ -25,15 +25,15 @@ use bevy_pbr::{MeshMaterial3d, StandardMaterial};
 use bevy_platform::time::Instant;
 use bevy_time::{Real, Time};
 use bevy_transform::components::{GlobalTransform, Transform};
-use sf_atmos_bevy::{CloudCamera, CloudsOrigin, GlowReach, FroxelFogExt, FroxelFogMaterial, FroxelVolume};
-use sf_diag_bevy::DiagCounters;
-use sf_precip_bevy::Precip;
-use sf_render_order_bevy::DrawBand;
-use sf_sky_bevy::ExposureReadout;
-use sf_tunables::{Def, Group, Lifetime, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_weather::bolt::{Bolt, Channel, generate};
-use sf_weather::{BoltTerms, FlashBudget, LightningStrike, StrikeLand, Strokes};
+use ol_atmos_bevy::{CloudCamera, CloudsOrigin, GlowReach, FroxelFogExt, FroxelFogMaterial, FroxelVolume};
+use ol_diag_bevy::DiagCounters;
+use ol_precip_bevy::Precip;
+use ol_render_order_bevy::DrawBand;
+use ol_sky_bevy::ExposureReadout;
+use ol_tunables::{Def, Group, Lifetime, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_weather::bolt::{Bolt, Channel, generate};
+use ol_weather::{BoltTerms, FlashBudget, LightningStrike, StrikeLand, Strokes};
 
 use crate::{CurrentWeather, WeatherSound};
 
@@ -347,7 +347,7 @@ pub fn apply_lightning(
     origin: Option<Res<CloudsOrigin>>,
     mut sounds: MessageWriter<WeatherSound>,
     mut light: Query<(&mut DirectionalLight, &mut Transform, &mut Visibility), With<LightningLight>>,
-    clouds: Option<ResMut<sf_atmos_bevy::Clouds>>,
+    clouds: Option<ResMut<ol_atmos_bevy::Clouds>>,
     glow_reach: Option<ResMut<GlowReach>>,
     cameras: Query<&ExposureReadout, With<CloudCamera>>,
     mut exposed: Local<Option<f32>>,
@@ -430,12 +430,12 @@ pub fn apply_lightning(
                 && let Some(p) = l.strike.pos
             {
                 let entry = l.entry().filter(|_| l.strike.distance_m < look.bolt_far_m);
-                let (at, g, reach) = entry.map_or((DVec3::new(p.x, y, p.y), g, sf_atmos_bevy::GLOW_REACH_M), |e| (e, g * look.cloud_glow, look.cloud_glow_m));
+                let (at, g, reach) = entry.map_or((DVec3::new(p.x, y, p.y), g, ol_atmos_bevy::GLOW_REACH_M), |e| (e, g * look.cloud_glow, look.cloud_glow_m));
                 live.push((g, (at - o).as_vec3().extend(g * LIGHTNING_GLOW * cap), reach));
             }
         }
         live.sort_by(|a, b| b.0.total_cmp(&a.0));
-        let mut slots = [Vec4::ZERO; sf_atmos_bevy::GLOWS];
+        let mut slots = [Vec4::ZERO; ol_atmos_bevy::GLOWS];
         let mut reaches = GlowReach::default();
         for (i, (_, v, reach)) in live.iter().take(slots.len()).enumerate() {
             slots[i] = *v;
@@ -457,7 +457,7 @@ pub fn apply_lightning(
         }
     }
     if let Some(c) = counters {
-        c.add_named("weather/fx/ms", sf_diag_bevy::sf_diag::unit::MS, t0.elapsed().as_secs_f64() * 1000.0);
+        c.add_named("weather/fx/ms", ol_diag_bevy::ol_diag::unit::MS, t0.elapsed().as_secs_f64() * 1000.0);
     }
 }
 

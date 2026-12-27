@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use semver::Version;
-use sf_mods::{
+use ol_mods::{
     ContentAdapter, LoadedProfile, ModId, ModRepository, NativeRecords, Profile, load_profile,
 };
 
@@ -19,7 +19,7 @@ fn write_mod(dir: &Path, id: &str, files: &[(&str, &str)]) {
          [content]\nassets = [\"data\"]\nrecords = [\"records/ui.toml\"]\n"
     );
     std::fs::create_dir_all(&root).unwrap();
-    std::fs::write(root.join(sf_mods::MANIFEST_FILE), manifest).unwrap();
+    std::fs::write(root.join(ol_mods::MANIFEST_FILE), manifest).unwrap();
     for (path, text) in files {
         let path = root.join("data").join(path);
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -220,7 +220,7 @@ fn settings_round_trip_through_a_profile_file() {
 
 #[test]
 fn push_in_enforces_screen_presets() {
-    let mut db = sf_records::RecordDb::new();
+    let mut db = ol_records::RecordDb::new();
     register_kinds(&mut db).unwrap();
     let base = db.add_source("base", &[]);
     let text = r#"
@@ -235,7 +235,7 @@ id = "any"
 value = { layer = "Menu", implementation = { Template = "a" } }
 "#;
     let outcome =
-        sf_records::apply_record_file(&mut db, base, text, sf_records::RecordFormat::Toml).unwrap();
+        ol_records::apply_record_file(&mut db, base, text, ol_records::RecordFormat::Toml).unwrap();
     assert_eq!(outcome.errors, []);
     let (registry, _) = UiRegistry::build(&db);
     let mut stack = ScreenStack::new();

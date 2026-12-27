@@ -8,10 +8,10 @@ use bevy_hanabi::{EffectAsset, EffectSpawner};
 use bevy_light::DirectionalLight;
 use bevy_math::{DVec2, DVec3, Vec3, Vec4};
 use bevy_transform::components::{GlobalTransform, Transform};
-use sf_coords::WorldPos;
-use sf_water::network::spray::Spray;
-use sf_water::underwater::sun_term;
-use sf_water_bevy::{WaterCamera, WaterQuality};
+use ol_coords::WorldPos;
+use ol_water::network::spray::Spray;
+use ol_water::underwater::sun_term;
+use ol_water_bevy::{WaterCamera, WaterQuality};
 
 use super::*;
 
@@ -108,19 +108,19 @@ fn it_looks_downstream() {
 }
 
 fn no_fog() -> TranslucentFog {
-    TranslucentFog { volume: Handle::default(), params: sf_render_order_bevy::NO_FOG }
+    TranslucentFog { volume: Handle::default(), params: ol_render_order_bevy::NO_FOG }
 }
 
 /// On the game's grid: the effects come with their fall as children without a cell, follow it when the camera crosses cells, and the
 /// quality, the reach and a fall that goes take them away.
 #[test]
 fn effects_follow_their_fall_on_the_grid() {
-    use sf_world_bevy::big_space::prelude::*;
+    use ol_world_bevy::big_space::prelude::*;
     let mut app = App::new();
-    app.add_plugins((bevy_app::TaskPoolPlugin::default(), AssetPlugin::default(), sf_world_bevy::big_space::plugin::BigSpaceMinimalPlugins, BigSpaceStationaryPlugin));
+    app.add_plugins((bevy_app::TaskPoolPlugin::default(), AssetPlugin::default(), ol_world_bevy::big_space::plugin::BigSpaceMinimalPlugins, BigSpaceStationaryPlugin));
     app.init_asset::<EffectAsset>().init_resource::<WaterSpraySettings>().insert_resource(no_fog()).insert_resource(WaterQuality::High).add_systems(Update, spray);
-    let root = app.world_mut().spawn(BigSpaceRootBundle { grid: sf_world_bevy::world_grid(), ..Default::default() }).id();
-    let at = |p: DVec3| sf_world_bevy::to_grid(WorldPos::from_f64(p));
+    let root = app.world_mut().spawn(BigSpaceRootBundle { grid: ol_world_bevy::world_grid(), ..Default::default() }).id();
+    let at = |p: DVec3| ol_world_bevy::to_grid(WorldPos::from_f64(p));
     let camera = app.world_mut().spawn((WaterCamera, FloatingOrigin, at(DVec3::new(40_000.0, 2.0, 10.0)), ChildOf(root))).id();
     let (cell, transform) = at(DVec3::new(40_020.0, 0.0, 0.0));
     let place = (cell, transform.with_rotation(facing(DVec2::X)), Stationary, ChildOf(root));
@@ -169,7 +169,7 @@ fn effects_follow_their_fall_on_the_grid() {
 /// BG-577: a told sky takes the place of the guessed share of the sun, it does not come on top.
 #[test]
 fn a_told_sky_replaces_the_share_of_the_sun() {
-    use sf_render_order_bevy::SkyIrradiance;
+    use ol_render_order_bevy::SkyIrradiance;
     let told = SkyIrradiance(Some(Vec3::splat(std::f32::consts::PI)));
     let (ambient, share) = SkyIrradiance::or_share(Some(&told), Vec3::ONE, 0.25);
     assert!((ambient - Vec3::splat(2.0)).abs().max_element() < 1e-5 && share == 0.0);

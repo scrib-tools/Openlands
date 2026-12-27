@@ -1,6 +1,6 @@
 //! A page held up to be read (`docs/specs/map-in-hand.md`): the sheet, the use that holds it and how UI is laid out on it, as
 //! a record (`sf.interact.page`). What is drawn on it is the host's: a record names no screen. The runtime is
-//! `sf_held_page_bevy`.
+//! `ol_held_page_bevy`.
 //!
 //! **The sheet's own frame** is the one its use's `prop_motion` and grips are written in: +X towards the holder's left hand,
 //! +Y out of the page to the reader, +Z the page's top edge; the origin is the middle of its back.
@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError, RecordId};
+use ol_records::{RecordDb, RecordError, RecordId};
 
 use crate::data::{DataIssue, Problem, last_source};
 use crate::object_use::ObjectUseTable;
@@ -107,7 +107,7 @@ pub fn from_db(db: &RecordDb, uses: &ObjectUseTable) -> (BTreeMap<RecordId, Held
 
 #[cfg(test)]
 mod tests {
-    use sf_records::{RecordFormat, apply_record_file};
+    use ol_records::{RecordFormat, apply_record_file};
 
     use super::*;
     use crate::data::Vocabulary;

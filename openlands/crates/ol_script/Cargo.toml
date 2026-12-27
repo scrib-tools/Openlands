@@ -1,6 +1,6 @@
 [package]
-name = "sf_script"
-description = "Bevy-free Luau scripting core for superfargoth: per-mod sandboxed contexts, limits, require, storage, timers, events"
+name = "ol_script"
+description = "Bevy-free Luau scripting core for openlands: per-mod sandboxed contexts, limits, require, storage, timers, events"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -22,7 +22,7 @@ mlua.workspace = true
 postcard.workspace = true
 semver.workspace = true
 serde.workspace = true
-sf_vfs.workspace = true
+ol_vfs.workspace = true
 thiserror.workspace = true
 
 [[bench]]

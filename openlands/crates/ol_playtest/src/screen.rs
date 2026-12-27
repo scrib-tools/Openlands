@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use serde::Deserialize;
-use sf_action::ActionClass;
+use ol_action::ActionClass;
 
 use crate::fight::PRESS_TICKS;
 use crate::{EventLog, Expect, Hands, Key, Progress, Sight, Way, Words};

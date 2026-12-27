@@ -1,9 +1,9 @@
 # Character shapes: one per-bone shape set per rig (hurt volumes, physics proxies, held and dead bodies)
 
 Status (2026-12-01): S3 built (held proxies), S0 (bench scene, counters), S1/S2/S5 hurt volumes (2026-12-01; "As built"); the rest is design. Owner asked for it after PH-15 ("balls go straight through them" while a
-Delirium hit plays) and combat C4 (per-bone hurt capsules). Game side: `../../../bevyrrowind/docs/specs/combat-adapter.md`
+Delirium hit plays) and combat C4 (per-bone hurt capsules). Game side: `../../../scrib/docs/specs/combat-adapter.md`
 "Character shapes (Morrowind)". Builds on [physics.md](physics.md) ("Controller", "Ragdolls and the animation blend",
-`sf_ragdoll`), [combat.md](combat.md) ("Hit and hurt volumes", "Reactions, ragdoll and Delirium"), [net.md](net.md)
+`ol_ragdoll`), [combat.md](combat.md) ("Hit and hurt volumes", "Reactions, ragdoll and Delirium"), [net.md](net.md)
 ("Hit authority and lag compensation") and [rig-profile.md](rig-profile.md).
 
 ## Goal
@@ -15,7 +15,7 @@ another solver holds) is invisible to physics and to weapons. One shape set per 
    passes beside the capsule but misses every limb should not.
 2. **Kinematic proxies** in the physics world while the character animates, so thrown balls and falling props bounce off
    arms and legs, not off an invisible cylinder.
-3. **Proxies synced to an external active-ragdoll sim** (Bevyrrowind: Delirium) while it holds the body, so a second,
+3. **Proxies synced to an external active-ragdoll sim** (Scrib: Delirium) while it holds the body, so a second,
    third, tenth ball keeps hitting and pushing.
 4. **Dead bodies**: props rest on a corpse, a hit or a grab can wake it, corpse drag works again.
 
@@ -24,7 +24,7 @@ the external sim with props (the external sim's world is its own business; see "
 
 ## Diagnosis that started this (PH-15, 2026-11-05)
 
-Balls pass through a Delirium-held body because nothing of that body is in the physics world. `sf_physics_bevy`
+Balls pass through a Delirium-held body because nothing of that body is in the physics world. `ol_physics_bevy`
 `character.rs` gives a kinematic `CHARACTER` capsule only to `Mover`s `Without<Dormant>`; a takeover inserts `Held`, which
 brings `Dormant`, so `capsules()` removes the capsule at the takeover. Delirium's parts live in delirium-physics, not in
 Rapier. No body → no `PhysicsEvent::Hit` → no `ImpactOnCharacter` → the walkers' routing for second hits on held bodies
@@ -69,7 +69,7 @@ in our physics world, closed by the proxy bridge. Gap logged in `industry-audit.
 
 ## Data model
 
-### Shape set (Bevy-free, `sf_ragdoll`; cooked with `ragdoll.cook`)
+### Shape set (Bevy-free, `ol_ragdoll`; cooked with `ragdoll.cook`)
 
 ```rust
 pub struct ShapeSet {
@@ -93,7 +93,7 @@ pub struct JointShapes(Vec<u16>);   // per skeleton joint: the shape that moves 
 - **Skin fit** (S1): radii from the skinned mesh at bake (per bone, vertices with dominant weight on it, radius = 90th
   percentile of distance to the segment, clamped by the rig fractions), UE's "fit to skin" auto-generation. Adapter or mod
   override files patch any value, as for ragdolls. Runs inside `ragdoll.cook` (seconds; bake rule).
-- Bevy-free so the combat core (`sf_combat`) can test hurt shapes without Bevy (build-perf rule).
+- Bevy-free so the combat core (`ol_combat`) can test hurt shapes without Bevy (build-perf rule).
 
 ### Posing
 
@@ -126,7 +126,7 @@ the log.
   contact mask cleared), so a ball never stops on air beside an arm; the mover's sweeps, ORCA and pushes are queries and
   are unaffected.
 
-## Physics integration (`sf_physics` + `sf_physics_bevy`)
+## Physics integration (`ol_physics` + `ol_physics_bevy`)
 
 - **Layer** `Layer::BODY_PROXY`: `collides_with` = `MOVING` (debris, props, carried items, projectiles, ragdolls,
   powered); not `WORLD`, not `CHARACTER`, not `BODY_PROXY`, never `SENSOR`-triggering by default. On
@@ -150,7 +150,7 @@ the log.
   character for held bodies (today `knockdown()` keeps one hit per entity per frame: kept for tier 0/2, lifted for 2h).
 - Routing, by holder: **Animation** → the game's hook as today (`PhysicsTakeover` gains `joint: Option<u16>`, the shape's
   joint) and the cosmetic `HitReact` op gets `joint: Some` (it already takes one). **Held** → the holder's own entry
-  (Bevyrrowind: `Takeover::hit` on the part owning that joint; adapter maps joint → part). **Ragdoll** (sf_ragdoll
+  (Scrib: `Takeover::hit` on the part owning that joint; adapter maps joint → part). **Ragdoll** (ol_ragdoll
   bodies in the solver) → no proxies: its own bodies take contacts. **Corpse** → below.
 - The prop side: proxies are kinematic, so the prop bounces (restitution of the prop) or stops; the push on the character
   is the prop's incoming momentum x the game's gain (combat-adapter "Ragdoll routing"). One-way coupling, the standard for
@@ -162,7 +162,7 @@ the log.
 ## Corpses
 
 Preferred (S6): the corpse at rest becomes a **sleeping limp ragdoll** in the solver from its frozen pose
-(`sf_ragdoll` `Limp`, bodies inserted asleep at the posed shapes, velocities zero): props rest on it, a hit wakes it, the
+(`ol_ragdoll` `Limp`, bodies inserted asleep at the posed shapes, velocities zero): props rest on it, a hit wakes it, the
 carry pick includes its bodies (corpse drag works as it did before 3.2b), sleeping bodies cost almost nothing. Fallback
 when the owner wants the external sim's look kept: **static proxies** (kinematic bodies with no new targets) at the
 frozen pose, `Hit` ignored or (later) waking a limp external takeover. Count cap `max_corpse_sets` (32), oldest frozen to
@@ -213,7 +213,7 @@ enters). Hurt narrowphase: ~15 segment-capsule tests per broad hit, negligible (
   (bodies in the solver), `pairs` (proxy contact pairs this step), `impacts`, `sync_us`, `activate_us`, `hurt_tests`,
   `evicted`. No-picture checks only (CONTRIBUTING "Tests and visual checks").
 - **S0 is the measurement slice**: the bench scene + counters + an `#[ignore = "measurement: ..."]` headless bench in
-  `sf_physics_bevy` (N kinematic capsules synced, M balls) printing µs per proxy. Every later slice reports its row
+  `ol_physics_bevy` (N kinematic capsules synced, M balls) printing µs per proxy. Every later slice reports its row
   against S0's baseline in perf.md (dated log line) and in its commit message.
 
 ## Build plan
@@ -228,7 +228,7 @@ through the floor, comes to rest), tuned numbers as `#[ignore = "measurement: ..
 | **S2** posing | `pose_shapes` (model pose and baked tracks) | exact transforms vs hand-computed bones |
 | **S3** held proxies (PH-15) | `Layer::BODY_PROXY`, `BodyProxies` sync, `ImpactOnCharacter.shape`, holder routing; Delirium registers as holder (game side) | ball at a held body → impact → second push (pelvis moves further along the second hit); proxies within a few cm of the shown pose; gone after hand-back |
 | **S4** animated tier 2 | activation tiers + hysteresis + caps, capsule contact mute, joint → `HitReact` / takeover part | ball at an outstretched arm hits; ball beside the capsule but past the limbs passes; tier flips counted, no thrash |
-| **S5** hurt volumes (combat C4) | two-phase sweep in `sf_combat` against hurt shapes, region in the contact | blade past the capsule into an arm hits; blade beside the body misses; exact distances |
+| **S5** hurt volumes (combat C4) | two-phase sweep in `ol_combat` against hurt shapes, region in the contact | blade past the capsule into an arm hits; blade beside the body misses; exact distances |
 | **S6** corpses | sleeping limp ragdoll from the frozen pose (or static proxies, owner pick), carry pick | ball rests on a corpse; drag a limb; no explosion at wake |
 | **S7** co-op | hurt shapes from rewound tracks; held-body pose ring | replay determinism of hurt contacts |
 
@@ -236,7 +236,7 @@ S3 first: it fixes the owner's PH-15 complaint and proves the bridge; S0 lands w
 
 ## Open questions
 
-1. Corpses: sleeping limp `sf_ragdoll` (drag and wake for free, but the look switches solver at rest) or static proxies
+1. Corpses: sleeping limp `ol_ragdoll` (drag and wake for free, but the look switches solver at rest) or static proxies
    over the frozen Delirium pose (look kept, no drag until a limp Delirium wake exists)?
 2. Two-way coupling for held bodies: props pressing on the sim's parts (a crate falling on a lying NPC). Needs the
    external sim to see Rapier bodies (the Delirium "copy the Rapier statics" step); out of scope here.
@@ -259,12 +259,12 @@ S3 first: it fixes the owner's PH-15 complaint and proves the bridge; S0 lands w
 ## As built
 
 **S1 + S2 + S5 hurt volumes (2026-12-01, hit detection pass; BG-124).** S1: `ShapeSet::from_ragdoll(def, skeleton)`
-(the cooked bodies as is, hurt scale 1) and `ShapeSet::capsules()` (plain data, so `sf_combat` stays free of
-`sf_ragdoll` and rapier). Combat keeps its own `sf_combat::HurtSet` (`from_capsules`: joints the limbs ride, limb
+(the cooked bodies as is, hurt scale 1) and `ShapeSet::capsules()` (plain data, so `ol_combat` stays free of
+`ol_ragdoll` and rapier). Combat keeps its own `ol_combat::HurtSet` (`from_capsules`: joints the limbs ride, limb
 segments in their joint's frame, regions, the rest pose, the broad bound `(bottom, top, radius)` of an upright capsule
-grown over the rest pose and every hurt track, `SocketTracks::set_limbs`). S2: `sf_anim::JointTracks` (the socket track
+grown over the rest pose and every hurt track, `SocketTracks::set_limbs`). S2: `ol_anim::JointTracks` (the socket track
 generalised: frame-major, `sample_joint_tracks` at 60 Hz at load) per sheet slot (`SocketTracks::insert_hurt`);
-`sf_combat::hurt_pose(movesets, sockets, moveset, move, clock)` gives the root-space joints from the playing slot's track,
+`ol_combat::hurt_pose(movesets, sockets, moveset, move, clock)` gives the root-space joints from the playing slot's track,
 else the rest pose (Morrowind: the drawn one-hand idle's first frame, `PlayerClips.rest`); `HurtSet::pose` places them.
 S5: the sweep tests the bound first (inflated by the blade radius), then every posed limb at the defender's own clock a
 share through the tick (`hurt_test`); the contact carries the limb's region (`Contact.region`, `HitLanded.region`); a
@@ -279,8 +279,8 @@ per swing" model; the fix is a per-defender pose cache per row (one track lookup
 lookups and a pose sample per sub-step.
 
 **S3 held proxies (2026-11-05, PH-15).** Framework: `Layer::BODY_PROXY` (`collides_with` = `MOVING`; sensors don't see
-it; on `hit_layers` by default). `sf_ragdoll::ShapeSet` / `BoneShape` as in "Data model" (no `JointShapes` yet) with
-`ShapeSet::new` computing the rest-pose bound. `sf_physics_bevy::proxies` (feature `controller`): `BodyProxies { set,
+it; on `hit_layers` by default). `ol_ragdoll::ShapeSet` / `BoneShape` as in "Data model" (no `JointShapes` yet) with
+`ShapeSet::new` computing the rest-pose bound. `ol_physics_bevy::proxies` (feature `controller`): `BodyProxies { set,
 poses, velocities, at, holder }` on the root (`at`: the virtual time the poses are at, added to the spec's fields so the
 sync extrapolates from the right clock); `ShapeSystems::Activate` (`Update`: proxy hits → `ImpactOnCharacter`, then
 batched inserts/removals) and `ShapeSystems::Sync` (`FixedUpdate` before the step: `set_kinematic_target` = pose +
@@ -298,9 +298,9 @@ and regions replaces it; region is 0); poses are the parts themselves, not `pose
 holds the body, 0.7 cm worst measured); no tiers, caps, capsule mute or every-4th-tick sync (S4); during the blend-out
 the proxies stay on the parts while the shown pose blends to the graph (a hit there brings the physics back anyway).
 
-Tests: `sf_physics_bevy` `proxies_tests` (balls → one impact per contact start with its shape, the strongest per step;
+Tests: `ol_physics_bevy` `proxies_tests` (balls → one impact per contact start with its shape, the strongest per step;
 proxies follow written poses within 3 cm; no contact with floor, capsule or each other, invisible to the ground cast;
-gone with the component); `sf_ragdoll` `shape_set_bound_covers_the_rest_pose`; walkers
+gone with the component); `ol_ragdoll` `shape_set_bound_covers_the_rest_pose`; walkers
 `proxy_hits_on_a_held_body_each_reach_the_hook_with_their_joint`; `mw_delirium_bevy` `held_hits_are_pushes_that_add_up`;
 `mw_delirium/tests/proxies_real_install.rs` (real skeleton: a ball at the held body hits the chest proxy, 36 N·s; one
 ball +0.36 m, two balls +0.78 m along the throw at 1.6 s; proxies vs the drawn skeleton 0.7 cm). Measured in S0 below.
@@ -310,7 +310,7 @@ with no sets); `ShapeWindow` sums them per second into `ShapeCounters` (peak set
 tick and per proxy, worst activation, impacts), `shapes/...` diag counters (bench JSON); the game logs the `shapes:`
 line (`mw_walkers_bevy` physics) each second a set is live. Scene `level-shapes-bench` (`levels/shapes-bench.ron`):
 16 human NPCs, 4 x 4 at 3.5 m, `@impact` 1 s after each stands again (45 N·s staggers, 120 N·s knockdowns), so
-Delirium holds most of them; owner run `powershell -File bevyrrowind/tools/run_dev.ps1 scene level-shapes-bench`.
+Delirium holds most of them; owner run `powershell -File scrib/tools/run_dev.ps1 scene level-shapes-bench`.
 Headless `proxy_bench` (21-proxy sets swaying 10 cm at 1 Hz, optionally a 3 kg ball per set every 0.5 s; dev profile,
 2 runs): sync 0.045-0.10 µs/proxy (1.8-2.2 µs/tick for 1 set, 16 for 16, 61-69 for 64); the whole step 14-17 µs
 with 1 set, 105-108 with 16 (183-191 with balls), 404-422 with 64 (742-948 with balls); activation 0.8-2.4 µs per

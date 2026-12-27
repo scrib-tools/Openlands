@@ -1,6 +1,6 @@
 //! The texture-streaming lab (`levels/texture-stream-lab.ron`, scene `level-texture-stream-lab`; textures.md
 //! §6 and §9 S4d, visual check TX-3): 16 upright 4 m panels in a row from 3 to 200 m ahead of the start
-//! camera, each with its own 4096² BC1 level chart (`sf_texture::stream::chart`), whose every mip level shows
+//! camera, each with its own 4096² BC1 level chart (`ol_texture::stream::chart`), whose every mip level shows
 //! its level number, so the level the streamer keeps resident reads off the screen.
 //!
 //! - **Charts** are generated once into the bake cache (`<cache>/labs/texture-stream-lab`) and mounted as a
@@ -23,12 +23,12 @@ use std::sync::Arc;
 use bevy::camera::visibility::RenderLayers;
 use bevy::prelude::*;
 use bevy_camera_controller::free_camera::FreeCamera;
-use sf_coords::WorldPos;
-use sf_texture_bevy::TextureStreamer;
-use sf_texture_bevy::sf_texture::stream::{self as texture_stream, chart};
-use sf_tunables_bevy::{SetBy, SetTunable};
-use sf_vfs::{DirSource, Vfs};
-use sf_world_bevy::{WorldspaceRegistry, to_grid};
+use ol_coords::WorldPos;
+use ol_texture_bevy::TextureStreamer;
+use ol_texture_bevy::ol_texture::stream::{self as texture_stream, chart};
+use ol_tunables_bevy::{SetBy, SetTunable};
+use ol_vfs::{DirSource, Vfs};
+use ol_world_bevy::{WorldspaceRegistry, to_grid};
 
 /// The level's name (`levels/texture-stream-lab.ron`).
 pub const NAME: &str = "texture-stream-lab";
@@ -118,7 +118,7 @@ pub fn mount_side(vfs: &Vfs, cache_dir: &Path, side: u32) -> io::Result<Vfs> {
 /// Adds the lab's panels, keys and lines.
 pub fn add(app: &mut App) {
     app.init_resource::<Lab>()
-        .add_systems(OnEnter(sf_app_bevy::WorldAlive), spawn.after(crate::exterior::WorldSetup))
+        .add_systems(OnEnter(ol_app_bevy::WorldAlive), spawn.after(crate::exterior::WorldSetup))
         .add_systems(Startup, spawn_line)
         .add_systems(Update, (fly, keys, write_line).chain());
 }

@@ -1,4 +1,4 @@
-//! Cloth that moves in the wind, drawn (`docs/specs/cloth.md`; the shape is [`sf_cloth`]'s). Put a [`Cloth`] on an entity and it hangs
+//! Cloth that moves in the wind, drawn (`docs/specs/cloth.md`; the shape is [`ol_cloth`]'s). Put a [`Cloth`] on an entity and it hangs
 //! there: the entity's transform is the cloth's upper left corner seen from the front, +X its width, -Y its drop, +Z its front.
 //!
 //! - **Which kinds there are** the host says: it fills [`ClothLibrary`] from its records and again when they change; what hangs then takes
@@ -11,7 +11,7 @@
 //! - **Scale**: a uniform one gives a larger cloth, with the waves and the weight of one that size. One that stretches or mirrors is refused.
 //! - **A piece of a model** becomes cloth with [`fit_mesh`] and [`ClothPiece`]. Hiding the model's own piece is the host's.
 //!
-//! The wind comes from `sf_wind_bevy`'s field, read once per cloth where it is held. Presentation only: no gameplay reads the cloth.
+//! The wind comes from `ol_wind_bevy`'s field, read once per cloth where it is held. Presentation only: no gameplay reads the cloth.
 
 mod hang;
 mod material;
@@ -40,17 +40,17 @@ use bevy_pbr::MaterialPlugin;
 use bevy_render::RenderApp;
 use bevy_shader::Shader;
 use bevy_transform::TransformSystems;
-use sf_cloth::Library;
-use sf_wind_bevy::WindSystems;
+use ol_cloth::Library;
+use ol_wind_bevy::WindSystems;
 
 pub use hang::{Cloth, ClothLook, ClothPiece, Hung, uniform_scale};
 pub use material::{ATTRIBUTE_CLOTH, ClothMaterial, ClothUniform, ClothWind, tag};
 pub use near::{ClothPush, ClothPusher, ClothPushes, NearCloths};
 pub use piece::fit_mesh;
 pub use settings::ClothSettings;
-pub use sf_cloth;
+pub use ol_cloth;
 
-/// The shape module, imported as `sf_cloth::shape`.
+/// The shape module, imported as `ol_cloth::shape`.
 const SHAPE_SHADER: Handle<Shader> = uuid_handle!("6f0b9a52-7a1e-4c0c-9d53-2f6a6f1c7e10");
 
 /// The kinds of cloth there are. The host refills it ([`Library::refill`]) when its records change.
@@ -66,7 +66,7 @@ pub enum ClothSystems {
     Near,
 }
 
-/// Hangs cloth (see the crate). After the renderer's plugins and, for wind, `sf_wind_bevy::WindPlugin` in any order.
+/// Hangs cloth (see the crate). After the renderer's plugins and, for wind, `ol_wind_bevy::WindPlugin` in any order.
 pub struct ClothPlugin;
 
 impl Plugin for ClothPlugin {
@@ -75,9 +75,9 @@ impl Plugin for ClothPlugin {
         embedded_asset!(app, "shaders/cloth_prepass.wesl");
         embedded_asset!(app, "shaders/cloth_common.wesl");
         if let Some(mut shaders) = app.world_mut().get_resource_mut::<Assets<Shader>>() {
-            // `embedded://<package>/<module>.wesl` is module path `sf_cloth::shape`.
+            // `embedded://<package>/<module>.wesl` is module path `ol_cloth::shape`.
             shaders
-                .insert(&SHAPE_SHADER, Shader::from_wesl(sf_cloth::WESL, "embedded://sf_cloth/shape.wesl"))
+                .insert(&SHAPE_SHADER, Shader::from_wesl(ol_cloth::WESL, "embedded://ol_cloth/shape.wesl"))
                 .expect("uuid handles always insert");
             // The import library must stay loaded (as `load_shader_library!`).
             std::mem::forget(bevy_asset::load_embedded_asset!(app, "shaders/cloth_common.wesl") as Handle<Shader>);

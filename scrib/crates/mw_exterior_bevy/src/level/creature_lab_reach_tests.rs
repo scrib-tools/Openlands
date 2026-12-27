@@ -4,12 +4,12 @@
 //! groups, the `creature.*.unimate` slots on the clips generated for that skeleton, never another creature's),
 //! and foot placement runs on the bodies with support legs. Prints per clip its length, root travel speed,
 //! planted-foot speed (`stance_velocity`) and the generated file's joints the skeleton lacks.
-//! Skips without an install or a bake (run `bevyrrowind bake`).
+//! Skips without an install or a bake (run `scrib bake`).
 
 use mw_bake::anim::AnimLibrary;
-use sf_anim_graph::Op;
-use sf_level::{Level, Step};
-use sf_records::RecordId;
+use ol_anim_graph::Op;
+use ol_level::{Level, Step};
+use ol_records::RecordId;
 use tes3::esp::Creature;
 
 const LEVEL: &str = "creature-lab";
@@ -51,7 +51,7 @@ fn creature_lab_steps_resolve_on_each_creatures_own_body_with_its_feet_placed() 
             let clip = library.clip(&entry.product).unwrap_or_else(|e| panic!("{name}: {e}"));
             // A generated clip is cooked on this skeleton from its own file, never retargeted.
             if name.ends_with(".unimate") {
-                assert_eq!(entry.product.step, sf_anim::steps::ANIM_COOK, "{name}: cooked on the creature's own skeleton");
+                assert_eq!(entry.product.step, ol_anim::steps::ANIM_COOK, "{name}: cooked on the creature's own skeleton");
                 assert!(entry.product.subject.starts_with(&skeleton_path), "{name}: {}", entry.product.subject);
             }
             let (root, _) = clip.root_at(clip.duration);

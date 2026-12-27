@@ -6,17 +6,17 @@
 //! the feet ended up. No Bevy.
 //!
 //! `levels/ledges.ron` is a framework copy of the game's test level
-//! (`bevyrrowind/levels/ledges.ron`; the game's tests check they agree).
+//! (`scrib/levels/ledges.ron`; the game's tests check they agree).
 
 use std::sync::Arc;
 
 use glam::Vec3;
-use sf_controller::{
+use ol_controller::{
     Affordance, CollisionMesh, ContextHit, ContextParams, ContextProbes, ContextQuery, ContextRequest, Gait, KinematicMover,
     Locomotion, LocomotionIntent, MoveInput, MoverParams, RootMotion, StaticShape, StaticWorld, SurfaceId,
 };
-use sf_coords::{WorldPos, WorldTransform};
-use sf_level::{Level, Object};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_level::{Level, Object};
 
 const LEDGES: &str = include_str!("levels/ledges.ron");
 const DT: f32 = 1.0 / 60.0;
@@ -149,7 +149,7 @@ fn ledges_obstacles_classify_by_height_and_depth() {
     let mut kinds = Vec::new();
     for (name, dir) in obstacles {
         let o = course.object(name);
-        let sf_level::Shape::Box { size } = o.shape else { panic!("{name} is a box") };
+        let ol_level::Shape::Box { size } = o.shape else { panic!("{name} is a box") };
         let along = (size * dir).length();
         let start = o.at - dir * (0.5 * along + 2.5);
         let mut sim = Sim::at(&course, start, dir);

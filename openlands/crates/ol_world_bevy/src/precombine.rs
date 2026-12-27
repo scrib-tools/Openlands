@@ -5,7 +5,7 @@
 //! level and material part). Members still activate (colliders, scripts).
 //!
 //! The asset type lives here so this crate stays free of the bake's types: a
-//! content-side plugin (`sf_lod_bevy`) registers a loader producing it and
+//! content-side plugin (`ol_lod_bevy`) registers a loader producing it and
 //! inserts [`Precombines`] with the asset path of a cell. Without the resource,
 //! or with [`StreamingConfig::precombine`](crate::StreamingConfig) off,
 //! nothing changes. A cell whose precombine is missing, failed to load, or
@@ -17,10 +17,10 @@ use bevy_asset::Asset;
 use bevy_ecs::prelude::*;
 use bevy_math::IVec3;
 use bevy_reflect::TypePath;
-use sf_coords::WorldPos;
-use sf_model::{LodRange, LodScreen};
-use sf_model_bevy::CookedModelAsset;
-use sf_world::{PlacementId, WorldspaceId};
+use ol_coords::WorldPos;
+use ol_model::{LodRange, LodScreen};
+use ol_model_bevy::CookedModelAsset;
+use ol_world::{PlacementId, WorldspaceId};
 
 /// A cell's merged statics, by size bucket.
 #[derive(Asset, TypePath, Debug)]

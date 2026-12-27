@@ -1,7 +1,7 @@
 //! Start places over a made-up office with two doors out, and an attic with none.
 
-use sf_records::RecordFormat;
-use sf_vfs::{MemSource, Vfs};
+use ol_records::RecordFormat;
+use ol_vfs::{MemSource, Vfs};
 use tes3::esp::{Cell, CellFlags, Door, FileType, Header, Plugin, Reference, TES3Object, TravelDestination};
 
 use super::*;
@@ -36,7 +36,7 @@ fn db(layers: &[&str]) -> RecordDb {
     register_kinds(&mut db).unwrap();
     for (i, text) in layers.iter().enumerate() {
         let source = db.add_source(format!("mod {i}"), &[]);
-        let outcome = sf_records::apply_record_file(&mut db, source, text, RecordFormat::Ron).unwrap();
+        let outcome = ol_records::apply_record_file(&mut db, source, text, RecordFormat::Ron).unwrap();
         assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
     }
     db

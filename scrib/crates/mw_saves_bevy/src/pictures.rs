@@ -1,4 +1,4 @@
-//! The save list's pictures: each listed save's `sf/thumbnail` (`sf_save_bevy::read_picture`), read and decoded on the IO
+//! The save list's pictures: each listed save's `sf/thumbnail` (`ol_save_bevy::read_picture`), read and decoded on the IO
 //! pool, only that section of the file, once while the screen is open. The rows are there at once and get their picture
 //! when it comes; closing the screen frees them. Nothing is read with `save.thumbnail.on` off.
 
@@ -11,8 +11,8 @@ use bevy_ecs::prelude::*;
 use bevy_image::Image;
 use bevy_tasks::futures_lite::future;
 use bevy_tasks::{IoTaskPool, Task, TaskPool};
-use sf_save_bevy::{Picture, SaveConfig, SaveStorage, read_picture};
-use sf_ui_screens::{SaveLoadModel, SaveLoadRow, SaveLoadScreen};
+use ol_save_bevy::{Picture, SaveConfig, SaveStorage, read_picture};
+use ol_ui_screens::{SaveLoadModel, SaveLoadRow, SaveLoadScreen};
 use wgpu_types::{Extent3d, TextureDimension, TextureFormat};
 
 use crate::menu::Folder;
@@ -122,10 +122,10 @@ mod tests {
     use std::time::{Duration, Instant};
 
     use bevy_app::prelude::*;
-    use sf_save_bevy::sf_save::{ReadSeek, SaveFile, SaveFs, SaveReason, SectionKey, StdFs};
-    use sf_save_bevy::{SaveConfig, SaveDone, SavePictures, SaveRequest, SaveStorage, SfSavePlugin};
-    use sf_ui_bevy::{ScreenStackRes, UiRegistryRes};
-    use sf_ui_screens::{SaveLoadEvent, SaveLoadMode};
+    use ol_save_bevy::ol_save::{ReadSeek, SaveFile, SaveFs, SaveReason, SectionKey, StdFs};
+    use ol_save_bevy::{SaveConfig, SaveDone, SavePictures, SaveRequest, SaveStorage, OlSavePlugin};
+    use ol_ui_bevy::{ScreenStackRes, UiRegistryRes};
+    use ol_ui_screens::{SaveLoadEvent, SaveLoadMode};
 
     use super::*;
     use crate::menu::{DeferLoads, OpenSaveLoad, SaveList};
@@ -217,7 +217,7 @@ mod tests {
         let reads = Reads::default();
         let config = SaveConfig { root: root.to_owned(), background: false, ..SaveConfig::default() };
         app.insert_resource(SaveStorage(Arc::new(CountingFs(reads.clone()))));
-        app.add_plugins(SfSavePlugin { config });
+        app.add_plugins(OlSavePlugin { config });
         app.init_resource::<UiRegistryRes>().init_resource::<ScreenStackRes>().init_resource::<Assets<Image>>();
         app.add_message::<SaveLoadEvent>();
         crate::menu::add(&mut app);

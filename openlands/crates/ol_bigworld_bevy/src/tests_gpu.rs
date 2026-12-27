@@ -5,7 +5,7 @@
 //! impostors covers what the near trees' meshes cover, in their colours, and nothing else. A cooked model is drawn at each of
 //! its levels and pictured, the holes of its leaves open.
 //!
-//! `cargo test -p sf_bigworld_bevy --lib tests_gpu -- --ignored --nocapture`: needs a GPU adapter, opens no window.
+//! `cargo test -p ol_bigworld_bevy --lib tests_gpu -- --ignored --nocapture`: needs a GPU adapter, opens no window.
 
 use std::sync::Arc;
 
@@ -24,13 +24,13 @@ use bevy::render::view::Msaa;
 use bevy::render::{RenderApp, RenderPlugin};
 use bevy::window::ExitCondition;
 use bevy::winit::WinitPlugin;
-use sf_bigworld::{Instance, InstanceSource, TileKey, canopy_math};
+use ol_bigworld::{Instance, InstanceSource, TileKey, canopy_math};
 use bevy::shader::Shader;
-use sf_lod_bevy::DEPTH_EQUAL_MAIN_DEF;
-use sf_model::{CookedLod, CookedModel, CookedSubmesh, Vertex};
-use sf_terrain_bevy::{CanopyLayer, TerrainCamera, TerrainDebug, TerrainPlugin, TerrainStats, TerrainWorld};
-use sf_tunables_bevy::sf_tunables::SetBy;
-use sf_tunables_bevy::{SetTunable, TunablesPlugin};
+use ol_lod_bevy::DEPTH_EQUAL_MAIN_DEF;
+use ol_model::{CookedLod, CookedModel, CookedSubmesh, Vertex};
+use ol_terrain_bevy::{CanopyLayer, TerrainCamera, TerrainDebug, TerrainPlugin, TerrainStats, TerrainWorld};
+use ol_tunables_bevy::ol_tunables::SetBy;
+use ol_tunables_bevy::{SetTunable, TunablesPlugin};
 
 use crate::impostor::TreeImpostors;
 use crate::{CanopyForest, CanopyPlugin, CanopyStats, NearTreesPlugin, NearTreesSettings, NearTreesStats};
@@ -70,7 +70,7 @@ fn app(land: Land, density_per_ha: f32, eye: Vec3, at: Vec3) -> App {
 fn app_with(land: Land, density_per_ha: f32, eye: Vec3, at: Vec3, more: impl FnOnce(&mut App)) -> App {
     let land = Arc::new(land);
     // Steady and from the left; the trees stand still in it unless a test asks.
-    let wind = sf_wind_bevy::sf_wind::Wind { velocity: Vec2::new(10.0, 0.0), gustiness: 0.0, ..default() };
+    let wind = ol_wind_bevy::ol_wind::Wind { velocity: Vec2::new(10.0, 0.0), gustiness: 0.0, ..default() };
     let mut app = App::new();
     app.add_plugins(
         DefaultPlugins
@@ -80,7 +80,7 @@ fn app_with(land: Land, density_per_ha: f32, eye: Vec3, at: Vec3, more: impl FnO
             .disable::<PipelinedRenderingPlugin>(),
     )
     .add_plugins((TunablesPlugin, TerrainPlugin::default(), CanopyPlugin, NearTreesPlugin, TreeImpostorsPlugin))
-    .add_plugins(sf_wind_bevy::WindPlugin { wind, settings: sf_wind_bevy::sf_wind::WindSettings { swirl: 0.0, ..default() } })
+    .add_plugins(ol_wind_bevy::WindPlugin { wind, settings: ol_wind_bevy::ol_wind::WindSettings { swirl: 0.0, ..default() } })
     .insert_resource(RenderErrorHandler(|error, _, _| panic!("render error: {error:?}")))
     .insert_resource(TerrainWorld::new(land.clone()))
     .insert_resource(CanopyForest { source: Arc::new(Woods { land, density_per_ha }), species: Woods::species(), models: Vec::new() })
@@ -368,7 +368,7 @@ fn a_block_of_impostors_covers_what_the_meshes_cover() {
     assert_eq!(app.world().resource::<TreeImpostorsStats>().drawn, trees.len());
     let cards = picture(&mut app, false);
 
-    let shader = app.world().resource::<AssetServer>().load::<Shader>("embedded://sf_bigworld_bevy/shaders/tree_impostor.wesl").id();
+    let shader = app.world().resource::<AssetServer>().load::<Shader>("embedded://ol_bigworld_bevy/shaders/tree_impostor.wesl").id();
     let mut main = (0, 0);
     for p in app.sub_app(RenderApp).world().resource::<PipelineCache>().pipelines() {
         let PipelineDescriptor::RenderPipelineDescriptor(d) = &p.descriptor else { continue };
@@ -474,20 +474,20 @@ fn leafy() -> CookedModel {
     };
     let leaves = |n: usize| -> Vec<_> { [0.0_f32, 60.0, 120.0].iter().take(n).map(|d| card(d.to_radians(), (4.0, 10.0), 6.0)).collect() };
     let trunk = [card(0.0, (0.0, 5.0), 0.6), card(1.5, (0.0, 5.0), 0.6)];
-    let look = |name: &str, base_color, alpha, texture: Option<&str>| sf_model::Material {
+    let look = |name: &str, base_color, alpha, texture: Option<&str>| ol_model::Material {
         name: name.into(),
         base_color,
         alpha,
         base_color_texture: texture.map(Into::into),
         double_sided: true,
-        ..sf_model::Material::default()
+        ..ol_model::Material::default()
     };
     CookedModel {
-        bounds: sf_model::Aabb { min: [-3.0, 0.0, -3.0], max: [3.0, 10.0, 3.0] },
+        bounds: ol_model::Aabb { min: [-3.0, 0.0, -3.0], max: [3.0, 10.0, 3.0] },
         has_normals: true,
         has_uvs: true,
         has_colors: false,
-        materials: vec![look("trunk", [0.3, 0.1, 0.05, 1.0], sf_model::AlphaMode::Opaque, None), look("leaves", [1.0; 4], sf_model::AlphaMode::Mask(0.5), Some("leaves"))],
+        materials: vec![look("trunk", [0.3, 0.1, 0.05, 1.0], ol_model::AlphaMode::Opaque, None), look("leaves", [1.0; 4], ol_model::AlphaMode::Mask(0.5), Some("leaves"))],
         lods: vec![
             CookedLod { error: 0.0, submeshes: vec![part(0, &trunk), part(1, &leaves(3))] },
             CookedLod { error: 0.5, submeshes: vec![part(0, &trunk), part(1, &leaves(2))] },
@@ -506,7 +506,7 @@ fn a_cooked_tree_is_drawn_near_and_far_with_its_holes() {
     // Eight by eight squares, every other one open or, for comparison, all closed.
     let texture = |open: bool| {
         let texel = |i: u32| [40, 160, 30, if open && (i % 64 / 8 + i / 64 / 8).is_multiple_of(2) { 0 } else { 255 }];
-        sf_lod::TextureImage { width: 64, height: 64, rgba: (0..64 * 64).flat_map(texel).collect() }
+        ol_lod::TextureImage { width: 64, height: 64, rgba: (0..64 * 64).flat_map(texel).collect() }
     };
     let tree = |app: &mut App, open: bool| {
         let parts = TreeParts::from_cooked("leafy", &leafy(), (0.0, None), |_| Some(texture(open))).expect("a tree");
@@ -601,27 +601,27 @@ fn bushy(round: bool) -> CookedModel {
         })
         .collect();
     let trunk: Vec<_> = [Vec3::X, Vec3::Z, Vec3::NEG_X, Vec3::NEG_Z].map(|out| card(out * 0.3 + Vec3::Y * 2.5, out, Vec2::new(0.3, 2.5), false)).into();
-    let look = |name: &str, base_color, alpha, texture: Option<&str>| sf_model::Material {
+    let look = |name: &str, base_color, alpha, texture: Option<&str>| ol_model::Material {
         name: name.into(),
         base_color,
         alpha,
         base_color_texture: texture.map(Into::into),
         double_sided: texture.is_some(),
-        ..sf_model::Material::default()
+        ..ol_model::Material::default()
     };
     CookedModel {
-        bounds: sf_model::Aabb { min: [-4.0, 0.0, -4.0], max: [4.0, 11.0, 4.0] },
+        bounds: ol_model::Aabb { min: [-4.0, 0.0, -4.0], max: [4.0, 11.0, 4.0] },
         has_normals: true,
         has_uvs: true,
         has_colors: false,
-        materials: vec![look("trunk", [0.3, 0.1, 0.05, 1.0], sf_model::AlphaMode::Opaque, None), look("leaves", [1.0; 4], sf_model::AlphaMode::Mask(0.5), Some("leaves"))],
+        materials: vec![look("trunk", [0.3, 0.1, 0.05, 1.0], ol_model::AlphaMode::Opaque, None), look("leaves", [1.0; 4], ol_model::AlphaMode::Mask(0.5), Some("leaves"))],
         lods: vec![CookedLod { error: 0.0, submeshes: vec![part(0, &trunk), part(1, &leaves)] }],
     }
 }
 
 /// [`bushy`] with its materials as assets of `app`, and what it measures.
-fn bushy_model(app: &mut App, round: bool) -> (sf_bigworld::CanopySpecies, crate::TreeModel) {
-    let texture = sf_lod::TextureImage {
+fn bushy_model(app: &mut App, round: bool) -> (ol_bigworld::CanopySpecies, crate::TreeModel) {
+    let texture = ol_lod::TextureImage {
         width: 64,
         height: 64,
         rgba: (0..64 * 64_u32).flat_map(|i| [60, 130, 40, if (i % 64 / 8 + i / 64 / 8) % 3 == 0 { 0 } else { 255 }]).collect(),
@@ -740,9 +740,9 @@ fn cards_answer_the_sun_as_the_meshes_do() {
 #[ignore = "needs a GPU adapter"]
 #[allow(clippy::cast_precision_loss, reason = "counts of pixels")]
 fn rain_darkens_a_mesh_and_its_card_alike() {
-    use sf_surface_bevy::{SurfaceWeatherCamera, SurfaceWeatherPlugin};
-    use sf_weather_bevy::{WeatherSite, WorldSurface};
-    let climate = sf_weather::ClimateIx(0);
+    use ol_surface_bevy::{SurfaceWeatherCamera, SurfaceWeatherPlugin};
+    use ol_weather_bevy::{WeatherSite, WorldSurface};
+    let climate = ol_weather::ClimateIx(0);
     let (eye, at) = (Vec3::new(128.0, 40.0, 60.0), Vec3::new(128.0, 5.0, -66.0));
     let land = || Land::new(0.0, (DVec2::new(9000.0, 9000.0), 10.0));
     let mut app = app_with(land(), 60.0, eye, at, |app| {
@@ -767,7 +767,7 @@ fn rain_darkens_a_mesh_and_its_card_alike() {
     set(&mut app, "bigworld.impostor.mesh_light", "true");
     let rain = |app: &mut App, wet: f32| {
         let mut surface = app.world_mut().resource_mut::<WorldSurface>();
-        surface.state.set_climate(climate, sf_surface::Channel::Wet, wet);
+        surface.state.set_climate(climate, ol_surface::Channel::Wet, wet);
         surface.touch();
         picture(app, false)
     };

@@ -8,7 +8,7 @@
 //! Presentation only: nothing in the game may read an adapted exposure.
 
 use serde::{Deserialize, Serialize};
-use sf_tunables::{AnyDef, Def, Group, Net, Scope, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Group, Net, Scope, Source, Unit, def};
 
 use crate::fill::NIGHT_DEG;
 
@@ -193,7 +193,7 @@ pub const COMPENSATION: Def<f32> = post(
         .source(Source::Industry("UE `Exposure Compensation` (PostProcessSettings::AutoExposureBias), a camera's EV compensation dial")),
 );
 
-/// This module's tunables; `sf_sky_bevy`'s `SkyPlugin` binds them.
+/// This module's tunables; `ol_sky_bevy`'s `SkyPlugin` binds them.
 pub const TUNABLES: &[&dyn AnyDef] = &[
     &MODE,
     &FIXED,

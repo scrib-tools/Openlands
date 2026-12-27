@@ -1,12 +1,12 @@
 //! The region raster (`map.regions`): a `u16` region index per reveal cell, and the runtime lookup
-//! that gives `sf_map` its [`RegionRaster`] over baked data.
+//! that gives `ol_map` its [`RegionRaster`] over baked data.
 
 use std::collections::HashMap;
 
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
-use sf_map::{MapLayerId, RegionRaster};
-use sf_records::RecordId;
+use ol_map::{MapLayerId, RegionRaster};
+use ol_records::RecordId;
 
 /// Format version of [`RegionCells`] (a change re-bakes through the step version).
 pub const REGIONS_FORMAT: u32 = 1;
@@ -50,7 +50,7 @@ impl RegionCells {
     }
 }
 
-/// The baked rasters of every layer, as `sf_map` reads them: reveals of shape `Region` stamp exactly
+/// The baked rasters of every layer, as `ol_map` reads them: reveals of shape `Region` stamp exactly
 /// the cells the raster holds.
 #[derive(Clone, Debug, Default)]
 pub struct BakedRegions {

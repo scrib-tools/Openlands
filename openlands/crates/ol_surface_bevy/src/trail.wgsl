@@ -3,9 +3,9 @@
 // vectors read both). Per texel: keep last frame's value if it held the same world texel (else it
 // entered the ring: 0), refill it, stamp it (Min on R, Max on G), cap the lip, and merge the
 // deformer capture into B (S1a, Min: the ceiling the raised cover stands under), and decay and stamp
-// the press in A (GC-T1, Max; the capture's too, GC-T2b, spread around the body, GC-T3). The CPU twins are `sf_surface::trail` (`TrailPass::run`,
+// the press in A (GC-T1, Max; the capture's too, GC-T2b, spread around the body, GC-T3). The CPU twins are `ol_surface::trail` (`TrailPass::run`,
 // `texel_update`; `TrailPass::run_ceiling`; `TrailPass::run_press`, `press_update`) and
-// `sf_surface::deform` (`convert`, `GroundGrid::at`, `Capture::texel_of`); constants come in the
+// `ol_surface::deform` (`convert`, `GroundGrid::at`, `Capture::texel_of`); constants come in the
 // uniform.
 
 struct Stamp {
@@ -34,7 +34,7 @@ struct TrailParams {
     /// x: ground step (m); y: ground edge (samples); z: the capture's press height (m, GC-T2b;
     /// 0 = the capture presses nothing); w: the press spread (m, GC-T3; 0 = under the body only).
     ground: vec4<f32>,
-    /// The press (A, GC-T1; `sf_surface::trail::Press`): x decay released this pass (s; 0 none),
+    /// The press (A, GC-T1; `ol_surface::trail::Press`): x decay released this pass (s; 0 none),
     /// y recovery time (s), z a stamp's press radius (m), w the floor it snaps to 0 under.
     press: vec4<f32>,
     stamps: array<Stamp, 64>,
@@ -52,7 +52,7 @@ fn wrap(a: vec2<i32>, n: i32) -> vec2<i32> {
     return ((a % n) + n) % n;
 }
 
-/// `sf_surface::trail::profile`: (depression share, lip share) at normalised radius `r`.
+/// `ol_surface::trail::profile`: (depression share, lip share) at normalised radius `r`.
 fn profile(r: f32) -> vec2<f32> {
     let dep = 1.0 - smoothstep(1.0 - p.shape.w, 1.0, r);
     let x = (r - 1.0) / p.shape.z;
@@ -60,7 +60,7 @@ fn profile(r: f32) -> vec2<f32> {
     return vec2(dep, lip);
 }
 
-/// `sf_surface::deform::GroundGrid::at`: the ground (render Y) at render XZ `q`, bilinear,
+/// `ol_surface::deform::GroundGrid::at`: the ground (render Y) at render XZ `q`, bilinear,
 /// clamped at the grid's edge.
 fn ground_at(q: vec2<f32>) -> f32 {
     let last = p.ground.y - 1.0;
@@ -94,7 +94,7 @@ fn captured(q: vec2<f32>) -> vec2<f32> {
     return vec2(1.0, bottom - ground_at(q));
 }
 
-/// `sf_surface::deform::Capture::value_at`: the capture's B value (≤ 0, 0 = no deformer), the
+/// `ol_surface::deform::Capture::value_at`: the capture's B value (≤ 0, 0 = no deformer), the
 /// height clamped to the ceiling reference (`deform::convert`).
 fn captured_ceiling(c: vec2<f32>) -> f32 {
     let h = p.slab.y;
@@ -104,7 +104,7 @@ fn captured_ceiling(c: vec2<f32>) -> f32 {
     return clamp(c.y - h, -h, 0.0);
 }
 
-/// `sf_surface::deform::Capture::press_at` (GC-T2b): the capture's press (A, 0..1): 1 on the
+/// `ol_surface::deform::Capture::press_at` (GC-T2b): the capture's press (A, 0..1): 1 on the
 /// ground, 0 from the press height up (`deform::press_of`).
 fn captured_press(c: vec2<f32>) -> f32 {
     let h = p.ground.z;
@@ -114,7 +114,7 @@ fn captured_press(c: vec2<f32>) -> f32 {
     return 1.0 - smoothstep(0.0, h, c.y);
 }
 
-/// `sf_surface::deform::SPREAD_TAPS`, `SPREAD_REACH` (GC-T3): the spread's sampling layout.
+/// `ol_surface::deform::SPREAD_TAPS`, `SPREAD_REACH` (GC-T3): the spread's sampling layout.
 // tunables: const (a sampling layout: the GC-T3 budget of 24 capture fetches per ring texel; the spread tunable sets its reach)
 const SPREAD_TAPS: u32 = 24u;
 // tunables: const (a sampling layout: where the smoothstep weight drops under 0.1)
@@ -122,7 +122,7 @@ const SPREAD_REACH: f32 = 0.8;
 // tunables: const (maths)
 const GOLDEN_ANGLE: f32 = 2.3999632;
 
-/// `sf_surface::deform::spread_tap`: tap `i` of the spread at unit spread, a golden-angle (Vogel)
+/// `ol_surface::deform::spread_tap`: tap `i` of the spread at unit spread, a golden-angle (Vogel)
 /// disk even in area out to `SPREAD_REACH`; tap 0 the centre.
 fn spread_tap(i: u32) -> vec2<f32> {
     let r = SPREAD_REACH * sqrt(f32(i) / f32(SPREAD_TAPS - 1u));
@@ -136,7 +136,7 @@ fn in_capture(q: vec2<f32>) -> bool {
     return all(t >= vec2(0)) && all(t < vec2(i32(p.counts.w)));
 }
 
-/// `sf_surface::deform::Capture::spread_press_at` (GC-T3): the max over the spread's taps of the
+/// `ol_surface::deform::Capture::spread_press_at` (GC-T3): the max over the spread's taps of the
 /// capture's press there × `1 - smoothstep(0, spread, tap distance)`; `c` is the capture at `q`
 /// (tap 0). Spread 0: `captured_press(c)` exactly. Taps outside the window read 0.
 fn captured_spread(q: vec2<f32>, c: vec2<f32>) -> f32 {

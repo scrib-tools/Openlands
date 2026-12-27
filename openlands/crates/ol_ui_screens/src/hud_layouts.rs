@@ -1,10 +1,10 @@
 //! The arrangements of the HUD as the choices of the options screen ([`HUD_LAYOUTS`], the row `ui.hud.layout`); what is
-//! picked is followed in `sf_ui_bevy::hud_layout`.
+//! picked is followed in `ol_ui_bevy::hud_layout`.
 
 use bevy_ecs::prelude::*;
 use bevy_log::warn;
-use sf_ui::{HUD_LAYOUT_ACTIVE, HUD_LAYOUTS, SettingOption, SettingValue};
-use sf_ui_bevy::{HudLayout, UiLocalizer, UiSettingsStore};
+use ol_ui::{HUD_LAYOUT_ACTIVE, HUD_LAYOUTS, SettingOption, SettingValue};
+use ol_ui_bevy::{HudLayout, UiLocalizer, UiSettingsStore};
 
 use crate::theme::{missing, name};
 
@@ -41,8 +41,8 @@ pub(crate) fn offer_layouts(layout: Res<HudLayout>, localizer: Option<Res<UiLoca
 #[cfg(test)]
 mod tests {
     use bevy_app::{App, Update};
-    use sf_records::{RecordDb, RecordFormat, apply_record_file};
-    use sf_ui::{SettingsStore, UiRegistry};
+    use ol_records::{RecordDb, RecordFormat, apply_record_file};
+    use ol_ui::{SettingsStore, UiRegistry};
 
     use super::*;
 
@@ -50,7 +50,7 @@ mod tests {
 
     fn records(rows: &str) -> RecordDb {
         let mut db = RecordDb::new();
-        sf_ui::register_kinds(&mut db).unwrap();
+        ol_ui::register_kinds(&mut db).unwrap();
         let source = db.add_source("harbour", &[]);
         let outcome = apply_record_file(&mut db, source, &format!("[{rows}]"), RecordFormat::Ron).unwrap();
         assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);

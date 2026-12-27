@@ -26,9 +26,9 @@ use bevy_math::{Mat4, Vec2, Vec3};
 use bevy_transform::TransformSystems;
 use bevy_transform::components::GlobalTransform;
 use bevy_ui::{BackgroundColor, BorderColor, BorderRadius, Node, PositionType, UiRect, UiScale, UiSystems, UiTargetCamera, Val};
-use sf_action_bevy::ActionBody;
-use sf_camera_bevy::PlayerCamera;
-use sf_ui_bevy::HudPart;
+use ol_action_bevy::ActionBody;
+use ol_camera_bevy::PlayerCamera;
+use ol_ui_bevy::HudPart;
 
 use crate::Combatant;
 use crate::lock::{LockOn, Lockable, aim_over_root};
@@ -75,7 +75,7 @@ impl Default for LockMarkerStyle {
     }
 }
 
-/// The lock-on marker. Needs the camera's `LockOn` mirror (`SfLockOnPlugin`) and the host's UI.
+/// The lock-on marker. Needs the camera's `LockOn` mirror (`OlLockOnPlugin`) and the host's UI.
 pub struct LockMarkerPlugin;
 
 impl Plugin for LockMarkerPlugin {

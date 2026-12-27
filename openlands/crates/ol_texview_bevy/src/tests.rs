@@ -8,9 +8,9 @@ use bevy_asset::{Assets, Handle, RenderAssetUsages};
 use bevy_image::Image;
 use bevy_render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use bevy_ui::widget::ImageNode;
-use sf_console_bevy::sf_console::Level;
-use sf_console_bevy::{ConsolePlugin, ConsoleSubmit, DevConsole};
-use sf_diag_bevy::texview::{DebugTexture, DebugTextureAppExt, DebugTextures};
+use ol_console_bevy::ol_console::Level;
+use ol_console_bevy::{ConsolePlugin, ConsoleSubmit, DevConsole};
+use ol_diag_bevy::texview::{DebugTexture, DebugTextureAppExt, DebugTextures};
 
 use crate::{
     Channel, SampleKind, ShowArgs, Shown, TARGET_MAX, TexCommand, TexView, TexViewFrame, TexViewPlugin, params, parse,

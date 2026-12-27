@@ -8,7 +8,7 @@ use bevy_ecs::system::SystemParam;
 use bevy_enhanced_input::prelude::*;
 use bevy_time::{Time, Virtual};
 use bevy_window::{CursorGrabMode, CursorOptions, PrimaryWindow, Window};
-use sf_action_bevy::PlayerControls;
+use ol_action_bevy::PlayerControls;
 
 /// The virtual clock, stopped and started. One of these per game: a second one knows nothing of the first one's reasons.
 #[derive(SystemParam)]

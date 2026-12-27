@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use glam::{Quat, Vec3};
-use sf_model::{MeshData, MeshSkin};
+use ol_model::{MeshData, MeshSkin};
 
 use super::bind::vectors;
 use super::surface::{Place, Surface, off_edges, open_edges, smooth_normals};

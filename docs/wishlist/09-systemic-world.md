@@ -44,38 +44,38 @@ Little of this area is owner-confirmed in game: the interaction slices are days 
 
 ## Feature table
 
-`sf/` = `superfargoth/crates/`, `mw/` = `bevyrrowind/crates/`. IN is `docs/roadmaps/interaction.md`, LW/A `crime.md`,
+`sf/` = `openlands/crates/`, `mw/` = `scrib/crates/`. IN is `docs/roadmaps/interaction.md`, LW/A `crime.md`,
 E/A effects specs. Size: S days, M 1-2 weeks, L 1-2 months, XL more.
 
 ### Objects and interaction
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
-| Smart-object slots, claims, verbs, prompts, activation gates | UE, RDR2 | built | `sf/sf_interaction(_bevy)`, `mw/mw_interaction_bevy` | V | NPCs use no slot (IN8/AI14) | L | AI |
-| Seats, beds, lean | RDR2 | partial | `sf_interaction_bevy/src/seat.rs`, `rest.rs` | V | sit failed an owner check, fixed, not re-checked; lie and lean wait on clips | M | anim |
-| Swing doors, with sound and saved state | all | built | `sf/sf_interaction/src/door.rs`, `mw_interaction_bevy/src/door*.rs` | V | awaiting owner (IN-33) | S | |
-| Carry, drag, throw | TotK, immersive sims | partial | `sf/sf_physics/src/carry.rs`, `mw_walkers_bevy/src/physics.rs` | V | hold-mouse debug driver; no hands, carry class, furniture (IN35, IN6) | M | clips |
+| Smart-object slots, claims, verbs, prompts, activation gates | UE, RDR2 | built | `sf/ol_interaction(_bevy)`, `mw/mw_interaction_bevy` | V | NPCs use no slot (IN8/AI14) | L | AI |
+| Seats, beds, lean | RDR2 | partial | `ol_interaction_bevy/src/seat.rs`, `rest.rs` | V | sit failed an owner check, fixed, not re-checked; lie and lean wait on clips | M | anim |
+| Swing doors, with sound and saved state | all | built | `sf/ol_interaction/src/door.rs`, `mw_interaction_bevy/src/door*.rs` | V | awaiting owner (IN-33) | S | |
+| Carry, drag, throw | TotK, immersive sims | partial | `sf/ol_physics/src/carry.rs`, `mw_walkers_bevy/src/physics.rs` | V | hold-mouse debug driver; no hands, carry class, furniture (IN35, IN6) | M | clips |
 | Take items, containers, gold, levelled loot | all | built | `mw/mw_rpg_bevy/src/inventory.rs`, `mw_rpg/src/levelled.rs` | V | loose harvest plants only act as containers | | |
-| Equip, drop, weight limit, eat, read | all | partial | `sf_rpg` loadout; `inventory_ui.rs` says not yet | V | only potions can be used | M | 10, 13 |
-| Breakables with stages and spilled contents | TotK, RDR2 | built | `sf_interaction/src/destroy.rs`, `mw_rpg_bevy/src/breakable.rs` | V | no debris in game; awaiting owner (06) | M | meshes |
+| Equip, drop, weight limit, eat, read | all | partial | `ol_rpg` loadout; `inventory_ui.rs` says not yet | V | only potions can be used | M | 10, 13 |
+| Breakables with stages and spilled contents | TotK, RDR2 | built | `ol_interaction/src/destroy.rs`, `mw_rpg_bevy/src/breakable.rs` | V | no debris in game; awaiting owner (06) | M | meshes |
 | Impact damage on props, interaction noise heard by NPCs | immersive sims | built | `impact.rs`, `noise.rs`, `mw_interaction_bevy/src/noise.rs` | V | thrown props don't hurt people (IN36) | M | combat |
-| Bash locks and crates | Skyrim, KCD2 | partial | `sf_interaction/src/bash.rs` + shell | V | no game blow (IN37c) | S | locks |
+| Bash locks and crates | Skyrim, KCD2 | partial | `ol_interaction/src/bash.rs` + shell | V | no game blow (IN37c) | S | locks |
 | Levers, switches, ladders, workstations | all | specced | IN34, IN43, IN42 | D | script activators only | L | clips, nav |
 | Weld, rope, build contraptions | TotK | missing | no spec | D | needs joints, a build UI, net rules | XL | 06 |
-| Per-object persistence | Creation Engine | built | `sf/sf_world/src/overlay.rs` | V | | | |
+| Per-object persistence | Creation Engine | built | `sf/ol_world/src/overlay.rs` | V | | | |
 | Reset, respawn, tidy and repair | Skyrim, KCD2 | specced | IN15, AI24, `world-reactions.md` | D | changes last forever | M | clock |
-| World-change events for reactions | KCD2, RDR2 | partial | `sf_interaction_bevy/src/world_change.rs` | D | no owners filled, no reader | M | 07 |
+| World-change events for reactions | KCD2, RDR2 | partial | `ol_interaction_bevy/src/world_change.rs` | D | no owners filled, no reader | M | 07 |
 
 ### Elements and world rules
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
-| Rule table: element x material -> timed state | BotW | partial | `sf_interaction/src/{rules,states}.rs` | V | no game rule or material records; only tests write `RuleCause` | M | IN41 |
-| Fire spread with wind, rain and budgets | Far Cry 2, BotW | partial | `sf_interaction/src/fire.rs` + shell | V | game feeds no weather, wetness, zones or ignition: nothing burns | M | IN41 |
+| Rule table: element x material -> timed state | BotW | partial | `ol_interaction/src/{rules,states}.rs` | V | no game rule or material records; only tests write `RuleCause` | M | IN41 |
+| Fire spread with wind, rain and budgets | Far Cry 2, BotW | partial | `ol_interaction/src/fire.rs` + shell | V | game feeds no weather, wetness, zones or ignition: nothing burns | M | IN41 |
 | Flames, smoke, char visuals | Far Cry 2 | missing | host presentation (IN39f) | D/V | fire would be invisible | M | VFX (01) |
 | Ground and grass fire, scorch, regrowth | Far Cry 2 | specced | IN40 burn grid | V (absent) | | M | 03 |
-| Snuff and relight lamps; darkness matters | Thief | partial | `sf_interaction/src/light.rs`, `mw_interaction_bevy/src/light.rs` | V | **NPC sight ignores a snuffed lamp:** it reads the record's on flag (`mw_walkers_bevy/src/light_inputs.rs:335`), no game code reads `GameplayLights`; awaiting owner; no NPC relights | S | AI sight, AI27 |
-| Water wets, douses | BotW | partial | `Wet` state; wetness is a host closure | V | closure unset | S | `sf_surface` |
+| Snuff and relight lamps; darkness matters | Thief | partial | `ol_interaction/src/light.rs`, `mw_interaction_bevy/src/light.rs` | V | **NPC sight ignores a snuffed lamp:** it reads the record's on flag (`mw_walkers_bevy/src/light_inputs.rs:335`), no game code reads `GameplayLights`; awaiting owner; no NPC relights | S | AI sight, AI27 |
+| Water wets, douses | BotW | partial | `Wet` state; wetness is a host closure | V | closure unset | S | `ol_surface` |
 | Electricity, ice, oil and pools, steam, wind as element | BotW, BG3 | missing | "later rows" in the world-rules spec | D/V | | L | tag grid, water |
 | Temperature (cold, heat) on bodies | BotW | missing | no spec | D | | M | weather |
 
@@ -83,7 +83,7 @@ E/A effects specs. Size: S days, M 1-2 weeks, L 1-2 months, XL more.
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
-| Effect instances, durations, stacking, saves | UE GAS | built | `sf/sf_effects(_bevy)`, `mw/mw_effects` | V | no tags or immunity | | |
+| Effect instances, durations, stacking, saves | UE GAS | built | `sf/ol_effects(_bevy)`, `mw/mw_effects` | V | no tags or immunity | | |
 | Potions | all | built | `mw_rpg_bevy/src/item_use.rs` | V | no sound | S | |
 | Casting | Morrowind | partial | `mw_rpg_bevy/src/cast.rs` | V | console only, self and touch; bolts logged and dropped | M | A5b, C8 |
 | Enchanted items, scrolls, ingredients, diseases | Morrowind | specced | E5, A6-A7 | D | | M | equip |
@@ -94,9 +94,9 @@ E/A effects specs. Size: S days, M 1-2 weeks, L 1-2 months, XL more.
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
-| Barter, disposition, persuasion, restocking purses | Morrowind | partial | `sf/sf_rpg/src/service/`, `mw_rpg_bevy/src/dialogue/{services,trade_screen}.rs` | V | untested in game | S | owner |
+| Barter, disposition, persuasion, restocking purses | Morrowind | partial | `sf/ol_rpg/src/service/`, `mw_rpg_bevy/src/dialogue/{services,trade_screen}.rs` | V | untested in game | S | owner |
 | Training, travel, spell buying, repair | Morrowind, RDR2 | partial | `mw_rpg/src/training.rs`; `travel.md`, `services.md` | V | training only | M | |
-| Alchemy, enchanting, soul gems, spellmaking | Morrowind, KCD2 | specced | `crafting.md` CR1-CR4, A0-A8; no `sf_crafting` | V | | L | E5 |
+| Alchemy, enchanting, soul gems, spellmaking | Morrowind, KCD2 | specced | `crafting.md` CR1-CR4, A0-A8; no `ol_crafting` | V | | L | E5 |
 | Recipes, smithing, cooking, upgrades | KCD2, Elden Ring | missing | recipe kind sketched only | D | | L | crafting |
 | Gathering, skinning, quality, fishing, farming | RDR2, Crimson Desert | missing | no spec | D | | L | 07 |
 | Supply and demand, regional prices, caravans | KCD2-class sims | missing | economy listed as an AI non-goal | D | prices ignore the world | L | AI tiers |
@@ -109,10 +109,10 @@ E/A effects specs. Size: S days, M 1-2 weeks, L 1-2 months, XL more.
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
 | Locks, keys, traps, lockpicking | Skyrim, KCD2 | specced | `crime-locks.md`, LW3, LW11, A0, A5 | V | lock level only feeds nav links; no Use gate for doors or chests | M | A0 |
-| Ownership, stolen goods, fences | KCD2 | specced | LW1, A1; `sf_crime` holds stealth only | V | everything is free to take | M | A0 |
+| Ownership, stolen goods, fences | KCD2 | specced | LW1, A1; `ol_crime` holds stealth only | V | everything is free to take | M | A0 |
 | Witnesses, reports, bounty per jurisdiction, arrest, jail | RDR2, KCD2, CP2077 | specced | `crime.md` Stages 3-5 (see 07) | V | | L | AI |
 | Pickpocket, trespass, frisk, disguise | KCD2 | specced | LW16-LW20 | D | | M | LW9 |
-| Rules as data a mod can add | Creation Engine | partial | `sf_records` values; `rule-hooks.md` (Luau) | D | rule hooks unbuilt, jobs-as-TOML specced | M | mods (14) |
+| Rules as data a mod can add | Creation Engine | partial | `ol_records` values; `rule-hooks.md` (Luau) | D | rule hooks unbuilt, jobs-as-TOML specced | M | mods (14) |
 
 ## Christmas list
 

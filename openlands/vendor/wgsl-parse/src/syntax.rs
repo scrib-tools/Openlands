@@ -119,7 +119,7 @@ pub struct ImportStatement {
 /// WESL imports extension
 #[cfg_attr(feature = "tokrepr", derive(TokRepr))]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-// superfargoth patch (webgpu-tools/wesl-rs#320): `PartialOrd, Ord`, for the `BTreeMap` key in wesl.
+// openlands patch (webgpu-tools/wesl-rs#320): `PartialOrd, Ord`, for the `BTreeMap` key in wesl.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, IsVariant)]
 pub enum PathOrigin {
     /// Import relative to the current package root, starting with 'package::'.
@@ -133,7 +133,7 @@ pub enum PathOrigin {
 /// WESL imports extension
 #[cfg_attr(feature = "tokrepr", derive(TokRepr))]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-// superfargoth patch (webgpu-tools/wesl-rs#320): `PartialOrd, Ord`, for the `BTreeMap` key in wesl.
+// openlands patch (webgpu-tools/wesl-rs#320): `PartialOrd, Ord`, for the `BTreeMap` key in wesl.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct ModulePath {
     pub origin: PathOrigin,

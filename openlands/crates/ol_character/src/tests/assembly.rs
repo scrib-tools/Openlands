@@ -2,7 +2,7 @@
 //! shape targets bake to exactly the runtime morph, memory before/after.
 
 use glam::{Mat4, Vec3};
-use sf_model::{Cooked, CookSettings, CookedSkinned, Material, MeshData, MeshSkin, Model, MorphKind, MorphTarget, Node, SkinJoint, cook};
+use ol_model::{Cooked, CookSettings, CookedSkinned, Material, MeshData, MeshSkin, Model, MorphKind, MorphTarget, Node, SkinJoint, cook};
 
 use crate::*;
 
@@ -113,7 +113,7 @@ fn merged_outfit_carries_no_morph_data() {
 
     // A node filter keeps only the body grid.
     let filter = BodyPart {
-        model: sf_vfs::VfsPath::new("meshes/body.glb").unwrap(),
+        model: ol_vfs::VfsPath::new("meshes/body.glb").unwrap(),
         slot: SlotId(0),
         kind: PartKind::Skinned,
         node_filter: Some("mesh0".into()),

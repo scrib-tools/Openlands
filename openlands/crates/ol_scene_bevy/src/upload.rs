@@ -32,7 +32,7 @@ use bevy_render::MainWorld;
 use bevy_render::render_resource::encase::StorageBuffer;
 use bevy_render::renderer::RenderQueue;
 use bevy_render::sync_world::MainEntity;
-use sf_scene::BatchId;
+use ol_scene::BatchId;
 
 use crate::residency::{BatchZeroFill, SceneUploads};
 
@@ -60,7 +60,7 @@ impl BatchSlotWrite {
 
 /// A table row's cell-relative affine rows (`StaticInstance::transform`, already the affine
 /// transpose `GpuMeshInstance` takes, B3/B4 brief §2.3) placed in render space: `offset` is the
-/// cell origin in the render frame (`sf_scene::cell_offset`), added to the translation lanes.
+/// cell origin in the render frame (`ol_scene::cell_offset`), added to the translation lanes.
 pub fn gpu_instance(rows: [[f32; 4]; 3], offset: Vec3, active: bool) -> GpuMeshInstance {
     let row = |r: [f32; 4], t: f32| Vec4::new(r[0], r[1], r[2], r[3] + t);
     let [r0, r1, r2] = rows;
@@ -85,7 +85,7 @@ pub fn inactive_instance() -> GpuMeshInstance {
 pub fn instance_bytes(instances: &[GpuMeshInstance]) -> Vec<u8> {
     let mut buffer = StorageBuffer::new(Vec::with_capacity(instances.len() * SLOT_LEN));
     if let Err(e) = buffer.write(instances) {
-        log::error!("sf_scene_bevy: encoding {} batch slots: {e}", instances.len());
+        log::error!("ol_scene_bevy: encoding {} batch slots: {e}", instances.len());
     }
     buffer.into_inner()
 }
@@ -175,7 +175,7 @@ pub fn publish_scene(
         let end = u64::from(run.first_slot) + run_writes.len() as u64;
         if end > u64::from(reservation.max_capacity()) {
             log::error!(
-                "sf_scene_bevy: batch {} slots {}..{end} are past its capacity {}; not written",
+                "ol_scene_bevy: batch {} slots {}..{end} are past its capacity {}; not written",
                 run_writes[0].batch,
                 run.first_slot,
                 reservation.max_capacity()

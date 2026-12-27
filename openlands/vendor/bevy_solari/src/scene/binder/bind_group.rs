@@ -311,7 +311,7 @@ pub fn prepare_raytracing_scene_bind_group(
     );
     bindings.bind_group = None;
 
-    // superfargoth patch: the bind group exists without lights too (probe GI traces lightless
+    // openlands patch: the bind group exists without lights too (probe GI traces lightless
     // interiors); Solari's lighting and path tracer skip it through `lit_bind_group`.
     if bindings.instances.live_count == 0 {
         return;

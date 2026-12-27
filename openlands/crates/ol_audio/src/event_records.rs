@@ -4,7 +4,7 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordId};
+use ol_records::{RecordDb, RecordId};
 
 /// The record kind of an [`EventDef`].
 pub const EVENT_KIND: &str = "sf.audio.event";
@@ -54,7 +54,7 @@ impl EventSounds {
 
 #[cfg(test)]
 mod tests {
-    use sf_records::RecordFormat;
+    use ol_records::RecordFormat;
 
     use super::*;
 
@@ -64,7 +64,7 @@ mod tests {
         crate::register_kinds(&mut db).unwrap();
         for (i, text) in files.iter().enumerate() {
             let src = db.add_source(format!("test{i}"), &[]);
-            let done = sf_records::apply_record_file(&mut db, src, text, RecordFormat::Ron).unwrap();
+            let done = ol_records::apply_record_file(&mut db, src, text, RecordFormat::Ron).unwrap();
             assert!(done.errors.is_empty(), "{:?}", done.errors);
         }
         EventSounds::load(&db)

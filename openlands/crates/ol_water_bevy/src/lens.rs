@@ -1,6 +1,6 @@
 //! Lens droplets after surfacing (`water-underwater.md` "W-LENS", slice W-LENS2): each
 //! [`WaterCamera`]'s [`WaterLens`] follows its `underwater` cue ([`crate::WaterMediumCue`]) through
-//! `sf_water::lens::LensWetness`, and while the lens is wet and the switch [`WATER_LENS`] is on its
+//! `ol_water::lens::LensWetness`, and while the lens is wet and the switch [`WATER_LENS`] is on its
 //! render entity gets a [`LensUniform`] and the pass `water_lens.wesl` draws procedural drops over
 //! the frame: static beads and running drops with a bead trail, refracting and blurring what is
 //! behind them; a drop lives while its hash is above `1 − wet`, so they clear one by one.
@@ -42,9 +42,9 @@ use bevy_render::view::{ViewTarget, ViewUniform, ViewUniformOffset, ViewUniforms
 use bevy_render::{Extract, ExtractSchedule, Render, RenderApp, RenderStartup, RenderSystems};
 use bevy_shader::Shader;
 use bevy_transform::components::GlobalTransform;
-use sf_tunables::{def, Cost, Def, Effect, FeatureSwitch, Group, Lifetime, Scope, Source};
-use sf_water::lens::{LensSettings, LensWetness};
-use sf_water::lens_rain::{LensRainSettings, LensSky};
+use ol_tunables::{def, Cost, Def, Effect, FeatureSwitch, Group, Lifetime, Scope, Source};
+use ol_water::lens::{LensSettings, LensWetness};
+use ol_water::lens_rain::{LensRainSettings, LensSky};
 
 use crate::medium::{MediumCue, WaterMediumCue};
 use crate::render::UnderwaterBindings;
@@ -71,27 +71,27 @@ pub const WATER_LENS_RAIN: Def<bool> = def!(bool "water.lens.rain.enabled" = fal
     .group(Group::Water);
 
 /// The feature switch on [`WATER_LENS_RAIN`]. Off: no rain on the lens, and nobody looks for a roof.
-// spec: superfargoth/docs/specs/screen-rain.md
+// spec: openlands/docs/specs/screen-rain.md
 pub const LENS_RAIN: FeatureSwitch = FeatureSwitch::new(&WATER_LENS_RAIN).label("Rain on the screen").effect(Effect::Skips).cost(&[Cost::Gpu("water_lens")]).at(file!(), line!());
 
 /// The rain at the camera, written by the host (dry by default; [`LensSky::intensity`] 0 indoors).
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
 pub struct WaterLensSky(pub LensSky);
 
-/// The lens settings (bound live by the host from [`WATER_LENS`] and `sf_water::lens::TUNABLES`).
+/// The lens settings (bound live by the host from [`WATER_LENS`] and `ol_water::lens::TUNABLES`).
 #[derive(Resource, Clone, Copy, Debug, PartialEq)]
 pub struct WaterLensSettings {
     /// The wetness rule (switch, drying time, full-wet time, a dip's wetness).
     pub lens: LensSettings,
-    /// The rain's rule and drops (`sf_water::lens_rain::TUNABLES`), its switch [`WATER_LENS_RAIN`].
+    /// The rain's rule and drops (`ol_water::lens_rain::TUNABLES`), its switch [`WATER_LENS_RAIN`].
     pub rain: LensRainSettings,
-    /// Drop cells across the screen height (`sf_water::lens::DENSITY`).
+    /// Drop cells across the screen height (`ol_water::lens::DENSITY`).
     pub density: u32,
-    /// Refraction inside a drop, screen heights (`sf_water::lens::REFRACT`).
+    /// Refraction inside a drop, screen heights (`ol_water::lens::REFRACT`).
     pub refract: f32,
-    /// The 4-tap blur radius inside a drop, screen heights (`sf_water::lens::BLUR`).
+    /// The 4-tap blur radius inside a drop, screen heights (`ol_water::lens::BLUR`).
     pub blur: f32,
-    /// Running drops' speed, screen heights per second (`sf_water::lens::TRAIL_SPEED`).
+    /// Running drops' speed, screen heights per second (`ol_water::lens::TRAIL_SPEED`).
     pub trail_speed: f32,
 }
 
@@ -100,10 +100,10 @@ impl Default for WaterLensSettings {
         Self {
             lens: LensSettings { enabled: WATER_LENS.default_value(), ..LensSettings::default() },
             rain: LensRainSettings { enabled: WATER_LENS_RAIN.default_value(), ..LensRainSettings::default() },
-            density: sf_water::lens::DENSITY.default_value(),
-            refract: sf_water::lens::REFRACT.default_value(),
-            blur: sf_water::lens::BLUR.default_value(),
-            trail_speed: sf_water::lens::TRAIL_SPEED.default_value(),
+            density: ol_water::lens::DENSITY.default_value(),
+            refract: ol_water::lens::REFRACT.default_value(),
+            blur: ol_water::lens::BLUR.default_value(),
+            trail_speed: ol_water::lens::TRAIL_SPEED.default_value(),
         }
     }
 }

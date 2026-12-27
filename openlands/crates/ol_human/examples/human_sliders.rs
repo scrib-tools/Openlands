@@ -1,6 +1,6 @@
 //! Fits the sliders of the framework's records to a converted model and says what each does:
 //!
-//! `cargo run -p sf_human --release --example human_sliders -- target/human/gnm_body.sfhuman`
+//! `cargo run -p ol_human --release --example human_sliders -- target/human/gnm_body.sfhuman`
 //!
 //! Writes `<model>.sliders.ron` beside it. Without a model: the made-up human, to see that it runs.
 
@@ -8,9 +8,9 @@ use std::path::PathBuf;
 use std::time::Instant;
 use std::{env, fs};
 
-use sf_human::measures::{Book, apply_default_records, fit, register_kinds};
-use sf_human::{HumanModel, sample};
-use sf_records::RecordDb;
+use ol_human::measures::{Book, apply_default_records, fit, register_kinds};
+use ol_human::{HumanModel, sample};
+use ol_records::RecordDb;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let path = env::args().nth(1).map(PathBuf::from);

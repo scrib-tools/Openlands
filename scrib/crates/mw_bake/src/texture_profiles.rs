@@ -1,5 +1,5 @@
 //! Texture pack profiles for Morrowind content (textures-adapter.md §7, §8): the conventions
-//! packs follow, as data in `bevyrrowind/base/bake/texture_profiles.ron`, read into `sf_texture::PackProfile`s. The
+//! packs follow, as data in `scrib/base/bake/texture_profiles.ron`, read into `ol_texture::PackProfile`s. The
 //! framework converts by profile and names no pack; which source follows which profile is data:
 //! a mod's `mod.toml` `[texture]` section (`profile`, `normal_y`, renamed `suffixes`), or for the
 //! synthesized mods (loose Data Files, the archives) the user's `textures.toml` (`mw_mods`).
@@ -10,14 +10,14 @@ use std::collections::BTreeMap;
 use std::ops::Range;
 use std::sync::LazyLock;
 
-use sf_mods::{LoadedMod, NormalY, TextureSection};
-use sf_texture::{PackProfile, PackRole, SourceY, SuffixRule};
-use sf_vfs::SourceIndex;
+use ol_mods::{LoadedMod, NormalY, TextureSection};
+use ol_texture::{PackProfile, PackRole, SourceY, SuffixRule};
+use ol_vfs::SourceIndex;
 
 /// The profile of a pack that names none: `OpenMW`'s vanilla conventions.
 pub const DEFAULT_PROFILE: &str = "openmw";
 
-/// The profile file below the game's base folder (`bevyrrowind/base/`), read once at run time.
+/// The profile file below the game's base folder (`scrib/base/`), read once at run time.
 pub const PROFILES_PATH: &str = "bake/texture_profiles.ron";
 
 static PROFILES: LazyLock<Vec<PackProfile>> = LazyLock::new(|| {
@@ -221,8 +221,8 @@ fn resolve(id: &str, section: &TextureSection, warnings: &mut Vec<String>) -> Pa
 
 #[cfg(test)]
 mod tests {
-    use sf_texture::Channel::{B, G, R};
-    use sf_texture::{ChannelMap, PackRole, SourceY, Src};
+    use ol_texture::Channel::{B, G, R};
+    use ol_texture::{ChannelMap, PackRole, SourceY, Src};
 
     use super::*;
 

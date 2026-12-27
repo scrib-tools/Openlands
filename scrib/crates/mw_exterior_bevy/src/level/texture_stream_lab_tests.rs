@@ -11,8 +11,8 @@ use bevy::app::TaskPoolPlugin;
 use bevy::asset::io::AssetSourceId;
 use bevy::image::{CompressedImageFormatSupport, CompressedImageFormats};
 use bevy::time::TimePlugin;
-use sf_texture_bevy::{ImageRebindPlugin, StreamCatalog, TextureCapPlugin, TextureStreamPlugin};
-use sf_vfs::VfsPath;
+use ol_texture_bevy::{ImageRebindPlugin, StreamCatalog, TextureCapPlugin, TextureStreamPlugin};
+use ol_vfs::VfsPath;
 
 use super::*;
 

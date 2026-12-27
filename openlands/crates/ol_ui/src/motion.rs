@@ -2,8 +2,8 @@
 //! for how long and with which sound cue is data (`ui.feel`, [`FeelTable`]). An action's result never waits for its motion.
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError, RecordId};
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_records::{RecordDb, RecordError, RecordId};
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 macro_rules! motion_tunable {
     ($(#[$doc:meta])* $name:ident, $id:literal, $default:literal, $lo:literal, $hi:literal, $unit:expr, $help:literal) => {
@@ -44,7 +44,7 @@ pub const REDUCE: Def<bool> = def!(bool "ui.motion.reduce" = false)
     .lifetime(Lifetime::Live);
 
 /// Every tunable of the motion verbs.
-pub const MOTION_TUNABLES: &[&dyn sf_tunables::AnyDef] = &[&OVERSHOOT, &POP, &SHAKE_PX, &FALL_PX, &REDUCED_FADE_S, &OPEN_S, &OPEN_PX, &REDUCE];
+pub const MOTION_TUNABLES: &[&dyn ol_tunables::AnyDef] = &[&OVERSHOOT, &POP, &SHAKE_PX, &FALL_PX, &REDUCED_FADE_S, &OPEN_S, &OPEN_PX, &REDUCE];
 
 /// Record kind of [`FeelDef`].
 pub const FEEL_KIND: &str = "ui.feel";

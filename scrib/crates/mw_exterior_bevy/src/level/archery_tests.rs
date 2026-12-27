@@ -21,22 +21,22 @@ use mw_rpg_bevy::inventory::ItemRecords;
 use mw_rpg_bevy::item_use::UseItemRequest;
 use mw_rpg_bevy::shot::ShotsInFlight;
 use mw_rpg_bevy::shot_look::ArrowLook;
-use sf_action::{ActionClass, ActionState, CharacterId, CharacterParams, PlayerId, RuleKey};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionInputPlugin, PlayerInput, SfActionPlugin};
-use sf_camera::Look;
-use sf_camera_bevy::{PlayerCamera, SfCameraPlugin};
-use sf_character::{Hand, HeldItem};
-use sf_character_bevy::Character;
-use sf_combat_bevy::projectile::ProjectileEnded;
-use sf_combat_bevy::{CombatData, Combatant};
-use sf_controller::{Locomotion, MoverParams};
-use sf_coords::WorldPos;
-use sf_level::Level;
-use sf_physics_bevy::Physics;
-use sf_records::{RecordFormat, RecordId};
-use sf_scenekit_bevy::{ActiveKit, ScenekitPlugin};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_world_bevy::{ActiveWorldspace, WorldspaceRegistry};
+use ol_action::{ActionClass, ActionState, CharacterId, CharacterParams, PlayerId, RuleKey};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionInputPlugin, PlayerInput, OlActionPlugin};
+use ol_camera::Look;
+use ol_camera_bevy::{PlayerCamera, OlCameraPlugin};
+use ol_character::{Hand, HeldItem};
+use ol_character_bevy::Character;
+use ol_combat_bevy::projectile::ProjectileEnded;
+use ol_combat_bevy::{CombatData, Combatant};
+use ol_controller::{Locomotion, MoverParams};
+use ol_coords::WorldPos;
+use ol_level::Level;
+use ol_physics_bevy::Physics;
+use ol_records::{RecordFormat, RecordId};
+use ol_scenekit_bevy::{ActiveKit, ScenekitPlugin};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_world_bevy::{ActiveWorldspace, WorldspaceRegistry};
 use tes3::esp::{Alchemy, Npc, Weapon, WeaponData, WeaponType};
 
 use super::{ActiveLevel, LevelSetup, worldspace};
@@ -68,19 +68,19 @@ fn level() -> Level {
 }
 
 /// Made-up records of `weapons`, and how the game's shots fly.
-pub(super) fn records<'a>(weapons: impl Iterator<Item = (&'a str, WeaponType)>) -> Arc<sf_records::RecordDb> {
+pub(super) fn records<'a>(weapons: impl Iterator<Item = (&'a str, WeaponType)>) -> Arc<ol_records::RecordDb> {
     records_over(spell_db(&[("rat", 20)]), weapons)
 }
 
 /// [`records`] on top of `db`.
-pub(super) fn records_over<'a>(db: Arc<sf_records::RecordDb>, weapons: impl Iterator<Item = (&'a str, WeaponType)>) -> Arc<sf_records::RecordDb> {
+pub(super) fn records_over<'a>(db: Arc<ol_records::RecordDb>, weapons: impl Iterator<Item = (&'a str, WeaponType)>) -> Arc<ol_records::RecordDb> {
     let mut db = Arc::try_unwrap(db).unwrap_or_else(|_| panic!("one owner"));
     let src = db.add_source("archery", &[]);
     for (id, weapon_type) in weapons {
         let data = WeaponData { weapon_type, chop_min: 1, chop_max: 5, ..Default::default() };
         db.define(src, RecordId::new(id), Weapon { id: id.into(), mesh: "a.nif".into(), data, ..Default::default() }).unwrap();
     }
-    let flights = sf_records::apply_record_file(&mut db, src, &mw_base::GAME.text("records/projectiles.ron"), RecordFormat::Ron).unwrap();
+    let flights = ol_records::apply_record_file(&mut db, src, &mw_base::GAME.text("records/projectiles.ron"), RecordFormat::Ron).unwrap();
     assert!(flights.errors.is_empty(), "{:?}", flights.errors);
     Arc::new(db)
 }
@@ -116,17 +116,17 @@ fn range() -> Range {
 }
 
 /// The game's combat, pack, shots and panel over `level`, not opened yet: who stands there comes first.
-pub(super) fn game(level: &Level, db: Arc<sf_records::RecordDb>) -> App {
+pub(super) fn game(level: &Level, db: Arc<ol_records::RecordDb>) -> App {
     game_with(level, db, |_| {})
 }
 
 /// [`game`] with what `more` adds before the plugins are finished.
-pub(super) fn game_with(level: &Level, db: Arc<sf_records::RecordDb>, more: impl FnOnce(&mut App)) -> App {
+pub(super) fn game_with(level: &Level, db: Arc<ol_records::RecordDb>, more: impl FnOnce(&mut App)) -> App {
     let ws = worldspace(&level.name);
-    let sheet = sf_combat::load(&mw_combat::SWORD_1H, &|_: &str| Some(0.8)).unwrap();
+    let sheet = ol_combat::load(&mw_combat::SWORD_1H, &|_: &str| Some(0.8)).unwrap();
     let clips = PlayerClips::default();
     // Every row with the sheet its clips would give.
-    let own = |name: &str| sf_combat::compile(&clips.files.sheet(&clips.files.movesets[name]).unwrap(), &|_| Some(1.4)).unwrap();
+    let own = |name: &str| ol_combat::compile(&clips.files.sheet(&clips.files.movesets[name]).unwrap(), &|_| Some(1.4)).unwrap();
     let rows = clips.files.classes.rows();
     let classes: Vec<_> = rows.map(|row| ArmedClass { row: row.clone(), sheet: if row.launcher() { own(&row.sheet) } else { sheet.clone() }, clips: StanceClips::default() }).collect();
     let launchers: Vec<_> = classes.iter().filter(|c| c.row.launcher()).map(|c| c.sheet.clone()).collect();
@@ -140,11 +140,11 @@ pub(super) fn game_with(level: &Level, db: Arc<sf_records::RecordDb>, more: impl
         .init_asset::<WorldAsset>()
         .init_resource::<WorldspaceRegistry>()
         .init_resource::<Physics>()
-        .init_resource::<sf_physics_bevy::PhysicsStreaming>()
-        .init_resource::<sf_controller_bevy::Surfaces>()
+        .init_resource::<ol_physics_bevy::PhysicsStreaming>()
+        .init_resource::<ol_controller_bevy::Surfaces>()
         .init_resource::<Ends>()
         .insert_resource(ActiveWorldspace(Some(ws.clone())))
-        .add_plugins((SfActionPlugin::<Physics>::default(), ActionInputPlugin, SfCameraPlugin::<Physics>::default()))
+        .add_plugins((OlActionPlugin::<Physics>::default(), ActionInputPlugin, OlCameraPlugin::<Physics>::default()))
         .insert_resource(rules_with_rigs(&clips.files, &[], Some(&sheet), &launchers));
     combat::add(&mut app, Some(sheet.clone()), &clips);
     for s in launchers {
@@ -199,7 +199,7 @@ impl Range {
         assert_eq!(self.app.world().get::<EquippedHeld>(self.avatar).expect("the avatar holds what is equipped").0, [weapon]);
         let mut character = self.app.world_mut().get_mut::<Character>(self.avatar).unwrap();
         let Character::Record { state, .. } = &mut *character else { unreachable!() };
-        let model = sf_vfs::VfsPath::new("a.nif").unwrap();
+        let model = ol_vfs::VfsPath::new("a.nif").unwrap();
         state.held = Some(vec![HeldItem { item: RecordId::new(weapon), model, hand: Hand::Main, drawn: None, sheathed: None, light: None }]);
     }
 
@@ -247,7 +247,7 @@ fn the_bow_and_its_arrows_are_equipped_and_the_draw_is_offered() {
     let arrows = RecordId::new(&level().player_equipped[1].0);
     assert_eq!(range.app.world().get::<ReadiedShot>(range.body).expect("a shooter").ammo, Some(arrows));
     let world = range.app.world();
-    let (kit, tunables, actions) = (&world.resource::<ActiveKit>().kit, world.resource::<sf_tunables_bevy::Tunables>(), world.resource::<sf_scenekit_bevy::KitActions>());
+    let (kit, tunables, actions) = (&world.resource::<ActiveKit>().kit, world.resource::<ol_tunables_bevy::Tunables>(), world.resource::<ol_scenekit_bevy::KitActions>());
     kit.check_bindings(|t| tunables.id(t).is_some(), |a| actions.has(a)).expect("every row of the panel is bound");
     kit.check_options(|o| actions.has_options(o)).expect("and its choices offer something");
 }
@@ -292,7 +292,7 @@ fn the_player_changes_to_the_crossbow_and_the_knives_and_each_hits() {
 /// The panel's row offers the three weapons by name, shows the one in hand, and takes another with the ammunition it shoots.
 #[test]
 fn the_panel_changes_the_weapon_and_its_ammunition() {
-    use sf_scenekit_bevy::sf_scenekit::KitValue;
+    use ol_scenekit_bevy::ol_scenekit::KitValue;
 
     use crate::level::pack;
     let mut range = range();
@@ -331,62 +331,62 @@ fn the_scene_opens_the_range_with_the_bow_on() {
 #[test]
 fn a_body_of_the_range_keeps_the_arrow_until_it_is_dead() {
     use mw_rpg_bevy::shot_body::LODGED_BLOB;
-    use sf_tunables_bevy::{SetBy, SetTunable};
+    use ol_tunables_bevy::{SetBy, SetTunable};
     let mut range = range();
-    range.app.init_resource::<sf_world_bevy::WorldOverlay>();
+    range.app.init_resource::<ol_world_bevy::WorldOverlay>();
     for (id, value) in [("combat.ranged.stick.bodies.enabled", "true"), ("mw.combat.ranged.recover.body_mult", "4")] {
         range.app.world_mut().write_message(SetTunable::new(id, value, SetBy::Console));
     }
     range.ticks(2);
     // As `level::actors` spawns them.
-    let place = sf_world::PlacementId(41);
+    let place = ol_world::PlacementId(41);
     let id = RecordId::new(&level().actors.iter().find(|a| a.spawn == "near").expect("somebody").id);
-    let who = (sf_character_bevy::CharacterPlacement(place), Character::record(mw_actors::NPC_KIND, id));
+    let who = (ol_character_bevy::CharacterPlacement(place), Character::record(mw_actors::NPC_KIND, id));
     range.app.world_mut().entity_mut(range.near).insert(who);
-    let waits = |r: &Range| r.app.world().resource::<sf_world_bevy::WorldOverlay>().0.read().unwrap().state(place, LODGED_BLOB).is_some();
+    let waits = |r: &Range| r.app.world().resource::<ol_world_bevy::WorldOverlay>().0.read().unwrap().state(place, LODGED_BLOB).is_some();
     assert_eq!(range.shoot().0, Some(range.near));
     assert!(waits(&range), "the hit was taken");
     range.app.world_mut().entity_mut(range.near).insert(mw_walkers_bevy::physics::Dead);
     range.ticks(1);
     let rpg = range.app.world().resource::<Rpg>();
-    let store = rpg.state.inventories.get(&sf_rpg::ActorKey(place.0)).expect("its things");
+    let store = rpg.state.inventories.get(&ol_rpg::ActorKey(place.0)).expect("its things");
     assert_eq!((store.loadout.count(&RecordId::new(&level().player_equipped[1].0)), waits(&range)), (1, false));
 }
 
 /// Things that can be taken, all of one light body.
 struct Things;
 
-impl sf_physics_bevy::ItemContent for Things {
-    fn is_item(&self, _: &sf_world::Placement) -> bool {
+impl ol_physics_bevy::ItemContent for Things {
+    fn is_item(&self, _: &ol_world::Placement) -> bool {
         true
     }
-    fn item_body(&self, _: &sf_world::WorldspaceId, _: &sf_world::Placement, _: f32) -> sf_physics_bevy::ItemBody {
-        sf_physics_bevy::ItemBody { mass: Some(0.1), hold: false }
+    fn item_body(&self, _: &ol_world::WorldspaceId, _: &ol_world::Placement, _: f32) -> ol_physics_bevy::ItemBody {
+        ol_physics_bevy::ItemBody { mass: Some(0.1), hold: false }
     }
 }
 
 /// What is shot has a body, 0.6 m long, its tip 0.5 m ahead of its origin, and lies in an overlay.
 fn arrows_have_bodies(range: &mut Range) {
-    use sf_physics_bevy::PhysicsBodySource;
-    use sf_physics_bevy::sf_physics::cook::{FitSettings, fit_render};
+    use ol_physics_bevy::PhysicsBodySource;
+    use ol_physics_bevy::ol_physics::cook::{FitSettings, fit_render};
     let points: Vec<Vec3> = (0..8).map(|i| Vec3::new([-0.02, 0.02][i & 1], [-0.02, 0.02][i >> 1 & 1], [-0.5, 0.1][i >> 2])).collect();
     let triangles =
         [[0, 2, 1], [1, 2, 3], [4, 5, 6], [5, 7, 6], [0, 1, 4], [1, 5, 4], [2, 6, 3], [3, 6, 7], [0, 4, 2], [2, 4, 6], [1, 3, 5], [3, 7, 5]];
     let shape = Arc::new(fit_render(&points, &triangles, &FitSettings::default()).unwrap());
     let loader = Arc::new(move |_: &str| Some(shape.clone()));
-    range.app.init_resource::<sf_world_bevy::WorldOverlay>().insert_resource(PhysicsBodySource { loader, items: Arc::new(Things), supports: None });
+    range.app.init_resource::<ol_world_bevy::WorldOverlay>().insert_resource(PhysicsBodySource { loader, items: Arc::new(Things), supports: None });
 }
 
 /// The gate and the loose box left of the line of fire keep the arrow, which rides them; with the scene's switch off it falls.
 #[test]
 fn an_arrow_in_the_gate_or_the_box_goes_along() {
-    use sf_physics_bevy::{ItemMotion, RIDES_STATE_OWNER, Ride, STATE_OWNER};
+    use ol_physics_bevy::{ItemMotion, RIDES_STATE_OWNER, Ride, STATE_OWNER};
     let scenes = mw_base::GAME.text("scenes.ron");
     let scene = scenes.split("name: \"level-archery\"").nth(1).expect("the scene").split("name: \"").next().unwrap();
     assert!(scene.contains("\"combat.ranged.stick.movers.enabled=true\""));
     let level = level();
     let index = |name: &str| level.objects.iter().position(|o| o.name.as_deref() == Some(name)).unwrap_or_else(|| panic!("a {name}"));
-    let gate = sf_level_bevy::points::points(&level).into_iter().find(|p| p.index == index("gate")).expect("the gate can be used").placement;
+    let gate = ol_level_bevy::points::points(&level).into_iter().find(|p| p.index == index("gate")).expect("the gate can be used").placement;
     let hosts = [("gate", 1.2, gate), ("box", 0.4, crate::level::prop_id(&worldspace(LEVEL), index("box")))];
     let mut range = range();
     arrows_have_bodies(&mut range);
@@ -396,7 +396,7 @@ fn an_arrow_in_the_gate_or_the_box_goes_along() {
             range.look(level.objects[index(name)].at + Vec3::Y * up - level.cameras[0].eye);
             let (hit, end) = range.shoot();
             assert!(hit.is_none(), "{name}: {hit:?} at {end}");
-            let overlay = range.app.world().resource::<sf_world_bevy::WorldOverlay>().0.read().unwrap();
+            let overlay = range.app.world().resource::<ol_world_bevy::WorldOverlay>().0.read().unwrap();
             let (id, _) = overlay.states_of("mw.shot").max_by_key(|(_, n)| u64::from_le_bytes((*n).try_into().unwrap())).expect("one lies");
             let rides = overlay.state(id, RIDES_STATE_OWNER).and_then(Ride::decode).map(|r| r.host);
             assert_eq!(rides, on.then_some(host), "{name}, {on}: ended at {end}");
@@ -411,11 +411,11 @@ fn an_arrow_in_the_gate_or_the_box_goes_along() {
 /// falls. How it comes to rest: `mw_rpg_bevy` `shot_bounce_tests.rs`.
 #[test]
 fn the_wooden_wall_keeps_the_arrow_and_the_stone_one_turns_it_away() {
-    use sf_physics_bevy::{ItemMotion, STATE_OWNER};
-    use sf_world_bevy::WorldOverlay;
+    use ol_physics_bevy::{ItemMotion, STATE_OWNER};
+    use ol_world_bevy::WorldOverlay;
     let level = level();
     let wall = |surface: &str| {
-        let of = |o: &&sf_level::Object| o.surface.as_deref() == Some(surface);
+        let of = |o: &&ol_level::Object| o.surface.as_deref() == Some(surface);
         level.objects.iter().find(of).unwrap_or_else(|| panic!("a wall of {surface}")).at
     };
     assert_eq!((wall("wood").z, wall("wood").y), (wall("stone").z, wall("stone").y), "side by side");

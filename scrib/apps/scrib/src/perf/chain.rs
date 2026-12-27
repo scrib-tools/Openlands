@@ -8,8 +8,8 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use super::power::{self, PowerGuard};
-use sf_diag_bevy::sf_diag::lock::{self, Attempt, BenchLock, Holder};
-use sf_diag_bevy::sf_diag::suite;
+use ol_diag_bevy::ol_diag::lock::{self, Attempt, BenchLock, Holder};
+use ol_diag_bevy::ol_diag::suite;
 
 /// The repo root (the folder holding `CONTRIBUTING.md`, searched upward from the working directory).
 pub fn repo_root() -> Option<PathBuf> {

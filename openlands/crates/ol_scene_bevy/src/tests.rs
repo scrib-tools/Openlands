@@ -2,7 +2,7 @@
 //! the extensions map and the extension-keyed loader, into the owned asset and
 //! back out as a borrowing view.
 //!
-//! Harness template: `sf_world_bevy/src/tests.rs`'s `streaming_app` (a `Store`,
+//! Harness template: `ol_world_bevy/src/tests.rs`'s `streaming_app` (a `Store`,
 //! a `Manifest` and `baked_source` over them, `MinimalPlugins` + `AssetPlugin`,
 //! no render app).
 
@@ -12,9 +12,9 @@ use std::time::Duration;
 use bevy::asset::{AssetPlugin, AssetServer, Assets, Handle, LoadState};
 use bevy::prelude::*;
 use glam::{Affine3A, IVec3, Vec3};
-use sf_bake::{Manifest, ProductKey, Store};
-use sf_model_bevy::{BAKED_SOURCE, BakedManifest, baked_source};
-use sf_scene::{
+use ol_bake::{Manifest, ProductKey, Store};
+use ol_model_bevy::{BAKED_SOURCE, BakedManifest, baked_source};
+use ol_scene::{
     Aabb, CELLS_EXT, CELLS_STEP, InstanceFlags, LodChain, LodLevel, MaterialClass, Sphere, StaticCellTable,
     StaticInstance, cell_subject,
 };
@@ -69,7 +69,7 @@ fn loader_app(dir: &std::path::Path, bytes: &[u8]) -> (App, String) {
     app.add_plugins((MinimalPlugins, AssetPlugin::default())).add_plugins(ScenePlugin::default());
     app.finish();
     app.cleanup();
-    (app, sf_model_bevy::baked_path(CELLS_STEP, &subject, Some(CELLS_EXT)))
+    (app, ol_model_bevy::baked_path(CELLS_STEP, &subject, Some(CELLS_EXT)))
 }
 
 /// Pumps frames until the load resolved, and returns how it resolved.

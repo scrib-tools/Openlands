@@ -1,5 +1,5 @@
-// spec: superfargoth/docs/specs/ships.md
-// A ship on the open sea: `cargo run -p sf_sample ship`. One starts behind its wheel, at anchor. Spec: superfargoth/docs/specs/ships.md. Format: start.ron.
+// spec: openlands/docs/specs/ships.md
+// A ship on the open sea: `cargo run -p ol_sample ship`. One starts behind its wheel, at anchor. Spec: openlands/docs/specs/ships.md. Format: start.ron.
 // To sail: turn the anchor winch at the bow (push ahead), let the sail down with the halyard (left of the mast, push ahead), turn the yard
 // with the brace (right of it, push to a side), steer. `stations` are those places: `works` says which control, by which push, how fast.
 // Off it through a gap in the rail, back by the ladder below. Options, "Sail with the wheel only": the wheel does it all.

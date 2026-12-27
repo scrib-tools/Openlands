@@ -1,6 +1,6 @@
 //! Runs the move operators of a goal, one after the other, for a host that steps its own walk (a directive, a reaction).
 
-use sf_ai::{
+use ol_ai::{
     ExecConfig, ExecContext, ExecOutput, LinkCross, LinkInput, MoveOperatorIds, OperatorExec, OperatorKind, OperatorStatus,
 };
 
@@ -9,7 +9,7 @@ use sf_ai::{
 // tunables: const (loop bound: bounds the work per tick; a goal is at most two operators)
 const MAX_TRANSITIONS: usize = 3;
 
-/// Runs up to two operators in a row (a goal's `[first, second]`, as `sf_ai`'s search and react
+/// Runs up to two operators in a row (a goal's `[first, second]`, as `ol_ai`'s search and react
 /// goals give them) through the move executors.
 #[derive(Debug, Default)]
 pub struct OpRunner {
@@ -37,7 +37,7 @@ impl OpRunner {
     }
 
     /// The link of the running `Traverse`, if one runs: what [`Self::feed_link`] feeds.
-    pub fn active_link(&self) -> Option<(sf_world::LinkId, sf_nav::LinkSide)> {
+    pub fn active_link(&self) -> Option<(ol_world::LinkId, ol_nav::LinkSide)> {
         self.active.as_ref().and_then(OperatorExec::link)
     }
 
@@ -68,8 +68,8 @@ impl OpRunner {
             let active = self.active.as_mut().expect("set above");
             // A new operator's first step: the corridor's arrival or failure is the last goal's.
             let step_ctx;
-            let ctx = if self.fresh && matches!(ctx.nav, sf_ai::NavMoveState::Arrived | sf_ai::NavMoveState::Failed) {
-                step_ctx = ExecContext { nav: sf_ai::NavMoveState::Idle, ..ctx.clone() };
+            let ctx = if self.fresh && matches!(ctx.nav, ol_ai::NavMoveState::Arrived | ol_ai::NavMoveState::Failed) {
+                step_ctx = ExecContext { nav: ol_ai::NavMoveState::Idle, ..ctx.clone() };
                 &step_ctx
             } else {
                 ctx

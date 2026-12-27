@@ -1,6 +1,6 @@
-//! Broken level files (`sf_damage`), and what is worked out of the ones that parse.
+//! Broken level files (`ol_damage`), and what is worked out of the ones that parse.
 
-use sf_damage::Broken;
+use ol_damage::Broken;
 
 use crate::Level;
 
@@ -31,7 +31,7 @@ fn read(bytes: &[u8]) -> Result<(), String> {
 
 fn run(cases: u64, seed: u64) {
     // A short line may ask for many copies: within the limits of the format.
-    Broken::new("sf_level").seed(seed).cases(cases).memory(1 << 30, 256).text(GOOD, read);
+    Broken::new("ol_level").seed(seed).cases(cases).memory(1 << 30, 256).text(GOOD, read);
 }
 
 #[test]

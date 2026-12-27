@@ -1,10 +1,10 @@
 //! The options row "Skin" (`character.looks.style`, `base/ui/options.ron`) is there while skin, eyes and hair answer to light
-//! (superfargoth `docs/specs/skin-eyes-hair.md`): without that it would do nothing.
+//! (openlands `docs/specs/skin-eyes-hair.md`): without that it would do nothing.
 
 use bevy::prelude::*;
-use sf_skin_bevy::BodySettings;
-use sf_ui::SettingsStore;
-use sf_ui_bevy::UiSettingsStore;
+use ol_skin_bevy::BodySettings;
+use ol_ui::SettingsStore;
+use ol_ui_bevy::UiSettingsStore;
 
 /// What the row's `visible_if` asks for.
 const TRAIT: &str = "looks";
@@ -30,17 +30,17 @@ fn offer(settings: Res<BodySettings>, store: Option<ResMut<UiSettingsStore>>) {
 #[cfg(test)]
 mod tests {
     use mw_rpg_bevy::player_options::registry;
-    use sf_ui::records::SettingKind;
+    use ol_ui::records::SettingKind;
 
     use super::*;
 
     #[test]
     fn the_row_shows_with_the_switch_and_every_choice_is_a_style_with_words() {
         let registry = registry();
-        let row = registry.settings().find(|d| d.id.as_str() == sf_skin_bevy::STYLE.name()).expect("the row");
+        let row = registry.settings().find(|d| d.id.as_str() == ol_skin_bevy::STYLE.name()).expect("the row");
         let SettingKind::Choice { default, options, .. } = &row.def.kind else { panic!("no choice: {:?}", row.def.kind) };
-        assert_eq!(default, sf_skin_bevy::STYLE.default_value());
-        let (styles, words) = (sf_skin_bevy::Styles::framework().expect("the styles load"), mw_base::GAME.text("l10n/en/bevyrrowind.ftl"));
+        assert_eq!(default, ol_skin_bevy::STYLE.default_value());
+        let (styles, words) = (ol_skin_bevy::Styles::framework().expect("the styles load"), mw_base::GAME.text("l10n/en/scrib.ftl"));
         for option in options {
             assert!(styles.0.contains_key(option.as_str()) && words.contains(&format!("\n{}-{option} = ", row.def.label)), "{option}");
         }

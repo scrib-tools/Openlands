@@ -8,17 +8,17 @@ use bevy_ecs::schedule::ScheduleLabel;
 use bevy_input::gamepad::Gamepad;
 use bevy_math::Vec3;
 use bevy_transform::components::Transform;
-use sf_action::{CharacterId, Command, LockRequest};
-use sf_action_bevy::{ActionCharacter, ActionSystems, Operated, PlayerControls};
-use sf_combat::GuardResult;
-use sf_combat::projectile::Touch;
-use sf_coords::WorldPos;
+use ol_action::{CharacterId, Command, LockRequest};
+use ol_action_bevy::{ActionCharacter, ActionSystems, Operated, PlayerControls};
+use ol_combat::GuardResult;
+use ol_combat::projectile::Touch;
+use ol_coords::WorldPos;
 
 use crate::bars::{BossBar, EnemyBars, EnemyBarsPlugin};
 use crate::lock::Lockable;
 use crate::lodge::{LodgeJoint, LodgeProjectile, Lodged, ShotTaken};
 use crate::npc::{NpcBrain, NpcEngage, NpcFightPlugin};
-use crate::projectile::{ClearProjectiles, SfProjectilePlugin};
+use crate::projectile::{ClearProjectiles, OlProjectilePlugin};
 use crate::tests::{DUMMY, Flat, app, script, spawn};
 use crate::*;
 
@@ -74,7 +74,7 @@ fn press(mut press: ResMut<Press>, mut chars: Query<&mut ActionCharacter>) {
 /// Everything of the crate, a player and somebody 5 m ahead who does nothing, a while later.
 fn quiet() -> (App, Entity, Entity) {
     let mut app = app();
-    app.add_plugins((NpcFightPlugin, SfLockOnPlugin::<Flat>::default(), SfProjectilePlugin::<Flat>::default(), EnemyBarsPlugin, LockMarkerPlugin))
+    app.add_plugins((NpcFightPlugin, OlLockOnPlugin::<Flat>::default(), OlProjectilePlugin::<Flat>::default(), EnemyBarsPlugin, LockMarkerPlugin))
         .init_resource::<Press>()
         .add_systems(FixedUpdate, press.in_set(ActionSystems::Command).after(script));
     let player = spawn(&mut app, PLAYER, Vec3::ZERO, 0.0);
@@ -112,7 +112,7 @@ fn a_hundred_quiet_ticks_run_only_the_gate_and_the_step() {
     let (mut app, ..) = quiet();
     let written = |app: &App| app.world().get_resource_ref::<CombatData>().unwrap().last_changed();
     let before = written(&app);
-    println!("sf_combat_bevy: {} systems counted", all(&app).len());
+    println!("ol_combat_bevy: {} systems counted", all(&app).len());
     assert_eq!(ran(&mut app, 100), ["gate", "step"]);
     assert_eq!(written(&app), before, "a step with nothing to tell leaves the data alone");
 }

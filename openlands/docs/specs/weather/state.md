@@ -1,6 +1,6 @@
 ## Weather: state machine and presets as data
 
-**Records** (`sf_records` kinds; adapters generate them, mods patch them field by field):
+**Records** (`ol_records` kinds; adapters generate them, mods patch them field by field):
 
 ```rust
 pub struct WeatherPreset {
@@ -51,7 +51,7 @@ with the preset's lead/lag (clouds 0-60% of the transition, wind 20-80%, precipi
 Discrete kinds (precipitation, sound loops) crossfade by intensity. Rain fades out while snow fades
 in; they never morph. Surface rates add.
 
-**Outputs.** `WeatherFrame { sky: sf_sky::Weather, wind: WindState, clouds, fog, precip, surface_rates,
+**Outputs.** `WeatherFrame { sky: ol_sky::Weather, wind: WindState, clouds, fog, precip, surface_rates,
 lightning_events, cues, tags, visibility_m }`. `visibility_m` (Koschmieder from fog + precipitation)
 feeds AI perception and the dev HUD.
 
@@ -62,7 +62,7 @@ feeds AI perception and the dev HUD.
 forecastable. A strike = a 0.1-0.3 s flash (a temporary point light up in the cloud + cloud emission +
 the directional sky term) and a thunder cue delayed by distance / 343 m/s.
 
-### Weather core as built (WE1, we1, 2026-10-18): `sf_weather`
+### Weather core as built (WE1, we1, 2026-10-18): `ol_weather`
 
 **Reuse check (rule 8).** Bevy 0.20 has no weather. No maintained crate does a forecastable weather state
 machine (crates.io/web, 2026-10-18: Bevy state-machine crates `seldom_state`, `moonshine_behavior` are
@@ -72,10 +72,10 @@ above). The core is ~1 000 lines of plain Rust, so: ours. Randomness is a counte
 slot, nothing to save. Record keys are FNV-1a of the folded id, so load order and added mods never
 reshuffle a forecast.
 
-**Crate** (Bevy-free; deps `glam`, `serde`, `smallvec`, `sf_records`, `sf_sky`, `sf_wind`, and
-**`sf_atmos`**, not in the plan above: the frame carries the renderer's `CloudWeather` and `FogSettings`
-directly instead of mirror structs, and `visibility_m` uses `FogSettings::extinction_at`; `sf_atmos` is
-`glam` + `rayon` only). `sf_records::RecordId` gained serde (its folded string) for record references.
+**Crate** (Bevy-free; deps `glam`, `serde`, `smallvec`, `ol_records`, `ol_sky`, `ol_wind`, and
+**`ol_atmos`**, not in the plan above: the frame carries the renderer's `CloudWeather` and `FogSettings`
+directly instead of mirror structs, and `visibility_m` uses `FogSettings::extinction_at`; `ol_atmos` is
+`glam` + `rayon` only). `ol_records::RecordId` gained serde (its folded string) for record references.
 
 **Records** (kinds `weather.preset`, `weather.climate`, `weather.precip`; `register_kinds`; all
 `#[serde(default)]`, so a record file or patch names only the fields it sets). As the sketch above,
@@ -112,7 +112,7 @@ and the incoming one by its in-window, summed per precipitation kind or sound, s
 sky clears, and rain → snow is two crossfading entries, never a mixed kind. Per preset the wind wanders
 inside its speed range and ±jitter direction by smooth value noise (3 h lattice) keyed by climate and
 preset; presets blend as velocity vectors; `gust_length` is discrete (the heaviest preset's, one swap at
-mid-transition, since `sf_wind` snaps it to lattice divisors).
+mid-transition, since `ol_wind` snaps it to lattice divisors).
 
 **Border band.** `border_weight(d, band)` = ½ on the border, 1 from `band/2` inside (smoothstep);
 `border_blend(own, neighbor, d, band)` returns the climate weights `evaluate` takes. The grid lookup
@@ -126,7 +126,7 @@ distance, flash, and a thunder sound. Deterministic and independent of frame bou
 (sleep, skips) report none. **Rates are per game hour** (every weather duration is game time); the adapter
 converts Morrowind's real-time frequency with its time scale.
 
-**Frame** (`evaluate` / `evaluate_into`, which reuses allocations): `sky: sf_sky::Weather` (cloud cover
+**Frame** (`evaluate` / `evaluate_into`, which reuses allocations): `sky: ol_sky::Weather` (cloud cover
 = `CloudWeather::mean_cover`, haze, dust, dimming, and **`sky.wind`, the wind target** for
 `WindField.state.wind`; the transition windows are its easing), `clouds: CloudWeather` (moving with the
 wind direction at the cloud speed), `fog: FogSettings` (weather fields; look fields default, the plugin
@@ -136,14 +136,14 @@ climate's `storm_source` with strength = the wind-channel blend of `WindTerms::s
 WE3 adds/updates the `WindSource`), `visibility_m` = min(3.912 / (fog outside banks at the camera
 altitude + Σ precipitation intensity × extinction), 100 km). No climate (interiors): calm defaults.
 
-**Verified** (`cargo test -p sf_weather`, 10 tests): forecast purity (same seed same slots, load order
+**Verified** (`cargo test -p ol_weather`, 10 tests): forecast purity (same seed same slots, load order
 irrelevant, intervals in range, `slot_at` inverts `slot_start`), draw frequencies within 4σ of the
 weights over 8 000 slots, save/restore (RON) with a force and a weight edit gives identical frames over
 220 h, lead/lag (clouds half way at 30 %, no rain before 40 %, rain gone at 60 % of the way out,
 continuous weights sum to 1), rain → snow crossfade (only the two kinds, monotone, no coverage pops),
 border walk (2 m steps, no pops in coverage, snow or wind), lightning (count within 4σ of 30/h over
 400 h, exponential gaps (CV ≈ 1), identical strikes at 30 s and 8.6 min steps), wind easing and
-visibility, records through `sf_records` with a mod patch. **`evaluate` cost: 0.0006 ms** (release, 2
+visibility, records through `ol_records` with a mod patch. **`evaluate` cost: 0.0006 ms** (release, 2
 climates mid-transition, lightning on; gate 0.05 ms).
 
 **Open (logged).** Overrides are never pruned (a long game with many scripted changes grows the save;
@@ -152,11 +152,11 @@ once mid-transition (crossfade two wind frames if it shows). Lightning flash pos
 (no world anchor). Interior fog-only presets (M8). `storm_intensity` for NPC animation: derive from
 `storms` when needed.
 
-### WE3 as built (part 1, we3a, 2026-10-19): `sf_weather_bevy`
+### WE3 as built (part 1, we3a, 2026-10-19): `ol_weather_bevy`
 
-**Reuse check (rule 8).** Bevy has no weather system; the crate is glue between `sf_weather` (logic), `sf_sky_bevy`
-(clock, sky medium) and `sf_wind_bevy` (field). Deps: `bevy_app/ecs/platform`, `sf_diag_bevy` (counters),
-`sf_sky_bevy`, `sf_weather`, `sf_wind_bevy`, `smallvec`. Not on `sf_atmos_bevy`: clouds and fog read the frame from
+**Reuse check (rule 8).** Bevy has no weather system; the crate is glue between `ol_weather` (logic), `ol_sky_bevy`
+(clock, sky medium) and `ol_wind_bevy` (field). Deps: `bevy_app/ecs/platform`, `ol_diag_bevy` (counters),
+`ol_sky_bevy`, `ol_weather`, `ol_wind_bevy`, `smallvec`. Not on `ol_atmos_bevy`: clouds and fog read the frame from
 their own consumers (part 2).
 
 - `WeatherPlugin { book: Arc<WeatherBook>, state: WeatherState }` inserts `WeatherRecords`, `WorldWeather` (the save
@@ -178,7 +178,7 @@ their own consumers (part 2).
 
 ### WE3 as built (part 2a, we3b1, 2026-10-19): clouds, fog, sky cover
 
-- `sf_weather_bevy` now also depends on `sf_atmos_bevy` (the `Clouds` and `Fog` resources are the consumers; a
+- `ol_weather_bevy` now also depends on `ol_atmos_bevy` (the `Clouds` and `Fog` resources are the consumers; a
   separate glue crate would be one more node for three small systems). `WeatherSystems::Apply` runs `apply_sky`,
   `apply_clouds`, `apply_fog`, `apply_wind`; all write only on change, and each is a no-op without its resource.
 - **Clouds:** `Clouds.settings.weather` = `frame.clouds` (the per-channel genus blend: coverage, type, density,
@@ -199,7 +199,7 @@ their own consumers (part 2).
 
 ### WE3 as built (part 2b, we3b2, 2026-10-19): precipitation, lightning, cues, border blend
 
-- **New crate `sf_precip_bevy`** (thin; `PrecipPlugin`, `Precip` resource, `PrecipMaterial`, `precip.wesl`). The
+- **New crate `ol_precip_bevy`** (thin; `PrecipPlugin`, `Precip` resource, `PrecipMaterial`, `precip.wesl`). The
   technique of "Precipitation" below minus occlusion: three nested camera-centered boxes (8 / 24 / 64 m, 3000 / 6000 /
   8000 drops at intensity 1), one draw each per kind slot (2 slots, so a crossfade draws both; 6 entities). Drop
   position closed-form in the vertex shader: `cam + (fract((seed·L + offset − cam) / L) − ½)·L`, the offset being
@@ -212,24 +212,24 @@ their own consumers (part 2).
 - `PrecipKind.tint` (linear rgb + opacity) is new. Looks: `Streak` = rain (wind follow 0.8); `Flake` = snow
   (flutter 0.15 m); `Dust` = blowing grit **drawn as wind streaks** (flutter 0.3 m, follow 1): ash storms at 10-12 m/s
   read as near-horizontal blowing ash (owner, Next up 6a), not specks.
-- `sf_weather_bevy::fx`: `apply_precip` maps `frame.precip` into `Precip` slots (a kind keeps its slot while it falls:
+- `ol_weather_bevy::fx`: `apply_precip` maps `frame.precip` into `Precip` slots (a kind keeps its slot while it falls:
   `assign_slots`), wind = `frame.wind().velocity`, brightness = `precip_brightness(sun elevation, overcast dimming,
   flash)` (night floor 0.04). Written only on change.
-- **Lightning:** `LightningStrike::{flash_at, thunder_delay_s, thunder_volume}` in `sf_weather` (pure: decay over
+- **Lightning:** `LightningStrike::{flash_at, thunder_delay_s, thunder_volume}` in `ol_weather` (pure: decay over
   `fade_s` + two re-strokes placed by the strike time; delay = distance / `SPEED_OF_SOUND` 343). `apply_lightning`:
   the latest strike restarts `LightningFlash` (real time); a shadowless `DirectionalLight` (`LightningLight`, spawned on
   the first strike, hidden between flashes) from the strike's azimuth at 0.95 rad elevation, `LIGHTNING_LUX` 40 000 ×
   flash; **cloud emission stand-in:** the clouds' `look.ambient` × (1 + 6 × flash), restored after (a true in-cloud
   emission at the strike position is still open). Rain brightens with the flash.
 - **Cues:** `WeatherSound` message: `Loop { sound, volume, region }` on start / stop (volume 0) / change ≥ 0.02;
-  `OneShot { sound, volume, azimuth, distance_m }` for thunder when its delay has passed. Played by `sf_audio_bevy` (audio.md; WE3 audio, 2026-10-19):
-  loops fade over 2 s on the Weather bus, thunder plays on arrival, and the frame's `one_shots` are drawn by `sf_audio::OneShotScheduler` on the Ambience bus.
+  `OneShot { sound, volume, azimuth, distance_m }` for thunder when its delay has passed. Played by `ol_audio_bevy` (audio.md; WE3 audio, 2026-10-19):
+  loops fade over 2 s on the Weather bus, thunder plays on arrival, and the frame's `one_shots` are drawn by `ol_audio::OneShotScheduler` on the Ambience bus.
 - **Border blend (app):** `weather_site` finds the nearest grid square of another climate among the 8 around the
   camera (distance to that square), and writes `border_blend(own, neighbor, d, band)`, band = min(`BORDER_BAND_M`,
   2 squares) ≈ 234 m in Morrowind; written only on a weight change ≥ 1e-3. Interiors switch `Precip.enabled` off.
-- Tests: sf_precip_bevy 3 (mesh/ranks, wrap, nesting/light), sf_weather `thunder_delay_and_flash_are_pure`,
-  sf_weather_bevy `frame_drives_precip_cues_and_lightning`, `slots_keep_their_kind_through_a_crossfade`.
-- **Occlusion map (as built, rainocc 2026-10-19):** `sf_precip_bevy/src/occlusion.rs`, a top-down ortho depth map (512², 80 m square, 100 m depth, reverse Z) drawn as one more shadow view of the strongest shadow-casting directional light (subview 0xFB, no pass of our own), redrawn when the camera moves 6 m (8 m vertically) or casters stream in (30-frame throttle). The vertex shader kills a drop with a caster above it (0.3 m slack). Hosts add `NoPrecipOcclusion` to terrain and far proxies (done in exterior.rs). `PrecipOcclusionConfig(false)` turns it off. Render side: `sf_sky_bevy::sun_view` (no view when the light has no shadow maps by render time; see "Shared sun-view mechanism"). Since it rides on the sun's shadows, no occlusion when the sun casts none (overcast weather, if the sky turns them off). Not yet seen under a roof/tree (owner check). Splashes not built. **Along the travel direction (storm-occlusion, WE-5, 2026-10-25):** the view now looks along the strongest slot's velocity (`view_dir`, never shallower than 15° below the horizon, so a lee shelter is ~3.7 obstacle heights, not 15:1 behind every bump), eye 100 m upstream, 160 m depth, 96 m square; falling rain is the top-down case. Redrawn on a 3° turn (8-frame throttle). Terrain is now an occluder (hills shelter their lee; exterior.rs no longer opts it out); far proxies stay out. Common rain occlusion maps are top-down and miss blown precipitation; this is the directional-shadow-map form of the same map.
+- Tests: ol_precip_bevy 3 (mesh/ranks, wrap, nesting/light), ol_weather `thunder_delay_and_flash_are_pure`,
+  ol_weather_bevy `frame_drives_precip_cues_and_lightning`, `slots_keep_their_kind_through_a_crossfade`.
+- **Occlusion map (as built, rainocc 2026-10-19):** `ol_precip_bevy/src/occlusion.rs`, a top-down ortho depth map (512², 80 m square, 100 m depth, reverse Z) drawn as one more shadow view of the strongest shadow-casting directional light (subview 0xFB, no pass of our own), redrawn when the camera moves 6 m (8 m vertically) or casters stream in (30-frame throttle). The vertex shader kills a drop with a caster above it (0.3 m slack). Hosts add `NoPrecipOcclusion` to terrain and far proxies (done in exterior.rs). `PrecipOcclusionConfig(false)` turns it off. Render side: `ol_sky_bevy::sun_view` (no view when the light has no shadow maps by render time; see "Shared sun-view mechanism"). Since it rides on the sun's shadows, no occlusion when the sun casts none (overcast weather, if the sky turns them off). Not yet seen under a roof/tree (owner check). Splashes not built. **Along the travel direction (storm-occlusion, WE-5, 2026-10-25):** the view now looks along the strongest slot's velocity (`view_dir`, never shallower than 15° below the horizon, so a lee shelter is ~3.7 obstacle heights, not 15:1 behind every bump), eye 100 m upstream, 160 m depth, 96 m square; falling rain is the top-down case. Redrawn on a 3° turn (8-frame throttle). Terrain is now an occluder (hills shelter their lee; exterior.rs no longer opts it out); far proxies stay out. Common rain occlusion maps are top-down and miss blown precipitation; this is the directional-shadow-map form of the same map.
 - **Not built:** splashes, ripples, fog on the streaks (transparent
   fog path, fogfix), textures (`PrecipKind.texture` unused: procedural shapes), cloud shadow-map rate modulation,
   in-cloud emission at the strike.

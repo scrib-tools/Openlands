@@ -13,7 +13,7 @@
 //!   before the UI layout, as the marker.
 //! - **Look**: [`EnemyBarStyle`] (logical px and default colours: layout, not tunables); hosts set
 //!   it. Themes recolour the parts by name (`#sf-enemy-target-health`, [`part_name`]): the roots are
-//!   [`UiStyleRoot`]s, so the theme sheet (`sf_ui_css`) styles them as it styles the HUD's bars; a
+//!   [`UiStyleRoot`]s, so the theme sheet (`ol_ui_css`) styles them as it styles the HUD's bars; a
 //!   colour the sheet writes becomes the part's base (BG-126).
 
 use bevy_app::{App, PostUpdate, Startup};
@@ -27,9 +27,9 @@ use bevy_transform::TransformSystems;
 use bevy_transform::components::GlobalTransform;
 use bevy_ui::widget::Text;
 use bevy_ui::{BackgroundColor, Display, FlexDirection, Node, PositionType, UiRect, UiScale, UiSystems, UiTargetCamera, Val};
-use sf_action_bevy::ActionBody;
-use sf_camera_bevy::PlayerCamera;
-use sf_ui_bevy::{HudPart, UiStyleRoot};
+use ol_action_bevy::ActionBody;
+use ol_camera_bevy::PlayerCamera;
+use ol_ui_bevy::{HudPart, UiStyleRoot};
 
 use crate::Combatant;
 use crate::bars::{EnemyBars, EnemyBarsTuning, Taken, update_enemy_bars};

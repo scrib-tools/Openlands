@@ -1,6 +1,6 @@
 //! A stage with a readiness of its own ([`StageReadiness`]): what is put away in the world is out there.
 
-use sf_view_bevy::stage_layers;
+use ol_view_bevy::stage_layers;
 
 use super::*;
 use crate::{OnStage, StageCopy, StageDouble, StageReadiness};
@@ -8,7 +8,7 @@ use crate::{OnStage, StageCopy, StageDouble, StageReadiness};
 /// The joint `name` of the staged character's double.
 fn double_joint(w: &World, root: Entity, name: &str) -> Entity {
     let body = w.get::<StageDouble>(root).unwrap().body().expect("a double");
-    w.get::<sf_anim_bevy::SkeletonBinding>(body).unwrap().joints[biped().find(name).unwrap()]
+    w.get::<ol_anim_bevy::SkeletonBinding>(body).unwrap().joints[biped().find(name).unwrap()]
 }
 
 /// How the prop of `item` is in the world: parent, place, visibility.

@@ -42,12 +42,12 @@ use bevy_gizmos::prelude::Gizmos;
 use bevy_math::{Isometry3d, Quat, Vec2, Vec3};
 use bevy_transform::TransformSystems;
 use bevy_transform::components::GlobalTransform;
-use sf_ai::{Awareness, AwarenessBand, SightConfig, SightParams};
-use sf_console_bevy::sf_console::{VarId, VarSpec};
-use sf_console_bevy::{ConsoleAppExt, Tunables, console_flag};
-use sf_controller::forward;
-use sf_controller_bevy::{Dormant, Mover};
-use sf_coords::WorldPos;
+use ol_ai::{Awareness, AwarenessBand, SightConfig, SightParams};
+use ol_console_bevy::ol_console::{VarId, VarSpec};
+use ol_console_bevy::{ConsoleAppExt, Tunables, console_flag};
+use ol_controller::forward;
+use ol_controller_bevy::{Dormant, Mover};
+use ol_coords::WorldPos;
 
 use crate::{
     AiActor, AiAwareness, AiDebugGoal, AiEffectivePerception, AiLightExposure, AiObserver, AiPerceptClock,
@@ -308,7 +308,7 @@ struct View<'w, 's> {
     settings: Option<Res<'w, AiPerceptionSettings>>,
     clock: Option<Res<'w, AiPerceptClock>>,
     noises: Res<'w, RecentNoises>,
-    cameras: Query<'w, 's, (&'static Camera, &'static GlobalTransform), Without<sf_view_bevy::Offscreen>>,
+    cameras: Query<'w, 's, (&'static Camera, &'static GlobalTransform), Without<ol_view_bevy::Offscreen>>,
 }
 
 type ObserverItem<'a> = (

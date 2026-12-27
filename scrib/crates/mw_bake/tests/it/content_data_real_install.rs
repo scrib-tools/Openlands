@@ -1,4 +1,4 @@
-//! MQ21 content as data (`bevyrrowind/docs/specs/motion-quality.md`): the clip slot manifest comes through
+//! MQ21 content as data (`scrib/docs/specs/motion-quality.md`): the clip slot manifest comes through
 //! the VFS (a layer at `animation/sources.ron` replaces the shipped one), a slot the graph file never names
 //! plays by name, and the dev hot re-bake of one changed slot re-runs only that slot's clip.
 //! Exact assertions on what resolves and what ran (logic, not look).
@@ -15,10 +15,10 @@ use mw_bake::sources::AnimSources;
 use mw_graphs::sources::{SOURCES_PATH, SourcesManifest};
 use mw_graphs::{HUMANOID_SETS, Template};
 use mw_install::MorrowindInstall;
-use sf_anim_graph::CompiledGraph;
-use sf_anim_graph::steps::{ANIMGRAPH_COMPILE, graph_subject};
-use sf_bake::{Baker, ProductKey, Store};
-use sf_vfs::{MemSource, Vfs};
+use ol_anim_graph::CompiledGraph;
+use ol_anim_graph::steps::{ANIMGRAPH_COMPILE, graph_subject};
+use ol_bake::{Baker, ProductKey, Store};
+use ol_vfs::{MemSource, Vfs};
 
 const WAIST: &str = "traverse.mantle.waist";
 const VAULT: &str = "traverse.vault";
@@ -76,7 +76,7 @@ fn sets() -> ActorSets {
     ActorSets { sets: [(s.skeleton.clone(), s)].into(), ..ActorSets::default() }
 }
 
-fn graph(store: &Store, manifest: &sf_bake::Manifest) -> CompiledGraph {
+fn graph(store: &Store, manifest: &ol_bake::Manifest) -> CompiledGraph {
     let key = ProductKey::new(ANIMGRAPH_COMPILE, graph_subject(Template::Humanoid.path(), HUMANOID_SETS[0].skeleton));
     let digest = manifest.products.get(&key).unwrap_or_else(|| panic!("{key} not baked"));
     CompiledGraph::from_bytes(&store.get(digest).unwrap()).unwrap()
@@ -125,7 +125,7 @@ fn a_mods_own_pose_move_is_baked() {
     let mut layer = manifest("ClimbUp_1m", false);
     let mut slot = layer.slots[WAIST].clone();
     slot.candidates.clear();
-    slot.fallback = sf_anim_graph::asset::ClipFallback::Clip("pose:made_up".into());
+    slot.fallback = ol_anim_graph::asset::ClipFallback::Clip("pose:made_up".into());
     layer.slots.insert(NEW_SLOT.to_owned(), slot);
     let shipped = mw_graphs::poses::builtin_poses().remove(0);
     let text = mw_graphs::poses::builtin_pose(&shipped).unwrap();

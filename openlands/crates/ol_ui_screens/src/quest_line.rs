@@ -18,8 +18,8 @@ use bevy_text::{ComputedTextBlock, Justify, TextColor, TextFont, TextLayout};
 use bevy_time::Time;
 use bevy_ui::prelude::*;
 use bevy_ui::{ComputedNode, UiSystems};
-use sf_ui_bevy::HUD_EDGE_PERCENT;
-use sf_rpg_ui::tracked_line::{FADE_S, FLASH_S, LINES, LineLook, TRACKED_LINE, TrackedLine};
+use ol_ui_bevy::HUD_EDGE_PERCENT;
+use ol_rpg_ui::tracked_line::{FADE_S, FLASH_S, LINES, LineLook, TRACKED_LINE, TrackedLine};
 
 use crate::ScreenSystems;
 use crate::hud::{HudScreen, HudSlot};
@@ -127,7 +127,7 @@ struct MadeFor {
     font: TextFont,
 }
 
-/// The followed quest's line; the game adds it beside [`crate::SfScreensPlugin`].
+/// The followed quest's line; the game adds it beside [`crate::OlScreensPlugin`].
 pub struct QuestLinePlugin;
 
 impl Plugin for QuestLinePlugin {
@@ -165,7 +165,7 @@ fn spawn(
             display: Display::None,
             ..Node::default()
         };
-        let line = commands.spawn((part("sf-hud-quest"), HudSlot("hud.quest"), sf_ui_bevy::HudPart::new("hud.quest"), node, Pickable::IGNORE, ChildOf(root))).id();
+        let line = commands.spawn((part("sf-hud-quest"), HudSlot("hud.quest"), ol_ui_bevy::HudPart::new("hud.quest"), node, Pickable::IGNORE, ChildOf(root))).id();
         let right = || (TextLayout { justify: Justify::End, ..TextLayout::default() }, Node { width: Val::Percent(100.0), ..Node::default() });
         let quest = commands.spawn((label_in("sf-hud-quest-name", "", colors.muted, &colors), right(), Pickable::IGNORE, ChildOf(line))).id();
         let step = commands.spawn((label("sf-hud-quest-step", "", &colors), right(), Pickable::IGNORE, ChildOf(line))).id();

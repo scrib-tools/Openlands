@@ -5,8 +5,8 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use glam::{DVec2, DVec3, Vec3};
 use mw_bake::nav::NavObject;
-use sf_terrain::GroundShape;
-use sf_water::solids::{Solid, SolidTile};
+use ol_terrain::GroundShape;
+use ol_water::solids::{Solid, SolidTile};
 
 /// Water over the middle of the cut bed, metres (the solved brook has 0.15 to 0.3).
 const DEEP: f64 = 0.2;
@@ -62,10 +62,10 @@ fn between(solid: &Solid, a: DVec3, b: DVec3) -> bool {
 #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation, clippy::cast_sign_loss, clippy::too_many_lines, clippy::type_complexity, clippy::similar_names, clippy::needless_for_each)]
 fn what_covers_or_squeezes_the_brook() {
     let Ok((install, _)) = mw_install::MorrowindInstall::detect(None) else { return println!("no Morrowind install detected; skipping") };
-    let store = sf_bake::Store::open(mw_bake::default_cache_root().expect("a cache")).expect("store");
+    let store = ol_bake::Store::open(mw_bake::default_cache_root().expect("a cache")).expect("store");
     let manifest = store.load_manifest(&mw_bake::profile_name(&install)).expect("manifest");
     let ws = mw_world::ids::exterior();
-    let ground = sf_water::network::world::baked_ground(sf_terrain::bake::BakedTerrain::new(store.clone(), &manifest, ws.clone()), |e| panic!("{e}"));
+    let ground = ol_water::network::world::baked_ground(ol_terrain::bake::BakedTerrain::new(store.clone(), &manifest, ws.clone()), |e| panic!("{e}"));
     let stuff = super::odai_water_real_install::Stuff::new(&install, store, manifest);
     let mut cells: HashMap<(i32, i32), std::sync::Arc<Vec<(NavObject, Solid, SolidTile)>>> = HashMap::new();
     let mut read = |at: (i32, i32)| {
@@ -90,9 +90,9 @@ fn what_covers_or_squeezes_the_brook() {
         }
     }
     println!("lake hollow {wet:.0} m2, filled by: {lake:.0?}");
-    let records = super::odai_water_real_install::base_records("records/ground_shapes.ron", |db| sf_terrain::ground_shapes::register_kinds(db).expect("registers once"));
+    let records = super::odai_water_real_install::base_records("records/ground_shapes.ron", |db| ol_terrain::ground_shapes::register_kinds(db).expect("registers once"));
     for id in ["odai_spring_to_lake", "odai_lake_to_head"] {
-        let shape = records.get::<GroundShape>(&sf_records::RecordId::new(id)).expect("the course");
+        let shape = records.get::<GroundShape>(&ol_records::RecordId::new(id)).expect("the course");
         let mut met: BTreeMap<u128, Met> = BTreeMap::new();
         let mut all: BTreeMap<usize, (f64, f64)> = BTreeMap::new();
         let mut step = 0;

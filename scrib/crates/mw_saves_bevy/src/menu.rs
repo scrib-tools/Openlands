@@ -1,4 +1,4 @@
-//! Saves, part 2 (ROADMAP 2.5): the framework's save/load screen (`sf_ui_screens::saveload`)
+//! Saves, part 2 (ROADMAP 2.5): the framework's save/load screen (`ol_ui_screens::saveload`)
 //! over the current world's save folder.
 //!
 //! - **Open**: [`OpenSaveLoad`] (the pause menu's Save and Load entries, the main menu's Load).
@@ -19,7 +19,7 @@
 //! - **Choices**: New → a manual save in the slot folder; Overwrite → that file
 //!   (`SaveTarget::Path`, keeps `.bak`); Load → that file (the load's reset closes the menus, the
 //!   clock runs again, as quickload); Delete → the file and its older state in the `.bak`, not
-//!   a `.bak` that is another save (`sf_save::delete`: the quicksave a manual save was written over), then the list again;
+//!   a `.bak` that is another save (`ol_save::delete`: the quicksave a manual save was written over), then the list again;
 //!   Back → the menu under it. A chosen save is checked first (`VerifyRequest`, [`checked`]): one that does not load leaves
 //!   everything as it is, and a damaged one offers the nearest good one instead. In the front end ([`DeferLoads`]: no world yet) Load is a
 //!   [`LoadChosen`] instead: the app builds the world and loads there. A save while the `SaveGate` is closed (a load, a door fade) is not
@@ -33,7 +33,7 @@
 //! info fields and their order (`onSlotSelected`: level, in-game date and hour with a.m./p.m.,
 //! time played, file date `%Y.%m.%d`) and `formatTimeplayed`. A save's place is `mPlayerCellName` =
 //! `World::getCellName` (`apps/openmw/mwstate/statemanagerimp.cpp` `saveGame`). The date is the content's calendar
-//! (`sf_calendar::CalendarView`, from the `sf.calendar` record `main`: Morrowind's is `mw_mods`
+//! (`ol_calendar::CalendarView`, from the `sf.calendar` record `main`: Morrowind's is `mw_mods`
 //! `records/calendar.ron`, day 0 = 16 Last Seed); without one, the framework's default view.
 
 use std::collections::BTreeMap;
@@ -43,16 +43,16 @@ use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
 use bevy_log::prelude::*;
-use sf_calendar::CalendarView;
-use sf_records::RecordDb;
-use sf_save_bevy::sf_save::{ContainerError, SaveMeta, SaveReason, SlotDir, SlotEntry, delete, list_worlds, newest_first, parse_file_name, read_meta};
-use sf_save_bevy::{LoadError, LoadRequest, LoadSource, PassedOver, VerifyDone, VerifyRequest, SaveConfig, SaveDisplay, SaveDone, SaveGate, SavePictures, SaveRequest, SaveSession, SaveStorage};
-use sf_sky_bevy::{GameClock, GameInstant, SkyConfig};
-use sf_ui::{FluentArgs, FluentValue, Localizer};
-use sf_ui_bevy::{ScreenStackRes, UiLocalizer, UiRegistryRes, UiScreenRoot};
-use sf_ui_screens::{SaveEntryView, SaveLoadChoice, SaveLoadEvent, SaveLoadMode, SaveLoadModel, SaveLoadScreen, ScreenSystems};
-use sf_world::WorldspaceId;
-use sf_world_bevy::{ActiveWorldspace, FadeTransition};
+use ol_calendar::CalendarView;
+use ol_records::RecordDb;
+use ol_save_bevy::ol_save::{ContainerError, SaveMeta, SaveReason, SlotDir, SlotEntry, delete, list_worlds, newest_first, parse_file_name, read_meta};
+use ol_save_bevy::{LoadError, LoadRequest, LoadSource, PassedOver, VerifyDone, VerifyRequest, SaveConfig, SaveDisplay, SaveDone, SaveGate, SavePictures, SaveRequest, SaveSession, SaveStorage};
+use ol_sky_bevy::{GameClock, GameInstant, SkyConfig};
+use ol_ui::{FluentArgs, FluentValue, Localizer};
+use ol_ui_bevy::{ScreenStackRes, UiLocalizer, UiRegistryRes, UiScreenRoot};
+use ol_ui_screens::{SaveEntryView, SaveLoadChoice, SaveLoadEvent, SaveLoadMode, SaveLoadModel, SaveLoadScreen, ScreenSystems};
+use ol_world::WorldspaceId;
+use ol_world_bevy::{ActiveWorldspace, FadeTransition};
 
 use crate::checks::{self, Checks};
 use crate::pictures::{self, SavePicture, Shots};
@@ -88,7 +88,7 @@ struct LoadCheck {
     offered: Option<(String, PathBuf)>,
 }
 
-/// After `SfSavePlugin` and the UI registry (`dialogue::add`); the app and the headless tests.
+/// After `OlSavePlugin` and the UI registry (`dialogue::add`); the app and the headless tests.
 pub fn add(app: &mut App) {
     app.add_message::<OpenSaveLoad>().add_message::<LoadChosen>().init_resource::<SaveList>().init_resource::<LoadCheck>().init_resource::<Shots>().init_resource::<Checks>().add_message::<VerifyRequest>().add_message::<VerifyDone>().add_message::<SaveLoadEvent>().add_message::<SaveDone>();
     mw_boot_bevy::ui_screens::add(app);
@@ -489,7 +489,7 @@ fn host(
     mut saves: MessageWriter<SaveRequest>,
     mut check: ResMut<LoadCheck>,
     mut verify: MessageWriter<VerifyRequest>,
-    mut toasts: Option<ResMut<sf_ui_bevy::Toasts>>,
+    mut toasts: Option<ResMut<ol_ui_bevy::Toasts>>,
 ) {
     let l = folder.strings();
     for event in choices.read() {
@@ -558,7 +558,7 @@ fn checked(
     mut screens: Query<&mut SaveLoadScreen>,
     mut loads: MessageWriter<LoadRequest>,
     mut chosen: MessageWriter<LoadChosen>,
-    mut toasts: Option<ResMut<sf_ui_bevy::Toasts>>,
+    mut toasts: Option<ResMut<ol_ui_bevy::Toasts>>,
 ) {
     for VerifyDone { source, result } in done.read() {
         let LoadSource::Path(path) = source else { continue };
@@ -619,30 +619,30 @@ pub(crate) fn resting() -> Vec<bevy_ecs::schedule::InternedSystemSet> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sf_calendar::{Calendar, Epoch, Month};
-    use sf_records::{RecordFormat, apply_record_file};
-    use sf_ui::{L10nSource, LanguageIdentifier};
+    use ol_calendar::{Calendar, Epoch, Month};
+    use ol_records::{RecordFormat, apply_record_file};
+    use ol_ui::{L10nSource, LanguageIdentifier};
 
     /// The builtin mod's calendar record (`mw_mods` `records/calendar.ron`; no dependency on it).
     static CALENDAR_RON: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| mw_base::GAME.text("records/calendar.ron"));
 
     fn tamrielic() -> CalendarView {
         let mut db = RecordDb::new();
-        sf_calendar::register_kinds(&mut db).unwrap();
+        ol_calendar::register_kinds(&mut db).unwrap();
         let src = db.add_source("mw", &[]);
         let outcome = apply_record_file(&mut db, src, &CALENDAR_RON, RecordFormat::Ron).unwrap();
         assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
-        CalendarView::new(&sf_calendar::main_calendar(&db)).unwrap()
+        CalendarView::new(&ol_calendar::main_calendar(&db)).unwrap()
     }
 
-    /// The game's English strings (`mw_controls_bevy` `l10n/en/bevyrrowind.ftl`).
+    /// The game's English strings (`mw_controls_bevy` `l10n/en/scrib.ftl`).
     fn strings() -> Localizer {
         let en: LanguageIdentifier = "en".parse().unwrap();
         let source = L10nSource {
-            mod_id: "bevyrrowind".into(),
+            mod_id: "scrib".into(),
             locale: en.clone(),
-            path: "l10n/en/bevyrrowind.ftl".into(),
-            text: mw_base::GAME.text("l10n/en/bevyrrowind.ftl"),
+            path: "l10n/en/scrib.ftl".into(),
+            text: mw_base::GAME.text("l10n/en/scrib.ftl"),
         };
         let (l, issues) = Localizer::build(&[en], &[source], false);
         assert!(issues.is_empty(), "{issues:?}");
@@ -653,8 +653,8 @@ mod tests {
     /// region of a nameless one, else the default name; a border crossed on foot changes it.
     #[test]
     fn the_place_label_follows_the_players_cell() {
-        use sf_world::Location;
-        use sf_world_bevy::PlayerPlace;
+        use ol_world::Location;
+        use ol_world_bevy::PlayerPlace;
         use tes3::esp::{Cell, CellData, CellFlags, Region};
 
         let mut db = RecordDb::new();
@@ -773,11 +773,11 @@ mod tests {
     /// new save belongs and says what that is, and a backup kept beside its save is no row.
     #[test]
     fn both_lists_order_by_save_number_not_by_the_clock() {
-        use sf_save_bevy::sf_save::{FileKind, SaveMode, SaveWriter, StdFs, write_atomic};
+        use ol_save_bevy::ol_save::{FileKind, SaveMode, SaveWriter, StdFs, write_atomic};
         let dir = tempfile::tempdir().unwrap();
         let config = SaveConfig { root: dir.path().to_owned(), background: false, ..SaveConfig::default() };
         let mut app = App::new();
-        app.add_plugins(sf_save_bevy::SfSavePlugin { config });
+        app.add_plugins(ol_save_bevy::OlSavePlugin { config });
         app.init_resource::<UiRegistryRes>().init_resource::<ScreenStackRes>().add_message::<SaveLoadEvent>();
         add(&mut app);
         app.update();
@@ -819,12 +819,12 @@ mod tests {
     /// quickload takes it, not an older one. Deleted too, it is gone.
     #[test]
     fn deleting_a_manual_save_over_a_quicksave_leaves_the_quicksave() {
-        use sf_save_bevy::sf_save::SaveMode;
-        use sf_save_bevy::LoadDone;
+        use ol_save_bevy::ol_save::SaveMode;
+        use ol_save_bevy::LoadDone;
         let dir = tempfile::tempdir().unwrap();
         let config = SaveConfig { root: dir.path().to_owned(), background: false, ..SaveConfig::default() };
         let mut app = App::new();
-        app.add_plugins(sf_save_bevy::SfSavePlugin { config });
+        app.add_plugins(ol_save_bevy::OlSavePlugin { config });
         app.init_resource::<UiRegistryRes>().init_resource::<ScreenStackRes>().add_message::<SaveLoadEvent>();
         add(&mut app);
         app.world_mut().resource_mut::<SaveSession>().world_id = 7;

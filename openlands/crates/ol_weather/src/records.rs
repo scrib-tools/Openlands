@@ -1,5 +1,5 @@
 //! The weather records: presets, climates and precipitation kinds. Plain
-//! serde data, registered as `sf_records` kinds ([`crate::register_kinds`]),
+//! serde data, registered as `ol_records` kinds ([`crate::register_kinds`]),
 //! so adapters generate them and mods patch them field by field.
 //!
 //! Durations are in **game hours** (the sky clock), so time scale and
@@ -7,10 +7,10 @@
 
 use glam::{Vec2, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_atmos::{CloudWeather, FogBanks, FogLayer, FogSettings};
-use sf_records::RecordId;
-use sf_sky::KeyCurve;
-use sf_wind::{Wind, WindSource};
+use ol_atmos::{CloudWeather, FogBanks, FogLayer, FogSettings};
+use ol_records::RecordId;
+use ol_sky::KeyCurve;
+use ol_wind::{Wind, WindSource};
 
 /// Record kind names.
 pub const PRESET_KIND: &str = "weather.preset";
@@ -83,7 +83,7 @@ impl Default for TransitionTiming {
     }
 }
 
-/// The volumetric cloud layer and the high layer (`sf_atmos::CloudWeather`
+/// The volumetric cloud layer and the high layer (`ol_atmos::CloudWeather`
 /// as data; the direction comes from the wind).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -111,7 +111,7 @@ pub struct CloudTerms {
     pub forms: Option<WeatherForms>,
 }
 
-/// The sculpted clouds a weather brings itself ([`CloudTerms::forms`]; `sf_atmos::OwnForms`).
+/// The sculpted clouds a weather brings itself ([`CloudTerms::forms`]; `ol_atmos::OwnForms`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct WeatherForms {
@@ -136,7 +136,7 @@ impl Default for WeatherForms {
 }
 
 impl CloudTerms {
-    /// From a cloud weather (e.g. an `sf_atmos::CloudPreset` genus).
+    /// From a cloud weather (e.g. an `ol_atmos::CloudPreset` genus).
     pub fn from_weather(w: &CloudWeather) -> Self {
         Self {
             genus: None,
@@ -181,7 +181,7 @@ impl Default for CloudTerms {
 
 /// A cloud genus (CL-7, RDR2's cloud height LUT as data): a position on the type axis, the
 /// height-profile knots and multipliers on the global cloud look. Weathers name one in
-/// [`CloudTerms::genus`]; the book resamples all of them into [`sf_atmos::GenusTable`].
+/// [`CloudTerms::genus`]; the book resamples all of them into [`ol_atmos::GenusTable`].
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct CloudGenus {
@@ -209,17 +209,17 @@ pub struct CloudGenus {
 impl Default for CloudGenus {
     fn default() -> Self {
         // tunables: const (a genus record's field defaults: identity multipliers, no anvil; the shapes are data, weather/clouds.ron)
-        Self { position: 1.0, profile: sf_atmos::density2::PROFILE_CUMULUS, sharpness: 1.0, wispiness: 1.0, erosion: 1.0, top_narrow: 1.0, variety: 1.0, anvil: 0.0, forms: Vec::new() }
+        Self { position: 1.0, profile: ol_atmos::density2::PROFILE_CUMULUS, sharpness: 1.0, wispiness: 1.0, erosion: 1.0, top_narrow: 1.0, variety: 1.0, anvil: 0.0, forms: Vec::new() }
     }
 }
 
 impl CloudGenus {
     /// The table entry of this genus, its forms not resolved yet ([`crate::WeatherBook::set_genera`] does).
-    pub fn entry(&self) -> sf_atmos::GenusEntry {
+    pub fn entry(&self) -> ol_atmos::GenusEntry {
         let [a, b, c, d] = self.profile;
         // Knots stay ordered inside 0..1 so the profile never inverts.
         let (a, b, c, d) = (a.clamp(0.0, 1.0), b.clamp(a.clamp(0.0, 1.0), 1.0), c.clamp(0.0, 1.0), d.clamp(c.clamp(0.0, 1.0), 1.0));
-        sf_atmos::GenusEntry {
+        ol_atmos::GenusEntry {
             profile: [a, b, c, d],
             sharpness: self.sharpness.max(0.0),
             wispiness: self.wispiness.max(0.0),
@@ -227,7 +227,7 @@ impl CloudGenus {
             top_narrow: self.top_narrow.max(0.0),
             variety: self.variety.max(0.0),
             anvil: self.anvil.clamp(0.0, 1.0),
-            forms: sf_atmos::FormSet::default(),
+            forms: ol_atmos::FormSet::default(),
             form_share: 0.0,
         }
     }
@@ -263,7 +263,7 @@ impl Default for CloudForm {
     }
 }
 
-/// How a group's puffs spread (`sf_atmos::forms::FormSpread`).
+/// How a group's puffs spread (`ol_atmos::forms::FormSpread`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum FormWithin {
     #[default]
@@ -273,7 +273,7 @@ pub enum FormWithin {
     Grid,
 }
 
-/// A group of puffs (`sf_atmos::forms::FormGroup`). Across: form radii, -1..1; up: deck heights, 0 base .. 1 top.
+/// A group of puffs (`ol_atmos::forms::FormGroup`). Across: form radii, -1..1; up: deck heights, 0 base .. 1 top.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct CloudFormGroup {
@@ -309,8 +309,8 @@ impl Default for CloudFormGroup {
 
 impl CloudForm {
     /// What the bake takes.
-    pub fn recipe(&self) -> sf_atmos::FormRecipe {
-        use sf_atmos::forms::{FormGroup, FormSpread};
+    pub fn recipe(&self) -> ol_atmos::FormRecipe {
+        use ol_atmos::forms::{FormGroup, FormSpread};
         let groups = self.groups.iter().map(|g| FormGroup {
             count: g.count,
             at: g.at.into(),
@@ -332,7 +332,7 @@ impl CloudForm {
             billows: g.billows,
             billow_size: g.billow_size,
         });
-        sf_atmos::FormRecipe {
+        ol_atmos::FormRecipe {
             aspect: self.aspect,
             edge: self.edge,
             warp: self.warp,
@@ -346,7 +346,7 @@ impl CloudForm {
     }
 }
 
-/// What the weather does to the sky medium (`sf_sky::Weather` minus the
+/// What the weather does to the sky medium (`ol_sky::Weather` minus the
 /// cloud cover, which comes from the clouds).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -356,35 +356,35 @@ pub struct SkyTerms {
     pub dust_tint: Vec3,
     pub overcast_dimming: f32,
     /// What a thick deck leaves of the sun beyond its cover, sun low then high
-    /// (`sf_sky::Weather::deck_light`; `[1, 1]`: all of it).
+    /// (`ol_sky::Weather::deck_light`; `[1, 1]`: all of it).
     pub deck_light: [f32; 2],
-    /// How far the beam keeps the sun the deck takes, so its gaps light the ground (`sf_sky::Weather::sun_breaks`;
+    /// How far the beam keeps the sun the deck takes, so its gaps light the ground (`ol_sky::Weather::sun_breaks`;
     /// `0`: none).
     pub sun_breaks: f32,
-    /// With breaks: how much of the sun the deck's shadow takes from the land (`sf_sky::Weather::deck_shadow`), the light
+    /// With breaks: how much of the sun the deck's shadow takes from the land (`ol_sky::Weather::deck_shadow`), the light
     /// on the clouds (`deck_sun`) and the eye's share of its adaptation to the dark (`eye_dark`).
     pub deck_shadow: f32,
     pub deck_sun: f32,
     pub eye_dark: f32,
-    /// Share of the day's light the fog scatters, the sun high (`sf_sky::Weather::fog_light`; `1`: all).
+    /// Share of the day's light the fog scatters, the sun high (`ol_sky::Weather::fog_light`; `1`: all).
     pub fog_light: f32,
-    /// Sun glare multiplier, `[0, 1]` (`sf_sky::Weather::sun_glare`).
+    /// Sun glare multiplier, `[0, 1]` (`ol_sky::Weather::sun_glare`).
     pub sun_glare: f32,
     /// Multiplier on `haze` over the hour of day (empty: 1), e.g. morning haze.
     pub haze_by_hour: KeyCurve,
     /// Tint of the sky's ambient floor over the hour of day
-    /// (`sf_sky::Weather::ambient_tint`): linear R, G and B curves, luminance
+    /// (`ol_sky::Weather::ambient_tint`): linear R, G and B curves, luminance
     /// relative to the renderer's default tint (1 = same brightness). Any
     /// curve empty: this preset has no say (the renderer's default tint).
     pub ambient_tint_by_hour: [KeyCurve; 3],
     /// Brightness of the cloud deck's own light over the hour of day, relative to a reference
-    /// overcast (`sf_sky::Weather::cloud_ambient`; empty: 1).
+    /// overcast (`ol_sky::Weather::cloud_ambient`; empty: 1).
     pub cloud_ambient_by_hour: KeyCurve,
-    /// Hue of the night sky's glow over the hour of day (`sf_sky::Weather::night_sky_tint`):
+    /// Hue of the night sky's glow over the hour of day (`ol_sky::Weather::night_sky_tint`):
     /// linear R, G and B curves, only the hue counts. Any curve empty: no say (the floor's
     /// colour).
     pub night_sky_tint_by_hour: [KeyCurve; 3],
-    /// Hue of the moonlight over the hour of day (`sf_sky::Weather::moonlight_tint`, N3):
+    /// Hue of the moonlight over the hour of day (`ol_sky::Weather::moonlight_tint`, N3):
     /// linear R, G and B curves, only the hue counts. Any curve empty: no say (the moons'
     /// tint).
     pub moonlight_tint_by_hour: [KeyCurve; 3],
@@ -416,7 +416,7 @@ fn rgb_at([r, g, b]: &[KeyCurve; 3], hour: f32) -> Option<Vec3> {
 
 impl Default for SkyTerms {
     fn default() -> Self {
-        let w = sf_sky::Weather::default();
+        let w = ol_sky::Weather::default();
         Self {
             haze: w.haze,
             dust: w.dust,
@@ -438,7 +438,7 @@ impl Default for SkyTerms {
     }
 }
 
-/// Height fog and ground-fog banks (`sf_atmos::FogSettings`' weather part).
+/// Height fog and ground-fog banks (`ol_atmos::FogSettings`' weather part).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct FogTerms {
@@ -455,7 +455,7 @@ pub struct FogTerms {
     pub ambient: f32,
     /// Share of the height fog that is the precipitation's own (rain fog), 0..1: it surrounds the player
     /// where it rains and lives under the rain cells farther out, so distant storms show through the rest
-    /// (`sf_atmos::FogLocal`, WE-23). 0: all of it is the weather's sky-wide fog.
+    /// (`ol_atmos::FogLocal`, WE-23). 0: all of it is the weather's sky-wide fog.
     pub precip_share: f32,
     /// Multiplier on the height fog over the hour of day (empty: 1).
     pub height_by_hour: KeyCurve,
@@ -493,7 +493,7 @@ pub struct DeckTerms {
 
 impl Default for ValleyFogTerms {
     fn default() -> Self {
-        let v = sf_atmos::ValleyFog::default();
+        let v = ol_atmos::ValleyFog::default();
         Self { density: 0.0, falloff: v.falloff, lift: v.lift, height_share: 1.0, deck: None } // tunables: const (a weather without valley fog; the values are the weather records')
     }
 }
@@ -536,8 +536,8 @@ impl FogTerms {
             ambient: self.ambient,
             wind,
             // The reach is the renderer's (`sky.fog.precip_reach_m`); the weather gives the share.
-            local: sf_atmos::FogLocal { share: self.precip_share, reach: 0.0 },
-            valley: sf_atmos::ValleyFog { density: self.valley.density, falloff: self.valley.falloff, lift: self.valley.lift },
+            local: ol_atmos::FogLocal { share: self.precip_share, reach: 0.0 },
+            valley: ol_atmos::ValleyFog { density: self.valley.density, falloff: self.valley.falloff, lift: self.valley.lift },
             ..d
         }
     }
@@ -560,7 +560,7 @@ pub struct WindTerms {
     pub speed: [f32; 2],
     pub gustiness: f32,
     /// Gust cell size, meters. Discrete in blends (the heavier preset's),
-    /// since `sf_wind` snaps it to lattice divisors.
+    /// since `ol_wind` snaps it to lattice divisors.
     pub gust_length: f32,
     /// Direction the wind blows toward, degrees from +X toward +Z.
     pub direction_deg: f32,

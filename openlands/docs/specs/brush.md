@@ -1,6 +1,6 @@
 # Brush: bodies that touch in a crowd give way
 
-Row `bodies-crowd`. Rule `sf_controller/src/brush.rs`, host `sf_physics_bevy/src/brush.rs`, the trunk's half in the game's character code
+Row `bodies-crowd`. Rule `ol_controller/src/brush.rs`, host `ol_physics_bevy/src/brush.rs`, the trunk's half in the game's character code
 (`mw_walkers_bevy/src/brushed.rs`). Off in the game (`body.brush.enabled`), on in the scene `level-brush-lab`. Steps and falls: `stumble.md`.
 
 ## Industry comparison (opened 2026-12-25)

@@ -282,11 +282,11 @@ impl SpecializedRenderPipeline for DeferredLightingLayout {
         if key.contains(MeshPipelineKey::CONTACT_SHADOWS) {
             shader_defs.push("CONTACT_SHADOWS".into());
         }
-        // superfargoth patch (own, GI)
+        // openlands patch (own, GI)
         if key.contains(MeshPipelineKey::GI_PROBES) {
             shader_defs.push("GI_PROBES".into());
         }
-        // superfargoth patch (own, CW-13b: 2D point shadow atlas)
+        // openlands patch (own, CW-13b: 2D point shadow atlas)
         if key.contains(MeshPipelineKey::POINT_SHADOW_ATLAS) {
             shader_defs.push("POINT_SHADOW_ATLAS".into());
         }

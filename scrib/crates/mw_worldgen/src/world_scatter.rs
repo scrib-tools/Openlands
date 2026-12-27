@@ -1,6 +1,6 @@
 //! The rocks and plants a world folder brings itself (`scrib-worldgen world`, its `scatter/`), as streamed placements:
 //! one list per layer for the exterior's in-memory index. Rocks are library rocks ([`world_rocks`]); a plant is a
-//! placement of model `standin/<species>` (`sf_worldgen::standin`), class per layer ([`SCATTER_PLANTS`]).
+//! placement of model `standin/<species>` (`ol_worldgen::standin`), class per layer ([`SCATTER_PLANTS`]).
 //! Either may be a model of the game instead ([`crate::scatter_models`]): its mesh, bounds and record in the same class,
 //! so the layer's switches and its physics hold for it too.
 
@@ -8,16 +8,16 @@ use std::collections::HashMap;
 
 use glam::{DVec3, Quat, Vec3};
 use mw_world::source::{ROCK_LIBRARY, SCATTER_PLANTS, WORLD_HOUSES};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_rockgen::Libraries;
-use sf_vfs::VfsPath;
-use sf_world::{ModelInfo, Placement, PlacementFlags, PlacementId, RecordRef};
-use sf_worldgen::bridges::{Bridge, BridgesFile, Part};
-use sf_worldgen::buildings::Buildings;
-use sf_worldgen::scatter::Params;
-use sf_worldgen::scatter_species::Layer;
-use sf_worldgen::standin::{self, StandinLook};
-use sf_worldgen::world::scatter::{CutCounts, Plant, RockMesh, WorldScatter};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_rockgen::Libraries;
+use ol_vfs::VfsPath;
+use ol_world::{ModelInfo, Placement, PlacementFlags, PlacementId, RecordRef};
+use ol_worldgen::bridges::{Bridge, BridgesFile, Part};
+use ol_worldgen::buildings::Buildings;
+use ol_worldgen::scatter::Params;
+use ol_worldgen::scatter_species::Layer;
+use ol_worldgen::standin::{self, StandinLook};
+use ol_worldgen::world::scatter::{CutCounts, Plant, RockMesh, WorldScatter};
 
 use crate::flora::rocks::{rock_id, world_rocks};
 use crate::scatter_models::GameModel;
@@ -179,7 +179,7 @@ pub fn placements(ws: &WorldScatter, prm: &Params, start: Option<[f64; 2]>, libs
     out
 }
 
-/// The houses of a world folder's places (`sf_worldgen::buildings`) as placements, each seated on `ground` (guide
+/// The houses of a world folder's places (`ol_worldgen::buildings`) as placements, each seated on `ground` (guide
 /// frame, the shown one), with the bounds and the look of every model they name.
 #[must_use]
 pub fn houses(all: &Buildings, ground: &dyn Fn(f64, f64) -> f64) -> (Vec<Placement>, HashMap<VfsPath, ModelInfo>, HashMap<VfsPath, StandinLook>) {
@@ -205,7 +205,7 @@ pub fn houses(all: &Buildings, ground: &dyn Fn(f64, f64) -> f64) -> (Vec<Placeme
     (placed.collect(), models, looks)
 }
 
-/// The pieces of a world folder's bridges (`sf_worldgen::bridges`) as placements, solid like the houses, with the bounds
+/// The pieces of a world folder's bridges (`ol_worldgen::bridges`) as placements, solid like the houses, with the bounds
 /// and the look of every model they name.
 #[must_use]
 pub fn bridges(kinds: &BridgesFile, all: &[Bridge]) -> (Vec<Placement>, HashMap<VfsPath, ModelInfo>, HashMap<VfsPath, StandinLook>) {
@@ -238,7 +238,7 @@ pub fn bridges(kinds: &BridgesFile, all: &[Bridge]) -> (Vec<Placement>, HashMap<
     (placed, models, looks)
 }
 
-/// What the farmers of a world folder put on their land (`sf_worldgen::landuse`): crops and orchard trees, then walls,
+/// What the farmers of a world folder put on their land (`ol_worldgen::landuse`): crops and orchard trees, then walls,
 /// hedges and fences, as stand-ins seated on the shown ground, with their models' bounds and looks.
 #[must_use]
 pub fn fields(ws: &WorldScatter, roads: &[Vec<[f64; 2]>]) -> WorldFields {

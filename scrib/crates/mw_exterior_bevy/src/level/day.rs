@@ -10,17 +10,17 @@ use std::collections::BTreeSet;
 
 use bevy::prelude::*;
 use mw_ai::lab::LabDay;
-use sf_people_bevy::activity::{Filled, LifeProps, WalkerActivity};
+use ol_people_bevy::activity::{Filled, LifeProps, WalkerActivity};
 use mw_walkers_bevy::walkers::Walker;
-use sf_coords::WorldTransform;
-use sf_interaction_bevy::Homes;
-use sf_physics_bevy::sf_physics::BodyId;
-use sf_physics_bevy::{Holder, ItemPivot, Physics, PhysicsStreaming};
-use sf_scenekit_bevy::sf_scenekit::{Bind, KitValue};
-use sf_scenekit_bevy::{ActiveKit, KitAppExt};
-use sf_sky_bevy::GameClock;
-use sf_world::{PlacementId, WorldspaceId};
-use sf_world_bevy::WorldOverlay;
+use ol_coords::WorldTransform;
+use ol_interaction_bevy::Homes;
+use ol_physics_bevy::ol_physics::BodyId;
+use ol_physics_bevy::{Holder, ItemPivot, Physics, PhysicsStreaming};
+use ol_scenekit_bevy::ol_scenekit::{Bind, KitValue};
+use ol_scenekit_bevy::{ActiveKit, KitAppExt};
+use ol_sky_bevy::GameClock;
+use ol_world::{PlacementId, WorldspaceId};
+use ol_world_bevy::WorldOverlay;
 
 use super::ai_lab::skip_to_hour;
 
@@ -43,7 +43,7 @@ pub struct Refill {
 /// Registers the `day.*` actions the level's kit names (none: nothing); after `kit::add`.
 pub fn add(app: &mut App, worldspace: &WorldspaceId) {
     let Some(kit) = app.world().get_resource::<ActiveKit>() else { return };
-    let action = |r: &sf_scenekit_bevy::sf_scenekit::Row| if let Ok(Bind::Action(a)) = r.bind() { Some(a.to_owned()) } else { None };
+    let action = |r: &ol_scenekit_bevy::ol_scenekit::Row| if let Ok(Bind::Action(a)) = r.bind() { Some(a.to_owned()) } else { None };
     let actions: BTreeSet<String> = kit.kit.rows().filter_map(action).filter(|a| a.starts_with(HOUR)).collect();
     if actions.is_empty() {
         return;

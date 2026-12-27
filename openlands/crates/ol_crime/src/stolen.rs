@@ -24,10 +24,10 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_records::{RecordDb, RecordError, RecordId};
-use sf_rpg::service::{DealVeto, LabelRef, Side, TradeLine};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_records::{RecordDb, RecordError, RecordId};
+use ol_rpg::service::{DealVeto, LabelRef, Side, TradeLine};
 
 use crate::ownership::OwnerKey;
 
@@ -35,7 +35,7 @@ use crate::ownership::OwnerKey;
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Lot {
     pub count: u32,
-    /// `sf_rpg::GameTime::day` it was taken on.
+    /// `ol_rpg::GameTime::day` it was taken on.
     pub day: u32,
     /// Where it was taken, in the worldspace cooling measures in (the host passes an interior's
     /// exterior entrance, so a distance always compares one space).
@@ -364,7 +364,7 @@ pub const CONFISCATE_LABEL: &str = "crime.stolen.confiscate";
 pub const REFUSE_LABEL: &str = "crime.stolen.refuse";
 
 impl StolenRefusal {
-    /// The services veto (`sf_rpg` `DealVeto`; no effects: the crime host applies the confiscation). A refusal leaves
+    /// The services veto (`ol_rpg` `DealVeto`; no effects: the crime host applies the confiscation). A refusal leaves
     /// the trade open; a confiscation ends it, as Morrowind does (`OpenMW` `tradewindow.cpp`).
     #[must_use]
     pub fn to_deal_veto(&self) -> DealVeto {

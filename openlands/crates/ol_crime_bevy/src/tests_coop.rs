@@ -4,9 +4,9 @@
 //! is `Busy`; two guards hold two arrests side by side). The lock half of the spec's Co-op test
 //! (both open the same chest, one `LockChanged`) is `tests_host`'s gate test.
 
-use sf_crime::{ArrestRefusal, CrimeEffect, CrimeId, JurisdictionId, ReportEvent};
-use sf_ids::{ActorKey, PlayerId};
-use sf_records::RecordId;
+use ol_crime::{ArrestRefusal, CrimeEffect, CrimeId, JurisdictionId, ReportEvent};
+use ol_ids::{ActorKey, PlayerId};
+use ol_records::RecordId;
 
 use super::*;
 use crate::arrest::OPTION_PAY;

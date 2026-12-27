@@ -14,7 +14,7 @@
 //! Non-goals (clock.md): hours other than 60 minutes of 60 s, several calendars at once, instants
 //! before the epoch (`GameInstant` is unsigned).
 //!
-//! [`GameInstant`]: sf_ids::GameInstant
+//! [`GameInstant`]: ol_ids::GameInstant
 
 mod format;
 mod view;
@@ -25,7 +25,7 @@ mod tests_record;
 mod tests_view;
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError, RecordId};
+use ol_records::{RecordDb, RecordError, RecordId};
 
 pub use view::{CalendarError, CalendarView, Date, DateTime};
 

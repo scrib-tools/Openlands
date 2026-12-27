@@ -1,4 +1,4 @@
-//! Runs `sf_wind.wesl` on the GPU (headless wgpu compute) and checks the CPU
+//! Runs `ol_wind.wesl` on the GPU (headless wgpu compute) and checks the CPU
 //! twin against it at golden points (weather.md "Wind": 1e-4).
 //!
 //! Uses the default adapter, or the software fallback (WARP on Windows) if
@@ -7,8 +7,8 @@
 use std::borrow::Cow;
 
 use glam::{DVec3, IVec3, Vec2, Vec3, Vec4};
-use sf_coords::WorldPos;
-use sf_wind::{WESL, Wind, WindFrame, WindSettings, WindShelter, WindSource, WindState};
+use ol_coords::WorldPos;
+use ol_wind::{WESL, Wind, WindFrame, WindSettings, WindShelter, WindSource, WindState};
 use wgpu::util::DeviceExt;
 
 const HARNESS: &str = r"
@@ -66,11 +66,11 @@ fn run_gpu(frame: &WindFrame, points: &[Vec4]) -> Option<Vec<Vec4>> {
 
     let source = format!("{WESL}\n{HARNESS}");
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-        label: Some("sf_wind twin"),
+        label: Some("ol_wind twin"),
         source: wgpu::ShaderSource::Wgsl(Cow::Owned(source)),
     });
     let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
-        label: Some("sf_wind twin"),
+        label: Some("ol_wind twin"),
         layout: None,
         module: &module,
         entry_point: Some("main"),

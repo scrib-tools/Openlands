@@ -5,12 +5,12 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError, RwLock};
 
 use glam::{Affine3A, Vec3};
-use sf_character::{
+use ol_character::{
     AnimGraphRef, BodyPart, CharacterError, CharacterRecipe, CharacterSource, CharacterState, FirstPersonRecipe, HeldItem, Layer, PartKind,
     PartLookup, PartRef, Person, RigMap, RigRef, ShapeWeights, SlotId, SlotRegistry, TintParams, Wearable, WearableRef,
 };
-use sf_records::{RecordDb, RecordId};
-use sf_vfs::{Vfs, VfsPath};
+use ol_records::{RecordDb, RecordId};
+use ol_vfs::{Vfs, VfsPath};
 use tes3::esp::{
     Armor, Bodypart, BodypartFlags, BodypartId, BodypartType, Clothing, ClothingType, Creature, CreatureFlags, LeveledCreature, Npc, NpcFlags, Race, RaceFlags,
 };
@@ -38,7 +38,7 @@ pub mod skeleton {
 /// Part priorities of the original renderer (base, clothing, armor, skirt,
 /// robe), as layers: a higher priority is a later layer.
 pub mod layer {
-    use sf_character::Layer;
+    use ol_character::Layer;
     pub const CLOTHING: Layer = Layer::CLOTHING;
     pub const ARMOR: Layer = Layer::ARMOR;
     pub const SKIRT: Layer = Layer(175);
@@ -241,7 +241,7 @@ impl MwActors {
 
     /// The first-person role of a registered slot: [`slots::view_role`] of its part slot, else
     /// the framework's region default (the creature `body` slot: body).
-    pub fn view_role(&self, slot: SlotId) -> sf_character::ViewRole {
+    pub fn view_role(&self, slot: SlotId) -> ol_character::ViewRole {
         self.prt_slots.iter().position(|&s| s == slot).map_or_else(|| self.slots.role(slot), slots::view_role)
     }
 
@@ -736,7 +736,7 @@ fn skin_table(list: &[(&RecordId, &Bodypart)], female: bool, first_person: bool)
 /// shows, following nested lists: the lowest-level entry (ties: the first),
 /// as for a level-1 player, ignoring `chance_none`. Gameplay (player level,
 /// a seeded roll per placement, respawns) owns the real choice; removal:
-/// `sf_rpg` resolves lists before spawning and hands the adapter a creature.
+/// `ol_rpg` resolves lists before spawning and hands the adapter a creature.
 pub fn leveled_pick(db: &RecordDb, id: &RecordId) -> Option<(&'static str, RecordId)> {
     let mut id = id.clone();
     for _ in 0..8 {

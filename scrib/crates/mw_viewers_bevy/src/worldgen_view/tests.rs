@@ -210,7 +210,7 @@ fn arm_list_from_guides_and_parent_folders() {
 #[ignore = "measurement: needs WGVIEW_GUIDE, prints the build cost of a real guide"]
 fn measure_real_guide() {
     let Ok(dir) = std::env::var("WGVIEW_GUIDE") else { return };
-    let g = sf_worldgen::guide::Guide::read(std::path::Path::new(&dir)).unwrap();
+    let g = ol_worldgen::guide::Guide::read(std::path::Path::new(&dir)).unwrap();
     #[allow(clippy::cast_possible_truncation, reason = "metres")]
     let t = Terrain::new(g.w, g.h, g.spacing_m as f32, g.sea_level_m as f32, g.heights);
     let dry: Vec<ChunkRect> = mesh::chunks(t.w, t.h, 256).into_iter().filter(|r| !mesh::chunk_wet(&t, *r)).collect();

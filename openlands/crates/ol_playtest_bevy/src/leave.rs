@@ -3,9 +3,9 @@
 use std::path::Path;
 
 use bevy_app::App;
-use sf_app_bevy::AppPhase;
-use sf_app_bevy::bevy_state::state::State;
-use sf_save_bevy::{LeaveRequest, LeaveTo, SaveConfig, SaveOnExit};
+use ol_app_bevy::AppPhase;
+use ol_app_bevy::bevy_state::state::State;
+use ol_save_bevy::{LeaveRequest, LeaveTo, SaveConfig, SaveOnExit};
 
 /// Updates until the game is at its main menu.
 const MOST: u32 = 600; // tunables: const (a stop for a run nobody watches)

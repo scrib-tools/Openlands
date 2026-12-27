@@ -1,8 +1,8 @@
 //! Extra depth views drawn by Bevy's own shadow pass (casters with their alpha
 //! mask, GPU preprocessing, its pipelines): orthographic, depth-clamped views
-//! of a shadow-casting directional light (`sf_precip_bevy`'s rain occlusion
+//! of a shadow-casting directional light (`ol_precip_bevy`'s rain occlusion
 //! map), or of a [`DepthViewAnchor`], which needs no light at all
-//! (`sf_surface_bevy`'s top-down shelter and canopy maps, drawn at night too).
+//! (`ol_surface_bevy`'s top-down shelter and canopy maps, drawn at night too).
 //!
 //! Bevy 0.20 has no depth-only view API; its shadow pass is the stock
 //! facility that draws mesh casters into a depth target, and it reads a view's
@@ -87,7 +87,7 @@ use bevy_shape::{HalfSpace, ViewFrustum};
 use bevy_transform::components::GlobalTransform;
 /// The static scene's batches and where their instances changed, for hosts that list casters:
 /// a batch has no `Mesh3d` and no `Added` when a cell commits into it (BG-276).
-pub use sf_world_bevy::{IndexedCasterBatch, StaticCastersChanged, StaticCastersReport};
+pub use ol_world_bevy::{IndexedCasterBatch, StaticCastersChanged, StaticCastersReport};
 
 /// Owns depth views that belong to no light (module docs). Spawn it with
 /// [`depth_view_anchor`]; requests name it as their `light`.
@@ -576,7 +576,7 @@ fn phase_pipelines(phase: &BinnedRenderPhase<Shadow>) -> impl Iterator<Item = Ca
 
 /// Just before this frame's shadow pass: tells the host what becomes of its request (module docs),
 /// and on the frames after one that was not drawn, or not whole, when asking again is worth it.
-/// `RUST_LOG=sf_sky_bevy::sun_view=debug` logs each capture.
+/// `RUST_LOG=ol_sky_bevy::sun_view=debug` logs each capture.
 #[allow(clippy::type_complexity)]
 fn report_view<S: SunViewSource>(
     source: Res<S>,

@@ -1,4 +1,4 @@
-// The exposure pack pass (SW-5/SW-6, SW-5e; `exposure.rs`, CPU twin `sf_surface::view` "Exposure
+// The exposure pack pass (SW-5/SW-6, SW-5e; `exposure.rs`, CPU twin `ol_surface::view` "Exposure
 // pack": `exposure_texel_in`, `shown_exposure`, `exposure_source`, `ExposureClock`): one dispatch
 // over a level's 1024² pack, reading last pack and writing this one (ping-pong). Per texel: R, G the
 // solid and leaf casters' heights over the map centre (m, from the depth maps; empty = the bottom
@@ -33,7 +33,7 @@ struct ExposureParams {
 /// Each column's lowest underside over the map centre (m), in the pack's texels.
 @group(0) @binding(8) var undersides: texture_storage_2d<r32float, write>;
 
-/// `sf_surface::view::ExposureMode::code`.
+/// `ol_surface::view::ExposureMode::code`.
 const MODE_FRESH: i32 = 0;
 const MODE_CARRY: i32 = 1;
 const MODE_EASE: i32 = 2;
@@ -88,7 +88,7 @@ fn ground(a: vec2<i32>, n: i32) -> f32 {
     return open / weight * (1.0 - leaf_hold);
 }
 
-/// The hand-over weight of texel `a` in an `n`² map (`sf_surface::view::level_fade` of its
+/// The hand-over weight of texel `a` in an `n`² map (`ol_surface::view::level_fade` of its
 /// centre's edge).
 fn fade_of(a: vec2<i32>, n: i32) -> f32 {
     let ndc = abs((vec2<f32>(a) + 0.5) / f32(n) * 2.0 - 1.0);

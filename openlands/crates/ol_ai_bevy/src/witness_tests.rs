@@ -8,12 +8,12 @@
 use bevy::MinimalPlugins;
 use bevy_ecs::system::RunSystemOnce;
 use glam::Vec3;
-use sf_ai::{PerceptTarget, Tier};
-use sf_console_bevy::ConsolePlugin;
-use sf_crime::{WitnessQuery, WitnessRequest, WitnessRule};
-use sf_ids::{ActorKey, PlayerId, PlayerKey};
-use sf_records::RecordId;
-use sf_tunables_bevy::{SetBy, SetTunable};
+use ol_ai::{PerceptTarget, Tier};
+use ol_console_bevy::ConsolePlugin;
+use ol_crime::{WitnessQuery, WitnessRequest, WitnessRule};
+use ol_ids::{ActorKey, PlayerId, PlayerKey};
+use ol_records::RecordId;
+use ol_tunables_bevy::{SetBy, SetTunable};
 
 use super::*;
 use crate::alloc::AiTier;
@@ -96,7 +96,7 @@ fn an_unknown_culprit_is_looked_for_at_the_place() {
     let mut app = scene(Tier::Full);
     let got = ask(&mut app, None, Some(7.0));
     assert_eq!(keys(&got), vec![(1, true)]);
-    assert_eq!(got[0].band, sf_ai::AwarenessBand::Unaware);
+    assert_eq!(got[0].band, ol_ai::AwarenessBand::Unaware);
 }
 
 #[test]

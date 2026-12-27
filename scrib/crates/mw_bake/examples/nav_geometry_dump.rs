@@ -1,4 +1,4 @@
-//! Scratch (NV0 navmesh spike, `superfargoth/docs/research/navmesh-spike-nv0-2026-11-11.md`):
+//! Scratch (NV0 navmesh spike, `openlands/docs/research/navmesh-spike-nv0-2026-11-11.md`):
 //! dumps navmesh input geometry from the last bake's `collision.cook` products (+ LAND
 //! heights for exteriors) as a raw triangle soup, for an out-of-workspace `navmesh-rs`
 //! harness. Doors are left out of the soup (nav.md "Door polygons") and written as
@@ -22,11 +22,11 @@ use mw_install::MorrowindInstall;
 use mw_world::convert::UNIT_METERS_F64;
 use mw_world::terrain::HeightSampler;
 use mw_world::{MwWorldSource, SourceOptions, ids};
-use sf_bake::{Manifest, Store};
-use sf_controller::CollisionMesh;
-use sf_controller::steps::COLLISION_COOK;
-use sf_vfs::Vfs;
-use sf_world::{Placement, PlacementClass};
+use ol_bake::{Manifest, Store};
+use ol_controller::CollisionMesh;
+use ol_controller::steps::COLLISION_COOK;
+use ol_vfs::Vfs;
+use ol_world::{Placement, PlacementClass};
 
 const CELL_UNITS: f64 = 8192.0;
 /// LAND vertex spacing, Morrowind units.

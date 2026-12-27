@@ -9,7 +9,7 @@ use crate::races::OldJoint;
 use crate::sample;
 
 fn map() -> JointMap {
-    ron::from_str(&sf_base::FRAMEWORK.read("framework/human/gnm_joints.ron").unwrap()).unwrap()
+    ron::from_str(&ol_base::FRAMEWORK.read("framework/human/gnm_joints.ron").unwrap()).unwrap()
 }
 
 fn model() -> HumanModel {

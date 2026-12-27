@@ -170,13 +170,13 @@ impl OffValue {
 /// A feature switch, declared as a `const` next to the tunable it drives.
 ///
 /// ```
-/// use sf_tunables::{Cost, Def, Effect, FeatureSwitch, Group, def};
+/// use ol_tunables::{Cost, Def, Effect, FeatureSwitch, Group, def};
 ///
 /// const FROXELS_ENABLED: Def<bool> = def!(bool "sky.froxels.enabled" = true).group(Group::Sky);
 /// const FROXELS: FeatureSwitch = FeatureSwitch::new(&FROXELS_ENABLED)
 ///     .label("Volumetric fog (froxels)")
 ///     .effect(Effect::Skips)
-///     .cost(&[Cost::Gpu("froxel"), Cost::Cpu("sf_atmos::froxel_inject")])
+///     .cost(&[Cost::Gpu("froxel"), Cost::Cpu("ol_atmos::froxel_inject")])
 ///     .requires(&["sky.fog.enabled"])
 ///     .at(file!(), line!());
 /// assert_eq!(FROXELS.name(), "sky.froxels.enabled");

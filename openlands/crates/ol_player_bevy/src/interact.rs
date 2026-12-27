@@ -11,9 +11,9 @@ use bevy_app::{App, PreUpdate};
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
 use bevy_enhanced_input::prelude::*;
-use sf_interaction::{Button, CommitMode, GestureInput, GestureModes, InteractParams, ListMode};
-use sf_ui::{ActionDef, ActionRef, Keymap, PressMode};
-use sf_ui_bevy::{UiKeymap, bind_inputs, keymap_bindings};
+use ol_interaction::{Button, CommitMode, GestureInput, GestureModes, InteractParams, ListMode};
+use ol_ui::{ActionDef, ActionRef, Keymap, PressMode};
+use ol_ui_bevy::{UiKeymap, bind_inputs, keymap_bindings};
 
 /// One button's state this frame.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -136,11 +136,11 @@ pub struct UseSecondaryAction;
 #[derive(Component, Debug, Default)]
 pub struct InteractListControls;
 
-/// Evaluation priority of the list context: above the UI's (`sf_ui_bevy::UI_CONTEXT_PRIORITY`,
+/// Evaluation priority of the list context: above the UI's (`ol_ui_bevy::UI_CONTEXT_PRIORITY`,
 /// where the HUD's menu key sits), so the list's Back closes the list, not the menu, and above the
-/// game's own keys (`sf_ui_bevy::GameKeys`), so a key the list needs opens no window meanwhile.
+/// game's own keys (`ol_ui_bevy::GameKeys`), so a key the list needs opens no window meanwhile.
 // tunables: const (an evaluation order relative to the UI contexts, not a feel or cost value)
-pub const LIST_CONTEXT_PRIORITY: usize = sf_ui_bevy::UI_CONTEXT_PRIORITY + 2;
+pub const LIST_CONTEXT_PRIORITY: usize = ol_ui_bevy::UI_CONTEXT_PRIORITY + 2;
 
 /// The list's wheel (a notch is 1, up positive).
 #[derive(InputAction)]
@@ -327,7 +327,7 @@ fn spawn_point(commands: &mut Commands, keymap: &Keymap, context: Entity, settin
             commands.spawn((BindingOf(mouse), binding, SwizzleAxis::YXZ));
         } else {
             // A one-axis binding already reads into x; a whole stick swizzles its y there.
-            let vertical = sf_ui_bevy::is_vertical_axis(&binding);
+            let vertical = ol_ui_bevy::is_vertical_axis(&binding);
             let mut entity = commands.spawn((BindingOf(stick), binding, DeadZone::default(), Negate::all()));
             if !vertical {
                 entity.insert(SwizzleAxis::YXZ);

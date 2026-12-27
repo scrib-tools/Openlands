@@ -1,6 +1,6 @@
-// sf_character_bevy: the first-person view model's projection (first-person.md "View model",
+// ol_character_bevy: the first-person view model's projection (first-person.md "View model",
 // FP-2b), shared by the main-pass and prepass vertex stages of `ViewModelMaterial`
-// (`view_model.wesl`, `view_model_prepass.wesl`). The math is `sf_camera::view_model`
+// (`view_model.wesl`, `view_model_prepass.wesl`). The math is `ol_camera::view_model`
 // (`ViewModelProjection::pseudo_world`, `depth_slice`), mirrored line for line and tested there;
 // `shader_tests.rs` checks the two helpers below still match its "WESL mirror" lines.
 //
@@ -41,7 +41,7 @@ fn view_model_params(instance_index: u32) -> ViewModel {
 
 /// The pseudo-world position: `world_from_view * S_k * view_from_world * p` in the rows form
 /// (`view_from_world` rigid, as Bevy's camera views are; needs no `world_from_view`, which the
-/// previous-view uniforms lack). `sf_camera::ViewModelProjection::pseudo_world`.
+/// previous-view uniforms lack). `ol_camera::ViewModelProjection::pseudo_world`.
 fn view_model_world(p: vec3<f32>, view_from_world: mat4x4<f32>, k: f32) -> vec3<f32> {
     let v = view_from_world * vec4(p, 1.0);
     let right = vec3(view_from_world[0].x, view_from_world[1].x, view_from_world[2].x);
@@ -50,7 +50,7 @@ fn view_model_world(p: vec3<f32>, view_from_world: mat4x4<f32>, k: f32) -> vec3<
 }
 
 /// The depth slice: `z' = R w + (1 - R) z` (reverse Z: `ndc' = R + (1 - R) ndc`).
-/// `sf_camera::ViewModelProjection::depth_slice`.
+/// `ol_camera::ViewModelProjection::depth_slice`.
 fn view_model_clip(clip: vec4<f32>, r: f32) -> vec4<f32> {
     return vec4(clip.xy, r * clip.w + (1.0 - r) * clip.z, clip.w);
 }

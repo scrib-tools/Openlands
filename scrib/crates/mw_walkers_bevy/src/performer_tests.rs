@@ -8,27 +8,27 @@ use bevy_ecs::prelude::*;
 use bevy_ecs::schedule::{IntoSystemSet, Schedules};
 use bevy_math::Vec3;
 use mw_game_core::player::{HOST_KEY, PlayerBody};
-use sf_action_bevy::ActionBody;
-use sf_ai::{DirectiveKind, DirectiveSource, PerceptTarget, SlotWant, Stimulus};
-use sf_ai_bevy::{AiAwareness, AiPerceptClock, AiPerceptionSettings};
-use sf_controller::Locomotion;
-use sf_controller_bevy::{Mover, MoverParams};
-use sf_coords::WorldPos;
-use sf_interaction_bevy::ActiveUse;
-use sf_interaction_bevy::sf_interaction::object_use::Hands;
-use sf_interaction_bevy::sf_interaction::performer::{Channel, Channels, Strength};
-use sf_records::RecordId;
-use sf_world::Location;
+use ol_action_bevy::ActionBody;
+use ol_ai::{DirectiveKind, DirectiveSource, PerceptTarget, SlotWant, Stimulus};
+use ol_ai_bevy::{AiAwareness, AiPerceptClock, AiPerceptionSettings};
+use ol_controller::Locomotion;
+use ol_controller_bevy::{Mover, MoverParams};
+use ol_coords::WorldPos;
+use ol_interaction_bevy::ActiveUse;
+use ol_interaction_bevy::ol_interaction::object_use::Hands;
+use ol_interaction_bevy::ol_interaction::performer::{Channel, Channels, Strength};
+use ol_records::RecordId;
+use ol_world::Location;
 
 use super::activity_tests::{CUP_AT, NPC, push_from, room, sitter, tavern, until};
 use super::drive_tests::{app_with, home, nav_ws};
 use super::greeting_tests::{hello_sheet, hello_table_and_voice};
 use super::slot_use_tests::{HZ, using};
 use crate::greeting::{GreetSystems, Greeting};
-use sf_people_bevy::npc_hold::{HoldProp, UseHeld};
-use sf_people_bevy::performer::{HandsAt, HostSystems, Part, UseStage, WalkerBody, displace, hands_ask};
+use ol_people_bevy::npc_hold::{HoldProp, UseHeld};
+use ol_people_bevy::performer::{HandsAt, HostSystems, Part, UseStage, WalkerBody, displace, hands_ask};
 use crate::performer::ask_hands;
-use sf_people_bevy::slot_use::ask_slots;
+use ol_people_bevy::slot_use::ask_slots;
 use crate::reaction::ReactionSystems;
 
 /// The player beside or behind the NPC, within its Hello's reach and past the 60 degrees that make a free body turn.
@@ -81,14 +81,14 @@ fn before<A, B>(first: impl IntoSystemSet<A>, then: impl IntoSystemSet<B>) -> bo
 #[test]
 fn the_hosts_run_in_the_documented_order() {
     use crate::{directive_drive, lamp_round};
-    use sf_people_bevy::activity::{self, WalkerActivity};
-    use sf_people_bevy::errand;
-    use sf_people_bevy::slot_use;
+    use ol_people_bevy::activity::{self, WalkerActivity};
+    use ol_people_bevy::errand;
+    use ol_people_bevy::slot_use;
     use crate::walkers::Walker;
     assert!(before(ReactionSystems::React, ask_hands));
     assert!(before(ask_hands, GreetSystems::Decide));
-    assert!(before(GreetSystems::Apply, sf_people_bevy::directive_drive::drive_directives::<directive_drive::MwRoutines>));
-    assert!(before(sf_people_bevy::directive_drive::drive_directives::<directive_drive::MwRoutines>, activity::drive_activities::<Walker, directive_drive::PackageEnds>));
+    assert!(before(GreetSystems::Apply, ol_people_bevy::directive_drive::drive_directives::<directive_drive::MwRoutines>));
+    assert!(before(ol_people_bevy::directive_drive::drive_directives::<directive_drive::MwRoutines>, activity::drive_activities::<Walker, directive_drive::PackageEnds>));
     assert!(before(activity::drive_activities::<Walker, directive_drive::PackageEnds>, slot_use::drive_slot_uses::<Walker, WalkerActivity>));
     assert!(before(slot_use::drive_slot_uses::<Walker, WalkerActivity>, ask_slots));
     assert!(before(ask_slots, lamp_round::drive_lamp_uses));
@@ -168,7 +168,7 @@ fn a_talk_holds_somebody_on_the_way_to_a_seat() {
     push_from(&mut app, NPC, seat, DirectiveSource::Schedule);
     let walks = |app: &App| app.world().get::<Mover>(npc).unwrap().loco.motion.velocity.with_y(0.0).length() > 0.5;
     assert!(until(&mut app, 30, |app| walks(app) && body(app, npc).asked(Part::Slot).is_some()), "never on the way");
-    app.world_mut().entity_mut(npc).insert(sf_ai_bevy::AiPin(sf_ai::Pin::Dialogue));
+    app.world_mut().entity_mut(npc).insert(ol_ai_bevy::AiPin(ol_ai::Pin::Dialogue));
     let feet = |app: &App| app.world().get::<Mover>(npc).unwrap().loco.position;
     let beside = feet(&app).offset(Vec3::X * BESIDE_M);
     app.world_mut().get_mut::<ActionBody>(player).unwrap().loco.position = beside;
@@ -181,7 +181,7 @@ fn a_talk_holds_somebody_on_the_way_to_a_seat() {
         let moved = at.delta_f32(feet(&app)).length();
         assert!(moved < 0.05, "tick {tick}: walked {moved} m in a talk");
     }
-    app.world_mut().entity_mut(npc).remove::<sf_ai_bevy::AiPin>();
+    app.world_mut().entity_mut(npc).remove::<ol_ai_bevy::AiPin>();
     assert!(until(&mut app, 30, |app| using(app, npc).is_some() && !body(app, npc).lends(Channels::POSE)), "never sat after the talk");
 }
 
@@ -226,7 +226,7 @@ fn a_greeting_of_a_drinker_leaves_it_to_its_cup() {
 #[test]
 fn the_engines_names_are_our_graphs_names() {
     use mw_graphs::names as ours;
-    use sf_people_bevy::names as engine;
+    use ol_people_bevy::names as engine;
     assert_eq!((engine::slots::UPPER, engine::slots::FULL), (ours::slots::UPPER, ours::slots::FULL));
     assert_eq!((engine::ik::HAND_L, engine::ik::HAND_R), (ours::ik::HAND_L, ours::ik::HAND_R));
     assert_eq!((engine::params::HAND_IK_L, engine::params::HAND_IK_R), (ours::params::HAND_IK_L, ours::params::HAND_IK_R));

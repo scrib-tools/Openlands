@@ -1,5 +1,5 @@
 [package]
-name = "sf_held_page_bevy"
+name = "ol_held_page_bevy"
 description = "A page held up in both hands to be read (map-in-hand.md): the sheet over an object use, any UI screen drawn on it, the camera and the mouse on it, and everything that puts it away"
 version.workspace = true
 edition.workspace = true
@@ -26,25 +26,25 @@ bevy_transform = { workspace = true, features = ["std", "bevy-support"] }
 bevy_ui.workspace = true
 bevy_window = { workspace = true, features = ["std"] }
 # What the body does (hit, down, falling, in the water, a weapon drawn).
-sf_action.workspace = true
-sf_action_bevy.workspace = true
-sf_camera_bevy.workspace = true
-sf_interaction_bevy.workspace = true
+ol_action.workspace = true
+ol_action_bevy.workspace = true
+ol_camera_bevy.workspace = true
+ol_interaction_bevy.workspace = true
 # `HeldAttach`: where the host's use has the sheet.
-sf_physics_bevy.workspace = true
-sf_records.workspace = true
-sf_tunables.workspace = true
-sf_tunables_bevy.workspace = true
-sf_ui.workspace = true
-sf_ui_bevy.workspace = true
-sf_world_bevy.workspace = true
+ol_physics_bevy.workspace = true
+ol_records.workspace = true
+ol_tunables.workspace = true
+ol_tunables_bevy.workspace = true
+ol_ui.workspace = true
+ol_ui_bevy.workspace = true
+ol_world_bevy.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]
 bevy = { workspace = true, features = ["ui"] }
 bevy_ui_widgets.workspace = true
-sf_controller.workspace = true
-sf_coords.workspace = true
+ol_controller.workspace = true
+ol_coords.workspace = true
 
 [lints]
 workspace = true

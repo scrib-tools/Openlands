@@ -8,11 +8,11 @@ use std::time::Instant;
 use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
 use glam::Vec3;
-use sf_interaction::data::{ObjectFacts, Problem, VerbData, Vocabulary, register_kinds};
-use sf_interaction::{
+use ol_interaction::data::{ObjectFacts, Problem, VerbData, Vocabulary, register_kinds};
+use ol_interaction::{
     ClipFamily, Frame, IkTargets, InteractableDef, Occupancy, SlotDef, SlotKind, TagFilter, TagId, VerbDef,
 };
-use sf_records::{RecordDb, RecordFormat, RecordId, SourceId, apply_record_file};
+use ol_records::{RecordDb, RecordFormat, RecordId, SourceId, apply_record_file};
 use smallvec::{SmallVec, smallvec};
 
 use crate::{InteractionData, InteractionDataChanged, Resolved, rebuild_interaction_data};

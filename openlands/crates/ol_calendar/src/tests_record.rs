@@ -3,8 +3,8 @@
 
 #![expect(clippy::float_cmp, reason = "the compared values are exact in binary")]
 
-use sf_ids::GameInstant;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_ids::GameInstant;
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
 
 use crate::*;
 
@@ -70,8 +70,8 @@ fn later_source_replaces_main() {
     assert_eq!(cal.leap, None);
     assert_eq!(cal.weekdays, Vec::<String>::new());
     let view = CalendarView::new(&cal).unwrap();
-    assert_eq!(view.day_ms(), 20 * sf_ids::clock::MS_PER_HOUR);
-    assert_eq!(view.start_instant(), GameInstant(6 * sf_ids::clock::MS_PER_HOUR + 30 * sf_ids::clock::MS_PER_MINUTE));
+    assert_eq!(view.day_ms(), 20 * ol_ids::clock::MS_PER_HOUR);
+    assert_eq!(view.start_instant(), GameInstant(6 * ol_ids::clock::MS_PER_HOUR + 30 * ol_ids::clock::MS_PER_MINUTE));
 }
 
 #[test]

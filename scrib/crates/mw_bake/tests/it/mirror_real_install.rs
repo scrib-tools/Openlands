@@ -7,7 +7,7 @@ use glam::{Affine3A, Quat, Vec3};
 use mw_bake::anim::cook_library_clip_report;
 use mw_bake::sources::AnimSources;
 use mw_graphs::sources::SourcesManifest;
-use sf_anim::{Clip, LocalPose, Skeleton};
+use ol_anim::{Clip, LocalPose, Skeleton};
 
 use crate::gait_heading::lib;
 
@@ -24,7 +24,7 @@ fn counterpart(s: &Skeleton, j: usize) -> Option<usize> {
 }
 
 /// Model-space joints and the local pose of `clip` at `t`.
-fn sample(s: &Skeleton, clip: &Clip, t: f32) -> (Vec<Affine3A>, Vec<sf_anim::Trs>) {
+fn sample(s: &Skeleton, clip: &Clip, t: f32) -> (Vec<Affine3A>, Vec<ol_anim::Trs>) {
     let mut pose = LocalPose::rest(s);
     clip.sample(t, &mut pose, None);
     let local = pose.to_vec();
@@ -62,7 +62,7 @@ fn mirrored_seat_clips_mirror_every_joint() {
         let mut rules = manifest.candidate_rules(slot, take_ref);
         rules.foot_lock = None;
         rules.pelvis_fit = None;
-        let cook = |rules: &sf_anim::ClipRules| cook_library_clip_report(&take_ref.source, &path, Some(&take_ref.clip), rules, &lib.target).unwrap().0;
+        let cook = |rules: &ol_anim::ClipRules| cook_library_clip_report(&take_ref.source, &path, Some(&take_ref.clip), rules, &lib.target).unwrap().0;
         let mirrored = cook(&rules);
         rules.mirror = None;
         let take = cook(&rules);

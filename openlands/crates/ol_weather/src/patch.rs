@@ -156,7 +156,7 @@ pub(crate) fn same_picture(a: &[LivePatch], b: &[LivePatch]) -> bool {
         })
 }
 
-/// `pcg3d` (Jarzynski and Olano, "Hash Functions for GPU Rendering", JCGT 2020), as `sf_sky_bevy`'s `night.wesl` has it.
+/// `pcg3d` (Jarzynski and Olano, "Hash Functions for GPU Rendering", JCGT 2020), as `ol_sky_bevy`'s `night.wesl` has it.
 fn pcg3d(v: [u32; 3]) -> u32 {
     let [mut x, mut y, mut z] = v.map(|v| v.wrapping_mul(1_664_525).wrapping_add(1_013_904_223));
     x = x.wrapping_add(y.wrapping_mul(z));

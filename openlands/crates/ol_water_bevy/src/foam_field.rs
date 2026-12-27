@@ -13,8 +13,8 @@ use bevy_render::render_resource::{
     BindGroupLayoutDescriptor, BindGroupLayoutEntries, Extent3d, SamplerBindingType, ShaderStages, ShaderType, StorageTextureAccess, TextureDimension, TextureFormat, TextureSampleType, TextureUsages,
 };
 use bevy_transform::components::GlobalTransform;
-use sf_tunables::{def, Def, Group, Source, Unit};
-use sf_water::Window;
+use ol_tunables::{def, Def, Group, Source, Unit};
+use ol_water::Window;
 
 use crate::foam::WaterFoamSettings;
 use crate::water_map::{Laid, WaterMaps, WATER_MAP_REFRESH_S};
@@ -264,7 +264,7 @@ impl FoamField {
 
 /// World position of the floating origin.
 pub(crate) fn origin_of(frame: &WaterFrame) -> DVec3 {
-    frame.origin_cell.as_dvec3() * f64::from(sf_coords::GRID_CELL)
+    frame.origin_cell.as_dvec3() * f64::from(ol_coords::GRID_CELL)
 }
 
 /// Longest step of a tick: past it (a hitch, a closed gate) foam moves less than the water did.
@@ -373,7 +373,7 @@ pub struct FoamRates {
     pub crests: f32,
     pub shore: f32,
     pub agitation: f32,
-    /// Turbulence (`sf_water::CoverSample::agitation`) foam starts at, and is full from, m/s.
+    /// Turbulence (`ol_water::CoverSample::agitation`) foam starts at, and is full from, m/s.
     pub agitation_start: f32,
     pub agitation_full: f32,
     /// Depth of the sheet that foams at a beach's moving edge, metres.

@@ -1,5 +1,5 @@
-//! The figure of the creation screen (`superfargoth/docs/specs/character-creation.md` "The figure"): the body of the
-//! character being made, on a stage of its own (`sf_stage_bevy`) in the screen's figure column. It needs no world: the
+//! The figure of the creation screen (`openlands/docs/specs/character-creation.md` "The figure"): the body of the
+//! character being made, on a stage of its own (`ol_stage_bevy`) in the screen's figure column. It needs no world: the
 //! character content is there from the start, and nothing it runs on waits for a phase or a fixed tick.
 //!
 //! - It is a picture, nobody in the game: a ready recipe (`Character::Recipe`), so what gives every new record character
@@ -12,7 +12,7 @@
 //!   built. Each kind of figure is an entity of its own, and the one before stays until the stage has turned to the next.
 //! - The shots are `inv.framing` rows: slot `chargen_<step>_<part>` for the open part of the open tab, `chargen_<step>`, else `chargen`.
 //! - In the windows it is there while the open one has a picture; its shot is slot `chargen_window_<window>`.
-//! - Its body is turned as the screen says (`sf_ui::turn`). The body, not the root: camera and lights go with the root.
+//! - Its body is turned as the screen says (`ol_ui::turn`). The body, not the root: camera and lights go with the root.
 //! - It goes with the screen's [`ChargenHost`], however that goes. Without a screen nothing here runs.
 
 use std::time::Duration;
@@ -29,17 +29,17 @@ use bevy_transform::components::{GlobalTransform, Transform};
 use mw_actors::NPC_KIND;
 use mw_boot_bevy::hot_reload::LiveRecords;
 use mw_game_core::player::PlayerAvatar;
-use sf_anim_bevy::{AnimLod, AnimPreview, AnimTier};
-use sf_character::{CharacterRecipe, CharacterState, Person, slot};
-use sf_character_bevy::{Character, CharacterBody, CharacterContent, CharacterSystems, Characters, OnStage};
-use sf_human_bevy::{Human, HumanBody, HumanSettings};
-use sf_item_pictures_bevy::{ItemPictureRules, light_set};
-use sf_records::{RecordDb, RecordId};
-use sf_stage_bevy::{StageShot, StageView};
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::{Tunables, TunablesAppExt};
-use sf_ui_inventory::FramingDef;
-use sf_ui_screens::{ChargenScreen, ChargenScreenParts, ChargenWindowsParts, ChargenWindowsScreen, ScreenSystems};
+use ol_anim_bevy::{AnimLod, AnimPreview, AnimTier};
+use ol_character::{CharacterRecipe, CharacterState, Person, slot};
+use ol_character_bevy::{Character, CharacterBody, CharacterContent, CharacterSystems, Characters, OnStage};
+use ol_human_bevy::{Human, HumanBody, HumanSettings};
+use ol_item_pictures_bevy::{ItemPictureRules, light_set};
+use ol_records::{RecordDb, RecordId};
+use ol_stage_bevy::{StageShot, StageView};
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::{Tunables, TunablesAppExt};
+use ol_ui_inventory::FramingDef;
+use ol_ui_screens::{ChargenScreen, ChargenScreenParts, ChargenWindowsParts, ChargenWindowsScreen, ScreenSystems};
 
 use crate::chargen_screen::ChargenHost;
 use crate::inventory_ui::{InventoryCameraSettings, shot_of};
@@ -250,7 +250,7 @@ fn turn(screens: Query<(Option<&ChargenWindowsScreen>, Option<&ChargenScreen>, &
         let turned = windows.and_then(ChargenWindowsScreen::turned).or_else(|| tabs.and_then(ChargenScreen::turned));
         let body = bodies.get(shown.figure).map(|b| b.body).ok().or_else(|| humans.get(shown.figure).ok()?.root());
         let (Some(turned), Some(body)) = (turned, body) else { continue };
-        let wanted = Quat::from_rotation_y(sf_ui::turn::angle(turned));
+        let wanted = Quat::from_rotation_y(ol_ui::turn::angle(turned));
         if let Ok(mut place) = places.get_mut(body)
             && place.rotation != wanted
         {
@@ -343,9 +343,9 @@ fn stage(
 
 #[cfg(test)]
 mod tests {
-    use sf_character::OutfitKey;
-    use sf_character_bevy::{OutfitCacheKey, SmoothBodies};
-    use sf_ui_screens::{ChargenFigure as Picture, ChargenWindowsModel};
+    use ol_character::OutfitKey;
+    use ol_character_bevy::{OutfitCacheKey, SmoothBodies};
+    use ol_ui_screens::{ChargenFigure as Picture, ChargenWindowsModel};
 
     use super::*;
 

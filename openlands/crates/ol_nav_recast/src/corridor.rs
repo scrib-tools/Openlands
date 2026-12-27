@@ -4,10 +4,10 @@
 
 use glam::Vec2;
 use navmesh_rs::detour::{self, StraightPathPoint};
-use sf_nav::{
+use ol_nav::{
     CORNER_PRUNE_DIST_M, NavError, NavPoint, PolyRef, QueryFilter, SurfaceMove,
 };
-use sf_world::Location;
+use ol_world::Location;
 
 use crate::filter::DtFilter;
 use crate::{RecastBackend, backend, refs};

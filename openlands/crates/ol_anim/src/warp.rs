@@ -1,6 +1,6 @@
 //! Chain warping (action.md "Motion owners in detail" → Warp; animation-layers.md "Decided shape
 //! (R11b)" item 2): a move's clip chain is bent onto a target fixed at the move's start, as a
-//! closed-form function of the action clock, so gameplay (`sf_action`, fixed tick) and
+//! closed-form function of the action clock, so gameplay (`ol_action`, fixed tick) and
 //! presentation (any frame rate) compute the same root from the same progress.
 //!
 //! At start, a [`WarpPlan`] fixes the start root, the target, the chain's baked root motion and
@@ -15,7 +15,7 @@
 //! end lands exactly on the target. The plan is refused when the correction is too large a share
 //! of the chain's own displacement ([`WarpPlan::ratio`]).
 //!
-//! Layer 1's per-update skew warp (`sf_anim_graph`, `Drive` players) stays for moving targets
+//! Layer 1's per-update skew warp (`ol_anim_graph`, `Drive` players) stays for moving targets
 //! (attack tracking); this is the fixed-target, progress-driven form for `Progress` moves.
 
 use std::sync::Arc;

@@ -11,8 +11,8 @@
 //! as the `AddItem`, does not see it yet: the effects land when the run ends.
 
 use mw_rpg::{LevelledRoll, MwSheets, Target, gold_as_001, initial_items};
-use sf_records::RecordId;
-use sf_rpg::{ActorKey, Attrs, ConversationCtx, Holder, RpgCommand, RpgEvent};
+use ol_records::RecordId;
+use ol_rpg::{ActorKey, Attrs, ConversationCtx, Holder, RpgCommand, RpgEvent};
 use tes3::esp::LeveledItem;
 
 use super::Rpg;

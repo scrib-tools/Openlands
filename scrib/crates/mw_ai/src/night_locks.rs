@@ -16,11 +16,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use mw_world::ids::{interior, placement_id, worldspace_of};
-use sf_ai::{ActorKey, ScheduleRules};
-use sf_calendar::CalendarView;
-use sf_ids::GameInstant;
-use sf_records::{RecordDb, RecordId, SourceId};
-use sf_world::{PlacementId, WorldspaceId};
+use ol_ai::{ActorKey, ScheduleRules};
+use ol_calendar::CalendarView;
+use ol_ids::GameInstant;
+use ol_records::{RecordDb, RecordId, SourceId};
+use ol_world::{PlacementId, WorldspaceId};
 use tes3::esp::{Cell, Door};
 
 use crate::schedules::ScheduleIndex;

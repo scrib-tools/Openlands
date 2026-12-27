@@ -1,8 +1,8 @@
 //! Carrying a make or a taste out, the same for every game whose items are plain records (crafting.md "What a made thing is").
 
-use sf_effects::Tag;
-use sf_rpg::{AttrValue, Attrs, Loadout, StackId};
-use sf_records::RecordId;
+use ol_effects::Tag;
+use ol_rpg::{AttrValue, Attrs, Loadout, StackId};
+use ol_records::RecordId;
 
 use crate::mix::{Made, Maker, Making};
 use crate::notebook::Notebook;

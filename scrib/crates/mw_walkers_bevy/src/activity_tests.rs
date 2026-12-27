@@ -1,4 +1,4 @@
-//! Activities on the walker host ([`sf_people_bevy::activity`], activity model 2), headless on the lead-in harness (a flat navmesh room, the claim
+//! Activities on the walker host ([`ol_people_bevy::activity`], activity model 2), headless on the lead-in harness (a flat navmesh room, the claim
 //! table, two chairs, physics, the held host, the base mod's object uses) with the base mod's activities and, per test, a
 //! record of its own. Nothing is driven by hand: a `Custom` directive goes on the stack and the game's schedule runs.
 //! - Role filling: the slot nearest the actor that has the prop near it, one activity per slot and prop, no start without.
@@ -24,46 +24,46 @@ use bevy_math::Vec3;
 use bevy_time::{Time, Virtual};
 use bevy_transform::components::Transform;
 use mw_ai::MorrowindPolicy;
-use sf_ai::{ActorKey, AwarenessBand, DirectiveId, DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, Limit};
-use sf_ai_bevy::link_cross::LentBody;
-use sf_ai_bevy::{AiSightPlugin, AiActor, AiAwareness, AiDirectives, AiLogicalBody};
-use sf_anim_bevy::{AnimAsset, AnimLod, AnimTier, Animator, SfAnimPlugin};
-use sf_action_bevy::ActionBody;
-use sf_character::OutfitKey;
-use sf_character_bevy::{CharacterBody, OutfitCacheKey, SmoothBodies};
-use sf_controller_bevy::{ControllerSettings, ControllerSystems, Dormant, LocomotionIntent, MoveIntent, Mover};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_ids::GameInstant;
-use sf_interaction_bevy::sf_interaction::data::{Vocabulary, register_kinds};
-use sf_interaction_bevy::sf_interaction::performer::{Ask as BodyAsk, Channel, Channels, Strength};
-use sf_interaction_bevy::sf_interaction::{SlotRef, UserKey};
-use sf_interaction_bevy::{
+use ol_ai::{ActorKey, AwarenessBand, DirectiveId, DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, Limit};
+use ol_ai_bevy::link_cross::LentBody;
+use ol_ai_bevy::{AiSightPlugin, AiActor, AiAwareness, AiDirectives, AiLogicalBody};
+use ol_anim_bevy::{AnimAsset, AnimLod, AnimTier, Animator, OlAnimPlugin};
+use ol_action_bevy::ActionBody;
+use ol_character::OutfitKey;
+use ol_character_bevy::{CharacterBody, OutfitCacheKey, SmoothBodies};
+use ol_controller_bevy::{ControllerSettings, ControllerSystems, Dormant, LocomotionIntent, MoveIntent, Mover};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_ids::GameInstant;
+use ol_interaction_bevy::ol_interaction::data::{Vocabulary, register_kinds};
+use ol_interaction_bevy::ol_interaction::performer::{Ask as BodyAsk, Channel, Channels, Strength};
+use ol_interaction_bevy::ol_interaction::{SlotRef, UserKey};
+use ol_interaction_bevy::{
     ACTIVITY_FIND_WAIT_S, ACTIVITY_STEP_TIMEOUT_S, ActiveUse, InteractionClaims, InteractionSettings, KeepsHome, ObjectUseData, PICK_UP_USE, PUT_DOWN_USE, home as homes, rebuild_object_use_data,
 };
-use sf_physics_bevy::sf_physics::BodyId;
-use sf_physics_bevy::{CarryInput, Holder, ImpactOnCharacter, ItemPivot, Physics, PhysicsStreaming, RagdollSource, TickView};
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_sky_bevy::GameClock;
-use sf_tunables_bevy::Tunables;
-use sf_tunables_bevy::sf_tunables::{Def, Value};
-use sf_world::{Location, PlacementId};
-use sf_world_bevy::WorldOverlay;
-use sf_world_bevy::big_space::prelude::CellCoord;
+use ol_physics_bevy::ol_physics::BodyId;
+use ol_physics_bevy::{CarryInput, Holder, ImpactOnCharacter, ItemPivot, Physics, PhysicsStreaming, RagdollSource, TickView};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_sky_bevy::GameClock;
+use ol_tunables_bevy::Tunables;
+use ol_tunables_bevy::ol_tunables::{Def, Value};
+use ol_world::{Location, PlacementId};
+use ol_world_bevy::WorldOverlay;
+use ol_world_bevy::big_space::prelude::CellCoord;
 
 use super::drive_tests::{Floor, home, nav_ws, spawn_wanderer};
 use super::held_real_tests::{SKELETON, baked_humanoid, spawn_item, spawn_table};
 use super::lead_in_tests::{PULL, PUSH, asset as biped_asset, chair_at, setup};
 use super::search_tests::{planar, raise};
 use super::slot_use_tests::HZ;
-use sf_people_bevy::activity::{ActivityBodiesRead, ActivityOver, Filled, LifeProps, Outcome, WalkerActivity};
+use ol_people_bevy::activity::{ActivityBodiesRead, ActivityOver, Filled, LifeProps, Outcome, WalkerActivity};
 use crate::directive_drive::DirectiveDrive;
-use sf_people_bevy::held_host::HeldHost;
-use sf_people_bevy::npc_hold::{PendingHeldUse, PendingHold, ReachRefused, UseAlign};
-use sf_people_bevy::performer::{Part, WalkerBody};
+use ol_people_bevy::held_host::HeldHost;
+use ol_people_bevy::npc_hold::{PendingHeldUse, PendingHold, ReachRefused, UseAlign};
+use ol_people_bevy::performer::{Part, WalkerBody};
 use crate::physics::{KNOCKDOWN_IMPULSE, Kill, kills, knockdown};
 use crate::reaction::Reaction;
-use sf_people_bevy::slot_use::WalkerSlotUse;
-use sf_people_bevy::stand_in::{InPlace, PERFORM_STAND_INS, StandIn};
+use ol_people_bevy::slot_use::WalkerSlotUse;
+use ol_people_bevy::stand_in::{InPlace, PERFORM_STAND_INS, StandIn};
 use crate::walkers::Walker;
 
 static OBJECT_USE: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| mw_base::GAME.text("records/object_use.ron"));
@@ -521,7 +521,7 @@ pub(super) fn tavern_seated(more: &str) -> Option<(App, BodyId, Entity, Entity)>
 pub(super) fn tavern_laid(more: &str, asset: Arc<AnimAsset>, at: Vec3, seated: bool) -> (App, BodyId, Entity, Entity) {
     let (table, cup_at) = if seated { (SEATED_TABLE, SEATED_CUP_AT) } else { (TABLE, CUP_AT) };
     let (mut app, chair) = room(more);
-    app.add_plugins(SfAnimPlugin);
+    app.add_plugins(OlAnimPlugin);
     let origin = home().to_f64().as_vec3();
     spawn_table(&mut app, &nav_ws(), origin + Vec3::new(0.0, -0.5, 0.0), Vec3::new(20.0, 0.5, 20.0));
     spawn_table(&mut app, &nav_ws(), origin + table, TABLE_HALF);
@@ -668,7 +668,7 @@ fn round(asset: &Arc<AnimAsset>, on: bool, from: From) -> Round {
         r.frames += 1;
         r.clip_frames += usize::from(began && mover.body_turn().clip().is_some());
         let yaw = Mover::yaw_of(mover.drawn().rotation);
-        r.fastest_deg = r.fastest_deg.max(drawn.map_or(0.0, |d| sf_controller::wrap_angle(yaw - d).to_degrees().abs()));
+        r.fastest_deg = r.fastest_deg.max(drawn.map_or(0.0, |d| ol_controller::wrap_angle(yaw - d).to_degrees().abs()));
         drawn = Some(yaw);
         if let Some(a) = doing(app, npc).filter(|a| r.asks.last() != Some(a)) {
             r.asks.push(a);
@@ -1331,13 +1331,13 @@ fn who_is_asked_for_nothing_costs_no_body() {
         FixedUpdate,
         (
             (|now: SystemChangeTick, mut before: ResMut<BeforeActivities>| before.0 = now.this_run())
-                .after(sf_people_bevy::directive_drive::DirectiveSystems)
-                .before(sf_people_bevy::performer::HostSystems::Activity),
+                .after(ol_people_bevy::directive_drive::DirectiveSystems)
+                .before(ol_people_bevy::performer::HostSystems::Activity),
             (|now: SystemChangeTick, before: Res<BeforeActivities>, bodies: Query<Ref<WalkerBody>>, mut writes: ResMut<BodyWrites>| {
                 writes.0 += bodies.iter().filter(|b| b.last_changed().is_newer_than(before.0, now.this_run())).count();
             })
-                .after(sf_people_bevy::performer::HostSystems::Activity)
-                .before(sf_people_bevy::performer::HostSystems::Slot),
+                .after(ol_people_bevy::performer::HostSystems::Activity)
+                .before(ol_people_bevy::performer::HostSystems::Slot),
         ),
     );
     // One wanders, one is on post, one is asleep, one serves what no record of ours names; the last sits down.

@@ -16,9 +16,9 @@ use bevy_picking::Pickable;
 use bevy_text::{FontSize, TextColor, TextFont};
 use bevy_ui::prelude::*;
 use bevy_ui_widgets::ScrollArea;
-use sf_rpg::{Holder, RecordId, StackId};
-use sf_ui_bevy::{GamepadFamily, InputMode, RichImages, UiAction, UiKeymap, UiLocalizer};
-use sf_ui_inventory::{Comparison, InventoryData, InventoryView, ItemRow, SideVerb, Verb, Verdict};
+use ol_rpg::{Holder, RecordId, StackId};
+use ol_ui_bevy::{GamepadFamily, InputMode, RichImages, UiAction, UiKeymap, UiLocalizer};
+use ol_ui_inventory::{Comparison, InventoryData, InventoryView, ItemRow, SideVerb, Verb, Verdict};
 
 use crate::inventory::{GridPane, InventoryButton, InventoryLayout, InventoryParts, InventoryScreen, ItemPicture, PictureRank, set_picture};
 use crate::keyed::KeyedChildren;
@@ -580,7 +580,7 @@ fn sync_tabs(
                     ..Node::default()
                 },
                 bevy_ui_widgets::Button,
-                sf_ui_bevy::UiFocusable,
+                ol_ui_bevy::UiFocusable,
                 InventoryButton::Tab(*i),
             ))
             .id()

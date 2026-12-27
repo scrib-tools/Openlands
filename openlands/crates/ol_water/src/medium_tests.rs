@@ -2,8 +2,8 @@
 #![allow(clippy::float_cmp)]
 
 use glam::{DVec2, IVec3, Quat, Vec3};
-use sf_coords::WorldPos;
-use sf_world::{Worldspace, WorldspaceId};
+use ol_coords::WorldPos;
+use ol_world::{Worldspace, WorldspaceId};
 
 use crate::*;
 

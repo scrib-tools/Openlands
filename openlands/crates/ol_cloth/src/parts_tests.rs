@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 
 use glam::Vec3;
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
 
 use crate::{BendSettings, ClothKind, ClothMesh, ClothPart, Edge, Geometry, Held, PartsLibrary, register_kinds, sheets};
 

@@ -3,8 +3,8 @@
 use std::f32::consts::TAU;
 
 use glam::Vec3;
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
 
 use super::{CoverBook, CoverConfig, CoverPlace, die, flat_m, left_of, passes_m};
 use crate::sight::actor_hash;

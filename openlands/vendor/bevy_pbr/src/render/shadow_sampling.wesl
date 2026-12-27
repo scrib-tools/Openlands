@@ -159,7 +159,7 @@ fn random_rotation_matrix(scale: vec2<f32>, temporal: bool) -> mat2x2<f32> {
     );
 }
 
-// superfargoth patch (own, shadow fix F6 / BG-77: DLSS-stable kernels).
+// openlands patch (own, shadow fix F6 / BG-77: DLSS-stable kernels).
 /// A kernel rotation anchored to the shadow map's own texel grid: IGN of the receiver's texel
 /// index, no frame term. `texel` is that index in a grid fixed to the world (the sun: the cascade's
 /// translation removed, so a texel-snapped cascade move keeps it; a lamp: its face tile, fixed while
@@ -178,7 +178,7 @@ fn anchored_rotation_matrix(texel: vec2<f32>) -> mat2x2<f32> {
     );
 }
 
-// superfargoth patch (own, shadow fix F6): the directional kernels' rotation, per-frame under the
+// openlands patch (own, shadow fix F6): the directional kernels' rotation, per-frame under the
 // temporal filter (stock), else anchored to the cascade texel `anchor` ([`anchored_rotation_matrix`]).
 fn directional_kernel_rotation(frag_coord_xy: vec2<f32>, anchor: vec2<f32>, temporal: bool) -> mat2x2<f32> {
     if (temporal) {
@@ -194,7 +194,7 @@ fn calculate_uv_offset_scale_jimenez_fourteen(texel_size: f32, blur_size: f32) -
     let shadow_map_size = vec2<f32>(textureDimensions(view_bindings::directional_shadow_textures));
 
     // Empirically chosen fudge factor to make PCF look better across different CSM cascades
-    // superfargoth patch (own: world-space directional PCF/PCSS): clamp the world-space
+    // openlands patch (own: world-space directional PCF/PCSS): clamp the world-space
     // filter scale `f` so far cascades (large `texel_size`) don't extrapolate `map(...)`
     // into a huge penumbra jump across cascade splits, while keeping >= 1.1 texels.
     let f = clamp(map(0.00390625, 0.022949219, 0.015, 0.035, texel_size), 0.015, 0.045);
@@ -253,7 +253,7 @@ fn search_for_blockers_in_shadow_map(
     search_size: f32,
 ) -> f32 {
     let shadow_map_size = vec2<f32>(textureDimensions(view_bindings::directional_shadow_textures));
-    // superfargoth patch (own: world-space directional PCSS): bound the blocker search
+    // openlands patch (own: world-space directional PCSS): bound the blocker search
     // radius in world meters and cascade texels so large `soft_shadow_size` values don't
     // sample unrelated blockers meters away.
     let uv_offset_scale = min(search_size * 0.02, 6.0 * texel_size) / (texel_size * shadow_map_size);
@@ -333,7 +333,7 @@ fn sample_directional_shadow_depth(light_local: vec2<f32>, array_index: i32) -> 
     }
 }
 
-/// World-unit directional PCSS (superfargoth patch, H2; adapted from OpenMW Clockwork
+/// World-unit directional PCSS (openlands patch, H2; adapted from OpenMW Clockwork
 /// `files/shaders/lib/light/sunsoft.glsl` @ `c5e5a9a6`, GPL-3.0, Thomas Portal, plus
 /// rotated blocker kernel from bevyengine/bevy#22272).
 ///
@@ -358,7 +358,7 @@ fn sample_shadow_map_directional_pcss(
 
     let shadow_map_size = vec2<f32>(textureDimensions(view_bindings::directional_shadow_textures));
     let cascade_world_size = max(texel_size * shadow_map_size, vec2<f32>(1e-4));
-    // superfargoth patch (own, shadow fix F6): the receiver's texel index with the cascade's
+    // openlands patch (own, shadow fix F6): the receiver's texel index with the cascade's
     // translation removed (`dot(row, world)` = NDC - `clip_from_world[3]`), a grid fixed to the world:
     // a texel-snapped cascade move keeps every receiver's index. Orthographic cascade: clip.w = 1.
     let receiver_ndc = vec2<f32>(2.0 * light_local.x - 1.0, 1.0 - 2.0 * light_local.y);
@@ -379,7 +379,7 @@ fn sample_shadow_map_directional_pcss(
     let e_z = row_z / per_z;
     let n_dot_l = dot(surface_normal, e_z);
     var plane_slope_uv = vec2<f32>(0.0);
-    // superfargoth patch (own, RO-11): the slope (meters of depth per meter across the map) is
+    // openlands patch (own, RO-11): the slope (meters of depth per meter across the map) is
     // `tan` of the light's incidence, `-N.e / N.L`. The old `max(n_dot_l, 0.25)` floor under-
     // estimated it for any surface lit below N.L 0.25 (sun < ~14 deg on flat ground) and the old
     // `n_dot_l > 0.05` gate dropped it to 0 at grazing: off-centre taps then compared against a
@@ -394,7 +394,7 @@ fn sample_shadow_map_directional_pcss(
         plane_slope_uv = slope_m * vec2<f32>(per_z / len_u, per_z / len_v);
     }
 
-    // superfargoth patch (own, RO-11): constant margin for every off-centre filter tap (half a
+    // openlands patch (own, RO-11): constant margin for every off-centre filter tap (half a
     // texel along the light, in NDC depth). The centre already carries the light's depth and
     // normal biases (`depth` is biased); this covers what the plane cannot: the +-8 slope clamp
     // and concave receivers. Standard slope-scaled + constant receiver-plane bias pair.
@@ -408,7 +408,7 @@ fn sample_shadow_map_directional_pcss(
     // already spans ~0.20–0.40 m (the penumbra of a 8–16 m wall), so an 8-tap raw depth
     // blocker search would clamp almost everywhere anyway. Use a 4-tap temporally rotated
     // PCF kernel matched to the cascade's world-meter filter width.
-    // superfargoth patch (own, RO-11): `texel_size` is constant per cascade, so this switch is
+    // openlands patch (own, RO-11): `texel_size` is constant per cascade, so this switch is
     // a cascade boundary, already cross-faded by `fetch_directional_shadow`'s overlap blend.
     // The taps now use the full receiver plane plus `tap_margin_dz` (was `0.5 * plane_slope_uv`,
     // no margin: uphill taps self-shadowed open ground at low sun, a dark camera-anchored band
@@ -430,7 +430,7 @@ fn sample_shadow_map_directional_pcss(
 
     let search_m = clamp(max_penumbra_m, 2.0 * texel_size, 8.0 * texel_size);
     let search_uv_scale = search_m / cascade_world_size;
-    // superfargoth patch (own, shadow fix F6): unrotated blocker search outside the temporal filter.
+    // openlands patch (own, shadow fix F6): unrotated blocker search outside the temporal filter.
     // A rotated 4-tap search sends neighbouring pixels near a penumbra different ways (one finds a
     // blocker and filters, the next takes the lit early-out below): per-pixel speckle, and with the
     // frame-count seed it boiled (BG-77). One fixed pattern for every pixel makes the early-out a
@@ -498,7 +498,7 @@ fn sample_shadow_map_directional_pcss(
     let sample_offset6 = (rotation_matrix * utils::SPIRAL_OFFSET_6_) * uv_offset_scale;
     let sample_offset7 = (rotation_matrix * utils::SPIRAL_OFFSET_7_) * uv_offset_scale;
 
-    // superfargoth patch (own, RO-11): full receiver plane + `tap_margin_dz`, the same plane the
+    // openlands patch (own, RO-11): full receiver plane + `tap_margin_dz`, the same plane the
     // blocker search uses (was `0.5 * plane_slope_uv`, no margin). Open ground that the 4-tap
     // precheck sends here (a blocker found nearby) now filters to ~1.0 like the precheck's
     // centre tap, instead of self-shadowed uphill taps: no dark halo / per-pixel seam between
@@ -515,7 +515,7 @@ fn sample_shadow_map_directional_pcss(
     return sum / 8.0;
 }
 
-// superfargoth patch (own, RO-11): one hardware 2x2 PCF tap at `offset` (shadow-map UV),
+// openlands patch (own, RO-11): one hardware 2x2 PCF tap at `offset` (shadow-map UV),
 // compared against the receiver plane (`depth + slope . offset`) raised by `margin_dz` toward
 // the light (reverse-Z, `GreaterEqual` comparison: larger reference = more lit).
 fn sample_directional_plane_tap(
@@ -772,7 +772,7 @@ fn sample_shadow_cubemap(
     light_id: u32,
     frag_coord_xy: vec2<f32>,
 ) -> f32 {
-    // superfargoth patch (own: lamp shadow filter): 2x2 hardware PCF for point lights.
+    // openlands patch (own: lamp shadow filter): 2x2 hardware PCF for point lights.
     @if(POINT_SPOT_SHADOW_FILTER_HARDWARE_2X2)
     return sample_shadow_cubemap_hardware(light_local, depth, light_id);
     @elif(SHADOW_FILTER_METHOD_GAUSSIAN)

@@ -13,9 +13,9 @@
 use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use mw_game_core::player::HOST_KEY;
-use sf_interaction_bevy::sf_interaction::{self, UserKey};
-use sf_interaction_bevy::{DoorChanged, InteractionTick};
-use sf_world::PlacementId;
+use ol_interaction_bevy::ol_interaction::{self, UserKey};
+use ol_interaction_bevy::{DoorChanged, InteractionTick};
+use ol_world::PlacementId;
 
 use crate::inventory_ui::OpenContainer;
 
@@ -31,7 +31,7 @@ pub fn add(app: &mut App) {
 
 /// The host player's change of one container window.
 fn change(open: &OpenContainer, opened: bool, tick: Option<&InteractionTick>) -> DoorChanged {
-    DoorChanged(sf_interaction::DoorChanged {
+    DoorChanged(ol_interaction::DoorChanged {
         placement: PlacementId(open.key.0),
         open: opened,
         user: Some(UserKey::Player(HOST_KEY)),

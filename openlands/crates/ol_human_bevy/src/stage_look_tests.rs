@@ -1,9 +1,9 @@
-//! A person on a stage while skin, eyes and hair wear their looks (`sf_skin_bevy`): its copies wear them too, in every frame.
+//! A person on a stage while skin, eyes and hair wear their looks (`ol_skin_bevy`): its copies wear them too, in every frame.
 
 use bevy::prelude::*;
-use sf_character_bevy::{OnStage, SfCharacterPlugin, StageCopy, ViewCopy};
-use sf_skin_bevy::{BodyMaterial, BodyPart, BodySettings};
-use sf_view_bevy::stage_layers;
+use ol_character_bevy::{OnStage, OlCharacterPlugin, StageCopy, ViewCopy};
+use ol_skin_bevy::{BodyMaterial, BodyPart, BodySettings};
+use ol_view_bevy::stage_layers;
 
 use crate::tests::{app as people, body, person, wait};
 use crate::{Human, HumanBody};
@@ -37,7 +37,7 @@ fn whole(app: &mut App, who: Entity) -> usize {
 #[test]
 fn a_person_on_stage_wears_its_looks_there_too() {
     let mut app = people(true);
-    app.init_asset::<Image>().add_plugins((sf_skin_bevy::SkinPlugin, SfCharacterPlugin));
+    app.init_asset::<Image>().add_plugins((ol_skin_bevy::SkinPlugin, OlCharacterPlugin));
     app.update();
     let who = person(&mut app, Human { worn: vec!["hair".to_owned(), "shirt".to_owned()], ..Human::default() });
     looks(&mut app, true);
@@ -69,7 +69,7 @@ fn a_person_on_stage_wears_its_looks_there_too() {
     assert_ne!(drawn(app.world(), skin), before);
 
     // Another figure in its place.
-    let tall = sf_human::HumanShape([("legs".to_owned(), 1.0)].into_iter().collect());
+    let tall = ol_human::HumanShape([("legs".to_owned(), 1.0)].into_iter().collect());
     app.world_mut().get_mut::<Human>(who).unwrap().shape = tall.clone();
     for _ in 0..1000 {
         app.update();

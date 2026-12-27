@@ -1,4 +1,4 @@
-// sf_water_bevy: the light through a wave's crest (`crest_light.rs`; storm-sea.md slice 7). Ported from Crest's "Approximate
+// ol_water_bevy: the light through a wave's crest (`crest_light.rs`; storm-sea.md slice 7). Ported from Crest's "Approximate
 // subsurface scattering" (`OceanEmission.hlsl` at 03cad68, MIT): toward the sun, by how pinched the water is, less looking down.
 // Ours: only over the sea's level, against the sea's own height, and nothing on flat water.
 // `slots`: (strength; 1 / the height of a full crest, 1/m; 1 / the pinch of a breaking crest; how narrow round the sun, 0 = off).

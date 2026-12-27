@@ -3,10 +3,10 @@
 
 use bevy_app::{App, FixedPreUpdate, FixedUpdate};
 use glam::{Vec2, Vec3};
-use sf_action_bevy::ActionCharacter;
-use sf_combat_bevy::npc::{FighterIntent, NpcBrain, NpcEngage, NpcFightSystems};
-use sf_ids::ActorKey;
-use sf_nav_bevy::NavSystems;
+use ol_action_bevy::ActionCharacter;
+use ol_combat_bevy::npc::{FighterIntent, NpcBrain, NpcEngage, NpcFightSystems};
+use ol_ids::ActorKey;
+use ol_nav_bevy::NavSystems;
 
 use crate::barks::AiBarkSystems;
 use crate::fighter_tests::action_body;

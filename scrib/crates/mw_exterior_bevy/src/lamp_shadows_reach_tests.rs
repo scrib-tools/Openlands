@@ -10,8 +10,8 @@
 
 use std::collections::BTreeMap;
 
-use sf_sky_bevy::lamp_cache::LampShadowMobility;
-use sf_world::PlacementClass;
+use ol_sky_bevy::lamp_cache::LampShadowMobility;
+use ol_world::PlacementClass;
 
 use crate::exterior::lamp_shadow_mobility;
 
@@ -24,7 +24,7 @@ fn census_office_has_lamps_and_static_casters() {
         eprintln!("no Morrowind install detected; skipping");
         return;
     };
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).unwrap().vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).unwrap().vfs;
     let content = mw_records::load(&vfs, &install.game_files()).unwrap();
     let db = &content.db;
     let cell = mw_world::find_cell(db, CELL).expect("census cell");
@@ -59,8 +59,8 @@ fn census_office_has_lamps_and_static_casters() {
 /// Spawns two mesh parts straight under `cx.parent`, as the framework's cooked `StaticSpawner` does.
 struct TwoParts;
 
-impl sf_world_bevy::PlacementSpawner for TwoParts {
-    fn spawn(&self, world: &mut bevy::prelude::World, cx: &sf_world_bevy::SpawnCx<'_>, _: &sf_world::IndexedPlacement) -> u32 {
+impl ol_world_bevy::PlacementSpawner for TwoParts {
+    fn spawn(&self, world: &mut bevy::prelude::World, cx: &ol_world_bevy::SpawnCx<'_>, _: &ol_world::IndexedPlacement) -> u32 {
         for _ in 0..2 {
             world.spawn((bevy::prelude::Transform::IDENTITY, bevy::prelude::ChildOf(cx.parent)));
         }
@@ -68,35 +68,35 @@ impl sf_world_bevy::PlacementSpawner for TwoParts {
     }
 }
 
-fn placement(class: PlacementClass) -> sf_world::IndexedPlacement {
-    let placement = sf_world::Placement {
-        id: sf_world::PlacementId(7),
-        base: sf_world::RecordRef::new("thing", "p"),
+fn placement(class: PlacementClass) -> ol_world::IndexedPlacement {
+    let placement = ol_world::Placement {
+        id: ol_world::PlacementId(7),
+        base: ol_world::RecordRef::new("thing", "p"),
         model: None,
-        transform: sf_coords::WorldTransform::from_pos(sf_coords::WorldPos::ORIGIN),
+        transform: ol_coords::WorldTransform::from_pos(ol_coords::WorldPos::ORIGIN),
         class,
-        flags: sf_world::PlacementFlags::empty(),
+        flags: ol_world::PlacementFlags::empty(),
     };
-    sf_world::IndexedPlacement { placement, radius: 1.0 }
+    ol_world::IndexedPlacement { placement, radius: 1.0 }
 }
 
 /// Spawns `class` through the lamp mark wrapper under `parent`; returns the parent's children.
 fn spawn_marked(world: &mut bevy::prelude::World, parent: bevy::prelude::Entity, class: PlacementClass) -> Vec<bevy::prelude::Entity> {
-    use sf_world_bevy::PlacementSpawner;
-    let lod = sf_world_bevy::StreamingConfig::default().lod;
+    use ol_world_bevy::PlacementSpawner;
+    let lod = ol_world_bevy::StreamingConfig::default().lod;
     let layers = bevy::camera::visibility::RenderLayers::default();
-    let worldspace = sf_world::WorldspaceId::new("test");
-    let cx = sf_world_bevy::SpawnCx {
+    let worldspace = ol_world::WorldspaceId::new("test");
+    let cx = ol_world_bevy::SpawnCx {
         worldspace: &worldspace,
         cell: bevy::math::IVec3::ZERO,
-        level: sf_world::Level::Near,
+        level: ol_world::Level::Near,
         parent,
         layers: &layers,
         local: bevy::prelude::Transform::IDENTITY,
         model: None,
         max_distance: 200.0,
         end_band: 0.0,
-        end: sf_world_bevy::EndInputs::fixed(200.0, 0.0),
+        end: ol_world_bevy::EndInputs::fixed(200.0, 0.0),
         lod: &lod,
     };
     let spawner = crate::exterior::LampMarkSpawner(std::sync::Arc::new(TwoParts));
@@ -124,13 +124,13 @@ fn cooked_parts_are_marked_by_class_and_the_shared_batch_is_not() {
 
     // An item spawns under its physics pivot, which carries the mark (`item_lamp_mobility`).
     let pivot = world.spawn(bevy::prelude::Transform::IDENTITY).id();
-    world.entity_mut(pivot).insert(sf_physics_bevy::ItemPivot { worldspace: sf_world::WorldspaceId::new("test"), id: sf_world::PlacementId(7), origin: sf_coords::WorldPos::ORIGIN });
+    world.entity_mut(pivot).insert(ol_physics_bevy::ItemPivot { worldspace: ol_world::WorldspaceId::new("test"), id: ol_world::PlacementId(7), origin: ol_coords::WorldPos::ORIGIN });
     let item = spawn_marked(&mut world, pivot, PlacementClass::Dynamic);
     assert!(item.iter().all(|e| mark(&world, *e).is_none()), "an item's parts follow the pivot");
 
     // So does what a use moves (a lever: `motions` of its record).
     let rest = bevy::prelude::Transform::IDENTITY;
-    let pivot = world.spawn((rest, sf_interaction_bevy::MotionPivot { id: sf_world::PlacementId(8), rest, scale: rest.scale })).id();
+    let pivot = world.spawn((rest, ol_interaction_bevy::MotionPivot { id: ol_world::PlacementId(8), rest, scale: rest.scale })).id();
     let lever = spawn_marked(&mut world, pivot, mw_world::source::ACTIVATOR);
     assert!(lever.iter().all(|e| mark(&world, *e).is_none()), "a lever's parts move with their pivot");
 }
@@ -143,12 +143,12 @@ fn cooked_parts_are_marked_by_class_and_the_shared_batch_is_not() {
 #[test]
 #[ignore = "needs a Morrowind install; proves SH-49..51 are reachable: lamps, statics, NPCs, torches near each camera"]
 fn v2_real_world_scenes_have_lamps_npcs_and_statics_near_their_cameras() {
-    use sf_records::RecordId;
+    use ol_records::RecordId;
     let Ok((install, _)) = mw_install::MorrowindInstall::detect(None) else {
         eprintln!("no Morrowind install detected; skipping");
         return;
     };
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).unwrap().vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).unwrap().vfs;
     let content = mw_records::load(&vfs, &install.game_files()).unwrap();
     let db = &content.db;
     let registry = mw_base::GAME.text("scenes.ron");

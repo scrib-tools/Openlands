@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// feature-cost-census.mjs: every feature the game turns on by itself has a measured cost (superfargoth/docs/specs/frame-budget.md
+// feature-cost-census.mjs: every feature the game turns on by itself has a measured cost (openlands/docs/specs/frame-budget.md
 // section 5, "The gate"), with a ratchet for the old ones that have none. Node >= 18, no dependencies, no build, under a second.
 //
 //   node tools/feature-cost-census.mjs                    the switches that are on without a cost, and where each is turned on
@@ -20,12 +20,12 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ROOTS = ["superfargoth/crates", "bevyrrowind/crates", "bevyrrowind/apps"];
+const ROOTS = ["openlands/crates", "scrib/crates", "scrib/apps"];
 const SKIP_DIR = new Set(["target", "tests", "examples", "benches"]);
-const SKIP_CRATE = new Set(["sf_sample", "mw_testkit"]); // not linked by the game (tools/tunables-catalog.mjs says so too)
+const SKIP_CRATE = new Set(["ol_sample", "mw_testkit"]); // not linked by the game (tools/tunables-catalog.mjs says so too)
 const TEST_FILE = /(^|\/)(tests?|tests?_[^/]*|[^/]*_tests?)(\.rs$|\/)/;
 const BASELINE = "tools/feature-cost-baseline.json";
-const RECORDS = "bevyrrowind/base/records";
+const RECORDS = "scrib/base/records";
 const LEVELS = ["medium", "high"];
 
 const DEF = /def!\(\s*(bool|choice)\s+"([^"]+)"\s*=\s*("[^"]*"|cfg!\([^)]*\)|\w+)/g;

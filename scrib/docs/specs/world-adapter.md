@@ -1,16 +1,16 @@
-# World adapter (Morrowind → sf_world, sf_terrain)
+# World adapter (Morrowind → ol_world, ol_terrain)
 
-Status: implemented (2026-10-11): records, `WorldSource`, `TerrainSource`; baked by `bevyrrowind bake` and streamed by `view <exterior>` (2026-10-11)
+Status: implemented (2026-10-11): records, `WorldSource`, `TerrainSource`; baked by `scrib bake` and streamed by `view <exterior>` (2026-10-11)
 Crates: `mw_world` (adapter), `mw_records` (per-file LTEX index slots)
-Framework specs: `../superfargoth/docs/specs/streaming.md`, `terrain.md`, `world-coordinates.md`
+Framework specs: `../openlands/docs/specs/streaming.md`, `terrain.md`, `world-coordinates.md`
 
 ## Goal
 
 Express the loaded Morrowind content in the framework's world model:
-`Worldspace` and `DoorLink` records, placements through `sf_world::WorldSource`,
-and heightfield tiles through `sf_terrain::TerrainSource`, with identities
+`Worldspace` and `DoorLink` records, placements through `ol_world::WorldSource`,
+and heightfield tiles through `ol_terrain::TerrainSource`, with identities
 that survive load-order changes and edits, so bake products and saves stay
-valid. Non-goals: spawning (that's `sf_world_bevy` plus the content pack's
+valid. Non-goals: spawning (that's `ol_world_bevy` plus the content pack's
 `PlacementSpawner`s), leveled-list resolution (M7), portal geometry (M8).
 
 ## Canonical technique
@@ -52,14 +52,14 @@ Morrowind + Tribunal + Bloodmoon: 357,692 placements, 0 duplicate ids.
 
 - Exterior: `Worldspace { name: "Morrowind", partition: Grid { shift: -1 }
   (128 m), has_terrain: true, sea_level: Some(0.0), environment: None }`.
-  Sky and weather come from `sf_sky`, not a per-worldspace preset.
+  Sky and weather come from `ol_sky`, not a per-worldspace preset.
 - One per interior cell: `partition: Single`, `sea_level` = `WHGT` in meters
   when the cell has water, `environment` → an `mw.cell_environment`
   record (same id as the cell) holding `AMBI` (ambient, sunlight, fog color
   as sRGB 0..1, fog density), "behaves like exterior" (sky), water level.
   `CellEnvironment` is an adapter kind until the framework defines an
   environment/lighting preset kind (sky-lighting work); then it maps onto it.
-- `WorldRecords::define_into(db, source)` registers the `sf_world` kinds
+- `WorldRecords::define_into(db, source)` registers the `ol_world` kinds
   and defines everything under an adapter source applied after the content
   files, so mods can patch them like any record.
 
@@ -187,7 +187,7 @@ minimum of the two openings (same on both ends); fade-only links keep
 today's arrival frame and `extent = 0`. `arrival` stays the authored
 marker (grounded at runtime). Check first that `model.info` bounds equal
 `mw_nif::visible_bounds` for door models (collision excluded). No
-`sf_world` type change; one streaming.md line: the extent rises from the
+`ol_world` type change; one streaming.md line: the extent rises from the
 frame origin. If the bake caches link records by input fingerprint,
 include the door model bounds in it so links rebuild when a door model
 changes.
@@ -290,10 +290,10 @@ affects which region's fingerprint changes.
   is given), `tiling_m` = 7.3152 (one repeat per texel, as vanilla),
   no normal/ARM yet, `surface` = `sf.surface:<name>` from `SURFACE_RULES`
   (keyword table on id + file name: snow, ice, ash, sand, mud, stone, grass,
-  rock, dirt). Scaffold `TerrainLayerDef`: `sf_terrain::bake::TerrainLayer`
-  (kind `terrain.layer`) is still in progress behind `sf_terrain`'s `bake`
+  rock, dirt). Scaffold `TerrainLayerDef`: `ol_terrain::bake::TerrainLayer`
+  (kind `terrain.layer`) is still in progress behind `ol_terrain`'s `bake`
   feature (which doesn't build from this workspace yet: it needs
-  `sf_records`' serde feature); the bake host converts field by field until
+  `ol_records`' serde feature); the bake host converts field by field until
   `terrain_layers` can return it directly.
   Height (2026-12-14): a layer whose winning normal companion is a height-normal (`PackRole::NormalHeight`, `_nh` in
   SaintJ / Tamrielic) also gets `TerrainLayer::height` = that file (`layer_maps::Convert::Height`: the layout's alpha, OpenMW's
@@ -309,9 +309,9 @@ affects which region's fingerprint changes.
 // mw_world
 WorldRecords::build(&RecordDb) -> WorldRecords        // worldspaces, environments, door links, DoorStats
 WorldRecords::define_into(&mut RecordDb, SourceId)
-MwWorldSource::build(&RecordDb, &SourceOptions) -> MwWorldSource   // impl sf_world::WorldSource
+MwWorldSource::build(&RecordDb, &SourceOptions) -> MwWorldSource   // impl ol_world::WorldSource
 SourceOptions { model_bounds: Option<&dyn Fn(&str) -> Option<([f32; 3], [f32; 3])>>, .. }
-MwTerrainSource::new(D: Deref<Target = RecordDb>)    // impl sf_terrain::TerrainSource
+MwTerrainSource::new(D: Deref<Target = RecordDb>)    // impl ol_terrain::TerrainSource
 terrain::terrain_layers(&RecordDb, Option<&Vfs>) -> Vec<(RecordId, TerrainLayerDef)>
 terrain::fill_height() -> f32
 ```
@@ -346,7 +346,7 @@ Steam), shared machine:
 | `MwTerrainSource::new` (decode + fingerprint every LAND) | 1,540 tiles, 131 layers used, 0 unresolved | 0.07 s |
 | Read all tiles + one `SourceMosaic` | ok | 0.05 s |
 
-Baked and on screen (2026-10-11; `bevyrrowind bake`, then
+Baked and on screen (2026-10-11; `scrib bake`, then
 `cargo dev view "Seyda Neen"`, `"Balmora"`, `"Pelagiad"`, `"2,7"`; any
 exterior cell name or grid streams the whole exterior):
 
@@ -372,8 +372,8 @@ Courtyard 232 m.
 
 ## Industry comparison
 
-J9 (superfargoth `industry-audit.md`), 2026-10-12, docs only (`.sessions/j9rest.md`).
-This adapter maps data; the techniques are compared in superfargoth
+J9 (openlands `industry-audit.md`), 2026-10-12, docs only (`.sessions/j9rest.md`).
+This adapter maps data; the techniques are compared in openlands
 `terrain.md`, `streaming.md` and `far-field.md`.
 
 | Topic | Original engine / OpenMW | Ours | Verdict |
@@ -382,10 +382,10 @@ This adapter maps data; the techniques are compared in superfargoth
 | Terrain layers | vanilla vertex-blended 16×16 texels; OpenMW blend maps per layer + composite maps for distance | same texel placement as OpenMW, height-blended splats + macro albedo | **match** placement; vanilla textures carry no height channel, so the height blend degrades to a weight blend until PBR/height generation (M7) |
 | Distant objects | vanilla none; OpenMW object paging (runtime merge); MGE XE distant statics (offline-generated) | baked HLOD L1–L3 | **match** MGE/UE-style offline HLOD |
 | Interiors | separate cells behind load doors (all Bethesda, OpenMW) | separate worldspaces, prefetch + fade; M8 portals | **match**, portals beyond |
-| Runtime enable/disable of refs | per-ref `enable`/`disable` from scripts | adapter maps to the framework's overlay; groups are superfargoth streaming.md open question 2 | see there |
+| Runtime enable/disable of refs | per-ref `enable`/`disable` from scripts | adapter maps to the framework's overlay; groups are openlands streaming.md open question 2 | see there |
 
 Sources: cited in "Terrain" above (OpenMW source files) and in the
-superfargoth specs.
+openlands specs.
 
 ## Open questions
 

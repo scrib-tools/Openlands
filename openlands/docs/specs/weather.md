@@ -2,17 +2,17 @@
 
 Status: draft (2026-10-11). "Near-term visual fixes": distant shadows built (shadows2), bug B1-B3 built (nifpop, 2026-10-12); volumetric clouds built (clouds, 2026-10-12, "Clouds as built"); start now
 in M2; the rest is M6.
-Crates (new): `sf_wind`, `sf_weather`, `sf_atmos`, `sf_surface` (Bevy-free cores);
-`sf_wind_bevy`, `sf_weather_bevy`, `sf_atmos_bevy`, `sf_surface_bevy`, `sf_precip_bevy` (thin plugins).
-Touches: `sf_sky`/`sf_sky_bevy` (proposed changes at the end; owned by sky-lighting.md),
-`sf_terrain_bevy` (surface hook, far shadow), `sf_lod_bevy` (far shadow, impostor wind),
-`sf_model` (wind vertex data, rest-pose cook), `sf_world_bevy` (uncooked preload).
-Adapter: `../../../bevyrrowind/docs/specs/weather-adapter.md`.
+Crates (new): `ol_wind`, `ol_weather`, `ol_atmos`, `ol_surface` (Bevy-free cores);
+`ol_wind_bevy`, `ol_weather_bevy`, `ol_atmos_bevy`, `ol_surface_bevy`, `ol_precip_bevy` (thin plugins).
+Touches: `ol_sky`/`ol_sky_bevy` (proposed changes at the end; owned by sky-lighting.md),
+`ol_terrain_bevy` (surface hook, far shadow), `ol_lod_bevy` (far shadow, impostor wind),
+`ol_model` (wind vertex data, rest-pose cook), `ol_world_bevy` (uncooked preload).
+Adapter: `../../../scrib/docs/specs/weather-adapter.md`.
 Note: "proposed changes at the end" now lives in [weather/history.md](weather/history.md).
 
 <!-- agent-summary -->
 > **Agent summary (2026-10-26).** Status: index over `weather/*.md`; WE1, WE3, WD1, clouds, fog, froxel fog, distant shadows and WE4a-e built; ROADMAP 1.8 (WE-5 ash storm over terrain) and 1.10 open, hard problem H3. Designed, not built: surface wetness/snow (SU1, SU2), tree wind WD2/WD3, splashes (PR2).
-> Crates: `sf_weather`, `sf_wind`, `sf_atmos`, `sf_precip_bevy` (+ `_bevy` plugins); one `WeatherFrame` per frame drives all passes ("Canonical technique"). Decisions: all weather is data presets ("Goal" 1); one wind field for everything (4); WE4 shows regional weather from afar, full map on High/Ultra ("WE4 owner decisions").
+> Crates: `ol_weather`, `ol_wind`, `ol_atmos`, `ol_precip_bevy` (+ `_bevy` plugins); one `WeatherFrame` per frame drives all passes ("Canonical technique"). Decisions: all weather is data presets ("Goal" 1); one wind field for everything (4); WE4 shows regional weather from afar, full map on High/Ultra ("WE4 owner decisions").
 > Read next: `weather/state.md` for state machine and presets; `clouds.md`; `fog.md`; `wind.md`; `precipitation-surface.md`; `distant-shadows.md`; `distant-weather.md` (WE4 design); `history.md` for WE4a-e as built.
 <!-- /agent-summary -->
 
@@ -20,10 +20,10 @@ Note: "proposed changes at the end" now lives in [weather/history.md](weather/hi
 
 | File | Contents |
 |---|---|
-| [weather/state.md](weather/state.md) | Weather state machine and presets as data; WE1 and WE3 as built (`sf_weather`, `sf_weather_bevy`) |
+| [weather/state.md](weather/state.md) | Weather state machine and presets as data; WE1 and WE3 as built (`ol_weather`, `ol_weather_bevy`) |
 | [weather/clouds.md](weather/clouds.md) | Volumetric clouds: model, genera, scale, motion, shadows, sun occlusion; Nubis look + decks below the peaks (CL-1..CL-8, specced); as built (history in `archive/clouds-history.md`) |
 | [weather/fog.md](weather/fog.md) | Aerial perspective, height fog, ground fog, froxel fog, god rays; as built |
-| [weather/wind.md](weather/wind.md) | Wind field, `sf_wind` / `sf_wind_bevy`; WD1 as built |
+| [weather/wind.md](weather/wind.md) | Wind field, `ol_wind` / `ol_wind_bevy`; WD1 as built |
 | [weather/precipitation-surface.md](weather/precipitation-surface.md) | Precipitation and surface state (wetness, snow) |
 | [weather/distant-shadows.md](weather/distant-shadows.md) | Distant shadows, shadow bias, sun cascades, near-term visual fixes (Bug A, Bug B, aerial) |
 | [weather/distant-weather.md](weather/distant-weather.md) | Distant weather (WE4): design, cost, slices, owner decisions |
@@ -67,8 +67,8 @@ RDR2/UE-style **integrated atmosphere**. One `WeatherFrame` per frame (Bevy-free
 parameterizes these passes (raster path; Solari notes per section):
 
 ```
-CPU:  SkyClock + climate + seed ──► sf_weather::evaluate ──► WeatherFrame
-        ├─► sf_sky::Weather (haze, cover dimming)          ├─► sf_wind::WindState (+ local sources)
+CPU:  SkyClock + climate + seed ──► ol_weather::evaluate ──► WeatherFrame
+        ├─► ol_sky::Weather (haze, cover dimming)          ├─► ol_wind::WindState (+ local sources)
         ├─► AtmosParams (clouds, fog, lightning)           ├─► PrecipParams, SurfaceRates
         └─► cues (sound loops, thunder, gameplay tags)
 
@@ -78,7 +78,7 @@ GPU (per frame, exterior camera):
   shadow passes (CSM, 4 cascades to ~500 m) · occlusion camera (amortized, precipitation)
   opaque (world materials: surface hook + far-shadow correction + wind in vertex)
   Bevy render_sky (sky + aerial perspective)
-  sf_atmos composite: clouds + far fog (¼ res, temporal, upsampled) · froxel fog apply on opaque
+  ol_atmos composite: clouds + far fog (¼ res, temporal, upsampled) · froxel fog apply on opaque
   transparent (water, glass: sample froxels) · precipitation streaks · splashes
   post (bloom, tonemap, DLSS/TAA)
 ```
@@ -87,19 +87,19 @@ GPU (per frame, exterior camera):
 
 | Crate | Bevy? | Contents | Depends on |
 |---|---|---|---|
-| `sf_wind` | no | `WindSettings`, `WindState`, `WindSource` (directional, radial, vortex), CPU `velocity_at(WorldPos, t)`, the WGSL module as a string, `wind.paint` bake step (feature `bake`) | `sf_coords`, `glam` |
-| `sf_weather` | no | `WeatherPreset`, `Climate` records, state machine, forecast, blending, `WeatherFrame`, lightning schedule, cue list | `sf_records`, `sf_wind`, `sf_sky` (for `Weather`, `KeyCurve`) |
-| `sf_atmos` | no | Cloud/fog parameter structs + GPU layouts, tiling noise generators, `atmos.noise` bake step, CPU cloud density and shadow-height evaluation (tests, gameplay queries such as "is it under cloud") | `glam`, `sf_bake` (feature `bake`) |
-| `sf_surface` | no | Accumulation model (rates, drying, permeability), coarse persistent world grid (save data), character wetness model | `sf_coords`, `sf_weather` (climate raster, rates) |
-| `sf_wind_bevy` | thin | Uploads wind uniform + source buffer, `WindPhase`, WESL `sf_wind::sample` | `sf_wind`, `sf_world_bevy` (origin) |
-| `sf_weather_bevy` | thin | `WeatherPlugin`: clock → evaluate → feeds sky, wind, atmos, precip, surface; lightning light; cue messages; Luau/script hook later | `sf_weather`, `sf_sky_bevy` |
-| `sf_atmos_bevy` | heavy shaders, thin Rust | Cloud pass, cloud shadow map, far fog, froxel fog, shadow-height map, `sf_far_shadow` WESL, `DirectionalLightTexture` wiring | `sf_atmos`, `sf_wind_bevy`, `sf_terrain_bevy` (clipmap binding) |
-| `sf_surface_bevy` | thin | Cell texture, vertical shelter map, the shared `sf_surface::layer` WESL (replaces `surface_state.wesl`), trail ring; `StandardMaterial` hook via own `bevy_pbr` patch "SW" ([surface-weather.md](surface-weather.md)) | `sf_surface`, `sf_sky_bevy` |
-| `sf_precip_bevy` | thin | Streak/flake/ash volumes, splashes, ripple normal atlas | `sf_surface_bevy` (occlusion), `sf_wind_bevy` |
+| `ol_wind` | no | `WindSettings`, `WindState`, `WindSource` (directional, radial, vortex), CPU `velocity_at(WorldPos, t)`, the WGSL module as a string, `wind.paint` bake step (feature `bake`) | `ol_coords`, `glam` |
+| `ol_weather` | no | `WeatherPreset`, `Climate` records, state machine, forecast, blending, `WeatherFrame`, lightning schedule, cue list | `ol_records`, `ol_wind`, `ol_sky` (for `Weather`, `KeyCurve`) |
+| `ol_atmos` | no | Cloud/fog parameter structs + GPU layouts, tiling noise generators, `atmos.noise` bake step, CPU cloud density and shadow-height evaluation (tests, gameplay queries such as "is it under cloud") | `glam`, `ol_bake` (feature `bake`) |
+| `ol_surface` | no | Accumulation model (rates, drying, permeability), coarse persistent world grid (save data), character wetness model | `ol_coords`, `ol_weather` (climate raster, rates) |
+| `ol_wind_bevy` | thin | Uploads wind uniform + source buffer, `WindPhase`, WESL `ol_wind::sample` | `ol_wind`, `ol_world_bevy` (origin) |
+| `ol_weather_bevy` | thin | `WeatherPlugin`: clock → evaluate → feeds sky, wind, atmos, precip, surface; lightning light; cue messages; Luau/script hook later | `ol_weather`, `ol_sky_bevy` |
+| `ol_atmos_bevy` | heavy shaders, thin Rust | Cloud pass, cloud shadow map, far fog, froxel fog, shadow-height map, `ol_far_shadow` WESL, `DirectionalLightTexture` wiring | `ol_atmos`, `ol_wind_bevy`, `ol_terrain_bevy` (clipmap binding) |
+| `ol_surface_bevy` | thin | Cell texture, vertical shelter map, the shared `ol_surface::layer` WESL (replaces `surface_state.wesl`), trail ring; `StandardMaterial` hook via own `bevy_pbr` patch "SW" ([surface-weather.md](surface-weather.md)) | `ol_surface`, `ol_sky_bevy` |
+| `ol_precip_bevy` | thin | Streak/flake/ash volumes, splashes, ripple normal atlas | `ol_surface_bevy` (occlusion), `ol_wind_bevy` |
 
-Wide and shallow. `sf_wind` is tiny and stable, so the many wind consumers don't depend on the
-weather crate, which changes often. `sf_sky` stays the owner of `Weather` for the sky. Its `Wind`
-type moves to `sf_wind` and is re-exported (proposed change below). Bevy features: `sf_atmos_bevy`
+Wide and shallow. `ol_wind` is tiny and stable, so the many wind consumers don't depend on the
+weather crate, which changes often. `ol_sky` stays the owner of `Weather` for the sky. Its `Wind`
+type moves to `ol_wind` and is re-exported (proposed change below). Bevy features: `ol_atmos_bevy`
 needs `bevy_pbr` (+ `pbr_light_textures`), `bevy_core_pipeline`, `bevy_render`. The others need
 `bevy_pbr` or less.
 
@@ -118,13 +118,13 @@ needs `bevy_pbr` (+ `pbr_light_textures`), `bevy_core_pipeline`, `bevy_render`. 
 | Wind (vertex ALU in foliage/grass) | 0.05 | 0.1 | 0.15 / 0.1 | 0.2 |
 | **Total weather + atmosphere** | **≈ 1.2** | **≈ 2.1** | **≈ 3.3 / 2.5** | **≈ 5.0 / 3.8** |
 
-CPU: `sf_weather::evaluate` + wind + uploads ≤ 0.05 ms. The occlusion camera's extraction ≤ 0.1 ms
+CPU: `ol_weather::evaluate` + wind + uploads ≤ 0.05 ms. The occlusion camera's extraction ≤ 0.1 ms
 when it refreshes.
 
 Context: Balmora at 1440p is 11.9 ms today (GPU 8.6 ms timed) against WISHLIST §0's 8.3 ms (120 fps,
 3070 class). Weather makes that tension bigger. High is the target on the 3070 with DLSS Super
 Resolution (dlss session). The cloud and froxel passes are resolution-independent, so DLSS helps the
-rest of the frame. These are budgets, not measurements: each feature lands with an `sf_diag` counter
+rest of the frame. These are budgets, not measurements: each feature lands with an `ol_diag` counter
 (`atmos/clouds/gpu_ms`, `atmos/froxels/gpu_ms`, …) and an A/B (`--off clouds|fog|precip|surface|wind`),
 and over-budget features are cut per preset, not the frame.
 
@@ -158,7 +158,7 @@ See [history](weather/history.md#proposed-changes-to-sky-lightingmd-owned-by-the
 
 1. **Megalophobia license** (owner): confirm MIT OR Apache-2.0 for `clouds.rs`, `cloud_deck.wgsl`,
    `cloud_density.wgsl`, `ground_fog.*`, `grass_wind.wgsl` before porting. **Resolved 2026-10-12**: the
-   owner licensed the Megalophobia cloud files MIT OR Apache-2.0 (ARCHITECTURE §10); ported in `sf_atmos`.
+   owner licensed the Megalophobia cloud files MIT OR Apache-2.0 (ARCHITECTURE §10); ported in `ol_atmos`.
 2. Wind texture (Tsushima-style 3D advection) vs analytic field + sources: decide after grass and
    trees are seen in motion.
 3. Red Mountain's ash plume as a hero cloud: a Nubis³-style voxel volume, or a weather-map coverage
@@ -201,9 +201,9 @@ and adds what that summary didn't cover.
 | Near fog and god rays | froxel volumetric fog (Wronski 2014, Hillaire 2015, UE Volumetric Fog, Decima, RDR2) | froxel fog (ours, Bevy's per-box raymarch rejected) | **match** |
 | Far fog / haze | UE exponential height fog (analytic), aerial perspective LUT | analytic height fog + Bevy aerial perspective | **match** |
 | Precipitation | camera-relative layers + top-down occlusion depth (Tatarchuk 2006; RDR2, Watch Dogs, UE Niagara rain) | closed-form instanced streaks, occlusion camera | **match** |
-| Wet surfaces, puddles, ripples | Lagarde 2012–13 (Remember Me), UE/Unity wetness material functions, RDR2 | `sf_surface` clipmap + hook (Lagarde model) | **match** |
+| Wet surfaces, puddles, ripples | Lagarde 2012–13 (Remember Me), UE/Unity wetness material functions, RDR2 | `ol_surface` clipmap + hook (Lagarde model) | **match** |
 | Snow/ash accumulation | up-facing blend + height blend (universal), deformation trails (RDR2, Horizon, Tsushima) | same, deformation via terrain layer 3 | **match** |
-| Wind | one field, many consumers (Tsushima 2021); SpeedTree / Pivot Painter hierarchical tree wind | `sf_wind` field + baked pivots | **match** |
+| Wind | one field, many consumers (Tsushima 2021); SpeedTree / Pivot Painter hierarchical tree wind | `ol_wind` field + baked pivots | **match** |
 | Lightning | flash as a light + sky term, delayed thunder (universal) | Poisson schedule, light + cue | **match** |
 | Distant shadows | UE far cascades + distance-field shadows, VSM; heightfield horizon maps | CSM + shadow-height map + horizon march | **match** (different representation, same tiering) |
 | Reflections on wet surfaces | SSR + probes (UE, Unity), RT (RDR2 PC no; UE Lumen) | env map only on raster; SSR blocked (open question 4) | **gap already open** (question 4) |

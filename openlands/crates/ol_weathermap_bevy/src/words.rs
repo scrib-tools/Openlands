@@ -2,9 +2,9 @@
 
 use std::fmt::Write as _;
 
-use sf_records::RecordId;
-use sf_weather::{ClimateIx, WeatherBook, WeatherState};
-use sf_weather_bevy::WorldWeatherMap;
+use ol_records::RecordId;
+use ol_weather::{ClimateIx, WeatherBook, WeatherState};
+use ol_weather_bevy::WorldWeatherMap;
 
 /// Three lines: when the picture is and the main weather then; what drifts over the player at that moment; when the next of
 /// each kind comes over them, counted from now, up to `next_h` ahead. `now` and `then` are game hours, `hour` the time of day

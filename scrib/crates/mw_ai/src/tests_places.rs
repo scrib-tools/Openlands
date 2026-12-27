@@ -1,7 +1,7 @@
 //! Which places get which kind, by made-up rules (`places.rs`).
 
-use sf_ai::place::PlaceKindData;
-use sf_records::{RecordDb, RecordId, SourceId};
+use ol_ai::place::PlaceKindData;
+use ol_records::{RecordDb, RecordId, SourceId};
 use tes3::esp::{AiPackage, AiWanderPackage, Cell, CellData, CellFlags, Npc, Reference, Static};
 
 use crate::places::{PlaceAt, PlaceRule, areas};

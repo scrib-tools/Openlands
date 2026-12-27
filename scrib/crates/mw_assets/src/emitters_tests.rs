@@ -1,13 +1,13 @@
 use super::*;
 use crate::Surface;
-use sf_emitters::EmitterClass;
-use sf_tunables_bevy::SetTunable;
+use ol_emitters::EmitterClass;
+use ol_tunables_bevy::SetTunable;
 
 fn class(nits: f32, floor: f32, sources: &[&str], matches: &[&str]) -> EmitterClass {
     EmitterClass {
         nits,
         min_on_screen: floor,
-        max_nits: sf_emitters::DEFAULT_MAX_NITS,
+        max_nits: ol_emitters::DEFAULT_MAX_NITS,
         sources: sources.iter().map(|s| (*s).to_owned()).collect(),
         matches: matches.iter().map(|s| (*s).to_owned()).collect(),
         self_lit: false,
@@ -72,7 +72,7 @@ fn close(got: (f32, f32), want: (f32, f32)) -> bool {
 #[allow(clippy::float_cmp)] // exact: white tint stays bit-for-bit white
 fn switch_sliders_and_records_rewrite_loaded_emitters() {
     let mut app = App::new();
-    app.add_plugins((MinimalPlugins, AssetPlugin::default(), sf_tunables_bevy::TunablesPlugin))
+    app.add_plugins((MinimalPlugins, AssetPlugin::default(), ol_tunables_bevy::TunablesPlugin))
         .init_asset::<StandardMaterial>()
         .init_asset::<crate::ParticleMaterial>()
         .init_asset::<Image>();
@@ -134,7 +134,7 @@ fn switch_sliders_and_records_rewrite_loaded_emitters() {
     set(&mut app, "render.emitter.made_up_barrier.tint_r", "0.25");
     set(&mut app, "render.emitter.made_up_barrier.tint_g", "0.45");
     set(&mut app, "render.emitter.made_up_barrier.tint_b", "1.0");
-    let want = sf_emitters::tint_weights([0.25, 0.45, 1.0]);
+    let want = ol_emitters::tint_weights([0.25, 0.45, 1.0]);
     let far_tint = live_class_terms()["made_up_barrier"].tint;
     assert_eq!(far_tint, want, "the far terms follow the sliders");
     let tinted_look = look(&app, &barrier).2;
@@ -177,9 +177,9 @@ fn switch_sliders_and_records_rewrite_loaded_emitters() {
 /// own values; a saved class record moves what no line sets.
 #[test]
 fn a_line_for_a_class_outlives_the_start() {
-    use sf_tunables_bevy::sf_tunables::presets::{RecordValue, TunableRecord, apply_mod_values};
+    use ol_tunables_bevy::ol_tunables::presets::{RecordValue, TunableRecord, apply_mod_values};
     let mut app = App::new();
-    app.add_plugins((MinimalPlugins, sf_tunables_bevy::TunablesPlugin)).init_resource::<ClassTunables>().insert_resource(classes(10.0));
+    app.add_plugins((MinimalPlugins, ol_tunables_bevy::TunablesPlugin)).init_resource::<ClassTunables>().insert_resource(classes(10.0));
     app.add_systems(PreStartup, register_class_tunables)
         .add_systems(Startup, |mut t: ResMut<Tunables>| {
             let line = TunableRecord { value: RecordValue::Float(25.0), source: String::new(), at: String::new() };

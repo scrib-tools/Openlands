@@ -11,18 +11,18 @@ use bevy_math::{Affine3A, Vec3};
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use bevy_transform::components::Transform;
 use glam::Quat;
-use sf_controller::{CollisionBuilder, StaticShape, SurfaceId};
-use sf_coords::WorldTransform;
-use sf_interaction::{DOOR_STATE_OWNER, DoorState, VERB_OPEN};
-use sf_interaction_bevy::door_body::leaf_pose;
-use sf_interaction_bevy::{DoorMoved, DoorPivots, DoorRest, Doors, InteractionSettings, UseApproved};
-use sf_physics_bevy::sf_physics::{BodyDesc, BodyId, BodyKind, Layer, ShapeRef};
-use sf_physics_bevy::{Physics, PhysicsHook, PhysicsPlugin, PhysicsShapeSource, PhysicsStreaming};
-use sf_script_bevy::sf_script::{Handle, ScriptRuntime};
-use sf_script_bevy::{Activated, PLAYER, Scripts, ScriptsPlugin};
-use sf_tunables_bevy::TunablesPlugin;
-use sf_world::IndexedPlacement;
-use sf_world_bevy::{ActiveWorldspace, WorldOverlay};
+use ol_controller::{CollisionBuilder, StaticShape, SurfaceId};
+use ol_coords::WorldTransform;
+use ol_interaction::{DOOR_STATE_OWNER, DoorState, VERB_OPEN};
+use ol_interaction_bevy::door_body::leaf_pose;
+use ol_interaction_bevy::{DoorMoved, DoorPivots, DoorRest, Doors, InteractionSettings, UseApproved};
+use ol_physics_bevy::ol_physics::{BodyDesc, BodyId, BodyKind, Layer, ShapeRef};
+use ol_physics_bevy::{Physics, PhysicsHook, PhysicsPlugin, PhysicsShapeSource, PhysicsStreaming};
+use ol_script_bevy::ol_script::{Handle, ScriptRuntime};
+use ol_script_bevy::{Activated, PLAYER, Scripts, ScriptsPlugin};
+use ol_tunables_bevy::TunablesPlugin;
+use ol_world::IndexedPlacement;
+use ol_world_bevy::{ActiveWorldspace, WorldOverlay};
 
 use crate::door::DoorHook;
 use crate::tests::{Nothing, tick};
@@ -51,7 +51,7 @@ fn physics_app() -> App {
 /// The door placement with a model (a body needs one).
 fn door_with_model() -> IndexedPlacement {
     let mut p = door();
-    p.placement.model = Some(sf_vfs::VfsPath::new("door.nif").expect("a model path"));
+    p.placement.model = Some(ol_vfs::VfsPath::new("door.nif").expect("a model path"));
     p
 }
 

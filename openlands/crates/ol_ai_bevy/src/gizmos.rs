@@ -19,10 +19,10 @@ use bevy_gizmos::prelude::Gizmos;
 use bevy_math::{Isometry3d, Quat, Vec2, Vec3};
 use bevy_transform::TransformSystems;
 use bevy_transform::components::GlobalTransform;
-use sf_ai::{PlanOutcome, Trace};
-use sf_console_bevy::overlay::ConsoleOverlayAppExt;
-use sf_console_bevy::sf_console::{VarId, VarSpec};
-use sf_console_bevy::{ConsoleAppExt, console_flag};
+use ol_ai::{PlanOutcome, Trace};
+use ol_console_bevy::overlay::ConsoleOverlayAppExt;
+use ol_console_bevy::ol_console::{VarId, VarSpec};
+use ol_console_bevy::{ConsoleAppExt, console_flag};
 
 use crate::{AiActor, AiLibrary, AiSelected, AiTraces, actor_hex, overlay_lines};
 
@@ -62,7 +62,7 @@ fn draw(
     traces: Res<AiTraces>,
     library: Res<AiLibrary>,
     actors: Query<(&AiActor, &GlobalTransform)>,
-    cameras: Query<(&Camera, &GlobalTransform), Without<sf_view_bevy::Offscreen>>,
+    cameras: Query<(&Camera, &GlobalTransform), Without<ol_view_bevy::Offscreen>>,
     mut gizmos: Gizmos,
 ) {
     let Some(key) = selected.0 else { return };
@@ -75,7 +75,7 @@ fn draw(
         .max_by_key(|(c, _)| c.order)
         .map_or(Quat::IDENTITY, |(_, t)| t.rotation());
     let outcome = traces.get(key).and_then(Trace::last).map(|e| e.outcome);
-    // The last arm also takes outcomes `sf_ai` adds later (white), so this match never breaks.
+    // The last arm also takes outcomes `ol_ai` adds later (white), so this match never breaks.
     let color = match outcome {
         None => Color::srgb(0.6, 0.6, 0.6),
         Some(Some(PlanOutcome::Planned | PlanOutcome::Continued | PlanOutcome::Replaced)) => Color::srgb(0.3, 0.9, 0.4),

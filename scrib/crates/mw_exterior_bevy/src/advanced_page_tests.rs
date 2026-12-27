@@ -2,12 +2,12 @@
 //! picks at `User` live, rows following the switches, not-built rows disabled, picks saved per
 //! machine and applied at the next start.
 
-use sf_tunables_bevy::sf_tunables::{Category, Def, Scope, def};
-use sf_tunables_bevy::{SetBy, Tunables, TunablesAppExt};
-use sf_ui::records::{SettingKind, SettingScope};
-use sf_ui::SettingValue;
-use sf_ui_bevy::UiSettingsStore;
-use sf_ui_screens::{OptionsChange, OptionsEvent, OptionsScreen};
+use ol_tunables_bevy::ol_tunables::{Category, Def, Scope, def};
+use ol_tunables_bevy::{SetBy, Tunables, TunablesAppExt};
+use ol_ui::records::{SettingKind, SettingScope};
+use ol_ui::SettingValue;
+use ol_ui_bevy::UiSettingsStore;
+use ol_ui_screens::{OptionsChange, OptionsEvent, OptionsScreen};
 
 use super::*;
 use crate::pause_menu::tests::{app_with, frames, open, pick_entry, tap};
@@ -25,8 +25,8 @@ const D: FeatureSwitch = FeatureSwitch::new(&D_STARTUP).label("Startup switch").
 
 /// The test switches and their tunables (a Dev one and a startup-only one included).
 fn switches(app: &mut App) {
-    if !app.is_plugin_added::<sf_tunables_bevy::TunablesPlugin>() {
-        app.add_plugins(sf_tunables_bevy::TunablesPlugin);
+    if !app.is_plugin_added::<ol_tunables_bevy::TunablesPlugin>() {
+        app.add_plugins(ol_tunables_bevy::TunablesPlugin);
     }
     app.register_tunables(&[&A_ON, &B_CHOICE, &C_DEV, &D_STARTUP]);
     app.add_feature_switch(&A).add_feature_switch(&B).add_feature_switch(&C).add_feature_switch(&D);
@@ -50,13 +50,13 @@ fn ui_app(apply_saved: bool, extra: impl FnOnce(&mut App)) -> App {
 /// Esc, Options: the options screen's entity.
 fn open_options(app: &mut App) -> Entity {
     tap(app, KeyCode::Escape);
-    pick_entry(app, sf_ui_screens::PauseChoice::Options);
+    pick_entry(app, ol_ui_screens::PauseChoice::Options);
     assert!(open(app, OPTIONS));
     let mut q = app.world_mut().query_filtered::<Entity, With<OptionsScreen>>();
     q.single(app.world()).expect("options screen")
 }
 
-fn row(app: &mut App, key: &str) -> sf_ui_screens::OptionRow {
+fn row(app: &mut App, key: &str) -> ol_ui_screens::OptionRow {
     let mut q = app.world_mut().query::<&OptionsScreen>();
     let screen = q.single(app.world()).expect("options screen");
     screen.model.row(key).unwrap_or_else(|| panic!("row {key}")).clone()
@@ -189,7 +189,7 @@ fn picks_persist_through_the_machine_file() {
     std::fs::create_dir_all(&dir).expect("temp dir");
     let file = dir.join("machine.toml");
     let mut app = ui_app(false, |_| {});
-    sf_ui_bevy::load_machine_settings(app.world_mut(), file.clone()).expect("no file yet");
+    ol_ui_bevy::load_machine_settings(app.world_mut(), file.clone()).expect("no file yet");
     let screen = open_options(&mut app);
     send(&mut app, screen, OptionsChange::Set("test.adv.shadows".into(), text("low")));
     send(&mut app, screen, OptionsChange::Set("test.adv.fog".into(), text("on")));
@@ -203,7 +203,7 @@ fn picks_persist_through_the_machine_file() {
     // take their values, the saved picks apply at `User`.
     let path = file.clone();
     let app = ui_app(true, move |app| {
-        sf_ui_bevy::load_machine_settings(app.world_mut(), path).expect("machine file");
+        ol_ui_bevy::load_machine_settings(app.world_mut(), path).expect("machine file");
     });
     assert_eq!(app.world().resource::<UiSettingsStore>().0.get("test.adv.shadows"), Some(&text("low")));
     assert_eq!(layer(&app, "test.adv.shadows", SetBy::User), Some(Value::Str("low".into())));

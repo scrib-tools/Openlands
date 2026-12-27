@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // worldgen-names.mjs: writes a generic names file for `scrib-worldgen landforms --names` (WG-L2a) from game-side
-// data. This is the only Morrowind-aware piece of the census; superfargoth reads only the generic file:
+// data. This is the only Morrowind-aware piece of the census; openlands reads only the generic file:
 //
 //   {format: 1, points: [{name, x_m, y_m, radius_m?, kind_hint?}]}   (guide frame: x east, y north, metres)
 //

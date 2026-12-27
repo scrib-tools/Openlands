@@ -1,5 +1,5 @@
 //! The player's theme: `ui.theme.active` names a `ui.theme` record, drawn at once ([`UiSettings::theme`], which the sheet
-//! composer of `sf_ui_css` follows), and the options screen gets every theme of the registry as a choice ([`THEMES`]).
+//! composer of `ol_ui_css` follows), and the options screen gets every theme of the registry as a choice ([`THEMES`]).
 //!
 //! An id no record has (its mod is gone) shows the theme the game itself set, below the player's layer; the player's choice
 //! stays stored and in the list, marked, so the theme is back when the mod is.
@@ -7,17 +7,17 @@
 use bevy_app::{App, Plugin, Update};
 use bevy_ecs::prelude::*;
 use bevy_log::warn;
-use sf_tunables_bevy::{SetBy, Tunables, TunablesAppExt};
-use sf_ui::{FRAME_SETS, FRAMES_ACTIVE, FluentArgs, Localizer, SettingOption, SettingValue, THEME_ACTIVE, THEME_TUNABLES, THEMES, ThemeId, UiRegistry};
-use sf_ui_bevy::{UiLocalizer, UiRegistryRes, UiSettings, UiSettingsStore, UiStyleRoot};
-use sf_ui_css::UiCssSystems;
+use ol_tunables_bevy::{SetBy, Tunables, TunablesAppExt};
+use ol_ui::{FRAME_SETS, FRAMES_ACTIVE, FluentArgs, Localizer, SettingOption, SettingValue, THEME_ACTIVE, THEME_TUNABLES, THEMES, ThemeId, UiRegistry};
+use ol_ui_bevy::{UiLocalizer, UiRegistryRes, UiSettings, UiSettingsStore, UiStyleRoot};
+use ol_ui_css::UiCssSystems;
 
 use crate::loading::LoadingScreen;
 use crate::options::readable;
 use crate::{ScreenColors, ScreenSystems};
 
 /// Keeps the theme in force at `ui.theme.active` and offers the themes to the options screen. Apart from
-/// [`crate::SfScreensPlugin`]: an app that sets `UiSettings::theme` itself leaves it out.
+/// [`crate::OlScreensPlugin`]: an app that sets `UiSettings::theme` itself leaves it out.
 pub struct ThemePlugin;
 
 impl Plugin for ThemePlugin {
@@ -105,7 +105,7 @@ fn apply(registry: &UiRegistry, theme: &str, settings: &mut ResMut<UiSettings>, 
     }
 }
 
-/// The loading screen takes the sheet only of a theme that says it draws it ([`sf_ui::ThemeDef::styles_loading`]).
+/// The loading screen takes the sheet only of a theme that says it draws it ([`ol_ui::ThemeDef::styles_loading`]).
 fn style_loading(
     mut commands: Commands,
     registry: Res<UiRegistryRes>,

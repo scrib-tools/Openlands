@@ -9,35 +9,35 @@ use bevy::ecs::system::RunSystemOnce;
 use bevy::time::{TimePlugin, TimeUpdateStrategy};
 use mw_doors_bevy::DoorUser;
 use mw_game_core::player::{HOST_KEY, PlayerBody, PlayerCharacter};
-use sf_player_bevy::{ButtonEdges, InteractButtons};
+use ol_player_bevy::{ButtonEdges, InteractButtons};
 use mw_interaction_bevy::FurnitureDefs;
 use mw_player_bevy::Focus;
 use mw_rpg_bevy::dialogue::Rpg;
 use mw_rpg_bevy::effects::test_records::spell_db;
 use mw_rpg_bevy::inventory::ItemRecords;
 use mw_rpg_bevy::stats::MwStats;
-use sf_audio_bevy::{AudioCues, PlaySound};
-use sf_interaction_bevy::sf_interaction::{DOOR_STATE_OWNER, TagId};
-use sf_interaction_bevy::{DoorPivots, Doors, HeldUses, InteractionStateTags, LinkReport, OutcomeRequested};
-use sf_physics_bevy::PhysicsPlugin;
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_script_bevy::ScriptsPlugin;
-use sf_stats_bevy::sf_stats::{CauseKind, StatOp, StatOwner};
-use sf_stats_bevy::{StatCommand, Stats};
-use sf_tunables_bevy::TunablesPlugin;
-use sf_ui_bevy::{Toasts, UiLocalizer};
-use sf_world::{Location, PlacementId};
-use sf_world_bevy::{ActiveWorldspace, WorldOverlay};
+use ol_audio_bevy::{AudioCues, PlaySound};
+use ol_interaction_bevy::ol_interaction::{DOOR_STATE_OWNER, TagId};
+use ol_interaction_bevy::{DoorPivots, Doors, HeldUses, InteractionStateTags, LinkReport, OutcomeRequested};
+use ol_physics_bevy::PhysicsPlugin;
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_script_bevy::ScriptsPlugin;
+use ol_stats_bevy::ol_stats::{CauseKind, StatOp, StatOwner};
+use ol_stats_bevy::{StatCommand, Stats};
+use ol_tunables_bevy::TunablesPlugin;
+use ol_ui_bevy::{Toasts, UiLocalizer};
+use ol_world::{Location, PlacementId};
+use ol_world_bevy::{ActiveWorldspace, WorldOverlay};
 use tes3::esp::{Alchemy, Ingredient, MiscItem};
 
-use sf_action::{ActionClass, ActionState, BASE_RULES, CharacterId, CharacterParams, Origin, RuleKey, RuleSetBuilder, SlotInfo, SlotTable, ViewDir};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionRules, ActionSystems, SfActionPlugin};
-use sf_controller::{GroundHit, GroundProbe, Locomotion, MoverParams, ProbeQuery, SurfaceId};
+use ol_action::{ActionClass, ActionState, BASE_RULES, CharacterId, CharacterParams, Origin, RuleKey, RuleSetBuilder, SlotInfo, SlotTable, ViewDir};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionRules, ActionSystems, OlActionPlugin};
+use ol_controller::{GroundHit, GroundProbe, Locomotion, MoverParams, ProbeQuery, SurfaceId};
 
 use super::aim_tests::{look, stand};
 use super::*;
-use sf_app_bevy::AppPhase;
-use sf_app_bevy::bevy_state::prelude::NextState;
+use ol_app_bevy::AppPhase;
+use ol_app_bevy::bevy_state::prelude::NextState;
 
 mod breaks;
 
@@ -72,7 +72,7 @@ fn shipped() -> Level {
 
 fn records() -> RecordDb {
     let mut db = RecordDb::new();
-    sf_interaction_bevy::sf_interaction::data::register_kinds(&mut db).expect("interaction kinds");
+    ol_interaction_bevy::ol_interaction::data::register_kinds(&mut db).expect("interaction kinds");
     let source = db.add_source("base", &[]);
     for file in ["records/interaction.ron", "records/touch.ron"] {
         let done = apply_record_file(&mut db, source, &mw_base::GAME.text(file), RecordFormat::Ron).expect(file);
@@ -120,9 +120,9 @@ fn built(saved: WorldOverlay, db: Arc<RecordDb>) -> App {
         .add_systems(Last, (hear, uses));
     mw_rpg_bevy::stats::add(&mut app, Some(db.clone()));
     app.insert_resource(Rpg::new(db.clone()).expect("rpg host")).insert_resource(ItemRecords(db));
-    let en: sf_ui::LanguageIdentifier = "en".parse().expect("a locale");
-    let words = sf_ui::L10nSource { mod_id: "bevyrrowind".into(), locale: en.clone(), path: "l10n/en/bevyrrowind.ftl".into(), text: mw_base::GAME.text("l10n/en/bevyrrowind.ftl") };
-    let (localizer, issues) = sf_ui::Localizer::build(std::slice::from_ref(&en), &[words], false);
+    let en: ol_ui::LanguageIdentifier = "en".parse().expect("a locale");
+    let words = ol_ui::L10nSource { mod_id: "scrib".into(), locale: en.clone(), path: "l10n/en/scrib.ftl".into(), text: mw_base::GAME.text("l10n/en/scrib.ftl") };
+    let (localizer, issues) = ol_ui::Localizer::build(std::slice::from_ref(&en), &[words], false);
     assert!(issues.is_empty(), "{issues:?}");
     app.insert_resource(UiLocalizer(localizer));
     let mut cues = AudioCues::default();
@@ -135,7 +135,7 @@ fn built(saved: WorldOverlay, db: Arc<RecordDb>) -> App {
     let level = shipped();
     mw_interaction_bevy::add_with_defs(&mut app, FurnitureDefs::default());
     mw_rpg_bevy::use_outcome::add(&mut app);
-    sf_level_bevy::points::add(&mut app, &level);
+    ol_level_bevy::points::add(&mut app, &level);
     link_names::add(&mut app, &level);
     // As the game: the records are in before the level stands (the gate's def makes its body one that moves).
     mw_interaction_bevy::data::insert_records(&mut app, &records());
@@ -220,10 +220,10 @@ fn the_labs_records_and_texts_have_no_issue() {
     let app = lab();
     let data = app.world().resource::<InteractionData>();
     assert!(data.issues().is_empty(), "{:?}", data.issues());
-    let kit = sf_scenekit_bevy::sf_scenekit::Kit::parse(&mw_base::GAME.text("levels/touch-lab.kit.ron")).expect("the kit parses");
+    let kit = ol_scenekit_bevy::ol_scenekit::Kit::parse(&mw_base::GAME.text("levels/touch-lab.kit.ron")).expect("the kit parses");
     assert_eq!(kit.checks.len(), 6);
     let words = &app.world().resource::<UiLocalizer>().0;
-    for p in sf_level_bevy::points::points(&shipped()) {
+    for p in ol_level_bevy::points::points(&shipped()) {
         assert!(words.has(&mw_player_bevy::focus_bodies::name_key(p.def.as_str())), "{}: a name", p.def);
     }
 }
@@ -344,7 +344,7 @@ fn gate(app: &App) -> (Vec3, f32) {
     let id = gate_id();
     let entity = app.world().resource::<DoorPivots>().get(id).expect("the gate's mesh follows its leaf");
     let (cell, t) = (app.world().get::<CellCoord>(entity).expect("a cell"), app.world().get::<Transform>(entity).expect("a pose"));
-    let at = sf_world_bevy::from_grid(cell, t);
+    let at = ol_world_bevy::from_grid(cell, t);
     (WorldPos::from_f64(bevy::math::DVec3::ZERO).delta_f32(at), t.rotation.to_euler(EulerRot::YXZ).0.to_degrees())
 }
 
@@ -436,7 +436,7 @@ fn copy(app: &App) -> WorldOverlay {
 fn a_load_in_a_running_game_brings_the_saves_objects() {
     for load in [load_in_place, load_from_menu] {
         let mut app = lab();
-        app.add_plugins(sf_app_bevy::AppPhasePlugin { after_boot: AppPhase::Loading }).add_message::<TravelArrived>();
+        app.add_plugins(ol_app_bevy::AppPhasePlugin { after_boot: AppPhase::Loading }).add_message::<TravelArrived>();
         follow_world(&mut app);
         frames(&mut app, 3);
         let fresh = copy(&app);
@@ -475,7 +475,7 @@ fn off(app: &mut App, name: &str) -> [f32; 3] {
     let mut drawn = app.world_mut().query_filtered::<(&Name, &CellCoord, &Transform), With<LevelObject>>();
     let (_, cell, t) = drawn.iter(app.world()).find(|(n, ..)| n.as_str() == name).expect("drawn");
     let turned = t.rotation.to_scaled_axis();
-    let up = WorldPos::from_f64(object.at.as_dvec3()).delta_f32(sf_world_bevy::from_grid(cell, t)).y;
+    let up = WorldPos::from_f64(object.at.as_dvec3()).delta_f32(ol_world_bevy::from_grid(cell, t)).y;
     [turned.x.to_degrees(), turned.z.to_degrees(), up]
 }
 
@@ -589,10 +589,10 @@ fn the_button_asks_for_one_gesture_and_its_bell_for_none() {
 
 /// The lab with the game's screens that its records open.
 fn lab_with_screens() -> App {
-    use sf_ui_bevy::{ScreenStackRes, UiRegistryRes};
+    use ol_ui_bevy::{ScreenStackRes, UiRegistryRes};
     let mut app = lab();
-    app.insert_resource(UiRegistryRes(sf_ui::UiRegistry::default())).init_resource::<ScreenStackRes>();
-    app.add_message::<sf_ui_screens::RestScreenEvent>();
+    app.insert_resource(UiRegistryRes(ol_ui::UiRegistry::default())).init_resource::<ScreenStackRes>();
+    app.add_message::<ol_ui_screens::RestScreenEvent>();
     mw_rpg_bevy::alchemy::add(&mut app);
     mw_rpg_bevy::alchemy_screen::add(&mut app);
     mw_rpg_bevy::rest::add(&mut app);
@@ -600,7 +600,7 @@ fn lab_with_screens() -> App {
 }
 
 fn screen_open(app: &App, screen: &str) -> bool {
-    app.world().resource::<sf_ui_bevy::ScreenStackRes>().0.is_open(screen)
+    app.world().resource::<ol_ui_bevy::ScreenStackRes>().0.is_open(screen)
 }
 
 #[test]
@@ -611,7 +611,7 @@ fn the_mat_opens_the_rest_screen_as_a_bed() {
     assert_eq!(prompt(&app), offers("Rest", "Sleeping mat", None));
     tap(&mut app, false);
     assert!(screen_open(&app, mw_rpg_bevy::rest::REST));
-    let screen = app.world_mut().query::<&sf_ui_screens::RestScreen>().single(app.world()).expect("one screen");
+    let screen = app.world_mut().query::<&ol_ui_screens::RestScreen>().single(app.world()).expect("one screen");
     assert!(screen.model.can_sleep && !screen.model.refused, "{:?}", screen.model);
 }
 
@@ -619,8 +619,8 @@ fn the_mat_opens_the_rest_screen_as_a_bed() {
 #[test]
 fn the_brewing_table_opens_the_brewing_screen_by_that_screens_rules() {
     use mw_rpg_bevy::alchemy::{AlchemyEvent, AlchemyRequest, AlchemySession, Refusal};
-    use sf_ai_bevy::{AiActor, AiHostilities};
-    use sf_tunables_bevy::{SetTunable, sf_tunables::SetBy};
+    use ol_ai_bevy::{AiActor, AiHostilities};
+    use ol_tunables_bevy::{SetTunable, ol_tunables::SetBy};
     let mut app = lab_with_screens();
     face(&mut app, "brewing table");
     assert_eq!(prompt(&app), offers("Brew", "Brewing table", None));
@@ -629,9 +629,9 @@ fn the_brewing_table_opens_the_brewing_screen_by_that_screens_rules() {
     assert!(!screen_open(&app, "alchemy"));
 
     app.world_mut().write_message(SetTunable::new("alchemy.enabled", "true", SetBy::Console));
-    let (key, now) = (sf_rpg::ActorKey(7), sf_ai::PerceptClock { tick: 0, tick_s: 1.0 / 60.0 });
-    let (mut foes, cfg) = (AiHostilities::default(), sf_ai_bevy::AiCombatConfig::default().0);
-    let _ = foes.entry(key).add(sf_ai::PerceptTarget::Player(HOST_KEY), sf_ai::HostileReason::Script, now, &cfg);
+    let (key, now) = (ol_rpg::ActorKey(7), ol_ai::PerceptClock { tick: 0, tick_s: 1.0 / 60.0 });
+    let (mut foes, cfg) = (AiHostilities::default(), ol_ai_bevy::AiCombatConfig::default().0);
+    let _ = foes.entry(key).add(ol_ai::PerceptTarget::Player(HOST_KEY), ol_ai::HostileReason::Script, now, &cfg);
     app.insert_resource(foes);
     let foe = app.world_mut().spawn(AiActor(key)).id();
     frames(&mut app, 2);
@@ -720,7 +720,7 @@ fn on_foot(app: &mut App, at: Vec3) -> Entity {
     let mut rules = RuleSetBuilder::new();
     rules.add_ron(&Origin::Framework, &BASE_RULES);
     rules.add_ron(&Origin::Mod("test".into()), r#"[(id: "hurt", kind: Forced, category: Forced, slots: ["hurt"])]"#);
-    app.add_plugins(SfActionPlugin::<Floor>::default())
+    app.add_plugins(OlActionPlugin::<Floor>::default())
         .insert_resource(ActionRules { rules: rules.build().expect("base rules"), slots: Box::new(slots) })
         .insert_resource(Floor)
         .init_resource::<Keys>()
@@ -731,7 +731,7 @@ fn on_foot(app: &mut App, at: Vec3) -> Entity {
                     // The player looks north, at the ladder; the stick is in world axes.
                     c.command.view = ViewDir { yaw: std::f32::consts::PI, pitch: 0.0 };
                     c.command.stick = Vec2::new(0.0, -keys.0);
-                    c.command.buttons = sf_action::ButtonEdges::default();
+                    c.command.buttons = ol_action::ButtonEdges::default();
                     if std::mem::take(&mut keys.1) {
                         c.command.buttons.pressed.insert(ActionClass::Jump);
                     }
@@ -749,7 +749,7 @@ fn on_foot(app: &mut App, at: Vec3) -> Entity {
 /// up onto the platform; from there down again; a jump halfway falls.
 #[test]
 fn the_ladder_is_climbed_up_and_down_and_let_go() {
-    use sf_action_bevy::Carried;
+    use ol_action_bevy::Carried;
 
     /// How often the weapon was asked away.
     #[derive(Resource, Default)]
@@ -781,8 +781,8 @@ fn the_ladder_is_climbed_up_and_down_and_let_go() {
     let top = feet(&app);
     assert!((top.y - 3.2).abs() < 0.02 && top.z < -4.3, "on the platform: {top}");
     assert!(app.world().get::<Carried>(me).is_none(), "its own again");
-    assert!(app.world().resource::<sf_interaction_bevy::LadderUses>().get(mw_interaction_bevy::PLAYER_USER).is_none());
-    assert!(app.world().resource::<sf_interaction_bevy::InteractionClaims>().0.hold(mw_interaction_bevy::PLAYER_USER).is_none(), "and the ladder free");
+    assert!(app.world().resource::<ol_interaction_bevy::LadderUses>().get(mw_interaction_bevy::PLAYER_USER).is_none());
+    assert!(app.world().resource::<ol_interaction_bevy::InteractionClaims>().0.hold(mw_interaction_bevy::PLAYER_USER).is_none(), "and the ladder free");
 
     look(&mut app, top + Vec3::Y * 1.7, Vec3::new(0.0, 3.4, -3.98));
     frames(&mut app, 6);
@@ -803,8 +803,8 @@ fn the_ladder_is_climbed_up_and_down_and_let_go() {
 
 /// Whether the drumble is played: the hold, its state, the loop at it. All of them or none.
 fn plays(app: &mut App) -> bool {
-    use sf_audio_bevy::LoopEmitter;
-    let held = app.world().resource::<HeldUses>().of(sf_script_bevy::PLAYER).is_some();
+    use ol_audio_bevy::LoopEmitter;
+    let held = app.world().resource::<HeldUses>().of(ol_script_bevy::PLAYER).is_some();
     let state = app.world().resource::<InteractionStateTags>().tags(drumble_id()).contains(&TagId::of("played"));
     let mut loops = app.world_mut().query::<&LoopEmitter>();
     let loops: Vec<_> = loops.iter(app.world()).map(|l| l.cue.clone()).collect();
@@ -849,7 +849,7 @@ fn the_drumble_is_played_until_stop_a_step_a_jump_or_a_hit() {
         |app, _| app.world_mut().resource_mut::<Keys>().0 = -1.0,
         |app, _| app.world_mut().resource_mut::<Keys>().1 = true,
         |app, me| {
-            let hurt = sf_action::Forced { rule: RuleKey::of("hurt"), side: 0 };
+            let hurt = ol_action::Forced { rule: RuleKey::of("hurt"), side: 0 };
             app.world_mut().get_mut::<ActionCharacter>(me).expect("a body").state.forced = Some(hurt);
         },
     ];
@@ -870,7 +870,7 @@ fn the_drumble_is_played_until_stop_a_step_a_jump_or_a_hit() {
 fn a_save_made_while_playing_loads_as_not_playing() {
     for load in [load_in_place, load_from_menu] {
         let mut app = lab();
-        app.add_plugins(sf_app_bevy::AppPhasePlugin { after_boot: AppPhase::Loading }).add_message::<TravelArrived>();
+        app.add_plugins(ol_app_bevy::AppPhasePlugin { after_boot: AppPhase::Loading }).add_message::<TravelArrived>();
         follow_world(&mut app);
         frames(&mut app, 3);
         let (mut app, _) = playing_in(app);

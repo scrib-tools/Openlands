@@ -5,8 +5,8 @@
 use bevy_app::{App, Plugin, PreUpdate};
 use bevy_ecs::prelude::*;
 use log::warn;
-use sf_tunables_bevy::{SetBy, Tunables, Value};
-use sf_ui::{SettingValue, SettingsStore, UiRegistry, records::SettingKind};
+use ol_tunables_bevy::{SetBy, Tunables, Value};
+use ol_ui::{SettingValue, SettingsStore, UiRegistry, records::SettingKind};
 
 use crate::{UiRegistryRes, UiSettingsStore};
 
@@ -32,7 +32,7 @@ pub struct TunableRowsPlugin {
 /// no option leads there.
 pub fn keep_tunable_rows(ui: &mut UiRegistry, tunables: &Tunables) {
     ui.retain_settings(|key, def| {
-        if key.as_str() == sf_ui::KEYBINDS_KEY {
+        if key.as_str() == ol_ui::KEYBINDS_KEY {
             return true;
         }
         let Some(id) = tunables.id(key.as_str()) else { return false };

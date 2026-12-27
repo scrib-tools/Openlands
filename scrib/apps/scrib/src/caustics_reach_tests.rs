@@ -1,4 +1,4 @@
-//! WA-19 reachability (`superfargoth/docs/specs/water-caustics.md` Verification): the `wa-caustics`
+//! WA-19 reachability (`openlands/docs/specs/water-caustics.md` Verification): the `wa-caustics`
 //! scene's camera on the real Seyda Neen docks reaches what the caustics need, from above and from
 //! 1 m under: its body is the ocean, the High tier rasters the caustics array, the water's optics
 //! there give a caustics scale > 0, the sun is above the horizon at the scene's hour (and the dusk
@@ -10,7 +10,7 @@
 //! `LAND`, `ShoreField::bake`, `cell_openness`, `optics_map` with `water.swamp_enclosed_below`),
 //! blended between cell centres as the GPU reads the map; the tier's array (`WaterQuality::caustics`
 //! with the default planes); the sun from `SkySettings::default()` (the game's orbit) on `view`'s
-//! default day; the fades from `sf_water::caustics` defaults. Not covered: the direct share of
+//! default day; the fades from `ol_water::caustics` defaults. Not covered: the direct share of
 //! the light under each weather (`s_dir`, the storm's overcast), the dock's CSM shadow, the bed's
 //! texture, the picture itself. Ignored: needs a Morrowind install (skips with a line without one).
 
@@ -19,11 +19,11 @@ use std::collections::HashMap;
 use glam::{DVec2, DVec3};
 use mw_environment_bevy::quality_tunables::WaterQuality;
 use mw_water::{WaterIni, optics_records};
-use sf_coords::WorldPos;
-use sf_sky_bevy::sf_sky::{SkyClock, SkySettings, Weather};
-use sf_water::caustics::{CausticsSettings, fade, view_fade};
-use sf_water::{OpticsMap, ShoreField, WaterKind, WaterSource, WorldspaceWater};
-use sf_water_bevy::{WaterCausticsSettings, WaterLook};
+use ol_coords::WorldPos;
+use ol_sky_bevy::ol_sky::{SkyClock, SkySettings, Weather};
+use ol_water::caustics::{CausticsSettings, fade, view_fade};
+use ol_water::{OpticsMap, ShoreField, WaterKind, WaterSource, WorldspaceWater};
+use ol_water_bevy::{WaterCausticsSettings, WaterLook};
 
 const SCENE: &str = "wa-caustics";
 const CHECK: &str = "WA-19";
@@ -63,7 +63,7 @@ fn first_hit(heights: &mut mw_world::terrain::HeightSampler<'_>, eye: DVec3, dir
 
 /// The optics map as the shore bake leaves it (`mw_environment_bevy` water.rs `WaterInputs::build`
 /// + the bake thread), over every installed `LAND` and exterior cell region.
-pub(super) fn baked_optics(db: &sf_records::RecordDb) -> OpticsMap {
+pub(super) fn baked_optics(db: &ol_records::RecordDb) -> OpticsMap {
     let lands: Vec<((i32, i32), Vec<f32>)> =
         db.iter::<tes3::esp::Landscape>().map(|(_, l)| (l.grid, mw_world::terrain::LandData::decode(l).heights)).collect();
     let regions: HashMap<(i32, i32), String> =
@@ -126,7 +126,7 @@ fn wa_caustics_scene_reaches_the_caustics() {
 
     // The body: the sea the host builds answers at the eye and 1 m under it.
     let exterior = mw_world::ids::exterior();
-    let mut ws = sf_world::Worldspace::new("exterior");
+    let mut ws = ol_world::Worldspace::new("exterior");
     ws.has_terrain = true;
     ws.sea_level = Some(0.0);
     let mut bodies = Vec::new();

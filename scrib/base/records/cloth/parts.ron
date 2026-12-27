@@ -1,4 +1,4 @@
-// Which parts of the world's models are cloth (`sf.cloth.parts`, superfargoth/docs/specs/cloth.md "As built (slice 7b)"). With
+// Which parts of the world's models are cloth (`sf.cloth.parts`, openlands/docs/specs/cloth.md "As built (slice 7b)"). With
 // `cloth.enabled` on, real cloth of the kind hangs there in place of the model's own part.
 //
 // Every rule is a Guess: nobody has checked it against the models of an install. A wrong one does little harm: a part that is no thin

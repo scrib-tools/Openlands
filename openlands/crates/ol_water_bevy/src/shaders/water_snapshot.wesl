@@ -1,4 +1,4 @@
-// sf_water_bevy: the water snapshot (water.md "Water pass" step 1): the opaque scene's colour and
+// ol_water_bevy: the water snapshot (water.md "Water pass" step 1): the opaque scene's colour and
 // depth after the opaque pass, before the water draws and before the sky, clouds and fog (they run
 // after the water by its depth, W-ORDER), so the water can refract and measure the path behind it
 // while writing the live depth buffer, and the caustics (U5c) brighten no fog.

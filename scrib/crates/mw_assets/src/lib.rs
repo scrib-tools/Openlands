@@ -36,7 +36,7 @@ use bevy::transform::TransformSystems;
 use bevy::world_serialization::WorldAsset;
 use mw_nif::anim::Target;
 use mw_nif::{AlphaMode as NifAlpha, Model, NodeKind, VertexColorMode};
-use sf_vfs::{Vfs, VfsPath};
+use ol_vfs::{Vfs, VfsPath};
 
 pub use animation::{AnimatedMaterialUser, MATCTRL_GATE, TUNABLES, MaterialGate, MaterialUsers, ModelAnimation, NifAnimation, NodeAnimation};
 pub use billboard::Billboard;
@@ -104,7 +104,7 @@ pub fn self_lit(material: &StandardMaterial) -> Option<StandardMaterial> {
 pub struct SharedVfs(pub Arc<Vfs>);
 
 /// Registers the NIF loader. The VFS must also be registered as the
-/// default asset source (`sf_vfs::bevy::asset_source`) before
+/// default asset source (`ol_vfs::bevy::asset_source`) before
 /// `DefaultPlugins`.
 pub struct MwAssetsPlugin {
     pub vfs: Arc<Vfs>,
@@ -114,8 +114,8 @@ impl Plugin for MwAssetsPlugin {
     fn build(&self, app: &mut App) {
         bevy::asset::embedded_asset!(app, "shaders/particles.wesl");
         // Particles fog themselves from `TranslucentFog` (render-order.md rule 1).
-        if !app.is_plugin_added::<sf_render_order_bevy::RenderOrderPlugin>() {
-            app.add_plugins(sf_render_order_bevy::RenderOrderPlugin);
+        if !app.is_plugin_added::<ol_render_order_bevy::RenderOrderPlugin>() {
+            app.add_plugins(ol_render_order_bevy::RenderOrderPlugin);
         }
         app.add_plugins(MaterialPlugin::<ParticleMaterial>::default())
             .init_resource::<particles::ParticleBuffers>()
@@ -135,7 +135,7 @@ impl Plugin for MwAssetsPlugin {
             .init_resource::<CookedLodSettings>()
             .init_resource::<CookedMaterials>()
             .init_resource::<MaterialMaps>()
-            .add_plugins(sf_model_bevy::SfModelPlugin)
+            .add_plugins(ol_model_bevy::OlModelPlugin)
             .init_asset::<NifAnimation>()
             .register_asset_loader(NifLoader { vfs: self.vfs.clone() })
             .add_systems(

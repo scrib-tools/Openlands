@@ -4,14 +4,14 @@ use std::collections::BTreeMap;
 use std::fmt::Write;
 
 use serde::{Deserialize, Serialize};
-use sf_records::{FileError, FileOutcome, RecordDb, RecordError, RecordFormat, SourceId, apply_record_file};
+use ol_records::{FileError, FileOutcome, RecordDb, RecordError, RecordFormat, SourceId, apply_record_file};
 
 use super::tones::light;
 use crate::{HumanShape, Pull};
 use crate::measures::Sliders;
 use crate::measures::solve::normals;
 
-/// The framework's rule, by its path in the VFS and in [`sf_base::FRAMEWORK`].
+/// The framework's rule, by its path in the VFS and in [`ol_base::FRAMEWORK`].
 pub const RACE_RECORDS: &str = "framework/records/human_races.ron";
 
 /// `sf.human.race`, by `<people>.<build>`: the words are the game's own.
@@ -145,7 +145,7 @@ pub fn register_race_kinds(db: &mut RecordDb) -> Result<(), RecordError> {
 /// # Errors
 /// The file is missing or does not parse.
 pub fn apply_race_records(db: &mut RecordDb, source: SourceId) -> Result<FileOutcome, FileError> {
-    let text = sf_base::FRAMEWORK.read(RACE_RECORDS).map_err(|e| FileError { message: e.to_string(), line: 0, column: 0 })?;
+    let text = ol_base::FRAMEWORK.read(RACE_RECORDS).map_err(|e| FileError { message: e.to_string(), line: 0, column: 0 })?;
     apply_record_file(db, source, &text, RecordFormat::Ron)
 }
 

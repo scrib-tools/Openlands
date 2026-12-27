@@ -1,7 +1,7 @@
 # Player death (the save-reload family)
 
-Owner default 2026-12-18: no penalty, back to a save. Crates `sf_death_bevy` (the cycle), `sf_ui_screens::death_screen` (the
-screen; `sf_death_bevy/src/screen.rs` opens and closes it), game wiring in `mw_player_bevy`, `mw_saves_bevy::death`, `mw_exterior_bevy::pause_menu`. Wiki: `docs/wiki/engine/saves.md`.
+Owner default 2026-12-18: no penalty, back to a save. Crates `ol_death_bevy` (the cycle), `ol_ui_screens::death_screen` (the
+screen; `ol_death_bevy/src/screen.rs` opens and closes it), game wiring in `mw_player_bevy`, `mw_saves_bevy::death`, `mw_exterior_bevy::pause_menu`. Wiki: `docs/wiki/engine/saves.md`.
 
 ## Goal
 When the local player's health reaches 0 the death plays out, the screen offers a save to go back to, and nothing can save a dead
@@ -26,7 +26,7 @@ player. Before this, `CombatantDied` was written and nothing followed.
 - Xbox Accessibility Guideline 116: no timed auto-dismiss on non-core prompts: the screen waits for a choice. Game Accessibility
   Guidelines: autosave plus manual saves.
 - A return without a save: the screen offers it (`DeathChoice::Respawn` in `DeathScreenModel::offers`, 2026-12-22), the game carries it out
-  (`sf_sample/src/death.rs`). Not built, optional later setting: Elden Ring (drop currency + checkpoint) and RDR2 (respawn with a cost), the other family.
+  (`ol_sample/src/death.rs`). Not built, optional later setting: Elden Ring (drop currency + checkpoint) and RDR2 (respawn with a cost), the other family.
 
 ## Design
 1. **Who.** `DeathCycle` marks the local player's combatant (the game puts it on the body it spawns); `Dead` marks it while dead.
@@ -36,7 +36,7 @@ player. Before this, `CombatantDied` was written and nothing followed.
 3. **Beat, fade, screen.** `PlayerDeath { phase Alive|Beat|Fade|Screen }`: `death.beat_s` then `death.fade_s`; the backdrop's cover is
    `PlayerDeath::fade()`; no timeout on the screen.
 4. **Screen.** Entries Load most recent save (only with a save; a muted line names it: place and the usual save subtitle), Choose a
-   save (`OpenSaveLoad(Load)` on top), Main menu. `sf_death_bevy/src/screen.rs` `DeathWindow` keeps it (opens when fading starts, reopens after a
+   save (`OpenSaveLoad(Load)` on top), Main menu. `ol_death_bevy/src/screen.rs` `DeathWindow` keeps it (opens when fading starts, reopens after a
    failed load cleared the Menu layer, stays shut while any load asked while dead, "Choose a save" too, is on its way:
    `PlayerDeath::loading`, closes on Alive); `mw_saves_bevy::death` hands it the entries and the save's line; Main menu is `mw_exterior_bevy` (it owns the app phases).
 5. **Load and revive.** `LoadMostRecent` -> `LoadRequest::latest(None)` (the newest save of any reason). The load's arrival on a
@@ -50,12 +50,12 @@ player. Before this, `CombatantDied` was written and nothing followed.
 
 ## Tunables
 `death.beat_s` (s, 0..15, `Guess` 2.5), `death.fade_s` (s, 0..10, `Guess` 1.5); both in the game catalog, bound to `DeathTiming`;
-override test `sf_death_bevy` tests, and `mw_exterior_bevy` reach test sets them through `SetTunable`.
+override test `ol_death_bevy` tests, and `mw_exterior_bevy` reach test sets them through `SetTunable`.
 
 ## As built (2026-12-18)
-`sf_death_bevy/src/lib.rs`, `src/screen.rs` (2026-12-25, both games); `sf_ui_screens/src/death_screen.rs`; `mw_saves_bevy/src/death.rs`; `mw_exterior_bevy/src/pause_menu.rs`
-(`host_death_main_menu`, labels from `death-*` in `bevyrrowind.ftl`); `mw_player_bevy/src/dummy.rs` (`LethalNextHit`).
-Tests: `sf_death_bevy` (6), `mw_player_bevy` `the_armed_lethal_blow_kills_the_player_and_is_not_refilled`,
+`ol_death_bevy/src/lib.rs`, `src/screen.rs` (2026-12-25, both games); `ol_ui_screens/src/death_screen.rs`; `mw_saves_bevy/src/death.rs`; `mw_exterior_bevy/src/pause_menu.rs`
+(`host_death_main_menu`, labels from `death-*` in `scrib.ftl`); `mw_player_bevy/src/dummy.rs` (`LethalNextHit`).
+Tests: `ol_death_bevy` (6), `mw_player_bevy` `the_armed_lethal_blow_kills_the_player_and_is_not_refilled`,
 `a_load_arriving_on_a_dead_body_respawns_a_fresh_one`; `mw_exterior_bevy` `a_dead_player_reaches_the_death_screen_and_loads_the_most_recent_save`,
 `the_lethal_row_arms_the_blow_and_confirms_each`; `mw_saves_bevy` `a_door_travel_arrival_asks_for_an_autosave_but_a_load_does_not`.
 Not proven live: the full loop in the running game (death in `FixedUpdate`, screen, real load, fresh body), awaiting the owner (CB-24).

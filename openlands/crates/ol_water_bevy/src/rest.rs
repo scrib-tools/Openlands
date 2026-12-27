@@ -22,8 +22,8 @@ use bevy_render::render_resource::{
     StorageTextureAccess, TextureFormat, TextureSampleType,
 };
 use bevy_render::{Extract, ExtractSchedule, RenderApp};
-use sf_water::level_map::{Axis, Strip};
-use sf_water::{NetworkRest, ShapeKind, ShapeRest, WaterLevels};
+use ol_water::level_map::{Axis, Strip};
+use ol_water::{NetworkRest, ShapeKind, ShapeRest, WaterLevels};
 use wgpu::util::DeviceExt as _;
 
 use crate::level_map::{add_level_map_input, LevelMapFrame, LevelMapInput, LevelMapPrepare, LevelMapRefresh, LevelMapStrip, LevelMapUniform, LevelMapWork, strip_dispatch};
@@ -32,16 +32,16 @@ use crate::WaterParams;
 /// The source of a rest body's water (`water-seams.md` J4).
 #[derive(Clone, Debug)]
 pub enum RestBodySource {
-    /// A solved network (`sf_water::Network`) flattened: exact `Network::sample` on the GPU.
+    /// A solved network (`ol_water::Network`) flattened: exact `Network::sample` on the GPU.
     Network(NetworkRest),
-    /// A guide body's polygon or ribbon (`sf_water::ShapeRest`).
+    /// A guide body's polygon or ribbon (`ol_water::ShapeRest`).
     Shape(ShapeRest),
 }
 
 /// A rest body's sloping water for the SSPR mirror plane (`water-river-flow.md` RF-6 "Tiles and the
 /// mirror", `water-seams.md` J5): its levels around `origin`, a world position (XZ the mesh origin,
 /// Y 0; the levels carry absolute world Y). `drive` shifts the origin into render space under the
-/// floating origin and hands the levels to `sf_water::mirror_plane`, as it does for shown sloping meshes.
+/// floating origin and hands the levels to `ol_water::mirror_plane`, as it does for shown sloping meshes.
 #[derive(Clone, Debug)]
 pub struct RestLevels {
     pub levels: Arc<WaterLevels>,
@@ -395,7 +395,7 @@ impl RestMapState {
 #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
 fn world_origin(frame: &LevelMapFrame) -> [f32; 3] {
     let o = frame.origin_cell;
-    let cell = sf_coords::GRID_CELL;
+    let cell = ol_coords::GRID_CELL;
     [o.x as f32 * cell, o.y as f32 * cell, o.z as f32 * cell]
 }
 
@@ -498,13 +498,13 @@ pub(crate) fn build(app: &mut App) {
 
 /// The shader handle's module path for tests.
 #[cfg(test)]
-pub(crate) const REST_SHADER: &str = "sf_water_bevy::shaders::rest_level_map";
+pub(crate) const REST_SHADER: &str = "ol_water_bevy::shaders::rest_level_map";
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use bevy_math::IVec3;
-    use sf_water::{LevelPoint, ShapeKind, ShapeRest};
+    use ol_water::{LevelPoint, ShapeKind, ShapeRest};
 
     #[test]
     fn levels_attach_to_a_body_without_moving_the_map_revision() {
@@ -544,7 +544,7 @@ mod tests {
         let [lo, hi] = levels.bounds().expect("bounds");
         assert_eq!((list[0].lo, list[0].hi), (lo + list[0].at, hi + list[0].at), "the box follows the origin");
         // A floating origin one cell east (100 m) shifts the water in render space, not its level.
-        let g = sf_coords::GRID_CELL;
+        let g = ol_coords::GRID_CELL;
         let mut moved = Vec::new();
         crate::add_rest_sloping(&mut moved, &bodies, IVec3::new(1, 0, 0));
         assert_eq!(moved.len(), 1);

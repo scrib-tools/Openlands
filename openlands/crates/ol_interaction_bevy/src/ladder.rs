@@ -8,7 +8,7 @@
 //!    is nearer to (`enter_s`), then forward and back of its stick, as its view has them, go up and down. Pushed past an
 //!    end it glides to that end's entrance (`exit_s`; one [`EndPoseFree`] refuses: it stays on) and stands there. Its
 //!    body is [`Carried`] all the while and its command is emptied, so nothing else starts.
-//! 3. **Let go** ([`LetGo`]): a jump, a hit (any [`sf_action::MoveKind::Forced`] move), a body something else took or moved, a lost
+//! 3. **Let go** ([`LetGo`]): a jump, a hit (any [`ol_action::MoveKind::Forced`] move), a body something else took or moved, a lost
 //!    claim, def or frame, or the host's word ([`LetGoOfLadder`]). The body falls from where it is; the action layer counts the fall from there.
 //!
 //! [`Carried::rest`] is the nearest free end, so a save made on the ladder puts the body there. Every step is one
@@ -20,15 +20,15 @@ use std::sync::Arc;
 use bevy_app::{App, FixedUpdate, Update};
 use bevy_ecs::prelude::*;
 use glam::{Vec2, Vec3};
-use sf_action::Command;
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionRules, ActionSystems, Carried, Operated, PhysicsHeld};
-use sf_coords::WorldPos;
-use sf_interaction::ladder::{LadderAt, LadderRide, facing, nearest_end, point_at};
-use sf_interaction::{
+use ol_action::Command;
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionRules, ActionSystems, Carried, Operated, PhysicsHeld};
+use ol_coords::WorldPos;
+use ol_interaction::ladder::{LadderAt, LadderRide, facing, nearest_end, point_at};
+use ol_interaction::{
     Entrance, Frame, InteractableDef, LadderDef, Op, Refusal, Request, Side, SlotDef, SlotKind, SlotRef, SlotTerms, UserKey,
     pick_entrance, to_local,
 };
-use sf_world::PlacementId;
+use ol_world::PlacementId;
 
 use crate::seat::{feet_of, wrap_angle};
 use crate::{
@@ -308,7 +308,7 @@ fn ride(
             u.ride = LadderRide::at_end(ladder, e.side);
             u.phase = LadderPhase::Enter { from: feet, yaw: body.loco.motion.yaw, t_s: 0.0 };
             tell(LadderStep::On(e.side));
-        } else if c.command.pressed(sf_action::ActionClass::Jump) {
+        } else if c.command.pressed(ol_action::ActionClass::Jump) {
             c.command = emptied(&c.command);
             op(Op::Release);
             drop_body(&mut commands, u.entity, Some(&mut body));

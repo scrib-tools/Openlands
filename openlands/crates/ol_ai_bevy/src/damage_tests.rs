@@ -5,12 +5,12 @@
 
 use glam::Vec3;
 use bevy_app::App;
-use sf_action::TagId;
-use sf_ai::{AwarenessBand, PerceptTarget};
-use sf_combat::{DamageType, Dealt, GuardResult, Side, Tier};
-use sf_combat_bevy::{Combatant, HitLanded};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
+use ol_action::TagId;
+use ol_ai::{AwarenessBand, PerceptTarget};
+use ol_combat::{DamageType, Dealt, GuardResult, Side, Tier};
+use ol_combat_bevy::{Combatant, HitLanded};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
 
 use super::*;
 use crate::damage::{add_hits, hurt};
@@ -20,7 +20,7 @@ fn hit(app: &mut App, victim: Entity, by: Option<Entity>, at: Vec3) {
     app.world_mut().write_message(AiDamaged { victim, by, at: wpos(at), harm: 0.0 });
 }
 
-fn meter(app: &App, e: Entity) -> &sf_ai::AwarenessMeter {
+fn meter(app: &App, e: Entity) -> &ol_ai::AwarenessMeter {
     &app.world().get::<AiAwareness>(e).unwrap().0
 }
 

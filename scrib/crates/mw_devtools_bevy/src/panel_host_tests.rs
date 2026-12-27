@@ -1,12 +1,12 @@
-//! The engine's panels (`sf_devpanel_bevy`) in this game: its flags, catalog, controls pause and camera.
+//! The engine's panels (`ol_devpanel_bevy`) in this game: its flags, catalog, controls pause and camera.
 
 use bevy_app::prelude::*;
 use clap::Parser;
 use mw_game_core::exterior::ExteriorCamera;
 use mw_game_core::player::PlayerMode;
-use sf_devpanel_bevy::MeasuredCamera;
-use sf_devpanel_bevy::flip_ab::{TUNABLES, specs};
-use sf_tunables_bevy::TunablesPlugin;
+use ol_devpanel_bevy::MeasuredCamera;
+use ol_devpanel_bevy::flip_ab::{TUNABLES, specs};
+use ol_tunables_bevy::TunablesPlugin;
 
 use crate::features_panel::{FeaturesPanel, FeaturesPanelPlugin};
 use crate::perf::PerfFlags;
@@ -51,7 +51,7 @@ fn the_module_tunables_are_catalogued() {
 fn the_gpu_timers_keep_the_games_variable() {
     let store = crate::perf::tunables::catalog_store().unwrap();
     let id = store.id("diag.panel.gpu_timers").unwrap();
-    assert_eq!(store.var(id).meta().env_alias, Some("BEVYRROWIND_PANEL_GPU_TIMERS"));
+    assert_eq!(store.var(id).meta().env_alias, Some("SCRIB_PANEL_GPU_TIMERS"));
 }
 
 #[test]
@@ -71,13 +71,13 @@ fn a_menu_that_ends_under_the_panel_leaves_no_pause() {
     app.insert_resource(PlayerMode { on: true, paused: false, body: None, last_ground: None });
     crate::live_ab::host_panels(&mut app);
     app.update();
-    app.init_resource::<sf_ui_bevy::ScreenStackRes>();
-    app.world_mut().resource_mut::<sf_ui_bevy::ScreenStackRes>().0.push(&mw_boot_bevy::ui_screens::screens(), "journal").unwrap();
+    app.init_resource::<ol_ui_bevy::ScreenStackRes>();
+    app.world_mut().resource_mut::<ol_ui_bevy::ScreenStackRes>().0.push(&mw_boot_bevy::ui_screens::screens(), "journal").unwrap();
     app.world_mut().resource_mut::<PlayerMode>().paused = true;
     assert!(menu_is_open(app.world()));
     app.world_mut().resource_mut::<FeaturesPanel>().open = true;
     app.update();
-    app.world_mut().resource_mut::<sf_ui_bevy::ScreenStackRes>().0.close("journal");
+    app.world_mut().resource_mut::<ol_ui_bevy::ScreenStackRes>().0.close("journal");
     app.world_mut().resource_mut::<PlayerMode>().paused = false;
     app.world_mut().resource_mut::<FeaturesPanel>().open = false;
     app.update();

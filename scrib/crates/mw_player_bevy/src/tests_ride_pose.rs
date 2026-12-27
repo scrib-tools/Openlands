@@ -2,14 +2,14 @@
 
 use std::sync::Arc;
 
-use sf_anim::fixtures::{biped, gait};
-use sf_anim::{Clip, ClipRules, CookSettings, Looping, cook_clip};
-use sf_anim_bevy::{AnimAsset, AnimTier};
-use sf_anim_graph::{CompileSource, compile_str};
-use sf_bake::ProductKey;
-use sf_coords::WorldPos;
-use sf_mount_bevy::sf_mount::{MountFile, Side};
-use sf_world::{PlacementId, WorldspaceId};
+use ol_anim::fixtures::{biped, gait};
+use ol_anim::{Clip, ClipRules, CookSettings, Looping, cook_clip};
+use ol_anim_bevy::{AnimAsset, AnimTier};
+use ol_anim_graph::{CompileSource, compile_str};
+use ol_bake::ProductKey;
+use ol_coords::WorldPos;
+use ol_mount_bevy::ol_mount::{MountFile, Side};
+use ol_world::{PlacementId, WorldspaceId};
 
 use super::*;
 use crate::tests_combat::armed_with;
@@ -22,7 +22,7 @@ impl CompileSource for Clips {
     fn clip(&mut self, reference: &str) -> Result<(ProductKey, Clip), String> {
         Ok((ProductKey::new("anim.cook", reference), self.0.clone()))
     }
-    fn subgraph(&mut self, _: &str) -> Result<sf_anim_graph::asset::GraphAsset, String> {
+    fn subgraph(&mut self, _: &str) -> Result<ol_anim_graph::asset::GraphAsset, String> {
         Err("none".into())
     }
 }

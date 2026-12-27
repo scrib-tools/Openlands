@@ -1,6 +1,6 @@
 # Lane roadmap: Crime and stealth (ownership, locks and traps, witnesses, law, sneaking)
 
-Specs: `superfargoth/docs/specs/{crime,world-reactions}.md`, `bevyrrowind/docs/specs/crime-adapter.md` (slices A0-A8),
+Specs: `openlands/docs/specs/{crime,world-reactions}.md`, `scrib/docs/specs/crime-adapter.md` (slices A0-A8),
 ai.md "Perception and stimuli". Research: `docs/research/gameplay-2026-11-25/crime.md` (§ = its sections). The first
 build slice creates `docs/ledger/crime.md`. New slices start at LW11; AI22, AI29, MA5, MA6 are the AI lane's, IN33,
 IN37 the interaction lane's.
@@ -19,12 +19,12 @@ skill loss, one island-wide bounty; witnesses walk to report there too (owner 20
 
 ## 2. Where we are (2026-11-25)
 
-- **Not started:** `sf_crime`, `sf_crime_bevy`, `mw_crime` (no crates), every LW and A slice; ROADMAP 2.8 `[ ]`; no
+- **Not started:** `ol_crime`, `ol_crime_bevy`, `mw_crime` (no crates), every LW and A slice; ROADMAP 2.8 `[ ]`; no
   LW- visual check, no ledger.
 - **Built that crime uses:** bounty `Counter` (`mw_stats/src/table.rs:253`), `Get/Set/ModPCCrimeLevel` live (no
   `recordCrimeId` at 0); `GetPCSneaking`, `Lock`/`Unlock`/`GetLocked` live in `mw_script/src/functions.txt` but no
   lock, key, trap or owner field loaded on references (A0); `PayFine`, `GoToJail` later, `GetPCInJail`, `GetDetected`
-  stubs; `Sneak` mode flag (`sf_action`); `fDispCrimeMod` in `derived_disposition`; AI8a meter + `PlayerDetection`,
+  stubs; `Sneak` mode flag (`ol_action`); `fDispCrimeMod` in `derived_disposition`; AI8a meter + `PlayerDetection`,
   AI8e `Notify` (headless); specs AI0b, AI0g done.
 - **Owner (DECISIONS 2026-11-25):** witnesses walk and can be stopped, both presets; surrender except kill-on-sight
   for murder above a threshold; lockpick minigame TBD; bashing by strength, a crime if reported (vandalism if owned);
@@ -32,7 +32,7 @@ skill loss, one island-wide bounty; witnesses walk to report there too (owner 20
 
 ## 3. Decisions
 
-1. **Keep the pure rules core** (§0, §6: no crate fits; OpenMW ported): `sf_crime` Bevy-free, thin `sf_crime_bevy`,
+1. **Keep the pure rules core** (§0, §6: no crate fits; OpenMW ported): `ol_crime` Bevy-free, thin `ol_crime_bevy`,
    `mw_crime`; ownership, offence records, bounty `Counter` per jurisdiction, `CrimeLedger` + `Pardon` as spec'd.
 2. **Reports sit between "seen" and "wanted"** (RDR2, KCD2; §1; owner): `OffenceObserved` stays event-time (ai.md);
    `assess` returns reactions and a `ReportPlan`, **no bounty**; each reporter gets `ReportState { Pending,
@@ -47,11 +47,11 @@ skill loss, one island-wide bounty; witnesses walk to report there too (owner 20
    sight only for murder above a threshold (owner); `decay_per_day` with a murder floor (Classic none).
 6. **Crime owns the formula, AI owns detection** (ai.md "Perception", AI0b, AI0g): `concealment` reads
    `VisibilityFactors`; meter, Classic roll (one seeded roll per sight check), `LightExposure` (AI8d) and
-   `PlayerDetection` (max over observers) are `sf_ai`'s; `StealthView.exposure` = its band; one sneak eye, no per-NPC
+   `PlayerDetection` (max over observers) are `ol_ai`'s; `StealthView.exposure` = its band; one sneak eye, no per-NPC
    markers (owner). Duty, drink, sleep come from `PerceptionProfile`/states, never crime code. Meter default.
    **Departs** from §3 (per-NPC indicators, crime reading light) and crime.md (`light: Option<f32>`, nearest observer).
 7. **No witness scaffold** (CONTRIBUTING "right from the start"; AI8a built, AI8b next): `WitnessQuery` is implemented
-   once, by `sf_ai_bevy`'s event-time query; tests use a fake; `ScaffoldWitnesses` dropped. Until Stage 3 offences are
+   once, by `ol_ai_bevy`'s event-time query; tests use a fake; `ScaffoldWitnesses` dropped. Until Stage 3 offences are
    ledgered and logged, no bounty.
 8. **Locks are crime's, doors are interaction's** (settles crime.md vs IN33, IN37, DQ-7): crime owns `LockState`
    (+ `hp`), `TrapState`, `gate_activation`, `LockRules`, `LockRequest`/`LockOutcome`, keys, trespass and the `sf/crime`
@@ -66,7 +66,7 @@ skill loss, one island-wide bounty; witnesses walk to report there too (owner 20
    **Amended 2026-12-20 (owner, DECISIONS "Lockpicking"):** minigame kinds are data records naming a Rust solver, chosen
    per lock, tool or slot; the roll is the first kind (auto, Classic); mastery banks automatic steps and keeps progress
    on a broken pick; leaving is free and the spot stays; one Normal / Simplified / Auto option (crime-locks.md).
-10. **Outcome noise** (UE `ReportNoiseEvent`, KCD2; §3b): `sf_crime_bevy` emits `NoiseEvent` for failed and snapped
+10. **Outcome noise** (UE `ReportNoiseEvent`, KCD2; §3b): `ol_crime_bevy` emits `NoiseEvent` for failed and snapped
     picks, sprung traps, forced locks; IN18 keeps physical noise (impacts, doors). Open spell is quiet.
 11. **Ownership extras** (KCD2, Skyrim; §4): ledger reconcile **plus cool-down** in Modern, permanent in Classic;
     fences framework on, Morrowind off; `Restricted` zones warn first; possession is evidence (frisk).
@@ -81,7 +81,7 @@ skill loss, one island-wide bounty; witnesses walk to report there too (owner 20
 
 ## 4. Stages
 
-Owner checks `LW-n` go in `bevyrrowind/docs/visual-checks/crime.md` (new). `sf_crime_bevy` = `scb`, `sf_rpg_ui` = `ui`.
+Owner checks `LW-n` go in `scrib/docs/visual-checks/crime.md` (new). `ol_crime_bevy` = `scb`, `ol_rpg_ui` = `ui`.
 
 ### Stage 0: specs (docs only)
 
@@ -101,17 +101,17 @@ the prompt shows owned, stolen, tier, trapped; Arrille refuses the stolen goods.
 
 | ID | Deliverable | Crate | Depends | Verify |
 |---|---|---|---|---|
-| LW1 | Ownership, `use_allowed`, ledger (reconcile, cool-down, confiscate), `StolenVeto`, fences | `sf_crime` | LW0d | exact; **done 2026-11-29** (e26d5c9b) |
-| LW3 | `LockState`(+hp), `TrapState`, gate, `LockRules` pick/probe/force, `Roll`, trespass | `sf_crime` | LW0c | exact, seeded; **done 2026-11-29** (ff86e6af) |
+| LW1 | Ownership, `use_allowed`, ledger (reconcile, cool-down, confiscate), `StolenVeto`, fences | `ol_crime` | LW0d | exact; **done 2026-11-29** (e26d5c9b) |
+| LW3 | `LockState`(+hp), `TrapState`, gate, `LockRules` pick/probe/force, `Roll`, trespass | `ol_crime` | LW0c | exact, seeded; **done 2026-11-29** (ff86e6af) |
 | A0 | Reference owner/lock/key/trap fields, load rule, `MwCrimeGmst` | `mw_crime`, `mw_world` | LW3 | exact; real-install counts; **done 2026-11-29** (ba801929) |
 | A1 | `isOwned`, `isAllowedToUse`, Classic stolen map, services veto | `mw_crime` | LW1, A0 | exact vs OpenMW; **done 2026-11-29** (02df724a) |
 | A5 | `MwLockRules`: `pickLock`/`probeTrap` terms, mastery ranks (Security use kinds mapped 2026-12-20, 3eed9213; keys, traps, Open spell, `Lock`/`Unlock` already built in LW6) | `mw_crime` | LW3, A0 | **done 2026-12-21** (6 exact tests, `mw_crime` tests_locks; the chance is the integer roll's exact odds `min(100, floor(x)+1)`); mastery ranks come with LW11c |
 | LW6 | Host: requests/events, gate before IN31 default, take, veto, `LockChanged` | `scb` | LW1, LW3, IN31 | headless, two players; **done 2026-11-29** (5f058653) |
-| LW7 | `sf/crime` save: lock/trap overlay, ledger | `scb`, `sf_save_bevy` | LW6 | round trip, goldens; **done 2026-12-01** (6d556dde) |
-| LW11a | Challenge kinds as records (`sf.challenge.kind`/`.slot`), solver registry, `roll` kind, `Pick`/`Probe` sessions, `pick`/`probe` verbs, seeds per object; synthetic `level-locks` | `sf_crime`, `scb` | A5, LW6 | kinds-as-data tests, `Busy`, reachability; owner LW-1. **Part 1 done 2026-12-21** (c39610d5: records, catalog, contract, `RollSolver`, `challenges.ron`; 7+1 tests); **part 2 done 2026-12-21** (host sessions: `LockAction::{Pick, Probe}`, `ChallengeSolvers`, wear as `ToolWorn`, skill use, trespass once, `Busy`, free leave; 9 tests `sf_crime_bevy` tests_challenge); left: game wiring (tools, stats, verbs: no readied-tool concept or level lock fields exist yet), `level-locks` |
+| LW7 | `sf/crime` save: lock/trap overlay, ledger | `scb`, `ol_save_bevy` | LW6 | round trip, goldens; **done 2026-12-01** (6d556dde) |
+| LW11a | Challenge kinds as records (`sf.challenge.kind`/`.slot`), solver registry, `roll` kind, `Pick`/`Probe` sessions, `pick`/`probe` verbs, seeds per object; synthetic `level-locks` | `ol_crime`, `scb` | A5, LW6 | kinds-as-data tests, `Busy`, reachability; owner LW-1. **Part 1 done 2026-12-21** (c39610d5: records, catalog, contract, `RollSolver`, `challenges.ron`; 7+1 tests); **part 2 done 2026-12-21** (host sessions: `LockAction::{Pick, Probe}`, `ChallengeSolvers`, wear as `ToolWorn`, skill use, trespass once, `Busy`, free leave; 9 tests `ol_crime_bevy` tests_challenge); left: game wiring (tools, stats, verbs: no readied-tool concept or level lock fields exist yet), `level-locks` |
 | LW8 | `InteractPrompt`: owned, stolen count, tier label, trapped, "Requires a key" | `ui` | LW11a | exact vs rules; owner LW-1 |
-| LW11b | `sweet_spot` solver + view: notches, window from `term01`, jam/snap, host steps the input stream | `sf_crime`, `sf_rpg_ui` | LW11a | same inputs same events; owner LW-2 |
-| LW11c | Mastery: `LockRules::mastery`, automatic steps, a broken pick keeps progress, "sure" on the prompt | `sf_crime`, `scb` | LW11b | exact; owner LW-9 |
+| LW11b | `sweet_spot` solver + view: notches, window from `term01`, jam/snap, host steps the input stream | `ol_crime`, `ol_rpg_ui` | LW11a | same inputs same events; owner LW-2 |
+| LW11c | Mastery: `LockRules::mastery`, automatic steps, a broken pick keeps progress, "sure" on the prompt | `ol_crime`, `scb` | LW11b | exact; owner LW-9 |
 | LW11d | One Normal / Simplified / Auto option per player (`ui.setting`), `simplified` patches | `scb`, `ui` | LW11c | override test; owner LW-9 |
 
 IN37 (interaction) lands the bash on `LockRequest::Force` once LW6 exists.
@@ -123,9 +123,9 @@ brings someone to look; a drunk notices nothing.
 
 | ID | Deliverable | Crate | Depends | Verify |
 |---|---|---|---|---|
-| LW4a | New Bevy-free crate `sf_crime` (hakari excludes): `DetectionRules`, `DetectIn`, `StealthState`, `StandardDetection` (modern default: stance, speed, light; tunables) | `sf_crime` | LW0b (spec section written) | **done 2026-11-25** (10 exact tests; ledger crime) |
-| LW4b1 | Sight seam: `sf_ai_bevy` sight builds `DetectIn` per check and takes visibility from an `AiDetectionRules` resource (default `StandardDetection`) instead of `light_only_visibility`; target `AiVisibilityFactors` component (stance, modifiers) the game writes; Meter only (Classic with MA5) | `sf_ai_bevy` | LW4a | **done 2026-11-25** (4 headless tests; upright exact, crouched less, 100 hides) |
-| LW4b2 | `sf_crime_bevy` (new): plugin binds `crime.stealth.*` tunables live and installs the rules into `AiDetectionRules` | `sf_crime_bevy` | LW4b1 | **done 2026-11-25** (4 headless tests; live change reaches the rules) |
+| LW4a | New Bevy-free crate `ol_crime` (hakari excludes): `DetectionRules`, `DetectIn`, `StealthState`, `StandardDetection` (modern default: stance, speed, light; tunables) | `ol_crime` | LW0b (spec section written) | **done 2026-11-25** (10 exact tests; ledger crime) |
+| LW4b1 | Sight seam: `ol_ai_bevy` sight builds `DetectIn` per check and takes visibility from an `AiDetectionRules` resource (default `StandardDetection`) instead of `light_only_visibility`; target `AiVisibilityFactors` component (stance, modifiers) the game writes; Meter only (Classic with MA5) | `ol_ai_bevy` | LW4a | **done 2026-11-25** (4 headless tests; upright exact, crouched less, 100 hides) |
+| LW4b2 | `ol_crime_bevy` (new): plugin binds `crime.stealth.*` tunables live and installs the rules into `AiDetectionRules` | `ol_crime_bevy` | LW4b1 | **done 2026-11-25** (4 headless tests; live change reaches the rules) |
 | MA5 | (AI lane) `awarenessCheck` as Morrowind `DetectionRules`, Classic roll | `mw_ai` | AI8a, LW4 | exact vs formula |
 | LW12 | `StealthView` from `PlayerDetection.band`, sneak eye (Classic: icon) | `scb`, `ui` | LW4, AI8b, AI8d | exact; owner LW-3 |
 | LW13 | Outcome noises: failed/snapped pick, trap, forced lock; `NoiseKind` rows | `scb`, `mw_crime` | LW6, AI8c | exact loudness |
@@ -137,13 +137,13 @@ resist, flee), pursues, searches, cools off, bounty kept; the journal names the 
 
 | ID | Deliverable | Crate | Depends | Verify |
 |---|---|---|---|---|
-| LW2 | `OffenceDef`, `assess` → reactions + `ReportPlan`, `CrimeLedger`, `Pardon`, `WitnessQuery` | `sf_crime` | LW0a | exact; no bounty at assess; **done 2026-11-29** (fac6fc8b) |
-| LW2b | `ReportState`, `Recognition`, heat record, pure transitions | `sf_crime` | LW2 | exact, cancel causes; **done 2026-11-29** (e4307e11) |
-| LW5 | Ladder, murder threshold, `ArrestSession`, options, `Sentence`, `JailRules`, decay | `sf_crime` | LW2 | exact, fake clock; **done 2026-11-29** (ebd8f426); daily decay on the host done 2026-12-01 (LW5d) |
+| LW2 | `OffenceDef`, `assess` → reactions + `ReportPlan`, `CrimeLedger`, `Pardon`, `WitnessQuery` | `ol_crime` | LW0a | exact; no bounty at assess; **done 2026-11-29** (fac6fc8b) |
+| LW2b | `ReportState`, `Recognition`, heat record, pure transitions | `ol_crime` | LW2 | exact, cancel causes; **done 2026-11-29** (e4307e11) |
+| LW5 | Ladder, murder threshold, `ArrestSession`, options, `Sentence`, `JailRules`, decay | `ol_crime` | LW2 | exact, fake clock; **done 2026-11-29** (ebd8f426); daily decay on the host done 2026-12-01 (LW5d) |
 | A2 | Offence table, `commitCrime`, `reportCrime` at delivery to the crime's jurisdiction, `recordCrimeId` | `mw_crime` | LW2, LW0e | exact vs OpenMW; **done 2026-11-29** (6c38b613) |
 | A3 | Thresholds, `PayFine`/`PayFineThief`/`GoToJail` on the current jurisdiction, Classic skill loss, bed rule | `mw_crime` | LW5, A2, A3b | exact vs OpenMW; **done 2026-11-29** (578fb10a) |
 | A3b | Jurisdiction records + rows, `MwJurisdictionMap` (`at`/`of_law`), current-jurisdiction script/dialogue mapping, `MwCrimeScriptScope`, save/preset migration | `mw_crime` | LW5, A2 | exact; esm test prints the settlement table; **done 2026-11-29** (4941a66c) |
-| LW9 | `WitnessQuery` from AI8b, reports to AI22, bounty on delivery, `Pardon` | `scb`, `sf_ai_bevy` | LW2b, LW6, AI8b | stopped reporter files nothing; crime side done 2026-12-01 (LW9a ff730337, LW9b bounty stats); game assess done 2026-12-22 (`mw_crime_bevy/src/witness.rs`; non-guards' reports arrive by timer, AI22 still open) |
+| LW9 | `WitnessQuery` from AI8b, reports to AI22, bounty on delivery, `Pardon` | `scb`, `ol_ai_bevy` | LW2b, LW6, AI8b | stopped reporter files nothing; crime side done 2026-12-01 (LW9a ff730337, LW9b bounty stats); game assess done 2026-12-22 (`mw_crime_bevy/src/witness.rs`; non-guards' reports arrive by timer, AI22 still open) |
 | LW14 | Arrest: guard claim, dialogue options, flee/surrender into AI29 heat | `scb`, `ui` | LW5, LW9, DQ-15 | headless per option; host side done 2026-12-01 (LW14a arrest.rs), Morrowind side done (LW14b: records, guard dialogue, gold, confiscation); LW14c: the arrest talk opens itself, walking away resists; an arrest claims its guard (LW-COOP 8f8b0697); guards walking up = AI29 |
 | LW15 | Jail: local scene, confiscation, days passed (solo `PassTime`) or credited (co-op `Credit`), release; sentence + reports saved | `scb` | LW14, LW7 | resume; `PassTime` moves the clock, `Credit` never; host done 2026-12-01 (LW15a jail.rs), Morrowind side done (LW15b: prison travel, days as a rest, `GetPCInJail`) |
 | LW16 | Recognition: item `Disguise`, law/acquaintance tier, descriptions → AI23 | `scb`, `mw_crime` | LW9, AI23, Q2 | exact tiers |
@@ -157,13 +157,13 @@ Ends with: lift a purse at the Balmora market; get told to leave a private room;
 
 | ID | Deliverable | Crate | Depends | Verify |
 |---|---|---|---|---|
-| LW18 | Pickpocket: hold-to-search timer, risk from victim awareness, input stream | `sf_crime`, `scb`, `ui` | LW9, Q1 | re-simulation; owner LW-5 |
+| LW18 | Pickpocket: hold-to-search timer, risk from victim awareness, input stream | `ol_crime`, `scb`, `ui` | LW9, Q1 | re-simulation; owner LW-5 |
 | A4 | Morrowind pickpocket rule (Classic roll), window path | `mw_crime` | LW18 | exact vs OpenMW |
-| LW19 | Trespass zones: `Restricted` records, `Warn`, grace, offence on ignore | `sf_crime`, `scb` | LW5, AI28 | exact timings |
+| LW19 | Trespass zones: `Restricted` records, `Warn`, grace, offence on ignore | `ol_crime`, `scb` | LW5, AI28 | exact timings |
 | LW20 | Frisk: suspicion → search → possession offence, confiscation | `scb` | LW9, AI23 | unwitnessed theft found |
-| LW21 | Arrest options Persuade, Bribe (speech stats) | `sf_crime`, `mw_crime` | LW14 | exact chances |
-| LW10 | NPC culprits: `Culprit` in offences and reports | `sf_crime`, `scb` | LW9 | NPC theft seen and not |
-| LW22 | Traps: proximity/tripwire triggers, detection reveals, NPCs trigger | `sf_crime`, `scb` | LW6, AI8b | exact triggers |
+| LW21 | Arrest options Persuade, Bribe (speech stats) | `ol_crime`, `mw_crime` | LW14 | exact chances |
+| LW10 | NPC culprits: `Culprit` in offences and reports | `ol_crime`, `scb` | LW9 | NPC theft seen and not |
+| LW22 | Traps: proximity/tripwire triggers, detection reveals, NPCs trigger | `ol_crime`, `scb` | LW6, AI8b | exact triggers |
 
 AI43 (`Wanted` spread at gossip speed) and AI44 reputation complete it.
 
@@ -183,7 +183,7 @@ AI43 (`Wanted` spread at gossip speed) and AI44 reputation complete it.
   report in Classic either).
 - **LW0b** crime.md: (1) `StealthView.exposure` = `PlayerDetection.band` (max over observers, owner Q1 eye), not
   "nearest awareness"; (2) `DetectIn.factors: VisibilityFactors` replaces `light: Option<f32>` (ai.md "Light
-  exposure", AI8d); (3) Classic = one seeded roll per sight check in `sf_ai`, `roll` leaves `DetectIn`; (5) observer
+  exposure", AI8d); (3) Classic = one seeded roll per sight check in `ol_ai`, `roll` leaves `DetectIn`; (5) observer
   differences come from `PerceptionProfile`/states (AI0g), `ObserverView` carries no duty or mood.
 - **LW0c** "Locks and traps": decisions 8-10 with the IN33/IN37/DQ-7 contract. **LW0g** (2026-12-20, done):
   crime-locks.md "The pick seam" rewritten for decision 9's amendment, build plan A5 -> LW11a -> LW8 -> LW11b-d. **LW0d**: decisions 7, 11, 12, build
@@ -198,7 +198,7 @@ AI43 (`Wanted` spread at gossip speed) and AI44 reputation complete it.
 | Interaction | IN31 activation contract, IN33 doors, IN37 bash blow, IN18 physical noise, IN14 | lock model and gate (IN33), Force settlement (IN37), `use_allowed` (IN16), vandalism row |
 | Dialogue-quests | DQ-15 fine/jail hooks, DQ-31 interrupt, DQ-25 witness barks, journal | `LockState` for DQ-7, `PayFine`/`GoToJail`/`GetPCInJail` targets, crime events |
 | Combat | assault/murder `OffenceAttempt` on hits, sneak-attack multiplier, takedowns (IDs TBD) | witness and stance reactions |
-| Stats, services, save, anim | `Counter`, `DealVeto`, `sf_save_bevy`; Kimodo pick/search/surrender clips | `StolenVeto`, `sf/crime` |
+| Stats, services, save, anim | `Counter`, `DealVeto`, `ol_save_bevy`; Kimodo pick/search/surrender clips | `StolenVeto`, `sf/crime` |
 
 ## 7. Owner questions (each with a recommended answer)
 

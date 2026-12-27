@@ -1,6 +1,6 @@
-//! Splashes (superfargoth `docs/specs/particles.md` "Who asks"): one where a thing, a corpse or a person falls into water, at the
+//! Splashes (openlands `docs/specs/particles.md` "Who asks"): one where a thing, a corpse or a person falls into water, at the
 //! surface, as large as the energy of the fall (`sf.fx.water`, `base/records/water_fx.ron`, read from the live records at every
-//! request). Presentation only: it asks (`sf_fx::FxRequest`) and nothing reads it back. Asks for nothing while `fx.enabled` or
+//! request). Presentation only: it asks (`ol_fx::FxRequest`) and nothing reads it back. Asks for nothing while `fx.enabled` or
 //! `fx.water.enabled` (off in the game) is off.
 //!
 //! What counts is the speed downward, the lesser of its own and that against the surface: a wave that washes over something at rest is
@@ -26,19 +26,19 @@ use bevy_ecs::system::SystemParam;
 use bevy_time::Time;
 use mw_boot_bevy::hot_reload::LiveRecords;
 use mw_physics::HUMANOID_MASS;
-use sf_action_bevy::{ActionBody, ActionSystems};
-use sf_buoyancy_bevy::{BuoyancySystems, EnteredWater, FloatBody, Floater};
-use sf_controller_bevy::{ControllerSystems, Dormant, Locomotion, Mover, MoverMode, MoverParams};
-use sf_coords::WorldPos;
-use sf_fx::{FX_ENABLED, FX_WATER, FxPlace, FxRequest, PlayFx, WaterFx, fall_energy_j};
-use sf_physics_bevy::Physics;
-use sf_physics_bevy::sf_physics::PhysicsWorld;
-use sf_records::RecordDb;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Group, Lifetime, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::{Tunables, TunablesAppExt};
-use sf_water::WaterQuery;
-use sf_world::WorldspaceId;
-use sf_world_bevy::ActiveWorldspace;
+use ol_action_bevy::{ActionBody, ActionSystems};
+use ol_buoyancy_bevy::{BuoyancySystems, EnteredWater, FloatBody, Floater};
+use ol_controller_bevy::{ControllerSystems, Dormant, Locomotion, Mover, MoverMode, MoverParams};
+use ol_coords::WorldPos;
+use ol_fx::{FX_ENABLED, FX_WATER, FxPlace, FxRequest, PlayFx, WaterFx, fall_energy_j};
+use ol_physics_bevy::Physics;
+use ol_physics_bevy::ol_physics::PhysicsWorld;
+use ol_records::RecordDb;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Group, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::{Tunables, TunablesAppExt};
+use ol_water::WaterQuery;
+use ol_world::WorldspaceId;
+use ol_world_bevy::ActiveWorldspace;
 
 use crate::water::Water;
 

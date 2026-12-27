@@ -1,4 +1,4 @@
-//! Foot-lock survey (BG-193, `sf_anim` `foot_lock.rs`): measurement only, no limits.
+//! Foot-lock survey (BG-193, `ol_anim` `foot_lock.rs`): measurement only, no limits.
 //!
 //! Every slot of the builtin sources manifest whose candidates carry a foot lock (the `generated` source), each
 //! candidate cooked the bake's way ([`mw_bake::anim::cook_library_clip_report`] with
@@ -31,12 +31,12 @@ use mw_bake::anim::{HumanoidTarget, cook_library_clip_report};
 use mw_bake::sources::AnimSources;
 use mw_graphs::Template;
 use mw_graphs::sources::{Candidate, Slot, SourcesManifest};
-use sf_anim::RootMotionMode;
-use sf_anim_graph::asset::ClipFallback;
+use ol_anim::RootMotionMode;
+use ol_anim_graph::asset::ClipFallback;
 use mw_install::MorrowindInstall;
 use rayon::prelude::*;
-use sf_anim::{Clip, ClipRules, FootLock, LocalPose, ModelPose, Skeleton, local_to_model};
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim::{Clip, ClipRules, FootLock, LocalPose, ModelPose, Skeleton, local_to_model};
+use ol_vfs::{Vfs, VfsPath};
 
 /// A foot joint this close to its lowest height in the clip counts as planted (meters).
 // tunables: const (test fixture)
@@ -118,7 +118,7 @@ pub fn batch_slots(generated: &Path, dir: &str, drop: Option<f32>) -> BTreeMap<S
         .into_iter()
         .map(|file| {
             let clip = file.rsplit('/').next().unwrap().trim_end_matches(".bvh").to_owned();
-            let looping = if clip.contains(".loop.") || clip.contains(".hold.") { sf_anim::Looping::Whole } else { sf_anim::Looping::default() };
+            let looping = if clip.contains(".loop.") || clip.contains(".hold.") { ol_anim::Looping::Whole } else { ol_anim::Looping::default() };
             let slot = Slot {
                 graph: "humanoid".to_owned(),
                 candidates: vec![Candidate { source: "generated".to_owned(), clip: clip.clone(), file: Some(file), range: None, mirror: None }],
@@ -169,8 +169,8 @@ fn row(skeleton: &str, target: &HumanoidTarget, name: &str, candidate: &Candidat
         cook_library_clip_report(&candidate.source, path, Some(&candidate.clip), &ClipRules { foot_lock: lock, ..rules.clone() }, target)
     };
     let digest = match cook(Some(rule.clone())) {
-        Ok((clip, _)) => format!("{}", sf_bake::Digest::of(&clip.to_bytes())),
-        Err(e) if e.contains(sf_anim::steps::REJECTED) => "rejected".to_owned(),
+        Ok((clip, _)) => format!("{}", ol_bake::Digest::of(&clip.to_bytes())),
+        Err(e) if e.contains(ol_anim::steps::REJECTED) => "rejected".to_owned(),
         Err(e) => format!("failed: {e}"),
     };
     let failed = |why: String| Row { text: format!("{label:<34} | {why}"), key: key.clone(), digest: digest.clone(), failed: true, ..Row::default() };

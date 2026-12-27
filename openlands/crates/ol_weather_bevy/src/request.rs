@@ -5,11 +5,11 @@
 use bevy_app::App;
 use bevy_ecs::prelude::*;
 use bevy_math::DVec2;
-use sf_console_bevy::ConsoleAppExt;
-use sf_console_bevy::sf_console::{Args, ArgKind, CommandSpec, Param};
-use sf_records::RecordId;
-use sf_sky_bevy::GameClock;
-use sf_weather::{ParkedPatch, WeatherBook};
+use ol_console_bevy::ConsoleAppExt;
+use ol_console_bevy::ol_console::{Args, ArgKind, CommandSpec, Param};
+use ol_records::RecordId;
+use ol_sky_bevy::GameClock;
+use ol_weather::{ParkedPatch, WeatherBook};
 
 use crate::{WeatherRecords, WorldWeather, WorldWeatherMap};
 

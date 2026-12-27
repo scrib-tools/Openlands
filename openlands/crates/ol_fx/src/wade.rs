@@ -9,7 +9,7 @@
 //! frame, so speeds are taken over [`SAMPLE_S`] at least.
 
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 use crate::NOTHING;
 use crate::water::above_0;

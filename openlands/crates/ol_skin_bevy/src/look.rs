@@ -81,7 +81,7 @@ pub enum LooksError {
 pub struct Looks(pub BTreeMap<String, BodyLook>);
 
 impl Looks {
-    /// In the VFS and in [`sf_base::FRAMEWORK`].
+    /// In the VFS and in [`ol_base::FRAMEWORK`].
     pub const PATH: &str = "framework/human/looks.ron";
 
     pub fn parse(text: &str) -> Result<Self, LooksError> {
@@ -90,7 +90,7 @@ impl Looks {
 
     /// The framework's own file from disk. A game reads [`Self::PATH`] through its VFS, where a mod's wins.
     pub fn framework() -> Result<Self, LooksError> {
-        Self::parse(&sf_base::FRAMEWORK.read(Self::PATH)?)
+        Self::parse(&ol_base::FRAMEWORK.read(Self::PATH)?)
     }
 }
 
@@ -118,7 +118,7 @@ impl Default for Style {
 pub struct Styles(pub BTreeMap<String, Style>);
 
 impl Styles {
-    /// In the VFS and in [`sf_base::FRAMEWORK`].
+    /// In the VFS and in [`ol_base::FRAMEWORK`].
     pub const PATH: &str = "framework/human/look_styles.ron";
 
     pub fn parse(text: &str) -> Result<Self, LooksError> {
@@ -127,7 +127,7 @@ impl Styles {
 
     /// The framework's own file from disk, as [`Looks::framework`].
     pub fn framework() -> Result<Self, LooksError> {
-        Self::parse(&sf_base::FRAMEWORK.read(Self::PATH)?)
+        Self::parse(&ol_base::FRAMEWORK.read(Self::PATH)?)
     }
 }
 

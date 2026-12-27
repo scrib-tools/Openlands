@@ -2,7 +2,7 @@
 //! where the light stands. Made-up sheets, counted pixels (llvmpipe will do).
 #![allow(clippy::cast_possible_truncation, clippy::cast_sign_loss, clippy::cast_precision_loss)] // places and pixels
 
-use sf_fx::Flipbook;
+use ol_fx::Flipbook;
 
 use super::*;
 use crate::{FxSource, StandingFx};
@@ -12,7 +12,7 @@ const SIDE: usize = 32;
 
 /// A sheet of `frames` in one row and `pages` pages, by what is at (page, frame, right, down), both 0 to 1.
 fn sheet(name: &str, frames: usize, pages: usize, at: impl Fn(usize, usize, f32, f32) -> [f32; 4]) -> String {
-    let files = std::env::temp_dir().join(format!("sf_fx_bevy_{}", std::process::id()));
+    let files = std::env::temp_dir().join(format!("ol_fx_bevy_{}", std::process::id()));
     std::fs::create_dir_all(&files).unwrap();
     let middle = |i: usize| ((i % SIDE) as f32 + 0.5) / SIDE as f32;
     let texel = |i: usize| {

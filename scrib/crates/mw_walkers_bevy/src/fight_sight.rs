@@ -2,7 +2,7 @@
 //!
 //! An actor whose Fight rating makes it aggressive toward the player (`mw_ai::engages_on_sight`: `OpenMW`'s
 //! `isAggressive` with the `engageCombat` gates) carries [`AiFightsOnSight`]: the engine makes it hostile once it has
-//! noticed the player (`sf_ai_bevy::on_sight`), and the fighter glue (`AI15c`) then makes it engage. Modern and Classic
+//! noticed the player (`ol_ai_bevy::on_sight`), and the fighter glue (`AI15c`) then makes it engage. Modern and Classic
 //! rules share this rule (bandits, creatures and daedra are hostile by content intent). Who runs instead is
 //! [`crate::flee_rating`]'s; the engine leaves out an actor in flight from the player.
 //!
@@ -28,11 +28,11 @@
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use mw_ai::settings::{EngageGates, FightGmst, FightInput, aggro_distance_units, engages_on_sight};
-use sf_ai::PerceptTarget;
-use sf_action_bevy::ActionBody;
-use sf_ai_bevy::{AiFightsOnSight, AiPerceptionSystems, AiWatchful, Perceivable, PerceivablePose};
-use sf_controller_bevy::Mover;
-use sf_coords::WorldPos;
+use ol_ai::PerceptTarget;
+use ol_action_bevy::ActionBody;
+use ol_ai_bevy::{AiFightsOnSight, AiPerceptionSystems, AiWatchful, Perceivable, PerceivablePose};
+use ol_controller_bevy::Mover;
+use ol_coords::WorldPos;
 
 use crate::physics::Dead;
 use crate::walkers::WalkerContent;
@@ -69,10 +69,10 @@ pub(crate) fn feet((mover, action): (Option<&Mover>, Option<&ActionBody>)) -> Op
 #[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct FightSettingSystems;
 
-/// Adds the rule, before sight (needs `AiConcernPlugin`, whose `sf_ai_bevy::on_sight` acts on it).
+/// Adds the rule, before sight (needs `AiConcernPlugin`, whose `ol_ai_bevy::on_sight` acts on it).
 pub fn add(app: &mut App) {
     app.configure_sets(FixedUpdate, FightSettingSystems.before(AiPerceptionSystems::Sight))
-        .add_systems(FixedUpdate, watch_whom_it_would_fight.in_set(sf_ai_bevy::AiThinkSystems).after(FightSettingSystems).before(AiPerceptionSystems::Sight));
+        .add_systems(FixedUpdate, watch_whom_it_would_fight.in_set(ol_ai_bevy::AiThinkSystems).after(FightSettingSystems).before(AiPerceptionSystems::Sight));
     crate::flee_rating::add(app);
 }
 

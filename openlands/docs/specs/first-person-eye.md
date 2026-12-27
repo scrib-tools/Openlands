@@ -11,10 +11,10 @@ Edge; third person must keep the same logic. Reference: faith-runner (clean room
 
 | What the player sees | Cause |
 |---|---|
-| Camera inside neck, chest, shoulders | The eye is a fixed point 1.62 m above the feet and 0.12 m along the view (`sf_camera_bevy/src/lib.rs:131`, `:534`), for every race, sneaking, swimming, in every pose. The body leans and bobs through it. |
-| Shoulder and arms swing across the view when strafing or backing up | The body faces where it walks. Only attacks and guards face the view (`sf_action/src/step.rs:731`). |
+| Camera inside neck, chest, shoulders | The eye is a fixed point 1.62 m above the feet and 0.12 m along the view (`ol_camera_bevy/src/lib.rs:131`, `:534`), for every race, sneaking, swimming, in every pose. The body leans and bobs through it. |
+| Shoulder and arms swing across the view when strafing or backing up | The body faces where it walks. Only attacks and guards face the view (`ol_action/src/step.rs:731`). |
 | Parts cut open close up | Near plane 0.1 m (`mw_exterior_bevy/src/exterior.rs:1198`). |
-| Feels like a floating camera | No reaction to steps, landing, speed or turns; the arms' own projection is off by default (`sf_camera/src/comfort.rs:53`). |
+| Feels like a floating camera | No reaction to steps, landing, speed or turns; the arms' own projection is off by default (`ol_camera/src/comfort.rs:53`). |
 | Less satisfying than Mirror's Edge | The player reaches full speed in ~0.2 s and stops about as fast (`mw_player_bevy/src/feel.rs:21`), tuned for a Souls-like third person. Nothing builds up, so nothing is earned or lost. |
 
 ## Rule: one simulation, two presentations
@@ -25,7 +25,7 @@ Star Citizen is the one game found that states this approach; its known weak spo
 
 ## Design
 
-1. **Body faces the view.** First person sets `LocomotionIntent.desired_facing` (`sf_controller` `MotionState::goals`) to the view yaw and
+1. **Body faces the view.** First person sets `LocomotionIntent.desired_facing` (`ol_controller` `MotionState::goals`) to the view yaw and
    the graph's `strafing` input, as lock-on does. The choice travels as `Command.face_view`, already in the command, so co-op agrees.
    Sprinting keeps facing the travel direction inside a forward cone. Standing still, feet stay planted until the view passes a limit,
    then the body turns in place.
@@ -115,7 +115,7 @@ strength fine, wider view good but late, an arm cut the view on a very high land
 gets a fifth), and a landing's dip stops before the near plane touches an arm. Still to do: the preset choice on the panel.
 
 **One rhythm** (owner 2026-12-17: the view is "syncopated"; built the same day). The eye followed a quarter of the drawn head's height and side motion
-and all of its motion ahead (18 cm a step at a run), and that joint snaps. Now `sf_camera/src/stride.rs` runs an even clock, locked to the drawn feet
+and all of its motion ahead (18 cm a step at a run), and that joint snaps. Now `ol_camera/src/stride.rs` runs an even clock, locked to the drawn feet
 on average (`camera.fp.feel.step_lock_s`); the step is `sin^2` of it in height and pitch, `sin` in roll. While the body strides the eye takes from the head
 its mean over one whole stride, and the furthest it leans ahead in one (`camera.fp.stride_s`, `soft_s`, `back_s`). Moves with their own `eye_follow` keep the head itself.
 **Walls.** The eye's own probe is small (`camera.fp.wall_radius_m`) and the near plane comes closer before a wall (`wall_near_m`, `wall_soon_m`). An eye
@@ -125,7 +125,7 @@ longer rises through what is above it. Open: the same rule in rolls, with the le
 **Calmer, and no pull back at a stop** (BG-529, owner 2026-12-23: "terrible, very wobbly"; built the same day, not seen). `camera.fp.feel.travel`
 scales the step, the rolls, the lean, the nod, the push and the run's share of the wider view; landings, the sprint's width and sneaking keep theirs.
 `camera.fp.ahead_least_m`: the eye goes by a head at least this far ahead of the feet, so the lean of a run, gone at a stop, takes nothing back. Chosen over
-moving the drawn body back under the eye: no chest can come into view and nothing else moves. Both are neutral in the framework; the game sets 0.35 and 0.25 (`bevyrrowind/base/records/tunables.ron`, measured there), waiting for the owner's look.
+moving the drawn body back under the eye: no chest can come into view and nothing else moves. Both are neutral in the framework; the game sets 0.35 and 0.25 (`scrib/base/records/tunables.ron`, measured there), waiting for the owner's look.
 
 **FR2. Arms** (owner 2026-12-17: "the industry standard version"). First person has its own arms and its own animations, as Avowed
 (["a whole completely different set of animations"](https://www.cgmagonline.com/interviews/avowed-first-third-person/), its shadows still from the
@@ -156,7 +156,7 @@ still owns timing, reach and hits; a first-person clip is stretched to the share
 - Drawn with the existing arms projection (FP-2b, off today), on by default; the arms trail the view (FE4) and take the landing share.
 - Race, sex, gloves and sleeves as worn; held weapon and torch in the first-person hands. Shadows stay the body's.
 
-- **As built, first piece** (2026-12-17, not seen by the owner): the arms are an entity of their own (`sf_character_bevy` `view_arms`), on a render layer
+- **As built, first piece** (2026-12-17, not seen by the owner): the arms are an entity of their own (`ol_character_bevy` `view_arms`), on a render layer
   only the owner's camera carries; the body's head, arms and held items are on one every other camera of its world carries, and on the
   shadow layer. Every joint is the body's for now (no first-person clips yet). Looking down, the arms' own projection gives way to the
   world's (`camera.fp.arms_close_*`). The body leans in both views. Switch: `camera.fp.arms`.
@@ -170,14 +170,14 @@ still owns timing, reach and hits; a first-person clip is stretched to the share
 
 **FR3. Screen edges**, quiet and off in the centre, each with a strength in the options: a soft radial blur at the edge from a sprint up; dark
 red at the edge on a hit, from the side it came from, staying faintly at low health; a dark, slightly desaturated edge when sneaking
-and unseen, which lifts as someone notices. Hidden reads the same awareness the AI uses (`sf_ai::player_detection`), never a guess of its
+and unseen, which lifts as someone notices. Hidden reads the same awareness the AI uses (`ol_ai::player_detection`), never a guess of its
 own. No shipped source with values was read for these: all of them start as `Guess`. Both views, except the speed blur.
 
 Order: FR1, FR2, FR3, then one look at all of it (owner 2026-12-17: one build, one sitting). All in `level-first-person`, on the same panel, the new set against today's (`e2b3e652`).
 
 ## Screen edges (FR3, as built 2026-12-17, not seen by the owner yet)
-- **Pass:** `sf_screen_edges_bevy`, `ScreenEdges` on a camera: Bevy's `FullscreenMaterial`, after tonemapping and CAS, so outside every temporal history and exposure; the HUD's camera comes later. Nothing to draw: not extracted, no pass.
-- **When:** `sf_camera::edges` (`EdgeRig`, pure; `camera.edges.*`, all `Guess`). Linear ramps end at exactly 0. A blow is kept as a world direction, so its red turns with the view; harm without a side adds up into a ring and slow harm shows nothing.
+- **Pass:** `ol_screen_edges_bevy`, `ScreenEdges` on a camera: Bevy's `FullscreenMaterial`, after tonemapping and CAS, so outside every temporal history and exposure; the HUD's camera comes later. Nothing to draw: not extracted, no pass.
+- **When:** `ol_camera::edges` (`EdgeRig`, pure; `camera.edges.*`, all `Guess`). Linear ramps end at exactly 0. A blow is kept as a world direction, so its red turns with the view; harm without a side adds up into a ring and slow harm shows nothing.
 - **Host:** `mw_player_bevy/src/screen_edges.rs`. Weapon hits from `HitLanded`; magic from the sheet's health changes with cause `Effect`, no side. No fall damage exists to show.
 - **Hidden:** who has a concern about the player counts with their awareness; anyone else who sees the player counts as having noticed (their awareness is capped at 0). Someone whose directives have them follow or escort the player (and who is not hostile) is no onlooker.
 - Three options rows (`ui/options.ron`), level `screen-edges`, check FR-1.

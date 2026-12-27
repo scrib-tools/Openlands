@@ -5,7 +5,7 @@
 //! the offset is zero when it ends. Presentation only: nothing here writes the motion state, so gameplay is the same
 //! with the clips on or off.
 
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
 
 use crate::motion::wrap_angle;
 

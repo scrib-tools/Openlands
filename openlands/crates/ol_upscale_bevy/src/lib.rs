@@ -1,5 +1,5 @@
 //! FSR 3.1 on a camera, on every graphics card that has the features (`docs/specs/upscaler.md`, U3). The upscaler itself
-//! is `sf_upscale`; this is its Bevy part, beside DLSS's in `bevy_anti_alias`.
+//! is `ol_upscale`; this is its Bevy part, beside DLSS's in `bevy_anti_alias`.
 //!
 //! [`FsrUpscaling`] on a 3D camera without MSAA renders it smaller by `ratio` and upscales in
 //! `Core3dSystems::EarlyPostProcess`. Its pipelines compile off the frame: until they are there, and while the window

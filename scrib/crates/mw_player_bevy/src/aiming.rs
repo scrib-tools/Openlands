@@ -1,4 +1,4 @@
-//! Whether the player aims a shot, and how far it is drawn (superfargoth combat-delivery.md "Ranged sheet", "Aim"): what the
+//! Whether the player aims a shot, and how far it is drawn (openlands combat-delivery.md "Ranged sheet", "Aim"): what the
 //! camera, the body's facing, the shot's aim ([`crate::shot_aim`]) and the reticle ([`crate::hud`]) go by, decided once a frame.
 //!
 //! - **Drawing**: a draw move runs, or the loose it let go into, so the camera does not swing between two quick shots. Without a
@@ -9,14 +9,14 @@
 
 use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
-use sf_action::{ActionClass, ClockTime};
-use sf_action_bevy::{ActionCharacter, LockAim, PlayerInput};
-use sf_camera::AimStage;
-use sf_camera_bevy::{AIM_TUNABLES, PlayerCamera};
-use sf_character::Readiness;
-use sf_combat::HitSource;
-use sf_combat_bevy::Combatant;
-use sf_console_bevy::sf_tunables_bevy::TunablesAppExt;
+use ol_action::{ActionClass, ClockTime};
+use ol_action_bevy::{ActionCharacter, LockAim, PlayerInput};
+use ol_camera::AimStage;
+use ol_camera_bevy::{AIM_TUNABLES, PlayerCamera};
+use ol_character::Readiness;
+use ol_combat::HitSource;
+use ol_combat_bevy::Combatant;
+use ol_console_bevy::ol_tunables_bevy::TunablesAppExt;
 
 use crate::PlayerBody;
 use crate::combat::{ArmedClass, CombatTuning, PlayerCombat, Stance, Wielded, face_view};
@@ -26,7 +26,7 @@ use crate::combat::{ArmedClass, CombatTuning, PlayerCombat, Stance, Wielded, fac
 pub struct PlayerAim {
     pub stage: AimStage,
     /// The draw's share, 0 (not drawn) to 1 (full). A launcher that is loaded again after each shot
-    /// (`sf_combat::DrawDef::reload`): how far that is, 1 ready.
+    /// (`ol_combat::DrawDef::reload`): how far that is, 1 ready.
     pub drawn: f32,
     /// It is being loaded again.
     pub reloading: bool,
@@ -52,7 +52,7 @@ pub(crate) fn add(app: &mut App) {
     crate::camera_tune::add(app, crate::camera_tune::Part::Aim);
     app.init_resource::<PlayerAim>()
         .register_tunables(AIM_TUNABLES)
-        .add_systems(RunFixedMainLoop, decide.in_set(sf_action_bevy::ActionSystems::Gather).before(face_view));
+        .add_systems(RunFixedMainLoop, decide.in_set(ol_action_bevy::ActionSystems::Gather).before(face_view));
 }
 
 /// A weapon that shoots is out or coming out.

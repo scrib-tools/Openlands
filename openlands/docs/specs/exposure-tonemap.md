@@ -21,8 +21,8 @@ Not in this feature: HDR display output (upstream unfinished: bevy #26357, #2635
 
 ## Today (code read 2026-12-08)
 
-- Exteriors: EV100 = schedule of sun elevation, clamped (`sf_sky/src/sky.rs` `evaluate`), written to `Exposure` at
-  `sf_sky_bevy/src/lib.rs:830` and `:991`. Interiors: fixed `SCENE_EV100` 7 (`mw_doors_bevy/src/lib.rs:390`, saved and restored there).
+- Exteriors: EV100 = schedule of sun elevation, clamped (`ol_sky/src/sky.rs` `evaluate`), written to `Exposure` at
+  `ol_sky_bevy/src/lib.rs:830` and `:991`. Interiors: fixed `SCENE_EV100` 7 (`mw_doors_bevy/src/lib.rs:390`, saved and restored there).
 - Night: `exposure.min_ev100` 4.5, `sky.night.ambient_nits` 4 (`mw_assets/src/lights.rs`); E1/E1b await the owner (EX-1).
 - Overcast read as dark as night and dusk darker (calculated in
   [research 2026-11-26](../research/exposure-overcast-2026-11-26.md) §2): measured, and fixed as lighting, in slice 2a below.
@@ -31,7 +31,7 @@ Not in this feature: HDR display output (upstream unfinished: bevy #26357, #2635
 - DLSS gets `DlssSuperResolutionExposure::Automatic` (`bevy_anti_alias-0.20.1/src/dlss/node.rs:49`): it estimates exposure itself.
 - **Histories stored already exposed, so they need the exposure ratio:** clouds (`cloud_trace.wesl:817` multiplies before
   `cloud_resolve.wesl` accumulates), froxel fog (`froxel_inject.wesl:194`, history mixed at `:136`). Probe GI: no exposure
-  term found in `sf_gi_bevy`. SSR, water and Solari: to check in slice 1.
+  term found in `ol_gi_bevy`. SSR, water and Solari: to check in slice 1.
 
 ## Reuse check
 
@@ -90,7 +90,7 @@ In `auto`: metered scene EV -> departure from what the place expects -> speeds -
 
 ### Light that was missing (lighting, not exposure: applies in every mode)
 
-Both in `sf_sky/src/fill.rs`, from X1 and X3 of the 2026-11-26 spec; what changed against it is in "Slice 2a as built".
+Both in `ol_sky/src/fill.rs`, from X1 and X3 of the 2026-11-26 spec; what changed against it is in "Slice 2a as built".
 
 - **Dusk hold:** the night ambient floor keeps its on-screen value until the sky takes over: above -12 deg of sun, floor(e) =
   floor(-12) x 2^(schedule EV(e) - schedule EV(-12)) x w(e), w = 1 up to `exposure.twilight.hold_deg`, linear to 0 at `.end_deg`, never
@@ -111,10 +111,10 @@ patches may still burn. Off on the lowest presets.
 `render.tonemap`: Bevy's ten + `gt7`. `render.grade.*`: saturation, temperature, highlights and shadows contrast, gain, lift (Bevy
 `ColorGrading`). `render.bloom*` as today. Default stays `tony_mcmapface` until the owner picks.
 
-**As built (contrast lab, 2026-12-13):** `mw_environment_bevy::look` (`LookPlugin`, beside `render.bloom`; `sf_sky_bevy` is at its crate
+**As built (contrast lab, 2026-12-13):** `mw_environment_bevy::look` (`LookPlugin`, beside `render.bloom`; `ol_sky_bevy` is at its crate
 size ratchet): `render.tonemap` (Bevy's ten, all available: our Bevy has `tonemapping_luts`), `render.grade.saturation` (every section),
 `.temperature` (global), `.contrast.highlights`, `.contrast.shadows`, `.gain`, `.lift` (every section), `render.sharpen` (CAS, 0 removes
-it). Defaults are Bevy's own; `neutral_defaults_are_bevys_identity` holds the identity. `exposure.compensation_stops` (`sf_sky`): stops
+it). Defaults are Bevy's own; `neutral_defaults_are_bevys_identity` holds the identity. `exposure.compensation_stops` (`ol_sky`): stops
 brighter in auto, schedule and fixed; it moves the reference, not the expected reading (`exposure.expected.day` was no such knob: it
 acts only in auto and only through the eye's share). Kit rows: `levels/sky-light.kit.ron` "Look" tab, scenes `level-sky-light` and
 `balmora-sky-light` (check LOOK-1).
@@ -146,7 +146,7 @@ it. Velia `v2/render/purkinje.js`: gates it by night, as we do by the eye's EV. 
 **Reuse.** Bevy has nothing for it and no crate was found. The two matrices are OpenGothic's (MIT, `THIRD_PARTY_NOTICES.md`); two other sets that were found
 add 30 times the blue in the dark when read in cd/m2.
 
-**Proof.** CPU twin and a drawn picture against it (`sf_sky_bevy/src/view_patch_tests.rs`), every tunable reaches the view (`look.rs`). Scene
+**Proof.** CPU twin and a drawn picture against it (`ol_sky_bevy/src/view_patch_tests.rs`), every tunable reaches the view (`look.rs`). Scene
 `level-night-colour`, check NV-1.
 
 ### Content as data
@@ -270,7 +270,7 @@ log2((ground + sky) / 2) + 3, sky = fill / pi + cloud: half the frame each, K = 
 **The game adapts since 2c (066870fd), proven by headless tests only:** it has not been launched with adaptation on, and DLSS has never run
 with a changing exposure. An app without `AutoExposurePlugin` runs `auto` as `schedule`. Left: see the end of this section.
 
-- **One owner** (`sf_sky_bevy/src/exposure.rs`, settings and maths in `sf_sky/src/exposure.rs`). The camera's `Exposure` is always the
+- **One owner** (`ol_sky_bevy/src/exposure.rs`, settings and maths in `ol_sky/src/exposure.rs`). The camera's `Exposure` is always the
   reference EV (or the fixed one). `CameraPlace` states where the camera is: `Sky`, or `Indoors` with that place's data. In `auto` the
   camera also carries `AutoExposure`; the other modes remove it, so they cost and draw what they did.
 - **The departure is uniform data on the GPU** (`AutoExposure::anchor`, `vendor/README.md` "Pre-exposure"), not the compensation curve:
@@ -298,7 +298,7 @@ with a changing exposure. An app without `AutoExposurePlugin` runs `auto` as `sc
 - **Storms: `sky.deck_light`, not `overcast_dimming`.** Dimming is bounded by the cover: even at 0.95 Thunderstorm stays 0.6-0.7 stops
   *brighter* than Overcast. `deck_light` is what the deck leaves of the sun beyond its cover, sun low and from 45 degrees; one number
   can't do it, the room between Overcast and night being ~1 stop at 45 degrees and ~0.1 at 4. It applies to the sun only, in every mode, so it
-  also dims the sky's light and the AI's outdoor light level (both read the sun). Values in `bevyrrowind/base/weather/extra-presets.ron`;
+  also dims the sky's light and the AI's outdoor light level (both read the sun). Values in `scrib/base/weather/extra-presets.ron`;
   one more storm needs: a line there.
 
   | Stops vs Overcast, schedule | 45 deg | 30 | 15 | 8 |
@@ -320,15 +320,15 @@ with a changing exposure. An app without `AutoExposurePlugin` runs `auto` as `sc
 - The viewers (character, clip preview, `view.rs`) spawn their own fixed `Exposure` without `SkyCamera` or `CameraPlace`, so nothing drives it.
 
 **2d, what did not follow the eye** (headless tests; not looked at):
-- **Rain, snow, ash** (`sf_precip_bevy`): their colours are as they show at the sky's scheduled EV100. Drawn as the luminance that shows so, times
+- **Rain, snow, ash** (`ol_precip_bevy`): their colours are as they show at the sky's scheduled EV100. Drawn as the luminance that shows so, times
   `view.exposure`. The schedule is read after `SkySystems::Apply`: the weather's is a frame old, a bright flash of rain when hours are skipped.
-- **A room's background** (`ExposedBackground`, `sf_sky_bevy/src/background.rs`): the clear colour, scaled in the render world by the exposure the
+- **A room's background** (`ExposedBackground`, `ol_sky_bevy/src/background.rs`): the clear colour, scaled in the render world by the exposure the
   frame is drawn with (the main world's is a frame older, off by all the eye adapted in the frame a reading first arrives after a cut). On the
   ray-traced path that is the reference, and tonemapping corrects the image. The room's colour is as it shows at the EV100 its light is
   calibrated for (7). Rooms draw no distance fog, so nothing else has to match it.
 - **Readout:** console `exposure`, and the same line in the F1 sheet.
 - **Still constant on screen:** far light sprites (`light_sprite.wesl`, night only: their additive glow keeps its value while the town under them
-  adapts; not measured, and the fix needs the schedule's EV passed into `sf_lod_bevy`); held torch models and saturated particles, on purpose.
+  adapts; not measured, and the fix needs the schedule's EV passed into `ol_lod_bevy`); held torch models and saturated particles, on purpose.
 - **Not a problem:** every gizmo, gizmo text and selection box is a dev tool; the player's markers and texts are UI, drawn after tonemapping.
 
 **2e, the game's own readings** (2026-12-08, running game, dev build with DLSS Quality; a town, one spot, median of five views: one from
@@ -348,7 +348,7 @@ above, four level at eye height; raw `.sessions/exposure-readings/`):
 |---|---|---|---|
 | Metered EV100 | 1.65 | 2.53 | 4.42 |
 
-- **The values are the game's, so they live in its base mod** (`bevyrrowind/base/records/tunables.ron`), over framework defaults that stay what
+- **The values are the game's, so they live in its base mod** (`scrib/base/records/tunables.ron`), over framework defaults that stay what
   the framework's own bare sky meters: `exposure.expected.day` 0.3, `.horizon` -0.5, `.night` -1.2, `exposure.indoor.expected` -4.7,
   `exposure.adapt.dark_near` 0.35. One more: a record there.
 - Clear at every hour read and both rooms settle within 0.3 stops of the schedule (at 21:00 the floor holds), and Overcast shows 1.44 stops

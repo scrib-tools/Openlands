@@ -7,16 +7,16 @@
 use std::collections::HashMap;
 
 use bevy_app::App;
-use sf_ai::{DirectiveKind, DirectiveSource};
-use sf_ai_bevy::AiSelected;
-use sf_console_bevy::sf_console::Level;
-use sf_console_bevy::{ConsolePlugin, ConsoleSubmit, DevConsole};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_nav::{DoorState, LinkSide};
-use sf_nav_bevy::{NavDoorStates, NavWorldGraph};
-use sf_world::{LinkId, Location};
-use sf_world_bevy::ActiveWorldspace;
+use ol_ai::{DirectiveKind, DirectiveSource};
+use ol_ai_bevy::AiSelected;
+use ol_console_bevy::ol_console::Level;
+use ol_console_bevy::{ConsolePlugin, ConsoleSubmit, DevConsole};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_nav::{DoorState, LinkSide};
+use ol_nav_bevy::{NavDoorStates, NavWorldGraph};
+use ol_world::{LinkId, Location};
+use ol_world_bevy::ActiveWorldspace;
 
 use super::cross_goto_tests::{graph, inside};
 use super::directive_drive_tests::{spawn, stack};

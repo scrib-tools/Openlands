@@ -19,10 +19,10 @@
 
 use std::collections::{BTreeMap, HashMap, VecDeque};
 
-use sf_crime::{BountyCause, CrimeId, CrimeLedger, JurisdictionId, JurisdictionRules, LawActorView, PlaceView};
-use sf_ids::ActorKey;
-use sf_records::{RecordDb, RecordId, SourceId};
-use sf_world::PlacementId;
+use ol_crime::{BountyCause, CrimeId, CrimeLedger, JurisdictionId, JurisdictionRules, LawActorView, PlaceView};
+use ol_ids::ActorKey;
+use ol_records::{RecordDb, RecordId, SourceId};
+use ol_world::PlacementId;
 use tes3::esp::{Cell, Npc};
 
 use crate::refs::clean;
@@ -441,7 +441,7 @@ fn exit_of(
 
 /// The exterior cell `pos` lies in.
 #[must_use]
-pub fn exterior_grid(pos: sf_coords::WorldPos) -> (i32, i32) {
+pub fn exterior_grid(pos: ol_coords::WorldPos) -> (i32, i32) {
     let e = pos.to_f64() / mw_world::convert::UNIT_METERS_F64;
     mw_world::convert::grid_of(mw_coords(e.x, -e.z))
 }

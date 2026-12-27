@@ -11,8 +11,8 @@
 use std::f32::consts::SQRT_2;
 
 use glam::{DVec3, IVec2, Vec2, Vec3};
-use sf_coords::WorldPos;
-use sf_world::{Location, WorldspaceId};
+use ol_coords::WorldPos;
+use ol_world::{Location, WorldspaceId};
 
 use crate::*;
 

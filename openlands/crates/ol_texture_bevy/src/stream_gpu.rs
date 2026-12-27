@@ -26,7 +26,7 @@ use bevy_render::render_resource::{
 use bevy_render::renderer::{RenderDevice, RenderQueue};
 use bevy_render::texture::GpuImage;
 use bevy_render::{ExtractSchedule, MainWorld, Render, RenderApp, RenderSystems};
-use sf_texture::stream::{LevelUpload, ResidencyChange};
+use ol_texture::stream::{LevelUpload, ResidencyChange};
 
 /// Frames a job waits for its new texture before it is dropped: Bevy prepares a replaced image the
 /// frame it is extracted unless a byte budget defers it (off in our apps). A guard, not a knob.

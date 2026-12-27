@@ -1,6 +1,6 @@
 # screens.py: opens every window of play once, from a save: pause, options, load, bag, map, journal, a talk. Each must show its
 # words, close again, and give the world back. A picture of each in target/play/shots, the log's warnings at the end. About a minute.
-#   python bevyrrowind/tools/play/screens.py <target/play/m2-...>
+#   python scrib/tools/play/screens.py <target/play/m2-...>
 import re, shutil, sys, time
 from pathlib import Path
 from drive import *
@@ -8,7 +8,7 @@ import m1, m2
 
 
 def log():
-    return re.sub(r'\x1b\[[0-9;]*m', '', (ROOT / 'bevyrrowind/target/run_dev.err.log').read_text('utf8', 'replace'))
+    return re.sub(r'\x1b\[[0-9;]*m', '', (ROOT / 'scrib/target/run_dev.err.log').read_text('utf8', 'replace'))
 
 
 def window(name, open_it, sign, close=lambda: key('Escape')):

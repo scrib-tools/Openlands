@@ -3,11 +3,11 @@
 
 use bevy::ecs::system::SystemState;
 use bevy::prelude::*;
-use sf_mods::Profile;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_ui::HudLayoutDef;
-use sf_ui_bevy::{HudBoxes, HudLayout, UiProfile};
-use sf_ui_screens::{HudEditNodes, HudEditScreen, HudEditStop, HudMarks, HudScreen, PauseChoice};
+use ol_mods::Profile;
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_ui::HudLayoutDef;
+use ol_ui_bevy::{HudBoxes, HudLayout, UiProfile};
+use ol_ui_screens::{HudEditNodes, HudEditScreen, HudEditStop, HudMarks, HudScreen, PauseChoice};
 
 use mw_player_bevy::hud::HUD_EDIT_SCREEN;
 use mw_player_bevy::{Focus, PlayerMode};
@@ -21,14 +21,14 @@ const MARKS: &str = "hud.marks";
 fn game(dir: &std::path::Path) -> App {
     let mut app = app_with(|app| {
         app.init_resource::<Focus>();
-        app.add_plugins((sf_tunables_bevy::TunablesPlugin, mw_rpg_bevy::player_options::PlayerOptionsPlugin));
+        app.add_plugins((ol_tunables_bevy::TunablesPlugin, mw_rpg_bevy::player_options::PlayerOptionsPlugin));
         mw_player_bevy::hud::add(app);
         let body = app.world_mut().spawn_empty().id();
         app.world_mut().resource_mut::<PlayerMode>().body = Some(body);
         let mut db = RecordDb::new();
-        sf_ui::register_hud_kinds(&mut db).unwrap();
+        ol_ui::register_hud_kinds(&mut db).unwrap();
         let base = db.add_source("base", &[]);
-        let file = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../superfargoth/base/framework/records/hud_parts.ron");
+        let file = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../openlands/base/framework/records/hud_parts.ron");
         let outcome = apply_record_file(&mut db, base, &std::fs::read_to_string(file).unwrap(), RecordFormat::Ron).unwrap();
         assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
         app.world_mut().get_resource_or_init::<HudLayout>().set_records(&db);
@@ -69,7 +69,7 @@ fn moved_and_kept(press: impl Fn(&mut App, &str)) {
     let before = corner(&mut app);
     press(&mut app, "menu");
     assert!(open(&app, PAUSE) && !hud_in_view(&mut app));
-    let choices = app.world_mut().query::<&sf_ui_screens::PauseMenuScreen>().single(app.world()).unwrap().model.choices();
+    let choices = app.world_mut().query::<&ol_ui_screens::PauseMenuScreen>().single(app.world()).unwrap().model.choices();
     for _ in 0..choices.iter().position(|c| *c == PauseChoice::Options).expect("the menu lists it") {
         press(&mut app, "down");
     }

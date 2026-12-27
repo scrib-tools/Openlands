@@ -4,7 +4,7 @@ index 00000000..50ab1148
 --- /dev/null
 +++ b/src/command/bind_group_walk.rs
 @@ -0,0 +1,118 @@
-+//! superfargoth patch (own: bind group walk once), superfargoth `vendor/README.md` and
++//! openlands patch (own: bind group walk once), openlands `vendor/README.md` and
 +//! `docs/research/wgpu-pass-rewalk-2026-11-17.md`.
 +//!
 +//! A render pass walks every texture of a bind group each time the group is set
@@ -130,7 +130,7 @@ index c4bc341b..566d90cf 100644
              pending_discard_init_fixups: SurfacesInDiscardState::new(),
              scope: device.new_usage_scope(),
              string_offset: 0,
-+            // superfargoth patch (own: bind group walk once): render passes only
++            // openlands patch (own: bind group walk once): render passes only
 +            bind_group_walks: None,
          },
          active_query: None,
@@ -143,7 +143,7 @@ index e61429e7..d532b5ba 100644
  
  mod allocator;
  mod bind;
-+// superfargoth patch (own: bind group walk once)
++// openlands patch (own: bind group walk once)
 +pub mod bind_group_walk;
  mod bundle;
  mod clear;
@@ -157,7 +157,7 @@ index fd90492b..9c523cfe 100644
  
      pub(crate) string_offset: usize,
 +
-+    /// superfargoth patch (own: bind group walk once): this render pass's memo of bind groups
++    /// openlands patch (own: bind group walk once): this render pass's memo of bind groups
 +    /// already merged and already init-registered; `None` = stock (switch off, compute passes).
 +    pub(crate) bind_group_walks: Option<super::bind_group_walk::PassWalks>,
  }
@@ -168,7 +168,7 @@ index fd90492b..9c523cfe 100644
          bind_group.validate_dynamic_bindings(index, &state.temp_offsets)?;
  
 -        if merge_bind_groups {
-+        // superfargoth patch (own: bind group walk once): a bind group this pass already
++        // openlands patch (own: bind group walk once): a bind group this pass already
 +        // merged is not walked again (same uses into a scope that only grows: a no-op).
 +        if merge_bind_groups
 +            && super::bind_group_walk::must_merge(
@@ -199,7 +199,7 @@ index fd90492b..9c523cfe 100644
 -                    .base
 -                    .texture_memory_actions
 -                    .register_init_action(action),
-+        // superfargoth patch (own: bind group walk once): a bind group whose init actions this
++        // openlands patch (own: bind group walk once): a bind group whose init actions this
 +        // pass already registered is not walked again (discards are only recorded when a pass
 +        // starts, so a repeat clears nothing and only appends duplicate init actions).
 +        if super::bind_group_walk::must_register_init(
@@ -236,7 +236,7 @@ index 75a150c4..c53acc50 100644
  
                  string_offset: 0,
 +
-+                // superfargoth patch (own: bind group walk once)
++                // openlands patch (own: bind group walk once)
 +                bind_group_walks: super::bind_group_walk::PassWalks::for_render_pass(),
              },
  

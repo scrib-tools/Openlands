@@ -40,8 +40,8 @@ here rests on them.
 
 ## Reuse check
 - Bevy: nodes, `UiTransform` for the pupil (no new layout per frame). No crate has such a sign.
-- Ours: the bands, hysteresis and the held search are `sf_ai` `perception.rs`; reduced motion is `sf_ui` `motion.rs`. Nothing new beside them.
+- Ours: the bands, hysteresis and the held search are `ol_ai` `perception.rs`; reduced motion is `ol_ui` `motion.rs`. Nothing new beside them.
 
 ## Tests
-`sf_ai` `each_band_has_its_exposure`; `sf_ui_screens` `stealth_eye::tests` and `the_sneak_eye_is_there_only_while_sneaking_and_names_its_state`;
+`ol_ai` `each_band_has_its_exposure`; `ol_ui_screens` `stealth_eye::tests` and `the_sneak_eye_is_there_only_while_sneaking_and_names_its_state`;
 `mw_player_bevy` `sneak_use::tests`.

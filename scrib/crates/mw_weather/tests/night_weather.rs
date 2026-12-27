@@ -5,9 +5,9 @@
 //! 0:00 of the *same* day, 24 game hours back, before the force started).
 
 use mw_weather::{MwWeather, WeatherType, climate_id};
-use sf_records::{RecordDb, RecordId};
-use sf_weather::sf_sky::{SkyClock, SkySettings, Weather};
-use sf_weather::{WeatherBook, WeatherFrame, WeatherInput, WeatherState};
+use ol_records::{RecordDb, RecordId};
+use ol_weather::ol_sky::{SkyClock, SkySettings, Weather};
+use ol_weather::{WeatherBook, WeatherFrame, WeatherInput, WeatherState};
 use tes3::esp::{Region, WeatherChances};
 
 const ISLES: &str = "Ascadian Isles Region";
@@ -35,7 +35,7 @@ fn frame(book: &WeatherBook, state: &WeatherState, hours: f64) -> WeatherFrame {
     #[expect(clippy::cast_possible_truncation, reason = "an hour fits f32")]
     let hour_of_day = hours.rem_euclid(24.0) as f32;
     let input = WeatherInput { hours, prev_hours: hours, hour_of_day, altitude: 0.0, climates: &climates };
-    sf_weather::evaluate(book, state, &input)
+    ol_weather::evaluate(book, state, &input)
 }
 
 /// `--weather <ty>` at launch (`WeatherSetup::build`): forced from 1e4 h before, held 1e7 h.
@@ -72,7 +72,7 @@ fn launch_forced_weather_holds_through_the_night() {
     }
 }
 
-/// `sf_weather_bevy::fx::precip_brightness` (copied: that crate is Bevy).
+/// `ol_weather_bevy::fx::precip_brightness` (copied: that crate is Bevy).
 fn precip_brightness(sun_elevation: f32, overcast_dimming: f32) -> f32 {
     let t = ((sun_elevation + 0.1) / 0.3).clamp(0.0, 1.0);
     let day = t * t * (3.0 - 2.0 * t);
@@ -126,14 +126,14 @@ fn print_night_weather_terms() {
 
 /// WE-9 cause 2: the fog's ambient in-scatter for Foggy at noon, 21:00 and 23:30. The fog's fill is
 /// the sky fill (GPU only: the sky-view LUT, not printed) plus the view's ambient, the surfaces' own
-/// ambient floor (`sf_atmos::fog_fill`, `VIEW_AMBIENT_IN_FOG` 1). Printed: the floor (nits, the
+/// ambient floor (`ol_atmos::fog_fill`, `VIEW_AMBIENT_IN_FOG` 1). Printed: the floor (nits, the
 /// weather's tint), the thick-fog radiance it adds (albedo × fill × the weather's fog `ambient`),
 /// a grey stone's (albedo 0.4) under the same floor, both exposed (EV100). Before the fix the fog's
 /// column was 0 at night: a black absorber over floor-lit ground.
 #[test]
 #[ignore = "measurement: WE-9 night fog in-scatter"]
 fn print_night_fog_inscatter() {
-    use sf_weather::sf_sky::{ExposureRange, KeyCurve, luminance};
+    use ol_weather::ol_sky::{ExposureRange, KeyCurve, luminance};
     use glam::Vec3;
     // `mw_assets::LightCalibration` (Bevy crate, copied): `apply_sky` and its defaults.
     let night_ambient_nits = 4.0;
@@ -142,7 +142,7 @@ fn print_night_fog_inscatter() {
         ambient: KeyCurve::new(vec![(-12.0, night_ambient_nits), (-4.0, 0.0)]),
         ..SkySettings::default()
     };
-    // `sf_sky_bevy::SkyRenderOptions::ambient_color` (the tint's reference luminance, copied).
+    // `ol_sky_bevy::SkyRenderOptions::ambient_color` (the tint's reference luminance, copied).
     let reference = luminance(Vec3::new(0.55, 0.65, 1.0));
     let book = book();
     let state = launch_forced(&book, WeatherType::Foggy, DAY * 24.0 + 10.0);
@@ -175,7 +175,7 @@ fn print_night_fog_inscatter() {
     }
 }
 
-/// N2: the night sky glow (`sf_sky::NightGlow`, added to the atmosphere's sky-view LUT) for Clear
+/// N2: the night sky glow (`ol_sky::NightGlow`, added to the atmosphere's sky-view LUT) for Clear
 /// and Overcast at 21:00, 23:30 and 3:00. Printed: the floor (nits) and its luminance, the glow's
 /// zenith and horizon luminance (nits, and exposed: x 2^-EV / 1.2), its hue (weather's `Sky Night
 /// Color`, linear, luminance 1), and the extra fill an upward surface gets from the glow through the
@@ -184,9 +184,9 @@ fn print_night_fog_inscatter() {
 #[test]
 #[ignore = "measurement: N2 night sky glow zenith/horizon luminance"]
 fn print_night_sky_glow() {
-    use sf_weather::sf_sky::{ExposureRange, KeyCurve, luminance};
+    use ol_weather::ol_sky::{ExposureRange, KeyCurve, luminance};
     use glam::Vec3;
-    // `mw_assets::LightCalibration` and `sf_sky_bevy::SkyRenderOptions::ambient_color` (copied).
+    // `mw_assets::LightCalibration` and `ol_sky_bevy::SkyRenderOptions::ambient_color` (copied).
     let night_ambient_nits = 4.0;
     let sky = SkySettings {
         exposure_range: ExposureRange { min_ev100: 3.5, ..ExposureRange::default() },
@@ -242,9 +242,9 @@ fn print_night_sky_glow() {
 #[ignore = "measurement: N3 moonlight lux and on-screen values by phase and weather"]
 fn print_moonlight() {
     use glam::Vec3;
-    use sf_weather::sf_sky::{ExposureRange, KeyCurve, Moon, MoonPath, Moonlight, luminance};
+    use ol_weather::ol_sky::{ExposureRange, KeyCurve, Moon, MoonPath, Moonlight, luminance};
     // `mw_assets::LightCalibration` (night floor 4 nits, EV floor 3.5, FULL_MOONLIGHT_FLOOR_RATIO
-    // 2.5), `sf_sky_bevy::SkyRenderOptions::ambient_color` and `mw_environment_bevy::night_sky`
+    // 2.5), `ol_sky_bevy::SkyRenderOptions::ambient_color` and `mw_environment_bevy::night_sky`
     // (Masser, Secunda) copied.
     let night_ambient_nits = 4.0;
     let full_lux = 2.5 * std::f32::consts::PI * night_ambient_nits;

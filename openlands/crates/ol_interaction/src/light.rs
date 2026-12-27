@@ -9,7 +9,7 @@
 
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
-use sf_world::PlacementId;
+use ol_world::PlacementId;
 
 use crate::claims::{Tick, UserKey};
 use crate::def::TagId;
@@ -40,7 +40,7 @@ pub const LIGHT_REST_LIT: u8 = 1;
 pub struct LightDef {
     /// Reach: the gameplay contribution falls to 0 here, meters.
     pub radius_m: f32,
-    /// Contribution at the centre, 0..1 typical (`sf_ai::LightSource::intensity`).
+    /// Contribution at the centre, 0..1 typical (`ol_ai::LightSource::intensity`).
     pub intensity: f32,
     /// Lit when first loaded (no saved state yet).
     pub lit_default: bool,

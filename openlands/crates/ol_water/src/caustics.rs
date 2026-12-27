@@ -1,6 +1,6 @@
 //! Underwater caustics, the Bevy-free side (spec `water-caustics.md` "U5: caustics", slice U5a):
 //! the CPU twin of the GPU raster (Wallace's area ratio), the receiver lookup, the plane depths, the
-//! fades, the sun share and the key light. `sf_water_bevy` (U5b-U5d) draws and applies the same.
+//! fades, the sun share and the key light. `ol_water_bevy` (U5b-U5d) draws and applies the same.
 //!
 //! The light through the finest drawn cascade's tile refracts at each grid point and lands on `P`
 //! horizontal planes below the mean level. The grid's two triangles per cell, drawn at their landing
@@ -21,7 +21,7 @@
 //!
 //! Industry: Evan Wallace's WebGL water (2011, area ratio through screen-space derivatives), Crest 4
 //! (scrolling caustics texture, no ratio), HDRP water (caustics from a refracted grid); research
-//! `superfargoth/docs/research/underwater-caustics-2026-11-28.md` and
+//! `openlands/docs/research/underwater-caustics-2026-11-28.md` and
 //! `caustics-industry-2026-12-14.md`. The one-plane mode is HDRP's technique, read as a reference
 //! only (Unity Companion License, no code or tables copied): HDRP 17.7.0, Unity-Technologies/Graphics
 //! `09e812d2`, `Runtime/Water/WaterSurface/WaterSurface.cs` (`virtualPlaneDistance`,
@@ -30,7 +30,7 @@
 //! (the max LOD per resolution).
 
 use glam::{DVec2, Vec2, Vec3, Vec4};
-use sf_tunables::{Def, Group, Lifetime, Scope, Source, Unit, def};
+use ol_tunables::{Def, Group, Lifetime, Scope, Source, Unit, def};
 
 use crate::underwater::{WATER_IOR, sun_term};
 
@@ -122,8 +122,8 @@ pub const SUN_DISC_DEG: Def<f32> = look(
 
 /// The caustics tunables of this crate (the host registers and binds them with the caustics pass,
 /// U5b2; strength, planes, clamp, margin, the depth mode and the switch `water.caustics` live in
-/// `sf_water_bevy`).
-pub const TUNABLES: &[&dyn sf_tunables::AnyDef] =
+/// `ol_water_bevy`).
+pub const TUNABLES: &[&dyn ol_tunables::AnyDef] =
     &[&DEPTH_MIN_M, &DEPTH_MAX_M, &FADE_IN_M, &FADE_START_M, &VIEW_FADE_START_M, &VIEW_FADE_END_M, &MIP_PLANE_M, &MIP_BLEND_M, &SUN_DISC_DEG];
 
 /// The caustics settings this crate's maths reads (bound live from [`TUNABLES`] by the host).

@@ -39,11 +39,11 @@ use bevy_mesh::skinning::{SkinnedMesh, SkinnedMeshInverseBindposes};
 use bevy_mesh::{Mesh, Mesh3d};
 use bevy_pbr::{MeshMaterial3d, StandardMaterial};
 use bevy_transform::components::Transform;
-use sf_anim_bevy::{AnimAsset, SkeletonBinding};
-use sf_character::{HeldItem, HeldLight, Mount, Readiness};
-use sf_model::{Cooked, CookedModel, CookedSkinned};
-use sf_records::RecordId;
-use sf_vfs::VfsPath;
+use ol_anim_bevy::{AnimAsset, SkeletonBinding};
+use ol_character::{HeldItem, HeldLight, Mount, Readiness};
+use ol_model::{Cooked, CookedModel, CookedSkinned};
+use ol_records::RecordId;
+use ol_vfs::VfsPath;
 
 use crate::pick::{Run, Solid};
 use crate::{CharacterBody, CharacterContent, CharacterStats, Characters, OutfitCache};
@@ -254,9 +254,9 @@ fn upload(
     for (i, sub) in model.lods.first().map(|l| l.submeshes.as_slice()).unwrap_or_default().iter().enumerate() {
         let Some(material) = model.materials.get(sub.material as usize) else { continue };
         let mesh = match &cooked.geometry {
-            HeldGeometry::Rigid(m) => sf_model_bevy::submesh_to_mesh(m, sub, RenderAssetUsages::RENDER_WORLD, true).map_err(|e| e.to_string()),
+            HeldGeometry::Rigid(m) => ol_model_bevy::submesh_to_mesh(m, sub, RenderAssetUsages::RENDER_WORLD, true).map_err(|e| e.to_string()),
             HeldGeometry::Skinned(s, _) => {
-                sf_model_bevy::skinned_submesh_to_mesh(s, 0, i, RenderAssetUsages::RENDER_WORLD, false).map(|(m, _)| m).map_err(|e| e.to_string())
+                ol_model_bevy::skinned_submesh_to_mesh(s, 0, i, RenderAssetUsages::RENDER_WORLD, false).map(|(m, _)| m).map_err(|e| e.to_string())
             }
         };
         match mesh {
@@ -270,7 +270,7 @@ fn upload(
     }
     let skin = match &cooked.geometry {
         HeldGeometry::Rigid(_) => None,
-        HeldGeometry::Skinned(s, rest) => match sf_model_bevy::inverse_bindposes(s) {
+        HeldGeometry::Skinned(s, rest) => match ol_model_bevy::inverse_bindposes(s) {
             Ok(inverse) => {
                 let (joints, palette) = skin_joints(s.joints.iter().map(|j| j.name.as_str()).zip(rest.iter().copied()));
                 Some(HeldSkinAssets { inverse_bindposes: bindposes.add(inverse), joints, palette })
@@ -400,7 +400,7 @@ pub(crate) fn sync_held(
             for (mesh, material) in &assets.meshes {
                 let mut e = commands.spawn((Mesh3d(mesh.clone()), MeshMaterial3d(material.clone()), Transform::IDENTITY, Visibility::Inherited, ChildOf(entity)));
                 // Layered by role on roots with `RoleLayers` (module `roles`); the light slot is not.
-                e.insert(crate::PartRole(sf_character::ViewRole::Held));
+                e.insert(crate::PartRole(ol_character::ViewRole::Held));
                 if let Some(skinned) = &skinned {
                     e.insert((
                         skinned.clone(),

@@ -5,19 +5,19 @@ use bevy_camera::visibility::RenderLayers;
 use bevy_ecs::system::RunSystemOnce;
 use bevy_transform::TransformPlugin;
 use mw_walkers_bevy::physics::Dead;
-use sf_anim::fixtures::{biped, gait};
-use sf_anim::{ClipRules, CookSettings, cook_clip};
-use sf_anim_bevy::{AnimAsset, Animator, SkeletonBinding, spawn_rig};
-use sf_anim_graph::{CompileSource, compile_str};
-use sf_bake::ProductKey;
-use sf_character_bevy::{CharacterPlacement, OutfitAssets};
-use sf_combat::GuardResult;
-use sf_combat_bevy::lodge::Lodged;
-use sf_rpg::{ActorKey, AttrValue};
-use sf_shots_bevy::body::{BodyShots, KeptPiece};
-use sf_shots_bevy::look::{FlightBody, FlightLook, HeldLooks};
-use sf_world::{PlacementId, WorldspaceId};
-use sf_world_bevy::{ActiveWorldspace, SubtreeLayers, WorldOverlay};
+use ol_anim::fixtures::{biped, gait};
+use ol_anim::{ClipRules, CookSettings, cook_clip};
+use ol_anim_bevy::{AnimAsset, Animator, SkeletonBinding, spawn_rig};
+use ol_anim_graph::{CompileSource, compile_str};
+use ol_bake::ProductKey;
+use ol_character_bevy::{CharacterPlacement, OutfitAssets};
+use ol_combat::GuardResult;
+use ol_combat_bevy::lodge::Lodged;
+use ol_rpg::{ActorKey, AttrValue};
+use ol_shots_bevy::body::{BodyShots, KeptPiece};
+use ol_shots_bevy::look::{FlightBody, FlightLook, HeldLooks};
+use ol_world::{PlacementId, WorldspaceId};
+use ol_world_bevy::{ActiveWorldspace, SubtreeLayers, WorldOverlay};
 use tes3::esp::Weapon;
 
 use super::*;
@@ -33,13 +33,13 @@ const MULT: &str = "mw.combat.ranged.recover.body_mult";
 /// Of the body, not of the flight.
 const LAYER: usize = 9;
 
-struct Walk(sf_anim::Clip);
+struct Walk(ol_anim::Clip);
 
 impl CompileSource for Walk {
-    fn clip(&mut self, reference: &str) -> Result<(ProductKey, sf_anim::Clip), String> {
+    fn clip(&mut self, reference: &str) -> Result<(ProductKey, ol_anim::Clip), String> {
         Ok((ProductKey::new("anim.cook", reference), self.0.clone()))
     }
-    fn subgraph(&mut self, _: &str) -> Result<sf_anim_graph::asset::GraphAsset, String> {
+    fn subgraph(&mut self, _: &str) -> Result<ol_anim_graph::asset::GraphAsset, String> {
         Err("none".into())
     }
 }
@@ -79,7 +79,7 @@ fn range() -> (Rig, Entity) {
         app.add_plugins(TransformPlugin).insert_resource(ActiveWorldspace(Some(here.clone()))).init_resource::<WorldOverlay>();
         crate::stats::add(app, Some(db.clone()));
         app.init_resource::<Heard>().add_message::<AiDamaged>();
-        sf_ai_bevy::damage::add_hits(app);
+        ol_ai_bevy::damage::add_hits(app);
         app.add_systems(FixedUpdate, hear.after(AiPerceptionSystems::Damage));
     });
     rig.app.world_mut().despawn(rig.target);

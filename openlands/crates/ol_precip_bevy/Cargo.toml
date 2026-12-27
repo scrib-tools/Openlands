@@ -1,12 +1,12 @@
 [package]
-name = "sf_precip_bevy"
+name = "ol_precip_bevy"
 description = "Precipitation for Bevy: rain streaks and snow/ash flakes in camera-wrapped nested volumes, positions closed-form in the vertex shader (weather.md \"Precipitation\")"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 # Thin (ARCHITECTURE §8b rule 6): no simulation, no CPU per-drop work. The
-# weather (sf_weather_bevy) writes `Precip`; this crate only draws it.
+# weather (ol_weather_bevy) writes `Precip`; this crate only draws it.
 [lib]
 doctest = false
 
@@ -30,18 +30,18 @@ bevy_transform = { workspace = true, features = ["std", "bevy-support"] }
 bevy_time = { workspace = true, features = ["std"] }
 
 # DebugTextures: the occlusion map for the `tex` viewer.
-sf_diag_bevy.workspace = true
-sf_render_order_bevy = { path = "../sf_render_order_bevy", version = "0.1.0" }
-sf_sky_bevy.workspace = true
-sf_tunables.workspace = true
-sf_tunables_bevy.workspace = true
+ol_diag_bevy.workspace = true
+ol_render_order_bevy = { path = "../ol_render_order_bevy", version = "0.1.0" }
+ol_sky_bevy.workspace = true
+ol_tunables.workspace = true
+ol_tunables_bevy.workspace = true
 # `GameView`: the camera that shows the game, next to off-screen ones.
-sf_view_bevy.workspace = true
+ol_view_bevy.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]
 # Shader compile check (no GPU, no picture): wesl links precip.wesl against the vendored bevy_pbr as Bevy's
-# shader cache does; naga validates (as sf_surface_bevy's).
+# shader cache does; naga validates (as ol_surface_bevy's).
 naga = { workspace = true, features = ["wgsl-in"] }
 wesl = { workspace = true, features = ["naga-ext"] }
 

@@ -1,9 +1,9 @@
-// The terrain's ground window (layer 3, `shore-sim.md` C3): `sf_shore_bevy` publishes the sand's height change and
+// The terrain's ground window (layer 3, `shore-sim.md` C3): `ol_shore_bevy` publishes the sand's height change and
 // wetness into the terrain's `GroundWindow` textures after its sand step (`ground_window.rs`). Both targets cover the
 // same square and the same normalized texel grid as the sand grid, so the pass only resamples:
 //   delta (rg32float): sand height minus the undisturbed bed, and the depth of the water on the sand, metres;
 //   wet   (rgba16float): the sand state (moisture, film, ripple strength, packing).
-// The terrain applies the window's fade and its 3 m edge mask (`sf_terrain_bevy` `common.wesl` `ground_window_at`).
+// The terrain applies the window's fade and its 3 m edge mask (`ol_terrain_bevy` `common.wesl` `ground_window_at`).
 // Bindings (group 0): 0 the sand's linear sampler, 1 sand height (r32float), 2 sand state (rgba16float), 3 the scene
 // map (rgba32float: x the undisturbed bed, y the signed shore distance; `shore-sim.md` C2), 4 the water's surface
 // (rg32float: level, depth; the solver's finest mip).

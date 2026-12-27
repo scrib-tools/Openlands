@@ -1,7 +1,7 @@
 //! The layouts of the talk screen: records, switched while one talks.
 
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
-use sf_ui::talk_layout::{TalkPart, talk_layouts};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_ui::talk_layout::{TalkPart, talk_layouts};
 
 use super::*;
 use crate::talk_layout::{TalkBoxNode, TalkLayouts};
@@ -11,7 +11,7 @@ const FRAMEWORK: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../base/framewo
 /// The engine's layouts and `more`.
 fn records(more: &str) -> RecordDb {
     let mut db = RecordDb::new();
-    sf_ui::register_kinds(&mut db).unwrap();
+    ol_ui::register_kinds(&mut db).unwrap();
     let source = db.add_source("test", &[]);
     for text in [std::fs::read_to_string(FRAMEWORK).unwrap(), format!("[{more}]")] {
         let outcome = apply_record_file(&mut db, source, &text, RecordFormat::Ron).unwrap();
@@ -34,7 +34,7 @@ fn boxes(ui: &mut Ui) -> Vec<Entity> {
 fn the_engines_layouts_are_usable() {
     let (layouts, issues) = talk_layouts(&records(""));
     assert!(issues.is_empty(), "{issues:?}");
-    assert!(layouts.contains_key(sf_rpg_ui::LAYOUT.default_value()), "the default is there");
+    assert!(layouts.contains_key(ol_rpg_ui::LAYOUT.default_value()), "the default is there");
 }
 
 /// The column: name, words, topics and goodbye below each other in one box, away from the person, all with room.
@@ -85,7 +85,7 @@ fn one_more_layout_is_a_file_and_switches_an_open_talk() {
     let parts = |ui: &Ui| TalkPart::ALL.map(|p| dialogue(ui, root).1.placed(p));
     let (before, focus) = (parts(&ui), ui.focus());
     assert!(ui.world().resource::<TalkLayouts>().person() < 0.0, "the person at the left");
-    let mut tunables = ui.world_mut().resource_mut::<sf_tunables_bevy::Tunables>();
+    let mut tunables = ui.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
     let id = tunables.id("ui.dialogue.layout").expect("the screens register it");
     tunables.set_text(id, "harbour").unwrap();
     ui.frames(4);

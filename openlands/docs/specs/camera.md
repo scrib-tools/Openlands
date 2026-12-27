@@ -1,8 +1,8 @@
 # Camera: third person, first person, framed moves, comfort
 
-Status: **draft, awaiting owner review (R11b, 2026-10-19).** Rig math built 2026-10-21 (`sf_camera`,
+Status: **draft, awaiting owner review (R11b, 2026-10-19).** Rig math built 2026-10-21 (`ol_camera`,
 see "As built (rig math)" at the end, which wins where it differs); Bevy shell built 2026-10-23
-(`sf_camera_bevy`, "As built (D1 shell)"); the game still has to wire it in place of its fly camera. Crates: `sf_camera` (Bevy-free rig math, new), `sf_camera_bevy` (thin plugin, new).
+(`ol_camera_bevy`, "As built (D1 shell)"); the game still has to wire it in place of its fly camera. Crates: `ol_camera` (Bevy-free rig math, new), `ol_camera_bevy` (thin plugin, new).
 Sources: `../research/animation/11-tradeoffs.md` §5-6 and "Decisions"; R2 §5-7, R5 §4, R6 §5, §9,
 R7 §2, R8 §1.4, §2-3. Companion: [action.md](action.md).
 
@@ -30,7 +30,7 @@ R7 §2, R8 §1.4, §2-3. Companion: [action.md](action.md).
   the target, eased, pitch by the height gap within limits; a lock press with no target recentres
   (R6 §5). **Re-acquire on landing**: if a traversal broke the lock, the same target is offered
   back for a short time after touchdown if still in range.
-- **Close-combat aids** (R8 adapt): off-screen attacker indicators; these are UI, fed by `sf_ai`
+- **Close-combat aids** (R8 adapt): off-screen attacker indicators; these are UI, fed by `ol_ai`
   later.
 
 ## First person
@@ -45,7 +45,7 @@ R7 §2, R8 §1.4, §2-3. Companion: [action.md](action.md).
   `ease` time, and `ignore_look` windows (action.md `look`). Hanging limits the look-down;
   a mantle limits yaw to the lip direction. Limits release eased. Built for attacks 2026-11-10
   (combat.md "C4b"): `MoveRule.look` holds until a `Cancel(Move)` window opens;
-  `sf_camera_bevy::follow_move_look` writes `PlayerCamera::look_limits` centred on the followed
+  `ol_camera_bevy::follow_move_look` writes `PlayerCamera::look_limits` centred on the followed
   body's gameplay yaw (the square-up yaw plus `Turn`-window turns: the arms hang off the body, so
   a fixed entry yaw would let the view drift off them). **The clamp is in the look accumulator**
   (`update_look`), the one producer of `Command.view` (the sampler copies it): gameplay and a co-op
@@ -96,7 +96,7 @@ From XAG 117 and DL/ME practice (R7 §2.2, R8 §1.4):
 
 ### Player view settings (built 2026-12-22)
 
-`sf_camera::player`: tunables `camera.look.mouse_sensitivity`, `.stick_sensitivity` (factors on `camera.look.mouse_rad_per_count` and
+`ol_camera::player`: tunables `camera.look.mouse_sensitivity`, `.stick_sensitivity` (factors on `camera.look.mouse_rad_per_count` and
 `.stick_rad_per_s`), `camera.look.invert_y`, `camera.fov_deg`. An options row named after one sets it; the host writes them to
 `LookInput` and `ComfortSettings::fov_world`. Mouse counts carry no frame time, a stick does; the sign of up is on the look action, so
 one switch covers every device. (decided by the agents, owner to confirm; source `OpenMW` 5ce1fd46: `openmw_settings_window.layout`,
@@ -114,11 +114,11 @@ One writer of the lens: `CameraSystems::Fov` (`Update`, feature `projection`, on
 
 ## Verification
 
-- Unit (`sf_camera`): collision push-in never puts the eye inside a static; look limits hold and
+- Unit (`ol_camera`): collision push-in never puts the eye inside a static; look limits hold and
   ease; lock-on acquire/break hysteresis; re-acquire after a traversal.
 - Gameplay isolation: a scripted command stream produces identical `ActionState` per tick with the
   camera in third person, first person, and absent (headless).
-- Visual checks (bevyrrowind `docs/visual-checks.md`): CAM-1 third-person orbit, collision and
+- Visual checks (scrib `docs/visual-checks.md`): CAM-1 third-person orbit, collision and
   lock-on on `ledges` and `seats-doors`; CAM-2 first-person mantle, hang and sit with look limits.
 
 ## Industry comparison
@@ -143,8 +143,8 @@ One writer of the lens: `CameraSystems::Fov` (`Update`, feature `projection`, on
 - **`smooth-bevy-cameras`, `bevy_third_person_camera`**: Bevy ECS plugins that own input and
   `Transform`, so not usable in a Bevy-free core with a command-driven look; their collision (where
   present) is not our `GroundProbe`. Not adopted.
-- Reused in-house: `sf_anim::spring` (Holden's critically damped spring and damper) and
-  `sf_controller`'s `GroundProbe` + `ProbeQuery::sphere` (same statics and terrain as the mover).
+- Reused in-house: `ol_anim::spring` (Holden's critically damped spring and damper) and
+  `ol_controller`'s `GroundProbe` + `ProbeQuery::sphere` (same statics and terrain as the mover).
 
 ## Open questions
 
@@ -152,8 +152,8 @@ None beyond action.md open question 3.
 
 ## As built (rig math, 2026-10-21)
 
-`crates/sf_camera` (Bevy-free; deps glam, serde, `sf_anim` (springs), `sf_controller` (probe),
-`sf_coords`; not `sf_action`, which changes daily: the shell maps modes and ids). Frame-rate
+`crates/ol_camera` (Bevy-free; deps glam, serde, `ol_anim` (springs), `ol_controller` (probe),
+`ol_coords`; not `ol_action`, which changes daily: the shell maps modes and ids). Frame-rate
 presentation: every function takes the frame `dt`; nothing here is saved or replicated except
 `LockTimers`. Tests: `src/tests.rs` (16).
 - **`Look`** (yaw about +Y, 0 faces +Z, pitch up; same as `ViewDir`): `forward`, `right`,
@@ -172,7 +172,7 @@ presentation: every function takes the frame `dt`; nothing here is saved or repl
   itself (zoom, mode distance, already eased by the rig) is followed exactly (fix 2026-10-23:
   easing the length smoothed those twice and made them frame-rate dependent). `fade` is a
   smoothstep of the arm length for the body's dither.
-- **Lock-on** (target in `sf_action`, math here): `acquire` (cone + range + LOS, score mixes
+- **Lock-on** (target in `ol_action`, math here): `acquire` (cone + range + LOS, score mixes
   angle and distance), `switch_target` (smallest yaw step to a side), `LockTimers` (serde, kept
   with the target: `check` breaks past `break_range` > `acquire_range`, on a lost target, or
   after `los_timeout` without LOS; `break_for_traversal` / `touchdown` / `reacquire` offer the
@@ -186,14 +186,14 @@ presentation: every function takes the frame `dt`; nothing here is saved or repl
   body FOV, centre dot, motion blur, `ViewChoice`); `TraumaShake` (trauma decays linearly, shake =
   trauma² x hashed smooth noise, rotation only, compose as `look.rotation() * shake`).
 
-Next: `sf_camera_bevy` (D1 shell: look from `bevy_enhanced_input`, candidates and LOS from the
-world, dither fade, CAM-1 check); `sf_action` gains the lock target + `LockTimers` + a
+Next: `ol_camera_bevy` (D1 shell: look from `bevy_enhanced_input`, candidates and LOS from the
+world, dither fade, CAM-1 check); `ol_action` gains the lock target + `LockTimers` + a
 `breaks_lock` rule field (E2); the first-person eye track arrives with D2.
 
 ## As built (D1 shell, 2026-10-23)
 
-`crates/sf_camera_bevy` (deps: `bevy_app/ecs/math/time/transform`, `bevy_enhanced_input`,
-`big_space`, `sf_camera`, `sf_action(_bevy)`, `sf_controller`, `sf_coords`; feature `projection`
+`crates/ol_camera_bevy` (deps: `bevy_app/ecs/math/time/transform`, `bevy_enhanced_input`,
+`big_space`, `ol_camera`, `ol_action(_bevy)`, `ol_controller`, `ol_coords`; feature `projection`
 adds `bevy_camera` to write the field of view; on in the workspace). Tests: `src/tests.rs` (13, headless, `MinimalPlugins`
 parts + the action shell on the camera level's statics).
 - **Entities.** A camera entity carries `PlayerCamera { follow, params: CameraParams, settings:
@@ -201,8 +201,8 @@ parts + the action shell on the camera level's statics).
   `ActionBody` (with `PlayerInput`, its commands get the look). `PlayerCamera::pose()` is the pose
   written last (`CameraPose`: eye, rotation, look, view, mode, arm length, blocked, fade, locked
   target) for the body's dither, a centre dot or audio.
-- **`SfCameraPlugin<G>`**, `G` the ground probe resource of `SfActionPlugin<G>`: the arm is cast
-  against the mover's own collision (`sf_physics_bevy::Physics`, rapier shape casts, in the game;
+- **`OlCameraPlugin<G>`**, `G` the ground probe resource of `OlActionPlugin<G>`: the arm is cast
+  against the mover's own collision (`ol_physics_bevy::Physics`, rapier shape casts, in the game;
   a level's `StaticWorld` in tests). Not avian: physics is rapier (§10 2026-10-12), so avian
   colliders would be a second, empty collision world; an avian host plugs in by implementing
   `GroundProbe` over avian's `SpatialQuery`. No `G` resource: no collision.
@@ -213,7 +213,7 @@ parts + the action shell on the camera level's statics).
   person free: `Look::turned` within the orbit pitch limits (+ `recentre_behind` when
   `auto_camera`); first person: `FirstPersonLook` with the move's limits; locked: input ignored.
   The look goes to `sampler.set_view`, and the move stick is **resolved against the look's yaw**
-  here (camera-relative movement: `sf_action_bevy`'s gather writes the raw stick, this overwrites
+  here (camera-relative movement: `ol_action_bevy`'s gather writes the raw stick, this overwrites
   it; without a camera the stick stays world XZ).
 - **`CameraSystems::Rig`** (`PostUpdate`, before `TransformSystems::Propagate` and `big_space`'s
   recentering): body = `frame_origin + Transform` (the interpolated, corrected drawn root);
@@ -226,7 +226,7 @@ parts + the action shell on the camera level's statics).
   the host); the target needs `Lockable { aim_height }`. Framing runs in the rig pass on this
   frame's drawn bodies (`locked_look`, eased by `framing_halflife`), and that look is what the next
   ticks carry. Third person only (first person is soft aim). Acquisition, switching and breaks stay
-  with the owner (`sf_camera::lockon`).
+  with the owner (`ol_camera::lockon`).
 - **View toggle** is an instant cut (`OrbitRig`/`ArmCollision` reset) that keeps the aim (pitch
   clamped into the orbit range on the way back to third person). **Zoom** is a factor
   (`ZoomParams`: 0.5..1.5, 0.1 per step) on every mode distance, eased by `distance_halflife`.
@@ -240,7 +240,7 @@ parts + the action shell on the camera level's statics).
   lock-on and a shake at 30/60/144 fps keeps the eye within 2.3 mm and the rotation within 0.04° of
   60 fps over 4 s (gate 5 mm / 0.1°); 1000 km out on a `big_space` grid the camera cell and arm are
   exact.
-- **Test level** `crates/sf_level/tests/levels/camera.ron`: a 2 m corridor with a 2.1 m ceiling over
+- **Test level** `crates/ol_level/tests/levels/camera.ron`: a 2 m corridor with a 2.1 m ceiling over
   its north half, a 0.4 m pillar, open floor and a lock-on post; spawns `corridor`, `ceiling`,
   `pillar`, `open`. The game copies it to its `levels/` for CAM-1.
 - Not built: the near-geometry dither (only `fade` is output), first-person render bodies (D2),
@@ -254,7 +254,7 @@ to 0 m on the 1.5 m box jumped from close. Fix (Souls/Uncharted-style anticipati
 `OrbitRig::set_lead(h)` raises the pivot target `h` m; the shell passes how far `ActionBody::warp_target` (new getter)
 is above the drawn root, so the target sits at the top's height for the whole climb and the vertical spring eases the
 rise. The teleport check is now the frame's unexplained jump (minus any lead change), not the accumulated lag, so a
-2.5 m climb lead eases in. Collision is unchanged (walls still push in at once). Tests: `sf_camera`
-`a_traversal_lead_eases_in_and_never_teleports`; `sf_camera_bevy` `tests_mantle` (box ledge + Warp + camera:
+2.5 m climb lead eases in. Collision is unchanged (walls still push in at once). Tests: `ol_camera`
+`a_traversal_lead_eases_in_and_never_teleports`; `ol_camera_bevy` `tests_mantle` (box ledge + Warp + camera:
 arm > 1 m through 1 m / 1.5 m mantles at level and downward looks; measurements `camera_mantle_sweep`: before 0.00 m
 min arm on 1.5 m from <= 0.85 m out, after 3.23 m; steep upward looks 2.14 m once the lip is between, as when standing).

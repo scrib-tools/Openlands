@@ -19,7 +19,7 @@ use std::thread;
 use std::time::Duration;
 
 use rayon::prelude::*;
-use sf_bake::{BakeError, Baker, Digest, Inputs, PlanCx, ProductKey, RunCx, Step, Store};
+use ol_bake::{BakeError, Baker, Digest, Inputs, PlanCx, ProductKey, RunCx, Step, Store};
 
 /// Files `f<n>`; fingerprints of `slow*` files take a little while, so the
 /// worker that plans a product waits on the stolen half of its `par_iter`.
@@ -39,19 +39,19 @@ impl Inputs for Files {
     }
 }
 
-/// What happened, for the watchdog's report. With `SF_BAKE_STACKS=1`, also
+/// What happened, for the watchdog's report. With `OL_BAKE_STACKS=1`, also
 /// each worker's stack at its last `plan` (diagnosis only: slow).
 #[derive(Default)]
 struct Log(Mutex<Vec<String>>, Mutex<BTreeMap<String, String>>);
 impl Log {
     fn note(&self, event: String) {
         let t = rayon::current_thread_index().map_or_else(|| "main".to_owned(), |i| format!("t{i}"));
-        if event.starts_with("plan") && std::env::var_os("SF_BAKE_STACKS").is_some() {
+        if event.starts_with("plan") && std::env::var_os("OL_BAKE_STACKS").is_some() {
             let frames: Vec<String> = std::backtrace::Backtrace::force_capture()
                 .to_string()
                 .lines()
                 .map(str::trim)
-                .filter(|l| l.contains("sf_bake::") || l.contains("get_or_init") || l.contains("steal") || l.contains("join_context"))
+                .filter(|l| l.contains("ol_bake::") || l.contains("get_or_init") || l.contains("steal") || l.contains("join_context"))
                 .map(str::to_owned)
                 .collect();
             self.1.lock().unwrap_or_else(PoisonError::into_inner).insert(t.clone(), format!("{event}

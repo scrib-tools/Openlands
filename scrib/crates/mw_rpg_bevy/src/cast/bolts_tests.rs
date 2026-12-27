@@ -13,23 +13,23 @@ use mw_game_core::player::PlayerBody;
 use mw_player_bevy::combat::ReadiedCast;
 use mw_walkers_bevy::physics::Dead;
 use mw_walkers_bevy::walkers::ActorSpace;
-use sf_action::{ActionState, CharacterId, CharacterParams, RuleKey, TagId};
-use sf_action_bevy::{ActionBody, ActionCharacter};
-use sf_character_bevy::Character;
-use sf_combat::projectile::{Impacts, Launch, PROJECTILE_KIND, ProjectileSpec};
-use sf_combat_bevy::projectile::{LaunchProjectile, ProjectileTokens, Projectiles, SfProjectilePlugin};
-use sf_combat_bevy::{CastCue, CastMoment, CombatSystems};
-use sf_controller::{GroundHit, GroundProbe, Locomotion, MoverParams, ProbeQuery, SurfaceId, forward};
-use sf_controller_bevy::Mover;
-use sf_coords::WorldPos;
-use sf_effects_bevy::sf_effects::EffectOp;
-use sf_effects_bevy::{EffectCommand, Effects};
-use sf_records::{RecordDb, RecordFormat, RecordId};
-use sf_rpg::PlayerId;
-use sf_stats_bevy::StatSystems;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_world::{Location, WorldspaceId};
-use sf_world_bevy::{ActiveWorldspace, TravelArrived};
+use ol_action::{ActionState, CharacterId, CharacterParams, RuleKey, TagId};
+use ol_action_bevy::{ActionBody, ActionCharacter};
+use ol_character_bevy::Character;
+use ol_combat::projectile::{Impacts, Launch, PROJECTILE_KIND, ProjectileSpec};
+use ol_combat_bevy::projectile::{LaunchProjectile, ProjectileTokens, Projectiles, OlProjectilePlugin};
+use ol_combat_bevy::{CastCue, CastMoment, CombatSystems};
+use ol_controller::{GroundHit, GroundProbe, Locomotion, MoverParams, ProbeQuery, SurfaceId, forward};
+use ol_controller_bevy::Mover;
+use ol_coords::WorldPos;
+use ol_effects_bevy::ol_effects::EffectOp;
+use ol_effects_bevy::{EffectCommand, Effects};
+use ol_records::{RecordDb, RecordFormat, RecordId};
+use ol_rpg::PlayerId;
+use ol_stats_bevy::StatSystems;
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_world::{Location, WorldspaceId};
+use ol_world_bevy::{ActiveWorldspace, TravelArrived};
 
 use super::CastRequest;
 use super::bolts::{BoltSettings, BoltsInFlight, DEFAULT_BOLT};
@@ -90,7 +90,7 @@ impl Rig {
     pub(super) fn over<G: GroundProbe + Resource + Default>(spell: &str, rat: Vec3) -> Self {
         let mut app = app();
         switch(&mut app, true);
-        app.add_plugins(SfProjectilePlugin::<G>::default()).init_resource::<G>().insert_resource(ActiveWorldspace(Some(space("here"))));
+        app.add_plugins(OlProjectilePlugin::<G>::default()).init_resource::<G>().insert_resource(ActiveWorldspace(Some(space("here"))));
         // The game's order of the layers (`mw_player_bevy::vitals`): a cycle with the bolts' systems would panic here.
         app.configure_sets(FixedUpdate, (StatSystems::Apply.before(CombatSystems::Stats), StatSystems::Combat.after(CombatSystems::Step)));
         let hero = player(&mut app);
@@ -365,7 +365,7 @@ fn saved(text: &str) -> LiveRecords {
     db.register_serde::<ProjectileSpec>(PROJECTILE_KIND).unwrap();
     let source = db.add_source("base", &[]);
     for text in [&mw_base::GAME.text("records/projectiles.ron"), text] {
-        let outcome = sf_records::apply_record_file(&mut db, source, text, RecordFormat::Ron).unwrap();
+        let outcome = ol_records::apply_record_file(&mut db, source, text, RecordFormat::Ron).unwrap();
         assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
     }
     LiveRecords(Arc::new(db))

@@ -2,25 +2,25 @@
 //! name. The player's value is kept in the profile by the settings store and written to the tunable at `User`, live.
 
 use bevy_app::{App, Plugin};
-use sf_records::{RecordDb, RecordFormat};
-use sf_ui::UiRegistry;
-use sf_ui_bevy::TunableRowsPlugin;
+use ol_records::{RecordDb, RecordFormat};
+use ol_ui::UiRegistry;
+use ol_ui_bevy::TunableRowsPlugin;
 
 /// Benchmarks and screenshots insert it: the kept values stay off at start.
-pub use sf_ui_bevy::IgnoreKeptOptions;
+pub use ol_ui_bevy::IgnoreKeptOptions;
 
 /// The tunables of the menu's background, for the game catalog.
-pub use sf_ui::BACKDROP_TUNABLES;
+pub use ol_ui::BACKDROP_TUNABLES;
 /// The tunables of the main menu, for the game catalog.
-pub use sf_ui::MAIN_MENU_TUNABLES;
+pub use ol_ui::MAIN_MENU_TUNABLES;
 /// The tunables of the first start's bar and time left, for the game catalog.
-pub use sf_ui::progress::PROGRESS_TUNABLES;
+pub use ol_ui::progress::PROGRESS_TUNABLES;
 /// The switch of the start page, for the game catalog.
 pub use mw_boot_bevy::first_start::TUNABLES as SETUP_TUNABLES;
 /// The tunables of the start page, for the game catalog.
-pub use sf_ui_screens::START_TUNABLES;
+pub use ol_ui_screens::START_TUNABLES;
 /// The tunables of the theme, for the game catalog.
-pub use sf_ui::{SIZE_TUNABLES, THEME_TUNABLES};
+pub use ol_ui::{SIZE_TUNABLES, THEME_TUNABLES};
 
 /// The rows' file in the game's base.
 const FILE: &str = "ui/options.ron";
@@ -32,16 +32,16 @@ const FILE: &str = "ui/options.ron";
 #[must_use]
 pub fn registry() -> UiRegistry {
     let mut db = RecordDb::new();
-    sf_ui::register_kinds(&mut db).expect("UI record kinds register");
-    let base = db.add_source("bevyrrowind", &[]);
-    let outcome = sf_records::apply_record_file(&mut db, base, &mw_base::GAME.text(FILE), RecordFormat::Ron).expect("option rows");
+    ol_ui::register_kinds(&mut db).expect("UI record kinds register");
+    let base = db.add_source("scrib", &[]);
+    let outcome = ol_records::apply_record_file(&mut db, base, &mw_base::GAME.text(FILE), RecordFormat::Ron).expect("option rows");
     assert!(outcome.errors.is_empty(), "option rows: {:?}", outcome.errors);
     let (registry, conflicts) = UiRegistry::build(&db);
     assert!(conflicts.is_empty(), "option rows: {conflicts:?}");
     registry
 }
 
-/// Adds the game's rows to the options screen and keeps their tunables at the player's values (`sf_ui_bevy::tunable_rows`).
+/// Adds the game's rows to the options screen and keeps their tunables at the player's values (`ol_ui_bevy::tunable_rows`).
 pub struct PlayerOptionsPlugin;
 
 impl Plugin for PlayerOptionsPlugin {
@@ -52,10 +52,10 @@ impl Plugin for PlayerOptionsPlugin {
 
 #[cfg(test)]
 mod tests {
-    use sf_tunables_bevy::{Tunables, TunablesAppExt, Value};
-    use sf_ui::{SettingValue, SettingsStore};
-    use sf_ui_bevy::{UiRegistryRes, UiSettingsStore};
-    use sf_ui_screens::InventoryGridStyle;
+    use ol_tunables_bevy::{Tunables, TunablesAppExt, Value};
+    use ol_ui::{SettingValue, SettingsStore};
+    use ol_ui_bevy::{UiRegistryRes, UiSettingsStore};
+    use ol_ui_screens::InventoryGridStyle;
 
     use super::*;
 
@@ -63,31 +63,31 @@ mod tests {
     #[test]
     fn the_item_size_option_reaches_the_grid() {
         let mut app = App::new();
-        app.add_plugins(sf_tunables_bevy::TunablesPlugin);
+        app.add_plugins(ol_tunables_bevy::TunablesPlugin);
         crate::inventory_ui::bind_camera_settings(&mut app);
         crate::feel::add(&mut app);
         // The player crate registers these in the game.
-        app.register_tunables(sf_camera::edges::TUNABLES).register_tunables(sf_camera::player::TUNABLES).register_tunables(sf_camera::feel::TUNABLES).register_tunables(sf_combat::ALL_TUNABLES).register_tunables(sf_save_bevy::TUNABLES)
+        app.register_tunables(ol_camera::edges::TUNABLES).register_tunables(ol_camera::player::TUNABLES).register_tunables(ol_camera::feel::TUNABLES).register_tunables(ol_combat::ALL_TUNABLES).register_tunables(ol_save_bevy::TUNABLES)
             .register_tunables(BACKDROP_TUNABLES)
             .register_tunables(MAIN_MENU_TUNABLES)
             .register_tunables(THEME_TUNABLES)
             .register_tunables(SIZE_TUNABLES)
             .register_tunables(mw_player_bevy::combat::MW_COMBAT_TUNABLES)
-            .register_tunables(&[&sf_rpg_ui::LAYOUT])
-            .register_tunables(sf_ui::typing::TYPING_TUNABLES)
-            .register_tunables(sf_skin_bevy::TUNABLES)
-            .register_tunables(sf_sky_bevy::sf_sky::glare::TUNABLES)
-            .register_tunables(sf_ui::HUD_TUNABLES);
+            .register_tunables(&[&ol_rpg_ui::LAYOUT])
+            .register_tunables(ol_ui::typing::TYPING_TUNABLES)
+            .register_tunables(ol_skin_bevy::TUNABLES)
+            .register_tunables(ol_sky_bevy::ol_sky::glare::TUNABLES)
+            .register_tunables(ol_ui::HUD_TUNABLES);
         let empty = UiRegistry::build(&RecordDb::new()).0;
         app.insert_resource(UiSettingsStore(SettingsStore::new(&empty))).insert_resource(UiRegistryRes(empty));
         app.add_plugins(PlayerOptionsPlugin);
         app.finish();
         app.cleanup();
         app.update();
-        let words = mw_base::GAME.text("l10n/en/bevyrrowind.ftl");
+        let words = mw_base::GAME.text("l10n/en/scrib.ftl");
         for d in registry().settings().filter(|d| d.source.is_some()) {
             let tunable = app.world().resource::<Tunables>().id(d.id.as_str()).is_some();
-            assert_eq!(tunable, d.def.kind != sf_ui::records::SettingKind::Action, "{}", d.id.as_str());
+            assert_eq!(tunable, d.def.kind != ol_ui::records::SettingKind::Action, "{}", d.id.as_str());
             for key in [Some(&d.def.label), d.def.description.as_ref()].into_iter().flatten() {
                 assert!(words.contains(&format!("\n{key} = ")), "{key}");
             }
@@ -122,9 +122,9 @@ mod tests {
     #[test]
     fn a_measured_run_ignores_the_kept_options() {
         let fov = |measured: bool, picked: Option<f64>| {
-            let name = sf_camera::player::FOV_DEG.name();
+            let name = ol_camera::player::FOV_DEG.name();
             let mut app = App::new();
-            app.add_plugins(sf_tunables_bevy::TunablesPlugin).register_tunables(sf_camera::player::TUNABLES);
+            app.add_plugins(ol_tunables_bevy::TunablesPlugin).register_tunables(ol_camera::player::TUNABLES);
             let mut store = SettingsStore::new(&registry());
             store.set(name, SettingValue::Float(100.0)).unwrap();
             app.insert_resource(UiSettingsStore(store)).insert_resource(UiRegistryRes(UiRegistry::build(&RecordDb::new()).0));
@@ -141,9 +141,9 @@ mod tests {
             }
             app.update();
             let t = app.world().resource::<Tunables>();
-            t.read(t.id_of(&sf_camera::player::FOV_DEG).unwrap())
+            t.read(t.id_of(&ol_camera::player::FOV_DEG).unwrap())
         };
-        let default = sf_camera::player::FOV_DEG.default_value();
+        let default = ol_camera::player::FOV_DEG.default_value();
         assert!((fov(false, None) - 100.0).abs() < 1e-6);
         assert!((fov(true, None) - default).abs() < 1e-6);
         assert!((fov(true, Some(60.0)) - 60.0).abs() < 1e-6);
@@ -154,9 +154,9 @@ mod tests {
     fn the_autosave_options_reach_the_save_plugin() {
         use std::time::Duration;
 
-        use sf_save_bevy::{Autosave, INTERVAL_MIN, ON_EXIT, ON_REST, ON_TRAVEL, SaveOnExit, SfSavePlugin};
+        use ol_save_bevy::{Autosave, INTERVAL_MIN, ON_EXIT, ON_REST, ON_TRAVEL, SaveOnExit, OlSavePlugin};
         let mut app = App::new();
-        app.add_plugins((sf_tunables_bevy::TunablesPlugin, SfSavePlugin::default()));
+        app.add_plugins((ol_tunables_bevy::TunablesPlugin, OlSavePlugin::default()));
         let empty = UiRegistry::build(&RecordDb::new()).0;
         app.insert_resource(UiSettingsStore(SettingsStore::new(&empty))).insert_resource(UiRegistryRes(empty));
         app.add_plugins(PlayerOptionsPlugin);
@@ -193,7 +193,7 @@ mod tests {
         const RULES: &str = mw_combat::modern::RULES.name();
         const SLIDER: &str = mw_combat::classic::DIFFICULTY.name();
         let mut app = App::new();
-        app.add_plugins(sf_tunables_bevy::TunablesPlugin).register_tunables(sf_combat::ALL_TUNABLES).register_tunables(mw_player_bevy::combat::MW_COMBAT_TUNABLES);
+        app.add_plugins(ol_tunables_bevy::TunablesPlugin).register_tunables(ol_combat::ALL_TUNABLES).register_tunables(mw_player_bevy::combat::MW_COMBAT_TUNABLES);
         app.init_resource::<CombatTuning>().init_resource::<ModernRules>().add_systems(bevy_app::Update, read_tunables);
         let empty = UiRegistry::build(&RecordDb::new()).0;
         app.insert_resource(UiSettingsStore(SettingsStore::new(&empty))).insert_resource(UiRegistryRes(empty));
@@ -206,7 +206,7 @@ mod tests {
         let slider = rows.settings().find(|d| d.id.as_str() == SLIDER).expect("its row");
         let shown = |app: &App| {
             let store = &app.world().resource::<UiSettingsStore>().0;
-            sf_ui::evaluate(&slider.def.visible_if, &|key: &str| store.get(key).cloned(), &|_: &str| true, "")
+            ol_ui::evaluate(&slider.def.visible_if, &|key: &str| store.get(key).cloned(), &|_: &str| true, "")
         };
         assert_eq!((rules(&app), shown(&app)), ((RuleSet::Morrowind, 0.0), true));
         let store = &app.world().resource::<UiSettingsStore>().0;
@@ -226,9 +226,9 @@ mod tests {
     /// "Sun glare": both rows start at the tunables' defaults, today's look; the slider is there while the switch is on, and both reach the tunables.
     #[test]
     fn the_sun_glare_options_reach_the_glow() {
-        use sf_sky_bevy::sf_sky::glare::{GLOW_ENABLED, GLOW_STRENGTH, TUNABLES};
+        use ol_sky_bevy::ol_sky::glare::{GLOW_ENABLED, GLOW_STRENGTH, TUNABLES};
         let mut app = App::new();
-        app.add_plugins(sf_tunables_bevy::TunablesPlugin).register_tunables(TUNABLES);
+        app.add_plugins(ol_tunables_bevy::TunablesPlugin).register_tunables(TUNABLES);
         let empty = UiRegistry::build(&RecordDb::new()).0;
         app.insert_resource(UiSettingsStore(SettingsStore::new(&empty))).insert_resource(UiRegistryRes(empty));
         app.add_plugins(PlayerOptionsPlugin);
@@ -239,7 +239,7 @@ mod tests {
         let slider = rows.settings().find(|d| d.id.as_str() == GLOW_STRENGTH.name()).expect("its row");
         let state = |app: &App| {
             let (store, t) = (&app.world().resource::<UiSettingsStore>().0, app.world().resource::<Tunables>());
-            let shown = sf_ui::evaluate(&slider.def.visible_if, &|key: &str| store.get(key).cloned(), &|_: &str| true, "");
+            let shown = ol_ui::evaluate(&slider.def.visible_if, &|key: &str| store.get(key).cloned(), &|_: &str| true, "");
             (t.read(t.id_of(&GLOW_ENABLED).unwrap()), t.read(t.id_of(&GLOW_STRENGTH).unwrap()), shown)
         };
         assert_eq!(state(&app), (true, 1.0, true));
@@ -260,13 +260,13 @@ mod tests {
     #[test]
     fn the_edge_options_reach_their_strengths() {
         let mut app = App::new();
-        app.add_plugins(sf_tunables_bevy::TunablesPlugin).register_tunables(sf_camera::edges::TUNABLES);
+        app.add_plugins(ol_tunables_bevy::TunablesPlugin).register_tunables(ol_camera::edges::TUNABLES);
         let empty = UiRegistry::build(&RecordDb::new()).0;
         app.insert_resource(UiSettingsStore(SettingsStore::new(&empty))).insert_resource(UiRegistryRes(empty));
         app.add_plugins(PlayerOptionsPlugin);
         app.finish();
         app.cleanup();
-        for def in [&sf_camera::edges::SPRINT, &sf_camera::edges::HURT, &sf_camera::edges::HIDDEN] {
+        for def in [&ol_camera::edges::SPRINT, &ol_camera::edges::HURT, &ol_camera::edges::HIDDEN] {
             let read = |app: &App| {
                 let t = app.world().resource::<Tunables>();
                 t.read(t.id_of(def).unwrap())

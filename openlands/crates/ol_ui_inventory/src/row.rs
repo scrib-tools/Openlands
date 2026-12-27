@@ -1,7 +1,7 @@
 //! The row view-model (`inventory.item`).
 
-use sf_rpg::{ItemStack, RecordId, StackId};
-use sf_ui::{UiValue, ViewModel};
+use ol_rpg::{ItemStack, RecordId, StackId};
+use ol_ui::{UiValue, ViewModel};
 
 use crate::catalog::ItemInfo;
 

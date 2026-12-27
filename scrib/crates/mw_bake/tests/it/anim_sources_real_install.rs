@@ -6,8 +6,8 @@
 //! Sanity only (rule 5); the numbers come from the ignored measurement tests
 //! (`-- --ignored --nocapture`).
 //! Skips (passes) without a Morrowind install or the library file
-//! (`BEVYRROWIND_ANIM_SOURCES`, default `<repo>/animation packs`, then the bundled
-//! `bevyrrowind/assets/animation/quaternius`).
+//! (`SCRIB_ANIM_SOURCES`, default `<repo>/animation packs`, then the bundled
+//! `scrib/assets/animation/quaternius`).
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -19,13 +19,13 @@ use mw_bake::anim::{self, ActorAnimSet, ActorSets, AnimBakeReport};
 use mw_bake::sources::AnimSources;
 use mw_graphs::{HUMANOID_SETS, Template};
 use mw_install::MorrowindInstall;
-use sf_anim::steps::{ANIM_COOK, ANIM_RETARGET, SKELETON_COOK, anim_subject, retarget_subject};
-use sf_anim::{Clip, ContactKind, LocalPose, Skeleton};
-use sf_anim_graph::CompiledGraph;
-use sf_anim_graph::steps::{ANIMGRAPH_COMPILE, graph_subject};
-use sf_bake::{Baker, ProductKey, Store};
-use sf_character::{HumanoidBone as B, RigMap};
-use sf_vfs::Vfs;
+use ol_anim::steps::{ANIM_COOK, ANIM_RETARGET, SKELETON_COOK, anim_subject, retarget_subject};
+use ol_anim::{Clip, ContactKind, LocalPose, Skeleton};
+use ol_anim_graph::CompiledGraph;
+use ol_anim_graph::steps::{ANIMGRAPH_COMPILE, graph_subject};
+use ol_bake::{Baker, ProductKey, Store};
+use ol_character::{HumanoidBone as B, RigMap};
+use ol_vfs::Vfs;
 
 const SLOT: &str = "traverse.mantle.waist";
 const REFERENCE: &str = "quaternius_ual2:ClimbUp_1m";
@@ -118,7 +118,7 @@ fn model_at(skeleton: &Skeleton, clip: &Clip, t: f32) -> Vec<Affine3A> {
     model_of(skeleton, &pose.to_vec())
 }
 
-fn model_of(skeleton: &Skeleton, local: &[sf_anim::Trs]) -> Vec<Affine3A> {
+fn model_of(skeleton: &Skeleton, local: &[ol_anim::Trs]) -> Vec<Affine3A> {
     let mut out: Vec<Affine3A> = Vec::with_capacity(local.len());
     for (j, t) in local.iter().enumerate() {
         let m = t.to_affine();
@@ -251,7 +251,7 @@ fn measure_mantle(s: &Setup) {
     let dir = tempfile::tempdir().unwrap();
     let (_, baker) = bake(s, dir.path(), &s.sources);
     let source = skeleton(&baker, &s.file);
-    let (mut source_map, map_report) = sf_character::auto_map(&source);
+    let (mut source_map, map_report) = ol_character::auto_map(&source);
     source_map.auto_align(&source);
     println!("source rig: {} bones mapped, clean {}", source_map.bones.len(), map_report.is_clean());
     let source_clip = Clip::from_bytes(&bytes(&baker, &ProductKey::new(ANIM_COOK, anim_subject(&s.file, &s.file, s.reference)))).unwrap();

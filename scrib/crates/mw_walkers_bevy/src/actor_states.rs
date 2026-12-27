@@ -1,21 +1,21 @@
-//! The player's lasting states as concerns NPCs notice (`AI28b`; `sf_ai_bevy::actor_concerns`): each fixed tick,
+//! The player's lasting states as concerns NPCs notice (`AI28b`; `ol_ai_bevy::actor_concerns`): each fixed tick,
 //! the player body's [`AiActorStates`] lists [`ACTOR_WEAPON_DRAWN`] while its avatar shows the weapon out (the
 //! avatar's `CharacterReadiness`, a child of the body, set by the combat stance) and [`ACTOR_SNEAKING`] while its
 //! action mode is sneak (as [`crate::visibility`] reads it). The framework raises, follows and ends the concerns
 //! from the data rows `actor.weapon_drawn` / `actor.sneaking`.
 //!
-//! **Loitering** (`AI28c`, `sf_ai_bevy::loiter`): each fixed tick the player body's [`AiOwnedNear`] lists the owned
-//! places within `ai.concern.loiter_r_m`: the resident doors (and lidded containers) of `sf_interaction_bevy`'s
+//! **Loitering** (`AI28c`, `ol_ai_bevy::loiter`): each fixed tick the player body's [`AiOwnedNear`] lists the owned
+//! places within `ai.concern.loiter_r_m`: the resident doors (and lidded containers) of `ol_interaction_bevy`'s
 //! [`Doors`] and the indexed furniture (beds, seats, breakables) of its [`InteractionIndex`], each with its owner from
 //! [`ChangeOwners`] (the CELL refs' `ANAM` owner or `CNAM` faction, `mw_interaction_bevy::owner`). A faction owner is
 //! the same group key the relation hook reads ([`group_key`]). The framework runs the clock and raises the concern.
 //!
-//! **Crowding and tailing** (`AI50`, `sf_ai_bevy::personal_space`): the player body carries [`AiPersonalSpace`], so
-//! the framework runs its clocks against every NPC ([`sf_ai_bevy::AiActor`] with a mover) and raises the concern the
+//! **Crowding and tailing** (`AI50`, `ol_ai_bevy::personal_space`): the player body carries [`AiPersonalSpace`], so
+//! the framework runs its clocks against every NPC ([`ol_ai_bevy::AiActor`] with a mover) and raises the concern the
 //! NPC it is about answers by temperament.
 //!
 //! Only the player is a sight target in the game today ([`crate::sight`]); an NPC's states join when NPCs become
-//! [`sf_ai_bevy::Perceivable`] (AI15).
+//! [`ol_ai_bevy::Perceivable`] (AI15).
 
 use std::collections::BTreeMap;
 
@@ -23,17 +23,17 @@ use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
 use mw_game_core::player::PlayerBody;
-use sf_action::Mode;
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionSystems};
-use sf_ai_bevy::{
+use ol_action::Mode;
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionSystems};
+use ol_ai_bevy::{
     ACTOR_SNEAKING, ACTOR_WEAPON_DRAWN, AiActorStates, AiPersonalSpace, AiConcernSystems, AiLoiterConfig, AiOwnedNear, OwnedPlace, group_key,
 };
-use sf_character::Readiness;
-use sf_character_bevy::CharacterReadiness;
-use sf_coords::WorldPos;
-use sf_interaction_bevy::sf_interaction::{ChangeOwner, SlotUser, TagFilter};
-use sf_interaction_bevy::{ChangeOwners, Doors, InteractionIndex};
-use sf_world::PlacementId;
+use ol_character::Readiness;
+use ol_character_bevy::CharacterReadiness;
+use ol_coords::WorldPos;
+use ol_interaction_bevy::ol_interaction::{ChangeOwner, SlotUser, TagFilter};
+use ol_interaction_bevy::{ChangeOwners, Doors, InteractionIndex};
+use ol_world::PlacementId;
 
 /// Adds the player's state report (called by [`crate::sight::add`]).
 pub fn add(app: &mut App) {

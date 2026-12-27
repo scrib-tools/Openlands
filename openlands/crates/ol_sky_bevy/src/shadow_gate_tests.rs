@@ -8,7 +8,7 @@ use bevy_camera::Camera3d;
 use bevy_ecs::prelude::*;
 use bevy_light::atmosphere::ScatteringMedium;
 use bevy_transform::components::GlobalTransform;
-use sf_sky::{SkyClock, SkySettings, SkyState, Weather};
+use ol_sky::{SkyClock, SkySettings, SkyState, Weather};
 
 use crate::shadow_budget::{DAY_GATE, DAY_GATE_CONTRAST};
 use crate::*;
@@ -27,9 +27,9 @@ fn gate_app(hour: f64, budget: PointShadowBudget, outdoors: bool) -> (App, Vec<E
     app.cleanup();
     // These tests assert stock `PointLight::shadow_maps_enabled` cube-budget behaviour.
     {
-        use sf_tunables::Type;
-        let mut tunables = app.world_mut().resource_mut::<sf_tunables_bevy::Tunables>();
-        if let Ok(id) = tunables.id_of(&sf_sky::shadow_atlas::ENABLED) {
+        use ol_tunables::Type;
+        let mut tunables = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
+        if let Ok(id) = tunables.id_of(&ol_sky::shadow_atlas::ENABLED) {
             tunables.set(id.untyped(), false.to_value()).expect("bool");
         }
     }
@@ -96,7 +96,7 @@ fn gate_is_on_by_default() {
     assert!(DAY_GATE.default_value(), "on by default (owner 2026-11-17)");
     let [off, full] = DAY_GATE_CONTRAST.default_value();
     assert!(0.0 < off && off < full && full < 1.0);
-    let mut t = sf_tunables::Tunables::default();
+    let mut t = ol_tunables::Tunables::default();
     t.register_all(SHADOW_BUDGET_TUNABLES).expect("the gate's tunables register");
 }
 
@@ -216,12 +216,12 @@ fn by_sight_a_strong_warm_lamp_holds_no_map_at_noon() {
 /// The switch works through its tunable, live.
 #[test]
 fn by_sight_is_a_live_switch() {
-    use sf_tunables::Type;
+    use ol_tunables::Type;
     let mut app = App::new();
-    app.add_plugins((sf_tunables_bevy::TunablesPlugin, ShadowQualityPlugin)).init_resource::<PointShadowBudget>();
+    app.add_plugins((ol_tunables_bevy::TunablesPlugin, ShadowQualityPlugin)).init_resource::<PointShadowBudget>();
     app.update();
     assert!(!app.world().resource::<PointShadowBudget>().contrast_gate.by_sight, "off until the owner has looked");
-    let mut tunables = app.world_mut().resource_mut::<sf_tunables_bevy::Tunables>();
+    let mut tunables = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
     let id = tunables.id_of(&DAY_GATE_BY_SIGHT).expect("registered");
     tunables.set(id.untyped(), true.to_value()).expect("bool");
     app.update();

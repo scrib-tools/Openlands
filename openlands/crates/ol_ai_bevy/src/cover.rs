@@ -1,4 +1,4 @@
-//! Cover for fighters that shoot (row `ranged-cover`; docs/specs/ranged-cover.md): [`sf_ai::cover`] on the bodies, the navmesh and
+//! Cover for fighters that shoot (row `ranged-cover`; docs/specs/ranged-cover.md): [`ol_ai::cover`] on the bodies, the navmesh and
 //! the ground probe.
 //!
 //! - **Who**: a fighter (an action character) with a [`Launcher`], in an `Engage` fight, whose style the host named
@@ -20,21 +20,21 @@ use std::collections::HashMap;
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use glam::Vec3;
-use sf_action::Tick;
-use sf_action_bevy::{ActionBody, ActionCharacter, Operated};
-use sf_ai::{CombatMethod, CoverAsk, CoverConfig, CoverDesk, CoverPhase, CoverPlace, CoverRun, CoverSeen, CoverStyleId, CoverStyles, CoverWorld, PerceptTarget};
-use sf_combat_bevy::Combatant;
-use sf_combat_bevy::npc::{NpcBrain, NpcLook, NpcSteer};
-use sf_combat_bevy::npc_shot::{HoldsFire, Launcher};
-use sf_controller::{ArrivalParams, Gait, GroundProbe, LocomotionIntent, ProbeQuery};
-use sf_controller_bevy::{Dormant, Held};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_nav::{AgentClassId, NavBackend, PolyFlags, QueryFilter};
-use sf_nav_bevy::{NavBody, NavCorridor, NavSystems};
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world::{Location, WorldspaceId};
+use ol_action::Tick;
+use ol_action_bevy::{ActionBody, ActionCharacter, Operated};
+use ol_ai::{CombatMethod, CoverAsk, CoverConfig, CoverDesk, CoverPhase, CoverPlace, CoverRun, CoverSeen, CoverStyleId, CoverStyles, CoverWorld, PerceptTarget};
+use ol_combat_bevy::Combatant;
+use ol_combat_bevy::npc::{NpcBrain, NpcLook, NpcSteer};
+use ol_combat_bevy::npc_shot::{HoldsFire, Launcher};
+use ol_controller::{ArrivalParams, Gait, GroundProbe, LocomotionIntent, ProbeQuery};
+use ol_controller_bevy::{Dormant, Held};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_nav::{AgentClassId, NavBackend, PolyFlags, QueryFilter};
+use ol_nav_bevy::{NavBody, NavCorridor, NavSystems};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world::{Location, WorldspaceId};
 
 use crate::chase::{Ways, chase_targets};
 use crate::fighter::{engage_fighters, stick_of};
@@ -43,7 +43,7 @@ use crate::sight::AiPerceptClock;
 use crate::{AiActor, AiCombat, AiDamaged, AiFlight, AiObserver, Perceivable};
 
 /// The shared metadata: gameplay, live, a guess until played.
-const fn gp<T: sf_tunables::Type>(d: Def<T>) -> Def<T> {
+const fn gp<T: ol_tunables::Type>(d: Def<T>) -> Def<T> {
     d.source(Source::Guess).scope(Scope::Dev).net(Net::Gameplay).lifetime(Lifetime::Live)
 }
 
@@ -60,7 +60,7 @@ const HL2: Source = Source::Reference("Half-Life 2, ai_tacticalservices.cpp and 
 // tunables: const (as above)
 const FEAR: Source = Source::Reference("F.E.A.R., AINode.cpp");
 
-// spec: superfargoth/docs/specs/ranged-cover.md
+// spec: openlands/docs/specs/ranged-cover.md
 pub const ENABLED: Def<bool> = gp(def!(bool "ai.cover.enabled" = false).help("Off: a fighter that shoots stands in the open, as without cover"));
 pub const NEAR_M: Def<f32> =
     meters(def!(float "ai.cover.near_m" = 5.0).range(1.0, 30.0).help("A shooter first looks for a place to hide this far from it (Half-Life 2: 4.6 m)")).source(HL2);

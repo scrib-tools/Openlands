@@ -10,14 +10,14 @@ use bevy_ecs::prelude::*;
 use bevy_log::info;
 use bevy_math::Vec3;
 use bevy_transform::components::Transform;
-use sf_coords::WorldTransform;
-use sf_interaction::{Frame, InteractableDef, InvalidReason};
-use sf_interaction_bevy::{Furniture, FurniturePivot, FurnitureRested, IndexChange, InteractionData, MotionPivot, MotionPivots, Mover, Movers, motion};
-use sf_physics_bevy::PhysicsBodySource;
-use sf_records::RecordId;
-use sf_tunables_bevy::{Id, Tunables};
-use sf_world::{IndexedPlacement, Placement, PlacementClass, PlacementId};
-use sf_world_bevy::{ActivateCx, LoadedModel, PlacementSpawner, PlacementSpawners, SpawnCx, WorldOverlay};
+use ol_coords::WorldTransform;
+use ol_interaction::{Frame, InteractableDef, InvalidReason};
+use ol_interaction_bevy::{Furniture, FurniturePivot, FurnitureRested, IndexChange, InteractionData, MotionPivot, MotionPivots, Mover, Movers, motion};
+use ol_physics_bevy::PhysicsBodySource;
+use ol_records::RecordId;
+use ol_tunables_bevy::{Id, Tunables};
+use ol_world::{IndexedPlacement, Placement, PlacementClass, PlacementId};
+use ol_world_bevy::{ActivateCx, LoadedModel, PlacementSpawner, PlacementSpawners, SpawnCx, WorldOverlay};
 use smallvec::SmallVec;
 
 use crate::FurnitureDefs;
@@ -128,7 +128,7 @@ impl ResidentFurniture {
 pub(crate) struct IndexLog(BTreeMap<(String, [i32; 3]), u32>);
 
 /// The index frame of a placement: its world transform narrowed to f32 metres (the action body's
-/// space, `sf_interaction_bevy::seat`). The scale is not applied: defs are measured on the model
+/// space, `ol_interaction_bevy::seat`). The scale is not applied: defs are measured on the model
 /// at scale 1.
 pub(crate) fn frame_of(t: &WorldTransform) -> Frame {
     Frame { translation: t.pos.to_f64().as_vec3(), rotation: t.rotation }
@@ -194,7 +194,7 @@ pub(crate) fn activated(world: &mut World, cx: &ActivateCx<'_>, placement: &Inde
     }
     world.get_resource_or_init::<ResidentFurniture>().0.insert(p.id, resident);
     if let Some(class) = movable(world, p) {
-        sf_interaction_bevy::home::adopt(world, p);
+        ol_interaction_bevy::home::adopt(world, p);
         world.get_resource_or_init::<Furniture>().list(cx.worldspace, cx.cell, p.clone(), Some(class));
     } else if by_motions(world, p)
         && let Some(mut movers) = world.get_resource_mut::<Movers>()
@@ -203,7 +203,7 @@ pub(crate) fn activated(world: &mut World, cx: &ActivateCx<'_>, placement: &Inde
     }
 }
 
-/// Whether `p` moves by the `motions` of its record (`sf_interaction_bevy::motion`): it has some, and nothing else moves
+/// Whether `p` moves by the `motions` of its record (`ol_interaction_bevy::motion`): it has some, and nothing else moves
 /// it. An item and movable furniture have a pivot at their body, a def with a door slot its leaf.
 fn by_motions(world: &mut World, p: &Placement) -> bool {
     let facts = crate::data::facts(p);
@@ -379,7 +379,7 @@ impl PlacementSpawner for FurnitureHook {
     }
     fn deactivate(&self, world: &mut World, cx: &ActivateCx<'_>, placement: &IndexedPlacement) {
         // Before the physics hook removes the body: a piece still moving rests where it stands.
-        sf_interaction_bevy::furniture::leave(world, placement.placement.id, cx.discard);
+        ol_interaction_bevy::furniture::leave(world, placement.placement.id, cx.discard);
         self.0.deactivate(world, cx, placement);
         deactivated(world, placement);
     }

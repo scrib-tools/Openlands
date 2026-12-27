@@ -7,17 +7,17 @@
 //! Whose a body is, and what a character is called, is the host's: the handle `H` is any type of its own.
 
 use glam::Vec3;
-use sf_controller::ProbeQuery;
-use sf_coords::WorldPos;
-use sf_interaction::Frame;
-use sf_physics_bevy::sf_physics::{BodyId, Layer, PhysicsWorld};
+use ol_controller::ProbeQuery;
+use ol_coords::WorldPos;
+use ol_interaction::Frame;
+use ol_physics_bevy::ol_physics::{BodyId, Layer, PhysicsWorld};
 
 /// What the eye's line stops at: placed statics, doors and items, and what lies loose. Terrain does not block it,
 /// characters are tested as [`AimBody`]s, and a held item (`Layer::HELD`) doesn't hide what is behind it.
 pub const AIM_LAYERS: Layer = Layer::STATIC.union(Layer::PROP).union(Layer::DEBRIS);
 
 /// A character as the eye's line sees it: an upright capsule at its feet. Tested by calculation, not through the physics
-/// world: a character's kinematic capsule exists only while its mover simulates (`sf_physics_bevy` skips `Dormant` movers),
+/// world: a character's kinematic capsule exists only while its mover simulates (`ol_physics_bevy` skips `Dormant` movers),
 /// somebody standing out of processing range must still be talked to, and the player's own capsule must not catch the
 /// third-person line.
 #[derive(Clone, Copy, Debug)]

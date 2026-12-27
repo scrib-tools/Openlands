@@ -12,15 +12,15 @@ use bevy_shader::Shader;
 use bevy_time::TimePlugin;
 use mw_install::MorrowindInstall;
 use mw_mods::{DEFAULT_PROFILE, Mods, MwAdapter, UserDirs, base_record_db, default_profile};
-use sf_coords::WorldPos;
-use sf_fx_bevy::sf_fx::{EffectDef, KIND};
-use sf_fx_bevy::{FxKey, FxPlace, FxRequest, FxSettings, FxStats, PlayFx};
-use sf_mods::ModId;
-use sf_records::{RecordFormat, RecordId, apply_record_file};
-use sf_render_order_bevy::EyeMedium;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_world_bevy::big_space::prelude::*;
-use sf_world_bevy::{WorldspaceId, WorldspaceRoot, to_grid, world_grid};
+use ol_coords::WorldPos;
+use ol_fx_bevy::ol_fx::{EffectDef, KIND};
+use ol_fx_bevy::{FxKey, FxPlace, FxRequest, FxSettings, FxStats, PlayFx};
+use ol_mods::ModId;
+use ol_records::{RecordFormat, RecordId, apply_record_file};
+use ol_render_order_bevy::EyeMedium;
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_world_bevy::big_space::prelude::*;
+use ol_world_bevy::{WorldspaceId, WorldspaceRoot, to_grid, world_grid};
 
 use super::*;
 
@@ -28,14 +28,14 @@ const EYE: WorldPos = WorldPos::ORIGIN;
 
 /// The folder the pictures of effects are named in (`framework/fx/...`).
 fn pictures() -> PathBuf {
-    mw_base::GAME.dir().unwrap().join("../../superfargoth/base")
+    mw_base::GAME.dir().unwrap().join("../../openlands/base")
 }
 
 /// The game's plugin over `db`, with an eye in a world. The pictures are read: an effect whose picture failed does not start again.
 fn game(db: Option<Arc<RecordDb>>) -> App {
     let mut app = App::new();
     let files = AssetPlugin { file_path: pictures().to_string_lossy().into_owned(), ..Default::default() };
-    app.add_plugins((TaskPoolPlugin::default(), TimePlugin, files, sf_world_bevy::big_space::plugin::BigSpaceMinimalPlugins, TunablesPlugin))
+    app.add_plugins((TaskPoolPlugin::default(), TimePlugin, files, ol_world_bevy::big_space::plugin::BigSpaceMinimalPlugins, TunablesPlugin))
         .init_asset::<Image>()
         .register_asset_loader(ImageLoader::new(CompressedImageFormats::NONE))
         .init_asset::<Mesh>()
@@ -91,7 +91,7 @@ fn every_shipped_file_is_a_playable_effect() {
     assert!(files.len() >= 2, "{files:?}");
     for file in files {
         let mut db = RecordDb::new();
-        sf_fx_bevy::sf_fx::register_kinds(&mut db).unwrap();
+        ol_fx_bevy::ol_fx::register_kinds(&mut db).unwrap();
         let source = db.add_source("file", &[]);
         let applied = apply_record_file(&mut db, source, &mw_base::GAME.text(&file), RecordFormat::Ron).unwrap();
         assert!(applied.errors.is_empty(), "{file}: {:?}", applied.errors);
@@ -178,7 +178,7 @@ fn on_in_the_game_and_the_tunable_stops_it() {
 /// Over the loaded base records, as the game has them: no spell names an effect that is not there, or one that would never end.
 #[test]
 fn every_effect_a_shipped_spell_names_is_shipped() {
-    use sf_fx_bevy::sf_fx::{DEFAULT, NOTHING, SpellFx, SpellPart};
+    use ol_fx_bevy::ol_fx::{DEFAULT, NOTHING, SpellFx, SpellPart};
     let db = base_record_db();
     let parts = [SpellPart::Cast, SpellPart::Trail, SpellPart::Burst, SpellPart::Hit];
     let spells: Vec<_> = db.iter::<SpellFx>().collect();
@@ -198,8 +198,8 @@ fn every_effect_a_shipped_spell_names_is_shipped() {
 /// As for the spells: no hit feel row names an effect that is not there, or one that would never end.
 #[test]
 fn every_effect_a_shipped_hit_names_is_shipped() {
-    use sf_combat::HitFeelRowDef;
-    use sf_fx_bevy::sf_fx::NOTHING;
+    use ol_combat::HitFeelRowDef;
+    use ol_fx_bevy::ol_fx::NOTHING;
     let db = base_record_db();
     let named: Vec<_> = db.iter::<HitFeelRowDef>().filter_map(|(id, r)| Some((id, r.feel.vfx.as_ref()?))).filter(|(_, v)| *v != NOTHING).collect();
     assert!(!named.is_empty());
@@ -212,7 +212,7 @@ fn every_effect_a_shipped_hit_names_is_shipped() {
 /// As for the spells: no surface names an effect that is not there, or one that would never end; and the default has one.
 #[test]
 fn every_effect_a_shipped_surface_names_is_shipped() {
-    use sf_fx_bevy::sf_fx::{DEFAULT, NOTHING, SurfaceFx};
+    use ol_fx_bevy::ol_fx::{DEFAULT, NOTHING, SurfaceFx};
     let db = base_record_db();
     assert!(SurfaceFx::hit(&db, DEFAULT).is_some());
     let named: Vec<_> = db.iter::<SurfaceFx>().filter_map(|(id, r)| Some((id, r.hit.as_ref()?))).filter(|(_, v)| v.as_str() != NOTHING).collect();
@@ -226,7 +226,7 @@ fn every_effect_a_shipped_surface_names_is_shipped() {
 /// As for the spells: no splash names an effect that is not there, or one that would never end.
 #[test]
 fn every_effect_a_shipped_splash_names_is_shipped() {
-    use sf_fx_bevy::sf_fx::{NOTHING, WaterFx};
+    use ol_fx_bevy::ol_fx::{NOTHING, WaterFx};
     let db = base_record_db();
     assert!(WaterFx::of(&db).is_some_and(|fx| !fx.splash.is_empty()));
     for (id, water) in db.iter::<WaterFx>() {
@@ -240,7 +240,7 @@ fn every_effect_a_shipped_splash_names_is_shipped() {
 /// What a kind of tree sheds is a file: taken at the start and at a reload, one that names no effect is refused.
 #[test]
 fn what_a_tree_sheds_is_a_file() {
-    use sf_fx_bevy::sf_fx::{SHED_KIND, Sheds};
+    use ol_fx_bevy::ol_fx::{SHED_KIND, Sheds};
     let file = |effect: &str, per_s: f32| {
         let puff = self::effect("1.0, 2.0");
         with(&format!("{}, define(kind: \"{SHED_KIND}\", id: \"made_up_tree\", value: (effect: \"{effect}\", per_s: {per_s:?}))]", puff.strip_suffix(']').expect("a list")))

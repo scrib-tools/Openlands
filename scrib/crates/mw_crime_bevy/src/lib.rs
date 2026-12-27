@@ -1,6 +1,6 @@
-//! Morrowind's crime host wiring (crime roadmap LW-WIRE; superfargoth `crime.md` "Commands and
+//! Morrowind's crime host wiring (crime roadmap LW-WIRE; openlands `crime.md` "Commands and
 //! events", `crime-adapter.md` "Ownership (A1)", "Stolen items (A1)"): [`add`] puts
-//! `sf_crime_bevy::CrimeHostPlugin` in the game with Morrowind's rules and keeps its inputs current.
+//! `ol_crime_bevy::CrimeHostPlugin` in the game with Morrowind's rules and keeps its inputs current.
 //!
 //! - **Object laws.** Every merged CELL ref's owner, lock and trap ([`mw_crime::RefLaw`], sparse:
 //!   only refs with one of them) goes into `ObjectLaws` once at load, through the host's own lock
@@ -52,7 +52,7 @@
 //!   begins the host's sentence there; served, the days pass as a rest (Classic loses a skill a day) and
 //!   `GetPCInJail` clears; a saved sentence begins again on load.
 //! - **Said before the take** ([`say_owned`]): a container's window is owned where a take from it would be filed as a theft;
-//!   the prompt's own answer is the host's (`sf_crime_bevy` `judge_focus`).
+//!   the prompt's own answer is the host's (`ol_crime_bevy` `judge_focus`).
 //! - **Witnesses** ([`witness`]): people see offences, report them and react; assaults and murders are filed.
 //! - **Locks** ([`locks`], `LW11a`): the lockpick or probe in the player's hand, Morrowind's lock rules, the tool's wear.
 //! - **Not yet**: NPC keys, actor conditions for inventories (pickpocket is Stage 4).
@@ -75,26 +75,26 @@ use mw_rpg_bevy::dialogue::{DialogueSheets, Rpg};
 use mw_rpg_bevy::breakable::{BreaksApplied, Broke, CameOut};
 use mw_rpg_bevy::inventory::{ItemsTaken, TakenSource};
 use mw_rpg_bevy::inventory_ui::OpenContainer;
-use sf_action_bevy::ActionBody;
-use sf_coords::WorldPos;
-use sf_crime::{CONFISCATE_LABEL, Confiscated, FenceRules, Lot, MerchantView, Owner, OwnerKey, PlaceView, SaleLine, StandardLockRules, StolenRefusal, VerbClass};
-use sf_crime_bevy::{
+use ol_action_bevy::ActionBody;
+use ol_coords::WorldPos;
+use ol_crime::{CONFISCATE_LABEL, Confiscated, FenceRules, Lot, MerchantView, Owner, OwnerKey, PlaceView, SaleLine, StandardLockRules, StolenRefusal, VerbClass};
+use ol_crime_bevy::{
     CrimeFences, CrimeHostPlugin, CrimeHostRules, CrimeHostSettings, CrimeHostSystems, CrimePlayer, CrimeView, HeldChanged, HostOffences,
     ItemTaken, LockSkillUsed, ObjectBroken, ObjectLaws, OffenceAttempted, StolenConfiscated, StolenLedgers, TakenFrom, fence_rules, take_verdict,
 };
-use sf_ids::PlayerId;
-use sf_ai::PerceptTarget;
-use sf_ai_bevy::AiHostilities;
-use sf_interaction::{TagId, UserKey, VERB_OPEN};
-use sf_interaction_bevy::ActivationSystems;
-use sf_records::{RecordDb, RecordId, SourceId};
-use sf_rpg::service::{DealVeto, QuoteLine, TradeLine};
-use sf_rpg::{ActorKey, Holder};
-use sf_script_bevy::PLAYER;
-use sf_stats_bevy::{StatCommand, StatSystems};
-use sf_ui_screens::{ContainerScreen, ScreenSystems};
-use sf_world::PlacementId;
-use sf_world_bevy::ActiveWorldspace;
+use ol_ids::PlayerId;
+use ol_ai::PerceptTarget;
+use ol_ai_bevy::AiHostilities;
+use ol_interaction::{TagId, UserKey, VERB_OPEN};
+use ol_interaction_bevy::ActivationSystems;
+use ol_records::{RecordDb, RecordId, SourceId};
+use ol_rpg::service::{DealVeto, QuoteLine, TradeLine};
+use ol_rpg::{ActorKey, Holder};
+use ol_script_bevy::PLAYER;
+use ol_stats_bevy::{StatCommand, StatSystems};
+use ol_ui_screens::{ContainerScreen, ScreenSystems};
+use ol_world::PlacementId;
+use ol_world_bevy::ActiveWorldspace;
 use tes3::esp::Cell;
 
 pub mod arrest;
@@ -250,9 +250,9 @@ pub fn add(app: &mut App, db: Option<Arc<RecordDb>>) {
         .add_message::<mw_rpg_bevy::dialogue::crime_hooks::MwCrimeScriptCall>()
         .add_message::<mw_rpg_bevy::dialogue::crime_hooks::JailDue>()
         .add_message::<mw_rpg_bevy::dialogue::crime_hooks::JailStatus>()
-        .add_message::<sf_world_bevy::StartTravel>()
-        .add_message::<sf_rpg::talk::TalkRequest>()
-        .add_message::<sf_rpg::talk::TalkClosed>()
+        .add_message::<ol_world_bevy::StartTravel>()
+        .add_message::<ol_rpg::talk::TalkRequest>()
+        .add_message::<ol_rpg::talk::TalkClosed>()
         .init_resource::<bounty::MwBountyState>()
         .add_message::<StatCommand>()
         .insert_resource(content)
@@ -304,19 +304,19 @@ pub fn add(app: &mut App, db: Option<Arc<RecordDb>>) {
         )
         .add_systems(
             FixedUpdate,
-            (concern::log_concerns, concern::mirror_concern::<sf_ai_bevy::AiConcerning>)
+            (concern::log_concerns, concern::mirror_concern::<ol_ai_bevy::AiConcerning>)
                 .after(CrimeHostSystems::Concern)
-                .run_if(rest::concern_awake::<sf_ai_bevy::AiConcerning>),
+                .run_if(rest::concern_awake::<ol_ai_bevy::AiConcerning>),
         )
         .add_systems(Update, jail::begin_jail.run_if(rest::jail_awake))
-        .add_systems(FixedUpdate, jail::apply_jail_effects.after(CrimeHostSystems::Jail).run_if(rest::any::<sf_crime_bevy::LawEffect>));
+        .add_systems(FixedUpdate, jail::apply_jail_effects.after(CrimeHostSystems::Jail).run_if(rest::any::<ol_crime_bevy::LawEffect>));
     lock_view::add(app);
     app.add_systems(Update, say_owned.after(ScreenSystems::Spawn).before(ScreenSystems::Sync).run_if(any_with_component::<OpenContainer>));
     add_witnesses::<mw_walkers_bevy::walkers::MwGround>(app);
 }
 
 /// The offences seen by the game's people over ground probe `G` ([`witness`]); idle without the AI's sight and combat.
-pub fn add_witnesses<G: sf_controller::GroundProbe + Resource>(app: &mut App) {
+pub fn add_witnesses<G: ol_controller::GroundProbe + Resource>(app: &mut App) {
     app.init_resource::<witness::Fights>().add_systems(
         FixedUpdate,
         (
@@ -338,7 +338,7 @@ pub fn add_witnesses<G: sf_controller::GroundProbe + Resource>(app: &mut App) {
         // Only a walk reads them; what moved while it was off is still a change when it comes on.
         (witness::mirror_space, witness::mirror_exits, witness::silence_downed)
             .before(CrimeHostSystems::Assess)
-            .run_if(sf_crime_bevy::reports_walked),
+            .run_if(ol_crime_bevy::reports_walked),
     )
     .add_systems(FixedUpdate, (witness::tell_bounty, witness::log_reports).after(CrimeHostSystems::Reports).run_if(rest::told_awake));
 }
@@ -371,11 +371,11 @@ pub fn sync_view(
     space: Option<Res<ActiveWorldspace>>,
     mut last_exterior: ResMut<LastExterior>,
     dead: Option<Res<mw_rpg_bevy::body_loot::DeadBodies>>,
-    death: Option<Res<sf_death_bevy::PlayerDeath>>,
+    death: Option<Res<ol_death_bevy::PlayerDeath>>,
 ) {
     // A dead body's things are free (`StandardUse`: `ActorTargetState::Dead`; a body's search, `body_loot.rs`).
     if let Some(dead) = dead.filter(DetectChanges::is_changed) {
-        view.actor_states = dead.0.iter().map(|k| (*k, sf_crime::ActorTargetState::Dead)).collect();
+        view.actor_states = dead.0.iter().map(|k| (*k, ol_crime::ActorTargetState::Dead)).collect();
     }
     // Nobody charges, chases or arrests a dead player.
     let Some(character) = characters.iter().next().filter(|_| !death.is_some_and(|d| d.is_dead())) else {
@@ -534,7 +534,7 @@ pub struct StolenVetNow(pub Arc<MwStolenVet>);
 
 /// Reads the fence rows of `db` and logs what came of it.
 fn read_fences(world: &mut World, db: &RecordDb) {
-    let refused = sf_crime_bevy::load_fences(world, db);
+    let refused = ol_crime_bevy::load_fences(world, db);
     for line in &refused {
         error!("crime: {line}");
     }
@@ -617,7 +617,7 @@ pub fn confiscate_vetoed(
         }
         let merchant = merchant_view(v.merchant, v.merchant_faction.as_ref().map_or("", RecordId::as_str));
         // What the victim takes back does not depend on who is a fence.
-        let verdict = ledgers.vet_sale(&rules, &sf_crime::NoFences, v.player, &v.lines, |item| held_by(&rpg, v.player, item), &merchant);
+        let verdict = ledgers.vet_sale(&rules, &ol_crime::NoFences, v.player, &v.lines, |item| held_by(&rpg, v.player, item), &merchant);
         let Err(StolenRefusal::Confiscate(goods)) = verdict else { continue };
         let mut moved = Vec::with_capacity(goods.len());
         let mut value = 0_i32;
@@ -679,7 +679,7 @@ fn stolen_back(world: &mut World, player: PlayerId, item: &RecordId, blob: &[u8]
 }
 
 /// The stolen pieces the player sold leave its ledger, honest copies first as the fence's price counted them
-/// ([`sf_crime::hot_pieces`]). Before [`reconcile_held`], which then finds the ledger within what is held. Classic: stolen
+/// ([`ol_crime::hot_pieces`]). Before [`reconcile_held`], which then finds the ledger within what is held. Classic: stolen
 /// forever.
 #[allow(clippy::needless_pass_by_value)] // system parameters
 pub fn forget_sold(mode: Res<MwStolenMode>, mut sold: MessageReader<GoodsSold>, mut ledgers: ResMut<StolenLedgers>) {
@@ -725,11 +725,11 @@ pub fn security_uses(mut used: MessageReader<LockSkillUsed>, mut out: MessageWri
         if u.player != PlayerId::HOST {
             continue;
         }
-        let op = sf_stats_bevy::sf_stats::StatOp::UseSkill {
-            skill: sf_stats_bevy::sf_stats::StatIdx(u.skill.skill.0),
+        let op = ol_stats_bevy::ol_stats::StatOp::UseSkill {
+            skill: ol_stats_bevy::ol_stats::StatIdx(u.skill.skill.0),
             use_kind: mw_crime::security_use_kind(u.skill.attempt),
             scale: 1.0,
         };
-        out.write(StatCommand::new(sf_stats_bevy::sf_stats::StatOwner::Player(HOST_KEY), sf_stats_bevy::sf_stats::CauseKind::Rules, vec![op]));
+        out.write(StatCommand::new(ol_stats_bevy::ol_stats::StatOwner::Player(HOST_KEY), ol_stats_bevy::ol_stats::CauseKind::Rules, vec![op]));
     }
 }

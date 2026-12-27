@@ -2,7 +2,7 @@
 
 A game has peoples: tall and thin, short and broad, each with its skin. An older game says so with a few old bodies, a picture on each and a scale. This part reads such a
 body, finds the ready-made human ([`parametric-human.md`](parametric-human.md)) with the same build, and writes it down as one text record. For any game and any
-model. Code: `sf_human::races`; data: `sf.human.race` and `sf.human.race_fit` records.
+model. Code: `ol_human::races`; data: `sf.human.race` and `sf.human.race_fit` records.
 
 ## Owner
 - 2026-12-25, 13:40: "the big challenge is to have the body fit the texture, size and build of each race". These words fix the design: size, build and skin of the old
@@ -49,7 +49,7 @@ the spread of tones is read off the heads.
 `shape` (slider: weight), `spread` (slider: one standard deviation), `skin` (`tone` linear, `spread`, `regions`: factors). One more people needs: a file. The id's words are the game's own; nothing in the engine knows "male".
 
 ## A person of a people in a scene
-`Human.member` (`sf_human_bevy`) names a people and the person's number; nothing else is needed for size, build and skin.
+`Human.member` (`ol_human_bevy`) names a people and the person's number; nothing else is needed for size, build and skin.
 - **Build:** the race's `drawn(seed)` plus the person's own weights, so a slider at 0 leaves the person as they are; then `limit`, as for everyone. All off the frame, in the build that is there already.
 - **Skin:** the person's tone is the material's colour, the regions are vertex colours of the same mesh (`tint`). A colour of a vertex cannot be above 1, so the material holds the tone of the lightest region and the
   others are darker shares of it. No second picture and no second mesh. Someone without a people has no vertex colours and the shared material, as before.

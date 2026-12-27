@@ -6,7 +6,7 @@ use std::collections::VecDeque;
 
 use glam::{DVec3, Vec2};
 use serde::Deserialize;
-use sf_action::{ActionClass, Tick, ViewDir};
+use ol_action::{ActionClass, Tick, ViewDir};
 
 use crate::fight::{ON_IT, PRESS_TICKS};
 use crate::skill::around;

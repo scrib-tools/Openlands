@@ -1,5 +1,5 @@
-//! The AI side of a test level (`bevyrrowind/base/ai/labs/<level>.ron`: the AI lab's, the village's;
-//! `bevyrrowind/docs/specs/test-levels.md` "AI lab", "Village"): which level actor runs which day pattern and sleeps in which placed bed, who lights which
+//! The AI side of a test level (`scrib/base/ai/labs/<level>.ron`: the AI lab's, the village's;
+//! `scrib/docs/specs/test-levels.md` "AI lab", "Village"): which level actor runs which day pattern and sleeps in which placed bed, who lights which
 //! placed lamps, where the lab's placed doors lead, which places there are, and the kit's hours and day speeds. Names only: the level module
 //! (`mw_exterior_bevy::level::ai_lab_data`) resolves actor record ids and placed names against the level and feeds
 //! the indexes through their insertion APIs ([`ScheduleIndex::insert_placed`](crate::ScheduleIndex),
@@ -24,7 +24,7 @@ pub struct LabSchedule {
     pub actor: String,
     /// An `sf.ai.schedule` record id (`mw.shop`, `mw.commoner`); its post is the actor's spawn.
     pub pattern: String,
-    /// The placed bed's name (`sf_level::Placed::name`), for the pattern's bed window.
+    /// The placed bed's name (`ol_level::Placed::name`), for the pattern's bed window.
     #[serde(default)]
     pub bed: Option<String>,
 }
@@ -77,7 +77,7 @@ pub struct LabOwner {
     pub actor: String,
 }
 
-/// A place of the level (`sf_ai::place::Area`): what its kind offers (`sf.ai.place`) is done here.
+/// A place of the level (`ol_ai::place::Area`): what its kind offers (`sf.ai.place`) is done here.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct LabArea {

@@ -1,13 +1,13 @@
-//! The list of what one has: the engine's window of rows (`sf_ui_screens::SheetScreen`), one per stack, with what its powers
+//! The list of what one has: the engine's window of rows (`ol_ui_screens::SheetScreen`), one per stack, with what its powers
 //! are. Choosing a row takes that item in the hand or puts it away; a page taken in the hand is read.
 
 use bevy::prelude::*;
 use bevy_enhanced_input::prelude::*;
-use sf_death_bevy::DeathSystems;
-use sf_rpg::{ItemStack, StackId};
-use sf_ui::FluentArgs;
-use sf_ui_bevy::{GameKeys, Spare, Toasts, UiCommands, UiLocalizer, UiScreenRoot};
-use sf_ui_screens::{ScreenSystems, SheetRow, SheetRowChosen, SheetScreen, SheetScreenModel, SheetSectionView};
+use ol_death_bevy::DeathSystems;
+use ol_rpg::{ItemStack, StackId};
+use ol_ui::FluentArgs;
+use ol_ui_bevy::{GameKeys, Spare, Toasts, UiCommands, UiLocalizer, UiScreenRoot};
+use ol_ui_screens::{ScreenSystems, SheetRow, SheetRowChosen, SheetScreen, SheetScreenModel, SheetSectionView};
 
 use crate::death::alive;
 use crate::items::{Belongings, Items};

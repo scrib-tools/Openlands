@@ -1,9 +1,9 @@
-//! The tunables of [`sf_fx::TUNABLES`], live.
+//! The tunables of [`ol_fx::TUNABLES`], live.
 
 use bevy_app::App;
 use bevy_ecs::prelude::*;
-use sf_fx::{Budget, CoronetSettings, FlameSettings, FX_AMOUNT, FX_ANCHOR_REACH_M, FX_CORONET_OPACITY, FX_CORONET_SIZE, FX_DISTANCE_SCALE, FX_ENABLED, FX_FLAME_BRIGHT, FX_FLAME_STEPS, FX_FLAME_VOLUME, FX_MAX_INSTANCES, FX_MAX_PARTICLES, FX_SHARE_M, FX_SKY_FILL};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_fx::{Budget, CoronetSettings, FlameSettings, FX_AMOUNT, FX_ANCHOR_REACH_M, FX_CORONET_OPACITY, FX_CORONET_SIZE, FX_DISTANCE_SCALE, FX_ENABLED, FX_FLAME_BRIGHT, FX_FLAME_STEPS, FX_FLAME_VOLUME, FX_MAX_INSTANCES, FX_MAX_PARTICLES, FX_SHARE_M, FX_SKY_FILL};
+use ol_tunables_bevy::TunablesAppExt;
 
 /// What the player and the budget set (bound from the tunables by the plugin).
 #[derive(Resource, Clone, Copy, Debug, PartialEq)]

@@ -1,4 +1,4 @@
-//! World-anchored square tiles on the ground plane (spec `superfargoth/docs/specs/big-world-rendering.md`
+//! World-anchored square tiles on the ground plane (spec `openlands/docs/specs/big-world-rendering.md`
 //! "Data flow"): the unit an instance source fills, the packer packs and the GPU pool holds as one block.
 //!
 //! Tile `(x, z)` covers world `[x·tile_m, (x+1)·tile_m) × [z·tile_m, (z+1)·tile_m)` in metres. Tile corners are

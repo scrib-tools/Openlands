@@ -1,23 +1,23 @@
 //! Searching: a container (`records/containers.ron`) placed by the level, and a creature that lies dead, are searched once. What
-//! is in them is drawn at that moment from the loot list they name (`records/loot.ron`; `sf_rpg::loot`) and goes to who searches.
+//! is in them is drawn at that moment from the loot list they name (`records/loot.ron`; `ol_rpg::loot`) and goes to who searches.
 //! For a save: [`Searched`], what was searched and the number that tells this game's draws from another's.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
-use sf_coords::WorldPos;
-use sf_interaction_bevy::sf_interaction::{Frame, InvalidReason, TagId};
-use sf_interaction_bevy::{ActivationSystems, IndexChange, InteractionData, UseApproved};
-use sf_level::{Material, Shape};
-use sf_physics::BodyId;
-use sf_physics_bevy::{CorpseShape, Physics};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::loot::{LootTables, seed};
-use sf_rpg::rules::NoResolver;
-use sf_ui_bevy::Toasts;
-use sf_world::PlacementId;
-use sf_world_bevy::ActiveWorldspace;
+use ol_coords::WorldPos;
+use ol_interaction_bevy::ol_interaction::{Frame, InvalidReason, TagId};
+use ol_interaction_bevy::{ActivationSystems, IndexChange, InteractionData, UseApproved};
+use ol_level::{Material, Shape};
+use ol_physics::BodyId;
+use ol_physics_bevy::{CorpseShape, Physics};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::loot::{LootTables, seed};
+use ol_rpg::rules::NoResolver;
+use ol_ui_bevy::Toasts;
+use ol_world::PlacementId;
+use ol_world_bevy::ActiveWorldspace;
 
 use crate::fight::Placed;
 use crate::items::{self, Look};

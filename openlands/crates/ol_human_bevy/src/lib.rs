@@ -7,13 +7,13 @@
 //! - **A change** keeps the joints' entities and moves them. The new meshes and a new asset of inverse binds (the renderer keeps a
 //!   skin's matrices by that asset) come in together with them, once they had time to reach the graphics card.
 //! - **Render layers:** Bevy hands none to children, so every mesh takes those of the person's entity, now and when they change.
-//! - **On a stage** (`sf_character_bevy::OnStage` on the person's entity): that crate copies the meshes under whatever stands there. Its
+//! - **On a stage** (`ol_character_bevy::OnStage` on the person's entity): that crate copies the meshes under whatever stands there. Its
 //!   look comes before the poses, so it is asked once more behind a new figure: the copies change in the frame it is shown.
 //! - **Expressions** only write the meshes' morph weights: nothing is built.
 //! - **Moved by a game's clips** (`docs/specs/human-rig.md`): [`HumanMover`] beside the [`Animator`] and its bones. The fit to the skeleton
 //!   is part of the same build, and mesh, binds, scale and proportions change in one frame, one in which the bones are written.
 //!
-//! Off by default ([`sf_human::HUMAN_ENABLED`]). Off, or without a [`Human`], no system runs.
+//! Off by default ([`ol_human::HUMAN_ENABLED`]). Off, or without a [`Human`], no system runs.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -34,13 +34,13 @@ use bevy_tasks::{AsyncComputeTaskPool, Task};
 use bevy_transform::TransformSystems;
 use bevy_transform::components::Transform;
 use futures_lite::future;
-use sf_anim_bevy::{AnimSystems, Animator, BodyProportions, BodyTwists, SkeletonBinding, spawn_twists};
-use sf_character::RigMap;
-use sf_character_bevy::{OnStage, SETTLE_FRAMES, StageCopySystems, sync_stage_copies};
-use sf_human::races::RaceMember;
-use sf_human::{HUMAN, HUMAN_ENABLED, HumanModel, HumanShape, SurfaceLook};
-use sf_skin_bevy::{BodyPart, SkinSystems};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_anim_bevy::{AnimSystems, Animator, BodyProportions, BodyTwists, SkeletonBinding, spawn_twists};
+use ol_character::RigMap;
+use ol_character_bevy::{OnStage, SETTLE_FRAMES, StageCopySystems, sync_stage_copies};
+use ol_human::races::RaceMember;
+use ol_human::{HUMAN, HUMAN_ENABLED, HumanModel, HumanShape, SurfaceLook};
+use ol_skin_bevy::{BodyPart, SkinSystems};
+use ol_tunables_bevy::TunablesAppExt;
 
 mod library;
 mod make;
@@ -55,7 +55,7 @@ mod stage_look_tests;
 mod tests;
 
 pub use library::{HumanLibrary, MADE_UP};
-pub use sf_human;
+pub use ol_human;
 
 use make::{Bones, Hung, Made, MadePart, Wish, make};
 
@@ -85,7 +85,7 @@ impl Default for Human {
     }
 }
 
-/// The person is moved by the [`Animator`] of the same entity, on the bones [`spawn_rig`](sf_anim_bevy::spawn_rig) made for it: which joint
+/// The person is moved by the [`Animator`] of the same entity, on the bones [`spawn_rig`](ol_anim_bevy::spawn_rig) made for it: which joint
 /// of that skeleton is which bone, its T-pose filled in ([`RigMap::auto_align`]). Until the figure fits it, and without one of the three,
 /// the person stands on joints of its own.
 ///
@@ -210,7 +210,7 @@ pub struct HumanStats {
 pub struct HumanMaterials(pub Arc<MaterialMaker>);
 
 /// [`HumanMaterials`]' mapping.
-pub type MaterialMaker = dyn Fn(&sf_model::Material, &AssetServer) -> StandardMaterial + Send + Sync;
+pub type MaterialMaker = dyn Fn(&ol_model::Material, &AssetServer) -> StandardMaterial + Send + Sync;
 
 impl Default for HumanMaterials {
     fn default() -> Self {
@@ -220,9 +220,9 @@ impl Default for HumanMaterials {
                 base_color: Color::linear_rgba(r, g, b, a),
                 base_color_texture: m.base_color_texture.as_ref().map(|p| assets.load(p.clone())),
                 alpha_mode: match m.alpha {
-                    sf_model::AlphaMode::Opaque => AlphaMode::Opaque,
-                    sf_model::AlphaMode::Mask(cutoff) => AlphaMode::Mask(cutoff),
-                    sf_model::AlphaMode::Blend => AlphaMode::Blend,
+                    ol_model::AlphaMode::Opaque => AlphaMode::Opaque,
+                    ol_model::AlphaMode::Mask(cutoff) => AlphaMode::Mask(cutoff),
+                    ol_model::AlphaMode::Blend => AlphaMode::Blend,
                 },
                 double_sided: m.double_sided,
                 cull_mode: if m.double_sided { None } else { StandardMaterial::default().cull_mode },
@@ -241,7 +241,7 @@ struct SurfaceMaterials(HashMap<SurfaceKey, Surface>);
 
 struct Surface {
     look: SurfaceLook,
-    painted: Option<sf_model::Material>,
+    painted: Option<ol_model::Material>,
     handle: Handle<StandardMaterial>,
 }
 

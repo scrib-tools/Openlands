@@ -2,7 +2,7 @@
 //!
 //! The framework spawns statics itself ([`StaticSpawner`]): one entity per
 //! LOD level and material part of the cooked model, each with a
-//! `VisibilityRange` from [`sf_model::lod_ranges`] (projected error, bake.md
+//! `VisibilityRange` from [`ol_model::lod_ranges`] (projected error, bake.md
 //! "Runtime distance"), so Bevy draws the right level with dithered
 //! crossfades. Content packs register their own hooks for actors, lights,
 //! doors, and for models the bake didn't cook (the runtime importer path).
@@ -26,9 +26,9 @@ use bevy_mesh::{Mesh, Mesh3d};
 use bevy_pbr::StandardMaterial;
 use bevy_render::render_resource::Face;
 use bevy_transform::components::Transform;
-use sf_model::{LodRange, LodScreen, lod_ranges};
-use sf_model_bevy::CookedRayTracing;
-use sf_world::{IndexedPlacement, Level, PlacementClass, WorldspaceId};
+use ol_model::{LodRange, LodScreen, lod_ranges};
+use ol_model_bevy::CookedRayTracing;
+use ol_world::{IndexedPlacement, Level, PlacementClass, WorldspaceId};
 
 use crate::lod_live::{BlendSubject, ChainOf, EndInputs, LodChain, spawn_levels};
 
@@ -494,7 +494,7 @@ pub fn shared_range(r: VisibilityRange) -> VisibilityRange {
 }
 
 /// Maps a model's engine-neutral material to Bevy's.
-pub type MaterialMapper = Arc<dyn Fn(&sf_model::Material, &AssetServer) -> StandardMaterial + Send + Sync>;
+pub type MaterialMapper = Arc<dyn Fn(&ol_model::Material, &AssetServer) -> StandardMaterial + Send + Sync>;
 
 /// How cooked materials become `StandardMaterial`s; content packs may
 /// replace it (texture paths, special flags in `extras`).
@@ -509,7 +509,7 @@ impl Default for ModelMaterials {
 
 /// The default mapping. Texture paths load from the default asset source.
 #[allow(clippy::many_single_char_names)] // color channels
-pub fn standard_material(m: &sf_model::Material, assets: &AssetServer) -> StandardMaterial {
+pub fn standard_material(m: &ol_model::Material, assets: &AssetServer) -> StandardMaterial {
     let [r, g, b, a] = m.base_color;
     let [er, eg, eb] = m.emissive;
     StandardMaterial {
@@ -517,9 +517,9 @@ pub fn standard_material(m: &sf_model::Material, assets: &AssetServer) -> Standa
         base_color_texture: m.base_color_texture.as_ref().map(|p| assets.load(p.clone())),
         emissive: LinearRgba::rgb(er, eg, eb),
         alpha_mode: match m.alpha {
-            sf_model::AlphaMode::Opaque => AlphaMode::Opaque,
-            sf_model::AlphaMode::Mask(cutoff) => AlphaMode::Mask(cutoff),
-            sf_model::AlphaMode::Blend => AlphaMode::Blend,
+            ol_model::AlphaMode::Opaque => AlphaMode::Opaque,
+            ol_model::AlphaMode::Mask(cutoff) => AlphaMode::Mask(cutoff),
+            ol_model::AlphaMode::Blend => AlphaMode::Blend,
         },
         double_sided: m.double_sided,
         cull_mode: if m.double_sided { None } else { Some(Face::Back) },
@@ -530,7 +530,7 @@ pub fn standard_material(m: &sf_model::Material, assets: &AssetServer) -> Standa
 }
 
 /// `Aabb` of model-space bounds.
-pub fn model_aabb(bounds: &sf_model::Aabb) -> Aabb {
+pub fn model_aabb(bounds: &ol_model::Aabb) -> Aabb {
     if bounds.is_empty() {
         return Aabb::from_min_max(Vec3::ZERO, Vec3::ZERO);
     }

@@ -34,7 +34,7 @@ use bevy_render::renderer::{RenderContext, RenderDevice, RenderQueue, ViewQuery}
 use bevy_render::texture::{CachedTexture, GpuImage, TextureCache};
 use bevy_render::view::{ExtractedView, Msaa, ViewDepthStencilTexture, ViewTarget, ViewUniform, ViewUniformOffset, ViewUniforms};
 use bevy_render::sync_world::RenderEntity;
-use sf_render_order_bevy::PassStage;
+use ol_render_order_bevy::PassStage;
 use bevy_render::{Extract, ExtractSchedule, Render, RenderApp, RenderStartup, RenderSystems};
 use bevy_shader::Shader;
 
@@ -74,13 +74,13 @@ pub(crate) fn build(app: &mut App) {
 /// (render-order.md RO-8).
 pub(crate) fn finish(app: &mut App) {
     let mine = [trace_pass.into_system_set().intern(), shadow_pass.into_system_set().intern()];
-    sf_render_order_bevy::add_pass(app, PassStage::Clouds, composite_pass.into_system_set().intern(), &mine, composite_pass.after(trace_pass).after(crate::shafts::shafts_pass).after(crate::sun_visibility::sun_visibility_pass));
+    ol_render_order_bevy::add_pass(app, PassStage::Clouds, composite_pass.into_system_set().intern(), &mine, composite_pass.after(trace_pass).after(crate::shafts::shafts_pass).after(crate::sun_visibility::sun_visibility_pass));
     // The light shaft bloom (aerial-shadow.md "S3b"): reads the composited scene colour (clouds
     // block the rays, gaps make them) and adds the rays back, in the same stage after the
     // composite: after `render_sky`, the night sky and everything else before the transparents,
     // before the medium (underwater) pass and Bevy's post-processing.
     let bloom = crate::shafts::bloom_pass;
-    sf_render_order_bevy::add_pass(app, PassStage::Clouds, bloom.into_system_set().intern(), &mine, bloom.after(composite_pass));
+    ol_render_order_bevy::add_pass(app, PassStage::Clouds, bloom.into_system_set().intern(), &mine, bloom.after(composite_pass));
 }
 
 // -- uniform -------------------------------------------------------------------
@@ -163,7 +163,7 @@ pub(crate) struct CloudUniform {
     /// (WE4d): the map is sampled per sample (High/Ultra) and some climate
     /// precipitates or has other fog than another.
     far_weather: u32,
-    /// The history's accumulation (`sf_atmos::CloudTemporal`, WE-10 fix 1): fresh-sample
+    /// The history's accumulation (`ol_atmos::CloudTemporal`, WE-10 fix 1): fresh-sample
     /// weight, variance-clip γ (0: min/max clamp), 1: blue-noise march jitter.
     history_weight: f32,
     clip_gamma: f32,
@@ -177,7 +177,7 @@ pub(crate) struct CloudUniform {
     /// 1: the composite splits the fog at the cloud's depth and the trace composes the far
     /// weather by distance (WE12-FIX, `FogCloudSplit`); 0: the old order.
     cloud_fog: u32,
-    /// The far storm's shape (CW-1, `sf_atmos::StormShape`): 1 on (`--off stormshape`: 0, the
+    /// The far storm's shape (CW-1, `ol_atmos::StormShape`): 1 on (`--off stormshape`: 0, the
     /// `WE4d` far weather), the edge width and noise amplitude (m, fitted inside the band), the
     /// rain left at sea level, and the map's border band (m).
     storm_shape: u32,
@@ -189,7 +189,7 @@ pub(crate) struct CloudUniform {
     glow_reach: Vec4,
     /// 1: the storm cloud shape (S3, `CumulonimbusShape`); 0 (`--off cbshape`): the old profile.
     cb_shape: u32,
-    /// Cloud density v2 (CL-2, `sf_atmos::density2`): 1 runs the cloudscape density on calm
+    /// Cloud density v2 (CL-2, `ol_atmos::density2`): 1 runs the cloudscape density on calm
     /// samples; its tiles (m), wrapped offsets, the wind direction (lean) and knobs.
     noise_v2: u32,
     shape2_tile: f32,
@@ -212,10 +212,10 @@ pub(crate) struct CloudUniform {
     curl_m: f32,
     shadow_softness: f32,
     shadow2_steps: u32,
-    /// The footprint LOD (CL-3, `sf_atmos::density2::footprint_lods`): per-texture offsets and base.
+    /// The footprint LOD (CL-3, `ol_atmos::density2::footprint_lods`): per-texture offsets and base.
     lod_offsets: Vec3,
     lod_base: f32,
-    /// The v2 lighting (CL-4/5, `sf_atmos::Light2`).
+    /// The v2 lighting (CL-4/5, `ol_atmos::Light2`).
     light2_steps: u32,
     light2_eroded: u32,
     light_step0: f32,
@@ -237,17 +237,17 @@ pub(crate) struct CloudUniform {
     /// This frame's exposure over the one the colour history was stored at (`StoredExposure`).
     history_exposure: f32,
     deck_sun: f32,
-    /// The genus table (CL-7, `sf_atmos::GenusTable`): profile knots; sharpness, wispiness, erosion, top narrowing; variety.
+    /// The genus table (CL-7, `ol_atmos::GenusTable`): profile knots; sharpness, wispiness, erosion, top narrowing; variety.
     genus_profile: [Vec4; GENUS_ENTRIES],
     genus_mult: [Vec4; GENUS_ENTRIES],
     genus_extra: [Vec4; GENUS_ENTRIES],
     /// 1: Catmull-Rom colour history where the 4x4 taps share the population (`CloudTemporal::cubic_history`).
     history_cubic: u32,
-    /// The sculpted forms (`sf_atmos::forms`): atlas slots (0: off), cells per weather field tile, coverage to cells.
+    /// The sculpted forms (`ol_atmos::forms`): atlas slots (0: off), cells per weather field tile, coverage to cells.
     form_slots: u32,
     form_cells: u32,
     form_fill: f32,
-    /// The sun on the forms, x the deck's (`sf_atmos::forms::form_sun`).
+    /// The sun on the forms, x the deck's (`ol_atmos::forms::form_sun`).
     form_sun: f32,
     /// The forms the weather brings itself: `DrawnOwnForms::uniform`.
     form_own: Vec4,
@@ -259,12 +259,12 @@ pub(crate) struct CloudUniform {
 impl CloudUniform {
     /// The same clouds marched into a cube face of `size` pixels with `steps` samples a ray (`env_clouds`).
     #[allow(clippy::cast_precision_loss)]
-    fn for_env(self, face: u32, size: u32, steps: u32, shape: &sf_atmos::Shape2) -> Self {
+    fn for_env(self, face: u32, size: u32, steps: u32, shape: &ol_atmos::Shape2) -> Self {
         Self {
             env_face: face,
             half_size: Vec2::splat(size as f32),
             // A face spans 90 degrees.
-            lod_base: sf_atmos::density2::lod_base(2.0 / size.max(1) as f32, shape),
+            lod_base: ol_atmos::density2::lod_base(2.0 / size.max(1) as f32, shape),
             min_steps: self.min_steps.min(steps),
             max_steps: steps,
             march_steps: steps,
@@ -274,7 +274,7 @@ impl CloudUniform {
 }
 
 /// Entries of the genus table.
-const GENUS_ENTRIES: usize = sf_atmos::GENUS_STEPS + 1;
+const GENUS_ENTRIES: usize = ol_atmos::GENUS_STEPS + 1;
 
 /// GPU layout of `Fog` in `fog.wesl` (weather.md "Fog", F2).
 #[derive(Clone, Copy, Default, ShaderType)]
@@ -305,10 +305,10 @@ pub(crate) struct FogUniform {
     /// The view's ambient radiance the fog adds to its sky fill (`CloudFrame::fog_ambient`).
     view_ambient: Vec3,
     /// 1: the bank modulation is depth-aware (`FogBankEdges`, FOG-BANK): `dist` G and A hold
-    /// (distance, bank) pairs at the window's furthest and nearest depth (`sf_atmos::bank_edges`).
+    /// (distance, bank) pairs at the window's furthest and nearest depth (`ol_atmos::bank_edges`).
     /// Fills `view_ambient`'s padding: the layout doesn't grow.
     bank_edges: u32,
-    /// The height layer's precipitation share and 1 / its reach (1/m), local to the camera (`sf_atmos::FogLocal`, WE-23).
+    /// The height layer's precipitation share and 1 / its reach (1/m), local to the camera (`ol_atmos::FogLocal`, WE-23).
     local_share: f32,
     local_reach_inv: f32,
     /// The valley fog's map and reach (`fog_map::FogMapGpu::place`); w 0: none.
@@ -316,7 +316,7 @@ pub(crate) struct FogUniform {
 }
 
 impl FogUniform {
-    pub(crate) fn new(fog: Option<&sf_atmos::FogSettings>, offsets: &sf_atmos::FogOffsets, view_ambient: Vec3, steps: u32, bank_edges: bool, valley: Vec4) -> Self {
+    pub(crate) fn new(fog: Option<&ol_atmos::FogSettings>, offsets: &ol_atmos::FogOffsets, view_ambient: Vec3, steps: u32, bank_edges: bool, valley: Vec4) -> Self {
         // Without fog the flag still says the pairs are stored: the clouds read the nearest depth from them.
         let Some(f) = fog else { return Self { bank_edges: u32::from(bank_edges), ..Self::default() } };
         Self {
@@ -396,7 +396,7 @@ pub(crate) struct FroxelUniform {
     /// `far_fade`'s padding: the layout doesn't grow.
     history_exposure: f32,
     fog: FogUniform,
-    lights: [FogLightGpu; sf_atmos::MAX_FOG_LIGHTS],
+    lights: [FogLightGpu; ol_atmos::MAX_FOG_LIGHTS],
 }
 
 // -- pipelines -----------------------------------------------------------------
@@ -526,7 +526,7 @@ fn atmosphere_compute_layout() -> BindGroupLayoutDescriptor {
 }
 
 /// GPU layout of `Media` in `translucent_media.wesl` (field order is the layout): the media
-/// volume's slicing (`sf_atmos::translucent::TranslucentGrid::params`) and the far-media switch.
+/// volume's slicing (`ol_atmos::translucent::TranslucentGrid::params`) and the far-media switch.
 #[derive(Clone, Copy, Default, ShaderType)]
 pub(crate) struct MediaUniform {
     pub near: f32,
@@ -914,7 +914,7 @@ struct History {
     camera: Vec3,
     froxels: Option<[u32; 3]>,
     /// The exposure last frame's histories (the cloud colour, the froxel light) were stored at.
-    exposure: sf_atmos::StoredExposure,
+    exposure: ol_atmos::StoredExposure,
 }
 
 #[derive(Resource, Default)]
@@ -1016,7 +1016,7 @@ struct FroxelFrame {
 /// grid recorded in `History::froxels`, `None` on a frame they were off) at the same grid, and
 /// this is not the view's first frame. A frame with the froxels off (`sky.froxels.enabled`, FS-L2)
 /// records `None`, so the first frame back starts from a fresh sample, never a stale history.
-pub(crate) fn froxel_history_valid(settings: Option<sf_atmos::FroxelSettings>, prev_grid: Option<[u32; 3]>, frame: u32) -> bool {
+pub(crate) fn froxel_history_valid(settings: Option<ol_atmos::FroxelSettings>, prev_grid: Option<[u32; 3]>, frame: u32) -> bool {
     settings.is_some_and(|s| prev_grid == Some(s.size)) && frame > 0
 }
 
@@ -1024,10 +1024,10 @@ pub(crate) fn froxel_history_valid(settings: Option<sf_atmos::FroxelSettings>, p
 /// (`enabled` 0, the composite fogs everything analytically). `prev`: last
 /// frame's clip-from-world, camera and froxel grid.
 #[allow(clippy::cast_precision_loss)]
-fn froxel_uniform(frame: &CloudFrame, view: &ExtractedView, exposure: f32, settings: Option<sf_atmos::FroxelSettings>, prev: (Mat4, Vec3, Option<[u32; 3]>), f: FroxelFrame) -> FroxelUniform {
+fn froxel_uniform(frame: &CloudFrame, view: &ExtractedView, exposure: f32, settings: Option<ol_atmos::FroxelSettings>, prev: (Mat4, Vec3, Option<[u32; 3]>), f: FroxelFrame) -> FroxelUniform {
     let s = settings.unwrap_or_default();
-    let mut lights = [FogLightGpu::default(); sf_atmos::MAX_FOG_LIGHTS];
-    let n_lights = frame.fog_lights.len().min(sf_atmos::MAX_FOG_LIGHTS);
+    let mut lights = [FogLightGpu::default(); ol_atmos::MAX_FOG_LIGHTS];
+    let n_lights = frame.fog_lights.len().min(ol_atmos::MAX_FOG_LIGHTS);
     for (gpu, l) in lights.iter_mut().zip(&frame.fog_lights) {
         *gpu = FogLightGpu { position_range: l[0], color: l[1] };
     }
@@ -1056,11 +1056,11 @@ fn froxel_uniform(frame: &CloudFrame, view: &ExtractedView, exposure: f32, setti
         n_lights: n_lights as u32,
         far_map: frame.far_map.as_ref().filter(|_| f.far_map).map_or(Vec4::ZERO, |m| m.1),
         // The sample's place inside its froxel this frame (weather.md "Temporal sampling").
-        jitter: Vec3::from_array(sf_atmos::froxel::frame_jitter(s.jitter, f.frame)),
+        jitter: Vec3::from_array(ol_atmos::froxel::frame_jitter(s.jitter, f.frame)),
         enabled: u32::from(settings.is_some()),
         // The sun the cloud and terrain shadow maps were made for (none: neither applies).
         shadow_light: frame.shadow.map_or(Vec3::ZERO, |b| b.light_dir),
-        flags: u32::from(s.jitter == sf_atmos::FroxelJitter::PerFroxel) | (u32::from(s.clamp) << 1),
+        flags: u32::from(s.jitter == ol_atmos::FroxelJitter::PerFroxel) | (u32::from(s.clamp) << 1),
         // `sky.far_shadow.*` (shared with the aerial view LUT's height shadow).
         far_vis: frame.far_shape.froxel_vec(),
         far_fade: frame.far_shape.fade_start,
@@ -1076,7 +1076,7 @@ fn froxel_uniform(frame: &CloudFrame, view: &ExtractedView, exposure: f32, setti
 /// The envelope shell the trace and the shadow map march (WE4b): the uniform layer's base and top
 /// (at least 1 m thick), grown to the weather map's lowest base and highest top, and the most cirrus.
 /// The sun-visibility march's cloud layer is the same shell.
-pub(crate) fn cloud_shell(weather: &sf_atmos::CloudWeather, map: Option<&crate::weather_map::MapView>) -> (f32, f32, f32) {
+pub(crate) fn cloud_shell(weather: &ol_atmos::CloudWeather, map: Option<&crate::weather_map::MapView>) -> (f32, f32, f32) {
     let shell = (weather.base, weather.base + weather.thickness.max(1.0), weather.cirrus);
     map.map_or(shell, |v| (shell.0.min(v.envelope[0]), shell.1.max(v.envelope[1]), shell.2.max(v.envelope[2])))
 }
@@ -1220,7 +1220,7 @@ fn prepare_views(
     };
     let shell = cloud_shell(&s.weather, map.active.as_ref());
     let mut far_weather = 0;
-    let band_m = map.active.map_or(sf_weather::BORDER_BAND_M, |v| v.band_m);
+    let band_m = map.active.map_or(ol_weather::BORDER_BAND_M, |v| v.band_m);
     let storm = frame.storm_shape.fitted(band_m);
     if let Some(v) = map.active {
         far_weather = u32::from(map_on == 1 && s.quality.far_weather && v.envelope[3] > 0.5);
@@ -1247,7 +1247,7 @@ fn prepare_views(
             jitter.jitter_projection(&mut clip_from_view, full.as_vec2());
         }
         let clip_from_world = clip_from_view * view.world_from_view.to_matrix().inverse();
-        let h = history.0.entry(entity).or_insert(History { prev_clip_from_world: clip_from_world, origin: frame.origin, frame: 0, size: UVec2::ZERO, camera: Vec3::ZERO, froxels: None, exposure: sf_atmos::StoredExposure::default() });
+        let h = history.0.entry(entity).or_insert(History { prev_clip_from_world: clip_from_world, origin: frame.origin, frame: 0, size: UVec2::ZERO, camera: Vec3::ZERO, froxels: None, exposure: ol_atmos::StoredExposure::default() });
         let valid = h.size == half && h.frame > 0;
         #[allow(clippy::cast_possible_truncation)]
         let origin_shift = (frame.origin - h.origin).as_vec3();
@@ -1288,7 +1288,7 @@ fn prepare_views(
             wetness: s.weather.wetness,
             storm: s.weather.storm,
             erosion: s.weather.erosion,
-            extinction: if v2_on { v2.extinction(s.look.extinction, sf_atmos::CloudLook::default().extinction) } else { s.look.extinction },
+            extinction: if v2_on { v2.extinction(s.look.extinction, ol_atmos::CloudLook::default().extinction) } else { s.look.extinction },
             ambient: s.look.ambient,
             ground_bounce: s.look.ground_bounce,
             powder: s.look.powder,
@@ -1356,7 +1356,7 @@ fn prepare_views(
             fine_off: frame.offsets2.fine,
             curl_off: frame.offsets2.curl,
             wind_dir: s.weather.wind.normalize_or(Vec2::X),
-            octave_weights: Vec3::from(sf_atmos::density2::octave_weights(v2.roughness)),
+            octave_weights: Vec3::from(ol_atmos::density2::octave_weights(v2.roughness)),
             sharpness: v2.sharpness,
             mid_off_y: frame.offsets2.mid_y,
             mid_amount: v2.mid_amount,
@@ -1368,9 +1368,9 @@ fn prepare_views(
             curl_m: v2.curl_m,
             shadow_softness: v2.shadow_softness,
             shadow2_steps: v2.shadow_steps.max(1),
-            lod_offsets: Vec3::from(sf_atmos::density2::lod_offsets(&v2)),
+            lod_offsets: Vec3::from(ol_atmos::density2::lod_offsets(&v2)),
             // One traced pixel's angle over the full trace target (the half-res history).
-            lod_base: sf_atmos::density2::lod_base(2.0 / (view.clip_from_view.y_axis.y.abs().max(1e-6) * half.y.max(1) as f32), &v2),
+            lod_base: ol_atmos::density2::lod_base(2.0 / (view.clip_from_view.y_axis.y.abs().max(1e-6) * half.y.max(1) as f32), &v2),
             light2_steps: look2.steps.max(1),
             light2_eroded: look2.eroded_samples,
             light_step0: look2.step0_m.max(1.0),
@@ -1392,7 +1392,7 @@ fn prepare_views(
             form_slots: forms.map_or(0, |(f, _)| f.slots),
             form_cells: forms.map_or(1, |(f, _)| f.place.cells),
             form_fill: forms.map_or(0.0, |(f, _)| f.place.fill),
-            form_sun: forms.map_or(1.0, |(f, _)| sf_atmos::forms::form_sun(s.deck.sun, f.sun)),
+            form_sun: forms.map_or(1.0, |(f, _)| ol_atmos::forms::form_sun(s.deck.sun, f.sun)),
             form_own: own_forms[0],
             form_own_look: own_forms[1],
             env_face: 0,
@@ -1443,7 +1443,7 @@ fn prepare_views(
         // The v2 ambient irradiance (CL-4) while v2 runs: one texel per sky direction and altitude
         // (`Pass::Irradiance`), summed into 2 texels (`Pass::IrradianceSum`).
         let irradiance_directions =
-            cached(&mut textures, &device, "clouds_irradiance_directions", UVec2::new(sf_atmos::light2::IRRADIANCE_DIRECTIONS, 2), FOG_LIGHT);
+            cached(&mut textures, &device, "clouds_irradiance_directions", UVec2::new(ol_atmos::light2::IRRADIANCE_DIRECTIONS, 2), FOG_LIGHT);
         let irradiance_texture = cached(&mut textures, &device, "clouds_irradiance", UVec2::new(2, 1), FOG_LIGHT);
         let density_group = |uniform: BindingResource<'_>| device.create_bind_group(
             "clouds_density",
@@ -1569,7 +1569,7 @@ fn prepare_views(
         let key_lut = luts.aerial_view_key_lut.as_ref().map_or(&pipelines.aerial_key_none, |t| &t.default_view);
         // The far weather's volume (two halves of slices), or a stand-in nobody reads (`far_weather` not 2).
         let tiles = frame.froxels.unwrap_or_default().size;
-        let far_size = if far_weather == 2 { [tiles[0], tiles[1], 2 * sf_atmos::storm::STORM_SEGMENTS] } else { [1, 1, 2] };
+        let far_size = if far_weather == 2 { [tiles[0], tiles[1], 2 * ol_atmos::storm::STORM_SEGMENTS] } else { [1, 1, 2] };
         let far_texture = cached_3d(&mut textures, &device, "atmos_far_weather", far_size);
         let compute_atmosphere = atmosphere_compute_group(
             &device,
@@ -1795,7 +1795,7 @@ fn trace_pass(
     if let (Some(froxels), Some((inject, integrate))) = (cloud.froxels.as_ref(), froxel_pipelines) {
         let [x, y, _] = froxels.size;
         // A 14×14 tile per workgroup (its apron is the history clip's neighbourhood, FOG-CLAMP).
-        let [gx, gy, gz] = sf_atmos::froxel::inject_groups(froxels.size);
+        let [gx, gy, gz] = ol_atmos::froxel::inject_groups(froxels.size);
         compute(&mut ctx, "atmos_froxel_inject", inject, (&froxels.inject, &offsets[4..5]), [gx, gy, gz]);
         compute(&mut ctx, "atmos_froxel_integrate", integrate, (&froxels.integrate, &[]), [x.div_ceil(8), y.div_ceil(8), 1]);
     }

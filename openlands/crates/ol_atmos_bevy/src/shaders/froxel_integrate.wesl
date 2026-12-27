@@ -1,7 +1,7 @@
 // Froxel integration (weather.md "Fog", F3, step 3): front to back along each
 // tile's column of slices, Hillaire 2015's energy-conserving step (the
 // scattering integrated analytically over each slab). CPU twin:
-// `sf_atmos::froxel::integrate_step`.
+// `ol_atmos::froxel::integrate_step`.
 
 import super::froxel_common::{Froxels, slice_distance};
 

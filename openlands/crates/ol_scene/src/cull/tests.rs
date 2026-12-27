@@ -59,7 +59,7 @@ fn inst(placement: u32, center: Vec3, radius: f32) -> StaticInstance {
 
 #[test]
 fn pixels_per_radian_matches_the_lod_screen_formula() {
-    // sf_model LodScreen::default(): 1440 px, 70°.
+    // ol_model LodScreen::default(): 1440 px, 70°.
     let ppr = pixels_per_radian(1440.0, 70f32.to_radians());
     assert!((ppr - 1440.0 / (2.0 * 35f32.to_radians().tan())).abs() < 1e-3);
     assert!((pixels_per_radian(1080.0, FOV) - 1080.0 / (2.0 * (FOV / 2.0).tan())).abs() < 1e-3);
@@ -355,7 +355,7 @@ fn cell_table() -> StaticCellTable {
 fn cull_cell_emits_the_expected_work_items() {
     let bytes = cell_table().write().unwrap();
     let table = StaticCellTableView::parse(&bytes).unwrap();
-    let offset = crate::cell_offset(table.origin_cell(), sf_coords::WorldPos::ORIGIN);
+    let offset = crate::cell_offset(table.origin_cell(), ol_coords::WorldPos::ORIGIN);
     assert_eq!(offset, Vec3::new(0.0, 0.0, -256.0));
     let v = view(Vec3::new(0.0, 1.0, 0.0), Vec3::NEG_Z);
     let mut promotions = Promotions::new();

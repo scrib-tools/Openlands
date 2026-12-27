@@ -1,16 +1,16 @@
-//! The death screen's life: `sf_ui_screens` draws [`DeathScreen`], this opens it from the cycle, keeps its model in step and
+//! The death screen's life: `ol_ui_screens` draws [`DeathScreen`], this opens it from the cycle, keeps its model in step and
 //! closes it once the player is back. Whatever cleared it while the player lies there (a load that then failed), it opens again.
 //!
 //! A game writes one system around [`DeathWindow::keep`] and hands in what differs: the entries it offers besides the last
 //! save, and that save's words. It runs after [`crate::DeathSystems`], behind [`death_screen_waits`]. [`load_chosen`] carries
 //! out the first entry; what the others do (choose a save, the main menu, back at the start) is the game's: it reads
-//! [`DeathScreenEvent`]. The record `death` ([`DEATH_SCREEN`]) and the messages of `sf_ui_screens` are the game's to register.
+//! [`DeathScreenEvent`]. The record `death` ([`DEATH_SCREEN`]) and the messages of `ol_ui_screens` are the game's to register.
 
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
-use sf_save::SaveMeta;
-use sf_ui_bevy::{ScreenStackRes, UiRegistryRes, UiScreenRoot};
-use sf_ui_screens::{DeathChoice, DeathScreen, DeathScreenEvent, DeathScreenModel};
+use ol_save::SaveMeta;
+use ol_ui_bevy::{ScreenStackRes, UiRegistryRes, UiScreenRoot};
+use ol_ui_screens::{DeathChoice, DeathScreen, DeathScreenEvent, DeathScreenModel};
 
 use crate::{DeathPhase, DeathTiming, LoadMostRecent, PlayerDeath};
 

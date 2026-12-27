@@ -13,7 +13,7 @@
 //! runs backwards: eddies are RF-2's.
 
 use glam::DVec2;
-use sf_tunables::{Def, Group, Lifetime, Scope, Source, Unit, def};
+use ol_tunables::{Def, Group, Lifetime, Scope, Source, Unit, def};
 
 use crate::body_mesh::{RiverMeshParams, RiverSample, river_samples};
 use crate::records::RiverPoint;

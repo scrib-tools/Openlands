@@ -2,19 +2,19 @@
 //! the CPU wave twin at 60 Hz, samples the query, and prints the costs against water.md's CPU
 //! budget (twin ≤ 0.05 ms per step, ≤ 2 µs per sample).
 //!
-//! `cargo run --release -p sf_water --example water_bench`
+//! `cargo run --release -p ol_water --example water_bench`
 #![allow(clippy::cast_precision_loss)]
 
 use std::hint::black_box;
 use std::time::Instant;
 
 use glam::{DVec2, IVec3, Vec2, Vec3};
-use sf_coords::WorldPos;
-use sf_water::{
+use ol_coords::WorldPos;
+use ol_water::{
     Cascades, SpectrumParams, TWIN_RESOLUTION, WaterBody, WaterKind, WaterQuery, WaterShape,
     WaterWorld, WaveTerms, WaveTwin, WindInput, WorldspaceWater,
 };
-use sf_world::{Worldspace, WorldspaceId};
+use ol_world::{Worldspace, WorldspaceId};
 
 fn main() {
     let ws = WorldspaceId::new("bench");
@@ -60,7 +60,7 @@ fn main() {
         let bins: usize = twin
             .cascades
             .iter()
-            .map(sf_water::CascadeTwin::active_bins)
+            .map(ol_water::CascadeTwin::active_bins)
             .sum();
         let mut water = WorldspaceWater::new(bodies.clone());
         water.set_waves(Some(twin));

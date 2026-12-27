@@ -1,4 +1,4 @@
-//! Morrowind's sky bodies on the framework's night-sky model (`sf_sky` `Moon`, `StarField`,
+//! Morrowind's sky bodies on the framework's night-sky model (`ol_sky` `Moon`, `StarField`,
 //! `SunDiskLook`; spec: weather-adapter.md "Moons, stars and sun disk"): Masser and Secunda from
 //! the `[Moons]` section of `Morrowind.ini`, their phase textures from the VFS, and the sun's
 //! drawn size.
@@ -25,7 +25,7 @@
 
 use mw_install::MorrowindIni;
 use mw_weather::moons::{MoonHorizon, MoonModel, MoonName, game_day_hour, quad_angular_size};
-use sf_sky_bevy::sf_sky::{Moon, MoonDrive, MoonDriver, MoonPath, SkyClock, SkySettings};
+use ol_sky_bevy::ol_sky::{Moon, MoonDrive, MoonDriver, MoonPath, SkyClock, SkySettings};
 
 /// Drawn degrees per unit of `Masser Size` / `Secunda Size` of the earlier, smaller disks, at
 /// which [`MoonLook::illuminance`] was set: the disks keep that radiance (nits per texel) at

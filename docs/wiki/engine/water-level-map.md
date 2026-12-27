@@ -6,7 +6,7 @@ The map that rehosts level, ground, flow, foam and sea share as inputs of one wa
 
 ## How it works
 
-The map's GPU half (M2, `sf_water_bevy/src/level_map.rs` + `water_level_map.wesl`) owns the channel A/B array textures
+The map's GPU half (M2, `ol_water_bevy/src/level_map.rs` + `water_level_map.wesl`) owns the channel A/B array textures
 (level, ground, weight, body index; flow, foam, sea share), composes the sea default (weight 0, ground from the shore
 field until C2's terrain height) over dirty strips before the water pass, keeps every other
 texel where it is (its address is its world texel modulo the side, `LevelMapLayout::address`, packed in `origins[l].w`,
@@ -15,7 +15,7 @@ hands an input the map uniform's binding and the pipeline cache). An input says 
 (the shore window) every frame, `Strips` (the rest bodies, `rest.rs` priority 10) only over the strips the sea default rewrites
 (`still_strips`: entered by the eye's move, or left by a live input), so a still camera away from a shore window composes
 nothing. A new rest body, shore field or sea level (`StillKey`) refreshes every level whole in one frame. The shore window is the `"shore"` input (M3,
-`sf_shore_bevy/src/level_map.rs` + `shaders/shore_level_map.wesl`, priority 100): its render-world extract shares the
+`ol_shore_bevy/src/level_map.rs` + `shaders/shore_level_map.wesl`, priority 100): its render-world extract shares the
 solver's `surface` (all mips), `flow`, current `foam` side and a linear sampler with the prepare closure, which builds a
 window uniform (render-space centre, axes, sea-level offset under the floating origin, each level's texel rectangle in
 the window's bounding box); the compute kernel writes for texels where Swash's `domain_mask` x fade > 0: level + the sea
@@ -32,5 +32,5 @@ Bevy images (`WaterImages::level_map_a/b`, `Rgba32Float`/`Rgba16Float`, recreate
 so the material binds the same textures the compose pass writes. The fragment reads the map's flow, foam and sea share: `S`
 scales the analytic sea's own look (waves, shore foam), the sim's foam adds to the foam amount, and the flow counts as the
 water moving against standing things. Clipmap rings are presets: `water.clipmap.base_spacing` and `rings` (High 0.03125 m,
-10 rings; Low/Medium 0.0625 m, 9 rings; `ClipmapSettings`). CPU twin `sf_water::MapGrid`/`surface_height`.
+10 rings; Low/Medium 0.0625 m, 9 rings; `ClipmapSettings`). CPU twin `ol_water::MapGrid`/`surface_height`.
 

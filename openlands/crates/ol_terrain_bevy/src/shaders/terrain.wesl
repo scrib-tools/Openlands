@@ -18,14 +18,14 @@ import super::terrain_sand_fit;
 // Surface weather (surface-weather.md "Shader integration"): the shared layer on the view's
 // bindings (vendored bevy_pbr patch "SW"; the def comes with the view, main pass only).
 @if(SURFACE_WEATHER)
-import sf_surface_bevy::layer::{
+import ol_surface_bevy::layer::{
     SurfaceInput, CLASS_TERRAIN, surface_porosity, surface_puddle_flat, surface_up_of_gradient,
 };
 @if(SURFACE_WEATHER)
-import sf_surface_bevy::view::{apply_surface_weather, surface_puddles_on, surface_sky_visibility};
+import ol_surface_bevy::view::{apply_surface_weather, surface_puddles_on, surface_sky_visibility};
 // The far forest (big-world-rendering.md "T2 in the terrain"; the def comes with a filled `CanopyLayer`).
 @if(CANOPY)
-import sf_bigworld_bevy::shaders::canopy::{canopy_lift, canopy_surface};
+import ol_bigworld_bevy::shaders::canopy::{canopy_lift, canopy_surface};
 import bevy_pbr::render::{
     pbr_types::{PbrInput, pbr_input_new, STANDARD_MATERIAL_FLAGS_FOG_ENABLED_BIT},
     pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing, calculate_view},
@@ -112,7 +112,7 @@ fn lod_color(lod: f32) -> vec3<f32> {
 }
 
 /// The ground at render XZ `xz` for surface weather's puddles (surface-weather.md
-/// W4; CPU twin `sf_surface::layer::ground`), from the height clipmap (R32F, the
+/// W4; CPU twin `ol_surface::layer::ground`), from the height clipmap (R32F, the
 /// finest resident level; not the detail displacement), heights 2 m out along
 /// ±X and ±Z: xy the slope (central differences over 4 m, rise per meter; the
 /// puddle gate), z the concavity (their mean minus the height here, meters,

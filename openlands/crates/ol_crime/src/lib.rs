@@ -1,8 +1,8 @@
-//! Bevy-free crime core (`superfargoth/docs/specs/crime.md`).
+//! Bevy-free crime core (`openlands/docs/specs/crime.md`).
 //!
 //! `LW4a` ships the stealth seam ("Stealth and detection"): [`DetectionRules::concealment`] turns
-//! what an observer sees of a target ([`DetectIn`], its light, stance and speed in `sf_ai`'s
-//! [`VisibilityFactors`]) into a concealment number; `sf_ai` turns that into sight visibility with
+//! what an observer sees of a target ([`DetectIn`], its light, stance and speed in `ol_ai`'s
+//! [`VisibilityFactors`]) into a concealment number; `ol_ai` turns that into sight visibility with
 //! [`visibility_from_concealment`] and runs the detection model (crime owns the formula, AI owns
 //! detection: decision 6). [`StandardDetection`] is the framework's modern default (stance, speed,
 //! light, facing); a game swaps in its own rules (classic ports live in the game's adapter).
@@ -31,7 +31,7 @@
 //! [`Sentence`] with its [`JailClock`], and [`JailRules`] with [`StandardJail`].
 //!
 //! `LW7` ships the `sf/crime` save shape ([`save`]): [`CrimeSave`] with [`PlayerLaw`] per player
-//! and the sparse [`ObjectLawSave`] overlay. The host is `sf_crime_bevy`.
+//! and the sparse [`ObjectLawSave`] overlay. The host is `ol_crime_bevy`.
 //!
 //! `LW11a` ships the pick seam's [`challenge`] kinds: records, the catalog, the contract and the roll; `LW11b` the
 //! [`sweet_spot`] mechanic.
@@ -91,7 +91,7 @@ pub use report::{
     stop_report,
 };
 pub use save::{CRIME_VERSION, CrimeSave, CrimeSaveError, ObjectLawSave, PlayerLaw};
-pub use sf_ai::{Stance, StatId, VisibilityFactors};
+pub use ol_ai::{Stance, StatId, VisibilityFactors};
 pub use stolen::{
     CONFISCATE_LABEL, Confiscated, Cooling, FENCE_KIND, FenceDef, FenceRules, FenceTable, Lot, MerchantView, NoFences,
     REFUSE_LABEL, RecordFences, SaleLine, StolenLedger, StolenRefusal, Taken, VetoPolicy, fence_price, hot_pieces,

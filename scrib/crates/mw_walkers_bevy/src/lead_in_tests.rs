@@ -1,4 +1,4 @@
-//! `IN9b` chair pull-out on the walker host ([`sf_people_bevy::lead_in`]), headless on the slot-use harness
+//! `IN9b` chair pull-out on the walker host ([`ol_people_bevy::lead_in`]), headless on the slot-use harness
 //! ([`super::slot_use_tests`]: the drive's flat navmesh room, the claim table, two chairs) with physics, the held host
 //! and the base pack's object-use data. Chair A is a listed movable piece (class `chair`, a `Fixed` body); the
 //! body's graph carries the seat loop and synthetic `use.pull_out.chair` / `use.push_in.chair` clips with marks.
@@ -17,33 +17,33 @@ use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
 use bevy_time::TimeUpdateStrategy;
 use mw_ai::MorrowindPolicy;
-use sf_ai::{AwarenessBand, DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, Limit, SlotWant};
-use sf_ai_bevy::{AiActor, AiAwareness, AiDirectives, AiSightPlugin};
-use sf_anim::fixtures::{biped, gait};
-use sf_anim::{ClipRules, CookSettings, Event, cook_clip};
-use sf_anim_bevy::{AnimAsset, Animator};
-use sf_anim_graph::{CompileSource, compile_str};
-use sf_bake::ProductKey;
-use sf_controller_bevy::Mover;
-use sf_coords::WorldTransform;
-use sf_ids::{ActorKey, GameInstant};
-use sf_interaction_bevy::sf_interaction::data::{Vocabulary, register_kinds};
-use sf_interaction_bevy::sf_interaction::object_use::PropMotion;
-use sf_interaction_bevy::sf_interaction::{SlotRef, UserKey};
-use sf_interaction_bevy::{
+use ol_ai::{AwarenessBand, DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, Limit, SlotWant};
+use ol_ai_bevy::{AiActor, AiAwareness, AiDirectives, AiSightPlugin};
+use ol_anim::fixtures::{biped, gait};
+use ol_anim::{ClipRules, CookSettings, Event, cook_clip};
+use ol_anim_bevy::{AnimAsset, Animator};
+use ol_anim_graph::{CompileSource, compile_str};
+use ol_bake::ProductKey;
+use ol_controller_bevy::Mover;
+use ol_coords::WorldTransform;
+use ol_ids::{ActorKey, GameInstant};
+use ol_interaction_bevy::ol_interaction::data::{Vocabulary, register_kinds};
+use ol_interaction_bevy::ol_interaction::object_use::PropMotion;
+use ol_interaction_bevy::ol_interaction::{SlotRef, UserKey};
+use ol_interaction_bevy::{
     ActiveUse, Furniture, FurnitureRested, HOME_NEAR_M, IndexChange, InteractionClaims, InteractionIndex, ObjectUseData, SeatLead, USE_ALIGN_MPS, USE_FOLLOW_GAIN, USE_ROUND_MPS, USE_TURN_IN_M, UseProblem, UseWarning,
     rebuild_interaction_data, rebuild_object_use_data,
 };
-use sf_tunables_bevy::Tunables;
-use sf_tunables_bevy::sf_tunables::Value;
-use sf_physics_bevy::sf_physics::{BodyDesc, BodyId, BodyKind, Layer, ShapeRef};
-use sf_physics_bevy::{Physics, PhysicsPlugin, PhysicsStreaming};
-use sf_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
-use sf_sky_bevy::GameClock;
-use sf_tunables_bevy::TunablesPlugin;
-use sf_world::{Location, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef};
-use sf_world::PlacementOverlay;
-use sf_world_bevy::{ActiveWorldspace, WorldOverlay};
+use ol_tunables_bevy::Tunables;
+use ol_tunables_bevy::ol_tunables::Value;
+use ol_physics_bevy::ol_physics::{BodyDesc, BodyId, BodyKind, Layer, ShapeRef};
+use ol_physics_bevy::{Physics, PhysicsPlugin, PhysicsStreaming};
+use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
+use ol_sky_bevy::GameClock;
+use ol_tunables_bevy::TunablesPlugin;
+use ol_world::{Location, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef};
+use ol_world::PlacementOverlay;
+use ol_world_bevy::{ActiveWorldspace, WorldOverlay};
 
 use super::activity_tests::{mortal, slay, tune};
 use super::drive_tests::{Floor, home, nav_ws, spawn_wanderer};
@@ -51,7 +51,7 @@ use super::search_tests::raise;
 use super::slot_use_tests::{HZ, LOOP, chair, chairs_app, run_until_seated, using};
 use crate::directive_drive::DirectiveDrive;
 use crate::reaction::Reaction;
-use sf_people_bevy::slot_use::WalkerSlotUse;
+use ol_people_bevy::slot_use::WalkerSlotUse;
 
 static OBJECT_USE: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| mw_base::GAME.text("records/object_use.ron"));
 /// Chair A (placement 1) 2 m east of the place, as the slot-use harness puts it.
@@ -62,10 +62,10 @@ pub(super) const OPEN_MIN: u64 = 8 * 60;
 pub(super) const UNTIL_MIN: u64 = 9 * 60;
 
 /// The walk for every reference; the use clips with their marks (contact at 0.2 s, release at 0.8 s).
-struct Clips(sf_anim::Clip, bool);
+struct Clips(ol_anim::Clip, bool);
 
 impl CompileSource for Clips {
-    fn clip(&mut self, reference: &str) -> Result<(ProductKey, sf_anim::Clip), String> {
+    fn clip(&mut self, reference: &str) -> Result<(ProductKey, ol_anim::Clip), String> {
         let mut clip = self.0.clone();
         if self.1 && (reference == PULL || reference == PUSH) {
             clip.events = vec![
@@ -77,7 +77,7 @@ impl CompileSource for Clips {
         }
         Ok((ProductKey::new("anim.cook", reference), clip))
     }
-    fn subgraph(&mut self, _: &str) -> Result<sf_anim_graph::asset::GraphAsset, String> {
+    fn subgraph(&mut self, _: &str) -> Result<ol_anim_graph::asset::GraphAsset, String> {
         Err("none".into())
     }
 }
@@ -443,7 +443,7 @@ fn a_sitter_killed_at_any_moment_leaves_no_claim_and_no_use() {
 /// `interact.use.round_mps`, `turn_in_m` and `follow_gain` from the store change how the body goes with and round the chair.
 #[test]
 fn the_way_round_the_chair_follows_its_tunables() {
-    let way = |set: Option<(&sf_tunables_bevy::sf_tunables::Def<f32>, f64)>| {
+    let way = |set: Option<(&ol_tunables_bevy::ol_tunables::Def<f32>, f64)>| {
         let (mut app, _) = setup();
         let npc = spawn_user(&mut app, &[PULL, PUSH]);
         if let Some((def, to)) = set {
@@ -471,7 +471,7 @@ fn the_way_round_the_chair_follows_its_tunables() {
 
 const SLOT_A: SlotRef = SlotRef { placement: PlacementId(1), slot: 0 };
 
-/// The harness with [`sf_people_bevy::lead_in::seat_leads`] over walker bodies (the player's host is the same system over its
+/// The harness with [`ol_people_bevy::lead_in::seat_leads`] over walker bodies (the player's host is the same system over its
 /// avatar feed), and a body that plays `uses` with chair A's pull-out asked of it.
 fn seat_lead_setup(uses: &[&str]) -> (App, BodyId, Entity) {
     seat_lead_setup_with(asset(uses))
@@ -479,7 +479,7 @@ fn seat_lead_setup(uses: &[&str]) -> (App, BodyId, Entity) {
 
 fn seat_lead_setup_with(asset: Arc<AnimAsset>) -> (App, BodyId, Entity) {
     let (mut app, body) = setup();
-    app.add_systems(bevy_app::FixedUpdate, sf_people_bevy::lead_in::seat_leads::<Mover>);
+    app.add_systems(bevy_app::FixedUpdate, ol_people_bevy::lead_in::seat_leads::<Mover>);
     let e = spawn_wanderer(&mut app, &nav_ws(), home().offset(Vec3::new(1.0, 0.0, 1.0)), 1, 8);
     let anim = app.world_mut().spawn(Animator::new(asset)).id();
     app.world_mut().get_mut::<Mover>(e).unwrap().animator = Some(anim);
@@ -507,7 +507,7 @@ fn a_seat_lead_runs_the_pull_out_on_the_host_body_and_is_done_once_the_chair_res
     assert!((moved - pull(&app)).length() < 1e-3, "pulled as the data says ({}): {moved}", pull(&app));
     assert_eq!(app.world().resource::<Rested>().0.len(), 1, "one rest");
     assert!((seat_frame(&app) - start.pos.to_f64().as_vec3() - pull(&app)).length() < 1e-3, "the slot followed");
-    assert!(app.world().get::<sf_people_bevy::lead_in::SeatLeadRun>(e).is_none(), "the host's run is over");
+    assert!(app.world().get::<ol_people_bevy::lead_in::SeatLeadRun>(e).is_none(), "the host's run is over");
 }
 
 /// BG-219 (the player's second Sit, an NPC's pull-out after its cup), on the baked humanoid (its hand bones are
@@ -518,9 +518,9 @@ fn a_seat_lead_runs_the_pull_out_on_the_host_body_and_is_done_once_the_chair_res
 fn on_the_baked_clips_a_body_that_hosted_before_runs_its_next_leads_on_their_clip_clock() {
     let Some(asset) = super::held_real_tests::baked_humanoid() else { return };
     let (mut app, body) = setup();
-    app.add_plugins(sf_anim_bevy::SfAnimPlugin).add_systems(bevy_app::FixedUpdate, sf_people_bevy::lead_in::seat_leads::<Mover>);
+    app.add_plugins(ol_anim_bevy::OlAnimPlugin).add_systems(bevy_app::FixedUpdate, ol_people_bevy::lead_in::seat_leads::<Mover>);
     let e = spawn_wanderer(&mut app, &nav_ws(), home().offset(Vec3::new(1.0, 0.0, 1.0)), 1, 8);
-    let anim = app.world_mut().spawn((Animator::new(asset), sf_anim_bevy::AnimLod::forced(sf_anim_bevy::AnimTier::A0))).id();
+    let anim = app.world_mut().spawn((Animator::new(asset), ol_anim_bevy::AnimLod::forced(ol_anim_bevy::AnimTier::A0))).id();
     app.world_mut().get_mut::<Mover>(e).unwrap().animator = Some(anim);
     let start = chair_at(&app, body);
     let seat = app.world().resource::<InteractionIndex>().0.get(SLOT_A).unwrap().world.rotation;
@@ -590,7 +590,7 @@ fn a_seat_lead_removed_mid_use_stops_the_pull_where_it_is() {
     let off = start.pos.delta_f32(chair_at(&app, body).pos).length();
     assert!(off > 0.05 && off < pull(&app).length() - 1e-3, "stopped part way: {off} m");
     assert_eq!(app.world().resource::<Rested>().0.len(), 1, "rested where it stopped");
-    assert!(app.world().get::<sf_people_bevy::lead_in::SeatLeadRun>(e).is_none());
+    assert!(app.world().get::<ol_people_bevy::lead_in::SeatLeadRun>(e).is_none());
 }
 
 // --- BG-213: the chain on the last bake's clips (the game's graph and marks, posed by the animation plugin) --------
@@ -599,8 +599,8 @@ fn a_seat_lead_removed_mid_use_stops_the_pull_where_it_is() {
 fn real_setup() -> Option<(App, BodyId, Entity)> {
     let asset = super::held_real_tests::baked_humanoid()?;
     let (mut app, body) = setup();
-    app.add_plugins(sf_anim_bevy::SfAnimPlugin);
-    let npc = spawn_user_with(&mut app, (Animator::new(asset), sf_anim_bevy::AnimLod::forced(sf_anim_bevy::AnimTier::A0)));
+    app.add_plugins(ol_anim_bevy::OlAnimPlugin);
+    let npc = spawn_user_with(&mut app, (Animator::new(asset), ol_anim_bevy::AnimLod::forced(ol_anim_bevy::AnimTier::A0)));
     Some((app, body, npc))
 }
 

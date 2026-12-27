@@ -1,7 +1,7 @@
 //! What the screens cost while nothing happens, counted in systems that start, never in time.
 
 use bevy::ecs::schedule::{InternedSystemSet, SystemSet};
-use sf_ui_bevy::{UiAction, UiActionEvent};
+use ol_ui_bevy::{UiAction, UiActionEvent};
 
 use super::*;
 use crate::demo::sizes::{self, SizeCase};
@@ -201,7 +201,7 @@ fn a_resting_screen_hears_every_cause() {
             ui.frames(40);
             assert_eq!(started(&mut ui, &everything()), 0, "{case} rests again after: {cause}");
         }
-        ui.world_mut().write_message(sf_ui_bevy::UiNavEvent { screen: "nobody".into(), direction: bevy_math::CompassOctant::South, repeated: false });
+        ui.world_mut().write_message(ol_ui_bevy::UiNavEvent { screen: "nobody".into(), direction: bevy_math::CompassOctant::South, repeated: false });
         assert!(*case == "loading" || started(&mut ui, &[told.intern()]) > 0, "{case}: a press"); // it takes no input
     }
 }
@@ -258,8 +258,8 @@ fn a_resting_map_shows_a_new_pin() {
     let mut ui = resting("map");
     let mut screens = ui.world_mut().query::<&mut MapScreen>();
     let pins = screens.single(ui.world()).unwrap().pins.len();
-    screens.single_mut(ui.app.world_mut()).unwrap().pins.push((sf_map::PinId(987_654), Vec2::ZERO));
-    let shown = |ui: &mut Ui| ui.world_mut().query::<&sf_ui_bevy::UiPart>().iter(ui.world()).filter(|p| p.0 == "sf-map-pin").count();
+    screens.single_mut(ui.app.world_mut()).unwrap().pins.push((ol_map::PinId(987_654), Vec2::ZERO));
+    let shown = |ui: &mut Ui| ui.world_mut().query::<&ol_ui_bevy::UiPart>().iter(ui.world()).filter(|p| p.0 == "sf-map-pin").count();
     ui.frames(1);
     assert_eq!(shown(&mut ui), pins + 1);
 }

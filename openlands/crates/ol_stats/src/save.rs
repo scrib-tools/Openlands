@@ -3,7 +3,7 @@
 //! is slice S8.
 
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 use crate::sheet::{Membership, Sheet};
 use crate::table::{Slot, StatKey, StatTable};

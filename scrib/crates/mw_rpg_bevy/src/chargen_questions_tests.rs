@@ -5,10 +5,10 @@ use std::collections::BTreeMap;
 
 use bevy_app::App;
 use mw_install::MorrowindIni;
-use sf_records::RecordId;
-use sf_rpg::chargen::Questionnaire;
-use sf_ui_screens::ChargenWindowsPart::Item;
-use sf_ui_screens::{ChargenWindowPart, ChargenWindowsIntent, ChargenWindowsModel};
+use ol_records::RecordId;
+use ol_rpg::chargen::Questionnaire;
+use ol_ui_screens::ChargenWindowsPart::Item;
+use ol_ui_screens::{ChargenWindowPart, ChargenWindowsIntent, ChargenWindowsModel};
 
 use super::*;
 use crate::chargen_screen::{ChargenConfirmed, ChargenHost};
@@ -221,11 +221,11 @@ fn back_in_a_question_opens_the_one_before_and_its_answer_no_longer_counts() {
 #[test]
 fn a_chargen_question_says_which_of_how_many() {
     let (mut app, screen) = asked();
-    let en: sf_ui::LanguageIdentifier = "en".parse().unwrap();
-    let words = sf_ui::L10nSource { mod_id: "base".into(), locale: en.clone(), path: "l10n/en/bevyrrowind.ftl".into(), text: mw_base::GAME.text("l10n/en/bevyrrowind.ftl") };
-    let (localizer, issues) = sf_ui::Localizer::build(&[en], &[words], false);
+    let en: ol_ui::LanguageIdentifier = "en".parse().unwrap();
+    let words = ol_ui::L10nSource { mod_id: "base".into(), locale: en.clone(), path: "l10n/en/scrib.ftl".into(), text: mw_base::GAME.text("l10n/en/scrib.ftl") };
+    let (localizer, issues) = ol_ui::Localizer::build(&[en], &[words], false);
     assert!(issues.is_empty(), "{issues:?}");
-    app.insert_resource(sf_ui_bevy::UiLocalizer(localizer));
+    app.insert_resource(ol_ui_bevy::UiLocalizer(localizer));
     enter(&mut app, screen);
     reply(&mut app, screen, &[("Hide", 2)]);
     assert_eq!(shown(&app, screen).progress, "3 of 10");

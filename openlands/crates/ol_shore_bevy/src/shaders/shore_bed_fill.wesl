@@ -2,10 +2,10 @@
 // stores the terrain's base height relative to the still sea at the water grid's cell centres (the solver's bed,
 // `r32float`), `fill_scene` the same at the sand grid's cell centres (the sand scene map's height channel, `r32float`,
 // read by the jump flood and the finalize pass). Local cell centres and the window frame are `BedParams`
-// (`bed.rs`); the terrain height comes from `sf_terrain_bevy::shaders::base_height`, whose clipmap bindings sit in
+// (`bed.rs`); the terrain height comes from `ol_terrain_bevy::shaders::base_height`, whose clipmap bindings sit in
 // group 0 at 100..113 (`TERRAIN_BLEND`, as `blend.wesl`).
 
-import sf_terrain_bevy::shaders::base_height::base_height;
+import ol_terrain_bevy::shaders::base_height::base_height;
 
 struct BedParams {
   // World XZ of the window centre, the still sea level (world Y), the window side (m).

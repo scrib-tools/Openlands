@@ -1,6 +1,6 @@
 //! Mesh data for water bodies with a shape (water.md "Water bodies at any height", "Rivers"): a lake
 //! or pool polygon becomes a flat triangulated surface at its level, a river ribbon a sloped strip
-//! with flow per vertex. Bevy-free: the renderer (`sf_water_bevy`) turns a [`BodyMesh`] into a GPU
+//! with flow per vertex. Bevy-free: the renderer (`ol_water_bevy`) turns a [`BodyMesh`] into a GPU
 //! mesh drawn with the water material.
 //!
 //! Industry: UE5 Water bodies do the same split (a lake is a polygon at a level; a river is a spline
@@ -35,7 +35,7 @@ use spade::{
     AngleLimit, ConstrainedDelaunayTriangulation, Point2, RefinementParameters, Triangulation,
 };
 
-use sf_tunables::{Def, Group, Lifetime, Scope, Source, Unit, def};
+use ol_tunables::{Def, Group, Lifetime, Scope, Source, Unit, def};
 
 use crate::flow_field::FlowField;
 use crate::records::RiverPoint;

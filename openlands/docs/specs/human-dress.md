@@ -1,7 +1,7 @@
 # The ready-made human wears things
 
 Hair, clothes and armour follow a person of any shape ([parametric-human.md](parametric-human.md)). For any game; off with the human
-(`character.human.enabled`). Code: `sf_human/src/fit/`.
+(`character.human.enabled`). Code: `ol_human/src/fit/`.
 
 ## Owner
 - 2026-12-25: "we'll provide humanoit - like solution"; one body for all peoples and sizes. The words fix the direction.
@@ -26,8 +26,8 @@ Opened 2026-12-25:
 - Not opened (the build machine cannot reach them): Epic's own manual on parametric clothing.
 
 ## Reuse check
-- *Ours*: `sf_character::transfer_weights` (joint weights from the body, the unsure ones filled in from their neighbours), `assemble`, the figure of `sf_human`. Used.
-- *Crates*: `parry3d` (nearest point and ray on a mesh), already used by `sf_character`. None fits garments.
+- *Ours*: `ol_character::transfer_weights` (joint weights from the body, the unsure ones filled in from their neighbours), `assemble`, the figure of `ol_human`. Used.
+- *Crates*: `parry3d` (nearest point and ray on a mesh), already used by `ol_character`. None fits garments.
 - *Our own*: anchors, plates, the guard, the cut: the projects above are Python, a tool's C++ (GPL-3.0) and closed source; methods were taken, no code.
 
 ## Design
@@ -65,7 +65,7 @@ hold. Each picture is a mesh of its own (`figure_model`); the colour of the look
 Scene `level-human` (check HUM-2): `worn` in the level's `humans`, a switch for each garment (`human.wear.<name>`). The game reads wardrobe and parts through its VFS.
 
 ## Tests
-`sf_human/src/fit/tests.rs`, on the made-up human (84 vertices, and the same with each triangle in sixteen), thin, as made, heavy, tall, tall and heavy: visible
+`ol_human/src/fit/tests.rs`, on the made-up human (84 vertices, and the same with each triangle in sixteen), thin, as made, heavy, tall, tall and heavy: visible
 skin outside its garment 0, garment points inside the skin 0. With a bent elbow and knee the count is 0 **around those two joints only**: at hip and shoulder the
 made-up limbs stick in the trunk, so nothing can be counted there. Coarse cloth over fine skin does come through when a limb bends; the test uses cloth as fine as the skin.
 

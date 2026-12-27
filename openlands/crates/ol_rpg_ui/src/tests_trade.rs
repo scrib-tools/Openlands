@@ -1,11 +1,11 @@
 //! Trade view-model: a synthetic merchant and player, host answers written by hand.
 
-use sf_rpg::service::{
+use ol_rpg::service::{
     Currency, DealVeto, LabelRef, MerchantMoney, ServiceEventKind, ServiceRequest, SessionId, Side, TradeConfig,
     TradeLine, TradeRefusal,
 };
-use sf_rpg::{ActorKey, Attrs, Holder, ItemStack, Loadout, PlayerId, RecordId, SlotTable, StackId};
-use sf_ui_inventory::{InventoryView, ItemCatalog, ItemInfo, StatDef};
+use ol_rpg::{ActorKey, Attrs, Holder, ItemStack, Loadout, PlayerId, RecordId, SlotTable, StackId};
+use ol_ui_inventory::{InventoryView, ItemCatalog, ItemInfo, StatDef};
 
 use super::*;
 

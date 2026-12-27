@@ -11,21 +11,21 @@ use bevy_image::Image;
 use bevy_math::Vec2;
 use bevy_ui::UiScale;
 use bevy_ui::prelude::*;
-use sf_map::{MapLayer, MapLayerId, MapParams, PinId, Rect2};
-use sf_rpg::barks::BarkUrgency;
-use sf_rpg::replies::{REPLY_IGNORE, ReplyEnd, ReplyOffer, ReplyOption, ReplyResolved};
-use sf_rpg::rules::{DialogueTick, LineRef};
-use sf_rpg::service::{Currency, EntryDetail, EntryId, EntryState, LabelRef, MerchantMoney, ServiceEntry, ServiceEventKind, ServiceKind, SessionId, Side, TradeConfig, TradeLine};
-use sf_rpg::{Attrs, Deadline, RecordId};
-use sf_rpg_ui::{ActionId, ActionOption, Alphabet, DialogueAction, DialogueFocus, Standing, JournalScreen, JournalSeen, ReplyPanel, ServiceListView, TradePane, TradeView};
-use sf_ui::progress::WorkFailure;
-use sf_ui::setup_parts::{PartNow, PartState, Stock};
-use sf_ui::setup::{SetupNow, SetupPlace, SetupReason, SetupWhy};
-use sf_ui::setup_folders::{FolderPage, FolderSpot};
-use sf_ui::typing::TypeKeysDef;
-use sf_ui::{Align, Block, PageView, Paragraph, RichDoc, RunStyle};
-use sf_ui_bevy::{InterfaceLimits, MessageBoxConfig, MessageBoxes, RichImages, RichReader, ScreenStackRes, Subtitles, Toasts, UiKeymap, UiRegistryRes, UiScreenRoot, UiSettings};
-use sf_ui_inventory::{InventoryData, QuantityPicker};
+use ol_map::{MapLayer, MapLayerId, MapParams, PinId, Rect2};
+use ol_rpg::barks::BarkUrgency;
+use ol_rpg::replies::{REPLY_IGNORE, ReplyEnd, ReplyOffer, ReplyOption, ReplyResolved};
+use ol_rpg::rules::{DialogueTick, LineRef};
+use ol_rpg::service::{Currency, EntryDetail, EntryId, EntryState, LabelRef, MerchantMoney, ServiceEntry, ServiceEventKind, ServiceKind, SessionId, Side, TradeConfig, TradeLine};
+use ol_rpg::{Attrs, Deadline, RecordId};
+use ol_rpg_ui::{ActionId, ActionOption, Alphabet, DialogueAction, DialogueFocus, Standing, JournalScreen, JournalSeen, ReplyPanel, ServiceListView, TradePane, TradeView};
+use ol_ui::progress::WorkFailure;
+use ol_ui::setup_parts::{PartNow, PartState, Stock};
+use ol_ui::setup::{SetupNow, SetupPlace, SetupReason, SetupWhy};
+use ol_ui::setup_folders::{FolderPage, FolderSpot};
+use ol_ui::typing::TypeKeysDef;
+use ol_ui::{Align, Block, PageView, Paragraph, RichDoc, RunStyle};
+use ol_ui_bevy::{InterfaceLimits, MessageBoxConfig, MessageBoxes, RichImages, RichReader, ScreenStackRes, Subtitles, Toasts, UiKeymap, UiRegistryRes, UiScreenRoot, UiSettings};
+use ol_ui_inventory::{InventoryData, QuantityPicker};
 
 use super::clip::{ClipFault, clip_faults, shown_texts};
 use super::{ActorKey, DemoContainer, DemoInventory, PlayerId, RecordDb, RecordFormat, apply_record_file, id, open_dialogue, world};
@@ -162,7 +162,7 @@ pub fn check(cases: &[SizeCase], screen: Vec2, known: &[Known], resized: &[Known
             for size in SIZES {
                 size.choose(&mut app);
                 let (limits, drawn) = (*app.world().resource::<InterfaceLimits>(), app.world().resource::<UiScale>().0);
-                let want = sf_ui::interface_scale(f32::from(size.interface) / 100.0, screen.into(), (limits.min_width, limits.min_height));
+                let want = ol_ui::interface_scale(f32::from(size.interface) / 100.0, screen.into(), (limits.min_width, limits.min_height));
                 if drawn.to_bits() != want.to_bits() {
                     wrong.push(format!("{}: the interface is drawn at {drawn}, not {want}: has the app a window?", case.name));
                 }
@@ -214,15 +214,15 @@ pub fn check(cases: &[SizeCase], screen: Vec2, known: &[Known], resized: &[Known
 }
 
 /// The registry the table's screens open from.
-pub fn registry() -> sf_ui::UiRegistry {
+pub fn registry() -> ol_ui::UiRegistry {
     let mut db = RecordDb::new();
-    sf_ui::register_kinds(&mut db).expect("UI record kinds register");
+    ol_ui::register_kinds(&mut db).expect("UI record kinds register");
     let source = db.add_source("demo", &[]);
     for (text, format) in [(super::SCREENS, RecordFormat::Toml), (super::SETTINGS, RecordFormat::Toml), (MORE_SCREENS, RecordFormat::Ron)] {
         let outcome = apply_record_file(&mut db, source, text, format).expect("the table's records parse");
         assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
     }
-    sf_ui::UiRegistry::build(&db).0
+    ol_ui::UiRegistry::build(&db).0
 }
 
 /// The windows a conversation, a bag or a book opens.
@@ -266,8 +266,8 @@ pub const VIEWS: &[SizeCase] = &[
 /// The menus.
 pub const MENUS: &[SizeCase] = &[
     SizeCase { name: "shared parts", open: kit_page },
-    SizeCase { name: "main menu classic", open: |w, long| main_menu(w, long, sf_ui::MainMenuLook::Classic) },
-    SizeCase { name: "main menu modern", open: |w, long| main_menu(w, long, sf_ui::MainMenuLook::Modern) },
+    SizeCase { name: "main menu classic", open: |w, long| main_menu(w, long, ol_ui::MainMenuLook::Classic) },
+    SizeCase { name: "main menu modern", open: |w, long| main_menu(w, long, ol_ui::MainMenuLook::Modern) },
     SizeCase { name: "pause", open: |w, _| pause(w, false) },
     SizeCase { name: "pause question", open: |w, _| pause(w, true) },
     SizeCase { name: "options", open: options },
@@ -390,11 +390,11 @@ fn dialogue(w: &mut World, long: bool) -> Entity {
     let (talk, mut view) = open_dialogue(&mut demo.world);
     if long {
         let topics: Vec<RecordId> = (0..3).map(|i| id(&format!("{} {i}", name(true, i, "")))).collect();
-        let mut db = sf_rpg::DialogueDb::new();
+        let mut db = ol_rpg::DialogueDb::new();
         for t in &topics {
-            db.insert_topic(t.clone(), sf_rpg::TopicEntry { kind: sf_rpg::TopicKind::Conversation, name: t.as_str().into(), responses: Vec::new() });
+            db.insert_topic(t.clone(), ol_rpg::TopicEntry { kind: ol_rpg::TopicKind::Conversation, name: t.as_str().into(), responses: Vec::new() });
         }
-        let learned: Vec<_> = topics.iter().cloned().map(sf_rpg::DialogueOutput::Learned).collect();
+        let learned: Vec<_> = topics.iter().cloned().map(ol_rpg::DialogueOutput::Learned).collect();
         view.apply_outputs(&db, &learned);
     }
     view.set_actions(vec![DialogueAction::new("barter", pick(long, "Barter", LONG_BUTTON)), DialogueAction::new("travel", pick(long, "Travel", LONG_WORD)), persuade(long)]);
@@ -481,7 +481,7 @@ fn inventory_count(w: &mut World, long: bool) -> Entity {
 /// The bag's records: tabs, and which number and facts a category shows.
 fn bag_data() -> InventoryData {
     let mut db = RecordDb::new();
-    sf_ui_inventory::register_kinds(&mut db).expect("the bag's kinds register");
+    ol_ui_inventory::register_kinds(&mut db).expect("the bag's kinds register");
     let source = db.add_source("demo", &[]);
     let outcome = apply_record_file(&mut db, source, TABS, RecordFormat::Ron).expect("the bag's records parse");
     assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
@@ -569,7 +569,7 @@ fn service_list(w: &mut World, long: bool, rows: usize) -> Entity {
     let label = |i: usize, plain: &str| LabelRef(id(&name(long, i, plain)));
     let entry = |i: usize| {
         let (plain, price, detail) = match i % 4 {
-            0 => ("Worn hat", 10, EntryDetail::Item { holder: sf_rpg::Holder::Player(PlayerId::HOST), stack: sf_rpg::StackId(u32::try_from(i).unwrap_or(0)), condition: 30, max: 100 }),
+            0 => ("Worn hat", 10, EntryDetail::Item { holder: ol_rpg::Holder::Player(PlayerId::HOST), stack: ol_rpg::StackId(u32::try_from(i).unwrap_or(0)), condition: 30, max: 100 }),
             1 => ("Rowing", 40, EntryDetail::Stat { stat: id("rowing"), current: 20, next: 21 }),
             2 => ("Harrow Bridge", 20, EntryDetail::Destination { place: label(i + 1, "The old landing"), hours: 2 }),
             _ => ("Bright light", 999, EntryDetail::Text(label(i, "Light for 30 s"))),
@@ -587,7 +587,7 @@ fn service_list(w: &mut World, long: bool, rows: usize) -> Entity {
 fn craft(w: &mut World, long: bool, count: usize) -> Entity {
     let button = |plain| pick(long, plain, LONG_BUTTON);
     let picture = |model: bool| {
-        let item = sf_ui_inventory::PictureSubject { category: id("misc"), keywords: Vec::new(), model: model.then(|| "demo/lantern.glb".to_owned()) };
+        let item = ol_ui_inventory::PictureSubject { category: id("misc"), keywords: Vec::new(), model: model.then(|| "demo/lantern.glb".to_owned()) };
         Some(ListPicture { icon: Some("demo/all.png".into()), item: Some(item) })
     };
     let line = |i: usize| DetailLine { picture: picture(false), name: name(long, i, "Warm"), about: pick(long, "5 points, for 10 s", LONG_NAME), ..DetailLine::default() };
@@ -709,7 +709,7 @@ fn sheet(w: &mut World, long: bool) -> Entity {
 fn list(w: &mut World, long: bool, count: usize) -> Entity {
     let button = |plain| pick(long, plain, LONG_BUTTON);
     let picture = |model: bool| {
-        let item = sf_ui_inventory::PictureSubject { category: id("misc"), keywords: Vec::new(), model: model.then(|| "demo/lantern.glb".to_owned()) };
+        let item = ol_ui_inventory::PictureSubject { category: id("misc"), keywords: Vec::new(), model: model.then(|| "demo/lantern.glb".to_owned()) };
         ListPicture { icon: Some("demo/all.png".into()), item: Some(item) }
     };
     let about = pick(long, "5 to 10 points, for 5 s, on touch", LONG_NAME);
@@ -787,7 +787,7 @@ fn kit_page(w: &mut World, long: bool) -> Entity {
     root
 }
 
-fn main_menu(w: &mut World, long: bool, look: sf_ui::MainMenuLook) -> Entity {
+fn main_menu(w: &mut World, long: bool, look: ol_ui::MainMenuLook) -> Entity {
     let mut model = super::main_menu();
     model.version = "Demo 1.2.3 (abc1234)".into();
     if long {
@@ -861,19 +861,19 @@ loud = Loudness\nhints = Hints\n";
 /// [`OPTIONS_PAGE`] with a value that waits for Apply, one that is not the default and one that is off; or its question.
 fn options_page(w: &mut World, long: bool, asking: bool) -> Entity {
     let mut db = RecordDb::new();
-    sf_ui::register_kinds(&mut db).expect("UI record kinds register");
+    ol_ui::register_kinds(&mut db).expect("UI record kinds register");
     let source = db.add_source("demo", &[]);
     let outcome = apply_record_file(&mut db, source, OPTIONS_PAGE, RecordFormat::Ron).expect("the page's records parse");
     assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
-    let en: sf_ui::LanguageIdentifier = "en".parse().expect("a language");
-    let words = sf_ui::L10nSource { mod_id: "demo".into(), locale: en.clone(), path: "l10n/en/demo.ftl".into(), text: OPTIONS_WORDS.into() };
-    let localizer = sf_ui::Localizer::build(&[en], &[words], false).0;
-    let mut model = OptionsModel::from_settings(&sf_ui::UiRegistry::build(&db).0, None, Some(&localizer));
+    let en: ol_ui::LanguageIdentifier = "en".parse().expect("a language");
+    let words = ol_ui::L10nSource { mod_id: "demo".into(), locale: en.clone(), path: "l10n/en/demo.ftl".into(), text: OPTIONS_WORDS.into() };
+    let localizer = ol_ui::Localizer::build(&[en], &[words], false).0;
+    let mut model = OptionsModel::from_settings(&ol_ui::UiRegistry::build(&db).0, None, Some(&localizer));
     for row in model.pages.iter_mut().flat_map(|p| &mut p.rows) {
         match row.key.as_str() {
-            "d.size" => row.value = sf_ui::SettingValue::Text("b".into()),
-            "d.grass" => row.value = sf_ui::SettingValue::Bool(false),
-            "d.distance" => row.value = sf_ui::SettingValue::Float(0.65),
+            "d.size" => row.value = ol_ui::SettingValue::Text("b".into()),
+            "d.grass" => row.value = ol_ui::SettingValue::Bool(false),
+            "d.distance" => row.value = ol_ui::SettingValue::Float(0.65),
             "d.waves" => row.enabled = false,
             _ => {}
         }
@@ -1039,7 +1039,7 @@ fn keybinds(w: &mut World, long: bool) -> Entity {
     let mut keymap = w.resource_mut::<UiKeymap>();
     super::register_gameplay(&mut keymap.0);
     // The demo ships no strings, so an action shows its id made readable.
-    let more = sf_ui::ActionDef::button("gameplay", &name(long, 0, "sneak"), ["key:ControlLeft", "key:ShiftRight", "pad:LeftThumb"]);
+    let more = ol_ui::ActionDef::button("gameplay", &name(long, 0, "sneak"), ["key:ControlLeft", "key:ShiftRight", "pad:LeftThumb"]);
     let _ = keymap.0.register(more);
     open(w, "keybinds", KeybindsScreen::new(Some("gameplay")))
 }
@@ -1049,11 +1049,11 @@ fn play_actions(w: &mut World, long: bool) {
     let mut keymap = w.resource_mut::<UiKeymap>();
     for (i, word) in ["whistle", "wave", "sit", "sing"].into_iter().enumerate() {
         let word = if i < 2 { word.to_owned() } else { name(long, i, word) };
-        let def = sf_ui::ActionDef::button("play", &word, if i == 0 { vec!["key:KeyH", "pad:LeftThumb"] } else { Vec::new() });
-        let _ = keymap.0.register(def.press(sf_ui::PressMode::Hold));
+        let def = ol_ui::ActionDef::button("play", &word, if i == 0 { vec!["key:KeyH", "pad:LeftThumb"] } else { Vec::new() });
+        let _ = keymap.0.register(def.press(ol_ui::PressMode::Hold));
     }
-    let whistle = sf_ui::ActionRef::new("play", "whistle");
-    let _ = keymap.0.set(&whistle, sf_ui::Device::Kbm, &["key:Ctrl+Shift+KeyH", "mouse:Middle"]);
+    let whistle = ol_ui::ActionRef::new("play", "whistle");
+    let _ = keymap.0.set(&whistle, ol_ui::Device::Kbm, &["key:Ctrl+Shift+KeyH", "mouse:Middle"]);
 }
 
 /// Enough actions to scroll, in the play's and the menus' groups, one changed; `ask`: 1 waits for a key, 2 asks about one in use, 3 about "reset all".
@@ -1062,15 +1062,15 @@ fn keybinds_page(w: &mut World, long: bool, ask: u8) -> Entity {
     super::register_gameplay(&mut keymap.0);
     play_actions(w, long);
     let mut keymap = w.resource_mut::<UiKeymap>();
-    let mut rebinder = sf_ui_bevy::UiRebinder::default();
+    let mut rebinder = ol_ui_bevy::UiRebinder::default();
     if ask == 1 || ask == 2 {
-        let slot = sf_ui::SlotRef { action: sf_ui::ActionRef::new("play", "wave"), device: sf_ui::Device::Kbm, slot: 0 };
+        let slot = ol_ui::SlotRef { action: ol_ui::ActionRef::new("play", "wave"), device: ol_ui::Device::Kbm, slot: 0 };
         let _ = rebinder.start(&keymap, slot);
     }
     if ask == 2 {
         let key = ["mouse:Middle".to_owned()];
-        rebinder.0.update(&mut keymap.0, 0.0, sf_ui::CaptureFrame::default());
-        rebinder.0.update(&mut keymap.0, 0.0, sf_ui::CaptureFrame { pressed: &key, held: &key });
+        rebinder.0.update(&mut keymap.0, 0.0, ol_ui::CaptureFrame::default());
+        rebinder.0.update(&mut keymap.0, 0.0, ol_ui::CaptureFrame { pressed: &key, held: &key });
     }
     w.insert_resource(rebinder);
     let screen = KeybindsScreen::new(None);
@@ -1081,7 +1081,7 @@ fn keybinds_page(w: &mut World, long: bool, ask: u8) -> Entity {
 fn keybinds_changed(w: &mut World, long: bool) -> Entity {
     play_actions(w, long);
     let mut keymap = w.resource_mut::<UiKeymap>();
-    let _ = keymap.0.set(&sf_ui::ActionRef::new("play", "wave"), sf_ui::Device::Kbm, &["mouse:Middle"]);
+    let _ = keymap.0.set(&ol_ui::ActionRef::new("play", "wave"), ol_ui::Device::Kbm, &["mouse:Middle"]);
     open(w, "keybinds", KeybindsScreen::new(Some("play")))
 }
 
@@ -1367,7 +1367,7 @@ fn reply_panel(w: &mut World, long: bool) {
 fn quick_replies(w: &mut World, long: bool) -> Entity {
     reply_panel(w, long);
     let mut toasts = w.resource_mut::<Toasts>();
-    toasts.set_config(sf_ui::ToastConfig { fade_in: 0.0, ..sf_ui::ToastConfig::default() });
+    toasts.set_config(ol_ui::ToastConfig { fade_in: 0.0, ..ol_ui::ToastConfig::default() });
     toasts.push(pick(long, "Halt. What brings you here?", &description()));
     open(w, "hud", HudScreen)
 }
@@ -1384,13 +1384,13 @@ fn quick_replies_picked(w: &mut World, long: bool) -> Entity {
 /// Everything the HUD can show at once: bars, a prompt with rows, a mark, the followed quest, quick replies and a message.
 fn hud(w: &mut World, long: bool) -> Entity {
     let mut db = RecordDb::new();
-    sf_ui::hud_layout::register_hud_kinds(&mut db).expect("the HUD's kinds register");
+    ol_ui::hud_layout::register_hud_kinds(&mut db).expect("the HUD's kinds register");
     let source = db.add_source("demo", &[]);
     let rows = PARTS.map(|id| format!("define(kind: \"ui.hud_part\", id: \"{id}\", value: ()),")).concat();
     let more = format!("define(kind: \"ui.hud_part\", id: \"hud.lantern\", value: (shows: Text(\"{}\"), place: (anchor: Some(Left)))),", name(long, 0, "Lantern"));
     let outcome = apply_record_file(&mut db, source, &format!("[{rows}{more}]"), RecordFormat::Ron).expect("the HUD's records parse");
     assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
-    w.resource_mut::<sf_ui_bevy::HudLayout>().set_records(&db);
+    w.resource_mut::<ol_ui_bevy::HudLayout>().set_records(&db);
 
     w.insert_resource(HudMarks([("level".to_owned(), name(long, 1, "Ready"))].into()));
     w.insert_resource(QuestLineView { line: Some(QuestLine { quest: name(long, 0, "The tide"), step: pick(long, "Go to the shore", &description()) }), ..QuestLineView::default() });
@@ -1404,11 +1404,11 @@ fn hud(w: &mut World, long: bool) -> Entity {
     w.insert_resource(view);
     reply_panel(w, long);
     let mut toasts = w.resource_mut::<Toasts>();
-    toasts.set_config(sf_ui::ToastConfig { fade_in: 0.0, ..sf_ui::ToastConfig::default() });
+    toasts.set_config(ol_ui::ToastConfig { fade_in: 0.0, ..ol_ui::ToastConfig::default() });
     toasts.push(pick(long, "The bell rings", &description()));
     toasts.push(name(long, 2, "Taken"));
     let mut subtitles = w.resource_mut::<Subtitles>();
-    let config = sf_ui::ToastConfig { fade_in: 0.0, ..*subtitles.config() };
+    let config = ol_ui::ToastConfig { fade_in: 0.0, ..*subtitles.config() };
     subtitles.set_config(config);
     subtitles.push(pick(long, "Mind the step, it is wet.", &description()));
     open(w, "hud", HudScreen)

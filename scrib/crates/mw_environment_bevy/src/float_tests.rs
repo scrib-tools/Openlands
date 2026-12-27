@@ -5,7 +5,7 @@
 //! sinks to the bed at the default corpse density, settles, and loses its floater with the ragdoll.
 //!
 //! Item shapes are cooked the way the bake cooks items without authored collision
-//! (`sf_physics::cook::fit_render`, the `body.cook` product): a 0.6 m crate, a 24-sided barrel
+//! (`ol_physics::cook::fit_render`, the `body.cook` product): a 0.6 m crate, a 24-sided barrel
 //! (r 0.3 m, 0.8 m tall) and a 0.3 m anvil. A flat lake at y 0 over a fixed bed at y −3.
 
 use std::sync::Arc;
@@ -17,22 +17,22 @@ use bevy_time::{TimePlugin, TimeUpdateStrategy};
 use bevy_transform::components::Transform;
 use glam::{DVec2, IVec3, Vec3};
 use mw_physics::{ItemRecords, item_mass};
-use sf_anim::fixtures::{biped, gait};
-use sf_anim::{ClipRules, CookSettings, Looping, RigHints, RootMotionMode, RootMotionRules, cook_clip, detect_profile};
-use sf_anim_bevy::{AnimAsset, AnimLod, AnimRootMotion, AnimTier, Animator, SfAnimPlugin, spawn_rig};
-use sf_anim_graph::{CompileSource, compile_str};
-use sf_bake::ProductKey;
-use sf_buoyancy_bevy::Floater;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_physics_bevy::sf_physics::cook::{FitSettings, fit_render};
-use sf_physics_bevy::sf_physics::{BodyDesc, BodyId, BodyKind, BodyShape, Layer, PhysicsWorld, ShapeRef};
-use sf_physics_bevy::sf_ragdoll::{CookParams, cook};
-use sf_physics_bevy::{ItemPivot, Physics, PhysicsBody, PhysicsFocus, PhysicsPlugin, PhysicsStreaming, Ragdoll, RagdollMode, RagdollSource, Ragdolls};
-use sf_records::{RecordDb, RecordId};
-use sf_water::buoyancy::{stability_radius, submerged_fraction};
-use sf_water::{WaterBody, WaterKind, WaterShape, WaterWorld, WaveTerms, WorldspaceWater};
-use sf_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
-use sf_world_bevy::{ActivateCx, ActiveWorldspace, PlacementSpawner, SpawnCx, WorldspaceRoot};
+use ol_anim::fixtures::{biped, gait};
+use ol_anim::{ClipRules, CookSettings, Looping, RigHints, RootMotionMode, RootMotionRules, cook_clip, detect_profile};
+use ol_anim_bevy::{AnimAsset, AnimLod, AnimRootMotion, AnimTier, Animator, OlAnimPlugin, spawn_rig};
+use ol_anim_graph::{CompileSource, compile_str};
+use ol_bake::ProductKey;
+use ol_buoyancy_bevy::Floater;
+use ol_coords::{WorldPos, WorldTransform};
+use ol_physics_bevy::ol_physics::cook::{FitSettings, fit_render};
+use ol_physics_bevy::ol_physics::{BodyDesc, BodyId, BodyKind, BodyShape, Layer, PhysicsWorld, ShapeRef};
+use ol_physics_bevy::ol_ragdoll::{CookParams, cook};
+use ol_physics_bevy::{ItemPivot, Physics, PhysicsBody, PhysicsFocus, PhysicsPlugin, PhysicsStreaming, Ragdoll, RagdollMode, RagdollSource, Ragdolls};
+use ol_records::{RecordDb, RecordId};
+use ol_water::buoyancy::{stability_radius, submerged_fraction};
+use ol_water::{WaterBody, WaterKind, WaterShape, WaterWorld, WaveTerms, WorldspaceWater};
+use ol_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
+use ol_world_bevy::{ActivateCx, ActiveWorldspace, PlacementSpawner, SpawnCx, WorldspaceRoot};
 use tes3::esp::MiscItem;
 
 use super::{CORPSE_DENSITY, CorpseFloater, FloatItemsHook, add, item_density};
@@ -313,21 +313,21 @@ fn a_woken_item_floats_in_a_flooded_interior() {
 
 // --- BY-7: corpses ------------------------------------------------------------------------------
 
-struct Walk(sf_anim::Clip);
+struct Walk(ol_anim::Clip);
 
 impl CompileSource for Walk {
-    fn clip(&mut self, reference: &str) -> Result<(ProductKey, sf_anim::Clip), String> {
+    fn clip(&mut self, reference: &str) -> Result<(ProductKey, ol_anim::Clip), String> {
         Ok((ProductKey::new("anim.cook", reference), self.0.clone()))
     }
-    fn subgraph(&mut self, _: &str) -> Result<sf_anim_graph::asset::GraphAsset, String> {
+    fn subgraph(&mut self, _: &str) -> Result<ol_anim_graph::asset::GraphAsset, String> {
         Err("none".into())
     }
-    fn profile(&mut self) -> Result<Option<sf_anim::RigProfile>, String> {
+    fn profile(&mut self) -> Result<Option<ol_anim::RigProfile>, String> {
         detect_profile(&biped(), &RigHints::default()).map(Some).map_err(|e| e.to_string())
     }
 }
 
-/// The fixture biped walking (as `sf_physics_bevy`'s R0 ragdoll test).
+/// The fixture biped walking (as `ol_physics_bevy`'s R0 ragdoll test).
 pub(crate) fn walk_asset() -> Arc<AnimAsset> {
     let skeleton = biped();
     let src = gait(&skeleton, "walk", 1.0, 1.4, 0.5, 0.6, &[("thigh_l", "foot_l", 0.0), ("thigh_r", "foot_r", 0.5)]);
@@ -344,7 +344,7 @@ pub(crate) fn walk_asset() -> Arc<AnimAsset> {
 pub(crate) fn corpse_app(drop: f32) -> (App, Entity) {
     let ws = exterior();
     let mut app = App::new();
-    app.add_plugins((TimePlugin, PhysicsPlugin::default(), SfAnimPlugin))
+    app.add_plugins((TimePlugin, PhysicsPlugin::default(), OlAnimPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / HZ)))
         .insert_resource(ActiveWorldspace(Some(ws.clone())))
         .insert_resource(PhysicsFocus(Some(WorldPos::ORIGIN)))
@@ -358,7 +358,7 @@ pub(crate) fn corpse_app(drop: f32) -> (App, Entity) {
     app.world_mut().resource_mut::<Physics>().insert(&ws, &BodyDesc::fixed(bed, ShapeRef::Box(Vec3::new(100.0, 0.5, 100.0)), Layer::STATIC));
 
     let grid = app.world_mut().spawn(WorldspaceRoot { id: ws, layer: 0 }).id();
-    let (cell, t) = sf_world_bevy::to_grid(WorldPos::ORIGIN.offset(Vec3::Y * drop));
+    let (cell, t) = ol_world_bevy::to_grid(WorldPos::ORIGIN.offset(Vec3::Y * drop));
     let root = app.world_mut().spawn((cell, t, ChildOf(grid))).id();
     let body = app
         .world_mut()

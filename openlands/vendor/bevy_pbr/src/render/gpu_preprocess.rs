@@ -18,7 +18,7 @@ use bevy_core_pipeline::{
         DeferredPrepass, DepthPrepass, MotionVectorPrepass, NormalPrepass, PreviousViewData,
         PreviousViewUniformOffset, PreviousViewUniforms,
     },
-    // superfargoth patch (#26149)
+    // openlands patch (#26149)
     schedule::{Core3d, Core3dShadows, Core3dSystems},
 };
 use bevy_derive::{Deref, DerefMut};
@@ -40,7 +40,7 @@ use bevy_render::{
         clear_scene_unpacking_buffers, BatchedInstanceBuffers, BinUnpackingMetadataIndex,
         BuildIndirectParametersMetadata, GpuBinMetadata, GpuBinUnpackingMetadata,
         GpuOcclusionCullingWorkItemBuffers, GpuPreprocessingMode, GpuPreprocessingSupport,
-        // superfargoth patch (bevyengine/bevy#25978)
+        // openlands patch (bevyengine/bevy#25978)
         GpuRangeUnpackingMetadata, GpuUniformAllocationMetadata, IndirectBatchSet,
         IndirectParametersBuffers, IndirectParametersBuildJob, IndirectParametersBuildJobs,
         IndirectParametersIndexed, IndirectParametersMetadata, IndirectParametersNonIndexed,
@@ -49,7 +49,7 @@ use bevy_render::{
         UniformAllocationMetadataIndex, UntypedPhaseBatchedInstanceBuffers,
         UntypedPhaseIndirectParametersBuffers,
     },
-    // superfargoth patch (own, GS: range unpack in preprocess): `DiagnosticsRecorder` is named
+    // openlands patch (own, GS: range unpack in preprocess): `DiagnosticsRecorder` is named
     // so `dispatch_range_unpacking` can take the recorder as a parameter.
     diagnostic::{DiagnosticsRecorder, RecordDiagnostics as _},
     occlusion_culling::OcclusionCulling,
@@ -57,11 +57,11 @@ use bevy_render::{
     render_resource::{
         binding_types::{storage_buffer, storage_buffer_read_only, texture_2d, uniform_buffer},
         BindGroup, BindGroupEntries, BindGroupLayoutDescriptor, BindGroupLayoutEntries,
-        // superfargoth patch (bevyengine/bevy#26418): `BufferId`
+        // openlands patch (bevyengine/bevy#26418): `BufferId`
         BindingResource, Buffer, BufferBinding, BufferId, BufferVec, CachedComputePipelineId,
-        // superfargoth patch (own: preprocess bind group memo)
+        // openlands patch (own: preprocess bind group memo)
         BindGroupEntry, BindGroupLayout, BindGroupLayoutId, WgpuSampler, WgpuTextureView,
-        // superfargoth patch (own, GS: range unpack in preprocess)
+        // openlands patch (own, GS: range unpack in preprocess)
         CommandEncoder, ComputePassDescriptor, ComputePipeline, ComputePipelineDescriptor,
         DynamicBindGroupLayoutEntries,
         PartialBufferVec, PipelineCache, RawBufferVec, ShaderStages, ShaderType,
@@ -147,7 +147,7 @@ pub struct PreprocessPipelines {
     pub bin_unpacking: BinUnpackingPipeline,
     /// Compute shader pipelines for the uniform allocation step.
     pub uniform_allocation: UniformAllocationPipelines,
-    // superfargoth patch (bevyengine/bevy#25978)
+    // openlands patch (bevyengine/bevy#25978)
     /// Compute shader pipeline for expanding GPU instance-batch range
     /// entries into preprocess work items.
     pub range_unpacking: RangeUnpackingPipeline,
@@ -227,7 +227,7 @@ pub struct BinUnpackingPipeline {
     pub pipeline_id: Option<CachedComputePipelineId>,
 }
 
-// superfargoth patch (bevyengine/bevy#25978)
+// openlands patch (bevyengine/bevy#25978)
 /// The pipeline for the `unpack_ranges` compute shader.
 #[derive(Clone)]
 pub struct RangeUnpackingPipeline {
@@ -344,7 +344,7 @@ bitflags! {
     }
 }
 
-// superfargoth patch (own: preprocess bind group count)
+// openlands patch (own: preprocess bind group count)
 /// The bind groups the GPU preprocessing stages created this frame, for
 /// diagnostics, by owner: [`prepare_preprocess_bind_groups`] (mesh
 /// preprocessing, indirect parameter building, bin unpacking and uniform
@@ -353,7 +353,7 @@ bitflags! {
 /// instance-batch range unpacking and materialization.
 ///
 /// Each field is set by its own system; they are never summed here, so
-/// `sf_diag` can report the parts as well as the total and the slice S0
+/// `ol_diag` can report the parts as well as the total and the slice S0
 /// baseline (where both GS fields are 0) stays comparable.
 #[derive(Resource, Clone, Copy, Default, Debug)]
 pub struct PreprocessBindGroupCount {
@@ -362,19 +362,19 @@ pub struct PreprocessBindGroupCount {
     /// scene-unpacking cache), so about 0 on a frame where no bound buffer was
     /// reallocated and no work-item count changed.
     pub created: u32,
-    // superfargoth patch (own: preprocess bind group memo)
+    // openlands patch (own: preprocess bind group memo)
     /// Bind groups the last run of [`prepare_preprocess_bind_groups`] used from
     /// its caches instead of creating them. `created + reused` is what it
     /// rebuilt every frame before the cache.
     pub reused: u32,
-    // superfargoth patch (own, GS: counters)
+    // openlands patch (own, GS: counters)
     /// Bind groups created by the last run of
     /// [`prepare_range_unpacking_bind_groups`]: one per view, phase and
     /// indexed/non-indexed work-item buffer that has instance-batch ranges.
     /// Rebuilt every frame like [`Self::created`]. Stays 0 without
     /// `GpuInstanceBatchPlugin` (that system is then never registered).
     pub ranges: u32,
-    // superfargoth patch (own, GS: counters)
+    // openlands patch (own, GS: counters)
     /// Bind groups created by the last run of
     /// `gpu_instance_batch::materialize::prepare_bind_groups`: one per live
     /// GPU instance batch, but **cached** on the buffers it binds, so normally
@@ -547,7 +547,7 @@ pub struct ViewPhaseUniformAllocationBindGroup {
     pub bin_count: u32,
 }
 
-// superfargoth patch (bevyengine/bevy#26418, head 6d46e7df): the scene-unpacking bind group
+// openlands patch (bevyengine/bevy#26418, head 6d46e7df): the scene-unpacking bind group
 // cache, verbatim except for the `created` counter (own: preprocess bind group count). The PR's
 // `scene_unpacking_cache_tests` module is not carried: vendored crates are outside the workspace
 // and never tested here, and its `wgpu/noop` dev-dependency would be dead weight. Its layout
@@ -557,7 +557,7 @@ pub struct ViewPhaseUniformAllocationBindGroup {
 #[derive(Clone)]
 struct SceneUnpackingBindGroupCache<const N: usize> {
     entries: HashMap<[BufferId; N], (BindGroup, u8)>,
-    // superfargoth patch (own: preprocess bind group count)
+    // openlands patch (own: preprocess bind group count)
     /// Bind groups created (cache misses) since the last [`Self::begin_frame`].
     created: u32,
 }
@@ -601,18 +601,18 @@ impl<const N: usize> SceneUnpackingBindGroupCache<N> {
     }
 }
 
-// superfargoth patch (bevyengine/bevy#26418): the metadata bindings are dynamic uniform offsets
+// openlands patch (bevyengine/bevy#26418): the metadata bindings are dynamic uniform offsets
 // now, which wgpu requires to be multiples of `min_uniform_buffer_offset_alignment` (256 on
 // every backend we ship). `uniform_offset()` is `index * size_of::<T>()`, so the size must be.
 const _: () = assert!(size_of::<GpuBinUnpackingMetadata>() % 256 == 0);
 const _: () = assert!(size_of::<GpuUniformAllocationMetadata>() % 256 == 0);
 
-// superfargoth patch (own: preprocess bind group memo)
+// openlands patch (own: preprocess bind group memo)
 /// Rust handle of a wgpu buffer, named through the deref of Bevy's wrapper
 /// (`bevy_pbr` has no direct `wgpu` dependency).
 type WgpuBuffer = <Buffer as core::ops::Deref>::Target;
 
-// superfargoth patch (own: preprocess bind group memo)
+// openlands patch (own: preprocess bind group memo)
 /// One bound resource of a memoized bind group, held by handle. wgpu compares
 /// and hashes handles by resource identity, and holding a clone keeps that
 /// identity alive, so a freed buffer's slot can never be mistaken for a live one.
@@ -627,7 +627,7 @@ enum MemoBinding {
     Sampler(WgpuSampler),
 }
 
-// superfargoth patch (own: preprocess bind group memo)
+// openlands patch (own: preprocess bind group memo)
 /// The whole descriptor of a bind group: its layout and every `(binding,
 /// resource, offset, size)`. Two descriptors with equal keys create
 /// interchangeable bind groups, so a hit can never be stale.
@@ -666,7 +666,7 @@ impl MemoKey {
     }
 }
 
-// superfargoth patch (own: preprocess bind group memo)
+// openlands patch (own: preprocess bind group memo)
 #[derive(Default)]
 struct MemoState {
     entries: HashMap<MemoKey, (BindGroup, u8)>,
@@ -674,7 +674,7 @@ struct MemoState {
     reused: u32,
 }
 
-// superfargoth patch (own: preprocess bind group memo)
+// openlands patch (own: preprocess bind group memo)
 /// Bind groups of the mesh preprocessing and indirect-parameter building
 /// shaders, kept across frames and keyed on their entire descriptor
 /// ([`MemoKey`]). Upstream rebuilds them every frame (no upstream issue or PR
@@ -765,7 +765,7 @@ impl Plugin for GpuMeshPreprocessPlugin {
         embedded_asset!(app, "build_indirect_params.wesl");
         embedded_asset!(app, "unpack_bins.wesl");
         embedded_asset!(app, "allocate_uniforms.wesl");
-        // superfargoth patch (bevyengine/bevy#25978)
+        // openlands patch (bevyengine/bevy#25978)
         embedded_asset!(app, "unpack_ranges.wesl");
     }
 
@@ -782,9 +782,9 @@ impl Plugin for GpuMeshPreprocessPlugin {
         }
 
         render_app
-            // superfargoth patch (own: preprocess bind group count)
+            // openlands patch (own: preprocess bind group count)
             .init_resource::<PreprocessBindGroupCount>()
-            // superfargoth patch (own: preprocess bind group memo): a GPU resource, so a
+            // openlands patch (own: preprocess bind group memo): a GPU resource, so a
             // recovered device starts with an empty memo.
             .init_gpu_resource::<PreprocessBindGroupMemo>()
             .init_gpu_resource::<BinUnpackingBindGroups>()
@@ -852,7 +852,7 @@ impl Plugin for GpuMeshPreprocessPlugin {
                         .before(Core3dSystems::MainPass),
                 ),
             )
-            // superfargoth patch (#26149)
+            // openlands patch (#26149)
             .add_systems(
                 Core3dShadows,
                 (
@@ -918,7 +918,7 @@ pub fn allocate_uniforms(
     );
 }
 
-// superfargoth patch (own, CW-13a: batched point shadow pass)
+// openlands patch (own, CW-13a: batched point shadow pass)
 /// Shared body of [`allocate_uniforms`], callable over any slice of views inside one encoder.
 pub(crate) fn record_allocate_uniforms_for_views(
     all_views: &[Entity],
@@ -1071,7 +1071,7 @@ pub fn unpack_bins(
     );
 }
 
-// superfargoth patch (own, CW-13a: batched point shadow pass)
+// openlands patch (own, CW-13a: batched point shadow pass)
 /// Shared body of [`unpack_bins`], callable over any slice of views inside one encoder.
 pub(crate) fn record_unpack_bins_for_views(
     all_views: &[Entity],
@@ -1146,17 +1146,17 @@ pub(crate) fn record_unpack_bins_for_views(
     pass_span.end(&mut compute_pass);
 }
 
-// superfargoth patch (bevyengine/bevy#25978)
+// openlands patch (bevyengine/bevy#25978)
 pub fn prepare_range_unpacking_bind_groups(
     pipeline_cache: Res<PipelineCache>,
     preprocess_pipelines: Res<PreprocessPipelines>,
     render_device: Res<RenderDevice>,
     render_queue: Res<RenderQueue>,
     mut batched_instance_buffers: ResMut<BatchedInstanceBuffers<MeshUniform, MeshInputUniform>>,
-    // superfargoth patch (own, GS: counters)
+    // openlands patch (own, GS: counters)
     mut bind_group_count: ResMut<PreprocessBindGroupCount>,
 ) {
-    // superfargoth patch (own, GS: counters): assigned, not accumulated, so
+    // openlands patch (own, GS: counters): assigned, not accumulated, so
     // the ordering against `prepare_preprocess_bind_groups` (which owns
     // `created`) inside `RenderSystems::PrepareBindGroups` does not matter.
     bind_group_count.ranges = 0;
@@ -1211,14 +1211,14 @@ pub fn prepare_range_unpacking_bind_groups(
                         work_storage.as_entire_binding(),
                     )),
                 ));
-                // superfargoth patch (own, GS: counters)
+                // openlands patch (own, GS: counters)
                 bind_group_count.ranges = bind_group_count.ranges.saturating_add(1);
             }
         }
     }
 }
 
-// superfargoth patch (own, GS: range unpack in preprocess)
+// openlands patch (own, GS: range unpack in preprocess)
 /// Expands every view's GPU-authored instance-batch range entries
 /// ([`RangeWorkItem`]) into individual [`PreprocessWorkItem`]s, in its own
 /// compute pass.
@@ -1226,7 +1226,7 @@ pub fn prepare_range_unpacking_bind_groups(
 /// Called from [`early_gpu_preprocess`] rather than registered as a system of
 /// its own, so that **every** schedule that preprocesses also unpacks:
 /// `Core3d`, `Core3dShadows` (point and spot shadow faces, patch #26149) and
-/// `sf_shadow_cache_bevy`'s `LampShadowView`. Registered per schedule - as
+/// `ol_shadow_cache_bevy`'s `LampShadowView`. Registered per schedule - as
 /// #25978 does - it only ever ran in `Core3d`, so the other two read the slots
 /// `PreprocessWorkItemBuffers::push_range` reserves with
 /// `push_multiple_uninit` as **uninitialised** GPU memory: `mesh_preprocess`
@@ -1335,7 +1335,7 @@ pub fn early_gpu_preprocess(
     );
 }
 
-// superfargoth patch (own, CW-13a: batched point shadow pass)
+// openlands patch (own, CW-13a: batched point shadow pass)
 /// Shared body of [`early_gpu_preprocess`], callable over any slice of views inside one encoder.
 pub(crate) fn record_early_gpu_preprocess_for_views(
     all_views: &[Entity],
@@ -1357,11 +1357,11 @@ pub(crate) fn record_early_gpu_preprocess_for_views(
     let diagnostics = ctx.diagnostic_recorder();
     let diagnostics = diagnostics.as_deref();
 
-    // superfargoth patch (own, GS: range unpack in preprocess)
+    // openlands patch (own, GS: range unpack in preprocess)
     // Expand the GPU-authored instance batches' ranges into work items before
     // this schedule's preprocessing reads them, so that every schedule running
     // `early_gpu_preprocess` unpacks: `Core3d`, `Core3dShadows` and
-    // `sf_shadow_cache_bevy`'s `LampShadowView`. See
+    // `ol_shadow_cache_bevy`'s `LampShadowView`. See
     // `dispatch_range_unpacking`; a no-op without `GpuInstanceBatchPlugin`.
     if let Some(range_unpacking_pipeline) = preprocess_pipelines
         .range_unpacking
@@ -1803,7 +1803,7 @@ pub(crate) fn run_build_indirect_parameters(
     );
 }
 
-// superfargoth patch (own, O6: one pass for all atlas faces)
+// openlands patch (own, O6: one pass for all atlas faces)
 /// [`run_build_indirect_parameters`] for several views in one compute pass. The reset zeroes the
 /// counts of every batch set of the phase, so it runs once, before the views' builds; each view's
 /// batches and batch sets are its own ranges of the phase's buffers, so the builds don't meet.
@@ -1966,8 +1966,8 @@ pub(crate) fn run_build_indirect_parameters_for_views(
 impl PreprocessPipelines {
     /// Returns true if the preprocessing and indirect parameters pipelines have
     /// been loaded or false otherwise.
-    // superfargoth patch (own, SH-44: truthful shadow completeness): `pub`, for a host that draws
-    // its own shadow views (`sf_sky_bevy::sun_view`)
+    // openlands patch (own, SH-44: truthful shadow completeness): `pub`, for a host that draws
+    // its own shadow views (`ol_sky_bevy::sun_view`)
     pub fn pipelines_are_loaded(
         &self,
         pipeline_cache: &PipelineCache,
@@ -2018,7 +2018,7 @@ impl PreprocessPhasePipelines {
     }
 }
 
-// superfargoth patch (bevyengine/bevy#25978)
+// openlands patch (bevyengine/bevy#25978)
 pub fn prepare_range_unpacking_pipeline(
     cache: Res<PipelineCache>,
     mut pipelines: ResMut<PreprocessPipelines>,
@@ -2145,7 +2145,7 @@ impl FromWorld for PreprocessPipelines {
         let bin_unpacking_bind_group_layout_entries = bin_unpacking_bind_group_layout_entries();
         let uniform_allocation_bind_group_layout_entries =
             uniform_allocation_bind_group_layout_entries();
-        // superfargoth patch (bevyengine/bevy#25978)
+        // openlands patch (bevyengine/bevy#25978)
         let range_unpacking_bind_group_layout_entries = range_unpacking_bind_group_layout_entries();
 
         // Create the bind group layouts.
@@ -2185,7 +2185,7 @@ impl FromWorld for PreprocessPipelines {
             "uniform allocation bind group layout",
             &uniform_allocation_bind_group_layout_entries,
         );
-        // superfargoth patch (bevyengine/bevy#25978)
+        // openlands patch (bevyengine/bevy#25978)
         let range_unpacking_bind_group_layout = BindGroupLayoutDescriptor::new(
             "range unpacking bind group layout",
             &range_unpacking_bind_group_layout_entries,
@@ -2198,7 +2198,7 @@ impl FromWorld for PreprocessPipelines {
             load_embedded_asset!(world, "build_indirect_params.wesl");
         let bin_unpacking_shader = load_embedded_asset!(world, "unpack_bins.wesl");
         let uniform_allocation_shader = load_embedded_asset!(world, "allocate_uniforms.wesl");
-        // superfargoth patch (bevyengine/bevy#25978)
+        // openlands patch (bevyengine/bevy#25978)
         let range_unpacking_shader = load_embedded_asset!(world, "unpack_ranges.wesl");
 
         let preprocess_phase_pipelines = PreprocessPhasePipelines {
@@ -2277,7 +2277,7 @@ impl FromWorld for PreprocessPipelines {
                     pipeline_id_fan: None,
                 },
             },
-            // superfargoth patch (bevyengine/bevy#25978)
+            // openlands patch (bevyengine/bevy#25978)
             range_unpacking: RangeUnpackingPipeline {
                 bind_group_layout: range_unpacking_bind_group_layout,
                 shader: range_unpacking_shader,
@@ -2420,7 +2420,7 @@ fn uniform_allocation_bind_group_layout_entries() -> BindGroupLayoutEntries<4> {
     )
 }
 
-// superfargoth patch (bevyengine/bevy#25978)
+// openlands patch (bevyengine/bevy#25978)
 /// Bind group layout for the `unpack_ranges` compute shader.
 fn range_unpacking_bind_group_layout_entries() -> BindGroupLayoutEntries<3> {
     BindGroupLayoutEntries::sequential(
@@ -2815,7 +2815,7 @@ impl UniformAllocationPipelines {
     }
 }
 
-// superfargoth patch (bevyengine/bevy#25978)
+// openlands patch (bevyengine/bevy#25978)
 impl SpecializedComputePipeline for RangeUnpackingPipeline {
     type Key = ();
 
@@ -2851,7 +2851,7 @@ impl RangeUnpackingPipeline {
 )]
 pub fn prepare_preprocess_bind_groups(
     mut commands: Commands,
-    // superfargoth patch (own: skip view preprocessing)
+    // openlands patch (own: skip view preprocessing)
     views: Query<(Entity, &ExtractedView), Without<SkipRootViewRendering>>,
     view_depth_pyramids: Query<(&ViewDepthPyramid, &PreviousViewUniformOffset)>,
     render_device: Res<RenderDevice>,
@@ -2866,9 +2866,9 @@ pub fn prepare_preprocess_bind_groups(
     previous_view_uniforms: Res<PreviousViewUniforms>,
     pipelines: Res<PreprocessPipelines>,
     mut bin_unpacking_bind_groups: ResMut<BinUnpackingBindGroups>,
-    // superfargoth patch (own: preprocess bind group count): paired with the counter in one tuple
+    // openlands patch (own: preprocess bind group count): paired with the counter in one tuple
     // parameter, since a system takes at most 16 parameters.
-    // superfargoth patch (own: preprocess bind group memo): the memo joins the same tuple.
+    // openlands patch (own: preprocess bind group memo): the memo joins the same tuple.
     (mut uniform_allocation_bind_groups, mut bind_group_count, mut memo): (
         ResMut<UniformAllocationBindGroups>,
         ResMut<PreprocessBindGroupCount>,
@@ -2878,7 +2878,7 @@ pub fn prepare_preprocess_bind_groups(
     bind_group_count.created = 0;
     bind_group_count.reused = 0;
     memo.begin_frame();
-    // superfargoth patch (bevyengine/bevy#26095, superseded by bevyengine/bevy#26418)
+    // openlands patch (bevyengine/bevy#26095, superseded by bevyengine/bevy#26418)
     // #26095 cleared both maps here, since their bind groups baked in per-frame metadata
     // offsets. #26418 binds those offsets dynamically instead, so only this frame's job lists
     // are cleared and the bind groups stay cached on the buffers they bind.
@@ -2906,14 +2906,14 @@ pub fn prepare_preprocess_bind_groups(
         current_input_buffer_vec.buffer().buffer(),
         previous_input_buffer_vec.buffer(),
     ) else {
-        // superfargoth patch (bevyengine/bevy#26418)
+        // openlands patch (bevyengine/bevy#26418)
         bin_unpacking_bind_groups.clear();
         uniform_allocation_bind_groups.clear();
-        // superfargoth patch (own: preprocess bind group memo)
+        // openlands patch (own: preprocess bind group memo)
         memo.finish_frame();
         return;
     };
-    // superfargoth patch (own: preprocess bind group memo): shared by the `&self` builders.
+    // openlands patch (own: preprocess bind group memo): shared by the `&self` builders.
     let memo_ref: &PreprocessBindGroupMemo = &memo;
 
     // Record whether we have any meshes that are to be drawn indirectly. If we
@@ -2954,7 +2954,7 @@ pub fn prepare_preprocess_bind_groups(
                 late_indexed_indirect_parameters_buffer,
                 late_non_indexed_indirect_parameters_buffer,
                 render_device: &render_device,
-                // superfargoth patch (own: preprocess bind group memo)
+                // openlands patch (own: preprocess bind group memo)
                 memo: memo_ref,
                 pipeline_cache: &pipeline_cache,
                 phase_indirect_parameters_buffers,
@@ -2981,7 +2981,7 @@ pub fn prepare_preprocess_bind_groups(
                     indexed: ref indexed_work_item_buffer,
                     non_indexed: ref non_indexed_work_item_buffer,
                     gpu_occlusion_culling: Some(ref gpu_occlusion_culling_work_item_buffers),
-                    // superfargoth patch (bevyengine/bevy#25978)
+                    // openlands patch (bevyengine/bevy#25978)
                     ..
                 } => (
                     true,
@@ -2998,7 +2998,7 @@ pub fn prepare_preprocess_bind_groups(
                     indexed: ref indexed_work_item_buffer,
                     non_indexed: ref non_indexed_work_item_buffer,
                     gpu_occlusion_culling: None,
-                    // superfargoth patch (bevyengine/bevy#25978)
+                    // openlands patch (bevyengine/bevy#25978)
                     ..
                 } => (
                     true,
@@ -3013,7 +3013,7 @@ pub fn prepare_preprocess_bind_groups(
             // Write that bind group in.
             if let Some(bind_group) = bind_group {
                 any_indirect = any_indirect || was_indirect;
-                // superfargoth patch (own: preprocess bind group memo): created and reused
+                // openlands patch (own: preprocess bind group memo): created and reused
                 // groups are counted by the memo now.
                 bind_groups.insert(*phase_type_id, bind_group);
             }
@@ -3028,7 +3028,7 @@ pub fn prepare_preprocess_bind_groups(
     // Now, if there were any indirect draw commands, create the bind groups for
     // the indirect parameters building shader.
     if any_indirect {
-        // superfargoth patch (own: preprocess bind group memo): counted by the memo now.
+        // openlands patch (own: preprocess bind group memo): counted by the memo now.
         create_build_indirect_parameters_bind_groups(
             &mut commands,
             &render_device,
@@ -3064,7 +3064,7 @@ pub fn prepare_preprocess_bind_groups(
             &view.retained_view_entity,
         );
     }
-    // superfargoth patch (own: preprocess bind group count): groups in use this frame, and the
+    // openlands patch (own: preprocess bind group count): groups in use this frame, and the
     // ones the #26418 caches had to create.
     let in_use: usize = bin_unpacking_bind_groups
         .values()
@@ -3085,7 +3085,7 @@ pub fn prepare_preprocess_bind_groups(
         )
         .sum();
 
-    // superfargoth patch (bevyengine/bevy#26418)
+    // openlands patch (bevyengine/bevy#26418)
     bin_unpacking_bind_groups.retain(|_, groups| {
         groups.indexed_cache.finish_frame();
         groups.non_indexed_cache.finish_frame();
@@ -3097,7 +3097,7 @@ pub fn prepare_preprocess_bind_groups(
         !groups.indexed.is_empty() || !groups.non_indexed.is_empty()
     });
 
-    // superfargoth patch (own: preprocess bind group count)
+    // openlands patch (own: preprocess bind group count)
     let (memo_created, memo_reused) = memo.finish_frame();
     let in_use = u32::try_from(in_use).unwrap_or(u32::MAX);
     bind_group_count.created = memo_created.saturating_add(unpacking_created);
@@ -3119,7 +3119,7 @@ struct PreprocessBindGroupBuilder<'a> {
         &'a RawBufferVec<LatePreprocessWorkItemIndirectParameters>,
     /// The device.
     render_device: &'a RenderDevice,
-    // superfargoth patch (own: preprocess bind group memo)
+    // openlands patch (own: preprocess bind group memo)
     /// Every bind group below is created through it, cached on its descriptor.
     memo: &'a PreprocessBindGroupMemo,
     /// The pipeline cache
@@ -3863,7 +3863,7 @@ impl<'a> PreprocessBindGroupBuilder<'a> {
 fn create_build_indirect_parameters_bind_groups(
     commands: &mut Commands,
     render_device: &RenderDevice,
-    // superfargoth patch (own: preprocess bind group memo)
+    // openlands patch (own: preprocess bind group memo)
     memo: &PreprocessBindGroupMemo,
     pipeline_cache: &PipelineCache,
     pipelines: &PreprocessPipelines,
@@ -4065,7 +4065,7 @@ fn create_build_indirect_parameters_bind_groups(
         );
     }
 
-    // superfargoth patch (own: preprocess bind group memo): the memo counts these now.
+    // openlands patch (own: preprocess bind group memo): the memo counts these now.
     commands.insert_resource(build_indirect_parameters_bind_groups);
 }
 

@@ -7,9 +7,9 @@ use std::collections::HashMap;
 use mw_audio::voice::{BarkView, VoiceRules, VoiceTopic, select, start_globals, voice_attenuation};
 use mw_install::MorrowindInstall;
 use mw_rpg::{ActorFacts, MwDialogue};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{ActorKey, ConversationCtx, PlayerId};
-use sf_vfs::Vfs;
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{ActorKey, ConversationCtx, PlayerId};
+use ol_vfs::Vfs;
 use tes3::esp::{Npc, NpcFlags};
 
 struct Loaded {

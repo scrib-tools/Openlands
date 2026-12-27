@@ -1,5 +1,5 @@
-//! The content's terrain layer shading (`sf.terrain.layer_shading` records, `bevyrrowind/base/records/terrain_layers.ron`;
-//! superfargoth terrain.md "Layer shading") for `sf_terrain_bevy`: from the loaded records (the builtin mod's when the
+//! The content's terrain layer shading (`sf.terrain.layer_shading` records, `scrib/base/records/terrain_layers.ron`;
+//! openlands terrain.md "Layer shading") for `ol_terrain_bevy`: from the loaded records (the builtin mod's when the
 //! app has none), again after a records reload (dev builds), so saving the file changes a layer's anti-tiling on the
 //! next frame. Nothing is baked: no re-bake.
 
@@ -8,9 +8,9 @@ use std::sync::Arc;
 use bevy_app::{App, Plugin, PreUpdate};
 use bevy_ecs::prelude::*;
 use mw_boot_bevy::hot_reload::{LiveRecords, RecordsChanged};
-use sf_records::RecordDb;
-use sf_terrain_bevy::TerrainLayerShading;
-use sf_terrain_bevy::sf_terrain::{LayerShadings, SurfaceLook};
+use ol_records::RecordDb;
+use ol_terrain_bevy::TerrainLayerShading;
+use ol_terrain_bevy::ol_terrain::{LayerShadings, SurfaceLook};
 
 /// The surface look a `TerrainLayer.surface` record id asks for (`shore-sim.md` C4): `sand` takes Swash's sand
 /// look in the terrain material; every other type shades with its layer textures.
@@ -64,7 +64,7 @@ mod tests {
     #[test]
     fn builtin_terrain_layer_shading_reaches_the_terrain() {
         let db = crate::shadow_tunables::base_records();
-        assert!(db.is_serde_kind(sf_terrain_bevy::sf_terrain::shading::KIND), "mw_mods registers the kind");
+        assert!(db.is_serde_kind(ol_terrain_bevy::ol_terrain::shading::KIND), "mw_mods registers the kind");
         let mut app = App::new();
         app.add_plugins(TerrainShadingRecords(None));
         let got = app.world().resource::<TerrainLayerShading>();

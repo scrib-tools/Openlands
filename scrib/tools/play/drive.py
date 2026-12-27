@@ -30,14 +30,14 @@ def ex(method, **params):
     return r
 
 
-status = lambda: call('bevyrrowind/status')['result']
+status = lambda: call('scrib/status')['result']
 
 
 def console(line):
     """Runs a console line and returns what it printed."""
-    log = lambda: call('bevyrrowind/console', {'tail': 5000})['result']['lines']
+    log = lambda: call('scrib/console', {'tail': 5000})['result']['lines']
     before = len(log())
-    call('bevyrrowind/console', {'line': line, 'tail': 1})
+    call('scrib/console', {'line': line, 'tail': 1})
     return until(lambda: log()[before:], 5, .1) or []
 
 
@@ -88,11 +88,11 @@ def start(user_data, *args):
         pass
     os.makedirs(user_data, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
-    log = ROOT / 'bevyrrowind/target/run_dev.err.log'
+    log = ROOT / 'scrib/target/run_dev.err.log'
     if log.exists():  # each launch writes over it: the one before is kept beside its saves
         shutil.copy(log, Path(user_data) / time.strftime('log-before-%H%M%S.txt'))
-    env = {**os.environ, 'BEVYRROWIND_USER_DATA': str(user_data)}
-    script = str(ROOT / 'bevyrrowind/tools/run_dev.ps1')
+    env = {**os.environ, 'SCRIB_USER_DATA': str(user_data)}
+    script = str(ROOT / 'scrib/tools/run_dev.ps1')
     subprocess.run(['powershell', '-File', script, *args], stdout=open(PID, 'w'), env=env)
 
     def port():

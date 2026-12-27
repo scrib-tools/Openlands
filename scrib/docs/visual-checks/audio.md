@@ -2,11 +2,11 @@
 
 Open visual checks: NPC voices, footsteps, doors (AU-*). Index and how-to: [`../visual-checks.md`](../visual-checks.md).
 
-## Sound: NPC voices, boots, swinging doors (superfargoth `audio.md`; ROADMAP 2.6, session voices)
+## Sound: NPC voices, boots, swinging doors (openlands `audio.md`; ROADMAP 2.6, session voices)
 
 Dev builds only (`cargo dev ...`): the glue is behind the `dev` feature until these pass. Agents cannot hear; the
 synthetic and app tests cover selection, timing and routing (`mw_audio` voice tests, `audio::tests`). Run
-`RUST_LOG=bevyrrowind::audio=debug` to see each line's subtitle (`audio: <npc> says Hello: ...`).
+`RUST_LOG=scrib::audio=debug` to see each line's subtitle (`audio: <npc> says Hello: ...`).
 
 ### AU-3: NPC greetings, idle chatter, lip-sync level (`cargo dev view "Seyda Neen, Census and Excise Office"`)
 - Fly the camera up to a standing NPC: within ~2-3 m (AI Hello x 6 units) they say a Hello line matching their

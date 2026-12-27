@@ -26,9 +26,9 @@
 use std::collections::HashMap;
 
 use mw_rpg::{ActorFacts, GlobalNumber, MwDialogue, MwDialogueRules, MwFacts, MwView};
-use sf_audio::{Attenuation, Bus, CueBank, DuckRule, DuckTrigger, Rng, SoundBank, SoundFile, SoundGroup};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{ActorKey, ConversationCtx, PlayerId};
+use ol_audio::{Attenuation, Bus, CueBank, DuckRule, DuckTrigger, Rng, SoundBank, SoundFile, SoundGroup};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{ActorKey, ConversationCtx, PlayerId};
 use tes3::esp::{DialogueInfo, GlobalValue, GlobalVariable};
 
 use crate::{RangeScale, UNIT_M, gmst, sound_file_path};
@@ -92,7 +92,7 @@ pub fn voice_cue(sound_path: &str) -> RecordId {
 /// `DialogueManager::say` builds its `Filter(actor, 0, ..)` (`dialoguemanagerimp.cpp` :625-664 at
 /// 4e718b50): an INFO testing `Choice = 0` passes, any other `Choice` test fails. An INFO that
 /// passes without a sound is still the pick (the speaker stays silent), as in the original.
-/// `ctx.choice` is ignored. The game's host runs the same query through `sf_rpg::barks`.
+/// `ctx.choice` is ignored. The game's host runs the same query through `ol_rpg::barks`.
 pub fn select(dialogue: &MwDialogue, view: &dyn MwView, ctx: &ConversationCtx, topic: VoiceTopic) -> Option<VoiceLine> {
     let ctx = ConversationCtx { choice: Some(SAY_CHOICE), ..ctx.clone() };
     let facts = MwFacts::new(&dialogue.rules, view);

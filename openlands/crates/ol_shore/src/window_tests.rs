@@ -1,7 +1,7 @@
 //! D1 tests: the shore window's CPU state machine, shift quantum and tunables (`shore-sim.md` "The window").
 
 use glam::{IVec2, Vec2};
-use sf_tunables::{Def, SetBy, Tunables};
+use ol_tunables::{Def, SetBy, Tunables};
 
 use crate::tunables::{
     WINDOW_ENGAGE_M, WINDOW_FADE_S, WINDOW_MIN_DEPTH, WINDOW_RECENTRE_M, WINDOW_RELEASE_M, WINDOW_SIZE, WINDOW_WARMUP_PER_FRAME,
@@ -325,7 +325,7 @@ fn window_tunables_read_from_the_store_and_overrides_reach_the_window() {
 
 #[test]
 fn terrain_coast_reads_the_levels_land_and_sea() {
-    use sf_level::Level;
+    use ol_level::Level;
     let source = r#"
 (
     name: "probe",

@@ -1,7 +1,7 @@
 // Synthetic test level (docs/specs/test-levels.md): thin rods and small balls of polished metal near and far, and one large ball, under a low sun
-// (superfargoth textures.md "Steady highlights"; visual check GLIT-1). Meters, y up, x east, z south. The sun stands west-north-west at
+// (openlands textures.md "Steady highlights"; visual check GLIT-1). Meters, y up, x east, z south. The sun stands west-north-west at
 // 19:00, behind on the right of who looks south. `Rod` and `Ball` are shaded round: a flat-shaded `Cylinder` shows nothing of this.
-// Open with `bevyrrowind scene level-glitter-lab`.
+// Open with `scrib scene level-glitter-lab`.
 (
     name: "glitter-lab",
     description: "thin rods and small balls of polished metal at 4, 10 and 25 m, one ball of 2.4 m, a low sun",

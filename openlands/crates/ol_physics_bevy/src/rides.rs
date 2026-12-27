@@ -3,7 +3,7 @@
 //! - **The word** ([`RIDES_STATE_OWNER`], [`Ride`]): which placement carries the item, and where it is in that one's frame. Whoever
 //!   puts the item in the world writes it before the item loads ([`PhysicsStreaming::ride_on`]). It is saved with the overlay; the
 //!   item's own pose, written as any moved item's, only says which cell loads it.
-//! - **The body** is held, small ([`Layer::DEBRIS`]), and rides its host's ([`sf_physics::PhysicsWorld::ride`]): exact, without
+//! - **The body** is held, small ([`Layer::DEBRIS`]), and rides its host's ([`ol_physics::PhysicsWorld::ride`]): exact, without
 //!   contacts, and paid for by the riders of a host that moves.
 //! - **Host not loaded**: the rider waits where it is, held; when the host's body comes, it takes its place on it.
 //! - **Host gone** (broken, taken, removed, hidden; a spawned one forgotten): the word goes and the item falls, an ordinary dropped
@@ -15,10 +15,10 @@ use std::sync::PoisonError;
 
 use bevy_ecs::prelude::*;
 use bevy_math::{Quat, Vec3};
-use sf_coords::WorldTransform;
-use sf_physics::{BodyId, BodyKind, Layer, PhysicsWorld, Place};
-use sf_world::{PlacementId, PlacementOverlay, WorldspaceId};
-use sf_world_bevy::WorldOverlay;
+use ol_coords::WorldTransform;
+use ol_physics::{BodyId, BodyKind, Layer, PhysicsWorld, Place};
+use ol_world::{PlacementId, PlacementOverlay, WorldspaceId};
+use ol_world_bevy::WorldOverlay;
 
 use crate::stream::Key;
 use crate::{ItemMotion, Physics, PhysicsStreaming, STATE_OWNER};

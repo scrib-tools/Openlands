@@ -1,7 +1,7 @@
 //! The player as an interaction user: its focus candidate, the prompt of a target with a def, and
 //! its interact keys as `ActivateCommand`s (crate docs, "Player user", "Focus", "Activation").
 //!
-//! Keys (superfargoth `interaction-actions.md` "Input as commands", `IN47c2`): the controls'
+//! Keys (openlands `interaction-actions.md` "Input as commands", `IN47c2`): the controls'
 //! per-frame [`InteractButtons`] are latched into [`InteractLatch`] (edges add up until a fixed
 //! tick takes them, so a tap inside one frame and a frame with no tick lose nothing; nothing
 //! latches while the player is paused, and a pause sends Back: it closes the list). Each fixed tick
@@ -19,18 +19,18 @@ use bevy_time::Time;
 use mw_game_core::player::{HOST_KEY, PlayerBody, PlayerMode};
 use mw_interaction::activation::{Availability, DefaultAction, ROWS, RecordClass, verb};
 use mw_player_bevy::{Focus, FocusHit, FocusTarget, PromptExtras, UsePresses};
-use sf_interaction::data::Vocabulary;
-use sf_interaction::{
+use ol_interaction::data::Vocabulary;
+use ol_interaction::{
     Commit, CommitRules, InteractParams, LIT, TagId, UserKey, VerbTarget, list_too_long,
 };
-use sf_interaction_bevy::{
+use ol_interaction_bevy::{
     ActivateCommand, FocusCandidates, FocusState, InteractInput, InteractionClaims, InteractionCommits, InteractionData,
     InteractionDefs, InteractionSettings, InteractionStateTags, InteractionUser, PlayerFocus,
 };
-use sf_player_bevy::{InteractButtons, InteractLatch, InteractListOpen};
-use sf_records::RecordId;
-use sf_script_bevy::{PLAYER, ScriptPlacements};
-use sf_world::PlacementId;
+use ol_player_bevy::{InteractButtons, InteractLatch, InteractListOpen};
+use ol_records::RecordId;
+use ol_script_bevy::{PLAYER, ScriptPlacements};
+use ol_world::PlacementId;
 use smallvec::SmallVec;
 
 /// The local player's claim key.
@@ -156,7 +156,7 @@ pub(crate) fn player_user(
     }
 }
 
-/// [`sf_interaction::InteractableDef::has_uses`] of `target`'s def; without, its record class says what can be done with it (a
+/// [`ol_interaction::InteractableDef::has_uses`] of `target`'s def; without, its record class says what can be done with it (a
 /// cup that can break is taken and carried).
 fn has_uses(defs: &InteractionDefs, target: PlacementId) -> bool {
     defs.get(target).is_some_and(|d| d.has_uses())
@@ -373,7 +373,7 @@ pub(crate) fn commands(
     players: Res<PlayerFocus>,
     mode: Option<Res<PlayerMode>>,
     mut out: MessageWriter<ActivateCommand>,
-    mut carry: MessageWriter<sf_physics_bevy::CarryInput>,
+    mut carry: MessageWriter<ol_physics_bevy::CarryInput>,
     aimed: crate::carry::Aimed,
 ) {
     let state = players.get(PLAYER_USER);

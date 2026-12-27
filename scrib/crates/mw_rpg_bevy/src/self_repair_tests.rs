@@ -8,12 +8,12 @@ use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use mw_game_core::player::{HOST_KEY, PlayerCharacter};
 use mw_rpg::{ATTR_HEALTH, MwEquipRules};
-use sf_records::RecordId;
-use sf_rpg::{AttrValue, Attrs, PlayerId, StackId};
-use sf_stats_bevy::sf_stats::{CauseKind, StatOp, StatOwner};
-use sf_stats_bevy::{StatCommand, StatTableRes, Stats};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_ui_bevy::motion::UiFeelEvent;
+use ol_records::RecordId;
+use ol_rpg::{AttrValue, Attrs, PlayerId, StackId};
+use ol_stats_bevy::ol_stats::{CauseKind, StatOp, StatOwner};
+use ol_stats_bevy::{StatCommand, StatTableRes, Stats};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_ui_bevy::motion::UiFeelEvent;
 use tes3::esp::{RepairItem, Weapon, WeaponType};
 
 use crate::alchemy_tests::{stack_of, use_item};
@@ -56,7 +56,7 @@ pub(crate) fn app_with(items: &[(&str, u32, Attrs)], extra: impl FnOnce(&mut App
     for (item, count, attrs) in items {
         rpg.state.pc.loadout.add(RecordId::new(item), *count, attrs.clone()).unwrap();
     }
-    app.insert_resource(rpg).insert_resource(ItemRecords(db)).init_resource::<sf_ai_bevy::AiHostilities>();
+    app.insert_resource(rpg).insert_resource(ItemRecords(db)).init_resource::<ol_ai_bevy::AiHostilities>();
     crate::item_use::add(&mut app);
     crate::self_repair::add(&mut app);
     extra(&mut app);
@@ -117,12 +117,12 @@ fn sounds(app: &mut App) -> Vec<&'static str> {
 }
 
 fn fight(app: &mut App) {
-    use sf_ai::{HostileReason, PerceptClock, PerceptTarget};
-    let key = sf_rpg::ActorKey(7);
-    app.world_mut().spawn(sf_ai_bevy::AiActor(key));
-    let cfg = sf_ai_bevy::AiCombatConfig::default().0;
+    use ol_ai::{HostileReason, PerceptClock, PerceptTarget};
+    let key = ol_rpg::ActorKey(7);
+    app.world_mut().spawn(ol_ai_bevy::AiActor(key));
+    let cfg = ol_ai_bevy::AiCombatConfig::default().0;
     let now = PerceptClock { tick: 0, tick_s: 1.0 / 60.0 };
-    let mut all = app.world_mut().resource_mut::<sf_ai_bevy::AiHostilities>();
+    let mut all = app.world_mut().resource_mut::<ol_ai_bevy::AiHostilities>();
     let _ = all.entry(key).add(PerceptTarget::Player(HOST_KEY), HostileReason::Script, now, &cfg);
 }
 
@@ -232,21 +232,21 @@ fn switched_off_a_hammer_does_nothing_and_the_bag_offers_nothing() {
     switch(&mut app, false);
     use_item(&mut app, HAMMER);
     assert_eq!(app.world().resource::<RepairSession>().open, None);
-    let mut db = sf_records::RecordDb::new();
-    sf_ui_inventory::register_kinds(&mut db).unwrap();
-    sf_ui::motion::register_feel_kind(&mut db).unwrap();
+    let mut db = ol_records::RecordDb::new();
+    ol_ui_inventory::register_kinds(&mut db).unwrap();
+    ol_ui::motion::register_feel_kind(&mut db).unwrap();
     let src = db.add_source("base", &[]);
     for file in ["records/inventory.ron", "records/self_repair.ron"] {
         // The inventory's patches of the framework's rows find nothing here; the rows it defines are read.
-        let _ = sf_records::apply_record_file(&mut db, src, &mw_base::GAME.text(file), sf_records::RecordFormat::Ron).unwrap();
+        let _ = ol_records::apply_record_file(&mut db, src, &mw_base::GAME.text(file), ol_records::RecordFormat::Ron).unwrap();
     }
     let verbs = |on: bool| {
-        let mut data = sf_ui_inventory::InventoryData::from_db(&db);
+        let mut data = ol_ui_inventory::InventoryData::from_db(&db);
         data.offer(|name| on && name == crate::self_repair::ENABLED.name());
         data.categories.iter().find(|(id, _)| id.as_str() == "repair").unwrap().1.verbs.len()
     };
     assert_eq!((verbs(true), verbs(false)), (1, 0));
-    let feel = sf_ui::motion::FeelTable::from_db(&db);
+    let feel = ol_ui::motion::FeelTable::from_db(&db);
     for action in ["self_repair.mended", "self_repair.failed", "self_repair.next_tool"] {
         assert!(feel.resolve(action, None).sound.is_some(), "{action} has a sound in the shipped file");
     }
@@ -257,7 +257,7 @@ fn switched_off_a_hammer_does_nothing_and_the_bag_offers_nothing() {
 fn a_session_never_uses_another_thing_as_its_tool() {
     let mut app = app(&[(HAMMER, 1, Attrs::new()), (SWORD, 1, worn(5))]);
     use_item(&mut app, HAMMER);
-    let mut other = sf_rpg::Loadout::new();
+    let mut other = ol_rpg::Loadout::new();
     let first = other.add(RecordId::new(SWORD), 1, worn(5)).unwrap();
     app.world_mut().resource_mut::<Rpg>().state.pc.loadout = other;
     assert_eq!(mend(&mut app, first), RepairEvent::Refused(Refusal::NoTool));

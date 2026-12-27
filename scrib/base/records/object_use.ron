@@ -1,4 +1,4 @@
-// Bevyrrowind's object uses (builtin mod `mw`; superfargoth interaction-object-use.md, OU3): how the humanoid
+// Scrib's object uses (builtin mod `mw`; openlands interaction-object-use.md, OU3): how the humanoid
 // skeleton's hands sit, its finger poses, the prop classes and their uses, and which records are which class.
 // Every grip, keypoint, angle and finger value lives here, not in code. The game reads this file at run time;
 // in a dev build, saving it rebuilds the table and a running use takes the new grip on
@@ -322,7 +322,7 @@
     clips: "use.read.book",
     channels: [hand_l, hand_r, gaze], held: true, length_s: 8.0,
   )),
-  // H2 (superfargoth map-in-hand.md): a sheet held up in both hands over the idle, no clip. Each palm lies behind its short
+  // H2 (openlands map-in-hand.md): a sheet held up in both hands over the idle, no clip. Each palm lies behind its short
   // edge, fingers inward and up. All Guess, for the owner's first look.
   define(kind: "sf.interact.use", id: "map.read", value: (
     hands: both,
@@ -341,7 +341,7 @@
     use: "map.read", size: (0.60, 0.42), logical: (1312.0, 918.0), thickness: 0.004,
     paper: (0.886, 0.816, 0.659), roughness: 0.9, fill: 0.85, stick_pointer: false,
   )),
-  // An open book held up as a page (superfargoth journal-in-hand.md), one palm behind each half, as `map.read`: no clip. All Guess.
+  // An open book held up as a page (openlands journal-in-hand.md), one palm behind each half, as `map.read`: no clip. All Guess.
   define(kind: "sf.interact.use", id: "book.hold_open", value: (
     hands: both,
     grips: {

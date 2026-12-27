@@ -5,7 +5,7 @@ use std::sync::Arc;
 use bevy_app::{App, Update};
 use bevy_asset::{Assets, Handle};
 use bevy_image::Image;
-use sf_atmos::forms::FormRecipe;
+use ol_atmos::forms::FormRecipe;
 
 use super::{update_forms, CloudForms, FormsState, FORMS, FORMS_CELL, FORMS_SUN};
 
@@ -30,7 +30,7 @@ fn the_forms_draw_only_when_on_and_baked_for_the_wanted_recipes() {
 #[test]
 fn a_weathers_own_forms_take_their_own_places_and_lie_along_the_wind() {
     use bevy_math::{Vec2, Vec4};
-    use sf_atmos::forms::{FormSet, OwnForms};
+    use ol_atmos::forms::{FormSet, OwnForms};
     let state = FormsState { built: Some((recipes(0.1), Handle::default(), 12)), ..FormsState::default() };
     let own = OwnForms { set: FormSet { first: 8, count: 4 }, size: 2.0, sheet: false, aligned: true, carve: 0.5, detail: 0.25, stretch: 6.0 };
     let mut want = CloudForms { enabled: true, recipes: recipes(0.1), cell_m: 7_500.0, own: Some((own, 0.75)), ..CloudForms::default() };
@@ -40,7 +40,7 @@ fn a_weathers_own_forms_take_their_own_places_and_lie_along_the_wind() {
     let [a, b] = shown.uniform(Vec2::new(0.0, 20.0));
     assert_eq!(a, Vec4::new(8.0 * 64.0 + 4.0, 3.0, 0.75, 2.0));
     assert!((b - Vec4::new(0.5, 0.25, 6.0, -std::f32::consts::FRAC_PI_2)).abs().max_element() < 1e-5, "{b}");
-    // That turn lays the form's x along the wind (the placement's rotation, `sf_atmos::forms::form_envelope`).
+    // That turn lays the form's x along the wind (the placement's rotation, `ol_atmos::forms::form_envelope`).
     let (s, c) = b.w.sin_cos();
     let downwind = Vec2::new(0.0 * c - 1.0 * s, 0.0 * s + 1.0 * c);
     assert!((downwind - Vec2::X).length() < 1e-5, "{downwind}");
@@ -72,11 +72,11 @@ fn switching_on_bakes_the_recipes_once() {
 #[test]
 fn the_tunables_reach_the_forms_live() {
     let mut app = App::new();
-    app.add_plugins(sf_tunables_bevy::TunablesPlugin);
+    app.add_plugins(ol_tunables_bevy::TunablesPlugin);
     super::build(&mut app);
     app.update();
     for (name, value) in [(FORMS.name(), "true"), (FORMS_CELL.name(), "9000"), (FORMS_SUN.name(), "0.3")] {
-        app.world_mut().write_message(sf_tunables_bevy::SetTunable::new(name, value, sf_tunables_bevy::SetBy::Console));
+        app.world_mut().write_message(ol_tunables_bevy::SetTunable::new(name, value, ol_tunables_bevy::SetBy::Console));
     }
     app.update();
     let forms = app.world().resource::<CloudForms>();

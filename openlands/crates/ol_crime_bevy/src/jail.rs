@@ -8,7 +8,7 @@
 //!   the player): the short local scene starts, `crime.jail.scene_s` long (counted in fixed ticks:
 //!   a paused game pauses it). A `place` names the spot the game jailed the player at (its closest
 //!   prison, say), which becomes the release place.
-//! - **Served** (the scene's end): [`sf_crime::Sentence::serve`] with the game's
+//! - **Served** (the scene's end): [`ol_crime::Sentence::serve`] with the game's
 //!   [`CrimeJurisdictions::jail`] rules (`None`: [`StandardJail`], Modern: a `Jailed` fact) goes
 //!   out as `LawEffect`s: the days pass (`AdvanceTime`, solo) or are credited (`CreditDays`,
 //!   co-op), the rules' effects, `MoveTo` the release place, `SentenceServed`. The sentence is gone.
@@ -26,9 +26,9 @@ use std::collections::BTreeMap;
 use bevy_ecs::message::{MessageCursor, Messages};
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time};
-use sf_crime::{CrimeEffect, JailRules, PlaceView, Sentence, StandardJail};
-use sf_ids::PlayerId;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
+use ol_crime::{CrimeEffect, JailRules, PlaceView, Sentence, StandardJail};
+use ol_ids::PlayerId;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, def};
 
 use crate::arrest::{CrimeJurisdictions, ticks_of};
 use crate::reports::LawEffect;

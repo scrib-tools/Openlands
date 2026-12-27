@@ -4,13 +4,13 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use bevy_transform::components::Transform;
-use sf_character::OutfitKey;
-use sf_character_bevy::{OutfitCacheKey, SmoothBodies};
-use sf_controller::sf_tunables::{SetBy, Value};
-use sf_controller::{GroundHit, SurfaceId, balance};
-use sf_controller_bevy::MoverParams;
-use sf_coords::WorldPos;
-use sf_tunables_bevy::{Tunables, TunablesAppExt};
+use ol_character::OutfitKey;
+use ol_character_bevy::{OutfitCacheKey, SmoothBodies};
+use ol_controller::ol_tunables::{SetBy, Value};
+use ol_controller::{GroundHit, SurfaceId, balance};
+use ol_controller_bevy::MoverParams;
+use ol_coords::WorldPos;
+use ol_tunables_bevy::{Tunables, TunablesAppExt};
 
 use super::*;
 

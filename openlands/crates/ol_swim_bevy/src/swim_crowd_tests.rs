@@ -11,16 +11,16 @@ use bevy_ecs::entity_disabling::Disabled;
 use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use glam::Vec3;
-use sf_action_bevy::{ActionBody, ActionSystems};
-use sf_controller_bevy::{ControllerSystems, Dormant, Locomotion, Mover, MoverMode, MoverParams, SWIM_SPEED_SCALE};
-use sf_coords::WorldPos;
-use sf_effects_bevy::sf_effects::{EffectEntry, EffectKey, EffectOp, InstanceFlags, Range, RollSeed, SourceClass, SourceRef};
-use sf_effects_bevy::{EffectCommand, EffectTableRes, Effects, SfEffectsPlugin};
-use sf_stats_bevy::sf_stats::{ActorKey, Inputs, Settle, Sheet, StatDef, StatKind, StatOwner, StatTable, TestModel};
-use sf_stats_bevy::{SfStatsPlugin, StatRules, StatTableRes, Stats};
-use sf_tunables_bevy::TunablesPlugin;
-use sf_world::WorldspaceId;
-use sf_world_bevy::ActiveWorldspace;
+use ol_action_bevy::{ActionBody, ActionSystems};
+use ol_controller_bevy::{ControllerSystems, Dormant, Locomotion, Mover, MoverMode, MoverParams, SWIM_SPEED_SCALE};
+use ol_coords::WorldPos;
+use ol_effects_bevy::ol_effects::{EffectEntry, EffectKey, EffectOp, InstanceFlags, Range, RollSeed, SourceClass, SourceRef};
+use ol_effects_bevy::{EffectCommand, EffectTableRes, Effects, OlEffectsPlugin};
+use ol_stats_bevy::ol_stats::{ActorKey, Inputs, Settle, Sheet, StatDef, StatKind, StatOwner, StatTable, TestModel};
+use ol_stats_bevy::{OlStatsPlugin, StatRules, StatTableRes, Stats};
+use ol_tunables_bevy::TunablesPlugin;
+use ol_world::WorldspaceId;
+use ol_world_bevy::ActiveWorldspace;
 
 use super::{SwimPlugin, SwimSpeedSettings};
 use crate::SheetElsewhere;
@@ -50,7 +50,7 @@ pub(super) fn app(always: bool) -> App {
     let frame = Duration::from_secs_f64(1.0 / HZ);
     let def = |key: &str| StatDef { key: key.into(), kind: StatKind::Value { min: 0.0, cap: None }, group: "test".into(), public: false, label: String::new() };
     let mut app = App::new();
-    app.add_plugins((TimePlugin, TunablesPlugin, SfStatsPlugin, SfEffectsPlugin))
+    app.add_plugins((TimePlugin, TunablesPlugin, OlStatsPlugin, OlEffectsPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(frame))
         .insert_resource(Time::<Fixed>::from_duration(frame))
         .insert_resource(StatTableRes(Arc::new(StatTable::new(vec![def("fins"), def("pond_skater"), def("warm_socks")], &[]).expect("table builds"))))

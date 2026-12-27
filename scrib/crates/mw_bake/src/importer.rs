@@ -1,4 +1,4 @@
-//! NIF as an `sf_model` importer: [`mw_nif::Model`] → [`sf_model::Model`].
+//! NIF as an `ol_model` importer: [`mw_nif::Model`] → [`ol_model::Model`].
 //!
 //! Engine space is already handled by `mw_nif` (Y up, meters, root
 //! transforms dropped), so nodes and geometry copy over unchanged. What this
@@ -33,7 +33,7 @@ use std::collections::BTreeSet;
 use mw_nif::anim::Target;
 use mw_nif::glam::{Affine3A, Mat4, Vec3};
 use mw_nif::{AlphaMode as NifAlpha, NodeKind, VertexColorMode};
-use sf_model::{
+use ol_model::{
     AlphaMode, ImportError, LodPolicy, Material, MeshData, MeshSkin, Model, ModelImporter, MorphKind, MorphTarget, Node, SkinJoint,
 };
 
@@ -263,7 +263,7 @@ fn index(i: usize) -> u32 {
 
 /// One mesh; skinned meshes in bind space (their node's transform is
 /// ignored), morph targets named `"<node>#<target>"` (targets are per mesh
-/// in a NIF, while `sf_model` matches them across meshes by name).
+/// in a NIF, while `ol_model` matches them across meshes by name).
 fn mesh_data(mesh: &mw_nif::Mesh, node: &str, material: u32, vertex_colors: bool) -> MeshData {
     let (positions, normals) = match &mesh.skin {
         Some(skin) => (&skin.positions, &skin.normals),
@@ -493,9 +493,9 @@ mod tests {
         assert!(glass_mesh.colors.is_none());
         assert!(model.meshes[mesh_of("big").unwrap() as usize].colors.is_some());
 
-        assert!(!sf_model::ModelInfo::of(&model).animated);
-        let cooked = sf_model::cook(&model, &sf_model::CookSettings::default()).unwrap();
-        assert!(matches!(cooked, sf_model::Cooked::Static(_)));
+        assert!(!ol_model::ModelInfo::of(&model).animated);
+        let cooked = ol_model::cook(&model, &ol_model::CookSettings::default()).unwrap();
+        assert!(matches!(cooked, ol_model::Cooked::Static(_)));
     }
 
     #[test]
@@ -512,8 +512,8 @@ mod tests {
         let model = to_model(&nif);
         assert!(model.nodes[2].animated && !model.nodes[1].animated);
         assert!(matches!(
-            sf_model::cook(&model, &sf_model::CookSettings::default()).unwrap(),
-            sf_model::Cooked::Skipped { .. }
+            ol_model::cook(&model, &ol_model::CookSettings::default()).unwrap(),
+            ol_model::Cooked::Skipped { .. }
         ));
 
         // A material controller animates every node drawing that material.
@@ -529,8 +529,8 @@ mod tests {
         assert_eq!(animated, ["big", "tiny", "collider"]);
         // The rest pose (`mesh.rest`, far use) cooks it statically.
         assert!(matches!(
-            sf_model::cook_rest(&model, &sf_model::CookSettings::default()).unwrap(),
-            sf_model::Cooked::Static(_)
+            ol_model::cook_rest(&model, &ol_model::CookSettings::default()).unwrap(),
+            ol_model::Cooked::Static(_)
         ));
 
         // A skinned model whose skins didn't resolve: skipped; its root moves.
@@ -542,8 +542,8 @@ mod tests {
         let model = to_model(&nif);
         assert!(model.meshes.iter().all(|m| m.skinned) && model.nodes[0].animated);
         assert!(matches!(
-            sf_model::cook(&model, &sf_model::CookSettings::default()).unwrap(),
-            sf_model::Cooked::Skipped { .. }
+            ol_model::cook(&model, &ol_model::CookSettings::default()).unwrap(),
+            ol_model::Cooked::Skipped { .. }
         ));
         nif.nodes[0].kind = NodeKind::Billboard;
         assert!(dynamic_parts(&nif).contains(&Dynamic::Billboard));
@@ -582,10 +582,10 @@ mod tests {
         let glass = mesh_of("glass");
         assert!(!glass.skinned && glass.morph_targets[0].name == "glass#1");
         assert!(model.nodes[0].animated, "skinned models are actors");
-        let info = sf_model::ModelInfo::of(&model);
+        let info = ol_model::ModelInfo::of(&model);
         assert!(info.skinned && info.animated, "the app keeps the runtime path");
 
-        let sf_model::Cooked::Skinned(cooked) = sf_model::cook(&model, &sf_model::CookSettings::default()).unwrap() else {
+        let ol_model::Cooked::Skinned(cooked) = ol_model::cook(&model, &ol_model::CookSettings::default()).unwrap() else {
             panic!("expected a skinned cook");
         };
         let names: BTreeSet<&str> = cooked.joints.iter().map(|j| j.name.as_str()).collect();
@@ -600,8 +600,8 @@ mod tests {
             Some(Morph { timing: Timing::default(), targets: vec![NifMorph { deltas: vec![[0.0; 3]; 4], ..NifMorph::default() }] })
         });
         let model = to_model(&nif);
-        assert!(sf_model::ModelInfo::of(&model).animated);
-        assert!(matches!(sf_model::cook(&model, &sf_model::CookSettings::default()).unwrap(), sf_model::Cooked::Skinned(_)));
+        assert!(ol_model::ModelInfo::of(&model).animated);
+        assert!(matches!(ol_model::cook(&model, &ol_model::CookSettings::default()).unwrap(), ol_model::Cooked::Skinned(_)));
     }
 
     #[test]

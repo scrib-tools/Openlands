@@ -12,12 +12,12 @@ use bevy::mesh::MeshPlugin;
 use bevy::prelude::*;
 use big_space::prelude::FloatingOrigin;
 use glam::DVec3;
-use sf_bake::{Manifest, ProductKey, Store};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_model::{CookSettings, cook};
-use sf_model_bevy::{BAKED_SOURCE, BakedManifest, baked_source};
-use sf_vfs::VfsPath;
-use sf_world::{
+use ol_bake::{Manifest, ProductKey, Store};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_model::{CookSettings, cook};
+use ol_model_bevy::{BAKED_SOURCE, BakedManifest, baked_source};
+use ol_vfs::VfsPath;
+use ol_world::{
     DoorLink, IndexParams, LinkEnd, MemoryIndex, ModelInfo, Partition, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef,
     WorldspaceId, WorldspaceState,
 };
@@ -50,7 +50,7 @@ fn released_worldspaces_recycle_their_pair_and_layers_past_63_never_panic() {
     let (content, shadow) = (last.content(), last.shadow_only());
     assert!(content.intersects(&last.camera()) && !content.intersects(&shadow) && last.light().intersects(&shadow));
     assert!(!last.light().intersects(&held[0].layers().light()), "pairs past 63 stay apart from the inline ones");
-    assert!(held.iter().all(|e| !sf_view_bevy::RESERVED_LAYERS.contains(&e.layers().world) && !sf_view_bevy::RESERVED_LAYERS.contains(&e.layers().shadow)), "the views' own layers are no worldspace's");
+    assert!(held.iter().all(|e| !ol_view_bevy::RESERVED_LAYERS.contains(&e.layers().world) && !ol_view_bevy::RESERVED_LAYERS.contains(&e.layers().shadow)), "the views' own layers are no worldspace's");
 
     let cell = world.spawn(ChildOf(held[5].root)).id();
     assert!(!WorldspaceRegistry::release_in(&mut world, &room(5)), "content under the root keeps the pair");
@@ -93,9 +93,9 @@ fn door_street(dir: &std::path::Path) -> App {
 
     let mut index = MemoryIndex::new();
     let mut add = |ws: WorldspaceId, params: &IndexParams, placements: Vec<Placement>| {
-        let (pages, _) = sf_world::build_pages(params, placements, &models);
-        let directory = sf_world::build_directory(ws, params, &pages);
-        index.insert(&sf_world::WorldIndex { directory, pages, stats: sf_world::IndexStats::default() });
+        let (pages, _) = ol_world::build_pages(params, placements, &models);
+        let directory = ol_world::build_directory(ws, params, &pages);
+        index.insert(&ol_world::WorldIndex { directory, pages, stats: ol_world::IndexStats::default() });
     };
     let street = WorldspaceId::new("street");
     let doors = (0..DOORS).map(|i| placement("street", &format!("{i}"), DVec3::new(f64::from(i) * DOOR_SPACING, 0.0, 6.0))).collect();

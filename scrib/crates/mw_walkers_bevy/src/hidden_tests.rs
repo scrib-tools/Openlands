@@ -6,11 +6,11 @@ use std::time::Duration;
 use bevy_ecs::message::{MessageCursor, Messages};
 use bevy_math::{Quat, Vec3};
 use bevy_time::{Fixed, Time, TimeUpdateStrategy};
-use sf_ai::LogicalState;
-use sf_controller_bevy::Mover;
-use sf_ids::GameInstant;
-use sf_world::{Location, Placement};
-use sf_world_bevy::StartTravel;
+use ol_ai::LogicalState;
+use ol_controller_bevy::Mover;
+use ol_ids::GameInstant;
+use ol_world::{Location, Placement};
+use ol_world_bevy::StartTravel;
 
 use super::*;
 use crate::link_cross::tests::{AWAY_X, HOME_X, ID, Scene, move_outside_anchors, out_at, outside, scene_with, settle_steady};
@@ -160,7 +160,7 @@ fn hidden_while_their_place_loads() {
     // Every moment of the load, from before its fetch to after its last step.
     for frames in 0..12 {
         for anchor in s.outside {
-            s.app.world_mut().entity_mut(anchor).insert(sf_world_bevy::to_grid(out_at(HOME_X)));
+            s.app.world_mut().entity_mut(anchor).insert(ol_world_bevy::to_grid(out_at(HOME_X)));
         }
         for _ in 0..frames {
             s.app.update();
@@ -183,7 +183,7 @@ fn shown_while_their_place_loads_they_come_once() {
         set(&mut s, ID, false);
         settle(&mut s);
         for anchor in s.outside {
-            s.app.world_mut().entity_mut(anchor).insert(sf_world_bevy::to_grid(out_at(HOME_X)));
+            s.app.world_mut().entity_mut(anchor).insert(ol_world_bevy::to_grid(out_at(HOME_X)));
         }
         for _ in 0..frames {
             s.app.update();
@@ -226,7 +226,7 @@ fn someone_far_off_goes_once_their_place_is_active_or_gone() {
     for comes_near in [true, false] {
         let mut s = scene();
         let [_, gameplay] = s.outside;
-        s.app.world_mut().entity_mut(gameplay).insert(sf_world_bevy::to_grid(out_at(AWAY_X)));
+        s.app.world_mut().entity_mut(gameplay).insert(ol_world_bevy::to_grid(out_at(AWAY_X)));
         settle(&mut s);
         let cell = s.app.world().resource::<Streaming>().partition(&outside()).cell_of(out_at(HOME_X));
         assert_eq!(s.app.world().resource::<Streaming>().scheduler().level(&outside(), cell), Level::Near);
@@ -270,7 +270,7 @@ fn a_load_forgets_what_was_waiting() {
     set(&mut s, ID, false);
     s.app.update();
     assert!(waiting(&s));
-    *s.app.world().resource::<WorldOverlay>().0.write().unwrap_or_else(PoisonError::into_inner) = sf_world::PlacementOverlay::new();
+    *s.app.world().resource::<WorldOverlay>().0.write().unwrap_or_else(PoisonError::into_inner) = ol_world::PlacementOverlay::new();
     let to = Location::new(outside(), out_at(HOME_X));
     let traveler = s.outside[0];
     s.app.world_mut().write_message(StartTravel { traveler, to, rotation: Quat::IDENTITY, reload: true, party: false });

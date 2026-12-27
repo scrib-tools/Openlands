@@ -2,7 +2,7 @@
 # cave falls and is searched, the first job is done and paid, her things are sold, a shield is bought and worn, then the second smuggler of
 # the same cave. No console, no extra health: who dies loads the last save, as a player would, and the count of deaths is printed.
 # Not in it: ten lessons and the level-up cost more gold than this earns (their steps: m45.py). About fifteen minutes. Exit code 1 on a fail.
-#   python bevyrrowind/tools/play/m4.py [console line ...]     a line, e.g. "set combat.lean.enabled true": a setting, run after New Game, said in the log
+#   python scrib/tools/play/m4.py [console line ...]     a line, e.g. "set combat.lean.enabled true": a setting, run after New Game, said in the log
 import re, sys, time
 from drive import *
 from m1 import new_game, save, to_menu
@@ -155,7 +155,7 @@ def wear(name):
     time.sleep(.5)
     shot('m4-worn')
     press('Escape')
-    said = (ROOT / 'bevyrrowind/target/run_dev.err.log').read_text('utf8', 'replace')
+    said = (ROOT / 'scrib/target/run_dev.err.log').read_text('utf8', 'replace')
     step(f'{name} is worn', 'steel_towershield: equipped' in said)
 
 

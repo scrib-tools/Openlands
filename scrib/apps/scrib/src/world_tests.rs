@@ -1,8 +1,8 @@
 //! S3b tests: a guide's own mods (`<guide>/mods/<name>/`) become `town:<group id>` extra entries (no game data).
 
 use glam::DVec3;
-use sf_records::{RecordDb, RecordId};
-use sf_world::PlacementGroup;
+use ol_records::{RecordDb, RecordId};
+use ol_world::PlacementGroup;
 
 use super::{GUIDE_MODS_DIR, guide_towns};
 
@@ -57,7 +57,7 @@ fn a_guide_town_mod_becomes_one_extra_entry_at_its_stored_places() {
     let guide = Guide::new("town").with_town("t", "worldgen.town.t", "@exterior").with_town("u", "worldgen.town.cave", "somewhere");
     // The content as a normal run loads it: no guide mods, no placement group.
     let mut db = RecordDb::new();
-    sf_world::register_kinds(&mut db).unwrap();
+    ol_world::register_kinds(&mut db).unwrap();
     assert_eq!(db.len::<PlacementGroup>(), 0, "a normal run never sees a guide's mods");
 
     let towns = guide_towns(&mut db, &guide.0).unwrap();

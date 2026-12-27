@@ -1,5 +1,5 @@
-//! The trunk's half of a touch in passing (superfargoth `docs/specs/brush.md`): who is [`Brushed`] gives way with the shoulder,
-//! on the graph's `HitReact` springs. The feet are the engine's (`sf_physics_bevy::brush`); nobody is hurt, no crime is seen.
+//! The trunk's half of a touch in passing (openlands `docs/specs/brush.md`): who is [`Brushed`] gives way with the shoulder,
+//! on the graph's `HitReact` springs. The feet are the engine's (`ol_physics_bevy::brush`); nobody is hurt, no crime is seen.
 //! Whom the player runs into says an angry word, and that is all it costs (owner 2026-12-25): the voice for being hit.
 
 use bevy_app::prelude::*;
@@ -7,16 +7,16 @@ use bevy_ecs::prelude::*;
 use bevy_log::debug;
 use bevy_transform::components::GlobalTransform;
 use mw_game_core::player::PlayerBody;
-use sf_action_bevy::ActionBody;
-use sf_ai_bevy::AiActor;
-use sf_ai_bevy::barks::{BarkCue, BarkUrgency, DialogueTick, HIT, cue};
-use sf_anim_bevy::{Animator, Hit};
-use sf_character_bevy::CharacterBody;
-use sf_controller::brush::{TRUNK_FULL_NS, WORD_NS};
-use sf_controller_bevy::Held;
-use sf_physics_bevy::brush::Brushed;
-use sf_tunables_bevy::Tunables;
-use sf_world_bevy::WorldPosOf;
+use ol_action_bevy::ActionBody;
+use ol_ai_bevy::AiActor;
+use ol_ai_bevy::barks::{BarkCue, BarkUrgency, DialogueTick, HIT, cue};
+use ol_anim_bevy::{Animator, Hit};
+use ol_character_bevy::CharacterBody;
+use ol_controller::brush::{TRUNK_FULL_NS, WORD_NS};
+use ol_controller_bevy::Held;
+use ol_physics_bevy::brush::Brushed;
+use ol_tunables_bevy::Tunables;
+use ol_world_bevy::WorldPosOf;
 
 pub(crate) fn add(app: &mut App) {
     app.add_message::<Brushed>().add_message::<BarkCue>().add_systems(Update, (give_way, complain).run_if(on_message::<Brushed>));
@@ -66,8 +66,8 @@ fn complain(
 #[cfg(test)]
 mod tests {
     use bevy_math::Vec3;
-    use sf_coords::WorldPos;
-    use sf_ids::ActorKey;
+    use ol_coords::WorldPos;
+    use ol_ids::ActorKey;
 
     use super::*;
 

@@ -27,9 +27,9 @@ use std::collections::VecDeque;
 
 use serde::{Deserialize, Serialize};
 use glam::Vec3;
-use sf_action::{CharacterId, TICK_HZ, Tick};
-use sf_coords::WorldPos;
-use sf_tunables::{Def, Net, Source, Unit, def};
+use ol_action::{CharacterId, TICK_HZ, Tick};
+use ol_coords::WorldPos;
+use ol_tunables::{Def, Net, Source, Unit, def};
 
 use crate::npc::{Answer, NpcState, TargetView};
 use crate::tokens::{TokenKind, TokenRequest, TokenTuning};

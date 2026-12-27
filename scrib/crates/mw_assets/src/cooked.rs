@@ -17,10 +17,10 @@ use bevy::camera::visibility::VisibilityRange;
 use bevy::prelude::*;
 use bevy::world_serialization::WorldAssetRoot;
 use mw_bake::extras;
-use sf_model::{AlphaMode as SfAlpha, LodScreen, lod_ranges};
-use sf_model::steps::MeshCookStep;
-use sf_model_bevy::{CookedModelAsset, SfMeshLoaderSettings};
-use sf_sky_bevy::{NoRayTracing, RayTracingMesh};
+use ol_model::{AlphaMode as SfAlpha, LodScreen, lod_ranges};
+use ol_model::steps::MeshCookStep;
+use ol_model_bevy::{CookedModelAsset, SfMeshLoaderSettings};
+use ol_sky_bevy::{NoRayTracing, RayTracingMesh};
 
 use crate::{SharedVfs, Surface, image_settings_clamped, resolve_texture};
 
@@ -33,7 +33,7 @@ pub const RAY_TRACING_LOD: usize = 0;
 /// the `baked://` source: Bevy vertex compression on, GPU-only meshes, and
 /// with `ray_tracing_lod`, ray-tracing variants built from that level.
 pub fn load(server: &AssetServer, model: &str, ray_tracing_lod: Option<usize>) -> Handle<CookedModelAsset> {
-    let path = sf_model_bevy::baked_path(MeshCookStep::ID, model, Some(mw_bake::SFMESH_EXT));
+    let path = ol_model_bevy::baked_path(MeshCookStep::ID, model, Some(mw_bake::SFMESH_EXT));
     if ray_tracing_lod.is_none() {
         return server.load(path);
     }
@@ -120,7 +120,7 @@ pub struct CookedMaterials {
     texture_cache: HashMap<(String, [bool; 2], bool), Handle<Image>>,
     textures: Vec<Handle<Image>>,
     /// The companions of the VFS they were read from (re-read if [`SharedVfs`] is replaced).
-    companions: Option<(Weak<sf_vfs::Vfs>, TextureCompanions)>,
+    companions: Option<(Weak<ol_vfs::Vfs>, TextureCompanions)>,
 }
 
 /// The normal-map and ORM companions the mounted bake layer lists
@@ -138,7 +138,7 @@ pub struct TextureCompanions {
 
 impl TextureCompanions {
     /// The companions `vfs` serves (one read and decode of each of the layer's maps).
-    pub fn read(vfs: &sf_vfs::Vfs) -> Self {
+    pub fn read(vfs: &ol_vfs::Vfs) -> Self {
         Self {
             normals: Arc::new(mw_bake::cook::read_companions(vfs)),
             orms: Arc::new(mw_bake::cook::read_orms(vfs)),
@@ -187,7 +187,7 @@ impl From<BTreeMap<String, String>> for TextureCompanions {
 }
 
 impl CookedMaterials {
-    fn companions(&mut self, vfs: &Arc<sf_vfs::Vfs>) -> TextureCompanions {
+    fn companions(&mut self, vfs: &Arc<ol_vfs::Vfs>) -> TextureCompanions {
         let current = Arc::downgrade(vfs);
         match &self.companions {
             Some((read_from, companions)) if Weak::ptr_eq(read_from, &current) => companions.clone(),
@@ -212,7 +212,7 @@ impl CookedMaterials {
 
 /// The NIF surface a cooked material describes (inverse of the importer's mapping), with the base
 /// texture's normal-map and ORM companions if the bake serves them.
-fn surface<'a>(m: &'a sf_model::Material, vfs: &sf_vfs::Vfs, companions: &'a TextureCompanions) -> Surface<'a> {
+fn surface<'a>(m: &'a ol_model::Material, vfs: &ol_vfs::Vfs, companions: &'a TextureCompanions) -> Surface<'a> {
     let [red, green, blue, alpha] = m.base_color;
     let [emissive_r, emissive_g, emissive_b] = m.emissive;
     let additive = m.extras.get(extras::BLEND).is_some_and(|mode| mode == "additive");
@@ -271,7 +271,7 @@ pub(crate) fn spawn_cooked(
             }
             continue;
         };
-        // Skinned cooks spawn through sf_model_bevy::spawn_skinned (actors), not here.
+        // Skinned cooks spawn through ol_model_bevy::spawn_skinned (actors), not here.
         if model.skipped.is_some() || model.skin.is_some() {
             fallback(&mut commands, &server, entity, root);
             continue;
@@ -331,17 +331,17 @@ fn fallback(commands: &mut Commands, server: &AssetServer, entity: Entity, root:
 }
 
 /// One cooked material as Bevy's, mapped like the NIF path's: the material
-/// mapper for streamed statics (`sf_world_bevy::ModelMaterials`). Textures
+/// mapper for streamed statics (`ol_world_bevy::ModelMaterials`). Textures
 /// resolve through `vfs` and load from the default asset source. No companion maps (normal, ORM): callers that
 /// want them read [`TextureCompanions`] once and use [`cooked_material_with`] or [`material_mapper`].
-pub fn cooked_material(m: &sf_model::Material, vfs: &sf_vfs::Vfs, server: &AssetServer) -> StandardMaterial {
+pub fn cooked_material(m: &ol_model::Material, vfs: &ol_vfs::Vfs, server: &AssetServer) -> StandardMaterial {
     cooked_material_with(m, vfs, &TextureCompanions::default(), server)
 }
 
 /// [`cooked_material`] with the base texture's normal-map and ORM companions from `companions`.
 pub fn cooked_material_with(
-    m: &sf_model::Material,
-    vfs: &sf_vfs::Vfs,
+    m: &ol_model::Material,
+    vfs: &ol_vfs::Vfs,
     companions: &TextureCompanions,
     server: &AssetServer,
 ) -> StandardMaterial {
@@ -351,9 +351,9 @@ pub fn cooked_material_with(
     })
 }
 
-/// The material mapper for streamed statics (`sf_world_bevy::ModelMaterials`, wrap it in an `Arc`):
+/// The material mapper for streamed statics (`ol_world_bevy::ModelMaterials`, wrap it in an `Arc`):
 /// [`cooked_material_with`] over the companions `vfs` serves, read once here.
-pub fn material_mapper(vfs: Arc<sf_vfs::Vfs>) -> impl Fn(&sf_model::Material, &AssetServer) -> StandardMaterial + Send + Sync + 'static {
+pub fn material_mapper(vfs: Arc<ol_vfs::Vfs>) -> impl Fn(&ol_model::Material, &AssetServer) -> StandardMaterial + Send + Sync + 'static {
     let companions = TextureCompanions::read(&vfs);
     move |m, server| cooked_material_with(m, &vfs, &companions, server)
 }
@@ -451,8 +451,8 @@ fn make_materials(
 mod tests {
     use super::*;
 
-    fn material(base: &str, unlit: bool) -> sf_model::Material {
-        sf_model::Material { base_color_texture: Some(base.to_owned()), unlit, ..sf_model::Material::default() }
+    fn material(base: &str, unlit: bool) -> ol_model::Material {
+        ol_model::Material { base_color_texture: Some(base.to_owned()), unlit, ..ol_model::Material::default() }
     }
 
     /// T4: a cooked material gets `normal_map_texture` iff the bake lists a companion for its base
@@ -460,11 +460,11 @@ mod tests {
     /// texture stays sRGB. Unlit surfaces take none.
     #[test]
     fn normal_map_iff_the_base_texture_has_a_companion() {
-        let vfs = sf_vfs::Vfs::builder().build();
+        let vfs = ol_vfs::Vfs::builder().build();
         assert_eq!(TextureCompanions::read(&vfs), TextureCompanions::default(), "no bake layer, no companions");
         let companions =
             TextureCompanions::from(BTreeMap::from([("textures/tx_wall".to_owned(), "textures/tx_wall_n.png".to_owned())]));
-        let build = |m: &sf_model::Material| {
+        let build = |m: &ol_model::Material| {
             let mut loads = Vec::new();
             let made = surface(m, &vfs, &companions).to_material(|path, clamp, srgb| {
                 loads.push((path.to_owned(), clamp, srgb));
@@ -503,13 +503,13 @@ mod tests {
     #[test]
     fn orm_textures_iff_the_base_texture_has_an_orm_companion() {
         use mw_bake::cook::OrmCompanion;
-        let vfs = sf_vfs::Vfs::builder().build();
+        let vfs = ol_vfs::Vfs::builder().build();
         let orm = |file: &str, occlusion| OrmCompanion { file: file.to_owned(), occlusion };
         let companions = TextureCompanions::default().with_orms(BTreeMap::from([
             ("textures/tx_armor".to_owned(), orm("textures/tx_armor_spec.dds", true)),
             ("textures/tx_wall".to_owned(), orm("textures/tx_wall_spec.png", false)),
         ]));
-        let build = |m: &sf_model::Material, companions: &TextureCompanions| {
+        let build = |m: &ol_model::Material, companions: &TextureCompanions| {
             let mut loads = Vec::new();
             let made = surface(m, &vfs, companions).to_material(|path, clamp, srgb| {
                 loads.push((path.to_owned(), clamp, srgb));
@@ -546,10 +546,10 @@ mod tests {
     /// or unlit, the parallax fields are Bevy's defaults, field for field.
     #[test]
     fn depth_map_iff_the_base_texture_has_a_depth_companion() {
-        let vfs = sf_vfs::Vfs::builder().build();
+        let vfs = ol_vfs::Vfs::builder().build();
         let companions = TextureCompanions::default()
             .with_depths(BTreeMap::from([("textures/tx_wall".to_owned(), "textures/tx_wall_nh_depth.ktx2".to_owned())]));
-        let build = |m: &sf_model::Material| {
+        let build = |m: &ol_model::Material| {
             let mut loads = Vec::new();
             let made = surface(m, &vfs, &companions).to_material(|path, clamp, srgb| {
                 loads.push((path.to_owned(), clamp, srgb));

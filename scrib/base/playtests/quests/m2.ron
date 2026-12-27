@@ -1,6 +1,6 @@
 // Milestone 2: the first job, from the ride to the pay. Every file of this folder is one quest; one more needs one more file.
-// Format and verbs: superfargoth/docs/specs/playtest.md; `talk`, `ask`, `buy`, `rest`, `go_in`: mw_playtest_bevy. Words are keys of l10n/ where there is
-// one, people their records, keys `<context>.<action>`. Never played yet: written after bevyrrowind/tools/play/m2.py, without an install.
+// Format and verbs: openlands/docs/specs/playtest.md; `talk`, `ask`, `buy`, `rest`, `go_in`: mw_playtest_bevy. Words are keys of l10n/ where there is
+// one, people their records, keys `<context>.<action>`. Never played yet: written after scrib/tools/play/m2.py, without an install.
 (
     description: "The first ride, the guild joined, its job taken, done and paid, and all of it there after a restart",
     start: MainMenu,

@@ -58,7 +58,7 @@ pub use navmesh::{
     PreparedTile, REMOVAL_LOG_CAPACITY, RefLayout, RefState, Replaced, ResidencyRecord, SlotPolicy,
     TileKey, UnloadedTile, content_hash, prepare_tile, prepare_tile_with_layout,
 };
-// superfargoth patch (own: public detached query): `DetachedQuery` exported.
+// openlands patch (own: public detached query): `DetachedQuery` exported.
 pub use query::{
     DefaultFilter, DetachedQuery, NavMeshQuery, QueryFilter, RaycastHit, SegmentWall,
     StraightPathPoint,

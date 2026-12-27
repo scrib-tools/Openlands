@@ -2,9 +2,9 @@
 //! Made-up items, vanilla GMSTs (`fRepairMult` 1), and even terms (the buying offer is the base price).
 
 use mw_stats::MwGmst;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::service::{EntryDetail, EntryRefusal, ServiceEffect};
-use sf_rpg::{AttrValue, Attrs, Holder, Loadout, PlayerId, StackId};
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::service::{EntryDetail, EntryRefusal, ServiceEffect};
+use ol_rpg::{AttrValue, Attrs, Holder, Loadout, PlayerId, StackId};
 use tes3::esp::{Armor, Clothing, Lockpick, RepairItem, Weapon, WeaponType};
 
 use crate::{ATTR_HEALTH, BarterTerms, PartyTerms, repair_entries, repair_entry, repair_purchase};

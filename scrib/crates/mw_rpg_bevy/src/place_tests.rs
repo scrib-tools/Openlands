@@ -8,16 +8,16 @@ use bevy_app::App;
 use bevy_ecs::prelude::*;
 use bevy_transform::components::GlobalTransform;
 use mw_game_core::player::PlayerBody;
-use sf_action_bevy::ActionBody;
-use sf_controller::{GroundHit, Locomotion, MoverParams, SurfaceId};
-use sf_coords::WorldPos;
-use sf_records::{RecordDb, RecordId};
-use sf_sky_bevy::GameClock;
-use sf_ui::UiRegistry;
-use sf_ui_bevy::{ScreenStackRes, UiRegistryRes};
-use sf_ui_screens::{RestScreen, RestScreenEvent};
-use sf_world::{Location, WorldspaceId};
-use sf_world_bevy::PlayerPlace;
+use ol_action_bevy::ActionBody;
+use ol_controller::{GroundHit, Locomotion, MoverParams, SurfaceId};
+use ol_coords::WorldPos;
+use ol_records::{RecordDb, RecordId};
+use ol_sky_bevy::GameClock;
+use ol_ui::UiRegistry;
+use ol_ui_bevy::{ScreenStackRes, UiRegistryRes};
+use ol_ui_screens::{RestScreen, RestScreenEvent};
+use ol_world::{Location, WorldspaceId};
+use ol_world_bevy::PlayerPlace;
 use tes3::esp::{Cell, CellData, CellFlags};
 
 use crate::dialogue::Rpg;
@@ -46,7 +46,7 @@ fn app(db: Arc<RecordDb>) -> App {
     let mut app = App::new();
     app.insert_resource(UiRegistryRes(UiRegistry::default()))
         .init_resource::<ScreenStackRes>()
-        .init_resource::<sf_ai_bevy::AiHostilities>()
+        .init_resource::<ol_ai_bevy::AiHostilities>()
         .insert_resource(GameClock::default())
         .insert_resource(ItemRecords(db))
         .add_message::<RestScreenEvent>();
@@ -59,7 +59,7 @@ fn app(db: Arc<RecordDb>) -> App {
     app
 }
 
-/// The framework's place moves (what `sf_world_bevy::place` writes), one frame runs.
+/// The framework's place moves (what `ol_world_bevy::place` writes), one frame runs.
 fn stand(app: &mut App, worldspace: &str, mw_units: [f32; 2]) {
     let pos = mw_world::convert::world_pos([mw_units[0], mw_units[1], 0.0]);
     app.world_mut().resource_mut::<PlayerPlace>().location = Some(Location::new(WorldspaceId::new(worldspace), pos));

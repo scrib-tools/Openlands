@@ -1,5 +1,5 @@
-//! Morrowind's names in the AI debug labels (slice AIL-1, `superfargoth/docs/specs/ai-debug.md`
-//! §3): the [`LabelNames`] hook `sf_ai_bevy` calls for every label line.
+//! Morrowind's names in the AI debug labels (slice AIL-1, `openlands/docs/specs/ai-debug.md`
+//! §3): the [`LabelNames`] hook `ol_ai_bevy` calls for every label line.
 //!
 //! - **Place:** the nearest smart-object slot within `mw.ai.labels.place_near_m` of the place
 //!   (`seat`, `bed`, `door`, `counter`, ...: the slot's kind, [`slot_word`]), else the interior's
@@ -11,23 +11,23 @@
 //!   `lamp`), else the framework's hex.
 //! - **Activity:** a walker holding a slot says what its body does there ([`activity_text`]:
 //!   `going to seat`, `sitting on seat`, `lying in bed`, ...); a move performed by a stand-in adds `stand-in <move>` (the
-//!   activity's words: `stand-in take drink`; `sf_people_bevy::stand_in`).
+//!   activity's words: `stand-in take drink`; `ol_people_bevy::stand_in`).
 
 use bevy_app::App;
 use bevy_ecs::prelude::*;
-use sf_ai::slot_use::SlotPhase;
-use sf_ai_bevy::{AiLabelNames, DefaultLabelNames, LabelNames};
-use sf_interaction_bevy::sf_interaction::life::LifeTable;
-use sf_interaction_bevy::{InteractionIndex, ObjectUseData};
-use sf_interaction_bevy::sf_interaction::{IndexedSlot, KindTag, SlotRef, SlotUser, TagFilter, TagId};
-use sf_records::RecordId;
-use sf_tunables_bevy::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world::{Location, PlacementId};
+use ol_ai::slot_use::SlotPhase;
+use ol_ai_bevy::{AiLabelNames, DefaultLabelNames, LabelNames};
+use ol_interaction_bevy::ol_interaction::life::LifeTable;
+use ol_interaction_bevy::{InteractionIndex, ObjectUseData};
+use ol_interaction_bevy::ol_interaction::{IndexedSlot, KindTag, SlotRef, SlotUser, TagFilter, TagId};
+use ol_records::RecordId;
+use ol_tunables_bevy::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world::{Location, PlacementId};
 
-use sf_people_bevy::activity::WalkerActivity;
-use sf_people_bevy::slot_use::{WalkerSlotUse, npc_tags};
-use sf_people_bevy::stand_in::StandIn;
+use ol_people_bevy::activity::WalkerActivity;
+use ol_people_bevy::slot_use::{WalkerSlotUse, npc_tags};
+use ol_people_bevy::stand_in::StandIn;
 
 /// The prefix of the game's own record ids (schedule patterns `mw.shop`), dropped in labels.
 const GAME_PREFIX: &str = "mw.";

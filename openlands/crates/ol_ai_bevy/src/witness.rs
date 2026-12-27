@@ -1,7 +1,7 @@
 //! The event-time witness query (`AI19b`; ai.md "Cost and budget" → "Event-time queries",
 //! world-reactions.md "Pipeline" 2, crime.md "Witnesses"): [`AiWitnesses`], a system param that
 //! answers "who was there, and who saw it" for one event, now, over every simulated observer
-//! (any [`crate::AiTier`], outside the tick's ray budget), through `sf_ai::witness_check`.
+//! (any [`crate::AiTier`], outside the tick's ray budget), through `ol_ai::witness_check`.
 //!
 //! - **Who:** every [`AiObserver`] actor with a `Mover`, in a fight an `ActionBody`, or an [`AiStands`], not `Dormant`, whose feet are within the
 //!   radius of the event (`ai.perception.witness_radius_m`, or the caller's), nearest first, at most
@@ -23,16 +23,16 @@
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
 use glam::Vec3;
-use sf_action_bevy::ActionBody;
-use sf_ai::{
+use ol_action_bevy::ActionBody;
+use ol_ai::{
     AwarenessBand, LosRay, PerceptTarget, VisibilityFactors, WitnessCandidate, WitnessScratch, WitnessSeen, WitnessTarget,
     witness_check,
 };
-use sf_controller::{GroundProbe, forward};
-use sf_controller_bevy::{Dormant, Mover};
-use sf_coords::WorldPos;
-use sf_crime::{Witness, WitnessQuery, WitnessRequest};
-use sf_ids::{ActorKey, PlayerId, PlayerKey};
+use ol_controller::{GroundProbe, forward};
+use ol_controller_bevy::{Dormant, Mover};
+use ol_coords::WorldPos;
+use ol_crime::{Witness, WitnessQuery, WitnessRequest};
+use ol_ids::{ActorKey, PlayerId, PlayerKey};
 
 use crate::AiActor;
 use crate::detection::{AiDetectionRules, AiVisibilityFactors, check_visibility};

@@ -1,10 +1,10 @@
-//! Floaters: pontoon buoyancy and water drag on `sf_physics` bodies (task BY-4, spec
+//! Floaters: pontoon buoyancy and water drag on `ol_physics` bodies (task BY-4, spec
 //! `docs/specs/buoyancy.md` "The floaters system").
 //!
 //! - [`BuoyancyPlugin<W>`] runs [`BuoyancySystems::Apply`] in `FixedUpdate` before
 //!   `PhysicsSystems::Step`: for every [`Floater`] of the active worldspace it samples the host's
 //!   water ([`FloatWater`]) once per pontoon, computes each pontoon's impulse
-//!   (`sf_water::buoyancy`) and applies it with `PhysicsWorld::push_at` (no wake, no disturb), then
+//!   (`ol_water::buoyancy`) and applies it with `PhysicsWorld::push_at` (no wake, no disturb), then
 //!   damps the body's spin by its submerged share. The host orders its water step before `Apply`,
 //!   so every pontoon of a tick sees one water time.
 //! - **Sleep rule.** A body a force reached is `floated`; while the water at any of its pontoons
@@ -21,21 +21,21 @@
 //!   wakes only when the samples ranked before it fit in `1 - buoyancy.budget_hysteresis` of it.
 //! - [`EnteredWater`] (BY-8): a message per body whose submerged fraction rises from 0, for splash
 //!   sound and VFX (presentation only).
-//! - [`TUNABLES`]: this crate's `buoyancy.*` system tunables and the maths' (`sf_water::buoyancy`),
+//! - [`TUNABLES`]: this crate's `buoyancy.*` system tunables and the maths' (`ol_water::buoyancy`),
 //!   bound live into [`BuoyancySettings`].
 
 use std::marker::PhantomData;
 
 use bevy_app::{App, FixedUpdate, Plugin};
 use bevy_ecs::prelude::*;
-use sf_coords::WorldPos;
-use sf_physics::{BodyId, Pontoon, PontoonParams, PhysicsWorld};
-use sf_physics_bevy::{Physics, PhysicsFocus, PhysicsSettings, PhysicsStats, PhysicsSystems};
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_water::WaterQuery;
-use sf_water::buoyancy::{self as maths, BuoyancyParams};
-use sf_world::WorldspaceId;
+use ol_coords::WorldPos;
+use ol_physics::{BodyId, Pontoon, PontoonParams, PhysicsWorld};
+use ol_physics_bevy::{Physics, PhysicsFocus, PhysicsSettings, PhysicsStats, PhysicsSystems};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_water::WaterQuery;
+use ol_water::buoyancy::{self as maths, BuoyancyParams};
+use ol_world::WorldspaceId;
 
 mod tick;
 #[cfg(test)]
@@ -44,7 +44,7 @@ mod tests;
 // --- Tunables ---------------------------------------------------------------------------------
 
 /// Gameplay metadata shared by the system tunables (host-authoritative, dev scope, live).
-const fn gp<T: sf_tunables::Type>(d: Def<T>) -> Def<T> {
+const fn gp<T: ol_tunables::Type>(d: Def<T>) -> Def<T> {
     d.scope(Scope::Dev).net(Net::Gameplay).lifetime(Lifetime::Live)
 }
 
@@ -102,7 +102,7 @@ pub const BUDGET_HYSTERESIS: Def<f32> = gp(def!(float "buoyancy.budget_hysteresi
     .help("Buoyancy: a frozen floater wakes only when the samples ranked before it fit in (1 - this) of the budget")
     .source(Source::Guess));
 
-/// The `buoyancy.*` tunables: the maths' (`sf_water::buoyancy::TUNABLES`) and the system's.
+/// The `buoyancy.*` tunables: the maths' (`ol_water::buoyancy::TUNABLES`) and the system's.
 pub const TUNABLES: &[&dyn AnyDef] = &[
     &maths::WATER_DENSITY,
     &maths::HEAVE_DAMPING_RATIO,
@@ -281,7 +281,7 @@ pub enum BuoyancySystems {
 
 // --- Plugin -----------------------------------------------------------------------------------
 
-/// Floaters over the host's water `W` (module docs). Needs `sf_physics_bevy::PhysicsPlugin`.
+/// Floaters over the host's water `W` (module docs). Needs `ol_physics_bevy::PhysicsPlugin`.
 pub struct BuoyancyPlugin<W: FloatWater>(PhantomData<W>);
 
 impl<W: FloatWater> Default for BuoyancyPlugin<W> {

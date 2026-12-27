@@ -9,9 +9,9 @@ use bevy_math::Vec2;
 use bevy_picking::events::PointerClick;
 use bevy_ui::InteractionDisabled;
 use bevy_ui_widgets::{Activate, Button};
-use sf_ui::ScreenId;
-use sf_ui_bevy::motion::{FeelFrom, UiFeel, UiFeelEvent};
-use sf_ui_bevy::{ScreenStackRes, UiScreenRoot};
+use ol_ui::ScreenId;
+use ol_ui_bevy::motion::{FeelFrom, UiFeel, UiFeelEvent};
+use ol_ui_bevy::{ScreenStackRes, UiScreenRoot};
 
 use crate::{InventoryScreen, is_target, screen_of};
 

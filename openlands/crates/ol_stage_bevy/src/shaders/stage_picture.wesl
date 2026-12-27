@@ -1,4 +1,4 @@
-// sf_stage_bevy: the node of a stage (`look.rs`). The picture is premultiplied with its coverage and larger than the node:
+// ol_stage_bevy: the node of a stage (`look.rs`). The picture is premultiplied with its coverage and larger than the node:
 // four taps average it down, the glow goes behind it, and the sum leaves with straight alpha, as the UI blends it.
 
 import bevy_ui_render::ui_vertex_output::UiVertexOutput;

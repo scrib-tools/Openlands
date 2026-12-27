@@ -1,7 +1,7 @@
 # Combat: feel layer, moveset sheets, rules seam
 
 Status (2026-11-26): C1a-C1c (lock-on parts 1-4), C4 soft aim, C4b, C2a, C2b built; design updated to `docs/roadmaps/combat.md` (C0a); NPC combat in [combat-npc.md](combat-npc.md) (C0b); delivery in [combat-delivery.md](combat-delivery.md) (C0c); C0d-e pending. ROADMAP 3.5. Game side:
-`../../../bevyrrowind/docs/specs/combat-adapter.md`. Built on [action.md](action.md) (commands, windows, chooser, motion
+`../../../scrib/docs/specs/combat-adapter.md`. Built on [action.md](action.md) (commands, windows, chooser, motion
 owners, co-op rules: referenced, not repeated); owns its build-plan row E1-E3. Slices **combat C1..C7** are not action.md's
 C1 (interactions).
 
@@ -13,7 +13,7 @@ with hit-stop, symmetric poise, parry and riposte, warped finishers, a typed dam
 third person. Game-agnostic: content supplies sheets, clips and rules; classic rules (roll to hit, fatigue, no i-frames,
 lock-on or hit-stop) sit behind one seam (ARCHITECTURE §1b). Order and slices: [combat roadmap](../../../docs/roadmaps/combat.md).
 
-Non-goals: *whether* and *whom* to fight (`sf_ai`, AI15; C6 only decides how an engaged fighter fights, C0b), view-aware
+Non-goals: *whether* and *whom* to fight (`ol_ai`, AI15; C6 only decides how an engaged fighter fights, C0b), view-aware
 AI, paired clips and cutscene kills, damage numbers, dismemberment and mounted combat (parked).
 Ranged and magic are in scope, designed in [combat-delivery.md](combat-delivery.md) (C0c); weapon skills and focus in [combat-skills.md](combat-skills.md) (C24, decision 21).
 
@@ -28,7 +28,7 @@ roll stays UAL `Roll`. Reference:
 **FromSoftware's split: a fixed-tick decider with per-clip windows, weapon sweeps against hurt volumes, a per-character
 hit-stop clock, and a rules layer behind the hit event.** Sources: R1 `../research/combat/01-elden-ring-reference.md` (ER
 Combat-Rewrite, MIT), R6 `../research/animation/06-souls-combat-feel.md`, R8 `../research/animation/08-industry-combat-responsiveness.md`,
-classic `../../../bevyrrowind/docs/research/combat-classic-openmw.md`. UE GAS keeps attributes apart from notifies, as our rules seam does.
+classic `../../../scrib/docs/research/combat-classic-openmw.md`. UE GAS keeps attributes apart from notifies, as our rules seam does.
 
 C1 reuse rationale (segment-capsule hits on baked socket tracks, not physics casts; the ER rewrite as reference, not
 dependency; reused lock-on math and camera): [history](archive/combat-history.md) "Canonical technique: C1 reuse (moved 2026-11-26)".
@@ -39,9 +39,9 @@ break 20 m): [history](archive/combat-history.md) "Canonical technique: sources 
 ## Reuse check
 
 C0a parts (2026-11-26): Bevy 0.20 has no combat layer; no maintained crate does (survey 2026-11-25, roadmap decision 1); the
-ER Combat-Rewrite (MIT, Bevy 0.19) has no parry, poise or AI: timing reference only. So: our own code in `sf_combat`, each
+ER Combat-Rewrite (MIT, Bevy 0.19) has no parry, poise or AI: timing reference only. So: our own code in `ol_combat`, each
 part a field on `Contact`, `Outcome` or `MoveSpec` or a new `source`, never a second pipeline. Reused: the `Warp` owner
-(action.md), `PhysicsTakeover` + the content's ragdoll, `sf_interaction` volumes, `sf_effects` status ticks, `sf_camera_bevy`.
+(action.md), `PhysicsTakeover` + the content's ragdoll, `ol_interaction` volumes, `ol_effects` status ticks, `ol_camera_bevy`.
 
 ## Industry comparison
 
@@ -62,23 +62,23 @@ part a field on `Contact`, `Outcome` or `MoveSpec` or a new `source`, never a se
 
 Three layers, each testable alone: **feel** (framework, fixed tick: windows, motion, vitals, sweeps, contact order,
 reactions, hit-stop, lock-on; owns timing, never computes damage), **rules** (the `CombatRules` seam: damage, costs, hit or
-miss, regen; modern `StandardRules` in `sf_combat`, classic in the content pack, C5), **content** (sheets, clips, weapon
+miss, regen; modern `StandardRules` in `ol_combat`, classic in the content pack, C5), **content** (sheets, clips, weapon
 mapping, stats).
 
-### Crates: new `sf_combat` (Bevy-free) + `sf_combat_bevy` (thin), not inside `sf_action`
+### Crates: new `ol_combat` (Bevy-free) + `ol_combat_bevy` (thin), not inside `ol_action`
 
 Why a leaf crate (rebuild cost): [history](archive/combat-history.md) "Crate split rationale".
 
-- **`sf_action` gets only the vocabulary its chooser must evaluate**: window kinds `Turn(rate)`, `NoTurn`, `Hit(n)`,
+- **`ol_action` gets only the vocabulary its chooser must evaluate**: window kinds `Turn(rate)`, `NoTurn`, `Hit(n)`,
   `IFrames(mask)` (C1; `Charge`, `Armor`, `Lunge`, `KbScale`, `Deflect` later); the `Clip` motion owner; entry predicates
   `moveset` and `from`; a forced-move request; a start gate (`Sense::refused`); tap/hold sampling. All generic (action.md
   "Windows" already names them).
-- **`sf_combat`** (deps `sf_action`, `sf_anim`, `sf_ids`, glam, serde, ron, thiserror; Bevy-free, in hakari's
+- **`ol_combat`** (deps `ol_action`, `ol_anim`, `ol_ids`, glam, serde, ron, thiserror; Bevy-free, in hakari's
   `final-excludes`): sheet loading and compilation, `Fighter` and vitals, hit/hurt shapes, sweeps, contact order,
   `CombatRules` + `StandardRules`, reaction pick, hit-stop curve, the combat step.
-- **`sf_combat_bevy`**: components, `CombatSystems` sets in `FixedUpdate` after `ActionSystems::Move`, socket-track build at
-  load, lock-on shell (`sf_camera::lockon` + `sf_camera_bevy::LockOn`), gizmos, presentation messages. Plugin
-  `SfCombatPlugin<R: CombatRules + Resource>` (one monomorphization, in the game).
+- **`ol_combat_bevy`**: components, `CombatSystems` sets in `FixedUpdate` after `ActionSystems::Move`, socket-track build at
+  load, lock-on shell (`ol_camera::lockon` + `ol_camera_bevy::LockOn`), gizmos, presentation messages. Plugin
+  `OlCombatPlugin<R: CombatRules + Resource>` (one monomorphization, in the game).
 - **NPC fighters** (C6a-f, C19): [combat-npc.md](combat-npc.md): tokens, move picker, skill reactions, telegraph lint, threat
   cues, duelist, creatures, the AI15 boundary and the `unaware` feed (`UnawareOf`).
 
@@ -92,7 +92,7 @@ classes, `moveset` and `from` predicates, `owner: Clip`, exits), the slot window
 (costs, hits, i-frames). A second weapon class is a second file; nothing else changes. Windows (cancels, i-frames, hits)
 live on the slot, not the move: moves may share a slot only with the same timing there (length and windows; the sword's
 light and heavy windups do), and different timing on one slot is a load error naming the later move (BG-121).
-Live sheet: `bevyrrowind/crates/mw_combat/data/movesets/sword_1h.ron`; the C1 shape: [history](archive/combat-history.md) "Moveset sheet example (the C1 shape)".
+Live sheet: `scrib/crates/mw_combat/data/movesets/sword_1h.ron`; the C1 shape: [history](archive/combat-history.md) "Moveset sheet example (the C1 shape)".
 
 - **Chains**: `next` per class becomes `from: ["<sheet>.<this>"]` on the target move at a higher rank than the opener, so the
   chooser's priority list picks it (no combo timer; leaving the move resets the chain, R6 §4). Past the last light, `next`
@@ -101,8 +101,8 @@ Live sheet: `bevyrrowind/crates/mw_combat/data/movesets/sword_1h.ron`; the C1 sh
   synthesis) or get the sheet windows scaled by length, with a warning. Startup/active/recovery derive from hit and cancel
   windows (R6 §12).
 - **Per-phase rate**: a move may carry phases (clip s, rate); the loader builds a piecewise `TimeWarp` (move time ↔
-  clip time) that root motion, slot progress and sweeps share (AN34; a content use: the Bevyrrowind adapter's
-  `combat-clips.md`). As built 2026-12-01: `sf_action::TimeWarp` (`Copy`, at most 8 phases, authored `[(clip s,
+  clip time) that root motion, slot progress and sweeps share (AN34; a content use: the Scrib adapter's
+  `combat-clips.md`). As built 2026-12-01: `ol_action::TimeWarp` (`Copy`, at most 8 phases, authored `[(clip s,
   rate)]`) replaces `Owner::Clip.rate` and `MoveSpec.rate`; `MoveDef.phases` makes the move's times clip time,
   converted at load (slot ends at their clip end's move time); no phases = one rate, times move time, bit for bit as before.
 - **Hit row**: window, `mv` (motion value), `stamina` (charged when the window opens), `kind` (content tag), `tier` (reaction
@@ -117,7 +117,7 @@ Live sheet: `bevyrrowind/crates/mw_combat/data/movesets/sword_1h.ron`; the C1 sh
 
 ### Fighter and vitals
 
-`sf_combat::Fighter` (component `Combatant` wraps it): `id: CharacterId`, `moveset`, `vitals`, `weapon: WeaponShape`,
+`ol_combat::Fighter` (component `Combatant` wraps it): `id: CharacterId`, `moveset`, `vitals`, `weapon: WeaponShape`,
 `hurt: HurtShape`, `offense { attack }`, `defense { absorb, guard_absorb, guard_stability }` (numbers the content fills;
 classic ignores them), `poise: Option<PoiseSpec>`, `hostile`, `min_tier` (reaction floor, default `Small`). `Vitals {
 health, stamina, poise: Option<_> }` of `Pool { cur, max }`; other pools stay content-side (`Outcome::events`). `FightState`
@@ -127,7 +127,7 @@ regen open, last poise damage tick, `poise_broken_until`, last guard raise, `rip
 ### Hit and hurt volumes
 
 - **Weapon**: a segment and radius in socket space (sheet default or content), composed with the playing slot's **baked
-  socket track** (`sf_anim::SocketTrack`, root space, 60 Hz, built at load). Gameplay never reads the evaluated pose (action.md).
+  socket track** (`ol_anim::SocketTrack`, root space, 60 Hz, built at load). Gameplay never reads the evaluated pose (action.md).
 - **Weapon per item** (BG-136, built 2026-12-01): the content refits the sheet's segment to the held item's mesh
   (`WeaponShape::fit`: near end, axis and radius kept, far end a radius short of the farthest vertex along the axis).
 - **Hurt**: per limb where the rig has a cooked ragdoll (character-shapes.md S1/S2/S5, built 2026-12-01: `HurtSet` posed
@@ -142,9 +142,9 @@ regen open, last poise damage tick, `poise_broken_until`, last guard raise, `rip
 
 In `FixedUpdate`, `CombatSystems::Gate` runs before `ActionSystems::Step`; the other sets after `ActionSystems::Move`.
 
-1. **Gate**: classes with `rules.can_start(fighter, class) == false` go into `Sense::refused` (`sf_action_bevy::ActionGate`);
+1. **Gate**: classes with `rules.can_start(fighter, class) == false` go into `Sense::refused` (`ol_action_bevy::ActionGate`);
    a refused press is dropped (`Refused::Gate`, a `StaminaFlash` message).
-2. **Chooser** (`sf_action::step`): the forced reaction first, then the priority list; combat moves are ordinary rules.
+2. **Chooser** (`ol_action::step`): the forced reaction first, then the priority list; combat moves are ordinary rules.
    Clip owner: yaw turns toward the lock target, else the stick, at the open `Turn` rate, never in `NoTurn`; translation is
    the slot root track's delta over the clock interval x `root_scale`, rotated by the current yaw. `ActionOutput` gains
    `clip: Option<ClipOutput { delta, yaw, progress }>` and the clock interval `(t0, t1)`.
@@ -154,7 +154,7 @@ In `FixedUpdate`, `CombatSystems::Gate` runs before `ActionSystems::Step`; the o
    a guard move).
 5. **Sweep**: each open `Hit(n)` in `(t0, t1]`: the weapon segment at 5 sub-steps or more between the track samples at `t0`
    and `t1` (as many as keep each blade end within the blade's radius of the last sub-step, capacity 64: BG-124, a fast
-   blade grazed past a body between five; `sf_combat` `sweep_steps`), then, for a defender none of them touched, a ternary
+   blade grazed past a body between five; `ol_combat` `sweep_steps`), then, for a defender none of them touched, a ternary
    search for the gap's minimum around its closest sub-step (`refine_min`, 12 steps: a tip dipping a few mm in and out
    between two samples), on the two ticks' root poses, against hurt shapes within the move's reach (segment-capsule distance). A first touch of
    `(n, defender)` is a `Contact`. Positions are relative to the attacker (WorldPos deltas, never `Entity`).
@@ -203,8 +203,8 @@ pub trait CombatRules: Send + Sync {
   rules' answers (their reactions play), so a classic rule can block with no guard move.
 - Stats are the implementor's: the content's rules resource keeps its own per-character table keyed by `CharacterId`,
   refreshed in `CombatSystems::Stats` before resolve. The framework never reads stats. Random picks hash (seed, character,
-  tick) (`sf_combat::roll`).
-- **`StandardRules`** (modern, `sf_combat`): no hit roll; damage `attack x mv x strength x (1 - absorb)`; guarded: `x (1 -
+  tick) (`ol_combat::roll`).
+- **`StandardRules`** (modern, `ol_combat`): no hit roll; damage `attack x mv x strength x (1 - absorb)`; guarded: `x (1 -
   guard_absorb)` and stamina damage `guard_damage x 0.55 / guard_stability` (stability floor 0.1), guard break when that
   reaches 0 (C2b); `can_start` = stamina
   > 0 for Light/Heavy/Offhand/Dodge (the last action may overdraw, ER); costs = base; regen 45/s, x0.5 guarding. Content
@@ -235,7 +235,7 @@ replaces "every unguarded hit staggers".
   cast's `Armor` window cancels the cast (C8d, [combat-delivery.md](combat-delivery.md)).
 - Tunables: `combat.poise.per_mv` (poise/mv, 0-100), `.regen_delay_s` (s, 0.5-5), `.regen_per_s` (max/s, 0.05-1),
   `.broken_s` (s, 0.3-3), `.knockdown_overflow` (x max, 0-2); all Guess.
-- As built 2026-12-01 (C3a): `sf_combat/src/poise.rs` (`escalate`, `PoiseSpec` on `Fighter`, `PoiseTuning` in `Movesets`;
+- As built 2026-12-01 (C3a): `ol_combat/src/poise.rs` (`escalate`, `PoiseSpec` on `Fighter`, `PoiseTuning` in `Movesets`;
   defaults 10/mv, 2 s, 0.25 max/s, 1 s, 0.5), `Tier::raise` (caps at `Knockdown`); armour is a move field
   `armor: [(from, to, scale)]` beside `iframes` (lowest open scale wins), not a `WindowDef`; `Contact.{poise, armor}`,
   `DefenderState.poise_broken`, `FightState.{poise_hit, poise_broken_until}`, `RegenState::Poise`. A rules `tier_hint`
@@ -275,18 +275,18 @@ C2e, decision 4, owner Q5 (heavy damage, a short warped finisher, never a cutsce
 ## Damage packet
 
 C12, decision 5, owner Q6. Fields on `Contact` and `Outcome`, no second pipeline.
-- `DamageType`, `StatusId`: content ids (`sf_ids`). Row `damage: [(DamageType, ratio)]` splits `mv`; absent, the default type.
+- `DamageType`, `StatusId`: content ids (`ol_ids`). Row `damage: [(DamageType, ratio)]` splits `mv`; absent, the default type.
 - `Outcome.damage` is after the rules' armour and resistances (for `HitLanded`, sound, VFX); `defender.health` is its sum.
   As built 2026-12-22: `Outcome.raw` (the blow before guard, armour and resistances) and `Outcome.absorbed` (what armour alone took
   off, of what the guard let through) go beside it to `HitLanded`, before the difficulty, for gear that wears.
-  `Outcome.buildup` goes to `sf_effects` as `(target, status, amount, credit)`; meters, procs and ticks are its own.
+  `Outcome.buildup` goes to `ol_effects` as `(target, status, amount, credit)`; meters, procs and ticks are its own.
 - The adapter owns resistances (C0d, C13); Buildup is adapter data, none shipped at first. 3 and 2 are capacities (consts; engine reason to state, else tunables); more types
   keep the largest, with a load warning.
-- As built 2026-12-01 (C12): `sf_ids::{DamageType, StatusId}` (FNV-1a keys like `TagId`); `sf_combat/src/packet.rs`: `Copy`
+- As built 2026-12-01 (C12): `ol_ids::{DamageType, StatusId}` (FNV-1a keys like `TagId`); `ol_combat/src/packet.rs`: `Copy`
   `DamageSplit` on `HitRow` and `Contact` (duplicates merge, ratios scaled to 1, > 3 types keep the largest: load warnings;
   negative ratio: load error), sheet `defaults.damage` (default `"physical"`), `Outcome.{damage, buildup}` capped by
   `add_capped`. `StandardRules`: one flat absorb for every type, `health = -sum`, no buildup. The hit event carries the
-  packets since C15; not yet: `sf_effects` doesn't read the buildup. Tests: `tests/combat.rs` "Damage packet", `packet.rs` units.
+  packets since C15; not yet: `ol_effects` doesn't read the buildup. Tests: `tests/combat.rs` "Damage packet", `packet.rs` units.
 
 ## Non-lethal and mercy
 
@@ -295,7 +295,7 @@ research `gameplay-2026-11-25/combat-nonlethal.md`, C-R3). Q10-Q15 answered as r
 plus per-attack override for chokes and stealth knock-outs, no global toggle).
 - **`Lethality { Lethal, NonLethal }`** (Q10): row field `lethality: Option<_>` (per-attack override: takedown, finisher)
   over the weapon's tag in the content's stats (fists, blunt, "subdue" items: `NonLethal`); default `Lethal`, no global
-  toggle. Copied to `Contact` and `Outcome`; a buildup or DoT carries its hit's lethality (`sf_effects` request field).
+  toggle. Copied to `Contact` and `Outcome`; a buildup or DoT carries its hit's lethality (`ol_effects` request field).
 - **Seam**: `CombatRules::outcome_at_zero(&self, contact, defender) -> AtZero { Death, Down(DownKind) }` when health
   reaches 0. `StandardRules`: `NonLethal` -> `Down(Knockout)`, else `Death`; `Fighter.always_recover` (content: essential)
   -> always `Down(Knockout)`. Classic (C5) answers with its own rules.
@@ -312,13 +312,13 @@ plus per-attack override for chokes and stealth knock-outs, no global toggle).
     `.leave_m` for `.leave_s`, AI resumes the routine, content lowers disposition) emits `Spared { who, credit }`;
     **Finished** (C21) emits `Finished { who, by }`, then `Died`; any lethal hit: `Died`.
 - **Finish** (C21, Q12): `CritKind::Finish` on a Downed target within `combat.crit.reach_m`, not `always_recover`, shown as
-  a "Finish" prompt (`sf_interaction` focus); it runs the C2e path (`Warp` snap, `IFrames(All)` while locked, sheet
+  a "Finish" prompt (`ol_interaction` focus); it runs the C2e path (`Warp` snap, `IFrames(All)` while locked, sheet
   `finish` move with a `Critical` row, always `Lethal`, victim's forced death clip from the downed pose). Leaving spares.
 - **Events** (C15): `Downed { who, kind, credit }`, `Spared`, `Finished` beside `HitLanded`, `Died { killer }`; quest hooks
   read `Downed` as defeated; crime reads them in content (C23, Q14).
   - As built 2026-12-01 (C15): `CombatEvent::HitLanded` carries `credit` (the attacker for a weapon hit) and the
     `Outcome` packets as `Copy` `Dealt<DamageType>` / `Dealt<StatusId>` (`packet.rs`); a killing hit's `Died { who,
-    killer }` follows it on the same tick. `sf_combat_bevy` maps them to entities (`HitLanded.credit/damage/buildup`,
+    killer }` follows it on the same tick. `ol_combat_bevy` maps them to entities (`HitLanded.credit/damage/buildup`,
     `CombatantDied.killer`). Combat noise is the content's (it reads `HitLanded`; combat-adapter.md C15). `Downed`,
     `Spared`, `Finished` are emitted by C20/C21, which build the state. Tests: `a_killing_hit_*` (core and app).
 - **Co-op**: `Downed` is host state replicated with `FightState`; Finish is a client command the host validates like a hit
@@ -332,7 +332,7 @@ C9, C10, decision 12 (owner 2026-11-12 "dedicated kick with physics pushes"; Dar
 - **Push**: `Kick` moves and shield bash carry row `push: (impulse, up)` (N s along the hit, upward tilt). Landing sets the
   defender's `pushed_by` for `combat.push.credit_s`; Knockdown → `PhysicsTakeover { impulse, point }` (C2c), lesser tiers
   scale the reaction's root motion (cap `combat.push.max_shove_m`).
-- **Hazards**: `sf_interaction` data (IN28) `Hazard { kind, damage: [(DamageType, f32); ≤3], every: Once | Interval(s),
+- **Hazards**: `ol_interaction` data (IN28) `Hazard { kind, damage: [(DamageType, f32); ≤3], every: Once | Interval(s),
   lethal }`. A body inside one (walking or ragdolled) gets `Contact { source: Environment, credit: pushed_by }` through the
   same order (attacker = a stand-in `Fighter`); i-frames apply, guard and parry don't. Thrown bodies and props (IN36) above
   `combat.push.body_hit_mps` are Environment contacts credited to the thrower.
@@ -353,10 +353,10 @@ instantly). Research: `gameplay-2026-11-30/combat-review.md` (gap row "Healing /
   search text only: U). Whether ER refunds an interrupted flask was not found in any source read (U): the default is the
   owner's.
 - **Move**: a sheet move with `classes: [Item]` and `use_item: (sip: s)` (move time; clip time when the move has AN34
-  `phases`, as its hits). Today every sheet move compiles to `Owner::Clip` with `steer: false` (`sf_combat` sheet.rs
+  `phases`, as its hits). Today every sheet move compiles to `Owner::Clip` with `steer: false` (`ol_combat` sheet.rs
   `compile`): C32a adds `MoveDef.move_scale: Option<f32>` (the field combat-delivery.md's bows and casts name
   `MoveSpec.move_scale`); `Some(s)` compiles to `Owner::Sim` with `steer: s > 0` and `MoveRule.move_scale = s`, `None`
-  stays `Clip`. `sf_action` step 9 applies it where the hit-stop rate already scales the intent: below 1 the gait caps
+  stays `Clip`. `ol_action` step 9 applies it where the hit-stop rate already scales the intent: below 1 the gait caps
   at `Walk` (no run, no sprint) and the velocity × `s` (roadmap section 3 Q3 "slowed walk"; 0 = rooted). Its clip plays
   on the upper body over locomotion (`MoveRule.layer: Upper`, default `Full`): the host plays it in the graph's masked
   `upper` slot instead of the full-body slot. The press starts it only when the host offers an item (the host's
@@ -379,23 +379,23 @@ instantly). Research: `gameplay-2026-11-30/combat-review.md` (gap row "Healing /
 - Tests (C32a): exact ticks of `ItemUse` (sip, also under a hit-stop) and none after an interrupt, `spend_on_start`
   split, Additive flinch keeps the move, a no-pool fighter's `Small` hit ends it, the walk speed cap (a run stick gives
   walk × scale), a `None` move stays `Clip`; owner CB-17 (C32b): drink while the sparring partner swings, both views.
-- *Review C32-R (2026-12-01)*: checked against `sf_action` rule.rs/step.rs, `sf_combat` sheet.rs/step.rs/poise.rs/react.rs,
+- *Review C32-R (2026-12-01)*: checked against `ol_action` rule.rs/step.rs, `ol_combat` sheet.rs/step.rs/poise.rs/react.rs,
   `mw_player_bevy` avatar.rs/combat.rs, `mw_controls_bevy`, `mw_rpg_bevy::item_use`, `mw_graphs::poses`; fixed the
   owner/steer compile, the speed cap's home, the interruption rule (no "`Large`+": a held pool is always `Additive`).
-- *As built C32a (2026-12-01)*: `sf_action` `MoveRule.move_scale` (load-checked [0, 1]) + `Layer` (step 9 `slowed`);
+- *As built C32a (2026-12-01)*: `ol_action` `MoveRule.move_scale` (load-checked [0, 1]) + `Layer` (step 9 `slowed`);
   sheet `use_item`, `move_scale`, `layer` (`MoveSpec.sip`; a cancel before the sip warns, a sip past a short clip warns
-  and lands on the last tick, C32b); `sf_combat::item_use`
+  and lands on the last tick, C32b); `ol_combat::item_use`
   (`track` after vitals, before contacts: a sip and a hit on one tick, the sip lands; `FightState.using`), tunable
-  `combat.use.spend_on_start`, `sf_combat_bevy` `ItemUse` / `ItemUseCancelled`. Tests: `sf_action` `tests_move_scale`,
-  `sf_combat` combat.rs "Consumables mid-fight (C32)" (sip = start + 47 ticks for 0.8 s).
+  `combat.use.spend_on_start`, `ol_combat_bevy` `ItemUse` / `ItemUseCancelled`. Tests: `ol_action` `tests_move_scale`,
+  `ol_combat` combat.rs "Consumables mid-fight (C32)" (sip = start + 47 ticks for 0.8 s).
 
 ## Views
 
 Decision 19 (owner 2026-11-26, Q7-9; research `gameplay-2026-11-25/combat-views.md` §3).
 - **View-independent** (identical for player, NPC, remote player): `ActionState`, `FightState`, moves, clocks, windows,
-  i-frames, hit-stop, root motion, contacts, poise, parry, criticals, damage, stamina, tokens, the body's clips. `sf_combat`
-  and `sf_ai` have no view input.
-- **Per-view profile** (input and presentation data, `sf_action_bevy` and `sf_camera_bevy`, never `sf_combat`): targeting
+  i-frames, hit-stop, root motion, contacts, poise, parry, criticals, damage, stamina, tokens, the body's clips. `ol_combat`
+  and `ol_ai` have no view input.
+- **Per-view profile** (input and presentation data, `ol_action_bevy` and `ol_camera_bevy`, never `ol_combat`): targeting
   (third person lock-on + flick; first person soft aim 3 m / ±30 deg and the 45 deg look limit, built), facing source
   (`face_view` in first person), the dodge's presentation, camera (FOV, shake, comfort) and feedback (trails, VFX, haptics).
 - **One dodge** (C18, Q7): one `MoveSpec` (timing, i-frames, cost; CB-6) in both views; the body plays the roll clip, so a
@@ -418,14 +418,14 @@ Lock acquire, break (20 m, 1.5 s unseen, death, traversal), framing, locked loco
 ## Attack step-in (C4w)
 
 Owner Q2 2026-11-25: an attack commits "with a short step-in". Swing clips with no net travel (Morrowind's go out and
-back, 0.02-0.52 m, so they play `root_scale` 0: `bevyrrowind/docs/specs/combat-clips.md`) would otherwise swing in
+back, 0.02-0.52 m, so they play `root_scale` 0: `scrib/docs/specs/combat-clips.md`) would otherwise swing in
 place at a target one step too far.
 
 **Sources (read 2026-12-01).** UE Motion Warping: a montage window, placed from near the start to the moment the strike
 lands, adjusts the root so it lines up with a named warp target, with Warp Translation and Ignore Z switches
 ([UE docs](https://dev.epicgames.com/documentation/unreal-engine/motion-warping-in-unreal-engine),
 [`URootMotionModifier_Warp`](https://dev.epicgames.com/documentation/unreal-engine/API/Plugins/MotionWarping/URootMotionModifier_Warp);
-search summaries, U). Sekiro-like rules (R6 §5, `superfargoth/docs/research/animation/06-souls-combat-feel.md`, from
+search summaries, U). Sekiro-like rules (R6 §5, `openlands/docs/research/animation/06-souls-combat-feel.md`, from
 sekiro-rs `2ad2539`): tracking is yaw, separate from translation; the translation toward the target is clamped and
 deliberately falls short of a far target; with no target nothing changes; the late-roll gap comes from tracking that
 stops before the strike. Skyrim's True Directional Movement mod corrects melee angle toward an enemy without a lock
@@ -433,7 +433,7 @@ stops before the strike. Skyrim's True Directional Movement mod corrects melee a
 defaults below are `Guess`, tuned live at CB-1r. Elden Ring and God of War tracking values: not found, dropped.
 
 **Canonical technique, adapted.** A UE-style warp window, but additive and clamped rather than snapped: an `Owner::Clip`
-window `Step { max, stop, cone }` (`sf_action::WindowKind`, values in the window, cm and deg as integers like
+window `Step { max, stop, cone }` (`ol_action::WindowKind`, values in the window, cm and deg as integers like
 `Turn`). Each tick the window overlaps (move time, so `TimeWarp` and hit-stop apply: a held clock steps nothing), with
 `f` = this tick's facing after the `Turn`/`NoTurn` and clip yaw, and `T` = the lock target, else an attack's soft-aim
 target (the same `Sense` fields the `Turn` windows read), planar:
@@ -451,7 +451,7 @@ facing, not toward `T`: inside `NoTurn` (`Max Attack`..`Hit`) the line is commit
 clock), so no `ActionState` field and no save change; the mover's collide-and-slide still stops it at walls.
 
 - **Data.** Sheet `WindowDef::Step(max_m, stop_m, cone_deg, from, to)`, validated at load (finite, `max`, `stop` ≥ 0,
-  `cone` ≤ 180; two `Step` windows that overlap on one slot are a load error). The game cooks it on attacks (`bevyrrowind/docs/specs/combat-clips.md`): `Min Attack`..`Hit`, values
+  `cone` ≤ 180; two `Step` windows that overlap on one slot are a load error). The game cooks it on attacks (`scrib/docs/specs/combat-clips.md`): `Min Attack`..`Hit`, values
   from `mw.combat.clips.step.max_m` (m, 0-2, 0.4, Guess: also the speed cap, ≤ ~1.3 m/s on light1's 0.31 s window, about
   a walk, since the swing's feet stay planted), `.step.stop_slash_m` / `.stop_thrust_m` / `.stop_chop_m` (m, 0.6-2.5,
   1.4 / 1.7 / 1.1, Measured: where each swing kind lands with no step, less 0.1 m, BG-123), `.step.cone_deg` (deg,
@@ -465,18 +465,18 @@ clock), so no `ActionState` field and no save change; the mover's collide-and-sl
   less `combat.step.reach_inset_m` (0.25 m, Measured). The step ends at the nearer of the two, so a dagger steps in closer
   and a longer blade changes nothing.
 - **Views.** One rule for both (decision 19). In first person the attack squares up to the view and the soft aim picks
-  along the view (`sf_combat/src/aim.rs`), so the step goes where the player looks; the camera rides the body forward
+  along the view (`ol_combat/src/aim.rs`), so the step goes where the player looks; the camera rides the body forward
   and is never turned.
 - **NPCs** use the same window on their sheets, toward their lock target. **Co-op:** gameplay root on the fixed tick
   from host-sensed targets; a remote target is the interpolated one, with a small correction
-  (`superfargoth/docs/research/coop/README.md`).
+  (`openlands/docs/research/coop/README.md`).
 - **Scale lunge** (action.md `lunge(min, max, standoff)`): stays designed for clips with real travel; not built.
 
-As built 2026-12-01 (C4w): `WindowKind::Step { max_cm, stop_cm, cone_deg }`, `sf_action/src/step.rs` `step_in` (called
+As built 2026-12-01 (C4w): `WindowKind::Step { max_cm, stop_cm, cone_deg }`, `ol_action/src/step.rs` `step_in` (called
 from `write_clip`, after the yaw); sheet `WindowDef::Step` (one per move, inside one slot, else a load error); Morrowind
 cook `mw_combat/src/windows.rs` `cook_attack` + the three `mw.combat.clips.step.*` tunables, authored in `sword_1h.ron`.
-Tests: `sf_action` `tests_step` (exact travel at 1.0 / 1.5 / 2.0 / 4.0 m, cone, no target, soft aim on attacks only,
-hit-stop, first person), `sf_combat` `a_step_window_compiles_into_its_slot_and_bad_ones_are_refused`; on the baked clips
+Tests: `ol_action` `tests_step` (exact travel at 1.0 / 1.5 / 2.0 / 4.0 m, cone, no target, soft aim on attacks only,
+hit-stop, first person), `ol_combat` `a_step_window_compiles_into_its_slot_and_bad_ones_are_refused`; on the baked clips
 `mw_exterior_bevy` `the_step_in_closes_only_the_gap_beyond_the_blade` (BG-123: never past the stop or the cap, lands,
 no step inside the stop or without a target) and `bg123_landing_reach_without_step` (measurement).
 
@@ -498,22 +498,22 @@ nothing in the fight asks which view it is. (decided by the agents, owner to con
   height, the eye sits higher and does not sink with the knees, so the blade passes somewhat under the crosshair; how much on the real clips is
   not measured.
 
-Tests: `sf_combat/tests/combat/lean.rs`; the walk to both dummies of `level-sparring` in both views, `sparring_heights_tests.rs`.
+Tests: `ol_combat/tests/combat/lean.rs`; the walk to both dummies of `level-sparring` in both views, `sparring_heights_tests.rs`.
 
 ## Reactions, ragdoll and Delirium
 
 `Tier { Additive, Small, Medium, Large, Knockdown, Death }` x `Side { Front, Back, Left, Right }` (ER four tiers plus SK's
 additive minimum, R6 §7). The sheet's `reactions` table maps (tier, side) to a forced move; a missing side falls back to
 Front, a missing tier to the next lower.
-- **Additive**: no state change; presentation kicks the graph's cosmetic `HitReact` springs (`sf_anim_bevy::Hit`). Guard
+- **Additive**: no state change; presentation kicks the graph's cosmetic `HitReact` springs (`ol_anim_bevy::Hit`). Guard
   hits at minimum (C2), armor-clamped hits (C3).
 - **Small / Medium / Large**: forced `Clip` moves, not cancellable (action.md category `Forced`), with their own root motion
   (`root_scale` keeps the push short) and windows (`Cancel(Dodge)` late in Large for a roll-out). Each sheet entry is
   `(slot, rate, free_s)`: the reaction's cancels open at `free_s` played (AN35).
-- **Knockdown / Death**: a forced move with `Owner::Physics`: `sf_action` emits `PhysicsTakeover { impulse, point }` and
+- **Knockdown / Death**: a forced move with `Owner::Physics`: `ol_action` emits `PhysicsTakeover { impulse, point }` and
   holds the move until the shell's hand-back; a player is invulnerable while down, anybody else is struck (below); a roll-out window
-  on the get-up. The content routes it to its ragdoll (Bevyrrowind: walkers' powered ragdoll or Delirium, combat-adapter.md).
-  *Struck while down (owner 2026-12-26, `sf_combat/src/down.rs`):* the i-frames of a knockdown and its get-up count for whom
+  on the get-up. The content routes it to its ragdoll (Scrib: walkers' powered ragdoll or Delirium, combat-adapter.md).
+  *Struck while down (owner 2026-12-26, `ol_combat/src/down.rs`):* the i-frames of a knockdown and its get-up count for whom
   `combat.down.struck` [on: everybody but players] and `combat.down.struck_player` [off] leave them; a dodge's always count.
   A blow at one that lies takes health and may kill; no reaction, no second knockdown, no poise. `defender_state.down` reaches the
   rules as before, so Morrowind's x 1.5 counts. A body under physics is met where it lies (`Lying`: its place and limbs, told by
@@ -525,7 +525,7 @@ Front, a missing tier to the next lower.
   move; a Death with no entry of its own falls back to the knockdown's. Reaction free points now accept their classes
   too (before, a press there never latched). Get-up i-frames to the roll-out: a downed player is never hit before it
   can act (ER gives i-frames on the get-up's first frames, cyberpost.co "invincibility frames in Elden Ring", search
-  text only: U). Tests: `sf_combat` `a_knockdown_*` (2), `sf_action` `a_physics_owner_needs_a_hand_back_exit_*`.
+  text only: U). Tests: `ol_combat` `a_knockdown_*` (2), `ol_action` `a_physics_owner_needs_a_hand_back_exit_*`.
 - **Backstep** (C2c): a sheet move with `still: true` (`Entry::still`: the stick inside the deadzone, else
   `Refused::Still`) ranked above the roll: a dodge with no direction backsteps, with one rolls (Elden Ring: Sportskeeda
   "How to sprint in Elden Ring", a tap without a direction backsteps). Test `a_neutral_dodge_backsteps_*`.
@@ -538,7 +538,7 @@ Front, a missing tier to the next lower.
   (`set_slot_progress`), as the mantle does (action.md "As built (A2 slice 2)"); cancels blend in ~0.1 s (R6 adapt).
   Classic content may use an upper-body slot over locomotion.
 - **Draw / sheathe** (built 2026-11-05; [history](archive/combat-history.md) "Draw / sheathe as built"): an upper-body clip
-  over locomotion, timed on the fixed tick from the baked attach key (`sf_character::ReadyChange`).
+  over locomotion, timed on the fixed tick from the baked attach key (`ol_character::ReadyChange`).
 - Slots `kind.family.variant`: `attack.<sheet>.<move>[_rec]`, `dodge.roll.{fwd,left,right}`, `react.<tier>.<side>`,
   `guard.<sheet>.{raise,idle,hit,break}`.
 - **Sources**: the content's animation-sources manifest, first present wins, then `ClipFallback::Clip` or `Drop`; dropped
@@ -556,13 +556,13 @@ Poise, parry, criticals, buildup, push credit and `Downed` are host state. Hit a
 ## Tests
 
 Logic keeps exact assertions; feel tests assert sanity and print measurements (`#[ignore = "measurement: ..."]`). Scripted
-`Command` streams run through `sf_action::step` + `sf_combat::step` headless (ER `fec0975`).
+`Command` streams run through `ol_action::step` + `ol_combat::step` headless (ER `fec0975`).
 The C1 test list (chain, tap/hold, sweeps, stamina, hit-stop, seam, determinism, latency, measurements): [history](archive/combat-history.md)
 "C1 test list"; each slice's tests are in its as-built notes.
 
 ## Owner checks (CB-*)
 
-In `bevyrrowind/docs/visual-checks/combat.md`. The spec's old "CB-6 classic swing" is CB-14; CB-6 is the confirmed roll.
+In `scrib/docs/visual-checks/combat.md`. The spec's old "CB-6 classic swing" is CB-14; CB-6 is the confirmed roll.
 
 | ID | Checks (slice) |
 |---|---|
@@ -582,8 +582,8 @@ In `bevyrrowind/docs/visual-checks/combat.md`. The spec's old "CB-6 classic swin
 
 | Slice | Deliverable | Test | Visual check |
 |---|---|---|---|
-| **C1a** core | `sf_action` vocabulary, `Clip` owner; `sf_combat` sheet, vitals, sweeps, contact order, `StandardRules`, hit-stop | headless | none |
-| **C1b** player vs dummy | `sf_combat_bevy`, game glue, dummy, level `arena`, stamina bar | 3-hit chain lands 4 hits | CB-1 |
+| **C1a** core | `ol_action` vocabulary, `Clip` owner; `ol_combat` sheet, vitals, sweeps, contact order, `StandardRules`, hit-stop | headless | none |
+| **C1b** player vs dummy | `ol_combat_bevy`, game glue, dummy, level `arena`, stamina bar | 3-hit chain lands 4 hits | CB-1 |
 | **C1c** lock-on | built (parts 1-4); strafe clips C1c-2b | breaks past 20 m, on a mantle | CB-2 |
 | **C2** guard, reactions | **C2a**, **C2b** built 2026-11-10; **C2c** backstep, knockdown via `Physics` | contact order; guard break at 0 | CB-3a, CB-3b, CB-3c |
 | **C3** heavy, openers, poise | C3a-d (poise, heavy + charge, openers, second classes) | second class adds no code | CB-10, CB-4, CB-4b |

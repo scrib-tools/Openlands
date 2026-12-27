@@ -1,4 +1,4 @@
-// spec: superfargoth/docs/specs/wildlife.md
+// spec: openlands/docs/specs/wildlife.md
 //! Wild animals in the running world. The host hands in a [`Wildlife`] (its file, minds, ground and, for a generated world, its
 //! climate) and marks whom they may notice ([`Noticed`]); this crate wakes the herds near the player, steps them on the fixed tick
 //! and draws a plain stand-in for each animal.
@@ -6,7 +6,7 @@
 //! - **Near:** the floating origin of the animals' worldspace (the player or the camera). A herd wakes within `wildlife.wake_m` of its
 //!   home and is dropped past `wildlife.sleep_m`: no entity, no step. The nearest herds have a place, up to `wildlife.max_animals`.
 //! - **Off** (`wildlife.enabled`), or without a [`Wildlife`]: nothing runs and nothing stands.
-//! - **Blood** ([`fight`]): a bite takes health off a [`sf_combat_bevy::Combatant`] or another animal, a `Blow` (every swing and
+//! - **Blood** ([`fight`]): a bite takes health off a [`ol_combat_bevy::Combatant`] or another animal, a `Blow` (every swing and
 //!   shot) off an animal. The dead lie for `wildlife.carcass_s`; their herd is smaller for `wildlife.regrow_days` ([`WildlifeLosses`], saved: [`save`]).
 //! - **Not here:** bodies in the physics, models, sounds. Animals pass through trees and each other; a bite asks no armour.
 
@@ -17,19 +17,19 @@ use bevy_app::{App, FixedUpdate, Plugin, Update};
 use bevy_ecs::prelude::*;
 use bevy_math::DVec2;
 use bevy_time::{Fixed, Time};
-use sf_ids::GameClock;
-use sf_tunables_bevy::TunablesAppExt;
-use sf_combat_bevy::{CombatSystems, Combatant};
-use sf_interaction_bevy::{Blow, BlowSystems};
-use sf_wildlife::herd::{Body, Herd, Land, Manner, Strike, Who};
-use sf_wildlife::kinds::WildlifeFile;
-use sf_wildlife::losses::Losses;
-use sf_wildlife::mind::{Act, Minds};
-use sf_wildlife::place::{Habitat, Home, SQUARE_M, herds_by_hand, herds_in, square_of};
-use sf_wildlife::settings as s;
-use sf_world::WorldspaceId;
-use sf_world_bevy::big_space::prelude::FloatingOrigin;
-use sf_world_bevy::{WorldPosOf, WorldspaceRegistry};
+use ol_ids::GameClock;
+use ol_tunables_bevy::TunablesAppExt;
+use ol_combat_bevy::{CombatSystems, Combatant};
+use ol_interaction_bevy::{Blow, BlowSystems};
+use ol_wildlife::herd::{Body, Herd, Land, Manner, Strike, Who};
+use ol_wildlife::kinds::WildlifeFile;
+use ol_wildlife::losses::Losses;
+use ol_wildlife::mind::{Act, Minds};
+use ol_wildlife::place::{Habitat, Home, SQUARE_M, herds_by_hand, herds_in, square_of};
+use ol_wildlife::settings as s;
+use ol_world::WorldspaceId;
+use ol_world_bevy::big_space::prelude::FloatingOrigin;
+use ol_world_bevy::{WorldPosOf, WorldspaceRegistry};
 
 mod fight;
 pub mod level;
@@ -39,7 +39,7 @@ mod stand_in;
 #[cfg(test)]
 mod tests;
 
-pub use sf_wildlife;
+pub use ol_wildlife;
 pub use stand_in::WildAnimal;
 
 /// The animals of one worldspace. Putting in another drops those that stand.

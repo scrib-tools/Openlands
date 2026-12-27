@@ -5,9 +5,9 @@
 //! windows protect no more: the blow takes health and may kill, but starts no reaction ([`Defence::Lying`]). A dodge's stay.
 
 use glam::{Quat, Vec3};
-use sf_action::{ClockTime, MovesetKey, RuleKey};
-use sf_coords::WorldPos;
-use sf_tunables::{Def, Net, def};
+use ol_action::{ClockTime, MovesetKey, RuleKey};
+use ol_coords::WorldPos;
+use ol_tunables::{Def, Net, def};
 
 use crate::shape::{HurtSet, HurtShape, PosedLimbs};
 use crate::sheet::{HitMask, Movesets};

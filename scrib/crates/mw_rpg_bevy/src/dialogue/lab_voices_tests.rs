@@ -12,13 +12,13 @@ use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use bevy_transform::components::{GlobalTransform, Transform};
 use mw_game_core::player::PlayerBody;
 use mw_install::MorrowindInstall;
-use sf_character::CharacterState;
-use sf_character_bevy::Character;
-use sf_records::RecordDb;
-use sf_rpg::ActorKey;
-use sf_rpg::barks::{BarkCue, BarkLine, BarkUrgency};
-use sf_rpg::rules::DialogueTick;
-use sf_ui_bevy::Toasts;
+use ol_character::CharacterState;
+use ol_character_bevy::Character;
+use ol_records::RecordDb;
+use ol_rpg::ActorKey;
+use ol_rpg::barks::{BarkCue, BarkLine, BarkUrgency};
+use ol_rpg::rules::DialogueTick;
+use ol_ui_bevy::Toasts;
 use tes3::esp::Npc;
 
 use super::{ATTACK, THIEF, cue_of};
@@ -77,7 +77,7 @@ fn real_db() -> Option<Arc<RecordDb>> {
         eprintln!("no Morrowind install detected; skipping");
         return None;
     };
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).unwrap().vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).unwrap().vfs;
     Some(Arc::new(mw_records::load(&vfs, &install.game_files()).unwrap().db))
 }
 

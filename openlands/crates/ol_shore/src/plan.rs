@@ -29,7 +29,7 @@ pub fn swell_for(settings: &ShoreSettings, frame: &ShoreFrame, toward: Vec2) -> 
 /// in the square's local frame (no `shore.swell.angle` offset: the rim and the FFT are one sea), shoaled from `far` to
 /// the rim `shelf` and capped at `shore.swell.breaking`.
 #[must_use]
-pub fn swell_from_sea(settings: &ShoreSettings, frame: &ShoreFrame, sea: &sf_water::SpectrumParams, cascades: &sf_water::Cascades, shelf: f64, far: f64) -> LongWaves {
+pub fn swell_from_sea(settings: &ShoreSettings, frame: &ShoreFrame, sea: &ol_water::SpectrumParams, cascades: &ol_water::Cascades, shelf: f64, far: f64) -> LongWaves {
     let local = frame.dir_to_local(sea.wind.toward);
     let drive = SeaDrive { sea, cascades, direction: f64::from(local.y.atan2(local.x)), shelf, far: far.max(shelf), breaking: f64::from(settings.breaking) };
     LongWaves::from_spectrum(settings.swell, &drive)

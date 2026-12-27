@@ -1,4 +1,4 @@
-//! Bevy plugin for [`sf_save`] (`docs/specs/save.md`, slice S2): single-player save, load,
+//! Bevy plugin for [`ol_save`] (`docs/specs/save.md`, slice S2): single-player save, load,
 //! quicksave and autosave over a registry of section providers.
 //!
 //! - **Sections**: each owner registers a [`SaveSection`] (key or family, schema version,
@@ -24,7 +24,7 @@
 //! - **Pictures** ([`SavePictures`]): a save may hold a small picture from a source outside, waited for between snapshot
 //!   and write; off unless `save.thumbnail.on`.
 //! - Counters `save/snapshot_ms`, `save/encode_ms`, `save/write_ms`, `save/bytes/<owner>`,
-//!   `load/total_ms` when the app runs `SfDiagPlugin`.
+//!   `load/total_ms` when the app runs `OlDiagPlugin`.
 //!
 //! Net-ready (net.md "Saves"): the host world save holds one `sf/character/<player key>` per
 //! player; guest character files (S4) carry those sections' exact bytes.
@@ -73,10 +73,10 @@ use bevy_platform::time::Instant;
 use bevy_tasks::futures_lite::future;
 use bevy_tasks::{IoTaskPool, Task, TaskPool};
 use bevy_time::{Time, Virtual};
-use sf_diag_bevy::DiagCounters;
-use sf_diag_bevy::sf_diag::unit;
-pub use sf_save;
-use sf_save::{
+use ol_diag_bevy::DiagCounters;
+use ol_diag_bevy::ol_diag::unit;
+pub use ol_save;
+use ol_save::{
     ContainerError, FileKind, Limits, MigrateError, ModRef, PartyMember, Registry, RotationPolicy, SaveFile, SaveFs, SaveMeta,
     SaveMode, SaveReason, SaveWriter, SectionFlags, SectionKey, SlotDir, StdFs, TocEntry, list_worlds, newest_first, read_retrying, write_atomic,
 };
@@ -85,8 +85,8 @@ pub use baseline::{NewGameBaseline, apply_baseline, capture_baseline};
 pub use leave::{EXIT_WAIT_S, LeaveEvent, LeaveRequest, LeaveSave, LeaveTo, ON_EXIT, SaveOnExit, abandon_session, leaving_saves};
 pub use picture::{Picture, PictureAsk, SavePictures, read_picture};
 pub use section::{SaveSection, read, write};
-use sf_tunables::{AnyDef, Def, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_tunables::{AnyDef, Def, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
 use section::{Decoded, Encoder, SectionIo};
 
 // ---- configuration and state ---------------------------------------------------------------
@@ -361,7 +361,7 @@ impl SaveSections {
     /// (programming errors).
     pub fn add(&mut self, section: SaveSection) {
         if let Err(e) = self.registry.register(section.spec.clone()) {
-            panic!("sf_save_bevy: {e}");
+            panic!("ol_save_bevy: {e}");
         }
         let at = self.sections.partition_point(|s| s.order <= section.order);
         self.sections.insert(at, section);
@@ -627,11 +627,11 @@ pub struct SaveSystems;
 
 /// Adds the messages, resources (kept if the app inserted them first) and systems.
 #[derive(Default)]
-pub struct SfSavePlugin {
+pub struct OlSavePlugin {
     pub config: SaveConfig,
 }
 
-impl Plugin for SfSavePlugin {
+impl Plugin for OlSavePlugin {
     fn build(&self, app: &mut App) {
         if !app.world().contains_resource::<SaveConfig>() {
             app.insert_resource(self.config.clone());
@@ -858,7 +858,7 @@ struct LoadJob {
     limits: Limits,
     registry: Registry,
     /// The providers' families and decoders, by index into `SaveSections::sections`.
-    providers: Vec<(sf_save::Family, Arc<dyn SectionIo>)>,
+    providers: Vec<(ol_save::Family, Arc<dyn SectionIo>)>,
     /// The running content and profile, compared with the save's `sf/meta`.
     identity: SaveIdentity,
 }
@@ -876,9 +876,9 @@ fn check_identity(meta: &SaveMeta, running: &SaveIdentity) -> Result<(), LoadErr
         let missing: Vec<_> = saved.iter().filter(|id| !now.contains(id)).collect();
         let added: Vec<_> = now.iter().filter(|id| !saved.contains(id)).collect();
         if missing.is_empty() {
-            log::info!("sf_save_bevy: the save's load order differs (added {added:?}; order or versions changed)");
+            log::info!("ol_save_bevy: the save's load order differs (added {added:?}; order or versions changed)");
         } else {
-            log::warn!("sf_save_bevy: the save used mods that are not loaded now: {missing:?} (added {added:?}); their data stays dormant");
+            log::warn!("ol_save_bevy: the save used mods that are not loaded now: {missing:?} (added {added:?}); their data stays dormant");
         }
     }
     Ok(())
@@ -905,7 +905,7 @@ impl LoadJob {
             match self.load(entry.path.clone(), t0) {
                 Ok(loaded) => return Ok(Loaded { passed_over: passed, ..loaded }),
                 Err(error) => {
-                    log::warn!("sf_save_bevy: passing over {}: {error}", entry.path.display());
+                    log::warn!("ol_save_bevy: passing over {}: {error}", entry.path.display());
                     passed.push(PassedOver { path: entry.path, sequence: entry.sequence, reason: entry.reason, meta: entry.meta.ok(), error });
                 }
             }
@@ -919,7 +919,7 @@ impl LoadJob {
         if !error.is_damage() {
             return None;
         }
-        let world = self.fs.open(path).ok().and_then(|mut r| sf_save::read_meta(&mut r, &self.limits).ok()).map(|(_, m)| m.world_id);
+        let world = self.fs.open(path).ok().and_then(|mut r| ol_save::read_meta(&mut r, &self.limits).ok()).map(|(_, m)| m.world_id);
         let dir = path.parent().filter(|d| !d.as_os_str().is_empty())?;
         let mut newer = newest_first(&*self.fs, [SlotDir::at(dir.to_owned())]);
         let at = newer.iter().position(|e| e.path == path);
@@ -1096,7 +1096,7 @@ fn start_save(world: &mut World, runner: &mut Runner) {
             let first = runner.auto_retry.is_none();
             runner.auto_retry = Some(world.resource::<SaveSession>().play_time);
             if !first {
-                log::debug!("sf_save_bevy: autosave still refused: {why}");
+                log::debug!("ol_save_bevy: autosave still refused: {why}");
                 return;
             }
         }
@@ -1138,7 +1138,7 @@ fn start_save(world: &mut World, runner: &mut Runner) {
             slot.policy = config.rotation;
             Resolved::Slot(slot)
         }
-        SaveTarget::Path(p) => Resolved::Path(sf_save::save_of(p)),
+        SaveTarget::Path(p) => Resolved::Path(ol_save::save_of(p)),
     };
     let job = SaveJob {
         fs: world.resource::<SaveStorage>().0.clone(),
@@ -1192,7 +1192,7 @@ fn build_meta(world: &World, reason: SaveReason) -> SaveMeta {
         profile: id.profile.clone(),
         load_order: id.load_order.clone(),
         profile_fingerprint: id.profile_fingerprint,
-        grid_cell: sf_coords::GRID_CELL,
+        grid_cell: ol_coords::GRID_CELL,
         party: id.party.clone(),
         character_name: display.character_name.clone(),
         character_level: display.character_level,
@@ -1251,7 +1251,7 @@ fn finish_save(world: &mut World, runner: &mut Runner) {
     match &report {
         // Any written save (quick, manual) also satisfies a pending autosave.
         Ok(_) => runner.auto_retry = None,
-        Err(e) => log::error!("sf_save_bevy: {e}"),
+        Err(e) => log::error!("ol_save_bevy: {e}"),
     }
     answer(world, runner, reason, report);
 }
@@ -1310,7 +1310,7 @@ fn finish_load(world: &mut World, runner: &mut Runner) {
 
 fn report_load(world: &mut World, done: Result<LoadReport, LoadError>) {
     if let Err(e) = &done {
-        log::error!("sf_save_bevy: load failed: {e}");
+        log::error!("ol_save_bevy: load failed: {e}");
     }
     world.write_message(LoadDone(done));
 }

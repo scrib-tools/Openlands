@@ -18,8 +18,8 @@
 //! slot is not refilled by a lower rule of the same slot), a failed one is `Locked { failed }`.
 
 use smallvec::SmallVec;
-use sf_records::RecordId;
-use sf_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_records::RecordId;
+use ol_tunables::{Def, Lifetime, Net, Scope, Source, Unit, def};
 
 use crate::checks::{self, CheckDb, CheckLock};
 use crate::dialogue::{ConversationCtx, DialogueOutput, DialogueRules};

@@ -7,18 +7,18 @@ use std::sync::Arc;
 use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use glam::Vec3;
-use sf_action::{Command, MoveKind};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionSystems, ActionTick, Operated};
-use sf_ai::{CombatMethod, CombatTarget, PerceptTarget};
-use sf_combat::npc::{MoveReach, NpcIntent, Standing};
-use sf_combat_bevy::npc::{FighterIntent, NpcBrain, NpcEngage, NpcLook, NpcSteer, NpcTuning};
-use sf_controller::MoverMode;
-use sf_controller_bevy::ControllerSystems;
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_nav::{ClassTiling, QueryFilter, RegionFrame, RingLayout, TileKey, TileState, TraverseKind};
-use sf_nav_bevy::{BakedNavRing, NavCorridor};
-use sf_tunables_bevy::{SetBy, SetTunable};
+use ol_action::{Command, MoveKind};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionSystems, ActionTick, Operated};
+use ol_ai::{CombatMethod, CombatTarget, PerceptTarget};
+use ol_combat::npc::{MoveReach, NpcIntent, Standing};
+use ol_combat_bevy::npc::{FighterIntent, NpcBrain, NpcEngage, NpcLook, NpcSteer, NpcTuning};
+use ol_controller::MoverMode;
+use ol_controller_bevy::ControllerSystems;
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_nav::{ClassTiling, QueryFilter, RegionFrame, RingLayout, TileKey, TileState, TraverseKind};
+use ol_nav_bevy::{BakedNavRing, NavCorridor};
+use ol_tunables_bevy::{SetBy, SetTunable};
 
 use crate::chase::AiChase;
 use crate::fighter::{arrive, engage_fighters, standoff};
@@ -428,7 +428,7 @@ fn tiles(app: &mut App, next: TileState) {
             regions: BTreeMap::new(),
             default_regions: vec![RegionFrame { region: 0, origin: WorldPos::ORIGIN }],
         };
-        let store = sf_bake::Store::open(dir.path()).unwrap();
+        let store = ol_bake::Store::open(dir.path()).unwrap();
         app.insert_resource(BakedNavRing::new(store, Arc::default(), layout, None));
     }
     let mut ring = app.world_mut().resource_mut::<BakedNavRing>();

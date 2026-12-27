@@ -1,4 +1,4 @@
-//! superfargoth patch (own, W3): pipeline precache "PW" (`superfargoth/docs/specs/pipeline-warmup.md` §5.2).
+//! openlands patch (own, W3): pipeline precache "PW" (`openlands/docs/specs/pipeline-warmup.md` §5.2).
 //!
 //! Bevy specialises a mesh's pipelines only when an entity is first visible from a view, so a new
 //! material compiles on the frame it is needed (bevy#10871). The precache takes **specimens** (a mesh
@@ -22,7 +22,7 @@
 //! resolved counts as a hit. Each miss is logged once (`info!`, "precache missed: ...", at most
 //! [`MISS_LOG_CAP`] lines) with its pass, mesh key, material key hash and the bits it differs by from
 //! the nearest predicted key of the same pass and material type. The main-world surface (tags,
-//! status, counters) lives in the framework (`sf_world_bevy::Precache`).
+//! status, counters) lives in the framework (`ol_world_bevy::Precache`).
 //!
 //! Low priority (W4b1-throughput, UE5's PSO precache priority): with a [`PrecacheLimit`]
 //! ([`PipelinePrecache::set_limits`]) at most `draw_waiting` precache pipelines are queued or
@@ -38,7 +38,7 @@
 //! `process_queue`, so holding precache pipelines back at submission is what keeps them from
 //! taking every compile thread ahead of the draws.
 //!
-//! superfargoth patch (own, W3) BG-224. View looks: gameplay may switch a camera between a few view keys without a settings
+//! openlands patch (own, W3) BG-224. View looks: gameplay may switch a camera between a few view keys without a settings
 //! change (an interior look without the sky's atmosphere, environment map and surface weather, and
 //! the exterior look with them). [`PipelinePrecache::set_view_looks`] names those looks once, up
 //! front: every camera key is then planned in each look ([`ViewLooks::expand`]), so a door finds the
@@ -48,7 +48,7 @@
 //! and each of its specimens is then queued once more under [`OTHER_LOOKS_TAG`], a background tag,
 //! for the other looks.
 //!
-//! superfargoth patch (own, W3) BG-233. View pipelines: the pipelines a view's own passes need (sky,
+//! openlands patch (own, W3) BG-233. View pipelines: the pipelines a view's own passes need (sky,
 //! clouds, fog volumes: not mesh materials) are queued by their plugins when a view first has their
 //! marker, so a look that appears later (the sky outside a building the session started in) compiled
 //! them at its first frame. [`ViewPipelinePlan`] is the catalog's list of those sources: while it is
@@ -146,7 +146,7 @@ pub(crate) fn entity_key_flags(
         EntityKeyFlags::SHADOW_CASTER,
         draw_flags.contains(RenderMeshInstanceFlags::SHADOW_CASTER),
     );
-    // superfargoth patch (own, GS: instance fade)
+    // openlands patch (own, GS: instance fade)
     if let RenderMeshDraw::Gpu(batch) = draw {
         flags.set(EntityKeyFlags::VISIBILITY_RANGE_DITHER, batch.instance_fade && visibility_ranges.is_some());
     }
@@ -338,7 +338,7 @@ pub struct Specimen {
     pub flags: EntityKeyFlags,
 }
 
-// superfargoth patch (own, W3) BG-224: view looks.
+// openlands patch (own, W3) BG-224: view looks.
 /// The view-key bits `check_prepass_views_need_specialization` (`prepass/mod.rs`) can set besides
 /// the MSAA samples: a look changes a prepass key only in these.
 pub const PREPASS_VIEW_BITS: MeshPipelineKey = MeshPipelineKey::DEPTH_PREPASS
@@ -411,7 +411,7 @@ impl Default for PrecacheViewKeys {
 }
 
 impl PrecacheViewKeys {
-    // superfargoth patch (own, W3) BG-224: view looks.
+    // openlands patch (own, W3) BG-224: view looks.
     /// These keys with every camera key in every look of `looks` (BG-224; shadow keys as they are).
     #[must_use]
     pub fn with_looks(&self, looks: &ViewLooks) -> Self {
@@ -432,7 +432,7 @@ impl PrecacheViewKeys {
         out
     }
 
-    // superfargoth patch (own, W3) MS-1.
+    // openlands patch (own, W3) MS-1.
     /// The camera keys as one number, in any order, without the bits `looks` plans both ways (a view that
     /// only changes its look keeps its number).
     #[must_use]
@@ -645,17 +645,17 @@ pub struct PipelinePrecache {
     /// Predicted keys by (pass, material type): (mesh key bits, material key hash).
     predicted: HashMap<(PrecachePass, TypeId), HashSet<(u64, u64)>>,
     misses_logged: u32,
-    // superfargoth patch (own, W3) W4b3: background tags.
+    // openlands patch (own, W3) W4b3: background tags.
     /// Tags admitted after every other tag's specimens ([`Self::set_background`]).
     background: HashSet<u32>,
     /// Background tags admit nothing new ([`Self::pause_background`]).
     background_paused: bool,
-    // superfargoth patch (own, W3) BG-224: view looks.
+    // openlands patch (own, W3) BG-224: view looks.
     /// Every camera key is planned in each of these looks ([`Self::set_view_looks`]).
     looks: ViewLooks,
     /// Foreground specimens already queued under [`OTHER_LOOKS_TAG`].
     looks_queued: HashSet<Specimen>,
-    // superfargoth patch (own, W3) MS-1: what the live views' keys come to.
+    // openlands patch (own, W3) MS-1: what the live views' keys come to.
     /// [`PrecacheViewKeys::base`] of the live camera views, as last seen.
     view_base: Option<u64>,
 }
@@ -748,7 +748,7 @@ impl PipelinePrecache {
         self.background_paused
     }
 
-    // superfargoth patch (own, W3) BG-224: view looks + planned count.
+    // openlands patch (own, W3) BG-224: view looks + planned count.
     /// Plans every camera key in each look of `looks` from now on (BG-224: a door between an
     /// interior and an exterior look finds the other look's pipelines built). Register them before
     /// the first request: specimens resolved earlier are not re-planned.
@@ -983,7 +983,7 @@ pub fn precache_specimens_systems() -> ScheduleConfigs<ScheduleSystem> {
         .after(crate::specialize_shadows)
 }
 
-// superfargoth patch (own, W3) BG-233: view pipelines.
+// openlands patch (own, W3) BG-233: view pipelines.
 /// A camera view's target as view pipelines key on it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct PlannedView {
@@ -1144,7 +1144,7 @@ pub fn precache_specimens_with(
     // A draw waiting on a precache pipeline competes for no extra thread.
     let draw_waiting = draw_pending.iter().filter(|id| !outstanding.contains(*id)).count();
     let k = limit.map(|l| l.applied(draw_waiting > 0));
-    // superfargoth patch (own, W3) BG-224: `looks` read with the rest; the other looks' tag is a
+    // openlands patch (own, W3) BG-224: `looks` read with the rest; the other looks' tag is a
     // background one.
     let (mut views, mut background, paused, looks, mut looks_queued) = {
         let mut p = world.resource_mut::<PipelinePrecache>();
@@ -1213,7 +1213,7 @@ pub fn precache_specimens_with(
                 }
             }
         }
-        // superfargoth patch (own, W3) BG-224: every camera key in each registered look, for the
+        // openlands patch (own, W3) BG-224: every camera key in each registered look, for the
         // background tags (the live look only for the others).
         all_views = views.with_looks(&looks);
 
@@ -1318,7 +1318,7 @@ pub fn precache_specimens_with(
         }
         if complete {
             taken[index] = true;
-            // superfargoth patch (own, W3) BG-224: a foreground specimen's other looks, once, as
+            // openlands patch (own, W3) BG-224: a foreground specimen's other looks, once, as
             // background work (not kept as resolved: no tag reports them).
             if w.tag == OTHER_LOOKS_TAG {
                 continue;

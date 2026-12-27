@@ -11,7 +11,7 @@ use bevy::camera::{CameraOutputMode, ClearColorConfig, Exposure, Hdr, MsaaWriteb
 use bevy::core_pipeline::schedule::Core3d;
 use bevy::core_pipeline::tonemapping::{AdaptedExposureView, ViewExposureTexture};
 use bevy::light::Skybox;
-use bevy::post_process::auto_exposure::{AutoExposure, AutoExposureAnchor, AutoExposurePlugin, AutoExposureState, superfargoth_test::pre_expose};
+use bevy::post_process::auto_exposure::{AutoExposure, AutoExposureAnchor, AutoExposurePlugin, AutoExposureState, openlands_test::pre_expose};
 use bevy::prelude::*;
 use bevy::render::RenderApp;
 use bevy::render::camera::{CameraRenderGraph, ExtractedCamera};
@@ -212,7 +212,7 @@ fn a_gpu_meters_and_pre_exposes_the_view() {
     // Anchored (slice 2b): around the camera's EV100, by what the meter reads off the expected value;
     // the same sums as the CPU twin, the metered average read back, the limits kept.
     let metered = |nits: f32| nits.log2() + 3.0;
-    let adaptation = sf_sky::exposure::Adaptation::default();
+    let adaptation = ol_sky::exposure::Adaptation::default();
     let mut anchored = |nits: f32, expected_ev100: f32, limit: f32| {
         let world = lab.app.world_mut();
         world.get_mut::<Skybox>(camera).expect("sky").brightness = nits;
@@ -256,9 +256,9 @@ fn a_gpu_meters_and_pre_exposes_the_view() {
 #[ignore = "measurement: needs a GPU adapter; metered EV100 of the rendered sky by sun elevation"]
 fn print_metered_clear_sky() {
     use crate::{CurrentSky, ExposureCut, ExposureReadout, GameClock, SkyCamera, SkyPlugin, WeatherState};
-    let mut settings = sf_sky::SkySettings::default();
+    let mut settings = ol_sky::SkySettings::default();
     settings.exposure_range.min_ev100 = 4.5;
-    settings.ambient = sf_sky::KeyCurve::new(vec![(sf_sky::fill::NIGHT_DEG, 4.0), (-4.0, 0.0)]);
+    settings.ambient = ol_sky::KeyCurve::new(vec![(ol_sky::fill::NIGHT_DEG, 4.0), (-4.0, 0.0)]);
     settings.moonlight.full_lux = 0.0;
     settings.moonlight.artistic = true;
     let day_ms = settings.calendar.day_ms();
@@ -269,7 +269,7 @@ fn print_metered_clear_sky() {
             .disable::<WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
             .disable::<PipelinedRenderingPlugin>(),
     )
-    .add_plugins((AutoExposurePlugin, sf_tunables_bevy::TunablesPlugin, SkyPlugin { settings: settings.clone(), clock: GameClock::at(172.0, 12.0, day_ms), ..default() }));
+    .add_plugins((AutoExposurePlugin, ol_tunables_bevy::TunablesPlugin, SkyPlugin { settings: settings.clone(), clock: GameClock::at(172.0, 12.0, day_ms), ..default() }));
     app.world_mut().resource_mut::<WeatherState>().0.haze = 20.0;
     let target = app.world_mut().resource_mut::<Assets<Image>>().add(Image::new_target_texture(320, 180, TextureFormat::Rgba8UnormSrgb, None));
     let ground = app.world_mut().resource_mut::<Assets<Mesh>>().add(Plane3d::default().mesh().size(20_000.0, 20_000.0));
@@ -278,7 +278,7 @@ fn print_metered_clear_sky() {
     app.finish();
     app.cleanup();
     let camera = |yaw: f32| (SkyCamera::default(), RenderTarget::Image(target.clone().into()), Msaa::Off, Transform::from_xyz(0.0, 1.8, 0.0).with_rotation(Quat::from_rotation_y(yaw)));
-    let sun = |hour: f64| settings.orbit.evaluate(&sf_sky::SkyClock::at(172.0, hour, &settings.calendar), &settings.calendar).sun;
+    let sun = |hour: f64| settings.orbit.evaluate(&ol_sky::SkyClock::at(172.0, hour, &settings.calendar), &settings.calendar).sun;
     println!("| sun deg | reference | metered: north, sunward, away (offset from the reference) |");
     for deg in [45.0, 30.0, 15.0, 8.0, 4.0, 2.0, 0.0, -2.0, -4.0, -6.0, -8.0, -12.0, -16.0] {
         let (mut high, mut low) = (12.0, 24.0);

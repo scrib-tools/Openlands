@@ -8,8 +8,8 @@ use std::sync::Arc;
 
 use semver::Version;
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordId};
-use sf_vfs::{MemSource, VfsPath, VfsSource};
+use ol_records::{RecordDb, RecordId};
+use ol_vfs::{MemSource, VfsPath, VfsSource};
 
 use super::*;
 
@@ -242,7 +242,7 @@ fn an_empty_record_folder_is_a_warning() {
 /// at its place, and a file edited, added or removed while the profile is loaded is routed and applied.
 #[test]
 fn tunables_files_become_records() {
-    use sf_tunables::presets::{RecordValue, TUNABLE_KIND, TunableRecord};
+    use ol_tunables::presets::{RecordValue, TUNABLE_KIND, TunableRecord};
 
     struct Kinds;
     impl ContentAdapter for Kinds {

@@ -2,16 +2,16 @@
 
 Status: draft; decisions owner-confirmed 2026-10-12 (ARCHITECTURE §10). Built: P1-P10a, R3 (as-built logs,
 measurements, the backend survey and superseded sketches: [archive/physics-history.md](archive/physics-history.md)).
-Crates: `sf_physics` (new, Bevy-free: world, bodies, queries, `body.cook`, `items.check`),
-`sf_physics_bevy` (new, thin plugin), `sf_ragdoll` (new, Bevy-free: `ragdoll.cook`, drives, balance,
-get-up), cloth lattice in `sf_anim` (procedural op) + `cloth.cook` in `sf_character`; touches
-`sf_controller` (`PhysicsProbe`, pushes), `sf_anim_graph` (`PoseInput` blend), `sf_world_bevy` (hooks).
-Adapter spec (first content pack): `../../../bevyrrowind/docs/specs/physics-adapter.md`.
+Crates: `ol_physics` (new, Bevy-free: world, bodies, queries, `body.cook`, `items.check`),
+`ol_physics_bevy` (new, thin plugin), `ol_ragdoll` (new, Bevy-free: `ragdoll.cook`, drives, balance,
+get-up), cloth lattice in `ol_anim` (procedural op) + `cloth.cook` in `ol_character`; touches
+`ol_controller` (`PhysicsProbe`, pushes), `ol_anim_graph` (`PoseInput` blend), `ol_world_bevy` (hooks).
+Adapter spec (first content pack): `../../../scrib/docs/specs/physics-adapter.md`.
 
 <!-- agent-summary -->
 > **Agent summary (2026-10-26).** Status: P1-P10a, R3 built; fix plan slices 1-10 landed 2026-10-26, owner check PH-11 pending; ROADMAP 3.2/3.3 open. Built: rigid bodies, items asleep until disturbed, kinematic controller pushes, carry/throw, ragdolls, collision-ready gate, arrival gate and safety net. Later, not M4: buoyancy (M6), GPU mesh cloth, world cloth.
-> Crates / key types: `sf_physics` (Bevy-free, `BodyId`), `sf_physics_bevy`, `sf_ragdoll`; `PhysicsProbe`. Decisions: `rapier3d` 0.36.1 behind our API ("Backend decision"); fixed step with render interpolation, f32 local frame rebased by cells ("Stepping and the floating origin"); impulse joints (Open questions 1); characters stay kinematic ("Controller").
-> Read next: "Data model" for types; "Carry and throw" or "Ragdolls and the animation blend" for those tasks; `bevyrrowind/docs/specs/physics-fix-plan.md` for current work.
+> Crates / key types: `ol_physics` (Bevy-free, `BodyId`), `ol_physics_bevy`, `ol_ragdoll`; `PhysicsProbe`. Decisions: `rapier3d` 0.36.1 behind our API ("Backend decision"); fixed step with render interpolation, f32 local frame rebased by cells ("Stepping and the floating origin"); impulse joints (Open questions 1); characters stay kinematic ("Controller").
+> Read next: "Data model" for types; "Carry and throw" or "Ragdolls and the animation blend" for those tasks; `scrib/docs/specs/physics-fix-plan.md` for current work.
 <!-- /agent-summary -->
 
 ## Goal
@@ -39,7 +39,7 @@ networking and cross-platform lockstep determinism, combat hitboxes (M9 uses thi
 - **A third-party rigid-body engine behind our own API**, stepped at a **fixed rate with render
   interpolation** (Fiedler, *Fix Your Timestep!*, 2004; Unity `Rigidbody.interpolation`, UE async
   physics). The engine is **Rapier** (`rapier3d` 0.36.1, Apache-2.0, no Bevy dependency), wrapped by
-  the Bevy-free `sf_physics`. Rapier types never leave that crate.
+  the Bevy-free `ol_physics`. Rapier types never leave that crate.
 - **Floating origin for physics**: the simulation runs in a local f32 frame around an anchor cell and is
   **rebased by whole grid cells** (PhysX `PxScene::shiftOrigin`, used by UE4's world origin rebasing;
   Havok's world shift). Only R0 simulates (streaming.md), so f32 is ample.
@@ -67,7 +67,7 @@ it shares our `parry3d` 0.31.1, so the M3 static world moves in unchanged; it ha
 motors and articulations powered ragdolls need (avian has no spherical or generic joint motor); the
 floating-origin contract is ours to implement exactly instead of fighting a `GlobalTransform` sync
 under big_space; and physics logic stays Bevy-free (§8b, rule 7). avian stays the fallback if
-Rapier misses the gates (the `sf_physics` API hides the engine, so a swap touches one crate).
+Rapier misses the gates (the `ol_physics` API hides the engine, so a swap touches one crate).
 
 **Determinism.** Same binary, same inputs, same insertion order → same result with the serial solver
 (insertion follows index order, which is source-order independent: streaming.md). That is enough for
@@ -79,7 +79,7 @@ cores; oversubscription is a known cost; P8b measured it slower).
 
 | Technique | What shipped engines do | Us | Verdict |
 |---|---|---|---|
-| Engine | UE5: Chaos (own). Unity: PhysX (plus Unity Physics / Havok for DOTS). Creation Engine (Skyrim, Fallout 4, Starfield): Havok. RAGE: own physics + Euphoria. Decima: Jolt. Frostbite: Havok. OpenMW: Bullet, for actor collision only (no rigid-body items) | Rapier behind `sf_physics` | **match** (third-party engine behind our own API, as Creation and Decima) |
+| Engine | UE5: Chaos (own). Unity: PhysX (plus Unity Physics / Havok for DOTS). Creation Engine (Skyrim, Fallout 4, Starfield): Havok. RAGE: own physics + Euphoria. Decima: Jolt. Frostbite: Havok. OpenMW: Bullet, for actor collision only (no rigid-body items) | Rapier behind `ol_physics` | **match** (third-party engine behind our own API, as Creation and Decima) |
 | Large worlds | PhysX `PxScene::shiftOrigin` (UE4 world origin rebasing); Jolt double-precision mode (`RVec3`, f32 internals relative to a base offset; [Jolt "Big worlds"](https://jrouwe.github.io/JoltPhysics/index.html#big-worlds)); Chaos uses doubles with UE5 Large World Coordinates; Havok world shift | f32 frame around an anchor cell, rebased by whole 256 m cells, exact | **match** (PhysX approach) |
 | Simulation region | Creation Engine: Havok runs in the loaded grid (uGridsToLoad), unloaded cells freeze; OpenMW: actors processing range; UE World Partition streams physics with the actors | R0 only; bodies freeze into the placement overlay at R0's edge | **match** |
 | Loose items | Skyrim/Fallout 4: Havok bodies placed at rest, wake on contact (interpenetrating placements fling: "Havok fling"); Oblivion first did this; OpenMW: items never move | Asleep until disturbed, bake-time support check, capped depenetration speed | **match**, better than Creation on authored overlaps |
@@ -96,7 +96,7 @@ cores; oversubscription is a known cost; P8b measured it slower).
 
 ## Data model
 
-### `sf_physics` (Bevy-free; rapier3d, parry3d, sf_coords, sf_controller for the probe trait and `CollisionMesh`)
+### `ol_physics` (Bevy-free; rapier3d, parry3d, ol_coords, ol_controller for the probe trait and `CollisionMesh`)
 
 ```rust
 pub struct PhysicsWorld { /* rapier sets, pipeline, anchor: WorldPos, interpolation state */ }
@@ -134,11 +134,11 @@ bitflags! pub struct Layer: u32 { STATIC, TERRAIN, DEBRIS, PROP, CHARACTER, RAGD
   after each step, every touching pair of an awake dynamic body on `contact_report_layers` (default
   `MOVING`) whose normal speed change `impulse·(1/m_a + 1/m_b)` or contact slip reaches
   `contact_report_speed` (0.3 m/s; resting support is `g·dt` = 0.16). `surfaces` are
-  `sf_controller::SurfaceId`s: the touched triangle's on a mesh, `BodyDesc::surface` otherwise;
-  `sf_physics_bevy` replaces a terrain chunk's with the terrain's own (`HeightSurface::surface`).
+  `ol_controller::SurfaceId`s: the touched triangle's on a mesh, `BodyDesc::surface` otherwise;
+  `ol_physics_bevy` replaces a terrain chunk's with the terrain's own (`HeightSurface::surface`).
 - **Interpolation state**: previous and current pose per awake body; `pose_at(alpha)` lerp + slerp.
 
-**Bake products** (feature `bake`, sf_bake steps):
+**Bake products** (feature `bake`, ol_bake steps):
 
 | Step | Subject | Inputs | Output |
 |---|---|---|---|
@@ -165,7 +165,7 @@ the runtime gives that placement too. `Hold::Unsupported` only when the center *
 corner dropped more than 5 cm; rises and slides are overlaps. `body.cook` products are unit-density;
 mods override with `bodies/<model>.sfbody`.
 
-### `sf_ragdoll` (Bevy-free; sf_anim, sf_physics)
+### `ol_ragdoll` (Bevy-free; ol_anim, ol_physics)
 
 ```rust
 pub struct RagdollDef {
@@ -190,12 +190,12 @@ toward the rest pose's bend. No body lighter than its parent ÷ `max_mass_ratio`
 adapter's total; bodies overlapping at rest don't collide. Adapter or mod override files patch any
 value. Ragdolls use impulse joints with 8 extra solver iterations (Open question 1).
 
-### Cloth lattice (`sf_character` cook, `sf_anim` op)
+### Cloth lattice (`ol_character` cook, `ol_anim` op)
 
-Opt-in only since 2026-10-19 (Interfaces "Cloth"). `sf_anim::cloth::ClothLattice`: rows × columns of
+Opt-in only since 2026-10-19 (Interfaces "Cloth"). `ol_anim::cloth::ClothLattice`: rows × columns of
 particles (row 0 pinned to the attachment joint, a ring for skirts), structural, shear and bend edges,
 one tether per free particle to its column's pin (geodesic rest length), max distance to the animated
-target, and leg/pelvis capsule colliders from `RagdollDef::cloth_colliders`. `sf_character::cook_cloth`
+target, and leg/pelvis capsule colliders from `RagdollDef::cloth_colliders`. `ol_character::cook_cloth`
 (adapter `ClothRules`) places particles on the garment's **outermost** surface, keeps the authored
 skin under each as its animated target, and rebinds the vertices below the attachment line to the
 lattice joints (outfit joints after the skeleton's), blending the band at the waist harmonically with
@@ -204,7 +204,7 @@ the robe census: [archive](archive/physics-history.md#cloth-lattice).
 
 ## Interfaces
 
-### Stepping and the floating origin (`sf_physics_bevy`)
+### Stepping and the floating origin (`ol_physics_bevy`)
 
 - `PhysicsPlugin` steps the **active worldspace's** world in `FixedUpdate` at **60 Hz** (`Time<Fixed>`),
   at most 3 steps per frame (beyond that, time dilates instead of spiralling). Rapier's substepped
@@ -234,7 +234,7 @@ the robe census: [archive](archive/physics-history.md#cloth-lattice).
   visual-only (R1 semantics). Nothing simulates without ground around it.
 - **Deactivation (R0 → R1).** Bodies that moved since activation write `move_to` + a `physics` state
   blob (`set_state(id, "physics", ..)`: v1 = asleep flag, linear and angular velocity); then removal.
-  Saves serialize the overlay (`sf_save`, M10): persistence needs no new interface.
+  Saves serialize the overlay (`ol_save`, M10): persistence needs no new interface.
 - **Fell out.** A body below the world's kill height returns to its last resting pose and sleeps. The
   kill height is `PhysicsParams::kill_height`, else `kill_margin` (10 m) below the lowest fixed body
   inserted so far (never rises), so every world gets recovery without the host knowing its depth.
@@ -258,9 +258,9 @@ the robe census: [archive](archive/physics-history.md#cloth-lattice).
 - **Rolling resistance** (rapier has none): awake `DEBRIS`/`PROP` in contact lose 20 rad/s² of angular
   speed; items get `ITEM_DAMPING` (0.1 linear, 1.5 angular).
 - **Riders** (2026-12-24, decided by the agents, owner to confirm): an item can ride another placement (what sticks in a door, a
-  crate, a lift). The overlay word `physics.rides` (`sf_physics_bevy/src/rides.rs` `Ride`) holds the host's id, whether that was
+  crate, a lift). The overlay word `physics.rides` (`ol_physics_bevy/src/rides.rs` `Ride`) holds the host's id, whether that was
   spawned in play, and the item's place in the host's frame. The body is `Held`, on `DEBRIS`, and rides in the core
-  (`sf_physics/src/ride.rs`, `PhysicsWorld::ride`), not in a Bevy system: the step and every teleport write the riders of the body
+  (`ol_physics/src/ride.rs`, `PhysicsWorld::ride`), not in a Bevy system: the step and every teleport write the riders of the body
   that moved, so nothing needs an order between systems and a host at rest costs nothing. No joint: a joint would let the item push
   the host and lag behind it. No contacts, by a collision group only queries meet, so the focus ray still finds it. Drawn from the
   host's interpolated pose. Host not loaded: held where it is. Host broken, taken, removed or hidden: the word goes, it falls. Why
@@ -269,7 +269,7 @@ the robe census: [archive](archive/physics-history.md#cloth-lattice).
 
 ### Queries: `PhysicsProbe`
 
-`sf_controller::GroundProbe` over the engine's query pipeline with a layer filter, batched like the M3
+`ol_controller::GroundProbe` over the engine's query pipeline with a layer filter, batched like the M3
 probes. It replaces `StaticProbe`; `TerrainProbe` stays (it reads the exact `TerrainHeights` the
 renderer uses), composed through `Nearest` as today. Context probes, activation raycasts, the
 crosshair and M9 hit tests all use it. `StaticWorld` stays as the physics-off path (`--off physics`)
@@ -283,7 +283,7 @@ adds `TERRAIN` through it); the chunks stay for bodies. Measurements in the arch
 to colliders, then `BroadPhaseBvh::set_aabb` for colliders inserted or moved since the last step).
 Contacts, islands and the solver graph are left to the step. **Never call `detect_collisions` on a
 stepped world**: it broke rapier's island invariant under streaming (physcrash 2026-10-19; regression
-`sf_physics` `churn_tests`).
+`ol_physics` `churn_tests`).
 
 ### Controller
 
@@ -319,7 +319,7 @@ Changes in M4:
   slope when the ground is unwalkable; no physics body needed.
 - Ragdolled characters carry `Ragdolled` (like `Dormant`: not stepped, capsule disabled); the root
   follows the pelvis projected to the ground.
-- Host side: `sf_physics_bevy` feature `controller`; the host picks `SfControllerPlugin::<Physics>`
+- Host side: `ol_physics_bevy` feature `controller`; the host picks `OlControllerPlugin::<Physics>`
   (`--off physics` keeps `StaticWorld`).
 
 ### Carry and throw
@@ -349,15 +349,15 @@ Changes in M4:
   the step's time** (at most 0.1 s extrapolated), and the carried item renders in holder space,
   `hand(view_now) · lerp(rel_prev, rel_curr, alpha)`; a dragged one at its own interpolated pose.
 - Pick-into-inventory, ownership and crime are gameplay (M5/M10) on the same target query. Host side:
-  `sf_physics_bevy::carry` (`Holder`, `CarryInput` / `CarryFeedback`, `HeldPoses`).
+  `ol_physics_bevy::carry` (`Holder`, `CarryInput` / `CarryFeedback`, `HeldPoses`).
 
 ### Ragdolls and the animation blend
 
-Per character with a ragdoll, `sf_ragdoll` owns a `RagdollInstance` (bodies, joints, current
+Per character with a ragdoll, `ol_ragdoll` owns a `RagdollInstance` (bodies, joints, current
 `StrengthProfile`). Flow per frame:
 
 1. The graph evaluates the animated model pose (animation.md).
-2. `sf_ragdoll::powered` turns it into joint motor targets (each joint's relative rotation, as per-axis
+2. `ol_ragdoll::powered` turns it into joint motor targets (each joint's relative rotation, as per-axis
    errors `2·asin(q.v_i)` with velocity feed-forward), kinematic targets and the pelvis world target.
    Motors are rapier's implicit acceleration-based ones: stable PD with **composite-inertia gains**
    (stiffness `strength · region gain · ω² · I_subtree / I_child`, ω 160 rad/s, damping 2·√stiffness;
@@ -369,7 +369,7 @@ Per character with a ragdoll, `sf_ragdoll` owns a `RagdollInstance` (bodies, joi
    1 = physics), the graph's last stage as UE's RigidBody blend: after the procedural ops, which (like
    the pose history) see only the animated pose, so a fading ragdoll never drives foot placement.
 
-Behaviours (`sf_physics_bevy` feature `ragdoll`, `RagdollMode`; strengths in `sf_ragdoll::react`'s RON
+Behaviours (`ol_physics_bevy` feature `ragdoll`, `RagdollMode`; strengths in `ol_ragdoll::react`'s RON
 `ReactionSet`, default `data/reactions.ron`, driven by a `ReactionController` per ragdoll):
 
 - **Death** (`Death { crumple }`): full strength following the death clip, fading to `Limp` over 0.45 s

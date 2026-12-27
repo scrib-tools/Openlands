@@ -1,5 +1,5 @@
-//! Morrowind interaction adapter core (`bevyrrowind/docs/specs/interaction-adapter.md`), Bevy-free,
-//! on `sf_interaction`:
+//! Morrowind interaction adapter core (`scrib/docs/specs/interaction-adapter.md`), Bevy-free,
+//! on `ol_interaction`:
 //!
 //! - [`furniture`]: census furniture kinds ([`Kind`], [`classify`]) from record ids and model names.
 //! - [`defs`]: [`def_for`], a census kind plus its [`Measured`] shape to an `InteractableDef`
@@ -13,10 +13,10 @@
 //!   [`damage_rules`] rows, `IN38a`.
 //! - [`debris`]: a breakable base's debris set ([`debris_set`]) and its pieces cut from the bounds'
 //!   shell ([`shell_pieces`]), `IN1d1`.
-//! - [`material`](mod@material): the eight material tags, their [`MaterialDef`](sf_interaction::MaterialDef)s
+//! - [`material`](mod@material): the eight material tags, their [`MaterialDef`](ol_interaction::MaterialDef)s
 //!   ([`material_defs`]: impact noise and reach, how they burn) and a furniture id's material
 //!   ([`material::classify`]), `IN41a`.
-//! - [`owner`]: a ref's owner and faction to its world change's [`ChangeOwner`](sf_interaction::ChangeOwner)
+//! - [`owner`]: a ref's owner and faction to its world change's [`ChangeOwner`](ol_interaction::ChangeOwner)
 //!   ([`change_owner`]) and the load-time [`OwnerTable`] of every owned ref, `IN14c`.
 //! - [`activation`]: the per-record-class activation table ([`ROWS`]): verb, default action and
 //!   Classic behaviour; today's prompts unchanged, unbuilt actions listed but never offered;
@@ -73,8 +73,8 @@ pub use light::{LIGHT_INTENSITY, LIGHT_SLOT, LightFacts, TAKE_PRIORITY, light_de
 pub use material::{Burn, Material, MaterialField, MaterialParams, material_defs};
 pub use measure::measure;
 pub use owner::{OwnerCounts, OwnerRef, OwnerTable, change_owner};
-/// The def types [`def_for`] fills (re-exported so the bake needs no `sf_interaction` dependency).
-pub use sf_interaction::{InteractableDef, Side, SlotDef, TagId};
+/// The def types [`def_for`] fills (re-exported so the bake needs no `ol_interaction` dependency).
+pub use ol_interaction::{InteractableDef, Side, SlotDef, TagId};
 pub use tunables::{BreakParams, DebrisParams, FurnitureParams, MeasureParams, ShellMaterial, SpillParams, TUNABLES};
 
 #[cfg(test)]

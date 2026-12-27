@@ -1,29 +1,29 @@
-//! The controller drives a real `sf_anim_graph` graph (locomotion.md
+//! The controller drives a real `ol_anim_graph` graph (locomotion.md
 //! "Verification"): speed matching from the controller's velocity, foot
 //! placement from probe hits converted to character space, and `Drive`
 //! root motion fed back into the mover. Only public APIs; the controller
-//! doesn't depend on the graph, so this is the glue `sf_anim_bevy` /
-//! `sf_controller_bevy` will run per frame.
+//! doesn't depend on the graph, so this is the glue `ol_anim_bevy` /
+//! `ol_controller_bevy` will run per frame.
 #![allow(clippy::cast_precision_loss, clippy::cast_possible_truncation, clippy::cast_sign_loss, clippy::many_single_char_names)]
 
 use std::f32::consts::{FRAC_PI_2, TAU};
 use std::sync::Arc;
 
 use glam::{IVec3, Quat, Vec3};
-use sf_anim::{
+use ol_anim::{
     Clip, ClipRules, ContactRules, CookSettings, Curve, Looping, RootMotionMode, RootMotionRules, Skeleton, SkeletonRules, SourceClip, SourceJoint,
     SourceTrack, Trs, cook_clip,
 };
-use sf_anim_graph::asset::GraphAsset;
-use sf_anim_graph::{Binding, CompileSource, CompiledGraph, GraphInstance, GraphOutput, GroundSample, UpdateInputs, WarpTarget, compile_str};
-use sf_bake::ProductKey;
-use sf_controller::{
+use ol_anim_graph::asset::GraphAsset;
+use ol_anim_graph::{Binding, CompileSource, CompiledGraph, GraphInstance, GraphOutput, GroundSample, UpdateInputs, WarpTarget, compile_str};
+use ol_bake::ProductKey;
+use ol_controller::{
     Affordance, CollisionBuilder, ContextParams, ContextProbes, ContextQuery, ContextRequest, GroundHit, GroundProbe, KinematicMover, Locomotion,
     LocomotionIntent, MoveInput, MoverParams, Nearest, ProbeQuery, RootMotion, StaticShape, StaticWorld, SurfaceId, TerrainProbe,
 };
-use sf_coords::{WorldPos, WorldTransform};
+use ol_coords::{WorldPos, WorldTransform};
 
-// --- Fixtures (a 17-joint biped facing +Z, as in sf_anim_graph's tests) -------------------
+// --- Fixtures (a 17-joint biped facing +Z, as in ol_anim_graph's tests) -------------------
 
 fn j(name: &str, parent: Option<usize>, t: [f32; 3]) -> SourceJoint {
     SourceJoint { name: name.to_owned(), parent, rest: Trs::from_translation(Vec3::from(t)) }
@@ -47,7 +47,7 @@ fn biped() -> Skeleton {
     Skeleton::with_rules(&v, &rules).unwrap().0
 }
 
-fn sampled<T: sf_anim::CurveValue>(duration: f32, f: impl Fn(f32) -> T) -> Curve<T> {
+fn sampled<T: ol_anim::CurveValue>(duration: f32, f: impl Fn(f32) -> T) -> Curve<T> {
     let n = (duration / 0.025).round() as usize;
     let times: Vec<f32> = (0..=n).map(|i| duration * i as f32 / n as f32).collect();
     let values = times.iter().map(|&t| f(t)).collect();
@@ -97,7 +97,7 @@ fn mantle(s: &Skeleton) -> Clip {
         name: "mantle".into(),
         duration: 1.2,
         tracks: vec![root],
-        events: vec![sf_anim::Event { time: 0.0, end: Some(1.0), name: "warp".into(), payload: "ledge;skew;y=warp;rot=none".into() }],
+        events: vec![ol_anim::Event { time: 0.0, end: Some(1.0), name: "warp".into(), payload: "ledge;skew;y=warp;rot=none".into() }],
         ..SourceClip::default()
     };
     let rules = ClipRules {
@@ -156,7 +156,7 @@ impl Rig {
 
 struct Flat;
 
-impl sf_controller::HeightSurface for Flat {
+impl ol_controller::HeightSurface for Flat {
     fn height(&self, _p: WorldPos) -> Option<f32> {
         Some(0.0)
     }

@@ -5,9 +5,9 @@
 #![allow(clippy::cast_precision_loss, clippy::cast_possible_truncation, clippy::cast_sign_loss, clippy::many_single_char_names)]
 
 use glam::{Affine3A, IVec3, Quat, Vec3};
-use sf_anim::{LocalPose, ModelPose, RigHints, Skeleton, detect_profile, fixtures, local_to_model};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_physics::{BodyDesc, Layer, PhysicsParams, PhysicsWorld, ShapeRef};
+use ol_anim::{LocalPose, ModelPose, RigHints, Skeleton, detect_profile, fixtures, local_to_model};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_physics::{BodyDesc, Layer, PhysicsParams, PhysicsWorld, ShapeRef};
 
 use super::*;
 use crate::{CookParams, RagJointKind, RagdollSettings, SpawnPose, cook};
@@ -163,7 +163,7 @@ fn powered_ragdoll_tracks_a_walk() {
 
 /// Step cost with the powered budget (8) walking; release only.
 #[test]
-#[ignore = "timing: cargo test -p sf_ragdoll --release -- --ignored --nocapture powered_cost"]
+#[ignore = "timing: cargo test -p ol_ragdoll --release -- --ignored --nocapture powered_cost"]
 fn powered_cost() {
     for iterations in [8, 4, 2, 0] {
         let params = DriveParams { powered_iterations: iterations, ..DriveParams::default() };

@@ -1,16 +1,16 @@
 //! A long life of fights: every round a new foe closes in and lands a blow, then dies and is taken away, or is taken
 //! away in the middle of the fight (its cell unloads); every fourth round its blow kills the player, who is brought
-//! back. After the warm-up nothing may be held more of than before (`sf_diag_bevy::Levels`).
+//! back. After the warm-up nothing may be held more of than before (`ol_diag_bevy::Levels`).
 //!
 //! Stood in for: the foe's death and the player's return (their health is set; the player's own death is the real
 //! one, through the lethal blow and the death cycle), and what feeds the physics world its capsules from an action
 //! body. The ground is the harness's.
 
-use sf_combat_bevy::npc::TokenLedger;
-use sf_physics::CharacterShape;
-use sf_death_bevy::{DeathCycle, PlayerDeath};
-use sf_diag_bevy::Levels;
-use sf_physics_bevy::{CharacterCapsule, PhysicsPlugin};
+use ol_combat_bevy::npc::TokenLedger;
+use ol_physics::CharacterShape;
+use ol_death_bevy::{DeathCycle, PlayerDeath};
+use ol_diag_bevy::Levels;
+use ol_physics_bevy::{CharacterCapsule, PhysicsPlugin};
 
 use super::*;
 use crate::dummy::LethalNextHit;

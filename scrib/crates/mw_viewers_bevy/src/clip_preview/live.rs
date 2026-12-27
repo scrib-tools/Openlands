@@ -28,11 +28,11 @@ use std::time::Instant;
 use bevy::input::mouse::{AccumulatedMouseMotion, AccumulatedMouseScroll, MouseScrollUnit};
 use bevy::prelude::*;
 use mw_bake::anim::HumanoidTarget;
-use sf_anim_bevy::{AnimAsset, AnimTier, Animator, SkeletonBinding};
-use sf_anim_graph::LateClip;
-use sf_anim_graph::slot::LOOP_FOREVER;
-use sf_character::Readiness;
-use sf_character_bevy::{Character, CharacterReadiness};
+use ol_anim_bevy::{AnimAsset, AnimTier, Animator, SkeletonBinding};
+use ol_anim_graph::LateClip;
+use ol_anim_graph::slot::LOOP_FOREVER;
+use ol_character::Readiness;
+use ol_character_bevy::{Character, CharacterReadiness};
 
 use super::browse::{BrowseClip, BrowseList, Details, GROUP_MAX, GroupClock, GroupRated, Grades, MIRROR_KEY, Notice, NoticeKind, Prov, REASONS, Transport, Verdict, Verdicts, row_x};
 use super::cook::{self, ClipJob};
@@ -687,7 +687,7 @@ impl Browse {
             println!("clip-preview: group {} {n} takes", stage.name);
             println!("browse group {}: {}", stage.name, self.status);
             for mut w in &mut *windows {
-                w.title = format!("Bevyrrowind - clip preview - group {}", stage.name);
+                w.title = format!("Scrib - clip preview - group {}", stage.name);
             }
             self.group.step = RowStep::Start;
             self.group.clock = None;
@@ -886,7 +886,7 @@ pub(super) fn browse_step(
             t.0.clone_from(&text);
         }
         for mut w in &mut windows {
-            w.title = format!("Bevyrrowind - clip preview - {}", clip.rel);
+            w.title = format!("Scrib - clip preview - {}", clip.rel);
         }
         return;
     }

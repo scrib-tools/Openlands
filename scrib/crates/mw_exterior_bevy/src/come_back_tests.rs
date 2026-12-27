@@ -22,33 +22,33 @@ use mw_rpg_bevy::dialogue::{GlobalScripts, RegionCell, Rpg, restore_greetings};
 use mw_rpg_bevy::effects::test_records;
 use mw_walkers_bevy::follow_ends::FollowEnds;
 use mw_walkers_bevy::script_ai::{AiPackageKind, AiRun, AiRuns};
-use sf_action::{ActionState, CharacterId, CharacterParams, RuleKey};
-use sf_action_bevy::{ActionBody, ActionCharacter};
-use sf_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, ModernPolicy};
-use sf_ai_bevy::AiDirectives;
-use sf_app_bevy::AppPhase;
-use sf_app_bevy::bevy_state::prelude::{NextState, State};
-use sf_camera::ViewChoice;
-use sf_camera_bevy::PlayerCamera;
-use sf_controller::{Locomotion, MoverParams};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_crime::{LockState, ObjectLawSave, OwnerKey, Taken};
-use sf_effects_bevy::EffectCommand;
-use sf_effects_bevy::sf_effects::{ArgRef, EffectEntry, EffectKey, EffectOp, InstanceFlags, Range, RollSeed, SourceClass, SourceRef};
-use sf_map::{CompassRule, DiscoverRule, LocKey, MapBook, MapLayer, MapLayerId, MapParams, MapPlace, PlaceKind, Rect2};
-use sf_records::RecordId;
-use sf_rpg::service::Purse;
-use sf_rpg::{ActorKey, PlayerId};
-use sf_save_bevy::sf_save::{SaveFile, SaveReason, SectionKey, decode};
-use sf_save_bevy::{LeaveRequest, LeaveTo, SaveAppExt, SaveRequest, SaveSection, SaveSections, SaveSession, sections};
-use sf_sky_bevy::{GameClock, GameInstant};
-use sf_stats_bevy::sf_stats::{Cause, CauseKind, StatOp, StatOwner};
-use sf_stats_bevy::{StatCommand, StatRules, StatTableRes, Stats};
-use sf_weather_bevy::sf_surface::CellSurface;
-use sf_weather_bevy::{WeatherRecords, WorldSurface, WorldWeather};
-use sf_world::{Location, Placement, PlacementId, WorldspaceId};
-use sf_world_bevy::big_space::prelude::CellCoord;
-use sf_world_bevy::{ActiveWorldspace, StartTravel, TravelArrived, WorldOverlay, from_grid, to_grid};
+use ol_action::{ActionState, CharacterId, CharacterParams, RuleKey};
+use ol_action_bevy::{ActionBody, ActionCharacter};
+use ol_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, ModernPolicy};
+use ol_ai_bevy::AiDirectives;
+use ol_app_bevy::AppPhase;
+use ol_app_bevy::bevy_state::prelude::{NextState, State};
+use ol_camera::ViewChoice;
+use ol_camera_bevy::PlayerCamera;
+use ol_controller::{Locomotion, MoverParams};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_crime::{LockState, ObjectLawSave, OwnerKey, Taken};
+use ol_effects_bevy::EffectCommand;
+use ol_effects_bevy::ol_effects::{ArgRef, EffectEntry, EffectKey, EffectOp, InstanceFlags, Range, RollSeed, SourceClass, SourceRef};
+use ol_map::{CompassRule, DiscoverRule, LocKey, MapBook, MapLayer, MapLayerId, MapParams, MapPlace, PlaceKind, Rect2};
+use ol_records::RecordId;
+use ol_rpg::service::Purse;
+use ol_rpg::{ActorKey, PlayerId};
+use ol_save_bevy::ol_save::{SaveFile, SaveReason, SectionKey, decode};
+use ol_save_bevy::{LeaveRequest, LeaveTo, SaveAppExt, SaveRequest, SaveSection, SaveSections, SaveSession, sections};
+use ol_sky_bevy::{GameClock, GameInstant};
+use ol_stats_bevy::ol_stats::{Cause, CauseKind, StatOp, StatOwner};
+use ol_stats_bevy::{StatCommand, StatRules, StatTableRes, Stats};
+use ol_weather_bevy::ol_surface::CellSurface;
+use ol_weather_bevy::{WeatherRecords, WorldSurface, WorldWeather};
+use ol_world::{Location, Placement, PlacementId, WorldspaceId};
+use ol_world_bevy::big_space::prelude::CellCoord;
+use ol_world_bevy::{ActiveWorldspace, StartTravel, TravelArrived, WorldOverlay, from_grid, to_grid};
 
 use crate::main_menu::CONTINUE;
 use crate::main_menu::tests::{choose, release_with};
@@ -93,16 +93,16 @@ pub(crate) fn content_game(root: &Path, extra: impl FnOnce(&mut App)) -> App {
             .init_resource::<AiDirectives>()
             .init_resource::<AiRuns>()
             .init_resource::<FollowEnds>()
-            .init_resource::<sf_wildlife_bevy::WildlifeLosses>()
-            .insert_resource(sf_crime_bevy::CrimeView { players: vec![thief()], ..default() })
-            .add_plugins(sf_map_bevy::MapPlugin)
-            .insert_resource(sf_map_bevy::MapBookRes(map_book()))
+            .init_resource::<ol_wildlife_bevy::WildlifeLosses>()
+            .insert_resource(ol_crime_bevy::CrimeView { players: vec![thief()], ..default() })
+            .add_plugins(ol_map_bevy::MapPlugin)
+            .insert_resource(ol_map_bevy::MapBookRes(map_book()))
             .init_resource::<mw_player_bevy::RestoreBody>()
             .init_resource::<mw_player_bevy::ArrivalSpot>()
             .add_message::<StartTravel>()
             .add_systems(Update, mw_player_bevy::arrive);
         mw_rpg_bevy::stats::add(app, Some(db));
-        sf_menu_bevy::leave::add(app, true);
+        ol_menu_bevy::leave::add(app, true);
         extra(app);
     })
 }
@@ -124,7 +124,7 @@ fn travel(
 }
 
 /// A start script that writes the journal and has a call that does not run yet, and a chest whose script counts its runs.
-fn content() -> sf_records::RecordDb {
+fn content() -> ol_records::RecordDb {
     use tes3::esp::{Cell, Container, Dialogue, DialogueInfo, DialogueType2, Reference, Script, StartScript};
     let mut db = Arc::into_inner(test_records::db(&[])).expect("the only handle");
     let src = db.add_source("test", &[]);
@@ -145,9 +145,9 @@ fn content() -> sf_records::RecordDb {
     db
 }
 
-fn thief() -> sf_crime_bevy::CrimePlayer {
-    let place = sf_crime::PlaceView { worldspace: Some(valley()), pos: WorldPos::ORIGIN };
-    sf_crime_bevy::CrimePlayer { id: PlayerId::HOST, key: HOST_KEY, handle: sf_script_bevy::PLAYER, place, exterior: WorldPos::ORIGIN }
+fn thief() -> ol_crime_bevy::CrimePlayer {
+    let place = ol_crime::PlaceView { worldspace: Some(valley()), pos: WorldPos::ORIGIN };
+    ol_crime_bevy::CrimePlayer { id: PlayerId::HOST, key: HOST_KEY, handle: ol_script_bevy::PLAYER, place, exterior: WorldPos::ORIGIN }
 }
 
 pub(crate) fn valley() -> WorldspaceId {
@@ -220,8 +220,8 @@ pub(crate) fn play(app: &mut App) {
         state.deaths.unseen.insert(ActorKey(0xF00 << 64 | 2));
         state.talked.0.insert(MILLER);
         state.put_in.note(MILLER, id(test_records::MISC_ITEM));
-        assert!(rpg.track(sf_rpg::tracked::TrackCommand::Untrack), "`sf/quests`");
-        rpg.services.purses.insert(MILLER, Purse { gold: 137, last_restock: sf_rpg::GameTime { day: 2, minute: 615 } });
+        assert!(rpg.track(ol_rpg::tracked::TrackCommand::Untrack), "`sf/quests`");
+        rpg.services.purses.insert(MILLER, Purse { gold: 137, last_restock: ol_rpg::GameTime { day: 2, minute: 615 } });
     });
 
     // `mw/greetings`: a script sent the miller to talk to the player.
@@ -242,10 +242,10 @@ pub(crate) fn play(app: &mut App) {
         overlay.remove(PlacementId(0xF00 << 64 | 9));
         let crate_ = Placement {
             id: PlacementId(0xF00 << 64 | 0xA),
-            base: sf_world::RecordRef { kind: "MISC".into(), id: id("mill_crate") },
+            base: ol_world::RecordRef { kind: "MISC".into(), id: id("mill_crate") },
             model: None,
             transform: WorldTransform::from_pos(WorldPos::ORIGIN),
-            class: sf_world::PlacementClass::Dynamic,
+            class: ol_world::PlacementClass::Dynamic,
             flags: default(),
         };
         overlay.move_to(&crate_, &Location::new(valley(), feet), Quat::from_rotation_y(0.5));
@@ -263,11 +263,11 @@ pub(crate) fn play(app: &mut App) {
     surface.state.cells.entry(valley().as_str().into()).or_default().insert(IVec2::new(1, 2), CellSurface { snow: 0.5, ash: 0.25 });
 
     // `sf/map`: the mill found, the land about it uncovered.
-    w.resource_mut::<sf_map_bevy::MapMarks>().here = Some(sf_map_bevy::MapSpot { layer: valley_map(), at: MILL });
-    w.resource_mut::<sf_map_bevy::MapExplorers>().set(PlayerId::HOST, valley_map(), MILL);
+    w.resource_mut::<ol_map_bevy::MapMarks>().here = Some(ol_map_bevy::MapSpot { layer: valley_map(), at: MILL });
+    w.resource_mut::<ol_map_bevy::MapExplorers>().set(PlayerId::HOST, valley_map(), MILL);
 
     // `sf/ai`, `mw/ai_runs`, `mw/follow_ends`.
-    let now = sf_ai::GameTime { day: 3, minute: 600 };
+    let now = ol_ai::GameTime { day: 3, minute: 600 };
     let mut stack = DirectiveStack::new(MILLER, now);
     let walk = DirectiveSpec::new(DirectiveKind::GoTo(Location::new(valley(), feet)), DirectiveSource::Script);
     let told = stack.push(walk, now, &ModernPolicy, &mut Vec::new());
@@ -276,23 +276,23 @@ pub(crate) fn play(app: &mut App) {
     w.resource_mut::<AiRuns>().0.insert(MILLER, AiRun { done: false, last: Some(AiPackageKind::Travel) });
 
     // `sf/wildlife`: two of a herd killed, at different hours.
-    let missing = &mut w.resource_mut::<sf_wildlife_bevy::WildlifeLosses>().0;
+    let missing = &mut w.resource_mut::<ol_wildlife_bevy::WildlifeLosses>().0;
     for hour in [9, 17] {
         missing.lose(valley().as_str(), 12, 3 * 86_400_000 + hour * 3_600_000);
     }
 
     // `sf/crime`: a stolen sack, a chest picked open.
     let stolen = Taken { item: id("mill_sack"), owner: OwnerKey::Actor(MILLER), count: 2, day: 3, at: feet, currency: false, victim_dead: false };
-    assert!(w.get_resource_or_init::<sf_crime_bevy::StolenLedgers>().of_mut(PlayerId::HOST).record_taken(stolen));
+    assert!(w.get_resource_or_init::<ol_crime_bevy::StolenLedgers>().of_mut(PlayerId::HOST).record_taken(stolen));
     let lock = LockState { level: 40, locked: false, key: None, hp: 12, broken: true, impossible: false };
     let picked = ObjectLawSave { object: PlacementId(0xF00 << 64 | 0xC), lock: Some(lock), trap: Some(None), ownership: None };
-    w.get_resource_or_init::<sf_crime_bevy::ObjectLaws>().restore(vec![picked]);
+    w.get_resource_or_init::<ol_crime_bevy::ObjectLaws>().restore(vec![picked]);
 
     // `sf/character`, `sf/effects`: who, where, how, a skill used, a blow taken, a potion at work.
     w.insert_resource(PlayerIdentity { name: "Ansel".into(), race: id(test_records::RACE), female: true, class: id("miller"), birthsign: Some(id(test_records::SIGN)), ..PlayerIdentity::default() });
     w.resource_mut::<ActiveWorldspace>().0 = Some(valley());
     let (mut character, mut body) = w.query_filtered::<(&mut ActionCharacter, &mut ActionBody), With<PlayerBody>>().single_mut(w).unwrap();
-    character.state.lock = Some(sf_action::TargetId(77));
+    character.state.lock = Some(ol_action::TargetId(77));
     body.loco = Locomotion::new(feet, 1.25);
     body.loco.vertical_speed = -2.5;
     w.query::<&mut PlayerCamera>().single_mut(w).unwrap().set_view(ViewChoice::FirstPerson);
@@ -347,7 +347,7 @@ pub(crate) fn parts(world: &World) -> Parts {
     let path = world.resource::<SaveSession>().last_path.clone().expect("a save was written");
     let file = SaveFile::open(std::fs::read(&path).unwrap()).unwrap();
     assert_eq!(file.verify(), []);
-    let keys = file.entries().iter().map(|e| e.key.clone()).filter(|k| *k != sf_save_bevy::sf_save::meta_key());
+    let keys = file.entries().iter().map(|e| e.key.clone()).filter(|k| *k != ol_save_bevy::ol_save::meta_key());
     keys.map(|k| (k.clone(), file.raw(&k).unwrap())).collect()
 }
 

@@ -3,19 +3,19 @@
 //! part of `dev`; never in release builds: the endpoint is unauthenticated).
 //!
 //! Interactive runs only (`view`, `scene`), next to the live A/B keys
-//! ([`crate::live_ab`]). Port `BEVYRROWIND_BRP_PORT`, default
+//! ([`crate::live_ab`]). Port `SCRIB_BRP_PORT`, default
 //! [`DEFAULT_PORT`] (Ovid uses Bevy's 15702 on the same machine); shown in
 //! the window title. Besides Bevy's built-in methods (`world.query`,
 //! `world.mutate_components`, ... on reflected types) and `bevy_brp_extras`
 //! (screenshot, keys, mouse, frame-time diagnostics), the game publishes
 //! these agent tools (`brp_list_agent_tools`, then `brp_execute`):
 //!
-//! - `bevyrrowind/status`: scene, hour, calendar date and clock, A/B switches, camera as a
+//! - `scrib/status`: scene, hour, calendar date and clock, A/B switches, camera as a
 //!   `--camera` string, and whether loading has settled (poll it before a
 //!   screenshot).
-//! - `bevyrrowind/set`: any of switches, hour, whole days, clock, cloud preset, camera;
+//! - `scrib/set`: any of switches, hour, whole days, clock, cloud preset, camera;
 //!   answers with the new status.
-//! - `bevyrrowind/console`: runs a dev-console line (as a script would: not echoed, not in
+//! - `scrib/console`: runs a dev-console line (as a script would: not echoed, not in
 //!   the history) and answers with the console log's tail; a command's output shows on the
 //!   next call.
 //!
@@ -30,26 +30,26 @@ use bevy_brp_extras::{AgentTool, AppAgentToolExt, BrpExtrasPlugin, PortDisplay};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use sf_calendar::CalendarView;
-use sf_sky_bevy::{GameClock, SkyConfig};
+use ol_calendar::CalendarView;
+use ol_sky_bevy::{GameClock, SkyConfig};
 
 use crate::live_ab::{LiveAb, Switch, Switches};
 
-/// Bevyrrowind's BRP port unless `BEVYRROWIND_BRP_PORT` says otherwise.
+/// Scrib's BRP port unless `SCRIB_BRP_PORT` says otherwise.
 pub const DEFAULT_PORT: u16 = 15712;
 
-const STATUS: &str = "bevyrrowind/status";
-const SET: &str = "bevyrrowind/set";
-const CONSOLE: &str = "bevyrrowind/console";
+const STATUS: &str = "scrib/status";
+const SET: &str = "scrib/set";
+const CONSOLE: &str = "scrib/console";
 
 /// Adds BRP, the extras and the game's agent tools.
 pub fn add(app: &mut App) {
-    let port = std::env::var("BEVYRROWIND_BRP_PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(DEFAULT_PORT);
+    let port = std::env::var("SCRIB_BRP_PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(DEFAULT_PORT);
     app.add_plugins(RemotePlugin::default().with_method_main(STATUS, status).with_method_main(SET, set).with_method_main(CONSOLE, console))
         .add_plugins(BrpExtrasPlugin::with_port(port).port_in_title(PortDisplay::Always))
         .register_agent_tool(
             AgentTool::new(
-                "bevyrrowind_status",
+                "scrib_status",
                 STATUS,
                 "Scene, hour, calendar date and clock, A/B switches (null: not in this run), camera as a `--camera` \
                  string (world meters, eye then target), and `ready` (streaming and assets settled; \
@@ -59,7 +59,7 @@ pub fn add(app: &mut App) {
         )
         .register_agent_tool(
             AgentTool::new(
-                "bevyrrowind_set",
+                "scrib_set",
                 SET,
                 "Set any of: A/B switches by name, hour (0-24), days (whole days to move the clock, keeping                  the hour; negative goes back, stopping at day 0), clock paused, time-lapse, cloud preset \
                  (exterior genus name, e.g. clear, fair, overcast, storm), camera (`--camera` string). \
@@ -70,7 +70,7 @@ pub fn add(app: &mut App) {
         )
         .register_agent_tool(
             AgentTool::new(
-                "bevyrrowind_console",
+                "scrib_console",
                 CONSOLE,
                 "Run a dev-console line (optional) and return the last `tail` lines of the console log \
                  (default 40). The line runs on the next frame: call again without `line` to read its output.",
@@ -80,7 +80,7 @@ pub fn add(app: &mut App) {
         );
 }
 
-/// `bevyrrowind/console`'s parameters.
+/// `scrib/console`'s parameters.
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 struct ConsoleCall {
@@ -90,7 +90,7 @@ struct ConsoleCall {
     tail: Option<usize>,
 }
 
-/// `bevyrrowind/console`'s answer.
+/// `scrib/console`'s answer.
 #[derive(Serialize, JsonSchema)]
 struct ConsoleTail {
     /// The console log's last lines, oldest first (as they stood before `line` ran).
@@ -103,8 +103,8 @@ const CONSOLE_TAIL: usize = 40;
 
 fn console(
     In(params): In<Option<Value>>,
-    log: Option<Res<sf_console_bevy::DevConsole>>,
-    mut submit: MessageWriter<sf_console_bevy::ConsoleSubmit>,
+    log: Option<Res<ol_console_bevy::DevConsole>>,
+    mut submit: MessageWriter<ol_console_bevy::ConsoleSubmit>,
 ) -> BrpResult {
     let params: ConsoleCall = serde_json::from_value(params.unwrap_or(Value::Null)).map_err(invalid)?;
     let Some(log) = log else { return Err(invalid("no dev console in this run")) };
@@ -112,12 +112,12 @@ fn console(
     let tail = params.tail.unwrap_or(CONSOLE_TAIL).min(all.len());
     let lines = all[all.len() - tail..].to_vec();
     if let Some(line) = params.line {
-        submit.write(sf_console_bevy::ConsoleSubmit::exec(line));
+        submit.write(ol_console_bevy::ConsoleSubmit::exec(line));
     }
     to_value(&ConsoleTail { lines })
 }
 
-/// `bevyrrowind/status`'s answer.
+/// `scrib/status`'s answer.
 #[derive(Serialize, JsonSchema)]
 struct Status {
     /// The `scenes.ron` entry, if the run is a scene.
@@ -140,7 +140,7 @@ struct Status {
     weather: Option<mw_environment_bevy::weather::LiveWeather>,
 }
 
-/// `bevyrrowind/set`'s parameters; absent fields stay as they are.
+/// `scrib/set`'s parameters; absent fields stay as they are.
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 struct Set {
@@ -211,7 +211,7 @@ fn set(
         .as_deref()
         .map(|name| match name {
             "weather" | "auto" => Ok(None),
-            _ => sf_atmos_bevy::sf_atmos::CloudPreset::parse(name).map(Some).ok_or_else(|| invalid(format!("unknown cloud genus {name:?}"))),
+            _ => ol_atmos_bevy::ol_atmos::CloudPreset::parse(name).map(Some).ok_or_else(|| invalid(format!("unknown cloud genus {name:?}"))),
         })
         .transpose()?;
     let weather = params
@@ -333,7 +333,7 @@ mod tests {
     #[test]
     fn set_days_moves_the_clock_by_whole_days() {
         let view = crate::console::tests::tamrielic();
-        let config = SkyConfig(sf_sky_bevy::sf_sky::SkySettings::default());
+        let config = SkyConfig(ol_sky_bevy::ol_sky::SkySettings::default());
         let start = view.start_instant();
         let mut clock = GameClock::new(start, 30.0);
         let params = |v: Value| serde_json::from_value::<Set>(v).unwrap();

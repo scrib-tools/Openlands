@@ -12,16 +12,16 @@ use bevy_time::{Fixed, Time, TimePlugin, TimeUpdateStrategy};
 use mw_game_core::player::{HOST_KEY, PlayerBody};
 use mw_player_bevy::combat::{NextSpell, ReadiedCast};
 use mw_scripts_bevy::{ActivePlacement, ActivePlacements};
-use sf_action::TagId;
-use sf_combat_bevy::{CastCue, CastMoment};
-use sf_effects_bevy::sf_effects::{CastFailReason, EffectOp};
-use sf_effects_bevy::{EffectCommand, Effects};
-use sf_sky_bevy::GameClock;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{Attrs, Loadout, PlayerId, StackId};
-use sf_stats_bevy::sf_stats::{CauseKind, StatOp};
-use sf_stats_bevy::{StatCommand, StatTableRes};
-use sf_tunables_bevy::Tunables;
+use ol_action::TagId;
+use ol_combat_bevy::{CastCue, CastMoment};
+use ol_effects_bevy::ol_effects::{CastFailReason, EffectOp};
+use ol_effects_bevy::{EffectCommand, Effects};
+use ol_sky_bevy::GameClock;
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{Attrs, Loadout, PlayerId, StackId};
+use ol_stats_bevy::ol_stats::{CauseKind, StatOp};
+use ol_stats_bevy::{StatCommand, StatTableRes};
+use ol_tunables_bevy::Tunables;
 use tes3::esp::{
     AttributeId2, Book, Clothing, ClothingData, ClothingType, Effect, EffectId2, EffectRange, EnchantType, Enchanting, EnchantingData, SkillId2,
 };
@@ -75,13 +75,13 @@ pub(crate) fn add_bag(app: &mut App, db: Arc<RecordDb>) {
     app.insert_resource(Rpg::new(db.clone()).expect("rpg host")).insert_resource(ItemRecords(db.clone()));
     crate::created::add(app, db);
     crate::item_use::add(app);
-    app.insert_resource(sf_world_bevy::WorldOverlay::default());
+    app.insert_resource(ol_world_bevy::WorldOverlay::default());
 }
 
 /// Where the player stands.
 pub(crate) fn stand(app: &mut App) -> Entity {
-    let at = sf_coords::WorldPos::ORIGIN;
-    let stands = sf_action_bevy::ActionBody::new(sf_controller::Locomotion::new(at, 0.0), sf_controller::MoverParams::default(), at);
+    let at = ol_coords::WorldPos::ORIGIN;
+    let stands = ol_action_bevy::ActionBody::new(ol_controller::Locomotion::new(at, 0.0), ol_controller::MoverParams::default(), at);
     app.world_mut().spawn((PlayerBody, stands)).id()
 }
 
@@ -106,7 +106,7 @@ fn rig(on: bool) -> Rig {
         .insert_resource(clock);
     crate::stats::add(&mut app, Some(db.clone()));
     add_bag(&mut app, db);
-    app.init_resource::<ActivePlacements>().init_resource::<sf_world_bevy::PlacementSpawners>();
+    app.init_resource::<ActivePlacements>().init_resource::<ol_world_bevy::PlacementSpawners>();
     app.add_message::<TakeRequest>().add_message::<crate::inventory::ItemsTaken>().add_message::<crate::inventory::ContainerOpened>();
     app.add_systems(bevy_app::Update, apply_takes);
     app.update();
@@ -217,7 +217,7 @@ fn charge_comes_back_minute_by_minute_while_playing() {
     r.cast();
     let spent = r.charge(ring).expect("spent");
     let advance = |time: Res<Time<Fixed>>, mut clock: ResMut<GameClock>| clock.advance(time.delta());
-    r.app.add_systems(bevy_app::FixedUpdate, advance.in_set(sf_sky_bevy::SkySystems::Clock));
+    r.app.add_systems(bevy_app::FixedUpdate, advance.in_set(ol_sky_bevy::SkySystems::Clock));
     r.app.world_mut().resource_mut::<GameClock>().paused = false;
     let mut seen = vec![spent];
     // 10 s of play at 60 ticks a second, and a few ticks for the first minute's start.
@@ -257,7 +257,7 @@ fn a_ring_enchanted_in_play_is_cast_and_spent() {
     assert_eq!((r.strength(), r.charge(ring)), (base + 13.0, Some(MAX - cost)));
     r.wait(24 * 60);
     assert_eq!(r.charge(ring), None, "it refills");
-    crate::created::replace(r.app.world_mut(), sf_save_bevy::sections::RecordOverlay::default());
+    crate::created::replace(r.app.world_mut(), ol_save_bevy::sections::RecordOverlay::default());
     r.run();
     assert_eq!((r.item(), r.variant()), (None, None), "another game's records");
 }
@@ -343,13 +343,13 @@ fn a_dropped_ring_comes_back_with_its_charge() {
     r.pick(ring);
     r.cast();
     let left = r.charge(ring);
-    let ws = sf_world::WorldspaceId::new("test");
-    let lies = crate::item_drop::drop_stack(r.app.world_mut(), ring, 1, &ws, sf_coords::WorldTransform::IDENTITY).expect("dropped");
+    let ws = ol_world::WorldspaceId::new("test");
+    let lies = crate::item_drop::drop_stack(r.app.world_mut(), ring, 1, &ws, ol_coords::WorldTransform::IDENTITY).expect("dropped");
     r.run();
     assert_eq!((r.bag().count(&RecordId::new(RING)), r.item(), r.variant()), (0, None, None));
     // The streaming would show it: here it is active by hand.
-    let shown = r.app.world().resource::<sf_world_bevy::WorldOverlay>().0.read().unwrap().placed(lies).expect("lies there").1.clone();
-    let placement = sf_world::IndexedPlacement { placement: shown.clone(), radius: 0.0 };
+    let shown = r.app.world().resource::<ol_world_bevy::WorldOverlay>().0.read().unwrap().placed(lies).expect("lies there").1.clone();
+    let placement = ol_world::IndexedPlacement { placement: shown.clone(), radius: 0.0 };
     let entry = ActivePlacement { placement, worldspace: ws, cell: bevy_math::IVec3::ZERO, cell_entity: Entity::PLACEHOLDER };
     r.app.world_mut().resource_mut::<ActivePlacements>().0.insert(lies, entry);
     r.app.world_mut().write_message(TakeRequest { player: PlayerId::HOST, target: lies, record: RecordId::new(RING), kind: TakeKind::Item });

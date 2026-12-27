@@ -4,9 +4,9 @@
 use std::collections::HashMap;
 
 use glam::{DVec2, UVec2};
-use sf_coords::WorldPos;
-use sf_records::RecordId;
-use sf_world::{Fingerprint, WorldspaceId};
+use ol_coords::WorldPos;
+use ol_records::RecordId;
+use ol_world::{Fingerprint, WorldspaceId};
 
 use crate::TerrainError;
 use crate::layers::LayerId;
@@ -30,7 +30,7 @@ pub struct SourceTileInfo {
 }
 
 /// Adapter side (Bevy-free). Adapters hand it to the terrain bake directly
-/// (`sf_world` doesn't depend on `sf_terrain`).
+/// (`ol_world` doesn't depend on `ol_terrain`).
 pub trait TerrainSource: Send + Sync {
     /// Every source tile of the worldspace, in a stable order.
     fn tiles(&self, ws: &WorldspaceId, out: &mut dyn FnMut(SourceTileInfo));

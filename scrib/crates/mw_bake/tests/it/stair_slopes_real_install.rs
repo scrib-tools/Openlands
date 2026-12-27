@@ -8,9 +8,9 @@ use std::collections::BTreeMap;
 
 use mw_bake::nav::base_classes;
 use mw_install::MorrowindInstall;
-use sf_bake::Store;
-use sf_controller::CollisionMesh;
-use sf_controller::steps::COLLISION_COOK;
+use ol_bake::Store;
+use ol_controller::CollisionMesh;
+use ol_controller::steps::COLLISION_COOK;
 
 #[test]
 #[ignore = "measurement: needs a Morrowind install and its last bake"]
@@ -19,7 +19,7 @@ fn slopes_of_placed_stairs() {
     let (install, _) = MorrowindInstall::detect(explicit.as_deref()).expect("Morrowind install");
     let store = Store::open(mw_bake::default_cache_root().expect("cache root")).expect("store");
     let manifest = store.load_manifest(&mw_bake::profile_name(&install)).expect("manifest");
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).expect("vfs").vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).expect("vfs").vfs;
     let content = mw_records::load(&vfs, &install.game_files()).expect("records");
     let source = mw_world::MwWorldSource::build(&content.db, &mw_world::SourceOptions::default());
     let wanted = std::env::var("STAIRS").unwrap_or_else(|_| "stair".into());

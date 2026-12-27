@@ -25,7 +25,7 @@ pub fn extract_dlss<F: DlssFeature>(
             entity_commands.insert(dlss.as_deref().unwrap().clone());
             dlss.as_mut().unwrap().reset = false;
         } else if cleanup_query.get(entity) == Ok(true) {
-            // superfargoth patch (bevyengine/bevy#26211): `DlssExposure`.
+            // openlands patch (bevyengine/bevy#26211): `DlssExposure`.
             entity_commands.remove::<(
                 Dlss<F>,
                 DlssRenderContext<F>,

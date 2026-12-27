@@ -11,13 +11,13 @@ use bevy_app::App;
 use bevy_ecs::prelude::*;
 use bevy_math::{IVec3, Vec3};
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_physics::cook::{FitSettings, fit_render};
-use sf_physics::{BodyDesc, BodyId, BodyKind, Layer, ShapeRef};
-use sf_physics::HolderLimits;
-use sf_world::{Delta, IndexedPlacement, Partition, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, ResetClass, WorldspaceId};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_physics::cook::{FitSettings, fit_render};
+use ol_physics::{BodyDesc, BodyId, BodyKind, Layer, ShapeRef};
+use ol_physics::HolderLimits;
+use ol_world::{Delta, IndexedPlacement, Partition, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, ResetClass, WorldspaceId};
 use bevy_transform::components::Transform;
-use sf_world_bevy::{ActivateCx, ActiveWorldspace, OverlayReset, PlacementSpawner, Rehomed, SpawnCx, WorldOverlay};
+use ol_world_bevy::{ActivateCx, ActiveWorldspace, OverlayReset, PlacementSpawner, Rehomed, SpawnCx, WorldOverlay};
 
 use crate::stream::{ItemCrossing, item_crossings, rehome_found_items};
 use crate::{CarryInput, Holder, ItemBody, ItemContent, ItemMotion, ItemPivot, Physics, PhysicsBodySource, PhysicsHook, PhysicsPlugin, PhysicsShapeSource, PhysicsStreaming, SMALL_STATE_OWNER, STATE_OWNER};
@@ -45,7 +45,7 @@ impl ItemContent for Items {
     }
 }
 
-fn cube() -> Arc<sf_physics::BodyShape> {
+fn cube() -> Arc<ol_physics::BodyShape> {
     let h = 0.1;
     let p: Vec<Vec3> = (0..8)
         .map(|i| Vec3::new(if i & 1 == 0 { -h } else { h }, if i & 2 == 0 { -h } else { h }, if i & 4 == 0 { -h } else { h }))
@@ -79,7 +79,7 @@ fn item() -> IndexedPlacement {
         placement: Placement {
             id: ID,
             base: RecordRef::new("MISC", "cube"),
-            model: Some(sf_vfs::VfsPath::new("cube.nif").unwrap()),
+            model: Some(ol_vfs::VfsPath::new("cube.nif").unwrap()),
             transform: WorldTransform { pos: base().offset(Vec3::new(0.0, 1.0, 0.0)), ..WorldTransform::IDENTITY },
             class: PlacementClass::Dynamic,
             flags: PlacementFlags::empty(),
@@ -385,7 +385,7 @@ fn a_held_item_saves_on_the_ground_under_its_holder() {
     let cell = app.world_mut().spawn_empty().id();
     let b = activate(&mut app, &ws, &hook(), cell);
     // A camera 1 m behind the item (+z), at its height, looking along -z at it.
-    let (cell, t) = sf_world_bevy::to_grid(item().placement.transform.pos.offset(Vec3::new(0.0, 0.0, 1.0)));
+    let (cell, t) = ol_world_bevy::to_grid(item().placement.transform.pos.offset(Vec3::new(0.0, 0.0, 1.0)));
     let cam = app.world_mut().spawn((Holder::new(HolderLimits::default()), cell, t)).id();
     run(&mut app, 3);
     app.world_mut().write_message(CarryInput::Grab(cam));
@@ -419,7 +419,7 @@ fn a_hidden_item_gets_no_body() {
 }
 
 /// A stick of 0.7 m along Z, 2 cm thick, its origin in the middle.
-fn stick() -> Arc<sf_physics::BodyShape> {
+fn stick() -> Arc<ol_physics::BodyShape> {
     let (h, l) = (0.01, 0.35);
     let p: Vec<Vec3> = (0..8)
         .map(|i| Vec3::new(if i & 1 == 0 { -h } else { h }, if i & 2 == 0 { -h } else { h }, if i & 4 == 0 { -l } else { l }))

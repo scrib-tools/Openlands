@@ -1,5 +1,5 @@
-//! A model's particle emitters on the GPU system (`superfargoth/docs/specs/particles.md`, "Standing"): [`convert`] says one as an
-//! effect of [`sf_fx`], [`StandingFx`] burns it at the particle node. `mw.particles.gpu` picks the path, live; what the effects
+//! A model's particle emitters on the GPU system (`openlands/docs/specs/particles.md`, "Standing"): [`convert`] says one as an
+//! effect of [`ol_fx`], [`StandingFx`] burns it at the particle node. `mw.particles.gpu` picks the path, live; what the effects
 //! cannot say ([`Refusal`]) stays on the CPU ([`crate::particles`]) either way. With `mw.particles.stand_ins` an effect of the records
 //! burns in place of those that a record knows by their picture ([`Modern`]).
 
@@ -11,10 +11,10 @@ use bevy::math::Affine3A;
 use bevy::prelude::*;
 use mw_nif::anim::{Curve, Timing};
 use mw_nif::particles::{EmitFrom, Modifier, ParticleSystem};
-use sf_emitters::Terms;
-use sf_fx::{Blend, EffectDef, EmitterDef, Facing, FxSource, Library, Light, Shape, Spawn, StandIn, StandIns, StandingFx, StandingFxRuns};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_tunables_bevy::sf_tunables::{Def, Group, Source, Unit, def};
+use ol_emitters::Terms;
+use ol_fx::{Blend, EffectDef, EmitterDef, Facing, FxSource, Library, Light, Shape, Spawn, StandIn, StandIns, StandingFx, StandingFxRuns};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_tunables_bevy::ol_tunables::{Def, Group, Source, Unit, def};
 
 use crate::animation::{NifAnimation, animated_materials};
 use crate::particles::{Flame, ParticleInstance, ParticlesStarted};

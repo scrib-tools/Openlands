@@ -37,11 +37,11 @@ use std::collections::BTreeMap;
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
-use sf_ids::clock::{MS_PER_SECOND, hours_ms};
-use sf_ids::{ActorKey, GameInstant};
-use sf_records::RecordId;
-use sf_rpg::GameTime;
-use sf_world::{Location, PlacementId};
+use ol_ids::clock::{MS_PER_SECOND, hours_ms};
+use ol_ids::{ActorKey, GameInstant};
+use ol_records::RecordId;
+use ol_rpg::GameTime;
+use ol_world::{Location, PlacementId};
 
 use crate::directive::{DirectiveDone, DirectiveKind, DirectiveSource, DirectiveStack, MAX_REACTIONS, StackPolicy};
 use crate::ids::DirectiveId;

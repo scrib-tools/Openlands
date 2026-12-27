@@ -1,8 +1,8 @@
 //! The CPU twin of the shader's `sea_at`: a port of Swash `src/ocean/seaSample.ts` (`SEA_WGSL`) at `339d120` (MIT), in
 //! `f32` as the GPU computes it, line by line. One function for the rim of the solver (`continuity`) and the open sea the
 //! material draws, so the two agree at the seam by construction (`seaSample.ts:1-12`). The WESL copy is
-//! `sf_shore_bevy/src/shaders/shore_sea.wesl`; the tests hold the two to Swash's CPU `elevation`. The port itself lives in
-//! [`sf_water::local_swell`] (shared with the CPU water query around a shore square, S3b); this module re-exports it for
+//! `ol_shore_bevy/src/shaders/shore_sea.wesl`; the tests hold the two to Swash's CPU `elevation`. The port itself lives in
+//! [`ol_water::local_swell`] (shared with the CPU water query around a shore square, S3b); this module re-exports it for
 //! the solver's rim.
 //!
 //! Changes from Swash: `DOMAIN_SIZE`, `SHELF_DEPTH`, `FAR_DEPTH` come from [`SeaShape`] (the level's square and its
@@ -91,8 +91,8 @@ pub fn swell_shape(height: f32, k: f32, depth: f32) -> ([f32; 3], [f32; 3]) {
 }
 
 /// The sea at local `xz` seen with a footprint of `footprint` metres (0 for the solver) (`sea_at`, `seaSample.ts:82-168`),
-/// the port in `sf_water::local_swell` (shared with the CPU water query around a shore square, S3b).
+/// the port in `ol_water::local_swell` (shared with the CPU water query around a shore square, S3b).
 pub fn sea_at(u: &SeaState, shape: &SeaShape, xz: [f32; 2], footprint: f32) -> SeaSample {
-    let s = sf_water::local_swell::sea_at(shape.domain, shape.shelf, shape.far, u.reach, u.heading, &u.wave, &u.amp, xz, footprint);
+    let s = ol_water::local_swell::sea_at(shape.domain, shape.shelf, shape.far, u.reach, u.heading, &u.wave, &u.amp, xz, footprint);
     SeaSample { height: s.height, slope: s.slope, lost: s.lost, velocity: s.velocity }
 }

@@ -1,12 +1,12 @@
-# Interaction adapter: Morrowind furniture, crates, beds, mounts and travel on `sf_interaction`
+# Interaction adapter: Morrowind furniture, crates, beds, mounts and travel on `ol_interaction`
 
 Status: design 2026-11-11 (ROADMAP 3.11), revised 2026-11-26 (IN29); IN32a core built 2026-11-26 (`mw_interaction`:
 kinds, defs, activation table; not wired yet). Framework:
-[interaction.md](../../../superfargoth/docs/specs/interaction.md),
-[world rules](../../../superfargoth/docs/specs/interaction-world-rules.md),
-[destruction](../../../superfargoth/docs/specs/interaction-destruction.md); lane:
+[interaction.md](../../../openlands/docs/specs/interaction.md),
+[world rules](../../../openlands/docs/specs/interaction-world-rules.md),
+[destruction](../../../openlands/docs/specs/interaction-destruction.md); lane:
 [interaction roadmap](../../../docs/roadmaps/interaction.md); research:
-[world-interactivity-2026-11-11](../../../superfargoth/docs/research/world-interactivity-2026-11-11.md). Related:
+[world-interactivity-2026-11-11](../../../openlands/docs/research/world-interactivity-2026-11-11.md). Related:
 [motion-generation.md](motion-generation.md) (MG4 census, clips), [ai-adapter.md](ai-adapter.md) (AIWander, anchors),
 [physics-adapter.md](physics-adapter.md) (pick vs grab, ownership), [crime-adapter.md](crime-adapter.md) (offences),
 [services-adapter.md](services-adapter.md) (travel), [scripting-adapter.md](scripting-adapter.md) (DQ-6),
@@ -24,7 +24,7 @@ furniture inert, nothing breaks, nothing burns, lamps stay as placed, travel fad
 ## Activation per record class (IN32 registers these as default verbs)
 
 Today `mw_player_bevy::activatable` (`src/lib.rs:798`) gives the focus a name and prompt verb, the key writes
-`Activated` (`sf_script_bevy/src/lib.rs:66`), and default actions read the unhandled `ActivationOutcome` (doors
+`Activated` (`ol_script_bevy/src/lib.rs:66`), and default actions read the unhandled `ActivationOutcome` (doors
 `mw_doors_bevy`, talk `mw_rpg_bevy/src/dialogue.rs`, take/open `mw_rpg_bevy/src/inventory.rs:235`). IN32 moves each
 onto the contract (interaction.md "Activation contract"), behaviour unchanged. Crime's lock and trap gate runs first
 (crime.md decision 8; a key unlocks and disarms, a trap fires: `door.cpp:143-180`, `container.cpp:152-200`); OpenMW's
@@ -55,7 +55,7 @@ to `pick` (`probe`), IN33. Rows in focus order (files in `mwclass/` unless named
   the gates (contract step 7).
 - **Prompts.** Statics have no name and no tooltip in vanilla (`hasToolTip`); the adapter gives seat slots a
   verb-only prompt ("Sit", owner Q5), off in Classic. Several uses of one object are verbs in the hold list.
-- **Contextual actions (IN47, BG-41;** `superfargoth/docs/specs/interaction-actions.md`**).** Carryable `LIGH`: lit
+- **Contextual actions (IN47, BG-41;** `openlands/docs/specs/interaction-actions.md`**).** Carryable `LIGH`: lit
   `E Take` + `Q Snuff`, unlit `E Take` + `Q Relight`; hold `E` lists them, bash last on a locked object (once IN37c1-c2 offer it). The adapter's `CommitRules`
   give take `Commit::IfOwned` (vanilla counts taking an owned item as theft): an owned candle is `E Snuff` + `Q Take` with the
   hold ring; an owned def-less item (Census office) is `Q Take` with the ring and nothing on `E`.
@@ -90,16 +90,16 @@ As built (IN32a-IN32c2, IN33c1-IN33d, 2026-11-26): [archive/interaction-adapter-
 
 ## Defs from data (IN48)
 
-The game side of superfargoth's [interaction-data.md](../../../superfargoth/docs/specs/interaction-data.md): mod files
+The game side of openlands's [interaction-data.md](../../../openlands/docs/specs/interaction-data.md): mod files
 add, patch or remove uses over the defs this adapter builds. Nothing here changes a ported rule; the data layers sit
 on top of the code defaults.
 - **Kinds**: `mw_mods` `ContentAdapter::register_kinds` (`mw_mods/src/lib.rs:465`) calls
-  `sf_interaction::data::register_kinds` beside `sf_calendar`'s and `sf_ai`'s. The builtin mod `mw`'s base data is
-  `bevyrrowind/base/records/interaction.ron` in `bevyrrowind/base/records/` (`lib.rs:79`): the `sf.interact.verb` records for the
+  `ol_interaction::data::register_kinds` beside `ol_calendar`'s and `ol_ai`'s. The builtin mod `mw`'s base data is
+  `scrib/base/records/interaction.ron` in `scrib/base/records/` (`lib.rs:79`): the `sf.interact.verb` records for the
   verbs no `activation::ROWS` row names, and no def layers today (every vanilla def is generated: measured census
   furniture, per-record lights, doors and breakables), so a mod's `patch` of a vanilla record's layer needs that mod
   (or one before it) to `define` the layer first; the modder page says so.
-- **Facts** each hook passes: `record` = `placement.base.id` (`RecordId::new` lowercases, `sf_records/src/id.rs:14-19`),
+- **Facts** each hook passes: `record` = `placement.base.id` (`RecordId::new` lowercases, `ol_records/src/id.rs:14-19`),
   `model` = `placement.model` (VFS path), `class` = `TagId::of` the lowercased `placement.base.kind`, which holds the
   record's TES3 tag (`mw_world/src/source.rs:336`): `"stat"`, `"acti"`, `"cont"`, `"door"`, `"ligh"`, `"misc"`, ..., so
   a binding writes `class: Some("cont")`. The furniture hook wraps the `Static`, `ACTIVATOR`, `CONTAINER` and
@@ -120,7 +120,7 @@ on top of the code defaults.
 - **Dev reload**: the host (`mw_exterior_bevy/src/exterior.rs` `reload_interaction_data`) calls
   `mw_interaction_bevy::data::rebuild` when `LiveRecords` changes (a record hot reload; `mw_boot_bevy` does not depend
   on the interaction crates), and `data::insert_records` once at load.
-- **IN48e example** (`mw_mods/data/examples/interact_example.ron`, not in `bevyrrowind/base/records/`): the modder page's file with
+- **IN48e example** (`mw_mods/data/examples/interact_example.ron`, not in `scrib/base/records/`): the modder page's file with
   real ids, a `read_sign` verb on the signposts (`prefix: Some("furn_de_signpost")`: the four `STAT`s
   `furn_de_signpost_01` .. `_04` in Morrowind.esm, checked 2026-11-29; there is no `ex_signpost`; `active_signpost_01`,
   `_02` are `ACTI`s and are left to their scripts) and a candle without `take` (`light_com_candle_01_64`, a carryable `LIGH` in Arrille's Tradehouse; `_06` is not carryable, so has no `take`; a
@@ -197,7 +197,7 @@ them), including an emitter that starts after the anchor (`Added`, a reload snuf
 **Noise** (IN18): the host emitter (`mw_walkers_bevy/src/noise_emitters.rs`) maps `InteractionNoise` one to one onto
 `NoiseEvent` (`maker` → `PerceptTarget`) and owns the `TagId` → `NoiseKindId` table, beside `KIND_NAMES` /
 `PlayerNoiseKinds`: `impact.<material>`, `drop`, `throw`, `break.<material>`, `door`, `bash`, `fire` (pick, trap and forced-lock
-noise: crime emits it, `sf_crime_bevy`, crime-locks.md).
+noise: crime emits it, `ol_crime_bevy`, crime-locks.md).
 
 ## Breakables (IN38; bash IN37)
 
@@ -241,7 +241,7 @@ it gone without an error (the MWScript port's job; OpenMW aborts a script on a m
 
 ## Bashing (IN37c)
 
-The game side of interaction-destruction.md "Bashing (IN37)": the shell (`sf_interaction_bevy/src/bash.rs`, IN37b)
+The game side of interaction-destruction.md "Bashing (IN37)": the shell (`ol_interaction_bevy/src/bash.rs`, IN37b)
 queues and lands blows; this section says who fills its two inputs, which defs offer `bash`, and what each `Bashed`
 does to the basher and the contents. Bevy, crate and industry checks are IN37-S's (that section's table and [1]-[2]);
 nothing new is reused or invented here. Modern only: `mw.rules.interaction.bash` (bool, default on, Owner "modern
@@ -265,7 +265,7 @@ escalation, crime-locks.md). `with_bash(def)` appends it; it goes on every non-o
   `ContainerFlags::ORGANIC`, read from the record db as `breakable.rs:114` does; `mw_rpg_bevy::inventory::is_organic`
   reads the same flag but is out of this crate's reach) get none.
 - Any door or container, not just refs with a CELL `lock_level`: MWScript `Lock` can lock any of them, and the
-  `requires` hides the verb while unlocked. **`locked` is crime's tag** (`sf_crime_bevy` mirrors `LockState` into
+  `requires` hides the verb while unlocked. **`locked` is crime's tag** (`ol_crime_bevy` mirrors `LockState` into
   `InteractionStateTags`, crime-locks.md "The gate", LW6, not built): IN37c never sets it, its tests set it by hand,
   and live play waits for LW6 (destruction "Live play needs crime LW6"). No owner check until then.
 - **Live play also needs two rows outside IN37c** (review): (1) the game's **hold-list choice**: `input.rs`
@@ -273,7 +273,7 @@ escalation, crime-locks.md). `with_bash(def)` appends it; it goes on every non-o
   only ever the best verb (`open`) and `bash` is never chosen; the framework's hold list (`focus.rs`, IN31b2) is built,
   the game's input and prompt for it are not (no row yet: the next PLAN adds one). (2) **Combat prop hits** for the
   shell's Hits path: no game crate writes `PropDamage` today. IN37c's tests write `UseApproved` / `PropDamage` by hand.
-- **Scripts** (review): every `Activated`, a `bash` one included, reaches the script slot (`sf_script_bevy`
+- **Scripts** (review): every `Activated`, a `bash` one included, reaches the script slot (`ol_script_bevy`
   `update_slot`). MWScript `OnActivate` (`script_uses.rs` `classic_use`) hears no `bash`, nor another verb of ours
   (Morrowind has no bash; a quest door's script must not run on a blow). Scripting-adapter's row, noted here.
 - **Material.** The shell's threshold reads `def.material`. `bash_def` and the door def take `material::classify(base)`
@@ -293,7 +293,7 @@ it, no `sync_sit`-style re-index; `BashBlows` follows the switch next frame, so 
 
 **`BashBlows`** (`blow(&BlowFacts, &BashParams) -> Blow`, pure). The shell's closure cannot read the world, so a game
 system in `mw_rpg_bevy/src/bash.rs` (`Update`, `.before(BashSystems::Press)`; review: the one game crate that sees the
-sheet, the player's loadout and the GMSTs; it reads readiness through `sf_character_bevy`, so no new crate edge)
+sheet, the player's loadout and the GMSTs; it reads readiness through `ol_character_bevy`, so no new crate edge)
 recomputes the host player's blow each frame and, when it differs from
 the last, replaces `BashBlows` with a closure returning it for `PLAYER_USER` and `None` for anyone else (NPC bashing is
 the AI lane's, later). `BlowFacts { strength, drawn, weapon: Option<(WeaponType, best_max, condition, max_condition)>,
@@ -302,7 +302,7 @@ str_base, str_mult }`:
   `adjustWeaponDamage`, the same term as combat-adapter.md "Physical packet"; 1.0 at Strength 50 with 0.5 / 0.1, U:
   the vanilla values not read from Morrowind.esm here; `MwGmst` gains the two plus `fWeaponDamageMult`). Strength is
   the sheet's modified value (`Stats` view `modified`, `PlayerCharacter`).
-- **Armed** when the `PlayerAvatar`'s `CharacterReadiness` (`sf_character_bevy` `held.rs:53`, written each frame
+- **Armed** when the `PlayerAvatar`'s `CharacterReadiness` (`ol_character_bevy` `held.rs:53`, written each frame
   from the body's `Stance` by `mw_player_bevy` `show_stance`) is `Drawn`, and the player's loadout slot
   `MwSlot::CarriedRight` (`rpg.state.pc.loadout.slot(MwSlot::CarriedRight.id())`, `mw_rpg_bevy::dialogue::Rpg`) holds
   a melee `WEAP` (not bow, crossbow, thrown, arrow, bolt) with condition > 0: `force = best_max x condition /
@@ -326,12 +326,12 @@ the heaviest game crate on its build path; review: no cycle forbids it). Only `c
 host player:
 - `self_damage > 0`: the player `Stats` (on `PlayerCharacter`) `Stats::apply` one `StatOp::PoolAdjust { pool: health,
   delta: -min(self_damage, current), below_zero: false, above_max: false }` with a `CauseKind::Rules` cause, its
-  events into `PendingStatEvents` (`sf_stats_bevy`): punching a door hurts and takes the last health too, a death as from
+  events into `PendingStatEvents` (`ol_stats_bevy`): punching a door hurts and takes the last health too, a death as from
   a fall (owner 2026-12-26; it stopped at 1 before).
 - `weapon_wear > 0`: the `CarriedRight` stack loses `wear_points(wear, condition) = min(max(1, floor(wear)), condition)`
   (OpenMW: `max(1, fWeaponDamageMult x damage)` truncated) through `RpgCommand::SetStackAttr` `mw.health`
-  (`sf_rpg` `state.rs:43`, applied on `rpg.state.pc`); at 0 the slot is unequipped
-  (`rpg.state.pc.loadout.unequip(MwSlot::CarriedRight.id())`, `sf_rpg` `equip.rs:296`, a pub method on the pub field).
+  (`ol_rpg` `state.rs:43`, applied on `rpg.state.pc`); at 0 the slot is unequipped
+  (`rpg.state.pc.loadout.unequip(MwSlot::CarriedRight.id())`, `ol_rpg` `equip.rs:296`, a pub method on the pub field).
 - `contents_risk > 0` on a `CONT`: the store (`container_store`, seeded first if never opened, as the spill does): each
   fragile stack i keeps `breakable::kept_count(count, risk, spill_draw(seed, i, 0), false)` (`seed` = the `Bashed`'s
   `bash_seed(placement, culprit, tick)`; `kept_count` takes `floor(count x risk + u)`, so the risk is each piece's in
@@ -358,7 +358,7 @@ two `ROWS` bash rows `Offered` (`runs_default(Bash, bash)` now true: the shell's
 
 **As built (IN37c3, 2026-11-29).** `MwGmst` gains `fDamageStrengthBase` 0.5, `fDamageStrengthMult` 0.1 and
 `fWeaponDamageMult` 0.1 (fallbacks, U as above). `mw_rpg_bevy/src/bash.rs` `add` (called by `mw_exterior_bevy` beside
-`breakable::add`): binds the 10 tunables into `BashSettings` itself (new deps `sf_tunables_bevy`, `sf_character`, both
+`breakable::add`): binds the 10 tunables into `BashSettings` itself (new deps `ol_tunables_bevy`, `ol_character`, both
 already in the graph), `sync_rules` on a settings change, `refresh_blow` each frame; no player sheet = `None`;
 `held_weapon(pc, db)` is public for IN37c4. 5 tests (`tests_bash.rs`), the effects fixture + a synthetic club.
 
@@ -412,10 +412,10 @@ db)` (beside `light::` / `breakable::insert_records`, `mw_exterior_bevy/src/exte
 fuel (`structure` doors and their bash materials are IN37c's), lamps are not fuel. Promoting static flammables
 (rugs, banners, hay `STAT`s, grass) to slotless defs is IN41's (it has the per-cell count question), not this fill.
 Shell: `material::sync` writes every def into `InteractionMaterials` at startup and on a material tunable change
-(the fire candidates rebuild on `is_changed`, `sf_interaction_bevy/src/fire.rs:253`), and `register`s each `noise`
+(the fire candidates rebuild on `is_changed`, `ol_interaction_bevy/src/fire.rs:253`), and `register`s each `noise`
 tag in `InteractionNoiseKinds` (`mw_interaction_bevy/src/noise.rs:72`; the three built-in kinds take `KIND_BASE ..
 KIND_BASE + 2`, so the materials get `KIND_BASE + 3 ..` in tag order, stable per run). The heat model is linear
-(`sf_interaction/src/fire.rs` "Heat": `heat_per_s x (1 - d / r)`, no cap), so wood's 3.0 is 6 s touching a fire,
+(`ol_interaction/src/fire.rs` "Heat": `heat_per_s x (1 - d / r)`, no cap), so wood's 3.0 is 6 s touching a fire,
 12 s at half the spread radius.
 
 **2. Ownership (IN14c).** CELL refs carry owner `ANAM` (NPC id), faction `CNAM`, rank `INDX`, global `BNAM`
@@ -433,9 +433,9 @@ the code reads the parsed `owner` / `owner_faction` fields and is right). `mw_in
   `mw_world::ids::placement_id(file, refr_index)`, `is_npc` = the base is an `NPC_` record): NPC base id (lowercase)
   -> its first placement in `(source, refr_index)` order (a non-unique NPC base: the first; counted in the log line),
   then placement -> `ChangeOwner` for every owned ref. Rank and the lifting global are not mapped: `ChangeOwner`
-  has neither by design (`sf_interaction/src/world_change.rs:116`, they stay crime's, which reads them when it
-  judges the change). Manifest: `mw_interaction` gains `sf_world` (`PlacementId`) and `sf_ids` (`ActorKey`), both
-  Bevy-free and already in its closure through `sf_interaction` (`cargo deny`, `hakari generate --diff`).
+  has neither by design (`ol_interaction/src/world_change.rs:116`, they stay crime's, which reads them when it
+  judges the change). Manifest: `mw_interaction` gains `ol_world` (`PlacementId`) and `ol_ids` (`ActorKey`), both
+  Bevy-free and already in its closure through `ol_interaction` (`cargo deny`, `hakari generate --diff`).
 - `home`: `None` in Morrowind. A vanilla interior has no building placement (an exterior door links to it, the
   shell is a separate `STAT`), and the concern board keys its rooms by cell (world-reactions.md "Pipeline" 3);
   worldgen buildings (Magna Urbis data) fill it when they exist.
@@ -469,13 +469,13 @@ sized to the object instead of one generic set per material:
   `mw.interact.material.<m>.wall_m` (wood 0.03, clay 0.012, glass 0.005, cloth 0.004, `Guess`) and
   `.density_kg_m3` (wood 500, clay 2000, glass 2500: Engineering ToolBox solid densities, `Source`; cloth 300,
   `Guess`: woven fabric with its air, not the fibre's ~1500). Each piece is a `ShapeRef::Box(half)` body
-  (`sf_physics/src/shape.rs:158`) at `local` in the object frame, a `DebrisPieceDef`.
+  (`ol_physics/src/shape.rs:158`) at `local` in the object frame, a `DebrisPieceDef`.
   **Round things** (BG-526, 2026-12-23): `round: (sides, ends, hoops: (count, of, width_m, parts))` in a class's `pieces`
   cuts upright convex prisms instead (`round.rs`): staves mitred on the outline's polygon, the ends sawn into boards,
   hoops as bent arcs outside them in a material of their own (`metal`, flat colour). Bodies are compounds of hulls
   (`fit_authored`); the record's counts stand, `pieces_max` trims only a box's strips.
 - **Set key**: the destructible's stage names `mw_debris:<base>`, so the shell's debris spawn (which looks the set up
-  from the registered def's crossed stage, `sf_interaction_bevy/src/debris.rs` "Pieces") finds it with no base id in
+  from the registered def's crossed stage, `ol_interaction_bevy/src/debris.rs` "Pieces") finds it with no base id in
   `Destroyed`. Sets are in **model space** (the placement's scale divided out), so every client builds the same set
   for a base whatever instance broke first; a reference at scale != 1 reuses it (97 % of IN32 placements are at
   scale 1.00; IN1d2 logs the scaled breaks it sees).
@@ -490,14 +490,14 @@ sized to the object instead of one generic set per material:
   removes goes before the next physics step either way, and new debris bodies first move in that step).
   `mw_interaction_bevy` gains `mw_scripts_bevy` (`LiveRoot`; no cycle: `mw_scripts_bevy`'s dependents are
   `mw_exterior_bevy` and `mw_rpg_bevy`). No `LiveRoot` (a `STAT` drawn by the static scene, a headless host) or no
-  `Aabb` yet: a cube whose half diagonal is the placement's index `radius` (`sf_world` `IndexedPlacement::radius`,
+  `Aabb` yet: a cube whose half diagonal is the placement's index `radius` (`ol_world` `IndexedPlacement::radius`,
   the scaled half diagonal, kept on `Resident` at activation and divided by the scale), on the placement origin,
   and the material's flat colour (`mw.interact.material.<m>.debris_rgb`, `Guess`).
 - **Mesh hook** on `Added<DebrisPiece>`: `Mesh3d` of a `Cuboid` of the piece's box (handles cached per
   `(set, piece)`) and the captured material, else the flat one, and `ChildOf` the `WorldspaceRoot` whose id is the
   piece's `PhysicsBody::worldspace` (the shell gives it a `CellCoord` + `Transform`; big_space draws it only under
   its `Grid`), with that worldspace's dynamic content layers (`WorldspaceLayers::content`,
-  `sf_world_bevy/src/worldspace.rs:62`; a moving piece is dynamic, as items are). The `Transform` stays the shell's (it scales it to zero when fading). Cosmetic, every client, never
+  `ol_world_bevy/src/worldspace.rs:62`; a moving piece is dynamic, as items are). The `Transform` stays the shell's (it scales it to zero when fading). Cosmetic, every client, never
   saved, as the shell.
 
 **Reuse check.** Bevy 0.20: no material, ownership or debris concept; it gives `Aabb` (computed per mesh entity), the
@@ -532,7 +532,7 @@ over its id's wood; chair fuel, pot not; a wood ignite change rewrites wood only
 trimmed of whitespace and `\0`, lowercased; `player` = no owner), `OwnerRef<'a>` (borrowed ids), `OwnerTable { owners:
 BTreeMap<PlacementId, ChangeOwner>, counts: OwnerCounts { actor, faction, unplaced, duplicate_npc_bases } }`. `build`
 merges a repeated placement in place (last row wins, first position kept), so "first placement" = first in load order;
-`unplaced` counts refs whose owner NPC has no placement, faction fallback or not. Manifest `+ sf_ids, sf_world`
+`unplaced` counts refs whose owner NPC has no placement, faction fallback or not. Manifest `+ ol_ids, ol_world`
 (deny ok, hakari no diff). 2 exact tests `tests_owner.rs`.
 
 **As built (IN14c2, 2026-11-27).** `mw_interaction_bevy/src/owner.rs`: `table(db)` walks every merged CELL ref into
@@ -567,7 +567,7 @@ Rows (one deliverable + test each, in order):
   (one call).
 - **IN14c1** core `owner.rs`: exact `change_owner` rows (NPC placed, `player`, unplaced + faction, faction case
   folded, both set, `\0`-padded) and `OwnerTable::build` (first placement wins, last plugin wins, counts). Manifest
-  `mw_interaction` + `sf_world`, `sf_ids`.
+  `mw_interaction` + `ol_world`, `ol_ids`.
 - **IN14c2** shell `owner::insert_records`: headless, an owned door's toggle writes `WorldChanged` with
   `Actor(npc key)`, a faction crate's break `Group`, an unowned light none; a break released after its cell
   unloaded keeps its owner. Claims `mw_interaction_bevy/src/{owner.rs,lib.rs,tests_owner.rs}`, `exterior.rs` (one call).
@@ -585,7 +585,7 @@ Rows (one deliverable + test each, in order):
 - Every working vanilla lever, button or pull chain is an `ACTI` whose script does the work (`OnActivate` then
   `Lock`/`Unlock`, `SetAngle`, `PlayGroup`, `Enable`): **scripts win** (DQ-6), no `Lever` def. An unscripted
   lever-like `ACTI` is decoration (nothing to link): none either.
-- Plain levers are data: a def and outcomes for the lever, an `sf.interact.link` for its targets (superfargoth
+- Plain levers are data: a def and outcomes for the lever, an `sf.interact.link` for its targets (openlands
   `interaction-outcomes.md`, IN34), for mods and worldgen. IN32 prints `ACTI` counts (scripted / lever-like unscripted).
 
 ## Beds and resting
@@ -638,7 +638,7 @@ Framework contract: interaction.md "Beds, lean spots and rest (IN3)". Rules from
   slot frame measured on the guar skeleton's spine bones at cook; rider clips generated (Kimodo, seated astride,
   bands from the saddle height), legs by IK to the flanks.
 - Acquisition: bought from a guar herder (a new service on the travel/merchant path) or a quest; whistle summon within
-  a radius; follows when unridden (`sf_ai` `Follow`); can carry cargo (pack-guar inventory) later. Owner questions.
+  a radius; follows when unridden (`ol_ai` `Follow`); can carry cargo (pack-guar inventory) later. Owner questions.
 - Mounted combat: not in the first slice.
 
 ## Travel vehicles (IN7, IN11)

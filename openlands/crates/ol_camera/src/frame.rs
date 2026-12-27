@@ -2,7 +2,7 @@
 //! the rig to that pose and back. Presentation only, laid over whatever the rig did this frame.
 
 use glam::{Quat, Vec3};
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 use crate::smoothstep;
 

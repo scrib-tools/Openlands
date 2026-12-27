@@ -19,11 +19,11 @@
 //!   their own `mw.ai.light.lamp_intensity` when they copy `GameplayLights`.
 
 use glam::{Quat, Vec3};
-use sf_interaction::{
+use ol_interaction::{
     ClipFamily, Frame, IkTargets, InteractableDef, LIT, LightDef, Occupancy, SlotDef, SlotKind, TagFilter, TagId,
     VERB_RELIGHT, VERB_SNUFF, VerbDef,
 };
-use sf_records::RecordId;
+use ol_records::RecordId;
 use smallvec::{SmallVec, smallvec};
 
 use crate::activation::verb;

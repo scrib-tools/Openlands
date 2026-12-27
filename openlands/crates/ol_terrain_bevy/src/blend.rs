@@ -13,7 +13,7 @@ use bevy_render::render_asset::RenderAssets;
 use bevy_render::storage::GpuShaderBuffer;
 use bevy_render::sync_world::RenderEntity;
 use bevy_render::texture::GpuImage;
-use sf_tunables::{Category, Def, Effect, FeatureSwitch, Lifetime, Scope, Source, Unit, def};
+use ol_tunables::{Category, Def, Effect, FeatureSwitch, Lifetime, Scope, Source, Unit, def};
 
 use crate::{TerrainCamera, TerrainMaterial, TerrainSettings, TerrainState};
 

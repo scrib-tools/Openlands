@@ -1,6 +1,6 @@
 [package]
-name = "sf_console_bevy"
-description = "Bevy plugin for sf_console: the console as a resource, submitted lines as messages, variable changes as messages, run conditions; optional in-game overlay with click-select and an inspector"
+name = "ol_console_bevy"
+description = "Bevy plugin for ol_console: the console as a resource, submitted lines as messages, variable changes as messages, run conditions; optional in-game overlay with click-select and an inspector"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -37,11 +37,11 @@ overlay = [
 bevy_app = { workspace = true, features = ["std"] }
 # Resource, Message, exclusive system, run conditions.
 bevy_ecs = { workspace = true, features = ["std"] }
-# `Ray3d`: what a picker is asked (`pick.rs`; in the graph through `sf_view_bevy`).
+# `Ray3d`: what a picker is asked (`pick.rs`; in the graph through `ol_view_bevy`).
 bevy_shape.workspace = true
-sf_console.workspace = true
+ol_console.workspace = true
 # The shared store: console variables are tunables (one namespace).
-sf_tunables_bevy.workspace = true
+ol_tunables_bevy.workspace = true
 # Overlay: the mesh store (pick ray); cameras, Aabb and Visibility; selection box; keys and mouse; cursor ray; mesh ray cast
 # (the picking backend's code, run once per click instead of every frame); inspector reflection;
 # text, panels and the primary window's cursor.
@@ -61,7 +61,7 @@ bevy_transform = { workspace = true, optional = true, features = ["std", "bevy-s
 bevy_ui = { workspace = true, optional = true }
 bevy_window = { workspace = true, optional = true, features = ["std"] }
 # `Offscreen`: cameras that do not show the game.
-sf_view_bevy.workspace = true
+ol_view_bevy.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]

@@ -11,9 +11,9 @@
 //! [`HurtShape::core`]: crate::HurtShape::core
 
 use glam::Vec3;
-use sf_action::CharacterId;
-use sf_coords::WorldPos;
-use sf_tunables::{Def, Net, Unit, def};
+use ol_action::CharacterId;
+use ol_coords::WorldPos;
+use ol_tunables::{Def, Net, Unit, def};
 
 use crate::projectile::Target;
 

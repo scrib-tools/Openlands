@@ -22,7 +22,7 @@
 //! profile"). Distances are game units, as `OpenMW` measures them; inputs are plain numbers the caller reads from
 //! the sheet and the world.
 
-use sf_records::RecordDb;
+use ol_records::RecordDb;
 
 use crate::wander::gmst_float;
 
@@ -185,7 +185,7 @@ pub fn classic_concealment(g: &AwarenessGmst, t: &Sneaker, o: &Observer, at: &Ge
 
 /// `awarenessCheck` with the roll given (0..=99): whether `o` notices `t` (module docs).
 ///
-/// Not called by the game: its Sneak use (`mw_player_bevy::sneak_use`) and sneak eye take noticing from the `sf_ai`
+/// Not called by the game: its Sneak use (`mw_player_bevy::sneak_use`) and sneak eye take noticing from the `ol_ai`
 /// awareness meter the sight runs, not a second roll. Kept for a classic arm.
 #[must_use]
 pub fn awareness_check(g: &AwarenessGmst, t: &Sneaker, o: &Observer, at: &Geometry, roll: u8) -> bool {

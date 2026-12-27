@@ -1,6 +1,6 @@
-# Bevyrrowind's UI strings (builtin mod `bevyrrowind`, locale en). The keybinds screen labels each
-# action with the Fluent message `keybind-<context>-<action>` (sf_ui keymap convention); a
-# translation ships `l10n/<locale>/bevyrrowind.ftl` with the same ids.
+# Scrib's UI strings (builtin mod `scrib`, locale en). The keybinds screen labels each
+# action with the Fluent message `keybind-<context>-<action>` (ol_ui keymap convention); a
+# translation ships `l10n/<locale>/scrib.ftl` with the same ids.
 # Names follow Morrowind's own Controls menu where it has the control (Move Forward, Activate,
 # Run, Sneak, Jump, Toggle POV), modern wording otherwise.
 
@@ -41,14 +41,14 @@ keybind-interact_list-previous = Previous choice
 keybind-interact_list-back = Close the list
 keybind-interact_list-point = Point
 
-## Quick replies (mw_rpg_bevy dialogue/replies.rs; sf_rpg_ui REPLY_ACTIONS)
+## Quick replies (mw_rpg_bevy dialogue/replies.rs; ol_rpg_ui REPLY_ACTIONS)
 keybind-quick_replies-reply_1 = First answer
 keybind-quick_replies-reply_2 = Second answer
 keybind-quick_replies-reply_3 = Third answer
 keybind-quick_replies-reply_4 = Fourth answer
 
-## Dialogue (mw_rpg_bevy dialogue/words.rs; sf_rpg_ui OptionLabels; the interjection line also
-## sf_ui_screens ScreenLabels). A check's odds band, its tags, and line templates.
+## Dialogue (mw_rpg_bevy dialogue/words.rs; ol_rpg_ui OptionLabels; the interjection line also
+## ol_ui_screens ScreenLabels). A check's odds band, its tags, and line templates.
 dialogue-odds-impossible = Impossible
 dialogue-odds-unlikely = Unlikely
 dialogue-odds-even = Even
@@ -61,7 +61,7 @@ dialogue-req-need = { $name } -/{ $need }
 dialogue-check-score = { $stat } { $have }/{ $dc }
 dialogue-check-odds = { $stat }: { $band } { $percent }%
 dialogue-interjection = { $skill } - { $text }
-# How much the speaker likes you, beside its bar under the name (the words of sf_ui_screens ScreenLabels).
+# How much the speaker likes you, beside its bar under the name (the words of ol_ui_screens ScreenLabels).
 dialogue-standing = Disposition { $value }/{ $highest }
 dialogue-persuasion-odds = { $percent } %
 dialogue-subtitle = { $name }: { $text }
@@ -74,7 +74,7 @@ journal-track = Track this quest
 journal-untrack = Stop tracking
 journal-tracked = { $quest } (tracked)
 
-## Menus (sf_ui_bevy UI actions)
+## Menus (ol_ui_bevy UI actions)
 keybind-ui-nav_up = Up
 keybind-ui-nav_down = Down
 keybind-ui-nav_left = Left
@@ -93,8 +93,8 @@ keybind-ui-switch_view = Switch view
 keybind-ui-open_menu = Menu
 keybind-ui-open_map = Map
 
-## Options screen (sf_ui settings; pause_menu.rs). Pages `set-page-<page>`; the framework's audio
-## page labels each bus `set-audio-<bus>-volume` / `-muted` (sf_ui `AUDIO_BUSES`).
+## Options screen (ol_ui settings; pause_menu.rs). Pages `set-page-<page>`; the framework's audio
+## page labels each bus `set-audio-<bus>-volume` / `-muted` (ol_ui `AUDIO_BUSES`).
 set-page-audio = Sound
 set-audio-master-volume = Master volume
 set-audio-music-volume = Music
@@ -112,7 +112,7 @@ set-audio-ambience-volume-desc = Wind, water, crowds and animals.
 set-audio-ui-volume-desc = Clicks and other sounds of the menus.
 set-audio-movie-volume-desc = The intro and other videos.
 
-## The options screen's description pane (sf_ui_screens `ScreenLabels`; pause_menu.rs).
+## The options screen's description pane (ol_ui_screens `ScreenLabels`; pause_menu.rs).
 options-restart = Applies after restart
 options-default = Default
 ## Settings that wait for Apply: the footer's buttons, leaving without applying, the countdown after Apply.
@@ -122,7 +122,7 @@ options-confirm-leave = Discard the changes you haven't applied?
 options-confirm-keep = Keep these settings? Reverting in { $seconds } s
 options-keep = Keep
 
-## The interface page: the intro videos choice (sf_ui `INTRO_VIDEOS_KEY`; options `-<id>`).
+## The interface page: the intro videos choice (ol_ui `INTRO_VIDEOS_KEY`; options `-<id>`).
 set-page-interface = Interface
 set-intro-videos = Intro videos
 set-intro-videos-first_launch = First start only
@@ -132,7 +132,7 @@ set-intro-videos-desc = The videos before the main menu.
 set-inventory-cell = Item size
 set-inventory-cell-desc = How large items are shown in your inventory. Smaller shows more at once.
 
-## The display page (superfargoth/base/framework/ui/display.ron; mw_exterior_bevy display_page.rs).
+## The display page (openlands/base/framework/ui/display.ron; mw_exterior_bevy display_page.rs).
 set-page-display = Display
 set-window-mode = Window mode
 set-window-mode-borderless = Borderless
@@ -149,7 +149,7 @@ set-resolution-borderless = Borderless always fills the monitor.
 set-vsync = Vertical sync
 set-vsync-desc = Keeps the picture from tearing. Off reacts a little faster.
 
-## The gameplay page (sf_combat_bevy settings.rs, C28c / C30a): difficulty, assists, the enemy bars.
+## The gameplay page (ol_combat_bevy settings.rs, C28c / C30a): difficulty, assists, the enemy bars.
 set-page-gameplay = Gameplay
 set-combat-rules = Combat rules
 set-combat-rules-morrowind = Morrowind
@@ -434,7 +434,7 @@ main-menu-load = Load Game
 main-menu-options = Options
 main-menu-quit = Quit
 
-## Pause menu (sf_ui_screens pause_menu.rs):
+## Pause menu (ol_ui_screens pause_menu.rs):
 ## the entry back to the front end and its question.
 pause-main-menu = Main menu
 pause-level-up = Level up
@@ -508,7 +508,7 @@ place-gone = Could not load: this place is not in the game. A mod may be missing
 ## After a crash (mw_exterior_bevy crash_report.rs)
 crash-report-found = The game stopped unexpectedly last time. A report is at { $path }
 
-## Death screen (sf_ui_screens death_screen.rs).
+## Death screen (ol_ui_screens death_screen.rs).
 death-title = You have died
 death-load-recent = Load last save
 death-respawn = Respawn
@@ -1187,7 +1187,7 @@ legend-delete = Delete
 legend-done = Done
 legend-type = Type
 
-# The fixed words of the engine's screens (sf_ui_screens stock_words.rs has each one's id; those not here are with their
+# The fixed words of the engine's screens (ol_ui_screens stock_words.rs has each one's id; those not here are with their
 # screen above).
 dialogue-goodbye = Goodbye
 dialogue-journal-updated = Your journal has been updated.
@@ -1304,7 +1304,7 @@ saves-done = Saved
 saves-failed = Save failed: { $error }
 saves-loaded = Loaded
 
-# The first start (docs/specs/setup.md). The screen's fixed words (sf_ui_screens setup_labels.rs).
+# The first start (docs/specs/setup.md). The screen's fixed words (ol_ui_screens setup_labels.rs).
 setup-never-title = First-time setup
 setup-never-note = The world is prepared once from your copy of Morrowind. Your Morrowind folder is not changed.
 setup-stopped-note = Finished parts are kept.
@@ -1359,7 +1359,7 @@ setup-stop = Stop
 setup-try-again = Try again
 setup-quit = Quit
 
-# The start page (sf_ui_screens start_page.rs): its buttons, its status line, how a part stands, the mods page.
+# The start page (ol_ui_screens start_page.rs): its buttons, its status line, how a part stands, the mods page.
 start-play = Play
 start-prepare = Prepare
 start-cancel = Cancel

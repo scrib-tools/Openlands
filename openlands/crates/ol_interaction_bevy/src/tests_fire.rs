@@ -14,12 +14,12 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use glam::{Quat, Vec3};
-use sf_interaction::{
+use ol_interaction::{
     BURNING, BreakAction, CHANGE_BURNT, CHANGE_IGNITED, CHARRED, ChangeDetail, DAMAGE_FIRE, DestructibleDef,
     FireOutput, Flammable, InteractableDef, InteractionRule, MaterialDef, RuleResult, Rules, Stage, TagFilter, TagId,
     Ttl, WET, WorldChange,
 };
-use sf_records::RecordId;
+use ol_records::RecordId;
 use smallvec::{SmallVec, smallvec};
 
 use super::tests_noise::{base, insert, jar, now, player};
@@ -84,7 +84,7 @@ fn changes(app: &mut App) -> Vec<WorldChange> {
 }
 
 /// `(kind, object, culprit, cause)` of each change.
-fn summary(c: &[WorldChange]) -> Vec<(TagId, PlacementId, Option<sf_interaction::UserKey>, Option<TagId>)> {
+fn summary(c: &[WorldChange]) -> Vec<(TagId, PlacementId, Option<ol_interaction::UserKey>, Option<TagId>)> {
     c.iter().map(|c| (c.kind, c.object, c.culprit, c.cause)).collect()
 }
 
@@ -236,7 +236,7 @@ fn rug(health: Option<f32>) -> Arc<InteractableDef> {
 struct Outputs {
     damage: Vec<PropDamage>,
     stages: Vec<PropStage>,
-    broken: Vec<sf_interaction::Destroyed>,
+    broken: Vec<ol_interaction::Destroyed>,
     fire: Vec<FireChanged>,
 }
 

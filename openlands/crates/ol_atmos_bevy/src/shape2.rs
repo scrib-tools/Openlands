@@ -1,13 +1,13 @@
 //! Cloud density v2 knobs (slices CL-2a/2b, `weather/clouds.md` Design 2 "Shape"): the cloudscape
-//! shape, detail, curl, sharpness, extinction and shadow tunables ([`sf_atmos::Shape2`]), and
+//! shape, detail, curl, sharpness, extinction and shadow tunables ([`ol_atmos::Shape2`]), and
 //! whether the v2 path runs this frame ([`v2_bound`]). Defaults are cloudscape's (3bd765e1 SCHEMA
 //! :83-102, km x 1000; tiles snap to 16 384 / n m at use).
 
 use bevy_app::App;
 use bevy_ecs::prelude::*;
-use sf_atmos::Shape2;
-use sf_tunables::{def, Def, Group, Scope, Source, Unit};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_atmos::Shape2;
+use ol_tunables::{def, Def, Group, Scope, Source, Unit};
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::noise2::{CloudNoise2, Noise2State};
 use crate::CloudImages;
@@ -179,7 +179,7 @@ impl Default for CloudShape2 {
             shadow_softness: SHADOW_SOFTNESS.default_value(),
             shadow_steps: SHADOW_STEPS.default_value(),
             mip_bias: MIP_BIAS.default_value(),
-            genus: sf_atmos::GenusTable::default(),
+            genus: ol_atmos::GenusTable::default(),
         })
     }
 }

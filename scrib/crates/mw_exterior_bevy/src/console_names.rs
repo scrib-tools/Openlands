@@ -1,4 +1,4 @@
-//! The dev console's names from files (`sf.console.alias`; superfargoth `docs/specs/console.md` "Names from files"): the loaded
+//! The dev console's names from files (`sf.console.alias`; openlands `docs/specs/console.md` "Names from files"): the loaded
 //! profile's once every command is registered, and again when a record file is saved while the game runs (dev builds).
 
 use std::sync::Arc;
@@ -8,8 +8,8 @@ use bevy::log::warn;
 use bevy::prelude::*;
 use mw_boot_bevy::hot_reload::{LiveRecords, RecordsChanged};
 use mw_devtools_bevy::console::console_names;
-use sf_console_bevy::{DevConsole, set_console_aliases};
-use sf_records::RecordDb;
+use ol_console_bevy::{DevConsole, set_console_aliases};
+use ol_records::RecordDb;
 
 /// `records`: the loaded profile's; without one the shipped names.
 pub fn add(app: &mut App, records: Option<Arc<RecordDb>>) {
@@ -37,8 +37,8 @@ fn reload(world: &mut World, mut cursor: Local<MessageCursor<RecordsChanged>>) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sf_console_bevy::sf_console::{ALIAS_KIND, AliasRecord, CommandSpec};
-    use sf_console_bevy::{ConsoleAppExt, ConsolePlugin, ConsoleSubmit};
+    use ol_console_bevy::ol_console::{ALIAS_KIND, AliasRecord, CommandSpec};
+    use ol_console_bevy::{ConsoleAppExt, ConsolePlugin, ConsoleSubmit};
 
     /// A made-up mod's records: each name and what it runs.
     fn db(names: &[(&str, &str)]) -> Arc<RecordDb> {
@@ -47,7 +47,7 @@ mod tests {
         let lines: Vec<String> = names.iter().map(|(n, r)| format!("define(kind: {ALIAS_KIND:?}, id: {n:?}, value: (runs: {r:?})),")).collect();
         let text = format!("[{}]", lines.join("\n"));
         let source = db.add_source("made_up_mod", &[]);
-        let outcome = sf_records::apply_record_file(&mut db, source, &text, sf_records::RecordFormat::Ron).unwrap();
+        let outcome = ol_records::apply_record_file(&mut db, source, &text, ol_records::RecordFormat::Ron).unwrap();
         assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
         Arc::new(db)
     }

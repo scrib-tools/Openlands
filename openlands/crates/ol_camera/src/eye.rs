@@ -18,7 +18,7 @@
 use std::collections::VecDeque;
 
 use glam::Vec3;
-use sf_controller::sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_controller::ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
 
 use crate::feel::Pulse;
 use crate::{CollisionParams, Look, ease_factor, smoothstep};

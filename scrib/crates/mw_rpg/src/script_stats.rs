@@ -1,6 +1,6 @@
 //! Stat, faction and crime functions in result scripts (stats.md S7, stats-adapter.md
 //! "Consumers", `MWScript` bullet): each [`StatCall`] reads the sheet the run sees, and a write
-//! becomes `sf_stats` ops, applied to the run's copy of that sheet (later reads in the same run
+//! becomes `ol_stats` ops, applied to the run's copy of that sheet (later reads in the same run
 //! see it, as in the original engine) and handed to the host as one [`ResultEffect::Stats`].
 //!
 //! Ported from `OpenMW` (GPL-3.0) at commit `ca5e2576bfeb8fa64b53fdc8a31fefc360decc2f`:
@@ -46,9 +46,9 @@ use std::sync::Arc;
 
 use mw_script::{Dynamic, StatCall, StatFn};
 use mw_stats::{MwTable, RANKS};
-use sf_records::RecordId;
-use sf_rpg::{ActorKey, ConversationCtx};
-use sf_stats::{ApplyCtx, Cause, CauseKind, PlayerKey, Rules, Sheet, SheetRead, StatIdx, StatOp, StatOwner};
+use ol_records::RecordId;
+use ol_rpg::{ActorKey, ConversationCtx};
+use ol_stats::{ApplyCtx, Cause, CauseKind, PlayerKey, Rules, Sheet, SheetRead, StatIdx, StatOp, StatOwner};
 
 use crate::result::{ResultEffect, Target};
 use crate::api::MwWorld;
@@ -168,7 +168,7 @@ fn host_sheet<'s>(sheets: &'s dyn MwSheets, ctx: &ConversationCtx, who: Who) -> 
     }
 }
 
-/// One `sf_stats` step on the run's copy, with the inputs its owner last derived from. The
+/// One `ol_stats` step on the run's copy, with the inputs its owner last derived from. The
 /// events are dropped: the host's own step publishes them when it applies the effect.
 fn step_copy(t: &MwTable, rules: &Rules, sheet: &mut Sheet, who: Who, ops: &[StatOp]) {
     let inputs = sheet.last_inputs().cloned().unwrap_or_default();
@@ -179,7 +179,7 @@ fn step_copy(t: &MwTable, rules: &Rules, sheet: &mut Sheet, who: Who, ops: &[Sta
     };
     let cause = Cause { kind: CauseKind::Script, source: None, tick: 0 };
     let ctx = ApplyCtx { owner, cause, inputs: &inputs };
-    sf_stats::apply(&t.table, rules, sheet, ops, &ctx, &mut Vec::new());
+    ol_stats::apply(&t.table, rules, sheet, ops, &ctx, &mut Vec::new());
 }
 
 /// Functions that act on the context player whatever the target (the target only picks the

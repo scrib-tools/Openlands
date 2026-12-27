@@ -1,5 +1,5 @@
 //! NPC services in the game host (slice TR1, services-adapter.md "As built (TR1)"): the
-//! dialogue's service buttons, `sf_rpg::service`'s host steps over [`Rpg`]'s state, and the
+//! dialogue's service buttons, `ol_rpg::service`'s host steps over [`Rpg`]'s state, and the
 //! trade session's requests, settled into the world. The trade screen over them is
 //! `trade_screen.rs` (TR2; [`Rpg::trade_quotes`] gives its money and price columns).
 //!
@@ -55,25 +55,25 @@ use mw_rpg::{
     MwSheets, MwTradeHost, MwView, NoSheets, PartyTerms, PersuaderStats, SpellSale, TrainingSheets,
     advance_calendar, persuader_stats,
 };
-use sf_records::RecordId;
-use sf_rpg::service::{
+use ol_records::RecordId;
+use ol_rpg::service::{
     Currency, DealVeto, EntryId, Holdings, LabelRef, MerchantMoney, OpenError, Purchase, ServiceCtx, ServiceEffect,
     ServiceEntry, ServiceEvent, ServiceEventKind, ServiceKind, ServiceOffer, ServiceRequest,
     ServiceRules, ServiceShape, SessionId, Settlement, Side, TradeConfig, TradeEnv, TradeLine, TradeRefusal,
     TradeSession, haggle_roll, open, pane_prices, payment_command, purchase,
 };
-use sf_rpg::{
+use ol_rpg::{
     ActorKey, CharacterRpg, ConversationCtx, Conversations, GameTime, Holder, Loadout, PlayerId,
     RpgCommand, RpgEvent, SessionState, StackId,
 };
-use sf_rpg_ui::{DialogueAction, DialogueRequest, DialogueView};
-use sf_calendar::CalendarView;
-use sf_ai_bevy::AiTimeSkips;
-use sf_sky_bevy::GameClock;
-use sf_effects_bevy::EffectCommand;
-use sf_effects_bevy::sf_effects::EffectOp;
-use sf_stats_bevy::sf_stats::{CauseKind, IncreaseSource, StatOp, StatOwner};
-use sf_stats_bevy::{StatCommand, StatTick};
+use ol_rpg_ui::{DialogueAction, DialogueRequest, DialogueView};
+use ol_calendar::CalendarView;
+use ol_ai_bevy::AiTimeSkips;
+use ol_sky_bevy::GameClock;
+use ol_effects_bevy::EffectCommand;
+use ol_effects_bevy::ol_effects::EffectOp;
+use ol_stats_bevy::ol_stats::{CauseKind, IncreaseSource, StatOp, StatOwner};
+use ol_stats_bevy::{StatCommand, StatTick};
 
 use super::persuasion::gmst_text;
 use super::shop_stock::seed_store;
@@ -950,7 +950,7 @@ impl Rpg {
     /// TODO(co-op, services.md "Co-op"): a party rest request, the time skipped when the vote
     /// fails or is pending.
     pub fn pass_time(&mut self, hours: f32) {
-        self.pass_time_ms(sf_sky_bevy::sf_ids::clock::hours_ms(f64::from(hours)));
+        self.pass_time_ms(ol_sky_bevy::ol_ids::clock::hours_ms(f64::from(hours)));
     }
 
     /// [`Self::pass_time`] in whole game milliseconds, the clock's own unit: what the sky, the calendar, the script
@@ -961,7 +961,7 @@ impl Rpg {
         reason = "calendar globals are small whole numbers stored as f32"
     )]
     pub fn pass_time_ms(&mut self, ms: u64) {
-        let hours = sf_sky_bevy::GameInstant(ms).hours() as f32;
+        let hours = ol_sky_bevy::GameInstant(ms).hours() as f32;
         self.sky_ms += ms;
         if self.clock_calendar {
             info!("services: {hours} h passed (the clock skips; the calendar globals follow)");
@@ -1415,11 +1415,11 @@ pub(super) mod tests {
     use mw_game_core::player::HOST_KEY;
     use mw_rpg::ATTR_RESTOCK;
     use mw_stats::{MwGmst, MwTable, SkillInfo, openmw_rules};
-    use sf_records::RecordDb;
-    use sf_rpg::service::{ServiceShape, Side};
-    use sf_rpg::{AttrValue, Attrs, StackId};
-    use sf_rpg_ui::ActionId;
-    use sf_stats_bevy::sf_stats::{Inputs, Sheet, StatOp, StatOwner};
+    use ol_records::RecordDb;
+    use ol_rpg::service::{ServiceShape, Side};
+    use ol_rpg::{AttrValue, Attrs, StackId};
+    use ol_rpg_ui::ActionId;
+    use ol_stats_bevy::ol_stats::{Inputs, Sheet, StatOp, StatOwner};
     use tes3::esp::{
         Dialogue, DialogueInfo, DialogueType2, Filter, FilterComparison, FilterFunction,
         FilterType, FilterValue, GameSetting, GameSettingValue, LeveledItem, MiscItem, Npc, ServiceFlags,
@@ -2158,9 +2158,9 @@ pub(super) mod tests {
             is_player: true,
             ..Inputs::default()
         };
-        let ctx = sf_stats_bevy::sf_stats::ApplyCtx {
+        let ctx = ol_stats_bevy::ol_stats::ApplyCtx {
             owner: StatOwner::Player(HOST_KEY),
-            cause: sf_stats_bevy::sf_stats::Cause {
+            cause: ol_stats_bevy::ol_stats::Cause {
                 kind: CauseKind::Dialogue,
                 source: None,
                 tick: 0,
@@ -2168,7 +2168,7 @@ pub(super) mod tests {
             inputs: &inputs,
         };
         let start = sheet.view(&t.table).base(progress);
-        sf_stats_bevy::sf_stats::apply(
+        ol_stats_bevy::ol_stats::apply(
             &t.table,
             &rules,
             &mut sheet,
@@ -2188,22 +2188,22 @@ mod calendar_tests {
     use std::sync::Arc;
 
     use bevy_app::{App, Update};
-    use sf_records::{RecordDb, RecordFormat, apply_record_file};
-    use sf_sky_bevy::sf_ids::clock::MS_PER_HOUR;
+    use ol_records::{RecordDb, RecordFormat, apply_record_file};
+    use ol_sky_bevy::ol_ids::clock::MS_PER_HOUR;
     use tes3::esp::{GlobalValue, GlobalVariable};
 
     use super::*;
 
-    /// The builtin mod's record file (`bevyrrowind/base/records/`; no dev-dependency on `mw_mods`).
+    /// The builtin mod's record file (`scrib/base/records/`; no dev-dependency on `mw_mods`).
     static CALENDAR_RON: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| mw_base::GAME.text("records/calendar.ron"));
 
     fn tamrielic() -> CalendarView {
         let mut db = RecordDb::new();
-        sf_calendar::register_kinds(&mut db).unwrap();
+        ol_calendar::register_kinds(&mut db).unwrap();
         let src = db.add_source("mw", &[]);
         let outcome = apply_record_file(&mut db, src, &CALENDAR_RON, RecordFormat::Ron).unwrap();
         assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
-        CalendarView::new(&sf_calendar::main_calendar(&db)).unwrap()
+        CalendarView::new(&ol_calendar::main_calendar(&db)).unwrap()
     }
 
     /// [`tests::records`] + Morrowind.esm's start globals (9:00, 16 Last Seed 427, day 1).

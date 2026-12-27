@@ -4,10 +4,10 @@
 use std::collections::BTreeSet;
 
 use glam::DVec3;
-use sf_records::RecordId;
-use sf_terrain::{LayerId, SourceMosaic, SourceTileId, TerrainSource};
-use sf_vfs::{MemSource, Vfs};
-use sf_world::{Partition, PlacementClass, PlacementFlags, WorldSource};
+use ol_records::RecordId;
+use ol_terrain::{LayerId, SourceMosaic, SourceTileId, TerrainSource};
+use ol_vfs::{MemSource, Vfs};
+use ol_world::{Partition, PlacementClass, PlacementFlags, WorldSource};
 use tes3::esp::{
     AtmosphereData, Cell, CellFlags, Door, FileType, Header, Landscape, LandscapeFlags, LandscapeTexture, MiscItem, Npc,
     Plugin, Reference, Static, TES3Object, TextureIndices, TravelDestination, VertexHeights,
@@ -130,14 +130,14 @@ fn load(files: &[&str]) -> mw_records::LoadedContent {
     mw_records::load(&vfs, &files).unwrap()
 }
 
-fn region_of(source: &MwWorldSource, cell: &str) -> Vec<sf_world::Placement> {
+fn region_of(source: &MwWorldSource, cell: &str) -> Vec<ol_world::Placement> {
     let ws = if cell.starts_with('@') { ids::exterior() } else { ids::interior(cell) };
     let mut out = Vec::new();
     source.placements(&ws, ids::region_id(&RecordId::new(cell)), &mut |p| out.push(p));
     out
 }
 
-fn fingerprint(source: &MwWorldSource, ws: &sf_world::WorldspaceId, cell: &str) -> sf_world::Fingerprint {
+fn fingerprint(source: &MwWorldSource, ws: &ol_world::WorldspaceId, cell: &str) -> ol_world::Fingerprint {
     let want = ids::region_id(&RecordId::new(cell));
     let mut found = None;
     source.regions(ws, &mut |r, f| {
@@ -218,7 +218,7 @@ fn a_record_leaves_a_placement_out_or_moves_it() {
     crate::changes::register_kinds(&mut loaded.db).unwrap();
     let before = MwWorldSource::build(&loaded.db, &SourceOptions::default());
     let (gone, moved) = (region_of(&before, "@0,0")[0].clone(), region_of(&before, "@0,0")[3].clone());
-    let number = |p: &sf_world::Placement| (0..1000).find(|n| ids::placement_id("Master.esm", *n) == p.id).unwrap();
+    let number = |p: &ol_world::Placement| (0..1000).find(|n| ids::placement_id("Master.esm", *n) == p.id).unwrap();
     let file = format!(
         "[define(kind: \"mw.world.placement\", id: \"a\", value: (file: \"master.ESM\", reference: {}, remove: true)),
           define(kind: \"mw.world.placement\", id: \"b\", value: (file: \"Master.esm\", reference: {}, shift: (2.0, 3.0, -1.0))),
@@ -226,7 +226,7 @@ fn a_record_leaves_a_placement_out_or_moves_it() {
         number(&gone), number(&moved)
     );
     let mod_ = loaded.db.add_source("a mod", &[]);
-    let applied = sf_records::apply_record_file(&mut loaded.db, mod_, &file, sf_records::RecordFormat::Ron).unwrap();
+    let applied = ol_records::apply_record_file(&mut loaded.db, mod_, &file, ol_records::RecordFormat::Ron).unwrap();
     assert!(applied.errors.is_empty(), "{:?}", applied.errors);
     let after = MwWorldSource::build(&loaded.db, &SourceOptions::default());
     let outside = region_of(&after, "@0,0");
@@ -281,7 +281,7 @@ fn land_textures_resolve_per_file() {
     // the plugin's index 0 = "sand", not Master's "grass".
     assert_eq!(palette((0, 0)), [RecordId::new("rock")]);
     assert_eq!(palette((0, 1)), [RecordId::new("sand")]);
-    assert!(terrain.read(&sf_world::WorldspaceId::new("room"), SourceTileId(0)).is_none());
+    assert!(terrain.read(&ol_world::WorldspaceId::new("room"), SourceTileId(0)).is_none());
 
     let layers = terrain::terrain_layers(&loaded.db, None);
     let ids: Vec<&str> = layers.iter().map(|(id, _)| id.as_str()).collect();

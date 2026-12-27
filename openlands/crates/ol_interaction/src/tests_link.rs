@@ -1,6 +1,6 @@
 //! `IN34` core: link records from files, what a bad entry costs, and what waits for an absent target.
 
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
 
 use crate::TagId;
 use crate::data::{DataIssue, VerbData, Vocabulary, register_kinds};

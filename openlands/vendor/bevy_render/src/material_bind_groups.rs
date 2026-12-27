@@ -1293,7 +1293,7 @@ impl MaterialBindlessSlab {
 
             // Otherwise, we need to insert it anew.
             let binding_resource_id = BindingResourceId::from(unprepared_binding_resource);
-            // superfargoth patch (bevyengine/bevy#26432): count a resource once per new binding-array
+            // openlands patch (bevyengine/bevy#26432): count a resource once per new binding-array
             // entry, not once per binding that names it (a material binding one ORM in two slots).
             let increment_allocated_resource_count = match unprepared_binding_resource {
                 UnpreparedBindingResource::Buffer(buffer) => {
@@ -2123,7 +2123,7 @@ where
 
     /// Inserts a bindless resource into a binding array and returns the index
     /// of the slot it was inserted into, plus whether a new entry was created
-    // superfargoth patch (bevyengine/bevy#26432): also returns whether a new entry was created.
+    // openlands patch (bevyengine/bevy#26432): also returns whether a new entry was created.
     fn insert(&mut self, binding_resource_id: BindingResourceId, resource: R) -> (u32, bool) {
         match self.resource_to_slot.entry(binding_resource_id) {
             Entry::Occupied(o) => {

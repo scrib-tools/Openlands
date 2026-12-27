@@ -1,10 +1,10 @@
-//! Where the player's shots are aimed (superfargoth combat-delivery.md "Ranged sheet", "Aim"): the input shell of
+//! Where the player's shots are aimed (openlands combat-delivery.md "Ranged sheet", "Aim"): the input shell of
 //! `Command::aim`, filled at frame rate with what the drawn picture shows.
 //!
 //! - **When**: a weapon that shoots (`combat::ArmedClass::shoots`) is out or coming out; else there is no aim.
-//! - **Locked**: the locked target's lock point (`sf_action_bevy::LockAim`), wherever the camera looks. It is not led. Not while
+//! - **Locked**: the locked target's lock point (`ol_action_bevy::LockAim`), wherever the camera looks. It is not led. Not while
 //!   the player aims ([`crate::aiming`]): then the screen's middle decides.
-//! - **Else** the point the middle of the screen covers ([`sf_combat::shot::aim_point`]), first person and third alike: a ray from
+//! - **Else** the point the middle of the screen covers ([`ol_combat::shot::aim_point`]), first person and third alike: a ray from
 //!   the drawn eye, which starts as deep as the shooter is, so nothing between the camera and the body is ever aimed at. It
 //!   meets the ground probe `G` and everyone but the shooter: fighters by their hurt shape, walkers by their capsule, as a
 //!   flight does. The dead and other worldspaces are not there.
@@ -14,18 +14,18 @@ use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
 use mw_walkers_bevy::physics::Dead;
 use mw_walkers_bevy::walkers::ActorSpace;
-use sf_action_bevy::{ActionBody, LockAim, PlayerInput};
-use sf_camera::AimStage;
-use sf_camera_bevy::PlayerCamera;
-use sf_combat::HurtShape;
-use sf_combat::ranged::HEIGHT_FRAC;
-use sf_combat::shot::{AimBody, TRACE_MAX, aim_point};
-use sf_combat_bevy::Combatant;
-use sf_console_bevy::sf_tunables_bevy::TunablesAppExt;
-use sf_controller::{GroundProbe, ProbeQuery};
-use sf_controller_bevy::Mover;
-use sf_coords::WorldPos;
-use sf_world_bevy::ActiveWorldspace;
+use ol_action_bevy::{ActionBody, LockAim, PlayerInput};
+use ol_camera::AimStage;
+use ol_camera_bevy::PlayerCamera;
+use ol_combat::HurtShape;
+use ol_combat::ranged::HEIGHT_FRAC;
+use ol_combat::shot::{AimBody, TRACE_MAX, aim_point};
+use ol_combat_bevy::Combatant;
+use ol_console_bevy::ol_tunables_bevy::TunablesAppExt;
+use ol_controller::{GroundProbe, ProbeQuery};
+use ol_controller_bevy::Mover;
+use ol_coords::WorldPos;
+use ol_world_bevy::ActiveWorldspace;
 
 use crate::PlayerBody;
 use crate::aiming::{PlayerAim, launcher_out};
@@ -71,7 +71,7 @@ pub fn add<G: GroundProbe + Resource>(app: &mut App) {
     crate::aiming::add(app);
     app.insert_resource(Added)
         .init_resource::<ShotAimSettings>()
-        .add_systems(RunFixedMainLoop, aim_shots::<G>.in_set(sf_action_bevy::ActionSystems::Gather).after(face_view));
+        .add_systems(RunFixedMainLoop, aim_shots::<G>.in_set(ol_action_bevy::ActionSystems::Gather).after(face_view));
     let _ = app.add_tunable(&TRACE_MAX).bind_resource(|s: &mut ShotAimSettings, v| s.trace_max_m = v);
     let _ = app.add_tunable(&HEIGHT_FRAC).bind_resource(|s: &mut ShotAimSettings, v| s.height_frac = v);
 }

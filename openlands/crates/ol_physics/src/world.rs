@@ -13,8 +13,8 @@ use rapier3d::math::Pose;
 use rapier3d::parry::mass_properties::MassProperties;
 use rapier3d::pipeline::{ActiveEvents, ActiveHooks, EventHandler, PairFilterContext, PhysicsHooks, PhysicsWorld as Engine};
 use rapier3d::geometry::SolverFlags;
-use sf_controller::SurfaceId;
-use sf_coords::{GRID_CELL, WorldPos, WorldTransform};
+use ol_controller::SurfaceId;
+use ol_coords::{GRID_CELL, WorldPos, WorldTransform};
 
 use crate::body::{BodyDesc, BodyId, BodyKind, PhysicsEvent, PhysicsParams};
 use crate::layer::Layer;
@@ -1168,7 +1168,7 @@ impl PhysicsWorld {
     }
 
     /// The body's colliders' axis-aligned bounds in the body's own frame (min, max), metres: what a host
-    /// measures a carried prop's grips against (IN35, `sf_interaction` object use bounds).
+    /// measures a carried prop's grips against (IN35, `ol_interaction` object use bounds).
     pub fn local_bounds(&self, id: BodyId) -> Option<(Vec3, Vec3)> {
         let rb = self.engine.bodies.get(self.live(id)?.handle)?;
         let inv = rb.position().inverse();

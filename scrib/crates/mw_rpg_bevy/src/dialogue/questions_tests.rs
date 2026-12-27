@@ -7,8 +7,8 @@ use std::time::Duration;
 use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use bevy_time::TimeUpdateStrategy;
-use sf_ui_bevy::{MessageBoxAnswer, MessageBoxes};
-use sf_world_bevy::FadeTransition;
+use ol_ui_bevy::{MessageBoxAnswer, MessageBoxes};
+use ol_world_bevy::FadeTransition;
 use tes3::esp::{MiscItem, Script};
 
 use super::questions::choose;
@@ -117,7 +117,7 @@ fn an_answer_to_a_replaced_box_is_nobodys() {
         assert_eq!((text, waiting), (format!("Number {n}?"), 0));
         ids.push(box_id);
     }
-    let old = sf_ui::MessageBoxChoice { id: sf_ui::MessageBoxId(ids[0]), index: 1 };
+    let old = ol_ui::MessageBoxChoice { id: ol_ui::MessageBoxId(ids[0]), index: 1 };
     app.world_mut().write_message(MessageBoxAnswer(old));
     frames(&mut app, 3);
     assert_eq!(global(&app, "tally"), 0.0);

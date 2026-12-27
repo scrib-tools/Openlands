@@ -3,11 +3,11 @@
 use bevy_app::App;
 use bevy_ecs::prelude::*;
 use glam::Vec3;
-use sf_ai::{AwarenessBand, CallOn, CalloutDef, HostileReason, LastSeen, PerceptTarget};
-use sf_combat_bevy::CombatantDied;
-use sf_ids::ActorKey;
-use sf_records::RecordId;
-use sf_rpg::barks::{BarkCue, BarkUrgency};
+use ol_ai::{AwarenessBand, CallOn, CalloutDef, HostileReason, LastSeen, PerceptTarget};
+use ol_combat_bevy::CombatantDied;
+use ol_ids::ActorKey;
+use ol_records::RecordId;
+use ol_rpg::barks::{BarkCue, BarkUrgency};
 
 use super::{AiCallouts, ENABLED};
 use crate::sight_tests::{PLAYER, Walls, app as sight_app, every_tick, observer, step, target, wpos};
@@ -44,7 +44,7 @@ fn sure(app: &mut App, who: Entity, band: Option<AwarenessBand>) {
     let _ = meter.0.forget(PLAYER);
     if let Some(band) = band {
         let seen = LastSeen { pos: wpos(Vec3::Z), velocity: Vec3::ZERO, tick: now.tick, confidence: 1.0 };
-        let _ = meter.0.raise_to_floor(&sf_ai::AwarenessConfig::default(), PLAYER, band, seen, now);
+        let _ = meter.0.raise_to_floor(&ol_ai::AwarenessConfig::default(), PLAYER, band, seen, now);
     }
 }
 
@@ -106,7 +106,7 @@ fn off_nobody_says_anything_and_the_switch_reaches_it() {
     step(&mut app);
     assert_eq!(hunt(&mut app, hunter), [""; 0]);
     assert!(!ENABLED.default_value(), "off in a game until its look");
-    let mut tunables = app.world_mut().resource_mut::<sf_tunables_bevy::Tunables>();
+    let mut tunables = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
     let id = tunables.id("ai.callouts.enabled").expect("declared by the plugin");
     tunables.set_text(id, "true").unwrap();
     app.update();

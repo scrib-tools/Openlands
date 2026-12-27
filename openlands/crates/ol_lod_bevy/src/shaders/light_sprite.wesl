@@ -8,7 +8,7 @@
 // @location(1) corner in [-1, 1]², @location(2) (linear rgb, intensity),
 // @location(3) (radius m, 0, 0, 0).
 
-import sf_render_order_bevy::translucent_fog::{view_fog, view_fog_apply, FOG_ADD};
+import ol_render_order_bevy::translucent_fog::{view_fog, view_fog_apply, FOG_ADD};
 import bevy_pbr::render::{
     mesh_functions,
     mesh_view_bindings::view,

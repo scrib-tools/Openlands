@@ -2,7 +2,7 @@
 //!
 //! Taken from `bevy_framegen` 0.1.2 `src/fsr/backend.rs` (MIT, Copyright (c) 2026 vanlueckn), which took it from
 //! sp-fidelity-wgpu 0.3.3 (<https://github.com/stevepryde/sp-fidelity>, MIT, Copyright (c) 2026 Steve Pryde); the
-//! licence texts are in `superfargoth/THIRD_PARTY_NOTICES.md`. `bevy_framegen` added [`naga_workarounds`] (without it
+//! licence texts are in `openlands/THIRD_PARTY_NOTICES.md`. `bevy_framegen` added [`naga_workarounds`] (without it
 //! naga panics on Vulkan and writes invalid HLSL on DirectX 12) and cut the denoiser, indirect dispatches, observers,
 //! timestamps, readback and presentation. Changed here: frame generation is gone too (its output variants, the split
 //! SPD pass, the pipelines kept between contexts).

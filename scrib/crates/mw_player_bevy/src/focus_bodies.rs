@@ -1,13 +1,13 @@
 //! Bodies the player can aim at that no streamed placement owns (BG-240): a level's own objects that name an interaction
-//! def (`sf_level_bevy::points`). Whoever puts such a body in the world lists it here with what the prompt needs; the
+//! def (`ol_level_bevy::points`). Whoever puts such a body in the world lists it here with what the prompt needs; the
 //! focus ray reads this before the streamed placements, so nothing else (scripts, saves) ever sees a made-up placement.
 
 use std::collections::HashMap;
 
 use bevy_ecs::prelude::*;
-use sf_physics::BodyId;
-use sf_ui_bevy::UiLocalizer;
-use sf_world::{PlacementId, WorldspaceId};
+use ol_physics::BodyId;
+use ol_ui_bevy::UiLocalizer;
+use ol_world::{PlacementId, WorldspaceId};
 
 /// One such body.
 #[derive(Clone, Debug, PartialEq, Eq)]

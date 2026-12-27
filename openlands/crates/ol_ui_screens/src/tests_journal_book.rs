@@ -19,11 +19,11 @@ use bevy::time::TimeUpdateStrategy;
 use bevy::ui::{UiPlugin, UiScale};
 use bevy::window::{PrimaryWindow, WindowEvent, WindowPlugin};
 use bevy_enhanced_input::prelude::EnhancedInputPlugin;
-use sf_rpg::tracked::{PlayerQuests, TrackCommand, can_track};
-use sf_rpg::{EntryDraft, GameTime, RecordId, RpgCommand, StageFlags, WorldRpg};
-use sf_rpg_ui::{Alphabet, BookContent, JournalLabels, JournalScreen, JournalSeen, QuestFilter};
-use sf_ui_bevy::page::{Page, PageAim, PagePointer, PageSurface, Pages};
-use sf_ui_bevy::{ScreenStackRes, SfUiPlugin, UiRegistryRes, UiScreenRoot, UiSettings, UiTextPlugin, WHEEL_LINE};
+use ol_rpg::tracked::{PlayerQuests, TrackCommand, can_track};
+use ol_rpg::{EntryDraft, GameTime, RecordId, RpgCommand, StageFlags, WorldRpg};
+use ol_rpg_ui::{Alphabet, BookContent, JournalLabels, JournalScreen, JournalSeen, QuestFilter};
+use ol_ui_bevy::page::{Page, PageAim, PagePointer, PageSurface, Pages};
+use ol_ui_bevy::{ScreenStackRes, OlUiPlugin, UiRegistryRes, UiScreenRoot, UiSettings, UiTextPlugin, WHEEL_LINE};
 
 use crate::demo::clip::{clip_faults, shown_texts};
 use crate::demo::sizes::{LONG_BUTTON, LONG_NAME};
@@ -104,7 +104,7 @@ impl Held {
             .init_asset::<Mesh>()
             .init_asset::<bevy::mesh::skinning::SkinnedMeshInverseBindposes>()
             .add_plugins((VisibilityPlugin, PointerInputPlugin, PickingPlugin, InteractionPlugin, bevy::ui_widgets::ButtonPlugin, EnhancedInputPlugin))
-            .add_plugins((SfUiPlugin, UiTextPlugin, SfScreensPlugin, JournalUiPlugin::<Game>::default()))
+            .add_plugins((OlUiPlugin, UiTextPlugin, OlScreensPlugin, JournalUiPlugin::<Game>::default()))
             .init_resource::<ManualTextureViews>()
             .insert_resource(UiScale(ui_scale))
             .insert_resource(UiRegistryRes(demo::registry()))
@@ -321,7 +321,7 @@ fn the_book_fills_its_page_and_opens_at_the_newest() {
         numbers.sort_by(|a, b| held.rect(*a).min.x.total_cmp(&held.rect(*b).min.x));
         let numbers: Vec<String> = numbers.into_iter().map(|e| held.words(e)).collect();
         assert_eq!(numbers, [(first + 1).to_string(), (first + 2).to_string()]);
-        let marked: Vec<String> = held.named("sf-journal-ribbon").into_iter().filter(|e| held.get::<sf_ui_css::UiClass>(*e).0.contains("selected")).map(|e| held.words(e)).collect();
+        let marked: Vec<String> = held.named("sf-journal-ribbon").into_iter().filter(|e| held.get::<ol_ui_css::UiClass>(*e).0.contains("selected")).map(|e| held.words(e)).collect();
         assert_eq!(marked, ["Journal"]);
     }
 }
@@ -341,7 +341,7 @@ fn a_list_takes_the_left_page_and_the_quest_the_right() {
         held.ask(JournalIntent::QuestFilter(chosen));
         for filter in [QuestFilter::Active, QuestFilter::Finished, QuestFilter::All] {
             let button = held.button(&JournalIntent::QuestFilter(filter));
-            assert_eq!(held.get::<sf_ui_css::UiClass>(button).0.contains("selected"), filter == chosen, "{filter:?} with {chosen:?} chosen");
+            assert_eq!(held.get::<ol_ui_css::UiClass>(button).0.contains("selected"), filter == chosen, "{filter:?} with {chosen:?} chosen");
         }
     }
     let row = held.parts().row(&RecordId::new(QUEST)).unwrap();

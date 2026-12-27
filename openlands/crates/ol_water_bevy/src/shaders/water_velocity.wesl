@@ -1,4 +1,4 @@
-// sf_water_bevy: the water's motion vectors (water.md "Water pass" step 4). The transparent
+// ol_water_bevy: the water's motion vectors (water.md "Water pass" step 4). The transparent
 // phase writes no motion vectors, so after it the clipmap is drawn again (procedurally, the same
 // vertex placement as the water draw) into the prepass motion-vector texture, where the water is
 // the nearest surface: each Lagrangian point displaced now vs last frame, through this and last

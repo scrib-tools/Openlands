@@ -60,17 +60,17 @@ fn asks(t: &Transition, flag: u16, choice: Option<u16>) -> Option<f32> {
 
 #[cfg(all(test, feature = "bake"))]
 mod tests {
-    use sf_anim::fixtures::{biped, gait};
-    use sf_anim::{ClipRules, CookSettings, cook_clip};
-    use sf_bake::ProductKey;
+    use ol_anim::fixtures::{biped, gait};
+    use ol_anim::{ClipRules, CookSettings, cook_clip};
+    use ol_bake::ProductKey;
 
     use crate::asset::GraphAsset;
     use crate::{CompileSource, compile_str};
 
-    struct Any(sf_anim::Clip);
+    struct Any(ol_anim::Clip);
 
     impl CompileSource for Any {
-        fn clip(&mut self, reference: &str) -> Result<(ProductKey, sf_anim::Clip), String> {
+        fn clip(&mut self, reference: &str) -> Result<(ProductKey, ol_anim::Clip), String> {
             Ok((ProductKey::new("anim.cook", reference), self.0.clone()))
         }
         fn subgraph(&mut self, _: &str) -> Result<GraphAsset, String> {

@@ -22,8 +22,8 @@ use bevy_render::sync_world::MainEntity;
 use bevy_render::view::ExtractedView;
 use bevy_render::{Extract, ExtractSchedule, Render, RenderApp, RenderSystems};
 use bevy_shader::ShaderDefVal;
-use sf_diag_bevy::DiagCounters;
-use sf_diag_bevy::sf_diag::unit;
+use ol_diag_bevy::DiagCounters;
+use ol_diag_bevy::ol_diag::unit;
 
 use crate::ImpostorMaterial;
 
@@ -109,7 +109,7 @@ struct Specialized<'w> {
     view_keys: Option<Res<'w, ViewKeyCache>>,
 }
 
-/// See the module docs. Reads the specialization caches after `Queue`, like `sf_diag_bevy`'s
+/// See the module docs. Reads the specialization caches after `Queue`, like `ol_diag_bevy`'s
 /// pipeline watch; a part counts whether or not it is on screen this frame.
 #[allow(clippy::needless_pass_by_value)] // system parameters
 fn count_unprepassed(
@@ -139,12 +139,12 @@ fn count_unprepassed(
     }
     if n > 0 {
         if missed.frames == 0 {
-            log::warn!("sf_lod_bevy: {n} impostor parts have a main-pass pipeline and no prepass pipeline (not drawn while the main pass tests depth-equal)");
+            log::warn!("ol_lod_bevy: {n} impostor parts have a main-pass pipeline and no prepass pipeline (not drawn while the main pass tests depth-equal)");
         }
         missed.frames += 1;
         missed.peak = missed.peak.max(n);
     } else if missed.frames > 0 {
-        log::warn!("sf_lod_bevy: impostor parts without a prepass pipeline: up to {} for {} frames", missed.peak, missed.frames);
+        log::warn!("ol_lod_bevy: impostor parts without a prepass pipeline: up to {} for {} frames", missed.peak, missed.frames);
         *missed = Missed::default();
     }
 }

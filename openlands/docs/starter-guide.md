@@ -14,7 +14,7 @@ menus, your folder brings the place, the things and the people.
 You will run the same command after every step, from the repo's folder:
 
 ```sh
-cargo run -p sf_sample -- --mod ../tea-room start
+cargo run -p ol_sample -- --mod ../tea-room start
 ```
 
 `--mod` names your folder, `start` the level to go into. Files are read when the game starts: close it (Esc, Quit) and run it
@@ -235,7 +235,7 @@ mira-found = You found it! Now we can have tea.
 Now leave out `start`, and it is a game of its own: it opens on its main menu, with your title. It keeps its saves apart from the sample's.
 
 ```sh
-cargo run -p sf_sample -- --mod ../tea-room
+cargo run -p ol_sample -- --mod ../tea-room
 ```
 
 ## When it does not start
@@ -280,7 +280,7 @@ sample's, look at the name and the folder of your `start.ron`.
 Seven small changes to the sample itself, and what you see after each: [change-guide.md](change-guide.md).
 
 The sample is made of the same kind of files, with notes in them. Look there, and copy what you like into files of your own, with an
-`id` of your own. They are in `superfargoth/crates/sf_sample/base/assets/`:
+`id` of your own. They are in `openlands/crates/ol_sample/base/assets/`:
 
 | You want | Look at |
 |---|---|

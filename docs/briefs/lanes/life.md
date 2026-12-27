@@ -6,13 +6,13 @@
    - an overview of everything on one page: the game's folder, mods, graphics level, what is ready and what is not, and Play;
    - the preparation item by item (textures, ground, walking tiles, shapes, map, trees...): state, size, time left, prepare again or later, for each and for all; what failed and why;
    - the states: first time, a mod added, an item broken, everything ready.
-   The real steps are in `bevyrrowind/base/records/setup_steps.ron` and `mw_boot_bevy/src/setup_app.rs`.
-3. **Texts like a person wrote them.** Short labels, plain verbs, the fact and nothing around it. No "not X but Y", no three-part lists for rhythm, no reassurance, no sales words, no dashes, no sentence that explains what the button already says. Read every line aloud once and cut it. The same pass goes over the existing setup texts in `bevyrrowind/base/l10n/en/`.
+   The real steps are in `scrib/base/records/setup_steps.ron` and `mw_boot_bevy/src/setup_app.rs`.
+3. **Texts like a person wrote them.** Short labels, plain verbs, the fact and nothing around it. No "not X but Y", no three-part lists for rhythm, no reassurance, no sales words, no dashes, no sentence that explains what the button already says. Read every line aloud once and cut it. The same pass goes over the existing setup texts in `scrib/base/l10n/en/`.
 4. **ANSWERED (owner, 2026-12-24, 17:39): "we'll do the same as Hookshot basically, mod included."** So, in place of the sheet's recommendations:
    - Hookshot's page is the model: the title and a big Play first, the list of parts behind Details, each with its state, size, clock, "prepare again" and "left for later", a failure with its cause and what to do.
    - It opens at every start, as Hookshot's does, and one key or button on Play goes into the game. Still inside our game, no second program.
    - Play may be pressed while something is left for later where Hookshot allows that; the row says what is missing.
-   - **Mods as Hookshot has them:** read its "Mods + Editor" page in its source (what it lists, on and off, order, details, folder, what happens after a change) and build the same over `sf_mods` and the profiles. Its editor is not asked for.
+   - **Mods as Hookshot has them:** read its "Mods + Editor" page in its source (what it lists, on and off, order, details, folder, what happens after a change) and build the same over `ol_mods` and the profiles. Its editor is not asked for.
    - The engine part knows no game: steps, folders and mods come from records. Texts by row 3. The new screen stays behind a switch, off, until the owner has seen it; the screen of today stays until then.
    - Where Hookshot has no answer, take the sheet's recommendation. No second sheet. A test scene with made-up steps (`level-...` or the UI demo) shows every state.
 
@@ -24,26 +24,26 @@
 This is not done, so "lane DONE" does not end the lane. The rows below wait until it is.
 
 
-You are the LIFE builder of Scrib (Rust, Bevy 0.20): an unattended cloud session. Nobody answers questions or looks at pictures. Branch: `claude/lane-life`. The owner wants as much finished, working game and engine as possible, as early as possible, well before 24 December 2026. The engine (`superfargoth/`) is the product; Morrowind (`bevyrrowind/`) is a showcase.
+You are the LIFE builder of Scrib (Rust, Bevy 0.20): an unattended cloud session. Nobody answers questions or looks at pictures. Branch: `claude/lane-life`. The owner wants as much finished, working game and engine as possible, as early as possible, well before 24 December 2026. The engine (`openlands/`) is the product; Morrowind (`scrib/`) is a showcase.
 
 # Start
 1. The end date is in `COMMON.md`.
 2. `git fetch origin`. If `origin/claude/lane-life` exists and its last commit is younger than 60 minutes, another session of this lane is at work: end at once. Otherwise check the branch out, merge `origin/main` into it and go on from the pull request's description (state, next step, comments). If the branch does not exist, create it from `origin/main` and push it at once: that reserves your rows.
-3. Read CONTRIBUTING.md first; it is binding, with the exceptions below. Then ROADMAP section 3 (milestones 1 and 2), `bevyrrowind/docs/specs/player-chain.md`, `docs/SYSTEMS.md`, the wiki index and the pages on saves, UI and menus, RPG and scripting, and `docs/wiki/engine/content-as-data.md`.
+3. Read CONTRIBUTING.md first; it is binding, with the exceptions below. Then ROADMAP section 3 (milestones 1 and 2), `scrib/docs/specs/player-chain.md`, `docs/SYSTEMS.md`, the wiki index and the pages on saves, UI and menus, RPG and scripting, and `docs/wiki/engine/content-as-data.md`.
 
 # The plan since 2026-12-22, 11:50
 ROADMAP section 3 is now six milestones by what a player lives through: 1 a life starts, 2 a job from start to finish, 3 danger, 4 getting stronger, 5 your own way, 6 one evening of play. The owner wants it to feel like building a game. The laptop builder plays milestones 1 and 2 through and fixes what breaks; the lanes build what the milestones lack, lowest milestone first. Before each new slice read your pull request's comments: a break found in a playthrough comes before a new feature. Push early: the Claude GitHub App has write access since 11:43. If a push is still refused, say so in your last message and go on; do not work around it. The network blocks some sites (uesp, fextralife, epicgames, unity docs); GitHub and raw.githubusercontent.com work: read OpenMW's and other engines' source there.
 
 # Your rows, in order
 1. If `origin/claude/lane-sample` exists and has no pull request that says READY: bring its first slice (the sample that starts, with its headless test) to READY on that branch, nothing more, unless its last commit is younger than 60 minutes. If the branch does not exist, skip this.
-2. **Milestone 1, saves** (ROADMAP 2.5, `superfargoth/docs/specs/save.md`): save on quit, place label, thumbnails (the capture seam with a synthetic picture; the look is checked on the laptop), autosave policy, corrupt file fallback; then a headless "leave, come back" test in which every saved part returns equal. Saves are data a bug can destroy: one review by a fresh agent before READY.
-3. **Milestone 1, options** (2.2b, `superfargoth/docs/specs/menus.md` section 7): display page (resolution, window mode, vsync), Apply and Revert.
+2. **Milestone 1, saves** (ROADMAP 2.5, `openlands/docs/specs/save.md`): save on quit, place label, thumbnails (the capture seam with a synthetic picture; the look is checked on the laptop), autosave policy, corrupt file fallback; then a headless "leave, come back" test in which every saved part returns equal. Saves are data a bug can destroy: one review by a fresh agent before READY.
+3. **Milestone 1, options** (2.2b, `openlands/docs/specs/menus.md` section 7): display page (resolution, window mode, vsync), Apply and Revert.
 4. **Milestone 2, quest tracking** (2.4): the tracked quest and its next step on the HUD, chosen in the journal, generic and data-driven; then BG-129 to BG-131 and BG-134 in `docs/bugs.md`.
-Stay out of character creation, `mw_rpg_bevy/src/cast*`, `sf_combat*`, `sf_map*`, the stats and magic windows. Before each slice look at the last commits on main to the files you will touch.
+Stay out of character creation, `mw_rpg_bevy/src/cast*`, `ol_combat*`, `ol_map*`, the stats and magic windows. Before each slice look at the last commits on main to the files you will touch.
 
 # Exceptions to CONTRIBUTING for this lane
 - Design questions marked as needing the owner: the owner delegated them. Research how shipped games do it (sources opened in this run), pick, write the reasons in the spec, marked "(decided by the agents, owner to confirm)".
-- `cargo_turn.sh`, `.sessions/`, `owner_launch.sh` and the `lean-routing` agents exist only on the owner's laptop. Run cargo directly, one cargo command at a time. Everything else in CONTRIBUTING stands: narrow tests by name, tunables declared and wired, content as text files, nothing in `superfargoth/` that names a game, licence rules, and "Adding a crate" (hakari, `tools/bevy_variants.sh`).
+- `cargo_turn.sh`, `.sessions/`, `owner_launch.sh` and the `lean-routing` agents exist only on the owner's laptop. Run cargo directly, one cargo command at a time. Everything else in CONTRIBUTING stands: narrow tests by name, tunables declared and wired, content as text files, nothing in `openlands/` that names a game, licence rules, and "Adding a crate" (hakari, `tools/bevy_variants.sh`).
 - Every agent you start: `subagent_type: "general-purpose"`, `model: "opus"`, `effort: "high"`. At most one agent that edits or builds at a time, plus two that only read. A brief that names crates also names the wiki page, with its full path. Keep your own context small, so that you can run for hours: give each slice to an agent, check its diff yourself.
 
 # The machine

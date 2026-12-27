@@ -6,8 +6,8 @@
 
 use glam::{Quat, Vec2, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_anim::RootPose;
-use sf_controller::{ArrivalParams, Gait, LocomotionIntent};
+use ol_anim::RootPose;
+use ol_controller::{ArrivalParams, Gait, LocomotionIntent};
 
 use crate::command::{ActionClass, Command};
 use crate::ids::{RuleKey, TICK_HZ, TargetId};
@@ -20,11 +20,11 @@ use crate::step::{Refusal, Refused, SeatSense, Sense, StepCtx, with_root_path};
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ApproachState {
     pub target: TargetId,
-    /// The slot index on the target (`sf_interaction::SlotRef::slot`).
+    /// The slot index on the target (`ol_interaction::SlotRef::slot`).
     pub slot: u8,
     /// The body's sensed planar speed last tick, m/s: its change is the coast prediction's rate.
     pub last_speed: f32,
-    /// The braking plan reached zero ([`sf_controller::ArrivalParams::speed`] `None`): from then on
+    /// The braking plan reached zero ([`ol_controller::ArrivalParams::speed`] `None`): from then on
     /// the body faces the target's yaw and never walks off facing elsewhere again (no circling).
     pub stopping: bool,
 }
@@ -151,7 +151,7 @@ pub(crate) fn running(ctx: &StepCtx<'_>, state: &ActionState, cur: Option<usize>
 }
 
 /// The walk intent while rule `cur` is a running approach: a walk-gait velocity straight at the
-/// target that brakes into it like a path follower's stop ([`sf_controller::ArrivalParams::speed`],
+/// target that brakes into it like a path follower's stop ([`ol_controller::ArrivalParams::speed`],
 /// the body's coast predicted from its sensed speed), also capped so one tick never overshoots
 /// (speed <= distance / tick), facing the way it walks; once the plan reached zero, the target's
 /// yaw (the mover turns in place) while the position command stays alive. Sneaking, the sneak

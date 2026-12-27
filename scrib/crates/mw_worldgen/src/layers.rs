@@ -1,5 +1,5 @@
 //! WG-X3 (`docs/specs/worldgen-adapter.md` "Same map at 10x", step 5): Morrowind's ground textures for a same-map
-//! guide, as the framework's guide layers (`sf_worldgen::layers`, `layers.json` + `layers.u16`).
+//! guide, as the framework's guide layers (`ol_worldgen::layers`, `layers.json` + `layers.u16`).
 //!
 //! **Source grid.** Every exterior `LAND`'s 16 x 16 `VTEX` texels through `mw_world::terrain::source_tile` (the
 //! per-plugin `LTEX` resolution `layer_for` and the vanilla quarter-texel shift live there, not here), stitched on
@@ -18,7 +18,7 @@
 //! frame scaled by S (`worldgen-x10`).
 
 // Grid maths: texel counts stay far below 2^31 and coordinates within a few hundred km, so index/float casts are
-// exact enough by construction (as sf_worldgen).
+// exact enough by construction (as ol_worldgen).
 #![allow(
     clippy::cast_precision_loss,
     clippy::cast_possible_truncation,
@@ -33,12 +33,12 @@ use std::time::Instant;
 
 use mw_world::convert::UNIT_METERS_F64;
 use mw_world::terrain::{DEFAULT_LAYER, LAND_TEXELS, TEXEL_UNITS, VERTEX_UNITS, source_tile};
-use sf_records::RecordDb;
-use sf_worldgen::anchors::AnchorTransform;
-use sf_worldgen::filter::Declared;
-use sf_worldgen::guide::Guide;
-use sf_worldgen::layers::{GuideLayerGrid, GuideLayers, NO_LAYER};
-use sf_worldgen::stamps::StampSet;
+use ol_records::RecordDb;
+use ol_worldgen::anchors::AnchorTransform;
+use ol_worldgen::filter::Declared;
+use ol_worldgen::guide::Guide;
+use ol_worldgen::layers::{GuideLayerGrid, GuideLayers, NO_LAYER};
+use ol_worldgen::stamps::StampSet;
 use tes3::esp::Landscape;
 
 use crate::DumpError;
@@ -263,11 +263,11 @@ pub fn guide_layers(
     Ok((layers, skipped))
 }
 
-/// `bevyrrowind worldgen-layers --guide <dir>`: writes `layers.json` + `layers.u16` into a same-map guide and
+/// `scrib worldgen-layers --guide <dir>`: writes `layers.json` + `layers.u16` into a same-map guide and
 /// returns the report (palette size, grid sizes, bytes, time).
 pub fn run(db: &RecordDb, guide_dir: &Path) -> Result<String, DumpError> {
     let started = Instant::now();
-    let inv = |e: sf_worldgen::Error| DumpError::Invalid(format!("{}: {e}", guide_dir.display()));
+    let inv = |e: ol_worldgen::Error| DumpError::Invalid(format!("{}: {e}", guide_dir.display()));
     let guide = Guide::read(guide_dir).map_err(inv)?;
     let scale = guide.spacing_m / (f64::from(VERTEX_UNITS) * UNIT_METERS_F64);
     let anchors = AnchorTransform::read(guide_dir).map_err(inv)?;
@@ -314,8 +314,8 @@ pub fn run(db: &RecordDb, guide_dir: &Path) -> Result<String, DumpError> {
 #[allow(clippy::many_single_char_names)] // frame maths in the usual letters
 mod tests {
     use super::*;
-    use sf_worldgen::anchors::{AnchorPlace, Footprint};
-    use sf_worldgen::stamps::Stamp;
+    use ol_worldgen::anchors::{AnchorPlace, Footprint};
+    use ol_worldgen::stamps::Stamp;
 
     /// 32 x 32 source texels of 7.3152 m from engine (−117.0432, −117.0432), id by column band.
     fn src() -> SourceTexels {

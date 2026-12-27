@@ -2,10 +2,10 @@
 //! order and count of what goes out. The real fade is in the game's purchase test.
 
 use bevy_ecs::system::SystemState;
-use sf_coords::WorldPos;
-use sf_ids::GameInstant;
-use sf_travel::{Passenger, Pose, RideState, StopKey, TravelCost};
-use sf_world::WorldspaceId;
+use ol_coords::WorldPos;
+use ol_ids::GameInstant;
+use ol_travel::{Passenger, Pose, RideState, StopKey, TravelCost};
+use ol_world::WorldspaceId;
 
 use super::*;
 
@@ -16,7 +16,7 @@ fn plan() -> TravelPlan {
     TravelPlan {
         ride: RideState::board(
             RideId(7),
-            sf_records::RecordId::new("balloons"),
+            ol_records::RecordId::new("balloons"),
             (StopKey::new("a"), StopKey::new("b")),
             GameInstant::default(),
             &cost,
@@ -37,7 +37,7 @@ fn plan() -> TravelPlan {
 
 fn app() -> (App, Traveler) {
     let mut app = App::new();
-    app.add_message::<StartTravel>().init_resource::<FadeTransition>().add_plugins(SfTravelPlugin);
+    app.add_message::<StartTravel>().init_resource::<FadeTransition>().add_plugins(OlTravelPlugin);
     let entity = app.world_mut().spawn_empty().id();
     (app, Traveler { entity, offset: Vec3::Y })
 }

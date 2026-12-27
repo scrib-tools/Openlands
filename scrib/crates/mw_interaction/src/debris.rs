@@ -20,7 +20,7 @@
 //! - **Mass** = the material's density x the box's volume (the shell clamps it by its physics params).
 
 use glam::Vec3;
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 use crate::break_class::{PieceOf, Pieces};
 use crate::round::{Prism, round_pieces};

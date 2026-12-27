@@ -1,13 +1,13 @@
-//! The player's visible body (superfargoth `docs/specs/action.md` A2 slice 2): the dressed
-//! `player` NPC record (race, sex, head, hair, outfit) as an `sf_character_bevy` character under
+//! The player's visible body (openlands `docs/specs/action.md` A2 slice 2): the dressed
+//! `player` NPC record (race, sex, head, hair, outfit) as an `ol_character_bevy` character under
 //! the [`PlayerBody`], playing the humanoid graph. The capsule stays the gameplay shape, unseen.
 //!
 //! - **Placement.** The avatar is a child of the body entity, whose `Transform` is the fixed-tick
 //!   capsule pose interpolated to the frame and offset by the render-body correction spring
-//!   (`sf_action_bevy` `ActionSystems::Interpolate`): the drawn character follows the capsule
+//!   (`ol_action_bevy` `ActionSystems::Interpolate`): the drawn character follows the capsule
 //!   with no per-frame jitter at any frame cap, and never feeds back into gameplay.
 //! - **Feed** ([`feed`], `PostUpdate` in `AnimSystems::Probe`): the same locomotion parameters
-//!   the NPC walkers' feed writes (`sf_controller_bevy::FeedValues`, the walkers'
+//!   the NPC walkers' feed writes (`ol_controller_bevy::FeedValues`, the walkers'
 //!   `ControllerSettings` thresholds), measured from the **drawn** root frame to frame (so the
 //!   graph sees smooth motion between fixed ticks), plus `sneaking` and the air pair:
 //!   `jumping` is the action layer's launch flag (`ActionState::body.launched`, set on the
@@ -19,7 +19,7 @@
 //!   strafe loops.
 //! - **Foot probes** (P-IK1): the per-leg ground samples for foot placement (feet on slopes and
 //!   treads, foot lock, pelvis drop) and the ground grade (slope lean, stride warp), from the
-//!   walkers' batched probe (`sf_controller_bevy::FootProbes`) against the ground resource `G`
+//!   walkers' batched probe (`ol_controller_bevy::FootProbes`) against the ground resource `G`
 //!   (the game: `Physics`), at the graph's last `probe_origins` in the **drawn** root frame, as
 //!   UE's Foot Placement traces from the interpolated mesh. Dropped (the op fades out and holds
 //!   the animated pose) while a Warp or Clip move owns the body (its clip and root motion place
@@ -34,14 +34,14 @@
 //! - **Moves with their own speed** (parkour.md: a slide, a roll out of a landing, a wall run): the mover carries the body, the
 //!   move's slot clip plays in the same montage slot on the slot's playhead ([`driven_clip`]). Without a baked clip the graph's
 //!   own air and ground states show, as before.
-//! - **First person** (superfargoth `docs/specs/first-person.md`, FP-1): the avatar carries
+//! - **First person** (openlands `docs/specs/first-person.md`, FP-1): the avatar carries
 //!   `RoleLayers`, so its outfit is split by role (head, arms, body; held items) and first person
 //!   only re-layers it: the head leaves every camera but keeps casting (shadow-only layer, FP-1b;
 //!   `RoleLayers::first_person`), the body, arms
 //!   and weapon stay drawn, so the player sees their own arms. With the camera's
 //!   `ComfortSettings::view_model` (FP-2; off by default until the owner's FP-2 check, console
 //!   `flip viewmodel`) arms and weapon cast from the shadow-only layer and their view copies are
-//!   drawn instead, with the camera's view-model projection (`sf_character_bevy::ViewModelPlugin`,
+//!   drawn instead, with the camera's view-model projection (`ol_character_bevy::ViewModelPlugin`,
 //!   fed from [`first_person`]). Third person shows every role and
 //!   hides the whole avatar while the camera's collision fade is past [`HIDE_FADE`] (the eye
 //!   inside the body). Presentation only: nothing here writes gameplay state.
@@ -54,17 +54,17 @@ use bevy_time::Fixed;
 use bevy_transform::prelude::*;
 use std::collections::HashMap;
 
-use sf_action::{Layer, RuleKey, SlotAliases, SlotKey, Tick};
-use sf_action_bevy::{ActionAliases, ActionBody, ActionCharacter};
-use sf_anim::{RootDelta, RootMotionMode};
-use sf_anim_bevy::{AnimLod, AnimTier, Animator};
-use sf_anim_graph::{MontageClip, SlotId, SlotRequest};
-use sf_camera::ViewChoice;
-use sf_camera_bevy::PlayerCamera;
-use sf_character_bevy::{ArmsReady, CharacterBody, RoleLayers, ViewArms, ViewModelSettings};
-use sf_combat_bevy::{CombatData, Combatant};
-use sf_controller::{CharacterFrame, Gait, GroundProbe, LocomotionIntent, MoverMode, Side};
-use sf_controller_bevy::{ControllerSettings, FeedGait, FeedValues, FootProbes, Mover, WayMeter};
+use ol_action::{Layer, RuleKey, SlotAliases, SlotKey, Tick};
+use ol_action_bevy::{ActionAliases, ActionBody, ActionCharacter};
+use ol_anim::{RootDelta, RootMotionMode};
+use ol_anim_bevy::{AnimLod, AnimTier, Animator};
+use ol_anim_graph::{MontageClip, SlotId, SlotRequest};
+use ol_camera::ViewChoice;
+use ol_camera_bevy::PlayerCamera;
+use ol_character_bevy::{ArmsReady, CharacterBody, RoleLayers, ViewArms, ViewModelSettings};
+use ol_combat_bevy::{CombatData, Combatant};
+use ol_controller::{CharacterFrame, Gait, GroundProbe, LocomotionIntent, MoverMode, Side};
+use ol_controller_bevy::{ControllerSettings, FeedGait, FeedValues, FootProbes, Mover, WayMeter};
 
 use mw_game_core::player::{LocoAb, PlayerAvatar, PlayerBody};
 
@@ -144,7 +144,7 @@ pub struct PlayerFeed {
     pub(crate) driven: Option<DrivenClip>,
 }
 
-/// What a move with a drive ([`sf_action::Drive`]) shows.
+/// What a move with a drive ([`ol_action::Drive`]) shows.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct DrivenClip {
     pub clip: SlotKey,
@@ -155,7 +155,7 @@ pub(crate) struct DrivenClip {
 /// The clip a move with a drive shows, `behind` seconds before its last tick: the one of its slot (a wall run's by the side of the
 /// wall), a loop wrapped. A move of one clip and a fixed time (a roll) plays the whole clip in that time. `None`: no such move, or
 /// its clip isn't in the graph.
-pub(crate) fn driven_clip(rule: &sf_action::CompiledRule, character: &ActionCharacter, slots: &AvatarSlots, asset: &sf_anim_bevy::AnimAsset, behind: f32) -> Option<DrivenClip> {
+pub(crate) fn driven_clip(rule: &ol_action::CompiledRule, character: &ActionCharacter, slots: &AvatarSlots, asset: &ol_anim_bevy::AnimAsset, behind: f32) -> Option<DrivenClip> {
     let drive = rule.rule.drive?;
     let out = &character.output;
     let key = out.slot?;
@@ -163,7 +163,7 @@ pub(crate) fn driven_clip(rule: &sf_action::CompiledRule, character: &ActionChar
     let playing = asset.clips.get(usize::from(asset.graph.slot_clip(slots.name(clip)?)?))?;
     let secs = (out.playhead - behind).max(0.0);
     let whole = match drive {
-        sf_action::Drive::Glide { time: Some(t), .. } if rule.slots.len() == 1 && playing.loop_range.is_none() => playing.duration / t,
+        ol_action::Drive::Glide { time: Some(t), .. } if rule.slots.len() == 1 && playing.loop_range.is_none() => playing.duration / t,
         _ => 1.0,
     };
     let playhead = if playing.loop_range.is_some() && playing.duration > 0.0 { secs % playing.duration } else { secs * whole };
@@ -185,7 +185,7 @@ struct AccentRun {
 /// window's end (`Max Attack`) and its `attack.hit` key, clip seconds from the section's `Start`,
 /// and the group named by the clip (`WeaponOneHand` as baked, `WeaponOneHand@slash.strike` as
 /// `mw_graphs` cooks it). `None` for any other clip (a library swing has no such keys).
-pub fn accent_of(clip: &sf_anim::Clip) -> Option<([String; 2], AccentKeys)> {
+pub fn accent_of(clip: &ol_anim::Clip) -> Option<([String; 2], AccentKeys)> {
     use mw_anim::events::{ATTACK_CHARGE, ATTACK_HIT};
     let charge = clip.events.iter().find(|e| e.name == ATTACK_CHARGE)?;
     let hit = clip.events.iter().find(|e| e.name == ATTACK_HIT && e.payload == charge.payload)?;
@@ -198,7 +198,7 @@ pub fn accent_of(clip: &sf_anim::Clip) -> Option<([String; 2], AccentKeys)> {
 }
 
 /// The graph's `sneaking` param from the mover's intent: the sneak gait, standing still too
-/// (ROADMAP 2.1f: `sf_action` keeps the gait at rest, crouch is a stance).
+/// (ROADMAP 2.1f: `ol_action` keeps the gait at rest, crouch is a stance).
 pub(crate) fn sneaking(intent: &LocomotionIntent) -> bool {
     intent.gait == Gait::Sneak
 }
@@ -254,7 +254,7 @@ impl AvatarSlots {
 
     /// Adds the slot clips' attack accents (`AN34b`): `(slot, clip)` pairs, kept where [`accent_of`] finds keys.
     #[must_use]
-    pub fn with_accents<'a>(mut self, clips: impl IntoIterator<Item = (&'a str, &'a sf_anim::Clip)>) -> Self {
+    pub fn with_accents<'a>(mut self, clips: impl IntoIterator<Item = (&'a str, &'a ol_anim::Clip)>) -> Self {
         self.accents = clips.into_iter().filter_map(|(n, c)| Some((SlotKey::of(n), accent_of(c)?))).collect();
         self
     }
@@ -305,7 +305,7 @@ impl PlayerFeed {
 pub(crate) fn avatar_bundle() -> impl Bundle {
     (
         Name::new("player avatar"),
-        sf_character_bevy::Character::record(NPC_KIND, sf_records::RecordId::new(crate::hud::PLAYER_RECORD)),
+        ol_character_bevy::Character::record(NPC_KIND, ol_records::RecordId::new(crate::hud::PLAYER_RECORD)),
         PlayerAvatar,
         // Split by role at build time; `first_person` re-layers it.
         RoleLayers::world(),
@@ -351,7 +351,7 @@ pub(crate) fn feed<G: GroundProbe + Resource>(
     slots: Option<Res<AvatarSlots>>,
     builtin: Local<AvatarSlots>,
     mut animators: Query<(&mut Animator, Option<&Transform>)>,
-    rules: Option<Res<sf_action_bevy::ActionRules>>,
+    rules: Option<Res<ol_action_bevy::ActionRules>>,
     combat: Option<Res<CombatData>>,
     view: Option<Res<crate::combat::PlayerView>>,
 ) {
@@ -493,7 +493,7 @@ pub(crate) fn traversal(
     let out = &character.output;
     let upper = layer == Layer::Upper;
     let driven = feed.driven.filter(|_| !upper && out.warp.is_none() && out.clip.is_none());
-    // A procedural pose part (sf_action pose.rs): the enter shows the loop blending in over the part, held on its
+    // A procedural pose part (ol_action pose.rs): the enter shows the loop blending in over the part, held on its
     // first frame (the hold's playhead starts at 0: no phase pop), the exit blends the pose out over it.
     let pose = out.warp.and_then(|w| w.blend);
     let (moving, blend_in) = match (out.warp, out.clip, pose) {
@@ -622,7 +622,7 @@ pub(crate) fn avatar_view(pose: Option<(ViewChoice, f32)>, view_model: bool) -> 
 /// Schedules [`first_person`]: after the camera rig writes the pose, before the character layer
 /// sync, so a view switch is laid out in the frame the camera cuts.
 pub(crate) fn add_first_person(app: &mut bevy_app::App) {
-    app.add_systems(bevy_app::PostUpdate, first_person.after(sf_camera_bevy::CameraSystems::Rig).before(sf_character_bevy::CharacterLayerSystems));
+    app.add_systems(bevy_app::PostUpdate, first_person.after(ol_camera_bevy::CameraSystems::Rig).before(ol_character_bevy::CharacterLayerSystems));
 }
 
 /// Lays the avatar out for the camera's view ([`avatar_view`]) and hands the camera's view-model
@@ -630,10 +630,10 @@ pub(crate) fn add_first_person(app: &mut bevy_app::App) {
 /// slice) to the view copies' material (`ViewModelSettings`, when `ViewModelPlugin` runs).
 pub(crate) fn first_person(
     cams: Query<&PlayerCamera>,
-    mut avatars: Query<(Entity, &mut Visibility, &mut RoleLayers, Has<sf_character_bevy::OnStage>), With<PlayerAvatar>>,
+    mut avatars: Query<(Entity, &mut Visibility, &mut RoleLayers, Has<ol_character_bevy::OnStage>), With<PlayerAvatar>>,
     arms: Query<&ViewArms, With<ArmsReady>>,
     view_model: Option<ResMut<ViewModelSettings>>,
-    tunables: Option<Res<sf_console_bevy::sf_tunables_bevy::Tunables>>,
+    tunables: Option<Res<ol_console_bevy::ol_tunables_bevy::Tunables>>,
 ) {
     let cam = cams.iter().find(|c| c.pose().is_some());
     let pose = cam.and_then(|c| c.pose().map(|p| (p.view, p.fade)));

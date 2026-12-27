@@ -3,10 +3,10 @@
 
 use bevy_app::{App, First, Plugin};
 use bevy_ecs::prelude::*;
-use sf_arrivals_bevy::ArrivalGate;
-use sf_diag_bevy::DiagCounters;
-use sf_diag_bevy::sf_diag::unit;
-use sf_tunables_bevy::TunablesAppExt;
+use ol_arrivals_bevy::ArrivalGate;
+use ol_diag_bevy::DiagCounters;
+use ol_diag_bevy::ol_diag::unit;
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::reveal::RevealGate;
 use crate::stream::Streaming;
@@ -25,8 +25,8 @@ fn mib(v: u32) -> u64 {
 impl Default for ArrivalPacing {
     fn default() -> Self {
         Self {
-            paced: sf_world::STREAM_ARRIVALS_PACED.default_value(),
-            bytes_per_frame: mib(sf_world::STREAM_ARRIVALS_MIB.default_value()),
+            paced: ol_world::STREAM_ARRIVALS_PACED.default_value(),
+            bytes_per_frame: mib(ol_world::STREAM_ARRIVALS_MIB.default_value()),
         }
     }
 }
@@ -40,12 +40,12 @@ impl Plugin for ArrivalPacingPlugin {
             // Off, one more frame runs (the change that turned it off) and lifts the budget.
             open_frame.run_if(|p: Res<ArrivalPacing>| p.paced || p.is_changed()),
         );
-        let _paced = app.add_tunable(&sf_world::STREAM_ARRIVALS_PACED).bind_resource(|p: &mut ArrivalPacing, v| p.paced = v);
-        let _budget = app.add_tunable(&sf_world::STREAM_ARRIVALS_MIB).bind_resource(|p: &mut ArrivalPacing, v| p.bytes_per_frame = mib(v));
-        let _far = app.add_tunable(&sf_world::STREAM_BURST_FAR).bind_resource(|s: &mut Streaming, v| s.set_burst_far(v));
-        let _spread = app.add_tunable(&sf_world::STREAM_REVEAL_SPREAD).bind_resource(|s: &mut Streaming, v| s.set_reveal_spread(v));
+        let _paced = app.add_tunable(&ol_world::STREAM_ARRIVALS_PACED).bind_resource(|p: &mut ArrivalPacing, v| p.paced = v);
+        let _budget = app.add_tunable(&ol_world::STREAM_ARRIVALS_MIB).bind_resource(|p: &mut ArrivalPacing, v| p.bytes_per_frame = mib(v));
+        let _far = app.add_tunable(&ol_world::STREAM_BURST_FAR).bind_resource(|s: &mut Streaming, v| s.set_burst_far(v));
+        let _spread = app.add_tunable(&ol_world::STREAM_REVEAL_SPREAD).bind_resource(|s: &mut Streaming, v| s.set_reveal_spread(v));
         let _batches = app
-            .add_tunable(&sf_world::STREAM_REVEAL_BATCHES)
+            .add_tunable(&ol_world::STREAM_REVEAL_BATCHES)
             .bind_resource(|s: &mut Streaming, v| s.set_reveal_batches_per_frame(usize::try_from(v).unwrap_or(usize::MAX)));
     }
 }

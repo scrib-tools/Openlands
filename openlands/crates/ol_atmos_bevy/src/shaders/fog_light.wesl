@@ -10,11 +10,11 @@
 // fog with the sky light. It was the sky toward the horizon per view azimuth
 // (with the zenith): a low sun's aureole then lit a vertical column of fog
 // toward the sun at every pitch (FG-9). The sun's own forward lobe comes from
-// the key light's phase function. CPU twin and tests: `sf_atmos::fog::sky_fill`.
+// the key light's phase function. CPU twin and tests: `ol_atmos::fog::sky_fill`.
 // The fill also carries the view's flat ambient (`Fog.view_ambient`, the host's
 // ambient floor that lights the surfaces): without it a night floor lights the
 // ground but not the fog, a black absorber seen far through (WE-9).
-// `sf_atmos::fog::fog_fill` is the sum's twin.
+// `ol_atmos::fog::fog_fill` is the sum's twin.
 
 import bevy_core_pipeline::fullscreen_vertex_shader::FullscreenVertexOutput;
 import bevy_pbr::atmosphere::{bindings::view, functions::{sample_sky_view_lut, direction_world_to_atmosphere}};
@@ -23,7 +23,7 @@ import super::key_light::key_light;
 
 @group(1) @binding(0) var<uniform> clouds: Clouds;
 
-// Keep in step with `sf_atmos::fog::SKY_FILL_SAMPLES` and its spiral.
+// Keep in step with `ol_atmos::fog::SKY_FILL_SAMPLES` and its spiral.
 const SKY_FILL_SAMPLES: u32 = 64u;
 const GOLDEN_ANGLE: f32 = 2.3999632;
 
@@ -51,6 +51,6 @@ fn fog_light(in: FullscreenVertexOutput) -> @location(0) vec4<f32> {
         let s = sqrt(max(1.0 - mu * mu, 0.0));
         sum += sample_sky_view_lut(r, vec3(s * cos(phi), mu, s * sin(phi)));
     }
-    // Plus the surfaces' flat ambient (`sf_atmos::fog_fill`): the same light on fog and ground.
+    // Plus the surfaces' flat ambient (`ol_atmos::fog_fill`): the same light on fog and ground.
     return vec4(sum / f32(SKY_FILL_SAMPLES) + clouds.fog.view_ambient, 1.0);
 }

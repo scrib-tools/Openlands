@@ -18,12 +18,12 @@ use bevy_pbr::{
     point_shadow_view_faces,
 };
 use bevy_transform::components::{GlobalTransform, Transform};
-use sf_tunables::Type;
-use sf_tunables_bevy::Tunables;
-use sf_world_bevy::big_space::plugin::BigSpaceMinimalPlugins;
-use sf_world_bevy::big_space::prelude::{BigSpace, CellCoord, FloatingOrigin};
+use ol_tunables::Type;
+use ol_tunables_bevy::Tunables;
+use ol_world_bevy::big_space::plugin::BigSpaceMinimalPlugins;
+use ol_world_bevy::big_space::prelude::{BigSpace, CellCoord, FloatingOrigin};
 use bevy_math::Vec4;
-use sf_world_bevy::{BatchedStaticCasters, CasterCell, IndexedCasterBatch, StaticCastersChanged, WorldspaceId, world_grid};
+use ol_world_bevy::{BatchedStaticCasters, CasterCell, IndexedCasterBatch, StaticCastersChanged, WorldspaceId, world_grid};
 
 use crate::lamp_cache::{LampCacheReports, LampCacheStats, LampShadowMobility};
 use crate::lamp_cache_render_tests::RenderExtract;
@@ -103,12 +103,12 @@ fn room_in(on: bool, grids: bool) -> Room {
 fn set_switch(app: &mut App, on: bool) {
     let mut tunables = app.world_mut().resource_mut::<Tunables>();
     // These tests exercise the CW-4 cube-cache path; keep the 2D atlas switch off here.
-    let atlas_id = tunables.id_of(&sf_sky::shadow_atlas::ENABLED).expect("registered");
+    let atlas_id = tunables.id_of(&ol_sky::shadow_atlas::ENABLED).expect("registered");
     tunables.set(atlas_id.untyped(), false.to_value()).expect("a bool");
-    let id = tunables.id_of(&sf_sky::lamp_cache::ENABLED).expect("registered");
+    let id = tunables.id_of(&ol_sky::lamp_cache::ENABLED).expect("registered");
     tunables.set(id.untyped(), on.to_value()).expect("a bool");
     // The v1 lamp cache under test (v2 is the default since 2026-11-30).
-    let v2 = tunables.id_of(&sf_sky::local_shadows::V2).expect("registered");
+    let v2 = tunables.id_of(&ol_sky::local_shadows::V2).expect("registered");
     tunables.set(v2.untyped(), false.to_value()).expect("a bool");
 }
 
@@ -380,7 +380,7 @@ fn a_cell_stream_out_recaptures_its_ghost_away() {
 fn grass_batches_stay_out_of_lamp_shadows() {
     let mut room = room(true);
     let grass = batch(&mut room);
-    room.app.world_mut().entity_mut(grass).insert(sf_world_bevy::NotLampShadowCaster);
+    room.app.world_mut().entity_mut(grass).insert(ol_world_bevy::NotLampShadowCaster);
     let scenery = batch(&mut room);
     room.run(6);
     assert!(room.ready());
@@ -460,7 +460,7 @@ fn atlas_room() -> Room {
     let mut room = room(true);
     {
         let mut tunables = room.app.world_mut().resource_mut::<Tunables>();
-        let id = tunables.id_of(&sf_sky::shadow_atlas::ENABLED).expect("registered");
+        let id = tunables.id_of(&ol_sky::shadow_atlas::ENABLED).expect("registered");
         tunables.set(id.untyped(), true.to_value()).expect("a bool");
     }
     room.app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(std::time::Duration::from_micros(8_333)));
@@ -558,7 +558,7 @@ fn a_put_down_lamp_keeps_its_shadow_until_captured() {
     let mut room = atlas_room();
     {
         let mut tunables = room.app.world_mut().resource_mut::<Tunables>();
-        let id = tunables.id_of(&sf_sky::lamp_cache::SETTLE_HANDOVER).expect("registered");
+        let id = tunables.id_of(&ol_sky::lamp_cache::SETTLE_HANDOVER).expect("registered");
         tunables.set(id.untyped(), false.to_value()).expect("a bool");
     }
     let fades = put_down(&mut room);
@@ -747,7 +747,7 @@ fn a_carried_light_stays_on_the_moving_path_until_put_down() {
     let mut room = room(true);
     {
         let mut tunables = room.app.world_mut().resource_mut::<Tunables>();
-        let id = tunables.id_of(&sf_sky::shadow_atlas::ENABLED).expect("registered");
+        let id = tunables.id_of(&ol_sky::shadow_atlas::ENABLED).expect("registered");
         tunables.set(id.untyped(), true.to_value()).expect("a bool");
     }
     room.app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(FRAME));
@@ -808,15 +808,15 @@ fn a_full_static_atlas_goes_to_the_most_important_lamps() {
     room.app.insert_resource(PointShadowBudget { max: OFFSETS_M.len(), fade_time: 0.0, ..PointShadowBudget::default() });
     {
         let mut tunables = room.app.world_mut().resource_mut::<Tunables>();
-        let id = tunables.id_of(&sf_sky::shadow_atlas::ENABLED).expect("registered");
+        let id = tunables.id_of(&ol_sky::shadow_atlas::ENABLED).expect("registered");
         tunables.set(id.untyped(), true.to_value()).expect("a bool");
-        let id = tunables.id_of(&sf_sky::shadow_atlas::STATIC_SIZE_PX).expect("registered");
+        let id = tunables.id_of(&ol_sky::shadow_atlas::STATIC_SIZE_PX).expect("registered");
         tunables.set(id.untyped(), STATIC_PX.to_value()).expect("a count");
         // Every lamp here asks for the 512 tier: the distance tiers (all within 10 m).
-        let id = tunables.id_of(&sf_sky::shadow_atlas::SCREEN_TIERS).expect("registered");
+        let id = tunables.id_of(&ol_sky::shadow_atlas::SCREEN_TIERS).expect("registered");
         tunables.set(id.untyped(), false.to_value()).expect("a bool");
         // No texels held back for handovers: the whole atlas is for admissions.
-        let id = tunables.id_of(&sf_sky::shadow_atlas::HANDOVER_SPARES).expect("registered");
+        let id = tunables.id_of(&ol_sky::shadow_atlas::HANDOVER_SPARES).expect("registered");
         tunables.set(id.untyped(), 0_u32.to_value()).expect("a count");
     }
     // Only this test's lamps and statics.
@@ -952,7 +952,7 @@ fn lamp_tiles_follow_the_lamps_size_on_screen() {
 fn a_lamps_own_fixture_stays_out_of_its_shadow_and_the_bias_switch_readmits_it() {
     let set = |room: &mut Room, on: bool| {
         let mut tunables = room.app.world_mut().resource_mut::<Tunables>();
-        let id = tunables.id_of(&sf_sky::shadow_atlas::TEXEL_BIAS).expect("registered");
+        let id = tunables.id_of(&ol_sky::shadow_atlas::TEXEL_BIAS).expect("registered");
         tunables.set(id.untyped(), on.to_value()).expect("a bool");
     };
     let mut room = atlas_room();
@@ -965,7 +965,7 @@ fn a_lamps_own_fixture_stays_out_of_its_shadow_and_the_bias_switch_readmits_it()
     room.run(12);
     assert!(room.ready(), "captured");
     assert!(room.list(0).contains(&room.statics[0]) && !room.list(0).contains(&cage), "+X: the static, not its own cage: {:?}", room.list(0));
-    let near = sf_sky::shadow_atlas::NEAR_M.default_value();
+    let near = ol_sky::shadow_atlas::NEAR_M.default_value();
     assert_eq!((room.light().shadow_depth_bias, room.light().shadow_map_near_z), (0.0, near), "texel bias: no meter bias, the low near plane");
 
     set(&mut room, false);

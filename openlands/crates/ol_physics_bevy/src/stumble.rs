@@ -1,5 +1,5 @@
 //! Pushed bodies catch themselves with steps, or fall (feature `controller`; stumble.md): the host of
-//! [`sf_controller::balance`] for [`Mover`]s.
+//! [`ol_controller::balance`] for [`Mover`]s.
 //!
 //! A game asks [`Footing`] of a push ([`Footings::ask`]) and sends a [`Shove`] for one the body can take. While it steps,
 //! the mover goes at the speed of the body's weight, facing as before; what its driver wants is put aside for the tick and
@@ -12,11 +12,11 @@ use bevy_ecs::entity::EntityHashSet;
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
 use bevy_math::{Vec2, Vec3};
-use sf_controller::LocomotionIntent;
-use sf_controller::balance::{self, Balance, BalanceParams, Footing};
-use sf_controller_bevy::{ControllerSystems, Dormant, MoveIntent, Mover, MoverMode};
-use sf_coords::WorldPos;
-use sf_tunables_bevy::{Tunables, TunablesAppExt};
+use ol_controller::LocomotionIntent;
+use ol_controller::balance::{self, Balance, BalanceParams, Footing};
+use ol_controller_bevy::{ControllerSystems, Dormant, MoveIntent, Mover, MoverMode};
+use ol_coords::WorldPos;
+use ol_tunables_bevy::{Tunables, TunablesAppExt};
 
 /// Pushes a mover's body, N·s, world. Only the level part moves it.
 #[derive(Message, Clone, Copy, Debug, PartialEq)]
@@ -73,7 +73,7 @@ impl Footings<'_> {
         if !t.read(t.id_of(&balance::ENABLED).ok()?) {
             return None;
         }
-        let float = |d: &sf_tunables::Def<f32>| t.id_of(d).map_or(d.default_value(), |id| t.read(id));
+        let float = |d: &ol_tunables::Def<f32>| t.id_of(d).map_or(d.default_value(), |id| t.read(id));
         Some(BalanceParams {
             mass: float(&balance::MASS_KG),
             foot: float(&balance::FOOT_M),

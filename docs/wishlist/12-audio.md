@@ -49,26 +49,26 @@ wiring read or grepped, not run or heard), `D` = docs only. Web sources marked *
 
 ## Feature table
 
-`sf/` = `superfargoth/crates/`, `mw/` = `bevyrrowind/crates/`. Spec: `superfargoth/docs/specs/audio.md`.
+`sf/` = `openlands/crates/`, `mw/` = `scrib/crates/`. Spec: `openlands/docs/specs/audio.md`.
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends |
 |---|---|---|---|---|---|---|---|
-| Bus tree, volume sliders, mutes, ducking | Wwise, UE | built | `sf/sf_audio/src/volume.rs`, `sf_audio_bevy/src/settings.rs` | V | no level-following sidechain; speech ducking rule is dev-only | - | |
-| Cues: variants, random pitch/volume, instance caps | Wwise, MetaSounds | built | `sf_audio/src/group.rs`, `MAX_ONE_SHOTS` 64 | V | no sequence/switch containers or parameter curves | S | |
+| Bus tree, volume sliders, mutes, ducking | Wwise, UE | built | `sf/ol_audio/src/volume.rs`, `ol_audio_bevy/src/settings.rs` | V | no level-following sidechain; speech ducking rule is dev-only | - | |
+| Cues: variants, random pitch/volume, instance caps | Wwise, MetaSounds | built | `ol_audio/src/group.rs`, `MAX_ONE_SHOTS` 64 | V | no sequence/switch containers or parameter curves | S | |
 | Voice priority and virtualisation | all AAA | missing | over budget is dropped; `emitter_census` counts only | V | cities and fights will lose important sounds | M | |
-| Distance attenuation and panning | all | partial | `sf_audio/src/attenuation.rs`, `mw_audio_bevy` `attach_listener` | V | pan only; third-person ears reported in the head (AU-6) | S | |
+| Distance attenuation and panning | all | partial | `ol_audio/src/attenuation.rs`, `mw_audio_bevy` `attach_listener` | V | pan only; third-person ears reported in the head (AU-6) | S | |
 | HRTF, surround, platform 3D audio | PS5, UE, Wwise | missing | `bevy_audio` (rodio) | V | no height cue or speaker layouts | M | backend |
-| Occlusion and obstruction | CP2077, UE, Wwise | missing | none in `sf_audio*` | V | voices and emitters pass through walls | M | DSP, ray query |
-| Audible propagation through rooms and portals | CP2077 graph, Wwise | missing | `industry-audit.md` R11 | D | doors do not shape sound | L | occlusion, `sf_nav` |
-| Noise propagation for AI hearing | CP2077, KCD2 | partial | `sf/sf_ai_bevy/src/hearing.rs`, `mw_walkers_bevy/src/noise_emitters.rs`, `mw_interaction_bevy/src/noise.rs` | V | closed doors count; inside a space it is a straight line | M | navmesh paths |
+| Occlusion and obstruction | CP2077, UE, Wwise | missing | none in `ol_audio*` | V | voices and emitters pass through walls | M | DSP, ray query |
+| Audible propagation through rooms and portals | CP2077 graph, Wwise | missing | `industry-audit.md` R11 | D | doors do not shape sound | L | occlusion, `ol_nav` |
+| Noise propagation for AI hearing | CP2077, KCD2 | partial | `sf/ol_ai_bevy/src/hearing.rs`, `mw_walkers_bevy/src/noise_emitters.rs`, `mw_interaction_bevy/src/noise.rs` | V | closed doors count; inside a space it is a straight line | M | navmesh paths |
 | Reverb and acoustic zones | all AAA | missing | | V | caves, halls and streets sound alike | M | DSP |
 | Indoor/outdoor snapshot | all | built | `ListenerOutdoors`, set in `mw_doors_bevy` | V | two states; no muffled rain (needs low-pass) | S | DSP |
-| Weather beds, thunder delay, region one-shots | RDR2 | built | `sf_audio_bevy/src/weather.rs`, `mw_exterior_bevy/src/exterior.rs:566` | V | no wind or rain per surface and shelter | M | weather map |
-| Layered ambience by place, time, biome | RDR2, Crimson Desert | partial | `sf_audio/src/ambience.rs` `AmbienceLayers` | V | only tests set layers; no modern interior or city beds | M | content |
+| Weather beds, thunder delay, region one-shots | RDR2 | built | `ol_audio_bevy/src/weather.rs`, `mw_exterior_bevy/src/exterior.rs:566` | V | no wind or rain per surface and shelter | M | weather map |
+| Layered ambience by place, time, biome | RDR2, Crimson Desert | partial | `ol_audio/src/ambience.rs` `AmbienceLayers` | V | only tests set layers; no modern interior or city beds | M | content |
 | World emitters (fires, water, machines) | all | built | `mw_audio_bevy` `hook_emitters` | V | scaffold until scripts play loops; no area or spline emitters (rivers, coast) | S | |
 | Wildlife and crowd soundscape (walla) | RDR2, GTA VI | missing | | D | settlements are silent beyond emitters | M | 04, 07 |
-| Footsteps by animation event | all | partial | `sf_audio/src/footsteps.rs`, `anim_footsteps` | V | surface is boot class only (NPC boots dev-only), not ground material; no cloth or gear foley | M | surface tags |
-| Physics impact and slide sounds | TotK, RDR2 | partial | `sf_audio/src/impacts.rs`, `sf_audio_bevy/src/physics.rs` | V | **not wired:** no app adds `PhysicsAudioPlugin` or enables `physics`; no rolling, no content map | S then M | material map |
+| Footsteps by animation event | all | partial | `ol_audio/src/footsteps.rs`, `anim_footsteps` | V | surface is boot class only (NPC boots dev-only), not ground material; no cloth or gear foley | M | surface tags |
+| Physics impact and slide sounds | TotK, RDR2 | partial | `ol_audio/src/impacts.rs`, `ol_audio_bevy/src/physics.rs` | V | **not wired:** no app adds `PhysicsAudioPlugin` or enables `physics`; no rolling, no content map | S then M | material map |
 | Water audio: splash, swim, underwater filter | RDR2, TotK | missing | `mw_audio` maps swim `SNDG` kinds only | V | nothing plays | S/M | 06, DSP |
 | Creature sounds | all | partial | `mw_audio` `add_creature_cues`, `creature_cue` | V | cues built, **no caller** | S | creature anim events |
 | Combat sounds and threat telegraphs | Elden Ring, KCD2 | specced | `combat.md` C19 | D | nothing until combat | M | Phase 3 |
@@ -76,15 +76,15 @@ wiring read or grepped, not run or heard), `D` = docs only. Web sources marked *
 | UI sounds | all | partial | `mw_audio` `UI_SOUNDS` mapped to the UI bus | V | no screen plays them | S | UI events |
 | NPC voices and idle chatter | RDR2 | partial | `mw_audio/src/voice.rs`, `VoicePlugin` | V | `dev` feature only; range too short (AU-3); no line of sight | S | owner check |
 | Bark priority and overlap control | RDR2, CP2077 | partial | one line per NPC, `SayVoice` | V | no crowd-level limit or priority | M | DQ-25 |
-| Movie audio | all | built | `sf/sf_video_bevy/src/control.rs`, Movie bus | V | | - | |
-| Mood music, shuffle, crossfade | all | partial | `sf_audio/src/music.rs`, `mood.rs` | V | battle music built, off (AU-7) | S | combat |
+| Movie audio | all | built | `sf/ol_video_bevy/src/control.rs`, Movie bus | V | | - | |
+| Mood music, shuffle, crossfade | all | partial | `ol_audio/src/music.rs`, `mood.rs` | V | battle music built, off (AU-7) | S | combat |
 | Adaptive music: segments, stems, beat sync, stingers | KCD2, CP2077, RDR2 | missing | "no beat-synced transitions" in spec | D | | L | sample-accurate clock |
 | Diegetic music: radio, bards, instruments | GTA VI, RDR2, KCD2 | missing | | D | framework seam: station = playlist emitter | M | |
 | Vehicle, mount and machine audio | GTA VI, CP2077 | missing | | D | no vehicles yet | L | 06, granular synth |
 | DSP effects, master limiter | all | missing | `bevy_audio` has none | V | summed voices can clip; blocks occlusion and reverb | M | backend |
 | Loudness target, dynamic range, mono, output device | AAA consoles | missing | only sliders exist | V | no loudness meter or night mode | S/M | DSP, 13 |
 | Procedural and synthesised sources | UE MetaSounds, TotK | missing | | D | | L | backend |
-| Audio as mod content | Wwise banks | partial | files via `sf_vfs`; `mw_audio` builds bank and cues | V | files override; no record format for cues, surfaces, mixes, music rules | M | `sf_records` |
+| Audio as mod content | Wwise banks | partial | files via `ol_vfs`; `mw_audio` builds bank and cues | V | files override; no record format for cues, surfaces, mixes, music rules | M | `ol_records` |
 | Audio debugging and profiling | Wwise profiler | partial | `AudioEvent` plus a log line per start/stop | V | no live voice view, emitter gizmos or meters | S | 14 |
 | Co-op voice chat | GTA Online | missing | | D | one listener per peer is decided | M | 15 |
 

@@ -1,5 +1,5 @@
 [package]
-name = "sf_mount"
+name = "ol_mount"
 description = "Bevy-free riding: kinds of mount as a text file, what the reins make of a tick's input (gaits, turning, momentum), where a mount refuses to go, and the sides a rider gets off on"
 version.workspace = true
 edition.workspace = true
@@ -14,8 +14,8 @@ doctest = false
 glam.workspace = true
 serde.workspace = true
 # The shipped `framework/mounts/mounts.toml`.
-sf_base.workspace = true
-sf_tunables.workspace = true
+ol_base.workspace = true
+ol_tunables.workspace = true
 toml.workspace = true
 
 [lints]

@@ -1,5 +1,5 @@
 //! What is between a shooter and its target (combat-delivery.md "Ranged fighters (C8e)", "Line"): the fight brain
-//! ([`crate::npc`]) has no world, so [`crate::projectile::SfProjectilePlugin`] looks for it, against the same ground probe and the same
+//! ([`crate::npc`]) has no world, so [`crate::projectile::OlProjectilePlugin`] looks for it, against the same ground probe and the same
 //! bodies its flights run into.
 //!
 //! - **Who**: every fighter with a [`Launcher`] and a target, every `combat.delivery.ranged.los_every_ticks`, staggered by its id; at
@@ -11,12 +11,12 @@
 //! - **What it means** is the brain's: no draw starts without a clear line.
 
 use bevy_ecs::prelude::*;
-use sf_action::CharacterId;
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionTick};
-use sf_combat::lead::{ALLY_CLEAR_M, LOS_EVERY_TICKS};
-use sf_combat::{HurtShape, projectile::entry};
-use sf_controller::{GroundProbe, ProbeQuery};
-use sf_coords::WorldPos;
+use ol_action::CharacterId;
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionTick};
+use ol_combat::lead::{ALLY_CLEAR_M, LOS_EVERY_TICKS};
+use ol_combat::{HurtShape, projectile::entry};
+use ol_controller::{GroundProbe, ProbeQuery};
+use ol_coords::WorldPos;
 
 use crate::Combatant;
 use crate::npc::NpcEngage;

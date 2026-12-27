@@ -1,9 +1,9 @@
-//! "Nothing changed" for `bevyrrowind bake` ([`sf_bake::InputStamp`], bake.md "Nothing changed"): everything the command
+//! "Nothing changed" for `scrib bake` ([`ol_bake::InputStamp`], bake.md "Nothing changed"): everything the command
 //! reads, in one digest.
 //!
 //! What goes in: the profile fingerprint (every loose file and archive by size and date, the mods, their order and texture
 //! settings, the generated layers), the install's folders and ini, the running executable, every tunable's value
-//! (but `sf_bake`'s own, which change no product), the ground
+//! (but `ol_bake`'s own, which change no product), the ground
 //! texture size the chosen graphics preset loads, and the animation libraries' folders. They are listed whole, not by the manifest's files: `rest_from` takes are read straight from
 //! the folder (`anim.rs` `rest_reference`). The user data folder and the profile's name show in the fingerprint; the
 //! environment names folders only ([`crate::sources::LIBRARY_ENV`]), which are here by what they resolve to.
@@ -16,15 +16,15 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use mw_install::MorrowindInstall;
-use sf_bake::{Digest, InputStamp, Leftovers, Store};
-use sf_terrain::LayerCap;
-use sf_tunables::Tunables;
+use ol_bake::{Digest, InputStamp, Leftovers, Store};
+use ol_terrain::LayerCap;
+use ol_tunables::Tunables;
 
 use crate::sources::AnimSources;
 
 /// The hash of the running executable, for [`stamp`].
 pub fn executable() -> io::Result<Digest> {
-    sf_bake::hash_file(&std::env::current_exe()?)
+    ol_bake::hash_file(&std::env::current_exe()?)
 }
 
 /// The stamp of a bake (module docs). `fingerprint`: the profile's; `executable`: [`executable`]; `ground`:
@@ -42,7 +42,7 @@ pub fn stamp(
     s.digest("profile", &fingerprint).digest("executable", &executable);
     s.text("install", &install.root.to_string_lossy()).text("data files", &install.data_files.to_string_lossy());
     s.file("ini", &install.root.join("Morrowind.ini"))?;
-    let read = |name: &str| !sf_bake::TUNABLES.iter().any(|d| d.name() == name);
+    let read = |name: &str| !ol_bake::TUNABLES.iter().any(|d| d.name() == name);
     let mut values: Vec<(&str, String)> = tunables.iter().filter(|(_, t)| read(t.name())).map(|(_, t)| (t.name(), format!("{:?}", t.value()))).collect();
     values.sort_unstable();
     for (name, value) in values {
@@ -55,9 +55,9 @@ pub fn stamp(
     Ok(s.finish())
 }
 
-/// The folder of the solved waters under a store's root ([`sf_water::network::world::kept_in`]).
+/// The folder of the solved waters under a store's root ([`ol_water::network::world::kept_in`]).
 fn beside() -> Vec<PathBuf> {
-    sf_water::network::world::kept_in(Path::new(""), "any").parent().map(Path::to_path_buf).into_iter().collect()
+    ol_water::network::world::kept_in(Path::new(""), "any").parent().map(Path::to_path_buf).into_iter().collect()
 }
 
 /// The bake at hand and whether the last one stands for it.
@@ -116,8 +116,8 @@ mod tests {
     use std::fs;
 
     use mw_graphs::sources::SourcesManifest;
-    use sf_bake::Manifest;
-    use sf_tunables::Spec;
+    use ol_bake::Manifest;
+    use ol_tunables::Spec;
 
     use super::*;
     use crate::world::ground_cap;
@@ -142,9 +142,9 @@ mod tests {
             let install = MorrowindInstall::open(dir.path().join("game")).unwrap();
             let mut tunables = Tunables::default();
             tunables.register(Spec::float("made.up", 1.0)).unwrap();
-            tunables.register_def(&sf_terrain::LAYERS_BAKE_FLOOR_PX).unwrap();
-            tunables.register_def(&sf_bake::CHAINS_AT_ONCE).unwrap();
-            tunables.register_all(sf_nav_bake::area::TUNABLES).unwrap();
+            tunables.register_def(&ol_terrain::LAYERS_BAKE_FLOOR_PX).unwrap();
+            tunables.register_def(&ol_bake::CHAINS_AT_ONCE).unwrap();
+            tunables.register_all(ol_nav_bake::area::TUNABLES).unwrap();
             let product = Store::open(dir.path().join("store")).unwrap().put(b"a product", false).unwrap();
             Self { dir, install, fingerprint: Digest::of(b"files"), executable: Digest::of(b"build 1"), tunables, texture_cap: Some(1024), product }
         }
@@ -158,7 +158,7 @@ mod tests {
                 return false;
             }
             store.put(b"a product", false).unwrap();
-            let products = [(sf_bake::ProductKey::new("step", "a"), self.product)].into();
+            let products = [(ol_bake::ProductKey::new("step", "a"), self.product)].into();
             store.save_manifest("p", &Manifest { products }).unwrap();
             assert_eq!(finishing.end(failed).unwrap(), !failed);
             true
@@ -180,7 +180,7 @@ mod tests {
         let id = w.tunables.id("made.up").unwrap();
         w.tunables.set_text(id, "2").unwrap();
         w.looks_once("a changed tunable");
-        for def in sf_nav_bake::area::TUNABLES {
+        for def in ol_nav_bake::area::TUNABLES {
             let id = w.tunables.id(def.name()).unwrap();
             w.tunables.set_text(id, if def.name().ends_with("_m") { "100" } else { "true" }).unwrap();
             w.looks_once("another start of the walking tiles");

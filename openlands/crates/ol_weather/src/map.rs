@@ -31,7 +31,7 @@
 use std::sync::Arc;
 
 use glam::{DVec2, IVec2, Vec2};
-use sf_atmos::fog::{FogLayer, KOSCHMIEDER};
+use ol_atmos::fog::{FogLayer, KOSCHMIEDER};
 use smallvec::SmallVec;
 
 use crate::book::{ClimateIx, WeatherBook};
@@ -323,7 +323,7 @@ pub struct ClimateRow {
     /// The heaviest precipitation kind's look (`None`: dry).
     pub look: Option<PrecipLook>,
     /// The sculpted clouds its weather brings itself (`WeatherFrame::own_forms`).
-    pub own_forms: Option<sf_atmos::OwnForms>,
+    pub own_forms: Option<ol_atmos::OwnForms>,
 }
 
 impl Default for ClimateRow {

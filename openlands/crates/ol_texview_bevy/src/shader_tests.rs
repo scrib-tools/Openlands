@@ -9,7 +9,7 @@ use wesl::syntax::{ModulePath, PathOrigin};
 use crate::SampleKind;
 
 fn compile(defs: &[&str]) -> Result<naga::Module, String> {
-    let path = ModulePath { origin: PathOrigin::Package("sf_texview_bevy".into()), components: vec!["texview".into()] };
+    let path = ModulePath { origin: PathOrigin::Package("ol_texview_bevy".into()), components: vec!["texview".into()] };
     let mut resolver = wesl::resolver::VirtualResolver::new();
     resolver.add_module(path.clone(), Cow::Borrowed(include_str!("texview.wesl")));
     let mut options = wesl::CompileOptions { imports: true, condcomp: true, visibility: false, strip: true, ..Default::default() };

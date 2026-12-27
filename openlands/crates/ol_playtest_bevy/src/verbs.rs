@@ -1,4 +1,4 @@
-//! The engine's verbs, each decided in `sf_playtest`, on the running game.
+//! The engine's verbs, each decided in `ol_playtest`, on the running game.
 
 use std::marker::PhantomData;
 
@@ -7,11 +7,11 @@ use bevy_transform::components::GlobalTransform;
 use bevy_ui::Node;
 use glam::{DVec3, Vec2, Vec3};
 use serde::Deserialize;
-use sf_action::Tick;
-use sf_action_bevy::{ActionBody, ActionCharacter, PlayerControls};
-use sf_coords::WorldPos;
-use sf_controller::{GroundProbe, ProbeQuery, forward};
-use sf_playtest::{Ask, Choose, Eyes, Fight, GoTo, Hands, JumpTo, Land, LookAt, Press, PressArgs, Progress, Sight, Skill, Spot, Step, Travel, Use, WaitFor};
+use ol_action::Tick;
+use ol_action_bevy::{ActionBody, ActionCharacter, PlayerControls};
+use ol_coords::WorldPos;
+use ol_controller::{GroundProbe, ProbeQuery, forward};
+use ol_playtest::{Ask, Choose, Eyes, Fight, GoTo, Hands, JumpTo, Land, LookAt, Press, PressArgs, Progress, Sight, Skill, Spot, Step, Travel, Use, WaitFor};
 
 use crate::{Guide, Jumps, Now, PlaytestAppExt, Rule, Verb, keys};
 
@@ -311,7 +311,7 @@ pub(crate) fn add<G: GroundProbe + Resource>(app: &mut bevy_app::App) {
         });
     for name in ["save", "load"] {
         app.add_verb(name, |m| {
-            let args: sf_playtest::AskArgs = m.step.args()?;
+            let args: ol_playtest::AskArgs = m.step.args()?;
             keys::known(m.world, &args.press)?;
             Ok(Box::new(Ask::new(args, m.words)))
         });

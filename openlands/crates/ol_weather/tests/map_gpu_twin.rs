@@ -1,4 +1,4 @@
-//! Runs the weather map resolve (`sf_weather::MAP_WGSL`) on the GPU
+//! Runs the weather map resolve (`ol_weather::MAP_WGSL`) on the GPU
 //! (headless wgpu compute) and checks every texel against the CPU twin
 //! (`WeatherMap`'s own resolve), for a full resolve and for the strips of a
 //! recenter (weather.md "`WE4b` as built": ≤ 1e-3, the f16 storage).
@@ -10,8 +10,8 @@
 use std::borrow::Cow;
 
 use glam::{DVec2, IVec2};
-use sf_records::RecordId;
-use sf_weather::{
+use ol_records::RecordId;
+use ol_weather::{
     Climate, ClimateIx, ClimateRaster, ClimateRow, CloudTerms, FogTerms, GroundEffect, MAP_LAYERS, MAP_WGSL, MainWeather, MapGpuGeometry, MapTexel, MovingRecords,
     PatchKind, PatchPart, SkyTerms, WeatherBook, WeatherMap, WeatherPreset, WeatherState, resolve_rects, row,
 };

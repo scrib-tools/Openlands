@@ -10,8 +10,8 @@ W1/W2 as-built notes: [archive/scripting-adapter-history.md](archive/scripting-a
 Crates: `mw_script` (Bevy-free, no dependencies: lexer, lenient parser, resolver, function table, interpreter,
 `Host` trait, instance and scheduling data), `mw_rpg` (Bevy-free: the Morrowind game API `mw_rpg::api`, both hosts),
 `mw_scripts_bevy` (thin: active cells, the script step, edge events, applying ops, saves), `mw_rpg_bevy` (live
-world reads for the hosts). Framework: `sf_rpg`, `sf_world`, `sf_stats`, `sf_ai`, `sf_ui` own the game-agnostic
-operations; `../../../superfargoth/docs/specs/scripting.md` (Luau, parked). Related: `ui-adapter.md` "MWScript UI
+world reads for the hosts). Framework: `ol_rpg`, `ol_world`, `ol_stats`, `ol_ai`, `ol_ui` own the game-agnostic
+operations; `../../../openlands/docs/specs/scripting.md` (Luau, parked). Related: `ui-adapter.md` "MWScript UI
 calls", `physics-adapter.md` "Scripts", `weather-adapter.md` "Scripting", wiki `docs/wiki/engine/rpg-and-scripting.md`.
 
 ## Goal
@@ -28,7 +28,7 @@ undefined behaviour, a Luau translation of MWScript (superseded, above). OpenMW-
 ## The corpus (measured 2026-10-13 on the owner's Steam install)
 
 Counted from the ESMs' raw subrecords (`SCTX` script text, `BNAM` INFO result text) with a
-throwaway PowerShell reader in the session scratchpad; record counts from `bevyrrowind info`.
+throwaway PowerShell reader in the session scratchpad; record counts from `scrib info`.
 
 | | Morrowind | Tribunal | Bloodmoon | Total |
 |---|---|---|---|---|
@@ -129,9 +129,9 @@ This follows owner 2026-11-08 ("everything starts in Rust, Luau rewrites specifi
 `fn(&In) -> Out`, rule-hooks.md).
 
 **Who owns the API surface.** Game-agnostic operations stay in the framework system that owns the state:
-`sf_rpg` (`RpgCommand`, `state.rs:28`: quest stages, topics, items; reads `QuestLog`, inventory counts),
-`sf_world` (`PlacementOverlay`, `overlay.rs:20`: enable/disable, move, spawn, remove, per-placement state blobs),
-`sf_stats` (`StatOp`), `sf_ai` (package and combat commands, the same `Command` players use), `sf_ui` (notifications,
+`ol_rpg` (`RpgCommand`, `state.rs:28`: quest stages, topics, items; reads `QuestLog`, inventory counts),
+`ol_world` (`PlacementOverlay`, `overlay.rs:20`: enable/disable, move, spawn, remove, per-placement state blobs),
+`ol_stats` (`StatOp`), `ol_ai` (package and combat commands, the same `Command` players use), `ol_ui` (notifications,
 modal requests, fades). The Morrowind layer is **`mw_rpg::api`** (Bevy-free): `GameView` (queries, grown from today's
 `MwWorld`, `runner.rs:35`, `MwView` and `MwSheets`) and `GameOp` (operations, grown from today's `ResultEffect`,
 `result.rs:29`), in Morrowind terms (record ids, game units, MWScript targets), lowering each op to framework
@@ -153,7 +153,7 @@ OpenMW-Lua compat (option) -> our Luau API -------------------------------------
   v
 mw_rpg::api: GameView (queries) + GameOp (ops), Morrowind semantics as pure fns
   v lowers to
-sf_rpg RpgCommand | sf_world overlay ops | sf_stats StatOp | sf_ai commands | sf_ui requests
+ol_rpg RpgCommand | ol_world overlay ops | ol_stats StatOp | ol_ai commands | ol_ui requests
   v applied by
 mw_rpg_bevy / mw_scripts_bevy appliers on the host tick (the only ECS writers)
 ```
@@ -207,7 +207,7 @@ reach the instance at the next tick start; `snapshot` includes queued writes.
 - **Targets.** `SelfRef` (the running instance: speaker for results, the placement for local scripts, the
   targeted reference of `ref->StartScript`, none for plain globals), `Player`, `Id(record)`. Resolution to a live
   reference is one function with semantics rule 7 (nearest active instance, then lowest `PlacementId`).
-- **Units.** Game units and degrees, as MWScript and OpenMW Lua speak; lowering converts through `sf_coords` and
+- **Units.** Game units and degrees, as MWScript and OpenMW Lua speak; lowering converts through `ol_coords` and
   `mw_world`'s unit scale. The framework commands are in metres.
 - **Morrowind rules** inside the API are pure `fn(&In) -> Out` (journal raising, `RemoveItem` takes at most what
   is held, disposition clamps, faction rank rules in `mw_rpg::script_stats`).
@@ -218,14 +218,14 @@ reach the instance at the next tick start; `snapshot` includes queued writes.
 | Journal | `Journal`, `SetJournalIndex`, `GetJournalIndex`, `AddTopic` | `quest_stage`, `Journal`, `SetJournalIndex`, `AddTopic` | `RpgCommand::SetStage`/`AddTopic` | built for results |
 | Items | `AddItem`, `RemoveItem`, `GetItemCount` | `item_count`, `AddItem`, `RemoveItem` | `RpgCommand` | built for results |
 | Scripts | `StartScript`, `StopScript`, `ScriptRunning`, SSCR | `script_running`, `StartScript { script, target }`, `StopScript` | script store | DQ-4 |
-| Placement | `Enable`/`Disable`, `Position*`, `Set/GetPos`, `Set/GetAngle`, `Rotate`, `PlaceAt*`, `PlaceItem`, `GetDistance` | `position`, `distance`, `enabled`, `SetEnabled`, `MoveTo`, `Spawn` | `sf_world` overlay ops (Bevy-free data; `sf_script_bevy` `WorldCommand`, `world.rs:57`, maps onto them) | DQ-7 |
+| Placement | `Enable`/`Disable`, `Position*`, `Set/GetPos`, `Set/GetAngle`, `Rotate`, `PlaceAt*`, `PlaceItem`, `GetDistance` | `position`, `distance`, `enabled`, `SetEnabled`, `MoveTo`, `Spawn` | `ol_world` overlay ops (Bevy-free data; `ol_script_bevy` `WorldCommand`, `world.rs:57`, maps onto them) | DQ-7 |
 | Locks | `Lock`, `Unlock`, `GetLocked` | `lock`, `SetLock` | per-placement state in the overlay (lock system's blob) | DQ-7 |
 | Activation | `OnActivate`, `Activate` | edge flag, `Activate` (default action) | the activation pipeline (`mw_scripts_bevy`, doors) | DQ-6 |
-| UI and time | `MessageBox`, `GetButtonPressed`, `MenuMode`, `GetSecondsPassed`, `Fade*`, `Enable*Menu` | `button_pressed`, `menu_mode`, `seconds_passed`, `MessageBox`, `Fade` | `sf_ui` requests, `mw_ui` formatter, tick dt | DQ-8 |
-| Dialogue | `ForceGreeting`, `Choice`/`Goodbye` outside results, `GetDisposition` | `ForceGreeting`, `disposition` | `sf_rpg` `DialogueSession` | DQ-9 |
-| Stats, factions, crime | `statfn` set | `Host::stat` → `mw_rpg::script_stats` | `sf_stats` `StatOp` | built, unit-tested only; DQ-10 |
-| AI and combat | `AI*` packages, `Start/StopCombat`, `OnDeath`, `OnPCHitMe`, `OnMurder`, `OnKnockout` | package and combat ops, edge flags | `sf_ai` | ai-adapter MA2/MA4-MA6 (Stage 2) |
-| Magic, weather, sound | `Cast`/`AddSpell`/`GetEffect`, `ChangeWeather`/`ModRegion`, `PlaySound`/`Say`/`StreamMusic` | ops per family | `sf_effects`, `sf_weather`, audio events | their lanes; sound is events only |
+| UI and time | `MessageBox`, `GetButtonPressed`, `MenuMode`, `GetSecondsPassed`, `Fade*`, `Enable*Menu` | `button_pressed`, `menu_mode`, `seconds_passed`, `MessageBox`, `Fade` | `ol_ui` requests, `mw_ui` formatter, tick dt | DQ-8 |
+| Dialogue | `ForceGreeting`, `Choice`/`Goodbye` outside results, `GetDisposition` | `ForceGreeting`, `disposition` | `ol_rpg` `DialogueSession` | DQ-9 |
+| Stats, factions, crime | `statfn` set | `Host::stat` → `mw_rpg::script_stats` | `ol_stats` `StatOp` | built, unit-tested only; DQ-10 |
+| AI and combat | `AI*` packages, `Start/StopCombat`, `OnDeath`, `OnPCHitMe`, `OnMurder`, `OnKnockout` | package and combat ops, edge flags | `ol_ai` | ai-adapter MA2/MA4-MA6 (Stage 2) |
+| Magic, weather, sound | `Cast`/`AddSpell`/`GetEffect`, `ChangeWeather`/`ModRegion`, `PlaySound`/`Say`/`StreamMusic` | ops per family | `ol_effects`, `ol_weather`, audio events | their lanes; sound is events only |
 
 ### Instances, scheduling, state
 
@@ -316,7 +316,7 @@ schedules them. Reference OpenMW `apps/openmw/mwscript/globalscripts.cpp`, `mwwo
 - **Edge events** (rule 4): `Activated`, item added to the player, and later died/hit/knocked out/murdered set a
   flag on the target's instance before the tick; the function returns 1 once (cleared on read). The `OnPC*`
   special locals (equip, drop, soul gem use, repair) are set as variables instead. Sources: the interaction lane's
-  `Activated`, `sf_rpg` commands applied for the player, combat and AI lanes (Stage 2; until then never fire).
+  `Activated`, `ol_rpg` commands applied for the player, combat and AI lanes (Stage 2; until then never fire).
 - **Activation** (DQ-6, built 2026-12-22; OpenMW `refdata.cpp`, `miscextensions.cpp` @ 4e718b50). Reading `OnActivate`
   takes the default action away; the player's next use waits for the script, which reads 1 once; `Activate` runs the
   default (door travel, pick-up) through the gates, so a lock judges the script's `Activate`, not the press. On containers
@@ -347,9 +347,9 @@ local instance: one store, not a copy.
 **Sound functions (DQ-14, 2026-12-01).** `Say` and `StreamMusic` are builtins (`Host::say` / `stream_music`, default
 unhandled; `Scoped` forwards them), `GameOp::Say { target, path, subtitle }` / `StreamMusic { path }` with OpenMW's
 `correctSoundPath` / `correctMusicPath` (`sound/`, `music/` + the normalized file, `api::asset_path`; 4e718b50
-`soundextensions.cpp`). `mw_rpg_bevy::dialogue::script_audio`: `PlaySound` -> `sf_audio_bevy::PlaySound` at the
+`soundextensions.cpp`). `mw_rpg_bevy::dialogue::script_audio`: `PlaySound` -> `ol_audio_bevy::PlaySound` at the
 listener; `Say` -> `ScriptSay` (speaker resolved in `Rpg::apply`, subtitle as a toast); `StreamMusic` -> `ScriptMusic`.
-`mw_audio_bevy::script_sound` plays both (2026-12-22, BG-146; superfargoth audio.md "Scripts"), off in the game: `audio.script.enabled`.
+`mw_audio_bevy::script_sound` plays both (2026-12-22, BG-146; openlands audio.md "Scripts"), off in the game: `audio.script.enabled`.
 
 ### `ForceGreeting` (DQ-9, as built)
 
@@ -381,7 +381,7 @@ confirm):
   dialogue result that names its own speaker is not affected (above).
 - **A save keeps who waits and who is talking for a script** (`mw/greetings`, the one talking first), and they greet anew
   once the load's fade is over, by what the world says then. Saves are not refused meanwhile: the script's `doOnce` is in
-  the save, so either would do for the quest, but a refusal also takes the save on quitting (`sf_save_bevy` `leave.rs`
+  the save, so either would do for the quest, but a refusal also takes the save on quitting (`ol_save_bevy` `leave.rs`
   leaves without one), and turns down the player's own save for as long as someone waits. Cost: a talk that was nearly over
   is greeted once more. An older save has no such section and loads as before.
 
@@ -390,7 +390,7 @@ confirm):
 An object's script, a global one, a line's result or the console takes a placement out of the world and brings it back
 (OpenMW 4e718b50 `mwscript/miscextensions.cpp:204-253`, `mwworld/worldimp.cpp:732-805`). State is kept, scripts of a hidden
 object run on, a second `Disable` does nothing, the player and carried items are never hidden. The flag is the overlay's
-(`sf_world` `set_disabled`), written as the op applies, so the next tick and a save agree. A name nothing answers to is
+(`ol_world` `set_disabled`), written as the op applies, so the next tick and a save agree. A name nothing answers to is
 logged once and does nothing: the index knows scripted references, people, creatures and containers only, so
 `"some_door"->Disable` on a door without a script waits for its own slice.
 
@@ -410,7 +410,7 @@ still says Talk; a `ForceGreeting` still opens, and whoever was fighting keeps o
 
 ## The Luau layer later (parked), and OpenMW Lua mods (option)
 
-- **Luau** (`superfargoth/docs/specs/scripting.md`, parked after L3) binds the framework operations as `@sf/*` and
+- **Luau** (`openlands/docs/specs/scripting.md`, parked after L3) binds the framework operations as `@sf/*` and
   `mw_rpg::api` as `@mw/*`. A Luau mod reads and writes MWScript locals, globals, journal and items through the
   same ops, so a mix of MWScript and Luau content shares one state. Luau later rewrites specific bits (events,
   rule overrides), never re-implements an op.

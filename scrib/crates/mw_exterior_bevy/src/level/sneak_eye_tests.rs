@@ -2,7 +2,7 @@
 //! the scene turns the eye on, which the game leaves off; every row of its panel is a tunable of the game's catalog. What the eye
 //! says of such people is tested in `mw_player_bevy` (`sneak_use`).
 
-use sf_scenekit_bevy::sf_scenekit::Kit;
+use ol_scenekit_bevy::ol_scenekit::Kit;
 
 use super::{find, kit};
 
@@ -29,7 +29,7 @@ fn the_scene_turns_the_eye_on_and_its_panel_binds() {
     let scene = &scenes[scenes.find("name: \"level-sneak-eye\"").expect("the scene")..];
     let scene = &scene[..scene.find("\n        ),").expect("its end")];
     assert!(scene.contains("level: \"sneak-eye\"") && scene.contains("\"ui.stealth.enabled=true\"") && scene.contains("\"SNK-1\""));
-    assert!(!sf_ui_screens::stealth_eye::ENABLED.default_value(), "off in the game");
+    assert!(!ol_ui_screens::stealth_eye::ENABLED.default_value(), "off in the game");
     let kit: Kit = kit::find(LEVEL).expect("the kit parses").expect("the level has a kit");
     let catalog = mw_devtools_bevy::perf::tunables::catalog_store().expect("the catalog");
     kit.check_bindings(|t| catalog.id(t).is_some(), |_| false).expect("every row is a tunable of the catalog");

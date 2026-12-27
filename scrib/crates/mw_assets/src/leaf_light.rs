@@ -1,8 +1,8 @@
 //! How much light passes through leaves, live (BG-555): the share every loaded leaf material holds follows one tunable.
 
 use bevy::prelude::*;
-use sf_tunables_bevy::sf_tunables::{Def, Group, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt as _;
+use ol_tunables_bevy::ol_tunables::{Def, Group, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt as _;
 
 /// `render.foliage.light_through`: share of a leaf's diffuse light that goes through it (Bevy
 /// `StandardMaterial::diffuse_transmission`, screen-space-effects research 4.3; Frostbite/Crysis-style thin translucency
@@ -65,7 +65,7 @@ fn follow(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+    use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
     /// The switch reaches the leaves there are and the ones that load later; what is no leaf keeps its own.
     #[test]

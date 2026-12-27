@@ -2,8 +2,8 @@
 
 use bevy_app::App;
 use mw_game_core::player::{HOST_KEY, PlayerBody, PlayerCharacter};
-use sf_swim_bevy::SheetElsewhere;
-use sf_tunables_bevy::TunablesPlugin;
+use ol_swim_bevy::SheetElsewhere;
+use ol_tunables_bevy::TunablesPlugin;
 
 #[test]
 fn the_players_body_is_linked_to_the_host_character() {
@@ -11,7 +11,7 @@ fn the_players_body_is_linked_to_the_host_character() {
     app.add_plugins(TunablesPlugin);
     super::add(&mut app, None);
     let world = app.world_mut();
-    let guest = PlayerCharacter { key: sf_stats_bevy::sf_stats::PlayerKey(HOST_KEY.0 + 1) };
+    let guest = PlayerCharacter { key: ol_stats_bevy::ol_stats::PlayerKey(HOST_KEY.0 + 1) };
     world.spawn(guest);
     let early = world.spawn(PlayerBody).id();
     let npc = world.spawn_empty().id();

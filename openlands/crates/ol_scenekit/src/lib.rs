@@ -1,4 +1,4 @@
-//! Test scene kit core, Bevy-free. Spec: `superfargoth/docs/specs/test-scene-kit.md`.
+//! Test scene kit core, Bevy-free. Spec: `openlands/docs/specs/test-scene-kit.md`.
 //!
 //! A test scene declares its controls as data (`levels/<name>.kit.ron` in a game): a [`Kit`] of
 //! tabbed [`Section`]s whose [`Row`]s are sliders, toggles, choices, buttons, A/B switches and
@@ -6,7 +6,7 @@
 //! code), plus the scene's [`Check`] questions. This crate parses and validates a kit
 //! ([`Kit::parse`], [`Kit::check_bindings`]), formats values and confirmations
 //! ([`format_change`], [`Row::show`]) and composes the one scene line ([`scene_line`]). The panel,
-//! the input seam and the toast are `sf_scenekit_bevy`'s.
+//! the input seam and the toast are `ol_scenekit_bevy`'s.
 //!
 //! - **Quick keys are `Alt+1..Alt+9` only** ([`QuickKey`]): at most one per row, never two rows on
 //!   one key. Whether a game binds them is the game's test (the kit knows no keymap).

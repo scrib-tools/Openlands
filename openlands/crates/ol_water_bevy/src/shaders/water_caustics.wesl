@@ -1,5 +1,5 @@
-// sf_water_bevy: underwater caustics, the raster and the resolve (water-caustics.md "U5: caustics",
-// slice U5b1). The CPU twin is `sf_water::caustics` (`landing`, `splat`).
+// ol_water_bevy: underwater caustics, the raster and the resolve (water-caustics.md "U5: caustics",
+// slice U5b1). The CPU twin is `ol_water::caustics` (`landing`, `splat`).
 //
 // Raster (`raster_vertex` / `raster_fragment`): the finest drawn cascade's grid, two triangles per
 // cell, drawn at their anchored landings on plane `instance_index` into a target `m` texels wider
@@ -11,7 +11,7 @@
 //
 // Land once (`water.caustics.land_once`): the landing pass (`landing`, under `LANDING`) refracts
 // each grid point once per frame into an N² `Rgba32Float` target, (D.xz + s·η, s − f) with
-// s = t.xz/(−t.y) and f the flat sea's (twin `sf_water::caustics::landing_parts`); the raster
+// s = t.xz/(−t.y) and f the flat sea's (twin `ol_water::caustics::landing_parts`); the raster
 // under `LAND_ONCE` then reads its triangle's three corners there and lands them on its plane as
 // x0 + offset + z·per_metre, the same point `land` computes (one refraction per point instead of
 // 18 per cell and plane).
@@ -19,7 +19,7 @@
 // Resolve (`resolve`, under `RESOLVE`): one array layer, each texel the sum of its aliases in the
 // margin target (modulo N, at most 9 while m ≤ N), clamped at `max_ratio`. With a sun disc
 // (`disc.x` > 0.5 texel, `water.caustics.sun_disc_deg`) the texel is the mean of the folded texels the
-// disc covers: light from a sun with a size (twin `sf_water::caustics::soften`).
+// disc covers: light from a sun with a size (twin `ol_water::caustics::soften`).
 //
 // Downsample (`downsample`, under `DOWNSAMPLE`; the one-plane mode, `water.caustics.depth_mode = mip`):
 // a fullscreen triangle over mip k of the one layer, each texel the mean of its 2×2 texels in mip
@@ -57,7 +57,7 @@ struct Landed {
 
 // The anchored landing of grid point (i, j) (either may equal N: the wrapped corner, texel 0 at
 // x0 = L) on the plane z m below the mean level, tile metres: q = x0 + D.xz + t.xz (z + η)/(−t.y),
-// minus the flat sea's run t0.xz z/(−t0.y) (twin: `sf_water::caustics::landing`).
+// minus the flat sea's run t0.xz z/(−t0.y) (twin: `ol_water::caustics::landing`).
 @if(!RESOLVE && !LAND_ONCE)
 fn land(i: u32, j: u32, z: f32) -> vec2<f32> {
     let n = caustics.grid.x;

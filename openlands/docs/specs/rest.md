@@ -5,7 +5,7 @@ spots and rest (IN3)"). A screen asks for the hours, a fade covers the skip, the
 
 ## Goal and reuse check
 
-Rule and screen are the framework's (`sf_rpg::rest`, `sf_ui_screens::rest_screen`); what the conditions are and what
+Rule and screen are the framework's (`ol_rpg::rest`, `ol_ui_screens::rest_screen`); what the conditions are and what
 a night restores are the game's (`mw_rpg_bevy::rest`, `mw_stats`). No new engine system: the clock skip (`GameClock::skip`,
 `Rpg::pass_time_ms`), the AI fast-forward (`AiTimeSkips`), the fade (`FadeCutHooks`) and stat ops (`StatOp::Rest`) existed.
 
@@ -41,7 +41,7 @@ Skyrim's Wait menu also runs 1-24 hours (source of the default `rest.max_hours`)
 ## Reaching it (owner 2026-12-20)
 
 No dedicated key (CONTRIBUTING "avoid keys; use the panel"). Rest and wait are reached through the world and the pause menu:
-- **Pause menu entry "Rest / Wait"** (`sf_ui_screens` `PauseChoice::Rest`, second after Resume; Morrowind and OpenMW have
+- **Pause menu entry "Rest / Wait"** (`ol_ui_screens` `PauseChoice::Rest`, second after Resume; Morrowind and OpenMW have
   no such entry, so it follows Resume): closes the menu and writes `RestOpen`, anywhere, nature included. The screen
   offers Rest and Wait where sleeping is allowed (`RestPlace.sleep_allowed`, default true until BG-331 feeds it) and
   Wait only where it is not. Refusals stay: enemies near, in the air, under water.
@@ -52,22 +52,22 @@ No dedicated key (CONTRIBUTING "avoid keys; use the panel"). Rest and wait are r
 
 ## As built (2026-12-20)
 
-`sf_rpg/src/rest.rs` (rule, plan, `interrupt_at` seam), `sf_ui_screens/src/rest_screen.rs`, `mw_controls_bevy`
+`ol_rpg/src/rest.rs` (rule, plan, `interrupt_at` seam), `ol_ui_screens/src/rest_screen.rs`, `mw_controls_bevy`
 (no rest key: removed 2026-12-20), `mw_exterior_bevy/src/pause_menu.rs` (the entry), `mw_rpg_bevy/src/rest.rs` (host), text in
-`bevyrrowind.ftl` (`rest-*`). Tests: `sf_rpg` `rest::`, `sf_ui_screens` `rest_screen`, `mw_rpg_bevy` `rest_tests`
+`scrib.ftl` (`rest-*`). Tests: `ol_rpg` `rest::`, `ol_ui_screens` `rest_screen`, `mw_rpg_bevy` `rest_tests`
 (refusals, dead foe, radius and hours tunables, Wait only, bed request, clock, stats exact against `mw_stats`, every key
 in the text), `mw_saves_bevy` `a_rest_that_passed_asks_for_an_autosave`.
 
 ## Visitors (2026-12-25; way B, chosen by the owner)
 
 Somebody may come by and break off a sleep. Off in the game: `rest.visitors.enabled`.
-- **Record `sf.rpg.visitor`** (`sf_rpg/src/visitors.rs`): `who` (a list of `sf.rpg.loot`, whose items are people or creatures; none: the
+- **Record `sf.rpg.visitor`** (`ol_rpg/src/visitors.rs`): `who` (a list of `sf.rpg.loot`, whose items are people or creatures; none: the
   place's own, which the game answers), `chance` (of a hundred hours), `areas` (the same for
   single areas, by the id the fact `world.region` gives; 0: a safe one), `awake` (also while waiting), `when`, `away` (metres), `hostile`.
   One more visitor is a file.
 - **Draw**: a pure function of records, facts, plan and seed (the clock's time when the rest begins, so a load gives the same night).
   Each record rolls once an hour from its own stream; the first who comes sets `RestPlan::interrupt_at`.
-- **Place** (`sf_player_bevy/src/stand.rs`): felt out stride by stride over the floor, ahead first, behind last. Water deeper than
+- **Place** (`ol_player_bevy/src/stand.rs`): felt out stride by stride over the floor, ahead first, behind last. Water deeper than
   `rest.visitors.wade_m` ends the way (the game hands its water in as `visitors::WaterOver`). No place: nobody comes.
 - **Gone again**: a visitor is stamped `Ephemeral`; when the place is loaded `world.reset.ephemeral.*` (24) hours later they are gone, dead or alive.
 - **Warning**: the rest screen's note says that a place is not safe where `VisitorTables::risk` of somebody hostile over a night of
@@ -96,7 +96,7 @@ hundred, ours 62, since every hour rolls.
 
 ### Reuse check
 
-No crate for it; the draw is `sf_rpg::loot`'s streams and conditions, the place `sf_player_bevy::stand`. Code of the three above is not ported.
+No crate for it; the draw is `ol_rpg::loot`'s streams and conditions, the place `ol_player_bevy::stand`. Code of the three above is not ported.
 
 ### Owner
 

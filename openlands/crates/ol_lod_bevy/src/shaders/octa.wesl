@@ -1,7 +1,7 @@
 // The octahedral view mapping of an impostor atlas and its sampling: pure
 // functions, no import and no binding (textures are arguments), plain WGSL,
 // for every material that draws such an atlas (`OctaShaderPlugin` alone loads
-// it). Mirrors sf_lod::octa (encode, decode, frame_dir, frame_basis,
+// it). Mirrors ol_lod::octa (encode, decode, frame_dir, frame_basis,
 // blend_frames) exactly. `mode`: 0 upper hemisphere,
 // 1 full sphere; `n`: frames per side.
 

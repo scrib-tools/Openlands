@@ -339,7 +339,7 @@ pub enum SimulationLightSystems {
     CheckLightVisibility,
 }
 
-// superfargoth patch (bevyengine/bevy#26962): the query is kept across frames.
+// openlands patch (bevyengine/bevy#26962): the query is kept across frames.
 /// Marks the shadow casters found by [`check_dir_light_mesh_visibility`] as visible after the
 /// system has run, instead of while it runs.
 ///

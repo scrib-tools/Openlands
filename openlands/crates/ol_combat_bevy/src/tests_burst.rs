@@ -3,14 +3,14 @@
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
-use sf_action::{ActionClass, CharacterId, Command};
-use sf_action_bevy::{ActionCharacter, ActionSystems, ActionTick};
-use sf_combat::HurtShape;
-use sf_combat::area::{LOS, LOS_LIFT_M, MAX_CANDIDATES};
-use sf_combat::projectile::{End, Impacts, Launch, ProjectileSpec};
-use sf_controller::{GroundHit, GroundProbe, ProbeQuery, SurfaceId};
-use sf_coords::WorldPos;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_action::{ActionClass, CharacterId, Command};
+use ol_action_bevy::{ActionCharacter, ActionSystems, ActionTick};
+use ol_combat::HurtShape;
+use ol_combat::area::{LOS, LOS_LIFT_M, MAX_CANDIDATES};
+use ol_combat::projectile::{End, Impacts, Launch, ProjectileSpec};
+use ol_controller::{GroundHit, GroundProbe, ProbeQuery, SurfaceId};
+use ol_coords::WorldPos;
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use crate::projectile::*;
 use crate::tests::{app as fight_app, spawn};
@@ -51,7 +51,7 @@ struct Movers(Vec<BodyTarget>);
 
 fn app() -> App {
     let mut app = fight_app();
-    app.add_plugins((TunablesPlugin, SfProjectilePlugin::<Boxes>::default()))
+    app.add_plugins((TunablesPlugin, OlProjectilePlugin::<Boxes>::default()))
         .init_resource::<Boxes>()
         .init_resource::<Ends>()
         .init_resource::<Movers>()

@@ -14,8 +14,8 @@ pub use cloth::{CHEST_SLOT, CLOTH_ATTACH, ClothKind, ClothMode, MwClothRules, SK
 
 use std::collections::{HashMap, HashSet};
 
-use sf_records::{RecordDb, RecordId};
-use sf_world::{Placement, PlacementClass};
+use ol_records::{RecordDb, RecordId};
+use ol_world::{Placement, PlacementClass};
 use tes3::esp::{
     Alchemy, Apparatus, Armor, Book, Clothing, Ingredient, Light, LightFlags, Lockpick, MiscItem, Probe, RepairItem, Weapon,
 };
@@ -44,9 +44,9 @@ pub const DEFAULT_STRENGTH: f32 = 50.0;
 /// force `40 + 4S` N, carry mass `5 + 0.2S` kg, drag mass `40 + 1.6S` kg,
 /// throw impulse `2 + 0.08S` N·s. Constants are tuning (PH-4). Strength
 /// below 0 counts as 0.
-pub fn holder_limits(strength: f32) -> sf_physics::HolderLimits {
+pub fn holder_limits(strength: f32) -> ol_physics::HolderLimits {
     let s = strength.max(0.0);
-    sf_physics::HolderLimits {
+    ol_physics::HolderLimits {
         carry_force: 40.0 + 4.0 * s,
         carry_mass: 5.0 + 0.2 * s,
         drag_mass: 40.0 + 1.6 * s,
@@ -169,14 +169,14 @@ pub fn creature_mass(skeleton: &str) -> Option<f32> {
 /// `ragdoll.cook` rules for a skeleton model (`MwRagdollRules` in `mw_bake`):
 /// humanoids weigh [`HUMANOID_MASS`], creatures [`creature_mass`] (else
 /// their capsules' volume × water density).
-pub fn ragdoll_params(skeleton: &str, humanoid: bool) -> sf_ragdoll::CookParams {
+pub fn ragdoll_params(skeleton: &str, humanoid: bool) -> ol_ragdoll::CookParams {
     let lower = skeleton.to_ascii_lowercase();
     let policy = if DEATH_CLIP_ONLY.iter().any(|s| lower.contains(s)) {
-        sf_ragdoll::RagdollPolicy::DeathClip
+        ol_ragdoll::RagdollPolicy::DeathClip
     } else {
-        sf_ragdoll::RagdollPolicy::Ragdoll
+        ol_ragdoll::RagdollPolicy::Ragdoll
     };
-    sf_ragdoll::CookParams { policy, total_mass: if humanoid { Some(HUMANOID_MASS) } else { creature_mass(skeleton) }, ..sf_ragdoll::CookParams::default() }
+    ol_ragdoll::CookParams { policy, total_mass: if humanoid { Some(HUMANOID_MASS) } else { creature_mass(skeleton) }, ..ol_ragdoll::CookParams::default() }
 }
 
 #[cfg(test)]
@@ -207,11 +207,11 @@ mod tests {
             }
         }
         // A bucket-sized 12 kg item: the weak drag it, the average carry it.
-        assert_eq!(holder_limits(30.0).mode_for(12.0), Some(sf_physics::GrabMode::Drag));
-        assert_eq!(holder_limits(DEFAULT_STRENGTH).mode_for(12.0), Some(sf_physics::GrabMode::Carry));
+        assert_eq!(holder_limits(30.0).mode_for(12.0), Some(ol_physics::GrabMode::Drag));
+        assert_eq!(holder_limits(DEFAULT_STRENGTH).mode_for(12.0), Some(ol_physics::GrabMode::Carry));
         // A heavy 100 kg body: too heavy at S 30, dragged at S 50.
         assert_eq!(holder_limits(30.0).mode_for(100.0), None);
-        assert_eq!(holder_limits(50.0).mode_for(100.0), Some(sf_physics::GrabMode::Drag));
+        assert_eq!(holder_limits(50.0).mode_for(100.0), Some(ol_physics::GrabMode::Drag));
     }
 
     #[test]

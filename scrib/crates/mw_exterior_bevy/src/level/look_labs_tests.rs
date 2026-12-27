@@ -1,11 +1,11 @@
 //! NV-1 (scene `level-night-colour`) and GLIT-1 (`level-glitter-lab`) are reachable: the moon lights what the camera sees, the small things
 //! are small and the large one is not, the switches are off in the game, on in the scene, and on the panel.
 
-use sf_level::Shape;
-use sf_scenekit_bevy::ScenekitPlugin;
-use sf_scenekit_bevy::KitActions;
-use sf_scenekit_bevy::sf_scenekit::Kit;
-use sf_sky_bevy::sf_sky::{SkyClock, SkySettings, SkyState, Weather};
+use ol_level::Shape;
+use ol_scenekit_bevy::ScenekitPlugin;
+use ol_scenekit_bevy::KitActions;
+use ol_scenekit_bevy::ol_scenekit::Kit;
+use ol_sky_bevy::ol_sky::{SkyClock, SkySettings, SkyState, Weather};
 
 use super::*;
 use mw_environment_bevy::look;

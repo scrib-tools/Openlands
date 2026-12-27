@@ -1,4 +1,4 @@
-//! Bevy plugin for `sf_terrain`. Spec: `docs/specs/terrain.md`.
+//! Bevy plugin for `ol_terrain`. Spec: `docs/specs/terrain.md`.
 //!
 //! - **Residency**: canonical tiles stream from the bake store
 //!   ([`TerrainWorld`]) on the async compute pool, around the
@@ -8,7 +8,7 @@
 //!   splat layers (1–4 m) and 10 levels of macro albedo, updated
 //!   toroidally in strips under a per-frame upload budget
 //!   ([`TerrainSettings::upload_budget`]).
-//! - **Geometry**: CDLOD ([`sf_terrain::cdlod`]) selects patches each
+//! - **Geometry**: CDLOD ([`ol_terrain::cdlod`]) selects patches each
 //!   frame; each patch is an entity sharing one grid mesh and one
 //!   [`TerrainMaterial`], so Bevy batches them into indirect draws, culls
 //!   them per view (main and shadow cascades) and draws them in the depth
@@ -17,7 +17,7 @@
 //!   floating origin; hosts on `big_space` implement [`RenderOrigin`] for
 //!   their origin resource and add [`TerrainOriginPlugin`].
 //! - **GPU fill** (worldgen G2, `gpu_fill`): a provider with a GPU field
-//!   ([`sf_terrain::GpuField`]) fills the height, normal and macro clipmaps
+//!   ([`ol_terrain::GpuField`]) fills the height, normal and macro clipmaps
 //!   on the GPU; no tile is needed to draw (CDLOD bounds are analytic,
 //!   `TerrainTiles::block_bounds`) and CPU tiles are generated only for
 //!   height queries near the camera and at coarse levels (the CPU twin,
@@ -58,18 +58,18 @@ use bevy_shader::{Shader, load_shader_library};
 use bevy_tasks::{AsyncComputeTaskPool, Task, block_on, poll_once};
 use bevy_transform::TransformSystems;
 use bevy_transform::components::{GlobalTransform, Transform};
-use sf_coords::WorldPos;
-use sf_terrain::LayerCap;
-use sf_terrain::TerrainTiles;
-use sf_terrain::cdlod::{self, CdlodSettings, MIN_LOD, NodeKey, SelectedNode};
-use sf_terrain::clipmap::{self, CLIPMAP_SIZE, ClipWindow, SampleRect};
-use sf_terrain::gpu_fill::{FillKind, FillRequest};
-use sf_terrain::{
+use ol_coords::WorldPos;
+use ol_terrain::LayerCap;
+use ol_terrain::TerrainTiles;
+use ol_terrain::cdlod::{self, CdlodSettings, MIN_LOD, NodeKey, SelectedNode};
+use ol_terrain::clipmap::{self, CLIPMAP_SIZE, ClipWindow, SampleRect};
+use ol_terrain::gpu_fill::{FillKind, FillRequest};
+use ol_terrain::{
     BLOCKS, BlockBounds, LayerId, LayerMap, LayerTable, ResidentTile, TerrainHeights, TileCoord, global_coords,
 };
-use sf_tunables::{AnyDef, Category, Def, Effect, FeatureSwitch, Group, Lifetime, Scope, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world::{GateQuanta, GateSource, SelectGate, WorldspaceId};
+use ol_tunables::{AnyDef, Category, Def, Effect, FeatureSwitch, Group, Lifetime, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world::{GateQuanta, GateSource, SelectGate, WorldspaceId};
 
 pub use blend::{
     BlendSettings, TERRAIN_BLEND_BAND_M, TERRAIN_BLEND_ENABLED, TERRAIN_BLEND_FADE_START, TERRAIN_BLEND_MAX_DISTANCE_M,
@@ -84,7 +84,7 @@ pub use material::TerrainMaterial;
 use params::Params;
 pub use params::{HEIGHT_LEVELS, LAYER_LEVELS, MACRO_LEVELS};
 pub use render::{ClipmapWrites, TextureWrite};
-pub use sf_terrain;
+pub use ol_terrain;
 
 /// Default ground reflectance (Bevy scale, F0 = 0.16 x r²): 0.3, F0 0.0144, as the usual
 /// default for legacy assets without PBR maps. Lower than a measured dielectric's 0.5 (F0 0.04)
@@ -95,7 +95,7 @@ pub use sf_terrain;
 /// from ~25% of the pixel at 0.5 to ~7% at albedo 0.15 (12% at 0.08); RO-16 measurement test.
 pub const DEFAULT_REFLECTANCE: f32 = 0.3;
 
-pub use sf_terrain::DEFAULT_LAYER_BUDGET;
+pub use ol_terrain::DEFAULT_LAYER_BUDGET;
 
 /// Tunables. Defaults follow terrain.md and the streaming budgets.
 #[derive(Resource, Clone, Debug)]
@@ -126,26 +126,26 @@ pub struct TerrainSettings {
     /// toward water. Default [`DEFAULT_REFLECTANCE`]; games may override it, live too.
     pub reflectance: f32,
     /// How high another system raises the near terrain above its ground, meters (W6b: snow cover
-    /// drawn as geometry by `sf_surface_bevy` through the patch "SW" bindings). The two finest
+    /// drawn as geometry by `ol_surface_bevy` through the patch "SW" bindings). The two finest
     /// CDLOD levels' bounds grow upward by it so culling stays conservative. Default 0.
     pub raise_m: f32,
     /// The raised cover's steepest slope, degrees (SW-6, [`TERRAIN_RAISE_REPOSE_DEG`]): the raise's
-    /// tops are low-passed wide enough (`sf_surface::layer::raise_filter_m`) that the cover never
+    /// tops are low-passed wide enough (`ol_surface::layer::raise_filter_m`) that the cover never
     /// stands steeper whatever the tops. Shader slot `P_RAISE`.
     pub raise_repose_deg: f32,
     /// The raise's narrowest filter width, meters (SW-6, [`TERRAIN_RAISE_FILTER_MIN_M`]).
     pub raise_filter_min_m: f32,
     /// How far from the camera the raised cover may stand (SW-5e), meters: the host sets it to where
     /// the cover's inputs stop being known whatever the camera's place (surface weather's shelter
-    /// levels and the casters that fill them, `sf_surface::view::raise_reach_m`), so no texel's raise
+    /// levels and the casters that fill them, `ol_surface::view::raise_reach_m`), so no texel's raise
     /// changes as the camera nears. The fade ends there or at its own sub-pixel end, whichever is
     /// nearer (`CdlodSettings::raise_fade_range`). Infinite (default): no limit.
     pub raise_reach_m: f32,
-    /// CW-2 selection gate (`sf_world::select_gate`): CDLOD selection and the patch diff re-run only
+    /// CW-2 selection gate (`ol_world::select_gate`): CDLOD selection and the patch diff re-run only
     /// once the camera moved [`TERRAIN_SELECT_MOVE_M`] (3D) from where the last selection saw it, or a
     /// tile arrived or left, an edit, an origin shift, or a settings or debug change; the shader's morph
     /// zones move that much closer to stay crack-free ([`params::morph_zone`]). Selection is by distance
-    /// only (no frustum, `sf_terrain::cdlod`), so turning never re-runs it. Kept per frame: load polls,
+    /// only (no frustum, `ol_terrain::cdlod`), so turning never re-runs it. Kept per frame: load polls,
     /// requests and eviction, clipmap uploads and the shader parameters (camera, morph). Off by default
     /// until the owner's A/B.
     pub select_gate: GateQuanta,
@@ -319,7 +319,7 @@ pub const TERRAIN_TWIN_COARSE_LEVEL: Def<u32> = def!(count "terrain.twin.coarse_
     .source(Source::Guess);
 
 /// `terrain.twin.max_loads`: [`TwinSettings::max_loads`]. One at a time: each runs on the provider's own small
-/// pool (`sf_worldgen` `twin_threads`), so the game's threads keep their cores.
+/// pool (`ol_worldgen` `twin_threads`), so the game's threads keep their cores.
 pub const TERRAIN_TWIN_LOADS: Def<u32> = def!(count "terrain.twin.max_loads" = 1)
     .range(1, 16)
     .unit(Unit::Count)
@@ -338,7 +338,7 @@ pub const TERRAIN_SELECT_MOVE_M: Def<f32> = def!(float "terrain.select.move_m" =
     .group(Group::ViewDistance);
 
 /// `terrain.raise.repose_deg`: [`TerrainSettings::raise_repose_deg`]. Settled snow's angle of repose
-/// is 30-35 deg (DEM studies), fresh powder ~25 (`superfargoth/docs/research/deep-snow-2026-11-16.md`
+/// is 30-35 deg (DEM studies), fresh powder ~25 (`openlands/docs/research/deep-snow-2026-11-16.md`
 /// section 4 S2); 30 is the conservative end for the accumulated cover. Steeper reads sharper edges
 /// (a narrower filter), flatter softer ones.
 pub const TERRAIN_RAISE_REPOSE_DEG: Def<f32> = def!(float "terrain.raise.repose_deg" = 30.0)
@@ -596,8 +596,8 @@ pub const TERRAIN_MORPH_START: Def<f32> = def!(float "terrain.cdlod.morph_start"
     .source(Source::Industry("Strugar 2009, CDLOD: morph over the end of each range; crack-free floor measured 2026-11-22"))
     .lifetime(Lifetime::Live);
 
-/// The bake's ground shape switch (`sf_terrain::ground_shapes`), registered with this crate's own.
-pub const GROUND_SHAPE_TUNABLES: &[&dyn AnyDef] = sf_terrain::ground_shapes::TUNABLES;
+/// The bake's ground shape switch (`ol_terrain::ground_shapes`), registered with this crate's own.
+pub const GROUND_SHAPE_TUNABLES: &[&dyn AnyDef] = ol_terrain::ground_shapes::TUNABLES;
 
 /// This crate's tunables (live binding: tunables slice T2).
 pub const TUNABLES: &[&dyn AnyDef] = &[
@@ -616,7 +616,7 @@ pub const TUNABLES: &[&dyn AnyDef] = &[
     &TERRAIN_TWIN_LOADS,
     &TERRAIN_LAYER_ANISOTROPY,
     // Read by the bake (`LayerCap::at_least`).
-    &sf_terrain::LAYERS_BAKE_FLOOR_PX,
+    &ol_terrain::LAYERS_BAKE_FLOOR_PX,
     &TERRAIN_DETAIL_ENABLED,
     &TERRAIN_DETAIL_DISPLACEMENT_M,
     &TERRAIN_DETAIL_TRIANGLE_PX,
@@ -700,19 +700,19 @@ fn hex_sides_params(settings: &TerrainSettings) -> [u32; 4] {
 }
 
 /// Each layer of `table`'s shading ([`TerrainLayerShading`]), in slot order.
-fn layer_shadings(table: &LayerTable, shading: &sf_terrain::LayerShadings) -> Vec<sf_terrain::LayerShading> {
+fn layer_shadings(table: &LayerTable, shading: &ol_terrain::LayerShadings) -> Vec<ol_terrain::LayerShading> {
     table.layers.iter().take(params::MAX_LAYERS).map(|l| shading.of(&l.record)).collect()
 }
 
 /// Whether any drawn layer of `table` has the sand surface look (`TerrainSurface.sand` in the shader).
-fn has_sand_layer(table: &LayerTable, shading: &sf_terrain::LayerShadings) -> bool {
-    layer_shadings(table, shading).iter().any(|l| l.surface == Some(sf_terrain::SurfaceLook::Sand))
+fn has_sand_layer(table: &LayerTable, shading: &ol_terrain::LayerShadings) -> bool {
+    layer_shadings(table, shading).iter().any(|l| l.surface == Some(ol_terrain::SurfaceLook::Sand))
 }
 
 /// A layer's detail displacement amplitude, meters: its shading record's value, else the adapter's baked
 /// one when it declares any (above 0), else [`TerrainSettings::detail_displacement_m`]; 0 when
 /// [`TerrainSettings::detail_enabled`] is off. Never negative.
-pub fn layer_displacement_m(info: &sf_terrain::LayerInfo, shading: sf_terrain::LayerShading, settings: &TerrainSettings) -> f32 {
+pub fn layer_displacement_m(info: &ol_terrain::LayerInfo, shading: ol_terrain::LayerShading, settings: &TerrainSettings) -> f32 {
     if !settings.detail_enabled {
         return 0.0;
     }
@@ -721,7 +721,7 @@ pub fn layer_displacement_m(info: &sf_terrain::LayerInfo, shading: sf_terrain::L
 }
 
 /// The largest amplitude over `table`'s layers: the margin the finest nodes' bounds grow by.
-fn max_displacement_m(table: &LayerTable, shadings: &[sf_terrain::LayerShading], settings: &TerrainSettings) -> f32 {
+fn max_displacement_m(table: &LayerTable, shadings: &[ol_terrain::LayerShading], settings: &TerrainSettings) -> f32 {
     table
         .layers
         .iter()
@@ -803,7 +803,7 @@ impl Default for TerrainSettings {
             raise_repose_deg: TERRAIN_RAISE_REPOSE_DEG.default_value(),
             raise_filter_min_m: TERRAIN_RAISE_FILTER_MIN_M.default_value(),
             raise_reach_m: f32::INFINITY,
-            select_gate: Self::select_gate_quanta(sf_world::SELECT_GATE.default_value()),
+            select_gate: Self::select_gate_quanta(ol_world::SELECT_GATE.default_value()),
             gpu_fill: true,
             twin: TwinSettings::default(),
             layer_anisotropy: TERRAIN_LAYER_ANISOTROPY.default_value(),
@@ -862,7 +862,7 @@ pub struct TerrainDebug {
 pub struct TerrainCamera;
 
 /// The worldspace whose terrain is shown: its tiles from the bake store
-/// (`sf_terrain::bake::BakedTerrain`) or any other [`TerrainTiles`] provider.
+/// (`ol_terrain::bake::BakedTerrain`) or any other [`TerrainTiles`] provider.
 #[derive(Resource, Clone)]
 pub struct TerrainWorld {
     pub tiles: Arc<dyn TerrainTiles>,
@@ -879,7 +879,7 @@ impl TerrainWorld {
 pub struct TerrainOrigin(pub WorldPos);
 
 /// The floating-origin glue: implement for the resource that holds the
-/// origin (e.g. `sf_world_bevy`'s `WorldOrigin`: `WorldPos::new(cell, 0)`)
+/// origin (e.g. `ol_world_bevy`'s `WorldOrigin`: `WorldPos::new(cell, 0)`)
 /// and add [`TerrainOriginPlugin`]. Without it, [`TerrainOrigin`] is a
 /// fixed local origin the app may set.
 pub trait RenderOrigin: Resource {
@@ -920,7 +920,7 @@ pub struct TerrainHeightsMap(pub HashMap<WorldspaceId, TerrainHeights>);
 /// for it); a tile not listed is not resident (yet). It mirrors what the renderer streams (the tile path's
 /// level-0 tiles, a GPU-filled world's near layer maps) and is rewritten only when that set changes, so its
 /// change detection is meaningful. A GPU-filled world whose provider has no layer maps lists nothing.
-/// Groundcover (`sf_groundcover_bevy::TerrainGround`) reads it for its layer-weight channels.
+/// Groundcover (`ol_groundcover_bevy::TerrainGround`) reads it for its layer-weight channels.
 #[derive(Resource, Default)]
 pub struct TerrainLayersMap(pub HashMap<WorldspaceId, HashMap<TileCoord, Option<Arc<LayerMap>>>>);
 
@@ -931,7 +931,7 @@ impl TerrainLayersMap {
     }
 }
 
-/// Counters for `sf_diag` (the app forwards them).
+/// Counters for `ol_diag` (the app forwards them).
 #[derive(Resource, Clone, Copy, Debug, Default)]
 pub struct TerrainStats {
     pub patches: usize,
@@ -955,16 +955,16 @@ pub struct TerrainStats {
     pub gpu_frames: u64,
 }
 
-/// How each terrain layer is shaded (`sf_terrain::LayerShadings`, records `sf.terrain.layer_shading`): the host
+/// How each terrain layer is shaded (`ol_terrain::LayerShadings`, records `sf.terrain.layer_shading`): the host
 /// sets it from its content and again after a records reload; the shader reads it from the next frame. Empty: every
 /// layer hex-tiled.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
-pub struct TerrainLayerShading(pub sf_terrain::LayerShadings);
+pub struct TerrainLayerShading(pub ol_terrain::LayerShadings);
 
 /// Fire after editing a worldspace's `HeightEdits`: GPU clipmap levels
 /// covering the rect are rewritten.
 #[derive(Message, Clone, Copy, Debug)]
-pub struct TerrainEdited(pub sf_terrain::TerrainChanged);
+pub struct TerrainEdited(pub ol_terrain::TerrainChanged);
 
 #[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum TerrainSystems {
@@ -1001,7 +1001,7 @@ impl Plugin for TerrainPlugin {
         // FS-L3: off skips the far shadow map's bake and upload (`far_map::update_far_map`).
         let _ = app.add_tunable(&FAR_SHADOWS_ENABLED);
         // Read by the bake, from the same records; here so the console and the index show it.
-        let _ = app.add_tunable(&sf_terrain::ground_shapes::GROUND_SHAPES);
+        let _ = app.add_tunable(&ol_terrain::ground_shapes::GROUND_SHAPES);
         app.add_feature_switch(&FAR_SHADOWS);
         app.add_plugins(MaterialPlugin::<TerrainMaterial>::default())
             .insert_resource(self.settings.clone())
@@ -1314,7 +1314,7 @@ fn clipmap_image(layers: usize, format: TextureFormat, filtered: bool) -> Image 
     image
 }
 
-/// GPU formats of the three layer arrays, [`sf_terrain::LayerArrays`] order (T6): albedo +
+/// GPU formats of the three layer arrays, [`ol_terrain::LayerArrays`] order (T6): albedo +
 /// height BC7 sRGB, normal X/Y BC5, AO + roughness BC5.
 pub const LAYER_ARRAY_FORMATS: [TextureFormat; 3] =
     [TextureFormat::Bc7RgbaUnormSrgb, TextureFormat::Bc5RgUnorm, TextureFormat::Bc5RgUnorm];
@@ -1326,7 +1326,7 @@ fn layer_images(size: u32, mips: u32, layers: usize, data: [Vec<u8>; 3], anisotr
 }
 
 /// The load line: `terrain layers: N x S², X MiB (L levels)`.
-fn layer_arrays_line(a: &sf_terrain::LayerArrays) -> String {
+fn layer_arrays_line(a: &ol_terrain::LayerArrays) -> String {
     #[allow(clippy::cast_precision_loss)]
     let mib = a.gpu_bytes() as f64 / f64::from(1u32 << 20);
     format!("terrain layers: {} x {}², {mib:.1} MiB ({} levels)", a.table.layers.len(), a.size, a.mips)
@@ -1334,8 +1334,8 @@ fn layer_arrays_line(a: &sf_terrain::LayerArrays) -> String {
 
 /// What to say when the bake made the arrays `a` smaller than a load of the largest it can make would keep under `cap`: the
 /// texture preset was raised after it. `None` when a new bake would change nothing.
-fn unbaked_layers_line(a: &sf_terrain::LayerArrays, cap: &LayerCap) -> Option<String> {
-    let wanted = cap.edge(&a.table, sf_terrain::LAYER_ARRAY_MAX_EDGE);
+fn unbaked_layers_line(a: &ol_terrain::LayerArrays, cap: &LayerCap) -> Option<String> {
+    let wanted = cap.edge(&a.table, ol_terrain::LAYER_ARRAY_MAX_EDGE);
     (wanted > a.size).then(|| {
         format!("terrain layers: baked at {0}², this texture preset takes {wanted}²; a bake with this preset makes the ground sharper", a.size)
     })
@@ -1433,7 +1433,7 @@ fn setup_terrain(
                 None => {}
             }
             let one = |c: [u8; 4], f| layer_array(1, 1, 1, f, c.to_vec(), settings.layer_anisotropy);
-            let [a, n, r] = sf_terrain::bake::LAYER_DEFAULTS;
+            let [a, n, r] = ol_terrain::bake::LAYER_DEFAULTS;
             (
                 default_layer_table(a, tiles.fill_height()),
                 [
@@ -1494,15 +1494,15 @@ fn setup_terrain(
     let fill_slot = table.fill_layer.and_then(|id| table.slice_of(id)).map_or(0, |s| u8::try_from(s).unwrap_or(0));
     let fill_rgba =
         table.fill_layer.and_then(|id| table.layers.iter().find(|l| l.id == id)).map_or([70, 70, 70, 255], |l| {
-            let c = l.mean_albedo.map(sf_terrain::bake::linear_to_srgb);
+            let c = l.mean_albedo.map(ol_terrain::bake::linear_to_srgb);
             [c[0], c[1], c[2], 255]
         });
     // The GPU fill when the provider has a field (and it isn't switched off).
     let field = if settings.gpu_fill { tiles.gpu_field() } else { None };
     let gpu = field.map(|field| {
         *field_rev += 1;
-        let source = sf_terrain::gpu_fill::compose(&field.wgsl);
-        let shader = shaders.add(Shader::from_wgsl(source, format!("sf_terrain_bevy/gpu_fill/{}.wgsl", *field_rev)));
+        let source = ol_terrain::gpu_fill::compose(&field.wgsl);
+        let shader = shaders.add(Shader::from_wgsl(source, format!("ol_terrain_bevy/gpu_fill/{}.wgsl", *field_rev)));
         let ready = Arc::new(AtomicBool::new(false));
         let counters = Arc::new(GpuFillCounters::default());
         #[allow(clippy::cast_precision_loss)]
@@ -1573,10 +1573,10 @@ fn default_layer_table(albedo: [u8; 4], fill_height: f32) -> LayerTable {
         let s = f32::from(c) / 255.0;
         if s <= 0.04045 { s / 12.92 } else { ((s + 0.055) / 1.055).powf(2.4) }
     };
-    let id = sf_terrain::layer_id("sf.terrain.default");
+    let id = ol_terrain::layer_id("sf.terrain.default");
     let height = f32::from(albedo[3]) / 255.0;
     LayerTable {
-        layers: vec![sf_terrain::LayerInfo {
+        layers: vec![ol_terrain::LayerInfo {
             record: "sf.terrain.default".to_owned(),
             id,
             tiling_m: 4.0,
@@ -1629,7 +1629,7 @@ impl Wanted {
 
     fn tiles(&self, margin: i64) -> HashSet<TileCoord> {
         let mut out = HashSet::new();
-        let per_h = i64::try_from(sf_terrain::TILE_QUADS).expect("small");
+        let per_h = i64::try_from(ol_terrain::TILE_QUADS).expect("small");
         let per_l = per_h / 2;
         for (l, w) in self.heights.iter().enumerate() {
             window_tiles(*w, level_u8(l), per_h, margin, &mut out);
@@ -1682,7 +1682,7 @@ fn load_layer_map(tiles: &dyn TerrainTiles, c: TileCoord) -> Option<LayerMap> {
 /// samples (hysteresis, as the tile path's).
 fn gpu_layer_tiles(wanted: &Wanted, margin: i64) -> HashSet<TileCoord> {
     let mut out = HashSet::new();
-    let per_l = i64::try_from(sf_terrain::TILE_QUADS).expect("small") / 2;
+    let per_l = i64::try_from(ol_terrain::TILE_QUADS).expect("small") / 2;
     for (l, w) in wanted.layers.iter().enumerate() {
         window_tiles(*w, level_u8(l), per_l, margin, &mut out);
     }
@@ -1701,7 +1701,7 @@ enum Kind {
 #[allow(clippy::too_many_arguments)]
 fn upload_level(
     state: &TerrainState,
-    edits: Option<&sf_terrain::HeightEdits>,
+    edits: Option<&ol_terrain::HeightEdits>,
     kind: Kind,
     level: usize,
     old: Option<ClipWindow>,
@@ -1952,7 +1952,7 @@ fn update_terrain(
     camera: Query<TerrainView, With<TerrainCamera>>,
     (shading, mut shadings, sand_maps, canopy): (
         Res<TerrainLayerShading>,
-        Local<Vec<sf_terrain::LayerShading>>,
+        Local<Vec<ol_terrain::LayerShading>>,
         Res<SandMaps>,
         Res<CanopyLayer>,
     ),
@@ -2124,7 +2124,7 @@ fn update_terrain(
     };
     let mut used = 0;
     let edits = Some(heights.edits());
-    let per_h = i64::try_from(sf_terrain::TILE_QUADS).expect("small");
+    let per_h = i64::try_from(ol_terrain::TILE_QUADS).expect("small");
     for level in (0..HEIGHT_LEVELS).rev() {
         for kind in [Kind::Height, Kind::Macro, Kind::Layer] {
             if used >= budget {
@@ -2371,7 +2371,7 @@ fn update_terrain(
 /// (`cam`, level-0 global sample coordinates) and every tile of the coarse levels' height windows.
 fn twin_tiles(cam: DVec2, wanted: &Wanted, twin: &TwinSettings) -> HashSet<TileCoord> {
     let mut out = HashSet::new();
-    let per = i64::try_from(sf_terrain::TILE_QUADS).expect("small");
+    let per = i64::try_from(ol_terrain::TILE_QUADS).expect("small");
     for level in 0..twin.near_levels.min(level_u8(HEIGHT_LEVELS)) {
         let size = f64::from(512u32 << level);
         #[allow(clippy::cast_possible_truncation)]
@@ -2415,7 +2415,7 @@ mod tests {
     #[test]
     fn layer_arrays_upload_block_compressed() {
         let (size, mips, layers) = (16, 5, 3);
-        let len = 3 * sf_terrain::LayerArrays::slice_len(size, mips);
+        let len = 3 * ol_terrain::LayerArrays::slice_len(size, mips);
         let images = layer_images(size, mips, layers, [vec![0; len], vec![0; len], vec![0; len]], 16);
         // `terrain.layer_anisotropy` reaches every array's sampler (16 = the old fixed value).
         let four = layer_images(size, mips, layers, [vec![0; len], vec![0; len], vec![0; len]], 4);
@@ -2432,7 +2432,7 @@ mod tests {
             let view = image.texture_view_descriptor.as_ref().and_then(|v| v.dimension);
             assert_eq!(view, Some(TextureViewDimension::D2Array));
         }
-        let arrays = sf_terrain::LayerArrays {
+        let arrays = ol_terrain::LayerArrays {
             table: LayerTable { layers: Vec::new(), ..LayerTable::default() },
             size: 1024,
             mips: 11,
@@ -2450,7 +2450,7 @@ mod tests {
             let mut table = default_layer_table([128, 128, 128, 255], 0.0);
             table.layers[0].source_edge = source_edge;
             table.layers = vec![table.layers[0].clone(); layers];
-            sf_terrain::LayerArrays { table, size, mips: size.trailing_zeros() + 1, albedo_height: Vec::new(), normal: Vec::new(), ao_roughness: Vec::new() }
+            ol_terrain::LayerArrays { table, size, mips: size.trailing_zeros() + 1, albedo_height: Vec::new(), normal: Vec::new(), ao_roughness: Vec::new() }
         };
         let line = |a, preset| unbaked_layers_line(&a, &LayerCap::preset(preset));
         for preset in [Some(2048), None] {
@@ -2482,7 +2482,7 @@ mod tests {
     /// W6b/SW-5c/SW-6: the shader's raised-cover fade and displaced levels are its CPU twin's
     /// (`CdlodSettings::raise_weight` / `vertex_raise`); `terrain_raise` prefilters to the one
     /// filter width of the repose bound (`surface_raise_filter` from `P_RAISE` and the coarsest
-    /// layer level's 4 m texel, `sf_surface::layer::raise_filter_m`'s `base_texel_m`), reads the
+    /// layer level's 4 m texel, `ol_surface::layer::raise_filter_m`'s `base_texel_m`), reads the
     /// layers' bilinear p90 (`layer_raise_top`, no camera distance) and the finest normal level,
     /// never the vertex's spacing or LOD; the fade ends inside the splat range.
     #[test]
@@ -2503,7 +2503,7 @@ mod tests {
         let top = wgsl.split("fn layer_raise_top(").nth(1).unwrap().split("\n}\n").next().unwrap();
         assert!(top.contains("let l = LAYER_LEVELS - k;") && !top.contains("dist"), "{top}");
         assert!(wgsl.contains("return 0.5 * exp2(f32(LAYER_LEVELS));"));
-        assert_eq!(1usize << LAYER_LEVELS, 8, "the 4 m texel sf_surface's raise_tests assume");
+        assert_eq!(1usize << LAYER_LEVELS, 8, "the 4 m texel ol_surface's raise_tests assume");
         // P_RAISE carries tan(repose) and the minimum width from the tunables' defaults.
         let p = raise_params(&TerrainSettings::default());
         assert!((p[0] - 30f32.to_radians().tan()).abs() < 1e-6, "{p:?}");
@@ -2649,7 +2649,7 @@ mod tests {
 
         // 1. Floating-origin wrap invariance across quantized tiling sizes and both simplex halves.
         for raw_tiling in [3.0f32, 3.6576, 4.0, 7.3152] {
-            let tiling = sf_terrain::bake::quantize_tiling(raw_tiling);
+            let tiling = ol_terrain::bake::quantize_tiling(raw_tiling);
             for pt in [[12.34, 56.78], [101.9, 203.1], [0.1, 0.2], [511.7, 999.3]] {
                 let base = eval_hex(pt, tiling, 7.0, 1.0);
                 let w_sum: f32 = base.iter().map(|t| t.2).sum();
@@ -2690,9 +2690,9 @@ mod tests {
     /// layers stay hex; `terrain.hex_tiling.sides` off clears `P_HEX_SIDES`.
     #[test]
     fn layer_shading_records_and_the_sides_switch_reach_the_slots() {
-        let info = |name: &str| sf_terrain::LayerInfo {
+        let info = |name: &str| ol_terrain::LayerInfo {
             record: name.into(),
-            id: sf_terrain::layer_id(name),
+            id: ol_terrain::layer_id(name),
             tiling_m: 4.0,
             triplanar: true,
             displacement_m: 0.0,
@@ -2702,8 +2702,8 @@ mod tests {
             source_edge: 4,
         };
         let table = LayerTable { layers: vec![info("Made_Up_Gravel"), info("made_up_moss")], ..LayerTable::default() };
-        let plain = sf_terrain::LayerShading { anti_tiling: sf_terrain::AntiTiling::None, ..Default::default() };
-        let shading = sf_terrain::LayerShadings::new([("made_up_gravel".to_owned(), plain)]);
+        let plain = ol_terrain::LayerShading { anti_tiling: ol_terrain::AntiTiling::None, ..Default::default() };
+        let shading = ol_terrain::LayerShadings::new([("made_up_gravel".to_owned(), plain)]);
         let shadings = layer_shadings(&table, &shading);
         let mut p = Params::default();
         for (n, l) in table.layers.iter().enumerate() {
@@ -2711,8 +2711,8 @@ mod tests {
         }
         assert_eq!(p.0[params::P_LAYERS][2], params::LAYER_TRIPLANAR | params::LAYER_PLAIN, "gravel: plain");
         assert_eq!(p.0[params::P_LAYERS + 2][2], params::LAYER_TRIPLANAR, "moss: no record, hex");
-        let none = layer_shadings(&table, &sf_terrain::LayerShadings::default());
-        assert!(none.iter().all(|s| s.anti_tiling == sf_terrain::AntiTiling::Hex), "no records: today's picture");
+        let none = layer_shadings(&table, &ol_terrain::LayerShadings::default());
+        assert!(none.iter().all(|s| s.anti_tiling == ol_terrain::AntiTiling::Hex), "no records: today's picture");
 
         let mut s = TerrainSettings::default();
         assert_eq!(hex_sides_params(&s)[0], 1, "default: sides hex-tiled (today's picture)");
@@ -2727,9 +2727,9 @@ mod tests {
     #[test]
     #[allow(clippy::float_cmp)] // exact: the resolved value is copied, never computed
     fn layer_displacement_resolves_and_reaches_the_slot_and_the_bounds() {
-        let info = |name: &str, baked: f32| sf_terrain::LayerInfo {
+        let info = |name: &str, baked: f32| ol_terrain::LayerInfo {
             record: name.into(),
-            id: sf_terrain::layer_id(name),
+            id: ol_terrain::layer_id(name),
             tiling_m: 4.0,
             triplanar: false,
             displacement_m: baked,
@@ -2739,8 +2739,8 @@ mod tests {
             source_edge: 4,
         };
         let table = LayerTable { layers: vec![info("made_up_a", 0.0), info("made_up_b", 0.03), info("made_up_c", 0.0)], ..LayerTable::default() };
-        let rec = sf_terrain::LayerShading { displacement_m: Some(0.07), ..Default::default() };
-        let shading = sf_terrain::LayerShadings::new([("made_up_c".to_owned(), rec)]);
+        let rec = ol_terrain::LayerShading { displacement_m: Some(0.07), ..Default::default() };
+        let shading = ol_terrain::LayerShadings::new([("made_up_c".to_owned(), rec)]);
         let shadings = layer_shadings(&table, &shading);
         let mut s = TerrainSettings::default();
         assert!(!s.detail_enabled, "relief is opt-in (owner 2026-12-15)");
@@ -2768,9 +2768,9 @@ mod tests {
     /// WG-X7b: `P_CLIFF` slot encoding, preference-list vs triplanar fallback, and monotonic cosine bounds.
     #[test]
     fn cliff_shading_params_and_layer_resolution() {
-        let mk = |name: &str, triplanar: bool| sf_terrain::LayerInfo {
+        let mk = |name: &str, triplanar: bool| ol_terrain::LayerInfo {
             record: name.into(),
-            id: sf_terrain::layer_id(name),
+            id: ol_terrain::layer_id(name),
             tiling_m: 4.0,
             triplanar,
             displacement_m: 0.0,
@@ -3114,7 +3114,7 @@ mod tests {
     #[test]
     fn terrain_gate_keys_on_camera_tiles_and_origin() {
         let q = TerrainSettings::select_gate_quanta(true);
-        let on_by_default = sf_world::SELECT_GATE.default_value();
+        let on_by_default = ol_world::SELECT_GATE.default_value();
         assert_eq!(TerrainSettings::default().select_gate.enabled, on_by_default, "the default follows the tunable");
         let off = TerrainSettings::select_gate_quanta(false);
         let off_settings = TerrainSettings { select_gate: off, ..TerrainSettings::default() };
@@ -3144,13 +3144,13 @@ mod tests {
         fn has_tile(&self, _: TileCoord) -> bool {
             false
         }
-        fn tile(&self, _: TileCoord) -> Option<Result<sf_terrain::TileProduct, String>> {
+        fn tile(&self, _: TileCoord) -> Option<Result<ol_terrain::TileProduct, String>> {
             None
         }
-        fn macro_albedo(&self, _: TileCoord) -> Option<Result<sf_terrain::MacroProduct, String>> {
+        fn macro_albedo(&self, _: TileCoord) -> Option<Result<ol_terrain::MacroProduct, String>> {
             None
         }
-        fn layers_capped(&self, _: Option<u32>, _: &LayerCap) -> Option<Result<sf_terrain::LayerArrays, String>> {
+        fn layers_capped(&self, _: Option<u32>, _: &LayerCap) -> Option<Result<ol_terrain::LayerArrays, String>> {
             None
         }
     }
@@ -3196,12 +3196,12 @@ mod tests {
     }
 
     fn one_layer_map(c: TileCoord, id: u32) -> Arc<LayerMap> {
-        let n = sf_terrain::LAYER_SAMPLES * sf_terrain::LAYER_SAMPLES;
+        let n = ol_terrain::LAYER_SAMPLES * ol_terrain::LAYER_SAMPLES;
         Arc::new(LayerMap::from_samples(c, &vec![[(LayerId(id), 255), (LayerId(id), 0), (LayerId(id), 0), (LayerId(id), 0)]; n]).unwrap())
     }
 
     fn loaded(c: TileCoord, layers: Option<Arc<LayerMap>>) -> Slot {
-        let resident = Arc::new(ResidentTile::new(sf_terrain::HeightTile::flat(c, 0.0)));
+        let resident = Arc::new(ResidentTile::new(ol_terrain::HeightTile::flat(c, 0.0)));
         Slot::Ready(Arc::new(Loaded { resident, layers, macro_rgba: None }))
     }
 

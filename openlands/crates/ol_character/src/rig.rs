@@ -5,7 +5,7 @@
 
 use glam::{Affine3A, Quat, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_anim::{
+use ol_anim::{
     Chain as ProfileChain, LegKind, LimbDesc, LimbKind, LimbSolver, NeckHead, ProfileParts, RetargetChain, RetargetRig, RigProfile, RigTemplate,
     Skeleton, Trs,
 };
@@ -150,7 +150,7 @@ impl RigMap {
         model_of(skeleton, &self.retarget_pose_local(skeleton))
     }
 
-    /// The `sf_anim` retargeting rig: one chain per humanoid bone group,
+    /// The `ol_anim` retargeting rig: one chain per humanoid bone group,
     /// named after it so chains pair across rigs:
     ///
     /// - `hips`, `head`, `jaw`, `left_eye`/`right_eye`, `left_shoulder`/…,
@@ -253,7 +253,7 @@ impl RigMap {
                     pole: None,
                     toe: idx(limb(Limb::Toes))?.map(u16_of),
                     support: true,
-                    side: Some(if side == Side::Left { sf_anim::Side::Left } else { sf_anim::Side::Right }),
+                    side: Some(if side == Side::Left { ol_anim::Side::Left } else { ol_anim::Side::Right }),
                     joints,
                 });
             }
@@ -267,7 +267,7 @@ impl RigMap {
                     pole: None,
                     toe: None,
                     support: false,
-                    side: Some(if side == Side::Left { sf_anim::Side::Left } else { sf_anim::Side::Right }),
+                    side: Some(if side == Side::Left { ol_anim::Side::Left } else { ol_anim::Side::Right }),
                     joints: path16(first, hand),
                 });
             }
@@ -338,7 +338,7 @@ impl RigMap {
     /// index (the thumb's side); with one non-thumb finger mapped, toward the thumb's root. In
     /// right-handed coordinates the left palm faces fingers × thumbward, the right the reverse,
     /// whatever the rig's local axes. For a host that turns a hand flat onto a surface
-    /// (`sf_action` wall brace). `None` without a hand, a finger and a second point, or when they
+    /// (`ol_action` wall brace). `None` without a hand, a finger and a second point, or when they
     /// line up.
     pub fn palm_axes(&self, skeleton: &Skeleton, side: Side) -> Option<(Vec3, Vec3)> {
         let joint = |b: HumanoidBone| self.joint(b).and_then(|n| skeleton.find(n));

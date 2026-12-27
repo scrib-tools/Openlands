@@ -616,8 +616,8 @@ fn say_shows_a_chosen_response_and_keeps_the_topic() {
 /// clock.md: `GameTime` is the world instant rounded down to the minute, and back.
 #[test]
 fn game_time_is_the_instant_rounded_down() {
-    use sf_ids::GameInstant;
-    use sf_ids::clock::{MS_PER_HOUR, MS_PER_MINUTE};
+    use ol_ids::GameInstant;
+    use ol_ids::clock::{MS_PER_HOUR, MS_PER_MINUTE};
     let day = 24 * MS_PER_HOUR;
     let now = GameInstant(2 * day + 615 * MS_PER_MINUTE + 59_999);
     assert_eq!(GameTime::from(now), GameTime { day: 2, minute: 615 });

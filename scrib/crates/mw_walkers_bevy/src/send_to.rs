@@ -18,17 +18,17 @@
 use bevy_app::App;
 use bevy_ecs::prelude::*;
 use mw_ai::MorrowindPolicy;
-use sf_ai::{DirectiveId, DirectiveKind, DirectiveSource, DirectiveSpec, GameTime};
-use sf_ai_bevy::{AiActor, AiDirectives, AiLogical, AiSelected};
-use sf_character_bevy::Character;
-use sf_console_bevy::ConsoleAppExt;
-use sf_console_bevy::sf_console::{CommandSpec, Param};
-use sf_controller_bevy::Mover;
-use sf_ids::ActorKey;
-use sf_nav::{DoorState, RouteLeg, RouteRules, TraverseTimes, WorldGraph};
-use sf_nav_bevy::{NavDoorStates, NavWorldGraph};
-use sf_sky_bevy::GameClock;
-use sf_world::{LinkId, Location, WorldspaceId};
+use ol_ai::{DirectiveId, DirectiveKind, DirectiveSource, DirectiveSpec, GameTime};
+use ol_ai_bevy::{AiActor, AiDirectives, AiLogical, AiSelected};
+use ol_character_bevy::Character;
+use ol_console_bevy::ConsoleAppExt;
+use ol_console_bevy::ol_console::{CommandSpec, Param};
+use ol_controller_bevy::Mover;
+use ol_ids::ActorKey;
+use ol_nav::{DoorState, RouteLeg, RouteRules, TraverseTimes, WorldGraph};
+use ol_nav_bevy::{NavDoorStates, NavWorldGraph};
+use ol_sky_bevy::GameClock;
+use ol_world::{LinkId, Location, WorldspaceId};
 
 use crate::walkers::{ActorSpace, Walker, WalkerContent, record_opens_doors};
 
@@ -83,7 +83,7 @@ pub fn send_to(world: &mut World, actor: ActorKey, cell: &str) -> Result<(Direct
         .map(|(_, space, mover, walker, character)| {
             (Location::new(space.0.clone(), mover.loco.position), walker.map(|w| w.driver.walk_speed), character.cloned())
         })
-        .ok_or_else(|| format!("actor {}: no body in a loaded cell", sf_ai_bevy::actor_hex(actor)))?;
+        .ok_or_else(|| format!("actor {}: no body in a loaded cell", ol_ai_bevy::actor_hex(actor)))?;
     if let (Some(content), Some(character)) = (world.get_resource::<WalkerContent>(), character.as_ref())
         && !record_opens_doors(content, character)
     {
@@ -94,7 +94,7 @@ pub fn send_to(world: &mut World, actor: ActorKey, cell: &str) -> Result<(Direct
     let doors = world.get_resource::<NavDoorStates>();
     let door = |id: LinkId| doors.map_or(DoorState::Closed, |d| d.state(id));
     let traverse = world
-        .get_resource::<sf_tunables_bevy::Tunables>()
+        .get_resource::<ol_tunables_bevy::Tunables>()
         .map_or_else(TraverseTimes::default, |t| TraverseTimes::from_tunables(&t.0));
     let plan = plan(graph, &door, traverse, &from, cell, speed)?;
     let now = world.get_resource::<GameClock>().map_or_else(GameTime::default, |c| GameTime::from(c.now));
@@ -113,7 +113,7 @@ pub fn send_to(world: &mut World, actor: ActorKey, cell: &str) -> Result<(Direct
     let p = plan.first.depart.pos.to_f64();
     let text = format!(
         "actor {} sent to {}: {} door(s), first from {} at ({:.1}, {:.1}, {:.1}); {} directive(s) cancelled",
-        sf_ai_bevy::actor_hex(actor),
+        ol_ai_bevy::actor_hex(actor),
         plan.goal.worldspace,
         plan.links,
         plan.first.depart.worldspace,
@@ -135,7 +135,7 @@ pub fn chosen_actor(world: &World) -> Result<ActorKey, String> {
         return Ok(key);
     }
     let entity = world
-        .get_resource::<sf_console_bevy::overlay::ConsoleSelection>()
+        .get_resource::<ol_console_bevy::overlay::ConsoleSelection>()
         .and_then(|s| s.0)
         .ok_or("no actor: `ai.select <id>`, or click one with the console open")?;
     world.get::<AiActor>(entity).map(|a| a.0).ok_or_else(|| format!("entity {entity} is not an AI actor"))

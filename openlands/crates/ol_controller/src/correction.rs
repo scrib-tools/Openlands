@@ -8,7 +8,7 @@
 
 use glam::{Quat, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_anim::spring::critical_spring;
+use ol_anim::spring::critical_spring;
 
 use crate::motion::wrap_angle;
 

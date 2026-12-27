@@ -1,6 +1,6 @@
 //! `PhysicsProbe`: the controller's [`GroundProbe`] over the engine's query
 //! structure, filtered by layer (physics.md "Queries"). It replaces
-//! `sf_controller::StaticProbe` (a `StaticWorld`) once statics live here;
+//! `ol_controller::StaticProbe` (a `StaticWorld`) once statics live here;
 //! `StaticWorld` stays the physics-off path and the test oracle.
 
 use glam::Vec3;
@@ -10,8 +10,8 @@ use parry3d::shape::{Ball, Capsule, Shape};
 use rapier3d::geometry::{Collider, ColliderHandle};
 use rapier3d::math::Pose;
 use rapier3d::pipeline::{QueryFilter, QueryFilterFlags};
-use sf_controller::{GroundHit, GroundProbe, ProbeQuery, SurfaceId};
-use sf_coords::WorldTransform;
+use ol_controller::{GroundHit, GroundProbe, ProbeQuery, SurfaceId};
+use ol_coords::WorldTransform;
 
 use crate::body::BodyId;
 use crate::layer::Layer;
@@ -140,7 +140,7 @@ impl PhysicsProbe<'_> {
     /// Whether an upright capsule (`half`: half its segment) centred at `at` overlaps a collider (strict: touching is
     /// free). A cast does not tell: it passes what it starts inside of.
     #[must_use]
-    pub fn capsule_overlaps(&self, at: sf_coords::WorldPos, radius: f32, half: f32) -> bool {
+    pub fn capsule_overlaps(&self, at: ol_coords::WorldPos, radius: f32, half: f32) -> bool {
         let w = self.world;
         let exclude = self.exclude.and_then(|b| w.live(b)).map(|l| l.handle);
         let filter = QueryFilter { flags: QueryFilterFlags::EXCLUDE_SENSORS, groups: Some(self.layers.query_groups()), exclude_rigid_body: exclude, ..QueryFilter::default() };

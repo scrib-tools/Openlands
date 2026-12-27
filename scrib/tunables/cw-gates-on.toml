@@ -1,5 +1,5 @@
 # CPU-waste (ROADMAP 1.25) gates on, for the owner's play session that decides their defaults (visual check PP-5).
-# Use: `bevyrrowind view "Balmora" --tunables tunables/cw-gates-on.toml` (path from bevyrrowind/), or
+# Use: `scrib view "Balmora" --tunables tunables/cw-gates-on.toml` (path from scrib/), or
 # `bash tools/owner_launch.sh --release view "Balmora" --tunables tunables/cw-gates-on.toml`.
 # Each line can be flipped live in the console (`set <name> off`, `reset <name>` = back to this file's value).
 

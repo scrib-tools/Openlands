@@ -8,8 +8,8 @@
 //! - **The point aimed at**: the first body or wall on the line, else the ground under the end of its range, else that end.
 
 use glam::{Quat, Vec3};
-use sf_action::CharacterId;
-use sf_coords::WorldPos;
+use ol_action::CharacterId;
+use ol_coords::WorldPos;
 
 use crate::area::{Reach, clear, nearest};
 use crate::projectile::{Target, entry};

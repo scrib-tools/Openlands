@@ -1,5 +1,5 @@
-//! The death screen (`superfargoth/docs/specs/player-death.md`): over a full-screen backdrop
-//! that the app fades in ([`DeathScreenModel::fade`], 0..1, from `sf_death_bevy::PlayerDeath`),
+//! The death screen (`openlands/docs/specs/player-death.md`): over a full-screen backdrop
+//! that the app fades in ([`DeathScreenModel::fade`], 0..1, from `ol_death_bevy::PlayerDeath`),
 //! one column at the left, as the pause menu's: a title and the entries Load most recent save (only with a save; a small line
 //! directly under it names that save, the app's text), then those the app offers
 //! ([`DeathScreenModel::offers`]; Choose a save and Main menu, or Come back in a game where the dead
@@ -18,7 +18,7 @@ use bevy_math::CompassOctant;
 use bevy_text::TextColor;
 use bevy_ui::prelude::*;
 use bevy_ui_widgets::Activate;
-use sf_ui_bevy::{ScreenStackRes, UiHandlesBack, UiNavEvent, UiOwnsFocus, UiScreenRoot};
+use ol_ui_bevy::{ScreenStackRes, UiHandlesBack, UiNavEvent, UiOwnsFocus, UiScreenRoot};
 
 use crate::keyed::KeyedChildren;
 use crate::labels::ScreenLabels;

@@ -11,20 +11,20 @@ use bevy_math::Vec3;
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
 use bevy_transform::components::Transform;
 use mw_game_core::player::{PlayerBody, PlayerMode};
-use sf_player_bevy::{ButtonEdges, InteractButtons};
+use ol_player_bevy::{ButtonEdges, InteractButtons};
 use mw_player_bevy::{Focus, FocusHit, FocusTarget, PromptExtras};
-use sf_coords::WorldTransform;
-use sf_interaction::{Button, ChangeOwner, GestureInput, TagId};
-use sf_interaction_bevy::{ActivateCommand, ChangeOwners, ChangeOwnership};
-use sf_physics_bevy::sf_physics::{BodyDesc, BodyKind, HolderLimits, Layer, ShapeRef};
-use sf_physics_bevy::{CarryFeedback, CarryInput, CarryOutcome, Holder, Physics, PhysicsBody, PhysicsPlugin};
-use sf_script_bevy::sf_script::Handle;
-use sf_world::{PlacementId, WorldspaceId};
-use sf_world_bevy::big_space::prelude::CellCoord;
-use sf_world_bevy::{ActiveWorldspace, from_grid};
+use ol_coords::WorldTransform;
+use ol_interaction::{Button, ChangeOwner, GestureInput, TagId};
+use ol_interaction_bevy::{ActivateCommand, ChangeOwners, ChangeOwnership};
+use ol_physics_bevy::ol_physics::{BodyDesc, BodyKind, HolderLimits, Layer, ShapeRef};
+use ol_physics_bevy::{CarryFeedback, CarryInput, CarryOutcome, Holder, Physics, PhysicsBody, PhysicsPlugin};
+use ol_script_bevy::ol_script::Handle;
+use ol_world::{PlacementId, WorldspaceId};
+use ol_world_bevy::big_space::prelude::CellCoord;
+use ol_world_bevy::{ActiveWorldspace, from_grid};
 
 use crate::carry::{class_second, hide_focus, put_down};
-use sf_player_bevy::InteractLatch;
+use ol_player_bevy::InteractLatch;
 use crate::tests::{app, tick};
 
 /// A def-less loose item.
@@ -181,7 +181,7 @@ fn carry_takes_the_target_the_bodys_own_ray_misses() {
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .insert_resource(ActiveWorldspace(Some(ws.clone())))
         .init_resource::<Focus>()
-        .init_resource::<sf_physics_bevy::PhysicsStreaming>()
+        .init_resource::<ol_physics_bevy::PhysicsStreaming>()
         .init_resource::<Outcomes>()
         .add_systems(Last, outcomes);
     let holder = app.world_mut().spawn((PlayerBody, Holder::new(HolderLimits::default()), CellCoord::default(), Transform::from_xyz(0.0, 1.6, 0.0))).id();
@@ -190,7 +190,7 @@ fn carry_takes_the_target_the_bodys_own_ray_misses() {
     let mut desc = BodyDesc::new(BodyKind::Dynamic { asleep: false }, at, ShapeRef::Box(Vec3::splat(0.05)), Layer::DEBRIS);
     desc.mass = Some(0.5);
     let bottle = app.world_mut().resource_mut::<Physics>().insert(&ws, &desc);
-    app.world_mut().resource_mut::<sf_physics_bevy::PhysicsStreaming>().insert_placed(&ws, BOTTLE, bottle);
+    app.world_mut().resource_mut::<ol_physics_bevy::PhysicsStreaming>().insert_placed(&ws, BOTTLE, bottle);
     for _ in 0..3 {
         app.update();
     }

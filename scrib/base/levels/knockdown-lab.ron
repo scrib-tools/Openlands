@@ -1,8 +1,8 @@
-// spec: superfargoth/docs/specs/knockdown.md
-// Synthetic test level (superfargoth/docs/specs/knockdown.md): everybody is knocked down again 3 s after they stand.
+// spec: openlands/docs/specs/knockdown.md
+// Synthetic test level (openlands/docs/specs/knockdown.md): everybody is knocked down again 3 s after they stand.
 // Front row: four people under the same blow (250 N s) from the front, the back and both sides, so each lies differently.
 // Middle row: four people pushed the same way, harder from left to right (180 to 540 N s). Back row: two animals, 60 and 400 N s.
-// Meters, y up, x east, z south; yaw 0 faces -z. Open with `bevyrrowind scene level-knockdown-lab`.
+// Meters, y up, x east, z south; yaw 0 faces -z. Open with `scrib scene level-knockdown-lab`.
 (
     name: "knockdown-lab",
     description: "People and animals knocked down again and again: from four sides, and harder from left to right",

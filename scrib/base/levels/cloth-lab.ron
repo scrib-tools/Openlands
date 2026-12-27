@@ -1,6 +1,6 @@
-// Synthetic test level (docs/specs/test-levels.md): cloth in the wind (superfargoth cloth.md; visual check CLO-1). Meters, y up, x east,
+// Synthetic test level (docs/specs/test-levels.md): cloth in the wind (openlands cloth.md; visual check CLO-1). Meters, y up, x east,
 // z south. One row from left (+z) to right (-z), its fronts to the east (yaw 90), a low sun in the west behind it. One more cloth is one
-// more line in `cloths`; the kinds are the files of `records/cloth/`. Open with `bevyrrowind scene level-cloth-lab`.
+// more line in `cloths`; the kinds are the files of `records/cloth/`. Open with `scrib scene level-cloth-lab`.
 (
     name: "cloth-lab",
     description: "60 m floor; a flag, a banner, a tent wall, a sail, a booth with a lamp behind cloth, the same flag in a sheltered corner",

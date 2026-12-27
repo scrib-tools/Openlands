@@ -2,7 +2,7 @@
 // standard material).
 
 import super::tree_wind::{TreeWindLook, crown_move, tree_phase, tree_sway, tree_wind_reach, trunk_move_at};
-import sf_wind_bevy::wind::{wind_sample, wind_sample_prev};
+import ol_wind_bevy::wind::{wind_sample, wind_sample_prev};
 import bevy_pbr::render::mesh_view_bindings::view;
 
 struct TreeWindParams {

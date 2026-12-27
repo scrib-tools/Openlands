@@ -16,8 +16,8 @@ use mw_delirium::sim::{DT, Outcome, Sim, SpawnPose, Spawned, push_case, spawn};
 use mw_delirium::{Body, Options, authoring_from_model, bones_to_parts, character_from_skeleton, pose_to_bones};
 use mw_delirium::{delirium, sdk};
 use mw_install::MorrowindInstall;
-use sf_anim::{Skeleton, Trs};
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim::{Skeleton, Trs};
+use ol_vfs::{Vfs, VfsPath};
 
 struct Fixture {
     skeleton: Skeleton,

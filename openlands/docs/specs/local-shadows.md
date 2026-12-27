@@ -13,7 +13,7 @@ reviews of it: [archive/local-shadows-v1-2026-11-29.md](archive/local-shadows-v1
 > differs from what it last drew; until the new draw lands, it shows the last one. **One queue:** stale faces are drawn
 > in order of `importance × frames waited`, within one draw budget per frame; a dynamic layer never waits. Static casters (world geometry) go in a
 > static layer; everything else is dynamic and drawn over a copy of it. No timers, votes, hand-overs or mover classes.
-> Pure core `sf_sky::local_shadows`, host `sf_sky_bevy::local_shadows`, render side the existing vendored atlas.
+> Pure core `ol_sky::local_shadows`, host `ol_sky_bevy::local_shadows`, render side the existing vendored atlas.
 <!-- /agent-summary -->
 
 ## 1. Why a rebuild
@@ -55,7 +55,7 @@ A caster is **static** if it is world geometry: a GPU instance batch, `NoCpuCull
 `LampShadowMobility::Static`. Everything else is **dynamic**: characters, props, doors, anything with a transform that
 can change. No timer classifies by motion, so the host marks its world geometry (2026-11-30, BG-112):
 v1 found unmarked statics by waiting (`settle_time_s`, 1 s still, then baked); v2 doesn't wait, and an unmarked wall
-is dynamic forever (every face with a walker redraws it). Bevyrrowind marks at spawn every placement that never moves
+is dynamic forever (every face with a walker redraws it). Scrib marks at spawn every placement that never moves
 by itself `Static` (statics, containers, activators, lamp fixtures: the NIF spawner; interiors are not batched),
 NIF-animated nodes `Movable`, level geometry `Static` (UE4 Mobility Static/Stationary, HDRP per-Renderer "Static Shadow
 Caster": content says what is fixed). Doors and actors stay dynamic. A physics item's pivot is `Static` while its body sleeps and `Movable` while it
@@ -155,7 +155,7 @@ holder hysteresis, contrast and day gates) and fades them. The atlas follows its
 
 ### 3.6 Bevy side
 
-`sf_sky_bevy::local_shadows` (replaces `lamp_cache.rs` and the host half of `shadow_atlas.rs`):
+`ol_sky_bevy::local_shadows` (replaces `lamp_cache.rs` and the host half of `shadow_atlas.rs`):
 1. holders get `AtlasPointShadowMap` + `ShadowMapCached`, Bevy's own cube shadows off;
 2. per light a caster table per face: one full scan when it becomes a holder or moves, then only casters that were
    added, removed, or changed transform, visibility or layers (the scan code of today's `lamp_cache.rs` `Casters`);
@@ -169,7 +169,7 @@ The render side (`point_shadow_atlas.rs`) is kept as is, plus dynamic-draw confi
 
 **What.** A lamp shines from where it visibly glows, and only the glowing part (flame, glass, shade, and what sits
 inside it) stays out of its own shadow; the holder, bracket and chain cast it (owner 2026-11-30, DECISIONS; SH-48).
-**Framework input (generic):** `sf_sky_bevy::LampEnclosure(Vec<Entity>)` on a light with a `LampFixture`: under the
+**Framework input (generic):** `ol_sky_bevy::LampEnclosure(Vec<Entity>)` on a light with a `LampFixture`: under the
 fixture-out arm (`shadow.lamp.bias.texel` / `fixture_out`) only those subtrees are left out of its shadow, else the
 whole fixture (as before). A change of the list rescans the light. The framework does not know how the parts were found.
 **Game (Morrowind):** found once at the bake, never per frame or at load. `mw_bake::lamps` (`mw.lamp.emitters`, one
@@ -197,13 +197,13 @@ exclusion, limited to the enclosure, so the bracket still shadows this light and
 A shadow takes away the lamp's own light and nothing else, so it shows by the lamp's share of all the light at the place it falls.
 The day gate (`shadow.lamp.day_gate`, on since 2026-11-17) asks that 2 m from the lamp and drops the map below a share of 5 %. It took
 every lamp for a white one and left the sky's light out, so strong warm lamps passed it at noon.
-`shadow.lamp.day_gate.by_sight` (`sf_sky/src/lamp_sight.rs`, off until the owner's look):
+`shadow.lamp.day_gate.by_sight` (`ol_sky/src/lamp_sight.rs`, off until the owner's look):
 - the lamp's lumens count times its colour's luminance, as the shader lights with them;
 - around it count the sun and moon under the clouds, the sky they light (`SkyLight::sky_fill`) and the flat ambient with the cloud deck's light;
 - a lamp ranks by how far its shadows are seen (`seen_to`: where the share falls to the gate's lower bound), not by its range. In the dark
   that is the range, so night and rooms without a sky pick as before.
 
-**Where the lamp hangs** (`sf_lamp_place_bevy`, 2026-12-25): under a roof the open sun says nothing. While the switch is on, the gate lists its
+**Where the lamp hangs** (`ol_lamp_place_bevy`, 2026-12-25): under a roof the open sun says nothing. While the switch is on, the gate lists its
 candidates (`LampsAskingPlace`) and `LampPlacePlugin<G>` writes `ShadowPlace` on them, with rays of the host's ground probe: the nearest surface
 (the gate looks no nearer than that), then sun and sky (1 and 5 rays) from the ground under the lamp and four spots around it that the lamp reaches. The
 darkest spot counts, since the shadow shows best there. Looked at again every 2 s, at most two lamps a frame (`shadow.lamp.day_gate.place.*`), so the
@@ -218,7 +218,7 @@ Smaller design, decided by the agents, owner to confirm.
 
 The stock cube path's shadow patches in the vendored `light.rs` (per-face hashing, 1-light LRU, moved vote,
 out-of-view skip, cube face cull), the CW-4 cube cache (`point_shadow_cache.rs`, spec `lamp-shadow-cache.md` to
-`archive/`), the CW-13a batched pass, `sf_sky::lamp_cache`, `sf_sky_bevy::lamp_cache`, `ShadowAtlasManager` (settle,
+`archive/`), the CW-13a batched pass, `ol_sky::lamp_cache`, `ol_sky_bevy::lamp_cache`, `ShadowAtlasManager` (settle,
 hand-over, retiring and spare logic; `BuddyAtlas` and `pick_tile_size` stay), `drop_stale_light_views` once nothing
 shadowed uses cube views. Tunables removed with them. Each deletion tagged `dead/<name>`. The stock path stays
 available, unpatched, for a game that runs with the atlas off.
@@ -239,11 +239,11 @@ available, unpatched, for a game that runs with the atlas off.
 
 ## 6. Slices (one agent carries them in order; test + clippy + commit each)
 
-- **L1 Core.** `sf_sky::local_shadows` (Bevy-free): keys, per-face records, the stale rule, the queue, allocation over
+- **L1 Core.** `ol_sky::local_shadows` (Bevy-free): keys, per-face records, the stale rule, the queue, allocation over
   `BuddyAtlas`, confirmations. Exact tests: each change in §3.2 makes exactly its layer stale; unconfirmed stays stale;
   shown rect is never undrawn; a resized tile keeps the old rect until drawn; queue order and no starvation (a
   low-importance face is drawn within a bounded number of frames under constant overload); allocation fallback.
-- **L2 Host.** `sf_sky_bevy::local_shadows` behind `shadow.lamp.v2`, dynamic-draw confirmation in the render patch.
+- **L2 Host.** `ol_sky_bevy::local_shadows` behind `shadow.lamp.v2`, dynamic-draw confirmation in the render patch.
   Headless tests: a standing lantern in a loaded cell gets a confirmed static layer (SH-36); a lamp picked up, carried
   and put down ends with one static draw and no dynamic tile; a parked prop draws once; a walking NPC redraws its faces.
 - **L3 Look first, then measure (owner 2026-11-30).** (a) The owner checks that it works: the shadow lab with

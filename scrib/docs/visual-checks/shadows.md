@@ -2,35 +2,35 @@
 
 Open visual checks: sun, lamp and contact shadows (SH-*). Index and how-to: [`../visual-checks.md`](../visual-checks.md).
 
-## Distant shadows (superfargoth `weather/distant-shadows.md`, "Near-term visual fixes", bug A)
+## Distant shadows (openlands `weather/distant-shadows.md`, "Near-term visual fixes", bug A)
 
 The shadows session (2026-10-12) moved the sun's cascades to 504 m (2048² after shadows2; 4096² cost +1.4 ms)
 and added a terrain far shadow past them. Screenshots: `shots\shadows\`
 (`before_*`, `after_*`, `north_1830_on/off.png`). Cost measured +2.5 ms at
 1440p (over budget; being cut).
 
-### SH-55: A lamp under a roof at noon (`bevyrrowind scene level-lamp-porch`, 12:00, clear; BG-120, built 2026-12-25, off by default)
+### SH-55: A lamp under a roof at noon (`scrib scene level-lamp-porch`, 12:00, clear; BG-120, built 2026-12-25, off by default)
 - Kind: test scene. Two equal lamps over the same table, post and crate: right under a roof, left in the sun. Tab switches live as in SH-54.
 - Questions: (1) under the roof, does the lamp cast shadows of table, post and crate with A? (2) in the sun, do you miss anything with A?
 - Reached: `the_porch_lamp_hangs_in_the_shade_and_its_twin_in_the_sun` (`mw_exterior_bevy`).
 - Status: run by script 2026-12-25 (dev build of b607c174c), opens without an error, the switch takes both values. At noon the lamp's light is
   hardly there under the roof and the pictures of A and B look the same, so it is not in the owner's list: the level first needs a stronger lamp or an earlier hour.
 
-### SH-54: A lamp at noon (`bevyrrowind scene level-shadow-lab-lamp-day`, 12:00, clear; BG-120, built 2026-12-25, off by default)
+### SH-54: A lamp at noon (`scrib scene level-shadow-lab-lamp-day`, 12:00, clear; BG-120, built 2026-12-25, off by default)
 - Kind: test scene. Tab switches live: A = lamps judged by what the eye sees (`shadow.lamp.day_gate.by_sight`), B = the old rule.
 - Look for: the wall, crates and stool in front of the lamp while switching.
 - Questions: (1) do you see any difference between A and B? (2) does the lamp's light itself stay the same?
-- Reached: `by_sight_a_strong_warm_lamp_holds_no_map_at_noon` (`sf_sky_bevy`), made-up lamps; not the street light of this level.
+- Reached: `by_sight_a_strong_warm_lamp_holds_no_map_at_noon` (`ol_sky_bevy`), made-up lamps; not the street light of this level.
 - Status: awaiting owner. Not run in the game yet.
 
-### SH-53: Sun shadows glide while the sun turns (`bevyrrowind scene level-sun-turn`, 15:30, clear; BG-522, built 2026-12-23, off by default)
+### SH-53: Sun shadows glide while the sun turns (`scrib scene level-sun-turn`, 15:30, clear; BG-522, built 2026-12-23, off by default)
 - Kind: test scene. Insert opens the panel: first row = what the shadow texels turn about (`shadow.sun.anchor`), second = how far the sun turns at once (`shadow.sun.step_deg`).
 - Look for: stand still at the posts; first the game as it is (a jump about every second), then the camera setting with 0.02 and with 0.
 - Questions: (1) no jumps left? (2) edges calm, not crawling or jagged? (3) which value is best?
 - Status: awaiting owner. Not run in the game yet.
 
 ### SH-9: Many shadowed lights indoors (shadows F6)
-- Kind: game location. Run: `.\bevyrrowind view "Seyda Neen, Census and Excise Office" --camera "1.0,4.2,5.5,2.7,3.0,-4.0" --point-shadows 8`
+- Kind: game location. Run: `.\scrib view "Seyda Neen, Census and Excise Office" --camera "1.0,4.2,5.5,2.7,3.0,-4.0" --point-shadows 8`
   (desk, chair, chandeliers, two NPCs at 6-10 m); compare `--point-shadows 1` (High today) and `--point-shadows 4` (Ultra).
   Also `view "Balmora, Council Club"` walking past the braziers.
 - Look for: with 8, the desk, chair legs and NPCs cast shadows from several lamps at once; chandeliers throw patterns on
@@ -38,7 +38,7 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
   (the shadowed set is picked by importance incl. lights behind you, with hysteresis and a 0.3 s crossfade);
   candle flicker doesn't make shadows jump between lights.
 - Cost: uncached Bevy maps, ~1.9 ms per light (census bench: 4.8 / 6.6 / 12.2 / 21.7 ms for 0 / 1 / 4 / 8), so the
-  presets are unchanged until cached maps (superfargoth `docs/specs/shadows.md` slice 2). Owner: is 8 the look you want?
+  presets are unchanged until cached maps (openlands `docs/specs/shadows.md` slice 2). Owner: is 8 the look you want?
 - Status: **rejected 2026-10-19 (owner, 8 shadows):** some shadows flicker, e.g. the thin cable holding a chandelier (thin casters in the cube maps; check cache recapture + candle flicker). Was: (shf6 saw 1 vs 8 at the camera above: 8 adds table/chair/chandelier shadows, clearly moodier).
   Since shf6b (slice 2) maps come from a cache (`--off shadowcache` for Bevy's own): also look for NPC shadows
   following them, no shadow left behind when a door opens or an item is moved, no 1-3 frame flicker of actor
@@ -48,7 +48,7 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
 
 
 ### SH-13: Point-light (lamp) shadows (owner report)
-- Kind: game location. Run: `.\bevyrrowind scene lamps-handoff` (Balmora, 22:00).
+- Kind: game location. Run: `.\scrib scene lamps-handoff` (Balmora, 22:00).
 - Seen by owner 2026-10-19 (round 5): lamp shadows only visible a few metres from the lamp; some have a grainy,
   dithered pattern; walking guards cast a shadow that isn't their outline; some shadows flicker.
   Suspects (unverified): budget of 1 shadowed light at High with a 15-25 m fade (dithered fade = the grain),
@@ -60,7 +60,7 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
   (4 × radius); grain = 512² + 1-tap lamp filter (`--off lampfilter`); "random" picks = ranking by camera distance (audit §2).
 
 ### SH-14: Contact-shadow bands at object edges (owner report)
-- Kind: game location. Run: `.\bevyrrowind view Balmora --camera "-280,+12,200,-295,+1,180" --hour 15 --weather clear`,
+- Kind: game location. Run: `.\scrib view Balmora --camera "-280,+12,200,-295,+1,180" --hour 15 --weather clear`,
   turn the camera; A/B `--off contactshadows`.
 - Seen by owner 2026-10-20: thin shadow bands around object edges that move with the camera angle; gone with
   `--off contactshadows` (confirmed cause). Ours march 0.5 m with 0.1 m thickness (Bevy default 0.3 m), Medium 8 /
@@ -69,8 +69,8 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
 - Status: **fixed 2026-11-20 (awaiting owner re-check):** replaced stock Bevy's dual-fetch fixed-world-length contact shadow marcher (`pbr_functions.wesl`) with a single-fetch Bend-style screen-space-clamped marcher (`min(length, max(0.03, view_dist * 0.05))`, distance-aware thickness, normal start bias, sub-pixel + 28 m/60 m early-outs, and smooth ray-end / thickness / screen-edge feathering). Re-check Balmora daytime edge bands and close-up prop/boot grounding.
 
 ### SH-15: 8 cached lamp shadows (shadows v2 V1, shadows2)
-- Kind: game location. Run (release): `.\bevyrrowind view "Seyda Neen, Census and Excise Office"`, walk up to the
-  desk and the NPCs; then `.\bevyrrowind scene lamps-handoff` (Balmora 22:00), walk the street past torch-bearers.
+- Kind: game location. Run (release): `.\scrib view "Seyda Neen, Census and Excise Office"`, walk up to the
+  desk and the NPCs; then `.\scrib scene lamps-handoff` (Balmora 22:00), walk the street past torch-bearers.
   A/B: `--point-shadows 1` (old High), `--off shadowcache` (Bevy redraws every face).
 - Look for: lamp shadows from several lamps at once, out to ~30-40 m (was a few metres); no flicker when walking
   close to a lamp or when NPCs walk by; NPC shadows follow them without 1-frame gaps; no shadow left behind
@@ -81,9 +81,9 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
   changes are visible. Goes to slice A/B (budget + light lab).
 
 ### SH-16: Shadow reset A1 (lamp contact off, sun out of interiors, GTAO)
-- Kind: game location. Run (release): `.\bevyrrowind view "Seyda Neen, Census and Excise Office"`; `.\bevyrrowind
-  scene lamps-handoff` (Balmora 22:00, walk the street); `.\bevyrrowind view Balmora --camera "-280,+12,200,-295,+1,180"
-  --hour 15 --weather clear` (SH-14's spot), turn the camera. A/B `--off ssao`, env `BEVYRROWIND_LAMP_CONTACT=0` (lamp contact shadows are on since 2026-11-01).
+- Kind: game location. Run (release): `.\scrib view "Seyda Neen, Census and Excise Office"`; `.\scrib
+  scene lamps-handoff` (Balmora 22:00, walk the street); `.\scrib view Balmora --camera "-280,+12,200,-295,+1,180"
+  --hour 15 --weather clear` (SH-14's spot), turn the camera. A/B `--off ssao`, env `SCRIB_LAMP_CONTACT=0` (lamp contact shadows are on since 2026-11-01).
 - Look for: no thin view-dependent bands at object edges near lamps (SH-14), the sun's own contact shadow short
   (0.3 m); soft darkening in room corners, under tables/crates and where walls meet the floor, without dark halos
   around NPCs or a grainy crawl under TAA/DLSS; indoors nothing lit or shadowed from the sun's direction; at night
@@ -107,13 +107,13 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
   `render.contactthickness` built 2026-11-01. Owner, same evening: contact shadows are visible, but only outdoors
   by day. That is the configuration, not a bug: only the sun has `contact_shadows_enabled` (the moon spawns with
   Bevy's default, false, despite shadows.md "sun and moon"; the sun is out of interiors since A1; lamps and torches
-  get none unless `BEVYRROWIND_LAMP_CONTACT=1`). Owner 2026-11-01, Census office with `BEVYRROWIND_LAMP_CONTACT=1`:
+  get none unless `SCRIB_LAMP_CONTACT=1`). Owner 2026-11-01, Census office with `SCRIB_LAMP_CONTACT=1`:
   lamp contact shadows work and the cost feels acceptable. Status: confirmed; decision pending on making them the
   default (High/Ultra) and on a screen-space ray length (UE style) for unshadowed lamps.
 - Owner 2026-11-15 (Census office, `flip ssao`): GTAO works but is "barely visible", a very subtle difference on/off. Expected: Bevy (like UE) applies AO to ambient/indirect light only, and our interiors are lit mostly by direct lamp light over a flat ambient; AO shows more once probe GI carries the indirect fill (GI-1/GI-2: "too weak"). Status: confirmed with follow-up.
 
 ### SH-19: Shadow reset B2 (lamp shadows on 2x2 hardware PCF)
-- Kind: game location. Run (release): `.\bevyrrowind view "Seyda Neen, Census and Excise Office" --camera
+- Kind: game location. Run (release): `.\scrib view "Seyda Neen, Census and Excise Office" --camera
   "1.0,4.2,5.0,1.0,3.6,-6.0"`, then walk to the desk and the NPCs; also `view Balmora --hour 22` by lamps.
   A/B: `--off lampfilter` (lamps back on the preset's Temporal filter, the old look).
 - Look for: lamp shadow edges (table legs, chandeliers, NPCs on the floor) as soft as before under TAA, no stair-step
@@ -124,7 +124,7 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
   the dev console (ROADMAP 1.13, queued).
 
 ### SH-20: Character shadows update very infrequently (owner report)
-- Kind: game location. Run: `.\bevyrrowind scene lamps-handoff` (Balmora 22:00) and a daytime street with walkers;
+- Kind: game location. Run: `.\scrib scene lamps-handoff` (Balmora 22:00) and a daytime street with walkers;
   watch the shadow of a walking NPC.
 - Seen by owner 2026-10-21 (bw-owner10, SH-17/18 pass): NPC shadows move in coarse steps, so the shadow animation
   looks choppy while the NPC itself is smooth.
@@ -142,7 +142,7 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
   looks random; one lamp shadowed an NPC and not the player; no held torch ever cast a shadow. Leads: the shadowed-lamp
   budget picks (High count still an owner pick, ROADMAP 1.4), player body excluded as a lamp caster?, torch-bearers
   (decision 3 says they cast within the budget; LT-3). Status: partial (smooth yes, consistency no).
-- Audit 2026-11-01 (`superfargoth/docs/research/shadows/2026-11-01-audit.md` §1, confirmed in code): the player's meshes and
+- Audit 2026-11-01 (`openlands/docs/research/shadows/2026-11-01-audit.md` §1, confirmed in code): the player's meshes and
   held-torch lights have no `RenderLayers` (layer 0) while lamps and NPCs sit on the worldspace layer, so lamps never see the
   player as a caster and torch lights see only layer-0 meshes (the player). Review (Opus) added: the budget ranks lights
   by `Visibility` only, so other-worldspace or behind-camera lights take slots and never render (audit §1). Slices 1-2 there.
@@ -165,7 +165,7 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
 - Owner 2026-11-15 (texture lab, X orbit lamp at night): lighting/shadow pops off abruptly during the orbit (owner unsure it is when the lamp goes behind an object; the lamp is invisible); not diagnosed (see TX-lab).
 - Owner 2026-11-15 (Balmora at night): (a) shadows on a moving NPC flicker when it walks among many lamps; (b) turning the
   camera or walking closer, shadows visibly fade in after the move. Code read (orchestrator, unverified): (b) the budget ranks
-  only lamps with `ViewVisibility` (`sf_sky_bevy/src/shadow_budget.rs` module docs), so a turn swaps the shadowed set and new
+  only lamps with `ViewVisibility` (`ol_sky_bevy/src/shadow_budget.rs` module docs), so a turn swaps the shadowed set and new
   holders fade in; Clockwork picks slots by contribution at the camera incl. off-screen lights (clockwork-code-2026-10-25.md
   item 6). (a) likely the per-frame face-refresh budget (SH-20b) spread over many lamps. Fix slice queued after H1.
 
@@ -192,7 +192,7 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
 
 ### SH-24: Statics still cast into cached lamp shadows with GPU-culled statics (perf-push P3, 2026-11-12)
 - Why: near statics now carry `NoCpuCulling` (Bevy's lamp scan no longer sees them); the lamp shadow cache lists them
-  itself and bakes them at capture (`superfargoth/docs/specs/shadows.md` "Caching", As built 2026-11-12).
+  itself and bakes them at capture (`openlands/docs/specs/shadows.md` "Caching", As built 2026-11-12).
 - Kind: game location. Run: `scene hi-balmora-night` (Balmora 21:30, torches), then `scene lamps-handoff` (22:00) and walk
   the street; A/B with `--off cpuculltag` (old CPU culling).
 - Look for: lamp light on walls, stairs and props throws the same static shadows as with `--off cpuculltag` (rails,
@@ -204,8 +204,8 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
 - **Verdict 2026-11-15: keep** (owner). Follow-up queued: retain off-screen holders in vendored `extract_lights` instead of pinning, to win back the +0.34-0.7 ms.
 - Why: owner 2026-11-15 (SH-21 b): after turning the camera or walking closer, lamp shadows faded in. The budget only
   ranked lamps in the frustum (and weighted lamps ahead), so every turn swapped the shadowed set. Now it picks all
-  around the viewer and a holder keeps its cached map off screen (`superfargoth/docs/specs/shadows.md` "Light selection").
-- Kind: game location. Run: `bash bevyrrowind/tools/owner_launch.sh scene lamp-turn` (Balmora street, 22:00, clear,
+  around the viewer and a holder keeps its cached map off screen (`openlands/docs/specs/shadows.md` "Light selection").
+- Kind: game location. Run: `bash scrib/tools/owner_launch.sh scene lamp-turn` (Balmora street, 22:00, clear,
   walkers with torches; same spot as `hi-balmora-night`).
 - Look for: stand among several lamps, turn 180° and back (fast, then slowly), look somewhere, turn, look elsewhere:
   the lamp shadows are already there, nothing fades in after the turn. Walk toward lamps: shadows only strengthen
@@ -220,9 +220,9 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
 ### SH-26: Far sun cascades held between redraws (ROADMAP 1.22 F3, 2026-11-15)
 - Why: perf (owner 2026-11-15, after the SPUD read): sun cascades are the longest render encode. Low to High now use
   3 cascades as before (2 measured no win with the hold); cascades 1-2 keep their fit and map until the camera moves 4 m, turns 3°,
-  the sun moves or 4 frames pass (`SunCascadeHold`, `sf_sky_bevy/src/cascade_hold.rs`). Held fits are padded, so far
+  the sun moves or 4 frames pass (`SunCascadeHold`, `ol_sky_bevy/src/cascade_hold.rs`). Held fits are padded, so far
   shadows are ~8-11 % coarser.
-- Kind: game location. Run: `bash bevyrrowind/tools/owner_launch.sh scene cascade-hold` (Balmora street, 16:00, clear, walkers).
+- Kind: game location. Run: `bash scrib/tools/owner_launch.sh scene cascade-hold` (Balmora street, 16:00, clear, walkers).
 - Look for: walk and turn (fast, then slowly): no popping or swimming on houses and terrain, no shadow gap at the screen
   edges after a fast turn; near shadows (0-20 m) as sharp as before; NPC shadows past ~18 m (cascade 0) may step a little (4-frame refresh).
 - A/B: `--off cascadehold` (redraw every frame = old setup); `--sun-cascades 2:205` (2 cascades, opt-in). Walk -1.0 ms (ledger perf 2026-11-16).
@@ -232,7 +232,7 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
 - Seen: Balmora at night, some buildings: a lantern's shadow (the "complex" one, cast by the house) only appears within
   ~10 m of the viewer and fades in, although the lamp shadow fade is set to 35-45 m (`LAMP_SHADOW_FADE`, `mw_environment_bevy/src/render.rs:32`).
 - Likely cause (not verified): the budget. High gives 8 cube maps (`POINT_SHADOWS_DEFAULT`, `render.rs:27`) to the
-  lamps ranked by `importance` (`sf_sky_bevy/src/shadow_budget.rs:115`); in a street with more lanterns than 8, a lamp wins a
+  lamps ranked by `importance` (`ol_sky_bevy/src/shadow_budget.rs:115`); in a street with more lanterns than 8, a lamp wins a
   slot only once it is among the nearest, then fades in over 0.3 s. To confirm: `--point-shadows 16` (does the
   distance grow?), `RUST_LOG=bevy_pbr::shadow_refresh=debug`.
 - Standard fix direction: many lamp shadows in a shared atlas, resolution by screen size (UE, Frostbite, Decima), so far lamps
@@ -242,7 +242,7 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
 ### SH-28: Lamp shadow day gate (CW-3a, ROADMAP 1.25, built 2026-11-16, opt-in)
 - Run: `view "Balmora" --hour 12 --weather clear` and again at `--hour 19` (dusk) and `--hour 22`, each with and without
   `set shadow.lamp.day_gate on` (console, live; exe `target/profiling/cw3a.exe`, or a dev build). Lamps must light exactly the same
-  in both; only their shadow maps change (`sf_sky_bevy/src/shadow_budget.rs`, contrast gate).
+  in both; only their shadow maps change (`ol_sky_bevy/src/shadow_budget.rs`, contrast gate).
 - Look for: at noon, lanterns under awnings/arcades (direct sun is counted even where the receiver is in shade): is a
   missing lamp shadow noticeable there? At dusk (~19-20 h): do lamp shadows fade in smoothly, no popping? At 22 h: no
   difference between the two runs.
@@ -258,7 +258,7 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
 
 ### SH-30: Sun/moon shadow gate (CW-8, ROADMAP 1.25, built 2026-11-16, opt-in)
 - Run: `view "Balmora"` with `set shadow.sun.gate on` (console, live; exe `target/profiling/cw8.exe` or a dev build;
-  `sf_sky/src/sun_gate.rs`, vendored `DirectionalLightShadowFade`). (1) 16:30 clear -> rain -> clear: shadows full until
+  `ol_sky/src/sun_gate.rs`, vendored `DirectionalLightShadowFade`). (1) 16:30 clear -> rain -> clear: shadows full until
   ~17:20, then fade over a few seconds, no pop, no hard far-terrain shadow left. (2) Ashstorm 08:00: weaker or fading
   shadows, look right? (3) Overcast noon: shadows stay (overcast dims sun and sky fill alike). (4) Night, dim moon: no moon shadows.
 - Owner question (look, not perf): should overcast look diffuse (cloud cover turning direct sun into sky fill)? Then the
@@ -267,8 +267,8 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
 
 ### SH-31: Lamp shadow cache (CW-4 S3, ROADMAP 1.25, built 2026-11-17, opt-in, first run on a GPU)
 - Run (release build): `scene census` and `view "Balmora" --hour 22 --weather clear`, High; `set shadow.lamp.cache.enabled on`
-  (console, live; alias `BEVYRROWIND_LAMP_CACHE=1`); F3 full: views by kind and `views/lamp_face/count` before/after, gauges
-  `lamp_cache/*`. Code `sf_sky_bevy/src/lamp_cache.rs` + vendored `bevy_pbr/src/render/point_shadow_cache.rs`.
+  (console, live; alias `SCRIB_LAMP_CACHE=1`); F3 full: views by kind and `views/lamp_face/count` before/after, gauges
+  `lamp_cache/*`. Code `ol_sky_bevy/src/lamp_cache.rs` + vendored `bevy_pbr/src/render/point_shadow_cache.rs`.
 - Look for: lamp shadows identical to the switch off once settled (walls, furniture, crates); a short fade-in when a lamp
   first gets its slot (captures); NPCs and the player keep crisp, current shadows walking past a lamp and across a cube
   seam (45 deg diagonals, straight below), no flicker among several lamps (SH-21a); an item picked up or a door swung next
@@ -290,7 +290,7 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
   faces into 1 command encoder (−0.70 ms vs base / −1.38 ms vs unbatched cache on `balmora_walk_night`; −0.37 ms `faster`
   on `census`; `encode/queue/command_buffers` 70.6 → 39.0).
 - Kind: game location. Run (profiling/release build with DLSS):
-  `bash bevyrrowind/tools/owner_launch.sh --profiling view "Balmora" --hour 22 --weather clear --set shadow.lamp.cache.enabled=on --set shadow.lamp.batched_pass=on`
+  `bash scrib/tools/owner_launch.sh --profiling view "Balmora" --hour 22 --weather clear --set shadow.lamp.cache.enabled=on --set shadow.lamp.batched_pass=on`
   and `view "Seyda Neen, Census and Excise Office" --set shadow.lamp.cache.enabled=on --set shadow.lamp.batched_pass=on`.
 - Look for: walk past street lamps and torch-bearing NPCs in Balmora at 22:00 and through the Census Office; toggle
   `set shadow.lamp.batched_pass off` / `on` live in the console (`` ` ``): shadows on walls, props, NPCs and the player
@@ -308,8 +308,8 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
   / 9.87 ms (`atlas48`, −0.76, 19 lamps + 2 torches); `census` 6.85 → 6.32 ms (`atlas8`, −0.53) / 6.52 ms (`atlas48`,
   −0.32, all 24 interior lamps simultaneously, 1% low 85 → 121 fps).
 - Kind: game location. Run (profiling/release build with DLSS):
-  1. `bash bevyrrowind/tools/owner_launch.sh --profiling view "Balmora" --hour 22 --weather clear --set shadow.lamp.atlas.enabled=on --set shadow.lamp.atlas.max_lamps=48`
-  2. `bash bevyrrowind/tools/owner_launch.sh --profiling view "Seyda Neen, Census and Excise Office" --set shadow.lamp.atlas.enabled=on --set shadow.lamp.atlas.max_lamps=48`
+  1. `bash scrib/tools/owner_launch.sh --profiling view "Balmora" --hour 22 --weather clear --set shadow.lamp.atlas.enabled=on --set shadow.lamp.atlas.max_lamps=48`
+  2. `bash scrib/tools/owner_launch.sh --profiling view "Seyda Neen, Census and Excise Office" --set shadow.lamp.atlas.enabled=on --set shadow.lamp.atlas.max_lamps=48`
   (Also test live console toggle `` ` ``: `set shadow.lamp.atlas.enabled off` / `on`.)
 - Look for:
   1. **No close fade-in (SH-27 / SH-31):** walking down Balmora streets at night and down the Census Office hallway,
@@ -335,20 +335,20 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
 - Why: review of CW-13b found two causes of shadows that come and go with the viewer's position: the Live Atlas ran
   full (2048², 893 failed allocations per walk: no mover drawn on that face) and a 12-face cap delayed near mover
   draws. Fixed: Live Atlas 4096², lamps with a mover within 16 m of the camera draw every frame.
-- Kind: game location. Run: `bash bevyrrowind/tools/owner_launch.sh --profiling view "Balmora" --hour 22 --weather clear`
+- Kind: game location. Run: `bash scrib/tools/owner_launch.sh --profiling view "Balmora" --hour 22 --weather clear`
 - Look for: (1) walk the lamp-lit streets among NPCs: your own and the NPCs' lamp shadows stay attached and never
   vanish or reappear as you move or turn; (2) NPC shadows 10-20 m ahead move smoothly, no strobing between lamps;
   (3) wall and prop shadows do not change sharpness when an NPC walks into a lamp's light; (4) F3: `shadow_atlas/
   alloc_failures` stays 0, `live_occ_pct` well under 100.
 - Owner decides: flicker gone or not (say where and what flickers if not); are SH-13 / SH-21 still there.
-- Owner 2026-11-22 (first look): position-dependent vanishing gone; a torch-carrying NPC's shadows flicker slowly; many stutters (recorded: 29/min in every arm, streaming, not lamp shadows: `.sessions/stutter-diagnosis.md`). Torch cause: a slow sway settled the torch into the static path, each settling faded its shadow out and in. Fix: `sf_sky_bevy::CarriedLight` on held lights (always the moving path), set at the `HeldTorch` spawn.
+- Owner 2026-11-22 (first look): position-dependent vanishing gone; a torch-carrying NPC's shadows flicker slowly; many stutters (recorded: 29/min in every arm, streaming, not lamp shadows: `.sessions/stutter-diagnosis.md`). Torch cause: a slow sway settled the torch into the static path, each settling faded its shadow out and in. Fix: `ol_sky_bevy::CarriedLight` on held lights (always the moving path), set at the `HeldTorch` spawn.
 - Owner 2026-11-22 (second look, build of 17:01): "Torch is fixed yes".
 - Status: **confirmed 2026-11-22** (vanishing and torch flicker); SH-13 / SH-21 not re-judged.
 
 ### SH-35: Stepped sun direction, no shadow crawl as the sun moves (BG-2, ROADMAP 1.38 F1, built 2026-11-29, on)
-- Built: the sun/moon light holds its direction until the sky's sun has turned 0.1 deg, then jumps (`sf_sky/src/sun_step.rs`,
+- Built: the sun/moon light holds its direction until the sky's sun has turned 0.1 deg, then jumps (`ol_sky/src/sun_step.rs`,
   `shadow.sun.step`, `shadow.sun.step_deg`); before, it turned every frame and shadow edges crawled.
-- Run: `bash bevyrrowind/tools/owner_launch.sh scene level-shadow-lab` (synthetic `levels/shadow-lab.ron`; camera `far`, the
+- Run: `bash scrib/tools/owner_launch.sh scene level-shadow-lab` (synthetic `levels/shadow-lab.ron`; camera `far`, the
   cluster 100 m from the floating origin; 15:30, `--weather clear`; the clock runs at the game's rate, `T` speeds it up).
   Tab switches arm A "stepped sun" / B "continuous sun" (one line at the bottom names the live arm).
 - Look at: the posts', pickets' and pergola lattice's shadow edges on the ground, 30 s per arm; then fly west to the near
@@ -361,7 +361,7 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
 ### SH-36: A moved lantern's shadow follows it, no gap when put down (BG-70, BG-71, ROADMAP 1.38 F2, built 2026-11-29, on)
 - Built: the lamp cache judges a move by the lamp's own position (1 mm, floating-origin shifts removed), not a vote of its
   casters; a put-down lamp keeps its moving-path shadow until its cached one is captured (`shadow.lamp.cache.settle_handover`).
-- Run: `bash bevyrrowind/tools/owner_launch.sh scene level-shadow-lab-lantern` (synthetic `levels/shadow-lab.ron`, camera
+- Run: `bash scrib/tools/owner_launch.sh scene level-shadow-lab-lantern` (synthetic `levels/shadow-lab.ron`, camera
   `lantern`, 22:00, `--weather clear`). `B` carries the lantern 2 m along the wall and puts it down (again: back), `I` sways
   it slowly in place; the bottom line names the lantern's state. Tab: A "hand-over" / B "old put-down".
 - Look at: the crate, stool and post shadows on the wall and the ground while carried, swaying and about 1 s after it stops.
@@ -372,9 +372,9 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
 
 ### SH-37: Streamed scenery in lamp shadows, lamp shadows ready behind the door fade (BG-72, BG-73, ROADMAP 1.38 F3, built 2026-11-29, on)
 - Built: a cell commit, stream-out or placement promotion recaptures the lamp shadow faces its box meets
-  (`sf_world_bevy::StaticCastersChanged`); grass stays out of lamp shadows; at a door the fade holds black (warm-up, no
+  (`ol_world_bevy::StaticCastersChanged`); grass stays out of lamp shadows; at a door the fade holds black (warm-up, no
   capture cap) until the arrival's shadowed lamps are captured, at most the reveal gate's 1.5 s.
-- Run: `bash bevyrrowind/tools/owner_launch.sh scene shadow-door-balmora-guild-night` (Balmora, 22:00, clear; in front of
+- Run: `bash scrib/tools/owner_launch.sh scene shadow-door-balmora-guild-night` (Balmora, 22:00, clear; in front of
   the Guild of Mages' lower door). In context: a test level cannot stream cells, so no lab shows BG-72. Wait ~10 s, Space
   walks in, Space at the door walks back out; then F11 and fly ~500 m east along the street and back.
 - Questions: (1) Inside, are lamp shadows there on the first frame after the fade (none filling in)? (2) Back out, do
@@ -386,7 +386,7 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
 - Built: lamp shadow tiles follow the lamp's size on screen (up to 1024, was 512 within 10 m by distance), the kernel
   keeps its world size across tiers, scene batches take only the faces their instances meet, the preset's lamp count is
   the cap again (High 48) and the High lamp atlas is 8192² (`shadow.lamp.atlas.screen_tiers`).
-- Run: `bash bevyrrowind/tools/owner_launch.sh scene level-shadow-lab-cage` (synthetic `levels/shadow-lab.ron`, camera
+- Run: `bash scrib/tools/owner_launch.sh scene level-shadow-lab-cage` (synthetic `levels/shadow-lab.ron`, camera
   `cage`, 22:00, `--weather clear`, High). A bar lattice 0.9 m in front of a wall, a street light 1.6 m behind the bars,
   the camera 2 m away. Tab: A "screen tiers" (1024 tile) / B "old distance tiers" (512 tile, the old kernel).
 - Look at: the bar shadows on the wall, camera still, then a few steps back and forth.
@@ -396,12 +396,12 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
   show from 20-30 m instead of appearing only within ~10 m (BG-4)?
 - Perf, later (owner's go): one `perf ab` on `balmora_walk_night`, arms `shadow.lamp.atlas.screen_tiers` true/false;
   expected GPU +0.1-0.3 ms at worst, main ~0, +192 MB VRAM on High (spec "F4 as built").
-- Status: **owner 2026-11-29, High, exe acda27be: (1)+(2) no visible difference between A and B ("more or less the same"); (3) yes, no pop.** Q4 (Balmora) not run. Same run: the standing lantern again cast no shadow until B carried it (SH-36 FAIL confirmed on High, owner screenshot ShareX bevyrrowind_NKXrQufOuH.jpg); `I` (lantern sway) also opens the inventory (BG-94).
+- Status: **owner 2026-11-29, High, exe acda27be: (1)+(2) no visible difference between A and B ("more or less the same"); (3) yes, no pop.** Q4 (Balmora) not run. Same run: the standing lantern again cast no shadow until B carried it (SH-36 FAIL confirmed on High, owner screenshot ShareX scrib_NKXrQufOuH.jpg); `I` (lantern sway) also opens the inventory (BG-94).
 
 ### SH-39: Sun shadows sharp next to the player (BG-76, ROADMAP 1.38 F5, built 2026-11-29, on)
 - Built: High and Ultra split the sun cascades at λ 0.92: the first cascade ends at 11 m (was 18.5 m), texels 1.27 cm
   (was 2.15) on High, same 2048² maps, count and distance (`shadow.sun.split_lambda`, preset data).
-- Run: `bash bevyrrowind/tools/owner_launch.sh scene level-shadow-lab-sun-near` (synthetic `levels/shadow-lab.ron`,
+- Run: `bash scrib/tools/owner_launch.sh scene level-shadow-lab-sun-near` (synthetic `levels/shadow-lab.ron`,
   camera `close`, 12:00, `--weather clear`, High; sun stepped). A 1.8 m box 2 m away, the near posts 3-4 m.
   Tab: A "tight first cascade" (0.92) / B "old split" (0.8).
 - Look at: the box and post shadows on the ground beside the camera.
@@ -413,7 +413,7 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
 - Built: under DLSS the shadow filter no longer re-rolls its taps every frame. The sun's soft shadows turn their taps
   by the shadow-map texel under them (fixed in the world), the blocker search is unrotated (`shadow.filter.stable`,
   on; off = the old per-frame temporal kernel).
-- Run: `bash bevyrrowind/tools/owner_launch.sh scene level-shadow-lab-kernel` (synthetic `levels/shadow-lab.ron`,
+- Run: `bash scrib/tools/owner_launch.sh scene level-shadow-lab-kernel` (synthetic `levels/shadow-lab.ron`,
   camera `kernel`, 15:30, `--weather clear`, High = DLSS Quality; the clock is held, the sun does not move).
   Tab: A "stable kernels" / B "temporal kernel".
 - Look at: the soft edges of the lattice, picket and post shadows on the ground, camera still, then strafing slowly.
@@ -425,7 +425,7 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
 ### SH-41: Lamp shadow edges hold still under DLSS (BG-77, ROADMAP 1.38 F6, built 2026-11-29, on)
 - Built: the lamp shadow filter (4 taps in the atlas) turns by the lamp tile's texel instead of a per-frame,
   per-pixel noise (same switch as SH-40).
-- Run: `bash bevyrrowind/tools/owner_launch.sh scene level-shadow-lab-cage-kernel` (camera `cage`, 22:00, `--weather
+- Run: `bash scrib/tools/owner_launch.sh scene level-shadow-lab-cage-kernel` (camera `cage`, 22:00, `--weather
   clear`, High = DLSS Quality). Tab: A "stable kernels" / B "temporal kernel".
 - Look at: the soft edges of the bar shadows on the wall, camera still, then strafing slowly.
 - Questions: (1) A: do the bar shadow edges hold still, camera still and strafing? (2) B: do they visibly fizz?
@@ -434,7 +434,7 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
 ### SH-42: Moving shadows smooth at mid distance (BG-78, ROADMAP 1.38 F7, built 2026-11-29, on)
 - Built: the far sun cascades still keep their maps between redraws, but one that a moving or animated caster can
   shadow is redrawn every frame (`shadow.sun.hold.movers`, on; off = the old hold: movers redrawn every 4th frame).
-- Run: `bash bevyrrowind/tools/owner_launch.sh scene level-shadow-lab-movers` (synthetic `levels/shadow-lab.ron`, camera
+- Run: `bash scrib/tools/owner_launch.sh scene level-shadow-lab-movers` (synthetic `levels/shadow-lab.ron`, camera
   `movers`, 15:30, `--weather clear`, High; clock held). An arm turns on a post and a block slides, 17 m away (the second
   sun cascade). Tab: A "movers redraw" / B "old hold".
 - Look at: the shadows of the arm and the block on the ground, camera still.
@@ -445,7 +445,7 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
 ### SH-43: Small things keep their lamp contact shadows (BG-79, ROADMAP 1.38 F8, built 2026-11-29, on)
 - Built: lamp shadows bias by the size of a texel of the lamp's own tile instead of a fixed 8 cm, the near plane is 5 cm
   instead of 25 cm, and the lamp's own model casts nothing into its own shadow (`shadow.lamp.bias.texel`, on; off = old).
-- Run: `bash bevyrrowind/tools/owner_launch.sh scene level-shadow-lab-contact` (synthetic `levels/shadow-lab.ron`, camera
+- Run: `bash scrib/tools/owner_launch.sh scene level-shadow-lab-contact` (synthetic `levels/shadow-lab.ron`, camera
   `contact`, 22:00, `--weather clear`, High; clock held). A table with a cup, a book, a bottle and a thin plate beside a
   candle, and a standing figure, under a street light. Tab: A "texel bias" / B "old 8 cm bias".
 - Look at: where each thing meets the table top or the ground (cup, book, bottle, plate rim, the figure's feet).
@@ -457,7 +457,7 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
 ### SH-49: Rebuilt lamp shadows on a Balmora street at night (local-shadows v2 before default, built 2026-11-30)
 - Built: no new code; v2 (SH-44..46 passed in the lab and the Census Office) on a real street, before it becomes the
   default. Perf already measured (ledger perf.md 2026-11-30: v2 +0.40 ms median on this street).
-- Run: `bash bevyrrowind/tools/owner_launch.sh scene lamps-v2-street` (Balmora, 22:00, clear; starts on A). Tab: new / old
+- Run: `bash scrib/tools/owner_launch.sh scene lamps-v2-street` (Balmora, 22:00, clear; starts on A). Tab: new / old
   lamp shadows. Free camera (F11) to walk the street and turn.
 - Reachable: `mw_exterior_bevy` `v2_real_world_scenes_have_lamps_npcs_and_statics_near_their_cameras` (ignored, install): 5 lamps within 30 m, 5 NPCs carrying a torch, 98 statics. Log: `local shadows v2: on`.
 - Questions: (1) A: are the lamp shadows of walls, railings and crates there from the start? (2) A: do walkers' shadows
@@ -468,7 +468,7 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
 
 ### SH-50: Rebuilt lamp shadows in a tavern (local-shadows v2 before default, built 2026-11-30)
 - Built: as SH-49, in the Eight Plates (Balmora): candles and lamps over tables, patrons walking between them.
-- Run: `bash bevyrrowind/tools/owner_launch.sh scene lamps-v2-tavern` (starts on A). Tab: new / old. Free camera (F11).
+- Run: `bash scrib/tools/owner_launch.sh scene lamps-v2-tavern` (starts on A). Tab: new / old. Free camera (F11).
 - Reachable: `mw_exterior_bevy` `v2_real_world_scenes_have_lamps_npcs_and_statics_near_their_cameras` (ignored, install): 11 lamps within 20 m, 5 NPCs, 63 statics.
 - Questions: (1) A: are the shadows of tables, chairs and things on them there from the start? (2) A: do the walking
   patrons' shadows move smoothly with them? (3) A: does nothing pop in, flicker or go missing as you move? (4) Is A at
@@ -479,8 +479,8 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
 - Built: lamps whose model has no light node (the street light, candles, sconces, chandeliers: 42 of 138) now light
   from their glowing part, found once at the bake (`mw.lamp.emitters`); only that part (glass, flame) stays out of the
   lamp's own shadow, the holder, frame and bracket cast it. The street light's light moves 0.36 m down, into its lantern.
-- Run: `bash bevyrrowind/tools/owner_launch.sh scene level-shadow-lab-attach` (lab, camera `attach`, 22:00, clear; starts
-  on A). Tab: A "light at the glass" / B "light at the hook" (`light.attach.emitter`). Needs a fresh `bevyrrowind bake`.
+- Run: `bash scrib/tools/owner_launch.sh scene level-shadow-lab-attach` (lab, camera `attach`, 22:00, clear; starts
+  on A). Tab: A "light at the glass" / B "light at the hook" (`light.attach.emitter`). Needs a fresh `scrib bake`.
 - Reachable: `mw_exterior_bevy` `the_attach_corner_and_its_scene`; app `shadow_lab_lamps_attach_points` (install: the
   street light's emitter inside its glass); `mw_bake` `lamp_emitters_real_install` (install, all 138 models). Log:
   `assets: 138 lamp emitters from the bake`.
@@ -492,7 +492,7 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
 
 ### SH-51: Rebuilt lamp shadows in a cave (local-shadows v2 before default, built 2026-11-30)
 - Built: as SH-49, in Addamasartus: rock walls and a wooden lantern post lit only by torches and lanterns.
-- Run: `bash bevyrrowind/tools/owner_launch.sh scene lamps-v2-cave` (starts on A). Tab: new / old. Free camera (F11).
+- Run: `bash scrib/tools/owner_launch.sh scene lamps-v2-cave` (starts on A). Tab: new / old. Free camera (F11).
 - Reachable: `mw_exterior_bevy` `v2_real_world_scenes_have_lamps_npcs_and_statics_near_their_cameras` (ignored, install): 6 lamps within 20 m, 6 NPCs, 87 statics.
 - Questions: (1) A: are the post's and the rocks' shadows there from the start? (2) A: is the rock free of speckles or
   stripes? (3) A: moving down the tunnel, does nothing pop in, flicker or go missing? (4) Is A at least as complete as B?
@@ -502,9 +502,9 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
 - Built: no code change; the contact corner re-laid so each question has one cause (bottle's top 14 cm from the flame,
   street light 3 m east). SH-43/SH-47's "A misses shadows B has" was B's street lantern hiding its own light (its light
   sits at the hook, the lantern hangs below it); A's candle shadows were filled by that street light (ledger 2026-11-30).
-- Run: `bash bevyrrowind/tools/owner_launch.sh scene level-shadow-lab-bg79` (lab, camera `contact-wide`, 22:00, clear,
+- Run: `bash scrib/tools/owner_launch.sh scene level-shadow-lab-bg79` (lab, camera `contact-wide`, 22:00, clear,
   rebuilt lamp shadows on). Tab: A "texel bias, lamp model out" / B "old bias" (`shadow.lamp.bias.texel`).
-- Reachable: `mw_exterior_bevy` `the_bg79_recheck_corner_and_its_scene`; lists per arm `sf_sky_bevy`
+- Reachable: `mw_exterior_bevy` `the_bg79_recheck_corner_and_its_scene`; lists per arm `ol_sky_bevy`
   `the_shadow_lab_contact_corner_per_bias_arm`.
 - Questions: (1) A: do the bottle, the cup and the book each throw a candle shadow onto the table (B: the bottle's short,
   the book's missing)? (2) Does B show a dark round patch on the ground under the street light that A does not have?
@@ -517,9 +517,9 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
 ### SH-47: Things right next to a lamp cast its shadow (BG-79, built 2026-11-30, off by default)
 - Built: `shadow.lamp.fixture_out`: the lamp's near plane drops from 25 cm to 5 cm and its own model is left out of its
   shadow (so a lantern's cage doesn't stripe the room); unlike SH-43 the 8 cm depth bias stays. Rebuilt lamp shadows on.
-- Run: `bash bevyrrowind/tools/owner_launch.sh scene level-shadow-lab-near` (synthetic `levels/shadow-lab.ron`, camera
+- Run: `bash scrib/tools/owner_launch.sh scene level-shadow-lab-near` (synthetic `levels/shadow-lab.ron`, camera
   `contact`, 22:00, clear). Tab: A "near plane 5 cm" / B "old near plane 25 cm".
-- Reachable: `sf_sky_bevy` test `with_the_fixture_out_a_caster_close_to_the_lamp_casts_and_the_cage_does_not` (a caster
+- Reachable: `ol_sky_bevy` test `with_the_fixture_out_a_caster_close_to_the_lamp_casts_and_the_cage_does_not` (a caster
   0.15 m from the lamp listed only with A; the lamp's own cage out).
 - Questions: (1) A: do the cup and book next to the candle throw a candle shadow onto the table, and B not? (2) Apart
   from that, does A look like B (no shadows lost, no new stripes or speckles)?
@@ -530,7 +530,7 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
 ### SH-46: Rebuilt lamp shadows in the Census Office (local-shadows v2 in context, built 2026-11-30, off by default)
 - Built: v2 (SH-44, SH-45 passed in the lab) in a real interior: 27 lamps, 93 world statics (`STAT`, static layer),
   124 items and 12 containers left to the caster scan (dynamic, drawn once while they stay put).
-- Run: `bash bevyrrowind/tools/owner_launch.sh scene census-lamps-v2` (streamed interior, census camera). Starts on A
+- Run: `bash scrib/tools/owner_launch.sh scene census-lamps-v2` (streamed interior, census camera). Starts on A
   (new). Tab: new / old lamp shadows. Free camera (F11) to move around.
 - Reachable: `mw_exterior_bevy` test `census_office_has_lamps_and_static_casters` (ignored, real install). Log: the
   `local_shadows/*` gauges show static fill > 0.
@@ -550,7 +550,7 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
   a dynamic caster and only the live path was tested), and a red post slides 1.5 m either side of the lamp between it
   and the wall (a moving caster drawn over the static layer, crossing the lamp's cube face seams). Game side: Morrowind
   STAT placements and level geometry are marked static at spawn, NIF-animated nodes movable (spec §3.1).
-- Run: `bash bevyrrowind/tools/owner_launch.sh scene level-shadow-lab-lantern-v2` (camera `lantern`, 22:00, clear).
+- Run: `bash scrib/tools/owner_launch.sh scene level-shadow-lab-lantern-v2` (camera `lantern`, 22:00, clear).
   Starts on A (new). `B` carries the lantern and puts it down. Tab: new / old lamp shadows.
 - Reachable: `mw_exterior_bevy` test `the_lantern_corner_has_world_statics_and_a_mover_between_lamp_and_wall`; live
   log (dev run): static atlas 69 % full (was 0 %), 3 mover faces redrawn a frame, no other draws.
@@ -561,13 +561,13 @@ and added a terrain far shadow past them. Screenshots: `shots\shadows\`
 
 ### SH-44: Rebuilt lamp shadows in the lantern corner (local-shadows v2, L3a, built 2026-11-30, off by default)
 - Built: lamp shadows redrawn by one rule (a face redraws only when what it would draw changed, and keeps its last
-  draw until the new one is confirmed), one queue, no timers (spec `superfargoth/docs/specs/local-shadows.md` v2).
-- Run: `bash bevyrrowind/tools/owner_launch.sh scene level-shadow-lab-lantern-v2` (synthetic `levels/shadow-lab.ron`,
+  draw until the new one is confirmed), one queue, no timers (spec `openlands/docs/specs/local-shadows.md` v2).
+- Run: `bash scrib/tools/owner_launch.sh scene level-shadow-lab-lantern-v2` (synthetic `levels/shadow-lab.ron`,
   camera `lantern`, 22:00, `--weather clear`). Starts on A (new). `B` carries the lantern 2 m along the wall and puts it
   down (again: back). Tab: A "new lamp shadows" / B "old lamp shadows". Don't use `I` (opens the inventory, BG-94).
 - Reachable: `mw_exterior_bevy` test `the_lantern_corner_switches_the_v2_lamp_shadows_live`; host tests in
-  `sf_sky_bevy/src/local_shadows_tests.rs` (standing lantern, carry and put down).
+  `ol_sky_bevy/src/local_shadows_tests.rs` (standing lantern, carry and put down).
 - Questions (A): (1) Before you touch the lantern, do the crate, stool and post cast shadows? (2) While carried, do the
   shadows follow it? (3) When put down, do they stay on with no fade-out, flash or flicker? (4) Any flashing or shadow
   missing anywhere else in the corner?
-- Status: **owner PASS 2026-11-30** (re-run 3, 09:17 exe): (1) yes, the crate, stool and post cast shadows from the start; (2) yes, they follow the carried lantern; (3) yes, they stay on with no fade; (4) no flashing. Fix: (2026-11-30: faces drawn at load before Bevy's preprocess compute pipelines were compiled came out empty yet counted complete; live log now shows them redrawn ~110 frames later). Previous: **owner FAIL 2026-11-30 (re-run, exe after dd3a98d7)**: (1) no: the lantern lamp in front of the camera still casts no shadow at start; (2) yes, shadows appear at once when carried; (3) yes, they stay on when put down; (4) no other missing or flashing shadow. Previous cause of the first FAIL: shadow faces drawn at load were confirmed without casters whose meshes were not uploaded yet (vendored `light.rs`, now pending); `B` carried the candle (BG-110, fixed). Previous: **owner FAIL 2026-11-30** (dev exe after 5177f85f, sg.shadows medium): A: the contact-corner lamp (over the figure) and the cage lamp cast shadows; at start the lantern-corner lamp casts no shadow at all and other lamps' shadows are partly missing (the cage corner wall's shadow short); after Tab twice (v1 then back to v2) every shadow is there (owner screenshots ShareX bevyrrowind_e2BREDviUq.jpg, bevyrrowind_9G4Tse6WkQ.jpg). `B` moved nothing (lantern carry broken, logged as a bug); `I` still opens the inventory (BG-94).
+- Status: **owner PASS 2026-11-30** (re-run 3, 09:17 exe): (1) yes, the crate, stool and post cast shadows from the start; (2) yes, they follow the carried lantern; (3) yes, they stay on with no fade; (4) no flashing. Fix: (2026-11-30: faces drawn at load before Bevy's preprocess compute pipelines were compiled came out empty yet counted complete; live log now shows them redrawn ~110 frames later). Previous: **owner FAIL 2026-11-30 (re-run, exe after dd3a98d7)**: (1) no: the lantern lamp in front of the camera still casts no shadow at start; (2) yes, shadows appear at once when carried; (3) yes, they stay on when put down; (4) no other missing or flashing shadow. Previous cause of the first FAIL: shadow faces drawn at load were confirmed without casters whose meshes were not uploaded yet (vendored `light.rs`, now pending); `B` carried the candle (BG-110, fixed). Previous: **owner FAIL 2026-11-30** (dev exe after 5177f85f, sg.shadows medium): A: the contact-corner lamp (over the figure) and the cage lamp cast shadows; at start the lantern-corner lamp casts no shadow at all and other lamps' shadows are partly missing (the cage corner wall's shadow short); after Tab twice (v1 then back to v2) every shadow is there (owner screenshots ShareX scrib_e2BREDviUq.jpg, scrib_9G4Tse6WkQ.jpg). `B` moved nothing (lantern carry broken, logged as a bug); `I` still opens the inventory (BG-94).

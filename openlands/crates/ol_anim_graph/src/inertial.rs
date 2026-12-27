@@ -35,7 +35,7 @@
 //! (*Spring-It-On*, theorangeduck.com/page/spring-roll-call, read 2026-12-08).
 
 use glam::{Quat, Vec3};
-use sf_anim::{LocalPose, Trs};
+use ol_anim::{LocalPose, Trs};
 
 /// A quintic from an offset, its velocity and acceleration to none of the three after `t1` seconds.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]

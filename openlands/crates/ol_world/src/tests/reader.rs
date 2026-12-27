@@ -63,7 +63,7 @@ fn far_eligibility_by_class_and_flags() {
     p.flags = PlacementFlags::FAR_PROXY;
     p.model = None;
     assert!(!p.far_eligible());
-    p.model = Some(sf_vfs::VfsPath::new("big.mesh").unwrap());
+    p.model = Some(ol_vfs::VfsPath::new("big.mesh").unwrap());
     p.class = PlacementClass::Static;
     for flag in [PlacementFlags::NO_LOD, PlacementFlags::NEAR_ONLY, PlacementFlags::EDITOR_ONLY, PlacementFlags::DISABLED] {
         p.flags = flag;

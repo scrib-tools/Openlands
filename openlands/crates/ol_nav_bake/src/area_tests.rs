@@ -3,9 +3,9 @@
 use std::sync::Arc;
 
 use glam::{DVec3, Vec2};
-use sf_bake::{BakeError, RunCx};
-use sf_nav::{AgentClass, NavLinks};
-use sf_nav_recast::{BAKE_TAG, RecastBackend, RecastConfig};
+use ol_bake::{BakeError, RunCx};
+use ol_nav::{AgentClass, NavLinks};
+use ol_nav_recast::{BAKE_TAG, RecastBackend, RecastConfig};
 
 use super::*;
 use crate::tests::{HUMANOID, areas, classes};

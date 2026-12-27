@@ -4,7 +4,7 @@
 //! level (`water_caustics.wesl`): each fragment adds `A0 / |A|` (Wallace's area ratio) into a target
 //! `m` texels wider than the tile on each side; a resolve folds the margins back modulo the tile into
 //! layer `k` of [`CausticsArray`] and clamps at `max_ratio`. The CPU twin is
-//! `sf_water::caustics::splat`; the receivers (U5c from above, U5d from below) read the array.
+//! `ol_water::caustics::splat`; the receivers (U5c from above, U5d from below) read the array.
 //!
 //! Runs once per frame after the FFT, before the main pass: the pass is a per-view node like
 //! `fft_pass`, so a [`CausticsGuard`] keeps the frame's tick of its last run and a second water view
@@ -17,10 +17,10 @@
 //! then a downsample chain builds its mips (one fullscreen pass per level, each texel the 2×2 box of
 //! the level above: the classic render-pass chain, as Bevy's bloom builds its own; BG-289 replaced Bevy's
 //! compute mip generator here), and each receiver reads the mip its depth picks
-//! (`sf_water::caustics::MipBlend`).
+//! (`ol_water::caustics::MipBlend`).
 //!
 //! Industry: Evan Wallace's WebGL water (2011), research
-//! `superfargoth/docs/research/underwater-caustics-2026-11-28.md`. The one-plane mode is Unity HDRP's
+//! `openlands/docs/research/underwater-caustics-2026-11-28.md`. The one-plane mode is Unity HDRP's
 //! Water System form (one virtual plane, `GenerateMips`, LOD by depth), read as a technique reference
 //! only (Unity Companion License: no code or tables copied): HDRP 17.7.0, Unity-Technologies/Graphics
 //! `09e812d2`, `Runtime/Water/HDRenderPipeline.WaterSystem.Simulation.cs` (`EvaluateWaterCaustics`),
@@ -49,13 +49,13 @@ use bevy_render::renderer::{RenderContext, RenderDevice, RenderQueue, ViewQuery}
 use bevy_render::texture::GpuImage;
 use bevy_render::{Extract, ExtractSchedule, Render, RenderApp, RenderStartup, RenderSystems};
 use bevy_shader::Shader;
-use sf_tunables::{def, Cost, Def, Effect, FeatureSwitch, Group, Lifetime, Scope, Source, Unit};
-use sf_water::caustics::{flat_refracted, key_light, mip_max_lod, plane_depths, sun_disc_radius, sun_share, CausticsSettings, MAX_DISC_TEXELS, MIN_DESCENT};
-use sf_water::underwater::WATER_IOR;
+use ol_tunables::{def, Cost, Def, Effect, FeatureSwitch, Group, Lifetime, Scope, Source, Unit};
+use ol_water::caustics::{flat_refracted, key_light, mip_max_lod, plane_depths, sun_disc_radius, sun_share, CausticsSettings, MAX_DISC_TEXELS, MIN_DESCENT};
+use ol_water::underwater::WATER_IOR;
 
 /// Every water term that reads the lights goes through this (U3-T).
-pub use sf_render_order_bevy::{LightItem, light_pairs};
-use sf_render_order_bevy::view_ambient;
+pub use ol_render_order_bevy::{LightItem, light_pairs};
+use ol_render_order_bevy::view_ambient;
 
 use crate::medium::surface_sun;
 use crate::render::{WaterRender, WaterView};
@@ -156,8 +156,8 @@ pub const WATER_CAUSTICS_MIP_DOWNSAMPLE: Def<bool> = def!(bool "water.caustics.m
     .group(Group::Water);
 
 /// This module's tunables (the host registers and binds them, U5b2), with
-/// `sf_water::caustics::TUNABLES` (depths, fades and the one-plane mode's plane and blend).
-pub const CAUSTICS_TUNABLES: &[&dyn sf_tunables::AnyDef] = &[
+/// `ol_water::caustics::TUNABLES` (depths, fades and the one-plane mode's plane and blend).
+pub const CAUSTICS_TUNABLES: &[&dyn ol_tunables::AnyDef] = &[
     &WATER_CAUSTICS,
     &WATER_CAUSTICS_PLANES,
     &WATER_CAUSTICS_MAX_RATIO,
@@ -172,10 +172,10 @@ pub const CAUSTICS_TUNABLES: &[&dyn sf_tunables::AnyDef] = &[
 /// How the pattern follows the receiver's depth ([`WATER_CAUSTICS_DEPTH_MODE`], spec "Depth modes").
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum CausticsDepthMode {
-    /// `P` planes, the receiver blends the two around it (`sf_water::caustics::PlaneMix`).
+    /// `P` planes, the receiver blends the two around it (`ol_water::caustics::PlaneMix`).
     #[default]
     Planes,
-    /// One plane and its mips, the receiver's depth picks the mip (`sf_water::caustics::MipBlend`).
+    /// One plane and its mips, the receiver's depth picks the mip (`ol_water::caustics::MipBlend`).
     Mip,
 }
 
@@ -200,7 +200,7 @@ pub(crate) const CAUSTICS_FORMAT: TextureFormat = TextureFormat::R16Float; // tu
 pub(crate) const LANDING_FORMAT: TextureFormat = TextureFormat::Rgba32Float; // tunables: const (format: texture format)
 
 /// The caustics settings (bound live by the host from [`CAUSTICS_TUNABLES`] and
-/// `sf_water::caustics::TUNABLES`).
+/// `ol_water::caustics::TUNABLES`).
 #[derive(Resource, Clone, Copy, Debug, PartialEq)]
 #[allow(clippy::struct_excessive_bools)] // independent switches, each its own tunable (and the adapter's capability)
 pub struct WaterCausticsSettings {
@@ -220,7 +220,7 @@ pub struct WaterCausticsSettings {
     pub every_plane: bool,
     /// Planes or one plane and its mips ([`WATER_CAUSTICS_DEPTH_MODE`]).
     pub depth_mode: CausticsDepthMode,
-    /// Plane depths, fades and the one-plane mode's plane and blend (`sf_water::caustics`).
+    /// Plane depths, fades and the one-plane mode's plane and blend (`ol_water::caustics`).
     pub look: CausticsSettings,
     /// The one-plane mode builds its lower mips every frame ([`WATER_CAUSTICS_MIP_DOWNSAMPLE`]).
     pub mip_downsample: bool,
@@ -300,7 +300,7 @@ impl WaterQuality {
 /// while the raster is off ([`CausticsFrame::of`]).
 #[derive(Resource, Clone, Copy, Debug, PartialEq)]
 pub struct CausticsFrame {
-    /// Unit direction toward the key light (`sf_water::caustics::key_light`), `y > 0`.
+    /// Unit direction toward the key light (`ol_water::caustics::key_light`), `y > 0`.
     pub to_sun: Vec3,
     /// Its index among the directional lights given to [`CausticsFrame::of`].
     pub key: usize,
@@ -317,7 +317,7 @@ pub struct CausticsFrame {
     pub every_plane: bool,
     /// The one-plane mode builds its lower mips ([`WaterCausticsSettings::mip_downsample`]).
     pub mip_downsample: bool,
-    /// The sun's angular diameter, degrees (`sf_water::caustics::SUN_DISC_DEG`; 0 = a point).
+    /// The sun's angular diameter, degrees (`ol_water::caustics::SUN_DISC_DEG`; 0 = a point).
     pub sun_disc_deg: f32,
     /// This frame's tick (the [`CausticsGuard`]: one raster per tick).
     pub tick: u64,
@@ -387,7 +387,7 @@ pub struct WaterCausticsSlots(pub [Vec4; 7]);
 
 impl WaterCausticsSlots {
     /// The slots for `frame` (`None`: off), `s_dir` the direct share of the light
-    /// (`sf_water::caustics::sun_share`): (strength × `s_dir`, the body's look (per body,
+    /// (`ol_water::caustics::sun_share`): (strength × `s_dir`, the body's look (per body,
     /// [`Self::with_look`]), planes, 0), (toward the key light, 0), (`t0`, 0), (fade in, fade start,
     /// depth max, 0), (view fade start, end, the one-plane mode's blend depth (0 = planes), its
     /// coarsest mip), the plane depths.
@@ -467,7 +467,7 @@ pub(crate) fn size_caustics(settings: Res<WaterCausticsSettings>, quality: Res<W
 #[allow(clippy::needless_pass_by_value)] // system parameters
 pub(crate) fn caustics_light(
     (settings, quality, medium): (Res<WaterCausticsSettings>, Res<WaterQuality>, Res<WaterMediumSettings>),
-    lights: Query<LightItem, Without<sf_view_bevy::Offscreen>>,
+    lights: Query<LightItem, Without<ol_view_bevy::Offscreen>>,
     global: Option<Res<GlobalAmbientLight>>,
     cameras: Query<Option<&AmbientLight>, With<WaterCamera>>,
     mut slots: ResMut<WaterCausticsSlots>,
@@ -577,7 +577,7 @@ pub(crate) fn extract(
     mut commands: Commands,
     settings: Extract<Res<WaterCausticsSettings>>,
     quality: Extract<Res<WaterQuality>>,
-    lights: Extract<Query<LightItem, Without<sf_view_bevy::Offscreen>>>,
+    lights: Extract<Query<LightItem, Without<ol_view_bevy::Offscreen>>>,
     mut tick: Local<u64>,
 ) {
     *tick += 1;

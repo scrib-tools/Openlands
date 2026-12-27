@@ -1,7 +1,7 @@
 //! Section providers: how one section family is snapshot from and applied to the app
 //! (save.md "Interfaces": `SaveProviders`).
 //!
-//! A provider pairs `sf_save`'s [`SectionSpec`] (versions and migration steps) with typed
+//! A provider pairs `ol_save`'s [`SectionSpec`] (versions and migration steps) with typed
 //! accessors. Snapshot clones plain values on the main thread at a tick boundary; encoding runs
 //! off-thread. On load, decoding runs off-thread too; only `apply` touches the world.
 
@@ -12,7 +12,7 @@ use std::sync::Arc;
 use bevy_ecs::prelude::*;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
-use sf_save::{Family, SectionFlags, SectionKey, SectionSpec, decode, encode};
+use ol_save::{Family, SectionFlags, SectionKey, SectionSpec, decode, encode};
 
 /// Encodes one snapshot value (runs off-thread).
 pub(crate) type Encoder = Box<dyn FnOnce() -> Vec<u8> + Send>;

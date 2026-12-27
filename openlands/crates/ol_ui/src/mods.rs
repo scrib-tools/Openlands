@@ -1,4 +1,4 @@
-//! Glue to the mod pipeline (`sf_mods`): Fluent files from each mod's VFS
+//! Glue to the mod pipeline (`ol_mods`): Fluent files from each mod's VFS
 //! files and setting values from the player profile.
 //!
 //! - **Strings**: every mod may ship `l10n/<locale>/<mod id>.ftl` in its own
@@ -12,22 +12,22 @@
 
 use std::collections::BTreeMap;
 
-use sf_mods::{ContentAdapter, LoadedProfile, ModId, Profile};
-use sf_records::RecordDb;
-use sf_vfs::VfsPath;
+use ol_mods::{ContentAdapter, LoadedProfile, ModId, Profile};
+use ol_records::RecordDb;
+use ol_vfs::VfsPath;
 
 use crate::l10n::{L10nIssue, L10nSource, LanguageIdentifier, Localizer, negotiate};
 use crate::settings::{SettingError, SettingsStore};
 
 /// Registers the UI record kinds ([`register_kinds`](crate::register_kinds))
-/// in the mod pipeline; pass it to `sf_mods::load_profile` beside
+/// in the mod pipeline; pass it to `ol_mods::load_profile` beside
 /// `NativeRecords` and the content pack's adapters.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct UiRecordKinds;
 
 impl ContentAdapter for UiRecordKinds {
     fn name(&self) -> &'static str {
-        "sf_ui"
+        "ol_ui"
     }
 
     fn register_kinds(&self, db: &mut RecordDb) {

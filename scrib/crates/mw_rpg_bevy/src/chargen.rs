@@ -1,5 +1,5 @@
-//! Who the player is (`superfargoth/docs/specs/character-creation.md`): the host side of the framework's
-//! flow (`sf_rpg::chargen`) over Morrowind's records. It answers the providers `name`, `race`, `sex`, `head`, `hair`,
+//! Who the player is (`openlands/docs/specs/character-creation.md`): the host side of the framework's
+//! flow (`ol_rpg::chargen`) over Morrowind's records. It answers the providers `name`, `race`, `sex`, `head`, `hair`,
 //! `class` and `birthsign`; the sheet is built by `stats` ([`crate::stats::apply_identity`], the new player's path).
 
 use bevy_ecs::prelude::*;
@@ -7,12 +7,12 @@ use bevy_log::prelude::*;
 use mw_actors::Look;
 use mw_game_core::player::{HOST_KEY, PlayerAvatar, PlayerCharacter};
 use serde::{Deserialize, Serialize};
-use sf_character::{Person, ShapeWeights};
-use sf_character_bevy::Character;
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::Attrs;
-use sf_rpg::chargen::{ChargenChoices, ChargenFlow, ChargenShow, ItemGrant, item_grants};
-use sf_stats_bevy::{StatTableRes, Stats};
+use ol_character::{Person, ShapeWeights};
+use ol_character_bevy::Character;
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::Attrs;
+use ol_rpg::chargen::{ChargenChoices, ChargenFlow, ChargenShow, ItemGrant, item_grants};
+use ol_stats_bevy::{StatTableRes, Stats};
 use tes3::esp::{Birthsign, Class, Race};
 
 /// The flow a new game runs (`base/records/chargen.ron`).
@@ -31,7 +31,7 @@ pub struct PlayerIdentity {
     /// and sex: the first there is ([`mw_actors::person`]); the pick stays here, so a mod that comes back brings it back.
     pub head: Option<RecordId>,
     pub hair: Option<RecordId>,
-    /// The shape of body and face by name (`superfargoth/docs/specs/human-creator.md`), beside the head and hair: those are what is
+    /// The shape of body and face by name (`openlands/docs/specs/human-creator.md`), beside the head and hair: those are what is
     /// worn when no body with such shapes is there.
     pub shape: ShapeWeights,
 }

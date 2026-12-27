@@ -12,7 +12,7 @@ use bevy_flair::style::{StyleBlock, StyleSheet, StyleSystems};
 use bevy_text::RemSize;
 use bevy_ui::ComputedUiRenderTargetInfo;
 use bevy_ui_widgets::Button;
-use sf_ui_bevy::{InputMode, UiRegistryRes, UiScreenRoot, UiSettings, UiStyleRoot};
+use ol_ui_bevy::{InputMode, UiRegistryRes, UiScreenRoot, UiSettings, UiStyleRoot};
 
 use crate::plugin::{UiClass, UiCssSheets, UiCssState};
 

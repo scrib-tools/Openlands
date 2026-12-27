@@ -1,8 +1,8 @@
-//! Broken pictures (`sf_damage`): the uncompressed DDS and KTX2 this crate reads itself, and TGA, BMP and PNG.
+//! Broken pictures (`ol_damage`): the uncompressed DDS and KTX2 this crate reads itself, and TGA, BMP and PNG.
 
 use ddsfile::{D3DFormat, DxgiFormat};
 use image::{ExtendedColorType, ImageFormat};
-use sf_damage::Broken;
+use ol_damage::Broken;
 
 use super::tests::{dds, dx10, ktx2};
 use super::*;

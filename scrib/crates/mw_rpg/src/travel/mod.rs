@@ -1,9 +1,9 @@
-//! Morrowind's travel providers as `sf_travel` networks (docs/specs/travel-adapter.md, TV5).
+//! Morrowind's travel providers as `ol_travel` networks (docs/specs/travel-adapter.md, TV5).
 //!
 //! At load, [`build`] reads every `NPC_` with a destination list (`DODT`) and turns the providers into one stop each, their
 //! destinations into directed routes with their own raw landing poses, and groups the stops into one network per kind. Which
 //! kinds there are, which class or vehicle or cell makes a provider one, and its mode, schedule, price rule, time rule, cue and
-//! speed are records ([`KIND_RECORD`], `bevyrrowind/base/records/travel.ron`): this module names no class, vehicle or kind.
+//! speed are records ([`KIND_RECORD`], `scrib/base/records/travel.ron`): this module names no class, vehicle or kind.
 //! The Morrowind knowledge in Rust is the reader of the `NPC_` format ([`build`]) and the fare and hours formula
 //! ([`rules`]), registered by id.
 //!
@@ -20,13 +20,13 @@ mod tests;
 mod tests_install;
 
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordError, RecordId};
-use sf_travel::{RouteMode, Schedule};
+use ol_records::{RecordDb, RecordError, RecordId};
+use ol_travel::{RouteMode, Schedule};
 
 pub use build::{TravelBuild, TravelOptions, VehicleBinding, build};
 pub use params::{MwTravelParams, OPERATOR_LEASH_M, ROUTE_TIME, STOP_MERGE_M, TUNABLES, VEHICLE_BIND_M};
 
-/// `sf_records` kind of [`TravelKind`].
+/// `ol_records` kind of [`TravelKind`].
 // content: code (the record kind this module reads)
 pub const KIND_RECORD: &str = "mw.travel.kind";
 

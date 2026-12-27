@@ -8,7 +8,7 @@
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 use crate::ids::{ActorKey, Holder, PlayerId};
 use crate::quest::QuestLog;

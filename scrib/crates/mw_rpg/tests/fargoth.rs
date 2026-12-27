@@ -15,12 +15,12 @@ use mw_rpg::{
     response_id,
 };
 use serde::{Deserialize, Serialize};
-use sf_records::{RecordDb, RecordId};
-use sf_rpg::{
+use ol_records::{RecordDb, RecordId};
+use ol_rpg::{
     ActorKey, Attrs, CharacterRpg, ConversationCtx, DialogueOutput, DialogueSession, GameTime,
     Holder, PlayerId, RpgCommand, SessionState, WorldRpg,
 };
-use sf_vfs::Vfs;
+use ol_vfs::Vfs;
 use tes3::esp::{
     Dialogue, DialogueInfo, DialogueType2, Filter, FilterComparison, FilterFunction, FilterType,
     FilterValue, GlobalValue, GlobalVariable, Npc, QuestState, Script,

@@ -13,7 +13,7 @@
 //!   meanwhile counts only if it removes, at the hit point (no def to count stages by). A break of
 //!   kind `fire` on a `Charred` placement counts none: its fire `Burnt` said it (`IN39c`).
 //! - **Owner and home** come from [`ChangeOwners`], filled by the host from its ownership data (none:
-//!   unowned). The core never names crime; the host maps [`sf_interaction::ChangeOwner`] and the
+//!   unowned). The core never names crime; the host maps [`ol_interaction::ChangeOwner`] and the
 //!   culprit's `UserKey`.
 //!
 //! - **Inbox** ([`ChangeInbox`]): the changes other systems built this tick (rules, `IN39a2`).
@@ -27,10 +27,10 @@ use std::collections::BTreeMap;
 
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
-use sf_interaction::{
+use ol_interaction::{
     CHARRED, ChangeOwner, ChangeSite, DAMAGE_FIRE, WorldChange, fold_tick, from_destroyed, from_door, from_light,
 };
-use sf_world::PlacementId;
+use ol_world::PlacementId;
 
 use crate::{
     DestroySystems, Destroyed, Destructibles, DoorChanged, DoorSystems, Doors, InteractionObjectStates, LightChanged,

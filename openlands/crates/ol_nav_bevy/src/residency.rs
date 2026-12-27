@@ -1,13 +1,13 @@
 //! Baked navmesh tiles streamed into [`NavMeshes`] by the world streaming scheduler (nav.md
 //! "Streaming", `NV5`): [`NavRingPlugin`] registers the `nav.tiles` grid product
-//! ([`NAV_TILES`]) on the scheduler of [`Streaming`] (`sf_world` grid products), which plans the
+//! ([`NAV_TILES`]) on the scheduler of [`Streaming`] (`ol_world` grid products), which plans the
 //! wanted tiles from the same anchors as R0: every gameplay anchor, the far end of every door a
 //! gameplay anchor stands near (open portals), and for a few seconds the worldspace an anchor
 //! just left; load/unload hysteresis; nearest first with the velocity lookahead.
 //!
 //! Each frame, after the streaming drive ([`StreamingSystems::Drive`]):
 //! - the fetches the scheduler started run as [`IoTaskPool`] tasks: the `nav.tiles` product
-//!   (`sf_nav_bake::tile_subject`) from the manifest and store, decoded into a [`BakedTile`]. A
+//!   (`ol_nav_bake::tile_subject`) from the manifest and store, decoded into a [`BakedTile`]. A
 //!   manifest without the tile means "not baked" (outside the region, or the bake skipped
 //!   navigation) unless the plugin has a [`NavRingPlugin::live`] builder and the tile could exist: then
 //!   it is held as [`TileState::Building`] while [`crate::rebuild`] builds it, takes no read slot
@@ -33,13 +33,13 @@ use bevy_ecs::prelude::*;
 use bevy_log::{info, warn};
 use bevy_tasks::{IoTaskPool, Task, TaskPool, block_on};
 use serde::Serialize;
-use sf_bake::{Manifest, Store};
-use sf_nav::{BakedTile, NavBackend, NavError, NavRing, RingLayout, TileKey, TileState};
-use sf_nav_bake::{TILES, tile_subject};
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_world::{ProductConfig, ProductEvents, ProductId, ProductTile, RingRadii, Scheduler, Stage, StageStep, TilePhase, WorldspaceId};
-use sf_world_bevy::{ActiveWorldspace, Streaming, StreamingSystems};
+use ol_bake::{Manifest, Store};
+use ol_nav::{BakedTile, NavBackend, NavError, NavRing, RingLayout, TileKey, TileState};
+use ol_nav_bake::{TILES, tile_subject};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_world::{ProductConfig, ProductEvents, ProductId, ProductTile, RingRadii, Scheduler, Stage, StageStep, TilePhase, WorldspaceId};
+use ol_world_bevy::{ActiveWorldspace, Streaming, StreamingSystems};
 
 use crate::arrival::{ARRIVAL_MAX_WAIT_S, ARRIVAL_WAIT_M, NavArrival, NavArrivalSettings, cover_is_up, hold_for_tiles};
 use crate::rebuild::{
@@ -238,7 +238,7 @@ pub struct RingStats {
 }
 
 /// Streams baked tiles into [`NavMeshes`] through the world streaming scheduler. Add with
-/// [`crate::NavPlugin`], `sf_world_bevy`'s streaming and a [`NavMeshes`] backend whose region
+/// [`crate::NavPlugin`], `ol_world_bevy`'s streaming and a [`NavMeshes`] backend whose region
 /// origins match `layout`'s.
 pub struct NavRingPlugin {
     pub store: Store,

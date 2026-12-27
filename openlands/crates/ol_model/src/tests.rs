@@ -6,7 +6,7 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use glam::Mat4;
-use sf_bake::{BakeError, Baker, Digest, Inputs, ProductKey, Store};
+use ol_bake::{BakeError, Baker, Digest, Inputs, ProductKey, Store};
 
 use super::steps::{Importers, MeshCookStep, ModelInfoStep, ModelSwaps};
 
@@ -283,7 +283,7 @@ impl Inputs for Files {
 }
 
 #[test]
-fn steps_bake_cook_and_info_through_sf_bake() {
+fn steps_bake_cook_and_info_through_ol_bake() {
     let dir = tempfile::tempdir().unwrap();
     let mut files = HashMap::new();
     files.insert("meshes/rock.pcm".to_owned(), postcard::to_stdvec(&sample_model()).unwrap());
@@ -350,7 +350,7 @@ fn obj_export_lists_every_level() {
     assert_eq!(obj.matches("\no lod").count(), c.lods.iter().map(|l| l.submeshes.len()).sum::<usize>());
     let faces = obj.lines().filter(|l| l.starts_with("f ")).count();
     assert_eq!(faces, c.lods.iter().map(|l| l.triangle_count() as usize).sum::<usize>());
-    let dir = std::env::temp_dir().join("sf_model_obj_export");
+    let dir = std::env::temp_dir().join("ol_model_obj_export");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("sample.obj"), obj).unwrap();
 }
@@ -669,7 +669,7 @@ fn tangent_rule_dependencies_recook_only_affected_models() {
     files.insert("meshes/b.pcm".to_owned(), with_texture("textures/b.png"));
     let rule = steps::TangentRule {
         version: 1,
-        wants: Arc::new(|m: &Material, cx: &mut sf_bake::RunCx<'_>| match &m.base_color_texture {
+        wants: Arc::new(|m: &Material, cx: &mut ol_bake::RunCx<'_>| match &m.base_color_texture {
             Some(t) => cx.file_exists(&t.replace(".png", "_n.png")),
             None => Ok(false),
         }),

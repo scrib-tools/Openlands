@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use sf_bake::{BakeError, Baker, Digest, Manifest, Outcome, ProductKey, Store};
-use sf_nav::TileKey;
+use ol_bake::{BakeError, Baker, Digest, Manifest, Outcome, ProductKey, Store};
+use ol_nav::TileKey;
 
 use crate::{NavBake, TILES, tile_subject};
 
@@ -25,7 +25,7 @@ pub enum TileStatus {
 /// A tile from [`TileBuilder::tile`].
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct BuiltTile {
-    /// The `nav.tiles` product ([`sf_nav::BakedTile::decode`]); none for a tile without polygons.
+    /// The `nav.tiles` product ([`ol_nav::BakedTile::decode`]); none for a tile without polygons.
     pub bytes: Vec<u8>,
     pub digest: Digest,
     /// Whether it was built now; false when a store had it.

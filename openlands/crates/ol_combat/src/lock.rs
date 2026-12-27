@@ -1,7 +1,7 @@
 //! Lock-on ownership (combat.md "Lock-on and camera", C1c): one tick of a character's locked
-//! target (`ActionState::lock`) over the `sf_camera::lockon` math. The shell gathers the
+//! target (`ActionState::lock`) over the `ol_camera::lockon` math. The shell gathers the
 //! candidates (stable ids, aim points, line of sight), calls [`update_lock`] before
-//! `sf_action::step`, senses the target for `Sense::lock_target` and mirrors it to the camera.
+//! `ol_action::step`, senses the target for `Sense::lock_target` and mirrors it to the camera.
 //!
 //! A lock press acquires the best candidate (range and cone around the view yaw, line of sight),
 //! else asks the camera to recentre; a press while locked releases; `Next` switches to the side's
@@ -11,10 +11,10 @@
 //! jump is not a traversal). With the body facing the view (first person) there is no lock: a
 //! held one breaks and presses do nothing.
 
-use sf_action::{LockRequest, LockSide, TargetId};
-use sf_camera::{BreakReason, Candidate, LockParams, LockTimers, acquire, switch_target};
-use sf_coords::WorldPos;
-use sf_tunables::{Def, Net, Source, Unit, def};
+use ol_action::{LockRequest, LockSide, TargetId};
+use ol_camera::{BreakReason, Candidate, LockParams, LockTimers, acquire, switch_target};
+use ol_coords::WorldPos;
+use ol_tunables::{Def, Net, Source, Unit, def};
 
 pub const VIEW_BACK: Def<f32> = def!(float "combat.lock.view_back" = 3.2)
     .range(0.0, 8.0)

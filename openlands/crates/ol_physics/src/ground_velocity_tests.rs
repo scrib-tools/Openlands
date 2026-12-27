@@ -4,8 +4,8 @@
 #![allow(clippy::cast_precision_loss, clippy::cast_possible_truncation, clippy::cast_sign_loss)]
 
 use glam::{Quat, Vec3};
-use sf_controller::{GroundBody, GroundHit, GroundProbe, ProbeQuery};
-use sf_coords::{WorldPos, WorldTransform};
+use ol_controller::{GroundBody, GroundHit, GroundProbe, ProbeQuery};
+use ol_coords::{WorldPos, WorldTransform};
 
 use crate::tests::{at, ground};
 use crate::{BodyDesc, BodyId, BodyKind, Layer, PhysicsParams, PhysicsWorld, ShapeRef};

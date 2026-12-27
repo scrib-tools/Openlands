@@ -14,16 +14,16 @@ use glam::{DVec3, Quat, Vec3};
 use mw_interaction::owner::{OwnerCounts, change_owner};
 use mw_interaction::breakable::kind;
 use mw_interaction::Breakable;
-use sf_interaction::{CHANGE_DESTROYED, CHANGE_OPENED, CHANGE_SNUFFED, ChangeOwner, TagId, VERB_OPEN};
-use sf_interaction_bevy::{
+use ol_interaction::{CHANGE_DESTROYED, CHANGE_OPENED, CHANGE_SNUFFED, ChangeOwner, TagId, VERB_OPEN};
+use ol_interaction_bevy::{
     ChangeOwners, Destroyed, InteractionTick, LightChanged, PropDamage, UseApproved, WorldChangeSystems, WorldChanged,
 };
-use sf_physics_bevy::KinematicPlacements;
-use sf_records::{RecordDb, RecordId};
-use sf_script_bevy::sf_script::Handle;
-use sf_script_bevy::{Activated, PLAYER};
-use sf_world::{IndexedPlacement, PlacementId};
-use sf_world_bevy::{ActivateCx, PlacementSpawner, WorldOverlay};
+use ol_physics_bevy::KinematicPlacements;
+use ol_records::{RecordDb, RecordId};
+use ol_script_bevy::ol_script::Handle;
+use ol_script_bevy::{Activated, PLAYER};
+use ol_world::{IndexedPlacement, PlacementId};
+use ol_world_bevy::{ActivateCx, PlacementSpawner, WorldOverlay};
 use tes3::esp::{Cell, Npc, Reference};
 
 use crate::door::DoorHook;
@@ -140,9 +140,9 @@ fn owned_refs_own_their_changes_also_after_their_cell_unloaded() {
     let point = Vec3::new(2.0, 0.5, 3.0);
     app.world_mut().write_message(PropDamage { placement: p(CRATE), amount: 1000.0, kind: kind::BLUNT, point, dir: Vec3::NEG_Y, culprit: None });
     let t = app.world().resource::<InteractionTick>().0;
-    let snuff = sf_interaction::LightChanged { tick: t, placement: p(LIGHT), lit: false, at: Vec3::ONE, culprit: None };
+    let snuff = ol_interaction::LightChanged { tick: t, placement: p(LIGHT), lit: false, at: Vec3::ONE, culprit: None };
     app.world_mut().write_message(LightChanged(snuff, None));
-    app.world_mut().write_message(Destroyed(sf_interaction::Destroyed {
+    app.world_mut().write_message(Destroyed(ol_interaction::Destroyed {
         tick: t,
         placement: p(POT),
         stage: 0,

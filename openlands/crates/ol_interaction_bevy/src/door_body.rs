@@ -41,11 +41,11 @@ use bevy_ecs::prelude::*;
 use bevy_time::{Fixed, Time};
 use bevy_transform::components::Transform;
 use glam::Vec3;
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction::{Frame, Tick};
-use sf_physics_bevy::sf_physics::{BodyId, Layer, PushParams};
-use sf_physics_bevy::{Physics, PhysicsStreaming, PhysicsSystems};
-use sf_world::{PlacementId, WorldspaceId};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction::{Frame, Tick};
+use ol_physics_bevy::ol_physics::{BodyId, Layer, PushParams};
+use ol_physics_bevy::{Physics, PhysicsStreaming, PhysicsSystems};
+use ol_world::{PlacementId, WorldspaceId};
 
 use crate::door::DoorsRun;
 use crate::{DoorMoved, DoorSweeps, DoorSystems, Doors, IndexChange, InteractionTick};

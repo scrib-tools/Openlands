@@ -11,16 +11,16 @@ use std::sync::Arc;
 use bevy_app::{App, Update};
 use bevy_ecs::prelude::*;
 use glam::{DVec3, Quat};
-use sf_player_bevy::{ButtonEdges, InteractButtons};
+use ol_player_bevy::{ButtonEdges, InteractButtons};
 use mw_install::MorrowindInstall;
 use mw_player_bevy::{Focus, FocusHit, FocusRay, FocusTarget, PromptExtras, activatable};
-use sf_interaction_bevy::{ChangeOwners, FocusState, Lights};
-use sf_records::RecordDb;
-use sf_script_bevy::Placed;
-use sf_script_bevy::ScriptPlacements;
-use sf_script_bevy::sf_script::Handle;
-use sf_world::{PlacementClass, PlacementId};
-use sf_world_bevy::WorldOverlay;
+use ol_interaction_bevy::{ChangeOwners, FocusState, Lights};
+use ol_records::RecordDb;
+use ol_script_bevy::Placed;
+use ol_script_bevy::ScriptPlacements;
+use ol_script_bevy::ol_script::Handle;
+use ol_world::{PlacementClass, PlacementId};
+use ol_world_bevy::WorldOverlay;
 use tes3::esp::Cell;
 
 use crate::light::{LightFactsTable, LightHook};
@@ -41,21 +41,21 @@ fn install_db() -> Option<Arc<RecordDb>> {
         eprintln!("no Morrowind install detected; skipping");
         return None;
     };
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).expect("the install mounts").vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).expect("the install mounts").vfs;
     Some(Arc::new(mw_records::load(&vfs, &install.game_files()).expect("the records load").db))
 }
 
 /// The room's carryable lights with a def (snuff and relight), as (placement, base id).
 fn carryable_lights(db: &RecordDb, facts: &LightFactsTable) -> Vec<(PlacementId, String)> {
-    let cell = db.get::<Cell>(&sf_records::RecordId::new(ROOM)).expect("the tradehouse");
+    let cell = db.get::<Cell>(&ol_records::RecordId::new(ROOM)).expect("the tradehouse");
     let mut refs: Vec<_> = cell.references.iter().collect();
     refs.sort_unstable_by_key(|(key, _)| **key);
     refs.into_iter()
         .filter(|(_, r)| {
-            facts.get(&sf_records::RecordId::new(&r.id)).is_some_and(|f| f.carryable && mw_interaction::light_def(f).is_some())
+            facts.get(&ol_records::RecordId::new(&r.id)).is_some_and(|f| f.carryable && mw_interaction::light_def(f).is_some())
         })
         .map(|(&(source, refr), r)| {
-            let file = &db.source(sf_records::SourceId(source)).name;
+            let file = &db.source(ol_records::SourceId(source)).name;
             (mw_world::ids::placement_id(file, refr), r.id.clone())
         })
         .collect()
@@ -115,7 +115,7 @@ fn shown(app: &App) -> FocusTarget {
     if let Some(t) = app.world().resource::<Focus>().target.clone() {
         return t;
     }
-    let s = app.world().resource::<sf_interaction_bevy::PlayerFocus>().get(crate::input::PLAYER_USER);
+    let s = app.world().resource::<ol_interaction_bevy::PlayerFocus>().get(crate::input::PLAYER_USER);
     let verbs = s.map(|s| s.verbs().iter().map(|c| crate::input::verb_prompt(c.verb)).collect::<Vec<_>>());
     panic!("no prompt; focus verbs {verbs:?}, slots {:?}", s.map(FocusState::slots))
 }
@@ -152,7 +152,7 @@ fn the_tradehouse_lights_offer_take_and_snuff_then_relight_and_list_both() {
         assert!(shown(&app).extras.state.contains(&"lit"), "{base} starts lit");
 
         // Held E: the list, both rows in order, highlight none; Back closes it with nothing run.
-        let hold = usize::try_from(app.world().resource::<sf_interaction_bevy::InteractionClaims>().0.params().focus_hold_ticks()).expect("ticks fit");
+        let hold = usize::try_from(app.world().resource::<ol_interaction_bevy::InteractionClaims>().0.params().focus_hold_ticks()).expect("ticks fit");
         frame(&mut app, key(PRESS, IDLE), 1);
         frame(&mut app, key(HELD, IDLE), hold);
         let t = shown(&app);
@@ -184,13 +184,13 @@ const BOOK_SHOPS: [&str; 3] = [ROOM, "Balmora, Eight Plates", "Balmora, Dorisa D
 fn owned_books(db: &RecordDb) -> Option<(&'static str, Vec<(PlacementId, String)>)> {
     let owners = crate::owner::table(db).owners;
     BOOK_SHOPS.iter().find_map(|room| {
-        let cell = db.get::<Cell>(&sf_records::RecordId::new(room))?;
+        let cell = db.get::<Cell>(&ol_records::RecordId::new(room))?;
         let mut refs: Vec<_> = cell.references.iter().collect();
         refs.sort_unstable_by_key(|(key, _)| **key);
         let books: Vec<_> = refs
             .into_iter()
-            .filter(|(_, r)| db.get::<tes3::esp::Book>(&sf_records::RecordId::new(&r.id)).is_some())
-            .map(|(&(source, refr), r)| (mw_world::ids::placement_id(&db.source(sf_records::SourceId(source)).name, refr), r.id.clone()))
+            .filter(|(_, r)| db.get::<tes3::esp::Book>(&ol_records::RecordId::new(&r.id)).is_some())
+            .map(|(&(source, refr), r)| (mw_world::ids::placement_id(&db.source(ol_records::SourceId(source)).name, refr), r.id.clone()))
             .filter(|(id, _)| owners.contains_key(id))
             .collect();
         (!books.is_empty()).then_some((*room, books))
@@ -224,23 +224,23 @@ fn an_owned_book_in_a_shop_is_read_with_a_tap() {
 
 // IN48e: the pack's example mod (`mw_mods/data/examples/interact_example.ron`) over the real records.
 
-/// The example mod file shipped beside the builtin data (not in `bevyrrowind/base/records/`).
+/// The example mod file shipped beside the builtin data (not in `scrib/base/records/`).
 const EXAMPLE: &str = include_str!("../../mw_mods/data/examples/interact_example.ron");
-/// The builtin mod's interaction verbs (`bevyrrowind/base/records/`).
+/// The builtin mod's interaction verbs (`scrib/base/records/`).
 static BASE: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| mw_base::GAME.text("records/interaction.ron"));
 
 #[test]
 fn the_example_mod_validates_over_the_real_records_and_reaches_its_objects() {
-    use sf_interaction::TagId;
-    use sf_interaction::data::{ObjectFacts, register_kinds};
-    use sf_interaction_bevy::{InteractionData, Resolved};
-    use sf_records::{RecordFormat, RecordId, apply_record_file};
+    use ol_interaction::TagId;
+    use ol_interaction::data::{ObjectFacts, register_kinds};
+    use ol_interaction_bevy::{InteractionData, Resolved};
+    use ol_records::{RecordFormat, RecordId, apply_record_file};
 
     let Ok((install, _)) = MorrowindInstall::detect(None) else {
         eprintln!("no Morrowind install detected; skipping");
         return;
     };
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).expect("the install mounts").vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).expect("the install mounts").vfs;
     let mut db = mw_records::load(&vfs, &install.game_files()).expect("the records load").db;
     register_kinds(&mut db).expect("interaction kinds");
     for (name, text) in [("mw", BASE.as_str()), ("example", EXAMPLE)] {
@@ -283,14 +283,14 @@ fn the_example_mod_validates_over_the_real_records_and_reaches_its_objects() {
 /// Morrowind.esm + the builtin interaction verbs + every record file in `mod_dir/records` (the mod's
 /// current files, read from disk as a reload does), or `None` without an install.
 fn db_with_mod(mod_dir: &std::path::Path) -> Option<RecordDb> {
-    use sf_records::{RecordFormat, apply_record_file};
+    use ol_records::{RecordFormat, apply_record_file};
     let Ok((install, _)) = MorrowindInstall::detect(None) else {
         eprintln!("no Morrowind install detected; skipping");
         return None;
     };
-    let vfs = mw_vfs::mount_install(&install, sf_vfs::Vfs::builder()).expect("the install mounts").vfs;
+    let vfs = mw_vfs::mount_install(&install, ol_vfs::Vfs::builder()).expect("the install mounts").vfs;
     let mut db = mw_records::load(&vfs, &install.game_files()).expect("the records load").db;
-    sf_interaction::data::register_kinds(&mut db).expect("interaction kinds");
+    ol_interaction::data::register_kinds(&mut db).expect("interaction kinds");
     let base = db.add_source("mw", &[]);
     let outcome = apply_record_file(&mut db, base, &BASE, RecordFormat::Ron).expect("base parses");
     assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
@@ -318,7 +318,7 @@ fn prompt_verb(app: &mut App, id: PlacementId, record: &str) -> Option<String> {
 /// Whether the hook indexed `id` (its last index change is an `Insert`).
 fn indexed(app: &App, id: PlacementId) -> bool {
     let seen = &app.world().resource::<crate::tests::Seen>().index;
-    matches!(seen.iter().rev().find(|c| c.placement() == id), Some(sf_interaction_bevy::IndexChange::Insert { .. }))
+    matches!(seen.iter().rev().find(|c| c.placement() == id), Some(ol_interaction_bevy::IndexChange::Insert { .. }))
 }
 
 #[test]
@@ -334,17 +334,17 @@ fn a_mod_file_gives_a_real_static_with_no_def_a_labelled_verb_and_its_removal_ta
     app.update();
 
     // The room's first STAT that is no census furniture and that the hook leaves unindexed today.
-    let cell = db.get::<Cell>(&sf_records::RecordId::new(ROOM)).expect("the tradehouse");
+    let cell = db.get::<Cell>(&ol_records::RecordId::new(ROOM)).expect("the tradehouse");
     let mut refs: Vec<_> = cell.references.iter().collect();
     refs.sort_unstable_by_key(|(key, _)| **key);
     let mut chosen = None;
     for (&(source, refr), r) in refs {
-        let record = sf_records::RecordId::new(&r.id);
+        let record = ol_records::RecordId::new(&r.id);
         let Some(stat) = db.get::<tes3::esp::Static>(&record) else { continue };
         if mw_interaction::classify(record.as_str(), Some(&stat.mesh)).is_some() {
             continue;
         }
-        let id = mw_world::ids::placement_id(&db.source(sf_records::SourceId(source)).name, refr);
+        let id = mw_world::ids::placement_id(&db.source(ol_records::SourceId(source)).name, refr);
         let p = placement(id, record.as_str(), DVec3::ZERO, Quat::IDENTITY);
         crate::tests::residency(&mut app, &p, true);
         tick(&mut app, 1);

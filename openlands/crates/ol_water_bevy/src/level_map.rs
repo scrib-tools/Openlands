@@ -1,5 +1,5 @@
 //! The water level map on the GPU (`water-seams.md` "1. The map", M2): one camera-centred toroidal
-//! clipmap of `levels` levels of `texels`² texels (`sf_water::LevelMapLayout`, M1), channel A
+//! clipmap of `levels` levels of `texels`² texels (`ol_water::LevelMapLayout`, M1), channel A
 //! `Rgba32Float` = (level, ground, weight, mesh share) relative to the sea level uniform, channel B
 //! `Rgba16Float` = (flow x, flow z, foam, sea share `S`). The compose pass writes the sea's default
 //! texel (weight 0: the sea's analytic function answers; ground from the sea's shore field until the
@@ -31,7 +31,7 @@ use bevy_render::renderer::{RenderContext, RenderDevice, RenderQueue, ViewQuery}
 use bevy_render::texture::GpuImage;
 use bevy_shader::Shader;
 use bevy_transform::components::GlobalTransform;
-use sf_water::level_map::{Axis, LevelMapLayout, Strip};
+use ol_water::level_map::{Axis, LevelMapLayout, Strip};
 
 use crate::foam_field::origin_of;
 use crate::render::{WaterRender, WaterView};
@@ -315,7 +315,7 @@ pub(crate) fn default_layout() -> BindGroupLayoutDescriptor {
 /// floating origin: world XZ minus `origin_cell` × `GRID_CELL`), its texel size and address, and the shape.
 #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
 pub fn uniform_for(layout: LevelMapLayout, eye_world: DVec2, origin_cell: IVec3, sea_level: f32) -> LevelMapUniform {
-    let cell = f64::from(sf_coords::GRID_CELL);
+    let cell = f64::from(ol_coords::GRID_CELL);
     let o = DVec2::new(f64::from(origin_cell.x) * cell, f64::from(origin_cell.z) * cell);
     let mut origins = [Vec4::ZERO; MAX_LEVELS];
     for level in 0..layout.levels.min(u32::try_from(MAX_LEVELS).unwrap_or(u32::MAX)) {
@@ -426,7 +426,7 @@ pub(crate) fn prepare(
     let key = StillKey {
         rest: rest.map_or(0, |r| r.revision()),
         shore: (ids.shore, ids.shore_bed),
-        sea_level: f64::from(frame.sea_level) + f64::from(frame.origin_cell.y) * f64::from(sf_coords::GRID_CELL),
+        sea_level: f64::from(frame.sea_level) + f64::from(frame.origin_cell.y) * f64::from(ol_coords::GRID_CELL),
     };
     if gpu.key.is_none_or(|k| !k.holds(&key)) {
         gpu.key = Some(key);

@@ -40,9 +40,9 @@
 //!   support limbs pinned where the ops before left them.
 
 use glam::{Affine3A, Quat, Vec2, Vec3};
-use sf_anim::ik::{Aim, AimJoint, Effector, FullBodyScratch, LimbGoal, LimbSolver, aim_chain, clamp_angle, limb_pole, rotate_joint, solve_limb, weighted};
-use sf_anim::spring::{critical_spring, damper};
-use sf_anim::{LocalPose, ModelPose, Skeleton, update_subtree};
+use ol_anim::ik::{Aim, AimJoint, Effector, FullBodyScratch, LimbGoal, LimbSolver, aim_chain, clamp_angle, limb_pole, rotate_joint, solve_limb, weighted};
+use ol_anim::spring::{critical_spring, damper};
+use ol_anim::{LocalPose, ModelPose, Skeleton, update_subtree};
 
 use crate::asset::{BodyFit, FootGuards};
 use crate::body::{LegLengths, SwayState, body_sway, landing_share, rise_to_length};
@@ -1316,8 +1316,8 @@ mod grade_tests {
     }
 
     /// pelvis - spine - chest - neck - head, and chest - arm - hand; joints 0..7.
-    fn trunk() -> (sf_anim::Skeleton, sf_anim::LocalPose, sf_anim::ModelPose) {
-        use sf_anim::{SourceJoint, Trs};
+    fn trunk() -> (ol_anim::Skeleton, ol_anim::LocalPose, ol_anim::ModelPose) {
+        use ol_anim::{SourceJoint, Trs};
         let joint = |name: &str, parent: Option<usize>, t: Vec3| SourceJoint { name: name.into(), parent, rest: Trs { translation: t, ..Trs::default() } };
         let joints = [
             joint("pelvis", None, Vec3::new(0.0, 1.0, 0.0)),
@@ -1328,11 +1328,11 @@ mod grade_tests {
             joint("arm", Some(2), Vec3::new(0.2, 0.15, 0.0)),
             joint("hand", Some(5), Vec3::new(0.0, -0.5, 0.0)),
         ];
-        let (s, order) = sf_anim::Skeleton::new(&joints).unwrap();
+        let (s, order) = ol_anim::Skeleton::new(&joints).unwrap();
         assert_eq!(order, (0..7).collect::<Vec<_>>(), "source order kept");
-        let local = sf_anim::LocalPose::from_trs(s.rest());
-        let mut model = sf_anim::ModelPose::new(s.len());
-        sf_anim::local_to_model(&s, &local, &mut model, &glam::Affine3A::IDENTITY);
+        let local = ol_anim::LocalPose::from_trs(s.rest());
+        let mut model = ol_anim::ModelPose::new(s.len());
+        ol_anim::local_to_model(&s, &local, &mut model, &glam::Affine3A::IDENTITY);
         (s, local, model)
     }
 

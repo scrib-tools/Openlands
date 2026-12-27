@@ -2,13 +2,13 @@
 //! many still compile (`PipelineCache::waiting_pipelines`). A draw whose
 //! pipeline is still compiling is skipped, so content "missing" for a few
 //! seconds after a load or a door crossing shows up here as a burst of new
-//! pipelines (SH-17). `BEVYRROWIND_PIPELINE_DEFS=1` also logs each new render
+//! pipelines (SH-17). `SCRIB_PIPELINE_DEFS=1` also logs each new render
 //! pipeline's fragment shader defs, to tell which key bit made it new.
 //!
-//! The holds themselves are the framework's reveal gate (`sf_world_bevy::RevealGate`,
+//! The holds themselves are the framework's reveal gate (`ol_world_bevy::RevealGate`,
 //! pipeline-warmup.md W1): the door fade and `Loading` -> `InGame` wait for the arrival's
 //! textures, prepared assets and pipelines (shadow views included), and write the `reveal:`
-//! lines. The counting lives in the framework too (`sf_diag_bevy::PipelineWatchPlugin`, W0):
+//! lines. The counting lives in the framework too (`ol_diag_bevy::PipelineWatchPlugin`, W0):
 //! pending and unprepared draws, compile times (front end vs driver), view-key flips, and what
 //! arrived late after each reveal.
 
@@ -20,7 +20,7 @@ use bevy_render::{Render, RenderApp, RenderSystems};
 use std::collections::BTreeMap;
 use std::time::Instant;
 
-pub use sf_diag_bevy::PendingDraws;
+pub use ol_diag_bevy::PendingDraws;
 
 /// Seconds a burst of new pipelines is gathered into one log line.
 const FLUSH_SECS: f32 = 0.5;
@@ -35,11 +35,11 @@ struct Watch {
 }
 
 pub fn add(app: &mut App) {
-    let defs = std::env::var_os("BEVYRROWIND_PIPELINE_DEFS").is_some();
-    app.add_plugins(sf_diag_bevy::PipelineWatchPlugin);
+    let defs = std::env::var_os("SCRIB_PIPELINE_DEFS").is_some();
+    app.add_plugins(ol_diag_bevy::PipelineWatchPlugin);
     // TX-DIAG: `textures.live:` / `materials.live:` lines (GPU texture bytes, normal maps without tangents).
-    if !app.is_plugin_added::<sf_diag_bevy::TextureGaugePlugin>() {
-        app.add_plugins(sf_diag_bevy::TextureGaugePlugin);
+    if !app.is_plugin_added::<ol_diag_bevy::TextureGaugePlugin>() {
+        app.add_plugins(ol_diag_bevy::TextureGaugePlugin);
     }
     if let Some(render) = app.get_sub_app_mut(RenderApp) {
         let mut watch = Watch { defs, ..Watch::default() };

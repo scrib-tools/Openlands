@@ -1,6 +1,6 @@
 [package]
 name = "mw_ai"
-description = "Morrowind NPC AI adapter on sf_ai: PGRD path graphs in engine space, A*, the AI_W wander planner, and the HTN wander method set and driver"
+description = "Morrowind NPC AI adapter on ol_ai: PGRD path graphs in engine space, A*, the AI_W wander planner, and the HTN wander method set and driver"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -22,25 +22,25 @@ petgraph.workspace = true
 # `lamp_rounds`: the towns' round data (`data/ai/lamp_rounds.ron`, AI27f).
 ron.workspace = true
 serde.workspace = true
-sf_ai.workspace = true
+ol_ai.workspace = true
 # `schedules`: the calendar the patterns resolve on (MA8b).
-sf_calendar.workspace = true
-sf_controller.workspace = true
-sf_coords.workspace = true
+ol_calendar.workspace = true
+ol_controller.workspace = true
+ol_coords.workspace = true
 # `GameInstant` in `FastForwardRules` (`MA7a`).
-sf_ids.workspace = true
-sf_records.workspace = true
+ol_ids.workspace = true
+ol_records.workspace = true
 # `nav`: the `mw.nav.door_approach_m` declaration (Bevy-free, already in the closure).
-sf_tunables.workspace = true
-sf_world.workspace = true
+ol_tunables.workspace = true
+ol_world.workspace = true
 tes3 = { workspace = true, features = ["esp"] }
 thiserror.workspace = true
 
 [dev-dependencies]
 mw_install.workspace = true
 mw_vfs.workspace = true
-sf_nav.workspace = true
-sf_vfs.workspace = true
+ol_nav.workspace = true
+ol_vfs.workspace = true
 
 [lints]
 workspace = true

@@ -1,7 +1,7 @@
 # Wild animals
 
-Herds of a world live by themselves: which kinds, where, how many and with what temper is a text file. Crates `sf_wildlife`
-(without Bevy) and `sf_wildlife_bevy`. Off in the game (`wildlife.enabled`), on in the scene `level-wildlife`.
+Herds of a world live by themselves: which kinds, where, how many and with what temper is a text file. Crates `ol_wildlife`
+(without Bevy) and `ol_wildlife_bevy`. Off in the game (`wildlife.enabled`), on in the scene `level-wildlife`.
 Written after the first slice was built; "Compared with what is built" says what the research changed.
 
 ## Owner
@@ -28,11 +28,11 @@ developer article and Guerrilla's talk on Horizon's herds first.
 
 ## Reuse check
 
-- Deciding: `sf_ai::htn` with `base/framework/wildlife/minds.ron`. No planner of its own.
+- Deciding: `ol_ai::htn` with `base/framework/wildlife/minds.ron`. No planner of its own.
 - Bevy has no animals or herds. The crates found (`bevy_boids`, `boids_rs_bevy`) were seen as search results only: flocking of one kind, no needs, no
   water, no placement. They may serve birds and fish later; not opened, so not judged further.
 - Veloren is GPL-3.0 and Rust, but its animals are bound to its own ECS, voxels and chunks: read, nothing copied.
-- Placement: the hats and climate classes of the plants' species file (`sf_worldgen::scatter_species`), same words.
+- Placement: the hats and climate classes of the plants' species file (`ol_worldgen::scatter_species`), same words.
 
 ## Design
 
@@ -45,12 +45,12 @@ developer article and Guerrilla's talk on Horizon's herds first.
   warned: the herd stands, turns to them, rears. After `wildlife.warn_s` of it one member charges, strikes once, and the warning begins anew.
   Going away runs the time down again. No charge without the whole warning, unless they struck first.
 - **Struck**, a kind with a `bite` fights back while more than `flees_below` of the struck one's health is left; below it, or without a bite, the herd runs. It forgets after `wildlife.grudge_s`.
-- **Blood** (`sf_wildlife_bevy::fight`): a bite takes health off an animal or a `Combatant` (`sf_combat_bevy::harm`; a dodge avoids it). Every `Blow`
-  (`sf_interaction_bevy`: swings and shots with their damage) strikes an animal once, a shot only the first on its way.
+- **Blood** (`ol_wildlife_bevy::fight`): a bite takes health off an animal or a `Combatant` (`ol_combat_bevy::harm`; a dodge avoids it). Every `Blow`
+  (`ol_interaction_bevy`: swings and shots with their damage) strikes an animal once, a shot only the first on its way.
 - **A kill** lies for `wildlife.carcass_s`; its hunter eats for `wildlife.eat_s` and hunts again after `hunger_h`.
 - **Growing back** (`losses.rs`): each death is kept by world and herd number with its moment, and forgotten after `wildlife.regrow_days`; a herd
   wakes that much smaller. The one thing saved (`sf/wildlife`).
-- **Near only** (`sf_wildlife_bevy`): awake within `wildlife.wake_m`, gone past `wildlife.sleep_m`, at most `wildlife.max_animals`.
+- **Near only** (`ol_wildlife_bevy`): awake within `wildlife.wake_m`, gone past `wildlife.sleep_m`, at most `wildlife.max_animals`.
 - **In a generated world:** `wildlife = "<file>"` in the world's recipe, beside `species`.
 
 ## Compared with what is built

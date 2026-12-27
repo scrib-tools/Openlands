@@ -1,6 +1,6 @@
 [package]
-name = "sf_cloth_bevy"
-description = "Draws cloth in the wind: the material whose vertex stages bend it (sf_cloth), and the component that hangs it (cloth.md)"
+name = "ol_cloth_bevy"
+description = "Draws cloth in the wind: the material whose vertex stages bend it (ol_cloth), and the component that hangs it (cloth.md)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -30,20 +30,20 @@ bevy_render.workspace = true
 bevy_shader.workspace = true
 bevy_time = { workspace = true, features = ["std"] }
 bevy_transform = { workspace = true, features = ["std", "bevy-support"] }
-sf_cloth.workspace = true
+ol_cloth.workspace = true
 # WorldPos: a cloth's seed comes from its absolute place.
-sf_coords.workspace = true
-sf_records.workspace = true
-sf_tunables_bevy.workspace = true
+ol_coords.workspace = true
+ol_records.workspace = true
+ol_tunables_bevy.workspace = true
 # GameView: which camera is near.
-sf_view_bevy.workspace = true
+ol_view_bevy.workspace = true
 # The wind's buffer and shader module; WindOrigin.
-sf_wind_bevy.workspace = true
+ol_wind_bevy.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]
 bevy = { workspace = true, features = ["3d", "png", "tonemapping_luts"] }
-# Shader checks without a graphics card (as sf_groundcover_bevy's).
+# Shader checks without a graphics card (as ol_groundcover_bevy's).
 naga = { workspace = true, features = ["wgsl-in"] }
 wesl = { workspace = true, features = ["naga-ext"] }
 wgpu = { workspace = true, features = ["std", "wgsl", "dx12", "vulkan", "metal"] }

@@ -1,8 +1,8 @@
-//! The weather's wind (moved here from `sf_sky`, which re-exports it).
+//! The weather's wind (moved here from `ol_sky`, which re-exports it).
 
 use glam::{Vec2, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 use crate::{WindSettings, WindState};
 

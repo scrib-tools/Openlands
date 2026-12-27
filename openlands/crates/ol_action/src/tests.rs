@@ -491,8 +491,8 @@ impl RootPath for Track {
         self.0
     }
 
-    fn root_at(&self, t: f32) -> sf_anim::RootPose {
-        sf_anim::RootPose::new(Vec3::Z * (t / self.0).clamp(0.0, 1.0) * 0.1, 0.0)
+    fn root_at(&self, t: f32) -> ol_anim::RootPose {
+        ol_anim::RootPose::new(Vec3::Z * (t / self.0).clamp(0.0, 1.0) * 0.1, 0.0)
     }
 }
 
@@ -567,7 +567,7 @@ fn modes_sneak_held_sprint_free_run_and_mode_gated_rules() {
     assert_eq!(sim.state.mode.mode, Mode::Sneak);
     crouch.buttons.pressed = ClassSet::EMPTY;
     let mut sneak_walk = Command { stick: Vec2::new(0.0, 1.0), ..crouch };
-    assert_eq!(sim.run(sneak_walk).intent.gait, sf_controller::Gait::Sneak);
+    assert_eq!(sim.run(sneak_walk).intent.gait, ol_controller::Gait::Sneak);
     // Sneak never triggers traversal: `jump.vault` is refused, the plain `air.jump` wins.
     let mut jump = cmd_press(ActionClass::Jump);
     jump.buttons.held.insert(ActionClass::Sneak);
@@ -578,12 +578,12 @@ fn modes_sneak_held_sprint_free_run_and_mode_gated_rules() {
     // Normal once it is released too.
     let mut sprint = sneak_walk;
     sprint.buttons.held.insert(ActionClass::Sprint);
-    assert_eq!(sim.run(sprint).intent.gait, sf_controller::Gait::Sprint);
+    assert_eq!(sim.run(sprint).intent.gait, ol_controller::Gait::Sprint);
     assert_eq!(sim.state.mode.mode, Mode::FreeRun);
     sim.run(sneak_walk);
     assert_eq!(sim.state.mode.mode, Mode::Sneak);
     sneak_walk.buttons.held = ClassSet::EMPTY;
-    assert_eq!(sim.run(sneak_walk).intent.gait, sf_controller::Gait::Run);
+    assert_eq!(sim.run(sneak_walk).intent.gait, ol_controller::Gait::Run);
     assert_eq!(sim.state.mode.mode, Mode::Normal);
 }
 
@@ -592,7 +592,7 @@ fn modes_sneak_held_sprint_free_run_and_mode_gated_rules() {
 /// that does not steer (an attack started crouched) keeps the stance too.
 #[test]
 fn sneak_at_rest_and_through_a_non_steering_move_keeps_the_sneak_gait() {
-    use sf_controller::Gait;
+    use ol_controller::Gait;
     let mut sim = combat();
     let mut crouch = cmd_press(ActionClass::Sneak);
     sim.run(crouch);
@@ -812,7 +812,7 @@ fn a_quick_second_press_is_a_new_one() {
 /// same stick and mode, so no sprint variant can answer it; a refused sprint (winded) only runs on.
 #[test]
 fn a_tap_on_the_move_rolls_the_same_with_and_without_the_early_sprint() {
-    use sf_controller::Gait;
+    use ol_controller::Gait;
     const ROLLS: &str = r#"[
         (id: "roll.sprint", kind: Combat, category: Dodge, slots: ["roll"], entry: (classes: [Dodge], modes: [FreeRun])),
         (id: "roll", kind: Combat, category: Dodge, slots: ["roll"], entry: (classes: [Dodge], modes: [Normal])),
@@ -1007,27 +1007,27 @@ fn rule_keys_are_stable_fnv1a() {
 /// Flat ground at y = 0 for the real mover.
 struct FlatGround;
 
-impl sf_controller::HeightSurface for FlatGround {
-    fn height(&self, _p: sf_coords::WorldPos) -> Option<f32> {
+impl ol_controller::HeightSurface for FlatGround {
+    fn height(&self, _p: ol_coords::WorldPos) -> Option<f32> {
         Some(0.0)
     }
-    fn normal(&self, _p: sf_coords::WorldPos) -> Option<Vec3> {
+    fn normal(&self, _p: ol_coords::WorldPos) -> Option<Vec3> {
         Some(Vec3::Y)
     }
-    fn raycast(&self, origin: sf_coords::WorldPos, dir: Vec3, max: f32) -> Option<(f32, Vec3)> {
-        let t = -sf_coords::WorldPos::ORIGIN.delta_f32(origin).y / dir.y;
+    fn raycast(&self, origin: ol_coords::WorldPos, dir: Vec3, max: f32) -> Option<(f32, Vec3)> {
+        let t = -ol_coords::WorldPos::ORIGIN.delta_f32(origin).y / dir.y;
         (dir.y.abs() > 1e-6 && (0.0..=max).contains(&t)).then_some((t, Vec3::Y))
     }
 }
 
 #[test]
 fn a_jump_launch_flies_the_real_mover_to_its_apex() {
-    use sf_controller::{KinematicMover, Locomotion, MoveInput, MoverParams, RootMotion, TerrainProbe};
+    use ol_controller::{KinematicMover, Locomotion, MoveInput, MoverParams, RootMotion, TerrainProbe};
     let mut sim = Sim::base(Body::at(0.0));
     sim.idle();
     let out = sim.press(ActionClass::Jump).clone();
     let (probe, params) = (TerrainProbe(FlatGround), MoverParams::default());
-    let mut loco = Locomotion::new(sf_coords::WorldPos::ORIGIN, 0.0);
+    let mut loco = Locomotion::new(ol_coords::WorldPos::ORIGIN, 0.0);
     let mut mover = KinematicMover::new();
     let mut step = |loco: &mut Locomotion| mover.step(MoveInput { loco, intent: out.intent, params: &params, root: RootMotion::default() }, &probe, DT);
     step(&mut loco);
@@ -1038,7 +1038,7 @@ fn a_jump_launch_flies_the_real_mover_to_its_apex() {
     while ticks < 120 {
         step(&mut loco);
         ticks += 1;
-        apex = apex.max(sf_coords::WorldPos::ORIGIN.delta_f32(loco.position).y);
+        apex = apex.max(ol_coords::WorldPos::ORIGIN.delta_f32(loco.position).y);
         if loco.grounded.is_some() {
             break;
         }
@@ -1177,11 +1177,11 @@ fn sneak_held_in_water_is_no_sneak_gait() {
     let mut sim = swimmer();
     let mut dive = Command::default();
     dive.buttons.held.insert(ActionClass::Sneak);
-    assert_ne!(sim.run(dive).intent.gait, sf_controller::Gait::Sneak);
+    assert_ne!(sim.run(dive).intent.gait, ol_controller::Gait::Sneak);
     assert_eq!(sim.state.mode.mode, Mode::Normal);
     let mut stroke = Command { stick: Vec2::new(0.0, 1.0), ..Command::default() };
     stroke.buttons.held.insert(ActionClass::Sneak);
-    assert_ne!(sim.run(stroke).intent.gait, sf_controller::Gait::Sneak);
+    assert_ne!(sim.run(stroke).intent.gait, ol_controller::Gait::Sneak);
     assert_eq!(sim.state.mode.mode, Mode::Normal);
 }
 

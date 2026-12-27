@@ -1,6 +1,6 @@
 [package]
 name = "mw_weather"
-description = "Morrowind weather adapter (Bevy-free): REGN regions -> sf_weather climates, Morrowind.ini [Weather*] -> presets, precipitation kinds, as a synthetic record source (weather-adapter.md)"
+description = "Morrowind weather adapter (Bevy-free): REGN regions -> ol_weather climates, Morrowind.ini [Weather*] -> presets, precipitation kinds, as a synthetic record source (weather-adapter.md)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -11,12 +11,12 @@ doctest = false
 
 [dependencies]
 mw_install.workspace = true
-sf_records.workspace = true
-sf_coords.workspace = true
-sf_weather.workspace = true
+ol_records.workspace = true
+ol_coords.workspace = true
+ol_weather.workspace = true
 # `surface.layer` records: the snow and ash cover looks (surface-weather.md W5a).
-sf_surface.workspace = true
-sf_audio.workspace = true
+ol_surface.workspace = true
+ol_audio.workspace = true
 glam.workspace = true
 tes3 = { workspace = true, features = ["esp"] }
 
@@ -24,7 +24,7 @@ tes3 = { workspace = true, features = ["esp"] }
 mw_records.workspace = true
 mw_vfs.workspace = true
 mw_world.workspace = true
-sf_vfs.workspace = true
+ol_vfs.workspace = true
 
 [lints]
 workspace = true

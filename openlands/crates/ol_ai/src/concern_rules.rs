@@ -9,7 +9,7 @@
 //!   job system. `owner` is the spec's "self".
 //! - **Lookup** ([`ConcernRules::rung`]): the exact `known`/`unknown` row, else the `any` row, else
 //!   [`Rung::Ignore`] (a missing row is no reaction, never an error).
-//! - **Defaults**: rows in [`crate::DEFAULT_CONCERNS`] beside the kinds they answer (`superfargoth/base/framework/records/sf_ai_concerns.ron`),
+//! - **Defaults**: rows in [`crate::DEFAULT_CONCERNS`] beside the kinds they answer (`openlands/base/framework/records/ol_ai_concerns.ron`),
 //!   neutral Guess values tuned in play; the game's base mod patches them.
 //! - **Table** ([`ConcernRules::from_db`]): concern kinds resolve through the loaded [`ConcernFeeds`]; a row with
 //!   an unknown kind or a malformed id is refused with an error line and skipped, the rest load.
@@ -19,15 +19,15 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use sf_ids::ActorKey;
-use sf_records::RecordDb;
+use ol_ids::ActorKey;
+use ol_records::RecordDb;
 
 use crate::concern::Concern;
 use crate::concern_feed::ConcernFeeds;
 use crate::ids::ConcernKindId;
 use crate::temperament::{TemperamentId, Temperaments};
 
-/// `sf_records` kind of the concern → rung rows.
+/// `ol_records` kind of the concern → rung rows.
 pub const CONCERN_RULE_KIND: &str = "sf.ai.concern_rule";
 
 /// The response ladder, cheapest first (world-reactions.md "Pipeline" 5); `Ord` follows the ladder.
@@ -182,7 +182,7 @@ impl ConcernRules {
     pub fn defaults() -> Self {
         let mut db = RecordDb::new();
         crate::register_concern_kinds(&mut db).expect("fresh db");
-        let source = db.add_source("sf_ai defaults", &[]);
+        let source = db.add_source("ol_ai defaults", &[]);
         let outcome = crate::apply_default_concerns(&mut db, source).expect("the shipped concerns.ron parses");
         assert!(outcome.errors.is_empty(), "concerns.ron: {:?}", outcome.errors);
         let (feeds, _) = ConcernFeeds::from_db(&db);

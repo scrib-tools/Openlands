@@ -1,4 +1,4 @@
-//! Bevy-free interaction core (`superfargoth/docs/specs/interaction.md` "The shared core").
+//! Bevy-free interaction core (`openlands/docs/specs/interaction.md` "The shared core").
 //!
 //! - [`def`]: smart-object definitions (`sf.interact.def` records): slots and their kinds, verbs,
 //!   entrances, carry and destruction data.
@@ -39,9 +39,9 @@
 //!   host carries out), `Outcomes::resolve` over the bindings' matching.
 //! - [`cook`]: `interact.cook`, the one-time def bake (stub).
 //! - [`life`]: activity model 2: bases, riders, goals, weighted moves, state on things, the runner (`Wanted` / `Report`).
-//! - [`params`]: the core's tunables as plain fields (`interact.*`, bound by `sf_interaction_bevy`).
+//! - [`params`]: the core's tunables as plain fields (`interact.*`, bound by `ol_interaction_bevy`).
 //!
-//! Never names a game, `sf_ai` or `sf_crime`.
+//! Never names a game, `ol_ai` or `ol_crime`.
 
 pub mod activity;
 pub mod bash;

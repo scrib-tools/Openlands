@@ -1,4 +1,4 @@
-//! The cover clipmap (spec `superfargoth/docs/specs/big-world-rendering.md`, tier T2): the forest around the viewer as
+//! The cover clipmap (spec `openlands/docs/specs/big-world-rendering.md`, tier T2): the forest around the viewer as
 //! nested square grids of [`CanopyCell`]s, each level twice as wide and twice as coarse as the one before
 //! (Losasso & Hoppe 2004; toroidal, so moving rewrites only the strips that enter).
 //!

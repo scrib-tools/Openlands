@@ -16,8 +16,8 @@ use std::collections::BTreeSet;
 
 use bevy_ecs::prelude::*;
 use bevy_math::CompassOctant;
-use sf_ui::setup_parts::{PartNow, PartState};
-use sf_ui_bevy::{UiHandlesBack, UiOwnsFocus};
+use ol_ui::setup_parts::{PartNow, PartState};
+use ol_ui_bevy::{UiHandlesBack, UiOwnsFocus};
 
 use crate::setup_labels::SetupLabels;
 use crate::setup_screen::SetupFolder;
@@ -43,7 +43,7 @@ impl PartId {
 pub struct StartRun {
     /// 0 to 1.
     pub fraction: f32,
-    /// The time left, as [`sf_ui::progress::minutes_shown`] gives it; none while it is not known.
+    /// The time left, as [`ol_ui::progress::minutes_shown`] gives it; none while it is not known.
     pub minutes: Option<u32>,
     pub at_most: bool,
     /// The player cancelled, it has not ended yet.

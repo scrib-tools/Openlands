@@ -10,7 +10,7 @@ publish = false
 doctest = false
 
 [dependencies]
-sf_records.workspace = true
+ol_records.workspace = true
 # `serde`: TES3 records are serde kinds (native RON patches over vanilla records, fingerprints).
 tes3 = { workspace = true, features = ["esp", "serde"] }
 

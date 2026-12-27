@@ -4,8 +4,8 @@
 use bevy_app::App;
 use bevy_ecs::prelude::*;
 use bevy_time::{Real, Time};
-use sf_audio::{MUSIC_BATTLE, MUSIC_BATTLE_HOLD_S, MUSIC_CROSSFADE_S, MUSIC_MIN_HOLD_S, MusicMoods, TUNABLES};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_audio::{MUSIC_BATTLE, MUSIC_BATTLE_HOLD_S, MUSIC_CROSSFADE_S, MUSIC_MIN_HOLD_S, MusicMoods, TUNABLES};
+use ol_tunables_bevy::TunablesAppExt;
 
 use crate::Music;
 
@@ -15,7 +15,7 @@ pub struct Moods(pub MusicMoods);
 
 /// What is true now, from the game, every frame.
 #[derive(Resource, Default, Clone, Copy, Debug, PartialEq, Eq)]
-pub struct MusicFacts(pub sf_audio::MusicFacts);
+pub struct MusicFacts(pub ol_audio::MusicFacts);
 
 pub(crate) fn add(app: &mut App) {
     app.init_resource::<Moods>().init_resource::<MusicFacts>().register_tunables(TUNABLES);

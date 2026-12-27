@@ -10,23 +10,23 @@ use std::time::{Duration, Instant};
 use bevy::MinimalPlugins;
 use bevy::time::{Fixed, Time, TimeUpdateStrategy};
 use glam::{Vec2, Vec3};
-use sf_bake::{BakeError, Baker, Manifest, NoInputs, ProductKey, RunCx, Store};
-use sf_console_bevy::ConsolePlugin;
-use sf_controller::{MoverParams, StaticWorld, TerrainProbe};
-use sf_controller_bevy::{MoveIntent, Mover, SfControllerPlugin};
-use sf_coords::WorldPos;
-use sf_ids::ActorKey;
-use sf_nav::{
+use ol_bake::{BakeError, Baker, Manifest, NoInputs, ProductKey, RunCx, Store};
+use ol_console_bevy::ConsolePlugin;
+use ol_controller::{MoverParams, StaticWorld, TerrainProbe};
+use ol_controller_bevy::{MoveIntent, Mover, OlControllerPlugin};
+use ol_coords::WorldPos;
+use ol_ids::ActorKey;
+use ol_nav::{
     AgentClass, BuildConfig, ClassTiling, Goal, LinkRules, NavLinks, PathQuery, PathStatus, RegionFrame, RingLayout, TileKey, TileState,
 };
-use sf_nav_bake::{
+use ol_nav_bake::{
     NavBake, NavBakeConfig, NavGeometrySource, NavRegion, NavTileBounds, NavTileSource, TILES, TileBuilder, tile_subject,
 };
-use sf_nav_recast::{BAKE_TAG, RecastBackend, RecastConfig};
-use sf_tunables::Def;
-use sf_tunables_bevy::{SetBy, Tunables};
-use sf_world::{Anchor, AnchorId, AnchorRole, Budgets, Location, TickInput, WorldspaceId};
-use sf_world_bevy::{Streaming, StreamingConfig};
+use ol_nav_recast::{BAKE_TAG, RecastBackend, RecastConfig};
+use ol_tunables::Def;
+use ol_tunables_bevy::{SetBy, Tunables};
+use ol_world::{Anchor, AnchorId, AnchorRole, Budgets, Location, TickInput, WorldspaceId};
+use ol_world_bevy::{Streaming, StreamingConfig};
 
 use crate::corridor::CORRIDOR_FAR_RETRY_S;
 use crate::corridor_tests::{FlatFloor, GROUND, H, RoomGround, filter, loc, table, ws, wpos, xyz};
@@ -217,7 +217,7 @@ impl Rig {
     pub fn new(bake: &Bake, shop: &Arc<Shop>, player: Location) -> Self {
         let mut app = App::new();
         let frame = Duration::from_secs_f64(1.0 / 60.0);
-        app.add_plugins((MinimalPlugins, ConsolePlugin, SfControllerPlugin::<RoomGround>::default(), NavPlugin, NavQueryPlugin, NavCorridorPlugin))
+        app.add_plugins((MinimalPlugins, ConsolePlugin, OlControllerPlugin::<RoomGround>::default(), NavPlugin, NavQueryPlugin, NavCorridorPlugin))
             .add_plugins(NavRingPlugin {
                 store: bake.store(),
                 manifest: bake.manifest.clone(),
@@ -238,7 +238,7 @@ impl Rig {
         rig
     }
 
-    pub fn tune<T: sf_tunables::Type + Sync>(&mut self, def: &Def<T>, value: T) {
+    pub fn tune<T: ol_tunables::Type + Sync>(&mut self, def: &Def<T>, value: T) {
         let mut t = self.app.world_mut().resource_mut::<Tunables>();
         let id = t.id_of(def).unwrap();
         t.write(id, value, SetBy::CommandLine).unwrap();
@@ -697,9 +697,9 @@ fn a_question_taken_back_on_its_way_is_asked_again() {
         std::thread::yield_now();
     }
     // Before the reply the body sleeps for a moment.
-    rig.app.world_mut().entity_mut(person).insert(sf_controller_bevy::Dormant);
+    rig.app.world_mut().entity_mut(person).insert(ol_controller_bevy::Dormant);
     rig.frame();
-    rig.app.world_mut().entity_mut(person).remove::<sf_controller_bevy::Dormant>();
+    rig.app.world_mut().entity_mut(person).remove::<ol_controller_bevy::Dormant>();
     rig.until("the goal", |app| nav_of(app, person).is_arrived());
 }
 

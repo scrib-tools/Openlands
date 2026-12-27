@@ -5,15 +5,15 @@ use bevy::camera::RenderTargetInfo;
 use bevy::camera::visibility::VisibilityPlugin;
 use bevy::ecs::system::RunSystemOnce;
 use mw_interaction_bevy::{FurnitureDefs, LightFactsTable, LightHook};
-use sf_heat_bevy::{HeatPicture, HeatSource};
-use sf_interaction_bevy::sf_interaction::{TagId, VERB_RELIGHT, VERB_SNUFF};
-use sf_interaction_bevy::UseApproved;
-use sf_records::{RecordFormat, apply_record_file};
-use sf_script_bevy::sf_script::Handle as ScriptHandle;
-use sf_script_bevy::{Activated, PLAYER, ScriptsPlugin};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_world::{Level, Placement, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
-use sf_world_bevy::{ActivateCx, EndInputs, StreamingConfig, WorldOverlay};
+use ol_heat_bevy::{HeatPicture, HeatSource};
+use ol_interaction_bevy::ol_interaction::{TagId, VERB_RELIGHT, VERB_SNUFF};
+use ol_interaction_bevy::UseApproved;
+use ol_records::{RecordFormat, apply_record_file};
+use ol_script_bevy::ol_script::Handle as ScriptHandle;
+use ol_script_bevy::{Activated, PLAYER, ScriptsPlugin};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_world::{Level, Placement, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
+use ol_world_bevy::{ActivateCx, EndInputs, StreamingConfig, WorldOverlay};
 use tes3::esp::{Light, LightData, LightFlags};
 
 use super::*;
@@ -66,7 +66,7 @@ fn place(app: &mut App, records: &[Light], id: &str) -> Entity {
         id: FIRE,
         base: RecordRef::new("LIGH", id),
         model: None,
-        transform: sf_coords::WorldTransform::from_pos(WorldPos::ORIGIN),
+        transform: ol_coords::WorldTransform::from_pos(WorldPos::ORIGIN),
         class: PlacementClass::Light,
         flags: PlacementFlags::empty(),
     };

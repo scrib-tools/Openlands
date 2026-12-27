@@ -7,7 +7,7 @@
 //! `mw.interact.material.<m>.*` tunables ([`crate::tunables`], read through [`MaterialParams`]).
 //! The four breakable tags are [`crate::breakable::material`]'s, re-exported here.
 
-use sf_interaction::{Flammable, MaterialDef, TagId};
+use ol_interaction::{Flammable, MaterialDef, TagId};
 
 pub use crate::breakable::material::{CLAY, CLOTH, GLASS, WOOD};
 

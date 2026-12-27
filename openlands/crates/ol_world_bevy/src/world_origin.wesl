@@ -1,8 +1,8 @@
 // The floating origin of the active worldspace, for world-stable patterns.
-// See `sf_world_bevy::origin` (Rust) and docs/specs/world-coordinates.md.
+// See `ol_world_bevy::origin` (Rust) and docs/specs/world-coordinates.md.
 //
 // `rel` below is an origin-relative position: what world-space positions
-// derived from `GlobalTransform` hold in every superfargoth shader.
+// derived from `GlobalTransform` hold in every openlands shader.
 
 struct WorldOrigin {
     // The floating origin's grid cell (256 m cells).

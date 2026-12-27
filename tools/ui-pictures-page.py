@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The pictures of `ui_pictures` (bevyrrowind/crates/mw_boot_bevy/examples/ui_pictures.rs) as one self-contained page, before beside now.
+"""The pictures of `ui_pictures` (scrib/crates/mw_boot_bevy/examples/ui_pictures.rs) as one self-contained page, before beside now.
 
 python3 tools/ui-pictures-page.py <page.html> --now <folder>/quiet [--before <folder>/morrowind] [--note "<hash, date>"]
 

@@ -15,8 +15,8 @@ use bevy_mesh::Mesh3d;
 use bevy_mesh::skinning::SkinnedMesh;
 use bevy_pbr::{AtlasPointShadowMap, AtlasPointShadowReport};
 use bevy_transform::components::GlobalTransform;
-use sf_tunables::Type;
-use sf_tunables_bevy::Tunables;
+use ol_tunables::Type;
+use ol_tunables_bevy::Tunables;
 
 use crate::lamp_cache::LampShadowMobility;
 use crate::local_shadows::LocalShadowsStats;
@@ -71,7 +71,7 @@ fn caster(app: &mut App, at: Vec3) -> Entity {
         .id()
 }
 
-fn set<T: Type + Sync>(app: &mut App, def: &sf_tunables::Def<T>, value: T) {
+fn set<T: Type + Sync>(app: &mut App, def: &ol_tunables::Def<T>, value: T) {
     let mut tunables = app.world_mut().resource_mut::<Tunables>();
     let id = tunables.id_of(def).expect("registered");
     tunables.set(id.untyped(), value.to_value()).expect("value of the def's type");
@@ -101,8 +101,8 @@ fn room(v2: bool) -> Room {
     for e in statics {
         app.world_mut().entity_mut(e).insert(LampShadowMobility::Static);
     }
-    set(&mut app, &sf_sky::shadow_atlas::ENABLED, true);
-    set(&mut app, &sf_sky::local_shadows::V2, v2);
+    set(&mut app, &ol_sky::shadow_atlas::ENABLED, true);
+    set(&mut app, &ol_sky::local_shadows::V2, v2);
     Room { app, lamp, statics }
 }
 
@@ -153,7 +153,7 @@ fn live_draws(frames: &[(u8, u8)], face: usize) -> usize {
 fn the_face_limit_spreads_a_new_lamps_draws() {
     for (limit, most) in [(384, 2), (1, 1)] {
         let mut room = room(true);
-        set(&mut room.app, &sf_sky::local_shadows::STATIC_FACES_PER_FRAME, limit);
+        set(&mut room.app, &ol_sky::local_shadows::STATIC_FACES_PER_FRAME, limit);
         let mut seen = 0;
         for _ in 0..10 {
             room.run(1);
@@ -266,11 +266,11 @@ fn with_the_mover_redraw_off_nothing_is_drawn_for_who_walks() {
             })
             .collect()
     };
-    set(&mut room.app, &sf_sky::local_shadows::MOVER_REDRAW, false);
+    set(&mut room.app, &ol_sky::local_shadows::MOVER_REDRAW, false);
     let held = walk(&mut room);
     assert!(held[2..].iter().all(|(draw, _)| *draw == 0), "at most one last draw: {held:?}");
     assert!(room.map().live_rects[2].is_some() && room.map().live_rects[5].is_some(), "their shadows stay");
-    set(&mut room.app, &sf_sky::local_shadows::MOVER_REDRAW, true);
+    set(&mut room.app, &ol_sky::local_shadows::MOVER_REDRAW, true);
     let again = walk(&mut room);
     assert!(again[1..].iter().all(|drawn| *drawn == (0b10_0100, 0b10_0100)), "both, every frame: {again:?}");
     assert!(room.ready());
@@ -293,7 +293,7 @@ fn a_wall_behind_an_animated_npc_is_drawn_once_per_tile() {
     assert_eq!(static_draws(&entering, 0), 1, "the wall behind the NPC: {entering:?}");
     let near = side(&room, 0).expect("a static tile");
 
-    set(&mut room.app, &sf_sky::shadow_atlas::TEXELS_PER_PIXEL, 0.25);
+    set(&mut room.app, &ol_sky::shadow_atlas::TEXELS_PER_PIXEL, 0.25);
     let resized = room.run(60);
     assert!(side(&room, 3).is_some_and(|s| s < near), "a smaller tile: {:?}", side(&room, 3));
     assert_eq!(side(&room, 0), side(&room, 3), "the face with the NPC is resized too");
@@ -312,12 +312,12 @@ fn with_v2_off_nothing_of_this_module_runs() {
     assert_eq!(room.stats(), LocalShadowsStats::default(), "v2 off: no frame of it");
     assert!(room.app.world().get::<AtlasPointShadowMap>(room.lamp).is_some(), "the v1 lamp cache has the lamp");
 
-    set(&mut room.app, &sf_sky::local_shadows::V2, true);
+    set(&mut room.app, &ol_sky::local_shadows::V2, true);
     room.run(10);
     assert_eq!(room.stats().frame.lights, 1, "v2 on: it has the lamp");
     assert!(room.ready());
 
-    set(&mut room.app, &sf_sky::local_shadows::V2, false);
+    set(&mut room.app, &ol_sky::local_shadows::V2, false);
     room.run(1);
     assert_eq!(room.stats(), LocalShadowsStats::default(), "off again: stood down");
     room.run(10);
@@ -378,7 +378,7 @@ fn a_caster_spawned_next_to_a_carried_light_is_listed_and_a_far_one_is_not() {
 fn with_the_fixture_out_a_caster_close_to_the_lamp_casts_and_the_cage_does_not() {
     let mut room = room(true);
     let lamp = room.lamp;
-    set(&mut room.app, &sf_sky::shadow_atlas::TEXEL_BIAS, false); // the arm without the fixture out
+    set(&mut room.app, &ol_sky::shadow_atlas::TEXEL_BIAS, false); // the arm without the fixture out
     room.app.world_mut().get_mut::<PointLight>(lamp).expect("a light").shadow_map_near_z = 0.25;
     let fixture = room.app.world_mut().spawn(GlobalTransform::IDENTITY).id();
     let cage = caster(&mut room.app, Vec3::new(1.0, 0.0, 0.0));
@@ -391,10 +391,10 @@ fn with_the_fixture_out_a_caster_close_to_the_lamp_casts_and_the_cage_does_not()
     assert_eq!(room.app.world().get::<PointLight>(lamp).expect("a light").shadow_map_near_z, 0.25, "off: the spawn near plane");
     assert!(room.list(0).contains(&cage) && room.list(0).contains(&candle), "off: the cage casts: {:?}", room.list(0));
 
-    set(&mut room.app, &sf_sky::shadow_atlas::FIXTURE_OUT, true);
+    set(&mut room.app, &ol_sky::shadow_atlas::FIXTURE_OUT, true);
     room.run(6);
     let light = *room.app.world().get::<PointLight>(lamp).expect("a light");
-    assert_eq!((light.shadow_depth_bias, light.shadow_map_near_z), (spawn_bias, sf_sky::shadow_atlas::NEAR_M.default_value()), "meter bias kept, low near plane");
+    assert_eq!((light.shadow_depth_bias, light.shadow_map_near_z), (spawn_bias, ol_sky::shadow_atlas::NEAR_M.default_value()), "meter bias kept, low near plane");
     assert!(room.list(0).contains(&candle), "on: the close caster is listed: {:?}", room.list(0));
     assert!(!room.list(0).contains(&cage), "on: the lamp's own cage is out");
     assert!(room.ready());
@@ -484,14 +484,14 @@ fn the_shadow_lab_contact_corner_per_bias_arm() {
     let book = boxed(&mut app, Vec3::new(-0.2, 0.75, 58.125), Vec3::new(0.0, 0.79, 58.275));
     let bottle = boxed(&mut app, Vec3::new(0.025, 0.75, 58.015), Vec3::new(0.095, 1.0, 58.085));
     let torso = boxed(&mut app, Vec3::new(1.05, 0.85, 58.175), Vec3::new(1.5, 1.55, 58.425));
-    set(&mut app, &sf_sky::shadow_atlas::ENABLED, true);
-    set(&mut app, &sf_sky::local_shadows::V2, true);
+    set(&mut app, &ol_sky::shadow_atlas::ENABLED, true);
+    set(&mut app, &ol_sky::local_shadows::V2, true);
 
     let down = |app: &App, light: Entity| app.world().get::<CubemapVisibleEntities>(light).expect("a point light").get(3).entities.clone();
     let ready = |app: &App, light: Entity| app.world().get::<ShadowMapCached>(light).is_some_and(|c| c.ready);
     let near = |app: &App, light: Entity| app.world().get::<PointLight>(light).expect("a light").shadow_map_near_z;
-    for (texel, want_near) in [(false, 0.25), (true, sf_sky::shadow_atlas::NEAR_M.default_value())] {
-        set(&mut app, &sf_sky::shadow_atlas::TEXEL_BIAS, texel);
+    for (texel, want_near) in [(false, 0.25), (true, ol_sky::shadow_atlas::NEAR_M.default_value())] {
+        set(&mut app, &ol_sky::shadow_atlas::TEXEL_BIAS, texel);
         for _ in 0..8 {
             app.update();
         }

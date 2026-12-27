@@ -1,10 +1,10 @@
-//! Broken files of the human (`sf_damage`): the cooked model and every text a mod can put in its place, read and then used as the game
+//! Broken files of the human (`ol_damage`): the cooked model and every text a mod can put in its place, read and then used as the game
 //! uses them.
 
 use std::sync::Arc;
 
-use sf_damage::Broken;
-use sf_records::{RecordDb, RecordFormat, apply_record_file};
+use ol_damage::Broken;
+use ol_records::{RecordDb, RecordFormat, apply_record_file};
 
 use crate::faces::{Marks, register_face_kinds};
 use crate::fit::{GarmentFile, Paint, Wardrobe, Worn, bind, wear};
@@ -19,14 +19,14 @@ fn model() -> HumanModel {
     m.mirror = (0..u32::try_from(m.positions.len()).unwrap()).collect();
     m.mixes.push(Mix { name: "both".to_owned(), parts: m.shapes.iter().take(2).map(|s| (s.name.clone(), 0.5)).collect() });
     let twist = |name: &str, driver| Twist { name: name.to_owned(), follows: 1, driver, share: 0.5 };
-    let skin = m.skin.iter().map(|s| sf_model::SkinVertex { joints: [0; 4], ..*s }).collect();
+    let skin = m.skin.iter().map(|s| ol_model::SkinVertex { joints: [0; 4], ..*s }).collect();
     m.twists = Some(TwistRig { joints: vec![twist("a", None), twist("b", Some(2))], skin });
     m
 }
 
 /// A framework file without its comments: damage there would say nothing.
 fn framework(path: &str) -> String {
-    let text = sf_base::FRAMEWORK.read(path).unwrap();
+    let text = ol_base::FRAMEWORK.read(path).unwrap();
     text.lines().filter(|l| !l.trim_start().starts_with("//")).collect::<Vec<_>>().join("\n")
 }
 
@@ -153,7 +153,7 @@ fn records(bytes: &[u8]) -> Result<(), String> {
     }
 }
 
-/// As `sf_human_bevy` takes them: added to the model, then a person limited by them.
+/// As `ol_human_bevy` takes them: added to the model, then a person limited by them.
 fn some_sliders(bytes: &[u8]) -> Result<(), String> {
     let sliders = Sliders::from_text(text(bytes)?).map_err(|e| e.to_string())?;
     let mut m = crate::measures::tests::model();
@@ -200,25 +200,25 @@ fn broken(what: &'static str, cases: u64, seed: u64) -> Broken {
 }
 
 fn run_model(cases: u64, seed: u64) {
-    broken("sf_human model", cases, seed).bytes(&model().to_bytes().unwrap(), a_model);
+    broken("ol_human model", cases, seed).bytes(&model().to_bytes().unwrap(), a_model);
 }
 
 fn run_texts(times: u64, seed: u64) {
-    broken("sf_human look", 600 * times, seed).text(&framework(HumanLook::PATH), a_look);
-    broken("sf_human parts", 600 * times, seed).text(&framework(Parts::PATH), some_parts);
-    broken("sf_human joints", 600 * times, seed).text(&framework(JointMap::PATH), some_joints);
-    broken("sf_human marks", 300 * times, seed).text(MARKS, some_marks);
+    broken("ol_human look", 600 * times, seed).text(&framework(HumanLook::PATH), a_look);
+    broken("ol_human parts", 600 * times, seed).text(&framework(Parts::PATH), some_parts);
+    broken("ol_human joints", 600 * times, seed).text(&framework(JointMap::PATH), some_joints);
+    broken("ol_human marks", 300 * times, seed).text(MARKS, some_marks);
 }
 
 fn run_wardrobe(cases: u64, seed: u64) {
-    broken("sf_human wardrobe", cases, seed).text(&framework(Wardrobe::PATH), a_wardrobe);
+    broken("ol_human wardrobe", cases, seed).text(&framework(Wardrobe::PATH), a_wardrobe);
 }
 
 fn run_records(times: u64, seed: u64) {
-    broken("sf_human records", 200 * times, seed).text(&framework(HUMAN_RECORDS), records);
-    broken("sf_human races", 300 * times, seed).text(RACE, records);
-    broken("sf_human race rule", 200 * times, seed).text(&framework(RACE_RECORDS), records);
-    broken("sf_human sliders", 200 * times, seed).text(&sliders(), some_sliders);
+    broken("ol_human records", 200 * times, seed).text(&framework(HUMAN_RECORDS), records);
+    broken("ol_human races", 300 * times, seed).text(RACE, records);
+    broken("ol_human race rule", 200 * times, seed).text(&framework(RACE_RECORDS), records);
+    broken("ol_human sliders", 200 * times, seed).text(&sliders(), some_sliders);
 }
 
 #[test]
@@ -228,7 +228,7 @@ fn a_broken_model_is_an_error() {
 
 #[test]
 fn a_broken_garment_is_an_error() {
-    broken("sf_human garment", 150, 1).bytes(&garment().to_bytes().unwrap(), a_garment);
+    broken("ol_human garment", 150, 1).bytes(&garment().to_bytes().unwrap(), a_garment);
 }
 
 #[test]

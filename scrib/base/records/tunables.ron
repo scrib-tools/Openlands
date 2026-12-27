@@ -1,4 +1,4 @@
-// Bevyrrowind's values over framework defaults (builtin mod `mw`, `sf.tunable` records at the `Mod`
+// Scrib's values over framework defaults (builtin mod `mw`, `sf.tunable` records at the `Mod`
 // layer; tunables spec "Names and the split"): the framework keeps its generic default, the game
 // says why it differs. A mod overrides one with its own record of the same id.
 [
@@ -99,7 +99,7 @@
     value: "16",
     source: "guess: OpenMW's marker search walks doors with no cap (worldimp.cpp 3191-3245); a cap of 16 is a guess (framework default 8)",
   )),
-  // What offers a ready level-up (superfargoth/docs/specs/stats.md "Level-up offer"): the game keeps the modern way;
+  // What offers a ready level-up (openlands/docs/specs/stats.md "Level-up offer"): the game keeps the modern way;
   // the classic one (Morrowind: only after sleeping) is these two rows flipped: menu "false", sleep "true".
   define(kind: "sf.tunable", id: "level.offer.menu", value: (
     value: "true",

@@ -1,4 +1,4 @@
-// sf_water_bevy: the ocean's FFT cascades (water.md "Simulation"), two fused dispatches per frame:
+// ol_water_bevy: the ocean's FFT cascades (water.md "Simulation"), two fused dispatches per frame:
 // `fft_rows` evolves h0 to t (height, choppy displacement, slopes, displacement derivatives,
 // packed as 4 complex signals per texel) straight into workgroup memory and runs the inverse FFT
 // along each row; `fft_cols` runs it along each column and assembles the textures from workgroup
@@ -6,7 +6,7 @@
 // bandwidth-bound). Radix-2 Cooley-Tukey in workgroup memory, one line per workgroup; the grid
 // size `n` (128 or 256), the cascade count and a skipped cascade are uniforms, so quality
 // tiers and amortisation need no recompile. Conventions match the CPU twin
-// (`sf_water::CascadeTwin`): f(x) = sum F(k) e^{ik.x}, h~ = h0 e^{-iwt} + conj(h0(-k)) e^{iwt}
+// (`ol_water::CascadeTwin`): f(x) = sum F(k) e^{ik.x}, h~ = h0 e^{-iwt} + conj(h0(-k)) e^{iwt}
 // (each component e^{i(k.x - wt)} runs along +k, downwind, as Swash's `windwaves.wgsl`),
 // D~ = lambda i k^ h~, w rounded to whole cycles per repeat period. Wave model after Tessendorf
 // 2001 and bevy-aqua (MIT OR Apache-2.0).

@@ -11,10 +11,10 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, LazyLock, Mutex, OnceLock};
 
 use mw_install::MorrowindInstall;
-use sf_anim_bevy::AnimAsset;
-use sf_bake::{Manifest, Store};
-use sf_records::RecordDb;
-use sf_vfs::Vfs;
+use ol_anim_bevy::AnimAsset;
+use ol_bake::{Manifest, Store};
+use ol_records::RecordDb;
+use ol_vfs::Vfs;
 
 /// The install's files and records (no mods).
 pub struct Vanilla {
@@ -51,7 +51,7 @@ static GAME: LazyLock<Option<Vanilla>> = LazyLock::new(|| {
     let install = INSTALL.as_ref()?;
     // Not `mw_boot_bevy::load`: that keeps this machine's profile for the whole process, and the menu tests beside the
     // levels would run on its key bindings.
-    let loaded = mw_boot_bevy::mods::open(install, true).expect("the game's mods").load(&sf_script_bevy::sf_script::API_VERSION);
+    let loaded = mw_boot_bevy::mods::open(install, true).expect("the game's mods").load(&ol_script_bevy::ol_script::API_VERSION);
     Some(Vanilla { vfs: loaded.vfs, db: Arc::new(loaded.records) })
 });
 
@@ -67,10 +67,10 @@ pub fn install() -> Option<&'static MorrowindInstall> {
     skipping(INSTALL.as_ref(), "no Morrowind install detected")
 }
 
-/// The last bake of the install: `None` (printed) without an install or a bake (run `bevyrrowind bake`).
+/// The last bake of the install: `None` (printed) without an install or a bake (run `scrib bake`).
 pub fn bake() -> Option<&'static Baked> {
     install()?;
-    skipping(BAKE.as_ref(), "no bake for this install (run `bevyrrowind bake`)")
+    skipping(BAKE.as_ref(), "no bake for this install (run `scrib bake`)")
 }
 
 /// The install's VFS and records.
@@ -195,7 +195,7 @@ fn bake_body(skeleton: &str) -> Option<Arc<AnimAsset>> {
         return None;
     };
     let sources = Arc::new(AnimSources::local());
-    // No library folder (a worktree without its `animation packs`; point `BEVYRROWIND_ANIM_SOURCES` at one): the use
+    // No library folder (a worktree without its `animation packs`; point `SCRIB_ANIM_SOURCES` at one): the use
     // clips would bake as missing and every use run untimed, so skip rather than prove nothing.
     if !sources.dir.is_dir() {
         println!("SKIPPED: no animation library at {} (set {})", sources.dir.display(), mw_bake::sources::LIBRARY_ENV);
@@ -204,7 +204,7 @@ fn bake_body(skeleton: &str) -> Option<Arc<AnimAsset>> {
     let vfs = with_graphs()?.vfs.clone();
     let files = match HUMANOID_SETS.iter().find(|s| s.skeleton == skeleton) {
         Some(set) => set.animations.iter().map(|f| (*f).to_owned()).collect(),
-        None => mw_graphs::creature_animations(skeleton.trim_start_matches("meshes/"), true, |p| sf_vfs::VfsPath::new(p).is_ok_and(|p| vfs.contains(&p))).1,
+        None => mw_graphs::creature_animations(skeleton.trim_start_matches("meshes/"), true, |p| ol_vfs::VfsPath::new(p).is_ok_and(|p| vfs.contains(&p))).1,
     };
     let mut sets = ActorSets::default();
     let s = ActorAnimSet {
@@ -218,7 +218,7 @@ fn bake_body(skeleton: &str) -> Option<Arc<AnimAsset>> {
     sets.sets.insert(s.skeleton.clone(), s);
     let memo = std::env::temp_dir().join("scrib-held-real-filehash.memo");
     let inputs = Arc::new(mw_bake::VfsInputs::new(vfs, install, memo).with_anim_sources(sources.clone()));
-    let mut baker = sf_bake::Baker::new(store.clone(), inputs);
+    let mut baker = ol_bake::Baker::new(store.clone(), inputs);
     let report = bake_animation(&mut baker, &sets, &sources);
     assert!(report.failures.is_empty(), "{:?}", report.failures);
     let a = AnimLibrary::new(store, baker.manifest()).load(skeleton, Template::Humanoid.path()).expect("the humanoid graph is baked");

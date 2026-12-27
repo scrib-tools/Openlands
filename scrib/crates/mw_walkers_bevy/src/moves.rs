@@ -1,19 +1,19 @@
 //! Which moves a walker may make on a navmesh link (nav.md "Links"): the `sf.ai.moves_of` row of its record
-//! (`bevyrrowind/base/records/moves.ron`, keys [`mw_ai::moves`]), less a mantle or vault its own body has no
+//! (`scrib/base/records/moves.ron`, keys [`mw_ai::moves`]), less a mantle or vault its own body has no
 //! root-motion clip for. [`crate::walkers`] puts them in the corridor's filter at spawn; reloaded records
 //! ([`load`]) and move rules reach everybody already there.
 
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;
 use bevy_log::warn;
-use sf_action::{ObstacleClass, Owner, Phase, ProbeNeed, RuleSet};
-use sf_action_bevy::ActionRules;
-use sf_ai::MovesOf;
-use sf_anim_bevy::{AnimAsset, Animator};
-use sf_character_bevy::{Character, CharacterBody};
-use sf_nav::LinkLimits;
-use sf_nav_bevy::{NavCorridor, NavSystems};
-use sf_records::{RecordDb, RecordId};
+use ol_action::{ObstacleClass, Owner, Phase, ProbeNeed, RuleSet};
+use ol_action_bevy::ActionRules;
+use ol_ai::MovesOf;
+use ol_anim_bevy::{AnimAsset, Animator};
+use ol_character_bevy::{Character, CharacterBody};
+use ol_nav::LinkLimits;
+use ol_nav_bevy::{NavCorridor, NavSystems};
+use ol_records::{RecordDb, RecordId};
 use tes3::esp::{Creature, CreatureFlags, Npc};
 
 use crate::walkers::WalkerContent;

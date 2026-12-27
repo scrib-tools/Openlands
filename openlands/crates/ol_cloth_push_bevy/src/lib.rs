@@ -1,4 +1,4 @@
-//! What of a running game pushes the cloth near the camera (`docs/specs/cloth.md` slice 7). `sf_cloth_bevy` knows a ball and a capsule and
+//! What of a running game pushes the cloth near the camera (`docs/specs/cloth.md` slice 7). `ol_cloth_bevy` knows a ball and a capsule and
 //! nobody who has one; this plugin tells it of what the engine moves, whatever game it is:
 //!
 //! - **People and creatures** ([`CharacterCapsule`], [`Mover`]): the capsule they stand in, as a [`ClothPusher`] on their root, which is drawn
@@ -22,16 +22,16 @@ use bevy_app::{App, FixedUpdate, Plugin, PostUpdate};
 use bevy_ecs::prelude::*;
 use bevy_math::Vec3;
 use bevy_time::{Fixed, Time};
-use sf_cloth_bevy::sf_cloth;
-use sf_cloth_bevy::{ClothPusher, ClothPushes, ClothSystems, NearCloths};
-use sf_combat_bevy::CombatSystems;
-use sf_combat_bevy::projectile::{ProjectileEnded, ProjectileSpawned, Projectiles};
-use sf_combat_bevy::swing_path::{BladeSwept, SwingPathSystems};
-use sf_controller_bevy::{Dormant, Mover};
-use sf_coords::WorldPos;
-use sf_physics_bevy::sf_physics::BodyId;
-use sf_physics_bevy::{CharacterCapsule, Physics, PhysicsSystems};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_cloth_bevy::ol_cloth;
+use ol_cloth_bevy::{ClothPusher, ClothPushes, ClothSystems, NearCloths};
+use ol_combat_bevy::CombatSystems;
+use ol_combat_bevy::projectile::{ProjectileEnded, ProjectileSpawned, Projectiles};
+use ol_combat_bevy::swing_path::{BladeSwept, SwingPathSystems};
+use ol_controller_bevy::{Dormant, Mover};
+use ol_coords::WorldPos;
+use ol_physics_bevy::ol_physics::BodyId;
+use ol_physics_bevy::{CharacterCapsule, Physics, PhysicsSystems};
+use ol_tunables_bevy::TunablesAppExt;
 use track::Tracks;
 
 /// How firmly each kind pushes (`cloth.push.*`).
@@ -46,10 +46,10 @@ pub struct ClothPushSettings {
 impl Default for ClothPushSettings {
     fn default() -> Self {
         Self {
-            bodies: sf_cloth::PUSH_BODIES.default_value(),
-            flying: sf_cloth::PUSH_FLYING.default_value(),
-            blades: sf_cloth::PUSH_BLADES.default_value(),
-            loose: sf_cloth::PUSH_LOOSE.default_value(),
+            bodies: ol_cloth::PUSH_BODIES.default_value(),
+            flying: ol_cloth::PUSH_FLYING.default_value(),
+            blades: ol_cloth::PUSH_BLADES.default_value(),
+            loose: ol_cloth::PUSH_LOOSE.default_value(),
         }
     }
 }
@@ -75,17 +75,17 @@ struct Ours;
 #[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct ClothPushSystems;
 
-/// See the crate. After `sf_cloth_bevy::ClothPlugin`; what of a fight or of the physics the app does not have pushes nothing.
+/// See the crate. After `ol_cloth_bevy::ClothPlugin`; what of a fight or of the physics the app does not have pushes nothing.
 pub struct ClothPushPlugin;
 
 impl Plugin for ClothPushPlugin {
     fn build(&self, app: &mut App) {
         use ClothPushSettings as S;
         app.init_resource::<S>().init_resource::<Ways>().add_message::<ProjectileSpawned>().add_message::<ProjectileEnded>().add_message::<BladeSwept>();
-        let _bound = app.add_tunable(&sf_cloth::PUSH_BODIES).bind_resource(|s: &mut S, v| s.bodies = v);
-        let _bound = app.add_tunable(&sf_cloth::PUSH_FLYING).bind_resource(|s: &mut S, v| s.flying = v);
-        let _bound = app.add_tunable(&sf_cloth::PUSH_BLADES).bind_resource(|s: &mut S, v| s.blades = v);
-        let _bound = app.add_tunable(&sf_cloth::PUSH_LOOSE).bind_resource(|s: &mut S, v| s.loose = v);
+        let _bound = app.add_tunable(&ol_cloth::PUSH_BODIES).bind_resource(|s: &mut S, v| s.bodies = v);
+        let _bound = app.add_tunable(&ol_cloth::PUSH_FLYING).bind_resource(|s: &mut S, v| s.flying = v);
+        let _bound = app.add_tunable(&ol_cloth::PUSH_BLADES).bind_resource(|s: &mut S, v| s.blades = v);
+        let _bound = app.add_tunable(&ol_cloth::PUSH_LOOSE).bind_resource(|s: &mut S, v| s.loose = v);
         app.configure_sets(PostUpdate, ClothPushSystems.after(ClothSystems::Hang).before(ClothSystems::Near))
             .add_systems(
                 FixedUpdate,

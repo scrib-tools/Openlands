@@ -11,8 +11,8 @@
 //! a foliage flag read in the depth shader): no material flag in Bevy's shadow pass, full roof
 //! resolution, and the layer reads leaf cover as a plain fraction.
 //!
-//! Render side: two extra views of Bevy's own shadow pass (`sf_sky_bevy::sun_view`), owned by
-//! a [`DepthViewAnchor`](sf_sky_bevy::sun_view::DepthViewAnchor) of this plugin, not by the
+//! Render side: two extra views of Bevy's own shadow pass (`ol_sky_bevy::sun_view`), owned by
+//! a [`DepthViewAnchor`](ol_sky_bevy::sun_view::DepthViewAnchor) of this plugin, not by the
 //! sun: they redraw at night and whatever the sky does with its shadows (W2b; W2 rode the sun
 //! and kept a stale map while it had none). The views are vertical and world-stable, unlike
 //! the precipitation map, which follows the wind and would move wet patches as it turns.
@@ -26,7 +26,7 @@
 //! The static scene's batches cast too (BG-276): one `GpuBatchedMesh3d` entity each, marked
 //! [`IndexedCasterBatch`], without `Mesh3d` or bounds, so every batch of the camera's layers is
 //! listed and the GPU culls its instances. They draw their finest level in both maps (the scene
-//! resolves no LOD yet, `sf_scene::M1_LEVEL`). A cell that commits or streams out reports
+//! resolves no LOD yet, `ol_scene::M1_LEVEL`). A cell that commits or streams out reports
 //! [`StaticCastersChanged`], which redraws the maps its box meets.
 //!
 //! Redrawn ([`ShelterTrigger`]) when the camera moved 16 m horizontally or 8 m vertically,
@@ -69,7 +69,7 @@
 //! raised cover stands out to the near-field handoff, but the near maps know shelter only within
 //! ±64 m, so a tree 70-360 m out had full raised snow under it until the near map reached it. Now
 //! a second pair of maps, the same capture over ±512 m at 1 m texels ([`ShelterFarSettings`],
-//! `sf_surface::view::ShelterLevel::far`), knows it out there, as a stable shadow cascade: its
+//! `ol_surface::view::ShelterLevel::far`), knows it out there, as a stable shadow cascade: its
 //! centre snaps to its own world texel grid, every caster draws at the level it shows at a fixed
 //! coarser distance (150 m, [`crate::SHELTER_FAR_LOD_DISTANCE_M`]; still a near level, never a
 //! proxy), and it redraws when the camera moved 64 m or casters streamed in (at most every 120
@@ -94,9 +94,9 @@ use bevy_render::render_resource::{Extent3d, TextureDimension, TextureFormat, Te
 use bevy_render::sync_world::{MainEntity, RenderEntity};
 use bevy_time::{Real, Time};
 use bevy_transform::components::GlobalTransform;
-use sf_diag_bevy::DiagCounters;
-use sf_sky_bevy::sun_view::{Capture, IndexedCasterBatch, StaticCastersChanged, SunViewReport, SunViewRequest, SunViewSource, ViewPart};
-use sf_surface::view::{
+use ol_diag_bevy::DiagCounters;
+use ol_sky_bevy::sun_view::{Capture, IndexedCasterBatch, StaticCastersChanged, SunViewReport, SunViewRequest, SunViewSource, ViewPart};
+use ol_surface::view::{
     DebugView, ExposureClock, ExposureMode, ExposurePass, NEAR_LEVEL, SHELTER_LEAF_PASS, SHELTER_SIZE, ShelterLevel,
     ShelterTrigger, outer_uv_map,
 };
@@ -209,7 +209,7 @@ pub(crate) fn shelter_image() -> Image {
 #[derive(Default)]
 pub(crate) struct LevelState {
     trigger: ShelterTrigger,
-    origin: Option<sf_coords::WorldPos>,
+    origin: Option<ol_coords::WorldPos>,
     /// Which exposure pass runs (`crate::exposure`), and the held map's world texel.
     clock: ExposureClock,
     /// The requested redraw's world texel and clip, until it was drawn and the pack and the
@@ -298,7 +298,7 @@ pub const SHELTER_LOD_DISTANCE_M: f32 = 0.0;
 /// levels at the fixed `lod_distance`: Bevy's own rule (`VisibilityRange::is_visible_at_all`)
 /// at that distance, whatever the caster's, the camera's or the map centre's position, as the
 /// GPU does for these views (`RenderViewLodDistances`). Shared with the precipitation map's
-/// twin (`sf_precip_bevy::occlusion::lod_casts`).
+/// twin (`ol_precip_bevy::occlusion::lod_casts`).
 pub(crate) fn lod_casts(range: Option<&VisibilityRange>, lod_distance: f32) -> bool {
     range.is_none_or(|r| r.is_visible_at_all(lod_distance))
 }
@@ -387,7 +387,7 @@ pub(crate) fn level_frame(
     state: &mut LevelState,
     level: &ShelterLevel,
     test: f32,
-    origin: sf_coords::WorldPos,
+    origin: ol_coords::WorldPos,
     camera: Option<Vec3>,
     drawable: bool,
     dt: f32,
@@ -653,7 +653,7 @@ pub(crate) fn update_shelter(
 /// frame's shelter and canopy casters (both levels) are visible to a view (the maps), so Bevy
 /// extracts them even when no camera or light frustum holds them. The lists hold only each
 /// caster's level at the map's fixed LOD distance ([`split_casters`]), whatever the camera sees.
-/// The precipitation map's twin is `sf_precip_bevy::occlusion::mark_casters_visible`.
+/// The precipitation map's twin is `ol_precip_bevy::occlusion::mark_casters_visible`.
 #[allow(clippy::needless_pass_by_value)]
 pub(crate) fn mark_casters_visible(
     shelter: Res<ShelterFrame>,
@@ -681,7 +681,7 @@ pub(crate) fn shelter_handle(images: &mut Assets<Image>) -> Handle<Image> {
 /// Spawns the views' anchor.
 pub(crate) fn spawn_anchor(commands: &mut Commands) {
     let e = commands
-        .spawn(sf_sky_bevy::sun_view::depth_view_anchor())
+        .spawn(ol_sky_bevy::sun_view::depth_view_anchor())
         .id();
     commands.insert_resource(ShelterAnchor(e));
 }

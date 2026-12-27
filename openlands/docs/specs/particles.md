@@ -1,7 +1,7 @@
 # Particle effects from text files (CHAIN-2b)
 
 Slices 2-6 built, off. (D) = the agents' choice, owner to confirm. `H/` = `bevy_hanabi-0.20.0/src/`, `W/` =
-`sf_water_fx_bevy/src/`, `R/` = `mw_rpg_bevy/src/cast/`. Presentation only.
+`ol_water_fx_bevy/src/`, `R/` = `mw_rpg_bevy/src/cast/`. Presentation only.
 
 ## Owner
 2026-12-25: flames and smoke "should look realistic". 2026-12-26: of the sheets "very very... crude"; flames with depth chosen from a page of four ways, the cost to be
@@ -34,7 +34,7 @@ measured, white-hot or orange to be seen first (section "Flames with depth").
 **Owner**, 2026-12-25, 11:55: "flames and smoke and so on should look realistic yes. right now it looks like shit". That fixes the design (no page of options): the noise-eaten
 cards of 2026-12-24 give way to pictures of a simulated fire.
 - **Reuse check.** Sheets of others: none with motion vectors and a licence we could open. [MotionFrame](https://github.com/aki-null/MotionFrame) (GPL-3.0) guesses ways from
-  finished pictures; we have the fluid's own velocity, which is exact. hanabi's `FlipbookModifier` has neither ways nor sides. So: `superfargoth/tools/fluid_sheet` (Python,
+  finished pictures; we have the fluid's own velocity, which is exact. hanabi's `FlipbookModifier` has neither ways nor sides. So: `openlands/tools/fluid_sheet` (Python,
   one file; what it simulates is a JSON file each) and one word in our own card shader.
 - **Word** `flipbook: (columns: 8, rows: 8, per_s: 30, motion: 0.1, lit: false)` with `texture`; not with `erode`. `per_s: 0` or absent: once over its life. `motion` is printed by the tool.
 - **Sheet**: linear numbers. Page 1: R light, G cover, B and A the way to the next frame. Page 2 (`lit`): light from the right, the left, above, below.
@@ -76,7 +76,7 @@ splash's crown (built, next section). (3) Lamp and flame from one signal, a clos
 (4) Lamps on falling rain from the view's clusters (bound for the fragment stage only, `vendor/bevy_pbr/src/render/mesh_view_bindings.rs:276`). (5) Cost: `ab fx.flame.volume` and
 `sweep fx.flame.steps`, near one torch, a campfire that fills the view, the hundred; then the far pictures or not.
 
-**Tests** (slice 1): `sf_fx` `a_volume_stays_where_it_stands`; `flame_tests.rs`: the switch changes what is drawn and back; on the real renderer (CPU adapters too): something glows inside the
+**Tests** (slice 1): `ol_fx` `a_volume_stays_where_it_stands`; `flame_tests.rs`: the switch changes what is drawn and back; on the real renderer (CPU adapters too): something glows inside the
 box and nothing outside it, a solid in the middle hides the far half, two places differ, a view from right above still shows it; it is there however the eye turns and with fewer particles asked for; carried, it is never out.
 
 **What answers which fault.** BG-608 not bright: slice 1 (`on_screen`), 3 (lamps for the hundred). BG-609 see-through: slice 1 (`thick`), 2 (smoke). BG-610 all alike: slice 1 (noise from the
@@ -99,10 +99,10 @@ place). BG-611 the round splash: slice 2. BG-612 rain takes no lamp light: slice
   ToyShop's "cheapest first", `fire-2026-12-26.md`). So the view's light clusters, bound for pixels only, need no patch. Slice 4 is thereby built.
 - **Tunables** (Effects, live, `Guess`): `fx.coronet.size`, `fx.coronet.opacity`.
 - **Limits**: the same crown on dry stone, mud and water film; droplets are born on their own, not from a crown's jets.
-- **Tests**: `sf_fx` `a_coronet_stands_alone`; `coronet_tests.rs` on a card: it stands on its foot along the way it left, a ring from above; what lands by a lamp is lit, what is far from it not.
+- **Tests**: `ol_fx` `a_coronet_stands_alone`; `coronet_tests.rs` on a card: it stands on its foot along the way it left, a ring from above; what lands by a lamp is lit, what is far from it not.
 
 ## File
-(D) Own RON, record kind `sf.fx.effect` (readable, patchable), a file each in `records/fx/` (`sf_mods/src/adapter.rs:149`).
+(D) Own RON, record kind `sf.fx.effect` (readable, patchable), a file each in `records/fx/` (`ol_mods/src/adapter.rs:149`).
 ```ron
 [define(kind: "sf.fx.effect", id: "ember_puff", value: (max_distance_m: 60, emitters: [(
   spawn: Burst(40), // Rate(per_s) | PerMetre(n)
@@ -121,16 +121,16 @@ place). BG-611 the round splash: slice 2. BG-612 rain takes no lamp light: slice
 - Built 2026-12-24, optional, absent = the same shader as before: `erode: (cell_m: 0.1, rise_m_s: 1.5, bend: 0.3, feather: 0.2)`, `core: (r, g, b)`,
   `cover: 0.3`; `facing: Upright, tall: 2.0, lean: 0.05`. Their numbers are particle attributes, not constants in the shader: seats of one instance
   differ in size, `core` takes light and tint, and a saved number needs no new pipeline.
-- A wrong record is an error at its line, the rest apply (`sf_mods/src/native.rs:14`). `EffectDef::check`
+- A wrong record is an error at its line, the rest apply (`ol_mods/src/native.rs:14`). `EffectDef::check`
   refuses NaN, negatives (gravity apart: smoke rises), no emitters, > 4 keys, capacity > 4096: `error!`, skipped. A bad reload keeps the last good one.
 - Numbers are effect properties; only blend, facing, texture or not, a rich card or not, and capacity class (64, 512, 4096) pick an `EffectAsset`: a
   new file rarely compiles a shader. `texture` = an asset server path. `soft_m`: metres over which a card fades before what is solid
   (`SceneDepth`, a shader of its own).
 
 ## Crates
-- `sf_fx` (Bevy-free): `EffectDef`, `Emission::tick(def, amount, dt, moved_m)`, `Budget`, `Library`, `register_kinds`, `TUNABLES`. `sf_fx_bevy`: `FxPlugin`, pool, shaders.
-- **Shared** in `sf_render_order_bevy`: `light.rs` (`light_of`, `light_pairs`, `view_ambient`, `LightTransmittance`) and
-  `particle_fog_text`, which `sf_water_fx_bevy` uses too. `Add` takes the
+- `ol_fx` (Bevy-free): `EffectDef`, `Emission::tick(def, amount, dt, moved_m)`, `Budget`, `Library`, `register_kinds`, `TUNABLES`. `ol_fx_bevy`: `FxPlugin`, pool, shaders.
+- **Shared** in `ol_render_order_bevy`: `light.rs` (`light_of`, `light_pairs`, `view_ambient`, `LightTransmittance`) and
+  `particle_fog_text`, which `ol_water_fx_bevy` uses too. `Add` takes the
   transmittance only.
 - `mw_fx_bevy`: `GameFxPlugin`, `FxLibrary` from the loaded records, then `LiveRecords`.
 
@@ -140,7 +140,7 @@ enum FxRequest { Play(PlayFx), Stop(FxKey) } // the one Message; FxKey(u64), the
 struct PlayFx { effect: RecordId, at: FxPlace, dir: Vec3, tint: Vec3, size: f32, key: Option<FxKey> }
 enum FxPlace { World(WorldPos), Follow { entity: Entity, offset: Vec3 } }
 ```
-`sf_fx`, feature `bevy`: who asks needs only that (no hanabi).
+`ol_fx`, feature `bevy`: who asks needs only that (no hanabi).
 Emission stops on `Stop` or with the followed entity; particles live on. A key asked again stops what it named. One queue keeps a
 frame's order. `Rate` or `PerMetre` at `World` without a key: refused, logged. `size` scales cards, shape and speeds.
 
@@ -165,26 +165,26 @@ Tunables (`Group::Effects`, Live, `Guess`): `fx.enabled` true (master; owner 202
 `fx.max_instances` 64, `fx.max_particles` 20000, `fx.anchor_reach_m` 500, `fx.sky_fill` 0.25, `fx.share_m` 12.
 
 ## Who asks
-Kinds in `sf_fx`; no own record = id `default`.
+Kinds in `ol_fx`; no own record = id `default`.
 - **`sf.fx.spell`** (built, `R/fx.rs`), id = magic effect key as in `projectiles.ron`: `cast`, `trail`, `burst`, `hit`; per field own,
   else default; `"none"` = nothing. Tint = its colour. (D) Cast also on a fizzle, not a refusal: OpenMW plays it before the roll
   (`character.cpp:1590`, roll `spellcasting.cpp:343`). (D) Struck body: burst and hit; OpenMW: hit alone without an area
   (`:51`). Hit: `Applied.class` cast, power, item.
 - **`sf.combat.hit_feel`** (built, `mw_player_bevy/src/hit_feel.rs`): row per class, tier, material; `vfx` = effect id. From
   `HitLanded`, feel on or off. Guard: its weapon's type; creature: blood type.
-- **`sf.fx.surface`** (built, `sf_combat_bevy/src/swing_world.rs`), id = surface name (`SurfaceNames`): `hit`. A ray a tick, body axis to
+- **`sf.fx.surface`** (built, `ol_combat_bevy/src/swing_world.rs`), id = surface name (`SurfaceNames`): `hit`. A ray a tick, body axis to
   tip; once a swing, none after a body. Baked statics, terrain: `default` (unnamed). A breakable: by
   its material's name (`BlowLanded`), and not as a wall as well.
 - **`sf.fx.water`** (built, `mw_environment_bevy/src/water_fx.rs`), id `default`: `splash: [(from_j, effect)]`, `max_size`; ½mv², highest
   step. Size `(E/from_j)^¼`: the hollow costs π/4·ρgR⁴. Things: `EnteredWater`, once per floater, all its mass; people:
   the dry-to-wet edge, the last dry fall. Speed: the lesser of its own and that against the surface. Its `wade`: legs that go through water
-  (`sf_water_fx_bevy/src/wading.rs`, fed by `mw_environment_bevy/src/wading.rs`).
+  (`ol_water_fx_bevy/src/wading.rs`, fed by `mw_environment_bevy/src/wading.rs`).
 
 ## Rain on the ground (built 2026-12-24, off; nobody has seen it)
 
-**Do the falling drops move to hanabi? No.** They are closed-form in the vertex shader (`sf_precip_bevy/src/shaders/precip.wesl`): no memory, no
+**Do the falling drops move to hanabi? No.** They are closed-form in the vertex shader (`ol_precip_bevy/src/shaders/precip.wesl`): no memory, no
 compute pass, no birth or death, and they already read the occlusion map. hanabi would add an init and an update pass to draw the same.
-**Splashes, drips and mist do go on `sf_fx`**: their look belongs in a file. An earlier handoff doubted that a birth can read the map. It can: hanabi
+**Splashes, drips and mist do go on `ol_fx`**: their look belongs in a file. An earlier handoff doubted that a birth can read the map. It can: hanabi
 0.20.0 gives all passes the effect's pictures (depth ones only on paper: point 2) ([changelog](https://github.com/djeedai/bevy_hanabi/blob/v0.20.0/CHANGELOG.md), "from all
 passes", `SlotDimension::DepthD2`; bound for compute in its `src/render/property.rs`). Read in its source, not run yet.
 
@@ -195,10 +195,10 @@ rings into the wet surface itself, a hashed grid with a time step per cell
 hides rain under roofs with a depth map from above, 256 texels ([precipitationocclusion.cpp](https://github.com/OpenMW/openmw/blob/master/apps/openmw/mwrender/precipitationocclusion.cpp)).
 Tatarchuk 2006, Lagarde 2012 and fxguide on Remember Me could not be opened from the cloud (hosts blocked): not cited.
 
-1. **`Shape::Landing { half_m, on: Ground | Water | Edge | UnderEdge, angle_deg }`** in `sf_fx`: born where what falls from the sky lands, within `half_m` of the place, leaving
+1. **`Shape::Landing { half_m, on: Ground | Water | Edge | UnderEdge, angle_deg }`** in `ol_fx`: born where what falls from the sky lands, within `half_m` of the place, leaving
    along the surface's normal. As many at each distance from the place (radius = `half_m` x random), so that most are near the eye.
-2. **The resource `Landing`** (`sf_render_order_bevy/src/landing.rs`): the map, its matrix, the water's height, written by `sf_precip_bevy`. So `sf_fx_bevy` knows no rain, and
-   `sf_precip_bevy` no hanabi. hanabi 0.20's `DepthD2` slot writes invalid WGSL (`texture_depth_2d<f32>`, `H/lib.rs:855`): the map is copied into an `Rg16Float` picture, once
+2. **The resource `Landing`** (`ol_render_order_bevy/src/landing.rs`): the map, its matrix, the water's height, written by `ol_precip_bevy`. So `ol_fx_bevy` knows no rain, and
+   `ol_precip_bevy` no hanabi. hanabi 0.20's `DepthD2` slot writes invalid WGSL (`texture_depth_2d<f32>`, `H/lib.rs:855`): the map is copied into an `Rg16Float` picture, once
    a redraw and only while such an effect runs; the depth in two halves, since one half float is 8 cm wrong over 160 m. The matrix goes to the anchor's space with `WindOrigin`.
 3. **Birth** (`Variant::lands`, `Lands`: four more properties, `shaders/landing_init.wgsl`): a random texel in the map's plane, its depth back to a place; normal and height
    from the neighbour texels nearer in height. None within 0.5 m on an axis (a leaf, a twig): nothing is born. `Water`: the ray meets the floor first. `Edge`: up to
@@ -207,7 +207,7 @@ Tatarchuk 2006, Lagarde 2012 and fxguide on Remember Me could not be opened from
 4. **The map lags a frame** (simulated before the shadow pass draws): no births until matrix and origin were the same for two frames (`HeldMap`).
 5. **Bodies that move leave the map**: it is redrawn every 6 m, so splashes would stand in the air where somebody was. Skinned meshes by themselves; what a body wears or
    holds, loose items and debris by `NoPrecipOcclusion` (`mw_exterior_bevy/src/shelter_casters.rs`). Doors and arrows in flight stay in it until the next redraw.
-6. **How much:** `FxRequest::Amount(FxKey, f32)` (built), times a running stream's births (`Emission::tick` takes an amount already). `sf_weather_bevy/src/landing.rs` plays the effects a
+6. **How much:** `FxRequest::Amount(FxKey, f32)` (built), times a running stream's births (`Emission::tick` takes an amount already). `ol_weather_bevy/src/landing.rs` plays the effects a
    precipitation kind names, following the eye, by that kind's intensity: `PrecipKind` has `effects: [(effect, from, full)]` in place of its unused `splash`. Only while `Precip::enabled`
    (roofless interiors, under water: none), behind `weather.precip.landing` (off) and `fx.enabled`.
 7. **Files:** `rain_splash`, `rain_water`, `rain_drip` with `rain_drip_splash`, `rain_mist` (wide `Lit` cards, `soft_m`, wind, from heavy rain on). Snow and ash name none.
@@ -228,4 +228,4 @@ Tatarchuk 2006, Lagarde 2012 and fxguide on Remember Me could not be opened from
 
 ## Owner
 2026-12-25, 11:55, on the flames and smoke in the game (Morrowind's flat sprites), as passed on in `docs/briefs/lanes/touch.md` (branch `claude/orders`): "flames and smoke and so on should look realistic
-yes. right now it looks like shit". Nobody has judged the new ones yet: `level-fire` in the game, `cargo run -p sf_sample fire` without it.
+yes. right now it looks like shit". Nobody has judged the new ones yet: `level-fire` in the game, `cargo run -p ol_sample fire` without it.

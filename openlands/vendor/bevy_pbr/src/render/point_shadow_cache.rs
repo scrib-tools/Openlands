@@ -1,5 +1,5 @@
-//! superfargoth patch (own, CW-4: lamp shadow cache), ROADMAP 1.25 CW-4 slice S2.
-//! Spec: `superfargoth/docs/specs/lamp-shadow-cache.md` ("Design" 3, "S2 as built").
+//! openlands patch (own, CW-4: lamp shadow cache), ROADMAP 1.25 CW-4 slice S2.
+//! Spec: `openlands/docs/specs/lamp-shadow-cache.md` ("Design" 3, "S2 as built").
 //!
 //! The mechanism that lets a host keep a point light's static shadow depth across frames and
 //! draw only what changed. It separates "this lamp samples a shadow cube" from "these cube
@@ -87,7 +87,7 @@ pub enum CachedPointShadowCopy {
 }
 
 /// Main-world component on a `PointLight` entity: the lamp's shadow cube is managed by a host
-/// cache (S3: `sf_sky_bevy::lamp_cache`). Keep `PointLight::shadow_maps_enabled = false` on such
+/// cache (S3: `ol_sky_bevy::lamp_cache`). Keep `PointLight::shadow_maps_enabled = false` on such
 /// a lamp; it is shaded as shadowed while the component is present. Masks are over cube faces,
 /// bit `i` = face `i` in [`CUBE_MAP_FACES`] order (the shadow views' `subview_index`).
 ///
@@ -368,7 +368,7 @@ pub(crate) struct CachedLightInputs<'a> {
     pub texture: &'a CachedTexture,
     pub map_size: u32,
     pub gpu_mode: GpuPreprocessingMode,
-    // superfargoth patch (own, CW-13a: batched point shadow pass)
+    // openlands patch (own, CW-13a: batched point shadow pass)
     pub use_batched: bool,
 }
 
@@ -612,7 +612,7 @@ impl PointShadowCachePrepare<'_, '_> {
                     inputs.light_render_layers.clone(),
                     state,
                 ));
-                // superfargoth patch (own, CW-13a: batched point shadow pass)
+                // openlands patch (own, CW-13a: batched point shadow pass)
                 if inputs.use_batched {
                     commands.entity(view_entity).insert(BatchedShadowView);
                 } else {
@@ -674,7 +674,7 @@ pub struct PointShadowCacheSkip<'w, 's> {
     pending: Res<'w, PendingShadowQueues>,
     feedback: Option<Res<'w, PointShadowCacheFeedback>>,
     stats: ResMut<'w, PointShadowCacheStats>,
-    // superfargoth patch (own, SH-44: truthful shadow completeness)
+    // openlands patch (own, SH-44: truthful shadow completeness)
     preprocess: (
         Option<Res<'w, crate::PreprocessPipelines>>,
         Res<'w, bevy_render::batching::gpu_preprocessing::GpuPreprocessingSupport>,

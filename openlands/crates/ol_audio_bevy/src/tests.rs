@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use bevy_app::App;
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
-use sf_audio::SoundFile;
+use ol_audio::SoundFile;
 
 use super::*;
 
@@ -18,7 +18,7 @@ fn app() -> App {
     let mut app = App::new();
     app.add_plugins(TimePlugin)
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(500)))
-        .add_plugins(SfAudioPlugin { bank, playback: false, vfs: None });
+        .add_plugins(OlAudioPlugin { bank, playback: false, vfs: None });
     app.update();
     app
 }
@@ -111,7 +111,7 @@ fn play(app: &mut App, cue: &str, at: SoundAt) {
 #[test]
 fn cues_pick_variants_cap_instances_and_cull_by_distance() {
     let mut app = app();
-    let mut group = sf_audio::SoundGroup::of([id("rain"), id("storm")]);
+    let mut group = ol_audio::SoundGroup::of([id("rain"), id("storm")]);
     group.attenuation = Some(Attenuation::new(1.0, 10.0));
     group.max_instances = 2;
     app.world_mut().resource_mut::<AudioCues>().0.insert(id("step"), group);
@@ -138,11 +138,11 @@ fn cues_pick_variants_cap_instances_and_cull_by_distance() {
 #[test]
 fn a_line_out_of_earshot_starts_silent() {
     let mut app = app();
-    let mut group = sf_audio::SoundGroup::of([id("rain")]);
+    let mut group = ol_audio::SoundGroup::of([id("rain")]);
     (group.attenuation, group.bus) = (Some(Attenuation::new(1.0, 10.0)), Bus::Voice);
     app.world_mut().resource_mut::<AudioCues>().0.insert(id("line"), group);
-    app.world_mut().resource_mut::<AudioDucking>().0.add_rule(sf_audio::DuckRule {
-        trigger: sf_audio::DuckTrigger::Bus(Bus::Voice),
+    app.world_mut().resource_mut::<AudioDucking>().0.add_rule(ol_audio::DuckRule {
+        trigger: ol_audio::DuckTrigger::Bus(Bus::Voice),
         target: Bus::Music,
         depth_db: 8.0,
         attack_s: 0.25,
@@ -175,7 +175,7 @@ fn a_line_out_of_earshot_starts_silent() {
 fn voice_gain_follows_the_distance_curve() {
     let mixer = Mixer::default();
     let v = Voice { sound: id("x"), bus: Bus::Sfx, base: 0.5, level: 1.0, target: 1.0, looping: false };
-    let s = SpatialVoice(Attenuation { min_m: 1.0, max_m: 11.0, rolloff: sf_audio::Rolloff::Linear });
+    let s = SpatialVoice(Attenuation { min_m: 1.0, max_m: 11.0, rolloff: ol_audio::Rolloff::Linear });
     let ear = Some(Vec3::ZERO);
     assert!((voice_gain(&mixer, &v, None, ear) - 0.5).abs() < 1e-6);
     assert!((voice_gain(&mixer, &v, Some((&s, Vec3::new(6.0, 0.0, 0.0))), ear) - 0.25).abs() < 1e-6);
@@ -189,7 +189,7 @@ fn ambience_beds_follow_layers_and_the_door() {
     let mut app = app();
     app.world_mut().resource_mut::<AmbienceLoops>().0.set_layer(
         "cell",
-        vec![(id("rain"), 1.0, sf_audio::Space::Outdoor), (id("storm"), 0.5, sf_audio::Space::Indoor)],
+        vec![(id("rain"), 1.0, ol_audio::Space::Outdoor), (id("storm"), 0.5, ol_audio::Space::Indoor)],
     );
     app.update();
     assert_eq!(events(&mut app), vec![AudioEvent::LoopStart { sound: id("rain"), target: 1.0 }]);
@@ -242,7 +242,7 @@ fn one_shot_sets_draw_on_the_ambience_bus_outdoors() {
 }
 
 fn contact(body: u64, speed: f32, slide: f32, at: [f32; 3]) -> ContactSound {
-    ContactSound(sf_audio::ContactSample { bodies: [Some(body), None], surfaces: [1, 0], impulse: speed * 0.3, speed, slide, at })
+    ContactSound(ol_audio::ContactSample { bodies: [Some(body), None], surfaces: [1, 0], impulse: speed * 0.3, speed, slide, at })
 }
 
 #[test]
@@ -251,7 +251,7 @@ fn contacts_play_hits_scaled_by_speed_and_slide_loops_that_follow() {
     app.world_mut().resource_mut::<ContactAudio>().0.map.insert(
         Some(1),
         None,
-        sf_audio::ImpactCues::impact(0.0, id("thunder")).with_slide(id("rain")),
+        ol_audio::ImpactCues::impact(0.0, id("thunder")).with_slide(id("rain")),
     );
     // A hard hit and a soft one, two bodies: both play, the soft one quieter.
     app.world_mut().write_message(contact(1, 6.0, 0.0, [1.0, 0.0, 0.0]));
@@ -294,8 +294,8 @@ fn volumes_reach_the_mixer_and_voices() {
     }
     app.update();
     let mixer = app.world().resource::<AudioMixer>().0.clone();
-    assert!((mixer.bus_gain(Bus::Ambience) - sf_audio::slider_to_gain(0.5)).abs() < 1e-7);
-    assert!((mixer.bus_gain(Bus::Weather) - sf_audio::slider_to_gain(0.5)).abs() < 1e-7, "weather under ambience");
+    assert!((mixer.bus_gain(Bus::Ambience) - ol_audio::slider_to_gain(0.5)).abs() < 1e-7);
+    assert!((mixer.bus_gain(Bus::Weather) - ol_audio::slider_to_gain(0.5)).abs() < 1e-7, "weather under ambience");
     assert!(mixer.bus_gain(Bus::Music) <= 0.0);
     assert!((mixer.bus_gain(Bus::Sfx) - 1.0).abs() < 1e-7);
 }
@@ -303,8 +303,8 @@ fn volumes_reach_the_mixer_and_voices() {
 #[test]
 fn speech_ducks_the_music_bus_and_releases() {
     let mut app = app();
-    app.world_mut().resource_mut::<AudioDucking>().0.add_rule(sf_audio::DuckRule {
-        trigger: sf_audio::DuckTrigger::Bus(Bus::Voice),
+    app.world_mut().resource_mut::<AudioDucking>().0.add_rule(ol_audio::DuckRule {
+        trigger: ol_audio::DuckTrigger::Bus(Bus::Voice),
         target: Bus::Music,
         depth_db: 8.0,
         attack_s: 0.25,
@@ -319,11 +319,11 @@ fn speech_ducks_the_music_bus_and_releases() {
         .spawn(Voice { sound: id("rain"), bus: Bus::Voice, base: 1.0, level: 1.0, target: 1.0, looping: false })
         .id();
     app.update();
-    assert!((music(&app) - sf_audio::db_to_gain(-8.0)).abs() < 1e-6, "{}", music(&app));
+    assert!((music(&app) - ol_audio::db_to_gain(-8.0)).abs() < 1e-6, "{}", music(&app));
     // The line ends: released over 1 s (two frames).
     app.world_mut().despawn(line);
     app.update();
-    assert!((music(&app) - sf_audio::db_to_gain(-4.0)).abs() < 1e-5, "{}", music(&app));
+    assert!((music(&app) - ol_audio::db_to_gain(-4.0)).abs() < 1e-5, "{}", music(&app));
     app.update();
     assert!((music(&app) - 1.0).abs() < 1e-7);
 }
@@ -332,7 +332,7 @@ fn speech_ducks_the_music_bus_and_releases() {
 #[test]
 fn a_bounce_sounds_again_after_the_cooldown() {
     let mut app = app();
-    app.world_mut().resource_mut::<ContactAudio>().0.map.insert(None, None, sf_audio::ImpactCues::impact(0.0, id("thunder")));
+    app.world_mut().resource_mut::<ContactAudio>().0.map.insert(None, None, ol_audio::ImpactCues::impact(0.0, id("thunder")));
     app.world_mut().resource_mut::<ContactAudio>().0.params.cooldown_s = 1.2;
     let mut hit = |silent: usize| {
         for _ in 0..silent {
@@ -349,14 +349,14 @@ fn a_bounce_sounds_again_after_the_cooldown() {
 /// What the player sets reaches the impacts: louder things only, and how many of them.
 #[test]
 fn overrides_reach_the_impacts() {
-    use sf_tunables_bevy::{SetBy, SetTunable};
+    use ol_tunables_bevy::{SetBy, SetTunable};
     let mut app = App::new();
     let bank = SoundBank([(id("thunder"), SoundFile { path: "thunder.wav".into(), volume: 0.5 })].into());
-    app.add_plugins((TimePlugin, sf_tunables_bevy::TunablesPlugin))
+    app.add_plugins((TimePlugin, ol_tunables_bevy::TunablesPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(500)))
-        .add_plugins(SfAudioPlugin { bank, playback: false, vfs: None });
+        .add_plugins(OlAudioPlugin { bank, playback: false, vfs: None });
     app.update();
-    app.world_mut().resource_mut::<ContactAudio>().0.map.insert(None, None, sf_audio::ImpactCues::impact(0.0, id("thunder")));
+    app.world_mut().resource_mut::<ContactAudio>().0.map.insert(None, None, ol_audio::ImpactCues::impact(0.0, id("thunder")));
     let heard = |app: &mut App, first: u64| {
         for body in first..first + 4 {
             app.world_mut().write_message(contact(body, 2.0, 0.0, [0.0; 3]));

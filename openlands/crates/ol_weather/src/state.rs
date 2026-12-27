@@ -15,7 +15,7 @@
 use serde::{Deserialize, Serialize};
 use smallvec::SmallVec;
 
-use sf_records::RecordId;
+use ol_records::RecordId;
 
 use crate::book::{BookClimate, Clock, ClimateIx, PresetIx, WeatherBook};
 use crate::hash::{self, salt};

@@ -1,11 +1,11 @@
-//! Broken manifests, profiles, archives and mod folders (`sf_damage`).
+//! Broken manifests, profiles, archives and mod folders (`ol_damage`).
 
 use std::fs;
 use std::path::Path;
 
 use semver::Version;
-use sf_damage::Broken;
-use sf_records::RecordId;
+use ol_damage::Broken;
+use ol_records::RecordId;
 
 use crate::archive::unpack_up_to;
 use crate::tests_archive::{LAMP, lamp_7z, lamp_rars, zip};
@@ -24,8 +24,8 @@ fn read(bytes: &[u8], name: &str, load: impl Fn(&Path) -> Result<(), String>) ->
 
 fn run(cases: u64, seed: u64) {
     let broken = |name| Broken::new(name).seed(seed).cases(cases);
-    broken("sf_mods: manifest").text(MANIFEST, |b| read(b, "mod.toml", |p| ModManifest::load_dir(p.parent().unwrap()).map(drop).map_err(|e| e.to_string())));
-    broken("sf_mods: profile").text(PROFILE, |b| read(b, "x.toml", |p| Profile::load(p).map(drop).map_err(|e| e.to_string())));
+    broken("ol_mods: manifest").text(MANIFEST, |b| read(b, "mod.toml", |p| ModManifest::load_dir(p.parent().unwrap()).map(drop).map_err(|e| e.to_string())));
+    broken("ol_mods: profile").text(PROFILE, |b| read(b, "x.toml", |p| Profile::load(p).map(drop).map_err(|e| e.to_string())));
 }
 
 #[test]
@@ -58,16 +58,16 @@ fn a_zip() -> Vec<u8> {
 }
 
 fn zips(cases: u64, seed: u64) {
-    Broken::new("sf_mods: zip").seed(seed).cases(cases).bytes(&a_zip(), |b| unpacked(b, "lamp.zip"));
+    Broken::new("ol_mods: zip").seed(seed).cases(cases).bytes(&a_zip(), |b| unpacked(b, "lamp.zip"));
 }
 
 fn sevens(cases: u64, seed: u64) {
-    Broken::new("sf_mods: 7z").seed(seed).cases(cases).bytes(&lamp_7z(), |b| unpacked(b, "lamp.7z"));
+    Broken::new("ol_mods: 7z").seed(seed).cases(cases).bytes(&lamp_7z(), |b| unpacked(b, "lamp.7z"));
 }
 
 fn rars(cases: u64, seed: u64) {
     for packed in lamp_rars() {
-        Broken::new("sf_mods: rar").seed(seed).cases(cases).bytes(&packed, |b| unpacked(b, "lamp.rar"));
+        Broken::new("ol_mods: rar").seed(seed).cases(cases).bytes(&packed, |b| unpacked(b, "lamp.rar"));
     }
 }
 
@@ -135,7 +135,7 @@ impl ContentAdapter for Lamps {
     fn name(&self) -> &'static str {
         "lamps"
     }
-    fn register_kinds(&self, db: &mut sf_records::RecordDb) {
+    fn register_kinds(&self, db: &mut ol_records::RecordDb) {
         db.register_serde::<f32>("lamp").unwrap();
     }
 }

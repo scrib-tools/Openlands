@@ -6,11 +6,11 @@ use bevy_ecs::prelude::*;
 use bevy_math::{Quat, Vec3};
 use bevy_transform::TransformPlugin;
 use bevy_transform::components::{GlobalTransform, Transform};
-use sf_combat::lodge::{FLESH_M, MAX_LODGED, MAX_LODGED_PER_BODY, OFF_AXIS};
-use sf_combat::projectile::{InBody, Impacts, Launch, ProjectileSpec, Touch};
-use sf_combat::{GuardResult, HurtLimb, HurtSet, Shot, ShotPower, closest_on_segment};
-use sf_coords::WorldPos;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_combat::lodge::{FLESH_M, MAX_LODGED, MAX_LODGED_PER_BODY, OFF_AXIS};
+use ol_combat::projectile::{InBody, Impacts, Launch, ProjectileSpec, Touch};
+use ol_combat::{GuardResult, HurtLimb, HurtSet, Shot, ShotPower, closest_on_segment};
+use ol_coords::WorldPos;
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use crate::lodge::*;
 use crate::projectile::*;
@@ -66,7 +66,7 @@ fn hang(mut commands: Commands, mut host: ResMut<Host>, mut taken: MessageReader
 
 fn app() -> App {
     let mut app = app_with(&SHEET.replace("moves: {", DRAW));
-    app.add_plugins((TunablesPlugin, TransformPlugin, SfProjectilePlugin::<Flat>::default()))
+    app.add_plugins((TunablesPlugin, TransformPlugin, OlProjectilePlugin::<Flat>::default()))
         .init_resource::<Host>()
         .add_systems(FixedUpdate, land.after(CombatSystems::Delivery).before(CombatSystems::Apply))
         .add_systems(FixedUpdate, guard.after(CombatSystems::Step).before(CombatSystems::Apply))
@@ -339,7 +339,7 @@ fn a_flight_whose_hit_never_comes_is_forgotten_past_the_cap() {
     shoot(&mut app, 0, DEPTH, 1.1, 0.0);
     let (ended, mut struck) = (host(&app).ended[0].ended, Struck::default());
     for token in 0..9 {
-        struck.keep(&sf_combat::projectile::Ended { token, ..ended }, Some(who), 4);
+        struck.keep(&ol_combat::projectile::Ended { token, ..ended }, Some(who), 4);
     }
     assert_eq!(struck.waiting().collect::<Vec<_>>(), [5, 6, 7, 8]);
 }

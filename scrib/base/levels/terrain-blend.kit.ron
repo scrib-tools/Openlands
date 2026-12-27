@@ -1,4 +1,4 @@
-// Object-terrain blending check (scene `terrain-blend`, its `kit:`; test-scene-kit.md; superfargoth terrain.md "Object-terrain blending").
+// Object-terrain blending check (scene `terrain-blend`, its `kit:`; test-scene-kit.md; openlands terrain.md "Object-terrain blending").
 // No keys: Insert (pad L3+R3) opens the panel. One switch on `terrain.blend.enabled` (the live arm is named in its line) and the
 // sliders of the blend's band, noise and reach; all `terrain.blend.*` tunables of the game's catalog.
 Kit(

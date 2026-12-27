@@ -9,12 +9,12 @@
 //! not chased), then goes back. Only movesets whose sheet has a `lean` do ([`LeanDef`]): the rig has to be able to show it
 //! (an `AimPitch` in its graph).
 //!
-//! A swing whose command says how high it goes ([`sf_action::Command::swing_pitch`]: a player in first person) takes that
+//! A swing whose command says how high it goes ([`ol_action::Command::swing_pitch`]: a player in first person) takes that
 //! instead of a solved angle, and follows it to the end of the last window: the player aims, nothing is held.
 
 use glam::{Quat, Vec3};
 use serde::{Deserialize, Serialize};
-use sf_tunables::{Def, Net, Source, Unit, def};
+use ol_tunables::{Def, Net, Source, Unit, def};
 
 pub const ENABLED: Def<bool> = def!(bool "combat.lean.enabled" = true)
     .help("A swing at a lower or higher target leans the body and the blade toward it")
@@ -36,7 +36,7 @@ pub struct LeanRules {
     pub rate: f32,
     /// Toward a target ([`ENABLED`]).
     pub to_target: bool,
-    /// Where a command points its swing ([`sf_action::Command::swing_pitch`], [`VIEW_PITCH`]).
+    /// Where a command points its swing ([`ol_action::Command::swing_pitch`], [`VIEW_PITCH`]).
     pub by_view: bool,
 }
 

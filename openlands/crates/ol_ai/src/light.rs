@@ -25,7 +25,7 @@
 //! result is always finite, in 0..1.
 
 use serde::{Deserialize, Serialize};
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 use crate::ids::StatId;
 
@@ -36,8 +36,8 @@ pub const VISIBILITY_MODIFIERS_CAPACITY: usize = 4;
 // tunables: const (capacity: ai.md caps light_rays at 4; the tunable is LightConfig.light_rays)
 pub const MAX_LIGHT_RAYS: usize = 4;
 
-/// The target's posture as the eye sees it (crime.md `DetectionRules` reads it; `sf_ai` assigns
-/// no concealment to it, `sf_crime`'s `StandardDetection` does).
+/// The target's posture as the eye sees it (crime.md `DetectionRules` reads it; `ol_ai` assigns
+/// no concealment to it, `ol_crime`'s `StandardDetection` does).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Stance {
     #[default]
@@ -47,7 +47,7 @@ pub enum Stance {
 }
 
 /// What a target looks like to an observer this check (ai.md "Sight gain"; crime.md
-/// `DetectIn.factors`). The game's `DetectionRules::concealment` turns it into a number; `sf_ai`
+/// `DetectIn.factors`). The game's `DetectionRules::concealment` turns it into a number; `ol_ai`
 /// never interprets `modifiers`.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct VisibilityFactors {
@@ -116,7 +116,7 @@ pub struct LightSource {
     pub on: bool,
 }
 
-/// Light exposure tunables (`ai.perception.*`, bound in `sf_ai_bevy`; ai.md "Tunables" table).
+/// Light exposure tunables (`ai.perception.*`, bound in `ol_ai_bevy`; ai.md "Tunables" table).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct LightConfig {
     /// Sources farther than this are not considered, meters (range 1-60).
@@ -134,15 +134,15 @@ pub struct LightConfig {
 impl Default for LightConfig {
     fn default() -> Self {
         Self {
-            // tunables: const (bound from ai.perception.light_search_m in sf_ai_bevy; ai.md table)
+            // tunables: const (bound from ai.perception.light_search_m in ol_ai_bevy; ai.md table)
             light_search_m: 15.0,
-            // tunables: const (bound from ai.perception.light_rays in sf_ai_bevy; ai.md table)
+            // tunables: const (bound from ai.perception.light_rays in ol_ai_bevy; ai.md table)
             light_rays: 2,
-            // tunables: const (bound from ai.perception.dark_threshold in sf_ai_bevy; ai.md table)
+            // tunables: const (bound from ai.perception.dark_threshold in ol_ai_bevy; ai.md table)
             dark_threshold: 0.15,
-            // tunables: const (bound from ai.perception.roof_sky_mul in sf_ai_bevy; Guess: indirect skylight under an open-sided roof)
+            // tunables: const (bound from ai.perception.roof_sky_mul in ol_ai_bevy; Guess: indirect skylight under an open-sided roof)
             roof_sky_mul: 0.25,
-            // tunables: const (bound from ai.perception.light_falloff_exp in sf_ai_bevy; Guess, UE4/Frostbite window uses 4)
+            // tunables: const (bound from ai.perception.light_falloff_exp in ol_ai_bevy; Guess, UE4/Frostbite window uses 4)
             light_falloff_exp: 2.0,
         }
     }

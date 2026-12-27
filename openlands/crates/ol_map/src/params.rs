@@ -1,7 +1,7 @@
 //! The tunables the map core reads (map.md "Budgets and tunables"); the bake, compass and guide
 //! rows wait for the slices that read them.
 
-use sf_tunables::{AnyDef, Def, Lifetime, Net, RegisterError, Scope, Source, Tunables, Type, Unit, def};
+use ol_tunables::{AnyDef, Def, Lifetime, Net, RegisterError, Scope, Source, Tunables, Type, Unit, def};
 
 /// Metadata every gameplay tunable of the core shares.
 const fn gameplay<T: Type>(d: Def<T>, source: Source) -> Def<T> {

@@ -6,7 +6,7 @@
 use std::path::Path;
 
 use serde_reflection::{Samples, Tracer, TracerConfig};
-use sf_records::RecordId;
+use ol_records::RecordId;
 use smallvec::smallvec;
 
 use crate::*;
@@ -553,17 +553,17 @@ fn load_reports_dropped_and_missing_keys() {
 }
 
 /// The saved shape of [`SheetSave`] (wired into `sf.character` v3 in S8). Bless a new golden with
-/// `SF_SAVE_BLESS=1`; a changed shape needs a save-section version bump, never a re-bless.
+/// `OL_SAVE_BLESS=1`; a changed shape needs a save-section version bump, never a re-bless.
 #[test]
 fn sheet_save_shape_matches_its_golden() {
     let mut tracer = Tracer::new(TracerConfig::default());
     let samples = Samples::new();
     tracer.trace_type::<SheetSave>(&samples).unwrap();
     let text = serde_json::to_string_pretty(&tracer.registry().unwrap()).unwrap() + "\n";
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/shapes/sf_stats.SheetSave.v1.json");
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/shapes/ol_stats.SheetSave.v1.json");
     match std::fs::read_to_string(&path) {
         Ok(golden) if golden == text => {}
-        _ if std::env::var_os("SF_SAVE_BLESS").is_some() => {
+        _ if std::env::var_os("OL_SAVE_BLESS").is_some() => {
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
             std::fs::write(&path, text).unwrap();
         }

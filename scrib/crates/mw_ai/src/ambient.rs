@@ -1,4 +1,4 @@
-//! Morrowind's free-time rules (`superfargoth/docs/specs/ai-freetime.md` sections 3-4, slice
+//! Morrowind's free-time rules (`openlands/docs/specs/ai-freetime.md` sections 3-4, slice
 //! `AI27d`): who goes for cover in a storm, which interiors are public, and the
 //! [`AmbientRules`] the game installs in Modern.
 //!
@@ -22,9 +22,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use sf_ai::{ActorKey, AmbientRules, NightEdges};
-use sf_records::{RecordDb, RecordId, SourceId};
-use sf_world::{PlacementId, WorldspaceId};
+use ol_ai::{ActorKey, AmbientRules, NightEdges};
+use ol_records::{RecordDb, RecordId, SourceId};
+use ol_world::{PlacementId, WorldspaceId};
 use tes3::esp::{Cell, Npc, NpcFlags, ServiceFlags};
 
 use crate::wander::Wander;

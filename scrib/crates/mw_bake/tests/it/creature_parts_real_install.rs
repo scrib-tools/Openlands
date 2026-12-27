@@ -15,10 +15,10 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use mw_anim::effects::{self, Channel, Effect};
 use mw_install::MorrowindInstall;
 use mw_nif::anim::Target;
-use sf_anim::{AnimImporter, AnimSource};
-use sf_model::{CookSettings, Cooked};
-use sf_records::RecordDb;
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim::{AnimImporter, AnimSource};
+use ol_model::{CookSettings, Cooked};
+use ol_records::RecordDb;
+use ol_vfs::{Vfs, VfsPath};
 use tes3::esp::Creature;
 
 /// One file's clips as the bake imports them (`.kf` with its `x<model>.nif` companion).
@@ -125,7 +125,7 @@ fn every_creature_shows_all_its_geometry_when_idle() {
         source_total += source;
 
         // The cooked rig: every rendered shape keeps its triangles at LOD0.
-        let Ok(Cooked::Skinned(rig)) = sf_model::cook_rig(&model, &CookSettings::default()) else {
+        let Ok(Cooked::Skinned(rig)) = ol_model::cook_rig(&model, &CookSettings::default()) else {
             rig_losses.push(format!("{path}: no rig"));
             continue;
         };
@@ -155,7 +155,7 @@ fn every_creature_shows_all_its_geometry_when_idle() {
             clip_cache.entry(f.clone()).or_insert_with(|| import(&vfs, f));
         }
         let sources: Vec<(&String, &AnimSource)> = files.iter().filter_map(|f| clip_cache[f].as_ref().map(|s| (f, s))).collect();
-        let mut playable: BTreeMap<String, (&String, &sf_anim::SourceClip)> = BTreeMap::new();
+        let mut playable: BTreeMap<String, (&String, &ol_anim::SourceClip)> = BTreeMap::new();
         for (f, s) in &sources {
             for c in &s.clips {
                 playable.entry(c.name.to_ascii_lowercase()).or_insert((f, c));

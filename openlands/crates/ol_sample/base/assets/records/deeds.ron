@@ -1,5 +1,5 @@
-// What people remember of the player, and what they say of it (superfargoth/docs/specs/ai-memory.md, dialogue-recall.md). Try it: `cargo run -p
-// sf_sample gossip`. One more deed is one more `sf.ai.fact_kind`, its name as `deed` of a creature, and its lines.
+// What people remember of the player, and what they say of it (openlands/docs/specs/ai-memory.md, dialogue-recall.md). Try it: `cargo run -p
+// ol_sample gossip`. One more deed is one more `sf.ai.fact_kind`, its name as `deed` of a creature, and its lines.
 //   shareable       whether people pass it on; `max_hops`: through how many mouths at most (`ai.gossip.*` tunables: how fast).
 //   salience        how much it is worth telling, 0 to 1; `half_life_days`: until it is worth half as much, then it is forgotten.
 // A line's concept is Named("talk.recall.<deed>"), said instead of a greeting. `voice: Some(Saw)`: only who saw it says it;

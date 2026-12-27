@@ -3,8 +3,8 @@
 use bevy_asset::AssetApp;
 use bevy_math::{Affine3A, Vec3};
 use bevy_transform::prelude::Transform;
-use sf_character_bevy::{ArmsTrail, CharacterBody, PartRole, RoleLayers, ShadowLayers, ViewRole, carry_pose, match_joints};
-use sf_console_bevy::sf_tunables_bevy::{SetBy, SetTunable, TunablesAppExt, TunablesPlugin};
+use ol_character_bevy::{ArmsTrail, CharacterBody, PartRole, RoleLayers, ShadowLayers, ViewRole, carry_pose, match_joints};
+use ol_console_bevy::ol_tunables_bevy::{SetBy, SetTunable, TunablesAppExt, TunablesPlugin};
 
 use super::*;
 use crate::tests::{self, Statics};
@@ -19,13 +19,13 @@ fn others_see_the_whole_body_and_only_the_owner_the_arms_across_view_switches() 
         app.add_plugins((
             bevy_asset::AssetPlugin::default(),
             TunablesPlugin,
-            sf_camera_bevy::SfCameraPlugin::<Statics>::default(),
-            sf_character_bevy::SfCharacterPlugin,
+            ol_camera_bevy::OlCameraPlugin::<Statics>::default(),
+            ol_character_bevy::OlCharacterPlugin,
         ))
         .init_asset::<bevy_mesh::Mesh>()
         .init_asset::<bevy_pbr::StandardMaterial>()
         .init_asset::<bevy_mesh::skinning::SkinnedMeshInverseBindposes>()
-        .register_tunables(sf_camera::eye::TUNABLES);
+        .register_tunables(ol_camera::eye::TUNABLES);
         crate::avatar::add_first_person(app);
         add(app);
     });
@@ -117,7 +117,7 @@ fn the_real_bodys_joints_are_carried_over_exactly() {
     a.drive.velocity = Vec3::Z * 4.5;
     let (mut out, mut worst, mut shared) = (Vec::new(), 0.0f32, 0);
     for _ in 0..90 {
-        a.update(1.0 / 60.0, sf_anim_bevy::AnimTier::A0);
+        a.update(1.0 / 60.0, ol_anim_bevy::AnimTier::A0);
         let mut drawn: Vec<Affine3A> = Vec::new();
         for j in 0..body.skeleton.len() {
             let local = a.output.pose.get(j).to_affine();

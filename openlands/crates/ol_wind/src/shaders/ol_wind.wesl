@@ -13,7 +13,7 @@
 //     }
 //
 // `rel` is an origin-relative world position (meters). The CPU twin is
-// `sf_wind::WindFrame` (`src/frame.rs`, `src/field.rs`); keep both in step,
+// `ol_wind::WindFrame` (`src/frame.rs`, `src/field.rs`); keep both in step,
 // `tests/wgsl_twin.rs` runs this file on the GPU and compares (1e-4).
 //
 // Gust field after the owner's Megalophobia `assets/shaders/grass_wind.wgsl`

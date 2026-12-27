@@ -1,6 +1,6 @@
 [package]
-name = "sf_ui_bevy"
-description = "Thin Bevy plugin for sf_ui: screen-stack input router over bevy_enhanced_input contexts, rebindable UI actions over the sf_ui keymap, keybind capture, layer-aware directional navigation, last-used device and glyphs (ui.md); text measurement on bevy_text, book and scroll readers, message boxes and toasts (ui-text.md)"
+name = "ol_ui_bevy"
+description = "Thin Bevy plugin for ol_ui: screen-stack input router over bevy_enhanced_input contexts, rebindable UI actions over the ol_ui keymap, keybind capture, layer-aware directional navigation, last-used device and glyphs (ui.md); text measurement on bevy_text, book and scroll readers, message boxes and toasts (ui-text.md)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -37,12 +37,12 @@ bevy_ui_widgets.workspace = true
 # The window's arrival: the keyboard layout is read then (`device::read_key_names`); its mode and size (`display`).
 bevy_window.workspace = true
 log.workspace = true
-sf_mods.workspace = true
+ol_mods.workspace = true
 # Cue ids of the `ui.feel` rows.
-sf_records.workspace = true
+ol_records.workspace = true
 # `ui.hud.*` (`hud_layout.rs`).
-sf_tunables_bevy.workspace = true
-sf_ui.workspace = true
+ol_tunables_bevy.workspace = true
+ol_ui.workspace = true
 workspace-hack.workspace = true
 
 # The keyboard layout, for the key glyphs (`device::read_key_names`); already in the graph through the game's install.

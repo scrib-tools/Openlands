@@ -4,7 +4,7 @@
 //! position, the exposure *schedule* and the weather, never an adapted exposure.
 
 use serde::{Deserialize, Serialize};
-use sf_tunables::{AnyDef, Def, Group, Net, Scope, Source, Unit, def};
+use ol_tunables::{AnyDef, Def, Group, Net, Scope, Source, Unit, def};
 
 use crate::atmosphere::MediumScales;
 use crate::sky::{SkySettings, TRANSMITTANCE_SAMPLES, luminance};
@@ -71,7 +71,7 @@ pub const BREAKS: Def<bool> = def!(bool "sky.breaks.enabled" = true)
     .group(Group::Sky)
     .net(Net::Presentation);
 
-/// This module's tunables; `sf_sky_bevy`'s `SkyPlugin` binds them to its settings.
+/// This module's tunables; `ol_sky_bevy`'s `SkyPlugin` binds them to its settings.
 pub const TUNABLES: &[&dyn AnyDef] = &[&BREAKS, &TWILIGHT_STRENGTH, &TWILIGHT_HOLD, &TWILIGHT_END, &CLOUD_AMBIENT, &CLOUD_WEATHER_BRIGHTNESS];
 
 /// The dusk hold: between night and sunrise or sunset the camera closes with the sun schedule while

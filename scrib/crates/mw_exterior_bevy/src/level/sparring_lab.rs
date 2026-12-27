@@ -5,7 +5,7 @@
 //!
 //! - **Sword clips** (`clips`): the source the sword's Morrowind swings play (`mw_player_bevy::combat::ClipSource`:
 //!   AN34's per-phase retime, or the clips at their own speed); the sheet re-cooks on the spot.
-//! - **Hit feel** (`hit_feel`): hit-stop, shake, view kick, rumble (`sf_combat_bevy::HitFeelSettings`).
+//! - **Hit feel** (`hit_feel`): hit-stop, shake, view kick, rumble (`ol_combat_bevy::HitFeelSettings`).
 //! - **Tab** (the game's view key) flips third / first person; the `view` readout says which is live.
 //! - **Dummy armour** (`dummy_armour`) cycles the sparring dummy's armour for its poise pool (its own / bare / full
 //!   heavy) and **Poise pools** (`poise`) turns pools on and off for everyone (`mw_player_bevy::poise::PoiseOverride`;
@@ -26,8 +26,8 @@
 //!   fighters near the drawn sword (`mw_player_bevy::npc_fighters`): they flinch, fall to the armed knockdown blow
 //!   (which primes them too) and die; they never strike back.
 //! - **Hit shapes** (`hit_shapes`, also the dev key O, `mw_player_bevy::combat::GIZMOS_KEY`): the combat gizmos
-//!   (`sf_combat_bevy::CombatGizmos`: hurt shapes, the blade, each attacker's last swept blade); either way the toast
-//!   confirms it. Every whiff is one `combat whiff:` log line (`sf_combat_bevy`).
+//!   (`ol_combat_bevy::CombatGizmos`: hurt shapes, the blade, each attacker's last swept blade); either way the toast
+//!   confirms it. Every whiff is one `combat whiff:` log line (`ol_combat_bevy`).
 //! - The cook's tunables (`mw.combat.clips.*`, `.accent.*`) stay live in the console `set` and the dev tunables panel.
 
 use bevy::prelude::*;
@@ -35,9 +35,9 @@ use mw_player_bevy::combat::{ClipSource, CombatGizmos, CombatHudSettings, Combat
 use mw_player_bevy::dummy::{DummyBoss, KnockdownBlow, LethalNextHit};
 use mw_player_bevy::move_preview::{self, MovePreview, POSE_MOVES};
 use mw_player_bevy::poise::{DummyOutfit, DummyPoise, PlayerArmour, PlayerLoad, PoiseOverride};
-use sf_action::LoadClass;
-use sf_scenekit_bevy::sf_scenekit::{KitValue, on_off};
-use sf_scenekit_bevy::KitAppExt;
+use ol_action::LoadClass;
+use ol_scenekit_bevy::ol_scenekit::{KitValue, on_off};
+use ol_scenekit_bevy::KitAppExt;
 
 /// The level's name: the gate's rows run in it.
 pub const LEVEL: &str = "sparring";
@@ -192,7 +192,7 @@ pub fn hit_shapes_label(on: bool) -> String {
 
 /// The dev key O flips the gizmos outside the kit: the toast confirms it as the row does.
 #[allow(clippy::needless_pass_by_value)] // system parameters
-fn confirm_hit_shapes(gizmos: Res<CombatGizmos>, time: Res<Time<Real>>, toast: Option<ResMut<sf_scenekit_bevy::KitToast>>, mut last: Local<Option<bool>>) {
+fn confirm_hit_shapes(gizmos: Res<CombatGizmos>, time: Res<Time<Real>>, toast: Option<ResMut<ol_scenekit_bevy::KitToast>>, mut last: Local<Option<bool>>) {
     let on = gizmos.enabled;
     if last.replace(on).is_some_and(|was| was != on)
         && let Some(mut toast) = toast
@@ -215,14 +215,14 @@ fn fighters(dummy: DummyPoise, player: PlayerLoad, mut out: ResMut<Fighters>) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sf_scenekit_bevy::{ActiveKit, ScenekitPlugin, press};
+    use ol_scenekit_bevy::{ActiveKit, ScenekitPlugin, press};
 
     fn lab() -> App {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins).init_resource::<ButtonInput<KeyCode>>();
         // The combat plugin's tunables, as the game has them beside the lab.
         mw_player_bevy::combat::register_tunables(&mut app);
-        sf_tunables_bevy::TunablesAppExt::register_tunables(&mut app, mw_player_bevy::dummy::TUNABLES);
+        ol_tunables_bevy::TunablesAppExt::register_tunables(&mut app, mw_player_bevy::dummy::TUNABLES);
         app.add_systems(Update, mw_player_bevy::combat::read_tunables);
         // The level-up host's offer tunables (the Level up tab's toggles), as the game registers them.
         mw_rpg_bevy::level_up::add(&mut app);
@@ -241,7 +241,7 @@ mod tests {
     fn shows(app: &App, id: &str) -> String {
         let kit = &app.world().resource::<ActiveKit>().kit;
         let r = kit.row(id).unwrap();
-        sf_scenekit_bevy::current(app.world(), r).map_or_else(|| "-".to_owned(), |v| r.show(&v))
+        ol_scenekit_bevy::current(app.world(), r).map_or_else(|| "-".to_owned(), |v| r.show(&v))
     }
 
     /// SK-1 (falls): the level has a deck of at least 6 m with an open side, reached by a flight of stairs the controller
@@ -249,15 +249,15 @@ mod tests {
     #[test]
     #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)] // a stair count and metres-to-units, all small
     fn the_fall_ledge_is_climbable_and_hurts() {
-        use sf_level::Shape;
-        let level = sf_level::Level::parse(&mw_base::GAME.text("levels/sparring.ron")).expect("the level parses");
+        use ol_level::Shape;
+        let level = ol_level::Level::parse(&mw_base::GAME.text("levels/sparring.ron")).expect("the level parses");
         let obj = |n: &str| level.objects.iter().find(|o| o.name.as_deref() == Some(n)).unwrap_or_else(|| panic!("{n}"));
         let Shape::Stairs { width, steps, rise, run } = obj("ledge-stairs").shape else { panic!("stairs") };
         let Shape::Box { size: deck } = obj("ledge-deck").shape else { panic!("a box deck") };
         let (stairs, deckat) = (obj("ledge-stairs"), obj("ledge-deck"));
         let top = steps as f32 * rise;
         assert!(top >= 6.0 && (top - (deckat.at.y + deck.y)).abs() < 1e-3, "the stairs end flush with a deck >= 6 m");
-        let p = sf_controller::MoverParams::default();
+        let p = ol_controller::MoverParams::default();
         assert!(rise <= p.step_up, "each stair is a step the controller climbs");
         assert!((rise / run).atan().to_degrees() < p.max_slope_deg, "the flight is under the slope limit");
         // The flight's top edge meets the deck's near edge; the deck is wider than the flight (an open drop beside it).
@@ -277,10 +277,10 @@ mod tests {
     fn the_sparring_kit_loads_and_every_tunable_exists() {
         let mut app = lab();
         // The player's plugin's, which the game always has.
-        let _ = sf_tunables_bevy::TunablesAppExt::add_tunable(&mut app, &sf_fx_bevy::sf_fx::FX_HITS);
+        let _ = ol_tunables_bevy::TunablesAppExt::add_tunable(&mut app, &ol_fx_bevy::ol_fx::FX_HITS);
         let kit = &app.world().resource::<ActiveKit>().kit;
-        let tunables = app.world().resource::<sf_tunables_bevy::Tunables>();
-        let actions = app.world().resource::<sf_scenekit_bevy::KitActions>();
+        let tunables = app.world().resource::<ol_tunables_bevy::Tunables>();
+        let actions = app.world().resource::<ol_scenekit_bevy::KitActions>();
         kit.check_bindings(|t| tunables.id(t).is_some(), |a| actions.has(a)).expect("every row is bound");
         assert_eq!(kit.rows().count(), 32);
         let keys: Vec<u8> = kit.quick_keys().iter().map(|(k, _)| k.digit()).collect();
@@ -326,7 +326,7 @@ mod tests {
         app.update();
         app.world_mut().resource_mut::<CombatGizmos>().enabled = false;
         app.update();
-        assert_eq!(app.world().resource::<sf_scenekit_bevy::KitToast>().text, "hit shapes set: OFF", "the O key's flip is confirmed");
+        assert_eq!(app.world().resource::<ol_scenekit_bevy::KitToast>().text, "hit shapes set: OFF", "the O key's flip is confirmed");
     }
 
     /// TK-8: J (and every other old lab letter) is no longer read by the lab.
@@ -363,10 +363,10 @@ mod tests {
 
         // A live tunable reaches the cook's params (the step-in's max, m).
         {
-            let mut tunables = app.world_mut().resource_mut::<sf_tunables_bevy::Tunables>();
+            let mut tunables = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
             let def = mw_player_bevy::combat::live_tunables().find(|d| d.name() == "mw.combat.clips.step.max_m").expect("the step-in max is live");
             let id = tunables.id_of(def).unwrap();
-            tunables.set(id.untyped(), sf_tunables_bevy::sf_tunables::Type::to_value(0.5_f32)).unwrap();
+            tunables.set(id.untyped(), ol_tunables_bevy::ol_tunables::Type::to_value(0.5_f32)).unwrap();
         }
         app.update();
         assert!((app.world().resource::<CombatTuning>().windows.step.0 - 0.5).abs() < 1e-6);
@@ -471,7 +471,7 @@ mod tests {
         input.press(KeyCode::Digit6);
         app.update();
         assert!(app.world().resource::<KnockdownBlow>().armed, "Alt+6");
-        assert_eq!(app.world().resource::<sf_scenekit_bevy::KitToast>().text, "knockdown blow armed");
+        assert_eq!(app.world().resource::<ol_scenekit_bevy::KitToast>().text, "knockdown blow armed");
     }
 
     /// CB-19 is reachable: over the real install every set M puts on is whole (each id an armour record of the
@@ -510,7 +510,7 @@ mod tests {
     #[test]
     fn real_install_the_sparring_gate_is_reachable() {
         use mw_player_bevy::dummy::{DUMMY_RECORD, DummyKind};
-        use sf_records::RecordId;
+        use ol_records::RecordId;
         let (_, level) = crate::level::find(LEVEL).expect("the sparring level loads");
         assert_eq!(level.name, LEVEL, "the scene's level runs this lab");
         let start = level.spawn("start").expect("a start").at;
@@ -575,7 +575,7 @@ mod tests {
     /// What promotion, a hit, the knockdown blow and a death do to such a walker: `mw_player_bevy` `tests_npc`.
     #[test]
     fn real_install_the_townspeople_to_strike_are_reachable() {
-        use sf_records::RecordId;
+        use ol_records::RecordId;
         let (_, level) = crate::level::find(LEVEL).expect("the sparring level loads");
         let start = level.spawn("start").expect("a start").at;
         let npc = CombatTuning::default().npc;
@@ -608,9 +608,9 @@ mod tests {
     /// ledge's top and its east face beside the first, the wall's west face beside the second.
     #[test]
     fn the_townspeople_stand_by_a_ledge_and_a_wall_the_ground_query_sees() {
-        use sf_controller::{CollisionMesh, SurfaceId};
-        use sf_coords::{WorldPos, WorldTransform};
-        use sf_physics::{BodyDesc, Layer, MeshShape, PhysicsParams, PhysicsWorld, ShapeRef};
+        use ol_controller::{CollisionMesh, SurfaceId};
+        use ol_coords::{WorldPos, WorldTransform};
+        use ol_physics::{BodyDesc, Layer, MeshShape, PhysicsParams, PhysicsWorld, ShapeRef};
         let (_, level) = crate::level::find(LEVEL).expect("the sparring level loads");
         let object = |name: &str| level.objects.iter().find(|o| o.name.as_deref() == Some(name)).unwrap_or_else(|| panic!("{name}"));
         let (ledge, wall) = (object("ledge"), object("wall"));

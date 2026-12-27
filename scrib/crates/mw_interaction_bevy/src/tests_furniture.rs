@@ -10,11 +10,11 @@ use bevy_camera::visibility::RenderLayers;
 use bevy_ecs::prelude::*;
 use bevy_transform::components::Transform;
 use glam::{DVec3, Quat, Vec3};
-use sf_coords::{WorldPos, WorldTransform};
-use sf_interaction_bevy::{Furniture, FurniturePivot, FurnitureRested, IndexChange, home};
-use sf_records::{RecordDb, RecordId};
-use sf_world::{IndexedPlacement, Level, Location, PlacementId, WorldspaceId};
-use sf_world_bevy::{AuthoredPoses, EndInputs, LoadedModel, PlacementSpawner, SpawnCx, StreamingConfig, WorldOverlay};
+use ol_coords::{WorldPos, WorldTransform};
+use ol_interaction_bevy::{Furniture, FurniturePivot, FurnitureRested, IndexChange, home};
+use ol_records::{RecordDb, RecordId};
+use ol_world::{IndexedPlacement, Level, Location, PlacementId, WorldspaceId};
+use ol_world_bevy::{AuthoredPoses, EndInputs, LoadedModel, PlacementSpawner, SpawnCx, StreamingConfig, WorldOverlay};
 
 use crate::FurnitureDefs;
 use crate::index::{FurnitureHook, frame_of};

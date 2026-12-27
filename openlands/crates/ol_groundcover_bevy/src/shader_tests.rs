@@ -1,8 +1,8 @@
 //! Shader checks without a GPU or a picture (CONTRIBUTING "Tests and visual checks") for [`GroundcoverMaterial`]:
 //! the main-pass and prepass stages are linked by `wesl` against the vendored `bevy_pbr` modules and
-//! `sf_wind_bevy`'s wind module as Bevy's shader cache does, and validated by naga, per def set (the resolver
-//! follows `sf_character_bevy`'s and `sf_rockgen_bevy`'s `shader_tests.rs`). Plus: the WGSL uniform matches the
-//! Rust struct, and the tag unpacking matches `sf_groundcover::Tag`.
+//! `ol_wind_bevy`'s wind module as Bevy's shader cache does, and validated by naga, per def set (the resolver
+//! follows `ol_character_bevy`'s and `ol_rockgen_bevy`'s `shader_tests.rs`). Plus: the WGSL uniform matches the
+//! Rust struct, and the tag unpacking matches `ol_groundcover::Tag`.
 //!
 //! [`GroundcoverMaterial`]: crate::GroundcoverMaterial
 
@@ -32,8 +32,8 @@ const SORTED_FRAGMENT_MAX_COUNT = 8;
 const SCREEN_SPACE_SPECULAR_TRANSMISSION_BLUR_TAPS = 8;
 const TONEMAPPING_LUT_TEXTURE_BINDING_INDEX = 20;
 const TONEMAPPING_LUT_SAMPLER_BINDING_INDEX = 21;
-const SF_WIND_GROUP = 3;
-const SF_WIND_BINDING = {WIND_BINDING};
+const OL_WIND_GROUP = 3;
+const OL_WIND_BINDING = {WIND_BINDING};
 "
     )
 }
@@ -65,16 +65,16 @@ impl wesl::Resolver for Files {
         if package == "constants" && path.components.is_empty() {
             return Ok(Cow::Owned(constants()));
         }
-        // `sf_wind::field` is `sf_wind::WESL` (registered under that path by `sf_wind_bevy`).
-        if package == "sf_wind" && path.components == ["field"] {
-            return Ok(Cow::Owned(read(crates().join("sf_wind/src/shaders/sf_wind.wesl"))));
+        // `ol_wind::field` is `ol_wind::WESL` (registered under that path by `ol_wind_bevy`).
+        if package == "ol_wind" && path.components == ["field"] {
+            return Ok(Cow::Owned(read(crates().join("ol_wind/src/shaders/ol_wind.wesl"))));
         }
         let mut file = match package {
             "bevy_pbr" | "bevy_render" | "bevy_core_pipeline" | "bevy_grass" => vendor(package),
-            "sf_groundcover_bevy" => PathBuf::from(CRATE).join("src"),
-            "sf_wind_bevy" => crates().join("sf_wind_bevy/src"),
+            "ol_groundcover_bevy" => PathBuf::from(CRATE).join("src"),
+            "ol_wind_bevy" => crates().join("ol_wind_bevy/src"),
             // The view's surface weather (the trample's press, GC-M3).
-            "sf_surface_bevy" => crates().join("sf_surface_bevy/src"),
+            "ol_surface_bevy" => crates().join("ol_surface_bevy/src"),
             _ => return Err(missing("unknown package")),
         };
         for c in &path.components {
@@ -121,8 +121,8 @@ fn compile(module: &str, defs: &[&str]) -> Result<naga::Module, String> {
     Ok(parsed)
 }
 
-const MAIN: &str = "sf_groundcover_bevy::shaders::groundcover";
-const PREPASS: &str = "sf_groundcover_bevy::shaders::groundcover_prepass";
+const MAIN: &str = "ol_groundcover_bevy::shaders::groundcover";
+const PREPASS: &str = "ol_groundcover_bevy::shaders::groundcover_prepass";
 
 /// A textured card's main-pass pipeline (Bevy 0.20 `mesh.rs` vertex defs; the instance index output is always on).
 const BASE: &[&str] = &[
@@ -136,7 +136,7 @@ const BASE: &[&str] = &[
     "MAY_DISCARD",
 ];
 
-/// The view features the game turns on (`sf_rockgen_bevy`'s HIGH set).
+/// The view features the game turns on (`ol_rockgen_bevy`'s HIGH set).
 const HIGH: &[&str] = &[
     "DEPTH_PREPASS",
     "NORMAL_PREPASS",
@@ -284,7 +284,7 @@ fn trample_reads_the_ring_only_with_surface_weather() {
     assert_eq!(reads(PREPASS, &[PREPASS_BASE, &["DEPTH_PREPASS", "SURFACE_WEATHER_PREPASS"]]), [52]);
     assert_eq!(reads(PREPASS, &[PREPASS_BASE, mv, &["SURFACE_WEATHER_PREPASS"]]), [52, 53]);
     // The fallback's weight is the ring's press resolution.
-    let layer = read(crates().join("sf_surface_bevy/src/layer.wesl"));
+    let layer = read(crates().join("ol_surface_bevy/src/layer.wesl"));
     assert!(layer.contains("const TRAIL_PRESS_FLOOR: f32 = 0.00390625;"));
 }
 
@@ -312,13 +312,13 @@ fn uniform_matches_rust() {
     assert_eq!(<crate::GroundcoverParams as bevy::render::render_resource::ShaderType>::min_size().get(), 16 * (5 + 2 * MAX_SPECIES_PER_BATCH as u64));
 }
 
-/// The wind buffer the shaders read (`sf_wind_bevy::wind::WindData`) is as large as the one Rust uploads.
+/// The wind buffer the shaders read (`ol_wind_bevy::wind::WindData`) is as large as the one Rust uploads.
 #[test]
 fn wind_buffer_matches_rust() {
     let module = compile(MAIN, BASE).unwrap_or_else(|e| panic!("{e}"));
     let wind = module.global_variables.iter().find(|(_, v)| v.binding.is_some_and(|b| b.binding == WIND_BINDING)).expect("the wind binding").1;
     let size = module.types[wind.ty].inner.size(module.to_ctx());
-    assert_eq!(size as usize, sf_wind_bevy::DATA_BYTES);
+    assert_eq!(size as usize, ol_wind_bevy::DATA_BYTES);
 }
 
 /// Every sway frequency the uniform carries is a whole number of cycles per `globals.time` wrap (3600 s), within
@@ -350,10 +350,10 @@ fn sway_frequencies_are_whole_cycles_per_hour() {
     assert_eq!(params.trample, v4(wind.trample_max_deg.to_radians(), wind.trample_amount, 0.0, 0.0));
 }
 
-/// `unpack_tag` reads the bytes `sf_groundcover::Tag::pack` writes.
+/// `unpack_tag` reads the bytes `ol_groundcover::Tag::pack` writes.
 #[test]
 fn tag_layout_matches_core() {
-    let t = sf_groundcover::Tag { wind_phase: 1, tint: 2, fade_seed: 3, batch_slot: 4 }.pack();
+    let t = ol_groundcover::Tag { wind_phase: 1, tint: 2, fade_seed: 3, batch_slot: 4 }.pack();
     assert_eq!(t, 1 | (2 << 8) | (3 << 16) | (4 << 24));
     let src = read(PathBuf::from(CRATE).join("src/shaders/groundcover_common.wesl"));
     for line in ["f32(t & 0xffu)", "f32((t >> 8u) & 0xffu)", "f32((t >> 16u) & 0xffu)", "t >> 24u"] {

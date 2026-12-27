@@ -1,4 +1,4 @@
-//! Putting a spell together from words, the game's host (superfargoth magic.md "Making a spell"): `sf_ui_screens::compose_screen`
+//! Putting a spell together from words, the game's host (openlands magic.md "Making a spell"): `ol_ui_screens::compose_screen`
 //! over a [`SpellDraft`]. The grammar judges and prices, the save keeps the sentence (`crate::created`).
 //!
 //! - **Words**: every one of the content that is not hidden from players. Which of them a player has found is stored nowhere yet.
@@ -16,13 +16,13 @@ use bevy_ecs::prelude::*;
 use bevy_ecs::system::{SystemParam, SystemState};
 use bevy_log::{info, warn};
 use mw_game_core::player::HOST_KEY;
-use sf_effects_bevy::sf_effects::{Casting, EffectOp, Grammar, Learn, SPELL_RECORD, SentenceError, SourceDef, SpellData, SpellDraft, Word, WordData};
-use sf_effects_bevy::{EffectCommand, EffectIndex, EffectTableRes, Effects, WordLimits, WordsEnabled};
-use sf_records::RecordId;
-use sf_stats_bevy::sf_stats::StatOwner;
-use sf_ui::FluentValue;
-use sf_ui_bevy::{ScreenStackRes, Toasts, UiLocalizer, UiRegistryRes, UiScreenRoot};
-use sf_ui_screens::{ComposeIntent, ComposeOption, ComposeScreen, ComposeScreenEvent, ComposeScreenModel, ComposeTotal, ScreenSystems};
+use ol_effects_bevy::ol_effects::{Casting, EffectOp, Grammar, Learn, SPELL_RECORD, SentenceError, SourceDef, SpellData, SpellDraft, Word, WordData};
+use ol_effects_bevy::{EffectCommand, EffectIndex, EffectTableRes, Effects, WordLimits, WordsEnabled};
+use ol_records::RecordId;
+use ol_stats_bevy::ol_stats::StatOwner;
+use ol_ui::FluentValue;
+use ol_ui_bevy::{ScreenStackRes, Toasts, UiLocalizer, UiRegistryRes, UiScreenRoot};
+use ol_ui_screens::{ComposeIntent, ComposeOption, ComposeScreen, ComposeScreenEvent, ComposeScreenModel, ComposeTotal, ScreenSystems};
 
 use super::readied::{Learning, Plans, Readied};
 use crate::effects::ContentSources;

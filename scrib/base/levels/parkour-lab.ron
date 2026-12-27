@@ -1,4 +1,4 @@
-// Synthetic test level (docs/specs/test-levels.md "Parkour lab"; superfargoth parkour.md, check MOVE-PK): four lanes side by side,
+// Synthetic test level (docs/specs/test-levels.md "Parkour lab"; openlands parkour.md, check MOVE-PK): four lanes side by side,
 // each for one move, all run north (-z) from the same line. One more lane is objects here.
 //   green    a beam 1.2 m up           slide under it
 //   blue     gaps of 3, 4.5, 5.5 m     long jump (a plain one falls short of the last)

@@ -1,5 +1,5 @@
 //! The Swash lab (`levels/swash-lab.ron`, scene `level-swash`, check WA-43; audit 2026-12-20 W4) meets Swash's scene
-//! contract (`superfargoth/docs/research/swash-contract-and-golden-2026-12-20.md`): the 72 m square 33 m seaward of the
+//! contract (`openlands/docs/research/swash-contract-and-golden-2026-12-20.md`): the 72 m square 33 m seaward of the
 //! waterline, 2.2 m deep along its seaward rim as the host measures it, Swash's profile under and above the waterline,
 //! land through the terrain with the bake's layer records. Reach: the panel binds the game, the camera row is there,
 //! and the scene's start values win over a Medium options menu: shore and sand on, the High grid, Swash's foam.
@@ -7,16 +7,16 @@
 //! (every level, this one included).
 
 use bevy::math::{DVec2, DVec3};
-use sf_coords::WorldPos;
-use sf_scenekit_bevy::sf_scenekit::{Kit, Row};
-use sf_terrain_bevy::sf_terrain::{TileCoord, layer_id};
-use sf_tunables_bevy::overrides::{apply_overrides, parse_set};
-use sf_tunables_bevy::{SetBy, Value};
+use ol_coords::WorldPos;
+use ol_scenekit_bevy::ol_scenekit::{Kit, Row};
+use ol_terrain_bevy::ol_terrain::{TileCoord, layer_id};
+use ol_tunables_bevy::overrides::{apply_overrides, parse_set};
+use ol_tunables_bevy::{SetBy, Value};
 
 const LEVEL: &str = "swash-lab";
 const SCENE: &str = "level-swash";
 
-fn level() -> sf_level::Level {
+fn level() -> ol_level::Level {
     crate::level::find(LEVEL).expect("the Swash lab parses and validates").1
 }
 
@@ -35,7 +35,7 @@ fn scene_sets() -> Vec<String> {
 #[test]
 fn the_swash_lab_meets_swashs_scene_contract() {
     let level = level();
-    assert_eq!(level.land_draw, sf_level::LandDraw::Terrain, "the land draws through the terrain");
+    assert_eq!(level.land_draw, ol_level::LandDraw::Terrain, "the land draws through the terrain");
     let shore = level.shore.expect("a shore square");
     let sea = level.sea.expect("a sea");
     assert!((shore.size - 72.0).abs() < 1e-6, "Swash's DOMAIN, 72 m");
@@ -57,9 +57,9 @@ fn the_swash_lab_meets_swashs_scene_contract() {
     assert!((setup.placement.shelf - 2.2).abs() <= 0.1, "rim depth {:.3} m, Swash SHELF_DEPTH 2.2", setup.placement.shelf);
     assert!((setup.placement.far - 11.2).abs() <= 0.5, "far depth {:.2} m, Swash FAR_DEPTH 11.2", setup.placement.far);
     // The swell's default heading: Swash's PI / 2 - 9 deg in the square's frame (S6 checked: no double offset).
-    let mut defaults = sf_tunables_bevy::sf_tunables::Tunables::default();
-    let settings = sf_shore::ShoreSettings::read(&mut defaults).expect("registers");
-    let swell = sf_shore::swell_for(&settings, &setup.frame, setup.toward);
+    let mut defaults = ol_tunables_bevy::ol_tunables::Tunables::default();
+    let settings = ol_shore::ShoreSettings::read(&mut defaults).expect("registers");
+    let swell = ol_shore::swell_for(&settings, &setup.frame, setup.toward);
     let heading = std::f64::consts::FRAC_PI_2 - 9f64.to_radians();
     assert!((swell.direction - heading).abs() < 1e-5, "swell heading {} vs Swash {heading}", swell.direction);
     for camera in ["surf", "swash", "above", "sea"] {
@@ -81,8 +81,8 @@ fn the_swash_labs_layers_draw_sand_grass_and_rock() {
     // The game's terrain provider gives those ids to its tiles.
     let ws = crate::level::worldspace(LEVEL);
     let dir = tempfile::tempdir().expect("a folder");
-    let store = sf_bake::Store::open(dir.path()).expect("a store");
-    let tiles = crate::level::terrain::provider(&level, &ws, &store, &sf_bake::Manifest::default()).expect("a Terrain level has tiles");
+    let store = ol_bake::Store::open(dir.path()).expect("a store");
+    let tiles = crate::level::terrain::provider(&level, &ws, &store, &ol_bake::Manifest::default()).expect("a Terrain level has tiles");
     let palette_at = |p: DVec3| tiles.layer_map(TileCoord::containing(WorldPos::from_f64(p), 0)).expect("a layer map").expect("built").palette;
     let beach = palette_at(DVec3::ZERO);
     assert!(beach.contains(&layer_id("sand")), "sand in the beach tile: {beach:?}");
@@ -113,7 +113,7 @@ fn the_swash_labs_panel_binds_and_everything_is_on_at_start() {
     let sets: Vec<_> = scene_sets().iter().map(|a| parse_set(a).expect("a set")).collect();
     let refused = apply_overrides(&mut store, &sets, SetBy::CommandLine, Some("--set"));
     assert!(refused.is_empty(), "{refused:?}");
-    let settings = sf_shore::ShoreSettings::read(&mut store).expect("the shore's settings");
+    let settings = ol_shore::ShoreSettings::read(&mut store).expect("the shore's settings");
     assert!(settings.enabled, "shore on");
     assert!(settings.sand.enabled, "sand on");
     assert_eq!(settings.cells, 1536, "the High grid");

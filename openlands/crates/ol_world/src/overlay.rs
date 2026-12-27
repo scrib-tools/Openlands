@@ -11,7 +11,7 @@
 //! `ttl`) has passed is dropped whole ([`PlacementOverlay::reset`]: a removal undone, a moved
 //! placement back to its authored one, a spawned one forgotten, its state blobs cleared), so
 //! the cell loads as authored. Nothing is simulated for the absent time. Times are the host's
-//! game milliseconds (`sf_ids::GameInstant`'s), kept as a plain `u64` here.
+//! game milliseconds (`ol_ids::GameInstant`'s), kept as a plain `u64` here.
 //!
 //! **Hidden placements** (DQ-7): a script may take a placement out of the world and bring it back later
 //! ([`PlacementOverlay::set_disabled`]). Not a removal: its place, state and stamp stay, moving it does not show it, and

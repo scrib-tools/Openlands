@@ -10,8 +10,8 @@ use bevy_app::{App, Plugin, PreUpdate};
 use bevy_ecs::prelude::*;
 use bevy_log::warn;
 use mw_boot_bevy::hot_reload::{LiveRecords, RecordsChanged};
-use sf_weather_bevy::sf_weather::WeatherBook;
-use sf_weather_bevy::WeatherRecords;
+use ol_weather_bevy::ol_weather::WeatherBook;
+use ol_weather_bevy::WeatherRecords;
 
 pub struct WeatherReload;
 
@@ -45,10 +45,10 @@ pub fn swap(records: &mut WeatherRecords, book: WeatherBook) -> bool {
 mod tests {
     use std::sync::Arc;
 
-    use sf_atmos_bevy::sf_atmos::GenusTable;
-    use sf_records::{apply_record_file, RecordFormat};
-    use sf_weather::WeatherBook;
-    use sf_weather_bevy::WeatherRecords;
+    use ol_atmos_bevy::ol_atmos::GenusTable;
+    use ol_records::{apply_record_file, RecordFormat};
+    use ol_weather::WeatherBook;
+    use ol_weather_bevy::WeatherRecords;
 
     /// The shipped genera shape the table, and a changed genus record reaches it through a reload.
     #[test]

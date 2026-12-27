@@ -7,13 +7,13 @@ use std::time::Duration;
 use bevy::mesh::morph::MeshMorphWeights;
 use bevy::mesh::skinning::SkinnedMeshInverseBindposes;
 use mw_fx_bevy::GameHumanPlugin;
-use sf_human_bevy::sf_human::HUMAN_ENABLED;
-use sf_human_bevy::{HumanBody, HumanStats};
-use sf_scenekit_bevy::sf_scenekit::Kit;
-use sf_scenekit_bevy::{KitActions, ScenekitPlugin, current, press};
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
-use sf_world_bevy::big_space::plugin::BigSpaceMinimalPlugins;
-use sf_world_bevy::big_space::prelude::{CellCoord, FloatingOrigin};
+use ol_human_bevy::ol_human::HUMAN_ENABLED;
+use ol_human_bevy::{HumanBody, HumanStats};
+use ol_scenekit_bevy::ol_scenekit::Kit;
+use ol_scenekit_bevy::{KitActions, ScenekitPlugin, current, press};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_world_bevy::big_space::plugin::BigSpaceMinimalPlugins;
+use ol_world_bevy::big_space::prelude::{CellCoord, FloatingOrigin};
 
 use super::*;
 
@@ -24,10 +24,10 @@ fn level() -> Level {
 }
 
 /// The framework's own files and over them the game's.
-fn vfs() -> Arc<sf_vfs::Vfs> {
+fn vfs() -> Arc<ol_vfs::Vfs> {
     let game = mw_base::GAME.dir().unwrap();
-    let layer = |id: &str, dir| sf_vfs::DirSource::scan(id, dir).unwrap();
-    Arc::new(sf_vfs::Vfs::builder().mount(layer("framework", game.join("../../superfargoth/base"))).mount(layer("game", game.to_path_buf())).build())
+    let layer = |id: &str, dir| ol_vfs::DirSource::scan(id, dir).unwrap();
+    Arc::new(ol_vfs::Vfs::builder().mount(layer("framework", game.join("../../openlands/base"))).mount(layer("game", game.to_path_buf())).build())
 }
 
 fn show(on: bool) -> App {
@@ -35,18 +35,18 @@ fn show(on: bool) -> App {
 }
 
 /// The scene's people and panel as `level::add` puts them in.
-fn show_with(on: bool, vfs: Arc<sf_vfs::Vfs>) -> App {
+fn show_with(on: bool, vfs: Arc<ol_vfs::Vfs>) -> App {
     show_level(LEVEL, on, vfs)
 }
 
-fn show_level(name: &str, on: bool, vfs: Arc<sf_vfs::Vfs>) -> App {
+fn show_level(name: &str, on: bool, vfs: Arc<ol_vfs::Vfs>) -> App {
     let (level, ws) = (crate::level::find(name).expect("the level loads").1, crate::level::worldspace(name));
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, AssetPlugin::default(), BigSpaceMinimalPlugins, TunablesPlugin))
         .init_asset::<Mesh>()
         .init_asset::<StandardMaterial>()
         .init_asset::<SkinnedMeshInverseBindposes>()
-        .add_plugins((GameHumanPlugin(Arc::clone(&vfs), None), ScenekitPlugin, sf_anim_bevy::SfAnimPlugin))
+        .add_plugins((GameHumanPlugin(Arc::clone(&vfs), None), ScenekitPlugin, ol_anim_bevy::OlAnimPlugin))
         .insert_resource(SharedVfs(vfs))
         .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(Duration::from_secs_f32(1.0 / 60.0)))
         .init_resource::<WorldspaceRegistry>();
@@ -104,7 +104,7 @@ fn the_first_camera_has_everyone_whole_and_another_the_first_ones_head() {
     let level = level();
     // 70 degrees high, 16:9 (`exterior::setup`).
     let (high, wide) = (35.0_f32.to_radians().tan(), 35.0_f32.to_radians().tan() * 16.0 / 9.0);
-    let sees = |c: &sf_level::CameraDef, at: Vec3| {
+    let sees = |c: &ol_level::CameraDef, at: Vec3| {
         let p = Transform::from_translation(c.eye).looking_at(c.target, Vec3::Y).compute_affine().inverse().transform_point3(at);
         p.z < 0.0 && (p.y / p.z).abs() < high && (p.x / p.z).abs() < wide
     };
@@ -128,8 +128,8 @@ fn every_slider_reaches_the_person_who_is_shown() {
     until(&mut app, "nobody is shown", |w| first(w).shape().is_some());
     let kit = app.world().resource::<ActiveKit>().kit.clone();
     let book = {
-        use sf_human_bevy::sf_human::measures::{Book, apply_default_records, register_kinds};
-        let mut db = sf_records::RecordDb::new();
+        use ol_human_bevy::ol_human::measures::{Book, apply_default_records, register_kinds};
+        let mut db = ol_records::RecordDb::new();
         register_kinds(&mut db).unwrap();
         let source = db.add_source("framework", &[]);
         apply_default_records(&mut db, source).unwrap();
@@ -234,14 +234,14 @@ fn feet(world: &mut World) -> Vec<(f32, f32)> {
     for (who, ..) in all.into_iter().filter(|(_, moved, _)| *moved) {
         let b = world.get::<HumanBody>(who).unwrap();
         let model = Arc::clone(b.model().unwrap());
-        let person = sf_human_bevy::sf_human::evaluate(&model, b.shape().unwrap());
+        let person = ol_human_bevy::ol_human::evaluate(&model, b.shape().unwrap());
         let skin = world.get::<SkinnedMesh>(b.meshes().next().unwrap()).unwrap();
         let binds = world.resource::<Assets<SkinnedMeshInverseBindposes>>().get(&skin.inverse_bindposes).unwrap();
         // From the person's feet, so that no cell of the world matters.
         let from = world.get::<GlobalTransform>(who).unwrap().affine().inverse();
         let scale = world.get::<Transform>(who).unwrap().scale.y;
         let palette: Vec<Mat4> = skin.joints.iter().zip(binds.iter()).map(|(j, bind)| Mat4::from(from * world.get::<GlobalTransform>(*j).unwrap().affine()) * *bind).collect();
-        let drawn = |(p, s): (&[f32; 3], &sf_model::SkinVertex)| (0..4).map(|i| palette[usize::from(s.joints[i])].transform_point3(Vec3::from(*p)) * s.weights[i]).sum::<Vec3>() * scale;
+        let drawn = |(p, s): (&[f32; 3], &ol_model::SkinVertex)| (0..4).map(|i| palette[usize::from(s.joints[i])].transform_point3(Vec3::from(*p)) * s.weights[i]).sum::<Vec3>() * scale;
         let foot = model.groups.iter().find(|g| g.name == "left_leg").unwrap().vertices.iter().map(|&v| v as usize).min_by(|&a, &b| person.positions[a][1].total_cmp(&person.positions[b][1])).unwrap();
         out.push((person.positions.iter().zip(&model.skin).map(|v| drawn(v).y).fold(f32::INFINITY, f32::min), drawn((&person.positions[foot], &model.skin[foot])).z));
     }
@@ -255,7 +255,7 @@ fn all_walk_on_the_ground_and_the_panel_makes_them_stand() {
     let count = level().humans.len();
     let start = std::time::Instant::now();
     while feet(app.world_mut()).len() < count {
-        assert!(start.elapsed().as_secs() < 120, "nobody walks: is bevyrrowind/assets/animation/quaternius a Git LFS pointer?");
+        assert!(start.elapsed().as_secs() < 120, "nobody walks: is scrib/assets/animation/quaternius a Git LFS pointer?");
         app.update();
         std::thread::sleep(Duration::from_millis(5));
     }
@@ -292,8 +292,8 @@ fn all_walk_on_the_ground_and_the_panel_makes_them_stand() {
 fn without_their_clips_the_people_stand() {
     let game = mw_base::GAME.dir().unwrap();
     let text = mw_base::GAME.text("human/moves.ron").replace("Walk_Loop", "Zz_Loop");
-    let framework = sf_vfs::DirSource::scan("framework", game.join("../../superfargoth/base")).unwrap();
-    let mut app = show_with(true, Arc::new(sf_vfs::Vfs::builder().mount(framework).mount(sf_vfs::MemSource::new("a mod").with("human/moves.ron", text)).build()));
+    let framework = ol_vfs::DirSource::scan("framework", game.join("../../openlands/base")).unwrap();
+    let mut app = show_with(true, Arc::new(ol_vfs::Vfs::builder().mount(framework).mount(ol_vfs::MemSource::new("a mod").with("human/moves.ron", text)).build()));
     let count = level().humans.len();
     until(&mut app, "not all are shown", |w| w.query::<&HumanBody>().iter(w).filter(|b| b.shape().is_some()).count() == count);
     for _ in 0..200 {

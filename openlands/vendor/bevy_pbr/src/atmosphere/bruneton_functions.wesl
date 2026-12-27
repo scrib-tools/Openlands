@@ -147,9 +147,9 @@ fn sample_transmittance_lut_segment(r: f32, mu: f32, t: f32) -> vec3<f32> {
     let r_t = get_local_r(r, mu, t);
     let mu_t = clamp((r * mu + t) / r_t, -1.0, 1.0);
 
-    // superfargoth patch (bevy #26208, transmittance part; horizon bands): the ratio of the two
+    // openlands patch (bevy #26208, transmittance part; horizon bands): the ratio of the two
     // transmittances as the difference of their optical depths (the LUT stores optical depth).
-    // superfargoth patch (own, horizon bands): a segment that still descends at its far end
+    // openlands patch (own, horizon bands): a segment that still descends at its far end
     // (`mu_t <= 0`) is read backwards, from rays climbing out of both ends. Transmittance is
     // symmetric, so the value is the same; the stock forward read took two rays grazing the
     // planet's horizon, the largest depths in the LUT (2x a level ray's), where the bilinear

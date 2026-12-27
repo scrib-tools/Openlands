@@ -2,7 +2,7 @@
 //! owner check IN-OU-grip): one prop of each object-use class on a table, the chair and the stool beside it, and one
 //! NPC. The first in-game run of the holding code with no use clips: the player grabs each prop in third person
 //! (Carry, the `IN35` `HeldProp` path: it rides the hand on its guessed grip), and the owner tunes the grips by
-//! editing `bevyrrowind/base/records/object_use.ron` while the lab runs.
+//! editing `scrib/base/records/object_use.ron` while the lab runs.
 //!
 //! Controls: the scene kit (`levels/grip-lab.kit.ron`, Insert; quick keys Alt+5 and Alt+6, free in the
 //! game's bindings). The kit's toast confirms every press and two things the lab does on its own:
@@ -16,11 +16,11 @@
 
 use bevy::prelude::*;
 use mw_game_core::player::PlayerBody;
-use sf_people_bevy::errand::{ErrandDone, ErrandTarget, StartErrand};
+use ol_people_bevy::errand::{ErrandDone, ErrandTarget, StartErrand};
 use mw_walkers_bevy::walkers::Walker;
-use sf_interaction_bevy::{ObjectUseChanged, ObjectUseData};
-use sf_physics_bevy::ItemBase;
-use sf_scenekit_bevy::{KitAppExt, KitToast};
+use ol_interaction_bevy::{ObjectUseChanged, ObjectUseData};
+use ol_physics_bevy::ItemBase;
+use ol_scenekit_bevy::{KitAppExt, KitToast};
 
 use crate::level::actors::LevelActor;
 

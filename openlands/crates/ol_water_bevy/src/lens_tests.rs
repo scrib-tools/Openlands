@@ -1,6 +1,6 @@
 //! The lens droplets in the app (`water-underwater.md` W-LENS2): a water camera's [`WaterLens`]
 //! follows its `underwater` cues on the water clock, and only a wet lens with the switch on reaches
-//! the render world. The wetness rule itself is exact in `sf_water`'s `lens_tests.rs`.
+//! the render world. The wetness rule itself is exact in `ol_water`'s `lens_tests.rs`.
 #![allow(clippy::float_cmp)]
 
 use bevy_app::App;
@@ -127,7 +127,7 @@ fn only_a_wet_lens_is_extracted() {
 #[test]
 fn the_soft_waterline_runs_on_a_split_dry_lens_only() {
     use crate::{WaterMedium, WaterMediumSettings};
-    use sf_water::waterline::Drive;
+    use ol_water::waterline::Drive;
     let on = WaterMediumSettings::default();
     let of = |drive: Drive, settings: &WaterMediumSettings, drops: Option<LensUniform>| LensUniform::with_line(drops, &(&WaterMedium { drive, ..WaterMedium::default() }).into(), settings);
     let dry = of(Drive::Waterline, &on, None).expect("split: drawn");
@@ -149,7 +149,7 @@ fn the_soft_waterline_runs_on_a_split_dry_lens_only() {
 /// and a roof dries it again.
 #[test]
 fn rain_wets_the_lens_only_with_its_switch() {
-    use sf_water::lens_rain::LensSky;
+    use ol_water::lens_rain::LensSky;
     let (mut app, camera) = app();
     let sky = |app: &mut App, open: f32| app.world_mut().resource_mut::<crate::WaterLensSky>().0 = LensSky { intensity: 1.0, open, ..LensSky::default() };
     let of = |app: &App| LensUniform::of(app.world().get::<WaterLens>(camera).unwrap(), app.world().resource::<WaterLensSettings>());
@@ -171,10 +171,10 @@ fn rain_wets_the_lens_only_with_its_switch() {
     assert_eq!(of(&app), None, "dried under the roof");
 }
 
-/// The shader's drops are the twins of `sf_water::lens_rain`'s: every constant, the way down and the film.
+/// The shader's drops are the twins of `ol_water::lens_rain`'s: every constant, the way down and the film.
 #[test]
 fn the_shaders_rain_is_its_twins() {
-    use sf_water::lens_rain as twin;
+    use ol_water::lens_rain as twin;
     let src = include_str!("shaders/water_lens.wesl");
     for (name, value) in [
         ("PERIOD_S", twin::PERIOD_S), ("HOLD_MIN_S", twin::HOLD_MIN_S), ("HOLD_MAX_S", twin::HOLD_MAX_S), ("START_S", twin::START_S), ("START_ROWS", twin::START_ROWS),

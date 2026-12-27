@@ -2,7 +2,7 @@ use std::f32::consts::PI;
 use std::sync::Arc;
 
 use glam::{DVec3, Quat, Vec3};
-use sf_coords::WorldPos;
+use ol_coords::WorldPos;
 
 use crate::*;
 

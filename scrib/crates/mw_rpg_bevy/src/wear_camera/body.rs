@@ -1,14 +1,14 @@
 //! The mouse on the body of the Wear view: which worn item is under it, and which places the body covers, for the screen's
-//! drag and drop (`sf_ui_screens` `BodyAsk`). The stage knows the records it draws; here they become the player's stacks.
+//! drag and drop (`ol_ui_screens` `BodyAsk`). The stage knows the records it draws; here they become the player's stacks.
 
 use std::time::Instant;
 
 use bevy_ecs::prelude::*;
 use bevy_ui::ComputedNode;
-use sf_records::RecordId;
-use sf_rpg::StackId;
-use sf_stage_bevy::{StageAsk, StageLens};
-use sf_ui_screens::{BodyAsk, InventoryScreen, WearStage};
+use ol_records::RecordId;
+use ol_rpg::StackId;
+use ol_stage_bevy::{StageAsk, StageLens};
+use ol_ui_screens::{BodyAsk, InventoryScreen, WearStage};
 
 /// The equipped stack of `owner`, a wearable's or a held item's record on the body.
 fn stack_of(screen: &InventoryScreen, owner: &RecordId) -> Option<StackId> {

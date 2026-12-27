@@ -1,6 +1,6 @@
 //! On a made-up beach: the live switches of the square, and what the simulated shore tells the water query.
 
-use sf_tunables_bevy::sf_tunables::{SetBy, Tunables as Store};
+use ol_tunables_bevy::ol_tunables::{SetBy, Tunables as Store};
 
 use super::*;
 
@@ -19,8 +19,8 @@ const BEACH: &str = r#"(
     ]),
 )"#;
 
-fn beach() -> sf_level::Level {
-    sf_level::Level::parse(BEACH).expect("it parses")
+fn beach() -> ol_level::Level {
+    ol_level::Level::parse(BEACH).expect("it parses")
 }
 
 /// The panel's "pinned / follows you" switch (`shore.window.follow`) swaps the level's pinned square (and its
@@ -31,12 +31,12 @@ fn the_follow_switch_swaps_the_pinned_square_for_the_moving_window() {
     let mut app = App::new();
     app.add_systems(Update, sync_enabled);
     let mut tunables = Tunables(Store::default());
-    for d in sf_shore::TUNABLES {
+    for d in ol_shore::TUNABLES {
         tunables.0.register_any(*d).expect("registers");
     }
     let follow = |app: &mut App, on: bool| {
         let mut t = app.world_mut().resource_mut::<Tunables>();
-        let id = t.id_of(&sf_shore::tunables::WINDOW_FOLLOW).expect("registered");
+        let id = t.id_of(&ol_shore::tunables::WINDOW_FOLLOW).expect("registered");
         t.write(id, on, SetBy::User).expect("in range");
     };
     app.insert_resource(tunables);
@@ -70,7 +70,7 @@ fn the_panel_toggle_adds_and_removes_the_shore_square() {
     let mut app = App::new();
     app.init_resource::<Tunables>().add_systems(Update, sync_enabled);
     let mut tunables = Tunables(Store::default());
-    for d in sf_shore::TUNABLES {
+    for d in ol_shore::TUNABLES {
         tunables.0.register_any(*d).expect("registers");
     }
     app.insert_resource(tunables);
@@ -80,14 +80,14 @@ fn the_panel_toggle_adds_and_removes_the_shore_square() {
     assert!(app.world().contains_resource::<ShoreSquare>());
     {
         let mut t = app.world_mut().resource_mut::<Tunables>();
-        let id = t.id_of(&sf_shore::tunables::ENABLED).expect("registered");
+        let id = t.id_of(&ol_shore::tunables::ENABLED).expect("registered");
         t.write(id, false, SetBy::User).expect("in range");
     }
     app.update();
     assert!(!app.world().contains_resource::<ShoreSquare>(), "off removes the square");
     {
         let mut t = app.world_mut().resource_mut::<Tunables>();
-        let id = t.id_of(&sf_shore::tunables::ENABLED).expect("registered");
+        let id = t.id_of(&ol_shore::tunables::ENABLED).expect("registered");
         t.write(id, true, SetBy::User).expect("in range");
     }
     app.update();
@@ -101,7 +101,7 @@ fn a_shore_cells_override_after_start_rebuilds_the_square_at_that_size() {
     let level = Arc::new(beach());
     let mut app = App::new();
     let mut tunables = Tunables(Store::default());
-    for d in sf_shore::TUNABLES {
+    for d in ol_shore::TUNABLES {
         tunables.0.register_any(*d).expect("registers");
     }
     app.insert_resource(tunables).add_systems(Update, (rebuild_on_cells, sync_enabled, build_rim_targets).chain());
@@ -116,14 +116,14 @@ fn a_shore_cells_override_after_start_rebuilds_the_square_at_that_size() {
     let first = Arc::clone(&app.world().resource::<ShoreSquare>().0);
     {
         let mut t = app.world_mut().resource_mut::<Tunables>();
-        let id = t.id_of(&sf_shore::tunables::CELLS).expect("registered");
+        let id = t.id_of(&ol_shore::tunables::CELLS).expect("registered");
         t.write(id, 256_u32, SetBy::User).expect("in range");
     }
     app.update();
     assert!(Arc::ptr_eq(&first, &app.world().resource::<ShoreSquare>().0), "the same size keeps the square");
     {
         let mut t = app.world_mut().resource_mut::<Tunables>();
-        let id = t.id_of(&sf_shore::tunables::CELLS).expect("registered");
+        let id = t.id_of(&ol_shore::tunables::CELLS).expect("registered");
         t.write(id, 512_u32, SetBy::CommandLine).expect("in range");
     }
     app.update();
@@ -134,13 +134,13 @@ fn a_shore_cells_override_after_start_rebuilds_the_square_at_that_size() {
     // Off, a change only updates the cache; on again, the square comes back at that size.
     {
         let mut t = app.world_mut().resource_mut::<Tunables>();
-        let id = t.id_of(&sf_shore::tunables::ENABLED).expect("registered");
+        let id = t.id_of(&ol_shore::tunables::ENABLED).expect("registered");
         t.write(id, false, SetBy::User).expect("in range");
     }
     app.update();
     {
         let mut t = app.world_mut().resource_mut::<Tunables>();
-        let id = t.id_of(&sf_shore::tunables::CELLS).expect("registered");
+        let id = t.id_of(&ol_shore::tunables::CELLS).expect("registered");
         t.write(id, 300_u32, SetBy::CommandLine).expect("in range");
     }
     app.update();
@@ -148,7 +148,7 @@ fn a_shore_cells_override_after_start_rebuilds_the_square_at_that_size() {
     assert_eq!(app.world().resource::<ShoreSetupCache>().0.cells, 304, "rounded up to a multiple of 8");
     {
         let mut t = app.world_mut().resource_mut::<Tunables>();
-        let id = t.id_of(&sf_shore::tunables::ENABLED).expect("registered");
+        let id = t.id_of(&ol_shore::tunables::ENABLED).expect("registered");
         t.write(id, true, SetBy::User).expect("in range");
     }
     app.update();
@@ -161,16 +161,16 @@ fn a_shore_cells_override_after_start_rebuilds_the_square_at_that_size() {
 #[test]
 fn the_sim_surface_readback_reaches_the_cpu_water_query() {
     use bevy_math::{DVec2, IVec3, Vec2, Vec3};
-    use sf_coords::WorldPos;
-    use sf_water::{SimSurface, WaterBody, WaterQuery, WaterWorld, WorldspaceWater};
+    use ol_coords::WorldPos;
+    use ol_water::{SimSurface, WaterBody, WaterQuery, WaterWorld, WorldspaceWater};
     let id = WorldspaceId::new("cove");
-    let frame = sf_shore::ShoreFrame::new(Vec2::new(-12.0, 46.0), 72.0, Vec2::new(-1.0, 0.0));
+    let frame = ol_shore::ShoreFrame::new(Vec2::new(-12.0, 46.0), 72.0, Vec2::new(-1.0, 0.0));
     let cells = 16u32;
-    let side = sf_shore::readback_side(cells, 0);
-    let row = sf_shore::readback_row_bytes(side) as usize;
-    let single = usize::try_from(sf_shore::readback_bytes(side)).expect("the readback fits in memory");
-    let mut bytes = vec![0u8; single * 2 + sf_shore::READBACK_FRAME_BYTES];
-    let f16 = sf_shore::solids::f16_bits;
+    let side = ol_shore::readback_side(cells, 0);
+    let row = ol_shore::readback_row_bytes(side) as usize;
+    let single = usize::try_from(ol_shore::readback_bytes(side)).expect("the readback fits in memory");
+    let mut bytes = vec![0u8; single * 2 + ol_shore::READBACK_FRAME_BYTES];
+    let f16 = ol_shore::solids::f16_bits;
     for j in 0..side as usize {
         for i in 0..side as usize {
             let off = j * row + i * 8;
@@ -182,11 +182,11 @@ fn the_sim_surface_readback_reaches_the_cpu_water_query() {
             bytes[flow + 2..flow + 4].copy_from_slice(&f16(0.0).to_le_bytes());
         }
     }
-    bytes[2 * single..].copy_from_slice(&sf_shore::encode_readback_frame(&frame));
-    let surface = sf_shore::ShoreSurface::from_readback(1.5, 0, cells, &bytes).expect("decodes");
+    bytes[2 * single..].copy_from_slice(&ol_shore::encode_readback_frame(&frame));
+    let surface = ol_shore::ShoreSurface::from_readback(1.5, 0, cells, &bytes).expect("decodes");
     assert_eq!(surface.frame, frame, "the buffer carries its own frame");
     assert!(SimSurface::sample(&surface, DVec2::new(f64::from(frame.at.x), f64::from(frame.at.y))).is_some());
-    let mut space = sf_world::Worldspace::new("cove");
+    let mut space = ol_world::Worldspace::new("cove");
     space.has_terrain = true;
     space.sea_level = Some(0.0);
     let ws = WorldspaceWater::new(vec![WaterBody::from_worldspace(&id, &space).expect("the ocean body")]);
@@ -220,15 +220,15 @@ fn the_sim_surface_readback_reaches_the_cpu_water_query() {
 #[test]
 fn the_local_swell_around_the_square_reaches_the_cpu_water_query() {
     use bevy_math::{DVec2, IVec3, Vec2, Vec3};
-    use sf_coords::WorldPos;
-    use sf_water::{LocalSwell, WaterBody, WaterQuery, WaterWorld, WorldspaceWater};
+    use ol_coords::WorldPos;
+    use ol_water::{LocalSwell, WaterBody, WaterQuery, WaterWorld, WorldspaceWater};
     let id = WorldspaceId::new("cove");
-    let frame = sf_shore::ShoreFrame::new(Vec2::new(-12.0, 46.0), 72.0, Vec2::new(-1.0, 0.0));
+    let frame = ol_shore::ShoreFrame::new(Vec2::new(-12.0, 46.0), 72.0, Vec2::new(-1.0, 0.0));
     let mut wave = [[0.0f32; 4]; 12];
     let mut amp = [[0.0f32; 4]; 12];
     wave[0] = [0.06, 0.02, 0.8, 0.4];
     amp[0] = [0.4, 0.3, 0.8, 0.6];
-    let local = sf_water_bevy::WaterLocalSwell {
+    let local = ol_water_bevy::WaterLocalSwell {
         swell: LocalSwell {
             at: frame.at,
             ex: frame.ex,
@@ -244,7 +244,7 @@ fn the_local_swell_around_the_square_reaches_the_cpu_water_query() {
         },
         dt: 1.0 / 60.0,
     };
-    let mut space = sf_world::Worldspace::new("cove");
+    let mut space = ol_world::Worldspace::new("cove");
     space.has_terrain = true;
     space.sea_level = Some(0.0);
     let mut ws = WorldspaceWater::new(vec![WaterBody::from_worldspace(&id, &space).expect("the ocean body")]);
@@ -279,7 +279,7 @@ fn the_local_swell_around_the_square_reaches_the_cpu_water_query() {
     let far_w = frame.to_world(Vec2::new(0.5 * frame.size + 160.0, 0.0));
     assert!(sample(&app, far_w.x, far_w.y).height.abs() < 1e-5);
     // Without the resource (the square is off) the local swell is gone from the query.
-    app.world_mut().remove_resource::<sf_water_bevy::WaterLocalSwell>();
+    app.world_mut().remove_resource::<ol_water_bevy::WaterLocalSwell>();
     app.update();
     assert!(sample(&app, inside_w.x, inside_w.y).height.abs() < 1e-5, "the swell left with the square");
 }

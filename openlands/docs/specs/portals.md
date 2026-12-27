@@ -1,12 +1,12 @@
 # Portals: seamless door links (M8)
 
-> **2026-10-19:** the app-side spike (`bevyrrowind/apps/bevyrrowind/src/portal_spike.rs`, `--portals`) was deleted
+> **2026-10-19:** the app-side spike (`scrib/apps/scrib/src/portal_spike.rs`, `--portals`) was deleted
 > in the phase-0 cleanup (owner go); recover it from git history. This spec and its findings stay the design for M9.
 
 Status: **spike done (2026-10-12)**, owner findings fixed (PT-2..PT-6, awaiting owner); **parked until M8**: seamless
-portals are an optional setting, off by default (`--portals` or `BEVYRROWIND_PORTALS=1`; classic fade doors stay the
+portals are an optional setting, off by default (`--portals` or `SCRIB_PORTALS=1`; classic fade doors stay the
 default, owner decision 2026-10-12). Production design below. The spike is
-bevyrrowind's scaffold `portal_spike` (`--portals`, `apps/bevyrrowind/src/portal_spike.rs`);
+scrib's scaffold `portal_spike` (`--portals`, `apps/scrib/src/portal_spike.rs`);
 this spec is what M8 builds in the framework.
 
 Goal (WISHLIST.md §6): an interior stays its own worldspace; its door is a
@@ -45,7 +45,7 @@ so "bigger on the inside" just works.
   `mirror` example (second camera, screen-space sampled material, oblique
   plane). **Crate**: `bevy_basic_portals` 0.5.0 (April 2024, Bevy 0.13 era,
   last release; NVPL v7+ license, not OSI): stale and license-incompatible
-  with superfargoth. Reuse order result: Bevy's pieces, our own thin plugin.
+  with openlands. Reuse order result: Bevy's pieces, our own thin plugin.
 
 Moved to [history](archive/portals-history.md#spike-findings-census-office-2026-10-12).
 
@@ -92,7 +92,7 @@ hole from the frame geometry; `AutoExposure` for all views; Solari's acceleratio
    links): the grounded common opening (`floor_offset` + `common_opening`,
    the spike runs them lazily); later the real wall hole from the frame
    geometry.
-2. **`sf_portal_bevy`** (framework, Bevy-only thin plugin): `PortalView`
+2. **`ol_portal_bevy`** (framework, Bevy-only thin plugin): `PortalView`
    pool (1 by default, quality preset up to 2), pick by view direction and
    screen area; camera per view as above (HDR, no tonemapping, oblique
    clip, far root's floating origin, the viewer's base exposure); opening

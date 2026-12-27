@@ -1,8 +1,8 @@
-//! Morrowind crime adapter core on `sf_crime` (`bevyrrowind/docs/specs/crime-adapter.md`).
+//! Morrowind crime adapter core on `ol_crime` (`scrib/docs/specs/crime-adapter.md`).
 //!
 //! `A0` ships the data on references ("Data on references (A0)"): [`RefLaw`] reads every merged CELL
 //! ref's owner (`ANAM`, `BNAM`, `CNAM`, `INDX`), lock (`FLTV`, `KNAM`) and trap (`TNAM`) into the
-//! framework's [`sf_crime::ObjectLaw`], with the content load rule ([`lock_from_content`]:
+//! framework's [`ol_crime::ObjectLaw`], with the content load rule ([`lock_from_content`]:
 //! `locked = key != empty || level > 0`), and [`MwCrimeGmst`] reads the crime game settings.
 //!
 //! Ported from `OpenMW` (GPL-3.0, fine in this repo) at commit `ca5e2576`: `components/esm3/cellref.cpp`

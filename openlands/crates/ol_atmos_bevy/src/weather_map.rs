@@ -1,11 +1,11 @@
 //! The world weather map on the GPU (weather.md "Distant weather (WE4)";
 //! as built: "`WE4b` as built").
 //!
-//! The app (or `sf_weather_bevy`) runs [`sf_weather::WeatherMap::update`]
+//! The app (or `ol_weather_bevy`) runs [`ol_weather::WeatherMap::update`]
 //! with CPU texels off and mirrors it into [`CloudWeatherMap`] with
 //! [`CloudWeatherMap::sync`]. The render world uploads the raster (once) and
 //! the climate table (when it changed), then the `weather_map` compute pass
-//! (`sf_weather::MAP_WGSL`, the GPU twin of the CPU resolve) writes the
+//! (`ol_weather::MAP_WGSL`, the GPU twin of the CPU resolve) writes the
 //! 256² world-anchored toroidal map, layers A, B, C, D, E (`Rgba16Float`): the
 //! whole window when the table changed, only the entering strips on a
 //! recenter, nothing on a uniform day (the clouds then keep their uniform
@@ -28,7 +28,7 @@ use bevy_render::render_resource::{
 use bevy_render::renderer::{RenderContext, RenderDevice};
 use bevy_render::{Extract, ExtractSchedule, Render, RenderApp, RenderStartup, RenderSystems};
 use bevy_shader::Shader;
-use sf_weather::{GroundTable, MapGpuGeometry, MapUpdate, WeatherMap, resolve_rects};
+use ol_weather::{GroundTable, MapGpuGeometry, MapUpdate, WeatherMap, resolve_rects};
 
 const MAP_SHADER: Handle<Shader> = uuid_handle!("6b0f6f0e-3c1a-4d1e-9a57-0d5e2f7b8c41");
 const FORMAT: TextureFormat = TextureFormat::Rgba16Float;
@@ -87,7 +87,7 @@ impl Default for CloudWeatherMap {
 fn scaled_rows(mut rows: Vec<[f32; 4]>, lift_m: f32, fog_scale: f32) -> Vec<[f32; 4]> {
     #[allow(clippy::float_cmp, reason = "exactly 1: nothing to do")]
     if lift_m != 0.0 || fog_scale != 1.0 {
-        for r in rows.as_chunks_mut::<{ sf_weather::MAP_LAYERS as usize }>().0 {
+        for r in rows.as_chunks_mut::<{ ol_weather::MAP_LAYERS as usize }>().0 {
             r[1][0] += lift_m;
             r[4][0] *= fog_scale;
         }
@@ -97,7 +97,7 @@ fn scaled_rows(mut rows: Vec<[f32; 4]>, lift_m: f32, fog_scale: f32) -> Vec<[f32
 
 fn envelope(rows: &[[f32; 4]]) -> [f32; 4] {
     let (mut e, mut fog) = ([f32::INFINITY, f32::NEG_INFINITY, 0.0, 0.0], (f32::INFINITY, f32::NEG_INFINITY));
-    for r in rows.as_chunks::<{ sf_weather::MAP_LAYERS as usize }>().0 {
+    for r in rows.as_chunks::<{ ol_weather::MAP_LAYERS as usize }>().0 {
         let (b, c, d) = (r[1], r[2], r[3]);
         e = [e[0].min(b[0]), e[1].max(b[0] + b[1].max(1.0)), e[2].max(c[0]), e[3].max(d[0])];
         fog = (fog.0.min(c[2]), fog.1.max(c[2]));
@@ -156,7 +156,7 @@ impl CloudWeatherMap {
     }
 
     /// Scales every climate's valley fog (`sky.fog.scale` and the weather's own factor, as the camera's
-    /// [`sf_atmos::FogSettings::valley`] takes them); the next [`Self::sync`] takes the table anew when it changed.
+    /// [`ol_atmos::FogSettings::valley`] takes them); the next [`Self::sync`] takes the table anew when it changed.
     pub fn set_fog_scale(&mut self, scale: f32) {
         let scale = scale.max(0.0);
         if self.fog_scale.to_bits() != scale.to_bits() {
@@ -170,7 +170,7 @@ impl CloudWeatherMap {
         if self.geometry.is_none() || self.uniform {
             return 0.0;
         }
-        self.rows.as_chunks::<{ sf_weather::MAP_LAYERS as usize }>().0.iter().map(|r| r[4][0] * 1e-3).fold(0.0, f32::max)
+        self.rows.as_chunks::<{ ol_weather::MAP_LAYERS as usize }>().0.iter().map(|r| r[4][0] * 1e-3).fold(0.0, f32::max)
     }
 
     /// No map: the clouds use their uniform weather.
@@ -225,7 +225,7 @@ fn map_texture(device: &RenderDevice, size: i32) -> (TextureView, TextureView) {
     let edge = size.unsigned_abs();
     let texture = device.create_texture(&TextureDescriptor {
         label: Some("weather_map"),
-        size: Extent3d { width: edge, height: edge, depth_or_array_layers: sf_weather::MAP_LAYERS },
+        size: Extent3d { width: edge, height: edge, depth_or_array_layers: ol_weather::MAP_LAYERS },
         mip_level_count: 1,
         sample_count: 1,
         dimension: TextureDimension::D2,
@@ -240,7 +240,7 @@ fn map_texture(device: &RenderDevice, size: i32) -> (TextureView, TextureView) {
 impl FromWorld for WeatherMapGpu {
     #[allow(clippy::cast_possible_wrap)]
     fn from_world(world: &mut World) -> Self {
-        let size = sf_weather::MAP_SIZE as i32;
+        let size = ol_weather::MAP_SIZE as i32;
         let (view, storage) = map_texture(world.resource::<RenderDevice>(), size);
         let layout = BindGroupLayoutDescriptor::new(
             "weather_map",
@@ -271,7 +271,7 @@ impl FromWorld for WeatherMapGpu {
 pub(crate) fn build(app: &mut App) {
     if let Some(mut shaders) = app.world_mut().get_resource_mut::<Assets<Shader>>() {
         shaders
-            .insert(&MAP_SHADER, Shader::from_wgsl(sf_weather::MAP_WGSL, "embedded://sf_atmos_bevy/weather_map.wgsl"))
+            .insert(&MAP_SHADER, Shader::from_wgsl(ol_weather::MAP_WGSL, "embedded://ol_atmos_bevy/weather_map.wgsl"))
             .expect("uuid handles always insert");
     }
     app.init_resource::<CloudWeatherMap>();

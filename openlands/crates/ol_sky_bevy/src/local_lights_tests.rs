@@ -2,7 +2,7 @@
 
 use bevy::asset::AssetApp;
 use bevy_transform::components::Transform;
-use sf_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
+use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
 use super::*;
 

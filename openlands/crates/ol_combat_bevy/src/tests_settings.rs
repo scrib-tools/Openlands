@@ -1,12 +1,12 @@
 //! The difficulty and assist settings bridge (C28c, combat-difficulty.md "Build plan").
 
 use bevy_app::App;
-use sf_action::{ActionState, CharacterId, CharacterParams, RuleKey};
-use sf_action_bevy::{ActionCharacter, PlayerControls};
-use sf_combat::difficulty::{AssistTuning, Assists, DifficultyTable, buffer_early_ticks};
-use sf_records::RecordDb;
-use sf_ui::{SettingValue, SettingsStore, UiRegistry};
-use sf_ui_bevy::{UiRegistryRes, UiSettingsStore};
+use ol_action::{ActionState, CharacterId, CharacterParams, RuleKey};
+use ol_action_bevy::{ActionCharacter, PlayerControls};
+use ol_combat::difficulty::{AssistTuning, Assists, DifficultyTable, buffer_early_ticks};
+use ol_records::RecordDb;
+use ol_ui::{SettingValue, SettingsStore, UiRegistry};
+use ol_ui_bevy::{UiRegistryRes, UiSettingsStore};
 
 use crate::CombatData;
 use crate::settings::{CombatAssists, CombatSettingsPlugin, DIFFICULTY_KEY, EARLY_BUFFER_KEY, PAGE, SLOW_WINDUPS_KEY, WIDE_PARRY_KEY, registry};
@@ -36,12 +36,12 @@ fn the_rows_are_on_the_gameplay_page_with_the_table_ids() {
     let page = registry(&table);
     let d = page.setting(DIFFICULTY_KEY).expect("difficulty row");
     assert_eq!(d.def.page.as_deref(), Some(PAGE));
-    let sf_ui::records::SettingKind::Choice { default, options, .. } = &d.def.kind else { panic!("{:?}", d.def.kind) };
+    let ol_ui::records::SettingKind::Choice { default, options, .. } = &d.def.kind else { panic!("{:?}", d.def.kind) };
     assert_eq!(default, "normal");
     assert_eq!(options, &["story", "normal", "hard"]);
     for key in [SLOW_WINDUPS_KEY, WIDE_PARRY_KEY, EARLY_BUFFER_KEY] {
         let def = &page.setting(key).expect(key).def;
-        assert_eq!(def.kind, sf_ui::records::SettingKind::Bool { default: false }, "{key}");
+        assert_eq!(def.kind, ol_ui::records::SettingKind::Bool { default: false }, "{key}");
         assert_eq!(def.page.as_deref(), Some(PAGE), "{key}");
     }
     // The plugin put them in the game's registry and store.
@@ -110,7 +110,7 @@ fn the_enemy_bar_rows_default_on_and_off_and_a_change_reaches_the_bars_the_same_
     let page = registry(&DifficultyTable::builtin());
     for (key, default) in [(ENEMY_BARS_KEY, true), (POISE_KEY, false)] {
         let def = &page.setting(key).expect(key).def;
-        assert_eq!(def.kind, sf_ui::records::SettingKind::Bool { default }, "{key}");
+        assert_eq!(def.kind, ol_ui::records::SettingKind::Bool { default }, "{key}");
         assert_eq!((def.page.as_deref(), def.group.as_deref()), (Some(PAGE), Some("hud")), "{key}");
     }
     let mut app = App::new();
@@ -118,7 +118,7 @@ fn the_enemy_bar_rows_default_on_and_off_and_a_change_reaches_the_bars_the_same_
     app.insert_resource(UiSettingsStore(SettingsStore::new(&framework)))
         .insert_resource(UiRegistryRes(framework))
         .add_message::<crate::HitLanded>()
-        .init_resource::<sf_action_bevy::ActionTick>()
+        .init_resource::<ol_action_bevy::ActionTick>()
         .add_plugins((CombatSettingsPlugin, EnemyBarsPlugin));
     app.finish();
     app.cleanup();

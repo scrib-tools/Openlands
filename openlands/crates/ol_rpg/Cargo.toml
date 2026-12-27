@@ -1,5 +1,5 @@
 [package]
-name = "sf_rpg"
+name = "ol_rpg"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,7 +12,7 @@ doctest = false
 [features]
 default = []
 # `BarkCue` / `BarkLine` as Bevy `Message`s, `BarkQueue`, `DialogueMemory`, `DialogueTick` as
-# `Resource`s (dialogue-rules.md "Host wiring"; the `sf_ids` precedent: Bevy only behind a feature).
+# `Resource`s (dialogue-rules.md "Host wiring"; the `ol_ids` precedent: Bevy only behind a feature).
 bevy = ["dep:bevy_ecs"]
 
 [dependencies]
@@ -22,11 +22,11 @@ indexmap.workspace = true
 serde.workspace = true
 smallvec = { workspace = true, features = ["serde"] }
 thiserror.workspace = true
-sf_records.workspace = true
+ol_records.workspace = true
 # `PlayerId` (re-exported from `ids`).
-sf_ids.workspace = true
+ol_ids.workspace = true
 # `LEAVE_RANGE_M` (dialogue interrupts).
-sf_tunables.workspace = true
+ol_tunables.workspace = true
 
 [dev-dependencies]
 postcard.workspace = true

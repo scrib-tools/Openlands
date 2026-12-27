@@ -1,6 +1,6 @@
-//! Thin Bevy shell for `sf_effects` (`docs/specs/effects.md` "Architecture", "Per-tick
-//! pipeline"). The rules live in `sf_effects` (Bevy-free) and the content's tables; this crate
-//! schedules them and routes their stat ops into `sf_stats_bevy`.
+//! Thin Bevy shell for `ol_effects` (`docs/specs/effects.md` "Architecture", "Per-tick
+//! pipeline"). The rules live in `ol_effects` (Bevy-free) and the content's tables; this crate
+//! schedules them and routes their stat ops into `ol_stats_bevy`.
 //!
 //! A character with effects carries an [`Effects`] component: its [`ActorRef`] (net rule 7:
 //! saves and messages name the owner, never the `Entity`), its [`ActiveSet`] and its
@@ -12,13 +12,13 @@
 //! Per fixed tick ([`EffectSystems`] in `FixedUpdate`, chained, all before
 //! `StatSystems::Apply`, so the stat ops land on the sheets in the same tick):
 //! 1. [`EffectSystems::Commands`]: every [`EffectCommand`] written since the last tick runs in
-//!    write order through `sf_effects::apply_book` on its target (casts, item uses, script and
+//!    write order through `ol_effects::apply_book` on its target (casts, item uses, script and
 //!    book ops). A command for an owner without [`Effects`] is dropped with a warning. Before them, [`WornSources`]
 //!    (what the character wears, kept by the content) is compared with its running constant instances ([`wear`]).
 //!    Two more steps of magic.md stand around them (`magic.rs`): before, the casting clocks take this tick's
 //!    [`CastCommand`]s and release into the same tick; after, the triggers answer the landings of these commands and the
 //!    [`TriggerFactMessage`]s, and what they release waits for the next tick.
-//! 2. [`EffectSystems::Tick`]: `sf_effects::tick` on every set with timed effects (rates,
+//! 2. [`EffectSystems::Tick`]: `ol_effects::tick` on every set with timed effects (rates,
 //!    expiries; kept in a list, nobody else is asked), in owner order so the output never depends on query iteration; then the
 //!    commands' and the tick's requests go out as [`EffectRequestMessage`]s.
 //! 3. [`EffectSystems::Requests`]: the game's request handlers (empty here); their answers come
@@ -45,16 +45,16 @@ use bevy_ecs::message::MessageCursor;
 use bevy_ecs::prelude::*;
 use bevy_log::warn;
 use bevy_time::Time;
-pub use sf_effects;
-use sf_effects::{
+pub use ol_effects;
+use ol_effects::{
     ActiveSet, ActorRef, Body, Carried, EffectCtx, EffectEnv, EffectEvent, EffectIdAlloc, EffectOp, EffectOut,
     EffectRequest, EffectRules, EffectTable, EffectsSave, GameMinutes, Limits, SourceRef, SourceTable, SpellBook,
     TRIGGER_MAX_DEPTH, TRIGGER_MAX_PER_TICK, Tag, Tagged, TriggerLimits, WORDS_ENABLED, WORDS_MAX, WORDS_MAX_THEN, WORDS_MIN_COST_SHARE,
     WORDS_REPEAT_SHARE, WornSource, count,
 };
-use sf_stats_bevy::sf_stats::{Cause, StatOp, StatOwner};
-use sf_tunables_bevy::TunablesAppExt;
-use sf_stats_bevy::{StatCommand, StatSystems, StatTableRes, StatTick, Stats};
+use ol_stats_bevy::ol_stats::{Cause, StatOp, StatOwner};
+use ol_tunables_bevy::TunablesAppExt;
+use ol_stats_bevy::{StatCommand, StatSystems, StatTableRes, StatTick, Stats};
 
 mod magic;
 #[cfg(test)]
@@ -69,7 +69,7 @@ mod tests_rest;
 pub use magic::{ActiveCasts, CastCommand, CastStepMessage, Casts, TriggerClocks, TriggerFactMessage};
 
 /// What a sentence of words keeps to, bound from the `magic.words.*` tunables: the content builds its
-/// `sf_effects::MagicTables` with these, and again when they change.
+/// `ol_effects::MagicTables` with these, and again when they change.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
 pub struct WordLimits(pub Limits);
 
@@ -83,7 +83,7 @@ pub struct TriggerLimitsRes(pub TriggerLimits);
 
 fn bind_limits(app: &mut App) {
     use {TriggerLimitsRes as T, WordLimits as L};
-    app.init_resource::<L>().register_tunables(sf_effects::TUNABLES);
+    app.init_resource::<L>().register_tunables(ol_effects::TUNABLES);
     app.init_resource::<WordsEnabled>();
     let _on = app.add_tunable(&WORDS_ENABLED).bind_resource(|w: &mut WordsEnabled, v| w.0 = v);
     let _max = app.add_tunable(&WORDS_MAX).bind_resource(|l: &mut L, v| l.0.max = count(v));
@@ -153,7 +153,7 @@ impl Effects {
     }
 
     /// A loaded character's effects at fixed tick `now`, and the modifiers its active set holds
-    /// ([`sf_effects::reregister`]): the content applies the owner's to its sheet while the sheet
+    /// ([`ol_effects::reregister`]): the content applies the owner's to its sheet while the sheet
     /// is still in building mode, before it settles (stats.md "Saves", load order), and sends the
     /// rest (an absorb's caster side) as [`StatCommand`]s ([`stat_commands`]). Drift is warned.
     pub fn restore(
@@ -171,7 +171,7 @@ impl Effects {
             );
         }
         let mut ops = Vec::new();
-        sf_effects::reregister(tables.defs, tables.stats, &active, owner, now, &mut ops);
+        ol_effects::reregister(tables.defs, tables.stats, &active, owner, now, &mut ops);
         (
             Self {
                 owner,
@@ -190,7 +190,7 @@ impl Effects {
 #[require(WornStarted)]
 pub struct WornSources(pub Vec<WornSource>);
 
-/// `sf_effects::worn_ops`' memory; forgotten when the character's [`Effects`] are replaced (a load, a new character).
+/// `ol_effects::worn_ops`' memory; forgotten when the character's [`Effects`] are replaced (a load, a new character).
 #[derive(Component, Clone, Debug, Default, PartialEq)]
 pub struct WornStarted(Vec<SourceRef>);
 
@@ -199,7 +199,7 @@ pub struct WornStarted(Vec<SourceRef>);
 pub struct LoadTables<'a> {
     pub defs: &'a EffectTable,
     pub sources: &'a SourceTable,
-    pub stats: &'a sf_stats_bevy::sf_stats::StatTable,
+    pub stats: &'a ol_stats_bevy::ol_stats::StatTable,
 }
 
 /// Ops for one character's effects (net rule 2: the host turns validated intents into these).
@@ -278,14 +278,14 @@ pub enum EffectSystems {
     Out,
 }
 
-/// The effects layer, on top of `SfStatsPlugin` (added if missing). The content inserts
+/// The effects layer, on top of `OlStatsPlugin` (added if missing). The content inserts
 /// [`EffectTableRes`] and orders [`EffectSystems::Commands`] after its cast release and strikes.
-pub struct SfEffectsPlugin;
+pub struct OlEffectsPlugin;
 
-impl Plugin for SfEffectsPlugin {
+impl Plugin for OlEffectsPlugin {
     fn build(&self, app: &mut App) {
-        if !app.is_plugin_added::<sf_stats_bevy::SfStatsPlugin>() {
-            app.add_plugins(sf_stats_bevy::SfStatsPlugin);
+        if !app.is_plugin_added::<ol_stats_bevy::OlStatsPlugin>() {
+            app.add_plugins(ol_stats_bevy::OlStatsPlugin);
         }
         bind_limits(app);
         app.init_resource::<SourceTableRes>()
@@ -429,14 +429,14 @@ fn worn_changed(
     runs
 }
 
-/// Starts and ends constant sources so they equal [`WornSources`] (`sf_effects::worn_ops`), as this tick's commands.
+/// Starts and ends constant sources so they equal [`WornSources`] (`ol_effects::worn_ops`), as this tick's commands.
 #[allow(clippy::needless_pass_by_value)] // system parameters
 fn wear(tables: Tables, mut worn: Query<(&Effects, &WornSources, &mut WornStarted)>, mut out: MessageWriter<EffectCommand>) {
     if tables.defs.is_none() || tables.stats.is_none() {
         return;
     }
     for (fx, worn, mut started) in &mut worn {
-        let ops = sf_effects::worn_ops(&fx.active, &worn.0, &mut started.0, fx.owner, tables.tick.0);
+        let ops = ol_effects::worn_ops(&fx.active, &worn.0, &mut started.0, fx.owner, tables.tick.0);
         if !ops.is_empty() {
             out.write(EffectCommand::new(fx.owner, ops));
         }
@@ -513,7 +513,7 @@ fn run_commands(
                 dt,
                 ids: &mut ids.0,
             };
-            sf_effects::apply_book(&env, &mut active, &mut book, &c.ops, &mut ctx, &mut pending.0);
+            ol_effects::apply_book(&env, &mut active, &mut book, &c.ops, &mut ctx, &mut pending.0);
         }
         if let Some(e) = entity
             && let Ok((mut fx, _)) = effects.get_mut(e)
@@ -559,7 +559,7 @@ pub(crate) fn tick_sets(
             dt,
             ids: &mut ids.0,
         };
-        sf_effects::tick(&defs.0, &stats.0, &mut fx.active, &ctx, &mut pending.0);
+        ol_effects::tick(&defs.0, &stats.0, &mut fx.active, &ctx, &mut pending.0);
         fx.active.is_timed()
     });
 }

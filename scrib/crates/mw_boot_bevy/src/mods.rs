@@ -1,7 +1,7 @@
-//! The mod pipeline's library half (`superfargoth/docs/specs/mods.md`): every
+//! The mod pipeline's library half (`openlands/docs/specs/mods.md`): every
 //! command loads content through a profile (`--profile`, default `default`)
-//! over `<user data>/mods` (`--user-data`). The `bevyrrowind mods ...` CLI
-//! (inspect and edit profiles) stays in the binary (`apps/bevyrrowind/src/mods.rs`).
+//! over `<user data>/mods` (`--user-data`). The `scrib mods ...` CLI
+//! (inspect and edit profiles) stays in the binary (`apps/scrib/src/mods.rs`).
 
 use std::collections::BTreeSet;
 use std::path::PathBuf;
@@ -11,10 +11,10 @@ use std::time::Instant;
 use mw_install::MorrowindInstall;
 use mw_mods::{Mods, MwAdapter, UserDirs};
 use mw_records::LoadedContent;
-use sf_mods::{LoadedProfile, ModId, PersonalMod, Severity, TunablesFolder};
-use sf_records::RecordDb;
-use sf_tunables::Tunables;
-use sf_vfs::{MemSource, Vfs, VfsSource};
+use ol_mods::{LoadedProfile, ModId, PersonalMod, Severity, TunablesFolder};
+use ol_records::RecordDb;
+use ol_tunables::Tunables;
+use ol_vfs::{MemSource, Vfs, VfsSource};
 
 use crate::Result;
 
@@ -29,25 +29,25 @@ pub struct Selection {
 static SELECTION: OnceLock<Selection> = OnceLock::new();
 
 /// The profiles folder and the loaded profile, for the keymap (`controls.rs`), set by [`load`].
-static BINDINGS_PROFILE: OnceLock<(PathBuf, sf_mods::Profile)> = OnceLock::new();
+static BINDINGS_PROFILE: OnceLock<(PathBuf, ol_mods::Profile)> = OnceLock::new();
 
 /// The profiles folder and the profile the last [`load`] resolved (`None` before one): the
 /// player's bindings load from it and save back into its file.
-pub fn bindings_profile() -> Option<(PathBuf, sf_mods::Profile)> {
+pub fn bindings_profile() -> Option<(PathBuf, ol_mods::Profile)> {
     BINDINGS_PROFILE.get().cloned()
 }
 
-/// The user data folder (`--user-data`, `BEVYRROWIND_USER_DATA`, else the platform's local data
+/// The user data folder (`--user-data`, `SCRIB_USER_DATA`, else the platform's local data
 /// folder): `profiles/` and `saves/` (`saves.rs`) live in it.
 pub fn user_data() -> Option<PathBuf> {
     UserDirs::detect(selection().user_data.as_deref()).map(|u| u.root)
 }
 
 /// The loaded profile's script contexts (`LoadedProfile::script_contexts`), set by [`load`].
-static SCRIPT_PLANS: OnceLock<Vec<sf_mods::ScriptPlan>> = OnceLock::new();
+static SCRIPT_PLANS: OnceLock<Vec<ol_mods::ScriptPlan>> = OnceLock::new();
 
 /// Script contexts of the profile the last [`load`] resolved (empty before one).
-pub fn script_plans() -> Vec<sf_mods::ScriptPlan> {
+pub fn script_plans() -> Vec<ol_mods::ScriptPlan> {
     SCRIPT_PLANS.get().cloned().unwrap_or_default()
 }
 
@@ -89,8 +89,8 @@ impl ProfileIdentity {
             .map(|m| ModIdentity {
                 id: m.manifest.id.as_str().to_owned(),
                 version: m.manifest.version.to_string(),
-                // The manifest as the fingerprint hashes it (`sf_mods` `LoadedProfile::fingerprint`).
-                manifest_hash: sf_bake::Digest::of(format!("{:?}", m.manifest).as_bytes()).0,
+                // The manifest as the fingerprint hashes it (`ol_mods` `LoadedProfile::fingerprint`).
+                manifest_hash: ol_bake::Digest::of(format!("{:?}", m.manifest).as_bytes()).0,
             })
             .collect();
         Self { profile: loaded.profile.name.clone(), load_order, fingerprint }
@@ -205,7 +205,7 @@ pub(crate) fn open_as(install: &MorrowindInstall, records: bool, selection: &Sel
     // The run decides, not the player's list.
     mods.profile.enabled.retain(|m| *m != folder.id);
     if let Some(mine) = mine
-        && folder.root.join(sf_mods::MANIFEST_FILE).is_file()
+        && folder.root.join(ol_mods::MANIFEST_FILE).is_file()
     {
         mods.profile.personal = Some(PersonalMod { id: folder.id, baked: (mine.baked)() });
     }
@@ -215,10 +215,10 @@ pub(crate) fn open_as(install: &MorrowindInstall, records: bool, selection: &Sel
 /// Loads the profile: prints errors (always) and the issue count, plus
 /// mount warnings.
 pub fn load(mods: &Mods) -> LoadedProfile {
-    let loaded = mods.load(&sf_script::API_VERSION);
+    let loaded = mods.load(&ol_script::API_VERSION);
     // Script contexts of this profile, for the streamed view's runtime (`scripts.rs`, M5 L2).
     let _ = SCRIPT_PLANS.set(loaded.script_contexts());
-    let _ = UI_SHEETS.set(sf_ui_css::mods_from_profile(&loaded));
+    let _ = UI_SHEETS.set(ol_ui_css::mods_from_profile(&loaded));
     if let Some(user) = UserDirs::detect(selection().user_data.as_deref()) {
         let _ = BINDINGS_PROFILE.set((user.profiles(), loaded.profile.clone()));
     }
@@ -234,14 +234,14 @@ pub fn load(mods: &Mods) -> LoadedProfile {
     }
     let warnings = loaded.report.issues.iter().filter(|i| i.severity() == Severity::Warning).count();
     if !errors.is_empty() || warnings > 0 {
-        eprintln!("mods: {} errors, {warnings} warnings (`bevyrrowind mods report`)", errors.len());
+        eprintln!("mods: {} errors, {warnings} warnings (`scrib mods report`)", errors.len());
     }
     loaded
 }
 
 /// The lines of tunables files that could not be read, each with its mod, file and line.
-pub(crate) fn skipped_lines(report: &sf_mods::ModReport) -> Vec<String> {
-    let skipped = report.issues.iter().filter(|i| matches!(i.kind, sf_mods::IssueKind::SkippedLine { .. }));
+pub(crate) fn skipped_lines(report: &ol_mods::ModReport) -> Vec<String> {
+    let skipped = report.issues.iter().filter(|i| matches!(i.kind, ol_mods::IssueKind::SkippedLine { .. }));
     skipped.map(|i| format!("{}: {}", i.mod_id.as_ref().map(ToString::to_string).unwrap_or_default(), i.kind)).collect()
 }
 
@@ -330,10 +330,10 @@ pub fn load_content(install: &MorrowindInstall, verbose: bool) -> Result<Profile
 mod tests {
     use std::path::Path;
 
-    use sf_mods::MANIFEST_FILE;
-    use sf_records::RecordId;
-    use sf_tunables::presets::{RecordValue, TunableRecord};
-    use sf_tunables::{Lifetime, SetBy, Spec};
+    use ol_mods::MANIFEST_FILE;
+    use ol_records::RecordId;
+    use ol_tunables::presets::{RecordValue, TunableRecord};
+    use ol_tunables::{Lifetime, SetBy, Spec};
 
     use super::*;
 
@@ -371,7 +371,7 @@ mod tests {
     /// As [`load_content`] does, for `mine`.
     fn run(install: &MorrowindInstall, selection: &Selection, mine: Option<&MyTunables>) -> (LoadedProfile, ProfileIdentity) {
         let mods = open_as(install, false, selection, mine).unwrap();
-        let loaded = mods.load(&sf_script::API_VERSION);
+        let loaded = mods.load(&ol_script::API_VERSION);
         if let Some(mine) = mine {
             refresh_my_tunables(mine, &folder_in(&mods.user, mine.namespaces), &loaded.records);
         }

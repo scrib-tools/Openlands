@@ -7,16 +7,16 @@
 use bevy::MinimalPlugins;
 use bevy_app::{App, FixedUpdate};
 use glam::{DVec3, Vec3};
-use sf_ai::{
+use ol_ai::{
     ConcernIn, ConcernObject, DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, LogicalState, LogicalTransitions,
     GameTime, ModernPolicy, NoticeAct, RaiseOutcome, Rung, Tier,
 };
-use sf_console_bevy::ConsolePlugin;
-use sf_coords::WorldPos;
-use sf_ids::{ActorKey, GameInstant};
-use sf_records::RecordId;
-use sf_tunables_bevy::{SetBy, SetTunable};
-use sf_world::{Location, PlacementId};
+use ol_console_bevy::ConsolePlugin;
+use ol_coords::WorldPos;
+use ol_ids::{ActorKey, GameInstant};
+use ol_records::RecordId;
+use ol_tunables_bevy::{SetBy, SetTunable};
+use ol_world::{Location, PlacementId};
 
 use super::*;
 use crate::logical::step_logical;
@@ -130,7 +130,7 @@ fn the_owner_finds_the_same_concern_at_every_tier_and_does_the_same() {
                     let mut dirs = world.resource_mut::<AiDirectives>();
                     let env = NoEnv;
                     let transitions = LogicalTransitions::default();
-                    let ctx = sf_ai::LogicalCtx { env: &env, transitions: &transitions, policy: &ModernPolicy, time_scale: 1.0 };
+                    let ctx = ol_ai::LogicalCtx { env: &env, transitions: &transitions, policy: &ModernPolicy, time_scale: 1.0 };
                     let _ = step_logical(&mut store, &mut dirs, GameInstant::ZERO, &ctx, &mut Vec::new());
                 });
             }
@@ -152,12 +152,12 @@ fn the_owner_finds_the_same_concern_at_every_tier_and_does_the_same() {
 /// Tier 0 env: the test actor stands still (no routes needed).
 struct NoEnv;
 
-impl sf_ai::LogicalEnv for NoEnv {
-    fn route(&self, _: ActorKey, _: &Location, _: &Location) -> Option<sf_ai::RouteRef> {
+impl ol_ai::LogicalEnv for NoEnv {
+    fn route(&self, _: ActorKey, _: &Location, _: &Location) -> Option<ol_ai::RouteRef> {
         None
     }
 
-    fn point_on(&self, _: ActorKey, route: &sf_ai::RouteRef, _: f32) -> Location {
+    fn point_on(&self, _: ActorKey, route: &ol_ai::RouteRef, _: f32) -> Location {
         route.from.clone()
     }
 
@@ -185,7 +185,7 @@ fn step_tier0(app: &mut App) {
         let mut dirs = world.resource_mut::<AiDirectives>();
         let env = NoEnv;
         let transitions = LogicalTransitions::default();
-        let ctx = sf_ai::LogicalCtx { env: &env, transitions: &transitions, policy: &ModernPolicy, time_scale: 1.0 };
+        let ctx = ol_ai::LogicalCtx { env: &env, transitions: &transitions, policy: &ModernPolicy, time_scale: 1.0 };
         let _ = step_logical(&mut store, &mut dirs, GameInstant::ZERO, &ctx, &mut Vec::new());
     });
 }
@@ -209,7 +209,7 @@ fn a_burst_of_tier_0_edges_is_served_edges_per_tick_and_the_rest_carried() {
     let _ = logical.remove(keys[9]);
     let here = Location::new(space, wpos(Vec3::ZERO));
     let mut walking = logical.get(keys[10]).unwrap().clone();
-    walking.route = Some(sf_ai::RouteRef { from: here.clone(), to: here, length_m: 1.0, speed_mps: 1.0 });
+    walking.route = Some(ol_ai::RouteRef { from: here.clone(), to: here, length_m: 1.0, speed_mps: 1.0 });
     let _ = logical.insert(keys[10], walking);
     for _ in 0..5 {
         step(&mut app);
@@ -252,7 +252,7 @@ fn the_tunables_reach_discovery_through_the_store() {
     app.init_resource::<Walls>();
     app.add_plugins((AiSightPlugin::<Walls>::default(), AiConcernPlugin::<Walls>::default()));
     app.update();
-    assert_eq!(app.world().resource::<AiDiscoverConfig>().0, sf_ai::DiscoverConfig::default());
+    assert_eq!(app.world().resource::<AiDiscoverConfig>().0, ol_ai::DiscoverConfig::default());
     for (name, value) in [
         ("ai.discover.sight_radius_m", "20"),
         ("ai.discover.room_radius_m", "5"),
@@ -394,7 +394,7 @@ fn measure_concern_checks_per_tier() {
         let mut dirs = world.resource_mut::<AiDirectives>();
         let env = NoEnv;
         let transitions = LogicalTransitions::default();
-        let ctx = sf_ai::LogicalCtx { env: &env, transitions: &transitions, policy: &ModernPolicy, time_scale: 1.0 };
+        let ctx = ol_ai::LogicalCtx { env: &env, transitions: &transitions, policy: &ModernPolicy, time_scale: 1.0 };
         let _ = step_logical(&mut store, &mut dirs, GameInstant::ZERO, &ctx, &mut Vec::new());
     });
     // BG-143: served `ai.discover.edges_per_tick` a tick until the backlog is empty.

@@ -1,16 +1,16 @@
 //! Two of the sample in one process, over 127.0.0.1.
 
-use sf_action_bevy::ActionCharacter;
-use sf_anim_bevy::Animator;
-use sf_combat_bevy::Combatant;
-use sf_controller::MoverMode;
-use sf_net::{MAX_PLAYERS, PlayerKey};
-use sf_net_bevy::{Person, Session};
-use sf_sample::net::{Meeting, Together, key};
-use sf_app_bevy::AppPhase;
-use sf_save_bevy::SaveConfig;
-use sf_ui_bevy::Toasts;
-use sf_ui_screens::{MainMenuScreen, NameTag, PauseChoice, PauseMenuScreen, SheetScreen, SheetTyped};
+use ol_action_bevy::ActionCharacter;
+use ol_anim_bevy::Animator;
+use ol_combat_bevy::Combatant;
+use ol_controller::MoverMode;
+use ol_net::{MAX_PLAYERS, PlayerKey};
+use ol_net_bevy::{Person, Session};
+use ol_sample::net::{Meeting, Together, key};
+use ol_app_bevy::AppPhase;
+use ol_save_bevy::SaveConfig;
+use ol_ui_bevy::Toasts;
+use ol_ui_screens::{MainMenuScreen, NameTag, PauseChoice, PauseMenuScreen, SheetScreen, SheetTyped};
 
 use super::save::files;
 use super::*;
@@ -232,7 +232,7 @@ fn no_screen_stops_a_game_with_others_in_it() {
     assert!(ann.feet().distance(there) < 0.05, "the menu has the keys");
     ann.key(KeyCode::KeyW, false);
     ann.tap(KeyCode::Escape);
-    sf_net_bevy::leave(ann.app.world_mut());
+    ol_net_bevy::leave(ann.app.world_mut());
     ann.tap(KeyCode::Escape);
     ann.frames(2);
     assert!(ann.app.world().resource::<Time<Virtual>>().is_paused(), "alone it waits as ever");

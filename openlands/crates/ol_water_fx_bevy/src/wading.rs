@@ -1,5 +1,5 @@
 //! What legs do to the water they go through: every frame the host lists the feet near water ([`WadingFeet`]), and here each is
-//! followed by the rules of its record ([`sf_fx::Wade`]) and asks for its effects. Presentation only. Needs no renderer: who draws
+//! followed by the rules of its record ([`ol_fx::Wade`]) and asks for its effects. Presentation only. Needs no renderer: who draws
 //! answers the requests.
 
 use std::collections::HashMap;
@@ -9,9 +9,9 @@ use bevy_app::{App, Plugin, PostUpdate};
 use bevy_ecs::prelude::*;
 use bevy_math::{DVec3, Vec3};
 use bevy_time::Time;
-use sf_coords::WorldPos;
-use sf_fx::{FxPlace, FxRequest, PlayFx, Wade, WadingLimb};
-use sf_fx_bevy::FxSystems;
+use ol_coords::WorldPos;
+use ol_fx::{FxPlace, FxRequest, PlayFx, Wade, WadingLimb};
+use ol_fx_bevy::FxSystems;
 
 /// One foot as it is drawn now.
 #[derive(Clone, Copy, Debug, PartialEq)]

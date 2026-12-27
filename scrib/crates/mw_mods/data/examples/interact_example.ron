@@ -1,5 +1,5 @@
-// Example interaction mod for Bevyrrowind (interaction-adapter.md "Defs from data (IN48)"; the format is
-// superfargoth's interaction-data.md "Modder page"). Not loaded by the game: copy it into your mod's
+// Example interaction mod for Scrib (interaction-adapter.md "Defs from data (IN48)"; the format is
+// openlands's interaction-data.md "Modder page"). Not loaded by the game: copy it into your mod's
 // `records/` folder. Validated over the real Morrowind.esm by `mw_interaction_bevy` `tests_reach.rs`
 // (IN48e; skips without an install).
 //

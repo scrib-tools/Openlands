@@ -1,4 +1,4 @@
-//! The flip delta probe's statistics, without Bevy (spec `superfargoth/docs/specs/feature-switches.md`
+//! The flip delta probe's statistics, without Bevy (spec `openlands/docs/specs/feature-switches.md`
 //! "Cost beside the switch"): the mean frame, main, render and GPU ms over a window before a
 //! feature switch flips, against the same window after a settle time.
 //!

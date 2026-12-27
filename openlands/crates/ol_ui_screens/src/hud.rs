@@ -1,5 +1,5 @@
 //! The HUD (ui.md "Screens": HUD shell with slots): value bars, a compass slot, the crosshair
-//! and the "press to use" prompt the action layer reports (`sf_action::Prompt`).
+//! and the "press to use" prompt the action layer reports (`ol_action::Prompt`).
 //!
 //! The game writes [`HudView`]; the HUD screen root ([`HudScreen`]) mirrors it, bars keyed by
 //! id. The prompt's glyph comes from the player's keymap for the last-used device and pad
@@ -16,10 +16,10 @@ use bevy_ecs::prelude::*;
 use bevy_picking::Pickable;
 use bevy_text::TextColor;
 use bevy_ui::prelude::*;
-use sf_action::{Prompt, TagId, TargetId};
-use sf_ui::{ActionRef, HudShows};
-use sf_ui_bevy::{ClearOfToasts, GamepadFamily, HUD_EDGE_PERCENT, HudPart, InputMode, UiKeymap};
-use sf_ui_css::UiClass;
+use ol_action::{Prompt, TagId, TargetId};
+use ol_ui::{ActionRef, HudShows};
+use ol_ui_bevy::{ClearOfToasts, GamepadFamily, HUD_EDGE_PERCENT, HudPart, InputMode, UiKeymap};
+use ol_ui_css::UiClass;
 
 use crate::hud_shown::ShownParts;
 use crate::keyed::KeyedChildren;
@@ -567,7 +567,7 @@ pub(crate) fn spawn_bar_row(commands: &mut Commands, id: &str, colors: &ScreenCo
     let row = commands
         .spawn((
             Name::new("sf-hud-bar-row"),
-            sf_ui_bevy::UiPart("sf-hud-bar-row"),
+            ol_ui_bevy::UiPart("sf-hud-bar-row"),
             UiClass(format!("sf-hud-bar-row {id}")),
             Node {
                 column_gap: Val::Px(6.0),

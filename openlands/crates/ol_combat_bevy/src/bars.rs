@@ -29,12 +29,12 @@ use std::collections::HashMap;
 
 use bevy_app::{App, Plugin, PostUpdate};
 use bevy_ecs::prelude::*;
-use sf_action::{TICK_HZ, TargetId, Tick};
-use sf_action_bevy::{ActionBody, ActionCharacter, ActionTick, PlayerControls};
-use sf_combat::hud::{TARGET_ABOVE_M, TARGET_FADE_S, TARGET_HOLD_S, TRAIL_DELAY_S, TRAIL_RATE, TAKEN_ENABLED, TAKEN_FADE_S, TAKEN_HOLD_S};
-use sf_combat::sf_tunables::Def;
-use sf_combat::{GuardResult, Pool};
-pub use sf_combat::hud::{TakenTuning, TargetTuning, TrailTuning, focus_alpha, taken_light, trail_step};
+use ol_action::{TICK_HZ, TargetId, Tick};
+use ol_action_bevy::{ActionBody, ActionCharacter, ActionTick, PlayerControls};
+use ol_combat::hud::{TARGET_ABOVE_M, TARGET_FADE_S, TARGET_HOLD_S, TRAIL_DELAY_S, TRAIL_RATE, TAKEN_ENABLED, TAKEN_FADE_S, TAKEN_HOLD_S};
+use ol_combat::ol_tunables::Def;
+use ol_combat::{GuardResult, Pool};
+pub use ol_combat::hud::{TakenTuning, TargetTuning, TrailTuning, focus_alpha, taken_light, trail_step};
 
 use crate::lock::LockOn;
 use crate::{Combatant, HitLanded};
@@ -123,7 +123,7 @@ impl EnemyBarsTuning {
     }
 }
 
-/// The enemy bars: the view-model and its nodes ([`crate::bar_nodes`]). Needs `SfCombatPlugin` (fighters, [`HitLanded`]); the settings
+/// The enemy bars: the view-model and its nodes ([`crate::bar_nodes`]). Needs `OlCombatPlugin` (fighters, [`HitLanded`]); the settings
 /// bridge (`CombatSettingsPlugin`) is optional (without it: [`CombatHudSettings::default`]).
 pub struct EnemyBarsPlugin;
 

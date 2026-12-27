@@ -14,8 +14,8 @@ use mw_graphs::names::params as p;
 use mw_graphs::sim::Sim;
 use mw_graphs::{AnimSet, HUMANOID_SETS, Template};
 use mw_install::MorrowindInstall;
-use sf_anim_graph::NodeKind;
-use sf_vfs::{Vfs, VfsPath};
+use ol_anim_graph::NodeKind;
+use ol_vfs::{Vfs, VfsPath};
 
 fn humanoid_sim() -> Option<Sim> {
     let Ok((install, _)) = MorrowindInstall::detect(None) else {

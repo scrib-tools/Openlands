@@ -2,13 +2,13 @@
 //! for an object that names a def (`interact`) and for a named `placed` record.
 
 use bevy::prelude::*;
-use sf_interaction_bevy::LinkNames;
-use sf_level::Level;
-use sf_world::PlacementId;
+use ol_interaction_bevy::LinkNames;
+use ol_level::Level;
+use ol_world::PlacementId;
 
 /// Every linkable name of `level`.
 pub(crate) fn names(level: &Level) -> impl Iterator<Item = (String, PlacementId)> {
-    let objects = sf_level_bevy::points::points(level).into_iter().filter_map(|p| Some((level.objects.get(p.index)?.name.as_ref()?, p.placement)));
+    let objects = ol_level_bevy::points::points(level).into_iter().filter_map(|p| Some((level.objects.get(p.index)?.name.as_ref()?, p.placement)));
     let placed = level.placed.iter().enumerate().filter_map(|(i, p)| Some((p.name.as_ref()?, super::actors::placed_id(&level.name, i))));
     objects.chain(placed).map(|(name, id)| (format!("level:{}/{name}", level.name), id))
 }
@@ -37,7 +37,7 @@ mod tests {
         add(&mut app, &level);
         let found = &app.world().resource::<LinkNames>().0;
         assert_eq!(found.len(), 3);
-        assert_eq!(found.get("level:mill/crank"), Some(&sf_level_bevy::points::points(&level)[0].placement));
+        assert_eq!(found.get("level:mill/crank"), Some(&ol_level_bevy::points::points(&level)[0].placement));
         assert_eq!(found.get("level:mill/hatch"), Some(&super::super::actors::placed_id("mill", 1)));
     }
 }

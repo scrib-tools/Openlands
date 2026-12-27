@@ -1,8 +1,8 @@
 //! The talk camera: they are in the middle, the player is not in between, walls hold it closer or send it elsewhere.
 
 use glam::Vec3;
-use sf_controller::StaticWorld;
-use sf_coords::{WorldPos, WorldTransform};
+use ol_controller::StaticWorld;
+use ol_coords::{WorldPos, WorldTransform};
 
 use crate::talk::{TalkParams, TalkPose, TalkRig, look_point};
 use crate::CollisionParams;

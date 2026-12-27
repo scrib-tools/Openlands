@@ -1,5 +1,5 @@
 [package]
-name = "sf_view_picture_bevy"
+name = "ol_view_picture_bevy"
 description = "A small picture of what the game's camera shows, without the UI, asked for by a caller and read back without a stall (save.md \"Pictures\")"
 version.workspace = true
 edition.workspace = true
@@ -22,11 +22,11 @@ bevy_shader.workspace = true
 bevy_ui_render.workspace = true
 log.workspace = true
 # `GameView`: which cameras show the game.
-sf_view_bevy.workspace = true
+ol_view_bevy.workspace = true
 workspace-hack.workspace = true
 
 [dev-dependencies]
-# Shader compile check (no GPU, no picture), as sf_atmos_bevy's.
+# Shader compile check (no GPU, no picture), as ol_atmos_bevy's.
 naga = { workspace = true, features = ["wgsl-in"] }
 wesl = { workspace = true, features = ["naga-ext"] }
 

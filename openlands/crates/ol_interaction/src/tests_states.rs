@@ -2,8 +2,8 @@
 //! whatever order the operations ran in, and the def's `material` field (moved up from
 //! `DestructibleDef`) through serde.
 
-use sf_records::RecordId;
-use sf_world::PlacementId;
+use ol_records::RecordId;
+use ol_world::PlacementId;
 use smallvec::smallvec;
 
 use crate::*;

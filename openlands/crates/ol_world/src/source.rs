@@ -6,9 +6,9 @@ use std::collections::BTreeMap;
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
-use sf_coords::WorldTransform;
-use sf_records::{RecordDb, RecordId};
-use sf_vfs::VfsPath;
+use ol_coords::WorldTransform;
+use ol_records::{RecordDb, RecordId};
+use ol_vfs::VfsPath;
 
 use crate::serde_util::opt_path;
 use crate::{Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef, WorldspaceId};
@@ -59,7 +59,7 @@ impl fmt::Debug for Fingerprint {
 /// Implemented by adapters (Bevy-free), and by [`NativeWorldSource`].
 ///
 /// Terrain is not part of this trait: the adapter hands its terrain source
-/// to `sf_terrain` directly (that crate depends on this one for
+/// to `ol_terrain` directly (that crate depends on this one for
 /// `WorldspaceId`, so a hook here would be a dependency cycle).
 pub trait WorldSource: Send + Sync {
     /// The source regions of one worldspace with a fingerprint each, in a

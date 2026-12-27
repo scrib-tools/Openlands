@@ -28,19 +28,19 @@ use mw_rpg::travel::{MwTravelParams, TravelOptions};
 use mw_rpg::{BarterTerms, FollowerPricing, MwSheets, MwTradeHost};
 use mw_walkers_bevy::follow_doors::{TravelCompany, travel_company};
 use mw_walkers_bevy::physics::Dead;
-use sf_ai::PerceptTarget;
-use sf_ai_bevy::AiCombat;
-use sf_controller_bevy::Dormant;
-use sf_records::RecordId;
-use sf_rpg::service::{EntryId, EntryRefusal, LabelRef, ServiceCtx, ServiceEntry, ServiceEventKind, ServiceKind};
-use sf_rpg::{ActorKey, PlayerId};
-use sf_sky_bevy::{GameClock, GameInstant};
-use sf_stats_bevy::StatCommand;
-use sf_stats_bevy::sf_stats::{CauseKind, StatOp, StatOwner};
-use sf_travel::{GateCtx, GateFacts, RideId, StopKey, TravelEffect, TravelParams, TravelPlan};
-use sf_travel_bevy::{ActiveTrips, SfTravelPlugin, TravelSystems, Traveler, TripMsg, TripStarter};
-use sf_tunables_bevy::{Tunables, TunablesAppExt};
-use sf_ui_bevy::ScreenStackRes;
+use ol_ai::PerceptTarget;
+use ol_ai_bevy::AiCombat;
+use ol_controller_bevy::Dormant;
+use ol_records::RecordId;
+use ol_rpg::service::{EntryId, EntryRefusal, LabelRef, ServiceCtx, ServiceEntry, ServiceEventKind, ServiceKind};
+use ol_rpg::{ActorKey, PlayerId};
+use ol_sky_bevy::{GameClock, GameInstant};
+use ol_stats_bevy::StatCommand;
+use ol_stats_bevy::ol_stats::{CauseKind, StatOp, StatOwner};
+use ol_travel::{GateCtx, GateFacts, RideId, StopKey, TravelEffect, TravelParams, TravelPlan};
+use ol_travel_bevy::{ActiveTrips, OlTravelPlugin, TravelSystems, Traveler, TripMsg, TripStarter};
+use ol_tunables_bevy::{Tunables, TunablesAppExt};
+use ol_ui_bevy::ScreenStackRes;
 
 use super::service_list_screen::host_list;
 use super::services::{advance_sky, event, send_service_events};
@@ -206,9 +206,9 @@ impl Rpg {
 
 /// Registers the travel tunables and adds the purchase (from `dialogue::add`); the trip executor with it.
 pub(super) fn add(app: &mut App) {
-    app.register_tunables(sf_travel::TUNABLES).register_tunables(mw_rpg::travel::TUNABLES);
-    if !app.is_plugin_added::<SfTravelPlugin>() {
-        app.add_plugins(SfTravelPlugin);
+    app.register_tunables(ol_travel::TUNABLES).register_tunables(mw_rpg::travel::TUNABLES);
+    if !app.is_plugin_added::<OlTravelPlugin>() {
+        app.add_plugins(OlTravelPlugin);
     }
     super::script_places::add(app);
     app.add_systems(

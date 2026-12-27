@@ -1,12 +1,12 @@
-//! The numbers of the everyday gestures (`sf_interaction::mannerism`, interaction-activities.md "Mannerisms"):
+//! The numbers of the everyday gestures (`ol_interaction::mannerism`, interaction-activities.md "Mannerisms"):
 //! `interact.mannerism.*`, bound to [`MannerismSettings`]. The records are in [`crate::ObjectUseData::mannerisms`]; the host
 //! that has the bodies plays them.
 
 use bevy_app::App;
 use bevy_ecs::prelude::*;
-use sf_interaction::mannerism::Habits;
-use sf_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
-use sf_tunables_bevy::TunablesAppExt;
+use ol_interaction::mannerism::Habits;
+use ol_tunables::{AnyDef, Def, Lifetime, Net, Scope, Source, Unit, def};
+use ol_tunables_bevy::TunablesAppExt;
 
 const fn guess(d: Def<f32>) -> Def<f32> {
     d.source(Source::Guess).scope(Scope::Dev).net(Net::Gameplay).lifetime(Lifetime::Live)

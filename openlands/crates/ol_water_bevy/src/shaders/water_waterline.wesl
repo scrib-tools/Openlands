@@ -1,4 +1,4 @@
-// sf_water_bevy: the waterline grid (water-underwater.md U4a). Drawn before the underwater post on a
+// ol_water_bevy: the waterline grid (water-underwater.md U4a). Drawn before the underwater post on a
 // camera split by a wavy surface (`medium.rs` LINE_GRID), a fullscreen triangle over a small R16Float
 // target `grid.x` x `grid.y` (R16Float is a render attachment everywhere, a storage texture only
 // with an optional feature, so a fragment pass stands in for the compute dispatch). Texel (i, j)

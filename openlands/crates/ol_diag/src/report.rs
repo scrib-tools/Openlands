@@ -430,7 +430,7 @@ impl Report {
 
     /// One-paragraph summary for logs.
     pub fn summary(&self) -> String {
-        let mut text = format!("sf_diag `{}`: ", self.scenario);
+        let mut text = format!("ol_diag `{}`: ", self.scenario);
         match &self.frames {
             Some(f) => {
                 let _ = write!(

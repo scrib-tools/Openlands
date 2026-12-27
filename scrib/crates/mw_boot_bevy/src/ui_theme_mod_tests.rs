@@ -5,18 +5,18 @@ use std::fs;
 use bevy::prelude::*;
 use mw_install::MorrowindInstall;
 use mw_mods::{DEFAULT_PROFILE, Mods, MwAdapter, UserDirs, default_profile};
-use sf_tunables_bevy::{SetBy, Tunables, TunablesPlugin, Value};
-use sf_ui::{SettingValue, SettingsStore};
-use sf_ui_bevy::{UiScreenRoot, UiSettings, UiSettingsStore};
-use sf_ui_css::UiCssState;
-use sf_ui_screens::{OptionKind, OptionsModel, ScreenColors};
+use ol_tunables_bevy::{SetBy, Tunables, TunablesPlugin, Value};
+use ol_ui::{SettingValue, SettingsStore};
+use ol_ui_bevy::{UiScreenRoot, UiSettings, UiSettingsStore};
+use ol_ui_css::UiCssState;
+use ol_ui_screens::{OptionKind, OptionsModel, ScreenColors};
 
 use super::*;
 
 const KEY: &str = "ui.theme.active";
 
 /// A default profile with a mod `id` of these files, by their paths in its folder, loaded.
-pub(super) fn with_a_mod(dir: &std::path::Path, id: &str, files: &[(&str, &[u8])]) -> sf_mods::LoadedProfile {
+pub(super) fn with_a_mod(dir: &std::path::Path, id: &str, files: &[(&str, &[u8])]) -> ol_mods::LoadedProfile {
     fs::create_dir_all(dir.join("Data Files")).unwrap();
     fs::write(dir.join("Data Files/Morrowind.esm"), "").unwrap();
     fs::write(dir.join("Morrowind.ini"), "[Game Files]\n").unwrap();
@@ -28,14 +28,14 @@ pub(super) fn with_a_mod(dir: &std::path::Path, id: &str, files: &[(&str, &[u8])
         fs::write(root.join(path), bytes).unwrap();
     }
     let mut profile = default_profile(&install);
-    profile.enabled.push(sf_mods::ModId::new(id).unwrap());
+    profile.enabled.push(ol_mods::ModId::new(id).unwrap());
     profile.save(&user.profiles()).unwrap();
     let adapter = MwAdapter::new(install, vec![Arc::new(source(None))]).without_records();
-    Mods::open(adapter, user, DEFAULT_PROFILE).unwrap().load(&sf_script::API_VERSION)
+    Mods::open(adapter, user, DEFAULT_PROFILE).unwrap().load(&ol_script::API_VERSION)
 }
 
 /// A default profile with the mod `dusk_pack`, loaded.
-pub(super) fn with_the_mod(dir: &std::path::Path) -> sf_mods::LoadedProfile {
+pub(super) fn with_the_mod(dir: &std::path::Path) -> ol_mods::LoadedProfile {
     let files = [
         ("assets/ui/dusk/theme.css", ":root { --mw-normal: rgb(1, 2, 3); }"),
         ("assets/ui/dusk/extra.css", ".sf-button { left: 1px; }"),
@@ -55,13 +55,13 @@ pub(super) fn with_the_mod(dir: &std::path::Path) -> sf_mods::LoadedProfile {
 /// The options pages of the game.
 pub(super) fn options() -> UiRegistry {
     let mut options = RecordDb::new();
-    sf_ui::register_kinds(&mut options).unwrap();
+    ol_ui::register_kinds(&mut options).unwrap();
     let base = options.add_source("base", &[]);
-    sf_records::apply_record_file(&mut options, base, &mw_base::GAME.text("ui/options.ron"), sf_records::RecordFormat::Ron).unwrap();
+    ol_records::apply_record_file(&mut options, base, &mw_base::GAME.text("ui/options.ron"), ol_records::RecordFormat::Ron).unwrap();
     UiRegistry::build(&options).0
 }
 
-pub(super) fn app(loaded: &sf_mods::LoadedProfile, stored: Option<&str>) -> App {
+pub(super) fn app(loaded: &ol_mods::LoadedProfile, stored: Option<&str>) -> App {
     let mut store = SettingsStore::new(&options());
     let mut app = App::new();
     add_source(&mut app, loaded.vfs.clone());
@@ -78,7 +78,7 @@ pub(super) fn app(loaded: &sf_mods::LoadedProfile, stored: Option<&str>) -> App 
     app.insert_resource(UiSettingsStore(store));
     add(&mut app, &loaded.records);
     // The game's own theme, as its `sf.tunable` record says.
-    let own = loaded.records.get::<sf_tunables::presets::TunableRecord>(&KEY.into()).expect("the game names its theme").value.clone();
+    let own = loaded.records.get::<ol_tunables::presets::TunableRecord>(&KEY.into()).expect("the game names its theme").value.clone();
     set(&mut app, &own.text(), SetBy::Mod);
     if let Some(stored) = stored {
         set(&mut app, stored, SetBy::User);
@@ -145,8 +145,8 @@ fn a_mods_theme_is_offered_picked_and_left_again() {
     assert_eq!(ids, [pair("morrowind", "Theme morrowind"), pair("quiet", "Theme quiet"), pair("golden", "Theme golden"), pair("dusk", "Dusk at sea"), pair("bare", "Bare look")]);
 
     // The old look: one theme sheet, no ring of the framework's.
-    let own = "@import url(\"sf_ui_content://ui/themes/morrowind/theme.css\") layer(theme);\n";
-    let dusk = "@import url(\"sf_ui_content://ui/dusk/theme.css\") layer(theme);\n";
+    let own = "@import url(\"ol_ui_content://ui/themes/morrowind/theme.css\") layer(theme);\n";
+    let dusk = "@import url(\"ol_ui_content://ui/dusk/theme.css\") layer(theme);\n";
     let before = css(&app);
     assert!(before.ends_with(&format!("@layer sf, preset, theme, user;\n{own}")), "{before}");
     assert!(app.world().resource::<ScreenColors>().theme_shows_focus);
@@ -163,9 +163,9 @@ fn a_mods_theme_is_offered_picked_and_left_again() {
     assert_eq!(css(&app), before);
 
     // The mod's plain sheet, as `mods::load` keeps it for the game.
-    app.world_mut().resource_mut::<UiCssSheets>().mods = sf_ui_css::mods_from_profile(&loaded);
+    app.world_mut().resource_mut::<UiCssSheets>().mods = ol_ui_css::mods_from_profile(&loaded);
     app.update();
-    assert!(css(&app).ends_with("@import url(\"sf_ui_content://ui/dusk/extra.css\") layer(mods-1-dusk_pack);\n"), "{}", css(&app));
+    assert!(css(&app).ends_with("@import url(\"ol_ui_content://ui/dusk/extra.css\") layer(mods-1-dusk_pack);\n"), "{}", css(&app));
 }
 
 #[test]

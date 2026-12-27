@@ -5,11 +5,11 @@ use std::time::Duration;
 
 use bevy_app::TaskPoolPlugin;
 use bevy_time::{TimePlugin, TimeUpdateStrategy};
-use sf_ai::DirectiveSpec;
-use sf_controller::{GroundHit, GroundProbe, HeightSurface, MoverParams, ProbeQuery, TerrainProbe};
-use sf_controller_bevy::{Mover, SfControllerPlugin};
-use sf_nav::{AgentClassId, AreaId, GridBackend, GridCell, GridConfig, PolyFlags};
-use sf_nav_bevy::{NavCorridorPlugin, NavPlugin, NavQueryPlugin};
+use ol_ai::DirectiveSpec;
+use ol_controller::{GroundHit, GroundProbe, HeightSurface, MoverParams, ProbeQuery, TerrainProbe};
+use ol_controller_bevy::{Mover, OlControllerPlugin};
+use ol_nav::{AgentClassId, AreaId, GridBackend, GridCell, GridConfig, PolyFlags};
+use ol_nav_bevy::{NavCorridorPlugin, NavPlugin, NavQueryPlugin};
 
 use super::*;
 
@@ -59,7 +59,7 @@ fn app() -> App {
     let row = ".".repeat(40);
     grid.insert_rows(&yard(), PERSON, 0.5, &[row.as_str(); 40], |_| Some(GridCell::new(0.0, AreaId(0), PolyFlags::WALK))).unwrap();
     let mut app = App::new();
-    app.add_plugins((TaskPoolPlugin::default(), TimePlugin, SfControllerPlugin::<Floor>::default(), NavPlugin, NavQueryPlugin, NavCorridorPlugin))
+    app.add_plugins((TaskPoolPlugin::default(), TimePlugin, OlControllerPlugin::<Floor>::default(), NavPlugin, NavQueryPlugin, NavCorridorPlugin))
         .insert_resource(Time::<Fixed>::from_hz(60.0))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .insert_resource(NavMeshes(Box::new(grid)))
@@ -77,7 +77,7 @@ fn person(app: &mut App, key: u128, feet: WorldPos, orders: impl IntoIterator<It
     let mut stack = DirectiveStack::new(key, GameTime::default());
     let orders: Vec<_> = orders.into_iter().collect();
     for kind in orders.into_iter().rev() {
-        stack.push(DirectiveSpec::new(kind, DirectiveSource::Script), GameTime::default(), &sf_ai::ModernPolicy, &mut Vec::new());
+        stack.push(DirectiveSpec::new(kind, DirectiveSource::Script), GameTime::default(), &ol_ai::ModernPolicy, &mut Vec::new());
     }
     app.world_mut().resource_mut::<AiDirectives>().insert(stack);
     app.world_mut()
